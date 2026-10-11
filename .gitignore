@@ -1,0 +1,22 @@
+# Never commit game content: everything extracted from the player's own dumps stays out.
+/build/
+/cache/
+*.szs
+*.arc
+*.rarc
+*.pack
+*.bdl
+*.bmd
+*.bck
+*.bti
+*.gtx
+*.dds
+*.rpx
+*.iso
+*.rvz
+*.ciso
+*.wua
+*.wud
+*.wux
+*.dusk
+__pycache__/

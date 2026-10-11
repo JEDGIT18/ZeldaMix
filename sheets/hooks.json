@@ -1,0 +1,20 @@
+{
+  "sheet": "hooks",
+  "about": "Each Dusklight attach point the mod uses: a hooked game function or a mod-API service/event.",
+  "columns": ["id", "host_file", "host_function", "kind", "attaches", "status"],
+  "rows": [
+    {"id": "mod_lifecycle", "host_file": "sdk/include/mods/api.h", "host_function": "mod_initialize / mod_update / mod_shutdown", "kind": "lifecycle", "attaches": "first-launch HD asset conversion, config, hook install, cleanup", "status": "planned"},
+    {"id": "config_dump_path", "host_file": "sdk/include/mods/svc/config.h", "host_function": "ConfigService: enabled (bool), wwhd_game_dir (string)", "kind": "service", "attaches": "Mods-menu switch and the path to the player's WWHD dump", "status": "planned"},
+    {"id": "alink_create", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "daAlink_c::create", "kind": "post", "attaches": "create the ww::daPy_lk_c body next to daAlink_c and load the converted HD resources", "status": "planned"},
+    {"id": "alink_delete", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "daAlink_Delete (static)", "kind": "pre", "attaches": "destroy the ww::daPy_lk_c body and free its heap", "status": "planned"},
+    {"id": "alink_execute", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "daAlink_c::execute", "kind": "replace", "attaches": "while WW Link is active: run ww::daPy_lk_c::execute, then sync it onto daAlink_c; otherwise call the original", "status": "planned"},
+    {"id": "alink_pos_sync", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "(inside alink_execute replacement)", "kind": "bridge", "attaches": "copy pos/old/angles/speed/room/attention points from ww body to daAlink_c every frame", "status": "planned"},
+    {"id": "alink_draw", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "daAlink_c::draw", "kind": "replace", "attaches": "while WW Link is active: draw ww::daPy_lk_c (HD model, sword, shield, held item); otherwise the original", "status": "planned"},
+    {"id": "cc_owner", "host_file": "include/d/d_cc_d.h", "host_function": "dCcD_Stts::Init (ww body colliders)", "kind": "bridge", "attaches": "ww body's sword/body/shield colliders are owned by daAlink_c so TP enemies see Link", "status": "planned"},
+    {"id": "tp_wolf", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "daAlink_c::procCoMetamorphoseInit", "kind": "pre", "attaches": "hand Link to TP for the transformation (and wolf form)", "status": "planned"},
+    {"id": "tp_horse", "host_file": "src/d/actor/d_a_alink_horse.inc", "host_function": "daAlink_c::procHorseRideInit", "kind": "pre", "attaches": "hand Link to TP while riding Epona", "status": "planned"},
+    {"id": "tp_event", "host_file": "include/d/d_com_inf_game.h", "host_function": "dComIfGp_event_runCheck (polled in alink_execute)", "kind": "bridge", "attaches": "hand Link to TP while an event that involves him runs", "status": "planned"},
+    {"id": "tp_items", "host_file": "src/d/actor/d_a_alink.cpp", "host_function": "daAlink_c::checkNextAction (item button paths)", "kind": "bridge", "attaches": "TP-only items (clawshot, spinner, ball and chain, iron boots, lantern, copy rod) hand Link to TP", "status": "planned"},
+    {"id": "item_map", "host_file": "include/d/d_item_data.h", "host_function": "dComIfGs_getSelectItemIndex / item buttons (read in ww setStickData)", "kind": "bridge", "attaches": "maps TP's equipped items to WW item procs (boomerang, bow, hookshot, bombs...)", "status": "planned"}
+  ]
+}

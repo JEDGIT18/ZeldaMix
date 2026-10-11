@@ -1,0 +1,16 @@
+{
+  "sheet": "character",
+  "about": "Wind Waker Link's body as tww defines it, against TP Link's. Both games use the same world units (1 unit = 1 cm), so his values are kept as-is: he is a kid and stays kid-sized in Hyrule.",
+  "columns": ["id", "property", "ww_value", "ww_source", "tp_value", "tp_source", "use", "status"],
+  "rows": [
+    {"id": "wall_h0", "property": "ground-level wall check height", "ww_value": 30.1, "ww_source": "d_a_player_main.cpp setBgCheckParam", "tp_value": "l_autoUpHeight (~30.1)", "tp_source": "d_a_alink.cpp playerInit", "use": "ww", "status": "planned"},
+    {"id": "wall_h1", "property": "mid wall check height", "ww_value": 89.9, "ww_source": "d_a_player_main.cpp setBgCheckParam", "tp_value": 129.99, "tp_source": "d_a_alink.cpp playerInit", "use": "ww", "status": "planned"},
+    {"id": "wall_h2", "property": "head wall check height", "ww_value": 125.0, "ww_source": "d_a_player_main.cpp setBgCheckParam", "tp_value": "mHeight", "tp_source": "d_a_alink.cpp playerInit", "use": "ww", "status": "planned"},
+    {"id": "wall_r", "property": "wall check radius", "ww_value": 35.0, "ww_source": "d_a_player_main.cpp playerInit (mAcchCir SetWall)", "tp_value": 35.0, "tp_source": "d_a_alink.cpp playerInit", "use": "ww", "status": "planned"},
+    {"id": "body_cyl_r", "property": "body hurtbox radius", "ww_value": 30.0, "ww_source": "d_a_player_main.cpp setCollision", "tp_value": "see daAlink_c::setCollision", "tp_source": "d_a_alink.cpp", "use": "ww", "status": "planned"},
+    {"id": "body_cyl_h", "property": "body hurtbox height standing", "ww_value": 125.0, "ww_source": "d_a_player_main.cpp setCollision", "tp_value": "see daAlink_c::setCollision", "tp_source": "d_a_alink.cpp", "use": "ww", "status": "planned"},
+    {"id": "model_scale", "property": "model scale", "ww_value": 1.0, "ww_source": "Link.bfres FSKL link_root scale", "tp_value": 1.0, "tp_source": "alink.bmd", "use": "ww", "status": "planned"},
+    {"id": "tick_rate", "property": "game tick", "ww_value": "30 Hz logic", "ww_source": "GameCube WW (WWHD also 30)", "tp_value": "30 Hz logic (Dusklight interpolates rendering)", "tp_source": "Dusklight", "use": "same", "status": "planned"},
+    {"id": "axes", "property": "axes", "ww_value": "Y up, s16 angles (0x8000 = 180 deg)", "ww_source": "tww", "tp_value": "Y up, s16 angles", "tp_source": "tp", "use": "same", "status": "planned"}
+  ]
+}

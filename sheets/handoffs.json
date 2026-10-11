@@ -1,0 +1,13 @@
+{
+  "sheet": "handoffs",
+  "about": "When TP's own daAlink_c code takes over (the player chose 'hand off to TP'), and when WW Link comes back.",
+  "columns": ["id", "trigger", "hook", "tp_takes", "back_when", "drawn_as", "status"],
+  "rows": [
+    {"id": "wolf", "trigger": "transform to wolf (Midna / shadow crystal)", "hook": "tp_wolf", "tp_takes": "transformation and all wolf form", "back_when": "daAlink_c::checkWolf() false and proc is PROC_WAIT", "drawn_as": "TP wolf", "status": "planned"},
+    {"id": "horse", "trigger": "mount Epona", "hook": "tp_horse", "tp_takes": "riding, horseback combat", "back_when": "dismounted and proc is PROC_WAIT", "drawn_as": "TP Link on Epona", "status": "planned"},
+    {"id": "event", "trigger": "an event involving Link starts (talk, door, chest, cutscene)", "hook": "tp_event", "tp_takes": "the whole event", "back_when": "dComIfGp_event_runCheck() false", "drawn_as": "TP Link (later stage: HD Link posed from TP's animation)", "status": "planned"},
+    {"id": "tp_items", "trigger": "use of a TP-only item: clawshot, spinner, ball and chain, iron boots, lantern, Dominion Rod, fishing rod, slingshot", "hook": "tp_items", "tp_takes": "the item use until it is put away", "back_when": "item put away and proc is PROC_WAIT", "drawn_as": "TP Link", "status": "planned"},
+    {"id": "dead", "trigger": "health reaches zero", "hook": "alink_execute", "tp_takes": "death and game over / fairy revive", "back_when": "after revive, proc is PROC_WAIT", "drawn_as": "TP Link", "status": "planned"},
+    {"id": "water_tp", "trigger": "Zora Armor equipped and underwater", "hook": "alink_execute", "tp_takes": "underwater swimming (WW Link cannot dive)", "back_when": "out of water", "drawn_as": "TP Link", "status": "planned"}
+  ]
+}

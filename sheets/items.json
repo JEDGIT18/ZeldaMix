@@ -1,0 +1,13 @@
+{
+  "sheet": "items",
+  "about": "Wind Waker items brought in where TP has a matching item slot. Owning the TP item unlocks the WW one; TP-only items hand off to TP (handoffs.json).",
+  "columns": ["id", "stage", "name", "ww_procs", "tp_item", "model", "anim", "status"],
+  "rows": [
+    {"id": "boomerang", "stage": "items", "name": "Boomerang", "ww_procs": "procBoomerangSubject,procBoomerangMove,procBoomerangCatch", "tp_item": "dItemNo_BOOMERANG_e (Gale Boomerang slot)", "model": "boomerang", "anim": "boomthrow,boomcatch", "status": "planned"},
+    {"id": "bow", "stage": "items", "name": "Hero's Bow", "ww_procs": "procBowSubject,procBowMove", "tp_item": "dItemNo_BOW_e", "model": "bow,arrow", "anim": "arrowshoot,arrowrelord", "status": "planned"},
+    {"id": "hookshot", "stage": "items", "name": "Hookshot", "ww_procs": "procHookshotSubject,procHookshotMove,procHookshotFly", "tp_item": "dItemNo_HOOKSHOT_e (Clawshot slot)", "model": "hookshot", "anim": "hookshotshoot", "status": "planned"},
+    {"id": "rope", "stage": "items", "name": "Grappling Hook", "ww_procs": "procRopeSubject,procRopeReady,procRopeSwing,procRopeUp,procRopeDown", "tp_item": "none in TP: given with the Clawshot slot's second press", "model": "ropeend", "anim": "ropeswing", "status": "planned"},
+    {"id": "bombs", "stage": "items", "name": "Bombs", "ww_procs": "procGrabReady,procGrabWait,procGrabThrow,procGrabPut", "tp_item": "dItemNo_NORMAL_BOMB_e (bomb bag)", "model": "bomb", "anim": "grabp,grabthrow", "status": "planned"},
+    {"id": "deku_leaf", "stage": "items", "name": "Deku Leaf (glide and gust)", "ww_procs": "procFanSwing,procFanGlide", "tp_item": "none in TP: added after the Gale Boomerang is owned", "model": "fan,fanb", "anim": "fanswing,fanglide", "status": "planned"}
+  ]
+}
