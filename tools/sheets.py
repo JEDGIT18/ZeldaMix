@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """The design sheets are the source of truth. This tool checks them and generates code from them.
 
-  sheets.py preflight   overlay every sheet: unfilled cells, references between sheets that don't
-                        resolve, and references into the code (tww procs, Dusklight functions, our
-                        converters) that don't exist yet. Exit code 1 when anything is unresolved.
+  sheets.py preflight   overlay every sheet: unfilled cells and references between sheets that don't
+                        resolve (blocking), and references into the code (tww procs, Dusklight
+                        functions, our converters) that don't exist yet: blocking when the row is
+                        marked built/verified, listed as not yet implemented when it is planned.
+                        Exit code 1 when anything blocks.
   sheets.py status      count rows per status (planned / built / verified) for each sheet
   sheets.py gen         write mod/src/gen/sheets.gen.hpp: one constexpr struct per row
 """
@@ -83,15 +85,17 @@ def preflight(sheets):
             ref(sheet, row, col, target, many)
 
     # 3. References into the code.
+    code_refs = []  # (row, message): code a row points at that doesn't exist yet
+
     tww_src = read_tree(os.path.join(TWW, "src", "d", "actor"), (".cpp", ".inc"))
     for row in sheets.get("moves", {}).get("rows", []):
         for proc in re.split(r"[ ,]+", row.get("ww_proc", "")):
             if proc.startswith("proc") and not re.search(r"daPy_lk_c::%s(_init)?\(" % re.escape(proc), tww_src):
-                problems.append("moves/%s: tww has no daPy_lk_c::%s" % (row["id"], proc))
+                code_refs.append((row, "moves/%s: tww has no daPy_lk_c::%s" % (row["id"], proc)))
     for row in sheets.get("items", {}).get("rows", []):
         for proc in re.split(r"[ ,]+", row.get("ww_procs", "")):
             if proc.startswith("proc") and not re.search(r"daPy_lk_c::%s(_init)?\(" % re.escape(proc), tww_src):
-                problems.append("items/%s: tww has no daPy_lk_c::%s" % (row["id"], proc))
+                code_refs.append((row, "items/%s: tww has no daPy_lk_c::%s" % (row["id"], proc)))
 
     dusk_src = read_tree(os.path.join(DUSK, "src"), (".cpp", ".inc"))
     for row in sheets.get("hooks", {}).get("rows", []):
@@ -101,18 +105,25 @@ def preflight(sheets):
             name = m.group(1)
             pat = r"\b%s\s*\(" % re.escape(name)
             if not re.search(pat, dusk_src):
-                problems.append("hooks/%s: Dusklight has no function %s" % (row["id"], name))
+                code_refs.append((row, "hooks/%s: Dusklight has no function %s" % (row["id"], name)))
 
     mod_src = read_tree(MOD_SRC, (".cpp", ".hpp", ".h")) if os.path.isdir(MOD_SRC) else ""
     for row in sheets.get("assets", {}).get("rows", []):
         p = row.get("parser", "")
         if p and not re.search(r"\b%s\s*\(" % re.escape(p), mod_src):
-            problems.append("assets/%s: parser %s() is not implemented in mod/src" % (row["id"], p))
+            code_refs.append((row, "assets/%s: parser %s() is not implemented in mod/src" % (row["id"], p)))
+
+    unimplemented = []
+    for row, msg in code_refs:
+        if row.get("status") in ("built", "verified"):
+            problems.append(msg + " (row is marked %s)" % row["status"])
+        else:
+            unimplemented.append(msg)
 
     for row in sheets.get("symbols", {}).get("rows", []):
         if row.get("renamed_to") and row["renamed_to"] == row.get("name"):
             problems.append("symbols/%s: renamed_to equals the original name" % row.get("id"))
-    return problems
+    return problems, unimplemented
 
 
 def status(sheets):
@@ -176,10 +187,12 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "preflight"
     sheets = load()
     if cmd == "preflight":
-        problems = preflight(sheets)
+        problems, unimplemented = preflight(sheets)
+        for p in unimplemented:
+            print("  . not yet implemented (planned row): " + p)
         for p in problems:
-            print("  - " + p)
-        print("preflight: %d unresolved" % len(problems))
+            print("  X " + p)
+        print("preflight: %d blocking, %d planned-but-unimplemented" % (len(problems), len(unimplemented)))
         status(sheets)
         sys.exit(1 if problems else 0)
     elif cmd == "status":

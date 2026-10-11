@@ -1,0 +1,171 @@
+// Reader for Wii U BFRES (FRES version 3.x): models (skeleton, vertices, shapes, materials),
+// textures, skeletal animations and texture-pattern animations. Only what the converter needs.
+#pragma once
+
+#include "hd/bytes.hpp"
+#include "hd/gx2.hpp"
+
+#include <array>
+#include <string>
+#include <vector>
+
+namespace hd::bfres {
+
+struct Bone {
+    std::string name;
+    int index = 0;
+    int parent = -1;
+    int smoothMtx = -1;
+    int rigidMtx = -1;
+    uint32_t flags = 0;
+    std::array<float, 3> scale{1, 1, 1};
+    std::array<float, 4> rot{0, 0, 0, 1};  // Euler XYZ radians (w unused) or quaternion
+    std::array<float, 3> trans{0, 0, 0};
+};
+
+struct Skeleton {
+    uint32_t flags = 0;
+    bool eulerRotation = true;
+    std::vector<Bone> bones;
+    std::vector<uint16_t> matrixToBone;  // smooth matrices first, then rigid
+    uint32_t smoothCount = 0, rigidCount = 0;
+    std::vector<std::array<float, 12>> invModelMatrices;  // 3x4 row-major, per smooth matrix
+};
+
+struct Attribute {
+    std::string name;
+    uint32_t buffer = 0;
+    uint32_t offset = 0;
+    uint32_t format = 0;
+};
+
+struct VertexBuffer {
+    uint32_t count = 0;
+    uint32_t skinCount = 0;
+    std::vector<Attribute> attrs;
+    struct Buf {
+        uint32_t stride = 0;
+        const uint8_t* data = nullptr;
+        uint32_t size = 0;
+    };
+    std::vector<Buf> buffers;
+
+    const Attribute* find(const std::string& name) const;
+    // Reads attribute `a` of vertex `v` into up to 4 floats (missing components keep defaults).
+    void read(const Attribute& a, uint32_t v, float out[4]) const;
+};
+
+struct Mesh {
+    uint32_t primitive = 0;  // GX2PrimitiveType (4 = triangles, 6 = strip)
+    std::vector<uint32_t> indices;
+    uint32_t firstVertex = 0;
+};
+
+struct Shape {
+    std::string name;
+    uint32_t material = 0;
+    uint32_t bone = 0;
+    uint32_t vertexBuffer = 0;
+    uint32_t skinCount = 0;
+    std::vector<uint16_t> skinBoneIndices;
+    std::vector<Mesh> lods;
+};
+
+struct Material {
+    std::string name;
+    std::vector<std::string> textures;  // texture names, in sampler order
+    std::vector<std::string> samplers;  // sampler names (e.g. "_a0")
+    std::vector<std::array<uint32_t, 3>> samplerRegs;  // GX2 sampler words (clamp modes)
+};
+
+struct Model {
+    std::string name;
+    Skeleton skeleton;
+    std::vector<VertexBuffer> vertexBuffers;
+    std::vector<Shape> shapes;
+    std::vector<Material> materials;
+};
+
+struct Texture {
+    std::string name;
+    Gx2Surface surface;
+};
+
+struct Curve {
+    uint32_t frameType = 0, keyType = 0, curveType = 0;
+    uint32_t targetOffset = 0;  // into the bone's anim data block (0x04 sx .. 0x2C rw)
+    float startFrame = 0, endFrame = 0, scale = 1, offset = 0;
+    std::vector<float> frames;
+    std::vector<std::array<float, 4>> keys;  // coefficients per key (count depends on curveType)
+    float eval(float frame) const;
+};
+
+struct BoneAnim {
+    std::string name;
+    uint32_t flags = 0;
+    std::array<float, 3> baseScale{1, 1, 1};
+    std::array<float, 4> baseRot{0, 0, 0, 1};
+    std::array<float, 3> baseTrans{0, 0, 0};
+    std::vector<Curve> curves;
+};
+
+struct SkeletalAnim {
+    std::string name;
+    uint32_t flags = 0;
+    bool loop = false;
+    bool eulerRotation = true;
+    int frameCount = 0;
+    std::vector<BoneAnim> bones;
+};
+
+struct TexPatternAnim {
+    std::string name;
+    int frameCount = 0;
+    bool loop = false;
+    std::vector<std::string> textureNames;
+    struct MatAnim {
+        std::string material;
+        struct Pattern {
+            std::string sampler;
+            int baseIndex = 0;
+            int curveIndex = -1;
+        };
+        std::vector<Pattern> patterns;
+        std::vector<Curve> curves;
+    };
+    std::vector<MatAnim> materials;
+};
+
+class File {
+public:
+    explicit File(Bytes data);
+
+    std::vector<std::string> model_names() const;
+    std::vector<std::string> texture_names() const;
+    std::vector<std::string> skeletal_anim_names() const;
+    std::vector<std::string> tex_pattern_anim_names() const;
+
+    Model model(const std::string& name) const;
+    Texture texture(const std::string& name) const;
+    SkeletalAnim skeletal_anim(const std::string& name) const;
+    TexPatternAnim tex_pattern_anim(const std::string& name) const;
+
+private:
+    struct DictEntry {
+        std::string name;
+        size_t data;
+    };
+    std::vector<DictEntry> dict(size_t off) const;
+    size_t group(int i) const;  // dictionary offset of index group i
+    size_t find(int group, const std::string& name) const;
+    std::string name_at(size_t off) const;  // self-relative name pointer at off
+
+    Skeleton read_skeleton(size_t off) const;
+    VertexBuffer read_vertex_buffer(size_t off) const;
+    Curve read_curve(size_t off) const;
+
+    Bytes m_bytes;
+    View v;
+};
+
+}  // namespace hd::bfres
