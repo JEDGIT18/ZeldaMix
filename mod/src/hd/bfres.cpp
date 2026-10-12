@@ -79,6 +79,20 @@ std::vector<std::string> File::tex_pattern_anim_names() const {
     return n;
 }
 
+std::vector<std::string> File::embedded_names() const {
+    std::vector<std::string> n;
+    for (const auto& e : dict(group(11))) n.push_back(e.name);
+    return n;
+}
+
+std::vector<uint8_t> File::embedded(const std::string& name) const {
+    const size_t o = find(11, name);
+    const size_t data = v.rel(o);
+    const uint32_t size = v.u32(o + 4);
+    if (data + size > m_bytes.size()) throw FormatError("embedded file '" + name + "' out of range");
+    return std::vector<uint8_t>(m_bytes.begin() + data, m_bytes.begin() + data + size);
+}
+
 Skeleton File::read_skeleton(size_t o) const {
     if (!v.magic(o, "FSKL")) throw FormatError("bad FSKL");
     Skeleton s;

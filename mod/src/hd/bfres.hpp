@@ -150,6 +150,11 @@ public:
     SkeletalAnim skeletal_anim(const std::string& name) const;
     TexPatternAnim tex_pattern_anim(const std::string& name) const;
 
+    // Embedded files (index group 11): raw data kept from the GameCube archives, e.g. LkAnm's sword
+    // swing paths "cuta.pos" and sound timings "*.bas".
+    std::vector<std::string> embedded_names() const;
+    std::vector<uint8_t> embedded(const std::string& name) const;
+
 private:
     struct DictEntry {
         std::string name;

@@ -6,6 +6,7 @@
 #include <cstring>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "mod.hpp"  // before the game headers (fmt)
@@ -140,11 +141,13 @@ JKRArchive* ww_anm_archive() {
 // LkAnm reads by index into his animation buffers.
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
-    if (!e || std::strcmp(e->type, "bck") != 0) {
+    const bool isPos = e && std::strcmp(e->type, "pos") == 0;  // sword swing path (sword blur)
+    if (!e || (!isPos && std::strcmp(e->type, "bck") != 0)) {
         dev("anim read idx {:#x}: {} not loaded", idx, e ? e->type : "unknown index");
         return 0;
     }
-    const std::string path = hd_cache_dir() + "/anims/" + e->name + ".bck";
+    const std::string path = isPos ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
+                                   : hd_cache_dir() + "/anims/" + e->name + ".bck";
     std::FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) {
         mods::log::warn("WW Link animation '{}' missing", e->name);
@@ -159,6 +162,14 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
         got = u32(std::fread(buf, 1, size_t(n), f));
     } else {
         mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name, n, bufSize);
+    }
+    if (isPos && got) {
+        // Raw GameCube data (Vec pairs, big-endian floats): the PC reads native little-endian.
+        auto* w = static_cast<u8*>(buf);
+        for (u32 i = 0; i + 4 <= got; i += 4) {
+            std::swap(w[i], w[i + 3]);
+            std::swap(w[i + 1], w[i + 2]);
+        }
     }
     dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n, bufSize, got ? "ok" : "TOO BIG");
     std::fclose(f);

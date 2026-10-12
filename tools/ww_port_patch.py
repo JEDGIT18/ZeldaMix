@@ -120,6 +120,18 @@ RULES = [
     (r"emitter->(setVolumeSweep|setEmitterTranslation)\(", "(void)(", "WW-only emitter API (effects inert)"),
     # Parry: WW enemies publish attack windows (fopEn_enemy_c::setBtAttackData); TP's enemies don't.
     (r"\b(\w+)->getBt(AttackType|StartFrame|NowFrame|EndFrame|MaxDis|Height|BodyR)\(\)", r"::ww::ww_enemy_bt_\2(\1)", "TP enemies have no parry data"),
+    # Sword blur texture: GameCube's is 16x4 I4 and WW hardcodes that; the HD one is 64x16 RGBA8.
+    (r"u16 texWidth = 16;", "u16 texWidth = mpTex->width; // [zeldamix] HD blur texture", "HD blur texture"),
+    (r"u16 texHeight = 4;", "u16 texHeight = mpTex->height; // [zeldamix] HD blur texture", "HD blur texture"),
+    (r"GXTexFmt texFormat = GX_TF_I4;", "GXTexFmt texFormat = (GXTexFmt)mpTex->format; // [zeldamix] HD blur texture", "HD blur texture"),
+    # Effects file (d_a_player_particle.inc). TP's JPA getters take pointers.
+    (r"emitter->getGlobalTranslation\((\w+)\);", r"emitter->getGlobalTranslation(&\1);", "TP JPA API"),
+    (r"ptcl->getGlobalPosition\((\w+)\);", r"ptcl->getGlobalPosition(&\1);", "TP JPA API"),
+    (r"emitter->getParticleList\(\)->getFirst\(\)", "(JSULink<JPABaseParticle>*)NULL /* [zeldamix] WW particle list: emitters are WW-only */", "WW-only emitter API (effects inert)"),
+    (r"emitter->(setEmitterScale|setParticleCallBackPtr)\(", "(void)(", "WW-only emitter API (effects inert)"),
+    (r"GXCallDisplayList\(&l_sightDL, sizeof\(l_sightDL\) - 0x09\);", "// [zeldamix] WW lock-on sight: TP draws its own", "TP lock-on sight"),
+    (r"fopKyM_create\(fpcNm_WATER_MARK_e,[^;]*\);", "// [zeldamix] WW water mark: not in TP", "WW-only kankyo"),
+    (r"(\.init\([^;]*J3DFrameCtrl::EMode_NONE, 1\.0f, 0, -1), true, 0\);", r"\1); // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
 ]

@@ -14,6 +14,11 @@ def entries(header, arc):
     for m in re.finditer(r"dRes_INDEX_%s_([A-Z0-9]+)_([A-Z0-9_]+)_e\s*=\s*(0x[0-9A-Fa-f]+|\d+)" % arc,
                          open(os.path.join(INC, header), encoding="utf-8").read()):
         out.append((int(m.group(3), 0), m.group(1).lower(), m.group(2).lower()))
+    # Sword swing paths (raw files; in WWHD they are LkAnm.bfres embedded files "<name>.pos")
+    for m in re.finditer(r"dRes_INDEX_%s__([A-Z0-9_]+)_POS_e\s*=\s*(0x[0-9A-Fa-f]+|\d+)" % arc,
+                         open(os.path.join(INC, header), encoding="utf-8").read()):
+        out.append((int(m.group(2), 0), "pos", m.group(1).lower()))
+    out.sort()
     return out
 
 

@@ -62,7 +62,7 @@ u8 daPy_matAnm_c::m_maba_flg;
 u8 daPy_matAnm_c::m_eye_move_flg;
 u8 daPy_matAnm_c::m_morf_frame;
 
-#include "ww/compat/excluded/d_a_player_particle.stub.inc" // [zeldamix] deferred: effects (stage model polish, effects sheet)
+#include "ww/tww/src/d_a_player_particle.inc"
 
 #include "ww/compat/excluded/d_a_player_dproc.stub.inc" // [zeldamix] deferred: event/demo procs (events hand off to TP; stage handoff)
 

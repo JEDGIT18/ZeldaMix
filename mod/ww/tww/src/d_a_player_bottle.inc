@@ -409,7 +409,7 @@ BOOL daPy_lk_c::procBottleOpen() {
                 m370C.y,
                 m370C.z + cM_rndFX(45.0f)
             );
-            fopKyM_create(fpcNm_WATER_MARK_e, 1, &sp28);
+            // [zeldamix] WW water mark: not in TP
             mProcVar0.m34D0 = 3;
         }
     }

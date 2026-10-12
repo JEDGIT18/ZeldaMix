@@ -21,7 +21,6 @@ EXCLUDED = {
     "d_a_player_bottle.inc": "bottles: TP's own bottle code runs Link for these (handoff)",
     # Deferred to later stages (sheets/stages.json): compiled in when their stage starts.
     "d_a_player_dproc.inc": "deferred: event/demo procs (events hand off to TP; stage handoff)",
-    "d_a_player_particle.inc": "deferred: effects (stage model polish, effects sheet)",
     "d_a_player_rope.inc": "deferred to stage items (grappling hook)",
     "d_a_player_boomerang.inc": "deferred to stage items",
     "d_a_player_bow.inc": "deferred to stage items",

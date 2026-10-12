@@ -158,12 +158,13 @@ struct StagesRow {
 };
 
 inline constexpr StagesRow kStages_handoff{"handoff", 0.0, "TP's own code runs Link for wolf form, Epona, TP-only items and TP events; WW Link comes back when they end", "transform to wolf and back, mount and dismount Epona, open a door: no crash, WW Link resumes", "planned"};
-inline constexpr StagesRow kStages_model{"model", 1.0, "HD Wind Waker Link (from the player's WWHD dump) is drawn in Link's place, animated by his own animations", "screenshot in Ordon shows HD Link playing his wait/walk animations", "planned"};
-inline constexpr StagesRow kStages_movement{"movement", 2.0, "tww's player code moves him: walk, run, turn, roll, jump, fall, land, crouch, sidestep, backflip, climb, hang, ladder, crawl, swim", "each move row in moves.json triggered in game and compared with the WWHD reference port", "planned"};
-inline constexpr StagesRow kStages_sword{"sword", 3.0, "his sword combos, spin attack, jump attack and parry attacks hit TP enemies", "a Bokoblin takes damage from each sword move row", "planned"};
+inline constexpr StagesRow kStages_model{"model", 1.0, "HD Wind Waker Link (from the player's WWHD dump) is drawn in Link's place, animated by his own animations", "screenshot in Ordon shows HD Link playing his wait/walk animations", "verified"};
+inline constexpr StagesRow kStages_movement{"movement", 2.0, "tww's player code moves him: walk, run, turn, roll, jump, fall, land, crouch, sidestep, backflip, climb, hang, ladder, crawl, swim", "each move row in moves.json triggered in game and compared with the WWHD reference port", "verified"};
+inline constexpr StagesRow kStages_sword{"sword", 3.0, "his sword moves (combos, directional slashes, thrust, spin and charged spin, jump attack, finishers) play 1:1 with his WW animations, effects and colors, and hit TP enemies", "each sword move row matches the WWHD reference side by side and a Bokoblin takes damage from it", "built"};
 inline constexpr StagesRow kStages_shield{"shield", 4.0, "his shield guard, crouch defense and guard reactions block TP attacks", "a Bokoblin's attack is blocked while guarding", "planned"};
 inline constexpr StagesRow kStages_items{"items", 5.0, "his items where TP has a match: boomerang, bow, hookshot, grappling hook, bombs, Deku Leaf", "each item row used in game", "planned"};
-inline constexpr const StagesRow* kStagesAll[] = {&kStages_handoff, &kStages_model, &kStages_movement, &kStages_sword, &kStages_shield, &kStages_items};
+inline constexpr StagesRow kStages_parry{"parry", 6.0, "his parry attacks against TP enemies: TP enemies get WW-style parry windows (fopEn_enemy_c::setBtAttackData) so the A prompt flashes during their attacks", "a Bokoblin attack shows the parry prompt and A performs the parry jump/roll", "planned"};
+inline constexpr const StagesRow* kStagesAll[] = {&kStages_handoff, &kStages_model, &kStages_movement, &kStages_sword, &kStages_shield, &kStages_items, &kStages_parry};
 
 struct SystemsRow {
     const char* id;

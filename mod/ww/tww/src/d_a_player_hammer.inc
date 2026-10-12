@@ -116,7 +116,7 @@ void daPy_lk_c::setHammerQuake(cBgS_PolyInfo* param_1, const cXyz* param_2, int 
                 emitter->setRate(45.0f);
                 emitter->setSpread(0.0f);
                 emitter->setLifeTime(0x28);
-                emitter->setEmitterScale(emitter_scale);
+                (void)(emitter_scale);
                 (void)(emitter_trans);
                 emitter->setAwayFromCenterSpeed(50.0f);
                 emitter->setGlobalParticleScale(smoke_kusa_particle_scale);

@@ -73,6 +73,12 @@ inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(u16 id, const cXyz* pos
     const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(int, const cXyz*, A&&...) { return nullptr; }
+template <class... A>
+inline JPABaseEmitter* dComIfGp_particle_set(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
+    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
+// WW's ground-attribute effect table and kankyo checks: none in TP (TP's footstep dust is used instead).
+inline s32 dComIfGp_particle_checkAtrCodeEffect(int) { return -1; }
+inline BOOL dKyr_player_overhead_bg_chk() { return FALSE; }
 
 // ---- audio -> ::zm::ww_sound (sounds table) ----
 inline void mDoAud_seStart(u32 se, Vec* pos = nullptr, u32 param = 0, s8 reverb = 0) { ::zm::ww_sound(se, pos, param, reverb); }

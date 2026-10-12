@@ -244,6 +244,15 @@ J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
 // The models WW's daPy_lk_c::draw draws besides cl, with its conditions (the eye/brow handling is
 // HdLink's). Call before drawing cl: setDrawHandModel hides cl's open hands while the hands model
 // shows the grip WW's code chose.
+// WW draw()'s translucent extras after the models: the sword swing blur (swoosh arc).
+void ww_body_draw_effects() {
+    ww::daPy_lk_c* b = g_body;
+    if (!b) return;
+    if (b->mSwBlur.field_0x014 > 0) {
+        ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
+    }
+}
+
 int ww_body_draw_list(J3DModel** out, bool* update, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b) return 0;

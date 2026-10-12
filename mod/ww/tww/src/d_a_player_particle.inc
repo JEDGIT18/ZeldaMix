@@ -80,7 +80,7 @@ void daPy_swimTailEcallBack_c::execute(JPABaseEmitter* emitter) {
         emitter->setGlobalRotation(rot);
     }else {
         JGeometry::TVec3<f32> sp20;
-        emitter->getGlobalTranslation(sp20);
+        emitter->getGlobalTranslation(&sp20);
         getMaxWaterY(&sp20);
         emitter->setGlobalTranslation(sp20);
         cLib_chaseF(&mSpeedRate, 0.0f, 0.08f);
@@ -92,7 +92,7 @@ void daPy_swimTailEcallBack_c::execute(JPABaseEmitter* emitter) {
         emitter->setDirection(right_dir);
     }
 
-    for (JSULink<JPABaseParticle>* link = emitter->getParticleList()->getFirst(); link != NULL;) {
+    for (JSULink<JPABaseParticle>* link = (JSULink<JPABaseParticle>*)NULL /* [zeldamix] WW particle list: emitters are WW-only */; link != NULL;) {
         JSULink<JPABaseParticle>* nextLink = link->getNext();
         JPABaseParticle* particle = link->getObject();
 
@@ -153,7 +153,7 @@ void daPy_sightPacket_c::draw() {
     GXLoadPosMtxImm(mMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    GXCallDisplayList(&l_sightDL, sizeof(l_sightDL) - 0x09);
+    // [zeldamix] WW lock-on sight: TP draws its own
 
 #if VERSION > VERSION_JPN
     J3DShape::resetVcdVatCache();
@@ -271,9 +271,9 @@ void daPy_swBlur_c::draw() {
 #endif
 
     static GXTexObj texObj;
-    u16 texWidth = 16;
-    u16 texHeight = 4;
-    GXTexFmt texFormat = GX_TF_I4;
+    u16 texWidth = mpTex->width; // [zeldamix] HD blur texture
+    u16 texHeight = mpTex->height; // [zeldamix] HD blur texture
+    GXTexFmt texFormat = (GXTexFmt)mpTex->format; // [zeldamix] HD blur texture
     GXInitTexObj(&texObj, (u8*)mpTex + mpTex->imageOffset, texWidth, texHeight, texFormat, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
@@ -363,7 +363,7 @@ void daPy_fanSwingEcallBack_c::execute(JPABaseEmitter* emitter) {
 void daPy_waterDropPcallBack_c::execute(JPABaseEmitter* emitter, JPABaseParticle* ptcl) {
     if (mbWaterMark) {
         JGeometry::TVec3<f32> ptclPos;
-        ptcl->getGlobalPosition(ptclPos);
+        ptcl->getGlobalPosition(&ptclPos);
 
         cXyz pos(ptclPos.x, ptclPos.y + 25.0f, ptclPos.z);
         mGndChk.SetPos(&pos);
@@ -371,7 +371,7 @@ void daPy_waterDropPcallBack_c::execute(JPABaseEmitter* emitter, JPABaseParticle
         pos.y = dComIfG_Bgsp()->GroundCross(&mGndChk);
 
         if (pos.y > ptclPos.y) {
-            fopKyM_create(fpcNm_WATER_MARK_e, 1, &pos);
+            // [zeldamix] WW water mark: not in TP
         }
     }
 }
@@ -446,7 +446,7 @@ u16 daPy_dmEcallBack_c::m_type = 3;
 void daPy_dmEcallBack_c::execute(JPABaseEmitter* emitter) {
     if (checkFlame()) {
         JGeometry::TVec3<f32> pos;
-        emitter->getGlobalTranslation(pos);
+        emitter->getGlobalTranslation(&pos);
 
         emitter->setGlobalTranslation(mpMtx[0][3], mpMtx[1][3], mpMtx[2][3]);
 
@@ -527,12 +527,12 @@ void daPy_lk_c::setAuraEffect() {
         }
 
         if (pYaura00Brk != curYaura00Brk) {
-            mYaura00rBrk.init(mMagicArmorAuraEntries[0].getModel()->getModelData(), pYaura00Brk, FALSE, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, true, 0);
+            mYaura00rBrk.init(mMagicArmorAuraEntries[0].getModel()->getModelData(), pYaura00Brk, FALSE, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1); // [zeldamix] TP mDoExt_brkAnm::init
             curYaura00Brk = pYaura00Brk;
         }
 
         if (pYmgcs00Brk != curYmgcs00Brk) {
-            mYmgcs00Brk.init(mpYmgcs00Model->getModelData(), pYmgcs00Brk, FALSE, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, true, 0);
+            mYmgcs00Brk.init(mpYmgcs00Model->getModelData(), pYmgcs00Brk, FALSE, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1); // [zeldamix] TP mDoExt_brkAnm::init
             curYmgcs00Brk = pYmgcs00Brk;
         }
     }
@@ -869,7 +869,7 @@ void daPy_lk_c::setFootEffectType(int effectID, cXyz* i_pos, int param_2, int pa
             if (effectID == dPa_name::ID_AK_JT_ELEMENTSMOKE01) {
                 emitter->setLifeTime(40);
                 emitter->setRate(10.0f);
-                emitter->setEmitterScale(heavy_emit_smoke_scale);
+                (void)(heavy_emit_smoke_scale);
                 emitter->setGlobalDynamicsScale(heavy_dyn_smoke_scale);
                 emitter->setGlobalParticleScale(heavy_pat_smoke_scale);
             } else {
@@ -913,11 +913,11 @@ void daPy_lk_c::setFootMark(cXyz* i_pos) {
 
     pos.y = dComIfG_Bgsp()->GroundCross(&mGndChk);
     if (pos.y != -G_CM3D_F_INF && dComIfG_Bgsp()->GetAttributeCode(mGndChk) == dBgS_Attr_SAND_e) {
-        fopKyM_create(fpcNm_WATER_MARK_e, (shape_angle.y << 16) | 2, &pos, &scale, NULL);
+        // [zeldamix] WW water mark: not in TP
     }
 
     if (m336C.getEmitter() != NULL) {
-        fopKyM_create(fpcNm_WATER_MARK_e, shape_angle.y << 16, i_pos, &scale);
+        // [zeldamix] WW water mark: not in TP
     }
 }
 
@@ -1112,7 +1112,7 @@ void daPy_lk_c::setSwimWaterDrop(daPy_waterDropEcallBack_c* callBack) {
             JPABaseEmitter* emitter = dComIfGp_particle_setP1(dPa_name::ID_IT_JN_LK_NURE_POTA00, &callBack->getPos(), NULL, NULL, 0xFF, callBack);
 
             if (emitter != NULL) {
-                emitter->setParticleCallBackPtr(daPy_waterDropEcallBack_c::getPcallBack());
+                (void)(daPy_waterDropEcallBack_c::getPcallBack());
             }
         }
 

@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 18;
+constexpr int kConverterVersion = 19;
 
 struct Sources {
     bfres::File link;
@@ -359,6 +359,10 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 }
             }
             write_file((out / "anims" / (anims[i] + ".bck")).string(), j3d::write_bck(build_anim(a, target->skeleton)));
+        }
+        // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and sound timings (*.bas)
+        for (const auto& name : src.lkanm.embedded_names()) {
+            write_file((out / "lkanm_ext" / name).string(), src.lkanm.embedded(name));
         }
         write_manifest(out, gameDir);
         progress("Done", 1.0f);
