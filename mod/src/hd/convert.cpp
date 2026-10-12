@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 22;
+constexpr int kConverterVersion = 23;
 
 struct Sources {
     bfres::File link;
@@ -76,6 +76,16 @@ j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
                 break;
             }
         }
+    } else if (gx2_base_format(d.fmt) == GX2_FMT_BC4) {
+        // One-channel effect masks (swoosh, glows, auras): GameCube I4/I8, where GX samples alpha = intensity
+        t.format = j3d::GX_TF_I8;
+        t.data = j3d::encode_i8(d.rgba, d.w, d.h, 0);
+        t.alpha = true;
+    } else if (gx2_base_format(d.fmt) == GX2_FMT_BC5) {
+        // Two-channel effect textures (stab flash): GameCube IA8, R = intensity, G = alpha
+        t.format = j3d::GX_TF_IA8;
+        t.data = j3d::encode_ia8(d.rgba, d.w, d.h, 0, 1);
+        t.alpha = true;
     } else {
         t.format = j3d::GX_TF_RGBA8;
         t.data = j3d::encode_rgba8(d.rgba, d.w, d.h);

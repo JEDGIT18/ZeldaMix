@@ -24,8 +24,23 @@
 #define CPad_CHECK_TRIG_Y(p) (mDoCPd_c::getTrigY(p))
 #define CPad_CHECK_TRIG_Z(p) (mDoCPd_c::getTrigZ(p))
 #define CPad_CHECK_TRIG_L(p) (mDoCPd_c::getTrigL(p))
-#define CPad_GET_STICK_ANGLE(p) (mDoCPd_c::getStickAngle(p))
-#define CPad_GET_STICK_VALUE(p) (mDoCPd_c::getStickValue(p))
+}  // namespace ww
+namespace zm {
+bool dev_key_stick(float* x, float* y);  // lab only, devstick.cpp
+}  // namespace zm
+namespace ww {
+inline s16 zm_stick_angle(u32 p) {
+    float x, y;
+    if (::zm::dev_key_stick(&x, &y)) return s16((0x8000 / 3.1415926f) * atan2f(x, -y));  // as JUTGamePad
+    return mDoCPd_c::getStickAngle(p);
+}
+inline f32 zm_stick_value(u32 p) {
+    float x, y;
+    if (::zm::dev_key_stick(&x, &y)) return 1.0f;
+    return mDoCPd_c::getStickValue(p);
+}
+#define CPad_GET_STICK_ANGLE(p) (zm_stick_angle(p))
+#define CPad_GET_STICK_VALUE(p) (zm_stick_value(p))
 inline bool mDoCPd_R_LOCK_BUTTON(u32 p) { return mDoCPd_c::getHoldLockR(p); }
 inline bool mDoCPd_R_LOCK_TRIGGER(u32 p) { return mDoCPd_c::getTrigLockR(p); }
 
