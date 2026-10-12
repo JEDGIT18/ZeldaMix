@@ -23,6 +23,7 @@ inline constexpr ButtonsRow kButtons_drop{"drop", dActStts_DROP_e, BUTTON_STATUS
 inline constexpr ButtonsRow kButtons_check{"check", dActStts_CHECK_e, BUTTON_STATUS_CHECK, "planned"};
 inline constexpr ButtonsRow kButtons_open{"open", dActStts_OPEN_e, BUTTON_STATUS_OPEN, "planned"};
 inline constexpr ButtonsRow kButtons_roll{"roll", dActStts_ATTACK_e, BUTTON_STATUS_ROLL, "built"};
+inline constexpr ButtonsRow kButtons_jump_attack{"jump_attack", dActStts_UNK43, BUTTON_STATUS_STRIKE, "built"};
 inline constexpr ButtonsRow kButtons_throw{"throw", dActStts_THROW_e, BUTTON_STATUS_THROW, "planned"};
 inline constexpr ButtonsRow kButtons_crouch{"crouch", dActStts_CROUCH_e, BUTTON_STATUS_CROUCH, "planned"};
 inline constexpr ButtonsRow kButtons_sidle{"sidle", dActStts_SIDLE_e, BUTTON_STATUS_PEEK, "planned"};
@@ -38,6 +39,6 @@ inline constexpr ButtonsRow kButtons_read{"read", dActStts_READ_e, BUTTON_STATUS
 inline constexpr ButtonsRow kButtons_cancel{"cancel", dActStts_CANCEL_e, BUTTON_STATUS_QUIT, "planned"};
 inline constexpr ButtonsRow kButtons_swing{"swing", dActStts_SWING_e, BUTTON_STATUS_SWING, "planned"};
 inline constexpr ButtonsRow kButtons_defend{"defend", dActStts_DEFEND_e, BUTTON_STATUS_DEFEND, "planned"};
-inline constexpr const ButtonsRow* kButtonsAll[] = {&kButtons_blank, &kButtons_look, &kButtons_speak, &kButtons_lift, &kButtons_climb, &kButtons_let_go, &kButtons_return, &kButtons_put_away, &kButtons_drop, &kButtons_check, &kButtons_open, &kButtons_roll, &kButtons_throw, &kButtons_crouch, &kButtons_sidle, &kButtons_grab, &kButtons_jump, &kButtons_stop, &kButtons_let_go_rope, &kButtons_next, &kButtons_parry, &kButtons_pick_up, &kButtons_info, &kButtons_read, &kButtons_cancel, &kButtons_swing, &kButtons_defend};
+inline constexpr const ButtonsRow* kButtonsAll[] = {&kButtons_blank, &kButtons_look, &kButtons_speak, &kButtons_lift, &kButtons_climb, &kButtons_let_go, &kButtons_return, &kButtons_put_away, &kButtons_drop, &kButtons_check, &kButtons_open, &kButtons_roll, &kButtons_jump_attack, &kButtons_throw, &kButtons_crouch, &kButtons_sidle, &kButtons_grab, &kButtons_jump, &kButtons_stop, &kButtons_let_go_rope, &kButtons_next, &kButtons_parry, &kButtons_pick_up, &kButtons_info, &kButtons_read, &kButtons_cancel, &kButtons_swing, &kButtons_defend};
 
 }  // namespace zm::sheets
