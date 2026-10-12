@@ -91,6 +91,7 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
         s.name = sh.name;
         s.material = sh.material;
         s.skinCount = sh.skinCount;
+        s.bone = sh.bone;
         const auto* p0 = vb.find("_p0");
         const auto* n0 = vb.find("_n0");
         const auto* c0 = vb.find("_c0");

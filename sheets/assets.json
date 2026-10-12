@@ -1,16 +1,106 @@
 {
   "sheet": "assets",
   "about": "Everything read from the player's own WWHD dump. Converted on first launch into the mod's data folder; never in the repo or the .dusk.",
-  "columns": ["id", "stage", "name", "dump_path", "source_format", "parser", "host_use", "status"],
+  "columns": [
+    "id",
+    "stage",
+    "name",
+    "dump_path",
+    "source_format",
+    "parser",
+    "host_use",
+    "status"
+  ],
   "rows": [
-    {"id": "link_body", "stage": "model", "name": "Link's body (cl)", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/cl", "source_format": "Wii U FRES v3.4 FMDL (42 joints, float vertices, smooth skinning)", "parser": "conv_fmdl_to_bdl", "host_use": "J3DModelData for the ww body (mpCLModelData)", "status": "planned"},
-    {"id": "link_hair", "stage": "model", "name": "Hair (katsura)", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/katsura", "source_format": "FMDL", "parser": "conv_fmdl_to_bdl", "host_use": "katsura model attached to head joint", "status": "planned"},
-    {"id": "link_hands", "stage": "model", "name": "Hands (hands)", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/hands", "source_format": "FMDL", "parser": "conv_fmdl_to_bdl", "host_use": "hand poses model", "status": "planned"},
-    {"id": "link_textures", "stage": "model", "name": "Body, face, eye, brow, mouth textures", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FTEX/*", "source_format": "GX2 BC1/BC3/BC4/BC5, tiled", "parser": "conv_ftex_to_bti", "host_use": "textures inside the converted BDLs (RGBA8 / CMPR)", "status": "planned"},
-    {"id": "link_anims", "stage": "model", "name": "322 skeletal animations", "dump_path": "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FSKA/*", "source_format": "FSKA (curves per joint)", "parser": "conv_fska_to_bck", "host_use": "BCK resources indexed like tww's dRes_INDEX_LKANM_BCK_*", "status": "planned"},
-    {"id": "link_face_anims", "stage": "model", "name": "Face texture-pattern animations", "dump_path": "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FTXP/*", "source_format": "FTXP", "parser": "conv_ftxp_to_btp", "host_use": "BTP resources for eyes/mouth (dRes_INDEX_LKANM_BTP_*)", "status": "planned"},
-    {"id": "sword_model", "stage": "sword", "name": "Hero's Sword (swa) and Master Sword (swms)", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/swa,swms", "source_format": "FMDL", "parser": "conv_fmdl_to_bdl", "host_use": "sword model in the right hand", "status": "planned"},
-    {"id": "shield_model", "stage": "shield", "name": "Hero's Shield (sha) and Mirror Shield (shms)", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/sha,shms", "source_format": "FMDL", "parser": "conv_fmdl_to_bdl", "host_use": "shield model on the left arm/back", "status": "planned"},
-    {"id": "item_models", "stage": "items", "name": "Boomerang, bow, arrow, hookshot, bomb, Deku Leaf (fan)", "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/boomerang,bow,arrow,hookshot,bomb,fan", "source_format": "FMDL", "parser": "conv_fmdl_to_bdl", "host_use": "held item models", "status": "planned"}
+    {
+      "id": "link_body",
+      "stage": "model",
+      "name": "Link's body (cl)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/cl",
+      "source_format": "Wii U FRES v3.4 FMDL (42 joints, float vertices, smooth skinning)",
+      "parser": "conv_fmdl_to_bdl",
+      "host_use": "J3DModelData for the ww body (mpCLModelData)",
+      "status": "built"
+    },
+    {
+      "id": "link_hair",
+      "stage": "model",
+      "name": "Hair (katsura)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/katsura",
+      "source_format": "FMDL",
+      "parser": "conv_fmdl_to_bdl",
+      "host_use": "katsura model attached to head joint",
+      "status": "planned"
+    },
+    {
+      "id": "link_hands",
+      "stage": "model",
+      "name": "Hands (hands)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/hands",
+      "source_format": "FMDL",
+      "parser": "conv_fmdl_to_bdl",
+      "host_use": "hand poses model",
+      "status": "planned"
+    },
+    {
+      "id": "link_textures",
+      "stage": "model",
+      "name": "Body, face, eye, brow, mouth textures",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FTEX/*",
+      "source_format": "GX2 BC1/BC3/BC4/BC5, tiled",
+      "parser": "conv_ftex_to_bti",
+      "host_use": "textures inside the converted BDLs (RGBA8 / CMPR)",
+      "status": "built"
+    },
+    {
+      "id": "link_anims",
+      "stage": "model",
+      "name": "322 skeletal animations",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FSKA/*",
+      "source_format": "FSKA (curves per joint)",
+      "parser": "conv_fska_to_bck",
+      "host_use": "BCK resources indexed like tww's dRes_INDEX_LKANM_BCK_*",
+      "status": "built"
+    },
+    {
+      "id": "link_face_anims",
+      "stage": "model",
+      "name": "Face texture-pattern animations",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FTXP/*",
+      "source_format": "FTXP",
+      "parser": "conv_ftxp_to_btp",
+      "host_use": "BTP resources for eyes/mouth (dRes_INDEX_LKANM_BTP_*)",
+      "status": "planned"
+    },
+    {
+      "id": "sword_model",
+      "stage": "sword",
+      "name": "Hero's Sword (swa) and Master Sword (swms)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/swa,swms",
+      "source_format": "FMDL",
+      "parser": "conv_fmdl_to_bdl",
+      "host_use": "sword model in the right hand",
+      "status": "planned"
+    },
+    {
+      "id": "shield_model",
+      "stage": "shield",
+      "name": "Hero's Shield (sha) and Mirror Shield (shms)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/sha,shms",
+      "source_format": "FMDL",
+      "parser": "conv_fmdl_to_bdl",
+      "host_use": "shield model on the left arm/back",
+      "status": "planned"
+    },
+    {
+      "id": "item_models",
+      "stage": "items",
+      "name": "Boomerang, bow, arrow, hookshot, bomb, Deku Leaf (fan)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/boomerang,bow,arrow,hookshot,bomb,fan",
+      "source_format": "FMDL",
+      "parser": "conv_fmdl_to_bdl",
+      "host_use": "held item models",
+      "status": "planned"
+    }
   ]
 }

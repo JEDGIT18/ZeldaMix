@@ -1,0 +1,1118 @@
+// J3D writer. Section layouts follow the J3D binary formats as read by JSystem's J3DModelLoader
+// (J3D2bmd3) and J3DAnmLoader (J3D1bck1) in the TP and TWW decompilations.
+
+#include "hd/j3d.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <map>
+#include <tuple>
+
+namespace hd::j3d {
+namespace {
+
+constexpr float kPi = 3.14159265358979f;
+
+uint16_t name_hash(const std::string& s) {
+    uint16_t h = 0;
+    for (unsigned char c : s) h = uint16_t(h * 3 + c);
+    return h;
+}
+
+void write_names(Writer& w, const std::vector<std::string>& names) {
+    const size_t start = w.pos();
+    w.u16(uint16_t(names.size()));
+    w.u16(0xFFFF);
+    const size_t entries = w.pos();
+    for (const auto& n : names) {
+        w.u16(name_hash(n));
+        w.u16(0);
+    }
+    for (size_t i = 0; i < names.size(); i++) {
+        w.put16(entries + i * 4 + 2, uint16_t(w.pos() - start));
+        w.str(names[i].c_str());
+        w.u8(0);
+    }
+}
+
+int16_t angle_s16(float rad) {
+    float v = rad * 32768.0f / kPi;
+    while (v > 32767.f) v -= 65536.f;
+    while (v < -32768.f) v += 65536.f;
+    return int16_t(std::lround(v));
+}
+
+struct Section {
+    Writer& w;
+    size_t start;
+    Section(Writer& w_, const char* magic) : w(w_), start(w_.pos()) {
+        w.str(magic);
+        w.u32(0);
+    }
+    size_t rel() const { return w.pos() - start; }
+    void end(size_t align = 32) {
+        w.align_j3d(align);
+        w.put32(start + 4, uint32_t(w.pos() - start));
+    }
+};
+
+}  // namespace
+
+// ---------------- textures ----------------
+
+Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h) {
+    Bytes out;
+    for (uint32_t ty = 0; ty < h; ty += 4) {
+        for (uint32_t tx = 0; tx < w; tx += 4) {
+            uint8_t ar[32], gb[32];
+            for (int i = 0; i < 16; i++) {
+                const uint32_t x = tx + (i & 3), y = ty + (i >> 2);
+                uint8_t px[4] = {0, 0, 0, 0};
+                if (x < w && y < h) std::memcpy(px, &rgba[(size_t(y) * w + x) * 4], 4);
+                ar[i * 2] = px[3];
+                ar[i * 2 + 1] = px[0];
+                gb[i * 2] = px[1];
+                gb[i * 2 + 1] = px[2];
+            }
+            out.insert(out.end(), ar, ar + 32);
+            out.insert(out.end(), gb, gb + 32);
+        }
+    }
+    return out;
+}
+
+Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel) {
+    Bytes out;
+    for (uint32_t ty = 0; ty < h; ty += 4) {
+        for (uint32_t tx = 0; tx < w; tx += 8) {
+            for (int i = 0; i < 32; i++) {
+                const uint32_t x = tx + (i & 7), y = ty + (i >> 3);
+                out.push_back(x < w && y < h ? rgba[(size_t(y) * w + x) * 4 + channel] : 0);
+            }
+        }
+    }
+    return out;
+}
+
+Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h, int intensityChannel, int alphaChannel) {
+    Bytes out;
+    for (uint32_t ty = 0; ty < h; ty += 4) {
+        for (uint32_t tx = 0; tx < w; tx += 4) {
+            for (int i = 0; i < 16; i++) {
+                const uint32_t x = tx + (i & 3), y = ty + (i >> 2);
+                const uint8_t* p = (x < w && y < h) ? &rgba[(size_t(y) * w + x) * 4] : nullptr;
+                out.push_back(p ? p[alphaChannel] : 0);
+                out.push_back(p ? p[intensityChannel] : 0);
+            }
+        }
+    }
+    return out;
+}
+
+Bytes bc1_to_cmpr(const Bytes& bc1, uint32_t w, uint32_t h) {
+    const uint32_t bw = (w + 3) / 4, bh = (h + 3) / 4;
+    Bytes out;
+    auto block = [&](uint32_t bx, uint32_t by) {
+        uint8_t b[8] = {0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF};
+        if (bx < bw && by < bh) std::memcpy(b, &bc1[(size_t(by) * bw + bx) * 8], 8);
+        // colors: little-endian -> big-endian
+        out.push_back(b[1]);
+        out.push_back(b[0]);
+        out.push_back(b[3]);
+        out.push_back(b[2]);
+        // indices: BC1 has pixel x at bits 2x of each row byte, GX at bits 6-2x
+        for (int r = 0; r < 4; r++) {
+            const uint8_t v = b[4 + r];
+            out.push_back(uint8_t((v & 3) << 6 | ((v >> 2) & 3) << 4 | ((v >> 4) & 3) << 2 | ((v >> 6) & 3)));
+        }
+    };
+    for (uint32_t ty = 0; ty < bh; ty += 2) {
+        for (uint32_t tx = 0; tx < bw; tx += 2) {
+            block(tx, ty);
+            block(tx + 1, ty);
+            block(tx, ty + 1);
+            block(tx + 1, ty + 1);
+        }
+    }
+    return out;
+}
+
+// ---------------- geometry building ----------------
+
+void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, const std::vector<int>& materialOf,
+    const std::vector<Mtx34>& bindWorld) {
+    std::map<uint16_t, uint16_t> jointDraw;
+    std::map<std::vector<std::pair<uint16_t, float>>, uint16_t> envDraw;
+    auto draw_for_joint = [&](uint16_t j) {
+        auto it = jointDraw.find(j);
+        if (it != jointDraw.end()) return it->second;
+        const uint16_t d = uint16_t(model.draws.size());
+        model.draws.push_back({false, j});
+        jointDraw[j] = d;
+        return d;
+    };
+    auto draw_for_env = [&](std::vector<std::pair<uint16_t, float>> env) {
+        std::sort(env.begin(), env.end());
+        for (auto& e : env) e.second = std::round(e.second * 10000.f) / 10000.f;
+        auto it = envDraw.find(env);
+        if (it != envDraw.end()) return it->second;
+        const uint16_t e = uint16_t(model.envelopes.size());
+        model.envelopes.push_back(env);
+        const uint16_t d = uint16_t(model.draws.size());
+        model.draws.push_back({true, e});
+        envDraw[env] = d;
+        return d;
+    };
+
+    for (const auto& s : shapes) {
+        Shape out;
+        out.name = s.name;
+        out.material = materialOf.at(s.material);
+        out.joint = int(s.bone);
+        for (size_t i = 0; i < s.positions.size(); i++) {
+            std::vector<std::pair<uint16_t, float>> env;
+            for (int k = 0; k < 4; k++) {
+                if (s.joints[i][k] >= 0 && s.weights[i][k] > 0.0001f) env.push_back({uint16_t(s.joints[i][k]), s.weights[i][k]});
+            }
+            Vertex v;
+            v.nrm = s.normals[i];
+            v.uv = s.uvs[i];
+            for (int c = 0; c < 4; c++) v.clr[c] = uint8_t(std::clamp(s.colors[i][c], 0.f, 1.f) * 255.f + 0.5f);
+            if (env.size() == 1) {
+                // Rigid: J3D loads the joint's matrix, so the vertex goes back into joint space.
+                const uint16_t j = env[0].first;
+                const Mtx34 inv = mtx_inverse(bindWorld.at(j));
+                v.pos = mtx_apply(inv, s.positions[i]);
+                v.nrm = mtx_apply_dir(inv, s.normals[i]);
+                v.draw = draw_for_joint(j);
+            } else {
+                // Weighted: envelope matrices are sum(w * jointWorld * invBind), vertices stay in model space.
+                float sum = 0;
+                for (auto& e : env) sum += e.second;
+                for (auto& e : env) e.second /= sum;
+                v.pos = s.positions[i];
+                v.draw = draw_for_env(env);
+            }
+            out.verts.push_back(v);
+        }
+        out.tris = s.triangles;
+        model.shapes.push_back(std::move(out));
+    }
+
+    // J3D requires DRW1 as [rigid joints...][envelope 0..n-1 in EVP1 order]: the loader maps
+    // envelope i to draw index (rigid count + i). Reorder and remap the vertices.
+    std::vector<uint16_t> remap(model.draws.size());
+    std::vector<Model::Draw> ordered;
+    for (size_t d = 0; d < model.draws.size(); d++) {
+        if (!model.draws[d].weighted) {
+            remap[d] = uint16_t(ordered.size());
+            ordered.push_back(model.draws[d]);
+        }
+    }
+    const size_t rigidCount = ordered.size();
+    for (uint16_t e = 0; e < model.envelopes.size(); e++) ordered.push_back({true, e});
+    for (size_t d = 0; d < model.draws.size(); d++) {
+        if (model.draws[d].weighted) remap[d] = uint16_t(rigidCount + model.draws[d].index);
+    }
+    model.draws = std::move(ordered);
+    for (auto& sh : model.shapes) {
+        for (auto& v : sh.verts) v.draw = remap[v.draw];
+    }
+}
+
+// ---------------- BMD ----------------
+
+namespace {
+
+void write_inf1(Writer& w, const Model& m, uint32_t packetCount, uint32_t vertexCount) {
+    Section s(w, "INF1");
+    w.u16(0);  // matrix calc: basic
+    w.u16(0xFFFF);
+    w.u32(packetCount);
+    w.u32(vertexCount);
+    w.u32(0x18);
+    // hierarchy: shapes hang under the root joint, joints nest by parent
+    auto node = [&](uint16_t type, uint16_t idx) {
+        w.u16(type);
+        w.u16(idx);
+    };
+    std::vector<std::vector<int>> children(m.joints.size());
+    for (size_t j = 1; j < m.joints.size(); j++) children[size_t(m.joints[j].parent)].push_back(int(j));
+    std::function<void(int)> joint = [&](int j) {
+        node(0x10, uint16_t(j));
+        bool open = false;
+        auto ensure_open = [&] {
+            if (!open) {
+                node(0x01, 0);
+                open = true;
+            }
+        };
+        {
+            for (size_t si = 0; si < m.shapes.size(); si++) {
+                if (m.shapes[si].joint != j) continue;
+                ensure_open();
+                node(0x11, uint16_t(m.shapes[si].material));
+                node(0x01, 0);
+                node(0x12, uint16_t(si));
+                node(0x02, 0);
+            }
+        }
+        for (int c : children[size_t(j)]) {
+            ensure_open();
+            joint(c);
+        }
+        if (open) node(0x02, 0);
+    };
+    joint(0);
+    node(0x00, 0);
+    s.end();
+}
+
+struct VtxArrays {
+    std::vector<std::array<float, 3>> pos, nrm;
+    std::vector<std::array<uint8_t, 4>> clr;
+    std::vector<std::array<float, 2>> uv;
+    // per shape, per vertex: indices into the arrays
+    std::vector<std::vector<std::array<uint16_t, 4>>> idx;
+};
+
+template <class T>
+uint16_t intern(std::vector<T>& arr, std::map<T, uint16_t>& map, const T& v) {
+    auto it = map.find(v);
+    if (it != map.end()) return it->second;
+    if (arr.size() >= 0xFFFF) throw FormatError("too many vertex attributes for 16-bit indices");
+    const uint16_t i = uint16_t(arr.size());
+    arr.push_back(v);
+    map[v] = i;
+    return i;
+}
+
+VtxArrays build_arrays(const Model& m) {
+    VtxArrays a;
+    std::map<std::array<float, 3>, uint16_t> pm, nm;
+    std::map<std::array<uint8_t, 4>, uint16_t> cm;
+    std::map<std::array<float, 2>, uint16_t> um;
+    for (const auto& s : m.shapes) {
+        std::vector<std::array<uint16_t, 4>> idx;
+        for (const auto& v : s.verts) {
+            std::array<float, 2> uv{v.uv[0], v.uv[1]};
+            idx.push_back({intern(a.pos, pm, v.pos), intern(a.nrm, nm, v.nrm), intern(a.clr, cm, v.clr), intern(a.uv, um, uv)});
+        }
+        a.idx.push_back(std::move(idx));
+    }
+    return a;
+}
+
+void write_vtx1(Writer& w, const VtxArrays& a) {
+    Section s(w, "VTX1");
+    const size_t fmtOffPos = w.pos();
+    w.u32(0);
+    const size_t dataOffs = w.pos();
+    for (int i = 0; i < 13; i++) w.u32(0);
+    w.align(32);
+    w.put32(fmtOffPos, uint32_t(s.rel()));
+    auto fmt = [&](uint32_t attr, uint32_t cnt, uint32_t type) {
+        w.u32(attr);
+        w.u32(cnt);
+        w.u32(type);
+        w.u8(0);
+        w.u8(0xFF);
+        w.u8(0xFF);
+        w.u8(0xFF);
+    };
+    fmt(9, 1, 4);   // POS xyz f32
+    fmt(10, 0, 4);  // NRM xyz f32
+    fmt(11, 1, 5);  // CLR0 rgba8
+    fmt(13, 1, 4);  // TEX0 st f32
+    fmt(0xFF, 1, 0);
+    w.align(32);
+    w.put32(dataOffs + 0 * 4, uint32_t(s.rel()));
+    for (const auto& p : a.pos) for (float f : p) w.f32(f);
+    w.align(32);
+    w.put32(dataOffs + 1 * 4, uint32_t(s.rel()));
+    for (const auto& n : a.nrm) for (float f : n) w.f32(f);
+    w.align(32);
+    w.put32(dataOffs + 3 * 4, uint32_t(s.rel()));
+    for (const auto& c : a.clr) w.bytes(c.data(), 4);
+    w.align(32);
+    w.put32(dataOffs + 5 * 4, uint32_t(s.rel()));
+    for (const auto& u : a.uv) for (float f : u) w.f32(f);
+    s.end();
+}
+
+void write_evp1(Writer& w, const Model& m) {
+    Section s(w, "EVP1");
+    w.u16(uint16_t(m.envelopes.size()));
+    w.u16(0xFFFF);
+    const size_t offs = w.pos();
+    for (int i = 0; i < 4; i++) w.u32(0);
+    if (!m.envelopes.empty()) {
+        w.put32(offs + 0, uint32_t(s.rel()));
+        for (const auto& e : m.envelopes) w.u8(uint8_t(e.size()));
+        w.align(4);
+        w.put32(offs + 4, uint32_t(s.rel()));
+        for (const auto& e : m.envelopes) for (const auto& p : e) w.u16(p.first);
+        w.align(4);
+        w.put32(offs + 8, uint32_t(s.rel()));
+        for (const auto& e : m.envelopes) for (const auto& p : e) w.f32(p.second);
+        w.align(4);
+        w.put32(offs + 12, uint32_t(s.rel()));
+        for (const auto& inv : m.invBind) for (float f : inv) w.f32(f);
+    }
+    s.end();
+}
+
+void write_drw1(Writer& w, const Model& m) {
+    Section s(w, "DRW1");
+    // The loader takes (count - envelope count) as the real entry count, so one extra entry per
+    // envelope follows the real ones (as in Nintendo's files).
+    std::vector<Model::Draw> all = m.draws;
+    for (uint16_t e = 0; e < m.envelopes.size(); e++) all.push_back({true, e});
+    w.u16(uint16_t(all.size()));
+    w.u16(0xFFFF);
+    const size_t offs = w.pos();
+    w.u32(0);
+    w.u32(0);
+    w.put32(offs, uint32_t(s.rel()));
+    for (const auto& d : all) w.u8(d.weighted ? 1 : 0);
+    w.align(2);
+    w.put32(offs + 4, uint32_t(s.rel()));
+    for (const auto& d : all) w.u16(d.index);
+    s.end();
+}
+
+void write_jnt1(Writer& w, const Model& m, const std::vector<std::array<float, 6>>& jointBounds) {
+    Section s(w, "JNT1");
+    w.u16(uint16_t(m.joints.size()));
+    w.u16(0xFFFF);
+    const size_t offs = w.pos();
+    for (int i = 0; i < 3; i++) w.u32(0);
+    w.align(4);
+    w.put32(offs, uint32_t(s.rel()));
+    for (size_t j = 0; j < m.joints.size(); j++) {
+        const auto& jt = m.joints[j];
+        w.u16(0);     // kind: normal
+        w.u8(0);      // no scale compensation
+        w.u8(0xFF);
+        for (float f : jt.scale) w.f32(f);
+        for (float r : jt.rot) w.s16(angle_s16(r));
+        w.u16(0xFFFF);
+        for (float f : jt.trans) w.f32(f);
+        const auto& b = jointBounds[j];
+        const float rx = std::max(std::fabs(b[0]), std::fabs(b[3]));
+        const float ry = std::max(std::fabs(b[1]), std::fabs(b[4]));
+        const float rz = std::max(std::fabs(b[2]), std::fabs(b[5]));
+        w.f32(std::sqrt(rx * rx + ry * ry + rz * rz));
+        for (int k = 0; k < 6; k++) w.f32(b[k]);
+    }
+    w.put32(offs + 4, uint32_t(s.rel()));
+    for (size_t j = 0; j < m.joints.size(); j++) w.u16(uint16_t(j));
+    w.align(4);
+    w.put32(offs + 8, uint32_t(s.rel()));
+    std::vector<std::string> names;
+    for (const auto& j : m.joints) names.push_back(j.name);
+    write_names(w, names);
+    s.end();
+}
+
+struct Packet {
+    std::vector<uint16_t> matrices;  // DRW1 indices loaded into slots 0..n-1
+    std::vector<uint32_t> tris;      // vertex indices within the shape
+};
+
+// Splits a shape's triangles into packets of at most 10 distinct draw matrices.
+std::vector<Packet> make_packets(const Shape& s) {
+    std::vector<Packet> out;
+    Packet cur;
+    for (size_t t = 0; t + 2 < s.tris.size(); t += 3) {
+        std::vector<uint16_t> need;
+        for (int k = 0; k < 3; k++) {
+            const uint16_t d = s.verts[s.tris[t + k]].draw;
+            if (std::find(cur.matrices.begin(), cur.matrices.end(), d) == cur.matrices.end() &&
+                std::find(need.begin(), need.end(), d) == need.end()) {
+                need.push_back(d);
+            }
+        }
+        if (cur.matrices.size() + need.size() > 10) {
+            out.push_back(std::move(cur));
+            cur = Packet{};
+            need.clear();
+            for (int k = 0; k < 3; k++) {
+                const uint16_t d = s.verts[s.tris[t + k]].draw;
+                if (std::find(need.begin(), need.end(), d) == need.end()) need.push_back(d);
+            }
+        }
+        cur.matrices.insert(cur.matrices.end(), need.begin(), need.end());
+        cur.tris.insert(cur.tris.end(), {s.tris[t], s.tris[t + 1], s.tris[t + 2]});
+    }
+    if (!cur.tris.empty()) out.push_back(std::move(cur));
+    return out;
+}
+
+void write_shp1(Writer& w, const Model& m, const VtxArrays& a, uint32_t& packetCountOut) {
+    Section s(w, "SHP1");
+    w.u16(uint16_t(m.shapes.size()));
+    w.u16(0xFFFF);
+    const size_t offs = w.pos();
+    for (int i = 0; i < 8; i++) w.u32(0);
+    w.align(32);
+
+    std::vector<std::vector<Packet>> packets;
+    std::vector<bool> multi;
+    for (const auto& sh : m.shapes) {
+        packets.push_back(make_packets(sh));
+        bool single = true;
+        for (const auto& v : sh.verts) single &= v.draw == sh.verts.front().draw;
+        multi.push_back(!single);
+    }
+
+    // shape init data
+    w.put32(offs + 0, uint32_t(s.rel()));
+    uint16_t mtxInit = 0, drawInit = 0;
+    for (size_t i = 0; i < m.shapes.size(); i++) {
+        const auto& sh = m.shapes[i];
+        std::array<float, 3> lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
+        for (const auto& v : sh.verts) {
+            for (int k = 0; k < 3; k++) {
+                lo[k] = std::min(lo[k], v.pos[k]);
+                hi[k] = std::max(hi[k], v.pos[k]);
+            }
+        }
+        float r = 0;
+        for (int k = 0; k < 3; k++) r = std::max(r, std::max(std::fabs(lo[k]), std::fabs(hi[k])));
+        w.u8(multi[i] ? 3 : 0);
+        w.u8(0xFF);
+        w.u16(uint16_t(packets[i].size()));
+        w.u16(0);  // vtx desc offset, patched once the lists are written
+        w.u16(mtxInit);
+        w.u16(drawInit);
+        w.u16(0xFFFF);
+        w.f32(r * 1.7320508f);
+        for (float f : lo) w.f32(f);
+        for (float f : hi) w.f32(f);
+        mtxInit = uint16_t(mtxInit + packets[i].size());
+        drawInit = uint16_t(drawInit + packets[i].size());
+    }
+    w.align(4);
+    w.put32(offs + 4, uint32_t(s.rel()));
+    for (size_t i = 0; i < m.shapes.size(); i++) w.u16(uint16_t(i));
+    w.align(4);
+    // no name table (offs + 8 stays 0)
+
+    // vertex descriptors: list 0 (offset 0) with PNMTXIDX, list 1 (offset 0x20) without
+    w.align(32);
+    w.put32(offs + 12, uint32_t(s.rel()));
+    const size_t descStart = w.pos();
+    auto desc = [&](uint32_t attr, uint32_t type) {
+        w.u32(attr);
+        w.u32(type);
+    };
+    desc(0, 1);   // PNMTXIDX direct
+    desc(9, 3);   // POS index16
+    desc(10, 3);  // NRM
+    desc(11, 3);  // CLR0
+    desc(13, 3);  // TEX0
+    desc(0xFF, 0);
+    const uint16_t list1 = uint16_t(w.pos() - descStart);  // same list without PNMTXIDX
+    desc(9, 3);
+    desc(10, 3);
+    desc(11, 3);
+    desc(13, 3);
+    desc(0xFF, 0);
+    const size_t initStart = s.start + be32(&w.buf[offs + 0]);
+    for (size_t i = 0; i < m.shapes.size(); i++) w.put16(initStart + i * 0x28 + 4, multi[i] ? 0 : list1);
+    w.align(32);
+
+    // matrix table + matrix init data
+    std::vector<uint16_t> mtxTable;
+    std::vector<std::array<uint32_t, 3>> mtxInitData;  // use, count, first
+    for (size_t i = 0; i < m.shapes.size(); i++) {
+        for (const auto& p : packets[i]) {
+            const uint32_t first = uint32_t(mtxTable.size());
+            for (uint16_t d : p.matrices) mtxTable.push_back(d);
+            const uint16_t use = multi[i] ? 0xFFFF : m.shapes[i].verts.front().draw;
+            mtxInitData.push_back({use, uint32_t(p.matrices.size()), first});
+        }
+    }
+    w.put32(offs + 16, uint32_t(s.rel()));
+    for (uint16_t d : mtxTable) w.u16(d);
+    w.align(32);
+
+    // display lists
+    w.put32(offs + 20, uint32_t(s.rel()));
+    const size_t dlStart = w.pos();
+    std::vector<std::array<uint32_t, 2>> drawInitData;
+    uint32_t packetCount = 0;
+    for (size_t i = 0; i < m.shapes.size(); i++) {
+        const auto& sh = m.shapes[i];
+        for (const auto& p : packets[i]) {
+            const size_t start = w.pos();
+            w.u8(0x90);  // GX_DRAW_TRIANGLES, VAT 0
+            w.u16(uint16_t(p.tris.size()));
+            for (uint32_t vi : p.tris) {
+                const auto& v = sh.verts[vi];
+                if (multi[i]) {
+                    const auto slot = std::find(p.matrices.begin(), p.matrices.end(), v.draw) - p.matrices.begin();
+                    w.u8(uint8_t(slot * 3));
+                }
+                const auto& ix = a.idx[i][vi];
+                for (int k = 0; k < 4; k++) w.u16(ix[k]);
+            }
+            w.align(32);
+            drawInitData.push_back({uint32_t(w.pos() - start), uint32_t(start - dlStart)});
+            packetCount++;
+        }
+    }
+    w.put32(offs + 24, uint32_t(s.rel()));
+    for (const auto& mi : mtxInitData) {
+        w.u16(uint16_t(mi[0]));
+        w.u16(uint16_t(mi[1]));
+        w.u32(mi[2]);
+    }
+    w.put32(offs + 28, uint32_t(s.rel()));
+    for (const auto& di : drawInitData) {
+        w.u32(di[0]);
+        w.u32(di[1]);
+    }
+    packetCountOut = packetCount;
+    s.end();
+}
+
+// ---- MAT3 ----
+
+struct ColorChan {
+    uint8_t enable, matSrc, litMask, diffuseFn, attnFn, ambSrc;
+    bool operator<(const ColorChan& o) const {
+        return std::tie(enable, matSrc, litMask, diffuseFn, attnFn, ambSrc) <
+               std::tie(o.enable, o.matSrc, o.litMask, o.diffuseFn, o.attnFn, o.ambSrc);
+    }
+};
+struct TexGen {
+    uint8_t type, src, mtx;
+    bool operator<(const TexGen& o) const { return std::tie(type, src, mtx) < std::tie(o.type, o.src, o.mtx); }
+};
+struct TevOrder {
+    uint8_t coord, map, chan;
+    bool operator<(const TevOrder& o) const { return std::tie(coord, map, chan) < std::tie(o.coord, o.map, o.chan); }
+};
+struct TevStage {
+    std::array<uint8_t, 9> c;  // a b c d op bias scale clamp reg
+    std::array<uint8_t, 9> al;
+    bool operator<(const TevStage& o) const { return std::tie(c, al) < std::tie(o.c, o.al); }
+};
+
+// GX enums used below
+enum : uint8_t {
+    CC_CPREV = 0, CC_C0 = 2, CC_C1 = 4, CC_C2 = 6, CC_TEXC = 8, CC_TEXA = 9, CC_RASC = 10, CC_ONE = 12, CC_HALF = 13,
+    CC_KONST = 14, CC_ZERO = 15,
+    CA_APREV = 0, CA_A0 = 1, CA_TEXA = 4, CA_RASA = 5, CA_KONST = 6, CA_ZERO = 7,
+};
+
+struct MatDesc {
+    uint8_t mode;  // 1 opaque, 4 translucent
+    uint8_t cull;  // GX_CULL_*
+    uint8_t chanNum;
+    std::vector<ColorChan> chans;  // 4 entries (c0, a0, c1, a1) when chanNum 2, else 2
+    std::vector<TexGen> texgens;
+    std::vector<int> texNo;  // texture per tex map
+    std::vector<TevOrder> orders;
+    std::vector<TevStage> stages;
+    std::vector<std::array<uint8_t, 2>> ksel;  // per stage: kcolor sel, kalpha sel
+    std::array<int16_t, 4> c0{0, 0, 0, 0}, c1{255, 255, 255, 255}, c2{0, 0, 0, 0};
+    std::array<uint8_t, 4> k0{0, 0, 0, 0}, k1{255, 255, 255, 255}, k2{0, 0, 0, 255}, k3{255, 255, 255, 255};
+    std::array<uint8_t, 8> alphaComp{7, 0, 0, 7, 0, 0xFF, 0xFF, 0xFF};  // always pass
+    std::array<uint8_t, 4> blend{0, 4, 5, 3};
+    std::array<uint8_t, 4> zmode{1, 3, 1, 0xFF};
+    uint8_t zCompLoc = 1;
+    bool texMtx0 = false;  // pupil scroll matrix
+};
+
+// cscale: GX_CS_SCALE_1 = 0, SCALE_2 = 1, SCALE_4 = 2, DIVIDE_2 = 3
+TevStage stage(std::array<uint8_t, 4> c, std::array<uint8_t, 4> a, uint8_t creg = 0, uint8_t areg = 0, uint8_t cscale = 0) {
+    TevStage s;
+    s.c = {c[0], c[1], c[2], c[3], 0, 0, cscale, 1, creg};
+    s.al = {a[0], a[1], a[2], a[3], 0, 0, 0, 1, areg};
+    return s;
+}
+
+MatDesc describe(const Material& mat) {
+    MatDesc d;
+    d.mode = 1;
+    d.cull = mat.cullBack ? 2 : 0;
+    // Channel 0 lit by TP's light 0 (ambient from the material's amb color, which TP's
+    // dKy code sets per frame); alpha unlit.
+    d.chanNum = 1;
+    d.chans = {{1, 0, 0x01, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+    d.zCompLoc = 1;
+    switch (mat.kind) {
+    case MatKind::Toon:
+    case MatKind::ToonCutout:
+        // Channel 0: TP's own lighting (ambient + its lights), the overall tone, as on TP Link.
+        // Channel 1: only light 1, a unit-strength copy of the room's main light the mod loads
+        // each frame; it feeds SRTG, which looks up the toon ramp (Wind Waker's two-tone banding).
+        d.chanNum = 2;
+        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.texgens = {{1, 4, 60}, {10, 20, 60}};  // coord0 = UV, coord1 = SRTG(COLOR1)
+        d.texNo = {mat.albedo, mat.ramp};
+        d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {
+            // band = lerp(K1 shadow level, 1, ramp)
+            stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}),
+            // tone = band * TP's lit color * 4 (TP's lighting is quarter-scale; TP Link's own
+            // material scales by 4 the same way)
+            stage({CC_ZERO, CC_CPREV, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 0, 0, 2),
+            // albedo * tone + C0 (TP's TevColor: flashes and fades)
+            stage({CC_ZERO, CC_TEXC, CC_CPREV, CC_C0}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+            // + K0 (TP's TevKColor: damage glow)
+            stage({CC_KONST, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
+        };
+        d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0C, 0x1C}};
+        d.k1 = {140, 140, 150, 255};  // shadow band level (tuned in game, sheets/character.json)
+        if (mat.kind == MatKind::ToonCutout) {
+            d.alphaComp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};  // GEQUAL 128 AND ALWAYS
+            d.zCompLoc = 0;
+        }
+        break;
+    case MatKind::EyeMask:
+        // map 0 = mask (R: eye white, G: outline), map 1 = pupil (alpha), pupil through tex matrix 0
+        d.texgens = {{1, 4, 60}, {1, 4, 30}};
+        d.texMtx0 = true;
+        d.texNo = {mat.albedo, mat.pupil};
+        d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {
+            // white blended with pupil: lerp(white, pupil, pupil.a)
+            stage({CC_ONE, CC_TEXC, CC_TEXA, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}),
+            // outline (mask G) darkens: prev * (1 - G); alpha = R
+            stage({CC_CPREV, CC_ZERO, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+            // alpha = max(R, G) approximated by R + G (mask alpha holds G via swap in encoding)
+            stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
+        };
+        d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
+        d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
+        d.zCompLoc = 0;
+        d.cull = 0;
+        break;
+    case MatKind::BrowMask:
+        d.texgens = {{1, 4, 60}};
+        d.texNo = {mat.albedo};
+        d.orders = {{0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {
+            // brow color (K1) where the mask is set
+            stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_KONST}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+            stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
+        };
+        d.ksel = {{0x0D, 0x00}, {0x00, 0x00}};
+        d.k1 = {0xB0, 0x78, 0x20, 0xFF};  // brow color (golden brown, as in Wind Waker HD)
+        d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
+        d.zCompLoc = 0;
+        d.cull = 0;
+        break;
+    }
+    return d;
+}
+
+template <class T>
+uint16_t pool(std::vector<T>& v, const T& x) {
+    for (size_t i = 0; i < v.size(); i++) {
+        if (!(v[i] < x) && !(x < v[i])) return uint16_t(i);
+    }
+    v.push_back(x);
+    return uint16_t(v.size() - 1);
+}
+
+template <class T, size_t N>
+uint16_t pool_arr(std::vector<std::array<T, N>>& v, const std::array<T, N>& x) {
+    for (size_t i = 0; i < v.size(); i++) {
+        if (v[i] == x) return uint16_t(i);
+    }
+    v.push_back(x);
+    return uint16_t(v.size() - 1);
+}
+
+void write_mat3(Writer& w, const Model& m) {
+    Section s(w, "MAT3");
+    w.u16(uint16_t(m.materials.size()));
+    w.u16(0xFFFF);
+    const size_t offs = w.pos();
+    for (int i = 0; i < 30; i++) w.u32(0);
+
+    std::vector<MatDesc> descs;
+    for (const auto& mat : m.materials) descs.push_back(describe(mat));
+
+    // pools
+    std::vector<std::array<uint8_t, 4>> cullP, matColP, ambColP, kColP, swapModeP, swapTblP, blendP, zModeP;
+    std::vector<std::array<uint8_t, 1>> chanNumP, texGenNumP, stageNumP, zCompP, ditherP;
+    std::vector<ColorChan> chanP;
+    std::vector<TexGen> texGenP;
+    std::vector<std::array<uint16_t, 1>> texNoP;
+    std::vector<TevOrder> orderP;
+    std::vector<std::array<int16_t, 4>> tevColP;
+    std::vector<TevStage> stageP;
+    std::vector<std::array<uint8_t, 8>> alphaP;
+    std::vector<std::array<uint8_t, 16>> nbtP;
+    std::vector<std::array<uint8_t, 1>> texMtxP;
+
+    struct Init {
+        uint8_t mode, cull, chanNum, texGenNum, stageNum, zComp, zMode, dither;
+        uint16_t matCol[2], chan[4], amb[2], texGen[8], texMtx[10], texNo[8], kCol[4];
+        uint8_t ksel[16], kasel[16];
+        uint16_t order[16], tevCol[4], stage[16], swap[16], swapTbl[4], alpha, blend, nbt;
+    };
+    std::vector<Init> inits;
+    for (const auto& d : descs) {
+        Init in{};
+        in.mode = d.mode;
+        in.cull = uint8_t(pool_arr(cullP, std::array<uint8_t, 4>{0, 0, 0, d.cull}));
+        in.chanNum = uint8_t(pool_arr(chanNumP, std::array<uint8_t, 1>{d.chanNum}));
+        in.texGenNum = uint8_t(pool_arr(texGenNumP, std::array<uint8_t, 1>{uint8_t(d.texgens.size())}));
+        in.stageNum = uint8_t(pool_arr(stageNumP, std::array<uint8_t, 1>{uint8_t(d.stages.size())}));
+        in.zComp = uint8_t(pool_arr(zCompP, std::array<uint8_t, 1>{d.zCompLoc}));
+        in.zMode = uint8_t(pool_arr(zModeP, d.zmode));
+        in.dither = uint8_t(pool_arr(ditherP, std::array<uint8_t, 1>{1}));
+        in.matCol[0] = pool_arr(matColP, std::array<uint8_t, 4>{255, 255, 255, 255});
+        in.matCol[1] = pool_arr(matColP, std::array<uint8_t, 4>{255, 255, 255, 255});
+        for (int i = 0; i < 4; i++) in.chan[i] = 0xFFFF;
+        for (size_t i = 0; i < d.chans.size(); i++) in.chan[i] = pool(chanP, d.chans[i]);
+        in.amb[0] = pool_arr(ambColP, std::array<uint8_t, 4>{50, 50, 50, 255});
+        in.amb[1] = pool_arr(ambColP, std::array<uint8_t, 4>{0, 0, 0, 0});
+        for (int i = 0; i < 8; i++) in.texGen[i] = 0xFFFF;
+        for (size_t i = 0; i < d.texgens.size(); i++) in.texGen[i] = pool(texGenP, d.texgens[i]);
+        for (int i = 0; i < 10; i++) in.texMtx[i] = 0xFFFF;
+        if (d.texMtx0) in.texMtx[0] = pool_arr(texMtxP, std::array<uint8_t, 1>{0});
+        for (int i = 0; i < 8; i++) in.texNo[i] = 0xFFFF;
+        for (size_t i = 0; i < d.texNo.size(); i++) {
+            if (d.texNo[i] >= 0) in.texNo[i] = pool_arr(texNoP, std::array<uint16_t, 1>{uint16_t(d.texNo[i])});
+        }
+        in.kCol[0] = pool_arr(kColP, d.k0);
+        in.kCol[1] = pool_arr(kColP, d.k1);
+        in.kCol[2] = pool_arr(kColP, d.k2);
+        in.kCol[3] = pool_arr(kColP, d.k3);
+        for (int i = 0; i < 16; i++) {
+            in.ksel[i] = i < int(d.ksel.size()) ? d.ksel[i][0] : 0x0C;
+            in.kasel[i] = i < int(d.ksel.size()) ? d.ksel[i][1] : 0x1C;
+            in.order[i] = in.stage[i] = in.swap[i] = 0xFFFF;
+        }
+        for (size_t i = 0; i < d.stages.size(); i++) {
+            in.order[i] = pool(orderP, d.orders[i]);
+            in.stage[i] = pool(stageP, d.stages[i]);
+            in.swap[i] = pool_arr(swapModeP, std::array<uint8_t, 4>{0, 0, 0xFF, 0xFF});
+        }
+        in.tevCol[0] = pool_arr(tevColP, d.c0);
+        in.tevCol[1] = pool_arr(tevColP, d.c1);
+        in.tevCol[2] = pool_arr(tevColP, d.c2);
+        in.tevCol[3] = pool_arr(tevColP, std::array<int16_t, 4>{0, 0, 0, 0});
+        for (int i = 0; i < 4; i++) in.swapTbl[i] = pool_arr(swapTblP, std::array<uint8_t, 4>{0, 1, 2, 3});
+        in.alpha = pool_arr(alphaP, d.alphaComp);
+        in.blend = pool_arr(blendP, d.blend);
+        in.nbt = pool_arr(nbtP, std::array<uint8_t, 16>{0, 0xFF, 0xFF, 0xFF, 0x3F, 0x80, 0, 0, 0x3F, 0x80, 0, 0, 0x3F, 0x80, 0, 0});
+        inits.push_back(in);
+    }
+
+    auto mark = [&](int i) {
+        w.align(4);
+        w.put32(offs + i * 4, uint32_t(s.rel()));
+    };
+
+    mark(0);
+    for (const auto& in : inits) {
+        w.u8(in.mode);
+        w.u8(in.cull);
+        w.u8(in.chanNum);
+        w.u8(in.texGenNum);
+        w.u8(in.stageNum);
+        w.u8(in.zComp);
+        w.u8(in.zMode);
+        w.u8(in.dither);
+        for (auto v : in.matCol) w.u16(v);
+        for (auto v : in.chan) w.u16(v);
+        for (auto v : in.amb) w.u16(v);
+        for (int i = 0; i < 8; i++) w.u16(0xFFFF);  // light infos
+        for (auto v : in.texGen) w.u16(v);
+        for (int i = 0; i < 8; i++) w.u16(0xFFFF);  // post tex gens
+        for (auto v : in.texMtx) w.u16(v);
+        for (int i = 0; i < 20; i++) w.u16(0xFFFF);  // post tex mtx
+        for (auto v : in.texNo) w.u16(v);
+        for (auto v : in.kCol) w.u16(v);
+        w.bytes(in.ksel, 16);
+        w.bytes(in.kasel, 16);
+        for (auto v : in.order) w.u16(v);
+        for (auto v : in.tevCol) w.u16(v);
+        for (auto v : in.stage) w.u16(v);
+        for (auto v : in.swap) w.u16(v);
+        for (auto v : in.swapTbl) w.u16(v);
+        for (int i = 0; i < 12; i++) w.u16(0xFFFF);
+        w.u16(0xFFFF);  // fog
+        w.u16(in.alpha);
+        w.u16(in.blend);
+        w.u16(in.nbt);
+    }
+    mark(1);
+    for (size_t i = 0; i < inits.size(); i++) w.u16(uint16_t(i));
+    mark(2);
+    std::vector<std::string> names;
+    for (const auto& mat : m.materials) names.push_back(mat.name);
+    write_names(w, names);
+    // 3: indirect init data: none (offset 0 = no indirect texturing)
+    mark(4);
+    for (auto& c : cullP) w.u32(c[3]);
+    mark(5);
+    for (auto& c : matColP) w.bytes(c.data(), 4);
+    mark(6);
+    for (auto& c : chanNumP) w.u8(c[0]);
+    mark(7);
+    for (auto& c : chanP) {
+        w.u8(c.enable); w.u8(c.matSrc); w.u8(c.litMask); w.u8(c.diffuseFn); w.u8(c.attnFn); w.u8(c.ambSrc);
+        w.u16(0xFFFF);
+    }
+    mark(8);
+    for (auto& c : ambColP) w.bytes(c.data(), 4);
+    // 9: light info: none
+    mark(10);
+    for (auto& c : texGenNumP) w.u8(c[0]);
+    mark(11);
+    for (auto& t : texGenP) { w.u8(t.type); w.u8(t.src); w.u8(t.mtx); w.u8(0xFF); }
+    // 12: post tex gens: none
+    if (!texMtxP.empty()) {
+        mark(13);
+        for (size_t i = 0; i < texMtxP.size(); i++) {
+            // J3DTexMtxInfo: type, info, pad, center, scale, rotation, pad, translate, effect matrix
+            w.u8(1); w.u8(0); w.u16(0xFFFF);
+            w.f32(0.5f); w.f32(0.5f); w.f32(0.5f);
+            w.f32(1); w.f32(1);
+            w.s16(0); w.u16(0xFFFF);
+            w.f32(0); w.f32(0);
+            for (int k = 0; k < 16; k++) w.f32((k % 5) == 0 ? 1.f : 0.f);
+        }
+    }
+    mark(15);
+    for (auto& t : texNoP) w.u16(t[0]);
+    mark(16);
+    for (auto& o : orderP) { w.u8(o.coord); w.u8(o.map); w.u8(o.chan); w.u8(0xFF); }
+    mark(17);
+    for (auto& c : tevColP) for (auto v : c) w.s16(v);
+    mark(18);
+    for (auto& c : kColP) w.bytes(c.data(), 4);
+    mark(19);
+    for (auto& c : stageNumP) w.u8(c[0]);
+    mark(20);
+    for (auto& st : stageP) {
+        w.u8(0xFF);
+        w.bytes(st.c.data(), 9);
+        w.bytes(st.al.data(), 9);
+        w.u8(0xFF);
+    }
+    mark(21);
+    for (auto& c : swapModeP) w.bytes(c.data(), 4);
+    mark(22);
+    for (auto& c : swapTblP) w.bytes(c.data(), 4);
+    // 23: fog: none
+    mark(24);
+    for (auto& c : alphaP) w.bytes(c.data(), 8);
+    mark(25);
+    for (auto& c : blendP) w.bytes(c.data(), 4);
+    mark(26);
+    for (auto& c : zModeP) w.bytes(c.data(), 4);
+    mark(27);
+    for (auto& c : zCompP) w.u8(c[0]);
+    mark(28);
+    for (auto& c : ditherP) w.u8(c[0]);
+    mark(29);
+    for (auto& c : nbtP) w.bytes(c.data(), 16);
+    s.end();
+}
+
+void write_tex1(Writer& w, const Model& m) {
+    Section s(w, "TEX1");
+    w.u16(uint16_t(m.textures.size()));
+    w.u16(0xFFFF);
+    const size_t offs = w.pos();
+    w.u32(0);
+    w.u32(0);
+    w.align(32);
+    w.put32(offs, uint32_t(s.rel()));
+    const size_t hdrStart = w.pos();
+    for (size_t i = 0; i < m.textures.size(); i++) w.zeros(0x20);
+    w.put32(offs + 4, uint32_t(s.rel()));
+    std::vector<std::string> names;
+    for (const auto& t : m.textures) names.push_back(t.name);
+    write_names(w, names);
+    for (size_t i = 0; i < m.textures.size(); i++) {
+        w.align(32);
+        const auto& t = m.textures[i];
+        const size_t h = hdrStart + i * 0x20;
+        const size_t dataOff = w.pos() - h;
+        w.bytes(t.data.data(), t.data.size());
+        Writer hw;
+        hw.u8(t.format);
+        hw.u8(t.alpha ? 1 : 0);
+        hw.u16(t.width);
+        hw.u16(t.height);
+        hw.u8(t.wrapS);
+        hw.u8(t.wrapT);
+        hw.u8(0);
+        hw.u8(0);  // palette format
+        hw.u16(0);
+        hw.u32(0);
+        hw.u8(0);  // mipmaps off
+        hw.u8(0);
+        hw.u8(0);
+        hw.u8(0);
+        hw.u8(1);  // min filter linear
+        hw.u8(1);  // mag filter linear
+        hw.u8(0);
+        hw.u8(0);
+        hw.u8(1);  // image count
+        hw.u8(0);
+        hw.u16(0);
+        hw.u32(uint32_t(dataOff));
+        std::memcpy(&w.buf[h], hw.buf.data(), 0x20);
+    }
+    s.end();
+}
+
+}  // namespace
+
+Bytes write_bmd(const Model& m) {
+    if (m.joints.empty()) throw FormatError("model has no joints");
+    Writer w;
+    w.str("J3D2bmd3");
+    w.u32(0);
+    w.u32(8);
+    w.str("SVR3");
+    for (int i = 0; i < 12; i++) w.u8(0xFF);
+
+    VtxArrays arrays = build_arrays(m);
+
+    // joint bounds (local, from the vertices bound to each joint)
+    std::vector<std::array<float, 6>> bounds(m.joints.size(), {0, 0, 0, 0, 0, 0});
+
+    // SHP1 decides the packet count INF1 records, so build it first into a scratch writer.
+    Writer shp;
+    uint32_t packetCount = 0;
+    write_shp1(shp, m, arrays, packetCount);
+
+    write_inf1(w, m, packetCount, uint32_t(arrays.pos.size()));
+    write_vtx1(w, arrays);
+    write_evp1(w, m);
+    write_drw1(w, m);
+    write_jnt1(w, m, bounds);
+    w.bytes(shp.buf.data(), shp.buf.size());
+    write_mat3(w, m);
+    write_tex1(w, m);
+    w.put32(8, uint32_t(w.buf.size()));
+    return std::move(w.buf);
+}
+
+// ---------------- BCK ----------------
+
+Bytes write_bck(const Anim& a) {
+    // rotation scale: pick the smallest shift that keeps every key in s16 range
+    float maxRot = 0;
+    for (const auto& j : a.joints) for (const auto& t : j.rot) for (float r : t) maxRot = std::max(maxRot, std::fabs(r));
+    uint8_t shift = 0;
+    while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15) shift++;
+    const float rotScale = 32768.f / kPi / float(1 << shift);
+
+    std::vector<float> scales, trans;
+    std::vector<int16_t> rots;
+    struct Ref {
+        uint16_t count, index, tangent;
+    };
+    auto add_f = [&](std::vector<float>& tbl, const std::vector<float>& keys) -> Ref {
+        bool flat = true;
+        for (float k : keys) flat &= std::fabs(k - keys.front()) < 1e-5f;
+        if (flat || keys.size() == 1) {
+            for (size_t i = 0; i < tbl.size(); i++) {
+                if (tbl[i] == keys.front()) return {1, uint16_t(i), 0};
+            }
+            tbl.push_back(keys.front());
+            return {1, uint16_t(tbl.size() - 1), 0};
+        }
+        const uint16_t idx = uint16_t(tbl.size());
+        for (size_t i = 0; i < keys.size(); i++) {
+            const float prev = keys[i > 0 ? i - 1 : i], next = keys[i + 1 < keys.size() ? i + 1 : i];
+            const float tan = (i > 0 && i + 1 < keys.size()) ? (next - prev) * 0.5f : (next - prev);
+            tbl.push_back(float(i));
+            tbl.push_back(keys[i]);
+            tbl.push_back(tan);
+        }
+        if (tbl.size() > 0xFFFF) throw FormatError("BCK table too large");
+        return {uint16_t(keys.size()), idx, 0};
+    };
+    auto add_r = [&](const std::vector<float>& keysRad) -> Ref {
+        std::vector<float> keys;
+        for (float r : keysRad) keys.push_back(r * rotScale);
+        bool flat = true;
+        for (float k : keys) flat &= std::fabs(k - keys.front()) < 0.5f;
+        if (flat || keys.size() == 1) {
+            const int16_t v = int16_t(std::lround(keys.front()));
+            for (size_t i = 0; i < rots.size(); i++) {
+                if (rots[i] == v) return {1, uint16_t(i), 0};
+            }
+            rots.push_back(v);
+            return {1, uint16_t(rots.size() - 1), 0};
+        }
+        const uint16_t idx = uint16_t(rots.size());
+        for (size_t i = 0; i < keys.size(); i++) {
+            const float prev = keys[i > 0 ? i - 1 : i], next = keys[i + 1 < keys.size() ? i + 1 : i];
+            const float tan = (i > 0 && i + 1 < keys.size()) ? (next - prev) * 0.5f : (next - prev);
+            rots.push_back(int16_t(i));
+            rots.push_back(int16_t(std::lround(std::clamp(keys[i], -32768.f, 32767.f))));
+            rots.push_back(int16_t(std::lround(std::clamp(tan, -32768.f, 32767.f))));
+        }
+        if (rots.size() > 0xFFFF) throw FormatError("BCK rotation table too large");
+        return {uint16_t(keys.size()), idx, 0};
+    };
+
+    std::vector<std::array<Ref, 9>> refs;
+    for (const auto& j : a.joints) {
+        std::array<Ref, 9> r;
+        for (int ax = 0; ax < 3; ax++) {
+            r[ax * 3 + 0] = add_f(scales, j.scale[ax]);
+            r[ax * 3 + 1] = add_r(j.rot[ax]);
+            r[ax * 3 + 2] = add_f(trans, j.trans[ax]);
+        }
+        refs.push_back(r);
+    }
+
+    Writer w;
+    w.str("J3D1bck1");
+    w.u32(0);
+    w.u32(1);
+    w.str("SVR1");
+    for (int i = 0; i < 12; i++) w.u8(0xFF);
+    Section s(w, "ANK1");
+    w.u8(a.loop ? 2 : 0);
+    w.u8(shift);
+    w.u16(uint16_t(a.frameCount));
+    w.u16(uint16_t(a.joints.size()));
+    w.u16(uint16_t(scales.size()));
+    w.u16(uint16_t(rots.size()));
+    w.u16(uint16_t(trans.size()));
+    const size_t offs = w.pos();
+    for (int i = 0; i < 4; i++) w.u32(0);
+    w.align_j3d(32);
+    w.put32(offs + 0, uint32_t(s.rel()));
+    for (const auto& r : refs) {
+        for (const auto& k : r) {
+            w.u16(k.count);
+            w.u16(k.index);
+            w.u16(k.tangent);
+        }
+    }
+    w.align_j3d(32);
+    w.put32(offs + 4, uint32_t(s.rel()));
+    for (float f : scales) w.f32(f);
+    w.align_j3d(32);
+    w.put32(offs + 8, uint32_t(s.rel()));
+    for (int16_t v : rots) w.s16(v);
+    w.align_j3d(32);
+    w.put32(offs + 12, uint32_t(s.rel()));
+    for (float f : trans) w.f32(f);
+    s.end();
+    w.put32(8, uint32_t(w.buf.size()));
+    return std::move(w.buf);
+}
+
+}  // namespace hd::j3d

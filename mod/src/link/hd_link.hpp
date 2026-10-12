@@ -1,0 +1,62 @@
+// HD Wind Waker Link's model inside Twilight Princess: loads the converted J3D files from the
+// mod's data folder into a private JKR heap, poses them, and draws them in daAlink_c's place.
+#pragma once
+
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+class daAlink_c;
+class J3DAnmTransform;
+class J3DLightObj;
+class J3DModel;
+class J3DModelData;
+class JKRExpHeap;
+class mDoExt_bckAnm;
+
+namespace zm {
+
+class HdLink {
+public:
+    HdLink();
+    ~HdLink();
+
+    // dir: the converted cache (models/, anims/). Returns false with a reason on failure.
+    bool load(const std::string& dir, std::string& error);
+    void unload();
+    bool loaded() const { return mCl != nullptr; }
+
+    // Plays one of his animations by its Wind Waker name ("waits", "walk", "dash", ...).
+    bool play(const std::string& anim, float rate, bool loop, float morf);
+    // Stage-1 driver until tww's player code runs him: picks wait/walk/run from TP Link's speed.
+    void choose_anim_from(daAlink_c* link);
+    // Poses the model at Link's position and advances the animation (after daAlink_c::execute).
+    void calc(daAlink_c* link);
+    // Draws him (replaces daAlink_c::draw).
+    void draw(daAlink_c* link);
+
+    J3DModel* model() const { return mCl; }
+    J3DAnmTransform* anim(const std::string& name);
+
+private:
+    struct File {
+        uint8_t* data = nullptr;
+        size_t size = 0;
+    };
+    uint8_t* load_file(const std::string& path, size_t& size);
+
+    JKRExpHeap* mHeap = nullptr;
+    std::vector<File> mFiles;
+    std::string mDir;
+    J3DModelData* mClData = nullptr;
+    J3DModel* mCl = nullptr;
+    std::map<std::string, J3DAnmTransform*> mAnims;
+    std::unique_ptr<mDoExt_bckAnm> mBck;
+    std::unique_ptr<J3DLightObj> mToonLight;
+    std::string mCurAnim;
+};
+
+extern HdLink g_hdLink;
+
+}  // namespace zm

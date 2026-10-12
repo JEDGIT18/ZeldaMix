@@ -29,5 +29,7 @@ void panel_register();
 // state.cpp: per-frame work (asset conversion progress, mode switching) and teardown.
 void frame_update();
 void shutdown();
+std::string hd_cache_dir();
+bool hd_link_ready();
 
 }  // namespace zm

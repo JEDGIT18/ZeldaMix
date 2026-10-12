@@ -175,19 +175,20 @@ Bytes gx2_untile(const Gx2Surface& s) {
     const uint32_t bytes = bpp / 8;
     const uint32_t pipeSwizzle = (s.swizzle >> 8) & 1;
     const uint32_t bankSwizzle = (s.swizzle >> 9) & 3;
+    const uint32_t tileMode = s.tileMode;
     Bytes out(size_t(w) * h * bytes);
     for (uint32_t y = 0; y < h; y++) {
         for (uint32_t x = 0; x < w; x++) {
             uint64_t a;
-            switch (s.tileMode) {
+            switch (tileMode) {
             case 0: case 1:
                 a = (uint64_t(y) * s.pitch + x) * bytes;
                 break;
             case 2: case 3:
-                a = addr_micro_tiled(x, y, bpp, s.pitch, s.tileMode);
+                a = addr_micro_tiled(x, y, bpp, s.pitch, tileMode);
                 break;
             default:
-                a = addr_macro_tiled(x, y, bpp, s.pitch, h, s.tileMode, pipeSwizzle, bankSwizzle);
+                a = addr_macro_tiled(x, y, bpp, s.pitch, h, tileMode, pipeSwizzle, bankSwizzle);
                 break;
             }
             if (a + bytes > s.imageSize) {

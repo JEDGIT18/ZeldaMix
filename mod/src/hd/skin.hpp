@@ -25,6 +25,7 @@ struct SkinnedShape {
     std::string name;
     uint32_t material = 0;
     uint32_t skinCount = 0;
+    uint32_t bone = 0;  // joint the shape hangs under in the hierarchy
     std::vector<std::array<float, 3>> positions;  // model space, bind pose
     std::vector<std::array<float, 3>> normals;    // model space
     std::vector<std::array<float, 4>> colors;

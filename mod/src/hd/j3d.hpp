@@ -1,0 +1,109 @@
+// Writers for the J3D formats Twilight Princess loads: BMD models (with TEX1 textures) and BCK
+// joint animations. Input is a neutral description built by convert.cpp.
+#pragma once
+
+#include "hd/bytes.hpp"
+#include "hd/skin.hpp"
+
+#include <array>
+#include <string>
+#include <vector>
+
+namespace hd::j3d {
+
+// ---- textures (GX formats) ----
+enum TexFormat : uint8_t { GX_TF_I8 = 1, GX_TF_IA8 = 3, GX_TF_RGB5A3 = 5, GX_TF_RGBA8 = 6, GX_TF_CMPR = 0xE };
+
+struct Texture {
+    std::string name;
+    TexFormat format = GX_TF_RGBA8;
+    uint16_t width = 0, height = 0;
+    uint8_t wrapS = 1, wrapT = 1;  // 0 clamp, 1 repeat, 2 mirror
+    bool alpha = false;
+    Bytes data;  // already in GX tiled layout
+};
+
+Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h);
+Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
+Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h, int intensityChannel, int alphaChannel);
+// Lossless BC1 -> CMPR repack (blocks in row-major BC order).
+Bytes bc1_to_cmpr(const Bytes& bc1Blocks, uint32_t w, uint32_t h);
+
+// ---- materials ----
+enum class MatKind {
+    Toon,        // albedo texture * toon ramp (lit by TP's light 0) * C1 tint, + C0, + K0
+    ToonCutout,  // Toon with alpha test on the albedo alpha
+    EyeMask,     // HD eye: mask texture (R white, G outline) over a pupil texture
+    BrowMask,    // HD brow: mask texture, dark color where set
+};
+
+struct Material {
+    std::string name;
+    MatKind kind = MatKind::Toon;
+    int albedo = -1;  // texture index in the model
+    int ramp = -1;    // toon ramp texture
+    int pupil = -1;   // EyeMask only
+    bool cullBack = true;
+};
+
+// ---- geometry ----
+struct Joint {
+    std::string name;
+    int parent = -1;
+    std::array<float, 3> scale{1, 1, 1};
+    std::array<float, 3> rot{0, 0, 0};  // Euler XYZ radians
+    std::array<float, 3> trans{0, 0, 0};
+};
+
+struct Vertex {
+    std::array<float, 3> pos;  // already in the space its draw matrix expects
+    std::array<float, 3> nrm;
+    std::array<uint8_t, 4> clr;
+    std::array<float, 2> uv;
+    uint16_t draw;  // DRW1 index
+};
+
+struct Shape {
+    std::string name;
+    int material = 0;
+    int joint = 0;  // hierarchy parent (tww reaches meshes through their joints)
+    std::vector<Vertex> verts;
+    std::vector<uint32_t> tris;
+};
+
+struct Model {
+    std::vector<Joint> joints;
+    std::vector<Mtx34> invBind;  // per joint (inverse of bind-pose world matrix)
+    struct Draw {
+        bool weighted;
+        uint16_t index;  // joint (unweighted) or envelope (weighted)
+    };
+    std::vector<Draw> draws;
+    std::vector<std::vector<std::pair<uint16_t, float>>> envelopes;
+    std::vector<Shape> shapes;
+    std::vector<Material> materials;
+    std::vector<Texture> textures;
+};
+
+// Builds draws/envelopes and converts vertices to the spaces J3D expects from skinned shapes.
+// materialOf maps a BFRES material index to an index into model.materials.
+void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, const std::vector<int>& materialOf,
+    const std::vector<Mtx34>& bindWorld);
+
+Bytes write_bmd(const Model& m);
+
+// ---- animations ----
+struct JointTrack {
+    // Keys per frame (frameCount + 1 values), for S/R/T x/y/z. Rotation in radians.
+    std::array<std::vector<float>, 3> scale, rot, trans;
+};
+
+struct Anim {
+    int frameCount = 0;
+    bool loop = false;
+    std::vector<JointTrack> joints;  // one per model joint, in joint order
+};
+
+Bytes write_bck(const Anim& a);
+
+}  // namespace hd::j3d

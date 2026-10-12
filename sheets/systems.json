@@ -1,20 +1,170 @@
 {
   "sheet": "systems",
   "about": "Each Wind Waker system ported from zeldaret/tww into the mod (namespace ww), where it attaches in Dusklight, and its status.",
-  "columns": ["id", "stage", "name", "ww_files", "ww_functions", "hooks", "status"],
+  "columns": [
+    "id",
+    "stage",
+    "name",
+    "ww_files",
+    "ww_functions",
+    "hooks",
+    "status"
+  ],
   "rows": [
-    {"id": "hd_assets", "stage": "model", "name": "HD Link asset conversion (first launch, from the player's dump)", "ww_files": "(mod code; reads content/Common/Pack/permanent_3d.pack)", "ww_functions": "n/a: our converter, bfres FMDL/FTEX/FSKA/FTXP -> J3D BDL/BTI/BCK/BTP", "hooks": ["mod_lifecycle", "config_dump_path"], "status": "planned"},
-    {"id": "player_core", "stage": "model", "name": "daPy_lk_c actor body: create, heap, resources, matrices, draw", "ww_files": "src/d/actor/d_a_player_main.cpp, include/d/actor/d_a_player_main.h, include/d/actor/d_a_player.h", "ww_functions": "daPy_lk_c::playerInit, createHeap, initModel, initTextureAnime, setMatrix, draw, setDrawHandModel, setItemModel", "hooks": ["alink_create", "alink_delete", "alink_draw"], "status": "planned"},
-    {"id": "player_anim", "stage": "model", "name": "Animation heaps and blending (under/upper body frame controls)", "ww_files": "src/d/actor/d_a_player_main.cpp", "ww_functions": "setSingleMoveAnime, setBlendMoveAnime, setBlendAtnMoveAnime, setActAnimeUpper, getAnimeResource, setFrameCtrl, playerAnimeExecute", "hooks": ["alink_execute"], "status": "planned"},
-    {"id": "player_face", "stage": "model", "name": "Eye, brow and mouth texture animations", "ww_files": "src/d/actor/d_a_player_main.cpp", "ww_functions": "setTextureAnime, changeTextureAnime, daPy_matAnm_c::calc", "hooks": ["alink_execute"], "status": "planned"},
-    {"id": "player_exec", "stage": "movement", "name": "Per-frame player update: input, proc dispatch, posMove, ground/wall collision", "ww_files": "src/d/actor/d_a_player_main.cpp", "ww_functions": "daPy_lk_c::execute, setStickData, posMove, setSpeedAndAngleNormal, setNormalSpeedF, checkNextMode, commonProcInit, autoGroundHit", "hooks": ["alink_execute", "alink_pos_sync"], "status": "planned"},
-    {"id": "move_procs", "stage": "movement", "name": "Ground movement procs", "ww_files": "src/d/actor/d_a_player_main.cpp", "ww_functions": "procWait, procFreeWait, procMove, procAtnMove, procWaitTurn, procMoveTurn, procSlip, procFrontRoll, procSideRoll, procBackJump, procAutoJump, procFall, procLand, procSmallJump, procVerticalJump, procSideStep, procCrouch, procSlideFront, procSlideBack", "hooks": ["alink_execute"], "status": "planned"},
-    {"id": "climb_procs", "stage": "movement", "name": "Ledge hang, climbing walls, ladders, crawling", "ww_files": "src/d/actor/d_a_player_hang.inc, d_a_player_climb.inc, d_a_player_ladder.inc, d_a_player_crawl.inc", "ww_functions": "procHang*, procClimb*, procLadder*, procCrawl*", "hooks": ["alink_execute"], "status": "planned"},
-    {"id": "swim_procs", "stage": "movement", "name": "Swimming", "ww_files": "src/d/actor/d_a_player_swim.inc", "ww_functions": "procSwimWait, procSwimMove, procSwimUp", "hooks": ["alink_execute"], "status": "planned"},
-    {"id": "sword_procs", "stage": "sword", "name": "Sword combos, spin attack, jump attack, parry attacks", "ww_files": "src/d/actor/d_a_player_sword.inc, d_a_player_battle.inc", "ww_functions": "procCutA/F/R/L/EA/EB/Kesa/Turn/TurnCharge/Roll/ExA/ExB/ExMJ, procJumpCut, procBtJumpCut, procBtRollCut, procBtVerticalJumpCut", "hooks": ["alink_execute", "cc_owner"], "status": "planned"},
-    {"id": "damage_procs", "stage": "sword", "name": "Taking hits", "ww_files": "src/d/actor/d_a_player_main.cpp", "ww_functions": "procDamage, procLargeDamage, procLargeDamageUp, procLargeDamageWall, procLandDamage, checkDamageAction", "hooks": ["alink_execute", "cc_owner"], "status": "planned"},
-    {"id": "shield_procs", "stage": "shield", "name": "Guarding", "ww_files": "src/d/actor/d_a_player_main.cpp", "ww_functions": "checkPlayerGuard, procCrouchDefense, procCrouchDefenseSlip, procGuardSlip, procGuardCrash", "hooks": ["alink_execute", "cc_owner"], "status": "planned"},
-    {"id": "item_procs", "stage": "items", "name": "Boomerang, bow, hookshot, grappling hook, bombs, Deku Leaf", "ww_files": "src/d/actor/d_a_player_boomerang.inc, d_a_player_bow.inc, d_a_player_hook.inc, d_a_player_rope.inc, d_a_player_fan.inc, d_a_player_grab.inc", "ww_functions": "procBoomerang*, procBow*, procHookshot*, procRope*, procFan*, procGrab*", "hooks": ["alink_execute", "item_map"], "status": "planned"},
-    {"id": "handoff", "stage": "handoff", "name": "Switching between WW Link and TP's daAlink_c code", "ww_files": "(mod code)", "ww_functions": "n/a: our bridge syncs position, angles, speed, health and room between ww::daPy_lk_c and daAlink_c", "hooks": ["alink_execute", "tp_wolf", "tp_horse", "tp_event", "tp_items"], "status": "planned"}
+    {
+      "id": "hd_assets",
+      "stage": "model",
+      "name": "HD Link asset conversion (first launch, from the player's dump)",
+      "ww_files": "(mod code; reads content/Common/Pack/permanent_3d.pack)",
+      "ww_functions": "n/a: our converter, bfres FMDL/FTEX/FSKA/FTXP -> J3D BDL/BTI/BCK/BTP",
+      "hooks": [
+        "mod_lifecycle",
+        "config_dump_path"
+      ],
+      "status": "built"
+    },
+    {
+      "id": "player_core",
+      "stage": "model",
+      "name": "daPy_lk_c actor body: create, heap, resources, matrices, draw",
+      "ww_files": "src/d/actor/d_a_player_main.cpp, include/d/actor/d_a_player_main.h, include/d/actor/d_a_player.h",
+      "ww_functions": "daPy_lk_c::playerInit, createHeap, initModel, initTextureAnime, setMatrix, draw, setDrawHandModel, setItemModel",
+      "hooks": [
+        "alink_create",
+        "alink_delete",
+        "alink_draw"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "player_anim",
+      "stage": "model",
+      "name": "Animation heaps and blending (under/upper body frame controls)",
+      "ww_files": "src/d/actor/d_a_player_main.cpp",
+      "ww_functions": "setSingleMoveAnime, setBlendMoveAnime, setBlendAtnMoveAnime, setActAnimeUpper, getAnimeResource, setFrameCtrl, playerAnimeExecute",
+      "hooks": [
+        "alink_execute"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "player_face",
+      "stage": "model",
+      "name": "Eye, brow and mouth texture animations",
+      "ww_files": "src/d/actor/d_a_player_main.cpp",
+      "ww_functions": "setTextureAnime, changeTextureAnime, daPy_matAnm_c::calc",
+      "hooks": [
+        "alink_execute"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "player_exec",
+      "stage": "movement",
+      "name": "Per-frame player update: input, proc dispatch, posMove, ground/wall collision",
+      "ww_files": "src/d/actor/d_a_player_main.cpp",
+      "ww_functions": "daPy_lk_c::execute, setStickData, posMove, setSpeedAndAngleNormal, setNormalSpeedF, checkNextMode, commonProcInit, autoGroundHit",
+      "hooks": [
+        "alink_execute",
+        "alink_pos_sync"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "move_procs",
+      "stage": "movement",
+      "name": "Ground movement procs",
+      "ww_files": "src/d/actor/d_a_player_main.cpp",
+      "ww_functions": "procWait, procFreeWait, procMove, procAtnMove, procWaitTurn, procMoveTurn, procSlip, procFrontRoll, procSideRoll, procBackJump, procAutoJump, procFall, procLand, procSmallJump, procVerticalJump, procSideStep, procCrouch, procSlideFront, procSlideBack",
+      "hooks": [
+        "alink_execute"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "climb_procs",
+      "stage": "movement",
+      "name": "Ledge hang, climbing walls, ladders, crawling",
+      "ww_files": "src/d/actor/d_a_player_hang.inc, d_a_player_climb.inc, d_a_player_ladder.inc, d_a_player_crawl.inc",
+      "ww_functions": "procHang*, procClimb*, procLadder*, procCrawl*",
+      "hooks": [
+        "alink_execute"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "swim_procs",
+      "stage": "movement",
+      "name": "Swimming",
+      "ww_files": "src/d/actor/d_a_player_swim.inc",
+      "ww_functions": "procSwimWait, procSwimMove, procSwimUp",
+      "hooks": [
+        "alink_execute"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "sword_procs",
+      "stage": "sword",
+      "name": "Sword combos, spin attack, jump attack, parry attacks",
+      "ww_files": "src/d/actor/d_a_player_sword.inc, d_a_player_battle.inc",
+      "ww_functions": "procCutA/F/R/L/EA/EB/Kesa/Turn/TurnCharge/Roll/ExA/ExB/ExMJ, procJumpCut, procBtJumpCut, procBtRollCut, procBtVerticalJumpCut",
+      "hooks": [
+        "alink_execute",
+        "cc_owner"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "damage_procs",
+      "stage": "sword",
+      "name": "Taking hits",
+      "ww_files": "src/d/actor/d_a_player_main.cpp",
+      "ww_functions": "procDamage, procLargeDamage, procLargeDamageUp, procLargeDamageWall, procLandDamage, checkDamageAction",
+      "hooks": [
+        "alink_execute",
+        "cc_owner"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "shield_procs",
+      "stage": "shield",
+      "name": "Guarding",
+      "ww_files": "src/d/actor/d_a_player_main.cpp",
+      "ww_functions": "checkPlayerGuard, procCrouchDefense, procCrouchDefenseSlip, procGuardSlip, procGuardCrash",
+      "hooks": [
+        "alink_execute",
+        "cc_owner"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "item_procs",
+      "stage": "items",
+      "name": "Boomerang, bow, hookshot, grappling hook, bombs, Deku Leaf",
+      "ww_files": "src/d/actor/d_a_player_boomerang.inc, d_a_player_bow.inc, d_a_player_hook.inc, d_a_player_rope.inc, d_a_player_fan.inc, d_a_player_grab.inc",
+      "ww_functions": "procBoomerang*, procBow*, procHookshot*, procRope*, procFan*, procGrab*",
+      "hooks": [
+        "alink_execute",
+        "item_map"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "handoff",
+      "stage": "handoff",
+      "name": "Switching between WW Link and TP's daAlink_c code",
+      "ww_files": "(mod code)",
+      "ww_functions": "n/a: our bridge syncs position, angles, speed, health and room between ww::daPy_lk_c and daAlink_c",
+      "hooks": [
+        "alink_execute",
+        "tp_wolf",
+        "tp_horse",
+        "tp_event",
+        "tp_items"
+      ],
+      "status": "planned"
+    }
   ]
 }

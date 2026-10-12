@@ -1,14 +1,315 @@
+// First-launch conversion: HD Link (Link.bfres, LkAnm.bfres, the toon ramp in Always.bfres) from the
+// player's Wind Waker HD dump into J3D files in the mod's data folder. Rows: sheets/assets.json.
+
 #include "hd/convert.hpp"
 
 #include "hd/archive.hpp"
+#include "hd/bfres.hpp"
+#include "hd/j3d.hpp"
+#include "hd/skin.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <map>
 
 namespace hd {
+namespace {
 
-ConvertReport convert_all(const std::string& game_dir, const std::string& out_dir, const Progress& progress) {
-    (void)game_dir;
-    (void)out_dir;
-    (void)progress;
-    return {false, "not implemented"};
+namespace fs = std::filesystem;
+
+// Bump when the converter's output changes, so existing caches are rebuilt.
+constexpr int kConverterVersion = 6;
+
+struct Sources {
+    bfres::File link;
+    bfres::File lkanm;
+    bfres::File always;
+};
+
+Bytes pack_file(const Bytes& pack, const std::string& szs, const std::string& inner) {
+    return sarc_get(sarc_get(pack, szs), inner);
+}
+
+Sources load_sources(const std::string& gameDir) {
+    const fs::path pack = fs::path(gameDir) / "content" / "Common" / "Pack" / "permanent_3d.pack";
+    if (!fs::exists(pack)) {
+        throw FormatError("Wind Waker HD files not found: " + pack.string() +
+                          " is missing. Point the mod at the folder that holds code, content and meta.");
+    }
+    const Bytes p = read_file(pack.string());
+    return Sources{bfres::File(pack_file(p, "Link.szs", "Link.bfres")),
+                   bfres::File(pack_file(p, "LkAnm.szs", "LkAnm.bfres")),
+                   bfres::File(pack_file(p, "Always.szs", "Always.bfres"))};
+}
+
+// Decoded texture with its source format.
+struct Decoded {
+    uint32_t w = 0, h = 0, fmt = 0;
+    Bytes linear;  // untiled elements
+    Bytes rgba;    // decoded pixels
+};
+
+Decoded decode(const bfres::File& f, const std::string& name) {
+    auto t = f.texture(name);
+    Decoded d;
+    d.w = t.surface.width;
+    d.h = t.surface.height;
+    d.fmt = t.surface.format;
+    d.linear = gx2_untile(t.surface);
+    d.rgba = bcn_decode_rgba8(d.linear, d.fmt, d.w, d.h);
+    return d;
+}
+
+j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
+    j3d::Texture t;
+    t.name = name;
+    t.width = uint16_t(d.w);
+    t.height = uint16_t(d.h);
+    if (gx2_base_format(d.fmt) == GX2_FMT_BC1) {
+        t.format = j3d::GX_TF_CMPR;
+        t.data = j3d::bc1_to_cmpr(d.linear, d.w, d.h);
+        // BC1 can still carry 1-bit alpha
+        for (size_t i = 3; i < d.rgba.size(); i += 4) {
+            if (d.rgba[i] < 128) {
+                t.alpha = true;
+                break;
+            }
+        }
+    } else {
+        t.format = j3d::GX_TF_RGBA8;
+        t.data = j3d::encode_rgba8(d.rgba, d.w, d.h);
+        t.alpha = true;
+    }
+    return t;
+}
+
+// HD eye/brow masks (BC5): G = the whole shape, R = the eye white inside it, so G - R is the
+// dark outline. -> RGBA8 with RGB = outline, A = coverage (G).
+j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
+    Bytes px(d.rgba.size());
+    for (size_t i = 0; i + 3 < d.rgba.size(); i += 4) {
+        const uint8_t r = d.rgba[i], g = d.rgba[i + 1];
+        px[i] = px[i + 1] = px[i + 2] = uint8_t(g > r ? g - r : 0);
+        px[i + 3] = g;
+    }
+    j3d::Texture t;
+    t.name = name;
+    t.width = uint16_t(d.w);
+    t.height = uint16_t(d.h);
+    t.format = j3d::GX_TF_RGBA8;
+    t.alpha = true;
+    t.wrapS = t.wrapT = 0;
+    t.data = j3d::encode_rgba8(px, d.w, d.h);
+    return t;
+}
+
+// The HD toon ramp (1024x32, BC4) -> 256x4 I8, sampled by the lit color (SRTG).
+j3d::Texture to_gx_ramp(const Decoded& d) {
+    const uint32_t W = 256, H = 4;
+    Bytes px(size_t(W) * H * 4);
+    const uint32_t row = d.h / 2;
+    for (uint32_t x = 0; x < W; x++) {
+        const uint32_t sx = std::min(d.w - 1, (x * d.w + d.w / (2 * W)) / W);
+        const uint8_t v = d.rgba[(size_t(row) * d.w + sx) * 4];
+        for (uint32_t y = 0; y < H; y++) {
+            uint8_t* p = &px[(size_t(y) * W + x) * 4];
+            p[0] = p[1] = p[2] = v;
+            p[3] = 255;
+        }
+    }
+    j3d::Texture t;
+    t.name = "toon";
+    t.width = uint16_t(W);
+    t.height = uint16_t(H);
+    t.format = j3d::GX_TF_I8;
+    t.wrapS = t.wrapT = 0;
+    t.data = j3d::encode_i8(px, W, H, 0);
+    return t;
+}
+
+bool starts_with(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
+
+Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp) {
+    const bfres::Model m = src.link.model(name);
+    j3d::Model out;
+    const auto world = bone_world_matrices(m.skeleton);
+    for (const auto& b : m.skeleton.bones) {
+        j3d::Joint j;
+        j.name = b.name;
+        j.parent = b.parent;
+        j.scale = b.scale;
+        j.rot = {b.rot[0], b.rot[1], b.rot[2]};
+        j.trans = b.trans;
+        out.joints.push_back(j);
+    }
+    for (const auto& w : world) out.invBind.push_back(mtx_inverse(w));
+
+    std::map<std::string, int> texIndex;
+    auto tex = [&](const std::string& texName, bool mask) -> int {
+        const std::string key = (mask ? "mask:" : "") + texName;
+        auto it = texIndex.find(key);
+        if (it != texIndex.end()) return it->second;
+        const Decoded d = decode(src.link, texName);
+        out.textures.push_back(mask ? to_gx_mask(texName, d) : to_gx_albedo(texName, d));
+        const int i = int(out.textures.size() - 1);
+        texIndex[key] = i;
+        return i;
+    };
+    int rampIndex = -1;
+    auto ramp_tex = [&] {
+        if (rampIndex < 0) {
+            out.textures.push_back(to_gx_ramp(ramp));
+            rampIndex = int(out.textures.size() - 1);
+        }
+        return rampIndex;
+    };
+
+    std::vector<int> materialOf;
+    for (const auto& mat : m.materials) {
+        j3d::Material jm;
+        jm.name = mat.name;
+        const std::string a0 = mat.textures.empty() ? std::string() : mat.textures[0];
+        if (starts_with(mat.name, "eye")) {
+            jm.kind = j3d::MatKind::EyeMask;
+            jm.albedo = tex(a0, true);
+            jm.pupil = mat.textures.size() > 1 ? tex(mat.textures[1], false) : tex("hitomi", false);
+            out.textures[size_t(jm.pupil)].wrapS = out.textures[size_t(jm.pupil)].wrapT = 0;
+        } else if (starts_with(mat.name, "mayu")) {
+            jm.kind = j3d::MatKind::BrowMask;
+            jm.albedo = tex(a0, true);
+        } else {
+            jm.albedo = tex(a0, false);
+            jm.ramp = ramp_tex();
+            jm.kind = out.textures[size_t(jm.albedo)].alpha ? j3d::MatKind::ToonCutout : j3d::MatKind::Toon;
+        }
+        out.materials.push_back(jm);
+        materialOf.push_back(int(out.materials.size() - 1));
+    }
+    j3d::add_skinned_shapes(out, skin_bind_pose(m), materialOf, world);
+    return j3d::write_bmd(out);
+}
+
+// Samples an FSKA onto the model's joints, one key per frame.
+j3d::Anim build_anim(const bfres::SkeletalAnim& a, const bfres::Skeleton& skel) {
+    j3d::Anim out;
+    out.frameCount = std::max(1, a.frameCount);
+    out.loop = a.loop;
+    std::map<std::string, const bfres::BoneAnim*> byName;
+    for (const auto& b : a.bones) byName[b.name] = &b;
+    for (const auto& bone : skel.bones) {
+        j3d::JointTrack t;
+        const bfres::BoneAnim* ba = byName.count(bone.name) ? byName[bone.name] : nullptr;
+        for (int f = 0; f <= out.frameCount; f++) {
+            std::array<float, 3> s = bone.scale, tr = bone.trans;
+            std::array<float, 4> r = bone.rot;
+            if (ba) {
+                if (ba->flags & (1 << 3)) s = ba->baseScale;
+                if (ba->flags & (1 << 4)) r = ba->baseRot;
+                if (ba->flags & (1 << 5)) tr = ba->baseTrans;
+                for (const auto& c : ba->curves) {
+                    const float v = c.eval(float(f));
+                    switch (c.targetOffset) {
+                    case 0x04: s[0] = v; break;
+                    case 0x08: s[1] = v; break;
+                    case 0x0C: s[2] = v; break;
+                    case 0x10: tr[0] = v; break;
+                    case 0x14: tr[1] = v; break;
+                    case 0x18: tr[2] = v; break;
+                    case 0x20: r[0] = v; break;
+                    case 0x24: r[1] = v; break;
+                    case 0x28: r[2] = v; break;
+                    case 0x2C: r[3] = v; break;
+                    default: break;
+                    }
+                }
+            }
+            for (int k = 0; k < 3; k++) {
+                t.scale[k].push_back(s[k]);
+                t.rot[k].push_back(r[k]);
+                t.trans[k].push_back(tr[k]);
+            }
+        }
+        // keep rotations continuous (no 2*pi jumps) so Hermite keys interpolate correctly
+        for (auto& ch : t.rot) {
+            for (size_t i = 1; i < ch.size(); i++) {
+                while (ch[i] - ch[i - 1] > 3.14159265f) ch[i] -= 6.2831853f;
+                while (ch[i] - ch[i - 1] < -3.14159265f) ch[i] += 6.2831853f;
+            }
+        }
+        out.joints.push_back(std::move(t));
+    }
+    return out;
+}
+
+void write_manifest(const fs::path& out, const std::string& gameDir) {
+    Writer w;
+    const std::string text = "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) + "\nsource=" + gameDir + "\n";
+    w.str(text.c_str());
+    write_file((out / "manifest.txt").string(), w.buf);
+}
+
+}  // namespace
+
+bool cache_is_current(const std::string& outDir) {
+    try {
+        const Bytes b = read_file((fs::path(outDir) / "manifest.txt").string());
+        const std::string s(b.begin(), b.end());
+        return s.find("version=" + std::to_string(kConverterVersion) + "\n") != std::string::npos;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
+ConvertReport convert_all(const std::string& gameDir, const std::string& outDir, const Progress& progress) {
+    ConvertReport rep;
+    try {
+        const fs::path out(outDir);
+        progress("Reading Wind Waker HD files", 0.0f);
+        const Sources src = load_sources(gameDir);
+        const Decoded ramp = decode(src.always, "toon");
+
+        const char* models[] = {"cl", "katsura", "hands"};
+        int done = 0;
+        for (const char* name : models) {
+            progress(std::string("Converting model ") + name, 0.05f + 0.15f * float(done++) / 3);
+            write_file((out / "models" / (std::string(name) + ".bmd")).string(), build_model(src, name, ramp));
+        }
+
+        const bfres::Model cl = src.link.model("cl");
+        const auto anims = src.lkanm.skeletal_anim_names();
+        for (size_t i = 0; i < anims.size(); i++) {
+            if (i % 16 == 0) progress("Converting animations (" + std::to_string(i) + "/" + std::to_string(anims.size()) + ")",
+                0.2f + 0.8f * float(i) / float(anims.size()));
+            const auto a = src.lkanm.skeletal_anim(anims[i]);
+            write_file((out / "anims" / (anims[i] + ".bck")).string(), j3d::write_bck(build_anim(a, cl.skeleton)));
+        }
+        write_manifest(out, gameDir);
+        progress("Done", 1.0f);
+        rep.ok = true;
+    } catch (const std::exception& e) {
+        rep.ok = false;
+        rep.error = e.what();
+    }
+    return rep;
+}
+
+// Row-level entry points named in sheets/assets.json (parser column).
+Bytes conv_fmdl_to_bdl(const std::string& gameDir, const std::string& model) {
+    const Sources src = load_sources(gameDir);
+    return build_model(src, model, decode(src.always, "toon"));
+}
+
+Bytes conv_ftex_to_bti(const std::string& gameDir, const std::string& texture) {
+    const Sources src = load_sources(gameDir);
+    j3d::Model m;
+    m.textures.push_back(to_gx_albedo(texture, decode(src.link, texture)));
+    return m.textures[0].data;
+}
+
+Bytes conv_fska_to_bck(const std::string& gameDir, const std::string& anim) {
+    const Sources src = load_sources(gameDir);
+    return j3d::write_bck(build_anim(src.lkanm.skeletal_anim(anim), src.link.model("cl").skeleton));
 }
 
 }  // namespace hd

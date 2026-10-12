@@ -26,9 +26,9 @@ INVALID = -1
 def port_block(active):
     out = bytearray(struct.pack("<B", 1 if active else 0))
     for key, btn in BUTTONS:
-        out += struct.pack("<iI", SC[key] if active else INVALID, btn)
+        out += struct.pack("<iHxx", SC[key] if active else INVALID, btn)
     for key, axis in AXES:
-        out += struct.pack("<iIhxx", SC[key] if active else INVALID, axis, 0)
+        out += struct.pack("<iHh", SC[key] if active else INVALID, axis, 0)
     return out
 
 
