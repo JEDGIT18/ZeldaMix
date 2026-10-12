@@ -79,6 +79,47 @@ std::vector<std::string> File::tex_pattern_anim_names() const {
     return n;
 }
 
+std::vector<std::string> File::shader_param_anim_names() const {
+    std::vector<std::string> n;
+    for (const auto& e : dict(group(4))) n.push_back(e.name);
+    return n;
+}
+
+ShaderParamAnim File::shader_param_anim(const std::string& name) const {
+    const size_t o = find(4, name);
+    if (!v.magic(o, "FSHU")) throw FormatError("bad FSHU");
+    ShaderParamAnim a;
+    a.name = name;
+    a.loop = (v.u32(o + 0x0C) & 4) != 0;
+    a.frameCount = v.s32(o + 0x10);
+    const uint32_t numMat = v.u16(o + 0x14);
+    const size_t mats = v.rel(o + 0x2C);
+    for (uint32_t m = 0; m < numMat; m++) {
+        const size_t ma = mats + m * 0x20;
+        ShaderParamAnim::MatAnim mat;
+        mat.material = name_at(ma + 0x10);
+        const uint32_t numParam = v.u16(ma);
+        const size_t params = v.rel(ma + 0x14);
+        const size_t curves = v.rel(ma + 0x18);
+        const size_t consts = v.rel(ma + 0x1C);
+        for (uint32_t k = 0; k < numParam; k++) {
+            const size_t pi = params + k * 0x10;
+            ShaderParamAnim::Param prm;
+            prm.name = name_at(pi + 0x0C);
+            const uint32_t beginCurve = v.u16(pi), numFloat = v.u16(pi + 2), numInt = v.u16(pi + 4);
+            const uint32_t beginConst = v.u16(pi + 6), numConst = v.u16(pi + 8);
+            for (uint32_t c = 0; c < numFloat + numInt; c++) prm.curves.push_back(read_curve(curves + (beginCurve + c) * 0x24));
+            for (uint32_t c = 0; c < numConst; c++) {
+                const size_t ce = consts + (beginConst + c) * 8;
+                prm.constants.push_back({v.u32(ce), v.f32(ce + 4)});
+            }
+            mat.params.push_back(std::move(prm));
+        }
+        a.materials.push_back(std::move(mat));
+    }
+    return a;
+}
+
 std::vector<std::string> File::embedded_names() const {
     std::vector<std::string> n;
     for (const auto& e : dict(group(11))) n.push_back(e.name);
@@ -266,6 +307,18 @@ Model File::model(const std::string& name) const {
             const size_t sp = samplers + k * 0x18;
             mat.samplerRegs.push_back({v.u32(sp), v.u32(sp + 4), v.u32(sp + 8)});
             mat.samplers.push_back(name_at(sp + 0x10));
+        }
+        if (const size_t rs = v.rel(mo + 0x20)) mat.renderFlags = v.u32(rs) & 3;
+        if (const size_t prm = v.rel(mo + 0x34), srcp = v.rel(mo + 0x3C); prm && srcp) {
+            const uint32_t numParam = v.u16(mo + 0x12);
+            for (uint32_t k = 0; k < numParam; k++) {
+                const size_t pe = prm + k * 0x14;
+                const uint32_t type = v.u8(pe), size = v.u8(pe + 1), off = v.u16(pe + 2);
+                if (type < 0x0C || size % 4) continue;  // float params only
+                std::vector<float> vals;
+                for (uint32_t i = 0; i < size / 4; i++) vals.push_back(v.f32(srcp + off + 4 * i));
+                mat.params[name_at(pe + 0x10)] = std::move(vals);
+            }
         }
         m.materials.push_back(std::move(mat));
     }

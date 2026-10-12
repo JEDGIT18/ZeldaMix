@@ -7,6 +7,7 @@
 
 #include <array>
 #include <string>
+#include <map>
 #include <vector>
 
 namespace hd::bfres {
@@ -76,6 +77,8 @@ struct Material {
     std::vector<std::string> textures;  // texture names, in sampler order
     std::vector<std::string> samplers;  // sampler names (e.g. "_a0")
     std::vector<std::array<uint32_t, 3>> samplerRegs;  // GX2 sampler words (clamp modes)
+    std::map<std::string, std::vector<float>> params;  // static float shader params (tev_color0, mat_color0...)
+    uint32_t renderFlags = 1;  // render state mode (low 2 bits): 1 opaque, 2 alpha mask, 3 custom (translucent effects)
 };
 
 struct Model {
@@ -118,6 +121,24 @@ struct SkeletalAnim {
     std::vector<BoneAnim> bones;
 };
 
+// Shader parameter animation (FSHU): HD keeps GameCube-style material registers as shader params
+// (mat_color0, tev_color0..2, konst0..3), animated per component.
+struct ShaderParamAnim {
+    std::string name;
+    int frameCount = 0;
+    bool loop = false;
+    struct Param {
+        std::string name;                  // e.g. "tev_color1", "mat_color0"
+        std::vector<Curve> curves;         // targetOffset 0/4/8/C = r/g/b/a
+        std::vector<std::pair<uint32_t, float>> constants;  // (targetOffset, value)
+    };
+    struct MatAnim {
+        std::string material;
+        std::vector<Param> params;
+    };
+    std::vector<MatAnim> materials;
+};
+
 struct TexPatternAnim {
     std::string name;
     int frameCount = 0;
@@ -149,6 +170,8 @@ public:
     Texture texture(const std::string& name) const;
     SkeletalAnim skeletal_anim(const std::string& name) const;
     TexPatternAnim tex_pattern_anim(const std::string& name) const;
+    std::vector<std::string> shader_param_anim_names() const;
+    ShaderParamAnim shader_param_anim(const std::string& name) const;
 
     // Embedded files (index group 11): raw data kept from the GameCube archives, e.g. LkAnm's sword
     // swing paths "cuta.pos" and sound timings "*.bas".

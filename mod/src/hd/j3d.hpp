@@ -36,6 +36,7 @@ enum class MatKind {
     ToonCutout,  // Toon with alpha test on the albedo alpha
     EyeMask,     // HD eye: mask texture (R white, G outline) over a pupil texture
     BrowMask,    // HD brow: mask texture, dark color where set
+    Effect,      // unlit translucent effect (sword glow, stab flash, auras): lerp(C1, C0, tex), alpha tex*mat, additive
 };
 
 struct Material {
@@ -45,6 +46,7 @@ struct Material {
     int ramp = -1;    // toon ramp texture
     int pupil = -1;   // EyeMask only
     bool cullBack = true;
+    std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};  // Effect: C0, C1, material color
 };
 
 // ---- geometry ----
@@ -108,6 +110,21 @@ struct Anim {
     bool loop = false;
     std::vector<JointTrack> joints;  // one per model joint, in joint order
 };
+
+// Material color animations (J3D brk: TEV color registers; bpk: material color), one value per
+// frame per component in 0..255 units.
+struct ColorTrack {
+    std::string material;
+    int colorId = 0;                            // brk: TEV color register (tev_colorN -> N)
+    std::array<std::vector<float>, 4> rgba;     // per frame (frameCount + 1 samples)
+};
+struct ColorAnim {
+    int frameCount = 0;
+    bool loop = false;
+    std::vector<ColorTrack> tracks;
+};
+Bytes write_brk(const ColorAnim& a);
+Bytes write_bpk(const ColorAnim& a);
 
 Bytes write_bck(const Anim& a);
 

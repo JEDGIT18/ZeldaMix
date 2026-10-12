@@ -95,6 +95,19 @@ T* empty_anim() {
     return mem ? new (mem) T() : nullptr;
 }
 
+// Converted HD material color animation for a WW name and type ("brk"/"bpk"): HD names them
+// "<name>_<type>" when a model has several kinds, else "<name>".
+std::string mat_anim_path(const std::string& name, const std::string& type) {
+    for (const std::string& n : {name + "_" + type, name}) {
+        const std::string rel = "mat_anims/" + n + "." + type;
+        if (std::FILE* f = std::fopen((hd_cache_dir() + "/" + rel).c_str(), "rb")) {
+            std::fclose(f);
+            return rel;
+        }
+    }
+    return {};
+}
+
 }  // namespace
 
 void* ww_res_get(const char* arc, int idx) {
@@ -116,8 +129,10 @@ void* ww_res_get(const char* arc, int idx) {
             if (u8* data = load("link_anims/" + name + ".bck")) res = J3DAnmLoaderDataBase::load(data);
         } else if (type == "bti") {
             res = load("bti/" + name + ".bti");
+        } else if ((type == "brk" || type == "bpk") && !mat_anim_path(name, type).empty()) {
+            if (u8* data = load(mat_anim_path(name, type))) res = J3DAnmLoaderDataBase::load(data);
         } else if (type == "brk") {
-            res = empty_anim<J3DAnmTevRegKey>();  // material animations: not converted yet
+            res = empty_anim<J3DAnmTevRegKey>();  // no converted animation
         } else if (type == "btk") {
             res = empty_anim<J3DAnmTextureSRTKey>();
         } else if (type == "btp") {
@@ -142,12 +157,15 @@ JKRArchive* ww_anm_archive() {
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
     const bool isPos = e && std::strcmp(e->type, "pos") == 0;  // sword swing path (sword blur)
-    if (!e || (!isPos && std::strcmp(e->type, "bck") != 0)) {
+    const bool isMat = e && (std::strcmp(e->type, "brk") == 0 || std::strcmp(e->type, "bpk") == 0);
+    const std::string matPath = isMat ? mat_anim_path(e->name, e->type) : std::string();
+    if (!e || (!isPos && !(isMat && !matPath.empty()) && std::strcmp(e->type, "bck") != 0)) {
         dev("anim read idx {:#x}: {} not loaded", idx, e ? e->type : "unknown index");
         return 0;
     }
-    const std::string path = isPos ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
-                                   : hd_cache_dir() + "/anims/" + e->name + ".bck";
+    const std::string path = isPos   ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
+                             : isMat ? hd_cache_dir() + "/" + matPath
+                                     : hd_cache_dir() + "/anims/" + e->name + ".bck";
     std::FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) {
         mods::log::warn("WW Link animation '{}' missing", e->name);

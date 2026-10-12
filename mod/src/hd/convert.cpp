@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 20;
+constexpr int kConverterVersion = 22;
 
 struct Sources {
     bfres::File link;
@@ -130,6 +130,8 @@ j3d::Texture to_gx_ramp(const Decoded& d) {
 
 bool starts_with(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
 
+bool is_effect_model(const std::string& name);
+
 Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp) {
     const bfres::Model m = src.link.model(name);
     j3d::Model out;
@@ -195,7 +197,19 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         } else if (starts_with(mat.name, "mayu")) {
             jm.kind = j3d::MatKind::BrowMask;
             jm.albedo = tex(a0, true);
-        } else {
+        } else if (mat.renderFlags != 1 && is_effect_model(name)) {
+            // Glows, stab flashes, auras, wind: unlit translucent GameCube-style effect material
+            jm.albedo = tex(a0, false);
+            jm.kind = j3d::MatKind::Effect;
+            auto param = [&](const char* n, std::array<float, 4>& outv) {
+                auto it = mat.params.find(n);
+                if (it == mat.params.end()) return;
+                for (size_t i = 0; i < 4 && i < it->second.size(); i++) outv[i] = it->second[i];
+            };
+            param("tev_color0", jm.tev0);
+            param("tev_color1", jm.tev1);
+            param("mat_color0", jm.mat0);
+} else {
             // Face and mouth too: Wind Waker cel-shades the face like the rest of him (without the
             // shadow band the pale face texture showed at full brightness and read as glowing).
             // HD's render state marks every body material opaque: no alpha test.
@@ -208,6 +222,13 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
     }
     j3d::add_skinned_shapes(out, skin_bind_pose(m), materialOf, world);
     return j3d::write_bmd(out);
+}
+
+// Link.arc models that are effects rather than equipment (sword glows, stab flashes, auras, wind,
+// glitter): drawn with the unlit Effect material.
+bool is_effect_model(const std::string& name) {
+    return name.rfind("y", 0) == 0 || name.rfind("cutf", 0) == 0 || name.rfind("garw", 0) == 0 || name == "binho" ||
+           name == "suimen_munya";
 }
 
 // Samples an FSKA onto the model's joints, one key per frame.
@@ -361,6 +382,41 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 }
             }
             write_file((out / "anims" / (anims[i] + ".bck")).string(), j3d::write_bck(build_anim(a, target->skeleton)));
+        }
+        // Material color animations (HD shader param anims, GameCube registers as params):
+        // tev_colorN -> brk (TEV color register N), mat_color0 -> bpk (material color).
+        for (const bfres::File* f : {&src.lkanm, &src.link}) {
+            for (const auto& name : f->shader_param_anim_names()) {
+                const auto sa = f->shader_param_anim(name);
+                j3d::ColorAnim brk, bpk;
+                brk.frameCount = bpk.frameCount = std::max(1, sa.frameCount);
+                brk.loop = bpk.loop = sa.loop;
+                for (const auto& m : sa.materials) {
+                    for (const auto& prm : m.params) {
+                        j3d::ColorTrack t;
+                        t.material = m.material;
+                        const bool tev = prm.name.rfind("tev_color", 0) == 0;
+                        if (tev) t.colorId = prm.name.back() - '0';
+                        else if (prm.name != "mat_color0") continue;
+                        for (int c = 0; c < 4; c++) {
+                            float constant = 1.0f;
+                            for (const auto& k : prm.constants) {
+                                if (k.first == uint32_t(c * 4)) constant = k.second;
+                            }
+                            const bfres::Curve* curve = nullptr;
+                            for (const auto& cv : prm.curves) {
+                                if (cv.targetOffset == uint32_t(c * 4)) curve = &cv;
+                            }
+                            for (int fr = 0; fr <= brk.frameCount; fr++) {
+                                t.rgba[c].push_back(255.0f * (curve ? curve->eval(float(fr)) : constant));
+                            }
+                        }
+                        (tev ? brk : bpk).tracks.push_back(std::move(t));
+                    }
+                }
+                if (!brk.tracks.empty()) write_file((out / "mat_anims" / (name + ".brk")).string(), j3d::write_brk(brk));
+                if (!bpk.tracks.empty()) write_file((out / "mat_anims" / (name + ".bpk")).string(), j3d::write_bpk(bpk));
+            }
         }
         // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and sound timings (*.bas)
         for (const auto& name : src.lkanm.embedded_names()) {

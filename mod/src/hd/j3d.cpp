@@ -628,6 +628,7 @@ struct MatDesc {
     std::array<uint8_t, 4> zmode{1, 3, 1, 0xFF};
     uint8_t zCompLoc = 1;
     bool texMtx0 = false;  // pupil scroll matrix
+    std::array<uint8_t, 4> matColor{255, 255, 255, 255};
 };
 
 // cscale: GX_CS_SCALE_1 = 0, SCALE_2 = 1, SCALE_4 = 2, DIVIDE_2 = 3
@@ -712,6 +713,26 @@ MatDesc describe(const Material& mat) {
         // trick TP's RGB8 framebuffer can't do; the mod moves the eye joint toward the camera instead.
         d.zmode = {1, 3, 1, 0xFF};
         break;
+    case MatKind::Effect: {
+        // GameCube-style effect: unlit (channel = material color), color lerp(C1, C0, tex),
+        // alpha tex * material alpha, added onto the scene; the brk/bpk animate C1 and the alpha.
+        auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
+        d.mode = 4;
+        d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.texgens = {{1, 4, 60}};
+        d.texNo = {mat.albedo};
+        d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
+        d.ksel = {{0x00, 0x00}};
+        d.c0 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), c8(mat.tev0[3])};
+        d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), c8(mat.tev1[3])};
+        for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
+        d.blend = {1, 4, 1, 3};          // BLEND, SRCALPHA, ONE
+        d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
+        d.zCompLoc = 1;
+        d.cull = 0;
+        break;
+    }
     case MatKind::BrowMask:
         d.texgens = {{1, 4, 60}};
         d.texNo = {mat.albedo};
@@ -790,7 +811,7 @@ void write_mat3(Writer& w, const Model& m) {
         in.zComp = uint8_t(pool_arr(zCompP, std::array<uint8_t, 1>{d.zCompLoc}));
         in.zMode = uint8_t(pool_arr(zModeP, d.zmode));
         in.dither = uint8_t(pool_arr(ditherP, std::array<uint8_t, 1>{1}));
-        in.matCol[0] = pool_arr(matColP, std::array<uint8_t, 4>{255, 255, 255, 255});
+        in.matCol[0] = pool_arr(matColP, d.matColor);
         in.matCol[1] = pool_arr(matColP, std::array<uint8_t, 4>{255, 255, 255, 255});
         for (int i = 0; i < 4; i++) in.chan[i] = 0xFFFF;
         for (size_t i = 0; i < d.chans.size(); i++) in.chan[i] = pool(chanP, d.chans[i]);
@@ -1195,6 +1216,148 @@ Bytes write_bck(const Anim& a) {
     w.align_j3d(32);
     w.put32(offs + 12, uint32_t(s.rel()));
     for (float f : trans) w.f32(f);
+    s.end();
+    w.put32(8, uint32_t(w.buf.size()));
+    return std::move(w.buf);
+}
+
+namespace {
+
+struct KeyRef {
+    uint16_t count, index, tangent;
+};
+
+// One component's keys into an s16 table: a constant is one shared value, else (frame, value,
+// tangent) per frame (these animations are a few frames long).
+KeyRef color_keys(std::vector<int16_t>& tbl, const std::vector<float>& v) {
+    auto q = [](float x) { return int16_t(std::lround(std::clamp(x, -1024.f, 1023.f))); };
+    bool flat = true;
+    for (float x : v) flat &= std::fabs(x - v.front()) < 0.5f;
+    if (flat || v.size() == 1) {
+        const int16_t c = q(v.front());
+        for (size_t i = 0; i < tbl.size(); i++) {
+            if (tbl[i] == c) return {1, uint16_t(i), 0};
+        }
+        tbl.push_back(c);
+        return {1, uint16_t(tbl.size() - 1), 0};
+    }
+    const uint16_t idx = uint16_t(tbl.size());
+    const size_t n = v.size();
+    for (size_t f = 0; f < n; f++) {
+        const float prev = v[f > 0 ? f - 1 : f], next = v[f + 1 < n ? f + 1 : f];
+        const float slope = (f > 0 && f + 1 < n) ? (next - prev) * 0.5f : (next - prev);
+        tbl.push_back(int16_t(f));
+        tbl.push_back(q(v[f]));
+        tbl.push_back(q(slope));
+    }
+    return {uint16_t(n), idx, 0};
+}
+
+void write_header(Writer& w, const char* magic) {
+    w.str(magic);
+    w.u32(0);
+    w.u32(1);
+    w.str("SVR1");
+    for (int i = 0; i < 12; i++) w.u8(0xFF);
+}
+
+}  // namespace
+
+Bytes write_brk(const ColorAnim& a) {
+    std::array<std::vector<int16_t>, 4> vals;
+    std::vector<std::array<KeyRef, 4>> refs;
+    for (const auto& t : a.tracks) {
+        std::array<KeyRef, 4> r;
+        for (int c = 0; c < 4; c++) r[c] = color_keys(vals[c], t.rgba[c]);
+        refs.push_back(r);
+    }
+    Writer w;
+    write_header(w, "J3D1brk1");
+    Section s(w, "TRK1");
+    w.u8(a.loop ? 2 : 0);
+    w.u8(0);
+    w.s16(int16_t(a.frameCount));
+    w.u16(uint16_t(a.tracks.size()));  // C registers
+    w.u16(0);                          // K registers
+    for (int c = 0; c < 4; c++) w.u16(uint16_t(vals[c].size()));
+    for (int c = 0; c < 4; c++) w.u16(0);
+    const size_t offs = w.pos();
+    for (int i = 0; i < 14; i++) w.u32(0);  // tables, ids, names, CR CG CB CA, KR KG KB KA
+    w.align_j3d(4);
+    w.put32(offs + 0x00, uint32_t(s.rel()));
+    for (size_t i = 0; i < refs.size(); i++) {
+        for (const auto& k : refs[i]) {
+            w.u16(k.count);
+            w.u16(k.index);
+            w.u16(k.tangent);
+        }
+        w.u8(uint8_t(a.tracks[i].colorId));
+        w.u8(0xFF);
+        w.u8(0xFF);
+        w.u8(0xFF);
+    }
+    w.align_j3d(4);
+    w.put32(offs + 0x08, uint32_t(s.rel()));
+    for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+    w.align_j3d(4);
+    w.put32(offs + 0x10, uint32_t(s.rel()));
+    std::vector<std::string> names;
+    for (const auto& t : a.tracks) names.push_back(t.material);
+    write_names(w, names);
+    for (int c = 0; c < 4; c++) {
+        w.align_j3d(4);
+        w.put32(offs + 0x18 + 4 * c, uint32_t(s.rel()));
+        for (int16_t v : vals[c]) w.s16(v);
+    }
+    w.align_j3d(32);
+    s.end();
+    w.put32(8, uint32_t(w.buf.size()));
+    return std::move(w.buf);
+}
+
+Bytes write_bpk(const ColorAnim& a) {
+    std::array<std::vector<int16_t>, 4> vals;
+    std::vector<std::array<KeyRef, 4>> refs;
+    for (const auto& t : a.tracks) {
+        std::array<KeyRef, 4> r;
+        for (int c = 0; c < 4; c++) r[c] = color_keys(vals[c], t.rgba[c]);
+        refs.push_back(r);
+    }
+    Writer w;
+    write_header(w, "J3D1bpk1");
+    Section s(w, "PAK1");
+    w.u8(a.loop ? 2 : 0);
+    w.u8(0);
+    w.u8(0);
+    w.u8(0);
+    w.s16(int16_t(a.frameCount));
+    w.u16(uint16_t(a.tracks.size()));
+    for (int c = 0; c < 4; c++) w.u16(uint16_t(vals[c].size()));
+    const size_t offs = w.pos();
+    for (int i = 0; i < 7; i++) w.u32(0);  // table, ids, names, R G B A
+    w.align_j3d(4);
+    w.put32(offs + 0x00, uint32_t(s.rel()));
+    for (const auto& r : refs) {
+        for (const auto& k : r) {
+            w.u16(k.count);
+            w.u16(k.index);
+            w.u16(k.tangent);
+        }
+    }
+    w.align_j3d(4);
+    w.put32(offs + 0x04, uint32_t(s.rel()));
+    for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+    w.align_j3d(4);
+    w.put32(offs + 0x08, uint32_t(s.rel()));
+    std::vector<std::string> names;
+    for (const auto& t : a.tracks) names.push_back(t.material);
+    write_names(w, names);
+    for (int c = 0; c < 4; c++) {
+        w.align_j3d(4);
+        w.put32(offs + 0x0C + 4 * c, uint32_t(s.rel()));
+        for (int16_t v : vals[c]) w.s16(v);
+    }
+    w.align_j3d(32);
     s.end();
     w.put32(8, uint32_t(w.buf.size()));
     return std::move(w.buf);
