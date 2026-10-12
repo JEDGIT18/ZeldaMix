@@ -45,6 +45,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     g_wwRanThisFrame = false;
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
+    }
     static int s_heapTick = 0;
     if (s_heapTick++ % 150 == 0) {
         // dev: watch for leaks while WW Link runs

@@ -140,11 +140,15 @@ JKRArchive* ww_anm_archive() {
 // LkAnm reads by index into his animation buffers.
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
-    if (!e || std::strcmp(e->type, "bck") != 0) return 0;
+    if (!e || std::strcmp(e->type, "bck") != 0) {
+        dev("anim read idx {:#x}: {} not loaded", idx, e ? e->type : "unknown index");
+        return 0;
+    }
     const std::string path = hd_cache_dir() + "/anims/" + e->name + ".bck";
     std::FILE* f = std::fopen(path.c_str(), "rb");
     if (!f) {
         mods::log::warn("WW Link animation '{}' missing", e->name);
+        dev("anim read idx {:#x} '{}': MISSING", idx, e->name);
         return 0;
     }
     std::fseek(f, 0, SEEK_END);
@@ -156,6 +160,7 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     } else {
         mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name, n, bufSize);
     }
+    dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n, bufSize, got ? "ok" : "TOO BIG");
     std::fclose(f);
     return got;
 }
