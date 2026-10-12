@@ -137,6 +137,7 @@ inline BOOL dComIfGs_isTmpBit(u16 f) { return ::zm::ww_event_bit(u16(f ^ 0x8000)
 namespace zm {
 fopAc_ac_c* ww_tp_actor(const void* actor);  // WW body -> daAlink_c; any other actor unchanged
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
+bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 }  // namespace zm
 namespace ww {
 // To WW's code the player is the WW body (its "am I the player" checks gate the stick and buttons).

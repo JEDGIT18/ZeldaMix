@@ -101,6 +101,10 @@ RULES = [
     # into ZOn/ZOffNone/ZOffBlend no longer comes out 4/4/4: keep the writes inside the arrays.
     (r"^(\s*)(mpZ(?:OffBlend|OffNone|On)Shape)\[(\w+)\+\+\] = mtl->getShape\(\);",
      r"\1if (\3 < 4) \2[\3++] = mtl->getShape(); // [zeldamix] bounded", "HD eye shapes"),
+    # Slopes: TP's maps expect TP's slide rule (steep untagged ground slides), see bridge.cpp.
+    (r"if \(iVar2 != NULL && dComIfG_Bgsp\(\)->GetGroundCode\(mAcch\.m_gnd\) != 8 && iVar3 == 1\) \{",
+     "if (iVar2 != NULL && ::zm::ww_tp_slide_ground(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule",
+     "TP slopes"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
 ]

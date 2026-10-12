@@ -3999,7 +3999,7 @@ cM3dGPla* daPy_lk_c::getSlidePolygon() {
     {
         cM3dGPla* iVar2 = dComIfG_Bgsp()->GetTriPla(mAcch.m_gnd);
         int iVar3 = dComIfG_Bgsp()->GetSpecialCode(mAcch.m_gnd);
-        if (iVar2 != NULL && dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd) != 8 && iVar3 == 1) {
+        if (iVar2 != NULL && ::zm::ww_tp_slide_ground(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule
             return iVar2;
         }
     }

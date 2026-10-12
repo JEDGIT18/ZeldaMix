@@ -49,7 +49,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (s_heapTick++ % 150 == 0) {
         // dev: watch for leaks while WW Link runs
         JKRHeap* sys = JKRHeap::getSystemHeap();
-        mods::log::info("heaps: current '{}' free {} KB, system free {} KB, game free {} KB",
+        ::zm::dev("heaps: current '{}' free {} KB, system free {} KB, game free {} KB",
             heapBefore->getName() ? heapBefore->getName() : "?", heapBefore->getTotalFreeSize() >> 10,
             sys->getTotalFreeSize() >> 10, mDoExt_getGameHeap()->getTotalFreeSize() >> 10);
     }
@@ -72,6 +72,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     const char* mode = g_wwRanThisFrame ? "WW Link" : (why ? why : "handoff");
     if (std::strcmp(mode, g_lastMode) != 0) {
         mods::log::info("Link is run by: {}", mode);
+        ::zm::dev("Link is run by: {}", mode);
         g_lastMode = mode;
     }
     if (retval) *static_cast<int*>(retval) = result;

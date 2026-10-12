@@ -98,6 +98,7 @@ bool ww_body_create(daAlink_c* alink) {
     g_body = b;
     ww_bridge_set(alink, b);
     mods::log::info("WW Link body: {} bytes, initializing", size);
+    const auto t0 = std::chrono::steady_clock::now();
     b->playerInit();
     if (!b->mpCLModel) {
         mods::log::error("WW Link body: model did not load");
@@ -110,7 +111,9 @@ bool ww_body_create(daAlink_c* alink) {
         g_bodyFailed = true;
         return false;
     }
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     mods::log::info("WW Link body ready at ({:.1f}, {:.1f}, {:.1f})", b->current.pos.x, b->current.pos.y, b->current.pos.z);
+    ::zm::dev("WW Link body ready in {:.0f} ms at ({:.1f}, {:.1f}, {:.1f})", ms, b->current.pos.x, b->current.pos.y, b->current.pos.z);
     return true;
 }
 
@@ -119,16 +122,36 @@ bool ww_body_create(daAlink_c* alink) {
 bool ww_body_execute(daAlink_c* alink) {
     if (!g_body) return false;
     ww_bridge_set(alink, g_body);
+    // What fopAc_Execute does for every TP actor before its execute: the collision correction and
+    // the wall/line checks trace from old to current, so a stale old position lets him through walls.
+    g_body->old = g_body->current;
     const cXyz before = g_body->current.pos;
     g_body->execute();
+    static int s_lastProc = -1;
+    if (int(g_body->mCurProc) != s_lastProc) {
+        // dev: which moves he goes through (slopes / ledges)
+        ::zm::dev("WW Link proc {} -> {} at y {:.1f} wall type {} speedF {:.1f}", s_lastProc,
+            int(g_body->mCurProc), g_body->current.pos.y, int(g_body->mFrontWallType), g_body->speedF);
+        s_lastProc = int(g_body->mCurProc);
+    }
     static int s_tick = 0;
-    if (g_body->speedF > 0.5f && s_tick++ % 30 == 0) {
+    if (g_body->speedF > 0.5f && s_tick++ % 10 == 0) {
         // dev: compare with Wind Waker (run speed, stride rate)
         const cXyz d = g_body->current.pos - before;
-        mods::log::info("WW Link move: proc {} speedF {:.2f} step {:.2f} anim rate {:.2f} frame {:.1f}",
+        f32 ny = 1.0f;
+        int gcode = -1, scode = -1;
+        if (g_body->mAcch.ChkGroundHit() && ww::dComIfG_Bgsp()->ChkPolySafe(g_body->mAcch.m_gnd)) {
+            if (cM3dGPla* pla = ww::dComIfG_Bgsp()->GetTriPla(g_body->mAcch.m_gnd)) ny = pla->GetNP()->y;
+            gcode = ww::dComIfG_Bgsp()->GetGroundCode(g_body->mAcch.m_gnd);
+            scode = ww::dComIfG_Bgsp()->GetSpecialCode(g_body->mAcch.m_gnd);
+        }
+        ::zm::dev("WW Link move: proc {} speedF {:.2f} step {:.2f} anim rate {:.2f} frame {:.1f} "
+            "ground {} slope {:.0f} deg code {} special {} y {:.1f} groundH {:.1f} speedY {:.2f} gravity {:.2f}",
             int(g_body->mCurProc), g_body->speedF, std::sqrt(d.x * d.x + d.z * d.z),
             g_body->mFrameCtrlUnder[ww::daPy_lk_c::UNDER_MOVE0_e].getRate(),
-            g_body->mFrameCtrlUnder[ww::daPy_lk_c::UNDER_MOVE0_e].getFrame());
+            g_body->mFrameCtrlUnder[ww::daPy_lk_c::UNDER_MOVE0_e].getFrame(),
+            g_body->mAcch.ChkGroundHit() ? "hit" : "air", std::acos(std::min(1.0f, ny)) * 57.2958f, gcode, scode, g_body->current.pos.y,
+            g_body->mAcch.GetGroundH(), g_body->speed.y, g_body->gravity);
     }
     copy_pose(alink, g_body);
     alink->attention_info.position = g_body->attention_info.position;

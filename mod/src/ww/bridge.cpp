@@ -6,6 +6,8 @@
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
 #include "ww/compat/pre.hpp"
 
+#include "d/actor/d_a_alink.h"
+
 namespace zm {
 
 namespace {
@@ -30,6 +32,16 @@ fopAc_ac_c* ww_player(int idx) {
     fopAc_ac_c* p = ::dComIfGp_getPlayer(idx);
     if (p != nullptr && p == g_alink && g_wwBody != nullptr) return (fopAc_ac_c*)g_wwBody;
     return p;
+}
+
+// TP's maps rely on TP Link's slide rule (daAlink_c::getSlidePolygon): ground marked slide (special
+// code 1), or steeper than TP's slide angle (50 degrees) unless marked no-slide (code 2); never on
+// ground code 8. Wind Waker only slides on code 1, so WW Link climbed TP's steep banks.
+bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
+    if (groundCode == 8) return false;
+    if (specialCode == 1) return true;
+    static const f32 s_slideCos = cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
+    return specialCode != 2 && normalY < s_slideCos;
 }
 
 bool ww_event_bit(u16 flag) { return g_wwEventBits.test(flag); }

@@ -183,7 +183,7 @@ void HdLink::calc(daAlink_c* link) {
     if (s_tick++ % 150 == 0) {
         // dev: where the feet land relative to Link's position (ground)
         auto y = [&](int j) { return mCl->getAnmMtx(j)[1][3] - link->current.pos.y; };
-        mods::log::info("HD Link pose: root {:.1f} Lfoot {:.1f} Ltoe {:.1f} Rfoot {:.1f} Rtoe {:.1f} anim {}", y(0), y(34),
+        ::zm::dev("HD Link pose: root {:.1f} Lfoot {:.1f} Ltoe {:.1f} Rfoot {:.1f} Rtoe {:.1f} anim {}", y(0), y(34),
             y(35), y(39), y(40), mCurAnim);
     }
 }
@@ -207,7 +207,7 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
     m[2][3] += d.z;
     static int s_dbg = 0;
     if (s_dbg++ % 300 == 0) {
-        mods::log::info("eye lift joint {} at ({:.1f},{:.1f},{:.1f}) by ({:.1f},{:.1f},{:.1f})", int(joint->getJntNo()),
+        ::zm::dev("eye lift joint {} at ({:.1f},{:.1f},{:.1f}) by ({:.1f},{:.1f},{:.1f})", int(joint->getJntNo()),
             m[0][3], m[1][3], m[2][3], d.x, d.y, d.z);
     }
     return 1;
@@ -235,7 +235,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model) {
     if (s_logTick++ % 300 == 0) {
         const GXColor lc = link->tevStr.mLightObj.getLightInfo()->mColor;
         const GXColorS10 amb = link->tevStr.AmbCol;
-        mods::log::info("HD Link light: amb ({},{},{}) light0 ({},{},{}) type {}", amb.r, amb.g, amb.b, lc.r, lc.g, lc.b,
+        ::zm::dev("HD Link light: amb ({},{},{}) light0 ({},{},{}) type {}", amb.r, amb.g, amb.b, lc.r, lc.g, lc.b,
             link->tevStr.Type);
     }
     mDoExt_modelUpdateDL(model);

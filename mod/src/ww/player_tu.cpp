@@ -1,6 +1,8 @@
 // The Wind Waker player (zeldaret/tww daPy_lk_c, vendored under mod/ww/tww) compiled into the mod
 // inside namespace ww, bound to Dusklight's (TP's) engine through compat/.
 
+#include <chrono>
+
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
 
