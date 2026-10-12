@@ -41,12 +41,12 @@ void daPy_lk_c::setSpecialBattle(BOOL param_0) {
     if (mEquipItem != daPyItem_SWORD_e) {
         return;
     }
-    if (enemy->getBtAttackType() == 0) {
+    if (::ww::ww_enemy_bt_AttackType(enemy) == 0) {
         return;
     }
-    if (enemy->getBtStartFrame() - m_HIO->mBattle.m.field_0x4 <= enemy->getBtNowFrame() &&
-        enemy->getBtNowFrame() < enemy->getBtEndFrame() &&
-        enemy->getBtMaxDis() > fopAcM_searchActorDistanceXZ(this, enemy))
+    if (::ww::ww_enemy_bt_StartFrame(enemy) - m_HIO->mBattle.m.field_0x4 <= ::ww::ww_enemy_bt_NowFrame(enemy) &&
+        ::ww::ww_enemy_bt_NowFrame(enemy) < ::ww::ww_enemy_bt_EndFrame(enemy) &&
+        ::ww::ww_enemy_bt_MaxDis(enemy) > fopAcM_searchActorDistanceXZ(this, enemy))
     {
         dComIfGp_setDoStatus(dActStts_PARRY_e);
     }
@@ -56,17 +56,17 @@ void daPy_lk_c::setSpecialBattle(BOOL param_0) {
 BOOL daPy_lk_c::changeSpecialBattle() {
     if (mpAttnActorLockOn != NULL && (dComIfGp_getDoStatus() == dActStts_PARRY_e || (m34C5 == 5))) {
         fopEn_enemy_c* enemy = (fopEn_enemy_c*)mpAttnActorLockOn;
-        if (m34C5 == 5 || (spBattleTrigger() && enemy->getBtStartFrame() <= enemy->getBtNowFrame())) {
-            if (enemy->getBtAttackType() == 1) {
+        if (m34C5 == 5 || (spBattleTrigger() && ::ww::ww_enemy_bt_StartFrame(enemy) <= ::ww::ww_enemy_bt_NowFrame(enemy))) {
+            if (::ww::ww_enemy_bt_AttackType(enemy) == 1) {
                 return procBtJump_init(enemy);
             }
-            if (enemy->getBtAttackType() == 2) {
+            if (::ww::ww_enemy_bt_AttackType(enemy) == 2) {
                 return procBtRoll_init(enemy);
             }
-            if (enemy->getBtAttackType() == 3) {
+            if (::ww::ww_enemy_bt_AttackType(enemy) == 3) {
                 return procBtVerticalJump_init(enemy);
             }
-            if (enemy->getBtAttackType() == 4) {
+            if (::ww::ww_enemy_bt_AttackType(enemy) == 4) {
                 onNoResetFlg1(daPyFlg1_LAST_COMBO_WAIT);
                 return true;
             }
@@ -88,7 +88,7 @@ BOOL daPy_lk_c::procBtJump_init(fopEn_enemy_c* enemy) {
         -1,
         m_HIO->mBattle.mBJump.m.field_0x10
     );
-    f32 fVar1 = local_34.y + enemy->getBtHeight();
+    f32 fVar1 = local_34.y + ::ww::ww_enemy_bt_Height(enemy);
     if (fVar1 < 30.0f) {
         fVar1 = 30.0f;
     }
@@ -99,9 +99,9 @@ BOOL daPy_lk_c::procBtJump_init(fopEn_enemy_c* enemy) {
     shape_angle.y = current.angle.y;
     dComIfGp_setPlayerStatus0(0, daPyStts0_UNK2_e);
     mProcVar0.m34D0 = 0;
-    m370C.x = enemy->current.pos.x - enemy->getBtBodyR() * cM_ssin(enemy->shape_angle.y);
+    m370C.x = enemy->current.pos.x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y);
     m370C.y = enemy->current.pos.y;
-    m370C.z = enemy->current.pos.z - enemy->getBtBodyR() * cM_scos(enemy->shape_angle.y);
+    m370C.z = enemy->current.pos.z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y);
     if (m_HIO->mBattle.mBJump.m.field_0x18 <= 0.0f) {
         speed.y = m35A0;
         mNormalSpeed = m35A4;
@@ -237,9 +237,9 @@ BOOL daPy_lk_c::procBtRoll_init(fopEn_enemy_c* enemy) {
     mNormalSpeed = 0.0f;
 
     cXyz local_38;
-    local_38.x = 0.5f * (current.pos.x + (enemy->current.pos.x - enemy->getBtBodyR() * cM_ssin(enemy->shape_angle.y)));
+    local_38.x = 0.5f * (current.pos.x + (enemy->current.pos.x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y)));
     local_38.y = 0.5f * (enemy->current.pos.y + current.pos.y);
-    local_38.z = 0.5f * (current.pos.z + (enemy->current.pos.z - enemy->getBtBodyR() * cM_scos(enemy->shape_angle.y)));
+    local_38.z = 0.5f * (current.pos.z + (enemy->current.pos.z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y)));
 
     daPy_ANM anm;
     if (mDirection == DIR_LEFT) {

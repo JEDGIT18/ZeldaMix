@@ -105,6 +105,21 @@ RULES = [
     (r"if \(iVar2 != NULL && dComIfG_Bgsp\(\)->GetGroundCode\(mAcch\.m_gnd\) != 8 && iVar3 == 1\) \{",
      "if (iVar2 != NULL && ::zm::ww_tp_slide_ground(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule",
      "TP slopes"),
+    # Sword stage. JKR's aligned array new for the sword's buffers: plain new on PC (current heap).
+    (r"new \(0x20\) (u8|Vec)\[", r"new \1[", "JKR aligned new: plain new on PC"),
+    # The sword's material animations are read from LkAnm into raw buffers; the converter doesn't
+    # write btk/brk/bpk yet, so an unfilled buffer gets an empty animation instead of a parse.
+    (r"static_cast<(J3DAnm\w+)\*>\(J3DAnmLoaderDataBase::load\(buffer\)\)", r"::ww::ww_anm_load_or_empty<\1>(buffer)", "unconverted material anims"),
+    (r"BOOL ret = mSwordAnim\.init\(modelData, bck, false, J3DFrameCtrl::EMode_LOOP\);",
+     "BOOL ret = bck ? mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init",
+     "TP mDoExt_bckAnm init"),
+    # TP's J3DAnmColor / material color animators work on the material table.
+    (r"mpCutfBpk->searchUpdateMaterialID\(modelData\);", "mpCutfBpk->searchUpdateMaterialID(&modelData->getMaterialTable());", "TP J3D material table"),
+    (r"modelData->entryMatColorAnimator\(", "modelData->getMaterialTable().entryMatColorAnimator(", "TP J3D material table"),
+    # WW-only JPA emitter setters (effects are inert: emitters are null in TP).
+    (r"emitter->(setVolumeSweep|setEmitterTranslation)\(", "(void)(", "WW-only emitter API (effects inert)"),
+    # Parry: WW enemies publish attack windows (fopEn_enemy_c::setBtAttackData); TP's enemies don't.
+    (r"\b(\w+)->getBt(AttackType|StartFrame|NowFrame|EndFrame|MaxDis|Height|BodyR)\(\)", r"::ww::ww_enemy_bt_\2(\1)", "TP enemies have no parry data"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
 ]

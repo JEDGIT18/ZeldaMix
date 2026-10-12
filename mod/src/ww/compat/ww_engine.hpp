@@ -194,7 +194,10 @@ inline void dComIfGp_setMetronomeOff() {}
 inline void dComIfGp_setMetronomeOn() {}
 inline u8 dComIfGp_getScopeType() { return 0; }
 inline u8 dComIfGp_getScopeMesgStatus() { return 0; }
-inline u8 dComIfGp_getButtonActionMode() { return 0; }
+// Which buttons WW's player may use, set by WW's HUD from its icons (d_meter.cpp: 1 A, 2 B sword,
+// 4/8/0x20 X/Y/Z items). TP's HUD keeps no such mask: A and B in normal play, none during events;
+// the item buttons arrive with the items stage.
+inline u8 dComIfGp_getButtonActionMode() { return ::dComIfGp_event_runCheck() ? 0 : 0x03; }
 inline fopAc_ac_c* dComIfGp_getAgb() { return nullptr; }  // Tingle Tuner: none
 struct ww_detect_c {
     template <class... A> BOOL chk_quake(A&&...) { return FALSE; }
@@ -277,3 +280,23 @@ inline void ww_dKy_plight_set(LIGHT_INFLUENCE*) {}
 inline void ww_dKy_plight_cut(LIGHT_INFLUENCE*) {}
 #define dKy_plight_set ww_dKy_plight_set
 #define dKy_plight_cut ww_dKy_plight_cut
+
+// Animations read by index into raw buffers (ww_read_idx): material animations aren't converted
+// yet, so a buffer the read didn't fill gets an empty animation (updates no material).
+template <class T>
+inline T* ww_anm_load_or_empty(const void* buffer) {
+    if (buffer != nullptr && std::memcmp(buffer, "J3D1", 4) == 0) {
+        return static_cast<T*>(J3DAnmLoaderDataBase::load(buffer));
+    }
+    return new T();
+}
+
+// Parry windows: WW enemies publish them (fopEn_enemy_c::setBtAttackData); TP's enemies don't, so
+// type 0 ("no parry") and zero frames/distances.
+inline u8 ww_enemy_bt_AttackType(const fopAc_ac_c*) { return 0; }
+inline f32 ww_enemy_bt_StartFrame(const fopAc_ac_c*) { return 0.0f; }
+inline f32 ww_enemy_bt_NowFrame(const fopAc_ac_c*) { return 0.0f; }
+inline f32 ww_enemy_bt_EndFrame(const fopAc_ac_c*) { return 0.0f; }
+inline f32 ww_enemy_bt_MaxDis(const fopAc_ac_c*) { return 0.0f; }
+inline f32 ww_enemy_bt_Height(const fopAc_ac_c*) { return 0.0f; }
+inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c*) { return 0.0f; }

@@ -22,9 +22,6 @@ EXCLUDED = {
     # Deferred to later stages (sheets/stages.json): compiled in when their stage starts.
     "d_a_player_dproc.inc": "deferred: event/demo procs (events hand off to TP; stage handoff)",
     "d_a_player_particle.inc": "deferred: effects (stage model polish, effects sheet)",
-    "d_a_player_sword.inc": "deferred to stage sword",
-    "d_a_player_battle.inc": "deferred to stage sword (parry)",
-    "d_a_player_weapon.inc": "deferred to stage sword (enemy weapons)",
     "d_a_player_rope.inc": "deferred to stage items (grappling hook)",
     "d_a_player_boomerang.inc": "deferred to stage items",
     "d_a_player_bow.inc": "deferred to stage items",
@@ -125,8 +122,19 @@ def main():
         open(os.path.join(OUT, fn.replace(".inc", ".stub.inc")), "w", encoding="utf-8", newline="\n").write(stub(fn))
         text = text.replace('#include "ww/tww/src/%s"' % fn,
                             '#include "ww/compat/excluded/%s" // [zeldamix] %s' % (fn.replace(".inc", ".stub.inc"), EXCLUDED[fn]))
+    # Subsystems taken off the list (their stage started) get tww's own file back.
+    restored = []
+    for m in re.finditer(r'#include "ww/compat/excluded/(d_a_player_\w+)\.stub\.inc"[^\r\n]*', text):
+        fn = m.group(1) + ".inc"
+        if fn not in EXCLUDED:
+            restored.append((m.group(0), '#include "ww/tww/src/%s"' % fn, fn))
+    for old, new, fn in restored:
+        text = text.replace(old, new)
+        stale = os.path.join(OUT, fn.replace(".inc", ".stub.inc"))
+        if os.path.exists(stale):
+            os.remove(stale)
     open(main_cpp, "w", encoding="utf-8", newline="").write(text)
-    print("excluded %d subsystems" % len(EXCLUDED))
+    print("excluded %d subsystems, restored %d: %s" % (len(EXCLUDED), len(restored), ", ".join(r[2] for r in restored)))
 
 
 if __name__ == "__main__":

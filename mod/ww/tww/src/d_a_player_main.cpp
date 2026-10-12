@@ -80,7 +80,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_swim.inc"
 
-#include "ww/compat/excluded/d_a_player_battle.stub.inc" // [zeldamix] deferred to stage sword (parry)
+#include "ww/tww/src/d_a_player_battle.inc"
 
 #include "ww/compat/excluded/d_a_player_ship.stub.inc" // [zeldamix] riding the ship (no ship in TP)
 
@@ -104,11 +104,11 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/compat/excluded/d_a_player_bottle.stub.inc" // [zeldamix] bottles: TP's own bottle code runs Link for these (handoff)
 
-#include "ww/compat/excluded/d_a_player_weapon.stub.inc" // [zeldamix] deferred to stage sword (enemy weapons)
+#include "ww/tww/src/d_a_player_weapon.inc"
 
 #include "ww/compat/excluded/d_a_player_food.stub.inc" // [zeldamix] All-Purpose Bait / Hyoi Pear (not in TP)
 
-#include "ww/compat/excluded/d_a_player_sword.stub.inc" // [zeldamix] deferred to stage sword
+#include "ww/tww/src/d_a_player_sword.inc"
 
 #include "ww/tww/src/d_a_player_HIO.inc"
 

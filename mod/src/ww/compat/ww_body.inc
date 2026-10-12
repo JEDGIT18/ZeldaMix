@@ -131,6 +131,13 @@ bool ww_body_create(daAlink_c* alink) {
     }
     if (g_body) return true;
     if (g_bodyFailed) return false;
+    // Lab only (scripts set ZM_DEV_EQUIP=1): the lab boots into a stage on an empty save, so give
+    // TP's Link the Ordon Sword and Shield for WW Link's equipment mapping (sheets/equipment.json).
+    if (const char* dev = std::getenv("ZM_DEV_EQUIP"); dev && *dev == '1') {
+        ::dComIfGs_setSelectEquipSword(::dItemNo_SWORD_e);
+        ::dComIfGs_setSelectEquipShield(::dItemNo_SHIELD_e);
+        ::zm::dev("lab: equipped TP sword and shield");
+    }
     const size_t size = sizeof(ww::daPy_lk_c);
     // In HD Link's heap: TP's system heap has only a few KB to spare (menus need them).
     if (!g_hdLink.heap()) return false;
@@ -224,6 +231,33 @@ void ww_body_follow(daAlink_c* alink) {
 }
 
 J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
+
+// The models WW's daPy_lk_c::draw draws besides cl, with its conditions (the eye/brow handling is
+// HdLink's). Call before drawing cl: setDrawHandModel hides cl's open hands while the hands model
+// shows the grip WW's code chose.
+int ww_body_draw_list(J3DModel** out, int max) {
+    ww::daPy_lk_c* b = g_body;
+    if (!b) return 0;
+    int n = 0;
+    auto add = [&](J3DModel* m) {
+        if (m && n < max) out[n++] = m;
+    };
+    b->setDrawHandModel();
+    add(b->mpHandsModel);
+    if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel);
+    if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);
+    if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw()) add(b->mpEquippedShieldModel);
+    if (b->mpEquipItemModel && !b->checkDemoSwordNoDraw(0) &&
+        (!b->checkBowItem(b->mEquipItem) || !b->checkPlayerGuard()))
+    {
+        add(b->mpEquipItemModel);
+        if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1);
+    }
+    if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e || b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {
+        add(b->mpSwordTipStabModel);
+    }
+    return n;
+}
 
 // The body is not a TP process: its scene state (collision, events, resources) went away with
 // the old scene, so only its memory is released here (tww's playerDelete would touch that state).

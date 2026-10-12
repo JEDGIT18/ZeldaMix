@@ -768,7 +768,7 @@ void daPy_lk_c::setWaterRipple() {
             if (emitter != NULL) {
                 emitter->setRate(4.0f);
                 emitter->setSpread(1.0f);
-                emitter->setEmitterTranslation(waterfall_splash_trans);
+                (void)(waterfall_splash_trans);
             }
         }
 

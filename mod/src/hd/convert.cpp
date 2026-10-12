@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 17;
+constexpr int kConverterVersion = 18;
 
 struct Sources {
     bfres::File link;
@@ -328,13 +328,37 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
             }
         }
 
+        // LkAnm holds the body's animations and the ones for his equipment (sword swings animate the
+        // blade's own bones): each is written against the skeleton that has all its bones, cl first.
         const bfres::Model cl = src.link.model("cl");
+        std::vector<bfres::Model> equip;
+        for (const auto& mn : models) {
+            if (mn != "cl") equip.push_back(src.link.model(mn));
+        }
+        auto fits = [](const bfres::SkeletalAnim& a, const bfres::Model& m) {
+            if (a.bones.empty()) return false;
+            for (const auto& b : a.bones) {
+                bool found = false;
+                for (const auto& mb : m.skeleton.bones) found |= mb.name == b.name;
+                if (!found) return false;
+            }
+            return true;
+        };
         const auto anims = src.lkanm.skeletal_anim_names();
         for (size_t i = 0; i < anims.size(); i++) {
             if (i % 16 == 0) progress("Converting animations (" + std::to_string(i) + "/" + std::to_string(anims.size()) + ")",
                 0.2f + 0.8f * float(i) / float(anims.size()));
             const auto a = src.lkanm.skeletal_anim(anims[i]);
-            write_file((out / "anims" / (anims[i] + ".bck")).string(), j3d::write_bck(build_anim(a, cl.skeleton)));
+            const bfres::Model* target = &cl;
+            if (!fits(a, cl)) {
+                for (const auto& m : equip) {
+                    if (fits(a, m)) {
+                        target = &m;
+                        break;
+                    }
+                }
+            }
+            write_file((out / "anims" / (anims[i] + ".bck")).string(), j3d::write_bck(build_anim(a, target->skeleton)));
         }
         write_manifest(out, gameDir);
         progress("Done", 1.0f);

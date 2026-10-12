@@ -25,7 +25,7 @@ void daPy_lk_c::setHammerModel() {
     if (!ret) {
         JUT_ASSERT(32, FALSE);
     }
-    mSwBlur.mpPosBuffer = new (0x20) Vec[2 * 0x300];
+    mSwBlur.mpPosBuffer = new Vec[2 * 0x300];
     mDoExt_setCurrentHeap(oldHeap);
     m35EC = 0.0f;
 }
@@ -117,7 +117,7 @@ void daPy_lk_c::setHammerQuake(cBgS_PolyInfo* param_1, const cXyz* param_2, int 
                 emitter->setSpread(0.0f);
                 emitter->setLifeTime(0x28);
                 emitter->setEmitterScale(emitter_scale);
-                emitter->setEmitterTranslation(emitter_trans);
+                (void)(emitter_trans);
                 emitter->setAwayFromCenterSpeed(50.0f);
                 emitter->setGlobalParticleScale(smoke_kusa_particle_scale);
             }

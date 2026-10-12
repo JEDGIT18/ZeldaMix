@@ -64,60 +64,60 @@ void daPy_lk_c::setSwordModel(BOOL r28)
 
     const sword_model_tbl_s& model_tbl = checkNormalSwordEquip() ? sword_model_tbl[0] : sword_model_tbl[1];
     modelData = initModel(&mpEquipItemModel, model_tbl.bladeModel, 0x37221222);
-    BOOL ret = mSwordAnim.init(modelData, bck, false, J3DFrameCtrl::EMode_LOOP);
+    BOOL ret = bck ? mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) {
         JUT_ASSERT(86, FALSE);
     }
 
     u8* buffer;
     if (!checkNormalSwordEquip()) {
-        buffer = new (0x20) u8[0x400];
+        buffer = new u8[0x400];
         JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BTK_TSWMS_e, dComIfGp_getAnmArchive());
-        mpEquipItemBtk = static_cast<J3DAnmTextureSRTKey*>(J3DAnmLoaderDataBase::load(buffer));
+        mpEquipItemBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
         mpEquipItemBtk->setFrame(0.0f);
         mpEquipItemBtk->searchUpdateMaterialID(modelData);
         modelData->entryTexMtxAnimator(mpEquipItemBtk);
     }
 
-    mSwBlur.mpPosBuffer = new (0x20) Vec[2 * 0x300];
+    mSwBlur.mpPosBuffer = new Vec[2 * 0x300];
     modelData = initModel(&mpSwordModel1, model_tbl.glowModel, 0x13000222);
 
-    buffer = new (0x20) u8[0x400];
+    buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.glowBtk, dComIfGp_getAnmArchive());
-    mpSwordBtk = static_cast<J3DAnmTextureSRTKey*>(J3DAnmLoaderDataBase::load(buffer));
+    mpSwordBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
     mpSwordBtk->setFrame(0.0f);
     mpSwordBtk->searchUpdateMaterialID(modelData);
     modelData->entryTexMtxAnimator(mpSwordBtk);
 
-    buffer = new (0x20) u8[0x400];
+    buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.glowBrk, dComIfGp_getAnmArchive());
-    mpEquipItemBrk = static_cast<J3DAnmTevRegKey*>(J3DAnmLoaderDataBase::load(buffer));
+    mpEquipItemBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
     mpEquipItemBrk->setFrame(0.0f);
     mpEquipItemBrk->searchUpdateMaterialID(modelData);
     modelData->entryTevRegAnimator(mpEquipItemBrk);
 
     modelData = initModel(&mpSwordTipStabModel, model_tbl.tipStabModel, 0x13000223);
 
-    buffer = new (0x20) u8[0x400];
+    buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.tipStabBtk, dComIfGp_getAnmArchive());
-    mpCutfBtk = static_cast<J3DAnmTextureSRTKey*>(J3DAnmLoaderDataBase::load(buffer));
+    mpCutfBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
     mpCutfBtk->setFrame(0.0f);
     mpCutfBtk->searchUpdateMaterialID(modelData);
     modelData->entryTexMtxAnimator(mpCutfBtk);
 
-    buffer = new (0x20) u8[0x400];
+    buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.tipStabBrk, dComIfGp_getAnmArchive());
-    mpCutfBrk = static_cast<J3DAnmTevRegKey*>(J3DAnmLoaderDataBase::load(buffer));
+    mpCutfBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
     mpCutfBrk->setFrame(0.0f);
     mpCutfBrk->searchUpdateMaterialID(modelData);
     modelData->entryTevRegAnimator(mpCutfBrk);
 
-    buffer = new (0x20) u8[0x400];
+    buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.tipStabBpk, dComIfGp_getAnmArchive());
-    mpCutfBpk = static_cast<J3DAnmColor*>(J3DAnmLoaderDataBase::load(buffer));
+    mpCutfBpk = ::ww::ww_anm_load_or_empty<J3DAnmColor>(buffer);
     mpCutfBpk->setFrame(0.0f);
-    mpCutfBpk->searchUpdateMaterialID(modelData);
-    modelData->entryMatColorAnimator(mpCutfBpk);
+    mpCutfBpk->searchUpdateMaterialID(&modelData->getMaterialTable());
+    modelData->getMaterialTable().entryMatColorAnimator(mpCutfBpk);
 
     mDoExt_setCurrentHeap(oldHeap);
     mDoAud_bgmSetSwordUsing(1);
@@ -527,7 +527,7 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                             );
                             if (emitter != 0) {
                                 emitter->setSpread(0.2f);
-                                emitter->setVolumeSweep(0.15f);
+                                (void)(0.15f);
                                 emitter->setRate(8.0f);
                                 emitter->setMaxFrame(1);
                             }
@@ -1641,7 +1641,7 @@ BOOL daPy_lk_c::procCutRollEnd_init() {
         emitter->becomeImmortalEmitter();
         emitter->setVolumeSize(5);
         emitter->setLifeTime(m_HIO->mCut.mCutRoll.m.field_0x6);
-        emitter->setEmitterTranslation(emitter_trans);
+        (void)(emitter_trans);
         emitter->setGlobalParticleScale(particle_scale);
     }
     return true;

@@ -19,6 +19,7 @@ bool ww_body_create(daAlink_c* alink);
 bool ww_body_execute(daAlink_c* alink);
 void ww_body_follow(daAlink_c* alink);
 J3DModel* ww_body_model();
+int ww_body_draw_list(J3DModel** out, int max);
 
 namespace {
 
@@ -83,7 +84,10 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     int result = 1;
     J3DModel* model = ww_body_model();
     if (g_wwRanThisFrame && model) {
+        J3DModel* extra[8];
+        const int n = ww_body_draw_list(extra, 8);  // first: it sets which hand shapes cl shows
         g_hdLink.draw_model(link, model);
+        for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i]);
     } else {
         result = AlinkDraw::g_orig(link);
     }
