@@ -215,11 +215,13 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
 
 void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 
-void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update) {
+void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
-    g_env_light.settingTevStruct(10, &link->current.pos, &link->tevStr);
-    g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
+    if (lit) {
+        g_env_light.settingTevStruct(10, &link->current.pos, &link->tevStr);
+        g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
+    }
 
     // Light 1: the room's main light at unit strength, for the toon ramp lookup (channel 1).
     J3DLightInfo& toon = *mToonLight->getLightInfo();

@@ -38,7 +38,9 @@ public:
     void draw(daAlink_c* link);
     // Draws a model built on this model data (WW Link's own body instance), lit like draw().
     // update: recalculate the model's matrices first (else draw the ones already set).
-    void draw_model(daAlink_c* link, J3DModel* model, bool update = true);
+    // lit: TP's lighting setup (it also writes each material's TEV color 0 / konst 0, so unlit
+    // effect models skip it).
+    void draw_model(daAlink_c* link, J3DModel* model, bool update = true, bool lit = true);
 
     // cl's model data, set up for TP (eye lift callbacks, base eye variants); shared with tww's body.
     J3DModelData* model_data() const { return mClData; }

@@ -79,14 +79,14 @@ std::vector<std::string> File::tex_pattern_anim_names() const {
     return n;
 }
 
-std::vector<std::string> File::shader_param_anim_names() const {
+std::vector<std::string> File::shader_param_anim_names(int g) const {
     std::vector<std::string> n;
-    for (const auto& e : dict(group(4))) n.push_back(e.name);
+    for (const auto& e : dict(group(g))) n.push_back(e.name);
     return n;
 }
 
-ShaderParamAnim File::shader_param_anim(const std::string& name) const {
-    const size_t o = find(4, name);
+ShaderParamAnim File::shader_param_anim(const std::string& name, int g) const {
+    const size_t o = find(g, name);
     if (!v.magic(o, "FSHU")) throw FormatError("bad FSHU");
     ShaderParamAnim a;
     a.name = name;

@@ -253,15 +253,17 @@ void ww_body_draw_effects() {
     }
 }
 
-int ww_body_draw_list(J3DModel** out, bool* update, int max) {
+int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b) return 0;
     int n = 0;
     // update: WW's updateDLSetLight (recalculate), else entryDLSetLight (draw the matrices WW set,
     // e.g. the hands model's, which setDrawHandModel copies from cl's hand joints)
-    auto add = [&](J3DModel* m, bool upd = false) {
+    // effect: unlit WW effect models (glows, stab flash): TP's lighting setup must not touch them
+    auto add = [&](J3DModel* m, bool upd = false, bool fx = false) {
         if (m && n < max) {
             update[n] = upd;
+            effect[n] = fx;
             out[n++] = m;
         }
     };
@@ -274,10 +276,10 @@ int ww_body_draw_list(J3DModel** out, bool* update, int max) {
         (!b->checkBowItem(b->mEquipItem) || !b->checkPlayerGuard()))
     {
         add(b->mpEquipItemModel);
-        if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1, true);
+        if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1, true, true);
     }
     if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e || b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {
-        add(b->mpSwordTipStabModel, true);
+        add(b->mpSwordTipStabModel, true, true);
     }
     return n;
 }

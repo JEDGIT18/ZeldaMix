@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 23;
+constexpr int kConverterVersion = 26;
 
 struct Sources {
     bfres::File link;
@@ -219,6 +219,14 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             param("tev_color0", jm.tev0);
             param("tev_color1", jm.tev1);
             param("mat_color0", jm.mat0);
+            // texture matrices (HD param: mode, scaleU, scaleV, rotation, transU, transV)
+            for (int k = 0; k < 2; k++) {
+                auto it = mat.params.find("texmtx" + std::to_string(k));
+                if (it == mat.params.end() || it->second.size() < 6) break;
+                const auto& v = it->second;
+                jm.texMtx.push_back({v[1], v[2], v[3], v[4], v[5]});
+            }
+            if (mat.textures.size() > 1 && jm.texMtx.size() > 1) jm.albedo2 = tex(mat.textures[1], false);
 } else {
             // Face and mouth too: Wind Waker cel-shades the face like the rest of him (without the
             // shadow band the pale face texture showed at full brightness and read as glowing).
@@ -426,6 +434,40 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 }
                 if (!brk.tracks.empty()) write_file((out / "mat_anims" / (name + ".brk")).string(), j3d::write_brk(brk));
                 if (!bpk.tracks.empty()) write_file((out / "mat_anims" / (name + ".bpk")).string(), j3d::write_bpk(bpk));
+            }
+        }
+        // Texture SRT animations (HD group 5: texmtxN params) -> btk
+        for (const bfres::File* f : {&src.lkanm, &src.link}) {
+            for (const auto& name : f->shader_param_anim_names(5)) {
+                const auto sa = f->shader_param_anim(name, 5);
+                j3d::TexSrtAnim btk;
+                btk.frameCount = std::max(1, sa.frameCount);
+                btk.loop = sa.loop;
+                for (const auto& m : sa.materials) {
+                    for (const auto& prm : m.params) {
+                        if (prm.name.rfind("texmtx", 0) != 0) continue;
+                        j3d::TexSrtTrack t;
+                        t.material = m.material;
+                        t.texMtx = prm.name.back() - '0';
+                        static const float kDefault[5] = {1, 1, 0, 0, 0};
+                        for (int c = 0; c < 5; c++) {
+                            const uint32_t target = uint32_t((c + 1) * 4);
+                            float constant = kDefault[c];
+                            for (const auto& k : prm.constants) {
+                                if (k.first == target) constant = k.second;
+                            }
+                            const bfres::Curve* curve = nullptr;
+                            for (const auto& cv : prm.curves) {
+                                if (cv.targetOffset == target) curve = &cv;
+                            }
+                            for (int fr = 0; fr <= btk.frameCount; fr++) {
+                                t.srt[c].push_back(curve ? curve->eval(float(fr)) : constant);
+                            }
+                        }
+                        btk.tracks.push_back(std::move(t));
+                    }
+                }
+                if (!btk.tracks.empty()) write_file((out / "mat_anims" / (name + ".btk")).string(), j3d::write_btk(btk));
             }
         }
         // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and sound timings (*.bas)

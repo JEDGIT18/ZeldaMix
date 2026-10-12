@@ -170,8 +170,9 @@ public:
     Texture texture(const std::string& name) const;
     SkeletalAnim skeletal_anim(const std::string& name) const;
     TexPatternAnim tex_pattern_anim(const std::string& name) const;
-    std::vector<std::string> shader_param_anim_names() const;
-    ShaderParamAnim shader_param_anim(const std::string& name) const;
+    // group 4: color/shader param anims; group 5: texture SRT anims (same FSHU layout)
+    std::vector<std::string> shader_param_anim_names(int group = 4) const;
+    ShaderParamAnim shader_param_anim(const std::string& name, int group = 4) const;
 
     // Embedded files (index group 11): raw data kept from the GameCube archives, e.g. LkAnm's sword
     // swing paths "cuta.pos" and sound timings "*.bas".

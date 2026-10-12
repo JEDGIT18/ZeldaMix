@@ -47,6 +47,8 @@ struct Material {
     int pupil = -1;   // EyeMask only
     bool cullBack = true;
     std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};  // Effect: C0, C1, material color
+    int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
+    std::vector<std::array<float, 5>> texMtx;  // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV (Maya convention)
 };
 
 // ---- geometry ----
@@ -123,6 +125,18 @@ struct ColorAnim {
     bool loop = false;
     std::vector<ColorTrack> tracks;
 };
+// Texture SRT animations (J3D btk): per animated texture matrix, per frame.
+struct TexSrtTrack {
+    std::string material;
+    int texMtx = 0;                              // material texture matrix slot
+    std::array<std::vector<float>, 5> srt;       // scaleU, scaleV, rotation (rad), transU, transV
+};
+struct TexSrtAnim {
+    int frameCount = 0;
+    bool loop = false;
+    std::vector<TexSrtTrack> tracks;
+};
+Bytes write_btk(const TexSrtAnim& a);
 Bytes write_brk(const ColorAnim& a);
 Bytes write_bpk(const ColorAnim& a);
 

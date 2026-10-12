@@ -1,6 +1,7 @@
 // J3D writer. Section layouts follow the J3D binary formats as read by JSystem's J3DModelLoader
 // (J3D2bmd3) and J3DAnmLoader (J3D1bck1) in the TP and TWW decompilations.
 
+#include <cstdlib>
 #include "hd/j3d.hpp"
 
 #include <algorithm>
@@ -627,7 +628,7 @@ struct MatDesc {
     std::array<uint8_t, 4> blend{0, 4, 5, 3};
     std::array<uint8_t, 4> zmode{1, 3, 1, 0xFF};
     uint8_t zCompLoc = 1;
-    bool texMtx0 = false;  // pupil scroll matrix
+    std::vector<std::array<float, 6>> texMtxs;  // scaleU, scaleV, rot, transU, transV, maya (pupil scroll, effects)
     std::array<uint8_t, 4> matColor{255, 255, 255, 255};
 };
 
@@ -694,7 +695,7 @@ MatDesc describe(const Material& mat) {
     case MatKind::EyeMask:
         // map 0 = mask (R: eye white, G: outline), map 1 = pupil (alpha), pupil through tex matrix 0
         d.texgens = {{1, 4, 60}, {1, 4, 30}};
-        d.texMtx0 = true;
+        d.texMtxs = {{1, 1, 0, 0, 0, 0}};
         d.texNo = {mat.albedo, mat.pupil};
         d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {
@@ -719,11 +720,22 @@ MatDesc describe(const Material& mat) {
         auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
         d.mode = 4;
         d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
-        d.texgens = {{1, 4, 60}};
-        d.texNo = {mat.albedo};
-        d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
-        d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
-        d.ksel = {{0x00, 0x00}};
+        if (mat.albedo2 >= 0) {
+            // two scrolled copies of the texture multiplied: the moving band (stab flash streak)
+            d.texgens = {{1, 4, 30}, {1, 4, 33}};  // UV through texture matrices 0 and 1
+            d.texNo = {mat.albedo, mat.albedo2};
+            d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
+            d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO}),
+                        stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_APREV, CA_TEXA, CA_ZERO})};
+            d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
+        } else {
+            d.texgens = {{1, 4, mat.texMtx.empty() ? uint8_t(60) : uint8_t(30)}};
+            d.texNo = {mat.albedo};
+            d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
+            d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
+            d.ksel = {{0x00, 0x00}};
+        }
+        for (const auto& m : mat.texMtx) d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});  // HD: Maya SRT
         d.c0 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), c8(mat.tev0[3])};
         d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), c8(mat.tev1[3])};
         for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
@@ -792,7 +804,7 @@ void write_mat3(Writer& w, const Model& m) {
     std::vector<TevStage> stageP;
     std::vector<std::array<uint8_t, 8>> alphaP;
     std::vector<std::array<uint8_t, 16>> nbtP;
-    std::vector<std::array<uint8_t, 1>> texMtxP;
+    std::vector<std::array<float, 6>> texMtxP;
 
     struct Init {
         uint8_t mode, cull, chanNum, texGenNum, stageNum, zComp, zMode, dither;
@@ -820,7 +832,7 @@ void write_mat3(Writer& w, const Model& m) {
         for (int i = 0; i < 8; i++) in.texGen[i] = 0xFFFF;
         for (size_t i = 0; i < d.texgens.size(); i++) in.texGen[i] = pool(texGenP, d.texgens[i]);
         for (int i = 0; i < 10; i++) in.texMtx[i] = 0xFFFF;
-        if (d.texMtx0) in.texMtx[0] = pool_arr(texMtxP, std::array<uint8_t, 1>{0});
+        for (size_t i = 0; i < d.texMtxs.size() && i < 10; i++) in.texMtx[i] = pool_arr(texMtxP, d.texMtxs[i]);
         for (int i = 0; i < 8; i++) in.texNo[i] = 0xFFFF;
         for (size_t i = 0; i < d.texNo.size(); i++) {
             if (d.texNo[i] >= 0) in.texNo[i] = pool_arr(texNoP, std::array<uint16_t, 1>{uint16_t(d.texNo[i])});
@@ -916,13 +928,13 @@ void write_mat3(Writer& w, const Model& m) {
     // 12: post tex gens: none
     if (!texMtxP.empty()) {
         mark(13);
-        for (size_t i = 0; i < texMtxP.size(); i++) {
+        for (const auto& m : texMtxP) {
             // J3DTexMtxInfo: type, info, pad, center, scale, rotation, pad, translate, effect matrix
-            w.u8(1); w.u8(0); w.u16(0xFFFF);
+            w.u8(1); w.u8(m[5] != 0 ? 0x80 : 0); w.u16(0xFFFF);  // info 0x80: Maya texture SRT
             w.f32(0.5f); w.f32(0.5f); w.f32(0.5f);
-            w.f32(1); w.f32(1);
-            w.s16(0); w.u16(0xFFFF);
-            w.f32(0); w.f32(0);
+            w.f32(m[0]); w.f32(m[1]);
+            w.s16(angle_s16(m[2])); w.u16(0xFFFF);
+            w.f32(m[3]); w.f32(m[4]);
             for (int k = 0; k < 16; k++) w.f32((k % 5) == 0 ? 1.f : 0.f);
         }
     }
@@ -1357,6 +1369,121 @@ Bytes write_bpk(const ColorAnim& a) {
         w.put32(offs + 0x0C + 4 * c, uint32_t(s.rel()));
         for (int16_t v : vals[c]) w.s16(v);
     }
+    w.align_j3d(32);
+    s.end();
+    w.put32(8, uint32_t(w.buf.size()));
+    return std::move(w.buf);
+}
+
+Bytes write_btk(const TexSrtAnim& a) {
+    float maxRot = 0;
+    for (const auto& t : a.tracks) for (float r : t.srt[2]) maxRot = std::max(maxRot, std::fabs(r));
+    uint8_t shift = 0;
+    while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15) shift++;
+    const float rotScale = 32768.f / kPi / float(1 << shift);
+
+    std::vector<float> scales, trans;
+    std::vector<int16_t> rots;
+    auto slope_at = [](const std::vector<float>& v, size_t f) {
+        const size_t n = v.size();
+        const float prev = v[f > 0 ? f - 1 : f], next = v[f + 1 < n ? f + 1 : f];
+        return (f > 0 && f + 1 < n) ? (next - prev) * 0.5f : (next - prev);
+    };
+    auto add_f = [&](std::vector<float>& tbl, const std::vector<float>& v) -> KeyRef {
+        bool flat = true;
+        for (float x : v) flat &= std::fabs(x - v.front()) < 1e-5f;
+        if (flat || v.size() == 1) {
+            for (size_t i = 0; i < tbl.size(); i++) {
+                if (tbl[i] == v.front()) return {1, uint16_t(i), 0};
+            }
+            tbl.push_back(v.front());
+            return {1, uint16_t(tbl.size() - 1), 0};
+        }
+        const uint16_t idx = uint16_t(tbl.size());
+        for (size_t f = 0; f < v.size(); f++) {
+            tbl.push_back(float(f));
+            tbl.push_back(v[f]);
+            tbl.push_back(slope_at(v, f));
+        }
+        return {uint16_t(v.size()), idx, 0};
+    };
+    auto add_r = [&](const std::vector<float>& vRad) -> KeyRef {
+        std::vector<float> v;
+        for (float r : vRad) v.push_back(r * rotScale);
+        auto q = [](float x) { return int16_t(std::lround(std::clamp(x, -32768.f, 32767.f))); };
+        bool flat = true;
+        for (float x : v) flat &= std::fabs(x - v.front()) < 0.5f;
+        if (flat || v.size() == 1) {
+            const int16_t c = q(v.front());
+            for (size_t i = 0; i < rots.size(); i++) {
+                if (rots[i] == c) return {1, uint16_t(i), 0};
+            }
+            rots.push_back(c);
+            return {1, uint16_t(rots.size() - 1), 0};
+        }
+        const uint16_t idx = uint16_t(rots.size());
+        for (size_t f = 0; f < v.size(); f++) {
+            rots.push_back(int16_t(f));
+            rots.push_back(q(v[f]));
+            rots.push_back(q(slope_at(v, f)));
+        }
+        return {uint16_t(v.size()), idx, 0};
+    };
+    const std::vector<float> one{1.0f}, zero{0.0f};
+    std::vector<std::array<KeyRef, 9>> refs;  // per track: U (s r t), V (s r t), W (s r t)
+    for (const auto& t : a.tracks) {
+        refs.push_back({add_f(scales, t.srt[0]), add_r(zero), add_f(trans, t.srt[3]),
+                        add_f(scales, t.srt[1]), add_r(zero), add_f(trans, t.srt[4]),
+                        add_f(scales, one), add_r(t.srt[2]), add_f(trans, zero)});
+    }
+
+    Writer w;
+    write_header(w, "J3D1btk1");
+    Section s(w, "TTK1");
+    w.u8(a.loop ? 2 : 0);
+    w.u8(shift);
+    w.s16(int16_t(a.frameCount));
+    w.u16(uint16_t(a.tracks.size() * 3));
+    w.u16(uint16_t(scales.size()));
+    w.u16(uint16_t(rots.size()));
+    w.u16(uint16_t(trans.size()));
+    const size_t offs = w.pos();  // 0x14
+    for (int i = 0; i < 8; i++) w.u32(0);    // table, matIDs, names, texMtxIDs, centers, S, R, T
+    for (int i = 0; i < 4; i++) w.u16(0);    // 0x34..0x3A
+    for (int i = 0; i < 8; i++) w.u32(0);    // 0x3C..0x58: post-texgen tables (none)
+    w.u32(0);                                // 0x5C: calc type (basic)
+    w.align_j3d(4);
+    w.put32(offs + 0x00, uint32_t(s.rel()));
+    for (const auto& r : refs) {
+        for (const auto& k : r) {
+            w.u16(k.count);
+            w.u16(k.index);
+            w.u16(k.tangent);
+        }
+    }
+    w.align_j3d(4);
+    w.put32(offs + 0x04, uint32_t(s.rel()));
+    for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+    w.align_j3d(4);
+    w.put32(offs + 0x08, uint32_t(s.rel()));
+    std::vector<std::string> names;
+    for (const auto& t : a.tracks) names.push_back(t.material);
+    write_names(w, names);
+    w.align_j3d(4);
+    w.put32(offs + 0x0C, uint32_t(s.rel()));
+    for (const auto& t : a.tracks) w.u8(uint8_t(t.texMtx));
+    w.align_j3d(4);
+    w.put32(offs + 0x10, uint32_t(s.rel()));
+    for (size_t i = 0; i < a.tracks.size(); i++) { w.f32(0.5f); w.f32(0.5f); w.f32(0.5f); }
+    w.align_j3d(4);
+    w.put32(offs + 0x14, uint32_t(s.rel()));
+    for (float f : scales) w.f32(f);
+    w.align_j3d(4);
+    w.put32(offs + 0x18, uint32_t(s.rel()));
+    for (int16_t v : rots) w.s16(v);
+    w.align_j3d(4);
+    w.put32(offs + 0x1C, uint32_t(s.rel()));
+    for (float f : trans) w.f32(f);
     w.align_j3d(32);
     s.end();
     w.put32(8, uint32_t(w.buf.size()));
