@@ -41,7 +41,7 @@ BOOL daPy_lk_c::fanJointCB(int param_0) {
 }
 
 /* 8014BBE8-8014BC2C       .text daPy_fanJointCallback__FP7J3DNodei */
-BOOL daPy_fanJointCallback(J3DNode* node, int calcTiming) {
+BOOL daPy_fanJointCallback(J3DJoint* node, int calcTiming) {
     if (calcTiming == J3DNodeCBCalcTiming_In) {
         J3DJoint* joint = static_cast<J3DJoint*>(node);
         J3DModel* model = j3dSys.getModel();
@@ -68,7 +68,7 @@ BOOL daPy_lk_c::parachuteJointCB(int param_0) {
 }
 
 /* 8014BD08-8014BD4C       .text daPy_parachuteJointCallback__FP7J3DNodei */
-BOOL daPy_parachuteJointCallback(J3DNode* node, int calcTiming) {
+BOOL daPy_parachuteJointCallback(J3DJoint* node, int calcTiming) {
     if (calcTiming == J3DNodeCBCalcTiming_In) {
         J3DJoint* joint = static_cast<J3DJoint*>(node);
         J3DModel* model = j3dSys.getModel();

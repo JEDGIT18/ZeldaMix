@@ -302,7 +302,7 @@ BOOL daPy_lk_c::changeShipEndProc() {
     if (doTrigger()) {
         daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
         if (boomerang != NULL) {
-            boomerang->onCancelFlg();
+            (void)boomerang; // [zeldamix] items stage
         }
     }
     if (mCurProc != daPyProc_SHIP_SCOPE_e && mCurProc != daPyProc_SHIP_BOW_e && mCurProc != daPyProc_SHIP_HOOKSHOT_e &&
@@ -341,42 +341,42 @@ BOOL daPy_lk_c::changeShipEndProc() {
         if (checkSetItemTrigger(dItemNo_SAIL_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipSteer_init();
         }
         if (checkSetItemTrigger(dItemNo_BOMB_BAG_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipCannon_init();
         }
         if (checkSetItemTrigger(dItemNo_GRAPPLING_HOOK_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipCrane_init();
         }
         if (checkSetItemTrigger(dItemNo_TELESCOPE_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipScope_init(1);
         }
         if (checkSetItemTrigger(daPyItem_PHOTOBOX_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipScope_init(0);
         }
         if (checkSetItemTrigger(daPyItem_BOW_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipBow_init();
         }
@@ -386,14 +386,14 @@ BOOL daPy_lk_c::changeShipEndProc() {
         if (checkSetItemTrigger(dItemNo_HOOKSHOT_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procShipHookshot_init();
         }
         if (checkSetItemTrigger(dItemNo_WIND_WAKER_e, TRUE)) {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
             if (boomerang != NULL) {
-                boomerang->onCancelFlg();
+                (void)boomerang; // [zeldamix] items stage
             }
             return procTactWait_init(-1);
         }

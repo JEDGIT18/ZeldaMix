@@ -13,11 +13,6 @@ set(TWW_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../tww" CACHE PATH "Path to the zeld
 add_subdirectory("${DUSK_DIR}/sdk" dusk-sdk EXCLUDE_FROM_ALL)
 
 file(GLOB_RECURSE ZM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-# Wind Waker player code (tww, namespace ww): built once the port compiles (stage 2).
-option(ZM_WW_PLAYER "Compile tww's player code into the mod" OFF)
-if (NOT ZM_WW_PLAYER)
-    list(FILTER ZM_SOURCES EXCLUDE REGEX "/src/ww/")
-endif ()
 
 add_mod(zeldamix_wwlink
     FEATURES game fmt

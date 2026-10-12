@@ -2776,28 +2776,23 @@ enum CcG_Tg_HitMark {
 // needs: dCcG_At_Spl_UNK8
 // needs: dCcG_At_Spl_UNKB
 // from include/d/d_cc_d.h
-enum dCcG_At_Spl {
-     dCcG_At_Spl_UNK0 = 0,
-     dCcG_At_Spl_UNK1 = 1,
-     dCcG_At_Spl_UNK2 = 2,
-     dCcG_At_Spl_UNK3 = 3,
-     dCcG_At_Spl_UNK4 = 4,
-     dCcG_At_Spl_UNK5 = 5,
-     dCcG_At_Spl_UNK6 = 6,
-     dCcG_At_Spl_UNK7 = 7,
-    
-     dCcG_At_Spl_UNK8 = 8,
-     dCcG_At_Spl_UNK9 = 9,
-     dCcG_At_Spl_UNKA = 0xA,
-     dCcG_At_Spl_UNKB = 0xB,
-};
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK0 = (::dCcG_At_Spl)0;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK1 = (::dCcG_At_Spl)1;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK2 = (::dCcG_At_Spl)2;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK3 = (::dCcG_At_Spl)3;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK4 = (::dCcG_At_Spl)4;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK5 = (::dCcG_At_Spl)5;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK6 = (::dCcG_At_Spl)6;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK7 = (::dCcG_At_Spl)7;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK8 = (::dCcG_At_Spl)8;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK9 = (::dCcG_At_Spl)9;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNKA = (::dCcG_At_Spl)10;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNKB = (::dCcG_At_Spl)11;
 
 // needs: dCcG_Tg_Spl_UNK1
 // from include/d/d_cc_d.h
-enum dCcG_Tg_Spl {
-     dCcG_Tg_Spl_UNK0 = 0,
-     dCcG_Tg_Spl_UNK1 = 1,
-};
+constexpr ::dCcG_Tg_Spl dCcG_Tg_Spl_UNK0 = (::dCcG_Tg_Spl)0;
+constexpr ::dCcG_Tg_Spl dCcG_Tg_Spl_UNK1 = (::dCcG_Tg_Spl)1;
 
 // needs: daPyStts0_BOOMERANG_AIM_e
 // needs: daPyStts0_BOOMERANG_WAIT_e

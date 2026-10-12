@@ -4,12 +4,54 @@
 // effects and sounds there; an unmapped ID plays nothing.
 #pragma once
 
-#include "ww/compat/ww_particle_name.hpp"
 
-// WW: dComIfG_Bgsp() returns a pointer; TP returns a reference.
-inline dBgS* dComIfG_Bgsp() { return &::dComIfG_Bgsp(); }
+// ---- collision world. WW: dComIfG_Bgsp() returns a pointer and a few queries have other shapes;
+// this adapter gives the WW signatures over TP's dBgS. ----
+class dBgS_ww {
+public:
+    ::dBgS& bg() const { return ::dComIfG_Bgsp(); }
+    bool LineCross(cBgS_LinChk* c) { return bg().LineCross(c); }
+    f32 GroundCross(cBgS_GndChk* c) { return bg().GroundCross(c); }
+    f32 RoofChk(dBgS_RoofChk* c) { return bg().RoofChk(c); }
+    bool ChkPolySafe(const cBgS_PolyInfo& p) { return bg().ChkPolySafe(p); }
+    bool ChkMoveBG(const cBgS_PolyInfo& p) { return bg().ChkMoveBG(p); }
+    fopAc_ac_c* GetActorPointer(const cBgS_PolyInfo& p) { return bg().GetActorPointer(p); }
+    fopAc_ac_c* GetActorPointer(int i) { return bg().cBgS::GetActorPointer(i); }
+    operator ::dBgS&() const { return bg(); }
+    // WW returns the polygon's plane; TP fills one in.
+    cM3dGPla* GetTriPla(const cBgS_PolyInfo& p) {
+        static cM3dGPla s_pla;
+        bg().GetTriPla(p, &s_pla);
+        return &s_pla;
+    }
+    bool GetTriPnt(const cBgS_PolyInfo& p, cXyz* a, cXyz* b, cXyz* c) { return bg().GetTriPnt(p, a, b, c); }
+    // WW's attribute code is TP's attribute 0 (same encoding: 6 lava, 0xB sand, 0x13 water...).
+    int GetAttributeCode(const cBgS_PolyInfo& p) { return bg().GetPolyAtt0(p); }
+    s32 GetWallCode(const cBgS_PolyInfo& p) { return bg().GetWallCode(p); }
+    int GetSpecialCode(const cBgS_PolyInfo& p) { return bg().GetSpecialCode(p); }
+    int GetGroundCode(const cBgS_PolyInfo& p) { return bg().GetGroundCode(p); }
+    int GetRoomId(const cBgS_PolyInfo& p) { return bg().GetRoomId(p); }
+    s32 GetPolyColor(const cBgS_PolyInfo& p) { return bg().GetPolyColor(p); }
+    s32 GetExitId(const cBgS_PolyInfo& p) { return bg().GetExitId(p); }
+    u32 ChkPolyHSStick(const cBgS_PolyInfo& p) { return bg().ChkPolyHSStick(p); }
+    u32 GetMtrlSndId(const cBgS_PolyInfo& p) { return bg().GetMtrlSndId(p); }
+    int GetGrpSoundId(const cBgS_PolyInfo& p) { return bg().GetGrpSoundId(p); }
+    int GetLinkNo(const cBgS_PolyInfo&) { return 0; }  // WW link polygon index (ladders): none in TP data
+    // TP adds two flags (WW behaviour: false, false)
+    void MoveBgCrrPos(const cBgS_PolyInfo& p, bool b, cXyz* pos, csXyz* ang, csXyz* shape) {
+        bg().MoveBgCrrPos(p, b, pos, ang, shape, false, false);
+    }
+    void MoveBgTransPos(const cBgS_PolyInfo& p, bool b, cXyz* pos, csXyz* ang, csXyz* shape) {
+        bg().MoveBgTransPos(p, b, pos, ang, shape);
+    }
+    template <class... A> fopAc_ac_c* PushPullCallBack(A&&... a) { return bg().PushPullCallBack(std::forward<A>(a)...); }
+};
+inline dBgS_ww* dComIfG_Bgsp() {
+    static dBgS_ww s_bgs;
+    return &s_bgs;
+}
 
-// ---- particles -> zm::ww_particle (effects table) ----
+// ---- particles -> ::zm::ww_particle (effects table) ----
 }  // namespace ww
 namespace zm {
 JPABaseEmitter* ww_particle(u16 wwId, const cXyz* pos, const csXyz* angle, const cXyz* scale);
@@ -20,21 +62,21 @@ namespace ww {
 
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setP1(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return zm::ww_particle(id, pos, angle, scale); }
+    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setToonP1(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return zm::ww_particle(id, pos, angle, scale); }
+    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setShipTail(u16, const cXyz*, A&&...) { return nullptr; }  // no ship
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return zm::ww_particle(id, pos, angle, scale); }
+    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(int, const cXyz*, A&&...) { return nullptr; }
 
-// ---- audio -> zm::ww_sound (sounds table) ----
-inline void mDoAud_seStart(u32 se, Vec* pos = nullptr, u32 param = 0, s8 reverb = 0) { zm::ww_sound(se, pos, param, reverb); }
-inline void mDoAud_seDeleteObject(Vec*) {}
+// ---- audio -> ::zm::ww_sound (sounds table) ----
+inline void mDoAud_seStart(u32 se, Vec* pos = nullptr, u32 param = 0, s8 reverb = 0) { ::zm::ww_sound(se, pos, param, reverb); }
+inline void mDoAud_seDeleteObject(const cXyz*) {}
 template <class... A> inline void mDoAud_subBgmStart(A&&...) {}
 template <class... A> inline void mDoAud_subBgmStop(A&&...) {}
 template <class... A> inline void mDoAud_bgmStart(A&&...) {}
@@ -76,3 +118,161 @@ inline u8 zm_tp_button_status(u8 wwStatus) {
 inline void dComIfGp_setDoStatus(u8 s) { ::dComIfGp_setDoStatus(zm_tp_button_status(s), 0); }
 inline void dComIfGp_setRStatus(u8 s) { ::dComIfGp_setRStatus(zm_tp_button_status(s), 0); }
 inline void dComIfGp_setAStatus(u8 s) { ::dComIfGp_setAStatus(zm_tp_button_status(s), 0); }
+
+// ---- WW story flags: a WW-only store (they mean nothing in TP's save) ----
+#include "ww/compat/ww_event_flags.hpp"
+}  // namespace ww
+namespace zm {
+bool ww_event_bit(u16 flag);
+void ww_set_event_bit(u16 flag, bool on);
+}  // namespace zm
+namespace ww {
+inline BOOL dComIfGs_isEventBit(u16 f) { return ::zm::ww_event_bit(f); }
+inline void dComIfGs_onEventBit(u16 f) { ::zm::ww_set_event_bit(f, true); }
+inline void dComIfGs_offEventBit(u16 f) { ::zm::ww_set_event_bit(f, false); }
+inline BOOL dComIfGs_isTmpBit(u16 f) { return ::zm::ww_event_bit(u16(f ^ 0x8000)); }
+
+// ---- the WW body vs TP's player: engine calls that register Link go through daAlink_c ----
+}  // namespace ww
+namespace zm {
+fopAc_ac_c* ww_tp_actor(const void* actor);  // WW body -> daAlink_c; any other actor unchanged
+fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
+}  // namespace zm
+namespace ww {
+// To WW's code the player is the WW body (its "am I the player" checks gate the stick and buttons).
+inline fopAc_ac_c* dComIfGp_getPlayer(int idx) { return ::zm::ww_player(idx); }
+inline fopAc_ac_c* dComIfGp_getLinkPlayer() { return ::zm::ww_player(0); }
+
+// events (TP signatures add priority/flag; WW uses the defaults)
+inline s32 fopAcM_orderTalkEvent(fopAc_ac_c* a, fopAc_ac_c* b) { return ::fopAcM_orderTalkEvent(::zm::ww_tp_actor(a), b, 0, 0); }
+inline s32 fopAcM_orderTalkXBtnEvent(fopAc_ac_c* a, fopAc_ac_c* b) { return fopAcM_orderTalkEvent(a, b); }
+inline s32 fopAcM_orderTalkYBtnEvent(fopAc_ac_c* a, fopAc_ac_c* b) { return fopAcM_orderTalkEvent(a, b); }
+inline s32 fopAcM_orderTalkZBtnEvent(fopAc_ac_c* a, fopAc_ac_c* b) { return fopAcM_orderTalkEvent(a, b); }
+inline s32 fopAcM_orderZHintEvent(fopAc_ac_c*, fopAc_ac_c*) { return 0; }  // Tingle/King of Red Lions hint: none
+inline s32 fopAcM_orderDoorEvent(fopAc_ac_c* a, fopAc_ac_c* b) { return ::fopAcM_orderDoorEvent(::zm::ww_tp_actor(a), b, 0, 0); }
+inline s32 fopAcM_orderTreasureEvent(fopAc_ac_c* a, fopAc_ac_c* b) { return ::fopAcM_orderTreasureEvent(::zm::ww_tp_actor(a), b, 0, 0); }
+inline BOOL dComIfGp_event_compulsory(void* a, const char* n = nullptr, u16 f = 0xFFFF) {
+    return ::dComIfGp_event_compulsory(::zm::ww_tp_actor(a), n, f);
+}
+inline int dComIfGp_evmng_getMyStaffId(const char* n, fopAc_ac_c* a = nullptr, int t = 0) {
+    return ::dComIfGp_evmng_getMyStaffId(n, a ? ::zm::ww_tp_actor(a) : nullptr, t);
+}
+inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
+
+// scene changes WW Link would request (falling into the sea, warps): TP's own code handles voiding
+// out and exits for Link, so these hand Link back to TP instead (::zm::ww_request_handoff).
+}  // namespace ww
+namespace zm {
+void ww_request_handoff(const char* why);
+}  // namespace zm
+namespace ww {
+template <class... A> inline void dComIfGp_setNextStage(A&&...) { ::zm::ww_request_handoff("scene change"); }
+template <class... A> inline void dStage_changeScene(A&&...) { ::zm::ww_request_handoff("scene change"); }
+template <class... A> inline BOOL dStage_changeSceneExitId(A&&...) { ::zm::ww_request_handoff("exit"); return FALSE; }
+template <class... A> inline void dStage_restartRoom(A&&...) { ::zm::ww_request_handoff("void out"); }
+inline BOOL dStage_chkPlayerId(int, int) { return FALSE; }
+inline BOOL dComIfGs_checkSeaLandingEvent(s8) { return FALSE; }
+
+// HUD counters / timers WW uses that TP doesn't have
+inline void dComIfGp_setItemLifeCount(f32 v) { ::dComIfGp_setItemLifeCount(v, 0); }
+template <class... A> inline void dComIfGp_setItemBombNumCount(A&&...) {}
+inline u8 dComIfGs_getBombNum() { return 0; }
+inline s16 dComIfGp_getItemTimeCount() { return 0; }
+template <class... A> inline void dComIfGp_setItemTimeCount(A&&...) {}
+template <class... A> inline void dComIfGp_setItemTimeMax(A&&...) {}
+inline void dComIfGp_clearItemTimeCount() {}
+inline u8 dComIfGp_getItemSwimTimerStatus() { return 0; }
+inline void dComIfGp_startItemSwimTimer() {}
+inline void dComIfGp_stopItemSwimTimer() {}
+inline s16 dComIfGs_getFwaterTimer() { return 0; }
+template <class... A> inline void dComIfGs_startFwaterTimer(A&&...) {}
+inline BOOL dComIfGs_checkGetItemNum(u8) { return FALSE; }
+inline BOOL dComIfGs_isCollect(int, u8) { return FALSE; }
+template <class... A> inline void dComIfGs_setReserveItemEmpty(A&&...) {}
+inline void dComIfGp_setMetronomeOff() {}
+inline void dComIfGp_setMetronomeOn() {}
+inline u8 dComIfGp_getScopeType() { return 0; }
+inline u8 dComIfGp_getScopeMesgStatus() { return 0; }
+inline u8 dComIfGp_getButtonActionMode() { return 0; }
+inline fopAc_ac_c* dComIfGp_getAgb() { return nullptr; }  // Tingle Tuner: none
+struct ww_detect_c {
+    template <class... A> BOOL chk_quake(A&&...) { return FALSE; }
+    template <class... A> BOOL chk_light(A&&...) { return FALSE; }
+    template <class... A> BOOL chk_attention(A&&...) { return FALSE; }
+};
+inline ww_detect_c& dComIfGp_getDetect() { static ww_detect_c d; return d; }
+inline void dKy_Itemgetcol_chg_off() {}
+template <class... A> inline void fopMsgM_demoMsgFlagOn(A&&...) {}
+template <class... A> inline BOOL fopMsgM_messageSet(A&&...) { return FALSE; }
+template <class... A> inline fpc_ProcID fopKyM_createWpillar(A&&...) { return fpcM_ERROR_PROCESS_ID_e; }
+inline void* dComIfGp_getLkDemoAnmArchive() { return nullptr; }
+template <class... A> inline void mDoAud_seStop(A&&...) {}
+template <class... A> inline void mDoAud_linkVoiceStart(A&&...) {}
+
+// draw lists (WW names)
+inline void dComIfGd_setListP0() { ::dComIfGd_setList(); }
+inline void dComIfGd_setListP1() { ::dComIfGd_setList(); }
+inline J3DDrawBuffer* dComIfGd_getXluList() { return ::dComIfGd_getXluListBG(); }
+template <class... A> inline int dComIfGd_setSimpleShadow2(A&&...) { return 0; }
+
+// GX blend names (WW spelling)
+#define GX_BL_SRC_ALPHA GX_BL_SRCALPHA
+#define GX_BL_INV_SRC_ALPHA GX_BL_INVSRCALPHA
+typedef unsigned int uint;
+
+// WW's EFB-alpha eye packets (TP's framebuffer has no alpha; the mod lifts the eyes instead).
+struct mDoExt_onCupOffAupPacket { void entryOpa() {} };
+struct ww_ripple_cb_c {};
+struct mDoExt_offCupOnAupPacket { void entryOpa() {} };
+typedef int cPhs_State;
+template <class... A> inline void* fopAcM_fastCreate(s16, A&&...) { return nullptr; }  // WW rope etc: items stage
+}  // namespace ww
+namespace zm {
+int ww_msg_status(const void* msg);
+}  // namespace zm
+namespace ww {
+inline void dComIfGp_att_ChangeOwner() {}  // partner control switching (Medli/Makar): none in TP
+
+// ---- equipment: TP's equipped sword/shield -> WW Link's own (sheets/equipment.json) ----
+#include "gen/sheet_equipment.gen.hpp"
+inline u8 zm_ww_equip(u8 tpItem) {
+    for (const auto* row : zm::sheets::kEquipmentAll) {
+        if (row->tp_item_enum == tpItem) return u8(row->ww_item_enum);
+    }
+    return 0xFF;  // dItemNo_NONE
+}
+// WW slots: 0 sword, 1 shield, 2 bracelet/other
+inline u8 dComIfGs_getSelectEquip(int i_no) {
+    if (i_no == 0) return zm_ww_equip(::dComIfGs_getSelectEquipSword());
+    if (i_no == 1) return zm_ww_equip(::dComIfGs_getSelectEquipShield());
+    return 0xFF;
+}
+inline u8 dComIfGp_getMiniGameType() { return 0; }
+// WW spawns with WW process names (tornado warp, ...): only reached on WW-only paths.
+template <class... A> inline fpc_ProcID fopAcM_create(A&&...) { return fpcM_ERROR_PROCESS_ID_e; }
+
+// ---- resources: WW's "Link"/"LkAnm"/"Always" archives come from the HD conversion (resources.cpp) ----
+}  // namespace ww
+namespace zm {
+void* ww_res_get(const char* arc, int idx);
+JKRArchive* ww_anm_archive();
+u32 ww_read_idx(void* buf, u32 bufSize, u32 idx);
+}  // namespace zm
+namespace ww {
+inline void* dComIfG_getObjectRes(const char* arc, int idx) {
+    if (!std::strcmp(arc, "Link") || !std::strcmp(arc, "Always")) return ::zm::ww_res_get(arc, idx);
+    return ::dComIfG_getObjectRes(arc, idx);
+}
+inline JKRArchive* dComIfGp_getAnmArchive() { return ::zm::ww_anm_archive(); }
+// (renamed by macro: TP's same-signature functions would be found by argument lookup too)
+inline u32 ww_JKRReadIdxResource(void* buf, u32 size, u32 idx, JKRArchive* arc) {
+    if (arc == ::zm::ww_anm_archive()) return ::zm::ww_read_idx(buf, size, idx);
+    return ::JKRReadIdxResource(buf, size, idx, arc);
+}
+#define JKRReadIdxResource ww_JKRReadIdxResource
+// WW start-of-stage events and WW's own player light: TP runs its own.
+inline int dComIfGp_evmng_startDemo(int) { return -1; }
+inline void ww_dKy_plight_set(LIGHT_INFLUENCE*) {}
+inline void ww_dKy_plight_cut(LIGHT_INFLUENCE*) {}
+#define dKy_plight_set ww_dKy_plight_set
+#define dKy_plight_cut ww_dKy_plight_cut

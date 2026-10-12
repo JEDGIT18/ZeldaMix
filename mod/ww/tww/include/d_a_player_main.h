@@ -59,7 +59,7 @@ public:
 
     cXyz getPos() { return mPos; }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x04 */ bool mDrawFlag;
     /* 0x05 */ bool mLockFlag;
     /* 0x06 */ u8 mFrame;
@@ -80,7 +80,7 @@ public:
     fpc_ProcID getID() const { return mID; }
     fopAc_ac_c* getActor() { return mActor; }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x0 */ fpc_ProcID mID;
     /* 0x4 */ fopAc_ac_c* mActor;
 };  // Size: 0x8
@@ -100,7 +100,7 @@ public:
     void setPos(const cXyz* pos) { mPos = *pos; }
     cXyz& getPos() { return mPos; }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x00 */ dPa_smokeEcallBack mSmokeCb;
     /* 0x20 */ dPa_followEcallBack mFollowCb;
     /* 0x34 */ cXyz mPos;
@@ -251,7 +251,7 @@ public:
         setTimer(timer);
     }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     static s16 m_timer;
     static u16 m_type;
 };  // Size: 0x0C
@@ -300,7 +300,7 @@ public:
     void setNowOffsetX(f32 x) { mNowOffset.x = x; }
     void setNowOffsetY(f32 y) { mNowOffset.y = y; }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x6C */ mutable cXy mOldOffset;
     /* 0x74 */ mutable cXy mNowOffset;
 };  // Size: 0x7C
@@ -354,7 +354,7 @@ public:
     void setFrame(f32 frame) { mFrame = frame; }
     f32 getFrame() { return mFrame; }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x00 */ J3DModel* mpYaura00Model;
     /* 0x04 */ f32 mFrame;
 };  // Size: 0x08
@@ -1986,7 +1986,7 @@ public:
     virtual BOOL checkComboCutTurn() const { return mCurProc == daPyProc_CUT_TURN_e && mProcVar6.m3570 != 0; }
     virtual void cancelChangeTextureAnime() { resetDemoTextureAnime(); }
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x0320 */ request_of_phase_process_class mPhase;
     /* 0x0328 */ J3DModelData* mpCLModelData;
     /* 0x032C */ J3DModel* mpCLModel;

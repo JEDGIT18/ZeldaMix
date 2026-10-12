@@ -1,0 +1,172 @@
+// Wind Waker Link's resources in Twilight Princess: answers his code's requests for the "Link" and
+// "LkAnm" archives (by tww's indices) from the files converted from the player's Wind Waker HD dump,
+// and stands in for WW's "Always" archive (whose indices mean other things in TP).
+
+#include <cstdio>
+#include <cstring>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "mod.hpp"  // before the game headers (fmt)
+#include "ww/compat/pre.hpp"
+#include "link/hd_link.hpp"
+
+#include "JSystem/JKernel/JKRExpHeap.h"
+#include "d/d_resorce.h"
+
+namespace ww {
+#include "ww/compat/ww_res_tables.gen.hpp"
+}
+
+namespace zm {
+namespace {
+
+// WW Link's models besides cl, his item/effect animations and textures (about 12 MB on disk for
+// every model; he loads about half of them).
+constexpr u32 kHeapSize = 20 * 1024 * 1024;
+JKRExpHeap* g_heap = nullptr;
+std::map<int, void*> g_link;  // Link.arc index -> loaded resource
+std::vector<u8*> g_files;
+
+struct HeapScope {
+    JKRHeap* prev;
+    explicit HeapScope(JKRHeap* h) : prev(h->becomeCurrentHeap()) {}
+    ~HeapScope() { prev->becomeCurrentHeap(); }
+};
+
+JKRExpHeap* heap() {
+    if (!g_heap && g_hdLink.heap()) {
+        g_heap = JKRExpHeap::create(kHeapSize, g_hdLink.heap(), false);
+        mods::log::info("WW Link resource heap: {} MB, HD Link heap {} KB free", kHeapSize >> 20,
+            g_hdLink.heap()->getFreeSize() >> 10);
+    }
+    return g_heap;
+}
+
+// Reads a converted file into the registry heap (J3D keeps pointing into it).
+u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
+    const std::string path = hd_cache_dir() + "/" + rel;
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return nullptr;
+    std::fseek(f, 0, SEEK_END);
+    const long n = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    u8* buf = static_cast<u8*>(heap()->alloc(u32(n), 32));
+    if (buf && std::fread(buf, 1, size_t(n), f) != size_t(n)) buf = nullptr;
+    std::fclose(f);
+    if (buf) {
+        g_files.push_back(buf);
+        if (sizeOut) *sizeOut = size_t(n);
+    }
+    return buf;
+}
+
+const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
+    for (size_t i = 0; i < n; i++) {
+        if (table[i].idx == idx) return &table[i];
+    }
+    return nullptr;
+}
+
+// 8x8 white I8 BTI: stands in for WW "Always" textures (the lock-on sight ball).
+ResTIMG* white_bti() {
+    static u8 s_bti[0x20 + 64] = {};
+    static bool s_init = false;
+    if (!s_init) {
+        s_bti[0] = 1;  // GX_TF_I8
+        s_bti[3] = 8;  // width (BE u16 at 2)
+        s_bti[5] = 8;  // height (BE u16 at 4)
+        s_bti[0x14] = s_bti[0x15] = 1;  // linear filters
+        s_bti[0x18] = 1;                // one image
+        s_bti[0x1F] = 0x20;             // image offset
+        std::memset(s_bti + 0x20, 0xFF, 64);
+        s_init = true;
+    }
+    return reinterpret_cast<ResTIMG*>(s_bti);
+}
+
+// A material animation that updates no material, for the kinds the converter does not write yet
+// (sword glow, item effects); his code still finds a valid animation to register and step.
+template <class T>
+T* empty_anim() {
+    void* mem = heap()->alloc(sizeof(T), 32);
+    return mem ? new (mem) T() : nullptr;
+}
+
+}  // namespace
+
+void* ww_res_get(const char* arc, int idx) {
+    if (!std::strcmp(arc, "Always")) return white_bti();
+    auto it = g_link.find(idx);
+    if (it != g_link.end()) return it->second;
+    const auto* e = find(ww::kWwRes_LINK, std::size(ww::kWwRes_LINK), idx);
+    void* res = nullptr;
+    if (e && !heap()) {
+        mods::log::error("WW Link resources: no heap");
+    } else if (e) {
+        HeapScope scope(heap());
+        const std::string type = e->type, name = e->name;
+        if (name == "cl" && g_hdLink.model_data()) {
+            res = g_hdLink.model_data();  // already set up for TP's renderer (see HdLink::load)
+        } else if (type == "bdl" || type == "bmd") {
+            if (u8* data = load("models/" + name + ".bmd")) res = dRes_info_c::loaderBasicBmd('BMDR', data);
+        } else if (type == "bck") {
+            if (u8* data = load("link_anims/" + name + ".bck")) res = J3DAnmLoaderDataBase::load(data);
+        } else if (type == "bti") {
+            res = load("bti/" + name + ".bti");
+        } else if (type == "brk") {
+            res = empty_anim<J3DAnmTevRegKey>();  // material animations: not converted yet
+        } else if (type == "btk") {
+            res = empty_anim<J3DAnmTextureSRTKey>();
+        } else if (type == "btp") {
+            res = empty_anim<J3DAnmTexPattern>();
+        } else if (type == "bpk") {
+            res = empty_anim<J3DAnmColorKey>();
+        }
+        if (!res) mods::log::warn("WW Link resource {} '{}' ({}) not available", idx, name, type);
+    } else {
+        mods::log::warn("WW Link resource index {} unknown", idx);
+    }
+    g_link[idx] = res;
+    return res;
+}
+
+JKRArchive* ww_anm_archive() {
+    static char s_token;
+    return reinterpret_cast<JKRArchive*>(&s_token);
+}
+
+// LkAnm reads by index into his animation buffers.
+u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
+    const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
+    if (!e || std::strcmp(e->type, "bck") != 0) return 0;
+    const std::string path = hd_cache_dir() + "/anims/" + e->name + ".bck";
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) {
+        mods::log::warn("WW Link animation '{}' missing", e->name);
+        return 0;
+    }
+    std::fseek(f, 0, SEEK_END);
+    const long n = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    u32 got = 0;
+    if (u32(n) <= bufSize) {
+        got = u32(std::fread(buf, 1, size_t(n), f));
+    } else {
+        mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name, n, bufSize);
+    }
+    std::fclose(f);
+    return got;
+}
+
+void ww_res_unload() {
+    g_link.clear();
+    g_files.clear();
+    if (g_heap) {
+        g_heap->destroy();
+        g_heap = nullptr;
+    }
+}
+
+}  // namespace zm

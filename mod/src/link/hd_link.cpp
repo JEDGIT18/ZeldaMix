@@ -27,8 +27,10 @@ HdLink g_hdLink;
 
 namespace {
 
-// Heap for HD Link's models and animations (the converted files stay resident: J3D points into them).
-constexpr u32 kHeapSize = 24 * 1024 * 1024;
+// Heap for HD Link's models and animations (the converted files stay resident: J3D points into them),
+// taken from TP's game heap (about 88 MB on PC, shared with every actor). cl takes about 4 MB; the
+// rest holds WW Link's other models and resources (child heap in ww/resources.cpp).
+constexpr u32 kHeapSize = 28 * 1024 * 1024;
 
 // cl joint indices (tww's CL_JNT_CL_EYE_e / CL_JNT_CL_MAYU_e) and how far the eyes/brows move
 // toward the camera (units = cm; the fringe sits about 2-4 units in front of the eyes).
@@ -211,10 +213,13 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
     return 1;
 }
 
-void HdLink::draw(daAlink_c* link) {
-    if (!mCl) return;
+void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
+
+void HdLink::draw_model(daAlink_c* link, J3DModel* model) {
+    if (!model) return;
+    J3DModelData* data = model->getModelData();
     g_env_light.settingTevStruct(10, &link->current.pos, &link->tevStr);
-    g_env_light.setLightTevColorType_MAJI(mClData, &link->tevStr);
+    g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
 
     // Light 1: the room's main light at unit strength, for the toon ramp lookup (channel 1).
     J3DLightInfo& toon = *mToonLight->getLightInfo();
@@ -222,8 +227,8 @@ void HdLink::draw(daAlink_c* link) {
     toon.mColor = GXColor{255, 255, 255, 255};
     toon.mCosAtten = {1.0f, 0.0f, 0.0f};
     toon.mDistAtten = {1.0f, 0.0f, 0.0f};
-    for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
-        J3DMaterial* m = mClData->getMaterialNodePointer(i);
+    for (u16 i = 0; i < data->getMaterialNum(); i++) {
+        J3DMaterial* m = data->getMaterialNodePointer(i);
         m->setLight(1, mToonLight.get());
     }
     static int s_logTick = 0;
@@ -233,7 +238,7 @@ void HdLink::draw(daAlink_c* link) {
         mods::log::info("HD Link light: amb ({},{},{}) light0 ({},{},{}) type {}", amb.r, amb.g, amb.b, lc.r, lc.g, lc.b,
             link->tevStr.Type);
     }
-    mDoExt_modelUpdateDL(mCl);
+    mDoExt_modelUpdateDL(model);
 }
 
 }  // namespace zm

@@ -93,6 +93,9 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
 
 Bytes write_bmd(const Model& m);
 
+// Standalone BTI (ResTIMG header + image data), as TP's resource code hands to J3D/GX.
+Bytes write_bti(const Texture& t);
+
 // ---- animations ----
 struct JointTrack {
     // Keys per frame (frameCount + 1 values), for S/R/T x/y/z. Rotation in radians.

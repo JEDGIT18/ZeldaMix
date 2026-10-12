@@ -1273,7 +1273,7 @@ void daPy_lk_c::endDamageEmitter() {
     }
     daPy_dmEcallBack_c::setTimer(0);
     daPy_dmEcallBack_c::setType(3);
-    mLightInfluence.mPower = 0.0f;
+    mLightInfluence.mPow = 0.0f;
 }
 
 /* 8012CA44-8012CD60       .text setItemWaterEffect__9daPy_lk_cFP10fopAc_ac_cii */

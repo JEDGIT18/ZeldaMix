@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 13;
+constexpr int kConverterVersion = 16;
 
 struct Sources {
     bfres::File link;
@@ -150,6 +150,21 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         const std::string key = (mask ? "mask:" : "") + texName;
         auto it = texIndex.find(key);
         if (it != texIndex.end()) return it->second;
+        if (texName.empty()) {
+            // untextured HD material (e.g. ymgcs00, the sword glow): plain white
+            Decoded w;
+            w.w = w.h = 4;
+            w.fmt = 0x1A;
+            w.rgba.assign(4 * 4 * 4, 255);
+            j3d::Texture t;
+            t.name = "white";
+            t.width = t.height = 4;
+            t.format = j3d::GX_TF_RGBA8;
+            t.data = j3d::encode_rgba8(w.rgba, 4, 4);
+            out.textures.push_back(t);
+            texIndex[key] = int(out.textures.size() - 1);
+            return int(out.textures.size() - 1);
+        }
         const Decoded d = decode(src.link, texName);
         out.textures.push_back(mask ? to_gx_mask(texName, d) : to_gx_albedo(texName, d));
         const int i = int(out.textures.size() - 1);
@@ -273,11 +288,45 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         const Sources src = load_sources(gameDir);
         const Decoded ramp = decode(src.always, "toon");
 
-        const char* models[] = {"cl", "katsura", "hands"};
-        int done = 0;
-        for (const char* name : models) {
-            progress(std::string("Converting model ") + name, 0.05f + 0.15f * float(done++) / 3);
-            write_file((out / "models" / (std::string(name) + ".bmd")).string(), build_model(src, name, ramp));
+        // every model in Link.bfres (tww's Link.arc BDLs: body, hair, hands, swords, shields, items)
+        const auto models = src.link.model_names();
+        std::string failed;
+        for (size_t i = 0; i < models.size(); i++) {
+            progress("Converting model " + models[i], 0.02f + 0.18f * float(i) / float(models.size()));
+            try {
+                write_file((out / "models" / (models[i] + ".bmd")).string(), build_model(src, models[i], ramp));
+            } catch (const std::exception& e) {
+                failed += models[i] + ": " + e.what() + "\n";
+            }
+        }
+        if (!failed.empty()) {
+            Writer fw;
+            fw.str(failed.c_str());
+            write_file((out / "models_failed.txt").string(), fw.buf);
+        }
+        // Link.arc textures the player code reads directly (sword blur, lock-on mark, casual clothes)
+        for (const char* name : {"blur", "rock_mark", "linktexbci4"}) {
+            try {
+                write_file((out / "bti" / (std::string(name) + ".bti")).string(), j3d::write_bti(to_gx_albedo(name, decode(src.link, name))));
+            } catch (const std::exception&) {
+            }
+        }
+        // Link.arc's own animations (sword grip, shield, Deku Leaf...): on the model whose skeleton fits
+        for (const auto& an : src.link.skeletal_anim_names()) {
+            const auto a = src.link.skeletal_anim(an);
+            for (const auto& mn : models) {
+                const bfres::Model m = src.link.model(mn);
+                bool fits = !a.bones.empty();
+                for (const auto& b : a.bones) {
+                    bool found = false;
+                    for (const auto& mb : m.skeleton.bones) found |= mb.name == b.name;
+                    fits &= found;
+                }
+                if (fits) {
+                    write_file((out / "link_anims" / (an + ".bck")).string(), j3d::write_bck(build_anim(a, m.skeleton)));
+                    break;
+                }
+            }
         }
 
         const bfres::Model cl = src.link.model("cl");

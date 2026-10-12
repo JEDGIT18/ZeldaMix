@@ -6,6 +6,8 @@ struct ww_absent_value {
     template <class T> operator T() const { return T{}; }
     template <class T> operator T*() const { return nullptr; }
 };
+template <class T> inline bool operator==(const ww_absent_value&, const T&) { return false; }
+template <class T> inline bool operator!=(const ww_absent_value&, const T&) { return true; }
 
 // daShip_c: absent in Twilight Princess (from tww d/actor/d_a_ship.h)
 class daShip_c : public fopAc_ac_c {

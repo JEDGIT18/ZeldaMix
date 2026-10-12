@@ -21,7 +21,7 @@ BOOL daPy_lk_c::setPushPullKeepData(dBgW::PushPullLabel pp_label) {
             cLib_onBit<dBgW::PushPullLabel>(pp_label, dBgW::PPLABEL_HEAVY);
         }
         if (mProcVar6.m3570) {
-            cLib_onBit<dBgW::PushPullLabel>(pp_label, dBgW::PPLABEL_UNK4);
+            cLib_onBit<dBgW::PushPullLabel>(pp_label, dBgW::PPLABEL_4);
         }
     }
 

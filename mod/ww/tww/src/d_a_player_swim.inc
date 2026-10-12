@@ -357,7 +357,7 @@ BOOL daPy_lk_c::procSwimUp_init(BOOL param_1) {
             emitter->setGlobalParticleScale(splash_scale);
         }
 
-        emitter = dComIfGp_particle_setShipTail(dPa_name::ID_IT_JN_WP_HAMON01, &current.pos, NULL, NULL, 0xFF, &dPa_control_c::mSingleRippleEcallBack);
+        emitter = dComIfGp_particle_setShipTail(dPa_name::ID_IT_JN_WP_HAMON01, &current.pos, NULL, NULL, 0xFF, nullptr) /* [zeldamix] effects inert */;
         
         if (emitter) {
             emitter->setGlobalDynamicsScale(ripple_scale);

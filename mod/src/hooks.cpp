@@ -1,4 +1,4 @@
-// Hooks on TP's player (daAlink_c). See sheets/hooks.json.
+// Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
 #include "mod.hpp"
 
@@ -6,37 +6,83 @@
 #include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/d_com_inf_game.h"
+#include "JSystem/JKernel/JKRExpHeap.h"
+#include "m_Do/m_Do_ext.h"
 
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
+bool ww_body_create(daAlink_c* alink);
+bool ww_body_execute(daAlink_c* alink);
+void ww_body_follow(daAlink_c* alink);
+J3DModel* ww_body_model();
+
 namespace {
 
 int g_executeFrames = 0;
+bool g_wwRanThisFrame = false;  // WW Link's code ran Link (else TP's did: handoff)
+const char* g_lastMode = "";
 
-// True while WW Link stands in for TP Link (human form only; wolf form stays TP's).
-bool ww_active(daAlink_c* link) { return hd_link_ready() && !link->checkWolf(); }
+// sheets/handoffs.json: when TP's own code runs Link.
+const char* tp_handoff_reason(daAlink_c* link) {
+    if (link->checkWolf()) return "wolf";
+    if (link->checkHorseRide()) return "horse";
+    if (dComIfGp_event_runCheck()) return "event";
+    return nullptr;
+}
 
-void on_alink_execute_post(ModContext*, void* args, void*, void*) {
+void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     if (g_executeFrames++ == 0) {
         mods::log::info("daAlink_c::execute reached: Link at ({:.1f}, {:.1f}, {:.1f})", link->current.pos.x,
             link->current.pos.y, link->current.pos.z);
     }
     dump_tp_link_materials(link);
-    if (ww_active(link)) {
-        g_hdLink.choose_anim_from(link);
-        g_hdLink.calc(link);
+    int result = 1;
+    g_wwRanThisFrame = false;
+    const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
+    JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
+    static int s_heapTick = 0;
+    if (s_heapTick++ % 150 == 0) {
+        // dev: watch for leaks while WW Link runs
+        JKRHeap* sys = JKRHeap::getSystemHeap();
+        mods::log::info("heaps: current '{}' free {} KB, system free {} KB, game free {} KB",
+            heapBefore->getName() ? heapBefore->getName() : "?", heapBefore->getTotalFreeSize() >> 10,
+            sys->getTotalFreeSize() >> 10, mDoExt_getGameHeap()->getTotalFreeSize() >> 10);
     }
+    if (!why && ww_body_create(link) && ww_body_execute(link)) {
+        g_wwRanThisFrame = true;
+    }
+    // WW's code must leave TP's current heap as it found it (menus allocate from it).
+    if (JKRHeap::getCurrentHeap() != heapBefore) {
+        static int s_heapWarn = 0;
+        if (s_heapWarn++ < 5) {
+            mods::log::warn("WW Link left the current heap changed ({} -> {}), restoring",
+                (const void*)heapBefore, (const void*)JKRHeap::getCurrentHeap());
+        }
+        heapBefore->becomeCurrentHeap();
+    }
+    if (!g_wwRanThisFrame) {
+        result = AlinkExecute::g_orig(link);
+        ww_body_follow(link);
+    }
+    const char* mode = g_wwRanThisFrame ? "WW Link" : (why ? why : "handoff");
+    if (std::strcmp(mode, g_lastMode) != 0) {
+        mods::log::info("Link is run by: {}", mode);
+        g_lastMode = mode;
+    }
+    if (retval) *static_cast<int*>(retval) = result;
 }
 
 void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     int result = 1;
-    if (ww_active(link)) {
-        g_hdLink.draw(link);
+    J3DModel* model = ww_body_model();
+    if (g_wwRanThisFrame && model) {
+        g_hdLink.draw_model(link, model);
     } else {
         result = AlinkDraw::g_orig(link);
     }
@@ -46,7 +92,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 ModResult install_hooks(ModError* error) {
-    if (mods::hook::add_post<AlinkExecute>(on_alink_execute_post) != MOD_OK) {
+    if (mods::hook::replace<AlinkExecute>(on_alink_execute_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::execute");
     }
     if (mods::hook::replace<AlinkDraw>(on_alink_draw_replace) != MOD_OK) {

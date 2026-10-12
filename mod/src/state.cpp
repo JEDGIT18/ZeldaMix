@@ -104,8 +104,13 @@ void frame_update() {
 
 bool hd_link_ready() { return g_hdLink.loaded(); }
 
+void ww_body_destroy();
+void ww_res_unload();
+
 void shutdown() {
     if (g_thread.joinable()) g_thread.join();
+    ww_body_destroy();
+    ww_res_unload();
     g_hdLink.unload();
 }
 

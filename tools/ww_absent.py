@@ -88,7 +88,9 @@ def main():
            "struct ww_absent_value {",
            "    template <class T> operator T() const { return T{}; }",
            "    template <class T> operator T*() const { return nullptr; }",
-           "};", ""]
+           "};",
+           "template <class T> inline bool operator==(const ww_absent_value&, const T&) { return false; }",
+           "template <class T> inline bool operator!=(const ww_absent_value&, const T&) { return true; }", ""]
     for cls, (hdr, base) in CLASSES.items():
         path = os.path.join(TWW, hdr)
         body = class_body(strip(open(path, encoding="utf-8", errors="replace").read()), cls) if os.path.exists(path) else None

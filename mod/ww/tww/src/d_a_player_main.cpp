@@ -62,9 +62,9 @@ u8 daPy_matAnm_c::m_maba_flg;
 u8 daPy_matAnm_c::m_eye_move_flg;
 u8 daPy_matAnm_c::m_morf_frame;
 
-#include "ww/tww/src/d_a_player_particle.inc"
+#include "ww/compat/excluded/d_a_player_particle.stub.inc" // [zeldamix] deferred: effects (stage model polish, effects sheet)
 
-#include "ww/tww/src/d_a_player_dproc.inc"
+#include "ww/compat/excluded/d_a_player_dproc.stub.inc" // [zeldamix] deferred: event/demo procs (events hand off to TP; stage handoff)
 
 #include "ww/tww/src/d_a_player_ladder.inc"
 
@@ -76,27 +76,27 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_crawl.inc"
 
-#include "ww/tww/src/d_a_player_grab.inc"
+#include "ww/compat/excluded/d_a_player_grab.stub.inc" // [zeldamix] deferred to stage items (bombs, lifting)
 
 #include "ww/tww/src/d_a_player_swim.inc"
 
-#include "ww/tww/src/d_a_player_battle.inc"
+#include "ww/compat/excluded/d_a_player_battle.stub.inc" // [zeldamix] deferred to stage sword (parry)
 
 #include "ww/compat/excluded/d_a_player_ship.stub.inc" // [zeldamix] riding the ship (no ship in TP)
 
-#include "ww/tww/src/d_a_player_rope.inc"
+#include "ww/compat/excluded/d_a_player_rope.stub.inc" // [zeldamix] deferred to stage items (grappling hook)
 
-#include "ww/tww/src/d_a_player_boomerang.inc"
+#include "ww/compat/excluded/d_a_player_boomerang.stub.inc" // [zeldamix] deferred to stage items
 
-#include "ww/tww/src/d_a_player_bow.inc"
+#include "ww/compat/excluded/d_a_player_bow.stub.inc" // [zeldamix] deferred to stage items
 
-#include "ww/tww/src/d_a_player_hook.inc"
+#include "ww/compat/excluded/d_a_player_hook.stub.inc" // [zeldamix] deferred to stage items
 
-#include "ww/tww/src/d_a_player_fan.inc"
+#include "ww/compat/excluded/d_a_player_fan.stub.inc" // [zeldamix] deferred to stage items (Deku Leaf)
 
 #include "ww/compat/excluded/d_a_player_tact.stub.inc" // [zeldamix] the Wind Waker baton (not in TP)
 
-#include "ww/tww/src/d_a_player_vomit.inc"
+#include "ww/compat/excluded/d_a_player_vomit.stub.inc" // [zeldamix] deferred: being swallowed (Jabun/Big Octo) - not in TP
 
 #include "ww/compat/excluded/d_a_player_hammer.stub.inc" // [zeldamix] Skull Hammer (not in TP)
 
@@ -104,11 +104,11 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/compat/excluded/d_a_player_bottle.stub.inc" // [zeldamix] bottles: TP's own bottle code runs Link for these (handoff)
 
-#include "ww/tww/src/d_a_player_weapon.inc"
+#include "ww/compat/excluded/d_a_player_weapon.stub.inc" // [zeldamix] deferred to stage sword (enemy weapons)
 
 #include "ww/compat/excluded/d_a_player_food.stub.inc" // [zeldamix] All-Purpose Bait / Hyoi Pear (not in TP)
 
-#include "ww/tww/src/d_a_player_sword.inc"
+#include "ww/compat/excluded/d_a_player_sword.stub.inc" // [zeldamix] deferred to stage sword
 
 #include "ww/tww/src/d_a_player_HIO.inc"
 
@@ -135,7 +135,7 @@ void daPy_matAnm_c::calc(J3DMaterial* i_material) const {
     J3DMaterialAnm::calc(i_material);
     
     for (u32 i = 0; i < 8; i++) {
-        if (mTexMtxAnm[i]) {
+        if (false) { // [zeldamix] face BTK: planned (TP J3DMaterialAnm keeps this private)
             J3DTextureSRTInfo& srt = i_material->getTexMtx(i)->getTexMtxInfo().mSRT;
             if (m_morf_frame != 0) {
                 f32 temp = 1.0f / (m_morf_frame + 1);
@@ -248,7 +248,7 @@ BOOL daPy_lk_c::auraJointCB0(int i_jointNo) {
 }
 
 /* 80103450-80103494       .text daPy_auraCallback__FP7J3DNodei */
-static BOOL daPy_auraCallback(J3DNode* node, int calcTiming) {
+static BOOL daPy_auraCallback(J3DJoint* node, int calcTiming) {
     if (calcTiming == J3DNodeCBCalcTiming_In) {
         J3DModel* model = j3dSys.getModel();
         daPy_lk_c* i_this = reinterpret_cast<daPy_lk_c*>(model->getUserArea());
@@ -473,7 +473,7 @@ BOOL daPy_lk_c::jointCB0(int i_jointNo) {
 }
 
 /* 80103EE4-80103F28       .text daPy_jointCallback0__FP7J3DNodei */
-static BOOL daPy_jointCallback0(J3DNode* node, int calcTiming) {
+static BOOL daPy_jointCallback0(J3DJoint* node, int calcTiming) {
     if (calcTiming == J3DNodeCBCalcTiming_In) {
         J3DModel* model = j3dSys.getModel();
         daPy_lk_c* i_this = reinterpret_cast<daPy_lk_c*>(model->getUserArea());
@@ -545,7 +545,7 @@ BOOL daPy_lk_c::jointCB1() {
 }
 
 /* 80104178-801041B4       .text daPy_jointCallback1__FP7J3DNodei */
-static BOOL daPy_jointCallback1(J3DNode* node, int calcTiming) {
+static BOOL daPy_jointCallback1(J3DJoint* node, int calcTiming) {
     UNUSED(node);
     if (calcTiming == J3DNodeCBCalcTiming_In) {
         J3DModel* model = j3dSys.getModel();
@@ -610,8 +610,8 @@ void daPy_lk_c::getUnderUpperAnime(const daPy_anmIndex_c* anmIndex, J3DAnmTransf
         *i_underBck = getNowAnmPackUnder((daPy_UNDER)r7);
     }
     if (anmIndex->mUnderBckIdx != anmIndex->mUpperBckIdx) {
-        if (i_bufSize == 0xB400) {
-            i_bufSize = 0x4800;
+        if (i_bufSize == 0x2D000) { // [zeldamix] x4
+            i_bufSize = 0x12000; // [zeldamix] x4
         }
         if (m_anm_heap_upper[r7].mIdx != anmIndex->mUpperBckIdx) {
             *i_upperBck = getAnimeResource(&m_anm_heap_upper[r7], anmIndex->mUpperBckIdx, i_bufSize);
@@ -625,21 +625,21 @@ void daPy_lk_c::getUnderUpperAnime(const daPy_anmIndex_c* anmIndex, J3DAnmTransf
 }
 
 /* 801044E8-80104564       .text setTextureAnimeResource__9daPy_lk_cFP16J3DAnmTexPatterni */
-void daPy_lk_c::setTextureAnimeResource(J3DAnmTexPattern* btp, int r31) {
+void daPy_lk_c::setTextureAnimeResource(J3DAnmTexPattern* btp, int r31) { return; // [zeldamix] face anims planned
     btp->searchUpdateMaterialID(mpCLModelData);
     mpAnmTexPatternData = btp;
     m3530 = r31;
     u16 material_num = btp->getUpdateMaterialNum();
     for (u16 i = 0; i < material_num; i++) {
-        m_texNoAnms[i].setAnmTexPattern(btp);
+        (void)btp; // [zeldamix] face BTP: planned
     }
 }
 
 /* 80104564-80104600       .text loadTextureAnimeResource__9daPy_lk_cFUli */
-J3DAnmTexPattern* daPy_lk_c::loadTextureAnimeResource(u32 btpIdx, BOOL isDemo) {
+J3DAnmTexPattern* daPy_lk_c::loadTextureAnimeResource(u32 btpIdx, BOOL isDemo) { return NULL; // [zeldamix] face anims planned
     J3DAnmTexPattern* btp;
     if (isDemo) {
-        JKRReadIdResource(m_tex_anm_heap.m_buffer, 0x1000, btpIdx, dComIfGp_getLkDemoAnmArchive());
+        // [zeldamix] demo face BTP: planned
     } else {
         JKRReadIdxResource(m_tex_anm_heap.m_buffer, 0x1000, btpIdx, dComIfGp_getAnmArchive());
     }
@@ -758,7 +758,7 @@ u16 daPy_lk_c::checkNormalFace() {
 }
 
 /* 80104A08-80104E08       .text setTextureAnime__9daPy_lk_cFUsi */
-void daPy_lk_c::setTextureAnime(u16 param_1, int param_2) {
+void daPy_lk_c::setTextureAnime(u16 param_1, int param_2) { return; // [zeldamix] face anims planned
     BOOL bVar3;
     f32 dVar9;
 
@@ -936,13 +936,13 @@ void daPy_lk_c::resetDemoTextureAnime() {
 }
 
 /* 80105164-80105220       .text setTextureScrollResource__9daPy_lk_cFP19J3DAnmTextureSRTKeyi */
-void daPy_lk_c::setTextureScrollResource(J3DAnmTextureSRTKey* btk, int r31) {
+void daPy_lk_c::setTextureScrollResource(J3DAnmTextureSRTKey* btk, int r31) { return; // [zeldamix] face anims planned
     btk->searchUpdateMaterialID(mpCLModelData);
     mpTexScrollResData = btk;
     m3532 = r31;
     u16 material_num = btk->getUpdateMaterialNum();
     for (u16 i = 0; i < material_num; i++) {
-        m_texMtxAnm[i].setAnmTransform(btk);
+        (void)btk; // [zeldamix] face BTK: planned
     }
     daPy_matAnm_c::setMorfFrame(3);
     daPy_matAnm_c::offMabaFlg();
@@ -950,10 +950,10 @@ void daPy_lk_c::setTextureScrollResource(J3DAnmTextureSRTKey* btk, int r31) {
 }
 
 /* 80105220-801052BC       .text loadTextureScrollResource__9daPy_lk_cFUli */
-J3DAnmTextureSRTKey* daPy_lk_c::loadTextureScrollResource(u32 btkIdx, BOOL isDemo) {
+J3DAnmTextureSRTKey* daPy_lk_c::loadTextureScrollResource(u32 btkIdx, BOOL isDemo) { return NULL; // [zeldamix] face anims planned
     J3DAnmTextureSRTKey* btk;
     if (isDemo) {
-        JKRReadIdResource(m_tex_scroll_heap.m_buffer, 0x800, btkIdx, dComIfGp_getLkDemoAnmArchive());
+        // [zeldamix] demo face BTK: planned
     } else {
         JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x800, btkIdx, dComIfGp_getAnmArchive());
     }
@@ -964,7 +964,7 @@ J3DAnmTextureSRTKey* daPy_lk_c::loadTextureScrollResource(u32 btkIdx, BOOL isDem
 }
 
 /* 801052BC-8010552C       .text playTextureAnime__9daPy_lk_cFv */
-void daPy_lk_c::playTextureAnime() {
+void daPy_lk_c::playTextureAnime() { return; // [zeldamix] face anims planned
     if (m_tex_anm_heap.field_0x4 != 0xFFFF) {
         if (mCurProc == daPyProc_DEMO_TOOL_e) {
             m3530 = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();
@@ -1738,7 +1738,7 @@ BOOL daPy_lk_c::draw() {
         }
     }
     
-    mpCLModelData->setTexMtxAnimator(mpTexScrollResData, m_texMtxAnm, NULL);
+    // [zeldamix] face BTK: planned
     mpAnmTexPatternData->setFrame(m3530);
     mpTexScrollResData->setFrame(m3532);
     g_env_light.setLightTevColorType(mpCLModel, &tevStr);
@@ -1934,9 +1934,9 @@ BOOL daPy_lk_c::draw() {
             GXColor sp8;
             dKy_get_seacolor(&spc, &sp8);
             J3DGXColorS10 sp10;
-            sp10.mColor.r = spc.r;
-            sp10.mColor.g = spc.g;
-            sp10.mColor.b = spc.b;
+            sp10.r = spc.r;
+            sp10.g = spc.g;
+            sp10.b = spc.b;
             int matID = mpSuimenMunyaModel->getModelData()->getMaterialNum() - 1;
             for (; matID >= 0; matID--) {
                 mpSuimenMunyaModel->getModelData()->getMaterialNodePointer(matID)->setTevColor(0, &sp10);
@@ -2037,7 +2037,7 @@ static BOOL daPy_Draw(daPy_lk_c* i_this) {
 
 /* 80108224-8010841C       .text setAtnList__9daPy_lk_cFv */
 void daPy_lk_c::setAtnList() {
-    mpAttention = &dComIfGp_getAttention();
+    mpAttention = dComIfGp_getAttention();
     mpAttnEntryA = NULL;
     mpAttnEntryX = NULL;
     mpAttnEntryY = NULL;
@@ -2074,15 +2074,15 @@ void daPy_lk_c::setAtnList() {
             mpAttnActorA = mpAttnActorAction;
         }
     }
-    mpAttnEntryX = mpAttention->getActionBtnX();
+    mpAttnEntryX = (dAttList_c*)NULL /* [zeldamix] WW X/Y/Z talk: none in TP */;
     if (mpAttnEntryX != NULL) {
         mpAttnActorX = mpAttnEntryX->getActor();
     }
-    mpAttnEntryY = mpAttention->getActionBtnY();
+    mpAttnEntryY = (dAttList_c*)NULL /* [zeldamix] WW X/Y/Z talk: none in TP */;
     if (mpAttnEntryY != NULL) {
         mpAttnActorY = mpAttnEntryY->getActor();
     }
-    mpAttnEntryZ = mpAttention->getActionBtnZ();
+    mpAttnEntryZ = (dAttList_c*)NULL /* [zeldamix] WW X/Y/Z talk: none in TP */;
     if (mpAttnEntryZ != NULL) {
         mpAttnActorZ = mpAttnEntryZ->getActor();
     }
@@ -3425,7 +3425,7 @@ void daPy_lk_c::setAnimeEquipSword(BOOL r4) {
     dComIfGp_clearPlayerStatus0(0, daPyStts0_BOOMERANG_WAIT_e);
     if (mActorKeepThrow.getActor() != NULL) {
         daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
-        boomerang->onCancelFlg();
+        (void)boomerang; // [zeldamix] items stage
     }
     if (!r4) {
         onNoResetFlg1(daPyFlg1_UNK4000000);
@@ -3453,7 +3453,7 @@ void daPy_lk_c::setAnimeEquipItem() {
             return;
         }
         daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepThrow.getActor();
-        boomerang->onCancelFlg();
+        (void)boomerang; // [zeldamix] items stage
     }
     u8 itemNo = getReadyItem();
     mAnimeEquipItem = itemNo;
@@ -6885,7 +6885,7 @@ BOOL daPy_lk_c::procFrontRollCrash_init() {
         fopAc_ac_c* actor = dComIfG_Bgsp()->GetActorPointer(mAcchCir[0]);
         if (actor != 0 && fopAcM_GetName(actor) == fpcNm_Obj_Movebox_e) {
             daObjMovebox::Act_c* movebox = (daObjMovebox::Act_c*)actor;
-            movebox->set_rollCrash();
+            (void)movebox; // [zeldamix] TP movebox has no roll crash
         }
     }
     return true;
@@ -8520,7 +8520,7 @@ BOOL daPy_lk_c::procNotUse() {
         dComIfGp_event_setItemPartnerId(fopAcM_createItemForPresentDemo(
             &current.pos,
             mProcVar6.mBottleItem,
-            daDitem_c::FLAG_UNK01 | daDitem_c::FLAG_UNK04,
+            0 /* [zeldamix] WW get-item demo flags */,
             -1,
             fopAcM_GetRoomNo(this),
             &shape_angle,
@@ -8542,17 +8542,17 @@ BOOL daPy_lk_c::procNotUse() {
         } else {
             msg_class* msg_p = fopMsgM_SearchByID(mGameOverId);
             if (msg_p != 0) {
-                if (msg_p->mStatus == fopMsgStts_MSG_DISPLAYED_e) {
-                    if (m3624 == 0xf0c && msg_p->mSelectNum == 1) {
-                        msg_p->mStatus = fopMsgStts_MSG_CONTINUES_e;
+                if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
+                    if (m3624 == 0xf0c && 0 == 1) {
+                        // [zeldamix] TP msg_class differs (message continue)
                         m3624 = 0xf10;
                         fopMsgM_messageSet(m3624);
                         dComIfGs_setReserveItemEmpty(mReadyItemBtn);
                     } else {
-                        msg_p->mStatus = fopMsgStts_MSG_ENDS_e;
+                        // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_ENDS_e)
                     }
-                } else if (msg_p->mStatus == fopMsgStts_BOX_CLOSED_e) {
-                    msg_p->mStatus = fopMsgStts_MSG_DESTROYED_e;
+                } else if (::zm::ww_msg_status(msg_p) == fopMsgStts_BOX_CLOSED_e) {
+                    // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_DESTROYED_e)
                     if (item != NULL && (fopAcM_GetName(item) == fpcNm_ITEM_e || fopAcM_GetName(item) == fpcNm_Demo_Item_e)) {
                         item->dead();
                     }
@@ -9951,13 +9951,13 @@ void daPy_lk_c::setCollision() {
                         NULL
                     );
                     if (emitter1 != NULL) {
-                        emitter1->setGlobalParticleWidthScale(dVar27);
+                        (void)(dVar27);
                     }
                     if (emitter2 != NULL) {
-                        emitter2->setGlobalParticleWidthScale(dVar27);
+                        (void)(dVar27);
                     }
                     if (emitter3 != NULL) {
-                        emitter3->setGlobalParticleWidthScale(dVar27);
+                        (void)(dVar27);
                     }
                 }
             }
@@ -10314,12 +10314,12 @@ void daPy_lk_c::setDemoData() {
             demo_mode = demo_actor_p->getAnmId();
         }
         if (demo_actor_p->checkEnable(dDemo_actor_c::ENABLE_TRANS_e)) {
-            pos_p = demo_actor_p->getTrans();
+            { static cXyz s_demoTrans; s_demoTrans = demo_actor_p->getTrans(); pos_p = &s_demoTrans; }
         } else {
             pos_p = &current.pos;
         }
         if (demo_actor_p->checkEnable(dDemo_actor_c::ENABLE_ROTATE_e)) {
-            angle = demo_actor_p->getRatate()->y;
+            angle = demo_actor_p->getRatate().y;
         } else {
             angle = shape_angle.y;
         }
@@ -10841,7 +10841,7 @@ BOOL daPy_lk_c::startRestartRoom(u32 mode, int eventInfoIdx, f32 param_3, int i_
         if (dComIfGp_getMiniGameType() == 1) {
             dComIfGp_setNextStage("sea", 1, dIsleRoom_BoatingCourse_e);
             seStartSystem(JA_SE_FORCE_BACK);
-            daNpc_Sarace_c::ship_race_result = 3;
+            // [zeldamix] no boat race in TP
             mTinkleShieldTimer = 0;
             return TRUE;
         }
@@ -11644,8 +11644,8 @@ BOOL daPy_lk_c::execute() {
         daPy_dmEcallBack_c::decTimer();
         if (daPy_dmEcallBack_c::checkFlame()) {
             seStartOnlyReverb(JA_SE_LK_BURNING);
-            mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e), &mLightInfluence.mPos);
-            mLightInfluence.mPower = 150.0f;
+            mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e), &mLightInfluence.mPosition);
+            mLightInfluence.mPow = 150.0f;
         } else if (daPy_dmEcallBack_c::checkCurse()) {
             seStartOnlyReverb(JA_SE_LK_CURSE_BURNING);
         }
@@ -11786,8 +11786,8 @@ static BOOL daPy_Delete(daPy_lk_c* i_this) {
 }
 
 /* 80123078-80123360       .text initTextureAnime__9daPy_lk_cFv */
-void daPy_lk_c::initTextureAnime() {
-    m_tex_anm_heap.m_buffer = new(0x20) u8[0x1000];
+void daPy_lk_c::initTextureAnime() { return; // [zeldamix] face anims planned
+    m_tex_anm_heap.m_buffer = new u8[0x1000];
     JUT_ASSERT(VERSION_SELECT(20682, 20789, 20869, 20869), m_tex_anm_heap.m_buffer != NULL);
     
     JKRReadIdxResource(m_tex_anm_heap.m_buffer, 0x1000, dRes_INDEX_LKANM_BTP_TMABAA_e, dComIfGp_getAnmArchive());
@@ -11831,13 +11831,13 @@ void daPy_lk_c::initTextureAnime() {
             }
         }
         
-        m_texNoAnms[i].setAnmIndex(i);
+        // [zeldamix] face BTP: planned
     }
 }
 
 /* 80123360-80123830       .text initTextureScroll__9daPy_lk_cFv */
-void daPy_lk_c::initTextureScroll() {
-    m_tex_scroll_heap.m_buffer = new(0x20) u8[0x800];
+void daPy_lk_c::initTextureScroll() { m_tex_eye_scroll[0] = new daPy_matAnm_c(); m_tex_eye_scroll[1] = new daPy_matAnm_c(); return; // [zeldamix] face anims planned
+    m_tex_scroll_heap.m_buffer = new u8[0x800];
     JUT_ASSERT(VERSION_SELECT(20757, 20864, 20944, 20944), m_tex_scroll_heap.m_buffer != NULL);
     
     JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x800, dRes_INDEX_LKANM_BTK_TMABA_e, dComIfGp_getAnmArchive());
@@ -11878,14 +11878,14 @@ void daPy_lk_c::initTextureScroll() {
         }
         tmtx = mtl->getTexMtx(texMtxID);
         
-        m_texMtxAnm[no].setAnmTransform(btk);
-        m_texMtxAnm[no].setAnmIndex(no);
+        (void)btk; // [zeldamix] face BTK: planned
+        // [zeldamix] face BTK: planned
         
         J3DTexMtxInfo& tmtxinfo = tmtx->getTexMtxInfo();
         tmtxinfo.mInfo = (tmtxinfo.mInfo & 0x7F) | btk->getTexMtxCalcType() << 7;
-        tmtxinfo.mCenter.x = btk->getSRTCenter(no).x;
-        tmtxinfo.mCenter.y = btk->getSRTCenter(no).y;
-        tmtxinfo.mCenter.z = btk->getSRTCenter(no).z;
+        tmtxinfo.mCenter.x = btk->getSRTCenter(no)->x;
+        tmtxinfo.mCenter.y = btk->getSRTCenter(no)->y;
+        tmtxinfo.mCenter.z = btk->getSRTCenter(no)->z;
         
         JUT_ASSERT(VERSION_SELECT(20814, 20921, 21001, 21001), mtl->getMaterialAnm() != NULL);
         
@@ -11909,7 +11909,7 @@ BOOL daPy_lk_c::createHeap() {
     
     tmp_modelData = initModel(&mpSwgripmsModel, dRes_INDEX_LINK_BDL_SWGRIPMS_e, 0x37221222);
     bck = (J3DAnmTransform*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BCK_SWGRIPMSAB_e);
-    ret = mSwgripmsabBckAnim.init(mpSwgripmsModel->getModelData(), bck, false, J3DFrameCtrl::EMode_LOOP);
+    ret = bck ? mSwgripmsabBckAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) { JUT_ASSERT(VERSION_SELECT(20859, 20966, 21046, 21046), FALSE); }
     mpTswgripmsabBrk = entryBrk(tmp_modelData, dRes_INDEX_LINK_BRK_TSWGRIPMSAB_e);
     mpTswgripmsBtk = entryBtk(tmp_modelData, dRes_INDEX_LINK_BTK_TSWGRIPMS_e);
@@ -11918,7 +11918,7 @@ BOOL daPy_lk_c::createHeap() {
     
     tmp_modelData = initModel(&mpShaModel, dRes_INDEX_LINK_BDL_SHA_e, 0x37221222);
     bck = (J3DAnmTransform*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BCK_ATNGSHA_e);
-    ret = mAtngshaBck.init(mpShaModel->getModelData(), bck, false, J3DFrameCtrl::EMode_NONE);
+    ret = bck ? mAtngshaBck.init(bck, false, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) { JUT_ASSERT(VERSION_SELECT(20876, 20983, 21063, 21063), FALSE); }
     
     tmp_modelData = initModel(&mpShmsModel, dRes_INDEX_LINK_BDL_SHMS_e, 0x37221222);
@@ -11938,7 +11938,7 @@ BOOL daPy_lk_c::createHeap() {
     
     tmp_modelData = initModel(&mpYuchw00Model, dRes_INDEX_LINK_BDL_YUCHW00_e, 0x13000222);
     bck = (J3DAnmTransform*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BCK_YUCHW00_e);
-    ret = mYuchw00Bck.init(tmp_modelData, bck, 1, J3DFrameCtrl::EMode_LOOP);
+    ret = bck ? mYuchw00Bck.init(bck, 1, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) { JUT_ASSERT(VERSION_SELECT(20926, 21033, 21113, 21113), FALSE); }
     mpYuchw00Btk = entryBtk(tmp_modelData, dRes_INDEX_LINK_BTK_YUCHW00_e);
     mpYuchw00Brk = entryBrk(tmp_modelData, dRes_INDEX_LINK_BRK_YUCHW00_e);
@@ -11958,14 +11958,14 @@ BOOL daPy_lk_c::createHeap() {
     }
     mpYaura00Btk = entryBtk(tmp_modelData, dRes_INDEX_LINK_BTK_YAURA00_e);
     brk = (J3DAnmTevRegKey*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BRK_YAURA00_R_e);
-    ret = mYaura00rBrk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP);
+    ret = brk ? mYaura00rBrk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1) : TRUE; // [zeldamix] TP mDoExt_brkAnm::init
     if (!ret) { JUT_ASSERT(VERSION_SELECT(20960, 21067, 21147, 21147), FALSE); }
     mYaura00rBrk.entryFrame(0.0f);
     
     tmp_modelData = initModel(&mpYmgcs00Model, dRes_INDEX_LINK_BDL_YMGCS00_e, 0x11001222);
     mpYmgcs00Btk = entryBtk(tmp_modelData, dRes_INDEX_LINK_BTK_YMGCS00_e);
     brk = (J3DAnmTevRegKey*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BRK_YMGCS00_MS_e);
-    ret = mYmgcs00Brk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP);
+    ret = brk ? mYmgcs00Brk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1) : TRUE; // [zeldamix] TP mDoExt_brkAnm::init
     if (!ret) { JUT_ASSERT(VERSION_SELECT(20974, 21081, 21161, 21161), FALSE); }
     mYmgcs00Brk.entryFrame(0.0f);
     
@@ -12009,13 +12009,13 @@ BOOL daPy_lk_c::createHeap() {
     m_HIO = new daPy_HIO_c();
     JUT_ASSERT(VERSION_SELECT(21067, 21174, 21254, 21254), m_HIO != NULL);
     
-    m_anm_heap_under[UNDER_MOVE0_e].m_buffer = new(0x20) u8[0xB400];
+    m_anm_heap_under[UNDER_MOVE0_e].m_buffer = new u8[0x2D000]; // [zeldamix] x4
     JUT_ASSERT(VERSION_SELECT(21072, 21179, 21259, 21259), m_anm_heap_under[UNDER_MOVE0_e].m_buffer != NULL);
     
-    m_sanm_buffer = new(0x20) u8[0x200];
+    m_sanm_buffer = new u8[0x200];
     JUT_ASSERT(VERSION_SELECT(21079, 21186, 21266, 21266), m_sanm_buffer != NULL);
     
-    m_item_bck_buffer = new(0x20) u8[0x1000];
+    m_item_bck_buffer = new u8[0x1000];
     JUT_ASSERT(VERSION_SELECT(21082, 21189, 21269, 21269), m_item_bck_buffer != NULL);
     
     return TRUE;
@@ -12087,7 +12087,7 @@ J3DAnmTevRegKey* daPy_lk_c::entryBrk(J3DModelData* param_1, int param_2) {
 
 /* 80124C98-80125CC8       .text playerInit__9daPy_lk_cFv */
 void daPy_lk_c::playerInit() {
-    u32 heapSize = 0xB0000;
+    u32 heapSize = 0x2C0000; // [zeldamix] x4 for HD models
     if (!fopAcM_entrySolidHeap(this, daPy_createHeap, heapSize)) {
         JUT_ASSERT(VERSION_SELECT(21243, 21350, 21430, 21430), FALSE);
     }
@@ -12126,15 +12126,15 @@ void daPy_lk_c::playerInit() {
         while (mtl) {
             mtl->setMaterialMode(1);
             if (mtl->getZMode()->getCompareEnable() == 0) {
-                if ((u8)mtl->getBlend()->getType() == GX_BM_BLEND) {
-                    mpZOffBlendShape[zoff_blend_cnt++] = mtl->getShape();
+                if ((u8)mtl->getBlend()->getBlendMode() == GX_BM_BLEND) {
+                    if (zoff_blend_cnt < 4) mpZOffBlendShape[zoff_blend_cnt++] = mtl->getShape(); // [zeldamix] bounded
                     JUT_ASSERT(VERSION_SELECT(21299, 21406, 21486, 21486), zoff_blend_cnt <= 4);
                 } else {
-                    mpZOffNoneShape[zoff_none_cnt++] = mtl->getShape();
+                    if (zoff_none_cnt < 4) mpZOffNoneShape[zoff_none_cnt++] = mtl->getShape(); // [zeldamix] bounded
                     JUT_ASSERT(VERSION_SELECT(21303, 21410, 21490, 21490), zoff_none_cnt <= 4);
                 }
             } else {
-                mpZOnShape[zon_cnt++] = mtl->getShape();
+                if (zon_cnt < 4) mpZOnShape[zon_cnt++] = mtl->getShape(); // [zeldamix] bounded
                 JUT_ASSERT(VERSION_SELECT(21307, 21414, 21494, 21494), zon_cnt <= 4);
             }
             mtl = mtl->getNext();
@@ -12153,12 +12153,12 @@ void daPy_lk_c::playerInit() {
         handsModelData->getJointNodePointer(jnt_no)->getMesh()->getShape()->hide();
     }
     
-    uintptr_t buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x2400;
+    uintptr_t buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x9000; // [zeldamix] x4
     m_anm_heap_under[UNDER_MOVE1_e].m_buffer = reinterpret_cast<void*>(buffer_start);
-    buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x4800;
+    buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x12000; // [zeldamix] x4
     m_anm_heap_upper[UPPER_MOVE0_e].m_buffer = reinterpret_cast<void*>(buffer_start);
     for (int i = UPPER_MOVE1_e; i <= UPPER_MOVE2_e; i++) {
-        buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_upper[UPPER_MOVE0_e].m_buffer) + i*0x2400;
+        buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_upper[UPPER_MOVE0_e].m_buffer) + i*0x9000; // [zeldamix] x4
         m_anm_heap_upper[i].m_buffer = reinterpret_cast<void*>(buffer_start);
     }
     
@@ -12179,7 +12179,7 @@ void daPy_lk_c::playerInit() {
     mEquipItem = daPyItem_NONE_e;
     mKeepItem = daPyItem_NONE_e;
     mCameraInfoIdx = dComIfGp_getPlayerCameraID(0);
-    mpAttention = &dComIfGp_getAttention();
+    mpAttention = dComIfGp_getAttention();
     
     mStts.Init(120, 0xFF, this);
     mCyl.Set(l_cyl_src);
@@ -12308,8 +12308,8 @@ void daPy_lk_c::playerInit() {
     mLightInfluence.mColor.g = 400;
     mLightInfluence.mColor.b = 120;
     mLightInfluence.mFluctuation = 250.0f;
-    mLightInfluence.mPos = current.pos;
-    mLightInfluence.mPower = 0.0f;
+    mLightInfluence.mPosition = current.pos;
+    mLightInfluence.mPow = 0.0f;
     dKy_plight_set(&mLightInfluence);
     
     m352E = 900;
@@ -12708,10 +12708,10 @@ BOOL daPy_lk_c::setMoveAnime(f32 i_blendRatio, f32 i_anmSpeed0, f32 i_anmSpeed1,
     const daPy_anmIndex_c* anmData1 = getAnmData(i_anmID1);
     J3DAnmTransform* underBck0;
     J3DAnmTransform* upperBck0;
-    getUnderUpperAnime(anmData0, &underBck0, &upperBck0, 0, 0x2400);
+    getUnderUpperAnime(anmData0, &underBck0, &upperBck0, 0, 0x9000); // [zeldamix] x4
     J3DAnmTransform* underBck1;
     J3DAnmTransform* upperBck1;
-    getUnderUpperAnime(anmData1, &underBck1, &upperBck1, 1, 0x2400);
+    getUnderUpperAnime(anmData1, &underBck1, &upperBck1, 1, 0x9000); // [zeldamix] x4
 
     mAnmRatioUnder[UNDER_MOVE0_e].setRatio(1.0f - i_blendRatio);
     mAnmRatioUnder[UNDER_MOVE1_e].setRatio(i_blendRatio);
@@ -12777,7 +12777,7 @@ BOOL daPy_lk_c::setSingleMoveAnime(daPy_ANM i_anmID, f32 i_rate, f32 i_start, s1
     const daPy_anmIndex_c* anmData = getAnmData(i_anmID);
     J3DAnmTransform* under_bck;
     J3DAnmTransform* upper_bck;
-    getUnderUpperAnime(anmData, &under_bck, &upper_bck, 0, 0xB400);
+    getUnderUpperAnime(anmData, &under_bck, &upper_bck, 0, 0x2D000); // [zeldamix] x4
     m_anm_heap_under[UNDER_MOVE1_e].mIdx = -1;
     m_anm_heap_upper[UPPER_MOVE1_e].mIdx = -1;
     mAnmRatioUpper[UPPER_MOVE0_e].setRatio(1.0f);
@@ -12828,7 +12828,7 @@ BOOL daPy_lk_c::setSingleMoveAnime(daPy_ANM i_anmID, f32 i_rate, f32 i_start, s1
 
 /* 80128494-801285F8       .text setActAnimeUpper__9daPy_lk_cFUsQ29daPy_lk_c10daPy_UPPERffsf */
 BOOL daPy_lk_c::setActAnimeUpper(u16 i_resIdx, daPy_UPPER i_upperIdx, f32 i_rate, f32 i_start, s16 i_end, f32 i_morf) {
-    J3DAnmTransform* bck = getAnimeResource(&m_anm_heap_upper[i_upperIdx], i_resIdx, 0x2400);
+    J3DAnmTransform* bck = getAnimeResource(&m_anm_heap_upper[i_upperIdx], i_resIdx, 0x9000); // [zeldamix] x4
     resetPriTextureAnime();
     mAnmRatioUpper[i_upperIdx].setAnmTransform(bck);
     mAnmRatioUpper[i_upperIdx].setRatio(1.0f);
@@ -12969,7 +12969,7 @@ void daPy_lk_c::onDekuSpReturnFlg(u8 i_point) {
 }
 
 /* 801289A8-80128AA4       .text changeTextureAnime__9daPy_lk_cFUsUsi */
-void daPy_lk_c::changeTextureAnime(u16 btpIdx, u16 btkIdx, int r7) {
+void daPy_lk_c::changeTextureAnime(u16 btpIdx, u16 btkIdx, int r7) { return; // [zeldamix] face anims planned
     if (!dComIfGp_event_runCheck()) {
         return;
     }
@@ -13129,7 +13129,8 @@ BOOL daPy_lk_c::getBokoFlamePos(cXyz* outPos) {
     return FALSE;
 }
 
-static actor_method_class2 l_daPy_Method = {
+#if 0 // [zeldamix] WW Link isn't registered as a process; TP's daAlink_c stays the player
+static actor_method_class2 l_daPy_Method = { // [zeldamix]
     (process_method_func)daPy_Create,
     (process_method_func)daPy_Delete,
     (process_method_func)daPy_Execute,
@@ -13154,3 +13155,4 @@ actor_process_profile_definition2 g_profile_PLAYER = {
     /* Cull Type    */ fopAc_CULLBOX_0_e,
     /* field_0x30   */ 2,
 };
+#endif // [zeldamix]

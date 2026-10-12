@@ -33,7 +33,7 @@ BOOL daPy_lk_c::bowJointCB(int param_0) {
 }
 
 /* 80149F88-80149FD0       .text daPy_bowJointCB__FP7J3DNodei */
-static BOOL daPy_bowJointCB(J3DNode* node, int calcTiming) {
+static BOOL daPy_bowJointCB(J3DJoint* node, int calcTiming) {
     if (calcTiming == J3DNodeCBCalcTiming_In) {
         J3DJoint* joint = static_cast<J3DJoint*>(node);
         s32 jntNo = joint->getJntNo();

@@ -3,6 +3,35 @@
 // turn his head, and compute joints via calc() rather than calc(jointNo). Included inside ww.
 #pragma once
 
+// TP's m_Do_ext.cpp keeps this file-static; same body (tww has the same function).
+inline void mDoExt_setJ3DData(Mtx mtx, const J3DTransformInfo* info, u16 jnt) {
+    const bool unit = cM3d_IsZero(info->mScale.x - 1.0f) && cM3d_IsZero(info->mScale.y - 1.0f) &&
+                      cM3d_IsZero(info->mScale.z - 1.0f);
+    j3dSys.getModel()->setScaleFlag(jnt, unit ? 1 : 0);
+    mtx[0][3] = info->mTranslate.x;
+    mtx[1][3] = info->mTranslate.y;
+    mtx[2][3] = info->mTranslate.z;
+    if (!unit) {
+        for (int r = 0; r < 3; r++) {
+            mtx[r][0] *= info->mScale.x;
+            mtx[r][1] *= info->mScale.y;
+            mtx[r][2] *= info->mScale.z;
+        }
+    }
+    if (j3dSys.getModel()->getModelData()->getJointNodePointer(jnt)->getScaleCompensate() == 1) {
+        for (int c = 0; c < 3; c++) {
+            mtx[0][c] *= 1.0f / J3DSys::mParentS.x;
+            mtx[1][c] *= 1.0f / J3DSys::mParentS.y;
+            mtx[2][c] *= 1.0f / J3DSys::mParentS.z;
+        }
+    }
+    mDoMtx_concat(J3DSys::mCurrentMtx, mtx, J3DSys::mCurrentMtx);
+    j3dSys.getModel()->setAnmMtx(jnt, J3DSys::mCurrentMtx);
+    J3DSys::mParentS.x = info->mScale.x;
+    J3DSys::mParentS.y = info->mScale.y;
+    J3DSys::mParentS.z = info->mScale.z;
+}
+
 struct mDoExt_MtxCalcAnmBlendTbl : public ::mDoExt_MtxCalcAnmBlendTbl {
     mDoExt_MtxCalcAnmBlendTbl(int num, mDoExt_AnmRatioPack* anmRatio) : ::mDoExt_MtxCalcAnmBlendTbl(num, anmRatio) {}
     void setRatio(int i, f32 ratio) { mAnmRatio[i].setRatio(ratio); }

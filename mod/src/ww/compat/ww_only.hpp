@@ -4,10 +4,10 @@
 // which case it reports "absent" and the player code takes its ordinary path.
 #pragma once
 
+#include "ww/compat/ww_particle_name.hpp"
 #include "ww/compat/ww_enums.gen.hpp"
 
 #define ARRAY_SSIZE(o) ((int)(sizeof(o) / sizeof(o[0])))
-#define DEMO_SELECT(demo, other) (other)
 #define MSG_NO_FOR_ITEM(item_no) ((item_no) + 101)
 #define REG4_F(i) (0.0f)
 
@@ -106,7 +106,7 @@ public:
 class dDlst_mirrorPacket : public J3DPacket {
 public:
     void init(ResTIMG*) {}
-    void update(Mtx, u8, f32) {}
+    void update(Mtx, u8, f32 = 0.0f) {}
     virtual void draw() {}
 };
 

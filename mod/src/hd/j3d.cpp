@@ -1024,6 +1024,34 @@ Bytes write_bmd(const Model& m) {
     return std::move(w.buf);
 }
 
+Bytes write_bti(const Texture& t) {
+    Writer w;
+    w.u8(t.format);
+    w.u8(t.alpha ? 1 : 0);
+    w.u16(t.width);
+    w.u16(t.height);
+    w.u8(t.wrapS);
+    w.u8(t.wrapT);
+    w.u8(0);
+    w.u8(0);
+    w.u16(0);
+    w.u32(0);
+    w.u8(0);
+    w.u8(0);
+    w.u8(0);
+    w.u8(0);
+    w.u8(1);
+    w.u8(1);
+    w.u8(0);
+    w.u8(0);
+    w.u8(1);
+    w.u8(0);
+    w.u16(0);
+    w.u32(0x20);  // image right after the header
+    w.bytes(t.data.data(), t.data.size());
+    return std::move(w.buf);
+}
+
 // ---------------- BCK ----------------
 
 Bytes write_bck(const Anim& a) {
@@ -1039,7 +1067,45 @@ Bytes write_bck(const Anim& a) {
     struct Ref {
         uint16_t count, index, tangent;
     };
-    auto add_f = [&](std::vector<float>& tbl, const std::vector<float>& keys) -> Ref {
+    // Keyframe reduction: keep only the frames needed so J3D's Hermite interpolation (tangents =
+    // slope per frame, from the dense curve) reproduces the per-frame samples within `tol`.
+    auto reduce = [](const std::vector<float>& v, float tol) {
+        const size_t n = v.size();
+        std::vector<float> slope(n);
+        for (size_t i = 0; i < n; i++) {
+            const float prev = v[i > 0 ? i - 1 : i], next = v[i + 1 < n ? i + 1 : i];
+            slope[i] = (i > 0 && i + 1 < n) ? (next - prev) * 0.5f : (next - prev);
+        }
+        std::vector<char> keep(n, 0);
+        keep[0] = keep[n - 1] = 1;
+        auto herm = [&](size_t a, size_t b, size_t t) {
+            const float dt = float(b - a), x = float(t - a), u = x / dt, c = u - 1.0f;
+            const float d = (3.0f - 2.0f * u) * u * u;
+            return (1.0f - d) * v[a] + d * v[b] + c * c * x * slope[a] + c * x * u * slope[b];
+        };
+        bool changed = true;
+        while (changed) {
+            changed = false;
+            size_t a = 0;
+            for (size_t b = 1; b < n; b++) {
+                if (!keep[b]) continue;
+                float worst = 0;
+                size_t at = 0;
+                for (size_t t = a + 1; t < b; t++) {
+                    const float e = std::fabs(herm(a, b, t) - v[t]);
+                    if (e > worst) { worst = e; at = t; }
+                }
+                if (worst > tol) { keep[at] = 1; changed = true; }
+                a = b;
+            }
+        }
+        std::vector<std::array<float, 3>> out;  // frame, value, tangent
+        for (size_t i = 0; i < n; i++) {
+            if (keep[i]) out.push_back({float(i), v[i], slope[i]});
+        }
+        return out;
+    };
+    auto add_f = [&](std::vector<float>& tbl, const std::vector<float>& keys, float tol) -> Ref {
         bool flat = true;
         for (float k : keys) flat &= std::fabs(k - keys.front()) < 1e-5f;
         if (flat || keys.size() == 1) {
@@ -1049,16 +1115,15 @@ Bytes write_bck(const Anim& a) {
             tbl.push_back(keys.front());
             return {1, uint16_t(tbl.size() - 1), 0};
         }
+        const auto kept = reduce(keys, tol);
         const uint16_t idx = uint16_t(tbl.size());
-        for (size_t i = 0; i < keys.size(); i++) {
-            const float prev = keys[i > 0 ? i - 1 : i], next = keys[i + 1 < keys.size() ? i + 1 : i];
-            const float tan = (i > 0 && i + 1 < keys.size()) ? (next - prev) * 0.5f : (next - prev);
-            tbl.push_back(float(i));
-            tbl.push_back(keys[i]);
-            tbl.push_back(tan);
+        for (const auto& k : kept) {
+            tbl.push_back(k[0]);
+            tbl.push_back(k[1]);
+            tbl.push_back(k[2]);
         }
         if (tbl.size() > 0xFFFF) throw FormatError("BCK table too large");
-        return {uint16_t(keys.size()), idx, 0};
+        return {uint16_t(kept.size()), idx, 0};
     };
     auto add_r = [&](const std::vector<float>& keysRad) -> Ref {
         std::vector<float> keys;
@@ -1073,25 +1138,25 @@ Bytes write_bck(const Anim& a) {
             rots.push_back(v);
             return {1, uint16_t(rots.size() - 1), 0};
         }
+        // 0.1 degree, in the table's units
+        const auto kept = reduce(keys, 0.0017453f * rotScale);
         const uint16_t idx = uint16_t(rots.size());
-        for (size_t i = 0; i < keys.size(); i++) {
-            const float prev = keys[i > 0 ? i - 1 : i], next = keys[i + 1 < keys.size() ? i + 1 : i];
-            const float tan = (i > 0 && i + 1 < keys.size()) ? (next - prev) * 0.5f : (next - prev);
-            rots.push_back(int16_t(i));
-            rots.push_back(int16_t(std::lround(std::clamp(keys[i], -32768.f, 32767.f))));
-            rots.push_back(int16_t(std::lround(std::clamp(tan, -32768.f, 32767.f))));
+        for (const auto& k : kept) {
+            rots.push_back(int16_t(k[0]));
+            rots.push_back(int16_t(std::lround(std::clamp(k[1], -32768.f, 32767.f))));
+            rots.push_back(int16_t(std::lround(std::clamp(k[2], -32768.f, 32767.f))));
         }
         if (rots.size() > 0xFFFF) throw FormatError("BCK rotation table too large");
-        return {uint16_t(keys.size()), idx, 0};
+        return {uint16_t(kept.size()), idx, 0};
     };
 
     std::vector<std::array<Ref, 9>> refs;
     for (const auto& j : a.joints) {
         std::array<Ref, 9> r;
         for (int ax = 0; ax < 3; ax++) {
-            r[ax * 3 + 0] = add_f(scales, j.scale[ax]);
+            r[ax * 3 + 0] = add_f(scales, j.scale[ax], 0.001f);
             r[ax * 3 + 1] = add_r(j.rot[ax]);
-            r[ax * 3 + 2] = add_f(trans, j.trans[ax]);
+            r[ax * 3 + 2] = add_f(trans, j.trans[ax], 0.05f);
         }
         refs.push_back(r);
     }

@@ -36,6 +36,13 @@ public:
     void calc(daAlink_c* link);
     // Draws him (replaces daAlink_c::draw).
     void draw(daAlink_c* link);
+    // Draws a model built on this model data (WW Link's own body instance), lit like draw().
+    void draw_model(daAlink_c* link, J3DModel* model);
+
+    // cl's model data, set up for TP (eye lift callbacks, base eye variants); shared with tww's body.
+    J3DModelData* model_data() const { return mClData; }
+    // HD Link's heap; WW Link's other resources live in a child of it (see ww/resources.cpp).
+    JKRExpHeap* heap() const { return mHeap; }
 
     J3DModel* model() const { return mCl; }
     J3DAnmTransform* anim(const std::string& name);

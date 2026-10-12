@@ -1,11 +1,31 @@
 // The Wind Waker player (zeldaret/tww daPy_lk_c, vendored under mod/ww/tww) compiled into the mod
 // inside namespace ww, bound to Dusklight's (TP's) engine through compat/.
 
+#include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
+
+// tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
+// `VERSION` means something else; from here on this file is Wind Waker code only.
+#undef VERSION
+#define VERSION_DEMO 0
+#define VERSION_JPN 1
+#define VERSION_USA 2
+#define VERSION_PAL 3
+#define VERSION VERSION_USA
+#undef VERSION_SELECT
+#define VERSION_SELECT(DEMO, JPN, USA, PAL) (USA)
+#undef DEMO_SELECT
+#define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace ww {
 #include "ww/compat/ww_only.hpp"
 #include "ww/compat/ww_engine.hpp"
 #include "ww/compat/ww_anim.hpp"
 #include "ww/tww/src/d_a_player_main.cpp"
+#include "ww/tww/src/d_a_player.cpp"
+#include "ww/compat/ww_statics.inc"
 }  // namespace ww
+
+#include "link/hd_link.hpp"
+#include "JSystem/JKernel/JKRExpHeap.h"
+#include "ww/compat/ww_body.inc"
