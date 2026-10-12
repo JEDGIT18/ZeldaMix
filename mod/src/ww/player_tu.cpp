@@ -30,4 +30,5 @@ namespace ww {
 
 #include "link/hd_link.hpp"
 #include "JSystem/JKernel/JKRExpHeap.h"
+#include "d/d_particle_copoly.h"
 #include "ww/compat/ww_body.inc"

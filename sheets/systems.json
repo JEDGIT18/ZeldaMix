@@ -34,7 +34,7 @@
         "alink_delete",
         "alink_draw"
       ],
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "player_anim",
@@ -45,7 +45,7 @@
       "hooks": [
         "alink_execute"
       ],
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "player_face",
@@ -68,7 +68,7 @@
         "alink_execute",
         "alink_pos_sync"
       ],
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "move_procs",
@@ -79,7 +79,18 @@
       "hooks": [
         "alink_execute"
       ],
-      "status": "planned"
+      "status": "verified"
+    },
+    {
+      "id": "foot_dust",
+      "stage": "movement",
+      "name": "Footstep dust: TP's ground-coloured dust (dPaPoT_c) on WW's foot-on-ground frames",
+      "ww_files": "src/d/actor/d_a_player_main.cpp (daPyRFlg0_LEFT/RIGHT_FOOT_ON_GROUND)",
+      "ww_functions": "setBlendMoveAnime, setBlendAtnMoveAnime (foot-on flags); WW setFootEffect stays stubbed",
+      "hooks": [
+        "alink_execute"
+      ],
+      "status": "verified"
     },
     {
       "id": "climb_procs",
@@ -90,7 +101,7 @@
       "hooks": [
         "alink_execute"
       ],
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "swim_procs",

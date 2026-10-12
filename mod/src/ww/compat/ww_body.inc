@@ -66,6 +66,57 @@ void copy_pose(fopAc_ac_c* dst, const fopAc_ac_c* src) {
     dst->speedF = src->speedF;
 }
 
+// TP Link's footstep dust (daAlink_c::setEffect, d_a_alink_effect.inc): on the frame a foot lands,
+// TP hands that foot's position to its ground-coloured dust effect for one frame. WW's own code marks
+// the same moments (daPyRFlg0_LEFT/RIGHT_FOOT_ON_GROUND, from each animation's foot-on frames) for its
+// setFootEffect, whose particles don't exist in TP; WW Link gets TP's dust at those moments instead.
+dPaPoT_c g_footFx;
+bool g_footFxReady = false;
+
+void foot_dust(daAlink_c* alink) {
+    ww::daPy_lk_c* b = g_body;
+    if (!g_footFxReady) {
+        std::memset(static_cast<void*>(&g_footFx), 0, sizeof(g_footFx));
+        g_footFx.init(&b->mAcch, daAlinkHIO_basic_c0::m.mWaterSurfaceEffectHeight, 125.0f);
+        g_footFxReady = true;
+    }
+    static const ww::daPy_lk_c::daPy_RFLG0 kFlag[2] = {
+        ww::daPy_lk_c::daPyRFlg0_LEFT_FOOT_ON_GROUND, ww::daPy_lk_c::daPyRFlg0_RIGHT_FOOT_ON_GROUND};
+    static const int kFoot[2] = {ww::CL_JNT_LFOOT_JNT_e, ww::CL_JNT_RFOOT_JNT_e};
+    static const int kToe[2] = {ww::CL_JNT_LTOE_JNT_e, ww::CL_JNT_RTOE_JNT_e};
+    const f32 ground = b->mAcch.GetGroundH();
+    cXyz pos[2];
+    const cXyz* landed[2] = {nullptr, nullptr};
+    for (int i = 0; i < 2; i++) {
+        if (!b->mAcch.ChkGroundHit() || !b->checkResetFlg0(kFlag[i])) continue;
+        MtxP foot = b->mpCLModel->getAnmMtx(kFoot[i]);
+        MtxP toe = b->mpCLModel->getAnmMtx(kToe[i]);
+        pos[i].set(0.5f * (foot[0][3] + toe[0][3]), ground, 0.5f * (foot[2][3] + toe[2][3]));
+        landed[i] = &pos[i];
+        ::zm::dev("foot dust {} proc {} speed {:.1f}", i == 0 ? "L" : "R", int(b->mCurProc), b->speedF);
+    }
+    g_footFx.setEffectTwo(&alink->tevStr, &b->current.pos, 0, 0, nullptr, landed[0], landed[1],
+        &b->current.angle, nullptr, fopAcM_GetRoomNo(alink), 0.0f, std::abs(b->speedF));
+}
+
+// A J3DFrameCtrl with a huge rate never leaves its loop-wrap (frame - length == frame), which froze
+// the game once. Catch it after WW's update, trace what produced it, and reset it.
+void guard_anim_rates() {
+    ww::daPy_lk_c* b = g_body;
+    J3DFrameCtrl* ctrls[] = {&b->mFrameCtrlUnder[0], &b->mFrameCtrlUnder[1], &b->mFrameCtrlUpper[0],
+        &b->mFrameCtrlUpper[1], &b->mFrameCtrlUpper[2]};
+    for (int i = 0; i < int(std::size(ctrls)); i++) {
+        J3DFrameCtrl* c = ctrls[i];
+        const f32 rate = c->getRate(), frame = c->getFrame();
+        if (std::isfinite(rate) && std::abs(rate) < 100.0f && std::isfinite(frame) && std::abs(frame) < 100000.0f) continue;
+        ::zm::dev("BAD ANIM RATE ctrl {} rate {} frame {} end {} | proc {} dir {} m34C3 {} normalSpeed {} maxNormal {} stick {} speedF {}",
+            i, rate, frame, c->getEnd(), int(b->mCurProc), int(b->mDirection), int(b->m34C3), b->mNormalSpeed,
+            b->mMaxNormalSpeed, b->mStickDistance, b->speedF);
+        c->setRate(1.0f);
+        c->setFrame(0.0f);
+    }
+}
+
 }  // namespace
 
 ww::daPy_lk_c* ww_body() { return g_body; }
@@ -153,7 +204,9 @@ bool ww_body_execute(daAlink_c* alink) {
             g_body->mAcch.ChkGroundHit() ? "hit" : "air", std::acos(std::min(1.0f, ny)) * 57.2958f, gcode, scode, g_body->current.pos.y,
             g_body->mAcch.GetGroundH(), g_body->speed.y, g_body->gravity);
     }
+    guard_anim_rates();
     copy_pose(alink, g_body);
+    foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;
     alink->eyePos = g_body->eyePos;
     const char* why = nullptr;
@@ -184,6 +237,7 @@ void ww_body_destroy() {
         g_bodyMem = nullptr;
     }
     g_bodyFailed = false;
+    g_footFxReady = false;  // its collision pointer was the old body's
     g_owner = fpcM_ERROR_PROCESS_ID_e;
     ww_bridge_set(nullptr, nullptr);
 }
