@@ -13,8 +13,7 @@
 #include "ww/tww/include/Link.h" // IWYU pragma: export
 #include "ww/tww/include/LkAnm.h"
 
-class mDoExt_MtxCalcOldFrame;
-
+// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame
 class daPy_anmHeap_c {
 public:
     /* 0x0 */ u16 mIdx;

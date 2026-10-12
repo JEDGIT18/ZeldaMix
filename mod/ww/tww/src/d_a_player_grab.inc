@@ -79,8 +79,8 @@ void daPy_lk_c::setGrabItemPos() {
             mDoMtx_stack_c::multVec(&m370C, &grab_actor->current.pos);
         } else {
             s8 sVar2 = current.roomNo;
-            grab_actor->tevStr.mRoomNo = sVar2;
-            grab_actor->tevStr.mEnvrIdxOverride = tevStr.mEnvrIdxOverride;
+            grab_actor->tevStr.room_no = sVar2;
+            grab_actor->tevStr.YukaCol = tevStr.YukaCol;
             grab_actor->current.roomNo = sVar2;
             if (!checkNoResetFlg0(daPyFlg0_UNK400) && checkGrabBarrelSearch(0) && !doButton()) {
                 onNoResetFlg0(daPyFlg0_UNK400);

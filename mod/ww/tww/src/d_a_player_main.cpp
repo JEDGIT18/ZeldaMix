@@ -82,7 +82,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_battle.inc"
 
-#include "ww/tww/src/d_a_player_ship.inc"
+#include "ww/compat/excluded/d_a_player_ship.stub.inc" // [zeldamix] riding the ship (no ship in TP)
 
 #include "ww/tww/src/d_a_player_rope.inc"
 
@@ -94,19 +94,19 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_fan.inc"
 
-#include "ww/tww/src/d_a_player_tact.inc"
+#include "ww/compat/excluded/d_a_player_tact.stub.inc" // [zeldamix] the Wind Waker baton (not in TP)
 
 #include "ww/tww/src/d_a_player_vomit.inc"
 
-#include "ww/tww/src/d_a_player_hammer.inc"
+#include "ww/compat/excluded/d_a_player_hammer.stub.inc" // [zeldamix] Skull Hammer (not in TP)
 
 #include "ww/tww/src/d_a_player_pushpull.inc"
 
-#include "ww/tww/src/d_a_player_bottle.inc"
+#include "ww/compat/excluded/d_a_player_bottle.stub.inc" // [zeldamix] bottles: TP's own bottle code runs Link for these (handoff)
 
 #include "ww/tww/src/d_a_player_weapon.inc"
 
-#include "ww/tww/src/d_a_player_food.inc"
+#include "ww/compat/excluded/d_a_player_food.stub.inc" // [zeldamix] All-Purpose Bait / Hyoi Pear (not in TP)
 
 #include "ww/tww/src/d_a_player_sword.inc"
 
@@ -383,7 +383,7 @@ BOOL daPy_lk_c::jointBeforeCB(int i_jointNo, J3DTransformInfo* i_transInfo, Quat
 }
 
 /* 80103A88-80103AAC       .text daPy_jointBeforeCallback__FUlUsP16J3DTransformInfoP10Quaternion */
-static BOOL daPy_jointBeforeCallback(u32 i_userArea, u16 i_jointNo, J3DTransformInfo* i_transInfo, Quaternion* i_quat) {
+static BOOL daPy_jointBeforeCallback(uintptr_t i_userArea, u16 i_jointNo, J3DTransformInfo* i_transInfo, Quaternion* i_quat) {
     return reinterpret_cast<daPy_lk_c*>(i_userArea)->jointBeforeCB(i_jointNo, i_transInfo, i_quat);
 }
 
@@ -415,7 +415,7 @@ BOOL daPy_lk_c::jointAfterCB(int i_jointNo, J3DTransformInfo* i_transInfo, Quate
 }
 
 /* 80103C1C-80103C40       .text daPy_jointAfterCallback__FUlUsP16J3DTransformInfoP10Quaternion */
-static BOOL daPy_jointAfterCallback(u32 userArea, u16 jnt_no, J3DTransformInfo* param_2, Quaternion* param_3) {
+static BOOL daPy_jointAfterCallback(uintptr_t userArea, u16 jnt_no, J3DTransformInfo* param_2, Quaternion* param_3) {
     return reinterpret_cast<daPy_lk_c*>(userArea)->jointAfterCB(jnt_no, param_2, param_3);
 }
 
@@ -1696,9 +1696,9 @@ BOOL daPy_lk_c::draw() {
     
     GXColorS10 origFog;
     f32 origFogStartZ, origFogEndZ;
-    origFog.r = tevStr.mFogColor.r;
-    origFog.g = tevStr.mFogColor.g;
-    origFog.b = tevStr.mFogColor.b;
+    origFog.r = tevStr.FogCol.r;
+    origFog.g = tevStr.FogCol.g;
+    origFog.b = tevStr.FogCol.b;
     origFogStartZ = tevStr.mFogStartZ;
     origFogEndZ = tevStr.mFogEndZ;
     if (!checkFreezeState() && mCurProc != daPyProc_ELEC_DAMAGE_e &&
@@ -1708,13 +1708,13 @@ BOOL daPy_lk_c::draw() {
         mDoLib_pos2camera(&current.pos, &sp18);
         f32 f2 = std::abs(cM_ssin(g_Counter.mTimer * 0x800));
         if (daPy_dmEcallBack_c::checkCurse() || checkConfuse()) {
-            tevStr.mFogColor.r = 0x80;
-            tevStr.mFogColor.g = 0x00;
-            tevStr.mFogColor.b = 0xFF;
+            tevStr.FogCol.r = 0x80;
+            tevStr.FogCol.g = 0x00;
+            tevStr.FogCol.b = 0xFF;
         } else {
-            tevStr.mFogColor.r = 0xFF;
-            tevStr.mFogColor.g = 0x3C;
-            tevStr.mFogColor.b = 0x3C;
+            tevStr.FogCol.r = 0xFF;
+            tevStr.FogCol.g = 0x3C;
+            tevStr.FogCol.b = 0x3C;
         }
         tevStr.mFogStartZ = -sp18.z - 200.0f + 200.0f * f2;
         tevStr.mFogEndZ = tevStr.mFogStartZ + 300.0f;
@@ -1920,9 +1920,9 @@ BOOL daPy_lk_c::draw() {
         entryDLSetLight(mpHbootsModels[1], checkFreezeState());
     }
     
-    tevStr.mFogColor.r = origFog.r;
-    tevStr.mFogColor.g = origFog.g;
-    tevStr.mFogColor.b = origFog.b;
+    tevStr.FogCol.r = origFog.r;
+    tevStr.FogCol.g = origFog.g;
+    tevStr.FogCol.b = origFog.b;
     tevStr.mFogStartZ = origFogStartZ;
     tevStr.mFogEndZ = origFogEndZ;
     
@@ -10114,7 +10114,7 @@ void daPy_lk_c::setCollision() {
                 JPABaseEmitter* emitter = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_UCHIWAWIND01, &sp88);
                 if (emitter != NULL) {
                     emitter->setGlobalRTMatrix(mDoMtx_stack_c::get());
-                    emitter->setGlobalPrmColor(tevStr.mColorK0.r, tevStr.mColorK0.g, tevStr.mColorK0.b);
+                    emitter->setGlobalPrmColor(tevStr.TevKColor.r, tevStr.TevKColor.g, tevStr.TevKColor.b);
                 }
             } else {
                 sp88.y += 70.0f;
@@ -10249,8 +10249,8 @@ void daPy_lk_c::setAttentionPos() {
 /* 8011EEBC-8011EF94       .text setRoomInfo__9daPy_lk_cFv */
 int daPy_lk_c::setRoomInfo() {
     int sVar5 = dComIfG_Bgsp()->GetRoomId(mAcch.m_gnd);
-    tevStr.mRoomNo = sVar5;
-    tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mAcch.m_gnd);
+    tevStr.room_no = sVar5;
+    tevStr.YukaCol = dComIfG_Bgsp()->GetPolyColor(mAcch.m_gnd);
     mReverb = dComIfGp_getReverb(sVar5);
     mStts.SetRoomId(sVar5);
     current.roomNo = sVar5;
@@ -11514,8 +11514,8 @@ BOOL daPy_lk_c::execute() {
     
     equip_actor = mActorKeepEquip.getActor();
     if (equip_actor) {
-        equip_actor->tevStr.mRoomNo = tevStr.mRoomNo;
-        equip_actor->tevStr.mEnvrIdxOverride = tevStr.mEnvrIdxOverride;
+        equip_actor->tevStr.room_no = tevStr.room_no;
+        equip_actor->tevStr.YukaCol = tevStr.YukaCol;
         equip_actor->current.roomNo = roomNo;
     }
     
@@ -12153,12 +12153,12 @@ void daPy_lk_c::playerInit() {
         handsModelData->getJointNodePointer(jnt_no)->getMesh()->getShape()->hide();
     }
     
-    u32 buffer_start = reinterpret_cast<u32>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x2400;
+    uintptr_t buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x2400;
     m_anm_heap_under[UNDER_MOVE1_e].m_buffer = reinterpret_cast<void*>(buffer_start);
-    buffer_start = reinterpret_cast<u32>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x4800;
+    buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_under[UNDER_MOVE0_e].m_buffer) + 0x4800;
     m_anm_heap_upper[UPPER_MOVE0_e].m_buffer = reinterpret_cast<void*>(buffer_start);
     for (int i = UPPER_MOVE1_e; i <= UPPER_MOVE2_e; i++) {
-        buffer_start = reinterpret_cast<u32>(m_anm_heap_upper[UPPER_MOVE0_e].m_buffer) + i*0x2400;
+        buffer_start = reinterpret_cast<uintptr_t>(m_anm_heap_upper[UPPER_MOVE0_e].m_buffer) + i*0x2400;
         m_anm_heap_upper[i].m_buffer = reinterpret_cast<void*>(buffer_start);
     }
     
@@ -12272,7 +12272,7 @@ void daPy_lk_c::playerInit() {
     mSightPacket.setSightTex(tmp_tex);
     ResTIMG* tmp_img = (ResTIMG*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BTI_ROCK_MARK_e);
     JUT_ASSERT(VERSION_SELECT(21506, 21613, 21693, 21693), tmp_img != NULL);
-    void* tmp_img_data = reinterpret_cast<void*>(reinterpret_cast<u32>(tmp_img) + tmp_img->imageOffset);
+    void* tmp_img_data = reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(tmp_img) + tmp_img->imageOffset);
     mSightPacket.setLockTex(tmp_img_data);
     mSightPacket.setImage(tmp_img);
     

@@ -5,5 +5,7 @@
 
 namespace ww {
 #include "ww/compat/ww_only.hpp"
+#include "ww/compat/ww_engine.hpp"
+#include "ww/compat/ww_anim.hpp"
 #include "ww/tww/src/d_a_player_main.cpp"
 }  // namespace ww

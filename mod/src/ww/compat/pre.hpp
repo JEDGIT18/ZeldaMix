@@ -26,6 +26,7 @@
 #include "d/d_camera.h"
 #include "d/d_cc_d.h"
 #include "d/d_com_inf_game.h"
+#include "d/d_demo.h"
 #include "d/d_drawlist.h"
 #include "d/d_gameover.h"
 #include "d/d_item.h"

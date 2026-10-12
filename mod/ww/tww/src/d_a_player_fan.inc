@@ -268,7 +268,7 @@ BOOL daPy_lk_c::procFanSwing() {
             m33E8.makeEmitter(dPa_name::ID_AK_JN_UCHIWAWIND00, mpYuchw00Model->getAnmMtx(YUCHW00_JNT_LWIND_e), &local_60, NULL);
             pJVar5 = m33E8.getEmitter();
             if (pJVar5 != NULL) {
-                pJVar5->setGlobalPrmColor(tevStr.mColorC0.r, tevStr.mColorC0.g, tevStr.mColorC0.b);
+                pJVar5->setGlobalPrmColor(tevStr.TevColor.r, tevStr.TevColor.g, tevStr.TevColor.b);
             }
             mFanWindCps.SetStartEnd(current.pos, local_60);
             seStartOnlyReverb(JA_SE_LK_FAN_SWING);

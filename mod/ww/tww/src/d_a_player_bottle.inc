@@ -321,7 +321,7 @@ BOOL daPy_lk_c::procBottleOpen() {
                 JPABaseEmitter* emitter = dComIfGp_particle_setP1(
                     dPa_name::ID_IT_JN_WP_SHIBUKI, &sp64,
                     NULL, (cXyz*)&splash_scale, 0xFF, NULL, -1,
-                    &tevStr.mColorK0, &tevStr.mColorK0
+                    &tevStr.TevKColor, &tevStr.TevKColor
                 );
                 if (emitter) {
                     emitter->setRate(8.0f);
@@ -364,7 +364,7 @@ BOOL daPy_lk_c::procBottleOpen() {
                 (frameCtrl.checkPass(9.0f))
             ) {
                 seStartOnlyReverb(JA_SE_LK_SPRINKLE_WATER);
-                m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, &tevStr.mColorK0, &tevStr.mColorK0);
+                m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, &tevStr.TevKColor, &tevStr.TevKColor);
                 dCcG_At_Spl spl;
                 if (mEquipItem == dItemNo_WATER_BOTTLE_e) {
                     spl = dCcG_At_Spl_UNK0;
