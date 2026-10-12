@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 19;
+constexpr int kConverterVersion = 20;
 
 struct Sources {
     bfres::File link;
@@ -141,6 +141,8 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         j.scale = b.scale;
         j.rot = {b.rot[0], b.rot[1], b.rot[2]};
         j.trans = b.trans;
+        // FSKL bone flag 0x00800000: segment scale compensate (J3D JNT1's per-joint flag)
+        j.scaleCompensate = (b.flags & 0x00800000) != 0;
         out.joints.push_back(j);
     }
     for (const auto& w : world) out.invBind.push_back(mtx_inverse(w));

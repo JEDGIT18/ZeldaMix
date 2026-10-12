@@ -393,7 +393,7 @@ void write_jnt1(Writer& w, const Model& m, const std::vector<std::array<float, 6
     for (size_t j = 0; j < m.joints.size(); j++) {
         const auto& jt = m.joints[j];
         w.u16(0);     // kind: normal
-        w.u8(0);      // no scale compensation
+        w.u8(jt.scaleCompensate ? 1 : 0);  // scale compensation
         w.u8(0xFF);
         for (float f : jt.scale) w.f32(f);
         for (float r : jt.rot) w.s16(angle_s16(r));
