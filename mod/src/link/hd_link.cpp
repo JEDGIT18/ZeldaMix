@@ -105,10 +105,10 @@ bool HdLink::load(const std::string& dir, std::string& error) {
     for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
         const char* name = mClData->getMaterialName()->getName(i);
         J3DMaterial* m = mClData->getMaterialNodePointer(i);
-        // Keep the depth-tested variant (damA, Wind Waker's "ZOn" eye/brow); hide the base
-        // (EFB-alpha mask writer) and damB (no-depth variant).
+        // Keep damB (Wind Waker's complete "ZOffNone" eye/brow, here depth-tested and lifted toward
+        // the camera); the base and damA variants only work with the EFB-alpha trick.
         const bool eyeOrBrow = !std::strncmp(name, "eye", 3) || !std::strncmp(name, "mayu", 4);
-        if (eyeOrBrow && !std::strstr(name, "damA") && m->getShape()) m->getShape()->hide();
+        if (eyeOrBrow && !std::strstr(name, "damB") && m->getShape()) m->getShape()->hide();
         if (!std::strcmp(name, "face") || !std::strcmp(name, "mouth")) mFaceMats.push_back(m);
     }
     mods::log::info("HD Link loaded: {} joints, {} materials, {} shapes", mClData->getJointNum(),

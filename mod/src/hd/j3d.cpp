@@ -709,7 +709,7 @@ MatDesc describe(const Material& mat) {
         d.cull = 0;
         // Depth-tested, no depth write. Wind Waker shows the eyes over the hair with an EFB-alpha
         // trick TP's RGB8 framebuffer can't do; the mod moves the eye joint toward the camera instead.
-        d.zmode = {1, 3, 0, 0xFF};
+        d.zmode = {1, 3, 1, 0xFF};
         break;
     case MatKind::BrowMask:
         d.texgens = {{1, 4, 60}};
@@ -725,7 +725,7 @@ MatDesc describe(const Material& mat) {
         d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.zCompLoc = 0;
         d.cull = 0;
-        d.zmode = {1, 3, 0, 0xFF};  // see EyeMask
+        d.zmode = {1, 3, 1, 0xFF};  // see EyeMask
         break;
     }
     return d;

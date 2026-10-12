@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 9;
+constexpr int kConverterVersion = 12;
 
 struct Sources {
     bfres::File link;
