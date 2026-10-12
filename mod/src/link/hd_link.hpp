@@ -25,7 +25,7 @@ public:
 
     // dir: the converted cache (models/, anims/). Returns false with a reason on failure.
     bool load(const std::string& dir, std::string& error);
-    void unload();  // also clears mFaceMats
+    void unload();
     bool loaded() const { return mCl != nullptr; }
 
     // Plays one of his animations by its Wind Waker name ("waits", "walk", "dash", ...).
@@ -55,7 +55,6 @@ private:
     std::map<std::string, J3DAnmTransform*> mAnims;
     std::unique_ptr<mDoExt_bckAnm> mBck;
     std::unique_ptr<J3DLightObj> mToonLight;
-    std::vector<J3DMaterial*> mFaceMats;
     std::string mCurAnim;
 };
 

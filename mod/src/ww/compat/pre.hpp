@@ -1,0 +1,49 @@
+// Engine headers for the Wind Waker player code, included at global scope from Dusklight (TP)
+// before namespace ww opens, so tww's code binds to TP's engine. Standard headers come first:
+// the game headers redefine NULL.
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+
+#include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
+#include "JSystem/JKernel/JKRHeap.h"
+#include "JSystem/JKernel/JKRSolidHeap.h"
+#include "JSystem/JUtility/JUTAssert.h"
+#include "SSystem/SComponent/c_counter.h"
+#include "SSystem/SComponent/c_math.h"
+#include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_arrow.h"
+#include "d/actor/d_a_boomerang.h"
+#include "d/actor/d_a_demo_item.h"
+#include "d/actor/d_a_itembase.h"
+#include "d/actor/d_a_obj_movebox.h"
+#include "d/d_attention.h"
+#include "d/d_bg_s_acch.h"
+#include "d/d_bg_s_lin_chk.h"
+#include "d/d_bg_w.h"
+#include "d/d_camera.h"
+#include "d/d_cc_d.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_drawlist.h"
+#include "d/d_gameover.h"
+#include "d/d_item.h"
+#include "d/d_item_data.h"
+#include "d/d_kankyo.h"
+#include "d/d_kankyo_wether.h"
+#include "d/d_particle.h"
+#include "d/d_path.h"
+#include "d/d_s_play.h"
+#include "d/d_scope.h"
+#include "f_op/f_op_actor.h"
+#include "f_op/f_op_actor_mng.h"
+#include "f_op/f_op_camera.h"
+#include "f_op/f_op_camera_mng.h"
+#include "f_op/f_op_kankyo_mng.h"
+#include "f_op/f_op_overlap_mng.h"
+#include "m_Do/m_Do_audio.h"
+#include "m_Do/m_Do_controller_pad.h"
+#include "m_Do/m_Do_graphic.h"
+#include "m_Do/m_Do_lib.h"
+#include "m_Do/m_Do_mtx.h"

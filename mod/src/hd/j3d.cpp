@@ -677,14 +677,15 @@ MatDesc describe(const Material& mat) {
         }
         break;
     case MatKind::Face:
-        // Lighting off: channel 0 outputs the material color, which the mod sets every frame to
-        // a flat tone from the room's light (Wind Waker lights faces flat, no shadow bands).
-        d.chans = {{0, 0, 0, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        // Face and mouth: lit by TP's lights exactly like the body (so skin matches the ears and
+        // hands), but without the toon shadow band; Wind Waker keeps faces free of shadow bands.
+        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}};
         d.texNo = {mat.albedo};
         d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {
-            stage({CC_ZERO, CC_TEXC, CC_RASC, CC_C0}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+            // albedo * TP light * 4 (TP's quarter-scale lighting) + C0
+            stage({CC_ZERO, CC_TEXC, CC_RASC, CC_C0}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 2),
             stage({CC_KONST, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
         d.ksel = {{0x00, 0x00}, {0x0C, 0x1C}};

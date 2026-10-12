@@ -30,9 +30,6 @@ namespace {
 // Heap for HD Link's models and animations (the converted files stay resident: J3D points into them).
 constexpr u32 kHeapSize = 24 * 1024 * 1024;
 
-// Face brightness relative to TP's lighting (WW faces read a little brighter than the body).
-constexpr float kFaceToneScale = 1.15f;
-
 // cl joint indices (tww's CL_JNT_CL_EYE_e / CL_JNT_CL_MAYU_e) and how far the eyes/brows move
 // toward the camera (units = cm; the fringe sits about 2-4 units in front of the eyes).
 constexpr int kJntClEye = 0x13;
@@ -105,11 +102,10 @@ bool HdLink::load(const std::string& dir, std::string& error) {
     for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
         const char* name = mClData->getMaterialName()->getName(i);
         J3DMaterial* m = mClData->getMaterialNodePointer(i);
-        // Keep damB (Wind Waker's complete "ZOffNone" eye/brow, here depth-tested and lifted toward
-        // the camera); the base and damA variants only work with the EFB-alpha trick.
+        // Keep the base eye/brow (the variant that carries the pupil texture), depth-tested and
+        // lifted toward the camera; damA/damB only serve Wind Waker's EFB-alpha trick.
         const bool eyeOrBrow = !std::strncmp(name, "eye", 3) || !std::strncmp(name, "mayu", 4);
-        if (eyeOrBrow && !std::strstr(name, "damB") && m->getShape()) m->getShape()->hide();
-        if (!std::strcmp(name, "face") || !std::strcmp(name, "mouth")) mFaceMats.push_back(m);
+        if (eyeOrBrow && std::strstr(name, "dam") && m->getShape()) m->getShape()->hide();
     }
     mods::log::info("HD Link loaded: {} joints, {} materials, {} shapes", mClData->getJointNum(),
         mClData->getMaterialNum(), mClData->getShapeNum());
@@ -117,7 +113,6 @@ bool HdLink::load(const std::string& dir, std::string& error) {
 }
 
 void HdLink::unload() {
-    mFaceMats.clear();
     mAnims.clear();
     mCurAnim.clear();
     mCl = nullptr;
@@ -230,14 +225,6 @@ void HdLink::draw(daAlink_c* link) {
     for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
         J3DMaterial* m = mClData->getMaterialNodePointer(i);
         m->setLight(1, mToonLight.get());
-    }
-    // Flat face tone: TP's ambient plus its main light at TP's 4x lighting scale.
-    {
-        const GXColor lc = link->tevStr.mLightObj.getLightInfo()->mColor;
-        const GXColorS10 amb = link->tevStr.AmbCol;
-        auto ch = [](int a, int l) { return u8(std::clamp(int((a + l) * 4.0f * kFaceToneScale), 0, 255)); };
-        const J3DGXColor tone(GXColor{ch(amb.r, lc.r), ch(amb.g, lc.g), ch(amb.b, lc.b), 255});
-        for (J3DMaterial* m : mFaceMats) m->getColorBlock()->setMatColor(0, &tone);
     }
     static int s_logTick = 0;
     if (s_logTick++ % 300 == 0) {
