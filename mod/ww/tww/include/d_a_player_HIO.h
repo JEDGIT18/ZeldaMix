@@ -1,7 +1,7 @@
 #ifndef D_A_PLAYER_HIO_H
 #define D_A_PLAYER_HIO_H
 
-#include "dolphin/types.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 class daPy_HIO_basic_c1 {
 public:

@@ -31,7 +31,8 @@ Bytes bc1_to_cmpr(const Bytes& bc1Blocks, uint32_t w, uint32_t h);
 
 // ---- materials ----
 enum class MatKind {
-    Toon,        // albedo texture * toon ramp (lit by TP's light 0) * C1 tint, + C0, + K0
+    Toon,        // albedo * TP lighting * toon ramp band, + C0, + K0 (HD render state: opaque)
+    Face,        // albedo * flat tone (material color set per frame), + C0, + K0: WW faces are lit flat
     ToonCutout,  // Toon with alpha test on the albedo alpha
     EyeMask,     // HD eye: mask texture (R white, G outline) over a pupil texture
     BrowMask,    // HD brow: mask texture, dark color where set

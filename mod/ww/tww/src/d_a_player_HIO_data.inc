@@ -1,5 +1,5 @@
 
-#include "d/actor/d_a_player_HIO.h"
+#include "ww/tww/include/d_a_player_HIO.h"
 
 const daPy_HIO_basic_c1 daPy_HIO_basic_c0::m = {
     1, 160, 1.0f, 50.0f, 2.4f, 700.0f, 0.6f, 5.0f, 0.75f,

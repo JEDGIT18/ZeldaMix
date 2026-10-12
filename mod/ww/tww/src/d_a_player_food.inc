@@ -10,12 +10,12 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/d_camera.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_item_data.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_camera.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_item_data.h"
 
 /* 80154334-801543A0       .text setHyoiModel__9daPy_lk_cFv */
 void daPy_lk_c::setHyoiModel() {

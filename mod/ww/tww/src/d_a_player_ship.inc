@@ -10,18 +10,18 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_boomerang.h"
-#include "d/actor/d_a_hookshot.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_main_data.h"
-#include "d/actor/d_a_salvage.h"
-#include "d/actor/d_a_ship.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_kankyo_wether.h"
-#include "d/d_salvage.h"
-#include "f_op/f_op_camera_mng.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boomerang.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_hookshot.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_main_data.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_salvage.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ship.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo_wether.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_salvage.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera_mng.h"
 
 /* 8013F848-8013F8AC       .text shipSpecialDemoStart__9daPy_lk_cFv */
 BOOL daPy_lk_c::shipSpecialDemoStart() {

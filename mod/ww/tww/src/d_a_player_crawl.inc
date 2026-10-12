@@ -10,12 +10,12 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_main_data.h"
-#include "f_op/f_op_camera.h"
-#include "f_op/f_op_camera_mng.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_main_data.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera_mng.h"
 
 /* 801387A4-801387EC       .text getCrawlMoveAnmSpeed__9daPy_lk_cFv */
 f32 daPy_lk_c::getCrawlMoveAnmSpeed() {

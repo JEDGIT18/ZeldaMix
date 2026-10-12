@@ -10,9 +10,9 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+#include "ww/tww/include/d_a_player_main.h"
 
 /* 80133F1C-80133F40       .text getHangMoveAnmSpeed__9daPy_lk_cFv */
 f32 daPy_lk_c::getHangMoveAnmSpeed() {

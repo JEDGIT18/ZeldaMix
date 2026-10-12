@@ -10,9 +10,9 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
 
 /* 8014F8A0-8014F994       .text checkJumpFlower__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkJumpFlower() {

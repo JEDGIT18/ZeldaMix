@@ -10,15 +10,15 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_main_data.h"
-#include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
-#include "d/d_camera.h"
-#include "d/actor/d_a_ship.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "JSystem/JKernel/JKRHeap.h"
-#include "d/d_kankyo_wether.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_main_data.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphLoader/J3DAnmLoader.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_camera.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ship.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRHeap.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo_wether.h"
 
 extern const Vec l_tact_top;
 

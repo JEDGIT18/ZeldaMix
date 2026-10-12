@@ -10,11 +10,11 @@
  * a function from this file.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_arrow.h"
-#include "d/actor/d_a_npc_so.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_arrow.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_npc_so.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+#include "ww/tww/include/d_a_player_main.h"
 
 /* 80149ECC-80149F88       .text bowJointCB__9daPy_lk_cFi */
 BOOL daPy_lk_c::bowJointCB(int param_0) {

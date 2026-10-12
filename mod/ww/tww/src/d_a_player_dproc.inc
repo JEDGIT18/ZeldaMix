@@ -10,22 +10,22 @@
  * a function from this file.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "SSystem/SComponent/c_counter.h"
-#include "d/actor/d_a_boko.h"
-#include "d/actor/d_a_demo_item.h"
-#include "d/actor/d_a_itembase.h"
-#include "d/actor/d_a_npc_fa1.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_main_data.h"
-#include "d/actor/d_a_ship.h"
-#include "d/d_gameover.h"
-#include "d/d_kankyo_wether.h"
-#include "f_op/f_op_camera.h"
-#include "f_op/f_op_camera_mng.h"
-#include "m_Do/m_Do_graphic.h"
-#include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_counter.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boko.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_demo_item.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_itembase.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_npc_fa1.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_main_data.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ship.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_gameover.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo_wether.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera_mng.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_graphic.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphLoader/J3DAnmLoader.h"
 
 /* 8012CD60-8012CDD4       .text getDemoLookActor__9daPy_lk_cFv */
 fopAc_ac_c* daPy_lk_c::getDemoLookActor() {

@@ -84,6 +84,20 @@ int cmd_anims(const std::string& path) {
     return 0;
 }
 
+int cmd_anim(const std::string& path, const std::string& name) {
+    hd::bfres::File f(hd::read_file(path));
+    auto a = f.skeletal_anim(name);
+    std::printf("%s frames=%d loop=%d euler=%d flags=%08X\n", name.c_str(), a.frameCount, a.loop, a.eulerRotation, a.flags);
+    for (const auto& b : a.bones) {
+        std::printf("  %-14s flags=%08X baseS=(%.2f %.2f %.2f) baseR=(%.3f %.3f %.3f) baseT=(%.2f %.2f %.2f) curves=%zu",
+            b.name.c_str(), b.flags, b.baseScale[0], b.baseScale[1], b.baseScale[2], b.baseRot[0], b.baseRot[1],
+            b.baseRot[2], b.baseTrans[0], b.baseTrans[1], b.baseTrans[2], b.curves.size());
+        for (const auto& c : b.curves) std::printf(" [%02X@0:%.2f]", c.targetOffset, c.eval(0));
+        std::printf("\n");
+    }
+    return 0;
+}
+
 int cmd_convert(const std::string& game, const std::string& outdir) {
     hd::ConvertReport rep = hd::convert_all(game, outdir, [](const std::string& msg, float p) {
         std::printf("[%3d%%] %s\n", int(p * 100), msg.c_str());
@@ -100,6 +114,7 @@ int main(int argc, char** argv) {
         if (c == "textures" && argc == 4) return cmd_textures(argv[2], argv[3]);
         if (c == "model" && argc == 5) return cmd_model(argv[2], argv[3], argv[4]);
         if (c == "anims" && argc == 3) return cmd_anims(argv[2]);
+        if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
         if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
         std::fprintf(stderr, "usage: see the comment at the top of main.cpp\n");
         return 2;

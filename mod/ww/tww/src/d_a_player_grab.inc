@@ -10,13 +10,13 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_boko.h"
-#include "d/actor/d_a_obj_barrel.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/d_camera.h"
-#include "f_op/f_op_camera.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boko.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_obj_barrel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_camera.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera.h"
 
 /* 8013A85C-8013A890       .text checkGrabSpecialHeavyState__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkGrabSpecialHeavyState() {

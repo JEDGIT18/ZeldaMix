@@ -10,10 +10,10 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_boko.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boko.h"
 
 /* 80153554-801535D8       .text setEnemyWeaponAtParam__9daPy_lk_cFi */
 void daPy_lk_c::setEnemyWeaponAtParam(BOOL r4) {

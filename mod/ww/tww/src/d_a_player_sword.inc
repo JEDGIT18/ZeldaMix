@@ -10,11 +10,11 @@
  * a function from this file.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_boko.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boko.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphLoader/J3DAnmLoader.h"
 
 #if VERSION == VERSION_DEMO
 void daPy_lk_c::setSwordModel()

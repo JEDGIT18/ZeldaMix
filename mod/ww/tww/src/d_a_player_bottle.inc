@@ -10,12 +10,12 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/d_camera.h"
-#include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
-#include "f_op/f_op_kankyo_mng.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_camera.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphLoader/J3DAnmLoader.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_kankyo_mng.h"
 
 /* 80151E40-80151E60       .text changeBottleDrinkFace__9daPy_lk_cFi */
 int daPy_lk_c::changeBottleDrinkFace(int param_0) {

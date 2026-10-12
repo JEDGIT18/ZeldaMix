@@ -1,5 +1,5 @@
 
-#include "dolphin/mtx/vec.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/vec.h"
 
 extern char l_arcName[];
 

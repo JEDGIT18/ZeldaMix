@@ -10,14 +10,14 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_himo2.h"
-#include "d/actor/d_a_himo3.h"
-#include "d/d_attention.h"
-#include "f_op/f_op_actor_mng.h"
-#include "m_Do/m_Do_audio.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_himo2.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_himo3.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_attention.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor_mng.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_audio.h"
 
 /* 80142D08-80142D68       .text checkRopeAnime__9daPy_lk_cCFv */
 BOOL daPy_lk_c::checkRopeAnime() const {

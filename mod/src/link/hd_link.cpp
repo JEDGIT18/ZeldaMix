@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 
 #include "link/hd_link.hpp"
@@ -16,6 +17,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_kankyo.h"
 #include "d/d_resorce.h"
+#include "d/d_camera.h"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
 
@@ -28,6 +30,15 @@ namespace {
 // Heap for HD Link's models and animations (the converted files stay resident: J3D points into them).
 constexpr u32 kHeapSize = 24 * 1024 * 1024;
 
+// Face brightness relative to TP's lighting (WW faces read a little brighter than the body).
+constexpr float kFaceToneScale = 1.15f;
+
+// cl joint indices (tww's CL_JNT_CL_EYE_e / CL_JNT_CL_MAYU_e) and how far the eyes/brows move
+// toward the camera (units = cm; the fringe sits about 2-4 units in front of the eyes).
+constexpr int kJntClEye = 0x13;
+constexpr int kJntClMayu = 0x15;
+constexpr f32 kFaceOverlayLift = 7.0f;
+
 struct HeapScope {
     JKRHeap* prev;
     explicit HeapScope(JKRHeap* h) : prev(h->becomeCurrentHeap()) {}
@@ -35,6 +46,8 @@ struct HeapScope {
 };
 
 }  // namespace
+
+static int face_overlay_lift_cb(J3DJoint* joint, int timing);
 
 HdLink::HdLink() : mBck(std::make_unique<mDoExt_bckAnm>()), mToonLight(std::make_unique<J3DLightObj>()) {}
 HdLink::~HdLink() = default;
@@ -78,11 +91,25 @@ bool HdLink::load(const std::string& dir, std::string& error) {
         unload();
         return false;
     }
-    mCl = mDoExt_J3DModel__create(mClData, 0x80000, 0x11000084);
+    // differed DL flags: TP's usual 0x11000084 (TEV regs, fog, ambient, lights) + MatColor (flat face tone)
+    mCl = mDoExt_J3DModel__create(mClData, 0x80000, 0x11000085);
     if (!mCl) {
         error = "could not create the HD Link model";
         unload();
         return false;
+    }
+    mClData->getJointNodePointer(kJntClEye)->setCallBack(face_overlay_lift_cb);
+    mClData->getJointNodePointer(kJntClMayu)->setCallBack(face_overlay_lift_cb);
+    // Wind Waker's extra eye/brow variants (eye*damA/B, mayu*damA/B) serve its EFB-alpha trick;
+    // with the joint lift only the base variant draws.
+    for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
+        const char* name = mClData->getMaterialName()->getName(i);
+        J3DMaterial* m = mClData->getMaterialNodePointer(i);
+        // Keep the depth-tested variant (damA, Wind Waker's "ZOn" eye/brow); hide the base
+        // (EFB-alpha mask writer) and damB (no-depth variant).
+        const bool eyeOrBrow = !std::strncmp(name, "eye", 3) || !std::strncmp(name, "mayu", 4);
+        if (eyeOrBrow && !std::strstr(name, "damA") && m->getShape()) m->getShape()->hide();
+        if (!std::strcmp(name, "face") || !std::strcmp(name, "mouth")) mFaceMats.push_back(m);
     }
     mods::log::info("HD Link loaded: {} joints, {} materials, {} shapes", mClData->getJointNum(),
         mClData->getMaterialNum(), mClData->getShapeNum());
@@ -90,6 +117,7 @@ bool HdLink::load(const std::string& dir, std::string& error) {
 }
 
 void HdLink::unload() {
+    mFaceMats.clear();
     mAnims.clear();
     mCurAnim.clear();
     mCl = nullptr;
@@ -154,6 +182,38 @@ void HdLink::calc(daAlink_c* link) {
         mBck->entry(mClData);
     }
     mCl->calc();
+    static int s_tick = 0;
+    if (s_tick++ % 150 == 0) {
+        // dev: where the feet land relative to Link's position (ground)
+        auto y = [&](int j) { return mCl->getAnmMtx(j)[1][3] - link->current.pos.y; };
+        mods::log::info("HD Link pose: root {:.1f} Lfoot {:.1f} Ltoe {:.1f} Rfoot {:.1f} Rtoe {:.1f} anim {}", y(0), y(34),
+            y(35), y(39), y(40), mCurAnim);
+    }
+}
+
+// Eyes and brows (rigid on cl_eye / cl_mayu) move a few units toward the camera so they read over
+// the hair fringe, as Wind Waker draws them, while the world still occludes them normally. Runs as a
+// J3D joint callback, so it applies whenever J3D recomputes the joint matrices (calc runs again in
+// mDoExt_modelUpdateDL).
+static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
+    if (timing != 0) return 1;
+    camera_class* cam = (camera_class*)dComIfGp_getCamera(0);
+    if (!cam) return 1;
+    MtxP m = j3dSys.getModel()->getAnmMtx(joint->getJntNo());
+    const cXyz eye = cam->view.lookat.eye;
+    cXyz d(eye.x - m[0][3], eye.y - m[1][3], eye.z - m[2][3]);
+    const f32 len = d.abs();
+    if (len < 1.0f) return 1;
+    d *= kFaceOverlayLift / len;
+    m[0][3] += d.x;
+    m[1][3] += d.y;
+    m[2][3] += d.z;
+    static int s_dbg = 0;
+    if (s_dbg++ % 300 == 0) {
+        mods::log::info("eye lift joint {} at ({:.1f},{:.1f},{:.1f}) by ({:.1f},{:.1f},{:.1f})", int(joint->getJntNo()),
+            m[0][3], m[1][3], m[2][3], d.x, d.y, d.z);
+    }
+    return 1;
 }
 
 void HdLink::draw(daAlink_c* link) {
@@ -170,6 +230,14 @@ void HdLink::draw(daAlink_c* link) {
     for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
         J3DMaterial* m = mClData->getMaterialNodePointer(i);
         m->setLight(1, mToonLight.get());
+    }
+    // Flat face tone: TP's ambient plus its main light at TP's 4x lighting scale.
+    {
+        const GXColor lc = link->tevStr.mLightObj.getLightInfo()->mColor;
+        const GXColorS10 amb = link->tevStr.AmbCol;
+        auto ch = [](int a, int l) { return u8(std::clamp(int((a + l) * 4.0f * kFaceToneScale), 0, 255)); };
+        const J3DGXColor tone(GXColor{ch(amb.r, lc.r), ch(amb.g, lc.g), ch(amb.b, lc.b), 255});
+        for (J3DMaterial* m : mFaceMats) m->getColorBlock()->setMatColor(0, &tone);
     }
     static int s_logTick = 0;
     if (s_logTick++ % 300 == 0) {

@@ -1,17 +1,17 @@
 #ifndef D_A_PLAYER_MAIN
 #define D_A_PLAYER_MAIN
 
-#include "JAZelAudio/JAIZelBasic.h"
-#include "d/d_attention.h"
-#include "d/d_bg_s_acch.h"
-#include "d/d_bg_s_lin_chk.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_drawlist.h"
-#include "d/d_bg_w.h"
-#include "d/actor/d_a_player.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "res/Object/Link.h" // IWYU pragma: export
-#include "res/Object/LkAnm.h"
+// [zeldamix] engine header, pre-included from TP: "JAZelAudio/JAIZelBasic.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_attention.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_acch.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_lin_chk.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_drawlist.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_w.h"
+#include "ww/tww/include/d_a_player.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+#include "ww/tww/include/Link.h" // IWYU pragma: export
+#include "ww/tww/include/LkAnm.h"
 
 class mDoExt_MtxCalcOldFrame;
 

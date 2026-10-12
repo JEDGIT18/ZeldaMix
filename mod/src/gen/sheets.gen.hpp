@@ -15,11 +15,11 @@ struct AssetsRow {
     const char* status;
 };
 
-inline constexpr AssetsRow kAssets_link_body{"link_body", "model", "Link's body (cl)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/cl", "Wii U FRES v3.4 FMDL (42 joints, float vertices, smooth skinning)", "conv_fmdl_to_bdl", "J3DModelData for the ww body (mpCLModelData)", "planned"};
+inline constexpr AssetsRow kAssets_link_body{"link_body", "model", "Link's body (cl)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/cl", "Wii U FRES v3.4 FMDL (42 joints, float vertices, smooth skinning)", "conv_fmdl_to_bdl", "J3DModelData for the ww body (mpCLModelData)", "built"};
 inline constexpr AssetsRow kAssets_link_hair{"link_hair", "model", "Hair (katsura)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/katsura", "FMDL", "conv_fmdl_to_bdl", "katsura model attached to head joint", "planned"};
 inline constexpr AssetsRow kAssets_link_hands{"link_hands", "model", "Hands (hands)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/hands", "FMDL", "conv_fmdl_to_bdl", "hand poses model", "planned"};
-inline constexpr AssetsRow kAssets_link_textures{"link_textures", "model", "Body, face, eye, brow, mouth textures", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FTEX/*", "GX2 BC1/BC3/BC4/BC5, tiled", "conv_ftex_to_bti", "textures inside the converted BDLs (RGBA8 / CMPR)", "planned"};
-inline constexpr AssetsRow kAssets_link_anims{"link_anims", "model", "322 skeletal animations", "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FSKA/*", "FSKA (curves per joint)", "conv_fska_to_bck", "BCK resources indexed like tww's dRes_INDEX_LKANM_BCK_*", "planned"};
+inline constexpr AssetsRow kAssets_link_textures{"link_textures", "model", "Body, face, eye, brow, mouth textures", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FTEX/*", "GX2 BC1/BC3/BC4/BC5, tiled", "conv_ftex_to_bti", "textures inside the converted BDLs (RGBA8 / CMPR)", "built"};
+inline constexpr AssetsRow kAssets_link_anims{"link_anims", "model", "322 skeletal animations", "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FSKA/*", "FSKA (curves per joint)", "conv_fska_to_bck", "BCK resources indexed like tww's dRes_INDEX_LKANM_BCK_*", "built"};
 inline constexpr AssetsRow kAssets_link_face_anims{"link_face_anims", "model", "Face texture-pattern animations", "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FTXP/*", "FTXP", "conv_ftxp_to_btp", "BTP resources for eyes/mouth (dRes_INDEX_LKANM_BTP_*)", "planned"};
 inline constexpr AssetsRow kAssets_sword_model{"sword_model", "sword", "Hero's Sword (swa) and Master Sword (swms)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/swa,swms", "FMDL", "conv_fmdl_to_bdl", "sword model in the right hand", "planned"};
 inline constexpr AssetsRow kAssets_shield_model{"shield_model", "shield", "Hero's Shield (sha) and Mirror Shield (shms)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/sha,shms", "FMDL", "conv_fmdl_to_bdl", "shield model on the left arm/back", "planned"};
@@ -75,13 +75,13 @@ struct HooksRow {
     const char* status;
 };
 
-inline constexpr HooksRow kHooks_mod_lifecycle{"mod_lifecycle", "sdk/include/mods/api.h", "mod_initialize / mod_update / mod_shutdown", "lifecycle", "first-launch HD asset conversion, config, hook install, cleanup", "planned"};
-inline constexpr HooksRow kHooks_config_dump_path{"config_dump_path", "sdk/include/mods/svc/config.h", "ConfigService: enabled (bool), wwhd_game_dir (string)", "service", "Mods-menu switch and the path to the player's WWHD dump", "planned"};
+inline constexpr HooksRow kHooks_mod_lifecycle{"mod_lifecycle", "sdk/include/mods/api.h", "mod_initialize / mod_update / mod_shutdown", "lifecycle", "first-launch HD asset conversion, config, hook install, cleanup", "built"};
+inline constexpr HooksRow kHooks_config_dump_path{"config_dump_path", "sdk/include/mods/svc/config.h", "ConfigService: enabled (bool), wwhd_game_dir (string)", "service", "Mods-menu switch and the path to the player's WWHD dump", "built"};
 inline constexpr HooksRow kHooks_alink_create{"alink_create", "src/d/actor/d_a_alink.cpp", "daAlink_c::create", "post", "create the ww::daPy_lk_c body next to daAlink_c and load the converted HD resources", "planned"};
 inline constexpr HooksRow kHooks_alink_delete{"alink_delete", "src/d/actor/d_a_alink.cpp", "daAlink_Delete (static)", "pre", "destroy the ww::daPy_lk_c body and free its heap", "planned"};
 inline constexpr HooksRow kHooks_alink_execute{"alink_execute", "src/d/actor/d_a_alink.cpp", "daAlink_c::execute", "replace", "while WW Link is active: run ww::daPy_lk_c::execute, then sync it onto daAlink_c; otherwise call the original", "planned"};
 inline constexpr HooksRow kHooks_alink_pos_sync{"alink_pos_sync", "src/d/actor/d_a_alink.cpp", "(inside alink_execute replacement)", "bridge", "copy pos/old/angles/speed/room/attention points from ww body to daAlink_c every frame", "planned"};
-inline constexpr HooksRow kHooks_alink_draw{"alink_draw", "src/d/actor/d_a_alink.cpp", "daAlink_c::draw", "replace", "while WW Link is active: draw ww::daPy_lk_c (HD model, sword, shield, held item); otherwise the original", "planned"};
+inline constexpr HooksRow kHooks_alink_draw{"alink_draw", "src/d/actor/d_a_alink.cpp", "daAlink_c::draw", "replace", "while WW Link is active: draw ww::daPy_lk_c (HD model, sword, shield, held item); otherwise the original", "built"};
 inline constexpr HooksRow kHooks_cc_owner{"cc_owner", "include/d/d_cc_d.h", "dCcD_Stts::Init (ww body colliders)", "bridge", "ww body's sword/body/shield colliders are owned by daAlink_c so TP enemies see Link", "planned"};
 inline constexpr HooksRow kHooks_tp_wolf{"tp_wolf", "src/d/actor/d_a_alink.cpp", "daAlink_c::procCoMetamorphoseInit", "pre", "hand Link to TP for the transformation (and wolf form)", "planned"};
 inline constexpr HooksRow kHooks_tp_horse{"tp_horse", "src/d/actor/d_a_alink_horse.inc", "daAlink_c::procHorseRideInit", "pre", "hand Link to TP while riding Epona", "planned"};
@@ -175,7 +175,7 @@ struct SystemsRow {
     const char* status;
 };
 
-inline constexpr SystemsRow kSystems_hd_assets{"hd_assets", "model", "HD Link asset conversion (first launch, from the player's dump)", "(mod code; reads content/Common/Pack/permanent_3d.pack)", "n/a: our converter, bfres FMDL/FTEX/FSKA/FTXP -> J3D BDL/BTI/BCK/BTP", "[\"mod_lifecycle\",\"config_dump_path\"]", "planned"};
+inline constexpr SystemsRow kSystems_hd_assets{"hd_assets", "model", "HD Link asset conversion (first launch, from the player's dump)", "(mod code; reads content/Common/Pack/permanent_3d.pack)", "n/a: our converter, bfres FMDL/FTEX/FSKA/FTXP -> J3D BDL/BTI/BCK/BTP", "[\"mod_lifecycle\",\"config_dump_path\"]", "built"};
 inline constexpr SystemsRow kSystems_player_core{"player_core", "model", "daPy_lk_c actor body: create, heap, resources, matrices, draw", "src/d/actor/d_a_player_main.cpp, include/d/actor/d_a_player_main.h, include/d/actor/d_a_player.h", "daPy_lk_c::playerInit, createHeap, initModel, initTextureAnime, setMatrix, draw, setDrawHandModel, setItemModel", "[\"alink_create\",\"alink_delete\",\"alink_draw\"]", "planned"};
 inline constexpr SystemsRow kSystems_player_anim{"player_anim", "model", "Animation heaps and blending (under/upper body frame controls)", "src/d/actor/d_a_player_main.cpp", "setSingleMoveAnime, setBlendMoveAnime, setBlendAtnMoveAnime, setActAnimeUpper, getAnimeResource, setFrameCtrl, playerAnimeExecute", "[\"alink_execute\"]", "planned"};
 inline constexpr SystemsRow kSystems_player_face{"player_face", "model", "Eye, brow and mouth texture animations", "src/d/actor/d_a_player_main.cpp", "setTextureAnime, changeTextureAnime, daPy_matAnm_c::calc", "[\"alink_execute\"]", "planned"};

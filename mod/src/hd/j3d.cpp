@@ -444,7 +444,9 @@ std::vector<Packet> make_packets(const Shape& s) {
             }
         }
         cur.matrices.insert(cur.matrices.end(), need.begin(), need.end());
-        cur.tris.insert(cur.tris.end(), {s.tris[t], s.tris[t + 1], s.tris[t + 2]});
+        // GX treats clockwise triangles as front-facing, the reverse of the Wii U data: swap the
+        // winding or back-face culling removes the outside of the model.
+        cur.tris.insert(cur.tris.end(), {s.tris[t], s.tris[t + 2], s.tris[t + 1]});
     }
     if (!cur.tris.empty()) out.push_back(std::move(cur));
     return out;
@@ -674,6 +676,19 @@ MatDesc describe(const Material& mat) {
             d.zCompLoc = 0;
         }
         break;
+    case MatKind::Face:
+        // Lighting off: channel 0 outputs the material color, which the mod sets every frame to
+        // a flat tone from the room's light (Wind Waker lights faces flat, no shadow bands).
+        d.chans = {{0, 0, 0, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.texgens = {{1, 4, 60}};
+        d.texNo = {mat.albedo};
+        d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {
+            stage({CC_ZERO, CC_TEXC, CC_RASC, CC_C0}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+            stage({CC_KONST, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
+        };
+        d.ksel = {{0x00, 0x00}, {0x0C, 0x1C}};
+        break;
     case MatKind::EyeMask:
         // map 0 = mask (R: eye white, G: outline), map 1 = pupil (alpha), pupil through tex matrix 0
         d.texgens = {{1, 4, 60}, {1, 4, 30}};
@@ -692,6 +707,9 @@ MatDesc describe(const Material& mat) {
         d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.zCompLoc = 0;
         d.cull = 0;
+        // Depth-tested, no depth write. Wind Waker shows the eyes over the hair with an EFB-alpha
+        // trick TP's RGB8 framebuffer can't do; the mod moves the eye joint toward the camera instead.
+        d.zmode = {1, 3, 0, 0xFF};
         break;
     case MatKind::BrowMask:
         d.texgens = {{1, 4, 60}};
@@ -707,6 +725,7 @@ MatDesc describe(const Material& mat) {
         d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.zCompLoc = 0;
         d.cull = 0;
+        d.zmode = {1, 3, 0, 0xFF};  // see EyeMask
         break;
     }
     return d;

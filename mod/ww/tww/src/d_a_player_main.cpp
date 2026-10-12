@@ -8,46 +8,46 @@
  * The original split locations are indicated in the map file.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_demo_item.h"
-#include "d/actor/d_a_npc_fa1.h"
-#include "d/actor/d_a_obj_movebox.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_sea.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_com_lib_game.h"
-#include "d/d_kankyo_wether.h"
-#include "d/d_path.h"
-#include "d/d_kankyo.h"
-#include "JSystem/JKernel/JKRSolidHeap.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "d/actor/d_a_itembase.h"
-#include "d/d_item_data.h"
-#include "d/d_item.h"
-#include "d/d_scope.h"
-#include "f_op/f_op_camera_mng.h"
-#include "f_op/f_op_overlap_mng.h"
-#include "m_Do/m_Do_audio.h"
-#include "m_Do/m_Do_controller_pad.h"
-#include "m_Do/m_Do_mtx.h"
-#include "m_Do/m_Do_lib.h"
-#include "d/d_material.h"
-#include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
-#include "d/actor/d_a_hookshot.h"
-#include "d/actor/d_a_bomb.h"
-#include "d/actor/d_a_ship.h"
-#include "d/actor/d_a_boko.h"
-#include "d/actor/d_a_npc_sarace.h"
-#include "d/actor/d_a_boomerang.h"
-#include "SSystem/SComponent/c_counter.h"
-#include "m_Do/m_Do_graphic.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_demo_item.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_npc_fa1.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_obj_movebox.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_sea.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_lib_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo_wether.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_path.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRSolidHeap.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_itembase.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_item_data.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_item.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_scope.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera_mng.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_overlap_mng.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_audio.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_controller_pad.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_mtx.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_lib.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_material.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphLoader/J3DAnmLoader.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_hookshot.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_bomb.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ship.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boko.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_npc_sarace.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_boomerang.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_counter.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_graphic.h"
 
 static JGeometry::TVec3<f32> l_hammer_splash_particle_scale(0.67f, 0.67f, 0.67f);
 
-#include "d/actor/d_a_player_main_data.inc"
+#include "ww/tww/src/d_a_player_main_data.inc"
 
-#include "d/actor/d_a_player_HIO_data.inc"
+#include "ww/tww/src/d_a_player_HIO_data.inc"
 
 #if DEBUG || VERSION > VERSION_DEMO
 static cXyz l_debug_keep_pos;
@@ -62,55 +62,55 @@ u8 daPy_matAnm_c::m_maba_flg;
 u8 daPy_matAnm_c::m_eye_move_flg;
 u8 daPy_matAnm_c::m_morf_frame;
 
-#include "d/actor/d_a_player_particle.inc"
+#include "ww/tww/src/d_a_player_particle.inc"
 
-#include "d/actor/d_a_player_dproc.inc"
+#include "ww/tww/src/d_a_player_dproc.inc"
 
-#include "d/actor/d_a_player_ladder.inc"
+#include "ww/tww/src/d_a_player_ladder.inc"
 
-#include "d/actor/d_a_player_hang.inc"
+#include "ww/tww/src/d_a_player_hang.inc"
 
-#include "d/actor/d_a_player_climb.inc"
+#include "ww/tww/src/d_a_player_climb.inc"
 
-#include "d/actor/d_a_player_whide.inc"
+#include "ww/tww/src/d_a_player_whide.inc"
 
-#include "d/actor/d_a_player_crawl.inc"
+#include "ww/tww/src/d_a_player_crawl.inc"
 
-#include "d/actor/d_a_player_grab.inc"
+#include "ww/tww/src/d_a_player_grab.inc"
 
-#include "d/actor/d_a_player_swim.inc"
+#include "ww/tww/src/d_a_player_swim.inc"
 
-#include "d/actor/d_a_player_battle.inc"
+#include "ww/tww/src/d_a_player_battle.inc"
 
-#include "d/actor/d_a_player_ship.inc"
+#include "ww/tww/src/d_a_player_ship.inc"
 
-#include "d/actor/d_a_player_rope.inc"
+#include "ww/tww/src/d_a_player_rope.inc"
 
-#include "d/actor/d_a_player_boomerang.inc"
+#include "ww/tww/src/d_a_player_boomerang.inc"
 
-#include "d/actor/d_a_player_bow.inc"
+#include "ww/tww/src/d_a_player_bow.inc"
 
-#include "d/actor/d_a_player_hook.inc"
+#include "ww/tww/src/d_a_player_hook.inc"
 
-#include "d/actor/d_a_player_fan.inc"
+#include "ww/tww/src/d_a_player_fan.inc"
 
-#include "d/actor/d_a_player_tact.inc"
+#include "ww/tww/src/d_a_player_tact.inc"
 
-#include "d/actor/d_a_player_vomit.inc"
+#include "ww/tww/src/d_a_player_vomit.inc"
 
-#include "d/actor/d_a_player_hammer.inc"
+#include "ww/tww/src/d_a_player_hammer.inc"
 
-#include "d/actor/d_a_player_pushpull.inc"
+#include "ww/tww/src/d_a_player_pushpull.inc"
 
-#include "d/actor/d_a_player_bottle.inc"
+#include "ww/tww/src/d_a_player_bottle.inc"
 
-#include "d/actor/d_a_player_weapon.inc"
+#include "ww/tww/src/d_a_player_weapon.inc"
 
-#include "d/actor/d_a_player_food.inc"
+#include "ww/tww/src/d_a_player_food.inc"
 
-#include "d/actor/d_a_player_sword.inc"
+#include "ww/tww/src/d_a_player_sword.inc"
 
-#include "d/actor/d_a_player_HIO.inc"
+#include "ww/tww/src/d_a_player_HIO.inc"
 
 /* 80102E8C-80102EAC       .text daPy_createHeap__FP10fopAc_ac_c */
 static BOOL daPy_createHeap(fopAc_ac_c* i_this) {

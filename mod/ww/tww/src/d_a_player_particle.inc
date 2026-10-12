@@ -10,17 +10,17 @@
  * based on the original names of the functions it contains.
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_player_main_data.h"
-#include "d/actor/d_a_player_HIO.h"
-#include "d/actor/d_a_sea.h"
-#include "d/actor/d_a_ship.h"
-#include "f_op/f_op_kankyo_mng.h"
-#include "m_Do/m_Do_lib.h"
-#include "SSystem/SComponent/c_math.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_player_main_data.h"
+#include "ww/tww/include/d_a_player_HIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_sea.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ship.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_kankyo_mng.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_lib.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_math.h"
 
-#include "assets/l_sightDL__d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_sightDL__d_a_player_main.h"
 
 /* 8012901C-80129034       .text setup__24daPy_swimTailEcallBack_cFP14JPABaseEmitterPC4cXyzPC5csXyzSc */
 void daPy_swimTailEcallBack_c::setup(JPABaseEmitter* emitter, const cXyz* pos, const csXyz* angle, s8) {
