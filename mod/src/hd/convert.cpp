@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 16;
+constexpr int kConverterVersion = 17;
 
 struct Sources {
     bfres::File link;
@@ -193,10 +193,9 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         } else if (starts_with(mat.name, "mayu")) {
             jm.kind = j3d::MatKind::BrowMask;
             jm.albedo = tex(a0, true);
-        } else if (mat.name == "face" || mat.name == "mouth") {
-            jm.albedo = tex(a0, false);
-            jm.kind = j3d::MatKind::Face;
         } else {
+            // Face and mouth too: Wind Waker cel-shades the face like the rest of him (without the
+            // shadow band the pale face texture showed at full brightness and read as glowing).
             // HD's render state marks every body material opaque: no alpha test.
             jm.albedo = tex(a0, false);
             jm.ramp = ramp_tex();
