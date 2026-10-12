@@ -172,6 +172,15 @@ bool ww_body_create(daAlink_c* alink) {
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     mods::log::info("WW Link body ready at ({:.1f}, {:.1f}, {:.1f})", b->current.pos.x, b->current.pos.y, b->current.pos.z);
     ::zm::dev("WW Link body ready in {:.0f} ms at ({:.1f}, {:.1f}, {:.1f})", ms, b->current.pos.x, b->current.pos.y, b->current.pos.z);
+    // Lab only (ZM_DEV_DUMMY=1): TP's training scarecrow (Npc_Kakashi type 2, never deletes itself)
+    // in front of him, a Z-target for practising sword combos.
+    if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
+        cXyz pos(b->current.pos.x + 250.0f * cM_ssin(b->shape_angle.y), b->current.pos.y,
+            b->current.pos.z + 250.0f * cM_scos(b->shape_angle.y));
+        csXyz ang(0, s16(b->shape_angle.y + 0x8000), 0);
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_NPC_KAKASHI_e, 0xFFFFFF02, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+        ::zm::dev("lab: training dummy spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+    }
     return true;
 }
 
