@@ -115,6 +115,17 @@ inline u8 zm_tp_button_status(u8 wwStatus) {
     }
     return BUTTON_STATUS_NONE;
 }
+// WW's code also reads the labels back and compares them with its own values (the A-button roll
+// checks for dActStts_ATTACK_e, talking for SPEAK...): reads map TP -> WW through the same rows.
+inline u8 zm_ww_button_status(u8 tpStatus) {
+    for (const auto* row : zm::sheets::kButtonsAll) {
+        if (u8(row->tp_status_enum) == tpStatus) return u8(row->ww_value_enum);
+    }
+    return dActStts_BLANK_e;
+}
+inline u8 dComIfGp_getDoStatus() { return zm_ww_button_status(::dComIfGp_getDoStatus()); }
+inline u8 dComIfGp_getRStatus() { return zm_ww_button_status(::dComIfGp_getRStatus()); }
+inline u8 dComIfGp_getAStatus() { return zm_ww_button_status(::dComIfGp_getAStatus()); }
 inline void dComIfGp_setDoStatus(u8 s) { ::dComIfGp_setDoStatus(zm_tp_button_status(s), 0); }
 inline void dComIfGp_setRStatus(u8 s) { ::dComIfGp_setRStatus(zm_tp_button_status(s), 0); }
 inline void dComIfGp_setAStatus(u8 s) { ::dComIfGp_setAStatus(zm_tp_button_status(s), 0); }

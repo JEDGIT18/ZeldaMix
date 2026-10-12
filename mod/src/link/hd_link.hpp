@@ -37,7 +37,8 @@ public:
     // Draws him (replaces daAlink_c::draw).
     void draw(daAlink_c* link);
     // Draws a model built on this model data (WW Link's own body instance), lit like draw().
-    void draw_model(daAlink_c* link, J3DModel* model);
+    // update: recalculate the model's matrices first (else draw the ones already set).
+    void draw_model(daAlink_c* link, J3DModel* model, bool update = true);
 
     // cl's model data, set up for TP (eye lift callbacks, base eye variants); shared with tww's body.
     J3DModelData* model_data() const { return mClData; }

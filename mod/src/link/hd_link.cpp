@@ -215,7 +215,7 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
 
 void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 
-void HdLink::draw_model(daAlink_c* link, J3DModel* model) {
+void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
     g_env_light.settingTevStruct(10, &link->current.pos, &link->tevStr);
@@ -238,7 +238,13 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model) {
         ::zm::dev("HD Link light: amb ({},{},{}) light0 ({},{},{}) type {}", amb.r, amb.g, amb.b, lc.r, lc.g, lc.b,
             link->tevStr.Type);
     }
-    mDoExt_modelUpdateDL(model);
+    if (update) {
+        mDoExt_modelUpdateDL(model);
+    } else {
+        // WW set some joint matrices directly (setDrawHandModel); bring the view matrices up to them
+        model->viewCalc();
+        mDoExt_modelEntryDL(model);
+    }
 }
 
 }  // namespace zm

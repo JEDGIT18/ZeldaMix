@@ -235,26 +235,31 @@ J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
 // The models WW's daPy_lk_c::draw draws besides cl, with its conditions (the eye/brow handling is
 // HdLink's). Call before drawing cl: setDrawHandModel hides cl's open hands while the hands model
 // shows the grip WW's code chose.
-int ww_body_draw_list(J3DModel** out, int max) {
+int ww_body_draw_list(J3DModel** out, bool* update, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b) return 0;
     int n = 0;
-    auto add = [&](J3DModel* m) {
-        if (m && n < max) out[n++] = m;
+    // update: WW's updateDLSetLight (recalculate), else entryDLSetLight (draw the matrices WW set,
+    // e.g. the hands model's, which setDrawHandModel copies from cl's hand joints)
+    auto add = [&](J3DModel* m, bool upd = false) {
+        if (m && n < max) {
+            update[n] = upd;
+            out[n++] = m;
+        }
     };
     b->setDrawHandModel();
     add(b->mpHandsModel);
-    if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel);
+    if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);
     if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);
     if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw()) add(b->mpEquippedShieldModel);
     if (b->mpEquipItemModel && !b->checkDemoSwordNoDraw(0) &&
         (!b->checkBowItem(b->mEquipItem) || !b->checkPlayerGuard()))
     {
         add(b->mpEquipItemModel);
-        if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1);
+        if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1, true);
     }
     if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e || b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {
-        add(b->mpSwordTipStabModel);
+        add(b->mpSwordTipStabModel, true);
     }
     return n;
 }
