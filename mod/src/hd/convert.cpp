@@ -19,7 +19,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 26;
+constexpr int kConverterVersion = 28;
 
 struct Sources {
     bfres::File link;
@@ -227,6 +227,14 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
                 jm.texMtx.push_back({v[1], v[2], v[3], v[4], v[5]});
             }
             if (mat.textures.size() > 1 && jm.texMtx.size() > 1) jm.albedo2 = tex(mat.textures[1], false);
+            // HD sampler wrap (GX2 clamp: 0 wrap, 1 mirror, 2+ clamp) -> GX (0 clamp, 1 repeat, 2 mirror)
+            auto gx_wrap = [](uint32_t c) -> uint8_t { return c == 0 ? 1 : c == 1 ? 2 : 0; };
+            for (size_t k = 0; k < mat.samplerRegs.size() && k < 2; k++) {
+                const int ti = k == 0 ? jm.albedo : jm.albedo2;
+                if (ti < 0) continue;
+                out.textures[size_t(ti)].wrapS = gx_wrap(mat.samplerRegs[k][0] & 7);
+                out.textures[size_t(ti)].wrapT = gx_wrap((mat.samplerRegs[k][0] >> 3) & 7);
+            }
 } else {
             // Face and mouth too: Wind Waker cel-shades the face like the rest of him (without the
             // shadow band the pale face texture showed at full brightness and read as glowing).

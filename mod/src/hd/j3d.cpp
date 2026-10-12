@@ -739,7 +739,7 @@ MatDesc describe(const Material& mat) {
         d.c0 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), c8(mat.tev0[3])};
         d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), c8(mat.tev1[3])};
         for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
-        d.blend = {1, 4, 1, 3};          // BLEND, SRCALPHA, ONE
+        d.blend = {1, 4, 5, 3};          // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
         d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
         d.zCompLoc = 1;
         d.cull = 0;
