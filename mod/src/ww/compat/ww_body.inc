@@ -201,6 +201,14 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCurProc), g_body->current.pos.y, int(g_body->mFrontWallType), g_body->speedF);
         s_lastProc = int(g_body->mCurProc);
     }
+    static int s_lastCut = 0;
+    if (int(g_body->m34C4) != s_lastCut) {
+        // dev: sword combo count (WW adds 2 when hit 2 or 3 connects) and which AT collider hit
+        ::zm::dev("WW Link cut count {} -> {} proc {} at hit {}{}{}", s_lastCut, int(g_body->m34C4),
+            int(g_body->mCurProc), int(g_body->mAtCps[0].ChkAtHit() != 0), int(g_body->mAtCps[1].ChkAtHit() != 0),
+            int(g_body->mAtCps[2].ChkAtHit() != 0));
+        s_lastCut = int(g_body->m34C4);
+    }
     static int s_tick = 0;
     if (g_body->speedF > 0.5f && s_tick++ % 10 == 0) {
         // dev: compare with Wind Waker (run speed, stride rate)

@@ -157,7 +157,16 @@ def cmd_find(root, pattern):
                 print("skip %s: %s" % (p, ex), file=sys.stderr)
 
 
+def refuse_repo_path(path):
+    """Extracted game files never go inside this repository."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    full = os.path.abspath(path)
+    if os.path.commonpath([repo, full]) == repo:
+        sys.exit("refusing to write game files inside the repository: %s" % full)
+
+
 def cmd_get(spec, out):
+    refuse_repo_path(out)
     blob = resolve(spec)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "wb") as f:
@@ -167,6 +176,7 @@ def cmd_get(spec, out):
 
 def cmd_unpack(spec, outdir):
     """Extracts every file of an archive (recursing into nested archives) under outdir."""
+    refuse_repo_path(outdir)
     blob = resolve(spec)
     n = 0
     for name, b in entries(blob):
