@@ -1,6 +1,6 @@
 {
   "sheet": "stages",
-  "about": "Build order the player chose: model, movement, sword, shield, items. Handoff to TP runs from the first stage on.",
+  "about": "Build order the player chose: model, movement, sword, shield, items, magic, magic items, parry. Handoff to TP runs from the first stage on.",
   "columns": ["id", "priority", "goal", "done_when", "status"],
   "rows": [
     {"id": "handoff", "priority": 0, "goal": "TP's own code runs Link for wolf form, Epona, TP-only items and TP events; WW Link comes back when they end", "done_when": "transform to wolf and back, mount and dismount Epona, open a door: no crash, WW Link resumes", "status": "planned"},
@@ -8,7 +8,9 @@
     {"id": "movement", "priority": 2, "goal": "tww's player code moves him: walk, run, turn, roll, jump, fall, land, crouch, sidestep, backflip, climb, hang, ladder, crawl, swim", "done_when": "each move row in moves.json triggered in game and compared with the WWHD reference port", "status": "verified"},
     {"id": "sword", "priority": 3, "goal": "his sword moves (combos, directional slashes, thrust, spin and charged spin, jump attack, finishers) play 1:1 with his WW animations, effects and colors, and hit TP enemies", "done_when": "each sword move row matches the WWHD reference side by side and a Bokoblin takes damage from it", "status": "built"},
     {"id": "shield", "priority": 4, "goal": "his shield guard, crouch defense and guard reactions block TP attacks", "done_when": "a Bokoblin's attack is blocked while guarding", "status": "planned"},
-    {"id": "items", "priority": 5, "goal": "his items where TP has a match: boomerang, bow, hookshot, grappling hook, bombs, Deku Leaf", "done_when": "each item row used in game", "status": "planned"},
-    {"id": "parry", "priority": 6, "goal": "his parry attacks against TP enemies: TP enemies get WW-style parry windows (fopEn_enemy_c::setBtAttackData) so the A prompt flashes during their attacks", "done_when": "a Bokoblin attack shows the parry prompt and A performs the parry jump/roll", "status": "planned"}
+    {"id": "items", "priority": 5, "goal": "his items where TP has a match and no magic is needed: boomerang, bow (normal arrows), hookshot, grappling hook, bombs", "done_when": "each item row used in game", "status": "planned"},
+    {"id": "magic", "priority": 6, "goal": "a WW magic meter for WW Link: TP's unused save magic fields (mMaxMagic/mMagic) and its dormant HUD magic meter, a way to refill it in TP (drops or regen), and his magic-gated sword effects (charged spin sparks need magic + spin learned)", "done_when": "the meter shows and drains/refills in game; the charged spin shows its sparks like the WWHD reference", "status": "planned"},
+    {"id": "magic_items", "priority": 7, "goal": "his items that use magic: Deku Leaf, fire and ice arrows, light arrows, Magic Armor, Hurricane Spin", "done_when": "each spends magic and plays like the WWHD reference side by side", "status": "planned"},
+    {"id": "parry", "priority": 8, "goal": "his parry attacks against TP enemies: TP enemies get WW-style parry windows (fopEn_enemy_c::setBtAttackData) so the A prompt flashes during their attacks", "done_when": "a Bokoblin attack shows the parry prompt and A performs the parry jump/roll", "status": "planned"}
   ]
 }
