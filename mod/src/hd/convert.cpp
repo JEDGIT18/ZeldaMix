@@ -20,7 +20,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 32;
+constexpr int kConverterVersion = 33;
 
 struct Sources {
     bfres::File link;
@@ -390,6 +390,60 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) 
     return std::move(w.buf);
 }
 
+// Wind Waker's sound waves (JAudio v1, Wind Waker HD keeps them as on GameCube): JaiInit.aaf lists the wave
+// systems (WSYS, chunk type 3); each names its .aw archive and every wave's format, base key, rate and byte
+// range. Writes one wave as "ZMWV": format, base key, rate, sample count, loop points, then the raw samples
+// (ADPCM4 is the same format TP's audio engine plays).
+Bytes extract_ww_wave(const std::string& jaudioDir, uint32_t wsysId, uint16_t waveId) {
+    const Bytes aaf = read_file(jaudioDir + "/JaiInit.aaf");
+    const View v(aaf);
+    size_t pos = 0;
+    std::vector<uint32_t> wsys;
+    for (;;) {
+        const uint32_t type = v.u32(pos);
+        pos += 4;
+        if (type == 0) break;
+        if (type == 2 || type == 3) {
+            while (v.u32(pos) != 0) {
+                if (type == 3) wsys.push_back(v.u32(pos));
+                pos += 12;
+            }
+            pos += 4;
+        } else {
+            pos += 12;
+        }
+    }
+    for (const uint32_t off : wsys) {
+        if (v.u32(off) != 0x57535953 /* WSYS */ || v.u32(off + 8) != wsysId) continue;
+        const size_t winf = off + v.u32(off + 0x10), wbct = off + v.u32(off + 0x14);
+        const size_t arc = off + v.u32(winf + 8);  // Wind Waker: one archive per wave system
+        const std::string awName(reinterpret_cast<const char*>(aaf.data() + arc));
+        const size_t ctrl = off + v.u32(off + v.u32(wbct + 0xC) + 0xC);
+        const uint32_t count = v.u32(arc + 0x70);
+        for (uint32_t w = 0; w < count; w++) {
+            if (v.u16(off + v.u32(ctrl + 8 + 4 * w) + 2) != waveId) continue;
+            const size_t wv = off + v.u32(arc + 0x74 + 4 * w);
+            const uint32_t start = v.u32(wv + 8), length = v.u32(wv + 0xC);
+            const Bytes aw = read_file(jaudioDir + "/Banks/" + awName);
+            if (size_t(start) + length > aw.size()) throw FormatError("wave past the end of " + awName);
+            Writer out;
+            out.u32(0x5A4D5756);  // ZMWV
+            out.u8(v.u8(wv + 1));  // format
+            out.u8(v.u8(wv + 2));  // base key
+            out.u16(0);
+            out.u32(v.u32(wv + 4));  // sample rate (f32 bits)
+            out.u32(v.u32(wv + 0x1C));  // sample count
+            out.u32(v.u32(wv + 0x10));  // loop flag
+            out.u32(v.u32(wv + 0x14));  // loop start
+            out.u32(v.u32(wv + 0x18));  // loop end
+            out.u32(length);
+            out.bytes(aw.data() + start, length);
+            return std::move(out.buf);
+        }
+    }
+    throw FormatError("Wind Waker wave not found");
+}
+
 void write_manifest(const fs::path& out, const std::string& gameDir) {
     Writer w;
     const std::string text = "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) + "\nsource=" + gameDir + "\n";
@@ -562,6 +616,15 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and sound timings (*.bas)
         for (const auto& name : src.lkanm.embedded_names()) {
             write_file((out / "lkanm_ext" / name).string(), src.lkanm.embedded(name));
+        }
+        // Wind Waker's sound waves (prototype: the sword swing, JA_SE_LK_SW_KAZEKIRI_S -> LinkMotion wave 0x54)
+        try {
+            const std::string jaudio = (fs::path(gameDir) / "content" / "Cafe" / "US" / "AudioRes" / "JAudioRes").string();
+            write_file((out / "sound" / "81_0054.zmwv").string(), extract_ww_wave(jaudio, 0x81, 0x54));
+        } catch (const std::exception& e) {
+            Writer ew;
+            ew.str(e.what());
+            write_file((out / "sound" / "failed.txt").string(), ew.buf);
         }
         // Wind Waker's common particles (charge sparks, spin swirl, hit sparks, dust): common.jpc
         progress("Converting particles", 0.99f);
