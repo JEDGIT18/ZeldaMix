@@ -107,8 +107,12 @@ public:
                     JPABaseEmitter* e = l->getObject();
                     JGeometry::TVec3<f32> p;
                     e->getGlobalTranslation(p);
-                    ::zm::dev("  group {} emitter at ({:.0f},{:.0f},{:.0f}) particles {} alpha {} draw {}", g, p.x, p.y, p.z,
-                        e->getParticleList()->getNumLinks(), int(e->getGlobalAlpha()), int(e->isDraw()));
+                    GXColor gp, ge;
+                    e->getBasePrmColor(gp);
+                    e->getBaseEnvColor(ge);
+                    ::zm::dev("  group {} emitter at ({:.0f},{:.0f},{:.0f}) particles {} alpha {} draw {} gprm {},{},{} genv {},{},{}", g, p.x, p.y, p.z,
+                        e->getParticleList()->getNumLinks(), int(e->getGlobalAlpha()), int(e->isDraw()),
+                        gp.r, gp.g, gp.b, ge.r, ge.g, ge.b);
                     if (JSULink<JPABaseParticle>* pl = e->getParticleList()->getFirst()) {
                         JPABaseParticle* pt = pl->getObject();
                         JPADrawParams* dp = pt->getDrawParamPPtr();
