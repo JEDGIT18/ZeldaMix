@@ -254,6 +254,18 @@ bool ww_body_execute(daAlink_c* alink) {
     ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
     ww_hit_marks(g_body);  // last frame's hits (TP's collision runs after the actors)
     g_body->execute();
+    if (static const bool s_smoke = std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr; s_smoke) {
+        // dev: the spin's toon smoke every 15 frames, 80 units to his side (smoke draw debugging)
+        static int s_tick = 0;
+        if (s_tick++ % 15 == 0) {
+            static cXyz s_pos;
+            s_pos = g_body->current.pos;
+            s_pos.x += 80.0f * cM_ssin(s16(g_body->shape_angle.y + 0x4000));
+            s_pos.z += 80.0f * cM_scos(s16(g_body->shape_angle.y + 0x4000));
+            dComIfGp_particle_setToonP1(0x201F /* ID_AK_JT_ROUNDATTACKSMOKE */, &s_pos, NULL, NULL, 0xFF,
+                &g_body->mSmokeEcallBack, -1, NULL, NULL, NULL);
+        }
+    }
     ww_particles_calc();
     static int s_lastProc = -1;
     if (int(g_body->mCurProc) != s_lastProc) {
@@ -348,6 +360,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
         }
     };
     b->setDrawHandModel();
+    ww::ww_face_frame(b);  // eyes, brows, mouth (WW draw()'s face part)
     add(b->mpHandsModel);
     if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);
     if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);

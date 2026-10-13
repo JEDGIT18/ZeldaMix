@@ -392,14 +392,14 @@ void smokeEcallBack(JPABaseEmitter* emtr, dKy_tevstr_c* tevStr, s8, GXColor colo
         GXSetNumChans(1);
         if (tevStr == NULL) {
             GXColorS10 dif;
-            dif.r = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ r;
-            dif.g = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ g;
-            dif.b = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ b;
+            dif.r = ww_actor_c0(). /* [zeldamix] TP has none */ r;
+            dif.g = ww_actor_c0(). /* [zeldamix] TP has none */ g;
+            dif.b = ww_actor_c0(). /* [zeldamix] TP has none */ b;
             dif.a = 0xFF;
             GXColor amb;
-            amb.r = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ r;
-            amb.g = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ g;
-            amb.b = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ b;
+            amb.r = ww_actor_k0(). /* [zeldamix] TP has none */ r;
+            amb.g = ww_actor_k0(). /* [zeldamix] TP has none */ g;
+            amb.b = ww_actor_k0(). /* [zeldamix] TP has none */ b;
             amb.a = 0xFF;
             initiateLighting(dif, amb, color);
         } else {
@@ -431,7 +431,7 @@ void smokeEcallBack(JPABaseEmitter* emtr, dKy_tevstr_c* tevStr, s8, GXColor colo
 
 /* 8007BB44-8007BB80       .text draw__18dPa_smokeEcallBackFP14JPABaseEmitter */
 void dPa_smokeEcallBack::draw(JPABaseEmitter* emtr) {
-    (void)emtr; // [zeldamix] toon smoke draw: tww's dPa_smokePcallBack::draw is not decompiled
+    smokeEcallBack(emtr, mTevstr, field_0x14, mColor);
 }
 
 /* 8007BB80-8007BBD8       .text end__18dPa_smokeEcallBackFv */
@@ -465,7 +465,7 @@ void dPa_smokePcallBack::execute(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
 
 /* 8007BCB4-8007C380       .text draw__18dPa_smokePcallBackFP14JPABaseEmitterP15JPABaseParticle */
 void dPa_smokePcallBack::draw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
-    /* Nonmatching */
+    ww_smoke_particle_draw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc
 }
 
 /* 8007C380-8007C3B0       .text draw__22dPa_selectTexEcallBackFP14JPABaseEmitter */

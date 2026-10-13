@@ -79,6 +79,7 @@ namespace ww {
 #define dummy dummy_JPADraw
 #include "ww/tww/src/JParticle/JPADraw.cpp"
 #undef dummy
+#include "ww/compat/ww_smoke_draw.inc"  // dPa_smokePcallBack::draw, which tww never decompiled
 #define dummy dummy_d_particle
 #include "ww/tww/src/d_particle.cpp"
 #undef dummy

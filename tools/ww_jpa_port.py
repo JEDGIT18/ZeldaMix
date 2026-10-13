@@ -93,17 +93,19 @@ RULES = [
     ("src/d_particle.cpp", r"\bnew \((\w+), 0\) ", r"JKR_NEW_ARGS(\1, 0) ", "TP JKR new"),
     ("src/d_particle.cpp", r"(\w+)->mColorC0\b", r"\1->TevColor", "TP dKy_tevstr_c names"),
     ("src/d_particle.cpp", r"(\w+)->mColorK0\b", r"\1->TevKColor", "TP dKy_tevstr_c names"),
-    ("src/d_particle.cpp", r"g_env_light\.mActor(C0|K0)\.", "g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ ", "TP env light"),
+    # WW's actor toon colours (g_env_light.mActorC0/K0): TP has no counterpart (ww_smoke_draw.inc)
+    ("src/d_particle.cpp", r"g_env_light\.mActorC0\.", "ww_actor_c0(). /* [zeldamix] TP has none */ ", "TP env light"),
+    ("src/d_particle.cpp", r"g_env_light\.mActorK0\.", "ww_actor_k0(). /* [zeldamix] TP has none */ ", "TP env light"),
     ("src/d_particle.cpp", r"^(\s*)mModelControl = new dPa_modelControl_c\([^;]*\);",
      r"\1mModelControl = NULL; // [zeldamix] particle-spawned models (WW's Always.arc pot shards): not in TP", "no particle models"),
     ("src/d_particle.cpp", r"^(\s*)JUT_ASSERT\(VERSION_SELECT\(1329, 1329, 1332, 1333\), mModelControl != NULL\);", r"\1// [zeldamix] no particle models", "no particle models"),
     ("src/d_particle.cpp", r"^(\s*)mModelControl->~dPa_modelControl_c\(\);", r"\1// [zeldamix] no particle models", "no particle models"),
     # tww hasn't decompiled dPa_smokePcallBack::draw (the per-particle draw of WW's toon-lit smoke:
-    # position + normal + color + texcoord). smokeEcallBack sets up that vertex format for it, so with
-    # the draw missing JPA's own particle draw writes position + texcoord into it and the GX stream
-    # desyncs (crash). Until it's reimplemented, smoke draws through JPA's standard path.
-    ("src/d_particle.cpp", r"^(\s*)smokeEcallBack\(emtr, mTevstr, field_0x14, mColor\);",
-     r"\1(void)emtr; // [zeldamix] toon smoke draw: tww's dPa_smokePcallBack::draw is not decompiled", "smoke draw missing"),
+    # position + normal + color + texcoord, in the vertex format smokeEcallBack sets up). Without it
+    # JPA's own particle draw writes position + texcoord into that format and the GX stream desyncs
+    # (crash). ZeldaMix's own version: ww_smoke_particle_draw (mod/src/ww/compat/ww_smoke_draw.inc).
+    ("src/d_particle.cpp", r"(void dPa_smokePcallBack::draw\(JPABaseEmitter\* emtr, JPABaseParticle\* ptcl\) \{\r?\n)(\s*)/\* Nonmatching \*/",
+     r"\1\2ww_smoke_particle_draw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc", "smoke particle draw"),
     # TP's system heap has only a few KB free: WW's particle heap comes from TP's game heap instead
     ("src/d_particle.cpp", r"mHeap = mDoExt_createSolidHeapFromSystem\(0x16e800, 0\);", "mHeap = ::ww::ww_particle_heap(); // [zeldamix] TP's game heap", "TP system heap is tiny"),
     ("src/d_particle.cpp", r"(\*param_2 = )mDoDvdThd_toMainRam_c::create\(jpcName, JKRArchive::DEFAULT_MOUNT_DIRECTION, NULL\);",
