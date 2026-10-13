@@ -1,5 +1,7 @@
 // Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
+#include <cstdlib>
+
 #include "mod.hpp"
 
 #include "link/hd_link.hpp"
@@ -21,6 +23,7 @@ void ww_body_follow(daAlink_c* alink);
 J3DModel* ww_body_model();
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
 void ww_body_draw_effects();
+void ww_lab_setup(daAlink_c* alink);
 
 namespace {
 
@@ -33,6 +36,9 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
     if (dComIfGp_event_runCheck()) return "event";
+    // Lab only: TP Link in the same lab setup, for side-by-side comparisons
+    static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    if (s_tpLink) return "lab: TP Link";
     return nullptr;
 }
 
@@ -45,6 +51,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     dump_tp_link_materials(link);
     int result = 1;
     g_wwRanThisFrame = false;
+    ww_lab_setup(link);
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
     static int s_heapTick = 0;

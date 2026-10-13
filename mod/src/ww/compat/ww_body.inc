@@ -127,18 +127,15 @@ void ww_particles_calc();
 void ww_particles_queue(cXyz sortPos);
 void ww_particles_clear();
 
-bool ww_body_create(daAlink_c* alink) {
-    // A new daAlink_c (scene or room change) gets a new body, as WW creates Link per scene.
-    if (g_owner != fopAcM_GetID(alink)) {
-        ww_body_destroy();
-        g_owner = fopAcM_GetID(alink);
-    }
-    if (g_body) return true;
-    if (g_bodyFailed) return false;
-    // Lab only (scripts set ZM_DEV_EQUIP): the lab boots into a stage on an empty save, so give TP's
-    // Link a sword and shield for WW Link's equipment mapping (sheets/equipment.json). 1 = Ordon Sword
-    // and Shield (WW Hero's Sword/Shield), 2 = Light Sword and Hylian Shield (WW full-power Master
-    // Sword / Mirror Shield, as in the player's HD save).
+// Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save. Runs once per daAlink,
+// whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
+void ww_lab_setup(daAlink_c* alink) {
+    static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
+    if (s_done == fopAcM_GetID(alink)) return;
+    s_done = fopAcM_GetID(alink);
+    // A sword and shield (sheets/equipment.json maps them for WW Link). 1 = Ordon Sword and Shield
+    // (WW Hero's Sword/Shield), 2 = Light Sword and Hylian Shield (WW full-power Master Sword / Mirror
+    // Shield, as in the player's HD save).
     if (const char* dev = std::getenv("ZM_DEV_EQUIP"); dev && *dev == '1') {
         ::dComIfGs_setSelectEquipSword(::dItemNo_SWORD_e);
         ::dComIfGs_setSelectEquipShield(::dItemNo_SHIELD_e);
@@ -148,6 +145,25 @@ bool ww_body_create(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
         ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
+    // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
+    // Link, a Z-target for practising sword combos.
+    if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
+        cXyz pos(alink->current.pos.x + 250.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
+            alink->current.pos.z + 250.0f * cM_scos(alink->shape_angle.y));
+        csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_NPC_KAKASHI_e, 0xFFFFFF02, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+        ::zm::dev("lab: training dummy spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+    }
+}
+
+bool ww_body_create(daAlink_c* alink) {
+    // A new daAlink_c (scene or room change) gets a new body, as WW creates Link per scene.
+    if (g_owner != fopAcM_GetID(alink)) {
+        ww_body_destroy();
+        g_owner = fopAcM_GetID(alink);
+    }
+    if (g_body) return true;
+    if (g_bodyFailed) return false;
     const size_t size = sizeof(ww::daPy_lk_c);
     // In HD Link's heap: TP's system heap has only a few KB to spare (menus need them).
     if (!g_hdLink.heap()) return false;
@@ -168,6 +184,9 @@ bool ww_body_create(daAlink_c* alink) {
     mods::log::info("WW Link body: {} bytes, initializing", size);
     const auto t0 = std::chrono::steady_clock::now();
     b->playerInit();
+    // His colliders belong to TP's Link: TP reports hits by process ID (dCcD_GObjInf::ChkTgHit drops a
+    // hit whose attacker it can't find), and the WW body isn't a TP process. Enemies then see the player.
+    b->mStts.Init(120, 0xFF, alink);
     if (!b->mpCLModel) {
         mods::log::error("WW Link body: model did not load");
         g_bodyFailed = true;
@@ -182,15 +201,6 @@ bool ww_body_create(daAlink_c* alink) {
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     mods::log::info("WW Link body ready at ({:.1f}, {:.1f}, {:.1f})", b->current.pos.x, b->current.pos.y, b->current.pos.z);
     ::zm::dev("WW Link body ready in {:.0f} ms at ({:.1f}, {:.1f}, {:.1f})", ms, b->current.pos.x, b->current.pos.y, b->current.pos.z);
-    // Lab only (ZM_DEV_DUMMY=1): TP's training scarecrow (Npc_Kakashi type 2, never deletes itself)
-    // in front of him, a Z-target for practising sword combos.
-    if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
-        cXyz pos(b->current.pos.x + 250.0f * cM_ssin(b->shape_angle.y), b->current.pos.y,
-            b->current.pos.z + 250.0f * cM_scos(b->shape_angle.y));
-        csXyz ang(0, s16(b->shape_angle.y + 0x8000), 0);
-        const fpc_ProcID id = ::fopAcM_create(fpcNm_NPC_KAKASHI_e, 0xFFFFFF02, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-        ::zm::dev("lab: training dummy spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
-    }
     return true;
 }
 
@@ -220,6 +230,16 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCurProc), int(g_body->mAtCps[0].ChkAtHit() != 0), int(g_body->mAtCps[1].ChkAtHit() != 0),
             int(g_body->mAtCps[2].ChkAtHit() != 0));
         s_lastCut = int(g_body->m34C4);
+    }
+    // dev: what his sword hits (actor profile), and the AT collider's owner as TP sees it
+    for (int i = 0; i < 3; i++) {
+        dCcD_Cps& at = g_body->mAtCps[i];
+        if (at.ChkAtHit()) {
+            fopAc_ac_c* hit = at.GetAtHitAc();
+            ::zm::dev("WW sword AT{} hit actor {} profile {} type {:#x} atOwner {} (body {}, alink {})", i,
+                (const void*)hit, hit ? int(fopAcM_GetProfName(hit)) : -1, at.GetAtType(),
+                (const void*)at.GetAc(), (const void*)g_body, (const void*)alink);
+        }
     }
     static int s_tick = 0;
     if (g_body->speedF > 0.5f && s_tick++ % 10 == 0) {
