@@ -20,7 +20,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 29;
+constexpr int kConverterVersion = 30;
 
 struct Sources {
     bfres::File link;
@@ -314,40 +314,40 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a, const bfres::Skeleton& skel) 
 // embedded files, unchanged except that every TEX1 block is cut down to its 0x20-byte header (name
 // only; the size field still gives the GameCube size). The textures are the bfres's FTEX of the same
 // name. Rebuilds each TEX1 with a GameCube texture (BTI) so WW's own JPA1 loader reads it as is.
-// Wrap modes lived in the stripped BTI headers: repeat for textures an emitter scrolls or tiles,
-// clamp otherwise.
+// Wrap modes lived in the stripped BTI headers. Per axis: repeat where an emitter scrolls (or
+// scroll-rotates) or tiles the texture along it, clamp otherwise. A static texture scale alone means
+// clamp: the spin swirl's stripes scale 2x across the ribbon and must show one band, not two.
 Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) {
     const View v(jpc);
     if (jpc.size() < 0x20 || v.u32(0) != 0x4A504143 /* JPAC */ || v.u32(4) != 0x312D3030 /* 1-00 */) {
         throw FormatError("not a JPAC1-00 particle file");
     }
     const uint16_t emitterCount = v.u16(8), textureCount = v.u16(0xA);
-    std::vector<bool> repeat(textureCount, false);
+    std::vector<bool> repeatS(textureCount, false), repeatT(textureCount, false);
     size_t off = 0x20;
     for (uint16_t e = 0; e < emitterCount; e++) {
         if (v.u32(off) != 0x4A454646 /* JEFF */) throw FormatError("particle file: bad emitter block");
         const uint32_t blocks = v.u32(off + 0xC);
         size_t b = off + 0x20;
-        bool tiles = false;
+        bool tilesS = false, tilesT = false;
         std::vector<uint16_t> texIdx;
         for (uint32_t i = 0; i < blocks; i++) {
             const uint32_t magic = v.u32(b), size = v.u32(b + 4);
             if (magic == 0x42535031 /* BSP1 */) {
                 const size_t d = b + 0xC;  // JPABaseShapeData
-                const bool scroll = (v.u32(d) & 0x1000000) != 0;
-                const bool tiling = v.f32(d + 0x28) != 1.0f || v.f32(d + 0x2C) != 1.0f;
-                const bool offset = v.f32(d + 0x30) != 0.0f || v.f32(d + 0x34) != 0.0f || v.f32(d + 0x38) != 1.0f ||
-                                    v.f32(d + 0x3C) != 1.0f;
-                tiles = scroll || tiling || offset;
+                const bool scroll = (v.u32(d) & 0x1000000) != 0;  // texture scroll animation on
+                const bool rotates = scroll && v.f32(d + 0x50) != 0.0f;
+                tilesS = v.f32(d + 0x28) != 1.0f || rotates || (scroll && (v.f32(d + 0x40) != 0.0f || v.f32(d + 0x48) != 0.0f));
+                tilesT = v.f32(d + 0x2C) != 1.0f || rotates || (scroll && (v.f32(d + 0x44) != 0.0f || v.f32(d + 0x4C) != 0.0f));
             } else if (magic == 0x54444231 /* TDB1 */) {
                 for (size_t p = b + 0xC; p + 2 <= b + size; p += 2) texIdx.push_back(v.u16(p));
             }
             b += size;
         }
-        if (tiles) {
-            for (uint16_t t : texIdx) {
-                if (t < textureCount) repeat[t] = true;
-            }
+        for (uint16_t t : texIdx) {
+            if (t >= textureCount) continue;
+            if (tilesS) repeatS[t] = true;
+            if (tilesT) repeatT[t] = true;
         }
         off = b;
     }
@@ -369,7 +369,8 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) 
             tex.alpha = true;
             tex.data.assign(8 * 8 * 2, 0);
         }
-        tex.wrapS = tex.wrapT = repeat[t] ? 1 : 0;
+        tex.wrapS = repeatS[t] ? 1 : 0;
+        tex.wrapT = repeatT[t] ? 1 : 0;
         const Bytes bti = j3d::write_bti(tex);
         Writer blk;
         blk.u32(0x54455831);
