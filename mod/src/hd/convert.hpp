@@ -26,5 +26,6 @@ bool cache_is_current(const std::string& out_dir);
 Bytes conv_fmdl_to_bdl(const std::string& game_dir, const std::string& model);
 Bytes conv_ftex_to_bti(const std::string& game_dir, const std::string& texture);
 Bytes conv_fska_to_bck(const std::string& game_dir, const std::string& anim);
+Bytes conv_ftxp_to_btp(const std::string& game_dir, const std::string& anim);
 
 }  // namespace hd

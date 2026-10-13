@@ -96,6 +96,22 @@ Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel) {
     return out;
 }
 
+// IA4: 8x4 blocks, one byte per texel, alpha in the high nibble (rounded to 4 bits).
+Bytes encode_ia4(const Bytes& rgba, uint32_t w, uint32_t h, int intensityChannel, int alphaChannel) {
+    Bytes out;
+    auto q4 = [](uint8_t v) { return uint8_t((v * 15 + 127) / 255); };
+    for (uint32_t ty = 0; ty < h; ty += 4) {
+        for (uint32_t tx = 0; tx < w; tx += 8) {
+            for (int i = 0; i < 32; i++) {
+                const uint32_t x = tx + (i & 7), y = ty + (i >> 3);
+                const uint8_t* p = (x < w && y < h) ? &rgba[(size_t(y) * w + x) * 4] : nullptr;
+                out.push_back(p ? uint8_t(q4(p[alphaChannel]) << 4 | q4(p[intensityChannel])) : 0);
+            }
+        }
+    }
+    return out;
+}
+
 Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h, int intensityChannel, int alphaChannel) {
     Bytes out;
     for (uint32_t ty = 0; ty < h; ty += 4) {
@@ -693,9 +709,10 @@ MatDesc describe(const Material& mat) {
         d.ksel = {{0x00, 0x00}, {0x0C, 0x1C}};
         break;
     case MatKind::EyeMask:
-        // map 0 = mask (R: eye white, G: outline), map 1 = pupil (alpha), pupil through tex matrix 0
-        d.texgens = {{1, 4, 60}, {1, 4, 30}};
-        d.texMtxs = {{1, 1, 0, 0, 0, 0}};
+        // map 0 = mask (I: outline, A: eye shape), map 1 = pupil (alpha), pupil through tex matrix 1
+        // as in HD (the eye-direction btks animate texmtx1; slot 0 stays an unused identity)
+        d.texgens = {{1, 4, 60}, {1, 4, 33}};
+        d.texMtxs = {{1, 1, 0, 0, 0, 0}, {1, 1, 0, 0, 0, 0}};
         d.texNo = {mat.albedo, mat.pupil};
         d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {
@@ -763,7 +780,9 @@ MatDesc describe(const Material& mat) {
             stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
         d.ksel = {{0x0D, 0x00}, {0x00, 0x00}};
-        d.k1 = {0xB0, 0x78, 0x20, 0xFF};  // brow color (golden brown, as in Wind Waker HD)
+        // Brow color: black. HD's brow masks carry only G (the shape) and no R (no inner "white"),
+        // so its eye/brow shader draws the whole brow in the eye-outline color.
+        d.k1 = {0x00, 0x00, 0x00, 0xFF};
         d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.zCompLoc = 0;
         d.cull = 0;
@@ -1377,6 +1396,51 @@ Bytes write_bpk(const ColorAnim& a) {
         w.put32(offs + 0x0C + 4 * c, uint32_t(s.rel()));
         for (int16_t v : vals[c]) w.s16(v);
     }
+    w.align_j3d(32);
+    s.end();
+    w.put32(8, uint32_t(w.buf.size()));
+    return std::move(w.buf);
+}
+
+// J3D1btp1 / TPT1 (J3DAnmTexPatternFullData): table of (frame count, value offset, texture slot) per
+// material, u16 TEX1 indices, material IDs (filled in by searchUpdateMaterialID), material names.
+Bytes write_btp(const TexPatternAnim& a) {
+    std::vector<uint16_t> values;
+    std::vector<uint16_t> offsets;
+    for (const auto& t : a.tracks) {
+        offsets.push_back(uint16_t(values.size()));
+        values.insert(values.end(), t.texture.begin(), t.texture.end());
+    }
+    Writer w;
+    write_header(w, "J3D1btp1");
+    Section s(w, "TPT1");
+    w.u8(a.loop ? 2 : 0);
+    w.u8(0xFF);
+    w.s16(int16_t(a.frameCount));
+    w.u16(uint16_t(a.tracks.size()));
+    w.u16(uint16_t(values.size()));
+    const size_t offs = w.pos();  // 0x10
+    for (int i = 0; i < 4; i++) w.u32(0);  // table, values, material IDs, names
+    w.align_j3d(4);
+    w.put32(offs + 0x00, uint32_t(s.rel()));
+    for (size_t i = 0; i < a.tracks.size(); i++) {
+        w.u16(uint16_t(a.tracks[i].texture.size()));
+        w.u16(offsets[i]);
+        w.u8(uint8_t(a.tracks[i].texMap));
+        w.u8(0xFF);
+        w.u16(0xFFFF);
+    }
+    w.align_j3d(4);
+    w.put32(offs + 0x04, uint32_t(s.rel()));
+    for (uint16_t v : values) w.u16(v);
+    w.align_j3d(4);
+    w.put32(offs + 0x08, uint32_t(s.rel()));
+    for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+    w.align_j3d(4);
+    w.put32(offs + 0x0C, uint32_t(s.rel()));
+    std::vector<std::string> names;
+    for (const auto& t : a.tracks) names.push_back(t.material);
+    write_names(w, names);
     w.align_j3d(32);
     s.end();
     w.put32(8, uint32_t(w.buf.size()));

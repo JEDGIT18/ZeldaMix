@@ -129,7 +129,7 @@ void* ww_res_get(const char* arc, int idx) {
             if (u8* data = load("link_anims/" + name + ".bck")) res = J3DAnmLoaderDataBase::load(data);
         } else if (type == "bti") {
             res = load("bti/" + name + ".bti");
-        } else if ((type == "brk" || type == "bpk" || type == "btk") && !mat_anim_path(name, type).empty()) {
+        } else if ((type == "brk" || type == "bpk" || type == "btk" || type == "btp") && !mat_anim_path(name, type).empty()) {
             if (u8* data = load(mat_anim_path(name, type))) res = J3DAnmLoaderDataBase::load(data);
         } else if (type == "brk") {
             res = empty_anim<J3DAnmTevRegKey>();  // no converted animation
@@ -158,7 +158,7 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
     const bool isPos = e && std::strcmp(e->type, "pos") == 0;  // sword swing path (sword blur)
     const bool isMat = e && (std::strcmp(e->type, "brk") == 0 || std::strcmp(e->type, "bpk") == 0 ||
-                             std::strcmp(e->type, "btk") == 0);
+                             std::strcmp(e->type, "btk") == 0 || std::strcmp(e->type, "btp") == 0);
     const std::string matPath = isMat ? mat_anim_path(e->name, e->type) : std::string();
     if (!e || (!isPos && !(isMat && !matPath.empty()) && std::strcmp(e->type, "bck") != 0)) {
         dev("anim read idx {:#x}: {} not loaded", idx, e ? e->type : "unknown index");
@@ -214,7 +214,10 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
             std::swap(w[i + 1], w[i + 2]);
         }
     }
-    dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n, bufSize, got ? "ok" : "TOO BIG");
+    if ((std::strcmp(e->type, "btp") && std::strcmp(e->type, "btk")) || !got) {
+        // (face btp/btk reads come with every expression change and glance: only failures)
+        dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n, bufSize, got ? "ok" : "TOO BIG");
+    }
     std::fclose(f);
     return got;
 }

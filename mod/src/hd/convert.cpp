@@ -9,6 +9,7 @@
 #include "hd/skin.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
@@ -20,7 +21,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 34;
+constexpr int kConverterVersion = 35;  // v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -96,22 +97,24 @@ j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
 }
 
 // HD eye/brow masks (BC5): G = the whole shape, R = the eye white inside it, so G - R is the
-// dark outline. -> RGBA8 with RGB = outline, A = coverage (G).
+// dark outline. -> IA4 with I = outline, A = coverage (G). The brow masks have no R: all outline.
+// (IA4, an eighth of RGBA8: cl carries every eye/brow pattern the face animations switch between;
+// the masks are flat shapes with soft edges, 16 levels are plenty.)
 j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
     Bytes px(d.rgba.size());
     for (size_t i = 0; i + 3 < d.rgba.size(); i += 4) {
         const uint8_t r = d.rgba[i], g = d.rgba[i + 1];
-        px[i] = px[i + 1] = px[i + 2] = uint8_t(g > r ? g - r : 0);
-        px[i + 3] = g;
+        px[i] = uint8_t(g > r ? g - r : 0);
+        px[i + 1] = g;
     }
     j3d::Texture t;
     t.name = name;
     t.width = uint16_t(d.w);
     t.height = uint16_t(d.h);
-    t.format = j3d::GX_TF_RGBA8;
+    t.format = j3d::GX_TF_IA4;
     t.alpha = true;
     t.wrapS = t.wrapT = 0;
-    t.data = j3d::encode_rgba8(px, d.w, d.h);
+    t.data = j3d::encode_ia4(px, d.w, d.h, 0, 1);
     return t;
 }
 
@@ -143,7 +146,34 @@ bool starts_with(const std::string& s, const char* p) { return s.rfind(p, 0) == 
 
 bool is_effect_model(const std::string& name);
 
-Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp) {
+// Face materials sample their pattern textures as masks (eyes, brows) or as albedo (mouth): the key
+// of a pattern texture in the model's texture table.
+std::string face_tex_key(const std::string& material, const std::string& texture) {
+    const bool mask = starts_with(material, "eye") || starts_with(material, "mayu");
+    return (mask ? "mask:" : "") + texture;
+}
+
+// The textures a face (texture pattern) animation shows on each of its materials: base values and
+// curve keys index the animation's texture list.
+std::vector<std::pair<std::string, std::string>> face_pattern_textures(const bfres::TexPatternAnim& a) {
+    std::vector<std::pair<std::string, std::string>> out;  // (material, texture)
+    auto add = [&](const std::string& mat, int idx) {
+        if (idx >= 0 && size_t(idx) < a.textureNames.size()) out.push_back({mat, a.textureNames[size_t(idx)]});
+    };
+    for (const auto& m : a.materials) {
+        for (const auto& p : m.patterns) {
+            add(m.material, p.baseIndex);
+            if (p.curveIndex >= 0 && size_t(p.curveIndex) < m.curves.size()) {
+                const auto& c = m.curves[size_t(p.curveIndex)];
+                for (const auto& k : c.keys) add(m.material, c.offsetInt + int(k[0]));
+            }
+        }
+    }
+    return out;
+}
+
+Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp,
+    std::map<std::string, int>* texIndexOut = nullptr) {
     const bfres::Model m = src.link.model(name);
     j3d::Model out;
     const auto world = bone_world_matrices(m.skeleton);
@@ -248,6 +278,20 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         out.materials.push_back(jm);
         materialOf.push_back(int(out.materials.size() - 1));
     }
+    if (name == "cl") {
+        // Every eye/brow/mouth pattern WW's face animations (LkAnm texture patterns -> btp) switch to:
+        // a btp names textures by index into this model's texture table.
+        for (const auto& an : src.lkanm.tex_pattern_anim_names()) {
+            for (const auto& [mat, texName] : face_pattern_textures(src.lkanm.tex_pattern_anim(an))) {
+                const bool mask = starts_with(mat, "eye") || starts_with(mat, "mayu");
+                try {
+                    tex(texName, mask);
+                } catch (const std::exception&) {
+                }
+            }
+        }
+    }
+    if (texIndexOut) *texIndexOut = texIndex;
     j3d::add_skinned_shapes(out, skin_bind_pose(m), materialOf, world);
     return j3d::write_bmd(out);
 }
@@ -309,6 +353,36 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a, const bfres::Skeleton& skel) 
         out.joints.push_back(std::move(t));
     }
     return out;
+}
+
+// An HD texture pattern animation (FTXP) -> J3D btp: per material slot, cl's texture index per frame
+// (step curves sampled at each frame; a pattern without a curve is one constant value).
+j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta, const std::map<std::string, int>& clTex) {
+    j3d::TexPatternAnim btp;
+    btp.frameCount = std::max(1, ta.frameCount);
+    btp.loop = ta.loop;
+    for (const auto& m : ta.materials) {
+        for (size_t k = 0; k < m.patterns.size(); k++) {
+            const auto& p = m.patterns[k];
+            auto index_of = [&](int texIdx) -> uint16_t {
+                if (texIdx < 0 || size_t(texIdx) >= ta.textureNames.size()) return 0;
+                auto it = clTex.find(face_tex_key(m.material, ta.textureNames[size_t(texIdx)]));
+                return it == clTex.end() ? 0 : uint16_t(it->second);
+            };
+            j3d::TexPatternTrack t;
+            t.material = m.material;
+            // HD albedo sampler "_aN" = GameCube texture slot N
+            t.texMap = (!p.sampler.empty() && std::isdigit(uint8_t(p.sampler.back()))) ? p.sampler.back() - '0' : int(k);
+            if (p.curveIndex >= 0 && size_t(p.curveIndex) < m.curves.size()) {
+                const auto& c = m.curves[size_t(p.curveIndex)];
+                for (int fr = 0; fr < btp.frameCount; fr++) t.texture.push_back(index_of(int(c.eval(float(fr)))));
+            } else {
+                t.texture.push_back(index_of(p.baseIndex));
+            }
+            btp.tracks.push_back(std::move(t));
+        }
+    }
+    return btp;
 }
 
 // Wind Waker's particle files (JPA1, "JPAC1-00"): HD's Particle.bfres keeps tww's .jpc files as
@@ -458,10 +532,12 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         // every model in Link.bfres (tww's Link.arc BDLs: body, hair, hands, swords, shields, items)
         const auto models = src.link.model_names();
         std::string failed;
+        std::map<std::string, int> clTex;  // cl's texture table, for the face btps
         for (size_t i = 0; i < models.size(); i++) {
             progress("Converting model " + models[i], 0.02f + 0.18f * float(i) / float(models.size()));
             try {
-                write_file((out / "models" / (models[i] + ".bmd")).string(), build_model(src, models[i], ramp));
+                write_file((out / "models" / (models[i] + ".bmd")).string(),
+                    build_model(src, models[i], ramp, models[i] == "cl" ? &clTex : nullptr));
             } catch (const std::exception& e) {
                 failed += models[i] + ": " + e.what() + "\n";
             }
@@ -597,6 +673,11 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 if (!btk.tracks.empty()) write_file((out / "mat_anims" / (name + ".btk")).string(), j3d::write_btk(btk));
             }
         }
+        // Face animations (HD group 6, FTXP: eyes, brows, mouth) -> btp, against cl's texture table
+        for (const auto& name : src.lkanm.tex_pattern_anim_names()) {
+            const j3d::TexPatternAnim btp = build_btp(src.lkanm.tex_pattern_anim(name), clTex);
+            if (!btp.tracks.empty()) write_file((out / "mat_anims" / (name + ".btp")).string(), j3d::write_btp(btp));
+        }
         // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and sound timings (*.bas)
         for (const auto& name : src.lkanm.embedded_names()) {
             write_file((out / "lkanm_ext" / name).string(), src.lkanm.embedded(name));
@@ -649,6 +730,13 @@ Bytes conv_ftex_to_bti(const std::string& gameDir, const std::string& texture) {
     j3d::Model m;
     m.textures.push_back(to_gx_albedo(texture, decode(src.link, texture)));
     return m.textures[0].data;
+}
+
+Bytes conv_ftxp_to_btp(const std::string& gameDir, const std::string& anim) {
+    const Sources src = load_sources(gameDir);
+    std::map<std::string, int> clTex;
+    build_model(src, "cl", decode(src.always, "toon"), &clTex);
+    return j3d::write_btp(build_btp(src.lkanm.tex_pattern_anim(anim), clTex));
 }
 
 Bytes conv_fska_to_bck(const std::string& gameDir, const std::string& anim) {

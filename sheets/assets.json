@@ -69,8 +69,8 @@
       "dump_path": "content/Common/Pack/permanent_3d.pack::LkAnm.szs::LkAnm.bfres#FTXP/*",
       "source_format": "FTXP",
       "parser": "conv_ftxp_to_btp",
-      "host_use": "BTP resources for eyes/mouth (dRes_INDEX_LKANM_BTP_*)",
-      "status": "planned"
+      "host_use": "BTP resources for eyes/brows/mouth (dRes_INDEX_LKANM_BTP_*), indices into cl's texture table",
+      "status": "built"
     },
     {
       "id": "sword_model",

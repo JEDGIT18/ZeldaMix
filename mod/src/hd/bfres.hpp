@@ -98,6 +98,8 @@ struct Curve {
     uint32_t frameType = 0, keyType = 0, curveType = 0;
     uint32_t targetOffset = 0;  // into the bone's anim data block (0x04 sx .. 0x2C rw)
     float startFrame = 0, endFrame = 0, scale = 1, offset = 0;
+    int32_t offsetInt = 0;  // integer curves (curveType >= 4): the offset field as an int
+    // curveType: 0 cubic, 1 linear, 2 baked float, 4 step int, 5 baked int, 6 step bool, 7 baked bool
     std::vector<float> frames;
     std::vector<std::array<float, 4>> keys;  // coefficients per key (count depends on curveType)
     float eval(float frame) const;

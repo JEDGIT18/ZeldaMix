@@ -355,6 +355,7 @@ Curve File::read_curve(size_t o) const {
     c.endFrame = v.f32(o + 0x0C);
     c.scale = v.f32(o + 0x10);
     c.offset = v.f32(o + 0x14);
+    c.offsetInt = v.s32(o + 0x14);
     const size_t frames = v.rel(o + 0x1C);
     const size_t keys = v.rel(o + 0x20);
     for (uint32_t i = 0; i < numKey; i++) {
@@ -376,7 +377,7 @@ Curve File::read_curve(size_t o) const {
         for (int j = 0; j < per; j++) {
             const uint32_t idx = i * per + j;
             switch (c.keyType) {
-            case 0: k[j] = v.f32(keys + 4 * idx); break;
+            case 0: k[j] = c.curveType >= 4 ? float(v.s32(keys + 4 * idx)) : v.f32(keys + 4 * idx); break;
             case 1: k[j] = float(v.s16(keys + 2 * idx)); break;
             case 2: k[j] = float(int8_t(v.u8(keys + idx))); break;
             default: throw FormatError("bad curve key type");
@@ -388,6 +389,13 @@ Curve File::read_curve(size_t o) const {
 }
 
 float Curve::eval(float frame) const {
+    if (curveType >= 4) {
+        // integer / bool curves (texture pattern indices): stepped, int offset, no scale
+        if (frames.empty()) return float(offsetInt);
+        size_t i = 0;
+        while (i + 1 < frames.size() && frames[i + 1] <= frame) i++;
+        return float(offsetInt) + keys[i][0];
+    }
     if (frames.empty()) return offset;
     if (frame <= frames.front()) {
         return offset + scale * keys.front()[0];
@@ -453,9 +461,38 @@ SkeletalAnim File::skeletal_anim(const std::string& name) const {
     return a;
 }
 
+// FTXP (v3.4): 0x0C flags (u16, 4 = loop), 0x10 frame count, 0x14 texture count, 0x16 material
+// count, 0x2C material anims (0x1C each), 0x30 texture refs (name, FTEX pointer; 8 bytes each).
+// Material anim: pattern count, curve count, first curve, first pattern, name, patterns (8 bytes:
+// curve index s8, sub-bind index, name), curves, base values (u16 texture index per pattern).
 TexPatternAnim File::tex_pattern_anim(const std::string& name) const {
-    (void)name;
-    throw FormatError("texture pattern animations are not converted yet");
+    const size_t o = find(6, name);
+    if (!v.magic(o, "FTXP")) throw FormatError("bad FTXP");
+    TexPatternAnim a;
+    a.name = name;
+    a.loop = (v.u16(o + 0x0C) & 4) != 0;
+    a.frameCount = v.s32(o + 0x10);
+    const uint32_t numTex = v.u16(o + 0x14), numMat = v.u16(o + 0x16);
+    const size_t texRefs = v.rel(o + 0x30);
+    for (uint32_t i = 0; texRefs && i < numTex; i++) a.textureNames.push_back(name_at(texRefs + i * 8));
+    const size_t mats = v.rel(o + 0x2C);
+    for (uint32_t m = 0; mats && m < numMat; m++) {
+        const size_t ma = mats + m * 0x1C;
+        TexPatternAnim::MatAnim mat;
+        const uint32_t numPat = v.u16(ma), numCurve = v.u16(ma + 2);
+        mat.material = name_at(ma + 0x0C);
+        const size_t pats = v.rel(ma + 0x10), curves = v.rel(ma + 0x14), base = v.rel(ma + 0x18);
+        for (uint32_t k = 0; pats && k < numPat; k++) {
+            TexPatternAnim::MatAnim::Pattern p;
+            p.curveIndex = int8_t(v.u8(pats + k * 8));
+            p.sampler = name_at(pats + k * 8 + 4);
+            p.baseIndex = base ? v.u16(base + 2 * k) : 0;
+            mat.patterns.push_back(p);
+        }
+        for (uint32_t k = 0; curves && k < numCurve; k++) mat.curves.push_back(read_curve(curves + k * 0x24));
+        a.materials.push_back(std::move(mat));
+    }
+    return a;
 }
 
 }  // namespace hd::bfres

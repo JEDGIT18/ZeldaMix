@@ -12,7 +12,7 @@
 namespace hd::j3d {
 
 // ---- textures (GX formats) ----
-enum TexFormat : uint8_t { GX_TF_I8 = 1, GX_TF_IA8 = 3, GX_TF_RGB5A3 = 5, GX_TF_RGBA8 = 6, GX_TF_CMPR = 0xE };
+enum TexFormat : uint8_t { GX_TF_I8 = 1, GX_TF_IA4 = 2, GX_TF_IA8 = 3, GX_TF_RGB5A3 = 5, GX_TF_RGBA8 = 6, GX_TF_CMPR = 0xE };
 
 struct Texture {
     std::string name;
@@ -26,6 +26,7 @@ struct Texture {
 Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h);
 Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
 Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h, int intensityChannel, int alphaChannel);
+Bytes encode_ia4(const Bytes& rgba, uint32_t w, uint32_t h, int intensityChannel, int alphaChannel);
 // Lossless BC1 -> CMPR repack (blocks in row-major BC order).
 Bytes bc1_to_cmpr(const Bytes& bc1Blocks, uint32_t w, uint32_t h);
 
@@ -137,6 +138,19 @@ struct TexSrtAnim {
     bool loop = false;
     std::vector<TexSrtTrack> tracks;
 };
+// Texture pattern animations (J3D btp): per material texture slot, the model's TEX1 texture index
+// per frame (one value = constant).
+struct TexPatternTrack {
+    std::string material;
+    int texMap = 0;                  // material texture slot (texNo index)
+    std::vector<uint16_t> texture;   // TEX1 index per frame
+};
+struct TexPatternAnim {
+    int frameCount = 0;
+    bool loop = false;
+    std::vector<TexPatternTrack> tracks;
+};
+Bytes write_btp(const TexPatternAnim& a);
 Bytes write_btk(const TexSrtAnim& a);
 Bytes write_brk(const ColorAnim& a);
 Bytes write_bpk(const ColorAnim& a);

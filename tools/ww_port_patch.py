@@ -23,14 +23,16 @@ RULES = [
     (r"buffer_start = reinterpret_cast<u32>\(", "buffer_start = reinterpret_cast<uintptr_t>(", "heap pointer arithmetic: uintptr_t on PC"),
     (r"reinterpret_cast<void\*>\(reinterpret_cast<u32>\(tmp_img\)", "reinterpret_cast<void*>(reinterpret_cast<uintptr_t>(tmp_img)", "texture pointer arithmetic: uintptr_t on PC"),
     # J3D texture-pattern / SRT animation API changed between WW's and TP's JSystem. These drive the
-    # face (eyes, mouth); HD face animation is a planned asset row (link_face_anims), so inert here.
-    (r"m_texNoAnms\[i\]\.setAnmTexPattern\(btp\);", "(void)btp; // [zeldamix] face BTP: planned", "TP J3DTexNoAnm API"),
-    (r"m_texMtxAnm\[i\]\.setAnmTransform\(btk\);", "(void)btk; // [zeldamix] face BTK: planned", "TP J3DTexMtxAnm API"),
-    (r"m_texNoAnms\[i\]\.setAnmIndex\(i\);", "// [zeldamix] face BTP: planned", "TP J3DTexNoAnm API"),
-    (r"m_texMtxAnm\[no\]\.setAnmIndex\(no\);", "// [zeldamix] face BTK: planned", "TP J3DTexMtxAnm API"),
+    # face (eyes, brows, mouth: converter btps from HD's texture patterns, btks for the eye scroll).
+    # TP's J3DTexNoAnm/J3DTexMtxAnm take (index, animation) in their constructor and J3DMaterialAnm
+    # keeps copies of them (WW kept pointers).
+    (r"m_texNoAnms\[i\]\.setAnmTexPattern\(btp\);", "m_texNoAnms[i] = J3DTexNoAnm(i, btp); // [zeldamix] TP J3DTexNoAnm API", "TP J3DTexNoAnm API"),
+    (r"m_texMtxAnm\[i\]\.setAnmTransform\(btk\);", "m_texMtxAnm[i] = J3DTexMtxAnm(i, btk); // [zeldamix] TP J3DTexMtxAnm API", "TP J3DTexMtxAnm API"),
+    (r"m_texNoAnms\[i\]\.setAnmIndex\(i\);", "m_texNoAnms[i] = J3DTexNoAnm(i, btp); // [zeldamix] TP J3DTexNoAnm API", "TP J3DTexNoAnm API"),
+    (r"m_texMtxAnm\[no\]\.setAnmIndex\(no\);", "// [zeldamix] index: TP's J3DTexMtxAnm constructor above", "TP J3DTexMtxAnm API"),
     (r"btk->getSRTCenter\(no\)\.(x|y|z)\b", r"btk->getSRTCenter(no)->\1", "TP returns a pointer"),
-    (r"mpCLModelData->setTexMtxAnimator\(mpTexScrollResData, m_texMtxAnm, NULL\);", "// [zeldamix] face BTK: planned", "TP J3DModelData API"),
-    (r"if \(mTexMtxAnm\[i\]\) \{", "if (false) { // [zeldamix] face BTK: planned (TP J3DMaterialAnm keeps this private)", "TP J3DMaterialAnm API"),
+    (r"mpCLModelData->setTexMtxAnimator\(mpTexScrollResData, m_texMtxAnm, NULL\);", "::ww::ww_set_tex_mtx_animator(mpCLModelData, mpTexScrollResData, m_texMtxAnm); // [zeldamix] TP J3DModelData API", "TP J3DModelData API"),
+    (r"if \(mTexMtxAnm\[i\]\) \{", "if (getTexMtxAnm(i).getAnmFlag()) { // [zeldamix] TP J3DMaterialAnm keeps copies", "TP J3DMaterialAnm API"),
     (r"JKRReadIdResource\(m_tex_anm_heap\.m_buffer, 0x1000, btpIdx, dComIfGp_getLkDemoAnmArchive\(\)\);", "// [zeldamix] demo face BTP: planned", "WW demo archive"),
     (r"\bJ3DNode\* node\b", "J3DJoint* node", "TP joint callbacks take J3DJoint"),
     (r"sp10\.mColor\.(r|g|b|a)\b", r"sp10.\1", "TP J3DGXColorS10 is a GXColorS10"),
@@ -59,7 +61,7 @@ RULES = [
     (r"new\(0x20\) u8\[(0x[0-9A-Fa-f]+)\]", r"new u8[\1]", "JKR aligned new: plain new on PC"),
     (r"ret\ =\ mYuchw00Bck\.init\(tmp_modelData,\ bck,\ 1,\ J3DFrameCtrl::EMode_LOOP\);", "ret = bck ? mYuchw00Bck.init(bck, 1, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init", "TP mDoExt_bckAnm init"),
     (r"ret\ =\ TRUE;\ \(void\)bck;\ //\ \[zeldamix\]\ Deku\ Leaf:\ items\ stage(?=\r?$)", "ret = bck ? mYuchw00Bck.init(bck, 1, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init", "TP mDoExt_bckAnm init"),
-    (r"m_texMtxAnm\[no\]\.setAnmTransform\(btk\);", "(void)btk; // [zeldamix] face BTK: planned", "TP J3DTexMtxAnm API"),
+    (r"m_texMtxAnm\[no\]\.setAnmTransform\(btk\);", "m_texMtxAnm[no] = J3DTexMtxAnm(no, btk); // [zeldamix] TP J3DTexMtxAnm API", "TP J3DTexMtxAnm API"),
     (r"ret\ =\ mAtngshaBck\.init\(mpShaModel\->getModelData\(\),\ bck,\ false,\ J3DFrameCtrl::EMode_NONE\);", "ret = bck ? mAtngshaBck.init(bck, false, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init", "TP mDoExt_bckAnm init"),
     (r"ret\ =\ TRUE;\ \(void\)bck;\ //\ \[zeldamix\]\ shield\ stage(?=\r?$)", "ret = bck ? mAtngshaBck.init(bck, false, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init", "TP mDoExt_bckAnm init"),
     (r"ret\ =\ mYmgcs00Brk\.init\(tmp_modelData,\ brk,\ false,\ J3DFrameCtrl::EMode_LOOP\);", "ret = brk ? mYmgcs00Brk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1) : TRUE; // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
@@ -76,20 +78,18 @@ RULES = [
     (r"(getUnderUpperAnime\([^;]*), 0x2400\);", r"\1, 0x9000); // [zeldamix] x4", "HD anim size"),
     (r"(getUnderUpperAnime\([^;]*), 0xB400\);", r"\1, 0x2D000); // [zeldamix] x4", "HD anim size"),
     (r"getAnimeResource\(&m_anm_heap_upper\[i_upperIdx\], i_resIdx, 0x2400\);", "getAnimeResource(&m_anm_heap_upper[i_upperIdx], i_resIdx, 0x9000); // [zeldamix] x4", "HD anim size"),
-    # Face texture animation (eyes/mouth BTP, eye-scroll BTK) is off until the HD face animations are
-    # converted (assets row link_face_anims): these entry points return before touching anim data.
-    (r"(void daPy_lk_c::setTextureAnimeResource\(J3DAnmTexPattern\* btp, int r31\) \{)(?! return;)", r"\1 return; // [zeldamix] face anims planned", "face anims"),
-    (r"(J3DAnmTexPattern\* daPy_lk_c::loadTextureAnimeResource\(u32 btpIdx, BOOL isDemo\) \{)(?! return)", r"\1 return NULL; // [zeldamix] face anims planned", "face anims"),
-    (r"(void daPy_lk_c::setTextureAnime\(u16 param_1, int param_2\) \{)(?! return;)", r"\1 return; // [zeldamix] face anims planned", "face anims"),
-    (r"(void daPy_lk_c::setTextureScrollResource\(J3DAnmTextureSRTKey\* btk, int r31\) \{)(?! return;)", r"\1 return; // [zeldamix] face anims planned", "face anims"),
-    (r"(J3DAnmTextureSRTKey\* daPy_lk_c::loadTextureScrollResource\(u32 btkIdx, BOOL isDemo\) \{)(?! return)", r"\1 return NULL; // [zeldamix] face anims planned", "face anims"),
-    (r"(void daPy_lk_c::playTextureAnime\(\) \{)(?! return;)", r"\1 return; // [zeldamix] face anims planned", "face anims"),
-    (r"(void daPy_lk_c::initTextureAnime\(\) \{)(?! return;)", r"\1 return; // [zeldamix] face anims planned", "face anims"),
-    # Eye scroll (where the pupils look) keeps its two offset holders; they reach the eye materials
-    # once the face animations are converted.
-    (r"(void daPy_lk_c::initTextureScroll\(\) \{)(?: return; // \[zeldamix\] face anims planned)?(?! m_tex_eye_scroll)",
-     r"\1 m_tex_eye_scroll[0] = new daPy_matAnm_c(); m_tex_eye_scroll[1] = new daPy_matAnm_c(); return; // [zeldamix] face anims planned", "face anims"),
-    (r"(void daPy_lk_c::changeTextureAnime\(u16 btpIdx, u16 btkIdx, int r7\) \{)(?! return;)", r"\1 return; // [zeldamix] face anims planned", "face anims"),
+    # Face texture animation runs (converter v35 writes the face btps). Undo the earlier stubs of the
+    # vendored tree (these match only the stubbed text; verbatim tww is unaffected).
+    (r"(daPy_lk_c::\w+\([^)]*\) \{) return(?: NULL)?; // \[zeldamix\] face anims planned", r"\1", "face anims run"),
+    (r"(void daPy_lk_c::initTextureScroll\(\) \{) m_tex_eye_scroll\[0\] = new daPy_matAnm_c\(\); m_tex_eye_scroll\[1\] = new daPy_matAnm_c\(\); return; // \[zeldamix\] face anims planned",
+     r"\1", "face anims run"),
+    (r"\(void\)btk; // \[zeldamix\] face BTK: planned(\r?\n[ \t]*)// \[zeldamix\] face BTK: planned(?=\r?$)",
+     r"m_texMtxAnm[no] = J3DTexMtxAnm(no, btk); // [zeldamix] TP J3DTexMtxAnm API\1// [zeldamix] index: TP's J3DTexMtxAnm constructor above", "TP J3DTexMtxAnm API"),
+    (r"\(void\)btk; // \[zeldamix\] face BTK: planned", "m_texMtxAnm[i] = J3DTexMtxAnm(i, btk); // [zeldamix] TP J3DTexMtxAnm API", "TP J3DTexMtxAnm API"),
+    (r"\(void\)btp; // \[zeldamix\] face BTP: planned", "m_texNoAnms[i] = J3DTexNoAnm(i, btp); // [zeldamix] TP J3DTexNoAnm API", "TP J3DTexNoAnm API"),
+    (r"^([ \t]*)// \[zeldamix\] face BTP: planned(?=\r?$)", r"\1m_texNoAnms[i] = J3DTexNoAnm(i, btp); // [zeldamix] TP J3DTexNoAnm API", "TP J3DTexNoAnm API"),
+    (r"^([ \t]*)// \[zeldamix\] face BTK: planned(?=\r?$)", r"\1::ww::ww_set_tex_mtx_animator(mpCLModelData, mpTexScrollResData, m_texMtxAnm); // [zeldamix] TP J3DModelData API", "TP J3DModelData API"),
+    (r"if \(false\) \{ // \[zeldamix\] face BTK: planned \(TP J3DMaterialAnm keeps this private\)", "if (getTexMtxAnm(i).getAnmFlag()) { // [zeldamix] TP J3DMaterialAnm keeps copies", "TP J3DMaterialAnm API"),
     # Model instances for the HD body (more materials/shapes than GameCube's cl.bdl) need more heap.
     (r"u32 heapSize = 0xB0000;", "u32 heapSize = 0x2C0000; // [zeldamix] x4 for HD models", "HD model size"),
     # The bridge (mod/src/ww/compat/ww_body.inc) reads the body's model and state fields.
@@ -131,6 +131,19 @@ RULES = [
     (r"^( {28})(prm0|prm1|env) = &(?:fm|nm)_turn_(prm0|prm1|env);(?=\r?$)", r"\1\2 = &n_turn_\3; // [zeldamix] WWHD: one swirl color", "WWHD swirl colors"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
+    # Face animations. HD's cl orders its materials differently (seven "ear" materials first): WW's
+    # GameCube material numbers for eyeL/eyeR (1, 4) and mouth (0xE) become name checks.
+    (r"if \(matID != 1 && matID != 4\) \{", 'if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "eye")) { // [zeldamix] HD cl material order', "HD cl materials"),
+    (r"if \(matID != 0xE\) \{", 'if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order', "HD cl materials"),
+    # Converted eye-scroll btks bake every frame (largest 18 KB; GameCube's fit 2 KB).
+    (r"m_tex_scroll_heap\.m_buffer = new u8\[0x800\];", "m_tex_scroll_heap.m_buffer = new u8[0x8000]; // [zeldamix] HD btk size", "HD btk size"),
+    (r"JKRReadIdxResource\(m_tex_scroll_heap\.m_buffer, 0x800,", "JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x8000 /* [zeldamix] HD btk size */,", "HD btk size"),
+    # The animation heaps hold one J3D animation object each, sized for 32-bit GameCube classes.
+    (r"\*pHeap = mDoExt_createSolidHeapFromGameToCurrent\(heapSize, 0x20\);",
+     "*pHeap = mDoExt_createSolidHeapFromGameToCurrent(heapSize * 4, 0x20); // [zeldamix] 64-bit J3D animation classes", "64-bit sizes"),
+    # A face animation the read didn't fill gets an empty one instead of a parse of garbage.
+    (r"static_cast<(J3DAnmTexPattern|J3DAnmTextureSRTKey)\*>\(J3DAnmLoaderDataBase::load\((m_tex_anm_heap|m_tex_scroll_heap)\.m_buffer\)\)",
+     r"::ww::ww_anm_load_or_empty<\1>(\2.m_buffer)", "unconverted face anims"),
 ]
 
 

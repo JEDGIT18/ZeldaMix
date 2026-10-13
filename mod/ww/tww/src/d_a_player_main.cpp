@@ -135,7 +135,7 @@ void daPy_matAnm_c::calc(J3DMaterial* i_material) const {
     J3DMaterialAnm::calc(i_material);
     
     for (u32 i = 0; i < 8; i++) {
-        if (false) { // [zeldamix] face BTK: planned (TP J3DMaterialAnm keeps this private)
+        if (getTexMtxAnm(i).getAnmFlag()) { // [zeldamix] TP J3DMaterialAnm keeps copies
             J3DTextureSRTInfo& srt = i_material->getTexMtx(i)->getTexMtxInfo().mSRT;
             if (m_morf_frame != 0) {
                 f32 temp = 1.0f / (m_morf_frame + 1);
@@ -625,18 +625,18 @@ void daPy_lk_c::getUnderUpperAnime(const daPy_anmIndex_c* anmIndex, J3DAnmTransf
 }
 
 /* 801044E8-80104564       .text setTextureAnimeResource__9daPy_lk_cFP16J3DAnmTexPatterni */
-void daPy_lk_c::setTextureAnimeResource(J3DAnmTexPattern* btp, int r31) { return; // [zeldamix] face anims planned
+void daPy_lk_c::setTextureAnimeResource(J3DAnmTexPattern* btp, int r31) {
     btp->searchUpdateMaterialID(mpCLModelData);
     mpAnmTexPatternData = btp;
     m3530 = r31;
     u16 material_num = btp->getUpdateMaterialNum();
     for (u16 i = 0; i < material_num; i++) {
-        (void)btp; // [zeldamix] face BTP: planned
+        m_texNoAnms[i] = J3DTexNoAnm(i, btp); // [zeldamix] TP J3DTexNoAnm API
     }
 }
 
 /* 80104564-80104600       .text loadTextureAnimeResource__9daPy_lk_cFUli */
-J3DAnmTexPattern* daPy_lk_c::loadTextureAnimeResource(u32 btpIdx, BOOL isDemo) { return NULL; // [zeldamix] face anims planned
+J3DAnmTexPattern* daPy_lk_c::loadTextureAnimeResource(u32 btpIdx, BOOL isDemo) {
     J3DAnmTexPattern* btp;
     if (isDemo) {
         // [zeldamix] demo face BTP: planned
@@ -644,7 +644,7 @@ J3DAnmTexPattern* daPy_lk_c::loadTextureAnimeResource(u32 btpIdx, BOOL isDemo) {
         JKRReadIdxResource(m_tex_anm_heap.m_buffer, 0x1000, btpIdx, dComIfGp_getAnmArchive());
     }
     JKRHeap* oldHeap = setAnimeHeap(m_tex_anm_heap.mpAnimeHeap);
-    btp = static_cast<J3DAnmTexPattern*>(J3DAnmLoaderDataBase::load(m_tex_anm_heap.m_buffer));
+    btp = ::ww::ww_anm_load_or_empty<J3DAnmTexPattern>(m_tex_anm_heap.m_buffer);
     mDoExt_setCurrentHeap(oldHeap);
     return btp;
 }
@@ -758,7 +758,7 @@ u16 daPy_lk_c::checkNormalFace() {
 }
 
 /* 80104A08-80104E08       .text setTextureAnime__9daPy_lk_cFUsi */
-void daPy_lk_c::setTextureAnime(u16 param_1, int param_2) { return; // [zeldamix] face anims planned
+void daPy_lk_c::setTextureAnime(u16 param_1, int param_2) {
     BOOL bVar3;
     f32 dVar9;
 
@@ -936,13 +936,13 @@ void daPy_lk_c::resetDemoTextureAnime() {
 }
 
 /* 80105164-80105220       .text setTextureScrollResource__9daPy_lk_cFP19J3DAnmTextureSRTKeyi */
-void daPy_lk_c::setTextureScrollResource(J3DAnmTextureSRTKey* btk, int r31) { return; // [zeldamix] face anims planned
+void daPy_lk_c::setTextureScrollResource(J3DAnmTextureSRTKey* btk, int r31) {
     btk->searchUpdateMaterialID(mpCLModelData);
     mpTexScrollResData = btk;
     m3532 = r31;
     u16 material_num = btk->getUpdateMaterialNum();
     for (u16 i = 0; i < material_num; i++) {
-        (void)btk; // [zeldamix] face BTK: planned
+        m_texMtxAnm[i] = J3DTexMtxAnm(i, btk); // [zeldamix] TP J3DTexMtxAnm API
     }
     daPy_matAnm_c::setMorfFrame(3);
     daPy_matAnm_c::offMabaFlg();
@@ -950,21 +950,21 @@ void daPy_lk_c::setTextureScrollResource(J3DAnmTextureSRTKey* btk, int r31) { re
 }
 
 /* 80105220-801052BC       .text loadTextureScrollResource__9daPy_lk_cFUli */
-J3DAnmTextureSRTKey* daPy_lk_c::loadTextureScrollResource(u32 btkIdx, BOOL isDemo) { return NULL; // [zeldamix] face anims planned
+J3DAnmTextureSRTKey* daPy_lk_c::loadTextureScrollResource(u32 btkIdx, BOOL isDemo) {
     J3DAnmTextureSRTKey* btk;
     if (isDemo) {
         // [zeldamix] demo face BTK: planned
     } else {
-        JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x800, btkIdx, dComIfGp_getAnmArchive());
+        JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x8000 /* [zeldamix] HD btk size */, btkIdx, dComIfGp_getAnmArchive());
     }
     JKRHeap* oldHeap = setAnimeHeap(m_tex_scroll_heap.mpAnimeHeap);
-    btk = static_cast<J3DAnmTextureSRTKey*>(J3DAnmLoaderDataBase::load(m_tex_scroll_heap.m_buffer));
+    btk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(m_tex_scroll_heap.m_buffer);
     mDoExt_setCurrentHeap(oldHeap);
     return btk;
 }
 
 /* 801052BC-8010552C       .text playTextureAnime__9daPy_lk_cFv */
-void daPy_lk_c::playTextureAnime() { return; // [zeldamix] face anims planned
+void daPy_lk_c::playTextureAnime() {
     if (m_tex_anm_heap.field_0x4 != 0xFFFF) {
         if (mCurProc == daPyProc_DEMO_TOOL_e) {
             m3530 = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();
@@ -1729,7 +1729,7 @@ BOOL daPy_lk_c::draw() {
             J3DMaterialAnm* mtlAnm = mtl->getMaterialAnm();
             u8 texNo = mpAnmTexPatternData->getAnmTable()[i].mTexNo;
             mtlAnm->setTexNoAnm(texNo, &m_texNoAnms[i]);
-            if (matID != 0xE) {
+            if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order
                 // Not mouth (i.e. it's eyeL, eyeR, mayuL, or mayuR)
                 mtl = mpCLModelData->getMaterialNodePointer(matID+1);
                 mtlAnm = mtl->getMaterialAnm();
@@ -1738,7 +1738,7 @@ BOOL daPy_lk_c::draw() {
         }
     }
     
-    // [zeldamix] face BTK: planned
+    ::ww::ww_set_tex_mtx_animator(mpCLModelData, mpTexScrollResData, m_texMtxAnm); // [zeldamix] TP J3DModelData API
     mpAnmTexPatternData->setFrame(m3530);
     mpTexScrollResData->setFrame(m3532);
     g_env_light.setLightTevColorType(mpCLModel, &tevStr);
@@ -11786,12 +11786,12 @@ static BOOL daPy_Delete(daPy_lk_c* i_this) {
 }
 
 /* 80123078-80123360       .text initTextureAnime__9daPy_lk_cFv */
-void daPy_lk_c::initTextureAnime() { return; // [zeldamix] face anims planned
+void daPy_lk_c::initTextureAnime() {
     m_tex_anm_heap.m_buffer = new u8[0x1000];
     JUT_ASSERT(VERSION_SELECT(20682, 20789, 20869, 20869), m_tex_anm_heap.m_buffer != NULL);
     
     JKRReadIdxResource(m_tex_anm_heap.m_buffer, 0x1000, dRes_INDEX_LKANM_BTP_TMABAA_e, dComIfGp_getAnmArchive());
-    J3DAnmTexPattern* btp = static_cast<J3DAnmTexPattern*>(J3DAnmLoaderDataBase::load(m_tex_anm_heap.m_buffer));
+    J3DAnmTexPattern* btp = ::ww::ww_anm_load_or_empty<J3DAnmTexPattern>(m_tex_anm_heap.m_buffer);
     btp->searchUpdateMaterialID(mpCLModelData);
     u16 material_num = btp->getUpdateMaterialNum();
     m_texNoAnms = new J3DTexNoAnm[material_num];
@@ -11803,12 +11803,12 @@ void daPy_lk_c::initTextureAnime() { return; // [zeldamix] face anims planned
             J3DMaterialAnm* mat_anm = new J3DMaterialAnm();
             JUT_ASSERT(VERSION_SELECT(20707, 20814, 20894, 20894), mat_anm != NULL);
             
-            if (matID != 1 && matID != 4) {
+            if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "eye")) { // [zeldamix] HD cl material order
                 // Not eyeL or eyeR (i.e. it's mouth, mayuL, or mayuR)
                 // Set the animation on the specified material
                 mpCLModelData->getMaterialNodePointer(matID)->change();
                 mpCLModelData->getMaterialNodePointer(matID)->setMaterialAnm(mat_anm);
-                if (matID != 0xE) {
+                if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order
                     // Not mouth (i.e. it's mayuL or mayuR)
                     // Additionally, set the animation on mayuLdamA and mayuLdamB or mayuRdamA and mayuRdamB
                     matID++;
@@ -11831,17 +11831,17 @@ void daPy_lk_c::initTextureAnime() { return; // [zeldamix] face anims planned
             }
         }
         
-        // [zeldamix] face BTP: planned
+        m_texNoAnms[i] = J3DTexNoAnm(i, btp); // [zeldamix] TP J3DTexNoAnm API
     }
 }
 
 /* 80123360-80123830       .text initTextureScroll__9daPy_lk_cFv */
-void daPy_lk_c::initTextureScroll() { m_tex_eye_scroll[0] = new daPy_matAnm_c(); m_tex_eye_scroll[1] = new daPy_matAnm_c(); return; // [zeldamix] face anims planned
-    m_tex_scroll_heap.m_buffer = new u8[0x800];
+void daPy_lk_c::initTextureScroll() {
+    m_tex_scroll_heap.m_buffer = new u8[0x8000]; // [zeldamix] HD btk size
     JUT_ASSERT(VERSION_SELECT(20757, 20864, 20944, 20944), m_tex_scroll_heap.m_buffer != NULL);
     
-    JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x800, dRes_INDEX_LKANM_BTK_TMABA_e, dComIfGp_getAnmArchive());
-    J3DAnmTextureSRTKey* btk = static_cast<J3DAnmTextureSRTKey*>(J3DAnmLoaderDataBase::load(m_tex_scroll_heap.m_buffer));
+    JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x8000 /* [zeldamix] HD btk size */, dRes_INDEX_LKANM_BTK_TMABA_e, dComIfGp_getAnmArchive());
+    J3DAnmTextureSRTKey* btk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(m_tex_scroll_heap.m_buffer);
     btk->searchUpdateMaterialID(mpCLModelData);
     u16 material_num = btk->getUpdateMaterialNum();
     JUT_ASSERT(VERSION_SELECT(20771, 20878, 20958, 20958), material_num == 2);
@@ -11878,8 +11878,8 @@ void daPy_lk_c::initTextureScroll() { m_tex_eye_scroll[0] = new daPy_matAnm_c();
         }
         tmtx = mtl->getTexMtx(texMtxID);
         
-        (void)btk; // [zeldamix] face BTK: planned
-        // [zeldamix] face BTK: planned
+        m_texMtxAnm[no] = J3DTexMtxAnm(no, btk); // [zeldamix] TP J3DTexMtxAnm API
+        // [zeldamix] index: TP's J3DTexMtxAnm constructor above
         
         J3DTexMtxInfo& tmtxinfo = tmtx->getTexMtxInfo();
         tmtxinfo.mInfo = (tmtxinfo.mInfo & 0x7F) | btk->getTexMtxCalcType() << 7;
@@ -12033,7 +12033,7 @@ void daPy_lk_c::createAnimeHeap(JKRSolidHeap** pHeap, daPy_HEAP_TYPE heapType) {
         heapSize = 0xA0;
     }
     
-    *pHeap = mDoExt_createSolidHeapFromGameToCurrent(heapSize, 0x20);
+    *pHeap = mDoExt_createSolidHeapFromGameToCurrent(heapSize * 4, 0x20); // [zeldamix] 64-bit J3D animation classes
     
     if (heapType == HEAP_TYPE_ITEM_ANIME_e) {
         mDoExt_transAnmBas* tmp_trans_bas = new mDoExt_transAnmBas(NULL);
@@ -12969,7 +12969,7 @@ void daPy_lk_c::onDekuSpReturnFlg(u8 i_point) {
 }
 
 /* 801289A8-80128AA4       .text changeTextureAnime__9daPy_lk_cFUsUsi */
-void daPy_lk_c::changeTextureAnime(u16 btpIdx, u16 btkIdx, int r7) { return; // [zeldamix] face anims planned
+void daPy_lk_c::changeTextureAnime(u16 btpIdx, u16 btkIdx, int r7) {
     if (!dComIfGp_event_runCheck()) {
         return;
     }
