@@ -76,12 +76,5 @@ public:
     virtual void draw() {}
 };
 
-// ---- animation-driven sounds (WW JAIZelAnime): TP drives Link's sounds through Z2; mapped by the
-// sounds sheet. Inert for now. ----
-class JAIZelAnime {
-public:
-    void initActorAnimSound(void*, f32, u8) {}
-    void setAnimSound(Vec*, f32, f32, u32, s8) {}
-    void setPlayPosition(f32) {}
-    void stop() {}
-};
+// ---- animation-driven sounds (WW JAIZelAnime): tww's own logic on the native WW sound layer ----
+#include "ww/compat/ww_anime_sound.hpp"

@@ -61,9 +61,5 @@ bool ww_take_handoff_request(const char** why) {
 
 int ww_msg_status(const void*) { return 0; }
 
-// Sounds table (sheets/sounds.json): WW JA_SE_* -> TP Z2 sounds. Empty so far: silent.
-void ww_sound_play(u32 wwSe, const Vec* pos);  // ww/sound.cpp
-void ww_sound(u32 wwSe, const Vec* pos, u32, s8) { ww_sound_play(wwSe, pos); }
-void ww_voice(u32, const Vec*) {}
 
 }  // namespace zm

@@ -1,0 +1,350 @@
+{
+ "sheet": "ww_voices",
+ "about": "Link's voice lines: daPy_lk_c::voiceStart(N) -> one of Wind Waker's JA_SE_LK_V_* sounds, picked at random among a voice's variants (WW's JAIZelBasic::linkVoiceStart, never decompiled in tww; HD computes it in code, no data table). Mapping hypothesis: voice N plays the JA_SE_LK_V_(N+1)_xx group (names from tww's JAZelAudio_SE.h). Rows with se_ids 'none' have no group under that rule and stay silent until checked against Wind Waker HD by ear. _AFTER clips (follow-ups) are left out of the random pick.",
+ "columns": [
+  "id",
+  "voice",
+  "se_ids",
+  "se_names",
+  "used_by",
+  "status"
+ ],
+ "rows": [
+  {
+   "id": "v0",
+   "voice": 0,
+   "se_ids": "0x1800 0x1801 0x1802 0x1803",
+   "se_names": "JA_SE_LK_V_01_01 JA_SE_LK_V_01_02 JA_SE_LK_V_01_03 JA_SE_LK_V_01_04",
+   "used_by": "procCutA_init, procCutF_init, procCutL_init, procCutR_init, procGrabThrow, procVomitJump, procVomitJump_init, procWeaponThrow, throwBoomerang",
+   "status": "built"
+  },
+  {
+   "id": "v1",
+   "voice": 1,
+   "se_ids": "0x1804 0x1805 0x1806",
+   "se_names": "JA_SE_LK_V_02_01 JA_SE_LK_V_02_02 JA_SE_LK_V_02_03",
+   "used_by": "procBtJumpCut_init, procBtRollCut_init, procBtVerticalJumpCut, procCutEA_init, procCutEB_init, procCutExA_init, procCutExB_init, procCutExMJ_init, procCutKesa_init, procCutTurn_init, procFanSwing, procHammerFrontSwing_init, procHammerSideSwing_init, procJumpCut_init, procWeaponFrontSwing_init, procWeaponNormalSwing_init, procWeaponSideSwing_init",
+   "status": "built"
+  },
+  {
+   "id": "v2",
+   "voice": 2,
+   "se_ids": "0x1807 0x1808 0x1809 0x180a",
+   "se_names": "JA_SE_LK_V_03_01 JA_SE_LK_V_03_02 JA_SE_LK_V_03_03 JA_SE_LK_V_03_05",
+   "used_by": "changeDamageProc, procDamage_init, procLargeDamage, procPolyDamage_init, setDashDamage",
+   "status": "built"
+  },
+  {
+   "id": "v3",
+   "voice": 3,
+   "se_ids": "0x180b 0x180c 0x180d",
+   "se_names": "JA_SE_LK_V_04_01 JA_SE_LK_V_04_02 JA_SE_LK_V_04_03",
+   "used_by": "procLargeDamage_init",
+   "status": "built"
+  },
+  {
+   "id": "v4",
+   "voice": 4,
+   "se_ids": "0x180e 0x180f 0x1810",
+   "se_names": "JA_SE_LK_V_05_01 JA_SE_LK_V_05_02 JA_SE_LK_V_05_03",
+   "used_by": "dProcLavaDamage_init_sub, procLavaDamage_init",
+   "status": "built"
+  },
+  {
+   "id": "v5",
+   "voice": 5,
+   "se_ids": "0x1811 0x1812 0x1813",
+   "se_names": "JA_SE_LK_V_06_01 JA_SE_LK_V_06_02 JA_SE_LK_V_06_03",
+   "used_by": "procFanGlide, procFanGlide_init, procSideStep_init, procSmallJump_init",
+   "status": "built"
+  },
+  {
+   "id": "v6",
+   "voice": 6,
+   "se_ids": "0x1814 0x1815 0x1816",
+   "se_names": "JA_SE_LK_V_07_01 JA_SE_LK_V_07_02 JA_SE_LK_V_07_03",
+   "used_by": "changeRopeEndProc, procAutoJump_init, procBtJump_init, procBtVerticalJump_init, procHookshotFly_init, procVomitReady_init, setShipRidePos",
+   "status": "built"
+  },
+  {
+   "id": "v7",
+   "voice": 7,
+   "se_ids": "0x1817 0x1818 0x1819",
+   "se_names": "JA_SE_LK_V_08_01 JA_SE_LK_V_08_02 JA_SE_LK_V_08_03",
+   "used_by": "changeLandProc, dProcStandItemPut, procBackJump_init, procBottleSwing_init, procBtRoll_init, procFanSwing_init, procFrontRoll_init, procHammerFrontSwingReady_init, procWeaponFrontSwingReady_init, setShipRidePos",
+   "status": "built"
+  },
+  {
+   "id": "v8",
+   "voice": 8,
+   "se_ids": "0x181a 0x181b",
+   "se_names": "JA_SE_LK_V_09_02 JA_SE_LK_V_09_03",
+   "used_by": "procFrontRollCrash_init",
+   "status": "built"
+  },
+  {
+   "id": "v9",
+   "voice": 9,
+   "se_ids": "0x181d 0x181e",
+   "se_names": "JA_SE_LK_V_10_01 JA_SE_LK_V_10_02",
+   "used_by": "procFrontRollCrash",
+   "status": "built"
+  },
+  {
+   "id": "v10",
+   "voice": 10,
+   "se_ids": "0x181f 0x1820 0x1821",
+   "se_names": "JA_SE_LK_V_11_01 JA_SE_LK_V_11_02 JA_SE_LK_V_11_03",
+   "used_by": "changeFrontWallTypeProc, procHookshotFly",
+   "status": "built"
+  },
+  {
+   "id": "v11",
+   "voice": 11,
+   "se_ids": "0x1822",
+   "se_names": "JA_SE_LK_V_12_01",
+   "used_by": "procHangFallStart_init",
+   "status": "built"
+  },
+  {
+   "id": "v12",
+   "voice": 12,
+   "se_ids": "0x1823",
+   "se_names": "JA_SE_LK_V_13_01",
+   "used_by": "setFallVoice",
+   "status": "built"
+  },
+  {
+   "id": "v13",
+   "voice": 13,
+   "se_ids": "0x1825 0x1826",
+   "se_names": "JA_SE_LK_V_14_01 JA_SE_LK_V_14_02",
+   "used_by": "procLandDamage_init",
+   "status": "built"
+  },
+  {
+   "id": "v15",
+   "voice": 15,
+   "se_ids": "0x1829 0x182a",
+   "se_names": "JA_SE_LK_V_16_01 JA_SE_LK_V_16_03",
+   "used_by": "procGrabUp_init",
+   "status": "built"
+  },
+  {
+   "id": "v16",
+   "voice": 16,
+   "se_ids": "0x182b 0x182c",
+   "se_names": "JA_SE_LK_V_17_01 JA_SE_LK_V_17_04",
+   "used_by": "procGrabUp_init",
+   "status": "built"
+  },
+  {
+   "id": "v17",
+   "voice": 17,
+   "se_ids": "0x182d",
+   "se_names": "JA_SE_LK_V_18_03",
+   "used_by": "procGrabThrow",
+   "status": "built"
+  },
+  {
+   "id": "v18",
+   "voice": 18,
+   "se_ids": "0x182e 0x182f",
+   "se_names": "JA_SE_LK_V_19_01 JA_SE_LK_V_19_02",
+   "used_by": "procGrabThrow",
+   "status": "built"
+  },
+  {
+   "id": "v19",
+   "voice": 19,
+   "se_ids": "0x1830",
+   "se_names": "JA_SE_LK_V_20_03",
+   "used_by": "dProcPushMove_init, procPullMove, procPushMove",
+   "status": "built"
+  },
+  {
+   "id": "v20",
+   "voice": 20,
+   "se_ids": "0x1831",
+   "se_names": "JA_SE_LK_V_21_01",
+   "used_by": "setBlendMoveAnime",
+   "status": "built"
+  },
+  {
+   "id": "v21",
+   "voice": 21,
+   "se_ids": "0x1833",
+   "se_names": "JA_SE_LK_V_22_01",
+   "used_by": "setBlendMoveAnime",
+   "status": "built"
+  },
+  {
+   "id": "v22",
+   "voice": 22,
+   "se_ids": "0x1834",
+   "se_names": "JA_SE_LK_V_23_02",
+   "used_by": "dProcDead_init_sub2",
+   "status": "built"
+  },
+  {
+   "id": "v23",
+   "voice": 23,
+   "se_ids": "0x1835",
+   "se_names": "JA_SE_LK_V_24_02",
+   "used_by": "dProcDead",
+   "status": "built"
+  },
+  {
+   "id": "v26",
+   "voice": 26,
+   "se_ids": "0x1838 0x1845",
+   "se_names": "JA_SE_LK_V_27_02 JA_SE_LK_V_27_01",
+   "used_by": "procSwimUp",
+   "status": "built"
+  },
+  {
+   "id": "v28",
+   "voice": 28,
+   "se_ids": "0x1840",
+   "se_names": "JA_SE_LK_V_29_01",
+   "used_by": "dProcSlightSurprised_init, dProcSurprised_init",
+   "status": "built"
+  },
+  {
+   "id": "v32",
+   "voice": 32,
+   "se_ids": "0x183a",
+   "se_names": "JA_SE_LK_V_33_01",
+   "used_by": "procHangClimb_init",
+   "status": "built"
+  },
+  {
+   "id": "v33",
+   "voice": 33,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "changeSwimOutProc",
+   "status": "planned"
+  },
+  {
+   "id": "v34",
+   "voice": 34,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "setSwimTimerStartStop",
+   "status": "planned"
+  },
+  {
+   "id": "v35",
+   "voice": 35,
+   "se_ids": "0x184b 0x184c",
+   "se_names": "JA_SE_LK_V_36_01 JA_SE_LK_V_36_02",
+   "used_by": "setBlendMoveAnime",
+   "status": "built"
+  },
+  {
+   "id": "v36",
+   "voice": 36,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procIceSlipFall_init",
+   "status": "planned"
+  },
+  {
+   "id": "v37",
+   "voice": 37,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procCutReverse_init",
+   "status": "planned"
+  },
+  {
+   "id": "v38",
+   "voice": 38,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procWait, procWait_init",
+   "status": "planned"
+  },
+  {
+   "id": "v39",
+   "voice": 39,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procBottleDrink",
+   "status": "planned"
+  },
+  {
+   "id": "v40",
+   "voice": 40,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procBottleDrink",
+   "status": "planned"
+  },
+  {
+   "id": "v41",
+   "voice": 41,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "checkNextActionBowReady, checkNextActionHookshotReady",
+   "status": "planned"
+  },
+  {
+   "id": "v42",
+   "voice": 42,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procCall_init",
+   "status": "planned"
+  },
+  {
+   "id": "v43",
+   "voice": 43,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "checkRoofRestart",
+   "status": "planned"
+  },
+  {
+   "id": "v44",
+   "voice": 44,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procElecDamage_init",
+   "status": "planned"
+  },
+  {
+   "id": "v45",
+   "voice": 45,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "dProcSlightSurprised_init, dProcSurprised_init",
+   "status": "planned"
+  },
+  {
+   "id": "v47",
+   "voice": 47,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procFreeWait, procShipPaddle",
+   "status": "planned"
+  },
+  {
+   "id": "v48",
+   "voice": 48,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "procFreeWait, procShipPaddle",
+   "status": "planned"
+  },
+  {
+   "id": "v49",
+   "voice": 49,
+   "se_ids": "none",
+   "se_names": "none",
+   "used_by": "dProcSlightSurprised_init, dProcSurprised_init",
+   "status": "planned"
+  }
+ ]
+}

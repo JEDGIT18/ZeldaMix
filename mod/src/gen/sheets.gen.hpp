@@ -194,4 +194,57 @@ inline constexpr SystemsRow kSystems_item_procs{"item_procs", "items", "Boomeran
 inline constexpr SystemsRow kSystems_handoff{"handoff", "handoff", "Switching between WW Link and TP's daAlink_c code", "(mod code)", "n/a: our bridge syncs position, angles, speed, health and room between ww::daPy_lk_c and daAlink_c", "[\"alink_execute\",\"tp_wolf\",\"tp_horse\",\"tp_event\",\"tp_items\"]", "planned"};
 inline constexpr const SystemsRow* kSystemsAll[] = {&kSystems_hd_assets, &kSystems_player_core, &kSystems_player_anim, &kSystems_player_face, &kSystems_player_exec, &kSystems_move_procs, &kSystems_foot_dust, &kSystems_climb_procs, &kSystems_swim_procs, &kSystems_sword_procs, &kSystems_damage_procs, &kSystems_shield_procs, &kSystems_item_procs, &kSystems_handoff};
 
+struct WwVoicesRow {
+    const char* id;
+    double voice;
+    const char* se_ids;
+    const char* se_names;
+    const char* used_by;
+    const char* status;
+};
+
+inline constexpr WwVoicesRow kWw_voices_v0{"v0", 0.0, "0x1800 0x1801 0x1802 0x1803", "JA_SE_LK_V_01_01 JA_SE_LK_V_01_02 JA_SE_LK_V_01_03 JA_SE_LK_V_01_04", "procCutA_init, procCutF_init, procCutL_init, procCutR_init, procGrabThrow, procVomitJump, procVomitJump_init, procWeaponThrow, throwBoomerang", "built"};
+inline constexpr WwVoicesRow kWw_voices_v1{"v1", 1.0, "0x1804 0x1805 0x1806", "JA_SE_LK_V_02_01 JA_SE_LK_V_02_02 JA_SE_LK_V_02_03", "procBtJumpCut_init, procBtRollCut_init, procBtVerticalJumpCut, procCutEA_init, procCutEB_init, procCutExA_init, procCutExB_init, procCutExMJ_init, procCutKesa_init, procCutTurn_init, procFanSwing, procHammerFrontSwing_init, procHammerSideSwing_init, procJumpCut_init, procWeaponFrontSwing_init, procWeaponNormalSwing_init, procWeaponSideSwing_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v2{"v2", 2.0, "0x1807 0x1808 0x1809 0x180a", "JA_SE_LK_V_03_01 JA_SE_LK_V_03_02 JA_SE_LK_V_03_03 JA_SE_LK_V_03_05", "changeDamageProc, procDamage_init, procLargeDamage, procPolyDamage_init, setDashDamage", "built"};
+inline constexpr WwVoicesRow kWw_voices_v3{"v3", 3.0, "0x180b 0x180c 0x180d", "JA_SE_LK_V_04_01 JA_SE_LK_V_04_02 JA_SE_LK_V_04_03", "procLargeDamage_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v4{"v4", 4.0, "0x180e 0x180f 0x1810", "JA_SE_LK_V_05_01 JA_SE_LK_V_05_02 JA_SE_LK_V_05_03", "dProcLavaDamage_init_sub, procLavaDamage_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v5{"v5", 5.0, "0x1811 0x1812 0x1813", "JA_SE_LK_V_06_01 JA_SE_LK_V_06_02 JA_SE_LK_V_06_03", "procFanGlide, procFanGlide_init, procSideStep_init, procSmallJump_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v6{"v6", 6.0, "0x1814 0x1815 0x1816", "JA_SE_LK_V_07_01 JA_SE_LK_V_07_02 JA_SE_LK_V_07_03", "changeRopeEndProc, procAutoJump_init, procBtJump_init, procBtVerticalJump_init, procHookshotFly_init, procVomitReady_init, setShipRidePos", "built"};
+inline constexpr WwVoicesRow kWw_voices_v7{"v7", 7.0, "0x1817 0x1818 0x1819", "JA_SE_LK_V_08_01 JA_SE_LK_V_08_02 JA_SE_LK_V_08_03", "changeLandProc, dProcStandItemPut, procBackJump_init, procBottleSwing_init, procBtRoll_init, procFanSwing_init, procFrontRoll_init, procHammerFrontSwingReady_init, procWeaponFrontSwingReady_init, setShipRidePos", "built"};
+inline constexpr WwVoicesRow kWw_voices_v8{"v8", 8.0, "0x181a 0x181b", "JA_SE_LK_V_09_02 JA_SE_LK_V_09_03", "procFrontRollCrash_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v9{"v9", 9.0, "0x181d 0x181e", "JA_SE_LK_V_10_01 JA_SE_LK_V_10_02", "procFrontRollCrash", "built"};
+inline constexpr WwVoicesRow kWw_voices_v10{"v10", 10.0, "0x181f 0x1820 0x1821", "JA_SE_LK_V_11_01 JA_SE_LK_V_11_02 JA_SE_LK_V_11_03", "changeFrontWallTypeProc, procHookshotFly", "built"};
+inline constexpr WwVoicesRow kWw_voices_v11{"v11", 11.0, "0x1822", "JA_SE_LK_V_12_01", "procHangFallStart_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v12{"v12", 12.0, "0x1823", "JA_SE_LK_V_13_01", "setFallVoice", "built"};
+inline constexpr WwVoicesRow kWw_voices_v13{"v13", 13.0, "0x1825 0x1826", "JA_SE_LK_V_14_01 JA_SE_LK_V_14_02", "procLandDamage_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v15{"v15", 15.0, "0x1829 0x182a", "JA_SE_LK_V_16_01 JA_SE_LK_V_16_03", "procGrabUp_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v16{"v16", 16.0, "0x182b 0x182c", "JA_SE_LK_V_17_01 JA_SE_LK_V_17_04", "procGrabUp_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v17{"v17", 17.0, "0x182d", "JA_SE_LK_V_18_03", "procGrabThrow", "built"};
+inline constexpr WwVoicesRow kWw_voices_v18{"v18", 18.0, "0x182e 0x182f", "JA_SE_LK_V_19_01 JA_SE_LK_V_19_02", "procGrabThrow", "built"};
+inline constexpr WwVoicesRow kWw_voices_v19{"v19", 19.0, "0x1830", "JA_SE_LK_V_20_03", "dProcPushMove_init, procPullMove, procPushMove", "built"};
+inline constexpr WwVoicesRow kWw_voices_v20{"v20", 20.0, "0x1831", "JA_SE_LK_V_21_01", "setBlendMoveAnime", "built"};
+inline constexpr WwVoicesRow kWw_voices_v21{"v21", 21.0, "0x1833", "JA_SE_LK_V_22_01", "setBlendMoveAnime", "built"};
+inline constexpr WwVoicesRow kWw_voices_v22{"v22", 22.0, "0x1834", "JA_SE_LK_V_23_02", "dProcDead_init_sub2", "built"};
+inline constexpr WwVoicesRow kWw_voices_v23{"v23", 23.0, "0x1835", "JA_SE_LK_V_24_02", "dProcDead", "built"};
+inline constexpr WwVoicesRow kWw_voices_v26{"v26", 26.0, "0x1838 0x1845", "JA_SE_LK_V_27_02 JA_SE_LK_V_27_01", "procSwimUp", "built"};
+inline constexpr WwVoicesRow kWw_voices_v28{"v28", 28.0, "0x1840", "JA_SE_LK_V_29_01", "dProcSlightSurprised_init, dProcSurprised_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v32{"v32", 32.0, "0x183a", "JA_SE_LK_V_33_01", "procHangClimb_init", "built"};
+inline constexpr WwVoicesRow kWw_voices_v33{"v33", 33.0, "none", "none", "changeSwimOutProc", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v34{"v34", 34.0, "none", "none", "setSwimTimerStartStop", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v35{"v35", 35.0, "0x184b 0x184c", "JA_SE_LK_V_36_01 JA_SE_LK_V_36_02", "setBlendMoveAnime", "built"};
+inline constexpr WwVoicesRow kWw_voices_v36{"v36", 36.0, "none", "none", "procIceSlipFall_init", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v37{"v37", 37.0, "none", "none", "procCutReverse_init", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v38{"v38", 38.0, "none", "none", "procWait, procWait_init", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v39{"v39", 39.0, "none", "none", "procBottleDrink", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v40{"v40", 40.0, "none", "none", "procBottleDrink", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v41{"v41", 41.0, "none", "none", "checkNextActionBowReady, checkNextActionHookshotReady", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v42{"v42", 42.0, "none", "none", "procCall_init", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v43{"v43", 43.0, "none", "none", "checkRoofRestart", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v44{"v44", 44.0, "none", "none", "procElecDamage_init", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v45{"v45", 45.0, "none", "none", "dProcSlightSurprised_init, dProcSurprised_init", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v47{"v47", 47.0, "none", "none", "procFreeWait, procShipPaddle", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v48{"v48", 48.0, "none", "none", "procFreeWait, procShipPaddle", "planned"};
+inline constexpr WwVoicesRow kWw_voices_v49{"v49", 49.0, "none", "none", "dProcSlightSurprised_init, dProcSurprised_init", "planned"};
+inline constexpr const WwVoicesRow* kWw_voicesAll[] = {&kWw_voices_v0, &kWw_voices_v1, &kWw_voices_v2, &kWw_voices_v3, &kWw_voices_v4, &kWw_voices_v5, &kWw_voices_v6, &kWw_voices_v7, &kWw_voices_v8, &kWw_voices_v9, &kWw_voices_v10, &kWw_voices_v11, &kWw_voices_v12, &kWw_voices_v13, &kWw_voices_v15, &kWw_voices_v16, &kWw_voices_v17, &kWw_voices_v18, &kWw_voices_v19, &kWw_voices_v20, &kWw_voices_v21, &kWw_voices_v22, &kWw_voices_v23, &kWw_voices_v26, &kWw_voices_v28, &kWw_voices_v32, &kWw_voices_v33, &kWw_voices_v34, &kWw_voices_v35, &kWw_voices_v36, &kWw_voices_v37, &kWw_voices_v38, &kWw_voices_v39, &kWw_voices_v40, &kWw_voices_v41, &kWw_voices_v42, &kWw_voices_v43, &kWw_voices_v44, &kWw_voices_v45, &kWw_voices_v47, &kWw_voices_v48, &kWw_voices_v49};
+
 }  // namespace zm::sheets

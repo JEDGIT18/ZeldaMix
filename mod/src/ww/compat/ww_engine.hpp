@@ -59,7 +59,12 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter);  // 
 }  // namespace ww
 namespace zm {
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);
-void ww_voice(u32 wwVoice, const Vec* pos);
+void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);
+void ww_se_stop_id(u32 id);
+void ww_se_stop_pos(const Vec* pos);
+void ww_audio_link_sword(s32 type, s32 state);
+void ww_audio_link_shield(s32 type, s32 state);
+void ww_audio_link_boots(s32 type);
 }  // namespace zm
 namespace ww {
 
@@ -104,15 +109,15 @@ inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) { dPa_
 inline s32 dComIfGp_particle_checkAtrCodeEffect(int) { return -1; }
 inline BOOL dKyr_player_overhead_bg_chk() { return FALSE; }
 
-// ---- audio -> ::zm::ww_sound (sounds table) ----
+// ---- audio -> ww/sound.cpp (Wind Waker's own sounds, played natively) ----
 inline void mDoAud_seStart(u32 se, Vec* pos = nullptr, u32 param = 0, s8 reverb = 0) { ::zm::ww_sound(se, pos, param, reverb); }
-inline void mDoAud_seDeleteObject(const cXyz*) {}
+inline void mDoAud_seDeleteObject(const cXyz* pos) { ::zm::ww_se_stop_pos(pos); }
 template <class... A> inline void mDoAud_subBgmStart(A&&...) {}
 template <class... A> inline void mDoAud_subBgmStop(A&&...) {}
 template <class... A> inline void mDoAud_bgmStart(A&&...) {}
-template <class... A> inline void mDoAud_setLinkShieldType(A&&...) {}
-template <class... A> inline void mDoAud_setLinkSwordType(A&&...) {}
-template <class... A> inline void mDoAud_setLinkBootsType(A&&...) {}
+inline void mDoAud_setLinkShieldType(s32 type, s32 state) { ::zm::ww_audio_link_shield(type, state); }
+inline void mDoAud_setLinkSwordType(s32 type, s32 state) { ::zm::ww_audio_link_sword(type, state); }
+inline void mDoAud_setLinkBootsType(s32 type) { ::zm::ww_audio_link_boots(type); }
 template <class... A> inline void mDoAud_setLinkOnBoard(A&&...) {}
 template <class... A> inline void mDoAud_bgmSetSwordUsing(A&&...) {}
 template <class... A> inline void mDoAud_taktModeMute(A&&...) {}
@@ -280,8 +285,8 @@ template <class... A> inline void fopMsgM_demoMsgFlagOn(A&&...) {}
 template <class... A> inline BOOL fopMsgM_messageSet(A&&...) { return FALSE; }
 template <class... A> inline fpc_ProcID fopKyM_createWpillar(A&&...) { return fpcM_ERROR_PROCESS_ID_e; }
 inline void* dComIfGp_getLkDemoAnmArchive() { return nullptr; }
-template <class... A> inline void mDoAud_seStop(A&&...) {}
-template <class... A> inline void mDoAud_linkVoiceStart(A&&...) {}
+inline void mDoAud_seStop(u32 se, u32 = 0) { ::zm::ww_se_stop_id(se); }
+inline void mDoAud_linkVoiceStart(u32 voice, Vec* pos, u8, s8 reverb) { ::zm::ww_voice(voice, pos, reverb); }
 
 // draw lists (WW names)
 inline void dComIfGd_setListP0() { ::dComIfGd_setList(); }

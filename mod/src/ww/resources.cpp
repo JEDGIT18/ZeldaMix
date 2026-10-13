@@ -182,6 +182,30 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     } else {
         mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name, n, bufSize);
     }
+    if (!isPos && !isMat && got >= 0x20) {
+        // Wind Waker's own bcks carry the animation's sound timings (.bas, JAIAnimeSoundData) after the
+        // blocks, at the header's SE offset (tww daPy_lk_c::setSeAnime); HD keeps them apart in LkAnm.
+        auto* w = static_cast<u8*>(buf);
+        auto put32 = [&](u32 at, u32 v) {
+            w[at] = u8(v >> 24), w[at + 1] = u8(v >> 16), w[at + 2] = u8(v >> 8), w[at + 3] = u8(v);
+        };
+        put32(0x1C, 0xFFFFFFFF);
+        if (std::FILE* bf = std::fopen((hd_cache_dir() + "/lkanm_ext/" + e->name + ".bas").c_str(), "rb")) {
+            const u32 at = (got + 0x1F) & ~0x1Fu;
+            u8 bas[0x200];
+            const u32 n2 = u32(std::fread(bas, 1, sizeof(bas), bf));
+            std::fclose(bf);
+            if (n2 >= 8 && at + n2 <= bufSize) {
+                std::memset(w + got, 0, at - got);
+                std::memcpy(w + at, bas, n2);
+                put32(0x1C, at);
+                put32(0x08, at + n2);  // file size: setSeAnime copies size - offset bytes
+                got = at + n2;
+            } else {
+                dev("anim '{}': sound timings don't fit ({} + {} > {})", e->name, at, n2, bufSize);
+            }
+        }
+    }
     if (isPos && got) {
         // Raw GameCube data (Vec pairs, big-endian floats): the PC reads native little-endian.
         auto* w = static_cast<u8*>(buf);

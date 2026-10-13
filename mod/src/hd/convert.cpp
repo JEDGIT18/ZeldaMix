@@ -20,7 +20,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 33;
+constexpr int kConverterVersion = 34;
 
 struct Sources {
     bfres::File link;
@@ -390,58 +390,42 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) 
     return std::move(w.buf);
 }
 
-// Wind Waker's sound waves (JAudio v1, Wind Waker HD keeps them as on GameCube): JaiInit.aaf lists the wave
-// systems (WSYS, chunk type 3); each names its .aw archive and every wave's format, base key, rate and byte
-// range. Writes one wave as "ZMWV": format, base key, rate, sample count, loop points, then the raw samples
-// (ADPCM4 is the same format TP's audio engine plays).
-Bytes extract_ww_wave(const std::string& jaudioDir, uint32_t wsysId, uint16_t waveId) {
+// Wind Waker's own sound data (JAudio v1, kept as-is in WWHD's AudioRes/JAudioRes) for ww/sound.cpp,
+// which runs WW's sound-effect sequence itself: the init file (sound table, instrument banks, wave
+// tables), the sound-effect sequence (JaiSeq.bdt entry 5) and the wave archives Link's sounds use.
+void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
     const Bytes aaf = read_file(jaudioDir + "/JaiInit.aaf");
+    write_file((out / "JaiInit.aaf").string(), aaf);
+    const Bytes bdt = read_file(jaudioDir + "/Seqs/JaiSeq.bdt");
+    const View bv(bdt);
+    const uint32_t seOff = bv.u32(0x20 + 8 * 5), seSize = bv.u32(0x24 + 8 * 5);
+    if (size_t(seOff) + seSize > bdt.size()) throw FormatError("JaiSeq.bdt: bad sound-effect sequence entry");
+    write_file((out / "se.bms").string(), Bytes(bdt.begin() + seOff, bdt.begin() + seOff + seSize));
+    // wave systems by header ID (a wave ID's high half): system SE, Link's motion, his voice, footsteps,
+    // object SE, character voices, atmosphere
     const View v(aaf);
     size_t pos = 0;
-    std::vector<uint32_t> wsys;
     for (;;) {
         const uint32_t type = v.u32(pos);
         pos += 4;
         if (type == 0) break;
-        if (type == 2 || type == 3) {
-            while (v.u32(pos) != 0) {
-                if (type == 3) wsys.push_back(v.u32(pos));
-                pos += 12;
-            }
-            pos += 4;
-        } else {
+        if (type != 2 && type != 3) {
             pos += 12;
+            continue;
         }
-    }
-    for (const uint32_t off : wsys) {
-        if (v.u32(off) != 0x57535953 /* WSYS */ || v.u32(off + 8) != wsysId) continue;
-        const size_t winf = off + v.u32(off + 0x10), wbct = off + v.u32(off + 0x14);
-        const size_t arc = off + v.u32(winf + 8);  // Wind Waker: one archive per wave system
-        const std::string awName(reinterpret_cast<const char*>(aaf.data() + arc));
-        const size_t ctrl = off + v.u32(off + v.u32(wbct + 0xC) + 0xC);
-        const uint32_t count = v.u32(arc + 0x70);
-        for (uint32_t w = 0; w < count; w++) {
-            if (v.u16(off + v.u32(ctrl + 8 + 4 * w) + 2) != waveId) continue;
-            const size_t wv = off + v.u32(arc + 0x74 + 4 * w);
-            const uint32_t start = v.u32(wv + 8), length = v.u32(wv + 0xC);
-            const Bytes aw = read_file(jaudioDir + "/Banks/" + awName);
-            if (size_t(start) + length > aw.size()) throw FormatError("wave past the end of " + awName);
-            Writer out;
-            out.u32(0x5A4D5756);  // ZMWV
-            out.u8(v.u8(wv + 1));  // format
-            out.u8(v.u8(wv + 2));  // base key
-            out.u16(0);
-            out.u32(v.u32(wv + 4));  // sample rate (f32 bits)
-            out.u32(v.u32(wv + 0x1C));  // sample count
-            out.u32(v.u32(wv + 0x10));  // loop flag
-            out.u32(v.u32(wv + 0x14));  // loop start
-            out.u32(v.u32(wv + 0x18));  // loop end
-            out.u32(length);
-            out.bytes(aw.data() + start, length);
-            return std::move(out.buf);
+        for (; v.u32(pos) != 0; pos += 12) {
+            const uint32_t off = v.u32(pos);
+            if (type != 3 || v.u32(off) != 0x57535953 /* WSYS */) continue;
+            switch (v.u32(off + 8)) {
+            case 0x80: case 0x81: case 0x82: case 0x83: case 0x84: case 0x87: case 0x8C: break;
+            default: continue;
+            }
+            const size_t winf = off + v.u32(off + 0x10);
+            const std::string awName(reinterpret_cast<const char*>(aaf.data() + off + v.u32(winf + 8)));
+            write_file((out / awName).string(), read_file(jaudioDir + "/Banks/" + awName));
         }
+        pos += 4;
     }
-    throw FormatError("Wind Waker wave not found");
 }
 
 void write_manifest(const fs::path& out, const std::string& gameDir) {
@@ -617,10 +601,11 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         for (const auto& name : src.lkanm.embedded_names()) {
             write_file((out / "lkanm_ext" / name).string(), src.lkanm.embedded(name));
         }
-        // Wind Waker's sound waves (prototype: the sword swing, JA_SE_LK_SW_KAZEKIRI_S -> LinkMotion wave 0x54)
+        // Wind Waker's sound data: ww/sound.cpp plays Link's sounds from it
+        progress("Copying Wind Waker sounds", 0.985f);
         try {
             const std::string jaudio = (fs::path(gameDir) / "content" / "Cafe" / "US" / "AudioRes" / "JAudioRes").string();
-            write_file((out / "sound" / "81_0054.zmwv").string(), extract_ww_wave(jaudio, 0x81, 0x54));
+            copy_ww_audio(jaudio, out / "sound");
         } catch (const std::exception& e) {
             Writer ew;
             ew.str(e.what());
