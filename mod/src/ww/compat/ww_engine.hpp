@@ -136,6 +136,35 @@ inline void dComIfGp_setDoStatus(u8 s) { ::dComIfGp_setDoStatus(zm_tp_button_sta
 inline void dComIfGp_setRStatus(u8 s) { ::dComIfGp_setRStatus(zm_tp_button_status(s), 0); }
 inline void dComIfGp_setAStatus(u8 s) { ::dComIfGp_setAStatus(zm_tp_button_status(s), 0); }
 
+// ---- Player status: WW's own words; flags whose TP reaction differs stay out of TP's (sheets/player_status.json) ----
+#include "gen/sheet_player_status.gen.hpp"
+inline u32 g_zm_ww_status[2];
+inline u32 zm_withheld_status(int word) {
+    u32 mask = 0;
+    for (const auto* row : zm::sheets::kPlayer_statusAll) {
+        if (row->word_enum == word) mask |= u32(row->ww_flag_enum);
+    }
+    return mask;
+}
+inline void dComIfGp_setPlayerStatus0(int p, u32 f) {
+    g_zm_ww_status[0] |= f;
+    ::dComIfGp_setPlayerStatus0(p, f & ~zm_withheld_status(0));
+}
+inline void dComIfGp_setPlayerStatus1(int p, u32 f) {
+    g_zm_ww_status[1] |= f;
+    ::dComIfGp_setPlayerStatus1(p, f & ~zm_withheld_status(1));
+}
+inline void dComIfGp_clearPlayerStatus0(int p, u32 f) {
+    g_zm_ww_status[0] &= ~f;
+    ::dComIfGp_clearPlayerStatus0(p, f & ~zm_withheld_status(0));
+}
+inline void dComIfGp_clearPlayerStatus1(int p, u32 f) {
+    g_zm_ww_status[1] &= ~f;
+    ::dComIfGp_clearPlayerStatus1(p, f & ~zm_withheld_status(1));
+}
+inline u32 dComIfGp_checkPlayerStatus0(int, u32 f) { return g_zm_ww_status[0] & f; }
+inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) { return g_zm_ww_status[1] & f; }
+
 // ---- WW story flags: a WW-only store (they mean nothing in TP's save) ----
 #include "ww/compat/ww_event_flags.hpp"
 }  // namespace ww

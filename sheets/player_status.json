@@ -1,0 +1,8 @@
+{
+  "sheet": "player_status",
+  "about": "Wind Waker player status flags (daPyStts0/1_*) kept away from TP's player status words. TP's player code descends from WW's, so most bits mean the same in both (crawl 0x8000000, sword swing 0x8000, hang 0x100, swim 0x100000) and still reach TP; WW's code always reads its own full copy. A row here withholds a flag whose TP reaction differs from Wind Waker's.",
+  "columns": ["id", "word_enum", "ww_flag_enum", "tp_reaction", "status"],
+  "rows": [
+    {"id": "spin_charge", "word_enum": 0, "ww_flag_enum": "daPyStts0_SPIN_ATTACK_e", "tp_reaction": "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "status": "built"}
+  ]
+}
