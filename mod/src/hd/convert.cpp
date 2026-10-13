@@ -20,7 +20,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 30;
+constexpr int kConverterVersion = 32;
 
 struct Sources {
     bfres::File link;
@@ -212,6 +212,7 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             // Glows, stab flashes, auras, wind: unlit translucent GameCube-style effect material
             jm.albedo = tex(a0, false);
             jm.kind = j3d::MatKind::Effect;
+            jm.glow = starts_with(mat.name, "lightSaver");
             auto param = [&](const char* n, std::array<float, 4>& outv) {
                 auto it = mat.params.find(n);
                 if (it == mat.params.end()) return;

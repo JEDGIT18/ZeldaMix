@@ -732,7 +732,14 @@ MatDesc describe(const Material& mat) {
             d.texgens = {{1, 4, mat.texMtx.empty() ? uint8_t(60) : uint8_t(30)}};
             d.texNo = {mat.albedo};
             d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
-            d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
+            if (mat.glow) {
+                // Sword light shells: HD keeps a constant C0 (orange) and animates C1 per state with small
+                // tints (soup orange, parry green, normal white-blue); the visible glow is C1 * tex, x2,
+                // added onto the scene. Matched against Wind Waker HD's full-power Master Sword by eye.
+                d.stages = {stage({CC_ZERO, CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 1)};
+            } else {
+                d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
+            }
             d.ksel = {{0x00, 0x00}};
         }
         for (const auto& m : mat.texMtx) d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});  // HD: Maya SRT
@@ -740,6 +747,7 @@ MatDesc describe(const Material& mat) {
         d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), c8(mat.tev1[3])};
         for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
         d.blend = {1, 4, 5, 3};          // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
+        if (mat.glow) d.blend = {1, 4, 1, 3};  // glow shells add light: SRCALPHA, ONE
         d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
         d.zCompLoc = 1;
         d.cull = 0;
