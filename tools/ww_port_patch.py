@@ -126,6 +126,9 @@ RULES = [
     # body does); WW's CPU J3DSkinDeform expects the GameCube vertex layout and folds it.
     (r"if \(mpShmsModel->setSkinDeform\(shmsSkinDeform, 1\) != J3DErrType_Success \) \{",
      "if (false) { /* [zeldamix] HD shms skins through envelopes, not J3DSkinDeform */", "HD shield skinning"),
+    # Spin swirl colors: Wind Waker HD shows the Hero's Sword colors (yellow-green) for every sword,
+    # including the full-power Master Sword (recorded 2026-10-12); the GameCube table differs.
+    (r"^( {28})(prm0|prm1|env) = &(?:fm|nm)_turn_(prm0|prm1|env);(?=\r?$)", r"\1\2 = &n_turn_\3; // [zeldamix] WWHD: one swirl color", "WWHD swirl colors"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
 ]

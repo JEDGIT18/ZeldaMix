@@ -9904,14 +9904,14 @@ void daPy_lk_c::setCollision() {
                             env = &n_turn_env;
                         } else if (checkFinalMasterSwordEquip()) {
                             dVar27 = m_HIO->mCut.mCutTurn.m.field_0x3C;
-                            prm0 = &fm_turn_prm0;
-                            prm1 = &fm_turn_prm1;
-                            env = &fm_turn_env;
+                            prm0 = &n_turn_prm0; // [zeldamix] WWHD: one swirl color
+                            prm1 = &n_turn_prm1; // [zeldamix] WWHD: one swirl color
+                            env = &n_turn_env; // [zeldamix] WWHD: one swirl color
                         } else {
                             dVar27 = m_HIO->mCut.mCutTurn.m.field_0x3C;
-                            prm0 = &nm_turn_prm0;
-                            prm1 = &nm_turn_prm1;
-                            env = &nm_turn_env;
+                            prm0 = &n_turn_prm0; // [zeldamix] WWHD: one swirl color
+                            prm1 = &n_turn_prm1; // [zeldamix] WWHD: one swirl color
+                            env = &n_turn_env; // [zeldamix] WWHD: one swirl color
                         }
                     }
                     JPABaseEmitter* emitter1 = dComIfGp_particle_setP1(
