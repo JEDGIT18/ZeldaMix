@@ -58,59 +58,10 @@ inline BOOL isEsa(u8) { return FALSE; }        // bait bag contents: none in TP
 inline BOOL isEmono(u8) { return FALSE; }      // spoils bag contents: none in TP
 inline BOOL isDaizaItem(u8) { return FALSE; }  // pedestal items: none in TP
 
-// ---- particle callbacks (WW d_particle.h). WW's particle IDs mean other effects in TP's
-// particle data, so these are inert until the effects sheet maps each one to a TP effect. ----
-template <typename T, typename U>
-class JPACallBackBase2 {
-public:
-    JPACallBackBase2() {}
-    virtual ~JPACallBackBase2() {}
-    virtual void init(T, U) {}
-    virtual void execute(T, U) {}
-    virtual void draw(T, U) {}
-};
-
-class dPa_wwInertEcallBack {
-public:
-    virtual ~dPa_wwInertEcallBack() {}
-    virtual void execute(JPABaseEmitter*) {}
-    virtual void executeAfter(JPABaseEmitter*) {}
-    virtual void draw(JPABaseEmitter*) {}
-    virtual void setup(JPABaseEmitter*, const cXyz*, const csXyz*, s8) {}
-    virtual void end() {}
-    JPABaseEmitter* getEmitter() { return nullptr; }
-    void remove() { end(); }
-};
-
-class dPa_smokeEcallBack : public dPa_wwInertEcallBack {
-public:
-    dPa_smokeEcallBack(u8 = 1) {}
-    dPa_smokeEcallBack(u8, u8, u8, u8) {}
-    dPa_smokeEcallBack(const GXColor&, dKy_tevstr_c*, u8) {}
-    void setTevStr(dKy_tevstr_c*) {}
-    void offWindOff() {}
-    void onWindOff() {}
-    void setColor(const GXColor&) {}
-    void setRateOff(u8) {}
-    bool isEnd() { return true; }
-    void onEnd() {}
-    void setFollowOff() {}
-};
-
-class dPa_rippleEcallBack : public dPa_wwInertEcallBack {
-public:
-    void isStatus(u8) {}
-    void offStatus(int) {}
-    void onStatus(int) {}
-    void setRate(f32) {}
-};
-
-class dPa_cutTurnEcallBack_c : public dPa_wwInertEcallBack {
-public:
-    u8 getAlpha() { return 0; }
-    void setAlpha(u8) {}
-    void setPosArray(cXyz*, s16) {}
-};
+// ---- particles: Wind Waker's own JParticle (JPA1) and particle control (d_particle.h), vendored;
+// built in particle_tu.cpp. WW Link's effects are WW's own particles from the HD dump (common.jpc). ----
+#include "ww/compat/ww_jpa.hpp"
+#include "ww/tww/include/d_particle.h"
 
 // ---- mirror shield light (WW d_bg_s_lin_chk.h / d_drawlist.h) ----
 class dBgS_MirLightLinChk : public dBgS_LinChk {

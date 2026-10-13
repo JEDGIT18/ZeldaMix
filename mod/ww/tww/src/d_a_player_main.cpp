@@ -8544,7 +8544,7 @@ BOOL daPy_lk_c::procNotUse() {
             if (msg_p != 0) {
                 if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
                     if (m3624 == 0xf0c && 0 == 1) {
-                        // [zeldamix] TP msg_class differs (message continue)
+                        // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_CONTINUES_e)
                         m3624 = 0xf10;
                         fopMsgM_messageSet(m3624);
                         dComIfGs_setReserveItemEmpty(mReadyItemBtn);
@@ -9951,13 +9951,13 @@ void daPy_lk_c::setCollision() {
                         NULL
                     );
                     if (emitter1 != NULL) {
-                        (void)(dVar27);
+                        emitter1->setGlobalParticleWidthScale(dVar27);
                     }
                     if (emitter2 != NULL) {
-                        (void)(dVar27);
+                        emitter2->setGlobalParticleWidthScale(dVar27);
                     }
                     if (emitter3 != NULL) {
-                        (void)(dVar27);
+                        emitter3->setGlobalParticleWidthScale(dVar27);
                     }
                 }
             }

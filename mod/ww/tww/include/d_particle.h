@@ -12,15 +12,15 @@
 // [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_list.h"
 // [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
 
-class mDoDvdThd_toMainRam_c;
-class dKy_tevstr_c;
-class cBgS_PolyInfo;
+// [zeldamix] TP's mDoDvdThd_toMainRam_c
+// [zeldamix] TP's dKy_tevstr_c
+// [zeldamix] TP's cBgS_PolyInfo
 class JPADrawInfo;
 // [zeldamix] TP's JKRHeap
 class JPABaseEmitter;
 class JPAEmitterManager;
 // [zeldamix] TP's J3DModelData
-class csXyz;
+// [zeldamix] TP's csXyz
 
 class dPa_simpleData_c {
 public:

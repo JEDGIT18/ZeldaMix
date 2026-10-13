@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <map>
 
@@ -19,7 +20,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 28;
+constexpr int kConverterVersion = 29;
 
 struct Sources {
     bfres::File link;
@@ -309,6 +310,84 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a, const bfres::Skeleton& skel) 
     return out;
 }
 
+// Wind Waker's particle files (JPA1, "JPAC1-00"): HD's Particle.bfres keeps tww's .jpc files as
+// embedded files, unchanged except that every TEX1 block is cut down to its 0x20-byte header (name
+// only; the size field still gives the GameCube size). The textures are the bfres's FTEX of the same
+// name. Rebuilds each TEX1 with a GameCube texture (BTI) so WW's own JPA1 loader reads it as is.
+// Wrap modes lived in the stripped BTI headers: repeat for textures an emitter scrolls or tiles,
+// clamp otherwise.
+Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) {
+    const View v(jpc);
+    if (jpc.size() < 0x20 || v.u32(0) != 0x4A504143 /* JPAC */ || v.u32(4) != 0x312D3030 /* 1-00 */) {
+        throw FormatError("not a JPAC1-00 particle file");
+    }
+    const uint16_t emitterCount = v.u16(8), textureCount = v.u16(0xA);
+    std::vector<bool> repeat(textureCount, false);
+    size_t off = 0x20;
+    for (uint16_t e = 0; e < emitterCount; e++) {
+        if (v.u32(off) != 0x4A454646 /* JEFF */) throw FormatError("particle file: bad emitter block");
+        const uint32_t blocks = v.u32(off + 0xC);
+        size_t b = off + 0x20;
+        bool tiles = false;
+        std::vector<uint16_t> texIdx;
+        for (uint32_t i = 0; i < blocks; i++) {
+            const uint32_t magic = v.u32(b), size = v.u32(b + 4);
+            if (magic == 0x42535031 /* BSP1 */) {
+                const size_t d = b + 0xC;  // JPABaseShapeData
+                const bool scroll = (v.u32(d) & 0x1000000) != 0;
+                const bool tiling = v.f32(d + 0x28) != 1.0f || v.f32(d + 0x2C) != 1.0f;
+                const bool offset = v.f32(d + 0x30) != 0.0f || v.f32(d + 0x34) != 0.0f || v.f32(d + 0x38) != 1.0f ||
+                                    v.f32(d + 0x3C) != 1.0f;
+                tiles = scroll || tiling || offset;
+            } else if (magic == 0x54444231 /* TDB1 */) {
+                for (size_t p = b + 0xC; p + 2 <= b + size; p += 2) texIdx.push_back(v.u16(p));
+            }
+            b += size;
+        }
+        if (tiles) {
+            for (uint16_t t : texIdx) {
+                if (t < textureCount) repeat[t] = true;
+            }
+        }
+        off = b;
+    }
+    Writer w;
+    w.bytes(jpc.data(), off);  // header and emitter blocks, unchanged
+    for (uint16_t t = 0; t < textureCount; t++) {
+        const size_t stub = off + size_t(t) * 0x20;
+        if (v.u32(stub) != 0x54455831 /* TEX1 */) throw FormatError("particle file: bad texture block");
+        char name[0x15] = {};
+        std::memcpy(name, jpc.data() + stub + 0xC, 0x14);
+        j3d::Texture tex;
+        try {
+            tex = to_gx_albedo(name, decode(f, name));
+        } catch (const std::exception&) {
+            missing += std::string(name) + "\n";
+            tex.name = name;  // 8x8 transparent stand-in
+            tex.format = j3d::GX_TF_IA8;
+            tex.width = tex.height = 8;
+            tex.alpha = true;
+            tex.data.assign(8 * 8 * 2, 0);
+        }
+        tex.wrapS = tex.wrapT = repeat[t] ? 1 : 0;
+        const Bytes bti = j3d::write_bti(tex);
+        Writer blk;
+        blk.u32(0x54455831);
+        blk.u32(0);  // size, patched below
+        blk.u32(0);
+        blk.bytes(jpc.data() + stub + 0xC, 0x14);
+        blk.bytes(bti.data(), bti.size());
+        blk.align(0x20);
+        const uint32_t size = uint32_t(blk.buf.size());
+        blk.buf[4] = uint8_t(size >> 24);
+        blk.buf[5] = uint8_t(size >> 16);
+        blk.buf[6] = uint8_t(size >> 8);
+        blk.buf[7] = uint8_t(size);
+        w.bytes(blk.buf.data(), blk.buf.size());
+    }
+    return std::move(w.buf);
+}
+
 void write_manifest(const fs::path& out, const std::string& gameDir) {
     Writer w;
     const std::string text = "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) + "\nsource=" + gameDir + "\n";
@@ -481,6 +560,23 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and sound timings (*.bas)
         for (const auto& name : src.lkanm.embedded_names()) {
             write_file((out / "lkanm_ext" / name).string(), src.lkanm.embedded(name));
+        }
+        // Wind Waker's common particles (charge sparks, spin swirl, hit sparks, dust): common.jpc
+        progress("Converting particles", 0.99f);
+        try {
+            const fs::path szs = fs::path(gameDir) / "content" / "Common" / "Particle" / "Particle.szs";
+            const bfres::File particles(sarc_get(maybe_yaz0(read_file(szs.string())), "Particle.bfres"));
+            std::string missing;
+            write_file((out / "particle" / "common.jpc").string(), rebuild_jpc(particles.embedded("common.jpc"), particles, missing));
+            if (!missing.empty()) {
+                Writer mw;
+                mw.str(("textures not found:\n" + missing).c_str());
+                write_file((out / "particle" / "missing.txt").string(), mw.buf);
+            }
+        } catch (const std::exception& e) {
+            Writer ew;
+            ew.str(e.what());
+            write_file((out / "particle" / "failed.txt").string(), ew.buf);
         }
         write_manifest(out, gameDir);
         progress("Done", 1.0f);

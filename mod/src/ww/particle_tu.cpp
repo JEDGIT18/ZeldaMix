@@ -1,22 +1,27 @@
-// Wind Waker's particle runtime (zeldaret/tww JParticle, JPA1, vendored under mod/ww/tww) compiled
-// into the mod inside namespace ww. TP's own JParticle is the later JPA2 and cannot read Wind Waker
-// HD's .jpc files; WW Link's particles run on this copy instead.
+// Wind Waker's particle runtime (zeldaret/tww JParticle, JPA1) and particle control (d_particle),
+// vendored under mod/ww/tww and compiled into the mod inside namespace ww. TP's own JParticle is the
+// later JPA2 and cannot read Wind Waker HD's .jpc files; WW Link's particles run on this copy.
 
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
 
-#include "JSystem/JMath/JMATrigonometric.h"
-#include "JSystem/JMath/JMath.h"
-#include "JSystem/JMath/random.h"
-#include "JSystem/JSupport/JSUList.h"
-#include "JSystem/JUtility/JUTTexture.h"
-#include "JSystem/JUtility/TColor.h"
-#include "ww/compat/ww_jgeometry.hpp"
-
-// Each tww file has its own file-local `dummy` (string-pool padding); one translation unit here.
+// tww's version switches, as in player_tu.cpp
+#undef VERSION
+#define VERSION_DEMO 0
+#define VERSION_JPN 1
+#define VERSION_USA 2
+#define VERSION_PAL 3
+#define VERSION VERSION_USA
+#undef VERSION_SELECT
+#define VERSION_SELECT(DEMO, JPN, USA, PAL) (USA)
+#undef DEMO_SELECT
+#define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace ww {
-#include "ww/compat/ww_jpa.hpp"
+#include "ww/compat/ww_only.hpp"  // WW's JParticle and d_particle headers, among the rest
+#include "ww/compat/ww_engine.hpp"
+
+// Each tww file has its own file-local `dummy` (string-pool padding); one translation unit here.
 #define dummy dummy_JPAMath
 #include "ww/tww/src/JParticle/JPAMath.cpp"
 #undef dummy
@@ -71,4 +76,12 @@ namespace ww {
 #define dummy dummy_JPADraw
 #include "ww/tww/src/JParticle/JPADraw.cpp"
 #undef dummy
+#define dummy dummy_d_particle
+#include "ww/tww/src/d_particle.cpp"
+#undef dummy
+#include "ww/compat/ww_particle_name_tables.inc"
+
+// The one particle control WW Link's code talks to (dComIfGp_particle_* in ww_engine.hpp)
+dPa_control_c* g_particleControl = NULL;
+dPa_control_c* ww_particle_control() { return g_particleControl; }
 }  // namespace ww

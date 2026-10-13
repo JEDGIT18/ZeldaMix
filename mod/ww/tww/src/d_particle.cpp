@@ -30,6 +30,7 @@ dPa_modelEmitter_c::dPa_modelEmitter_c() {
     cNd_ForcedClear(this);
 }
 
+#if 0 // [zeldamix] particle-spawned J3D models (WW pots/shards, WW's J3D API): not used by WW Link
 /* 8007A514-8007A804       .text __ct__21dPa_J3DmodelEmitter_cFP14JPABaseEmitterP12J3DModelDataR12dKy_tevstr_cP16J3DAnmTexPatternUsi */
 dPa_J3DmodelEmitter_c::dPa_J3DmodelEmitter_c(JPABaseEmitter* emitter, J3DModelData* param_2, dKy_tevstr_c& param_3, J3DAnmTexPattern* param_4, u16 param_5, int param_6) {
     mpBaseEmitter = emitter;
@@ -254,6 +255,8 @@ void dPa_modelControl_c::draw() {
     }
 }
 
+#endif // [zeldamix]
+
 /* 8007B158-8007B194       .text __ct__19dPa_followEcallBackFUcUc */
 dPa_followEcallBack::dPa_followEcallBack(u8 param_1, u8 param_2) {
     mRateOff = param_1;
@@ -389,18 +392,18 @@ void smokeEcallBack(JPABaseEmitter* emtr, dKy_tevstr_c* tevStr, s8, GXColor colo
         GXSetNumChans(1);
         if (tevStr == NULL) {
             GXColorS10 dif;
-            dif.r = g_env_light.mActorC0.r;
-            dif.g = g_env_light.mActorC0.g;
-            dif.b = g_env_light.mActorC0.b;
+            dif.r = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ r;
+            dif.g = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ g;
+            dif.b = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ b;
             dif.a = 0xFF;
             GXColor amb;
-            amb.r = g_env_light.mActorK0.r;
-            amb.g = g_env_light.mActorK0.g;
-            amb.b = g_env_light.mActorK0.b;
+            amb.r = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ r;
+            amb.g = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ g;
+            amb.b = g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ b;
             amb.a = 0xFF;
             initiateLighting(dif, amb, color);
         } else {
-            initiateLighting(tevStr->mColorC0, tevStr->mColorK0, color);
+            initiateLighting(tevStr->TevColor, tevStr->TevKColor, color);
         }
         color.a = emtr->getGlobalAlpha();
         GXSetNumTexGens(2);
@@ -643,14 +646,14 @@ void dPa_control_c::swapFrameBufferTexture() {
 
 /* 8007CA98-8007CCC8       .text createCommon__13dPa_control_cFPCv */
 void dPa_control_c::createCommon(const void* param_1) {
-    mCommonResMng = new (mHeap, 0) JPAResourceManager(param_1, mHeap);
+    mCommonResMng = JKR_NEW_ARGS(mHeap, 0) JPAResourceManager(param_1, mHeap);
     JUT_ASSERT(VERSION_SELECT(1312, 1312, 1313, 1314), mCommonResMng != NULL);
     mCommonResMng->swapTexture(mDoGph_gInf_c::mFrameBufferTimg, "AK_kagerouSwap00");
     mEmitterMng = JKR_NEW_ARGS(mHeap, 0) JPAEmitterManager(mCommonResMng, 3000, 150, 200, mHeap);
     JUT_ASSERT(VERSION_SELECT(1322, 1322, 1324, 1325), mEmitterMng != NULL);
     JKRHeap* oldHeap = mDoExt_setCurrentHeap(mHeap);
-    mModelControl = new dPa_modelControl_c((J3DModelData*)dComIfG_getObjectRes("Always", dRes_INDEX_ALWAYS_BDL_MPM_TUBO_e));
-    JUT_ASSERT(VERSION_SELECT(1329, 1329, 1332, 1333), mModelControl != NULL);
+    mModelControl = NULL; // [zeldamix] particle-spawned models (WW's Always.arc pot shards): not in TP
+    // [zeldamix] no particle models
     for (u16 i = 0; i < 8; i++) {
         u16 id = dPa_name::j_o_id[i];
         if (mCommonResMng->pEmtrRes->checkUserIndexDuplication(id)) {
@@ -671,7 +674,7 @@ void dPa_control_c::createRoomScene(const void* param_1) {
     mSceneHeap = mDoExt_createSolidHeapFromGame(0, 0);
     JUT_ASSERT(VERSION_SELECT(1360, 1360, 1369, 1370), mSceneHeap != NULL);
     mpData = param_1;
-    mSceneResMng = new (mSceneHeap, 0) JPAResourceManager(mpData, mSceneHeap);
+    mSceneResMng = JKR_NEW_ARGS(mSceneHeap, 0) JPAResourceManager(mpData, mSceneHeap);
     JUT_ASSERT(VERSION_SELECT(1364, 1364, 1373, 1374), mSceneResMng != NULL);
     mSceneResMng->swapTexture(mDoGph_gInf_c::mFrameBufferTimg, "AK_kagerouSwap00");
     mEmitterMng->pResMgrArray[1] = mSceneResMng;
@@ -699,7 +702,7 @@ bool dPa_control_c::readScene(u8 i_no, mDoDvdThd_toMainRam_c** param_2) {
     mSceneNo = i_no;
     static char jpcName[32];
     sprintf(jpcName, "/res/Particle/Pscene%03d.jpc", i_no);
-    *param_2 = mDoDvdThd_toMainRam_c::create(jpcName, JKRArchive::DEFAULT_MOUNT_DIRECTION, NULL);
+    *param_2 = NULL; // [zeldamix] WW stage particles (Pscene*.jpc) aren't loaded: WW Link's are all in common.jpc
     return true;
 }
 
@@ -732,7 +735,7 @@ void dPa_control_c::removeScene() {
     for (s32 i = 0; i < mNumSimpleCommon; i++)
         mSimpleCallbacks[i].mpBaseEmitter = NULL;
     mEmitterMng->forceDeleteAllEmitter();
-    mModelControl->~dPa_modelControl_c();
+    // [zeldamix] no particle models
 }
 
 /* 8007D094-8007D0DC       .text calc3D__13dPa_control_cFv */
@@ -849,15 +852,15 @@ JPABaseEmitter* dPa_control_c::setSimpleLand(int code, const cXyz* pos, const cs
             ptclScale.set(scale2, scale2, scale2);
 
             GXColor amb = {0x00, 0x00, 0x00, 0x00};
-            amb.r = i_tevStr->mColorC0.r;
-            amb.g = i_tevStr->mColorC0.g;
-            amb.b = i_tevStr->mColorC0.b;
-            amb.a = i_tevStr->mColorC0.a;
+            amb.r = i_tevStr->TevColor.r;
+            amb.g = i_tevStr->TevColor.g;
+            amb.b = i_tevStr->TevColor.b;
+            amb.a = i_tevStr->TevColor.a;
 
             if (flag & 0x10) {
-                emtr = setNormalP1(*i_return_id, pos, angle, &ptclScale, 0xFF, NULL, -1, &amb, &i_tevStr->mColorK0, NULL);
+                emtr = setNormalP1(*i_return_id, pos, angle, &ptclScale, 0xFF, NULL, -1, &amb, &i_tevStr->TevKColor, NULL);
             } else {
-                emtr = setNormal(*i_return_id, pos, angle, &ptclScale, 0xFF, NULL, -1, &amb, &i_tevStr->mColorK0, NULL);
+                emtr = setNormal(*i_return_id, pos, angle, &ptclScale, 0xFF, NULL, -1, &amb, &i_tevStr->TevKColor, NULL);
             }
         }
     } else if (*i_return_id == dPa_name::ID_AK_JT_ELEMENTSMOKE00) {

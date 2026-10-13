@@ -527,7 +527,7 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                             );
                             if (emitter != 0) {
                                 emitter->setSpread(0.2f);
-                                (void)(0.15f);
+                                emitter->setVolumeSweep(0.15f);
                                 emitter->setRate(8.0f);
                                 emitter->setMaxFrame(1);
                             }
@@ -1641,7 +1641,7 @@ BOOL daPy_lk_c::procCutRollEnd_init() {
         emitter->becomeImmortalEmitter();
         emitter->setVolumeSize(5);
         emitter->setLifeTime(m_HIO->mCut.mCutRoll.m.field_0x6);
-        (void)(emitter_trans);
+        emitter->setEmitterTranslation(emitter_trans);
         emitter->setGlobalParticleScale(particle_scale);
     }
     return true;

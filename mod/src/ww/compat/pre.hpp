@@ -50,3 +50,12 @@
 #include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_lib.h"
 #include "m_Do/m_Do_mtx.h"
+// Wind Waker's own particle runtime (JParticle JPA1, vendored) needs these too
+#include "JSystem/JMath/JMATrigonometric.h"
+#include "JSystem/JMath/JMath.h"
+#include "JSystem/JMath/random.h"
+#include "JSystem/JSupport/JSUList.h"
+#include "JSystem/JUtility/JUTTexture.h"
+#include "JSystem/JUtility/TColor.h"
+#include "SSystem/SComponent/c_node.h"
+#include "ww/compat/ww_jgeometry.hpp"

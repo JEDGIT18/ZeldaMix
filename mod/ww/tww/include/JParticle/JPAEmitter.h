@@ -87,13 +87,13 @@ public:
 };  // Size: 0x04
 
 template<>
-void JPACallBackBase<JPABaseEmitter*>::init(JPABaseEmitter*) {}
+inline void JPACallBackBase<JPABaseEmitter*>::init(JPABaseEmitter*) {}
 template<>
-void JPACallBackBase<JPABaseEmitter*>::execute(JPABaseEmitter*) {}
+inline void JPACallBackBase<JPABaseEmitter*>::execute(JPABaseEmitter*) {}
 template<>
-void JPACallBackBase<JPABaseEmitter*>::executeAfter(JPABaseEmitter*) {}
+inline void JPACallBackBase<JPABaseEmitter*>::executeAfter(JPABaseEmitter*) {}
 template<>
-void JPACallBackBase<JPABaseEmitter*>::draw(JPABaseEmitter*) {}
+inline void JPACallBackBase<JPABaseEmitter*>::draw(JPABaseEmitter*) {}
 
 template<typename T, typename U>
 class JPACallBackBase2 {
@@ -107,11 +107,11 @@ public:
 };
 
 template<>
-void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::init(JPABaseEmitter*, JPABaseParticle*) {}
+inline void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::init(JPABaseEmitter*, JPABaseParticle*) {}
 template<>
-void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::execute(JPABaseEmitter*, JPABaseParticle*) {}
+inline void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::execute(JPABaseEmitter*, JPABaseParticle*) {}
 template<>
-void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::draw(JPABaseEmitter*, JPABaseParticle*) {}
+inline void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::draw(JPABaseEmitter*, JPABaseParticle*) {}
 
 struct JPAEmitterInfo {
 public:

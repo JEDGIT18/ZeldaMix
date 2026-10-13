@@ -61,9 +61,6 @@ bool ww_take_handoff_request(const char** why) {
 
 int ww_msg_status(const void*) { return 0; }
 
-// Effects table (sheets/effects.json): WW particle IDs -> TP effects. Empty so far: nothing plays.
-JPABaseEmitter* ww_particle(u16, const cXyz*, const csXyz*, const cXyz*) { return nullptr; }
-
 // Sounds table (sheets/sounds.json): WW JA_SE_* -> TP Z2 sounds. Empty so far: silent.
 void ww_sound(u32, const Vec*, u32, s8) {}
 void ww_voice(u32, const Vec*) {}

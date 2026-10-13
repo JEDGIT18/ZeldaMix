@@ -51,31 +51,53 @@ inline dBgS_ww* dComIfG_Bgsp() {
     return &s_bgs;
 }
 
-// ---- particles -> ::zm::ww_particle (effects table) ----
+// ---- particles: Wind Waker's own particle control (d_particle.h, JPA1; one instance in
+// particle_tu.cpp, null until common.jpc is loaded). Wrappers as in tww's d_com_inf_game.h. ----
+dPa_control_c* ww_particle_control();
 }  // namespace ww
 namespace zm {
-JPABaseEmitter* ww_particle(u16 wwId, const cXyz* pos, const csXyz* angle, const cXyz* scale);
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);
 void ww_voice(u32 wwVoice, const Vec* pos);
 }  // namespace zm
 namespace ww {
 
+#define ZM_PA_PARAMS u16 particleID, const cXyz* pos, const csXyz* angle = NULL, const cXyz* scale = NULL,     u8 alpha = 0xFF, dPa_levelEcallBack* pCallBack = NULL, s8 setupInfo = -1, const GXColor* pPrmColor = NULL,     const GXColor* pEnvColor = NULL, const cXyz* pScale2D = NULL
+#define ZM_PA_ARGS particleID, pos, angle, scale, alpha, pCallBack, setupInfo, pPrmColor, pEnvColor, pScale2D
+inline JPABaseEmitter* dComIfGp_particle_set(ZM_PA_PARAMS) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->setNormal(ZM_PA_ARGS) : NULL;
+}
+inline JPABaseEmitter* dComIfGp_particle_setP1(ZM_PA_PARAMS) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->setNormalP1(ZM_PA_ARGS) : NULL;
+}
+inline JPABaseEmitter* dComIfGp_particle_setToon(ZM_PA_PARAMS) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->setToon(ZM_PA_ARGS) : NULL;
+}
+inline JPABaseEmitter* dComIfGp_particle_setToonP1(ZM_PA_PARAMS) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->setToonP1(ZM_PA_ARGS) : NULL;
+}
+inline JPABaseEmitter* dComIfGp_particle_setProjection(ZM_PA_PARAMS) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->setProjection(ZM_PA_ARGS) : NULL;
+}
+inline JPABaseEmitter* dComIfGp_particle_setShipTail(ZM_PA_PARAMS) { return NULL; }  // no ship in TP
+#undef ZM_PA_PARAMS
+#undef ZM_PA_ARGS
+inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(u16 particleID, const cXyz* pos, const csXyz* angle = NULL,
+    const cXyz* scale = NULL, u8 alpha = 0xFF) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->setSingleRipple(particleID, pos, angle, scale, alpha) : NULL;
+}
+inline void dComIfGp_particle_setStripes(u16 particleID, const cXyz* pos, const csXyz* angle, const cXyz* scale, u8 a, u16 b) {
+    if (dPa_control_c* pc = ww_particle_control()) pc->setNormalStripes(particleID, pos, angle, scale, a, b);
+}
+// WW's ground-type landing dust (WW ground attribute codes); TP's own footstep dust is used instead.
 template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_setP1(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
-template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_setToonP1(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
-template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_setShipTail(u16, const cXyz*, A&&...) { return nullptr; }  // no ship
-template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
-template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(int, const cXyz*, A&&...) { return nullptr; }
-template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_set(u16 id, const cXyz* pos, const csXyz* angle = nullptr,
-    const cXyz* scale = nullptr, A&&...) { return ::zm::ww_particle(id, pos, angle, scale); }
+inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(A&&...) { return NULL; }
+inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) { dPa_control_c::forceDeleteEmitter(emitter); }
 // WW's ground-attribute effect table and kankyo checks: none in TP (TP's footstep dust is used instead).
 inline s32 dComIfGp_particle_checkAtrCodeEffect(int) { return -1; }
 inline BOOL dKyr_player_overhead_bg_chk() { return FALSE; }

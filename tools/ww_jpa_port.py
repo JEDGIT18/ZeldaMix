@@ -72,7 +72,7 @@ RULES = [
     # Engine types: a forward declaration inside namespace ww would declare an empty ww:: twin of
     # TP's class (pre-included at global scope).
     (JPA_H + "/*.h", r"^(class|struct) (JKRHeap|JKRSolidHeap|ResTIMG|J3DModelData|JUTTexture);(?=\r?$)", r"// [zeldamix] TP's \2", "engine type"),
-    ("include/d_particle.h", r"^(class|struct) (JKRHeap|JKRSolidHeap|ResTIMG|J3DModelData|JUTTexture);(?=\r?$)", r"// [zeldamix] TP's \2", "engine type"),
+    ("include/d_particle.h", r"^(class|struct) (JKRHeap|JKRSolidHeap|ResTIMG|J3DModelData|JUTTexture|mDoDvdThd_toMainRam_c|dKy_tevstr_c|cBgS_PolyInfo|csXyz);(?=\r?$)", r"// [zeldamix] TP's \2", "engine type"),
     # TP's JMath::TRandom_fast_ has no get_bit16 (WW: get() >> 16)
     (JPA_H + "/JPAEmitter.h", r"mRandomSeed\.get_bit16\(\)", "s16(mRandomSeed.get_bit32() >> 16) /* [zeldamix] TP JMath */", "TP JMath"),
     # TP's JGeometry::TVec3 lacks add(a, b) and squared(b)
@@ -87,7 +87,36 @@ RULES = [
     # TP's JGeometry::TVec3 derives from the global Vec, so argument-dependent lookup also finds TP's
     # JParticle math (global JPAGet*/JPASet*): call WW's explicitly.
     ("src/JParticle/*.cpp", r"^(\s+)(?<!::ww::)(JPA(?:Get|Set)\w*)\(", r"\1::ww::\2(", "ADL finds TP's JPA math"),
+    # explicit specializations defined in a header: inline, or every translation unit defines them
+    (JPA_H + "/JPAEmitter.h", r"^(template<>\r?\n)void (JPACallBackBase2?<)", r"\1inline void \2", "header specializations"),
+    # d_particle: what TP has under other names, and what WW Link never uses
+    ("src/d_particle.cpp", r"\bnew \((\w+), 0\) ", r"JKR_NEW_ARGS(\1, 0) ", "TP JKR new"),
+    ("src/d_particle.cpp", r"(\w+)->mColorC0\b", r"\1->TevColor", "TP dKy_tevstr_c names"),
+    ("src/d_particle.cpp", r"(\w+)->mColorK0\b", r"\1->TevKColor", "TP dKy_tevstr_c names"),
+    ("src/d_particle.cpp", r"g_env_light\.mActor(C0|K0)\.", "g_env_light.actor_amb_col. /* [zeldamix] TP has no actor C0/K0 globals */ ", "TP env light"),
+    ("src/d_particle.cpp", r"^(\s*)mModelControl = new dPa_modelControl_c\([^;]*\);",
+     r"\1mModelControl = NULL; // [zeldamix] particle-spawned models (WW's Always.arc pot shards): not in TP", "no particle models"),
+    ("src/d_particle.cpp", r"^(\s*)JUT_ASSERT\(VERSION_SELECT\(1329, 1329, 1332, 1333\), mModelControl != NULL\);", r"\1// [zeldamix] no particle models", "no particle models"),
+    ("src/d_particle.cpp", r"^(\s*)mModelControl->~dPa_modelControl_c\(\);", r"\1// [zeldamix] no particle models", "no particle models"),
+    ("src/d_particle.cpp", r"(\*param_2 = )mDoDvdThd_toMainRam_c::create\(jpcName, JKRArchive::DEFAULT_MOUNT_DIRECTION, NULL\);",
+     r"\1NULL; // [zeldamix] WW stage particles (Pscene*.jpc) aren't loaded: WW Link's are all in common.jpc", "no stage particles"),
 ]
+
+# Blocks compiled out: (file, line the block starts at, line it ends before, label)
+BLOCKS = [
+    ("src/d_particle.cpp", "/* 8007A514-8007A804 ", "/* 8007B158-8007B194 ",
+     "particle-spawned J3D models (WW pots/shards, WW's J3D API): not used by WW Link"),
+]
+
+
+def apply_blocks(path, text):
+    for rel, start, end, label in BLOCKS:
+        if os.path.normpath(os.path.join(ROOT, rel)) != os.path.normpath(path) or ("[zeldamix] " + label) in text:
+            continue
+        nl = "\r\n" if "\r\n" in text else "\n"
+        a, b = text.index(start), text.index(end)
+        text = text[:a] + "#if 0 // [zeldamix] " + label + nl + text[a:b] + "#endif // [zeldamix]" + nl + nl + text[b:]
+    return text
 
 
 def main():
@@ -106,6 +135,13 @@ def main():
             if new != text:
                 open(path, "w", encoding="utf-8", newline="").write(new)
                 changed.add(path)
+    for rel in sorted({b[0] for b in BLOCKS}):
+        path = os.path.join(ROOT, rel)
+        text = open(path, encoding="utf-8", newline="").read()
+        new = apply_blocks(path, text)
+        if new != text:
+            open(path, "w", encoding="utf-8", newline="").write(new)
+            changed.add(path)
     print("patched %d files" % len(changed))
 
 

@@ -41,7 +41,6 @@ RULES = [
     (r"daDitem_c::FLAG_UNK01 \| daDitem_c::FLAG_UNK04", "0 /* [zeldamix] WW get-item demo flags */", "WW demo item flags"),
     (r"msg_p->mStatus\b", "::zm::ww_msg_status(msg_p)", "TP msg_class differs"),
     (r"msg_p->mSelectNum\b", "0", "TP msg_class differs"),
-    (r"emitter1->setGlobalParticleWidthScale\(", "(void)(", "WW-only emitter API (effects inert)"),
     (r"daNpc_Sarace_c::ship_race_result = 3;", "// [zeldamix] no boat race in TP", "absent"),
     (r"mLightInfluence\.mPos\b", "mLightInfluence.mPosition", "TP LIGHT_INFLUENCE"),
     (r"mLightInfluence\.mPower\b", "mLightInfluence.mPow", "TP LIGHT_INFLUENCE"),
@@ -57,7 +56,6 @@ RULES = [
     (r"/\* field_0x30   \*/ 2,\r?\n\};\s*\Z", "/* field_0x30   */ 2,\n};\n#endif // [zeldamix]\n", "no WW process profile"),
     (r"JKRReadIdResource\(m_tex_scroll_heap\.m_buffer, 0x800, btkIdx, dComIfGp_getLkDemoAnmArchive\(\)\);", "// [zeldamix] demo face BTK: planned", "WW demo archive"),
     (r"::zm::ww_msg_status\(msg_p\) = (\w+);", r"// [zeldamix] TP msg_class differs (message status \1)", "TP msg_class"),
-    (r"emitter\d->setGlobalParticleWidthScale\(", "(void)(", "WW-only emitter API (effects inert)"),
     (r"new\(0x20\) u8\[(0x[0-9A-Fa-f]+)\]", r"new u8[\1]", "JKR aligned new: plain new on PC"),
     (r"ret\ =\ mYuchw00Bck\.init\(tmp_modelData,\ bck,\ 1,\ J3DFrameCtrl::EMode_LOOP\);", "ret = bck ? mYuchw00Bck.init(bck, 1, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init", "TP mDoExt_bckAnm init"),
     (r"ret\ =\ TRUE;\ \(void\)bck;\ //\ \[zeldamix\]\ Deku\ Leaf:\ items\ stage(?=\r?$)", "ret = bck ? mYuchw00Bck.init(bck, 1, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false) : TRUE; // [zeldamix] TP mDoExt_bckAnm::init", "TP mDoExt_bckAnm init"),
@@ -67,7 +65,6 @@ RULES = [
     (r"ret\ =\ mYmgcs00Brk\.init\(tmp_modelData,\ brk,\ false,\ J3DFrameCtrl::EMode_LOOP\);", "ret = brk ? mYmgcs00Brk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1) : TRUE; // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
     (r"ret\ =\ TRUE;\ \(void\)brk;\ //\ \[zeldamix\]\ sword\ stage\ \(glow\)(?=\r?$)", "ret = brk ? mYmgcs00Brk.init(tmp_modelData, brk, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1) : TRUE; // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
     (r"dBgW::PPLABEL_UNK4\b", "dBgW::PPLABEL_4", "TP name"),
-    (r"&dPa_control_c::mSingleRippleEcallBack\)", "nullptr) /* [zeldamix] effects inert */", "TP particle control"),
     # Animation buffers x4: HD animations converted from FSKA are larger than the GameCube BCKs the
     # slots were sized for (largest converted: 35 KB; slots become 36 KB).
     (r"m_anm_heap_under\[UNDER_MOVE0_e\]\.m_buffer = new u8\[0xB400\];", "m_anm_heap_under[UNDER_MOVE0_e].m_buffer = new u8[0x2D000]; // [zeldamix] x4", "HD anim size"),
@@ -116,19 +113,12 @@ RULES = [
     # TP's J3DAnmColor / material color animators work on the material table.
     (r"mpCutfBpk->searchUpdateMaterialID\(modelData\);", "mpCutfBpk->searchUpdateMaterialID(&modelData->getMaterialTable());", "TP J3D material table"),
     (r"modelData->entryMatColorAnimator\(", "modelData->getMaterialTable().entryMatColorAnimator(", "TP J3D material table"),
-    # WW-only JPA emitter setters (effects are inert: emitters are null in TP).
-    (r"emitter->(setVolumeSweep|setEmitterTranslation)\(", "(void)(", "WW-only emitter API (effects inert)"),
     # Parry: WW enemies publish attack windows (fopEn_enemy_c::setBtAttackData); TP's enemies don't.
     (r"\b(\w+)->getBt(AttackType|StartFrame|NowFrame|EndFrame|MaxDis|Height|BodyR)\(\)", r"::ww::ww_enemy_bt_\2(\1)", "TP enemies have no parry data"),
     # Sword blur texture: GameCube's is 16x4 I4 and WW hardcodes that; the HD one is 64x16 RGBA8.
     (r"u16 texWidth = 16;", "u16 texWidth = mpTex->width; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"u16 texHeight = 4;", "u16 texHeight = mpTex->height; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"GXTexFmt texFormat = GX_TF_I4;", "GXTexFmt texFormat = (GXTexFmt)mpTex->format; // [zeldamix] HD blur texture", "HD blur texture"),
-    # Effects file (d_a_player_particle.inc). TP's JPA getters take pointers.
-    (r"emitter->getGlobalTranslation\((\w+)\);", r"emitter->getGlobalTranslation(&\1);", "TP JPA API"),
-    (r"ptcl->getGlobalPosition\((\w+)\);", r"ptcl->getGlobalPosition(&\1);", "TP JPA API"),
-    (r"emitter->getParticleList\(\)->getFirst\(\)", "(JSULink<JPABaseParticle>*)NULL /* [zeldamix] WW particle list: emitters are WW-only */", "WW-only emitter API (effects inert)"),
-    (r"emitter->(setEmitterScale|setParticleCallBackPtr)\(", "(void)(", "WW-only emitter API (effects inert)"),
     (r"GXCallDisplayList\(&l_sightDL, sizeof\(l_sightDL\) - 0x09\);", "// [zeldamix] WW lock-on sight: TP draws its own", "TP lock-on sight"),
     (r"fopKyM_create\(fpcNm_WATER_MARK_e,[^;]*\);", "// [zeldamix] WW water mark: not in TP", "WW-only kankyo"),
     (r"(\.init\([^;]*J3DFrameCtrl::EMode_NONE, 1\.0f, 0, -1), true, 0\);", r"\1); // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
