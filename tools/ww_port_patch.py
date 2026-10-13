@@ -144,6 +144,12 @@ RULES = [
     # A face animation the read didn't fill gets an empty one instead of a parse of garbage.
     (r"static_cast<(J3DAnmTexPattern|J3DAnmTextureSRTKey)\*>\(J3DAnmLoaderDataBase::load\((m_tex_anm_heap|m_tex_scroll_heap)\.m_buffer\)\)",
      r"::ww::ww_anm_load_or_empty<\1>(\2.m_buffer)", "unconverted face anims"),
+    # WW hands control back to Link (changePlayer(this)) when he takes damage. TP's player and camera
+    # target must stay TP's daAlink_c: given the WW body, TP code calls daAlink virtuals on it (crash
+    # in the next NPC's execute, e.g. daNpc_Aru_c::setParam -> checkHorseRide).
+    (r"^(void daPy_py_c::changePlayer\(fopAc_ac_c\* newPlayer\) \{(\r?\n))(?!    newPlayer = )",
+     r"\1    newPlayer = ::zm::ww_tp_actor(newPlayer); // [zeldamix] TP's player is daAlink_c, not the WW body\2",
+     "TP player identity"),
 ]
 
 

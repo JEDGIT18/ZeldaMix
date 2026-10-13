@@ -159,7 +159,8 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
             } else if (mark != ww::dCcG_AtHitMark_None_e) {
                 ww::dComIfGp_particle_set(u16(mark), pos, &angle);
             }
-            ::zm::dev("WW hit mark {:#x} at ({:.0f},{:.0f},{:.0f})", mark, pos->x, pos->y, pos->z);
+            ::zm::dev("WW hit mark {:#x} at ({:.0f},{:.0f},{:.0f}) atp {} proc {} cut {} normal sword {}", mark, pos->x, pos->y, pos->z,
+                int(o->GetAtAtp()), int(b->mCurProc), int(b->mCutType), int(b->checkNormalSwordEquip()));
         }
         s_wasHit[i] = hit;
     }
@@ -169,6 +170,26 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
 // whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
 void ww_lab_setup(daAlink_c* alink) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
+    static fpc_ProcID s_enemy = fpcM_ERROR_PROCESS_ID_e;
+    if (s_enemy != fpcM_ERROR_PROCESS_ID_e) {
+        // dev: the lab enemy's health and position (damage, knockback), on every change
+        static s16 s_health = -1;
+        static cXyz s_pos;
+        static bool s_gone = false;
+        if (::fopAc_ac_c* e = ::fopAcM_SearchByID(s_enemy)) {
+            const cXyz d = e->current.pos - s_pos;
+            if (e->health != s_health || d.abs() > 15.0f) {
+                ::zm::dev("lab enemy: health {} at ({:.0f},{:.0f},{:.0f}) moved {:.0f} speedF {:.1f} | link {} health {}",
+                    int(e->health), e->current.pos.x, e->current.pos.y, e->current.pos.z, d.abs(), e->speedF,
+                    (g_body && !std::getenv("ZM_DEV_TPLINK")) ? "WW" : "TP", int(::dComIfGs_getLife()));
+                s_health = e->health;
+                s_pos = e->current.pos;
+            }
+        } else if (!s_gone) {
+            s_gone = true;
+            ::zm::dev("lab enemy: gone (defeated or deleted)");
+        }
+    }
     if (s_done == fopAcM_GetID(alink)) return;
     s_done = fopAcM_GetID(alink);
     // A sword and shield (sheets/equipment.json maps them for WW Link). 1 = Ordon Sword and Shield
@@ -191,6 +212,15 @@ void ww_lab_setup(daAlink_c* alink) {
         csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
         const fpc_ProcID id = ::fopAcM_create(fpcNm_NPC_KAKASHI_e, 0xFFFFFF02, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
         ::zm::dev("lab: training dummy spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+    }
+    // ZM_DEV_BOKOBLIN=1: a TP Bokoblin (E_OC, 40 health; params: type 0, small search range, no defeat
+    // switch) 400 units in front of Link, for damage and knockback checks against a real enemy.
+    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && *dev == '1') {
+        cXyz pos(alink->current.pos.x + 400.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
+            alink->current.pos.z + 400.0f * cM_scos(alink->shape_angle.y));
+        csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
+        s_enemy = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+        ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(s_enemy), pos.x, pos.y, pos.z);
     }
 }
 
