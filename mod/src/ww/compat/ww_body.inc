@@ -122,6 +122,10 @@ void guard_anim_rates() {
 ww::daPy_lk_c* ww_body() { return g_body; }
 
 void ww_body_destroy();
+bool ww_particles_init();
+void ww_particles_calc();
+void ww_particles_queue(cXyz sortPos);
+void ww_particles_clear();
 
 bool ww_body_create(daAlink_c* alink) {
     // A new daAlink_c (scene or room change) gets a new body, as WW creates Link per scene.
@@ -193,7 +197,9 @@ bool ww_body_execute(daAlink_c* alink) {
     // the wall/line checks trace from old to current, so a stale old position lets him through walls.
     g_body->old = g_body->current;
     const cXyz before = g_body->current.pos;
+    ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
     g_body->execute();
+    ww_particles_calc();
     static int s_lastProc = -1;
     if (int(g_body->mCurProc) != s_lastProc) {
         // dev: which moves he goes through (slopes / ledges)
@@ -259,6 +265,7 @@ void ww_body_draw_effects() {
     if (b->mSwBlur.field_0x014 > 0) {
         ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
     }
+    ww_particles_queue(b->current.pos);
 }
 
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
@@ -296,6 +303,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 // the old scene, so only its memory is released here (tww's playerDelete would touch that state).
 void ww_body_destroy() {
     if (g_body) {
+        ww_particles_clear();  // his emitters hold callbacks inside the body
         if (g_body->heap) mDoExt_destroySolidHeap(g_body->heap);
         g_body = nullptr;
     }

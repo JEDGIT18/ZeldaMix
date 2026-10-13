@@ -4,6 +4,7 @@
 
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
+#include "JSystem/JKernel/JKRExpHeap.h"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION
@@ -81,7 +82,127 @@ namespace ww {
 #undef dummy
 #include "ww/compat/ww_particle_name_tables.inc"
 
-// The one particle control WW Link's code talks to (dComIfGp_particle_* in ww_engine.hpp)
+// ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in ww_engine.hpp) ----
+namespace {
 dPa_control_c* g_particleControl = NULL;
+JKRSolidHeap* g_particleHeap = NULL;
+u8* g_jpcData = NULL;  // common.jpc: JPA keeps pointers into it, so it lives as long as the control
+bool g_particleFailed = false;
+
+// Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does: after the translucent list.
+class ParticlePacket : public J3DPacket {
+public:
+    void draw() override {
+        if (!g_particleControl) return;
+        view_class* view = ::dComIfGd_getView();
+        if (!view) return;
+        JPADrawInfo info(view->viewMtx, view->fovy, view->aspect);
+        // dev: is the packet drawn, and with what
+        static int s_draws = 0;
+        if (JPAEmitterManager* m = dPa_control_c::getEmitterManager(); m && m->getParticleNumber() > 0 && s_draws++ % 10 == 0) {
+            ::zm::dev("WW particles draw: {} particles, fovy {:.1f} aspect {:.2f} view t ({:.0f},{:.0f},{:.0f})",
+                m->getParticleNumber(), view->fovy, view->aspect, view->viewMtx[0][3], view->viewMtx[1][3], view->viewMtx[2][3]);
+            for (int g = 0; g < 16; g++) {
+                for (JSULink<JPABaseEmitter>* l = m->mEmtrGroup[g].getFirst(); l; l = l->getNext()) {
+                    JPABaseEmitter* e = l->getObject();
+                    JGeometry::TVec3<f32> p;
+                    e->getGlobalTranslation(p);
+                    ::zm::dev("  group {} emitter at ({:.0f},{:.0f},{:.0f}) particles {} alpha {} draw {}", g, p.x, p.y, p.z,
+                        e->getParticleList()->getNumLinks(), int(e->getGlobalAlpha()), int(e->isDraw()));
+                    if (JSULink<JPABaseParticle>* pl = e->getParticleList()->getFirst()) {
+                        JPABaseParticle* pt = pl->getObject();
+                        JPADrawParams* dp = pt->getDrawParamPPtr();
+                        JGeometry::TVec3<f32> gp;
+                        pt->getGlobalPosition(gp);
+                        ::zm::dev("    ptcl at ({:.0f},{:.0f},{:.0f}) scale {:.2f}x{:.2f} alphaOut {:.2f} prm {},{},{},{} env {},{},{},{} tex {}",
+                            gp.x, gp.y, gp.z, dp->mScaleX, dp->mScaleY, dp->mAlphaOut, dp->mPrmColor.r, dp->mPrmColor.g,
+                            dp->mPrmColor.b, dp->mPrmColor.a, dp->mEnvColor.r, dp->mEnvColor.g, dp->mEnvColor.b,
+                            dp->mEnvColor.a, dp->mTexIdx);
+                    }
+                }
+            }
+        }
+        g_particleControl->drawNormal(&info);
+        g_particleControl->drawNormalP1(&info);
+        g_particleControl->drawToon(&info);
+        g_particleControl->drawToonP1(&info);
+        GXSetClipMode(GX_CLIP_ENABLE);
+        j3dSys.reinitGX();
+    }
+};
+ParticlePacket g_particlePacket;
+}  // namespace
+
 dPa_control_c* ww_particle_control() { return g_particleControl; }
+
+JKRSolidHeap* ww_particle_heap() {
+    // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle pools are bigger
+    if (!g_particleHeap) g_particleHeap = ::mDoExt_createSolidHeapFromGame(0x400000, 0x20);
+    return g_particleHeap;
+}
 }  // namespace ww
+
+namespace zm {
+// Loads Wind Waker's common particles (charge sparks, spin swirl, hit sparks...) once.
+bool ww_particles_init() {
+    using namespace ww;
+    if (g_particleControl) return true;
+    if (g_particleFailed) return false;
+    g_particleFailed = true;  // until it succeeds: one attempt
+    const std::string path = hd_cache_dir() + "/particle/common.jpc";
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) {
+        mods::log::warn("WW particles: {} missing", path);
+        return false;
+    }
+    std::fseek(f, 0, SEEK_END);
+    const long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    JKRHeap* game = ::mDoExt_getGameHeap();
+    g_jpcData = static_cast<u8*>(game->alloc(u32(size), 0x20));
+    if (!g_jpcData || std::fread(g_jpcData, 1, size_t(size), f) != size_t(size)) {
+        std::fclose(f);
+        mods::log::error("WW particles: could not load {} ({} bytes)", path, size);
+        return false;
+    }
+    std::fclose(f);
+    g_particleControl = new ww::dPa_control_c();
+    if (!g_particleControl->getHeap()) {
+        mods::log::error("WW particles: no heap");
+        return false;
+    }
+    g_particleControl->createCommon(g_jpcData);
+    g_particleFailed = false;
+    mods::log::info("WW particles: common.jpc loaded ({} KB), heap {} KB free", size >> 10,
+        g_particleHeap ? g_particleHeap->getTotalFreeSize() >> 10 : 0);
+    ::zm::dev("WW particles ready: common.jpc {} KB", size >> 10);
+    return true;
+}
+
+// Once per frame, after WW Link's code ran (WW: dComIfGp_particle_calc3D in the play scene).
+void ww_particles_calc() {
+    if (!ww::g_particleControl) return;
+    ww::g_particleControl->calc3D();
+    // dev: live emitters / particles when the count changes
+    static u32 s_lastEmitters = 0;
+    if (ww::JPAEmitterManager* m = ww::dPa_control_c::getEmitterManager()) {
+        const u32 n = m->getEmitterNumber();
+        if (n != s_lastEmitters) {
+            ::zm::dev("WW particles: {} emitters, {} particles", n, m->getParticleNumber());
+            s_lastEmitters = n;
+        }
+    }
+}
+
+// Draw phase: queues WW's particles into TP's translucent list, sorted at sortPos.
+void ww_particles_queue(cXyz sortPos) {
+    if (ww::g_particleControl) ::dComIfGd_entryZSortXluList(&ww::g_particlePacket, sortPos);
+}
+
+// Before WW Link's body goes away: his emitters hold callbacks that live in the body.
+void ww_particles_clear() {
+    if (ww::g_particleControl && ww::dPa_control_c::getEmitterManager()) {
+        ww::dPa_control_c::getEmitterManager()->forceDeleteAllEmitter();
+    }
+}
+}  // namespace zm

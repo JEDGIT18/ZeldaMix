@@ -98,6 +98,14 @@ RULES = [
      r"\1mModelControl = NULL; // [zeldamix] particle-spawned models (WW's Always.arc pot shards): not in TP", "no particle models"),
     ("src/d_particle.cpp", r"^(\s*)JUT_ASSERT\(VERSION_SELECT\(1329, 1329, 1332, 1333\), mModelControl != NULL\);", r"\1// [zeldamix] no particle models", "no particle models"),
     ("src/d_particle.cpp", r"^(\s*)mModelControl->~dPa_modelControl_c\(\);", r"\1// [zeldamix] no particle models", "no particle models"),
+    # tww hasn't decompiled dPa_smokePcallBack::draw (the per-particle draw of WW's toon-lit smoke:
+    # position + normal + color + texcoord). smokeEcallBack sets up that vertex format for it, so with
+    # the draw missing JPA's own particle draw writes position + texcoord into it and the GX stream
+    # desyncs (crash). Until it's reimplemented, smoke draws through JPA's standard path.
+    ("src/d_particle.cpp", r"^(\s*)smokeEcallBack\(emtr, mTevstr, field_0x14, mColor\);",
+     r"\1(void)emtr; // [zeldamix] toon smoke draw: tww's dPa_smokePcallBack::draw is not decompiled", "smoke draw missing"),
+    # TP's system heap has only a few KB free: WW's particle heap comes from TP's game heap instead
+    ("src/d_particle.cpp", r"mHeap = mDoExt_createSolidHeapFromSystem\(0x16e800, 0\);", "mHeap = ::ww::ww_particle_heap(); // [zeldamix] TP's game heap", "TP system heap is tiny"),
     ("src/d_particle.cpp", r"(\*param_2 = )mDoDvdThd_toMainRam_c::create\(jpcName, JKRArchive::DEFAULT_MOUNT_DIRECTION, NULL\);",
      r"\1NULL; // [zeldamix] WW stage particles (Pscene*.jpc) aren't loaded: WW Link's are all in common.jpc", "no stage particles"),
 ]

@@ -431,7 +431,7 @@ void smokeEcallBack(JPABaseEmitter* emtr, dKy_tevstr_c* tevStr, s8, GXColor colo
 
 /* 8007BB44-8007BB80       .text draw__18dPa_smokeEcallBackFP14JPABaseEmitter */
 void dPa_smokeEcallBack::draw(JPABaseEmitter* emtr) {
-    smokeEcallBack(emtr, mTevstr, field_0x14, mColor);
+    (void)emtr; // [zeldamix] toon smoke draw: tww's dPa_smokePcallBack::draw is not decompiled
 }
 
 /* 8007BB80-8007BBD8       .text end__18dPa_smokeEcallBackFv */
@@ -619,7 +619,7 @@ u8 dPa_control_c::mStatus;
 
 /* 8007C8E8-8007C9A4       .text __ct__13dPa_control_cFv */
 dPa_control_c::dPa_control_c() {
-    mHeap = mDoExt_createSolidHeapFromSystem(0x16e800, 0);
+    mHeap = ::ww::ww_particle_heap(); // [zeldamix] TP's game heap
     JUT_ASSERT(VERSION_SELECT(1240, 1240, 1240, 1241), mHeap != NULL);
     mSceneNo = 0xFF;
     mCount = 0;

@@ -29,6 +29,9 @@ class JPADraw;
 class JPADrawClipBoard;
 class JPAFieldManager;
 
+// dPa_control_c's heap (particle_tu.cpp): from TP's game heap, not the system heap
+JKRSolidHeap* ww_particle_heap();
+
 // Wind Waker's GX spellings (dolphin/gx/GXEnum.h in tww) for Aurora's; same values.
 constexpr GXBlendFactor GX_BL_SRC_COLOR = GX_BL_SRCCLR;
 constexpr GXBlendFactor GX_BL_DST_COLOR = GX_BL_DSTCLR;
