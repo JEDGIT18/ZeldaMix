@@ -96,7 +96,9 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         J3DModel* extra[8];
         bool update[8], effect[8];
         const int n = ww_body_draw_list(extra, update, effect, 8);  // first: it sets which hand shapes cl shows
-        g_hdLink.draw_model(link, model);
+        // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
+        // here ran WW's old-frame morf counter twice a frame, so animation blends took half as long.
+        g_hdLink.draw_model(link, model, false);
         for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i]);
         ww_body_draw_effects();
     } else {

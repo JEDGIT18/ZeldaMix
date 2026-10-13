@@ -268,11 +268,18 @@ bool ww_body_execute(daAlink_c* alink) {
     }
     ww_particles_calc();
     static int s_lastProc = -1;
+    static int s_morfLog = 0;
     if (int(g_body->mCurProc) != s_lastProc) {
         // dev: which moves he goes through (slopes / ledges)
         ::zm::dev("WW Link proc {} -> {} at y {:.1f} wall type {} speedF {:.1f}", s_lastProc,
             int(g_body->mCurProc), g_body->current.pos.y, int(g_body->mFrontWallType), g_body->speedF);
         s_lastProc = int(g_body->mCurProc);
+        s_morfLog = 4;
+    }
+    if (s_morfLog > 0) {  // dev: the blend from the old pose after a move change (decrements once per frame)
+        s_morfLog--;
+        ::zm::dev("  morf counter {:.2f} rate {:.2f}", g_body->m_old_fdata->getOldFrameMorfCounter(),
+            g_body->m_old_fdata->getOldFrameRate());
     }
     static int s_lastCut = 0;
     if (int(g_body->m34C4) != s_lastCut) {

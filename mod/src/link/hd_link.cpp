@@ -190,8 +190,8 @@ void HdLink::calc(daAlink_c* link) {
 
 // Eyes and brows (rigid on cl_eye / cl_mayu) move a few units toward the camera so they read over
 // the hair fringe, as Wind Waker draws them, while the world still occludes them normally. Runs as a
-// J3D joint callback, so it applies whenever J3D recomputes the joint matrices (calc runs again in
-// mDoExt_modelUpdateDL).
+// J3D joint callback, so it applies whenever J3D recomputes the joint matrices
+// (WW's calc in execute).
 static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
     if (timing != 0) return 1;
     camera_class* cam = (camera_class*)dComIfGp_getCamera(0);
