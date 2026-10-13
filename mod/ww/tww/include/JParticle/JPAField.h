@@ -1,8 +1,8 @@
-#ifndef JPAFIELD_H
-#define JPAFIELD_H
+#ifndef WW_JPAFIELD_H
+#define WW_JPAFIELD_H
 
-#include "JSystem/JSupport/JSUList.h"
-#include "JSystem/JGeometry.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSupport/JSUList.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
 
 class JPADataBlockLinkInfo;
 struct JPAEmitterInfo;

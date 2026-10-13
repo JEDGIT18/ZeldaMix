@@ -1,11 +1,11 @@
-#ifndef JPAEXTEXSHAPE_H
-#define JPAEXTEXSHAPE_H
+#ifndef WW_JPAEXTEXSHAPE_H
+#define WW_JPAEXTEXSHAPE_H
 
-#include "dolphin/gx/GX.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GX.h"
 
 struct JPAExTexShapeData {
-    /* 0x00 */ u32 mFlags;
-    /* 0x04 */ Mtx23 mIndTexMtx;
+    /* 0x00 */ BE(u32) mFlags;
+    /* 0x04 */ BE(Mtx23) mIndTexMtx;
     /* 0x1C */ s8 mExpScale;
     /* 0x1D */ u8 field_0x1d[3];
     /* 0x20 */ u8 mIndTextureID;
@@ -32,7 +32,7 @@ public:
     virtual ~JPAExTexShapeArc() {}
     virtual u32 getIndTexMode() { return (mpData->mFlags >> 0) & 0x03; }
     virtual GXIndTexMtxID getIndTexMtxID() { return indMtxID[(mpData->mFlags >> 2) & 0x03]; }
-    virtual const Mtx23* getIndTexMtx() { return &mpData->mIndTexMtx; }
+    virtual const Mtx23* getIndTexMtx() { mpData->mIndTexMtx.to_host(mHostIndTexMtx); return &mHostIndTexMtx; }  // [zeldamix] big-endian file data
     virtual s8 getExpScale() { return mpData->mExpScale; }
     virtual u8 getIndTextureID() { return mpData->mIndTextureID; }
     virtual u8 getSubTextureID() { return mpData->mSubTextureID; }
@@ -43,6 +43,7 @@ public:
     static GXIndTexMtxID indMtxID[4];
 
     /* 0x04 */ const JPAExTexShapeData* mpData;
+    Mtx23 mHostIndTexMtx;  // [zeldamix]
 };
 
 #endif /* JPAEXTEXSHAPE_H */

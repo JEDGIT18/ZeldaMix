@@ -3,46 +3,46 @@
 // Translation Unit: JPAEmitterLoader.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAEmitterLoader.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPAResourceManager.h"
+#include "ww/tww/include/JParticle/JPAEmitterLoader.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPAResourceManager.h"
 
-#include "JSystem/JParticle/JPADynamicsBlock.h"
-#include "JSystem/JParticle/JPABaseShape.h"
-#include "JSystem/JParticle/JPAExtraShape.h"
-#include "JSystem/JParticle/JPASweepShape.h"
-#include "JSystem/JParticle/JPAExTexShape.h"
-#include "JSystem/JParticle/JPAKeyBlock.h"
-#include "JSystem/JParticle/JPAFieldBlock.h"
+#include "ww/tww/include/JParticle/JPADynamicsBlock.h"
+#include "ww/tww/include/JParticle/JPABaseShape.h"
+#include "ww/tww/include/JParticle/JPAExtraShape.h"
+#include "ww/tww/include/JParticle/JPASweepShape.h"
+#include "ww/tww/include/JParticle/JPAExTexShape.h"
+#include "ww/tww/include/JParticle/JPAKeyBlock.h"
+#include "ww/tww/include/JParticle/JPAFieldBlock.h"
 
-#include "JSystem/JUtility/JUTAssert.h"
-#include "JSystem/JUtility/JUTDataHeader.h"
-#include "JSystem/JKernel/JKRHeap.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTDataHeader.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRHeap.h"
 
 struct JPAEmitterArchiveData_v10 {
-    /* 0x00 */ u32 magic;
-    /* 0x04 */ u32 version;
-    /* 0x08 */ u16 emtrResNum;
-    /* 0x0A */ u16 texResNum;
+    /* 0x00 */ BE(u32) magic;
+    /* 0x04 */ BE(u32) version;
+    /* 0x08 */ BE(u16) emtrResNum;
+    /* 0x0A */ BE(u16) texResNum;
 };
 
 struct JPAEmitterParticleHeader_v10 {
-    /* 0x00 */ u32 magic; // 'JEFF'
-    /* 0x04 */ u32 type;  // 'jpa1'
+    /* 0x00 */ BE(u32) magic; // 'JEFF'
+    /* 0x04 */ BE(u32) type;  // 'jpa1'
     /* 0x08 */ u8 field_0x08[0x0C - 0x08];
-    /* 0x0C */ u32 blockNum;
+    /* 0x0C */ BE(u32) blockNum;
     /* 0x10 */ u8 field_0x10[0x14 - 0x10];
     /* 0x14 */ u8 keyNum;
     /* 0x15 */ u8 fldNum;
     /* 0x16 */ u8 textureNum;
-    /* 0x18 */ u16 resID;
+    /* 0x18 */ BE(u16) resID;
 };
 
 struct JPAEmitterBlockHeader_v10 {
-    /* 0x00 */ u32 magic;
-    /* 0x04 */ u32 size;
+    /* 0x00 */ BE(u32) magic;
+    /* 0x04 */ BE(u32) size;
     /* 0x08 */ u8 field_0x08[0x0C - 0x08];
     /* 0x0C */ u8 blockData;
 };
@@ -96,30 +96,30 @@ void JPAEmitterArchiveLoaderDataBase::load(const u8* data, JKRHeap* heap, JPAEmi
 /* 8025917C-8025991C       .text load__27JPAEmitterArchiveLoader_v10Fv */
 void JPAEmitterArchiveLoader_v10::load() {
     const JPAEmitterArchiveData_v10* header = (const JPAEmitterArchiveData_v10*)pData;
-    mpEmtrRes = new(pHeap, 0) JPAEmitterResource(header->emtrResNum, pHeap);
-    mpTexRes = new(pHeap, 0) JPATextureResource(header->texResNum, pHeap);
+    mpEmtrRes = JKR_NEW_ARGS(pHeap, 0) JPAEmitterResource(header->emtrResNum, pHeap);
+    mpTexRes = JKR_NEW_ARGS(pHeap, 0) JPATextureResource(header->texResNum, pHeap);
 
     u32 offs = 0x20;
     for (s32 i = 0; i < header->emtrResNum; i++) {
         const JPAEmitterParticleHeader_v10* ptcl = (const JPAEmitterParticleHeader_v10*)&pData[offs];
 
-        JPAEmitterData* pEmtrRes = new(pHeap, 0) JPAEmitterData();
+        JPAEmitterData* pEmtrRes = JKR_NEW_ARGS(pHeap, 0) JPAEmitterData();
         JUT_ASSERT(234, pEmtrRes);
 
-        JPADataBlockLinkInfo* pLinkInfo = new(pHeap, 0) JPADataBlockLinkInfo();
+        JPADataBlockLinkInfo* pLinkInfo = JKR_NEW_ARGS(pHeap, 0) JPADataBlockLinkInfo();
         JUT_ASSERT(238, pLinkInfo);
 
         pEmtrRes->infoNum = 1;
-        pEmtrRes->pLinkInfoArray = new(pHeap, 0) JPADataBlockLinkInfo*[pEmtrRes->infoNum];
+        pEmtrRes->pLinkInfoArray = JKR_NEW_ARRAY_ARGS(JPADataBlockLinkInfo*, pEmtrRes->infoNum, pHeap, 0);
         JUT_ASSERT(243, pEmtrRes->pLinkInfoArray);
         pEmtrRes->pLinkInfoArray[0] = pLinkInfo;
 
         pLinkInfo->keyNum = ptcl->keyNum;
-        pLinkInfo->keyBlocks = (JPAKeyBlock**) (pLinkInfo->keyNum != 0 ? new(pHeap, 0) JPAKeyBlockArc*[pLinkInfo->keyNum] : NULL);
+        pLinkInfo->keyBlocks = (JPAKeyBlock**) (pLinkInfo->keyNum != 0 ? JKR_NEW_ARRAY_ARGS(JPAKeyBlockArc*, pLinkInfo->keyNum, pHeap, 0) : NULL);
         JUT_ASSERT(250, pLinkInfo->keyBlocks || pLinkInfo->keyNum == 0);
 
         pLinkInfo->fldNum = ptcl->fldNum;
-        pLinkInfo->fldBlocks = (JPAFieldBlock**) (pLinkInfo->fldNum != 0 ? new(pHeap, 0) JPAFieldBlockArc*[pLinkInfo->fldNum] : NULL);
+        pLinkInfo->fldBlocks = (JPAFieldBlock**) (pLinkInfo->fldNum != 0 ? JKR_NEW_ARRAY_ARGS(JPAFieldBlockArc*, pLinkInfo->fldNum, pHeap, 0) : NULL);
         JUT_ASSERT(256, pLinkInfo->fldBlocks || pLinkInfo->fldNum == 0);
 
         pLinkInfo->mTextureNum = ptcl->textureNum;
@@ -134,37 +134,37 @@ void JPAEmitterArchiveLoader_v10::load() {
             u32 size = block->size;
             switch (block->magic) {
             case 'FLD1':
-                pLinkInfo->fldBlocks[fld_cntr] = (JPAFieldBlock*) new(pHeap, 0) JPAFieldBlockArc(pData + blockOffs);
+                pLinkInfo->fldBlocks[fld_cntr] = (JPAFieldBlock*) JKR_NEW_ARGS(pHeap, 0) JPAFieldBlockArc(pData + blockOffs);
                 JUT_ASSERT(274, pLinkInfo->fldBlocks[fld_cntr]);
                 fld_cntr++;
                 break;
             case 'KFA1':
-                pLinkInfo->keyBlocks[key_cntr] = (JPAKeyBlock*) new(pHeap, 0) JPAKeyBlockArc(pData + blockOffs);
+                pLinkInfo->keyBlocks[key_cntr] = (JPAKeyBlock*) JKR_NEW_ARGS(pHeap, 0) JPAKeyBlockArc(pData + blockOffs);
                 JUT_ASSERT(279, pLinkInfo->keyBlocks[key_cntr]);
                 key_cntr++;
                 break;
             case 'BEM1':
-                pLinkInfo->dynBlock = (JPADynamicsBlock*) new(pHeap, 0) JPADynamicsBlockArc(pData + blockOffs);
+                pLinkInfo->dynBlock = (JPADynamicsBlock*) JKR_NEW_ARGS(pHeap, 0) JPADynamicsBlockArc(pData + blockOffs);
                 JUT_ASSERT(284, pLinkInfo->dynBlock);
                 break;
             case 'BSP1':
-                pLinkInfo->bspBlock = (JPABaseShape*) new(pHeap, 0) JPABaseShapeArc(pData + blockOffs, pHeap);
+                pLinkInfo->bspBlock = (JPABaseShape*) JKR_NEW_ARGS(pHeap, 0) JPABaseShapeArc(pData + blockOffs, pHeap);
                 JUT_ASSERT(288, pLinkInfo->bspBlock);
                 break;
             case 'ESP1':
-                pLinkInfo->espBlock = (JPAExtraShape*) new(pHeap, 0) JPAExtraShapeArc(pData + blockOffs);
+                pLinkInfo->espBlock = (JPAExtraShape*) JKR_NEW_ARGS(pHeap, 0) JPAExtraShapeArc(pData + blockOffs);
                 JUT_ASSERT(292, pLinkInfo->espBlock);
                 break;
             case 'SSP1':
-                pLinkInfo->sspBlock = (JPASweepShape*) new(pHeap, 0) JPASweepShapeArc(pData + blockOffs);
+                pLinkInfo->sspBlock = (JPASweepShape*) JKR_NEW_ARGS(pHeap, 0) JPASweepShapeArc(pData + blockOffs);
                 JUT_ASSERT(296, pLinkInfo->sspBlock);
                 break;
             case 'ETX1':
-                pLinkInfo->etxBlock = (JPAExTexShape*) new(pHeap, 0) JPAExTexShapeArc(pData + blockOffs);
+                pLinkInfo->etxBlock = (JPAExTexShape*) JKR_NEW_ARGS(pHeap, 0) JPAExTexShapeArc(pData + blockOffs);
                 JUT_ASSERT(300, pLinkInfo->etxBlock);
                 break;
             case 'TDB1':
-                pLinkInfo->texDataBase = (u16*)&block->blockData;
+                pLinkInfo->texDataBase = (BE(u16)*)&block->blockData;
                 break;
             }
 
@@ -178,7 +178,7 @@ void JPAEmitterArchiveLoader_v10::load() {
     for (s32 i = 0; i < header->texResNum; i++) {
         const JUTDataBlockHeader* tex1Block = (const JUTDataBlockHeader*)(pData + offs);
         u32 size = tex1Block->mSize;
-        JPATexture* pTex = new(pHeap, 0) JPATextureArc(pData + offs);
+        JPATexture* pTex = JKR_NEW_ARGS(pHeap, 0) JPATextureArc(pData + offs);
         JUT_ASSERT(319, pTex);
         getTextureResource()->registration(pTex);
         offs += size;

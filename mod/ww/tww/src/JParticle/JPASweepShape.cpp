@@ -3,10 +3,10 @@
 // Translation Unit: JPASweepShape.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPASweepShape.h"
-#include "dolphin/types.h"
+#include "ww/tww/include/JParticle/JPASweepShape.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 /* 80257D4C-80257D70       .text __ct__16JPASweepShapeArcFPCUc */
 JPASweepShapeArc::JPASweepShapeArc(const u8 * data) {

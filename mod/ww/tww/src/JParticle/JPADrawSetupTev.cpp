@@ -3,12 +3,12 @@
 // Translation Unit: JPADrawSetupTev.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPADrawSetupTev.h"
-#include "JSystem/JParticle/JPABaseShape.h"
-#include "JSystem/JParticle/JPAExTexShape.h"
-#include "dolphin/gx/GX.h"
+#include "ww/tww/include/JParticle/JPADrawSetupTev.h"
+#include "ww/tww/include/JParticle/JPABaseShape.h"
+#include "ww/tww/include/JParticle/JPAExTexShape.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GX.h"
 
 /* 8026D7B8-8026DBBC       .text setupTev__15JPADrawSetupTevFP12JPABaseShapeP13JPAExTexShape */
 void JPADrawSetupTev::setupTev(JPABaseShape* param_1, JPAExTexShape* param_2) {

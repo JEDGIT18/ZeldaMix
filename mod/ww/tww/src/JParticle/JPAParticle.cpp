@@ -3,13 +3,13 @@
 // Translation Unit: JPAParticle.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAParticle.h"
-#include "JSystem/JParticle/JPADynamicsBlock.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPASweepShape.h"
-#include "dolphin/mtx/mtxvec.h"
+#include "ww/tww/include/JParticle/JPAParticle.h"
+#include "ww/tww/include/JParticle/JPADynamicsBlock.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPASweepShape.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtxvec.h"
 
 /* 8025DEF4-8025E62C       .text initParticle__15JPABaseParticleFv */
 void JPABaseParticle::initParticle() {
@@ -43,7 +43,7 @@ void JPABaseParticle::initParticle() {
 
     if (emtr->mInitialVelDir) {
         Mtx mtx;
-        JPAGetYZRotateMtx(
+        ::ww::JPAGetYZRotateMtx(
             emtr->getRandomRF() * 0x8000 * emtr->mSpread,
             emtr->getRandomSS(),
             mtx
@@ -151,7 +151,7 @@ void JPABaseParticle::initChild(JPABaseParticle* parent) {
     f32 posRndm = sweep->getPosRndm();
     if (posRndm != 0.0f) {
         JGeometry::TVec3<f32> unit;
-        JPAGetUnitVec(emtr->getRandomSS(), emtr->getRandomSS(), unit);
+        ::ww::JPAGetUnitVec(emtr->getRandomSS(), emtr->getRandomSS(), unit);
         unit.scale(posRndm * emtr->getRandomF());
         mLocalPosition.add(unit);
     }

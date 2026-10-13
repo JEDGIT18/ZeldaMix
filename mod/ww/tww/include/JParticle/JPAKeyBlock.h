@@ -1,7 +1,7 @@
-#ifndef JPAKEYBLOCK_H
-#define JPAKEYBLOCK_H
+#ifndef WW_JPAKEYBLOCK_H
+#define WW_JPAKEYBLOCK_H
 
-#include "dolphin/types.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 struct JPAKeyBlockData {
     /* 0x00 */ u8 mID;
@@ -17,7 +17,7 @@ public:
     virtual u8 getID() = 0;
     virtual bool isLoopEnable() = 0;
     virtual u8 getNumber() = 0;
-    virtual const f32* getKeyDataPtr() = 0;
+    virtual const BE(f32)* getKeyDataPtr() = 0;
 };
 
 class JPAKeyBlockArc : public JPAKeyBlock {
@@ -27,11 +27,11 @@ public:
     virtual u8 getID() { return mpData->mID; }
     virtual bool isLoopEnable() { return mpData->mbLoopEnable != 0; }
     virtual u8 getNumber() { return mpData->mNumber; }
-    virtual const f32* getKeyDataPtr() { return mpKeyData; }
+    virtual const BE(f32)* getKeyDataPtr() { return mpKeyData; }
 
 public:
     /* 0x04 */ const JPAKeyBlockData* mpData;
-    /* 0x08 */ const f32* mpKeyData;
+    /* 0x08 */ const BE(f32)* mpKeyData;  // [zeldamix] big-endian file data
 };
 
 #endif /* JPAKEYBLOCK_H */

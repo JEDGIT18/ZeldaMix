@@ -3,11 +3,11 @@
 // Translation Unit: JPABaseShape.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPABaseShape.h"
-#include "JSystem/JKernel/JKRHeap.h"
-#include "JSystem/JUtility/JUTAssert.h"
+#include "ww/tww/include/JParticle/JPABaseShape.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRHeap.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
 
 GXBlendMode JPABaseShape::stBlendMode[4] = {
     GX_BM_NONE,

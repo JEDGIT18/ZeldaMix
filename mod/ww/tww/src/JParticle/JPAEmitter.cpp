@@ -3,16 +3,16 @@
 // Translation Unit: JPAEmitter.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPADynamicsBlock.h"
-#include "JSystem/JParticle/JPAExtraShape.h"
-#include "JSystem/JParticle/JPASweepShape.h"
-#include "JSystem/JParticle/JPAKeyBlock.h"
-#include "JSystem/JMath/JMATrigonometric.h"
-#include "dolphin/mtx/mtx.h"
-#include "dolphin/mtx/mtxvec.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPADynamicsBlock.h"
+#include "ww/tww/include/JParticle/JPAExtraShape.h"
+#include "ww/tww/include/JParticle/JPASweepShape.h"
+#include "ww/tww/include/JParticle/JPAKeyBlock.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JMath/JMATrigonometric.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtx.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtxvec.h"
 
 JPAEmitterInfo JPABaseEmitter::emtrInfo;
 
@@ -207,7 +207,7 @@ void JPABaseEmitter::calcEmitterInfo() {
     
     Mtx mtxScale, mtxRot, mtx;
     MTXScale(mtxScale, mEmitterScale.x, mEmitterScale.y, mEmitterScale.z);
-    JPAGetXYZRotateMtx((mEmitterRot.x * 0x4000) / 90, (mEmitterRot.y * 0x4000) / 90, (mEmitterRot.z * 0x4000) / 90, mtxRot);
+    ::ww::JPAGetXYZRotateMtx((mEmitterRot.x * 0x4000) / 90, (mEmitterRot.y * 0x4000) / 90, (mEmitterRot.z * 0x4000) / 90, mtxRot);
     
     MTXScale(mtx, mGlobalDynamicsScale.x, mGlobalDynamicsScale.y, mGlobalDynamicsScale.z);
     MTXConcat(mGlobalRotation, mtx, mtx);
@@ -217,7 +217,7 @@ void JPABaseEmitter::calcEmitterInfo() {
     MTXCopy(mGlobalRotation, emtrInfo.mGlobalRot);
     MTXConcat(mGlobalRotation, mtxRot, emtrInfo.mEmitterGlobalRot);
     MTXConcat(emtrInfo.mEmitterGlobalRot, mtxScale, emtrInfo.mEmitterGlobalSR);
-    JPAGetDirMtx(mEmitterDir, emtrInfo.mEmitterDirMtx);
+    ::ww::JPAGetDirMtx(mEmitterDir, emtrInfo.mEmitterDirMtx);
     emtrInfo.mEmitterGlobalScale.mul(mEmitterScale, mGlobalDynamicsScale);
     emtrInfo.mEmitterTranslation.x = mEmitterTranslation.x;
     emtrInfo.mEmitterTranslation.y = mEmitterTranslation.y;
@@ -371,7 +371,7 @@ void JPABaseEmitter::calcKey() {
     for (int i = 0; i < getEmitterDataBlockInfoPtr()->getKeyNum(); i++) {
         JPAKeyBlock* key = getEmitterDataBlockInfoPtr()->getKey()[i];
         f32 tick = mTick.getFrame();
-        const f32* dataPtr = key->getKeyDataPtr();
+        const BE(f32)* dataPtr = key->getKeyDataPtr();
         u32 dataNum = key->getNumber();
         if (key->isLoopEnable()) {
             int tickMax = (int)(dataPtr[(dataNum - 1) * 4]) + 1;
@@ -474,7 +474,7 @@ void JPABaseEmitter::calcEmitterGlobalPosition(JGeometry::TVec3<float>& dst) {
 void JPABaseEmitter::calcgReRDirection() {
     // gReR = globalRotation emitterRotation
     Mtx mtx;
-    JPAGetXYZRotateMtx((mEmitterRot.x * 0x4000) / 90, (mEmitterRot.y * 0x4000) / 90, (mEmitterRot.z * 0x4000) / 90, mtx);
+    ::ww::JPAGetXYZRotateMtx((mEmitterRot.x * 0x4000) / 90, (mEmitterRot.y * 0x4000) / 90, (mEmitterRot.z * 0x4000) / 90, mtx);
     MTXConcat(mGlobalRotation, mtx, mtx);
     MTXMultVec(mtx, mEmitterDir, emtrInfo.mgReRDir);
 }

@@ -1,13 +1,13 @@
-#ifndef JPARESOURCEMANAGER_H
-#define JPARESOURCEMANAGER_H
+#ifndef WW_JPARESOURCEMANAGER_H
+#define WW_JPARESOURCEMANAGER_H
 
-#include "dolphin/gx/GX.h"
-#include "JSystem/JParticle/JPATexture.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GX.h"
+#include "ww/tww/include/JParticle/JPATexture.h"
 
-class JKRHeap;
+// [zeldamix] TP's JKRHeap
 class JPATexture;
 struct JPAEmitterData;
-struct ResTIMG;
+// [zeldamix] TP's ResTIMG
 
 class JPATextureResource {
 public:

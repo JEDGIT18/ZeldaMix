@@ -3,12 +3,12 @@
 // Translation Unit: JPATexture.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPATexture.h"
-#include "JSystem/JKernel/JKRHeap.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "dolphin/types.h"
+#include "ww/tww/include/JParticle/JPATexture.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRHeap.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 /* 80258660-802586D0       .text __ct__13JPATextureArcFPCUc */
 JPATextureArc::JPATextureArc(const u8 * pData) {

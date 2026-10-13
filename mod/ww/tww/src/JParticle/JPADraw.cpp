@@ -3,15 +3,15 @@
 // Translation Unit: JPADraw.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPADraw.h"
-#include "JSystem/JParticle/JPABaseShape.h"
-#include "JSystem/JParticle/JPAExtraShape.h"
-#include "JSystem/JParticle/JPASweepShape.h"
-#include "JSystem/JParticle/JPAResourceManager.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "dolphin/types.h"
+#include "ww/tww/include/JParticle/JPADraw.h"
+#include "ww/tww/include/JParticle/JPABaseShape.h"
+#include "ww/tww/include/JParticle/JPAExtraShape.h"
+#include "ww/tww/include/JParticle/JPASweepShape.h"
+#include "ww/tww/include/JParticle/JPAResourceManager.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 JPADrawVisitorContainer JPADraw::vc;
 JPADrawClipBoard JPADraw::cb;
@@ -827,7 +827,7 @@ void JPADraw::drawParticle() {
     GXSetCullMode(GX_CULL_NONE);
     if (dc.pbsp->isClipOn()) {
         GXSetClipMode(GX_CLIP_ENABLE);
-        GXSetMisc(GX_MT_XF_FLUSH, 8);
+        // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 8): GameCube-only hint
     } else {
         GXSetClipMode(GX_CLIP_DISABLE);
     }
@@ -850,7 +850,7 @@ void JPADraw::drawParticle() {
         }
     }
 
-    GXSetMisc(GX_MT_XF_FLUSH, 0);
+    // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 0): GameCube-only hint
 }
 
 /* 8026BC2C-8026BF88       .text drawChild__7JPADrawFv */
@@ -876,7 +876,7 @@ void JPADraw::drawChild() {
 
     if (dc.pssp->isClipOn()) {
         GXSetClipMode(GX_CLIP_ENABLE);
-        GXSetMisc(GX_MT_XF_FLUSH, 8);
+        // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 8): GameCube-only hint
     } else {
         GXSetClipMode(GX_CLIP_DISABLE);
     }
@@ -899,7 +899,7 @@ void JPADraw::drawChild() {
         }
     }
 
-    GXSetMisc(GX_MT_XF_FLUSH, 0);
+    // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 0): GameCube-only hint
 }
 
 /* 8026BF88-8026C024       .text zDraw__7JPADrawFv */
@@ -927,7 +927,7 @@ void JPADraw::zDrawParticle() {
     GXSetCullMode(GX_CULL_NONE);
     if (dc.pbsp->isClipOn()) {
         GXSetClipMode(GX_CLIP_ENABLE);
-        GXSetMisc(GX_MT_XF_FLUSH, 8);
+        // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 8): GameCube-only hint
     } else {
         GXSetClipMode(GX_CLIP_DISABLE);
     }
@@ -950,7 +950,7 @@ void JPADraw::zDrawParticle() {
         }
     }
 
-    GXSetMisc(GX_MT_XF_FLUSH, 0);
+    // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 0): GameCube-only hint
 }
 
 /* 8026C24C-8026C4DC       .text zDrawChild__7JPADrawFv */
@@ -976,7 +976,7 @@ void JPADraw::zDrawChild() {
 
     if (dc.pssp->isClipOn()) {
         GXSetClipMode(GX_CLIP_ENABLE);
-        GXSetMisc(GX_MT_XF_FLUSH, 8);
+        // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 8): GameCube-only hint
     } else {
         GXSetClipMode(GX_CLIP_DISABLE);
     }
@@ -999,7 +999,7 @@ void JPADraw::zDrawChild() {
         }
     }
 
-    GXSetMisc(GX_MT_XF_FLUSH, 0);
+    // [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, 0): GameCube-only hint
 }
 
 /* 8026C4DC-8026C640       .text loadYBBMtx__7JPADrawFPA4_f */

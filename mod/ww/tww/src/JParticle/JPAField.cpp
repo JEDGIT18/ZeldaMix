@@ -3,15 +3,15 @@
 // Translation Unit: JPAField.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAField.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPAParticle.h"
-#include "JSystem/JParticle/JPAFieldBlock.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "JSystem/JMath/JMATrigonometric.h"
-#include "dolphin/mtx/mtxvec.h"
+#include "ww/tww/include/JParticle/JPAField.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPAParticle.h"
+#include "ww/tww/include/JParticle/JPAFieldBlock.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JMath/JMATrigonometric.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtxvec.h"
 
 JPAFieldContainer JPAFieldManager::fc;
 JPAEmitterInfo * JPAFieldData::pEmtrInfo;
@@ -275,7 +275,7 @@ void JPAConvectionField::calc(JPAFieldData* data, JPABaseParticle* ptcl) {
 
     JGeometry::TVec3<f32> newPos;
     JGeometry::TVec3<f32> newPos2;
-    newPos.add(axisX, axisZ);
+    newPos = axisX; newPos.add(axisZ); // [zeldamix] TP TVec3
     newPos2.setLength(newPos, data->mVal1);
 
     JGeometry::TVec3<f32> delta;
@@ -420,7 +420,7 @@ void JPAFieldManager::calc(JPABaseParticle* ptcl) {
     for (JSULink<JPAFieldData>* link = mList.getFirst(); link != NULL; link = link->getNext()) {
         JPAFieldData* data = link->getObject();
         if (data->mSttFlag & 0x80) {
-            if (!data->mpBaseField->isItinRange(data, ptcl->mGlobalPosition.squared(data->mPos)))
+            if (!data->mpBaseField->isItinRange(data, ::ww::ww_dist2(ptcl->mGlobalPosition, data->mPos) /* [zeldamix] TP TVec3 */))
                 continue;
         }
         data->mpBaseField->calc(data, ptcl);

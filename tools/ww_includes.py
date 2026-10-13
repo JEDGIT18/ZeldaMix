@@ -29,6 +29,11 @@ def rewrite(path):
             new = '%s#include "ww/tww/%s/%s"%s' % (indent, sub, base, rest)
         elif inc.startswith("res/Object/"):
             new = '%s#include "ww/tww/include/%s"%s' % (indent, base, rest)
+        elif inc.startswith("JSystem/JParticle/"):
+            # Wind Waker's own particle runtime (JPA1), vendored: TP's JParticle is JPA2
+            new = '%s#include "ww/tww/include/JParticle/%s"%s' % (indent, base, rest)
+        elif inc == "d/d_particle.h":
+            new = '%s#include "ww/tww/include/d_particle.h"%s' % (indent, rest)
         else:
             new = '%s// [zeldamix] engine header, pre-included from TP: "%s"' % (indent, inc)
         out.append(new + eol)
@@ -38,9 +43,27 @@ def rewrite(path):
     return changed
 
 
+def rename_guard(path):
+    """WW's JParticle and d_particle headers share include guards with TP's versions (already
+    included from pre.hpp), so the vendored ones get a WW_ prefix."""
+    text = open(path, encoding="utf-8", newline="").read()
+    m = re.search(r"^#ifndef ((?!WW_)\w+)\r?\n#define \1\b", text, re.M)
+    if not m:
+        return False
+    g = m.group(1)
+    text = re.sub(r"^(#ifndef|#define) %s\b" % g, r"\1 WW_%s" % g, text, count=2, flags=re.M)
+    open(path, "w", encoding="utf-8", newline="").write(text)
+    return True
+
+
 n = 0
-for d in ("src", "include"):
+for d in ("src", "include", os.path.join("src", "JParticle"), os.path.join("include", "JParticle")):
     for fn in sorted(os.listdir(os.path.join(ROOT, d))):
         if fn.endswith((".cpp", ".inc", ".h")) and rewrite(os.path.join(ROOT, d, fn)):
             n += 1
-print("rewrote includes in %d files" % n)
+g = 0
+for path in [os.path.join(ROOT, "include", "JParticle", f) for f in os.listdir(os.path.join(ROOT, "include", "JParticle"))] + [
+        os.path.join(ROOT, "include", "d_particle.h")]:
+    if path.endswith(".h") and rename_guard(path):
+        g += 1
+print("rewrote includes in %d files, renamed %d include guards" % (n, g))

@@ -1,11 +1,11 @@
-#ifndef JPATEXTURE_H
-#define JPATEXTURE_H
+#ifndef WW_JPATEXTURE_H
+#define WW_JPATEXTURE_H
 
-#include "JSystem/JUtility/JUTTexture.h"
-#include "dolphin/gx/GX.h"
-#include "dolphin/types.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTTexture.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GX.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
-class JKRHeap;
+// [zeldamix] TP's JKRHeap
 
 struct JPATextureData {
     // Probably magic / size / flags up top here, but they're unused.

@@ -3,27 +3,27 @@
 // Translation Unit: d_particle.cpp
 //
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/d_particle.h"
-#include "JSystem/J3DGraphAnimator/J3DMaterialAttach.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPAEmitterManager.h"
-#include "JSystem/JParticle/JPAParticle.h"
-#include "JSystem/JParticle/JPAResourceManager.h"
-#include "JSystem/JSupport/JSUList.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "SSystem/SComponent/c_malloc.h"
-#include "d/actor/d_a_sea.h"
-#include "d/d_bg_s_gnd_chk.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_kankyo.h"
-#include "d/d_kankyo_wether.h"
-#include "d/d_resorce.h"
-#include "m_Do/m_Do_dvd_thread.h"
-#include "m_Do/m_Do_ext.h"
-#include "m_Do/m_Do_graphic.h"
-#include "m_Do/m_Do_lib.h"
-#include "stdio.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_particle.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphAnimator/J3DMaterialAttach.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPAEmitterManager.h"
+#include "ww/tww/include/JParticle/JPAParticle.h"
+#include "ww/tww/include/JParticle/JPAResourceManager.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSupport/JSUList.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_malloc.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_sea.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_gnd_chk.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo_wether.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_resorce.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_dvd_thread.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_graphic.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_lib.h"
+// [zeldamix] engine header, pre-included from TP: "stdio.h"
 
 /* 8007A4D8-8007A514       .text __ct__18dPa_modelEmitter_cFv */
 dPa_modelEmitter_c::dPa_modelEmitter_c() {
@@ -646,7 +646,7 @@ void dPa_control_c::createCommon(const void* param_1) {
     mCommonResMng = new (mHeap, 0) JPAResourceManager(param_1, mHeap);
     JUT_ASSERT(VERSION_SELECT(1312, 1312, 1313, 1314), mCommonResMng != NULL);
     mCommonResMng->swapTexture(mDoGph_gInf_c::mFrameBufferTimg, "AK_kagerouSwap00");
-    mEmitterMng = new(mHeap, 0) JPAEmitterManager(mCommonResMng, 3000, 150, 200, mHeap);
+    mEmitterMng = JKR_NEW_ARGS(mHeap, 0) JPAEmitterManager(mCommonResMng, 3000, 150, 200, mHeap);
     JUT_ASSERT(VERSION_SELECT(1322, 1322, 1324, 1325), mEmitterMng != NULL);
     JKRHeap* oldHeap = mDoExt_setCurrentHeap(mHeap);
     mModelControl = new dPa_modelControl_c((J3DModelData*)dComIfG_getObjectRes("Always", dRes_INDEX_ALWAYS_BDL_MPM_TUBO_e));

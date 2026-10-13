@@ -3,10 +3,10 @@
 // Translation Unit: JPAFieldBlock.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAFieldBlock.h"
-#include "dolphin/types.h"
+#include "ww/tww/include/JParticle/JPAFieldBlock.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 /* 80258398-802583BC       .text __ct__16JPAFieldBlockArcFPCUc */
 JPAFieldBlockArc::JPAFieldBlockArc(const u8* data) {

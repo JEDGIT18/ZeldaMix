@@ -3,20 +3,20 @@
 // Translation Unit: JPAResourceManager.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAResourceManager.h"
-#include "JSystem/JParticle/JPAEmitterLoader.h"
-#include "JSystem/JKernel/JKRHeap.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "JSystem/JUtility/JUTTexture.h"
-#include "string.h"
+#include "ww/tww/include/JParticle/JPAResourceManager.h"
+#include "ww/tww/include/JParticle/JPAEmitterLoader.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRHeap.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTTexture.h"
+// [zeldamix] engine header, pre-included from TP: "string.h"
 
 /* 80258CAC-80258D54       .text __ct__18JPATextureResourceFUlP7JKRHeap */
 JPATextureResource::JPATextureResource(u32 num, JKRHeap* heap) {
     registNum = 0;
     maxNum = num;
-    pTexResArray = new(heap, 0) JPATexture*[maxNum];
+    pTexResArray = JKR_NEW_ARRAY_ARGS(JPATexture*, maxNum, heap, 0);
     JUT_ASSERT(24, pTexResArray);
     defaultTex.initialize(heap);
 }
@@ -36,7 +36,7 @@ static void dummy() {
 JPAEmitterResource::JPAEmitterResource(u32 num, JKRHeap* heap) {
     registNum = 0;
     maxNum = num;
-    pEmtrResArray = new(heap, 0) JPAEmitterData*[maxNum];
+    pEmtrResArray = JKR_NEW_ARRAY_ARGS(JPAEmitterData*, maxNum, heap, 0);
     JUT_ASSERT(93, pEmtrResArray);
 }
 

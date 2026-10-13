@@ -143,6 +143,8 @@ def main():
         for fn in sorted(os.listdir(os.path.join(ROOT, d))):
             if not fn.endswith((".cpp", ".inc", ".h")):
                 continue
+            if fn.startswith("d_particle."):
+                continue  # WW's own particle manager: runs on WW's JParticle (tools/ww_jpa_port.py)
             path = os.path.join(ROOT, d, fn)
             text = open(path, encoding="utf-8", newline="").read()
             new = text

@@ -1,13 +1,13 @@
-#ifndef JPADRAW_H
-#define JPADRAW_H
+#ifndef WW_JPADRAW_H
+#define WW_JPADRAW_H
 
-#include "JSystem/JGeometry.h"
-#include "JSystem/JParticle/JPADrawVisitor.h"
-#include "JSystem/JParticle/JPADrawSetupTev.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/gx/GXEnum.h"
-#include "dolphin/mtx/mtx.h"
-#include "global.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+#include "ww/tww/include/JParticle/JPADrawVisitor.h"
+#include "ww/tww/include/JParticle/JPADrawSetupTev.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GXStruct.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GXEnum.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtx.h"
+// [zeldamix] engine header, pre-included from TP: "global.h"
 
 class JPADrawClipBoard {
 public:

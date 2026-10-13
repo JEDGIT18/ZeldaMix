@@ -3,14 +3,14 @@
 // Translation Unit: JPAEmitterManager.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAEmitterManager.h"
-#include "JSystem/JParticle/JPAEmitterLoader.h"
-#include "JSystem/JParticle/JPAParticle.h"
-#include "JSystem/JParticle/JPAResourceManager.h"
-#include "JSystem/JKernel/JKRHeap.h"
-#include "JSystem/JUtility/JUTAssert.h"
+#include "ww/tww/include/JParticle/JPAEmitterManager.h"
+#include "ww/tww/include/JParticle/JPAEmitterLoader.h"
+#include "ww/tww/include/JParticle/JPAParticle.h"
+#include "ww/tww/include/JParticle/JPAResourceManager.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRHeap.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
 
 /* 8025EE44-8025F0E4       .text __ct__17JPAEmitterManagerFP18JPAResourceManagerUlUlUlP7JKRHeap */
 JPAEmitterManager::JPAEmitterManager(JPAResourceManager* resMgr, u32 ptclNum, u32 emtrNum, u32 fieldNum, JKRHeap* heap) {
@@ -24,14 +24,14 @@ JPAEmitterManager::JPAEmitterManager(JPAResourceManager* resMgr, u32 ptclNum, u3
     for (i = 1; i < 8; i++)
         pResMgrArray[i] = 0;
 
-    JPABaseParticle* pPtclArray = new(heap, 0) JPABaseParticle[mPtclNum];
+    JPABaseParticle* pPtclArray = JKR_NEW_ARRAY_ARGS(JPABaseParticle, mPtclNum, heap, 0);
     JUT_ASSERT(0x2e, pPtclArray);
     for (i = 0; i < mPtclNum; i++) {
         JPABaseParticle* ptcl = &pPtclArray[i];
         mPtclPool.prepend(ptcl->getLinkBufferPtr());
     }
 
-    JPABaseEmitter* pEmtrArray = new(heap, 0) JPABaseEmitter[mEmtrNum];
+    JPABaseEmitter* pEmtrArray = JKR_NEW_ARRAY_ARGS(JPABaseEmitter, mEmtrNum, heap, 0);
     JUT_ASSERT(0x35, pEmtrArray);
     for (i = 0; i < mEmtrNum; i++) {
         JPABaseEmitter* emtr = &pEmtrArray[i];
@@ -40,7 +40,7 @@ JPAEmitterManager::JPAEmitterManager(JPAResourceManager* resMgr, u32 ptclNum, u3
         mEmtrPool.prepend(emtr->getLinkBufferPtr());
     }
 
-    JPAFieldData* pFieldArray = new(heap, 0) JPAFieldData[mFieldNum];
+    JPAFieldData* pFieldArray = JKR_NEW_ARRAY_ARGS(JPAFieldData, mFieldNum, heap, 0);
     JUT_ASSERT(0x3e, pFieldArray);
     for (i = 0; i < mFieldNum; i++) {
         JPAFieldData* field = &pFieldArray[i];

@@ -3,22 +3,22 @@
 // Translation Unit: JPADrawVisitor.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPADrawVisitor.h"
-#include "JSystem/JParticle/JPABaseShape.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPAExtraShape.h"
-#include "JSystem/JParticle/JPAParticle.h"
-#include "JSystem/JParticle/JPAResourceManager.h"
-#include "JSystem/JParticle/JPASweepShape.h"
-#include "JSystem/JMath/JMATrigonometric.h"
-#include "JSystem/JGeometry.h"
-#include "dolphin/gx/GX.h"
-#include "dolphin/mtx/mtx.h"
-#include "dolphin/mtx/mtxvec.h"
-#include "JSystem/JUtility/JUTAssert.h"
-#include "JSystem/JParticle/JPAExTexShape.h"
+#include "ww/tww/include/JParticle/JPADrawVisitor.h"
+#include "ww/tww/include/JParticle/JPABaseShape.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPAExtraShape.h"
+#include "ww/tww/include/JParticle/JPAParticle.h"
+#include "ww/tww/include/JParticle/JPAResourceManager.h"
+#include "ww/tww/include/JParticle/JPASweepShape.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JMath/JMATrigonometric.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GX.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtx.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtxvec.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JUtility/JUTAssert.h"
+#include "ww/tww/include/JParticle/JPAExTexShape.h"
 
 static inline u32 JPA_U8_THRE(u32 a, u32 b) {
     return ((a * (b + 1)) * 0x10000) >> 24;

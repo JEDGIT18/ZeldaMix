@@ -1,12 +1,12 @@
-#ifndef JPAEMITTERLOADER_H
-#define JPAEMITTERLOADER_H
+#ifndef WW_JPAEMITTERLOADER_H
+#define WW_JPAEMITTERLOADER_H
 
-#include "dolphin/gx/GX.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GX.h"
 
 class JPADataBlockLinkInfo;
 class JPAEmitterResource;
 class JPATextureResource;
-class JKRHeap;
+// [zeldamix] TP's JKRHeap
 
 class JPAEmitterArchiveLoaderDataBase {
 public:

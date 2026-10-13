@@ -1,25 +1,25 @@
-#ifndef D_PARTICLE
-#define D_PARTICLE
+#ifndef WW_D_PARTICLE
+#define WW_D_PARTICLE
 
-#include "d/d_particle_name.h" // IWYU pragma: export
-#include "JSystem/J3DGraphBase/J3DVertex.h"
-#include "JSystem/J3DGraphAnimator/J3DAnimation.h"
-#include "JSystem/JGeometry.h"
-#include "JSystem/JKernel/JKRSolidHeap.h"
-#include "JSystem/JParticle/JPAParticle.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JParticle/JPAEmitterManager.h"
-#include "SSystem/SComponent/c_list.h"
-#include "m_Do/m_Do_ext.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_particle_name.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphBase/J3DVertex.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphAnimator/J3DAnimation.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JKernel/JKRSolidHeap.h"
+#include "ww/tww/include/JParticle/JPAParticle.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+#include "ww/tww/include/JParticle/JPAEmitterManager.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_list.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
 
 class mDoDvdThd_toMainRam_c;
 class dKy_tevstr_c;
 class cBgS_PolyInfo;
 class JPADrawInfo;
-class JKRHeap;
+// [zeldamix] TP's JKRHeap
 class JPABaseEmitter;
 class JPAEmitterManager;
-class J3DModelData;
+// [zeldamix] TP's J3DModelData
 class csXyz;
 
 class dPa_simpleData_c {
@@ -240,7 +240,7 @@ public:
     virtual void draw() = 0;
 };
 
-class JKRSolidHeap;
+// [zeldamix] TP's JKRSolidHeap
 
 class dPa_J3DmodelEmitter_c : public dPa_modelEmitter_c {
 public:

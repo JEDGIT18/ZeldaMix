@@ -1,7 +1,7 @@
-#ifndef JPADRAWSETUPTEV_H
-#define JPADRAWSETUPTEV_H
+#ifndef WW_JPADRAWSETUPTEV_H
+#define WW_JPADRAWSETUPTEV_H
 
-#include "dolphin/types.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 class JPABaseShape;
 class JPAExTexShape;

@@ -1,13 +1,13 @@
-#ifndef JPAEMITTERMANAGER_H
-#define JPAEMITTERMANAGER_H
+#ifndef WW_JPAEMITTERMANAGER_H
+#define WW_JPAEMITTERMANAGER_H
 
-#include "JSystem/JGeometry.h"
-#include "JSystem/JParticle/JPAEmitter.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
 
 class JPABaseEmitter;
 class JPABaseParticle;
 class JPAResourceManager;
-class JKRHeap;
+// [zeldamix] TP's JKRHeap
 
 class JPADrawInfo {
 public:

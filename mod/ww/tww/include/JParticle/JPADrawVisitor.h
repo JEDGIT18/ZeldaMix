@@ -1,10 +1,10 @@
-#ifndef JPADRAWVISITOR_H
-#define JPADRAWVISITOR_H
+#ifndef WW_JPADRAWVISITOR_H
+#define WW_JPADRAWVISITOR_H
 
-#include "JSystem/JSupport/JSUList.h"
-#include "JSystem/JGeometry.h"
-#include "dolphin/mtx/mtx.h"
-#include "dolphin/types.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSupport/JSUList.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtx.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 class JPABaseEmitter;
 class JPABaseParticle;
@@ -26,7 +26,7 @@ public:
     /* 0x14 */ JPADraw* mpDraw;
     /* 0x18 */ JSUList<JPABaseParticle>* mpActiveParticles;
     /* 0x1C */ JPATextureResource* mpTextureResource;
-    /* 0x20 */ u16* pTexIdx;
+    /* 0x20 */ BE(u16)* pTexIdx;  // [zeldamix] big-endian file data
 
     static JPADrawClipBoard* pcb;
 };

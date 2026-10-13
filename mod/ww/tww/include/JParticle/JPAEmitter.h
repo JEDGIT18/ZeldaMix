@@ -1,15 +1,15 @@
-#ifndef JPAEMITTER_H
-#define JPAEMITTER_H
+#ifndef WW_JPAEMITTER_H
+#define WW_JPAEMITTER_H
 
-#include "JSystem/JParticle/JPADraw.h"
-#include "JSystem/JParticle/JPAField.h"
-#include "JSystem/JParticle/JPAMath.h"
-#include "JSystem/JSupport/JSUList.h"
-#include "JSystem/JMath/random.h"
-#include "JSystem/JGeometry.h"
-#include "JSystem/TPosition3.h"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/mtx/mtx.h"
+#include "ww/tww/include/JParticle/JPADraw.h"
+#include "ww/tww/include/JParticle/JPAField.h"
+#include "ww/tww/include/JParticle/JPAMath.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSupport/JSUList.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JMath/random.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/TPosition3.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GXStruct.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtx.h"
 
 class JPADynamicsBlock;
 class JPABaseShape;
@@ -44,7 +44,7 @@ public:
     u8 getKeyNum() { return keyNum; }
     JPAKeyBlock ** getKey() { return keyBlocks; }
     JPAExtraShape * getExtraShape() { return espBlock; }
-    u16 * getTextureDataBase() { return texDataBase; }
+    BE(u16) * getTextureDataBase() { return texDataBase; }
     JPAExTexShape * getExTexShape() { return etxBlock; }
     JPABaseShape * getBaseShape() { return bspBlock; }
     u8 getTextureNum() { return mTextureNum; }
@@ -57,7 +57,7 @@ public:
     /* 0x10 */ JPAExTexShape * etxBlock;
     /* 0x14 */ JPAKeyBlock ** keyBlocks;
     /* 0x18 */ JPAFieldBlock ** fldBlocks;
-    /* 0x1C */ u16 * texDataBase;
+    /* 0x1C */ BE(u16) * texDataBase;  // [zeldamix] big-endian file data
     /* 0x20 */ u8 fldNum;
     /* 0x21 */ u8 mTextureNum;
     /* 0x22 */ u8 keyNum;
@@ -313,7 +313,7 @@ public:
     f32 getRandomF() { return mRandomSeed.get_ufloat_1(); }
     f32 getRandomRF() { f32 x = mRandomSeed.get_ufloat_1(); return x + x - 1.0f; }
     f32 getRandomSF() { return mRandomSeed.get_ufloat_1() - 0.5f; }
-    s16 getRandomSS() { return mRandomSeed.get_bit16(); }
+    s16 getRandomSS() { return s16(mRandomSeed.get_bit32() >> 16) /* [zeldamix] TP JMath */; }
 
     u32 getUserWork() { return mUserData; }
     void setUserWork(u32 work) { mUserData = work; }

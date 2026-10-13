@@ -3,12 +3,12 @@
 // Translation Unit: JPAMath.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAMath.h"
-#include "JSystem/JMath/JMath.h"
-#include "JSystem/JMath/JMATrigonometric.h"
-#include "dolphin/mtx/mtx.h"
+#include "ww/tww/include/JParticle/JPAMath.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JMath/JMath.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JMath/JMATrigonometric.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/mtx/mtx.h"
 
 static f32 dummy() {
     return 1.0f;
@@ -108,12 +108,12 @@ void JPASetSVecfromMtx(const MtxP mtx, JGeometry::TVec3<f32>& scale) {
 /* 80259C90-80259CB8       .text JPASetRMtxTVecfromMtx__FPA4_fPA4_fRQ29JGeometry8TVec3<f> */
 void JPASetRMtxTVecfromMtx(const MtxP src, Mtx dst, JGeometry::TVec3<f32>& translate) {
     JGeometry::TVec3<f32> scale;
-    JPASetRMtxSTVecfromMtx(src, dst, scale, translate);
+    ::ww::JPASetRMtxSTVecfromMtx(src, dst, scale, translate);
 }
 
 /* 80259CB8-80259DD0       .text JPASetRMtxSTVecfromMtx__FPA4_fPA4_fRQ29JGeometry8TVec3<f>RQ29JGeometry8TVec3<f> */
 void JPASetRMtxSTVecfromMtx(const MtxP src, Mtx dst, JGeometry::TVec3<f32>& scale, JGeometry::TVec3<f32>& translate) {
-    JPASetSVecfromMtx(src, scale);
+    ::ww::JPASetSVecfromMtx(src, scale);
     MTXIdentity(dst);
     if (scale.x != 0.0f) {
         f32 inv = 1.0f / scale.x;
@@ -137,7 +137,7 @@ void JPASetRMtxSTVecfromMtx(const MtxP src, Mtx dst, JGeometry::TVec3<f32>& scal
 }
 
 /* 80259DD0-80259E7C       .text JPAGetKeyFrameValue__FfUsPCf */
-f32 JPAGetKeyFrameValue(f32 time, u16 frameNum, const f32* pFrames) {
+f32 JPAGetKeyFrameValue(f32 time, u16 frameNum, const BE(f32)* pFrames) {
     /* keyframes are time, value, tangent out, tangent in */
 
     if (time < pFrames[0])

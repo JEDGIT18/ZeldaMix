@@ -3,10 +3,10 @@
 // Translation Unit: JPAExtraShape.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAExtraShape.h"
-#include "dolphin/types.h"
+#include "ww/tww/include/JParticle/JPAExtraShape.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/types.h"
 
 /* 80257988-80257AA8       .text __ct__16JPAExtraShapeArcFPCUc */
 JPAExtraShapeArc::JPAExtraShapeArc(const u8* data) {

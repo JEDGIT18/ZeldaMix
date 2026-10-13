@@ -3,9 +3,9 @@
 // Translation Unit: JPADynamicsBlock.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPADynamicsBlock.h"
+#include "ww/tww/include/JParticle/JPADynamicsBlock.h"
 
 /* 80258118-8025813C       .text __ct__19JPADynamicsBlockArcFPCUc */
 JPADynamicsBlockArc::JPADynamicsBlockArc(const u8* data) {

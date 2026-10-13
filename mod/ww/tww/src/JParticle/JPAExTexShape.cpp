@@ -3,9 +3,9 @@
 // Translation Unit: JPAExTexShape.cpp
 //
 
-#include "JSystem/JSystem.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSystem.h"
 
-#include "JSystem/JParticle/JPAExTexShape.h"
+#include "ww/tww/include/JParticle/JPAExTexShape.h"
 
 GXIndTexMtxID JPAExTexShapeArc::indMtxID[4] = {
     GX_ITM_0,

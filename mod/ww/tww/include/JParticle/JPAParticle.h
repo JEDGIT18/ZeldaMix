@@ -1,13 +1,13 @@
-#ifndef JPAPARTICLE_H
-#define JPAPARTICLE_H
+#ifndef WW_JPAPARTICLE_H
+#define WW_JPAPARTICLE_H
 
-#include "JSystem/JSupport/JSUList.h"
-#include "JSystem/JParticle/JPAEmitter.h"
-#include "JSystem/JGeometry.h"
-#include "SSystem/SComponent/c_xyz.h"
-#include "dolphin/gx/GXStruct.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JSupport/JSUList.h"
+#include "ww/tww/include/JParticle/JPAEmitter.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/JGeometry.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_xyz.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gx/GXStruct.h"
 
-class JKRHeap;
+// [zeldamix] TP's JKRHeap
 class JPABaseEmitter;
 class JPABaseParticle;
 class JPAEmitterManager;
