@@ -3,6 +3,7 @@
 //   zm_convert textures <file.bfres> <outdir>        decode every texture to PNG
 //   zm_convert model <file.bfres> <model> <out.obj>  dump a model in bind pose as OBJ
 //   zm_convert anims <file.bfres>                    list skeletal animations
+//   zm_convert params <file.bfres> <model>           a model's materials: textures, render mode, shader params
 //   zm_convert convert <wwhd-game-dir> <outdir>      run the full first-launch conversion
 
 #include "hd/archive.hpp"
@@ -98,6 +99,23 @@ int cmd_anim(const std::string& path, const std::string& name) {
     return 0;
 }
 
+int cmd_params(const std::string& path, const std::string& model) {
+    hd::bfres::File f(hd::read_file(path));
+    const auto m = f.model(model);
+    for (const auto& mat : m.materials) {
+        std::printf("%s  render %u\n", mat.name.c_str(), mat.renderFlags);
+        for (size_t i = 0; i < mat.textures.size(); i++) {
+            std::printf("  tex %s %s\n", i < mat.samplers.size() ? mat.samplers[i].c_str() : "?", mat.textures[i].c_str());
+        }
+        for (const auto& [name, v] : mat.params) {
+            std::printf("  %-14s", name.c_str());
+            for (float x : v) std::printf(" %.3f", x);
+            std::printf("\n");
+        }
+    }
+    return 0;
+}
+
 int cmd_convert(const std::string& game, const std::string& outdir) {
     hd::ConvertReport rep = hd::convert_all(game, outdir, [](const std::string& msg, float p) {
         std::printf("[%3d%%] %s\n", int(p * 100), msg.c_str());
@@ -114,6 +132,7 @@ int main(int argc, char** argv) {
         if (c == "textures" && argc == 4) return cmd_textures(argv[2], argv[3]);
         if (c == "model" && argc == 5) return cmd_model(argv[2], argv[3], argv[4]);
         if (c == "anims" && argc == 3) return cmd_anims(argv[2]);
+        if (c == "params" && argc == 4) return cmd_params(argv[2], argv[3]);
         if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
         if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
         std::fprintf(stderr, "usage: see the comment at the top of main.cpp\n");

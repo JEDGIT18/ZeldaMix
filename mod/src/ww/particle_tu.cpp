@@ -2,6 +2,8 @@
 // vendored under mod/ww/tww and compiled into the mod inside namespace ww. TP's own JParticle is the
 // later JPA2 and cannot read Wind Waker HD's .jpc files; WW Link's particles run on this copy.
 
+#include <vector>
+
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
 #include "JSystem/JKernel/JKRExpHeap.h"
@@ -126,6 +128,14 @@ public:
                 }
             }
         }
+        // GameCube defaults WW's JParticle assumes but never sets: TP's materials leave TEV swap
+        // tables/modes behind, which turns intensity textures into one channel (red)
+        for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
+            GXSetTevSwapModeTable(GXTevSwapSel(i), GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+        }
+        for (int i = 0; i < GX_MAX_TEVSTAGE; i++) {
+            GXSetTevSwapMode(GXTevStageID(i), GX_TEV_SWAP0, GX_TEV_SWAP0);
+        }
         g_particleControl->drawNormal(&info);
         g_particleControl->drawNormalP1(&info);
         g_particleControl->drawToon(&info);
@@ -138,6 +148,16 @@ ParticlePacket g_particlePacket;
 }  // namespace
 
 dPa_control_c* ww_particle_control() { return g_particleControl; }
+
+// dev: each WW particle ID's first spawn (which moves use which effects, and whether they exist)
+JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
+    static std::vector<u16> s_seen;
+    if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {
+        s_seen.push_back(particleID);
+        ::zm::dev("WW particle {:#06x} first spawn: {}", particleID, emitter ? "ok" : "no emitter");
+    }
+    return emitter;
+}
 
 JKRSolidHeap* ww_particle_heap() {
     // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle pools are bigger

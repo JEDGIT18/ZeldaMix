@@ -54,6 +54,8 @@ inline dBgS_ww* dComIfG_Bgsp() {
 // ---- particles: Wind Waker's own particle control (d_particle.h, JPA1; one instance in
 // particle_tu.cpp, null until common.jpc is loaded). Wrappers as in tww's d_com_inf_game.h. ----
 dPa_control_c* ww_particle_control();
+JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter);  // dev: first spawn of each ID
+
 }  // namespace ww
 namespace zm {
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);
@@ -65,23 +67,23 @@ namespace ww {
 #define ZM_PA_ARGS particleID, pos, angle, scale, alpha, pCallBack, setupInfo, pPrmColor, pEnvColor, pScale2D
 inline JPABaseEmitter* dComIfGp_particle_set(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
-    return pc ? pc->setNormal(ZM_PA_ARGS) : NULL;
+    return ww_particle_trace(particleID, pc ? pc->setNormal(ZM_PA_ARGS) : NULL);
 }
 inline JPABaseEmitter* dComIfGp_particle_setP1(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
-    return pc ? pc->setNormalP1(ZM_PA_ARGS) : NULL;
+    return ww_particle_trace(particleID, pc ? pc->setNormalP1(ZM_PA_ARGS) : NULL);
 }
 inline JPABaseEmitter* dComIfGp_particle_setToon(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
-    return pc ? pc->setToon(ZM_PA_ARGS) : NULL;
+    return ww_particle_trace(particleID, pc ? pc->setToon(ZM_PA_ARGS) : NULL);
 }
 inline JPABaseEmitter* dComIfGp_particle_setToonP1(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
-    return pc ? pc->setToonP1(ZM_PA_ARGS) : NULL;
+    return ww_particle_trace(particleID, pc ? pc->setToonP1(ZM_PA_ARGS) : NULL);
 }
 inline JPABaseEmitter* dComIfGp_particle_setProjection(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
-    return pc ? pc->setProjection(ZM_PA_ARGS) : NULL;
+    return ww_particle_trace(particleID, pc ? pc->setProjection(ZM_PA_ARGS) : NULL);
 }
 inline JPABaseEmitter* dComIfGp_particle_setShipTail(ZM_PA_PARAMS) { return NULL; }  // no ship in TP
 #undef ZM_PA_PARAMS
@@ -89,7 +91,7 @@ inline JPABaseEmitter* dComIfGp_particle_setShipTail(ZM_PA_PARAMS) { return NULL
 inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(u16 particleID, const cXyz* pos, const csXyz* angle = NULL,
     const cXyz* scale = NULL, u8 alpha = 0xFF) {
     dPa_control_c* pc = ww_particle_control();
-    return pc ? pc->setSingleRipple(particleID, pos, angle, scale, alpha) : NULL;
+    return ww_particle_trace(particleID, pc ? pc->setSingleRipple(particleID, pos, angle, scale, alpha) : NULL);
 }
 inline void dComIfGp_particle_setStripes(u16 particleID, const cXyz* pos, const csXyz* angle, const cXyz* scale, u8 a, u16 b) {
     if (dPa_control_c* pc = ww_particle_control()) pc->setNormalStripes(particleID, pos, angle, scale, a, b);

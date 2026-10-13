@@ -135,12 +135,18 @@ bool ww_body_create(daAlink_c* alink) {
     }
     if (g_body) return true;
     if (g_bodyFailed) return false;
-    // Lab only (scripts set ZM_DEV_EQUIP=1): the lab boots into a stage on an empty save, so give
-    // TP's Link the Ordon Sword and Shield for WW Link's equipment mapping (sheets/equipment.json).
+    // Lab only (scripts set ZM_DEV_EQUIP): the lab boots into a stage on an empty save, so give TP's
+    // Link a sword and shield for WW Link's equipment mapping (sheets/equipment.json). 1 = Ordon Sword
+    // and Shield (WW Hero's Sword/Shield), 2 = Light Sword and Hylian Shield (WW full-power Master
+    // Sword / Mirror Shield, as in the player's HD save).
     if (const char* dev = std::getenv("ZM_DEV_EQUIP"); dev && *dev == '1') {
         ::dComIfGs_setSelectEquipSword(::dItemNo_SWORD_e);
         ::dComIfGs_setSelectEquipShield(::dItemNo_SHIELD_e);
         ::zm::dev("lab: equipped TP sword and shield");
+    } else if (dev && *dev == '2') {
+        ::dComIfGs_setSelectEquipSword(::dItemNo_LIGHT_SWORD_e);
+        ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
+        ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
     const size_t size = sizeof(ww::daPy_lk_c);
     // In HD Link's heap: TP's system heap has only a few KB to spare (menus need them).

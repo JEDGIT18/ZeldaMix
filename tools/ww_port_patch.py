@@ -122,6 +122,10 @@ RULES = [
     (r"GXCallDisplayList\(&l_sightDL, sizeof\(l_sightDL\) - 0x09\);", "// [zeldamix] WW lock-on sight: TP draws its own", "TP lock-on sight"),
     (r"fopKyM_create\(fpcNm_WATER_MARK_e,[^;]*\);", "// [zeldamix] WW water mark: not in TP", "WW-only kankyo"),
     (r"(\.init\([^;]*J3DFrameCtrl::EMode_NONE, 1\.0f, 0, -1), true, 0\);", r"\1); // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
+    # The Mirror Shield's 4-weight skin: our converted shms model draws through GPU envelopes (as the
+    # body does); WW's CPU J3DSkinDeform expects the GameCube vertex layout and folds it.
+    (r"if \(mpShmsModel->setSkinDeform\(shmsSkinDeform, 1\) != J3DErrType_Success \) \{",
+     "if (false) { /* [zeldamix] HD shms skins through envelopes, not J3DSkinDeform */", "HD shield skinning"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
 ]
