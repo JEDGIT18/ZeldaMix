@@ -23,6 +23,14 @@ void ww_bridge_set(daAlink_c* alink, const void* wwBody) {
     g_wwBody = wwBody;
 }
 
+// TP Link's sword hit material: daAlink_c::checkLightSwordMtrl turns the Light Sword's hits to light
+// in the Palace of Twilight and near Shadow Insects; WW Link's hits follow the same rule.
+u8 ww_tp_sword_mtrl() {
+    if (!g_alink) return dCcD_MTRL_NONE;
+    g_alink->checkLightSwordMtrl();
+    return g_alink->checkNoResetFlg3(daPy_py_c::FLG3_UNK_100000) ? dCcD_MTRL_LIGHT : dCcD_MTRL_NONE;
+}
+
 fopAc_ac_c* ww_tp_actor(const void* actor) {
     if (actor != nullptr && actor == g_wwBody && g_alink != nullptr) return g_alink;
     return (fopAc_ac_c*)actor;

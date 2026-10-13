@@ -150,6 +150,15 @@ RULES = [
     (r"^(void daPy_py_c::changePlayer\(fopAc_ac_c\* newPlayer\) \{(\r?\n))(?!    newPlayer = )",
      r"\1    newPlayer = ::zm::ww_tp_actor(newPlayer); // [zeldamix] TP's player is daAlink_c, not the WW body\2",
      "TP player identity"),
+    # Sword damage: TP Link's attack power per swing class and TP's light-sword material (user chose
+    # "match TP per sword", sheets/equipment.json). WW's values are WW's scale (Hero's Sword 1).
+    (r"^( +)cps->SetAtAtp\(atp\);(\r?\n)",
+     r"\1cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::zm_tp_sword_atp(atp, int(spl)) : atp); // [zeldamix] TP Link's power\2"
+     r"\1if (type == AT_TYPE_SWORD) cps->SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP's light sword rule\2",
+     "TP sword damage"),
+    (r"mAtCyl\.SetAtAtp\(([248])\);",
+     r"mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(\1, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power",
+     "TP sword damage"),
 ]
 
 

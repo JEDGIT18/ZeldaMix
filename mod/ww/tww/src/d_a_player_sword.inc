@@ -1342,23 +1342,23 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
         if (checkNormalSwordEquip()) {
             m35A4 = m_HIO->mCut.mCutTurn.m.field_0x40;
 #if VERSION == VERSION_DEMO
-            mAtCyl.SetAtAtp(2);
+            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
 #else
             if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-                mAtCyl.SetAtAtp(4);
+                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
             } else {
-                mAtCyl.SetAtAtp(2);
+                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
             }
 #endif
         } else {
             m35A4 = m_HIO->mCut.mCutTurn.m.field_0x44;
 #if VERSION == VERSION_DEMO
-            mAtCyl.SetAtAtp(4);
+            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
 #else
             if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-                mAtCyl.SetAtAtp(8);
+                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(8, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
             } else {
-                mAtCyl.SetAtAtp(4);
+                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
             }
 #endif
         }
@@ -1527,23 +1527,23 @@ BOOL daPy_lk_c::procCutRoll_init() {
     if (checkNormalSwordEquip()) {
         m35A4 = m_HIO->mCut.mCutRoll.m.field_0x20;
 #if VERSION == VERSION_DEMO
-        mAtCyl.SetAtAtp(2);
+        mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
 #else
         if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-            mAtCyl.SetAtAtp(4);
+            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
         } else {
-            mAtCyl.SetAtAtp(2);
+            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
         }
 #endif
     } else {
         m35A4 = m_HIO->mCut.mCutRoll.m.field_0x24;
 #if VERSION == VERSION_DEMO
-        mAtCyl.SetAtAtp(4);
+        mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
 #else
         if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-            mAtCyl.SetAtAtp(8);
+            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(8, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
         } else {
-            mAtCyl.SetAtAtp(4);
+            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
         }
 #endif
     }

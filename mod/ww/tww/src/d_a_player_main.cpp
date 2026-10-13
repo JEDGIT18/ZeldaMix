@@ -9584,7 +9584,8 @@ void daPy_lk_c::setAtParam(u32 type, int atp, dCcG_At_Spl spl, u8 se, u8 hitMark
     }
     for (int i = 0; i < ARRAY_SIZE(mAtCps); i++, cps++) {
         cps->SetAtType(type);
-        cps->SetAtAtp(atp);
+        cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::zm_tp_sword_atp(atp, int(spl)) : atp); // [zeldamix] TP Link's power
+        if (type == AT_TYPE_SWORD) cps->SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP's light sword rule
         cps->SetAtSpl(spl);
         cps->SetAtSe(se);
         cps->SetAtHitMark(hitMark);

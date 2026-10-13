@@ -9,16 +9,18 @@ struct EquipmentRow {
     const char* slot;
     int tp_item_enum;
     int ww_item_enum;
+    double tp_atp_normal;
+    double tp_atp_finish;
     const char* status;
 };
 
-inline constexpr EquipmentRow kEquipment_wooden_sword{"wooden_sword", "sword", ::dItemNo_WOOD_STICK_e, dItemNo_SWORD_e, "planned"};
-inline constexpr EquipmentRow kEquipment_ordon_sword{"ordon_sword", "sword", ::dItemNo_SWORD_e, dItemNo_SWORD_e, "planned"};
-inline constexpr EquipmentRow kEquipment_master_sword{"master_sword", "sword", ::dItemNo_MASTER_SWORD_e, dItemNo_MASTER_SWORD_1_e, "planned"};
-inline constexpr EquipmentRow kEquipment_light_sword{"light_sword", "sword", ::dItemNo_LIGHT_SWORD_e, dItemNo_MASTER_SWORD_3_e, "planned"};
-inline constexpr EquipmentRow kEquipment_wooden_shield{"wooden_shield", "shield", ::dItemNo_WOOD_SHIELD_e, dItemNo_SHIELD_e, "planned"};
-inline constexpr EquipmentRow kEquipment_ordon_shield{"ordon_shield", "shield", ::dItemNo_SHIELD_e, dItemNo_SHIELD_e, "planned"};
-inline constexpr EquipmentRow kEquipment_hylian_shield{"hylian_shield", "shield", ::dItemNo_HYLIA_SHIELD_e, dItemNo_MIRROR_SHIELD_e, "planned"};
+inline constexpr EquipmentRow kEquipment_wooden_sword{"wooden_sword", "sword", ::dItemNo_WOOD_STICK_e, dItemNo_SWORD_e, 2.0, 3.0, "planned"};
+inline constexpr EquipmentRow kEquipment_ordon_sword{"ordon_sword", "sword", ::dItemNo_SWORD_e, dItemNo_SWORD_e, 2.0, 3.0, "planned"};
+inline constexpr EquipmentRow kEquipment_master_sword{"master_sword", "sword", ::dItemNo_MASTER_SWORD_e, dItemNo_MASTER_SWORD_1_e, 2.0, 3.0, "planned"};
+inline constexpr EquipmentRow kEquipment_light_sword{"light_sword", "sword", ::dItemNo_LIGHT_SWORD_e, dItemNo_MASTER_SWORD_3_e, 2.0, 3.0, "planned"};
+inline constexpr EquipmentRow kEquipment_wooden_shield{"wooden_shield", "shield", ::dItemNo_WOOD_SHIELD_e, dItemNo_SHIELD_e, 0.0, 0.0, "planned"};
+inline constexpr EquipmentRow kEquipment_ordon_shield{"ordon_shield", "shield", ::dItemNo_SHIELD_e, dItemNo_SHIELD_e, 0.0, 0.0, "planned"};
+inline constexpr EquipmentRow kEquipment_hylian_shield{"hylian_shield", "shield", ::dItemNo_HYLIA_SHIELD_e, dItemNo_MIRROR_SHIELD_e, 0.0, 0.0, "planned"};
 inline constexpr const EquipmentRow* kEquipmentAll[] = {&kEquipment_wooden_sword, &kEquipment_ordon_sword, &kEquipment_master_sword, &kEquipment_light_sword, &kEquipment_wooden_shield, &kEquipment_ordon_shield, &kEquipment_hylian_shield};
 
 }  // namespace zm::sheets

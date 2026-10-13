@@ -211,6 +211,7 @@ inline BOOL dComIfGs_isTmpBit(u16 f) { return ::zm::ww_event_bit(u16(f ^ 0x8000)
 }  // namespace ww
 namespace zm {
 fopAc_ac_c* ww_tp_actor(const void* actor);  // WW body -> daAlink_c; any other actor unchanged
+u8 ww_tp_sword_mtrl();  // TP's sword hit material for TP's equipped sword (Light Sword: light where TP's is)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 }  // namespace zm
@@ -319,6 +320,16 @@ inline u8 zm_ww_equip(u8 tpItem) {
         if (row->tp_item_enum == tpItem) return u8(row->ww_item_enum);
     }
     return 0xFF;  // dItemNo_NONE
+}
+// WW Link's sword hits use TP Link's attack power for the swing class (WW's values are WW's scale):
+// spl 0 = normal swing, otherwise finisher/jump/spin. Other attack types keep WW's value.
+inline int zm_tp_sword_atp(int wwAtp, int spl) {
+    for (const auto* row : zm::sheets::kEquipmentAll) {
+        if (row->tp_item_enum == ::dComIfGs_getSelectEquipSword() && row->tp_atp_normal > 0) {
+            return int(spl == 0 ? row->tp_atp_normal : row->tp_atp_finish);
+        }
+    }
+    return wwAtp;
 }
 // WW slots: 0 sword, 1 shield, 2 bracelet/other
 inline u8 dComIfGs_getSelectEquip(int i_no) {

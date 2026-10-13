@@ -1,14 +1,14 @@
 {
   "sheet": "equipment",
-  "about": "Which Wind Waker sword/shield WW Link carries for the TP sword/shield the player has equipped (dComIfGs_getSelectEquip in tww's code). He uses his own models (swa/swms, sha/shms) from the WWHD dump.",
-  "columns": ["id", "slot", "tp_item_enum", "ww_item_enum", "status"],
+  "about": "Which Wind Waker sword/shield WW Link carries for the TP sword/shield the player has equipped (dComIfGs_getSelectEquip in tww's code). He uses his own models (swa/swms, sha/shms) from the WWHD dump. Swords: WW Link's sword hits use TP Link's attack power for the swing class (tp_atp_normal for WW's normal swings, tp_atp_finish for finishers, jump and spin attacks; user chose 'match TP per sword' 2026-10-13); TP's own per-sword factors (Wooden Sword half, Master Sword double) and the Light Sword's light property (Palace of Twilight, Shadow Insects) then apply as for TP Link. Shields: 0.",
+  "columns": ["id", "slot", "tp_item_enum", "ww_item_enum", "tp_atp_normal", "tp_atp_finish", "status"],
   "rows": [
-    {"id": "wooden_sword", "slot": "sword", "tp_item_enum": "::dItemNo_WOOD_STICK_e", "ww_item_enum": "dItemNo_SWORD_e", "status": "planned"},
-    {"id": "ordon_sword", "slot": "sword", "tp_item_enum": "::dItemNo_SWORD_e", "ww_item_enum": "dItemNo_SWORD_e", "status": "planned"},
-    {"id": "master_sword", "slot": "sword", "tp_item_enum": "::dItemNo_MASTER_SWORD_e", "ww_item_enum": "dItemNo_MASTER_SWORD_1_e", "status": "planned"},
-    {"id": "light_sword", "slot": "sword", "tp_item_enum": "::dItemNo_LIGHT_SWORD_e", "ww_item_enum": "dItemNo_MASTER_SWORD_3_e", "status": "planned"},
-    {"id": "wooden_shield", "slot": "shield", "tp_item_enum": "::dItemNo_WOOD_SHIELD_e", "ww_item_enum": "dItemNo_SHIELD_e", "status": "planned"},
-    {"id": "ordon_shield", "slot": "shield", "tp_item_enum": "::dItemNo_SHIELD_e", "ww_item_enum": "dItemNo_SHIELD_e", "status": "planned"},
-    {"id": "hylian_shield", "slot": "shield", "tp_item_enum": "::dItemNo_HYLIA_SHIELD_e", "ww_item_enum": "dItemNo_MIRROR_SHIELD_e", "status": "planned"}
+    {"id": "wooden_sword", "slot": "sword", "tp_item_enum": "::dItemNo_WOOD_STICK_e", "ww_item_enum": "dItemNo_SWORD_e", "tp_atp_normal": 2, "tp_atp_finish": 3, "status": "planned"},
+    {"id": "ordon_sword", "slot": "sword", "tp_item_enum": "::dItemNo_SWORD_e", "ww_item_enum": "dItemNo_SWORD_e", "tp_atp_normal": 2, "tp_atp_finish": 3, "status": "planned"},
+    {"id": "master_sword", "slot": "sword", "tp_item_enum": "::dItemNo_MASTER_SWORD_e", "ww_item_enum": "dItemNo_MASTER_SWORD_1_e", "tp_atp_normal": 2, "tp_atp_finish": 3, "status": "planned"},
+    {"id": "light_sword", "slot": "sword", "tp_item_enum": "::dItemNo_LIGHT_SWORD_e", "ww_item_enum": "dItemNo_MASTER_SWORD_3_e", "tp_atp_normal": 2, "tp_atp_finish": 3, "status": "planned"},
+    {"id": "wooden_shield", "slot": "shield", "tp_item_enum": "::dItemNo_WOOD_SHIELD_e", "ww_item_enum": "dItemNo_SHIELD_e", "tp_atp_normal": 0, "tp_atp_finish": 0, "status": "planned"},
+    {"id": "ordon_shield", "slot": "shield", "tp_item_enum": "::dItemNo_SHIELD_e", "ww_item_enum": "dItemNo_SHIELD_e", "tp_atp_normal": 0, "tp_atp_finish": 0, "status": "planned"},
+    {"id": "hylian_shield", "slot": "shield", "tp_item_enum": "::dItemNo_HYLIA_SHIELD_e", "ww_item_enum": "dItemNo_MIRROR_SHIELD_e", "tp_atp_normal": 0, "tp_atp_finish": 0, "status": "planned"}
   ]
 }
