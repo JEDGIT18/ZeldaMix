@@ -127,6 +127,44 @@ void ww_particles_calc();
 void ww_particles_queue(cXyz sortPos);
 void ww_particles_clear();
 
+// Wind Waker's hit marks for his attacks (tww dCcS::ProcAtTgHitmark). His colliders carry WW hit-mark
+// values (WW particle IDs: 0xD normal, 0xF big); TP's collision system reads them as TP hit-mark
+// types, so TP's own mark is switched off for them and WW's particles play here, once per new hit.
+void ww_hit_marks(ww::daPy_lk_c* b) {
+    dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2], &b->mAtCyl};
+    static bool s_wasHit[4] = {};
+    bool spawned = false;
+    for (int i = 0; i < 4; i++) {
+        dCcD_GObjInf* o = objs[i];
+        o->OnAtNoHitMark();
+        const bool hit = o->ChkAtHit() && o->GetAtHitAc() != nullptr;
+        if (hit && !s_wasHit[i] && !spawned) {
+            spawned = true;
+            cXyz* pos = o->GetAtHitPosP();
+            cXyz vec(*o->GetAtVecP());
+            if (cM3d_IsZero(VECMag(&vec))) {
+                vec = o->GetAtHitAc()->current.pos - b->current.pos;
+                if (cM3d_IsZero(VECMag(&vec))) vec.set(0.0f, -1.0f, 0.0f);
+            }
+            VECNormalize(&vec, &vec);
+            csXyz angle;
+            cM3d_CalcVecZAngle(vec, &angle);
+            const int mark = o->GetAtHitMark();
+            if (mark == ww::dCcG_AtHitMark_Big_e) {
+                ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_CRITICALHITFLASH, pos);
+                cXyz scale(2.0f, 2.0f, 2.0f);
+                ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, pos, &angle, &scale);
+            } else if (mark == ww::dCcG_AtHitMark_Unk1_e) {
+                ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, pos, &angle);
+            } else if (mark != ww::dCcG_AtHitMark_None_e) {
+                ww::dComIfGp_particle_set(u16(mark), pos, &angle);
+            }
+            ::zm::dev("WW hit mark {:#x} at ({:.0f},{:.0f},{:.0f})", mark, pos->x, pos->y, pos->z);
+        }
+        s_wasHit[i] = hit;
+    }
+}
+
 // Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save. Runs once per daAlink,
 // whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
 void ww_lab_setup(daAlink_c* alink) {
@@ -214,6 +252,7 @@ bool ww_body_execute(daAlink_c* alink) {
     g_body->old = g_body->current;
     const cXyz before = g_body->current.pos;
     ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
+    ww_hit_marks(g_body);  // last frame's hits (TP's collision runs after the actors)
     g_body->execute();
     ww_particles_calc();
     static int s_lastProc = -1;

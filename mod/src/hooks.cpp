@@ -1,6 +1,7 @@
 // Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
 #include <cstdlib>
+#include <cstring>
 
 #include "mod.hpp"
 
@@ -51,8 +52,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     dump_tp_link_materials(link);
     int result = 1;
     g_wwRanThisFrame = false;
-    ww_lab_setup(link);
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
+    if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
     static int s_heapTick = 0;
     if (s_heapTick++ % 150 == 0) {
