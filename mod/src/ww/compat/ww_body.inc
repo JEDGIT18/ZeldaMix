@@ -177,6 +177,9 @@ void ww_lab_setup(daAlink_c* alink) {
         static cXyz s_pos;
         static bool s_gone = false;
         if (::fopAc_ac_c* e = ::fopAcM_SearchByID(s_enemy)) {
+            // ZM_DEV_BOKOBLIN=2: a practice Bokoblin that never dies (health topped up every frame)
+            static const bool s_endless = [] { const char* d = std::getenv("ZM_DEV_BOKOBLIN"); return d && *d == '2'; }();
+            if (s_endless && e->health > 0 && e->health < 20000) e->health = 30000;
             const cXyz d = e->current.pos - s_pos;
             if (e->health != s_health || d.abs() > 15.0f) {
                 ::zm::dev("lab enemy: health {} at ({:.0f},{:.0f},{:.0f}) moved {:.0f} speedF {:.1f} | link {} health {}",
@@ -215,7 +218,7 @@ void ww_lab_setup(daAlink_c* alink) {
     }
     // ZM_DEV_BOKOBLIN=1: a TP Bokoblin (E_OC, 40 health; params: type 0, small search range, no defeat
     // switch) 400 units in front of Link, for damage and knockback checks against a real enemy.
-    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && *dev == '1') {
+    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2')) {
         cXyz pos(alink->current.pos.x + 400.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
             alink->current.pos.z + 400.0f * cM_scos(alink->shape_angle.y));
         csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
