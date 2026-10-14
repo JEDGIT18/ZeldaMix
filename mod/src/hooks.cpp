@@ -28,6 +28,7 @@ void ww_body_draw_effects();
 bool ww_body_hidden();
 void ww_lab_setup(daAlink_c* alink);
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
+ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 
 namespace {
 
@@ -118,6 +119,9 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
 
 }  // namespace
 
+// WW Link's code ran Link this frame (his item actors run only then).
+bool ww_link_active() { return g_wwRanThisFrame; }
+
 ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkExecute>(on_alink_execute_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::execute");
@@ -125,7 +129,7 @@ ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkDraw>(on_alink_draw_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
     }
-    return MOD_OK;
+    return install_boomerang_hooks(error);
 }
 
 }  // namespace zm

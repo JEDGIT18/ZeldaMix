@@ -230,6 +230,11 @@ int ww_at_spl_from_tp(int tpSpl);  // TP attack class -> WW's (sheets/attack_cla
 void ww_draw_hd_item(J3DModel* model);  // one of his HD item models, lit like his body (ww_body.inc)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
+bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
+// His boomerang is TP's Gale Boomerang process running WW's boomerang (ww/tp_boomerang.cpp)
+fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo);
+bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
+void tp_boomerang_delete(fopAc_ac_c* shell);
 }  // namespace zm
 namespace ww {
 // To WW's code the player is the WW body (its "am I the player" checks gate the stick and buttons).
@@ -360,6 +365,8 @@ typedef int cPhs_State;
 fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos);
 fopAc_ac_c* zm_actor_find(fpc_ProcID id);
 bool zm_actor_delete(fopAc_ac_c* actor);
+// The WW actor behind a TP process that owns its colliders (TP's collision passes the owner to hit callbacks)
+fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner);
 template <class... A> inline void* fopAcM_fastCreate(s16 name, u32 param, cXyz* pos, A&&...) {
     return zm_actor_create(name, param, pos);
 }

@@ -10,7 +10,13 @@
 #endif
 
 inline void GFSetTevColor(GXTevRegID reg, GXColor color) { GXSetTevColor(reg, color); }
-inline void GFSetVtxDescv(const GXVtxDescList* list) { GXSetVtxDescv(const_cast<GXVtxDescList*>(list)); }
+// tww's GFSetVtxDescv writes the whole vertex descriptor (unlisted attributes off, GFGeometry.cpp);
+// GXSetVtxDescv only sets the listed ones, so a color left on by the previous draw overran the
+// boomerang's lock-mark quads ("draw vertex data overrun", 2026-10-14).
+inline void GFSetVtxDescv(const GXVtxDescList* list) {
+    GXClearVtxDesc();
+    GXSetVtxDescv(const_cast<GXVtxDescList*>(list));
+}
 inline void GFSetVtxAttrFmtv(GXVtxFmt fmt, const GXVtxAttrFmtList* list) { GXSetVtxAttrFmtv(fmt, list); }
 inline void GFLoadPosMtxImm(MtxP mtx, u32 id) {
     GXLoadPosMtxImm(mtx, id);

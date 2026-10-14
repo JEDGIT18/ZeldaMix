@@ -1,8 +1,11 @@
 // Hosted WW actors (inside namespace ww, after their tww code in player_tu.cpp). WW Link's item
-// actors - his boomerang - are tww classes TP has no process profile for (TP's own fpcNm_BOOMERANG
-// is the Gale Boomerang), so like his body they live outside TP's process system: created here when
-// his code calls fopAcM_fastCreate, run and drawn from the daAlink_c hooks after his body, found by
-// fopAcM_SearchByID through IDs TP never hands out, and deleted here.
+// actors - his boomerang - are tww classes TP has no process profile for, so they live outside TP's
+// process system: created here when his code calls fopAcM_fastCreate, found by fopAcM_SearchByID and
+// deleted here.
+// Each one runs inside a TP process of the matching TP item (its "shell"): his boomerang inside TP's
+// Gale Boomerang (ww/tp_boomerang.cpp), created through TP as TP Link creates his. The WW actor takes
+// the shell's process id, its colliders belong to the shell (TP's collision and TP's actors see TP's
+// boomerang), and the shell's execute and draw run it while WW Link is active.
 
 namespace {
 struct HostedActor {
@@ -10,18 +13,23 @@ struct HostedActor {
     void* mem = nullptr;
     s16 name = 0;
     bool deleting = false;
+    fopAc_ac_c* shell = nullptr;  // the TP process it runs in
 };
 HostedActor g_hosted[4];
-fpc_ProcID g_nextHostedId = 0xFFF00000;  // TP's process IDs count up from 0 and never get here
+// TP processes whose WW actor is gone: kept from running TP's own item code until TP deletes them
+fpc_ProcID g_deadShells[8] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+    fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+    fpcM_ERROR_PROCESS_ID_e};
+int g_deadShellNext = 0;
 
-template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos) {
+template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos, fopAc_ac_c* shell) {
     void* mem = JKRHeap::alloc(sizeof(T), 32, mDoExt_getGameHeap());
     if (!mem) return nullptr;
     std::memset(mem, 0, sizeof(T));
     T* a = new (mem) T();
     fopAcM_OnCondition(a, fopAcCnd_INIT_e);  // constructed: the actor's create() skips fopAcM_ct
     base_process_class* proc = (base_process_class*)a;
-    proc->id = g_nextHostedId++;
+    proc->id = fopAcM_GetID(shell);  // WW Link keeps this ID; TP's actors find the shell by it
     proc->name = proc->profname = name;
     fopAcM_SetParam(a, param);
     fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
@@ -35,11 +43,26 @@ template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 par
         JKRHeap::free(mem, mDoExt_getGameHeap());
         return nullptr;
     }
-    slot = {a, mem, name, false};
+    slot = {a, mem, name, false, shell};
     return a;
 }
 
-void zm_actor_free(HostedActor& h) {
+HostedActor* zm_slot_of_shell(fopAc_ac_c* shell) {
+    for (HostedActor& h : g_hosted) {
+        if (h.actor && h.shell == shell) return &h;
+    }
+    return nullptr;
+}
+
+bool zm_dead_shell(fopAc_ac_c* shell) {
+    for (fpc_ProcID id : g_deadShells) {
+        if (id != fpcM_ERROR_PROCESS_ID_e && id == fopAcM_GetID(shell)) return true;
+    }
+    return false;
+}
+
+// tpAlive: TP's scene is still there (not a scene change), so the shell is deleted now as well.
+void zm_actor_free(HostedActor& h, bool tpAlive) {
     if (h.name == fpcNm_BOOMERANG_e) {
         daBoomerang_c* b = (daBoomerang_c*)h.actor;
         daBoomerang_Delete(b);
@@ -47,19 +70,64 @@ void zm_actor_free(HostedActor& h) {
         b->~daBoomerang_c();
     }
     JKRHeap::free(h.mem, mDoExt_getGameHeap());
+    if (h.shell) {
+        g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);
+        if (tpAlive) ::zm::tp_boomerang_delete(h.shell);
+    }
+    ::zm::dev("WW actor {} deleted", int(h.name));
     h = {};
+}
+
+// What TP reads of the shell follows the WW actor: where it is, where it flies, its state.
+void zm_shell_follow(HostedActor& h) {
+    fopAc_ac_c* a = h.actor;
+    fopAc_ac_c* s = h.shell;
+    s->old = a->old;
+    s->current = a->current;
+    s->shape_angle = a->shape_angle;
+    s->speed = a->speed;
+    s->speedF = a->speedF;
+    if (h.name == fpcNm_BOOMERANG_e) {
+        daBoomerang_c* b = (daBoomerang_c*)a;
+        if (::zm::tp_boomerang_sync(s, fopAcM_GetParam(b), b->mIsReturning)) {
+            ::zm::dev("boomerang: TP asked it to go");
+            h.deleting = true;
+        }
+    }
+}
+
+void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
+    static u32 s_lastMode = daBoomerang_c::Mode_Wait;
+    const u32 mode = fopAcM_GetParam(b);
+    const bool thrown = s_lastMode == daBoomerang_c::Mode_Wait && mode == daBoomerang_c::Mode_Throw;
+    s_lastMode = mode;
+    if (thrown) {
+        daPy_lk_c* p = daPy_getPlayerLinkActorClass();
+        ::zm::dev("boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {}",
+            b->current.pos.x, b->current.pos.y, b->current.pos.z, b->mTargetPos.x, b->mTargetPos.y, b->mTargetPos.z,
+            int(b->mLockCnt), u16(p->shape_angle.y), int(p->mBodyAngle.x), int(p->mBodyAngle.y));
+    }
 }
 }  // namespace
 
 fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
+    if (name != fpcNm_BOOMERANG_e) return nullptr;  // not a WW item actor yet (its item's turn comes)
     for (HostedActor& h : g_hosted) {
         if (h.actor) continue;
-        fopAc_ac_c* a = nullptr;
-        if (name == fpcNm_BOOMERANG_e) a = zm_actor_new<daBoomerang_c>(h, name, param, pos);
-        if (!a) return nullptr;  // not a WW item actor yet (its item's turn comes), or no memory
-        // His colliders belong to TP's Link, as his body's: TP drops hits whose attacker it can't find
-        if (name == fpcNm_BOOMERANG_e) ((daBoomerang_c*)a)->mStts.Init(0x3C, 0xFF, ::zm::ww_tp_actor(daPy_getPlayerLinkActorClass()));
-        ::zm::dev("WW actor {} created (id {:#x})", int(name), u32(fopAcM_GetID(a)));
+        // TP's Gale Boomerang first, as TP Link creates it (daAlink_c::setItemActor)
+        fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
+        fopAc_ac_c* shell = ::zm::tp_boomerang_create(pos, player->current.roomNo);
+        if (!shell) return nullptr;
+        fopAc_ac_c* a = zm_actor_new<daBoomerang_c>(h, name, param, pos, shell);
+        if (!a) {
+            ::zm::tp_boomerang_delete(shell);
+            return nullptr;
+        }
+        // His boomerang's colliders belong to TP's boomerang: TP's collision treats its hits as the
+        // Gale Boomerang's (cc_at_check), not as TP Link's sword (hit stop)
+        ((daBoomerang_c*)a)->mStts.Init(0x3C, 0xFF, shell);
+        zm_shell_follow(h);
+        ::zm::dev("WW actor {} created in TP process {:#x}", int(name), u32(fopAcM_GetID(a)));
         return a;
     }
     return nullptr;
@@ -75,54 +143,67 @@ fopAc_ac_c* zm_actor_find(fpc_ProcID id) {
 bool zm_actor_delete(fopAc_ac_c* actor) {
     for (HostedActor& h : g_hosted) {
         if (h.actor && h.actor == actor) {
-            h.deleting = true;  // freed after this frame's execute (it may be deleting itself)
+            h.deleting = true;  // freed after its execute (it may be deleting itself)
             return true;
         }
     }
     return false;
 }
 
-// Once per frame after his body's execute.
+fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner) {
+    if (HostedActor* h = zm_slot_of_shell(owner)) return h->actor;
+    return owner;
+}
+
+// TP's execute of a shell. False: not one of his (TP's own item actor: TP's code runs it).
+bool zm_shell_execute(fopAc_ac_c* shell) {
+    HostedActor* h = zm_slot_of_shell(shell);
+    if (!h) return zm_dead_shell(shell);
+    if (h->deleting) {
+        zm_actor_free(*h, true);
+        return true;
+    }
+    if (!::zm::ww_link_active()) return true;  // TP runs Link (handoff): his item waits for him
+    if (h->name == fpcNm_BOOMERANG_e) {
+        daBoomerang_c* b = (daBoomerang_c*)h->actor;
+        // What fopAc_Execute does before every TP actor's execute: his boomerang's collider runs from
+        // its old position to its current one; a stale old position made it a line back to the throw.
+        b->old = b->current;
+        if (b->mCps.ChkAtHit()) {  // dev: last frame's hit (lock line while aiming, the boomerang in flight)
+            static fopAc_ac_c* s_last = nullptr;
+            fopAc_ac_c* hit = b->mCps.GetAtHitAc();
+            if (hit != s_last) {
+                ::zm::dev("boomerang {} hit: proc name {} | locks {}", fopAcM_GetParam(b) == daBoomerang_c::Mode_Wait ? "lock line" : "flight",
+                    hit ? int(fopAcM_GetName(hit)) : -1, int(b->mLockCnt));
+            }
+            s_last = hit;
+        }
+        daBoomerang_Execute(b);
+        zm_boomerang_trace(b);
+    }
+    if (!h->deleting) zm_shell_follow(*h);
+    if (h->deleting) zm_actor_free(*h, true);
+    return true;
+}
+
+bool zm_shell_draw(fopAc_ac_c* shell) {
+    HostedActor* h = zm_slot_of_shell(shell);
+    if (!h) return zm_dead_shell(shell);
+    if (h->deleting || !::zm::ww_link_active()) return true;
+    if (h->name == fpcNm_BOOMERANG_e) daBoomerang_Draw((daBoomerang_c*)h->actor);
+    return true;
+}
+
+// Once per frame after his body's execute: actors his code deleted (the boomerang put away).
 void zm_actors_execute() {
     for (HostedActor& h : g_hosted) {
-        if (!h.actor || h.deleting) continue;
-        if (h.name == fpcNm_BOOMERANG_e) {
-            daBoomerang_c* b = (daBoomerang_c*)h.actor;
-            // What fopAc_Execute does before every TP actor's execute: his boomerang's collider runs from
-            // its old position to its current one; a stale old position made it a line back to the throw.
-            b->old = b->current;
-            daBoomerang_Execute(b);
-            static u32 s_lastMode = daBoomerang_c::Mode_Wait;
-            const u32 mode = fopAcM_GetParam(b);
-            const bool thrown = s_lastMode == daBoomerang_c::Mode_Wait && mode == daBoomerang_c::Mode_Throw;
-            s_lastMode = mode;
-            if (thrown) {  // dev: the throw
-                daPy_lk_c* p = daPy_getPlayerLinkActorClass();
-                ::zm::dev("boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {}",
-                    b->current.pos.x, b->current.pos.y, b->current.pos.z, b->mTargetPos.x, b->mTargetPos.y, b->mTargetPos.z,
-                    int(b->mLockCnt), u16(p->shape_angle.y), int(p->mBodyAngle.x), int(p->mBodyAngle.y));
-            }
-        }
-    }
-    for (HostedActor& h : g_hosted) {
-        if (h.actor && h.deleting) {
-            ::zm::dev("WW actor {} deleted", int(h.name));
-            zm_actor_free(h);
-        }
+        if (h.actor && h.deleting) zm_actor_free(h, true);
     }
 }
 
-// In daAlink_c's draw, after his body.
-void zm_actors_draw() {
-    for (HostedActor& h : g_hosted) {
-        if (!h.actor || h.deleting) continue;
-        if (h.name == fpcNm_BOOMERANG_e) daBoomerang_Draw((daBoomerang_c*)h.actor);
-    }
-}
-
-// His body is going away (scene change): so are his actors.
+// His body is going away (scene change): so are his actors; TP's scene took the shells with it.
 void zm_actors_destroy() {
     for (HostedActor& h : g_hosted) {
-        if (h.actor) zm_actor_free(h);
+        if (h.actor) zm_actor_free(h, false);
     }
 }

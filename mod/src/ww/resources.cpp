@@ -2,9 +2,15 @@
 // "LkAnm" archives (by tww's indices) from the files converted from the player's Wind Waker HD dump,
 // and stands in for WW's "Always" archive (whose indices mean other things in TP).
 
+#include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <map>
+#include <thread>
+#include <unordered_map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -97,13 +103,72 @@ T* empty_anim() {
 
 // Converted HD material color animation for a WW name and type ("brk"/"bpk"): HD names them
 // "<name>_<type>" when a model has several kinds, else "<name>".
+// His animation files (bck, sound timings, swing paths, material anims: about 4.5 MB) are read into
+// memory on a background thread when his body is created. WW streamed them from disc on every
+// animation change; a file open on the game thread can block for seconds (a 2.1 s stall at the
+// damage animation, 2026-10-14), so reads come from memory once it is loaded, from disk before.
+std::atomic<int> g_animState{0};  // 0 not started, 1 loading, 2 loaded
+std::thread g_animThread;
+std::unordered_map<std::string, std::vector<u8>> g_animFiles;  // full path -> contents
+
+void load_anim_files(std::string root) {
+    namespace fs = std::filesystem;
+    const fs::path base = fs::u8path(root);
+    size_t bytes = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    for (const char* dir : {"anims", "lkanm_ext", "mat_anims"}) {
+        std::error_code ec;
+        for (auto it = fs::recursive_directory_iterator(base / dir, ec); !ec && it != fs::recursive_directory_iterator();
+             it.increment(ec)) {
+            if (!it->is_regular_file(ec)) continue;
+            std::vector<u8> data(size_t(it->file_size(ec)));
+            if (ec) continue;
+            std::FILE* f = std::fopen(it->path().string().c_str(), "rb");
+            if (!f) continue;
+            data.resize(std::fread(data.data(), 1, data.size(), f));
+            std::fclose(f);
+            bytes += data.size();
+            g_animFiles[root + "/" + fs::relative(it->path(), base, ec).generic_string()] = std::move(data);
+        }
+    }
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    dev("WW anims in memory: {} files, {} KB in {:.0f} ms", g_animFiles.size(), bytes / 1024, ms);
+}
+
+// One of his animation files: from memory once loaded, else from disk (timed: dev trace).
+bool anim_file(const std::string& path, std::vector<u8>& out) {
+    if (g_animState.load() == 2) {
+        const auto it = g_animFiles.find(path);
+        if (it == g_animFiles.end()) return false;
+        out = it->second;
+        return true;
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    std::FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return false;
+    std::fseek(f, 0, SEEK_END);
+    out.resize(size_t(std::ftell(f)));
+    std::fseek(f, 0, SEEK_SET);
+    out.resize(std::fread(out.data(), 1, out.size(), f));
+    std::fclose(f);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    if (ms > 20.0) dev("SLOW: anim file read {:.0f} ms ({})", ms, path);
+    return true;
+}
+
+bool anim_file_exists(const std::string& path) {
+    if (g_animState.load() == 2) return g_animFiles.count(path) != 0;
+    if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
+        std::fclose(f);
+        return true;
+    }
+    return false;
+}
+
 std::string mat_anim_path(const std::string& name, const std::string& type) {
     for (const std::string& n : {name + "_" + type, name}) {
         const std::string rel = "mat_anims/" + n + "." + type;
-        if (std::FILE* f = std::fopen((hd_cache_dir() + "/" + rel).c_str(), "rb")) {
-            std::fclose(f);
-            return rel;
-        }
+        if (anim_file_exists(hd_cache_dir() + "/" + rel)) return rel;
     }
     return {};
 }
@@ -167,18 +232,17 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     const std::string path = isPos   ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
                              : isMat ? hd_cache_dir() + "/" + matPath
                                      : hd_cache_dir() + "/anims/" + e->name + ".bck";
-    std::FILE* f = std::fopen(path.c_str(), "rb");
-    if (!f) {
+    std::vector<u8> file;
+    if (!anim_file(path, file)) {
         mods::log::warn("WW Link animation '{}' missing", e->name);
         dev("anim read idx {:#x} '{}': MISSING", idx, e->name);
         return 0;
     }
-    std::fseek(f, 0, SEEK_END);
-    const long n = std::ftell(f);
-    std::fseek(f, 0, SEEK_SET);
+    const size_t n = file.size();
     u32 got = 0;
-    if (u32(n) <= bufSize) {
-        got = u32(std::fread(buf, 1, size_t(n), f));
+    if (n <= bufSize) {
+        std::memcpy(buf, file.data(), n);
+        got = u32(n);
     } else {
         mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name, n, bufSize);
     }
@@ -190,14 +254,12 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
             w[at] = u8(v >> 24), w[at + 1] = u8(v >> 16), w[at + 2] = u8(v >> 8), w[at + 3] = u8(v);
         };
         put32(0x1C, 0xFFFFFFFF);
-        if (std::FILE* bf = std::fopen((hd_cache_dir() + "/lkanm_ext/" + e->name + ".bas").c_str(), "rb")) {
+        if (std::vector<u8> bas; anim_file(hd_cache_dir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
             const u32 at = (got + 0x1F) & ~0x1Fu;
-            u8 bas[0x200];
-            const u32 n2 = u32(std::fread(bas, 1, sizeof(bas), bf));
-            std::fclose(bf);
+            const u32 n2 = u32(std::min<size_t>(bas.size(), 0x200));
             if (n2 >= 8 && at + n2 <= bufSize) {
                 std::memset(w + got, 0, at - got);
-                std::memcpy(w + at, bas, n2);
+                std::memcpy(w + at, bas.data(), n2);
                 put32(0x1C, at);
                 put32(0x08, at + n2);  // file size: setSeAnime copies size - offset bytes
                 got = at + n2;
@@ -218,11 +280,22 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
         // (face btp/btk reads come with every expression change and glance: only failures)
         dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n, bufSize, got ? "ok" : "TOO BIG");
     }
-    std::fclose(f);
     return got;
 }
 
+// With his body: his animation files load into memory in the background (called every frame; once).
+void ww_anim_preload() {
+    int expected = 0;
+    if (g_animState.compare_exchange_strong(expected, 1)) {
+        g_animThread = std::thread([root = hd_cache_dir()] {
+            load_anim_files(root);
+            g_animState.store(2);
+        });
+    }
+}
+
 void ww_res_unload() {
+    if (g_animThread.joinable()) g_animThread.join();
     g_link.clear();
     g_files.clear();
     if (g_heap) {

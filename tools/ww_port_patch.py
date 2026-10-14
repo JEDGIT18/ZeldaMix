@@ -183,10 +183,16 @@ RULES = [
     (r"/\* SrcObjAt  Type    \*/ AT_TYPE_BOOMERANG,",
      "/* SrcObjAt  Type    */ ::AT_TYPE_BOOMERANG, // [zeldamix] TP's boomerang type", "boomerang attack type"),
     # Boomerang lock-on: WW locks targets while its camera is in boomerang-aim mode (11); TP's camera
-    # has no such mode, so the player's own aiming state (aiming the boomerang, sight shown) stands in.
-    (r"if \(dCam_getBody\(\)->Mode\(\) != 0xB\) \{",
-     "if (!daPy_getPlayerLinkActorClass()->checkBoomerangRock()) { // [zeldamix] WW camera mode 11 (boomerang aim)",
+    # has no such mode, so WW's own rule for entering it stands in (tww d_camera.cpp: BOOMERANG_AIM
+    # status and no L lock-on). The status stays on through the throw animation, so locks reach the throw.
+    (r"if \((?:dCam_getBody\(\)->Mode\(\) != 0xB\) \{|[^\r\n]*// \[zeldamix\] WW camera mode 11 \(boomerang aim\))[^\r\n]*",
+     "if (!(dComIfGp_checkPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e) && !dComIfGp_getAttention()->Lockon())) { // [zeldamix] WW camera mode 11 (boomerang aim)",
      "boomerang lock-on"),
+    # Boomerang lock-on callback: TP's collision passes the collider's owner, which is TP's Gale
+    # Boomerang process his boomerang runs in (ww_actors.inc), not WW's boomerang itself.
+    (r"\(\(daBoomerang_c\*\)i_actor\)->rockLineCallback\(i_hit\);",
+     "((daBoomerang_c*)zm_actor_of_owner(i_actor))->rockLineCallback(i_hit); // [zeldamix] owner is TP's boomerang",
+     "boomerang lock-on owner"),
     # Boomerang trail and lock-on sight: their material/geometry display lists are extracted from
     # the game binary by tww (not in the source); rebuilt as GX calls (ww/compat/ww_gx.hpp).
     (r"GXCallDisplayList\(l_matDL, 0x80\);", "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls", "boomerang trail material"),

@@ -113,6 +113,22 @@
       "kind": "bridge",
       "attaches": "maps TP's equipped items to WW item procs (boomerang, bow, hookshot, bombs...)",
       "status": "planned"
+    },
+    {
+      "id": "boomerang_execute",
+      "host_file": "src/d/actor/d_a_boomerang.cpp",
+      "host_function": "daBoomerang_Execute (static, method table)",
+      "kind": "replace",
+      "attaches": "WW Link's boomerang runs inside TP's Gale Boomerang process (created through TP when he takes it out): its execute runs WW's boomerang and copies position/state onto TP's actor; WW's colliders belong to TP's actor (TP sees boomerang hits). TP's own code for TP Link's boomerang",
+      "status": "built"
+    },
+    {
+      "id": "boomerang_draw",
+      "host_file": "src/d/actor/d_a_boomerang.cpp",
+      "host_function": "daBoomerang_Draw (static, method table)",
+      "kind": "replace",
+      "attaches": "draws WW's boomerang (HD model, trail, lock marks) for WW Link's boomerang; TP's own draw otherwise",
+      "status": "built"
     }
   ]
 }

@@ -220,6 +220,9 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
 // whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
 fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;  // lab enemy (ZM_DEV_BOKOBLIN)
 int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn);  // bridge.cpp
+void ww_dev_enemy_passive(fpc_ProcID id);           // bridge.cpp
+void dev_stall_begin();                              // devstall.cpp
+void dev_stall_end();
 
 void ww_lab_setup(daAlink_c* alink) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
@@ -229,9 +232,11 @@ void ww_lab_setup(daAlink_c* alink) {
         static cXyz s_pos;
         static bool s_gone = false;
         if (::fopAc_ac_c* e = ::fopAcM_SearchByID(g_labEnemy)) {
-            // ZM_DEV_BOKOBLIN=2: a practice Bokoblin that never dies (health topped up every frame)
-            static const bool s_endless = [] { const char* d = std::getenv("ZM_DEV_BOKOBLIN"); return d && *d == '2'; }();
-            if (s_endless && e->health > 0 && e->health < 20000) e->health = 30000;
+            // ZM_DEV_BOKOBLIN=2: a practice Bokoblin that never dies (health topped up every frame);
+            // =3: the same, and it never looks for Link or attacks (item tests)
+            static const char s_mode = [] { const char* d = std::getenv("ZM_DEV_BOKOBLIN"); return d ? *d : '0'; }();
+            if ((s_mode == '2' || s_mode == '3') && e->health > 0 && e->health < 20000) e->health = 30000;
+            if (s_mode == '3') ww_dev_enemy_passive(g_labEnemy);
             const cXyz d = e->current.pos - s_pos;
             if (e->health != s_health || d.abs() > 15.0f) {
                 ::zm::dev("lab enemy: health {} at ({:.0f},{:.0f},{:.0f}) moved {:.0f} speedF {:.1f} | link {} health {}",
@@ -283,21 +288,32 @@ void ww_lab_setup(daAlink_c* alink) {
         const fpc_ProcID id = ::fopAcM_create(fpcNm_NPC_KAKASHI_e, 0xFFFFFF02, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
         ::zm::dev("lab: training dummy spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
     }
-    // ZM_DEV_BOKOBLIN=1: a TP Bokoblin (E_OC, 40 health; params: type 0, small search range, no defeat
-    // switch) 400 units in front of Link, for damage and knockback checks against a real enemy.
-    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2')) {
-        cXyz pos(alink->current.pos.x + 400.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
-            alink->current.pos.z + 400.0f * cM_scos(alink->shape_angle.y));
-        csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
-        g_labEnemy = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-        ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(g_labEnemy), pos.x, pos.y, pos.z);
+}
+
+// ZM_DEV_BOKOBLIN=1: a TP Bokoblin (E_OC, 40 health; params: type 0, small search range, no defeat
+// switch) 400 units in front of Link, for damage and knockback checks against a real enemy. Spawned
+// once his body runs, in front of where it faces (TP Link's facing at the end of the scene's start
+// event can differ).
+void ww_lab_enemy(const fopAc_ac_c* link) {
+    static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
+    if (s_done == g_owner) return;
+    s_done = g_owner;
+    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2' || *dev == '3')) {
+        cXyz pos(link->current.pos.x + 400.0f * cM_ssin(link->shape_angle.y), link->current.pos.y,
+            link->current.pos.z + 400.0f * cM_scos(link->shape_angle.y));
+        csXyz ang(0, s16(link->shape_angle.y + 0x8000), 0);
+        g_labEnemy = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+        ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x}", int(g_labEnemy), pos.x,
+            pos.y, pos.z, u16(link->shape_angle.y));
     }
 }
 
 void ww_sound_preload();  // ww/sound.cpp
+void ww_anim_preload();   // ww/resources.cpp
 
 bool ww_body_create(daAlink_c* alink) {
     ww_sound_preload();  // his sounds load in the background (first use stalled a frame)
+    ww_anim_preload();   // and his animation files (a file open on the game thread can stall)
     // A new daAlink_c (scene or room change) gets a new body, as WW creates Link per scene.
     if (g_owner != fopAcM_GetID(alink)) {
         ww_body_destroy();
@@ -364,7 +380,10 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCyl.GetTgHitObj() ? g_body->mCyl.GetTgHitObj()->GetAtAtp() : -1), int(::dComIfGs_getLife()));
     }
     const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
+    dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     g_body->execute();
+    dev_stall_end();
+    ww_lab_enemy(g_body);  // lab only (ZM_DEV_BOKOBLIN)
     const double execMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tExec).count();
     if (execMs > 15.0) ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", execMs, int(g_body->mCurProc));
     ww::zm_actors_execute();  // his item actors (boomerang), after him as TP runs actors
@@ -462,7 +481,6 @@ bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
 void ww_body_draw_effects() {
     ww::daPy_lk_c* b = g_body;
     if (!b) return;
-    ww::zm_actors_draw();
     if (b->mSightPacket.getDrawFlg()) b->mSightPacket.setSight();  // his aiming dot (WW's draw())
     if (b->mSwBlur.field_0x014 > 0) {
         ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);

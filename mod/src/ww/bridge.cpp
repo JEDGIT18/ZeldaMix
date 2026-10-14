@@ -87,6 +87,26 @@ int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn) {
     return e->getActionMode();
 }
 
+// Lab (ZM_DEV_BOKOBLIN=3): a Bokoblin that never looks for Link or attacks; it still takes hits and
+// reacts. Search range 0, and back to waiting whenever it would walk, find, watch or attack him.
+void ww_dev_enemy_passive(fpc_ProcID id) {
+    fopAc_ac_c* a = fopAcM_SearchByID(id);
+    if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) return;
+    daE_OC_c* e = static_cast<daE_OC_c*>(a);
+    e->mPlayerRange = 0.0f;
+    switch (e->getActionMode()) {  // d_a_e_oc.cpp OC_ACTIONS
+    case 1:   // WALK (stays where it is, a steady target)
+    case 3:   // FIND
+    case 4:   // ATTACK
+    case 7:   // WATCH
+    case 8:   // SOUND_WATCH
+    case 15:  // FIND_STAY
+        e->setActionMode(0, 0);  // WAIT
+        break;
+    default: break;
+    }
+}
+
 u8 ww_tp_sword_mtrl() {
     if (!g_alink) return dCcD_MTRL_NONE;
     g_alink->checkLightSwordMtrl();

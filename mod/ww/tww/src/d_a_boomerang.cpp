@@ -357,7 +357,7 @@ void daBoomerang_c::rockLineCallback(fopAc_ac_c* pHitActor) {
 
 /* 800E1AAC-800E1AD0       .text daBoomerang_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daBoomerang_rockLineCallback(fopAc_ac_c* i_actor, dCcD_GObjInf*, fopAc_ac_c* i_hit, dCcD_GObjInf*) {
-    ((daBoomerang_c*)i_actor)->rockLineCallback(i_hit);
+    ((daBoomerang_c*)zm_actor_of_owner(i_actor))->rockLineCallback(i_hit); // [zeldamix] owner is TP's boomerang
 }
 
 /* 800E1AD0-800E1B20       .text setAimActor__13daBoomerang_cFP10fopAc_ac_c */
@@ -542,7 +542,7 @@ BOOL daBoomerang_c::procWait() {
 
         procMove();
     } else {
-        if (!daPy_getPlayerLinkActorClass()->checkBoomerangRock()) { // [zeldamix] WW camera mode 11 (boomerang aim)
+        if (!(dComIfGp_checkPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e) && !dComIfGp_getAttention()->Lockon())) { // [zeldamix] WW camera mode 11 (boomerang aim)
             resetLockActor();
         } else {
             if (pPlayer->checkBoomerangRock()) {
