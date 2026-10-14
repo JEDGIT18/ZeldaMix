@@ -77,7 +77,7 @@ inline void zm_boomerang_sight_material() { zm_sight_material(); }
 inline void zm_boomerang_sight_quad() { zm_sight_quad(); }
 
 // His aiming dot's texture: WW's "Always" archive I4 ball128b (a soft round spot), which the HD
-// dump doesn't carry - made here, 128x128 I8 (GX 8x4 tiles), full in the middle, fading to the rim.
+// dump doesn't carry - made here, 128x128 I8 (GX 8x4 tiles), a soft spot fading from the middle.
 inline void zm_sight_ball_texobj(GXTexObj* obj) {
     alignas(32) static u8 s_ball[128 * 128];
     static bool s_made = false;
@@ -86,7 +86,7 @@ inline void zm_sight_ball_texobj(GXTexObj* obj) {
             for (int x = 0; x < 128; x++) {
                 const f32 dx = (x + 0.5f - 64.0f) / 64.0f, dy = (y + 0.5f - 64.0f) / 64.0f;
                 f32 v = 1.0f - std::sqrt(dx * dx + dy * dy);
-                v = v <= 0.0f ? 0.0f : (v >= 0.3f ? 1.0f : v / 0.3f);
+                v = v <= 0.0f ? 0.0f : std::pow(v, 1.6f);  // soft: bright middle fading out (as HD's dot)
                 const int tile = (y / 4) * (128 / 8) + (x / 8);
                 s_ball[tile * 32 + (y % 4) * 8 + (x % 8)] = u8(v * 255.0f);
             }

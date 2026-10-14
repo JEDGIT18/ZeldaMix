@@ -21,7 +21,7 @@ struct ItemsRow {
     const char* status;
 };
 
-inline constexpr ItemsRow kItems_boomerang{"boomerang", "items", "Boomerang", "procBoomerangSubject,procBoomerangMove,procBoomerangCatch", "Gale Boomerang", ::dItemNo_BOOMERANG_e, dItemNo_BOOMERANG_e, "boomerang", "boomthrow,boomcatch", 20.0, -15.0, 25.0, 3.5, "built"};
+inline constexpr ItemsRow kItems_boomerang{"boomerang", "items", "Boomerang", "procBoomerangSubject,procBoomerangMove,procBoomerangCatch", "Gale Boomerang", ::dItemNo_BOOMERANG_e, dItemNo_BOOMERANG_e, "boomerang", "boomthrow,boomcatch", 20.0, -15.0, 25.0, 6.0, "built"};
 inline constexpr ItemsRow kItems_bow{"bow", "items", "Hero's Bow", "procBowSubject,procBowMove", "Hero's Bow", ::dItemNo_BOW_e, dItemNo_BOW_e, "bow,arrow", "arrowshoot,arrowrelord", 0.0, 0.0, 0.0, 10.0, "planned"};
 inline constexpr ItemsRow kItems_hookshot{"hookshot", "items", "Hookshot", "procHookshotSubject,procHookshotMove,procHookshotFly", "Clawshot", ::dItemNo_HOOKSHOT_e, dItemNo_HOOKSHOT_e, "hookshot", "hookshotshoot", 0.0, 0.0, 0.0, 10.0, "planned"};
 inline constexpr ItemsRow kItems_rope{"rope", "items", "Grappling Hook", "procRopeSubject,procRopeReady,procRopeSwing,procRopeUp,procRopeDown", "none in TP: given with the Clawshot slot's second press", ::dItemNo_NONE_e, dItemNo_GRAPPLING_HOOK_e, "ropeend", "ropeswing", 0.0, 0.0, 0.0, 10.0, "planned"};
