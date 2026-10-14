@@ -11,7 +11,10 @@
 
 #include "mod.hpp"
 
+#include "mods/svc/hook.hpp"
+
 #include "JSystem/J3DGraphAnimator/J3DModel.h"
+#include "JSystem/J3DGraphBase/J3DPacket.h"
 #include "JSystem/J3DGraphLoader/J3DAnmLoader.h"
 #include "JSystem/J3DGraphLoader/J3DModelLoader.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
@@ -22,6 +25,9 @@
 #include "d/d_camera.h"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
+
+// After each material of his draws (J3DMatPacket::draw), TP's global lights are put back (below).
+DEFINE_HOOK_SYMBOL("J3DMatPacket::draw", void(J3DMatPacket*), MatPacketDraw);
 
 namespace zm {
 
@@ -219,6 +225,9 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     toon.mColor = GXColor{255, 255, 255, 255};
     toon.mCosAtten = {1.0f, 0.0f, 0.0f};
     toon.mDistAtten = {1.0f, 0.0f, 0.0f};
+    // GX light 1 is TP's background "active light" (a BG part's lamp, black when there is none),
+    // loaded once for the scene (dKy_GlobalLight_set) and never per material: what his materials load
+    // there stays for everything TP draws after them, so on_mat_packet_draw puts TP's back.
     for (u16 i = 0; i < data->getMaterialNum(); i++) {
         J3DMaterial* m = data->getMaterialNodePointer(i);
         m->setLight(1, mToonLight.get());
@@ -248,6 +257,30 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
             mDoExt_modelEntryDL(model);
         }
     }
+}
+
+namespace {
+// His materials load the toon light into GX light 1 (draw_model); TP lights its background and actors
+// with that slot holding the scene's own light 1 (dKy_GlobalLight_set: a BG part's lamp, black
+// without one). Left as his white light, it washed out what TP drew after him (TP actors went pale,
+// the ranch house's doorway glowed white; normal under TP Link). After each of his materials, TP's
+// lights are loaded back, as TP itself does around its own special draws (dMdl_c::draw:
+// dKy_setLight_again).
+void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
+    J3DMatPacket* pkt = mods::arg<J3DMatPacket*>(args, 0);
+    MatPacketDraw::g_orig(pkt);
+    J3DMaterial* m = pkt->getMaterial();
+    if (m && m->getColorBlock() && m->getColorBlock()->getLight(1) == g_hdLink.toon_light()) {
+        ::dKy_setLight_again();
+    }
+}
+}  // namespace
+
+ModResult install_hd_link_hooks(ModError* error) {
+    if (mods::hook::replace<MatPacketDraw>(on_mat_packet_draw) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook J3DMatPacket::draw");
+    }
+    return MOD_OK;
 }
 
 }  // namespace zm

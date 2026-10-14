@@ -33,6 +33,7 @@ void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
+ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 
 namespace {
 
@@ -109,7 +110,12 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     int result = 1;
     J3DModel* model = ww_body_model();
-    if (g_wwRanThisFrame && model) {
+    // dev: lighting checks (TP actors' colours while WW Link is drawn)
+    static const int s_envDev = std::getenv("ZM_DEV_ENVDRAW") ? std::atoi(std::getenv("ZM_DEV_ENVDRAW")) : 0;
+    if (g_wwRanThisFrame && model && s_envDev == 1) {  // 1: nothing drawn for him
+    } else if (g_wwRanThisFrame && model && s_envDev == 4) {  // 4: TP Link's own draw
+        result = AlinkDraw::g_orig(link);
+    } else if (g_wwRanThisFrame && model) {
         J3DModel* extra[8];
         bool update[8], effect[8];
         const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 8)
@@ -117,12 +123,12 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
         // here ran WW's old-frame morf counter twice a frame, so animation blends took half as long.
         if (!ww_body_hidden()) {
-            g_hdLink.draw_model(link, model, false);  // not in first person (WW's draw)
+            g_hdLink.draw_model(link, model, false, s_envDev != 2);  // not in first person (WW's draw)
         } else if (const char* sleeves = ww_body_first_person_material()) {
             g_hdLink.draw_model(link, model, false, true, sleeves);  // first-person bow: his sleeves only (HD)
         }
-        for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i]);
-        ww_body_draw_effects();
+        for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
+        if (s_envDev != 3) ww_body_draw_effects();  // 2: unlit, 3: no effects
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tDraw).count();
         if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
     } else {
@@ -145,6 +151,7 @@ ModResult install_hooks(ModError* error) {
     }
     if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_arrow_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
 }
 

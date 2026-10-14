@@ -7,7 +7,8 @@
 //
 // Each particle is a camera-facing quad, sized like JPA's billboard, whose corner normals bulge toward
 // the camera so the ramp shades it as a round puff. WW sets the scene's lights before its particles
-// (dKy_setLight_again); TP's light 0 is whatever its last model left, so light 0 is loaded here.
+// (dKy_setLight_again); TP's light 0 is whatever its last model left, so light 0 is loaded here, and
+// TP's scene lights are put back after (light 0 is also its background lamp slot).
 
 // WW's actor toon colours (g_env_light.mActorC0/K0, the two ends of the toon ramp): TP lights actors
 // with GX lights instead and leaves its tevStr C0/K0 at zero (the smoke drew black), so the smoke gets
@@ -70,5 +71,6 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) 
         GXTexCoord2f32(cb->mTexCoordPt[i].x, cb->mTexCoordPt[i].y);
     }
     GXEnd();
+    ::dKy_setLight_again();  // TP's lights back: its background keeps light 0 from the scene's load
     ptcl->setInvisibleParticleFlag();  // JPA's own billboard draw (after this callback) skips it
 }

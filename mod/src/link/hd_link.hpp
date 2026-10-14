@@ -42,6 +42,8 @@ public:
     // lit: TP's lighting setup (it also writes each material's TEV color 0 / konst 0, so unlit
     // effect models skip it).
     // onlyMaterial: draw only that material's shapes (first-person views that show only his sleeves)
+    // The light his materials use as GX light 1 (draw_model)
+    const J3DLightObj* toon_light() const { return mToonLight.get(); }
     void draw_model(daAlink_c* link, J3DModel* model, bool update = true, bool lit = true,
         const char* onlyMaterial = nullptr);
 
