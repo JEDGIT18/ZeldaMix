@@ -407,6 +407,9 @@ bool ww_body_execute(daAlink_c* alink) {
     alink->mHeadTopPos = g_body->mHeadTopPos;
     alink->mLeftHandPos = g_body->mLeftHandPos;
     alink->mRightHandPos = g_body->mRightHandPos;
+    // TP's item-aim camera follows Link's aim angles (daAlink_c::getCameraAngleX/Y)
+    alink->field_0x310a = g_body->mBodyAngle.x;
+    alink->field_0x310c = g_body->shape_angle.y;
     const char* why = nullptr;
     if (ww_take_handoff_request(&why)) {
         mods::log::info("WW Link hands over to TP: {}", why ? why : "");

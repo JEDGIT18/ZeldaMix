@@ -2696,7 +2696,7 @@ BOOL daPy_lk_c::setBodyAngleToCamera() {
     s16 local_18;
 
     if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e) != 0) {
-        bVar1 = dCam_getBody()->CalcSubjectAngle(&local_16, &local_18);
+        bVar1 = zm_calc_subject_angle(this, &local_16, &local_18); // [zeldamix] WW camera's aim turn
         if (bVar1 != 0) {
             shape_angle.y = local_18;
             current.angle.y = local_18;

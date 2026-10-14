@@ -291,6 +291,35 @@ inline u8 dComIfGp_getScopeMesgStatus() { return 0; }
 // during events. TP has no Z item (its Z calls Midna); X/Y holding a TP item WW Link doesn't have read
 // as empty (dComIfGp_getSelectItem below).
 inline u8 dComIfGp_getButtonActionMode() { return ::dComIfGp_event_runCheck() ? 0 : 0x0F; }
+
+// Item aiming (boomerang): in Wind Waker the camera turns the aim with the stick and Link's
+// setBodyAngleToCamera follows the camera (dCamera_c::CalcSubjectAngle). TP's camera does it the
+// other way round (it follows Link's angles), so the GameCube camera's turn runs here: camera style
+// SY01 (d_cam_style.cpp: the item-aim style of every field camera type) - yaw up to 90 deg x rate per
+// frame, pitch within +-70 deg, rate 0.04, curve weight 1.0 (dCamSetup). The GameCube's pitch is
+// inverted (stick up looks down: positive body angle X tips him forward); Wind Waker HD's isn't.
+inline f32 zm_stick_x(u32 p) {
+    float x, y;
+    return ::zm::dev_key_stick(&x, &y) ? x : mDoCPd_c::getStickX(p);
+}
+inline f32 zm_stick_y(u32 p) {
+    float x, y;
+    return ::zm::dev_key_stick(&x, &y) ? y : mDoCPd_c::getStickY(p);
+}
+template <class P> inline BOOL zm_calc_subject_angle(P* p, s16* outX, s16* outY) {
+    constexpr f32 kPitchMax = 70.0f, kRate = 0.04f, kYaw = 90.0f, kCurve = 1.0f;
+    static f32 s_pitch = 0.0f;  // CalcSubjectAngle's m388: -1..1 of the pitch range
+    static u32 s_lastFrame = 0;
+    if (g_Counter.mCounter0 - s_lastFrame > 2) s_pitch = f32(p->mBodyAngle.x) / cM_deg2s(kPitchMax);  // aim starts
+    s_lastFrame = g_Counter.mCounter0;
+    auto clampStick = [](f32 v) { return v > 0.7f ? 1.0f : v < -0.7f ? -1.0f : v / 0.7f; };
+    const f32 sx = clampStick(zm_stick_x(0)), sy = -clampStick(zm_stick_y(0));  // HD: stick up looks up
+    const f32 yawRate = std::clamp(-::dCamMath::rationalBezierRatio(sx, kCurve) * kRate, -1.0f, 1.0f);
+    s_pitch = std::clamp(s_pitch + ::dCamMath::rationalBezierRatio(sy, kCurve) * kRate, -1.0f, 1.0f);
+    *outY = s16(cM_deg2s(kYaw * yawRate) + p->shape_angle.y);
+    *outX = s16(cM_deg2s(kPitchMax * s_pitch));
+    return TRUE;
+}
 inline fopAc_ac_c* dComIfGp_getAgb() { return nullptr; }  // Tingle Tuner: none
 struct ww_detect_c {
     template <class... A> BOOL chk_quake(A&&...) { return FALSE; }

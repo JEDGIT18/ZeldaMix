@@ -167,6 +167,9 @@ RULES = [
      "mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x37221222); // [zeldamix] HD model: his body's update flags",
      "HD item model"),
     (r"(?<!// )mDoExt_modelUpdateDL\(mpModel\);", "::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit", "HD item model"),
+    # Item aiming: the GameCube camera's stick turn (ww_engine.hpp zm_calc_subject_angle); TP's camera follows Link.
+    (r"bVar1 = dCam_getBody\(\)->CalcSubjectAngle\(&local_16, &local_18\);",
+     "bVar1 = zm_calc_subject_angle(this, &local_16, &local_18); // [zeldamix] WW camera's aim turn", "item aiming"),
     # Boomerang trail and lock-on sight: their material/geometry display lists are extracted from
     # the game binary by tww (not in the source); rebuilt as GX calls (ww/compat/ww_gx.hpp).
     (r"GXCallDisplayList\(l_matDL, 0x80\);", "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls", "boomerang trail material"),
