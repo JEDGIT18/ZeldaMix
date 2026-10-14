@@ -206,6 +206,12 @@ RULES = [
     (r"fopAcM_createItemForSimpleDemo\(&current\.pos, dItemNo_ARROW_10_e,",
      "fopAcM_createItemForSimpleDemo(&current.pos, ::dItemNo_ARROW_10_e /* [zeldamix] TP's item number */,",
      "arrow pickup: TP item number"),
+    # His attacks' target groups in TP's numbering: WW's 'vs other' is 0x08, TP's other objects (signs
+    # and the like) are group 0x10 (TP's own sword and arrow attacks set 0x1B: 0x2 | 0x8 | 0x10), so
+    # with WW's bits his sword, arrows and boomerang never hit them (user: the sign took no sword or
+    # arrow hits, 2026-10-14). ww_engine.hpp ZM_TP_AT_VS_OTHER / ZM_TP_AT_GRP_ALL.
+    (r"(?<![:\w])cCcD_AtSPrm_VsOther_e\b", "ZM_TP_AT_VS_OTHER", "TP attack group: other objects"),
+    (r"(?<![:\w])cCcD_AtSPrm_GrpAll_e\b", "ZM_TP_AT_GRP_ALL", "TP attack group: all"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in

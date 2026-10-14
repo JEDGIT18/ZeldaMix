@@ -25,7 +25,7 @@ const dCcD_SrcCps daArrow_c::m_at_cps_src = {
         /* Flags             */ 0,
         /* SrcObjAt  Type    */ ::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */,
         /* SrcObjAt  Atp     */ 2,
-        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | cCcD_AtSPrm_VsOther_e,
+        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
         /* SrcObjCo  SPrm    */ 0,
@@ -253,7 +253,7 @@ void daArrow_c::setDrawShapeMaterial() {
     if (mbSetByZelda) {
         mAtCps.SetAtAtp(4);
         mAtCps.SetAtType(arrow_mat[0].mAtType);
-        mAtCps.OnAtSPrmBit(cCcD_AtSPrm_GrpAll_e);
+        mAtCps.OnAtSPrmBit(ZM_TP_AT_GRP_ALL);
     }
     
     if (arrow_mat[mArrowType].mTipJointIdx != 0) {

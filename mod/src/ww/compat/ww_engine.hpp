@@ -77,6 +77,13 @@ void ww_audio_link_boots(s32 type);
 }  // namespace zm
 namespace ww {
 
+// His attacks' target groups in TP's numbering (tools/ww_port_patch.py): TP's other objects are group
+// 0x10 (WW's 'vs other' bit 0x08 doesn't reach them); TP's own Link and arrow attacks set 0x08 | 0x10
+// (d_a_alink.cpp l_atCpsSrc 0x1B, d_a_arrow.cpp l_atCpsSrc 0x1B); all groups = TP's mask 0x1E (cCcD_ObjAt
+// GetGrp).
+constexpr u32 ZM_TP_AT_VS_OTHER = 0x18;
+constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
+
 // WW's actor toon colours (tevStr mColorC0 shade / mColorK0 lit: the two ends of the toon ramp, set
 // by WW's kankyo per actor; tools/ww_port_patch.py points the player code's reads here). TP lights
 // actors with GX lights instead and has no such pair, so a fixed daylight one, matched by eye to
