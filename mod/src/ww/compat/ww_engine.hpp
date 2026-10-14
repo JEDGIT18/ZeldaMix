@@ -235,6 +235,8 @@ bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo);
 bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
 void tp_boomerang_delete(fopAc_ac_c* shell);
+void tp_boomerang_gale(fopAc_ac_c* shell);       // TP's gale while it flies (after the shell follows)
+void tp_boomerang_gale_draw(fopAc_ac_c* shell);  // TP's whirlwind model
 }  // namespace zm
 namespace ww {
 // To WW's code the player is the WW body (its "am I the player" checks gate the stick and buttons).

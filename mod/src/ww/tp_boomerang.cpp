@@ -57,6 +57,48 @@ bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning) {
     return b->checkForceDelete();
 }
 
+// TP's gale on his boomerang (user choice: WW's boomerang plus TP's gale for TP's puzzles, with TP's
+// whirlwind visuals). While it flies, TP's own gale code runs on TP's actor at WW's boomerang's
+// position, as daBoomerang_c::procMove/execute do: whirlwind model, tornado and ground effects, the
+// tornado sound and TP's wind collider (windmills, pinwheels, carrying items and small enemies).
+// WW's code keeps the flight.
+void tp_boomerang_gale(fopAc_ac_c* shell) {
+    daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
+    if (fopAcM_GetParam(b) == 0) {
+        b->m_shippuSize = 1.0f;
+        b->m_shippuFrame = 0.0f;
+        return;
+    }
+    b->setRoomInfo();
+    cLib_addCalc(&b->m_shippuSize, 1.0f, 0.5f, 0.5f, 0.1f);
+    Vec shippuSize = {b->m_shippuSize, 1.0f, b->m_shippuSize};
+    b->mp_shippuModel->setBaseScale(shippuSize);
+    // TP banks the whirlwind a little with its turns; WW's boomerang model rolls a fixed 0x2000,
+    // which would tilt the whirlwind
+    const s16 roll = b->shape_angle.z;
+    b->shape_angle.z = 0;
+    b->setMoveMatrix();
+    b->shape_angle.z = roll;
+    b->setEffect();
+    b->m_sound.startLevelSound(Z2SE_BOOM_TORNADO, 0, -1);
+    b->m_sound.framework(0, b->m_reverb);
+    if (!dComIfGp_event_runCheck()) {
+        dComIfG_Ccsp()->Set(&b->m_windAtCyl);
+        dComIfG_Ccsp()->SetMass(&b->m_windAtCyl, 1);
+    } else {
+        b->m_windAtCyl.ResetAtHit();
+    }
+}
+
+// The whirlwind model, as TP's draw does while its boomerang flies.
+void tp_boomerang_gale_draw(fopAc_ac_c* shell) {
+    daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
+    if (fopAcM_GetParam(b) == 0) return;
+    g_env_light.settingTevStruct(0, &b->current.pos, &b->tevStr);
+    g_env_light.setLightTevColorType_MAJI(b->mp_shippuModel, &b->tevStr);
+    mDoExt_modelEntryDL(b->mp_shippuModel);
+}
+
 // His boomerang is gone: so is TP's process.
 void tp_boomerang_delete(fopAc_ac_c* shell) {
     if (daAlink_c* link = daAlink_getAlinkActorClass()) {

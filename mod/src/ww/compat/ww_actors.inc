@@ -190,7 +190,10 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         daBoomerang_Execute(b);
         zm_boomerang_trace(b);
     }
-    if (!h->deleting) zm_shell_follow(*h);
+    if (!h->deleting) {
+        zm_shell_follow(*h);
+        if (h->name == fpcNm_BOOMERANG_e && !h->deleting) ::zm::tp_boomerang_gale(shell);  // TP's gale while it flies
+    }
     if (h->deleting) zm_actor_free(*h, true);
     return true;
 }
@@ -199,7 +202,10 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
     HostedActor* h = zm_slot_of_shell(shell);
     if (!h) return zm_dead_shell(shell);
     if (h->deleting || !::zm::ww_link_active()) return true;
-    if (h->name == fpcNm_BOOMERANG_e) daBoomerang_Draw((daBoomerang_c*)h->actor);
+    if (h->name == fpcNm_BOOMERANG_e) {
+        daBoomerang_Draw((daBoomerang_c*)h->actor);
+        ::zm::tp_boomerang_gale_draw(shell);  // TP's whirlwind around it
+    }
     return true;
 }
 

@@ -259,6 +259,12 @@ void ww_lab_setup(daAlink_c* alink) {
             if (s_modeX == '3') ww_dev_enemy_passive(id);
         }
     }
+    {  // dev: rupee count changes (boomerang fetching)
+        static int s_rupee = -1;
+        const int r = ::dComIfGs_getRupee();
+        if (s_rupee >= 0 && r != s_rupee) ::zm::dev("lab: rupees {} -> {}", s_rupee, r);
+        s_rupee = r;
+    }
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
@@ -323,6 +329,18 @@ void ww_lab_enemy(const fopAc_ac_c* link) {
             ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x}", int(id), pos.x, pos.y,
                 pos.z, u16(yaw));
         }
+    }
+    // ZM_DEV_RUPEES=N (1..5): green rupees in an arc 600 units in front of him (boomerang fetching:
+    // TP's items ride TP's thrown boomerang back to Link)
+    if (const char* rv = std::getenv("ZM_DEV_RUPEES"); rv && std::atoi(rv) > 0) {
+        const int n = std::clamp(std::atoi(rv), 1, 5);
+        for (int i = 0; i < n; i++) {
+            const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x1000);
+            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw), link->current.pos.y + 20.0f,
+                link->current.pos.z + 600.0f * cM_scos(yaw));
+            ::fopAcM_createItem(&pos, ::dItemNo_GREEN_RUPEE_e, -1, fopAcM_GetRoomNo(link), nullptr, nullptr, 0);
+        }
+        ::zm::dev("lab: {} rupees spawned", n);
     }
 }
 
