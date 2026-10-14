@@ -111,6 +111,11 @@ void zm_shell_follow(HostedActor& h) {
         // TP's actors read an arrow's parameter (1 flying, 2 stuck: the same in both games) and speed
         fopAcM_SetParam(s, fopAcM_GetParam(a));
         s->attention_info.position = s->eyePos = a->current.pos;
+        // and which actor it is stuck in (daArrow_c::getHitAcID): TP's targets find the arrows stuck in
+        // them that way (d_a_obj_boumato.cpp deleteStuckArrow)
+        daArrow_c* wa = (daArrow_c*)a;
+        static_cast<::daArrow_c*>(s)->mHitAcID =
+            wa->mCurrProcFunc == &daArrow_c::procStop_Actor ? u32(wa->mHitActorProcID) : u32(-1);
     }
 }
 
@@ -123,10 +128,12 @@ void zm_arrow_trace(HostedActor& h) {  // dev: shots and where they end
             a->current.pos.y, a->current.pos.z, a->speed.x, a->speed.y, a->speed.z);
     } else if (mode == 2) {
         fopAc_ac_c* hit = a->mCurrProcFunc == &daArrow_c::procStop_Actor ? ::fopAcM_SearchByID(a->mHitActorProcID) : nullptr;
-        ::zm::dev("arrow stuck in {} at ({:.0f},{:.0f},{:.0f})", hit ? int(fopAcM_GetName(hit)) : -1, a->current.pos.x,
-            a->current.pos.y, a->current.pos.z);
+        ::zm::dev("arrow stuck in {} at ({:.0f},{:.0f},{:.0f}) ground attribute {}", hit ? int(fopAcM_GetName(hit)) : -1,
+            a->current.pos.x, a->current.pos.y, a->current.pos.z, hit ? -1 : dComIfG_Bgsp()->GetAttributeCode(a->mLinChk));
     } else if (mode == 3) {
-        ::zm::dev("arrow bounced off");
+        ::zm::dev("arrow bounced off ground attribute {}", dComIfG_Bgsp()->GetAttributeCode(a->mLinChk));
+    } else if (mode == 4) {
+        ::zm::dev("arrow in water");
     }
     h.traced = mode;
 }

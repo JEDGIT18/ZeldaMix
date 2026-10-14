@@ -814,11 +814,10 @@ BOOL daArrow_c::procMove() {
             s32 mtrlSndId = dComIfG_Bgsp()->GetMtrlSndId(mLinChk);
             
             if (mArrowType == TYPE_NORMAL && (
-                attribCode == dBgS_Attr_STONE_e ||
-                attribCode == dBgS_Attr_METAL_e ||
-                attribCode == dBgS_Attr_ICE_e ||
-                attribCode == dBgS_Attr_DAMAGE_e ||
-                attribCode == dBgS_Attr_FREEZE_e
+                /* [zeldamix] TP's hard surfaces (TP d_a_arrow.cpp procMove) */ attribCode == 2 ||
+                attribCode == 8 ||
+                attribCode == 10 ||
+                attribCode == 0xE
             )) {
                 mCurrProcFunc = &daArrow_c::procReturn;
                 fopAcM_SetParam(this, 3);
@@ -975,7 +974,7 @@ BOOL daArrow_c::procStop_BG() {
         
         if (mCoSph.ChkCoHit()) {
             dComIfGp_setItemArrowNumCount(1);
-            fopAcM_createItemForSimpleDemo(&current.pos, dItemNo_ARROW_10_e, -1, NULL, NULL, 0.0f, 0.0f);
+            fopAcM_createItemForSimpleDemo(&current.pos, ::dItemNo_ARROW_10_e /* [zeldamix] TP's item number */, -1, NULL, NULL, 0.0f, 0.0f);
             mDoAud_seStart(JA_SE_CONSUMP_ITEM_GET);
             ::ww::fopAcM_delete(this);
             return TRUE;

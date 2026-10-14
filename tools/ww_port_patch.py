@@ -195,6 +195,17 @@ RULES = [
     (r"mpModel = mDoExt_J3DModel__create\(modelData, 0x00080000, 0x11000022\);",
      "mpModel = mDoExt_J3DModel__create(modelData, 0x00080000, 0x37221222); // [zeldamix] HD model: his body's update flags",
      "HD item model"),
+    # His arrows rebound off hard ground as WW's do (stone, metal, ice, damage, freeze), but the ground
+    # is TP's, whose attribute 0 numbers surfaces differently (only grass 4 and lava 6 match WW): the
+    # surfaces TP's own arrow rebounds from (d_a_arrow.cpp procMove: attribute 2, 8, 10, 0xE).
+    (r"attribCode == dBgS_Attr_STONE_e \|\|(\s+)attribCode == dBgS_Attr_METAL_e \|\|\s+attribCode == dBgS_Attr_ICE_e \|\|\s+attribCode == dBgS_Attr_DAMAGE_e \|\|\s+attribCode == dBgS_Attr_FREEZE_e",
+     r"/* [zeldamix] TP's hard surfaces (TP d_a_arrow.cpp procMove) */ attribCode == 2 ||\1attribCode == 8 ||\1attribCode == 10 ||\1attribCode == 0xE",
+     "arrow rebound: TP's surface codes"),
+    # Picking a stuck arrow back up shows WW's 10-arrow item flying to him: TP's item numbers differ
+    # (WW's 0x10 is TP's 30 arrows), so TP's 10-arrow item (TP's own arrow shows its 1-arrow item there).
+    (r"fopAcM_createItemForSimpleDemo\(&current\.pos, dItemNo_ARROW_10_e,",
+     "fopAcM_createItemForSimpleDemo(&current.pos, ::dItemNo_ARROW_10_e /* [zeldamix] TP's item number */,",
+     "arrow pickup: TP item number"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in
