@@ -542,7 +542,7 @@ BOOL daBoomerang_c::procWait() {
 
         procMove();
     } else {
-        if (dCam_getBody()->Mode() != 0xB) {
+        if (!daPy_getPlayerLinkActorClass()->checkBoomerangRock()) { // [zeldamix] WW camera mode 11 (boomerang aim)
             resetLockActor();
         } else {
             if (pPlayer->checkBoomerangRock()) {
@@ -762,7 +762,7 @@ static dCcD_SrcCps l_at_cps_src = {
     // dCcD_SrcGObjInf
     {
         /* Flags             */ 0,
-        /* SrcObjAt  Type    */ AT_TYPE_BOOMERANG,
+        /* SrcObjAt  Type    */ ::AT_TYPE_BOOMERANG, // [zeldamix] TP's boomerang type
         /* SrcObjAt  Atp     */ 1,
         /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | cCcD_AtSPrm_VsOther_e | cCcD_AtSPrm_NoTgHitInfSet_e,
         /* SrcObjTg  Type    */ 0,

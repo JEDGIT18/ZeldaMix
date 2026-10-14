@@ -92,6 +92,16 @@ void zm_actors_execute() {
             // its old position to its current one; a stale old position made it a line back to the throw.
             b->old = b->current;
             daBoomerang_Execute(b);
+            static u32 s_lastMode = daBoomerang_c::Mode_Wait;
+            const u32 mode = fopAcM_GetParam(b);
+            const bool thrown = s_lastMode == daBoomerang_c::Mode_Wait && mode == daBoomerang_c::Mode_Throw;
+            s_lastMode = mode;
+            if (thrown) {  // dev: the throw
+                daPy_lk_c* p = daPy_getPlayerLinkActorClass();
+                ::zm::dev("boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {}",
+                    b->current.pos.x, b->current.pos.y, b->current.pos.z, b->mTargetPos.x, b->mTargetPos.y, b->mTargetPos.z,
+                    int(b->mLockCnt), u16(p->shape_angle.y), int(p->mBodyAngle.x), int(p->mBodyAngle.y));
+            }
         }
     }
     for (HostedActor& h : g_hosted) {

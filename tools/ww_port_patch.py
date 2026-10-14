@@ -178,6 +178,15 @@ RULES = [
     # Item aiming: the GameCube camera's stick turn (ww_engine.hpp zm_calc_subject_angle); TP's camera follows Link.
     (r"bVar1 = dCam_getBody\(\)->CalcSubjectAngle\(&local_16, &local_18\);",
      "bVar1 = zm_calc_subject_angle(this, &local_16, &local_18); // [zeldamix] WW camera's aim turn", "item aiming"),
+    # Boomerang attack type: WW's AT_TYPE_BOOMERANG is 1 << 6, TP's 1 << 16 (TP reads 1 << 6 as an unused
+    # type, so its actors' hurtboxes and boomerang reactions ignored it; lock-on rides the same collider).
+    (r"/\* SrcObjAt  Type    \*/ AT_TYPE_BOOMERANG,",
+     "/* SrcObjAt  Type    */ ::AT_TYPE_BOOMERANG, // [zeldamix] TP's boomerang type", "boomerang attack type"),
+    # Boomerang lock-on: WW locks targets while its camera is in boomerang-aim mode (11); TP's camera
+    # has no such mode, so the player's own aiming state (aiming the boomerang, sight shown) stands in.
+    (r"if \(dCam_getBody\(\)->Mode\(\) != 0xB\) \{",
+     "if (!daPy_getPlayerLinkActorClass()->checkBoomerangRock()) { // [zeldamix] WW camera mode 11 (boomerang aim)",
+     "boomerang lock-on"),
     # Boomerang trail and lock-on sight: their material/geometry display lists are extracted from
     # the game binary by tww (not in the source); rebuilt as GX calls (ww/compat/ww_gx.hpp).
     (r"GXCallDisplayList\(l_matDL, 0x80\);", "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls", "boomerang trail material"),
