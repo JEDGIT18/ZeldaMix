@@ -31,6 +31,7 @@ void ww_lab_setup(daAlink_c* alink);
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
+ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 
 namespace {
 
@@ -138,7 +139,8 @@ ModResult install_hooks(ModError* error) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
     }
     if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) return r;
-    return install_arrow_hooks(error);
+    if (ModResult r = install_arrow_hooks(error); r != MOD_OK) return r;
+    return install_camera_hooks(error);
 }
 
 }  // namespace zm

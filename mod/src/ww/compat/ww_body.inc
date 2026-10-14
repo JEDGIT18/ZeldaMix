@@ -59,18 +59,18 @@ bool g_bodyFailed = false;
 fpc_ProcID g_owner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink_c the body belongs to
 
 // While he aims an item, TP's item-aim camera is centred on his eye moved per sheets/items.json
-// (aim_cam_*), framing him as Wind Waker HD does (boomerang over the shoulder, bow first person with
-// the bow in view); otherwise it is his eye.
+// (aim_cam_*), framing him as Wind Waker HD does (boomerang over the shoulder; the bow has its own
+// camera, ww_bow_camera); otherwise it is his eye.
 cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
     // (rows generated inside namespace ww)
-    const bool bow = b->mCurProc == ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e;
-    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e && !bow) return b->eyePos;
-    const auto& row = bow ? ::ww::zm::sheets::kItems_bow : ::ww::zm::sheets::kItems_boomerang;
+    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e) return b->eyePos;
+    const auto& row = ::ww::zm::sheets::kItems_boomerang;
+    f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up), forward = f32(row.aim_cam_forward);
+    if (const char* v = std::getenv("ZM_DEV_AIMCAM")) std::sscanf(v, "%f,%f,%f", &side, &up, &forward);  // dev: framing sweeps
     const s16 yaw = b->shape_angle.y;
     const f32 s = cM_ssin(yaw), c = cM_scos(yaw);
     // local +x is his left (facing +z)
-    return cXyz(b->eyePos.x + f32(row.aim_cam_side) * c + f32(row.aim_cam_forward) * s, b->eyePos.y + f32(row.aim_cam_up),
-        b->eyePos.z - f32(row.aim_cam_side) * s + f32(row.aim_cam_forward) * c);
+    return cXyz(b->eyePos.x + side * c + forward * s, b->eyePos.y + up, b->eyePos.z - side * s + forward * c);
 }
 
 void copy_pose(fopAc_ac_c* dst, const fopAc_ac_c* src) {
@@ -132,6 +132,67 @@ void guard_anim_rates() {
 }
 
 }  // namespace
+
+// His bow aim on TP's camera (ww/tp_camera.cpp): Wind Waker's subject camera with its bow style
+// (tww d_camera.cpp subjectCamera, d_cam_type.cpp mode 10 = style SX01, d_cam_style.cpp SX01: p0 20,
+// p1 0, p5 -2, p10 40, p25 50): centre = his attention point + (0, -2, 20) turned by his aim, eye = 40
+// behind the centre along the aim, field of view 50; eased in from TP's view over 10 frames
+// (subjectCamera's start: centre += (target - centre) / framesLeft).
+bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy) {
+    static int s_frame = 0;
+    static cXyz s_eye, s_center;
+    static f32 s_fovy;
+    ww::daPy_lk_c* b = g_body;
+    if (!b || !ww_link_active() || b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e) {
+        s_frame = 0;
+        return false;
+    }
+    // his aim, as his arrow flies (WW body angle X positive = down)
+    const s16 yaw = s16(b->shape_angle.y + b->getBodyAngleY());
+    const s16 pitch = b->getBodyAngleX();
+    const cXyz dir(cM_ssin(yaw) * cM_scos(pitch), -cM_ssin(pitch), cM_scos(yaw) * cM_scos(pitch));
+    const cXyz& att = b->attention_info.position;
+    // Wind Waker HD draws his hands and bow in first person (GameCube draws nothing of him there) and
+    // frames them differently: its offset on top of GameCube's camera, moving eye and centre together
+    // (items.json bow aim_cam_*: side = to his left, up, forward = along the aim)
+    const auto& row = ::ww::zm::sheets::kItems_bow;
+    f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up), forward = f32(row.aim_cam_forward);
+    if (const char* v = std::getenv("ZM_DEV_AIMCAM")) std::sscanf(v, "%f,%f,%f", &side, &up, &forward);  // dev: framing sweeps
+    const cXyz left(dir.z, 0.0f, -dir.x);  // his left (facing +z, left is +x)
+    const cXyz shift(left.x * side + dir.x * forward, up + dir.y * forward, left.z * side + dir.z * forward);
+    const cXyz center_t(att.x + dir.x * 20.0f + shift.x, att.y - 2.0f + dir.y * 20.0f + shift.y, att.z + dir.z * 20.0f + shift.z);
+    const cXyz eye_t(center_t.x - dir.x * 40.0f, center_t.y - dir.y * 40.0f, center_t.z - dir.z * 40.0f);
+    if (s_frame == 0) {
+        ::zm::dev("bow camera: attention ({:.0f},{:.0f},{:.0f}) eye ({:.0f},{:.0f},{:.0f}) feet ({:.0f},{:.0f},{:.0f}) tp eye ({:.0f},{:.0f},{:.0f}) fovy {:.0f}",
+            att.x, att.y, att.z, b->eyePos.x, b->eyePos.y, b->eyePos.z, b->current.pos.x, b->current.pos.y, b->current.pos.z,
+            tpEye.x, tpEye.y, tpEye.z, tpFovy);  // dev
+        s_eye = tpEye;
+        s_center = tpCenter;
+        s_fovy = tpFovy;
+    }
+    if (s_frame < 10) {
+        const f32 t = 1.0f / f32(10 - s_frame);
+        s_eye += (eye_t - s_eye) * t;
+        s_center += (center_t - s_center) * t;
+        s_fovy += (50.0f - s_fovy) * t;
+        s_frame++;
+    } else {
+        s_eye = eye_t;
+        s_center = center_t;
+        s_fovy = 50.0f;
+    }
+    if (s_frame == 10 && b->mpEquipItemModel) {  // dev: where his bow and hand are against the camera
+        MtxP bm = b->mpEquipItemModel->getBaseTRMtx();
+        MtxP lh = b->getLeftHandMatrix();
+        ::zm::dev("bow camera: eye ({:.0f},{:.0f},{:.0f}) bow ({:.0f},{:.0f},{:.0f}) left hand ({:.0f},{:.0f},{:.0f}) dir ({:.2f},{:.2f},{:.2f})",
+            s_eye.x, s_eye.y, s_eye.z, bm[0][3], bm[1][3], bm[2][3], lh[0][3], lh[1][3], lh[2][3], dir.x, dir.y, dir.z);
+        s_frame++;
+    }
+    *eye = s_eye;
+    *center = s_center;
+    *fovy = s_fovy;
+    return true;
+}
 
 ww::daPy_lk_c* ww_body() { return g_body; }
 
@@ -544,12 +605,14 @@ void ww_draw_hd_item(J3DModel* model) {
 }
 
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
+// WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
 
 void ww_body_draw_effects() {
     ww::daPy_lk_c* b = g_body;
     if (!b) return;
-    if (b->mSightPacket.getDrawFlg()) b->mSightPacket.setSight();  // his aiming dot (WW's draw())
+    static const bool s_noSight = std::getenv("ZM_DEV_NOSIGHT") != nullptr;  // dev: render-state checks
+    if (b->mSightPacket.getDrawFlg() && !s_noSight) b->mSightPacket.setSight();  // his aiming dot (WW's draw())
     if (b->mSwBlur.field_0x014 > 0) {
         ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
     }
@@ -589,7 +652,8 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 }
 
 // In first person WW draws nothing of him (checkPlayerNoDraw). Wind Waker HD keeps his hands and his
-// bow in view while he aims it (recorded 2026-10-14, _ref/wwhd_bow): those two models only.
+// bow in view while he aims it (recorded 2026-10-14, _ref/wwhd_bow): those two models only (his whole
+// body from behind the head showed the back of his eyes and hat).
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b || max < 2 || !b->mpEquipItemModel || !b->checkBowItem(b->mEquipItem)) return 0;
