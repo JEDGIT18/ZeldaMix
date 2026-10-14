@@ -25,6 +25,7 @@ J3DModel* ww_body_model();
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
 void ww_body_draw_effects();
 void ww_lab_setup(daAlink_c* alink);
+void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 
 namespace {
 
@@ -85,6 +86,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         ::zm::dev("Link is run by: {}", mode);
         g_lastMode = mode;
     }
+    ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
     if (retval) *static_cast<int*>(retval) = result;
 }
 

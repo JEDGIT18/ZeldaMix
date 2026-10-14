@@ -21,7 +21,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 35;  // v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 36;  // v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -475,7 +475,9 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
     const uint32_t seOff = bv.u32(0x20 + 8 * 5), seSize = bv.u32(0x24 + 8 * 5);
     if (size_t(seOff) + seSize > bdt.size()) throw FormatError("JaiSeq.bdt: bad sound-effect sequence entry");
     write_file((out / "se.bms").string(), Bytes(bdt.begin() + seOff, bdt.begin() + seOff + seSize));
-    // wave systems by header ID (a wave ID's high half): system SE, Link's motion, his voice, footsteps,
+    write_file((out / "JaiSeq.bdt").string(), bdt);  // every sequence: WW's music (battle theme) too
+    // wave systems by header ID (a wave ID's high half): field music (1, the battle theme), system SE,
+    // Link's motion, his voice, footsteps,
     // object SE, character voices, atmosphere
     const View v(aaf);
     size_t pos = 0;
@@ -491,7 +493,7 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
             const uint32_t off = v.u32(pos);
             if (type != 3 || v.u32(off) != 0x57535953 /* WSYS */) continue;
             switch (v.u32(off + 8)) {
-            case 0x80: case 0x81: case 0x82: case 0x83: case 0x84: case 0x87: case 0x8C: break;
+            case 0x01: case 0x80: case 0x81: case 0x82: case 0x83: case 0x84: case 0x87: case 0x8C: break;
             default: continue;
             }
             const size_t winf = off + v.u32(off + 0x10);

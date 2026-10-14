@@ -68,6 +68,7 @@ struct Wave {
 struct SoundData {
     bool tried = false, ok = false;
     std::vector<u8> aaf, seq;
+    std::vector<u8> bdt;                  // every WW sequence (JaiSeq.bdt): music
     std::map<u32, std::vector<u8>> aw;    // wave archive bytes by wave-system ID
     u32 table = 0;                        // sound table (aaf chunk 1)
     std::unordered_map<u32, u32> ibnk;    // instrument bank offset by virtual bank ID
@@ -126,6 +127,7 @@ bool load_data() {
     const std::string dir = hd_cache_dir() + "/sound/";
     d.aaf = read_all(dir + "JaiInit.aaf");
     d.seq = read_all(dir + "se.bms");
+    d.bdt = read_all(dir + "JaiSeq.bdt");
     if (d.aaf.size() < 0x100 || d.seq.size() < 0x100) {
         mods::log::warn("WW sounds: {}JaiInit.aaf / se.bms missing (reconvert)", dir);
         return false;
@@ -329,7 +331,6 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
 
 // ---- the interpreter ----
 
-constexpr f32 kTicksPerSecond = 120.0f * 48.0f / 60.0f;  // the SE sequence's tempo 120, timebase 48
 
 struct Track;
 struct Sound;
@@ -404,7 +405,15 @@ struct Sound {
     f32 animVol = 1.0f, animPitch = 1.0f, animPan = 0.5f;
     u16 prio = 0x7F;
     std::vector<std::unique_ptr<Track>> tracks;
+    // its sequence and clock (the SE sequence runs at tempo 120 x timebase 48; music sets its own)
+    const u8* seq = nullptr;
+    size_t seqSize = 0;
+    f32 tempo = 120.0f, timebase = 48.0f, tickAcc = 0.0f;
+    // music: TP's music volume and a fade (per second toward fadeTarget; stops at 0 when fading out)
+    bool music = false, stopAfterFade = false;
+    f32 fade = 1.0f, fadeTarget = 1.0f, fadeRate = 0.0f;
 };
+f32 g_musicVolume = 1.0f;  // TP's (Dusklight's) music volume, set by the game thread
 
 std::recursive_mutex g_mutex;  // the game thread adds/stops sounds; TP's audio thread runs them
 std::vector<std::unique_ptr<Sound>> g_sounds;
@@ -513,10 +522,11 @@ const u8 kArgs[64][2] = {{0, 0}, {2, 8}, {2, 8}, {1, 2}, {0, 0}, {0, 0}, {1, 0},
 
 struct Reader {
     Track* t;
-    const std::vector<u8>& s;
+    const u8* s;
+    size_t size;
     bool bad = false;
     u8 b() {
-        if (t->pc >= s.size()) {
+        if (t->pc >= size) {
             bad = true;
             return 0xFF;
         }
@@ -555,7 +565,7 @@ f32 track_pan(const Track* t) {
 }
 
 void apply_params(Sound* s, Track* t, JASChannel* ch) {
-    ch->mParams.mVolume = s->infoVol * s->placeVol * s->animVol * track_volume(t);
+    ch->mParams.mVolume = s->infoVol * s->placeVol * s->animVol * track_volume(t) * (s->music ? s->fade * g_musicVolume : 1.0f);
     ch->mParams.mPitch = s->infoPitch * s->animPitch * track_pitch(t);
     ch->mParams.mPan = std::clamp(s->placePan + (s->animPan - 0.5f) + track_pan(t), 0.0f, 1.0f);
 }
@@ -631,7 +641,7 @@ bool command(Reader& r, u8 op, u32 extra) {
             if (fl & 0x40) {
                 const u32 offs = (fl & 0x20) ? read_reg(t, r.b()) : r.t24();
                 const u32 at = offs + (dest & 0xFFFF) * 3;
-                dest = at + 3 <= r.s.size() ? rd24(&r.s[at]) : 0xFFFFFF;
+                dest = at + 3 <= r.size ? rd24(&r.s[at]) : 0xFFFFFF;
             }
         } else {
             dest = r.t24();
@@ -715,6 +725,8 @@ bool command(Reader& r, u8 op, u32 extra) {
     case 0xFB:                      // printf: skip the string and its register list
         while (r.b() != 0 && !r.bad) {}
         break;
+    case 0xFD: t->sound->tempo = f32(a[0]); break;     // tempo and timebase: the sequence clock
+    case 0xFE: t->sound->timebase = f32(a[0]); break;
     case 0xFF: t->alive = false; return true;  // finish
     default: break;  // mixer/filter/vibrato/tempo/interrupt settings: no effect here
     }
@@ -789,7 +801,7 @@ void reg_op(Reader& r, u8 p) {
 
 // Runs a track until it waits (tww TSeqParser::parseSeq).
 void run(Track* t) {
-    Reader r{t, g_data.seq};
+    Reader r{t, t->sound->seq, t->sound->seqSize};
     for (int guard = 0; guard < 4096 && t->alive && !r.bad; guard++) {
         const u8 op = r.b();
         if (op < 0x80) {  // note on (tww cmdNoteOn)
@@ -930,31 +942,36 @@ void stop_sound(Sound* s) {
     }
 }
 
-// TP's audio thread: one tick per 1/96 s of the sequence (port command, every DSP update).
+// TP's audio thread (port command, every DSP update): each sound advances by its own sequence clock
+// (tempo x timebase / 60 ticks a second: the SE sequence 96, the battle theme 300).
 Clock::time_point g_last;
-f32 g_tickAcc = 0.0f;
 
 void audio_update(JASPortArgs*) {
     std::lock_guard lock(g_mutex);
     const Clock::time_point now = Clock::now();
     if (g_last.time_since_epoch().count() == 0) g_last = now;
-    g_tickAcc += std::chrono::duration<f32>(now - g_last).count() * kTicksPerSecond;
+    const f32 dt = std::min(std::chrono::duration<f32>(now - g_last).count(), 0.1f);
     g_last = now;
-    int ticks = std::min(int(g_tickAcc), 8);
-    g_tickAcc -= f32(int(g_tickAcc));
-    for (; ticks > 0; ticks--) {
-        for (auto& sp : g_sounds) {
-            Sound* s = sp.get();
-            if (s->level && !s->stop && now - s->refreshed > std::chrono::milliseconds(150)) s->stop = true;
-            if (s->stop) {
-                stop_sound(s);
-                continue;
-            }
+    for (auto& sp : g_sounds) {
+        Sound* s = sp.get();
+        if (s->level && !s->stop && now - s->refreshed > std::chrono::milliseconds(150)) s->stop = true;
+        if (s->fade != s->fadeTarget) {
+            const f32 step = s->fadeRate * dt;
+            s->fade = s->fade < s->fadeTarget ? std::min(s->fade + step, s->fadeTarget) : std::max(s->fade - step, s->fadeTarget);
+        }
+        if (s->stopAfterFade && s->fade <= 0.0f) s->stop = true;
+        if (s->stop) {
+            stop_sound(s);
+            continue;
+        }
+        s->tickAcc += dt * s->tempo * s->timebase / 60.0f;
+        for (int ticks = std::min(int(s->tickAcc), 32); ticks > 0; ticks--) {
             tick_track(s->tracks.front().get());
+            for (Note& n : g_notes) {
+                if (n.ch && n.owner && n.owner->sound == s && n.releaseIn >= 0 && --n.releaseIn < 0) n.ch->release(0);
+            }
         }
-        for (Note& n : g_notes) {
-            if (n.ch && n.owner && n.releaseIn >= 0 && --n.releaseIn < 0) n.ch->release(0);
-        }
+        s->tickAcc -= f32(int(s->tickAcc));
     }
     for (Note& n : g_notes) {
         if (n.ch && n.owner) apply_params(n.owner->sound, n.owner, n.ch);
@@ -1056,7 +1073,7 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
         int n = 0;
         Sound* oldest = nullptr;
         for (auto& s : g_sounds) {
-            if (!s->stop && ((s->id >> 12) & 0xFF) == cat) {
+            if (!s->stop && !s->music && ((s->id >> 12) & 0xFF) == cat) {
                 n++;
                 if (!oldest) oldest = s.get();
             }
@@ -1074,6 +1091,8 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     s->infoPitch = rdf(info + 8);
     s->prio = u16(0x4000 | std::min<u32>(info[4], 0x7F));
     place(pos, s->placeVol, s->placePan);
+    s->seq = d.seq.data();
+    s->seqSize = d.seq.size();
     Track* root = new_track(s.get(), nullptr, rd24(&d.seq[at]));
     root->ports[4] = u16(offset);
     root->ports[6] = u16(mapinfo);
@@ -1081,6 +1100,58 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     const u32 h = s->handle;
     g_sounds.push_back(std::move(s));
     return h;
+}
+
+// Wind Waker music: sequence `index` of JaiSeq.bdt from its root, fading in over fadeSeconds.
+u32 ww_music_start(int index, f32 fadeSeconds) {
+    if (!load_data()) return 0;
+    const SoundData& d = g_data;
+    if (d.bdt.size() < 0x28 + 8 * size_t(index)) return 0;
+    const u32 off = rd32(&d.bdt[0x20 + 8 * index]), size = rd32(&d.bdt[0x24 + 8 * index]);
+    if (size_t(off) + size > d.bdt.size() || size == 0) return 0;
+    std::lock_guard lock(g_mutex);
+    ensure_running();
+    auto s = std::make_unique<Sound>();
+    s->handle = g_nextHandle++;
+    s->id = 0x80000000u | u32(index);
+    s->music = true;
+    s->prio = 0x407F;
+    s->seq = d.bdt.data() + off;
+    s->seqSize = size;
+    s->fade = fadeSeconds > 0.0f ? 0.0f : 1.0f;
+    s->fadeTarget = 1.0f;
+    s->fadeRate = fadeSeconds > 0.0f ? 1.0f / fadeSeconds : 0.0f;
+    new_track(s.get(), nullptr, 0);
+    const u32 h = s->handle;
+    g_sounds.push_back(std::move(s));
+    ::zm::dev("WW music {} started ({} bytes)", index, size);
+    return h;
+}
+
+void ww_music_stop(u32 handle, f32 fadeSeconds) {
+    std::lock_guard lock(g_mutex);
+    if (Sound* s = find_handle(handle)) {
+        s->fadeTarget = 0.0f;
+        s->fadeRate = fadeSeconds > 0.0f ? s->fade / fadeSeconds : 1000.0f;
+        s->stopAfterFade = true;
+    }
+}
+
+void ww_music_volume(f32 volume) { g_musicVolume = volume; }
+
+// A port of a sound's root track, as the game writes it (JAudio's writePortApp).
+void ww_sound_write_port(u32 handle, int port, u16 value) {
+    std::lock_guard lock(g_mutex);
+    if (Sound* s = find_handle(handle); s && !s->tracks.empty()) s->tracks.front()->ports[port & 0xF] = value;
+}
+
+// A port of one of the root track's children (its own port), 0 if absent.
+u16 ww_sound_read_child_port(u32 handle, int child, int port) {
+    std::lock_guard lock(g_mutex);
+    Sound* s = find_handle(handle);
+    if (!s || s->tracks.empty()) return 0;
+    const Track* c = s->tracks.front()->children[child & 0xF];
+    return c ? c->ports[port & 0xF] : 0;
 }
 
 void ww_se_stop(u32 handle) {
