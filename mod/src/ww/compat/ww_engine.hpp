@@ -112,8 +112,13 @@ inline void dComIfGp_particle_setStripes(u16 particleID, const cXyz* pos, const 
 template <class... A>
 inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(A&&...) { return NULL; }
 inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) { dPa_control_c::forceDeleteEmitter(emitter); }
-// WW's ground-attribute effect table and kankyo checks: none in TP (TP's footstep dust is used instead).
-inline s32 dComIfGp_particle_checkAtrCodeEffect(int) { return -1; }
+// WW's ground-attribute effect table (dPa_control_c::checkAtrCodeEffect: water splash, grass, else
+// toon smoke) for setFootEffect: his roll's smoke trail, landing and grass/water steps (footstep dust
+// on plain ground stays TP's, foot_dust in ww_body.inc; WW's setFootEffect makes none there).
+inline s32 dComIfGp_particle_checkAtrCodeEffect(int code) {
+    dPa_control_c* pc = ww_particle_control();
+    return pc ? pc->checkAtrCodeEffect(code) : -1;
+}
 inline BOOL dKyr_player_overhead_bg_chk() { return FALSE; }
 
 // ---- audio -> ww/sound.cpp (Wind Waker's own sounds, played natively) ----
