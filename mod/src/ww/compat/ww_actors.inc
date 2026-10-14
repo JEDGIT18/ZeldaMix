@@ -86,7 +86,13 @@ bool zm_actor_delete(fopAc_ac_c* actor) {
 void zm_actors_execute() {
     for (HostedActor& h : g_hosted) {
         if (!h.actor || h.deleting) continue;
-        if (h.name == fpcNm_BOOMERANG_e) daBoomerang_Execute((daBoomerang_c*)h.actor);
+        if (h.name == fpcNm_BOOMERANG_e) {
+            daBoomerang_c* b = (daBoomerang_c*)h.actor;
+            // What fopAc_Execute does before every TP actor's execute: his boomerang's collider runs from
+            // its old position to its current one; a stale old position made it a line back to the throw.
+            b->old = b->current;
+            daBoomerang_Execute(b);
+        }
     }
     for (HostedActor& h : g_hosted) {
         if (h.actor && h.deleting) {
