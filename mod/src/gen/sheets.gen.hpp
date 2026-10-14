@@ -62,7 +62,7 @@ inline constexpr HandoffsRow kHandoffs_wolf{"wolf", "transform to wolf (Midna / 
 inline constexpr HandoffsRow kHandoffs_horse{"horse", "mount Epona", "tp_horse", "riding, horseback combat", "dismounted and proc is PROC_WAIT", "TP Link on Epona", "planned"};
 inline constexpr HandoffsRow kHandoffs_event{"event", "an event involving Link starts (talk, door, chest, cutscene)", "tp_event", "the whole event", "dComIfGp_event_runCheck() false", "TP Link (later stage: HD Link posed from TP's animation)", "planned"};
 inline constexpr HandoffsRow kHandoffs_tp_items{"tp_items", "use of a TP-only item: clawshot, spinner, ball and chain, iron boots, lantern, Dominion Rod, fishing rod, slingshot", "tp_items", "the item use until it is put away", "item put away and proc is PROC_WAIT", "TP Link", "planned"};
-inline constexpr HandoffsRow kHandoffs_dead{"dead", "health reaches zero", "alink_execute", "death and game over / fairy revive", "after revive, proc is PROC_WAIT", "TP Link", "planned"};
+inline constexpr HandoffsRow kHandoffs_dead{"dead", "health reaches zero", "alink_execute", "death and game over / fairy revive", "after revive, proc is PROC_WAIT", "TP Link", "built"};
 inline constexpr HandoffsRow kHandoffs_water_tp{"water_tp", "Zora Armor equipped and underwater", "alink_execute", "underwater swimming (WW Link cannot dive)", "out of water", "TP Link", "planned"};
 inline constexpr const HandoffsRow* kHandoffsAll[] = {&kHandoffs_wolf, &kHandoffs_horse, &kHandoffs_event, &kHandoffs_tp_items, &kHandoffs_dead, &kHandoffs_water_tp};
 

@@ -38,6 +38,9 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
     if (dComIfGp_event_runCheck()) return "event";
+    // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
+    // runs death and game over (or a fairy revive, after which WW Link is back)
+    if (dComIfGs_getLife() == 0) return "dead";
     // Lab only: TP Link in the same lab setup, for side-by-side comparisons
     static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
     if (s_tpLink) return "lab: TP Link";

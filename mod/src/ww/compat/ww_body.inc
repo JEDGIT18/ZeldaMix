@@ -215,8 +215,16 @@ void ww_lab_setup(daAlink_c* alink) {
             ::zm::dev("lab enemy: gone (defeated or deleted)");
         }
     }
+    // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
+    static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
+    if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
     if (s_done == fopAcM_GetID(alink)) return;
     s_done = fopAcM_GetID(alink);
+    // ZM_DEV_LIFE=N: start with N quarter hearts (1: the next hit kills, for death and handoff checks)
+    if (const char* dev = std::getenv("ZM_DEV_LIFE"); dev && std::atoi(dev) > 0) {
+        ::dComIfGs_setLife(u16(std::atoi(dev)));
+        ::zm::dev("lab: life set to {}", std::atoi(dev));
+    }
     // A sword and shield (sheets/equipment.json maps them for WW Link). 1 = Ordon Sword and Shield
     // (WW Hero's Sword/Shield), 2 = Light Sword and Hylian Shield (WW full-power Master Sword / Mirror
     // Shield, as in the player's HD save).
