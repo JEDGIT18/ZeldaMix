@@ -168,15 +168,17 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
 
 // Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save. Runs once per daAlink,
 // whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
+fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;  // lab enemy (ZM_DEV_BOKOBLIN)
+int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn);  // bridge.cpp
+
 void ww_lab_setup(daAlink_c* alink) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
-    static fpc_ProcID s_enemy = fpcM_ERROR_PROCESS_ID_e;
-    if (s_enemy != fpcM_ERROR_PROCESS_ID_e) {
+    if (g_labEnemy != fpcM_ERROR_PROCESS_ID_e) {
         // dev: the lab enemy's health and position (damage, knockback), on every change
         static s16 s_health = -1;
         static cXyz s_pos;
         static bool s_gone = false;
-        if (::fopAc_ac_c* e = ::fopAcM_SearchByID(s_enemy)) {
+        if (::fopAc_ac_c* e = ::fopAcM_SearchByID(g_labEnemy)) {
             // ZM_DEV_BOKOBLIN=2: a practice Bokoblin that never dies (health topped up every frame)
             static const bool s_endless = [] { const char* d = std::getenv("ZM_DEV_BOKOBLIN"); return d && *d == '2'; }();
             if (s_endless && e->health > 0 && e->health < 20000) e->health = 30000;
@@ -222,8 +224,8 @@ void ww_lab_setup(daAlink_c* alink) {
         cXyz pos(alink->current.pos.x + 400.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
             alink->current.pos.z + 400.0f * cM_scos(alink->shape_angle.y));
         csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
-        s_enemy = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-        ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(s_enemy), pos.x, pos.y, pos.z);
+        g_labEnemy = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+        ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(g_labEnemy), pos.x, pos.y, pos.z);
     }
 }
 
@@ -300,6 +302,22 @@ bool ww_body_execute(daAlink_c* alink) {
         }
     }
     ww_particles_calc();
+    if (g_labEnemy != fpcM_ERROR_PROCESS_ID_e) {
+        // dev: during swings, the sword colliders vs the lab enemy's action and hurtboxes (missed hits)
+        bool tg = false;
+        const int act = ww_dev_enemy_state(g_labEnemy, &tg);
+        const int at = (g_body->mAtCps[0].ChkAtSet() ? 1 : 0) | (g_body->mAtCps[1].ChkAtSet() ? 2 : 0) |
+            (g_body->mAtCps[2].ChkAtSet() ? 4 : 0) | (g_body->mAtCyl.ChkAtSet() ? 8 : 0);
+        static int s_state = -1;
+        const int state = int(g_body->mCurProc) << 16 | at << 8 | (act & 0x7F) << 1 | (tg ? 1 : 0);
+        if (state != s_state && (at || s_state >> 8 & 0xFF)) {
+            const cXyz* tip = &g_body->mSwordTopPos;
+            const ::fopAc_ac_c* e = ::fopAcM_SearchByID(g_labEnemy);
+            ::zm::dev("swing: proc {} at {:#x} | enemy action {} hurtbox {} dist {:.0f}", int(g_body->mCurProc), at, act,
+                tg ? "on" : "OFF", e ? (e->current.pos - *tip).abs() : -1.0f);
+        }
+        s_state = state;
+    }
     static int s_lastProc = -1;
     static int s_morfLog = 0;
     if (int(g_body->mCurProc) != s_lastProc) {

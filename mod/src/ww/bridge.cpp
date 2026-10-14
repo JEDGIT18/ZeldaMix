@@ -7,6 +7,7 @@
 #include "ww/compat/pre.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_e_oc.h"  // dev: lab Bokoblin state
 
 namespace zm {
 
@@ -25,6 +26,15 @@ void ww_bridge_set(daAlink_c* alink, const void* wwBody) {
 
 // TP Link's sword hit material: daAlink_c::checkLightSwordMtrl turns the Light Sword's hits to light
 // in the Palace of Twilight and near Shadow Insects; WW Link's hits follow the same rule.
+// dev: the lab Bokoblin's action and whether its hurtboxes are on (-1 when it isn't one)
+int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn) {
+    fopAc_ac_c* a = fopAcM_SearchByID(id);
+    if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) return -1;
+    daE_OC_c* e = static_cast<daE_OC_c*>(a);
+    *tgOn = e->mSphs_cc[0].ChkTgSet() || e->mSphs_cc[1].ChkTgSet();
+    return e->getActionMode();
+}
+
 u8 ww_tp_sword_mtrl() {
     if (!g_alink) return dCcD_MTRL_NONE;
     g_alink->checkLightSwordMtrl();
