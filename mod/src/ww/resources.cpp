@@ -52,20 +52,17 @@ JKRExpHeap* heap() {
 }
 
 // Reads a converted file into the registry heap (J3D keeps pointing into it).
+bool anim_file(const std::string& path, std::vector<u8>& out);  // below: from memory once loaded
+
 u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
-    const std::string path = hd_cache_dir() + "/" + rel;
-    std::FILE* f = std::fopen(path.c_str(), "rb");
-    if (!f) return nullptr;
-    std::fseek(f, 0, SEEK_END);
-    const long n = std::ftell(f);
-    std::fseek(f, 0, SEEK_SET);
+    std::vector<u8> file;
+    if (!anim_file(hd_cache_dir() + "/" + rel, file)) return nullptr;
+    const size_t n = file.size();
     u8* buf = static_cast<u8*>(heap()->alloc(u32(n), 32));
-    if (buf && std::fread(buf, 1, size_t(n), f) != size_t(n)) buf = nullptr;
-    std::fclose(f);
-    if (buf) {
-        g_files.push_back(buf);
-        if (sizeOut) *sizeOut = size_t(n);
-    }
+    if (!buf) return nullptr;
+    std::memcpy(buf, file.data(), n);
+    g_files.push_back(buf);
+    if (sizeOut) *sizeOut = n;
     return buf;
 }
 
@@ -103,10 +100,11 @@ T* empty_anim() {
 
 // Converted HD material color animation for a WW name and type ("brk"/"bpk"): HD names them
 // "<name>_<type>" when a model has several kinds, else "<name>".
-// His animation files (bck, sound timings, swing paths, material anims: about 4.5 MB) are read into
-// memory on a background thread when his body is created. WW streamed them from disc on every
-// animation change; a file open on the game thread can block for seconds (a 2.1 s stall at the
-// damage animation, 2026-10-14), so reads come from memory once it is loaded, from disk before.
+// His files (animations, sound timings, swing paths, material anims, item models and textures:
+// about 16 MB) are read into memory on a background thread when his body is created. WW streamed
+// them from disc on every animation change and item; a file open on the game thread can block for
+// seconds on this PC (2.2 s inside NtCreateFile loading the bow model, stall dump 2026-10-14), so
+// reads come from memory once it is loaded, from disk before.
 std::atomic<int> g_animState{0};  // 0 not started, 1 loading, 2 loaded
 std::thread g_animThread;
 std::unordered_map<std::string, std::vector<u8>> g_animFiles;  // full path -> contents
@@ -116,7 +114,7 @@ void load_anim_files(std::string root) {
     const fs::path base = fs::u8path(root);
     size_t bytes = 0;
     const auto t0 = std::chrono::steady_clock::now();
-    for (const char* dir : {"anims", "lkanm_ext", "mat_anims"}) {
+    for (const char* dir : {"anims", "lkanm_ext", "mat_anims", "models", "bti", "link_anims"}) {
         std::error_code ec;
         for (auto it = fs::recursive_directory_iterator(base / dir, ec); !ec && it != fs::recursive_directory_iterator();
              it.increment(ec)) {

@@ -24,6 +24,13 @@ public:
         bg().GetTriPla(p, &s_pla);
         return &s_pla;
     }
+    // WW's by-index lookup: light arrows against Puppet Ganon only (never in TP); unused result
+    cM3dGPla* GetTriPla(int, int) {
+        static cM3dGPla s_pla;
+        return &s_pla;
+    }
+    // WW's polygon group info (0x200: lava, where ice arrows make magma rock): ice arrows only
+    bool ChkGrpInf(const cBgS_PolyInfo&, u32) { return false; }
     bool GetTriPnt(const cBgS_PolyInfo& p, cXyz* a, cXyz* b, cXyz* c) { return bg().GetTriPnt(p, a, b, c); }
     // WW's attribute code is TP's attribute 0 (same encoding: 6 lava, 0xB sand, 0x13 water...).
     int GetAttributeCode(const cBgS_PolyInfo& p) { return bg().GetPolyAtt0(p); }
@@ -237,6 +244,9 @@ bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
 void tp_boomerang_delete(fopAc_ac_c* shell);
 void tp_boomerang_gale(fopAc_ac_c* shell);       // TP's gale while it flies (after the shell follows)
 void tp_boomerang_gale_draw(fopAc_ac_c* shell);  // TP's whirlwind model
+// His arrows are TP's arrow processes running WW's arrows (ww/tp_arrow.cpp)
+fopAc_ac_c* tp_arrow_create(const cXyz* pos, int roomNo);
+void tp_arrow_delete(fopAc_ac_c* shell);
 }  // namespace zm
 namespace ww {
 // To WW's code the player is the WW body (its "am I the player" checks gate the stick and buttons).

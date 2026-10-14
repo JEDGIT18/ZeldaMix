@@ -24,11 +24,13 @@ bool ww_body_execute(daAlink_c* alink);
 void ww_body_follow(daAlink_c* alink);
 J3DModel* ww_body_model();
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
+int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max);
 void ww_body_draw_effects();
 bool ww_body_hidden();
 void ww_lab_setup(daAlink_c* alink);
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
+ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 
 namespace {
 
@@ -108,7 +110,8 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     if (g_wwRanThisFrame && model) {
         J3DModel* extra[8];
         bool update[8], effect[8];
-        const int n = ww_body_hidden() ? 0 : ww_body_draw_list(extra, update, effect, 8);  // first: it sets which hand shapes cl shows
+        const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 8)
+                                        : ww_body_draw_list(extra, update, effect, 8);  // first: it sets which hand shapes cl shows
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
         // here ran WW's old-frame morf counter twice a frame, so animation blends took half as long.
         if (!ww_body_hidden()) g_hdLink.draw_model(link, model, false);  // not in first person (WW's draw)
@@ -134,7 +137,8 @@ ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkDraw>(on_alink_draw_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
     }
-    return install_boomerang_hooks(error);
+    if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) return r;
+    return install_arrow_hooks(error);
 }
 
 }  // namespace zm

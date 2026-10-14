@@ -139,6 +139,17 @@ RULES = [
     (r"^( {28})(prm0|prm1|env) = &(?:fm|nm)_turn_(prm0|prm1|env);(?=\r?$)", r"\1\2 = &n_turn_\3; // [zeldamix] WWHD: one swirl color", "WWHD swirl colors"),
     # TP defines mDoExt_MtxCalcOldFrame; a forward declaration inside namespace ww would hide it.
     (r"^class mDoExt_MtxCalcOldFrame;\s*$", "// [zeldamix] uses TP's mDoExt_MtxCalcOldFrame", "TP has this class"),
+    # Bow (items stage). TP's dComIfGp_getAttention returns a pointer; WW's a reference.
+    (r"dAttention_c& attention = dComIfGp_getAttention\(\);",
+     "dAttention_c& attention = *dComIfGp_getAttention(); // [zeldamix] TP returns a pointer", "TP attention pointer"),
+    # WW's archery minigame NPC (daNpc_So_c, the bow game's rest-arrow count) isn't in TP.
+    (r"\(\(daNpc_So_c\*\)dComIfGp_event_getPt1\(\)\)->getMiniGameRestArrow\(\) > 0",
+     "false /* [zeldamix] WW archery minigame NPC: not in TP */", "WW minigame NPC"),
+    (r"int ret = mSwordAnim\.init\(tmp_modelData, bck, false, J3DFrameCtrl::EMode_LOOP\);",
+     "int ret = mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false); // [zeldamix] TP mDoExt_bckAnm::init",
+     "TP mDoExt_bckAnm init"),
+    # The arrow header forward-declares J3D classes; inside namespace ww they would hide TP's.
+    (r"^class (J3DAnmTextureSRTKey|J3DMaterial);[ \t]*(?=\r?$)", r"// [zeldamix] uses TP's \1", "TP has this class"),
     # Face animations. HD's cl orders its materials differently (seven "ear" materials first): WW's
     # GameCube material numbers for eyeL/eyeR (1, 4) and mouth (0xE) become name checks.
     (r"if \(matID != 1 && matID != 4\) \{", 'if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "eye")) { // [zeldamix] HD cl material order', "HD cl materials"),
@@ -175,6 +186,17 @@ RULES = [
      "mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x37221222); // [zeldamix] HD model: his body's update flags",
      "HD item model"),
     (r"(?<!// )mDoExt_modelUpdateDL\(mpModel\);", "::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit", "HD item model"),
+    # His arrows: HD model lit like his body, as the boomerang
+    (r"^( +)(g_env_light\.(settingTevStruct\(TEV_TYPE_ACTOR, &current\.pos, &tevStr\)|setLightTevColorType\(mpModel, &tevStr\));)",
+     r"\1// \2 // [zeldamix] lit as his body (ww_draw_hd_item)", "HD item model"),
+    (r"mpModel = mDoExt_J3DModel__create\(modelData, 0x00080000, 0x11000022\);",
+     "mpModel = mDoExt_J3DModel__create(modelData, 0x00080000, 0x37221222); // [zeldamix] HD model: his body's update flags",
+     "HD item model"),
+    # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
+    (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
+    # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in
+    (r"static_cast<daArrow_c\*>\(i_this\)->_atHit\(",
+     "static_cast<daArrow_c*>(zm_actor_of_owner(i_this))->_atHit( /* [zeldamix] owner is TP's arrow */", "arrow hit owner"),
     # Item aiming: the GameCube camera's stick turn (ww_engine.hpp zm_calc_subject_angle); TP's camera follows Link.
     (r"bVar1 = dCam_getBody\(\)->CalcSubjectAngle\(&local_16, &local_18\);",
      "bVar1 = zm_calc_subject_angle(this, &local_16, &local_18); // [zeldamix] WW camera's aim turn", "item aiming"),

@@ -3,17 +3,17 @@
  * Item - Arrow
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_arrow.h"
-#include "m_Do/m_Do_mtx.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_item_data.h"
-#include "d/actor/d_a_player.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_pz.h"
-#include "d/d_jnt_hit.h"
-#include "d/d_s_play.h"
-#include "res/Object/Link.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_arrow.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_mtx.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_item_data.h"
+#include "ww/tww/include/d_a_player.h"
+#include "ww/tww/include/d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_pz.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_jnt_hit.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_s_play.h"
+#include "ww/tww/include/Link.h"
 
 s16 daArrow_c::m_count;
 
@@ -23,7 +23,7 @@ const dCcD_SrcCps daArrow_c::m_at_cps_src = {
     // dCcD_SrcGObjInf
     {
         /* Flags             */ 0,
-        /* SrcObjAt  Type    */ AT_TYPE_NORMAL_ARROW,
+        /* SrcObjAt  Type    */ ::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */,
         /* SrcObjAt  Atp     */ 2,
         /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | cCcD_AtSPrm_VsOther_e,
         /* SrcObjTg  Type    */ 0,
@@ -94,7 +94,7 @@ BOOL daArrow_c::_createHeap() {
     J3DModelData* modelData = (J3DModelData*)dComIfG_getObjectRes(m_arc_name, modelFileIndex);
     JUT_ASSERT(190, modelData != NULL);
     
-    mpModel = mDoExt_J3DModel__create(modelData, 0x00080000, 0x11000022);
+    mpModel = mDoExt_J3DModel__create(modelData, 0x00080000, 0x37221222); // [zeldamix] HD model: his body's update flags
     if (!mpModel) {
         return FALSE;
     }
@@ -103,7 +103,7 @@ BOOL daArrow_c::_createHeap() {
 
 /* 800D4648-800D4668       .text atHit_CB__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 static void atHit_CB(fopAc_ac_c* i_this, dCcD_GObjInf* thisObjInf, fopAc_ac_c* hitActor, dCcD_GObjInf* hitObjInf) {
-    static_cast<daArrow_c*>(i_this)->_atHit(thisObjInf, hitActor, hitObjInf);
+    static_cast<daArrow_c*>(zm_actor_of_owner(i_this))->_atHit( /* [zeldamix] owner is TP's arrow */thisObjInf, hitActor, hitObjInf);
 }
 
 /* 800D4668-800D47C0       .text _atHit__9daArrow_cFP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
@@ -139,7 +139,7 @@ void daArrow_c::_atHit(dCcD_GObjInf* thisObjInf, fopAc_ac_c* hitActor, dCcD_GObj
 void daArrow_c::checkCreater() {
     // Check if this arrow was fired by Princess Zelda (during the Ganondorf fight).
     fopAc_ac_c* archer;
-    if (fopAcM_SearchByID(fopAcM_GetLinkId(this), &archer)) {
+    if (::ww::fopAcM_SearchByID(fopAcM_GetLinkId(this), &archer)) {
         if (fpcM_GetName(archer) == fpcNm_PZ_e) {
             mbSetByZelda = true;
         }
@@ -163,7 +163,7 @@ void daArrow_c::setLightEffect() {
             }
         }
     } else {
-        fopAcM_delete(fopAcM_SearchByID(mLightEffPID));
+        ::ww::fopAcM_delete(::ww::fopAcM_SearchByID(mLightEffPID));
         mbHasLightEff = false;
     }
     field_0x682 = mArrowType;
@@ -226,7 +226,7 @@ void daArrow_c::setDrawShapeMaterial() {
     };
     static const ArrowAttackInfo arrow_mat[] = {
         {
-            /* mAtType      */ AT_TYPE_NORMAL_ARROW,
+            /* mAtType      */ ::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */,
             /* mAtp         */ 2,
             /* mTipJointIdx */ ARROW_JNT_TIPNOMAL_e,
         },
@@ -325,7 +325,7 @@ void daArrow_c::ShieldReflect() {
     
     fopAc_ac_c* ganondorf;
     if (fopAcM_SearchByName(fpcNm_GND_e, &ganondorf)) {
-        dAttention_c& attention = dComIfGp_getAttention();
+        dAttention_c& attention = *dComIfGp_getAttention(); // [zeldamix] TP returns a pointer
         if (attention.LockonTruth() && attention.LockonTarget(0) == ganondorf) {
             cXyz ganondorfChestPos = ganondorf->current.pos;
 #if VERSION == VERSION_DEMO
@@ -467,7 +467,7 @@ daArrow_c* daArrow_c::changeArrowType() {
             ret = this;
         } else {
             mArrowType = origArrowType;
-            fopAcM_delete(this);
+            ::ww::fopAcM_delete(this);
             ret = newNockedArrow;
         }
     }
@@ -510,12 +510,12 @@ void daArrow_c::setRoomInfo() {
     f32 groundY = dComIfG_Bgsp()->GroundCross(&mGndChk);
     if (groundY != -G_CM3D_F_INF) {
         roomNo = dComIfG_Bgsp()->GetRoomId(mGndChk);
-        tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mGndChk);
+        tevStr.YukaCol = dComIfG_Bgsp()->GetPolyColor(mGndChk);
     } else {
         roomNo = dComIfGp_roomControl_getStayNo();
     }
     
-    tevStr.mRoomNo = roomNo;
+    tevStr.room_no = roomNo;
     mStts.SetRoomId(roomNo);
     current.roomNo = roomNo;
 }
@@ -525,7 +525,7 @@ void daArrow_c::setKeepMatrix() {
     // Transform the arrow onto its archer's hand.
     if (mbSetByZelda) {
         daPz_c* zelda;
-        fopAcM_SearchByID(fopAcM_GetLinkId(this), (fopAc_ac_c**)&zelda);
+        ::ww::fopAcM_SearchByID(fopAcM_GetLinkId(this), (fopAc_ac_c**)&zelda);
         
         mDoMtx_stack_c::transS(0.7f, -0.07f, -0.2f);
         mDoMtx_stack_c::XYZrotM(0x238E, 0x2CDF, 0x29BE);
@@ -561,7 +561,7 @@ void daArrow_c::setStopActorMatrix() {
         f32 temp = (field_0x604 / 40.0f);
         xRot = 0x400 * temp*temp * cM_ssin(field_0x604 * 0x52FB);
     }
-    fopAc_ac_c* hitActor = fopAcM_SearchByID(mHitActorProcID);
+    fopAc_ac_c* hitActor = ::ww::fopAcM_SearchByID(mHitActorProcID);
     if (!hitActor) {
         return;
     }
@@ -683,7 +683,7 @@ BOOL daArrow_c::procMove() {
                             
                             dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWG_HITA00, &field_0x6a8, &temp10);
                             fopAcM_seStartCurrent(this, JA_SE_OBJ_LIGHT_ARW_EFF, 0);
-                            fopAcM_delete(this);
+                            ::ww::fopAcM_delete(this);
                         } else {
                             hitType = 0; // No hit (pass through)
                         }
@@ -699,7 +699,7 @@ BOOL daArrow_c::procMove() {
                         field_0x618 = temp12;
                         hitType = 2; // Hit a joint
                     } else if (mHitJointIndex == JntHitIdx_DELETE_e) {
-                        fopAcM_delete(this);
+                        ::ww::fopAcM_delete(this);
                         return TRUE;
                     }
                 }
@@ -851,7 +851,7 @@ BOOL daArrow_c::procMove() {
                 speed.y = -100.0f;
             }
             if (field_0x6a8.y > current.pos.y) {
-                fopAcM_delete(this);
+                ::ww::fopAcM_delete(this);
                 return TRUE;
             }
         } else if ((current.pos - field_0x6a8).abs() > 20000.0f) {
@@ -903,7 +903,7 @@ BOOL daArrow_c::procReturn() {
             field_0x69a = true;
         }
     } else if (field_0x69a && speed.y < 0.0f) {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
     }
     
     mDoMtx_stack_c::transS(current.pos);
@@ -918,7 +918,7 @@ BOOL daArrow_c::procStop_BG() {
     speedF = 0.0f;
     
     if (!dComIfG_Bgsp()->ChkPolySafe(mLinChk)) {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
         return TRUE;
     }
     
@@ -930,7 +930,7 @@ BOOL daArrow_c::procStop_BG() {
         shape_angle.y = field_0x6e6.y;
         temp2 = TRUE;
     } else if (field_0x600) {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
         return TRUE;
     }
     
@@ -977,7 +977,7 @@ BOOL daArrow_c::procStop_BG() {
             dComIfGp_setItemArrowNumCount(1);
             fopAcM_createItemForSimpleDemo(&current.pos, dItemNo_ARROW_10_e, -1, NULL, NULL, 0.0f, 0.0f);
             mDoAud_seStart(JA_SE_CONSUMP_ITEM_GET);
-            fopAcM_delete(this);
+            ::ww::fopAcM_delete(this);
             return TRUE;
         }
     }
@@ -995,13 +995,13 @@ BOOL daArrow_c::procStop_BG() {
 BOOL daArrow_c::procStop_Actor() {
     speedF = 0.0f;
     if (field_0x600) {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
         return TRUE;
     }
     
     setBlur();
     
-    if (fopAcM_SearchByID(mHitActorProcID)) {
+    if (::ww::fopAcM_SearchByID(mHitActorProcID)) {
         setStopActorMatrix();
     } else {
         field_0x600 = true;
@@ -1013,7 +1013,7 @@ BOOL daArrow_c::procStop_Actor() {
 /* 800D727C-800D72BC       .text procWater__9daArrow_cFv */
 BOOL daArrow_c::procWater() {
     if (mInWaterTimer <= 0) {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
         return TRUE;
     }
     
@@ -1098,14 +1098,14 @@ BOOL daArrow_c::_execute() {
         if (!mbLinkReflect) {
             if (daPy_getPlayerLinkActorClass()->checkPlayerGuard()) {
                 mAtCps.SetAtSpl(dCcG_At_Spl_UNK0);
-                mAtCps.SetAtType(AT_TYPE_NORMAL_ARROW);
+                mAtCps.SetAtType(::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */);
             } else {
                 mAtCps.SetAtSpl(dCcG_At_Spl_UNKB);
                 mAtCps.SetAtType(AT_TYPE_LIGHT_ARROW);
             }
         } else {
             mAtCps.SetAtSpl(dCcG_At_Spl_UNK0);
-            mAtCps.SetAtType(AT_TYPE_NORMAL_ARROW);
+            mAtCps.SetAtType(::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */);
         }
     }
     
@@ -1185,8 +1185,8 @@ BOOL daArrow_c::_draw() {
         return TRUE;
     }
     
-    g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr);
-    g_env_light.setLightTevColorType(mpModel, &tevStr);
+    // g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+    // g_env_light.setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
     
     if (mArrowType != TYPE_LIGHT) {
         mpTipMat->getShape()->show();
@@ -1198,7 +1198,7 @@ BOOL daArrow_c::_draw() {
     
     mpBtk->setFrame(mBtkFrame);
     dComIfGd_setListP1();
-    mDoExt_modelUpdateDL(mpModel);
+    ::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit
     dComIfGd_setList();
     
     if (mArrowType != TYPE_LIGHT) {

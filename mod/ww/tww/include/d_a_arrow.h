@@ -1,14 +1,14 @@
-#ifndef D_A_ARROW_H
-#define D_A_ARROW_H
+#ifndef WW_D_A_ARROW_H
+#define WW_D_A_ARROW_H
 
-#include "f_op/f_op_actor.h"
-#include "d/d_cc_d.h"
-#include "d/d_bg_s_lin_chk.h"
-#include "d/d_bg_s_gnd_chk.h"
-#include "d/d_particle.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_lin_chk.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_gnd_chk.h"
+#include "ww/tww/include/d_particle.h"
 
-class J3DAnmTextureSRTKey;
-class J3DMaterial;
+// [zeldamix] uses TP's J3DAnmTextureSRTKey
+// [zeldamix] uses TP's J3DMaterial
 
 class daArrow_c : public fopAc_ac_c {
 public:

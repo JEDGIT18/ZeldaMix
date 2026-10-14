@@ -70,7 +70,7 @@ void daPy_lk_c::makeArrow() {
     if ((!checkBowMiniGame() && dComIfGs_getArrowNum() != 0) ||
         (checkBowMiniGame() && dComIfGp_event_getPt1() &&
          fopAcM_GetName(dComIfGp_event_getPt1()) == fpcNm_NPC_SO_e &&
-         ((daNpc_So_c*)dComIfGp_event_getPt1())->getMiniGameRestArrow() > 0))
+         false /* [zeldamix] WW archery minigame NPC: not in TP */))
     {
         fopAc_ac_c* arrow_p = (fopAc_ac_c*)fopAcM_fastCreate(fpcNm_ARROW_e, 0, &current.pos, fopAcM_GetRoomNo(this));
         mActorKeepEquip.setData(arrow_p);
@@ -217,7 +217,7 @@ void daPy_lk_c::setBowModel() {
     J3DAnmTransform* bck = getItemAnimeResource(dRes_INDEX_LKANM_BCK_ARROWRELORDA_e);
     JKRHeap* oldHeap = setItemHeap();
     J3DModelData* tmp_modelData = initModel(&mpEquipItemModel, dRes_INDEX_LINK_BDL_BOW_e, 0x37221222);
-    int ret = mSwordAnim.init(tmp_modelData, bck, false, J3DFrameCtrl::EMode_LOOP);
+    int ret = mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false); // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) {
         JUT_ASSERT(394, FALSE);
     }

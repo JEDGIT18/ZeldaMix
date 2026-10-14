@@ -65,7 +65,7 @@ void daPy_lk_c::setLetterModel() {
         J3DAnmTransform* bck = getItemAnimeResource(dRes_INDEX_LKANM_BCK_GETLETTERA_e);
         JKRHeap* oldHeap = setItemHeap();
         J3DModelData* tmp_modelData = initModel(&mpEquipItemModel, dRes_INDEX_LINK_BDL_LETTER_e, 0x13000022);
-        int ret = mSwordAnim.init(tmp_modelData, bck, false, J3DFrameCtrl::EMode_LOOP);
+        int ret = mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false); // [zeldamix] TP mDoExt_bckAnm::init
         if (!ret) {
             JUT_ASSERT(120, FALSE);
         }

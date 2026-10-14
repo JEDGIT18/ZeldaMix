@@ -121,7 +121,7 @@ void daPy_lk_c::setFanModel() {
     J3DAnmTransform* bck = getItemAnimeResource(dRes_INDEX_LKANM_BCK_USEFANAA_e);
     JKRHeap* oldHeap = setItemHeap();
     J3DModelData* tmp_modelData = initModel(&mpEquipItemModel, dRes_INDEX_LINK_BDL_FAN_e, 0x37221222);
-    int ret = mSwordAnim.init(tmp_modelData, bck, false, J3DFrameCtrl::EMode_LOOP);
+    int ret = mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false); // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) {
         JUT_ASSERT(242, FALSE);
     }
@@ -134,7 +134,7 @@ void daPy_lk_c::setSmallFanModel() {
     J3DAnmTransform* bck = getItemAnimeResource(dRes_INDEX_LKANM_BCK_FANWAIT_e);
     JKRHeap* oldHeap = setItemHeap();
     tmp_modelData = initModel(&mpEquipItemModel, dRes_INDEX_LINK_BDL_FANSMALL_e, 0x37221222);
-    int ret = mSwordAnim.init(tmp_modelData, bck, false, J3DFrameCtrl::EMode_LOOP);
+    int ret = mSwordAnim.init(bck, false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false); // [zeldamix] TP mDoExt_bckAnm::init
     if (!ret) {
         JUT_ASSERT(275, FALSE);
     }

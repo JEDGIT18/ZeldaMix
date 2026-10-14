@@ -1,0 +1,52 @@
+// WW Link's arrows (tww d_a_arrow.cpp, inside namespace ww): what the arrow needs from WW's engine,
+// in TP's terms. Included in player_tu.cpp before the arrow's code.
+#pragma once
+
+constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
+
+// tww's HIO debug registers (REGn_F / REGn_S): zero in a release build
+#define REG0_F(i) 0.0f
+#define REG0_S(i) 0
+#define REG8_F(i) 0.0f
+
+// Elemental arrows (fire/ice/light: magic items stage) tint the scene's light where they land and
+// spawn WW effect actors TP has no profile for (ARROW_LIGHTEFF, ARROW_ICEEFF): inert until then.
+inline void dKy_arrowcol_chg_on(cXyz*, int) {}
+inline fpc_ProcID fopAcM_createChild(s16, fpc_ProcID, u32, cXyz*, int, csXyz*) { return fpcM_ERROR_PROCESS_ID_e; }
+
+// WW's bow slot item says which arrows he owns (Hero's Bow, + Fire & Ice, + Light): TP has no magic
+// arrows, so the plain Hero's Bow until the magic items stage gives them.
+inline u8 dComIfGs_getItem(int wwSlot) { return wwSlot == dInvSlot_BOW_e ? u8(dItemNo_BOW_e) : u8(dItemNo_NONE_e); }
+
+// Princess Zelda's light arrows (Ganondorf fight) only: she never shoots WW arrows in TP.
+struct daPz_c : fopAc_ac_c {
+    MtxP getRightHandMatrix() { return nullptr; }
+};
+
+// WW sticks arrows into an enemy's bones through its joint-hit list (JntHit_c). TP's enemies carry
+// the same kind of data as dJntCol_c (fopAcM_GetJntCol), which TP's own arrows use: this gives WW's
+// interface over it. Both keep the hit as a joint-local offset; WW's is an angle, TP's a direction,
+// turned into WW's angle here with the convention WW's arrow model uses (forward = ZXYrot(x, y) * +Z,
+// x = atan2(-y, xz): cXyz::atan2sY_XZ), so WW's setStopActorMatrix places the arrow unchanged.
+struct JntHit_c {
+    ::dJntCol_c* mCol = nullptr;
+    J3DModel* getModel() { return mCol->mModel; }
+    // Joint number, or WW's codes, which TP kept: -1 JntHitIdx_NONE_e (pass through), -3
+    // JntHitIdx_DELETE_e (the arrow ends at the hit); TP adds -2, a shield joint.
+    int searchJntHitPosAngleOffset(cXyz* hitPos, csXyz* angle, cXyz* offsetPos, csXyz* offsetAngle) {
+        if (!mCol) return JntHitIdx_DELETE_e;  // no joint data: TP's arrow ends at the hit (Bokoblins)
+        cXyz dir;
+        const int r = mCol->getArrowOffsetPosAndAngle(hitPos, angle, offsetPos, &dir);
+        if (r >= 0) {
+            offsetAngle->set(dir.atan2sY_XZ(), dir.atan2sX_Z(), 0);
+        }
+        return r;
+    }
+};
+// Every actor answers: WW's enemies all have joint data, TP's don't (Bokoblins have none), and TP's
+// arrow ends at the hit on those (TP d_a_arrow.cpp procMove) where WW's would fly through.
+inline JntHit_c* fopAcM_GetJntHit(fopAc_ac_c* actor) {
+    static JntHit_c s_hit;
+    s_hit.mCol = ::fopAcM_GetJntCol(actor);
+    return &s_hit;
+}

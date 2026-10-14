@@ -2724,6 +2724,15 @@ enum dCcG_AtSPrm_e {
      dCcG_AtSPrm_NoMass_e           = 1 << 3,
 };
 
+// needs: dCcG_TgSPrm_NoHitMark_e
+// from include/d/d_cc_d.h
+enum dCcG_TgSPrm_e {
+     dCcG_TgSPrm_Shield_e           = 1 << 0,
+     dCcG_TgSPrm_NoConHit_e         = 1 << 1,
+     dCcG_TgSPrm_NoHitMark_e        = 1 << 2,
+     dCcG_TgSPrm_ShieldFrontRange_e = 1 << 3,
+};
+
 // needs: dCcG_SE_METAL
 // needs: dCcG_SE_UNK1
 // needs: dCcG_SE_UNK2
@@ -2933,6 +2942,46 @@ enum dCamera__AttentionStatus {
     
     dCamAttnStts_00001000_e = 0x00001000, 
     dCamAttnStts_00002000_e = 0x00002000,
+};
+
+// needs: dInvSlot_BOW_e
+// from include/d/d_com_inf_game.h
+enum dInventorySlot_e {
+    dInvSlot_ItemFirst_e = 0,
+    dInvSlot_TELESCOPE_e = 0,
+    dInvSlot_SAIL_e = 1,
+    dInvSlot_WIND_WAKER_e = 2,
+    dInvSlot_GRAPPLING_HOOK_e = 3,
+    dInvSlot_SPOILS_BAG_e = 4,
+    dInvSlot_BOOMERANG_e = 5,
+    dInvSlot_DEKU_LEAF_e = 6,
+    dInvSlot_TINGLE_TUNER_e = 7,
+    dInvSlot_CAMERA_e = 8,
+    dInvSlot_IRON_BOOTS_e = 9,
+    dInvSlot_MAGIC_ARMOR_e = 10,
+    dInvSlot_BAIT_BAG_e = 11,
+    dInvSlot_BOW_e = 12,
+    dInvSlot_BOMB_e = 13,
+    dInvSlot_BOTTLE0_e = 14,
+    dInvSlot_BOTTLE1_e = 15,
+    dInvSlot_BOTTLE2_e = 16,
+    dInvSlot_BOTTLE3_e = 17,
+    dInvSlot_BOTTLE_COUNT_e = dInvSlot_BOTTLE3_e + 1 - dInvSlot_BOTTLE0_e,
+    dInvSlot_DELIVERY_BAG_e = 18,
+    dInvSlot_HOOKSHOT_e = 19,
+    dInvSlot_SKULL_HAMMER_e = 20,
+    dInvSlot_ItemLast_e = 21,
+
+    dInvSlot_BeastFirst_e = 24, 
+    dInvSlot_BeastLast_e = 32,
+
+    dInvSlot_BaitFirst_e = 36, 
+    dInvSlot_BaitLast_e = 44,
+
+    dInvSlot_ReserveFirst_e = 48,
+    dInvSlot_ReserveLast_e = 56,
+
+    dInvSlot_NONE_e = 0xFF,
 };
 
 // needs: dItemBtn_X_e
@@ -3360,6 +3409,13 @@ enum ItemTable {
      dItemNo_COLLECT_MAP_02_e,
      dItemNo_COLLECT_MAP_01_e,
      dItemNo_NONE_e,
+};
+
+// needs: JntHitIdx_DELETE_e
+// from include/d/d_jnt_hit.h
+enum {
+    JntHitIdx_DELETE_e = -3, 
+    JntHitIdx_NONE_e = -1,
 };
 
 // needs: TEV_TYPE_PLAYER

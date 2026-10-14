@@ -59,10 +59,13 @@ bool g_bodyFailed = false;
 fpc_ProcID g_owner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink_c the body belongs to
 
 // While he aims an item, TP's item-aim camera is centred on his eye moved per sheets/items.json
-// (aim_cam_*), framing him as Wind Waker HD does; otherwise it is his eye.
+// (aim_cam_*), framing him as Wind Waker HD does (boomerang over the shoulder, bow first person with
+// the bow in view); otherwise it is his eye.
 cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
-    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e) return b->eyePos;
-    const auto& row = ::ww::zm::sheets::kItems_boomerang;  // (generated inside namespace ww)
+    // (rows generated inside namespace ww)
+    const bool bow = b->mCurProc == ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e;
+    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e && !bow) return b->eyePos;
+    const auto& row = bow ? ::ww::zm::sheets::kItems_bow : ::ww::zm::sheets::kItems_boomerang;
     const s16 yaw = b->shape_angle.y;
     const f32 s = cM_ssin(yaw), c = cM_scos(yaw);
     // local +x is his left (facing +z)
@@ -583,6 +586,19 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
         add(b->mpSwordTipStabModel, true, true);
     }
     return n;
+}
+
+// In first person WW draws nothing of him (checkPlayerNoDraw). Wind Waker HD keeps his hands and his
+// bow in view while he aims it (recorded 2026-10-14, _ref/wwhd_bow): those two models only.
+int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max) {
+    ww::daPy_lk_c* b = g_body;
+    if (!b || max < 2 || !b->mpEquipItemModel || !b->checkBowItem(b->mEquipItem)) return 0;
+    b->setDrawHandModel();
+    update[0] = update[1] = false;
+    effect[0] = effect[1] = false;
+    out[0] = b->mpHandsModel;
+    out[1] = b->mpEquipItemModel;
+    return 2;
 }
 
 // The body is not a TP process: its scene state (collision, events, resources) went away with
