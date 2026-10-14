@@ -226,8 +226,13 @@ void ww_dev_enemy_passive(fpc_ProcID id);           // bridge.cpp
 void dev_stall_begin();                              // devstall.cpp
 void dev_stall_end();
 
+void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner);
+
 void ww_lab_setup(daAlink_c* alink) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
+    // ZM_DEV_TPLINK=1 (TP's own code runs Link, for reference): the lab enemies spawn in front of TP Link
+    static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    if (s_tpLink) ww_lab_enemy(alink, fopAcM_GetID(alink));
     if (g_labEnemy != fpcM_ERROR_PROCESS_ID_e) {
         // dev: the lab enemy's health and position (damage, knockback), on every change
         static s16 s_health = -1;
@@ -300,6 +305,15 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGp_setSelectItem(SELECT_ITEM_X);
         ::zm::dev("lab: Gale Boomerang on X");
     }
+    // ZM_DEV_ITEM=bow: TP's Hero's Bow on X with a full quiver (30 arrows)
+    if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "bow") == 0) {
+        ::dComIfGs_setItem(SLOT_4, ::dItemNo_BOW_e);
+        ::dComIfGs_setArrowMax(30);
+        ::dComIfGs_setArrowNum(30);
+        ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_4);
+        ::dComIfGp_setSelectItem(SELECT_ITEM_X);
+        ::zm::dev("lab: Hero's Bow on X, 30 arrows");
+    }
     // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
     // Link, a Z-target for practising sword combos.
     if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
@@ -316,10 +330,10 @@ void ww_lab_setup(daAlink_c* alink) {
 // once his body runs, in front of where it faces (TP Link's facing at the end of the scene's start
 // event can differ). ZM_DEV_BOKOBLIN_N=2..5: that many in an arc in front of him (multi lock-on);
 // the middle one is the traced one.
-void ww_lab_enemy(const fopAc_ac_c* link) {
+void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
-    if (s_done == g_owner) return;
-    s_done = g_owner;
+    if (s_done == owner) return;
+    s_done = owner;
     if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2' || *dev == '3')) {
         const char* nv = std::getenv("ZM_DEV_BOKOBLIN_N");
         const int n = std::clamp(nv ? std::atoi(nv) : 1, 1, 5);
@@ -434,7 +448,7 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     g_body->execute();
     dev_stall_end();
-    ww_lab_enemy(g_body);  // lab only (ZM_DEV_BOKOBLIN)
+    ww_lab_enemy(g_body, g_owner);  // lab only (ZM_DEV_BOKOBLIN)
     const double execMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tExec).count();
     if (execMs > 15.0) ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", execMs, int(g_body->mCurProc));
     ww::zm_actors_execute();  // his item actors (boomerang), after him as TP runs actors

@@ -84,6 +84,11 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (!g_wwRanThisFrame) {
         result = AlinkExecute::g_orig(link);
         ww_body_follow(link);
+        static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
+        if (link->mProcID != s_tpProc) {
+            ::zm::dev("TP Link proc {:#x} -> {:#x} ({})", s_tpProc, int(link->mProcID), why ? why : "");
+            s_tpProc = link->mProcID;
+        }
     }
     const char* mode = g_wwRanThisFrame ? "WW Link" : (why ? why : "handoff");
     if (std::strcmp(mode, g_lastMode) != 0) {
