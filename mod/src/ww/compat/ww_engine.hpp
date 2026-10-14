@@ -175,21 +175,34 @@ inline u32 zm_withheld_status(int word) {
     }
     return mask;
 }
+// TP's flags standing in for withheld WW flags among f
+inline u32 zm_tp_stand_in_status(int word, u32 f) {
+    u32 tp = 0;
+    for (const auto* row : zm::sheets::kPlayer_statusAll) {
+        if (row->word_enum == word && (f & u32(row->ww_flag_enum))) tp |= u32(row->tp_flag_enum);
+    }
+    return tp;
+}
 inline void dComIfGp_setPlayerStatus0(int p, u32 f) {
     g_zm_ww_status[0] |= f;
-    ::dComIfGp_setPlayerStatus0(p, f & ~zm_withheld_status(0));
+    ::dComIfGp_setPlayerStatus0(p, (f & ~zm_withheld_status(0)) | zm_tp_stand_in_status(0, f));
 }
 inline void dComIfGp_setPlayerStatus1(int p, u32 f) {
     g_zm_ww_status[1] |= f;
-    ::dComIfGp_setPlayerStatus1(p, f & ~zm_withheld_status(1));
+    ::dComIfGp_setPlayerStatus1(p, (f & ~zm_withheld_status(1)) | zm_tp_stand_in_status(1, f));
 }
 inline void dComIfGp_clearPlayerStatus0(int p, u32 f) {
     g_zm_ww_status[0] &= ~f;
-    ::dComIfGp_clearPlayerStatus0(p, f & ~zm_withheld_status(0));
+    ::dComIfGp_clearPlayerStatus0(p, (f & ~zm_withheld_status(0)) | zm_tp_stand_in_status(0, f));
 }
 inline void dComIfGp_clearPlayerStatus1(int p, u32 f) {
     g_zm_ww_status[1] &= ~f;
-    ::dComIfGp_clearPlayerStatus1(p, f & ~zm_withheld_status(1));
+    ::dComIfGp_clearPlayerStatus1(p, (f & ~zm_withheld_status(1)) | zm_tp_stand_in_status(1, f));
+}
+// The camera's attention status as WW reads it: WW's "first person reached" (dCamAttnStts_SUBJECT,
+// which hides him: checkPlayerNoDraw) is TP's 0x20 (daAlink_c::draw hides TP Link on it).
+inline u32 dComIfGp_checkCameraAttentionStatus(int i, u32 f) {
+    return ::dComIfGp_checkCameraAttentionStatus(i, (f & ~0x2u) | ((f & 0x2u) ? 0x20u : 0u));
 }
 inline u32 dComIfGp_checkPlayerStatus0(int, u32 f) { return g_zm_ww_status[0] & f; }
 inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) { return g_zm_ww_status[1] & f; }
@@ -214,6 +227,7 @@ fopAc_ac_c* ww_tp_actor(const void* actor);  // WW body -> daAlink_c; any other 
 u8 ww_tp_sword_mtrl();  // TP's sword hit material for TP's equipped sword (Light Sword: light where TP's is)
 u8 ww_hit_se_from_tp(u8 tpSe);  // TP hit-sound type -> WW's (sheets/hit_sounds.json)
 int ww_at_spl_from_tp(int tpSpl);  // TP attack class -> WW's (sheets/attack_classes.json)
+void ww_draw_hd_item(J3DModel* model);  // one of his HD item models, lit like his body (ww_body.inc)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 }  // namespace zm
@@ -273,9 +287,10 @@ inline void dComIfGp_setMetronomeOn() {}
 inline u8 dComIfGp_getScopeType() { return 0; }
 inline u8 dComIfGp_getScopeMesgStatus() { return 0; }
 // Which buttons WW's player may use, set by WW's HUD from its icons (d_meter.cpp: 1 A, 2 B sword,
-// 4/8/0x20 X/Y/Z items). TP's HUD keeps no such mask: A and B in normal play, none during events;
-// the item buttons arrive with the items stage.
-inline u8 dComIfGp_getButtonActionMode() { return ::dComIfGp_event_runCheck() ? 0 : 0x03; }
+// 4/8/0x20 X/Y/Z items). TP's HUD keeps no such mask: A, B and the X/Y items in normal play, none
+// during events. TP has no Z item (its Z calls Midna); X/Y holding a TP item WW Link doesn't have read
+// as empty (dComIfGp_getSelectItem below).
+inline u8 dComIfGp_getButtonActionMode() { return ::dComIfGp_event_runCheck() ? 0 : 0x0F; }
 inline fopAc_ac_c* dComIfGp_getAgb() { return nullptr; }  // Tingle Tuner: none
 struct ww_detect_c {
     template <class... A> BOOL chk_quake(A&&...) { return FALSE; }
@@ -296,6 +311,10 @@ inline void dComIfGd_setListP0() { ::dComIfGd_setList(); }
 inline void dComIfGd_setListP1() { ::dComIfGd_setList(); }
 inline J3DDrawBuffer* dComIfGd_getXluList() { return ::dComIfGd_getXluListBG(); }
 template <class... A> inline int dComIfGd_setSimpleShadow2(A&&...) { return 0; }
+// WW's has defaults for angle, depth scale and texture; TP's takes them all
+inline int dComIfGd_setSimpleShadow(cXyz* pos, f32 groundY, f32 scaleXZ, cXyz* floorNrm, s16 angle = 0, f32 scaleZ = 1.0f) {
+    return ::dComIfGd_setSimpleShadow(pos, groundY, scaleXZ, floorNrm, angle, scaleZ, dDlst_shadowControl_c::getSimpleTex());
+}
 
 // GX blend names (WW spelling)
 #define GX_BL_SRC_ALPHA GX_BL_SRCALPHA
@@ -307,13 +326,46 @@ struct mDoExt_onCupOffAupPacket { void entryOpa() {} };
 struct ww_ripple_cb_c {};
 struct mDoExt_offCupOnAupPacket { void entryOpa() {} };
 typedef int cPhs_State;
-template <class... A> inline void* fopAcM_fastCreate(s16, A&&...) { return nullptr; }  // WW rope etc: items stage
+// WW Link's item actors (his boomerang...) aren't TP processes: ww/compat/ww_actors.inc hosts them,
+// and WW code finds and deletes them through these (other actors go to TP as before).
+fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos);
+fopAc_ac_c* zm_actor_find(fpc_ProcID id);
+bool zm_actor_delete(fopAc_ac_c* actor);
+template <class... A> inline void* fopAcM_fastCreate(s16 name, u32 param, cXyz* pos, A&&...) {
+    return zm_actor_create(name, param, pos);
+}
+inline fopAc_ac_c* fopAcM_SearchByID(fpc_ProcID id) {
+    if (fopAc_ac_c* a = zm_actor_find(id)) return a;
+    return ::fopAcM_SearchByID(id);
+}
+inline s32 fopAcM_SearchByID(fpc_ProcID id, fopAc_ac_c** out) {
+    if (fopAc_ac_c* a = zm_actor_find(id)) {
+        *out = a;
+        return 1;
+    }
+    return ::fopAcM_SearchByID(id, out);
+}
+inline s32 fopAcM_delete(fopAc_ac_c* actor) { return zm_actor_delete(actor) ? 1 : ::fopAcM_delete(actor); }
 }  // namespace ww
 namespace zm {
 int ww_msg_status(const void* msg);
 }  // namespace zm
 namespace ww {
 inline void dComIfGp_att_ChangeOwner() {}  // partner control switching (Medli/Makar): none in TP
+
+// ---- item slots: the TP item in X/Y as WW Link's code sees it (sheets/items.json) ----
+#include "gen/sheet_items.gen.hpp"
+// Slots 0/1 are X/Y in both games; TP has no Z item slot. Only finished items (rows not "planned") map.
+inline u8 dComIfGp_getSelectItem(int btn) {
+    if (btn != 0 && btn != 1) return 0xFF;  // dItemNo_NONE
+    const u8 tpItem = ::dComIfGp_getSelectItem(btn);
+    for (const auto* row : zm::sheets::kItemsAll) {
+        if (row->tp_item_enum != ::dItemNo_NONE_e && row->tp_item_enum == tpItem && row->status[0] != 'p') {
+            return u8(row->ww_item_enum);
+        }
+    }
+    return 0xFF;
+}
 
 // ---- equipment: TP's equipped sword/shield -> WW Link's own (sheets/equipment.json) ----
 #include "gen/sheet_equipment.gen.hpp"

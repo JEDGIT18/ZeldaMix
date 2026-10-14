@@ -612,7 +612,7 @@ BOOL daPy_lk_c::procTactPlay() {
             }
 
             if (mTactZevPartnerId != fpcM_ERROR_PROCESS_ID_e && mTactZevMelodyNum == mProcVar6.mTactPlayMelodyNum) {
-                tactZevPartner = fopAcM_SearchByID(mTactZevPartnerId);
+                tactZevPartner = ::ww::fopAcM_SearchByID(mTactZevPartnerId);
             }
 
             if (mProcVar7.m3574 == 0) {
@@ -690,7 +690,7 @@ BOOL daPy_lk_c::procTactPlayEnd_init(int i_melodyNum) {
 
     if (i_melodyNum == -1) {
         dCam_getBody()->EndEventCamera(fopAcM_GetID(this));
-        fopAcM_orderChangeEvent(this, fopAcM_SearchByID(mTactZevPartnerId), mTactZevEventName, 0, -1);
+        fopAcM_orderChangeEvent(this, ::ww::fopAcM_SearchByID(mTactZevPartnerId), mTactZevEventName, 0, -1);
         mDemo.setSystemDemoType();
     } else if (i_melodyNum == mDoAud_MELODY_WINDS_REQUIEM_e) {
         dCam_getBody()->EndEventCamera(fopAcM_GetID(this));
@@ -773,7 +773,7 @@ BOOL daPy_lk_c::procTactPlayEnd() {
                 dComIfGp_event_reset();
                 endDemoMode();
                 if (ship != NULL) {
-                    fopAcM_delete(ship->getTactWarpID());
+                    ::ww::fopAcM_delete(ship->getTactWarpID());
                     ship->setTactWarpID(fpcM_ERROR_PROCESS_ID_e);
                 }
             } else {

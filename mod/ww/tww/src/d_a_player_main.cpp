@@ -86,7 +86,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/compat/excluded/d_a_player_rope.stub.inc" // [zeldamix] deferred to stage items (grappling hook)
 
-#include "ww/compat/excluded/d_a_player_boomerang.stub.inc" // [zeldamix] deferred to stage items
+#include "ww/tww/src/d_a_player_boomerang.inc"
 
 #include "ww/compat/excluded/d_a_player_bow.stub.inc" // [zeldamix] deferred to stage items
 
@@ -1624,12 +1624,12 @@ void daPy_lk_c::drawShadow() {
             }
             
             if (mActorKeepGrab.getID() != fpcM_ERROR_PROCESS_ID_e) {
-                fopAc_ac_c* grab_actor = fopAcM_SearchByID(mActorKeepGrab.getID());
+                fopAc_ac_c* grab_actor = ::ww::fopAcM_SearchByID(mActorKeepGrab.getID());
                 if (grab_actor != NULL && fopAcM_GetModel(grab_actor) != NULL) {
                     dComIfGd_addRealShadow(mShadowId, fopAcM_GetModel(grab_actor));
                 }
             } else if (mActorKeepEquip.getID() != fpcM_ERROR_PROCESS_ID_e) {
-                fopAc_ac_c* equip_actor = fopAcM_SearchByID(mActorKeepEquip.getID());
+                fopAc_ac_c* equip_actor = ::ww::fopAcM_SearchByID(mActorKeepEquip.getID());
                 if (equip_actor != NULL && fopAcM_GetModel(equip_actor) != NULL) {
                     dComIfGd_addRealShadow(mShadowId, fopAcM_GetModel(equip_actor));
                 }
@@ -2091,7 +2091,7 @@ void daPy_lk_c::setAtnList() {
 /* 8010841C-8010848C       .text setActor__16daPy_actorKeep_cFv */
 void daPy_actorKeep_c::setActor() {
     if (mID != fpcM_ERROR_PROCESS_ID_e) {
-        mActor = fopAcM_SearchByID(mID);
+        mActor = ::ww::fopAcM_SearchByID(mID);
         if (mActor == NULL) {
             mID = fpcM_ERROR_PROCESS_ID_e;
         }
@@ -2129,7 +2129,7 @@ void daPy_lk_c::setActorPointer() {
     
     if (m3630 != fpcM_ERROR_PROCESS_ID_e) {
         fopAc_ac_c* sp8;
-        if (!fopAcM_SearchByID(m3630, &sp8)) {
+        if (!::ww::fopAcM_SearchByID(m3630, &sp8)) {
             m3630 = fpcM_ERROR_PROCESS_ID_e;
         }
     }
@@ -2562,7 +2562,7 @@ void daPy_lk_c::posMove() {
                 current.pos.z += m3644 * cM_scos(m3640);
             }
             if (mWhirlId != fpcM_ERROR_PROCESS_ID_e) {
-                fopAc_ac_c* local_110 = fopAcM_SearchByID(mWhirlId);
+                fopAc_ac_c* local_110 = ::ww::fopAcM_SearchByID(mWhirlId);
                 if (local_110 != NULL) {
                     cXyz sp68 = current.pos - local_110->current.pos;
                     s16 iVar7 = cM_atan2s(sp68.x, sp68.z) + 0x5000;
@@ -3594,7 +3594,7 @@ void daPy_lk_c::deleteEquipItem(BOOL param_1) {
             fopAcM_cancelCarryNow(equip_actor);
         }
     } else if (equip_actor != NULL) {
-        fopAcM_delete(equip_actor);
+        ::ww::fopAcM_delete(equip_actor);
     }
     
     if ((mEquipItem == dItemNo_GRAPPLING_HOOK_e && checkRopeAnime()) ||
@@ -13119,7 +13119,7 @@ BOOL daPy_lk_c::getBokoFlamePos(cXyz* outPos) {
         daBoko_c* boko = (daBoko_c*)mActorKeepEquip.getActor();
         if (boko->getFlameTimer() != 0)
 #else
-        daBoko_c* boko = (daBoko_c*)fopAcM_SearchByID(mActorKeepEquip.getID());
+        daBoko_c* boko = (daBoko_c*)::ww::fopAcM_SearchByID(mActorKeepEquip.getID());
         if (boko && boko->getFlameTimer() != 0)
 #endif
         {

@@ -1,12 +1,12 @@
-#ifndef D_A_BOOMERANG_H
-#define D_A_BOOMERANG_H
+#ifndef WW_D_A_BOOMERANG_H
+#define WW_D_A_BOOMERANG_H
 
-#include "f_op/f_op_actor.h"
-#include "d/d_cc_d.h"
-#include "JSystem/J3DGraphBase/J3DPacket.h"
-#include "d/d_bg_s_lin_chk.h"
-#include "d/d_bg_s_gnd_chk.h"
-#include "d/d_drawlist.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphBase/J3DPacket.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_lin_chk.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_gnd_chk.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_drawlist.h"
 
 #define BOOMERANG_LOCK_MAX 5
 
@@ -44,7 +44,7 @@ public:
     static const s32 ANIM_LENGTH = 26;
     static const s32 HALF_ANIM_LENGTH = ANIM_LENGTH / 2;
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x004 */ Mtx mMtxArr[BOOMERANG_LOCK_MAX];
     /* 0x0F4 */ u8 mFrameArr[BOOMERANG_LOCK_MAX];
     /* 0x0F9 */ u8 mScaleArr[BOOMERANG_LOCK_MAX];

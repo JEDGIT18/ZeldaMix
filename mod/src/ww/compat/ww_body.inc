@@ -255,6 +255,13 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
         ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
+    // ZM_DEV_ITEM=boomerang: TP's Gale Boomerang owned and on X (items stage checks)
+    if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "boomerang") == 0) {
+        ::dComIfGs_setItem(SLOT_0, ::dItemNo_BOOMERANG_e);
+        ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_0);
+        ::dComIfGp_setSelectItem(SELECT_ITEM_X);
+        ::zm::dev("lab: Gale Boomerang on X");
+    }
     // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
     // Link, a Z-target for practising sword combos.
     if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
@@ -342,6 +349,7 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCyl.GetTgHitObj() ? g_body->mCyl.GetTgHitObj()->GetAtAtp() : -1), int(::dComIfGs_getLife()));
     }
     g_body->execute();
+    ww::zm_actors_execute();  // his item actors (boomerang), after him as TP runs actors
     if (static const bool s_smoke = std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr; s_smoke) {
         // dev: the spin's toon smoke every 15 frames, 80 units to his side (smoke draw debugging)
         static int s_tick = 0;
@@ -412,9 +420,21 @@ J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
 // HdLink's). Call before drawing cl: setDrawHandModel hides cl's open hands while the hands model
 // shows the grip WW's code chose.
 // WW draw()'s translucent extras after the models: the sword swing blur (swoosh arc).
+// His item actors' HD models (converted from Wind Waker HD) need HD Link's toon lighting, as his body.
+void ww_draw_hd_item(J3DModel* model) {
+    daAlink_c* link = (daAlink_c*)ww_tp_actor(g_body);
+    if (!link) return;
+    model->calc();  // then drawn as his body's models are (entry only, as WW's entryDL)
+    g_hdLink.draw_model(link, model, false);
+}
+
+// WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
+bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
+
 void ww_body_draw_effects() {
     ww::daPy_lk_c* b = g_body;
     if (!b) return;
+    ww::zm_actors_draw();
     if (b->mSwBlur.field_0x014 > 0) {
         ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
     }
@@ -456,6 +476,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 // The body is not a TP process: its scene state (collision, events, resources) went away with
 // the old scene, so only its memory is released here (tww's playerDelete would touch that state).
 void ww_body_destroy() {
+    ww::zm_actors_destroy();  // his item actors go with him
     if (g_body) {
         ww_particles_clear();  // his emitters hold callbacks inside the body
         if (g_body->heap) mDoExt_destroySolidHeap(g_body->heap);

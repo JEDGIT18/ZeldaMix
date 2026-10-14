@@ -3,17 +3,17 @@
  * Item - Boomerang
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_boomerang.h"
-#include "d/d_camera.h"
-#include "d/d_cc_d.h"
-#include "d/d_material.h"
-#include "d/actor/d_a_player_main.h"
-#include "res/Object/Link.h"
-#include "dolphin/gf/GF.h"
-#include "f_op/f_op_camera.h"
-#include "f_op/f_op_camera_mng.h"
-#include "m_Do/m_Do_lib.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_boomerang.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_camera.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_material.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/Link.h"
+// [zeldamix] engine header, pre-included from TP: "dolphin/gf/GF.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera_mng.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_lib.h"
 
 static cXyz l_blur_top(40.0f, 0.0f, 0.0f);
 static cXyz l_blur_root(-40.0f, 0.0f, 0.0f);
@@ -97,7 +97,7 @@ void daBoomerang_blur_c::copyBlur(MtxP mtx, s16 yRot) {
 
 /* 800E101C-800E13A4       .text draw__18daBoomerang_blur_cFv */
 void daBoomerang_blur_c::draw() {
-#include "assets/l_matDL__draw__18daBoomerang_blur_cFv.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_matDL__draw__18daBoomerang_blur_cFv.h"
 
     ALIGN_DECL(32, static GXVtxDescList l_vtxDescList[]) = {
         {GX_VA_POS, GX_DIRECT},
@@ -118,11 +118,11 @@ void daBoomerang_blur_c::draw() {
     GXSetNumIndStages(0);
 #endif
 
-    GXInitTexObj(&texObj, imageData, 16, 4, GX_TF_I4, GX_CLAMP, GX_CLAMP, FALSE);
+    zm_boomerang_blur_texobj(&texObj, imageData); // [zeldamix] HD blur texture
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
 
-    GXCallDisplayList(l_matDL, 0x80);
+    zm_boomerang_blur_material(); // [zeldamix] display list as GX calls
 
     // Light yellow color for the trail.
     static GXColor color0 = {0xFF, 0xFF, 0x7B, 0x96};
@@ -181,8 +181,8 @@ void daBoomerang_blur_c::draw() {
 #endif
 }
 
-#include "assets/l_sightMatDL.h"
-#include "assets/l_sightDL__d_a_boomerang.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_sightMatDL.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_sightDL__d_a_boomerang.h"
 
 /* 800E13A4-800E14F0       .text draw__25daBoomerang_sightPacket_cFv */
 void daBoomerang_sightPacket_c::draw() {
@@ -205,7 +205,7 @@ void daBoomerang_sightPacket_c::draw() {
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
 
-    GXCallDisplayList(l_sightMatDL, 0x60);
+    zm_boomerang_sight_material(); // [zeldamix] display list as GX calls
     GFSetVtxDescv(l_vtxDescList);
     GFSetVtxAttrFmtv(GX_VTXFMT0, l_vtxAttrFmtList);
 
@@ -219,7 +219,7 @@ void daBoomerang_sightPacket_c::draw() {
             GFSetTevColor(GX_TEVREG0, color0);
             GFSetTevColor(GX_TEVREG1, color1);
             GFLoadPosMtxImm(mMtxArr[i], GX_PNMTX0);
-            GXCallDisplayList(l_sightDL, 0x20);
+            zm_boomerang_sight_quad(); // [zeldamix] display list as GX calls
         }
     }
 }
@@ -296,13 +296,13 @@ BOOL daBoomerang_c::draw() {
         return TRUE;
     }
 
-    dKy_getEnvlight().settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr);
-    dKy_getEnvlight().setLightTevColorType(mpModel, &tevStr);
+    // dKy_getEnvlight()->settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+    // dKy_getEnvlight()->setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
 
     if (fopAcM_GetParam(this) == Mode_Wait && daPy_getPlayerLinkActorClass()->checkFreezeState()) {
         dMat_control_c::iceUpdateDL(mpModel, -1, NULL);
     } else {
-        mDoExt_modelUpdateDL(mpModel);
+        ::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit
     }
 
     dComIfGd_setList();
@@ -420,12 +420,12 @@ void daBoomerang_c::setRoomInfo() {
     s32 roomNo;
     if (groundY != -G_CM3D_F_INF) {
         roomNo = dComIfG_Bgsp()->GetRoomId(mGndChk);
-        tevStr.mEnvrIdxOverride = dComIfG_Bgsp()->GetPolyColor(mGndChk);
+        tevStr.YukaCol = dComIfG_Bgsp()->GetPolyColor(mGndChk);
     } else {
         roomNo = dComIfGp_roomControl_getStayNo();
     }
 
-    tevStr.mRoomNo = roomNo;
+    tevStr.room_no = roomNo;
     mStts.SetRoomId(roomNo);
     current.roomNo = roomNo;
 }
@@ -568,7 +568,7 @@ BOOL daBoomerang_c::procMove() {
     static cXyz at_offset; // Never used.
 
     if (mCatchAndDelete) {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
         return TRUE;
     }
 
@@ -710,7 +710,7 @@ BOOL daBoomerang_c::procMove() {
 /* 800E2AF4-800E2BD0       .text execute__13daBoomerang_cFv */
 BOOL daBoomerang_c::execute() {
     for (int i = 0; i < mLockCnt; i++) {
-        mLockActors[i] = fopAcM_SearchByID(mLockActorIDs[i]);
+        mLockActors[i] = ::ww::fopAcM_SearchByID(mLockActorIDs[i]);
     }
 
     if (mProcFunc) {
@@ -747,7 +747,7 @@ BOOL daBoomerang_c::createHeap() {
 
     JUT_ASSERT(VERSION_SELECT(1543, 1539, 1546, 1546), modelData != NULL);
 
-    mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x37220202);
+    mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x37221222); // [zeldamix] HD model: his body's update flags
     if (mpModel == NULL)
         return FALSE;
     return TRUE;

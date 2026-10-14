@@ -52,7 +52,7 @@ BOOL daPy_lk_c::checkGrabBarrelSearch(int param_0) {
         if (mActorKeepGrab.getID() == fpcM_ERROR_PROCESS_ID_e) {
             return false;
         }
-        grab_actor = fopAcM_SearchByID(mActorKeepGrab.getID());
+        grab_actor = ::ww::fopAcM_SearchByID(mActorKeepGrab.getID());
     } else {
         grab_actor = mActorKeepGrab.getActor();
     }

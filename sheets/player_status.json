@@ -1,8 +1,9 @@
 {
   "sheet": "player_status",
-  "about": "Wind Waker player status flags (daPyStts0/1_*) kept away from TP's player status words. TP's player code descends from WW's, so most bits mean the same in both (crawl 0x8000000, sword swing 0x8000, hang 0x100, swim 0x100000) and still reach TP; WW's code always reads its own full copy. A row here withholds a flag whose TP reaction differs from Wind Waker's.",
-  "columns": ["id", "word_enum", "ww_flag_enum", "tp_reaction", "status"],
+  "about": "Wind Waker player status flags (daPyStts0/1_*) kept away from TP's player status words. TP's player code descends from WW's, so most bits mean the same in both (crawl 0x8000000, sword swing 0x8000, hang 0x100, swim 0x100000, first-person look 0x2000) and still reach TP; WW's code always reads its own full copy. A row here withholds a flag whose TP reaction differs from Wind Waker's, and gives TP tp_flag_enum in its place (0 = nothing).",
+  "columns": ["id", "word_enum", "ww_flag_enum", "tp_flag_enum", "tp_reaction", "status"],
   "rows": [
-    {"id": "spin_charge", "word_enum": 0, "ww_flag_enum": "daPyStts0_SPIN_ATTACK_e", "tp_reaction": "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "status": "built"}
+    {"id": "spin_charge", "word_enum": 0, "ww_flag_enum": "daPyStts0_SPIN_ATTACK_e", "tp_flag_enum": "0", "tp_reaction": "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "status": "built"},
+    {"id": "boomerang_aim", "word_enum": 0, "ww_flag_enum": "daPyStts0_BOOMERANG_AIM_e", "tp_flag_enum": "0x2000", "tp_reaction": "TP's camera reads 0x80000 as TP's over-the-shoulder item aim (mode 8, framed for TP Link's height); Wind Waker aims his boomerang in first person, which is TP's first-person look (0x2000, camera mode 4, eye at his eyePos)", "status": "built"}
   ]
 }

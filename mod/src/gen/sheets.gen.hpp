@@ -114,25 +114,6 @@ inline constexpr HooksRow kHooks_tp_items{"tp_items", "src/d/actor/d_a_alink.cpp
 inline constexpr HooksRow kHooks_item_map{"item_map", "include/d/d_item_data.h", "dComIfGs_getSelectItemIndex / item buttons (read in ww setStickData)", "bridge", "maps TP's equipped items to WW item procs (boomerang, bow, hookshot, bombs...)", "planned"};
 inline constexpr const HooksRow* kHooksAll[] = {&kHooks_mod_lifecycle, &kHooks_config_dump_path, &kHooks_alink_create, &kHooks_alink_delete, &kHooks_alink_execute, &kHooks_alink_pos_sync, &kHooks_alink_draw, &kHooks_cc_owner, &kHooks_tp_wolf, &kHooks_tp_horse, &kHooks_tp_event, &kHooks_tp_items, &kHooks_item_map};
 
-struct ItemsRow {
-    const char* id;
-    const char* stage;
-    const char* name;
-    const char* ww_procs;
-    const char* tp_item;
-    const char* model;
-    const char* anim;
-    const char* status;
-};
-
-inline constexpr ItemsRow kItems_boomerang{"boomerang", "items", "Boomerang", "procBoomerangSubject,procBoomerangMove,procBoomerangCatch", "dItemNo_BOOMERANG_e (Gale Boomerang slot)", "boomerang", "boomthrow,boomcatch", "planned"};
-inline constexpr ItemsRow kItems_bow{"bow", "items", "Hero's Bow", "procBowSubject,procBowMove", "dItemNo_BOW_e", "bow,arrow", "arrowshoot,arrowrelord", "planned"};
-inline constexpr ItemsRow kItems_hookshot{"hookshot", "items", "Hookshot", "procHookshotSubject,procHookshotMove,procHookshotFly", "dItemNo_HOOKSHOT_e (Clawshot slot)", "hookshot", "hookshotshoot", "planned"};
-inline constexpr ItemsRow kItems_rope{"rope", "items", "Grappling Hook", "procRopeSubject,procRopeReady,procRopeSwing,procRopeUp,procRopeDown", "none in TP: given with the Clawshot slot's second press", "ropeend", "ropeswing", "planned"};
-inline constexpr ItemsRow kItems_bombs{"bombs", "items", "Bombs", "procGrabReady,procGrabWait,procGrabThrow,procGrabPut", "dItemNo_NORMAL_BOMB_e (bomb bag)", "bomb", "grabp,grabthrow", "planned"};
-inline constexpr ItemsRow kItems_deku_leaf{"deku_leaf", "items", "Deku Leaf (glide and gust)", "procFanSwing,procFanGlide", "none in TP: added after the Gale Boomerang is owned", "fan,fanb", "fanswing,fanglide", "planned"};
-inline constexpr const ItemsRow* kItemsAll[] = {&kItems_boomerang, &kItems_bow, &kItems_hookshot, &kItems_rope, &kItems_bombs, &kItems_deku_leaf};
-
 struct MovesRow {
     const char* id;
     const char* stage;

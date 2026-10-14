@@ -156,6 +156,24 @@ RULES = [
      r"\1cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::zm_tp_sword_atp(atp, int(spl)) : atp); // [zeldamix] TP Link's power\2"
      r"\1if (type == AT_TYPE_SWORD) cps->SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP's light sword rule\2",
      "TP sword damage"),
+    (r"dKy_getEnvlight\(\)\.", "dKy_getEnvlight()->", "TP returns a pointer"),
+    # Hosted actors (ww/compat/ww_actors.inc): WW code deletes and finds actors through ww::
+    # versions; TP's same-signature ones would also be found by argument lookup, so qualify.
+    (r"(?<![:\w])fopAcM_(delete|SearchByID)\(", r"::ww::fopAcM_\1(", "hosted WW actors"),
+    # His boomerang's HD model is lit like his body (HD Link's toon lighting).
+    (r"^( +)(dKy_getEnvlight\(\)->(settingTevStruct\(TEV_TYPE_ACTOR, &current\.pos, &tevStr\)|setLightTevColorType\(mpModel, &tevStr\));)",
+     r"\1// \2 // [zeldamix] lit as his body (ww_draw_hd_item)", "HD item model"),
+    (r"mpModel = mDoExt_J3DModel__create\(modelData, 0x80000, 0x37220202\);",
+     "mpModel = mDoExt_J3DModel__create(modelData, 0x80000, 0x37221222); // [zeldamix] HD model: his body's update flags",
+     "HD item model"),
+    (r"(?<!// )mDoExt_modelUpdateDL\(mpModel\);", "::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit", "HD item model"),
+    # Boomerang trail and lock-on sight: their material/geometry display lists are extracted from
+    # the game binary by tww (not in the source); rebuilt as GX calls (ww/compat/ww_gx.hpp).
+    (r"GXCallDisplayList\(l_matDL, 0x80\);", "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls", "boomerang trail material"),
+    (r"GXCallDisplayList\(l_sightMatDL, 0x60\);", "zm_boomerang_sight_material(); // [zeldamix] display list as GX calls", "boomerang sight material"),
+    (r"GXCallDisplayList\(l_sightDL, 0x20\);", "zm_boomerang_sight_quad(); // [zeldamix] display list as GX calls", "boomerang sight quad"),
+    (r"GXInitTexObj\(&texObj, imageData, 16, 4, GX_TF_I4, GX_CLAMP, GX_CLAMP, FALSE\);",
+     "zm_boomerang_blur_texobj(&texObj, imageData); // [zeldamix] HD blur texture", "HD blur texture"),
     # Attack classes: a TP attack's spl is TP's numbering (sheets/attack_classes.json).
     (r"(?<!zm_tp_at_spl\()(\b\w+(?:->|\.))GetAtSpl\(\)",
      r"::ww::zm_tp_at_spl(\1GetAtSpl()) /* [zeldamix] TP attack class */",

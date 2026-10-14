@@ -83,7 +83,7 @@ void daPy_lk_c::deleteArrow() {
     fopAc_ac_c* equip_actor = mActorKeepEquip.getActor();
 
     if (equip_actor != NULL && fopAcM_GetName(equip_actor) == fpcNm_ARROW_e) {
-        fopAcM_delete(equip_actor);
+        ::ww::fopAcM_delete(equip_actor);
         mActorKeepEquip.clearData();
     }
 }

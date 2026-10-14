@@ -8,11 +8,13 @@ struct PlayerStatusRow {
     const char* id;
     int word_enum;
     int ww_flag_enum;
+    int tp_flag_enum;
     const char* tp_reaction;
     const char* status;
 };
 
-inline constexpr PlayerStatusRow kPlayer_status_spin_charge{"spin_charge", 0, daPyStts0_SPIN_ATTACK_e, "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "built"};
-inline constexpr const PlayerStatusRow* kPlayer_statusAll[] = {&kPlayer_status_spin_charge};
+inline constexpr PlayerStatusRow kPlayer_status_spin_charge{"spin_charge", 0, daPyStts0_SPIN_ATTACK_e, 0, "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "built"};
+inline constexpr PlayerStatusRow kPlayer_status_boomerang_aim{"boomerang_aim", 0, daPyStts0_BOOMERANG_AIM_e, 0x2000, "TP's camera reads 0x80000 as TP's over-the-shoulder item aim (mode 8, framed for TP Link's height); Wind Waker aims his boomerang in first person, which is TP's first-person look (0x2000, camera mode 4, eye at his eyePos)", "built"};
+inline constexpr const PlayerStatusRow* kPlayer_statusAll[] = {&kPlayer_status_spin_charge, &kPlayer_status_boomerang_aim};
 
 }  // namespace zm::sheets

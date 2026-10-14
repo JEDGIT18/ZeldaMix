@@ -5,6 +5,7 @@
 
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
+#include "JSystem/JKernel/JKRExpHeap.h"  // TP's game heap, for hosted actors
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -24,8 +25,14 @@ namespace ww {
 #include "ww/compat/ww_engine.hpp"
 #include "ww/compat/ww_anim.hpp"
 #include "ww/compat/ww_face.hpp"
+#include "ww/tww/include/d_a_boomerang.h"  // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
+#include "ww/compat/ww_gx.hpp"  // GF calls and rebuilt display lists for his item actors
+#define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
+#include "ww/tww/src/d_a_boomerang.cpp"  // his boomerang actor
+#undef l_at_cps_src
+#include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww
 
