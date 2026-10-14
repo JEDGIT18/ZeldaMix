@@ -1239,9 +1239,9 @@ void daPy_lk_c::setDamageElecEmitter() {
 void daPy_lk_c::setDamageEmitter() {
     dCcD_GObjInf* tgHitGObj = mCyl.GetTgHitGObj();
     if (tgHitGObj != NULL) {
-        if (tgHitGObj->GetAtSpl() == dCcG_At_Spl_UNK3) {
+        if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK3) {
             setDamageCurseEmitter();
-        } else if (tgHitGObj->GetAtSpl() == dCcG_At_Spl_UNKB) {
+        } else if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNKB) {
             setDamageElecEmitter();
         } else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE)) {
             setDamageFlameEmitter();

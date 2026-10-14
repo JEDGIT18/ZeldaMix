@@ -156,6 +156,10 @@ RULES = [
      r"\1cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::zm_tp_sword_atp(atp, int(spl)) : atp); // [zeldamix] TP Link's power\2"
      r"\1if (type == AT_TYPE_SWORD) cps->SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP's light sword rule\2",
      "TP sword damage"),
+    # Attack classes: a TP attack's spl is TP's numbering (sheets/attack_classes.json).
+    (r"(?<!zm_tp_at_spl\()(\b\w+(?:->|\.))GetAtSpl\(\)",
+     r"::ww::zm_tp_at_spl(\1GetAtSpl()) /* [zeldamix] TP attack class */",
+     "TP attack classes"),
     # Guard clang: the attacker's hit-sound type is TP's numbering (sheets/hit_sounds.json).
     (r"u8 hitSe = mCyl\.GetTgHitObjSe\(\);",
      "u8 hitSe = ::zm::ww_hit_se_from_tp(mCyl.GetTgHitObjSe()); // [zeldamix] TP hit sound type",

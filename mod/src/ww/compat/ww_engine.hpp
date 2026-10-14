@@ -213,6 +213,7 @@ namespace zm {
 fopAc_ac_c* ww_tp_actor(const void* actor);  // WW body -> daAlink_c; any other actor unchanged
 u8 ww_tp_sword_mtrl();  // TP's sword hit material for TP's equipped sword (Light Sword: light where TP's is)
 u8 ww_hit_se_from_tp(u8 tpSe);  // TP hit-sound type -> WW's (sheets/hit_sounds.json)
+int ww_at_spl_from_tp(int tpSpl);  // TP attack class -> WW's (sheets/attack_classes.json)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 }  // namespace zm
@@ -332,6 +333,9 @@ inline int zm_tp_sword_atp(int wwAtp, int spl) {
     }
     return wwAtp;
 }
+// A TP attack's class (AT spl) in WW's numbering for his damage code (sheets/attack_classes.json):
+// TP's small hits and guard breakers would otherwise be unguardable to him.
+template <class Spl> inline Spl zm_tp_at_spl(Spl tpSpl) { return Spl(::zm::ww_at_spl_from_tp(int(tpSpl))); }
 // WW slots: 0 sword, 1 shield, 2 bracelet/other
 inline u8 dComIfGs_getSelectEquip(int i_no) {
     if (i_no == 0) return zm_ww_equip(::dComIfGs_getSelectEquipSword());

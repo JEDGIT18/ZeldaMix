@@ -1,0 +1,21 @@
+{
+  "sheet": "attack_classes",
+  "about": "A TP attack's class (its AT collider's spl) as WW Link's damage code reads it. TP (daAlink_c::checkDamageAction): 8 small, 1/6/10/13 large, 2/7/11/14 huge, 9/10/11 break the guard (TP Link is stunned, no damage). WW (daPy_lk_c damage check): 8 and above can't be guarded, 1/6/9 large knockback (procLargeDamage -1, mLaDamage), 2/7/10 huge knockback (-6, mHuDamage), anything else a normal hit. Classes 0-7 mean the same in both. WW has no guard break, so TP's guard breakers are blocked with WW's guard slip (no damage, as TP's guard break) and keep their size when they land. Classes not listed are passed as 0 (normal).",
+  "columns": ["id", "tp_spl", "ww_spl", "tp_meaning", "status"],
+  "rows": [
+    {"id": "normal", "tp_spl": 0, "ww_spl": 0, "tp_meaning": "normal hit", "status": "built"},
+    {"id": "large_1", "tp_spl": 1, "ww_spl": 1, "tp_meaning": "large knockback", "status": "built"},
+    {"id": "huge_2", "tp_spl": 2, "ww_spl": 2, "tp_meaning": "huge knockback", "status": "built"},
+    {"id": "spl_3", "tp_spl": 3, "ww_spl": 3, "tp_meaning": "normal hit (WW: own damage effect)", "status": "built"},
+    {"id": "spl_4", "tp_spl": 4, "ww_spl": 4, "tp_meaning": "normal hit", "status": "built"},
+    {"id": "spl_5", "tp_spl": 5, "ww_spl": 5, "tp_meaning": "normal hit (WW: heavier guard slip)", "status": "built"},
+    {"id": "large_6", "tp_spl": 6, "ww_spl": 6, "tp_meaning": "large knockback", "status": "built"},
+    {"id": "huge_7", "tp_spl": 7, "ww_spl": 7, "tp_meaning": "huge knockback", "status": "built"},
+    {"id": "small", "tp_spl": 8, "ww_spl": 0, "tp_meaning": "small hit, guardable (WW 8 is unguardable)", "status": "built"},
+    {"id": "guard_break", "tp_spl": 9, "ww_spl": 0, "tp_meaning": "breaks the guard", "status": "built"},
+    {"id": "guard_break_large", "tp_spl": 10, "ww_spl": 1, "tp_meaning": "breaks the guard, large knockback", "status": "built"},
+    {"id": "guard_break_huge", "tp_spl": 11, "ww_spl": 2, "tp_meaning": "breaks the guard, huge knockback", "status": "built"},
+    {"id": "large_13", "tp_spl": 13, "ww_spl": 1, "tp_meaning": "large knockback", "status": "built"},
+    {"id": "huge_14", "tp_spl": 14, "ww_spl": 2, "tp_meaning": "huge knockback", "status": "built"}
+  ]
+}

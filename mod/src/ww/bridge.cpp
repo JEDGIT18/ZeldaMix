@@ -10,6 +10,7 @@
 #include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
 #include "gen/sheet_enemy_hit_windows.gen.hpp"
 #include "gen/sheet_hit_sounds.gen.hpp"
+#include "gen/sheets.gen.hpp"
 
 namespace zm {
 
@@ -96,6 +97,14 @@ u8 ww_tp_sword_mtrl() {
 u8 ww_hit_se_from_tp(u8 tpSe) {
     for (const auto* row : sheets::kHit_soundsAll) {
         if (row->tp_se_enum == tpSe) return u8(row->ww_se);
+    }
+    return 0;
+}
+
+// A TP attack's class (AT spl) in WW's numbering for his damage code (sheets/attack_classes.json)
+int ww_at_spl_from_tp(int tpSpl) {
+    for (const auto* row : sheets::kAttack_classesAll) {
+        if (int(row->tp_spl) == tpSpl) return int(row->ww_spl);
     }
     return 0;
 }

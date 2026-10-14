@@ -26,6 +26,30 @@ inline constexpr AssetsRow kAssets_shield_model{"shield_model", "shield", "Hero'
 inline constexpr AssetsRow kAssets_item_models{"item_models", "items", "Boomerang, bow, arrow, hookshot, bomb, Deku Leaf (fan)", "content/Common/Pack/permanent_3d.pack::Link.szs::Link.bfres#FMDL/boomerang,bow,arrow,hookshot,bomb,fan", "FMDL", "conv_fmdl_to_bdl", "held item models", "planned"};
 inline constexpr const AssetsRow* kAssetsAll[] = {&kAssets_link_body, &kAssets_link_hair, &kAssets_link_hands, &kAssets_link_textures, &kAssets_link_anims, &kAssets_link_face_anims, &kAssets_sword_model, &kAssets_shield_model, &kAssets_item_models};
 
+struct AttackClassesRow {
+    const char* id;
+    double tp_spl;
+    double ww_spl;
+    const char* tp_meaning;
+    const char* status;
+};
+
+inline constexpr AttackClassesRow kAttack_classes_normal{"normal", 0.0, 0.0, "normal hit", "built"};
+inline constexpr AttackClassesRow kAttack_classes_large_1{"large_1", 1.0, 1.0, "large knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_huge_2{"huge_2", 2.0, 2.0, "huge knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_spl_3{"spl_3", 3.0, 3.0, "normal hit (WW: own damage effect)", "built"};
+inline constexpr AttackClassesRow kAttack_classes_spl_4{"spl_4", 4.0, 4.0, "normal hit", "built"};
+inline constexpr AttackClassesRow kAttack_classes_spl_5{"spl_5", 5.0, 5.0, "normal hit (WW: heavier guard slip)", "built"};
+inline constexpr AttackClassesRow kAttack_classes_large_6{"large_6", 6.0, 6.0, "large knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_huge_7{"huge_7", 7.0, 7.0, "huge knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_small{"small", 8.0, 0.0, "small hit, guardable (WW 8 is unguardable)", "built"};
+inline constexpr AttackClassesRow kAttack_classes_guard_break{"guard_break", 9.0, 0.0, "breaks the guard", "built"};
+inline constexpr AttackClassesRow kAttack_classes_guard_break_large{"guard_break_large", 10.0, 1.0, "breaks the guard, large knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_guard_break_huge{"guard_break_huge", 11.0, 2.0, "breaks the guard, huge knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_large_13{"large_13", 13.0, 1.0, "large knockback", "built"};
+inline constexpr AttackClassesRow kAttack_classes_huge_14{"huge_14", 14.0, 2.0, "huge knockback", "built"};
+inline constexpr const AttackClassesRow* kAttack_classesAll[] = {&kAttack_classes_normal, &kAttack_classes_large_1, &kAttack_classes_huge_2, &kAttack_classes_spl_3, &kAttack_classes_spl_4, &kAttack_classes_spl_5, &kAttack_classes_large_6, &kAttack_classes_huge_7, &kAttack_classes_small, &kAttack_classes_guard_break, &kAttack_classes_guard_break_large, &kAttack_classes_guard_break_huge, &kAttack_classes_large_13, &kAttack_classes_huge_14};
+
 struct CharacterRow {
     const char* id;
     const char* property;
@@ -145,8 +169,8 @@ inline constexpr MovesRow kMoves_cut_turn{"cut_turn", "sword", "Spin attack", "p
 inline constexpr MovesRow kMoves_jump_cut{"jump_cut", "sword", "Jump attack", "procJumpCut,procJumpCutLand", "A while targeting", "jumpcut", "mCutJump", "{\"cutJump.field_0x1C\":18.0,\"cutJump.field_0x20\":27.0}", "verified"};
 inline constexpr MovesRow kMoves_parry{"parry", "sword", "Parry attacks (jump over / roll behind)", "procCutExA,procCutExB,procCutExMJ,procBtJumpCut,procBtRollCut", "A when the Hurricane-style A prompt flashes", "cutexa,cutexb,btjump,btroll", "mCutExA,mCutExB,mCutExMJ,mBJump,mBRoll", "{\"cutExMJ.field_0x14\":29.0,\"b_roll.field_0x24\":17.0}", "planned"};
 inline constexpr MovesRow kMoves_damage{"damage", "sword", "Get hit / knocked down", "procDamage,procLargeDamage,procLargeDamageUp", "enemy hit", "dama,damb,damfb", "mDam", "{\"from_tww\":\"daPy_HIO_dam_c0::m\"}", "verified"};
-inline constexpr MovesRow kMoves_guard{"guard", "shield", "Shield guard (target + stand)", "checkPlayerGuard (upper-body anim)", "with sword and shield drawn: hold L (lock on) + R (TP GameCube layout)", "atng,atngal,atngar,atngham", "mGuard", "{\"from_tww\":\"daPy_HIO_guard_c0::m\"}", "built"};
-inline constexpr MovesRow kMoves_crouch_defense{"crouch_defense", "shield", "Crouch defense", "procCrouchDefense,procCrouchDefenseSlip,procGuardSlip", "with sword and shield drawn: hold R (no lock-on)", "difence,difencea", "mCrouch", "{\"from_tww\":\"daPy_HIO_crouch_c0::m\"}", "built"};
+inline constexpr MovesRow kMoves_guard{"guard", "shield", "Shield guard (target + stand)", "checkPlayerGuard (upper-body anim)", "with sword and shield drawn: hold L (lock on) + R (TP GameCube layout)", "atng,atngal,atngar,atngham", "mGuard", "{\"from_tww\":\"daPy_HIO_guard_c0::m\"}", "verified"};
+inline constexpr MovesRow kMoves_crouch_defense{"crouch_defense", "shield", "Crouch defense", "procCrouchDefense,procCrouchDefenseSlip,procGuardSlip", "with sword and shield drawn: hold R (no lock-on)", "difence,difencea", "mCrouch", "{\"from_tww\":\"daPy_HIO_crouch_c0::m\"}", "verified"};
 inline constexpr const MovesRow* kMovesAll[] = {&kMoves_wait, &kMoves_free_wait, &kMoves_move, &kMoves_atn_move, &kMoves_turn, &kMoves_front_roll, &kMoves_side_roll, &kMoves_side_step, &kMoves_back_jump, &kMoves_auto_jump, &kMoves_fall, &kMoves_small_jump, &kMoves_crouch, &kMoves_slide, &kMoves_hang, &kMoves_climb, &kMoves_ladder, &kMoves_crawl, &kMoves_swim, &kMoves_cut_combo, &kMoves_cut_turn, &kMoves_jump_cut, &kMoves_parry, &kMoves_damage, &kMoves_guard, &kMoves_crouch_defense};
 
 struct StagesRow {
@@ -161,7 +185,7 @@ inline constexpr StagesRow kStages_handoff{"handoff", 0.0, "TP's own code runs L
 inline constexpr StagesRow kStages_model{"model", 1.0, "HD Wind Waker Link (from the player's WWHD dump) is drawn in Link's place, animated by his own animations", "screenshot in Ordon shows HD Link playing his wait/walk animations", "verified"};
 inline constexpr StagesRow kStages_movement{"movement", 2.0, "tww's player code moves him: walk, run, turn, roll, jump, fall, land, crouch, sidestep, backflip, climb, hang, ladder, crawl, swim", "each move row in moves.json triggered in game and compared with the WWHD reference port", "verified"};
 inline constexpr StagesRow kStages_sword{"sword", 3.0, "his sword moves (combos, directional slashes, thrust, spin and charged spin, jump attack, finishers) play 1:1 with his WW animations, effects and colors, and hit TP enemies", "each sword move row matches the WWHD reference side by side and a Bokoblin takes damage from it", "verified"};
-inline constexpr StagesRow kStages_shield{"shield", 4.0, "his shield guard, crouch defense and guard reactions block TP attacks", "a Bokoblin's attack is blocked while guarding", "planned"};
+inline constexpr StagesRow kStages_shield{"shield", 4.0, "his shield guard, crouch defense and guard reactions block TP attacks", "a Bokoblin's attack is blocked while guarding", "verified"};
 inline constexpr StagesRow kStages_items{"items", 5.0, "his items where TP has a match and no magic is needed: boomerang, bow (normal arrows), hookshot, grappling hook, bombs", "each item row used in game", "planned"};
 inline constexpr StagesRow kStages_magic{"magic", 6.0, "a WW magic meter for WW Link: TP's unused save magic fields (mMaxMagic/mMagic) and its dormant HUD magic meter, a way to refill it in TP (drops or regen), and his magic-gated sword effects (charged spin sparks need magic + spin learned)", "the meter shows and drains/refills in game; the charged spin shows its sparks like the WWHD reference", "planned"};
 inline constexpr StagesRow kStages_magic_items{"magic_items", 7.0, "his items that use magic: Deku Leaf, fire and ice arrows, light arrows, Magic Armor, Hurricane Spin", "each spends magic and plays like the WWHD reference side by side", "planned"};
@@ -189,7 +213,7 @@ inline constexpr SystemsRow kSystems_climb_procs{"climb_procs", "movement", "Led
 inline constexpr SystemsRow kSystems_swim_procs{"swim_procs", "movement", "Swimming", "src/d/actor/d_a_player_swim.inc", "procSwimWait, procSwimMove, procSwimUp", "[\"alink_execute\"]", "planned"};
 inline constexpr SystemsRow kSystems_sword_procs{"sword_procs", "sword", "Sword combos, spin attack, jump attack, parry attacks", "src/d/actor/d_a_player_sword.inc, d_a_player_battle.inc", "procCutA/F/R/L/EA/EB/Kesa/Turn/TurnCharge/Roll/ExA/ExB/ExMJ, procJumpCut, procBtJumpCut, procBtRollCut, procBtVerticalJumpCut", "[\"alink_execute\",\"cc_owner\"]", "built"};
 inline constexpr SystemsRow kSystems_damage_procs{"damage_procs", "sword", "Taking hits", "src/d/actor/d_a_player_main.cpp", "procDamage, procLargeDamage, procLargeDamageUp, procLargeDamageWall, procLandDamage, checkDamageAction", "[\"alink_execute\",\"cc_owner\"]", "verified"};
-inline constexpr SystemsRow kSystems_shield_procs{"shield_procs", "shield", "Guarding", "src/d/actor/d_a_player_main.cpp", "checkPlayerGuard, procCrouchDefense, procCrouchDefenseSlip, procGuardSlip, procGuardCrash", "[\"alink_execute\",\"cc_owner\"]", "built"};
+inline constexpr SystemsRow kSystems_shield_procs{"shield_procs", "shield", "Guarding", "src/d/actor/d_a_player_main.cpp", "checkPlayerGuard, procCrouchDefense, procCrouchDefenseSlip, procGuardSlip, procGuardCrash", "[\"alink_execute\",\"cc_owner\"]", "verified"};
 inline constexpr SystemsRow kSystems_item_procs{"item_procs", "items", "Boomerang, bow, hookshot, grappling hook, bombs, Deku Leaf", "src/d/actor/d_a_player_boomerang.inc, d_a_player_bow.inc, d_a_player_hook.inc, d_a_player_rope.inc, d_a_player_fan.inc, d_a_player_grab.inc", "procBoomerang*, procBow*, procHookshot*, procRope*, procFan*, procGrab*", "[\"alink_execute\",\"item_map\"]", "planned"};
 inline constexpr SystemsRow kSystems_handoff{"handoff", "handoff", "Switching between WW Link and TP's daAlink_c code", "(mod code)", "n/a: our bridge syncs position, angles, speed, health and room between ww::daPy_lk_c and daAlink_c", "[\"alink_execute\",\"tp_wolf\",\"tp_horse\",\"tp_event\",\"tp_items\"]", "built"};
 inline constexpr const SystemsRow* kSystemsAll[] = {&kSystems_hd_assets, &kSystems_player_core, &kSystems_player_anim, &kSystems_player_face, &kSystems_player_exec, &kSystems_move_procs, &kSystems_foot_dust, &kSystems_climb_procs, &kSystems_swim_procs, &kSystems_sword_procs, &kSystems_damage_procs, &kSystems_shield_procs, &kSystems_item_procs, &kSystems_handoff};

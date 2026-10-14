@@ -5142,9 +5142,9 @@ BOOL daPy_lk_c::changeDamageProc() {
     if (mCyl.ChkTgHit()) {
         dCcD_GObjInf* gobj = mCyl.GetTgHitGObj();
         if (gobj) {
-            spl = gobj->GetAtSpl();
+            spl = ::ww::zm_tp_at_spl(gobj->GetAtSpl()) /* [zeldamix] TP attack class */;
         } else {
-            spl = mStts.GetAtSpl();
+            spl = ::ww::zm_tp_at_spl(mStts.GetAtSpl()) /* [zeldamix] TP attack class */;
         }
     } else {
         spl = dCcG_At_Spl_UNK0;
@@ -6434,9 +6434,9 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
     current.angle.y = cM_atan2s(damage_vec->x, damage_vec->z);
     dCcD_GObjInf* tgHitObj = mCyl.GetTgHitGObj();
     f32 dVar5;
-    if (tgHitObj != NULL && (tgHitObj->GetAtSpl() == dCcG_At_Spl_UNK5 ||
-                             tgHitObj->GetAtSpl() == dCcG_At_Spl_UNK6 ||
-                             tgHitObj->GetAtSpl() == dCcG_At_Spl_UNK7))
+    if (tgHitObj != NULL && (::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK5 ||
+                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK6 ||
+                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK7))
     {
         setSingleMoveAnime(
             ANM_DIFENCEA,
@@ -8221,9 +8221,9 @@ BOOL daPy_lk_c::procGuardSlip_init() {
     }
 
     dCcD_GObjInf* tgHitObj = mCyl.GetTgHitGObj();
-    if (tgHitObj != NULL && (tgHitObj->GetAtSpl() == dCcG_At_Spl_UNK5 ||
-                             tgHitObj->GetAtSpl() == dCcG_At_Spl_UNK6 ||
-                             tgHitObj->GetAtSpl() == dCcG_At_Spl_UNK7))
+    if (tgHitObj != NULL && (::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK5 ||
+                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK6 ||
+                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK7))
     {
         setSingleMoveAnime(anm, m_HIO->mNockback.m.field_0x8, m_HIO->mNockback.m.field_0xC, m_HIO->mNockback.m.field_0x0, m_HIO->mNockback.m.field_0x10);
         mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * damage_vec->absXZ()) +
@@ -11067,7 +11067,7 @@ void daPy_lk_c::setWindAtPower() {
 
     if (mWindCyl.ChkTgHit()) {
         dCcD_GObjInf* iVar4 = mWindCyl.GetTgHitGObj();
-        if (iVar4 != NULL && iVar4->GetAtSpl() == dCcG_At_Spl_UNK1) {
+        if (iVar4 != NULL && ::ww::zm_tp_at_spl(iVar4->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK1) {
             m34BA = 1;
         } else {
             m34BA = 0;
