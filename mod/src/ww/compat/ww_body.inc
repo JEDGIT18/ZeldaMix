@@ -294,7 +294,10 @@ void ww_lab_setup(daAlink_c* alink) {
     }
 }
 
+void ww_sound_preload();  // ww/sound.cpp
+
 bool ww_body_create(daAlink_c* alink) {
+    ww_sound_preload();  // his sounds load in the background (first use stalled a frame)
     // A new daAlink_c (scene or room change) gets a new body, as WW creates Link per scene.
     if (g_owner != fopAcM_GetID(alink)) {
         ww_body_destroy();
@@ -360,7 +363,10 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCyl.ChkTgShield()), int(g_body->mCyl.ChkTgShieldFrontRange()), int(g_body->mCyl.ChkTgShieldHit()),
             int(g_body->mCyl.GetTgHitObj() ? g_body->mCyl.GetTgHitObj()->GetAtAtp() : -1), int(::dComIfGs_getLife()));
     }
+    const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
     g_body->execute();
+    const double execMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tExec).count();
+    if (execMs > 15.0) ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", execMs, int(g_body->mCurProc));
     ww::zm_actors_execute();  // his item actors (boomerang), after him as TP runs actors
     if (static const bool s_smoke = std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr; s_smoke) {
         // dev: the spin's toon smoke every 15 frames, 80 units to his side (smoke draw debugging)

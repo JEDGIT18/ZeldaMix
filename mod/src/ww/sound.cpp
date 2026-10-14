@@ -19,8 +19,10 @@
 #include <cstring>
 #include <map>
 #include <memory>
+#include <atomic>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <vector>
 
@@ -120,7 +122,7 @@ void find_dispatch(SoundData& d) {
     }
 }
 
-bool load_data() {
+bool load_data_now() {
     SoundData& d = g_data;
     if (d.tried) return d.ok;
     d.tried = true;
@@ -188,6 +190,27 @@ bool load_data() {
     ::zm::dev("WW sounds: {} waves in {} archives, {} banks, dispatch cat1 {:#x} cat2 {:#x} cat3 {:#x} -> {}",
         d.waves.size(), d.aw.size(), d.ibnk.size(), d.dispatch[1], d.dispatch[2], d.dispatch[3], d.ok ? "ok" : "FAILED");
     return d.ok;
+}
+
+// The sound data (Link's wave archives, ~100 ms of reading and parsing) loads on a background thread,
+// started when his body is created: loaded on the first sound instead, it stalled that frame (his
+// first sword draw). It touches no game state. A sound asked for before it is done is skipped.
+std::atomic<int> g_loadState{0};  // 0 not started, 1 loading, 2 done
+
+void start_loading() {
+    int expected = 0;
+    if (g_loadState.compare_exchange_strong(expected, 1)) {
+        std::thread([] {
+            load_data_now();
+            g_loadState.store(2);
+        }).detach();
+    }
+}
+
+bool load_data() {
+    if (g_loadState.load() == 2) return g_data.ok;
+    start_loading();
+    return false;
 }
 
 // ---- TP side: WW's waves as a wave bank, WW's resolved instruments as a bank ----
@@ -1033,6 +1056,8 @@ struct LinkAudioState {
 } g_link;
 
 }  // namespace
+
+void ww_sound_preload() { start_loading(); }
 
 // ---- game thread API (ww_engine.hpp / ww_anime_sound.hpp) ----
 

@@ -1,5 +1,6 @@
 // Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 
@@ -50,6 +51,13 @@ const char* tp_handoff_reason(daAlink_c* link) {
 
 void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
+    {  // dev: whole frames that took long (anything between two of Link's executes)
+        static auto s_last = std::chrono::steady_clock::now();
+        const auto now = std::chrono::steady_clock::now();
+        const double ms = std::chrono::duration<double, std::milli>(now - s_last).count();
+        if (ms > 50.0 && g_executeFrames > 0) ::zm::dev("SLOW: frame {:.0f} ms", ms);
+        s_last = now;
+    }
     if (g_executeFrames++ == 0) {
         mods::log::info("daAlink_c::execute reached: Link at ({:.1f}, {:.1f}, {:.1f})", link->current.pos.x,
             link->current.pos.y, link->current.pos.z);
@@ -87,6 +95,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
 }
 
 void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
+    const auto tDraw = std::chrono::steady_clock::now();  // dev: slow frames
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     int result = 1;
     J3DModel* model = ww_body_model();
@@ -99,6 +108,8 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         if (!ww_body_hidden()) g_hdLink.draw_model(link, model, false);  // not in first person (WW's draw)
         for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i]);
         ww_body_draw_effects();
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tDraw).count();
+        if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
     } else {
         result = AlinkDraw::g_orig(link);
     }
