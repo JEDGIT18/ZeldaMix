@@ -51,7 +51,15 @@ inline daShip_c* dComIfGp_getShipActor() { return nullptr; }       // no ship in
 inline fopAc_ac_c* dComIfGp_getCb1Player() { return nullptr; }    // Medli/Makar partner: none
 inline BOOL daSea_ChkArea(f32, f32) { return FALSE; }              // no Great Sea
 inline f32 daSea_calcWave(f32, f32) { return 0.0f; }
-inline u32 dKy_get_seacolor(void*, void*) { return 0; }
+// WW's water colours (the sea's background colours BG1 C0/K0: tww d_kankyo.cpp dKy_get_seacolor) tint
+// his splashes and water effects. TP has no such pair; left unset, the splashes took whatever was on
+// the stack (arrows in water splashed red, user 2026-10-14). A fixed daylight water pair: shade a
+// deep blue, lit a pale blue-white, by eye from Wind Waker HD's splashes.
+inline u32 dKy_get_seacolor(void* amb, void* dif) {
+    if (amb) *static_cast<GXColor*>(amb) = GXColor{0x50, 0x8C, 0xC8, 0xFF};
+    if (dif) *static_cast<GXColor*>(dif) = GXColor{0xD8, 0xF0, 0xFF, 0xFF};
+    return 0;
+}
 
 // ---- items (WW item classes) ----
 inline BOOL isEsa(u8) { return FALSE; }        // bait bag contents: none in TP
