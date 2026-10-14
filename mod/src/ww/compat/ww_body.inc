@@ -400,6 +400,13 @@ bool ww_body_execute(daAlink_c* alink) {
     foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;
     alink->eyePos = g_body->eyePos;
+    // TP's body-part positions (daAlink_c::setBodyPartPos, in TP's execute, which doesn't run for him):
+    // its camera aims around the subject eye and frames his head; stale, they stayed where TP Link was.
+    *alink->getSubjectEyePos() = g_body->eyePos;
+    alink->field_0x34e0 = g_body->eyePos;  // head center
+    alink->mHeadTopPos = g_body->mHeadTopPos;
+    alink->mLeftHandPos = g_body->mLeftHandPos;
+    alink->mRightHandPos = g_body->mRightHandPos;
     const char* why = nullptr;
     if (ww_take_handoff_request(&why)) {
         mods::log::info("WW Link hands over to TP: {}", why ? why : "");

@@ -14,7 +14,7 @@ struct PlayerStatusRow {
 };
 
 inline constexpr PlayerStatusRow kPlayer_status_spin_charge{"spin_charge", 0, daPyStts0_SPIN_ATTACK_e, 0, "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "built"};
-inline constexpr PlayerStatusRow kPlayer_status_boomerang_aim{"boomerang_aim", 0, daPyStts0_BOOMERANG_AIM_e, 0x2000, "TP's camera reads 0x80000 as TP's over-the-shoulder item aim (mode 8, framed for TP Link's height); Wind Waker aims his boomerang in first person, which is TP's first-person look (0x2000, camera mode 4, eye at his eyePos)", "built"};
-inline constexpr const PlayerStatusRow* kPlayer_statusAll[] = {&kPlayer_status_spin_charge, &kPlayer_status_boomerang_aim};
+inline constexpr PlayerStatusRow kPlayer_status_boomerang_out{"boomerang_out", 0, daPyStts0_BOOMERANG_WAIT_e, 0, "TP's camera reads 0x400000 as its Gale Boomerang in flight and locks on to TP's boomerang actor (camera mode 2); there is none, so it held a low close view until the catch. Wind Waker HD's camera goes straight back to normal after the throw", "built"};
+inline constexpr const PlayerStatusRow* kPlayer_statusAll[] = {&kPlayer_status_spin_charge, &kPlayer_status_boomerang_out};
 
 }  // namespace zm::sheets

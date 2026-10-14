@@ -4,6 +4,6 @@
   "columns": ["id", "word_enum", "ww_flag_enum", "tp_flag_enum", "tp_reaction", "status"],
   "rows": [
     {"id": "spin_charge", "word_enum": 0, "ww_flag_enum": "daPyStts0_SPIN_ATTACK_e", "tp_flag_enum": "0", "tp_reaction": "TP's camera reads 0x40000000 as spin charging (isPlayerCharging) and swings behind Link; Wind Waker's camera stays put", "status": "built"},
-    {"id": "boomerang_aim", "word_enum": 0, "ww_flag_enum": "daPyStts0_BOOMERANG_AIM_e", "tp_flag_enum": "0x2000", "tp_reaction": "TP's camera reads 0x80000 as TP's over-the-shoulder item aim (mode 8, framed for TP Link's height); Wind Waker aims his boomerang in first person, which is TP's first-person look (0x2000, camera mode 4, eye at his eyePos)", "status": "built"}
+    {"id": "boomerang_out", "word_enum": 0, "ww_flag_enum": "daPyStts0_BOOMERANG_WAIT_e", "tp_flag_enum": "0", "tp_reaction": "TP's camera reads 0x400000 as its Gale Boomerang in flight and locks on to TP's boomerang actor (camera mode 2); there is none, so it held a low close view until the catch. Wind Waker HD's camera goes straight back to normal after the throw", "status": "built"}
   ]
 }
