@@ -30,7 +30,7 @@
       "source_format": "FMDL",
       "parser": "conv_fmdl_to_bdl",
       "host_use": "katsura model attached to head joint",
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "link_hands",
@@ -40,7 +40,7 @@
       "source_format": "FMDL",
       "parser": "conv_fmdl_to_bdl",
       "host_use": "hand poses model",
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "link_textures",
@@ -80,7 +80,7 @@
       "source_format": "FMDL",
       "parser": "conv_fmdl_to_bdl",
       "host_use": "sword model in the right hand",
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "shield_model",
@@ -90,7 +90,7 @@
       "source_format": "FMDL",
       "parser": "conv_fmdl_to_bdl",
       "host_use": "shield model on the left arm/back",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "item_models",

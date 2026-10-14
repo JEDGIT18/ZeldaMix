@@ -60,12 +60,6 @@ void ww_battle_music_frame(bool wwActive) {
     ww_music_volume(audio->mSoundMgr.getSeqMgr()->getParams()->params_.mVolume);
 
     const u32 sub = seq->getSubBgmID();
-    static int s_tick = 0;
-    if (s_tick++ % 30 == 0) {  // dev: TP's battle music state
-        ::zm::dev("TP music: main {:#x} sub {:#x} battle seq {} dist {} count {} bgm off {} searched {}", seq->getMainBgmID(), sub,
-            int(seq->mBattleSeqState), int(seq->mBattleDistState), int(seq->mBattleSeqCount), int(seq->mFlags.mBattleBgmOff),
-            int(seq->mFlags.mBattleSearched));
-    }
     const bool tpBattle = sub == Z2BGM_BATTLE_NORMAL || sub == Z2BGM_BATTLE_TWILIGHT;
     const bool ending = seq->mBattleSeqCount != 0;  // stopBattleBgm: TP's battle music is fading out
     if (wwActive && tpBattle && !ending) {

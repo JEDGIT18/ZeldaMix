@@ -179,13 +179,6 @@ void HdLink::calc(daAlink_c* link) {
         mBck->entry(mClData);
     }
     mCl->calc();
-    static int s_tick = 0;
-    if (s_tick++ % 150 == 0) {
-        // dev: where the feet land relative to Link's position (ground)
-        auto y = [&](int j) { return mCl->getAnmMtx(j)[1][3] - link->current.pos.y; };
-        ::zm::dev("HD Link pose: root {:.1f} Lfoot {:.1f} Ltoe {:.1f} Rfoot {:.1f} Rtoe {:.1f} anim {}", y(0), y(34),
-            y(35), y(39), y(40), mCurAnim);
-    }
 }
 
 // Eyes and brows (rigid on cl_eye / cl_mayu) move a few units toward the camera so they read over
@@ -205,11 +198,6 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
     m[0][3] += d.x;
     m[1][3] += d.y;
     m[2][3] += d.z;
-    static int s_dbg = 0;
-    if (s_dbg++ % 300 == 0) {
-        ::zm::dev("eye lift joint {} at ({:.1f},{:.1f},{:.1f}) by ({:.1f},{:.1f},{:.1f})", int(joint->getJntNo()),
-            m[0][3], m[1][3], m[2][3], d.x, d.y, d.z);
-    }
     return 1;
 }
 
@@ -232,13 +220,6 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit)
     for (u16 i = 0; i < data->getMaterialNum(); i++) {
         J3DMaterial* m = data->getMaterialNodePointer(i);
         m->setLight(1, mToonLight.get());
-    }
-    static int s_logTick = 0;
-    if (s_logTick++ % 300 == 0) {
-        const GXColor lc = link->tevStr.mLightObj.getLightInfo()->mColor;
-        const GXColorS10 amb = link->tevStr.AmbCol;
-        ::zm::dev("HD Link light: amb ({},{},{}) light0 ({},{},{}) type {}", amb.r, amb.g, amb.b, lc.r, lc.g, lc.b,
-            link->tevStr.Type);
     }
     if (update) {
         mDoExt_modelUpdateDL(model);

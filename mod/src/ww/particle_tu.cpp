@@ -100,35 +100,6 @@ public:
         view_class* view = ::dComIfGd_getView();
         if (!view) return;
         JPADrawInfo info(view->viewMtx, view->fovy, view->aspect);
-        // dev: is the packet drawn, and with what
-        static int s_draws = 0;
-        if (JPAEmitterManager* m = dPa_control_c::getEmitterManager(); m && m->getParticleNumber() > 0 && s_draws++ % 10 == 0) {
-            ::zm::dev("WW particles draw: {} particles, fovy {:.1f} aspect {:.2f} view t ({:.0f},{:.0f},{:.0f})",
-                m->getParticleNumber(), view->fovy, view->aspect, view->viewMtx[0][3], view->viewMtx[1][3], view->viewMtx[2][3]);
-            for (int g = 0; g < 16; g++) {
-                for (JSULink<JPABaseEmitter>* l = m->mEmtrGroup[g].getFirst(); l; l = l->getNext()) {
-                    JPABaseEmitter* e = l->getObject();
-                    JGeometry::TVec3<f32> p;
-                    e->getGlobalTranslation(p);
-                    GXColor gp, ge;
-                    e->getBasePrmColor(gp);
-                    e->getBaseEnvColor(ge);
-                    ::zm::dev("  group {} emitter at ({:.0f},{:.0f},{:.0f}) particles {} alpha {} draw {} gprm {},{},{} genv {},{},{}", g, p.x, p.y, p.z,
-                        e->getParticleList()->getNumLinks(), int(e->getGlobalAlpha()), int(e->isDraw()),
-                        gp.r, gp.g, gp.b, ge.r, ge.g, ge.b);
-                    if (JSULink<JPABaseParticle>* pl = e->getParticleList()->getFirst()) {
-                        JPABaseParticle* pt = pl->getObject();
-                        JPADrawParams* dp = pt->getDrawParamPPtr();
-                        JGeometry::TVec3<f32> gp;
-                        pt->getGlobalPosition(gp);
-                        ::zm::dev("    ptcl at ({:.0f},{:.0f},{:.0f}) scale {:.2f}x{:.2f} alphaOut {:.2f} prm {},{},{},{} env {},{},{},{} tex {}",
-                            gp.x, gp.y, gp.z, dp->mScaleX, dp->mScaleY, dp->mAlphaOut, dp->mPrmColor.r, dp->mPrmColor.g,
-                            dp->mPrmColor.b, dp->mPrmColor.a, dp->mEnvColor.r, dp->mEnvColor.g, dp->mEnvColor.b,
-                            dp->mEnvColor.a, dp->mTexIdx);
-                    }
-                }
-            }
-        }
         // GameCube defaults WW's JParticle assumes but never sets: TP's materials leave TEV swap
         // tables/modes behind, which turns intensity textures into one channel (red)
         for (int i = 0; i < GX_MAX_TEVSWAP; i++) {

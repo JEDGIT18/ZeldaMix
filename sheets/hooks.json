@@ -48,7 +48,7 @@
       "host_function": "daAlink_c::execute",
       "kind": "replace",
       "attaches": "while WW Link is active: run ww::daPy_lk_c::execute, then sync it onto daAlink_c; otherwise call the original",
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "alink_pos_sync",
@@ -56,7 +56,7 @@
       "host_function": "(inside alink_execute replacement)",
       "kind": "bridge",
       "attaches": "copy pos/old/angles/speed/room/attention points from ww body to daAlink_c every frame",
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "alink_draw",
@@ -72,7 +72,7 @@
       "host_function": "dCcD_Stts::Init (ww body colliders)",
       "kind": "bridge",
       "attaches": "ww body's sword/body/shield colliders are owned by daAlink_c so TP enemies see Link",
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "tp_wolf",
@@ -96,7 +96,7 @@
       "host_function": "dComIfGp_event_runCheck (polled in alink_execute)",
       "kind": "bridge",
       "attaches": "hand Link to TP while an event that involves him runs",
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "tp_items",

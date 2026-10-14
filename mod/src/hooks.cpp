@@ -59,14 +59,6 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
-    static int s_heapTick = 0;
-    if (s_heapTick++ % 150 == 0) {
-        // dev: watch for leaks while WW Link runs
-        JKRHeap* sys = JKRHeap::getSystemHeap();
-        ::zm::dev("heaps: current '{}' free {} KB, system free {} KB, game free {} KB",
-            heapBefore->getName() ? heapBefore->getName() : "?", heapBefore->getTotalFreeSize() >> 10,
-            sys->getTotalFreeSize() >> 10, mDoExt_getGameHeap()->getTotalFreeSize() >> 10);
-    }
     if (!why && ww_body_create(link) && ww_body_execute(link)) {
         g_wwRanThisFrame = true;
     }

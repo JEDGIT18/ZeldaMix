@@ -93,7 +93,6 @@ void foot_dust(daAlink_c* alink) {
         MtxP toe = b->mpCLModel->getAnmMtx(kToe[i]);
         pos[i].set(0.5f * (foot[0][3] + toe[0][3]), ground, 0.5f * (foot[2][3] + toe[2][3]));
         landed[i] = &pos[i];
-        ::zm::dev("foot dust {} proc {} speed {:.1f}", i == 0 ? "L" : "R", int(b->mCurProc), b->speedF);
     }
     g_footFx.setEffectTwo(&alink->tevStr, &b->current.pos, 0, 0, nullptr, landed[0], landed[1],
         &b->current.angle, nullptr, fopAcM_GetRoomNo(alink), 0.0f, std::abs(b->speedF));
@@ -313,7 +312,6 @@ bool ww_body_execute(daAlink_c* alink) {
     // What fopAc_Execute does for every TP actor before its execute: the collision correction and
     // the wall/line checks trace from old to current, so a stale old position lets him through walls.
     g_body->old = g_body->current;
-    const cXyz before = g_body->current.pos;
     ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
     ww_hit_marks(g_body);  // last frame's hits (TP's collision runs after the actors)
     g_body->execute();
@@ -348,18 +346,11 @@ bool ww_body_execute(daAlink_c* alink) {
         s_state = state;
     }
     static int s_lastProc = -1;
-    static int s_morfLog = 0;
     if (int(g_body->mCurProc) != s_lastProc) {
         // dev: which moves he goes through (slopes / ledges)
         ::zm::dev("WW Link proc {} -> {} at y {:.1f} wall type {} speedF {:.1f}", s_lastProc,
             int(g_body->mCurProc), g_body->current.pos.y, int(g_body->mFrontWallType), g_body->speedF);
         s_lastProc = int(g_body->mCurProc);
-        s_morfLog = 4;
-    }
-    if (s_morfLog > 0) {  // dev: the blend from the old pose after a move change (decrements once per frame)
-        s_morfLog--;
-        ::zm::dev("  morf counter {:.2f} rate {:.2f}", g_body->m_old_fdata->getOldFrameMorfCounter(),
-            g_body->m_old_fdata->getOldFrameRate());
     }
     static int s_lastCut = 0;
     if (int(g_body->m34C4) != s_lastCut) {
@@ -368,35 +359,6 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCurProc), int(g_body->mAtCps[0].ChkAtHit() != 0), int(g_body->mAtCps[1].ChkAtHit() != 0),
             int(g_body->mAtCps[2].ChkAtHit() != 0));
         s_lastCut = int(g_body->m34C4);
-    }
-    // dev: what his sword hits (actor profile), and the AT collider's owner as TP sees it
-    for (int i = 0; i < 3; i++) {
-        dCcD_Cps& at = g_body->mAtCps[i];
-        if (at.ChkAtHit()) {
-            fopAc_ac_c* hit = at.GetAtHitAc();
-            ::zm::dev("WW sword AT{} hit actor {} profile {} type {:#x} atOwner {} (body {}, alink {})", i,
-                (const void*)hit, hit ? int(fopAcM_GetProfName(hit)) : -1, at.GetAtType(),
-                (const void*)at.GetAc(), (const void*)g_body, (const void*)alink);
-        }
-    }
-    static int s_tick = 0;
-    if (g_body->speedF > 0.5f && s_tick++ % 10 == 0) {
-        // dev: compare with Wind Waker (run speed, stride rate)
-        const cXyz d = g_body->current.pos - before;
-        f32 ny = 1.0f;
-        int gcode = -1, scode = -1;
-        if (g_body->mAcch.ChkGroundHit() && ww::dComIfG_Bgsp()->ChkPolySafe(g_body->mAcch.m_gnd)) {
-            if (cM3dGPla* pla = ww::dComIfG_Bgsp()->GetTriPla(g_body->mAcch.m_gnd)) ny = pla->GetNP()->y;
-            gcode = ww::dComIfG_Bgsp()->GetGroundCode(g_body->mAcch.m_gnd);
-            scode = ww::dComIfG_Bgsp()->GetSpecialCode(g_body->mAcch.m_gnd);
-        }
-        ::zm::dev("WW Link move: proc {} speedF {:.2f} step {:.2f} anim rate {:.2f} frame {:.1f} "
-            "ground {} slope {:.0f} deg code {} special {} y {:.1f} groundH {:.1f} speedY {:.2f} gravity {:.2f}",
-            int(g_body->mCurProc), g_body->speedF, std::sqrt(d.x * d.x + d.z * d.z),
-            g_body->mFrameCtrlUnder[ww::daPy_lk_c::UNDER_MOVE0_e].getRate(),
-            g_body->mFrameCtrlUnder[ww::daPy_lk_c::UNDER_MOVE0_e].getFrame(),
-            g_body->mAcch.ChkGroundHit() ? "hit" : "air", std::acos(std::min(1.0f, ny)) * 57.2958f, gcode, scode, g_body->current.pos.y,
-            g_body->mAcch.GetGroundH(), g_body->speed.y, g_body->gravity);
     }
     guard_anim_rates();
     copy_pose(alink, g_body);

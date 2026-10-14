@@ -56,7 +56,7 @@
       "hooks": [
         "alink_execute"
       ],
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "player_exec",
@@ -124,7 +124,7 @@
         "alink_execute",
         "cc_owner"
       ],
-      "status": "planned"
+      "status": "built"
     },
     {
       "id": "damage_procs",
@@ -136,7 +136,7 @@
         "alink_execute",
         "cc_owner"
       ],
-      "status": "planned"
+      "status": "verified"
     },
     {
       "id": "shield_procs",
@@ -175,7 +175,7 @@
         "tp_event",
         "tp_items"
       ],
-      "status": "planned"
+      "status": "built"
     }
   ]
 }

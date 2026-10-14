@@ -669,7 +669,6 @@ bool command(Reader& r, u8 op, u32 extra) {
         const int i = a[0] & 0xF;
         close_track(t->children[i]);
         t->children[i] = new_track(t->sound, t, a[1]);
-        if (t->sound->music && !t->parent) ::zm::dev("WW music: root opens track {} at {:#x}", i, a[1]);  // dev: phrases
         break;
     }
     case 0xC2:  // opentrackbros
@@ -1041,13 +1040,6 @@ struct LinkAudioState {
 // none. Sustained sounds (no 0xC00 bits) must be requested every frame: a repeat refreshes the one
 // playing at the same position, and it stops once requests stop.
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
-    {  // dev: every WW sound request, first time per ID
-        static std::vector<u32> s_seen;
-        if (std::find(s_seen.begin(), s_seen.end(), id) == s_seen.end()) {
-            s_seen.push_back(id);
-            ::zm::dev("WW sound request {:#x} (map {:#x})", id, mapinfo);
-        }
-    }
     if (!load_data()) return 0;
     const SoundData& d = g_data;
     const u32 cat = (id >> 12) & 0xFF, idx = id & 0x3FF;
