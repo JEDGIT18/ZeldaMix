@@ -16,6 +16,7 @@ struct HostedActor {
     bool deleting = false;
     fopAc_ac_c* shell = nullptr;  // the TP process it runs in
     u32 traced = 0;                // dev: last traced state
+    u32 deleteFrame = 0;           // frame its deletion was seen (freed on a later frame)
 };
 HostedActor g_hosted[12];  // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most)
 // TP processes whose WW actor is gone: kept from running TP's own item code until TP deletes them
@@ -23,6 +24,16 @@ fpc_ProcID g_deadShells[8] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, 
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e};
 int g_deadShellNext = 0;
+u32 g_frame = 1;  // counts zm_actors_execute calls (once per frame)
+
+// A deleted actor is freed on a later frame, as TP's own deletes are (fopAcM_delete only queues it):
+// colliders it registered this frame (dComIfG_Ccsp()->Set) are processed later in the frame (cCcS::
+// Move in dScnPly_Draw), and freeing it before that crashed TP's collision (a stuck arrow picked up:
+// its pickup sphere set, then the arrow deleted, 2026-10-14).
+bool zm_ready_to_free(HostedActor& h) {
+    if (h.deleteFrame == 0) h.deleteFrame = g_frame;
+    return g_frame > h.deleteFrame;
+}
 
 // tww names the boomerang's create() and the arrow's _create()
 inline cPhs_State zm_create(daBoomerang_c* a) { return a->create(); }
@@ -242,7 +253,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     HostedActor* h = zm_slot_of_shell(shell);
     if (!h) return zm_dead_shell(shell);
     if (h->deleting) {
-        zm_actor_free(*h, true);
+        if (zm_ready_to_free(*h)) zm_actor_free(*h, true);
         return true;
     }
     if (!::zm::ww_link_active()) return true;  // TP runs Link (handoff): his item waits for him
@@ -272,7 +283,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         zm_shell_follow(*h);
         if (h->name == fpcNm_BOOMERANG_e && !h->deleting) ::zm::tp_boomerang_gale(shell);  // TP's gale while it flies
     }
-    if (h->deleting) zm_actor_free(*h, true);
+    if (h->deleting) zm_ready_to_free(*h);  // freed on a later frame
     return true;
 }
 
@@ -292,8 +303,9 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
 // Once per frame after his body's execute: actors his code deleted (the boomerang put away, the
 // arrow on his bow when he lowers it).
 void zm_actors_execute() {
+    g_frame++;
     for (HostedActor& h : g_hosted) {
-        if (h.actor && h.deleting) zm_actor_free(h, true);
+        if (h.actor && h.deleting && zm_ready_to_free(h)) zm_actor_free(h, true);
     }
 }
 
