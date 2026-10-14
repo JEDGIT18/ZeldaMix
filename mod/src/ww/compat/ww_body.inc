@@ -282,11 +282,13 @@ struct FpArm {
     J3DJointCallBack prev[3];
 };
 FpArm g_fpArms[2] = {
-    {ww::CL_JNT_LARMA_JNT_e, ww::CL_JNT_LARMB_JNT_e, ww::CL_JNT_CL_LHANDA_e, cXyz(22.0f, 16.0f, 16.0f), {}, {}, {}, {}, {}},
+    {ww::CL_JNT_LARMA_JNT_e, ww::CL_JNT_LARMB_JNT_e, ww::CL_JNT_CL_LHANDA_e, cXyz(20.0f, 30.0f, 26.0f), {}, {}, {}, {}, {}},
     {ww::CL_JNT_RARMA_JNT_e, ww::CL_JNT_RARMB_JNT_e, ww::CL_JNT_CL_RHANDA_e, cXyz(22.0f, -18.0f, 18.0f), {}, {}, {}, {}, {}},
 };
 f32 g_fpBlend = 0.0f;
 bool g_fpOn = false;
+bool g_fpHideString = false;  // first person, bow not drawn: his string arm is not shown (HD)
+f32 g_fpBowRoll = -12.0f;  // degrees the bow hand turns about the view axis: HD's bow leans further left (overlay sweep)
 
 void fp_load_dev() {
     static bool s_done = false;
@@ -298,6 +300,7 @@ void fp_load_dev() {
             std::sscanf(v, "%f,%f,%f", &g_fpArms[i].elbow.x, &g_fpArms[i].elbow.y, &g_fpArms[i].elbow.z);
         }
     }
+    if (const char* v = std::getenv("ZM_DEV_FPBOWROLL")) g_fpBowRoll = f32(std::atof(v));
 }
 
 cXyz fp_cam_point(const cXyz& off) {  // (forward, left, down) from his first-person eye
@@ -386,9 +389,20 @@ void fp_fore(FpArm& a) {  // elbow -> hand (where WW put it)
     fp_set(a.fore, a.modFore);
 }
 
-void fp_hand(FpArm& a) {  // the hand as WW posed it
+void fp_hand(FpArm& a, bool bowHand) {  // the hand as WW posed it
     Mtx orig;
     fp_unmodified(a.origFore, a.modFore, orig);
+    if (bowHand && g_fpBowRoll != 0.0f) {  // turned about the view axis through the hand
+        Mtx r, m;
+        MTXRotAxisRad(r, &g_fpDir, g_fpBowRoll * g_fpBlend * 0.0174533f);
+        const cXyz p = mtx_pos(orig);
+        MTXCopy(orig, m);
+        m[0][3] = m[1][3] = m[2][3] = 0.0f;
+        MTXConcat(r, m, orig);
+        orig[0][3] = p.x;
+        orig[1][3] = p.y;
+        orig[2][3] = p.z;
+    }
     fp_set(a.hand, orig);
 }
 
@@ -399,14 +413,33 @@ int fp_cb(J3DJoint* node, int timing) {
     if (timing != 0) return 1;
     if (Arm == 0 && Part == 0) {  // first of his arm joints each calc: switch on/off, blend
         ww::daPy_lk_c* b = g_body;
-        const bool want = b && g_bowCameraActive && b->checkPlayerNoDraw() && (b->checkBowReadyAnime() || b->checkBowShootAnime());
-        g_fpBlend = std::clamp(g_fpBlend + (want ? 0.2f : -0.2f), 0.0f, 1.0f);
-        g_fpOn = g_fpBlend > 0.0f && b && b->checkPlayerNoDraw();
+        const bool fp = b && g_bowCameraActive && b->checkPlayerNoDraw();
+        // drawn = drawing (reload) or holding (wait); undrawn aiming is the shoot animation held at its
+        // end (tww d_a_player_bow.inc setBowReadyAnime), so the shoot animation counts as undrawn
+        const bool want = fp && b->checkBowReadyAnime();
+        g_fpBlend = want ? std::min(g_fpBlend + 0.2f, 1.0f) : 0.0f;
+        g_fpOn = g_fpBlend > 0.0f;
+        // Undrawn (aim taken, after a shot, nocking the next arrow) HD shows no string arm; WW swings
+        // it past the camera (a big hand at the top left, user)
+        g_fpHideString = fp && !want;
+        static int s_last = -1;  // dev: arm mode changes
+        const int mode = g_fpHideString ? 2 : (g_fpOn ? 1 : 0);
+        if (mode != s_last) ::zm::dev("fp arms: mode {} (0 off, 1 placed, 2 string arm hidden)", mode);
+        s_last = mode;
+    }
+    if (Arm == 0 && Part == 0 && g_fpHideString) {  // the whole string arm folded into the shoulder
+        Mtx m;
+        MTXCopy(J3DSys::mCurrentMtx, m);
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 3; c++) m[r][c] *= 0.001f;
+        }
+        fp_set(a.upper, m);
+        return 1;
     }
     if (!g_fpOn) return 1;
     if (Part == 0) fp_upper(a);
     else if (Part == 1) fp_fore(a);
-    else fp_hand(a);
+    else fp_hand(a, Arm == 1);
     return 1;
 }
 }  // namespace
