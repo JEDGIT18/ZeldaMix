@@ -46,6 +46,8 @@ inline bool ww_body_start(daPy_lk_c* b) {
 
 }  // namespace ww
 
+#include "gen/sheet_cut_types.gen.hpp"  // his sword moves as TP cut types (sheets/cut_types.json)
+
 namespace zm {
 
 void ww_bridge_set(daAlink_c* alink, const void* wwBody);
@@ -667,6 +669,15 @@ bool ww_body_execute(daAlink_c* alink) {
     }
     guard_anim_rates();
     copy_pose(alink, g_body);
+    // TP's actors read the swing from TP Link's cut type (daPy_py_c::getCutType: signs split along it,
+    // enemies pick their hit reaction); only TP's own sword code sets it (sheets/cut_types.json)
+    alink->mCutType = ::daPy_py_c::CUT_TYPE_NONE;
+    for (const auto* row : ::zm::sheets::kCut_typesAll) {
+        if (int(g_body->mCurProc) == row->ww_proc_enum) {
+            alink->mCutType = u8(row->tp_cut_type_enum);
+            break;
+        }
+    }
     foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;
     alink->eyePos = g_body->eyePos;

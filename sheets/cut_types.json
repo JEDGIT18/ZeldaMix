@@ -1,0 +1,23 @@
+{
+  "sheet": "cut_types",
+  "about": "The TP cut type (daPy_py_c mCutType, read with getCutType()) TP Link reports while WW Link swings, by WW sword move. TP's actors pick their reaction from it: signs split along the cut (d_a_obj_kanban2.cpp getKanbanCutType), the practice target and enemies pick their hit reaction. WW's own mCutType names the weapon, not the swing, so the move gives the direction. Moves not listed report CUT_TYPE_NONE. Direction choices by WW's animation names (cutr/cutl = from the right/left, cutf = thrust, cuta/kesa/cutea/cuteb = WW's combo cuts, jattack = jump attack); matched by eye, adjust when a TP reaction looks wrong.",
+  "columns": ["id", "ww_proc_enum", "tp_cut_type_enum", "ww_anim", "status"],
+  "rows": [
+    {"id": "cut_a", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_A_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_NM_VERTICAL", "ww_anim": "cuta", "status": "built"},
+    {"id": "cut_f", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_F_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_NM_STAB", "ww_anim": "cutf", "status": "built"},
+    {"id": "cut_r", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_R_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_NM_RIGHT", "ww_anim": "cutr", "status": "built"},
+    {"id": "cut_l", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_L_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_NM_LEFT", "ww_anim": "cutl", "status": "built"},
+    {"id": "cut_ea", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_EA_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_FINISH_LEFT", "ww_anim": "cutea", "status": "built"},
+    {"id": "cut_eb", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_EB_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_FINISH_VERTICAL", "ww_anim": "cuteb", "status": "built"},
+    {"id": "cut_ex_a", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_EX_A_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TWIRL", "ww_anim": "exca1", "status": "built"},
+    {"id": "cut_ex_b", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_EX_B_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_HEAD_JUMP", "ww_anim": "excb1", "status": "built"},
+    {"id": "cut_ex_mj", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_EX_MJ_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_DASH_RIGHT", "ww_anim": "mrollrc", "status": "built"},
+    {"id": "cut_kesa", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_KESA_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_FINISH_VERTICAL", "ww_anim": "cutkesa", "status": "built"},
+    {"id": "cut_turn", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_TURN_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturn", "status": "built"},
+    {"id": "cut_turn_move", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_TURN_MOVE_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturn", "status": "built"},
+    {"id": "cut_roll", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_ROLL_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturnb", "status": "built"},
+    {"id": "cut_reverse", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_REVERSE_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
+    {"id": "jump_cut", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
+    {"id": "jump_cut_land", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_LAND_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"}
+  ]
+}
