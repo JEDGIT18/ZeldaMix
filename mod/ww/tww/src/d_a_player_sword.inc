@@ -522,8 +522,8 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                                 0xff,
                                 NULL,
                                 -1,
-                                &tevStr.TevKColor,
-                                &tevStr.TevKColor
+                                &zm_actor_k0(),
+                                &zm_actor_k0()
                             );
                             if (emitter != 0) {
                                 emitter->setSpread(0.2f);
@@ -1407,9 +1407,9 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
     if (!checkNoResetFlg0(daPyFlg0_UNK80000000)) {
         m32E4.makeEmitter(dPa_name::ID_AK_JN_ROUNDATTACKTOE, mpCLModel->getAnmMtx(CL_JNT_RTOE_JNT_e), &current.pos, NULL);
         if (mCurrAttributeCode == dBgS_Attr_GRASS_e) {
-            GXColor color = {tevStr.TevColor.r, tevStr.TevColor.g, tevStr.TevColor.b, tevStr.TevColor.a};
+            GXColor color = {zm_actor_c0().r, zm_actor_c0().g, zm_actor_c0().b, zm_actor_c0().a};
             m32F0.makeEmitterColor(
-                dPa_name::ID_AK_JN_ROUNDATTACKKUSA, mpCLModel->getAnmMtx(CL_JNT_LTOE_JNT_e), &current.pos, &color, &tevStr.TevKColor
+                dPa_name::ID_AK_JN_ROUNDATTACKKUSA, mpCLModel->getAnmMtx(CL_JNT_LTOE_JNT_e), &current.pos, &color, &zm_actor_k0()
             );
             m35A0 = 18.0f;
         } else if (mCurrAttributeCode == dBgS_Attr_WATER_e) {

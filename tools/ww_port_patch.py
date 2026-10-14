@@ -11,8 +11,11 @@ ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 
 RULES = [
     # TP's dKy_tevstr_c names the same fields differently (d_kankyo_tev_str.h).
-    (r"tevStr\.mColorK0\b", "tevStr.TevKColor", "dKy_tevstr_c: WW mColorK0 = TP TevKColor"),
-    (r"tevStr\.mColorC0\b", "tevStr.TevColor", "dKy_tevstr_c: WW mColorC0 = TP TevColor"),
+    # WW's actor toon colours (lit K0, shade C0) tint his particles (grass, water, fan wind); TP lights
+    # actors with GX lights and has none (its TevColor/TevKColor are TEV add registers, ~0, which drew
+    # them black): ww_engine.hpp zm_actor_k0/c0, the daylight pair the toon smoke uses.
+    (r"tevStr\.mColorK0\b", "zm_actor_k0()", "WW actor toon colour K0: TP has none (zm_actor_k0)"),
+    (r"tevStr\.mColorC0\b", "zm_actor_c0()", "WW actor toon colour C0: TP has none (zm_actor_c0)"),
     (r"tevStr\.mFogColor\b", "tevStr.FogCol", "dKy_tevstr_c: WW mFogColor = TP FogCol"),
     (r"tevStr\.mRoomNo\b", "tevStr.room_no", "dKy_tevstr_c: WW mRoomNo = TP room_no"),
     (r"tevStr\.mEnvrIdxOverride\b", "tevStr.YukaCol", "dKy_tevstr_c: WW mEnvrIdxOverride = TP YukaCol (floor poly color)"),

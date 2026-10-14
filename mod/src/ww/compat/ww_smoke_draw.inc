@@ -10,11 +10,13 @@
 // (dKy_setLight_again); TP's light 0 is whatever its last model left, so light 0 is loaded here, and
 // TP's scene lights are put back after (light 0 is also its background lamp slot).
 
-// WW's actor toon colours (g_env_light.mActorC0/K0, the two ends of the toon ramp): TP lights actors
-// with GX lights instead and leaves its tevStr C0/K0 at zero (the smoke drew black), so the smoke gets
-// fixed daylight values: shade a slightly blue grey, lit white. Matched by eye to Wind Waker HD.
-inline GXColorS10 ww_actor_c0() { return GXColorS10{0x78, 0x78, 0x88, 0xFF}; }
-inline GXColorS10 ww_actor_k0() { return GXColorS10{0xFF, 0xFF, 0xFF, 0xFF}; }
+// WW's actor toon colours (g_env_light.mActorC0/K0, the two ends of the toon ramp): TP has none (its
+// tevStr TevColor/TevKColor are ~0: the smoke drew black), so ww_engine.hpp's daylight pair.
+inline GXColorS10 ww_actor_c0() { return zm_actor_c0(); }
+inline GXColorS10 ww_actor_k0() {
+    const GXColor& k = zm_actor_k0();
+    return GXColorS10{k.r, k.g, k.b, k.a};
+}
 
 // TP Link's tevStr: the light TP shades him with (his toon body uses its direction too).
 inline ::dKy_tevstr_c* ww_actor_tevstr() {

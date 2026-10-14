@@ -10115,7 +10115,7 @@ void daPy_lk_c::setCollision() {
                 JPABaseEmitter* emitter = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_UCHIWAWIND01, &sp88);
                 if (emitter != NULL) {
                     emitter->setGlobalRTMatrix(mDoMtx_stack_c::get());
-                    emitter->setGlobalPrmColor(tevStr.TevKColor.r, tevStr.TevKColor.g, tevStr.TevKColor.b);
+                    emitter->setGlobalPrmColor(zm_actor_k0().r, zm_actor_k0().g, zm_actor_k0().b);
                 }
             } else {
                 sp88.y += 70.0f;

@@ -75,6 +75,13 @@ void ww_audio_link_boots(s32 type);
 }  // namespace zm
 namespace ww {
 
+// WW's actor toon colours (tevStr mColorC0 shade / mColorK0 lit: the two ends of the toon ramp, set
+// by WW's kankyo per actor; tools/ww_port_patch.py points the player code's reads here). TP lights
+// actors with GX lights instead and has no such pair, so a fixed daylight one, matched by eye to
+// Wind Waker HD: shade a slightly blue grey, lit white. Tints his particles and the toon smoke.
+inline GXColorS10& zm_actor_c0() { static GXColorS10 c = {0x78, 0x78, 0x88, 0xFF}; return c; }
+inline GXColor& zm_actor_k0() { static GXColor c = {0xFF, 0xFF, 0xFF, 0xFF}; return c; }
+
 #define ZM_PA_PARAMS u16 particleID, const cXyz* pos, const csXyz* angle = NULL, const cXyz* scale = NULL,     u8 alpha = 0xFF, dPa_levelEcallBack* pCallBack = NULL, s8 setupInfo = -1, const GXColor* pPrmColor = NULL,     const GXColor* pEnvColor = NULL, const cXyz* pScale2D = NULL
 #define ZM_PA_ARGS particleID, pos, angle, scale, alpha, pCallBack, setupInfo, pPrmColor, pEnvColor, pScale2D
 inline JPABaseEmitter* dComIfGp_particle_set(ZM_PA_PARAMS) {
