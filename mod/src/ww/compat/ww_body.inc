@@ -654,6 +654,15 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 // In first person WW draws nothing of him (checkPlayerNoDraw). Wind Waker HD keeps his hands and his
 // bow in view while he aims it (recorded 2026-10-14, _ref/wwhd_bow): those two models only (his whole
 // body from behind the head showed the back of his eyes and hat).
+// In first person with the bow, Wind Waker HD shows his arms (sleeves, hands) and the bow: his body is
+// drawn with only its sleeve mesh (HD cl material "sleeve"; the hands are their own model). User:
+// break the model for a 1:1 first-person view. nullptr = not in that view.
+const char* ww_body_first_person_material() {
+    ww::daPy_lk_c* b = g_body;
+    if (!b || !b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return nullptr;
+    return "sleeve";
+}
+
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b || max < 2 || !b->mpEquipItemModel || !b->checkBowItem(b->mEquipItem)) return 0;

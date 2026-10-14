@@ -2,6 +2,7 @@
 // mod's data folder into a private JKR heap, poses them, and draws them in daAlink_c's place.
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -40,7 +41,9 @@ public:
     // update: recalculate the model's matrices first (else draw the ones already set).
     // lit: TP's lighting setup (it also writes each material's TEV color 0 / konst 0, so unlit
     // effect models skip it).
-    void draw_model(daAlink_c* link, J3DModel* model, bool update = true, bool lit = true);
+    // onlyMaterial: draw only that material's shapes (first-person views that show only his sleeves)
+    void draw_model(daAlink_c* link, J3DModel* model, bool update = true, bool lit = true,
+        const char* onlyMaterial = nullptr);
 
     // cl's model data, set up for TP (eye lift callbacks, base eye variants); shared with tww's body.
     J3DModelData* model_data() const { return mClData; }

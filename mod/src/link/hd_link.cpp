@@ -2,9 +2,11 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 
+#include <vector>
 #include "link/hd_link.hpp"
 
 #include "mod.hpp"
@@ -203,7 +205,7 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
 
 void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 
-void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit) {
+void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit, const char* onlyMaterial) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
     if (lit) {
@@ -226,7 +228,25 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit)
     } else {
         // WW set some joint matrices directly (setDrawHandModel); bring the view matrices up to them
         model->viewCalc();
-        mDoExt_modelEntryDL(model);
+        if (onlyMaterial) {
+            // only that material's shapes: J3D reads the hide flag at entry (J3DJoint::entryIn), so the
+            // others are hidden for this entry and WW's own visibility is put back right after
+            std::vector<u8> wasHidden(data->getMaterialNum());
+            for (u16 i = 0; i < data->getMaterialNum(); i++) {
+                J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
+                wasHidden[i] = sh->checkFlag(J3DShpFlag_Visible) ? 1 : 0;
+                const char* name = data->getMaterialName()->getName(i);
+                if (!name || std::strcmp(name, onlyMaterial) != 0) sh->hide();
+            }
+            mDoExt_modelEntryDL(model);
+            for (u16 i = 0; i < data->getMaterialNum(); i++) {
+                J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
+                if (wasHidden[i]) sh->hide();
+                else sh->show();
+            }
+        } else {
+            mDoExt_modelEntryDL(model);
+        }
     }
 }
 
