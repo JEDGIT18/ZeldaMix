@@ -119,6 +119,10 @@ RULES = [
     (r"u16 texWidth = 16;", "u16 texWidth = mpTex->width; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"u16 texHeight = 4;", "u16 texHeight = mpTex->height; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"GXTexFmt texFormat = GX_TF_I4;", "GXTexFmt texFormat = (GXTexFmt)mpTex->format; // [zeldamix] HD blur texture", "HD blur texture"),
+    # His aiming dot's size: sheets/items.json aim_dot_scale (Wind Waker HD's is smaller than the GameCube's 10)
+    (r"mDoMtx_stack_c::scaleM\(10\.0f, 10\.0f, 10\.0f\);",
+     "mDoMtx_stack_c::scaleM(f32(::ww::zm::sheets::kItems_boomerang.aim_dot_scale), f32(::ww::zm::sheets::kItems_boomerang.aim_dot_scale), 1.0f); // [zeldamix] HD dot size",
+     "aim dot size"),
     # His aiming dot / lock mark: the sight display list (extracted from the game binary by tww) as GX calls
     (r"GXCallDisplayList\(&l_sightDL, sizeof\(l_sightDL\) - 0x09\);", "zm_sight_material(); zm_sight_quad(); // [zeldamix] display list as GX calls", "aim sight"),
     (r"// \[zeldamix\] WW lock-on sight: TP draws its own", "zm_sight_material(); zm_sight_quad(); // [zeldamix] display list as GX calls", "aim sight"),

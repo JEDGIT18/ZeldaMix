@@ -183,7 +183,7 @@ void daPy_sightPacket_c::setSight() {
         mDoMtx_stack_c::scaleM(temp_f3 * mpImg->width, temp_f3 * mpImg->height, temp_f3);
         mDoMtx_stack_c::ZrotM(0x8000 * cM_ssin(0x4000 * var_f31));
     } else {
-        mDoMtx_stack_c::scaleM(10.0f, 10.0f, 10.0f);
+        mDoMtx_stack_c::scaleM(f32(::ww::zm::sheets::kItems_boomerang.aim_dot_scale), f32(::ww::zm::sheets::kItems_boomerang.aim_dot_scale), 1.0f); // [zeldamix] HD dot size
     }
 
     mDoMtx_copy(mDoMtx_stack_c::get(), mMtx);

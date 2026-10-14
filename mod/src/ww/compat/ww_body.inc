@@ -58,6 +58,18 @@ void* g_bodyMem = nullptr;
 bool g_bodyFailed = false;
 fpc_ProcID g_owner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink_c the body belongs to
 
+// While he aims an item, TP's item-aim camera is centred on his eye moved per sheets/items.json
+// (aim_cam_*), framing him as Wind Waker HD does; otherwise it is his eye.
+cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
+    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e) return b->eyePos;
+    const auto& row = ::ww::zm::sheets::kItems_boomerang;  // (generated inside namespace ww)
+    const s16 yaw = b->shape_angle.y;
+    const f32 s = cM_ssin(yaw), c = cM_scos(yaw);
+    // local +x is his left (facing +z)
+    return cXyz(b->eyePos.x + f32(row.aim_cam_side) * c + f32(row.aim_cam_forward) * s, b->eyePos.y + f32(row.aim_cam_up),
+        b->eyePos.z - f32(row.aim_cam_side) * s + f32(row.aim_cam_forward) * c);
+}
+
 void copy_pose(fopAc_ac_c* dst, const fopAc_ac_c* src) {
     dst->current = src->current;
     dst->old = src->old;
@@ -402,7 +414,7 @@ bool ww_body_execute(daAlink_c* alink) {
     alink->eyePos = g_body->eyePos;
     // TP's body-part positions (daAlink_c::setBodyPartPos, in TP's execute, which doesn't run for him):
     // its camera aims around the subject eye and frames his head; stale, they stayed where TP Link was.
-    *alink->getSubjectEyePos() = g_body->eyePos;
+    *alink->getSubjectEyePos() = ww_aim_camera_eye(g_body);
     alink->field_0x34e0 = g_body->eyePos;  // head center
     alink->mHeadTopPos = g_body->mHeadTopPos;
     alink->mLeftHandPos = g_body->mLeftHandPos;
