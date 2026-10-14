@@ -91,8 +91,14 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
 }
 
 // TP's whirlwind model is not drawn: the user found the tornado looks bad on WW's boomerang
-// (2026-10-14); its trail and ground effects stay. The model still runs: its joints place the effects.
-void tp_boomerang_gale_draw(fopAc_ac_c* shell) { (void)shell; }
+// (2026-10-14); its sparkles and ground effects stay. The model still runs (its joints place the
+// effects), and its lighting is still set up as TP's draw does: the effects take their colors from it
+// (without it they drew invisible).
+void tp_boomerang_gale_draw(fopAc_ac_c* shell) {
+    daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
+    if (fopAcM_GetParam(b) == 0) return;
+    g_env_light.settingTevStruct(0, &b->current.pos, &b->tevStr);
+}
 
 // His boomerang is gone: so is TP's process.
 void tp_boomerang_delete(fopAc_ac_c* shell) {
