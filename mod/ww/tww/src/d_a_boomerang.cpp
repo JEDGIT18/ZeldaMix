@@ -240,8 +240,8 @@ void daBoomerang_sightPacket_c::setSight(cXyz* pPos, int n) {
         mScaleArr[n] = pingPongAnim * 30.0f + 150.0f;
 
         f32 scale = (pingPongAnim * 35.0f + 65.0f) * 0.01f;
-        f32 scaleX = scale * mImage->width;
-        f32 scaleY = scale * mImage->height;
+        f32 scaleX = scale * (mImage->width / 4); // [zeldamix] GameCube texture size (HD's is 4x)
+        f32 scaleY = scale * (mImage->height / 4); // [zeldamix] GameCube texture size (HD's is 4x)
 
         cXyz proj;
         mDoLib_project(pPos, &proj);

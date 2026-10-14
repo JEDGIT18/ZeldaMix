@@ -197,6 +197,11 @@ RULES = [
     # the game binary by tww (not in the source); rebuilt as GX calls (ww/compat/ww_gx.hpp).
     (r"GXCallDisplayList\(l_matDL, 0x80\);", "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls", "boomerang trail material"),
     (r"GXCallDisplayList\(l_sightMatDL, 0x60\);", "zm_boomerang_sight_material(); // [zeldamix] display list as GX calls", "boomerang sight material"),
+    # Lock marks are sized from their texture (scale x width); HD's rock_mark is 128x128, 4x the
+    # GameCube's (as the trail: HD 64x16, GC 16x4), so the GameCube size keeps WWHD's on-screen size.
+    (r"f32 scale([XY]) = scale \* mImage->(width|height);[^\r\n]*",
+     r"f32 scale\1 = scale * (mImage->\2 / 4); // [zeldamix] GameCube texture size (HD's is 4x)",
+     "boomerang lock mark size"),
     (r"GXCallDisplayList\(l_sightDL, 0x20\);", "zm_boomerang_sight_quad(); // [zeldamix] display list as GX calls", "boomerang sight quad"),
     (r"GXInitTexObj\(&texObj, imageData, 16, 4, GX_TF_I4, GX_CLAMP, GX_CLAMP, FALSE\);",
      "zm_boomerang_blur_texobj(&texObj, imageData); // [zeldamix] HD blur texture", "HD blur texture"),

@@ -79,7 +79,12 @@ inline void zm_sight_quad() {
     GXEnd();
 }
 
-inline void zm_boomerang_sight_material() { zm_sight_material(); }
+// The boomerang's lock marks: WWHD draws them solid (its texture's alpha only), not with the pulse
+// alpha WW's draw puts in C0 (150-180, which made them see-through).
+inline void zm_boomerang_sight_material() {
+    zm_sight_material();
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+}
 inline void zm_boomerang_sight_quad() { zm_sight_quad(); }
 
 // His aiming dot's texture: WW's "Always" archive I4 ball128b (a soft round spot), which the HD
