@@ -8,6 +8,47 @@
 
 namespace ww {
 
+// First-person bow arms, posed for the camera as Wind Waker HD does (user: break the model, stretch
+// the arms): the string arm a long strip from the bottom-left corner to the hand, the bow arm running
+// off the bottom-right corner. Per joint, an extra rotation (degrees, X/Y/Z, after the animation's)
+// and a factor on its offset from its parent (stretches the bone before it). Only while his bow view
+// is first person. ZM_DEV_FPARM="joint:rx,ry,rz,len;..." overrides the table (dev sweeps).
+struct FpArmJoint {
+    int joint;
+    f32 rx, ry, rz, len;
+};
+inline const std::vector<FpArmJoint>& fp_arm_table() {
+    static std::vector<FpArmJoint> s_table = [] {
+        std::vector<FpArmJoint> t;
+        if (const char* v = std::getenv("ZM_DEV_FPARM")) {
+            for (const char* p = v; *p;) {
+                FpArmJoint j = {0, 0.0f, 0.0f, 0.0f, 1.0f};
+                if (std::sscanf(p, "%d:%f,%f,%f,%f", &j.joint, &j.rx, &j.ry, &j.rz, &j.len) >= 2) t.push_back(j);
+                const char* e = std::strchr(p, ';');
+                if (!e) break;
+                p = e + 1;
+            }
+        }
+        return t;
+    }();
+    return s_table;
+}
+
+void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternion* quat) {
+    if (!b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return;
+    for (const FpArmJoint& j : fp_arm_table()) {
+        if (j.joint != jointNo) continue;
+        if (j.rx != 0.0f || j.ry != 0.0f || j.rz != 0.0f) {
+            Quaternion add, cur = *quat;
+            JMAEulerToQuat(s16(j.rx * 182.044f), s16(j.ry * 182.044f), s16(j.rz * 182.044f), &add);
+            mDoMtx_QuatConcat(&cur, &add, quat);
+        }
+        info->mTranslate.x *= j.len;
+        info->mTranslate.y *= j.len;
+        info->mTranslate.z *= j.len;
+    }
+}
+
 // tww's makeBgWait (create phase 3), reduced to what a body joining a running TP scene needs: settle
 // on TP's ground, choose the starting proc, bind the animation calculators to the joints and pose
 // once. WW's start modes, restart-room saves and ship starts belong to WW's scenes and stay out.
@@ -142,6 +183,7 @@ void guard_anim_rates() {
 // too), eye = 40 behind the centre along the aim, field of view 50; eased in from TP's view over 10
 // frames (subjectCamera's start: centre += (target - centre) / framesLeft).
 bool g_bowCameraActive = false;  // ww_bow_camera ran this frame (ww/tp_camera.cpp: its near plane)
+cXyz g_fpEye, g_fpDir(0.0f, 0.0f, 1.0f);  // its eye and view direction
 
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy) {
     static int s_frame = 0;
@@ -215,10 +257,174 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     *center = s_center;
     *fovy = s_fovy;
     g_bowCameraActive = true;
+    g_fpEye = s_eye;  // for his first-person arm pose (fp_arm_*), next frame's calc
+    g_fpDir = s_center - s_eye;
+    if (g_fpDir.abs() > 0.001f) g_fpDir.normalizeZP();
     return true;
 }
 
 bool ww_bow_camera_active() { return g_bowCameraActive; }
+
+// First-person bow, drawn: his arms placed for the camera as Wind Waker HD shows them (user: break
+// the model, stretch the arms). Each arm goes from the shoulder to an elbow held low at the edge of
+// the view (string arm: bottom left; bow arm: bottom right), then a stretched forearm to the hand,
+// which keeps WW's place and turn (the arrow and the bow ride them). WW's pose has the string elbow
+// up behind his head, so that forearm never showed, and the bow arm's shoulder showed as a flap.
+// Done in the joint callbacks of cl's arm joints (J3DJoint::recursiveCalc calls them right after a
+// joint's world matrix, before its children): a joint is turned to point its bone at the target and
+// stretched along it. Blends in over 5 frames of the draw. ZM_DEV_FPELBOW / ZM_DEV_FPELBOWR =
+// "forward,left,down" from his first-person eye (dev sweeps).
+namespace {
+struct FpArm {
+    int upper, fore, hand;   // cl joints: upper arm, forearm, hand
+    cXyz elbow;              // elbow target (forward, left, down) from the eye
+    Mtx origUpper, modUpper, origFore, modFore;
+    J3DJointCallBack prev[3];
+};
+FpArm g_fpArms[2] = {
+    {ww::CL_JNT_LARMA_JNT_e, ww::CL_JNT_LARMB_JNT_e, ww::CL_JNT_CL_LHANDA_e, cXyz(22.0f, 16.0f, 16.0f), {}, {}, {}, {}, {}},
+    {ww::CL_JNT_RARMA_JNT_e, ww::CL_JNT_RARMB_JNT_e, ww::CL_JNT_CL_RHANDA_e, cXyz(22.0f, -18.0f, 18.0f), {}, {}, {}, {}, {}},
+};
+f32 g_fpBlend = 0.0f;
+bool g_fpOn = false;
+
+void fp_load_dev() {
+    static bool s_done = false;
+    if (s_done) return;
+    s_done = true;
+    const char* vars[2] = {"ZM_DEV_FPELBOW", "ZM_DEV_FPELBOWR"};
+    for (int i = 0; i < 2; i++) {
+        if (const char* v = std::getenv(vars[i])) {
+            std::sscanf(v, "%f,%f,%f", &g_fpArms[i].elbow.x, &g_fpArms[i].elbow.y, &g_fpArms[i].elbow.z);
+        }
+    }
+}
+
+cXyz fp_cam_point(const cXyz& off) {  // (forward, left, down) from his first-person eye
+    const cXyz& d = g_fpDir;
+    cXyz left(d.z, 0.0f, -d.x);
+    if (left.abs() < 0.001f) left.set(1.0f, 0.0f, 0.0f);
+    left.normalizeZP();
+    const cXyz up(d.y * left.z - d.z * left.y, d.z * left.x - d.x * left.z, d.x * left.y - d.y * left.x);
+    return g_fpEye + d * off.x + left * off.y - up * off.z;
+}
+
+cXyz mtx_pos(const Mtx m) { return cXyz(m[0][3], m[1][3], m[2][3]); }
+cXyz mtx_dir(const Mtx m, const Vec& v) {
+    return cXyz(m[0][0] * v.x + m[0][1] * v.y + m[0][2] * v.z, m[1][0] * v.x + m[1][1] * v.y + m[1][2] * v.z,
+        m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z);
+}
+
+// out = the joint `orig` turned so its bone (child offset t) points at `to`, stretched to reach it
+void fp_bone_to(const Mtx orig, const Vec& t, const cXyz& to, Mtx out) {
+    MTXCopy(orig, out);
+    const cXyz pos = mtx_pos(orig);
+    cXyz a = mtx_dir(orig, t);
+    const f32 la = a.abs();
+    cXyz b = to - pos;
+    const f32 lb = b.abs();
+    if (la < 0.001f || lb < 0.001f) return;
+    a = a * (1.0f / la);
+    b = b * (1.0f / lb);
+    // rotation taking a to b (Rodrigues, from the cross product)
+    const cXyz v(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+    const f32 c = a.x * b.x + a.y * b.y + a.z * b.z;
+    if (c < -0.999f) return;
+    const f32 k = 1.0f / (1.0f + c);
+    Mtx r = {{1.0f - k * (v.y * v.y + v.z * v.z), -v.z + k * v.x * v.y, v.y + k * v.x * v.z, 0.0f},
+             {v.z + k * v.x * v.y, 1.0f - k * (v.x * v.x + v.z * v.z), -v.x + k * v.y * v.z, 0.0f},
+             {-v.y + k * v.x * v.z, v.x + k * v.y * v.z, 1.0f - k * (v.x * v.x + v.y * v.y), 0.0f}};
+    // stretch along the new bone: I + (s - 1) b b^T
+    const f32 s = lb / la - 1.0f;
+    Mtx st = {{1.0f + s * b.x * b.x, s * b.x * b.y, s * b.x * b.z, 0.0f},
+              {s * b.y * b.x, 1.0f + s * b.y * b.y, s * b.y * b.z, 0.0f},
+              {s * b.z * b.x, s * b.z * b.y, 1.0f + s * b.z * b.z, 0.0f}};
+    Mtx rot;
+    MTXCopy(orig, rot);
+    rot[0][3] = rot[1][3] = rot[2][3] = 0.0f;
+    MTXConcat(r, rot, out);
+    MTXConcat(st, out, out);
+    out[0][3] = pos.x;
+    out[1][3] = pos.y;
+    out[2][3] = pos.z;
+}
+
+void fp_set(int jnt, const Mtx m) {
+    MTXCopy(m, J3DSys::mCurrentMtx);
+    j3dSys.getModel()->setAnmMtx(jnt, const_cast<MtxP>(m));
+}
+
+// the joint's own world matrix under the original parent: orig parent * (modified parent^-1 * current)
+void fp_unmodified(const Mtx origParent, const Mtx modParent, Mtx out) {
+    Mtx inv, local;
+    MTXInverse(modParent, inv);
+    MTXConcat(inv, J3DSys::mCurrentMtx, local);
+    MTXConcat(origParent, local, out);
+}
+
+const Vec& fp_offset(int jnt) { return j3dSys.getModel()->getModelData()->getJointNodePointer(jnt)->getTransformInfo().mTranslate; }
+
+void fp_upper(FpArm& a) {  // shoulder -> elbow
+    MTXCopy(J3DSys::mCurrentMtx, a.origUpper);
+    const Vec& t = fp_offset(a.fore);
+    const cXyz natural = mtx_pos(a.origUpper) + mtx_dir(a.origUpper, t);
+    const cXyz target = fp_cam_point(a.elbow);
+    fp_bone_to(a.origUpper, t, natural + (target - natural) * g_fpBlend, a.modUpper);
+    fp_set(a.upper, a.modUpper);
+}
+
+void fp_fore(FpArm& a) {  // elbow -> hand (where WW put it)
+    fp_unmodified(a.origUpper, a.modUpper, a.origFore);
+    const Vec& t = fp_offset(a.hand);
+    const cXyz hand = mtx_pos(a.origFore) + mtx_dir(a.origFore, t);
+    Mtx start;  // WW's forearm turn, from the moved elbow (where the stretched upper arm ends)
+    MTXCopy(a.origFore, start);
+    start[0][3] = J3DSys::mCurrentMtx[0][3];
+    start[1][3] = J3DSys::mCurrentMtx[1][3];
+    start[2][3] = J3DSys::mCurrentMtx[2][3];
+    fp_bone_to(start, t, hand, a.modFore);
+    fp_set(a.fore, a.modFore);
+}
+
+void fp_hand(FpArm& a) {  // the hand as WW posed it
+    Mtx orig;
+    fp_unmodified(a.origFore, a.modFore, orig);
+    fp_set(a.hand, orig);
+}
+
+template <int Arm, int Part>
+int fp_cb(J3DJoint* node, int timing) {
+    FpArm& a = g_fpArms[Arm];
+    if (a.prev[Part]) a.prev[Part](node, timing);
+    if (timing != 0) return 1;
+    if (Arm == 0 && Part == 0) {  // first of his arm joints each calc: switch on/off, blend
+        ww::daPy_lk_c* b = g_body;
+        const bool want = b && g_bowCameraActive && b->checkPlayerNoDraw() && (b->checkBowReadyAnime() || b->checkBowShootAnime());
+        g_fpBlend = std::clamp(g_fpBlend + (want ? 0.2f : -0.2f), 0.0f, 1.0f);
+        g_fpOn = g_fpBlend > 0.0f && b && b->checkPlayerNoDraw();
+    }
+    if (!g_fpOn) return 1;
+    if (Part == 0) fp_upper(a);
+    else if (Part == 1) fp_fore(a);
+    else fp_hand(a);
+    return 1;
+}
+}  // namespace
+
+void fp_arm_install(ww::daPy_lk_c* b) {
+    fp_load_dev();
+    static const J3DJointCallBack kCb[2][3] = {{fp_cb<0, 0>, fp_cb<0, 1>, fp_cb<0, 2>}, {fp_cb<1, 0>, fp_cb<1, 1>, fp_cb<1, 2>}};
+    for (int arm = 0; arm < 2; arm++) {
+        FpArm& a = g_fpArms[arm];
+        const int jnt[3] = {a.upper, a.fore, a.hand};
+        for (int i = 0; i < 3; i++) {
+            J3DJoint* j = b->mpCLModelData->getJointNodePointer(jnt[i]);
+            if (j->getCallBack() != kCb[arm][i]) a.prev[i] = j->getCallBack();
+            j->setCallBack(kCb[arm][i]);
+        }
+    }
+    g_fpBlend = 0.0f;
+}
 
 ww::daPy_lk_c* ww_body() { return g_body; }
 
@@ -568,6 +774,7 @@ bool ww_body_create(daAlink_c* alink) {
     // His colliders belong to TP's Link: TP reports hits by process ID (dCcD_GObjInf::ChkTgHit drops a
     // hit whose attacker it can't find), and the WW body isn't a TP process. Enemies then see the player.
     b->mStts.Init(120, 0xFF, alink);
+    fp_arm_install(b);  // first-person bow arm pose (ww_bow_camera's neighbour)
     if (!b->mpCLModel) {
         mods::log::error("WW Link body: model did not load");
         g_bodyFailed = true;
@@ -781,6 +988,9 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 const char* ww_body_first_person_material() {
     ww::daPy_lk_c* b = g_body;
     if (!b || !b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return nullptr;
+    if (const char* dev = std::getenv("ZM_DEV_FPMATS")) return dev;  // dev: which of cl's materials show
+    // only his sleeves: his arms are placed for the camera (fp_arm_install), so they reach the edges
+    // of the view; his tunic ('ear' in HD cl's shifted names) showed as a flap there
     return "sleeve";
 }
 

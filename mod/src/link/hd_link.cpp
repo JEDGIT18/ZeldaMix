@@ -244,8 +244,19 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
             for (u16 i = 0; i < data->getMaterialNum(); i++) {
                 J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
                 wasHidden[i] = sh->checkFlag(J3DShpFlag_Visible) ? 1 : 0;
+                // onlyMaterial: one name or a comma-separated list
                 const char* name = data->getMaterialName()->getName(i);
-                if (!name || std::strcmp(name, onlyMaterial) != 0) sh->hide();
+                bool keep = false;
+                if (name) {
+                    const size_t n = std::strlen(name);
+                    for (const char* p = onlyMaterial; *p;) {
+                        const char* e = std::strchr(p, ',');
+                        const size_t len = e ? size_t(e - p) : std::strlen(p);
+                        if (len == n && std::strncmp(p, name, n) == 0) keep = true;
+                        p += len + (e ? 1 : 0);
+                    }
+                }
+                if (!keep) sh->hide();
             }
             mDoExt_modelEntryDL(model);
             for (u16 i = 0; i < data->getMaterialNum(); i++) {

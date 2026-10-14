@@ -212,6 +212,11 @@ RULES = [
     # arrow hits, 2026-10-14). ww_engine.hpp ZM_TP_AT_VS_OTHER / ZM_TP_AT_GRP_ALL.
     (r"(?<![:\w])cCcD_AtSPrm_VsOther_e\b", "ZM_TP_AT_VS_OTHER", "TP attack group: other objects"),
     (r"(?<![:\w])cCcD_AtSPrm_GrpAll_e\b", "ZM_TP_AT_GRP_ALL", "TP attack group: all"),
+    # First-person bow (Wind Waker HD look): his arms are bent and stretched for the camera
+    # (ww_body.inc zm_fp_arm_pose), after WW's own joint adjustments.
+    (r"(\n    \}\n)(    return true;\n\}\n\n/\* 80103A88-80103AAC)",
+     r"\1    zm_fp_arm_pose(this, i_jointNo, i_transInfo, i_quat);  // [zeldamix] first-person bow arms\n\2",
+     "first-person bow arm pose"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in

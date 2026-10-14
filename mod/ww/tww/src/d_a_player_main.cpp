@@ -379,6 +379,7 @@ BOOL daPy_lk_c::jointBeforeCB(int i_jointNo, J3DTransformInfo* i_transInfo, Quat
             mDoMtx_copy(root_mtx, J3DSys::mCurrentMtx);
         }
     }
+    zm_fp_arm_pose(this, i_jointNo, i_transInfo, i_quat);  // [zeldamix] first-person bow arms
     return true;
 }
 
