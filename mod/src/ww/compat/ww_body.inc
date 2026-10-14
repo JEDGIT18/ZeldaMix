@@ -782,9 +782,6 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, i
     ww::daPy_lk_c* b = g_body;
     if (!b || max < 2 || !b->mpEquipItemModel || !b->checkBowItem(b->mEquipItem)) return 0;
     b->setDrawHandModel();
-    // HD shows his bow hand and the bow, not the hand drawing the string: it stays behind the camera
-    // there (_ref/wwhd_bow); here it swept through the left of the view (user, 2026-10-14)
-    b->mpRhandShape->hide();
     update[0] = update[1] = false;
     effect[0] = effect[1] = false;
     out[0] = b->mpHandsModel;
