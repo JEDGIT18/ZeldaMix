@@ -218,7 +218,9 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
 
 // Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save. Runs once per daAlink,
 // whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
-fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;  // lab enemy (ZM_DEV_BOKOBLIN)
+fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;  // lab enemy (ZM_DEV_BOKOBLIN), traced
+fpc_ProcID g_labExtra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+    fpcM_ERROR_PROCESS_ID_e};  // more of them (ZM_DEV_BOKOBLIN_N), not traced
 int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn);  // bridge.cpp
 void ww_dev_enemy_passive(fpc_ProcID id);           // bridge.cpp
 void dev_stall_begin();                              // devstall.cpp
@@ -248,6 +250,13 @@ void ww_lab_setup(daAlink_c* alink) {
         } else if (!s_gone) {
             s_gone = true;
             ::zm::dev("lab enemy: gone (defeated or deleted)");
+        }
+        static const char s_modeX = [] { const char* d = std::getenv("ZM_DEV_BOKOBLIN"); return d ? *d : '0'; }();
+        for (fpc_ProcID id : g_labExtra) {
+            ::fopAc_ac_c* e = id != fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(id) : nullptr;
+            if (!e) continue;
+            if ((s_modeX == '2' || s_modeX == '3') && e->health > 0 && e->health < 20000) e->health = 30000;
+            if (s_modeX == '3') ww_dev_enemy_passive(id);
         }
     }
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
@@ -293,18 +302,27 @@ void ww_lab_setup(daAlink_c* alink) {
 // ZM_DEV_BOKOBLIN=1: a TP Bokoblin (E_OC, 40 health; params: type 0, small search range, no defeat
 // switch) 400 units in front of Link, for damage and knockback checks against a real enemy. Spawned
 // once his body runs, in front of where it faces (TP Link's facing at the end of the scene's start
-// event can differ).
+// event can differ). ZM_DEV_BOKOBLIN_N=2..5: that many in an arc in front of him (multi lock-on);
+// the middle one is the traced one.
 void ww_lab_enemy(const fopAc_ac_c* link) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
     if (s_done == g_owner) return;
     s_done = g_owner;
     if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2' || *dev == '3')) {
-        cXyz pos(link->current.pos.x + 400.0f * cM_ssin(link->shape_angle.y), link->current.pos.y,
-            link->current.pos.z + 400.0f * cM_scos(link->shape_angle.y));
-        csXyz ang(0, s16(link->shape_angle.y + 0x8000), 0);
-        g_labEnemy = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-        ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x}", int(g_labEnemy), pos.x,
-            pos.y, pos.z, u16(link->shape_angle.y));
+        const char* nv = std::getenv("ZM_DEV_BOKOBLIN_N");
+        const int n = std::clamp(nv ? std::atoi(nv) : 1, 1, 5);
+        int extra = 0;
+        for (int i = 0; i < n; i++) {
+            const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x1000);  // 22.5 degrees apart
+            cXyz pos(link->current.pos.x + 400.0f * cM_ssin(yaw), link->current.pos.y,
+                link->current.pos.z + 400.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+            if (i == n / 2) g_labEnemy = id;
+            else g_labExtra[extra++] = id;
+            ::zm::dev("lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x}", int(id), pos.x, pos.y,
+                pos.z, u16(yaw));
+        }
     }
 }
 
