@@ -132,6 +132,7 @@ void ww_particles_clear();
 // types, so TP's own mark is switched off for them and WW's particles play here, once per new hit.
 void ww_enemy_hit_by_ww(fopAc_ac_c* enemy);  // bridge.cpp: post-hit window cap
 void ww_enemy_hit_windows_frame();
+void ww_battle_music_hit(int hitId);  // ww/battle_music.cpp
 
 void ww_hit_marks(ww::daPy_lk_c* b) {
     dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2], &b->mAtCyl};
@@ -144,6 +145,21 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
         if (hit && !s_wasHit[i] && !spawned) {
             spawned = true;
             ww_enemy_hit_by_ww(o->GetAtHitAc());  // his combo is faster than TP Link's (sheets/enemy_hit_windows.json)
+            {  // the battle theme's answer to the hit (tww cc_at_check's hit sound ID)
+                int hitId = 0;
+                const int cut = int(b->mCutType);
+                if (b->getCutCount() == 3) {
+                    hitId = 1;
+                } else if (b->getCutCount() == 4) {
+                    hitId = 4;
+                } else if (cut == ww::daPy_py_c::CUT_TYPE_JUMPCUT_SWORD) {
+                    hitId = 2;
+                } else if (cut == ww::daPy_py_c::CUT_TYPE_BT_JUMPCUT || cut == ww::daPy_py_c::CUT_TYPE_BT_ROLLCUT ||
+                           cut == ww::daPy_py_c::CUT_TYPE_BT_VERTICALJUMPCUT) {
+                    hitId = 3;
+                }
+                ww_battle_music_hit(hitId);
+            }
             cXyz* pos = o->GetAtHitPosP();
             cXyz vec(*o->GetAtVecP());
             if (cM3d_IsZero(VECMag(&vec))) {

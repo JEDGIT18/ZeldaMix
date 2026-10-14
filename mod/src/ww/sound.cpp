@@ -669,6 +669,7 @@ bool command(Reader& r, u8 op, u32 extra) {
         const int i = a[0] & 0xF;
         close_track(t->children[i]);
         t->children[i] = new_track(t->sound, t, a[1]);
+        if (t->sound->music && !t->parent) ::zm::dev("WW music: root opens track {} at {:#x}", i, a[1]);  // dev: phrases
         break;
     }
     case 0xC2:  // opentrackbros

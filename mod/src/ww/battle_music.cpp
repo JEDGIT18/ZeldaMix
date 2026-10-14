@@ -22,6 +22,35 @@ u32 g_battleMusic = 0;
 
 u32 ww_battle_music_handle() { return g_battleMusic; }
 
+void ww_sound_write_port(u32 handle, int port, u16 value);  // ww/sound.cpp
+u16 ww_sound_read_child_port(u32 handle, int child, int port);
+
+// A sword hit landed: the battle theme answers with a phrase in its current section (WW's
+// JAIZelBasic::bgmHitSound, not decompiled in tww; behaviour from Wind Waker HD). hitId as tww's
+// cc_at_check picks it: 0 normal, 1 combo 3rd hit, 4 combo 4th, 2 jump attack, 3 parry-style cuts.
+// The theme's root track plays phrase table [(port 9 - 1) + (port 10 - 1) * 11]: port 9 = the hit's
+// phrase slot (random within its group), port 10 = the section its track 1 publishes in its port 10.
+void ww_battle_music_hit(int hitId) {
+    if (!g_battleMusic) return;
+    static u32 s_rand = 0x2A6D365Bu;
+    auto rnd = [](u32 n) {
+        s_rand = s_rand * 1664525u + 1013904223u;
+        return (s_rand >> 16) % n;
+    };
+    u16 slot;
+    switch (hitId) {
+    case 1: slot = u16(5 + rnd(2)); break;
+    case 2: slot = 9; break;
+    case 3: slot = u16(10 + rnd(2)); break;
+    case 4: slot = u16(7 + rnd(2)); break;
+    default: slot = u16(1 + rnd(4)); break;
+    }
+    const u16 section = ww_sound_read_child_port(g_battleMusic, 1, 10);
+    ww_sound_write_port(g_battleMusic, 10, section);  // section first: the root reads port 9 to start
+    ww_sound_write_port(g_battleMusic, 9, slot);
+    ::zm::dev("WW battle music hit: id {} slot {} section {}", hitId, slot, section);
+}
+
 // Once per frame (daAlink execute hook). wwActive: WW Link ran this frame.
 void ww_battle_music_frame(bool wwActive) {
     // TP's audio manager through its exported pointer (JASGlobalInstance singletons aren't shared with mods)
