@@ -11,6 +11,7 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/d_com_inf_game.h"
+#include "f_op/f_op_actor_iter.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "m_Do/m_Do_ext.h"
 
@@ -55,6 +56,24 @@ const char* tp_handoff_reason(daAlink_c* link) {
     return nullptr;
 }
 
+// dev (ZM_DEV_ACTORS=1): every actor in the scene, 3 s after Link starts (stage, room, name, profile,
+// params, position), to find the puzzle objects a lab test needs in a real stage.
+int dev_log_actor(void* a, void*) {
+    const fopAc_ac_c* ac = static_cast<const fopAc_ac_c*>(a);
+    const char* name = fopAcM_getProcNameString(ac);
+    ::zm::dev("actor: room {} {} (profile {:#x}) param {:#010x} at ({:.0f}, {:.0f}, {:.0f})", int(fopAcM_GetRoomNo(ac)),
+        name ? name : "?", int(fopAcM_GetName(const_cast<fopAc_ac_c*>(ac))), fopAcM_GetParam(ac), ac->current.pos.x,
+        ac->current.pos.y, ac->current.pos.z);
+    return 0;
+}
+
+void dev_dump_actors() {
+    static const bool s_on = std::getenv("ZM_DEV_ACTORS") != nullptr;
+    if (!s_on || g_executeFrames != 90) return;
+    ::zm::dev("actors in {} (stay room {}):", dComIfGp_getStartStageName(), int(dComIfGp_roomControl_getStayNo()));
+    fopAcIt_Executor(dev_log_actor, nullptr);
+}
+
 void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     {  // dev: whole frames that took long (anything between two of Link's executes)
@@ -69,6 +88,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
             link->current.pos.y, link->current.pos.z);
     }
     dump_tp_link_materials(link);
+    dev_dump_actors();
     int result = 1;
     g_wwRanThisFrame = false;
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";

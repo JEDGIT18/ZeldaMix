@@ -283,6 +283,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
 // Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save. Runs once per daAlink,
 // whether WW Link's or TP's own code runs him (ZM_DEV_TPLINK=1 compares with TP Link).
 fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;  // lab enemy (ZM_DEV_BOKOBLIN), traced
+fpc_ProcID g_galeKeese = fpcM_ERROR_PROCESS_ID_e;  // the gale gallery's Keese (ZM_DEV_GALE), traced
 fpc_ProcID g_labExtra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e};  // more of them (ZM_DEV_BOKOBLIN_N), not traced
 int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn);  // bridge.cpp
@@ -435,6 +436,44 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_Swpropeller_e, 0xFF00007E, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
         ::zm::dev("lab: propeller switch spawned (proc id {})", int(id));
     }
+    // ZM_DEV_GALE=1: a gallery of TP's Gale Boomerang reactors in an arc 600 units in front of him,
+    // one of each kind (spawn values from TP's own placements where the Forest Temple has one: the
+    // ZM_DEV_ACTORS room scan): things it carries back (small pot, Deku Nut, small key, heart piece,
+    // golden beetle), enemies it catches or stuns (Keese, Deku Baba), a lit torch its wind blows out
+    // (Forest Temple fire wood, switch 0x7D) and, in the middle, the propeller switch (as ZM_DEV_PROPELLER).
+    // The heart piece uses save bit 0x7F (0xFF reads as already taken).
+    if (const char* gv = std::getenv("ZM_DEV_GALE"); gv && *gv == '1') {
+        struct GaleObj {
+            const char* what;
+            s16 proc;
+            u32 param;
+            f32 up;      // above his feet
+            s16 angleZ;  // Obj_Carry reads its type from home.angle.z (type << 1)
+        };
+        const int room = fopAcM_GetRoomNo(link);
+        static const GaleObj kObjs[] = {
+            {"small pot", fpcNm_Obj_Carry_e, 0x00000000, 0.0f, 0 << 1},
+            {"Deku Nut", fpcNm_Obj_Carry_e, 0x00000000, 0.0f, 6 << 1},
+            {"Keese", fpcNm_E_BA_e, 0xFFFFF401, 250.0f, 0},          // Forest Temple room 4's
+            {"Deku Baba", fpcNm_E_DB_e, 0xD4F1FFFF, 0.0f, 0},        // room 10's
+            {"propeller switch", fpcNm_Obj_Swpropeller_e, 0xFF00007E, 120.0f, 0},
+            {"small key", fpcNm_Obj_SmallKey_e, 0xFFFFFF00, 20.0f, 0},
+            {"heart piece", fpcNm_Obj_LifeContainer_e, 0x00007F00 | ::dItemNo_KAKERA_HEART_e, 20.0f, 0},
+            {"lit torch", fpcNm_Obj_Lv1Cdl00_e, 0xFFFFFF7D, 0.0f, 0},  // Obj_fw (fireWood2; its profile is named Lv1Cdl00): room 10's, lit while switch 0x7D is off
+            {"golden beetle", fpcNm_Obj_Kuw_e, 0x00000000, 20.0f, 0},
+        };
+        const int n = int(std::size(kObjs));
+        for (int i = 0; i < n; i++) {
+            const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x0C00);  // ~17 degrees apart
+            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw), link->current.pos.y + kObjs[i].up,
+                link->current.pos.z + 600.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), kObjs[i].angleZ);
+            const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos, room, &ang, nullptr, -1);
+            if (kObjs[i].proc == fpcNm_E_BA_e) g_galeKeese = id;
+            ::zm::dev("lab: gale gallery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", kObjs[i].what, int(id),
+                pos.x, pos.y, pos.z);
+        }
+    }
 }
 
 void ww_sound_preload();  // ww/sound.cpp
@@ -545,6 +584,23 @@ bool ww_body_execute(daAlink_c* alink) {
                 tg ? "on" : "OFF", e ? (e->current.pos - *tip).abs() : -1.0f);
         }
         s_state = state;
+    }
+    if (g_galeKeese != fpcM_ERROR_PROCESS_ID_e) {
+        // dev: the gallery Keese against the thrown boomerang (TP e_ba_wind rides it: pos = boomerang + offset)
+        static cXyz s_last;
+        static int s_tick = 0;
+        if (const ::fopAc_ac_c* k = ::fopAcM_SearchByID(g_galeKeese)) {
+            const ::fopAc_ac_c* boom = ::fopAcM_SearchByName(fpcNm_BOOMERANG_e);
+            const s16 action = *reinterpret_cast<const s16*>(reinterpret_cast<const u8*>(k) + 0x672);  // e_ba_class mAction
+            const s16 mode = *reinterpret_cast<const s16*>(reinterpret_cast<const u8*>(k) + 0x674);    // mMode
+            if ((k->current.pos - s_last).abs() > 60.0f || ++s_tick % 15 == 0) {
+                ::zm::dev("keese: action {} mode {} pos ({:.0f}, {:.0f}, {:.0f}) speed ({:.0f}, {:.0f}, {:.0f}) | boomerang {} param {} pos ({:.0f}, {:.0f}, {:.0f})",
+                    int(action), int(mode), k->current.pos.x, k->current.pos.y, k->current.pos.z, k->speed.x, k->speed.y,
+                    k->speed.z, boom ? int(fopAcM_GetID(boom)) : -1, boom ? int(fopAcM_GetParam(boom)) : -1,
+                    boom ? boom->current.pos.x : 0.0f, boom ? boom->current.pos.y : 0.0f, boom ? boom->current.pos.z : 0.0f);
+            }
+            s_last = k->current.pos;
+        }
     }
     static int s_lastProc = -1;
     if (int(g_body->mCurProc) != s_lastProc) {
