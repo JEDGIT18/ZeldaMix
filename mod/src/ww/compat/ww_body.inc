@@ -135,9 +135,10 @@ void guard_anim_rates() {
 
 // His bow aim on TP's camera (ww/tp_camera.cpp): Wind Waker's subject camera with its bow style
 // (tww d_camera.cpp subjectCamera, d_cam_type.cpp mode 10 = style SX01, d_cam_style.cpp SX01: p0 20,
-// p1 0, p5 -2, p10 40, p25 50): centre = his attention point + (0, -2, 20) turned by his aim, eye = 40
-// behind the centre along the aim, field of view 50; eased in from TP's view over 10 frames
-// (subjectCamera's start: centre += (target - centre) / framesLeft).
+// p1 0, p5 -2, p10 40, p25 50): centre = his attention point + (p1, p5, p0) = (0, -2, 20) in his aim's
+// frame (subjectCamera: xyzRotateX(camRel, angX) then xyzRotateY, so the offset turns with his pitch
+// too), eye = 40 behind the centre along the aim, field of view 50; eased in from TP's view over 10
+// frames (subjectCamera's start: centre += (target - centre) / framesLeft).
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy) {
     static int s_frame = 0;
     static cXyz s_eye, s_center;
@@ -158,9 +159,26 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     const auto& row = ::ww::zm::sheets::kItems_bow;
     f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up), forward = f32(row.aim_cam_forward);
     if (const char* v = std::getenv("ZM_DEV_AIMCAM")) std::sscanf(v, "%f,%f,%f", &side, &up, &forward);  // dev: framing sweeps
-    const cXyz left(dir.z, 0.0f, -dir.x);  // his left (facing +z, left is +x)
-    const cXyz shift(left.x * side + dir.x * forward, up + dir.y * forward, left.z * side + dir.z * forward);
-    const cXyz center_t(att.x + dir.x * 20.0f + shift.x, att.y - 2.0f + dir.y * 20.0f + shift.y, att.z + dir.z * 20.0f + shift.z);
+    // the aim's frame, as GameCube's rotation of the offset gives it: left from his yaw alone (facing
+    // +z, left is +x), up = forward x left (straight up at pitch 0, tilting with the aim). World up and
+    // an unnormalised left made the offset slide along the aim looking up or down: the camera went
+    // into his arms (user, 2026-10-14).
+    const cXyz left(cM_scos(yaw), 0.0f, -cM_ssin(yaw));
+    const cXyz upv(dir.y * left.z - dir.z * left.y, dir.z * left.x - dir.x * left.z, dir.x * left.y - dir.y * left.x);
+    // Pivot: the joint his aim turns his upper body about (tww d_a_player_main.cpp joint callback:
+    // CL_JNT_BODY_CHN gets mBodyAngle), so his hands and bow keep their place in view at any pitch as
+    // in HD. GameCube's camera turns about his attention point instead, a fixed point above his feet
+    // (92.5 above his cylinder centre), which is fine with nothing of him drawn. The offset from the
+    // pivot to that point is taken level (yaw only) and then turned with the aim, so at pitch 0 this
+    // is GameCube's framing exactly.
+    MtxP chn = b->mpCLModel->getAnmMtx(ww::CL_JNT_BODY_CHN_e);
+    const cXyz pivot(chn[0][3], chn[1][3], chn[2][3]);
+    const cXyz fwd0(cM_ssin(yaw), 0.0f, cM_scos(yaw));
+    const cXyz d = att - pivot;
+    const f32 dl = d.x * left.x + d.z * left.z, du = d.y, df = d.x * fwd0.x + d.z * fwd0.z;
+    const f32 sx = dl + side, u = du + up - 2.0f, f = df + forward + 20.0f;  // HD's offset on SX01's (p5 -2, p0 20)
+    const cXyz center_t(pivot.x + left.x * sx + upv.x * u + dir.x * f, pivot.y + left.y * sx + upv.y * u + dir.y * f,
+        pivot.z + left.z * sx + upv.z * u + dir.z * f);
     const cXyz eye_t(center_t.x - dir.x * 40.0f, center_t.y - dir.y * 40.0f, center_t.z - dir.z * 40.0f);
     if (s_frame == 0) {
         ::zm::dev("bow camera: attention ({:.0f},{:.0f},{:.0f}) eye ({:.0f},{:.0f},{:.0f}) feet ({:.0f},{:.0f},{:.0f}) tp eye ({:.0f},{:.0f},{:.0f}) fovy {:.0f}",
@@ -476,8 +494,9 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     }
     // ZM_DEV_ARCHERY=1: TP's arrow targets in an arc 800 units in front of him (with ZM_DEV_ITEM=bow):
     // the practice target (Obj_BouMato: arrows stick, it finds them through TP's arrow getHitAcID),
-    // a sign (cut apart), a barrel and a small pot (break), the training scarecrow. Enemies: add
-    // ZM_DEV_BOKOBLIN=3.
+    // a sign (cut apart), the training scarecrow, and a barrel and a small pot, which TP's arrows don't
+    // break (barrel: bombs/iron ball only, d_a_obj_hakai_brl.cpp; pot: arrows excluded,
+    // d_a_obj_carry.cpp). Enemies: add ZM_DEV_BOKOBLIN=3.
     if (const char* av = std::getenv("ZM_DEV_ARCHERY"); av && *av == '1') {
         struct ArcheryObj {
             const char* what;
