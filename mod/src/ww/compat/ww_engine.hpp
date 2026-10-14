@@ -32,7 +32,9 @@ public:
     // WW's polygon group info (0x200: lava, where ice arrows make magma rock): ice arrows only
     bool ChkGrpInf(const cBgS_PolyInfo&, u32) { return false; }
     bool GetTriPnt(const cBgS_PolyInfo& p, cXyz* a, cXyz* b, cXyz* c) { return bg().GetTriPnt(p, a, b, c); }
-    // WW's attribute code is TP's attribute 0 (same encoding: 6 lava, 0xB sand, 0x13 water...).
+    // WW's attribute code read as TP's attribute 0. Only some codes mean the same in both (4 grass, 6
+    // lava); others differ (TP: 3 sinks Link, 11 slows him like deep water, 13 snow; its arrows rebound
+    // off 2, 8, 10, 0xE), so WW code that tests a surface gets TP's own test (tools/ww_port_patch.py).
     int GetAttributeCode(const cBgS_PolyInfo& p) { return bg().GetPolyAtt0(p); }
     s32 GetWallCode(const cBgS_PolyInfo& p) { return bg().GetWallCode(p); }
     int GetSpecialCode(const cBgS_PolyInfo& p) { return bg().GetSpecialCode(p); }
