@@ -259,6 +259,12 @@ void ww_lab_setup(daAlink_c* alink) {
             if (s_modeX == '3') ww_dev_enemy_passive(id);
         }
     }
+    {  // dev: the lab propeller's switch (gale puzzles)
+        static int s_sw = -1;
+        const int on = ::dComIfGs_isSwitch(0x7E, fopAcM_GetRoomNo(alink)) ? 1 : 0;
+        if (s_sw >= 0 && on != s_sw) ::zm::dev("lab: switch 0x7E {}", on ? "on" : "off");
+        s_sw = on;
+    }
     {  // dev: rupee count changes (boomerang fetching)
         static int s_rupee = -1;
         const int r = ::dComIfGs_getRupee();
@@ -341,6 +347,15 @@ void ww_lab_enemy(const fopAc_ac_c* link) {
             ::fopAcM_createItem(&pos, ::dItemNo_GREEN_RUPEE_e, -1, fopAcM_GetRoomNo(link), nullptr, nullptr, 0);
         }
         ::zm::dev("lab: {} rupees spawned", n);
+    }
+    // ZM_DEV_PROPELLER=1: TP's Forest Temple propeller switch (Obj_Swpropeller: switch bit 0x7E, type 0 =
+    // turned by the boomerang, model K_prop00) 500 units in front of him, at chest height (gale puzzles)
+    if (const char* pv = std::getenv("ZM_DEV_PROPELLER"); pv && *pv == '1') {
+        cXyz pos(link->current.pos.x + 500.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + 120.0f,
+            link->current.pos.z + 500.0f * cM_scos(link->shape_angle.y));
+        csXyz ang(0, s16(link->shape_angle.y + 0x8000), 0);
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_Swpropeller_e, 0xFF00007E, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+        ::zm::dev("lab: propeller switch spawned (proc id {})", int(id));
     }
 }
 
