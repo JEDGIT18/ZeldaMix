@@ -14,9 +14,11 @@
 #include "f_op/f_op_camera_mng.h"
 
 DEFINE_HOOK(&dCamera_c::Run, CameraRun);
+DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*), CameraStore);
 
 namespace zm {
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);  // ww_body.inc
+bool ww_bow_camera_active();  // ww_body.inc: his first-person bow view this frame
 
 namespace {
 void on_camera_run(ModContext*, void* args, void* retval, void*) {
@@ -34,11 +36,27 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
         cam->mFovy = fovy;
     }
 }
+
+// His first-person bow view clips what is closer than 16 to the eye (TP's own subjective views
+// raise the near plane too: d_camera.cpp store, 30 while the attention status has 0x8). With the bow
+// held undrawn, his drawing hand rests by his cheek and drew as a big shape over the top left;
+// Wind Waker HD doesn't show it there (user, 2026-10-14). Swept 8-30: from 20 the bow fist at full
+// draw starts to clip, 16 keeps it. store() sets the near plane after Run, so this follows it.
+void on_camera_store(ModContext*, void* args, void*, void*) {
+    camera_process_class* cam = mods::arg<camera_process_class*>(args, 0);
+    CameraStore::g_orig(cam);
+    if (cam == (camera_process_class*)dComIfGp_getCamera(0) && ww_bow_camera_active()) {
+        fopCamM_SetNear(cam, 16.0f);
+    }
+}
 }  // namespace
 
 ModResult install_camera_hooks(ModError* error) {
     if (mods::hook::replace<CameraRun>(on_camera_run) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook dCamera_c::Run");
+    }
+    if (mods::hook::replace<CameraStore>(on_camera_store) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook the camera's store");
     }
     return MOD_OK;
 }

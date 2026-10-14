@@ -141,8 +141,11 @@ void guard_anim_rates() {
 // frame (subjectCamera: xyzRotateX(camRel, angX) then xyzRotateY, so the offset turns with his pitch
 // too), eye = 40 behind the centre along the aim, field of view 50; eased in from TP's view over 10
 // frames (subjectCamera's start: centre += (target - centre) / framesLeft).
+bool g_bowCameraActive = false;  // ww_bow_camera ran this frame (ww/tp_camera.cpp: its near plane)
+
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy) {
     static int s_frame = 0;
+    g_bowCameraActive = false;
     static cXyz s_eye, s_center;
     static f32 s_fovy;
     ww::daPy_lk_c* b = g_body;
@@ -211,8 +214,11 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     *eye = s_eye;
     *center = s_center;
     *fovy = s_fovy;
+    g_bowCameraActive = true;
     return true;
 }
+
+bool ww_bow_camera_active() { return g_bowCameraActive; }
 
 ww::daPy_lk_c* ww_body() { return g_body; }
 
