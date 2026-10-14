@@ -77,9 +77,27 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
     // which would tilt the whirlwind
     const s16 roll = b->shape_angle.z;
     b->shape_angle.z = 0;
+    b->m_modelRotY -= 0x1F00;  // TP's setRotAngle spin (its sparkles hang off the spinning blade); WW plays the fly sound
     b->setMoveMatrix();
     b->shape_angle.z = roll;
-    b->setEffect();
+    // TP's setEffect without its ground effects (user: no dust ring under the boomerang): the
+    // sparkles and wind streaks, and the wind collider from the ground up to the boomerang
+    b->setEffectTraceMatrix(&b->field_0x96c, 0x1FE);
+    b->setEffectTraceMatrix(&b->field_0x970, 0x1FF);
+    b->field_0x974 = dComIfGp_particle_set(b->field_0x974, 0x24C, &b->current.pos, &b->tevStr);
+    const cXyz noCrr(b->current.pos);
+    b->m_acch.CrrPos(dComIfG_Bgsp());
+    b->current.pos = noCrr;
+    cXyz center(b->mp_shippuModel->getAnmMtx(4)[0][3], b->mp_shippuModel->getAnmMtx(5)[1][3],
+        b->mp_shippuModel->getAnmMtx(4)[2][3]);
+    if (b->m_acch.ChkWaterHit() && dComIfG_Bgsp().GetPolyAtt0(b->m_acch.m_wtr) != 6 &&
+        b->m_acch.m_wtr.GetHeight() > b->m_acch.GetGroundH() && b->m_acch.m_wtr.GetHeight() > center.y) {
+        center.y = b->m_acch.m_wtr.GetHeight();
+    } else if (b->m_acch.GetGroundH() > center.y) {
+        center.y = b->m_acch.GetGroundH();
+    }
+    b->m_windAtCyl.SetC(cXyz(b->current.pos.x, center.y, b->current.pos.z));
+    b->m_windAtCyl.SetH(std::max(b->current.pos.y - center.y, 0.01f));
     b->m_sound.startLevelSound(Z2SE_BOOM_TORNADO, 0, -1);
     b->m_sound.framework(0, b->m_reverb);
     if (!dComIfGp_event_runCheck()) {
