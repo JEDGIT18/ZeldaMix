@@ -3,6 +3,8 @@
 // extracts from the game binary (not in the source). Dusklight has neither, so the GF calls map to
 // their GX equivalents and the display lists are rebuilt as GX calls (ww_port_patch.py rules).
 
+#include "ww/tww/include/Link.h"  // Link resource indices
+
 #ifndef ALIGN_DECL
 #define ALIGN_DECL(a, decl) alignas(a) decl
 #endif
@@ -38,9 +40,10 @@ inline void zm_boomerang_blur_material() {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_GREATER, 0);
 }
 
-// The lock-on sight (rock_mark texture, drawn in screen space at each locked target): the
-// texture's alpha times C0's (its pulse), in C0's color, over everything.
-inline void zm_boomerang_sight_material() {
+// The aim sights - his aiming dot (daPy_sightPacket_c) and the boomerang's lock-on marks (rock_mark
+// texture at each locked target), drawn in screen space: the texture's alpha times C0's (their
+// pulse), in C0's color, over everything.
+inline void zm_sight_material() {
     GXSetNumChans(0);
     GXSetNumTexGens(1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -56,8 +59,8 @@ inline void zm_boomerang_sight_material() {
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_GREATER, 0);
 }
 
-// The sight's quad: centered on the target, one texture across (its matrix scales by the texture size).
-inline void zm_boomerang_sight_quad() {
+// A sight's quad: centered on its point, scaled by its matrix.
+inline void zm_sight_quad() {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3s8(-1, -1, 0);
     GXTexCoord2u8(0, 0);
@@ -68,6 +71,29 @@ inline void zm_boomerang_sight_quad() {
     GXPosition3s8(-1, 1, 0);
     GXTexCoord2u8(0, 1);
     GXEnd();
+}
+
+inline void zm_boomerang_sight_material() { zm_sight_material(); }
+inline void zm_boomerang_sight_quad() { zm_sight_quad(); }
+
+// His aiming dot's texture: WW's "Always" archive I4 ball128b (a soft round spot), which the HD
+// dump doesn't carry - made here, 128x128 I8 (GX 8x4 tiles), full in the middle, fading to the rim.
+inline void zm_sight_ball_texobj(GXTexObj* obj) {
+    alignas(32) static u8 s_ball[128 * 128];
+    static bool s_made = false;
+    if (!s_made) {
+        for (int y = 0; y < 128; y++) {
+            for (int x = 0; x < 128; x++) {
+                const f32 dx = (x + 0.5f - 64.0f) / 64.0f, dy = (y + 0.5f - 64.0f) / 64.0f;
+                f32 v = 1.0f - std::sqrt(dx * dx + dy * dy);
+                v = v <= 0.0f ? 0.0f : (v >= 0.3f ? 1.0f : v / 0.3f);
+                const int tile = (y / 4) * (128 / 8) + (x / 8);
+                s_ball[tile * 32 + (y % 4) * 8 + (x % 8)] = u8(v * 255.0f);
+            }
+        }
+        s_made = true;
+    }
+    GXInitTexObj(obj, s_ball, 128, 128, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
 }
 
 // The HD blur texture's own size and format (the GameCube one was 16x4 I4 and tww hardcodes that).

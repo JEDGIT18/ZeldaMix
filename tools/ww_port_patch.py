@@ -119,7 +119,11 @@ RULES = [
     (r"u16 texWidth = 16;", "u16 texWidth = mpTex->width; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"u16 texHeight = 4;", "u16 texHeight = mpTex->height; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"GXTexFmt texFormat = GX_TF_I4;", "GXTexFmt texFormat = (GXTexFmt)mpTex->format; // [zeldamix] HD blur texture", "HD blur texture"),
-    (r"GXCallDisplayList\(&l_sightDL, sizeof\(l_sightDL\) - 0x09\);", "// [zeldamix] WW lock-on sight: TP draws its own", "TP lock-on sight"),
+    # His aiming dot / lock mark: the sight display list (extracted from the game binary by tww) as GX calls
+    (r"GXCallDisplayList\(&l_sightDL, sizeof\(l_sightDL\) - 0x09\);", "zm_sight_material(); zm_sight_quad(); // [zeldamix] display list as GX calls", "aim sight"),
+    (r"// \[zeldamix\] WW lock-on sight: TP draws its own", "zm_sight_material(); zm_sight_quad(); // [zeldamix] display list as GX calls", "aim sight"),
+    (r"GXInitTexObj\(&texObj, mpSightTex, 0x80, 0x80, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE\);",
+     "zm_sight_ball_texobj(&texObj); // [zeldamix] his aiming dot's ball texture", "aim sight"),
     (r"fopKyM_create\(fpcNm_WATER_MARK_e,[^;]*\);", "// [zeldamix] WW water mark: not in TP", "WW-only kankyo"),
     (r"(\.init\([^;]*J3DFrameCtrl::EMode_NONE, 1\.0f, 0, -1), true, 0\);", r"\1); // [zeldamix] TP mDoExt_brkAnm::init", "TP mDoExt_brkAnm init"),
     # The Mirror Shield's 4-weight skin: our converted shms model draws through GPU envelopes (as the

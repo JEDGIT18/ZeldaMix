@@ -445,6 +445,7 @@ void ww_body_draw_effects() {
     ww::daPy_lk_c* b = g_body;
     if (!b) return;
     ww::zm_actors_draw();
+    if (b->mSightPacket.getDrawFlg()) b->mSightPacket.setSight();  // his aiming dot (WW's draw())
     if (b->mSwBlur.field_0x014 > 0) {
         ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
     }

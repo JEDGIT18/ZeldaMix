@@ -25,10 +25,10 @@ namespace ww {
 #include "ww/compat/ww_engine.hpp"
 #include "ww/compat/ww_anim.hpp"
 #include "ww/compat/ww_face.hpp"
+#include "ww/compat/ww_gx.hpp"  // GF calls and rebuilt display lists (his aim sight, his item actors)
 #include "ww/tww/include/d_a_boomerang.h"  // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
-#include "ww/compat/ww_gx.hpp"  // GF calls and rebuilt display lists for his item actors
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
 #include "ww/tww/src/d_a_boomerang.cpp"  // his boomerang actor
 #undef l_at_cps_src

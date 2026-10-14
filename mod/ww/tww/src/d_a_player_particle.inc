@@ -138,7 +138,7 @@ void daPy_sightPacket_c::draw() {
         GXSetTevColor(GX_TEVREG0, color);
         GXSetTevColor(GX_TEVREG1, color);
     } else {
-        GXInitTexObj(&texObj, mpSightTex, 0x80, 0x80, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        zm_sight_ball_texobj(&texObj); // [zeldamix] his aiming dot's ball texture
 
         color.r = 0xFF;
         color.g = 0x00;
@@ -153,7 +153,7 @@ void daPy_sightPacket_c::draw() {
     GXLoadPosMtxImm(mMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    // [zeldamix] WW lock-on sight: TP draws its own
+    zm_sight_material(); zm_sight_quad(); // [zeldamix] display list as GX calls
 
 #if VERSION > VERSION_JPN
     J3DShape::resetVcdVatCache();
