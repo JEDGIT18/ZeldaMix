@@ -5244,7 +5244,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                 }
                 setDashDamage();
             } else {
-                u8 hitSe = mCyl.GetTgHitObjSe();
+                u8 hitSe = ::zm::ww_hit_se_from_tp(mCyl.GetTgHitObjSe()); // [zeldamix] TP hit sound type
                 if (hitSe == dCcG_SE_UNK6) {
                     seStartOnlyReverb(JA_SE_OBJ_COL_N_BDY_MPLT);
                 } else if (hitSe == dCcG_SE_UNK2 || hitSe == dCcG_SE_METAL) {

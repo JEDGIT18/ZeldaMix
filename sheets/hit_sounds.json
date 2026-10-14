@@ -1,0 +1,12 @@
+{
+  "sheet": "hit_sounds",
+  "about": "A TP attack that hits WW Link carries TP's hit-sound type (dCcD_SE_*, the attacker's AT collider); WW Link's code picks his guard clang from WW's numbering (tww daPy_lk_c damage check: 6 metal plate JA_SE_OBJ_COL_N_BDY_MPLT, 2 or 5 metal JA_SE_OBJ_COL_SWS_NMTLP, 4 wood JA_SE_OBJ_COL_NWHP_NMTL, anything else JA_SE_OBJ_COL_SWM_NSWL). The two games number them differently (TP 5 is wood, WW 5 is metal), so each TP type is mapped to WW's value here; TP types not listed are passed as 0 (WW's default clang).",
+  "columns": ["id", "tp_se_enum", "ww_se", "ww_name", "status"],
+  "rows": [
+    {"id": "sword", "tp_se_enum": "dCcD_SE_SWORD", "ww_se": 1, "ww_name": "dCcG_SE_UNK1 (default clang)", "status": "built"},
+    {"id": "wood", "tp_se_enum": "dCcD_SE_WOOD", "ww_se": 4, "ww_name": "dCcG_SE_WOOD", "status": "built"},
+    {"id": "metal", "tp_se_enum": "dCcD_SE_METAL", "ww_se": 5, "ww_name": "dCcG_SE_METAL", "status": "built"},
+    {"id": "hammer", "tp_se_enum": "dCcD_SE_HAMMER", "ww_se": 6, "ww_name": "dCcG_SE_UNK6 (metal plate)", "status": "built"},
+    {"id": "stone", "tp_se_enum": "dCcD_SE_STONE", "ww_se": 6, "ww_name": "dCcG_SE_UNK6 (metal plate)", "status": "built"}
+  ]
+}

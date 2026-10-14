@@ -9,6 +9,7 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
 #include "gen/sheet_enemy_hit_windows.gen.hpp"
+#include "gen/sheet_hit_sounds.gen.hpp"
 
 namespace zm {
 
@@ -89,6 +90,14 @@ u8 ww_tp_sword_mtrl() {
     if (!g_alink) return dCcD_MTRL_NONE;
     g_alink->checkLightSwordMtrl();
     return g_alink->checkNoResetFlg3(daPy_py_c::FLG3_UNK_100000) ? dCcD_MTRL_LIGHT : dCcD_MTRL_NONE;
+}
+
+// A TP attack's hit-sound type in WW's numbering, for WW Link's guard clang (sheets/hit_sounds.json)
+u8 ww_hit_se_from_tp(u8 tpSe) {
+    for (const auto* row : sheets::kHit_soundsAll) {
+        if (row->tp_se_enum == tpSe) return u8(row->ww_se);
+    }
+    return 0;
 }
 
 fopAc_ac_c* ww_tp_actor(const void* actor) {

@@ -212,6 +212,7 @@ inline BOOL dComIfGs_isTmpBit(u16 f) { return ::zm::ww_event_bit(u16(f ^ 0x8000)
 namespace zm {
 fopAc_ac_c* ww_tp_actor(const void* actor);  // WW body -> daAlink_c; any other actor unchanged
 u8 ww_tp_sword_mtrl();  // TP's sword hit material for TP's equipped sword (Light Sword: light where TP's is)
+u8 ww_hit_se_from_tp(u8 tpSe);  // TP hit-sound type -> WW's (sheets/hit_sounds.json)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 }  // namespace zm

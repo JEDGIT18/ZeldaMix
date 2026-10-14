@@ -183,6 +183,25 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
         }
         s_wasHit[i] = hit;
     }
+    // His shield: WW's dCcS::ProcAtTgHitmark spawns his body collider's TG hit mark (WW particle
+    // ID_AK_JN_NG) with a sword flash on a guarded hit; TP's has no such mark, so it gets none.
+    b->mCyl.SetTgHitMark(CcG_Tg_HitMark(0));
+    static bool s_wasShieldHit = false;
+    const bool shieldHit = b->mCyl.ChkTgHit() && b->mCyl.ChkTgShieldHit();
+    if (shieldHit && !s_wasShieldHit) {
+        cXyz* pos = b->mCyl.GetTgHitPosP();
+        const ::fopAc_ac_c* at = b->mCyl.GetTgHitAc();
+        cXyz vec = at ? b->current.pos - at->current.pos : cXyz(0.0f, -1.0f, 0.0f);
+        if (cM3d_IsZero(VECMag(&vec))) vec.set(0.0f, -1.0f, 0.0f);
+        VECNormalize(&vec, &vec);
+        csXyz angle;
+        cM3d_CalcVecZAngle(vec, &angle);
+        ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_NG, pos, &angle);
+        ::dKy_SordFlush_set(*pos, 0);
+        ::zm::dev("WW guard mark at ({:.0f},{:.0f},{:.0f}) hit sound TP {} -> WW {}", pos->x, pos->y, pos->z,
+            int(b->mCyl.GetTgHitObjSe()), int(::zm::ww_hit_se_from_tp(b->mCyl.GetTgHitObjSe())));
+    }
+    s_wasShieldHit = shieldHit;
 }
 
 // Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save. Runs once per daAlink,
@@ -314,6 +333,14 @@ bool ww_body_execute(daAlink_c* alink) {
     g_body->old = g_body->current;
     ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
     ww_hit_marks(g_body);  // last frame's hits (TP's collision runs after the actors)
+    if (g_body->mCyl.ChkTgHit()) {
+        // dev: what hits his body, and whether his shield took it (shield stage)
+        const ::fopAc_ac_c* a = g_body->mCyl.GetTgHitAc();
+        ::zm::dev("WW Link body hit by {} proc {} guard {} shield {} front {} | shield hit {} atp {} life {}",
+            a ? int(fopAcM_GetProfName(a)) : -1, int(g_body->mCurProc), int(g_body->checkPlayerGuard()),
+            int(g_body->mCyl.ChkTgShield()), int(g_body->mCyl.ChkTgShieldFrontRange()), int(g_body->mCyl.ChkTgShieldHit()),
+            int(g_body->mCyl.GetTgHitObj() ? g_body->mCyl.GetTgHitObj()->GetAtAtp() : -1), int(::dComIfGs_getLife()));
+    }
     g_body->execute();
     if (static const bool s_smoke = std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr; s_smoke) {
         // dev: the spin's toon smoke every 15 frames, 80 units to his side (smoke draw debugging)
