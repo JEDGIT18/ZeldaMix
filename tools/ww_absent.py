@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates mod/src/ww/compat/ww_absent.gen.hpp: inert stand-ins (inside namespace ww) for Wind
-Waker actors and systems that don't exist in Twilight Princess (the ship, the hookshot actor,
-Bokoblins, ...). Each class keeps the member function names from its zeldaret/tww header; every
+Waker actors and systems that don't exist in Twilight Princess (the ship, Bokoblins,
+...). Each class keeps the member function names from its zeldaret/tww header; every
 method accepts any arguments and returns a neutral value. The player code reaches these only through
 pointers that are always NULL in TP (dComIfGp_getShipActor() etc.), so nothing here runs; it lets
 the code around those branches compile unchanged.
@@ -16,7 +16,6 @@ OUT = os.path.join(HERE, "mod", "src", "ww", "compat", "ww_absent.gen.hpp")
 # class name -> (tww header, base in TP)
 CLASSES = {
     "daShip_c": ("d/actor/d_a_ship.h", "fopAc_ac_c"),
-    "daHookshot_c": ("d/actor/d_a_hookshot.h", "fopAc_ac_c"),
     "daBoko_c": ("d/actor/d_a_boko.h", "fopAc_ac_c"),
     "daBomb_c": ("d/actor/d_a_bomb.h", "fopAc_ac_c"),
     "daNpc_Fa1_c": ("d/actor/d_a_npc_fa1.h", "fopAc_ac_c"),

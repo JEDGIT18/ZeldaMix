@@ -635,6 +635,13 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGp_setSelectItem(SELECT_ITEM_X);
         ::zm::dev("lab: Gale Boomerang on X");
     }
+    // ZM_DEV_ITEM=hookshot: TP's Clawshot on X (its inventory slot 9, d_save.cpp)
+    if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "hookshot") == 0) {
+        ::dComIfGs_setItem(SLOT_9, ::dItemNo_HOOKSHOT_e);
+        ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_9);
+        ::dComIfGp_setSelectItem(SELECT_ITEM_X);
+        ::zm::dev("lab: Clawshot on X");
+    }
     // ZM_DEV_ITEM=bow: TP's Hero's Bow on X with a full quiver (30 arrows)
     if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "bow") == 0) {
         ::dComIfGs_setItem(SLOT_4, ::dItemNo_BOW_e);
@@ -970,6 +977,7 @@ void ww_draw_hd_item(J3DModel* model) {
 bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
 
 void ww_body_draw_effects() {
+    ww::zm_actors_draw();  // his hookshot (no TP process draws it)
     ww::daPy_lk_c* b = g_body;
     if (!b) return;
     static const bool s_noSight = std::getenv("ZM_DEV_NOSIGHT") != nullptr;  // dev: render-state checks

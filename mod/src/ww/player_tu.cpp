@@ -28,6 +28,7 @@ namespace ww {
 #include "ww/compat/ww_gx.hpp"  // GF calls and rebuilt display lists (his aim sight, his item actors)
 #include "ww/tww/include/d_a_boomerang.h"  // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/include/d_a_arrow.h"  // WW's arrow (ww::daArrow_c), before the player uses it
+#include "ww/tww/include/d_a_hookshot.h"  // WW's hookshot (ww::daHookshot_c), before the player uses it
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
@@ -35,6 +36,10 @@ namespace ww {
 #undef l_at_cps_src
 #include "ww/compat/ww_arrow.hpp"  // what his arrows need from WW's engine, in TP's terms
 #include "ww/tww/src/d_a_arrow.cpp"  // his arrows
+#include "ww/compat/ww_hookshot.inc"  // his hookshot's chain draw (rebuilt)
+#define l_at_cps_src l_hookshot_at_cps_src  // one translation unit with the player's
+#include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
+#undef l_at_cps_src
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

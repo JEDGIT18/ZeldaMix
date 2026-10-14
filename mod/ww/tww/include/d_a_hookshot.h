@@ -1,12 +1,12 @@
-#ifndef D_A_HOOKSHOT_H
-#define D_A_HOOKSHOT_H
+#ifndef WW_D_A_HOOKSHOT_H
+#define WW_D_A_HOOKSHOT_H
 
-#include "f_op/f_op_actor.h"
-#include "JSystem/J3DGraphBase/J3DPacket.h"
-#include "d/d_cc_d.h"
-#include "d/d_bg_s_lin_chk.h"
-#include "d/d_bg_s_gnd_chk.h"
-#include "f_op/f_op_actor_mng.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "JSystem/J3DGraphBase/J3DPacket.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_lin_chk.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_gnd_chk.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor_mng.h"
 
 class daHookshot_shape : public J3DPacket {
 public:
@@ -58,7 +58,7 @@ public:
     BOOL hookshot_delete();
     cPhs_State create();
 
-private:
+public: // [zeldamix] bridge reads fields (was private)
     /* 0x290 */ daHookshot_shape mShape;
     /* 0x2A0 */ bool m2A0;
     /* 0x2A1 */ u8 m2A1;

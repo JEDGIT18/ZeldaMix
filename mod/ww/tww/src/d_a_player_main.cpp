@@ -90,7 +90,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_bow.inc"
 
-#include "ww/compat/excluded/d_a_player_hook.stub.inc" // [zeldamix] deferred to stage items
+#include "ww/tww/src/d_a_player_hook.inc"
 
 #include "ww/compat/excluded/d_a_player_fan.stub.inc" // [zeldamix] deferred to stage items (Deku Leaf)
 

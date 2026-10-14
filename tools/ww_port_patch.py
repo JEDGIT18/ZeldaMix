@@ -217,6 +217,19 @@ RULES = [
     (r"(\n    \}\n)(    return true;\n\}\n\n/\* 80103A88-80103AAC)",
      r"\1    zm_fp_arm_pose(this, i_jointNo, i_transInfo, i_quat);  // [zeldamix] first-person bow arms\n\2",
      "first-person bow arm pose"),
+    # His hookshot's chain: tww draws it from geometry, texture and a material display list it
+    # extracts from the game binary; the link draw is rebuilt in ww_gx.hpp (zm_hookshot_chain_draw)
+    # with HD's chain texture (converter: ProgramTexture chainS3TC).
+    (r"^(l_matDL__d_hookshot\(l_chainS3TCTEX\);)", r"// \1 [zeldamix] rebuilt: zm_hookshot_chain_draw", "hookshot chain material"),
+    (r"(void daHookshot_shape::draw\(\) \{\r?\n)(?:.*\n)*?(\}\r?\n\r?\n/\* 800F12C8)",
+     r"\1    zm_hookshot_chain_draw(reinterpret_cast<daHookshot_c*>(getUserArea()));  // [zeldamix] rebuilt chain draw\n\2",
+     "hookshot chain draw"),
+    # His hookshot hits as TP's Clawshot: TP's hookshot attack type (WW 1 << 15, TP 1 << 14); its
+    # colliders belong to TP Link (no TP process for it), so its hit callback finds it another way.
+    (r"(/\* SrcObjAt  Type    \*/ )AT_TYPE_HOOKSHOT,", r"\1::AT_TYPE_HOOKSHOT /* [zeldamix] TP's Clawshot type */,", "TP hookshot attack type"),
+    (r"daHookshot_c\* i_this = \(daHookshot_c\*\)hookshot_actor;",
+     "daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link\n    if (!i_this) return;",
+     "hookshot hit owner"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in

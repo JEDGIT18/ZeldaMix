@@ -38,6 +38,7 @@ bool zm_ready_to_free(HostedActor& h) {
 // tww names the boomerang's create() and the arrow's _create()
 inline cPhs_State zm_create(daBoomerang_c* a) { return a->create(); }
 inline cPhs_State zm_create(daArrow_c* a) { return a->_create(); }
+inline cPhs_State zm_create(daHookshot_c* a) { return a->create(); }
 
 template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos, fopAc_ac_c* shell) {
     void* mem = JKRHeap::alloc(sizeof(T), 32, mDoExt_getGameHeap());
@@ -46,7 +47,9 @@ template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 par
     T* a = new (mem) T();
     fopAcM_OnCondition(a, fopAcCnd_INIT_e);  // constructed: the actor's create() skips fopAcM_ct
     base_process_class* proc = (base_process_class*)a;
-    proc->id = fopAcM_GetID(shell);  // WW Link keeps this ID; TP's actors find the shell by it
+    // WW Link keeps this ID; TP's actors find the shell by it. Without a TP process (his hookshot:
+    // TP's Clawshot is part of TP Link), an ID TP's process IDs never reach
+    proc->id = shell ? fopAcM_GetID(shell) : fpc_ProcID(0x7E000000 + int(&slot - g_hosted));
     proc->name = proc->profname = name;
     fopAcM_SetParam(a, param);
     fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
@@ -90,6 +93,10 @@ void zm_actor_free(HostedActor& h, bool tpAlive) {
         daArrowDelete(a);
         if (a->heap) mDoExt_destroySolidHeap(a->heap);
         a->~daArrow_c();
+    } else if (h.name == fpcNm_HOOKSHOT_e) {
+        daHookshot_c* a = (daHookshot_c*)h.actor;
+        daHookshot_Delete(a);
+        a->~daHookshot_c();
     }
     JKRHeap::free(h.mem, mDoExt_getGameHeap());
     if (h.shell) {
@@ -164,6 +171,20 @@ void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
 }  // namespace
 
 fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
+    if (name == fpcNm_HOOKSHOT_e) {
+        // TP's Clawshot is TP Link's own code (d_a_alink_hook.inc), not a process: his hookshot runs
+        // without a TP process (zm_actors_execute/draw), its colliders owned by TP Link as the
+        // Clawshot's are (TP's actors take its hits as the Clawshot's: AT type, hook statuses)
+        for (HostedActor& h : g_hosted) {
+            if (h.actor) continue;
+            fopAc_ac_c* a = zm_actor_new<daHookshot_c>(h, name, param, pos, nullptr);
+            if (!a) return nullptr;
+            ((daHookshot_c*)a)->mStts.Init(10, 0xFF, daAlink_getAlinkActorClass());
+            ::zm::dev("WW actor {} created (no TP process, id {:#x})", int(name), u32(fopAcM_GetID(a)));
+            return a;
+        }
+        return nullptr;
+    }
     if (name != fpcNm_BOOMERANG_e && name != fpcNm_ARROW_e) return nullptr;  // not a WW item actor yet
     for (HostedActor& h : g_hosted) {
         if (h.actor) continue;
@@ -228,6 +249,14 @@ f32 zm_shell_damage_scale(fopAc_ac_c* shell) {
 fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner) {
     if (HostedActor* h = zm_slot_of_shell(owner)) return h->actor;
     return owner;
+}
+
+// His hookshot's colliders belong to TP Link (zm_actor_create): its hit callbacks get TP Link
+fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c*) {
+    for (HostedActor& h : g_hosted) {
+        if (h.actor && !h.deleting && h.name == fpcNm_HOOKSHOT_e) return h.actor;
+    }
+    return nullptr;
 }
 
 // TP's gale wind (the shell's wind cylinder, ww/tp_boomerang.cpp) touched an actor: TP's boomerang
@@ -306,6 +335,21 @@ void zm_actors_execute() {
     g_frame++;
     for (HostedActor& h : g_hosted) {
         if (h.actor && h.deleting && zm_ready_to_free(h)) zm_actor_free(h, true);
+    }
+    for (HostedActor& h : g_hosted) {  // his actors without a TP process (the hookshot) run here
+        if (!h.actor || h.shell || h.deleting) continue;
+        if (h.name == fpcNm_HOOKSHOT_e) {
+            h.actor->old = h.actor->current;  // as fopAc_Execute
+            daHookshot_Execute((daHookshot_c*)h.actor);
+        }
+    }
+}
+
+// and are drawn with him
+void zm_actors_draw() {
+    for (HostedActor& h : g_hosted) {
+        if (!h.actor || h.shell || h.deleting) continue;
+        if (h.name == fpcNm_HOOKSHOT_e) daHookshot_Draw((daHookshot_c*)h.actor);
     }
 }
 

@@ -166,40 +166,6 @@ public:
     template <class... A> ww_absent_value shipDelete(A&&...) const { return {}; }
 };
 
-// daHookshot_c: absent in Twilight Princess (from tww d/actor/d_a_hookshot.h)
-class daHookshot_c : public fopAc_ac_c {
-public:
-    enum { Mode_Wait = 0, Mode_Shot = 1, Mode_Return = 2, Mode_Pull = 3 };
-    template <class... A> ww_absent_value checkPull(A&&...) const { return {}; }
-    template <class... A> ww_absent_value checkReturn(A&&...) const { return {}; }
-    template <class... A> ww_absent_value checkShipRideFlg(A&&...) const { return {}; }
-    template <class... A> ww_absent_value checkShot(A&&...) const { return {}; }
-    template <class... A> ww_absent_value checkWait(A&&...) const { return {}; }
-    template <class... A> ww_absent_value create(A&&...) const { return {}; }
-    template <class... A> ww_absent_value draw(A&&...) const { return {}; }
-    template <class... A> ww_absent_value execute(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getCarryActorID(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getChainCnt(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getHookAngle(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getMoveVec(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getMtxTop(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getObjHookFlg(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getObjSightCrossPos(A&&...) const { return {}; }
-    template <class... A> ww_absent_value getSightHit(A&&...) const { return {}; }
-    template <class... A> ww_absent_value hookshot_delete(A&&...) const { return {}; }
-    template <class... A> ww_absent_value offObjHookFlg(A&&...) const { return {}; }
-    template <class... A> ww_absent_value onObjHookFlg(A&&...) const { return {}; }
-    template <class... A> ww_absent_value procPlayerPull(A&&...) const { return {}; }
-    template <class... A> ww_absent_value procReturn(A&&...) const { return {}; }
-    template <class... A> ww_absent_value procShot(A&&...) const { return {}; }
-    template <class... A> ww_absent_value procWait(A&&...) const { return {}; }
-    template <class... A> ww_absent_value procWait_init(A&&...) const { return {}; }
-    template <class... A> ww_absent_value setCarryOffset(A&&...) const { return {}; }
-    template <class... A> ww_absent_value setObjSightCrossPos(A&&...) const { return {}; }
-    template <class... A> ww_absent_value setReturn(A&&...) const { return {}; }
-    template <class... A> ww_absent_value setShot(A&&...) const { return {}; }
-};
-
 // daBoko_c: absent in Twilight Princess (from tww d/actor/d_a_boko.h)
 class daBoko_c : public fopAc_ac_c {
 public:

@@ -380,6 +380,7 @@ inline void mDoAud_linkVoiceStart(u32 voice, Vec* pos, u8, s8 reverb) { ::zm::ww
 inline void dComIfGd_setListP0() { ::dComIfGd_setList(); }
 inline void dComIfGd_setListP1() { ::dComIfGd_setList(); }
 inline J3DDrawBuffer* dComIfGd_getXluList() { return ::dComIfGd_getXluListBG(); }
+inline J3DDrawBuffer* dComIfGd_getOpaListP1() { return ::dComIfGd_getOpaList(); }  // his hookshot chain
 template <class... A> inline int dComIfGd_setSimpleShadow2(A&&...) { return 0; }
 // WW's has defaults for angle, depth scale and texture; TP's takes them all
 inline int dComIfGd_setSimpleShadow(cXyz* pos, f32 groundY, f32 scaleXZ, cXyz* floorNrm, s16 angle = 0, f32 scaleZ = 1.0f) {
@@ -403,6 +404,7 @@ fopAc_ac_c* zm_actor_find(fpc_ProcID id);
 bool zm_actor_delete(fopAc_ac_c* actor);
 // The WW actor behind a TP process that owns its colliders (TP's collision passes the owner to hit callbacks)
 fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner);
+fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c* owner);  // ww_actors.inc
 template <class... A> inline void* fopAcM_fastCreate(s16 name, u32 param, cXyz* pos, A&&...) {
     return zm_actor_create(name, param, pos);
 }
@@ -474,6 +476,7 @@ template <class... A> inline fpc_ProcID fopAcM_create(A&&...) { return fpcM_ERRO
 }  // namespace ww
 namespace zm {
 void* ww_res_get(const char* arc, int idx);
+void* ww_res_bti(const char* name);  // a converted texture by name (bti/<name>.bti), ResTIMG
 JKRArchive* ww_anm_archive();
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx);
 }  // namespace zm

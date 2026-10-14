@@ -21,7 +21,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 36;  // v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 37;  // v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -555,6 +555,14 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 write_file((out / "bti" / (std::string(name) + ".bti")).string(), j3d::write_bti(to_gx_albedo(name, decode(src.link, name))));
             } catch (const std::exception&) {
             }
+        }
+        // Textures HD moved out of the game code into ProgramTexture.szs (GameCube kept them in the DOL):
+        // the hookshot's chain (tww d_a_hookshot.cpp l_chainS3TCTEX)
+        try {
+            const fs::path pt = fs::path(gameDir) / "content" / "Common" / "ProgramTexture" / "ProgramTexture.szs";
+            const bfres::File prog(sarc_get(maybe_yaz0(read_file(pt.string())), "ProgramTexture.bfres"));
+            write_file((out / "bti" / "chain.bti").string(), j3d::write_bti(to_gx_albedo("chain", decode(prog, "chainS3TC"))));
+        } catch (const std::exception&) {
         }
         // Link.arc's own animations (sword grip, shield, Deku Leaf...): on the model whose skeleton fits
         for (const auto& an : src.link.skeletal_anim_names()) {

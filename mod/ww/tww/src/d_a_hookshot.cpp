@@ -3,80 +3,34 @@
  * Item - Hookshot
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_hookshot.h"
-#include "d/d_com_inf_game.h"
-#include "m_Do/m_Do_mtx.h"
-#include "SSystem/SComponent/c_counter.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_ship.h" // IWYU pragma: keep
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+#include "ww/tww/include/d_a_hookshot.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_mtx.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_counter.h"
+#include "ww/tww/include/d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ship.h"
 
-#include "assets/l_chainS3TCTEX__d_hookshot.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_chainS3TCTEX__d_hookshot.h"
 const u16 l_chainS3TCTEX__width = 32;
 const u16 l_chainS3TCTEX__height = 32;
 
-#include "assets/l_pos__d_hookshot.h"
-#include "assets/l_texCoord__d_hookshot.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_pos__d_hookshot.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_texCoord__d_hookshot.h"
 
-#include "assets/l_chainDL__d_hookshot.h"
+// [zeldamix] engine header, pre-included from TP: "assets/l_chainDL__d_hookshot.h"
 
-#include "assets/l_matDL__d_hookshot.h"
-l_matDL__d_hookshot(l_chainS3TCTEX);
+// [zeldamix] engine header, pre-included from TP: "assets/l_matDL__d_hookshot.h"
+// l_matDL__d_hookshot(l_chainS3TCTEX); [zeldamix] rebuilt: zm_hookshot_chain_draw
 
 /* 800F104C-800F12C8       .text draw__16daHookshot_shapeFv */
 void daHookshot_shape::draw() {
-    daHookshot_c* hookshot = reinterpret_cast<daHookshot_c*>(getUserArea());
-    int chain_count = hookshot->getChainCnt();
-    if (chain_count < 1) {
-        return;
-    }
-    
-#if VERSION > VERSION_JPN
-    j3dSys.reinitGX();
-    GXSetNumIndStages(0);
-#endif
-    
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
-    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GXSetArray(GX_VA_POS, &l_pos, sizeof(l_pos[0]));
-    GXSetArray(GX_VA_TEX0, &l_texCoord, sizeof(l_texCoord[0]));
-    dKy_GxFog_set();
-    // Not sure why the size passed here is smaller than l_matDL's size in the symbol maps.
-    GXCallDisplayList(&l_matDL, sizeof(l_matDL) - 0x08);
-    GXSetTevColorS10(GX_TEVREG0, hookshot->tevStr.mColorC0);
-    GXSetTevColor(GX_TEVREG1, hookshot->tevStr.mColorK0);
-    GXSetCurrentMtx(0);
-    
-    cXyz chain_pos = daPy_getPlayerLinkActorClass()->getHookshotRootPos();
-    cXyz chain_offset(
-        7.0f * cM_scos(hookshot->shape_angle.x) * cM_ssin(hookshot->shape_angle.y),
-        -7.0f * cM_ssin(hookshot->shape_angle.x),
-        7.0f * cM_scos(hookshot->shape_angle.x) * cM_scos(hookshot->shape_angle.y)
-    );
-    s16 z = (g_Counter.mTimer << 0x0C) + ((g_Counter.mTimer >> 0x04) & 0xFFF);
-    for (int i = 0; i <= chain_count; i++) {
-        // Draw each individual link of the Hookshot's chain.
-        mDoMtx_stack_c::transS(chain_pos);
-        mDoMtx_stack_c::ZXYrotM(hookshot->shape_angle.x, hookshot->shape_angle.y, z);
-        z += (((((g_Counter.mTimer + i) << 0x0C) + (g_Counter.mTimer >> ((i&0xF)+1) & 0xFFF))) & 0x1FFF) + 0x3000;
-        mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
-        GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
-        // Not sure why the size passed here is smaller than l_chainDL's size in the symbol maps.
-        GXCallDisplayList(&l_chainDL, sizeof(l_chainDL) - 0x1A);
-        chain_pos += chain_offset;
-    }
-    
-#if VERSION > VERSION_JPN
-    J3DShape::resetVcdVatCache();
-#endif
+    zm_hookshot_chain_draw(reinterpret_cast<daHookshot_c*>(getUserArea()));  // [zeldamix] rebuilt chain draw
 }
 
 /* 800F12C8-800F1324       .text draw__12daHookshot_cFv */
 BOOL daHookshot_c::draw() {
-    g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr);
+    // g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
     dComIfGd_getOpaListP1()->entryImm(&mShape, 0);
     return TRUE;
 }
@@ -88,7 +42,8 @@ static BOOL daHookshot_Draw(daHookshot_c* i_this) {
 
 /* 800F1344-800F13E8       .text daHookshot_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daHookshot_rockLineCallback(fopAc_ac_c* hookshot_actor, dCcD_GObjInf* objInf, fopAc_ac_c* collided_actor, dCcD_GObjInf*) {
-    daHookshot_c* i_this = (daHookshot_c*)hookshot_actor;
+    daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link
+    if (!i_this) return;
     f32 f31 = objInf->GetAtHitPosP()->abs2(i_this->current.pos);
     f32 f1 = i_this->getObjSightCrossPos()->abs2(i_this->current.pos);
     if (f1 > f31) {
@@ -293,7 +248,7 @@ BOOL daHookshot_c::procShot() {
 BOOL daHookshot_c::procPlayerPull() {
     fopAc_ac_c* carry_actor = NULL;
     if (mCarryActorID != fpcM_ERROR_PROCESS_ID_e) {
-        carry_actor = fopAcM_SearchByID(mCarryActorID);
+        carry_actor = ::ww::fopAcM_SearchByID(mCarryActorID);
         if (carry_actor == NULL || fopAcM_GetParam(this) == Mode_Return) {
             mCurrProcFunc = &daHookshot_c::procReturn;
             mCarryActorID = fpcM_ERROR_PROCESS_ID_e;
@@ -348,7 +303,7 @@ BOOL daHookshot_c::procPlayerPull() {
 BOOL daHookshot_c::procReturn() {
     fopAc_ac_c* carry_actor;
     if (mCarryActorID != fpcM_ERROR_PROCESS_ID_e) {
-        carry_actor = fopAcM_SearchByID(mCarryActorID);
+        carry_actor = ::ww::fopAcM_SearchByID(mCarryActorID);
         if (carry_actor == NULL || !fopAcM_checkHookCarryNow(carry_actor)) {
             mCarryActorID = fpcM_ERROR_PROCESS_ID_e;
             carry_actor = NULL;
@@ -435,7 +390,7 @@ BOOL daHookshot_c::execute() {
     }
     
     int roomNo = dComIfGp_roomControl_getStayNo();
-    tevStr.mRoomNo = roomNo;
+    tevStr.room_no = roomNo;
     mStts.SetRoomId(roomNo);
     current.roomNo = roomNo;
     
@@ -468,7 +423,7 @@ static BOOL daHookshot_IsDelete(daHookshot_c* i_this) {
 /* 800F2B7C-800F2BF0       .text hookshot_delete__12daHookshot_cFv */
 BOOL daHookshot_c::hookshot_delete() {
     if (mCarryActorID != fpcM_ERROR_PROCESS_ID_e) {
-        fopAc_ac_c* carry_actor = fopAcM_SearchByID(mCarryActorID);
+        fopAc_ac_c* carry_actor = ::ww::fopAcM_SearchByID(mCarryActorID);
         if (carry_actor && fopAcM_CheckStatus(carry_actor, fopAcStts_HOOK_CARRY_e)) {
             fopAcM_cancelHookCarryNow(carry_actor);
             mCarryActorID = fpcM_ERROR_PROCESS_ID_e;
@@ -487,9 +442,9 @@ static dCcD_SrcCps l_at_cps_src = {
     // dCcD_SrcGObjInf
     {
         /* Flags             */ 0,
-        /* SrcObjAt  Type    */ AT_TYPE_HOOKSHOT,
+        /* SrcObjAt  Type    */ ::AT_TYPE_HOOKSHOT /* [zeldamix] TP's Clawshot type */,
         /* SrcObjAt  Atp     */ 0x01,
-        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | cCcD_AtSPrm_VsOther_e,
+        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
         /* SrcObjCo  SPrm    */ 0,
@@ -527,7 +482,7 @@ cPhs_State daHookshot_c::create() {
     mSightCps.SetStts(&mStts);
     
     int roomNo = dComIfGp_roomControl_getStayNo();
-    tevStr.mRoomNo = roomNo;
+    tevStr.room_no = roomNo;
     mStts.SetRoomId(roomNo);
     current.roomNo = roomNo;
     

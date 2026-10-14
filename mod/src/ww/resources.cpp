@@ -34,6 +34,7 @@ namespace {
 constexpr u32 kHeapSize = 20 * 1024 * 1024;
 JKRExpHeap* g_heap = nullptr;
 std::map<int, void*> g_link;  // Link.arc index -> loaded resource
+std::map<std::string, void*> g_bti;  // textures by name (ww_res_bti)
 std::vector<u8*> g_files;
 
 struct HeapScope {
@@ -292,9 +293,25 @@ void ww_anim_preload() {
     }
 }
 
+// Textures his code reads from the game binary on GameCube (the hookshot chain): HD keeps them in
+// ProgramTexture.szs; the converter writes them to bti/
+void* ww_res_bti(const char* name) {
+    auto it = g_bti.find(name);
+    if (it != g_bti.end()) return it->second;
+    void* res = nullptr;
+    if (heap()) {
+        HeapScope scope(heap());
+        res = load(std::string("bti/") + name + ".bti");
+    }
+    if (!res) mods::log::warn("WW Link texture '{}' not available", name);
+    g_bti[name] = res;
+    return res;
+}
+
 void ww_res_unload() {
     if (g_animThread.joinable()) g_animThread.join();
     g_link.clear();
+    g_bti.clear();
     g_files.clear();
     if (g_heap) {
         g_heap->destroy();

@@ -24,7 +24,7 @@ def rewrite(path):
         if inc.startswith("ww/"):
             out.append(line)
             continue
-        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow)\.(h|inc)$", inc):
+        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow|hookshot)\.(h|inc)$", inc):
             sub = "src" if inc.endswith(".inc") else "include"
             new = '%s#include "ww/tww/%s/%s"%s' % (indent, sub, base, rest)
         elif inc.startswith("res/Object/"):
@@ -44,7 +44,7 @@ def rewrite(path):
 
 
 def rename_guard(path):
-    """WW's JParticle, d_particle, d_a_boomerang and d_a_arrow headers share include guards with TP's versions (already
+    """WW's JParticle, d_particle, d_a_boomerang, d_a_arrow and d_a_hookshot headers share include guards with TP's versions (already
     included from pre.hpp), so the vendored ones get a WW_ prefix."""
     text = open(path, encoding="utf-8", newline="").read()
     m = re.search(r"^#ifndef ((?!WW_)\w+)\r?\n#define \1\b", text, re.M)
@@ -64,7 +64,7 @@ for d in ("src", "include", os.path.join("src", "JParticle"), os.path.join("incl
 g = 0
 for path in [os.path.join(ROOT, "include", "JParticle", f) for f in os.listdir(os.path.join(ROOT, "include", "JParticle"))] + [
         os.path.join(ROOT, "include", "d_particle.h"), os.path.join(ROOT, "include", "d_a_boomerang.h"),
-        os.path.join(ROOT, "include", "d_a_arrow.h")]:
+        os.path.join(ROOT, "include", "d_a_arrow.h"), os.path.join(ROOT, "include", "d_a_hookshot.h")]:
     if path.endswith(".h") and rename_guard(path):
         g += 1
 print("rewrote includes in %d files, renamed %d include guards" % (n, g))
