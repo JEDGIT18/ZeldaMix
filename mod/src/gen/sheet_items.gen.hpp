@@ -18,15 +18,16 @@ struct ItemsRow {
     double aim_cam_up;
     double aim_cam_forward;
     double aim_dot_scale;
+    double hit_damage_scale;
     const char* status;
 };
 
-inline constexpr ItemsRow kItems_boomerang{"boomerang", "items", "Boomerang", "procBoomerangSubject,procBoomerangMove,procBoomerangCatch", "Gale Boomerang", ::dItemNo_BOOMERANG_e, dItemNo_BOOMERANG_e, "boomerang", "boomthrow,boomcatch", 20.0, -15.0, 25.0, 7.0, "built"};
-inline constexpr ItemsRow kItems_bow{"bow", "items", "Hero's Bow", "procBowSubject,procBowMove", "Hero's Bow", ::dItemNo_BOW_e, dItemNo_BOW_e, "bow,arrow", "arrowshoot,arrowrelord", 0.0, 0.0, 0.0, 10.0, "planned"};
-inline constexpr ItemsRow kItems_hookshot{"hookshot", "items", "Hookshot", "procHookshotSubject,procHookshotMove,procHookshotFly", "Clawshot", ::dItemNo_HOOKSHOT_e, dItemNo_HOOKSHOT_e, "hookshot", "hookshotshoot", 0.0, 0.0, 0.0, 10.0, "planned"};
-inline constexpr ItemsRow kItems_rope{"rope", "items", "Grappling Hook", "procRopeSubject,procRopeReady,procRopeSwing,procRopeUp,procRopeDown", "none in TP: given with the Clawshot slot's second press", ::dItemNo_NONE_e, dItemNo_GRAPPLING_HOOK_e, "ropeend", "ropeswing", 0.0, 0.0, 0.0, 10.0, "planned"};
-inline constexpr ItemsRow kItems_bombs{"bombs", "items", "Bombs", "procGrabReady,procGrabWait,procGrabThrow,procGrabPut", "Bombs (bomb bag)", ::dItemNo_NORMAL_BOMB_e, dItemNo_BOMB_BAG_e, "bomb", "grabp,grabthrow", 0.0, 0.0, 0.0, 10.0, "planned"};
-inline constexpr ItemsRow kItems_deku_leaf{"deku_leaf", "items", "Deku Leaf (glide and gust)", "procFanSwing,procFanGlide", "none in TP: added after the Gale Boomerang is owned", ::dItemNo_NONE_e, dItemNo_DEKU_LEAF_e, "fan,fanb", "fanswing,fanglide", 0.0, 0.0, 0.0, 10.0, "planned"};
+inline constexpr ItemsRow kItems_boomerang{"boomerang", "items", "Boomerang", "procBoomerangSubject,procBoomerangMove,procBoomerangCatch", "Gale Boomerang", ::dItemNo_BOOMERANG_e, dItemNo_BOOMERANG_e, "boomerang", "boomthrow,boomcatch", 20.0, -15.0, 25.0, 7.0, 0.5, "built"};
+inline constexpr ItemsRow kItems_bow{"bow", "items", "Hero's Bow", "procBowSubject,procBowMove", "Hero's Bow", ::dItemNo_BOW_e, dItemNo_BOW_e, "bow,arrow", "arrowshoot,arrowrelord", 0.0, 0.0, 0.0, 10.0, 1.0, "planned"};
+inline constexpr ItemsRow kItems_hookshot{"hookshot", "items", "Hookshot", "procHookshotSubject,procHookshotMove,procHookshotFly", "Clawshot", ::dItemNo_HOOKSHOT_e, dItemNo_HOOKSHOT_e, "hookshot", "hookshotshoot", 0.0, 0.0, 0.0, 10.0, 1.0, "planned"};
+inline constexpr ItemsRow kItems_rope{"rope", "items", "Grappling Hook", "procRopeSubject,procRopeReady,procRopeSwing,procRopeUp,procRopeDown", "none in TP: given with the Clawshot slot's second press", ::dItemNo_NONE_e, dItemNo_GRAPPLING_HOOK_e, "ropeend", "ropeswing", 0.0, 0.0, 0.0, 10.0, 1.0, "planned"};
+inline constexpr ItemsRow kItems_bombs{"bombs", "items", "Bombs", "procGrabReady,procGrabWait,procGrabThrow,procGrabPut", "Bombs (bomb bag)", ::dItemNo_NORMAL_BOMB_e, dItemNo_BOMB_BAG_e, "bomb", "grabp,grabthrow", 0.0, 0.0, 0.0, 10.0, 1.0, "planned"};
+inline constexpr ItemsRow kItems_deku_leaf{"deku_leaf", "items", "Deku Leaf (glide and gust)", "procFanSwing,procFanGlide", "none in TP: added after the Gale Boomerang is owned", ::dItemNo_NONE_e, dItemNo_DEKU_LEAF_e, "fan,fanb", "fanswing,fanglide", 0.0, 0.0, 0.0, 10.0, 1.0, "planned"};
 inline constexpr const ItemsRow* kItemsAll[] = {&kItems_boomerang, &kItems_bow, &kItems_hookshot, &kItems_rope, &kItems_bombs, &kItems_deku_leaf};
 
 }  // namespace zm::sheets

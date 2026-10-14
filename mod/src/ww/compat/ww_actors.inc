@@ -150,6 +150,15 @@ bool zm_actor_delete(fopAc_ac_c* actor) {
     return false;
 }
 
+// A hit by one of his items' TP processes: the share of TP's damage it does (sheets/items.json
+// hit_damage_scale); negative = not one of his.
+f32 zm_shell_damage_scale(fopAc_ac_c* shell) {
+    HostedActor* h = zm_slot_of_shell(shell);
+    if (!h) return -1.0f;
+    if (h->name == fpcNm_BOOMERANG_e) return f32(::ww::zm::sheets::kItems_boomerang.hit_damage_scale);
+    return 1.0f;
+}
+
 fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner) {
     if (HostedActor* h = zm_slot_of_shell(owner)) return h->actor;
     return owner;

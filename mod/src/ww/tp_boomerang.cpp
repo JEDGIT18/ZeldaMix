@@ -5,6 +5,8 @@
 // execute and draw run WW's boomerang (ww/compat/ww_actors.inc), whose colliders this process owns;
 // TP's own boomerang code doesn't run on it.
 
+#include <algorithm>
+
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
 #include "ww/compat/pre.hpp"
 
@@ -13,6 +15,10 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_boomerang.h"
 
+#include "d/d_cc_uty.h"
+
+DEFINE_HOOK(&cc_at_check, CcAtCheck);
+
 // The process methods (static, called through TP's method table: the members may be inlined into them)
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Execute", int(daBoomerang_c*), BoomerangExecute);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw", int(daBoomerang_c*), BoomerangDraw);
@@ -20,6 +26,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw", int(daBoome
 namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not his boomerang
 bool zm_shell_draw(fopAc_ac_c* shell);
+f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 }  // namespace ww
 
 namespace zm {
@@ -73,6 +80,31 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
     if (!ww::zm_shell_draw(b)) result = BoomerangDraw::g_orig(b);
     if (retval) *static_cast<int*>(retval) = result;
 }
+
+// A TP enemy hit by one of his items: TP works out the hit as for its own item (the Gale
+// Boomerang's stun reaction, the enemy's own damage table), then the health it took is scaled by
+// the item's hit_damage_scale (sheets/items.json; boomerang half, at least 1).
+void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
+    fopAc_ac_c* enemy = mods::arg<fopAc_ac_c*>(args, 0);
+    dCcU_AtInfo* info = mods::arg<dCcU_AtInfo*>(args, 1);
+    const s16 before = enemy ? enemy->health : 0;
+    fopAc_ac_c* attacker = CcAtCheck::g_orig(enemy, info);
+    if (retval) *static_cast<fopAc_ac_c**>(retval) = attacker;
+    if (!enemy || !attacker || info->mAttackPower == 0) return;
+    const f32 scale = ww::zm_shell_damage_scale(attacker);
+    if (scale < 0.0f) return;
+    const int full = info->mAttackPower;
+    const int dealt = std::max(1, int(f32(full) * scale + 0.5f));
+    info->mAttackPower = u16(dealt);
+    enemy->health = s16(before - dealt);
+    if (enemy->health > 0 && info->mHitStatus == 2) info->mHitStatus = 0;  // TP's full hit would have killed it
+    if (enemy->health <= 0) {
+        enemy->health = 0;
+        info->mHitStatus = 2;
+    }
+    ::zm::dev("WW item hit: {} health {} -> {} (TP {} x {:.2f})", int(fopAcM_GetName(enemy)), int(before),
+        int(enemy->health), full, scale);
+}
 }  // namespace
 
 ModResult install_boomerang_hooks(ModError* error) {
@@ -81,6 +113,9 @@ ModResult install_boomerang_hooks(ModError* error) {
     }
     if (mods::hook::replace<BoomerangDraw>(on_boomerang_draw) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daBoomerang_Draw");
+    }
+    if (mods::hook::replace<CcAtCheck>(on_cc_at_check) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook cc_at_check");
     }
     return MOD_OK;
 }
