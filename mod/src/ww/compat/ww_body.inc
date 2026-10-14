@@ -474,6 +474,35 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
                 pos.x, pos.y, pos.z);
         }
     }
+    // ZM_DEV_ARCHERY=1: TP's arrow targets in an arc 800 units in front of him (with ZM_DEV_ITEM=bow):
+    // the practice target (Obj_BouMato: arrows stick, it finds them through TP's arrow getHitAcID),
+    // a sign (cut apart), a barrel and a small pot (break), the training scarecrow. Enemies: add
+    // ZM_DEV_BOKOBLIN=3.
+    if (const char* av = std::getenv("ZM_DEV_ARCHERY"); av && *av == '1') {
+        struct ArcheryObj {
+            const char* what;
+            s16 proc;
+            u32 param;
+        };
+        static const ArcheryObj kObjs[] = {
+            {"sign", fpcNm_OBJ_KANBAN2_e, 0xF003FFFF},          // all parts, mode 0
+            {"small pot", fpcNm_Obj_Carry_e, 0x00000000},
+            {"training scarecrow", fpcNm_NPC_KAKASHI_e, 0xFFFFFF02},  // middle: at the ranch's arc end it fell through
+            {"barrel", fpcNm_Obj_HBarrel_e, 0xFFFFFFFF},        // no item
+            {"practice target", fpcNm_OBJ_BOUMATO_e, 0xFFFFFFFF},
+        };
+        const int room = fopAcM_GetRoomNo(link);
+        const int n = int(std::size(kObjs));
+        for (int i = 0; i < n; i++) {
+            const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x0E00);  // ~20 degrees apart
+            cXyz pos(link->current.pos.x + 800.0f * cM_ssin(yaw), link->current.pos.y,
+                link->current.pos.z + 800.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos, room, &ang, nullptr, -1);
+            ::zm::dev("lab: archery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", kObjs[i].what, int(id), pos.x,
+                pos.y, pos.z);
+        }
+    }
 }
 
 void ww_sound_preload();  // ww/sound.cpp
