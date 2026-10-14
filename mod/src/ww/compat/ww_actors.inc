@@ -212,6 +212,24 @@ fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner) {
     return owner;
 }
 
+// TP's gale wind (the shell's wind cylinder, ww/tp_boomerang.cpp) touched an actor: TP's boomerang
+// drops it from its lock list then (d_a_boomerang.cpp moveLineCallback, on m_windAtCyl), so his
+// boomerang does the same with WW's list. A Keese caught by the gale rides the boomerang a little ahead
+// of it (d_a_e_ba.cpp e_ba_wind: boomerang position + offset); WW's own test (within one frame's
+// travel of the target, or its capsule hitting it) never passed, and a boomerang locked on a caught
+// Keese chased it out of the world (2026-10-14).
+void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
+    HostedActor* h = zm_slot_of_shell(shell);
+    if (!h || h->name != fpcNm_BOOMERANG_e || !touched) return;
+    daBoomerang_c* b = (daBoomerang_c*)h->actor;
+    for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
+        if ((void*)b->mLockActors[i] == (void*)touched) {
+            b->mLockActors[i] = NULL;
+            b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
+        }
+    }
+}
+
 // TP's execute of a shell. False: not one of his (TP's own item actor: TP's code runs it).
 bool zm_shell_execute(fopAc_ac_c* shell) {
     HostedActor* h = zm_slot_of_shell(shell);

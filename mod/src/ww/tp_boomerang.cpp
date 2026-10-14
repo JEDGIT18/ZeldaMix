@@ -26,6 +26,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw", int(daBoome
 namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not his boomerang
 bool zm_shell_draw(fopAc_ac_c* shell);
+void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);  // ww_actors.inc
 f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 }  // namespace ww
 
@@ -62,6 +63,15 @@ bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning) {
 // position, as daBoomerang_c::procMove/execute do: whirlwind model, tornado and ground effects, the
 // tornado sound and TP's wind collider (windmills, pinwheels, carrying items and small enemies).
 // WW's code keeps the flight.
+namespace {
+// The wind cylinder's hit callback: TP's own (daBoomerang_moveLineCallback: drops a touched actor from
+// TP's lock list), then the same for WW's lock list (ww_actors.inc zm_boomerang_wind_touch).
+void wind_hit_callback(fopAc_ac_c* shell, dCcD_GObjInf*, fopAc_ac_c* touched, dCcD_GObjInf*) {
+    static_cast<daBoomerang_c*>(shell)->moveLineCallback(touched);
+    ww::zm_boomerang_wind_touch(shell, touched);
+}
+}  // namespace
+
 void tp_boomerang_gale(fopAc_ac_c* shell) {
     daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
     if (fopAcM_GetParam(b) == 0) {
@@ -101,6 +111,7 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
     b->m_sound.startLevelSound(Z2SE_BOOM_TORNADO, 0, -1);
     b->m_sound.framework(0, b->m_reverb);
     if (!dComIfGp_event_runCheck()) {
+        b->m_windAtCyl.SetAtHitCallback(wind_hit_callback);
         dComIfG_Ccsp()->Set(&b->m_windAtCyl);
         dComIfG_Ccsp()->SetMass(&b->m_windAtCyl, 1);
     } else {
