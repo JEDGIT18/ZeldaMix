@@ -1,0 +1,8 @@
+{
+  "sheet": "enemy_hit_windows",
+  "about": "TP enemies ignore hits for a few frames after each hit (each enemy keeps its own timer). TP Link's combo swings come every 13-14 frames, Wind Waker Link's every 11, so his next swing often reached the enemy while it still ignored hits (measured on the Bokoblin 2026-10-13). User chose 'let combo hits land': after WW Link hits one of these enemies, its timer is capped to ww_cap_frames. TP's hit stop stays. timer_member is the enemy class member (bridge.cpp ww_enemy_hit_timer maps the profile to it).",
+  "columns": ["id", "proc_enum", "timer_member", "tp_frames", "ww_cap_frames", "status"],
+  "rows": [
+    {"id": "bokoblin", "proc_enum": "fpcNm_E_OC_e", "timer_member": "daE_OC_c::field_0x6cc", "tp_frames": 10, "ww_cap_frames": 6, "status": "built"}
+  ]
+}

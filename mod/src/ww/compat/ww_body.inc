@@ -130,6 +130,9 @@ void ww_particles_clear();
 // Wind Waker's hit marks for his attacks (tww dCcS::ProcAtTgHitmark). His colliders carry WW hit-mark
 // values (WW particle IDs: 0xD normal, 0xF big); TP's collision system reads them as TP hit-mark
 // types, so TP's own mark is switched off for them and WW's particles play here, once per new hit.
+void ww_enemy_hit_by_ww(fopAc_ac_c* enemy);  // bridge.cpp: post-hit window cap
+void ww_enemy_hit_windows_frame();
+
 void ww_hit_marks(ww::daPy_lk_c* b) {
     dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2], &b->mAtCyl};
     static bool s_wasHit[4] = {};
@@ -140,6 +143,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
         const bool hit = o->ChkAtHit() && o->GetAtHitAc() != nullptr;
         if (hit && !s_wasHit[i] && !spawned) {
             spawned = true;
+            ww_enemy_hit_by_ww(o->GetAtHitAc());  // his combo is faster than TP Link's (sheets/enemy_hit_windows.json)
             cXyz* pos = o->GetAtHitPosP();
             cXyz vec(*o->GetAtVecP());
             if (cM3d_IsZero(VECMag(&vec))) {
@@ -302,6 +306,7 @@ bool ww_body_execute(daAlink_c* alink) {
         }
     }
     ww_particles_calc();
+    ww_enemy_hit_windows_frame();
     if (g_labEnemy != fpcM_ERROR_PROCESS_ID_e) {
         // dev: during swings, the sword colliders vs the lab enemy's action and hurtboxes (missed hits)
         bool tg = false;

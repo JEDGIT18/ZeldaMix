@@ -7,7 +7,8 @@
 #include "ww/compat/pre.hpp"
 
 #include "d/actor/d_a_alink.h"
-#include "d/actor/d_a_e_oc.h"  // dev: lab Bokoblin state
+#include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
+#include "gen/sheet_enemy_hit_windows.gen.hpp"
 
 namespace zm {
 
@@ -26,6 +27,55 @@ void ww_bridge_set(daAlink_c* alink, const void* wwBody) {
 
 // TP Link's sword hit material: daAlink_c::checkLightSwordMtrl turns the Light Sword's hits to light
 // in the Palace of Twilight and near Shadow Insects; WW Link's hits follow the same rule.
+// TP enemies ignore hits for a few frames after each hit, each with its own timer; WW Link's combo is
+// faster than TP Link's, so after his hits the timer is capped (sheets/enemy_hit_windows.json).
+static s16* ww_enemy_hit_timer(fopAc_ac_c* a) {
+    switch (fopAcM_GetName(a)) {
+    case fpcNm_E_OC_e: return &static_cast<daE_OC_c*>(a)->field_0x6cc;
+    default: return nullptr;
+    }
+}
+namespace {
+struct RecentHit {
+    fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
+    int age = 0, cap = 0;
+};
+RecentHit g_recentHits[8];
+}  // namespace
+
+void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
+    if (!enemy) return;
+    for (const auto* row : sheets::kEnemy_hit_windowsAll) {
+        if (row->proc_enum != fopAcM_GetName(enemy)) continue;
+        RecentHit* slot = &g_recentHits[0];
+        for (RecentHit& h : g_recentHits) {
+            if (h.id == fopAcM_GetID(enemy) || h.id == fpcM_ERROR_PROCESS_ID_e) {
+                slot = &h;
+                break;
+            }
+        }
+        *slot = {fopAcM_GetID(enemy), 0, int(row->ww_cap_frames)};
+        return;
+    }
+}
+
+// Each WW Link frame: the enemy sets its timer in its own damage check (before or after him), so the
+// cap is applied over the next frames, counting down as the enemy's own timer would.
+void ww_enemy_hit_windows_frame() {
+    for (RecentHit& h : g_recentHits) {
+        if (h.id == fpcM_ERROR_PROCESS_ID_e) continue;
+        fopAc_ac_c* a = fopAcM_SearchByID(h.id);
+        s16* timer = a ? ww_enemy_hit_timer(a) : nullptr;
+        if (!timer || h.age > 12) {
+            h = {};
+            continue;
+        }
+        const int allowed = h.cap - h.age > 0 ? h.cap - h.age : 0;
+        if (*timer > allowed) *timer = s16(allowed);
+        h.age++;
+    }
+}
+
 // dev: the lab Bokoblin's action and whether its hurtboxes are on (-1 when it isn't one)
 int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn) {
     fopAc_ac_c* a = fopAcM_SearchByID(id);
