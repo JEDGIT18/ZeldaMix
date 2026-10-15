@@ -12166,7 +12166,7 @@ void daPy_lk_c::playerInit() {
     
     mAcch.Set(fopAcM_GetPosition_p(this), fopAcM_GetOldPosition_p(this),  this, ARRAY_SIZE(mAcchCir), mAcchCir, fopAcM_GetSpeed_p(this), fopAcM_GetAngle_p(this), fopAcM_GetShapeAngle_p(this));
     mAcch.ClrWaterNone();
-    mAcch.SetWaterCheckOffset(500.0f);
+    mAcch.SetWaterCheckOffset(10000.0f); mAcch.SetWtrChkMode(2); // [zeldamix] TP Link's water check
     mAcch.OnLineCheck();
     mAcch.ClrRoofNone();
     mAcch.SetRoofCrrHeight(125.0f);

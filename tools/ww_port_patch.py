@@ -251,6 +251,11 @@ RULES = [
     (r"- cM_ssin\(link->getBodyAngleX\(\)\) \* 1500\.0f", "- cM_ssin(link->getBodyAngleX()) * ZM_HOOKSHOT_RANGE", "hookshot range"),
     (r"getHookshotRootPos\(\)\) >= 1500\.0f", "getHookshotRootPos()) >= ZM_HOOKSHOT_RANGE", "hookshot range"),
     (r"sp38 = mHookshotRootPos \+ sp50 \* 1500\.0f;", "sp38 = mHookshotRootPos + sp50 * ZM_HOOKSHOT_RANGE;", "hookshot sight range"),
+    # His water check as TP Link's (d_a_alink.cpp: offset 10000, mode 2 = up to the underwater roof):
+    # WW's 500 above the ground missed TP's deep water (Lakebed: bottom 660, surface far above), so he
+    # walked on the bottom and never swam (user 2026-10-14).
+    (r"mAcch\.SetWaterCheckOffset\(500\.0f\);",
+     "mAcch.SetWaterCheckOffset(10000.0f); mAcch.SetWtrChkMode(2); // [zeldamix] TP Link's water check", "TP water check"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in

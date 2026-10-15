@@ -324,10 +324,17 @@ inline BOOL dComIfGs_checkSeaLandingEvent(s8) { return FALSE; }
 inline void dComIfGp_setItemLifeCount(f32 v) { ::dComIfGp_setItemLifeCount(v, 0); }
 template <class... A> inline void dComIfGp_setItemBombNumCount(A&&...) {}
 inline u8 dComIfGs_getBombNum() { return 0; }
-inline s16 dComIfGp_getItemTimeCount() { return 0; }
-template <class... A> inline void dComIfGp_setItemTimeCount(A&&...) {}
+// WW's swim air meter (dComIfGp mAirMeter: 900 frames, counted down by WW's HUD, d_meter
+// dMeter_swimMainDown; at 0 he drowns: room restart). Stored, not counted down: no WW HUD here, so he
+// swims as long as TP Link does (a stub returning 0 drowned him the frame he swam, user 2026-10-14).
+inline s16& zm_item_time_count() {
+    static s16 s_count = 0;
+    return s_count;
+}
+inline s16 dComIfGp_getItemTimeCount() { return zm_item_time_count(); }
+inline void dComIfGp_setItemTimeCount(int v) { zm_item_time_count() = s16(v); }
 template <class... A> inline void dComIfGp_setItemTimeMax(A&&...) {}
-inline void dComIfGp_clearItemTimeCount() {}
+inline void dComIfGp_clearItemTimeCount() { zm_item_time_count() = 0; }
 inline u8 dComIfGp_getItemSwimTimerStatus() { return 0; }
 inline void dComIfGp_startItemSwimTimer() {}
 inline void dComIfGp_stopItemSwimTimer() {}

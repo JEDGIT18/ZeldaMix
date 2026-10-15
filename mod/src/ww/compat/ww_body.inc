@@ -930,6 +930,18 @@ bool ww_body_execute(daAlink_c* alink) {
     g_body->execute();
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
+    {  // dev: his water state (swimming)
+        static int s_wtr = -1;
+        const int wtr = int(g_body->mAcch.ChkWaterHit()) | (int(g_body->mAcch.ChkWaterIn()) << 1) |
+                        (int(g_body->checkNoResetFlg0(ww::daPy_lk_c::daPyFlg0_UNK80)) << 2);
+        static int s_tick = 0;
+        if (wtr != s_wtr || (wtr != 0 && (s_tick++ % 30) == 0)) {
+            s_wtr = wtr;
+            ::zm::dev("water: hit {} in {} flag80 {} water y {:.0f} pos y {:.0f} ground {:.0f} ground code {} proc {} no-control {}", wtr & 1,
+                (wtr >> 1) & 1, (wtr >> 2) & 1, g_body->mWaterY, g_body->current.pos.y, g_body->mAcch.GetGroundH(), int(g_body->m3580),
+                int(g_body->mCurProc), int(g_body->checkNoControll()));
+        }
+    }
     {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
        // open yet - WW Link doesn't start TP's door/talk/chest events)
         // (after TP's room start has placed him: moved on his first frame, he was put back at the
@@ -1106,6 +1118,8 @@ bool ww_body_execute(daAlink_c* alink) {
     const char* why = nullptr;
     if (ww_take_handoff_request(&why)) {
         mods::log::info("WW Link hands over to TP: {}", why ? why : "");
+        ::zm::dev("WW Link hands over to TP: {} (proc {} ground code {} water y {:.0f} pos y {:.0f})", why ? why : "", int(g_body->mCurProc),
+            int(g_body->m3580), g_body->mWaterY, g_body->current.pos.y);
         return false;
     }
     return true;
