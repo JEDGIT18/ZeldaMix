@@ -111,6 +111,27 @@ bool defaultRadius(f32* r) {  // within [P14, P13]: true; else clamped, false
     return true;
 }
 
+// tww pointInSight: the point on screen in the current view (here from the view's eye/centre/fovy,
+// 16:9, with a small margin)
+bool pointInSight(const cXyz& p, const cXyz& eye, const cXyz& center, f32 fovy) {
+    cXyz fwd = center - eye;
+    const f32 fl = fwd.abs();
+    if (fl < 1.0f) return true;
+    fwd *= 1.0f / fl;
+    cXyz right(fwd.z, 0.0f, -fwd.x);
+    const f32 rl = right.abs();
+    if (rl < 0.001f) return true;
+    right *= 1.0f / rl;
+    const cXyz up(right.y * fwd.z - right.z * fwd.y, right.z * fwd.x - right.x * fwd.z, right.x * fwd.y - right.y * fwd.x);
+    const cXyz d = p - eye;
+    const f32 z = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
+    if (z <= 1.0f) return false;
+    const f32 t = std::tan(fovy * 0.5f * 0.017453293f) * 0.9f;
+    const f32 x = std::fabs(d.x * right.x + d.y * right.y + d.z * right.z) / z;
+    const f32 y = std::fabs(d.x * up.x + d.y * up.y + d.z * up.z) / z;
+    return y < t && x < t * (16.0f / 9.0f);
+}
+
 bool lineBG(const cXyz& a, const cXyz& b, cXyz* cross = nullptr) {
     dBgS_CamLinChk chk;
     chk.Set(&a, &b, nullptr);
@@ -228,7 +249,10 @@ bool ww_lockon_camera(dCamera_c* cam) {
     if (rel < cSAngle::_0) {
         s_work.side = 0;
         yawToTarget -= lon;
-        rel = -yawToTarget;
+        // tww reads 'local_25c = -acStack_254' (the negated world yaw to the target) in this Nonmatching
+        // function: the framing then depended on which way the world faced (user: inconsistent, Link
+        // off screen). The angle off the camera's facing is meant, mirrored onto the positive side.
+        rel = -rel;
     } else {
         s_work.side = 1;
         yawToTarget += lon;
@@ -236,6 +260,13 @@ bool ww_lockon_camera(dCamera_c* cam) {
 
     const cXyz playerPos = pl.attnPos;
     bool hidden = false;
+    // Link off screen: WW's recovery (tww: under its wall-correction flags 0x80080 only; here always -
+    // user: when an enemy is launched the camera follows it and Link is lost)
+    if (!pointInSight(playerPos, s_view.eye, s_view.center, s_view.fovy)) {
+        if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
+        hidden = true;
+        s_work.hidden = 60;
+    }
     if (lineBG(s_view.center, playerPos) && lineBG(s_view.eye, s_view.center)) {
         hidden = true;
         s_work.hidden = 60;
