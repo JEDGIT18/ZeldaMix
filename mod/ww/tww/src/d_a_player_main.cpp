@@ -76,7 +76,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_crawl.inc"
 
-#include "ww/compat/excluded/d_a_player_grab.stub.inc" // [zeldamix] deferred to stage items (bombs, lifting)
+#include "ww/tww/src/d_a_player_grab.inc"
 
 #include "ww/tww/src/d_a_player_swim.inc"
 
@@ -2261,7 +2261,7 @@ void daPy_lk_c::setDoStatus() {
                 dComIfGp_setDoStatus(dActStts_GET_IN_SHIP_e);
             }
         } else if (mpAttnEntryA->mType == fopAc_Attn_TYPE_CARRY_e) {
-            if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e)) {
+            if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(mpAttnActorA)) { // [zeldamix] TP actors he may lift
                 if (fopAcM_GetName(mpAttnActorA) == fpcNm_BOKO_e) {
                     dComIfGp_setDoStatus(dActStts_PICK_UP_e);
                 } else {

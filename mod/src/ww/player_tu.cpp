@@ -29,6 +29,7 @@ namespace ww {
 #include "ww/tww/include/d_a_boomerang.h"  // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/include/d_a_arrow.h"  // WW's arrow (ww::daArrow_c), before the player uses it
 #include "ww/tww/include/d_a_hookshot.h"  // WW's hookshot (ww::daHookshot_c), before the player uses it
+bool zm_ww_liftable(fopAc_ac_c* actor);  // ww_grab.inc: TP actors he may lift
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
@@ -41,6 +42,7 @@ namespace ww {
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
 #include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
 #undef l_at_cps_src
+#include "ww/compat/ww_grab.inc"  // his grab / carry of TP actors (TP's force grab: hookshot catch)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

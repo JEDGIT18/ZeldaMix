@@ -581,6 +581,9 @@ fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;  // lab enemy (ZM_DEV_BOKOBLIN)
 fpc_ProcID g_galeKeese = fpcM_ERROR_PROCESS_ID_e;  // the gale gallery's Keese (ZM_DEV_GALE), traced
 fpc_ProcID g_labExtra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e};  // more of them (ZM_DEV_BOKOBLIN_N), not traced
+void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link);  // bridge.cpp
+void ww_dev_helmasaurs_passive();                     // bridge.cpp
+fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link);  // bridge.cpp
 int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn);  // bridge.cpp
 void ww_dev_enemy_passive(fpc_ProcID id);           // bridge.cpp
 void dev_stall_begin();                              // devstall.cpp
@@ -623,6 +626,16 @@ void ww_lab_setup(daAlink_c* alink) {
             if ((s_modeX == '2' || s_modeX == '3') && e->health > 0 && e->health < 20000) e->health = 30000;
             if (s_modeX == '3') ww_dev_enemy_passive(id);
         }
+    }
+    // ZM_DEV_HELMASAUR (any value): the scene's Helmasaurs stay put and never charge (passive, user: no
+    // hits during tests); the helmet nearest to him is traced (hookshot pull, catch, throw)
+    static const bool s_helmTrace = std::getenv("ZM_DEV_HELMASAUR") != nullptr;
+    if (s_helmTrace) {
+        ww_dev_helmasaurs_passive();
+        static int s_helmScan = 0;
+        static fpc_ProcID s_helm = fpcM_ERROR_PROCESS_ID_e;
+        if (++s_helmScan % 30 == 0) s_helm = ww_dev_nearest_helmet(alink);
+        if (s_helm != fpcM_ERROR_PROCESS_ID_e) ww_dev_helmet(s_helm, alink);
     }
     {  // dev: the lab propeller's switch (gale puzzles)
         static int s_sw = -1;
@@ -720,6 +733,15 @@ void ww_lab_setup(daAlink_c* alink) {
 void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
     if (s_done == owner) return;
+    if (std::getenv("ZM_DEV_POS")) {  // spawn in front of the ZM_DEV_POS spot (moved at frame 30, TP Link 60)
+        static fpc_ProcID s_waitOwner = fpcM_ERROR_PROCESS_ID_e;
+        static int s_wait = 0;
+        if (s_waitOwner != owner) {
+            s_waitOwner = owner;
+            s_wait = 0;
+        }
+        if (++s_wait < 70) return;
+    }
     s_done = owner;
     if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2' || *dev == '3')) {
         const char* nv = std::getenv("ZM_DEV_BOKOBLIN_N");
@@ -757,6 +779,15 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         csXyz ang(0, s16(link->shape_angle.y + 0x8000), 0);
         const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_Swpropeller_e, 0xFF00007E, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
         ::zm::dev("lab: propeller switch spawned (proc id {})", int(id));
+    }
+    // ZM_DEV_HELMASAUR=1: TP's Helmasaur (E_MM, Lakebed Temple; param 0xFFFF as room 1's) 400 units in
+    // front of him; passive, as all Helmasaurs with the switch on; its helmet (E_MM_MT) comes off on a hookshot hit.
+    if (const char* hv = std::getenv("ZM_DEV_HELMASAUR"); hv && *hv == '1') {
+        cXyz pos(link->current.pos.x + 400.0f * cM_ssin(link->shape_angle.y), link->current.pos.y,
+            link->current.pos.z + 400.0f * cM_scos(link->shape_angle.y));
+        csXyz ang(0, s16(link->shape_angle.y + 0x8000), 0);
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_E_MM_e, 0x0000FFFF, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+        ::zm::dev("lab: Helmasaur spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
     }
     // ZM_DEV_GALE=1: a gallery of TP's Gale Boomerang reactors in an arc 600 units in front of him,
     // one of each kind (spawn values from TP's own placements where the Forest Temple has one: the
@@ -977,6 +1008,7 @@ bool ww_body_execute(daAlink_c* alink) {
             int(g_body->mCyl.GetTgHitObj() ? g_body->mCyl.GetTgHitObj()->GetAtAtp() : -1), int(::dComIfGs_getLife()));
     }
     const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
+    ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     g_body->execute();
     dev_stall_end();
@@ -1149,7 +1181,13 @@ bool ww_body_execute(daAlink_c* alink) {
 // TP's code ran Link this frame: the body follows so WW Link resumes from there.
 void ww_body_follow(daAlink_c* alink) {
     if (!g_body) return;
+    ww::zm_grab_release(g_body);  // what he held is let go (TP's grab doesn't know it)
     copy_pose(g_body, alink);
+}
+
+// TP's daAlink_c::setForceGrab while he is active (ww/tp_grab.cpp): he catches it (ww_grab.inc)
+bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot) {
+    return g_body != nullptr && ww::zm_force_grab(g_body, actor, ignoreEvent, fromHookshot);
 }
 
 J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }

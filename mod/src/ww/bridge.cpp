@@ -8,6 +8,7 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
+#include "d/actor/d_a_e_mm_mt.h"  // Helmasaur helmet: dev state (ZM_DEV_HELMASAUR)
 #include "gen/sheet_enemy_hit_windows.gen.hpp"
 #include "gen/sheet_hit_sounds.gen.hpp"
 #include "gen/sheets.gen.hpp"
@@ -85,6 +86,62 @@ int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn) {
     daE_OC_c* e = static_cast<daE_OC_c*>(a);
     *tgOn = e->mSphs_cc[0].ChkTgSet() || e->mSphs_cc[1].ChkTgSet();
     return e->getActionMode();
+}
+
+// dev (ZM_DEV_HELMASAUR): the scene's Helmasaur helmet (E_MM_MT) nearest to Link
+fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link) {
+    struct Best { const fopAc_ac_c* link; fopAc_ac_c* a; f32 d; } best{link, nullptr, 1e9f};
+    fpcM_Search([](void* p, void* data) -> void* {
+        Best* b = static_cast<Best*>(data);
+        if (fopAcM_IsActor(p) && fopAcM_GetName(p) == fpcNm_E_MM_MT_e) {
+            fopAc_ac_c* a = static_cast<fopAc_ac_c*>(p);
+            const f32 d = a->current.pos.abs(b->link->current.pos);
+            if (d < b->d) { b->d = d; b->a = a; }
+        }
+        return nullptr;
+    }, &best);
+    return best.a ? fopAcM_GetID(best.a) : fpcM_ERROR_PROCESS_ID_e;
+}
+
+// dev (ZM_DEV_HELMASAUR): the helmet's action (d_a_e_mm_mt.cpp: 0 worn, 1 pulled off, 2 carried, 3
+// dropped / thrown), mode, hook / carry status and position, on every change
+void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
+    static int s_key = -1;
+    static cXyz s_pos;
+    fopAc_ac_c* a = fopAcM_SearchByID(id);
+    if (!a || fopAcM_GetName(a) != fpcNm_E_MM_MT_e || fpcM_IsCreating(id)) return;
+    e_mm_mt_class* m = reinterpret_cast<e_mm_mt_class*>(a);
+    const bool hook = fopAcM_CheckStatus(a, fopAcStts_HOOK_CARRY_NOW_e) != 0;
+    const bool carry = fopAcM_checkCarryNow(a) != 0;
+    const int key = m->m_action | (m->m_mode & 0xFF) << 4 | int(hook) << 12 | int(carry) << 13 |
+        int(m->field_0x68A[0]) << 14;
+    if (key == s_key && a->current.pos.abs(s_pos) < 30.0f) return;
+    ::zm::dev("helmet {}: action {} mode {} hook carry {} carry {} hooked {} | pos ({:.0f},{:.0f},{:.0f}) speed y "
+              "{:.1f} F {:.1f} gnd {:.0f} | link dist {:.0f}",
+        int(id), m->m_action, m->m_mode, int(hook), int(carry), int(m->field_0x68A[0]), a->current.pos.x,
+        a->current.pos.y, a->current.pos.z, a->speed.y, a->speedF, m->m_acch.GetGroundH(),
+        a->current.pos.abs(link->current.pos));
+    s_key = key;
+    s_pos = a->current.pos;
+}
+
+// Lab (ZM_DEV_HELMASAUR): every Helmasaur (E_MM) in the scene stays where it is and never charges him
+// (item tests without being rammed, user); it still takes hits and loses its helmet. d_a_e_mm.cpp:
+// action 0 (normal) mode 1 = standing, looking around while timers[0] runs; 1 = dash (charge), 4 =
+// turn; field_0x5b4 = its player search range / 10.
+void ww_dev_helmasaurs_passive() {
+    fpcM_Search([](void* p, void*) -> void* {
+        if (!fopAcM_IsActor(p) || fopAcM_GetName(p) != fpcNm_E_MM_e || fpcM_IsCreating(fopAcM_GetID(p))) return nullptr;
+        e_mm_class* e = static_cast<e_mm_class*>(p);
+        e->field_0x5b4 = 1;  // sees him only within 10 units
+        if (e->action == 0 || e->action == 1 || e->action == 4) {
+            e->action = 0;
+            e->mode = 1;
+            e->timers[0] = 100;
+            e->enemy.speedF = 0.0f;
+        }
+        return nullptr;
+    }, nullptr);
 }
 
 // Lab (ZM_DEV_BOKOBLIN=3): a Bokoblin that never looks for Link or attacks; it still takes hits and

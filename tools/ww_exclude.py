@@ -23,7 +23,6 @@ EXCLUDED = {
     "d_a_player_dproc.inc": "deferred: event/demo procs (events hand off to TP; stage handoff)",
     "d_a_player_rope.inc": "deferred to stage items (grappling hook)",
     "d_a_player_fan.inc": "deferred to stage items (Deku Leaf)",
-    "d_a_player_grab.inc": "deferred to stage items (bombs, lifting)",
     "d_a_player_vomit.inc": "deferred: being swallowed (Jabun/Big Octo) - not in TP",
 }
 

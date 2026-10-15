@@ -119,10 +119,10 @@ void daPy_lk_c::setGrabItemPos() {
                     } else {
                         target_slant_angle = 0;
                     }
-                    daObjBarrel::Act_c* barrel = (daObjBarrel::Act_c*)grab_actor;
-                    s16 curr_slant_angle = barrel->get_slant_angle();
+                    fopAc_ac_c* barrel = grab_actor; // [zeldamix] no WW barrels (daObjBarrel) in TP
+                    s16 curr_slant_angle = 0; (void)barrel; // [zeldamix] no WW barrel slant
                     cLib_addCalcAngleS(&curr_slant_angle, target_slant_angle, 5, 0x200, 0x80);
-                    barrel->set_slant_angle(curr_slant_angle);
+                    // barrel->set_slant_angle(curr_slant_angle); [zeldamix] no WW barrel slant
                 }
             }
             if (mCurProc == daPyProc_GRAB_UP_e) {
@@ -183,13 +183,13 @@ void daPy_lk_c::setGrabItemPos() {
 
 /* 8013AF84-8013B05C       .text freeGrabItem__9daPy_lk_cFv */
 void daPy_lk_c::freeGrabItem() {
-    daObjBarrel::Act_c* barrel = static_cast<daObjBarrel::Act_c*>(mActorKeepGrab.getActor());
+    fopAc_ac_c* barrel = mActorKeepGrab.getActor(); // [zeldamix] no WW barrels (daObjBarrel) in TP
 
     if (barrel != NULL) {
         fopAcM_cancelCarryNow(barrel);
         barrel->shape_angle.z = 0;
         if (checkGrabBarrelSearch(0)) {
-            barrel->m61C = 0;
+            // barrel->m61C = 0; [zeldamix] no WW barrels
         }
     }
     mActorKeepGrab.clearData();
@@ -571,7 +571,7 @@ BOOL daPy_lk_c::procGrabThrow() {
         grab_actor->current.angle.y = shape_angle.y;
         grab_actor->speedF = m_HIO->mGrab.m.field_0x84;
         grab_actor->speed.y = m_HIO->mGrab.m.field_0x88;
-        dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getID());
+        dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor
         if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e)) {
             voiceStart(18);
         } else if (fopAcM_GetName(grab_actor) == fpcNm_BOMB_e || fopAcM_GetName(grab_actor) == fpcNm_Bomb2_e) {

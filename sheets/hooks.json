@@ -129,6 +129,14 @@
       "kind": "replace",
       "attaches": "draws WW's boomerang (HD model, trail, lock marks) for WW Link's boomerang; TP's own draw otherwise",
       "status": "built"
+    },
+    {
+      "id": "force_grab",
+      "host_file": "src/d/actor/d_a_alink_grab.inc",
+      "host_function": "daAlink_c::setForceGrab",
+      "kind": "replace",
+      "attaches": "TP actors that put themselves in Link's hands (Helmasaur helmet pulled off by the hookshot, hookshot bomb): WW Link catches them with WW's grab procs (hold, throw, put down); TP's own code for TP Link",
+      "status": "built"
     }
   ]
 }

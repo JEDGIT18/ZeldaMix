@@ -326,6 +326,25 @@ RULES = [
     (r"mAtCyl\.SetAtAtp\(([248])\);",
      r"mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(\1, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power",
      "TP sword damage"),
+    # Grab / carry (d_a_player_grab.inc): WW's barrels (daObjBarrel, slanting while carried) don't
+    # exist in TP; what he holds is a plain TP actor (Helmasaur helmets, hookshot catch).
+    (r"daObjBarrel::Act_c\* barrel = \(daObjBarrel::Act_c\*\)grab_actor;[^\r\n]*",
+     "fopAc_ac_c* barrel = grab_actor; // [zeldamix] no WW barrels (daObjBarrel) in TP", "no WW barrels"),
+    (r"s16 curr_slant_angle = barrel->get_slant_angle\(\);[^\r\n]*",
+     "s16 curr_slant_angle = 0; (void)barrel; // [zeldamix] no WW barrel slant", "no WW barrels"),
+    (r"(?<!// )barrel->set_slant_angle\(curr_slant_angle\);",
+     "// barrel->set_slant_angle(curr_slant_angle); [zeldamix] no WW barrel slant", "no WW barrels"),
+    (r"daObjBarrel::Act_c\* barrel = static_cast<daObjBarrel::Act_c\*>\(mActorKeepGrab\.getActor\(\)\);[^\r\n]*",
+     "fopAc_ac_c* barrel = mActorKeepGrab.getActor(); // [zeldamix] no WW barrels (daObjBarrel) in TP", "no WW barrels"),
+    (r"(?<!// )barrel->m61C = 0;", "// barrel->m61C = 0; [zeldamix] no WW barrels", "no WW barrels"),
+    # TP's camera locks on by actor (dCamera_c::ForceLockOn(fopAc_ac_c*)), WW's by process id
+    (r"mCamera\.ForceLockOn\(mActorKeepGrab\.getID\(\)\);",
+     "mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor", "throw lock-on"),
+    # Lift (A at an actor offering carrying): only TP actors whose carried state is theirs alone
+    # (ww_grab.inc zm_ww_liftable: the Helmasaur helmet); TP's pots and bombs also ask TP Link's grab.
+    (r"if \(!fopAcM_CheckStatus\(mpAttnActorA, fopAcStts_CARRY_e\)\) \{[^\r\n]*",
+     "if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(mpAttnActorA)) { // [zeldamix] TP actors he may lift",
+     "lift: TP actors he may lift"),
 ]
 
 
