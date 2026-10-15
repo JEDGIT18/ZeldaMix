@@ -180,7 +180,7 @@ void daPy_sightPacket_c::setSight() {
         mLockAlpha = 150.0f + (30.0f * var_f2);
         f32 temp_f3 = 0.65f + (0.35f * var_f2);
 
-        mDoMtx_stack_c::scaleM(temp_f3 * mpImg->width, temp_f3 * mpImg->height, temp_f3);
+        mDoMtx_stack_c::scaleM(temp_f3 * (mpImg->width / 4), temp_f3 * (mpImg->height / 4), temp_f3); // [zeldamix] GameCube texture size (HD's is 4x)
         mDoMtx_stack_c::ZrotM(0x8000 * cM_ssin(0x4000 * var_f31));
     } else {
         mDoMtx_stack_c::scaleM(f32(::ww::zm::sheets::kItems_boomerang.aim_dot_scale), f32(::ww::zm::sheets::kItems_boomerang.aim_dot_scale), 1.0f); // [zeldamix] HD dot size

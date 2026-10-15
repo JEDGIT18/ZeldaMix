@@ -257,6 +257,11 @@ RULES = [
     # the game binary by tww (not in the source); rebuilt as GX calls (ww/compat/ww_gx.hpp).
     (r"GXCallDisplayList\(l_matDL, 0x80\);", "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls", "boomerang trail material"),
     (r"GXCallDisplayList\(l_sightMatDL, 0x60\);", "zm_boomerang_sight_material(); // [zeldamix] display list as GX calls", "boomerang sight material"),
+    # His aiming dot's locked sight (hookshot on a surface it sticks to) is sized from its texture too:
+    # HD's is 4x the GameCube one (it drew 4x too big, user)
+    (r"mDoMtx_stack_c::scaleM\(temp_f3 \* mpImg->width, temp_f3 \* mpImg->height, temp_f3\);",
+     "mDoMtx_stack_c::scaleM(temp_f3 * (mpImg->width / 4), temp_f3 * (mpImg->height / 4), temp_f3); // [zeldamix] GameCube texture size (HD's is 4x)",
+     "locked sight size"),
     # Lock marks are sized from their texture (scale x width); HD's rock_mark is 128x128, 4x the
     # GameCube's (as the trail: HD 64x16, GC 16x4), so the GameCube size keeps WWHD's on-screen size.
     (r"f32 scale([XY]) = scale \* mImage->(width|height);[^\r\n]*",

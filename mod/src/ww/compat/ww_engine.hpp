@@ -42,7 +42,12 @@ public:
     int GetRoomId(const cBgS_PolyInfo& p) { return bg().GetRoomId(p); }
     s32 GetPolyColor(const cBgS_PolyInfo& p) { return bg().GetPolyColor(p); }
     s32 GetExitId(const cBgS_PolyInfo& p) { return bg().GetExitId(p); }
-    u32 ChkPolyHSStick(const cBgS_PolyInfo& p) { return bg().ChkPolyHSStick(p); }
+    // Where his hookshot sticks: TP's Clawshot rule (daAlink_c::checkHookshotStickBG: the polygon's
+    // hookshot flag, as WW reads it, and its BG allowing push/pull; Dusklight's super clawshot)
+    u32 ChkPolyHSStick(const cBgS_PolyInfo& p) {
+        if (::daAlink_c* link = ::daAlink_getAlinkActorClass()) return link->checkHookshotStickBG(const_cast<cBgS_PolyInfo&>(p));
+        return bg().ChkPolyHSStick(p);
+    }
     u32 GetMtrlSndId(const cBgS_PolyInfo& p) { return bg().GetMtrlSndId(p); }
     int GetGrpSoundId(const cBgS_PolyInfo& p) { return bg().GetGrpSoundId(p); }
     int GetLinkNo(const cBgS_PolyInfo&) { return 0; }  // WW link polygon index (ladders): none in TP data

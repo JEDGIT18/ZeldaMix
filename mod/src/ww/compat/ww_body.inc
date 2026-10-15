@@ -746,6 +746,28 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
                 pos.x, pos.y, pos.z);
         }
     }
+    // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with ZM_DEV_ITEM=hookshot): two
+    // hookshot targets (Obj_HsTarget, the Lakebed/City wall targets: their collision is hookshot-stick
+    // BG), one low 500 ahead, one high 900 ahead, and a green rupee 400 ahead to pull back.
+    if (const char* cv = std::getenv("ZM_DEV_CLAWSHOT"); cv && *cv == '1') {
+        const int room = fopAcM_GetRoomNo(link);
+        struct Target {
+            f32 dist, up;
+            s16 yawOff;
+        };
+        static const Target kTargets[] = {{500.0f, 150.0f, -0x1000}, {900.0f, 450.0f, 0x1000}};
+        for (const Target& t : kTargets) {
+            const s16 yaw = s16(link->shape_angle.y + t.yawOff);
+            cXyz pos(link->current.pos.x + t.dist * cM_ssin(yaw), link->current.pos.y + t.up,
+                link->current.pos.z + t.dist * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &pos, room, &ang, nullptr, -1);
+            ::zm::dev("lab: clawshot target spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+        }
+        cXyz rp(link->current.pos.x + 400.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + 20.0f,
+            link->current.pos.z + 400.0f * cM_scos(link->shape_angle.y));
+        ::fopAcM_createItem(&rp, ::dItemNo_GREEN_RUPEE_e, -1, room, nullptr, nullptr, 0);
+    }
     // ZM_DEV_ARCHERY=1: TP's arrow targets in an arc 800 units in front of him (with ZM_DEV_ITEM=bow):
     // the practice target (Obj_BouMato: arrows stick, it finds them through TP's arrow getHitAcID),
     // a sign (cut apart), the training scarecrow, and a barrel and a small pot, which TP's arrows don't
@@ -1028,7 +1050,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 // break the model for a 1:1 first-person view. nullptr = not in that view.
 const char* ww_body_first_person_material() {
     ww::daPy_lk_c* b = g_body;
-    if (!b || !b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return nullptr;
+    if (!b || !b->checkPlayerNoDraw() || !(b->checkBowItem(b->mEquipItem) || b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) return nullptr;
     if (const char* dev = std::getenv("ZM_DEV_FPMATS")) return dev;  // dev: which of cl's materials show
     // only his sleeves: his arms are placed for the camera (fp_arm_install), so they reach the edges
     // of the view; his tunic ('ear' in HD cl's shifted names) showed as a flap there
@@ -1037,7 +1059,8 @@ const char* ww_body_first_person_material() {
 
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
-    if (!b || max < 2 || !b->mpEquipItemModel || !b->checkBowItem(b->mEquipItem)) return 0;
+    // his first-person items as Wind Waker HD shows them: the bow, and the hookshot in his hand
+    if (!b || max < 2 || !b->mpEquipItemModel || !(b->checkBowItem(b->mEquipItem) || b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) return 0;
     b->setDrawHandModel();
     update[0] = update[1] = false;
     effect[0] = effect[1] = false;
