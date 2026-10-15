@@ -279,6 +279,13 @@ RULES = [
      "(zm_bombs_full(i_itemBtn) || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts (bomblings: 2) */)", "bomb count check (bomblings)"),
     (r"fopAcM_GetName\(grab_actor\) == fpcNm_BOMB_e\b",
      "fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */", "grab bomb is TP's"),
+    # Setting a TP bombling down (user: WW's put-down animation; ww_bomb.inc procZmBombPut).
+    (r"(        daPyProc_ZM_ROOF_HANG_e = 0xDE, // \[zeldamix\] TP monkey bars)(\r?\n)(?!\s+daPyProc_ZM_BOMB_PUT_e)",
+     r"\1\2        daPyProc_ZM_BOMB_PUT_e = 0xDF, // [zeldamix] sets a TP bombling down\2", "bombling put proc id"),
+    (r"(    /\* 0xDE \*/ \{&daPy_lk_c::procZmRoofHang,\s+ModeFlg_MIDAIR\}, // \[zeldamix\] TP monkey bars)(\r?\n)(?!\s+/\* 0xDF)",
+     r"\1\2    /* 0xDF */ {&daPy_lk_c::procZmBombPut,            ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] sets a TP bombling down\2", "bombling put proc entry"),
+    (r"(    BOOL procZmRoofHang\(\);)(\r?\n)(?!\s+BOOL procZmBombPut_init)",
+     r"\1\2    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (ww_bomb.inc)\2    BOOL procZmBombPut();\2", "bombling put decls"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he

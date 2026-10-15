@@ -21,22 +21,20 @@ bool zm_bombs_full(int btn) {
 }
 
 
+namespace {
+int s_zmBombPutBtn = -1;  // a bombling to set down (from the next execute)
+}
+
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
     MtxP r = link->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
     cXyz pos(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]), 0.5f * (l[2][3] + r[2][3]));  // TP: his hands
     const u8 tpItem = ::dComIfGp_getSelectItem(btn);
     if (tpItem == ::dItemNo_POKE_BOMB_e) {
-        // a bombling: TP's own, on the ground at his feet as TP Link sets it down (procPickPut:
-        // createInsectBombPlayer(&current.pos)); taken in his hands it was let go in the air and blew
-        // up at once (no floor under it: daNbomb_c::procCarry -> procExplodeInit). Not his to hold.
-        cXyz feet = link->current.pos;
-        fopAc_ac_c* insect = ::dBomb_c::createInsectBombPlayer(&feet);
-        if (insect != NULL) {
-            ::daAlink_getAlinkActorClass()->field_0x2fcf++;  // TP: field_0x2fcf++ (live bomblings)
-            zm_bomb_use(btn);  // WW counts down only what he holds
-        }
-        ::zm::dev("bomb: TP bombling for button {} -> {}", btn, insect != NULL ? int(fopAcM_GetID(insect)) : -1);
+        // a bombling: TP's own, set down on the ground (below: procZmBombPut). It can't be held: TP's
+        // bombling looks for the floor within 100 below it as it is made (daNbomb_c::create) and
+        // blows up without one - made at his raised hands it went off at once.
+        s_zmBombPutBtn = btn;
         return NULL;
     }
     fopAc_ac_c* bomb = tpItem == ::dItemNo_WATER_BOMB_e ? ::dBomb_c::createWaterBombPlayer(&pos)
@@ -187,4 +185,53 @@ void zm_bomb_forget(fopAc_ac_c* bomb) {
     zm_bomb_stop_fuse(*b);
     if (b->heap) mDoExt_destroySolidHeap(b->heap);
     *b = ZmBomb();
+}
+
+// Setting a bombling down (user: WW's put-down animation). TP Link crouches (procPickPut, pick-up
+// animation) and makes the bombling at his feet on frame 9; he plays WW's put-down (tww procGrabPut:
+// GRABUP backwards with its HIO speeds) and makes it on the ground under his hands when they get there
+// (where WW's put-down lets go of what it holds: the animation stopped, or cancelled below
+// field_0x70), then TP's bombling scuttles off on its own.
+namespace {
+int s_zmBombPutUse = -1;  // the button of the bombling being set down
+}
+
+void zm_bomb_put_start(daPy_lk_c* link) {  // start of his execute (ww_grab.inc zm_grab_execute)
+    if (s_zmBombPutBtn < 0) return;
+    const int btn = s_zmBombPutBtn;
+    s_zmBombPutBtn = -1;
+    link->procZmBombPut_init(btn);
+}
+
+BOOL daPy_lk_c::procZmBombPut_init(int btn) {
+    commonProcInit(daPyProc_ZM_BOMB_PUT_e);
+    setSingleMoveAnime(ANM_GRABUP, m_HIO->mGrab.m.field_0x68, m_HIO->mGrab.m.field_0x6C, m_HIO->mGrab.m.field_0xC,
+                       m_HIO->mGrab.m.field_0x74);
+    mNormalSpeed = 0.0f;
+    speedF = 0.0f;
+    current.angle.y = shape_angle.y;
+    s_zmBombPutUse = btn;
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmBombPut() {
+    const bool done = mFrameCtrlUnder[UNDER_MOVE0_e].getRate() > -0.01f;
+    const bool cancel = !done && mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() < m_HIO->mGrab.m.field_0x70;
+    if (!done && !cancel) return TRUE;
+    if (s_zmBombPutUse >= 0) {
+        // on the ground under his hands (TP: at his feet)
+        MtxP l = mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+        MtxP r = mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
+        cXyz pos(0.5f * (l[0][3] + r[0][3]), current.pos.y, 0.5f * (l[2][3] + r[2][3]));
+        fopAc_ac_c* insect = ::dBomb_c::createInsectBombPlayer(&pos);
+        if (insect != NULL) {
+            ::daAlink_getAlinkActorClass()->field_0x2fcf++;  // TP: field_0x2fcf++ (live bomblings)
+            zm_bomb_use(s_zmBombPutUse);
+        }
+        ::zm::dev("bomb: TP bombling set down for button {} -> {}", s_zmBombPutUse, insect != NULL ? int(fopAcM_GetID(insect)) : -1);
+        s_zmBombPutUse = -1;
+    }
+    if (done) return checkNextMode(0);
+    checkNextMode(1);  // low enough: free to act again (WW: cancel below field_0x70)
+    return TRUE;
 }

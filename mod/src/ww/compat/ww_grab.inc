@@ -41,6 +41,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent, int from
 // it the same way (its grab-up animation); TP's helmet turns itself over while it rises (e_mm_mt_carry:
 // rotation eased to upside down) - put straight over his head it swung through him (user).
 void zm_grab_execute(daPy_lk_c* link) {
+    zm_bomb_put_start(link);  // a bombling to set down (ww_bomb.inc)
     if (s_zmCatch == fpcM_ERROR_PROCESS_ID_e) return;
     const fpc_ProcID id = s_zmCatch;
     s_zmCatch = fpcM_ERROR_PROCESS_ID_e;

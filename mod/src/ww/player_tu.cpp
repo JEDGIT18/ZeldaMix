@@ -35,6 +35,7 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);  // ww_bomb.inc: his bo
 int zm_bomb_num(int btn);   // ww_bomb.inc
 void zm_bomb_use(int btn);  // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
+void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
