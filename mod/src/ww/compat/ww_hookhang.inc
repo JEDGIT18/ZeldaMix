@@ -7,6 +7,10 @@
 // d_a_player_hook.inc procHookshotFly), only on the TP surfaces his hookshot sticks to.
 // Ceiling hangs (grates, ceiling targets): next step.
 
+fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz);  // below
+bool zm_switch_hang_let_go(bool onGround);  // below
+fopAc_ac_c* zm_switch_hang_at(const cXyz& p);  // below
+
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
 f32 s_hookY = 0.0f;      // the hook point's height
@@ -16,6 +20,15 @@ bool s_hangAim = false;  // aiming from the hang (first person)
 BOOL daPy_lk_c::procZmHookshotWall_init() {
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
     if (mEquipItem != dItemNo_HOOKSHOT_e || hs == NULL) return FALSE;
+    // pulled to a TP hang bar: grab it (user: straight away, not the wall hang) - the one his hookshot
+    // is stuck in (its sphere), else one whose handle it stuck to (the handle's own collision), else
+    // one within reach
+    fopAc_ac_c* sw = ::fopAcM_SearchByID(hs->getCarryActorID());
+    if (sw == NULL || fopAcM_GetName(sw) != fpcNm_Obj_SwHang_e || ((::daObjSwHang_c*)sw)->getType() > 2) {
+        sw = zm_switch_hang_at(hs->current.pos);
+    }
+    if (sw == NULL) sw = zm_switch_hang_near(current.pos, old.pos, 120.0f);
+    if (sw != NULL) return procZmSwitchHang_init(sw);
     // the surface it stuck to (daHookshot_c::procShot: x = the polygon normal's pitch, y = facing into it)
     const s16 pitch = hs->getHookAngle()->x;
     if (pitch > 0x1000 || pitch < -0x1000) return FALSE;  // not a wall (a floor or a ceiling)
@@ -79,6 +92,112 @@ BOOL daPy_lk_c::procZmHookshotWall() {
         }
     } else if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) {
         hs->setReturn();  // as WW: the item button again pulls it back
+    }
+    return TRUE;
+}
+
+// TP's jump-grab hang switch (Obj_SwHang, types 0-2: Lakebed's ceiling handles): TP Link grabs it on
+// touching it in mid-air and hangs by his hands while his weight pulls it down (d_a_alink_hang.inc
+// procRoofSwitchHang / setRoofHangSwitch: every frame at the handle's hang point, setHangPlayer).
+// User choice (2026-10-14): WW's ledge-hang pose (ANM_HANGING), A lets go. Entered from his body's
+// update when he touches one in mid-air (ww_body.inc ww_switch_hang_check).
+// WW Link is shorter than TP Link and jumps lower, so TP's bars (placed for TP Link's reach) pass
+// over his head (user). Two fixes (user: both): he grabs within TP Link's reach (TP hangs him with his
+// position 214 below the bar: setRoofHangSwitch), and his hookshot grabs bars too (their sphere set up
+// as TP's Clawshot hang switches' are, types 3/4: l_sph_src2, hookshot target + pull-Link status).
+constexpr f32 kSwReachTp = 214.0f;  // TP Link: his position below the bar while hanging
+
+struct ZmSwSearch {
+    cXyz now, last;  // his position this frame and last (he falls up to ~100 a frame)
+    f32 rxz, below, above;
+};
+
+void* zm_switch_hang_find(void* a, void* data) {
+    fopAc_ac_c* ac = (fopAc_ac_c*)a;
+    if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) return NULL;
+    if (((::daObjSwHang_c*)ac)->getType() > 2) return NULL;  // types 3-4: TP's own Clawshot hang (City in the Sky)
+    const ZmSwSearch* q = (const ZmSwSearch*)data;
+    const cXyz hang = ((::daObjSwHang_c*)ac)->getHangPos();
+    const f32 dx = hang.x - q->now.x, dz = hang.z - q->now.z;
+    const f32 lo = std::min(q->now.y, q->last.y) + q->below, hi = std::max(q->now.y, q->last.y) + q->above;
+    return (dx * dx + dz * dz < q->rxz * q->rxz && hang.y >= lo && hang.y <= hi) ? ac : NULL;
+}
+
+// A bar within his reach (feet now / last frame): hands from 60 up to TP Link's 214 (+40)
+fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz) {
+    ZmSwSearch q = {now, last, rxz, 60.0f, kSwReachTp + 40.0f};
+    return (fopAc_ac_c*)::fopAcM_Search(zm_switch_hang_find, &q);
+}
+
+// A bar whose handle is at this point (his hookshot's tip): the crossbar around its hang point and the
+// shaft above it
+fopAc_ac_c* zm_switch_hang_at(const cXyz& p) {
+    ZmSwSearch q = {p, p, 150.0f, -300.0f, 60.0f};
+    return (fopAc_ac_c*)::fopAcM_Search(zm_switch_hang_find, &q);
+}
+
+// Bars take his hookshot while he is WW Link (every frame: TP's sphere setup is redone in its execute)
+void* zm_switch_hang_hookable(void* a, void*) {
+    fopAc_ac_c* ac = (fopAc_ac_c*)a;
+    if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) return NULL;
+    ::daObjSwHang_c* sw = (::daObjSwHang_c*)ac;
+    if (sw->getType() > 2) return NULL;
+    fopAcM_OnStatus(sw, fopAcStts_UNK200000_e);  // pull Link to it (WW's hookshot: Mode_Pull)
+    sw->mCcSph.SetTgType(::AT_TYPE_HOOKSHOT);
+    sw->mCcSph.SetTgSPrm(0x11);  // l_sph_src2's
+    return NULL;
+}
+
+namespace {
+fpc_ProcID s_swHang = fpcM_ERROR_PROCESS_ID_e;
+cXyz s_swHand;            // his hands' midpoint from his position, settled each frame
+bool s_swLetGo = false;   // let go: no grabbing again until he lands
+}  // namespace
+
+bool zm_switch_hang_let_go(bool onGround) {
+    if (onGround) s_swLetGo = false;
+    return s_swLetGo;
+}
+
+BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
+    commonProcInit(daPyProc_ZM_SWITCH_HANG_e);
+    deleteEquipItem(FALSE);  // TP puts his item away to hang (procRoofSwitchHangInit)
+    setSingleMoveAnime(ANM_HANGING, 1.0f, 0.0f, -1, 5.0f);
+    gravity = 0.0f;
+    speed = cXyz::Zero;
+    speedF = 0.0f;
+    mNormalSpeed = 0.0f;
+    s_swHang = fopAcM_GetID(sw);
+    ::daObjSwHang_c* swhang = (::daObjSwHang_c*)sw;
+    // face along the handle, the way he is closer to (TP: angle or angle + 0x8000)
+    const s16 a = swhang->getAngleY();
+    shape_angle.y = current.angle.y = cLib_distanceAngleS(a, shape_angle.y) > 0x4000 ? s16(a + 0x8000) : a;
+    shape_angle.x = 0;
+    s_swHand.set(0.0f, 0.0f, 0.0f);
+    ::zm::dev("switch hang: grabbed (proc id {}, {})", int(s_swHang), (mCurProc == daPyProc_ZM_HOOKSHOT_WALL_e || mCurProc == daPyProc_HOOKSHOT_FLY_e) ? "hookshot" : "jump");
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmSwitchHang() {
+    ::daObjSwHang_c* swhang = (::daObjSwHang_c*)::fopAcM_SearchByID(s_swHang);
+    if (swhang == NULL) return procFall_init(1, 0.0f);
+    swhang->setHangPlayer();  // his weight: TP's switch pulls down while this is set (every frame)
+    // his hands on the bar (user): their midpoint (the pose's hands as last calculated) at the bar's
+    // middle - the hang point's height; across, the handle's own position (TP's hang point sits 10 off
+    // it, toward where TP's roof-hang pose holds his hands: l_hang_offset)
+    const cXyz grip(swhang->current.pos.x, swhang->getHangPos().y, swhang->current.pos.z);
+    MtxP l = mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+    MtxP r = mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
+    const cXyz hand(0.5f * (l[0][3] + r[0][3]) - current.pos.x, 0.5f * (l[1][3] + r[1][3]) - current.pos.y,
+                    0.5f * (l[2][3] + r[2][3]) - current.pos.z);
+    s_swHand += (hand - s_swHand) * 0.5f;
+    current.pos = grip - s_swHand;
+    speed = cXyz::Zero;
+    gravity = 0.0f;
+    dComIfGp_setDoStatus(dActStts_LET_GO_e);
+    if (doTrigger()) {
+        s_swLetGo = true;
+        return procFall_init(1, 0.0f);
     }
     return TRUE;
 }

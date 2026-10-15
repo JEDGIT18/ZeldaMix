@@ -630,6 +630,7 @@ public:
         daPyProc_DEMO_HAND_UP_e = 0xD9,
         daPyProc_DEMO_ICE_SLIP_e = 0xDA,
         daPyProc_ZM_HOOKSHOT_WALL_e = 0xDB, // [zeldamix] hookshot wall hang
+        daPyProc_ZM_SWITCH_HANG_e = 0xDC, // [zeldamix] TP hang switch
     };
 
     enum daPy_ANM {
@@ -1651,6 +1652,8 @@ public:
     BOOL procHookshotFly();
     BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)
     BOOL procZmHookshotWall();
+    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (ww_hookhang.inc)
+    BOOL procZmSwitchHang();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

@@ -238,11 +238,11 @@ RULES = [
     # hookshot drops him on arrival): a proc added to WW's table (ww/compat/ww_hookhang.inc), entered
     # where WW's hookshot flight would drop him.
     (r"(        daPyProc_DEMO_ICE_SLIP_e = 0xDA,)(\r?\n)(?!\s+daPyProc_ZM_HOOKSHOT_WALL_e)",
-     r"\1\2        daPyProc_ZM_HOOKSHOT_WALL_e = 0xDB, // [zeldamix] hookshot wall hang\2", "hookshot hang proc id"),
+     r"\1\2        daPyProc_ZM_HOOKSHOT_WALL_e = 0xDB, // [zeldamix] hookshot wall hang\2        daPyProc_ZM_SWITCH_HANG_e = 0xDC, // [zeldamix] TP hang switch\2", "hookshot hang proc id"),
     (r"(    /\* 0xDA \*/ \{&daPy_lk_c::dProcIceSlip,\s+ModeFlg_00000001 \| ModeFlg_00000400\},)(\r?\n)(?!\s+/\* 0xDB)",
-     r"\1\2    /* 0xDB */ {&daPy_lk_c::procZmHookshotWall,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot wall hang\2", "hookshot hang proc entry"),
+     r"\1\2    /* 0xDB */ {&daPy_lk_c::procZmHookshotWall,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot wall hang\2    /* 0xDC */ {&daPy_lk_c::procZmSwitchHang,         ModeFlg_MIDAIR}, // [zeldamix] TP hang switch\2", "hookshot hang proc entry"),
     (r"(    BOOL procHookshotFly\(\);)(\r?\n)(?!\s+BOOL procZmHookshotWall_init)",
-     r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)\2    BOOL procZmHookshotWall();\2", "hookshot hang decls"),
+     r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)\2    BOOL procZmHookshotWall();\2    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (ww_hookhang.inc)\2    BOOL procZmSwitchHang();\2", "hookshot hang decls"),
     (r"(        if \(mAcch\.ChkGroundHit\(\)\) \{\r?\n            checkNextMode\(0\);\r?\n        \} else \{\r?\n            )procFall_init\(1, 0\.0f\);(\r?\n        \}\r?\n        voiceStart\(10\);)",
      r"\1if (!procZmHookshotWall_init()) procFall_init(1, 0.0f); // [zeldamix] hang on TP's hookshot spots\2", "hookshot hang entry"),
     # His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot mMaxLength 2000; WW's hookshot 1500).

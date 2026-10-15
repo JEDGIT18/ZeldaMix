@@ -487,6 +487,7 @@ void fp_arm_install(ww::daPy_lk_c* b) {
 }
 
 void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b);  // below
+void ww_switch_hang_check(ww::daPy_lk_c* b);  // below
 ww::daPy_lk_c* ww_body() { return g_body; }
 
 void ww_body_destroy();
@@ -930,15 +931,49 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_end();
     {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
        // open yet - WW Link doesn't start TP's door/talk/chest events)
+        // (after TP's room start has placed him: moved on his first frame, he was put back at the
+        // spawn point a frame later)
         static fpc_ProcID s_moved = fpcM_ERROR_PROCESS_ID_e;
-        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved != g_owner) {
+        static fpc_ProcID s_counted = fpcM_ERROR_PROCESS_ID_e;
+        static int s_frames = 0;
+        static int s_traceFrames = 0;
+        if (s_counted != g_owner) {
+            s_counted = g_owner;
+            s_frames = 0;
+        }
+        s_frames++;
+        if (s_traceFrames > 0) {  // dev: where he is the frames after
+            s_traceFrames--;
+            ::zm::dev("lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})", g_body->current.pos.x,
+                g_body->current.pos.y, g_body->current.pos.z, g_body->old.pos.x, g_body->old.pos.z, alink->current.pos.x, alink->current.pos.z);
+        }
+        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved != g_owner && s_frames > 30) {
             s_moved = g_owner;
             cXyz p;
             f32 yaw = -1.0f;
             if (std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
                 g_body->current.pos = g_body->old.pos = p;
+                alink->current.pos = alink->old.pos = p;
                 if (yaw >= 0.0f) g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
                 ::zm::dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+                s_traceFrames = 6;
+            }
+        }
+    }
+    if (const char* pv = std::getenv("ZM_DEV_PROBE"); pv) {  // dev: floor heights around a point (x,z,yTop)
+        static bool s_probed = false;
+        f32 px, pz, top;
+        if (!s_probed && std::sscanf(pv, "%f,%f,%f", &px, &pz, &top) == 3) {
+            s_probed = true;
+            for (int r = 100; r <= 700; r += 100) {
+                for (int k = 0; k < 16; k++) {
+                    const s16 ang = s16(k * 0x1000);
+                    cXyz at(px + r * cM_ssin(ang), top, pz + r * cM_scos(ang));
+                    dBgS_ObjGndChk gc;
+                    gc.SetPos(&at);
+                    const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
+                    if (gy > top - 900.0f) ::zm::dev("probe: ({:.0f}, {:.0f}) floor {:.0f}", at.x, at.z, gy);
+                }
             }
         }
     }
@@ -1027,8 +1062,10 @@ bool ww_body_execute(daAlink_c* alink) {
     static int s_lastProc = -1;
     if (int(g_body->mCurProc) != s_lastProc) {
         // dev: which moves he goes through (slopes / ledges)
-        ::zm::dev("WW Link proc {} -> {} at y {:.1f} wall type {} speedF {:.1f}", s_lastProc,
-            int(g_body->mCurProc), g_body->current.pos.y, int(g_body->mFrontWallType), g_body->speedF);
+        // (pos + facing in degrees: a ZM_DEV_POS lab spot is read off where he stops)
+        ::zm::dev("WW Link proc {} -> {} at y {:.1f} wall type {} speedF {:.1f} pos {:.0f},{:.0f},{:.0f},{:.0f}", s_lastProc,
+            int(g_body->mCurProc), g_body->current.pos.y, int(g_body->mFrontWallType), g_body->speedF, g_body->current.pos.x,
+            g_body->current.pos.y, g_body->current.pos.z, f32(u16(g_body->shape_angle.y)) / 182.044f);
         s_lastProc = int(g_body->mCurProc);
     }
     static int s_lastCut = 0;
@@ -1040,6 +1077,7 @@ bool ww_body_execute(daAlink_c* alink) {
         s_lastCut = int(g_body->m34C4);
     }
     guard_anim_rates();
+    ww_switch_hang_check(g_body);  // TP's jump-grab hang switches
     copy_pose(alink, g_body);
     ww_hookshot_to_tp(alink, g_body);  // TP's actors read TP Link's Clawshot state
     // TP's actors read the swing from TP Link's cut type (daPy_py_c::getCutType: signs split along it,
@@ -1127,6 +1165,20 @@ void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b) {
     const u32 m = fopAcM_GetParam(hs);
     alink->mItemMode = m < 4 ? kMode[m] : 0;
     alink->mHookshotTopPos = hs->current.pos;
+}
+
+// TP's jump-grab hang switches (Obj_SwHang types 0-2): grabbed when his hands come near the bar in
+// mid-air (TP: his body's collision touching it, d_a_alink.cpp -> procRoofSwitchHangInit; WW's
+// collision groups differ), within TP Link's reach (ww_hookhang.inc zm_switch_hang_near); and the bars
+// take his hookshot while he plays (zm_switch_hang_hookable).
+void ww_switch_hang_check(ww::daPy_lk_c* b) {
+    ::fopAcM_Search(ww::zm_switch_hang_hookable, nullptr);
+    if (ww::zm_switch_hang_let_go(b->mAcch.ChkGroundHit())) return;  // just let go of one: not until he lands
+    if (!b->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) || b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_SWITCH_HANG_e ||
+        b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_FLY_e || b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e) {
+        return;
+    }
+    if (fopAc_ac_c* sw = ww::zm_switch_hang_near(b->current.pos, b->old.pos, 70.0f)) b->procZmSwitchHang_init(sw);
 }
 
 // WW's draw places the hookshot's tip joint at the hookshot actor (tww d_a_player_main.cpp draw:

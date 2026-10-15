@@ -21,6 +21,7 @@
 #include "d/actor/d_a_demo_item.h"
 #include "d/actor/d_a_itembase.h"
 #include "d/actor/d_a_obj_movebox.h"
+#include "d/actor/d_a_obj_swhang.h"
 #include "d/d_attention.h"
 #include "d/d_bg_s_acch.h"
 #include "d/d_bg_s_lin_chk.h"
