@@ -191,7 +191,10 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     static cXyz s_eye, s_center;
     static f32 s_fovy;
     ww::daPy_lk_c* b = g_body;
-    if (!b || !ww_link_active() || b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e) {
+    // WW's subject camera mode 10 (style SX01) serves the bow and the hookshot (tww d_camera.cpp: BOW_AIM
+    // or HOOKSHOT_AIM status, not L-locked)
+    const bool hook = b && b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e;
+    if (!b || !ww_link_active() || (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook)) {
         s_frame = 0;
         return false;
     }
@@ -203,7 +206,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     // Wind Waker HD draws his hands and bow in first person (GameCube draws nothing of him there) and
     // frames them differently: its offset on top of GameCube's camera, moving eye and centre together
     // (items.json bow aim_cam_*: side = to his left, up, forward = along the aim)
-    const auto& row = ::ww::zm::sheets::kItems_bow;
+    const auto& row = hook ? ::ww::zm::sheets::kItems_hookshot : ::ww::zm::sheets::kItems_bow;
     f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up), forward = f32(row.aim_cam_forward);
     if (const char* v = std::getenv("ZM_DEV_AIMCAM")) std::sscanf(v, "%f,%f,%f", &side, &up, &forward);  // dev: framing sweeps
     // the aim's frame, as GameCube's rotation of the offset gives it: left from his yaw alone (facing
@@ -287,7 +290,11 @@ FpArm g_fpArms[2] = {
 };
 f32 g_fpBlend = 0.0f;
 bool g_fpOn = false;
-bool g_fpHideString = false;  // first person, bow not drawn: his string arm is not shown (HD)
+bool g_fpHideString = false;
+bool g_fpHook = false;                     // hookshot aim: his hookshot arm placed instead
+cXyz g_fpHookElbow(22.0f, 14.0f, 10.0f);   // its elbow from his hand: back along the aim, left, down (HD: the arm runs in from the bottom left)
+cXyz g_fpHookHand;                         // his hookshot hand last frame (WW's place)
+f32 g_fpHookBend = 0.0f;                   // how far from WW's elbow toward the in-line one: none - WW's own pose under the HD-framed camera (aim_cam) already comes in from the bottom left like HD's (user: bent/straightened arms looked wrong). Dev: ZM_DEV_FPHOOKBEND  // first person, bow not drawn: his string arm is not shown (HD)
 f32 g_fpBowRoll = -12.0f;  // degrees the bow hand turns about the view axis: HD's bow leans further left (overlay sweep)
 
 void fp_load_dev() {
@@ -301,6 +308,8 @@ void fp_load_dev() {
         }
     }
     if (const char* v = std::getenv("ZM_DEV_FPBOWROLL")) g_fpBowRoll = f32(std::atof(v));
+    if (const char* v = std::getenv("ZM_DEV_FPELBOWH")) std::sscanf(v, "%f,%f,%f", &g_fpHookElbow.x, &g_fpHookElbow.y, &g_fpHookElbow.z);
+    if (const char* v = std::getenv("ZM_DEV_FPHOOKBEND")) g_fpHookBend = f32(std::atof(v));
 }
 
 cXyz fp_cam_point(const cXyz& off) {  // (forward, left, down) from his first-person eye
@@ -371,7 +380,18 @@ void fp_upper(FpArm& a) {  // shoulder -> elbow
     MTXCopy(J3DSys::mCurrentMtx, a.origUpper);
     const Vec& t = fp_offset(a.fore);
     const cXyz natural = mtx_pos(a.origUpper) + mtx_dir(a.origUpper, t);
-    const cXyz target = fp_cam_point(a.elbow);
+    cXyz target;
+    if (g_fpHook) {
+        // straight wrist (user): forearm along the hookshot, i.e. back along the aim from his hand,
+        // a little below it (HD's arm runs from the bottom straight into the hookshot)
+        const cXyz down = g_fpEye - fp_cam_point(cXyz(0.0f, 0.0f, -1.0f));
+        const cXyz left = fp_cam_point(cXyz(0.0f, 1.0f, 0.0f)) - g_fpEye;
+        const cXyz aligned = g_fpHookHand - g_fpDir * g_fpHookElbow.x + left * g_fpHookElbow.y + down * g_fpHookElbow.z;
+        // only part of the way from WW's own elbow: a natural bend, not a straight pole (user)
+        target = natural + (aligned - natural) * g_fpHookBend;
+    } else {
+        target = fp_cam_point(a.elbow);
+    }
     fp_bone_to(a.origUpper, t, natural + (target - natural) * g_fpBlend, a.modUpper);
     fp_set(a.upper, a.modUpper);
 }
@@ -380,6 +400,7 @@ void fp_fore(FpArm& a) {  // elbow -> hand (where WW put it)
     fp_unmodified(a.origUpper, a.modUpper, a.origFore);
     const Vec& t = fp_offset(a.hand);
     const cXyz hand = mtx_pos(a.origFore) + mtx_dir(a.origFore, t);
+    if (g_fpHook) g_fpHookHand = hand;
     Mtx start;  // WW's forearm turn, from the moved elbow (where the stretched upper arm ends)
     MTXCopy(a.origFore, start);
     start[0][3] = J3DSys::mCurrentMtx[0][3];
@@ -413,10 +434,13 @@ int fp_cb(J3DJoint* node, int timing) {
     if (timing != 0) return 1;
     if (Arm == 0 && Part == 0) {  // first of his arm joints each calc: switch on/off, blend
         ww::daPy_lk_c* b = g_body;
-        const bool fp = b && g_bowCameraActive && b->checkPlayerNoDraw();
+        const bool fp = b && g_bowCameraActive && b->checkPlayerNoDraw() && b->checkBowItem(b->mEquipItem);
+        // hookshot aim: his hookshot arm (left: setDrawHandModel holds it in LHANDC) comes up from the
+        // bottom of the view as in HD (user), WW's pose brings it in from the left edge
+        g_fpHook = b && g_bowCameraActive && b->checkPlayerNoDraw() && b->mEquipItem == ww::dItemNo_HOOKSHOT_e;
         // drawn = drawing (reload) or holding (wait); undrawn aiming is the shoot animation held at its
         // end (tww d_a_player_bow.inc setBowReadyAnime), so the shoot animation counts as undrawn
-        const bool want = fp && b->checkBowReadyAnime();
+        const bool want = (fp && b->checkBowReadyAnime()) || g_fpHook;
         g_fpBlend = want ? std::min(g_fpBlend + 0.2f, 1.0f) : 0.0f;
         g_fpOn = g_fpBlend > 0.0f;
         // Undrawn (aim taken, after a shot, nocking the next arrow) HD shows no string arm; WW swings
@@ -437,9 +461,10 @@ int fp_cb(J3DJoint* node, int timing) {
         return 1;
     }
     if (!g_fpOn) return 1;
+    if (g_fpHook && Arm != 0) return 1;  // hookshot: only his hookshot arm is placed
     if (Part == 0) fp_upper(a);
     else if (Part == 1) fp_fore(a);
-    else fp_hand(a, Arm == 1);
+    else fp_hand(a, Arm == 1 && !g_fpHook);
     return 1;
 }
 }  // namespace
@@ -1010,6 +1035,16 @@ void ww_body_draw_effects() {
     ww_particles_queue(b->current.pos);
 }
 
+// WW's draw places the hookshot's tip joint at the hookshot actor (tww d_a_player_main.cpp draw:
+// setAnmMtx(HOOKSHOT_JNT_HSHOTTIP_e, getMtxTop())); his draw lists skipped it, so the tip stayed
+// in its bind pose, turned back into the barrel (spikes facing the camera in first person, user)
+void ww_hookshot_tip(ww::daPy_lk_c* b) {
+    if (b->mEquipItem != ww::dItemNo_HOOKSHOT_e || !b->mpEquipItemModel) return;
+    if (auto* hs = (ww::daHookshot_c*)b->mActorKeepEquip.getActor()) {
+        b->mpEquipItemModel->setAnmMtx(ww::HOOKSHOT_JNT_HSHOTTIP_e, hs->getMtxTop());
+    }
+}
+
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b) return 0;
@@ -1027,6 +1062,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     b->setDrawHandModel();
     ww::ww_face_frame(b);  // eyes, brows, mouth (WW draw()'s face part)
     add(b->mpHandsModel);
+    ww_hookshot_tip(b);
     if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);
     if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);
     if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw()) add(b->mpEquippedShieldModel);
@@ -1062,6 +1098,7 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, i
     // his first-person items as Wind Waker HD shows them: the bow, and the hookshot in his hand
     if (!b || max < 2 || !b->mpEquipItemModel || !(b->checkBowItem(b->mEquipItem) || b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) return 0;
     b->setDrawHandModel();
+    ww_hookshot_tip(b);
     update[0] = update[1] = false;
     effect[0] = effect[1] = false;
     out[0] = b->mpHandsModel;
