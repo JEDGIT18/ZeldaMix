@@ -12,15 +12,33 @@ void zm_bomb_register(fopAc_ac_c* bomb);  // below: his WW look
 // The bombs of the item on that button (TP keeps a count per selected item: its bomb bag)
 int zm_bomb_num(int btn) { return ::dComIfGp_getSelectItemNum(btn); }
 void zm_bomb_use(int btn) { ::dComIfGp_addSelectItemNum(btn, -1); }
-// His bombs alive: TP Link's count (TP's bomb takes itself off it when it goes: decrementBombCnt), at
-// most 3 at once as both games have it
-int zm_bombs_active() { return ::daAlink_getAlinkActorClass()->mActiveBombNum; }
+// His bombs alive: TP Link's counts (TP's bomb takes itself off them when it goes: decrementBombCnt /
+// decrementInsectBombCnt) - at most 3 bombs at once as both games have it, 2 bomblings as TP
+bool zm_bombs_full(int btn) {
+    const daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    if (::dComIfGp_getSelectItem(btn) == ::dItemNo_POKE_BOMB_e) return tp->field_0x2fcf >= 2;
+    return tp->mActiveBombNum >= 3;
+}
+
 
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
     MtxP r = link->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
     cXyz pos(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]), 0.5f * (l[2][3] + r[2][3]));  // TP: his hands
     const u8 tpItem = ::dComIfGp_getSelectItem(btn);
+    if (tpItem == ::dItemNo_POKE_BOMB_e) {
+        // a bombling: TP's own, on the ground at his feet as TP Link sets it down (procPickPut:
+        // createInsectBombPlayer(&current.pos)); taken in his hands it was let go in the air and blew
+        // up at once (no floor under it: daNbomb_c::procCarry -> procExplodeInit). Not his to hold.
+        cXyz feet = link->current.pos;
+        fopAc_ac_c* insect = ::dBomb_c::createInsectBombPlayer(&feet);
+        if (insect != NULL) {
+            ::daAlink_getAlinkActorClass()->field_0x2fcf++;  // TP: field_0x2fcf++ (live bomblings)
+            zm_bomb_use(btn);  // WW counts down only what he holds
+        }
+        ::zm::dev("bomb: TP bombling for button {} -> {}", btn, insect != NULL ? int(fopAcM_GetID(insect)) : -1);
+        return NULL;
+    }
     fopAc_ac_c* bomb = tpItem == ::dItemNo_WATER_BOMB_e ? ::dBomb_c::createWaterBombPlayer(&pos)
                                                         : ::dBomb_c::createNormalBombPlayer(&pos);
     if (bomb != NULL) {

@@ -275,6 +275,8 @@ RULES = [
      "(zm_bombs_active() >= 3 || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts */)", "bomb count check"),
     (r"\(mActivePlayerBombs >= 3 \|\| zm_bomb_num\(i_itemBtn\) == 0 /\* \[zeldamix\] \*/\)",
      "(zm_bombs_active() >= 3 || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts */)", "bomb count check (TP live bombs)"),
+    (r"\(zm_bombs_active\(\) >= 3 \|\| zm_bomb_num\(i_itemBtn\) == 0 /\* \[zeldamix\] TP's counts \*/\)",
+     "(zm_bombs_full(i_itemBtn) || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts (bomblings: 2) */)", "bomb count check (bomblings)"),
     (r"fopAcM_GetName\(grab_actor\) == fpcNm_BOMB_e\b",
      "fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */", "grab bomb is TP's"),
     # WW's execute restores his position from its own copy saved at the end of the last execute

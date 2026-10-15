@@ -3825,7 +3825,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     }
     if (mEquipItem != itemNo && itemNo != dItemNo_NONE_e) {
         if (itemNo == dItemNo_BOMB_BAG_e &&
-            (zm_bombs_active() >= 3 || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts */))
+            (zm_bombs_full(i_itemBtn) || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts (bomblings: 2) */))
         {
             seStartSystem(JA_SE_ITEM_TARGET_OUT);
             return false;
