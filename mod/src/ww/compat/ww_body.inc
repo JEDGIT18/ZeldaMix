@@ -484,6 +484,7 @@ void fp_arm_install(ww::daPy_lk_c* b) {
     g_fpBlend = 0.0f;
 }
 
+void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b);  // below
 ww::daPy_lk_c* ww_body() { return g_body; }
 
 void ww_body_destroy();
@@ -988,6 +989,7 @@ bool ww_body_execute(daAlink_c* alink) {
     }
     guard_anim_rates();
     copy_pose(alink, g_body);
+    ww_hookshot_to_tp(alink, g_body);  // TP's actors read TP Link's Clawshot state
     // TP's actors read the swing from TP Link's cut type (daPy_py_c::getCutType: signs split along it,
     // enemies pick their hit reaction); only TP's own sword code sets it (sheets/cut_types.json)
     alink->mCutType = ::daPy_py_c::CUT_TYPE_NONE;
@@ -1052,6 +1054,27 @@ void ww_body_draw_effects() {
         ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
     }
     ww_particles_queue(b->current.pos);
+}
+
+// TP's actors ask TP Link about his Clawshot (d_a_alink_hook.inc): getHookshotTopPos (the tip, which
+// a pulled actor follows), checkHookshotReturnMode / ShootReturnMode (from mItemMode). Only TP's own
+// Clawshot code sets those, so they're mirrored from his hookshot each frame (a Chu's core hooked by
+// it let go at once: d_a_e_sm.cpp E_SM_C_Hook, user). WW hookshot mode -> TP mItemMode: wait ->
+// none/ready, shot -> shoot (3), return -> return (6), pull (Link pulled to the target) -> fly (4).
+void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b) {
+    auto* hs = b->mEquipItem == ww::dItemNo_HOOKSHOT_e ? (ww::daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
+    if (!hs) {
+        if (alink->mEquipItem == ::dItemNo_HOOKSHOT_e) {
+            alink->mEquipItem = ::dItemNo_NONE_e;
+            alink->mItemMode = 0;
+        }
+        return;
+    }
+    alink->mEquipItem = ::dItemNo_HOOKSHOT_e;
+    static const s16 kMode[4] = {1, 3, 6, 4};  // Mode_Wait, Mode_Shot, Mode_Return, Mode_Pull
+    const u32 m = fopAcM_GetParam(hs);
+    alink->mItemMode = m < 4 ? kMode[m] : 0;
+    alink->mHookshotTopPos = hs->current.pos;
 }
 
 // WW's draw places the hookshot's tip joint at the hookshot actor (tww d_a_player_main.cpp draw:
