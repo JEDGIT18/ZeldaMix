@@ -234,6 +234,17 @@ RULES = [
     # to it do so by their own rule (Keese: health 1, minus 1 per clawshot hit). User: match TP.
     (r"(TP's Clawshot type \*/,\r?\n\s*/\* SrcObjAt  Atp     \*/ )0x01,",
      r"\g<1>0 /* [zeldamix] TP's Clawshot power */,", "TP hookshot power"),
+    # His hookshot hang (TP's Clawshot puzzles: hang on a wall target, aim, fire at the next; WW's
+    # hookshot drops him on arrival): a proc added to WW's table (ww/compat/ww_hookhang.inc), entered
+    # where WW's hookshot flight would drop him.
+    (r"(        daPyProc_DEMO_ICE_SLIP_e = 0xDA,)(\r?\n)(?!\s+daPyProc_ZM_HOOKSHOT_WALL_e)",
+     r"\1\2        daPyProc_ZM_HOOKSHOT_WALL_e = 0xDB, // [zeldamix] hookshot wall hang\2", "hookshot hang proc id"),
+    (r"(    /\* 0xDA \*/ \{&daPy_lk_c::dProcIceSlip,\s+ModeFlg_00000001 \| ModeFlg_00000400\},)(\r?\n)(?!\s+/\* 0xDB)",
+     r"\1\2    /* 0xDB */ {&daPy_lk_c::procZmHookshotWall,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot wall hang\2", "hookshot hang proc entry"),
+    (r"(    BOOL procHookshotFly\(\);)(\r?\n)(?!\s+BOOL procZmHookshotWall_init)",
+     r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)\2    BOOL procZmHookshotWall();\2", "hookshot hang decls"),
+    (r"(        if \(mAcch\.ChkGroundHit\(\)\) \{\r?\n            checkNextMode\(0\);\r?\n        \} else \{\r?\n            )procFall_init\(1, 0\.0f\);(\r?\n        \}\r?\n        voiceStart\(10\);)",
+     r"\1if (!procZmHookshotWall_init()) procFall_init(1, 0.0f); // [zeldamix] hang on TP's hookshot spots\2", "hookshot hang entry"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in

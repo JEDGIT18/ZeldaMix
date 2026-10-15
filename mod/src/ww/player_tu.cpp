@@ -39,6 +39,7 @@ namespace ww {
 #include "ww/compat/ww_hookshot.inc"  // his hookshot's chain draw (rebuilt)
 #define l_at_cps_src l_hookshot_at_cps_src  // one translation unit with the player's
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
+#include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
 #undef l_at_cps_src
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"

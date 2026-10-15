@@ -353,7 +353,7 @@ BOOL daPy_lk_c::procHookshotFly() {
         if (mAcch.ChkGroundHit()) {
             checkNextMode(0);
         } else {
-            procFall_init(1, 0.0f);
+            if (!procZmHookshotWall_init()) procFall_init(1, 0.0f); // [zeldamix] hang on TP's hookshot spots
         }
         voiceStart(10);
     } else {

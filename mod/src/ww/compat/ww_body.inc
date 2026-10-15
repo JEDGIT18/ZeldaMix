@@ -193,7 +193,9 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     ww::daPy_lk_c* b = g_body;
     // WW's subject camera mode 10 (style SX01) serves the bow and the hookshot (tww d_camera.cpp: BOW_AIM
     // or HOOKSHOT_AIM status, not L-locked)
-    const bool hook = b && b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e;
+    const bool hook = b && (b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
+                            (b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e &&
+                             ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)));  // aiming from his hang
     if (!b || !ww_link_active() || (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook)) {
         s_frame = 0;
         return false;
