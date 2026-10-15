@@ -33,6 +33,7 @@ f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 }  // namespace ww
 
 namespace zm {
+void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from);  // ww_body.inc
 
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo) {
     return fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, pos, roomNo, nullptr, nullptr, -1, nullptr, nullptr);
@@ -179,7 +180,10 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
         }
     }
     fopAc_ac_c* attacker = CcAtCheck::g_orig(enemy, info);
-    if (windShell) windShell->m_windAtCyl.SetAtAtp(0);
+    if (windShell) {
+        windShell->m_windAtCyl.SetAtAtp(0);
+        ww_boomerang_hit_mark(enemy, windShell->current.pos);  // the boomerang's hit spark
+    }
     if (retval) *static_cast<fopAc_ac_c**>(retval) = attacker;
     if (!enemy || !attacker || info->mAttackPower == 0) return;
     const f32 scale = ww::zm_shell_damage_scale(attacker);

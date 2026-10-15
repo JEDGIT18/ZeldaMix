@@ -1234,6 +1234,20 @@ bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot) {
     return g_body != nullptr && ww::zm_force_grab(g_body, actor, ignoreEvent, fromHookshot);
 }
 
+// His boomerang's hit spark (its capsule's WW hit mark: dCcG_AtHitMark_Unk1 -> ID_AK_JN_OK) for a hit
+// the gale's wind delivered (ww/tp_boomerang.cpp: the capsule's own hit comes during the enemy's
+// immunity after the wind's, so it shows none): at the enemy's eye, facing away from the boomerang
+void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from) {
+    if (!enemy) return;
+    cXyz pos = enemy->eyePos;
+    cXyz vec = pos - from;
+    if (cM3d_IsZero(VECMag(&vec))) vec.set(0.0f, -1.0f, 0.0f);
+    VECNormalize(&vec, &vec);
+    csXyz angle;
+    cM3d_CalcVecZAngle(vec, &angle);
+    ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, &pos, &angle);
+}
+
 // His bombs' WW look on TP's bomb actor (ww/tp_bomb.cpp hooks -> ww_bomb.inc)
 bool ww_bomb_is_his(fopAc_ac_c* bomb) { return ww::zm_bomb_is_his(bomb); }
 bool ww_bomb_is_his_ptr(const void* p) { return ww::zm_bomb_is_his_ptr(p); }
