@@ -219,7 +219,7 @@ void zm_bomb_arrow_step(HostedActor& h) {
 void zm_bomb_arrow_draw(HostedActor& h) {
     daArrow_c* a = (daArrow_c*)h.actor;
     if (a->mpModel == nullptr) return;
-    static f32 s_tip = 60.0f, s_scale = 0.15f;
+    static f32 s_tip = 60.0f, s_scale = 0.1875f;  // user: 25% bigger than 0.15
     static const bool s_read = [] {
         if (const char* v = std::getenv("ZM_DEV_BOMBARROW")) std::sscanf(v, "%f,%f", &s_tip, &s_scale);
         return true;
