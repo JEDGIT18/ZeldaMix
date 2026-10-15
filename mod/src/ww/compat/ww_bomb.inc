@@ -25,7 +25,8 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
                                                         : ::dBomb_c::createNormalBombPlayer(&pos);
     if (bomb != NULL) {
         ::daAlink_getAlinkActorClass()->mActiveBombNum++;  // TP: mActiveBombNum++
-        zm_bomb_register(bomb);  // his WW look (below)
+        // his WW look (below) on normal bombs; Water Bombs stay TP's own (user: Wind Waker has none)
+        if (tpItem != ::dItemNo_WATER_BOMB_e) zm_bomb_register(bomb);
     }
     ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}", tpItem == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
         int(tpItem), btn, bomb != NULL ? int(fopAcM_GetID(bomb)) : -1);
