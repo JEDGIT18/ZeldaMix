@@ -92,6 +92,9 @@ namespace ww {
 // (d_a_alink.cpp l_atCpsSrc 0x1B, d_a_arrow.cpp l_atCpsSrc 0x1B); all groups = TP's mask 0x1E (cCcD_ObjAt
 // GetGrp).
 constexpr u32 ZM_TP_AT_VS_OTHER = 0x18;
+// His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot_c0::m mMaxLength), which TP's Clawshot
+// spots are spaced for; WW's hookshot reached 1500 (tools/ww_port_patch.py)
+constexpr f32 ZM_HOOKSHOT_RANGE = 2000.0f;
 constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 
 class daPy_lk_c;

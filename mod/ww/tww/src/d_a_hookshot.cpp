@@ -129,9 +129,9 @@ BOOL daHookshot_c::procWait() {
     } else {
         mSightCps.OnAtNoTgHitInfSet();
         mObjSightCrossPos.set(
-            current.pos.x + cM_ssin(link->shape_angle.y) * 1500.0f * cM_scos(link->getBodyAngleX()),
-            current.pos.y - cM_ssin(link->getBodyAngleX()) * 1500.0f,
-            current.pos.z + cM_scos(link->shape_angle.y) * 1500.0f * cM_scos(link->getBodyAngleX())
+            current.pos.x + cM_ssin(link->shape_angle.y) * ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX()),
+            current.pos.y - cM_ssin(link->getBodyAngleX()) * ZM_HOOKSHOT_RANGE,
+            current.pos.z + cM_scos(link->shape_angle.y) * ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX())
         );
         mSightCps.SetStartEnd(current.pos, mObjSightCrossPos);
         mSightCps.SetR(5.0f);
@@ -183,7 +183,7 @@ BOOL daHookshot_c::procShot() {
         }
         fopAcM_SetParam(this, Mode_Return);
         mCurrProcFunc = &daHookshot_c::procReturn;
-    } else if (m2A3 || current.pos.abs(daPy_getPlayerLinkActorClass()->getHookshotRootPos()) >= 1500.0f) {
+    } else if (m2A3 || current.pos.abs(daPy_getPlayerLinkActorClass()->getHookshotRootPos()) >= ZM_HOOKSHOT_RANGE) {
         if (m2A3) {
             if (m2A6 == dPa_name::ID_IT_SN_LK_FKSHOT_SUNA00) {
                 dComIfGp_particle_setP1(m2A6, &current.pos);

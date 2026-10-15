@@ -1009,6 +1009,21 @@ bool ww_body_execute(daAlink_c* alink) {
             s_lastWall = key;
         }
     }
+    if (g_body->mEquipItem == ww::dItemNo_HOOKSHOT_e && ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)) {
+        // dev: what his hookshot sight's line hits (lock = it would stick there)
+        static int s_lastKey = -1;
+        ::dBgS& bg = ::dComIfG_Bgsp();
+        const fopAc_ac_c* hitAc = bg.GetActorPointer(g_body->mRopeLinChk);
+        const int hs = bg.ChkPolyHSStick(g_body->mRopeLinChk) ? 1 : 0;
+        dBgW_Base* bgw = bg.GetBgWBasePointer(g_body->mRopeLinChk);
+        const int pp = (bgw && bgw->ChkPushPullOk()) ? 1 : 0;
+        const int lock = g_body->mSightPacket.getLockFlg() ? 1 : 0;
+        const int key = (hitAc ? int(fopAcM_GetName(const_cast<fopAc_ac_c*>(hitAc))) : 0xFFFF) << 4 | hs << 2 | pp << 1 | lock;
+        if (key != s_lastKey) {
+            ::zm::dev("hook sight: hit actor {} hsStick {} pushPull {} lock {}", hitAc ? int(fopAcM_GetName(const_cast<fopAc_ac_c*>(hitAc))) : -1, hs, pp, lock);
+            s_lastKey = key;
+        }
+    }
     static int s_lastProc = -1;
     if (int(g_body->mCurProc) != s_lastProc) {
         // dev: which moves he goes through (slopes / ledges)

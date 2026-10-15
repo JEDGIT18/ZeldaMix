@@ -63,7 +63,7 @@ void daPy_lk_c::setHookshotSight() {
     );
     cXyz sp44;
     cXyz sp38;
-    sp38 = mHookshotRootPos + sp50 * 1500.0f;
+    sp38 = mHookshotRootPos + sp50 * ZM_HOOKSHOT_RANGE;
     sp44 = mHookshotRootPos - sp50 * 60.0f;
     mRopeLinChk.Set(&sp44, &sp38, this);
 

@@ -245,6 +245,12 @@ RULES = [
      r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)\2    BOOL procZmHookshotWall();\2", "hookshot hang decls"),
     (r"(        if \(mAcch\.ChkGroundHit\(\)\) \{\r?\n            checkNextMode\(0\);\r?\n        \} else \{\r?\n            )procFall_init\(1, 0\.0f\);(\r?\n        \}\r?\n        voiceStart\(10\);)",
      r"\1if (!procZmHookshotWall_init()) procFall_init(1, 0.0f); // [zeldamix] hang on TP's hookshot spots\2", "hookshot hang entry"),
+    # His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot mMaxLength 2000; WW's hookshot 1500).
+    # TP's Clawshot spots are spaced for it (Lakebed's ceiling handle ~1870 above the floor: out of reach).
+    (r"\* 1500\.0f \* cM_scos\(link->getBodyAngleX\(\)\)", "* ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX())", "hookshot range"),
+    (r"- cM_ssin\(link->getBodyAngleX\(\)\) \* 1500\.0f", "- cM_ssin(link->getBodyAngleX()) * ZM_HOOKSHOT_RANGE", "hookshot range"),
+    (r"getHookshotRootPos\(\)\) >= 1500\.0f", "getHookshotRootPos()) >= ZM_HOOKSHOT_RANGE", "hookshot range"),
+    (r"sp38 = mHookshotRootPos \+ sp50 \* 1500\.0f;", "sp38 = mHookshotRootPos + sp50 * ZM_HOOKSHOT_RANGE;", "hookshot sight range"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in
