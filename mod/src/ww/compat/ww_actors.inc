@@ -270,6 +270,12 @@ fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c*) {
 // caught before turning to the next target. Without it his boomerang turned away ~150 early and the
 // bomb rode off to the side (user: WW's boomerang missed its lock).
 namespace {
+// The gale's wind reaches an enemy a few frames before the boomerang does, and TP's enemies ignore hits
+// for 10 frames after one (d_a_e_oc.cpp damage_check: field_0x6cc): the wind's harmless stun (TP's Gale
+// Boomerang does no damage) took his boomerang's damage away (user: it did none). The wind's hit on one
+// of his locked targets carries his boomerang's damage instead, once per throw (tp_boomerang.cpp).
+fpc_ProcID s_boomWindLocked[BOOMERANG_LOCK_MAX] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+    fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
 int s_boomHoldFrames = 0;
 cXyz s_boomHoldPos;
 bool s_boomHoldStay = false;  // a reached target's hold: the full 10 frames (TP), not ended on arrival
@@ -288,12 +294,15 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
     }
     for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
         if ((void*)b->mLockActors[i] == (void*)touched) {
+            s_boomWindLocked[i] = fopAcM_GetID(touched);  // its wind hit does his boomerang's damage
             b->mLockActors[i] = NULL;
             b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
             if (i == current && !b->mIsReturning) {
+                // the full 10 frames, as TP (field_0x957 counts down; it circles the spot at speed 40):
+                // ended on arrival, its capsule never swept the enemy and the boomerang did no damage
                 s_boomHoldFrames = 10;
                 s_boomHoldPos = touched->eyePos;
-                s_boomHoldStay = false;
+                s_boomHoldStay = true;
                 ::zm::dev("boomerang: gale caught its target (proc name {}), on through ({:.0f}, {:.0f}, {:.0f})",
                     int(fopAcM_GetName(touched)), s_boomHoldPos.x, s_boomHoldPos.y, s_boomHoldPos.z);
             }
@@ -375,6 +384,28 @@ bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
 
 bool zm_boomerang_holding(daBoomerang_c* b) { return s_boomHoldFrames > 0 && !b->mIsReturning; }
 
+// TP's damage check of a wind hit on one of his locked targets (once): his boomerang's attack power
+bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp) {
+    HostedActor* h = zm_slot_of_shell(shell);
+    if (!h || h->name != fpcNm_BOOMERANG_e || !enemy) return false;
+    for (fpc_ProcID& id : s_boomWindLocked) {
+        if (id == fopAcM_GetID(enemy)) {
+            id = fpcM_ERROR_PROCESS_ID_e;
+            *atp = ((daBoomerang_c*)h->actor)->mCps.GetAtAtp();
+            return true;
+        }
+    }
+    return false;
+}
+
+// His boomerang's TP process while it is out (for TP-side hit checks)
+fopAc_ac_c* zm_boomerang_shell() {
+    for (HostedActor& h : g_hosted) {
+        if (h.actor && !h.deleting && h.name == fpcNm_BOOMERANG_e) return h.shell;
+    }
+    return nullptr;
+}
+
 // A target reached: while the gale carries something, TP's 10-frame hold there (procMove: field_0x957 =
 // 10, m_moveTargetPos = m_aimPos, speed 40); WW's boomerang turned away at once, and a carried bomb
 // orbiting it (up to 150 off) seldom touched the enemy (user: the bomb carry didn't always work)
@@ -411,6 +442,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
             if (s_lastMode == daBoomerang_c::Mode_Wait && mode != daBoomerang_c::Mode_Wait) {
                 ::zm::tp_boomerang_carry_reset(h->shell);
                 s_boomHoldFrames = 0;
+                for (fpc_ProcID& id : s_boomWindLocked) id = fpcM_ERROR_PROCESS_ID_e;
             }
             s_lastMode = mode;
             const bool hold = s_boomHoldFrames > 0 && !b->mIsReturning;

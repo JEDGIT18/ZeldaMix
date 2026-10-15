@@ -27,6 +27,8 @@ namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not his boomerang
 bool zm_shell_draw(fopAc_ac_c* shell);
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);  // ww_actors.inc
+bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);  // ww_actors.inc
+fopAc_ac_c* zm_boomerang_shell();                                     // ww_actors.inc
 f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 }  // namespace ww
 
@@ -167,7 +169,17 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     fopAc_ac_c* enemy = mods::arg<fopAc_ac_c*>(args, 0);
     dCcU_AtInfo* info = mods::arg<dCcU_AtInfo*>(args, 1);
     const s16 before = enemy ? enemy->health : 0;
+    // the gale's wind on one of his locked targets: his boomerang's damage (ww_actors.inc)
+    daBoomerang_c* windShell = nullptr;
+    if (fopAc_ac_c* shell = ww::zm_boomerang_shell(); shell && info && info->mpCollider == &static_cast<daBoomerang_c*>(shell)->m_windAtCyl) {
+        u8 atp = 0;
+        if (ww::zm_boomerang_wind_damage(shell, enemy, &atp) && atp != 0) {
+            windShell = static_cast<daBoomerang_c*>(shell);
+            windShell->m_windAtCyl.SetAtAtp(atp);
+        }
+    }
     fopAc_ac_c* attacker = CcAtCheck::g_orig(enemy, info);
+    if (windShell) windShell->m_windAtCyl.SetAtAtp(0);
     if (retval) *static_cast<fopAc_ac_c**>(retval) = attacker;
     if (!enemy || !attacker || info->mAttackPower == 0) return;
     const f32 scale = ww::zm_shell_damage_scale(attacker);
