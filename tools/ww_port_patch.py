@@ -261,6 +261,10 @@ RULES = [
      r"\1\2    /* 0xDE */ {&daPy_lk_c::procZmRoofHang,           ModeFlg_MIDAIR}, // [zeldamix] TP monkey bars\2", "monkey bars proc entry"),
     (r"(    BOOL procZmHookshotRoof\(\);)(\r?\n)(?!\s+BOOL procZmRoofHang_init)",
      r"\1\2    BOOL procZmRoofHang_init(const cXyz&); // [zeldamix] TP monkey bars (ww_hookhang.inc)\2    BOOL procZmRoofHang();\2", "monkey bars decls"),
+    # Up a vine wall into TP's monkey bars (TP changeClimbMoveProc: forward with monkey bars just above
+    # -> procClimbToRoof -> roof hang): checked before WW's climb up (ww_hookhang.inc).
+    (r"(    if \(mStickDistance > 0\.05f\) \{\r?\n        mDirection = getClimbDirectionFromAngle\(\);\r?\n        )if \(mDirection == DIR_FORWARD \|\| mDirection == DIR_BACKWARD\) \{",
+     r"\1if (mDirection == DIR_FORWARD && zm_climb_to_monkey_bars(this)) {\n            // [zeldamix] onto TP's monkey bars\n        } else if (mDirection == DIR_FORWARD || mDirection == DIR_BACKWARD) {", "climb onto monkey bars"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he

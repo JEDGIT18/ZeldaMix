@@ -99,6 +99,7 @@ constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 
 class daPy_lk_c;
 void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternion* quat);  // ww_body.inc
+bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars
 
 // WW's actor toon colours (tevStr mColorC0 shade / mColorK0 lit: the two ends of the toon ramp, set
 // by WW's kankyo per actor; tools/ww_port_patch.py points the player code's reads here). TP lights

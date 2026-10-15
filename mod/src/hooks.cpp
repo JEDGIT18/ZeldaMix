@@ -80,8 +80,12 @@ void dev_dump_actors() {
 
 // dev: ZM_DEV_HSSCAN=1 - the loaded rooms' clawshot surfaces (TP's targets are collision, not actors):
 // polygons the hookshot sticks to, by facing (ceiling / wall / floor), one line per 200-unit cell.
+// ZM_DEV_HSSCAN=2 lists climbable vine walls instead (TP checkClimbCode: wall code 1, upright), 3 TP's
+// monkey bars (GetMonkeyBarsCode).
 void dev_scan_hookshot_surfaces() {
     static const bool s_on = std::getenv("ZM_DEV_HSSCAN") != nullptr;
+    static const bool s_vines = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '2';
+    static const bool s_bars = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '3';
     if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
     dBgS& bg = dComIfG_Bgsp();
     int cells[3] = {0, 0, 0};
@@ -109,11 +113,17 @@ void dev_scan_hookshot_surfaces() {
         nBg++;
         nTri += triNum;
         for (int t = first; t < triNum; t++) {
-            if (!base->GetPolyHSStick(t)) continue;
-            nStick++;
             cBgS_PolyInfo pi;
             pi.SetActorInfo(i, elm.m_actor_ptr, fpcM_ERROR_PROCESS_ID_e);
             pi.SetPolyIndex(t);
+            if (s_vines) {
+                if (base->GetWallCode(pi) != 1 || std::fabs(base->GetTriPla(pi).mNormal.y) > 0.05f) continue;
+            } else if (s_bars) {
+                if (!base->GetMonkeyBarsCode(pi)) continue;
+            } else if (!base->GetPolyHSStick(t)) {
+                continue;
+            }
+            nStick++;
             const cM3dGPla pla = base->GetTriPla(pi);
             cXyz a, b, c;
             base->GetTriPnt(pi, &a, &b, &c);
@@ -136,7 +146,7 @@ void dev_scan_hookshot_surfaces() {
     ::zm::dev("hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
         dComIfGp_getStartStageName(), int(dComIfGp_roomControl_getStayNo()), cells[0], cells[1], cells[2], nBg, nTri, nStick);
     for (int k = 0; k < nCells; k++) {
-        if (s_cells[k].kind == 1) continue;  // walls: many (vines)
+        if (s_cells[k].kind == 1 && !s_vines) continue;  // walls: many (vines)
         ::zm::dev("hookshot surface {} cell ({}, {}, {}) {} tris", kKind[s_cells[k].kind], s_cells[k].x, s_cells[k].y, s_cells[k].z,
             s_cells[k].n);
     }

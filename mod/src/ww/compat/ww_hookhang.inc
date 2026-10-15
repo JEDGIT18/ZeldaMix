@@ -587,3 +587,23 @@ void zm_monkey_bars_tp_pos(fopAc_ac_c* alink, daPy_lk_c* b) {
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_ROOF_HANG_e) return;
     alink->current.pos.y = alink->old.pos.y = s_barRoofY - 214.0f;
 }
+
+// Up a vine wall into the monkey bars (TP changeClimbMoveProc: climbing up with monkey bars within 110
+// above his head, checked 15 out from the wall -> procClimbToRoof: ROOF_UP turns him away from the
+// wall, then the bars 95 out start the roof hang). WW has no climb-to-ceiling animation: he turns and
+// takes the bars straight away.
+bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
+    const s16 yaw = b->shape_angle.y;  // facing the wall
+    cXyz p(b->current.pos.x - cM_ssin(yaw) * 15.0f, b->mHeadTopPos.y, b->current.pos.z - cM_scos(yaw) * 15.0f);
+    ::dBgS_LinkRoofChk rc;
+    rc.SetPos(p);
+    const f32 roofY = ::dComIfG_Bgsp().RoofChk(&rc);
+    if (!(roofY < p.y + 110.0f && ::dComIfG_Bgsp().GetMonkeyBarsCode(rc))) return false;
+    cXyz out(b->current.pos.x - cM_ssin(yaw) * 95.0f, roofY - 30.0f, b->current.pos.z - cM_scos(yaw) * 95.0f);
+    f32 barY;
+    if (!zm_monkey_bars_at(out, &barY)) return false;
+    b->shape_angle.y = s16(yaw + 0x8000);
+    b->current.angle.y = b->shape_angle.y;
+    ::zm::dev("monkey bars: from the vine wall (roof {:.0f})", barY);
+    return b->procZmRoofHang_init(cXyz(out.x, barY, out.z)) != FALSE;
+}
