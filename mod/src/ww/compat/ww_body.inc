@@ -792,6 +792,25 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         cXyz rp(link->current.pos.x + 400.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + 20.0f,
             link->current.pos.z + 400.0f * cM_scos(link->shape_angle.y));
         ::fopAcM_createItem(&rp, ::dItemNo_GREEN_RUPEE_e, -1, room, nullptr, nullptr, 0);
+        // and enemies TP's Clawshot reacts to: a Keese (pulled to him) and a Deku Baba, to his right
+        // (spawn values from the Forest Temple, as the gale gallery); add ZM_DEV_BOKOBLIN=3 for a Bokoblin
+        struct Foe {
+            const char* what;
+            s16 proc;
+            u32 param;
+            f32 up;
+            s16 yawOff;
+        };
+        static const Foe kFoes[] = {{"Keese", fpcNm_E_BA_e, 0xFFFFF401, 250.0f, -0x2000},
+                                    {"Deku Baba", fpcNm_E_DB_e, 0xD4F1FFFF, 0.0f, -0x3000}};
+        for (const Foe& f : kFoes) {
+            const s16 yaw = s16(link->shape_angle.y + f.yawOff);
+            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw), link->current.pos.y + f.up,
+                link->current.pos.z + 600.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(f.proc, f.param, &pos, room, &ang, nullptr, -1);
+            ::zm::dev("lab: clawshot {} spawned (proc id {})", f.what, int(id));
+        }
     }
     // ZM_DEV_ARCHERY=1: TP's arrow targets in an arc 800 units in front of him (with ZM_DEV_ITEM=bow):
     // the practice target (Obj_BouMato: arrows stick, it finds them through TP's arrow getHitAcID),

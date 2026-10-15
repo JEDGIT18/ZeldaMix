@@ -230,6 +230,10 @@ RULES = [
     (r"daHookshot_c\* i_this = \(daHookshot_c\*\)hookshot_actor;",
      "daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link\n    if (!i_this) return;",
      "hookshot hit owner"),
+    # and with TP's Clawshot power: 0 (d_a_alink_hook.inc SetAtAtp(0)): it stuns; TP's enemies that die
+    # to it do so by their own rule (Keese: health 1, minus 1 per clawshot hit). User: match TP.
+    (r"(TP's Clawshot type \*/,\r?\n\s*/\* SrcObjAt  Atp     \*/ )0x01,",
+     r"\g<1>0 /* [zeldamix] TP's Clawshot power */,", "TP hookshot power"),
     # His arrows hit as TP's arrows: TP's arrow attack type (WW's normal arrow is 1 << 14, TP's 1 << 13)
     (r"(?<![:\w])AT_TYPE_NORMAL_ARROW\b", "::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */", "TP arrow attack type"),
     # TP's collision passes the collider's owner to hit callbacks: TP's arrow process his arrow runs in

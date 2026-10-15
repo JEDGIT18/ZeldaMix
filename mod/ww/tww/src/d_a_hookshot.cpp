@@ -443,7 +443,7 @@ static dCcD_SrcCps l_at_cps_src = {
     {
         /* Flags             */ 0,
         /* SrcObjAt  Type    */ ::AT_TYPE_HOOKSHOT /* [zeldamix] TP's Clawshot type */,
-        /* SrcObjAt  Atp     */ 0x01,
+        /* SrcObjAt  Atp     */ 0 /* [zeldamix] TP's Clawshot power */,
         /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
