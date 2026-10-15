@@ -122,6 +122,12 @@ inline JPABaseEmitter* dComIfGp_particle_setToon(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
     return ww_particle_trace(particleID, pc ? pc->setToon(ZM_PA_ARGS) : NULL);
 }
+// tww dComIfGp_particle_setBombSmoke: the bomb's smoke clouds, WW's bomb-smoke callback (d_particle.cpp)
+inline JPABaseEmitter* dComIfGp_particle_setBombSmoke(u16 particleID, const cXyz* pos, const csXyz* angle = NULL,
+                                                      const cXyz* scale = NULL, u8 alpha = 0xFF) {
+    dPa_control_c* pc = ww_particle_control();
+    return ww_particle_trace(particleID, pc ? pc->setBombSmoke(particleID, pos, angle, scale, alpha) : NULL);
+}
 inline JPABaseEmitter* dComIfGp_particle_setToonP1(ZM_PA_PARAMS) {
     dPa_control_c* pc = ww_particle_control();
     return ww_particle_trace(particleID, pc ? pc->setToonP1(ZM_PA_ARGS) : NULL);

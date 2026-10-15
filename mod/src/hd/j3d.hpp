@@ -50,6 +50,7 @@ struct Material {
     std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};  // Effect: C0, C1, material color
     int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
     bool glow = false;  // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
+    bool addC1 = false;  // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts black
     std::vector<std::array<float, 5>> texMtx;  // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV (Maya convention)
 };
 

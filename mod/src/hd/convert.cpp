@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstring>
 #include <filesystem>
+#include <set>
 #include <map>
 
 namespace hd {
@@ -21,7 +22,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 37;  // v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 38;  // v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -225,10 +226,23 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         return rampIndex;
     };
 
+    // materials HD colours through tev_color1 animations (the bomb's fuse flash: Bom1): their toon
+    // material adds C1, where the brk lands (TP's lighting owns C0/K0)
+    std::set<std::string> animatedC1;
+    for (const bfres::File* f : {&src.lkanm, &src.link}) {
+        for (const auto& an : f->shader_param_anim_names()) {
+            for (const auto& am : f->shader_param_anim(an).materials) {
+                for (const auto& prm : am.params) {
+                    if (prm.name == "tev_color1") animatedC1.insert(am.material);
+                }
+            }
+        }
+    }
     std::vector<int> materialOf;
     for (const auto& mat : m.materials) {
         j3d::Material jm;
         jm.name = mat.name;
+        jm.addC1 = animatedC1.count(mat.name) != 0;
         const std::string a0 = mat.textures.empty() ? std::string() : mat.textures[0];
         if (starts_with(mat.name, "eye")) {
             jm.kind = j3d::MatKind::EyeMask;

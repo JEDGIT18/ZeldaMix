@@ -137,6 +137,38 @@
       "kind": "replace",
       "attaches": "TP actors that put themselves in Link's hands (Helmasaur helmet pulled off by the hookshot, hookshot bomb): WW Link catches them with WW's grab procs (hold, throw, put down); TP's own code for TP Link",
       "status": "built"
+    },
+    {
+      "id": "nbomb_draw",
+      "host_file": "src/d/actor/d_a_nbomb.cpp",
+      "host_function": "daNbomb_Draw (static, method table)",
+      "kind": "replace",
+      "attaches": "draws WW's HD bomb (WW fuse colour, TP's shadow) for the bombs WW Link pulled out; TP's own draw otherwise",
+      "status": "built"
+    },
+    {
+      "id": "nbomb_delete",
+      "host_file": "src/d/actor/d_a_nbomb.cpp",
+      "host_function": "daNbomb_Delete (static, method table)",
+      "kind": "replace",
+      "attaches": "frees his bomb's WW model and fuse effects",
+      "status": "built"
+    },
+    {
+      "id": "nbomb_effect",
+      "host_file": "src/d/actor/d_a_nbomb.cpp",
+      "host_function": "daNbomb_c::setEffect",
+      "kind": "replace",
+      "attaches": "his (non-water) bombs: WW's fuse sparks and smoke at the fuse instead of TP's",
+      "status": "built"
+    },
+    {
+      "id": "nbomb_explode",
+      "host_file": "src/d/actor/d_a_nbomb.cpp",
+      "host_function": "daNbomb_c::procExplodeInit",
+      "kind": "replace",
+      "attaches": "his bombs above water: TP's explosion logic (blast, light, wind, rumble) with WW's explosion particles and sound; TP's own otherwise",
+      "status": "built"
     }
   ]
 }

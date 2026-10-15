@@ -689,6 +689,12 @@ MatDesc describe(const Material& mat) {
         };
         d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0C, 0x1C}};
         d.k1 = {140, 140, 150, 255};  // shadow band level (tuned in game, sheets/character.json)
+        if (mat.addC1) {  // + C1: where HD's tev_color1 animation lands (the bomb's red fuse flash)
+            d.orders.push_back({0xFF, 0xFF, 0xFF});
+            d.stages.push_back(stage({CC_C1, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}));
+            d.ksel.push_back({0x00, 0x00});
+            d.c1 = {0, 0, 0, 255};
+        }
         if (mat.kind == MatKind::ToonCutout) {
             d.alphaComp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};  // GEQUAL 128 AND ALWAYS
             d.zCompLoc = 0;

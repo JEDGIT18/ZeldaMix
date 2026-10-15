@@ -7,6 +7,8 @@
 // put it in his hands; port rules create TP's player bomb there instead, as TP Link does
 // (d_a_alink.cpp: createNormalBombPlayer / createWaterBombPlayer at his hands, then his grab).
 
+void zm_bomb_register(fopAc_ac_c* bomb);  // below: his WW look
+
 // The bombs of the item on that button (TP keeps a count per selected item: its bomb bag)
 int zm_bomb_num(int btn) { return ::dComIfGp_getSelectItemNum(btn); }
 void zm_bomb_use(int btn) { ::dComIfGp_addSelectItemNum(btn, -1); }
@@ -21,8 +23,140 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     const u8 tpItem = ::dComIfGp_getSelectItem(btn);
     fopAc_ac_c* bomb = tpItem == ::dItemNo_WATER_BOMB_e ? ::dBomb_c::createWaterBombPlayer(&pos)
                                                         : ::dBomb_c::createNormalBombPlayer(&pos);
-    if (bomb != NULL) ::daAlink_getAlinkActorClass()->mActiveBombNum++;  // TP: mActiveBombNum++
+    if (bomb != NULL) {
+        ::daAlink_getAlinkActorClass()->mActiveBombNum++;  // TP: mActiveBombNum++
+        zm_bomb_register(bomb);  // his WW look (below)
+    }
     ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}", tpItem == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
         int(tpItem), btn, bomb != NULL ? int(fopAcM_GetID(bomb)) : -1);
     return bomb;
+}
+
+// ---- his bombs' WW look (TP's bomb draws and spawns its effects through hooks: ww/tp_bomb.cpp) ----
+// Each bomb he pulls out gets a WW HD bomb model (Link archive bomb.bdl, converted from Wind Waker
+// HD) in its own solid heap, drawn where TP's bomb is (TP's bomb rolls its model matrix: kept) with
+// WW's fuse colour (the player's bomb brk, at WW's frame: the last frames before the explosion), WW's
+// fuse sparks and smoke (tww setFuseEffect) at its fuse, and WW's explosion (tww eff_explode_normal).
+namespace {
+struct ZmBomb {
+    fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
+    JKRSolidHeap* heap = nullptr;
+    J3DModel* model = nullptr;
+    JPABaseEmitter* sparks = nullptr;
+    JPABaseEmitter* smoke = nullptr;
+    cXyz fusePos;
+};
+ZmBomb s_zmBombs[4];
+
+ZmBomb* zm_bomb_of(fpc_ProcID id) {
+    for (ZmBomb& b : s_zmBombs) {
+        if (b.id == id && id != fpcM_ERROR_PROCESS_ID_e) return &b;
+    }
+    return nullptr;
+}
+
+void zm_bomb_stop_fuse(ZmBomb& b) {
+    if (b.sparks) b.sparks->becomeInvalidEmitter();
+    if (b.smoke) b.smoke->becomeInvalidEmitter();
+    b.sparks = b.smoke = nullptr;
+}
+}  // namespace
+
+void zm_bomb_register(fopAc_ac_c* bomb) {
+    ZmBomb* slot = nullptr;
+    for (ZmBomb& b : s_zmBombs) {
+        if (b.id == fpcM_ERROR_PROCESS_ID_e) {
+            slot = &b;
+            break;
+        }
+    }
+    if (slot == nullptr) return;  // more than TP's 3 live bombs: TP's look
+    J3DModelData* data = (J3DModelData*)dComIfG_getObjectRes(l_arcName, dRes_INDEX_LINK_BDL_BOMB_e);
+    if (data == nullptr) return;
+    // WW's fuse colour on this model data (tww entryBrk: the player's bomb brk on its bomb model)
+    if (J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk()) {
+        brk->searchUpdateMaterialID(data);
+        data->entryTevRegAnimator(brk);
+    }
+    JKRSolidHeap* heap = mDoExt_createSolidHeapFromGameToCurrent(0x4000, 0x20);
+    if (heap == nullptr) return;
+    J3DModel* model = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);
+    mDoExt_restoreCurrentHeap();
+    mDoExt_adjustSolidHeap(heap);
+    if (model == nullptr) {
+        mDoExt_destroySolidHeap(heap);
+        return;
+    }
+    slot->id = fopAcM_GetID(bomb);
+    slot->heap = heap;
+    slot->model = model;
+    slot->sparks = slot->smoke = nullptr;
+    slot->fusePos = bomb->current.pos;
+}
+
+bool zm_bomb_is_his(fopAc_ac_c* bomb) { return zm_bomb_of(fopAcM_GetID(bomb)) != nullptr; }
+
+// His bomb's model in TP's bomb's place, WW's fuse colour: tww draw_norm (brk frame = end - rest + 2;
+// TP's fuse counts the same way, frames left)
+void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
+    ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+    if (b == nullptr || b->model == nullptr) return;
+    static const f32 s_drop = [] {
+        const char* v = std::getenv("ZM_DEV_BOMB_DROP");  // dev: model origin vs TP's bomb centre
+        return v ? f32(std::atof(v)) : 0.0f;
+    }();
+    mDoMtx_stack_c::copy(tpBaseMtx);
+    mDoMtx_stack_c::transM(0.0f, -s_drop, 0.0f);
+    b->model->setBaseTRMtx(mDoMtx_stack_c::get());
+    J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk();
+    if (brk != NULL) {
+        const s16 end = brk->getFrameMax();
+        f32 frame = f32(end - framesLeft + 2);
+        if (frame < 0.0f) frame = 0.0f;
+        else if (frame >= end) frame = end - 0.001f;
+        brk->setFrame(frame);
+    }
+    b->model->calcMaterial();  // the brk into this model's materials (WW: mDoExt_modelUpdateDL)
+    ::zm::ww_draw_hd_item(b->model);
+    // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's matrix)
+    static const cXyz fuse_offset(0.0f, 60.0f, 5.0f);
+    mDoMtx_stack_c::multVec(&fuse_offset, &b->fusePos);
+}
+
+// TP's fuse effect -> WW's (tww setFuseEffect: sparks + toon smoke at the fuse), kept at the fuse
+void zm_bomb_fuse(fopAc_ac_c* bomb) {
+    ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+    if (b == nullptr) return;
+    if (b->sparks == nullptr) b->sparks = dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BM_HIBANA, &b->fusePos);
+    if (b->smoke == nullptr) b->smoke = dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BM_SMOKE, &b->fusePos, NULL, NULL, 0xDC);
+    if (b->sparks) b->sparks->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
+    if (b->smoke) b->smoke->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
+}
+
+// TP's explosion effects -> WW's (tww eff_explode_normal, facing the camera as eff_explode)
+void zm_bomb_explode(fopAc_ac_c* bomb) {
+    ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+    if (b == nullptr) return;
+    zm_bomb_stop_fuse(*b);
+    camera_process_class* cam = dComIfGp_getCamera(0);
+    csXyz rot(0, 0, 0);
+    if (cam != NULL) {
+        rot.x = -fopCamM_GetAngleX(cam);
+        rot.y = fopCamM_GetAngleY(cam) + 0x8000;
+    }
+    const cXyz pos = bomb->current.pos;
+    dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BMEX_SENKO, &pos, &rot);
+    dComIfGp_particle_setBombSmoke(dPa_name::ID_IT_JT_BMEX_SMOKE01, &pos);
+    dComIfGp_particle_setBombSmoke(dPa_name::ID_IT_JT_BMEX_SMOKE02, &pos);
+    dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BMEX_HAHEN, &pos);
+    ::zm::dev("bomb: WW explosion at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y, pos.z);
+}
+
+// TP's bomb goes: its model and heap too
+void zm_bomb_forget(fopAc_ac_c* bomb) {
+    ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+    if (b == nullptr) return;
+    zm_bomb_stop_fuse(*b);
+    if (b->heap) mDoExt_destroySolidHeap(b->heap);
+    *b = ZmBomb();
 }

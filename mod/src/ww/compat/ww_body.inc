@@ -1205,6 +1205,13 @@ bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot) {
     return g_body != nullptr && ww::zm_force_grab(g_body, actor, ignoreEvent, fromHookshot);
 }
 
+// His bombs' WW look on TP's bomb actor (ww/tp_bomb.cpp hooks -> ww_bomb.inc)
+bool ww_bomb_is_his(fopAc_ac_c* bomb) { return ww::zm_bomb_is_his(bomb); }
+void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) { ww::zm_bomb_draw(bomb, tpBaseMtx, framesLeft); }
+void ww_bomb_fuse(fopAc_ac_c* bomb) { ww::zm_bomb_fuse(bomb); }
+void ww_bomb_explode(fopAc_ac_c* bomb) { ww::zm_bomb_explode(bomb); }
+void ww_bomb_forget(fopAc_ac_c* bomb) { ww::zm_bomb_forget(bomb); }
+
 J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
 
 // The models WW's daPy_lk_c::draw draws besides cl, with its conditions (the eye/brow handling is
