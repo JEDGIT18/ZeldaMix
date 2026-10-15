@@ -274,6 +274,9 @@ constexpr f32 kRoofTurn = 1024.0f;
 constexpr f32 kRoofRise = 5.0f;
 constexpr f32 kRoofDescend = 13.0f;
 constexpr f32 kRoofMaxLength = 2000.0f;
+// the highest he hangs: a short chain under the hook (user: right under it his head was in the
+// ceiling - vine ceilings hang their drawn leaves ~50 below their collision)
+constexpr f32 kRoofMinLower = 50.0f;
 
 namespace {
 cXyz s_roofHook;          // the hook point
@@ -327,7 +330,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
     current.angle.y = shape_angle.y;
     setSingleMoveAnime(ANM_ROPECATCH, 1.0f, 0.0f, -1, 5.0f);
     s_roofCaught = false;
-    s_roofLower = 0.0f;
+    s_roofLower = kRoofMinLower;  // on a short chain, clear of what hangs below the ceiling
     s_hangAim = false;
     m355E = 0;
     s_swTarget = current.pos;
@@ -384,8 +387,8 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                 shape_angle.y -= s16(kRoofTurn * mStickDistance * mStickDistance);
             }
             current.angle.y = shape_angle.y;
-            if (dir == DIR_FORWARD && s_roofLower > 0.0f) {  // wound up: the chain winding in (WW's return sounds)
-                s_roofLower = std::max(0.0f, s_roofLower - kRoofRise * mStickDistance);
+            if (dir == DIR_FORWARD && s_roofLower > kRoofMinLower) {  // wound up: the chain winding in (WW's return sounds)
+                s_roofLower = std::max(kRoofMinLower, s_roofLower - kRoofRise * mStickDistance);
                 seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
                 seStartOnlyReverb(JA_SE_LK_HS_WIND_UP);
             } else if (dir == DIR_BACKWARD && s_roofLower < kRoofMaxLength - s_drop) {  // let down: the chain paying out
