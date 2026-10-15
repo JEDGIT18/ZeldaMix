@@ -51,9 +51,11 @@ void zm_grab_execute(daPy_lk_c* link) {
 }
 
 // WW's lift (A at an actor that offers carrying) is for TP actors whose carried state is theirs alone:
-// TP's pots, barrels and bombs also ask TP Link's grab (getGrabActorID), which isn't his.
+// TP's pots and barrels also ask TP Link's grab (getGrabActorID), which isn't his. TP's bombs (his own
+// on the ground, Bomb Flower bombs) go by their carry status (daNbomb_c::procCarry / procFlowerWait),
+// as both games let Link lift a bomb from the ground.
 bool zm_ww_liftable(fopAc_ac_c* actor) {
-    return actor != NULL && fopAcM_GetName(actor) == ::fpcNm_E_MM_MT_e;
+    return actor != NULL && (fopAcM_GetName(actor) == ::fpcNm_E_MM_MT_e || fopAcM_GetName(actor) == ::fpcNm_NBOMB_e);
 }
 
 // TP takes Link over (events, handoffs): WW's grab code stops, so he lets go of what he holds.

@@ -841,6 +841,35 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
                 pos.x, pos.y, pos.z);
         }
     }
+    // ZM_DEV_BOMBGALLERY=1: TP objects bombs act on, in an arc 500 units in front of him (with
+    // ZM_DEV_ITEM=bombs[,bomblings]; add ZM_DEV_BOKOBLIN=3 for a passive Bokoblin): a large and a small
+    // stone (d_a_obj_stone: type in bits 0-3, broken by AT_TYPE_BOMB), a breakable barrel, a sign and
+    // a Bomb Flower (grows a TP flower bomb he can lift and throw).
+    if (const char* bv = std::getenv("ZM_DEV_BOMBGALLERY"); bv && *bv == '1') {
+        struct BombObj {
+            const char* what;
+            s16 proc;
+            u32 param;
+        };
+        static const BombObj kObjs[] = {
+            {"large stone", fpcNm_Obj_Stone_e, 0xFFFFFF01},
+            {"small stone", fpcNm_Obj_Stone_e, 0xFFFFFF00},
+            {"barrel", fpcNm_Obj_HBarrel_e, 0xFFFFFFFF},
+            {"sign", fpcNm_OBJ_KANBAN2_e, 0xF003FFFF},
+            {"bomb flower", fpcNm_Obj_Bombf_e, 0x00000000},
+        };
+        const int room = fopAcM_GetRoomNo(link);
+        const int n = int(std::size(kObjs));
+        for (int i = 0; i < n; i++) {
+            const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x0E00);  // ~20 degrees apart
+            const f32 dist = kObjs[i].proc == fpcNm_Obj_Bombf_e ? 250.0f : 500.0f;
+            cXyz pos(link->current.pos.x + dist * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + dist * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos, room, &ang, nullptr, -1);
+            ::zm::dev("lab: bomb gallery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", kObjs[i].what, int(id), pos.x,
+                pos.y, pos.z);
+        }
+    }
     // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with ZM_DEV_ITEM=hookshot): two
     // hookshot targets (Obj_HsTarget, the Lakebed/City wall targets: their collision is hookshot-stick
     // BG), one low 500 ahead, one high 900 ahead, and a green rupee 400 ahead to pull back.
