@@ -442,6 +442,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xDB */ {&daPy_lk_c::procZmHookshotWall,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot wall hang
     /* 0xDC */ {&daPy_lk_c::procZmSwitchHang,         ModeFlg_MIDAIR}, // [zeldamix] TP hang switch
     /* 0xDD */ {&daPy_lk_c::procZmHookshotRoof,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot ceiling hang
+    /* 0xDE */ {&daPy_lk_c::procZmRoofHang,           ModeFlg_MIDAIR}, // [zeldamix] TP monkey bars
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

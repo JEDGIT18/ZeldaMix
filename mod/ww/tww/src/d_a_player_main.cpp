@@ -11379,7 +11379,7 @@ BOOL daPy_lk_c::execute() {
     mOldSpeed = speed;
     cXyz sp8 = current.pos;
     mAcch.ClrGroundHit();
-    if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling
+    if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e && mCurProc != daPyProc_ZM_ROOF_HANG_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling
     setWaterY();
     autoGroundHit();
     checkLavaFace(&oldPos, dBgS_Attr_NORMAL_e);

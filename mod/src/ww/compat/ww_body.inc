@@ -1145,6 +1145,7 @@ bool ww_body_execute(daAlink_c* alink) {
     guard_anim_rates();
     ww_switch_hang_check(g_body);  // TP's jump-grab hang switches
     copy_pose(alink, g_body);
+    ww::zm_monkey_bars_tp_pos(alink, g_body);  // on TP's monkey bars: TP's Link where TP keeps it
     ww_hookshot_to_tp(alink, g_body);  // TP's actors read TP Link's Clawshot state
     // TP's actors read the swing from TP Link's cut type (daPy_py_c::getCutType: signs split along it,
     // enemies pick their hit reaction); only TP's own sword code sets it (sheets/cut_types.json)

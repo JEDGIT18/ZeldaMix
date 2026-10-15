@@ -253,6 +253,14 @@ RULES = [
      r"\1\2    /* 0xDD */ {&daPy_lk_c::procZmHookshotRoof,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot ceiling hang\2", "hookshot roof proc entry"),
     (r"(    BOOL procZmSwitchHang\(\);)(\r?\n)(?!\s+BOOL procZmHookshotRoof_init)",
      r"\1\2    BOOL procZmHookshotRoof_init(); // [zeldamix] hookshot ceiling hang (ww_hookhang.inc)\2    BOOL procZmHookshotRoof();\2", "hookshot roof decls"),
+    # TP's monkey bars (vine ceilings, GetMonkeyBarsCode: TP's roof hang procs 0x86-0x8A): user chose
+    # climbing them with WW's poses (ww_hookhang.inc procZmRoofHang).
+    (r"(        daPyProc_ZM_HOOKSHOT_ROOF_e = 0xDD, // \[zeldamix\] hookshot ceiling hang)(\r?\n)(?!\s+daPyProc_ZM_ROOF_HANG_e)",
+     r"\1\2        daPyProc_ZM_ROOF_HANG_e = 0xDE, // [zeldamix] TP monkey bars\2", "monkey bars proc id"),
+    (r"(    /\* 0xDD \*/ \{&daPy_lk_c::procZmHookshotRoof,\s+ModeFlg_MIDAIR \| ModeFlg_HOOKSHOT\}, // \[zeldamix\] hookshot ceiling hang)(\r?\n)(?!\s+/\* 0xDE)",
+     r"\1\2    /* 0xDE */ {&daPy_lk_c::procZmRoofHang,           ModeFlg_MIDAIR}, // [zeldamix] TP monkey bars\2", "monkey bars proc entry"),
+    (r"(    BOOL procZmHookshotRoof\(\);)(\r?\n)(?!\s+BOOL procZmRoofHang_init)",
+     r"\1\2    BOOL procZmRoofHang_init(const cXyz&); // [zeldamix] TP monkey bars (ww_hookhang.inc)\2    BOOL procZmRoofHang();\2", "monkey bars decls"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he
@@ -264,6 +272,8 @@ RULES = [
     # put him there (user: teleported through the ceiling).
     (r"(    mAcch\.ClrGroundHit\(\);\r?\n)    mAcch\.CrrPos\(\*dComIfG_Bgsp\(\)\);(\r?\n    setWaterY\(\);\r?\n    autoGroundHit\(\);)",
      r"\1    if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling\2", "no acch in roof hang"),
+    (r"if \(mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e\) mAcch\.CrrPos",
+     "if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e && mCurProc != daPyProc_ZM_ROOF_HANG_e) mAcch.CrrPos", "no acch on monkey bars"),
     # His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot mMaxLength 2000; WW's hookshot 1500).
     # TP's Clawshot spots are spaced for it (Lakebed's ceiling handle ~1870 above the floor: out of reach).
     (r"\* 1500\.0f \* cM_scos\(link->getBodyAngleX\(\)\)", "* ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX())", "hookshot range"),

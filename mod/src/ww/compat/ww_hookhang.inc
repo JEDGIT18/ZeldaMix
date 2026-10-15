@@ -10,6 +10,7 @@
 fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz);  // below
 bool zm_switch_hang_let_go(bool onGround);  // below
 fopAc_ac_c* zm_switch_hang_at(const cXyz& p);  // below
+bool zm_monkey_bars_at(const cXyz& p, f32* roofY);  // below
 
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -31,7 +32,20 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
     if (sw != NULL) return procZmSwitchHang_init(sw);
     // the surface it stuck to (daHookshot_c::procShot: x = the polygon normal's pitch, y = facing into it)
     const s16 pitch = hs->getHookAngle()->x;
-    if (pitch < -0x2000) return procZmHookshotRoof_init();  // a ceiling (its normal facing down)
+    if (pitch < -0x2000) {  // a ceiling (its normal facing down)
+        // monkey bars: he hangs from them by his hands to climb (TP procHookshotFly: GetMonkeyBarsCode
+        // -> procRoofHangStartInit), else he hangs on the hookshot. Lakebed's vine ceilings are two
+        // layers: the hookshot passes the monkey-bar plane (Link's roof, ~45 under) and sticks in the
+        // ceiling above it, so the bars are looked for from well below the hook, up to the hook.
+        cXyz below(hs->current.pos.x, hs->current.pos.y - 150.0f, hs->current.pos.z);
+        ::dBgS_LinkRoofChk rc;
+        rc.SetPos(below);
+        const f32 roofY = ::dComIfG_Bgsp().RoofChk(&rc);
+        if (roofY <= hs->current.pos.y + 5.0f && ::dComIfG_Bgsp().GetMonkeyBarsCode(rc)) {
+            return procZmRoofHang_init(cXyz(below.x, roofY, below.z));
+        }
+        return procZmHookshotRoof_init();
+    }
     if (pitch > 0x1000 || pitch < -0x1000) return FALSE;  // not a wall (a floor)
     commonProcInit(daPyProc_ZM_HOOKSHOT_WALL_e);
     gravity = 0.0f;
@@ -174,7 +188,18 @@ void zm_switch_hang_hold(daPy_lk_c* b) {
             ::dComIfGp_clearPlayerStatus1(0, 0x10000);
         }
     }
-    if (roof) {  // the ceiling hang too
+    // and its monkey-bar camera from status 1 0x100000 (CAM_TYPE_ROOF_HUNG; procRoofHangWaitInit etc.)
+    static bool s_barCam = false;
+    const bool bars = b->mCurProc == daPy_lk_c::daPyProc_ZM_ROOF_HANG_e;
+    if (bars != s_barCam) {
+        s_barCam = bars;
+        if (bars) {
+            ::dComIfGp_setPlayerStatus1(0, 0x100000);
+        } else {
+            ::dComIfGp_clearPlayerStatus1(0, 0x100000);
+        }
+    }
+    if (roof || bars) {  // the ceiling hang and the monkey bars too
         b->current.pos = b->old.pos = s_swTarget;
         b->speed = cXyz::Zero;
         return;
@@ -431,4 +456,134 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
         hs->setReturn();  // as WW: the item button again pulls it back
     }
     return TRUE;
+}
+
+// TP's monkey bars: vine ceilings whose polygons carry TP's monkey-bars code (GetMonkeyBarsCode;
+// Lakebed room 2). TP Link hangs by both hands and climbs hand over hand (d_a_alink_hang.inc
+// procRoofHangStart/Wait/FrontMove/SideMove/Turn); he gets on from his Clawshot (procHookshotFly:
+// a hook in monkey bars starts the roof hang, not the Clawshot ceiling hang) or by climbing a vine
+// wall up into them (procClimbToRoof). WW has no monkey bars; user choice (2026-10-15): WW's held
+// two-handed hang (ANM_VJMPCHA, as on TP's hang switches) while still, WW's rope climb
+// (ANM_ROPECLIMB, one play per hand-over-hand step) to move. TP's logic: each frame the ceiling
+// above must still be monkey bars (commonRoofHangProc) and the next spot 60 ahead too
+// (checkRoofHangMovePos); A drops ("Drop"); moving speed rises and falls over each step
+// (procRoofHangFrontMove: 10..13 by stick x sin), heading turns toward the stick
+// (daAlinkHIO_roofHang: rate 4, steps 100..2400).
+// placed by his head, whatever the pose (VJMPCHA's root sits at his hands, ROPECLIMB's at his feet):
+// the top of his head this far under the bars, his hands up among the vines
+constexpr f32 kBarHeadGap = 20.0f;
+constexpr f32 kBarAhead = 60.0f;       // TP: the next spot checked ahead (checkRoofHangMovePos)
+constexpr f32 kBarSpeedMin = 10.0f;    // TP mVertMoveMinSpeed / MaxSpeed
+constexpr f32 kBarSpeedMax = 13.0f;
+
+namespace {
+f32 s_barRoofY = 0.0f;     // the ceiling's height where he hangs
+f32 s_barHeadUp = 0.0f;    // the top of his head above his position (as last calculated), settled
+bool s_barMoving = false;  // a ROPECLIMB step is playing
+}  // namespace
+
+// The monkey-bars ceiling above a point (TP commonRoofHangProc: within 50 above, its code set)
+bool zm_monkey_bars_at(const cXyz& p, f32* roofY) {
+    ::dBgS_LinkRoofChk rc;
+    rc.SetPos(p);
+    const f32 y = ::dComIfG_Bgsp().RoofChk(&rc);
+    if (y < p.y + 50.0f && ::dComIfG_Bgsp().GetMonkeyBarsCode(rc)) {
+        if (roofY) *roofY = y;
+        return true;
+    }
+    return false;
+}
+
+BOOL daPy_lk_c::procZmRoofHang_init(const cXyz& roof) {
+    commonProcInit(daPyProc_ZM_ROOF_HANG_e);
+    deleteEquipItem(FALSE);  // TP puts his item away (procRoofHangStartInit)
+    setSingleMoveAnime(ANM_VJMPCHA, 0.0f, m_HIO->mWallCatch.m.field_0x2, -1, 5.0f);
+    gravity = 0.0f;
+    speed = cXyz::Zero;
+    speedF = 0.0f;
+    mNormalSpeed = 0.0f;
+    shape_angle.x = 0;
+    current.angle.y = shape_angle.y;
+    current.pos.x = roof.x;
+    current.pos.z = roof.z;
+    s_barRoofY = roof.y;
+    s_barHeadUp = mHeadTopPos.y - current.pos.y;  // first estimate (the flight's pose); settled below
+    current.pos.y = s_barRoofY - kBarHeadGap - s_barHeadUp;
+    s_swTarget = current.pos;
+    s_barMoving = false;
+    ::zm::dev("monkey bars: on at ({:.0f}, {:.0f}, {:.0f})", roof.x, roof.y, roof.z);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmRoofHang() {
+    dComIfGp_setDoStatus(dActStts_DROP_e);
+    if (doTrigger()) {
+        s_swLetGo = true;  // no grabbing a hang bar again until he lands
+        return procFall_init(1, 0.0f);
+    }
+    // still under monkey bars (TP: checked 10 under his reach each frame)
+    cXyz above(current.pos.x, s_barRoofY - 10.0f, current.pos.z);
+    f32 roofY;
+    if (!zm_monkey_bars_at(above, &roofY)) {
+        ::zm::dev("monkey bars: off the bars at ({:.0f}, {:.0f}, {:.0f})", current.pos.x, current.pos.y, current.pos.z);
+        return procFall_init(1, 0.0f);
+    }
+    s_barRoofY = roofY;
+    s_barHeadUp += (mHeadTopPos.y - s_swTarget.y - s_barHeadUp) * 0.3f;
+    const bool stick = mStickDistance > 0.2f;
+    if (stick) {  // turn toward the stick (TP: cLib_addCalcAngleS toward the move angle)
+        cLib_addCalcAngleS(&shape_angle.y, m34E8, 4, 2400, 100);
+        current.angle.y = shape_angle.y;
+    }
+    if (s_barMoving && mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {  // the step played out
+        s_barMoving = false;
+        if (!stick) setSingleMoveAnime(ANM_VJMPCHA, 0.0f, m_HIO->mWallCatch.m.field_0x2, -1, 5.0f);  // held again
+    }
+    if (!s_barMoving && stick) {
+        const cXyz next(current.pos.x + kBarAhead * cM_ssin(shape_angle.y), s_barRoofY - 10.0f,
+                        current.pos.z + kBarAhead * cM_scos(shape_angle.y));
+        if (zm_monkey_bars_at(next, NULL)) {  // a hand-over-hand step (WW's rope climb, played once)
+            s_barMoving = true;
+            setSingleMoveAnime(ANM_ROPECLIMB, m_HIO->mItem.mRope.m.field_0x30, 0.0f, -1, 4.0f);
+            mFrameCtrlUnder[UNDER_MOVE0_e].setAttribute(J3DFrameCtrl::EMode_NONE);
+        }
+    }
+    if (s_barMoving) {
+        // forward along the step, fastest mid-step (TP: speed x sin(pi * frame / 12) over its 17-frame step)
+        const J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
+        const f32 len = std::max(1.0f, f32(fc.getEnd()));
+        const f32 sp = (kBarSpeedMin + (kBarSpeedMax - kBarSpeedMin) * mStickDistance) * cM_fsin(M_PI * fc.getFrame() / len);
+        cXyz next(current.pos.x + sp * cM_ssin(shape_angle.y), s_barRoofY - 10.0f, current.pos.z + sp * cM_scos(shape_angle.y));
+        if (sp > 0.0f && zm_monkey_bars_at(next, NULL)) {
+            // no wall in the way (his collision correction is off while he hangs)
+            ::dBgS_LinChk lc;
+            cXyz from(current.pos.x, current.pos.y + 50.0f, current.pos.z), to(next.x, current.pos.y + 50.0f, next.z);
+            to.x += 30.0f * cM_ssin(shape_angle.y);
+            to.z += 30.0f * cM_scos(shape_angle.y);
+            lc.Set(&from, &to, (::fopAc_ac_c*)::dComIfGp_getPlayer(0));
+            if (!::dComIfG_Bgsp().LineCross(&lc)) {
+                current.pos.x = next.x;
+                current.pos.z = next.z;
+            }
+        }
+    }
+    current.pos.y = s_barRoofY - kBarHeadGap - s_barHeadUp;
+    s_swTarget = current.pos;
+    speed = cXyz::Zero;
+    speedF = 0.0f;
+    gravity = 0.0f;
+    static int s_trace = 0;
+    if ((s_trace++ % 30) == 0) {
+        ::zm::dev("monkey bars: pos ({:.0f}, {:.0f}, {:.0f}) roof {:.0f} head up {:.0f} moving {} yaw {:#x}", current.pos.x, current.pos.y,
+            current.pos.z, s_barRoofY, s_barHeadUp, int(s_barMoving), u16(shape_angle.y));
+    }
+    return TRUE;
+}
+
+// TP's camera frames the monkey bars from TP Link's position (CAM_TYPE_ROOF_HUNG), which TP keeps
+// 214 under the bars (procRoofHangStartInit / commonRoofHangProc); his own sits higher (placed by
+// his head), so TP's Link is given TP's (after his pose is copied to it each frame)
+void zm_monkey_bars_tp_pos(fopAc_ac_c* alink, daPy_lk_c* b) {
+    if (b->mCurProc != daPy_lk_c::daPyProc_ZM_ROOF_HANG_e) return;
+    alink->current.pos.y = alink->old.pos.y = s_barRoofY - 214.0f;
 }
