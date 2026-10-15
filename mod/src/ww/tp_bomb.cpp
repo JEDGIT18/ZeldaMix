@@ -14,6 +14,7 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_nbomb.h"
+#include "d/d_bomb.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_kankyo.h"
 #include "d/d_kankyo_wether.h"
@@ -36,6 +37,7 @@ void ww_bomb_forget(fopAc_ac_c* bomb);                              // ww_body.i
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);      // sound.cpp
 
 namespace {
+bool s_nextExplodeIsHis = false;  // tp_bomb_explode_ww: the bomb about to be made explodes with WW's look
 constexpr u32 kWwSeBombExplode = 0x6901;  // JA_SE_OBJ_BOMB_EXPLODE (tww procExplode_init)
 constexpr u32 kWwSeBombFuse = 0x6100;     // JA_SE_OBJ_BOMB_IGNITION (tww execute, every frame it burns)
 
@@ -169,7 +171,7 @@ void on_explode_init(ModContext*, void* args, void* retval, void*) {
     const bool water = bomb->checkStateFlg0(daNbomb_c::FLG0_UNDERWATER) ||
                        fopAcM_GetParam(bomb) == daNbomb_c::PRM_WATER_BOMB_EXPLODE;
     BOOL r;
-    if (ww_bomb_is_his(bomb) && !water) {
+    if ((ww_bomb_is_his(bomb) || s_nextExplodeIsHis) && !water) {
         r = explode_init_ww(bomb);
     } else {
         ww_bomb_forget(bomb);  // underwater: TP's explosion and look (his fuse out)
@@ -178,6 +180,15 @@ void on_explode_init(ModContext*, void* args, void* retval, void*) {
     if (retval) *static_cast<BOOL*>(retval) = r;
 }
 }  // namespace
+
+// His bomb arrow's explosion: TP's (daArrow_c::setBombArrowExplode: createNormalBombExplode, which
+// explodes as it is made) with WW's look and sound
+void tp_bomb_explode_ww(const cXyz& pos) {
+    cXyz p = pos;
+    s_nextExplodeIsHis = true;
+    dBomb_c::createNormalBombExplode(&p);
+    s_nextExplodeIsHis = false;
+}
 
 ModResult install_bomb_hooks(ModError* error) {
     if (mods::hook::replace<NbombDraw>(on_draw) != MOD_OK ||

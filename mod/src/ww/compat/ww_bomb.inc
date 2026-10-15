@@ -63,6 +63,7 @@ struct ZmBomb {
     JPABaseEmitter* sparks = nullptr;
     JPABaseEmitter* smoke = nullptr;
     cXyz fusePos;
+    f32 fxScale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
 };
 ZmBomb s_zmBombs[4];
 
@@ -113,6 +114,10 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
     slot->fusePos = bomb->current.pos;
 }
 
+void zm_bomb_fx_scale(fopAc_ac_c* bomb, f32 s) {
+    if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) b->fxScale = s;
+}
+
 bool zm_bomb_is_his(fopAc_ac_c* bomb) { return zm_bomb_of(fopAcM_GetID(bomb)) != nullptr; }
 // by address only: whether a pointer is one of his live bombs (safe on any pointer)
 bool zm_bomb_is_his_ptr(const void* p) {
@@ -155,15 +160,20 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
     if (b == nullptr) return;
     if (b->sparks == nullptr) b->sparks = dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BM_HIBANA, &b->fusePos);
     if (b->smoke == nullptr) b->smoke = dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BM_SMOKE, &b->fusePos, NULL, NULL, 0xDC);
+    if (b->fxScale != 1.0f) {
+        const JGeometry::TVec3<f32> s(b->fxScale, b->fxScale, b->fxScale);
+        if (b->sparks) b->sparks->setGlobalScale(s);
+        if (b->smoke) b->smoke->setGlobalScale(s);
+    }
     if (b->sparks) b->sparks->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
     if (b->smoke) b->smoke->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
 }
 
 // TP's explosion effects -> WW's (tww eff_explode_normal, facing the camera as eff_explode)
 void zm_bomb_explode(fopAc_ac_c* bomb) {
-    ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
-    if (b == nullptr) return;
-    zm_bomb_stop_fuse(*b);
+    // his bombs (their fuse out) and his bomb arrows' explosion bombs (TP's createNormalBombExplode,
+    // never registered: ww/tp_bomb.cpp tp_bomb_explode_ww)
+    if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) zm_bomb_stop_fuse(*b);
     camera_process_class* cam = dComIfGp_getCamera(0);
     csXyz rot(0, 0, 0);
     if (cam != NULL) {

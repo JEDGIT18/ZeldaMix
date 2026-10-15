@@ -714,6 +714,22 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setArrowNum(30);
         devItemSelect(SLOT_4, "Hero's Bow (30 arrows)");
     }
+    // bombarrows: TP's Bomb Arrows - the bow combined with a bag of 30 bombs on one button (TP's mix
+    // item: select index = the bow, mix index = the bomb bag; dComIfGp_setSelectItem works out the combo)
+    if (devItem("bombarrows")) {
+        ::dComIfGs_setItem(SLOT_4, ::dItemNo_BOW_e);
+        ::dComIfGs_setArrowMax(30);
+        ::dComIfGs_setArrowNum(30);
+        ::dComIfGs_setEmptyBombBag(::dItemNo_NORMAL_BOMB_e, 30);
+        if (devItemButton < 2) {
+            const int btn = devItemButton == 0 ? SELECT_ITEM_X : SELECT_ITEM_Y;
+            ::dComIfGs_setSelectItemIndex(btn, SLOT_4);
+            ::dComIfGs_setMixItemIndex(btn, SLOT_15);
+            ::dComIfGp_setSelectItem(btn);
+        }
+        ::zm::dev("lab: Bomb Arrows (bow + 30 bombs) {}", devItemButton == 0 ? "on X" : devItemButton == 1 ? "on Y" : "unassigned");
+        devItemButton++;
+    }
     // bombs / waterbombs / bomblings: a TP bomb bag of each (bags fill slots 15-17 in order)
     {
         int bag = 0;

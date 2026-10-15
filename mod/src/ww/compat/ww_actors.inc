@@ -17,6 +17,11 @@ struct HostedActor {
     fopAc_ac_c* shell = nullptr;  // the TP process it runs in
     u32 traced = 0;                // dev: last traced state
     u32 deleteFrame = 0;           // frame its deletion was seen (freed on a later frame)
+    // a bomb arrow (TP's Bomb Arrow item: bow + bombs): the button, in flight, frames to the explosion
+    bool bombArrow = false;
+    int bombBtn = 0;
+    bool bombFlying = false;
+    int bombTimer = 0;
 };
 HostedActor g_hosted[12];  // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most)
 // TP processes whose WW actor is gone: kept from running TP's own item code until TP deletes them
@@ -170,6 +175,66 @@ void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
 }
 }  // namespace
 
+// TP's bomb arrows (d_a_arrow.cpp, user: TP's rules without the charge, WW's arrow and bomb): a bomb
+// is used as the arrow leaves the bow (TP: dComIfGp_addSelectItemNum on the Bomb Arrow's button); it
+// explodes where the arrow stops - in the BG or an actor, or where it went out of play - or in the air
+// after TP's flight time (daAlink_c::getBombArrowFlyExplodeTime); the explosion is TP's
+// (setBombArrowExplode: createNormalBombExplode) with WW's look and sound (tp_bomb.cpp).
+void zm_bomb_arrow_explode(HostedActor& h, const cXyz& pos) {
+    h.bombArrow = false;
+    zm_bomb_forget(h.actor);
+    ::zm::tp_bomb_explode_ww(pos);
+    ::zm::dev("bomb arrow: explodes at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y, pos.z);
+}
+
+void zm_bomb_arrow_step(HostedActor& h) {
+    daArrow_c* a = (daArrow_c*)h.actor;
+    const bool flying = a->mCurrProcFunc == &daArrow_c::procMove;
+    if (flying && !h.bombFlying) {  // off the bow: TP uses the bomb now
+        h.bombFlying = true;
+        h.bombTimer = ::daAlink_getAlinkActorClass()->getBombArrowFlyExplodeTime();
+        ::dComIfGp_addSelectItemNum(h.bombBtn, -1);
+        ::zm::dev("bomb arrow: shot (explodes in {} frames)", h.bombTimer);
+    }
+    if (!h.bombFlying) {
+        if (h.deleting) {  // lowered on the bow: no shot, no bomb used
+            h.bombArrow = false;
+            zm_bomb_forget(a);
+        } else {
+            zm_bomb_fuse(a);
+        }
+        return;
+    }
+    if (h.deleting || !flying || --h.bombTimer <= 0) {
+        zm_bomb_arrow_explode(h, a->current.pos);
+        if (!h.deleting) ::ww::fopAcM_delete(a);  // TP: the arrow goes with its bomb
+        return;
+    }
+    zm_bomb_fuse(a);
+}
+
+// WW's bomb on the arrow's tip, its fuse forward along the arrow, small (user: way smaller), its fuse
+// effects to match (dev: ZM_DEV_BOMBARROW=tip,scale to tune by eye; the arrow model runs from its nock
+// at the origin along +z)
+void zm_bomb_arrow_draw(HostedActor& h) {
+    daArrow_c* a = (daArrow_c*)h.actor;
+    if (a->mpModel == nullptr) return;
+    static f32 s_tip = 60.0f, s_scale = 0.15f;
+    static const bool s_read = [] {
+        if (const char* v = std::getenv("ZM_DEV_BOMBARROW")) std::sscanf(v, "%f,%f", &s_tip, &s_scale);
+        return true;
+    }();
+    (void)s_read;
+    zm_bomb_fx_scale(h.actor, s_scale);
+    mDoMtx_stack_c::copy(a->mpModel->getBaseTRMtx());
+    mDoMtx_stack_c::transM(0.0f, 0.0f, s_tip);
+    mDoMtx_stack_c::XrotM(0x4000);  // the bomb's up (its fuse) along the arrow
+    mDoMtx_stack_c::scaleM(s_scale, s_scale, s_scale);
+    Mtx m;
+    MTXCopy(mDoMtx_stack_c::get(), m);
+    zm_bomb_draw(h.actor, m, h.bombFlying ? h.bombTimer : 0x7FFF);
+}
+
 fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
     if (name == fpcNm_HOOKSHOT_e) {
         // TP's Clawshot is TP Link's own code (d_a_alink_hook.inc), not a process: his hookshot runs
@@ -211,6 +276,16 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
             // TP's arrow hit sound and hit mark (TP d_a_arrow.cpp l_atCpsSrc): WW's are WW numbers
             arrow->mAtCps.SetAtSe(::dCcD_SE_23);
             arrow->mAtCps.SetAtHitMark(1);
+            // TP's Bomb Arrow on the bow's button with bombs left: a bomb on its tip (user: WW's bomb)
+            const int btn = daPy_getPlayerLinkActorClass()->mReadyItemBtn;
+            if (::dComIfGp_getSelectItem(btn) == ::dItemNo_BOMB_ARROW_e && ::dComIfGp_getSelectItemNum(btn) > 0) {
+                h.bombArrow = true;
+                h.bombBtn = btn;
+                h.bombFlying = false;
+                zm_bomb_register(a);
+            } else {
+                h.bombArrow = false;
+            }
         }
         zm_shell_follow(h);
         ::zm::dev("WW actor {} created in TP process {:#x}", int(name), u32(fopAcM_GetID(a)));
@@ -473,6 +548,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         a->old = a->current;  // as fopAc_Execute does (his capsule runs old -> current)
         daArrowExecute(a);
         if (!h->deleting) zm_arrow_trace(*h);
+        if (h->bombArrow) zm_bomb_arrow_step(*h);
     }
     if (!h->deleting) {
         zm_shell_follow(*h);
@@ -491,6 +567,7 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
         ::zm::tp_boomerang_gale_draw(shell);  // TP's whirlwind around it
     } else if (h->name == fpcNm_ARROW_e) {
         daArrowDraw(h->actor);
+        if (h->bombArrow) zm_bomb_arrow_draw(*h);
     }
     return true;
 }

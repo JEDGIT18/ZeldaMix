@@ -297,6 +297,7 @@ void tp_boomerang_delete(fopAc_ac_c* shell);
 void tp_boomerang_gale(fopAc_ac_c* shell);       // TP's gale while it flies (after the shell follows)
 void tp_boomerang_gale_draw(fopAc_ac_c* shell);  // TP's whirlwind model
 bool tp_boomerang_carrying(fopAc_ac_c* shell);    // something rides the gale (TP WIND_CATCH)
+void tp_bomb_explode_ww(const cXyz& pos);         // TP's bomb explosion there, WW's look (ww/tp_bomb.cpp)
 void tp_boomerang_carry_reset(fopAc_ac_c* shell);
 // His arrows are TP's arrow processes running WW's arrows (ww/tp_arrow.cpp)
 fopAc_ac_c* tp_arrow_create(const cXyz* pos, int roomNo);
