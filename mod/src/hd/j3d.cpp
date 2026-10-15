@@ -776,6 +776,21 @@ MatDesc describe(const Material& mat) {
         d.cull = 0;
         break;
     }
+    case MatKind::Cursor:
+        // WW's Z-target arrow (yazirushi_01): channel = material color register (its bpk animates it:
+        // orange in, red locked, fades out), no lighting, alpha blended, always on top (no depth test)
+        d.mode = 4;
+        d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.texgens = {{1, 4, 60}};
+        d.texNo = {mat.albedo};
+        d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_RASC}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_RASA})};
+        d.ksel = {{0x00, 0x00}};
+        for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
+        d.blend = {1, 4, 5, 3};     // BLEND, SRCALPHA, INVSRCALPHA
+        d.zmode = {0, 3, 0, 0xFF};  // no depth test, no write
+        d.cull = 0;
+        break;
     case MatKind::BrowMask:
         d.texgens = {{1, 4, 60}};
         d.texNo = {mat.albedo};

@@ -101,6 +101,16 @@
       "parser": "conv_fmdl_to_bdl",
       "host_use": "held item models",
       "status": "planned"
+    },
+    {
+      "id": "zarrow",
+      "stage": "model",
+      "name": "Z-target arrow (yazirushi_01 + yj_in/out/scale/loop/delete)",
+      "dump_path": "content/Common/Pack/permanent_3d.pack::Always.szs::Always.bfres#FMDL/yazirushi_01, FSKA/yj_*, FSHU/yj_*",
+      "source_format": "FMDL (4 joints, 2-weight skin, untextured) + FSKA + FSHU mat_color0",
+      "parser": "convert_all",
+      "host_use": "always/*.bmd/bck/bpk: WW's lock-on arrow over TP's attention target (ww/ww_attention.cpp)",
+      "status": "built"
     }
   ]
 }

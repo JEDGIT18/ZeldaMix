@@ -38,6 +38,7 @@ enum class MatKind {
     EyeMask,     // HD eye: mask texture (R white, G outline) over a pupil texture
     BrowMask,    // HD brow: mask texture, dark color where set
     Effect,      // unlit translucent effect (sword glow, stab flash, auras): lerp(C1, C0, tex), alpha tex*mat, additive
+    Cursor,      // unlit flat color = material color (bpk-animated), alpha blended, drawn over the scene (Z-target arrow)
 };
 
 struct Material {

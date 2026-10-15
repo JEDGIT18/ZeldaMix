@@ -5,6 +5,7 @@
 //   zm_convert anims <file.bfres>                    list skeletal animations
 //   zm_convert params <file.bfres> <model>           a model's materials: textures, render mode, shader params
 //   zm_convert convert <wwhd-game-dir> <outdir>      run the full first-launch conversion
+//   zm_convert matanims <file.bfres> [filter]        material (shader param / texture SRT) anims, sampled
 
 #include "hd/archive.hpp"
 #include "hd/bfres.hpp"
@@ -116,6 +117,29 @@ int cmd_params(const std::string& path, const std::string& model) {
     return 0;
 }
 
+int cmd_matanims(const std::string& path, const std::string& filter) {
+    hd::bfres::File f(hd::read_file(path));
+    for (int group : {4, 5}) {
+        for (const auto& n : f.shader_param_anim_names(group)) {
+            if (n.find(filter) == std::string::npos) continue;
+            const auto a = f.shader_param_anim(n, group);
+            std::printf("%s group=%d frames=%d loop=%d\n", n.c_str(), group, a.frameCount, a.loop);
+            for (const auto& m : a.materials) {
+                for (const auto& p : m.params) {
+                    std::printf("  %-12s %-12s", m.material.c_str(), p.name.c_str());
+                    for (const auto& [off, v] : p.constants) std::printf(" const@%02X=%.3f", off, v);
+                    for (const auto& c : p.curves) {
+                        std::printf(" curve@%02X:", c.targetOffset);
+                        for (float fr = 0; fr <= float(a.frameCount); fr += 5) std::printf(" %.2f", c.eval(fr));
+                    }
+                    std::printf("\n");
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 int cmd_convert(const std::string& game, const std::string& outdir) {
     hd::ConvertReport rep = hd::convert_all(game, outdir, [](const std::string& msg, float p) {
         std::printf("[%3d%%] %s\n", int(p * 100), msg.c_str());
@@ -135,6 +159,7 @@ int main(int argc, char** argv) {
         if (c == "params" && argc == 4) return cmd_params(argv[2], argv[3]);
         if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
         if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
+        if (c == "matanims" && (argc == 3 || argc == 4)) return cmd_matanims(argv[2], argc == 4 ? argv[3] : "");
         std::fprintf(stderr, "usage: see the comment at the top of main.cpp\n");
         return 2;
     } catch (const std::exception& e) {

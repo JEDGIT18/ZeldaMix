@@ -22,7 +22,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 38;  // v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 39;  // v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -174,8 +174,9 @@ std::vector<std::pair<std::string, std::string>> face_pattern_textures(const bfr
 }
 
 Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp,
-    std::map<std::string, int>* texIndexOut = nullptr) {
-    const bfres::Model m = src.link.model(name);
+    std::map<std::string, int>* texIndexOut = nullptr, const bfres::File* file = nullptr) {
+    const bfres::File& from = file ? *file : src.link;  // Link.bfres unless another archive's model
+    const bfres::Model m = from.model(name);
     j3d::Model out;
     const auto world = bone_world_matrices(m.skeleton);
     for (const auto& b : m.skeleton.bones) {
@@ -211,7 +212,7 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             texIndex[key] = int(out.textures.size() - 1);
             return int(out.textures.size() - 1);
         }
-        const Decoded d = decode(src.link, texName);
+        const Decoded d = decode(from, texName);
         out.textures.push_back(mask ? to_gx_mask(texName, d) : to_gx_albedo(texName, d));
         const int i = int(out.textures.size() - 1);
         texIndex[key] = i;
@@ -252,6 +253,12 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         } else if (starts_with(mat.name, "mayu")) {
             jm.kind = j3d::MatKind::BrowMask;
             jm.albedo = tex(a0, true);
+        } else if (name == "yazirushi_01") {
+            // Z-target arrow (WW's Always yazirushi_01): flat, unlit, the material color (yj_* bpk) itself
+            jm.kind = j3d::MatKind::Cursor;
+            jm.albedo = tex("", false);
+            auto it = mat.params.find("mat_color0");
+            for (size_t i = 0; it != mat.params.end() && i < 4 && i < it->second.size(); i++) jm.mat0[i] = it->second[i];
         } else if (mat.renderFlags != 1 && is_effect_model(name)) {
             // Glows, stab flashes, auras, wind: unlit translucent GameCube-style effect material
             jm.albedo = tex(a0, false);
@@ -315,6 +322,39 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
 bool is_effect_model(const std::string& name) {
     return name.rfind("y", 0) == 0 || name.rfind("cutf", 0) == 0 || name.rfind("garw", 0) == 0 || name == "binho" ||
            name == "suimen_munya";
+}
+
+// Material color animations (HD shader param anims, GameCube registers as params):
+// tev_colorN -> brk (TEV color register N), mat_color0 -> bpk (material color).
+void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir, const std::string& name) {
+    j3d::ColorAnim brk, bpk;
+    brk.frameCount = bpk.frameCount = std::max(1, sa.frameCount);
+    brk.loop = bpk.loop = sa.loop;
+    for (const auto& m : sa.materials) {
+        for (const auto& prm : m.params) {
+            j3d::ColorTrack t;
+            t.material = m.material;
+            const bool tev = prm.name.rfind("tev_color", 0) == 0;
+            if (tev) t.colorId = prm.name.back() - '0';
+            else if (prm.name != "mat_color0") continue;
+            for (int c = 0; c < 4; c++) {
+                float constant = 1.0f;
+                for (const auto& k : prm.constants) {
+                    if (k.first == uint32_t(c * 4)) constant = k.second;
+                }
+                const bfres::Curve* curve = nullptr;
+                for (const auto& cv : prm.curves) {
+                    if (cv.targetOffset == uint32_t(c * 4)) curve = &cv;
+                }
+                for (int fr = 0; fr <= brk.frameCount; fr++) {
+                    t.rgba[c].push_back(255.0f * (curve ? curve->eval(float(fr)) : constant));
+                }
+            }
+            (tev ? brk : bpk).tracks.push_back(std::move(t));
+        }
+    }
+    if (!brk.tracks.empty()) write_file((dir / (name + ".brk")).string(), j3d::write_brk(brk));
+    if (!bpk.tracks.empty()) write_file((dir / (name + ".bpk")).string(), j3d::write_bpk(bpk));
 }
 
 // Samples an FSKA onto the model's joints, one key per frame.
@@ -570,6 +610,21 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
             } catch (const std::exception&) {
             }
         }
+        // Wind Waker's Z-target arrow (tww d_attention.cpp: Always yazirushi_01 with the yj_in/out/scale/
+        // loop/delete bck + bpk), drawn over TP's lock-on target while WW Link plays (ww/ww_attention.cpp)
+        try {
+            const bfres::Model arrow = src.always.model("yazirushi_01");
+            write_file((out / "always" / "yazirushi_01.bmd").string(), build_model(src, "yazirushi_01", ramp, nullptr, &src.always));
+            for (const char* an : {"yj_in", "yj_out", "yj_scale", "yj_loop", "yj_delete"}) {
+                write_file((out / "always" / (std::string(an) + ".bck")).string(),
+                    j3d::write_bck(build_anim(src.always.skeletal_anim(an), arrow.skeleton)));
+                write_color_anims(src.always.shader_param_anim(an), out / "always", an);
+            }
+        } catch (const std::exception& e) {
+            Writer ew;
+            ew.str(e.what());
+            write_file((out / "always" / "failed.txt").string(), ew.buf);
+        }
         // Textures HD moved out of the game code into ProgramTexture.szs (GameCube kept them in the DOL):
         // the hookshot's chain (tww d_a_hookshot.cpp l_chainS3TCTEX)
         try {
@@ -632,35 +687,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         // tev_colorN -> brk (TEV color register N), mat_color0 -> bpk (material color).
         for (const bfres::File* f : {&src.lkanm, &src.link}) {
             for (const auto& name : f->shader_param_anim_names()) {
-                const auto sa = f->shader_param_anim(name);
-                j3d::ColorAnim brk, bpk;
-                brk.frameCount = bpk.frameCount = std::max(1, sa.frameCount);
-                brk.loop = bpk.loop = sa.loop;
-                for (const auto& m : sa.materials) {
-                    for (const auto& prm : m.params) {
-                        j3d::ColorTrack t;
-                        t.material = m.material;
-                        const bool tev = prm.name.rfind("tev_color", 0) == 0;
-                        if (tev) t.colorId = prm.name.back() - '0';
-                        else if (prm.name != "mat_color0") continue;
-                        for (int c = 0; c < 4; c++) {
-                            float constant = 1.0f;
-                            for (const auto& k : prm.constants) {
-                                if (k.first == uint32_t(c * 4)) constant = k.second;
-                            }
-                            const bfres::Curve* curve = nullptr;
-                            for (const auto& cv : prm.curves) {
-                                if (cv.targetOffset == uint32_t(c * 4)) curve = &cv;
-                            }
-                            for (int fr = 0; fr <= brk.frameCount; fr++) {
-                                t.rgba[c].push_back(255.0f * (curve ? curve->eval(float(fr)) : constant));
-                            }
-                        }
-                        (tev ? brk : bpk).tracks.push_back(std::move(t));
-                    }
-                }
-                if (!brk.tracks.empty()) write_file((out / "mat_anims" / (name + ".brk")).string(), j3d::write_brk(brk));
-                if (!bpk.tracks.empty()) write_file((out / "mat_anims" / (name + ".bpk")).string(), j3d::write_bpk(bpk));
+                write_color_anims(f->shader_param_anim(name), out / "mat_anims", name);
             }
         }
         // Texture SRT animations (HD group 5: texmtxN params) -> btk

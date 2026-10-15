@@ -177,6 +177,22 @@
       "kind": "replace",
       "attaches": "his bombs' fuse sound (TP's bomb sound object, Z2SE_OBJ_BOMB_IGNITION) -> WW's JA_SE_OBJ_BOMB_IGNITION; every other level sound passes through",
       "status": "built"
+    },
+    {
+      "id": "attention_run",
+      "host_file": "src/d/d_attention.cpp",
+      "host_function": "dAttention_c::Run",
+      "kind": "replace",
+      "attaches": "TP's attention runs as is; while WW Link plays, WW's Z-target arrow animations follow its edge flags and lock state (tww runDrawProc)",
+      "status": "built"
+    },
+    {
+      "id": "attention_draw",
+      "host_file": "src/d/d_attention.cpp",
+      "host_function": "dAttention_c::Draw",
+      "kind": "replace",
+      "attaches": "while WW Link plays: WW HD's Z-target arrow (Always yazirushi_01, yj_* bck/bpk; ww/ww_attention.cpp) instead of TP's cursor; TP Link keeps TP's",
+      "status": "built"
     }
   ]
 }

@@ -115,7 +115,7 @@ void load_anim_files(std::string root) {
     const fs::path base = fs::u8path(root);
     size_t bytes = 0;
     const auto t0 = std::chrono::steady_clock::now();
-    for (const char* dir : {"anims", "lkanm_ext", "mat_anims", "models", "bti", "link_anims"}) {
+    for (const char* dir : {"anims", "lkanm_ext", "mat_anims", "models", "bti", "link_anims", "always"}) {
         std::error_code ec;
         for (auto it = fs::recursive_directory_iterator(base / dir, ec); !ec && it != fs::recursive_directory_iterator();
              it.increment(ec)) {
@@ -307,6 +307,15 @@ void* ww_res_bti(const char* name) {
     g_bti[name] = res;
     return res;
 }
+
+// A converted file (path under the HD cache, e.g. "always/yj_in.bck") read into his resource heap, and
+// that heap (for J3D objects built on it): the Z-target arrow (ww/ww_attention.cpp)
+u8* ww_res_load(const std::string& rel) {
+    if (!heap()) return nullptr;
+    HeapScope scope(heap());
+    return load(rel);
+}
+JKRHeap* ww_res_heap() { return heap(); }
 
 void ww_res_unload() {
     if (g_animThread.joinable()) g_animThread.join();
