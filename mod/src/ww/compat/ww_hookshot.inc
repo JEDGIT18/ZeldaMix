@@ -1,13 +1,19 @@
 // His hookshot's chain (tww d_a_hookshot.cpp daHookshot_shape::draw), inside namespace ww, included
 // in player_tu.cpp before the hookshot's code. tww draws each chain link from geometry, a texture and
 // a material display list extracted from the GameCube game binary (not in the source; can't be
-// shipped). The links' placement and spin are tww's; the link itself is rebuilt here: two crossed
-// quads along the chain with HD's chain texture (ProgramTexture.szs chainS3TC, converter v37),
-// shaded between WW's actor toon colours (GameCube's TEV registers 0/1 = tevStr C0/K0).
+// shipped; Wind Waker HD's cking.rpx doesn't keep them in that layout either). The links' placement
+// and spin are tww's; the link itself is rebuilt here: a thick oval tube (Wind Waker HD's links are
+// chunky with a small hole; a flat ring read as wire), its texture coordinate around the tube's
+// cross-section - HD's chain texture (ProgramTexture.szs chainS3TC, converter v37) is no link
+// picture but an opaque light-to-dark ramp (128x128, rows bright at the top, darkest near the
+// bottom) that shades a link's cross-section, so flat quads drew it as solid white ribbons.
+// Shaded between the scene's light colours (GameCube's TEV registers 0/1).
 
 namespace {
-constexpr f32 kChainLinkLen = 9.0f;    // along the chain (links 7 apart, so they overlap)
-constexpr f32 kChainLinkHalfW = 2.5f;  // half width of each crossed quad
+constexpr f32 kChainLinkLen = 9.0f;      // along the chain (links 7 apart, so neighbours overlap)
+constexpr f32 kChainLinkHalfW = 2.6f;    // the link's half width across the chain (outer edge)
+constexpr f32 kChainLinkTube = 1.0f;     // the tube's radius
+constexpr int kChainLinkSegments = 12;   // around the oval
 
 bool zm_hookshot_chain_texobj(GXTexObj* obj) {
     ResTIMG* img = static_cast<ResTIMG*>(::zm::ww_res_bti("chain"));
@@ -35,9 +41,12 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetZCompLoc(GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
-    GXSetTevColorS10(GX_TEVREG0, zm_actor_c0());
-    const GXColor& k = zm_actor_k0();
-    GXSetTevColor(GX_TEVREG1, k);
+    // shaded as his body is (hd_link.cpp draw_model): its dark side the room's ambient colour (TP's
+    // light setup for Link: tevStr AmbCol), its lit side his white toon light
+    GXColorS10 shade = zm_actor_c0();
+    if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0)) shade = tp->tevStr.AmbCol;
+    GXSetTevColorS10(GX_TEVREG0, shade);
+    GXSetTevColor(GX_TEVREG1, GXColor{0xD0, 0xD0, 0xD0, 0xFF});  // light grey (HD's chain is no white)
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -45,20 +54,31 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 }
 
-void zm_hookshot_chain_link() {  // one link, along +z from its origin
-    GXBegin(GX_QUADS, GX_VTXFMT0, 8);
-    for (int q = 0; q < 2; q++) {
-        const f32 x = q == 0 ? kChainLinkHalfW : 0.0f, y = q == 0 ? 0.0f : kChainLinkHalfW;
-        GXPosition3f32(-x, -y, 0.0f);
-        GXTexCoord2f32(0.0f, 0.0f);
-        GXPosition3f32(x, y, 0.0f);
-        GXTexCoord2f32(1.0f, 0.0f);
-        GXPosition3f32(x, y, kChainLinkLen);
-        GXTexCoord2f32(1.0f, 1.0f);
-        GXPosition3f32(-x, -y, kChainLinkLen);
-        GXTexCoord2f32(0.0f, 1.0f);
+void zm_hookshot_chain_link() {  // one link, along +z from its origin, its oval in the x-z plane
+    const f32 r = kChainLinkTube;
+    const f32 a = 0.5f * kChainLinkLen - r, b = kChainLinkHalfW - r;  // the tube's centre line
+    // the cross-section's four corners (out along the oval / up) and where each sits on the ramp
+    static const f32 kOut[5] = {1.0f, 0.0f, -1.0f, 0.0f, 1.0f};
+    static const f32 kUp[5] = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f};
+    static const f32 kRamp[5] = {0.5f, 0.2f, 0.5f, 0.9f, 0.5f};
+    for (int side = 0; side < 4; side++) {
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 2 * (kChainLinkSegments + 1));
+        for (int i = 0; i <= kChainLinkSegments; i++) {
+            const s16 t = s16(i * 0x10000 / kChainLinkSegments);
+            const f32 c = cM_scos(t), s = cM_ssin(t);
+            const f32 u = f32(i) / kChainLinkSegments;
+            for (int k = side; k <= side + 1; k++) {
+                // out along the oval's own outward direction (its normal, as a unit vector)
+                f32 nx = s / b, nz = c / a;
+                const f32 n = std::sqrt(nx * nx + nz * nz);
+                nx /= n;
+                nz /= n;
+                GXPosition3f32(b * s + r * kOut[k] * nx, r * kUp[k], a + a * c + r * kOut[k] * nz);
+                GXTexCoord2f32(u, kRamp[k]);
+            }
+        }
+        GXEnd();
     }
-    GXEnd();
 }
 }  // namespace
 
