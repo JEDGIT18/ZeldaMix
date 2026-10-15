@@ -19,6 +19,7 @@ DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*), Came
 namespace zm {
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);  // ww_body.inc
 bool ww_bow_camera_active();  // ww_body.inc: his first-person bow view this frame
+bool ww_lockon_camera(dCamera_c* cam);  // ww_lockon_camera.cpp: WW's Z-targeting camera
 
 namespace {
 void on_camera_run(ModContext*, void* args, void* retval, void*) {
@@ -34,6 +35,8 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
         cam->mEye = eye;
         cam->mCenter = center;
         cam->mFovy = fovy;
+    } else {
+        ww_lockon_camera(cam);  // Z-targeting: Wind Waker's GameCube lock-on camera
     }
 }
 

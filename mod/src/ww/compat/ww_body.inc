@@ -1264,6 +1264,28 @@ void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from) {
     ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, &pos, &angle);
 }
 
+// His state for Wind Waker's lock-on camera (ww_lockon_camera.cpp): not while he aims an item (WW's
+// subject cameras: boomerang/hookshot aim, first-person bow) or an event runs
+struct WwLockonPlayer {
+    cXyz attnPos;
+    s16 yaw = 0;
+    bool onGround = true;
+    bool wallHide = false;
+    bool charging = false;
+};
+bool ww_lockon_player(WwLockonPlayer* out) {
+    ww::daPy_lk_c* b = g_body;
+    if (!b || !ww_link_active() || ::dComIfGp_event_runCheck() || ww_bow_camera_active()) return false;
+    if (ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_BOOMERANG_AIM_e | ww::daPyStts0_HOOKSHOT_AIM_e)) return false;
+    if (b->checkPlayerNoDraw()) return false;  // first person
+    out->attnPos = b->attention_info.position;
+    out->yaw = b->shape_angle.y;
+    out->onGround = b->mAcch.ChkGroundHit();
+    out->wallHide = ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK1_e | ww::daPyStts0_UNK20_e | ww::daPyStts0_UNK40_e) != 0;
+    out->charging = ww::dComIfGp_checkPlayerStatus1(0, ww::daPyStts1_UNK20000_e) != 0;
+    return true;
+}
+
 // His bombs' WW look on TP's bomb actor (ww/tp_bomb.cpp hooks -> ww_bomb.inc)
 bool ww_bomb_is_his(fopAc_ac_c* bomb) { return ww::zm_bomb_is_his(bomb); }
 bool ww_bomb_is_his_ptr(const void* p) { return ww::zm_bomb_is_his_ptr(p); }

@@ -1,0 +1,333 @@
+// WW Link's Z-targeting camera: Wind Waker's GameCube lock-on camera (tww d_camera.cpp
+// dCamera_c::lockonCamera, the Field camera type's lock-on style LL01 from d_cam_style.cpp and the
+// dCamSetup_c defaults from d_cam_param.cpp). User (2026-10-15): TP's camera framed his Z-targeting
+// low and from the side ("locked to the ground"); make it Wind Waker's. TP's camera keeps running;
+// while he holds Z (TP's attention Lockon(), which his own lock reads too) its eye, centre and field of
+// view are replaced with this one's (ww/tp_camera.cpp), and TP's camera carries on from there.
+// Not ported: WW's attention edge flags (TP's differ), the force lock-off when a wall hides the
+// target, the boomerang-flight latitude case and the 0x80080 "player out of sight" camera flags.
+
+#include "mod.hpp"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.hpp"
+
+#include "d/d_attention.h"
+#include "d/d_bg_s_lin_chk.h"
+#include "d/d_camera.h"
+#include "d/d_com_inf_game.h"
+#include "m_Do/m_Do_controller_pad.h"
+
+#include <cmath>
+
+namespace zm {
+// his state for the camera (ww_body.inc)
+struct WwLockonPlayer {
+    cXyz attnPos;        // attention position (WW: 92.5 over his feet)
+    s16 yaw = 0;         // shape angle
+    bool onGround = true;
+    bool wallHide = false;  // WW status0 UNK1/UNK20/UNK40 (wall-hide moves): parallel framing
+    bool charging = false;  // WW status1 UNK20000 (spin charge): charge latitude
+};
+bool ww_lockon_player(WwLockonPlayer* out);  // false: not his lock-on camera (aiming, events, ...)
+
+namespace {
+// ---- tww d_cam_param.cpp (dCamMath) ----
+f32 rationalBezierRatio(f32 x, f32 y) {
+    f64 sign;
+    if (x >= 0.0f) {
+        sign = 1.0;
+    } else {
+        sign = -1.0;
+        x = -x;
+    }
+    const f64 a = 2.0 * x * y - 2.0 * x - 2.0 * y;
+    const f64 b = -a - 1.0;
+    const f64 disc = a * a - 4.0 * b * x;
+    const f64 n = -a - (disc > 0.0 ? std::sqrt(disc) : 0.0);
+    const f64 d = b * 2.0;
+    if (d > 1e-07 || d < -1e-07) {
+        const f64 t = n / d;
+        const f64 t2 = t * t, u = 1.0 - t;
+        const f64 den = t2 + (u * u + y * (2.0 * u * t));
+        if (den > 1e-07f) return f32(sign * (t2 / den));
+    }
+    return 0.0f;
+}
+f32 customRBRatio(f32 x, f32 y) {
+    if (x > 0.70710678f) return x < 0.0f ? -1.0f : 1.0f;
+    return rationalBezierRatio(x * 1.41421356f, y);
+}
+f32 xzDist(const cXyz& a, const cXyz& b) { return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)); }
+
+// ---- dCamSetup_c defaults (tww d_cam_param.cpp) ----
+constexpr f32 kCusCus = 0.2f;
+constexpr f32 kM028 = 0.33f;
+constexpr f32 kBaseCushion = 0.28f;  // Cushion4Base
+constexpr f32 kJumpCushion = 1.0f;   // Cushion4Jump
+constexpr f32 kCurveWeight = 1.0f;
+constexpr f32 kParallelDist = 60.0f;
+constexpr f32 kChargeLatitude = 27.0f;
+constexpr int kChargeTimer = 20;
+constexpr f32 kChargeBRatio = 2.0f;
+constexpr int kM0B0 = 60;
+constexpr f32 kM0B4 = 0.15f;
+constexpr f32 kLatUpper = 80.0f, kLatLower = -60.0f;  // CheckLatitudeRange (m060, m05C)
+
+// ---- LL01: the Field camera type's lock-on style (tww d_cam_style.cpp; Field = types[] "Field") ----
+constexpr f32 kLL01[30] = {-99999.99f, -99999.99f, -99999.99f, 0.4f, 0.2f, 7.5f, -17.5f, 20.0f, -22.5f, 5.0f,
+    450.0f, 125.0f, 750.0f, 480.0f, 420.0f, 0.0f, -60.0f, 60.0f, 20.0f, -5.0f, 0.04f, 0.02f, -99999.99f, 75.0f,
+    20.0f, 55.0f, 52.5f, 54.5f, 48.0f, 62.0f};
+enum { P3 = 3, P4 = 4, LOCK_CH_MIN = 8, LOCK_CH_MAX = 9, P10 = 10, P11 = 11, P12 = 12, P13 = 13, P14 = 14, P20 = 20, P21 = 21,
+    LOCK_LAT_MIN = 18, LOCK_LAT_MAX = 19, LOCK_LON_MIN = 23, LOCK_LON_MAX = 24, LOCK_FOVY_MIN = 28, LOCK_FOVY_MAX = 29 };
+cSAngle lockonLongitude(f32 t) {
+    cSAngle r(kLL01[LOCK_LON_MIN]);
+    r += (cSAngle(kLL01[LOCK_LON_MAX]) - r) * t;
+    return r;
+}
+cSAngle lockonLatitude(f32 t) {
+    cSAngle r(kLL01[LOCK_LAT_MIN]);
+    r += (cSAngle(kLL01[LOCK_LAT_MAX]) - r) * t;
+    return r;
+}
+f32 lockonFovy(f32 t) { return kLL01[LOCK_FOVY_MIN] + t * (kLL01[LOCK_FOVY_MAX] - kLL01[LOCK_FOVY_MIN]); }
+f32 lockonCenterHeight(f32 t) { return kLL01[LOCK_CH_MIN] + t * (kLL01[LOCK_CH_MAX] - kLL01[LOCK_CH_MIN]); }
+f32 radiusRatio(f32 r) {
+    const f32 c = kLL01[P10];
+    if (r < c) {
+        const f32 d = c - r, span = c - kLL01[P11];
+        if (d >= span) return -1.0f;
+        if (span > 0.0001f) return -d / span;
+    } else if (r > c) {
+        const f32 d = r - c, span = kLL01[P12] - c;
+        if (d >= span) return 1.0f;
+        if (span > 0.0001f) return d / span;
+    }
+    return 0.0f;
+}
+bool defaultRadius(f32* r) {  // within [P14, P13]: true; else clamped, false
+    const f32 lo = std::min(kLL01[P13], kLL01[P14]), hi = std::max(kLL01[P13], kLL01[P14]);
+    if (*r > hi) { *r = hi; return false; }
+    if (*r < lo) { *r = lo; return false; }
+    return true;
+}
+
+bool lineBG(const cXyz& a, const cXyz& b, cXyz* cross = nullptr) {
+    dBgS_CamLinChk chk;
+    chk.Set(&a, &b, nullptr);
+    if (!dComIfG_Bgsp().LineCross(&chk)) return false;
+    if (cross) *cross = chk.GetCross();
+    return true;
+}
+
+// ---- the view (WW: mViewCache) and lock-on work area (WW: mWork.lockon) ----
+struct View {
+    cXyz center, eye;
+    cSGlobe dir;  // centre -> eye
+    f32 fovy = 55.0f;
+};
+struct Work {
+    int frames = 0;   // WW m108 / m11C: frames in this mode
+    bool settled = false;  // WW flag 0x100
+    int chargeT = 0;  // m380
+    int hidden = 0;   // m388
+    int side = 0, hideSide = 0;  // m3A0, m3A4
+    cXyz base;        // m390
+    cSGlobe offset;   // m3A8: centre from base
+    f32 w4 = 0.0f, w3 = 0.0f;  // m3B0, m3B4
+    f32 cushion = kBaseCushion;  // m3B8
+};
+View s_view;
+Work s_work;
+bool s_active = false;
+}  // namespace
+
+// Called after TP's camera ran: true = the view was replaced with Wind Waker's lock-on view
+bool ww_lockon_camera(dCamera_c* cam) {
+    WwLockonPlayer pl;
+    dAttention_c* attn = dComIfGp_getAttention();
+    if (!attn || !attn->Lockon() || !ww_lockon_player(&pl)) {
+        s_active = false;
+        return false;
+    }
+    if (!s_active) {  // entering: from the view TP's camera has (WW: mode change keeps mViewCache)
+        s_active = true;
+        s_view.center = cam->mCenter;
+        s_view.eye = cam->mEye;
+        s_view.dir.Val(cam->mEye - cam->mCenter);
+        s_view.fovy = cam->mFovy;
+        s_work = Work();
+        s_work.base = s_view.center;
+        s_work.offset.Val(s_view.center - pl.attnPos);
+        s_work.w4 = s_work.w3 = 0.0f;
+        s_work.cushion = kBaseCushion;
+    }
+    const f32 p4 = kLL01[P4], p3 = kLL01[P3];
+    fopAc_ac_c* target = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
+
+    f32 releaseDist = attn->LockonReleaseDistanse();
+    f32 hDist = 10000.0f;
+    f32 ratio;
+    cSGlobe toTarget;
+    if (pl.wallHide) {
+        toTarget.Val(kParallelDist, cSAngle::_0, cSAngle(cSAngle(pl.yaw).Inv()));
+        ratio = 1.0f;
+        target = nullptr;
+    } else if (target) {
+        const cXyz tp = target->attention_info.position;
+        toTarget.Val(tp - pl.attnPos);
+        ratio = std::min(1.0f, toTarget.R() / releaseDist);
+        hDist = xzDist(tp, pl.attnPos);
+    } else {
+        toTarget.Val(kParallelDist, cSAngle::_0, cSAngle(pl.yaw));
+        ratio = 1.0f;
+    }
+
+    cSAngle yawToTarget = toTarget.U();
+    cSAngle lon = lockonLongitude(ratio);
+    if (s_work.frames < kM0B0 && !s_work.settled) {
+        lon *= f32(s_work.frames) / f32(kM0B0);
+    } else if (s_work.frames >= kM0B0) {
+        s_work.settled = true;
+    }
+    cSAngle rel = cSAngle(s_view.dir.U().Inv()) - yawToTarget;
+    if (rel < cSAngle::_0) {
+        s_work.side = 0;
+        yawToTarget -= lon;
+        rel = -yawToTarget;
+    } else {
+        s_work.side = 1;
+        yawToTarget += lon;
+    }
+
+    const cXyz playerPos = pl.attnPos;
+    bool hidden = false;
+    if (lineBG(s_view.center, playerPos) && lineBG(s_view.eye, s_view.center)) {
+        hidden = true;
+        s_work.hidden = 60;
+    }
+    const f32 stickMain = mDoCPd_c::getStickValue(PAD_1);
+    if (s_work.hidden) {
+        s_work.hidden--;
+        if (!s_work.hidden && stickMain <= 0.1f) s_work.hidden = 1;
+        hidden = true;
+    }
+    const f32 cStickKeep = 1.0f - std::fabs(mDoCPd_c::getSubStickY(PAD_1));
+
+    const f32 cush = pl.onGround ? kBaseCushion : kJumpCushion;
+    s_work.cushion += (cush - s_work.cushion) * kCusCus;
+    s_work.base.x = playerPos.x;
+    s_work.base.z = playerPos.z;
+    const f32 centerH = lockonCenterHeight(ratio) + (hidden ? 25.0f : 0.0f);
+    s_work.base.y += s_work.cushion * ((playerPos.y + centerH) - s_work.base.y);
+
+    const f32 near5 = toTarget.R() * 0.05f;
+    f32 reach;
+    if (target) {
+        const f32 c1 = rel.Cos();
+        const f32 c2 = cSAngle(toTarget.V() * 1.3f).Cos();
+        reach = (toTarget.R() - near5 * 2.0f) * std::fabs((std::fabs(c1) < std::fabs(c2) ? c1 : c2) * -0.5f + 0.5f);
+    } else {
+        reach = toTarget.R() * std::fabs(rel.Cos() * -0.5f + 0.5f);
+    }
+
+    const cSAngle tgtYaw = toTarget.U();
+    s_work.w3 += (p3 - s_work.w3) * kCusCus;
+    s_work.w4 += (p4 - s_work.w4) * kCusCus;
+    cSAngle offU = s_work.offset.U() + (tgtYaw - s_work.offset.U()) * s_work.w3;
+    cSAngle offV;
+    f32 offR;
+    if (hidden) {
+        offR = s_work.offset.R() * 0.75f;
+        offV = s_work.offset.V() + (toTarget.V() - s_work.offset.V()) * 0.05f;
+    } else {
+        offR = s_work.offset.R() + s_work.w4 * ((reach + near5) - s_work.offset.R());
+        offV = s_work.offset.V() + (toTarget.V() - s_work.offset.V()) * s_work.w3;
+    }
+    s_work.offset.Val(offR, offV, offU);
+    s_view.center = s_work.base + s_work.offset.Xyz();
+
+    const cSGlobe lastEye(s_view.eye - s_view.center);
+    cSAngle eyeU = s_view.dir.U();
+    cSAngle eyeV = s_view.dir.V();
+    const f32 lastR = s_view.dir.R();
+    cSAngle lag = rel - lon;
+    f32 turn;
+    if (hidden) {
+        const cSAngle side(s_work.hideSide == 1 ? 15.0f : -15.0f);
+        eyeU += (cSAngle(s_view.dir.U().Inv()) + side - eyeU) * 0.05f;
+    } else {
+        if (!target) {
+            turn = kM028;
+        } else if (!s_work.settled) {
+            if (lon == cSAngle::_0) {
+                turn = 0.15f;
+            } else {
+                const f32 t = f32(s_work.frames) / f32(kM0B0);
+                const f32 w = kLL01[P21] * customRBRatio(-(f32(lag.Val()) / f32(lon.Val())), kCurveWeight);
+                turn = w + (1.0f - t) * (kM0B4 - w);
+            }
+        } else if (rel.Val() < lon.Val()) {
+            turn = kLL01[P21] * customRBRatio(-(f32(lag.Val()) / f32(lon.Val())), kCurveWeight);
+        } else {
+            cSAngle lim(45.0f);
+            if (lon > cSAngle(135.0f)) lim = cSAngle::_180 - lon;
+            turn = kLL01[P20] * rationalBezierRatio(f32(lag.Val()) / f32(lim.Val()), kCurveWeight);
+            if (hDist < 100.0f) turn *= rationalBezierRatio(hDist / 100.0f, 1.0f);
+        }
+        const cSAngle want = cSAngle(yawToTarget.Inv()) - s_view.dir.U();
+        eyeU += want * turn;
+    }
+
+    if (pl.charging) {
+        if (s_work.chargeT <= kChargeTimer) {
+            const f32 b = rationalBezierRatio(f32(s_work.chargeT) / f32(kChargeTimer), kChargeBRatio);
+            eyeV += (cSAngle(kChargeLatitude) - eyeV) * b;
+            s_work.chargeT++;
+        } else {
+            eyeV = cSAngle(kChargeLatitude);
+        }
+    } else if (hidden) {
+        // (tww's decompile reads U() here and below; latitudes from a yaw make no sense in a function
+        // marked Nonmatching: the latitude V() is used)
+        eyeV -= (toTarget.V() * 0.7f + eyeV) * 0.1f;
+    } else {
+        s_work.chargeT = 0;
+        if (!pl.onGround) {
+            eyeV += (lastEye.V() - eyeV) * cStickKeep * std::fabs(s_view.dir.V().Cos());
+        } else {
+            eyeV += (lockonLatitude(ratio) - eyeV) * kM028;
+        }
+        const s16 lo = cAngle::d2s(kLatLower), hi = cAngle::d2s(kLatUpper);
+        if (eyeV.Val() > hi) eyeV = cSAngle(hi);
+        if (eyeV.Val() < lo) eyeV = cSAngle(lo);
+    }
+
+    // radius: eased back into the style's default range (LL01: 420-480)
+    f32 radius = lastR;
+    if (hidden) {
+        radius = lastR + (280.0f - lastR) * 0.05f;
+    } else {
+        f32 r = lastEye.R();
+        if (!defaultRadius(&r)) radius = lastR + (r - lastR) * 0.05f;
+    }
+
+    s_view.dir.Val(radius, eyeV, eyeU);
+    s_view.eye = s_view.center + s_view.dir.Xyz();
+    s_view.fovy += (lockonFovy(ratio) - s_view.fovy) * kM028;
+    // walls between the centre and the eye: the eye in front of them (WW's camera BG check after its
+    // algorithm)
+    cXyz cross;
+    if (lineBG(s_view.center, s_view.eye, &cross)) {
+        cXyz back = s_view.center - cross;
+        const f32 l = back.abs();
+        if (l > 1.0f) cross += back * (10.0f / l);
+        s_view.eye = cross;
+    }
+    s_work.frames++;
+
+    cam->mCenter = s_view.center;
+    cam->mEye = s_view.eye;
+    cam->mFovy = s_view.fovy;
+    return true;
+}
+
+}  // namespace zm
