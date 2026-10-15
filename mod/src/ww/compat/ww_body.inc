@@ -929,6 +929,7 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     g_body->execute();
     dev_stall_end();
+    ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
     {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
        // open yet - WW Link doesn't start TP's door/talk/chest events)
         // (after TP's room start has placed him: moved on his first frame, he was put back at the
