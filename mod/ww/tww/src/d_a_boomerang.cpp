@@ -280,7 +280,7 @@ BOOL daBoomerang_c::draw() {
             if (pActor) {
                 mSightPacket.setSight(&pActor->eyePos, i);
             } else {
-                mSightPacket.setSight(NULL, i);
+                mSightPacket.setSight(zm_boomerang_spot(this, i), i); // [zeldamix] TP's spot locks
             }
         }
 
@@ -446,6 +446,7 @@ void daBoomerang_c::setAimPos() {
     if (mIsReturning) {
         mTargetPos = daPy_getPlayerLinkActorClass()->getBoomerangCatchPos();
     } else {
+        if (zm_boomerang_hold_aim(this, &mTargetPos)) return; // [zeldamix] through a wind-caught target, as TP
         for (int i = mCurLockIdx; i < mLockCnt; i++) {
             if (mLockActors[i] != NULL) {
                 mTargetPos = mLockActors[i]->eyePos;
@@ -460,6 +461,7 @@ void daBoomerang_c::setAimPos() {
 void daBoomerang_c::checkBgHit(cXyz* pi_start, cXyz* pi_end) {
     mLinChk.Set(pi_start, pi_end, this);
     if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
+        if (zm_boomerang_spot_bg(this, mLinChk.GetCross())) return; // [zeldamix] TP: on past a spot lock
         current.pos.set(mLinChk.GetCross());
         dComIfGp_particle_setP1(dPa_name::ID_AK_JN_NG, &current.pos);
         mIsReturning = true;
@@ -616,17 +618,18 @@ BOOL daBoomerang_c::procMove() {
                 }
             }
         } else {
-            if (dist < speedF || (mCps.ChkAtHit() && mCps.GetAtHitAc() == mLockActors[mCurLockIdx])) {
+            if (!zm_boomerang_holding(this) && (dist < speedF || (mCps.ChkAtHit() && mCps.GetAtHitAc() == mLockActors[mCurLockIdx]))) { // [zeldamix] TP's hold
                 // Boomerang hit its current target.
                 mJustHit = true;
                 mLockActors[mCurLockIdx] = NULL;
                 mLockActorIDs[mCurLockIdx] = fpcM_ERROR_PROCESS_ID_e;
                 mCurLockIdx++;
                 mFreeFlyOut = false;
+                zm_boomerang_reached(this, mTargetPos); // [zeldamix] TP's hold there while the gale carries something
             }
         }
 
-        if (!mIsReturning && (mCancelFlg || (!mFreeFlyOut && mLockCnt <= mCurLockIdx) || mCps.ChkAtShieldHit())) {
+        if (!mIsReturning && (mCancelFlg || (!mFreeFlyOut && mLockCnt <= mCurLockIdx && !zm_boomerang_holding(this)) || mCps.ChkAtShieldHit())) {
             // Boomerang should return. It either was canceled, hit its last target, or hit a shield.
             mJustHit = true;
             mIsReturning = true;

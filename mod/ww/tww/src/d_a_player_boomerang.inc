@@ -176,8 +176,9 @@ BOOL daPy_lk_c::procBoomerangSubject() {
             daBoomerang_c* boomerang = (daBoomerang_c*)mActorKeepEquip.getActor();
             if (boomerang != NULL) {
                 cXyz sight;
-                checkSightLine(boomerang->getFlyMax(), &sight);
+                const BOOL sightBg = checkSightLine(boomerang->getFlyMax(), &sight); // [zeldamix]
                 mSightPacket.setPos(&sight);
+                zm_boomerang_r_lock(boomerang, sight, sightBg); // [zeldamix] TP's R lock
                 mSightPacket.onDrawFlg();
             }
         }

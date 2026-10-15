@@ -100,6 +100,13 @@ constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 class daPy_lk_c;
 void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternion* quat);  // ww_body.inc
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars
+class daBoomerang_c;
+bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target);  // ww_actors.inc: TP's flight through a wind-caught lock
+bool zm_boomerang_holding(daBoomerang_c* b);                 // ww_actors.inc: in TP's 10-frame hold
+void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos);  // ww_actors.inc: a target reached
+void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg);  // ww_actors.inc: TP's R lock
+cXyz* zm_boomerang_spot(daBoomerang_c* b, int i);             // ww_actors.inc: a spot lock's position
+bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross);  // ww_actors.inc: BG at a spot lock
 
 // WW's actor toon colours (tevStr mColorC0 shade / mColorK0 lit: the two ends of the toon ramp, set
 // by WW's kankyo per actor; tools/ww_port_patch.py points the player code's reads here). TP lights
@@ -288,6 +295,8 @@ bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
 void tp_boomerang_delete(fopAc_ac_c* shell);
 void tp_boomerang_gale(fopAc_ac_c* shell);       // TP's gale while it flies (after the shell follows)
 void tp_boomerang_gale_draw(fopAc_ac_c* shell);  // TP's whirlwind model
+bool tp_boomerang_carrying(fopAc_ac_c* shell);    // something rides the gale (TP WIND_CATCH)
+void tp_boomerang_carry_reset(fopAc_ac_c* shell);
 // His arrows are TP's arrow processes running WW's arrows (ww/tp_arrow.cpp)
 fopAc_ac_c* tp_arrow_create(const cXyz* pos, int roomNo);
 void tp_arrow_delete(fopAc_ac_c* shell);

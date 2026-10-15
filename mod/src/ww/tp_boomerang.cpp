@@ -72,6 +72,13 @@ void wind_hit_callback(fopAc_ac_c* shell, dCcD_GObjInf*, fopAc_ac_c* touched, dC
 }
 }  // namespace
 
+// Something rides the gale (TP's riders call onWindCatch on Link's thrown boomerang every frame:
+// daPy_boomerangMove_c::posMove); TP never clears the flag, so it is cleared at each throw.
+bool tp_boomerang_carrying(fopAc_ac_c* shell) {
+    return static_cast<daBoomerang_c*>(shell)->checkStateFlg0(daBoomerang_c::WIND_CATCH) != 0;
+}
+void tp_boomerang_carry_reset(fopAc_ac_c* shell) { static_cast<daBoomerang_c*>(shell)->offStateFlg0(daBoomerang_c::WIND_CATCH); }
+
 void tp_boomerang_gale(fopAc_ac_c* shell) {
     daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
     if (fopAcM_GetParam(b) == 0) {

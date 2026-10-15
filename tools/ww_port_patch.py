@@ -286,6 +286,30 @@ RULES = [
      r"\1\2    /* 0xDF */ {&daPy_lk_c::procZmBombPut,            ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] sets a TP bombling down\2", "bombling put proc entry"),
     (r"(    BOOL procZmRoofHang\(\);)(\r?\n)(?!\s+BOOL procZmBombPut_init)",
      r"\1\2    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (ww_bomb.inc)\2    BOOL procZmBombPut();\2", "bombling put decls"),
+    # TP's boomerang flies on through where its current target was when the gale caught it (ww_actors.inc
+    # zm_boomerang_hold_aim; TP d_a_boomerang.cpp moveLineCallback: 10 frames to its eyePos).
+    (r"(    \} else \{\r?\n)(        for \(int i = mCurLockIdx; i < mLockCnt; i\+\+\) \{\r?\n            if \(mLockActors\[i\] != NULL\) \{\r?\n                mTargetPos = mLockActors\[i\]->eyePos;)",
+     r"\1        if (zm_boomerang_hold_aim(this, &mTargetPos)) return; // [zeldamix] through a wind-caught target, as TP\n\2", "boomerang hold aim"),
+    # While TP's gale carries something, TP's boomerang lingers 10 frames at each target it reaches (at
+    # speed 40) and only heads home after the last one's (d_a_boomerang.cpp procMove field_0x957): a
+    # carried bomb meets the enemy then. WW's reach and return checks wait for that hold (ww_actors.inc).
+    (r"if \(dist < speedF \|\| \(mCps\.ChkAtHit\(\) && mCps\.GetAtHitAc\(\) == mLockActors\[mCurLockIdx\]\)\) \{",
+     "if (!zm_boomerang_holding(this) && (dist < speedF || (mCps.ChkAtHit() && mCps.GetAtHitAc() == mLockActors[mCurLockIdx]))) { // [zeldamix] TP's hold", "boomerang reach waits for hold"),
+    (r"(                mCurLockIdx\+\+;\r?\n                mFreeFlyOut = false;)(\r?\n)(?!\s+zm_boomerang_reached)",
+     r"\1\2                zm_boomerang_reached(this, mTargetPos); // [zeldamix] TP's hold there while the gale carries something\2", "boomerang reached hold"),
+    (r"\(!mFreeFlyOut && mLockCnt <= mCurLockIdx\) \|\|",
+     "(!mFreeFlyOut && mLockCnt <= mCurLockIdx && !zm_boomerang_holding(this)) ||", "boomerang return waits for hold"),
+    # TP's R lock while aiming the boomerang (user: both WW's auto-lock and TP's R): R locks the spot the
+    # aim dot is on when it is on the ground or a wall (TP d_a_boomerang.cpp: m_lockActorsPositions);
+    # spot locks are flown to and marked like WW's actor locks (ww_actors.inc).
+    (r"(                )checkSightLine\(boomerang->getFlyMax\(\), &sight\);(\r?\n)(                mSightPacket\.setPos\(&sight\);)(\r?\n)",
+     r"\1const BOOL sightBg = checkSightLine(boomerang->getFlyMax(), &sight); // [zeldamix]\2\3\4\1zm_boomerang_r_lock(boomerang, sight, sightBg); // [zeldamix] TP's R lock\4", "boomerang R lock"),
+    (r"mSightPacket\.setSight\(NULL, i\);",
+     "mSightPacket.setSight(zm_boomerang_spot(this, i), i); // [zeldamix] TP's spot locks", "boomerang spot lock marks"),
+    # A spot lock lies on the BG: TP's boomerang meeting the BG within 50 of the spot it is heading for
+    # goes on to its next lock instead of bouncing back (TP checkBgHit: field_0x718, abs2 < 2500).
+    (r"(    mLinChk\.Set\(pi_start, pi_end, this\);\r?\n    if \(dComIfG_Bgsp\(\)->LineCross\(&mLinChk\)\) \{\r?\n)(?!\s+if \(zm_boomerang_spot_bg)",
+     r"\1        if (zm_boomerang_spot_bg(this, mLinChk.GetCross())) return; // [zeldamix] TP: on past a spot lock\n", "boomerang spot lock BG"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he

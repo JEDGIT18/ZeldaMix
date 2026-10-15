@@ -265,16 +265,124 @@ fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c*) {
 // of it (d_a_e_ba.cpp e_ba_wind: boomerang position + offset); WW's own test (within one frame's
 // travel of the target, or its capsule hitting it) never passed, and a boomerang locked on a caught
 // Keese chased it out of the world (2026-10-14).
+// TP also flies on for 10 frames toward where that actor was when it was the one it was heading for
+// (moveLineCallback: field_0x957 = 10, m_moveTargetPos = its eyePos): it passes over a bomb the gale
+// caught before turning to the next target. Without it his boomerang turned away ~150 early and the
+// bomb rode off to the side (user: WW's boomerang missed its lock).
+namespace {
+int s_boomHoldFrames = 0;
+cXyz s_boomHoldPos;
+bool s_boomHoldStay = false;  // a reached target's hold: the full 10 frames (TP), not ended on arrival
+}  // namespace
+
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
     HostedActor* h = zm_slot_of_shell(shell);
     if (!h || h->name != fpcNm_BOOMERANG_e || !touched) return;
     daBoomerang_c* b = (daBoomerang_c*)h->actor;
+    int current = -1;  // the lock it is heading for (WW setAimPos: the first live one from mCurLockIdx)
+    for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
+        if (b->mLockActors[i] != NULL) {
+            current = i;
+            break;
+        }
+    }
     for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
         if ((void*)b->mLockActors[i] == (void*)touched) {
             b->mLockActors[i] = NULL;
             b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
+            if (i == current && !b->mIsReturning) {
+                s_boomHoldFrames = 10;
+                s_boomHoldPos = touched->eyePos;
+                s_boomHoldStay = false;
+                ::zm::dev("boomerang: gale caught its target (proc name {}), on through ({:.0f}, {:.0f}, {:.0f})",
+                    int(fopAcM_GetName(touched)), s_boomHoldPos.x, s_boomHoldPos.y, s_boomHoldPos.z);
+            }
         }
     }
+}
+
+// TP's R lock (user: with WW's automatic actor locks): while aiming, R locks the spot the aim dot is on
+// when it is on the ground or a wall (TP d_a_boomerang.cpp: checkBoomerangLockTrigger +
+// checkItemSightBgHit -> m_lockActorsPositions, field_0x718); WW's list has actors only, so a spot lock
+// is an empty slot with its position kept here.
+namespace {
+bool s_boomSpot[BOOMERANG_LOCK_MAX] = {};
+cXyz s_boomSpotPos[BOOMERANG_LOCK_MAX];
+}  // namespace
+
+void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
+    if (b->mLockCnt == 0) {
+        for (bool& s : s_boomSpot) s = false;  // WW cleared its locks (resetLockActor)
+    }
+    if (!mDoCPd_c::getTrigR(0) || !sightBg || b->mLockCnt >= BOOMERANG_LOCK_MAX) return;
+    static const u32 se_flg[BOOMERANG_LOCK_MAX] = {
+        JA_SE_BOOM_LOCK_ON_1, JA_SE_BOOM_LOCK_ON_2, JA_SE_BOOM_LOCK_ON_3, JA_SE_BOOM_LOCK_ON_4, JA_SE_BOOM_LOCK_ON_5,
+    };
+    const int i = b->mLockCnt;
+    b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
+    b->mLockActors[i] = NULL;
+    s_boomSpot[i] = true;
+    s_boomSpotPos[i] = sight;
+    b->mSightPacket.initFrame(i);
+    mDoAud_seStart(se_flg[i]);
+    b->mLockCnt++;
+    ::zm::dev("boomerang: R lock {} on the spot ({:.0f}, {:.0f}, {:.0f})", i, sight.x, sight.y, sight.z);
+}
+
+// TP's checkBgHit: the BG met within 50 of the spot lock it is heading for, and more locks after it: on
+// to the next (the last one: it bounces back as from any wall)
+bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross) {
+    if (b->mIsReturning) return false;
+    const int i = b->mCurLockIdx;
+    if (i < 0 || i >= b->mLockCnt - 1 || !s_boomSpot[i] || s_boomSpotPos[i].abs2(cross) >= 2500.0f) return false;
+    s_boomSpot[i] = false;
+    b->mCurLockIdx++;
+    b->mJustHit = true;
+    return true;
+}
+
+cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
+    return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boomSpot[i]) ? &s_boomSpotPos[i] : NULL;
+}
+
+bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
+    if (s_boomHoldFrames > 0 && !b->mIsReturning) {
+        if (!s_boomHoldStay && b->current.pos.abs(s_boomHoldPos) < b->speedF) {  // there: on to the next lock (WW's own order)
+            s_boomHoldFrames = 0;
+        } else {
+            *target = s_boomHoldPos;
+            return true;
+        }
+    }
+    if (b->mIsReturning) return false;
+    // the next lock in WW's order: an actor (WW's own code aims at it) or one of TP's spot locks
+    for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
+        if (b->mLockActors[i] != NULL) return false;
+        if (s_boomSpot[i]) {
+            b->mCurLockIdx = i;
+            *target = s_boomSpotPos[i];
+            return true;
+        }
+    }
+    return false;
+}
+
+bool zm_boomerang_holding(daBoomerang_c* b) { return s_boomHoldFrames > 0 && !b->mIsReturning; }
+
+// A target reached: while the gale carries something, TP's 10-frame hold there (procMove: field_0x957 =
+// 10, m_moveTargetPos = m_aimPos, speed 40); WW's boomerang turned away at once, and a carried bomb
+// orbiting it (up to 150 off) seldom touched the enemy (user: the bomb carry didn't always work)
+void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos) {
+    HostedActor* h = nullptr;
+    for (HostedActor& x : g_hosted) {
+        if (x.actor == b) h = &x;
+    }
+    if (b->mCurLockIdx > 0 && b->mCurLockIdx <= BOOMERANG_LOCK_MAX) s_boomSpot[b->mCurLockIdx - 1] = false;  // a spot reached: done
+    if (h == nullptr || h->shell == nullptr || !::zm::tp_boomerang_carrying(h->shell)) return;
+    s_boomHoldFrames = 10;
+    s_boomHoldPos = pos;
+    s_boomHoldStay = true;
+    ::zm::dev("boomerang: carrying, holds 10 frames at its target ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y, pos.z);
 }
 
 // TP's execute of a shell. False: not one of his (TP's own item actor: TP's code runs it).
@@ -288,6 +396,26 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     if (!::zm::ww_link_active()) return true;  // TP runs Link (handoff): his item waits for him
     if (h->name == fpcNm_BOOMERANG_e) {
         daBoomerang_c* b = (daBoomerang_c*)h->actor;
+        if (s_boomHoldFrames > 0) s_boomHoldFrames--;  // TP: field_0x957 counts down per frame
+        {  // TP's speed while it holds (procMove: 40), its own otherwise; each throw starts uncarried
+            static bool s_wasHold = false;
+            static f32 s_speed = 60.0f;
+            static u32 s_lastMode = daBoomerang_c::Mode_Wait;
+            const u32 mode = fopAcM_GetParam(b);
+            if (s_lastMode == daBoomerang_c::Mode_Wait && mode != daBoomerang_c::Mode_Wait) {
+                ::zm::tp_boomerang_carry_reset(h->shell);
+                s_boomHoldFrames = 0;
+            }
+            s_lastMode = mode;
+            const bool hold = s_boomHoldFrames > 0 && !b->mIsReturning;
+            if (hold && !s_wasHold) s_speed = b->speedF;
+            if (hold) {
+                b->speedF = 40.0f;
+            } else if (s_wasHold) {
+                b->speedF = s_speed;
+            }
+            s_wasHold = hold;
+        }
         // What fopAc_Execute does before every TP actor's execute: his boomerang's collider runs from
         // its old position to its current one; a stale old position made it a line back to the throw.
         b->old = b->current;
