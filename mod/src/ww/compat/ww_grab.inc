@@ -36,15 +36,17 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent, int from
     return TRUE;
 }
 
-// Start of his execute: a caught actor goes over his head as WW's grab does after lifting (tww
-// procGrabUp -> initGrabNextMode: grab upper body, then the next proc - procGrabWait via changeWaitProc).
+// Start of his execute: he lifts a caught actor over his head with WW's lift (tww procGrabUp: GRABUP,
+// carrying it from where it is to his hands, then initGrabNextMode -> procGrabWait). TP Link lifts
+// it the same way (its grab-up animation); TP's helmet turns itself over while it rises (e_mm_mt_carry:
+// rotation eased to upside down) - put straight over his head it swung through him (user).
 void zm_grab_execute(daPy_lk_c* link) {
     if (s_zmCatch == fpcM_ERROR_PROCESS_ID_e) return;
     const fpc_ProcID id = s_zmCatch;
     s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
     if (link->mActorKeepGrab.getID() != id || link->mActorKeepGrab.getActor() == NULL) return;
     link->deleteEquipItem(FALSE);  // his hookshot goes away (TP's setForceGrab: deleteEquipItem)
-    link->initGrabNextMode();
+    link->procGrabUp_init();
 }
 
 // WW's lift (A at an actor that offers carrying) is for TP actors whose carried state is theirs alone:
