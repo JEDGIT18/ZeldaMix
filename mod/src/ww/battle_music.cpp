@@ -3,6 +3,8 @@
 // playing, TP's battle sub-music is muted and WW's battle theme (JaiSeq.bdt entry 17, JA_BGM_BATTLE_NORM)
 // plays through the native WW sound layer (ww/sound.cpp) instead, at TP's music volume.
 
+#include <algorithm>
+
 #include "mod.hpp"  // before the game headers (fmt)
 
 #include "JSystem/JAudio2/JAISeqMgr.h"
@@ -12,12 +14,14 @@
 namespace zm {
 
 u32 ww_music_start(int index, f32 fadeSeconds);  // ww/sound.cpp
+void ww_music_level(u32 handle, f32 level);       // ww/sound.cpp
 void ww_music_stop(u32 handle, f32 fadeSeconds);
 void ww_music_volume(f32 volume);
 
 namespace {
 constexpr int kWwBattleTheme = 17;  // JA_BGM_BATTLE_NORM's sequence (its sound table entry, offsetNo 17)
 u32 g_battleMusic = 0;
+f32 g_battleLevel = 0.0f;  // WW battle theme's level while it crossfades in
 }  // namespace
 
 u32 ww_battle_music_handle() { return g_battleMusic; }
@@ -64,8 +68,16 @@ void ww_battle_music_frame(bool wwActive) {
     const bool ending = seq->mBattleSeqCount != 0;  // stopBattleBgm: TP's battle music is fading out
     if (wwActive && tpBattle && !ending) {
         if (!g_battleMusic) {
-            g_battleMusic = ww_music_start(kWwBattleTheme, 0.5f);
+            g_battleMusic = ww_music_start(kWwBattleTheme, 0.0f);
+            g_battleLevel = 0.0f;
             ::zm::dev("WW battle music: on (TP battle BGM {:#x})", sub);
+        }
+        // a crossfade, as TP's: WW's theme comes in as the area music goes out (TP fades its main BGM
+        // over ~2 s, speed-dependent: Z2SeqMgr::startBattleBgm); before, WW's started at full volume
+        // and both played those 2 s (user, Lakebed Temple)
+        if (g_battleLevel < 1.0f) {
+            g_battleLevel = std::max(g_battleLevel, 1.0f - seq->mMainBgmMaster.intensity_);
+            ww_music_level(g_battleMusic, g_battleLevel);
         }
     } else if (g_battleMusic) {
         ww_music_stop(g_battleMusic, ending ? f32(seq->mBattleSeqCount) / 30.0f : 1.0f);
@@ -81,7 +93,7 @@ void ww_battle_music_frame(bool wwActive) {
         if (++s_tick % 30 == 0) {
             JAISoundHandle* sh = seq->getSubBgmHandle();
             JAISoundHandle* mh = seq->getMainBgmHandle();
-            ::zm::dev("battle mix: sub {:#x} aux {:.2f} fader {:.2f} | main {:#x} aux {:.2f} fader {:.2f} master {:.2f}", sub,
+            ::zm::dev("battle mix: ww level {:.2f} | sub {:#x} aux {:.2f} fader {:.2f} | main {:#x} aux {:.2f} fader {:.2f} master {:.2f}", g_battleLevel, sub,
                 (sh && *sh) ? (*sh)->getAuxiliary().params_.mVolume : -1.0f, (sh && *sh) ? (*sh)->getFader()->value_ : -1.0f,
                 seq->getMainBgmID(), (mh && *mh) ? (*mh)->getAuxiliary().params_.mVolume : -1.0f,
                 (mh && *mh) ? (*mh)->getFader()->value_ : -1.0f, seq->mMainBgmMaster.intensity_);

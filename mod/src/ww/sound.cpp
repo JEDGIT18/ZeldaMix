@@ -1157,6 +1157,15 @@ void ww_music_stop(u32 handle, f32 fadeSeconds) {
 
 void ww_music_volume(f32 volume) { g_musicVolume = volume; }
 
+// A music's fade level set directly (0..1), e.g. to follow another music's crossfade
+void ww_music_level(u32 handle, f32 level) {
+    std::lock_guard lock(g_mutex);
+    if (Sound* s = find_handle(handle); s && !s->stopAfterFade) {
+        s->fade = s->fadeTarget = std::clamp(level, 0.0f, 1.0f);
+        s->fadeRate = 0.0f;
+    }
+}
+
 // A port of a sound's root track, as the game writes it (JAudio's writePortApp).
 void ww_sound_write_port(u32 handle, int port, u16 value) {
     std::lock_guard lock(g_mutex);
