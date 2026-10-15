@@ -194,7 +194,8 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     // WW's subject camera mode 10 (style SX01) serves the bow and the hookshot (tww d_camera.cpp: BOW_AIM
     // or HOOKSHOT_AIM status, not L-locked)
     const bool hook = b && (b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
-                            (b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e &&
+                            ((b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
+                              b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) &&
                              ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)));  // aiming from his hang
     if (!b || !ww_link_active() || (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook)) {
         s_frame = 0;
@@ -914,6 +915,41 @@ bool ww_body_execute(daAlink_c* alink) {
     ww_bridge_set(alink, g_body);
     // What fopAc_Execute does for every TP actor before its execute: the collision correction and
     // the wall/line checks trace from old to current, so a stale old position lets him through walls.
+    {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
+       // open yet - WW Link doesn't start TP's door/talk/chest events), after TP's room start has
+       // placed him
+        static fpc_ProcID s_moved = fpcM_ERROR_PROCESS_ID_e;
+        static fpc_ProcID s_counted = fpcM_ERROR_PROCESS_ID_e;
+        static int s_frames = 0;
+        static int s_traceFrames = 0;
+        if (s_counted != g_owner) {
+            s_counted = g_owner;
+            s_frames = 0;
+        }
+        s_frames++;
+        if (s_traceFrames > 0) {  // dev: where he is the frames after
+            s_traceFrames--;
+            ::zm::dev("lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})", g_body->current.pos.x,
+                g_body->current.pos.y, g_body->current.pos.z, g_body->old.pos.x, g_body->old.pos.z, alink->current.pos.x, alink->current.pos.z);
+        }
+        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved != g_owner && s_frames > 30) {
+            s_moved = g_owner;
+            cXyz p;
+            f32 yaw = -1.0f;
+            if (std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
+                g_body->current.pos = g_body->old.pos = p;
+                alink->current.pos = alink->old.pos = p;
+                // (WW's execute restored his position from its own copy: port rule "no debug keep
+                // pos restore"); the floor he stood on is forgotten (its moving-BG correction)
+                g_body->mAcch.m_gnd.ClearPi();
+                g_body->mAcch.ClrGroundHit();
+                g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
+                if (yaw >= 0.0f) g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+                ::zm::dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+                s_traceFrames = 6;
+            }
+        }
+    }
     g_body->old = g_body->current;
     ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
     ww_hit_marks(g_body);  // last frame's hits (TP's collision runs after the actors)
@@ -940,37 +976,6 @@ bool ww_body_execute(daAlink_c* alink) {
             ::zm::dev("water: hit {} in {} flag80 {} water y {:.0f} pos y {:.0f} ground {:.0f} ground code {} proc {} no-control {}", wtr & 1,
                 (wtr >> 1) & 1, (wtr >> 2) & 1, g_body->mWaterY, g_body->current.pos.y, g_body->mAcch.GetGroundH(), int(g_body->m3580),
                 int(g_body->mCurProc), int(g_body->checkNoControll()));
-        }
-    }
-    {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
-       // open yet - WW Link doesn't start TP's door/talk/chest events)
-        // (after TP's room start has placed him: moved on his first frame, he was put back at the
-        // spawn point a frame later)
-        static fpc_ProcID s_moved = fpcM_ERROR_PROCESS_ID_e;
-        static fpc_ProcID s_counted = fpcM_ERROR_PROCESS_ID_e;
-        static int s_frames = 0;
-        static int s_traceFrames = 0;
-        if (s_counted != g_owner) {
-            s_counted = g_owner;
-            s_frames = 0;
-        }
-        s_frames++;
-        if (s_traceFrames > 0) {  // dev: where he is the frames after
-            s_traceFrames--;
-            ::zm::dev("lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})", g_body->current.pos.x,
-                g_body->current.pos.y, g_body->current.pos.z, g_body->old.pos.x, g_body->old.pos.z, alink->current.pos.x, alink->current.pos.z);
-        }
-        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved != g_owner && s_frames > 30) {
-            s_moved = g_owner;
-            cXyz p;
-            f32 yaw = -1.0f;
-            if (std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
-                g_body->current.pos = g_body->old.pos = p;
-                alink->current.pos = alink->old.pos = p;
-                if (yaw >= 0.0f) g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
-                ::zm::dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
-                s_traceFrames = 6;
-            }
         }
     }
     if (const char* pv = std::getenv("ZM_DEV_PROBE"); pv) {  // dev: floor heights around a point (x,z,yTop)
@@ -1190,7 +1195,8 @@ void ww_switch_hang_check(ww::daPy_lk_c* b) {
     ::fopAcM_Search(ww::zm_switch_hang_hookable, nullptr);
     if (ww::zm_switch_hang_let_go(b->mAcch.ChkGroundHit())) return;  // just let go of one: not until he lands
     if (!b->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) || b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_SWITCH_HANG_e ||
-        b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_FLY_e || b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e) {
+        b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_FLY_e || b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
+        b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) {
         return;
     }
     if (fopAc_ac_c* sw = ww::zm_switch_hang_near(b->current.pos, b->old.pos, 70.0f)) b->procZmSwitchHang_init(sw);

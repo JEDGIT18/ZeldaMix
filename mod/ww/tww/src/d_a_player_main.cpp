@@ -11235,9 +11235,7 @@ BOOL daPy_lk_c::execute() {
     }
     
 #if DEBUG || VERSION > VERSION_DEMO
-    current.pos = l_debug_keep_pos;
-    shape_angle = l_debug_shape_angle;
-    current.angle = l_debug_current_angle;
+    // [zeldamix] no restore from l_debug_keep_pos: the mod moves him from outside execute
 #endif
     
     mCameraInfoIdx = dComIfGp_getPlayerCameraID(0);
@@ -11381,7 +11379,7 @@ BOOL daPy_lk_c::execute() {
     mOldSpeed = speed;
     cXyz sp8 = current.pos;
     mAcch.ClrGroundHit();
-    mAcch.CrrPos(*dComIfG_Bgsp());
+    if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling
     setWaterY();
     autoGroundHit();
     checkLavaFace(&oldPos, dBgS_Attr_NORMAL_e);

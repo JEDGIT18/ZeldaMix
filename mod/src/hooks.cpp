@@ -1,6 +1,7 @@
 // Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -10,6 +11,8 @@
 #include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/d_bg_w.h"
+#include "d/d_bg_w_kcol.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_iter.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
@@ -74,6 +77,70 @@ void dev_dump_actors() {
     fopAcIt_Executor(dev_log_actor, nullptr);
 }
 
+// dev: ZM_DEV_HSSCAN=1 - the loaded rooms' clawshot surfaces (TP's targets are collision, not actors):
+// polygons the hookshot sticks to, by facing (ceiling / wall / floor), one line per 200-unit cell.
+void dev_scan_hookshot_surfaces() {
+    static const bool s_on = std::getenv("ZM_DEV_HSSCAN") != nullptr;
+    if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
+    dBgS& bg = dComIfG_Bgsp();
+    int cells[3] = {0, 0, 0};
+    struct Cell {
+        int x, y, z, kind, n;
+    };
+    static Cell s_cells[400];
+    int nCells = 0, nBg = 0, nTri = 0, nStick = 0;
+    for (int i = 0; i < 256; i++) {
+        cBgS_ChkElm& elm = bg.m_chk_element[i];
+        if (elm.m_bgw_base_ptr == nullptr || !elm.ChkUsed()) continue;
+        dBgW_Base* base = elm.m_bgw_base_ptr;
+        dBgWKCol* kc = dynamic_cast<dBgWKCol*>(base);
+        cBgW* w = kc ? nullptr : dynamic_cast<cBgW*>(base);
+        int triNum = 0, first = 0;
+        if (kc) {  // KCL (the rooms): prisms 1..n (0 unused)
+            KC_Header* h = kc->m_pkc_head;
+            triNum = int((KC_PrismData*)h->m_block_data - &h->m_prism_data[0]);
+            first = 1;
+        } else if (w && w->GetBgd()) {
+            triNum = w->GetBgd()->m_t_num;
+        } else {
+            continue;
+        }
+        nBg++;
+        nTri += triNum;
+        for (int t = first; t < triNum; t++) {
+            if (!base->GetPolyHSStick(t)) continue;
+            nStick++;
+            cBgS_PolyInfo pi;
+            pi.SetActorInfo(i, elm.m_actor_ptr, fpcM_ERROR_PROCESS_ID_e);
+            pi.SetPolyIndex(t);
+            const cM3dGPla pla = base->GetTriPla(pi);
+            cXyz a, b, c;
+            base->GetTriPnt(pi, &a, &b, &c);
+            const int kind = pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);  // ceiling / wall / floor
+            const int cx = int((a.x + b.x + c.x) / 3.0f) / 200 * 200, cy = int((a.y + b.y + c.y) / 3.0f) / 200 * 200,
+                      cz = int((a.z + b.z + c.z) / 3.0f) / 200 * 200;
+            int k = 0;
+            for (; k < nCells; k++) {
+                if (s_cells[k].x == cx && s_cells[k].y == cy && s_cells[k].z == cz && s_cells[k].kind == kind) break;
+            }
+            if (k == nCells) {
+                if (nCells == 400) continue;
+                s_cells[nCells++] = {cx, cy, cz, kind, 0};
+                cells[kind]++;
+            }
+            s_cells[k].n++;
+        }
+    }
+    static const char* const kKind[3] = {"CEILING", "wall", "floor"};
+    ::zm::dev("hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
+        dComIfGp_getStartStageName(), int(dComIfGp_roomControl_getStayNo()), cells[0], cells[1], cells[2], nBg, nTri, nStick);
+    for (int k = 0; k < nCells; k++) {
+        if (s_cells[k].kind == 1) continue;  // walls: many (vines)
+        ::zm::dev("hookshot surface {} cell ({}, {}, {}) {} tris", kKind[s_cells[k].kind], s_cells[k].x, s_cells[k].y, s_cells[k].z,
+            s_cells[k].n);
+    }
+}
+
 void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     {  // dev: whole frames that took long (anything between two of Link's executes)
@@ -89,6 +156,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     }
     dump_tp_link_materials(link);
     dev_dump_actors();
+    dev_scan_hookshot_surfaces();
     int result = 1;
     g_wwRanThisFrame = false;
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
@@ -105,6 +173,19 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                 (const void*)heapBefore, (const void*)JKRHeap::getCurrentHeap());
         }
         heapBefore->becomeCurrentHeap();
+    }
+    if (!g_wwRanThisFrame && why && std::strcmp(why, "lab: TP Link") == 0) {
+        // dev: ZM_DEV_POS for TP's own Link too (side-by-side references), once, after his room start
+        static int s_tpFrames = 0;
+        if (++s_tpFrames == 60) {
+            cXyz p;
+            f32 yaw = -1.0f;
+            if (const char* pv = std::getenv("ZM_DEV_POS"); pv && std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
+                link->current.pos = link->old.pos = p;
+                if (yaw >= 0.0f) link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
+                ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+            }
+        }
     }
     if (!g_wwRanThisFrame) {
         result = AlinkExecute::g_orig(link);

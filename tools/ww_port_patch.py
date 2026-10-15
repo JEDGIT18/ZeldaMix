@@ -245,6 +245,25 @@ RULES = [
      r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)\2    BOOL procZmHookshotWall();\2    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (ww_hookhang.inc)\2    BOOL procZmSwitchHang();\2", "hookshot hang decls"),
     (r"(        if \(mAcch\.ChkGroundHit\(\)\) \{\r?\n            checkNextMode\(0\);\r?\n        \} else \{\r?\n            )procFall_init\(1, 0\.0f\);(\r?\n        \}\r?\n        voiceStart\(10\);)",
      r"\1if (!procZmHookshotWall_init()) procFall_init(1, 0.0f); // [zeldamix] hang on TP's hookshot spots\2", "hookshot hang entry"),
+    # His hookshot ceiling hang (TP's Clawshot roof targets: hang below, turn, fire at the next; user:
+    # WW's rope poses): a third added proc (ww_hookhang.inc procZmHookshotRoof).
+    (r"(        daPyProc_ZM_SWITCH_HANG_e = 0xDC, // \[zeldamix\] TP hang switch)(\r?\n)(?!\s+daPyProc_ZM_HOOKSHOT_ROOF_e)",
+     r"\1\2        daPyProc_ZM_HOOKSHOT_ROOF_e = 0xDD, // [zeldamix] hookshot ceiling hang\2", "hookshot roof proc id"),
+    (r"(    /\* 0xDC \*/ \{&daPy_lk_c::procZmSwitchHang,\s+ModeFlg_MIDAIR\}, // \[zeldamix\] TP hang switch)(\r?\n)(?!\s+/\* 0xDD)",
+     r"\1\2    /* 0xDD */ {&daPy_lk_c::procZmHookshotRoof,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot ceiling hang\2", "hookshot roof proc entry"),
+    (r"(    BOOL procZmSwitchHang\(\);)(\r?\n)(?!\s+BOOL procZmHookshotRoof_init)",
+     r"\1\2    BOOL procZmHookshotRoof_init(); // [zeldamix] hookshot ceiling hang (ww_hookhang.inc)\2    BOOL procZmHookshotRoof();\2", "hookshot roof decls"),
+    # WW's execute restores his position from its own copy saved at the end of the last execute
+    # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
+    # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he
+    # stood, stopped by the first wall on the way). The mod is the outside writer: no restore.
+    (r"\n    current\.pos = l_debug_keep_pos;\r?\n    shape_angle = l_debug_shape_angle;\r?\n    current\.angle = l_debug_current_angle;\r?\n",
+     "\n    // [zeldamix] no restore from l_debug_keep_pos: the mod moves him from outside execute\n", "no debug keep pos restore"),
+    # No collision correction while he hangs from a ceiling (the hang places him, as TP's Clawshot
+    # roof hang does): pressed to a thin ceiling, the ground check took the floor on top of it and
+    # put him there (user: teleported through the ceiling).
+    (r"(    mAcch\.ClrGroundHit\(\);\r?\n)    mAcch\.CrrPos\(\*dComIfG_Bgsp\(\)\);(\r?\n    setWaterY\(\);\r?\n    autoGroundHit\(\);)",
+     r"\1    if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling\2", "no acch in roof hang"),
     # His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot mMaxLength 2000; WW's hookshot 1500).
     # TP's Clawshot spots are spaced for it (Lakebed's ceiling handle ~1870 above the floor: out of reach).
     (r"\* 1500\.0f \* cM_scos\(link->getBodyAngleX\(\)\)", "* ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX())", "hookshot range"),
