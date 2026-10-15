@@ -148,6 +148,14 @@ bool s_active = false;
 // drawn U/V smoothed. Matches the user's WWHD recordings: the camera stays where the stick puts it,
 // centred on Link, while the target stays locked. Vertical rate: 4 degrees a frame (not measured).
 // Ends with the Z (TP's camera carries on from it).
+// Smooth hand-overs (user: transitions not smooth): leaving Z, the view eases from this camera's last
+// view into what TP's camera has (TP kept its own view underneath, which popped in at once); entering
+// manual, the centre eases from the lock-on centre to Link.
+constexpr int kBlendOutFrames = 20;
+int s_blendOut = 0;
+cXyz s_lastEye, s_lastCenter;
+f32 s_lastFovy = 55.0f;
+cXyz s_manualCenter;
 bool s_user = false;  // manual (this Z)
 cSGlobe s_userDir;    // centre -> eye in manual
 f32 s_turnSpeed = 0.0f;  // HD this+0x154
@@ -158,7 +166,20 @@ bool ww_lockon_camera(dCamera_c* cam) {
     WwLockonPlayer pl;
     dAttention_c* attn = dComIfGp_getAttention();
     if (!attn || !attn->Lockon() || !ww_lockon_player(&pl)) {
+        if (s_active) s_blendOut = kBlendOutFrames;
         s_active = false;
+        if (s_blendOut > 0) {  // ease from the last lock-on view into TP's (smoothstep)
+            const f32 t = 1.0f - f32(s_blendOut) / f32(kBlendOutFrames + 1);
+            const f32 k = t * t * (3.0f - 2.0f * t);
+            s_lastEye += (cam->mEye - s_lastEye) * k;
+            s_lastCenter += (cam->mCenter - s_lastCenter) * k;
+            s_lastFovy += (cam->mFovy - s_lastFovy) * k;
+            cam->mEye = s_lastEye;
+            cam->mCenter = s_lastCenter;
+            cam->mFovy = s_lastFovy;
+            s_blendOut--;
+            return true;
+        }
         return false;
     }
     if (!s_active) {  // entering: from the view TP's camera has (WW: mode change keeps mViewCache)
@@ -336,10 +357,13 @@ bool ww_lockon_camera(dCamera_c* cam) {
             s_user = true;
             s_userDir.Val(s_view.eye - s_view.center);
             s_turnSpeed = 0.0f;
+            s_manualCenter = s_view.center;
         }
         if (s_user) {
-            // centred on Link (the lock-on centre's base: his attention point at the lock-on height)
-            s_view.center = s_work.base;
+            // centred on Link (the lock-on centre's base: his attention point at the lock-on height),
+            // eased there from the lock-on centre
+            s_manualCenter += (s_work.base - s_manualCenter) * 0.15f;
+            s_view.center = s_manualCenter;
             const f32 want = std::fabs(sx) > 0.05f ? rationalBezierRatio(sx, 0.5f) : 0.0f;
             if (s_turnSpeed < want) s_turnSpeed = std::min(want, s_turnSpeed + 0.25f);
             else if (s_turnSpeed > want) s_turnSpeed = std::max(want, s_turnSpeed - 0.25f);
@@ -365,9 +389,10 @@ bool ww_lockon_camera(dCamera_c* cam) {
     }
     s_work.frames++;
 
-    cam->mCenter = s_view.center;
-    cam->mEye = s_view.eye;
-    cam->mFovy = s_view.fovy;
+    cam->mCenter = s_lastCenter = s_view.center;
+    cam->mEye = s_lastEye = s_view.eye;
+    cam->mFovy = s_lastFovy = s_view.fovy;
+    s_blendOut = 0;
     return true;
 }
 
