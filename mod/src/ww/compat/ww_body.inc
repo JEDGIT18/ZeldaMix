@@ -92,6 +92,8 @@ inline bool ww_body_start(daPy_lk_c* b) {
 namespace zm {
 
 void ww_bridge_set(daAlink_c* alink, const void* wwBody);
+u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
+JKRHeap* ww_res_heap();
 bool ww_take_handoff_request(const char** why);
 
 namespace {
@@ -1391,7 +1393,28 @@ bool ww_double_hookshot(ww::daPy_lk_c* b) {
 J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     if (!ww_double_hookshot(b)) return nullptr;
     if (!g_hook2) {
-        J3DModelData* data = (J3DModelData*)ww::dComIfG_getObjectRes(ww::l_arcName, ww::dRes_INDEX_LINK_BDL_HOOKSHOT_e);
+        // its own copy of the model data: a mirror image (scaled -1 on one axis, below) turns its
+        // triangles' winding round, so its materials cull the front faces instead (user: mirrored)
+        static J3DModelData* s_data = [] {
+            u8* bmd = ::zm::ww_res_load("models/hookshot.bmd");
+            if (!bmd) return (J3DModelData*)nullptr;
+            JKRHeap* old = mDoExt_setCurrentHeap(::zm::ww_res_heap());
+            J3DModelData* d = (J3DModelData*)dRes_info_c::loaderBasicBmd('BMDR', bmd);
+            mDoExt_setCurrentHeap(old);
+            if (d) {
+                for (u16 i = 0; i < d->getMaterialNum(); i++) {
+                    J3DMaterial* m = d->getMaterialNodePointer(i);
+                    J3DColorBlock* cb = m->getColorBlock();
+                    if (cb && cb->getCullMode() == GX_CULL_BACK) cb->setCullMode(GX_CULL_FRONT);
+                    else if (cb && cb->getCullMode() == GX_CULL_FRONT) cb->setCullMode(GX_CULL_BACK);
+                    // the cull mode is baked into the material's display list at load (J3DMaterial::
+                    // makeDisplayList_private: J3DGDSetGenMode): rebuilt
+                    if (m->getSharedDisplayListObj() != nullptr) m->makeSharedDisplayList();
+                }
+            }
+            return d;
+        }();
+        J3DModelData* data = s_data;
         if (!data) return nullptr;
         g_hook2Heap = mDoExt_createSolidHeapFromGameToCurrent(0x4000, 0x20);
         if (!g_hook2Heap) return nullptr;
@@ -1412,6 +1435,14 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     MtxP rh = b->mpCLModel->getAnmMtx(ww::CL_JNT_CL_RHANDA_e);
     mDoMtx_stack_c::copy(rh);
     mDoMtx_stack_c::XYZrotM(s_rot[0], s_rot[1], s_rot[2]);
+    // a mirror image of the left one (user): one axis scaled by -1 (ZM_DEV_HOOK2MIR=x|y|z; dev)
+    static int s_mir = 2;
+    static const bool s_readMir = [] {
+        if (const char* v = std::getenv("ZM_DEV_HOOK2MIR")) s_mir = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : v[0] == 'z' ? 2 : -1;
+        return true;
+    }();
+    (void)s_readMir;
+    if (s_mir >= 0) mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f, s_mir == 1 ? -1.0f : 1.0f, s_mir == 2 ? -1.0f : 1.0f);
     g_hook2->setBaseTRMtx(mDoMtx_stack_c::get());
     g_hook2->calc();
     // the claw tip at the barrel's mouth, turned as the barrel
