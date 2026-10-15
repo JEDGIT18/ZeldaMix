@@ -18,11 +18,16 @@ public:
     fopAc_ac_c* GetActorPointer(const cBgS_PolyInfo& p) { return bg().GetActorPointer(p); }
     fopAc_ac_c* GetActorPointer(int i) { return bg().cBgS::GetActorPointer(i); }
     operator ::dBgS&() const { return bg(); }
-    // WW returns the polygon's plane; TP fills one in.
+    // WW returns a pointer to the polygon's plane in the BG data (each call its own); TP fills one in.
+    // A ring of planes, so the pointers WW keeps across calls stay valid: one shared plane made WW's
+    // ledge check intersect the wall with itself (the ledge top's plane overwrote the wall's:
+    // setFrontWallType cM3d_3PlaneCrossPos failed, he climbed no ledges, user 2026-10-14).
     cM3dGPla* GetTriPla(const cBgS_PolyInfo& p) {
-        static cM3dGPla s_pla;
-        bg().GetTriPla(p, &s_pla);
-        return &s_pla;
+        static cM3dGPla s_pla[16];
+        static unsigned s_next = 0;
+        cM3dGPla* pla = &s_pla[s_next++ % 16];
+        bg().GetTriPla(p, pla);
+        return pla;
     }
     // WW's by-index lookup: light arrows against Puppet Ganon only (never in TP); unused result
     cM3dGPla* GetTriPla(int, int) {

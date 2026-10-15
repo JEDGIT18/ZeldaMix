@@ -661,6 +661,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGp_setSelectItem(SELECT_ITEM_X);
         ::zm::dev("lab: Gale Boomerang on X");
     }
+    // ZM_DEV_KEYS=N: N small keys for the current dungeon (locked doors in dungeon labs)
+    if (const char* kv = std::getenv("ZM_DEV_KEYS"); kv && std::atoi(kv) > 0) {
+        ::dComIfGs_setKeyNum(u8(std::atoi(kv)));
+        ::zm::dev("lab: {} small keys", std::atoi(kv));
+    }
     // ZM_DEV_ITEM=hookshot: TP's Clawshot on X (its inventory slot 9, d_save.cpp)
     if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "hookshot") == 0) {
         ::dComIfGs_setItem(SLOT_9, ::dItemNo_HOOKSHOT_e);
@@ -921,6 +926,20 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     g_body->execute();
     dev_stall_end();
+    {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
+       // open yet - WW Link doesn't start TP's door/talk/chest events)
+        static fpc_ProcID s_moved = fpcM_ERROR_PROCESS_ID_e;
+        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved != g_owner) {
+            s_moved = g_owner;
+            cXyz p;
+            f32 yaw = -1.0f;
+            if (std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
+                g_body->current.pos = g_body->old.pos = p;
+                if (yaw >= 0.0f) g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+                ::zm::dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+            }
+        }
+    }
     ww_lab_enemy(g_body, g_owner);  // lab only (ZM_DEV_BOKOBLIN)
     const double execMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tExec).count();
     if (execMs > 15.0) ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", execMs, int(g_body->mCurProc));
@@ -970,6 +989,22 @@ bool ww_body_execute(daAlink_c* alink) {
                     boom ? boom->current.pos.x : 0.0f, boom ? boom->current.pos.y : 0.0f, boom ? boom->current.pos.z : 0.0f);
             }
             s_last = k->current.pos;
+        }
+    }
+    if (g_body->mAcch.ChkWallHit()) {  // dev: ledges he walks into (climb-up checks)
+        static int s_lastWall = -1;
+        const int wc = ::dComIfG_Bgsp().GetWallCode(g_body->mLinkLinChk);
+        const int key = int(g_body->mFrontWallType) << 8 | (wc & 0xFF);
+        if (key != s_lastWall) {
+            // the ledge's top: ground 60 ahead, from 400 above
+            dBgS_ObjGndChk gc;
+            cXyz top(g_body->current.pos.x + 60.0f * cM_ssin(g_body->shape_angle.y), g_body->current.pos.y + 400.0f,
+                g_body->current.pos.z + 60.0f * cM_scos(g_body->shape_angle.y));
+            gc.SetPos(&top);
+            const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
+            ::zm::dev("wall: type {} code {} ledge top {:.0f} above him proc {} item {}", int(g_body->mFrontWallType), wc,
+                gy - g_body->current.pos.y, int(g_body->mCurProc), int(g_body->mEquipItem));
+            s_lastWall = key;
         }
     }
     static int s_lastProc = -1;

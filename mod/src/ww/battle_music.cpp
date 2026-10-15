@@ -76,6 +76,17 @@ void ww_battle_music_frame(bool wwActive) {
     if (wwActive && tpBattle) {
         if (JAISoundHandle* h = seq->getSubBgmHandle(); h && *h) (*h)->getAuxiliary().moveVolume(0.0f, 0);
     }
+    if (g_battleMusic) {  // dev: what TP plays alongside WW's battle theme (user heard both, Lakebed)
+        static int s_tick = 0;
+        if (++s_tick % 30 == 0) {
+            JAISoundHandle* sh = seq->getSubBgmHandle();
+            JAISoundHandle* mh = seq->getMainBgmHandle();
+            ::zm::dev("battle mix: sub {:#x} aux {:.2f} fader {:.2f} | main {:#x} aux {:.2f} fader {:.2f} master {:.2f}", sub,
+                (sh && *sh) ? (*sh)->getAuxiliary().params_.mVolume : -1.0f, (sh && *sh) ? (*sh)->getFader()->value_ : -1.0f,
+                seq->getMainBgmID(), (mh && *mh) ? (*mh)->getAuxiliary().params_.mVolume : -1.0f,
+                (mh && *mh) ? (*mh)->getFader()->value_ : -1.0f, seq->mMainBgmMaster.intensity_);
+        }
+    }
 }
 
 }  // namespace zm
