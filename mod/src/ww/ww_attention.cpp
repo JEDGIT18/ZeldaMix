@@ -74,6 +74,21 @@ f32 dev_scale() {
     return s;
 }
 
+// No height offset: Wind Waker HD draws the arrow exactly as GameCube does, its model origin (the
+// tip) on attention_info.position (HD dAttDraw_c::draw 024EC1C8: transS(pos), no Y offset or scale);
+// the yj_* animations lift and squash it from there (tip ~1..49 over the point while locked).
+// TP's lock cursor uses the same rule (mAttnCursorOffsetY 0, its tip bobs ~0..42 over the point;
+// measured 2026-10-15), so TP's attention positions put the WW arrow where TP puts its own: the tip
+// meets the tallest part of the head (TP Bokoblin crest) as WWHD's meets its Bokoblin's horn tips.
+// ZM_DEV_ARROWLIFT=<units> raises it for side-by-side tuning.
+f32 dev_lift() {
+    static const f32 y = [] {
+        const char* v = std::getenv("ZM_DEV_ARROWLIFT");
+        return v && *v ? f32(std::atof(v)) : 0.0f;
+    }();
+    return y;
+}
+
 bool load() {
     if (g_cur.tried) return g_cur.ready;
     JKRHeap* heap = ww_res_heap();
@@ -157,7 +172,7 @@ void run_draw_proc(dAttention_c* att) {
 void draw_arrow(int slot, const cXyz& pos, Mtx invView) {
     Arrow& a = g_cur.arrow[slot];
     if (!a.bckMade) return;
-    mDoMtx_stack_c::transS(pos.x, pos.y, pos.z);
+    mDoMtx_stack_c::transS(pos.x, pos.y + dev_lift(), pos.z);
     mDoMtx_stack_c::concat(invView);
     a.model->setBaseTRMtx(mDoMtx_stack_c::get());
     const f32 s = dev_scale();
