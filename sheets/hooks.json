@@ -169,6 +169,14 @@
       "kind": "replace",
       "attaches": "his bombs above water: TP's explosion logic (blast, light, wind, rumble) with WW's explosion particles and sound; TP's own otherwise",
       "status": "built"
+    },
+    {
+      "id": "nbomb_fuse_sound",
+      "host_file": "src/Z2AudioLib/Z2SoundObject.cpp",
+      "host_function": "Z2SoundObjSimple::startLevelSound",
+      "kind": "replace",
+      "attaches": "his bombs' fuse sound (TP's bomb sound object, Z2SE_OBJ_BOMB_IGNITION) -> WW's JA_SE_OBJ_BOMB_IGNITION; every other level sound passes through",
+      "status": "built"
     }
   ]
 }

@@ -41,6 +41,7 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
 namespace {
 struct ZmBomb {
     fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
+    const void* actor = nullptr;  // TP's bomb (compared, never read through: ww/tp_bomb.cpp sound hook)
     JKRSolidHeap* heap = nullptr;
     J3DModel* model = nullptr;
     JPABaseEmitter* sparks = nullptr;
@@ -89,6 +90,7 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
         return;
     }
     slot->id = fopAcM_GetID(bomb);
+    slot->actor = bomb;
     slot->heap = heap;
     slot->model = model;
     slot->sparks = slot->smoke = nullptr;
@@ -96,6 +98,13 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
 }
 
 bool zm_bomb_is_his(fopAc_ac_c* bomb) { return zm_bomb_of(fopAcM_GetID(bomb)) != nullptr; }
+// by address only: whether a pointer is one of his live bombs (safe on any pointer)
+bool zm_bomb_is_his_ptr(const void* p) {
+    for (const ZmBomb& b : s_zmBombs) {
+        if (b.actor == p && p != nullptr && b.id != fpcM_ERROR_PROCESS_ID_e) return true;
+    }
+    return false;
+}
 
 // His bomb's model in TP's bomb's place, WW's fuse colour: tww draw_norm (brk frame = end - rest + 2;
 // TP's fuse counts the same way, frames left)

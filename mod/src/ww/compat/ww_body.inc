@@ -1207,6 +1207,7 @@ bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot) {
 
 // His bombs' WW look on TP's bomb actor (ww/tp_bomb.cpp hooks -> ww_bomb.inc)
 bool ww_bomb_is_his(fopAc_ac_c* bomb) { return ww::zm_bomb_is_his(bomb); }
+bool ww_bomb_is_his_ptr(const void* p) { return ww::zm_bomb_is_his_ptr(p); }
 void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) { ww::zm_bomb_draw(bomb, tpBaseMtx, framesLeft); }
 void ww_bomb_fuse(fopAc_ac_c* bomb) { ww::zm_bomb_fuse(bomb); }
 void ww_bomb_explode(fopAc_ac_c* bomb) { ww::zm_bomb_explode(bomb); }

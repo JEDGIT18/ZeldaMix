@@ -2,6 +2,7 @@
 // For the bombs he pulled out (ww_bomb.inc keeps them), TP's look is swapped for Wind Waker's:
 // - draw: WW's HD bomb model where TP's is (TP's rolling matrix), WW's fuse colour, TP's shadow;
 // - fuse effect: WW's sparks and smoke at the fuse (TP's setEffect);
+// - fuse sound: WW's fuse (JA_SE_OBJ_BOMB_IGNITION) where TP starts its own each frame;
 // - explosion: TP's explosion (procExplodeInit: blast sphere and reach, light, wind, rumble) without
 //   TP's particles and sound - WW's explosion and sound instead. Underwater explosions stay TP's
 //   (Wind Waker has none).
@@ -16,14 +17,18 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_kankyo.h"
 #include "d/d_kankyo_wether.h"
+#include "Z2AudioLib/Z2SoundObject.h"
+#include <cstddef>
 
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_nbomb.cpp#daNbomb_Draw", int(daNbomb_c*), NbombDraw);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_nbomb.cpp#daNbomb_Delete", int(daNbomb_c*), NbombDelete);
 DEFINE_HOOK_SYMBOL("daNbomb_c::setEffect", void(daNbomb_c*), NbombSetEffect);
 DEFINE_HOOK_SYMBOL("daNbomb_c::procExplodeInit", BOOL(daNbomb_c*), NbombExplodeInit);
+DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound", Z2SoundHandlePool*(Z2SoundObjSimple*, JAISoundID, u32, s8), SoundObjLevel);
 
 namespace zm {
 bool ww_bomb_is_his(fopAc_ac_c* bomb);                              // ww_body.inc -> ww_bomb.inc
+bool ww_bomb_is_his_ptr(const void* p);                             // ww_body.inc -> ww_bomb.inc
 void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft);  // ww_body.inc -> ww_bomb.inc
 void ww_bomb_fuse(fopAc_ac_c* bomb);                                // ww_body.inc -> ww_bomb.inc
 void ww_bomb_explode(fopAc_ac_c* bomb);                             // ww_body.inc -> ww_bomb.inc
@@ -32,6 +37,30 @@ void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);      // sound.cpp
 
 namespace {
 constexpr u32 kWwSeBombExplode = 0x6901;  // JA_SE_OBJ_BOMB_EXPLODE (tww procExplode_init)
+constexpr u32 kWwSeBombFuse = 0x6100;     // JA_SE_OBJ_BOMB_IGNITION (tww execute, every frame it burns)
+
+// TP's bomb starts its fuse sound every frame it burns (daNbomb_c::execute: mSound.startLevelSound(
+// Z2SE_OBJ_BOMB_IGNITION)); for his bombs WW's fuse sounds instead, started every frame as tww does.
+// The sound object is the bomb's own (daNbomb_c::mSound): known by its address among his bombs.
+void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
+    Z2SoundObjSimple* obj = mods::arg<Z2SoundObjSimple*>(args, 0);
+    const JAISoundID id = mods::arg<JAISoundID>(args, 1);
+    if (u32(id) == Z2SE_OBJ_BOMB_IGNITION) {
+        daNbomb_c* bomb = reinterpret_cast<daNbomb_c*>(reinterpret_cast<char*>(obj) - offsetof(daNbomb_c, mSound));
+        if (ww_bomb_is_his_ptr(bomb)) {
+            ww_sound(kWwSeBombFuse, &bomb->current.pos, 0, mods::arg<s8>(args, 3));
+            static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;  // dev: once per bomb
+            if (s_traced != fopAcM_GetID(bomb)) {
+                s_traced = fopAcM_GetID(bomb);
+                ::zm::dev("bomb: WW fuse sound for bomb {}", int(s_traced));
+            }
+            if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+            return;
+        }
+    }
+    Z2SoundHandlePool* r = SoundObjLevel::g_orig(obj, id, mods::arg<u32>(args, 2), mods::arg<s8>(args, 3));
+    if (retval) *static_cast<Z2SoundHandlePool**>(retval) = r;
+}
 
 void on_draw(ModContext*, void* args, void* retval, void*) {
     daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
@@ -154,7 +183,8 @@ ModResult install_bomb_hooks(ModError* error) {
     if (mods::hook::replace<NbombDraw>(on_draw) != MOD_OK ||
         mods::hook::replace<NbombDelete>(on_delete) != MOD_OK ||
         mods::hook::replace<NbombSetEffect>(on_set_effect) != MOD_OK ||
-        mods::hook::replace<NbombExplodeInit>(on_explode_init) != MOD_OK)
+        mods::hook::replace<NbombExplodeInit>(on_explode_init) != MOD_OK ||
+        mods::hook::replace<SoundObjLevel>(on_level_sound_hook) != MOD_OK)
     {
         return mods::set_error(error, MOD_ERROR, "could not hook TP's bomb (daNbomb_c)");
     }
