@@ -17,6 +17,7 @@
 #include "m_Do/m_Do_controller_pad.h"
 
 #include <cmath>
+#include <cstdlib>
 
 namespace zm {
 // his state for the camera (ww_body.inc)
@@ -138,6 +139,18 @@ struct Work {
 View s_view;
 Work s_work;
 bool s_active = false;
+// The right stick while locked on: Wind Waker's manual camera (mode 12). tww d_camera.cpp nextMode:
+// the C-stick past mManualStartCThreshold (0.3, dCamSetup) switches to manual mode before the lock-on
+// modes are even looked at - the lock stays, the lock-on camera stops - and manual stays after the
+// stick is let go (it ends on stick released + radius under m098 60, i.e. practically not). The
+// GameCube's manualCamera wasn't decompiled; Wind Waker HD's (0250FDC8, wwhd-recomp decomp-notes):
+// bezier-shaped stick -> turning speed chased +0.25 a frame -> yaw += speed x 0.92 x 8 degrees, the
+// drawn U/V smoothed. Matches the user's WWHD recordings: the camera stays where the stick puts it,
+// centred on Link, while the target stays locked. Vertical rate: 4 degrees a frame (not measured).
+// Ends with the Z (TP's camera carries on from it).
+bool s_user = false;  // manual (this Z)
+cSGlobe s_userDir;    // centre -> eye in manual
+f32 s_turnSpeed = 0.0f;  // HD this+0x154
 }  // namespace
 
 // Called after TP's camera ran: true = the view was replaced with Wind Waker's lock-on view
@@ -159,6 +172,8 @@ bool ww_lockon_camera(dCamera_c* cam) {
         s_work.offset.Val(s_view.center - pl.attnPos);
         s_work.w4 = s_work.w3 = 0.0f;
         s_work.cushion = kBaseCushion;
+        s_user = false;
+        s_turnSpeed = 0.0f;
     }
     const f32 p4 = kLL01[P4], p3 = kLL01[P3];
     fopAc_ac_c* target = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
@@ -312,6 +327,32 @@ bool ww_lockon_camera(dCamera_c* cam) {
 
     s_view.dir.Val(radius, eyeV, eyeU);
     s_view.eye = s_view.center + s_view.dir.Xyz();
+
+    // the right stick: Wind Waker's manual camera (see s_user)
+    {
+        static const f32 s_invY = std::getenv("ZM_DEV_LOCKCAM_INVY") ? -1.0f : 1.0f;  // dev: flip up/down
+        const f32 sx = mDoCPd_c::getSubStickX(PAD_1), sy = mDoCPd_c::getSubStickY(PAD_1);
+        if (!s_user && mDoCPd_c::getSubStickValue(PAD_1) > 0.3f) {  // mManualStartCThreshold
+            s_user = true;
+            s_userDir.Val(s_view.eye - s_view.center);
+            s_turnSpeed = 0.0f;
+        }
+        if (s_user) {
+            // centred on Link (the lock-on centre's base: his attention point at the lock-on height)
+            s_view.center = s_work.base;
+            const f32 want = std::fabs(sx) > 0.05f ? rationalBezierRatio(sx, 0.5f) : 0.0f;
+            if (s_turnSpeed < want) s_turnSpeed = std::min(want, s_turnSpeed + 0.25f);
+            else if (s_turnSpeed > want) s_turnSpeed = std::max(want, s_turnSpeed - 0.25f);
+            cSAngle yaw = s_userDir.U() + cSAngle(s_turnSpeed * 0.92f * 8.0f);
+            f32 lat = s_userDir.V().Degree();
+            if (std::fabs(sy) > 0.05f) lat += rationalBezierRatio(sy, 0.5f) * 4.0f * s_invY;
+            lat = std::max(kLatLower + 10.0f, std::min(70.0f, lat));
+            const f32 baseR = std::max(kLL01[P14], std::min(kLL01[P13], s_userDir.R()));
+            s_userDir.Val(baseR, cSAngle(lat), yaw);
+            s_view.eye = s_view.center + s_userDir.Xyz();
+            s_view.dir = s_userDir;
+        }
+    }
     s_view.fovy += (lockonFovy(ratio) - s_view.fovy) * kM028;
     // walls between the centre and the eye: the eye in front of them (WW's camera BG check after its
     // algorithm)
