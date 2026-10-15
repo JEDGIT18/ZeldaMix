@@ -6,6 +6,7 @@
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
 #include "JSystem/JKernel/JKRExpHeap.h"  // TP's game heap, for hosted actors
+#include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: ww_bomb.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -30,6 +31,10 @@ namespace ww {
 #include "ww/tww/include/d_a_arrow.h"  // WW's arrow (ww::daArrow_c), before the player uses it
 #include "ww/tww/include/d_a_hookshot.h"  // WW's hookshot (ww::daHookshot_c), before the player uses it
 bool zm_ww_liftable(fopAc_ac_c* actor);  // ww_grab.inc: TP actors he may lift
+fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);  // ww_bomb.inc: his bomb is TP's
+int zm_bomb_num(int btn);   // ww_bomb.inc
+void zm_bomb_use(int btn);  // ww_bomb.inc
+int zm_bombs_active();       // ww_bomb.inc
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
@@ -43,6 +48,7 @@ bool zm_ww_liftable(fopAc_ac_c* actor);  // ww_grab.inc: TP actors he may lift
 #include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
 #undef l_at_cps_src
 #include "ww/compat/ww_grab.inc"  // his grab / carry of TP actors (TP's force grab: hookshot catch)
+#include "ww/compat/ww_bomb.inc"  // his bombs: TP's bomb actors, WW handling and look
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

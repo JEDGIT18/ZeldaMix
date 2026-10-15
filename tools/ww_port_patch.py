@@ -265,6 +265,18 @@ RULES = [
     # -> procClimbToRoof -> roof hang): checked before WW's climb up (ww_hookhang.inc).
     (r"(    if \(mStickDistance > 0\.05f\) \{\r?\n        mDirection = getClimbDirectionFromAngle\(\);\r?\n        )if \(mDirection == DIR_FORWARD \|\| mDirection == DIR_BACKWARD\) \{",
      r"\1if (mDirection == DIR_FORWARD && zm_climb_to_monkey_bars(this)) {\n            // [zeldamix] onto TP's monkey bars\n        } else if (mDirection == DIR_FORWARD || mDirection == DIR_BACKWARD) {", "climb onto monkey bars"),
+    # His bombs are TP's bomb actor (ww_bomb.inc; user: TP logic, WW handling and look): created where
+    # WW created its own, counted from the TP item on that button, and known by TP's name in his grab.
+    (r"\(fopAc_ac_c\*\)fopAcM_fastCreate\(fpcNm_BOMB_e, daBomb_c::prm_make\(daBomb_c::STATE_3, false, false\), &current\.pos\)",
+     "zm_tp_bomb_create(this, mReadyItemBtn) /* [zeldamix] TP's bomb */", "bomb is TP's"),
+    (r"            dComIfGp_setItemBombNumCount\(-1\);",
+     "            zm_bomb_use(mReadyItemBtn); // [zeldamix] TP's count for that button", "bomb count use"),
+    (r"\(mActivePlayerBombs >= 3 \|\| dComIfGs_getBombNum\(\) == 0\)",
+     "(zm_bombs_active() >= 3 || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts */)", "bomb count check"),
+    (r"\(mActivePlayerBombs >= 3 \|\| zm_bomb_num\(i_itemBtn\) == 0 /\* \[zeldamix\] \*/\)",
+     "(zm_bombs_active() >= 3 || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts */)", "bomb count check (TP live bombs)"),
+    (r"fopAcM_GetName\(grab_actor\) == fpcNm_BOMB_e\b",
+     "fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */", "grab bomb is TP's"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he

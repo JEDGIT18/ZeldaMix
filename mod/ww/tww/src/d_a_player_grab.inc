@@ -247,7 +247,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
         (checkEquipHeavyBoots() && checkSetItemTrigger(dItemNo_IRON_BOOTS_e, FALSE)))
     {
         return procBootsEquip_init(dItemNo_IRON_BOOTS_e);
-    } else if (fopAcM_GetName(grab_actor) == fpcNm_BOMB_e && checkSetItemTrigger(dItemNo_BOMB_BAG_e, FALSE)) {
+    } else if (fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */ && checkSetItemTrigger(dItemNo_BOMB_BAG_e, FALSE)) {
         return procGrabThrow_init(0);
     }
 #endif
@@ -574,7 +574,7 @@ BOOL daPy_lk_c::procGrabThrow() {
         dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor
         if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e)) {
             voiceStart(18);
-        } else if (fopAcM_GetName(grab_actor) == fpcNm_BOMB_e || fopAcM_GetName(grab_actor) == fpcNm_Bomb2_e) {
+        } else if (fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */ || fopAcM_GetName(grab_actor) == fpcNm_Bomb2_e) {
             voiceStart(0);
         } else {
             voiceStart(17);

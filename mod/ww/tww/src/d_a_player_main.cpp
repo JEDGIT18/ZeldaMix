@@ -3693,14 +3693,14 @@ void daPy_lk_c::makeItemType() {
         fopAc_ac_c* boomerang = (fopAc_ac_c*)fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, &current.pos);
         mActorKeepEquip.setData(boomerang);
     } else if (mEquipItem == dItemNo_BOMB_BAG_e) {
-        fopAc_ac_c* bomb = (fopAc_ac_c*)fopAcM_fastCreate(fpcNm_BOMB_e, daBomb_c::prm_make(daBomb_c::STATE_3, false, false), &current.pos);
+        fopAc_ac_c* bomb = zm_tp_bomb_create(this, mReadyItemBtn) /* [zeldamix] TP's bomb */;
         mActorKeepGrab.setData(bomb);
         mEquipItem = daPyItem_NONE_e;
         if (mActorKeepGrab.getActor() != NULL) {
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, 5.0f);
             mActivePlayerBombs++;
             fopAcM_setCarryNow(mActorKeepGrab.getActor(), FALSE);
-            dComIfGp_setItemBombNumCount(-1);
+            zm_bomb_use(mReadyItemBtn); // [zeldamix] TP's count for that button
             m35C8 = 17.0f;
         }
         return;
@@ -3825,7 +3825,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     }
     if (mEquipItem != itemNo && itemNo != dItemNo_NONE_e) {
         if (itemNo == dItemNo_BOMB_BAG_e &&
-            (mActivePlayerBombs >= 3 || dComIfGs_getBombNum() == 0))
+            (zm_bombs_active() >= 3 || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts */))
         {
             seStartSystem(JA_SE_ITEM_TARGET_OUT);
             return false;

@@ -714,6 +714,20 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setArrowNum(30);
         devItemSelect(SLOT_4, "Hero's Bow (30 arrows)");
     }
+    // bombs / waterbombs / bomblings: a TP bomb bag of each (bags fill slots 15-17 in order)
+    {
+        int bag = 0;
+        const struct { const char* name; u8 item; u8 num; const char* what; } kBags[] = {
+            {"bombs", ::dItemNo_NORMAL_BOMB_e, 30, "Bombs (30)"},
+            {"waterbombs", ::dItemNo_WATER_BOMB_e, 15, "Water Bombs (15)"},
+            {"bomblings", ::dItemNo_POKE_BOMB_e, 10, "Bomblings (10)"},
+        };
+        for (const auto& b : kBags) {
+            if (!devItem(b.name)) continue;
+            ::dComIfGs_setEmptyBombBag(b.item, b.num);
+            devItemSelect(SLOT_15 + bag++, b.what);
+        }
+    }
     // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
     // Link, a Z-target for practising sword combos.
     if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
