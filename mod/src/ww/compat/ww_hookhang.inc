@@ -263,13 +263,56 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 // Link hangs below the hook, aims and fires at the next one, A lets go). User choice (2026-10-14): WW's
 // rope poses (d_a_player_rope.inc procRopeHangWait: ROPECATCH, then ROPEWAIT). Entered where WW's
 // flight would drop him, when the surface it stuck to faces down.
+// TP's stick on the hang (d_a_alink_hook.inc hookshotRoofTurn, user: as TP): left/right turns him
+// (1024 x stick^2 a frame), forward winds him up toward the hook (5 x stick), back lets the chain out
+// (13 x stick) down to the Clawshot's length (daAlinkHIO_hookshot_c0: mMaxLength 2000,
+// mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lands when his feet reach the floor
+// (checkLandHookshotHang). While he is let down, the hookshot's tip stays at the hook with its chain
+// to his hand (zm_roof_chain_hold); letting go there reels it back in, as WW's hookshot returns.
 constexpr f32 kRoofHandDrop = 40.0f;  // his hands below the hook point (the hookshot in his hands)
+constexpr f32 kRoofTurn = 1024.0f;
+constexpr f32 kRoofRise = 5.0f;
+constexpr f32 kRoofDescend = 13.0f;
+constexpr f32 kRoofMaxLength = 2000.0f;
 
 namespace {
 cXyz s_roofHook;          // the hook point
 cXyz s_roofHand;          // his hands' midpoint from his position, settled each frame
 bool s_roofCaught = false;  // ROPECATCH played out: ROPEWAIT
+f32 s_roofLower = 0.0f;   // let down on the chain, below where he caught the hook
 }  // namespace
+
+// Let go of the ceiling: a chain let out reels back in from the hook (WW's return: procReturn winds
+// it 9 links a frame), then he falls
+BOOL zm_roof_let_go(daPy_lk_c* b, daHookshot_c* hs) {
+    if (s_roofLower > 0.5f && hs->checkWait()) {
+        hs->current.pos = s_roofHook;
+        hs->mChainCnt = int((s_roofHook - b->getHookshotRootPos()).abs() / 7.0f);
+        hs->setReturn();
+        hs->mCurrProcFunc = &daHookshot_c::procReturn;
+    }
+    s_roofLower = 0.0f;
+    dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
+    return b->procFall_init(1, 0.0f);
+}
+
+// After his item actors run (the hookshot's procWait puts its tip back in his hand): while he hangs
+// let down, its tip at the hook and the chain from his hand to it (as tww's execute places a shot
+// hookshot: shape angles along the chain, tip matrix at its position, a link every 7)
+void zm_roof_chain_hold(daPy_lk_c* b) {
+    if (b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e || s_roofLower <= 0.5f || s_hangAim) return;
+    daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+    if (hs == NULL || !hs->checkWait()) return;
+    const cXyz d = s_roofHook - b->getHookshotRootPos();
+    hs->current.pos = s_roofHook;
+    hs->shape_angle.x = cM_atan2s(-d.y, d.absXZ());
+    hs->shape_angle.y = cM_atan2s(d.x, d.z);
+    hs->mChainCnt = int(d.abs() / 7.0f);
+    mDoMtx_stack_c::transS(hs->current.pos);
+    mDoMtx_stack_c::ZXYrotM(hs->shape_angle.x, hs->shape_angle.y, 0);
+    mDoMtx_stack_c::YrotM(-0x4000);
+    MTXCopy(mDoMtx_stack_c::get(), hs->mMtx);
+}
 
 BOOL daPy_lk_c::procZmHookshotRoof_init() {
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
@@ -284,6 +327,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
     current.angle.y = shape_angle.y;
     setSingleMoveAnime(ANM_ROPECATCH, 1.0f, 0.0f, -1, 5.0f);
     s_roofCaught = false;
+    s_roofLower = 0.0f;
     s_hangAim = false;
     m355E = 0;
     s_swTarget = current.pos;
@@ -308,18 +352,18 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     const cXyz hand(0.5f * (l[0][3] + r[0][3]) - current.pos.x, 0.5f * (l[1][3] + r[1][3]) - current.pos.y,
                     0.5f * (l[2][3] + r[2][3]) - current.pos.z);
     s_roofHand += (hand - s_roofHand) * 0.5f;
-    const cXyz grip(s_roofHook.x, s_roofHook.y - s_drop, s_roofHook.z);
+    const cXyz grip(s_roofHook.x, s_roofHook.y - s_drop - s_roofLower, s_roofHook.z);
     current.pos = grip - s_roofHand;
     // and his head under the ceiling (user: in the ceiling - the rope poses hold his hands at his
     // chest): the top of his head (as last calculated) 10 below the hook point
     const f32 headUp = mHeadTopPos.y - (s_swTarget.y);  // above his position, last frame
     if (s_roofCaught || mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() > 2.0f) {
-        current.pos.y = std::min(current.pos.y, s_roofHook.y - 10.0f - headUp);
+        current.pos.y = std::min(current.pos.y, s_roofHook.y - 10.0f - headUp - s_roofLower);
     }
     static int s_roofTrace = 0;
     if ((s_roofTrace++ % 30) == 0) {
-        ::zm::dev("hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f}", s_roofHook.y, current.pos.y,
-            s_roofHand.y, headUp);
+        ::zm::dev("hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f} let down {:.0f} yaw {:#x}", s_roofHook.y,
+            current.pos.y, s_roofHand.y, headUp, s_roofLower, u16(shape_angle.y));
     }
     s_swTarget = current.pos;
     speed = cXyz::Zero;
@@ -331,9 +375,35 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     }
     if (hs->checkWait()) {
         if (!s_hangAim) dComIfGp_setDoStatus(dActStts_LET_GO_e);
-        if (!s_hangAim && doTrigger()) {
-            dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
-            return procFall_init(1, 0.0f);
+        if (!s_hangAim && doTrigger()) return zm_roof_let_go(this, hs);
+        if (!s_hangAim && s_roofCaught && mStickDistance > 0.05f) {  // TP's hookshotRoofTurn
+            const int dir = getDirectionFromAngle(m34DC);
+            if (dir == DIR_LEFT) {
+                shape_angle.y += s16(kRoofTurn * mStickDistance * mStickDistance);
+            } else if (dir == DIR_RIGHT) {
+                shape_angle.y -= s16(kRoofTurn * mStickDistance * mStickDistance);
+            }
+            current.angle.y = shape_angle.y;
+            if (dir == DIR_FORWARD && s_roofLower > 0.0f) {  // wound up: the chain winding in (WW's return sounds)
+                s_roofLower = std::max(0.0f, s_roofLower - kRoofRise * mStickDistance);
+                seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
+                seStartOnlyReverb(JA_SE_LK_HS_WIND_UP);
+            } else if (dir == DIR_BACKWARD && s_roofLower < kRoofMaxLength - s_drop) {  // let down: the chain paying out
+                s_roofLower = std::min(kRoofMaxLength - s_drop, s_roofLower + kRoofDescend * mStickDistance);
+                seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
+                // his feet on the floor: he lands (TP: checkLandHookshotHang)
+                ::dBgS_ObjGndChk gc;
+                cXyz at(current.pos.x, current.pos.y + 50.0f, current.pos.z);
+                gc.SetPos(&at);
+                const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
+                const f32 nextY = s_roofHook.y - s_drop - s_roofLower - s_roofHand.y;
+                if (groundY > -1e9f && nextY <= groundY) {
+                    current.pos.y = groundY;
+                    s_swTarget = current.pos;
+                    ::zm::dev("hookshot hang: ceiling let down to the floor ({:.0f})", groundY);
+                    return zm_roof_let_go(this, hs);
+                }
+            }
         }
         if (itemButton() && mEquipItem == getReadyItem()) {  // aim, as procHookshotSubject
             if (!s_hangAim) {

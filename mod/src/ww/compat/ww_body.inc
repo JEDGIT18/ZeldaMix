@@ -658,33 +658,48 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
         ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
-    // ZM_DEV_ITEM=boomerang: TP's Gale Boomerang owned and on X (items stage checks)
-    if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "boomerang") == 0) {
+    // ZM_DEV_ITEM=boomerang|hookshot|bow, a comma list of them, or "all": those TP items owned; the
+    // first goes on X, the second on Y, the rest wait on TP's item wheel (TP has no Z item)
+    const char* devItems = std::getenv("ZM_DEV_ITEM");
+    int devItemButton = 0;
+    auto devItem = [&](const char* name) {
+        if (devItems == NULL) return false;
+        if (std::strcmp(devItems, "all") == 0) return true;
+        const size_t n = std::strlen(name);
+        for (const char* p = devItems; (p = std::strstr(p, name)) != NULL; p += n) {
+            if ((p == devItems || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) return true;
+        }
+        return false;
+    };
+    auto devItemSelect = [&](int slot, const char* what) {
+        if (devItemButton < 2) {
+            const int btn = devItemButton == 0 ? SELECT_ITEM_X : SELECT_ITEM_Y;
+            ::dComIfGs_setSelectItemIndex(btn, slot);
+            ::dComIfGp_setSelectItem(btn);
+        }
+        ::zm::dev("lab: {} {}", what, devItemButton == 0 ? "on X" : devItemButton == 1 ? "on Y" : "on the item wheel");
+        devItemButton++;
+    };
+    if (devItem("boomerang")) {
         ::dComIfGs_setItem(SLOT_0, ::dItemNo_BOOMERANG_e);
-        ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_0);
-        ::dComIfGp_setSelectItem(SELECT_ITEM_X);
-        ::zm::dev("lab: Gale Boomerang on X");
+        devItemSelect(SLOT_0, "Gale Boomerang");
     }
     // ZM_DEV_KEYS=N: N small keys for the current dungeon (locked doors in dungeon labs)
     if (const char* kv = std::getenv("ZM_DEV_KEYS"); kv && std::atoi(kv) > 0) {
         ::dComIfGs_setKeyNum(u8(std::atoi(kv)));
         ::zm::dev("lab: {} small keys", std::atoi(kv));
     }
-    // ZM_DEV_ITEM=hookshot: TP's Clawshot on X (its inventory slot 9, d_save.cpp)
-    if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "hookshot") == 0) {
+    // hookshot: TP's Clawshot (its inventory slot 9, d_save.cpp)
+    if (devItem("hookshot")) {
         ::dComIfGs_setItem(SLOT_9, ::dItemNo_HOOKSHOT_e);
-        ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_9);
-        ::dComIfGp_setSelectItem(SELECT_ITEM_X);
-        ::zm::dev("lab: Clawshot on X");
+        devItemSelect(SLOT_9, "Clawshot");
     }
-    // ZM_DEV_ITEM=bow: TP's Hero's Bow on X with a full quiver (30 arrows)
-    if (const char* dev = std::getenv("ZM_DEV_ITEM"); dev && std::strcmp(dev, "bow") == 0) {
+    // bow: TP's Hero's Bow with a full quiver (30 arrows)
+    if (devItem("bow")) {
         ::dComIfGs_setItem(SLOT_4, ::dItemNo_BOW_e);
         ::dComIfGs_setArrowMax(30);
         ::dComIfGs_setArrowNum(30);
-        ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_4);
-        ::dComIfGp_setSelectItem(SELECT_ITEM_X);
-        ::zm::dev("lab: Hero's Bow on X, 30 arrows");
+        devItemSelect(SLOT_4, "Hero's Bow (30 arrows)");
     }
     // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
     // Link, a Z-target for practising sword combos.
@@ -999,6 +1014,7 @@ bool ww_body_execute(daAlink_c* alink) {
     const double execMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tExec).count();
     if (execMs > 15.0) ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", execMs, int(g_body->mCurProc));
     ww::zm_actors_execute();  // his item actors (boomerang), after him as TP runs actors
+    ww::zm_roof_chain_hold(g_body);  // let down from a ceiling: the hookshot's chain up to the hook
     if (static const bool s_smoke = std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr; s_smoke) {
         // dev: the spin's toon smoke every 15 frames, 80 units to his side (smoke draw debugging)
         static int s_tick = 0;
