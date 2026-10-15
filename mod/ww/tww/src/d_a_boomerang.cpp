@@ -214,6 +214,8 @@ void daBoomerang_sightPacket_c::draw() {
 
     for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
         if (mSightOnFlg & (1 << i)) {
+            color0.g = color1.g = zm_boomerang_mark_red(i) ? 0x28 : 0xFF; // [zeldamix] R spot locks red
+            color0.b = color1.b = zm_boomerang_mark_red(i) ? 0x28 : 0x32;
             color0.a = mScaleArr[i];
             color1.a = mScaleArr[i];
             GFSetTevColor(GX_TEVREG0, color0);

@@ -310,6 +310,9 @@ RULES = [
     # goes on to its next lock instead of bouncing back (TP checkBgHit: field_0x718, abs2 < 2500).
     (r"(    mLinChk\.Set\(pi_start, pi_end, this\);\r?\n    if \(dComIfG_Bgsp\(\)->LineCross\(&mLinChk\)\) \{\r?\n)(?!\s+if \(zm_boomerang_spot_bg)",
      r"\1        if (zm_boomerang_spot_bg(this, mLinChk.GetCross())) return; // [zeldamix] TP: on past a spot lock\n", "boomerang spot lock BG"),
+    # R-locked spots' marks drawn red (user), WW's yellow for its own locks.
+    (r"(        if \(mSightOnFlg & \(1 << i\)\) \{\r?\n)(            color0\.a = mScaleArr\[i\];)",
+     r"\1            color0.g = color1.g = zm_boomerang_mark_red(i) ? 0x28 : 0xFF; // [zeldamix] R spot locks red\n            color0.b = color1.b = zm_boomerang_mark_red(i) ? 0x28 : 0x32;\n\2", "boomerang spot marks red"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he

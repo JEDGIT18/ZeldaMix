@@ -314,7 +314,11 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
     if (b->mLockCnt == 0) {
         for (bool& s : s_boomSpot) s = false;  // WW cleared its locks (resetLockActor)
     }
-    if (!mDoCPd_c::getTrigR(0) || !sightBg || b->mLockCnt >= BOOMERANG_LOCK_MAX) return;
+    if (!sightBg || b->mLockCnt >= BOOMERANG_LOCK_MAX) return;
+    // TP's R prompt while the dot is on something R can lock (daAlink_c::setBoomerangSight:
+    // setItemActionButtonStatus(BUTTON_STATUS_LOCK) = setRStatusEmphasys)
+    ::dComIfGp_setRStatus(::BUTTON_STATUS_LOCK, ::BUTTON_STATUS_FLAG_EMPHASIS);
+    if (!mDoCPd_c::getTrigR(0)) return;
     static const u32 se_flg[BOOMERANG_LOCK_MAX] = {
         JA_SE_BOOM_LOCK_ON_1, JA_SE_BOOM_LOCK_ON_2, JA_SE_BOOM_LOCK_ON_3, JA_SE_BOOM_LOCK_ON_4, JA_SE_BOOM_LOCK_ON_5,
     };
@@ -340,6 +344,8 @@ bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross) {
     b->mJustHit = true;
     return true;
 }
+
+bool zm_boomerang_mark_red(int i) { return i >= 0 && i < BOOMERANG_LOCK_MAX && s_boomSpot[i]; }
 
 cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
     return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boomSpot[i]) ? &s_boomSpotPos[i] : NULL;

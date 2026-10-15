@@ -107,6 +107,7 @@ void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos);  // ww_actors.inc:
 void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg);  // ww_actors.inc: TP's R lock
 cXyz* zm_boomerang_spot(daBoomerang_c* b, int i);             // ww_actors.inc: a spot lock's position
 bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross);  // ww_actors.inc: BG at a spot lock
+bool zm_boomerang_mark_red(int i);                             // ww_actors.inc: lock mark i is an R spot lock
 
 // WW's actor toon colours (tevStr mColorC0 shade / mColorK0 lit: the two ends of the toon ramp, set
 // by WW's kankyo per actor; tools/ww_port_patch.py points the player code's reads here). TP lights
