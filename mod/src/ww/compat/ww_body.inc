@@ -707,6 +707,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setItem(SLOT_9, ::dItemNo_HOOKSHOT_e);
         devItemSelect(SLOT_9, "Clawshot");
     }
+    // doublehookshot: TP's Double Clawshot (its slot 10, d_save.cpp)
+    if (devItem("doublehookshot")) {
+        ::dComIfGs_setItem(SLOT_10, ::dItemNo_W_HOOKSHOT_e);
+        devItemSelect(SLOT_10, "Double Clawshot");
+    }
     // bow: TP's Hero's Bow with a full quiver (30 arrows)
     if (devItem("bow")) {
         ::dComIfGs_setItem(SLOT_4, ::dItemNo_BOW_e);
@@ -1370,6 +1375,58 @@ void ww_hookshot_tip(ww::daPy_lk_c* b) {
     }
 }
 
+// TP's Double Clawshot (user: two WW hookshots): WW's hookshot stays in his left hand (WW holds it
+// there: mHookshotRootPos from cl_LhandA), a second WW hookshot model rides his right hand. The right
+// hand joint mirrors the left, so the model is turned onto it (ZM_DEV_HOOK2ROT=x,y,z s16 to tune; dev)
+// and its claw tip placed at the barrel's mouth as WW places the first one's (hookshot_root 22 along
+// the hand's x).
+J3DModel* g_hook2 = nullptr;
+JKRSolidHeap* g_hook2Heap = nullptr;
+
+bool ww_double_hookshot(ww::daPy_lk_c* b) {
+    return b->mEquipItem == ww::dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
+           ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;
+}
+
+J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
+    if (!ww_double_hookshot(b)) return nullptr;
+    if (!g_hook2) {
+        J3DModelData* data = (J3DModelData*)ww::dComIfG_getObjectRes(ww::l_arcName, ww::dRes_INDEX_LINK_BDL_HOOKSHOT_e);
+        if (!data) return nullptr;
+        g_hook2Heap = mDoExt_createSolidHeapFromGameToCurrent(0x4000, 0x20);
+        if (!g_hook2Heap) return nullptr;
+        g_hook2 = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);
+        mDoExt_restoreCurrentHeap();
+        mDoExt_adjustSolidHeap(g_hook2Heap);
+        if (!g_hook2) return nullptr;
+    }
+    static s16 s_rot[3] = {s16(0x8000), 0, 0};
+    static const bool s_read = [] {
+        if (const char* v = std::getenv("ZM_DEV_HOOK2ROT")) {
+            int x = 0, y = 0, z = 0;
+            if (std::sscanf(v, "%i,%i,%i", &x, &y, &z) == 3) s_rot[0] = s16(x), s_rot[1] = s16(y), s_rot[2] = s16(z);
+        }
+        return true;
+    }();
+    (void)s_read;
+    MtxP rh = b->mpCLModel->getAnmMtx(ww::CL_JNT_CL_RHANDA_e);
+    mDoMtx_stack_c::copy(rh);
+    mDoMtx_stack_c::XYZrotM(s_rot[0], s_rot[1], s_rot[2]);
+    g_hook2->setBaseTRMtx(mDoMtx_stack_c::get());
+    g_hook2->calc();
+    // the claw tip at the barrel's mouth, turned as the barrel
+    static const Vec root = {22.0f, 0.0f, 0.0f};
+    Mtx tip;
+    MTXCopy(mDoMtx_stack_c::get(), tip);
+    cXyz rp;
+    cMtx_multVec(rh, &root, &rp);
+    tip[0][3] = rp.x;
+    tip[1][3] = rp.y;
+    tip[2][3] = rp.z;
+    g_hook2->setAnmMtx(ww::HOOKSHOT_JNT_HSHOTTIP_e, tip);
+    return g_hook2;
+}
+
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b) return 0;
@@ -1395,6 +1452,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
         (!b->checkBowItem(b->mEquipItem) || !b->checkPlayerGuard()))
     {
         add(b->mpEquipItemModel);
+        if (J3DModel* h2 = ww_hook2_model(b)) add(h2);  // the Double Clawshot's second hookshot
         if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1, true, true);
     }
     if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e || b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {
