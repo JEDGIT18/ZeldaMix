@@ -602,6 +602,10 @@ RULES = [
     # WW's hard-coded door type (5) against TP's attention list: the enumerator (TP's value, ww_enums.py)
     (r"if \(mpAttnEntryA->mType == 5\) \{",
      "if (mpAttnEntryA->mType == fopAc_Attn_TYPE_DOOR_e) { // [zeldamix] TP's door type", "door attention type"),
+    # Exit floors: TP's checkSceneChange runs them from his frame (ww_body.inc); WW's own exit check
+    # ordered an event and handed Link to TP mid-exit (stuck at the exit)
+    (r"(?<!checkSceneChange \(ww_body\.inc\)\n)(?<!checkSceneChange \(ww_body\.inc\)\r\n)(    if \(iVar1 == 0x3f\) \{)",
+     r"    if (iVar1 != 0x3f) return; // [zeldamix] exits: TP's checkSceneChange (ww_body.inc)\n\1", "exit floors via TP"),
     # TP's Ball and Chain on X/Y (ww_ironball.inc zm_ironball_button)
     (r"(    if \(int zs = zm_spinner_button\(this, i_itemBtn\); zs >= 0\) return zs; // \[zeldamix\] TP's Spinner)(\r?\n)(?!\s+if \(int zi)",
      r"\1\2    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain\2", "ironball button"),

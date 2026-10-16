@@ -1611,6 +1611,33 @@ bool ww_body_execute(daAlink_c* alink) {
     } else if (g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM)) {
         alink->eventInfo.onCondition(dEvtCnd_CANTALK_e);
     }
+    // Room / scene exits (user: he couldn't go from room to room): TP's exit areas (daScex_c) only tell
+    // TP Link (onSceneChangeArea: mExitID), and exit floors carry an exit id; TP's execute then runs
+    // checkSceneChange with its ground and clears the area exit. His ground and speed go to TP Link for
+    // TP's own checkSceneChange (its exit walk then plays through the event handoff).
+    {
+        const bool gnd = g_body->mAcch.ChkGroundHit();
+        alink->mLinkAcch.m_gnd.SetPolyInfo(g_body->mAcch.m_gnd);
+        if (gnd) {
+            alink->mLinkAcch.SetGroundHit();
+        } else {
+            alink->mLinkAcch.ClrGroundHit();
+        }
+        alink->mGroundCode = gnd ? dComIfG_Bgsp().GetGroundCode(g_body->mAcch.m_gnd) : -1;
+        alink->mNormalSpeed = g_body->mNormalSpeed;
+        if (!alink->checkRestartRoom() && !alink->checkDeadHP()) {
+            const int exitId = gnd ? dComIfG_Bgsp().GetExitId(g_body->mAcch.m_gnd) : 0x3F;
+            // (jump / fall exits, mExitID | 0x8000, go while TP Link's mode is midair: TP mode 2)
+            const bool air = g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) && !alink->checkModeFlg(2);
+            if (air) alink->onModeFlg(2);
+            if ((exitId != 0x3F || alink->mExitID != 0x3F) && alink->checkSceneChange(exitId)) {
+                ::zm::dev("scene change: exit {:#x} (area {:#x}) from room {}", exitId, int(alink->mExitID), int(fopAcM_GetRoomNo(alink)));
+            }
+            if (air) alink->offModeFlg(2);
+        }
+        alink->mExitID = 0x3F;
+        alink->mpScnChg = nullptr;
+    }
     // TP's body-part positions (daAlink_c::setBodyPartPos, in TP's execute, which doesn't run for him):
     // its camera aims around the subject eye and frames his head; stale, they stayed where TP Link was.
     *alink->getSubjectEyePos() = ww_aim_camera_eye(g_body);

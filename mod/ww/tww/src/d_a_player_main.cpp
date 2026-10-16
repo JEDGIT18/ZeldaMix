@@ -10770,6 +10770,7 @@ void daPy_lk_c::checkFallCode() {
     int iVar1 = dComIfG_Bgsp()->GetExitId(mAcch.m_gnd);
     s32 bVar2 = dComIfG_Bgsp()->GetRoomId(mAcch.m_gnd);
     daShip_c* ship = (daShip_c*)dComIfGp_getShipActor();
+    if (iVar1 != 0x3f) return; // [zeldamix] exits: TP's checkSceneChange (ww_body.inc)
     if (iVar1 == 0x3f) {
         return;
     }
