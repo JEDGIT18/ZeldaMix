@@ -169,6 +169,9 @@ bool zm_crod_throw(daPy_lk_c* b);               // WW's throw frame: TP's ball f
 void zm_crod_frame(daPy_lk_c* b);                // after his execute: TP's rod and ball at his baton
 J3DModel* zm_crod_model(daPy_lk_c* b);           // his baton, drawn with him
 extern f32 g_zmCrodTip[3];                       // dev tuning (CROD line)
+// WW Link in TP's events (ww_puppet.inc)
+void zm_puppet_frame(daPy_lk_c* b, const fopAc_ac_c* tp, f32 tpSpeed);  // after TP Link's execute
+bool zm_puppet_on(daPy_lk_c* b);
 // TP's quicksand (ww_sand.inc)
 void zm_sand_frame(daPy_lk_c* b);                // after his execute: sinking, speed, swallowed
 void zm_sand_concat(daPy_lk_c* b);               // setWorldMatrix: his model down into the sand

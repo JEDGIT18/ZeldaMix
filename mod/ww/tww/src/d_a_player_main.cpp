@@ -11351,7 +11351,7 @@ BOOL daPy_lk_c::execute() {
         procRopeReady_init();
     }
     
-    if (!checkSpecialDemoMode()) {
+    if (!checkSpecialDemoMode() && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP's event runs
         if (!changeDemoProc() && !changeDeadProc() &&
             mCurProc != daPyProc_DEMO_LAVA_DAMAGE_e && mCurProc != daPyProc_DEMO_FREEZE_DAMAGE_e
         ) {

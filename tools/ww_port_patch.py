@@ -568,6 +568,17 @@ RULES = [
      "crod swing entry"),
     (r"(    BOOL procZmCrodMove\(\);)(\r?\n)(?!\s+BOOL procZmCrodSwing_init)",
      r"\1\2    BOOL procZmCrodSwing_init(); // [zeldamix] TP Dominion Rod swing\2    BOOL procZmCrodSwing();\2", "crod swing decls"),
+    # WW Link drawn in TP's events (ww_puppet.inc)
+    (r"(        daPyProc_ZM_CROD_SWING_e = 0xEC, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_PUPPET_e)",
+     r"\1\2        daPyProc_ZM_PUPPET_e = 0xED, // [zeldamix] WW Link drawn in TP's events\2", "puppet id"),
+    (r"(    /\* 0xEC \*/ \{&daPy_lk_c::procZmCrodSwing,[^\r\n]*)(\r?\n)(?!\s+/\* 0xED)",
+     r"\1\2    /* 0xED */ {&daPy_lk_c::procZmPuppet,             ModeFlg_00000001}, // [zeldamix] WW Link in TP's events\2", "puppet entry"),
+    (r"(    BOOL procZmCrodSwing\(\);)(\r?\n)(?!\s+BOOL procZmPuppet_init)",
+     r"\1\2    BOOL procZmPuppet_init(); // [zeldamix] WW Link in TP's events (ww_puppet.inc)\2    BOOL procZmPuppet();\2", "puppet decls"),
+    # As TP's event's stand-in (ww_puppet.inc) none of his own demo / dead / damage / swim changes run:
+    # TP runs the event (WW's changeDemoProc read WW event data TP doesn't have and crashed)
+    (r"(\r?\n    )if \(!checkSpecialDemoMode\(\)\) \{(\r?\n        if \(!changeDemoProc\(\))",
+     r"\1if (!checkSpecialDemoMode() && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP's event runs\2", "puppet no demo procs"),
     # WW's boomerang ready pose with TP's Dominion Rod out: its aim procs, not the boomerang's
     (r"return procBoomerangMove_init\(\);(?! // \[zeldamix\])",
      "return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod", "crod aim move"),

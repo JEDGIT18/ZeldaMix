@@ -1666,6 +1666,20 @@ bool ww_body_execute(daAlink_c* alink) {
 }
 
 // TP's code ran Link this frame: the body follows so WW Link resumes from there.
+// TP's event ran Link this frame (hooks.cpp): WW Link is drawn in TP Link's place, following him with
+// his own animations (ww_puppet.inc). False: no body yet.
+bool ww_body_puppet(daAlink_c* alink) {
+    // (a new scene's arrival event comes before he runs there: the old scene's body - its collision
+    // gone with that scene - is replaced first, as ww_body_create does once he runs)
+    if (!ww_body_create(alink)) return false;
+    static cXyz s_last = alink->current.pos;
+    const f32 moved = std::sqrt(SQUARE(alink->current.pos.x - s_last.x) + SQUARE(alink->current.pos.z - s_last.z));
+    s_last = alink->current.pos;
+    ww::zm_puppet_frame(g_body, alink, moved > 100.0f ? 0.0f : moved);  // (a warp is no walk)
+    ww::ww_face_frame(g_body);
+    return true;
+}
+
 void ww_body_follow(daAlink_c* alink) {
     if (!g_body) return;
     ww::zm_grab_release(g_body);  // what he held is let go (TP's grab doesn't know it)

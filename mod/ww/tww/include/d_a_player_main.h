@@ -647,6 +647,7 @@ public:
         daPyProc_ZM_CROD_SUBJECT_e = 0xEA, // [zeldamix] TP Dominion Rod aim
         daPyProc_ZM_CROD_MOVE_e = 0xEB, // [zeldamix] TP Dominion Rod aim, Z-locked
         daPyProc_ZM_CROD_SWING_e = 0xEC, // [zeldamix] TP Dominion Rod swing (statue strikes)
+        daPyProc_ZM_PUPPET_e = 0xED, // [zeldamix] WW Link drawn in TP's events
     };
 
     enum daPy_ANM {
@@ -1702,6 +1703,8 @@ public:
     BOOL procZmCrodMove();
     BOOL procZmCrodSwing_init(); // [zeldamix] TP Dominion Rod swing
     BOOL procZmCrodSwing();
+    BOOL procZmPuppet_init(); // [zeldamix] WW Link in TP's events (ww_puppet.inc)
+    BOOL procZmPuppet();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

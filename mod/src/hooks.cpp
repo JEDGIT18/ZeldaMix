@@ -30,6 +30,7 @@ void dump_tp_link_materials(daAlink_c* link);
 bool ww_body_create(daAlink_c* alink);
 bool ww_body_execute(daAlink_c* alink);
 void ww_body_follow(daAlink_c* alink);
+bool ww_body_puppet(daAlink_c* alink);
 J3DModel* ww_body_model();
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max);
@@ -117,6 +118,7 @@ void dev_tp_anim(daAlink_c* link) {
 
 int g_executeFrames = 0;
 bool g_wwRanThisFrame = false;  // WW Link's code ran Link (else TP's did: handoff)
+bool g_wwPuppet = false;        // TP's event ran Link and WW Link is drawn in his place (ww_puppet.inc)
 const char* g_lastMode = "";
 
 // sheets/handoffs.json: when TP's own code runs Link.
@@ -251,6 +253,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     dev_scan_hookshot_surfaces();
     int result = 1;
     g_wwRanThisFrame = false;
+    g_wwPuppet = false;
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
@@ -292,6 +295,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         result = AlinkExecute::g_orig(link);
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
+        // TP's events as WW Link (user): drawn in TP Link's place with his own animations
+        if (why && std::strcmp(why, "event") == 0) g_wwPuppet = ww_body_puppet(link);
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
         if (link->mProcID != s_tpProc) {
             ::zm::dev("TP Link proc {:#x} -> {:#x} ({})", s_tpProc, int(link->mProcID), why ? why : "");
@@ -318,7 +323,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     if (g_wwRanThisFrame && model && s_envDev == 1) {  // 1: nothing drawn for him
     } else if (g_wwRanThisFrame && model && s_envDev == 4) {  // 4: TP Link's own draw
         result = AlinkDraw::g_orig(link);
-    } else if (g_wwRanThisFrame && model) {
+    } else if ((g_wwRanThisFrame || g_wwPuppet) && model) {
         J3DModel* extra[8];
         bool update[8], effect[8];
         const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 8)

@@ -457,6 +457,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xEA */ {&daPy_lk_c::procZmCrodSubject,        ModeFlg_00000001 | ModeFlg_00000004 | ModeFlg_00000100 | ModeFlg_00001000 | ModeFlg_00020000 | ModeFlg_SUBJECT}, // [zeldamix] TP Dominion Rod (as 0x80)
     /* 0xEB */ {&daPy_lk_c::procZmCrodMove,           ModeFlg_00000004 | ModeFlg_00000100 | ModeFlg_00001000 | ModeFlg_00020000 | ModeFlg_SUBJECT}, // [zeldamix] (as 0x81)
     /* 0xEC */ {&daPy_lk_c::procZmCrodSwing,          ModeFlg_00000001 | ModeFlg_00000004 | ModeFlg_00000400}, // [zeldamix] TP Dominion Rod swing
+    /* 0xED */ {&daPy_lk_c::procZmPuppet,             ModeFlg_00000001}, // [zeldamix] WW Link in TP's events
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {
