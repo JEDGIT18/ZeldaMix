@@ -60,6 +60,7 @@ void zm_magne_check(daPy_lk_c* b) {
 // At his CrrPos (port rule): held by the magnet, his flat step turned onto the surface, held to it,
 // kept off its walls; TRUE = done (no flat ground check)
 BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) return TRUE;  // flying to a magnet: no ground check
     if (!s_zmMagne) return FALSE;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return FALSE;
@@ -126,6 +127,87 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     } else {
         zm_magne_off(b, "no magnet under him");
         return FALSE;
+    }
+    return TRUE;
+}
+
+// TP's electromagnets (Obj_Mhole: its hit, AT_TYPE_40000, along its pull): wearing the boots he is
+// pulled up to them (daAlink tgHitCallback -> checkMagneBootsFly -> procMagneBootsFly). Their hit
+// reached WW Link as damage (user: knocked back, never rising). Before his execute: the hit taken
+// as the pull (no damage), and if it reaches a magnet, the flight.
+namespace {
+cXyz s_zmFlyTarget;
+cBgS_PolyInfo s_zmFlyPoly;
+f32 s_zmFlySpeed = 0.0f;
+}  // namespace
+
+void zm_magne_pull(daPy_lk_c* b) {
+    if (!b->mCyl.ChkTgHit()) return;
+    dCcD_GObjInf* at = b->mCyl.GetTgHitGObj();
+    if (at == NULL || !at->ChkAtType(::AT_TYPE_40000)) return;
+    fopAc_ac_c* mag = b->mCyl.GetTgHitAc();
+    b->mCyl.ClrTgHit();  // the pull, not a blow
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == NULL || mag == NULL || !b->checkEquipHeavyBoots() || b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) return;
+    if (s_zmMagne && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) return;  // already up on it
+    // TP procMagneBootsFlyInit: where the pull from the magnet crosses his plane, then along it to the
+    // magnet's polygon
+    const cXyz pull = *at->GetAtVecP();
+    cXyz n = pull;
+    if (n.abs() < 0.001f) return;
+    n.normalizeZP();
+    cM3dGPla plane(&n, -n.inprod(b->current.pos));
+    cXyz far = mag->current.pos + pull, cross;
+    if (!plane.crossInfLin(mag->current.pos, far, cross)) return;
+    cXyz end = cross + pull * 2.0f;
+    zm_magne_sync_in(b, a);
+    if (!a->commonMagneLineCheck(&cross, &end)) return;
+    s_zmFlyTarget = a->mMagneLineChk.GetCross();
+    s_zmFlyPoly.SetPolyInfo(a->mMagneLineChk);
+    if (s_zmMagne) zm_magne_off(b, "pulled up");
+    b->procZmMagneFly_init();
+}
+
+BOOL daPy_lk_c::procZmMagneFly_init() {
+    commonProcInit(daPyProc_ZM_MAGNE_FLY_e);
+    gravity = 0.0f;
+    speed = cXyz::Zero;
+    speedF = 0.0f;
+    mNormalSpeed = 0.0f;
+    setSingleMoveAnime(ANM_JMPEDS, 0.0f, 0.0f, -1, 5.0f);  // WW has no magnet kick: his fall pose
+    if (mEquipItem != daPyItem_SWORD_e) deleteEquipItem(FALSE);
+    s_zmFlySpeed = 0.0f;
+    voiceStart(2);
+    ::zm::dev("magnet: pulled up to ({:.0f}, {:.0f}, {:.0f})", s_zmFlyTarget.x, s_zmFlyTarget.y, s_zmFlyTarget.z);
+    return TRUE;
+}
+
+// TP procMagneBootsFly: speeding up toward the magnet (its tables), turned to land feet first; there
+// the magnet holds him (TP: FLG0_MAGNE_BOOTS_ON, a heavy landing)
+BOOL daPy_lk_c::procZmMagneFly() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == NULL || !checkEquipHeavyBoots() || !::dComIfG_Bgsp().ChkPolySafe(s_zmFlyPoly)) {
+        return procFall_init(1, 5.0f);
+    }
+    s_zmFlySpeed += a->mpHIO->mItem.mIronBoots.m.mMagneFlyAccelRate;
+    if (s_zmFlySpeed > a->mpHIO->mItem.mIronBoots.m.mMaxMagneFlySpeed) s_zmFlySpeed = a->mpHIO->mItem.mIronBoots.m.mMaxMagneFlySpeed;
+    gravity = 0.0f;
+    speed = cXyz::Zero;
+    cLib_chasePos(&current.pos, s_zmFlyTarget, s_zmFlySpeed);
+    old.pos = current.pos;
+    if (s_zmFlyTarget.abs(current.pos) < 50.0f) {
+        current.pos = s_zmFlyTarget;
+        old.pos = current.pos;
+        zm_magne_sync_in(this, a);
+        a->onNoResetFlg0(::daPy_py_c::FLG0_MAGNE_BOOTS_ON);
+        a->setMagneBootsMtx(&s_zmFlyPoly, 1);
+        a->mZ2Link.setMagnetized(true);
+        s_zmMagne = true;
+        shape_angle.y = a->shape_angle.y;
+        current.angle.y = shape_angle.y;
+        mAcch.SetGroundHit();
+        ::zm::dev("magnet: stuck to it (up {:.2f}, {:.2f}, {:.2f})", a->mMagneBootsTopVec.x, a->mMagneBootsTopVec.y, a->mMagneBootsTopVec.z);
+        return procLandDamage_init(0);
     }
     return TRUE;
 }

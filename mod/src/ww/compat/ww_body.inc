@@ -1258,6 +1258,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
+    ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     g_body->execute();
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar

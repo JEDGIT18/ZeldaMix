@@ -124,6 +124,7 @@ bool zm_magne_on();
 void zm_magne_check(daPy_lk_c* b);               // after his ground check: the magnet takes hold
 BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start);  // at his CrrPos: on the surface instead
 void zm_magne_concat(daPy_lk_c* b);              // setWorldMatrix: his model on the surface
+void zm_magne_pull(daPy_lk_c* b);                // before his execute: an electromagnet's pull
 void zm_bottle_insect_draw(daPy_lk_c* b);        // TP's larva / worm in his bottle
 bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook
 void zm_held_chain_entry(const cXyz& from, const cXyz& to);  // ww_hookshot.inc: its chain this frame

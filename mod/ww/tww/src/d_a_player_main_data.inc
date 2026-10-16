@@ -449,6 +449,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xE2 */ {&daPy_lk_c::procZmBottleOpen,         ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle open
     /* 0xE3 */ {&daPy_lk_c::procZmBottleSwing,        ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP empty bottle swing
     /* 0xE4 */ {&daPy_lk_c::procZmBottleGet,          ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle get
+    /* 0xE5 */ {&daPy_lk_c::procZmMagneFly,           ModeFlg_MIDAIR}, // [zeldamix] pulled up to a TP electromagnet
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

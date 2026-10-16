@@ -639,6 +639,7 @@ public:
         daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open
         daPyProc_ZM_BOTTLE_SWING_e = 0xE3, // [zeldamix] TP empty bottle swing
         daPyProc_ZM_BOTTLE_GET_e = 0xE4, // [zeldamix] TP bottle get
+        daPyProc_ZM_MAGNE_FLY_e = 0xE5, // [zeldamix] pulled up to a TP electromagnet
     };
 
     enum daPy_ANM {
@@ -1678,6 +1679,8 @@ public:
     BOOL procZmBottleSwing();
     BOOL procZmBottleGet_init();
     BOOL procZmBottleGet();
+    BOOL procZmMagneFly_init(); // [zeldamix] TP electromagnets (ww_magne.inc)
+    BOOL procZmMagneFly();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);
