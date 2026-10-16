@@ -161,7 +161,7 @@ void zm_bottle_insect_draw(daPy_lk_c* b) {
     if (s_zmInsect == NULL || b->mpEquipItemModel == NULL || !b->checkBottleItem(b->mEquipItem)) return;
     if (s_zmBottleTp != ::dItemNo_BEE_CHILD_e && s_zmBottleTp != ::dItemNo_WORM_e) return;
     zm_lantern_dev_read();  // the live tuning file (INSECT)
-    const f32* s_off = g_zmInsectOff;
+    const f32* s_off = s_zmBottleTp == ::dItemNo_WORM_e ? g_zmInsectOff : g_zmLarvaOff;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (s_zmInsectAnim) a->simpleAnmPlay(a->mHookTipBck.getBckAnm());
     mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
@@ -182,6 +182,7 @@ void zm_bottle_used(daPy_lk_c* b) {
     } else {
         ::dComIfGs_setEquipBottleItemEmpty(s_zmBottleBtn);
         b->mpBottleContentsModel = NULL;
+        s_zmInsect = NULL;  // the larva drunk (user: it stayed in the bottle)
     }
 }
 
@@ -403,6 +404,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
         if (frameCtrl.getFrame() >= at) {
             s_zmBottleDone = true;
             mpBottleContentsModel = NULL;
+            s_zmInsect = NULL;  // the worm out (TP: mpHookTipModel = NULL)
             ::dComIfGs_setEquipBottleItemEmpty(s_zmBottleBtn);
             ::daAlink_c* a = ::daAlink_getAlinkActorClass();
             cXyz pos = mLeftHandPos;

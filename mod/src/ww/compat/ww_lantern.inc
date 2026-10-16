@@ -27,7 +27,8 @@ bool s_lanternWasLit = false;
 }  // namespace
 // TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint, scale, z turn - live
 // through the tuning file's INSECT line (ZM_DEV_LANTERN_FILE)
-f32 g_zmInsectOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};  // ... z turn, x turn, y turn
+f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};  // the worm (user: it poked out); ... z turn, x turn, y turn
+const f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};  // the bee larva
 namespace {
 
 void zm_lantern_dev_read() {
