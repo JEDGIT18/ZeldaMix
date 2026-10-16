@@ -1290,6 +1290,7 @@ bool ww_body_execute(daAlink_c* alink) {
     const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
     ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
+    ww::zm_ironball_pre(g_body);     // TP's Ball and Chain: heavy walk
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     g_body->execute();

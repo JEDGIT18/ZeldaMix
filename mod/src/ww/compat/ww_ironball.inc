@@ -225,7 +225,6 @@ BOOL daPy_lk_c::procZmIronBall_init() {
 
 BOOL daPy_lk_c::procZmIronBall() {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    mNormalSpeed = 0.0f;
     if (a == NULL || !zm_ironball_out()) return checkNextMode(0);
     daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
     daPy_frameCtrl_c* upper = &a->mUpperFrameCtrl[2];
@@ -245,6 +244,25 @@ BOOL daPy_lk_c::procZmIronBall() {
             cLib_addCalcAngleS(&s_ibPitch, want, 4, 0x0C00, 0x0180);
         } else {
             cLib_addCalcAngleS(&s_ibPitch, 0, 4, 0x0C00, 0x0180);
+        }
+        // Z-targeting: he walks while it whirls (TP procIronBallMove: still during the wind-up)
+        if (target != NULL && !s_ibPreSwing) {
+            setSpeedAndAngleAtn();
+            shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
+            f32 morf = -1.0f;
+            if (std::fabs(mNormalSpeed) < 0.001f) {
+                onModeFlg(ModeFlg_00000001);
+                if (mDirection != DIR_RIGHT) {
+                    mDirection = DIR_RIGHT;
+                    morf = m_HIO->mBasic.m.field_0xC;
+                }
+                current.angle.y = shape_angle.y + -0x4000;
+            } else {
+                offModeFlg(ModeFlg_00000001);
+            }
+            setBlendAtnMoveAnime(morf);
+        } else {
+            mNormalSpeed = 0.0f;
         }
         if (target == NULL && mStickDistance > 0.05f) {
             const f32 x = mDoCPd_c::getStickX3D(PAD_1);
@@ -278,6 +296,7 @@ BOOL daPy_lk_c::procZmIronBall() {
             }
         }
     } else if (s_ibPhase == IB_THROW) {
+        mNormalSpeed = 0.0f;
         // TP procIronBallThrow
         if (a->mItemVar0.field_0x3018 == 8) {
             zm_ib_return_init(this, a);
@@ -301,6 +320,7 @@ BOOL daPy_lk_c::procZmIronBall() {
             }
         }
     } else {
+        mNormalSpeed = 0.0f;
         // TP procIronBallReturn
         if (a->mItemVar0.field_0x3018 == 8 && a->mProcVar2.field_0x300c == 0) {
             a->mProcVar2.field_0x300c = 1;
@@ -328,3 +348,11 @@ void zm_ironball_collision() {
 // grip joint - is the one up and spinning; WW's rope whirl raises his left): the Double Clawshot's
 // arm / torso mirror (ww_body.inc zm_fp_arm_pose)
 bool zm_ironball_mirror(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && zm_ironball_out(); }
+
+// Before his execute: TP's heavy walk while he holds or swings it (checkHeavyStateOn: the stick scaled
+// by the Iron Boots' input factor)
+void zm_ironball_pre(daPy_lk_c* b) {
+    (void)b;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    g_zmStickScale = (a != NULL && zm_ironball_out() && !::dComIfGp_event_runCheck()) ? a->mpHIO->mItem.mIronBoots.m.mInputFactor : 1.0f;
+}

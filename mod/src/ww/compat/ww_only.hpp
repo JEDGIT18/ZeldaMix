@@ -34,10 +34,12 @@ inline s16 zm_stick_angle(u32 p) {
     if (::zm::dev_key_stick(&x, &y)) return s16((0x8000 / 3.1415926f) * atan2f(x, -y));  // as JUTGamePad
     return mDoCPd_c::getStickAngle(p);
 }
+// TP's heavy input (Ball and Chain held: the stick scaled as with the Iron Boots; ww_ironball.inc)
+inline f32 g_zmStickScale = 1.0f;
 inline f32 zm_stick_value(u32 p) {
     float x, y;
-    if (::zm::dev_key_stick(&x, &y)) return 1.0f;
-    return mDoCPd_c::getStickValue(p);
+    if (::zm::dev_key_stick(&x, &y)) return g_zmStickScale;
+    return mDoCPd_c::getStickValue(p) * g_zmStickScale;
 }
 #define CPad_GET_STICK_ANGLE(p) (zm_stick_angle(p))
 #define CPad_GET_STICK_VALUE(p) (zm_stick_value(p))

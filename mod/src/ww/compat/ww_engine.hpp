@@ -159,6 +159,7 @@ bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored
 int zm_ironball_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not it)
 bool zm_ironball_put_away(daPy_lk_c* b);
 void zm_ironball_frame(daPy_lk_c* b);            // after his execute: TP's ball from his hands
+void zm_ironball_pre(daPy_lk_c* b);              // before it: TP's heavy walk
 extern f32 g_zmIbGrip[6], g_zmIbHold[6];         // dev tuning (IBGRIP / IBHOLD lines)
 // TP's quicksand (ww_sand.inc)
 void zm_sand_frame(daPy_lk_c* b);                // after his execute: sinking, speed, swallowed
