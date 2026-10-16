@@ -104,7 +104,7 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternio
         }
         return t;
     }();
-    if (g_zmHookRight && zm_hook_double(b)) {
+    if ((g_zmHookRight && zm_hook_double(b)) || zm_ironball_mirror(b)) {
         for (int t : s_torso) {
             if (t != jointNo) continue;
             if (jointNo == CL_JNT_HEAD_JNT_e) {
@@ -132,7 +132,7 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternio
         g_armQ[jointNo] = *quat;  // WW's own pose, kept for the partner
         g_armT[jointNo] = *info;
         g_armHave[jointNo] = true;
-        if (g_zmHookRight && zm_hook_double(b)) arm_mirror_from(b, jointNo, left ? kArmR[i] : kArmL[i], info, quat);
+        if ((g_zmHookRight && zm_hook_double(b)) || zm_ironball_mirror(b)) arm_mirror_from(b, jointNo, left ? kArmR[i] : kArmL[i], info, quat);
         break;
     }
     if (!b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return;

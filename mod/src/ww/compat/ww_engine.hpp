@@ -155,6 +155,7 @@ void zm_spinner_hold(daPy_lk_c* b);              // after his execute: on the sp
 void zm_spinner_concat(daPy_lk_c* b);            // setWorldMatrix: tilted with the spinner
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
+bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
 int zm_ironball_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not it)
 bool zm_ironball_put_away(daPy_lk_c* b);
 void zm_ironball_frame(daPy_lk_c* b);            // after his execute: TP's ball from his hands

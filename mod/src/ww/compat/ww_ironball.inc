@@ -307,3 +307,8 @@ BOOL daPy_lk_c::procZmIronBall() {
 void zm_ironball_collision() {
     if (zm_ironball_out()) zm_ib_collision(::daAlink_getAlinkActorClass());
 }
+
+// His swing, throw and pull-back poses mirrored (user: the hand that holds the chain - his right, TP's
+// grip joint - is the one up and spinning; WW's rope whirl raises his left): the Double Clawshot's
+// arm / torso mirror (ww_body.inc zm_fp_arm_pose)
+bool zm_ironball_mirror(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && zm_ironball_out(); }
