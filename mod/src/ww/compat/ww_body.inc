@@ -930,8 +930,9 @@ void ww_lab_setup(daAlink_c* alink) {
     // ZM_DEV_CSTATUE=type: a TP Dominion Rod statue (CSTATUE; type 1 small, 0 normal; no switch) 300 in
     // front of Link, for the rod's control and swing
     if (const char* v = std::getenv("ZM_DEV_CSTATUE")) {
-        cXyz pos(alink->current.pos.x + 300.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
-            alink->current.pos.z + 300.0f * cM_scos(alink->shape_angle.y));
+        const f32 dist = std::atoi(v) == 0 ? 500.0f : 300.0f;  // (the big one is 1.6x)
+        cXyz pos(alink->current.pos.x + dist * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
+            alink->current.pos.z + dist * cM_scos(alink->shape_angle.y));
         csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
         const u32 param = 0x000FF0FFu | (u32(std::atoi(v) & 0xF) << 8);  // switches 0xFF: no awaken demo
         const fpc_ProcID id = ::fopAcM_create(fpcNm_CSTATUE_e, param, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
