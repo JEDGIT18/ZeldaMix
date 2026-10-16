@@ -864,6 +864,12 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setPachinkoNum(::dComIfGs_getPachinkoMax());
         devItemSelect(SLOT_23, "Slingshot");
     }
+    // copyrod: TP's Dominion Rod (its slot 8, d_item.cpp), its power on (F_0302, checkCopyRodTopUse)
+    if (devItem("copyrod")) {
+        ::dComIfGs_setItem(SLOT_8, ::dItemNo_COPY_ROD_e);
+        ::dComIfGs_onEventBit(::dSv_event_flag_c::F_0302);
+        devItemSelect(SLOT_8, "Dominion Rod");
+    }
     // ironball: TP's Ball and Chain (its slot 6, d_item.cpp)
     if (devItem("ironball")) {
         ::dComIfGs_setItem(SLOT_6, ::dItemNo_IRONBALL_e);
@@ -1302,6 +1308,20 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_sand_frame(g_body);        // TP's quicksand
     ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
+    // dev: ZM_DEV_TAKT=1 puts WW's baton (Wind Waker) in his hand while he stands (pose comparisons)
+    if (static const bool s_takt = std::getenv("ZM_DEV_TAKT") != nullptr; s_takt && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e &&
+                                                                         g_body->mEquipItem != ww::dItemNo_WIND_WAKER_e) {
+        // (WW setTactModel, whose d_a_player_tact.inc is stubbed out here)
+        g_body->deleteEquipItem(FALSE);
+        g_body->mEquipItem = ww::dItemNo_WIND_WAKER_e;
+        JKRHeap* oldHeap = g_body->setItemHeap();
+        g_body->initModel(&g_body->mpEquipItemModel, ww::dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
+        mDoExt_setCurrentHeap(oldHeap);
+        J3DModelData* td = g_body->mpEquipItemModel ? g_body->mpEquipItemModel->getModelData() : nullptr;
+        if (td && g_body->mpEquipItemBrk && std::getenv("ZM_DEV_TAKTNOBRK")) td->removeTevRegAnimator(g_body->mpEquipItemBrk);
+        ::zm::dev("dev: baton in hand (model {} mats {} joints {} brk {})", (const void*)g_body->mpEquipItemModel, td ? int(td->getMaterialNum()) : -1,
+            td ? int(td->getJointNum()) : -1, (const void*)g_body->mpEquipItemBrk);
+    }
     // dev: ZM_DEV_ANIMFULL=hex,hex,... (WW daPy_ANM ids, full body) - each held 3 s while he stands,
     // frozen at frame ZM_DEV_ANIMFRAME (default 6), logged as "dev full anim: id" (pose comparisons)
     if (static const char* s_full = std::getenv("ZM_DEV_ANIMFULL"); s_full && (g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e ||

@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
+#include <vector>
 
 #include "mod.hpp"
 
@@ -47,6 +49,68 @@ ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);  // ww/ww_attention.cpp
 
 namespace {
+// dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,... poses TP Link for pose
+// comparisons while his Dominion Rod is out - f = full-body daAlink_ANM id (played in TP's rod swing proc,
+// which ends only at the anim's end), u = upper-body AlAnm bck id (FRAME "end" = last); each frozen 3 s,
+// logged as "dev tp anim: ENTRY"
+void dev_tp_anim(daAlink_c* link) {
+    static const char* s_spec = std::getenv("ZM_DEV_TPANIM");
+    if (!s_spec || link->mEquipItem != dItemNo_COPY_ROD_e || link->mHeldItemModel == nullptr) return;
+    struct Entry { bool full; int id; f32 frame; std::string text; };
+    static std::vector<Entry> s_list = [] {
+        std::vector<Entry> v;
+        std::string all = s_spec;
+        size_t pos = 0;
+        while (pos < all.size()) {
+            size_t e = all.find(',', pos);
+            std::string t = all.substr(pos, e == std::string::npos ? std::string::npos : e - pos);
+            pos = e == std::string::npos ? all.size() : e + 1;
+            if (t.size() < 3) continue;
+            Entry en{t[0] == 'f', int(std::strtol(t.c_str() + 2, nullptr, 16)), 0.0f, t};
+            if (size_t at = t.find('@'); at != std::string::npos) {
+                en.frame = t.compare(at + 1, 3, "end") == 0 ? -1.0f : f32(std::atof(t.c_str() + at + 1));
+            }
+            v.push_back(en);
+        }
+        return v;
+    }();
+    static size_t s_i = 0;
+    static int s_left = 0;
+    static const Entry* s_cur = nullptr;
+    if (s_list.empty()) return;
+    if (s_cur == nullptr) {  // ZM_DEV_TPANIMYAW=degrees: turned once, for a side / front view
+        if (const char* y = std::getenv("ZM_DEV_TPANIMYAW")) {
+            link->shape_angle.y = link->current.angle.y = s16(link->shape_angle.y + s16(std::atof(y) * 182.044f));
+        }
+    }
+    if (--s_left <= 0) {
+        s_cur = &s_list[s_i++ % s_list.size()];
+        s_left = 90;
+        ::zm::dev("dev tp anim: {}", s_cur->text);
+        if (s_cur->full) {
+            link->procCopyRodSwingInit();
+            link->setSingleAnimeBase(daAlink_c::daAlink_ANM(s_cur->id));
+        } else {
+            link->setUpperAnimeBaseSpeed(u16(s_cur->id), 0.0f, 0.0f);
+        }
+    }
+    if (s_cur->full) {
+        if (link->mProcID != daAlink_c::PROC_COPY_ROD_SWING) {  // (TP ends it at a still anim's end)
+            link->procCopyRodSwingInit();
+            link->setSingleAnimeBase(daAlink_c::daAlink_ANM(s_cur->id));
+        }
+        daPy_frameCtrl_c* fc = &link->mUnderFrameCtrl[0];
+        const f32 f = s_cur->frame < 0.0f ? f32(fc->getEnd()) - 2.0f : s_cur->frame;
+        fc->setFrame(f);
+        if (J3DAnmTransform* t = link->getNowAnmPackUnder(daAlink_c::UNDER_0)) t->setFrame(f);
+    } else {
+        daPy_frameCtrl_c* fc = &link->mUpperFrameCtrl[2];
+        const f32 f = s_cur->frame < 0.0f ? f32(fc->getEnd()) - 1.0f : s_cur->frame;
+        fc->setRate(0.0f);
+        fc->setFrame(f);
+        if (J3DAnmTransform* t = link->getNowAnmPackUpper(daAlink_c::UPPER_2)) t->setFrame(f);
+    }
+}
 
 int g_executeFrames = 0;
 bool g_wwRanThisFrame = false;  // WW Link's code ran Link (else TP's did: handoff)
@@ -214,6 +278,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     }
     if (!g_wwRanThisFrame) {
         result = AlinkExecute::g_orig(link);
+        if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
         if (link->mProcID != s_tpProc) {
