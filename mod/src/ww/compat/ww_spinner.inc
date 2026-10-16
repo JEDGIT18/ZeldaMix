@@ -16,6 +16,7 @@ int s_spinPhase = 0;       // 0 hopping on, 1 riding
 int s_spinTimer = 0;
 bool s_spinMoving = false;  // launched
 bool s_spinTrig = false;    // his Spinner button pressed this frame
+f32 s_spinPhaseBob = 0.0f;  // the ride bob's phase
 }  // namespace
 
 daSpinner_c* zm_spinner_actor() {
@@ -150,10 +151,10 @@ BOOL daPy_lk_c::procZmSpinner() {
     a->current.angle.y = current.angle.y;
     // a gentle bob (user): his knees flex through the frames around the held one, quicker at speed
     {
-        static f32 s_phase = 0.0f;
+        // (ATNJLLAND is only 6 frames: the whole crouch-to-rise range, 1..6)
         const f32 rate = 0.06f + 0.10f * std::min(1.0f, std::fabs(sp->speedF) / std::max(1.0f, a->getSpinnerRideSpeedF()));
-        s_phase += rate;
-        const f32 f = 6.0f + 1.5f * std::sin(s_phase);
+        s_spinPhaseBob += rate;
+        const f32 f = 3.5f + 2.5f * std::sin(s_spinPhaseBob);
         mFrameCtrlUnder[UNDER_MOVE0_e].setFrame(f);
         mFrameCtrlUpper[UPPER_MOVE0_e].setFrame(f);
         if (J3DAnmTransform* t = mAnmRatioUnder[UNDER_MOVE0_e].getAnmTransform()) t->setFrame(f);
@@ -174,6 +175,8 @@ void zm_spinner_concat(daPy_lk_c* b) {
     mDoMtx_YrotS(unyaw, s16(-sp->shape_angle.y));
     mDoMtx_concat(tilt, unyaw, tilt);
     mDoMtx_stack_c::concat(tilt);
+    // balancing (user: less rigid): a slight sway side to side, half the bob's pace
+    mDoMtx_stack_c::ZrotM(s16(600.0f * std::sin(s_spinPhaseBob * 0.5f)));
 }
 
 // After his execute: on the spinner (TP setSpinnerSyncPos: its model's position, tilted with it)
