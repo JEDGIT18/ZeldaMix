@@ -16,6 +16,8 @@ int s_spinPhase = 0;       // 0 hopping on, 1 riding
 int s_spinTimer = 0;
 bool s_spinMoving = false;  // launched
 bool s_spinTrig = false;    // his Spinner button pressed this frame
+fpc_ProcID s_spinLeft = fpcM_ERROR_PROCESS_ID_e;  // dev: the spinner he got off
+int s_spinLeftT = 0;
 }  // namespace
 
 daSpinner_c* zm_spinner_actor() {
@@ -40,6 +42,10 @@ int zm_spinner_button(daPy_lk_c* b, u8 btn) {
 namespace {
 void zm_spinner_leave(daPy_lk_c* b, const char* why) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a != NULL && a->mRideAcKeep.getActor() != NULL) {
+        s_spinLeft = fopAcM_GetID(a->mRideAcKeep.getActor());
+        s_spinLeftT = 0;
+    }
     if (a != NULL) {
         a->mRideStatus = 0;
         a->mRideAcKeep.clearData();
@@ -67,6 +73,11 @@ BOOL daPy_lk_c::procZmSpinner_init() {
     }
     a->current.pos = current.pos;
     a->shape_angle = shape_angle;
+    // the one he got off before still winding down (TP's slow-down, ~9 s): gone as the new one comes
+    if (s_spinLeft != fpcM_ERROR_PROCESS_ID_e) {
+        if (daSpinner_c* left = (daSpinner_c*)::fopAcM_SearchByID(s_spinLeft)) left->mDeleteFlg = true;
+        s_spinLeft = fpcM_ERROR_PROCESS_ID_e;
+    }
     fopAc_ac_c* sp = (fopAc_ac_c*)::fopAcM_fastCreate(::fpcNm_SPINNER_e, ::daSpinner_c::getWaitArg(), &current.pos,
                                                      fopAcM_GetRoomNo(a), &shape_angle, NULL, -1, NULL, NULL);
     if (sp == NULL) return FALSE;
@@ -148,6 +159,17 @@ BOOL daPy_lk_c::procZmSpinner() {
 
 // After his execute: on the spinner (TP setSpinnerSyncPos: its model's position, tilted with it)
 void zm_spinner_hold(daPy_lk_c* b) {
+    if (s_spinLeft != fpcM_ERROR_PROCESS_ID_e) {  // dev: what the spinner he left does
+        daSpinner_c* left = (daSpinner_c*)::fopAcM_SearchByID(s_spinLeft);
+        if (left == NULL) {
+            ::zm::dev("spinner: the one he left is gone after {} frames", s_spinLeftT);
+            s_spinLeft = fpcM_ERROR_PROCESS_ID_e;
+        } else if ((s_spinLeftT++ % 30) == 0) {
+            ::zm::dev("spinner: left one at ({:.0f},{:.0f},{:.0f}) speedF {:.1f} move time {} tag {} demo keep {}", left->current.pos.x,
+                left->current.pos.y, left->current.pos.z, left->speedF, int(left->mRideMoveTime), int(left->mSpinnerTag),
+                ::daAlink_getAlinkActorClass()->checkDemoSpinnerKeep() ? 1 : 0);
+        }
+    }
     if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
     daSpinner_c* sp = zm_spinner_actor();
     if (sp == NULL) return;
