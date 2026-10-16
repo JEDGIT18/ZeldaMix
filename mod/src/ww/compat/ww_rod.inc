@@ -237,8 +237,15 @@ BOOL daPy_lk_c::procZmFishCast() {
             s_castPhase = 0;
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
         }
-    } else if (!checkUpperAnime(dRes_INDEX_LKANM_BCK_SALVRWAIT_e)) {
-        setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+    } else {
+        // a fish on the line, pulled in (the rod's hit / catch: user's pick walkpull), else held out
+        dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
+        const bool pulling = rod != NULL && rod->action >= ACTION_UKI_HIT;
+        const u16 pose = pulling ? dRes_INDEX_LKANM_BCK_WALKPULL_e : dRes_INDEX_LKANM_BCK_SALVRWAIT_e;
+        if (!checkUpperAnime(pose)) {
+            setActAnimeUpper(pose, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+            if (pulling) ::zm::dev("rod: pulling a fish in");
+        }
     }
     a->mUpperFrameCtrl[2].setFrame(s_castPhase != 0 ? f32(s_castFrame) : 0.0f);
     return TRUE;
