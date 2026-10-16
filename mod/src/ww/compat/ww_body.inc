@@ -832,13 +832,13 @@ void ww_lab_setup(daAlink_c* alink) {
         }
         for (int i = 0; i < 4; i++) ::dComIfGs_setItem(SLOT_11 + i, items[i]);
         devItemSelect(SLOT_11, "bottle");
-        devItemSelect(SLOT_12, "second bottle");
+        if (!devItem("lantern")) devItemSelect(SLOT_12, "second bottle");  // with the lantern: it takes Y (oil pours)
     }
     // lantern: TP's Lantern (its slot 1, d_save.cpp) with a full tank (TP's 21600)
     if (devItem("lantern")) {
         ::dComIfGs_setItem(SLOT_1, ::dItemNo_KANTERA_e);
         ::dComIfGs_setMaxOil(21600);
-        ::dComIfGs_setOil(21600);
+        ::dComIfGs_setOil(devItem("bottles") ? 6000 : 21600);  // with bottles: part-used, to see oil poured in
         devItemSelect(SLOT_1, "Lantern");
     }
     // doublehookshot: TP's Double Clawshot (its slot 10, d_save.cpp)
