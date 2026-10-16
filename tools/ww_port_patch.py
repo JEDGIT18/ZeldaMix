@@ -579,6 +579,14 @@ RULES = [
     # TP runs the event (WW's changeDemoProc read WW event data TP doesn't have and crashed)
     (r"(\r?\n    )if \(!checkSpecialDemoMode\(\)\) \{(\r?\n        if \(!changeDemoProc\(\))",
      r"\1if (!checkSpecialDemoMode() && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP's event runs\2", "puppet no demo procs"),
+    # Damage floors and walls: TP's rule (polygon argument bits 0x60, ww_engine.hpp zm_tp_damage_poly),
+    # not WW's surface codes (TP's numbering made Link's house floor hurt him)
+    (r"mAcch\.ChkGroundHit\(\) && \(\s*mCurrAttributeCode == dBgS_Attr_DAMAGE_e \|\|\s*mCurrAttributeCode == dBgS_Attr_ELECTRICITY_e\s*\)\)",
+     "mAcch.ChkGroundHit() && zm_tp_damage_poly(mAcch.m_gnd) /* [zeldamix] TP's damage floors */)", "tp damage floor"),
+    (r"(zm_tp_damage_poly\(mAcch\.m_gnd\) /\* \[zeldamix\] TP's damage floors \*/\) \{\r?\n\s+)attribCode = mCurrAttributeCode;",
+     r"\1attribCode = dBgS_Attr_DAMAGE_e; // [zeldamix] (TP's surface code can be anything)", "tp damage floor code"),
+    (r"if \(\(attrib_code == dBgS_Attr_DAMAGE_e \|\| attrib_code == dBgS_Attr_ELECTRICITY_e\)\) \{\s*return attrib_code;",
+     "if (zm_tp_damage_poly(*param_1)) { /* [zeldamix] TP's damage walls */\n            return dBgS_Attr_DAMAGE_e;", "tp damage wall"),
     # WW's boomerang ready pose with TP's Dominion Rod out: its aim procs, not the boomerang's
     (r"return procBoomerangMove_init\(\);(?! // \[zeldamix\])",
      "return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod", "crod aim move"),

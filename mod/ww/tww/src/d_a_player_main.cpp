@@ -5062,8 +5062,8 @@ BOOL daPy_lk_c::checkElecReturnDamage(dCcD_GObjInf* param_1, cXyz* param_2) {
 s32 daPy_lk_c::checkWallAtributeDamage(dBgS_AcchCir* param_1) {
     if (param_1->ChkWallHit() && dComIfG_Bgsp()->ChkPolySafe(*param_1)) {
         int attrib_code = dComIfG_Bgsp()->GetAttributeCode(*param_1);
-        if ((attrib_code == dBgS_Attr_DAMAGE_e || attrib_code == dBgS_Attr_ELECTRICITY_e)) {
-            return attrib_code;
+        if (zm_tp_damage_poly(*param_1)) { /* [zeldamix] TP's damage walls */
+            return dBgS_Attr_DAMAGE_e;
         }
     }
     return false;
@@ -5127,11 +5127,8 @@ BOOL daPy_lk_c::changeDamageProc() {
     }
     
     if (!checkModeFlg(ModeFlg_DAMAGE) && mDamageWaitTimer == 0) {
-        if (mAcch.ChkGroundHit() && (
-            mCurrAttributeCode == dBgS_Attr_DAMAGE_e ||
-            mCurrAttributeCode == dBgS_Attr_ELECTRICITY_e
-        )) {
-            attribCode = mCurrAttributeCode;
+        if (mAcch.ChkGroundHit() && zm_tp_damage_poly(mAcch.m_gnd) /* [zeldamix] TP's damage floors */) {
+            attribCode = dBgS_Attr_DAMAGE_e; // [zeldamix] (TP's surface code can be anything)
         } else {
             for (int i = 0; attribCode == dBgS_Attr_NORMAL_e && i < ARRAY_SSIZE(mAcchCir); i++) {
                 attribCode = checkWallAtributeDamage(&mAcchCir[i]);
