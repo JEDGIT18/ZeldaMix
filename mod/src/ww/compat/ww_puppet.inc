@@ -1,11 +1,45 @@
 // WW Link in TP's events (user, 2026-10-16: events play as WW Link with WW animations): TP Link keeps
 // running the event - TP's door, talk and exit walks place him, turn him and move him - while WW Link
 // is drawn in his place, following TP Link's position and facing and playing his own wait / walk / run
-// by how fast TP Link moves (WW's setBlendMoveAnime, as his own walk picks them).
+// by how fast TP Link moves; at TP's knob doors his own door opening (WW dooropenalink / blink).
 
 namespace {
 s16 s_puppetYaw = 0;
-int s_puppetAnm = -1;  // his wait / walk / dash now
+int s_puppetAnm = -1;  // his wait / walk / dash / door now
+
+// What TP Link does this frame (set before his WW frame)
+struct ZmPuppetTp {
+    int proc = -1;
+    int param0 = 0;     // TP's demo parameter (door: bit 1 the other hand, 2 from the far side, 4 locked)
+    f32 frame = 0.0f;   // TP's animation frame and length
+    f32 length = 1.0f;
+    bool lockRattle = false;
+};
+ZmPuppetTp s_tp;
+
+// TP's knob door (procDoorOpen: ANM_DOOR_OPEN_LEFT / RIGHT by param bit 1) -> WW's (dProcDoorOpen:
+// dooropenblink for bit 1, else dooropenalink), held at TP's frame scaled to WW's length so the door
+// and his hand move together; a locked door's rattle (no WW anim) holds where his push stopped.
+// False: not a door.
+bool zm_puppet_door(daPy_lk_c* b) {
+    if (s_tp.proc != ::daAlink_c::PROC_DOOR_OPEN || s_tp.param0 == 4 || s_tp.param0 == 5) return false;
+    const int anm = (s_tp.param0 & 1) ? daPy_lk_c::ANM_DOOROPENBLINK : daPy_lk_c::ANM_DOOROPENALINK;
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    if (anm != s_puppetAnm) {
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 0.0f);
+        s_puppetAnm = anm;
+        ::zm::dev("event: WW door opening ({}, TP param {:#x})", anm == daPy_lk_c::ANM_DOOROPENBLINK ? "blink" : "alink", s_tp.param0);
+    }
+    if (!s_tp.lockRattle) {
+        const f32 end = f32(fc.getEnd());
+        f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
+        if (!(f >= 0.0f)) f = 0.0f;
+        if (f > end - 1.0f) f = end - 1.0f;
+        fc.setFrame(f);
+    }
+    fc.setRate(0.0f);
+    return true;
+}
 
 // TP Link's ground speed -> his animation and its rate (WW's walk and dash at their own pace: walk
 // rate 1 at ~8 per frame, dash 1 at ~17)
@@ -55,7 +89,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    zm_puppet_anime(this, mNormalSpeed);
+    if (!zm_puppet_door(this)) zm_puppet_anime(this, mNormalSpeed);
     mNormalSpeed = 0.0f;
     return TRUE;
 }
@@ -63,7 +97,13 @@ BOOL daPy_lk_c::procZmPuppet() {
 // Each event frame after TP Link's execute (hooks.cpp): his position and facing are TP Link's, his
 // walk speed TP Link's ground speed; his WW frame runs (animation, face, hands) and nothing of his
 // moves him
-void zm_puppet_frame(daPy_lk_c* b, const fopAc_ac_c* tp, f32 tpSpeed) {
+void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
+    s_tp.proc = tp->mProcID;
+    s_tp.param0 = tp->mDemo.getParam0();
+    s_tp.frame = tp->mUnderFrameCtrl[0].getFrame();
+    J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
+    s_tp.length = anm != NULL ? f32(anm->getFrameMax()) : 1.0f;
+    s_tp.lockRattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;  // (TP: after the push, the rattle)
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) b->procZmPuppet_init();
     const cXyz pos = tp->current.pos;
     const s16 yaw = tp->shape_angle.y;

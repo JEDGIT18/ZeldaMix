@@ -170,7 +170,7 @@ void zm_crod_frame(daPy_lk_c* b);                // after his execute: TP's rod 
 J3DModel* zm_crod_model(daPy_lk_c* b);           // his baton, drawn with him
 extern f32 g_zmCrodTip[3];                       // dev tuning (CROD line)
 // WW Link in TP's events (ww_puppet.inc)
-void zm_puppet_frame(daPy_lk_c* b, const fopAc_ac_c* tp, f32 tpSpeed);  // after TP Link's execute
+void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed);  // after TP Link's execute
 bool zm_puppet_on(daPy_lk_c* b);
 // TP's damage polygons (thorns, electric floors...): TP marks them with the polygon's light-argument
 // bits 0x60 (daAlink_c::checkPolyDamage: dKy_pol_argument_get & 0x60), not WW's surface codes 9 / 0x16
