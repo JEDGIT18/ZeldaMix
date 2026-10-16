@@ -538,6 +538,9 @@ RULES = [
      "spinner decls"),
     (r"(    if \(int zr = zm_rod_button\(this, i_itemBtn\); zr >= 0\) return zr; // \[zeldamix\] TP's Fishing Rod)(\r?\n)(?!\s+if \(int zs)",
      r"\1\2    if (int zs = zm_spinner_button(this, i_itemBtn); zs >= 0) return zs; // [zeldamix] TP's Spinner\2", "spinner button"),
+    # riding TP's Spinner: WW's focused battle face (user; checkNormalFace's TMABAC, as when locked on)
+    (r"(u16 daPy_lk_c::checkNormalFace\(\) \{)(\r?\n)(?!\s+if \(mCurProc == daPyProc_ZM_SPINNER_e)",
+     r"\1\2    if (mCurProc == daPyProc_ZM_SPINNER_e) return daPyFace_TMABAC; // [zeldamix] TP's Spinner: focused\2", "spinner face"),
     # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc zm_rod_button); after the
     # Iron Boots' water check (the rod is no water item)
     (r"(    if \(!zm_boots_water_item_ok\(this, i_itemBtn\)\) return FALSE; // \[zeldamix\] TP: only water items under water)(\r?\n)(?!\s+if \(int zr)",

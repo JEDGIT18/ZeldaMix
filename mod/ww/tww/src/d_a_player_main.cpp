@@ -679,6 +679,7 @@ BOOL daPy_lk_c::checkMabaAnimeBtp(int anmIdx) {
 
 /* 801046EC-80104A08       .text checkNormalFace__9daPy_lk_cFv */
 u16 daPy_lk_c::checkNormalFace() {
+    if (mCurProc == daPyProc_ZM_SPINNER_e) return daPyFace_TMABAC; // [zeldamix] TP's Spinner: focused
     if (mCurProc == daPyProc_SHIP_CRANE_e) {
         return daPyFace_TMABAA;
     }
