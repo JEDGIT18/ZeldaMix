@@ -894,6 +894,18 @@ void ww_lab_setup(daAlink_c* alink) {
             devItemSelect(SLOT_15 + bag++, b.what);
         }
     }
+    // ZM_DEV_WALLTULA=x,y,z,yawDeg: TP's Walltula (E_WS; the one on Link's ladder in Ordon must be shot
+    // down with the slingshot) - param low byte 1: clings to the nearest wall within 200 along its
+    // facing or the three turns of it (checkInitialWall), no switch, normal size
+    if (const char* v = std::getenv("ZM_DEV_WALLTULA")) {
+        f32 x = 0, y = 0, z = 0, yaw = 0;
+        if (std::sscanf(v, "%f,%f,%f,%f", &x, &y, &z, &yaw) >= 3) {
+            cXyz pos(x, y, z);
+            csXyz ang(0, s16(yaw * 65536.0f / 360.0f), 0);
+            const fpc_ProcID id = ::fopAcM_create(fpcNm_E_WS_e, 0x0000FF01, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+            ::zm::dev("lab: Walltula spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), x, y, z);
+        }
+    }
     // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
     // Link, a Z-target for practising sword combos.
     if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
