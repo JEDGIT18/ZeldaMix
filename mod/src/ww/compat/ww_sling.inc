@@ -228,7 +228,7 @@ f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
 }
 
 // Where the slingshot sits in his bow hand: dev ZM_DEV_LANTERN_FILE line SLING=x,y,z,rx,ry,rz,scale
-f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 1.0f};  // in his fist (cl_RhandA is the wrist), fork up (user)
+f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 0.9f};  // in his fist (cl_RhandA is the wrist), fork up, 10% under TP size (user)
 f32 g_zmSlingShot[3] = {0.0f, 0.0f, 0.0f};  // the seed leaves from here on the slingshot (SLINGSHOT=x,y,z)
 
 void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
