@@ -348,11 +348,3 @@ void zm_ironball_collision() {
 // grip joint - is the one up and spinning; WW's rope whirl raises his left): the Double Clawshot's
 // arm / torso mirror (ww_body.inc zm_fp_arm_pose)
 bool zm_ironball_mirror(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && zm_ironball_out(); }
-
-// Before his execute: TP's heavy walk while he holds or swings it (checkHeavyStateOn: the stick scaled
-// by the Iron Boots' input factor)
-void zm_ironball_pre(daPy_lk_c* b) {
-    (void)b;
-    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    g_zmStickScale = (a != NULL && zm_ironball_out() && !::dComIfGp_event_runCheck()) ? a->mpHIO->mItem.mIronBoots.m.mInputFactor : 1.0f;
-}

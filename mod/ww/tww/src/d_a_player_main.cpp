@@ -5627,7 +5627,7 @@ BOOL daPy_lk_c::checkRestHPAnime() {
 /* 80111EFC-80111F5C       .text checkHeavyStateOn__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkHeavyStateOn() {
     if (!dComIfGp_event_runCheck() && !checkPlayerDemoMode() &&
-        (getHeavyStateAndBoots() || checkGrabSpecialHeavyState())
+        (getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || zm_ironball_out()) /* [zeldamix] TP's Ball and Chain */
     ) {
         return TRUE;
     }
