@@ -208,7 +208,7 @@ fpc_ProcID g_owner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink_c the body belongs
 // camera, ww_bow_camera); otherwise it is his eye.
 cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
     // (rows generated inside namespace ww)
-    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e) return b->eyePos;
+    if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e && b->mCurProc != ww::daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e) return b->eyePos;
     const auto& row = ::ww::zm::sheets::kItems_boomerang;
     f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up), forward = f32(row.aim_cam_forward);
     if (const char* v = std::getenv("ZM_DEV_AIMCAM")) std::sscanf(v, "%f,%f,%f", &side, &up, &forward);  // dev: framing sweeps

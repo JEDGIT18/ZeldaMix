@@ -104,9 +104,9 @@ BOOL daPy_lk_c::checkNextBoomerangMode() {
         seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
     }
     if (checkAttentionLock()) {
-        return procBoomerangMove_init();
+        return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod
     } else {
-        return procBoomerangSubject_init();
+        return zm_crod_out() ? procZmCrodSubject_init() : procBoomerangSubject_init(); // [zeldamix] TP's Dominion Rod
     }
 }
 

@@ -454,6 +454,8 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xE7 */ {&daPy_lk_c::procZmDevPose,            ModeFlg_00000001}, // [zeldamix] dev: hold a pose
     /* 0xE8 */ {&daPy_lk_c::procZmSpinner,            ModeFlg_MIDAIR}, // [zeldamix] TP Spinner ride
     /* 0xE9 */ {&daPy_lk_c::procZmIronBall,           ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP Ball and Chain
+    /* 0xEA */ {&daPy_lk_c::procZmCrodSubject,        ModeFlg_00000001 | ModeFlg_00000004 | ModeFlg_00000100 | ModeFlg_00001000 | ModeFlg_00020000 | ModeFlg_SUBJECT}, // [zeldamix] TP Dominion Rod (as 0x80)
+    /* 0xEB */ {&daPy_lk_c::procZmCrodMove,           ModeFlg_00000004 | ModeFlg_00000100 | ModeFlg_00001000 | ModeFlg_00020000 | ModeFlg_SUBJECT}, // [zeldamix] (as 0x81)
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

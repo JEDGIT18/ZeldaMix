@@ -550,6 +550,24 @@ RULES = [
     (r"(    BOOL procZmSpinner\(\);)(\r?\n)(?!\s+BOOL procZmIronBall_init)",
      r"\1\2    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ww_ironball.inc)\2    BOOL procZmIronBall();\2",
      "ironball decls"),
+    # TP's Dominion Rod aim (ww_crod.inc): WW boomerang aim procs without the boomerang
+    (r"(        daPyProc_ZM_IRONBALL_e = 0xE9, // \[zeldamix\] TP Ball and Chain swing / throw)(\r?\n)(?!\s+daPyProc_ZM_CROD_SUBJECT_e)",
+     r"\1\2        daPyProc_ZM_CROD_SUBJECT_e = 0xEA, // [zeldamix] TP Dominion Rod aim\2        daPyProc_ZM_CROD_MOVE_e = 0xEB, // [zeldamix] TP Dominion Rod aim, Z-locked\2", "crod proc ids"),
+    (r"(    /\* 0xE9 \*/ \{&daPy_lk_c::procZmIronBall,[^\r\n]*)(\r?\n)(?!\s+/\* 0xEA)",
+     r"\1\2    /* 0xEA */ {&daPy_lk_c::procZmCrodSubject,        ModeFlg_00000001 | ModeFlg_00000004 | ModeFlg_00000100 | ModeFlg_00001000 | ModeFlg_00020000 | ModeFlg_SUBJECT}, // [zeldamix] TP Dominion Rod (as 0x80)\2"
+     r"    /* 0xEB */ {&daPy_lk_c::procZmCrodMove,           ModeFlg_00000004 | ModeFlg_00000100 | ModeFlg_00001000 | ModeFlg_00020000 | ModeFlg_SUBJECT}, // [zeldamix] (as 0x81)\2",
+     "crod proc entries"),
+    (r"(    BOOL procZmIronBall\(\);)(\r?\n)(?!\s+BOOL procZmCrodSubject_init)",
+     r"\1\2    BOOL procZmCrodSubject_init(); // [zeldamix] TP Dominion Rod (ww_crod.inc)\2    BOOL procZmCrodSubject();\2    BOOL procZmCrodMove_init();\2    BOOL procZmCrodMove();\2",
+     "crod decls"),
+    # WW's boomerang ready pose with TP's Dominion Rod out: its aim procs, not the boomerang's
+    (r"return procBoomerangMove_init\(\);(?! // \[zeldamix\])",
+     "return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod", "crod aim move"),
+    (r"return procBoomerangSubject_init\(\);(?! // \[zeldamix\])",
+     "return zm_crod_out() ? procZmCrodSubject_init() : procBoomerangSubject_init(); // [zeldamix] TP's Dominion Rod", "crod aim subject"),
+    # WW's boomerang throw frame throws TP's Dominion Rod ball while the rod is out
+    (r"(\r?\n\s+)throwBoomerang\(\);(?! // \[zeldamix\])",
+     r"\1if (!zm_crod_throw(this)) throwBoomerang(); // [zeldamix] TP's Dominion Rod", "crod throw frame"),
     # TP's Ball and Chain held in WW's heavy-carry pose (user): not a carried actor for WW's grab procs
     (r"BOOL checkGrabAnimeHeavy\(\) const \{ return checkUpperAnime\(dRes_INDEX_LKANM_BCK_GRABWAITB_e\); \};",
      "BOOL checkGrabAnimeHeavy() const { return checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e) && !zm_ironball_out(); }; // [zeldamix] TP's Ball and Chain hold",

@@ -37,7 +37,12 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
     if (::dComIfGp_getSelectItem(btn) != ::dItemNo_COPY_ROD_e) return -1;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) return FALSE;
-    if (zm_crod_out()) return FALSE;
+    if (zm_crod_out()) {
+        // pressed with the ball on the baton: aim it (WW's boomerang aim; TP setCopyRodReadyAnime's sound)
+        if (a->mItemAcKeep.getActor() == NULL) return FALSE;
+        a->seStartSwordCut(a->checkCopyRodTopUse() ? ::Z2SE_AL_COPYROD_READY : ::Z2SE_AL_COPYROD_READY_OFF);
+        return b->checkAttentionLock() ? b->procZmCrodMove_init() : b->procZmCrodSubject_init();
+    }
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
     if (s_crodBaton == nullptr) {  // (WW setTactModel's model; its d_a_player_tact.inc is stubbed out here)
         JKRHeap* oldHeap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
@@ -92,4 +97,114 @@ void zm_crod_frame(daPy_lk_c* b) {
         s_crodBaton->calc();
     }
     zm_crod_place(b, a);
+    // TP's root (the throw starts 40 up, 50 ahead of it: d_a_crod.cpp shootInitLocalPos) = his waist; the
+    // ball comes back to the baton's tip (TP: getBoomerangCatchPos)
+    MtxP waist = b->mpCLModel->getAnmMtx(CL_JNT_WAIST_JNT_e);
+    *a->getRootPosP() = cXyz(waist[0][3], waist[1][3], waist[2][3]);
+    mDoMtx_multVec(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), (const Vec*)g_zmCrodTip, &a->field_0x3534);
+}
+
+// WW's throw frame of his boomerang throw (port rule in front of throwBoomerang): TP's rod throw
+// (throwCopyRod: the ball flies when the rod has its power) with WW's after-throw turn. False: not the rod.
+bool zm_crod_throw(daPy_lk_c* b) {
+    if (!zm_crod_out()) return false;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    ::daCrod_c* ball = (::daCrod_c*)a->mItemAcKeep.getActor();
+    if (ball == NULL) return true;
+    // TP checkUpperItemActionCopyRod: its reach, 500 short unless its sight is on something (here: Z-target)
+    a->mSearchBallScale = a->getCopyRodBallDisMax();
+    if (b->mpAttnActorLockOn == NULL) a->mSearchBallScale -= 500.0f;
+    a->mBodyAngle = b->mBodyAngle;
+    a->shape_angle = b->shape_angle;
+    if (a->checkCopyRodTopUse()) {
+        ball->setThrow();
+        a->mCopyRodAcKeep = a->mItemAcKeep;
+        a->onNoResetFlg3(::daPy_py_c::FLG3_COPY_ROD_THROW_AFTER);
+        a->mItemAcKeep.clearData();
+    }
+    a->seStartSwordCut(::Z2SE_AL_COPYROD_SWING);
+    dComIfGp_clearPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e);
+    // WW throwBoomerang: he turns to where he aimed
+    b->shape_angle.y += b->mBodyAngle.y;
+    b->current.angle.y = b->shape_angle.y;
+    b->mBodyAngle.y = 0;
+    b->voiceStart(0);
+    if (b->mAcch.ChkGroundHit()) b->procWait_init();
+    ::zm::dev("dominion rod: thrown (power {}, reach {:.0f})", a->checkCopyRodTopUse() ? 1 : 0, a->mSearchBallScale);
+    return true;
+}
+
+// His aim with the rod (WW procBoomerangSubject / procBoomerangMove without the boomerang actor): first
+// person unlocked, strafing Z-locked, WW's boomerang ready pose; WW's release check and throw frame then
+// throw TP's ball (zm_crod_throw)
+BOOL daPy_lk_c::procZmCrodSubject_init() {
+    if (mCurProc == daPyProc_ZM_CROD_SUBJECT_e) return false;
+    commonProcInit(daPyProc_ZM_CROD_SUBJECT_e);
+    mNormalSpeed = 0.0f;
+    setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
+    setSingleMoveAnime(ANM_ATNRS, 0.0f, 0.0f, -1, m_HIO->mBasic.m.field_0xC);
+    dComIfGp_setPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e);
+    current.angle.y = shape_angle.y;
+    ::zm::dev("dominion rod: aiming");
+    return true;
+}
+
+BOOL daPy_lk_c::procZmCrodSubject() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (!zm_crod_out() || a->mItemAcKeep.getActor() == NULL) return checkNextMode(0);
+    if (checkBoomerangReadyAnime()) dComIfGp_setDoStatus(dActStts_RETURN_e);
+    setShapeAngleToAtnActor();
+    if (checkAttentionLock()) setSpeedAndAngleAtn();
+    if (checkNextMode(0) == 0) {
+        if (setBodyAngleToCamera()) {
+            cXyz sight;
+            checkSightLine(a->getCopyRodBallDisMax(), &sight);
+            mSightPacket.setPos(&sight);
+            mSightPacket.onDrawFlg();
+        }
+    } else {
+        mSightPacket.offDrawFlg();
+    }
+    return true;
+}
+
+BOOL daPy_lk_c::procZmCrodMove_init() {
+    if (mCurProc == daPyProc_ZM_CROD_MOVE_e) return false;
+    commonProcInit(daPyProc_ZM_CROD_MOVE_e);
+    if (mDirection == DIR_LEFT) {
+        current.angle.y = shape_angle.y + 0x4000;
+    } else {
+        mDirection = DIR_RIGHT;
+        current.angle.y = shape_angle.y + -0x4000;
+    }
+    setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMWAIT_e, UPPER_MOVE2_e, m_HIO->mItem.mBoom.m.field_0x18, 0.0f, -1, -1.0f);
+    setBlendAtnMoveAnime(m_HIO->mBasic.m.field_0xC);
+    dComIfGp_setPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e);
+    ::zm::dev("dominion rod: aiming (Z)");
+    return true;
+}
+
+BOOL daPy_lk_c::procZmCrodMove() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (!zm_crod_out() || a->mItemAcKeep.getActor() == NULL) return checkNextMode(0);
+    if (mpAttnActorLockOn != NULL) {
+        setSpeedAndAngleAtnActor();
+    } else {
+        setSpeedAndAngleAtn();
+    }
+    if (!checkNextMode(0)) {
+        f32 morf = -1.0f;
+        if (std::fabs(mNormalSpeed) < 0.001f) {
+            onModeFlg(ModeFlg_00000001);
+            if (mDirection != DIR_RIGHT) {
+                mDirection = DIR_RIGHT;
+                morf = m_HIO->mBasic.m.field_0xC;
+            }
+        } else {
+            offModeFlg(ModeFlg_00000001);
+        }
+        setBlendAtnMoveAnime(morf);
+        setBodyAngleXReadyAnime();
+    }
+    return true;
 }
