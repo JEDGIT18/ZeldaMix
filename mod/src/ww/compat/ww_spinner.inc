@@ -182,6 +182,11 @@ void zm_spinner_concat(daPy_lk_c* b) {
     if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
     daSpinner_c* sp = zm_spinner_actor();
     if (sp == NULL) return;
+    // drawn where the spinner is now (user: centred on it when grinding a rail): his position was set
+    // after last frame's execute and the spinner has moved on since - at rail speed he trailed beside it
+    cXyz on;
+    mDoMtx_multVecZero(sp->getModelMtx(), &on);
+    mDoMtx_stack_c::transM(on.x - b->current.pos.x, on.y - b->current.pos.y, on.z - b->current.pos.z);
     Mtx tilt;
     mDoMtx_ZXYrotS(tilt, sp->shape_angle.x, sp->shape_angle.y, sp->shape_angle.z);
     Mtx unyaw;
