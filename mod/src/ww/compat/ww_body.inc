@@ -864,6 +864,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setPachinkoNum(::dComIfGs_getPachinkoMax());
         devItemSelect(SLOT_23, "Slingshot");
     }
+    // spinner: TP's Spinner (its slot 2, d_item.cpp)
+    if (devItem("spinner")) {
+        ::dComIfGs_setItem(SLOT_2, ::dItemNo_SPINNER_e);
+        devItemSelect(SLOT_2, "Spinner");
+    }
     // fishingrod: TP's Fishing Rod (its slot 20, d_item.cpp)
     if (devItem("fishingrod")) {
         ::dComIfGs_setItem(SLOT_20, ::dItemNo_FISHING_ROD_1_e);
@@ -1289,6 +1294,32 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
     ww::zm_rod_frame(g_body);         // TP's Fishing Rod: TP's rod flags, his hold pose
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
+    // dev: ZM_DEV_ANIMFULL=hex,hex,... (WW daPy_ANM ids, full body) - each held 3 s while he stands,
+    // frozen at frame ZM_DEV_ANIMFRAME (default 6), logged as "dev full anim: id" (pose comparisons)
+    if (static const char* s_full = std::getenv("ZM_DEV_ANIMFULL"); s_full && (g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e ||
+                                                                    g_body->mCurProc == ww::daPy_lk_c::daPyProc_ZM_DEV_POSE_e)) {
+        static std::vector<int> s_ids = [] {
+            std::vector<int> v;
+            for (const char* p = s_full; *p;) {
+                v.push_back(int(std::strtol(p, const_cast<char**>(&p), 16)));
+                while (*p == ',') p++;
+            }
+            return v;
+        }();
+        static size_t s_i = 0;
+        static int s_left = 0, s_cur = -1;
+        static u16 s_idx = 0xFFFF;
+        if (!s_ids.empty() && --s_left <= 0) {
+            s_cur = s_ids[s_i++ % s_ids.size()];
+            s_left = 90;
+            s_idx = 0xFFFF;
+            ::zm::dev("dev full anim: {:#x}", s_cur);
+        }
+        if (s_cur >= 0 && s_idx == 0xFFFF) {
+            g_body->procZmDevPose_init(s_cur);
+            s_idx = 0;
+        }
+    }
     // dev: ZM_DEV_ANIM=name,name,... (LkAnm bck names, lowercase) plays each on his upper body in turn
     // while he stands still, twice through or 3 s, logged as "dev anim: name" (pose comparisons)
     if (static const char* s_anims = std::getenv("ZM_DEV_ANIM"); s_anims && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e) {

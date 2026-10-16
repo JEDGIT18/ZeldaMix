@@ -451,6 +451,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xE4 */ {&daPy_lk_c::procZmBottleGet,          ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle get
     /* 0xE5 */ {&daPy_lk_c::procZmMagneFly,           ModeFlg_MIDAIR}, // [zeldamix] pulled up to a TP electromagnet
     /* 0xE6 */ {&daPy_lk_c::procZmFishCast,           ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP fishing cast and wait
+    /* 0xE7 */ {&daPy_lk_c::procZmDevPose,            ModeFlg_00000001}, // [zeldamix] dev: hold a pose
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

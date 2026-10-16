@@ -518,6 +518,15 @@ RULES = [
     (r"(    BOOL procZmMagneFly\(\);)(\r?\n)(?!\s+BOOL procZmFishCast_init)",
      r"\1\2    BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (ww_rod.inc)\2    BOOL procZmFishCast();\2",
      "fish cast decls"),
+    # dev: holds one full-body animation (pose comparisons, ZM_DEV_ANIMFULL; ww_body.inc)
+    (r"(        daPyProc_ZM_FISH_CAST_e = 0xE6, // \[zeldamix\] TP fishing cast and wait)(\r?\n)(?!\s+daPyProc_ZM_DEV_POSE_e)",
+     r"\1\2        daPyProc_ZM_DEV_POSE_e = 0xE7, // [zeldamix] dev: hold a pose\2", "dev pose proc id"),
+    (r"(    /\* 0xE6 \*/ \{&daPy_lk_c::procZmFishCast,[^\r\n]*)(\r?\n)(?!\s+/\* 0xE7)",
+     r"\1\2    /* 0xE7 */ {&daPy_lk_c::procZmDevPose,            ModeFlg_00000001}, // [zeldamix] dev: hold a pose\2",
+     "dev pose proc entry"),
+    (r"(    BOOL procZmFishCast\(\);)(\r?\n)(?!\s+BOOL procZmDevPose_init)",
+     r"\1\2    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (ww_rod.inc)\2    BOOL procZmDevPose();\2",
+     "dev pose decls"),
     # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc zm_rod_button); after the
     # Iron Boots' water check (the rod is no water item)
     (r"(    if \(!zm_boots_water_item_ok\(this, i_itemBtn\)\) return FALSE; // \[zeldamix\] TP: only water items under water)(\r?\n)(?!\s+if \(int zr)",

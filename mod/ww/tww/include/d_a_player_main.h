@@ -641,6 +641,7 @@ public:
         daPyProc_ZM_BOTTLE_GET_e = 0xE4, // [zeldamix] TP bottle get
         daPyProc_ZM_MAGNE_FLY_e = 0xE5, // [zeldamix] pulled up to a TP electromagnet
         daPyProc_ZM_FISH_CAST_e = 0xE6, // [zeldamix] TP fishing cast and wait
+        daPyProc_ZM_DEV_POSE_e = 0xE7, // [zeldamix] dev: hold a pose
     };
 
     enum daPy_ANM {
@@ -1684,6 +1685,8 @@ public:
     BOOL procZmMagneFly();
     BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (ww_rod.inc)
     BOOL procZmFishCast();
+    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (ww_rod.inc)
+    BOOL procZmDevPose();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

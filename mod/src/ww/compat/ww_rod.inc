@@ -304,3 +304,17 @@ BOOL daPy_lk_c::procZmFishCast() {
     a->mUpperFrameCtrl[2].setFrame(s_castPhase != 0 ? f32(s_castFrame) : 0.0f);
     return TRUE;
 }
+
+// dev: holds one full-body animation, frozen (ZM_DEV_ANIMFULL pose comparisons, ww_body.inc)
+BOOL daPy_lk_c::procZmDevPose_init(int anm) {
+    commonProcInit(daPyProc_ZM_DEV_POSE_e);
+    mNormalSpeed = 0.0f;
+    static const f32 s_frame = [] { const char* v = std::getenv("ZM_DEV_ANIMFRAME"); return v ? f32(std::atof(v)) : 6.0f; }();
+    setSingleMoveAnime(daPy_ANM(anm), 0.0f, s_frame, -1, 0.0f);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmDevPose() {
+    mNormalSpeed = 0.0f;
+    return TRUE;
+}
