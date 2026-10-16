@@ -9555,6 +9555,7 @@ void daPy_lk_c::setWorldMatrix() {
         mDoMtx_stack_c::transM(0.0f, 0.0f, -20.5f);
         bVar1 = false;
     } else {
+        zm_magne_concat(this); // [zeldamix] TP's magnets: his model on the surface
         mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y + m34EC, shape_angle.z);
         bVar1 = false;
     }
@@ -11383,9 +11384,11 @@ BOOL daPy_lk_c::execute() {
     mOldSpeed = speed;
     cXyz sp8 = current.pos;
     mAcch.ClrGroundHit();
+    if (zm_magne_move(this, sp14)) {} else // [zeldamix] TP's magnets
     if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e && mCurProc != daPyProc_ZM_ROOF_HANG_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling
     setWaterY();
     autoGroundHit();
+    zm_magne_check(this); // [zeldamix] TP's magnets
     checkLavaFace(&oldPos, dBgS_Attr_NORMAL_e);
     
     if (checkModeFlg(ModeFlg_SWIM)) {

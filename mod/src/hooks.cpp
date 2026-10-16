@@ -87,11 +87,12 @@ void dev_dump_actors() {
 // dev: ZM_DEV_HSSCAN=1 - the loaded rooms' clawshot surfaces (TP's targets are collision, not actors):
 // polygons the hookshot sticks to, by facing (ceiling / wall / floor), one line per 200-unit cell.
 // ZM_DEV_HSSCAN=2 lists climbable vine walls instead (TP checkClimbCode: wall code 1, upright), 3 TP's
-// monkey bars (GetMonkeyBarsCode).
+// monkey bars (GetMonkeyBarsCode), 4 TP's magnet surfaces (GetMagnetCode).
 void dev_scan_hookshot_surfaces() {
     static const bool s_on = std::getenv("ZM_DEV_HSSCAN") != nullptr;
     static const bool s_vines = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '2';
     static const bool s_bars = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '3';
+    static const bool s_magnet = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '4';  // TP's Iron Boots magnets
     if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
     dBgS& bg = dComIfG_Bgsp();
     int cells[3] = {0, 0, 0};
@@ -126,6 +127,8 @@ void dev_scan_hookshot_surfaces() {
                 if (base->GetWallCode(pi) != 1 || std::fabs(base->GetTriPla(pi).mNormal.y) > 0.05f) continue;
             } else if (s_bars) {
                 if (!base->GetMonkeyBarsCode(pi)) continue;
+            } else if (s_magnet) {
+                if (bg.GetMagnetCode(pi) == 0) continue;
             } else if (!base->GetPolyHSStick(t)) {
                 continue;
             }
@@ -134,6 +137,10 @@ void dev_scan_hookshot_surfaces() {
             cXyz a, b, c;
             base->GetTriPnt(pi, &a, &b, &c);
             const int kind = pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);  // ceiling / wall / floor
+            if (s_magnet) {  // each magnetic triangle: its centre and normal (lab spots)
+                ::zm::dev("magnet tri ({:.0f}, {:.0f}, {:.0f}) n ({:.2f}, {:.2f}, {:.2f})", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
+                    (a.z + b.z + c.z) / 3.0f, pla.mNormal.x, pla.mNormal.y, pla.mNormal.z);
+            }
             const int cx = int((a.x + b.x + c.x) / 3.0f) / 200 * 200, cy = int((a.y + b.y + c.y) / 3.0f) / 200 * 200,
                       cz = int((a.z + b.z + c.z) / 3.0f) / 200 * 200;
             int k = 0;

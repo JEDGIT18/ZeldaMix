@@ -10,6 +10,7 @@
 #include "d/actor/d_a_e_sm2.h"        // TP's chus (a yellow one fills the lantern: ww_bottle.inc)
 #include "d/actor/d_a_tag_ss_drink.h"  // TP's shop drinks (its oil fills the lantern)
 #include "d/d_insect.h"  // TP's worm let out of his bottle
+#include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -56,6 +57,7 @@ void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #include "ww/compat/ww_lantern.inc"  // TP's Lantern (TP Link's state, WW handling)
 #include "ww/compat/ww_bottle.inc"  // TP's bottles (TP contents and rules, WW animations and look)
 #include "ww/compat/ww_bootswater.inc"  // TP's Iron Boots under water
+#include "ww/compat/ww_magne.inc"  // TP's Iron Boots on magnets
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

@@ -314,6 +314,14 @@ RULES = [
      r"\1    if (zm_boots_no_swim(this)) return FALSE; // [zeldamix] TP's Iron Boots: he walks the bottom\n", "boots: no swim"),
     (r"(    if \(int zb = zm_bottle_button\(this, i_itemBtn\); zb >= 0\) return zb; // \[zeldamix\] TP's bottles)(\r?\n)(?!\s+if \(!zm_boots_water_item_ok)",
      r"\1\2    if (!zm_boots_water_item_ok(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water\2", "boots: water items"),
+    # TP's Iron Boots on magnets (ww_magne.inc): held by a magnet, his step goes onto the surface
+    # instead of his flat ground check; his model turns with it; the magnet takes hold on the ground
+    (r"(mAcch\.ClrGroundHit\(\);\r?\n    )(if \(mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e && mCurProc != daPyProc_ZM_ROOF_HANG_e\) mAcch\.CrrPos)",
+     r"\1if (zm_magne_move(this, sp14)) {} else // [zeldamix] TP's magnets\n    \2", "magnet: move"),
+    (r"(    autoGroundHit\(\);\r?\n)(    checkLavaFace\(&oldPos, dBgS_Attr_NORMAL_e\);)",
+     r"\1    zm_magne_check(this); // [zeldamix] TP's magnets\n\2", "magnet: take hold"),
+    (r"(    \} else \{\r?\n)(        mDoMtx_stack_c::ZXYrotM\(shape_angle\.x, shape_angle\.y \+ m34EC, shape_angle\.z\);)",
+     r"\1        zm_magne_concat(this); // [zeldamix] TP's magnets: his model on the surface\n\2", "magnet: model"),
     # TP's bottles (user: TP contents and rules, WW animations and look; ww_bottle.inc)
     (r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
      r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",
