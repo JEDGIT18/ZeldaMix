@@ -13,7 +13,7 @@
 
 namespace {
 bool s_lanternSwingAt = false;  // in the swing's hit frames this frame
-s16 s_lanternHandRot[3] = {0, 0, 0};
+s16 s_lanternHandRot[3] = {0, 0x4000, 0};  // its ring across his fist (side to side, user)
 cXyz s_lanternHandOff(1.0f, 0.0f, 0.0f);  // the middle of his fist
 s16 s_lanternHipRot[3] = {0, 0, 0};
 cXyz s_lanternHipOff(0.0f, 0.0f, 0.0f);
