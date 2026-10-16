@@ -330,6 +330,11 @@ RULES = [
     (r"(    BOOL procZmBottleGet\(\);)(\r?\n)(?!\s+BOOL procZmMagneFly_init)",
      r"\1\2    BOOL procZmMagneFly_init(); // [zeldamix] TP electromagnets (ww_magne.inc)\2    BOOL procZmMagneFly();\2",
      "magnet fly decls"),
+    # on a magnet (or pulled to one) his flat ground check doesn't run: its 'no ground' read as a pit
+    # (checkFallCode: void out, user 'crash'), its ground codes the lava below
+    (r"(    int roomNo;\r?\n    )(if \(mAcch\.GetGroundH\(\) != -G_CM3D_F_INF\) \{)",
+     r"\1if (zm_magne_hold(this)) { roomNo = fopAcM_GetRoomNo(this); } else // [zeldamix] TP's magnets: the magnet is his ground\n    \2",
+     "magnet: no flat ground codes"),
     # TP's bottles (user: TP contents and rules, WW animations and look; ww_bottle.inc)
     (r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
      r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",

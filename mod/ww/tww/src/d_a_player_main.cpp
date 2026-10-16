@@ -11430,6 +11430,7 @@ BOOL daPy_lk_c::execute() {
     }
     
     int roomNo;
+    if (zm_magne_hold(this)) { roomNo = fopAcM_GetRoomNo(this); } else // [zeldamix] TP's magnets: the magnet is his ground
     if (mAcch.GetGroundH() != -G_CM3D_F_INF) {
         roomNo = setRoomInfo();
         m357C = m3580;

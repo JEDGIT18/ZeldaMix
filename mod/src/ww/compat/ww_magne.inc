@@ -44,6 +44,7 @@ void zm_magne_off(daPy_lk_c* b, const char* why) {
 }  // namespace
 
 bool zm_magne_on() { return s_zmMagne; }
+bool zm_magne_hold(daPy_lk_c* b) { return s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e; }
 
 // After his ground check (port rule): standing on a magnetic polygon with the boots on, the magnet
 // holds him (TP setItemAction: FLG0_MAGNE_BOOTS_ON, setMagneBootsMtx(ground, 1))

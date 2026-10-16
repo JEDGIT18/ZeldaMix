@@ -121,6 +121,7 @@ void zm_boots_water_frame(daPy_lk_c* b);         // after it: in/out, sink/float
 bool zm_out_of_air();                            // TP: drowned
 // TP's Iron Boots on magnets (ww_magne.inc)
 bool zm_magne_on();
+bool zm_magne_hold(daPy_lk_c* b);                // on a magnet or pulled to one: no flat ground
 void zm_magne_check(daPy_lk_c* b);               // after his ground check: the magnet takes hold
 BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start);  // at his CrrPos: on the surface instead
 void zm_magne_concat(daPy_lk_c* b);              // setWorldMatrix: his model on the surface
