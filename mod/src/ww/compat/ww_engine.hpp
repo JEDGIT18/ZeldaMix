@@ -141,6 +141,7 @@ void zm_bow_draw_se(daPy_lk_c* b);               // draw sound: WW's bow or TP's
 BOOL zm_sling_shoot(daPy_lk_c* b);               // released: TP's seed (FALSE: not the slingshot)
 extern f32 g_zmSlingMount[7];                    // dev tuning (ZM_DEV_LANTERN_FILE SLING / SLINGSHOT)
 extern f32 g_zmSlingShot[3];
+extern f32 g_zmSlingPull;
 bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook
 void zm_held_chain_entry(const cXyz& from, const cXyz& to);  // ww_hookshot.inc: its chain this frame
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars

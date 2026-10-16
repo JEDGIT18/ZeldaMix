@@ -48,6 +48,8 @@ void zm_lantern_dev_read() {
         else if (!std::strcmp(name, "SLING")) {  // the slingshot in his bow hand (ww_sling.inc)
             f32* m = g_zmSlingMount;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6]);
+        } else if (!std::strcmp(name, "SLINGPULL")) {
+            g_zmSlingPull = f32(std::atof(v));
         } else if (!std::strcmp(name, "SLINGSHOT")) {
             std::sscanf(v, "%f,%f,%f", &g_zmSlingShot[0], &g_zmSlingShot[1], &g_zmSlingShot[2]);
         }
