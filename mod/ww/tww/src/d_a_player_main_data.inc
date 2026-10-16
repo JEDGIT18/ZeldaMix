@@ -447,6 +447,8 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xE0 */ {&daPy_lk_c::procZmLanternSwing,       ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP lantern swing
     /* 0xE1 */ {&daPy_lk_c::procZmBottleDrink,        ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle drink
     /* 0xE2 */ {&daPy_lk_c::procZmBottleOpen,         ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle open
+    /* 0xE3 */ {&daPy_lk_c::procZmBottleSwing,        ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP empty bottle swing
+    /* 0xE4 */ {&daPy_lk_c::procZmBottleGet,          ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle get
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

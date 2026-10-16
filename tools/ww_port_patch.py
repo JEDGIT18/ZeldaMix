@@ -313,6 +313,16 @@ RULES = [
     (r"(    BOOL procZmLanternSwing\(\);)(\r?\n)(?!\s+BOOL procZmBottleDrink_init)",
      r"\1\2    BOOL procZmBottleDrink_init(int btn); // [zeldamix] TP bottles (ww_bottle.inc)\2    BOOL procZmBottleDrink();\2"
      r"    BOOL procZmBottleOpen_init(int btn);\2    BOOL procZmBottleOpen();\2", "bottle decls"),
+    (r"(        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // \[zeldamix\] TP bottle open)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_SWING_e)",
+     r"\1\2        daPyProc_ZM_BOTTLE_SWING_e = 0xE3, // [zeldamix] TP empty bottle swing\2        daPyProc_ZM_BOTTLE_GET_e = 0xE4, // [zeldamix] TP bottle get\2",
+     "bottle swing proc ids"),
+    (r"(    /\* 0xE2 \*/ \{&daPy_lk_c::procZmBottleOpen,[^\r\n]*)(\r?\n)(?!\s+/\* 0xE3)",
+     r"\1\2    /* 0xE3 */ {&daPy_lk_c::procZmBottleSwing,        ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP empty bottle swing\2"
+     r"    /* 0xE4 */ {&daPy_lk_c::procZmBottleGet,          ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle get\2",
+     "bottle swing proc entries"),
+    (r"(    BOOL procZmBottleOpen\(\);)(\r?\n)(?!\s+BOOL procZmBottleSwing_init)",
+     r"\1\2    BOOL procZmBottleSwing_init(int btn);\2    BOOL procZmBottleSwing();\2    BOOL procZmBottleGet_init();\2    BOOL procZmBottleGet();\2",
+     "bottle swing decls"),
     (r"(    if \(int zl = zm_lantern_button\(this, i_itemBtn\); zl >= 0\) return zl; // \[zeldamix\] TP's Lantern)(\r?\n)(?!\s+if \(int zb)",
      r"\1\2    if (int zb = zm_bottle_button(this, i_itemBtn); zb >= 0) return zb; // [zeldamix] TP's bottles\2", "bottle button"),
     # TP's boomerang flies on through where its current target was when the gale caught it (ww_actors.inc

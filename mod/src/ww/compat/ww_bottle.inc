@@ -161,7 +161,7 @@ int zm_bottle_button(daPy_lk_c* b, u8 btn) {
     }
     if (::daPy_py_c::checkDrinkBottleItem(tp)) return b->procZmBottleDrink_init(btn);
     if (::daPy_py_c::checkOpenBottleItem(tp)) return b->procZmBottleOpen_init(btn);
-    return FALSE;  // the empty bottle: its swing comes next
+    return b->procZmBottleSwing_init(btn);  // the empty bottle
 }
 
 namespace {
@@ -349,7 +349,113 @@ BOOL daPy_lk_c::procZmBottleOpen() {
     return TRUE;
 }
 
+// TP's empty-bottle swing (procBottleSwingInit / procBottleSwing): at TP's catch target (anything
+// that asked TP's attention to be caught: fairies, bees, chu jelly...) or water below; low ones get
+// WW's upward swing. In the swing's first frames it asks TP for a catch event; the event gives the
+// item (TP's attention: the target's, water by default) and TP's get follows (procBottleGet).
+namespace {
+fopAc_ac_c* s_zmCatchTarget = NULL;
+bool s_zmCaught = false;
+u32 s_zmGetMsg = 0;
+}  // namespace
+
+BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
+    commonProcInit(daPyProc_ZM_BOTTLE_SWING_e);
+    current.angle.y = shape_angle.y;
+    mNormalSpeed = 0.0f;
+    deleteEquipItem(FALSE);
+    zm_bottle_set(this, ::dItemNo_EMPTY_BOTTLE_e);
+    s_zmBottleBtn = btn;
+    s_zmCatchTarget = ::dComIfGp_att_getCatghTarget();
+    bool low;
+    if (s_zmCatchTarget != NULL) {
+        low = s_zmCatchTarget->current.pos.y <= mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e)[1][3];
+    } else {
+        low = mWaterY > current.pos.y + 10.0f;
+    }
+    if (low) {
+        setSingleMoveAnime(ANM_BINSWINGU, m_HIO->mItem.mBottle.m.field_0x20, m_HIO->mItem.mBottle.m.field_0x24,
+                           m_HIO->mItem.mBottle.m.field_0x2, m_HIO->mItem.mBottle.m.field_0x2C);
+        m35A0 = m_HIO->mItem.mBottle.m.field_0x28;
+    } else {
+        setSingleMoveAnime(ANM_BINSWINGS, m_HIO->mItem.mBottle.m.field_0x10, m_HIO->mItem.mBottle.m.field_0x14,
+                           m_HIO->mItem.mBottle.m.field_0x0, m_HIO->mItem.mBottle.m.field_0x1C);
+        m35A0 = m_HIO->mItem.mBottle.m.field_0x18;
+    }
+    voiceStart(7);
+    s_zmCaught = false;
+    ::zm::dev("bottle: swing ({}, target {})", low ? "low" : "side",
+              s_zmCatchTarget != NULL ? int(fopAcM_GetName(s_zmCatchTarget)) : -1);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmBottleSwing() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+    const f32 frame = frameCtrl.getFrame();
+    if (!s_zmCaught) {
+        if (a->eventInfo.checkCommandCatch()) {
+            ::dComIfGp_setPlayerStatus1(0, 0x4000000);
+            if (::dComIfGp_att_getCatghTarget() != NULL) ::fopAcM_OnStatus(::dComIfGp_att_getCatghTarget(), 0x800);
+            if (frame > 4.0f) {  // TP: past its catch frame, the content is in
+                s_zmCaught = true;
+                const u16 item = ::dComIfGp_event_getPreItemNo();
+                ::dComIfGs_setEquipBottleItemIn(s_zmBottleBtn, u8(item));
+                if (item == ::dItemNo_BEE_CHILD_e) {
+                    ::dComIfGp_setSelectItemNum(s_zmBottleBtn, ::dComIfGs_getBottleMax());
+                } else if (item == ::dItemNo_WATER_BOTTLE_e) {
+                    ::mDoAud_seStart(::Z2SE_LK_SCOOP_WATER, NULL, 0, 0);
+                } else if (::daPy_py_c::checkOilBottleItem(item)) {
+                    ::mDoAud_seStart(::Z2SE_AL_SCOOP_OIL, NULL, 0, 0);
+                } else if (item == ::dItemNo_LV1_SOUP_e || item == ::dItemNo_LV2_SOUP_e || item == ::dItemNo_LV3_SOUP_e) {
+                    ::mDoAud_seStart(::Z2SE_AL_SCOOP_SOUP, NULL, 0, 0);
+                }
+                zm_bottle_set(this, item);
+                mDemo.setSpecialDemoType();
+                ::zm::dev("bottle: caught TP item {:#x}", int(item));
+            }
+        } else if (frame >= 1.0f && frame <= 4.0f && ::dComIfGp_getSelectItem(s_zmBottleBtn) == ::dItemNo_EMPTY_BOTTLE_e &&
+                   (::dComIfGp_att_getCatghTarget() != NULL || mWaterY > current.pos.y + 10.0f)) {
+            ::fopAcM_orderCatchEvent(a, ::dComIfGp_att_getCatghTarget(), 0, 0);
+        }
+    }
+    if (frameCtrl.getRate() < 0.01f) {
+        if (s_zmCaught) return procZmBottleGet_init();
+        deleteEquipItem(FALSE);
+        return checkNextMode(0);
+    }
+    if (!s_zmCaught && frame > m35A0) checkNextMode(1);
+    return TRUE;
+}
+
+// TP's get (procBottleGetInit / procBottleGet): WW's bottle-get pose, TP's item-get message and tune
+BOOL daPy_lk_c::procZmBottleGet_init() {
+    commonProcInit(daPyProc_ZM_BOTTLE_GET_e);
+    setSingleMoveAnime(ANM_BINGET, m_HIO->mItem.mBottle.m.field_0x30, m_HIO->mItem.mBottle.m.field_0x34,
+                       m_HIO->mItem.mBottle.m.field_0x4, m_HIO->mItem.mBottle.m.field_0x38);
+    ::dComIfGp_setPlayerStatus1(0, 0x4001000);
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    a->mMsgClassID = fpcM_ERROR_PROCESS_ID_e;
+    s_zmGetMsg = s_zmBottleTp + 0x65;  // TP: the item's get message (field_0x32cc)
+    zm_bottle_event_camera(0);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmBottleGet() {
+    J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (frameCtrl.getRate() < 0.01f && a->checkEndMessage(s_zmGetMsg)) {
+        deleteEquipItem(FALSE);
+        zm_bottle_event_end(this);
+        return checkNextMode(0);
+    }
+    if (frameCtrl.getFrame() >= 9.0f) m355E = 1;  // the cap on
+    if (frameCtrl.checkPass(39.0f)) a->setGetSubBgm(s_zmBottleTp);
+    return TRUE;
+}
+
 // His own events (bottle use): his, not TP Link's to run (hooks.cpp handoff)
 bool zm_own_event(daPy_lk_c* b) {
-    return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_OPEN_e;
+    return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_OPEN_e ||
+           b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_SWING_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_GET_e;
 }

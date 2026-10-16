@@ -1025,6 +1025,14 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
                 pos.y, pos.z);
         }
     }
+    // ZM_DEV_FAIRY=1: a wandering TP fairy (Obj_Yousei, parameter past 0-4: it asks to be caught) 150
+    // ahead of him, for the empty bottle
+    if (const char* fv = std::getenv("ZM_DEV_FAIRY"); fv && *fv == '1') {
+        cXyz pos(link->current.pos.x + 150.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + 40.0f,
+            link->current.pos.z + 150.0f * cM_scos(link->shape_angle.y));
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_Yousei_e, 0xFF, &pos, fopAcM_GetRoomNo(link), nullptr, nullptr, -1);
+        ::zm::dev("lab: fairy spawned (proc id {})", int(id));
+    }
     // ZM_DEV_TORCH=1: two unlit TP torches 300 ahead, left and right, for the lantern (Obj_fw, switch
     // type 0: lit by a lantern swing's fire, which sets its switch 0x7E / 0x7F)
     if (const char* tv = std::getenv("ZM_DEV_TORCH"); tv && *tv == '1') {
