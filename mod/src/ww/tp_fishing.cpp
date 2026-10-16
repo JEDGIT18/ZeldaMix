@@ -8,6 +8,7 @@
 #include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_mg_rod.h"
 
 DEFINE_HOOK_SYMBOL("daAlink_c::getRightItemMatrix", MtxP(daAlink_c*), AlinkGetRightItemMatrix);
 DEFINE_HOOK_SYMBOL("daAlink_c::getLeftItemMatrix", MtxP(daAlink_c*), AlinkGetLeftItemMatrix);
@@ -19,8 +20,20 @@ bool ww_rod_item_mtx(bool right, Mtx out);  // ww_body.inc: his hand while he ho
 namespace {
 Mtx s_right, s_left;
 
+// dev: the rod's action as it changes, whoever plays (the rod asks for the right item joint every
+// frame): 1 ready, 2 cast wait, 5 a fish on, 6 landing it
+void trace_rod(daAlink_c* link) {
+    static int s_last = -1;
+    fopAc_ac_c* a = link->mItemAcKeep.getActor();
+    if (a == nullptr || fopAcM_GetName(a) != fpcNm_MG_ROD_e) return;
+    const int action = ((dmg_rod_class*)a)->action;
+    if (action != s_last) zm::dev("rod action {} -> {}", s_last, action);
+    s_last = action;
+}
+
 void on_get_right(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
+    trace_rod(link);
     MtxP m = (ww_link_active() && ww_rod_item_mtx(true, s_right)) ? s_right : AlinkGetRightItemMatrix::g_orig(link);
     if (retval) *static_cast<MtxP*>(retval) = m;
 }

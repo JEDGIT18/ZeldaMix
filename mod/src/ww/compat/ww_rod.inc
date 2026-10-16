@@ -17,6 +17,8 @@ int s_rodNoActor = 0;         // frames the asked-for rod actor hasn't shown up
 int s_castPhase = 0;          // his cast swing: 0 holding out, 1 wind-up, 2 throw
 int s_castFrame = 0;          // frames into the swing (TP: the cast animation's frame)
 bool s_castStopped = false;   // the rod stopped TP's cast animation since his last swing
+u8 s_rodItem = 0xFF;          // the rod item he holds (an event run by TP Link may put it away)
+char s_castWhy[96] = "";      // dev: the rod's cancel checks last frame
 }  // namespace
 
 // (the rod actor is made a few frames after setGroundFishingRodActor asks for it: its id counts)
@@ -60,6 +62,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
 // A "Put away" (port rule via zm_lantern_put_away): the rod goes first
 bool zm_rod_put_away(daPy_lk_c* b) {
     if (!zm_rod_out()) return false;
+    s_rodItem = 0xFF;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (fopAc_ac_c* rod = a->mItemAcKeep.getActor()) ::fopAcM_delete(rod);
     a->mItemAcKeep.clearData();
@@ -94,9 +97,30 @@ void zm_rod_frame(daPy_lk_c* b) {
     const bool useStart = s_rodUseStart;
     s_rodUseStart = false;
     if (a == NULL) return;
+    {  // dev: rod state changes
+        static u32 s_last = 0xFFFFFFFF;
+        const u32 st = (u32(a->mEquipItem) << 16) | (a->mItemAcKeep.getID() == ::fpcM_ERROR_PROCESS_ID_e ? 0u : 0x100u) |
+                       (a->mItemAcKeep.getActor() ? 1u : 0u);
+        if (st != s_last) {
+            ::zm::dev("rod state: TP equip {:#x} id {:#x} actor {} upper anim {:#x}", int(a->mEquipItem), u32(a->mItemAcKeep.getID()),
+                a->mItemAcKeep.getActor() ? "yes" : "no", int(b->m_anm_heap_upper[daPy_lk_c::UPPER_MOVE2_e].mIdx));
+            s_last = st;
+        }
+    }
     // TP's reset flags are cleared by TP's own execute, which doesn't run for him: set or cleared here
     a->offResetFlg1(::daPy_py_c::RFLG0_FISHINGROD_USE_START);
     a->offResetFlg1(::daPy_py_c::RFLG0_FISHINGROD_USE_ACCEPT);
+    // a TP event (the fish caught: TP Link runs it) put his rod away: back in his hand afterwards, as
+    // TP Link holds it after the catch
+    if (!zm_rod_out() && s_rodItem != 0xFF && !::dComIfGp_event_runCheck() && b->mEquipItem == daPy_lk_c::daPyItem_NONE_e &&
+        a->mEquipItem == ::dItemNo_NONE_e && ::daAlink_c::checkFishingRodItem(::dComIfGp_getSelectItem(b->mReadyItemBtn))) {
+        a->mEquipItem = ::dComIfGp_getSelectItem(b->mReadyItemBtn);
+        a->mItemAcKeep.clearData();
+        a->current.pos = b->current.pos;
+        a->shape_angle = b->shape_angle;
+        a->setGroundFishingRodActor();
+        ::zm::dev("rod: back in his hand after the event");
+    }
     // the rod went away by itself (or was never made)
     // TP Link's actor keeps look their actor up in TP's execute (daPy_actorKeep_c::setActor), which
     // doesn't run for him
@@ -113,8 +137,11 @@ void zm_rod_frame(daPy_lk_c* b) {
     } else {
         s_rodNoActor = 0;
     }
+    if (zm_rod_out()) s_rodItem = a->mEquipItem;
     if (!zm_rod_out()) {
-        if (::daAlink_c::checkFishingRodItem(a->mEquipItem)) {
+        if (s_rodItem != 0xFF && ::dComIfGp_event_runCheck()) return;  // held for after the event
+        if (s_rodItem != 0xFF || ::daAlink_c::checkFishingRodItem(a->mEquipItem)) {
+            s_rodItem = 0xFF;
             a->mEquipItem = ::dItemNo_NONE_e;
             b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
             ::zm::dev("rod: gone");
@@ -180,10 +207,22 @@ BOOL daPy_lk_c::procZmFishCast() {
     if (a == NULL || !zm_rod_out() || !a->checkNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT)) {
         if (a != NULL && a->mProcID == ::daAlink_c::PROC_FISHING_CAST) a->mProcID = ::daAlink_c::PROC_WAIT;
         s_castPhase = 0;
-        ::zm::dev("rod: cast wait over");
+        ::zm::dev("rod: cast wait over (last frame: {})", s_castWhy);
         return checkNextMode(0);
     }
     a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
+    if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {  // dev: the rod's cancel checks (uki_standby)
+        ::dBgS_LinChk lin;
+        lin.SetRope();
+        cXyz from = a->current.pos, to = rod->rod_tip_pos;
+        from.y += 100.0f;
+        to.y += 30.0f;
+        lin.Set(&from, &to, &rod->actor);
+        std::snprintf(s_castWhy, sizeof(s_castWhy), "t0 %d A %d stts %d co %d event %d bg %d deep %d 102e %d", int(rod->timers[0]),
+            mDoCPd_c::getTrigA(PAD_1) ? 1 : 0, ::dComIfGp_checkPlayerStatus0(0, 0x100000) ? 1 : 0, rod->ccSph.ChkCoHit() ? 1 : 0,
+            ::dComIfGp_event_runCheck() ? 1 : 0, ::dComIfG_Bgsp().LineCross(&lin) ? 1 : 0,
+            (rod->is_hook_in_water == 0 && a->current.pos.y - rod->actor.current.pos.y > 350.0f) ? 1 : 0, int(rod->field_0x102e));
+    }
     if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {  // dev: what the rod sees while he waits
         static int s_t = 0;
         if ((s_t++ % 6) == 0) {
@@ -238,10 +277,10 @@ BOOL daPy_lk_c::procZmFishCast() {
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
         }
     } else {
-        // a fish on the line, pulled in (the rod's hit / catch: user's pick walkpull), else held out
+        // a fish on the line, hauled up (the rod's hit / catch; TP lifts the rod overhead: user's pick holdup), else held out
         dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
         const bool pulling = rod != NULL && rod->action >= ACTION_UKI_HIT;
-        const u16 pose = pulling ? dRes_INDEX_LKANM_BCK_WALKPULL_e : dRes_INDEX_LKANM_BCK_SALVRWAIT_e;
+        const u16 pose = pulling ? dRes_INDEX_LKANM_BCK_HOLDUP_e : dRes_INDEX_LKANM_BCK_SALVRWAIT_e;
         if (!checkUpperAnime(pose)) {
             setActAnimeUpper(pose, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
             if (pulling) ::zm::dev("rod: pulling a fish in");
