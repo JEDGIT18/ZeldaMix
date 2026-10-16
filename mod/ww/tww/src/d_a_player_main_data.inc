@@ -450,6 +450,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xE3 */ {&daPy_lk_c::procZmBottleSwing,        ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP empty bottle swing
     /* 0xE4 */ {&daPy_lk_c::procZmBottleGet,          ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP bottle get
     /* 0xE5 */ {&daPy_lk_c::procZmMagneFly,           ModeFlg_MIDAIR}, // [zeldamix] pulled up to a TP electromagnet
+    /* 0xE6 */ {&daPy_lk_c::procZmFishCast,           ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP fishing cast and wait
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

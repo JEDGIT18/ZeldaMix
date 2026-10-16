@@ -14,6 +14,9 @@
 namespace {
 bool s_rodUseStart = false;  // his rod button pressed this frame (TP: checkItemAction with the rod)
 int s_rodNoActor = 0;         // frames the asked-for rod actor hasn't shown up
+int s_castPhase = 0;          // his cast swing: 0 holding out, 1 wind-up, 2 throw
+int s_castFrame = 0;          // frames into the swing (TP: the cast animation's frame)
+bool s_castStopped = false;   // the rod stopped TP's cast animation since his last swing
 }  // namespace
 
 // (the rod actor is made a few frames after setGroundFishingRodActor asks for it: its id counts)
@@ -127,6 +130,12 @@ void zm_rod_frame(daPy_lk_c* b) {
     a->mBodyAngle.y = 0;
     // held as he carries a Boko stick (user: TP Link holds the rod upright at his chest): standing,
     // walking and running versions as TP swaps WALKFISHR / DASHFISHR by speed
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_FISH_CAST_e) return;  // the cast proc poses him
+    // the rod asks for the cast (startFishingCastWait): TP Link answers with procFishingCast
+    if (a->checkNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT) && b->mAcch.ChkGroundHit()) {
+        b->procZmFishCast_init();
+        return;
+    }
     const f32 speed = std::fabs(b->mNormalSpeed);
     const u16 hold = speed < 1.0f ? dRes_INDEX_LKANM_BCK_WAITBOKO_e
                    : speed < 12.0f ? dRes_INDEX_LKANM_BCK_WALKBOKO_e : dRes_INDEX_LKANM_BCK_DASHBOKO_e;
@@ -134,4 +143,103 @@ void zm_rod_frame(daPy_lk_c* b) {
         b->setActAnimeUpper(hold, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
     }
     b->mRightHandIdx = HANDS_JNT_CL_RHANDC_e;  // a closed grip around the rod
+}
+
+// TP's fishing cast (procFishingCastInit / procFishingCast): he stands (turning with the stick) holding
+// the rod out while the rod's cast wait lasts (FLG2_FISHING_CAST_WAIT). TP Link plays its cast
+// animation (WAITFISHR) whenever the rod lets it run (fishingCastWaitAnimeStart: mProcVar3.field_0x300e
+// = 0) and the rod stops it when the animation is back at frame 0 (fishingCastWaitAnimeStop, checked
+// against getFishingReelFrame = mUpperFrameCtrl[2]). His swing (user's picks): the Grappling Hook's
+// wind-up (ropethrowwait) then its throw (ropethrow), then held out over the water (salvrwait); TP
+// Link's frame is reported as 0 except while he swings.
+namespace {
+void zm_cast_swing_start(daPy_lk_c* b) {
+    s_castPhase = 1;
+    s_castFrame = 0;
+    b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
+    ::zm::dev("rod: cast swing");
+}
+}  // namespace
+
+BOOL daPy_lk_c::procZmFishCast_init() {
+    commonProcInit(daPyProc_ZM_FISH_CAST_e);
+    mNormalSpeed = 0.0f;
+    current.angle.y = shape_angle.y;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
+    a->mProcVar3.field_0x300e = 0;  // TP: the cast animation runs from the start
+    s_castStopped = false;
+    zm_cast_swing_start(this);
+    ::zm::dev("rod: cast wait");
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmFishCast() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    mNormalSpeed = 0.0f;
+    if (a == NULL || !zm_rod_out() || !a->checkNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT)) {
+        if (a != NULL && a->mProcID == ::daAlink_c::PROC_FISHING_CAST) a->mProcID = ::daAlink_c::PROC_WAIT;
+        s_castPhase = 0;
+        ::zm::dev("rod: cast wait over");
+        return checkNextMode(0);
+    }
+    a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
+    if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {  // dev: what the rod sees while he waits
+        static int s_t = 0;
+        if ((s_t++ % 6) == 0) {
+            // uki_rod_bg_check: BG between TP Link's chest (pos + 100) and the rod tip (+30) ends the wait
+            ::dBgS_LinChk lin;
+            lin.SetRope();
+            cXyz from = a->current.pos, to = rod->rod_tip_pos;
+            from.y += 100.0f;
+            to.y += 30.0f;
+            lin.Set(&from, &to, &rod->actor);
+            const bool bg = ::dComIfG_Bgsp().LineCross(&lin);
+            ::zm::dev("rod wait: action {} cam {} bg {} stts 100000 {} t0 {} hook in water {} co hit {} 102e {} hook ({:.0f},{:.0f},{:.0f}) tip ({:.0f},{:.0f},{:.0f})",
+                int(rod->action), int(rod->play_cam_mode), bg ? 1 : 0, ::dComIfGp_checkPlayerStatus0(0, 0x100000) ? 1 : 0,
+                int(rod->timers[0]), int(rod->is_hook_in_water), rod->ccSph.ChkCoHit() ? 1 : 0,
+                int(rod->field_0x102e), rod->hook_pos.x, rod->hook_pos.y, rod->hook_pos.z, rod->rod_tip_pos.x,
+                rod->rod_tip_pos.y, rod->rod_tip_pos.z);
+        }
+    }
+    // TP: he turns toward the stick while waiting (checkInputOnR: turn rate from TP's move HIO)
+    if (mStickDistance > 0.05f) {
+        cLib_addCalcAngleS(&shape_angle.y, m34E8, a->mpHIO->mMove.m.mTurnAngleRate, a->mpHIO->mMove.m.mMaxTurnAngle,
+                           a->mpHIO->mMove.m.mMinTurnAngle);
+        current.angle.y = shape_angle.y;
+    }
+    // a fish took the bait (TP: the bait is used up, the rod back to the plain rod)
+    if (a->mEndResetFlg0 & ::daPy_py_c::ERFLG0_FISHING_HIT) {
+        a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FISHING_HIT);
+        if (a->mItemMode != 0xFF) {
+            a->mItemMode = 0xFF;
+            ::dComIfGs_setBaitItem(0xFF);
+            a->mEquipItem = (a->mEquipItem == ::dItemNo_JEWEL_WORM_ROD_e || a->mEquipItem == ::dItemNo_JEWEL_BEE_ROD_e)
+                                ? ::dItemNo_JEWEL_ROD_e : ::dItemNo_FISHING_ROD_1_e;
+        }
+        ::zm::dev("rod: a fish bit");
+    }
+    // the swing whenever the rod lets TP's cast animation run
+    // (the rod starts it again as its camera settles and stops it once back at frame 0: a new swing
+    // only after a stop)
+    if (a->mProcVar3.field_0x300e != 0) s_castStopped = true;
+    if (s_castPhase == 0 && a->mProcVar3.field_0x300e == 0 && s_castStopped) {
+        s_castStopped = false;
+        zm_cast_swing_start(this);
+    }
+    if (s_castPhase != 0) {
+        s_castFrame++;
+        auto& fc = mFrameCtrlUpper[UPPER_MOVE2_e];
+        if (s_castPhase == 1 && s_castFrame >= 12) {  // wound up: throw
+            s_castPhase = 2;
+            setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
+        } else if (s_castPhase == 2 && fc.getRate() < 0.01f) {  // thrown: holding it out
+            s_castPhase = 0;
+            setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+        }
+    } else if (!checkUpperAnime(dRes_INDEX_LKANM_BCK_SALVRWAIT_e)) {
+        setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+    }
+    a->mUpperFrameCtrl[2].setFrame(s_castPhase != 0 ? f32(s_castFrame) : 0.0f);
+    return TRUE;
 }

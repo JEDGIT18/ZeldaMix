@@ -11,6 +11,7 @@
 #include "d/actor/d_a_tag_ss_drink.h"  // TP's shop drinks (its oil fills the lantern)
 #include "d/d_insect.h"  // TP's worm let out of his bottle
 #include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
+#include "d/actor/d_a_mg_rod.h"  // TP's fishing rod actor (ww_rod.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.

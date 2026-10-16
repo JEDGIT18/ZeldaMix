@@ -509,6 +509,15 @@ RULES = [
      r"if (mActorKeepEquip.getActor() == NULL && !zm_sling_loaded(this)) {\1", "slingshot: loaded is not empty"),
     (r"(?<!// )seStartOnlyReverb\(JA_SE_LK_DRAW_BOW\);",
      "zm_bow_draw_se(this); // [zeldamix] TP's slingshot sound for it", "slingshot draw sound"),
+    # TP's fishing cast and wait (ww_rod.inc procZmFishCast; TP procFishingCast)
+    (r"(        daPyProc_ZM_MAGNE_FLY_e = 0xE5, // \[zeldamix\] pulled up to a TP electromagnet)(\r?\n)(?!\s+daPyProc_ZM_FISH_CAST_e)",
+     r"\1\2        daPyProc_ZM_FISH_CAST_e = 0xE6, // [zeldamix] TP fishing cast and wait\2", "fish cast proc id"),
+    (r"(    /\* 0xE5 \*/ \{&daPy_lk_c::procZmMagneFly,[^\r\n]*)(\r?\n)(?!\s+/\* 0xE6)",
+     r"\1\2    /* 0xE6 */ {&daPy_lk_c::procZmFishCast,           ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP fishing cast and wait\2",
+     "fish cast proc entry"),
+    (r"(    BOOL procZmMagneFly\(\);)(\r?\n)(?!\s+BOOL procZmFishCast_init)",
+     r"\1\2    BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (ww_rod.inc)\2    BOOL procZmFishCast();\2",
+     "fish cast decls"),
     # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc zm_rod_button); after the
     # Iron Boots' water check (the rod is no water item)
     (r"(    if \(!zm_boots_water_item_ok\(this, i_itemBtn\)\) return FALSE; // \[zeldamix\] TP: only water items under water)(\r?\n)(?!\s+if \(int zr)",
