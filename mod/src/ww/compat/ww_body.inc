@@ -1411,6 +1411,13 @@ bool ww_body_execute(daAlink_c* alink) {
     guard_anim_rates();
     ww_switch_hang_check(g_body);  // TP's jump-grab hang switches
     copy_pose(alink, g_body);
+    // on a magnet TP keeps his local facing apart (field_0x3118) and gives TP's code - its camera
+    // (magneCamera, MagneRoof / MagneWall styles) - his facing as seen in the world (end of its execute:
+    // getMagneBootsLocalAngleY), flipped on a ceiling (user: the camera went wrong when he flipped)
+    if (ww::zm_magne_on()) {
+        alink->field_0x3118 = g_body->shape_angle.y;
+        alink->shape_angle.y = alink->getMagneBootsLocalAngleY(g_body->shape_angle.y, 0);
+    }
     ww::zm_monkey_bars_tp_pos(alink, g_body);  // on TP's monkey bars: TP's Link where TP keeps it
     ww_hookshot_to_tp(alink, g_body);  // TP's actors read TP Link's Clawshot state
     // TP's actors read the swing from TP Link's cut type (daPy_py_c::getCutType: signs split along it,
@@ -1424,6 +1431,12 @@ bool ww_body_execute(daAlink_c* alink) {
     }
     foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;
+    if (ww::zm_magne_on()) {
+        // his attention point (the camera's centre) along his up on the surface (TP setAttentionPos:
+        // concatMagneBootMtx), not 92.5 world-up - inside the ceiling
+        const cXyz rel = g_body->attention_info.position - g_body->current.pos;
+        alink->attention_info.position = g_body->current.pos + alink->mMagneBootsTopVec * rel.y;
+    }
     alink->eyePos = g_body->eyePos;
     // TP's body-part positions (daAlink_c::setBodyPartPos, in TP's execute, which doesn't run for him):
     // its camera aims around the subject eye and frames his head; stale, they stayed where TP Link was.
