@@ -11548,6 +11548,7 @@ BOOL daPy_lk_c::execute() {
     }
     
     setNeckAngle();
+    zm_magne_neck(this); // [zeldamix] TP's magnets
     setHatAngle();
     
     mpCLModelData->getJointNodePointer(CL_JNT_LINK_ROOT_e)->setMtxCalc(m_pbCalc[PART_UNDER_e]);

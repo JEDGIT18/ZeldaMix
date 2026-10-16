@@ -46,6 +46,17 @@ void zm_magne_off(daPy_lk_c* b, const char* why) {
 bool zm_magne_on() { return s_zmMagne; }
 bool zm_magne_hold(daPy_lk_c* b) { return s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e; }
 
+// After his neck look (port rule): off the floor, eased back to straight ahead
+void zm_magne_neck(daPy_lk_c* b) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    const bool offFloor = (s_zmMagne && a != NULL && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
+                          b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
+    if (!offFloor) return;
+    b->m3564.x = 0;
+    b->m3564.y = 0;
+    b->m3564.z = 0;
+}
+
 // After his ground check (port rule): standing on a magnetic polygon with the boots on, the magnet
 // holds him (TP setItemAction: FLG0_MAGNE_BOOTS_ON, setMagneBootsMtx(ground, 1))
 void zm_magne_check(daPy_lk_c* b) {

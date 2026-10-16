@@ -335,6 +335,10 @@ RULES = [
     (r"(    int roomNo;\r?\n    )(if \(mAcch\.GetGroundH\(\) != -G_CM3D_F_INF\) \{)",
      r"\1if (zm_magne_hold(this)) { roomNo = fopAcM_GetRoomNo(this); } else // [zeldamix] TP's magnets: the magnet is his ground\n    \2",
      "magnet: no flat ground codes"),
+    # on a magnetic wall or ceiling his head looks straight ahead (WW's look aims by world directions:
+    # upside down it spun, user)
+    (r"(\r?\n    setNeckAngle\(\);)(\r?\n)(?!\s+zm_magne_neck)",
+     r"\1\2    zm_magne_neck(this); // [zeldamix] TP's magnets\2", "magnet: neck"),
     # TP's bottles (user: TP contents and rules, WW animations and look; ww_bottle.inc)
     (r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
      r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",
