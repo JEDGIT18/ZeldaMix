@@ -24,6 +24,11 @@ f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;  // WW bottle swing fram
 f32 s_lanternScale = 0.75f;
 cXyz s_lanternRawFlame;     // TP's own flame point (its pendulum's state), before the scale
 bool s_lanternWasLit = false;
+}  // namespace
+// TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint, scale, z turn - live
+// through the tuning file's INSECT line (ZM_DEV_LANTERN_FILE)
+f32 g_zmInsectOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};  // ... z turn, x turn, y turn
+namespace {
 
 void zm_lantern_dev_read() {
     // dev: "x,y,z,rx,ry,rz" (offset from the joint, then turn) to place it by eye; ZM_DEV_LANTERN_FILE
@@ -39,6 +44,9 @@ void zm_lantern_dev_read() {
         else if (!std::strcmp(name, "HIP")) read(v, s_lanternHipOff, s_lanternHipRot);
         else if (!std::strcmp(name, "SWING")) std::sscanf(v, "%f,%f", &s_lanternSwingFrom, &s_lanternSwingTo);
         else if (!std::strcmp(name, "SCALE")) s_lanternScale = f32(std::atof(v));
+        else if (!std::strcmp(name, "INSECT")) {
+            std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &g_zmInsectOff[0], &g_zmInsectOff[1], &g_zmInsectOff[2], &g_zmInsectOff[3], &g_zmInsectOff[4], &g_zmInsectOff[5], &g_zmInsectOff[6]);
+        }
     };
     static bool s_env = false;
     if (!s_env) {
@@ -81,7 +89,10 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
         b->mCurProc == daPy_lk_c::daPyProc_SWIM_UP_e) {
         return FALSE;
     }
-    if (zm_lantern_in_hand(b)) return b->procZmLanternSwing_init();
+    if (zm_lantern_in_hand(b)) {
+        if (BOOL r = zm_lantern_scoop(b)) return r;  // at an oil pot / the shop's oil / a yellow chu (ww_bottle.inc)
+        return b->procZmLanternSwing_init();
+    }
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);  // what he held goes away; the lantern comes to his hand
     if (!zm_lantern_lit()) {
         a->setKandelaarModel();  // TP: out and lit (flame where his hand is, glow from nothing)

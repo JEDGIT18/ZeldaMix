@@ -1249,6 +1249,14 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
+    // dev: ZM_DEV_HOLDBOTTLE = a TP bottle item (hex) held in his hand while he stands (its look up close)
+    static const int s_holdBottle = [] {
+        const char* v = std::getenv("ZM_DEV_HOLDBOTTLE");
+        return v ? int(std::strtol(v, nullptr, 16)) : 0;
+    }();
+    if (s_holdBottle && g_body->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e) {
+        ww::zm_bottle_set(g_body, u16(s_holdBottle));
+    }
     {  // dev: his water state (swimming)
         static int s_wtr = -1;
         const int wtr = int(g_body->mAcch.ChkWaterHit()) | (int(g_body->mAcch.ChkWaterIn()) << 1) |
@@ -1498,6 +1506,7 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 bool ww_body_own_event() { return g_body && ww::zm_own_event(g_body); }
 
 void ww_lantern_draw(daAlink_c* link) {
+    if (g_body) ww::zm_bottle_insect_draw(g_body);  // TP's larva / worm in his bottle (TP's draw too)
     if (link->mpKanteraModel == nullptr || !link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) return;
     const int noDraw = (g_body && g_body->checkPlayerNoDraw()) ? 1 : 0;
     link->modelDraw(link->mpKanteraModel, noDraw);

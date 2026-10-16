@@ -809,7 +809,9 @@ MatDesc describe(const Material& mat) {
         // alpha = lerp(A1, 1 (konst alpha select 1.0), tex alpha)
         // colour in C2: TP's lighting (setLightTevColorType_MAJI) overwrites C0 on lit models (drew it black)
         d.stages = {stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_C2}, {2 /* A1 */, CA_KONST, CA_TEXA, CA_ZERO})};
-        d.ksel = {{0x00, 0x00}};
+        // konst alpha 1/4: the streaks only lightly (HD maps them by the view normal - an environment map
+        // - so they stay thin; through UVs they covered the bottle and it read as milk-white)
+        d.ksel = {{0x00, 0x06}};
         for (const auto& m : mat.texMtx) d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
         d.c2 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), 255};
         d.c1 = {0, 0, 0, c8(mat.tev1[3])};
