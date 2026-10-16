@@ -117,6 +117,9 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         s_zmWaterIn = false;
         if (deep) {
             dComIfGp_setItemTimeCount(900);
+            // under the surface: WW's swim wait snaps him to the surface when it thinks he is at it
+            // (daPyFlg0_UNK100) - here he rises with its buoyancy instead (user: slowly, not at once)
+            b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
             b->procSwimWait_init(FALSE);
             ::zm::dev("boots: off under water - floating up");
         }
@@ -130,6 +133,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     const bool under = (s_zmWaterIn || deep) && b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) && b->mWaterY > b->mHeadTopPos.y;
     zm_oxygen_frame(under);
     if (s_zmWaterIn) {
+        b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // not at the surface while he walks the bottom
         a->onNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
         a->offNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
     } else {
