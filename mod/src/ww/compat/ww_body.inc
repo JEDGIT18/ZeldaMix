@@ -1010,20 +1010,30 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     // BG), one low 500 ahead, one high 900 ahead, and a green rupee 400 ahead to pull back.
     // ZM_DEV_CLAWSHOT=2: no enemies (user: passive tests) and a third target 150 ahead, 480 up, to
     // hang from its underside (a ceiling hang) and shoot the others from there (Double Clawshot).
-    if (const char* cv = std::getenv("ZM_DEV_CLAWSHOT"); cv && (*cv == '1' || *cv == '2')) {
-        const bool passive = *cv == '2';
+    // ZM_DEV_CLAWSHOT=3: wall to ceiling (no enemies): a target stood upright facing him 500 ahead
+    // (a wall hang), a flat one up to its right (a ceiling hang from the wall) and another further up
+    // ahead to its left (ceiling to ceiling); the Obj_HsTarget
+    // plate lies flat unless tilted (its shape angle, d_a_obj_hsTarget.cpp). ZM_DEV_HSWALLX = the
+    // upright tilt (dev).
+    if (const char* cv = std::getenv("ZM_DEV_CLAWSHOT"); cv && (*cv == '1' || *cv == '2' || *cv == '3')) {
+        const bool passive = *cv != '1';
+        const bool wallCeil = *cv == '3';
         const int room = fopAcM_GetRoomNo(link);
         struct Target {
             f32 dist, up;
-            s16 yawOff;
+            s16 yawOff, tilt;
         };
-        static const Target kTargets[] = {{500.0f, 150.0f, -0x1000}, {900.0f, 450.0f, 0x1000}, {150.0f, 480.0f, 0}};
-        for (const Target& t : kTargets) {
-            if (!passive && &t == &kTargets[2]) break;
+        static s16 s_wallTilt = 0x4000;
+        if (const char* v = std::getenv("ZM_DEV_HSWALLX")) s_wallTilt = s16(std::strtol(v, nullptr, 0));
+        const Target kTargets[] = {{500.0f, 150.0f, -0x1000, 0}, {900.0f, 450.0f, 0x1000, 0}, {150.0f, 480.0f, 0, 0}};
+        const Target kWallCeil[] = {{500.0f, 200.0f, 0, s_wallTilt}, {420.0f, 650.0f, 0x0C00, 0}, {750.0f, 650.0f, -0x0A00, 0}};
+        const int n = wallCeil ? 3 : (passive ? 3 : 2);
+        for (int i = 0; i < n; i++) {
+            const Target& t = wallCeil ? kWallCeil[i] : kTargets[i];
             const s16 yaw = s16(link->shape_angle.y + t.yawOff);
             cXyz pos(link->current.pos.x + t.dist * cM_ssin(yaw), link->current.pos.y + t.up,
                 link->current.pos.z + t.dist * cM_scos(yaw));
-            csXyz ang(0, s16(yaw + 0x8000), 0);
+            csXyz ang(t.tilt, s16(yaw + 0x8000), 0);
             const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &pos, room, &ang, nullptr, -1);
             ::zm::dev("lab: clawshot target spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
         }
