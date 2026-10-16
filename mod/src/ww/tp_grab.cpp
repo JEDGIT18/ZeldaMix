@@ -14,10 +14,12 @@
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setForceGrab", BOOL(daAlink_c*, fopAc_ac_c*, BOOL, BOOL), AlinkSetForceGrab);
 DEFINE_HOOK(&dAttCatch_c::request, AttCatchRequest);
+DEFINE_HOOK_SYMBOL("dBgS::RideCallBack", void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);  // const& as a pointer
 
 namespace zm {
 bool ww_link_active();                                                   // hooks.cpp
 bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot);  // ww_body.inc
+fopAc_ac_c* ww_tp_actor(const void* actor);  // ww/bridge.cpp: WW body -> daAlink_c
 
 namespace {
 // The Helmasaur helmet turns itself upside down while it is carried (e_mm_mt_carry: its rotation
@@ -76,12 +78,27 @@ void on_att_catch_request_hook(ModContext*, void* args, void* retval, void*) {
     if (retval) *static_cast<int*>(retval) = r;
 }
 
+// Standing on a TP collision object (dBgS::RideCallBack, from his ground check): TP's objects ask who
+// rides them - Iron Boots switches (d_a_obj_swpush5 rideCallBack: TP Link, checkBootsOrArmorHeavy),
+// scales, lifts. His ground check names his WW body; they see TP Link (user: the boots switch didn't
+// go down).
+void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
+    dBgS* bgs = mods::arg<dBgS*>(args, 0);
+    cBgS_PolyInfo* poly = mods::arg<cBgS_PolyInfo*>(args, 1);
+    fopAc_ac_c* rider = mods::arg<fopAc_ac_c*>(args, 2);
+    fopAc_ac_c* who = ww_link_active() ? ww_tp_actor(rider) : rider;
+    BgsRideCallBack::g_orig(bgs, poly, who);
+}
+
 ModResult install_grab_hooks(ModError* error) {
     if (mods::hook::replace<AlinkSetForceGrab>(on_set_force_grab) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::setForceGrab");
     }
     if (mods::hook::replace<AttCatchRequest>(on_att_catch_request_hook) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook dAttCatch_c::request");
+    }
+    if (mods::hook::replace<BgsRideCallBack>(on_bgs_ride_callback) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook dBgS::RideCallBack");
     }
     return MOD_OK;
 }

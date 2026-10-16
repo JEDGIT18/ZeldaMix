@@ -1264,6 +1264,12 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
+    // standing on a TP collision object: tell it TP Link rides it, every frame (TP's ground check
+    // calls it whenever it lifts TP Link back onto the floor - every frame, gravity pulls him in; WW
+    // Link rests on the floor, so it never did: TP's Iron Boots switches stayed up, user)
+    if (g_body->mAcch.ChkGroundHit() && ::dComIfG_Bgsp().ChkPolySafe(g_body->mAcch.m_gnd)) {
+        ::dComIfG_Bgsp().RideCallBack(g_body->mAcch.m_gnd, alink);
+    }
     // dev: ZM_DEV_HOLDBOTTLE = a TP bottle item (hex) held in his hand while he stands (its look up close)
     static const int s_holdBottle = [] {
         const char* v = std::getenv("ZM_DEV_HOLDBOTTLE");
