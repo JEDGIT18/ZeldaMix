@@ -541,6 +541,15 @@ RULES = [
     # riding TP's Spinner: WW's focused battle face (user; checkNormalFace's TMABAC, as when locked on)
     (r"(u16 daPy_lk_c::checkNormalFace\(\) \{)(\r?\n)(?!\s+if \(mCurProc == daPyProc_ZM_SPINNER_e)",
      r"\1\2    if (mCurProc == daPyProc_ZM_SPINNER_e) return daPyFace_TMABAC; // [zeldamix] TP's Spinner: focused\2", "spinner face"),
+    # TP's Ball and Chain swing / throw / pull-back (ww_ironball.inc procZmIronBall)
+    (r"(        daPyProc_ZM_SPINNER_e = 0xE8, // \[zeldamix\] TP Spinner ride)(\r?\n)(?!\s+daPyProc_ZM_IRONBALL_e)",
+     r"\1\2        daPyProc_ZM_IRONBALL_e = 0xE9, // [zeldamix] TP Ball and Chain swing / throw\2", "ironball proc id"),
+    (r"(    /\* 0xE8 \*/ \{&daPy_lk_c::procZmSpinner,[^\r\n]*)(\r?\n)(?!\s+/\* 0xE9)",
+     r"\1\2    /* 0xE9 */ {&daPy_lk_c::procZmIronBall,           ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP Ball and Chain\2",
+     "ironball proc entry"),
+    (r"(    BOOL procZmSpinner\(\);)(\r?\n)(?!\s+BOOL procZmIronBall_init)",
+     r"\1\2    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ww_ironball.inc)\2    BOOL procZmIronBall();\2",
+     "ironball decls"),
     # TP's Ball and Chain held in WW's heavy-carry pose (user): not a carried actor for WW's grab procs
     (r"BOOL checkGrabAnimeHeavy\(\) const \{ return checkUpperAnime\(dRes_INDEX_LKANM_BCK_GRABWAITB_e\); \};",
      "BOOL checkGrabAnimeHeavy() const { return checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e) && !zm_ironball_out(); }; // [zeldamix] TP's Ball and Chain hold",

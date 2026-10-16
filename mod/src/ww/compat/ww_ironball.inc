@@ -10,8 +10,8 @@
 // move while WW Link plays: before each update WW Link's hands are written into them, so that TP's
 // own offsets on them (the chain's grip on joint 15, the held ball on joint 10) land on his hands.
 
+void zm_ironball_collision();  // below
 namespace {
-bool s_ibTrig = false;  // his Ball and Chain button pressed this frame
 // TP's own local frames on its item joints (setIronBallPos): grip on joint 15, held ball on joint 10
 void zm_ib_local15(Mtx m) {
     mDoMtx_stack_c::transS(-1.0f, -6.0f, -3.6f);
@@ -51,7 +51,10 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) return FALSE;
     if (zm_ironball_out()) {
-        s_ibTrig = true;
+        // pressed with it held: TP's swing (checkNextActionIronBall: wind-up, then the whirl)
+        if (::daAlink_getAlinkActorClass()->mItemVar0.field_0x3018 == 0 && b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
+            return b->procZmIronBall_init();
+        }
         return FALSE;
     }
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
@@ -77,7 +80,6 @@ bool zm_ironball_put_away(daPy_lk_c* b) {
 
 // TP's joints from his hands, then TP's ball and chain update (after his execute)
 void zm_ironball_frame(daPy_lk_c* b) {
-    s_ibTrig = false;
     if (!zm_ironball_out()) return;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     a->current.pos = b->current.pos;
@@ -94,6 +96,13 @@ void zm_ironball_frame(daPy_lk_c* b) {
     mDoMtx_stack_c::copy(ww->getAnmMtx(CL_JNT_CL_RHANDA_e));
     mDoMtx_stack_c::transM(g_zmIbGrip[0], g_zmIbGrip[1], g_zmIbGrip[2]);
     mDoMtx_stack_c::XYZrotM(s16(g_zmIbGrip[3]), s16(g_zmIbGrip[4]), s16(g_zmIbGrip[5]));
+    // the throw's wind-up (TP states 3-4): TP Link lifts the ball over his head, WW's throw arm swings
+    // lower (the ball hit the ground and was taken as landed) - the grip above his head then
+    if (a->mItemVar0.field_0x3018 == 3 || a->mItemVar0.field_0x3018 == 4) {
+        mDoMtx_stack_c::transS(b->mHeadTopPos.x, b->mHeadTopPos.y + 30.0f, b->mHeadTopPos.z);
+        mDoMtx_stack_c::YrotM(b->shape_angle.y);
+        mDoMtx_stack_c::transM(0.0f, 0.0f, -10.0f);
+    }
     MTXCopy(mDoMtx_stack_c::get(), m);
     zm_ib_local15(local);
     MTXInverse(local, inv);
@@ -111,10 +120,190 @@ void zm_ironball_frame(daPy_lk_c* b) {
     MTXInverse(local, inv);
     MTXConcat(m, inv, m);
     tp->setAnmMtx(10, m);
+    const int st0 = a->mItemVar0.field_0x3018;
+    const int proc0 = a->mProcID;
     a->setIronBallPos();
+    if (a->mItemVar0.field_0x3018 != st0) {  // dev
+        ::zm::dev("ironball state {} -> {} (TP proc {:#x}, ball y {:.0f} feet {:.0f}, chain links {}, at hit {})", st0,
+            int(a->mItemVar0.field_0x3018), proc0, a->mIronBallBgChkPos.y, a->current.pos.y, int(a->mItemMode),
+            a->mAtSph.ChkAtHit() ? 1 : 0);
+    }
     a->modelCalc(a->mHeldItemModel);  // (TP: before its draw)
+    zm_ironball_collision();
     // his hold pose (user's pick: WW's heavy carry)
-    if (a->mItemVar0.field_0x3018 == 0 && !b->checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e)) {
+    if (a->mItemVar0.field_0x3018 == 0 && b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e &&
+        !b->checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e)) {
         b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAITB_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
     }
+}
+
+// TP's swing, throw and pull-back (d_a_alink_ironball.inc checkUpperItemActionIronBall,
+// procIronBallThrow, procIronBallReturn) run on TP Link: its animation frame counters (under 0 /
+// upper 2, set by TP's own setSingleAnime / setUpperAnimeBaseSpeed) time the ball, as in TP, and are
+// advanced here; WW Link shows his poses (user's picks: swing ropethrowwait, throw ropethrow, pull
+// back walkpull). TP's ball states: 1 wound up, 2 whirling, 3 thrown (pre), 4 throw anim, 5 flying,
+// 6 rebounding, 7 coming back, 8 caught.
+namespace {
+enum ZmIbPhase { IB_SWING, IB_THROW, IB_RETURN };
+int s_ibPhase = IB_SWING;
+bool s_ibPreSwing = false;  // TP's wind-up (under ANM_IRONBALL_ATTACK 0..21) before the whirl
+
+void zm_ib_pose(daPy_lk_c* b, u16 idx) {
+    if (!b->checkUpperAnime(idx)) b->setActAnimeUpper(idx, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
+}
+
+void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
+    s_ibPhase = IB_RETURN;
+    a->mProcID = ::daAlink_c::PROC_IRON_BALL_RETURN;
+    if (a->mItemVar0.field_0x3018 == 8) {
+        a->mProcVar2.field_0x300c = 1;
+        a->setSingleAnimeParam(::daAlink_c::ANM_IRONBALL_CATCH, &a->mpHIO->mItem.mIronBall.m.mCatchAnm);
+    } else {
+        a->setSingleAnimeBaseSpeed(::daAlink_c::ANM_IRONBALL_PULL, a->mpHIO->mItem.mIronBall.m.mPullAnmSpeed,
+                                   a->mpHIO->mItem.mIronBall.m.mPullInterpolation);
+        a->mProcVar2.field_0x300c = 0;
+    }
+    zm_ib_pose(b, dRes_INDEX_LKANM_BCK_WALKPULL_e);
+    ::zm::dev("ironball: pulling back (state {})", int(a->mItemVar0.field_0x3018));
+}
+
+void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
+    s_ibPhase = IB_THROW;
+    a->mProcID = ::daAlink_c::PROC_IRON_BALL_THROW;
+    a->setSingleAnime(::daAlink_c::ANM_IRONBALL_ATTACK, a->mpHIO->mItem.mIronBall.m.mPreThrowAnmSpeed, 22.0f, 30,
+                      a->mpHIO->mItem.mIronBall.m.mPreThrowAnmInterpolation);
+    a->mProcVar2.field_0x300c = 0;
+    a->mItemVar0.field_0x3018 = 3;
+    a->field_0x3024 = 0;
+    a->field_0x3026 = 0;
+    a->voiceStart(::Z2SE_AL_V_THROW_IB);
+    a->seStartOnlyReverb(::Z2SE_AL_IB_THROW);
+    a->mAtSph.SetAtAtp(3);
+    b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
+    ::zm::dev("ironball: thrown");
+}
+
+// TP setCollision's Ball and Chain part: its hit sphere while it swings or flies, its push sphere in flight
+void zm_ib_collision(::daAlink_c* a) {
+    const int st = a->mItemVar0.field_0x3018;
+    if (st >= 2 && st <= 7) {
+        if (a->mAtSph.ChkAtSet()) {
+            a->mAtSph.MoveCAt(a->mIronBallCenterPos);
+        } else {
+            a->mAtSph.StartCAt(a->mIronBallCenterPos);
+            a->mAtSph.OnAtSetBit();
+        }
+        ::dComIfG_Ccsp()->Set(&a->mAtSph);
+        ::dComIfG_Ccsp()->SetMass(&a->mAtSph, 1);
+        if (st == 5 || st == 6 || st == 7) {
+            a->field_0x1778.SetC(a->mIronBallCenterPos);
+            ::dComIfG_Ccsp()->Set(&a->field_0x1778);
+        }
+    } else {
+        a->mAtSph.ResetAtHit();
+        a->field_0x1778.ResetAtHit();
+    }
+}
+}  // namespace
+
+BOOL daPy_lk_c::procZmIronBall_init() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    commonProcInit(daPyProc_ZM_IRONBALL_e);
+    mNormalSpeed = 0.0f;
+    current.angle.y = shape_angle.y;
+    s_ibPhase = IB_SWING;
+    s_ibPreSwing = true;
+    a->mProcID = ::daAlink_c::PROC_IRON_BALL_SUBJECT;
+    a->setIronBallReadyAnime();  // TP: the wind-up, its voice, its hit sphere's power
+    zm_ib_pose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
+    ::zm::dev("ironball: swinging");
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmIronBall() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    mNormalSpeed = 0.0f;
+    if (a == NULL || !zm_ironball_out()) return checkNextMode(0);
+    daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
+    daPy_frameCtrl_c* upper = &a->mUpperFrameCtrl[2];
+    under->updateFrame();
+    upper->updateFrame();
+    if (s_ibPhase == IB_SWING) {
+        // the stick aims (he faces the throw), turned like the Spinner's aim
+        if (mStickDistance > 0.05f) {
+            const f32 x = mDoCPd_c::getStickX3D(PAD_1);
+            shape_angle.y = s16(shape_angle.y - s16(600.0f * x * std::fabs(x)));
+            current.angle.y = shape_angle.y;
+        }
+        // A: put it down (TP: Back - caught at once)
+        if (doTrigger()) {
+            a->mItemVar0.field_0x3018 = 8;
+            zm_ib_return_init(this, a);
+            return TRUE;
+        }
+        if (!itemButton()) a->field_0x3020 = 1;  // let go: thrown at the next chance
+        if (s_ibPreSwing) {
+            if (a->field_0x3020 != 0 && under->checkPass(19.0f)) {
+                zm_ib_throw_init(this, a);
+            } else if (under->checkAnmEnd()) {
+                s_ibPreSwing = false;
+                a->setUpperAnimeBaseSpeed(a->getMainBckData(::daAlink_c::ANM_IRONBALL_TURN)->m_upperID,
+                                          a->mpHIO->mItem.mIronBall.m.mTurnAnmSpeed, a->mpHIO->mItem.mIronBall.m.mTurnInterpolation);
+                a->mItemVar0.field_0x3018 = 2;
+                a->seStartOnlyReverb(::Z2SE_AL_IB_SWING);
+            } else if (under->getFrame() > 13.0f) {
+                a->mItemVar0.field_0x3018 = 1;
+            }
+        } else {
+            if (a->field_0x3020 != 0 && upper->checkPass(18.0f)) {
+                zm_ib_throw_init(this, a);
+            } else if (upper->checkPass(0.0f)) {
+                a->seStartOnlyReverb(::Z2SE_AL_IB_SWING);
+            }
+        }
+    } else if (s_ibPhase == IB_THROW) {
+        // TP procIronBallThrow
+        if (a->mItemVar0.field_0x3018 == 8) {
+            zm_ib_return_init(this, a);
+        } else {
+            if (a->mItemVar0.field_0x3018 == 4 && under->checkPass(6.0f)) {
+                a->mItemVar0.field_0x3018 = 5;
+                mDoMtx_stack_c::ZXYrotS(a->mBodyAngle.x, a->shape_angle.y, 0);
+                Vec throwVec = {0.0f, a->mpHIO->mItem.mIronBall.m.mThrowSpeedY, a->mpHIO->mItem.mIronBall.m.mThrowSpeedZ};
+                mDoMtx_stack_c::multVec(&throwVec, a->field_0x3848);
+                a->field_0x3022 = 0;
+            }
+            if (under->checkAnmEnd()) {
+                if (a->mProcVar2.field_0x300c == 0) {
+                    a->mProcVar2.field_0x300c = 1;
+                    a->setSingleAnimeBaseSpeed(::daAlink_c::ANM_IRONBALL_THROW, a->mpHIO->mItem.mIronBall.m.mThrowAnmSpeed,
+                                               a->mpHIO->mItem.mIronBall.m.mThrowInterpolation);
+                    a->mItemVar0.field_0x3018 = 4;
+                } else if (a->mItemVar0.field_0x3018 == 7) {
+                    zm_ib_return_init(this, a);
+                }
+            }
+        }
+    } else {
+        // TP procIronBallReturn
+        if (a->mItemVar0.field_0x3018 == 8 && a->mProcVar2.field_0x300c == 0) {
+            a->mProcVar2.field_0x300c = 1;
+            a->setSingleAnimeParam(::daAlink_c::ANM_IRONBALL_CATCH, &a->mpHIO->mItem.mIronBall.m.mCatchAnm);
+            a->seStartOnlyReverb(::Z2SE_AL_IB_CATCH);
+            ::dComIfGp_getVibration().StartShock(3, 1, cXyz(0.0f, 1.0f, 0.0f));
+        } else if (a->mItemVar0.field_0x3018 == 8 &&
+                   (under->checkAnmEnd() || under->getFrame() > a->mpHIO->mItem.mIronBall.m.mCatchAnm.mCancelFrame)) {
+            a->mItemVar0.field_0x3018 = 0;
+            a->mProcID = ::daAlink_c::PROC_WAIT;
+            ::zm::dev("ironball: caught");
+            resetActAnimeUpper(UPPER_MOVE2_e, 5.0f);
+            return checkNextMode(0);
+        }
+    }
+    return TRUE;
+}
+
+// After his execute (from zm_ironball_frame): the ball's hit spheres as TP's setCollision places them
+void zm_ironball_collision() {
+    if (zm_ironball_out()) zm_ib_collision(::daAlink_getAlinkActorClass());
 }

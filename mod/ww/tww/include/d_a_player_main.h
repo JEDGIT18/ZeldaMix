@@ -643,6 +643,7 @@ public:
         daPyProc_ZM_FISH_CAST_e = 0xE6, // [zeldamix] TP fishing cast and wait
         daPyProc_ZM_DEV_POSE_e = 0xE7, // [zeldamix] dev: hold a pose
         daPyProc_ZM_SPINNER_e = 0xE8, // [zeldamix] TP Spinner ride
+        daPyProc_ZM_IRONBALL_e = 0xE9, // [zeldamix] TP Ball and Chain swing / throw
     };
 
     enum daPy_ANM {
@@ -1690,6 +1691,8 @@ public:
     BOOL procZmDevPose();
     BOOL procZmSpinner_init(); // [zeldamix] TP Spinner (ww_spinner.inc)
     BOOL procZmSpinner();
+    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ww_ironball.inc)
+    BOOL procZmIronBall();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);
