@@ -15,8 +15,8 @@ namespace {
 bool s_lanternSwingAt = false;  // in the swing's hit frames this frame
 s16 s_lanternHandRot[3] = {0, 0x4000, 0};  // its ring across his fist (side to side, user)
 cXyz s_lanternHandOff(1.0f, 0.0f, 0.0f);  // the middle of his fist
-s16 s_lanternHipRot[3] = {0, 0, 0};
-cXyz s_lanternHipOff(0.0f, 0.0f, 0.0f);
+s16 s_lanternHipRot[3] = {0, 0x4000, 0};
+cXyz s_lanternHipOff(-3.0f, 6.0f, 14.0f);  // forward, up, left of his waist: his left hip at the belt
 f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;  // WW bottle swing frames the flame burns things in
 // TP's lantern is sized for TP Link: smaller in WW Link's hand (user: 25% smaller). Its flame, glow and
 // light keep TP's strength; the flame point (TP: a fixed 17 below the handle pivot,
@@ -169,7 +169,13 @@ void zm_lantern_frame(daPy_lk_c* b) {
         const cXyz& off = hand ? s_lanternHandOff : s_lanternHipOff;
         const s16* rot = hand ? s_lanternHandRot : s_lanternHipRot;
         cXyz at;
-        cMtx_multVec(j, &off, &at);
+        if (hand) {
+            cMtx_multVec(j, &off, &at);
+        } else {  // at his hip: (forward, up, left) of his waist in his own frame (TP: on his left hip)
+            const cXyz fw(cM_ssin(b->shape_angle.y), 0.0f, cM_scos(b->shape_angle.y));
+            const cXyz lf(fw.z, 0.0f, -fw.x);
+            at.set(j[0][3] + fw.x * off.x + lf.x * off.z, j[1][3] + off.y, j[2][3] + fw.z * off.x + lf.z * off.z);
+        }
         mDoMtx_stack_c::transS(at);
         mDoMtx_stack_c::YrotM(b->shape_angle.y);
         mDoMtx_stack_c::XYZrotM(rot[0], rot[1], rot[2]);
