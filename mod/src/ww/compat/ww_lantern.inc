@@ -143,6 +143,51 @@ BOOL daPy_lk_c::procZmLanternSwing() {
     return TRUE;
 }
 
+// His body against the lantern (user: like TP Link's, it mustn't pass through him): capsules on his
+// joints - waist to chest (his tunic's skirt), each thigh and shin - and the lantern's body (around its
+// flame point) pushed out of them. TP's pendulum then swings on from there (it aims its joint at the
+// flame point it kept), so the lantern rests against his leg. Radii include the lantern's (~4).
+bool zm_lantern_push_out(daPy_lk_c* b, cXyz* c) {
+    struct Cap {
+        int from, to;
+        f32 r;
+    };
+    static const Cap kCaps[] = {
+        {CL_JNT_WAIST_JNT_e, CL_JNT_CHEST_JNT_e, 13.0f},
+        {CL_JNT_LLEGA_JNT_e, CL_JNT_LLEGB_JNT_e, 9.0f},
+        {CL_JNT_LLEGB_JNT_e, CL_JNT_LFOOT_JNT_e, 8.0f},
+        {CL_JNT_RLEGA_JNT_e, CL_JNT_RLEGB_JNT_e, 9.0f},
+        {CL_JNT_RLEGB_JNT_e, CL_JNT_RFOOT_JNT_e, 8.0f},
+    };
+    static f32 s_scale = [] {
+        const char* v = std::getenv("ZM_DEV_LANTERN_BODY");  // dev: capsule radii scale
+        return v ? f32(std::atof(v)) : 1.0f;
+    }();
+    bool moved = false;
+    for (const Cap& k : kCaps) {
+        const MtxP ma = b->mpCLModel->getAnmMtx(k.from);
+        const MtxP mb = b->mpCLModel->getAnmMtx(k.to);
+        const cXyz a(ma[0][3], ma[1][3], ma[2][3]), e(mb[0][3], mb[1][3], mb[2][3]);
+        const cXyz ab = e - a;
+        const f32 len2 = ab.abs2();
+        f32 t = len2 > 0.001f ? (*c - a).inprod(ab) / len2 : 0.0f;
+        t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+        const cXyz q = a + ab * t;
+        cXyz d = *c - q;
+        const f32 r = k.r * s_scale;
+        const f32 dl = d.abs();
+        if (dl >= r) continue;
+        if (dl < 0.001f) {  // on the axis: out to his side
+            d.set(cM_scos(b->shape_angle.y), 0.0f, -cM_ssin(b->shape_angle.y));
+        } else {
+            d *= 1.0f / dl;
+        }
+        *c = q + d * r;
+        moved = true;
+    }
+    return moved;
+}
+
 // After his execute: the lantern's TP state from his body (TP: setItemMatrix's lantern block, the
 // swing collider in setCollision, then setLight)
 void zm_lantern_frame(daPy_lk_c* b) {
@@ -190,6 +235,11 @@ void zm_lantern_frame(daPy_lk_c* b) {
         const MtxP pivot = a->mpKanteraModel->getAnmMtx(1);
         const cXyz p(pivot[0][3], pivot[1][3], pivot[2][3]);
         a->mKandelaarFlamePos = p + (s_lanternRawFlame - p) * s_lanternScale;
+        cXyz c = a->mKandelaarFlamePos;
+        if (s_lanternScale > 0.01f && zm_lantern_push_out(b, &c)) {  // kept out of his body
+            a->mKandelaarFlamePos = c;
+            s_lanternRawFlame = p + (c - p) * (1.0f / s_lanternScale);
+        }
         mDoMtx_stack_c::transS(a->mKandelaarFlamePos);
         a->mpKanteraGlowModel->setBaseTRMtx(mDoMtx_stack_c::get());
         a->modelCalc(a->mpKanteraGlowModel);
