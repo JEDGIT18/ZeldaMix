@@ -20,6 +20,7 @@ J3DModelData* s_slingData = nullptr;
 J3DAnmTransform* s_slingBck[3] = {};  // PWAIT, PRELORD, PSHOOT
 JKRHeap* s_slingHeap = nullptr;       // the resource heap they were loaded into (reload if it changed)
 f32 s_slingFrameScale = 1.0f;         // TP band animation frames per WW bow animation frame
+bool s_slingHoldEnd = false;          // held drawn: the draw animation's last frame
 
 // HD Link's toon material onto one of TP's: the same light channels, ramp lookup and TEV stages
 // (converter j3d.cpp describe() MatKind::Toon), TP's own texture as the albedo
@@ -208,15 +209,23 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
 J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
     J3DAnmTransform* ww = b->getItemAnimeResource(idx);
     if (!zm_sling_on(b)) return ww;
+    // TP: drawing plays PRELORD and the band stays at its end until the shot (no other band animation
+    // while he holds it: d_a_alink_bow.inc changeItemBck), so WW's held wait (BOWWAITA) holds PRELORD's end
     J3DAnmTransform* tp = s_slingBck[0];
+    s_slingHoldEnd = false;
     if (idx == dRes_INDEX_LKANM_BCK_ARROWRELORDA_e) tp = s_slingBck[1];
     else if (idx == dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e) tp = s_slingBck[2];
+    else if (idx == dRes_INDEX_LKANM_BCK_BOWWAITA_e && s_slingBck[1] != nullptr) tp = s_slingBck[1], s_slingHoldEnd = true;
     if (tp == nullptr) tp = s_slingBck[0];
     s_slingFrameScale = (ww && ww->getFrameMax() > 0) ? f32(tp->getFrameMax()) / f32(ww->getFrameMax()) : 1.0f;
     return tp;
 }
 
-f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) { return zm_sling_on(b) ? frame * s_slingFrameScale : frame; }
+f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
+    if (!zm_sling_on(b)) return frame;
+    if (s_slingHoldEnd && s_slingBck[1] != nullptr) return f32(s_slingBck[1]->getFrameMax());
+    return frame * s_slingFrameScale;
+}
 
 // Where the slingshot sits in his bow hand: dev ZM_DEV_LANTERN_FILE line SLING=x,y,z,rx,ry,rz,scale
 f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 1.0f};  // in his fist (cl_RhandA is the wrist), fork up (user)
