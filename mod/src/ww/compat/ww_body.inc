@@ -864,6 +864,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setPachinkoNum(::dComIfGs_getPachinkoMax());
         devItemSelect(SLOT_23, "Slingshot");
     }
+    // fishingrod: TP's Fishing Rod (its slot 20, d_item.cpp)
+    if (devItem("fishingrod")) {
+        ::dComIfGs_setItem(SLOT_20, ::dItemNo_FISHING_ROD_1_e);
+        devItemSelect(SLOT_20, "Fishing Rod");
+    }
     // bombarrows: TP's Bomb Arrows - the bow combined with a bag of 30 bombs on one button (TP's mix
     // item: select index = the bow, mix index = the bomb bag; dComIfGp_setSelectItem works out the combo)
     if (devItem("bombarrows")) {
@@ -1283,6 +1288,39 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
+    // dev: ZM_DEV_ANIM=name,name,... (LkAnm bck names, lowercase) plays each on his upper body in turn
+    // while he stands still, twice through or 3 s, logged as "dev anim: name" (pose comparisons)
+    if (static const char* s_anims = std::getenv("ZM_DEV_ANIM"); s_anims && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e) {
+        static std::vector<std::string> s_list = [] {
+            std::vector<std::string> v;
+            std::string cur;
+            for (const char* p = s_anims;; p++) {
+                if (*p == ',' || *p == 0) {
+                    if (!cur.empty()) v.push_back(cur);
+                    cur.clear();
+                    if (*p == 0) break;
+                } else {
+                    cur += *p;
+                }
+            }
+            return v;
+        }();
+        static size_t s_i = 0;
+        static int s_left = 0;
+        if (!s_list.empty() && --s_left <= 0) {
+            const std::string& name = s_list[s_i++ % s_list.size()];
+            const int idx = ::zm::ww_res_lkanm_bck(name.c_str());
+            if (idx >= 0) {
+                g_body->setActAnimeUpper(u16(idx), ww::daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
+                const f32 len = g_body->mFrameCtrlUpper[ww::daPy_lk_c::UPPER_MOVE2_e].getEnd();
+                s_left = std::max(90, int(len * 2.0f));
+                ::zm::dev("dev anim: {} ({} frames)", name, int(len));
+            } else {
+                s_left = 1;
+                ::zm::dev("dev anim: {} not found", name);
+            }
+        }
+    }
     // standing on a TP collision object: tell it TP Link rides it, every frame (TP's ground check
     // calls it whenever it lifts TP Link back onto the floor - every frame, gravity pulls him in; WW
     // Link rests on the floor, so it never did: TP's Iron Boots switches stayed up, user)

@@ -563,6 +563,7 @@ void* ww_res_bti(const char* name);  // a converted texture by name (bti/<name>.
 JKRArchive* ww_anm_archive();
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx);
 JKRHeap* ww_res_heap();  // his resource heap (resources.cpp)
+int ww_res_lkanm_bck(const char* name);  // dev: LkAnm bck index by name
 }  // namespace zm
 namespace ww {
 inline void* dComIfG_getObjectRes(const char* arc, int idx) {

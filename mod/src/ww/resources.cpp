@@ -316,6 +316,13 @@ u8* ww_res_load(const std::string& rel) {
     return load(rel);
 }
 JKRHeap* ww_res_heap() { return heap(); }
+// dev: an LkAnm bck's index by its converted name (ZM_DEV_ANIM pose comparisons); -1 = none
+int ww_res_lkanm_bck(const char* name) {
+    for (const auto& e : ww::kWwRes_LKANM) {
+        if (!std::strcmp(e.type, "bck") && !std::strcmp(e.name, name)) return e.idx;
+    }
+    return -1;
+}
 
 void ww_res_unload() {
     if (g_animThread.joinable()) g_animThread.join();
