@@ -107,7 +107,22 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternio
     if (g_zmHookRight && zm_hook_double(b)) {
         for (int t : s_torso) {
             if (t != jointNo) continue;
-            *quat = quat_mirror(*quat);
+            if (jointNo == CL_JNT_HEAD_JNT_e) {
+                // WW turned his head toward what he looks at (jointBeforeCB: head gets m3564 as Euler
+                // (y, z, x): Euler(x, y, 0) then Euler(0, 0, z) after the animation): only the animation is
+                // mirrored, his look kept (mirrored, it looked the other way: user, head broken)
+                const s16 lx = b->m3564.y, ly = b->m3564.z, lz = b->m3564.x;
+                Quaternion lxy, lzq, look, lookInv, anim, tmp;
+                JMAEulerToQuat(lx, ly, 0, &lxy);
+                JMAEulerToQuat(0, 0, lz, &lzq);
+                mDoMtx_QuatConcat(&lxy, &lzq, &look);
+                lookInv = quat_conj(look);
+                mDoMtx_QuatConcat(quat, &lookInv, &anim);
+                tmp = quat_mirror(anim);
+                mDoMtx_QuatConcat(&tmp, &look, quat);
+            } else {
+                *quat = quat_mirror(*quat);
+            }
             info->mTranslate.z = -info->mTranslate.z;
         }
     }
@@ -315,15 +330,26 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     const cXyz pivot(chn[0][3], chn[1][3], chn[2][3]);
     const cXyz fwd0(cM_ssin(yaw), 0.0f, cM_scos(yaw));
     const cXyz d = att - pivot;
-    const f32 dl = d.x * left.x + d.z * left.z, du = d.y, df = d.x * fwd0.x + d.z * fwd0.z;
+    // Hanging from his hookshot his attention point stays 92.5 over his position, which the hang poses
+    // put at his hands (above his head on a ceiling): the view went far above his arm and hookshot
+    // (user: no second clawshot in view aiming from the hang). There his pivot is taken at its
+    // standing height under the attention point (measured on the ground, ZM_DEV_HANGDU to tune).
+    static f32 s_hangDu = 51.4f;
+    static const bool s_readDu = [] {
+        if (const char* v = std::getenv("ZM_DEV_HANGDU")) s_hangDu = f32(std::atof(v));
+        return true;
+    }();
+    (void)s_readDu;
+    const bool hang = b->mCurProc != ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e && hook;
+    const f32 dl = d.x * left.x + d.z * left.z, du = hang ? s_hangDu : d.y, df = d.x * fwd0.x + d.z * fwd0.z;
     const f32 sx = dl + side, u = du + up - 2.0f, f = df + forward + 20.0f;  // HD's offset on SX01's (p5 -2, p0 20)
     const cXyz center_t(pivot.x + left.x * sx + upv.x * u + dir.x * f, pivot.y + left.y * sx + upv.y * u + dir.y * f,
         pivot.z + left.z * sx + upv.z * u + dir.z * f);
     const cXyz eye_t(center_t.x - dir.x * 40.0f, center_t.y - dir.y * 40.0f, center_t.z - dir.z * 40.0f);
     if (s_frame == 0) {
-        ::zm::dev("bow camera: attention ({:.0f},{:.0f},{:.0f}) eye ({:.0f},{:.0f},{:.0f}) feet ({:.0f},{:.0f},{:.0f}) tp eye ({:.0f},{:.0f},{:.0f}) fovy {:.0f}",
+        ::zm::dev("bow camera: attention ({:.0f},{:.0f},{:.0f}) eye ({:.0f},{:.0f},{:.0f}) feet ({:.0f},{:.0f},{:.0f}) tp eye ({:.0f},{:.0f},{:.0f}) fovy {:.0f} pivot under attention {:.1f}{}",
             att.x, att.y, att.z, b->eyePos.x, b->eyePos.y, b->eyePos.z, b->current.pos.x, b->current.pos.y, b->current.pos.z,
-            tpEye.x, tpEye.y, tpEye.z, tpFovy);  // dev
+            tpEye.x, tpEye.y, tpEye.z, tpFovy, d.y, hang ? " (hang)" : "");  // dev
         s_eye = tpEye;
         s_center = tpCenter;
         s_fovy = tpFovy;
@@ -982,14 +1008,18 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with ZM_DEV_ITEM=hookshot): two
     // hookshot targets (Obj_HsTarget, the Lakebed/City wall targets: their collision is hookshot-stick
     // BG), one low 500 ahead, one high 900 ahead, and a green rupee 400 ahead to pull back.
-    if (const char* cv = std::getenv("ZM_DEV_CLAWSHOT"); cv && *cv == '1') {
+    // ZM_DEV_CLAWSHOT=2: no enemies (user: passive tests) and a third target 150 ahead, 480 up, to
+    // hang from its underside (a ceiling hang) and shoot the others from there (Double Clawshot).
+    if (const char* cv = std::getenv("ZM_DEV_CLAWSHOT"); cv && (*cv == '1' || *cv == '2')) {
+        const bool passive = *cv == '2';
         const int room = fopAcM_GetRoomNo(link);
         struct Target {
             f32 dist, up;
             s16 yawOff;
         };
-        static const Target kTargets[] = {{500.0f, 150.0f, -0x1000}, {900.0f, 450.0f, 0x1000}};
+        static const Target kTargets[] = {{500.0f, 150.0f, -0x1000}, {900.0f, 450.0f, 0x1000}, {150.0f, 480.0f, 0}};
         for (const Target& t : kTargets) {
+            if (!passive && &t == &kTargets[2]) break;
             const s16 yaw = s16(link->shape_angle.y + t.yawOff);
             cXyz pos(link->current.pos.x + t.dist * cM_ssin(yaw), link->current.pos.y + t.up,
                 link->current.pos.z + t.dist * cM_scos(yaw));
@@ -1012,6 +1042,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         static const Foe kFoes[] = {{"Keese", fpcNm_E_BA_e, 0xFFFFF401, 250.0f, -0x2000},
                                     {"Deku Baba", fpcNm_E_DB_e, 0xD4F1FFFF, 0.0f, -0x3000}};
         for (const Foe& f : kFoes) {
+            if (passive) break;
             const s16 yaw = s16(link->shape_angle.y + f.yawOff);
             cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw), link->current.pos.y + f.up,
                 link->current.pos.z + 600.0f * cM_scos(yaw));

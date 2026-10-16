@@ -65,6 +65,18 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
     return TRUE;
 }
 
+// aiming from a hang ends (the shot came home, or he leaves the hang): WW's procHookshotMove drops the
+// hookshot hold pose once the hookshot is home and the button is up (resetActAnimeUpper UPPER_MOVE2)
+void zm_hang_aim_end(daPy_lk_c* b) {
+    if (s_hangAim) b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
+    s_hangAim = false;
+    b->offModeFlg(daPy_lk_c::ModeFlg_SUBJECT);
+    dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
+    b->mSightPacket.offDrawFlg();
+    b->mBodyAngle.x = 0;
+    b->mBodyAngle.y = 0;
+}
+
 BOOL daPy_lk_c::procZmHookshotWall() {
     if (!checkItemModeActorPointer()) return TRUE;
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
@@ -75,6 +87,15 @@ BOOL daPy_lk_c::procZmHookshotWall() {
     current.pos = s_hangPos;
     speed = cXyz::Zero;
     gravity = 0.0f;
+    mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
+    static int s_shotMode = 0;
+    if (int(fopAcM_GetParam(hs)) != s_shotMode) {  // dev: a shot from the hang (where it goes, his aim)
+        s_shotMode = int(fopAcM_GetParam(hs));
+        const cXyz mv = hs->getMoveVec(), rp = getHookshotRootPos();
+        ::zm::dev("hang shot: mode {} at ({:.0f},{:.0f},{:.0f}) move ({:.1f},{:.1f},{:.1f}) root ({:.0f},{:.0f},{:.0f}) yaw {:#x} body {:#x},{:#x}",
+            int(fopAcM_GetParam(hs)), hs->current.pos.x, hs->current.pos.y, hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y, rp.z,
+            u16(shape_angle.y), u16(mBodyAngle.x), u16(mBodyAngle.y));
+    }
     if (hs->checkPull()) {  // stuck at the next spot: fly there (and hang again if it's a wall)
         dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
         s_hangAim = false;
@@ -92,6 +113,10 @@ BOOL daPy_lk_c::procZmHookshotWall() {
                 setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
             }
             dComIfGp_setPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
+            // WW eases his aim pitch back to level every frame outside a subject (aiming) mode
+            // (d_a_player_main.cpp execute: ModeFlg_SUBJECT): without it the shot left at about half
+            // the pitch the sight locked with and passed under the target (user: misses with marker)
+            onModeFlg(ModeFlg_SUBJECT);
             m355E = 1;
             if (setBodyAngleToCamera()) setHookshotSight();
         } else if (m355E != 0) {  // released: fire (checkNextActionHookshotReady)
@@ -99,11 +124,8 @@ BOOL daPy_lk_c::procZmHookshotWall() {
             hs->setShot();
             seStartOnlyReverb(JA_SE_LK_HS_SHOOT);
             voiceStart(41);
-        } else if (s_hangAim) {
-            s_hangAim = false;
-            dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
-            mBodyAngle.x = 0;
-            mBodyAngle.y = 0;
+        } else if (s_hangAim) {  // home and not aiming: the hold pose goes (procHookshotMove)
+            zm_hang_aim_end(this);
         }
     } else if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) {
         hs->setReturn();  // as WW: the item button again pulls it back
@@ -396,6 +418,15 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     s_swTarget = current.pos;
     speed = cXyz::Zero;
     gravity = 0.0f;
+    mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
+    static int s_shotMode = 0;
+    if (int(fopAcM_GetParam(hs)) != s_shotMode) {  // dev: a shot from the hang (where it goes, his aim)
+        s_shotMode = int(fopAcM_GetParam(hs));
+        const cXyz mv = hs->getMoveVec(), rp = getHookshotRootPos();
+        ::zm::dev("hang shot: mode {} at ({:.0f},{:.0f},{:.0f}) move ({:.1f},{:.1f},{:.1f}) root ({:.0f},{:.0f},{:.0f}) yaw {:#x} body {:#x},{:#x}",
+            int(fopAcM_GetParam(hs)), hs->current.pos.x, hs->current.pos.y, hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y, rp.z,
+            u16(shape_angle.y), u16(mBodyAngle.x), u16(mBodyAngle.y));
+    }
     if (hs->checkPull()) {  // stuck at the next spot: fly there
         dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
         s_hangAim = false;
@@ -439,6 +470,10 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                 setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
             }
             dComIfGp_setPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
+            // WW eases his aim pitch back to level every frame outside a subject (aiming) mode
+            // (d_a_player_main.cpp execute: ModeFlg_SUBJECT): without it the shot left at about half
+            // the pitch the sight locked with and passed under the target (user: misses with marker)
+            onModeFlg(ModeFlg_SUBJECT);
             m355E = 1;
             if (setBodyAngleToCamera()) setHookshotSight();
         } else if (m355E != 0) {  // released: fire (checkNextActionHookshotReady)
@@ -446,11 +481,8 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
             hs->setShot();
             seStartOnlyReverb(JA_SE_LK_HS_SHOOT);
             voiceStart(41);
-        } else if (s_hangAim) {
-            s_hangAim = false;
-            dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
-            mBodyAngle.x = 0;
-            mBodyAngle.y = 0;
+        } else if (s_hangAim) {  // home and not aiming: the hold pose goes (procHookshotMove)
+            zm_hang_aim_end(this);
         }
     } else if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) {
         hs->setReturn();  // as WW: the item button again pulls it back
