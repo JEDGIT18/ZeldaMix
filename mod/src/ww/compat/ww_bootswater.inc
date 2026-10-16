@@ -81,7 +81,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
 void zm_boots_water_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
-    const bool heavy = b->checkEquipHeavyBoots();
+    bool heavy = b->checkEquipHeavyBoots();
     const bool deep = zm_deep_water(b);
     static int s_trace = 0;  // dev: the water around him, once a second
     if ((s_trace++ % 60) == 0 && (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zmWaterIn)) {
@@ -90,7 +90,14 @@ void zm_boots_water_frame(daPy_lk_c* b) {
             int(b->mCurProc));
     }
     // boots put on while swimming (TP procSwimUp/Wait: setHeavyBoots, then he sinks)
-    if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !heavy) {
+    // swimming with the boots on (they went on while he rose): he sinks (TP: heavy in the water)
+    if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && heavy && deep) {
+        b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
+        dComIfGp_clearPlayerStatus0(0, daPyStts0_SWIM_e);
+        s_zmWaterIn = true;
+        b->procFall_init(1, 0.0f);
+        ::zm::dev("boots: swimming with the boots on - sinking");
+    } else if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !heavy) {
         for (u8 btn = 0; btn < 2; btn++) {
             if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e && (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
                 b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
@@ -100,6 +107,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
                 b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
                 b->procFall_init(1, 0.0f);
                 ::zm::dev("boots: on while swimming - sinking");
+                heavy = true;  // this frame too (was read as boots off: user could not dive again)
                 break;
             }
         }
@@ -112,13 +120,14 @@ void zm_boots_water_frame(daPy_lk_c* b) {
             b->procSwimWait_init(FALSE);
             ::zm::dev("boots: off under water - floating up");
         }
-    } else if (s_zmWaterIn && !deep) {
+    } else if (s_zmWaterIn && !deep && b->mAcch.ChkGroundHit()) {  // walked out (not the first sinking frame)
         s_zmWaterIn = false;  // walked out
         b->onNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
         ::zm::dev("boots: out of the water");
     }
-    // his head under the surface (TP: FLG0_SWIM_UP off and the water over him)
-    const bool under = s_zmWaterIn && b->mWaterY > b->mHeadTopPos.y;
+    // his head under the surface (TP: FLG0_SWIM_UP off and the water over him) - also rising
+    // without the boots (TP: the timer runs until he reaches the surface)
+    const bool under = (s_zmWaterIn || deep) && b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) && b->mWaterY > b->mHeadTopPos.y;
     zm_oxygen_frame(under);
     if (s_zmWaterIn) {
         a->onNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
