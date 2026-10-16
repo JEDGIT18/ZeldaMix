@@ -70,7 +70,7 @@ bool zm_rod_put_away(daPy_lk_c* b) {
 
 // Where TP's rod sits on his right hand (TP: its right-hand item joint): dev tuning file line
 // ROD=x,y,z,rx,ry,rz (offset along cl_RhandA, then turn)
-f32 g_zmRodMount[6] = {6.0f, 0.0f, 0.0f, 0.0f, -3000.0f, -20000.0f};  // in his fist, upright, tipped out to his side (TP Link's hold)
+f32 g_zmRodMount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};  // in his fist, upright (user: perfect)
 
 // TP's item joints for TP code while he holds the rod (daAlink getRight/LeftItemMatrix, hooked):
 // his hands
