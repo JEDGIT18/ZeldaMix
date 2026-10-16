@@ -12,6 +12,7 @@
 
 void zm_ironball_collision();  // below
 namespace {
+s16 s_ibPitch = 0;  // the throw's pitch (TP Link's mBodyAngle.x: toward a Z-target)
 // TP's own local frames on its item joints (setIronBallPos): grip on joint 15, held ball on joint 10
 void zm_ib_local15(Mtx m) {
     mDoMtx_stack_c::transS(-1.0f, -6.0f, -3.6f);
@@ -87,6 +88,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     a->shape_angle = b->shape_angle;
     a->current.angle = b->current.angle;
     a->mBodyAngle = b->mBodyAngle;
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e) a->mBodyAngle.x = s_ibPitch;  // (WW eases his own to 0)
     J3DModel* tp = a->mpLinkModel;
     J3DModel* ww = b->mpCLModel;
     tp->setAnmMtx(9, ww->getAnmMtx(CL_JNT_CL_LHANDA_e));
@@ -213,6 +215,7 @@ BOOL daPy_lk_c::procZmIronBall_init() {
     current.angle.y = shape_angle.y;
     s_ibPhase = IB_SWING;
     s_ibPreSwing = true;
+    s_ibPitch = 0;
     a->mProcID = ::daAlink_c::PROC_IRON_BALL_SUBJECT;
     a->setIronBallReadyAnime();  // TP: the wind-up, its voice, its hit sphere's power
     zm_ib_pose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
@@ -229,8 +232,21 @@ BOOL daPy_lk_c::procZmIronBall() {
     under->updateFrame();
     upper->updateFrame();
     if (s_ibPhase == IB_SWING) {
-        // the stick aims (he faces the throw), turned like the Spinner's aim
-        if (mStickDistance > 0.05f) {
+        // Z-targeting: he faces the target and the throw pitches at it (TP procIronBallMove:
+        // setShapeAngleToAtnActor, setBodyAngleXReadyAnime / getBodyAngleXAtnActor - target eye - 40 from
+        // his body, +-0x2000, eased); else the stick aims, turned like the Spinner's aim
+        fopAc_ac_c* target = checkAttentionLock() ? mpAttnActorLockOn : NULL;
+        if (target != NULL) {
+            shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
+            current.angle.y = shape_angle.y;
+            cXyz d = target->eyePos - cXyz(current.pos.x, current.pos.y + 90.0f, current.pos.z);
+            d.y -= 40.0f;
+            const s16 want = d.abs() < 1.0f ? s16(0) : cLib_minMaxLimit<s16>(d.atan2sY_XZ(), -0x2000, 0x2000);
+            cLib_addCalcAngleS(&s_ibPitch, want, 4, 0x0C00, 0x0180);
+        } else {
+            cLib_addCalcAngleS(&s_ibPitch, 0, 4, 0x0C00, 0x0180);
+        }
+        if (target == NULL && mStickDistance > 0.05f) {
             const f32 x = mDoCPd_c::getStickX3D(PAD_1);
             shape_angle.y = s16(shape_angle.y - s16(600.0f * x * std::fabs(x)));
             current.angle.y = shape_angle.y;
