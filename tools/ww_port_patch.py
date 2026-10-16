@@ -302,6 +302,12 @@ RULES = [
     # ... offered while the lantern is in his hand (no WW item: WW offers it only with one)
     (r"(checkNoUpperAnime\(\) && )mEquipItem != daPyItem_NONE_e( &&\r?\n\s+checkModeFlg\(ModeFlg_00000004\) && mStickDistance <= fVar1\))",
      r"\1(mEquipItem != daPyItem_NONE_e || zm_lantern_in_hand(this) /* [zeldamix] TP's Lantern */)\2", "lantern put away status"),
+    # Iron Boots: HD's hboots orders its pieces A (cuff: leg), B (foot), C (toe); GameCube's B was the
+    # toe, C the foot - on HD's model WW's placement scattered the pieces (user: clipping, shards)
+    (r"bootModel->setAnmMtx\(bootsJointIdx, mpCLModel->getAnmMtx\(CL_JNT_([RL])TOE_JNT_e\)\);",
+     r"bootModel->setAnmMtx(bootsJointIdx, mpCLModel->getAnmMtx(CL_JNT_\g<1>FOOT_JNT_e)); // [zeldamix] HD piece order", "HD boots piece order (B)"),
+    (r"bootModel->setAnmMtx\(bootsJointIdx\+1, mpCLModel->getAnmMtx\(CL_JNT_([RL])FOOT_JNT_e\)\);",
+     r"bootModel->setAnmMtx(bootsJointIdx+1, mpCLModel->getAnmMtx(CL_JNT_\g<1>TOE_JNT_e)); // [zeldamix] HD piece order", "HD boots piece order (C)"),
     # TP's bottles (user: TP contents and rules, WW animations and look; ww_bottle.inc)
     (r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
      r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",

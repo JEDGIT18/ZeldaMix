@@ -841,6 +841,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setOil(devItem("bottles") ? 6000 : 21600);  // with bottles: part-used, to see oil poured in
         devItemSelect(SLOT_1, "Lantern");
     }
+    // ironboots: TP's Iron Boots (its slot 3, d_item.cpp)
+    if (devItem("ironboots")) {
+        ::dComIfGs_setItem(SLOT_3, ::dItemNo_HVY_BOOTS_e);
+        devItemSelect(SLOT_3, "Iron Boots");
+    }
     // doublehookshot: TP's Double Clawshot (its slot 10, d_save.cpp)
     if (devItem("doublehookshot")) {
         ::dComIfGs_setItem(SLOT_10, ::dItemNo_W_HOOKSHOT_e);
@@ -1416,6 +1421,13 @@ bool ww_body_execute(daAlink_c* alink) {
     *alink->getSubjectEyePos() = ww_aim_camera_eye(g_body);
     alink->field_0x34e0 = g_body->eyePos;  // head center
     alink->mHeadTopPos = g_body->mHeadTopPos;
+    // his Iron Boots as TP's (user): TP's heavy switches, Goron sumo, pushers and wind read TP Link's
+    // boots flag (daPy_py_c::checkEquipHeavyBoots / getHeavyStateAndBoots)
+    if (g_body->checkEquipHeavyBoots()) {
+        alink->onNoResetFlg0(::daPy_py_c::FLG0_EQUIP_HVY_BOOTS);
+    } else {
+        alink->offNoResetFlg0(::daPy_py_c::FLG0_EQUIP_HVY_BOOTS);
+    }
     alink->mLeftHandPos = g_body->mLeftHandPos;
     alink->mRightHandPos = g_body->mRightHandPos;
     // TP's item-aim camera follows Link's aim angles (daAlink_c::getCameraAngleX/Y)
@@ -1739,6 +1751,41 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);
     if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);
     if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw()) add(b->mpEquippedShieldModel);
+    // dev: ZM_DEV_HBOOTSCULL = 0 none, 1 front, 2 back (the boots' material cull, to check their winding)
+    static const int s_bootsCull = [] {
+        const char* v = std::getenv("ZM_DEV_HBOOTSCULL");
+        return v ? std::atoi(v) : -1;
+    }();
+    if (s_bootsCull >= 0 && b->mpHbootsModels[0]) {
+        static bool s_done = false;
+        if (!s_done) {
+            s_done = true;
+            J3DModelData* d = b->mpHbootsModels[0]->getModelData();
+            for (u16 i = 0; i < d->getMaterialNum(); i++) {
+                J3DMaterial* m = d->getMaterialNodePointer(i);
+                if (m->getColorBlock()) m->getColorBlock()->setCullMode(u8(s_bootsCull == 0 ? GX_CULL_NONE : s_bootsCull == 1 ? GX_CULL_FRONT : GX_CULL_BACK));
+                if (m->getSharedDisplayListObj() != nullptr) m->makeSharedDisplayList();
+            }
+        }
+    }
+    // dev: ZM_DEV_HBOOTSMAP = "a,b,c": the right leg's cl joints for the boots' pieces A, B, C (WW
+    // setBootsModel: RLEGB, RTOE, RFOOT = 0x26,0x28,0x27; left = right - 5), to check their rig
+    static int s_bootsMap[3] = {-1, -1, -1};
+    static const bool s_readMap = [] {
+        if (const char* v = std::getenv("ZM_DEV_HBOOTSMAP")) std::sscanf(v, "%i,%i,%i", &s_bootsMap[0], &s_bootsMap[1], &s_bootsMap[2]);
+        return true;
+    }();
+    (void)s_readMap;
+    if (s_bootsMap[0] >= 0 && b->checkEquipHeavyBoots()) {
+        for (int k = 0; k < 3; k++) {
+            b->mpHbootsModels[0]->setAnmMtx(1 + k, b->mpCLModel->getAnmMtx(s_bootsMap[k]));
+            b->mpHbootsModels[1]->setAnmMtx(1 + k, b->mpCLModel->getAnmMtx(s_bootsMap[k] - 5));
+        }
+    }
+    if (b->checkEquipHeavyBoots()) {  // WW's Iron Boots (WW draw: entryDLSetLight both, placed by setBootsModel)
+        add(b->mpHbootsModels[0]);
+        add(b->mpHbootsModels[1]);
+    }
     if (b->mpEquipItemModel && !b->checkDemoSwordNoDraw(0) &&
         (!b->checkBowItem(b->mEquipItem) || !b->checkPlayerGuard()))
     {

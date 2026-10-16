@@ -4,6 +4,7 @@
 //   zm_convert model <file.bfres> <model> <out.obj>  dump a model in bind pose as OBJ
 //   zm_convert anims <file.bfres>                    list skeletal animations
 //   zm_convert params <file.bfres> <model>           a model's materials: textures, render mode, shader params
+//   zm_convert skel <file.bfres> <model>             a model's bones (index, parent, matrices, bind TRS)
 //   zm_convert convert <wwhd-game-dir> <outdir>      run the full first-launch conversion
 //   zm_convert matanims <file.bfres> [filter]        material (shader param / texture SRT) anims, sampled
 
@@ -117,6 +118,22 @@ int cmd_params(const std::string& path, const std::string& model) {
     return 0;
 }
 
+int cmd_skel(const std::string& path, const std::string& model) {
+    hd::bfres::File f(hd::read_file(path));
+    const auto m = f.model(model);
+    const auto& sk = m.skeleton;
+    std::printf("bones %zu smooth %u rigid %u euler %d\n", sk.bones.size(), sk.smoothCount, sk.rigidCount, int(sk.eulerRotation));
+    for (const auto& b : sk.bones) {
+        std::printf("%2d %-16s parent %2d smooth %2d rigid %2d T(%.2f %.2f %.2f) R(%.3f %.3f %.3f %.3f) S(%.2f %.2f %.2f)\n", b.index,
+            b.name.c_str(), b.parent, b.smoothMtx, b.rigidMtx, b.trans[0], b.trans[1], b.trans[2], b.rot[0], b.rot[1], b.rot[2], b.rot[3],
+            b.scale[0], b.scale[1], b.scale[2]);
+    }
+    for (const auto& sh : m.shapes) {
+        std::printf("shape %-12s bone %u skin %u material %u\n", sh.name.c_str(), unsigned(sh.bone), unsigned(sh.skinCount), unsigned(sh.material));
+    }
+    return 0;
+}
+
 int cmd_matanims(const std::string& path, const std::string& filter) {
     hd::bfres::File f(hd::read_file(path));
     for (int group : {4, 5}) {
@@ -157,6 +174,7 @@ int main(int argc, char** argv) {
         if (c == "model" && argc == 5) return cmd_model(argv[2], argv[3], argv[4]);
         if (c == "anims" && argc == 3) return cmd_anims(argv[2]);
         if (c == "params" && argc == 4) return cmd_params(argv[2], argv[3]);
+        if (c == "skel" && argc == 4) return cmd_skel(argv[2], argv[3]);
         if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
         if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
         if (c == "matanims" && (argc == 3 || argc == 4)) return cmd_matanims(argv[2], argc == 4 ? argv[3] : "");
