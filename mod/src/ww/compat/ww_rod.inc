@@ -36,6 +36,20 @@ fopAc_ac_c* zm_rod_actor() {
 // TP's lantern or rod in his hand (no WW item): WW's "Put away" is offered for them too
 bool zm_tp_item_in_hand(daPy_lk_c* b) { return zm_lantern_in_hand(b) || zm_rod_out(); }
 
+// TP's rod segments (TP Link's archive Alink: ROD_UKIA/B/C, 40-42 - the rod actor builds the float
+// rod from them) shaded like his HD models (user: toon-lit), once; TP's archive keeps them all game,
+// so the copies go in its heap. The line, float, hook and bait stay TP's.
+void zm_rod_toon(daPy_lk_c* b) {
+    static J3DModelData* s_done[3] = {};
+    for (int i = 0; i < 3; i++) {
+        J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 40 + i);
+        if (d == NULL || d == s_done[i]) continue;
+        const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap());
+        ::zm::dev("rod: TP rod part {} toon-shaded ({} of {} materials)", 40 + i, n, d->getMaterialNum());
+        s_done[i] = d;
+    }
+}
+
 // checkNewItemChange (port rule): TP's rod on the pressed button. -1 = not the rod. Out of deep water
 // only (TP: mWaterY - pos.y > 70 refuses it); pressed again with it in his hand, TP's rod casts.
 int zm_rod_button(daPy_lk_c* b, u8 btn) {
@@ -52,6 +66,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
     a->mItemAcKeep.clearData();
     a->current.pos = b->current.pos;
     a->shape_angle = b->shape_angle;
+    zm_rod_toon(b);
     a->setGroundFishingRodActor();  // TP: the rod actor at his hand, TP's rod hand state
     b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
     b->mReadyItemBtn = btn;

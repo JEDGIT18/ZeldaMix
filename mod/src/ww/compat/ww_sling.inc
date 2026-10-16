@@ -29,37 +29,165 @@ int zm_sling_pouch_cb(J3DJoint* joint, int timing);
 namespace {
 
 // HD Link's toon material onto one of TP's: the same light channels, ramp lookup and TEV stages
-// (converter j3d.cpp describe() MatKind::Toon), TP's own texture as the albedo
-void zm_sling_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo) {
+// (converter j3d.cpp describe() MatKind::Toon), TP's own texture as the albedo. TP materials loaded
+// with room for only 2 TEV stages (TP's usual flags: the rod) get a 2-stage form of it - TP's own
+// first stage (its colour), then times a ramp with the shadow level baked in (bakedTexNo). false = left as TP's.
+bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 bakedTexNo) {
     J3DTevBlock* tev = m->getTevBlock();
     J3DTevBlock* rtev = ref->getTevBlock();
     const u16 albedo = tev->getTexNo(0);
-    if (albedo == 0xFFFF) return;  // untextured: left as TP draws it
+    if (albedo == 0xFFFF) return false;  // untextured: left as TP draws it
+    const u32 tevType = tev->getType(), cbType = m->getColorBlock()->getType(), tgType = m->getTexGenBlock()->getType();
+    const bool full = tevType == 'TVB4' || tevType == 'TV16';
+    if (!(full || tevType == 'TVB2') || cbType != 'CLON' || tgType == 'TGNL') {
+        ::zm::dev("toon: material left as TP's (blocks tev {:#x} colour {:#x} texgen {:#x})", tevType, cbType, tgType);
+        return false;
+    }
     J3DColorBlock* cb = m->getColorBlock();
     J3DColorBlock* rcb = ref->getColorBlock();
+    // channel 0 stays TP's own (its material colour source - vertex colours on the rod - and TP's
+    // lights); channel 1 is HD's: only his toon light, for the ramp lookup
     cb->setColorChanNum(rcb->getColorChanNum());
-    for (u32 i = 0; i < 4; i++) {
+    for (u32 i = 2; i < 4; i++) {
         if (J3DColorChan* c = rcb->getColorChan(i)) cb->setColorChan(i, *c);
+    }
+    cb->setLight(1, zm_toon_light());  // HD Link's toon light (updated as his body draws)
+    // light 1 (TP's background lamp - warm here, it tinted the rod orange) is his toon light now:
+    // out of channel 0, as on his body (HD chan0 light mask 0xFD)
+    if (J3DColorChan* c0 = cb->getColorChan(0)) {
+        J3DColorChan c = *c0;
+        c.setLightMask(c.getLightMask() & ~0x02);
+        cb->setColorChan(0, c);
     }
     J3DTexGenBlock* tg = m->getTexGenBlock();
     J3DTexGenBlock* rtg = ref->getTexGenBlock();
+    // coordinate 0 stays TP's (its UVs may go through a texture matrix: the rod's do - HD's identity
+    // one sampled the rod's black bands); coordinate 1 is HD's light lookup (SRTG) into the ramp
     tg->setTexGenNum(rtg->getTexGenNum());
-    for (u32 i = 0; i < rtg->getTexGenNum(); i++) tg->setTexCoord(i, rtg->getTexCoord(i));
-    const u8 stages = rtev->getTevStageNum();
-    tev->setTevStageNum(stages);
-    for (u32 i = 0; i < stages; i++) {
-        tev->setTevStage(i, rtev->getTevStage(i));
-        tev->setTevOrder(i, rtev->getTevOrder(i));
-        tev->setTevKColorSel(i, rtev->getTevKColorSel(i));
-        tev->setTevKAlphaSel(i, rtev->getTevKAlphaSel(i));
+    for (u32 i = 1; i < rtg->getTexGenNum(); i++) tg->setTexCoord(i, rtg->getTexCoord(i));
+    if (full) {
+        const u8 stages = rtev->getTevStageNum();
+        tev->setTevStageNum(stages);
+        for (u32 i = 0; i < stages; i++) {
+            tev->setTevStage(i, rtev->getTevStage(i));
+            tev->setTevOrder(i, rtev->getTevOrder(i));
+            tev->setTevKColorSel(i, rtev->getTevKColorSel(i));
+            tev->setTevKAlphaSel(i, rtev->getTevKAlphaSel(i));
+        }
+        for (u32 i = 0; i < 4; i++) {
+            tev->setTevKColor(i, rtev->getTevKColor(i));
+            tev->setTevSwapModeTable(i, rtev->getTevSwapModeTable(i));
+        }
+        tev->setTexNo(0, albedo);
+        tev->setTexNo(1, rampTexNo);
+    } else {
+        // stage 0 stays TP's own (its texture, tint and light: the rod's colour); stage 1 times the
+        // baked ramp (looked up from his toon light, SRTG): the toon band
+        J3DTevStage s1 = *tev->getTevStage(0);
+        s1.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
+        s1.setTevColorCD(0x8 /* TEXC */, 0xF /* ZERO */);
+        s1.setTevColorOp(0, 0, 0, 1, 0);
+        s1.setAlphaABCD(7, 7, 7, 0 /* APREV */);
+        s1.setTevAlphaOp(0, 0, 0, 1, 0);
+        s1.setTexSel(0);
+        s1.setRasSel(0);
+        J3DTevOrder o1 = *rtev->getTevOrder(0);  // coord 1 (SRTG), map 1
+        tev->setTevStageNum(2);
+        tev->setTevStage(1, s1);
+        tev->setTevOrder(1, o1);
+        tev->setTexNo(1, bakedTexNo);
     }
-    for (u32 i = 0; i < 4; i++) {
-        tev->setTevKColor(i, rtev->getTevKColor(i));
-        tev->setTevSwapModeTable(i, rtev->getTevSwapModeTable(i));
+    // its display list rebuilt - in a new one of the new size (TP's archive models already have one,
+    // sized for TP's smaller material; single-buffered as TP's loader makes them). The list embeds
+    // texture loads from j3dSys's texture table: the caller sets it to this model's (TP's
+    // J3DModelData::makeSharedDL does) - without it the rod drew another model's textures, black.
+    if (m->getSharedDisplayListObj() != nullptr) {
+        m->mSharedDLObj = nullptr;
+        m->newSingleSharedDisplayList(m->countDLSize());
+        m->makeSharedDisplayList();
     }
-    tev->setTexNo(0, albedo);
-    tev->setTexNo(1, rampTexNo);
-    if (m->getSharedDisplayListObj() != nullptr) m->makeSharedDisplayList();
+    return true;
+}
+
+// J3DTexture keeps each palette's address in a private table (mpTlutDataPtr, PC only) with no getter:
+// read through a layout twin (J3DTexture.h: num, pad, res, tlut objs, tex objs, img ptrs, tlut ptrs)
+const u8* zm_tex_tlut_ptr(const J3DTexture* tex, u16 i) {
+    struct Twin {
+        void* vtbl;
+        u16 num, pad;
+        ResTIMG* res;
+        void* tlutObj;
+        void* texObj;
+        u8** img;
+        u8** tlut;
+    };
+    const Twin* t = reinterpret_cast<const Twin*>(tex);
+    return t->img[i] == tex->getImgDataPtr(i) ? t->tlut[i] : nullptr;
+}
+
+// A TP model shaded as his HD models: HD Link's toon recipe from one of his body's toon materials
+// (four stages, the second texture coordinate looked up from the light - SRTG - in the toon ramp),
+// the ramp added to its textures. Copies and new blocks come from heap (it must live as long as the
+// model data). Returns the materials converted.
+int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap) {
+    J3DModelData* cl = b->mpCLModel->getModelData();
+    J3DMaterial* ref = nullptr;
+    for (u16 i = 0; i < cl->getMaterialNum() && ref == nullptr; i++) {
+        J3DMaterial* m = cl->getMaterialNodePointer(i);
+        J3DTexCoord* c1 = m->getTexGenBlock()->getTexCoord(1);
+        if (m->getTevBlock()->getTevStageNum() == 4 && m->getTexGenBlock()->getTexGenNum() == 2 && c1 &&
+            c1->getTexGenType() == GX_TG_SRTG) {
+            ref = m;
+        }
+    }
+    J3DTexture* tex = data->getTexture();
+    if (ref == nullptr || tex == nullptr) return 0;
+    JKRHeap* old = mDoExt_setCurrentHeap(heap);
+    // the ramp's header and texels copied next to TP's textures (cl's data can be reloaded)
+    const ResTIMG* src = cl->getTexture()->getResTIMG(ref->getTevBlock()->getTexNo(1));
+    const u32 size = u32(src->width) * u32(src->height);  // I8
+    u8* copy = (u8*)heap->alloc(0x20 + size, 0x20);
+    std::memcpy(copy, src, sizeof(ResTIMG));
+    std::memcpy(copy + 0x20, cl->getTexture()->getImgDataPtr(ref->getTevBlock()->getTexNo(1)), size);
+    ResTIMG* ramp = (ResTIMG*)copy;
+    ramp->imageOffset = 0x20;
+    // the same ramp with the shadow band's level baked in (2-stage form): K1 + (1 - K1) * ramp
+    u8* baked = (u8*)heap->alloc(0x20 + size, 0x20);
+    std::memcpy(baked, copy, 0x20 + size);
+    {
+        const J3DGXColor* k1 = ref->getTevBlock()->getTevKColor(1);
+        const u32 lo = k1 ? k1->r : 140;
+        for (u32 i = 0; i < size; i++) baked[0x20 + i] = u8(lo + (255 - lo) * baked[0x20 + i] / 255);
+    }
+    // TP's textures copied the same way: on PC the texels live apart from their headers
+    // (J3DTexture getImgDataPtr), and a rebuilt table finds them at header + imageOffset
+    const u16 n = tex->getNum();
+    ResTIMG** olds = new ResTIMG*[n];
+    for (u16 i = 0; i < n; i++) {
+        const ResTIMG* t = tex->getResTIMG(i);
+        const u32 bytes = GXGetTexBufferSize(t->width, t->height, t->format, t->mipmapEnabled ? GX_TRUE : GX_FALSE,
+            t->mipmapEnabled ? t->mipmapCount : 0);
+        // palette textures (C4/C8: the TP rod) bring their palette, which also lives apart on PC
+        const u32 pal = t->indexTexture ? (u32(t->numColors) * 2 + 0x1F) & ~0x1Fu : 0u;
+        u8* c = (u8*)heap->alloc(0x20 + bytes + pal, 0x20);
+        std::memcpy(c, t, sizeof(ResTIMG));
+        std::memcpy(c + 0x20, tex->getImgDataPtr(i), bytes);
+        olds[i] = (ResTIMG*)c;
+        olds[i]->imageOffset = 0x20;
+        if (pal && zm_tex_tlut_ptr(tex, i) != nullptr) {
+            std::memcpy(c + 0x20 + bytes, zm_tex_tlut_ptr(tex, i), u32(t->numColors) * 2);
+            olds[i]->paletteOffset = s32(0x20 + bytes);
+        }
+    }
+    tex->entryNum(n + 2);
+    for (u16 i = 0; i < n; i++) tex->setResTIMG(i, *olds[i]);
+    tex->setResTIMG(n, *ramp);
+    tex->setResTIMG(n + 1, *(ResTIMG*)baked);
+    int done = 0;
+    j3dSys.setTexture(tex);  // material display lists load this model's textures (makeSharedDL)
+    for (u16 i = 0; i < data->getMaterialNum(); i++) done += zm_toon_material(data->getMaterialNodePointer(i), ref, n, n + 1) ? 1 : 0;
+    mDoExt_setCurrentHeap(old);
+    return done;
 }
 
 // TP's band animations also turn the slingshot itself (joint 0) to suit TP Link's hand while he
@@ -138,50 +266,8 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
         }
     }
     if (data != nullptr) {
-        // HD Link's toon recipe from one of his body's toon materials: four stages, the second texture
-        // coordinate looked up from the light (SRTG) in the toon ramp
-        J3DModelData* cl = b->mpCLModel->getModelData();
-        J3DMaterial* ref = nullptr;
-        for (u16 i = 0; i < cl->getMaterialNum() && ref == nullptr; i++) {
-            J3DMaterial* m = cl->getMaterialNodePointer(i);
-            J3DTexCoord* c1 = m->getTexGenBlock()->getTexCoord(1);
-            if (m->getTevBlock()->getTevStageNum() == 4 && m->getTexGenBlock()->getTexGenNum() == 2 && c1 &&
-                c1->getTexGenType() == GX_TG_SRTG) {
-                ref = m;
-            }
-        }
-        J3DTexture* tex = data->getTexture();
-        if (ref != nullptr && tex != nullptr) {
-            // the ramp's header and texels copied next to TP's textures (cl's data can be reloaded)
-            const ResTIMG* src = cl->getTexture()->getResTIMG(ref->getTevBlock()->getTexNo(1));
-            const u32 size = u32(src->width) * u32(src->height);  // I8
-            u8* copy = (u8*)heap->alloc(0x20 + size, 0x20);
-            std::memcpy(copy, src, sizeof(ResTIMG));
-            std::memcpy(copy + 0x20, cl->getTexture()->getImgDataPtr(ref->getTevBlock()->getTexNo(1)), size);
-            ResTIMG* ramp = (ResTIMG*)copy;
-            ramp->imageOffset = 0x20;
-            // TP's textures copied the same way: on PC the texels live apart from their headers
-            // (J3DTexture getImgDataPtr), and a rebuilt table finds them at header + imageOffset
-            const u16 n = tex->getNum();
-            ResTIMG** olds = new ResTIMG*[n];
-            for (u16 i = 0; i < n; i++) {
-                const ResTIMG* t = tex->getResTIMG(i);
-                const u32 bytes = GXGetTexBufferSize(t->width, t->height, t->format, t->mipmapEnabled ? GX_TRUE : GX_FALSE,
-                    t->mipmapEnabled ? t->mipmapCount : 0);
-                u8* c = (u8*)heap->alloc(0x20 + bytes, 0x20);
-                std::memcpy(c, t, sizeof(ResTIMG));
-                std::memcpy(c + 0x20, tex->getImgDataPtr(i), bytes);
-                olds[i] = (ResTIMG*)c;
-                olds[i]->imageOffset = 0x20;
-            }
-            tex->entryNum(n + 1);
-            for (u16 i = 0; i < n; i++) tex->setResTIMG(i, *olds[i]);
-            tex->setResTIMG(n, *ramp);
-            for (u16 i = 0; i < data->getMaterialNum(); i++) zm_sling_toon_material(data->getMaterialNodePointer(i), ref, n);
-            ::zm::dev("slingshot: TP model, {} materials toon-shaded, {} joints", data->getMaterialNum(), data->getJointNum());
-        } else {
-            ::zm::dev("slingshot: no toon material found on his body: TP's shading");
-        }
+        const int n = zm_toon_model_data(b, data, heap);
+        ::zm::dev("slingshot: TP model, {} of {} materials toon-shaded, {} joints", n, data->getMaterialNum(), data->getJointNum());
     }
     mDoExt_setCurrentHeap(old);
     s_slingData = data;

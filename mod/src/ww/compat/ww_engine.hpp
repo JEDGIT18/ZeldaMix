@@ -128,6 +128,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start);  // at his CrrPos: on the s
 void zm_magne_concat(daPy_lk_c* b);              // setWorldMatrix: his model on the surface
 void zm_magne_pull(daPy_lk_c* b);                // before his execute: an electromagnet's pull
 void zm_bottle_insect_draw(daPy_lk_c* b);        // TP's larva / worm in his bottle
+J3DLightObj* zm_toon_light();                    // HD Link's toon light (ww_body.inc): TP models shaded like him
 // TP's Slingshot as his bow (ww_sling.inc)
 bool zm_sling_on(daPy_lk_c* b);                  // the slingshot is in his hand
 BOOL zm_sling_set_model(daPy_lk_c* b);           // setBowModel: TP's slingshot model instead

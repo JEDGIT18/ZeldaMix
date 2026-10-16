@@ -1939,3 +1939,6 @@ void ww_body_destroy() {
 }
 
 }  // namespace zm
+
+// HD Link's toon light for TP models shaded like him (ww_sling.inc zm_toon_model_data)
+J3DLightObj* ww::zm_toon_light() { return const_cast<J3DLightObj*>(::zm::g_hdLink.toon_light()); }
