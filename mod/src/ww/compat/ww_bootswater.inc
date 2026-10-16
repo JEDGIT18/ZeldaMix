@@ -48,6 +48,8 @@ void zm_oxygen_frame(bool under) {
 }
 }  // namespace
 
+void zm_lava_check(daPy_lk_c* b);  // below
+
 bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && b->checkEquipHeavyBoots(); }
 
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the bottom (TP)
@@ -81,6 +83,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
 void zm_boots_water_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
+    zm_lava_check(b);
     bool heavy = b->checkEquipHeavyBoots();
     const bool deep = zm_deep_water(b);
     static int s_trace = 0;  // dev: the water around him, once a second
@@ -140,6 +143,20 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         a->offNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
         a->onNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
     }
+}
+
+// TP's lava (Goron Mines): water polygons whose material is lava (GetPolyAtt0 6) or which carry the
+// void flag (dKy_pol_argument 0x80). WW knows only water and swam in it (user: lava doesn't work); TP
+// Link burns and is put back on land (daAlink checkSwimAction... procCoLavaReturn / startRestartRoom):
+// handed to TP's code, which does that, and he comes back after (as a void out)
+void zm_lava_check(daPy_lk_c* b) {
+    if (!b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr)) return;
+    if (b->mWaterY < b->current.pos.y - 1.0f) return;  // the surface below his feet: not in it yet
+    const int att0 = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcch.m_wtr);
+    const bool voidFlag = (::dKy_pol_argument_get(&b->mAcch.m_wtr) & 0x80) != 0;
+    if (att0 != 6 && !voidFlag) return;
+    ::zm::dev("lava: into it (material {}, void {}) - TP's lava", att0, int(voidFlag));
+    ::zm::ww_request_handoff(att0 == 6 ? "lava" : "void out");
 }
 
 // TP's death when out of air (daAlink_c::checkDeadHP: meter shown and empty) - hooks.cpp hands off

@@ -1225,7 +1225,7 @@ bool ww_body_execute(daAlink_c* alink) {
             ::zm::dev("lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})", g_body->current.pos.x,
                 g_body->current.pos.y, g_body->current.pos.z, g_body->old.pos.x, g_body->old.pos.z, alink->current.pos.x, alink->current.pos.z);
         }
-        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved != g_owner && s_frames > 30) {
+        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved == fpcM_ERROR_PROCESS_ID_e && s_frames > 30) {  // once a launch (a respawn after lava/void kept dropping him back)
             s_moved = g_owner;
             cXyz p;
             f32 yaw = -1.0f;
