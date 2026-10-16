@@ -30,6 +30,7 @@ J3DModel* ww_body_model();
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max);
 void ww_body_draw_effects();
+void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_lab_setup(daAlink_c* alink);
@@ -242,6 +243,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
             g_hdLink.draw_model(link, model, false, true, sleeves);  // first-person bow: his sleeves only (HD)
         }
         for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
+        ww_lantern_draw(link);
         if (s_envDev != 3) ww_body_draw_effects();  // 2: unlit, 3: no effects
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tDraw).count();
         if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);

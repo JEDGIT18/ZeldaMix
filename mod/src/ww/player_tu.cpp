@@ -50,6 +50,7 @@ void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #undef l_at_cps_src
 #include "ww/compat/ww_grab.inc"  // his grab / carry of TP actors (TP's force grab: hookshot catch)
 #include "ww/compat/ww_bomb.inc"  // his bombs: TP's bomb actors, WW handling and look
+#include "ww/compat/ww_lantern.inc"  // TP's Lantern (TP Link's state, WW handling)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

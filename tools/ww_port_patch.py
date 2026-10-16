@@ -286,6 +286,22 @@ RULES = [
      r"\1\2    /* 0xDF */ {&daPy_lk_c::procZmBombPut,            ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] sets a TP bombling down\2", "bombling put proc entry"),
     (r"(    BOOL procZmRoofHang\(\);)(\r?\n)(?!\s+BOOL procZmBombPut_init)",
      r"\1\2    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (ww_bomb.inc)\2    BOOL procZmBombPut();\2", "bombling put decls"),
+    # TP's Lantern swing (user: WW's bottle side swing; ww_lantern.inc procZmLanternSwing).
+    (r"(        daPyProc_ZM_BOMB_PUT_e = 0xDF, // \[zeldamix\] sets a TP bombling down)(\r?\n)(?!\s+daPyProc_ZM_LANTERN_SWING_e)",
+     r"\1\2        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // [zeldamix] TP lantern swing\2", "lantern swing proc id"),
+    (r"(    /\* 0xDF \*/ \{&daPy_lk_c::procZmBombPut,[^\r\n]*)(\r?\n)(?!\s+/\* 0xE0)",
+     r"\1\2    /* 0xE0 */ {&daPy_lk_c::procZmLanternSwing,       ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP lantern swing\2", "lantern swing proc entry"),
+    (r"(    BOOL procZmBombPut\(\);)(\r?\n)(?!\s+BOOL procZmLanternSwing_init)",
+     r"\1\2    BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (ww_lantern.inc)\2    BOOL procZmLanternSwing();\2", "lantern swing decls"),
+    # TP's Lantern on X/Y (no WW item): taken out / swung (ww_lantern.inc zm_lantern_button)
+    (r"(BOOL daPy_lk_c::checkNewItemChange\(u8 i_itemBtn\) \{)(\r?\n)(?!\s+if \(int zl)",
+     r"\1\2    if (int zl = zm_lantern_button(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern\2", "lantern button"),
+    # A "Put away": TP puts the lantern out first (ww_lantern.inc zm_lantern_put_away)
+    (r"(if \(dComIfGp_getDoStatus\(\) == dActStts_PUT_AWAY_e\) \{\r?\n\s+)setAnimeUnequip\(\);",
+     r"\1zm_lantern_put_away(this); // [zeldamix] TP's Lantern first", "lantern put away"),
+    # ... offered while the lantern is in his hand (no WW item: WW offers it only with one)
+    (r"(checkNoUpperAnime\(\) && )mEquipItem != daPyItem_NONE_e( &&\r?\n\s+checkModeFlg\(ModeFlg_00000004\) && mStickDistance <= fVar1\))",
+     r"\1(mEquipItem != daPyItem_NONE_e || zm_lantern_in_hand(this) /* [zeldamix] TP's Lantern */)\2", "lantern put away status"),
     # TP's boomerang flies on through where its current target was when the gale caught it (ww_actors.inc
     # zm_boomerang_hold_aim; TP d_a_boomerang.cpp moveLineCallback: 10 frames to its eyePos).
     (r"(    \} else \{\r?\n)(        for \(int i = mCurLockIdx; i < mLockCnt; i\+\+\) \{\r?\n            if \(mLockActors\[i\] != NULL\) \{\r?\n                mTargetPos = mLockActors\[i\]->eyePos;)",

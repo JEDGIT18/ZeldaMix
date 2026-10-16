@@ -821,6 +821,13 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setItem(SLOT_9, ::dItemNo_HOOKSHOT_e);
         devItemSelect(SLOT_9, "Clawshot");
     }
+    // lantern: TP's Lantern (its slot 1, d_save.cpp) with a full tank (TP's 21600)
+    if (devItem("lantern")) {
+        ::dComIfGs_setItem(SLOT_1, ::dItemNo_KANTERA_e);
+        ::dComIfGs_setMaxOil(21600);
+        ::dComIfGs_setOil(21600);
+        devItemSelect(SLOT_1, "Lantern");
+    }
     // doublehookshot: TP's Double Clawshot (its slot 10, d_save.cpp)
     if (devItem("doublehookshot")) {
         ::dComIfGs_setItem(SLOT_10, ::dItemNo_W_HOOKSHOT_e);
@@ -1003,6 +1010,19 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
             const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos, room, &ang, nullptr, -1);
             ::zm::dev("lab: bomb gallery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", kObjs[i].what, int(id), pos.x,
                 pos.y, pos.z);
+        }
+    }
+    // ZM_DEV_TORCH=1: two unlit TP torches 300 ahead, left and right, for the lantern (Obj_fw, switch
+    // type 0: lit by a lantern swing's fire, which sets its switch 0x7E / 0x7F)
+    if (const char* tv = std::getenv("ZM_DEV_TORCH"); tv && *tv == '1') {
+        const int room = fopAcM_GetRoomNo(link);
+        for (int i = 0; i < 2; i++) {
+            const s16 yaw = s16(link->shape_angle.y + (i == 0 ? 0x1000 : -0x1000));
+            cXyz pos(link->current.pos.x + 300.0f * cM_ssin(yaw), link->current.pos.y,
+                link->current.pos.z + 300.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_Lv1Cdl00_e, 0xFFFF007E + i, &pos, room, &ang, nullptr, -1);
+            ::zm::dev("lab: torch spawned (proc id {}) switch {:#x} on {}", int(id), 0x7E + i, int(::dComIfGs_isSwitch(0x7E + i, room)));
         }
     }
     // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with ZM_DEV_ITEM=hookshot): two
@@ -1207,6 +1227,7 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
+    ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
     {  // dev: his water state (swimming)
         static int s_wtr = -1;
         const int wtr = int(g_body->mAcch.ChkWaterHit()) | (int(g_body->mAcch.ChkWaterIn()) << 1) |
@@ -1448,6 +1469,17 @@ void ww_draw_hd_item(J3DModel* model) {
 bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
 
 cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
+
+// TP's Lantern (ww_lantern.inc keeps its TP state on TP Link): drawn as TP Link's draw does (modelDraw:
+// TP's lighting from his tevStr, which his body's draw just set; mirror entry), first person too
+// (TP: no-draw flag = material/diff only)
+void ww_lantern_draw(daAlink_c* link) {
+    if (link->mpKanteraModel == nullptr || !link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) return;
+    const int noDraw = (g_body && g_body->checkPlayerNoDraw()) ? 1 : 0;
+    link->modelDraw(link->mpKanteraModel, noDraw);
+    link->preKandelaarDraw();
+    link->modelDraw(link->mpKanteraGlowModel, noDraw);
+}
 
 void ww_body_draw_effects() {
     ww::zm_actors_draw();  // his hookshot (no TP process draws it)

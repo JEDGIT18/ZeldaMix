@@ -2211,7 +2211,7 @@ void daPy_lk_c::setDoStatusBasic() {
                     dComIfGp_setDoStatus(dActStts_ATTACK_e);
                 }
             }
-        } else if (checkNoUpperAnime() && mEquipItem != daPyItem_NONE_e &&
+        } else if (checkNoUpperAnime() && (mEquipItem != daPyItem_NONE_e || zm_lantern_in_hand(this) /* [zeldamix] TP's Lantern */) &&
                    checkModeFlg(ModeFlg_00000004) && mStickDistance <= fVar1)
         {
             if (mEquipItem == daPyItem_BOKO_e) {
@@ -3781,6 +3781,7 @@ BOOL daPy_lk_c::changeDragonShield(int param_1) {
 
 /* 8010CD34-8010CFB4       .text checkNewItemChange__9daPy_lk_cFUc */
 BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
+    if (int zl = zm_lantern_button(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {
@@ -3865,7 +3866,7 @@ BOOL daPy_lk_c::checkItemChangeFromButton() {
                 }
             } else if (doTrigger()) {
                 if (dComIfGp_getDoStatus() == dActStts_PUT_AWAY_e) {
-                    setAnimeUnequip();
+                    zm_lantern_put_away(this); // [zeldamix] TP's Lantern first
                 }
             }
         } else {
@@ -3880,12 +3881,12 @@ BOOL daPy_lk_c::checkItemChangeFromButton() {
                     return procBottleOpen_init(dItemNo_FAIRY_BOTTLE_e);
                 } else if (doTrigger()) {
                     if (dComIfGp_getDoStatus() == dActStts_PUT_AWAY_e) {
-                        setAnimeUnequip();
+                        zm_lantern_put_away(this); // [zeldamix] TP's Lantern first
                     }
                 }
             } else if (doTrigger()) {
                 if (dComIfGp_getDoStatus() == dActStts_PUT_AWAY_e) {
-                    setAnimeUnequip();
+                    zm_lantern_put_away(this); // [zeldamix] TP's Lantern first
                 }
             }
         }

@@ -444,6 +444,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xDD */ {&daPy_lk_c::procZmHookshotRoof,       ModeFlg_MIDAIR | ModeFlg_HOOKSHOT}, // [zeldamix] hookshot ceiling hang
     /* 0xDE */ {&daPy_lk_c::procZmRoofHang,           ModeFlg_MIDAIR}, // [zeldamix] TP monkey bars
     /* 0xDF */ {&daPy_lk_c::procZmBombPut,            ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] sets a TP bombling down
+    /* 0xE0 */ {&daPy_lk_c::procZmLanternSwing,       ModeFlg_00000001 | ModeFlg_00000400}, // [zeldamix] TP lantern swing
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

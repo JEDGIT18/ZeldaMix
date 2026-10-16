@@ -634,6 +634,7 @@ public:
         daPyProc_ZM_HOOKSHOT_ROOF_e = 0xDD, // [zeldamix] hookshot ceiling hang
         daPyProc_ZM_ROOF_HANG_e = 0xDE, // [zeldamix] TP monkey bars
         daPyProc_ZM_BOMB_PUT_e = 0xDF, // [zeldamix] sets a TP bombling down
+        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // [zeldamix] TP lantern swing
     };
 
     enum daPy_ANM {
@@ -1663,6 +1664,8 @@ public:
     BOOL procZmRoofHang();
     BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (ww_bomb.inc)
     BOOL procZmBombPut();
+    BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (ww_lantern.inc)
+    BOOL procZmLanternSwing();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

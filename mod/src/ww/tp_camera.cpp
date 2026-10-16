@@ -38,6 +38,19 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
     } else {
         ww_lockon_camera(cam);  // Z-targeting: Wind Waker's GameCube lock-on camera
     }
+    // dev: ZM_DEV_CAMFOVY = "fovy[,down]": a narrow field of view for close looks at him (item
+    // placement), the view lowered by `down`
+    static f32 s_devFovy = 0.0f, s_devDown = 0.0f;
+    static const bool s_devRead = [] {
+        if (const char* v = std::getenv("ZM_DEV_CAMFOVY")) std::sscanf(v, "%f,%f", &s_devFovy, &s_devDown);
+        return true;
+    }();
+    (void)s_devRead;
+    if (s_devFovy > 0.0f) {
+        cam->mFovy = s_devFovy;
+        cam->mEye.y -= s_devDown;
+        cam->mCenter.y -= s_devDown;
+    }
 }
 
 // His first-person bow view clips what is closer than 16 to the eye (TP's own subjective views

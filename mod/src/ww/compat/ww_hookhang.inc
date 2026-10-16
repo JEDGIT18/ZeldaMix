@@ -673,6 +673,7 @@ bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook) {
 
 // Both hands grip a hookshot; the aiming hand takes WW's aiming grip (D)
 void zm_double_hands(daPy_lk_c* b, u8* lHand, u8* rHand) {
+    if (zm_lantern_in_hand(b)) *lHand = HANDS_JNT_CL_LHANDC_e;  // TP's Lantern: its handle in his grip
     if (!zm_hook_double(b)) return;
     const bool aiming = b->checkHookshotReadyAnime();
     if (g_zmHookRight) {
