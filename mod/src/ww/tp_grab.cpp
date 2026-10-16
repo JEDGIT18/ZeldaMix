@@ -10,8 +10,10 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_e_mm_mt.h"
+#include "d/d_attention.h"
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setForceGrab", BOOL(daAlink_c*, fopAc_ac_c*, BOOL, BOOL), AlinkSetForceGrab);
+DEFINE_HOOK(&dAttCatch_c::request, AttCatchRequest);
 
 namespace zm {
 bool ww_link_active();                                                   // hooks.cpp
@@ -53,9 +55,33 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
+// What his empty bottle and lantern can catch (dAttCatch_c::request: an actor offers itself when it is
+// within reach of Link's attention point - for an oil pot only 50 above or below it). TP's catch
+// reaches are set from TP Link's standing attention point, 150 above his feet (setAttentionPos);
+// WW Link's is WW's, 92.5 up, and TP's oil pot (its point 150 up) was out of his reach. While he
+// is active the requests measure from TP Link's standing point.
+int on_att_catch_request(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz, f32 up, f32 down, s16 angle, int prio) {
+    fopAc_ac_c* player = dComIfGp_getPlayer(0);
+    if (!ww_link_active() || player == nullptr) return AttCatchRequest::g_orig(self, req, item, horiz, up, down, angle, prio);
+    const cXyz keep = player->attention_info.position;
+    player->attention_info.position.y = player->current.pos.y + 150.0f;
+    const int r = AttCatchRequest::g_orig(self, req, item, horiz, up, down, angle, prio);
+    player->attention_info.position = keep;
+    return r;
+}
+
+void on_att_catch_request_hook(ModContext*, void* args, void* retval, void*) {
+    const int r = on_att_catch_request(mods::arg<dAttCatch_c*>(args, 0), mods::arg<fopAc_ac_c*>(args, 1), mods::arg<u8>(args, 2),
+        mods::arg<f32>(args, 3), mods::arg<f32>(args, 4), mods::arg<f32>(args, 5), mods::arg<s16>(args, 6), mods::arg<int>(args, 7));
+    if (retval) *static_cast<int*>(retval) = r;
+}
+
 ModResult install_grab_hooks(ModError* error) {
     if (mods::hook::replace<AlinkSetForceGrab>(on_set_force_grab) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::setForceGrab");
+    }
+    if (mods::hook::replace<AttCatchRequest>(on_att_catch_request_hook) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook dAttCatch_c::request");
     }
     return MOD_OK;
 }

@@ -1033,6 +1033,14 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_Yousei_e, 0xFF, &pos, fopAcM_GetRoomNo(link), nullptr, nullptr, -1);
         ::zm::dev("lab: fairy spawned (proc id {})", int(id));
     }
+    // ZM_DEV_OILPOT=1: TP's oil pot (Coro's, Obj_Oiltubo: it asks to be caught as lantern oil) 200 ahead
+    if (const char* ov = std::getenv("ZM_DEV_OILPOT"); ov && *ov == '1') {
+        cXyz pos(link->current.pos.x + 200.0f * cM_ssin(link->shape_angle.y), link->current.pos.y,
+            link->current.pos.z + 200.0f * cM_scos(link->shape_angle.y));
+        csXyz ang(0, s16(link->shape_angle.y + 0x8000), 0);
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_OBJ_OILTUBO_e, 0, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+        ::zm::dev("lab: oil pot spawned (proc id {})", int(id));
+    }
     // ZM_DEV_TORCH=1: two unlit TP torches 300 ahead, left and right, for the lantern (Obj_fw, switch
     // type 0: lit by a lantern swing's fire, which sets its switch 0x7E / 0x7F)
     if (const char* tv = std::getenv("ZM_DEV_TORCH"); tv && *tv == '1') {
