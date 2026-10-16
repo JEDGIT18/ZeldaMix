@@ -560,6 +560,14 @@ RULES = [
     (r"(    BOOL procZmIronBall\(\);)(\r?\n)(?!\s+BOOL procZmCrodSubject_init)",
      r"\1\2    BOOL procZmCrodSubject_init(); // [zeldamix] TP Dominion Rod (ww_crod.inc)\2    BOOL procZmCrodSubject();\2    BOOL procZmCrodMove_init();\2    BOOL procZmCrodMove();\2",
      "crod decls"),
+    # TP's Dominion Rod swing while it controls a statue (ww_crod.inc)
+    (r"(        daPyProc_ZM_CROD_MOVE_e = 0xEB, // \[zeldamix\] TP Dominion Rod aim, Z-locked)(\r?\n)(?!\s+daPyProc_ZM_CROD_SWING_e)",
+     r"\1\2        daPyProc_ZM_CROD_SWING_e = 0xEC, // [zeldamix] TP Dominion Rod swing (statue strikes)\2", "crod swing id"),
+    (r"(    /\* 0xEB \*/ \{&daPy_lk_c::procZmCrodMove,[^\r\n]*)(\r?\n)(?!\s+/\* 0xEC)",
+     r"\1\2    /* 0xEC */ {&daPy_lk_c::procZmCrodSwing,          ModeFlg_00000001 | ModeFlg_00000004 | ModeFlg_00000400}, // [zeldamix] TP Dominion Rod swing\2",
+     "crod swing entry"),
+    (r"(    BOOL procZmCrodMove\(\);)(\r?\n)(?!\s+BOOL procZmCrodSwing_init)",
+     r"\1\2    BOOL procZmCrodSwing_init(); // [zeldamix] TP Dominion Rod swing\2    BOOL procZmCrodSwing();\2", "crod swing decls"),
     # WW's boomerang ready pose with TP's Dominion Rod out: its aim procs, not the boomerang's
     (r"return procBoomerangMove_init\(\);(?! // \[zeldamix\])",
      "return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod", "crod aim move"),

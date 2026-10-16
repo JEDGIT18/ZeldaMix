@@ -38,6 +38,10 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) return FALSE;
     if (zm_crod_out()) {
+        // pressed while it controls a statue: the swing (TP checkNextAction: procCopyRodSwingInit)
+        if (a->getCopyRodControllActor() != NULL) {
+            return b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SWING_e ? FALSE : b->procZmCrodSwing_init();
+        }
         // pressed with the ball on the baton: aim it (WW's boomerang aim; TP setCopyRodReadyAnime's sound)
         if (a->mItemAcKeep.getActor() == NULL) return FALSE;
         a->seStartSwordCut(a->checkCopyRodTopUse() ? ::Z2SE_AL_COPYROD_READY : ::Z2SE_AL_COPYROD_READY_OFF);
@@ -97,6 +101,25 @@ void zm_crod_frame(daPy_lk_c* b) {
         s_crodBaton->calc();
     }
     zm_crod_place(b, a);
+    // the statue copies TP Link's speed and its animation's own movement (daCstatue_c::setAnime): his
+    a->speed = b->speed;
+    a->field_0x3464 = 0.0f;
+    a->field_0x3468 = 0.0f;
+    static fopAc_ac_c* s_ctrl = nullptr;
+    fopAc_ac_c* ctrl = a->getCopyRodControllActor();
+    if (ctrl != s_ctrl) {
+        ::zm::dev("dominion rod: {} (actor {:#x})", ctrl ? "controlling" : "control ended", ctrl ? int(fopAcM_GetName(ctrl)) : -1);
+        s_ctrl = ctrl;
+    }
+    // his hold while it controls (TP: RODD; user's pick: WW's baton held down at his side)
+    const bool hold = b->checkUpperAnime(dRes_INDEX_LKANM_BCK_WAITTAKTLHANDD_e);
+    if (ctrl != NULL && b->mCurProc != daPy_lk_c::daPyProc_ZM_CROD_SWING_e) {
+        if (!hold && b->checkNoUpperAnime()) {
+            b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_WAITTAKTLHANDD_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+        }
+    } else if (ctrl == NULL && hold) {
+        b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
+    }
     // TP's root (the throw starts 40 up, 50 ahead of it: d_a_crod.cpp shootInitLocalPos) = his waist; the
     // ball comes back to the baton's tip (TP: getBoomerangCatchPos)
     MtxP waist = b->mpCLModel->getAnmMtx(CL_JNT_WAIST_JNT_e);
@@ -205,6 +228,60 @@ BOOL daPy_lk_c::procZmCrodMove() {
         }
         setBlendAtnMoveAnime(morf);
         setBodyAngleXReadyAnime();
+    }
+    return true;
+}
+
+// The swing while the rod controls a statue (TP procCopyRodSwingInit / procCopyRodSwing on TP Link's
+// state: the statue strikes with it, timed by TP's swing frame - checkCopyRodSwingModeInit for one frame,
+// getBaseAnimeFrame); his pose is WW's forward cut (user's pick)
+namespace {
+f32 s_crodHitFrom = 0.0f, s_crodHitTo = 0.0f;
+}
+
+BOOL daPy_lk_c::procZmCrodSwing_init() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    commonProcInit(daPyProc_ZM_CROD_SWING_e);
+    mNormalSpeed = 0.0f;
+    current.angle.y = shape_angle.y;
+    setSingleMoveAnime(ANM_CUTF, m_HIO->mCut.mCutF.m.field_0x4, m_HIO->mCut.mCutF.m.field_0x8, m_HIO->mCut.mCutF.m.field_0x2,
+                       m_HIO->mCut.mCutF.m.field_0x24);
+    voiceStart(0);
+    a->mProcID = ::daAlink_c::PROC_COPY_ROD_SWING;
+    ::daCstatue_c* statue = (::daCstatue_c*)a->getCopyRodControllActor();
+    if (statue != NULL && (fopAcM_GetName(statue) != ::fpcNm_CSTATUE_e || statue->checkNotSmallType())) {
+        a->setSingleAnimeParam(::daAlink_c::ANM_COPYROD_SWING_LARGE, &a->mpHIO->mItem.mCopyRod.m.mBigSwingAnm);
+        s_crodHitFrom = 13.0f;
+        s_crodHitTo = 21.0f;
+    } else {
+        a->setSingleAnimeParam(::daAlink_c::ANM_COPYROD_SWING, &a->mpHIO->mItem.mCopyRod.m.mSwingAnm);
+        s_crodHitFrom = 4.0f;
+        s_crodHitTo = 8.0f;
+    }
+    a->mProcVar2.field_0x300c = 1;
+    a->mProcVar3.field_0x300e = 0;
+    ::zm::dev("dominion rod: swing");
+    return true;
+}
+
+BOOL daPy_lk_c::procZmCrodSwing() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (!zm_crod_out()) {
+        a->mProcID = ::daAlink_c::PROC_WAIT;
+        return checkNextMode(0);
+    }
+    daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
+    under->updateFrame();
+    a->mProcVar2.field_0x300c = 0;
+    if (under->checkAnmEnd()) {
+        a->mProcID = ::daAlink_c::PROC_WAIT;
+        return checkNextMode(0);
+    }
+    if (under->getFrame() >= s_crodHitFrom && under->getFrame() < s_crodHitTo) {
+        if (a->mProcVar3.field_0x300e == 0) a->seStartSwordCut(::Z2SE_AL_COPYROD_SWING);
+        a->mProcVar3.field_0x300e = 1;
+    } else {
+        a->mProcVar3.field_0x300e = 0;
     }
     return true;
 }

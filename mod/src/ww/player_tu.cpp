@@ -14,6 +14,7 @@
 #include "d/actor/d_a_mg_rod.h"  // TP's fishing rod actor (ww_rod.inc)
 #include "d/actor/d_a_spinner.h"  // TP's Spinner (ww_spinner.inc)
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
+#include "d/actor/d_a_cstatue.h"  // its statues
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.

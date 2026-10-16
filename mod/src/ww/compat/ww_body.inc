@@ -927,6 +927,16 @@ void ww_lab_setup(daAlink_c* alink) {
             ::zm::dev("lab: Walltula spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), x, y, z);
         }
     }
+    // ZM_DEV_CSTATUE=type: a TP Dominion Rod statue (CSTATUE; type 1 small, 0 normal; no switch) 300 in
+    // front of Link, for the rod's control and swing
+    if (const char* v = std::getenv("ZM_DEV_CSTATUE")) {
+        cXyz pos(alink->current.pos.x + 300.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
+            alink->current.pos.z + 300.0f * cM_scos(alink->shape_angle.y));
+        csXyz ang(0, s16(alink->shape_angle.y + 0x8000), 0);
+        const u32 param = 0x000FF0FFu | (u32(std::atoi(v) & 0xF) << 8);  // switches 0xFF: no awaken demo
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_CSTATUE_e, param, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+        ::zm::dev("lab: Dominion Rod statue spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})", int(id), param, pos.x, pos.y, pos.z);
+    }
     // ZM_DEV_DUMMY=1: TP's training scarecrow (Npc_Kakashi type 2, never deletes itself) in front of
     // Link, a Z-target for practising sword combos.
     if (const char* dev = std::getenv("ZM_DEV_DUMMY"); dev && *dev == '1') {
