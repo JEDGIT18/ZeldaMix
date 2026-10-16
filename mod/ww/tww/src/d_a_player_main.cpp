@@ -3787,6 +3787,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     if (!zm_boots_water_item_ok(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water
     if (int zr = zm_rod_button(this, i_itemBtn); zr >= 0) return zr; // [zeldamix] TP's Fishing Rod
     if (int zs = zm_spinner_button(this, i_itemBtn); zs >= 0) return zs; // [zeldamix] TP's Spinner
+    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {

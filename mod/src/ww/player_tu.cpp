@@ -64,6 +64,7 @@ void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #include "ww/compat/ww_rod.inc"  // TP's Fishing Rod (TP rod actor and rules, WW poses)
 #include "ww/compat/ww_spinner.inc"  // TP's Spinner (TP spinner actor and rules, WW stance)
 #include "ww/compat/ww_sand.inc"  // TP's quicksand
+#include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

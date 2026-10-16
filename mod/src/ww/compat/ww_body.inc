@@ -864,6 +864,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setPachinkoNum(::dComIfGs_getPachinkoMax());
         devItemSelect(SLOT_23, "Slingshot");
     }
+    // ironball: TP's Ball and Chain (its slot 6, d_item.cpp)
+    if (devItem("ironball")) {
+        ::dComIfGs_setItem(SLOT_6, ::dItemNo_IRONBALL_e);
+        devItemSelect(SLOT_6, "Ball and Chain");
+    }
     // spinner: TP's Spinner (its slot 2, d_item.cpp)
     if (devItem("spinner")) {
         ::dComIfGs_setItem(SLOT_2, ::dItemNo_SPINNER_e);
@@ -1295,6 +1300,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_rod_frame(g_body);         // TP's Fishing Rod: TP's rod flags, his hold pose
     ww::zm_spinner_hold(g_body);      // TP's Spinner: on it
     ww::zm_sand_frame(g_body);        // TP's quicksand
+    ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     // dev: ZM_DEV_ANIMFULL=hex,hex,... (WW daPy_ANM ids, full body) - each held 3 s while he stands,
     // frozen at frame ZM_DEV_ANIMFRAME (default 6), logged as "dev full anim: id" (pose comparisons)
@@ -1642,6 +1648,11 @@ bool ww_body_own_event() { return g_body && ww::zm_own_event(g_body); }
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
 void ww_lantern_draw(daAlink_c* link) {
+    // TP's Ball and Chain (ww_ironball.inc): its ball and chain as TP Link's draw does
+    if (g_body && ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
+        link->modelDraw(link->mHeldItemModel, 0);
+        if (link->mpHookChain != nullptr) dComIfGd_getOpaListDark()->entryImm(link->mpHookChain, 0);
+    }
     if (g_body) ww::zm_bottle_insect_draw(g_body);  // TP's larva / worm in his bottle (TP's draw too)
     if (link->mpKanteraModel == nullptr || !link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) return;
     const int noDraw = (g_body && g_body->checkPlayerNoDraw()) ? 1 : 0;

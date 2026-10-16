@@ -541,6 +541,13 @@ RULES = [
     # riding TP's Spinner: WW's focused battle face (user; checkNormalFace's TMABAC, as when locked on)
     (r"(u16 daPy_lk_c::checkNormalFace\(\) \{)(\r?\n)(?!\s+if \(mCurProc == daPyProc_ZM_SPINNER_e)",
      r"\1\2    if (mCurProc == daPyProc_ZM_SPINNER_e) return daPyFace_TMABAC; // [zeldamix] TP's Spinner: focused\2", "spinner face"),
+    # TP's Ball and Chain held in WW's heavy-carry pose (user): not a carried actor for WW's grab procs
+    (r"BOOL checkGrabAnimeHeavy\(\) const \{ return checkUpperAnime\(dRes_INDEX_LKANM_BCK_GRABWAITB_e\); \};",
+     "BOOL checkGrabAnimeHeavy() const { return checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e) && !zm_ironball_out(); }; // [zeldamix] TP's Ball and Chain hold",
+     "ironball hold is no grab"),
+    # TP's Ball and Chain on X/Y (ww_ironball.inc zm_ironball_button)
+    (r"(    if \(int zs = zm_spinner_button\(this, i_itemBtn\); zs >= 0\) return zs; // \[zeldamix\] TP's Spinner)(\r?\n)(?!\s+if \(int zi)",
+     r"\1\2    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain\2", "ironball button"),
     # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc zm_rod_button); after the
     # Iron Boots' water check (the rod is no water item)
     (r"(    if \(!zm_boots_water_item_ok\(this, i_itemBtn\)\) return FALSE; // \[zeldamix\] TP: only water items under water)(\r?\n)(?!\s+if \(int zr)",

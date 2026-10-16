@@ -38,13 +38,27 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
     const u16 albedo = tev->getTexNo(0);
     if (albedo == 0xFFFF) return false;  // untextured: left as TP draws it
     const u32 tevType = tev->getType(), cbType = m->getColorBlock()->getType(), tgType = m->getTexGenBlock()->getType();
-    const bool full = tevType == 'TVB4' || tevType == 'TV16';
-    if (!(full || tevType == 'TVB2') || cbType != 'CLON' || tgType == 'TGNL') {
-        ::zm::dev("toon: material left as TP's (blocks tev {:#x} colour {:#x} texgen {:#x})", tevType, cbType, tgType);
-        return false;
-    }
+    const u32 cap = tevType == 'TV16' ? 16 : tevType == 'TVB4' ? 4 : tevType == 'TVB2' ? 2 : 0;
     J3DColorBlock* cb = m->getColorBlock();
     J3DColorBlock* rcb = ref->getColorBlock();
+    J3DTexGenBlock* tg = m->getTexGenBlock();
+    J3DTexGenBlock* rtg = ref->getTexGenBlock();
+    const u32 tpStages = tev->getTevStageNum(), tpTexGens = tg->getTexGenNum();
+    u32 usedTex = 0;
+    while (usedTex < cap && usedTex < 8 && tev->getTexNo(usedTex) != 0xFFFF) usedTex++;
+    if (cap == 0 || cbType != 'CLON' || tgType == 'TGNL' || cb->getColorChanNum() > 1 || tpStages + 1 > cap || tpTexGens + 1 > 4 ||
+        usedTex + 1 > cap) {
+        ::zm::dev("toon: material left as TP's (blocks tev {:#x} colour {:#x} texgen {:#x}, {} stages {} texgens)", tevType, cbType,
+            tgType, tpStages, tpTexGens);
+        return false;
+    }
+    // HD's whole recipe only for a plain material: one TP stage, plain UVs, lit channel (the slingshot);
+    // any other (environment-mapped metal: the Ball and Chain; 2-stage blocks: the rod) keeps TP's own
+    // stages and gets the toon band multiplied on after them (a ramp with the shadow level baked in)
+    J3DTexCoord* c0 = tg->getTexCoord(0);
+    J3DColorChan* ch0 = cb->getColorChan(0);
+    const bool simple = cap >= 4 && tpStages == 1 && tpTexGens == 1 && c0 && c0->getTexGenType() == 1 && c0->getTexGenSrc() == 4 &&
+                        ch0 && ch0->getEnable();
     // channel 0 stays TP's own (its material colour source - vertex colours on the rod - and TP's
     // lights); channel 1 is HD's: only his toon light, for the ramp lookup
     cb->setColorChanNum(rcb->getColorChanNum());
@@ -54,18 +68,17 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
     cb->setLight(1, zm_toon_light());  // HD Link's toon light (updated as his body draws)
     // light 1 (TP's background lamp - warm here, it tinted the rod orange) is his toon light now:
     // out of channel 0, as on his body (HD chan0 light mask 0xFD)
-    if (J3DColorChan* c0 = cb->getColorChan(0)) {
-        J3DColorChan c = *c0;
+    if (ch0) {
+        J3DColorChan c = *ch0;
         c.setLightMask(c.getLightMask() & ~0x02);
         cb->setColorChan(0, c);
     }
-    J3DTexGenBlock* tg = m->getTexGenBlock();
-    J3DTexGenBlock* rtg = ref->getTexGenBlock();
-    // coordinate 0 stays TP's (its UVs may go through a texture matrix: the rod's do - HD's identity
-    // one sampled the rod's black bands); coordinate 1 is HD's light lookup (SRTG) into the ramp
-    tg->setTexGenNum(rtg->getTexGenNum());
-    for (u32 i = 1; i < rtg->getTexGenNum(); i++) tg->setTexCoord(i, rtg->getTexCoord(i));
-    if (full) {
+    // TP's coordinates stay (its UVs may go through a texture matrix: the rod's do); HD's light lookup
+    // (SRTG) into the ramp is added after them
+    J3DTexCoord srtg = *rtg->getTexCoord(1);
+    tg->setTexGenNum(tpTexGens + 1);
+    tg->setTexCoord(tpTexGens, &srtg);
+    if (simple) {
         const u8 stages = rtev->getTevStageNum();
         tev->setTevStageNum(stages);
         for (u32 i = 0; i < stages; i++) {
@@ -81,21 +94,25 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
         tev->setTexNo(0, albedo);
         tev->setTexNo(1, rampTexNo);
     } else {
-        // stage 0 stays TP's own (its texture, tint and light: the rod's colour); stage 1 times the
-        // baked ramp (looked up from his toon light, SRTG): the toon band
-        J3DTevStage s1 = *tev->getTevStage(0);
-        s1.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
-        s1.setTevColorCD(0x8 /* TEXC */, 0xF /* ZERO */);
-        s1.setTevColorOp(0, 0, 0, 1, 0);
-        s1.setAlphaABCD(7, 7, 7, 0 /* APREV */);
-        s1.setTevAlphaOp(0, 0, 0, 1, 0);
-        s1.setTexSel(0);
-        s1.setRasSel(0);
-        J3DTevOrder o1 = *rtev->getTevOrder(0);  // coord 1 (SRTG), map 1
-        tev->setTevStageNum(2);
-        tev->setTevStage(1, s1);
-        tev->setTevOrder(1, o1);
-        tev->setTexNo(1, bakedTexNo);
+        // TP's stages stay; one more multiplies by the baked ramp: the toon band
+        J3DTevStage sr = *tev->getTevStage(0);
+        sr.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
+        sr.setTevColorCD(0x8 /* TEXC */, 0xF /* ZERO */);
+        sr.setTevColorOp(0, 0, 0, 1, 0);
+        sr.setAlphaABCD(7, 7, 7, 0 /* APREV */);
+        sr.setTevAlphaOp(0, 0, 0, 1, 0);
+        sr.setTexSel(0);
+        sr.setRasSel(0);
+        J3DTevOrderInfo oi;
+        oi.mTexCoord = u8(tpTexGens);
+        oi.mTexMap = u8(usedTex);
+        oi.mColorChan = 0xFF;
+        oi.field_0x3 = 0;
+        J3DTevOrder or_(oi);
+        tev->setTevStageNum(u8(tpStages + 1));
+        tev->setTevStage(tpStages, sr);
+        tev->setTevOrder(tpStages, or_);
+        tev->setTexNo(usedTex, bakedTexNo);
     }
     // its display list rebuilt - in a new one of the new size (TP's archive models already have one,
     // sized for TP's smaller material; single-buffered as TP's loader makes them). The list embeds

@@ -34,7 +34,7 @@ fopAc_ac_c* zm_rod_actor() {
 }
 
 // TP's lantern or rod in his hand (no WW item): WW's "Put away" is offered for them too
-bool zm_tp_item_in_hand(daPy_lk_c* b) { return zm_lantern_in_hand(b) || zm_rod_out(); }
+bool zm_tp_item_in_hand(daPy_lk_c* b) { return zm_lantern_in_hand(b) || zm_rod_out() || zm_ironball_out(); }
 
 // TP's rod segments (TP Link's archive Alink: ROD_UKIA/B/C, 40-42 - the rod actor builds the float
 // rod from them) shaded like his HD models (user: toon-lit), once; TP's archive keeps them all game,

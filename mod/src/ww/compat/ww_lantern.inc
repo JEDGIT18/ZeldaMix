@@ -53,6 +53,9 @@ void zm_lantern_dev_read() {
         } else if (!std::strcmp(name, "ROD")) {  // TP's rod on his right hand (ww_rod.inc)
             f32* m = g_zmRodMount;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
+        } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {  // ww_ironball.inc
+            f32* m = name[2] == 'G' ? g_zmIbGrip : g_zmIbHold;
+            std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
         } else if (!std::strcmp(name, "SLINGSHOT")) {
             std::sscanf(v, "%f,%f,%f", &g_zmSlingShot[0], &g_zmSlingShot[1], &g_zmSlingShot[2]);
         }
@@ -119,6 +122,7 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
 // item; in his hand it goes away (and out)
 void zm_lantern_put_away(daPy_lk_c* b) {
     if (zm_rod_put_away(b)) return;  // TP's rod first (ww_rod.inc)
+    if (zm_ironball_put_away(b)) return;  // TP's Ball and Chain (ww_ironball.inc)
     if (zm_lantern_lit()) {
         ::daAlink_getAlinkActorClass()->offKandelaarModel();
         b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
