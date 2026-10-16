@@ -559,6 +559,11 @@ RULES = [
     (r"\(getHeavyStateAndBoots\(\) \|\| checkGrabSpecialHeavyState\(\)\)(?! \|\| zm_ironball_out)",
      "(getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || zm_ironball_out()) /* [zeldamix] TP's Ball and Chain */",
      "ironball heavy"),
+    # TP's Ball and Chain out: A is always "Put away" on the ground, never roll / jump / back flip / side hop
+    # (TP decideDoStatus: checkIronBallWaitAnime turns the roll and jump statuses into PUT_AWAY for item 0x42)
+    (r"(void daPy_lk_c::setDoStatusBasic\(\) \{\r?\n    f32 fVar1;\r?\n\r?\n    if \(dComIfGp_getDoStatus\(\) == dActStts_BLANK_e\) \{)(\r?\n)(?!\s+if \(zm_ironball_out)",
+     r"\1\2        if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain\2",
+     "ironball put away status"),
     # TP's Ball and Chain on X/Y (ww_ironball.inc zm_ironball_button)
     (r"(    if \(int zs = zm_spinner_button\(this, i_itemBtn\); zs >= 0\) return zs; // \[zeldamix\] TP's Spinner)(\r?\n)(?!\s+if \(int zi)",
      r"\1\2    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain\2", "ironball button"),

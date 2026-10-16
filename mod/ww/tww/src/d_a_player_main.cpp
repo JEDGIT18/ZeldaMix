@@ -2181,6 +2181,7 @@ void daPy_lk_c::setDoStatusBasic() {
     f32 fVar1;
 
     if (dComIfGp_getDoStatus() == dActStts_BLANK_e) {
+        if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain
         int direction = getDirectionFromShapeAngle();
         if (checkHeavyStateOn()) {
             fVar1 = m_HIO->mBasic.m.field_0x1C * m_HIO->mMove.m.field_0x80;
