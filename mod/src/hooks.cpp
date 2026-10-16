@@ -1,6 +1,7 @@
 // Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -18,6 +19,7 @@
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_iter.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
+#include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_ext.h"
 
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
@@ -48,6 +50,7 @@ ModResult install_bomb_hooks(ModError* error);       // ww/tp_bomb.cpp
 ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);  // ww/ww_attention.cpp
 
+bool dev_key_stick(float* x, float* y);  // devstick.cpp
 namespace {
 // dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,... poses TP Link for pose
 // comparisons while his Dominion Rod is out - f = full-body daAlink_ANM id (played in TP's rod swing proc,
@@ -277,6 +280,15 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         }
     }
     if (!g_wwRanThisFrame) {
+        // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
+        // gets, written into TP's pad 1 stick, for 1:1 comparisons
+        if (float kx, ky; why && std::strcmp(why, "lab: TP Link") == 0 && ::zm::dev_key_stick(&kx, &ky)) {
+            interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
+            pad.mMainStickPosX = kx;
+            pad.mMainStickPosY = ky;
+            pad.mMainStickValue = std::sqrt(kx * kx + ky * ky);
+            pad.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(kx, -ky));
+        }
         result = AlinkExecute::g_orig(link);
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
