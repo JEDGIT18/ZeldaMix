@@ -55,6 +55,49 @@ void zm_sling_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo) {
     if (m->getSharedDisplayListObj() != nullptr) m->makeSharedDisplayList();
 }
 
+// TP's band animations also turn the slingshot itself (joint 0) to suit TP Link's hand while he
+// draws; on WW Link's hand that turned it sideways in the drawn first-person view (user). Joint 0 is
+// held at the pose it has at rest after a shot (PSHOOT's end: the undrawn aim the user approved) in
+// all three: its key tables point at that pose, appended to copies of the animation's value arrays.
+void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p, JKRHeap* heap) {
+    J3DAnmTransformKeyTable* t = a->mAnmTable;
+    const u16 joints = a->field_0x1e;
+    u32 nS = 0, nR = 0, nT = 0;  // how far each value array is used
+    auto end = [](const J3DAnmKeyTableBase& k) -> u32 {
+        const u32 maxFrame = k.mMaxFrame, off = k.mOffset, type = k.mType;
+        return maxFrame == 0 ? 0 : maxFrame == 1 ? off + 1 : off + maxFrame * (type == 0 ? 3 : 4);
+    };
+    for (u32 i = 0; i < u32(joints) * 3; i++) {
+        nS = std::max(nS, end(t[i].mScaleInfo));
+        nR = std::max(nR, end(t[i].mRotationInfo));
+        nT = std::max(nT, end(t[i].mTranslateInfo));
+    }
+    f32* s = (f32*)heap->alloc((nS + 3) * sizeof(f32), 4);
+    s16* r = (s16*)heap->alloc((nR + 3) * sizeof(s16), 4);
+    f32* tr = (f32*)heap->alloc((nT + 3) * sizeof(f32), 4);
+    if (!s || !r || !tr) return;
+    std::memcpy(s, a->mScaleData, nS * sizeof(f32));
+    std::memcpy(r, a->mRotData, nR * sizeof(s16));
+    std::memcpy(tr, a->mTransData, nT * sizeof(f32));
+    const f32 ps[3] = {p.mScale.x, p.mScale.y, p.mScale.z};
+    const s16 pr[3] = {p.mRotation.x, p.mRotation.y, p.mRotation.z};
+    const f32 pt[3] = {p.mTranslate.x, p.mTranslate.y, p.mTranslate.z};
+    for (int k = 0; k < 3; k++) {
+        s[nS + k] = ps[k];
+        r[nR + k] = s16(pr[k] >> a->mDecShift);
+        tr[nT + k] = pt[k];
+        t[k].mScaleInfo.mMaxFrame = 1;
+        t[k].mScaleInfo.mOffset = u16(nS + k);
+        t[k].mRotationInfo.mMaxFrame = 1;
+        t[k].mRotationInfo.mOffset = u16(nR + k);
+        t[k].mTranslateInfo.mMaxFrame = 1;
+        t[k].mTranslateInfo.mOffset = u16(nT + k);
+    }
+    a->mScaleData = s;
+    a->mRotData = r;
+    a->mTransData = tr;
+}
+
 // TP's slingshot model data, shaded as his HD models (loaded once into his resource heap)
 J3DModelData* zm_sling_data(daPy_lk_c* b) {
     JKRHeap* heap = ::zm::ww_res_heap();
@@ -77,6 +120,16 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
             s_slingBck[i] = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(buf);
         }
     }
+    if (s_slingBck[2] != nullptr && s_slingBck[2]->getKind() == 8) {
+        J3DAnmTransformKey* shoot = (J3DAnmTransformKey*)s_slingBck[2];
+        J3DTransformInfo rest;
+        shoot->calcTransform(f32(shoot->getFrameMax()), 0, &rest);
+        ::zm::dev("slingshot: root held at rot ({},{},{}) t ({:.1f},{:.1f},{:.1f})", int(rest.mRotation.x), int(rest.mRotation.y),
+            int(rest.mRotation.z), f32(rest.mTranslate.x), f32(rest.mTranslate.y), f32(rest.mTranslate.z));
+        for (J3DAnmTransform* a : s_slingBck) {
+            if (a != nullptr && a->getKind() == 8) zm_sling_hold_root((J3DAnmTransformKey*)a, rest, heap);
+        }
+    }
     if (data != nullptr) {
         // HD Link's toon recipe from one of his body's toon materials: four stages, the second texture
         // coordinate looked up from the light (SRTG) in the toon ramp
@@ -91,13 +144,6 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
             }
         }
         J3DTexture* tex = data->getTexture();
-        static const int s_devToon = [] { const char* v = std::getenv("ZM_DEV_SLINGTOON"); return v ? std::atoi(v) : 2; }();
-        for (u16 i = 0; tex != nullptr && i < tex->getNum(); i++) {
-            const ResTIMG* t = tex->getResTIMG(i);
-            ::zm::dev("slingshot: TP texture {} format {} {}x{} offset {:#x} data {} (header+offset {})", i, int(t->format),
-                int(t->width), int(t->height), u32(t->imageOffset), (void*)tex->getImgDataPtr(i), (void*)((const u8*)t + t->imageOffset));
-        }
-        if (s_devToon == 0) ref = nullptr;
         if (ref != nullptr && tex != nullptr) {
             // the ramp's header and texels copied next to TP's textures (cl's data can be reloaded)
             const ResTIMG* src = cl->getTexture()->getResTIMG(ref->getTevBlock()->getTexNo(1));
@@ -124,7 +170,7 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
             tex->entryNum(n + 1);
             for (u16 i = 0; i < n; i++) tex->setResTIMG(i, *olds[i]);
             tex->setResTIMG(n, *ramp);
-            for (u16 i = 0; i < data->getMaterialNum() && s_devToon >= 2; i++) zm_sling_toon_material(data->getMaterialNodePointer(i), ref, n);
+            for (u16 i = 0; i < data->getMaterialNum(); i++) zm_sling_toon_material(data->getMaterialNodePointer(i), ref, n);
             ::zm::dev("slingshot: TP model, {} materials toon-shaded, {} joints", data->getMaterialNum(), data->getJointNum());
         } else {
             ::zm::dev("slingshot: no toon material found on his body: TP's shading");
@@ -173,7 +219,7 @@ J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
 f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) { return zm_sling_on(b) ? frame * s_slingFrameScale : frame; }
 
 // Where the slingshot sits in his bow hand: dev ZM_DEV_LANTERN_FILE line SLING=x,y,z,rx,ry,rz,scale
-f32 g_zmSlingMount[7] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 1.0f};  // in his fist (cl_RhandA is the wrist), fork up (user)
 f32 g_zmSlingShot[3] = {0.0f, 0.0f, 0.0f};  // the seed leaves from here on the slingshot (SLINGSHOT=x,y,z)
 
 void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
@@ -184,6 +230,16 @@ void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
     mDoMtx_stack_c::copy(hand);
     mDoMtx_stack_c::transM(g_zmSlingMount[0], g_zmSlingMount[1], g_zmSlingMount[2]);
     mDoMtx_stack_c::XYZrotM(s16(g_zmSlingMount[3]), s16(g_zmSlingMount[4]), s16(g_zmSlingMount[5]));
+    if (b->checkBowAnime()) {
+        // aiming: upright along his aim (WW's bow hand cants the bow as he draws; a slingshot stays
+        // upright, user). In its own frame the shot leaves along +x, the fork is up +y.
+        cXyz pos;
+        mDoMtx_stack_c::multVecZero(&pos);
+        mDoMtx_stack_c::transS(pos.x, pos.y, pos.z);
+        mDoMtx_stack_c::YrotM(s16(b->shape_angle.y + b->mBodyAngle.y));
+        mDoMtx_stack_c::XrotM(b->mBodyAngle.x);
+        mDoMtx_stack_c::YrotM(-0x4000);
+    }
     b->mpEquipItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
     const f32 s = g_zmSlingMount[6];
     b->mpEquipItemModel->setBaseScale(cXyz(s, s, s));
