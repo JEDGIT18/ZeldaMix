@@ -25,6 +25,7 @@ J3DModelData* s_zmLiquidData = NULL;
 // O_GD_HK, O_GD_WORM + its wriggle), made in TP Link's item heap, drawn by TP's draw (ww_bottle_draw)
 J3DModel* s_zmInsect = NULL;
 bool s_zmInsectAnim = false;
+fpc_ProcID s_zmWormId = fpcM_ERROR_PROCESS_ID_e;  // TP's worm let out (made as the bottle opens)
 
 struct ZmBottleLook {
     u16 tp;
@@ -339,6 +340,13 @@ BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
     dComIfGp_setPlayerStatus1(0, daPyStts1_UNK4000_e);
     zm_bottle_event_camera(s_zmBottleTp == ::dItemNo_FAIRY_e ? 3 : 2);
     s_zmBottleDone = false;
+    // TP (procBottleOpenInit): the worm is made as the bottle opens (NPC_WORM type 2, kept until let
+    // go), moved to the bottle's mouth and released as it is tipped out (procBottleOpen frame 25)
+    s_zmWormId = fpcM_ERROR_PROCESS_ID_e;
+    if (s_zmBottleTp == ::dItemNo_WORM_e) {
+        ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+        s_zmWormId = ::fopAcM_create(::fpcNm_NPC_WORM_e, 2, &current.pos, fopAcM_GetRoomNo(a), NULL, NULL, -1);
+    }
     ::zm::dev("bottle: open TP item {:#x} (button {})", int(s_zmBottleTp), btn);
     return TRUE;
 }
@@ -412,7 +420,16 @@ BOOL daPy_lk_c::procZmBottleOpen() {
                 a->makeFairy(&pos, 0);  // TP's fairy (Obj_Yousei): it heals him
                 onModeFlg(ModeFlg_08000000);
             } else if (s_zmBottleTp == ::dItemNo_WORM_e) {
-                ::fopAcM_create(::fpcNm_NPC_WORM_e, 2, &pos, fopAcM_GetRoomNo(a), NULL, NULL, -1);
+                // out of the bottle's mouth and let go (TP: OnStatus 0x800, Insect_Release)
+                if (::dInsect_c* worm = (::dInsect_c*)::fopAcM_SearchByID(s_zmWormId)) {
+                    static const Vec mouth = {14.0f, 0.0f, 0.0f};
+                    cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &mouth, &worm->current.pos);
+                    worm->old.pos = worm->current.pos;
+                    ::fopAcM_OnStatus(worm, 0x800);
+                    worm->Insect_Release();
+                } else {
+                    ::zm::dev("bottle: TP worm {} not made", int(s_zmWormId));
+                }
             }
             ::zm::dev("bottle: {} out", fairy ? "fairy" : s_zmBottleTp == ::dItemNo_WORM_e ? "worm" : "water");
         }
