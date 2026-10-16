@@ -160,6 +160,13 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not
 bool zm_ironball_put_away(daPy_lk_c* b);
 void zm_ironball_frame(daPy_lk_c* b);            // after his execute: TP's ball from his hands
 extern f32 g_zmIbGrip[6], g_zmIbHold[6];         // dev tuning (IBGRIP / IBHOLD lines)
+// TP's Dominion Rod (ww_crod.inc)
+bool zm_crod_out();
+int zm_crod_button(daPy_lk_c* b, u8 btn);        // its button pressed (-1: not it)
+bool zm_crod_put_away(daPy_lk_c* b);
+void zm_crod_frame(daPy_lk_c* b);                // after his execute: TP's rod and ball at his baton
+J3DModel* zm_crod_model(daPy_lk_c* b);           // his baton, drawn with him
+extern f32 g_zmCrodTip[3];                       // dev tuning (CROD line)
 // TP's quicksand (ww_sand.inc)
 void zm_sand_frame(daPy_lk_c* b);                // after his execute: sinking, speed, swallowed
 void zm_sand_concat(daPy_lk_c* b);               // setWorldMatrix: his model down into the sand

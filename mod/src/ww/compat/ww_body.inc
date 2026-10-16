@@ -1307,6 +1307,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_spinner_hold(g_body);      // TP's Spinner: on it
     ww::zm_sand_frame(g_body);        // TP's quicksand
     ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
+    ww::zm_crod_frame(g_body);        // TP's Dominion Rod
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     // dev: ZM_DEV_TAKT=1 puts WW's baton (Wind Waker) in his hand while he stands (pose comparisons)
     if (static const bool s_takt = std::getenv("ZM_DEV_TAKT") != nullptr; s_takt && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e &&
@@ -1894,6 +1895,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     b->setDrawHandModel();
     ww::ww_face_frame(b);  // eyes, brows, mouth (WW draw()'s face part)
     add(b->mpHandsModel);
+    add(ww::zm_crod_model(b));  // TP's Dominion Rod as WW's baton (ww_crod.inc)
     ww_hookshot_tip(b);
     if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);
     if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);

@@ -564,6 +564,12 @@ RULES = [
     (r"(void daPy_lk_c::setDoStatusBasic\(\) \{\r?\n    f32 fVar1;\r?\n\r?\n    if \(dComIfGp_getDoStatus\(\) == dActStts_BLANK_e\) \{)(\r?\n)(?!\s+if \(zm_ironball_out)",
      r"\1\2        if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain\2",
      "ironball put away status"),
+    # TP's Dominion Rod on X/Y (ww_crod.inc zm_crod_button), after the Ball and Chain
+    (r"(    if \(int zi = zm_ironball_button\(this, i_itemBtn\); zi >= 0\) return zi; // \[zeldamix\] TP's Ball and Chain)(\r?\n)(?!\s+if \(int zc)",
+     r"\1\2    if (int zc = zm_crod_button(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod\2", "crod button"),
+    # his conductor's grip on the baton while TP's Dominion Rod is out (WW's Wind Waker hand)
+    (r"\} else if \(mEquipItem == dItemNo_WIND_WAKER_e\) \{(\r?\n        lHand_JntNo = HANDS_JNT_CL_LHANDF_e;)",
+     r"} else if (mEquipItem == dItemNo_WIND_WAKER_e || zm_crod_out() /* [zeldamix] TP's Dominion Rod */) {\1", "crod baton grip"),
     # TP's Ball and Chain on X/Y (ww_ironball.inc zm_ironball_button)
     (r"(    if \(int zs = zm_spinner_button\(this, i_itemBtn\); zs >= 0\) return zs; // \[zeldamix\] TP's Spinner)(\r?\n)(?!\s+if \(int zi)",
      r"\1\2    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain\2", "ironball button"),

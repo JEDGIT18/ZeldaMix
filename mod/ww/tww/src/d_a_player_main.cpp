@@ -1436,7 +1436,7 @@ s32 daPy_lk_c::setDrawHandModel() {
     } else if (mEquipItem == dItemNo_BOOMERANG_e) {
         lHand_JntNo = HANDS_JNT_WORLD_ROOT_e;
         rHand_JntNo = mRightHandIdx;
-    } else if (mEquipItem == dItemNo_WIND_WAKER_e) {
+    } else if (mEquipItem == dItemNo_WIND_WAKER_e || zm_crod_out() /* [zeldamix] TP's Dominion Rod */) {
         lHand_JntNo = HANDS_JNT_CL_LHANDF_e;
         rHand_JntNo = mRightHandIdx;
     } else if (mEquipItem == dItemNo_HOOKSHOT_e) {
@@ -3789,6 +3789,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     if (int zr = zm_rod_button(this, i_itemBtn); zr >= 0) return zr; // [zeldamix] TP's Fishing Rod
     if (int zs = zm_spinner_button(this, i_itemBtn); zs >= 0) return zs; // [zeldamix] TP's Spinner
     if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain
+    if (int zc = zm_crod_button(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {

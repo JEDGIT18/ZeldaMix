@@ -13,6 +13,7 @@
 #include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
 #include "d/actor/d_a_mg_rod.h"  // TP's fishing rod actor (ww_rod.inc)
 #include "d/actor/d_a_spinner.h"  // TP's Spinner (ww_spinner.inc)
+#include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -65,6 +66,7 @@ void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #include "ww/compat/ww_spinner.inc"  // TP's Spinner (TP spinner actor and rules, WW stance)
 #include "ww/compat/ww_sand.inc"  // TP's quicksand
 #include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
+#include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww
