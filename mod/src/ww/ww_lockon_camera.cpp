@@ -209,6 +209,15 @@ bool ww_lockon_camera(dCamera_c* cam) {
         s_view.eye = cam->mEye;
         s_view.dir.Val(cam->mEye - cam->mCenter);
         s_view.fovy = cam->mFovy;
+        // from his first-person aim (Z pressed while aiming): that eye is inside his head, Link is never
+        // in sight from it and the recovery below spun the camera round him (user). Start behind him at
+        // the style's distance instead.
+        if ((cam->mEye - pl.attnPos).abs() < 120.0f) {
+            const f32 r = (kLL01[P13] + kLL01[P14]) * 0.5f;
+            s_view.center = pl.attnPos;
+            s_view.dir.Val(r, lockonLatitude(1.0f), cSAngle(cSAngle(pl.yaw).Inv()));
+            s_view.eye = s_view.center + s_view.dir.Xyz();
+        }
         s_work = Work();
         s_work.base = s_view.center;
         s_work.offset.Val(s_view.center - pl.attnPos);
@@ -262,21 +271,19 @@ bool ww_lockon_camera(dCamera_c* cam) {
     bool hidden = false;
     // Link off screen: WW's recovery (tww: under its wall-correction flags 0x80080 only; here always -
     // user: when an enemy is launched the camera follows it and Link is lost)
+    // Its turn (below) circles him at a fixed rate (target = its own opposite + 15 deg) until he is seen;
+    // tww then keeps circling for 60 frames and for as long as the main stick rests (m388) - harmless
+    // under GameCube's wall flags, but here it span round him without end (user). It circles only while
+    // he is out of sight or behind a wall.
     if (!pointInSight(playerPos, s_view.eye, s_view.center, s_view.fovy)) {
         if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
         hidden = true;
-        s_work.hidden = 60;
     }
     if (lineBG(s_view.center, playerPos) && lineBG(s_view.eye, s_view.center)) {
-        hidden = true;
-        s_work.hidden = 60;
-    }
-    const f32 stickMain = mDoCPd_c::getStickValue(PAD_1);
-    if (s_work.hidden) {
-        s_work.hidden--;
-        if (!s_work.hidden && stickMain <= 0.1f) s_work.hidden = 1;
+        if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
         hidden = true;
     }
+    s_work.hidden = hidden ? 1 : 0;
     const f32 cStickKeep = 1.0f - std::fabs(mDoCPd_c::getSubStickY(PAD_1));
 
     const f32 cush = pl.onGround ? kBaseCushion : kJumpCushion;
