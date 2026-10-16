@@ -16,7 +16,7 @@ bool s_lanternSwingAt = false;  // in the swing's hit frames this frame
 s16 s_lanternHandRot[3] = {0, 0x4000, 0};  // its ring across his fist (side to side, user)
 cXyz s_lanternHandOff(1.0f, 0.0f, 0.0f);  // the middle of his fist
 s16 s_lanternHipRot[3] = {0, 0x4000, 0};
-cXyz s_lanternHipOff(-3.0f, 6.0f, 14.0f);  // forward, up, left of his waist: his left hip at the belt
+cXyz s_lanternHipOff(1.0f, 6.0f, 18.0f);  // forward, up, left of his waist: his left hip at the belt
 f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;  // WW bottle swing frames the flame burns things in
 // TP's lantern is sized for TP Link: smaller in WW Link's hand (user: 25% smaller). Its flame, glow and
 // light keep TP's strength; the flame point (TP: a fixed 17 below the handle pivot,
