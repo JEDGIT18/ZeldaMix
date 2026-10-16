@@ -2182,6 +2182,7 @@ void daPy_lk_c::setDoStatusBasic() {
 
     if (dComIfGp_getDoStatus() == dActStts_BLANK_e) {
         if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain
+        if (zm_crod_do_status(this)) return; // [zeldamix] TP's Dominion Rod
         int direction = getDirectionFromShapeAngle();
         if (checkHeavyStateOn()) {
             fVar1 = m_HIO->mBasic.m.field_0x1C * m_HIO->mMove.m.field_0x80;

@@ -73,6 +73,14 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
     return FALSE;
 }
 
+// setDoStatusBasic (port rule): A is "Quit" while the rod controls a statue (TP); true: set
+bool zm_crod_do_status(daPy_lk_c* b) {
+    if (!zm_crod_out() || !b->checkModeFlg(daPy_lk_c::ModeFlg_00000004)) return false;
+    if (::daAlink_getAlinkActorClass()->getCopyRodControllActor() == NULL) return false;
+    dComIfGp_setDoStatus(dActStts_STOP_e);
+    return true;
+}
+
 // A "Put away" (via zm_lantern_put_away): the rod and its ball go (TP deleteEquipItem)
 bool zm_crod_put_away(daPy_lk_c* b) {
     (void)b;
@@ -110,6 +118,12 @@ void zm_crod_frame(daPy_lk_c* b) {
     if (ctrl != s_ctrl) {
         ::zm::dev("dominion rod: {} (actor {:#x})", ctrl ? "controlling" : "control ended", ctrl ? int(fopAcM_GetName(ctrl)) : -1);
         s_ctrl = ctrl;
+    }
+    // A while it controls: "Quit" - the statue is let go and the ball comes back (TP decideCommonDoStatus:
+    // BUTTON_STATUS_QUIT while checkCopyRodControllAnime)
+    if (ctrl != NULL && b->doTrigger() && dComIfGp_getDoStatus() == dActStts_STOP_e) {
+        ((::daCrod_c*)a->mCopyRodAcKeep.getActor())->offControll();
+        ::zm::dev("dominion rod: statue let go (A)");
     }
     // his hold while it controls (TP: RODD; user's pick: WW's baton held down at his side)
     const bool hold = b->checkUpperAnime(dRes_INDEX_LKANM_BCK_WAITTAKTLHANDD_e);

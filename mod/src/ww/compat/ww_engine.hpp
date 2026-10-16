@@ -164,6 +164,7 @@ extern f32 g_zmIbGrip[6], g_zmIbHold[6];         // dev tuning (IBGRIP / IBHOLD 
 bool zm_crod_out();
 int zm_crod_button(daPy_lk_c* b, u8 btn);        // its button pressed (-1: not it)
 bool zm_crod_put_away(daPy_lk_c* b);
+bool zm_crod_do_status(daPy_lk_c* b);            // setDoStatusBasic: A = Quit while it controls a statue
 bool zm_crod_throw(daPy_lk_c* b);               // WW's throw frame: TP's ball flies (false: not the rod)
 void zm_crod_frame(daPy_lk_c* b);                // after his execute: TP's rod and ball at his baton
 J3DModel* zm_crod_model(daPy_lk_c* b);           // his baton, drawn with him

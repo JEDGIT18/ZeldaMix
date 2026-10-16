@@ -596,6 +596,9 @@ RULES = [
     # his conductor's grip on the baton while TP's Dominion Rod is out (WW's Wind Waker hand)
     (r"\} else if \(mEquipItem == dItemNo_WIND_WAKER_e\) \{(\r?\n        lHand_JntNo = HANDS_JNT_CL_LHANDF_e;)",
      r"} else if (mEquipItem == dItemNo_WIND_WAKER_e || zm_crod_out() /* [zeldamix] TP's Dominion Rod */) {\1", "crod baton grip"),
+    # TP's Dominion Rod controlling a statue: A is "Quit" (ww_crod.inc zm_crod_do_status)
+    (r"(        if \(zm_ironball_out\(\) && checkModeFlg\(ModeFlg_00000004\)\) \{ dComIfGp_setDoStatus\(dActStts_PUT_AWAY_e\); return; \} // \[zeldamix\] TP's Ball and Chain)(\r?\n)(?!\s+if \(zm_crod_do_status)",
+     r"\1\2        if (zm_crod_do_status(this)) return; // [zeldamix] TP's Dominion Rod\2", "crod quit status"),
     # TP's Ball and Chain on X/Y (ww_ironball.inc zm_ironball_button)
     (r"(    if \(int zs = zm_spinner_button\(this, i_itemBtn\); zs >= 0\) return zs; // \[zeldamix\] TP's Spinner)(\r?\n)(?!\s+if \(int zi)",
      r"\1\2    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain\2", "ironball button"),
