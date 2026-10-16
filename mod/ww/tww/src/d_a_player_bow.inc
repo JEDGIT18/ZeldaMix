@@ -67,6 +67,7 @@ BOOL daPy_lk_c::checkBowAnime() const {
 
 /* 8014A080-8014A180       .text makeArrow__9daPy_lk_cFv */
 void daPy_lk_c::makeArrow() {
+    if (zm_sling_make(this)) { m355C = 0; return; } // [zeldamix] TP's slingshot: a seed, no WW arrow
     if ((!checkBowMiniGame() && dComIfGs_getArrowNum() != 0) ||
         (checkBowMiniGame() && dComIfGp_event_getPt1() &&
          fopAcM_GetName(dComIfGp_event_getPt1()) == fpcNm_NPC_SO_e &&
@@ -98,7 +99,7 @@ void daPy_lk_c::setBowReadyAnime() {
         m_HIO->mItem.mBow.m.field_0x0,
         10.0f
     );
-    mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
+    mSwordAnim.changeBckOnly(zm_bow_item_anime(this, dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
     m35EC = m_HIO->mItem.mBow.m.field_0x0 - 0.001f;
     setPriTextureAnime(0x70, 0);
     m355E = 10;
@@ -116,9 +117,9 @@ void daPy_lk_c::setBowReloadAnime() {
         m_HIO->mItem.mBow.m.field_0x18
     );
     setPriTextureAnime(0x8d, 0);
-    mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_ARROWRELORDA_e));
+    mSwordAnim.changeBckOnly(zm_bow_item_anime(this, dRes_INDEX_LKANM_BCK_ARROWRELORDA_e));
     m35EC = 0.0f;
-    seStartOnlyReverb(JA_SE_LK_DRAW_BOW);
+    zm_bow_draw_se(this); // [zeldamix] TP's slingshot sound for it
 }
 
 /* 8014A328-8014A60C       .text checkNextActionBowReady__9daPy_lk_cFv */
@@ -135,10 +136,11 @@ BOOL daPy_lk_c::checkNextActionBowReady() {
                 m_HIO->mItem.mBow.m.field_0xC
             );
             setPriTextureAnime(0x70, 0);
-            mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
+            mSwordAnim.changeBckOnly(zm_bow_item_anime(this, dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
             m35EC = 0.0f;
         } else if (bowButton() == NULL) {
-            if (arrow != NULL) {
+            if (zm_sling_shoot(this)) { // [zeldamix] TP's slingshot: TP's seed
+            } else if (arrow != NULL) {
                 fopAcM_SetParam(arrow, 1);
                 if (!checkBowMiniGame()) {
                     dComIfGp_setItemArrowNumCount(-1);
@@ -161,7 +163,7 @@ BOOL daPy_lk_c::checkNextActionBowReady() {
     } else if (checkBowReloadAnime()) {
         if (mFrameCtrlUpper[UPPER_MOVE2_e].getRate() < 0.01f) {
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOWWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, -1.0f);
-            mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_BOWWAITA_e));
+            mSwordAnim.changeBckOnly(zm_bow_item_anime(this, dRes_INDEX_LKANM_BCK_BOWWAITA_e));
             m35EC = 0.0f;
             setPriTextureAnime(0x70, 0);
         }
@@ -173,7 +175,7 @@ BOOL daPy_lk_c::checkNextActionBowReady() {
             {
                 setBowReloadAnime();
                 makeArrow();
-                if (mActorKeepEquip.getActor() == NULL) {
+                if (mActorKeepEquip.getActor() == NULL && !zm_sling_loaded(this)) {
                     seStartSystem(JA_SE_ITEM_TARGET_OUT);
                 }
             } else if (daArrow_c::changeArrowMp()) {
@@ -214,6 +216,7 @@ BOOL daPy_lk_c::checkNextBowMode() {
 
 /* 8014A6F4-8014A834       .text setBowModel__9daPy_lk_cFv */
 void daPy_lk_c::setBowModel() {
+    if (zm_sling_set_model(this)) return; // [zeldamix] TP's slingshot model
     J3DAnmTransform* bck = getItemAnimeResource(dRes_INDEX_LKANM_BCK_ARROWRELORDA_e);
     JKRHeap* oldHeap = setItemHeap();
     J3DModelData* tmp_modelData = initModel(&mpEquipItemModel, dRes_INDEX_LINK_BDL_BOW_e, 0x37221222);

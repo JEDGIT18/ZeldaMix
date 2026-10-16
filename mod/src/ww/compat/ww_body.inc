@@ -858,6 +858,12 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setArrowNum(30);
         devItemSelect(SLOT_4, "Hero's Bow (30 arrows)");
     }
+    // slingshot: TP's Slingshot (its slot 23, d_item.cpp) with a full bag of seeds (TP's 50)
+    if (devItem("slingshot")) {
+        ::dComIfGs_setItem(SLOT_23, ::dItemNo_PACHINKO_e);
+        ::dComIfGs_setPachinkoNum(::dComIfGs_getPachinkoMax());
+        devItemSelect(SLOT_23, "Slingshot");
+    }
     // bombarrows: TP's Bomb Arrows - the bow combined with a bag of 30 bombs on one button (TP's mix
     // item: select index = the bow, mix index = the bomb bag; dComIfGp_setSelectItem works out the combo)
     if (devItem("bombarrows")) {

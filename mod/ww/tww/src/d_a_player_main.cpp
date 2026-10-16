@@ -1205,12 +1205,12 @@ s32 daPy_lk_c::setItemModel() {
                 mpEquipItemBrk->setFrame(fVar1);
             }
         } else if (checkBowItem(mEquipItem)) {
-            mpEquipItemModel->setBaseTRMtx(rHandA_jnt_mtx);
+            zm_bow_model_mtx(this, rHandA_jnt_mtx); // [zeldamix] TP's slingshot sits on the hand its own way
         } else if (mEquipItem == daPyItem_UNK102_e) {
             mpEquipItemModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_CHEST_JNT_e));
         }
         if (mSwordAnim.getBckAnm() != NULL && mCurProc != daPyProc_DEMO_TALISMAN_WAIT_e) {
-            mSwordAnim.entry(mpEquipItemModel->getModelData(), m35EC);
+            mSwordAnim.entry(mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC));
             if (mpSwordModel1 != NULL) {
                 mSwordAnim.entry(mpSwordModel1->getModelData(), m35EC);
             }
@@ -5886,7 +5886,7 @@ BOOL daPy_lk_c::commonProcInit(daPy_PROC proc) {
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
         mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_HAMMERDAM_e));
     } else if (checkBowItem(mEquipItem) && !checkBowAnime()) {
-        mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_ARROWRELORDA_e));
+        mSwordAnim.changeBckOnly(zm_bow_item_anime(this, dRes_INDEX_LKANM_BCK_ARROWRELORDA_e));
     }
     
     m35E8 = 0.0f;

@@ -45,6 +45,12 @@ void zm_lantern_dev_read() {
         else if (!std::strcmp(name, "HIP")) read(v, s_lanternHipOff, s_lanternHipRot);
         else if (!std::strcmp(name, "SWING")) std::sscanf(v, "%f,%f", &s_lanternSwingFrom, &s_lanternSwingTo);
         else if (!std::strcmp(name, "SCALE")) s_lanternScale = f32(std::atof(v));
+        else if (!std::strcmp(name, "SLING")) {  // the slingshot in his bow hand (ww_sling.inc)
+            f32* m = g_zmSlingMount;
+            std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6]);
+        } else if (!std::strcmp(name, "SLINGSHOT")) {
+            std::sscanf(v, "%f,%f,%f", &g_zmSlingShot[0], &g_zmSlingShot[1], &g_zmSlingShot[2]);
+        }
         else if (!std::strcmp(name, "INSECT")) {
             std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &g_zmInsectOff[0], &g_zmInsectOff[1], &g_zmInsectOff[2], &g_zmInsectOff[3], &g_zmInsectOff[4], &g_zmInsectOff[5], &g_zmInsectOff[6]);
         }

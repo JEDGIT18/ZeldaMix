@@ -128,6 +128,19 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start);  // at his CrrPos: on the s
 void zm_magne_concat(daPy_lk_c* b);              // setWorldMatrix: his model on the surface
 void zm_magne_pull(daPy_lk_c* b);                // before his execute: an electromagnet's pull
 void zm_bottle_insect_draw(daPy_lk_c* b);        // TP's larva / worm in his bottle
+// TP's Slingshot as his bow (ww_sling.inc)
+bool zm_sling_on(daPy_lk_c* b);                  // the slingshot is in his hand
+BOOL zm_sling_set_model(daPy_lk_c* b);           // setBowModel: TP's slingshot model instead
+J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx);  // the bow's animation, or TP's band one
+f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame);  // its frame
+void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand);  // placed in his bow hand
+u8 zm_bow_ammo(daPy_lk_c* b);                    // TP's arrows or seeds
+BOOL zm_sling_make(daPy_lk_c* b);                // makeArrow: a seed, no WW arrow
+bool zm_sling_loaded(daPy_lk_c* b);
+void zm_bow_draw_se(daPy_lk_c* b);               // draw sound: WW's bow or TP's slingshot
+BOOL zm_sling_shoot(daPy_lk_c* b);               // released: TP's seed (FALSE: not the slingshot)
+extern f32 g_zmSlingMount[7];                    // dev tuning (ZM_DEV_LANTERN_FILE SLING / SLINGSHOT)
+extern f32 g_zmSlingShot[3];
 bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook
 void zm_held_chain_entry(const cXyz& from, const cXyz& to);  // ww_hookshot.inc: its chain this frame
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars
@@ -548,6 +561,7 @@ void* ww_res_get(const char* arc, int idx);
 void* ww_res_bti(const char* name);  // a converted texture by name (bti/<name>.bti), ResTIMG
 JKRArchive* ww_anm_archive();
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx);
+JKRHeap* ww_res_heap();  // his resource heap (resources.cpp)
 }  // namespace zm
 namespace ww {
 inline void* dComIfG_getObjectRes(const char* arc, int idx) {

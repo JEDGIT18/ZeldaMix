@@ -490,6 +490,25 @@ RULES = [
     (r"if \(!fopAcM_CheckStatus\(mpAttnActorA, fopAcStts_CARRY_e\)\) \{[^\r\n]*",
      "if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(mpAttnActorA)) { // [zeldamix] TP actors he may lift",
      "lift: TP actors he may lift"),
+    # TP's Slingshot as his bow (user 2026-10-16: TP's model toon-lit, WW's bow moves, TP's seed and
+    # rules; ww_sling.inc). The model and its band animations replace the bow's ...
+    (r"(void daPy_lk_c::setBowModel\(\) \{)(\r?\n)(?!    if \(zm_sling_set_model)",
+     r"\1\2    if (zm_sling_set_model(this)) return; // [zeldamix] TP's slingshot model\2", "slingshot model"),
+    (r"mSwordAnim\.changeBckOnly\(getItemAnimeResource\((dRes_INDEX_LKANM_BCK_(?:ARROWSHOOTA|ARROWRELORDA|BOWWAITA)_e)\)\)",
+     r"mSwordAnim.changeBckOnly(zm_bow_item_anime(this, \1))", "slingshot band animations"),
+    (r"mSwordAnim\.entry\(mpEquipItemModel->getModelData\(\), m35EC\)",
+     "mSwordAnim.entry(mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC))", "slingshot band animation frame"),
+    (r"(\} else if \(checkBowItem\(mEquipItem\)\) \{\r?\n\s+)mpEquipItemModel->setBaseTRMtx\(rHandA_jnt_mtx\);",
+     r"\1zm_bow_model_mtx(this, rHandA_jnt_mtx); // [zeldamix] TP's slingshot sits on the hand its own way", "slingshot in his hand"),
+    # ... no WW arrow: a seed while TP has seeds, TP's seed on release, TP's sounds
+    (r"(void daPy_lk_c::makeArrow\(\) \{)(\r?\n)(?!    if \(zm_sling_make)",
+     r"\1\2    if (zm_sling_make(this)) { m355C = 0; return; } // [zeldamix] TP's slingshot: a seed, no WW arrow\2", "slingshot seed"),
+    (r"(\} else if \(bowButton\(\) == NULL\) \{(\r?\n)(\s+))if \(arrow != NULL\) \{",
+     r"\1if (zm_sling_shoot(this)) { // [zeldamix] TP's slingshot: TP's seed\2\3} else if (arrow != NULL) {", "slingshot shot"),
+    (r"if \(mActorKeepEquip\.getActor\(\) == NULL\) \{(\r?\n\s+seStartSystem\(JA_SE_ITEM_TARGET_OUT\))",
+     r"if (mActorKeepEquip.getActor() == NULL && !zm_sling_loaded(this)) {\1", "slingshot: loaded is not empty"),
+    (r"(?<!// )seStartOnlyReverb\(JA_SE_LK_DRAW_BOW\);",
+     "zm_bow_draw_se(this); // [zeldamix] TP's slingshot sound for it", "slingshot draw sound"),
 ]
 
 
