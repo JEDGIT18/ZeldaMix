@@ -1,0 +1,346 @@
+// TP's bottles for WW Link (user, 2026-10-15): TP's bottle contents and rules (what each does, what is
+// left after), WW's bottle animations (drink, open, swing, get) and WW HD's bottle look - every TP
+// liquid in WW's liquid model with its own colour, TP's fairy as WW's, TP's bee larva / worm models in
+// WW's bottle. Lantern oil (and Yellow Chu Jelly) refills the lantern at once (user: no animation).
+// Included in player_tu.cpp after the player code, inside namespace ww.
+//
+// WW's own bottle code (d_a_player_bottle.inc) stays excluded: it is WW's items and rules. These procs
+// follow it for the animation and the bottle's handling, with TP's item numbers: the TP content is
+// kept here (s_zmBottleTp); he holds the WW bottle item that looks like it (mEquipItem, which WW's
+// item matrix and draw go by: setItemMatrix checkBottleItem).
+
+namespace {
+u16 s_zmBottleTp = 0;        // the TP content in his hand (TP item number)
+int s_zmBottleBtn = 0;       // its button (TP: mSelectItemId)
+int s_zmBottleHeal = 0;      // TP's after-drink amount (soups, purple / black chu: may hurt)
+bool s_zmBottleDone = false;
+int s_zmBottleCam = 0;       // TP's event camera "Type" (1 drink, 2 open, 3 fairy, 0 get)
+GXColor s_zmBottleTint = {0, 0, 0, 0};  // a = 0: WW's own liquid colour
+
+struct ZmBottleLook {
+    u16 tp;
+    u16 ww;           // WW bottle item that looks like it
+    GXColor tint;     // a != 0: WW's liquid in this colour (TP-only liquids)
+};
+// TP's contents (d_a_alink_bottle.inc setBottleModel's colour frames) as WW's bottle items
+const ZmBottleLook kZmBottleLooks[] = {
+    {::dItemNo_EMPTY_BOTTLE_e, dItemNo_EMPTY_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_RED_BOTTLE_e, dItemNo_RED_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_RED_BOTTLE_2_e, dItemNo_RED_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_CHUCHU_RED_e, dItemNo_RED_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_GREEN_BOTTLE_e, dItemNo_GREEN_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_CHUCHU_GREEN_e, dItemNo_GREEN_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_BLUE_BOTTLE_e, dItemNo_BLUE_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_CHUCHU_BLUE_e, dItemNo_BLUE_POTION_e, {0, 0, 0, 0}},
+    {::dItemNo_WATER_BOTTLE_e, dItemNo_WATER_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_FAIRY_e, dItemNo_FAIRY_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_LV1_SOUP_e, dItemNo_SOUP_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_LV2_SOUP_e, dItemNo_SOUP_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_LV3_SOUP_e, dItemNo_SOUP_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_MILK_BOTTLE_e, dItemNo_WATER_BOTTLE_e, {235, 235, 225, 255}},
+    {::dItemNo_HALF_MILK_BOTTLE_e, dItemNo_HALF_SOUP_BOTTLE_e, {235, 235, 225, 255}},
+    {::dItemNo_OIL_BOTTLE_e, dItemNo_WATER_BOTTLE_e, {230, 160, 20, 255}},
+    {::dItemNo_OIL_BOTTLE_2_e, dItemNo_WATER_BOTTLE_e, {230, 160, 20, 255}},
+    {::dItemNo_CHUCHU_YELLOW_e, dItemNo_WATER_BOTTLE_e, {240, 210, 30, 255}},
+    {::dItemNo_HOT_SPRING_e, dItemNo_WATER_BOTTLE_e, {150, 210, 230, 255}},
+    {::dItemNo_CHUCHU_PURPLE_e, dItemNo_WATER_BOTTLE_e, {140, 40, 170, 255}},
+    {::dItemNo_CHUCHU_RARE_e, dItemNo_WATER_BOTTLE_e, {250, 230, 120, 255}},
+    {::dItemNo_CHUCHU_BLACK_e, dItemNo_WATER_BOTTLE_e, {30, 25, 35, 255}},
+    {::dItemNo_UGLY_SOUP_e, dItemNo_WATER_BOTTLE_e, {90, 80, 50, 255}},
+    {::dItemNo_FAIRY_DROP_e, dItemNo_WATER_BOTTLE_e, {200, 230, 255, 255}},
+    {::dItemNo_BEE_CHILD_e, dItemNo_EMPTY_BOTTLE_e, {0, 0, 0, 0}},
+    {::dItemNo_WORM_e, dItemNo_EMPTY_BOTTLE_e, {0, 0, 0, 0}},
+};
+
+const ZmBottleLook* zm_bottle_look(u16 tp) {
+    for (const ZmBottleLook& l : kZmBottleLooks) {
+        if (l.tp == tp) return &l;
+    }
+    return &kZmBottleLooks[0];
+}
+}  // namespace
+
+bool zm_bottle_tp_item(u16 tp) {
+    return tp == ::dItemNo_EMPTY_BOTTLE_e || ::daPy_py_c::checkDrinkBottleItem(tp) || ::daPy_py_c::checkOilBottleItem(tp) ||
+           ::daPy_py_c::checkOpenBottleItem(tp);
+}
+
+// WW's setBottleModel (d_a_player_bottle.inc) for a TP content: WW's bottle, its liquid / fairy, its
+// cap while full; a TP-only liquid is WW's liquid in its own colour (WW's colour animation off)
+void zm_bottle_set(daPy_lk_c* b, u16 tp) {
+    const ZmBottleLook* look = zm_bottle_look(tp);
+    s_zmBottleTp = tp;
+    s_zmBottleTint = look->tint;
+    const u16 ww = look->ww;
+    b->mEquipItem = ww;
+    b->mpBottleContentsModel = NULL;
+    b->mpBottleCapModel = NULL;
+    JKRHeap* oldHeap = b->setItemHeap();
+    J3DModelData* data = b->initModel(&b->mpEquipItemModel, dRes_INDEX_LINK_BDL_BOTTLEEMP_e, 0x37221222);
+    u8* buffer = new u8[0x400];
+    JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BTK_TBOTTLE_e, dComIfGp_getAnmArchive());
+    b->mpEquipItemBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
+    b->mpEquipItemBtk->setFrame(0.0f);
+    b->mpEquipItemBtk->searchUpdateMaterialID(data);
+    data->entryTexMtxAnimator(b->mpEquipItemBtk);
+    if (ww == dItemNo_RED_POTION_e || ww == dItemNo_GREEN_POTION_e || ww == dItemNo_BLUE_POTION_e ||
+        ww == dItemNo_HALF_SOUP_BOTTLE_e || ww == dItemNo_SOUP_BOTTLE_e || ww == dItemNo_WATER_BOTTLE_e) {
+        const u16 bdl = ww == dItemNo_HALF_SOUP_BOTTLE_e ? dRes_INDEX_LINK_BDL_BINLIQUIDH_e : dRes_INDEX_LINK_BDL_BINLIQUID_e;
+        data = b->initModel(&b->mpBottleContentsModel, bdl, 0x13000022);
+        buffer = new u8[0x400];
+        JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BRK_TBINLIQUID_e, dComIfGp_getAnmArchive());
+        b->mpEquipItemBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
+        f32 frame = 3.0f;
+        if (ww == dItemNo_RED_POTION_e) frame = 0.0f;
+        else if (ww == dItemNo_GREEN_POTION_e) frame = 1.0f;
+        else if (ww == dItemNo_BLUE_POTION_e) frame = 2.0f;
+        else if (ww == dItemNo_SOUP_BOTTLE_e || ww == dItemNo_HALF_SOUP_BOTTLE_e) frame = 4.0f;
+        b->mpEquipItemBrk->setFrame(frame);
+        b->mpEquipItemBrk->searchUpdateMaterialID(data);
+        if (look->tint.a == 0) {
+            data->entryTevRegAnimator(b->mpEquipItemBrk);
+        } else {  // its own colour: the liquid's colour register C2 (converter: MatKind::Liquid), no add
+            for (u16 i = 0; i < data->getMaterialNum(); i++) {
+                J3DTevBlock* tev = data->getMaterialNodePointer(i)->getTevBlock();
+                if (tev == NULL) continue;
+                J3DGXColorS10 c, none;
+                c.r = look->tint.r, c.g = look->tint.g, c.b = look->tint.b, c.a = 255;
+                none.r = none.g = none.b = 0, none.a = 255;
+                tev->setTevColor(2, &c);
+                tev->setTevColor(1, &none);
+            }
+        }
+    } else if (ww == dItemNo_FAIRY_BOTTLE_e) {
+        b->initModel(&b->mpBottleContentsModel, dRes_INDEX_LINK_BDL_BINFAIRY_e, 0x13000022);
+    }
+    if (ww != dItemNo_EMPTY_BOTTLE_e || tp == ::dItemNo_BEE_CHILD_e || tp == ::dItemNo_WORM_e) {
+        if (b->mCurProc != daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e) {
+            b->initModel(&b->mpBottleCapModel, dRes_INDEX_LINK_BDL_BOTTLECAP_e, 0x13000022);
+            b->m355E = 1;
+        }
+    }
+    mDoExt_setCurrentHeap(oldHeap);
+}
+
+// The bottle after use: TP's rules (milk leaves half; the rest empties)
+void zm_bottle_used(daPy_lk_c* b) {
+    if (s_zmBottleTp == ::dItemNo_MILK_BOTTLE_e) {
+        ::dComIfGs_setEquipBottleItemIn(s_zmBottleBtn, ::dItemNo_HALF_MILK_BOTTLE_e);
+        zm_bottle_set(b, ::dItemNo_HALF_MILK_BOTTLE_e);
+    } else {
+        ::dComIfGs_setEquipBottleItemEmpty(s_zmBottleBtn);
+        b->mpBottleContentsModel = NULL;
+    }
+}
+
+// checkNewItemChange (port rule): a TP bottle on the pressed button. -1 = not a bottle. TP
+// (d_a_alink.cpp checkNewItemChange): on the ground; drink / open / lantern oil (with the lantern on a
+// button) / empty bottle swing.
+int zm_bottle_button(daPy_lk_c* b, u8 btn) {
+    const u16 tp = ::dComIfGp_getSelectItem(btn);
+    if (!zm_bottle_tp_item(tp)) return -1;
+    if (!b->mAcch.ChkGroundHit() || b->checkPlayerFly()) return FALSE;
+    s_zmBottleBtn = btn;
+    if (::daPy_py_c::checkOilBottleItem(tp)) {
+        // TP: poured into the lantern (only with the lantern on X or Y); user: at once, TP's sound
+        if (::dComIfGp_getSelectItem(btn ^ 1) != ::dItemNo_KANTERA_e) return FALSE;
+        ::dComIfGp_setItemOilCount(::dComIfGs_getMaxOil());
+        ::dComIfGs_setEquipBottleItemEmpty(btn);
+        ::mDoAud_seStart(::Z2SE_AL_SCOOP_OIL, NULL, 0, 0);
+        ::zm::dev("bottle: oil poured into the lantern (oil {} of {})", int(::dComIfGs_getOil()), int(::dComIfGs_getMaxOil()));
+        return FALSE;
+    }
+    if (::daPy_py_c::checkDrinkBottleItem(tp)) return b->procZmBottleDrink_init(btn);
+    if (::daPy_py_c::checkOpenBottleItem(tp)) return b->procZmBottleOpen_init(btn);
+    return FALSE;  // the empty bottle: its swing comes next
+}
+
+namespace {
+void zm_bottle_event_camera(int type) {
+    s_zmBottleCam = type;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    ::dCam_getBody()->StartEventCamera(0x12, fopAcM_GetID(a), "Type", 1, &s_zmBottleCam, nullptr);  // TP's form
+}
+
+void zm_bottle_event_end(daPy_lk_c* b) {
+    ::dCam_getBody()->EndEventCamera(fopAcM_GetID(::daAlink_getAlinkActorClass()));
+    dComIfGp_event_reset();
+    b->endDemoMode();
+}
+
+// TP's drink (commonBottleDrink): what it heals as the bottle tips, and after it (the soups and
+// purple / black chu: random, may hurt)
+void zm_bottle_drink_effect(u16 tp, int btn) {
+    s_zmBottleHeal = 0;
+    if (tp == ::dItemNo_UGLY_SOUP_e || tp == ::dItemNo_CHUCHU_BLACK_e || tp == ::dItemNo_CHUCHU_PURPLE_e) {
+        const int life = ::dComIfGs_getLife(), max = ::dComIfGs_getMaxLifeGauge();
+        if (tp == ::dItemNo_UGLY_SOUP_e) {
+            if (life <= 2) s_zmBottleHeal = max;
+            else if (life <= 4) s_zmBottleHeal = max / 2 - life;
+            else if (life == max || cM_rnd() < 0.5f) s_zmBottleHeal = -4;
+            else s_zmBottleHeal = 4;
+        } else if (tp == ::dItemNo_CHUCHU_PURPLE_e) {
+            const f32 r = cM_rndF(6.0f);
+            if (r < 1.0f) s_zmBottleHeal = max;
+            else if (r < 2.0f) s_zmBottleHeal = -(life - 1) == 0 ? -1 : -(life - 1);
+            else if (r < 4.0f) s_zmBottleHeal = -4;
+            else s_zmBottleHeal = 4;
+        } else {
+            s_zmBottleHeal = -4;
+        }
+        return;
+    }
+    int heal = 0;
+    if (tp == ::dItemNo_LV1_SOUP_e) heal = 8;
+    else if (tp == ::dItemNo_LV2_SOUP_e) heal = 16;
+    else if (tp == ::dItemNo_LV3_SOUP_e) heal = 32;
+    else if (tp == ::dItemNo_BEE_CHILD_e) heal = ::dComIfGp_getSelectItemNum(btn);
+    else if (tp == ::dItemNo_RED_BOTTLE_e || tp == ::dItemNo_CHUCHU_RED_e || tp == ::dItemNo_RED_BOTTLE_2_e) heal = 32;
+    else if (tp == ::dItemNo_MILK_BOTTLE_e || tp == ::dItemNo_HALF_MILK_BOTTLE_e) heal = 12;
+    else heal = ::dComIfGs_getMaxLifeGauge();  // blue / green / hot spring / rare chu / Great Fairy's Tears
+    ::dComIfGp_setItemLifeCount(f32(heal), 0);
+}
+}  // namespace
+
+BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
+    if (!dComIfGp_event_compulsory(this)) return FALSE;
+    mDemo.setSpecialDemoType();
+    commonProcInit(daPyProc_ZM_BOTTLE_DRINK_e);
+    current.angle.y = shape_angle.y;
+    mNormalSpeed = 0.0f;
+    setSingleMoveAnime(ANM_BINDRINKPRE, 1.0f, m_HIO->mItem.mBottle.m.field_0x5C, m_HIO->mItem.mBottle.m.field_0xC,
+                       m_HIO->mItem.mBottle.m.field_0x60);
+    keepItemData();
+    zm_bottle_set(this, ::dComIfGp_getSelectItem(btn));
+    dComIfGp_setPlayerStatus1(0, daPyStts1_UNK2000_e);
+    zm_bottle_event_camera(1);
+    s_zmBottleDone = false;
+    ::zm::dev("bottle: drink TP item {:#x} (button {})", int(s_zmBottleTp), btn);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmBottleDrink() {
+    static const GXColor red = {0xC8, 0x00, 0x00, 0xFF};
+    static const GXColor green = {0x00, 0xFA, 0x00, 0xFF};
+    static const GXColor blue = {0x00, 0x32, 0x96, 0xFF};
+    J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+    const u16 anm = m_anm_heap_under[UNDER_MOVE0_e].mIdx;
+    if (anm == dRes_INDEX_LKANM_BCK_BINDRINKPRE_e) {
+        if (frameCtrl.getRate() < 0.01f) {
+            setSingleMoveAnime(ANM_BINDRINKING, m_HIO->mItem.mBottle.m.field_0x64, 0.0f, -1, 0.0f);
+            zm_bottle_drink_effect(s_zmBottleTp, s_zmBottleBtn);
+        } else if (frameCtrl.checkPass(65.0f)) {
+            voiceStart(39);
+        }
+    } else if (anm == dRes_INDEX_LKANM_BCK_BINDRINKING_e) {
+        if (::dComIfGp_getItemNowLife() == ::dComIfGs_getLife()) {
+            setSingleMoveAnime(ANM_BINDRINKAFTER, 1.0f, m_HIO->mItem.mBottle.m.field_0x68, m_HIO->mItem.mBottle.m.field_0xE,
+                               m_HIO->mItem.mBottle.m.field_0x6C);
+            // WW's burp in the liquid's colour (not after milk or soup)
+            const GXColor* col = s_zmBottleTint.a != 0 ? &s_zmBottleTint
+                               : mEquipItem == dItemNo_RED_POTION_e ? &red
+                               : mEquipItem == dItemNo_GREEN_POTION_e ? &green : &blue;
+            if (mEquipItem != dItemNo_SOUP_BOTTLE_e && mEquipItem != dItemNo_HALF_SOUP_BOTTLE_e &&
+                s_zmBottleTp != ::dItemNo_MILK_BOTTLE_e && s_zmBottleTp != ::dItemNo_HALF_MILK_BOTTLE_e &&
+                s_zmBottleTp != ::dItemNo_BEE_CHILD_e) {
+                m33A8.makeEmitterColor(dPa_name::ID_IT_JN_LK_GEPPU00, mpCLModel->getAnmMtx(CL_JNT_CHIN_JNT_e), &current.pos,
+                                       &shape_angle, col, NULL);
+            }
+            if (s_zmBottleTp == ::dItemNo_CHUCHU_RARE_e || s_zmBottleTp == ::dItemNo_FAIRY_DROP_e) {
+                ::daAlink_getAlinkActorClass()->mSwordUpTimer = 510;  // TP: their sword power
+            }
+            zm_bottle_used(this);
+        } else if (frameCtrl.checkPass(10.0f)) {
+            voiceStart(39);
+        }
+    } else if (frameCtrl.getRate() < 0.01f) {
+        zm_bottle_event_end(this);
+    } else {
+        if (frameCtrl.checkPass(8.0f)) voiceStart(40);
+        // TP's after-drink amount (frame 21 heals; 17 hurts, never below one heart's quarter)
+        if (s_zmBottleHeal > 0 && frameCtrl.checkPass(12.0f)) {
+            ::dComIfGp_setItemLifeCount(f32(s_zmBottleHeal), 0);
+            s_zmBottleHeal = 0;
+        } else if (s_zmBottleHeal < 0 && frameCtrl.checkPass(12.0f)) {
+            ::mDoAud_seStart(::Z2SE_AL_DAMAGE_SMALL, NULL, 0, 0);
+            const int life = ::dComIfGs_getLife();
+            ::dComIfGp_setItemLifeCount(life <= -s_zmBottleHeal ? f32(-(life - 1)) : f32(s_zmBottleHeal), 0);
+            s_zmBottleHeal = 0;
+        }
+    }
+    return TRUE;
+}
+
+// TP's open (procBottleOpen): the fairy flies out (TP's fairy: it heals him), the worm crawls out,
+// water is poured out; the bottle empties
+BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
+    if (!dComIfGp_event_compulsory(this)) return FALSE;
+    mDemo.setSpecialDemoType();
+    commonProcInit(daPyProc_ZM_BOTTLE_OPEN_e);
+    current.angle.y = shape_angle.y;
+    mNormalSpeed = 0.0f;
+    setSingleMoveAnime(ANM_BINOPENPRE, 1.0f, m_HIO->mItem.mBottle.m.field_0x3C, m_HIO->mItem.mBottle.m.field_0x6,
+                       m_HIO->mItem.mBottle.m.field_0x40);
+    keepItemData();
+    zm_bottle_set(this, ::dComIfGp_getSelectItem(btn));
+    dComIfGp_setPlayerStatus1(0, daPyStts1_UNK4000_e);
+    zm_bottle_event_camera(s_zmBottleTp == ::dItemNo_FAIRY_e ? 3 : 2);
+    s_zmBottleDone = false;
+    ::zm::dev("bottle: open TP item {:#x} (button {})", int(s_zmBottleTp), btn);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmBottleOpen() {
+    J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+    const bool fairy = s_zmBottleTp == ::dItemNo_FAIRY_e;
+    if (m_anm_heap_under[UNDER_MOVE0_e].mIdx == dRes_INDEX_LKANM_BCK_BINOPENPRE_e) {
+        if (frameCtrl.getRate() < 0.01f) {
+            if (fairy) {
+                setSingleMoveAnime(ANM_BINOPENB, 1.0f, m_HIO->mItem.mBottle.m.field_0x50, m_HIO->mItem.mBottle.m.field_0xA,
+                                   m_HIO->mItem.mBottle.m.field_0x54);
+            } else {
+                setSingleMoveAnime(ANM_BINOPENA, 1.0f, m_HIO->mItem.mBottle.m.field_0x44, m_HIO->mItem.mBottle.m.field_0x8,
+                                   m_HIO->mItem.mBottle.m.field_0x48);
+            }
+        } else if (frameCtrl.checkPass(32.0f)) {
+            m355E = 0;  // the cap off
+            mRightHandIdx = HANDS_JNT_CL_RHANDC_e;
+        }
+        return TRUE;
+    }
+    if (frameCtrl.getRate() < 0.01f) {
+        m32E4.end();
+        zm_bottle_event_end(this);
+        return TRUE;
+    }
+    if (!s_zmBottleDone) {
+        if (s_zmBottleTp == ::dItemNo_WATER_BOTTLE_e && frameCtrl.checkPass(9.0f)) {
+            seStartOnlyReverb(JA_SE_LK_SPRINKLE_WATER);
+            m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos,
+                                   &zm_actor_k0(), &zm_actor_k0());
+        }
+        const f32 at = fairy ? m_HIO->mItem.mBottle.m.field_0x58 : m_HIO->mItem.mBottle.m.field_0x4C;
+        if (frameCtrl.getFrame() >= at) {
+            s_zmBottleDone = true;
+            mpBottleContentsModel = NULL;
+            ::dComIfGs_setEquipBottleItemEmpty(s_zmBottleBtn);
+            ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+            cXyz pos = mLeftHandPos;
+            if (fairy) {
+                a->makeFairy(&pos, 0);  // TP's fairy (Obj_Yousei): it heals him
+                onModeFlg(ModeFlg_08000000);
+            } else if (s_zmBottleTp == ::dItemNo_WORM_e) {
+                ::fopAcM_create(::fpcNm_NPC_WORM_e, 2, &pos, fopAcM_GetRoomNo(a), NULL, NULL, -1);
+            }
+            ::zm::dev("bottle: {} out", fairy ? "fairy" : s_zmBottleTp == ::dItemNo_WORM_e ? "worm" : "water");
+        }
+    } else if (frameCtrl.getFrame() > 40.0f) {
+        m32E4.end();
+    }
+    return TRUE;
+}
+
+// His own events (bottle use): his, not TP Link's to run (hooks.cpp handoff)
+bool zm_own_event(daPy_lk_c* b) {
+    return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_OPEN_e;
+}

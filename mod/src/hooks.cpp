@@ -31,6 +31,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max);
 void ww_body_draw_effects();
 void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
+bool ww_body_own_event();                 // his own event (bottle use)
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_lab_setup(daAlink_c* alink);
@@ -53,7 +54,7 @@ const char* g_lastMode = "";
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
-    if (dComIfGp_event_runCheck()) return "event";
+    if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
     if (dComIfGs_getLife() == 0) return "dead";

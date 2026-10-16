@@ -635,6 +635,8 @@ public:
         daPyProc_ZM_ROOF_HANG_e = 0xDE, // [zeldamix] TP monkey bars
         daPyProc_ZM_BOMB_PUT_e = 0xDF, // [zeldamix] sets a TP bombling down
         daPyProc_ZM_LANTERN_SWING_e = 0xE0, // [zeldamix] TP lantern swing
+        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink
+        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open
     };
 
     enum daPy_ANM {
@@ -1666,6 +1668,10 @@ public:
     BOOL procZmBombPut();
     BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (ww_lantern.inc)
     BOOL procZmLanternSwing();
+    BOOL procZmBottleDrink_init(int btn); // [zeldamix] TP bottles (ww_bottle.inc)
+    BOOL procZmBottleDrink();
+    BOOL procZmBottleOpen_init(int btn);
+    BOOL procZmBottleOpen();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

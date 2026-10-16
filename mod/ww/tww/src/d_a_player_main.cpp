@@ -3782,6 +3782,7 @@ BOOL daPy_lk_c::changeDragonShield(int param_1) {
 /* 8010CD34-8010CFB4       .text checkNewItemChange__9daPy_lk_cFUc */
 BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     if (int zl = zm_lantern_button(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern
+    if (int zb = zm_bottle_button(this, i_itemBtn); zb >= 0) return zb; // [zeldamix] TP's bottles
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {

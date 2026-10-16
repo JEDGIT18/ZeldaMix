@@ -776,6 +776,48 @@ MatDesc describe(const Material& mat) {
         d.cull = 0;
         break;
     }
+    case MatKind::Liquid: {
+        // A bottle's liquid (HD BinLiquidMAT): shaded like the body (toon band from TP's light), the
+        // colour C2 = HD's konst2 (its brk picks the potion), + C1 = HD's tev_color1 (water's blue add)
+        auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
+        d.chanNum = 2;
+        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.texgens = {{1, 4, 60}, {10, 20, 60}};
+        d.texNo = {mat.albedo, mat.ramp};
+        d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        d.stages = {
+            stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}),
+            stage({CC_ZERO, CC_CPREV, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 0, 0, 2),
+            stage({CC_ZERO, CC_TEXC, CC_CPREV, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+            stage({CC_ZERO, CC_CPREV, CC_C2, CC_C1}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
+        };
+        d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
+        d.k1 = {140, 140, 150, 255};
+        d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), 255};
+        d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]), 255};
+        break;
+    }
+    case MatKind::Glass: {
+        // The bottle (HD Bottle_MAT, translucent): colour C0, mostly see-through (HD's tev_color1
+        // alpha) with its highlight streaks (texture alpha, through HD's texture matrix) opaque
+        auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
+        d.mode = 4;
+        d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.texgens = {{1, 4, mat.texMtx.empty() ? uint8_t(60) : uint8_t(30)}};
+        d.texNo = {mat.albedo};
+        d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
+        // alpha = lerp(A1, 1 (konst alpha select 1.0), tex alpha)
+        // colour in C2: TP's lighting (setLightTevColorType_MAJI) overwrites C0 on lit models (drew it black)
+        d.stages = {stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_C2}, {2 /* A1 */, CA_KONST, CA_TEXA, CA_ZERO})};
+        d.ksel = {{0x00, 0x00}};
+        for (const auto& m : mat.texMtx) d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
+        d.c2 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), 255};
+        d.c1 = {0, 0, 0, c8(mat.tev1[3])};
+        d.blend = {1, 4, 5, 3};     // BLEND, SRCALPHA, INVSRCALPHA
+        d.zmode = {1, 3, 0, 0xFF};  // LEQUAL, no write
+        d.cull = 2;                 // its back faces would double the glass
+        break;
+    }
     case MatKind::Cursor:
         // WW's Z-target arrow (yazirushi_01): channel = material color register (its bpk animates it:
         // orange in, red locked, fades out), no lighting, alpha blended, always on top (no depth test)

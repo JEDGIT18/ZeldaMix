@@ -130,7 +130,7 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
                     for (const auto& [off, v] : p.constants) std::printf(" const@%02X=%.3f", off, v);
                     for (const auto& c : p.curves) {
                         std::printf(" curve@%02X:", c.targetOffset);
-                        for (float fr = 0; fr <= float(a.frameCount); fr += 5) std::printf(" %.2f", c.eval(fr));
+                        for (float fr = 0; fr <= float(a.frameCount); fr += (a.frameCount <= 20 ? 1 : 5)) std::printf(" %.2f", c.eval(fr));
                     }
                     std::printf("\n");
                 }

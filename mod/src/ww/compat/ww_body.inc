@@ -821,6 +821,18 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setItem(SLOT_9, ::dItemNo_HOOKSHOT_e);
         devItemSelect(SLOT_9, "Clawshot");
     }
+    // bottles: TP's four bottles (slots 11-14) - ZM_DEV_BOTTLES = up to four TP item numbers (hex,
+    // comma-separated; default red potion, milk, lantern oil, fairy), the first on the next free button
+    if (devItem("bottles")) {
+        u8 items[4] = {::dItemNo_RED_BOTTLE_e, ::dItemNo_MILK_BOTTLE_e, ::dItemNo_OIL_BOTTLE_e, ::dItemNo_FAIRY_e};
+        if (const char* v = std::getenv("ZM_DEV_BOTTLES")) {
+            unsigned a[4] = {0, 0, 0, 0};
+            const int n = std::sscanf(v, "%x,%x,%x,%x", &a[0], &a[1], &a[2], &a[3]);
+            for (int i = 0; i < n; i++) items[i] = u8(a[i]);
+        }
+        for (int i = 0; i < 4; i++) ::dComIfGs_setItem(SLOT_11 + i, items[i]);
+        devItemSelect(SLOT_11, "bottle");
+    }
     // lantern: TP's Lantern (its slot 1, d_save.cpp) with a full tank (TP's 21600)
     if (devItem("lantern")) {
         ::dComIfGs_setItem(SLOT_1, ::dItemNo_KANTERA_e);
@@ -1473,6 +1485,9 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // TP's Lantern (ww_lantern.inc keeps its TP state on TP Link): drawn as TP Link's draw does (modelDraw:
 // TP's lighting from his tevStr, which his body's draw just set; mirror entry), first person too
 // (TP: no-draw flag = material/diff only)
+// His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link (hooks.cpp)
+bool ww_body_own_event() { return g_body && ww::zm_own_event(g_body); }
+
 void ww_lantern_draw(daAlink_c* link) {
     if (link->mpKanteraModel == nullptr || !link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) return;
     const int noDraw = (g_body && g_body->checkPlayerNoDraw()) ? 1 : 0;
@@ -1703,6 +1718,10 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     {
         add(b->mpEquipItemModel);
         if (J3DModel* h2 = ww_hook2_model(b)) add(h2);  // the Double Clawshot's second hookshot
+        if (b->checkBottleItem(b->mEquipItem)) {  // a bottle's liquid / fairy and cap (WW draw)
+            if (b->mpBottleContentsModel) add(b->mpBottleContentsModel, true);
+            if (b->mpBottleCapModel && b->m355E != 0) add(b->mpBottleCapModel, true);
+        }
         if (b->mpSwordModel1 && (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) add(b->mpSwordModel1, true, true);
     }
     if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e || b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {

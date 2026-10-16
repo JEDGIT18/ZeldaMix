@@ -39,6 +39,8 @@ enum class MatKind {
     BrowMask,    // HD brow: mask texture, dark color where set
     Effect,      // unlit translucent effect (sword glow, stab flash, auras): lerp(C1, C0, tex), alpha tex*mat, additive
     Cursor,      // unlit flat color = material color (bpk-animated), alpha blended, drawn over the scene (Z-target arrow)
+    Liquid,      // Toon, its colour C2 (HD konst2, brk-animated per bottle content) plus C1 (HD tev_color1 add)
+    Glass,       // unlit see-through glass: colour C2, alpha lerp(C1 alpha, 1, tex alpha) (the bottle)
 };
 
 struct Material {
@@ -49,6 +51,7 @@ struct Material {
     int pupil = -1;   // EyeMask only
     bool cullBack = true;
     std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};  // Effect: C0, C1, material color
+    std::array<float, 4> tev2{1, 1, 1, 1};  // Liquid: C2 (its colour)
     int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
     bool glow = false;  // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
     bool addC1 = false;  // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts black

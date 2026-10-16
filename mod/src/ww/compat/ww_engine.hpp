@@ -109,6 +109,9 @@ void zm_double_hands(daPy_lk_c* b, u8* lHand, u8* rHand);  // both hands grip a 
 bool zm_lantern_in_hand(daPy_lk_c* b);           // lit and no WW item drawn
 int zm_lantern_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not the lantern)
 void zm_lantern_put_away(daPy_lk_c* b);          // A "Put away" (TP: the lantern first)
+// TP's bottles (ww_bottle.inc)
+int zm_bottle_button(daPy_lk_c* b, u8 btn);      // its button pressed (-1: not a bottle)
+bool zm_own_event(daPy_lk_c* b);                 // his own event (bottle use): not handed to TP Link
 bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook
 void zm_held_chain_entry(const cXyz& from, const cXyz& to);  // ww_hookshot.inc: its chain this frame
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars

@@ -22,7 +22,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 39;  // v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 41;  // v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -259,6 +259,50 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             jm.albedo = tex("", false);
             auto it = mat.params.find("mat_color0");
             for (size_t i = 0; it != mat.params.end() && i < 4 && i < it->second.size(); i++) jm.mat0[i] = it->second[i];
+        } else if (name == "bottleemp" && mat.name == "Bottle_MAT") {
+            // WW's bottle glass (HD: translucent, tev_color1 alpha 0.12, a streak texture through
+            // texmtx0): white glass, the streaks as alpha (the texture is opaque grey streaks)
+            jm.kind = j3d::MatKind::Glass;
+            const Decoded dd = decode(from, a0);
+            Bytes px(dd.rgba.size());
+            for (size_t i = 0; i + 3 < dd.rgba.size(); i += 4) {
+                px[i] = 255;
+                px[i + 1] = dd.rgba[i];
+            }
+            j3d::Texture t;
+            t.name = a0 + "_glass";
+            t.width = uint16_t(dd.w);
+            t.height = uint16_t(dd.h);
+            t.format = j3d::GX_TF_IA8;
+            t.alpha = true;
+            t.data = j3d::encode_ia8(px, dd.w, dd.h, 0, 1);
+            out.textures.push_back(t);
+            jm.albedo = int(out.textures.size() - 1);
+            jm.tev0 = {0.85f, 0.92f, 1.0f, 1.0f};  // a faint cool white
+            auto it = mat.params.find("tev_color1");
+            if (it != mat.params.end() && it->second.size() > 3) jm.tev1[3] = it->second[3];
+            auto tm = mat.params.find("texmtx0");
+            if (tm != mat.params.end() && tm->second.size() >= 6) {
+                const auto& v = tm->second;
+                jm.texMtx.push_back({v[1], v[2], v[3], v[4], v[5]});
+            }
+        } else if (mat.name == "BinLiquidMAT") {
+            // a bottle's liquid: toon-shaded, its colour HD's konst2 (animated per content: tbinliquid)
+            jm.kind = j3d::MatKind::Liquid;
+            jm.albedo = tex(a0, false);
+            jm.ramp = ramp_tex();
+            auto param = [&](const char* n, std::array<float, 4>& outv) {
+                auto it = mat.params.find(n);
+                if (it == mat.params.end()) return;
+                for (size_t i = 0; i < 4 && i < it->second.size(); i++) outv[i] = it->second[i];
+            };
+            param("konst2", jm.tev2);
+            param("tev_color1", jm.tev1);
+        } else if (name == "binfairy" && mat.renderFlags == 2) {
+            // the bottled fairy's wings: alpha-tested (HD render state 2)
+            jm.albedo = tex(a0, false);
+            jm.ramp = ramp_tex();
+            jm.kind = j3d::MatKind::ToonCutout;
         } else if (mat.renderFlags != 1 && is_effect_model(name)) {
             // Glows, stab flashes, auras, wind: unlit translucent GameCube-style effect material
             jm.albedo = tex(a0, false);
@@ -334,8 +378,9 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir, co
         for (const auto& prm : m.params) {
             j3d::ColorTrack t;
             t.material = m.material;
-            const bool tev = prm.name.rfind("tev_color", 0) == 0;
+            bool tev = prm.name.rfind("tev_color", 0) == 0;
             if (tev) t.colorId = prm.name.back() - '0';
+            else if (m.material == "BinLiquidMAT" && prm.name == "konst2") tev = true, t.colorId = 2;  // the liquid's colour: C2 (MatKind::Liquid)
             else if (prm.name != "mat_color0") continue;
             for (int c = 0; c < 4; c++) {
                 float constant = 1.0f;
