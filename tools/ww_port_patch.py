@@ -509,6 +509,15 @@ RULES = [
      r"if (mActorKeepEquip.getActor() == NULL && !zm_sling_loaded(this)) {\1", "slingshot: loaded is not empty"),
     (r"(?<!// )seStartOnlyReverb\(JA_SE_LK_DRAW_BOW\);",
      "zm_bow_draw_se(this); // [zeldamix] TP's slingshot sound for it", "slingshot draw sound"),
+    # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc zm_rod_button); after the
+    # Iron Boots' water check (the rod is no water item)
+    (r"(    if \(!zm_boots_water_item_ok\(this, i_itemBtn\)\) return FALSE; // \[zeldamix\] TP: only water items under water)(\r?\n)(?!\s+if \(int zr)",
+     r"\1\2    if (int zr = zm_rod_button(this, i_itemBtn); zr >= 0) return zr; // [zeldamix] TP's Fishing Rod\2", "rod button"),
+    # "Put away" with TP's rod in his hand too - his hold pose is an upper animation (WW offers it only
+    # without one)
+    (r"checkNoUpperAnime\(\) && \(mEquipItem != daPyItem_NONE_e \|\| zm_lantern_in_hand\(this\) /\* \[zeldamix\] TP's Lantern \*/\)",
+     "(checkNoUpperAnime() || zm_rod_out()) && (mEquipItem != daPyItem_NONE_e || zm_tp_item_in_hand(this) /* [zeldamix] TP's Lantern, rod */)",
+     "rod put away status"),
 ]
 
 

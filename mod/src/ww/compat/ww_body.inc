@@ -1287,6 +1287,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
+    ww::zm_rod_frame(g_body);         // TP's Fishing Rod: TP's rod flags, his hold pose
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     // dev: ZM_DEV_ANIM=name,name,... (LkAnm bck names, lowercase) plays each on his upper body in turn
     // while he stands still, twice through or 3 s, logged as "dev anim: name" (pose comparisons)
@@ -1594,6 +1595,9 @@ void ww_draw_hd_item(J3DModel* model) {
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
+
+// TP's item joints while he holds TP's rod (ww/tp_fishing.cpp)
+bool ww_rod_item_mtx(bool right, Mtx out) { return g_body && ww::zm_rod_item_mtx(g_body, right, out); }
 
 cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 

@@ -41,6 +41,7 @@ ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
+ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
 ModResult install_bomb_hooks(ModError* error);       // ww/tp_bomb.cpp
 ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);  // ww/ww_attention.cpp
@@ -279,6 +280,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_arrow_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_grab_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_bomb_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_attention_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);

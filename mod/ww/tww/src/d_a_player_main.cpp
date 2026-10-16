@@ -2211,7 +2211,7 @@ void daPy_lk_c::setDoStatusBasic() {
                     dComIfGp_setDoStatus(dActStts_ATTACK_e);
                 }
             }
-        } else if (checkNoUpperAnime() && (mEquipItem != daPyItem_NONE_e || zm_lantern_in_hand(this) /* [zeldamix] TP's Lantern */) &&
+        } else if ((checkNoUpperAnime() || zm_rod_out()) && (mEquipItem != daPyItem_NONE_e || zm_tp_item_in_hand(this) /* [zeldamix] TP's Lantern, rod */) &&
                    checkModeFlg(ModeFlg_00000004) && mStickDistance <= fVar1)
         {
             if (mEquipItem == daPyItem_BOKO_e) {
@@ -3784,6 +3784,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     if (int zl = zm_lantern_button(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern
     if (int zb = zm_bottle_button(this, i_itemBtn); zb >= 0) return zb; // [zeldamix] TP's bottles
     if (!zm_boots_water_item_ok(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water
+    if (int zr = zm_rod_button(this, i_itemBtn); zr >= 0) return zr; // [zeldamix] TP's Fishing Rod
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {

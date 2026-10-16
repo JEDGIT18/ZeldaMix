@@ -50,6 +50,9 @@ void zm_lantern_dev_read() {
             std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6]);
         } else if (!std::strcmp(name, "SLINGPULL")) {
             g_zmSlingPull = f32(std::atof(v));
+        } else if (!std::strcmp(name, "ROD")) {  // TP's rod on his right hand (ww_rod.inc)
+            f32* m = g_zmRodMount;
+            std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
         } else if (!std::strcmp(name, "SLINGSHOT")) {
             std::sscanf(v, "%f,%f,%f", &g_zmSlingShot[0], &g_zmSlingShot[1], &g_zmSlingShot[2]);
         }
@@ -85,7 +88,7 @@ bool zm_lantern_lit() {
     return a != NULL && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1);
 }
 
-bool zm_lantern_in_hand(daPy_lk_c* b) { return zm_lantern_lit() && b->mEquipItem == daPy_lk_c::daPyItem_NONE_e; }
+bool zm_lantern_in_hand(daPy_lk_c* b) { return zm_lantern_lit() && b->mEquipItem == daPy_lk_c::daPyItem_NONE_e && !zm_rod_out(); }
 
 // checkNewItemChange (port rule): TP's Lantern on the pressed button. -1 = not the lantern. TP
 // (checkNewItemChange / changeItemTriggerKeepProc): out of the water only; it takes the place of the
@@ -115,6 +118,7 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
 // A "Put away" (checkItemChangeFromButton, port rule): TP puts the hip lantern out first, then the
 // item; in his hand it goes away (and out)
 void zm_lantern_put_away(daPy_lk_c* b) {
+    if (zm_rod_put_away(b)) return;  // TP's rod first (ww_rod.inc)
     if (zm_lantern_lit()) {
         ::daAlink_getAlinkActorClass()->offKandelaarModel();
         b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
