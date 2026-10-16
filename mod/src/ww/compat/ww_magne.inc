@@ -11,6 +11,8 @@
 
 namespace {
 bool s_zmMagne = false;
+cBgS_PolyInfo s_zmMagnePoly;  // the magnetic polygon he stands on (a crane's magnet moves him with it)
+bool s_zmMagnePolySet = false;
 
 void zm_magne_sync_in(daPy_lk_c* b, ::daAlink_c* a) {
     a->current.pos = b->current.pos;
@@ -22,6 +24,7 @@ void zm_magne_sync_in(daPy_lk_c* b, ::daAlink_c* a) {
 void zm_magne_off(daPy_lk_c* b, const char* why) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     s_zmMagne = false;
+    s_zmMagnePolySet = false;
     if (a != NULL) {
         a->offNoResetFlg0(::daPy_py_c::FLG0_MAGNE_BOOTS_ON);
         a->mZ2Link.setMagnetized(false);
@@ -68,11 +71,19 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
         zm_magne_off(b, "boots off");
         return FALSE;
     }
+    // carried by a moving magnet (TP: his ground check moves him with moving collision; the
+    // electromagnet cranes move - he stayed behind and fell, user)
+    cXyz from0 = start;
+    if (s_zmMagnePolySet && ::dComIfG_Bgsp().ChkPolySafe(s_zmMagnePoly) && ::dComIfG_Bgsp().ChkMoveBG(s_zmMagnePoly)) {
+        const cXyz before = from0;
+        ::dComIfG_Bgsp().MoveBgTransPos(s_zmMagnePoly, true, &from0, &b->current.angle, &b->shape_angle);
+        b->current.pos += from0 - before;
+    }
     // his step, as WW took it on flat ground, in the surface plane
-    const cXyz d = b->current.pos - start;
+    const cXyz d = b->current.pos - from0;
     cXyz local(d.x, 0.0f, d.z), w;
     mDoMtx_multVecSR(a->mMagneBootMtx, &local, &w);
-    b->current.pos = start + w;
+    b->current.pos = from0 + w;
     b->speed.y = 0.0f;
     b->gravity = 0.0f;
     // its walls (TP: 8 lines out from 30 above the surface, at his collision radius, in its plane)
@@ -113,6 +124,8 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     if (a->commonMagneLineCheck(&s, &e)) {
         b->current.pos = a->mMagneLineChk.GetCross();
         a->current.pos = b->current.pos;
+        s_zmMagnePoly.SetPolyInfo(a->mMagneLineChk);
+        s_zmMagnePolySet = true;
         // turned toward the polygon under him (TP execute: setMagneBootsMtx(magnet line, 0)); it
         // turns his facing with the frame
         a->setMagneBootsMtx(&a->mMagneLineChk, 0);
@@ -125,6 +138,9 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
                 top.x, top.y, top.z);
         }
     } else {
+        const bool any = ::dComIfG_Bgsp().LineCross(&a->mMagneLineChk);  // dev: what the line found
+        ::zm::dev("magnet: line ({:.0f},{:.0f},{:.0f}) -> ({:.0f},{:.0f},{:.0f}) up ({:.2f},{:.2f},{:.2f}) start ({:.0f},{:.0f},{:.0f}) hit {} proc {}",
+            s.x, s.y, s.z, e.x, e.y, e.z, top.x, top.y, top.z, start.x, start.y, start.z, int(any), int(b->mCurProc));
         zm_magne_off(b, "no magnet under him");
         return FALSE;
     }
@@ -201,6 +217,8 @@ BOOL daPy_lk_c::procZmMagneFly() {
         zm_magne_sync_in(this, a);
         a->onNoResetFlg0(::daPy_py_c::FLG0_MAGNE_BOOTS_ON);
         a->setMagneBootsMtx(&s_zmFlyPoly, 1);
+        s_zmMagnePoly.SetPolyInfo(s_zmFlyPoly);
+        s_zmMagnePolySet = true;
         a->mZ2Link.setMagnetized(true);
         s_zmMagne = true;
         shape_angle.y = a->shape_angle.y;
