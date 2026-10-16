@@ -1294,6 +1294,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
     ww::zm_rod_frame(g_body);         // TP's Fishing Rod: TP's rod flags, his hold pose
     ww::zm_spinner_hold(g_body);      // TP's Spinner: on it
+    ww::zm_sand_frame(g_body);        // TP's quicksand
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     // dev: ZM_DEV_ANIMFULL=hex,hex,... (WW daPy_ANM ids, full body) - each held 3 s while he stands,
     // frozen at frame ZM_DEV_ANIMFRAME (default 6), logged as "dev full anim: id" (pose comparisons)
