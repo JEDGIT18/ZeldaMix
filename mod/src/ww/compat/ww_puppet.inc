@@ -17,13 +17,16 @@ struct ZmPuppetTp {
 };
 ZmPuppetTp s_tp;
 
-// TP's knob door (procDoorOpen: ANM_DOOR_OPEN_LEFT / RIGHT by param bit 1) -> WW's (dProcDoorOpen:
-// dooropenblink for bit 1, else dooropenalink), held at TP's frame scaled to WW's length so the door
+// TP's knob door (procDoorOpen: ANM_DOOR_OPEN_LEFT / RIGHT by param bit 1) -> WW's door animation,
+// held at TP's frame scaled to WW's length so the door
 // and his hand move together; a locked door's rattle (no WW anim) holds where his push stopped.
 // False: not a door.
 bool zm_puppet_door(daPy_lk_c* b) {
     if (s_tp.proc != ::daAlink_c::PROC_DOOR_OPEN || s_tp.param0 == 4 || s_tp.param0 == 5) return false;
-    const int anm = (s_tp.param0 & 1) ? daPy_lk_c::ANM_DOOROPENBLINK : daPy_lk_c::ANM_DOOROPENALINK;
+    // WW has one hand-on-door animation (dooropenblink: raised-hand push) and a hands-free walk-through
+    // (dooropenalink); no pull. Doors opening toward or away from him: the walk-through (user); a locked
+    // door's try: the push
+    const int anm = (s_tp.param0 & 4) ? daPy_lk_c::ANM_DOOROPENBLINK : daPy_lk_c::ANM_DOOROPENALINK;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     if (anm != s_puppetAnm) {
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 0.0f);
