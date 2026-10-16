@@ -121,6 +121,15 @@ BOOL daPy_lk_c::procZmSpinner() {
         return TRUE;
     }
     // TP procSpinnerWait
+    {  // dev: the spinner's tag (switch slot) / rail / jump state as it changes
+        static int s_last = -1;
+        const int st = int(sp->mSpinnerTag) | (sp->checkPathMoveNow() != NULL ? 0x10 : 0) | (sp->getJumpFlg() ? 0x20 : 0);
+        if (st != s_last) {
+            ::zm::dev("spinner state: tag {} rail {} jump {} at ({:.0f},{:.0f},{:.0f})", int(sp->mSpinnerTag), sp->checkPathMoveNow() ? 1 : 0,
+                sp->getJumpFlg() ? 1 : 0, sp->current.pos.x, sp->current.pos.y, sp->current.pos.z);
+            s_last = st;
+        }
+    }
     a->mProcID = ::daAlink_c::PROC_SPINNER_WAIT;
     a->mRideStatus = ::daAlink_c::RIDETYPE_SPINNER;
     if (sp->checkSpinnerTagEnd()) {
