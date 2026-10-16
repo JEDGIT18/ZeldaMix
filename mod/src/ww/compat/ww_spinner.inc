@@ -148,7 +148,32 @@ BOOL daPy_lk_c::procZmSpinner() {
         current.angle.y = sp->current.angle.y;
     }
     a->current.angle.y = current.angle.y;
+    // a gentle bob (user): his knees flex through the frames around the held one, quicker at speed
+    {
+        static f32 s_phase = 0.0f;
+        const f32 rate = 0.06f + 0.10f * std::min(1.0f, std::fabs(sp->speedF) / std::max(1.0f, a->getSpinnerRideSpeedF()));
+        s_phase += rate;
+        const f32 f = 6.0f + 1.5f * std::sin(s_phase);
+        mFrameCtrlUnder[UNDER_MOVE0_e].setFrame(f);
+        mFrameCtrlUpper[UPPER_MOVE0_e].setFrame(f);
+        if (J3DAnmTransform* t = mAnmRatioUnder[UNDER_MOVE0_e].getAnmTransform()) t->setFrame(f);
+        if (J3DAnmTransform* t = mAnmRatioUpper[UPPER_MOVE0_e].getAnmTransform()) t->setFrame(f);
+    }
     return TRUE;
+}
+
+// setWorldMatrix (via zm_magne_concat): tilted with the spinner as it banks and rides slopes (TP
+// setSpinnerSyncPos: his angles = the spinner's tilt, then his own facing)
+void zm_spinner_concat(daPy_lk_c* b) {
+    if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
+    daSpinner_c* sp = zm_spinner_actor();
+    if (sp == NULL) return;
+    Mtx tilt;
+    mDoMtx_ZXYrotS(tilt, sp->shape_angle.x, sp->shape_angle.y, sp->shape_angle.z);
+    Mtx unyaw;
+    mDoMtx_YrotS(unyaw, s16(-sp->shape_angle.y));
+    mDoMtx_concat(tilt, unyaw, tilt);
+    mDoMtx_stack_c::concat(tilt);
 }
 
 // After his execute: on the spinner (TP setSpinnerSyncPos: its model's position, tilted with it)

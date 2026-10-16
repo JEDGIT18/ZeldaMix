@@ -152,6 +152,7 @@ extern f32 g_zmRodMount[6];                      // dev tuning (ROD line)
 // TP's Spinner (ww_spinner.inc)
 int zm_spinner_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not the Spinner)
 void zm_spinner_hold(daPy_lk_c* b);              // after his execute: on the spinner
+void zm_spinner_concat(daPy_lk_c* b);            // setWorldMatrix: tilted with the spinner
 bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook
 void zm_held_chain_entry(const cXyz& from, const cXyz& to);  // ww_hookshot.inc: its chain this frame
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars
