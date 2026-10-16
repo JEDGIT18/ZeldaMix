@@ -247,8 +247,7 @@ BOOL daPy_lk_c::procZmIronBall() {
         }
         // Z-targeting: he walks while it whirls (TP procIronBallMove: still during the wind-up)
         if (target != NULL && !s_ibPreSwing) {
-            setSpeedAndAngleAtn();
-            shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
+            setSpeedAndAngleAtnActor();  // (WW procAtnActorMove: every direction, faces the target)
             f32 morf = -1.0f;
             if (std::fabs(mNormalSpeed) < 0.001f) {
                 onModeFlg(ModeFlg_00000001);
