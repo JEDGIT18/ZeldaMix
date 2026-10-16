@@ -36,7 +36,7 @@ inline s16 zm_stick_angle(u32 p) {
 }
 inline f32 zm_stick_value(u32 p) {
     float x, y;
-    if (::zm::dev_key_stick(&x, &y)) return 1.0f;
+    if (::zm::dev_key_stick(&x, &y)) return std::sqrt(x * x + y * y);
     return mDoCPd_c::getStickValue(p);
 }
 #define CPad_GET_STICK_ANGLE(p) (zm_stick_angle(p))

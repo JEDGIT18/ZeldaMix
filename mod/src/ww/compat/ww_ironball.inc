@@ -237,7 +237,7 @@ BOOL daPy_lk_c::procZmIronBall() {
         fopAc_ac_c* target = checkAttentionLock() ? mpAttnActorLockOn : NULL;
         if (target != NULL) {
             shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
-            current.angle.y = shape_angle.y;
+            if (s_ibPreSwing) current.angle.y = shape_angle.y;  // (whirling, his walk sets where he goes)
             cXyz d = target->eyePos - cXyz(current.pos.x, current.pos.y + 90.0f, current.pos.z);
             d.y -= 40.0f;
             const s16 want = d.abs() < 1.0f ? s16(0) : cLib_minMaxLimit<s16>(d.atan2sY_XZ(), -0x2000, 0x2000);
