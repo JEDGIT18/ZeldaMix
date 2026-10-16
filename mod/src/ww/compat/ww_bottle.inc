@@ -16,6 +16,11 @@ int s_zmBottleHeal = 0;      // TP's after-drink amount (soups, purple / black c
 bool s_zmBottleDone = false;
 int s_zmBottleCam = 0;       // TP's event camera "Type" (1 drink, 2 open, 3 fairy, 0 get)
 GXColor s_zmBottleTint = {0, 0, 0, 0};  // a = 0: WW's own liquid colour
+// the liquid colour animation last entered on WW's liquid model data (shared by every bottle): it stays
+// attached after its bottle and its memory goes with the item heap, so a tinted liquid after a potion
+// read freed keys and drew black (user) - taken off before tinting
+J3DAnmTevRegKey* s_zmLiquidBrk = NULL;
+J3DModelData* s_zmLiquidData = NULL;
 
 struct ZmBottleLook {
     u16 tp;
@@ -97,8 +102,12 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
         else if (ww == dItemNo_SOUP_BOTTLE_e || ww == dItemNo_HALF_SOUP_BOTTLE_e) frame = 4.0f;
         b->mpEquipItemBrk->setFrame(frame);
         b->mpEquipItemBrk->searchUpdateMaterialID(data);
+        if (s_zmLiquidBrk != NULL && s_zmLiquidData != NULL) s_zmLiquidData->removeTevRegAnimator(s_zmLiquidBrk);
+        s_zmLiquidBrk = NULL;
         if (look->tint.a == 0) {
             data->entryTevRegAnimator(b->mpEquipItemBrk);
+            s_zmLiquidBrk = b->mpEquipItemBrk;
+            s_zmLiquidData = data;
         } else {  // its own colour: the liquid's colour register C2 (converter: MatKind::Liquid), no add
             for (u16 i = 0; i < data->getMaterialNum(); i++) {
                 J3DTevBlock* tev = data->getMaterialNodePointer(i)->getTevBlock();

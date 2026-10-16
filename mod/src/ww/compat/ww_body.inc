@@ -822,7 +822,7 @@ void ww_lab_setup(daAlink_c* alink) {
         devItemSelect(SLOT_9, "Clawshot");
     }
     // bottles: TP's four bottles (slots 11-14) - ZM_DEV_BOTTLES = up to four TP item numbers (hex,
-    // comma-separated; default red potion, milk, lantern oil, fairy), the first on the next free button
+    // comma-separated; default red potion, milk, lantern oil, fairy), the first two on the next free buttons
     if (devItem("bottles")) {
         u8 items[4] = {::dItemNo_RED_BOTTLE_e, ::dItemNo_MILK_BOTTLE_e, ::dItemNo_OIL_BOTTLE_e, ::dItemNo_FAIRY_e};
         if (const char* v = std::getenv("ZM_DEV_BOTTLES")) {
@@ -832,6 +832,7 @@ void ww_lab_setup(daAlink_c* alink) {
         }
         for (int i = 0; i < 4; i++) ::dComIfGs_setItem(SLOT_11 + i, items[i]);
         devItemSelect(SLOT_11, "bottle");
+        devItemSelect(SLOT_12, "second bottle");
     }
     // lantern: TP's Lantern (its slot 1, d_save.cpp) with a full tank (TP's 21600)
     if (devItem("lantern")) {
