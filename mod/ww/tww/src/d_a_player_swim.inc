@@ -113,6 +113,7 @@ BOOL daPy_lk_c::checkNextModeSwim() {
 BOOL daPy_lk_c::changeSwimProc() {
     BOOL res;
     cXyz local_18;
+    if (zm_boots_no_swim(this)) return FALSE; // [zeldamix] TP's Iron Boots: he walks the bottom
     
     if (
         checkNoResetFlg0(daPyFlg0_UNK80) &&

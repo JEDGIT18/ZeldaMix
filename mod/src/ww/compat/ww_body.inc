@@ -1257,11 +1257,13 @@ bool ww_body_execute(daAlink_c* alink) {
     const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
     ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
+    ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     g_body->execute();
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
+    ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     // dev: ZM_DEV_HOLDBOTTLE = a TP bottle item (hex) held in his hand while he stands (its look up close)
     static const int s_holdBottle = [] {
         const char* v = std::getenv("ZM_DEV_HOLDBOTTLE");
@@ -1524,6 +1526,7 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // (TP: no-draw flag = material/diff only)
 // His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link (hooks.cpp)
 bool ww_body_own_event() { return g_body && ww::zm_own_event(g_body); }
+bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
 void ww_lantern_draw(daAlink_c* link) {
     if (g_body) ww::zm_bottle_insect_draw(g_body);  // TP's larva / worm in his bottle (TP's draw too)

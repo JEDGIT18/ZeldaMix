@@ -32,6 +32,7 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, i
 void ww_body_draw_effects();
 void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
 bool ww_body_own_event();                 // his own event (bottle use)
+bool ww_body_out_of_air();                // TP's air meter ran out (Iron Boots under water)
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_lab_setup(daAlink_c* alink);
@@ -58,6 +59,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
     if (dComIfGs_getLife() == 0) return "dead";
+    if (ww_body_out_of_air()) return "dead";  // drowned: TP's death (checkDeadHP: air meter empty)
     // Lab only: TP Link in the same lab setup, for side-by-side comparisons
     static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
     if (s_tpLink) return "lab: TP Link";

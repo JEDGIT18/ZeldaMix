@@ -308,6 +308,12 @@ RULES = [
      r"bootModel->setAnmMtx(bootsJointIdx, mpCLModel->getAnmMtx(CL_JNT_\g<1>FOOT_JNT_e)); // [zeldamix] HD piece order", "HD boots piece order (B)"),
     (r"bootModel->setAnmMtx\(bootsJointIdx\+1, mpCLModel->getAnmMtx\(CL_JNT_([RL])FOOT_JNT_e\)\);",
      r"bootModel->setAnmMtx(bootsJointIdx+1, mpCLModel->getAnmMtx(CL_JNT_\g<1>TOE_JNT_e)); // [zeldamix] HD piece order", "HD boots piece order (C)"),
+    # TP's Iron Boots under water (ww_bootswater.inc): with them on he walks the bottom instead of
+    # swimming (WW took them off), and only TP's water items work there
+    (r"(BOOL daPy_lk_c::changeSwimProc\(\) \{\r?\n    BOOL res;\r?\n    cXyz local_18;\r?\n)(?!\s+if \(zm_boots_no_swim)",
+     r"\1    if (zm_boots_no_swim(this)) return FALSE; // [zeldamix] TP's Iron Boots: he walks the bottom\n", "boots: no swim"),
+    (r"(    if \(int zb = zm_bottle_button\(this, i_itemBtn\); zb >= 0\) return zb; // \[zeldamix\] TP's bottles)(\r?\n)(?!\s+if \(!zm_boots_water_item_ok)",
+     r"\1\2    if (!zm_boots_water_item_ok(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water\2", "boots: water items"),
     # TP's bottles (user: TP contents and rules, WW animations and look; ww_bottle.inc)
     (r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
      r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",

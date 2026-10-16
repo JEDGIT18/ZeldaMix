@@ -1,0 +1,135 @@
+// TP's Iron Boots under water for WW Link (user, 2026-10-15: build it, TP's rules). WW's own iron
+// boots come off in deep water (changeSwimProc) and he swims; TP Link keeps them on and walks the
+// bottom: his land moves with TP's water gravity and fall speed (d_a_alink.cpp setSpecialGravity:
+// FLG0_WATER_IN_MOVE -> mSwim mBootsGravity / mBootsMaxFallSpeed), the air meter counting down
+// (checkOxygenTimer; out of air = TP's death, hooks.cpp handoff), only TP's water items
+// (checkAcceptUseItemInWater: boots, water bombs, clawshot), boots put on while swimming sink him,
+// boots taken off float him up (procSwimUp). TP's numbers are read from TP Link's own tables.
+// Included in player_tu.cpp after the player code, inside namespace ww.
+
+namespace {
+bool s_zmWaterIn = false;   // walking under water with the boots (TP: FLG0_WATER_IN_MOVE)
+int s_zmOxygenWait = 90;    // TP field_0x2fbe: frames before the meter shows / hides
+
+// deep enough that he would swim (WW changeSwimProc: water this far above his feet)
+bool zm_deep_water(daPy_lk_c* b) {
+    return b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) && b->mWaterY - b->current.pos.y > b->m_HIO->mSwim.m.field_0x24;
+}
+
+// TP's checkOxygenTimer, his head under water = the timer runs
+void zm_oxygen_frame(bool under) {
+    // TP sets 600 when a game starts (d_com_inf_game.cpp); a stage loaded directly (the lab) has 0
+    if (::dComIfGp_getMaxOxygen() <= 0) ::dComIfGp_setMaxOxygen(600);
+    if (::dComIfGp_getOxygenShowFlag()) {
+        if (!under) {
+            ::dComIfGp_setOxygenCount(::dComIfGp_getMaxOxygen());
+            if (s_zmOxygenWait < 90) {
+                s_zmOxygenWait++;
+            } else {
+                ::dComIfGp_offOxygenShowFlag();
+                ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
+                s_zmOxygenWait = 90;
+            }
+        } else if (!::dComIfGp_event_runCheck()) {
+            ::dComIfGp_setOxygenCount(-1);
+        }
+    } else if (!under) {
+        // hidden and out of the water: full (TP offOxygenTimer on every swim exit; the meter's shown
+        // value starts from this - from 0 it read as drowned the moment it showed)
+        if (::dComIfGp_getOxygen() != ::dComIfGp_getMaxOxygen()) ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
+    } else {
+        if (s_zmOxygenWait != 0) {
+            s_zmOxygenWait--;
+        } else {
+            ::dComIfGp_onOxygenShowFlag();
+            ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
+        }
+    }
+}
+}  // namespace
+
+bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && b->checkEquipHeavyBoots(); }
+
+// changeSwimProc (port rule): with the boots on he doesn't swim - he walks the bottom (TP)
+BOOL zm_boots_no_swim(daPy_lk_c* b) {
+    if (!b->checkEquipHeavyBoots() || !zm_deep_water(b)) return FALSE;
+    if (!s_zmWaterIn) {
+        s_zmWaterIn = true;
+        b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // not at the surface
+        ::zm::dev("boots: under water (water {:.0f} above his feet)", b->mWaterY - b->current.pos.y);
+    }
+    return TRUE;
+}
+
+// checkNewItemChange (port rule): under water only TP's water items (checkAcceptUseItemInWater)
+BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn) {
+    if (!s_zmWaterIn) return TRUE;
+    const u8 tp = ::dComIfGp_getSelectItem(btn);
+    return tp == ::dItemNo_HVY_BOOTS_e || tp == ::dItemNo_WATER_BOMB_e || ::daPy_py_c::checkHookshotItem(tp);
+}
+
+// Before his execute: TP's water gravity and fall speed while he walks the bottom
+void zm_boots_water_pre(daPy_lk_c* b) {
+    if (!zm_boots_water(b)) return;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    b->gravity = a->mpHIO->mSwim.m.mBootsGravity;
+    b->maxFallSpeed = a->mpHIO->mSwim.m.mBootsMaxFallSpeed;
+}
+
+// After his execute: in / out of the water, boots off (float up), boots put on while swimming (sink),
+// the air meter, TP Link's water flags for TP's code
+void zm_boots_water_frame(daPy_lk_c* b) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == NULL) return;
+    const bool heavy = b->checkEquipHeavyBoots();
+    const bool deep = zm_deep_water(b);
+    static int s_trace = 0;  // dev: the water around him, once a second
+    if ((s_trace++ % 60) == 0 && (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zmWaterIn)) {
+        ::zm::dev("boots: water {:.0f} feet {:.0f} head {:.0f} in {} heavy {} under {} air {}/{} proc {}", b->mWaterY, b->current.pos.y,
+            b->mHeadTopPos.y, int(s_zmWaterIn), int(heavy), int(b->mWaterY > b->mHeadTopPos.y), int(::dComIfGp_getNowOxygen()), int(::dComIfGp_getOxygen()),
+            int(b->mCurProc));
+    }
+    // boots put on while swimming (TP procSwimUp/Wait: setHeavyBoots, then he sinks)
+    if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !heavy) {
+        for (u8 btn = 0; btn < 2; btn++) {
+            if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e && (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
+                b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+                b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
+                dComIfGp_clearPlayerStatus0(0, daPyStts0_SWIM_e);
+                s_zmWaterIn = true;
+                b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
+                b->procFall_init(1, 0.0f);
+                ::zm::dev("boots: on while swimming - sinking");
+                break;
+            }
+        }
+    }
+    if (s_zmWaterIn && !heavy) {
+        // boots off under water: he floats up (WW: under water, not at the surface, swim wait rises)
+        s_zmWaterIn = false;
+        if (deep) {
+            dComIfGp_setItemTimeCount(900);
+            b->procSwimWait_init(FALSE);
+            ::zm::dev("boots: off under water - floating up");
+        }
+    } else if (s_zmWaterIn && !deep) {
+        s_zmWaterIn = false;  // walked out
+        b->onNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
+        ::zm::dev("boots: out of the water");
+    }
+    // his head under the surface (TP: FLG0_SWIM_UP off and the water over him)
+    const bool under = s_zmWaterIn && b->mWaterY > b->mHeadTopPos.y;
+    zm_oxygen_frame(under);
+    if (s_zmWaterIn) {
+        a->onNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
+        a->offNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
+    } else {
+        a->offNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
+        a->onNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
+    }
+}
+
+// TP's death when out of air (daAlink_c::checkDeadHP: meter shown and empty) - hooks.cpp hands off
+bool zm_out_of_air() {
+    return ::dComIfGp_getOxygenShowFlag() && ::dComIfGp_getNowOxygen() == 0 && ::dComIfGp_getOxygen() == 0;
+}
