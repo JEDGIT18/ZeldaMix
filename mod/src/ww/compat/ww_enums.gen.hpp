@@ -3564,14 +3564,14 @@ enum fopAc_Status_e {
 // needs: fopAc_Attn_TYPE_TREASURE_e
 // from include/f_op/f_op_actor.h
 enum fopAc_AttentionType_e {
-    fopAc_Attn_TYPE_MISC_e     = 0x0, 
-    fopAc_Attn_TYPE_TALK_e     = 0x1, 
-    fopAc_Attn_TYPE_BATTLE_e   = 0x2, 
-    fopAc_Attn_TYPE_SPEAK_e    = 0x3, 
-    fopAc_Attn_TYPE_CARRY_e    = 0x4, 
-    fopAc_Attn_TYPE_DOOR_e     = 0x5, 
-    fopAc_Attn_TYPE_TREASURE_e = 0x6, 
-    fopAc_Attn_TYPE_SHIP_e     = 0x7,
+    fopAc_Attn_TYPE_MISC_e = ::fopAc_attn_LOCK_e, 
+    fopAc_Attn_TYPE_TALK_e = ::fopAc_attn_TALK_e, 
+    fopAc_Attn_TYPE_BATTLE_e = ::fopAc_attn_BATTLE_e, 
+    fopAc_Attn_TYPE_SPEAK_e = ::fopAc_attn_SPEAK_e, 
+    fopAc_Attn_TYPE_CARRY_e = ::fopAc_attn_CARRY_e, 
+    fopAc_Attn_TYPE_DOOR_e = ::fopAc_attn_DOOR_e, 
+    fopAc_Attn_TYPE_TREASURE_e = ::fopAc_attn_JUEL_e, 
+    fopAc_Attn_TYPE_SHIP_e = 0x7F,
 };
 
 // needs: fopAc_Attn_ACTION_SHIP_e

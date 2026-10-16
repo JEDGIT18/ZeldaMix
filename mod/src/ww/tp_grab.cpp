@@ -15,6 +15,7 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setForceGrab", BOOL(daAlink_c*, fopAc_ac_c*, BOOL, BOOL), AlinkSetForceGrab);
 DEFINE_HOOK(&dAttCatch_c::request, AttCatchRequest);
 DEFINE_HOOK_SYMBOL("dBgS::RideCallBack", void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);  // const& as a pointer
+DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 
 namespace zm {
 bool ww_link_active();                                                   // hooks.cpp
@@ -90,12 +91,28 @@ void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
     BgsRideCallBack::g_orig(bgs, poly, who);
 }
 
+// TP's attention lists (doors, chests, NPCs, signs, lock-on) measure from the player's attention point
+// minus daPy_py_c::getAttentionOffsetY (57.5): TP Link's point is 150 above his feet -> 92.5, the
+// height TP's reach tables (check_distace upper / lower y) are made for. WW Link's point is WW's, 92.5
+// up, which put that 57.5 low (no "Open" at doors or chests). While he is active it is TP's height.
+void on_att_owner_pos(ModContext*, void* args, void*, void*) {
+    dAttention_c* self = mods::arg<dAttention_c*>(args, 0);
+    AttOwnerPos::g_orig(self);
+    if (ww_link_active() && self->mpPlayer != nullptr && fopAcM_GetName(self->mpPlayer) == fpcNm_ALINK_e &&
+        !((daPy_py_c*)self->mpPlayer)->checkNowWolf()) {
+        self->mOwnerAttnPos.y = self->mpPlayer->current.pos.y + 150.0f - daPy_py_c::getAttentionOffsetY();
+    }
+}
+
 ModResult install_grab_hooks(ModError* error) {
     if (mods::hook::replace<AlinkSetForceGrab>(on_set_force_grab) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::setForceGrab");
     }
     if (mods::hook::replace<AttCatchRequest>(on_att_catch_request_hook) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook dAttCatch_c::request");
+    }
+    if (mods::hook::replace<AttOwnerPos>(on_att_owner_pos) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook dAttention_c::setOwnerAttentionPos");
     }
     if (mods::hook::replace<BgsRideCallBack>(on_bgs_ride_callback) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook dBgS::RideCallBack");

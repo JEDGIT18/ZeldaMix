@@ -4169,7 +4169,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
                     }
                 }
                 if (dComIfGp_getDoStatus() == dActStts_OPEN_e) {
-                    if (mpAttnEntryA->mType == 5) {
+                    if (mpAttnEntryA->mType == fopAc_Attn_TYPE_DOOR_e) { // [zeldamix] TP's door type
                         fopAcM_orderDoorEvent(this, mpAttnActorA);
 #if VERSION > VERSION_DEMO
                         changeWaitProc();

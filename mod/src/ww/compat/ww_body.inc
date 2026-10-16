@@ -1292,6 +1292,39 @@ bool ww_body_execute(daAlink_c* alink) {
                 s_traceFrames = 6;
             }
         }
+        // dev: ZM_DEV_NEAR=profile[,dist] - once, he is put in front of the nearest actor of that profile
+        // (along its facing, default 120 away), facing it: doors, chests, NPCs, signs for interaction tests
+        static fpc_ProcID s_near = fpcM_ERROR_PROCESS_ID_e;
+        if (const char* nv = std::getenv("ZM_DEV_NEAR"); nv && s_near == fpcM_ERROR_PROCESS_ID_e && s_frames > 40) {
+            s_near = g_owner;
+            struct Find { s16 name; cXyz from; fopAc_ac_c* best; f32 bestD; } find{s16(std::strtol(nv, nullptr, 0)), g_body->current.pos, nullptr, 1e30f};
+            f32 dist = 120.0f;
+            if (const char* c = std::strchr(nv, ',')) dist = f32(std::atof(c + 1));
+            ::fopAcIt_Judge([](void* ac, void* data) -> void* {
+                Find* f = (Find*)data;
+                fopAc_ac_c* a = (fopAc_ac_c*)ac;
+                if (fopAcM_GetName(a) == f->name) {
+                    const f32 d = a->current.pos.abs2(f->from);
+                    if (d < f->bestD) { f->bestD = d; f->best = a; }
+                }
+                return nullptr;
+            }, &find);
+            if (find.best != nullptr) {
+                const s16 ang = find.best->shape_angle.y;
+                cXyz p(find.best->current.pos.x + dist * cM_ssin(ang), find.best->current.pos.y + 20.0f,
+                       find.best->current.pos.z + dist * cM_scos(ang));
+                g_body->current.pos = g_body->old.pos = p;
+                alink->current.pos = alink->old.pos = p;
+                g_body->mAcch.m_gnd.ClearPi();
+                g_body->mAcch.ClrGroundHit();
+                g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
+                g_body->shape_angle.y = g_body->current.angle.y = s16(ang + 0x8000);
+                ::zm::dev("lab: put in front of profile {:#x} at ({:.0f}, {:.0f}, {:.0f}) facing {:#x}", int(find.name), find.best->current.pos.x,
+                    find.best->current.pos.y, find.best->current.pos.z, u16(ang));
+            } else {
+                ::zm::dev("lab: no actor of profile {:#x}", int(find.name));
+            }
+        }
     }
     g_body->old = g_body->current;
     ww_particles_init();  // once: WW's particle control, with common.jpc from the HD dump
@@ -1566,6 +1599,18 @@ bool ww_body_execute(daAlink_c* alink) {
         alink->attention_info.position = g_body->current.pos + alink->mMagneBootsTopVec * rel.y;
     }
     alink->eyePos = g_body->eyePos;
+    // TP's events start only when both sides allow them (dEvt_control_c::commonCheck): TP Link's own
+    // condition, which TP's execute sets each frame (d_a_alink.cpp: on walkable ground and not flying -
+    // doors, chests' item get, talk; swimming - talk), from his WW state (doors, chests, NPCs, signs)
+    if (!g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) && g_body->mAcch.ChkGroundHit() &&
+        !g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM)) {
+        cM3dGPla tri;
+        if (dComIfG_Bgsp().GetTriPla(g_body->mAcch.m_gnd, &tri) && cBgW_CheckBGround(tri.mNormal.y)) {
+            alink->eventInfo.onCondition(dEvtCnd_40_e | dEvtCnd_10_e | dEvtCnd_CANGETITEM_e | dEvtCnd_CANDOOR_e | dEvtCnd_CANTALK_e);
+        }
+    } else if (g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM)) {
+        alink->eventInfo.onCondition(dEvtCnd_CANTALK_e);
+    }
     // TP's body-part positions (daAlink_c::setBodyPartPos, in TP's execute, which doesn't run for him):
     // its camera aims around the subject eye and frames his head; stale, they stayed where TP Link was.
     *alink->getSubjectEyePos() = ww_aim_camera_eye(g_body);

@@ -51,6 +51,27 @@ def find_enums():
 TP_TYPED = {"dCcG_At_Spl", "dCcG_Tg_Spl"}
 
 
+# WW enumerators compared against TP data take TP's values by name: WW Link reads TP's attention lists
+# (dAttention_c getActionBtnB / GetLockonList), whose entry types are TP's fopAc_attention_type (its
+# layout depends on TP's platform defines; Dusklight's matches WW's today). WW's ship has no TP type.
+TP_VALUES = {
+    "fopAc_Attn_TYPE_MISC_e": "::fopAc_attn_LOCK_e",
+    "fopAc_Attn_TYPE_TALK_e": "::fopAc_attn_TALK_e",
+    "fopAc_Attn_TYPE_BATTLE_e": "::fopAc_attn_BATTLE_e",
+    "fopAc_Attn_TYPE_SPEAK_e": "::fopAc_attn_SPEAK_e",
+    "fopAc_Attn_TYPE_CARRY_e": "::fopAc_attn_CARRY_e",
+    "fopAc_Attn_TYPE_DOOR_e": "::fopAc_attn_DOOR_e",
+    "fopAc_Attn_TYPE_TREASURE_e": "::fopAc_attn_JUEL_e",
+    "fopAc_Attn_TYPE_SHIP_e": "0x7F",
+}
+
+
+def tp_values(block):
+    for n, v in TP_VALUES.items():
+        block = re.sub(r"\b%s\s*=\s*[^,}]+" % n, "%s = %s" % (n, v), block)
+    return block
+
+
 def typed_constants(name, body):
     out, val = [], -1
     for item in body.split(","):
@@ -94,7 +115,7 @@ def main():
             body = re.search(r"\{(.*)\}", blocks[key], re.S).group(1)
             lines.append(typed_constants(ename, body))
         else:
-            lines.append(blocks[key])
+            lines.append(tp_values(blocks[key]))
         lines.append("")
     open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
     missing = sorted(w for w in want if w not in enums)
