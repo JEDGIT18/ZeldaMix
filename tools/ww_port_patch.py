@@ -527,6 +527,17 @@ RULES = [
     (r"(    BOOL procZmFishCast\(\);)(\r?\n)(?!\s+BOOL procZmDevPose_init)",
      r"\1\2    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (ww_rod.inc)\2    BOOL procZmDevPose();\2",
      "dev pose decls"),
+    # TP's Spinner ridden (ww_spinner.inc procZmSpinner; TP procSpinnerReady/Wait)
+    (r"(        daPyProc_ZM_DEV_POSE_e = 0xE7, // \[zeldamix\] dev: hold a pose)(\r?\n)(?!\s+daPyProc_ZM_SPINNER_e)",
+     r"\1\2        daPyProc_ZM_SPINNER_e = 0xE8, // [zeldamix] TP Spinner ride\2", "spinner proc id"),
+    (r"(    /\* 0xE7 \*/ \{&daPy_lk_c::procZmDevPose,[^\r\n]*)(\r?\n)(?!\s+/\* 0xE8)",
+     r"\1\2    /* 0xE8 */ {&daPy_lk_c::procZmSpinner,            ModeFlg_MIDAIR}, // [zeldamix] TP Spinner ride\2",
+     "spinner proc entry"),
+    (r"(    BOOL procZmDevPose\(\);)(\r?\n)(?!\s+BOOL procZmSpinner_init)",
+     r"\1\2    BOOL procZmSpinner_init(); // [zeldamix] TP Spinner (ww_spinner.inc)\2    BOOL procZmSpinner();\2",
+     "spinner decls"),
+    (r"(    if \(int zr = zm_rod_button\(this, i_itemBtn\); zr >= 0\) return zr; // \[zeldamix\] TP's Fishing Rod)(\r?\n)(?!\s+if \(int zs)",
+     r"\1\2    if (int zs = zm_spinner_button(this, i_itemBtn); zs >= 0) return zs; // [zeldamix] TP's Spinner\2", "spinner button"),
     # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc zm_rod_button); after the
     # Iron Boots' water check (the rod is no water item)
     (r"(    if \(!zm_boots_water_item_ok\(this, i_itemBtn\)\) return FALSE; // \[zeldamix\] TP: only water items under water)(\r?\n)(?!\s+if \(int zr)",

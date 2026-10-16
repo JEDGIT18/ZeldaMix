@@ -1,0 +1,165 @@
+// TP's Spinner for WW Link (user, 2026-10-16): WW Link rides TP's spinner actor (d_a_spinner.cpp) the
+// whole time, TP's rules, TP's spinner toon-lit, WW's sailing stance (ANM_VOYAGE1, picked against TP
+// Link's ride crouch). Included in player_tu.cpp after the player code, inside namespace ww.
+//
+// TP Link (d_a_alink_spinner.inc): procSpinnerReadyInit makes the spinner (fpcNm_SPINNER, wait arg 0)
+// under him, keeps it in mRideAcKeep and hops (speed.y 26); procSpinnerReady drops him onto it;
+// procSpinnerWait rides (mRideStatus RIDETYPE_SPINNER): while the item button is held the stick turns
+// him (384 * v^2 a frame), letting go launches it (spinner->setMove(getSpinnerRideSpeedF,
+// getSpinnerRideMoveTime)); the button again or a sword swing jumps off. Each frame he is placed on it
+// (setSpinnerSyncPos). The spinner reads TP Link: checkSpinnerRide/mRideAcKeep (whose it is),
+// PROC_SPINNER_READY while he hops on (else an unridden waiting spinner deletes itself), his
+// current.angle.y before the launch; it reads the stick (steering) and A (jump) itself.
+
+namespace {
+int s_spinPhase = 0;       // 0 hopping on, 1 riding
+int s_spinTimer = 0;
+bool s_spinMoving = false;  // launched
+bool s_spinTrig = false;    // his Spinner button pressed this frame
+}  // namespace
+
+daSpinner_c* zm_spinner_actor() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    return a != NULL ? (daSpinner_c*)a->mRideAcKeep.getActor() : NULL;
+}
+
+bool zm_spinner_riding(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc_ZM_SPINNER_e; }
+
+// checkNewItemChange (port rule): TP's Spinner on the pressed button. -1 = not the Spinner.
+int zm_spinner_button(daPy_lk_c* b, u8 btn) {
+    if (::dComIfGp_getSelectItem(btn) != ::dItemNo_SPINNER_e) return -1;
+    if (zm_spinner_riding(b)) {
+        s_spinTrig = true;
+        return FALSE;
+    }
+    if (!b->mAcch.ChkGroundHit() || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) return FALSE;
+    b->mReadyItemBtn = btn;
+    return b->procZmSpinner_init();
+}
+
+namespace {
+void zm_spinner_leave(daPy_lk_c* b, const char* why) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a != NULL) {
+        a->mRideStatus = 0;
+        a->mRideAcKeep.clearData();
+        if (a->mProcID == ::daAlink_c::PROC_SPINNER_WAIT || a->mProcID == ::daAlink_c::PROC_SPINNER_READY) {
+            a->mProcID = ::daAlink_c::PROC_WAIT;
+        }
+    }
+    s_spinPhase = 0;
+    ::zm::dev("spinner: off ({})", why);
+}
+}  // namespace
+
+BOOL daPy_lk_c::procZmSpinner_init() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == NULL) return FALSE;
+    {  // TP's spinner model (TP Link's archive Alink 0x21, d_a_spinner.cpp) shaded like his HD models, once
+        static J3DModelData* s_done = NULL;
+        J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 0x21);
+        if (d == NULL) ::zm::dev("spinner: TP model not found (Alink 0x21)");
+        if (d != NULL && d != s_done) {
+            const int n = zm_toon_model_data(this, d, ::mDoExt_getArchiveHeap());
+            ::zm::dev("spinner: TP model toon-shaded ({} of {} materials)", n, d->getMaterialNum());
+            s_done = d;
+        }
+    }
+    a->current.pos = current.pos;
+    a->shape_angle = shape_angle;
+    fopAc_ac_c* sp = (fopAc_ac_c*)::fopAcM_fastCreate(::fpcNm_SPINNER_e, ::daSpinner_c::getWaitArg(), &current.pos,
+                                                     fopAcM_GetRoomNo(a), &shape_angle, NULL, -1, NULL, NULL);
+    if (sp == NULL) return FALSE;
+    commonProcInit(daPyProc_ZM_SPINNER_e);
+    deleteEquipItem(TRUE);
+    a->mRideAcKeep.setData(sp);
+    a->mProcID = ::daAlink_c::PROC_SPINNER_READY;
+    s_spinPhase = 0;
+    s_spinTimer = 8;
+    s_spinMoving = false;
+    mNormalSpeed = 0.0f;
+    speedF = 0.0f;
+    speed.y = 26.0f;  // TP's hop up onto it
+    current.angle.y = shape_angle.y;
+    setSingleMoveAnime(ANM_JMPST, 1.0f, 0.0f, -1, 3.0f);
+    a->seStartOnlyReverb(::Z2SE_AL_SPINNER_START);
+    ::zm::dev("spinner: out, hopping on");
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmSpinner() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    daSpinner_c* sp = zm_spinner_actor();
+    const bool trig = s_spinTrig;
+    s_spinTrig = false;
+    if (a == NULL || sp == NULL || sp->getDeleteFlg()) {
+        zm_spinner_leave(this, "spinner gone");
+        return procFall_init(1, 0.0f);
+    }
+    mNormalSpeed = 0.0f;
+    speedF = 0.0f;
+    if (s_spinPhase == 0) {  // TP procSpinnerReady: over it until he comes down onto it
+        current.pos.x = sp->current.pos.x;
+        current.pos.z = sp->current.pos.z;
+        s_spinTimer--;
+        if ((s_spinTimer < 0 && current.pos.y <= sp->getModelMtx()[1][3]) || s_spinTimer < -30) {
+            s_spinPhase = 1;
+            current.pos.y = sp->getModelMtx()[1][3];
+            speed.y = 0.0f;
+            a->mProcID = ::daAlink_c::PROC_SPINNER_WAIT;
+            a->mRideStatus = ::daAlink_c::RIDETYPE_SPINNER;
+            a->mProcVar2.field_0x300c = 0;
+            setSingleMoveAnime(ANM_VOYAGE1, 1.0f, 0.0f, -1, 4.0f);
+            ::zm::dev("spinner: riding");
+        }
+        return TRUE;
+    }
+    // TP procSpinnerWait
+    a->mProcID = ::daAlink_c::PROC_SPINNER_WAIT;
+    a->mRideStatus = ::daAlink_c::RIDETYPE_SPINNER;
+    if (sp->checkSpinnerTagEnd()) {
+        zm_spinner_leave(this, "spinner track end");
+        speed.y = 20.0f;
+        return procFall_init(1, 0.0f);
+    }
+    if (!s_spinMoving) {
+        if (!itemButton()) {  // let go: off it goes
+            s_spinMoving = true;
+            a->mProcVar2.field_0x300c = 1;
+            sp->setMove(a->getSpinnerRideSpeedF(), a->getSpinnerRideMoveTime());
+            ::zm::dev("spinner: launched");
+        } else if (mStickDistance > 0.05f) {  // aiming: the stick turns him (TP: 384 * v^2 a frame)
+            const f32 x = mDoCPd_c::getStickX3D(PAD_1);
+            const s16 turn = s16(384.0f * x * std::fabs(x));
+            shape_angle.y = s16(shape_angle.y - turn);
+            current.angle.y = shape_angle.y;
+        }
+    } else {
+        if (trig || swordTrigger()) {  // TP: the Spinner button again or a sword swing jumps off
+            zm_spinner_leave(this, trig ? "button" : "sword");
+            speed.y = 20.0f;
+            return procFall_init(1, 0.0f);
+        }
+        current.angle.y = sp->current.angle.y;
+    }
+    a->current.angle.y = current.angle.y;
+    return TRUE;
+}
+
+// After his execute: on the spinner (TP setSpinnerSyncPos: its model's position, tilted with it)
+void zm_spinner_hold(daPy_lk_c* b) {
+    if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
+    daSpinner_c* sp = zm_spinner_actor();
+    if (sp == NULL) return;
+    mDoMtx_multVecZero(sp->getModelMtx(), &b->current.pos);
+    b->old.pos = b->current.pos;
+    b->speed.y = 0.0f;
+    if (!s_spinMoving) {
+        // facing his aim until launched; then the spinner's heading (TP shape_angle kept from the aim)
+    }
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a != NULL) {
+        a->current.pos = b->current.pos;
+        a->old.pos = b->current.pos;
+    }
+}
