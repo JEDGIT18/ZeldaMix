@@ -121,6 +121,10 @@ BOOL daPy_lk_c::procZmSpinner() {
         return TRUE;
     }
     // TP procSpinnerWait
+    if (sp->mSpinnerTag >= 3) {  // dev: spin speed in a switch (TP's switch turns at > 3000 for 200 frames)
+        static int s_t = 0;
+        if ((s_t++ % 15) == 0) ::zm::dev("spinner spin: speed {} dir {}", int(sp->field_0xa82), int(sp->field_0xa76));
+    }
     {  // dev: the spinner's tag (switch slot) / rail / jump state as it changes
         static int s_last = -1;
         const int st = int(sp->mSpinnerTag) | (sp->checkPathMoveNow() != NULL ? 0x10 : 0) | (sp->getJumpFlg() ? 0x20 : 0);
