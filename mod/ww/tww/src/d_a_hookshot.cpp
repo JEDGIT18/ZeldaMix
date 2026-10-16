@@ -80,7 +80,7 @@ BOOL daHookshot_c::procWait_init(BOOL playSe) {
 BOOL daHookshot_c::procWait() {
     daPy_lk_c* link = daPy_getPlayerLinkActorClass();
     current.pos = link->getHookshotRootPos();
-    MtxP leftHandtx = link->getModelJointMtx(0x08); // cl_LhandA joint
+    MtxP leftHandtx = link->getModelJointMtx(zm_hook_hand_jnt()); // cl_LhandA joint [zeldamix] or the Double Clawshot's right hand
     cMtx_copy(leftHandtx, mMtx);
     mMtx[0][3] = current.pos.x;
     mMtx[1][3] = current.pos.y;

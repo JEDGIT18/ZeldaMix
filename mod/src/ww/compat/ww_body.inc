@@ -34,7 +34,92 @@ inline const std::vector<FpArmJoint>& fp_arm_table() {
     return s_table;
 }
 
+// The Double Clawshot's right-hand shots: WW's pose with his arms swapped and mirrored (WW has no
+// right-hand hookshot animation; user: alternate hands, mirrored pose). cl's arms are mirror images in
+// their parents' frames, mirrored across the local z axis (rest poses: shoulder and upper arm Euler
+// (x, y, z) <-> (-x, -y, z), forearm the same, the hands a fixed roll apart): a joint's local rotation
+// goes to its partner as q -> (-qx, -qy, qz, qw) times the rest correction conj(S(rest)) * partner rest,
+// its translation with z negated. The callback runs in joint order (left arm 5-8, then right 9-12):
+// the right arm takes the left's pose of this frame, the left the right's of the last frame.
+namespace {
+constexpr int kArmL[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e, CL_JNT_CL_LHANDA_e};
+constexpr int kArmR[4] = {CL_JNT_RSHOULDER_JNT_e, CL_JNT_RARMA_JNT_e, CL_JNT_RARMB_JNT_e, CL_JNT_CL_RHANDA_e};
+Quaternion g_armQ[CL_NUM_JNTS_e];
+J3DTransformInfo g_armT[CL_NUM_JNTS_e];
+bool g_armHave[CL_NUM_JNTS_e] = {};
+
+int g_armMirAxis = 2;  // the reflected axis of the arms' parent frames (dev: ZM_DEV_ARMMIR=x|y|z)
+Quaternion quat_mirror(const Quaternion& q) {
+    switch (g_armMirAxis) {
+    case 0: return Quaternion{q.x, -q.y, -q.z, q.w};
+    case 1: return Quaternion{-q.x, q.y, -q.z, q.w};
+    default: return Quaternion{-q.x, -q.y, q.z, q.w};
+    }
+}
+Quaternion quat_conj(const Quaternion& q) { return Quaternion{-q.x, -q.y, -q.z, q.w}; }
+Quaternion rest_quat(daPy_lk_c* b, int jnt) {
+    const J3DTransformInfo& t = b->mpCLModelData->getJointNodePointer(jnt)->getTransformInfo();
+    Quaternion q;
+    JMAEulerToQuat(t.mRotation.x, t.mRotation.y, t.mRotation.z, &q);
+    return q;
+}
+// the partner's local pose mirrored onto this joint
+void arm_mirror_from(daPy_lk_c* b, int jnt, int partner, J3DTransformInfo* info, Quaternion* quat) {
+    if (!g_armHave[partner]) return;
+    const Quaternion corr = [&] {
+        Quaternion c, a = quat_conj(quat_mirror(rest_quat(b, partner))), r = rest_quat(b, jnt);
+        mDoMtx_QuatConcat(&a, &r, &c);
+        return c;
+    }();
+    Quaternion m = quat_mirror(g_armQ[partner]);
+    mDoMtx_QuatConcat(&m, &corr, quat);
+    info->mScale = g_armT[partner].mScale;
+    info->mTranslate = g_armT[partner].mTranslate;
+    if (g_armMirAxis == 0) info->mTranslate.x = -info->mTranslate.x;
+    else if (g_armMirAxis == 1) info->mTranslate.y = -info->mTranslate.y;
+    else info->mTranslate.z = -info->mTranslate.z;
+}
+}  // namespace
+
 void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternion* quat) {
+    static const bool s_axisRead = [] {
+        if (const char* v = std::getenv("ZM_DEV_ARMMIR")) g_armMirAxis = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : 2;
+        return true;
+    }();
+    (void)s_axisRead;
+    // his torso too: WW's hookshot aim turns his chest to bring the left shoulder forward; with only the
+    // arms swapped that twist pointed the right arm out sideways (user). The torso joints are their own
+    // mirror partners (frames lateral along z; rests symmetric). BODY_CHN carries his aim (mBodyAngle,
+    // added in WW's callback before this) and stays. Dev: ZM_DEV_TORSOMIR=list of joint numbers.
+    static std::vector<int> s_torso = [] {
+        std::vector<int> t = {CL_JNT_STOMACH_JNT_e, CL_JNT_CHEST_JNT_e, CL_JNT_NECK_JNT_e, CL_JNT_HEAD_JNT_e};  // head too: it kept the left-handed counter-turn
+        if (const char* v = std::getenv("ZM_DEV_TORSOMIR")) {
+            t.clear();
+            for (const char* p = v; *p;) {
+                t.push_back(std::atoi(p));
+                const char* e = std::strchr(p, ',');
+                if (!e) break;
+                p = e + 1;
+            }
+        }
+        return t;
+    }();
+    if (g_zmHookRight && zm_hook_double(b)) {
+        for (int t : s_torso) {
+            if (t != jointNo) continue;
+            *quat = quat_mirror(*quat);
+            info->mTranslate.z = -info->mTranslate.z;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        const bool left = jointNo == kArmL[i], right = jointNo == kArmR[i];
+        if (!left && !right) continue;
+        g_armQ[jointNo] = *quat;  // WW's own pose, kept for the partner
+        g_armT[jointNo] = *info;
+        g_armHave[jointNo] = true;
+        if (g_zmHookRight && zm_hook_double(b)) arm_mirror_from(b, jointNo, left ? kArmR[i] : kArmL[i], info, quat);
+        break;
+    }
     if (!b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return;
     for (const FpArmJoint& j : fp_arm_table()) {
         if (j.joint != jointNo) continue;
@@ -391,7 +476,8 @@ void fp_upper(FpArm& a) {  // shoulder -> elbow
         // a little below it (HD's arm runs from the bottom straight into the hookshot)
         const cXyz down = g_fpEye - fp_cam_point(cXyz(0.0f, 0.0f, -1.0f));
         const cXyz left = fp_cam_point(cXyz(0.0f, 1.0f, 0.0f)) - g_fpEye;
-        const cXyz aligned = g_fpHookHand - g_fpDir * g_fpHookElbow.x + left * g_fpHookElbow.y + down * g_fpHookElbow.z;
+        const f32 side = ww::g_zmHookRight ? -1.0f : 1.0f;  // the right arm: its elbow to the right
+        const cXyz aligned = g_fpHookHand - g_fpDir * g_fpHookElbow.x + left * (g_fpHookElbow.y * side) + down * g_fpHookElbow.z;
         // only part of the way from WW's own elbow: a natural bend, not a straight pole (user)
         target = natural + (aligned - natural) * g_fpHookBend;
     } else {
@@ -466,7 +552,7 @@ int fp_cb(J3DJoint* node, int timing) {
         return 1;
     }
     if (!g_fpOn) return 1;
-    if (g_fpHook && Arm != 0) return 1;  // hookshot: only his hookshot arm is placed
+    if (g_fpHook && Arm != (ww::g_zmHookRight ? 1 : 0)) return 1;  // hookshot: only his hookshot arm (the Double Clawshot's firing one)
     if (Part == 0) fp_upper(a);
     else if (Part == 1) fp_fore(a);
     else fp_hand(a, Arm == 1 && !g_fpHook);
@@ -1079,6 +1165,7 @@ bool ww_body_execute(daAlink_c* alink) {
     g_body->execute();
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
+    ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
     {  // dev: his water state (swimming)
         static int s_wtr = -1;
         const int wtr = int(g_body->mAcch.ChkWaterHit()) | (int(g_body->mAcch.ChkWaterIn()) << 1) |
@@ -1372,6 +1459,19 @@ void ww_switch_hang_check(ww::daPy_lk_c* b) {
 // in its bind pose, turned back into the barrel (spikes facing the camera in first person, user)
 void ww_hookshot_tip(ww::daPy_lk_c* b) {
     if (b->mEquipItem != ww::dItemNo_HOOKSHOT_e || !b->mpEquipItemModel) return;
+    if (ww::g_zmHookRight) {  // the Double Clawshot fires from the right: the left one's tip stays home
+        static Mtx s_tip;
+        MtxP lh = b->mpCLModel->getAnmMtx(ww::CL_JNT_CL_LHANDA_e);
+        static const Vec root = {22.0f, 0.0f, 0.0f};
+        cXyz rp;
+        cMtx_multVec(lh, &root, &rp);
+        MTXCopy(lh, s_tip);
+        s_tip[0][3] = rp.x;
+        s_tip[1][3] = rp.y;
+        s_tip[2][3] = rp.z;
+        b->mpEquipItemModel->setAnmMtx(ww::HOOKSHOT_JNT_HSHOTTIP_e, s_tip);
+        return;
+    }
     if (auto* hs = (ww::daHookshot_c*)b->mActorKeepEquip.getActor()) {
         b->mpEquipItemModel->setAnmMtx(ww::HOOKSHOT_JNT_HSHOTTIP_e, hs->getMtxTop());
     }
@@ -1444,16 +1544,27 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     (void)s_readMir;
     if (s_mir >= 0) mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f, s_mir == 1 ? -1.0f : 1.0f, s_mir == 2 ? -1.0f : 1.0f);
     g_hook2->setBaseTRMtx(mDoMtx_stack_c::get());
+    Mtx base;
+    MTXCopy(mDoMtx_stack_c::get(), base);
     g_hook2->calc();
-    // the claw tip at the barrel's mouth, turned as the barrel
+    // the claw tip: at the barrel's mouth, turned as the barrel - or, firing from the right, where the
+    // hookshot is (its matrix as the left one's, turned and mirrored as this model's base)
     static const Vec root = {22.0f, 0.0f, 0.0f};
     Mtx tip;
-    MTXCopy(mDoMtx_stack_c::get(), tip);
-    cXyz rp;
-    cMtx_multVec(rh, &root, &rp);
-    tip[0][3] = rp.x;
-    tip[1][3] = rp.y;
-    tip[2][3] = rp.z;
+    auto* hs = (ww::daHookshot_c*)b->mActorKeepEquip.getActor();
+    if (ww::g_zmHookRight && hs) {
+        mDoMtx_stack_c::copy(hs->getMtxTop());
+        mDoMtx_stack_c::XYZrotM(s_rot[0], s_rot[1], s_rot[2]);
+        if (s_mir >= 0) mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f, s_mir == 1 ? -1.0f : 1.0f, s_mir == 2 ? -1.0f : 1.0f);
+        MTXCopy(mDoMtx_stack_c::get(), tip);
+    } else {
+        MTXCopy(base, tip);
+        cXyz rp;
+        cMtx_multVec(rh, &root, &rp);
+        tip[0][3] = rp.x;
+        tip[1][3] = rp.y;
+        tip[2][3] = rp.z;
+    }
     g_hook2->setAnmMtx(ww::HOOKSHOT_JNT_HSHOTTIP_e, tip);
     return g_hook2;
 }
@@ -1517,6 +1628,11 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, i
     effect[0] = effect[1] = false;
     out[0] = b->mpHandsModel;
     out[1] = b->mpEquipItemModel;
+    // the Double Clawshot firing from the right: that hookshot in view instead (its hand is placed for
+    // the camera: fp_cb)
+    if (ww::g_zmHookRight) {
+        if (J3DModel* h2 = ww_hook2_model(b)) out[1] = h2;
+    }
     return 2;
 }
 

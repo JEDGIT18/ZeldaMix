@@ -607,3 +607,45 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
     ::zm::dev("monkey bars: from the vine wall (roof {:.0f})", barY);
     return b->procZmRoofHang_init(cXyz(out.x, barY, out.z)) != FALSE;
 }
+
+
+// ---- TP's Double Clawshot (user: two WW hookshots, alternating hands with WW's pose mirrored) ----
+// TP alternates the firing hand at every hang (d_a_alink_hook.inc procHookshotRoofWaitInit /
+// procHookshotWallWaitInit: field_0x3020 toggles; reset to the left hand when the Clawshot is drawn),
+// so from a hang the next shot leaves the other hand. His left hand is WW's own hookshot hand; shots
+// from the right use WW's hookshot pose mirrored onto the right arm (ww_body.inc zm_fp_arm_pose).
+bool zm_hook_double(daPy_lk_c* b) {
+    return b->mEquipItem == dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
+           ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;
+}
+
+// Both hands grip a hookshot; the aiming hand takes WW's aiming grip (D)
+void zm_double_hands(daPy_lk_c* b, u8* lHand, u8* rHand) {
+    if (!zm_hook_double(b)) return;
+    const bool aiming = b->checkHookshotReadyAnime();
+    if (g_zmHookRight) {
+        *lHand = HANDS_JNT_CL_LHANDC_e;
+        *rHand = aiming ? HANDS_JNT_CL_RHANDD_e : HANDS_JNT_CL_RHANDC_e;
+    } else {
+        *lHand = aiming ? HANDS_JNT_CL_LHANDD_e : HANDS_JNT_CL_LHANDC_e;
+        *rHand = HANDS_JNT_CL_RHANDC_e;
+    }
+}
+
+// After his execute: arriving at a hang from a flight hands the next shot to the other hand; anything
+// but flying or hanging puts it back in the left
+void zm_hook_side_update(daPy_lk_c* b) {
+    static int s_lastProc = -1;
+    const int proc = b->mCurProc;
+    const bool hang = proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e;
+    const bool fly = proc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e;
+    if (!zm_hook_double(b) || (!hang && !fly)) {
+        g_zmHookRight = false;
+    } else if (hang && s_lastProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
+        g_zmHookRight = !g_zmHookRight;
+        ::zm::dev("double clawshot: next shot from the {} hand", g_zmHookRight ? "right" : "left");
+    }
+    s_lastProc = proc;
+    static const bool s_forceRight = std::getenv("ZM_DEV_HOOKRIGHT") != nullptr;  // dev: always the right hand
+    if (s_forceRight && zm_hook_double(b)) g_zmHookRight = true;
+}

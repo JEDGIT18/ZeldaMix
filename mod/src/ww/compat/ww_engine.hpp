@@ -99,6 +99,12 @@ constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 
 class daPy_lk_c;
 void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternion* quat);  // ww_body.inc
+// TP's Double Clawshot (ww_hookhang.inc): the hand the next shot leaves from - TP alternates hands at
+// each hang (field_0x3020); his left hand is WW's own hookshot hand
+inline bool g_zmHookRight = false;
+bool zm_hook_double(daPy_lk_c* b);  // the Double Clawshot on his ready button
+inline int zm_hook_hand_jnt() { return g_zmHookRight ? 0x0C /* cl_RhandA */ : 0x08 /* cl_LhandA */; }
+void zm_double_hands(daPy_lk_c* b, u8* lHand, u8* rHand);  // both hands grip a hookshot
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars
 class daBoomerang_c;
 bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target);  // ww_actors.inc: TP's flight through a wind-caught lock

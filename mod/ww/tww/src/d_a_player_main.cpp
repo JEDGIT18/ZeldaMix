@@ -1468,6 +1468,7 @@ s32 daPy_lk_c::setDrawHandModel() {
     if (checkPlayerGuard()) {
         rHand_JntNo = HANDS_JNT_CL_RHANDC_e;
     }
+    zm_double_hands(this, &lHand_JntNo, &rHand_JntNo); // [zeldamix] Double Clawshot: both hands grip
     if (lHand_JntNo == HANDS_JNT_WORLD_ROOT_e) {
         mpLhandShape = mpCLModelData->getJointNodePointer(CL_JNT_CL_LHANDA_e)->getMesh()->getShape();
     } else {
@@ -11565,7 +11566,7 @@ BOOL daPy_lk_c::execute() {
     mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &mLeftHandPos);
     mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e), &mRightHandPos);
     cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e), &boomerang_catch, &mBoomerangCatchPos);
-    cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &hookshot_root, &mHookshotRootPos);
+    cMtx_multVec(mpCLModel->getAnmMtx(zm_hook_hand_jnt()), &hookshot_root, &mHookshotRootPos); // [zeldamix] Double Clawshot: the firing hand
     mpKatsuraModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e));
     mpKatsuraModel->calc();
     mpYamuModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e));

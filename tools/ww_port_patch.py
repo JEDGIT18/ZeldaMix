@@ -313,6 +313,13 @@ RULES = [
     # R-locked spots' marks drawn red (user), WW's yellow for its own locks.
     (r"(        if \(mSightOnFlg & \(1 << i\)\) \{\r?\n)(            color0\.a = mScaleArr\[i\];)",
      r"\1            color0.g = color1.g = zm_boomerang_mark_red(i) ? 0x28 : 0xFF; // [zeldamix] R spot locks red\n            color0.b = color1.b = zm_boomerang_mark_red(i) ? 0x28 : 0x32;\n\2", "boomerang spot marks red"),
+    # TP's Double Clawshot: shots alternate hands (ww_hookhang.inc). The chain leaves the firing hand.
+    (r"cMtx_multVec\(mpCLModel->getAnmMtx\(CL_JNT_CL_LHANDA_e\), &hookshot_root, &mHookshotRootPos\);",
+     "cMtx_multVec(mpCLModel->getAnmMtx(zm_hook_hand_jnt()), &hookshot_root, &mHookshotRootPos); // [zeldamix] Double Clawshot: the firing hand", "hookshot root hand"),
+    (r"MtxP leftHandtx = link->getModelJointMtx\(0x08\); // cl_LhandA joint",
+     "MtxP leftHandtx = link->getModelJointMtx(zm_hook_hand_jnt()); // cl_LhandA joint [zeldamix] or the Double Clawshot's right hand", "hookshot hand joint"),
+    (r"(    if \(checkPlayerGuard\(\)\) \{\r?\n        rHand_JntNo = HANDS_JNT_CL_RHANDC_e;\r?\n    \}\r?\n)(?!\s+zm_double_hands)",
+     r"\1    zm_double_hands(this, &lHand_JntNo, &rHand_JntNo); // [zeldamix] Double Clawshot: both hands grip\n", "double clawshot hands"),
     # WW's execute restores his position from its own copy saved at the end of the last execute
     # (l_debug_keep_pos; only WW's setPlayerPosAndAngle updates it), undoing every outside write: the
     # mod's TP->WW follow after a handoff, hang holds, lab teleports (he snapped back toward where he
