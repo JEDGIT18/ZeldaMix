@@ -260,13 +260,20 @@ BOOL daPy_lk_c::procZmIronBall() {
                 offModeFlg(ModeFlg_00000001);
             }
             setBlendAtnMoveAnime(morf);
+        } else if (target == NULL && !s_ibPreSwing) {
+            // not Z-targeting: he walks while it whirls too (user; TP stands still aiming, procIronBallSubject),
+            // WW's heavy walk facing where he goes (procMove), the throw that way
+            offModeFlg(ModeFlg_00000001);
+            setSpeedAndAngleNormal(m_HIO->mMove.m.field_0x0);
+            setBlendMoveAnime(-1.0f);
         } else {
             mNormalSpeed = 0.0f;
-        }
-        if (target == NULL && mStickDistance > 0.05f) {
-            const f32 x = mDoCPd_c::getStickX3D(PAD_1);
-            shape_angle.y = s16(shape_angle.y - s16(600.0f * x * std::fabs(x)));
-            current.angle.y = shape_angle.y;
+            // the wind-up: the stick aims, turned like the Spinner's aim
+            if (target == NULL && mStickDistance > 0.05f) {
+                const f32 x = mDoCPd_c::getStickX3D(PAD_1);
+                shape_angle.y = s16(shape_angle.y - s16(600.0f * x * std::fabs(x)));
+                current.angle.y = shape_angle.y;
+            }
         }
         // A: put it down (TP: Back - caught at once)
         if (doTrigger()) {
