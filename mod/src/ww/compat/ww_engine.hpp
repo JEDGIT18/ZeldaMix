@@ -105,6 +105,8 @@ inline bool g_zmHookRight = false;
 bool zm_hook_double(daPy_lk_c* b);  // the Double Clawshot on his ready button
 inline int zm_hook_hand_jnt() { return g_zmHookRight ? 0x0C /* cl_RhandA */ : 0x08 /* cl_LhandA */; }
 void zm_double_hands(daPy_lk_c* b, u8* lHand, u8* rHand);  // both hands grip a hookshot
+bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook
+void zm_held_chain_entry(const cXyz& from, const cXyz& to);  // ww_hookshot.inc: its chain this frame
 bool zm_climb_to_monkey_bars(daPy_lk_c* b);  // ww_hookhang.inc: up a vine wall onto TP's monkey bars
 class daBoomerang_c;
 bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target);  // ww_actors.inc: TP's flight through a wind-caught lock

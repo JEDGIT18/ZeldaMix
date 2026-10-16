@@ -82,9 +82,9 @@ void zm_hookshot_chain_link() {  // one link, along +z from its origin, its oval
 }
 }  // namespace
 
-// tww's daHookshot_shape::draw with the rebuilt link (placement and spin as tww computes them)
-void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
-    int chain_count = hookshot->getChainCnt();
+// tww's daHookshot_shape::draw with the rebuilt link (placement and spin as tww computes them): links
+// 7 apart from `start` along the shape angles
+void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY, int chain_count) {
     if (chain_count < 1) return;
     GXTexObj tex;
     if (!zm_hookshot_chain_texobj(&tex)) return;
@@ -94,16 +94,16 @@ void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
     zm_hookshot_chain_material(&tex);
     GXSetCurrentMtx(0);
 
-    cXyz chain_pos = daPy_getPlayerLinkActorClass()->getHookshotRootPos();
+    cXyz chain_pos = start;
     cXyz chain_offset(
-        7.0f * cM_scos(hookshot->shape_angle.x) * cM_ssin(hookshot->shape_angle.y),
-        -7.0f * cM_ssin(hookshot->shape_angle.x),
-        7.0f * cM_scos(hookshot->shape_angle.x) * cM_scos(hookshot->shape_angle.y)
+        7.0f * cM_scos(angX) * cM_ssin(angY),
+        -7.0f * cM_ssin(angX),
+        7.0f * cM_scos(angX) * cM_scos(angY)
     );
     s16 z = (g_Counter.mTimer << 0x0C) + ((g_Counter.mTimer >> 0x04) & 0xFFF);
     for (int i = 0; i <= chain_count; i++) {
         mDoMtx_stack_c::transS(chain_pos);
-        mDoMtx_stack_c::ZXYrotM(hookshot->shape_angle.x, hookshot->shape_angle.y, z);
+        mDoMtx_stack_c::ZXYrotM(angX, angY, z);
         z += (((((g_Counter.mTimer + i) << 0x0C) + (g_Counter.mTimer >> ((i & 0xF) + 1) & 0xFFF))) & 0x1FFF) + 0x3000;
         mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
         GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
@@ -111,4 +111,31 @@ void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
         chain_pos += chain_offset;
     }
     J3DShape::resetVcdVatCache();
+}
+
+void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
+    zm_hookshot_chain_line(daPy_getPlayerLinkActorClass()->getHookshotRootPos(), hookshot->shape_angle.x,
+        hookshot->shape_angle.y, hookshot->getChainCnt());
+}
+
+// TP's Double Clawshot: the clawshot he hangs by keeps its chain to the hook while the other one aims
+// and flies (TP draws both chains; WW has one hookshot, which is the firing one here)
+namespace {
+struct ZmHeldChain : J3DPacket {
+    cXyz start;
+    s16 angX = 0, angY = 0;
+    int count = 0;
+    void draw() override { zm_hookshot_chain_line(start, angX, angY, count); }
+};
+ZmHeldChain g_heldChain;
+}  // namespace
+
+void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
+    const cXyz d = to - from;
+    g_heldChain.start = from;
+    g_heldChain.angX = cM_atan2s(-d.y, d.absXZ());
+    g_heldChain.angY = cM_atan2s(d.x, d.z);
+    g_heldChain.count = int(d.abs() / 7.0f);
+    if (g_heldChain.count < 1) return;
+    dComIfGd_getOpaListP1()->entryImm(&g_heldChain, 0);
 }

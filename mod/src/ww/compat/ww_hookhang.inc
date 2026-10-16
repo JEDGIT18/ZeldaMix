@@ -14,6 +14,7 @@ bool zm_monkey_bars_at(const cXyz& p, f32* roofY);  // below
 
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
+cXyz s_wallHook;         // where the hookshot stuck in the wall
 f32 s_hookY = 0.0f;      // the hook point's height
 bool s_hangAim = false;  // aiming from the hang (first person)
 }  // namespace
@@ -54,6 +55,7 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
     mNormalSpeed = 0.0f;
     s_hangPos = current.pos;
     s_hookY = hs->current.pos.y;  // where it stuck (its tip, at arrival)
+    s_wallHook = hs->current.pos;
     shape_angle.x = 0;
     shape_angle.y = current.angle.y = hs->getHookAngle()->y;  // facing the wall
     // WW's vine/ladder climbing pose (user): WW climbs ivy with its ladder animations
@@ -351,6 +353,7 @@ BOOL zm_roof_let_go(daPy_lk_c* b, daHookshot_c* hs) {
 // hookshot: shape angles along the chain, tip matrix at its position, a link every 7)
 void zm_roof_chain_hold(daPy_lk_c* b) {
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e || s_roofLower <= 0.5f || s_hangAim) return;
+    if (zm_hook_double(b)) return;  // the Double Clawshot: the other claw holds (zm_hang_held_hook)
     daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
     if (hs == NULL || !hs->checkWait()) return;
     const cXyz d = s_roofHook - b->getHookshotRootPos();
@@ -649,6 +652,23 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
 bool zm_hook_double(daPy_lk_c* b) {
     return b->mEquipItem == dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
            ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;
+}
+
+// The Double Clawshot's holding claw: hanging, the hand that fired last holds its claw in the hook
+// (TP: both clawshots, the hanging one's chain stays out while the other aims and shoots); the
+// hookshot actor is the firing one, home in the other hand. The holding hand is the one the next
+// shot doesn't leave from.
+bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook) {
+    if (!zm_hook_double(b)) return false;
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) {
+        *hook = s_roofHook;
+        return true;
+    }
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e) {
+        *hook = s_wallHook;
+        return true;
+    }
+    return false;
 }
 
 // Both hands grip a hookshot; the aiming hand takes WW's aiming grip (D)

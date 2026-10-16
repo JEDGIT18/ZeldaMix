@@ -1447,10 +1447,16 @@ void ww_draw_hd_item(J3DModel* model) {
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
 
+cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
+
 void ww_body_draw_effects() {
     ww::zm_actors_draw();  // his hookshot (no TP process draws it)
     ww::daPy_lk_c* b = g_body;
     if (!b) return;
+    cXyz hook;  // the Double Clawshot's held claw: its chain from the holding hand's barrel
+    if (b->mpCLModel && ww::zm_hang_held_hook(b, &hook)) {
+        ww::zm_held_chain_entry(ww_hook_mouth(b, ww::g_zmHookRight ? ww::CL_JNT_CL_LHANDA_e : ww::CL_JNT_CL_RHANDA_e), hook);
+    }
     static const bool s_noSight = std::getenv("ZM_DEV_NOSIGHT") != nullptr;  // dev: render-state checks
     if (b->mSightPacket.getDrawFlg() && !s_noSight) b->mSightPacket.setSight();  // his aiming dot (WW's draw())
     if (b->mSwBlur.field_0x014 > 0) {
@@ -1498,8 +1504,33 @@ void ww_switch_hang_check(ww::daPy_lk_c* b) {
 // WW's draw places the hookshot's tip joint at the hookshot actor (tww d_a_player_main.cpp draw:
 // setAnmMtx(HOOKSHOT_JNT_HSHOTTIP_e, getMtxTop())); his draw lists skipped it, so the tip stayed
 // in its bind pose, turned back into the barrel (spikes facing the camera in first person, user)
+// The Double Clawshot's held claw (hanging): its tip matrix at the hook, along the chain from `from`
+// as tww turns a stuck hookshot's (zm_roof_chain_hold: shape angles along the chain, YrotM -0x4000)
+void ww_held_tip_mtx(const cXyz& from, const cXyz& hook, Mtx out) {
+    const cXyz d = hook - from;
+    mDoMtx_stack_c::transS(hook);
+    mDoMtx_stack_c::ZXYrotM(cM_atan2s(-d.y, d.absXZ()), cM_atan2s(d.x, d.z), 0);
+    mDoMtx_stack_c::YrotM(-0x4000);
+    MTXCopy(mDoMtx_stack_c::get(), out);
+}
+
+// a hookshot's barrel mouth in a hand (WW's hookshot_root: 22 along the hand's x)
+cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt) {
+    static const Vec root = {22.0f, 0.0f, 0.0f};
+    cXyz rp;
+    cMtx_multVec(b->mpCLModel->getAnmMtx(handJnt), &root, &rp);
+    return rp;
+}
+
 void ww_hookshot_tip(ww::daPy_lk_c* b) {
     if (b->mEquipItem != ww::dItemNo_HOOKSHOT_e || !b->mpEquipItemModel) return;
+    cXyz hook;
+    if (ww::g_zmHookRight && ww::zm_hang_held_hook(b, &hook)) {  // the left one holds the hang
+        static Mtx s_held;
+        ww_held_tip_mtx(ww_hook_mouth(b, ww::CL_JNT_CL_LHANDA_e), hook, s_held);
+        b->mpEquipItemModel->setAnmMtx(ww::HOOKSHOT_JNT_HSHOTTIP_e, s_held);
+        return;
+    }
     if (ww::g_zmHookRight) {  // the Double Clawshot fires from the right: the left one's tip stays home
         static Mtx s_tip;
         MtxP lh = b->mpCLModel->getAnmMtx(ww::CL_JNT_CL_LHANDA_e);
@@ -1593,8 +1624,12 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     static const Vec root = {22.0f, 0.0f, 0.0f};
     Mtx tip;
     auto* hs = (ww::daHookshot_c*)b->mActorKeepEquip.getActor();
-    if (ww::g_zmHookRight && hs) {
-        mDoMtx_stack_c::copy(hs->getMtxTop());
+    cXyz hook;
+    Mtx held;
+    const bool holds = !ww::g_zmHookRight && ww::zm_hang_held_hook(b, &hook);  // the right one holds the hang
+    if (holds) ww_held_tip_mtx(ww_hook_mouth(b, ww::CL_JNT_CL_RHANDA_e), hook, held);
+    if ((ww::g_zmHookRight && hs) || holds) {
+        mDoMtx_stack_c::copy(holds ? held : hs->getMtxTop());
         mDoMtx_stack_c::XYZrotM(s_rot[0], s_rot[1], s_rot[2]);
         if (s_mir >= 0) mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f, s_mir == 1 ? -1.0f : 1.0f, s_mir == 2 ? -1.0f : 1.0f);
         MTXCopy(mDoMtx_stack_c::get(), tip);
