@@ -779,6 +779,7 @@ void ww_lab_setup(daAlink_c* alink) {
         }
     }
     ww::zm_armour_tunic(g_body);  // his tunic for TP's armours (ww_clothes.inc)
+    ww::zm_zora_tilt_guard(g_body);  // upright once out of the Zora swim (ww_zoraswim.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);

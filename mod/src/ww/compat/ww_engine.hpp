@@ -116,6 +116,7 @@ BOOL zm_lantern_scoop(daPy_lk_c* b);             // the lantern dipped into oil 
 // TP's Zora Armor under water (ww_zoraswim.inc)
 BOOL zm_zora_dive(daPy_lk_c* b);
 int zm_zora_swim_up(daPy_lk_c* b);
+void zm_zora_tilt_guard(daPy_lk_c* b);
 // TP's Iron Boots under water (ww_bootswater.inc)
 BOOL zm_boots_no_swim(daPy_lk_c* b);             // changeSwimProc: with the boots he walks the bottom
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);  // only TP's water items under water

@@ -22,6 +22,14 @@ int s_zsDiveLock = 0;   // TP field_0x3010 == 1: the dive's pitch, held while AN
 f32 s_zsSpeed = 0.0f;   // his speed along the pitch
 f32 s_zsMax = 0.0f;     // TP mMaxSpeed while Zora-swimming
 s16 s_zsYaw = 0;        // his heading at the end of the last Zora-swim frame (WW's swim turned it since)
+bool s_zsTilted = false; // his body is tilted (shape_angle.x)
+
+// His body tilted to the swim's pitch (user: show which way he swims; TP turns its root joint,
+// setOldRootQuaternion): WW's setWorldMatrix turns his model by shape_angle.x after his heading
+void zm_zora_tilt(daPy_lk_c* b, s16 target) {
+    cLib_addCalcAngleS(&b->shape_angle.x, target, 4, 0x800, 0x80);
+    s_zsTilted = b->shape_angle.x != 0;
+}
 
 const ::daAlinkHIO_swim_c1* zm_tp_swim(::daAlink_c* a) { return &a->mpHIO->mSwim.m; }
 
@@ -60,6 +68,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
     if (!zm_zora_free(b, &a)) {
         s_zsTimer = s_zsDiveLock = 0;
         s_zsPitch = 0;
+        if (s_zsTilted) zm_zora_tilt(b, 0);
         return -1;
     }
     const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
@@ -121,11 +130,23 @@ int zm_zora_swim_up(daPy_lk_c* b) {
         }
         if (b->speed.y > sw->mMaxFloatUpSpeed) b->speed.y = sw->mMaxFloatUpSpeed;
     }
+    zm_zora_tilt(b, zoraSwim ? s_zsPitch : 0);
     // TP checkSwimUpAction: rising near the surface, he surfaces
     if (b->speed.y >= 0.0f && b->mWaterY - b->current.pos.y < sw->mFloatUpHeight) {
         s_zsTimer = s_zsDiveLock = 0;
         s_zsPitch = 0;
+        b->shape_angle.x = 0;
+        s_zsTilted = false;
         return b->procSwimUp_init(TRUE);
     }
     return FALSE;
+}
+
+// After his frame: upright again once he is no longer swimming under the surface (out on the shore,
+// at the surface, a cutscene)
+void zm_zora_tilt_guard(daPy_lk_c* b) {
+    if (!s_zsTilted) return;
+    if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100)) return;
+    b->shape_angle.x = 0;
+    s_zsTilted = false;
 }
