@@ -5,7 +5,8 @@
 
 cXyz g_zmPuppetLook;            // what he looks at in TP's event (zm_puppet_look)
 bool g_zmPuppetLookOn = false;
-f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
+f32 g_zmItemGetUp = 20.0f;
+f32 g_zmItemEyeUp = 0.12f;   // EYEUP=offset: his pupils' texture offset up during the item get (tuning)  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
 
 namespace {
 s16 s_puppetYaw = 0;
@@ -215,6 +216,16 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
             // variant tried: off until the neck angles are understood for the HD rig)
             g_zmPuppetLook = at;
             g_zmPuppetLookOn = false;
+            // (user) only his eyes go up to it: WW's eye scroll (daPy_matAnm_c - what setNeckAngle moves the
+            // pupils with), eased in once his arm is up
+            if (b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame() >= 11.0f && b->m_tex_eye_scroll[0] && b->m_tex_eye_scroll[1]) {
+                daPy_matAnm_c::onEyeMoveFlg();
+                daPy_matAnm_c::setMorfFrame(0);
+                for (int e = 0; e < 2; e++) {
+                    cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetYP(), g_zmItemEyeUp, 0.5f, 0.08f, 0.02f);
+                    cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetXP(), 0.0f, 0.5f, 0.1f, 0.03f);
+                }
+            }
         }
     } else {
         g_zmPuppetLookOn = false;
