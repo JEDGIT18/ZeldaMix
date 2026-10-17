@@ -66,6 +66,7 @@ struct Joint {
     std::array<float, 3> rot{0, 0, 0};  // Euler XYZ radians
     std::array<float, 3> trans{0, 0, 0};
     bool scaleCompensate = false;  // don't inherit the parent's scale (Maya segment scale compensate)
+    uint8_t billboard = 0;  // J3D shape matrix type for shapes on it: 1 billboard, 2 Y-axis billboard
 };
 
 struct Vertex {

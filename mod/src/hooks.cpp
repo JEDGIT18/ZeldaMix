@@ -338,10 +338,10 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     } else if (g_wwRanThisFrame && model && s_envDev == 4) {  // 4: TP Link's own draw
         result = AlinkDraw::g_orig(link);
     } else if ((g_wwRanThisFrame || g_wwPuppet) && model) {
-        J3DModel* extra[8];
-        bool update[8], effect[8];
-        const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 8)
-                                        : ww_body_draw_list(extra, update, effect, 8);  // first: it sets which hand shapes cl shows
+        J3DModel* extra[24];  // his hands, sword, shield, item ... and the magic armour aura (6) + shell
+        bool update[24], effect[24];
+        const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 24)
+                                        : ww_body_draw_list(extra, update, effect, 24);  // first: it sets which hand shapes cl shows
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
         // here ran WW's old-frame morf counter twice a frame, so animation blends took half as long.
         if (!ww_body_hidden()) {

@@ -22,7 +22,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 43;  // v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 44;  // v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -188,6 +188,10 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         j.trans = b.trans;
         // FSKL bone flag 0x00800000: segment scale compensate (J3D JNT1's per-joint flag)
         j.scaleCompensate = (b.flags & 0x00800000) != 0;
+        // FSKL bone billboard mode (flags >> 16 & 7): 2-5 view vector / point (world or screen) -> J3D
+        // billboard, 6-7 Y axis -> Y billboard (the magic armour aura quad yaura00 faces the camera)
+        const uint32_t bb = (b.flags >> 16) & 7;
+        j.billboard = bb >= 6 ? 2 : bb >= 2 ? 1 : 0;
         out.joints.push_back(j);
     }
     for (const auto& w : world) out.invBind.push_back(mtx_inverse(w));

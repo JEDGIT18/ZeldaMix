@@ -500,7 +500,8 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a, uint32_t& packetC
         }
         float r = 0;
         for (int k = 0; k < 3; k++) r = std::max(r, std::max(std::fabs(lo[k]), std::fabs(hi[k])));
-        w.u8(multi[i] ? 3 : 0);
+        const int bbJoint = sh.joint;
+        w.u8(multi[i] ? 3 : (bbJoint >= 0 && size_t(bbJoint) < m.joints.size() ? m.joints[size_t(bbJoint)].billboard : 0));
         w.u8(0xFF);
         w.u16(uint16_t(packets[i].size()));
         w.u16(0);  // vtx desc offset, patched once the lists are written

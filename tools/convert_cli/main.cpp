@@ -124,9 +124,9 @@ int cmd_skel(const std::string& path, const std::string& model) {
     const auto& sk = m.skeleton;
     std::printf("bones %zu smooth %u rigid %u euler %d\n", sk.bones.size(), sk.smoothCount, sk.rigidCount, int(sk.eulerRotation));
     for (const auto& b : sk.bones) {
-        std::printf("%2d %-16s parent %2d smooth %2d rigid %2d T(%.2f %.2f %.2f) R(%.3f %.3f %.3f %.3f) S(%.2f %.2f %.2f)\n", b.index,
+        std::printf("%2d %-16s parent %2d smooth %2d rigid %2d T(%.2f %.2f %.2f) R(%.3f %.3f %.3f %.3f) S(%.2f %.2f %.2f) flags %08X\n", b.index,
             b.name.c_str(), b.parent, b.smoothMtx, b.rigidMtx, b.trans[0], b.trans[1], b.trans[2], b.rot[0], b.rot[1], b.rot[2], b.rot[3],
-            b.scale[0], b.scale[1], b.scale[2]);
+            b.scale[0], b.scale[1], b.scale[2], unsigned(b.flags));
     }
     for (const auto& sh : m.shapes) {
         std::printf("shape %-12s bone %u skin %u material %u\n", sh.name.c_str(), unsigned(sh.bone), unsigned(sh.skinCount), unsigned(sh.material));
