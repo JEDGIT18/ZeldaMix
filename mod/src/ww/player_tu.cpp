@@ -74,6 +74,7 @@ bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall
 #include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
 #include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
 #include "ww/compat/ww_sw_turn.inc"  // TP's turning switches (push/pull keep)
+#include "ww/compat/ww_sw_pushblock.inc"  // TP's push blocks (lab spawn/trace)
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events

@@ -768,6 +768,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_swlight(alink, g_body);  // ZM_DEV_SWLIGHT / ZM_DEV_SWICE (ww_sw_swlight.inc)
     ww::ww_lab_monkey(alink);  // ZM_DEV_MONKEYCHAIN (ww_sw_monkey.inc)
     ww::ww_lab_swturn(alink);  // ZM_DEV_NOFOE (ww_sw_turn.inc)
+    ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
