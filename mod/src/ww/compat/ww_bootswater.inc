@@ -20,6 +20,14 @@ bool zm_deep_water(daPy_lk_c* b) {
 void zm_oxygen_frame(bool under) {
     // TP sets 600 when a game starts (d_com_inf_game.cpp); a stage loaded directly (the lab) has 0
     if (::dComIfGp_getMaxOxygen() <= 0) ::dComIfGp_setMaxOxygen(600);
+    // the Zora Armor: he breathes under water, no meter (TP: checkZoraWearAbility -> offOxygenTimer)
+    const daAlink_c* alink = ::daAlink_getAlinkActorClass();
+    if (alink != nullptr && alink->checkZoraWearAbility()) {
+        if (::dComIfGp_getOxygenShowFlag()) ::dComIfGp_offOxygenShowFlag();
+        if (::dComIfGp_getOxygen() != ::dComIfGp_getMaxOxygen()) ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
+        s_zmOxygenWait = 90;
+        return;
+    }
     if (::dComIfGp_getOxygenShowFlag()) {
         if (!under) {
             ::dComIfGp_setOxygenCount(::dComIfGp_getMaxOxygen());
