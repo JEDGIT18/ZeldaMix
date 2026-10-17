@@ -770,7 +770,15 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_swturn(alink);  // ZM_DEV_NOFOE (ww_sw_turn.inc)
     ww::ww_lab_freezefire(alink);  // ZM_DEV_FIREJET (ww_freezefire.inc)
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
-    ww::zm_zora_tunic(g_body);  // his Zora Armor (ww_clothes.inc)
+    if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red every 4 s
+        static int s_f = 0;
+        static const u8 kCycle[] = {u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e)};
+        if (++s_f % 120 == 0) {
+            ::dComIfGs_setSelectEquipClothes(kCycle[(s_f / 120) % 3]);
+            ::zm::dev("lab: clothes {:#x}", kCycle[(s_f / 120) % 3]);
+        }
+    }
+    ww::zm_armour_tunic(g_body);  // his tunic for TP's armours (ww_clothes.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
@@ -793,7 +801,7 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
         ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
-    // ZM_DEV_CLOTHES=zora|magic|kokiri: TP's clothes (zora: his Blue Tunic, ww_clothes.inc)
+    // ZM_DEV_CLOTHES=zora|magic|kokiri: TP's clothes (zora / magic: his blue / red tunic, ww_clothes.inc)
     if (const char* c = std::getenv("ZM_DEV_CLOTHES")) {
         ::dComIfGs_setSelectEquipClothes(std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
                                          : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e) : u8(::dItemNo_WEAR_KOKIRI_e));

@@ -1,16 +1,16 @@
-// WW Link's Zora Armor (user 2026-10-17): while TP's Zora Armor is worn, his body texture is the one from
-// rs9f's "Blue Tunic" for Wind Waker HD (https://gamebanana.com/mods/523301, CC BY-NC-ND 4.0, texture
-// change by rs9f). Never bundled: the user's own download, converted from <mod data>/packs/Blue Tunic
-// (hd/convert.cpp blue_tunic_pack) to bti/linktex_zora.bti; without it he keeps his green tunic.
-// WW swaps his casual clothes the same way: the linktexS3TC header in cl's texture table. (WW's own
+// WW Link's tunics for TP's armours (user 2026-10-17): Zora Armor = rs9f's "Blue Tunic", Magic Armor =
+// Fangal_Airbag's "Link with red clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). Never
+// bundled: the user's own downloads, converted from <mod data>/packs/<zora|magic> (hd/convert.cpp
+// tunic_pack) to bti/linktex_<armour>.bti; without one he keeps his green tunic in that armour.
+// WW swaps his casual clothes the same way: the linktexS3TC entry in cl's texture table. (WW's own
 // mpCurrLinktex stays null here: it skips the first of the two linktexS3TC headers GameCube's cl has, and
-// the converted HD cl has one.)
+// the converted HD cl has one.) On PC, J3DTexture::setResTIMG keeps the image pointer in its own table and
+// rebuilds the GX texture, so every swap goes through it - green too, from a copy of his own texture.
 
 namespace {
-ResTIMG s_heroLinktex;                 // the header the blue one replaced
-ResTIMG* s_heroSlot = nullptr;         // the table slot it came from
-
-const u8* timg_image(const ResTIMG* t) { return reinterpret_cast<const u8*>(t) + t->imageOffset; }
+J3DTexture* s_tunicTex = nullptr;      // cl's texture table the state below belongs to
+const ResTIMG* s_tunicOn = nullptr;    // the tunic in it now (nullptr: green)
+std::vector<u8> s_greenTunic;          // his green tunic: header + image, BTI-style (imageOffset 0x20)
 
 // cl's linktexS3TC slot (the last one, as WW takes)
 int linktex_slot(J3DModelData* md) {
@@ -23,25 +23,41 @@ int linktex_slot(J3DModelData* md) {
     }
     return slot;
 }
+
+void keep_green(J3DTexture* tex, u16 no) {
+    const ResTIMG* res = tex->getResTIMG(no);
+    const u32 size = GXGetTexBufferSize(res->width, res->height, res->format, res->mipmapCount > 1, res->mipmapCount);
+    s_greenTunic.assign(sizeof(ResTIMG) + size, 0);
+    ResTIMG* copy = reinterpret_cast<ResTIMG*>(s_greenTunic.data());
+    *copy = *res;
+    copy->imageOffset = sizeof(ResTIMG);
+    copy->paletteOffset = 0;
+    std::memcpy(s_greenTunic.data() + sizeof(ResTIMG), tex->getImgDataPtr(no), size);
+}
 }  // namespace
 
-void zm_zora_tunic(daPy_lk_c* b) {
+void zm_armour_tunic(daPy_lk_c* b) {
     if (!b || !b->mpCLModelData) return;
-    static ResTIMG* s_blue = static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_zora"));
-    if (!s_blue) return;
+    static ResTIMG* s_zora = static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_zora"));
+    static ResTIMG* s_magic = static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_magic"));
+    if (!s_zora && !s_magic) return;
     J3DTexture* tex = b->mpCLModelData->getTexture();
     const int no = linktex_slot(b->mpCLModelData);
-    if (no < 0) return;
-    ResTIMG* slot = tex->getResTIMG(u16(no));
-    const bool blue = timg_image(slot) == timg_image(s_blue);
-    const bool want = ::dComIfGs_getSelectEquipClothes() == ::dItemNo_WEAR_ZORA_e &&
-                      !b->checkNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
-    if (want && !blue) {
-        s_heroLinktex = *slot;
-        s_heroSlot = slot;
-        tex->setResTIMG(u16(no), *s_blue);
-    } else if (!want && blue && s_heroSlot == slot) {
-        *slot = s_heroLinktex;
-        s_heroSlot = nullptr;
+    if (!tex || no < 0) return;
+    if (tex != s_tunicTex) {  // a new body: green, as loaded
+        s_tunicTex = tex;
+        s_tunicOn = nullptr;
+        s_greenTunic.clear();
     }
+    const u8 clothes = ::dComIfGs_getSelectEquipClothes();
+    const ResTIMG* want = nullptr;
+    if (!b->checkNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES)) {
+        if (clothes == ::dItemNo_WEAR_ZORA_e) want = s_zora;
+        else if (clothes == ::dItemNo_ARMOR_e) want = s_magic;
+    }
+    if (want == s_tunicOn) return;
+    if (s_greenTunic.empty()) keep_green(tex, u16(no));
+    tex->setResTIMG(u16(no), want ? *want : *reinterpret_cast<const ResTIMG*>(s_greenTunic.data()));
+    s_tunicOn = want;
+    ::zm::dev("tunic: {}", want == s_zora ? "blue (Zora Armor)" : want == s_magic ? "red (Magic Armor)" : "green");
 }

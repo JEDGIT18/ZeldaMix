@@ -140,7 +140,7 @@ f32 zm_ledge_max(daPy_lk_c* b);
 void zm_vjump_init(daPy_lk_c* b);
 void zm_vjump_rise(daPy_lk_c* b);
 bool zm_no_auto_fall(daPy_lk_c* b);
-void zm_zora_tunic(daPy_lk_c* b);  // his Zora Armor texture (ww_clothes.inc)
+void zm_armour_tunic(daPy_lk_c* b);  // his tunic for TP's armours (ww_clothes.inc)
 void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand);  // placed in his bow hand
 u8 zm_bow_ammo(daPy_lk_c* b);                    // TP's arrows or seeds
 BOOL zm_sling_make(daPy_lk_c* b);                // makeArrow: a seed, no WW arrow
