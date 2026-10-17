@@ -5,8 +5,8 @@
 
 cXyz g_zmPuppetLook;            // what he looks at in TP's event (zm_puppet_look)
 bool g_zmPuppetLookOn = false;
-f32 g_zmItemGetUp = 20.0f;
-f32 g_zmItemEyeUp = 0.12f;   // EYEUP=offset: his pupils' texture offset up during the item get (tuning)  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
+f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
+f32 g_zmItemEyeUp = 0.12f;  // EYEUP=offset: his pupils' texture offset up during the item get (tuning)
 
 namespace {
 s16 s_puppetYaw = 0;
