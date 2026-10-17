@@ -116,7 +116,10 @@ BOOL zm_lantern_scoop(daPy_lk_c* b);             // the lantern dipped into oil 
 // TP's Magic Armor (ww_magicarmor.inc)
 bool zm_magic_armor_heavy();
 bool zm_magic_armor_glow();
-void zm_damage_point(f32 amount);
+void zm_damage_point(daPy_lk_c* b, f32 amount);
+extern bool g_zmIceDamage;
+bool zm_tp_ice_hit(::dCcD_GObjInf* g);
+bool zm_tp_fire_hit(::dCcD_GObjInf* g);
 void zm_magic_armor_frame(daPy_lk_c* b);
 // TP's Zora Armor under water (ww_zoraswim.inc)
 BOOL zm_zora_dive(daPy_lk_c* b);

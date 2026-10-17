@@ -30,6 +30,7 @@
     {"id": "read", "ww_value_enum": "dActStts_READ_e", "tp_status_enum": "BUTTON_STATUS_READ", "status": "planned"},
     {"id": "cancel", "ww_value_enum": "dActStts_CANCEL_e", "tp_status_enum": "BUTTON_STATUS_QUIT", "status": "planned"},
     {"id": "swing", "ww_value_enum": "dActStts_SWING_e", "tp_status_enum": "BUTTON_STATUS_SWING", "status": "planned"},
-    {"id": "defend", "ww_value_enum": "dActStts_DEFEND_e", "tp_status_enum": "BUTTON_STATUS_DEFEND", "status": "planned"}
+    {"id": "defend", "ww_value_enum": "dActStts_DEFEND_e", "tp_status_enum": "BUTTON_STATUS_DEFEND", "status": "planned"},
+    {"id": "sword", "ww_value_enum": "dActStts_sword_01", "tp_status_enum": "BUTTON_STATUS_UNK_38", "status": "built"}
   ]
 }

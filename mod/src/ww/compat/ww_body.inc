@@ -763,6 +763,12 @@ void ww_lab_setup(daAlink_c* alink) {
         if (s_rupee >= 0 && r != s_rupee) ::zm::dev("lab: rupees {} -> {}", s_rupee, r);
         s_rupee = r;
     }
+    {  // dev: life changes (damage checks)
+        static int s_life = -1;
+        const int l = ::dComIfGs_getLife();
+        if (s_life >= 0 && l != s_life) ::zm::dev("lab: life {} -> {}", s_life, l);
+        s_life = l;
+    }
     ww_lab_swhit0(alink);  // ZM_DEV_SWHIT (ww_sw_swhit0.inc)
     ww::ww_lab_swchain(alink);  // ZM_DEV_SWCHAIN (ww_sw_swchain.inc)
     ww::ww_lab_swlight(alink, g_body);  // ZM_DEV_SWLIGHT / ZM_DEV_SWICE (ww_sw_swlight.inc)

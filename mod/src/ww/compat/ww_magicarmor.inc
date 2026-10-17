@@ -41,11 +41,18 @@ bool zm_magic_armor_heavy() {
     return a != nullptr && a->checkMagicArmorHeavy();
 }
 
-// setDamagePoint (port rule): damage through TP Link's setDamagePoint (TP's multipliers and Magic Armor)
-void zm_damage_point(f32 amount) {
+bool g_zmIceDamage = false;  // the damage being dealt is TP's freezing ice (ww_freezefire.inc)
+
+// setDamagePoint (port rule): damage through TP Link's setDamagePoint (TP's multipliers and Magic Armor).
+// TP's i_checkZoraMag (the Zora Armor's weakness, x10 in damageMagnification): fire / ice blows
+// (procDamage: at_mtrl FIRE or ICE), freezing ice (checkPolyDamage 0x80) and the frozen struggle
+void zm_damage_point(daPy_lk_c* b, f32 amount) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (amount < 0.0f && a != nullptr) {
-        a->setDamagePoint(int(std::ceil(-amount)), FALSE, FALSE, 0);
+        const bool tgHit = b->mCyl.ChkTgHit();
+        const bool zoraMag = g_zmIceDamage || b->mCurProc == daPy_lk_c::daPyProc_ZM_FREEZE_e ||
+                             (tgHit && (zm_tp_ice_hit(b->mCyl.GetTgHitGObj()) || zm_tp_fire_hit(b->mCyl.GetTgHitGObj())));
+        a->setDamagePoint(int(std::ceil(-amount)), zoraMag ? TRUE : FALSE, FALSE, 0);
         return;
     }
     ::dComIfGp_setItemLifeCount(amount, 0);

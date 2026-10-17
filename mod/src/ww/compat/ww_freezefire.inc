@@ -236,7 +236,9 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
     if (++s_iceWait < kFreezeTime) return FALSE;
     s_iceWait = 0;
     b->changePlayer(b);
+    g_zmIceDamage = true;  // TP: checkPolyDamage 0x80 -> the Zora Armor's weakness
     b->setDamagePoint(-1.0f);
+    g_zmIceDamage = false;
     ::zm::dev("freeze: on TP's freezing ice ({}) {} frames", kind == 1 ? "floor" : (kind == 2 ? "wall" : "wall, blown back"), int(kFreezeTime));
     if (kind == 3 || (kind == 2 && !b->mAcch.ChkGroundHit())) {
         // TP procCoLargeDamageInit(-5, TRUE, .., 1): blown back from the wall, frozen

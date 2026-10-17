@@ -665,8 +665,11 @@ RULES = [
      "magic armor heavy"),
     # His damage through TP Link's setDamagePoint: TP's damage settings and the Magic Armor's rupees
     (r"(if \(!checkNoDamageMode\(\)\) \{\r?\n        )dComIfGp_setItemLifeCount\(amount\);",
-     r"\1zm_damage_point(amount); // [zeldamix] TP's setDamagePoint (Magic Armor, damage settings)",
+     r"\1zm_damage_point(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)",
      "damage through TP"),
+    (r"zm_damage_point\(amount\); // \[zeldamix\] TP's setDamagePoint \(Magic Armor, damage settings\)",
+     "zm_damage_point(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)",
+     "damage through TP with him"),
     # WW HD's Magic Armor glow on TP's Magic Armor (user; ww_magicarmor.inc zm_magic_armor_glow): setAuraEffect
     # shows WW's magic armour (red aura, shell) for it, without WW's magic drain
     (r"(    if \()checkNoDamageMode\(\)(\) \{\r?\n        J3DAnmTevRegKey\* pYaura00Brk;)",

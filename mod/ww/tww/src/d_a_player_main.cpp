@@ -4986,7 +4986,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
 #if VERSION == VERSION_DEMO
 void daPy_lk_c::setDamagePoint(f32 amount) {
     if (!checkNoDamageMode()) {
-        zm_damage_point(amount); // [zeldamix] TP's setDamagePoint (Magic Armor, damage settings)
+        zm_damage_point(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)
     } else {
         seStartMapInfo(JA_SE_LK_MGC_SHIELD_DEF);
     }
@@ -4997,7 +4997,7 @@ void daPy_lk_c::setDamagePoint(f32 amount) {
 /* 8011029C-80110338       .text setDamagePoint__9daPy_lk_cFf */
 BOOL daPy_lk_c::setDamagePoint(f32 amount) {
     if (!checkNoDamageMode()) {
-        zm_damage_point(amount); // [zeldamix] TP's setDamagePoint (Magic Armor, damage settings)
+        zm_damage_point(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)
         if (amount < 0.0f) {
             offNoResetFlg1(daPyFlg1_SOUP_POWER_UP);
 #if VERSION > VERSION_JPN

@@ -39,6 +39,7 @@ inline constexpr ButtonsRow kButtons_read{"read", dActStts_READ_e, BUTTON_STATUS
 inline constexpr ButtonsRow kButtons_cancel{"cancel", dActStts_CANCEL_e, BUTTON_STATUS_QUIT, "planned"};
 inline constexpr ButtonsRow kButtons_swing{"swing", dActStts_SWING_e, BUTTON_STATUS_SWING, "planned"};
 inline constexpr ButtonsRow kButtons_defend{"defend", dActStts_DEFEND_e, BUTTON_STATUS_DEFEND, "planned"};
-inline constexpr const ButtonsRow* kButtonsAll[] = {&kButtons_blank, &kButtons_look, &kButtons_speak, &kButtons_lift, &kButtons_climb, &kButtons_let_go, &kButtons_return, &kButtons_put_away, &kButtons_drop, &kButtons_check, &kButtons_open, &kButtons_roll, &kButtons_jump_attack, &kButtons_throw, &kButtons_crouch, &kButtons_sidle, &kButtons_grab, &kButtons_jump, &kButtons_stop, &kButtons_let_go_rope, &kButtons_next, &kButtons_parry, &kButtons_pick_up, &kButtons_info, &kButtons_read, &kButtons_cancel, &kButtons_swing, &kButtons_defend};
+inline constexpr ButtonsRow kButtons_sword{"sword", dActStts_sword_01, BUTTON_STATUS_UNK_38, "built"};
+inline constexpr const ButtonsRow* kButtonsAll[] = {&kButtons_blank, &kButtons_look, &kButtons_speak, &kButtons_lift, &kButtons_climb, &kButtons_let_go, &kButtons_return, &kButtons_put_away, &kButtons_drop, &kButtons_check, &kButtons_open, &kButtons_roll, &kButtons_jump_attack, &kButtons_throw, &kButtons_crouch, &kButtons_sidle, &kButtons_grab, &kButtons_jump, &kButtons_stop, &kButtons_let_go_rope, &kButtons_next, &kButtons_parry, &kButtons_pick_up, &kButtons_info, &kButtons_read, &kButtons_cancel, &kButtons_swing, &kButtons_defend, &kButtons_sword};
 
 }  // namespace zm::sheets
