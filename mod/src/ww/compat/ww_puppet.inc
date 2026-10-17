@@ -227,20 +227,6 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     b->execute();
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
-    if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE && s_tp.chest) {  // CHESTPROBE dev
-        static int zt = 0;
-        if ((zt++ % 8) == 0) {
-            MtxP r = b->mpCLModel->getAnmMtx(0);
-            const fopAc_ac_c* c = s_tp.chest;
-            const f32 dx = r[0][3] - c->current.pos.x, dz = r[2][3] - c->current.pos.z;
-            const s16 cy = c->shape_angle.y;
-            // chest-local: side (its +x), front (its +z)
-            const f32 side = dx * cM_scos(cy) - dz * cM_ssin(cy), front = dx * cM_ssin(cy) + dz * cM_scos(cy);
-            ::zm::dev("CHESTPROBE frame {:.0f} root side {:.1f} front {:.1f} | pos side {:.1f} front {:.1f} | tp pos side {:.1f}", b->mFrameCtrlUnder[0].getFrame(), side, front,
-                (pos.x - c->current.pos.x) * cM_scos(cy) - (pos.z - c->current.pos.z) * cM_ssin(cy), (pos.x - c->current.pos.x) * cM_ssin(cy) + (pos.z - c->current.pos.z) * cM_scos(cy),
-                (tp->current.pos.x - c->current.pos.x) * cM_scos(cy) - (tp->current.pos.z - c->current.pos.z) * cM_ssin(cy));
-        }
-    }
     // the item he gets: over his raised (left) hand - TP places it from TP Link's position and facing
     // (d_a_demo_item set_pos), which still face the chest; TP's own fixed-position mode (arg flag 0x8,
     // mOffsetPos) holds it where his hand is
