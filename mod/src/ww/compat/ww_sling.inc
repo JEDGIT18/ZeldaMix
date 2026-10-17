@@ -346,6 +346,18 @@ f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
     return f;
 }
 
+// An item animation with fewer joints than the model would be read past its tracks for the rest
+// (HD's cutfms animates the thrust effect's one bone, not the sword: NaN blade after a thrust, and it
+// stayed, joint 1 then animated by nothing). The model keeps its bind pose (J3D's basic calc).
+void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
+    J3DAnmTransform* bck = anm.getBckAnm();
+    if (bck != nullptr && bck->field_0x1e < md->getJointNum()) {
+        md->getJointNodePointer(0)->setMtxCalc(nullptr);
+        return;
+    }
+    anm.entry(md, frame);
+}
+
 // First person: the band drawn on past the camera (user: its ends showed as fragments in view). TP
 // pulls the pouch (joint 1) back toward TP Link's eye along joint 0's +y; it goes this much further
 // (SLINGPULL=units in the tuning file), in step with the draw.

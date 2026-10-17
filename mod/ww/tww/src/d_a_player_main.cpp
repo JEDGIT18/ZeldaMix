@@ -1211,9 +1211,9 @@ s32 daPy_lk_c::setItemModel() {
             mpEquipItemModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_CHEST_JNT_e));
         }
         if (mSwordAnim.getBckAnm() != NULL && mCurProc != daPyProc_DEMO_TALISMAN_WAIT_e) {
-            mSwordAnim.entry(mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC));
+            zm_item_anim_entry(mSwordAnim, mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC));
             if (mpSwordModel1 != NULL) {
-                mSwordAnim.entry(mpSwordModel1->getModelData(), m35EC);
+                zm_item_anim_entry(mSwordAnim, mpSwordModel1->getModelData(), m35EC);
             }
         }
         if (mpParachuteFanMorf != NULL) {

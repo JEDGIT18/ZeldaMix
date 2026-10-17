@@ -510,6 +510,11 @@ RULES = [
      r"mSwordAnim.changeBckOnly(zm_bow_item_anime(this, \1))", "slingshot band animations"),
     (r"mSwordAnim\.entry\(mpEquipItemModel->getModelData\(\), m35EC\)",
      "mSwordAnim.entry(mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC))", "slingshot band animation frame"),
+    # An item animation with fewer joints than the model (HD's cutfms animates the thrust effect's one
+    # bone, not the sword) read the sword's other joints past its tracks: NaN blade after a thrust
+    # (user). The model keeps its bind pose instead (ww_body.inc zm_item_anim_entry).
+    (r"mSwordAnim\.entry\((mpEquipItemModel|mpSwordModel1)->getModelData\(\), ",
+     r"zm_item_anim_entry(mSwordAnim, \1->getModelData(), ", "item animation joint count"),
     (r"(\} else if \(checkBowItem\(mEquipItem\)\) \{\r?\n\s+)mpEquipItemModel->setBaseTRMtx\(rHandA_jnt_mtx\);",
      r"\1zm_bow_model_mtx(this, rHandA_jnt_mtx); // [zeldamix] TP's slingshot sits on the hand its own way", "slingshot in his hand"),
     # ... no WW arrow: a seed while TP has seeds, TP's seed on release, TP's sounds

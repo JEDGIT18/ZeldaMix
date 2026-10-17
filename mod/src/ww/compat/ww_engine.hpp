@@ -134,6 +134,7 @@ bool zm_sling_on(daPy_lk_c* b);                  // the slingshot is in his hand
 BOOL zm_sling_set_model(daPy_lk_c* b);           // setBowModel: TP's slingshot model instead
 J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx);  // the bow's animation, or TP's band one
 f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame);  // its frame
+void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame);  // bind pose if the anim has too few joints
 void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand);  // placed in his bow hand
 u8 zm_bow_ammo(daPy_lk_c* b);                    // TP's arrows or seeds
 BOOL zm_sling_make(daPy_lk_c* b);                // makeArrow: a seed, no WW arrow
