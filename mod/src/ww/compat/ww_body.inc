@@ -770,12 +770,12 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_swturn(alink);  // ZM_DEV_NOFOE (ww_sw_turn.inc)
     ww::ww_lab_freezefire(alink);  // ZM_DEV_FIREJET (ww_freezefire.inc)
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
-    if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red every 4 s
+    if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
         static int s_f = 0;
-        static const u8 kCycle[] = {u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e)};
+        static const u8 kCycle[] = {u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e), u8(::dItemNo_WEAR_CASUAL_e)};
         if (++s_f % 120 == 0) {
-            ::dComIfGs_setSelectEquipClothes(kCycle[(s_f / 120) % 3]);
-            ::zm::dev("lab: clothes {:#x}", kCycle[(s_f / 120) % 3]);
+            ::dComIfGs_setSelectEquipClothes(kCycle[(s_f / 120) % 4]);
+            ::zm::dev("lab: clothes {:#x}", kCycle[(s_f / 120) % 4]);
         }
     }
     ww::zm_armour_tunic(g_body);  // his tunic for TP's armours (ww_clothes.inc)
@@ -803,10 +803,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
         ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
-    // ZM_DEV_CLOTHES=zora|magic|kokiri: TP's clothes (zora / magic: his blue / red tunic, ww_clothes.inc)
+    // ZM_DEV_CLOTHES=zora|magic|kokiri|casual: TP's clothes (ww_clothes.inc)
     if (const char* c = std::getenv("ZM_DEV_CLOTHES")) {
         ::dComIfGs_setSelectEquipClothes(std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
-                                         : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e) : u8(::dItemNo_WEAR_KOKIRI_e));
+                                         : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e)
+                                         : std::strcmp(c, "casual") == 0 ? u8(::dItemNo_WEAR_CASUAL_e) : u8(::dItemNo_WEAR_KOKIRI_e));
         ::zm::dev("lab: TP clothes {}", c);
     }
     if (const char* r = std::getenv("ZM_DEV_RUPEECOUNT")) {  // dev: start with this many rupees (Magic Armor tests)
@@ -2060,6 +2061,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     b->setDrawHandModel();
     ww::ww_face_frame(b);  // eyes, brows, mouth (WW draw()'s face part)
     add(b->mpHandsModel);
+    if (b->checkNoResetFlg1(ww::daPy_lk_c::daPyFlg1_CASUAL_CLOTHES) && !b->checkCaughtShapeHide()) add(b->mpKatsuraModel);  // his hair, no hat (casual clothes: TP's Ordon clothes, ww_clothes.inc)
     add(ww::zm_crod_model(b));  // TP's Dominion Rod as WW's baton (ww_crod.inc)
     ww_hookshot_tip(b);
     if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);

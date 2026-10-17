@@ -1,11 +1,15 @@
-// WW Link's tunics for TP's armours (user 2026-10-17): Zora Armor = rs9f's "Blue Tunic", Magic Armor =
-// Fangal_Airbag's "Link with red clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). Never
-// bundled: the user's own downloads, converted from <mod data>/packs/<zora|magic> (hd/convert.cpp
-// tunic_pack) to bti/linktex_<armour>.bti; without one he keeps his green tunic in that armour.
+// WW Link's clothes for TP's (user 2026-10-17): Ordon clothes = WW's casual clothes (his Outset outfit:
+// linktexbci4, no hat, his own hair katsura), Zora Armor = rs9f's "Blue Tunic", Magic Armor =
+// Fangal_Airbag's "Link with red clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). The two
+// tunics are never bundled: the user's own downloads, converted from <mod data>/packs/<zora|magic>
+// (hd/convert.cpp tunic_pack) to bti/linktex_<armour>.bti; without one he keeps his green tunic in that armour.
 // WW swaps his casual clothes the same way: the linktexS3TC entry in cl's texture table. (WW's own
 // mpCurrLinktex stays null here: it skips the first of the two linktexS3TC headers GameCube's cl has, and
 // the converted HD cl has one.) On PC, J3DTexture::setResTIMG keeps the image pointer in its own table and
 // rebuilds the GX texture, so every swap goes through it - green too, from a copy of his own texture.
+// The casual clothes also hide his hat and belt buckle (WW hideHatAndBackle: GC materials "ear(3)" /
+// "ear(8)" = HD cl's ear_3_ / ear_8_; WW counts materials, and HD's order differs) and draw his hair
+// (katsura, ww_body.inc's draw list) - WW's daPyFlg1_CASUAL_CLOTHES.
 
 namespace {
 J3DTexture* s_tunicTex = nullptr;      // cl's texture table the state below belongs to
@@ -34,13 +38,27 @@ void keep_green(J3DTexture* tex, u16 no) {
     copy->paletteOffset = 0;
     std::memcpy(s_greenTunic.data() + sizeof(ResTIMG), tex->getImgDataPtr(no), size);
 }
+
+// cl's shape drawn with a material, by HD name
+void show_material(J3DModelData* md, const char* name, bool show) {
+    JUTNameTab* names = md->getMaterialName();
+    if (!names) return;
+    for (u16 i = 0; i < md->getMaterialNum(); i++) {
+        if (std::strcmp(names->getName(i), name) != 0) continue;
+        J3DShape* shape = md->getMaterialNodePointer(i)->getShape();
+        if (!shape) return;
+        if (show) shape->show();
+        else shape->hide();
+        return;
+    }
+}
 }  // namespace
 
 void zm_armour_tunic(daPy_lk_c* b) {
     if (!b || !b->mpCLModelData) return;
+    static ResTIMG* s_casual = static_cast<ResTIMG*>(::zm::ww_res_bti("linktexbci4"));
     static ResTIMG* s_zora = static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_zora"));
     static ResTIMG* s_magic = static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_magic"));
-    if (!s_zora && !s_magic) return;
     J3DTexture* tex = b->mpCLModelData->getTexture();
     const int no = linktex_slot(b->mpCLModelData);
     if (!tex || no < 0) return;
@@ -50,14 +68,20 @@ void zm_armour_tunic(daPy_lk_c* b) {
         s_greenTunic.clear();
     }
     const u8 clothes = ::dComIfGs_getSelectEquipClothes();
+    // TP's Ordon clothes: WW's casual clothes (no hat, his hair, the casual texture)
+    const bool casual = clothes == ::dItemNo_WEAR_CASUAL_e && s_casual != nullptr;
+    if (casual) b->onNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
+    else b->offNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
+    show_material(b->mpCLModelData, "ear_3_", !casual);  // his hat
+    show_material(b->mpCLModelData, "ear_8_", !casual);  // his belt buckle
     const ResTIMG* want = nullptr;
-    if (!b->checkNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES)) {
-        if (clothes == ::dItemNo_WEAR_ZORA_e) want = s_zora;
-        else if (clothes == ::dItemNo_ARMOR_e) want = s_magic;
-    }
+    if (casual) want = s_casual;
+    else if (clothes == ::dItemNo_WEAR_ZORA_e) want = s_zora;
+    else if (clothes == ::dItemNo_ARMOR_e) want = s_magic;
     if (want == s_tunicOn) return;
     if (s_greenTunic.empty()) keep_green(tex, u16(no));
     tex->setResTIMG(u16(no), want ? *want : *reinterpret_cast<const ResTIMG*>(s_greenTunic.data()));
     s_tunicOn = want;
-    ::zm::dev("tunic: {}", want == s_zora ? "blue (Zora Armor)" : want == s_magic ? "red (Magic Armor)" : "green");
+    ::zm::dev("tunic: {}", want == s_casual ? "casual (Ordon clothes)" : want == s_zora ? "blue (Zora Armor)"
+                         : want == s_magic ? "red (Magic Armor)" : "green");
 }
