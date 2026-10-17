@@ -116,10 +116,11 @@ void zm_grab_execute(daPy_lk_c* link) {
 // TP's pots and barrels also ask TP Link's grab (getGrabActorID), which isn't his. TP's bombs (his own
 // on the ground, Bomb Flower bombs) go by their carry status (daNbomb_c::procCarry / procFlowerWait),
 // as both games let Link lift a bomb from the ground. The balls of TP's ball switches (Sols, Lv8 balls)
-// too: TP Link's grab mirrors his for them (tp_sw_ball.cpp).
+// too: TP Link's grab mirrors his for them (tp_sw_ball.cpp). And Ordon's cradle (daObj_Kago_c, mirrored the same way:
+// Uli's carry tutorial asks TP Link's grab).
 bool zm_ww_liftable(fopAc_ac_c* actor) {
     return actor != NULL && (fopAcM_GetName(actor) == ::fpcNm_E_MM_MT_e || fopAcM_GetName(actor) == ::fpcNm_NBOMB_e ||
-        ::zm::tp_switch_ball(actor));
+        ::zm::tp_switch_ball(actor) || fopAcM_GetName(actor) == ::fpcNm_OBJ_KAGO_e);  // (Ordon's cradle: TP Link's grab mirrors it)
 }
 
 // TP's event while TP Link holds a ball switch's ball for him (a Sol carried through a door: TP's door
@@ -130,7 +131,8 @@ bool zm_ww_liftable(fopAc_ac_c* actor) {
 void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
     static const bool s_off = [] { const char* v = std::getenv("ZM_DEV_PUPCARRY"); return v && *v == '0'; }();
     fopAc_ac_c* held = tp->mGrabItemAcKeep.getActor();
-    const bool carry = !s_off && held != NULL && ::zm::tp_switch_ball(held) && fopAcM_checkCarryNow(held);
+    const bool carry = !s_off && held != NULL && (::zm::tp_switch_ball(held) || fopAcM_GetName(held) == ::fpcNm_OBJ_KAGO_e) &&
+                       fopAcM_checkCarryNow(held);  // (a Sol, Ordon's cradle)
     if (after) {
         if (carry) link->mActorKeepGrab.clearData();  // (TP Link's to hold; WW Link takes it back after)
         return;

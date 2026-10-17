@@ -39,6 +39,7 @@ void ww_body_draw_effects();
 void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
 bool ww_body_own_event();                 // his own event (bottle use)
 bool ww_body_out_of_air();                // TP's air meter ran out (Iron Boots under water)
+bool ww_whistle_tp_runs(daAlink_c* link);  // TP's call grass and hawk procs (ww_whistle.inc)
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_lab_setup(daAlink_c* alink);
@@ -137,6 +138,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
+    if (ww_whistle_tp_runs(link)) return "whistle";  // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
     if (tp_sumo(link)) return "sumo";
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
@@ -311,8 +313,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (!g_wwRanThisFrame) {
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
-        if (float kx, ky; why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "sumo") == 0) &&
-                          ::zm::dev_key_stick(&kx, &ky)) {  // (and sumo)
+        if (float kx, ky; why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
+                                      std::strcmp(why, "sumo") == 0) && ::zm::dev_key_stick(&kx, &ky)) {  // (and the hawk aim, sumo)
             interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
             pad.mMainStickPosX = kx;
             pad.mMainStickPosY = ky;
@@ -323,8 +325,10 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
-        // and TP's sumo bouts (ww_sumo.inc)
-        if (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "sumo") == 0)) g_wwPuppet = ww_body_puppet(link);
+        // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
+        if (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "sumo") == 0 || std::strcmp(why, "whistle") == 0)) {
+            g_wwPuppet = ww_body_puppet(link);
+        }
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
         if (link->mProcID != s_tpProc) {
             ::zm::dev("TP Link proc {:#x} -> {:#x} ({})", s_tpProc, int(link->mProcID), why ? why : "");

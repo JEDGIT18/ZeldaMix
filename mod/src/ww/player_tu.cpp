@@ -18,6 +18,9 @@
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
 #include "d/actor/d_a_tbox.h"  // the chest he opens (ww_puppet.inc)
 #include "d/actor/d_a_obj_swchain.h"  // TP's chain switches (ww_sw_swchain.inc)
+#include "d/actor/d_a_obj_yobikusa.h"  // TP's call grass (ww_whistle.inc)
+#include "d/actor/d_a_npc_tk.h"  // TP's hawk (ww_whistle.inc)
+#include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
 #include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
@@ -49,6 +52,7 @@ void zm_bomb_use(int btn);  // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
+bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
 bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
@@ -88,6 +92,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
 #include "ww/compat/ww_sumo.inc"  // TP's sumo (TP wrestles, WW poses, optional sumo body)
+#include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors

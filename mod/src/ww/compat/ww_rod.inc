@@ -311,11 +311,18 @@ BOOL daPy_lk_c::procZmDevPose_init(int anm) {
     commonProcInit(daPyProc_ZM_DEV_POSE_e);
     mNormalSpeed = 0.0f;
     static const f32 s_frame = [] { const char* v = std::getenv("ZM_DEV_ANIMFRAME"); return v ? f32(std::atof(v)) : 6.0f; }();
-    setSingleMoveAnime(daPy_ANM(anm), 0.0f, s_frame, -1, 0.0f);
+    setSingleMoveAnime(daPy_ANM(anm), s_frame < 0.0f ? 1.0f : 0.0f, s_frame < 0.0f ? 0.0f : s_frame, -1, 0.0f);  // (< 0: played)
     return TRUE;
 }
 
 BOOL daPy_lk_c::procZmDevPose() {
     mNormalSpeed = 0.0f;
+    // ZM_DEV_ANIMYAW=deg: faces the camera turned by deg (front / side views of the pose)
+    static const char* s_yaw = std::getenv("ZM_DEV_ANIMYAW");
+    if (s_yaw != nullptr) {
+        if (camera_class* cam = (camera_class*)::dComIfGp_getCamera(0)) {
+            shape_angle.y = current.angle.y = s16(::fopCamM_GetAngleY(cam) + 0x8000 + s16(f32(std::atof(s_yaw)) * 182.044f));
+        }
+    }
     return TRUE;
 }

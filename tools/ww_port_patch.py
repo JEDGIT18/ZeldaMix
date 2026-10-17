@@ -526,6 +526,11 @@ RULES = [
     (r"if \(!fopAcM_CheckStatus\(mpAttnActorA, fopAcStts_CARRY_e\)\) \{[^\r\n]*",
      "if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(mpAttnActorA)) { // [zeldamix] TP actors he may lift",
      "lift: TP actors he may lift"),
+    # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
+    (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
+     r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",
+     r"\1\2            if (zm_whistle_check(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)\2",
+     "call grass pick"),
     # TP's Slingshot as his bow (user 2026-10-16: TP's model toon-lit, WW's bow moves, TP's seed and
     # rules; ww_sling.inc). The model and its band animations replace the bow's ...
     (r"(void daPy_lk_c::setBowModel\(\) \{)(\r?\n)(?!    if \(zm_sling_set_model)",

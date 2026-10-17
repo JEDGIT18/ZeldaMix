@@ -33,6 +33,13 @@ bool tp_carry_object(fopAc_ac_c* actor) {
     return actor != nullptr && fopAcM_GetName(actor) == fpcNm_Obj_Carry_e;
 }
 
+// What TP Link's grab holds for WW Link (TP actors that ask getGrabActorID): TP's carry objects, and
+// Ordon's cradle (daObj_Kago_c: Uli's carry tutorial, chkPlayerCarryBasket; the hawk hands it to TP Link)
+bool tp_grab_shared(fopAc_ac_c* actor) {
+    return tp_carry_object(actor) || (actor != nullptr && fopAcM_GetName(actor) == fpcNm_OBJ_KAGO_e);
+}
+int tp_held_type(fopAc_ac_c* actor) { return tp_carry_object(actor) ? ((daObjCarry_c*)actor)->getType() : -1; }
+
 // dev: ZM_DEV_SOLS=1 in the Palace of Twilight main hall (D_MN08 room 0): both Sols, made the way TP
 // makes them there once they are brought back (event bits "use 1" / "use 2": each at its reset tag).
 // ZM_DEV_SOLS=2: Sol B already on its pedestal (the east one, switch object 5: "control use 12").
@@ -197,9 +204,9 @@ fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld) {
     daAlink_c* alink = daAlink_getAlinkActorClass();
     if (alink == nullptr || wwHeld != nullptr) return nullptr;
     fopAc_ac_c* held = alink->mGrabItemAcKeep.getActor();
-    if (!tp_carry_object(held) || fopAcM_GetID(held) == s_mirrored || !fopAcM_checkCarryNow(held)) return nullptr;
+    if (!tp_grab_shared(held) || fopAcM_GetID(held) == s_mirrored || !fopAcM_checkCarryNow(held)) return nullptr;
     s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // (the mirror sets it again for him)
-    ::zm::dev("grab: WW Link takes {} (type {}) from TP Link", int(fopAcM_GetID(held)), ((daObjCarry_c*)held)->getType());
+    ::zm::dev("grab: WW Link takes {} (profile {:#x} type {}) from TP Link", int(fopAcM_GetID(held)), int(fopAcM_GetName(held)), tp_held_type(held));
     return held;
 }
 
@@ -212,7 +219,7 @@ void tp_grab_mirror(fopAc_ac_c* wwHeld) {
     dev_no_mist();
     dev_spawn_tag(alink);
     dev_door_sw(alink);
-    const fpc_ProcID id = tp_carry_object(wwHeld) ? fopAcM_GetID(wwHeld) : fpcM_ERROR_PROCESS_ID_e;
+    const fpc_ProcID id = tp_grab_shared(wwHeld) ? fopAcM_GetID(wwHeld) : fpcM_ERROR_PROCESS_ID_e;
     if (id != s_mirrored) {
         if (id != fpcM_ERROR_PROCESS_ID_e) {
             alink->mGrabItemAcKeep.setData(wwHeld);
@@ -243,9 +250,9 @@ bool tp_force_put_pos(cXyz* pos) {
 // (mirrored) keeps it - true = WW Link just lets go of his hold, the actor stays carried.
 bool tp_grab_handover(fopAc_ac_c* wwHeld) {
     daAlink_c* alink = daAlink_getAlinkActorClass();
-    if (alink == nullptr || !tp_carry_object(wwHeld) || alink->mGrabItemAcKeep.getActor() != wwHeld) return false;
+    if (alink == nullptr || !tp_grab_shared(wwHeld) || alink->mGrabItemAcKeep.getActor() != wwHeld) return false;
     s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // TP Link's own now
-    ::zm::dev("grab: TP Link keeps {} (type {}) through the handoff", int(fopAcM_GetID(wwHeld)), ((daObjCarry_c*)wwHeld)->getType());
+    ::zm::dev("grab: TP Link keeps {} (profile {:#x} type {}) through the handoff", int(fopAcM_GetID(wwHeld)), int(fopAcM_GetName(wwHeld)), tp_held_type(wwHeld));
     return true;
 }
 

@@ -4151,6 +4151,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             if (spActionTrigger() && dComIfGp_getRStatus() == dActStts_GRAB_e) {
                 return procPushPullWait_init(1);
             }
+            if (zm_whistle_check(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)
             if (orderTalk()) {
                 return true;
             }

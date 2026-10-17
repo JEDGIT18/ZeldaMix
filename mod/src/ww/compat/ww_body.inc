@@ -776,6 +776,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_swturn(alink);  // ZM_DEV_NOFOE (ww_sw_turn.inc)
     ww::ww_lab_freezefire(alink);  // ZM_DEV_FIREJET (ww_freezefire.inc)
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
+    ww::ww_lab_whistle(alink);  // ZM_DEV_WHISTLE (ww_whistle.inc)
     if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
         static int s_f = 0;
         static const u8 kCycle[] = {u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e), u8(::dItemNo_WEAR_CASUAL_e)};
@@ -1457,6 +1458,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     ww::zm_freeze_frame(g_body);       // TP's freezing: frozen look (ww_freezefire.inc)
     ww::zm_freeze_water_check(g_body);  // Snowpeak's freezing water: TP's freeze return
+    ww::zm_whistle_trace(g_body);  // TP's call grass / hawk / cradle (ww_whistle.inc)
     // dev: ZM_DEV_TAKT=1 puts WW's baton (Wind Waker) in his hand while he stands (pose comparisons)
     if (static const bool s_takt = std::getenv("ZM_DEV_TAKT") != nullptr; s_takt && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e &&
                                                                          g_body->mEquipItem != ww::dItemNo_WIND_WAKER_e) {
@@ -1773,6 +1775,9 @@ bool ww_body_execute(daAlink_c* alink) {
 // TP's event ran Link this frame (hooks.cpp): WW Link is drawn in TP Link's place, following him with
 // his own animations (ww_puppet.inc). False: no body yet.
 bool ww_body_puppet(daAlink_c* alink) {
+    // (lab ZM_DEV_TPLINK=1, TP's own Link for references: TP Link drawn in events too)
+    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    if (s_tpLab) return false;
     // (a new scene's arrival event comes before he runs there: the old scene's body - its collision
     // gone with that scene - is replaced first, as ww_body_create does once he runs)
     if (!ww_body_create(alink)) return false;
@@ -1780,6 +1785,16 @@ bool ww_body_puppet(daAlink_c* alink) {
     const f32 moved = std::sqrt(SQUARE(alink->current.pos.x - s_last.x) + SQUARE(alink->current.pos.z - s_last.z));
     s_last = alink->current.pos;
     ww::zm_puppet_frame(g_body, alink, moved > 100.0f ? 0.0f : moved);  // (a warp is no walk)
+    ww::zm_whistle_trace(g_body);  // (ww_whistle.inc)
+    if (ww::zm_whistle_puppet_on()) {
+        // TP's whistle / hawk cameras (event camera 12, the hawk aim) frame TP Link's head, eyes and
+        // attention point, set by TP's execute for TP Link's height: his (shorter) instead, as he plays
+        alink->attention_info.position = g_body->attention_info.position;
+        alink->eyePos = g_body->eyePos;
+        alink->field_0x34e0 = g_body->eyePos;
+        alink->mHeadTopPos = g_body->mHeadTopPos;
+        *alink->getSubjectEyePos() = ww_aim_camera_eye(g_body);
+    }
     ww::ww_face_frame(g_body);
     return true;
 }
@@ -1859,6 +1874,8 @@ bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
 
 // TP's item joints while he holds TP's rod (ww/tp_fishing.cpp)
 bool ww_rod_item_mtx(bool right, Mtx out) { return g_body && ww::zm_rod_item_mtx(g_body, right, out); }
+// TP's hawk on his left hand while he stands in for TP's hawk procs (ww/tp_fishing.cpp, ww_whistle.inc)
+bool ww_hawk_hand_mtx(Mtx out) { return g_body && ww::zm_whistle_hawk_mtx(g_body, out); }
 
 cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 
@@ -1870,6 +1887,7 @@ bool ww_body_own_event() { return g_body && ww::zm_own_event(g_body); }
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
 void ww_lantern_draw(daAlink_c* link) {
+    if (g_body && ww::zm_whistle_reed_shown()) link->modelDraw(link->mHeldItemModel, 0);  // TP's reed (ww_whistle.inc)
     // TP's Ball and Chain (ww_ironball.inc): its ball and chain as TP Link's draw does
     if (g_body && ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
         link->modelDraw(link->mHeldItemModel, 0);
