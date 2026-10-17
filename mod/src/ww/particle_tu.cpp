@@ -169,6 +169,21 @@ bool ww_particles_init() {
     }
     g_particleControl->createCommon(g_jpcData);
     g_particleFailed = false;
+    // his own stage particles (freeze smoke / sparkles, lava fire: converter's link_scene.jpc) as WW's
+    // scene particles, resident (WW Link loads no stage particle files here)
+    if (std::FILE* sf = std::fopen((hd_cache_dir() + "/particle/link_scene.jpc").c_str(), "rb")) {
+        std::fseek(sf, 0, SEEK_END);
+        const long ssize = std::ftell(sf);
+        std::fseek(sf, 0, SEEK_SET);
+        u8* sdata = ssize > 0 ? static_cast<u8*>(game->alloc(u32(ssize), 0x20)) : nullptr;
+        if (sdata && std::fread(sdata, 1, size_t(ssize), sf) == size_t(ssize)) {
+            g_particleControl->createRoomScene(sdata);
+            ::zm::dev("WW particles: link_scene.jpc {} bytes", ssize);
+        } else if (sdata) {
+            game->free(sdata);
+        }
+        std::fclose(sf);
+    }
     mods::log::info("WW particles: common.jpc loaded ({} KB), heap {} KB free", size >> 10,
         g_particleHeap ? g_particleHeap->getTotalFreeSize() >> 10 : 0);
     ::zm::dev("WW particles ready: common.jpc {} KB", size >> 10);

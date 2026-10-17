@@ -22,7 +22,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 42;  // v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 43;  // v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -563,6 +563,81 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) 
     return std::move(w.buf);
 }
 
+// The stage particles WW Link uses himself (ww/particle_tu.cpp loads them as WW's scene particles): his
+// freeze smoke and sparkles (FREEZSMOKE00 / FREEZKIRA00) and his lava fire (HIDARUMAFIRE) live only in
+// some stages' Pscene*.jpc. Their emitter blocks (first file that has each) and the textures those use
+// (TDB1 indices renumbered) in one JPAC1-00 file, still with HD's texture stubs: rebuild_jpc fills them.
+Bytes link_scene_jpc(const bfres::File& f) {
+    static const uint16_t kWant[] = {0x827E, 0x827F, 0x8078};
+    std::vector<Bytes> blocks;          // emitter blocks, TDB1 renumbered
+    std::vector<Bytes> texStubs;        // TEX1 stubs (0x20 each), by new index
+    std::vector<std::string> texNames;
+    std::vector<bool> have(std::size(kWant), false);
+    Bytes header;
+    for (const std::string& name : f.embedded_names()) {
+        if (name.rfind("Pscene", 0) != 0) continue;
+        const Bytes jpc = f.embedded(name);
+        const View v(jpc);
+        if (jpc.size() < 0x20 || v.u32(0) != 0x4A504143 /* JPAC */ || v.u32(4) != 0x312D3030 /* 1-00 */) continue;
+        const uint16_t emitterCount = v.u16(8), textureCount = v.u16(0xA);
+        std::vector<std::pair<size_t, size_t>> spans;
+        size_t off = 0x20;
+        for (uint16_t e = 0; e < emitterCount && v.u32(off) == 0x4A454646 /* JEFF */; e++) {
+            size_t b = off + 0x20;
+            for (uint32_t i = 0, n = v.u32(off + 0xC); i < n; i++) b += v.u32(b + 4);
+            spans.push_back({off, b});
+            off = b;
+        }
+        if (spans.size() != emitterCount) continue;
+        const size_t texBase = off;  // HD: each TEX1 cut to its 0x20-byte header
+        for (const auto& [bo, be] : spans) {
+            const uint16_t id = v.u16(bo + 0x18);
+            size_t k = 0;
+            while (k < std::size(kWant) && (have[k] || kWant[k] != id)) k++;
+            if (k == std::size(kWant)) continue;
+            have[k] = true;
+            if (header.empty()) header.assign(jpc.begin(), jpc.begin() + 0x20);
+            Bytes blk(jpc.begin() + bo, jpc.begin() + be);
+            const uint8_t texNum = v.u8(bo + 0x16);
+            size_t b = bo + 0x20;
+            for (uint32_t i = 0, n = v.u32(bo + 0xC); i < n; i++) {
+                const uint32_t size = v.u32(b + 4);
+                if (v.u32(b) == 0x54444231 /* TDB1 */) {
+                    for (uint32_t t = 0; t < texNum && b + 0xC + 2 * t + 2 <= b + size; t++) {
+                        const uint16_t src = v.u16(b + 0xC + 2 * t);
+                        if (src >= textureCount) continue;
+                        const size_t stub = texBase + size_t(src) * 0x20;
+                        if (v.u32(stub) != 0x54455831 /* TEX1 */) throw FormatError(name + ": bad texture block");
+                        char tn[0x15] = {};
+                        std::memcpy(tn, jpc.data() + stub + 0xC, 0x14);
+                        size_t ni = 0;
+                        while (ni < texNames.size() && texNames[ni] != tn) ni++;
+                        if (ni == texNames.size()) {
+                            texNames.push_back(tn);
+                            texStubs.emplace_back(jpc.begin() + stub, jpc.begin() + stub + 0x20);
+                        }
+                        const size_t at = (b - bo) + 0xC + 2 * t;
+                        blk[at] = uint8_t(ni >> 8);
+                        blk[at + 1] = uint8_t(ni);
+                    }
+                }
+                b += size;
+            }
+            blocks.push_back(std::move(blk));
+        }
+    }
+    if (blocks.empty()) throw FormatError("no Pscene file has WW Link's stage particles");
+    Writer w;
+    w.bytes(header.data(), header.size());
+    w.buf[8] = uint8_t(blocks.size() >> 8);
+    w.buf[9] = uint8_t(blocks.size());
+    w.buf[0xA] = uint8_t(texStubs.size() >> 8);
+    w.buf[0xB] = uint8_t(texStubs.size());
+    for (const Bytes& b : blocks) w.bytes(b.data(), b.size());
+    for (const Bytes& t : texStubs) w.bytes(t.data(), t.size());
+    return std::move(w.buf);
+}
+
 // Wind Waker's own sound data (JAudio v1, kept as-is in WWHD's AudioRes/JAudioRes) for ww/sound.cpp,
 // which runs WW's sound-effect sequence itself: the init file (sound table, instrument banks, wave
 // tables), the sound-effect sequence (JaiSeq.bdt entry 5) and the wave archives Link's sounds use.
@@ -796,6 +871,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
             const bfres::File particles(sarc_get(maybe_yaz0(read_file(szs.string())), "Particle.bfres"));
             std::string missing;
             write_file((out / "particle" / "common.jpc").string(), rebuild_jpc(particles.embedded("common.jpc"), particles, missing));
+            write_file((out / "particle" / "link_scene.jpc").string(), rebuild_jpc(link_scene_jpc(particles), particles, missing));
             if (!missing.empty()) {
                 Writer mw;
                 mw.str(("textures not found:\n" + missing).c_str());

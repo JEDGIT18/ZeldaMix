@@ -179,8 +179,12 @@ extern f32 g_zmItemGetUp, g_zmItemGetIn;                        // dev tuning (I
 // TP's damage polygons (thorns, electric floors...): TP marks them with the polygon's light-argument
 // bits 0x60 (daAlink_c::checkPolyDamage: dKy_pol_argument_get & 0x60), not WW's surface codes 9 / 0x16
 // (TP's attribute 0 numbers surfaces differently - Link's house floor read as WW's damage)
-inline bool zm_tp_damage_poly(const cBgS_PolyInfo& p) {
+inline bool zm_tp_damage_poly_any(const cBgS_PolyInfo& p) {
     return ::dComIfG_Bgsp().ChkPolySafe(p) && (::dKy_pol_argument_get(&p) & 0x60) != 0;
+}
+// ... except TP's freezing ice (attribute 0 8): TP freezes him there (ww_freezefire.inc), no flinch
+inline bool zm_tp_damage_poly(const cBgS_PolyInfo& p) {
+    return zm_tp_damage_poly_any(p) && ::dComIfG_Bgsp().GetPolyAtt0(p) != 8;
 }
 // TP's lava and void floors in WW's attribute codes (checkLavaFace): void = polygon argument 0x80
 // (daAlink_c::checkRestartRoom), lava = attribute 0 6; TP's attribute 0 8 is ICE, not WW's void -

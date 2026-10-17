@@ -1243,7 +1243,7 @@ void daPy_lk_c::setDamageEmitter() {
             setDamageCurseEmitter();
         } else if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNKB) {
             setDamageElecEmitter();
-        } else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE)) {
+        } else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || zm_tp_fire_hit(tgHitGObj)) { // [zeldamix] TP's fire blows
             setDamageFlameEmitter();
         }
     }

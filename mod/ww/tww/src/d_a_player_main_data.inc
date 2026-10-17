@@ -47,7 +47,7 @@ static dCcD_SrcCyl l_cyl_src = {
         /* SrcObjAt  Type    */ 0,
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ 0,
-        /* SrcObjTg  Type    */ ~(AT_TYPE_WATER | AT_TYPE_UNK20000 | AT_TYPE_WIND | AT_TYPE_UNK400000 | AT_TYPE_LIGHT),
+        /* SrcObjTg  Type    */ 0xD8FFFDFF /* [zeldamix] TP Link's (TP's attacks) */,
         /* SrcObjTg  SPrm    */ cCcD_TgSPrm_Set_e | cCcD_TgSPrm_IsPlayer_e,
         /* SrcObjCo  SPrm    */ cCcD_CoSPrm_Set_e | cCcD_CoSPrm_IsEnemy_e | cCcD_CoSPrm_VsGrpAll_e,
         /* SrcGObjAt Se      */ 0,
@@ -459,6 +459,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xEC */ {&daPy_lk_c::procZmCrodSwing,          ModeFlg_00000001 | ModeFlg_00000004 | ModeFlg_00000400}, // [zeldamix] TP Dominion Rod swing
     /* 0xED */ {&daPy_lk_c::procZmPuppet,             ModeFlg_00000001}, // [zeldamix] WW Link in TP's events
     /* 0xEE */ {&daPy_lk_c::procZmChain,              ModeFlg_00000400}, // [zeldamix] TP chain switch hold
+    /* 0xEF */ {&daPy_lk_c::procZmFreeze,             ModeFlg_DAMAGE | ModeFlg_00000400}, // [zeldamix] frozen (TP's freeze)
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

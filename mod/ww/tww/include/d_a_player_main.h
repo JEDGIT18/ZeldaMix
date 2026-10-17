@@ -649,6 +649,7 @@ public:
         daPyProc_ZM_CROD_SWING_e = 0xEC, // [zeldamix] TP Dominion Rod swing (statue strikes)
         daPyProc_ZM_PUPPET_e = 0xED, // [zeldamix] WW Link drawn in TP's events
         daPyProc_ZM_CHAIN_e = 0xEE, // [zeldamix] TP chain switch hold
+        daPyProc_ZM_FREEZE_e = 0xEF, // [zeldamix] frozen (TP's freeze)
     };
 
     enum daPy_ANM {
@@ -1708,6 +1709,8 @@ public:
     BOOL procZmPuppet();
     BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (ww_sw_swchain.inc)
     BOOL procZmChain();
+    BOOL procZmFreeze_init(s16); // [zeldamix] frozen (ww_freezefire.inc)
+    BOOL procZmFreeze();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

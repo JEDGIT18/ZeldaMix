@@ -673,6 +673,26 @@ RULES = [
      r"\1\2    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (ww_sw_swchain.inc)\2    BOOL procZmChain();\2", "chain hold decls"),
     (r"(            setDoStatus\(\);)(\r?\n)(?!\s+if \(zm_swchain_check)",
      r"\1\2            if (zm_swchain_check(this)) return true; // [zeldamix] TP's chain switches: R takes the chain\2", "chain grab"),
+    # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice checked before WW's
+    # damage, TP's ice blows freeze him; TP's fire blows (dCcD_MTRL_FIRE) light WW's flames on him
+    (r"(        daPyProc_ZM_CHAIN_e = 0xEE, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_FREEZE_e)",
+     r"\1\2        daPyProc_ZM_FREEZE_e = 0xEF, // [zeldamix] frozen (TP's freeze)\2", "freeze id"),
+    (r"(    /\* 0xEE \*/ \{&daPy_lk_c::procZmChain,[^\r\n]*)(\r?\n)(?!\s+/\* 0xEF)",
+     r"\1\2    /* 0xEF */ {&daPy_lk_c::procZmFreeze,             ModeFlg_DAMAGE | ModeFlg_00000400}, // [zeldamix] frozen (TP's freeze)\2", "freeze entry"),
+    (r"(    BOOL procZmChain\(\);)(\r?\n)(?!\s+BOOL procZmFreeze_init)",
+     r"\1\2    BOOL procZmFreeze_init(s16); // [zeldamix] frozen (ww_freezefire.inc)\2    BOOL procZmFreeze();\2", "freeze decls"),
+    (r"(        offNoResetFlg0\(daPyFlg0_SHIP_DROP\);\r?\n        return FALSE;\r?\n    \}\r?\n[ \t]*\r?\n)(    BOOL r30;)",
+     r"\1    if (zm_freeze_check(this)) return TRUE; // [zeldamix] TP's freezing ice (ww_freezefire.inc)\n\2", "freeze ice check"),
+    (r"(                    return procLargeDamage_init\(-4, 1, 0, 0\);\r?\n                \}\r?\n)(                if \(spl == 7 )",
+     r"\1                if (zm_tp_ice_hit(mCyl.GetTgHitGObj()) && zm_freeze_hit(this, spl)) return TRUE; // [zeldamix] TP's ice blows\n\2",
+     "freeze ice blow"),
+    # His body takes TP Link's attack types (daAlink l_cylSrc TG 0xD8FFFDFF): WW's mask left out WW's
+    # water (1 << 8), which in TP is AT_TYPE_100 - Freezards, Blizzeta, ice / fire bubbles, Dodongo fire,
+    # fire columns, Beamos, geysers never hit him
+    (r"(/\* SrcObjTg  Type    \*/ )~\(AT_TYPE_WATER \| AT_TYPE_UNK20000 \| AT_TYPE_WIND \| AT_TYPE_UNK400000 \| AT_TYPE_LIGHT\),(\r?\n        /\* SrcObjTg  SPrm    \*/ cCcD_TgSPrm_Set_e \| cCcD_TgSPrm_IsPlayer_e,)",
+     r"\g<1>0xD8FFFDFF /* [zeldamix] TP Link's (TP's attacks) */,\2", "tp body tg types"),
+    (r"\} else if \(tgHitGObj->ChkAtType\(AT_TYPE_FIRE\)\) \{",
+     "} else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || zm_tp_fire_hit(tgHitGObj)) { // [zeldamix] TP's fire blows", "tp fire blow"),
 ]
 
 

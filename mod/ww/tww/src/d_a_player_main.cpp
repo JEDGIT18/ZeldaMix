@@ -5105,6 +5105,7 @@ BOOL daPy_lk_c::changeDamageProc() {
         return FALSE;
     }
     
+    if (zm_freeze_check(this)) return TRUE; // [zeldamix] TP's freezing ice (ww_freezefire.inc)
     BOOL r30;
     int damage;
     s32 attribCode = dBgS_Attr_NORMAL_e;
@@ -5243,6 +5244,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                     grab_actor->shape_angle.x = 0x2000;
                     return procLargeDamage_init(-4, 1, 0, 0);
                 }
+                if (zm_tp_ice_hit(mCyl.GetTgHitGObj()) && zm_freeze_hit(this, spl)) return TRUE; // [zeldamix] TP's ice blows
                 if (spl == 7 || spl == 2 || spl == 10) {
                     return procLargeDamage_init(-6, 0, 0, 0);
                 }
