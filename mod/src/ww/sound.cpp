@@ -1146,6 +1146,27 @@ u32 ww_music_start(int index, f32 fadeSeconds) {
     return h;
 }
 
+// WW music by its JA_BGM id (0x80000000 | n): the sound table's music category (16), entry n, names
+// its JaiSeq.bdt sequence (SoundInfo offsetNo) - e.g. JA_BGM_BATTLE_NORM (n 4) -> sequence 17
+u32 ww_bgm_start(u32 jaId) {
+    if (!load_data()) return 0;
+    const SoundData& d = g_data;
+    const u8* tbl = d.aaf.data() + d.table;
+    const u32 n = jaId & 0x3FF;
+    if (n >= rd16(tbl + 6 + 16 * 4)) return 0;
+    const u8* info = tbl + 0x50 + 16 * (rd16(tbl + 8 + 16 * 4) + n);
+    const u32 seq = rd16(info + 6);
+    if (seq == 0xFFFF) return 0;
+    return ww_music_start(int(seq), 0.0f);
+}
+
+// a sound still playing
+bool ww_sound_alive(u32 handle) {
+    std::lock_guard lock(g_mutex);
+    Sound* s = find_handle(handle);
+    return s != nullptr && !s->stop;
+}
+
 void ww_music_stop(u32 handle, f32 fadeSeconds) {
     std::lock_guard lock(g_mutex);
     if (Sound* s = find_handle(handle)) {

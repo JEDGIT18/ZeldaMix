@@ -47,6 +47,8 @@ ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
 ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
+ModResult install_fanfare_hooks(ModError* error);    // ww/tp_fanfare.cpp
+void ww_fanfare_frame();                            // ww/tp_fanfare.cpp
 ModResult install_bomb_hooks(ModError* error);       // ww/tp_bomb.cpp
 ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);  // ww/ww_attention.cpp
@@ -119,6 +121,7 @@ void dev_tp_anim(daAlink_c* link) {
 int g_executeFrames = 0;
 bool g_wwRanThisFrame = false;  // WW Link's code ran Link (else TP's did: handoff)
 bool g_wwPuppet = false;        // TP's event ran Link and WW Link is drawn in his place (ww_puppet.inc)
+bool g_wwShownLast = false;     // WW Link was the one shown last frame
 const char* g_lastMode = "";
 
 // sheets/handoffs.json: when TP's own code runs Link.
@@ -310,6 +313,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         g_lastMode = mode;
     }
     ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
+    ww_fanfare_frame();                       // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
+    g_wwShownLast = g_wwRanThisFrame || g_wwPuppet;
     if (retval) *static_cast<int*>(retval) = result;
 }
 
@@ -351,6 +356,10 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
 // WW Link's code ran Link this frame (his item actors run only then).
 bool ww_link_active() { return g_wwRanThisFrame; }
 
+// WW Link is the one shown (playing, or drawn in TP's event) - this frame or the last, for calls from
+// inside TP's own Link code
+bool ww_link_shown() { return g_wwRanThisFrame || g_wwPuppet || g_wwShownLast; }
+
 ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkExecute>(on_alink_execute_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::execute");
@@ -363,6 +372,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_grab_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_bomb_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_attention_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
