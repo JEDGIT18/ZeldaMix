@@ -8,7 +8,8 @@ bool g_zmPuppetLookOn = false;
 f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up[,in]: the item he gets: over his hand, toward his head (tuning)
 f32 g_zmItemGetIn = 0.0f;
 f32 g_zmChestDist[2] = {70.0f, 90.0f};  // CHESTDIST=large,big: where he stands in front of a chest's centre (tuning)
-f32 g_zmItemEyeUp = 0.12f;  // EYEUP=offset: his pupils' texture offset up during the item get (tuning)
+f32 g_zmItemEyeUp = 0.12f;
+f32 g_zmTalkEyeUp = 0.12f;  // TALKEYE=offset: pupils up for one looked at ~34 deg up while talking (tuning)  // EYEUP=offset: his pupils' texture offset up during the item get (tuning)
 
 namespace {
 s16 s_puppetYaw = 0;
@@ -239,6 +240,24 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     b->execute();
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
+    // talking: he looks at the one he talks to (TP getNeckAimPos: the talk partner's eyes; Midna's for
+    // her and her hint tags) through WW's own look (setNeckAngle: head and eyes, as his gaze at nearby
+    // people in play - user: it does it naturally)
+    if (s_tp.proc == ::daAlink_c::PROC_TALK) {
+        fopAc_ac_c* partner = ::fopAcM_getTalkEventPartner(tp);
+        const cXyz* at = partner != NULL ? &partner->eyePos : nullptr;
+        if (partner != NULL) {
+            const s16 nm = fopAcM_GetName(partner);
+            if (nm == ::fpcNm_MIDNA_e || nm == ::fpcNm_Tag_Wljump_e || nm == ::fpcNm_Tag_Mhint_e || nm == ::fpcNm_Tag_Mstop_e ||
+                nm == ::fpcNm_Tag_Mwait_e) {
+                if (fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor()) at = &midna->eyePos;
+            }
+        }
+        g_zmPuppetLookOn = at != nullptr;
+        if (at != nullptr) g_zmPuppetLook = *at;
+    } else if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) {
+        g_zmPuppetLookOn = false;
+    }
     // the item he gets: over his raised (left) hand - TP places it from TP Link's position and facing
     // (d_a_demo_item set_pos), which still face the chest; TP's own fixed-position mode (arg flag 0x8,
     // mOffsetPos) holds it where his hand is

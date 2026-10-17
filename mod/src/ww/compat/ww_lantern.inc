@@ -60,6 +60,8 @@ void zm_lantern_dev_read() {
             ::zm::g_zmFanfareGap = f32(std::atof(v));
         } else if (!std::strcmp(name, "CHESTDIST")) {
             std::sscanf(v, "%f,%f", &g_zmChestDist[0], &g_zmChestDist[1]);
+        } else if (!std::strcmp(name, "TALKEYE")) {
+            g_zmTalkEyeUp = f32(std::atof(v));
         } else if (!std::strcmp(name, "EYEUP")) {
             g_zmItemEyeUp = f32(std::atof(v));
         } else if (!std::strcmp(name, "ITEMGET")) {  // the gotten item over his hand (ww_puppet.inc)
