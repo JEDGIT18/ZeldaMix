@@ -3,6 +3,8 @@
 // is drawn in his place, following TP Link's position and facing and playing his own wait / walk / run
 // by how fast TP Link moves; at TP's knob doors his own door opening (WW dooropenalink / blink).
 
+cXyz g_zmPuppetLook;            // what he looks at in TP's event (zm_puppet_look)
+bool g_zmPuppetLookOn = false;
 f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
 
 namespace {
@@ -209,10 +211,21 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
             di->field_0x93d |= 0x8;
             di->setOffsetPos(at);
             di->current.pos = at;
+            g_zmPuppetLook = at;
+            g_zmPuppetLookOn = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame() >= 11.0f;  // (once the arm is up)
         }
+    } else {
+        g_zmPuppetLookOn = false;
     }
 
     s_puppetYaw = yaw;
+}
+
+// setNeckAngle (port rule): during TP's item get he looks up at the item over his hand. False: his own look.
+bool zm_puppet_look(daPy_lk_c* b, cXyz* out) {
+    if (!g_zmPuppetLookOn || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return false;
+    *out = g_zmPuppetLook;
+    return true;
 }
 
 bool zm_puppet_on(daPy_lk_c* b) { return b != NULL && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e; }

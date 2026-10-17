@@ -591,6 +591,9 @@ RULES = [
     (r"    if \(m34C2 == 1 \|\| m34C2 == 8 \|\| m34C2 == 9 \|\| m34C2 == 5\) \{",
      "    if ((m34C2 == 1 || m34C2 == 8 || m34C2 == 9 || m34C2 == 5) && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP moves him",
      "puppet no root motion move"),
+    # His head and eyes look where TP's event wants him to (ww_puppet.inc zm_puppet_look: the item he gets)
+    (r"(\r?\n    )if \(dComIfGp_checkPlayerStatus1\(0, daPyStts1_WIND_WAKER_CONDUCT_e\)\) \{(\r?\n        mDoMtx_multVec\(mpCLModel->getAnmMtx\(CL_JNT_CL_LHANDA_e\), &l_tact_top, &spA0\);)",
+     r"\1if (zm_puppet_look(this, &spA0)) { // [zeldamix] TP's event: what he looks at\1    sp18 = &spA0;\1    r28 = true;\1} else if (dComIfGp_checkPlayerStatus1(0, daPyStts1_WIND_WAKER_CONDUCT_e)) {\2", "puppet look"),
     # WW's boomerang ready pose with TP's Dominion Rod out: its aim procs, not the boomerang's
     (r"return procBoomerangMove_init\(\);(?! // \[zeldamix\])",
      "return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod", "crod aim move"),

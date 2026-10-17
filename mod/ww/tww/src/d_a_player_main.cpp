@@ -8959,7 +8959,10 @@ void daPy_lk_c::setNeckAngle() {
         r23_2 = NULL;
     }
 
-    if (dComIfGp_checkPlayerStatus1(0, daPyStts1_WIND_WAKER_CONDUCT_e)) {
+    if (zm_puppet_look(this, &spA0)) { // [zeldamix] TP's event: what he looks at
+        sp18 = &spA0;
+        r28 = true;
+    } else if (dComIfGp_checkPlayerStatus1(0, daPyStts1_WIND_WAKER_CONDUCT_e)) {
         mDoMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &l_tact_top, &spA0);
         sp18 = &spA0;
         r28 = true;
