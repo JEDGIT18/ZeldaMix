@@ -62,6 +62,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
         return FALSE;
     }
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
+    zm_tp_item_clear(a, item);
     a->mEquipItem = item;
     a->mItemAcKeep.clearData();
     a->current.pos = b->current.pos;

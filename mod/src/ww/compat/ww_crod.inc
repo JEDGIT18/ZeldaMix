@@ -21,6 +21,14 @@ void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
 }
 }  // namespace
 
+// Another item comes out: the TP item TP Link holds for him goes the TP way (deleteEquipItem: its model
+// and its actor - the Dominion Rod's light ball stayed floating when the Ball and Chain came out, user)
+void zm_tp_item_clear(::daAlink_c* a, u8 keep) {
+    if (a == nullptr || a->mEquipItem == ::dItemNo_NONE_e || a->mEquipItem == keep) return;
+    ::zm::dev("tp item {:#x} put away for {:#x}", int(a->mEquipItem), int(keep));
+    a->deleteEquipItem(FALSE, FALSE);
+}
+
 bool zm_crod_out() {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     return a != NULL && a->mEquipItem == ::dItemNo_COPY_ROD_e && a->mHeldItemModel != NULL;
@@ -53,6 +61,7 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
         b->initModel(&s_crodBaton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
         mDoExt_setCurrentHeap(oldHeap);
     }
+    zm_tp_item_clear(a, ::dItemNo_COPY_ROD_e);
     a->current.pos = b->current.pos;
     a->shape_angle = b->shape_angle;
     a->mEquipItem = ::dItemNo_COPY_ROD_e;

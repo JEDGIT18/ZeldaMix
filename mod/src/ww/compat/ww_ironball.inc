@@ -59,6 +59,7 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
         return FALSE;
     }
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
+    zm_tp_item_clear(a, ::dItemNo_IRONBALL_e);
     a->current.pos = b->current.pos;
     a->shape_angle = b->shape_angle;
     a->mEquipItem = ::dItemNo_IRONBALL_e;

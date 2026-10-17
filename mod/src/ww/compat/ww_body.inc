@@ -1910,6 +1910,7 @@ void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b) {
         }
         return;
     }
+    ww::zm_tp_item_clear(alink, ::dItemNo_HOOKSHOT_e);  // a TP item still out (its actor) goes first
     alink->mEquipItem = ::dItemNo_HOOKSHOT_e;
     static const s16 kMode[4] = {1, 3, 6, 4};  // Mode_Wait, Mode_Shot, Mode_Return, Mode_Pull
     const u32 m = fopAcM_GetParam(hs);
