@@ -2612,7 +2612,7 @@ void daPy_lk_c::posMove() {
     }
     m3644 = 0.0f;
     mStts.GetCCMoveP()->x = mStts.GetCCMoveP()->y = mStts.GetCCMoveP()->z = 0.0f;
-    if (m34C2 == 1 || m34C2 == 8 || m34C2 == 9 || m34C2 == 5) {
+    if ((m34C2 == 1 || m34C2 == 8 || m34C2 == 9 || m34C2 == 5) && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP moves him
         cXyz sp5C;
         if (m34C2 == 1 || m34C2 == 5) {
             sp5C = m3700 - sp8C;

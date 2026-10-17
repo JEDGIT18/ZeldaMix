@@ -587,6 +587,10 @@ RULES = [
      r"\1attribCode = dBgS_Attr_DAMAGE_e; // [zeldamix] (TP's surface code can be anything)", "tp damage floor code"),
     (r"if \(\(attrib_code == dBgS_Attr_DAMAGE_e \|\| attrib_code == dBgS_Attr_ELECTRICITY_e\)\) \{\s*return attrib_code;",
      "if (zm_tp_damage_poly(*param_1)) { /* [zeldamix] TP's damage walls */\n            return dBgS_Attr_DAMAGE_e;", "tp damage wall"),
+    # As TP's event's stand-in his animation's root motion doesn't move him (TP Link's does, ww_puppet.inc)
+    (r"    if \(m34C2 == 1 \|\| m34C2 == 8 \|\| m34C2 == 9 \|\| m34C2 == 5\) \{",
+     "    if ((m34C2 == 1 || m34C2 == 8 || m34C2 == 9 || m34C2 == 5) && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP moves him",
+     "puppet no root motion move"),
     # WW's boomerang ready pose with TP's Dominion Rod out: its aim procs, not the boomerang's
     (r"return procBoomerangMove_init\(\);(?! // \[zeldamix\])",
      "return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod", "crod aim move"),

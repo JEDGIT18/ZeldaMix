@@ -28,8 +28,12 @@ bool zm_puppet_door(daPy_lk_c* b) {
     // door's try: the push
     const int anm = (s_tp.param0 & 4) ? daPy_lk_c::ANM_DOOROPENBLINK : daPy_lk_c::ANM_DOOROPENALINK;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    // TP's door walks TP Link's position through the door; WW's walks his body off his position (root
+    // motion) - on top of TP's moving position he went twice as far. WW's own root mode 1 (its door
+    // proc: m34C2 3 -> 1) keeps the root's x / z off the pose: his body stays on TP Link's position.
+    b->m34C2 = 1;
     if (anm != s_puppetAnm) {
-        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 0.0f);
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
         s_puppetAnm = anm;
         ::zm::dev("event: WW door opening ({}, TP param {:#x})", anm == daPy_lk_c::ANM_DOOROPENBLINK ? "blink" : "alink", s_tp.param0);
     }
@@ -92,7 +96,10 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_door(this)) zm_puppet_anime(this, mNormalSpeed);
+    if (!zm_puppet_door(this)) {
+        m34C2 = 0;
+        zm_puppet_anime(this, mNormalSpeed);
+    }
     mNormalSpeed = 0.0f;
     return TRUE;
 }
@@ -108,33 +115,22 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     s_tp.length = anm != NULL ? f32(anm->getFrameMax()) : 1.0f;
     s_tp.lockRattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;  // (TP: after the push, the rattle)
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) b->procZmPuppet_init();
-    const cXyz pos = tp->current.pos;
+    cXyz pos = tp->current.pos;
+    // through a door: TP Link's body (root joint), which moves smoothly - TP moves its position after
+    // the body in steps (up to ~35 at a time); his root sits on his position there (root mode 1)
+    if (s_tp.proc == ::daAlink_c::PROC_DOOR_OPEN && s_tp.param0 != 4 && s_tp.param0 != 5) {
+        MtxP tr = tp->mpLinkModel->getAnmMtx(0);
+        pos.x = tr[0][3];
+        pos.z = tr[2][3];
+    }
     const s16 yaw = tp->shape_angle.y;
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;
     b->speedF = 0.0f;
     b->mNormalSpeed = (tpSpeed >= 0.0f) ? tpSpeed : 0.0f;  // (capped in the proc)
-    // TP's door animation walks TP Link's position through the door; WW's walks his body away from
-    // his position (root motion): drawn on top of TP's moving position that went twice as far, beside
-    // the door. During the door his body's root is kept on TP Link's (last frame's offset taken off).
-    static cXyz s_rootOff = cXyz::Zero;
-    const bool door = s_puppetAnm == daPy_lk_c::ANM_DOOROPENALINK || s_puppetAnm == daPy_lk_c::ANM_DOOROPENBLINK;
-    if (door) {
-        MtxP tr = tp->mpLinkModel->getAnmMtx(0);
-        b->current.pos.x = tr[0][3] - s_rootOff.x;
-        b->current.pos.z = tr[2][3] - s_rootOff.z;
-        b->old.pos = b->current.pos;
-    }
-    const cXyz drawnAt = b->current.pos;
     zm_puppet_rates(b);
     b->execute();
-    if (door) {
-        MtxP wr = b->mpCLModel->getAnmMtx(0);
-        s_rootOff.set(wr[0][3] - drawnAt.x, 0.0f, wr[2][3] - drawnAt.z);
-    } else {
-        s_rootOff = cXyz::Zero;
-    }
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
     s_puppetYaw = yaw;
