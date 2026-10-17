@@ -115,6 +115,7 @@ bool zm_own_event(daPy_lk_c* b);                 // his own event (bottle use): 
 BOOL zm_lantern_scoop(daPy_lk_c* b);             // the lantern dipped into oil (TP: its bottle swing)
 // TP's Magic Armor (ww_magicarmor.inc)
 bool zm_magic_armor_heavy();
+void zm_item_unset_check(daPy_lk_c* b);  // ww_lantern.inc: items taken off X / Y go
 void zm_tp_item_clear(::daAlink_c* a, u8 keep);  // ww_crod.inc: TP Link's held TP item put away (unless `keep`)
 bool zm_magic_armor_glow();
 void zm_damage_point(daPy_lk_c* b, f32 amount);

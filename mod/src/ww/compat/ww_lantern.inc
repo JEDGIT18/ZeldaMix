@@ -147,6 +147,37 @@ void zm_lantern_put_away(daPy_lk_c* b) {
     b->setAnimeUnequip();
 }
 
+// An item taken off X and Y in TP's item wheel goes (user: the boomerang stayed in his hand after Y got
+// the Dominion Rod, the lantern on his hip). TP: execute - the lit lantern, not in hand, on no button
+// goes off (offKandelaarModel); checkItemChangeFromButton - free to act, no take-out playing, the item in
+// hand on no button (checkItemSetButton == 2) -> allUnequip.
+void zm_item_unset_check(daPy_lk_c* b) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == nullptr) return;
+    if (zm_lantern_lit() && a->checkItemSetButton(::dItemNo_KANTERA_e) == 2) {
+        a->offKandelaarModel();
+        b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
+        ::zm::dev("lantern: off X / Y - put away");
+        return;
+    }
+    if (!b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) || b->checkEquipAnime()) return;
+    // TP's items TP Link holds for him (fishing rod, Ball and Chain, Dominion Rod)
+    if ((zm_rod_out() || zm_ironball_out() || zm_crod_out()) && a->checkItemSetButton(a->mEquipItem) == 2) {
+        ::zm::dev("tp item {:#x}: off X / Y - put away", int(a->mEquipItem));
+        zm_lantern_put_away(b);
+        return;
+    }
+    // his own item in hand
+    const u16 held = b->mEquipItem;  // his items are < 0x100; none (0x100), the sword (0x103) ... aren't on buttons
+    if (held >= daPy_lk_c::daPyItem_NONE_e) return;
+    for (int btn = 0; btn < 2; btn++) {
+        if (dComIfGp_getSelectItem(btn) == held) return;
+        if (b->checkBottleItem(held) && ::daPy_py_c::checkBottleItem(::dComIfGp_getSelectItem(btn))) return;
+    }
+    ::zm::dev("item {:#x}: off X / Y - put away", int(held));
+    b->setAnimeUnequip();
+}
+
 // TP's lantern swing (procKandelaarSwing, initKandelaarSwing): WW's bottle side swing; a bit of oil,
 // TP's swing sound, its fire sphere at the flame in the swing's hit frames
 BOOL daPy_lk_c::procZmLanternSwing_init() {
