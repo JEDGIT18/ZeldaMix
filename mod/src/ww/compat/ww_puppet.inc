@@ -166,7 +166,8 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this)) {
+    if (!zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this) &&
+        !zm_puppet_monkey(this, s_tp.proc, s_puppetAnm)) {  // (ww_sw_monkey.inc)
         m34C2 = 0;
         zm_puppet_anime(this, mNormalSpeed);
     }
@@ -206,6 +207,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
         pos.x = tr[0][3];
         pos.z = tr[2][3];
     }
+    zm_puppet_monkey_place(b, tp, &pos, yaw);  // hung from TP's monkey chain (ww_sw_monkey.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;

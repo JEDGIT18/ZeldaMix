@@ -766,6 +766,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww_lab_swhit0(alink);  // ZM_DEV_SWHIT (ww_sw_swhit0.inc)
     ww::ww_lab_swchain(alink);  // ZM_DEV_SWCHAIN (ww_sw_swchain.inc)
     ww::ww_lab_swlight(alink, g_body);  // ZM_DEV_SWLIGHT / ZM_DEV_SWICE (ww_sw_swlight.inc)
+    ww::ww_lab_monkey(alink);  // ZM_DEV_MONKEYCHAIN (ww_sw_monkey.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
@@ -1378,6 +1379,7 @@ bool ww_body_execute(daAlink_c* alink) {
     const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
     ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
+    ww::zm_puppet_leave(g_body);     // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     g_body->execute();
