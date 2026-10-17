@@ -439,8 +439,8 @@ namespace ww {
 template <class... A> inline void dComIfGp_setNextStage(A&&...) { ::zm::ww_request_handoff("scene change"); }
 template <class... A> inline void dStage_changeScene(A&&...) { ::zm::ww_request_handoff("scene change"); }
 template <class... A> inline BOOL dStage_changeSceneExitId(A&&...) { ::zm::ww_request_handoff("exit"); return FALSE; }
-void zm_tp_void_out();  // ww_sw_monkey.inc: TP's own restart (TP Link's startRestartRoom)
-template <class... A> inline void dStage_restartRoom(A&&...) { zm_tp_void_out(); ::zm::ww_request_handoff("void out"); }
+bool zm_tp_void_out();  // ww_sw_monkey.inc: TP's own restart (TP Link's startRestartRoom); false: it killed him
+template <class... A> inline void dStage_restartRoom(A&&...) { if (zm_tp_void_out()) ::zm::ww_request_handoff("void out"); }
 inline BOOL dStage_chkPlayerId(int, int) { return FALSE; }
 inline BOOL dComIfGs_checkSeaLandingEvent(s8) { return FALSE; }
 

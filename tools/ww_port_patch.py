@@ -693,6 +693,11 @@ RULES = [
      r"\g<1>0xD8FFFDFF /* [zeldamix] TP Link's (TP's attacks) */,\2", "tp body tg types"),
     (r"\} else if \(tgHitGObj->ChkAtType\(AT_TYPE_FIRE\)\) \{",
      "} else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || zm_tp_fire_hit(tgHitGObj)) { // [zeldamix] TP's fire blows", "tp fire blow"),
+    # Void outs: TP's restart (ww_sw_monkey.inc zm_tp_void_out -> daAlink startRestartRoom(5, 0xC9, 4)) takes
+    # TP's damage (1 heart, setLastSceneDamage, applied at the room's start); WW's own quarter heart here came
+    # on top of it (5 quarters a fall, TP Link loses 4)
+    (r"setDamagePoint\(param_3\);",
+     "(void)param_3; // [zeldamix] TP's restart takes TP's damage (zm_tp_void_out)", "restart damage tp"),
 ]
 
 

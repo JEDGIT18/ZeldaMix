@@ -10865,7 +10865,7 @@ BOOL daPy_lk_c::startRestartRoom(u32 mode, int eventInfoIdx, f32 param_3, int i_
         }
 
         u32 stageType = dStage_stagInfo_GetSTType(dComIfGp_getStageStagInfo());
-        setDamagePoint(param_3);
+        (void)param_3; // [zeldamix] TP's restart takes TP's damage (zm_tp_void_out)
         mTinkleShieldTimer = 0;
 
         if (stageType == dStageType_SEA_e && !dComIfGs_isEventBit(dSv_event_flag_c::RODE_KORL) &&

@@ -244,11 +244,18 @@ void zm_puppet_leave(daPy_lk_c* b) {
 // couldn't order one, and the event no one ran kept the screen black. TP's rule for
 // a void (checkRestartRoom: ground code 4 / no ground -> startRestartRoom: 1 heart, back at the room's
 // restart point) applied at once.
-void zm_tp_void_out() {
+// Its damage is TP's (1 heart, applied at the room's start; WW's own quarter heart is gone - port rule
+// "restart damage tp"). Low on hearts TP's restart kills him instead (checkRestartDead: PROC_DEAD, game
+// over): then no handoff this frame - TP's execute run now, before the death event starts (isOrderOK),
+// ended its special demo (setDemoData -> endDemoMode) and turned the death into a fall (checkAutoJumpAction):
+// black screen. The event takes him next frame. False: it killed him.
+bool zm_tp_void_out() {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (a == nullptr) return;
+    if (a == nullptr) return true;
     // (WW's own startRestartRoom already ordered the compulsory event in Link's name - TP's order then
     // failed and nothing ran it: TP's restart goes on in that event)
     const int r = a->startRestartRoom(5, 0xC9, 4, TRUE);
-    ::zm::dev("void out: TP restart room {} ({})", int(::dComIfGs_getRestartRoomNo()), r);
+    const bool dead = a->mProcID == ::daAlink_c::PROC_DEAD;
+    ::zm::dev("void out: TP restart room {} ({}){}", int(::dComIfGs_getRestartRoomNo()), r, dead ? " - dead (game over)" : "");
+    return !dead;
 }
