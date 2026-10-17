@@ -56,6 +56,8 @@ void zm_lantern_dev_read() {
         } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {  // ww_ironball.inc
             f32* m = name[2] == 'G' ? g_zmIbGrip : g_zmIbHold;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
+        } else if (!std::strcmp(name, "FANGAP")) {  // quiet after the item-get fanfare (ww/tp_fanfare.cpp)
+            ::zm::g_zmFanfareGap = f32(std::atof(v));
         } else if (!std::strcmp(name, "CHESTDIST")) {
             std::sscanf(v, "%f,%f", &g_zmChestDist[0], &g_zmChestDist[1]);
         } else if (!std::strcmp(name, "EYEUP")) {

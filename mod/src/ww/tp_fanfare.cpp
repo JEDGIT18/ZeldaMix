@@ -25,6 +25,8 @@ constexpr u32 kJaBgmItemGet = 0x80000002, kJaBgmGetHeart = 0x80000024, kJaBgmIte
 constexpr u32 kJaSeMeItemGetS = 0x08F5;
 u32 g_fanfare = 0;      // WW's fanfare playing
 u32 g_tpFanfare = 0;    // the TP fanfare it stands in for (muted while it plays)
+bool g_waitTpEnd = false;  // WW's fanfare played: waiting for TP's (muted) to run out
+int g_gapLeft = 0;         // frames the area music stays quiet after TP's fanfare ended
 
 int g_pendingItem = 0;
 bool start_ww_fanfare(u32 sub);  // below
@@ -60,13 +62,30 @@ bool start_ww_fanfare(u32 sub) {
     }
     g_tpFanfare = sub;
     g_fanfare = jingle ? ww_se_start(kJaSeMeItemGetS, nullptr, 0, 0) : ww_bgm_start(ww);
+    g_waitTpEnd = !jingle;  // (the gap after the music fanfares; the rupee jingle has none)
     ::zm::dev("item get fanfare: TP {:#x} -> WW {} {:#x} (item {})", sub, jingle ? "jingle" : "music", jingle ? kJaSeMeItemGetS : ww, g_pendingItem);
     return true;
 }
 }  // namespace
 
 // Once per frame: TP's fanfare stays silent while WW's plays
+f32 g_zmFanfareGap = 1.5f;  // FANGAP=seconds: extra quiet after TP's fanfare before the area music (user: larger gap)
+
 void ww_fanfare_frame() {
+    Z2AudioMgr* audioG = Z2AudioMgr::getInterface();
+    if (audioG && (g_waitTpEnd || g_gapLeft > 0)) {
+        Z2SeqMgr* seq = audioG;
+        JAISoundHandle* main = seq->getMainBgmHandle();
+        if (g_waitTpEnd && !seq->mFanfareHandle && g_fanfare == 0) {
+            g_waitTpEnd = false;
+            g_gapLeft = int(g_zmFanfareGap * 30.0f);
+            ::zm::dev("item get fanfare: TP's over, area music quiet {:.1f} s more", g_zmFanfareGap);
+        }
+        if (g_gapLeft > 0) {
+            if (main && *main) (*main)->getAuxiliary().moveVolume(0.0f, 0);
+            if (--g_gapLeft == 0 && main && *main) (*main)->getAuxiliary().moveVolume(1.0f, 30);
+        }
+    }
     if (!g_fanfare) return;
     if (!ww_sound_alive(g_fanfare)) {
         // WW's is over; TP's (muted) runs out on its own: the quiet before the area music returns stays

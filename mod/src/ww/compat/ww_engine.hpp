@@ -417,6 +417,7 @@ inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
 }  // namespace ww
 namespace zm {
 void ww_request_handoff(const char* why);
+extern f32 g_zmFanfareGap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
 }  // namespace zm
 namespace ww {
 template <class... A> inline void dComIfGp_setNextStage(A&&...) { ::zm::ww_request_handoff("scene change"); }
