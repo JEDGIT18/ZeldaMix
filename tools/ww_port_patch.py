@@ -729,6 +729,9 @@ RULES = [
      r"\1\2    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (ww_sw_swchain.inc)\2    BOOL procZmChain();\2", "chain hold decls"),
     (r"(            setDoStatus\(\);)(\r?\n)(?!\s+if \(zm_swchain_check)",
      r"\1\2            if (zm_swchain_check(this)) return true; // [zeldamix] TP's chain switches: R takes the chain\2", "chain grab"),
+    # TP's ice leaf (Obj_IceLeaf, ww_board.inc): "Get on" by it, A gets on (TP's board procs ride it)
+    (r"(            if \(zm_swchain_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_board_check)",
+     r"\1\2            if (zm_board_check(this)) return true; // [zeldamix] TP's ice leaf: A gets on\2", "ice leaf get on"),
     # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice checked before WW's
     # damage, TP's ice blows freeze him; TP's fire blows (dCcD_MTRL_FIRE) light WW's flames on him
     (r"(        daPyProc_ZM_CHAIN_e = 0xEE, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_FREEZE_e)",

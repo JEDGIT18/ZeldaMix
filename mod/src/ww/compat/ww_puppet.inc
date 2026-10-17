@@ -167,6 +167,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 
 BOOL daPy_lk_c::procZmPuppet() {
     if (!zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
+        !zm_puppet_board(this, s_tp.proc, s_puppetAnm) &&  // TP's ice leaf (ww_board.inc)
         !zm_puppet_whistle(this, s_tp.proc, s_puppetAnm) &&  // TP's call grass and hawk (ww_whistle.inc)
         !zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
         !zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this) &&

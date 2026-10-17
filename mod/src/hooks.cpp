@@ -133,11 +133,19 @@ bool tp_sumo(daAlink_c* link) {
     return link->getSumouMode() || (link->mProcID >= daAlink_c::PROC_SUMOU_READY && link->mProcID <= daAlink_c::PROC_SUMOU_SHIKO);
 }
 
+// TP's ice leaf: TP's board procs ride it, WW Link is drawn on it (ww_board.inc); TP puts Link back on
+// it after a crash (checkBoardRestart)
+bool tp_board(daAlink_c* link) {
+    return link->checkBoardRide() || link->checkBoardRestart() ||
+           (link->mProcID >= daAlink_c::PROC_BOARD_RIDE && link->mProcID <= daAlink_c::PROC_BOARD_CUT_TURN);
+}
+
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
+    if (tp_board(link)) return "board";
     if (ww_whistle_tp_runs(link)) return "whistle";  // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
     if (tp_sumo(link)) return "sumo";
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
@@ -326,7 +334,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
-        if (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "sumo") == 0 || std::strcmp(why, "whistle") == 0)) {
+        // and on TP's ice leaf (from the frame he gets on: ww_board.inc hands over then)
+        if ((why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "whistle") == 0 ||
+                     std::strcmp(why, "sumo") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
             g_wwPuppet = ww_body_puppet(link);
         }
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)

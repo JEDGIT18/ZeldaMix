@@ -13,6 +13,7 @@
 #include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
 #include "d/actor/d_a_mg_rod.h"  // TP's fishing rod actor (ww_rod.inc)
 #include "d/actor/d_a_spinner.h"  // TP's Spinner (ww_spinner.inc)
+#include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (ww_board.inc)
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
@@ -92,6 +93,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
 #include "ww/compat/ww_swordskill.inc"  // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
+#include "ww/compat/ww_board.inc"  // TP's ice leaf snowboarding (TP rides, WW stance)
 #include "ww/compat/ww_sumo.inc"  // TP's sumo (TP wrestles, WW poses, optional sumo body)
 #include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events

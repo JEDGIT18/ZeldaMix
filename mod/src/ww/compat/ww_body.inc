@@ -1440,6 +1440,7 @@ bool ww_body_execute(daAlink_c* alink) {
     const auto tExec = std::chrono::steady_clock::now();  // dev: slow frames
     ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
+    ww::zm_board_pre(g_body);        // back from TP's ice leaf (ww_board.inc)
     ww::zm_puppet_leave(g_body);     // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
@@ -1452,6 +1453,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_lantern_frame(g_body);     // TP's Lantern: placed, its flame, oil and light
     ww::zm_rod_frame(g_body);         // TP's Fishing Rod: TP's rod flags, his hold pose
     ww::zm_spinner_hold(g_body);      // TP's Spinner: on it
+    ww::zm_board_frame(g_body);       // TP's roll crash flag (the ice leaf's tree...)
     ww::zm_sand_frame(g_body);        // TP's quicksand
     ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
     ww::zm_crod_frame(g_body);        // TP's Dominion Rod

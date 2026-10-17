@@ -174,6 +174,9 @@ extern f32 g_zmRodMount[6];                      // dev tuning (ROD line)
 int zm_spinner_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not the Spinner)
 void zm_spinner_hold(daPy_lk_c* b);              // after his execute: on the spinner
 void zm_spinner_concat(daPy_lk_c* b);            // setWorldMatrix: tilted with the spinner
+// TP's ice leaf snowboarding (ww_board.inc)
+bool zm_board_check(daPy_lk_c* b);               // by the leaf: "Get on", A gets on
+void zm_board_concat(daPy_lk_c* b);              // setWorldMatrix: on the leaf as TP Link
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
