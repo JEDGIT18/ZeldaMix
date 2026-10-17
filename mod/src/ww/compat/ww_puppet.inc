@@ -211,8 +211,10 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
             di->field_0x93d |= 0x8;
             di->setOffsetPos(at);
             di->current.pos = at;
+            // (his head turn toward it - setNeckAngle with mode flag 0x80 - twisted the HD head away in every
+            // variant tried: off until the neck angles are understood for the HD rig)
             g_zmPuppetLook = at;
-            g_zmPuppetLookOn = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame() >= 11.0f;  // (once the arm is up)
+            g_zmPuppetLookOn = false;
         }
     } else {
         g_zmPuppetLookOn = false;
