@@ -48,6 +48,41 @@ bool zm_puppet_door(daPy_lk_c* b) {
     return true;
 }
 
+// TP's chest opening (procCoOpenTreasure: small / kick / big) -> WW's (dProcOpenTreasure: boxopenlink,
+// boxopenshortlink for param 1), held at TP's frame scaled to WW's length, root locked as at doors.
+// False: not opening a chest.
+bool zm_puppet_chest(daPy_lk_c* b) {
+    if (s_tp.proc != ::daAlink_c::PROC_OPEN_TREASURE) return false;
+    const int anm = s_tp.param0 == 1 ? daPy_lk_c::ANM_BOXOPENSHORTLINK : daPy_lk_c::ANM_BOXOPENLINK;
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    b->m34C2 = 1;
+    if (anm != s_puppetAnm) {
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
+        s_puppetAnm = anm;
+        ::zm::dev("event: WW chest opening (TP param {:#x})", s_tp.param0);
+    }
+    const f32 end = f32(fc.getEnd());
+    f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
+    if (!(f >= 0.0f)) f = 0.0f;
+    if (f > end - 1.0f) f = end - 1.0f;
+    fc.setFrame(f);
+    fc.setRate(0.0f);
+    return true;
+}
+
+// TP's item get (procCoGetItem) -> WW's holdup (dProcGetItem: itemget, played once at its own pace
+// and held at its end). False: not getting an item.
+bool zm_puppet_get_item(daPy_lk_c* b) {
+    if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) return false;
+    b->m34C2 = 0;
+    if (s_puppetAnm != daPy_lk_c::ANM_ITEMGET) {
+        b->setSingleMoveAnime(daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
+        s_puppetAnm = daPy_lk_c::ANM_ITEMGET;
+        ::zm::dev("event: WW item get holdup");
+    }
+    return true;
+}
+
 // TP Link's ground speed -> his animation and its rate (WW's walk and dash at their own pace: walk
 // rate 1 at ~8 per frame, dash 1 at ~17)
 void zm_puppet_anime(daPy_lk_c* b, f32 v) {
@@ -96,7 +131,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_door(this)) {
+    if (!zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this)) {
         m34C2 = 0;
         zm_puppet_anime(this, mNormalSpeed);
     }
@@ -118,7 +153,8 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     cXyz pos = tp->current.pos;
     // through a door: TP Link's body (root joint), which moves smoothly - TP moves its position after
     // the body in steps (up to ~35 at a time); his root sits on his position there (root mode 1)
-    if (s_tp.proc == ::daAlink_c::PROC_DOOR_OPEN && s_tp.param0 != 4 && s_tp.param0 != 5) {
+    if ((s_tp.proc == ::daAlink_c::PROC_DOOR_OPEN && s_tp.param0 != 4 && s_tp.param0 != 5) ||
+        s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
         MtxP tr = tp->mpLinkModel->getAnmMtx(0);
         pos.x = tr[0][3];
         pos.z = tr[2][3];
