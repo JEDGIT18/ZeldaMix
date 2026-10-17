@@ -69,13 +69,9 @@ bool start_ww_fanfare(u32 sub) {
 void ww_fanfare_frame() {
     if (!g_fanfare) return;
     if (!ww_sound_alive(g_fanfare)) {
-        // WW's is over: TP's (muted, longer) ends too, so the area music TP held down for it comes back
-        // now (left alone it stayed silent until TP's own fanfare ran out)
+        // WW's is over; TP's (muted) runs out on its own: the quiet before the area music returns stays
+        // TP's (user: keep the gap)
         g_fanfare = 0;
-        if (Z2AudioMgr* audio = Z2AudioMgr::getInterface()) {
-            Z2SeqMgr* seq = audio;
-            if (seq->mFanfareHandle) seq->mFanfareHandle->stop(10);
-        }
         return;
     }
     Z2AudioMgr* audio = Z2AudioMgr::getInterface();
