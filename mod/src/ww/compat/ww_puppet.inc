@@ -91,6 +91,18 @@ bool zm_puppet_chest(daPy_lk_c* b) {
     return true;
 }
 
+// TP's talk (procTalk) -> WW's talk stance (dProcTalk: talka at WW's turn-anim rate). False: not talking.
+bool zm_puppet_talk(daPy_lk_c* b) {
+    if (s_tp.proc != ::daAlink_c::PROC_TALK) return false;
+    b->m34C2 = 0;
+    if (s_puppetAnm != daPy_lk_c::ANM_TALKA) {
+        b->setSingleMoveAnime(daPy_lk_c::ANM_TALKA, b->m_HIO->mTurn.m.field_0x14, 0.0f, -1, b->m_HIO->mTurn.m.field_0x18);
+        s_puppetAnm = daPy_lk_c::ANM_TALKA;
+        ::zm::dev("event: WW talk stance");
+    }
+    return true;
+}
+
 // TP's item get (procCoGetItem) -> WW's holdup (dProcGetItem: itemget, played once at its own pace
 // and held at its end). False: not getting an item.
 bool zm_puppet_get_item(daPy_lk_c* b) {
@@ -152,7 +164,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this)) {
+    if (!zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this)) {
         m34C2 = 0;
         zm_puppet_anime(this, mNormalSpeed);
     }
