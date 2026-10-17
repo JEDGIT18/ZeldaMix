@@ -10726,7 +10726,7 @@ BOOL daPy_lk_c::checkLavaFace(cXyz* oldPos, int attributeCode) {
             m35D4 = -G_CM3D_F_INF;
         }
         if (m35D4 > current.pos.y) {
-            attributeCode = dComIfG_Bgsp()->GetAttributeCode(mLavaGndChk);
+            attributeCode = zm_tp_lava_void_code(mLavaGndChk); // [zeldamix] TP's lava / void
         } else {
             return FALSE;
         }
@@ -11452,8 +11452,8 @@ BOOL daPy_lk_c::execute() {
         checkFallCode();
         
         if (mAcch.ChkGroundHit()) {
-            if (!checkModeFlg(ModeFlg_HANG) && (mCurrAttributeCode == dBgS_Attr_LAVA_e || mCurrAttributeCode == dBgS_Attr_VOID_e)) {
-                checkLavaFace(NULL, mCurrAttributeCode);
+            if (!checkModeFlg(ModeFlg_HANG) && zm_tp_lava_void_code(mAcch.m_gnd) != dBgS_Attr_NORMAL_e) { // [zeldamix] TP's lava / void
+                checkLavaFace(NULL, zm_tp_lava_void_code(mAcch.m_gnd));
             } else {
                 if (checkNoResetFlg0(daPyFlg0_AUTO_JUMP)) {
                     onResetFlg0(daPyRFlg0_AUTO_JUMP_LAND);

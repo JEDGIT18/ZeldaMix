@@ -155,6 +155,9 @@ void zm_lava_check(daPy_lk_c* b) {
     const int att0 = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcch.m_wtr);
     const bool voidFlag = (::dKy_pol_argument_get(&b->mAcch.m_wtr) & 0x80) != 0;
     if (att0 != 6 && !voidFlag) return;
+    // TP's void water needs him under the surface (checkWaterPolygonUnder: pos.y < mWaterY): Snowpeak's
+    // frozen floors are void water with ice level with it (room 3) - standing on them voided him out
+    if (att0 != 6 && !(b->current.pos.y < b->mWaterY - 1.0f)) return;
     ::zm::dev("lava: into it (material {}, void {}) - TP's lava", att0, int(voidFlag));
     ::zm::ww_request_handoff(att0 == 6 ? "lava" : "void out");
 }

@@ -587,6 +587,13 @@ RULES = [
      r"\1attribCode = dBgS_Attr_DAMAGE_e; // [zeldamix] (TP's surface code can be anything)", "tp damage floor code"),
     (r"if \(\(attrib_code == dBgS_Attr_DAMAGE_e \|\| attrib_code == dBgS_Attr_ELECTRICITY_e\)\) \{\s*return attrib_code;",
      "if (zm_tp_damage_poly(*param_1)) { /* [zeldamix] TP's damage walls */\n            return dBgS_Attr_DAMAGE_e;", "tp damage wall"),
+    # Lava and void floors: TP's rule (ww_engine.hpp zm_tp_lava_void_code: void = polygon argument 0x80,
+    # lava = attribute 6); TP's attribute 8 is ice, which WW read as void (Snowpeak's frozen floors)
+    (r"attributeCode = dComIfG_Bgsp\(\)->GetAttributeCode\(mLavaGndChk\);",
+     "attributeCode = zm_tp_lava_void_code(mLavaGndChk); // [zeldamix] TP's lava / void", "tp lava void face"),
+    (r"\(mCurrAttributeCode == dBgS_Attr_LAVA_e \|\| mCurrAttributeCode == dBgS_Attr_VOID_e\)\) \{(\r?\n\s+)checkLavaFace\(NULL, mCurrAttributeCode\);",
+     r"zm_tp_lava_void_code(mAcch.m_gnd) != dBgS_Attr_NORMAL_e) { // [zeldamix] TP's lava / void\1checkLavaFace(NULL, zm_tp_lava_void_code(mAcch.m_gnd));",
+     "tp lava void floor"),
     # As TP's event's stand-in his animation's root motion doesn't move him (TP Link's does, ww_puppet.inc)
     (r"    if \(m34C2 == 1 \|\| m34C2 == 8 \|\| m34C2 == 9 \|\| m34C2 == 5\) \{",
      "    if ((m34C2 == 1 || m34C2 == 8 || m34C2 == 9 || m34C2 == 5) && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP moves him",

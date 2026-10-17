@@ -182,6 +182,14 @@ extern f32 g_zmItemGetUp, g_zmItemGetIn;                        // dev tuning (I
 inline bool zm_tp_damage_poly(const cBgS_PolyInfo& p) {
     return ::dComIfG_Bgsp().ChkPolySafe(p) && (::dKy_pol_argument_get(&p) & 0x60) != 0;
 }
+// TP's lava and void floors in WW's attribute codes (checkLavaFace): void = polygon argument 0x80
+// (daAlink_c::checkRestartRoom), lava = attribute 0 6; TP's attribute 0 8 is ICE, not WW's void -
+// Snowpeak's frozen floors voided him out the moment he landed on them
+inline int zm_tp_lava_void_code(const cBgS_PolyInfo& p) {
+    if (!::dComIfG_Bgsp().ChkPolySafe(p)) return 0;                // dBgS_Attr_NORMAL_e
+    if (::dKy_pol_argument_get(&p) & 0x80) return 8;                // dBgS_Attr_VOID_e
+    return ::dComIfG_Bgsp().GetPolyAtt0(p) == 6 ? 6 : 0;            // dBgS_Attr_LAVA_e
+}
 // TP's quicksand (ww_sand.inc)
 void zm_sand_frame(daPy_lk_c* b);                // after his execute: sinking, speed, swallowed
 void zm_sand_concat(daPy_lk_c* b);               // setWorldMatrix: his model down into the sand
