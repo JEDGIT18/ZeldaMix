@@ -9,7 +9,8 @@ f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up[,in]: the item he gets: over his hand,
 f32 g_zmItemGetIn = 0.0f;
 f32 g_zmChestDist[2] = {70.0f, 90.0f};  // CHESTDIST=large,big: where he stands in front of a chest's centre (tuning)
 f32 g_zmItemEyeUp = 0.12f;
-f32 g_zmTalkEyeUp = 0.12f;  // TALKEYE=offset: pupils up for one looked at ~34 deg up while talking (tuning)  // EYEUP=offset: his pupils' texture offset up during the item get (tuning)
+f32 g_zmTalkEyeUp = 0.12f;
+f32 g_zmTalkPitch = 40.0f;  // TALKPITCH=deg: pitch to a partner's eyes that gives the full TALKEYE (tuning)  // TALKEYE=offset: pupils up for one looked at ~34 deg up while talking (tuning)  // EYEUP=offset: his pupils' texture offset up during the item get (tuning)
 
 namespace {
 s16 s_puppetYaw = 0;
@@ -241,8 +242,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
     // talking: he looks at the one he talks to (TP getNeckAimPos: the talk partner's eyes; Midna's for
-    // her and her hint tags) through WW's own look (setNeckAngle: head and eyes, as his gaze at nearby
-    // people in play - user: it does it naturally)
+    // her and her hint tags)
     if (s_tp.proc == ::daAlink_c::PROC_TALK) {
         fopAc_ac_c* partner = ::fopAcM_getTalkEventPartner(tp);
         const cXyz* at = partner != NULL ? &partner->eyePos : nullptr;
@@ -253,8 +253,26 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
                 if (fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor()) at = &midna->eyePos;
             }
         }
-        g_zmPuppetLookOn = at != nullptr;
-        if (at != nullptr) g_zmPuppetLook = *at;
+        // (his head turn - setNeckAngle - bent the HD head down and away even capped to 10 deg: only his
+        // eyes look, by the pitch to the partner's eyes: tall adults up, children and Midna about level)
+        g_zmPuppetLookOn = false;
+        f32 up = 0.0f;
+        if (at != nullptr) {
+            MtxP head = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
+            const cXyz d(at->x - head[0][3], at->y - head[1][3], at->z - head[2][3]);
+            const f32 deg = f32(cM_atan2s(d.y, std::sqrt(d.x * d.x + d.z * d.z))) * 360.0f / 65536.0f;
+            up = cLib_minMaxLimit(deg / g_zmTalkPitch * g_zmTalkEyeUp, -0.06f, g_zmTalkEyeUp);
+            static int zt = 0;
+            if ((zt++ % 60) == 0) ::zm::dev("talk look: partner {:#x} {:.0f} deg up -> eyes {:.3f}", partner ? int(fopAcM_GetName(partner)) : -1, deg, up);
+        }
+        if (b->m_tex_eye_scroll[0] && b->m_tex_eye_scroll[1]) {
+            daPy_matAnm_c::onEyeMoveFlg();
+            daPy_matAnm_c::setMorfFrame(0);
+            for (int e = 0; e < 2; e++) {
+                cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetYP(), up, 0.3f, 0.04f, 0.005f);
+                cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetXP(), 0.0f, 0.3f, 0.05f, 0.005f);
+            }
+        }
     } else if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) {
         g_zmPuppetLookOn = false;
     }

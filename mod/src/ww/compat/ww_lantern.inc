@@ -60,6 +60,8 @@ void zm_lantern_dev_read() {
             ::zm::g_zmFanfareGap = f32(std::atof(v));
         } else if (!std::strcmp(name, "CHESTDIST")) {
             std::sscanf(v, "%f,%f", &g_zmChestDist[0], &g_zmChestDist[1]);
+        } else if (!std::strcmp(name, "TALKPITCH")) {
+            g_zmTalkPitch = f32(std::atof(v));
         } else if (!std::strcmp(name, "TALKEYE")) {
             g_zmTalkEyeUp = f32(std::atof(v));
         } else if (!std::strcmp(name, "EYEUP")) {
