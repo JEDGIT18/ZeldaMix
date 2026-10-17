@@ -810,6 +810,29 @@ void ww_lab_setup(daAlink_c* alink) {
                                          : std::strcmp(c, "casual") == 0 ? u8(::dItemNo_WEAR_CASUAL_e) : u8(::dItemNo_WEAR_KOKIRI_e));
         ::zm::dev("lab: TP clothes {}", c);
     }
+    // ZM_DEV_COLLECTION=1: everything TP's Collection screen shows (d_menu_collect.cpp) owned - swords,
+    // shields, clothes (item first bits), 20 hearts, the full Fused Shadow, giant wallet and quiver, a golden
+    // bug, a hidden skill, a scent, a Poe soul, a fish in the journal - one of each counted thing only: whole
+    // sets unlock Dusklight achievements (all seven skills did: 'Master of Secrets'). The Hero's Clothes on
+    // unless ZM_DEV_CLOTHES says otherwise (TP hides the clothes row in the Ordon clothes)
+    if (std::getenv("ZM_DEV_COLLECTION")) {
+        for (u8 it : {u8(::dItemNo_SWORD_e), u8(::dItemNo_MASTER_SWORD_e), u8(::dItemNo_LIGHT_SWORD_e), u8(::dItemNo_SHIELD_e),
+                      u8(::dItemNo_HYLIA_SHIELD_e), u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e)}) {
+            ::dComIfGs_onItemFirstBit(it);
+        }
+        ::dComIfGs_setMaxLife(100);
+        ::dComIfGs_setLife(80);
+        for (u8 c = 0; c < 4; c++) ::dComIfGs_onCollectCrystal(c);
+        ::dComIfGs_setWalletSize(GIANT_WALLET);
+        ::dComIfGs_setArrowMax(GIANT_QUIVER_MAX);
+        ::dComIfGs_onItemFirstBit(::dItemNo_M_BEETLE_e);
+        ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[338]);
+        ::dComIfGs_setCollectSmell(::dItemNo_SMELL_POH_e);
+        ::dComIfGs_setPohSpiritNum(1);
+        if (!std::getenv("ZM_DEV_CLOTHES")) ::dComIfGs_setSelectEquipClothes(::dItemNo_WEAR_KOKIRI_e);
+        ::dComIfGs_addFishNum(0);
+        ::zm::dev("lab: collection screen filled");
+    }
     if (const char* r = std::getenv("ZM_DEV_RUPEECOUNT")) {  // dev: start with this many rupees (Magic Armor tests)
         ::dComIfGs_setRupee(u16(std::atoi(r)));
         ::zm::dev("lab: rupees {}", std::atoi(r));

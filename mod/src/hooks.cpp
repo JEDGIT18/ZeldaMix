@@ -285,7 +285,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                 ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
             }
             // dev: ZM_DEV_CLOTHES=zora|magic|kokiri, as the collection menu changes them (d_menu_collect changeClothe)
-            if (const char* c = std::getenv("ZM_DEV_CLOTHES")) {
+            const char* c = std::getenv("ZM_DEV_CLOTHES");
+            if (!c && std::getenv("ZM_DEV_COLLECTION")) c = "kokiri";  // the Collection screen shows the clothes row
+            if (c) {
                 const u8 item = std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
                               : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e) : u8(::dItemNo_WEAR_KOKIRI_e);
                 ::dMeter2Info_setCloth(item, false);
