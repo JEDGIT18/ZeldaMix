@@ -10,12 +10,14 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_e_mm_mt.h"
+#include "d/actor/d_a_npc_kakashi.h"
 #include "d/d_attention.h"
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setForceGrab", BOOL(daAlink_c*, fopAc_ac_c*, BOOL, BOOL), AlinkSetForceGrab);
 DEFINE_HOOK(&dAttCatch_c::request, AttCatchRequest);
 DEFINE_HOOK_SYMBOL("dBgS::RideCallBack", void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);  // const& as a pointer
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
+DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
 
 namespace zm {
 bool ww_link_active();                                                   // hooks.cpp
@@ -95,6 +97,19 @@ void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
 // minus daPy_py_c::getAttentionOffsetY (57.5): TP Link's point is 150 above his feet -> 92.5, the
 // height TP's reach tables (check_distace upper / lower y) are made for. WW Link's point is WW's, 92.5
 // up, which put that 57.5 low (no "Open" at doors or chests). While he is active it is TP's height.
+// TP's training scarecrow (Npc_Kakashi): its body cylinder starts 80 above its feet (setCollision:
+// pos.y + 80, TP's mCylH up) - TP Link's sword reaches there; WW Link's spin attack sweeps lower and
+// passed under it (user). While he plays, the cylinder starts at its feet, its top where TP's is. The
+// colliders are checked after every actor ran, so this frame's hits see it.
+void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
+    daNpc_Kakashi_c* self = mods::arg<daNpc_Kakashi_c*>(args, 0);
+    KakashiSetCollision::g_orig(self);
+    if (!ww_link_active()) return;
+    cXyz base = self->current.pos;
+    self->mCcCyl.SetC(base);
+    self->mCcCyl.SetH(self->mCylH + 80.0f);
+}
+
 void on_att_owner_pos(ModContext*, void* args, void*, void*) {
     dAttention_c* self = mods::arg<dAttention_c*>(args, 0);
     AttOwnerPos::g_orig(self);
@@ -116,6 +131,9 @@ ModResult install_grab_hooks(ModError* error) {
     }
     if (mods::hook::replace<BgsRideCallBack>(on_bgs_ride_callback) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook dBgS::RideCallBack");
+    }
+    if (mods::hook::replace<KakashiSetCollision>(on_kakashi_set_collision) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook daNpc_Kakashi_c::setCollision");
     }
     return MOD_OK;
 }
