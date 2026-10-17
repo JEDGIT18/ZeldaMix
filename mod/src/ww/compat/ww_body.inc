@@ -803,9 +803,12 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
         ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
     }
+    // TP's clothes as its collection menu changes them (d_menu_collect changeClothe): the save and TP
+    // Link's model (setClothesChange; hooks.cpp runs his loadModelDVD) - WW Link follows the save
+    auto wear = [&](u8 item) { ::dMeter2Info_setCloth(item, false); alink->setClothesChange(0); };
     // ZM_DEV_CLOTHES=zora|magic|kokiri|casual: TP's clothes (ww_clothes.inc)
     if (const char* c = std::getenv("ZM_DEV_CLOTHES")) {
-        ::dComIfGs_setSelectEquipClothes(std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
+        wear(std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
                                          : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e)
                                          : std::strcmp(c, "casual") == 0 ? u8(::dItemNo_WEAR_CASUAL_e) : u8(::dItemNo_WEAR_KOKIRI_e));
         ::zm::dev("lab: TP clothes {}", c);
@@ -829,7 +832,7 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[338]);
         ::dComIfGs_setCollectSmell(::dItemNo_SMELL_POH_e);
         ::dComIfGs_setPohSpiritNum(1);
-        if (!std::getenv("ZM_DEV_CLOTHES")) ::dComIfGs_setSelectEquipClothes(::dItemNo_WEAR_KOKIRI_e);
+        if (!std::getenv("ZM_DEV_CLOTHES")) wear(::dItemNo_WEAR_KOKIRI_e);
         ::dComIfGs_addFishNum(0);
         ::zm::dev("lab: collection screen filled");
     }

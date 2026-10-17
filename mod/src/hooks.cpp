@@ -263,6 +263,10 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
     if (!why && ww_body_create(link) && ww_body_execute(link)) {
         g_wwRanThisFrame = true;
+        // TP's clothes change (collection menu setClothesChange) reloads TP Link's model from the top of
+        // his execute (loadModelDVD), which doesn't run while WW Link plays: the menu's preview and the
+        // events he plays kept the old clothes (user: Ordon attire on TP Link, Hero's on WW Link)
+        if (link->getClothesChangeWaitTimer() != 0) link->loadModelDVD();
     }
     // WW's code must leave TP's current heap as it found it (menus allocate from it).
     if (JKRHeap::getCurrentHeap() != heapBefore) {

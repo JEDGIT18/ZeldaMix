@@ -18,6 +18,7 @@
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
 #include "d/actor/d_a_tbox.h"  // the chest he opens (ww_puppet.inc)
 #include "d/actor/d_a_obj_swchain.h"  // TP's chain switches (ww_sw_swchain.inc)
+#include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
