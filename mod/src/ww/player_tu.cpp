@@ -82,4 +82,5 @@ bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chai
 #include "link/hd_link.hpp"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/d_particle_copoly.h"
+#include "ww/compat/ww_sw_swhit0.inc"  // TP's hit switch (lab spawn)
 #include "ww/compat/ww_body.inc"

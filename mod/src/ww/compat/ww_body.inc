@@ -763,6 +763,7 @@ void ww_lab_setup(daAlink_c* alink) {
         if (s_rupee >= 0 && r != s_rupee) ::zm::dev("lab: rupees {} -> {}", s_rupee, r);
         s_rupee = r;
     }
+    ww_lab_swhit0(alink);  // ZM_DEV_SWHIT (ww_sw_swhit0.inc)
     ww::ww_lab_swchain(alink);  // ZM_DEV_SWCHAIN (ww_sw_swchain.inc)
     ww::ww_lab_swlight(alink, g_body);  // ZM_DEV_SWLIGHT / ZM_DEV_SWICE (ww_sw_swlight.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
