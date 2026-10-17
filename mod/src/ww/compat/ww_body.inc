@@ -776,6 +776,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_swturn(alink);  // ZM_DEV_NOFOE (ww_sw_turn.inc)
     ww::ww_lab_freezefire(alink);  // ZM_DEV_FIREJET (ww_freezefire.inc)
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
+    ww::ww_lab_cannon(alink);  // ZM_DEV_CANNON (ww_cannon.inc)
     ww::ww_lab_whistle(alink);  // ZM_DEV_WHISTLE (ww_whistle.inc)
     if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
         static int s_f = 0;
@@ -1454,6 +1455,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_sand_frame(g_body);        // TP's quicksand
     ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
     ww::zm_crod_frame(g_body);        // TP's Dominion Rod
+    ww::zm_hook_bg_carry_frame(g_body, false);  // TP's moving BG his hookshot is stuck in (ww_cannon.inc)
     ww::zm_swchain_frame(g_body);     // TP's chain switches: off the chain once he leaves the hold
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     ww::zm_freeze_frame(g_body);       // TP's freezing: frozen look (ww_freezefire.inc)
@@ -1784,6 +1786,8 @@ bool ww_body_puppet(daAlink_c* alink) {
     static cXyz s_last = alink->current.pos;
     const f32 moved = std::sqrt(SQUARE(alink->current.pos.x - s_last.x) + SQUARE(alink->current.pos.z - s_last.z));
     s_last = alink->current.pos;
+    ww::zm_cannon_event_trace(alink);  // dev (ww_cannon.inc)
+    ww::zm_hook_bg_carry_frame(g_body, true);
     ww::zm_puppet_frame(g_body, alink, moved > 100.0f ? 0.0f : moved);  // (a warp is no walk)
     ww::zm_whistle_trace(g_body);  // (ww_whistle.inc)
     if (ww::zm_whistle_puppet_on()) {

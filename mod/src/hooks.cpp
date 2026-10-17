@@ -357,6 +357,8 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     if (g_wwRanThisFrame && model && s_envDev == 1) {  // 1: nothing drawn for him
     } else if (g_wwRanThisFrame && model && s_envDev == 4) {  // 4: TP Link's own draw
         result = AlinkDraw::g_orig(link);
+    } else if (g_wwPuppet && model && link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
+        // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky Cannon): WW Link too
     } else if ((g_wwRanThisFrame || g_wwPuppet) && model) {
         J3DModel* extra[24];  // his hands, sword, shield, item ... and the magic armour aura (6) + shell
         bool update[24], effect[24];

@@ -23,6 +23,8 @@ const u16 l_chainS3TCTEX__height = 32;
 // [zeldamix] engine header, pre-included from TP: "assets/l_matDL__d_hookshot.h"
 // l_matDL__d_hookshot(l_chainS3TCTEX); [zeldamix] rebuilt: zm_hookshot_chain_draw
 
+void zm_hook_bg_carry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)
+
 /* 800F104C-800F12C8       .text draw__16daHookshot_shapeFv */
 void daHookshot_shape::draw() {
     zm_hookshot_chain_draw(reinterpret_cast<daHookshot_c*>(getUserArea()));  // [zeldamix] rebuilt chain draw
@@ -102,6 +104,7 @@ BOOL daHookshot_c::procWait() {
         m2A0 = true;
         if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
             if (dComIfG_Bgsp()->ChkPolyHSStick(mLinChk)) {
+                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried
                 fopAcM_SetParam(this, Mode_Pull);
                 mShipRideFlg = false;
                 mCurrProcFunc = &daHookshot_c::procPlayerPull;
@@ -200,6 +203,7 @@ BOOL daHookshot_c::procShot() {
         if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
             sp8C = mLinChk.GetCross();
             if (dComIfG_Bgsp()->ChkPolyHSStick(mLinChk)) {
+                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried
                 fopAcM_SetParam(this, Mode_Pull);
                 mShipRideFlg = false;
                 mCurrProcFunc = &daHookshot_c::procPlayerPull;

@@ -754,6 +754,12 @@ RULES = [
     # on top of it (5 quarters a fall, TP Link loses 4)
     (r"setDamagePoint\(param_3\);",
      "(void)param_3; // [zeldamix] TP's restart takes TP's damage (zm_tp_void_out)", "restart damage tp"),
+    # TP's Clawshot stuck in a moving BG actor's surface marks that actor hook-carried
+    # (fopAcM_setHookCarryNow, d_a_alink_hook.inc): the Sky Cannon fires on it (ww_cannon.inc)
+    (r"^(?<!// \[zeldamix\] \(ww_cannon\.inc\)\n\n)(/\* 800F104C-800F12C8       \.text draw__16daHookshot_shapeFv \*/)",
+     r"void zm_hook_bg_carry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)\n\n\1", "hook bg carry decl"),
+    (r"(            if \(dComIfG_Bgsp\(\)->ChkPolyHSStick\(mLinChk\)\) \{\r?\n)(?!\s+zm_hook_bg_carry)",
+     r"\1                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried\n", "hook bg carry"),
 ]
 
 
