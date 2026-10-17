@@ -113,6 +113,11 @@ void zm_lantern_put_away(daPy_lk_c* b);          // A "Put away" (TP: the lanter
 int zm_bottle_button(daPy_lk_c* b, u8 btn);      // its button pressed (-1: not a bottle)
 bool zm_own_event(daPy_lk_c* b);                 // his own event (bottle use): not handed to TP Link
 BOOL zm_lantern_scoop(daPy_lk_c* b);             // the lantern dipped into oil (TP: its bottle swing)
+// TP's Magic Armor (ww_magicarmor.inc)
+bool zm_magic_armor_heavy();
+bool zm_magic_armor_glow();
+void zm_damage_point(f32 amount);
+void zm_magic_armor_frame(daPy_lk_c* b);
 // TP's Zora Armor under water (ww_zoraswim.inc)
 BOOL zm_zora_dive(daPy_lk_c* b);
 int zm_zora_swim_up(daPy_lk_c* b);

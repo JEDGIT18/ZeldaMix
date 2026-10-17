@@ -659,6 +659,25 @@ RULES = [
     (r"\(getHeavyStateAndBoots\(\) \|\| checkGrabSpecialHeavyState\(\)\)(?! \|\| zm_ironball_out)",
      "(getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || zm_ironball_out()) /* [zeldamix] TP's Ball and Chain */",
      "ironball heavy"),
+    # TP's Magic Armor out of rupees: heavy too (TP checkHeavyStateOn: checkMagicArmorHeavy; ww_magicarmor.inc)
+    (r"\|\| zm_ironball_out\(\)\) /\* \[zeldamix\] TP's Ball and Chain \*/",
+     "|| zm_ironball_out() || zm_magic_armor_heavy()) /* [zeldamix] TP's Ball and Chain, Magic Armor */",
+     "magic armor heavy"),
+    # His damage through TP Link's setDamagePoint: TP's damage settings and the Magic Armor's rupees
+    (r"(if \(!checkNoDamageMode\(\)\) \{\r?\n        )dComIfGp_setItemLifeCount\(amount\);",
+     r"\1zm_damage_point(amount); // [zeldamix] TP's setDamagePoint (Magic Armor, damage settings)",
+     "damage through TP"),
+    # WW HD's Magic Armor glow on TP's Magic Armor (user; ww_magicarmor.inc zm_magic_armor_glow): setAuraEffect
+    # shows WW's magic armour (red aura, shell) for it, without WW's magic drain
+    (r"(    if \()checkNoDamageMode\(\)(\) \{\r?\n        J3DAnmTevRegKey\* pYaura00Brk;)",
+     r"\1checkNoDamageMode() || zm_magic_armor_glow()\2 // [zeldamix] TP's Magic Armor", "armor glow brk"),
+    (r"        if \(checkEquipDragonShield\(\)\) \{(\r?\n)            if \(!dComIfGp_event_runCheck\(\)\) \{(\r?\n                m3548 -= 1;\r?\n            \}\r?\n\r?\n)            if \(m3548 == 0\) \{",
+     r"        if (checkEquipDragonShield() || zm_magic_armor_glow()) { // [zeldamix] TP's Magic Armor: its look\1            if (checkEquipDragonShield() && !dComIfGp_event_runCheck()) {\2            if (checkEquipDragonShield() && m3548 == 0) {",
+     "armor glow no magic drain"),
+    (r"    if \(checkNoDamageMode\(\) && \(!dComIfGp_event_runCheck\(\)",
+     "    if ((checkNoDamageMode() || zm_magic_armor_glow()) && (!dComIfGp_event_runCheck()", "armor glow on"),
+    (r"    if \(checkNoDamageMode\(\) \|\| mYmgcs00Brk\.getBrkAnm\(\)->getFrame\(\) > 0\.0f\) \{",
+     "    if (checkNoDamageMode() || zm_magic_armor_glow() || mYmgcs00Brk.getBrkAnm()->getFrame() > 0.0f) {", "armor glow shell"),
     # TP's Ball and Chain out: A is always "Put away" on the ground, never roll / jump / back flip / side hop
     # (TP decideDoStatus: checkIronBallWaitAnime turns the roll and jump statuses into PUT_AWAY for item 0x42)
     (r"(void daPy_lk_c::setDoStatusBasic\(\) \{\r?\n    f32 fVar1;\r?\n\r?\n    if \(dComIfGp_getDoStatus\(\) == dActStts_BLANK_e\) \{)(\r?\n)(?!\s+if \(zm_ironball_out)",

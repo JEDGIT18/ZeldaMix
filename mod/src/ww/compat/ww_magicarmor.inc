@@ -1,0 +1,73 @@
+// TP's Magic Armor on WW Link (user 2026-10-17: TP's logic; his look is the red tunic, ww_clothes.inc).
+// TP Link (d_a_alink.cpp, d_a_alink_damage.inc), Dusklight's "Magic Armor" setting (armorRupeeDrain):
+// - damage goes through daAlink_c::setDamagePoint: Dusklight's damage multiplier / instant death, then
+//   checkMagicArmorNoDamage -> rupees (damage * 10) instead of hearts (INVINCIBLE: none), DOUBLE_DEFENSE
+//   halves heart damage. WW Link's own damage went straight to the hearts and skipped all of it.
+// - NORMAL: one rupee every 10 frames while he wears it outside events (execute: field_0x2fc3); with
+//   none left it is heavy (checkMagicArmorHeavy: TP's heavy walk, sinks in water) and hurts hearts again;
+//   it turns off / back on with Z2SE_AL_M_ARMER_TURNOFF / _RECOVER (setMagicArmorBrk: its glow - the WW
+//   red tunic has none)
+// TP Link's own execute doesn't run while WW Link plays, so the drain runs here.
+// Included in player_tu.cpp, inside namespace ww.
+
+namespace {
+int s_armorDrainWait = 0;   // TP field_0x2fc3
+int s_armorOn = -1;         // TP field_0x2fd7: the armor powered (1) / out of rupees (0), -1 unknown
+
+// Dusklight's setting is NORMAL (rupees drain): TP's own checkMagicArmorHeavy says so with no rupees -
+// asked with the count at 0 for a moment (the setting's header is not in the mod's reach)
+bool zm_armor_rupee_mode(const ::daAlink_c* a) {
+    const u16 rupees = ::dComIfGs_getRupee();
+    ::dComIfGs_setRupee(0);
+    const bool normal = a->checkMagicArmorHeavy();
+    ::dComIfGs_setRupee(rupees);
+    return normal;
+}
+}  // namespace
+
+// WW HD's Magic Armor glow while TP's armor protects him (user): WW's red aura and shell (setAuraEffect,
+// its magic armour = dragon shield look) without WW's magic drain or its damage block - TP's
+// checkMagicArmorNoDamage (worn, rupees left in NORMAL; Dusklight's other modes as TP decides)
+bool zm_magic_armor_glow() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    return a != nullptr && a->checkMagicArmorNoDamage();
+}
+
+// TP's checkMagicArmorHeavy: worn with no rupees left (NORMAL mode)
+bool zm_magic_armor_heavy() {
+    const ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    return a != nullptr && a->checkMagicArmorHeavy();
+}
+
+// setDamagePoint (port rule): damage through TP Link's setDamagePoint (TP's multipliers and Magic Armor)
+void zm_damage_point(f32 amount) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (amount < 0.0f && a != nullptr) {
+        a->setDamagePoint(int(std::ceil(-amount)), FALSE, FALSE, 0);
+        return;
+    }
+    ::dComIfGp_setItemLifeCount(amount, 0);
+}
+
+// Each frame he plays (ww_body.inc): TP execute's Magic Armor block
+void zm_magic_armor_frame(daPy_lk_c* b) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == nullptr || !a->checkMagicArmorWearAbility() || !zm_armor_rupee_mode(a)) {
+        s_armorOn = -1;
+        return;
+    }
+    if (a->checkMagicArmorNoDamage() && !::dComIfGp_event_runCheck()) {
+        if (s_armorDrainWait == 0) {
+            s_armorDrainWait = 10;
+            ::dComIfGp_setItemRupeeCount(-1);
+        } else {
+            s_armorDrainWait--;
+        }
+    }
+    const int on = ::dComIfGs_getRupee() != 0 ? 1 : 0;
+    if (s_armorOn >= 0 && on != s_armorOn) {
+        ::mDoAud_seStart(on ? ::Z2SE_AL_M_ARMER_RECOVER : ::Z2SE_AL_M_ARMER_TURNOFF, NULL, 0, 0);
+        ::zm::dev("magic armor: {}", on ? "back on (rupees)" : "out of rupees - heavy");
+    }
+    s_armorOn = on;
+}

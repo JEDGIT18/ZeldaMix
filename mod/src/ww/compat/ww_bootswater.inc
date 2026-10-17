@@ -58,11 +58,14 @@ void zm_oxygen_frame(bool under) {
 
 void zm_lava_check(daPy_lk_c* b);  // below
 
-bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && b->checkEquipHeavyBoots(); }
+// TP checkBootsOrArmorHeavy: the boots, or the Magic Armor out of rupees (ww_magicarmor.inc)
+bool zm_water_heavy(daPy_lk_c* b) { return b->checkEquipHeavyBoots() || zm_magic_armor_heavy(); }
+
+bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && zm_water_heavy(b); }
 
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the bottom (TP)
 BOOL zm_boots_no_swim(daPy_lk_c* b) {
-    if (!b->checkEquipHeavyBoots() || !zm_deep_water(b)) return FALSE;
+    if (!zm_water_heavy(b) || !zm_deep_water(b)) return FALSE;
     if (!s_zmWaterIn) {
         s_zmWaterIn = true;
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // not at the surface
@@ -92,7 +95,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
     zm_lava_check(b);
-    bool heavy = b->checkEquipHeavyBoots();
+    bool heavy = zm_water_heavy(b);
     const bool deep = zm_deep_water(b);
     static int s_trace = 0;  // dev: the water around him, once a second
     if ((s_trace++ % 60) == 0 && (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zmWaterIn)) {

@@ -497,16 +497,16 @@ void daPy_lk_c::setAuraEffect() {
     f32 ymgcsFrame = curYmgcs00Brk->getFrame();
     f32 y00BtkFrameMax = mpYaura00Btk->getFrameMax();
 
-    if (checkNoDamageMode()) {
-        J3DAnmTevRegKey* pYaura00Brk;
+    if (checkNoDamageMode() || zm_magic_armor_glow()) {
+        J3DAnmTevRegKey* pYaura00Brk; // [zeldamix] TP's Magic Armor
         J3DAnmTevRegKey* pYmgcs00Brk;
 
-        if (checkEquipDragonShield()) {
-            if (!dComIfGp_event_runCheck()) {
+        if (checkEquipDragonShield() || zm_magic_armor_glow()) { // [zeldamix] TP's Magic Armor: its look
+            if (checkEquipDragonShield() && !dComIfGp_event_runCheck()) {
                 m3548 -= 1;
             }
 
-            if (m3548 == 0) {
+            if (checkEquipDragonShield() && m3548 == 0) {
                 if (dComIfGs_getMagic() != 0) {
                     m3548 = m_HIO->mItem.mMagicShield.m.field_0x0;
                     dComIfGp_setItemMagicCount(-1);
@@ -537,7 +537,7 @@ void daPy_lk_c::setAuraEffect() {
         }
     }
 
-    if (checkNoDamageMode() && (!dComIfGp_event_runCheck() || (eventInfo.checkCommandDoor() && !dComIfGp_event_chkEventFlag(dEvtFlag_TALK_e))) ) {
+    if ((checkNoDamageMode() || zm_magic_armor_glow()) && (!dComIfGp_event_runCheck() || (eventInfo.checkCommandDoor() && !dComIfGp_event_chkEventFlag(dEvtFlag_TALK_e))) ) {
         if (yauraFrame < 0.01f) {
             for (int idx = 0; idx < ARRAY_SSIZE(mMagicArmorAuraEntries); idx++) {
                 mMagicArmorAuraEntries[idx].setFrame(cM_rndF(y00BtkFrameMax));
@@ -606,7 +606,7 @@ void daPy_lk_c::setAuraEffect() {
         }
     }
 
-    if (checkNoDamageMode() || mYmgcs00Brk.getBrkAnm()->getFrame() > 0.0f) {
+    if (checkNoDamageMode() || zm_magic_armor_glow() || mYmgcs00Brk.getBrkAnm()->getFrame() > 0.0f) {
         mpYmgcs00Model->setBaseTRMtx(mpCLModel->getBaseTRMtx());
         mpYmgcs00Model->calc();
         simpleAnmPlay(mpYmgcs00Btk);

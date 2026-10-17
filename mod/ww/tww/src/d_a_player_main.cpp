@@ -4986,7 +4986,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
 #if VERSION == VERSION_DEMO
 void daPy_lk_c::setDamagePoint(f32 amount) {
     if (!checkNoDamageMode()) {
-        dComIfGp_setItemLifeCount(amount);
+        zm_damage_point(amount); // [zeldamix] TP's setDamagePoint (Magic Armor, damage settings)
     } else {
         seStartMapInfo(JA_SE_LK_MGC_SHIELD_DEF);
     }
@@ -4997,7 +4997,7 @@ void daPy_lk_c::setDamagePoint(f32 amount) {
 /* 8011029C-80110338       .text setDamagePoint__9daPy_lk_cFf */
 BOOL daPy_lk_c::setDamagePoint(f32 amount) {
     if (!checkNoDamageMode()) {
-        dComIfGp_setItemLifeCount(amount);
+        zm_damage_point(amount); // [zeldamix] TP's setDamagePoint (Magic Armor, damage settings)
         if (amount < 0.0f) {
             offNoResetFlg1(daPyFlg1_SOUP_POWER_UP);
 #if VERSION > VERSION_JPN
@@ -5630,7 +5630,7 @@ BOOL daPy_lk_c::checkRestHPAnime() {
 /* 80111EFC-80111F5C       .text checkHeavyStateOn__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkHeavyStateOn() {
     if (!dComIfGp_event_runCheck() && !checkPlayerDemoMode() &&
-        (getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || zm_ironball_out()) /* [zeldamix] TP's Ball and Chain */
+        (getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || zm_ironball_out() || zm_magic_armor_heavy()) /* [zeldamix] TP's Ball and Chain, Magic Armor */
     ) {
         return TRUE;
     }

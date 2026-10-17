@@ -35,7 +35,7 @@ const ::daAlinkHIO_swim_c1* zm_tp_swim(::daAlink_c* a) { return &a->mpHIO->mSwim
 
 bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (a == nullptr || !a->checkZoraWearAbility() || b->checkEquipHeavyBoots()) return false;
+    if (a == nullptr || !a->checkZoraWearAbility() || zm_water_heavy(b)) return false;
     *out = a;
     return true;
 }

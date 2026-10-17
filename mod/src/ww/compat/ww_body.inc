@@ -780,6 +780,7 @@ void ww_lab_setup(daAlink_c* alink) {
     }
     ww::zm_armour_tunic(g_body);  // his tunic for TP's armours (ww_clothes.inc)
     ww::zm_zora_tilt_guard(g_body);  // upright once out of the Zora swim (ww_zoraswim.inc)
+    ww::zm_magic_armor_frame(g_body);  // TP's Magic Armor rupee drain (ww_magicarmor.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
@@ -807,6 +808,10 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setSelectEquipClothes(std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
                                          : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e) : u8(::dItemNo_WEAR_KOKIRI_e));
         ::zm::dev("lab: TP clothes {}", c);
+    }
+    if (const char* r = std::getenv("ZM_DEV_RUPEECOUNT")) {  // dev: start with this many rupees (Magic Armor tests)
+        ::dComIfGs_setRupee(u16(std::atoi(r)));
+        ::zm::dev("lab: rupees {}", std::atoi(r));
     }
     // ZM_DEV_ITEM=boomerang|hookshot|bow, a comma list of them, or "all": those TP items owned; the
     // first goes on X, the second on Y, the rest wait on TP's item wheel (TP has no Z item)
@@ -2108,6 +2113,24 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     }
     if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e || b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {
         add(b->mpSwordTipStabModel, true, true);
+    }
+    // his magic armour aura and shell (WW draw(): yaura00 on six joints, ymgcs00) - TP's Magic Armor
+    // glows with them (ww_magicarmor.inc zm_magic_armor_glow, setAuraEffect)
+    if (b->mYaura00rBrk.getBrkAnm() != nullptr) {
+        const f32 frame = b->mYaura00rBrk.getBrkAnm()->getFrame();
+        if (frame > 0.0f) {
+            ww::daPy_aura_c* aura = &b->mMagicArmorAuraEntries[0];
+            b->mYaura00rBrk.entry(aura->getModel()->getModelData(), frame);
+            if (b->mpYaura00Btk) b->mpYaura00Btk->setFrame(aura->getFrame());
+            for (int i = 0; i < ARRAY_SSIZE(b->mMagicArmorAuraEntries); i++, aura++) add(aura->getModel(), true, true);
+        }
+    }
+    if (b->mYmgcs00Brk.getBrkAnm() != nullptr && b->mpYmgcs00Model) {
+        const f32 frame = b->mYmgcs00Brk.getBrkAnm()->getFrame();
+        if (frame > 0.0f) {
+            b->mYmgcs00Brk.entry(b->mpYmgcs00Model->getModelData(), frame);
+            add(b->mpYmgcs00Model, false, true);
+        }
     }
     return n;
 }
