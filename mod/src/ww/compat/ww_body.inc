@@ -928,19 +928,20 @@ void ww_lab_setup(daAlink_c* alink) {
         }
     }
     // ZM_DEV_CHESTS=1: a small chest (red rupee) left and a large one (piece of heart) right, 250 in
-    // front of Link, facing him (TP tbox: shape << 20, chest no << 6 (62 / 63: unused), function 0 =
+    // front of Link, facing him (TP tbox: shape << 20, chest no << 6 (61-63: unused), function 0 =
     // standing; item in angle z >> 8; angle x 0x0F = no switch)
     if (const char* v = std::getenv("ZM_DEV_CHESTS"); v && *v == '1') {
         const s16 yaw = alink->shape_angle.y;
-        for (int k = 0; k < 2; k++) {
-            const f32 side = k == 0 ? 120.0f : -120.0f;
-            cXyz pos(alink->current.pos.x + 250.0f * cM_ssin(yaw) + side * cM_scos(yaw), alink->current.pos.y,
-                     alink->current.pos.z + 250.0f * cM_scos(yaw) - side * cM_ssin(yaw));
-            const u8 item = k == 0 ? u8(::dItemNo_RED_RUPEE_e) : u8(::dItemNo_KAKERA_HEART_e);
+        for (int k = 0; k < 3; k++) {  // 0 small, 1 large, 2 the big ornate (boss) chest, further back in the middle
+            const f32 side = k == 0 ? 120.0f : (k == 1 ? -120.0f : 0.0f);
+            const f32 ahead = k == 2 ? 480.0f : 250.0f;
+            cXyz pos(alink->current.pos.x + ahead * cM_ssin(yaw) + side * cM_scos(yaw), alink->current.pos.y,
+                     alink->current.pos.z + ahead * cM_scos(yaw) - side * cM_ssin(yaw));
+            const u8 item = k == 0 ? u8(::dItemNo_RED_RUPEE_e) : (k == 1 ? u8(::dItemNo_KAKERA_HEART_e) : u8(::dItemNo_UTAWA_HEART_e));
             csXyz ang(0x000F, s16(yaw + 0x8000), s16(item << 8));
-            const u32 param = 0xFF000000u | (u32(k) << 20) | (u32(62 + k) << 6);
+            const u32 param = 0xFF000000u | (u32(k) << 20) | (u32(61 + k) << 6);  // (chest nos 61-63: 6 bits)
             const fpc_ProcID id = ::fopAcM_create(fpcNm_TBOX_e, param, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-            ::zm::dev("lab: {} chest spawned (proc id {}, param {:#x})", k == 0 ? "small" : "large", int(id), param);
+            ::zm::dev("lab: {} chest spawned (proc id {}, param {:#x})", k == 0 ? "small" : (k == 1 ? "large" : "big"), int(id), param);
         }
     }
     // ZM_DEV_CSTATUE=type: a TP Dominion Rod statue (CSTATUE; type 1 small, 0 normal; no switch) 300 in
