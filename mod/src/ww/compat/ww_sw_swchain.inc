@@ -20,6 +20,7 @@ constexpr f32 kChainAccel = 2.0f;
 constexpr f32 kChainDecel = 3.0f;
 constexpr f32 kChainPullRef = 8.0f;     // his speed at WW's own pull-anim rate (placeholder pose)
 constexpr f32 kChainTpPullLen = 24.0f;  // TP ANM_CHAIN_PULL length (the chain reads frames of it)
+constexpr f32 kChainTpPullRate = 0.7f;  // TP ANM_CHAIN_PULL rate on chain switches (checkChainBlockPushPull)
 constexpr int kChainYankFrames = 31;    // TP ANM_CHAIN_PULL_FYRUS (the yank) length
 
 namespace {
@@ -205,7 +206,12 @@ BOOL daPy_lk_c::procZmChain() {
         s_chAnm = anm;
     }
     J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
-    if (anm != ANM_WAITPUSHPULL) {
+    if (taut && anm == ANM_WALKPULL && fc.getEnd() > 0) {
+        // pulling it taut: TP Link's pull animation runs at its own rate whatever his speed (setAtnMoveAnime:
+        // ANM_CHAIN_PULL at 0.7 for chain switches) - in Iron Boots too, where he walks at 2 - so the chain's
+        // heavy pull (Arbiter's chandeliers: steps on frames 6-8) goes as fast as TP's; his pose keeps that pace
+        fc.setRate(kChainTpPullRate * f32(fc.getEnd()) / kChainTpPullLen);
+    } else if (anm != ANM_WAITPUSHPULL) {
         const f32 base = anm == ANM_WALKPULL ? m_HIO->mPushpull.m.field_0x10 : m_HIO->mPushpull.m.field_0x8;
         fc.setRate(base * cLib_minMaxLimit(mNormalSpeed / kChainPullRef, 0.3f, 2.5f));
     }
