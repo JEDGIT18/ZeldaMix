@@ -952,7 +952,9 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setItem(SLOT_4, ::dItemNo_BOW_e);
         ::dComIfGs_setArrowMax(30);
         ::dComIfGs_setArrowNum(30);
-        ::dComIfGs_setEmptyBombBag(::dItemNo_NORMAL_BOMB_e, 30);
+        // its bombs: the Bombs bag below when that is loaded too (it fills slot 15 with them); else its own
+        // (a second bag of bombs took the Bomblings' slot with ZM_DEV_ITEM=all, user)
+        if (!devItem("bombs")) ::dComIfGs_setEmptyBombBag(::dItemNo_NORMAL_BOMB_e, 30);
         if (devItemButton < 2) {
             const int btn = devItemButton == 0 ? SELECT_ITEM_X : SELECT_ITEM_Y;
             ::dComIfGs_setSelectItemIndex(btn, SLOT_4);
