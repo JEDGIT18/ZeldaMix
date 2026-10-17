@@ -512,7 +512,7 @@ RULES = [
      "mSwordAnim.entry(mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC))", "slingshot band animation frame"),
     # An item animation with fewer joints than the model (HD's cutfms animates the thrust effect's one
     # bone, not the sword) read the sword's other joints past its tracks: NaN blade after a thrust
-    # (user). The model keeps its bind pose instead (ww_body.inc zm_item_anim_entry).
+    # (user). The model keeps its bind pose instead (ww_sling.inc zm_item_anim_entry).
     (r"mSwordAnim\.entry\((mpEquipItemModel|mpSwordModel1)->getModelData\(\), ",
      r"zm_item_anim_entry(mSwordAnim, \1->getModelData(), ", "item animation joint count"),
     (r"(\} else if \(checkBowItem\(mEquipItem\)\) \{\r?\n\s+)mpEquipItemModel->setBaseTRMtx\(rHandA_jnt_mtx\);",
