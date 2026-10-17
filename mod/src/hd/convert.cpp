@@ -575,7 +575,8 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
     if (size_t(seOff) + seSize > bdt.size()) throw FormatError("JaiSeq.bdt: bad sound-effect sequence entry");
     write_file((out / "se.bms").string(), Bytes(bdt.begin() + seOff, bdt.begin() + seOff + seSize));
     write_file((out / "JaiSeq.bdt").string(), bdt);  // every sequence: WW's music (battle theme) too
-    // wave systems by header ID (a wave ID's high half): field music (1, the battle theme), system SE,
+    // wave systems by header ID (a wave ID's high half): resident music (0, the item-get fanfares), field
+    // music (1, the battle theme), system SE,
     // Link's motion, his voice, footsteps,
     // object SE, character voices, atmosphere
     const View v(aaf);
@@ -592,7 +593,7 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
             const uint32_t off = v.u32(pos);
             if (type != 3 || v.u32(off) != 0x57535953 /* WSYS */) continue;
             switch (v.u32(off + 8)) {
-            case 0x01: case 0x80: case 0x81: case 0x82: case 0x83: case 0x84: case 0x87: case 0x8C: break;
+            case 0x00: case 0x01: case 0x80: case 0x81: case 0x82: case 0x83: case 0x84: case 0x87: case 0x8C: break;
             default: continue;
             }
             const size_t winf = off + v.u32(off + 0x10);
