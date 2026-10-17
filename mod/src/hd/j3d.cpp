@@ -744,7 +744,26 @@ MatDesc describe(const Material& mat) {
         auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
         d.mode = 4;
         d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
-        if (mat.albedo2 >= 0) {
+        if (mat.armorGlow != 0) {
+            // magic armour: one texture through texture matrix 0, added onto the scene at full strength
+            if (mat.albedo2 >= 0 && mat.texMtx.size() > 1) {
+                // aura: its flame (texture 0) inside its soft ring (texture 1); shell: its streaks through
+                // texture matrices 0 and 1 crossed (WWHD's crackle); C1 (faded in by the brk), x4
+                d.texgens = {{1, 4, 30}, {1, 4, 33}};
+                d.texNo = {mat.albedo, mat.albedo2};
+                d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
+                d.stages = {stage({mat.armorGlow == 1 ? CC_C1 : CC_ZERO, mat.armorGlow == 1 ? CC_KONST : CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),  // shell: violet to white crests (konst 1)
+                            stage({CC_ZERO, CC_CPREV, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, uint8_t(mat.armorGlow == 1 ? 1 : 2))};  // shell x2, aura x4
+                d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
+            } else {
+                // shell: blue-violet C2 to pink-violet C1 by its streak texture
+                d.texgens = {{1, 4, mat.texMtx.empty() ? uint8_t(60) : uint8_t(30)}};
+                d.texNo = {mat.albedo};
+                d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
+                d.stages = {stage({mat.armorGlow == 1 ? CC_C2 : CC_ZERO, CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 3)};
+                d.ksel = {{0x00, 0x00}};
+            }
+        } else if (mat.albedo2 >= 0) {
             // two scrolled copies of the texture multiplied: the moving band (stab flash streak)
             d.texgens = {{1, 4, 30}, {1, 4, 33}};  // UV through texture matrices 0 and 1
             d.texNo = {mat.albedo, mat.albedo2};
@@ -772,6 +791,10 @@ MatDesc describe(const Material& mat) {
         for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
         d.blend = {1, 4, 5, 3};          // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
         if (mat.glow) d.blend = {1, 4, 1, 3};  // glow shells add light: SRCALPHA, ONE
+        if (mat.armorGlow != 0) {
+            d.blend = {1, 1, 1, 3};  // ONE, ONE
+            d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]), c8(mat.tev2[3])};
+        }
         d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
         d.zCompLoc = 1;
         d.cull = 0;

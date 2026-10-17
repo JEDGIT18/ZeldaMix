@@ -22,7 +22,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 44;  // v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 51;  // v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -312,6 +312,10 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             jm.albedo = tex(a0, false);
             jm.kind = j3d::MatKind::Effect;
             jm.glow = starts_with(mat.name, "lightSaver");
+            // the magic armour (WWHD, recorded 2026-10-17 ITest62 + Y): a bright violet shell (ymgcs00
+            // bubble_soto_tx: blue-violet C2 to pink-violet C1 by its streak texture) and violet wisps
+            // (yaura00 auraMat: C1, faded in by yaura00_r), both added onto the scene
+            jm.armorGlow = starts_with(mat.name, "bubble_soto") ? 1 : mat.name == "auraMat" ? 2 : 0;
             auto param = [&](const char* n, std::array<float, 4>& outv) {
                 auto it = mat.params.find(n);
                 if (it == mat.params.end()) return;
@@ -320,6 +324,7 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             param("tev_color0", jm.tev0);
             param("tev_color1", jm.tev1);
             param("mat_color0", jm.mat0);
+            param("tev_color2", jm.tev2);
             // texture matrices (HD param: mode, scaleU, scaleV, rotation, transU, transV)
             for (int k = 0; k < 2; k++) {
                 auto it = mat.params.find("texmtx" + std::to_string(k));

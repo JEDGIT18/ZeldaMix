@@ -54,6 +54,7 @@ struct Material {
     std::array<float, 4> tev2{1, 1, 1, 1};  // Liquid: C2 (its colour)
     int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
     bool glow = false;  // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
+    uint8_t armorGlow = 0;  // Effect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex) x2, 2 aura C1 * tex x2
     bool addC1 = false;  // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts black
     std::vector<std::array<float, 5>> texMtx;  // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV (Maya convention)
 };

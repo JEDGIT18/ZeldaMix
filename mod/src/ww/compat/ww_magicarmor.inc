@@ -29,6 +29,8 @@ bool zm_armor_rupee_mode(const ::daAlink_c* a) {
 // its magic armour = dragon shield look) without WW's magic drain or its damage block - TP's
 // checkMagicArmorNoDamage (worn, rupees left in NORMAL; Dusklight's other modes as TP decides)
 bool zm_magic_armor_glow() {
+    static const bool s_devGlow = std::getenv("ZM_DEV_ARMORGLOW") != nullptr;  // dev: always (look checks)
+    if (s_devGlow) return true;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     return a != nullptr && a->checkMagicArmorNoDamage();
 }

@@ -65,6 +65,11 @@ int cmd_model(const std::string& path, const std::string& model, const std::stri
             m.materials[sh.material].name.c_str(), sh.positions.size(), sh.triangles.size() / 3, sh.skinCount);
     }
     std::fclose(o);
+    for (const auto& vsh : m.shapes) {  // vertex attributes (_p0 position, _n0 normal, _u0 uv, _c0 colour, ...)
+        std::printf("attrs %-20s", vsh.name.c_str());
+        for (const auto& at : m.vertexBuffers[vsh.vertexBuffer].attrs) std::printf(" %s", at.name.c_str());
+        std::printf("\n");
+    }
     for (const auto& mat : m.materials) {
         std::printf("material %-12s", mat.name.c_str());
         for (size_t i = 0; i < mat.textures.size(); i++) {
