@@ -242,7 +242,9 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     }
     b->shape_angle.y = b->current.angle.y = yaw;
     zm_puppet_rates(b);
+    zm_puppet_carry(b, tp, false);  // a Sol TP Link holds for him: over his head (ww_grab.inc)
     b->execute();
+    zm_puppet_carry(b, tp, true);
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
     // talking: he looks at the one he talks to (TP getNeckAimPos: the talk partner's eyes; Midna's for

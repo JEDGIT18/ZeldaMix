@@ -12,6 +12,7 @@
 // when WW Link is back he takes what TP Link holds.
 
 #include <cstdlib>
+#include <cstring>
 #include <string>
 
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
@@ -20,6 +21,7 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_obj_carry.h"
 #include "d/d_com_inf_game.h"
+#include "d/d_door_param2.h"
 #include "f_op/f_op_actor_mng.h"
 
 namespace zm {
@@ -51,6 +53,15 @@ void dev_spawn_sols(daAlink_c* alink) {
     if (s_on <= 0) return;
     if (++s_frames == 60 && s_on == 3) fopAcIt_Executor(dev_sol_door_ok, nullptr);
     if (s_frames != 30) return;
+    if (s_on == 4) {  // =4: Sol A where TP gives it (a Phantom Zant arena, D_MN08B room 51), no progress bits
+        csXyz ang(0, 0, s16(daObjCarry_c::TYPE_BALL_S << 1));
+        cXyz pos = alink->current.pos;  // (in front of him: A lifts it)
+        pos.x += 70.0f * cM_ssin(alink->shape_angle.y);
+        pos.z += 70.0f * cM_scos(alink->shape_angle.y);
+        const fpc_ProcID id = fopAcM_create(fpcNm_Obj_Carry_e, 0x00003FFF, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+        ::zm::dev("lab: Sol type 8 spawned (proc id {})", int(id));
+        return;
+    }
     dComIfGs_onEventBit(dSv_event_flag_c::F_0311);
     dComIfGs_onEventBit(dSv_event_flag_c::F_0312);
     if (s_on == 2) dComIfGs_onEventBit(dSv_event_flag_c::F_0562);
@@ -59,6 +70,38 @@ void dev_spawn_sols(daAlink_c* alink) {
         cXyz pos = alink->current.pos;
         const fpc_ProcID id = fopAcM_create(fpcNm_Obj_Carry_e, 0x00003FFF, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
         ::zm::dev("lab: Sol type {} spawned (proc id {})", type, int(id));
+    }
+}
+
+// dev: ZM_DEV_DOORSW=1 - the Palace's doors (L8Mdoor, d_a_door_mbossL1; shutters, d_a_door_shutter) unbarred:
+// their switch bits on (a Phantom Zant arena's door opens once its phantoms are beaten), for carry-through-door
+// tests, in each stage
+int dev_door_sw_one(void* a, void*) {
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(a);
+    if (fopAcM_GetName(ac) != fpcNm_L1MBOSS_DOOR_e && fopAcM_GetName(ac) != fpcNm_DOOR20_e) return 0;
+    for (const u8 bit : {door_param2_c::getSwbit(ac), door_param2_c::getSwbit2(ac)}) {
+        if (bit != 0xFF) fopAcM_onSwitch(ac, bit);
+    }
+    ::zm::dev("lab: door {} switches {:#x} {:#x} on", int(fopAcM_GetID(ac)), door_param2_c::getSwbit(ac), door_param2_c::getSwbit2(ac));
+    return 0;
+}
+
+void dev_door_sw(daAlink_c* alink) {
+    static const bool s_on = [] { const char* v = std::getenv("ZM_DEV_DOORSW"); return v && *v == '1'; }();
+    static int s_frames = 0;
+    static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;  // (each stage: a new TP Link)
+    if (s_link != fopAcM_GetID(alink)) s_frames = 0;
+    s_link = fopAcM_GetID(alink);
+    if (!s_on || ++s_frames != 20) return;
+    fopAcIt_Executor(dev_door_sw_one, nullptr);
+    // ZM_DEV_DOORSW=1,bit,bit...: those dungeon switches on too (doors of the next stages, which TP's
+    // shutters read only when they are made: D_MN08 room 2's locked shutter to room 1 is 0x23)
+    const char* p = std::strchr(std::getenv("ZM_DEV_DOORSW"), ',');
+    while (p != nullptr) {
+        const int bit = int(std::strtol(p + 1, nullptr, 0));
+        dComIfGs_onSwitch(bit, dComIfGp_roomControl_getStayNo());
+        ::zm::dev("lab: switch {:#x} on", bit);
+        p = std::strchr(p + 1, ',');
     }
 }
 
@@ -168,6 +211,7 @@ void tp_grab_mirror(fopAc_ac_c* wwHeld) {
     dev_spawn_sols(alink);
     dev_no_mist();
     dev_spawn_tag(alink);
+    dev_door_sw(alink);
     const fpc_ProcID id = tp_carry_object(wwHeld) ? fopAcM_GetID(wwHeld) : fpcM_ERROR_PROCESS_ID_e;
     if (id != s_mirrored) {
         if (id != fpcM_ERROR_PROCESS_ID_e) {

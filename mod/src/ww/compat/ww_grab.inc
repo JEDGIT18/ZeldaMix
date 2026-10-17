@@ -83,10 +83,14 @@ void zm_grab_execute(daPy_lk_c* link) {
     }
     // dev: ZM_DEV_BALLPOS=x,y,z[,yawDeg][;x,y,z[,yawDeg]...] - each time he lifts a ball switch's ball, he
     // is put at the next spot with it (ball switch labs: carry from the ball's spot to a far pedestal)
+    // (and again in each new room he carries it into: carry-through-door labs)
     static fpc_ProcID s_zmBallLifted = fpcM_ERROR_PROCESS_ID_e;
+    static int s_zmBallRoom = -1;
     if (const char* pv = std::getenv("ZM_DEV_BALLPOS"); pv && link->mCurProc == daPy_lk_c::daPyProc_GRAB_WAIT_e &&
-        ::zm::tp_switch_ball(link->mActorKeepGrab.getActor()) && link->mActorKeepGrab.getID() != s_zmBallLifted) {
+        ::zm::tp_switch_ball(link->mActorKeepGrab.getActor()) &&
+        (link->mActorKeepGrab.getID() != s_zmBallLifted || ::dComIfGp_roomControl_getStayNo() != s_zmBallRoom)) {
         s_zmBallLifted = link->mActorKeepGrab.getID();
+        s_zmBallRoom = ::dComIfGp_roomControl_getStayNo();
         static int s_spot = 0;
         for (int i = 0; i < s_spot && pv != NULL; i++) pv = std::strchr(pv, ';') ? std::strchr(pv, ';') + 1 : NULL;
         s_spot++;
@@ -116,6 +120,30 @@ void zm_grab_execute(daPy_lk_c* link) {
 bool zm_ww_liftable(fopAc_ac_c* actor) {
     return actor != NULL && (fopAcM_GetName(actor) == ::fpcNm_E_MM_MT_e || fopAcM_GetName(actor) == ::fpcNm_NBOMB_e ||
         ::zm::tp_switch_ball(actor));
+}
+
+// TP's event while TP Link holds a ball switch's ball for him (a Sol carried through a door: TP's door
+// event keeps TP Link's grab, tp_sw_ball.cpp tp_grab_handover): WW Link, drawn in TP Link's place, holds
+// it over his head as before the door - WW's carry upper body, and the ball at his hands by WW's
+// setGrabItemPos in his frame (TP's own put it at TP Link's unseen hands, over the puppet's head).
+// Called before (after = false) and after his WW frame in the puppet (ww_puppet.inc).
+void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
+    static const bool s_off = [] { const char* v = std::getenv("ZM_DEV_PUPCARRY"); return v && *v == '0'; }();
+    fopAc_ac_c* held = tp->mGrabItemAcKeep.getActor();
+    const bool carry = !s_off && held != NULL && ::zm::tp_switch_ball(held) && fopAcM_checkCarryNow(held);
+    if (after) {
+        if (carry) link->mActorKeepGrab.clearData();  // (TP Link's to hold; WW Link takes it back after)
+        return;
+    }
+    if (carry) {
+        if (!link->checkGrabAnime()) {
+            link->setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAIT_e, daPy_lk_c::UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
+            link->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 1.0f);
+        }
+        link->mActorKeepGrab.setData(held);
+    } else if (link->mActorKeepGrab.getActor() == NULL && link->checkGrabAnime()) {
+        link->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);  // (TP Link let go of it in the event)
+    }
 }
 
 // TP takes Link over (events, handoffs): WW's grab code stops, so he lets go of what he holds.
