@@ -4,8 +4,8 @@
 
 ZeldaMix never ships game files or other people's mods. These optional packs are read from your own
 download, if you have one. Put each one, unzipped, in ZeldaMix's mod data folder under `packs/`, in the
-folder named below (it may sit at any depth inside it; ZeldaMix looks for its `permanent_3d.pack`).
-ZeldaMix converts it on the next launch. Without a pack, Link keeps his green tunic in that armor.
+folder named below (it may sit at any depth inside it).
+ZeldaMix converts it on the next launch. Without a pack, Link keeps his own clothes there.
 
 ### Blue Tunic (Wind Waker Link's Zora Armor)
 
@@ -26,3 +26,15 @@ ZeldaMix converts it on the next launch. Without a pack, Link keeps his green tu
   clothes.
 - **Install:** download `red_link_b864a.zip` (MD5 `cac57d83b15abbe06040a163e1ac4f29`) and unzip it into
   `packs/magic/`.
+
+### Vacation Link (Wind Waker Link's sumo outfit)
+
+- **Mod:** [Vacation Link](https://gamebanana.com/mods/250751), a custom player model for The Legend of
+  Zelda: The Wind Waker (GameCube)
+- **Author:** BigSharkZ
+- **License:** [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+- **Use in ZeldaMix:** only its casual look's bare chest, arms and blue shorts (its `cl.bdl` body and
+  `linktexbci4` texture): while Twilight Princess dresses Link for sumo (Bo's matches), Wind Waker Link
+  wears them. Nothing else from the mod is used.
+- **Install:** download `vacation_link.zip` (MD5 `e0612ad37be3e2ecdcfacf51319dd964`) and unzip it into
+  `packs/sumo/` (ZeldaMix looks for its `Link.arc`). Without it, Link wrestles in his own clothes.

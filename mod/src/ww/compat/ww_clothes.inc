@@ -54,6 +54,8 @@ void show_material(J3DModelData* md, const char* name, bool show) {
 }
 }  // namespace
 
+void zm_sumo_look(daPy_lk_c* b);  // ww_sumo.inc: the sumo body in TP's sumo outfit
+
 void zm_armour_tunic(daPy_lk_c* b) {
     if (!b || !b->mpCLModelData) return;
     static ResTIMG* s_casual = static_cast<ResTIMG*>(::zm::ww_res_bti("linktexbci4"));
@@ -74,6 +76,7 @@ void zm_armour_tunic(daPy_lk_c* b) {
     else b->offNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
     show_material(b->mpCLModelData, "ear_3_", !casual);  // his hat
     show_material(b->mpCLModelData, "ear_8_", !casual);  // his belt buckle
+    zm_sumo_look(b);  // TP's sumo outfit: his bare body (ww_sumo.inc)
     const ResTIMG* want = nullptr;
     if (casual) want = s_casual;
     else if (clothes == ::dItemNo_WEAR_ZORA_e) want = s_zora;

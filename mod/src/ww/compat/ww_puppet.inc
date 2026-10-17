@@ -166,7 +166,8 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
+    if (!zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
+        !zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
         !zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this) &&
         !zm_puppet_monkey(this, s_tp.proc, s_puppetAnm)) {  // (ww_sw_monkey.inc)
         m34C2 = 0;
@@ -210,6 +211,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     }
     zm_puppet_monkey_place(b, tp, &pos, yaw);  // hung from TP's monkey chain (ww_sw_monkey.inc)
     zm_puppet_freezefire_place(b, tp, &pos);    // thrown up out of TP's lava (ww_freezefire.inc)
+    zm_puppet_sumo_place(tp, &pos);             // TP's sumo moves TP Link's body (ww_sumo.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;

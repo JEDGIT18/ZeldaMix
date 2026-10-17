@@ -2100,9 +2100,10 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     if (b->checkNoResetFlg1(ww::daPy_lk_c::daPyFlg1_CASUAL_CLOTHES) && !b->checkCaughtShapeHide()) add(b->mpKatsuraModel);  // his hair, no hat (casual clothes: TP's Ordon clothes, ww_clothes.inc)
     add(ww::zm_crod_model(b));  // TP's Dominion Rod as WW's baton (ww_crod.inc)
     ww_hookshot_tip(b);
-    if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw()) add(b->mpPodmsModel, true);
-    if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1)) add(b->mpEquippedSwordModel);
-    if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw()) add(b->mpEquippedShieldModel);
+    const bool sumo = ww::zm_sumo_outfit();  // TP's sumo outfit: no sword or shield, as TP draws it (ww_sumo.inc)
+    if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw() && !sumo) add(b->mpPodmsModel, true);
+    if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1) && !sumo) add(b->mpEquippedSwordModel);
+    if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw() && !sumo) add(b->mpEquippedShieldModel);
     // dev: ZM_DEV_HBOOTSCULL = 0 none, 1 front, 2 back (the boots' material cull, to check their winding)
     static const int s_bootsCull = [] {
         const char* v = std::getenv("ZM_DEV_HBOOTSCULL");

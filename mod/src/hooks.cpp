@@ -53,6 +53,7 @@ void ww_fanfare_frame();                            // ww/tp_fanfare.cpp
 ModResult install_bomb_hooks(ModError* error);       // ww/tp_bomb.cpp
 ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);  // ww/ww_attention.cpp
+ModResult install_sumo_hooks(ModError* error);       // ww/tp_sumo.cpp
 
 bool dev_key_stick(float* x, float* y);  // devstick.cpp
 namespace {
@@ -125,11 +126,18 @@ bool g_wwPuppet = false;        // TP's event ran Link and WW Link is drawn in h
 bool g_wwShownLast = false;     // WW Link was the one shown last frame
 const char* g_lastMode = "";
 
+// TP's sumo: from the wrestler's setSumouReady (SMODE_SUMO_READY) to the bout's end (cancelSumouMode);
+// TP's procs wrestle, WW Link is drawn in TP Link's place (ww_sumo.inc)
+bool tp_sumo(daAlink_c* link) {
+    return link->getSumouMode() || (link->mProcID >= daAlink_c::PROC_SUMOU_READY && link->mProcID <= daAlink_c::PROC_SUMOU_SHIKO);
+}
+
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
+    if (tp_sumo(link)) return "sumo";
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
     if (dComIfGs_getLife() == 0) return "dead";
@@ -303,7 +311,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (!g_wwRanThisFrame) {
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
-        if (float kx, ky; why && std::strcmp(why, "lab: TP Link") == 0 && ::zm::dev_key_stick(&kx, &ky)) {
+        if (float kx, ky; why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "sumo") == 0) &&
+                          ::zm::dev_key_stick(&kx, &ky)) {  // (and sumo)
             interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
             pad.mMainStickPosX = kx;
             pad.mMainStickPosY = ky;
@@ -314,7 +323,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
-        if (why && std::strcmp(why, "event") == 0) g_wwPuppet = ww_body_puppet(link);
+        // and TP's sumo bouts (ww_sumo.inc)
+        if (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "sumo") == 0)) g_wwPuppet = ww_body_puppet(link);
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
         if (link->mProcID != s_tpProc) {
             ::zm::dev("TP Link proc {:#x} -> {:#x} ({})", s_tpProc, int(link->mProcID), why ? why : "");
@@ -390,6 +400,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_bomb_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_attention_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_sumo_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
 }
 

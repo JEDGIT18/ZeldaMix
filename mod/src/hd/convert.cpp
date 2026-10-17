@@ -5,6 +5,7 @@
 
 #include "hd/archive.hpp"
 #include "hd/bfres.hpp"
+#include "hd/gc_j3d.hpp"
 #include "hd/j3d.hpp"
 #include "hd/skin.hpp"
 
@@ -22,7 +23,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 51;  // v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 52;  // v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 struct Sources {
     bfres::File link;
@@ -173,8 +174,140 @@ std::vector<std::pair<std::string, std::string>> face_pattern_textures(const bfr
     return out;
 }
 
+// The optional sumo body (user, 2026-10-17): BigSharkZ's "Vacation Link" (a GameCube Wind Waker skin,
+// gamebanana.com/mods/250751, CC BY-NC-ND 4.0, CREDITS.md) - only its casual look's bare chest, arms and
+// blue shorts: its cl.bdl body shapes ("ear" torso, "sleeve" arms, "ear(4)" legs) with its casual
+// texture linktexbci4. Never bundled: the user's own download, unzipped anywhere under
+// <mod data>/packs/sumo/ (its Link.arc), read here at conversion time.
+struct SumoPack {
+    gc::Model model;
+    uint32_t texW = 0, texH = 0;
+    Bytes texRgba;
+};
+
+// HD cl + the sumo pack's body (shown only in TP's sumo outfit, ww_sumo.inc): materials and shapes
+// appended after HD cl's own, so every index WW's code and animations use stays as it was. HD cl's
+// "ear" holds his torso AND his ears: the ears also become a shape of their own (zm_sumo_ears), shown
+// with the pack's body while HD's tunic parts are hidden.
+template <class RampFn>
+void append_sumo_body(j3d::Model& out, const bfres::Model& m, const SumoPack& sumo, std::vector<SkinnedShape>& shapes,
+    std::vector<int>& materialOf, RampFn&& ramp_tex) {
+    auto hd_joint = [&](const std::string& n) {
+        for (size_t i = 0; i < m.skeleton.bones.size(); i++) {
+            if (m.skeleton.bones[i].name == n) return int(i);
+        }
+        return -1;
+    };
+    uint32_t next = uint32_t(m.materials.size());  // material ids (BFRES-side) of the appended shapes
+    auto add_material = [&](const std::string& nm, j3d::Material jm) {
+        jm.name = nm;
+        out.materials.push_back(jm);
+        materialOf.push_back(int(out.materials.size() - 1));
+        return next++;
+    };
+    // his own ears: the triangles of HD "ear" carried by the head and below it (head_jnt's subtree)
+    int earBf = -1;
+    for (size_t i = 0; i < m.materials.size(); i++) {
+        if (m.materials[i].name == "ear") earBf = int(i);
+    }
+    const int head = hd_joint("head_jnt");
+    if (earBf >= 0 && head >= 0) {
+        auto under_head = [&](int j) {
+            for (int k = j, n = 0; k >= 0 && n < 64; k = m.skeleton.bones[size_t(k)].parent, n++) {
+                if (k == head) return true;
+            }
+            return false;
+        };
+        SkinnedShape ears;
+        ears.name = "zm_sumo_ears";
+        ears.bone = uint32_t(head);
+        ears.skinCount = 4;
+        const size_t count = shapes.size();
+        for (size_t si = 0; si < count; si++) {
+            const SkinnedShape& s = shapes[si];
+            if (int(s.material) != earBf) continue;
+            auto head_weight = [&](uint32_t vi) {
+                float w = 0.0f;
+                for (int k = 0; k < 4; k++) {
+                    if (s.joints[vi][k] >= 0 && under_head(s.joints[vi][k])) w += s.weights[vi][k];
+                }
+                return w;
+            };
+            std::map<uint32_t, uint32_t> remap;
+            auto take = [&](uint32_t vi) {
+                auto it = remap.find(vi);
+                if (it != remap.end()) return it->second;
+                const uint32_t n = uint32_t(ears.positions.size());
+                ears.positions.push_back(s.positions[vi]);
+                ears.normals.push_back(s.normals[vi]);
+                ears.colors.push_back(s.colors[vi]);
+                ears.uvs.push_back(s.uvs[vi]);
+                ears.joints.push_back(s.joints[vi]);
+                ears.weights.push_back(s.weights[vi]);
+                remap[vi] = n;
+                return n;
+            };
+            for (size_t t = 0; t + 2 < s.triangles.size(); t += 3) {
+                const uint32_t a = s.triangles[t], b = s.triangles[t + 1], c = s.triangles[t + 2];
+                if (head_weight(a) > 0.5f && head_weight(b) > 0.5f && head_weight(c) > 0.5f) {
+                    ears.triangles.insert(ears.triangles.end(), {take(a), take(b), take(c)});
+                }
+            }
+        }
+        if (!ears.triangles.empty()) {
+            ears.material = add_material("zm_sumo_ears", out.materials[size_t(materialOf[size_t(earBf)])]);
+            shapes.push_back(std::move(ears));
+        }
+    }
+    // the pack's bare body: its casual texture, toon-shaded like the rest of him
+    j3d::Texture skin;
+    skin.name = "zm_sumo_skin";
+    skin.width = uint16_t(sumo.texW);
+    skin.height = uint16_t(sumo.texH);
+    skin.format = j3d::GX_TF_RGBA8;
+    skin.data = j3d::encode_rgba8(sumo.texRgba, sumo.texW, sumo.texH);
+    out.textures.push_back(skin);
+    j3d::Material body;
+    body.kind = j3d::MatKind::Toon;
+    body.albedo = int(out.textures.size() - 1);
+    body.ramp = ramp_tex();
+    static const char* const kParts[][2] = {{"ear", "zm_sumo_body"}, {"sleeve", "zm_sumo_arms"}, {"ear(4)", "zm_sumo_legs"}};
+    const gc::Model& g = sumo.model;
+    for (const auto& part : kParts) {
+        int gm = -1;
+        for (size_t i = 0; i < g.materialNames.size(); i++) {
+            if (g.materialNames[i] == part[0]) gm = int(i);
+        }
+        if (gm < 0) continue;
+        const uint32_t id = add_material(part[1], body);
+        for (const SkinnedShape& s : g.shapes) {
+            if (int(s.material) != gm) continue;
+            SkinnedShape c = s;
+            c.name = part[1];
+            c.material = id;
+            for (auto& js : c.joints) {  // the pack's joints -> HD cl's, by name (the same 42 joints)
+                for (int& j : js) {
+                    if (j >= 0) j = size_t(j) < g.jointNames.size() ? hd_joint(g.jointNames[size_t(j)]) : -1;
+                }
+            }
+            for (size_t vi = 0; vi < c.joints.size(); vi++) {  // influences on joints HD lacks drop out
+                float sum = 0.0f;
+                for (int k = 0; k < 4; k++) {
+                    if (c.joints[vi][k] < 0) c.weights[vi][k] = 0.0f;
+                    sum += c.weights[vi][k];
+                }
+                for (int k = 0; k < 4; k++) c.weights[vi][k] = sum > 0.0f ? c.weights[vi][k] / sum : (k == 0 ? 1.0f : 0.0f);
+                if (sum <= 0.0f) c.joints[vi] = {0, -1, -1, -1};
+            }
+            const int bone = c.bone < g.jointNames.size() ? hd_joint(g.jointNames[c.bone]) : 0;
+            c.bone = uint32_t(bone < 0 ? 0 : bone);
+            shapes.push_back(std::move(c));
+        }
+    }
+}
+
 Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp,
-    std::map<std::string, int>* texIndexOut = nullptr, const bfres::File* file = nullptr) {
+    std::map<std::string, int>* texIndexOut = nullptr, const bfres::File* file = nullptr, const SumoPack* sumo = nullptr) {
     const bfres::File& from = file ? *file : src.link;  // Link.bfres unless another archive's model
     const bfres::Model m = from.model(name);
     j3d::Model out;
@@ -366,7 +499,9 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
         }
     }
     if (texIndexOut) *texIndexOut = texIndex;
-    j3d::add_skinned_shapes(out, skin_bind_pose(m), materialOf, world);
+    std::vector<SkinnedShape> shapes = skin_bind_pose(m);
+    if (name == "cl" && sumo) append_sumo_body(out, m, *sumo, shapes, materialOf, ramp_tex);
+    j3d::add_skinned_shapes(out, shapes, materialOf, world);
     return j3d::write_bmd(out);
 }
 
@@ -705,10 +840,41 @@ fs::path tunic_pack(const fs::path& out, const char* armour) {
     return {};
 }
 
+// The sumo body pack (SumoPack): a GameCube Link.arc anywhere under <mod data>/packs/sumo/.
+fs::path sumo_pack(const fs::path& out) {
+    std::error_code ec;
+    const fs::path dir = out.parent_path() / "packs" / "sumo";
+    if (!fs::is_directory(dir, ec)) return {};
+    for (fs::recursive_directory_iterator it(dir, ec), end; it != end; it.increment(ec)) {
+        if (it->path().filename() == "Link.arc") return it->path();
+    }
+    return {};
+}
+
+bool load_sumo_pack(const fs::path& out, SumoPack& sp) {
+    const fs::path arc = sumo_pack(out);
+    if (arc.empty()) return false;
+    const Bytes* cl = nullptr;
+    const Bytes* tex = nullptr;
+    const auto files = gc::rarc_files(read_file(arc.string()));
+    auto ends = [](const std::string& s, const char* e) {
+        const size_t n = std::strlen(e);
+        return s.size() >= n && s.compare(s.size() - n, n, e) == 0;
+    };
+    for (const auto& [path, data] : files) {
+        if (ends(path, "/cl.bdl") || ends(path, "/cl.bmd")) cl = &data;
+        if (ends(path, "/linktexbci4.bti")) tex = &data;
+    }
+    if (!cl || !tex) return false;
+    sp.model = gc::read_model(*cl);
+    gc::decode_bti(*tex, sp.texW, sp.texH, sp.texRgba);
+    return true;
+}
+
 std::string tunic_tag(const fs::path& out) {
     std::string t = "tunics=";
     for (const char* a : kTunics) t += tunic_pack(out, a).empty() ? "0" : "1";
-    return t + "\n";
+    return t + "\nsumo=" + (sumo_pack(out).empty() ? "0" : "1") + "\n";
 }
 
 void write_manifest(const fs::path& out, const std::string& gameDir) {
@@ -745,11 +911,20 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         const auto models = src.link.model_names();
         std::string failed;
         std::map<std::string, int> clTex;  // cl's texture table, for the face btps
+        // the optional sumo body (SumoPack), appended to cl when the user has the pack
+        SumoPack sumo;
+        bool haveSumo = false;
+        try {
+            haveSumo = load_sumo_pack(out, sumo);
+        } catch (const std::exception& e) {
+            failed += std::string("packs/sumo: ") + e.what() + "\n";
+        }
         for (size_t i = 0; i < models.size(); i++) {
             progress("Converting model " + models[i], 0.02f + 0.18f * float(i) / float(models.size()));
             try {
                 write_file((out / "models" / (models[i] + ".bmd")).string(),
-                    build_model(src, models[i], ramp, models[i] == "cl" ? &clTex : nullptr));
+                    build_model(src, models[i], ramp, models[i] == "cl" ? &clTex : nullptr, nullptr,
+                        models[i] == "cl" && haveSumo ? &sumo : nullptr));
             } catch (const std::exception& e) {
                 failed += models[i] + ": " + e.what() + "\n";
             }

@@ -8,6 +8,7 @@
     {"id": "event", "trigger": "an event involving Link starts (talk, door, chest, cutscene)", "hook": "tp_event", "tp_takes": "the whole event", "back_when": "dComIfGp_event_runCheck() false", "drawn_as": "TP Link (later stage: HD Link posed from TP's animation)", "status": "built"},
     {"id": "tp_items", "trigger": "use of a TP-only item: clawshot, spinner, ball and chain, iron boots, lantern, Dominion Rod, fishing rod, slingshot", "hook": "tp_items", "tp_takes": "the item use until it is put away", "back_when": "item put away and proc is PROC_WAIT", "drawn_as": "TP Link", "status": "planned"},
     {"id": "dead", "trigger": "health reaches zero", "hook": "alink_execute", "tp_takes": "death and game over / fairy revive", "back_when": "after revive, proc is PROC_WAIT", "drawn_as": "TP Link", "status": "built"},
+    {"id": "sumo", "trigger": "a wrestler (Bo, Gor Coron) starts a bout: setSumouReady", "hook": "tp_sumo", "tp_takes": "the whole bout (TP sumo procs, inputs, win / lose)", "back_when": "TP cancelSumouMode: mMode 0 and no sumo proc", "drawn_as": "WW Link puppet, WW poses for TP's sumo animations (ww_sumo.inc); sumo outfit = optional pack body", "status": "built"},
     {"id": "water_tp", "trigger": "Zora Armor equipped and underwater", "hook": "alink_execute", "tp_takes": "underwater swimming (WW Link cannot dive)", "back_when": "out of water", "drawn_as": "TP Link", "status": "planned"}
   ]
 }

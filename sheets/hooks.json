@@ -99,6 +99,14 @@
       "status": "built"
     },
     {
+      "id": "tp_sumo",
+      "host_file": "include/d/actor/d_a_player.h",
+      "host_function": "daPy_py_c::getSumouMode / daAlink_c PROC_SUMOU_* (polled in alink_execute)",
+      "kind": "bridge",
+      "attaches": "hand Link to TP for a sumo bout; WW Link drawn as the puppet (ww_sumo.inc)",
+      "status": "built"
+    },
+    {
       "id": "tp_items",
       "host_file": "src/d/actor/d_a_alink.cpp",
       "host_function": "daAlink_c::checkNextAction (item button paths)",
