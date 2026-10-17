@@ -35,12 +35,26 @@ inline void zm_pushpull_keep(daPy_lk_c* b) {
     }
 }
 
-// dev: ZM_DEV_NOFOE=profile - lab only: actors of that TP profile are removed (Arbiter's Grounds room 15's flying
-// skull, E_bu 0x1eb, kept knocking him off the turn switch's handle in tests)
+// dev: ZM_DEV_NOFOE=profile[,profile...] - lab only: actors of those TP profiles are removed (Arbiter's Grounds
+// room 15's flying skull, E_bu 0x1eb, kept knocking him off the turn switch's handle in tests; chandelier rooms
+// 4/6: 0x1eb,0x1f1,0x20a)
 void ww_lab_swturn(::daAlink_c*) {
-    static const int s_foe = [] { const char* v = std::getenv("ZM_DEV_NOFOE"); return v ? int(std::strtol(v, nullptr, 0)) : -1; }();
-    if (s_foe < 0) return;
-    ::fopAcIt_Judge([](void* ac, void* foe) -> void* {
-        if (::fopAcM_GetName((::fopAc_ac_c*)ac) == *(const int*)foe) ::fopAcM_delete((::fopAc_ac_c*)ac);
-        return nullptr; }, (void*)&s_foe);
+    static const std::vector<int> s_foes = [] {
+        std::vector<int> v;
+        for (const char* p = std::getenv("ZM_DEV_NOFOE"); p && *p;) {
+            char* end = nullptr;
+            const long f = std::strtol(p, &end, 0);
+            if (end == p) break;
+            v.push_back(int(f));
+            p = *end == ',' ? end + 1 : end;
+        }
+        return v;
+    }();
+    if (s_foes.empty()) return;
+    ::fopAcIt_Judge([](void* ac, void* foes) -> void* {
+        const int name = ::fopAcM_GetName((::fopAc_ac_c*)ac);
+        for (int f : *(const std::vector<int>*)foes) {
+            if (name == f) ::fopAcM_delete((::fopAc_ac_c*)ac);
+        }
+        return nullptr; }, (void*)&s_foes);
 }
