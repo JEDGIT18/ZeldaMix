@@ -4560,7 +4560,7 @@ void daPy_lk_c::setFrontWallType() {
         return;
     }
     mFrontWallType = 1;
-    if (!mAcch.ChkWallHit() && !checkModeFlg(ModeFlg_HOOKSHOT | ModeFlg_PUSHPULL)) {
+    if (!mAcch.ChkWallHit() && !checkModeFlg(ModeFlg_HOOKSHOT | ModeFlg_PUSHPULL) && !zm_push_wall_near(this)) { // [zeldamix] TP push walls
         return;
     }
     if (checkGrabWear()) {
@@ -4575,7 +4575,7 @@ void daPy_lk_c::setFrontWallType() {
         start.set(current.pos.x, current.pos.y + mAcchCir[i].GetWallH(), current.pos.z);
         end.set(start.x + (sin * (25.0f + radius)), start.y, start.z + (cos * (25.0f + radius)));
         mLinkLinChk.Set(&start, &end, this);
-        if (dComIfG_Bgsp()->LineCross(&mLinkLinChk)) {
+        if (dComIfG_Bgsp()->LineCross(&mLinkLinChk) && !((checkModeFlg(ModeFlg_PUSHPULL) || zm_push_wall_near(this)) && std::abs(dComIfG_Bgsp()->GetTriPla(mLinkLinChk)->GetNP()->y) > 0.05f)) { // [zeldamix] TP turn switches
             break;
         }
     }

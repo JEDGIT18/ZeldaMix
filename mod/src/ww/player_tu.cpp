@@ -48,6 +48,7 @@ void zm_bomb_use(int btn);  // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
+bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
@@ -72,6 +73,7 @@ bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chai
 #include "ww/compat/ww_sand.inc"  // TP's quicksand
 #include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
 #include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
+#include "ww/compat/ww_sw_turn.inc"  // TP's turning switches (push/pull keep)
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events

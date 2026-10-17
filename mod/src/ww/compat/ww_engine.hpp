@@ -317,7 +317,11 @@ inline u8 dComIfGp_getDoStatus() { return zm_ww_button_status(::dComIfGp_getDoSt
 inline u8 dComIfGp_getRStatus() { return zm_ww_button_status(::dComIfGp_getRStatus()); }
 inline u8 dComIfGp_getAStatus() { return zm_ww_button_status(::dComIfGp_getAStatus()); }
 inline void dComIfGp_setDoStatus(u8 s) { ::dComIfGp_setDoStatus(zm_tp_button_status(s), 0); }
-inline void dComIfGp_setRStatus(u8 s) { ::dComIfGp_setRStatus(zm_tp_button_status(s), 0); }
+// TP draws R's prompt only when emphasised (d_meter2: isRSetFlag(2)); TP Link's push-pull "Grab" always is
+// (setWallGrabStatus(BUTTON_STATUS_GRAB, BUTTON_STATUS_FLAG_EMPHASIS))
+inline void dComIfGp_setRStatus(u8 s) {
+    ::dComIfGp_setRStatus(zm_tp_button_status(s), s == dActStts_GRAB_e ? u8(::BUTTON_STATUS_FLAG_EMPHASIS) : u8(0));
+}
 inline void dComIfGp_setAStatus(u8 s) { ::dComIfGp_setAStatus(zm_tp_button_status(s), 0); }
 
 // ---- Player status: WW's own words; flags whose TP reaction differs stay out of TP's (sheets/player_status.json) ----

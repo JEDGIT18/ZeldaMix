@@ -10,6 +10,18 @@ import re
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mod", "ww", "tww")
 
 RULES = [
+    # TP's push/pull walls (turning switches, blocks; ww_sw_turn.inc): TP offers "Grab" within 51 of one even
+    # when he isn't walking into it; WW's front-wall check gave up without a wall hit
+    (r"    if \(!mAcch\.ChkWallHit\(\) && !checkModeFlg\(ModeFlg_HOOKSHOT \| ModeFlg_PUSHPULL\)\) \{",
+     r"    if (!mAcch.ChkWallHit() && !checkModeFlg(ModeFlg_HOOKSHOT | ModeFlg_PUSHPULL) && !zm_push_wall_near(this)) { // [zeldamix] TP push walls",
+     "push wall grab within reach"),
+    # TP's turning switches (ww_sw_turn.inc): WW's front-wall check takes the TOPMOST of its three wall lines
+    # that hits; at a TP turn-switch handle (a short block) that line can hit a sloped/top polygon as the
+    # handle wobbles while charging, and the push dropped (or no Grab showed). While pushing/pulling or at a
+    # TP push wall, a non-wall hit lets the lower lines look instead (TP's setFrontWallType checks from the lowest line up)
+    (r"(    for \(i = 2; i >= 0; i--\) \{\r?\n        start\.set\(current\.pos\.x, current\.pos\.y \+ mAcchCir\[i\]\.GetWallH\(\), current\.pos\.z\);\r?\n        end\.set\(start\.x \+ \(sin \* \(25\.0f \+ radius\)\), start\.y, start\.z \+ \(cos \* \(25\.0f \+ radius\)\)\);\r?\n        mLinkLinChk\.Set\(&start, &end, this\);\r?\n)        if \(dComIfG_Bgsp\(\)->LineCross\(&mLinkLinChk\)\) \{",
+     r"\1        if (dComIfG_Bgsp()->LineCross(&mLinkLinChk) && !((checkModeFlg(ModeFlg_PUSHPULL) || zm_push_wall_near(this)) && std::abs(dComIfG_Bgsp()->GetTriPla(mLinkLinChk)->GetNP()->y) > 0.05f)) { // [zeldamix] TP turn switches",
+     "push wall lines skip non-walls"),
     # TP's dKy_tevstr_c names the same fields differently (d_kankyo_tev_str.h).
     # WW's actor toon colours (lit K0, shade C0) tint his particles (grass, water, fan wind); TP lights
     # actors with GX lights and has none (its TevColor/TevKColor are TEV add registers, ~0, which drew
