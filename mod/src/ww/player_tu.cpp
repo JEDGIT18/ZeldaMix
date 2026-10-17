@@ -70,6 +70,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_lantern.inc"  // TP's Lantern (TP Link's state, WW handling)
 #include "ww/compat/ww_bottle.inc"  // TP's bottles (TP contents and rules, WW animations and look)
 #include "ww/compat/ww_bootswater.inc"  // TP's Iron Boots under water
+#include "ww/compat/ww_zoraswim.inc"  // TP's Zora Armor under water: dive, swim freely
 #include "ww/compat/ww_magne.inc"  // TP's Iron Boots on magnets
 #include "ww/compat/ww_sling.inc"  // TP's Slingshot (TP model and seed, WW bow moves)
 #include "ww/compat/ww_rod.inc"  // TP's Fishing Rod (TP rod actor and rules, WW poses)

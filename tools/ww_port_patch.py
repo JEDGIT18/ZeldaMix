@@ -37,6 +37,15 @@ RULES = [
      r"\1    zm_vjump_rise(this); // [zeldamix] the hop up to a ledge above WW's reach\n", "high ledge hop"),
     (r"if \((?:zm_vjump_hopping\(this\) \|\| )?!changeAutoJumpProc\(\)\) \{[^\r\n]*",
      "if (zm_no_auto_fall(this) || !changeAutoJumpProc()) { // [zeldamix] no fall mid-hop or mid-push", "no fall mid hop"),
+    # The Zora Armor under water (user 2026-10-17: swim freely like TP Link, TP's logic; ww_zoraswim.inc):
+    # under the surface TP's pitch / speed / buoyancy / surfacing instead of WW's buoyancy ...
+    (r"(BOOL daPy_lk_c::changeSwimUpProc\(\) \{\r?\n)(?!    if \(const int zr)",
+     r"\1    if (const int zr = zm_zora_swim_up(this); zr >= 0) return zr; // [zeldamix] TP's Zora Armor swim\n",
+     "zora swim under water"),
+    # ... and at the surface A = Dive
+    (r"(current\.pos\.y = mWaterY;\r?\n(?:        setSwimTail\(\);\r?\n)?    \}\r?\n\r?\n)(?!    if \(checkNoResetFlg0\(daPyFlg0_UNK100\)\) zm_zora_dive)(    if \(checkNextModeSwim\(\)\) \{)",
+     r"\1    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive\n\2",
+     "zora dive at the surface"),
     # TP's dKy_tevstr_c names the same fields differently (d_kankyo_tev_str.h).
     # WW's actor toon colours (lit K0, shade C0) tint his particles (grass, water, fan wind); TP lights
     # actors with GX lights and has none (its TevColor/TevKColor are TEV add registers, ~0, which drew

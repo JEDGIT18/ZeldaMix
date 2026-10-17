@@ -149,7 +149,12 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         a->offNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
     } else {
         a->offNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
-        a->onNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
+        // swimming under the surface (the Zora Armor, rising): TP's FLG0_SWIM_UP is off there
+        if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100)) {
+            a->offNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
+        } else {
+            a->onNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
+        }
     }
 }
 

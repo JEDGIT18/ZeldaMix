@@ -181,6 +181,7 @@ BOOL daPy_lk_c::changeSwimProc() {
 
 /* 8013D1B0-8013D2AC       .text changeSwimUpProc__9daPy_lk_cFv */
 BOOL daPy_lk_c::changeSwimUpProc() {
+    if (const int zr = zm_zora_swim_up(this); zr >= 0) return zr; // [zeldamix] TP's Zora Armor swim
     if (speed.y < m_HIO->mSwim.m.field_0x68) {
         speed.y += m_HIO->mSwim.m.field_0x64;
         if (speed.y > m_HIO->mSwim.m.field_0x68) {
@@ -458,6 +459,7 @@ BOOL daPy_lk_c::procSwimWait() {
         current.pos.y = mWaterY;
     }
 
+    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive
     if (checkNextModeSwim()) {
         return TRUE;
     }
@@ -597,6 +599,7 @@ BOOL daPy_lk_c::procSwimMove() {
         setSwimTail();
     }
 
+    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive
     if (checkNextModeSwim()) {
         return TRUE;
     }
