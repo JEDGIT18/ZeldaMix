@@ -4707,13 +4707,13 @@ void daPy_lk_c::setFrontWallType() {
             }
         }
     }
-    start.set(current.pos.x, current.pos.y + (0.1f + m_HIO->mWallCatch.m.field_0x18), current.pos.z);
+    start.set(current.pos.x, current.pos.y + (0.1f + zm_ledge_max(this)), current.pos.z);
     end.set(start.x + (sin * (50.0f + radius)), start.y, start.z + (cos * (50.0f + radius)));
     mLinkLinChk.Set(&start, &end, this);
     BOOL cVar8 = dComIfG_Bgsp()->LineCross(&mLinkLinChk);
     if (!cVar8) {
         mRoofChk.SetPos(current.pos);
-        if ((dComIfG_Bgsp()->RoofChk(&mRoofChk) - current.pos.y) > 10.0f + m_HIO->mWallCatch.m.field_0x18) {
+        if ((dComIfG_Bgsp()->RoofChk(&mRoofChk) - current.pos.y) > 10.0f + zm_ledge_max(this)) {
             cVar8 = FALSE;
         } else {
             cVar8 = TRUE;
@@ -4737,7 +4737,7 @@ void daPy_lk_c::setFrontWallType() {
     }
     start.set(
         m3724.x - 15.0f * wall_plane->GetNP()->x,
-        current.pos.y + (m_HIO->mWallCatch.m.field_0x18 + 0.1f),
+        current.pos.y + (zm_ledge_max(this) + 0.1f),
         m3724.z - 15.0f * wall_plane->GetNP()->z
     );
     mGndChk.SetPos(&start);
@@ -4765,7 +4765,7 @@ void daPy_lk_c::setFrontWallType() {
         if (((ground_y - mAcch.GetGroundH()) > 125.0f) && (mCurProc != daPyProc_HOOKSHOT_FLY_e || fVar3 < 100.0f)) {
             mFrontWallType = 7;
         }
-    } else if (fVar3 >= 0.1f + m_HIO->mWallCatch.m.field_0x18) {
+    } else if (fVar3 >= 0.1f + zm_ledge_max(this)) {
         // TODO?
     } else if (!checkGrabAnime() || !(fVar3 >= 0.1f + m_HIO->mWallCatch.m.field_0xC)) {
         if (fVar3 < 27.09f) {
@@ -7466,6 +7466,7 @@ BOOL daPy_lk_c::procVerticalJump_init() {
     }
     mNormalSpeed = 0.0f;
     speed.y = 0.0f;
+    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach
     return true;
 }
 
@@ -7473,6 +7474,7 @@ BOOL daPy_lk_c::procVerticalJump_init() {
 BOOL daPy_lk_c::procVerticalJump() {
     int iVar1;
 
+    zm_vjump_rise(this); // [zeldamix] the hop up to a ledge above WW's reach
     cLib_addCalcAngleS(&shape_angle.y, mProcVar2.m34D4, 2, 0x1000, 0x400);
     current.angle.y = shape_angle.y;
     if (mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {
@@ -11358,7 +11360,7 @@ BOOL daPy_lk_c::execute() {
         if (!changeDemoProc() && !changeDeadProc() &&
             mCurProc != daPyProc_DEMO_LAVA_DAMAGE_e && mCurProc != daPyProc_DEMO_FREEZE_DAMAGE_e
         ) {
-            if (!changeAutoJumpProc()) {
+            if (zm_no_auto_fall(this) || !changeAutoJumpProc()) { // [zeldamix] no fall mid-hop or mid-push
                 changeSwimProc();
             }
         }

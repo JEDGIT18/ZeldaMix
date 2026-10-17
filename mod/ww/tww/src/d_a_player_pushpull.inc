@@ -70,9 +70,9 @@ BOOL daPy_lk_c::procPushPullWait_init(int param_0) {
     }
     if (param_0 != 0) {
         mProcVar2.mTargetAngle = m352C + 0x8000;
-        m370C.x = m3724.x + 40.0f * cM_ssin(m352C);
+        m370C.x = m3724.x + 50.0f * cM_ssin(m352C); // [zeldamix] TP's 50
         m370C.y = current.pos.y;
-        m370C.z = m3724.z + 40.0f * cM_scos(m352C);
+        m370C.z = m3724.z + 50.0f * cM_scos(m352C); // [zeldamix] TP's 50
     }
     dComIfGp_setPlayerStatus0(0, daPyStts0_UNK4000000_e);
     return true;

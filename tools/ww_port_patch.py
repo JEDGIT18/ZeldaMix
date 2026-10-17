@@ -22,6 +22,21 @@ RULES = [
     (r"(    for \(i = 2; i >= 0; i--\) \{\r?\n        start\.set\(current\.pos\.x, current\.pos\.y \+ mAcchCir\[i\]\.GetWallH\(\), current\.pos\.z\);\r?\n        end\.set\(start\.x \+ \(sin \* \(25\.0f \+ radius\)\), start\.y, start\.z \+ \(cos \* \(25\.0f \+ radius\)\)\);\r?\n        mLinkLinChk\.Set\(&start, &end, this\);\r?\n)        if \(dComIfG_Bgsp\(\)->LineCross\(&mLinkLinChk\)\) \{",
      r"\1        if (dComIfG_Bgsp()->LineCross(&mLinkLinChk) && !((checkModeFlg(ModeFlg_PUSHPULL) || zm_push_wall_near(this)) && std::abs(dComIfG_Bgsp()->GetTriPla(mLinkLinChk)->GetNP()->y) > 0.05f)) { // [zeldamix] TP turn switches",
      "push wall lines skip non-walls"),
+    # TP stands 50 from the block's face while pushing/pulling (procCoPushPullWaitInit); WW's 40 put him over
+    # the hole a pushed Kakariko grave leaves, and he dropped in and let go
+    (r"m370C\.(x|z) = m3724\.\1 \+ 40\.0f \* cM_s(sin|cos)\(m352C\);",
+     r"m370C.\1 = m3724.\1 + 50.0f * cM_s\2(m352C); // [zeldamix] TP's 50", "push stance distance TP"),
+    # Ledges: WW climbs up to 170, TP Link up to 250 (TP's levels need it). User 2026-10-17: WW's climbs up
+    # to 170, and 170-250 a hop and climb: WW's jump-and-hang (type 9) with a real hop for the extra height
+    # (ww_climb.inc). setFrontWallType looks up to zm_ledge_max (250 on foot) ...
+    (r"m_HIO->mWallCatch\.m\.field_0x18", "zm_ledge_max(this)", "ledges up to TP's 250"),
+    # ... and the vertical jump rises the rest before he catches the ledge
+    (r"(    mNormalSpeed = 0\.0f;\r?\n    speed\.y = 0\.0f;\r?\n)(    return true;\r?\n\}\r?\n\r?\n/\* 80116FEC-80117088)",
+     r"\1    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach\n\2", "high ledge hop init"),
+    (r"(BOOL daPy_lk_c::procVerticalJump\(\) \{\r?\n    int iVar1;\r?\n\r?\n)(?!    zm_vjump_rise)",
+     r"\1    zm_vjump_rise(this); // [zeldamix] the hop up to a ledge above WW's reach\n", "high ledge hop"),
+    (r"if \((?:zm_vjump_hopping\(this\) \|\| )?!changeAutoJumpProc\(\)\) \{[^\r\n]*",
+     "if (zm_no_auto_fall(this) || !changeAutoJumpProc()) { // [zeldamix] no fall mid-hop or mid-push", "no fall mid hop"),
     # TP's dKy_tevstr_c names the same fields differently (d_kankyo_tev_str.h).
     # WW's actor toon colours (lit K0, shade C0) tint his particles (grass, water, fan wind); TP lights
     # actors with GX lights and has none (its TevColor/TevKColor are TEV add registers, ~0, which drew

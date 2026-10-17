@@ -79,6 +79,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
 #include "ww/compat/ww_sw_turn.inc"  // TP's turning switches (push/pull keep)
 #include "ww/compat/ww_sw_pushblock.inc"  // TP's push blocks (lab spawn/trace)
+#include "ww/compat/ww_climb.inc"  // ledges above WW's reach: a hop and climb
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
