@@ -679,9 +679,22 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
     }
 }
 
+// Optional: rs9f's "Blue Tunic" for Wind Waker HD (https://gamebanana.com/mods/523301, CC BY-NC-ND 4.0,
+// texture change by rs9f) as WW Link's Zora Armor (user). Never bundled: the user's own download, a Cemu
+// graphic pack folder dropped into <mod data>/packs/ (its permanent_3d.pack holds a recoloured Link.bfres
+// linktexS3TC). Converted like his other textures into bti/linktex_zora.bti.
+fs::path blue_tunic_pack(const fs::path& out) {
+    return out.parent_path() / "packs" / "Blue Tunic" / "content" / "Common" / "Pack" / "permanent_3d.pack";
+}
+
+std::string blue_tunic_tag(const fs::path& out) {
+    return std::string("bluetunic=") + (fs::exists(blue_tunic_pack(out)) ? "1" : "0") + "\n";
+}
+
 void write_manifest(const fs::path& out, const std::string& gameDir) {
     Writer w;
-    const std::string text = "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) + "\nsource=" + gameDir + "\n";
+    const std::string text = "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) + "\nsource=" + gameDir + "\n" +
+                             blue_tunic_tag(out);
     w.str(text.c_str());
     write_file((out / "manifest.txt").string(), w.buf);
 }
@@ -692,7 +705,9 @@ bool cache_is_current(const std::string& outDir) {
     try {
         const Bytes b = read_file((fs::path(outDir) / "manifest.txt").string());
         const std::string s(b.begin(), b.end());
-        return s.find("version=" + std::to_string(kConverterVersion) + "\n") != std::string::npos;
+        // converted again when the Blue Tunic pack is added or removed
+        return s.find("version=" + std::to_string(kConverterVersion) + "\n") != std::string::npos &&
+               s.find(blue_tunic_tag(fs::path(outDir))) != std::string::npos;
     } catch (const std::exception&) {
         return false;
     }
@@ -728,6 +743,17 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
         for (const char* name : {"blur", "rock_mark", "linktexbci4"}) {
             try {
                 write_file((out / "bti" / (std::string(name) + ".bti")).string(), j3d::write_bti(to_gx_albedo(name, decode(src.link, name))));
+            } catch (const std::exception&) {
+            }
+        }
+        // WW Link's Zora Armor: the Blue Tunic pack's body texture, if the user has it (blue_tunic_pack)
+        std::error_code ec;
+        fs::remove(out / "bti" / "linktex_zora.bti", ec);
+        if (fs::exists(blue_tunic_pack(out))) {
+            try {
+                const bfres::File blue(pack_file(read_file(blue_tunic_pack(out).string()), "Link.szs", "Link.bfres"));
+                write_file((out / "bti" / "linktex_zora.bti").string(),
+                    j3d::write_bti(to_gx_albedo("linktexS3TC", decode(blue, "linktexS3TC"))));
             } catch (const std::exception&) {
             }
         }
