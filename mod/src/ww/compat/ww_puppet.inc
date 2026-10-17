@@ -159,16 +159,43 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
         pos.x = tr[0][3];
         pos.z = tr[2][3];
     }
-    const s16 yaw = tp->shape_angle.y;
+    s16 yaw = tp->shape_angle.y;
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;
     b->speedF = 0.0f;
     b->mNormalSpeed = (tpSpeed >= 0.0f) ? tpSpeed : 0.0f;  // (capped in the proc)
+    // the item-get holdup turns him to the camera (WW dProcGetItem: frames 10-17 of itemget take his
+    // facing from where he stood to the camera's angle, then he holds it; TP's camera frames his front)
+    static s16 s_getFrom = 0, s_getDelta = 0;
+    static bool s_getOn = false;
+    if (s_puppetAnm == daPy_lk_c::ANM_ITEMGET && s_tp.proc == ::daAlink_c::PROC_GET_ITEM) {
+        const f32 f = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame();
+        if (!s_getOn || f < 10.0f) {
+            s_getOn = true;
+            s_getFrom = tp->shape_angle.y;
+            camera_class* cam = (camera_class*)::dComIfGp_getCamera(0);
+            s_getDelta = cam != NULL ? s16(tp->shape_angle.y - ::fopCamM_GetAngleY(cam)) : s16(0);
+        }
+        s16 turn;
+        if (f < 10.0f) {
+            turn = 0;
+        } else if (f <= 17.0f) {
+            const f32 t = (f - 10.0f) / 7.0f;
+            turn = s_getDelta > 0x4000 ? s16(f32(0x10000 - s_getDelta) * t) : s16(-f32(s_getDelta) * t);
+        } else {
+            turn = s_getDelta > 0x4000 ? s16(0x10000 - s_getDelta) : s16(-s_getDelta);
+        }
+        yaw = s16(s_getFrom + turn);
+    } else {
+        s_getOn = false;
+    }
+    b->shape_angle.y = b->current.angle.y = yaw;
     zm_puppet_rates(b);
     b->execute();
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
+
     s_puppetYaw = yaw;
 }
 
