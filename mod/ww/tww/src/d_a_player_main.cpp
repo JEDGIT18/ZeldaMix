@@ -4147,6 +4147,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             setDoStatusBasic();
         } else {
             setDoStatus();
+            if (zm_swchain_check(this)) return true; // [zeldamix] TP's chain switches: R takes the chain
             if (spActionTrigger() && dComIfGp_getRStatus() == dActStts_GRAB_e) {
                 return procPushPullWait_init(1);
             }

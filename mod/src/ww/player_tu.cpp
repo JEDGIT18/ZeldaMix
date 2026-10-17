@@ -17,6 +17,7 @@
 #include "d/actor/d_a_cstatue.h"  // its statues
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
 #include "d/actor/d_a_tbox.h"  // the chest he opens (ww_puppet.inc)
+#include "d/actor/d_a_obj_swchain.h"  // TP's chain switches (ww_sw_swchain.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -46,6 +47,7 @@ int zm_bomb_num(int btn);   // ww_bomb.inc
 void zm_bomb_use(int btn);  // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
+bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
@@ -70,6 +72,7 @@ void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #include "ww/compat/ww_sand.inc"  // TP's quicksand
 #include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
 #include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
+#include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors

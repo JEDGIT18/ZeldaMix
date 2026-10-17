@@ -651,6 +651,16 @@ RULES = [
     (r"checkNoUpperAnime\(\) && \(mEquipItem != daPyItem_NONE_e \|\| zm_lantern_in_hand\(this\) /\* \[zeldamix\] TP's Lantern \*/\)",
      "(checkNoUpperAnime() || zm_rod_out()) && (mEquipItem != daPyItem_NONE_e || zm_tp_item_in_hand(this) /* [zeldamix] TP's Lantern, rod */)",
      "rod put away status"),
+    # TP's chain switches (Obj_SwChain): R grabs a chain's end, his own hold proc does TP Link's part
+    # (ww_sw_swchain.inc)
+    (r"(        daPyProc_ZM_PUPPET_e = 0xED, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_CHAIN_e)",
+     r"\1\2        daPyProc_ZM_CHAIN_e = 0xEE, // [zeldamix] TP chain switch hold\2", "chain hold id"),
+    (r"(    /\* 0xED \*/ \{&daPy_lk_c::procZmPuppet,[^\r\n]*)(\r?\n)(?!\s+/\* 0xEE)",
+     r"\1\2    /* 0xEE */ {&daPy_lk_c::procZmChain,              ModeFlg_00000400}, // [zeldamix] TP chain switch hold\2", "chain hold entry"),
+    (r"(    BOOL procZmPuppet\(\);)(\r?\n)(?!\s+BOOL procZmChain_init)",
+     r"\1\2    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (ww_sw_swchain.inc)\2    BOOL procZmChain();\2", "chain hold decls"),
+    (r"(            setDoStatus\(\);)(\r?\n)(?!\s+if \(zm_swchain_check)",
+     r"\1\2            if (zm_swchain_check(this)) return true; // [zeldamix] TP's chain switches: R takes the chain\2", "chain grab"),
 ]
 
 
