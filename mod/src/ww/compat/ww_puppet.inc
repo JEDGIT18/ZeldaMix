@@ -265,12 +265,16 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
             static int zt = 0;
             if ((zt++ % 60) == 0) ::zm::dev("talk look: partner {:#x} {:.0f} deg up -> eyes {:.3f}", partner ? int(fopAcM_GetName(partner)) : -1, deg, up);
         }
+        // (eased in our own copy: WW's setNeckAngle zeroes the pupils every frame when it has no target,
+        // so easing the pupils themselves only ever got a step away from 0)
+        static f32 s_eyeUp = 0.0f;
+        cLib_addCalc(&s_eyeUp, up, 0.25f, 0.02f, 0.002f);
         if (b->m_tex_eye_scroll[0] && b->m_tex_eye_scroll[1]) {
             daPy_matAnm_c::onEyeMoveFlg();
             daPy_matAnm_c::setMorfFrame(0);
             for (int e = 0; e < 2; e++) {
-                cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetYP(), up, 0.3f, 0.04f, 0.005f);
-                cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetXP(), 0.0f, 0.3f, 0.05f, 0.005f);
+                b->m_tex_eye_scroll[e]->setNowOffsetY(s_eyeUp);
+                b->m_tex_eye_scroll[e]->setNowOffsetX(0.0f);
             }
         }
     } else if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) {
@@ -300,9 +304,11 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
             if (b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame() >= 11.0f && b->m_tex_eye_scroll[0] && b->m_tex_eye_scroll[1]) {
                 daPy_matAnm_c::onEyeMoveFlg();
                 daPy_matAnm_c::setMorfFrame(0);
+                static f32 s_getEye = 0.0f;
+                cLib_addCalc(&s_getEye, g_zmItemEyeUp, 0.5f, 0.08f, 0.02f);
                 for (int e = 0; e < 2; e++) {
-                    cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetYP(), g_zmItemEyeUp, 0.5f, 0.08f, 0.02f);
-                    cLib_addCalc(b->m_tex_eye_scroll[e]->getNowOffsetXP(), 0.0f, 0.5f, 0.1f, 0.03f);
+                    b->m_tex_eye_scroll[e]->setNowOffsetY(s_getEye);
+                    b->m_tex_eye_scroll[e]->setNowOffsetX(0.0f);
                 }
             }
         }
