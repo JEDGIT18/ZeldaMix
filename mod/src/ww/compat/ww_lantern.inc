@@ -56,6 +56,8 @@ void zm_lantern_dev_read() {
         } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {  // ww_ironball.inc
             f32* m = name[2] == 'G' ? g_zmIbGrip : g_zmIbHold;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
+        } else if (!std::strcmp(name, "ITEMGET")) {  // the gotten item over his hand (ww_puppet.inc)
+            g_zmItemGetUp = f32(std::atof(v));
         } else if (!std::strcmp(name, "CROD")) {  // the baton's tip (ww_crod.inc)
             std::sscanf(v, "%f,%f,%f", &g_zmCrodTip[0], &g_zmCrodTip[1], &g_zmCrodTip[2]);
         } else if (!std::strcmp(name, "SLINGSHOT")) {

@@ -3,6 +3,8 @@
 // is drawn in his place, following TP Link's position and facing and playing his own wait / walk / run
 // by how fast TP Link moves; at TP's knob doors his own door opening (WW dooropenalink / blink).
 
+f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
+
 namespace {
 s16 s_puppetYaw = 0;
 int s_puppetAnm = -1;  // his wait / walk / dash / door now
@@ -195,6 +197,20 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     b->execute();
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
+    // the item he gets: over his raised (left) hand - TP places it from TP Link's position and facing
+    // (d_a_demo_item set_pos), which still face the chest; TP's own fixed-position mode (arg flag 0x8,
+    // mOffsetPos) holds it where his hand is
+    if (s_tp.proc == ::daAlink_c::PROC_GET_ITEM) {
+        fopAc_ac_c* item = ::fopAcM_getItemEventPartner(tp);
+        if (item != NULL && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
+            ::daDitem_c* di = (::daDitem_c*)item;
+            MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+            cXyz at(hand[0][3], hand[1][3] + g_zmItemGetUp, hand[2][3]);
+            di->field_0x93d |= 0x8;
+            di->setOffsetPos(at);
+            di->current.pos = at;
+        }
+    }
 
     s_puppetYaw = yaw;
 }
