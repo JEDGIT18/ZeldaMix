@@ -178,7 +178,7 @@ void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
     a->mItemVar0.field_0x3018 = 3;
     a->field_0x3024 = 0;
     a->field_0x3026 = 0;
-    a->voiceStart(::Z2SE_AL_V_THROW_IB);
+    b->voiceStart(1);  // (user: his own voice - WW's heavy swing, as his hammer; TP: Z2SE_AL_V_THROW_IB)
     a->seStartOnlyReverb(::Z2SE_AL_IB_THROW);
     a->mAtSph.SetAtAtp(3);
     b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
@@ -217,7 +217,21 @@ BOOL daPy_lk_c::procZmIronBall_init() {
     s_ibPreSwing = true;
     s_ibPitch = 0;
     a->mProcID = ::daAlink_c::PROC_IRON_BALL_SUBJECT;
-    a->setIronBallReadyAnime();  // TP: the wind-up, its voice, its hit sphere's power
+    // TP setIronBallReadyAnime without its TP Link voice (user: his own noises): the wind-up animation
+    // timing, the hit sphere's power
+    a->resetUpperAnime(::daAlink_c::UPPER_2, -1.0f);
+    a->setSingleAnime(::daAlink_c::ANM_IRONBALL_ATTACK, a->mpHIO->mItem.mIronBall.m.mPrepareAnmSpeed, 0.0f, 21,
+                      a->mpHIO->mItem.mIronBall.m.mPrepareInterpolation);
+    a->setUpperAnimeBaseSpeed(::dRes_ID_ALANM_BCK_IBTHROW_e, a->mpHIO->mItem.mIronBall.m.mPrepareAnmSpeed, -1.0f);
+    a->mNowAnmPackUpper[2].setRatio(0.0f);
+    a->mAtSph.OffAtSetBit();
+    a->mAtSph.ResetAtHit();
+    a->mAtSph.SetAtAtp(2);
+    a->field_0x301e = 10;
+    a->field_0x3020 = 0;
+    a->field_0x3494 = 5.0f;
+    a->mSearchBallScale = 0.0f;
+    voiceStart(0);  // his own effort voice for the wind-up (TP: Z2SE_AL_V_SWING_IB)
     zm_ib_pose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
     ::zm::dev("ironball: swinging");
     return TRUE;
