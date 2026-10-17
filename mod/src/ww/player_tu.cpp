@@ -16,6 +16,7 @@
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
+#include "d/actor/d_a_tbox.h"  // the chest he opens (ww_puppet.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.

@@ -5,7 +5,9 @@
 
 cXyz g_zmPuppetLook;            // what he looks at in TP's event (zm_puppet_look)
 bool g_zmPuppetLookOn = false;
-f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up: how far over his hand the item he gets floats (tuning)
+f32 g_zmItemGetUp = 20.0f;  // ITEMGET=up[,in]: the item he gets: over his hand, toward his head (tuning)
+f32 g_zmItemGetIn = 0.0f;
+f32 g_zmChestDist[2] = {70.0f, 90.0f};  // CHESTDIST=large,big: where he stands in front of a chest's centre (tuning)
 f32 g_zmItemEyeUp = 0.12f;  // EYEUP=offset: his pupils' texture offset up during the item get (tuning)
 
 namespace {
@@ -19,6 +21,8 @@ struct ZmPuppetTp {
     f32 frame = 0.0f;   // TP's animation frame and length
     f32 length = 1.0f;
     bool lockRattle = false;
+    int chestShape = 0;  // the chest he opens (daTbox_c: 0 small, 1 large, 2 big ornate)
+    fopAc_ac_c* chest = nullptr;
 };
 ZmPuppetTp s_tp;
 
@@ -58,13 +62,25 @@ bool zm_puppet_door(daPy_lk_c* b) {
 // False: not opening a chest.
 bool zm_puppet_chest(daPy_lk_c* b) {
     if (s_tp.proc != ::daAlink_c::PROC_OPEN_TREASURE) return false;
-    const int anm = s_tp.param0 == 1 ? daPy_lk_c::ANM_BOXOPENSHORTLINK : daPy_lk_c::ANM_BOXOPENLINK;
+    // small chests: WW's short opening; large and the big ornate one: WW's full lid lift (user)
+    const int anm = s_tp.chestShape == 0 ? daPy_lk_c::ANM_BOXOPENSHORTLINK : daPy_lk_c::ANM_BOXOPENLINK;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    if (s_tp.chestShape != 0) {
+        // large and big ornate chests as WWHD (user): WW's dProcOpenTreasure - boxopenlink at its own pace
+        // from where WW stands him (zm_puppet_frame), its root motion in the pose (m34C2 0), held at its end
+        b->m34C2 = 0;
+        if (anm != s_puppetAnm) {
+            b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 1.0f, 0.0f, -1, 3.0f);
+            s_puppetAnm = anm;
+            ::zm::dev("event: WW chest opening, WW timing (TP param {:#x}, chest shape {})", s_tp.param0, s_tp.chestShape);
+        }
+        return true;
+    }
     b->m34C2 = 1;
     if (anm != s_puppetAnm) {
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
         s_puppetAnm = anm;
-        ::zm::dev("event: WW chest opening (TP param {:#x})", s_tp.param0);
+        ::zm::dev("event: WW chest opening (TP param {:#x}, chest shape {})", s_tp.param0, s_tp.chestShape);
     }
     const f32 end = f32(fc.getEnd());
     f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
@@ -154,17 +170,28 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
     s_tp.length = anm != NULL ? f32(anm->getFrameMax()) : 1.0f;
     s_tp.lockRattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;  // (TP: after the push, the rattle)
+    if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
+        fopAc_ac_c* box = ::fopAcM_getEventPartner(tp);
+        s_tp.chest = (box != NULL && fopAcM_GetName(box) == ::fpcNm_TBOX_e) ? box : nullptr;
+        s_tp.chestShape = s_tp.chest != nullptr ? ((::daTbox_c*)box)->getShapeType() : 0;
+    }
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) b->procZmPuppet_init();
     cXyz pos = tp->current.pos;
     // through a door: TP Link's body (root joint), which moves smoothly - TP moves its position after
     // the body in steps (up to ~35 at a time); his root sits on his position there (root mode 1)
-    if ((s_tp.proc == ::daAlink_c::PROC_DOOR_OPEN && s_tp.param0 != 4 && s_tp.param0 != 5) ||
-        s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
+    s16 yaw = tp->shape_angle.y;
+    if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE && s_tp.chestShape != 0 && s_tp.chest != nullptr) {
+        // WW dProcOpenTreasure: facing the chest, dist in front of its centre (CHESTDIST tuning: large, big)
+        yaw = s16(s_tp.chest->shape_angle.y + 0x8000);
+        const f32 d = s_tp.chestShape == 2 ? g_zmChestDist[1] : g_zmChestDist[0];
+        pos.x = s_tp.chest->current.pos.x - d * cM_ssin(yaw);
+        pos.z = s_tp.chest->current.pos.z - d * cM_scos(yaw);
+    } else if ((s_tp.proc == ::daAlink_c::PROC_DOOR_OPEN && s_tp.param0 != 4 && s_tp.param0 != 5) ||
+               s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
         MtxP tr = tp->mpLinkModel->getAnmMtx(0);
         pos.x = tr[0][3];
         pos.z = tr[2][3];
     }
-    s16 yaw = tp->shape_angle.y;
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;
@@ -200,6 +227,20 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     b->execute();
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
+    if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE && s_tp.chest) {  // CHESTPROBE dev
+        static int zt = 0;
+        if ((zt++ % 8) == 0) {
+            MtxP r = b->mpCLModel->getAnmMtx(0);
+            const fopAc_ac_c* c = s_tp.chest;
+            const f32 dx = r[0][3] - c->current.pos.x, dz = r[2][3] - c->current.pos.z;
+            const s16 cy = c->shape_angle.y;
+            // chest-local: side (its +x), front (its +z)
+            const f32 side = dx * cM_scos(cy) - dz * cM_ssin(cy), front = dx * cM_ssin(cy) + dz * cM_scos(cy);
+            ::zm::dev("CHESTPROBE frame {:.0f} root side {:.1f} front {:.1f} | pos side {:.1f} front {:.1f} | tp pos side {:.1f}", b->mFrameCtrlUnder[0].getFrame(), side, front,
+                (pos.x - c->current.pos.x) * cM_scos(cy) - (pos.z - c->current.pos.z) * cM_ssin(cy), (pos.x - c->current.pos.x) * cM_ssin(cy) + (pos.z - c->current.pos.z) * cM_scos(cy),
+                (tp->current.pos.x - c->current.pos.x) * cM_scos(cy) - (tp->current.pos.z - c->current.pos.z) * cM_ssin(cy));
+        }
+    }
     // the item he gets: over his raised (left) hand - TP places it from TP Link's position and facing
     // (d_a_demo_item set_pos), which still face the chest; TP's own fixed-position mode (arg flag 0x8,
     // mOffsetPos) holds it where his hand is
@@ -208,7 +249,10 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
         if (item != NULL && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
             ::daDitem_c* di = (::daDitem_c*)item;
             MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
-            cXyz at(hand[0][3], hand[1][3] + g_zmItemGetUp, hand[2][3]);
+            // (WWHD: beside his raised hand, level with it, toward his head - his right of the left hand)
+            const s16 fy = b->shape_angle.y;
+            const f32 inX = -cM_scos(fy) * g_zmItemGetIn, inZ = cM_ssin(fy) * g_zmItemGetIn;
+            cXyz at(hand[0][3] + inX, hand[1][3] + g_zmItemGetUp, hand[2][3] + inZ);
             di->field_0x93d |= 0x8;
             di->setOffsetPos(at);
             di->current.pos = at;

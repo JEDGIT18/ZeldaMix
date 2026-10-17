@@ -1321,30 +1321,41 @@ bool ww_body_execute(daAlink_c* alink) {
         static fpc_ProcID s_near = fpcM_ERROR_PROCESS_ID_e;
         if (const char* nv = std::getenv("ZM_DEV_NEAR"); nv && s_near == fpcM_ERROR_PROCESS_ID_e && s_frames > 40) {
             s_near = g_owner;
-            struct Find { s16 name; cXyz from; fopAc_ac_c* best; f32 bestD; } find{s16(std::strtol(nv, nullptr, 0)), g_body->current.pos, nullptr, 1e30f};
+            // ZM_DEV_NEAR=profile[,dist[,skip]]: skip = how many nearer ones of that profile to pass over
+            struct Find { s16 name; cXyz from; fopAc_ac_c* list[16]; f32 d[16]; int n; } find{s16(std::strtol(nv, nullptr, 0)), g_body->current.pos, {}, {}, 0};
             f32 dist = 120.0f;
-            if (const char* c = std::strchr(nv, ',')) dist = f32(std::atof(c + 1));
+            int skip = 0;
+            if (const char* c = std::strchr(nv, ',')) {
+                dist = f32(std::atof(c + 1));
+                if (const char* c2 = std::strchr(c + 1, ',')) skip = std::atoi(c2 + 1);
+            }
             ::fopAcIt_Judge([](void* ac, void* data) -> void* {
                 Find* f = (Find*)data;
                 fopAc_ac_c* a = (fopAc_ac_c*)ac;
-                if (fopAcM_GetName(a) == f->name) {
-                    const f32 d = a->current.pos.abs2(f->from);
-                    if (d < f->bestD) { f->bestD = d; f->best = a; }
+                if (fopAcM_GetName(a) == f->name && f->n < 16) {
+                    f->list[f->n] = a;
+                    f->d[f->n++] = a->current.pos.abs2(f->from);
                 }
                 return nullptr;
             }, &find);
-            if (find.best != nullptr) {
-                const s16 ang = find.best->shape_angle.y;
-                cXyz p(find.best->current.pos.x + dist * cM_ssin(ang), find.best->current.pos.y + 20.0f,
-                       find.best->current.pos.z + dist * cM_scos(ang));
+            for (int i = 0; i < find.n; i++)  // nearest first
+                for (int j = i + 1; j < find.n; j++)
+                    if (find.d[j] < find.d[i]) { std::swap(find.d[i], find.d[j]); std::swap(find.list[i], find.list[j]); }
+            struct { fopAc_ac_c* best; } pick{skip < find.n ? find.list[skip] : nullptr};
+            struct { s16 name; fopAc_ac_c* best; } find2{find.name, pick.best};
+            auto& findOut = find2;
+            if (findOut.best != nullptr) {
+                const s16 ang = findOut.best->shape_angle.y;
+                cXyz p(findOut.best->current.pos.x + dist * cM_ssin(ang), findOut.best->current.pos.y + 20.0f,
+                       findOut.best->current.pos.z + dist * cM_scos(ang));
                 g_body->current.pos = g_body->old.pos = p;
                 alink->current.pos = alink->old.pos = p;
                 g_body->mAcch.m_gnd.ClearPi();
                 g_body->mAcch.ClrGroundHit();
                 g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
                 g_body->shape_angle.y = g_body->current.angle.y = s16(ang + 0x8000);
-                ::zm::dev("lab: put in front of profile {:#x} at ({:.0f}, {:.0f}, {:.0f}) facing {:#x}", int(find.name), find.best->current.pos.x,
-                    find.best->current.pos.y, find.best->current.pos.z, u16(ang));
+                ::zm::dev("lab: put in front of profile {:#x} at ({:.0f}, {:.0f}, {:.0f}) facing {:#x}", int(find.name), findOut.best->current.pos.x,
+                    findOut.best->current.pos.y, findOut.best->current.pos.z, u16(ang));
             } else {
                 ::zm::dev("lab: no actor of profile {:#x}", int(find.name));
             }
