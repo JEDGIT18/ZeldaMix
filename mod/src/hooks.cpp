@@ -14,6 +14,7 @@
 #include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/d_meter2_info.h"
 #include "d/d_bg_w.h"
 #include "d/d_bg_w_kcol.h"
 #include "d/d_com_inf_game.h"
@@ -282,6 +283,14 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                 link->current.pos = link->old.pos = p;
                 if (yaw >= 0.0f) link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
                 ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+            }
+            // dev: ZM_DEV_CLOTHES=zora|magic|kokiri, as the collection menu changes them (d_menu_collect changeClothe)
+            if (const char* c = std::getenv("ZM_DEV_CLOTHES")) {
+                const u8 item = std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
+                              : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e) : u8(::dItemNo_WEAR_KOKIRI_e);
+                ::dMeter2Info_setCloth(item, false);
+                link->setClothesChange(0);
+                ::zm::dev("lab: TP Link wears {} ({:#x})", c, item);
             }
         }
     }
