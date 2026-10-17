@@ -937,6 +937,13 @@ void ww_lab_setup(daAlink_c* alink) {
             const f32 ahead = k == 2 ? 480.0f : 250.0f;
             cXyz pos(alink->current.pos.x + ahead * cM_ssin(yaw) + side * cM_scos(yaw), alink->current.pos.y,
                      alink->current.pos.z + ahead * cM_scos(yaw) - side * cM_ssin(yaw));
+            {  // on the ground there (TP's chests don't fall; the ranch slopes)
+                dBgS_ObjGndChk gc;
+                cXyz from(pos.x, pos.y + 300.0f, pos.z);
+                gc.SetPos(&from);
+                const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
+                if (gy > -G_CM3D_F_INF) pos.y = gy;
+            }
             const u8 item = k == 0 ? u8(::dItemNo_RED_RUPEE_e) : (k == 1 ? u8(::dItemNo_KAKERA_HEART_e) : u8(::dItemNo_UTAWA_HEART_e));
             csXyz ang(0x000F, s16(yaw + 0x8000), s16(item << 8));
             const u32 param = 0xFF000000u | (u32(k) << 20) | (u32(61 + k) << 6);  // (chest nos 61-63: 6 bits)
