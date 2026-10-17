@@ -28,6 +28,7 @@ inline constexpr CutTypesRow kCut_types_cut_roll{"cut_roll", ::ww::daPy_lk_c::da
 inline constexpr CutTypesRow kCut_types_cut_reverse{"cut_reverse", ::ww::daPy_lk_c::daPyProc_CUT_REVERSE_e, ::daPy_py_c::CUT_TYPE_JUMP, "jattack", "built"};
 inline constexpr CutTypesRow kCut_types_jump_cut{"jump_cut", ::ww::daPy_lk_c::daPyProc_JUMP_CUT_e, ::daPy_py_c::CUT_TYPE_JUMP, "jattack", "built"};
 inline constexpr CutTypesRow kCut_types_jump_cut_land{"jump_cut_land", ::ww::daPy_lk_c::daPyProc_JUMP_CUT_LAND_e, ::daPy_py_c::CUT_TYPE_JUMP, "jattack", "built"};
-inline constexpr const CutTypesRow* kCut_typesAll[] = {&kCut_types_cut_a, &kCut_types_cut_f, &kCut_types_cut_r, &kCut_types_cut_l, &kCut_types_cut_ea, &kCut_types_cut_eb, &kCut_types_cut_ex_a, &kCut_types_cut_ex_b, &kCut_types_cut_ex_mj, &kCut_types_cut_kesa, &kCut_types_cut_turn, &kCut_types_cut_turn_move, &kCut_types_cut_roll, &kCut_types_cut_reverse, &kCut_types_jump_cut, &kCut_types_jump_cut_land};
+inline constexpr CutTypesRow kCut_types_zm_cut_down{"zm_cut_down", ::ww::daPy_lk_c::daPyProc_ZM_CUT_DOWN_e, ::daPy_py_c::CUT_TYPE_DOWN, "jattack,jattackland", "built"};
+inline constexpr const CutTypesRow* kCut_typesAll[] = {&kCut_types_cut_a, &kCut_types_cut_f, &kCut_types_cut_r, &kCut_types_cut_l, &kCut_types_cut_ea, &kCut_types_cut_eb, &kCut_types_cut_ex_a, &kCut_types_cut_ex_b, &kCut_types_cut_ex_mj, &kCut_types_cut_kesa, &kCut_types_cut_turn, &kCut_types_cut_turn_move, &kCut_types_cut_roll, &kCut_types_cut_reverse, &kCut_types_jump_cut, &kCut_types_jump_cut_land, &kCut_types_zm_cut_down};
 
 }  // namespace zm::sheets

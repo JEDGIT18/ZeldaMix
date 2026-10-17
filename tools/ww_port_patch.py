@@ -760,6 +760,23 @@ RULES = [
      r"void zm_hook_bg_carry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)\n\n\1", "hook bg carry decl"),
     (r"(            if \(dComIfG_Bgsp\(\)->ChkPolyHSStick\(mLinChk\)\) \{\r?\n)(?!\s+zm_hook_bg_carry)",
      r"\1                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried\n", "hook bg carry"),
+    # TP's Ending Blow (ww_swordskill.inc): TP's "Finish" on A over a downed locked-on enemy (decideCommonDoStatus)
+    # and its own proc (TP procCutDown rules, WW jump-attack poses)
+    (r"(        daPyProc_ZM_FREEZE_e = 0xEF, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_CUT_DOWN_e)",
+     r"\1\2        daPyProc_ZM_CUT_DOWN_e = 0xF0, // [zeldamix] TP's Ending Blow\2", "cut down id"),
+    (r"(    /\* 0xEF \*/ \{&daPy_lk_c::procZmFreeze,[^\r\n]*)(\r?\n)(?!\s+/\* 0xF0)",
+     r"\1\2    /* 0xF0 */ {&daPy_lk_c::procZmCutDown,            ModeFlg_MIDAIR | ModeFlg_00000400 | ModeFlg_08000000}, // [zeldamix] TP's Ending Blow\2", "cut down entry"),
+    (r"(    BOOL procZmFreeze\(\);)(\r?\n)(?!\s+BOOL procZmCutDown_init)",
+     r"\1\2    BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ww_swordskill.inc)\2    BOOL procZmCutDown();\2", "cut down decls"),
+    (r"(        if \(zm_crod_do_status\(this\)\) return;[^\r\n]*)(\r?\n)(?!\s+if \(zm_cut_down_do_status)",
+     r"\1\2        if (zm_cut_down_do_status(this)) return; // [zeldamix] TP's Ending Blow: Finish on A\2", "cut down prompt"),
+    (r"(            if \(doTrigger\(\)\) \{)(\r?\n)(?=                if \(dComIfGp_getDoStatus\(\) == dActStts_ba_sake__dupe_31\))",
+     r"\1\2                if (zm_cut_down_trigger(this)) return true; // [zeldamix] TP's Ending Blow\2", "cut down trigger"),
+    # TP's spin reach (ww_swordskill.inc): his spin also carries TP Link's spin sphere (50 up, radius 130 -> 260)
+    (r"(        dComIfG_Ccsp\(\)->SetMass\(&mAtCyl, 1\);)(\r?\n)(?!\s+zm_spin_sphere\(this\))",
+     r"\1\2        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2", "spin sphere"),
+    (r"(        mAtCyl\.OffAtSetBit\(\);)(\r?\n)(?=        offNoResetFlg0\(daPyFlg0_CUT_AT_FLG\);)",
+     r"\1\2        zm_spin_sphere_off(); // [zeldamix] TP's spin reach\2", "spin sphere off"),
 ]
 
 

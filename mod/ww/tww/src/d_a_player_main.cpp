@@ -2183,6 +2183,7 @@ void daPy_lk_c::setDoStatusBasic() {
     if (dComIfGp_getDoStatus() == dActStts_BLANK_e) {
         if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain
         if (zm_crod_do_status(this)) return; // [zeldamix] TP's Dominion Rod
+        if (zm_cut_down_do_status(this)) return; // [zeldamix] TP's Ending Blow: Finish on A
         int direction = getDirectionFromShapeAngle();
         if (checkHeavyStateOn()) {
             fVar1 = m_HIO->mBasic.m.field_0x1C * m_HIO->mMove.m.field_0x80;
@@ -4156,6 +4157,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
                 return true;
             }
             if (doTrigger()) {
+                if (zm_cut_down_trigger(this)) return true; // [zeldamix] TP's Ending Blow
                 if (dComIfGp_getDoStatus() == dActStts_ba_sake__dupe_31) {
                     fopAcM_orderZHintEvent(this, dComIfGp_att_getZHint());
                     return true;
@@ -10058,6 +10060,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mAtCyl);
         dComIfG_Ccsp()->SetMass(&mAtCyl, 1);
+        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)
         int i;
         dCcD_Cps* pdVar21 = &mAtCps[0];
         for (i = 0; i < 3; i++, pdVar21++) {
@@ -10089,6 +10092,7 @@ void daPy_lk_c::setCollision() {
         }
         mAtCyl.ResetAtHit();
         mAtCyl.OffAtSetBit();
+        zm_spin_sphere_off(); // [zeldamix] TP's spin reach
         offNoResetFlg0(daPyFlg0_CUT_AT_FLG);
         m331C.remove();
         m332C.remove();

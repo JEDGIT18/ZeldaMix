@@ -18,6 +18,7 @@
     {"id": "cut_roll", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_ROLL_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturnb", "status": "built"},
     {"id": "cut_reverse", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_REVERSE_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
     {"id": "jump_cut", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
-    {"id": "jump_cut_land", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_LAND_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"}
+    {"id": "jump_cut_land", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_LAND_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
+    {"id": "zm_cut_down", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_ZM_CUT_DOWN_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_DOWN", "ww_anim": "jattack,jattackland", "status": "built"}
   ]
 }

@@ -650,6 +650,7 @@ public:
         daPyProc_ZM_PUPPET_e = 0xED, // [zeldamix] WW Link drawn in TP's events
         daPyProc_ZM_CHAIN_e = 0xEE, // [zeldamix] TP chain switch hold
         daPyProc_ZM_FREEZE_e = 0xEF, // [zeldamix] frozen (TP's freeze)
+        daPyProc_ZM_CUT_DOWN_e = 0xF0, // [zeldamix] TP's Ending Blow
     };
 
     enum daPy_ANM {
@@ -1711,6 +1712,8 @@ public:
     BOOL procZmChain();
     BOOL procZmFreeze_init(s16); // [zeldamix] frozen (ww_freezefire.inc)
     BOOL procZmFreeze();
+    BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ww_swordskill.inc)
+    BOOL procZmCutDown();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

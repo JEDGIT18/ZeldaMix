@@ -91,6 +91,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
+#include "ww/compat/ww_swordskill.inc"  // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
 #include "ww/compat/ww_sumo.inc"  // TP's sumo (TP wrestles, WW poses, optional sumo body)
 #include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events

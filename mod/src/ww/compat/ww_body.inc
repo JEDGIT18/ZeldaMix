@@ -1698,6 +1698,7 @@ bool ww_body_execute(daAlink_c* alink) {
             break;
         }
     }
+    alink->mComboCutCount = ww::zm_tp_cut_count(g_body, alink->mCutType);  // TP's swing count (ww_swordskill.inc)
     foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;
     if (ww::zm_magne_on()) {
