@@ -71,6 +71,7 @@ void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 #include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
 #include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
+#include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
 }  // namespace ww

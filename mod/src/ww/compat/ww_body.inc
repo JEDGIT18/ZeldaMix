@@ -763,6 +763,7 @@ void ww_lab_setup(daAlink_c* alink) {
         if (s_rupee >= 0 && r != s_rupee) ::zm::dev("lab: rupees {} -> {}", s_rupee, r);
         s_rupee = r;
     }
+    ww::ww_lab_swlight(alink, g_body);  // ZM_DEV_SWLIGHT / ZM_DEV_SWICE (ww_sw_swlight.inc)
     // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies without dying)
     static const bool s_noDeath = [] { const char* d = std::getenv("ZM_DEV_NODEATH"); return d && *d == '1'; }();
     if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
