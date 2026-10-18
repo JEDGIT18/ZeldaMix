@@ -358,12 +358,69 @@ void zm_gc_lab_gob() {
 }
 }  // namespace
 
+void* zm_gc_trace_gra(void* a, void*) {  // dev (ZM_DEV_CATCHTRACE): each trail Goron's throw camera
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(a);
+    if (fopAcM_GetName(ac) != fpcNm_OBJ_GRA_e) return nullptr;
+    daObj_GrA_c* g = static_cast<daObj_GrA_c*>(ac);
+    static const void* s_dumped[16] = {};  // (once each: where it looks for Link)
+    bool seen = false;
+    for (const void* d : s_dumped) seen = seen || d == g;
+    if (!seen && (g->getTagNo() == 0 || g->field_0x2032 != 0)) {
+        for (const void*& d : s_dumped) {
+            if (d == nullptr) { d = g; break; }
+        }
+        ::zm::dev("catch trace: Goron {} home ({:.0f}, {:.0f}, {:.0f}) first {} tag {} gra mode {} area ({:.0f}, {:.0f}, {:.0f}) r {:.0f} h {:.0f} srch {:.0f}",
+                  (const void*)g, g->home.pos.x, g->home.pos.y, g->home.pos.z, g->isFirstGra() ? 1 : 0, int(g->getTagNo()), int(g->mGraMode),
+                  g->mGraPos.x, g->mGraPos.y, g->mGraPos.z, g->mGraExtent, g->mGraHeight, g->getSrchLinkR());
+    }
+    if (g->getDemoMode() == 0 && dComIfGoat_GetThrow() != ac) return nullptr;
+    ::zm::dev("catch trace: Goron {} demo cam {} throw actor {} crazy {} at ({:.0f}, {:.0f}, {:.0f})", (const void*)g, int(g->getDemoMode()),
+              dComIfGoat_GetThrow() == ac ? "this" : "other", g->field_0x1ff0, g->current.pos.x, g->current.pos.y, g->current.pos.z);
+    return nullptr;
+}
+
+void* zm_gc_find_gra_demo(void* a, void*) {  // a trail Goron running its own camera (demo / throw camera)
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(a);
+    return fopAcM_GetName(ac) == fpcNm_OBJ_GRA_e && static_cast<daObj_GrA_c*>(ac)->getDemoMode() != 0 ? a : nullptr;
+}
+void* zm_gc_find_gra(void* a, void*) { return fopAcM_GetName(static_cast<fopAc_ac_c*>(a)) == fpcNm_OBJ_GRA_e ? a : nullptr; }
+
+// After a trail Goron's catch: the thrown Goron's graThrowDemo stopped TP's camera (Stop) and starts it
+// again only from rollEscape when it is still TP's goat-throw actor (dComIfGoat_GetThrow) - but another
+// trail Goron that sees Link (the one at -1769,-2713,20868 searches 5200 around it: Link stood near
+// 24900) takes that global over in its rollDemo, so the camera stayed stopped for good (user: "camera
+// is stuck"; TP Link the same at that spot; from where the first Goron's talk starts on the way up,
+// ~z 26200, TP's own pairing works). The camera is started again once no event runs and no trail
+// Goron runs a camera of its own, 1 s on.
+void zm_gc_camera_restart() {
+    dCamera_c* cam = dCam_getBody();
+    static int s_stopped = 0;
+    if (cam == nullptr || cam->mCurState != 3 || ::dComIfGp_event_runCheck() || fopAcIt_Judge(zm_gc_find_gra, nullptr) == nullptr ||
+        fopAcIt_Judge(zm_gc_find_gra_demo, nullptr) != nullptr) {
+        s_stopped = 0;
+        return;
+    }
+    if (++s_stopped < 30) return;
+    s_stopped = 0;
+    cam->Start();
+    ::zm::dev("goron catch: TP's camera left stopped after a Goron's throw camera - started again");
+}
+
 // hooks.cpp tp_handoff_reason: TP's catch procs run Link ("goroncatch"). Also the lab aid
 // ZM_DEV_GRABHOLD=1 (scripted tests, TP Link and WW Link alike): A held through TP's side move counts as
 // pressed when "Grab" comes up (TP needs the press while it shows).
 bool ww_goroncatch_tp_runs(daAlink_c* link) {
     if (link == nullptr) return false;
     zm_gc_lab_gob();
+    if (static int s_gt = 0; ww::zm_gc_trace() && (s_gt++ % 15) == 0) {
+        fopAcIt_Judge(zm_gc_trace_gra, nullptr);
+        if (dCamera_c* cam = dCam_getBody()) {
+            ::zm::dev("catch trace: camera state {} mode {} type {} eye ({:.0f}, {:.0f}, {:.0f}) centre ({:.0f}, {:.0f}, {:.0f}) throw actor {} Link at ({:.0f}, {:.0f}, {:.0f}) attn ({:.0f}, {:.0f}, {:.0f}) evt {}",
+                      cam->mCurState, cam->Mode(), cam->Type(), cam->mEye.x, cam->mEye.y, cam->mEye.z, cam->mCenter.x, cam->mCenter.y, cam->mCenter.z,
+                      (const void*)dComIfGoat_GetThrow(), link->current.pos.x, link->current.pos.y, link->current.pos.z, link->attention_info.position.x,
+                      link->attention_info.position.y, link->attention_info.position.z, ::dComIfGp_event_runCheck() ? 1 : 0);
+        }
+    }
     static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();  // (references)
     static const bool s_hold = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
     if (s_hold && link->mProcID == daAlink_c::PROC_GORON_MOVE && link->doButton()) link->mProcVar3.field_0x300e = 1;
@@ -413,7 +470,8 @@ bool ww_goroncatch_tp_runs(daAlink_c* link) {
         }
     }
     if (s_tpLab && link->mProcID == daAlink_c::PROC_WAIT) ww::zm_gc_lab_evbits();
-    if (s_tpLab) return false;
+    if (s_tpLab) return false;  // (TP Link references: TP's own camera as is)
+    zm_gc_camera_restart();
     if (ww::zm_gc_tp_proc(link->mProcID)) return true;
     // (TP's X in its side move: the boots go on in TP's procBootsEquip, back to the side move after)
     return ww::s_gcShown && link->mProcID == daAlink_c::PROC_BOOTS_EQUIP && (link->checkGoronSideMove() || link->checkGoatStopGame());

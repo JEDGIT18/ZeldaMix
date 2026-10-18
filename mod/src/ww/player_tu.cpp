@@ -22,6 +22,8 @@
 #include "d/actor/d_a_obj_yobikusa.h"  // TP's call grass (ww_whistle.inc)
 #include "d/actor/d_a_npc_tk.h"  // TP's hawk (ww_whistle.inc)
 #include "d/actor/d_a_e_gob.h"  // TP's Dangoro (ww_goroncatch.inc lab)
+#include "d/actor/d_a_obj_gra2.h"  // TP's trail Gorons (ww_goroncatch.inc)
+#include "d/d_com_inf_actor.h"  // (dComIfGoat_GetThrow)
 #include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
 #include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
 
