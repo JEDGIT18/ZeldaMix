@@ -40,6 +40,7 @@ void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
 bool ww_body_own_event();                 // his own event (bottle use)
 bool ww_body_out_of_air();                // TP's air meter ran out (Iron Boots under water)
 bool ww_whistle_tp_runs(daAlink_c* link);  // TP's call grass and hawk procs (ww_whistle.inc)
+bool ww_goroncatch_tp_runs(daAlink_c* link);  // TP's Goron / goat catch procs (ww_goroncatch.inc)
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_lab_setup(daAlink_c* alink);
@@ -150,6 +151,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (tp_board(link)) return "board";
     if (ww_whistle_tp_runs(link)) return "whistle";  // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
     if (tp_sumo(link)) return "sumo";
+    if (ww_goroncatch_tp_runs(link)) return "goroncatch";  // TP's Goron / goat catch: TP runs it, WW Link drawn (ww_goroncatch.inc)
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
     if (dComIfGs_getLife() == 0) return "dead";
@@ -324,7 +326,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
         if (float kx, ky; why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
-                                      std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0) && ::zm::dev_key_stick(&kx, &ky)) {  // (and the hawk aim, sumo, ice leaf)
+                                      std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0 ||
+                                      std::strcmp(why, "goroncatch") == 0) && ::zm::dev_key_stick(&kx, &ky)) {  // (and the hawk aim, sumo, ice leaf)
             interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
             pad.mMainStickPosX = kx;
             pad.mMainStickPosY = ky;
@@ -338,7 +341,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
         // and on TP's ice leaf (from the frame he gets on: ww_board.inc hands over then)
         if ((why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "whistle") == 0 ||
-                     std::strcmp(why, "sumo") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
+                     std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
             g_wwPuppet = ww_body_puppet(link);
         }
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)

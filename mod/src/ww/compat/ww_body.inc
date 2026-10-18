@@ -1794,6 +1794,7 @@ bool ww_body_puppet(daAlink_c* alink) {
     s_last = alink->current.pos;
     ww::zm_cannon_event_trace(alink);  // dev (ww_cannon.inc)
     ww::zm_hook_bg_carry_frame(g_body, true);
+    ww::zm_goroncatch_after(alink);  // thrown out of TP's Goron catch: his own knock-back (ww_goroncatch.inc)
     ww::zm_puppet_frame(g_body, alink, moved > 100.0f ? 0.0f : moved);  // (a warp is no walk)
     ww::zm_whistle_trace(g_body);  // (ww_whistle.inc)
     if (ww::zm_whistle_puppet_on()) {

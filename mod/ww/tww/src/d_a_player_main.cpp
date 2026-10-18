@@ -4150,6 +4150,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             setDoStatus();
             if (zm_swchain_check(this)) return true; // [zeldamix] TP's chain switches: R takes the chain
             if (zm_board_check(this)) return true; // [zeldamix] TP's ice leaf: A gets on
+            if (zm_goroncatch_check(this)) return true; // [zeldamix] TP's Goron / goat catch
             if (spActionTrigger() && dComIfGp_getRStatus() == dActStts_GRAB_e) {
                 return procPushPullWait_init(1);
             }

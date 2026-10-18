@@ -21,6 +21,7 @@
 #include "d/actor/d_a_obj_swchain.h"  // TP's chain switches (ww_sw_swchain.inc)
 #include "d/actor/d_a_obj_yobikusa.h"  // TP's call grass (ww_whistle.inc)
 #include "d/actor/d_a_npc_tk.h"  // TP's hawk (ww_whistle.inc)
+#include "d/actor/d_a_e_gob.h"  // TP's Dangoro (ww_goroncatch.inc lab)
 #include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
 #include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
 
@@ -54,6 +55,7 @@ bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
 bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
+bool zm_goroncatch_check(daPy_lk_c* link);  // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
 bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
@@ -98,6 +100,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_board.inc"  // TP's ice leaf snowboarding (TP rides, WW stance)
 #include "ww/compat/ww_sumo.inc"  // TP's sumo (TP wrestles, WW poses, optional sumo body)
 #include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
+#include "ww/compat/ww_goroncatch.inc"  // TP's Goron / goat catch (TP runs, WW poses)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage

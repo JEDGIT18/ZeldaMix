@@ -167,6 +167,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 
 BOOL daPy_lk_c::procZmPuppet() {
     if (!zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
+        !zm_puppet_goroncatch(this, s_tp.proc, s_puppetAnm) &&  // TP's Goron / goat catch (ww_goroncatch.inc)
         !zm_puppet_board(this, s_tp.proc, s_puppetAnm) &&  // TP's ice leaf (ww_board.inc)
         !zm_puppet_whistle(this, s_tp.proc, s_puppetAnm) &&  // TP's call grass and hawk (ww_whistle.inc)
         !zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
@@ -215,6 +216,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_monkey_place(b, tp, &pos, yaw);  // hung from TP's monkey chain (ww_sw_monkey.inc)
     zm_puppet_freezefire_place(b, tp, &pos);    // thrown up out of TP's lava (ww_freezefire.inc)
     zm_puppet_sumo_place(tp, &pos);             // TP's sumo moves TP Link's body (ww_sumo.inc)
+    zm_puppet_goroncatch_place(tp, &pos, &yaw);  // TP's catch and throw move and turn it (ww_goroncatch.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;
@@ -249,8 +251,10 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_rates(b);
     zm_puppet_carry(b, tp, false);  // a Sol TP Link holds for him: over his head (ww_grab.inc)
     zm_whistle_puppet_before(tp);  // TP's prompts kept through his frame (ww_whistle.inc)
+    zm_goroncatch_puppet_before(tp);  // (and TP's catch prompts: ww_goroncatch.inc)
     b->execute();
     zm_whistle_puppet_after(b);  // TP's reed in his hand (ww_whistle.inc)
+    zm_goroncatch_puppet_after();
     zm_puppet_carry(b, tp, true);
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
