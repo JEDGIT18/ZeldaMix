@@ -98,6 +98,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
+#include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage
 #include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"

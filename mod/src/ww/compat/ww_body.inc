@@ -1443,6 +1443,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_board_pre(g_body);        // back from TP's ice leaf (ww_board.inc)
     ww::zm_puppet_leave(g_body);     // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
     ww::zm_roll_jump_pre(g_body);    // TP's Goron launch (ww_cannon.inc)
+    ww::zm_throw_damage_pre(g_body);  // TP's throw damage (ww_throwdmg.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going
@@ -1892,7 +1893,7 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // TP's lighting from his tevStr, which his body's draw just set; mirror entry), first person too
 // (TP: no-draw flag = material/diff only)
 // His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link (hooks.cpp)
-bool ww_body_own_event() { return g_body && ww::zm_own_event(g_body); }
+bool ww_body_own_event() { return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body)); }
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
 void ww_lantern_draw(daAlink_c* link) {

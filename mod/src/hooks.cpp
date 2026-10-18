@@ -49,6 +49,7 @@ ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
 ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
+ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
 ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
 ModResult install_fanfare_hooks(ModError* error);    // ww/tp_fanfare.cpp
 void ww_fanfare_frame();                            // ww/tp_fanfare.cpp
@@ -414,6 +415,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_grab_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_launch_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_bomb_hooks(error); r != MOD_OK) return r;
