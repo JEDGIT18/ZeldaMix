@@ -228,14 +228,16 @@ bool zm_gc_is_goron(fopAc_ac_c* t) {
 }
 
 // TP's frames left before the thrown Goron's flight starts (trail Goron: crazy throw countdown 34 ->
-// flight at 0; Dangoro: glab mode 2, flight at its counter 32); not counting yet: the whole count
+// flight at 0; Dangoro: glab mode 2, flight at its counter 32); not counting yet: the whole count;
+// flying (trail Goron crazy jumping, Dangoro glab mode 3 on or out of glab): 0
 int zm_gc_release_left(fopAc_ac_c* t) {
     if (fopAcM_GetName(t) == ::fpcNm_OBJ_GRA_e) {
         const ::daObj_GrA_c* g = static_cast<const ::daObj_GrA_c*>(t);
-        return g->field_0x1ff0 == 3 ? int(g->field_0x1ff8) : 34;
+        return g->field_0x1ff0 == 3 ? int(g->field_0x1ff8) : (g->field_0x1ff0 >= 4 ? 0 : 34);
     }
     const ::e_gob_class* e = static_cast<const ::e_gob_class*>(t);
-    return (e->mAction == 8 && e->mMode == 2) ? 32 - int(e->mCounter) : 32;  // (8: ACTION_GLAB)
+    if (e->mAction != 8 || e->mMode >= 3) return 0;  // (8: ACTION_GLAB)
+    return e->mMode == 2 ? 32 - int(e->mCounter) : 32;
 }
 
 // How far the Goron sits over his hands (0: where TP holds it, 1: over his hands)
@@ -426,7 +428,7 @@ namespace zm {
 namespace {
 void* zm_gc_find_gob(void* a, void*) { return fopAcM_GetName(static_cast<fopAc_ac_c*>(a)) == fpcNm_E_GOB_e ? a : nullptr; }
 
-// lab: ZM_DEV_GOBBALL=1 - Dangoro (D_MN04B room 51) curls up and rolls at Link 3 s into each of his
+// lab: ZM_DEV_GOBBALL=1 - Dangoro (D_MN04B room 51) curls up and rolls at Link right as each of his
 // fights, as TP's strong hit does (damage: ACTION_BALL), so the catch can be tested without the sword fight
 void zm_gc_lab_gob() {
     static const bool s_on = std::getenv("ZM_DEV_GOBBALL") != nullptr;
@@ -437,7 +439,7 @@ void zm_gc_lab_gob() {
         s_wait = 0;
         return;
     }
-    if (++s_wait < 90) return;
+    if (++s_wait < 10) return;
     s_wait = 0;
     g->mAction = 5;  // ACTION_BALL
     g->mMode = 0;
@@ -507,9 +509,10 @@ void* zm_gc_trace_flight(void* a, void*) {  // dev: a thrown Goron's flight and 
         }
     } else if (fopAcM_GetName(ac) == fpcNm_E_GOB_e) {
         e_gob_class* e = static_cast<e_gob_class*>(ac);
-        if (e->mAction == 8) {
-            ::zm::dev("catch trace: Dangoro glab mode {} counter {} at ({:.0f}, {:.0f}, {:.0f})", int(e->mMode), int(e->mCounter), e->current.pos.x,
-                      e->current.pos.y, e->current.pos.z);
+        static int s_gt = 0;
+        if (e->mAction == 8 || (s_gt++ % 6) == 0) {
+            ::zm::dev("catch trace: Dangoro action {} mode {} counter {} demo {} at ({:.0f}, {:.0f}, {:.0f})", int(e->mAction), int(e->mMode),
+                      int(e->mCounter), int(e->mDemoCamMode), e->current.pos.x, e->current.pos.y, e->current.pos.z);
         }
     }
     return nullptr;
@@ -519,6 +522,12 @@ void* zm_gc_trace_flight(void* a, void*) {  // dev: a thrown Goron's flight and 
 void ww_goroncatch_dev() {
     static int s_t = 0;
     if (ww::zm_gc_trace() && (s_t++ % 1) == 0) fopAcIt_Judge(zm_gc_trace_flight, nullptr);
+    daAlink_c* link = daAlink_getAlinkActorClass();
+    if (ww::zm_gc_trace() && link != nullptr && link->mProcID == daAlink_c::PROC_GOAT_CATCH) {
+        ::zm::dev("catch trace: TP catch magne {} flg2000 {} ground {} poly magnet {} pos ({:.0f}, {:.0f}, {:.0f})", link->checkMagneBootsOn() ? 1 : 0,
+                  link->checkNoResetFlg0(daPy_py_c::FLG0_UNK_2000) ? 1 : 0, link->mLinkAcch.ChkGroundHit() ? 1 : 0,
+                  int(dComIfG_Bgsp().GetMagnetCode(link->mLinkAcch.m_gnd)), link->current.pos.x, link->current.pos.y, link->current.pos.z);
+    }
 }
 
 // hooks.cpp tp_handoff_reason: TP's catch procs run Link ("goroncatch"). Also the lab aid
@@ -540,7 +549,10 @@ bool ww_goroncatch_tp_runs(daAlink_c* link) {
     static const bool s_hold = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
     if (s_hold && link->mProcID == daAlink_c::PROC_GORON_MOVE && link->doButton()) link->mProcVar3.field_0x300e = 1;
     // (and TP's plain "Grab" - Dangoro, cows: TP keeps an A pressed on it while held, FLG0_UNK_10000000)
-    if (s_hold && link->doButton() && ::dComIfGp_getDoStatus() == ::BUTTON_STATUS_UNK_145) link->onNoResetFlg0(daPy_py_c::FLG0_UNK_10000000);
+    // (the game shows TP's "Grab" as GRAB 0x15 - this source's UNK_145 is 0x91: either)
+    if (s_hold && link->doButton() && (::dComIfGp_getDoStatus() == ::BUTTON_STATUS_UNK_145 || ::dComIfGp_getDoStatus() == ::BUTTON_STATUS_GRAB)) {
+        link->onNoResetFlg0(daPy_py_c::FLG0_UNK_10000000);
+    }
     // lab: ZM_DEV_BOOTSON=1 - TP Link starts in the Iron Boots (the trail Goron's talk comes first on load)
     static bool s_bootsOn = s_tpLab && std::getenv("ZM_DEV_BOOTSON") != nullptr;
     if (s_bootsOn && link->mProcID == daAlink_c::PROC_WAIT && !::dComIfGp_event_runCheck()) {

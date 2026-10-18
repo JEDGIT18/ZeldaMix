@@ -54,29 +54,22 @@ void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
     g->current.pos = held;
 }
 
-// Dangoro: its whole execute places and draws it (model matrices from its position): TP's place before,
-// moved after - its position and its model's matrices
+// Dangoro: only drawn over his hands - its execute's model matrices moved after it; its position stays
+// TP's (Goron Mines' tilting magnet arena tilts by where Dangoro is: moved over WW Link's head, near the
+// edge, it tipped TP Link off before the release - user: "Dangoro isn't falling in lava")
 int on_gob_execute(ModContext*, void* args, void* retval, void*) {
     e_gob_class* e = mods::arg<e_gob_class*>(args, 0);
-    if (s_heldBy == e) e->current.pos = s_tpPos;
     const int r = GobExecute::g_orig(e);
     cXyz held;
-    if (ww::zm_gc_hold(e, e->current.pos, &held)) {
+    if (ww::zm_gc_hold(e, e->current.pos, &held) && e->mpModelMorf != nullptr) {
         const cXyz d = held - e->current.pos;
-        s_tpPos = e->current.pos;
-        s_heldBy = e;
-        e->current.pos = held;
-        if (e->mpModelMorf != nullptr) {
-            J3DModel* m = e->mpModelMorf->getModel();
-            for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
-                MtxP j = m->getAnmMtx(i);
-                j[0][3] += d.x;
-                j[1][3] += d.y;
-                j[2][3] += d.z;
-            }
+        J3DModel* m = e->mpModelMorf->getModel();
+        for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
+            MtxP j = m->getAnmMtx(i);
+            j[0][3] += d.x;
+            j[1][3] += d.y;
+            j[2][3] += d.z;
         }
-    } else if (s_heldBy == e) {
-        s_heldBy = nullptr;
     }
     if (retval) *static_cast<int*>(retval) = r;
     return r;

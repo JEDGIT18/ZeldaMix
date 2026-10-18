@@ -61,6 +61,13 @@ void zm_magne_neck(daPy_lk_c* b) {
 // holds him (TP setItemAction: FLG0_MAGNE_BOOTS_ON, setMagneBootsMtx(ground, 1))
 void zm_magne_check(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    // drawn in TP Link's place (puppet: TP's own code runs Link, its own magnet too - Dangoro's catch):
+    // TP Link's magnet state and position are TP's (writing them made TP Link drift and drop the magnet)
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
+        s_zmMagne = false;
+        s_zmMagnePolySet = false;
+        return;
+    }
     if (a == NULL || s_zmMagne || !b->checkEquipHeavyBoots() || !b->mAcch.ChkGroundHit()) return;
     if (b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR) || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) return;
     if (!::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) || !::daTagMagne_c::checkMagnetCode(b->mAcch.m_gnd)) return;
@@ -69,6 +76,8 @@ void zm_magne_check(daPy_lk_c* b) {
     a->setMagneBootsMtx(&b->mAcch.m_gnd, 1);
     a->mZ2Link.setMagnetized(true);
     s_zmMagne = true;
+    s_zmMagnePoly.SetPolyInfo(b->mAcch.m_gnd);  // (a moving magnet - Dangoro's sinking, tilting arena - carries him from the first frame)
+    s_zmMagnePolySet = true;
     ::zm::dev("magnet: on at ({:.0f}, {:.0f}, {:.0f})", b->current.pos.x, b->current.pos.y, b->current.pos.z);
 }
 
@@ -76,7 +85,7 @@ void zm_magne_check(daPy_lk_c* b) {
 // kept off its walls; TRUE = done (no flat ground check)
 BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     if (b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) return TRUE;  // flying to a magnet: no ground check
-    if (!s_zmMagne) return FALSE;
+    if (!s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) return FALSE;  // (puppet: TP's magnet, zm_magne_check)
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return FALSE;
     if (!b->checkEquipHeavyBoots()) {
