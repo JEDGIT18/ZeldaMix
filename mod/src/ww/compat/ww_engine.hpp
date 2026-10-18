@@ -520,11 +520,13 @@ inline f32 zm_stick_y(u32 p) {
     float x, y;
     return ::zm::dev_key_stick(&x, &y) ? y : mDoCPd_c::getStickY(p);
 }
+inline s16 g_zmAimPitchSet = 0x7FFF;  // dev ZM_DEV_AIMAT (ww_cannon.inc): body pitch to aim at, 0x7FFF = none
 template <class P> inline BOOL zm_calc_subject_angle(P* p, s16* outX, s16* outY) {
     constexpr f32 kPitchMax = 70.0f, kRate = 0.04f, kYaw = 90.0f, kCurve = 1.0f;
     static f32 s_pitch = 0.0f;  // CalcSubjectAngle's m388: -1..1 of the pitch range
     static u32 s_lastFrame = 0;
     if (g_Counter.mCounter0 - s_lastFrame > 2) s_pitch = f32(p->mBodyAngle.x) / cM_deg2s(kPitchMax);  // aim starts
+    if (g_zmAimPitchSet != 0x7FFF) s_pitch = std::clamp(f32(g_zmAimPitchSet) / cM_deg2s(kPitchMax), -1.0f, 1.0f);
     s_lastFrame = g_Counter.mCounter0;
     auto clampStick = [](f32 v) { return v > 0.7f ? 1.0f : v < -0.7f ? -1.0f : v / 0.7f; };
     const f32 sx = clampStick(zm_stick_x(0)), sy = -clampStick(zm_stick_y(0));  // HD: stick up looks up

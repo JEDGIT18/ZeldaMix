@@ -33,7 +33,8 @@ void ww_lab_story() {
 
 void ww_lab_cannon(::daAlink_c* alink) {
     ww_lab_story();
-    // ZM_DEV_AIMAT=x,y,z: while he aims his hookshot it points there (Sky Cannon target tests)
+    // ZM_DEV_AIMAT=x,y,z: while he aims his hookshot it points there (Sky Cannon target: the hookshot
+    // surface inside its barrel, -102070,-17836,54055; aim from -102070,-18470,53391)
     if (static const char* s_aim = std::getenv("ZM_DEV_AIMAT"); s_aim) {
         cXyz t;
         daPy_lk_c* b = daPy_getPlayerLinkActorClass();
@@ -42,6 +43,9 @@ void ww_lab_cannon(::daAlink_c* alink) {
             const f32 up = d.y - 51.4f - 41.1f;  // (from about his eyes)
             b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
             b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
+            g_zmAimPitchSet = b->mBodyAngle.x;  // (zm_calc_subject_angle keeps its own pitch)
+        } else {
+            g_zmAimPitchSet = 0x7FFF;
         }
     }
     static const char* s_on = std::getenv("ZM_DEV_CANNON");
