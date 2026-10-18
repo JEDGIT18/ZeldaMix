@@ -794,6 +794,11 @@ RULES = [
      r"\1\2        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2", "spin sphere"),
     (r"(        mAtCyl\.OffAtSetBit\(\);)(\r?\n)(?=        offNoResetFlg0\(daPyFlg0_CUT_AT_FLG\);)",
      r"\1\2        zm_spin_sphere_off(); // [zeldamix] TP's spin reach\2", "spin sphere off"),
+    # Ledge catch off an edge (ww_ledge.inc): sliding off a TP slope he falls like TP Link, no catch (user 2026-10-18;
+    # WW caught the lip, climbed back onto the slope and slid again, forever)
+    (r"if \(pcVar4 != NULL && std::abs\(pcVar4->GetNP\(\)->y\) <= 0\.05f &&",
+     r"if (pcVar4 != NULL && zm_tp_hang_catch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)",
+     "no ledge catch from a slide"),
 ]
 
 

@@ -59,6 +59,7 @@ BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
+BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge catch from a slide (TP)
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
@@ -88,6 +89,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 #include "ww/compat/ww_sw_turn.inc"  // TP's turning switches (push/pull keep)
 #include "ww/compat/ww_sw_pushblock.inc"  // TP's push blocks (lab spawn/trace)
 #include "ww/compat/ww_climb.inc"  // ledges above WW's reach: a hop and climb
+#include "ww/compat/ww_ledge.inc"  // TP's ledge catch rule walking / sliding off an edge
 #include "ww/compat/ww_clothes.inc"  // his tunics for TP's armours (optional packs)
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)

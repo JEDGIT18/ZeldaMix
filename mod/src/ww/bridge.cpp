@@ -199,9 +199,9 @@ fopAc_ac_c* ww_player(int idx) {
 
 // TP's maps rely on TP Link's slide rule (daAlink_c::getSlidePolygon): ground marked slide (special
 // code 1), or steeper than TP's slide angle (50 degrees) unless marked no-slide (code 2); never on
-// ground code 8. Wind Waker only slides on code 1, so WW Link climbed TP's steep banks.
+// ground code 8 or special code 6. Wind Waker only slides on code 1, so WW Link climbed TP's steep banks.
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
-    if (groundCode == 8) return false;
+    if (groundCode == 8 || specialCode == 6) return false;
     if (specialCode == 1) return true;
     static const f32 s_slideCos = cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
     return specialCode != 2 && normalY < s_slideCos;

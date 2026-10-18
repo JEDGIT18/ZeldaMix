@@ -5353,7 +5353,7 @@ BOOL daPy_lk_c::changeAutoJumpProc() {
                         }
                         return procAutoJump_init();
                     }
-                    if (pcVar4 != NULL && std::abs(pcVar4->GetNP()->y) <= 0.05f &&
+                    if (pcVar4 != NULL && zm_tp_hang_catch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)
                         dComIfG_Bgsp()->GetWallCode(mLinkLinChk) != 2 && dVar11 < -125.0f &&
                         mWaterY - current.pos.y < -125.0f && current.pos.y - m35D4 > 125.0f)
                     {
