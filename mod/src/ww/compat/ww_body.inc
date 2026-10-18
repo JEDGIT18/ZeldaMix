@@ -1767,6 +1767,7 @@ bool ww_body_execute(daAlink_c* alink) {
     // TP's item-aim camera follows Link's aim angles (daAlink_c::getCameraAngleX/Y)
     alink->field_0x310a = g_body->mBodyAngle.x;
     alink->field_0x310c = g_body->shape_angle.y;
+    ww::zm_board_handoff(alink);  // his hop onto TP's ice leaf (ww_board.inc)
     const char* why = nullptr;
     if (ww_take_handoff_request(&why)) {
         mods::log::info("WW Link hands over to TP: {}", why ? why : "");

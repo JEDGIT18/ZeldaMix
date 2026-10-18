@@ -323,7 +323,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
         if (float kx, ky; why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
-                                      std::strcmp(why, "sumo") == 0) && ::zm::dev_key_stick(&kx, &ky)) {  // (and the hawk aim, sumo)
+                                      std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0) && ::zm::dev_key_stick(&kx, &ky)) {  // (and the hawk aim, sumo, ice leaf)
             interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
             pad.mMainStickPosX = kx;
             pad.mMainStickPosY = ky;
