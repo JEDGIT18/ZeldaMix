@@ -1442,6 +1442,7 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     ww::zm_board_pre(g_body);        // back from TP's ice leaf (ww_board.inc)
     ww::zm_puppet_leave(g_body);     // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
+    ww::zm_roll_jump_pre(g_body);    // TP's Goron launch (ww_cannon.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going

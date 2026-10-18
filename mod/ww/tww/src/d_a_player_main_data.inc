@@ -461,6 +461,8 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xEE */ {&daPy_lk_c::procZmChain,              ModeFlg_00000400}, // [zeldamix] TP chain switch hold
     /* 0xEF */ {&daPy_lk_c::procZmFreeze,             ModeFlg_DAMAGE | ModeFlg_00000400}, // [zeldamix] frozen (TP's freeze)
     /* 0xF0 */ {&daPy_lk_c::procZmCutDown,            ModeFlg_MIDAIR | ModeFlg_00000400 | ModeFlg_08000000}, // [zeldamix] TP's Ending Blow
+    /* 0xF1 */ {&daPy_lk_c::procZmRollJump,           ModeFlg_MIDAIR}, // [zeldamix] TP's Goron launch
+    /* 0xF2 */ {&daPy_lk_c::procZmGoronRide,          0}, // [zeldamix] TP's stone Goron ride
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

@@ -651,6 +651,8 @@ public:
         daPyProc_ZM_CHAIN_e = 0xEE, // [zeldamix] TP chain switch hold
         daPyProc_ZM_FREEZE_e = 0xEF, // [zeldamix] frozen (TP's freeze)
         daPyProc_ZM_CUT_DOWN_e = 0xF0, // [zeldamix] TP's Ending Blow
+        daPyProc_ZM_ROLL_JUMP_e = 0xF1, // [zeldamix] TP's Goron launch
+        daPyProc_ZM_GORON_RIDE_e = 0xF2, // [zeldamix] TP's stone Goron ride
     };
 
     enum daPy_ANM {
@@ -1714,6 +1716,10 @@ public:
     BOOL procZmFreeze();
     BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ww_swordskill.inc)
     BOOL procZmCutDown();
+    BOOL procZmRollJump_init(); // [zeldamix] TP's Goron launch (ww_cannon.inc)
+    BOOL procZmRollJump();
+    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)
+    BOOL procZmGoronRide();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

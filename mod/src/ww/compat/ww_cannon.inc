@@ -10,13 +10,16 @@
 // (0x0904: Lake Hylia layer 2), + Sky Cannon warped to the lake (0x3120: layer 1), + repaired (0x3B08:
 // layer 3); then the stage is entered again so its layer and actors follow (d_com_inf_game.cpp
 // getLayerNo_common_common)
+// ZM_DEV_STORY=eldin - Faron and Eldin twilights cleared only: Death Mountain's trail Gorons (F_SP110) as
+// before Goron Mines (they roll at Link; the stone ones launch him: procZmRollJump below)
 void ww_lab_story() {
     static const char* s_story = std::getenv("ZM_DEV_STORY");
     static bool s_done = false;
     if (!s_story || s_done) return;
     s_done = true;
-    for (int lv = 0; lv < 3; lv++) ::dComIfGs_onDarkClearLV(lv);
-    ::dComIfGs_onEventBit(0x0904);  // Lakebed Temple cleared
+    const bool eldin = std::strcmp(s_story, "eldin") == 0;  // eldin: Faron and Eldin twilights only (Death Mountain's Gorons)
+    for (int lv = 0; lv < (eldin ? 2 : 3); lv++) ::dComIfGs_onDarkClearLV(lv);
+    if (!eldin) ::dComIfGs_onEventBit(0x0904);  // Lakebed Temple cleared
     if (std::strcmp(s_story, "skywarp") == 0 || std::strcmp(s_story, "skycannon") == 0) {
         ::dComIfGs_onEventBit(0x3120);  // Sky Cannon warped to Lake Hylia
         ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x136]);  // Auru's note handed to Fyer (his type 3 at the cannon)
@@ -127,3 +130,145 @@ void zm_cannon_event_trace(::daAlink_c* tp) {
     }
 }
 
+// TP's Goron launch (Death Mountain, Kakariko: daObj_GrA_c soldier, d_a_obj_gra2_soldier.inc): a Goron
+// he stands on (its ride callback: TP Link riding) trembles 90 frames, then calls
+// daPy_py_c::setRollJump(speedH, speedV, Link's facing) - TP Link (checkNextAction: ERFLG0_UNK_100, on the
+// ground) goes procRollJumpInit: ANM_ROLL_JUMP, speed H / V, TP's gravity (-3.4), a forward somersault
+// (shape_angle.x += 12287 a frame) while rising, the stick adding up to 10 forward (accel 1), then
+// procFallInit(3) once speed.y < 0. WW look (user rule): WW's own launched-in-the-air spin, the Boko Baba
+// bud launch (d_a_player_vomit.inc procVomitJump: ANM_VOMITJMP, shape_angle.x somersault, WW voice 0,
+// JA_SE_LK_JUMP_FLOWER_OUT each turn), on TP's speeds and rules.
+namespace {
+struct ZmRollJump {
+    bool req = false;     // TP's setRollJump this frame
+    f32 h = 0.0f, v = 0.0f;
+    s16 angle = 0;
+    f32 base = 0.0f;      // TP field_0x3478: the launch's forward speed
+    f32 add = 0.0f;       // TP field_0x347c: the stick's
+    bool falling = false; // in WW's fall after the launch: TP's fall speed (zm_roll_jump_pre)
+};
+ZmRollJump s_rj;
+constexpr f32 kTpRollGravity = -3.4f;      // daAlinkHIO_autoJump_c0::m.mGravity
+constexpr s16 kTpRollSpin = 12287;         // mSpinJumpRotateSpeed
+constexpr f32 kTpRollAddSpeed = 10.0f;     // mSpinJumpAddSpeed
+constexpr f32 kTpRollAccel = 1.0f;         // mSpinJumpAccel
+}  // namespace
+
+void zm_roll_jump_request(f32 h, f32 v, s16 angle) {
+    s_rj.req = true;
+    s_rj.h = h;
+    s_rj.v = v;
+    s_rj.angle = angle;
+}
+
+// TP's stone Goron ride (daAlink_c::checkGoronRide: ground poly in the moving BG of an Obj_grA)
+fopAc_ac_c* zm_goron_under(daPy_lk_c* b) {
+    if (!b->mAcch.ChkGroundHit() || !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) ||
+        !::dComIfG_Bgsp().ChkMoveBG_NoDABg(b->mAcch.m_gnd))
+        return nullptr;
+    fopAc_ac_c* a = ::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_gnd);
+    return (a != nullptr && fopAcM_GetName(a) == ::fpcNm_OBJ_GRA_e) ? a : nullptr;
+}
+
+// Before his frame: a launch asked for while he stands (TP: only on the ground, not as a wolf); TP's
+// checkNextAction puts Link on a curled-up Goron into procGoronRideWait (from his free procs here)
+void zm_roll_jump_pre(daPy_lk_c* b) {
+    if (b == nullptr) return;
+    // TP's camera (d_camera.cpp: checkRollJump / checkGoronRideWait = TP Link's proc) pulls back for these:
+    // mirrored while his procs run, cleared once he is out of them
+    if (::daAlink_c* a = ::daAlink_getAlinkActorClass();
+        a != nullptr && (a->mProcID == ::daAlink_c::PROC_ROLL_JUMP || a->mProcID == ::daAlink_c::PROC_GORON_RIDE_WAIT) &&
+        b->mCurProc != daPy_lk_c::daPyProc_ZM_ROLL_JUMP_e && b->mCurProc != daPy_lk_c::daPyProc_ZM_GORON_RIDE_e)
+        a->mProcID = ::daAlink_c::PROC_WAIT;
+    if (s_rj.falling) {  // TP procFall: cLib_chaseF(&mNormalSpeed, 0.0f, 0.1f) (WW's own fall keeps it)
+        if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e) cLib_chaseF(&b->mNormalSpeed, 0.0f, 0.1f);
+        else s_rj.falling = false;
+    }
+    if (s_rj.req) {
+        s_rj.req = false;
+        if (b->mAcch.ChkGroundHit() && !b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) {
+            b->procZmRollJump_init();
+            return;
+        }
+    }
+    switch (b->mCurProc) {
+    case daPy_lk_c::daPyProc_WAIT_e: case daPy_lk_c::daPyProc_FREE_WAIT_e: case daPy_lk_c::daPyProc_MOVE_e:
+    case daPy_lk_c::daPyProc_ATN_MOVE_e: case daPy_lk_c::daPyProc_ATN_ACTOR_WAIT_e:
+    case daPy_lk_c::daPyProc_ATN_ACTOR_MOVE_e: case daPy_lk_c::daPyProc_WAIT_TURN_e:
+    case daPy_lk_c::daPyProc_MOVE_TURN_e: case daPy_lk_c::daPyProc_LAND_e:
+        if (!dComIfGp_event_runCheck() && zm_goron_under(b) != nullptr) b->procZmGoronRide_init();
+        break;
+    default: break;
+    }
+}
+
+// TP procGoronRideWaitInit / procGoronRideWait: Link is put on the Goron's middle, stands, and the stick only
+// turns him (cLib_addCalcAngleS(shape_angle.y, stick, 2, 500, 100)); no walking or actions until the
+// Goron launches him (or he isn't on it any more). WW look: wait, WW's turn-in-place (ANM_ROT) while turning.
+BOOL daPy_lk_c::procZmGoronRide_init() {
+    fopAc_ac_c* g = zm_goron_under(this);
+    if (g == nullptr) return FALSE;
+    commonProcInit(daPyProc_ZM_GORON_RIDE_e);
+    mNormalSpeed = 0.0f;
+    speedF = 0.0f;
+    current.pos.x = g->current.pos.x;
+    current.pos.z = g->current.pos.z;
+    current.angle.y = shape_angle.y;
+    setBlendMoveAnime(m_HIO->mBasic.m.field_0xC);
+    mProcVar6.m3570 = 0;  // turning anim on
+    ::zm::dev("goron ride: on the stone Goron at ({:.0f}, {:.0f}, {:.0f})", g->current.pos.x, g->current.pos.y, g->current.pos.z);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmGoronRide() {
+    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) a->mProcID = ::daAlink_c::PROC_GORON_RIDE_WAIT;  // TP's camera
+    mNormalSpeed = 0.0f;
+    speedF = 0.0f;
+    if (zm_goron_under(this) == nullptr) return checkNextMode(0);
+    s16 turned = 0;
+    if (mStickDistance > 0.05f) turned = cLib_addCalcAngleS(&shape_angle.y, m34E8, 2, 500, 100);
+    current.angle.y = shape_angle.y;
+    const bool turning = turned != 0;
+    if (turning != (mProcVar6.m3570 != 0)) {
+        mProcVar6.m3570 = turning;
+        if (turning) setSingleMoveAnime(ANM_ROT, m_HIO->mBasic.m.field_0x4, 0.0f, -1, m_HIO->mBasic.m.field_0xC);
+        else setBlendMoveAnime(m_HIO->mBasic.m.field_0xC);
+    }
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmRollJump_init() {
+    commonProcInit(daPyProc_ZM_ROLL_JUMP_e);
+    setSingleMoveAnime(ANM_VOMITJMP, 1.0f, 0.0f, -1, 3.0f);
+    s_rj.base = s_rj.h;
+    s_rj.add = 0.0f;
+    mNormalSpeed = s_rj.h;
+    speed.y = s_rj.v;
+    shape_angle.y = current.angle.y = s_rj.angle;
+    gravity = kTpRollGravity;
+    mAcch.ClrGroundHit();
+    shape_angle.x = 1;
+    voiceStart(0);  // (WW procVomitJump_init)
+    ::zm::dev("roll jump: Goron launch H {:.1f} V {:.1f}", s_rj.h, s_rj.v);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmRollJump() {
+    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) a->mProcID = ::daAlink_c::PROC_ROLL_JUMP;  // TP's camera
+    gravity = kTpRollGravity;
+    if (mAcch.ChkGroundHit()) {
+        shape_angle.x = 0;
+        return changeLandProc(m_HIO->mAutoJump.m.field_0x24);
+    }
+    if (speed.y < 0.0f) {  // TP: the fall from the top (procFallInit(3): forward speed eases off 0.1 a frame)
+        shape_angle.x = 0;
+        s_rj.falling = true;
+        return procFall_init(0, 4.0f);
+    }
+    const s16 old = shape_angle.x;
+    shape_angle.x = s16(shape_angle.x + kTpRollSpin);
+    if (old < 0 && shape_angle.x >= 0) seStartOnlyReverb(JA_SE_LK_JUMP_FLOWER_OUT);
+    cLib_chaseF(&s_rj.add, mStickDistance * cM_scos(s16(m34E8 - shape_angle.y)) * kTpRollAddSpeed, kTpRollAccel);
+    mNormalSpeed = s_rj.base + s_rj.add;
+    return TRUE;
+}

@@ -757,6 +757,20 @@ RULES = [
     # on top of it (5 quarters a fall, TP Link loses 4)
     (r"setDamagePoint\(param_3\);",
      "(void)param_3; // [zeldamix] TP's restart takes TP's damage (zm_tp_void_out)", "restart damage tp"),
+    # TP's Goron launch (setRollJump): WW's launched spin on TP's speeds (ww_cannon.inc procZmRollJump)
+    (r"(        daPyProc_ZM_CUT_DOWN_e = 0xF0, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_ROLL_JUMP_e)",
+     r"\1\2        daPyProc_ZM_ROLL_JUMP_e = 0xF1, // [zeldamix] TP's Goron launch\2", "roll jump id"),
+    (r"(    /\* 0xF0 \*/ \{&daPy_lk_c::procZmCutDown,[^\r\n]*)(\r?\n)(?!\s+/\* 0xF1)",
+     r"\1\2    /* 0xF1 */ {&daPy_lk_c::procZmRollJump,           ModeFlg_MIDAIR}, // [zeldamix] TP's Goron launch\2", "roll jump entry"),
+    (r"(    BOOL procZmCutDown\(\);)(\r?\n)(?!\s+BOOL procZmRollJump_init)",
+     r"\1\2    BOOL procZmRollJump_init(); // [zeldamix] TP's Goron launch (ww_cannon.inc)\2    BOOL procZmRollJump();\2", "roll jump decls"),
+    # TP's stone Goron ride (procGoronRideWait): standing on a curled-up Goron he only turns (ww_cannon.inc)
+    (r"(        daPyProc_ZM_ROLL_JUMP_e = 0xF1, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_GORON_RIDE_e)",
+     r"\1\2        daPyProc_ZM_GORON_RIDE_e = 0xF2, // [zeldamix] TP's stone Goron ride\2", "goron ride id"),
+    (r"(    /\* 0xF1 \*/ \{&daPy_lk_c::procZmRollJump,[^\r\n]*)(\r?\n)(?!\s+/\* 0xF2)",
+     r"\1\2    /* 0xF2 */ {&daPy_lk_c::procZmGoronRide,          0}, // [zeldamix] TP's stone Goron ride\2", "goron ride entry"),
+    (r"(    BOOL procZmRollJump\(\);)(\r?\n)(?!\s+BOOL procZmGoronRide_init)",
+     r"\1\2    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)\2    BOOL procZmGoronRide();\2", "goron ride decls"),
     # TP's Clawshot stuck in a moving BG actor's surface marks that actor hook-carried
     # (fopAcM_setHookCarryNow, d_a_alink_hook.inc): the Sky Cannon fires on it (ww_cannon.inc)
     (r"^(?<!// \[zeldamix\] \(ww_cannon\.inc\)\n\n)(/\* 800F104C-800F12C8       \.text draw__16daHookshot_shapeFv \*/)",
