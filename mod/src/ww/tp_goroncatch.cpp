@@ -1,19 +1,20 @@
-// A caught Goron held over WW Link's hands (ww/compat/ww_goroncatch.inc zm_gc_hold): TP places it from
-// TP Link's hands - the trail Goron in daObj_GrA_c::calcCatchPos (its crazy catch / throw, chasing the
-// spot from where it was), Dangoro in its execute (glab: towards TP Link's item joints). Each frame TP's
-// own placement runs from TP's own last place (kept here), and the Goron is then moved to where WW Link
-// holds it; on its last held frame it is back where TP holds it, so TP's throw starts from TP's place.
+// A caught Goron drawn over WW Link's hands (ww/compat/ww_goroncatch.inc zm_gc_hold): TP places it at
+// TP Link's hands - the trail Goron in daObj_GrA_c::calcCatchPos, Dangoro in its execute (glab) - and
+// there it stays for everything else (its collision, TP's throw camera, the magnet arena's tilt); only
+// its model is drawn where WW Link holds it, back on TP's place by the release, so TP's throw is TP's.
 
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
 #include "ww/compat/pre.hpp"
 
 #include "mods/svc/hook.hpp"
 
+#include <cstdlib>
+
 #include "d/actor/d_a_obj_gra2.h"
 #include "d/actor/d_a_e_gob.h"
 
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::calcCatchPos", void(daObj_GrA_c*, f32, int), GraCalcCatchPos);
-DEFINE_HOOK_SYMBOL("daObj_GrA_c::graThrowDemo", void(daObj_GrA_c*), GraThrowDemo);
+DEFINE_HOOK_SYMBOL("daObj_GrA_c::Draw", int(daObj_GrA_c*), GraDraw);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Execute", int(e_gob_class*), GobExecute);
 
 namespace ww {
@@ -22,36 +23,45 @@ bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);  // ww_goroncatch.
 
 namespace zm {
 namespace {
-fopAc_ac_c* s_heldBy = nullptr;  // the Goron moved off TP's place last frame
-cXyz s_tpPos;                    // TP's own place for it
 
+daObj_GrA_c* s_drawFor = nullptr;  // the held trail Goron and how far it is drawn off TP's place
+cXyz s_drawDelta;
+
+// The trail Goron stays where TP holds it (its stone collision too: moved over his head it pushed his
+// body out each frame - he hopped round it, user); only its model is drawn over his hands (GraDraw)
 void on_gra_calc_catch_pos(ModContext*, void* args, void*, void*) {
     daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
-    if (s_heldBy == g) g->current.pos = s_tpPos;  // (TP chases its spot from its own last place)
     GraCalcCatchPos::g_orig(g, mods::arg<f32>(args, 1), mods::arg<int>(args, 2));
     cXyz held;
     if (ww::zm_gc_hold(g, g->current.pos, &held)) {
-        s_tpPos = g->current.pos;
-        s_heldBy = g;
-        g->current.pos = held;
-    } else if (s_heldBy == g) {
-        s_heldBy = nullptr;
+        static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev
+        if (s_trace) {
+            ::zm::dev("catch trace: held Goron TP ({:.0f}, {:.0f}, {:.0f}) -> drawn ({:.0f}, {:.0f}, {:.0f}) mode {:.0f}", g->current.pos.x,
+                      g->current.pos.y, g->current.pos.z, held.x, held.y, held.z, mods::arg<f32>(args, 1));
+        }
+        s_drawFor = g;
+        s_drawDelta = held - g->current.pos;
+    } else if (s_drawFor == g) {
+        s_drawFor = nullptr;
     }
 }
 
-// The thrown Goron's throw camera (graThrowDemo: centre on the Goron, eye behind Link along Link -> Goron)
-// is TP's from TP's place: held over his head the Goron is right above Link, and that direction spun the
-// camera round (user: "camera freaking out")
-void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
-    daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
-    if (s_heldBy != g) {
-        GraThrowDemo::g_orig(g);
-        return;
+void shift_model(J3DModel* m, const cXyz& d) {
+    for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
+        MtxP j = m->getAnmMtx(i);
+        j[0][3] += d.x;
+        j[1][3] += d.y;
+        j[2][3] += d.z;
     }
-    const cXyz held = g->current.pos;
-    g->current.pos = s_tpPos;
-    GraThrowDemo::g_orig(g);
-    g->current.pos = held;
+}
+
+void on_gra_draw(ModContext*, void* args, void* retval, void*) {
+    daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
+    J3DModel* m = (s_drawFor == g && g->mpModelMorf != nullptr) ? g->mpModelMorf->getModel() : nullptr;
+    if (m != nullptr) shift_model(m, s_drawDelta);
+    const int r = GraDraw::g_orig(g);
+    if (m != nullptr) shift_model(m, cXyz(-s_drawDelta.x, -s_drawDelta.y, -s_drawDelta.z));
+    if (retval) *static_cast<int*>(retval) = r;
 }
 
 // Dangoro: only drawn over his hands - its execute's model matrices moved after it; its position stays
@@ -82,7 +92,7 @@ ModResult install_goroncatch_hooks(ModError* error) {
     // (optional: without them the Goron stays where TP Link holds it)
     if (mods::hook::replace<GraCalcCatchPos>(on_gra_calc_catch_pos) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::calcCatchPos hook");
     if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK) mods::log::warn("goron catch: no daE_GOB_Execute hook");
-    if (mods::hook::replace<GraThrowDemo>(on_gra_throw_demo) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::graThrowDemo hook");
+    if (mods::hook::replace<GraDraw>(on_gra_draw) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::Draw hook");
     return MOD_OK;
 }
 }  // namespace zm

@@ -222,6 +222,8 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
 // flight, landing and story flags are TP's own. Goats and cows keep the push-and-throw poses.
 namespace {
 bool s_gcThrowing = false;  // his GRABTHROW started in this throw
+cXyz s_gcHands;               // his hands' midpoint right after his puppet frame (zm_goroncatch_puppet_after)
+bool s_gcHandsSet = false;
 
 bool zm_gc_is_goron(fopAc_ac_c* t) {
     return t != NULL && (fopAcM_GetName(t) == ::fpcNm_OBJ_GRA_e || fopAcM_GetName(t) == ::fpcNm_E_GOB_e);
@@ -266,9 +268,10 @@ bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out) {
     const f32 w = zm_gc_hold_weight(a, t);
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
     if (!(w > 0.0f) || b == NULL || b->mpCLModel == NULL) return false;
-    MtxP l = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
-    MtxP r = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
-    cXyz target(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]) + g_zmGcHoldUp, 0.5f * (l[2][3] + r[2][3]));
+    // (his hands as his own frame left them: read later - from the Goron's execute - his model's
+    // matrices can be a drawn in-between frame's, which threw the Goron from side to side, user)
+    if (!s_gcHandsSet) return false;
+    cXyz target(s_gcHands.x, s_gcHands.y + g_zmGcHoldUp, s_gcHands.z);
     target.x += g_zmGcHoldFwd * cM_ssin(b->shape_angle.y);
     target.z += g_zmGcHoldFwd * cM_scos(b->shape_angle.y);
     *out = tpPos + (target - tpPos) * w;
@@ -298,10 +301,12 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     const int tpAnm = zm_gc_tp_anime(a);
     if (tpProc == ::daAlink_c::PROC_GOAT_CATCH && zm_gc_trace()) {  // dev: TP's catch (speed, Goron's count, ground, A, boots)
         static int s_ct = 0;
-        if ((s_ct++ % 2) == 0) {
-            ::zm::dev("goron catch: TP catch anm {:#x} frame {:.0f} speed {:.1f} count {} ground {} A {} boots {} yaw {:#x} body yaw {:#x}", tpAnm,
-                      a->mUnderFrameCtrl[0].getFrame(), a->mNormalSpeed, int(a->field_0x3198), a->mLinkAcch.ChkGroundHit() ? 1 : 0,
-                      a->doButton() ? 1 : 0, a->checkEquipHeavyBoots() ? 1 : 0, u16(a->shape_angle.y), u16(zm_gc_root_yaw(a)));
+        if ((s_ct++ % 1) == 0) {
+            MtxP rt = a->mpLinkModel->getAnmMtx(0);
+            ::zm::dev("goron catch: TP catch anm {:#x} frame {:.0f} speed {:.1f} count {} ground {} A {} boots {} yaw {:#x} body yaw {:#x} TP pos ({:.0f}, {:.0f}) root ({:.0f}, {:.0f}) WW ({:.0f}, {:.0f})",
+                      tpAnm, a->mUnderFrameCtrl[0].getFrame(), a->mNormalSpeed, int(a->field_0x3198), a->mLinkAcch.ChkGroundHit() ? 1 : 0,
+                      a->doButton() ? 1 : 0, a->checkEquipHeavyBoots() ? 1 : 0, u16(a->shape_angle.y), u16(zm_gc_root_yaw(a)), a->current.pos.x,
+                      a->current.pos.z, rt[0][3], rt[2][3], b->current.pos.x, b->current.pos.z);
         }
     }
     const ZmCatchPose* pose = &kCatchPoses[0];  // (unknown: the stance)
@@ -350,6 +355,10 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (!(rate > 0.0f) || rate > 3.0f) rate = 1.0f;
     // TP's procs place TP Link's body: his root stays on that place (root mode 1), no WW root motion
     b->m34C2 = 1;
+    // nor collision pushes (his posMove adds his body cylinder's push: the caught Goron's own colliders,
+    // right in front of TP Link, pushed his drawn body back and forth - user: he hopped round the Goron)
+    cXyz* cc = b->mStts.GetCCMoveP();
+    cc->x = cc->y = cc->z = 0.0f;
     if (puppetAnm != ww || tpAnm != s_gcTpAnm) {
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), pose->loop ? rate : 0.0f, 0.0f, -1, 4.0f);
         puppetAnm = ww;
@@ -389,6 +398,22 @@ void zm_goroncatch_puppet_before(::daAlink_c* tp) {
 void zm_goroncatch_puppet_after() {
     if (s_gcStatusSaved) std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_gcStatus, sizeof(s_gcStatus));
     s_gcStatusSaved = false;
+    // his hands as his frame just posed them (the Goron held over them: zm_gc_hold)
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    s_gcHandsSet = b != NULL && b->mpCLModel != NULL && s_gcShown;
+    if (s_gcHandsSet) {
+        MtxP l = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+        MtxP r = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
+        s_gcHands.set(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]), 0.5f * (l[2][3] + r[2][3]));
+        if (zm_gc_trace()) {
+            MtxP root = b->mpCLModel->getAnmMtx(0);
+            ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+            ::zm::dev("catch trace: his hands ({:.0f}, {:.0f}, {:.0f}) root ({:.0f}, {:.0f}) pos ({:.0f}, {:.0f}) old ({:.0f}, {:.0f}) TP ({:.0f}, {:.0f}) yaw {:#x} m34C2 {} spd {:.1f} {:.1f} ns {:.1f} wall {} proc {:#x}",
+                      s_gcHands.x, s_gcHands.y, s_gcHands.z, root[0][3], root[2][3], b->current.pos.x, b->current.pos.z, b->old.pos.x, b->old.pos.z,
+                      a ? a->current.pos.x : 0.0f, a ? a->current.pos.z : 0.0f, u16(b->shape_angle.y), int(b->m34C2), b->speed.x, b->speed.z,
+                      b->mNormalSpeed, b->mAcch.ChkWallHit() ? 1 : 0, int(b->mCurProc));
+        }
+    }
 }
 
 // zm_puppet_frame: on TP's catch his place is TP Link's body (root joint x / z: TP's catch and throw
@@ -399,10 +424,18 @@ void zm_puppet_goroncatch_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
         s_gcYawOff = s16(zm_gc_root_yaw(tp) - tp->shape_angle.y);  // (at rest: the root joint's own facing)
     }
     if (tp->mProcID != ::daAlink_c::PROC_GOAT_CATCH) return;
+    *yaw = s16(zm_gc_root_yaw(tp) - s_gcYawOff);
+    // a Goron lifted, held and thrown: he stays planted on TP Link's place and turns there (TP's press
+    // and throw swing TP Link's body around the Goron he holds in front: on its root he hopped from side
+    // to side under the Goron held over his head - user)
+    const int anm = zm_gc_tp_anime(tp);
+    if (zm_gc_is_goron(tp->field_0x280c.getActor()) &&
+        (anm == ::daAlink_c::ANM_COW_PRESS || anm == ::daAlink_c::ANM_COW_THROW_LEFT || anm == ::daAlink_c::ANM_COW_THROW_RIGHT)) {
+        return;
+    }
     MtxP root = tp->mpLinkModel->getAnmMtx(0);
     pos->x = root[0][3];
     pos->z = root[2][3];
-    *yaw = s16(zm_gc_root_yaw(tp) - s_gcYawOff);
 }
 
 // After TP Link's frame in the catch (ww_body.inc, puppet frames): thrown out of it - the Goron rolled
@@ -524,9 +557,13 @@ void ww_goroncatch_dev() {
     if (ww::zm_gc_trace() && (s_t++ % 1) == 0) fopAcIt_Judge(zm_gc_trace_flight, nullptr);
     daAlink_c* link = daAlink_getAlinkActorClass();
     if (ww::zm_gc_trace() && link != nullptr && link->mProcID == daAlink_c::PROC_GOAT_CATCH) {
-        ::zm::dev("catch trace: TP catch magne {} flg2000 {} ground {} poly magnet {} pos ({:.0f}, {:.0f}, {:.0f})", link->checkMagneBootsOn() ? 1 : 0,
-                  link->checkNoResetFlg0(daPy_py_c::FLG0_UNK_2000) ? 1 : 0, link->mLinkAcch.ChkGroundHit() ? 1 : 0,
-                  int(dComIfG_Bgsp().GetMagnetCode(link->mLinkAcch.m_gnd)), link->current.pos.x, link->current.pos.y, link->current.pos.z);
+        MtxP rt = link->mpLinkModel != nullptr ? link->mpLinkModel->getAnmMtx(0) : nullptr;
+        ww::daPy_lk_c* b = ww::daPy_getPlayerLinkActorClass();
+        const bool ww = b != nullptr && b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_PUPPET_e;
+        ::zm::dev("catch trace: TP catch anm {:#x} f {:.0f} magne {} ground {} TP pos ({:.0f}, {:.0f}, {:.0f}) shape {:#x} root ({:.0f}, {:.0f}) WW pos ({:.0f}, {:.0f}) WW yaw {:#x}",
+                  int(ww::zm_gc_tp_anime(link)), link->mUnderFrameCtrl[0].getFrame(), link->checkMagneBootsOn() ? 1 : 0,
+                  link->mLinkAcch.ChkGroundHit() ? 1 : 0, link->current.pos.x, link->current.pos.y, link->current.pos.z, u16(link->shape_angle.y),
+                  rt ? rt[0][3] : 0.0f, rt ? rt[2][3] : 0.0f, ww ? b->current.pos.x : 0.0f, ww ? b->current.pos.z : 0.0f, ww ? u16(b->shape_angle.y) : 0);
     }
 }
 
