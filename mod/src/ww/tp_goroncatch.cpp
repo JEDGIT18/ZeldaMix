@@ -14,7 +14,7 @@
 #include "d/actor/d_a_e_gob.h"
 
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::calcCatchPos", void(daObj_GrA_c*, f32, int), GraCalcCatchPos);
-DEFINE_HOOK_SYMBOL("daObj_GrA_c::Draw", int(daObj_GrA_c*), GraDraw);
+DEFINE_HOOK_SYMBOL("daObj_GrA_c::setMtx", void(daObj_GrA_c*, int), GraSetMtx);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Execute", int(e_gob_class*), GobExecute);
 
 namespace ww {
@@ -28,7 +28,7 @@ daObj_GrA_c* s_drawFor = nullptr;  // the held trail Goron and how far it is dra
 cXyz s_drawDelta;
 
 // The trail Goron stays where TP holds it (its stone collision too: moved over his head it pushed his
-// body out each frame - he hopped round it, user); only its model is drawn over his hands (GraDraw)
+// body out each frame - he hopped round it, user); only its model is drawn over his hands (GraSetMtx)
 void on_gra_calc_catch_pos(ModContext*, void* args, void*, void*) {
     daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
     GraCalcCatchPos::g_orig(g, mods::arg<f32>(args, 1), mods::arg<int>(args, 2));
@@ -55,13 +55,17 @@ void shift_model(J3DModel* m, const cXyz& d) {
     }
 }
 
-void on_gra_draw(ModContext*, void* args, void* retval, void*) {
+// Its model placed: its base matrix (from TP's place) moved over his hands, before its joints are
+// calculated from it - shifting the calculated joints at Draw did nothing (the frame interpolation
+// redraws from the execute's pose: the Goron stayed in front of his head, user)
+void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
     daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
-    J3DModel* m = (s_drawFor == g && g->mpModelMorf != nullptr) ? g->mpModelMorf->getModel() : nullptr;
-    if (m != nullptr) shift_model(m, s_drawDelta);
-    const int r = GraDraw::g_orig(g);
-    if (m != nullptr) shift_model(m, cXyz(-s_drawDelta.x, -s_drawDelta.y, -s_drawDelta.z));
-    if (retval) *static_cast<int*>(retval) = r;
+    GraSetMtx::g_orig(g, mods::arg<int>(args, 1));
+    if (s_drawFor != g || g->mpModelMorf == nullptr) return;
+    MtxP base = g->mpModelMorf->getModel()->getBaseTRMtx();
+    base[0][3] += s_drawDelta.x;
+    base[1][3] += s_drawDelta.y;
+    base[2][3] += s_drawDelta.z;
 }
 
 // Dangoro: only drawn over his hands - its execute's model matrices moved after it; its position stays
@@ -73,13 +77,7 @@ int on_gob_execute(ModContext*, void* args, void* retval, void*) {
     cXyz held;
     if (ww::zm_gc_hold(e, e->current.pos, &held) && e->mpModelMorf != nullptr) {
         const cXyz d = held - e->current.pos;
-        J3DModel* m = e->mpModelMorf->getModel();
-        for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
-            MtxP j = m->getAnmMtx(i);
-            j[0][3] += d.x;
-            j[1][3] += d.y;
-            j[2][3] += d.z;
-        }
+        shift_model(e->mpModelMorf->getModel(), d);
     }
     if (retval) *static_cast<int*>(retval) = r;
     return r;
@@ -92,7 +90,7 @@ ModResult install_goroncatch_hooks(ModError* error) {
     // (optional: without them the Goron stays where TP Link holds it)
     if (mods::hook::replace<GraCalcCatchPos>(on_gra_calc_catch_pos) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::calcCatchPos hook");
     if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK) mods::log::warn("goron catch: no daE_GOB_Execute hook");
-    if (mods::hook::replace<GraDraw>(on_gra_draw) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::Draw hook");
+    if (mods::hook::replace<GraSetMtx>(on_gra_set_mtx) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::setMtx hook");
     return MOD_OK;
 }
 }  // namespace zm
