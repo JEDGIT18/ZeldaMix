@@ -41,6 +41,7 @@ bool ww_body_own_event();                 // his own event (bottle use)
 bool ww_body_out_of_air();                // TP's air meter ran out (Iron Boots under water)
 bool ww_whistle_tp_runs(daAlink_c* link);  // TP's call grass and hawk procs (ww_whistle.inc)
 bool ww_goroncatch_tp_runs(daAlink_c* link);  // TP's Goron / goat catch procs (ww_goroncatch.inc)
+void ww_goroncatch_dev();                  // dev: thrown Gorons (ww_goroncatch.inc, ZM_DEV_CATCHTRACE)
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_lab_setup(daAlink_c* alink);
@@ -50,6 +51,7 @@ ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
 ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
+ModResult install_goroncatch_hooks(ModError* error);  // ww/tp_goroncatch.cpp
 ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
 ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
 ModResult install_fanfare_hooks(ModError* error);    // ww/tp_fanfare.cpp
@@ -276,6 +278,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     }
     dump_tp_link_materials(link);
     dev_dump_actors();
+    ww_goroncatch_dev();
     dev_scan_hookshot_surfaces();
     int result = 1;
     g_wwRanThisFrame = false;
@@ -418,6 +421,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_grab_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_launch_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) return r;
