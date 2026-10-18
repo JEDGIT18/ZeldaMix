@@ -57,7 +57,9 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
     // stages and gets the toon band multiplied on after them (a ramp with the shadow level baked in)
     J3DTexCoord* c0 = tg->getTexCoord(0);
     J3DColorChan* ch0 = cb->getColorChan(0);
-    const bool simple = cap >= 4 && tpStages == 1 && tpTexGens == 1 && c0 && c0->getTexGenType() == 1 && c0->getTexGenSrc() == 4 &&
+    // (TP's slingshot: 2 stages / 2 coordinates in a 4-stage block - the band path drew it invisible; the
+    // whole recipe, as before the Ball and Chain's change, user)
+    const bool simple = cap >= 4 && tpStages <= 2 && tpTexGens <= 2 && c0 && c0->getTexGenType() == 1 && c0->getTexGenSrc() == 4 &&
                         ch0 && ch0->getEnable();
     // channel 0 stays TP's own (its material colour source - vertex colours on the rod - and TP's
     // lights); channel 1 is HD's: only his toon light, for the ramp lookup
@@ -79,6 +81,11 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
     tg->setTexGenNum(tpTexGens + 1);
     tg->setTexCoord(tpTexGens, &srtg);
     if (simple) {
+        // HD's coordinates as his body's: TP's UVs, then the light lookup as coordinate 1 - HD's stages
+        // read the ramp through coordinate 1 (TP's slingshot has a second coordinate of its own: the
+        // lookup landed at 2 and the stages sampled the ramp with it, drawing the slingshot invisible)
+        tg->setTexGenNum(rtg->getTexGenNum());
+        for (u32 i = 1; i < rtg->getTexGenNum(); i++) tg->setTexCoord(i, rtg->getTexCoord(i));
         const u8 stages = rtev->getTevStageNum();
         tev->setTevStageNum(stages);
         for (u32 i = 0; i < stages; i++) {
