@@ -35,7 +35,7 @@ int s_gcPrevProc = -1;    // TP Link's proc in the last puppet frame
 bool s_gcLatch = false;    // A pressed on "Grab" (TP FLG0_UNK_10000000): held, it catches when near
 bool s_gcStarted = false;  // (lab ZM_DEV_BOOTSON: his first catch began)
 s16 s_gcYawOff = 0;       // TP Link's root joint facing against his shape angle at rest (catch turn)
-f32 g_zmGcHoldUp = 0.0f;   // GORONHOLD=up,fwd tuning line: the Goron's position over his hands' midpoint
+f32 g_zmGcHoldUp = 30.0f;  // GORONHOLD=up,fwd tuning line: the Goron's position over his hands' midpoint
 f32 g_zmGcHoldFwd = 0.0f;
 
 // dev: ZM_DEV_CATCHTRACE=1 - per-frame traces of TP's catch (input, attention, distances, camera, poses)
@@ -254,7 +254,7 @@ f32 zm_gc_hold_weight(::daAlink_c* a, fopAc_ac_c* t) {
         return k * k * (3.0f - 2.0f * k);
     }
     if (anm == ::daAlink_c::ANM_COW_THROW_LEFT || anm == ::daAlink_c::ANM_COW_THROW_RIGHT) {
-        f32 k = f32(zm_gc_release_left(t) - 1) / 5.0f;  // (back in TP's hold over the last 6 held frames)
+        f32 k = f32(zm_gc_release_left(t) - 1) / 2.0f;  // (back in TP's hold over the last 3 held frames: its flight is TP's)
         return k < 0.0f ? 0.0f : (k > 1.0f ? 1.0f : k);
     }
     return 0.0f;

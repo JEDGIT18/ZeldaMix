@@ -1,5 +1,5 @@
 // A caught Goron drawn over WW Link's hands (ww/compat/ww_goroncatch.inc zm_gc_hold): TP places it at
-// TP Link's hands - the trail Goron in daObj_GrA_c::calcCatchPos, Dangoro in its execute (glab) - and
+// TP Link's hands - the trail Goron in daObj_GrA_c::calcCatchPos (drawn moved in its setMtx), Dangoro in its execute (glab) - and
 // there it stays for everything else (its collision, TP's throw camera, the magnet arena's tilt); only
 // its model is drawn where WW Link holds it, back on TP's place by the release, so TP's throw is TP's.
 
@@ -12,9 +12,11 @@
 
 #include "d/actor/d_a_obj_gra2.h"
 #include "d/actor/d_a_e_gob.h"
+#include "d/d_com_inf_game.h"
+#include "f_op/f_op_camera_mng.h"
 
-DEFINE_HOOK_SYMBOL("daObj_GrA_c::calcCatchPos", void(daObj_GrA_c*, f32, int), GraCalcCatchPos);
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::setMtx", void(daObj_GrA_c*, int), GraSetMtx);
+DEFINE_HOOK_SYMBOL("daObj_GrA_c::graThrowDemo", void(daObj_GrA_c*), GraThrowDemo);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Execute", int(e_gob_class*), GobExecute);
 
 namespace ww {
@@ -23,28 +25,6 @@ bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);  // ww_goroncatch.
 
 namespace zm {
 namespace {
-
-daObj_GrA_c* s_drawFor = nullptr;  // the held trail Goron and how far it is drawn off TP's place
-cXyz s_drawDelta;
-
-// The trail Goron stays where TP holds it (its stone collision too: moved over his head it pushed his
-// body out each frame - he hopped round it, user); only its model is drawn over his hands (GraSetMtx)
-void on_gra_calc_catch_pos(ModContext*, void* args, void*, void*) {
-    daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
-    GraCalcCatchPos::g_orig(g, mods::arg<f32>(args, 1), mods::arg<int>(args, 2));
-    cXyz held;
-    if (ww::zm_gc_hold(g, g->current.pos, &held)) {
-        static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev
-        if (s_trace) {
-            ::zm::dev("catch trace: held Goron TP ({:.0f}, {:.0f}, {:.0f}) -> drawn ({:.0f}, {:.0f}, {:.0f}) mode {:.0f}", g->current.pos.x,
-                      g->current.pos.y, g->current.pos.z, held.x, held.y, held.z, mods::arg<f32>(args, 1));
-        }
-        s_drawFor = g;
-        s_drawDelta = held - g->current.pos;
-    } else if (s_drawFor == g) {
-        s_drawFor = nullptr;
-    }
-}
 
 void shift_model(J3DModel* m, const cXyz& d) {
     for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
@@ -55,17 +35,54 @@ void shift_model(J3DModel* m, const cXyz& d) {
     }
 }
 
-// Its model placed: its base matrix (from TP's place) moved over his hands, before its joints are
-// calculated from it - shifting the calculated joints at Draw did nothing (the frame interpolation
-// redraws from the execute's pose: the Goron stayed in front of his head, user)
+// The trail Goron stays where TP holds it - its position, collision, TP's throw camera (moved over his
+// head, its collision pushed his body: he hopped round it, user); only its model is drawn over his
+// hands: its base matrix moved in its own setMtx, before its joints are calculated from it (shifting
+// the calculated joints at Draw did nothing - the frame interpolation draws from the execute's pose).
+// Placed here, every frame it sets its matrix (TP's calcCatchPos hook missed the throw's frames).
 void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
     daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
+    cXyz held;
+    if (g->mpModelMorf == nullptr || !ww::zm_gc_hold(g, g->current.pos, &held)) {
+        GraSetMtx::g_orig(g, mods::arg<int>(args, 1));
+        return;
+    }
+    // (setMtx builds the model's base from its position and calculates the joints at its end: run it
+    // from the held place, then put its position - and its stone collision's matrix - back on TP's)
+    const cXyz tp = g->current.pos;
+    const cXyz d = held - tp;
+    g->current.pos = held;
     GraSetMtx::g_orig(g, mods::arg<int>(args, 1));
-    if (s_drawFor != g || g->mpModelMorf == nullptr) return;
-    MtxP base = g->mpModelMorf->getModel()->getBaseTRMtx();
-    base[0][3] += s_drawDelta.x;
-    base[1][3] += s_drawDelta.y;
-    base[2][3] += s_drawDelta.z;
+    g->current.pos = tp;
+    if (g->field_0x109c != 0) {  // (setMtx wrote its collision matrix this time)
+        g->mBgMtx[0][3] -= d.x;
+        g->mBgMtx[1][3] -= d.y;
+        g->mBgMtx[2][3] -= d.z;
+    }
+    static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev
+    if (s_trace) {
+        ::zm::dev("catch trace: held Goron TP ({:.0f}, {:.0f}, {:.0f}) -> drawn ({:.0f}, {:.0f}, {:.0f})", tp.x, tp.y, tp.z, held.x, held.y, held.z);
+    }
+}
+
+// TP's throw camera (graThrowDemo: eye 150 up, 200 behind Link, on the Goron's place in front of him)
+// looked up into the Goron held over his head and hid him: while it is held there, the same view from
+// higher up and further back, on the held Goron and him (user: show it over his head, arms up)
+void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
+    daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
+    GraThrowDemo::g_orig(g);
+    cXyz held;
+    if (g->getDemoMode() == 0 || !ww::zm_gc_hold(g, g->current.pos, &held)) return;
+    camera_process_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
+    if (cam == nullptr) return;
+    cXyz center = (g->mDemoCamCenter + held) * 0.5f;
+    cXyz back = g->mDemoCamEye - g->mDemoCamCenter;
+    back.y = 0.0f;
+    const f32 len = back.abs();
+    if (len > 1.0f) back *= 260.0f / len;
+    cXyz eye = g->mDemoCamEye + back;
+    eye.y += 60.0f;
+    cam->mCamera.Set(center, eye, g->mDemoCamFovy, 0);
 }
 
 // Dangoro: only drawn over his hands - its execute's model matrices moved after it; its position stays
@@ -88,9 +105,9 @@ void on_gob_execute_hook(ModContext* c, void* args, void* retval, void* u) { on_
 ModResult install_goroncatch_hooks(ModError* error) {
     (void)error;
     // (optional: without them the Goron stays where TP Link holds it)
-    if (mods::hook::replace<GraCalcCatchPos>(on_gra_calc_catch_pos) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::calcCatchPos hook");
     if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK) mods::log::warn("goron catch: no daE_GOB_Execute hook");
     if (mods::hook::replace<GraSetMtx>(on_gra_set_mtx) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::setMtx hook");
+    if (mods::hook::replace<GraThrowDemo>(on_gra_throw_demo) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::graThrowDemo hook");
     return MOD_OK;
 }
 }  // namespace zm
