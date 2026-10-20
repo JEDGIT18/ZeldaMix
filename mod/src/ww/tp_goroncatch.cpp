@@ -8,6 +8,7 @@
 
 #include "mods/svc/hook.hpp"
 
+#include <cmath>
 #include <cstdlib>
 
 #include "d/actor/d_a_obj_gra2.h"
@@ -25,6 +26,10 @@ namespace ww {
 bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);  // ww_goroncatch.inc
 f32 zm_gc_hold_w(fopAc_ac_c* t);
 s16 zm_gc_hold_turn(fopAc_ac_c* t);
+void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w);
+bool zm_gc_hold_spot(fopAc_ac_c* t, cXyz* out);
+bool zm_gc_goat_draw_on();
+int zm_gc_goat_fly_in();
 }
 
 namespace zm {
@@ -49,6 +54,10 @@ void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
     cXyz held;
     if (g->mpModelMorf == nullptr || !ww::zm_gc_hold(g, g->current.pos, &held)) {
         GraSetMtx::g_orig(g, mods::arg<int>(args, 1));
+        if (g->mpModelMorf != nullptr) {
+            MtxP j = g->mpModelMorf->getModel()->getAnmMtx(0);
+            ww::zm_gc_trace_drawn(g, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
+        }
         return;
     }
     // (setMtx builds the model's base from its position and calculates the joints at its end: run it
@@ -62,6 +71,10 @@ void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
         g->mBgMtx[0][3] -= d.x;
         g->mBgMtx[1][3] -= d.y;
         g->mBgMtx[2][3] -= d.z;
+    }
+    {
+        MtxP j = g->mpModelMorf->getModel()->getAnmMtx(0);
+        ww::zm_gc_trace_drawn(g, cXyz(j[0][3], j[1][3], j[2][3]), ww::zm_gc_hold_w(g));
     }
     static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev
     if (s_trace) {
@@ -89,9 +102,63 @@ void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
     cam->mCamera.Set(center, eye, g->mDemoCamFovy, 0);
 }
 
-// A goat / cow held over his head: its execute (setMtx: base from its position, joints calculated) left
-// as TP's - position, collision, attention - and its model placed again from the held place, lying
-// level (TP holds it tilted up in front of Link)
+// A goat / cow held over his head (TP's daCow catch and throw): its execute - position, collision,
+// attention, its pose - stays TP's; only where its body (joint 1) is drawn moves. Lifted onto his hands,
+// held there level and turning with him up to TP's release, then joined onto TP's own flight over its
+// first frames: forward from over his head to where TP flies it (user: easing it back to TP's hold before
+// the release cocked it back behind him, "jarring")
+struct CowDraw {
+    unsigned id = 0;
+    bool cap = false;  // its body against its base, taken as the lift starts
+    Mtx bodyOnBase;
+    Mtx lastHeld;      // its body as last drawn held
+    bool held = false;
+    int post = -1;     // TP flight frames since the release (-1: none)
+};
+CowDraw s_cow;
+
+void rot_only(CMtxP m, Mtx out) {  // (its rotation, columns unit length)
+    for (int c = 0; c < 3; c++) {
+        const f32 l = std::sqrt(m[0][c] * m[0][c] + m[1][c] * m[1][c] + m[2][c] * m[2][c]);
+        for (int r = 0; r < 3; r++) out[r][c] = l > 0.0001f ? m[r][c] / l : m[r][c];
+    }
+    out[0][3] = m[0][3];
+    out[1][3] = m[1][3];
+    out[2][3] = m[2][3];
+}
+void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {  // rotation slerp, position lerp
+    Mtx ra, rb;
+    rot_only(a, ra);
+    rot_only(b, rb);
+    Quaternion qa, qb, q;
+    C_QUATMtx(&qa, ra);
+    C_QUATMtx(&qb, rb);
+    C_QUATSlerp(&qa, &qb, &q, k);
+    C_MTXQuat(out, &q);
+    for (int r = 0; r < 3; r++) out[r][3] = a[r][3] + (b[r][3] - a[r][3]) * k;
+}
+// its joints calculated again so its body is drawn at D (its joint 0 left to the animation: TP's flight
+// placement of it is in D)
+void cow_draw_body(daCow_c* c, CMtxP D) {
+    const u8 ji = c->mJointIndex;
+    const cXyz jp = c->mJointPos;
+    const cXyz pos = c->current.pos;
+    c->mJointIndex = 0;
+    J3DModel* m = c->mpMorf->getModel();
+    Mtx id, L, Linv, base;
+    MTXIdentity(id);
+    m->setBaseTRMtx(id);
+    c->mpMorf->modelCalc();
+    MTXCopy(m->getAnmMtx(1), L);
+    MTXInverse(L, Linv);
+    MTXConcat(D, Linv, base);
+    m->setBaseTRMtx(base);
+    c->mpMorf->modelCalc();
+    c->mJointIndex = ji;
+    c->mJointPos = jp;
+    c->current.pos = pos;
+}
+
 int on_cow_execute_impl(daCow_c* c) {
     const int r = CowExecute::g_orig(c);
     static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev: where TP's throw puts it
@@ -116,23 +183,79 @@ int on_cow_execute_impl(daCow_c* c) {
         }
         s_lastExec = c->mExecute;
     }
+    if (c->mpMorf == nullptr) return r;
+    J3DModel* m = c->mpMorf->getModel();
+    const unsigned id = unsigned(fopAcM_GetID(c));
     cXyz held;
-    if (c->mpMorf == nullptr || !ww::zm_gc_hold(c, c->current.pos, &held)) return r;
-    const f32 w = ww::zm_gc_hold_w(c);
-    csXyz ang = c->mSavedAngle;
-    ang.x = s16(f32(ang.x) * (1.0f - w));
-    ang.y = s16(ang.y + int(f32(ww::zm_gc_hold_turn(c)) * w));  // (turning with him in TP's throw)
-    // (its joint callback keeps TP's state: on the throw's first frame it stores its root joint, which
-    // TP's release later moves its position by - the held root there flung it from the wrong place)
-    const cXyz jointPos = c->mJointPos;
-    const cXyz pos = c->current.pos;
-    mDoMtx_stack_c::transS(held);
-    mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
-    mDoMtx_stack_c::ZXYrotM(ang);
-    c->mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
-    c->mpMorf->modelCalc();
-    c->mJointPos = jointPos;
-    c->current.pos = pos;
+    const bool holding = ww::zm_gc_hold(c, c->current.pos, &held);
+    if (!ww::zm_gc_goat_draw_on()) {  // dev: the old way (its base over his hands, eased back to TP's before the release)
+        if (holding) {
+            const f32 w = ww::zm_gc_hold_w(c);
+            csXyz ang = c->mSavedAngle;
+            ang.x = s16(f32(ang.x) * (1.0f - w));
+            ang.y = s16(ang.y + int(f32(ww::zm_gc_hold_turn(c)) * w));
+            const cXyz jointPos = c->mJointPos;
+            const cXyz pos = c->current.pos;
+            mDoMtx_stack_c::transS(held);
+            mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
+            mDoMtx_stack_c::ZXYrotM(ang);
+            m->setBaseTRMtx(mDoMtx_stack_c::get());
+            c->mpMorf->modelCalc();
+            c->mJointPos = jointPos;
+            c->current.pos = pos;
+        }
+        MtxP j = m->getAnmMtx(1);
+        ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), holding ? ww::zm_gc_hold_w(c) : 0.0f);
+        return r;
+    }
+    f32 k = 0.0f;  // (held: how far up; after the release: how far still from TP's flight)
+    Mtx D;
+    if (holding) {
+        if (!s_cow.cap || s_cow.id != id) {  // (the lift starts: its body against TP's base for it)
+            s_cow.id = id;
+            s_cow.cap = true;
+            Mtx base, inv;
+            mDoMtx_stack_c::transS(c->current.pos);
+            mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
+            mDoMtx_stack_c::ZXYrotM(c->mSavedAngle);
+            MTXCopy(mDoMtx_stack_c::get(), base);
+            MTXInverse(base, inv);
+            MTXConcat(inv, m->getAnmMtx(1), s_cow.bodyOnBase);
+        }
+        ww::zm_gc_hold_spot(c, &held);
+        csXyz ang = c->mSavedAngle;  // (level, turning with him)
+        ang.x = 0;
+        ang.y = s16(ang.y + ww::zm_gc_hold_turn(c));
+        mDoMtx_stack_c::transS(held);
+        mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
+        mDoMtx_stack_c::ZXYrotM(ang);
+        Mtx hold;
+        MTXConcat(mDoMtx_stack_c::get(), s_cow.bodyOnBase, hold);
+        k = ww::zm_gc_hold_w(c);
+        mtx_blend(m->getAnmMtx(1), hold, k, D);
+        MTXCopy(D, s_cow.lastHeld);
+        s_cow.held = true;
+        s_cow.post = -1;
+    } else if (s_cow.held && s_cow.id == id && c->mCrazy == daCow_c::Crazy_Throw && c->mExecute != daCow_c::Execute_0 &&
+               s_cow.post + 1 < ww::zm_gc_goat_fly_in()) {
+        s_cow.post++;  // (TP flies it: from where he held it onto TP's flight, smoothly)
+        f32 t = f32(s_cow.post + 1) / f32(ww::zm_gc_goat_fly_in());
+        t = t * t * (3.0f - 2.0f * t);
+        k = 1.0f - t;
+        mtx_blend(m->getAnmMtx(1), s_cow.lastHeld, k, D);
+    } else {
+        if (s_cow.id == id) {
+            s_cow.held = false;
+            s_cow.cap = false;
+            s_cow.post = -1;
+        }
+        MtxP j = m->getAnmMtx(1);
+        ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
+        return r;
+    }
+    cow_draw_body(c, D);
+    MtxP j = m->getAnmMtx(1);
+    ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), k);
     return r;
 }
 void on_cow_execute(ModContext*, void* args, void* retval, void*) {
