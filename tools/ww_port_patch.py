@@ -761,6 +761,12 @@ RULES = [
     # on top of it (5 quarters a fall, TP Link loses 4)
     (r"setDamagePoint\(param_3\);",
      "(void)param_3; // [zeldamix] TP's restart takes TP's damage (zm_tp_void_out)", "restart damage tp"),
+    # setBlendMoveAnime's turn-in-place wait (shape_angle != m34DE, no lock-on) never sets in_f27, the WAITS
+    # rate: on the GameCube the register kept the caller's value, under MSVC it is garbage (rates ~1e12 ->
+    # "BAD ANIM RATE", he froze after cutscenes with a light stick). The plain wait speed, as the next branch.
+    (r"f32 in_f27; // Bug\?[^\r\n]*",
+     "f32 in_f27 = m_HIO->mMove.m.field_0x38; // [zeldamix] was uninitialized in the turn-in-place path (garbage rate under MSVC)",
+     "turn wait rate"),
     # TP's Goron launch (setRollJump): WW's launched spin on TP's speeds (ww_cannon.inc procZmRollJump)
     (r"(        daPyProc_ZM_CUT_DOWN_e = 0xF0, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_ROLL_JUMP_e)",
      r"\1\2        daPyProc_ZM_ROLL_JUMP_e = 0xF1, // [zeldamix] TP's Goron launch\2", "roll jump id"),

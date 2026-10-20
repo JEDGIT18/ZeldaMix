@@ -3113,7 +3113,7 @@ void daPy_lk_c::setBlendMoveAnime(f32 i_morf) {
             }
             anm0 = ANM_WAITS;
             int r24;
-            f32 in_f27; // Bug? This variable is uninitialized in some paths. TODO: Look into this.
+            f32 in_f27 = m_HIO->mMove.m.field_0x38; // [zeldamix] was uninitialized in the turn-in-place path (garbage rate under MSVC)
             #ifdef __clang__
             // Just a quick hack to hide clangd's warning for now.
             in_f27 = 0.0f;
