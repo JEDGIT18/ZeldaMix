@@ -1715,14 +1715,40 @@ bool ww_body_execute(daAlink_c* alink) {
     // TP's events start only when both sides allow them (dEvt_control_c::commonCheck): TP Link's own
     // condition, which TP's execute sets each frame (d_a_alink.cpp: on walkable ground and not flying -
     // doors, chests' item get, talk; swimming - talk), from his WW state (doors, chests, NPCs, signs)
+    // (TP: not in MODE_PLAYER_FLY - climbing, hanging, ladders and ropes are "flying" to TP; a talk started
+    // as he topped out of a climb ran before Jaggle stood up and never went on)
     if (!g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) && g_body->mAcch.ChkGroundHit() &&
-        !g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM)) {
+        !g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM | ww::daPy_lk_c::ModeFlg_HANG | ww::daPy_lk_c::ModeFlg_CLIMB |
+                              ww::daPy_lk_c::ModeFlg_LADDER | ww::daPy_lk_c::ModeFlg_ROPE)) {
         cM3dGPla tri;
         if (dComIfG_Bgsp().GetTriPla(g_body->mAcch.m_gnd, &tri) && cBgW_CheckBGround(tri.mNormal.y)) {
             alink->eventInfo.onCondition(dEvtCnd_40_e | dEvtCnd_10_e | dEvtCnd_CANGETITEM_e | dEvtCnd_CANDOOR_e | dEvtCnd_CANTALK_e);
         }
     } else if (g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM)) {
         alink->eventInfo.onCondition(dEvtCnd_CANTALK_e);
+    }
+    // TP's climb top-out (d_a_alink_hang.inc: checkClimbGround -> RFLG0_CLIMB_END_HANG + procHangClimbInit,
+    // in MODE_CLIMB): actors read it on TP Link that frame (Jaggle on Ordon's hill stands up for his
+    // NEED_YOUR_HELP talk - without it he stayed crouched and the event never went on). His WW wall climb
+    // topping out into his hang climb is the same moment; a reset flag, so ours to clear the next frame.
+    {
+        static int s_prevProc = -1;
+        static bool s_climbEnd = false;
+        if (s_climbEnd) {
+            alink->offResetFlg0(daPy_py_c::RFLG0_CLIMB_END_HANG);
+            alink->offModeFlg(daAlink_c::MODE_CLIMB);
+            s_climbEnd = false;
+        }
+        const int proc = int(g_body->mCurProc);
+        if (proc == ww::daPy_lk_c::daPyProc_HANG_CLIMB_e && (s_prevProc == ww::daPy_lk_c::daPyProc_CLIMB_MOVE_UP_DOWN_e ||
+                                                            s_prevProc == ww::daPy_lk_c::daPyProc_CLIMB_UP_START_e)) {
+            alink->onResetFlg0(daPy_py_c::RFLG0_CLIMB_END_HANG);
+            alink->onModeFlg(daAlink_c::MODE_CLIMB);
+            s_climbEnd = true;
+            ::zm::dev("climb top-out: TP climb end hang mirrored at ({:.0f}, {:.0f}, {:.0f})", g_body->current.pos.x,
+                      g_body->current.pos.y, g_body->current.pos.z);
+        }
+        s_prevProc = proc;
     }
     // Room / scene exits (user: he couldn't go from room to room): TP's exit areas (daScex_c) only tell
     // TP Link (onSceneChangeArea: mExitID), and exit floors carry an exit id; TP's execute then runs
