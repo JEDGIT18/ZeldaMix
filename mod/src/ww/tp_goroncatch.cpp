@@ -12,15 +12,19 @@
 
 #include "d/actor/d_a_obj_gra2.h"
 #include "d/actor/d_a_e_gob.h"
+#include "d/actor/d_a_cow.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_camera_mng.h"
 
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::setMtx", void(daObj_GrA_c*, int), GraSetMtx);
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::graThrowDemo", void(daObj_GrA_c*), GraThrowDemo);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Execute", int(e_gob_class*), GobExecute);
+DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*), CowExecute);
 
 namespace ww {
 bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);  // ww_goroncatch.inc
+f32 zm_gc_hold_w(fopAc_ac_c* t);
+s16 zm_gc_hold_turn(fopAc_ac_c* t);
 }
 
 namespace zm {
@@ -85,6 +89,57 @@ void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
     cam->mCamera.Set(center, eye, g->mDemoCamFovy, 0);
 }
 
+// A goat / cow held over his head: its execute (setMtx: base from its position, joints calculated) left
+// as TP's - position, collision, attention - and its model placed again from the held place, lying
+// level (TP holds it tilted up in front of Link)
+int on_cow_execute_impl(daCow_c* c) {
+    const int r = CowExecute::g_orig(c);
+    static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev: where TP's throw puts it
+    if (s_trace && c->mpMorf != nullptr && c->mCrazy == daCow_c::Crazy_Throw && c->mExecute <= 3) {
+        static u8 s_lastExec = 0xFF;
+        static int s_n = 0;
+        fopAc_ac_c* pl = daPy_getPlayerActorClass();
+        if (pl != nullptr && c->current.pos.absXZ(pl->current.pos) < 800.0f && (c->mExecute != s_lastExec || (s_n++ % 3) == 0)) {
+            MtxP j = c->mpMorf->getModel()->getAnmMtx(0);
+            const cXyz jp(j[0][3], j[1][3], j[2][3]);
+            ::zm::dev("catch trace: thrown goat exec {} frame {:.0f} pos rel yaw {:#x} dist {:.0f} root rel yaw {:#x} dist {:.0f} (Link shape {:#x})",
+                      int(c->mExecute), c->mpMorf->getFrame(), u16(s16(cLib_targetAngleY(&pl->current.pos, &c->current.pos) - pl->shape_angle.y)),
+                      c->current.pos.absXZ(pl->current.pos), u16(s16(cLib_targetAngleY(&pl->current.pos, &jp) - pl->shape_angle.y)),
+                      jp.absXZ(pl->current.pos), u16(pl->shape_angle.y));
+        }
+        if (c->mExecute == 1 && s_lastExec == 0) {  // TP's release: its move from where it was caught, in its own frame
+            cXyz d = c->current.pos - c->mTarget;
+            mDoMtx_stack_c::YrotS(s16(-c->shape_angle.y));
+            mDoMtx_stack_c::multVecSR(&d, &d);
+            ::zm::dev("catch trace: thrown goat released, moved ({:.0f}, {:.0f}, {:.0f}) in its frame, action {} (shape {:#x})", d.x, d.y, d.z,
+                      int(c->mAction), u16(c->shape_angle.y));
+        }
+        s_lastExec = c->mExecute;
+    }
+    cXyz held;
+    if (c->mpMorf == nullptr || !ww::zm_gc_hold(c, c->current.pos, &held)) return r;
+    const f32 w = ww::zm_gc_hold_w(c);
+    csXyz ang = c->mSavedAngle;
+    ang.x = s16(f32(ang.x) * (1.0f - w));
+    ang.y = s16(ang.y + int(f32(ww::zm_gc_hold_turn(c)) * w));  // (turning with him in TP's throw)
+    // (its joint callback keeps TP's state: on the throw's first frame it stores its root joint, which
+    // TP's release later moves its position by - the held root there flung it from the wrong place)
+    const cXyz jointPos = c->mJointPos;
+    const cXyz pos = c->current.pos;
+    mDoMtx_stack_c::transS(held);
+    mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
+    mDoMtx_stack_c::ZXYrotM(ang);
+    c->mpMorf->getModel()->setBaseTRMtx(mDoMtx_stack_c::get());
+    c->mpMorf->modelCalc();
+    c->mJointPos = jointPos;
+    c->current.pos = pos;
+    return r;
+}
+void on_cow_execute(ModContext*, void* args, void* retval, void*) {
+    const int r = on_cow_execute_impl(static_cast<daCow_c*>(mods::arg<void*>(args, 0)));
+    if (retval) *static_cast<int*>(retval) = r;
+}
+
 // Dangoro: only drawn over his hands - its execute's model matrices moved after it; its position stays
 // TP's (Goron Mines' tilting magnet arena tilts by where Dangoro is: moved over WW Link's head, near the
 // edge, it tipped TP Link off before the release - user: "Dangoro isn't falling in lava")
@@ -106,6 +161,7 @@ ModResult install_goroncatch_hooks(ModError* error) {
     (void)error;
     // (optional: without them the Goron stays where TP Link holds it)
     if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK) mods::log::warn("goron catch: no daE_GOB_Execute hook");
+    if (mods::hook::replace<CowExecute>(on_cow_execute) != MOD_OK) mods::log::warn("goron catch: no daCow_Execute hook");
     if (mods::hook::replace<GraSetMtx>(on_gra_set_mtx) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::setMtx hook");
     if (mods::hook::replace<GraThrowDemo>(on_gra_throw_demo) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::graThrowDemo hook");
     return MOD_OK;
