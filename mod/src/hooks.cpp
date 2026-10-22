@@ -191,6 +191,7 @@ void dev_scan_hookshot_surfaces() {
     static const bool s_vines = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '2';
     static const bool s_bars = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '3';
     static const bool s_magnet = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '4';  // TP's Iron Boots magnets
+    static const bool s_snow = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '5';  // TP light snow (special code 5) slopes 27-50 deg
     if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
     dBgS& bg = dComIfG_Bgsp();
     int cells[3] = {0, 0, 0};
@@ -227,6 +228,9 @@ void dev_scan_hookshot_surfaces() {
                 if (!base->GetMonkeyBarsCode(pi)) continue;
             } else if (s_magnet) {
                 if (bg.GetMagnetCode(pi) == 0) continue;
+            } else if (s_snow) {  // TP getSlidePolygon: light snow slides above the climb angle (27), all ground above 50
+                const f32 ny = base->GetTriPla(pi).mNormal.y;
+                if (bg.GetSpecialCode(pi) != 5 || ny > cM_scos(cM_deg2s(27.0f)) || ny < cM_scos(cM_deg2s(50.0f))) continue;
             } else if (!base->GetPolyHSStick(t)) {
                 continue;
             }
@@ -235,6 +239,11 @@ void dev_scan_hookshot_surfaces() {
             cXyz a, b, c;
             base->GetTriPnt(pi, &a, &b, &c);
             const int kind = pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);  // ceiling / wall / floor
+            if (s_snow) {  // each light-snow slope triangle: centre, slope, area (lab spots)
+                const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
+                ::zm::dev("snow slope tri ({:.0f}, {:.0f}, {:.0f}) {:.0f} deg area {:.0f}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
+                    (a.z + b.z + c.z) / 3.0f, std::acos(pla.mNormal.y) * 57.2958f, area);
+            }
             if (s_magnet) {  // each magnetic triangle: its centre and normal (lab spots)
                 ::zm::dev("magnet tri ({:.0f}, {:.0f}, {:.0f}) n ({:.2f}, {:.2f}, {:.2f})", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                     (a.z + b.z + c.z) / 3.0f, pla.mNormal.x, pla.mNormal.y, pla.mNormal.z);
@@ -257,7 +266,7 @@ void dev_scan_hookshot_surfaces() {
     ::zm::dev("hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
         dComIfGp_getStartStageName(), int(dComIfGp_roomControl_getStayNo()), cells[0], cells[1], cells[2], nBg, nTri, nStick);
     for (int k = 0; k < nCells; k++) {
-        if (s_cells[k].kind == 1 && !s_vines) continue;  // walls: many (vines)
+        if (s_cells[k].kind == 1 && !s_vines && !s_snow) continue;  // walls: many (vines)
         ::zm::dev("hookshot surface {} cell ({}, {}, {}) {} tris", kKind[s_cells[k].kind], s_cells[k].x, s_cells[k].y, s_cells[k].z,
             s_cells[k].n);
     }
