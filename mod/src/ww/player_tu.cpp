@@ -58,6 +58,7 @@ bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
 bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
+bool zm_trade_talk(daPy_lk_c* link);  // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
 bool zm_goroncatch_check(daPy_lk_c* link);  // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
 bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
@@ -81,6 +82,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_bomb.inc"  // his bombs: TP's bomb actors, WW handling and look
 #include "ww/compat/ww_lantern.inc"  // TP's Lantern (TP Link's state, WW handling)
 #include "ww/compat/ww_bottle.inc"  // TP's bottles (TP contents and rules, WW animations and look)
+#include "ww/compat/ww_cs_handoff.inc"  // TP's item show and shop drink (TP runs, WW poses)
 #include "ww/compat/ww_magicarmor.inc"  // TP's Magic Armor: rupees for hearts, drain, heavy when broke
 #include "ww/compat/ww_bootswater.inc"  // TP's Iron Boots under water
 #include "ww/compat/ww_zoraswim.inc"  // TP's Zora Armor under water: dive, swim freely

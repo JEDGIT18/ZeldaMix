@@ -4039,6 +4039,7 @@ int daPy_lk_c::orderTalk() {
         fopAcM_orderTalkEvent(this, mpAttnActorA);
         return true;
     }
+    if (zm_trade_talk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)
     if ((mpAttnEntryX != NULL && ((mpAttnEntryX->mType == fopAc_Attn_TYPE_SPEAK_e ||
                                      ((mpAttnEntryX->mType == fopAc_Attn_TYPE_TALK_e &&
                                        mpAttnActorLockOn == mpAttnActorX))))) &&
