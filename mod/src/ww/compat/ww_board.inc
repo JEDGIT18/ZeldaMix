@@ -33,6 +33,7 @@ bool s_bdPuppetFrame = false;
 bool s_bdLabPut = false;   // lab: put at ZM_DEV_ICELEAFPOS
 int s_bdPuppetFrames = 0;  // lab (ZM_DEV_ICELEAFPOS): TP's event ran Link
 
+bool s_bdReswing = false;   // TP restarted its board cut this frame (its swing voice): WW swings again
 bool s_bdStart = false;     // he got on this frame (zm_board_start)
 f32 s_bdStartSpeed = 0.0f; // TP's hop speed
 s16 s_bdStartYaw = 0;      // and its facing
@@ -253,7 +254,8 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         }
         return true;
     }
-    if (tpProc == ::daAlink_c::PROC_BOARD_CUT && last != ::daAlink_c::PROC_BOARD_CUT) {
+    if (tpProc == ::daAlink_c::PROC_BOARD_CUT && (last != ::daAlink_c::PROC_BOARD_CUT || s_bdReswing)) {
+        s_bdReswing = false;
         // TP's board swing (setCutDash: its upper body, left / right by combo): WW's swing on his upper body,
         // the stance below
         const bool left = a->mCutType == ::daPy_py_c::CUT_TYPE_DASH_LEFT_BOARD;
@@ -304,4 +306,32 @@ void zm_board_concat(daPy_lk_c* b) {
     if (a->checkBoardRide()) mDoMtx_stack_c::transM(0.0f, 13.0f, 0.0f);
     b->shape_angle.x = a->shape_angle.x;
     b->shape_angle.z = a->shape_angle.z;
+}
+
+// TP's board procs run Link and voice him through TP's own calls (setSwordVoiceSe / voiceStart, inlined,
+// ending in Z2Creature::startCreatureVoice - tp_sumo.cpp's hook): while he rides, WW Link's own voice
+// plays instead (user: he had TP Link's voice on board swings). WW numbers as his own sword/jump/damage:
+// 0 cut, 1 big swing / spin, 7 jump, 2 small damage, 3 big damage.
+bool zm_board_tp_voice(u32 tpVoice) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    if (a == NULL || b == nullptr || !zm_board_proc(a->mProcID)) return false;
+    int v;
+    switch (tpVoice) {
+    case ::Z2SE_AL_V_ATTACK_S: case ::Z2SE_AL_V_ATTACK_S_FREE:
+    case ::Z2SE_AL_V_ATTACK_M: case ::Z2SE_AL_V_ATTACK_M_FREE:
+    case ::Z2SE_AL_V_TAME: v = 0; break;
+    case ::Z2SE_AL_V_ATTACK_L: case ::Z2SE_AL_V_ATTACK_L_FREE:
+    case ::Z2SE_AL_V_ATTACK_RUN: case ::Z2SE_AL_V_ATTACK_RUN_FREE:
+    case ::Z2SE_AL_V_KAITEN: case ::Z2SE_AL_V_KAITEN_FREE: case ::Z2SE_AL_V_KAITENGIRI_L: v = 1; break;
+    case ::Z2SE_AL_V_JUMP_S: case ::Z2SE_AL_V_JUMP_L: v = 7; break;
+    case ::Z2SE_AL_V_DAMAGE_S: case ::Z2SE_AL_V_LANDING_FAIL: case ::Z2SE_AL_V_LANDING_FAIL_2: v = 2; break;
+    case ::Z2SE_AL_V_DAMAGE_L: case ::Z2SE_AL_V_FALL: v = 3; break;
+    default: return false;
+    }
+    // (mashing B: TP restarts its cut inside PROC_BOARD_CUT and voices each swing - his swing restarts with it)
+    if (a->mProcID == ::daAlink_c::PROC_BOARD_CUT && v <= 1) s_bdReswing = true;
+    b->voiceStart(u32(v));
+    ::zm::dev("board: TP voice {:#x} -> WW voice {}", tpVoice, v);
+    return true;
 }
