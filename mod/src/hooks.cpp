@@ -28,6 +28,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
+void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
 bool ww_body_create(daAlink_c* alink);
 bool ww_body_execute(daAlink_c* alink);
 void ww_body_follow(daAlink_c* alink);
@@ -286,6 +287,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
             link->current.pos.y, link->current.pos.z);
     }
     dump_tp_link_materials(link);
+    dev_demo_dump();
     dev_dump_actors();
     ww_goroncatch_dev();
     dev_scan_hookshot_surfaces();
