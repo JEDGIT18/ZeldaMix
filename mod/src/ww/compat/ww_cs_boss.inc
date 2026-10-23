@@ -5,6 +5,8 @@
 //     MOVE (TP: swordEquip, then the attention stance): WW's own sword draw (setAnimeEquipSword: upper REST,
 //     the sword in his hand at its frame 7) and WW's Z-target stance ANM_ATNRS - what WW's own boss intros
 //     give him (DEMO_A_WAIT, d_a_btd.cpp); a step: ATNWLS / ATNWRS by TP's side speed
+//   the brace as the boss shows itself, mode 34 -> PROC_BOSS_ATN_WAIT (TP: ANM_APPEARANCE): WW's own reaction to a
+//     boss (dProcSurprised: ANM_SURPRISED, then ANM_SURPRISEDWAIT)
 //   win, mode 30 -> PROC_SWORD_UNEQUIP_SP (TP: ANM_FINISH flourish, ANM_FINISH_END sheath held at frame 13):
 //     WW's own boss win (d_a_btd.cpp / d_a_bwd.cpp / d_a_bst.cpp: smile, then DEMO 29 = dProcDance, ANM_GLAD
 //     the cheer) - the cheer from the start of TP's flourish, then WW's own sheath (setAnimeUnequip) and his
@@ -63,6 +65,28 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             puppetAnm = anm;
         } else {
             b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(rate);
+        }
+        return true;
+    }
+    if (tpProc == ::daAlink_c::PROC_BOSS_ATN_WAIT) {
+        // mode 34, every boss intro (TP: ANM_APPEARANCE, the brace as the boss shows itself): what WW Link does
+        // when a boss shows itself in WW's own intros (d_a_btd.cpp, d_a_bwd.cpp, d_a_bmd.cpp: DEMO_SURPRISED =
+        // dProcSurprised) - ANM_SURPRISED, then ANM_SURPRISEDWAIT; his sword drawn only when TP's is
+        b->m34C2 = 0;
+        if (tp->mEquipItem == 0x103) zm_csb_draw(b);
+        if (fresh) {
+            s_csbFrames = 0;
+            b->setSingleMoveAnime(daPy_lk_c::ANM_SURPRISED, 1.0f, 0.0f, -1, 3.0f);
+            puppetAnm = daPy_lk_c::ANM_SURPRISED;
+            ::zm::dev("boss demo: TP boss brace (demo {}) -> WW surprised (TP sword {})", int(tp->mDemo.getDemoMode()), tp->mEquipItem == 0x103);
+        }
+        J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+        if (puppetAnm == daPy_lk_c::ANM_SURPRISED && ++s_csbFrames > 10 && fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
+            const u16 t0 = b->m3530, t1 = b->m3532;  // (dProcSurprised: the face keeps its frame)
+            b->setSingleMoveAnime(daPy_lk_c::ANM_SURPRISEDWAIT, 1.0f, 0.0f, -1, 3.0f);
+            b->m3530 = t0;
+            b->m3532 = t1;
+            puppetAnm = daPy_lk_c::ANM_SURPRISEDWAIT;
         }
         return true;
     }
