@@ -6,8 +6,10 @@
 //   zm_convert params <file.bfres> <model>           a model's materials: textures, render mode, shader params
 //   zm_convert skel <file.bfres> <model>             a model's bones (index, parent, matrices, bind TRS)
 //   zm_convert convert <wwhd-game-dir> <outdir>      run the full first-launch conversion
+//   zm_convert bflim <file.bflim> <out.png> [pitch]   decode a Wii U layout texture
 //   zm_convert matanims <file.bfres> [filter]        material (shader param / texture SRT) anims, sampled
 
+#include "hd/bflim.hpp"
 #include "hd/archive.hpp"
 #include "hd/bfres.hpp"
 #include "hd/convert.hpp"
@@ -172,6 +174,13 @@ int cmd_convert(const std::string& game, const std::string& outdir) {
 
 }  // namespace
 
+int cmd_bflim(const std::string& path, const std::string& out, uint32_t pitch) {
+    const auto img = hd::bflim_decode(hd::read_file(path), pitch);
+    write_png_rgba(out, img.rgba.data(), img.width, img.height);
+    std::printf("%ux%u\n", img.width, img.height);
+    return 0;
+}
+
 int main(int argc, char** argv) {
     try {
         std::string c = argc > 1 ? argv[1] : "";
@@ -182,6 +191,7 @@ int main(int argc, char** argv) {
         if (c == "skel" && argc == 4) return cmd_skel(argv[2], argv[3]);
         if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
         if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
+        if (c == "bflim" && (argc == 4 || argc == 5)) return cmd_bflim(argv[2], argv[3], argc == 5 ? uint32_t(std::atoi(argv[4])) : 0);
         if (c == "matanims" && (argc == 3 || argc == 4)) return cmd_matanims(argv[2], argc == 4 ? argv[3] : "");
         std::fprintf(stderr, "usage: see the comment at the top of main.cpp\n");
         return 2;
