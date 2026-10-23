@@ -18,6 +18,7 @@
 #include "d/d_bg_w.h"
 #include "d/d_bg_w_kcol.h"
 #include "d/d_com_inf_game.h"
+#include "d/d_demo.h"
 #include "f_op/f_op_actor_iter.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "m_Do/m_Do_controller_pad.h"
@@ -26,6 +27,7 @@
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 
+namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -146,10 +148,19 @@ bool tp_board(daAlink_c* link) {
            (link->mProcID >= daAlink_c::PROC_BOARD_RIDE && link->mProcID <= daAlink_c::PROC_BOARD_CUT_TURN);
 }
 
+// TP's scripted (JStudio) cutscenes: a demo actor drives TP Link - daAlink_c::setDemoData binds him to
+// dDemo_c::getActor(demoActorID) and switches him to the tool demo type (PROC_TOOL_DEMO and the demo
+// archive's own modes). User (2026-10-22): TP Link plays them himself, his own model, animations and items,
+// for their feel; WW Link is back as soon as no demo actor drives him (the rest of the event: the puppet).
+bool tp_scripted(daAlink_c* link) {
+    return link->mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_TOOL_e && dDemo_c::getActor(link->demoActorID) != nullptr;
+}
+
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
     if (link->checkHorseRide()) return "horse";
+    if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";  // TP Link in TP's JStudio cutscenes
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
     if (tp_board(link)) return "board";
     if (ww_whistle_tp_runs(link)) return "whistle";  // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
@@ -294,6 +305,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     int result = 1;
     g_wwRanThisFrame = false;
     g_wwPuppet = false;
+    ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();

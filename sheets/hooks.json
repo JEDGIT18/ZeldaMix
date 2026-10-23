@@ -107,6 +107,14 @@
       "status": "built"
     },
     {
+      "id": "tp_scripted",
+      "host_file": "src/d/actor/d_a_alink_demo.inc",
+      "host_function": "daAlink_c::setDemoData (dDemo_c::getActor(demoActorID), DEMO_TYPE_TOOL; polled in alink_execute)",
+      "kind": "bridge",
+      "attaches": "hand Link to TP, drawn as TP Link, while a JStudio cutscene drives him",
+      "status": "built"
+    },
+    {
       "id": "tp_items",
       "host_file": "src/d/actor/d_a_alink.cpp",
       "host_function": "daAlink_c::checkNextAction (item button paths)",
