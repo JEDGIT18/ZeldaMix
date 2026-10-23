@@ -67,7 +67,30 @@ void update_shown() {
     item_info().mItemNowMagicCount = s16(g_shown);
 }
 
+// ZM_DEV_MAGICTABLE=1: which of TP's drop tables (res/ItemTable/item_table.bin) hold magic jars (TP item 8/9)
+void lab_table_dump() {
+    static bool s_done = false;
+    if (s_done || !std::getenv("ZM_DEV_MAGICTABLE")) return;
+    s_done = true;
+    const u8* t = static_cast<const u8*>(dComIfGp_getItemTable());
+    if (!t) return;
+    const int n = t[0x0B];
+    int withMagic = 0;
+    for (int i = 0; i < n; i++) {
+        const u8* row = t + 0x10 + i * 16;
+        int s = 0, l = 0;
+        for (int k = 0; k < 16; k++) s += row[k] == 8, l += row[k] == 9;
+        if (s || l) {
+            withMagic++;
+            zm::dev("table {}: small magic x{} large magic x{} ({:02x} {:02x} {:02x} {:02x} ...)", i, s, l, row[0], row[1],
+                    row[2], row[3]);
+        }
+    }
+    zm::dev("tables: {} of {} hold magic", withMagic, n);
+}
+
 void lab_magic() {
+    lab_table_dump();
     static bool s_done = false;
     if (s_done) return;
     const char* env = std::getenv("ZM_DEV_MAGIC");
