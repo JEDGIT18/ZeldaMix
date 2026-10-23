@@ -33,13 +33,14 @@ request_of_phase_process_class s_csArcPhase = {};
 bool s_csArcDone = false;
 }  // namespace
 // His last blow on Ganondorf (zm_csduel_finish): WW's leap starts at frame 27 of ANM_COMBO_LINK (0-26: WW's
-// run around Ganondorf's legs, no room for it on TP's fallen Ganondorf), played 1.5x so its stab (frame 75)
-// lands with TP's (TP's leap tops out ~frame 22, its sword goes in at frame 28). WW leaps to Ganondorf's
-// standing forehead: body 680 up at the top, 233 when he hangs from the sword (traced); TP's Ganondorf lies
-// on the ground and TP Link's leap tops out lower. His leap's height is scaled 0.6 and he is lowered 90 by its
-// end: ~350 at the top (TP's), ~50 hanging from the sword in the fallen Ganondorf.
+// run around Ganondorf's legs, no room for it on TP's fallen Ganondorf), played so its stab (frame 75, the
+// sword driven down into Ganondorf's forehead) lands on TP's (TP's sword goes in at frame 28: 48 / 28 = 1.71x).
+// WW leaps to a standing Ganondorf's forehead: body 680 up at the top, 233 when the sword is in (traced);
+// TP's Ganondorf lies on the ground and TP Link's leap tops out lower. His leap's height is scaled 0.6 and he
+// is lowered 125 by the stab (user: the sword comes DOWN into the fallen Ganondorf): ~300 at the top, the
+// blade's tip at TP's (just under TP Link's feet).
 // CSFIN=end lowering,forward,startFrame,rate,heightScale (lab tuning) replaces these.
-f32 s_csFin[5] = {-90.0f, 0.0f, 27.0f, 1.5f, 0.6f};
+f32 s_csFin[5] = {-125.0f, 0.0f, 27.0f, 1.71f, 0.6f};
 f32 s_csFinRootUp = 0.0f;  // his body's height in the animation (last frame: root joint over his position)
 f32 s_csFinBaseY = 0.0f;   // (his position's height last frame)
 f32 s_csFinT = 0.0f;  // its progress (0 at the start frame, 1 at the stab)
@@ -47,7 +48,7 @@ f32 s_csFinT = 0.0f;  // its progress (0 at the start frame, 1 at the stab)
 void zm_csduel_read() {
     static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
     static int s_tick = 0;
-    if (s_file == nullptr || (s_tick++ % 15) != 0) return;
+    if (s_file == nullptr || (s_tick++ % 2) != 0) return;  // (every other frame: recordings line up with the lines)
     FILE* f = std::fopen(s_file, "r");
     if (f == nullptr) return;
     char line[160];
