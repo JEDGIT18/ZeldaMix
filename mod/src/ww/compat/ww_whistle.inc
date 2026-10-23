@@ -25,20 +25,16 @@ namespace {
 // [0] picking the reed (TP ANM_BOTTLE_SWING_DOWN), [1] the reed at his mouth and blowing (TP
 // GRASS_WHISTLE_START / PLAY), [2] the hawk landing on his arm (TP ANM_HAWK_CATCH), [3] holding it up
 // while aiming (TP ANM_HAWK_WAIT)
-int g_zmWhPose[4] = {daPy_lk_c::ANM_PICKUP, daPy_lk_c::ANM_BINDRINKPRE, daPy_lk_c::ANM_BOOMCATCH, daPy_lk_c::ANM_BOOMCATCH};
-// (WW: PICKUP bends down to the ground; BINDRINKPRE - before a drink from a bottle - raises his left hand
-// to his mouth with puffed cheeks at frames 57-62; BOOMCATCH catches with the left hand held out)
+int g_zmWhPose[4] = {daPy_lk_c::ANM_PICKUP, daPy_lk_c::ANM_TAKTKAZE, daPy_lk_c::ANM_BOOMCATCH, daPy_lk_c::ANM_BOOMCATCH};
+// (WW: PICKUP bends down to the ground; TAKTKAZE - the Wind's Requiem - starts with his right fist coming up
+// to his lips, head level (frames 0-8; user pick 2026-10-23); BOOMCATCH catches with the left hand held out)
 // frames of those WW animations: [0] -, [1] the frame his hand reaches his mouth (held while it plays),
 // [2] -, [3] the frame held while aiming ("WHISTLEFRAME" tuning line; past the end = its last frame),
 // [4] where [1]'s raise starts (TP's reed-to-mouth runs from [4] to [1])
-f32 g_zmWhFrame[5] = {0.0f, 62.0f, 0.0f, 999.0f, 57.0f};
-// the reed in his left hand: x, y, z from the hand joint, then x / y / z turn ("REED" tuning line)
-f32 g_zmReedOff[6] = {6.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f};
-// the reed at his lips (TP: across the mouth, held at one end by the left hand, broad side out): his mouth is
-// MOUTH x, y, z from his chin joint; the reed lies from the mouth toward his left hand, then REEDLIPS x, y, z
-// along it and x / y / z turn (tuning lines; while TP raises it, it goes from the hand to the lips)
-f32 g_zmMouthOff[3] = {12.0f, -3.0f, 0.0f};  // (chin joint: +x up to the lips)
-f32 g_zmReedLips[6] = {0.0f, 0.0f, 10.0f, 0.0f, 90.0f, 0.0f};  // (its tip at his lips, the leaf out to his hand, broad side out)
+f32 g_zmWhFrame[5] = {0.0f, 8.0f, 0.0f, 999.0f, 0.0f};
+// TP's reed (its own size) in his right hand, across his mouth at TAKTKAZE 8 with its broad side out: x, y, z
+// from the hand joint, then x / y / z turn ("REED" tuning line)
+f32 g_zmReedOff[6] = {0.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 // where the hawk perches: x, y, z from his left hand joint ("HAWKHAND" tuning line)
 f32 g_zmHawkHand[3] = {0.0f, 0.0f, 0.0f};
 bool s_whFaceOn = false;   // his face is the whistle's (WW pri texture anime, zm_whistle_face)
@@ -75,11 +71,6 @@ void zm_whistle_dev_read() {
             std::sscanf(v, "%x,%x,%x,%x", (unsigned*)&g_zmWhPose[0], (unsigned*)&g_zmWhPose[1], (unsigned*)&g_zmWhPose[2], (unsigned*)&g_zmWhPose[3]);
         } else if (!std::strcmp(line, "WHISTLEFRAME")) {
             std::sscanf(v, "%f,%f,%f,%f,%f", &g_zmWhFrame[0], &g_zmWhFrame[1], &g_zmWhFrame[2], &g_zmWhFrame[3], &g_zmWhFrame[4]);
-        } else if (!std::strcmp(line, "MOUTH")) {
-            std::sscanf(v, "%f,%f,%f", &g_zmMouthOff[0], &g_zmMouthOff[1], &g_zmMouthOff[2]);
-        } else if (!std::strcmp(line, "REEDLIPS")) {
-            f32* m = g_zmReedLips;
-            std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
         } else if (!std::strcmp(line, "REED")) {
             f32* m = g_zmReedOff;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
@@ -255,7 +246,7 @@ void zm_whistle_puppet_before(::daAlink_c* tp) {
 }
 
 // After his puppet frame (ww_puppet.inc): TP's reed / horse call pendant (TP Link's held item model,
-// set on TP's whistle procs) placed in his left hand; drawn by ww_lantern_draw.
+// set on TP's whistle procs) placed in his right hand; drawn by ww_lantern_draw.
 void zm_whistle_puppet_after(daPy_lk_c* b) {
     if (s_whStatusSaved) std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_whStatus, sizeof(s_whStatus));
     s_whStatusSaved = false;
@@ -263,30 +254,10 @@ void zm_whistle_puppet_after(daPy_lk_c* b) {
     zm_whistle_face(b, a);  // (his face for TP's)
     if (!s_whPuppet || a == NULL || a->mHeldItemModel == NULL) return;
     if (a->mEquipItem != 0x104 && a->mEquipItem != ::dItemNo_HORSE_FLUTE_e) return;
-    // in his hand (TP's pick)
-    mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
+    // in his right hand, the whole time (his fist brings it to his lips)
+    mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e));
     mDoMtx_stack_c::transM(g_zmReedOff[0], g_zmReedOff[1], g_zmReedOff[2]);
     mDoMtx_stack_c::XYZrotM(cM_deg2s(g_zmReedOff[3]), cM_deg2s(g_zmReedOff[4]), cM_deg2s(g_zmReedOff[5]));
-    // at his lips (TP's GRASS_WHISTLE_START brings it there; held there through "Blow" and the tune)
-    if (a->mProcID == ::daAlink_c::PROC_GRASS_WHISTLE_WAIT) {
-        const f32 t = a->mProcVar0.field_0x3008 != 0 ? 1.0f : zm_tp_progress(a, a->mProcVar2.field_0x300c != 3);
-        f32 s = (t - 0.5f) / 0.45f;  // (the second half of TP's raise)
-        s = s < 0.0f ? 0.0f : (s > 1.0f ? 1.0f : s);
-        cXyz hand, mouth;
-        mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &hand);
-        mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CHIN_JNT_e));
-        const cXyz mouthOff(g_zmMouthOff[0], g_zmMouthOff[1], g_zmMouthOff[2]);
-        mDoMtx_stack_c::multVec(&mouthOff, &mouth);
-        cXyz d = hand - mouth;
-        if (s > 0.0f && d.abs() > 1.0f) {
-            const cXyz at = hand + (mouth - hand) * s;
-            mDoMtx_stack_c::transS(at.x, at.y, at.z);
-            mDoMtx_stack_c::YrotM(cM_atan2s(d.x, d.z));  // (local z along mouth -> hand)
-            mDoMtx_stack_c::XrotM(cM_atan2s(-d.y, d.absXZ()));
-            mDoMtx_stack_c::transM(g_zmReedLips[0], g_zmReedLips[1], g_zmReedLips[2]);
-            mDoMtx_stack_c::XYZrotM(cM_deg2s(g_zmReedLips[3]), cM_deg2s(g_zmReedLips[4]), cM_deg2s(g_zmReedLips[5]));
-        }
-    }
     a->mHeldItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
     a->mHeldItemModel->calc();
 }
