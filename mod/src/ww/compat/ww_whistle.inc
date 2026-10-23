@@ -36,6 +36,13 @@ f32 g_zmWhFrame[5] = {0.0f, 62.0f, 0.0f, 999.0f, 57.0f};
 f32 g_zmReedOff[6] = {6.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f};
 // where the hawk perches: x, y, z from his left hand joint ("HAWKHAND" tuning line)
 f32 g_zmHawkHand[3] = {0.0f, 0.0f, 0.0f};
+// LAB PREVIEW (WHISTLEFACE, not approved): his face while he blows (TP: setFacePriAnime(GRASS_WHISTLE_START),
+// then GRASS_WHISTLE_PLAY's face; setFaceBasicTexture(FTANM_0) after). 0 = off (WW face as the pose sets it),
+// 1 = A eyes shut softly (TP-like), 2 = B eyes squeezed, 3 = C eyes open + mouth beat ("WHISTLEFACE=n[,beat]" tuning line, ZM_DEV_WHISTLEFACE=n)
+int g_zmWhFace = [] { const char* v = std::getenv("ZM_DEV_WHISTLEFACE"); return v ? std::atoi(v) : 0; }();
+int g_zmWhFaceBeat = 10;   // C: frames per o-mouth / pressed-lips beat
+bool s_whFaceOn = false;   // his face is the whistle's (WW pri texture anime)
+int s_whBlink = 0;         // WW maba blink frame (0 = eyes open, 1..7 the blink)
 bool s_whPuppet = false;  // the puppet stands in for TP's whistle / hawk procs this frame
 bool g_zmWhUpper = true;   // the hawk held in his boomerang's ready upper body (WHISTLEUPPER tuning line)
 bool s_whUpper = false;    // that upper body is on
@@ -74,6 +81,9 @@ void zm_whistle_dev_read() {
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
         } else if (!std::strcmp(line, "WHISTLEUPPER")) {
             g_zmWhUpper = std::atoi(v) != 0;
+        } else if (!std::strcmp(line, "WHISTLEFACE")) {
+            std::sscanf(v, "%d,%d", &g_zmWhFace, &g_zmWhFaceBeat);
+            if (g_zmWhFaceBeat < 1) g_zmWhFaceBeat = 1;
         } else if (!std::strcmp(line, "HAWKHAND")) {
             std::sscanf(v, "%f,%f,%f", &g_zmHawkHand[0], &g_zmHawkHand[1], &g_zmHawkHand[2]);
         }
@@ -107,6 +117,65 @@ f32 zm_tp_progress(::daAlink_c* a, bool upper) {
     const f32 f = upper ? a->mUpperFrameCtrl[2].getFrame() : a->mUnderFrameCtrl[0].getFrame();
     const f32 t = len > 1.0f ? f / len : 1.0f;
     return t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+}
+
+// LAB PREVIEW (WHISTLEFACE): his WW face for TP's whistle phase - WW tex anime table index (mTexAnmIndexTable)
+// and its frame. TP Link: eyes open while the reed comes up, shut as it reaches his lips, shut through the wait
+// and the whole tune. WW faces: 0x85 tbindrinkpre2 (mouth opens, the round "o" at 46, eyes shut softly 51-53),
+// 0x86 tbindrinking2 ("o", eyes shut softly), 0x82 tbindrinkpre (to the "o", eyes squeeze shut 54-57), 0x83
+// tbindrinking ("o", eyes squeezed), 0x00 tmabaa / 0x07 tmabad / 0x0F tmabag (closed / "o" / pressed lips,
+// eyes open with WW's random blink). False: no whistle face.
+bool zm_whistle_face_pick(::daAlink_c* a, int& idx, int& frame) {
+    if (g_zmWhFace <= 0 || a->mProcID != ::daAlink_c::PROC_GRASS_WHISTLE_WAIT) return false;
+    const int timer = a->mProcVar0.field_0x3008;
+    if (a->mProcVar5.field_0x3012 != 0 || timer < 0) return false;  // (TP: setFaceBasicTexture after the tune)
+    if (s_whBlink != 0) {
+        if (++s_whBlink >= 8) s_whBlink = 0;
+    } else if (cM_rnd() < 0.012f) {  // (WW's maba chance, playTextureAnime)
+        s_whBlink = 1;
+    }
+    const int bl = s_whBlink;
+    const bool flute = a->mProcVar2.field_0x300c == 3;
+    f32 t = timer != 0 ? 1.0f : zm_tp_progress(a, !flute) / 0.95f;  // (TP holds its raise a frame short of the end)
+    if (t > 1.0f) t = 1.0f;
+    const int n = timer > 0 ? (a->mProcVar2.field_0x300c == 0 ? 100 : 140) - timer : -1;  // frames blown
+    if (g_zmWhFace == 1) {  // A: TP's shut eyes, soft (WW sleepy lids)
+        idx = t < 1.0f ? 0x85 : 0x86;
+        frame = t < 1.0f ? 36 + int(t * 17.0f) : 0;
+    } else if (g_zmWhFace == 2) {  // B: squeezed shut (WW bottle drink)
+        idx = t < 1.0f ? 0x82 : 0x83;
+        frame = t < 1.0f ? 40 + int(t * 17.0f) : 0;
+    } else {  // C: eyes open and blinking, "o" mouth / pressed lips by beat while blowing (WW song look)
+        if (t < 1.0f) idx = t < 0.5f ? 0x00 : 0x07;
+        else if (n < 0) idx = 0x0F;
+        else idx = ((n / g_zmWhFaceBeat) & 1) ? 0x0F : 0x07;
+        frame = bl;
+    }
+    return true;
+}
+
+void zm_whistle_face_off(daPy_lk_c* b) {
+    if (!s_whFaceOn) return;
+    s_whFaceOn = false;
+    b->resetPriTextureAnime();
+    ::zm::dev("whistle face: off");
+}
+
+// after his frame: the face picked for TP's phase over the one his pose set (playTextureAnime ran)
+void zm_whistle_face(daPy_lk_c* b, ::daAlink_c* a) {
+    static int s_idx = -1;
+    int idx = -1, fr = 0;
+    if (!s_whPuppet || a == NULL || !zm_whistle_face_pick(a, idx, fr)) {
+        zm_whistle_face_off(b);
+        s_idx = -1;
+        return;
+    }
+    b->setPriTextureAnime(u16(idx), fr);
+    b->m3530 = u16(fr);
+    b->m3532 = u16(idx == 0x83 || idx == 0x86 ? 0 : fr);
+    s_whFaceOn = true;
+    if (idx != s_idx) ::zm::dev("whistle face {}: WW tex {:#x} (TP timer {})", g_zmWhFace, idx, int(a->mProcVar0.field_0x3008));
+    s_idx = idx;
 }
 }  // namespace
 
@@ -201,6 +270,7 @@ void zm_whistle_puppet_after(daPy_lk_c* b) {
     if (s_whStatusSaved) std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_whStatus, sizeof(s_whStatus));
     s_whStatusSaved = false;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    zm_whistle_face(b, a);  // (LAB PREVIEW: WHISTLEFACE)
     if (!s_whPuppet || a == NULL || a->mHeldItemModel == NULL) return;
     if (a->mEquipItem != 0x104 && a->mEquipItem != ::dItemNo_HORSE_FLUTE_e) return;
     mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
@@ -239,6 +309,7 @@ void zm_whistle_trace(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
     if (s_whUpper && b != NULL && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) zm_whistle_upper_off(b);  // (back to his own)
+    if (s_whFaceOn && b != NULL && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) zm_whistle_face_off(b);
     static const bool s_dev = std::getenv("ZM_DEV_WHISTLE") != nullptr;  // (the trace: lab only)
     if (!s_dev) return;
     static int s_proc = -1, s_hawk = -1, s_timer = 0x7fff;
