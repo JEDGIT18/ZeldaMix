@@ -1304,7 +1304,7 @@ s32 daPy_lk_c::setItemModel() {
     if (mCurProc == daPyProc_DEMO_LAST_COMBO_e) {
         mpEquippedShieldModel->setBaseTRMtx(mpCLModel->getBaseTRMtx());
         mDoAud_setLinkShieldType(r27_2, 1);
-    } else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e) ||
+    } else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !zm_shield_back(this)) ||
                (mCurProc == daPyProc_DEMO_TOOL_e && mProcVar2.m34D4 == 1) ||
                (checkPlayerGuard() && mEquipItem != dItemNo_SKULL_HAMMER_e) ||
                mCurProc == daPyProc_GUARD_CRASH_e)
@@ -4156,6 +4156,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
                 return procPushPullWait_init(1);
             }
             if (zm_whistle_check(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)
+            if (zm_pedestal_check(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in
             if (orderTalk()) {
                 return true;
             }
@@ -4191,7 +4192,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
                 {
                     return procGrabReady_init();
                 }
-                if (dComIfGp_getDoStatus() == dActStts_UNK43) {
+                if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {
                     return procJumpCut_init(0);
                 }
                 if (dComIfGp_getDoStatus() == dActStts_SIDLE_e) {
@@ -11690,7 +11691,7 @@ BOOL daPy_lk_c::execute() {
         dComIfGp_setDoStatus(dActStts_BLANK_e);
         dComIfGp_setRStatus(dActStts_BLANK_e);
     } else {
-        if (dComIfGp_getDoStatus() == dActStts_UNK43) {
+        if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {
             dComIfGp_setDoStatus(dActStts_JUMP_e);
         }
 #if VERSION > VERSION_DEMO

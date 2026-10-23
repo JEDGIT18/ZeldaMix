@@ -168,6 +168,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 BOOL daPy_lk_c::procZmPuppet() {
     if (!zm_puppet_csduel(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // TP's duel / boss demos (ww_cs_duel.inc)
         !zm_puppet_shade(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // the Hero's Shade lessons (ww_cs_shade.inc)
+        !zm_puppet_pedestal(this, s_tp.proc, s_puppetAnm) &&  // TP's pedestal, sword / rod revive (ww_cs_pedestal.inc)
         !zm_puppet_csboss(this, s_tp.proc, s_puppetAnm) &&  // TP's boss demos (ww_cs_boss.inc)
         !zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
         !zm_puppet_goroncatch(this, s_tp.proc, s_puppetAnm) &&  // TP's Goron / goat catch (ww_goroncatch.inc)
@@ -261,6 +262,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     b->execute();
     zm_whistle_puppet_after(b);  // TP's reed in his hand (ww_whistle.inc)
     zm_goroncatch_puppet_after();
+    zm_pedestal_puppet_after(b, tp);  // the baton in his hand at TP's rod revive (ww_cs_pedestal.inc)
     zm_handoff_puppet_after(b, tp);  // TP's present item on his palm, his bottle (ww_cs_handoff.inc)
     zm_puppet_carry(b, tp, true);
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)

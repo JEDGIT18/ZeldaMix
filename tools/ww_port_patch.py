@@ -747,6 +747,17 @@ RULES = [
      r"\1\2            if (zm_goroncatch_check(this)) return true; // [zeldamix] TP's Goron / goat catch\2", "goron catch"),
     # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice checked before WW's
     # damage, TP's ice blows freeze him; TP's fire blows (dCcD_MTRL_FIRE) light WW's flames on him
+    # TP's Master Sword pedestal (ww_cs_pedestal.inc): "Strike" by the pedestal tag, A stabs the sword in
+    (r"(            if \(zm_whistle_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_pedestal_check)",
+     r"\1\2            if (zm_pedestal_check(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in\2",
+     "pedestal strike"),
+    # TP's onShieldBackBone (ww_cs_pedestal.inc): his shield stays on his back with his sword in his hand
+    (r"\} else if \(\(mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e\)( && !zm_shield_back\(this\))? \|\|",
+     "} else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !zm_shield_back(this)) ||",
+     "shield on his back"),
+    # TP's "Strike" (ww_cs_pedestal.inc) reads back as WW's dActStts_UNK43, which execute's end turns into "Jump"
+    (r"if \(dComIfGp_getDoStatus\(\) == dActStts_UNK43\)( && !zm_pedestal_strike\(\))? \{",
+     "if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {", "pedestal strike label"),
     (r"(        daPyProc_ZM_CHAIN_e = 0xEE, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_FREEZE_e)",
      r"\1\2        daPyProc_ZM_FREEZE_e = 0xEF, // [zeldamix] frozen (TP's freeze)\2", "freeze id"),
     (r"(    /\* 0xEE \*/ \{&daPy_lk_c::procZmChain,[^\r\n]*)(\r?\n)(?!\s+/\* 0xEF)",
