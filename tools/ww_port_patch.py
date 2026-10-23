@@ -630,6 +630,10 @@ RULES = [
     # TP runs the event (WW's changeDemoProc read WW event data TP doesn't have and crashed)
     (r"(\r?\n    )if \(!checkSpecialDemoMode\(\)\) \{(\r?\n        if \(!changeDemoProc\(\))",
      r"\1if (!checkSpecialDemoMode() && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP's event runs\2", "puppet no demo procs"),
+    # ... nor while WW's last blow (dProcLastCombo) plays for TP's finish on Ganondorf (ww_cs_duel.inc)
+    (r"if \(!checkSpecialDemoMode\(\) && mCurProc != daPyProc_ZM_PUPPET_e\) \{ // \[zeldamix\] TP's event runs",
+     "if (!checkSpecialDemoMode() && mCurProc != daPyProc_ZM_PUPPET_e && mCurProc != daPyProc_DEMO_LAST_COMBO_e) { // [zeldamix] TP's event runs",
+     "puppet last blow"),
     # Damage floors and walls: TP's rule (polygon argument bits 0x60, ww_engine.hpp zm_tp_damage_poly),
     # not WW's surface codes (TP's numbering made Link's house floor hurt him)
     (r"mAcch\.ChkGroundHit\(\) && \(\s*mCurrAttributeCode == dBgS_Attr_DAMAGE_e \|\|\s*mCurrAttributeCode == dBgS_Attr_ELECTRICITY_e\s*\)\)",

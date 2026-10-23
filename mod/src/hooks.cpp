@@ -27,6 +27,7 @@
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 
+namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
@@ -306,6 +307,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     int result = 1;
     g_wwRanThisFrame = false;
     g_wwPuppet = false;
+    ww::zm_csduel_lab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
     ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable

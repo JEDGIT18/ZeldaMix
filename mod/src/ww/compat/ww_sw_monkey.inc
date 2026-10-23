@@ -222,6 +222,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
 // stayed the stand-in, frozen. He goes on from TP Link's last move: waiting on the ground, else falling
 // with TP Link's speed.
 void zm_puppet_leave(daPy_lk_c* b) {
+    if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) b->procWait_init();  // (WW's last blow on Ganondorf: ww_cs_duel.inc)
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return;
     g_zmMonkeyHung = false;  // (a later event's TP auto jump - a void out's - is no jump off the chain)
     b->shape_angle.x = b->current.angle.x = 0;

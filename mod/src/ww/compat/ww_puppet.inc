@@ -166,7 +166,8 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_shade(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // the Hero's Shade lessons (ww_cs_shade.inc)
+    if (!zm_puppet_csduel(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // TP's duel / boss demos (ww_cs_duel.inc)
+        !zm_puppet_shade(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // the Hero's Shade lessons (ww_cs_shade.inc)
         !zm_puppet_csboss(this, s_tp.proc, s_puppetAnm) &&  // TP's boss demos (ww_cs_boss.inc)
         !zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
         !zm_puppet_goroncatch(this, s_tp.proc, s_puppetAnm) &&  // TP's Goron / goat catch (ww_goroncatch.inc)
@@ -199,7 +200,8 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
         s_tp.chest = (box != NULL && fopAcM_GetName(box) == ::fpcNm_TBOX_e) ? box : nullptr;
         s_tp.chestShape = s_tp.chest != nullptr ? ((::daTbox_c*)box)->getShapeType() : 0;
     }
-    if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) b->procZmPuppet_init();
+    // (TP's finish on Ganondorf: WW's own last blow runs instead - ww_cs_duel.inc)
+    if (!zm_csduel_finish(b, s_tp.proc) && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) b->procZmPuppet_init();
     cXyz pos = tp->current.pos;
     // through a door: TP Link's body (root joint), which moves smoothly - TP moves its position after
     // the body in steps (up to ~35 at a time); his root sits on his position there (root mode 1)
@@ -220,6 +222,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_freezefire_place(b, tp, &pos);    // thrown up out of TP's lava (ww_freezefire.inc)
     zm_puppet_sumo_place(tp, &pos);             // TP's sumo moves TP Link's body (ww_sumo.inc)
     zm_puppet_goroncatch_place(tp, &pos, &yaw);  // TP's catch and throw move and turn it (ww_goroncatch.inc)
+    zm_csduel_place(tp, &pos);                  // his last blow on Ganondorf (ww_cs_duel.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;

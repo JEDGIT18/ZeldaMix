@@ -109,6 +109,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_cs_boss.inc"  // TP's boss / miniboss demos (TP runs, WW draw, stance, cheer, look up)
 #include "ww/compat/ww_cs_scripted.inc"  // TP's scripted cutscenes: lab tools (PLAYEVT / CSEVT / CSAUTOA)
 #include "ww/compat/ww_cs_shade.inc"  // the Hero's Shade lessons (TP runs, WW poses)
+#include "ww/compat/ww_cs_duel.inc"  // TP's duel / boss demos as WW poses, lab previews (CSDEMO / CSPOSE)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage
