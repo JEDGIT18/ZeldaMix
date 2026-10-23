@@ -127,6 +127,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"
+#include "ww/compat/ww_headturn.inc"  // his head turn toward his talk partner (TP's look target)
 }  // namespace ww
 
 #include "link/hd_link.hpp"

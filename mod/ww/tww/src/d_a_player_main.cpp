@@ -9097,10 +9097,10 @@ void daPy_lk_c::setNeckAngle() {
         } else if (r27 < -10000) {
             r27 = -10000;
         }
-        if (r23_3 > m_HIO->mShip.m.field_0x0) {
-            r23_3 = m_HIO->mShip.m.field_0x0;
-        } else if (r23_3 < -m_HIO->mShip.m.field_0x0) {
-            r23_3 = -m_HIO->mShip.m.field_0x0;
+        if (r23_3 > zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
+            r23_3 = zm_neck_max_h(this, m_HIO->mShip.m.field_0x0);
+        } else if (r23_3 < -zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
+            r23_3 = -zm_neck_max_h(this, m_HIO->mShip.m.field_0x0);
         }
         if (checkModeFlg(ModeFlg_00000080) && m_anm_heap_upper[UPPER_MOVE0_e].mIdx != dRes_INDEX_LKANM_BCK_DASHKAZE_e &&
             m_anm_heap_upper[UPPER_MOVE1_e].mIdx != dRes_INDEX_LKANM_BCK_DASHKAZE_e)
@@ -9160,10 +9160,10 @@ void daPy_lk_c::setNeckAngle() {
     cLib_addCalcAngleS(&m3564.y, r23, 3, 0x1000, 0x100);
     if (checkModeFlg(ModeFlg_00000080)) {
         s16 r4 = r25_3 + m3564.y;
-        if (r4 > m_HIO->mShip.m.field_0x0) {
-            m3564.y = m_HIO->mShip.m.field_0x0 - r25_3;
-        } else if (r4 < -m_HIO->mShip.m.field_0x0) {
-            m3564.y = -(m_HIO->mShip.m.field_0x0 + r25_3);
+        if (r4 > zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
+            m3564.y = zm_neck_max_h(this, m_HIO->mShip.m.field_0x0) - r25_3;
+        } else if (r4 < -zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
+            m3564.y = -(zm_neck_max_h(this, m_HIO->mShip.m.field_0x0) + r25_3);
         }
     }
     if (mCurProc != daPyProc_DAMAGE_e) {

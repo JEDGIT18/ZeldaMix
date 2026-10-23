@@ -709,6 +709,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::zm_cs_lab(alink);  // lab: TP's scripted cutscenes on order (ww_cs_scripted.inc)
     ww::zm_handoff_lab(alink);  // lab: TP's trade item on X, TP's shop drink (ww_cs_handoff.inc)
     ww::zm_csboss_lab(alink);  // lab: ZM_DEV_BOSSCLEAR (ww_cs_boss.inc)
+    ww::zm_headturn_lab(alink, g_body);  // lab: TP's Midna call on order (ww_headturn.inc)
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
     // ZM_DEV_TPLINK=1 (TP's own code runs Link, for reference): the lab enemies spawn in front of TP Link
     static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();

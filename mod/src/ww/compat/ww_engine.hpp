@@ -202,6 +202,9 @@ extern f32 g_zmCrodTip[3];                       // dev tuning (CROD line)
 void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed);  // after TP Link's execute
 bool zm_puppet_on(daPy_lk_c* b);
 bool zm_puppet_look(daPy_lk_c* b, cXyz* out);   // setNeckAngle: his look in TP's events
+void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc);  // (ww_headturn.inc) his head to his talk partner
+s16 zm_neck_max_h(daPy_lk_c* b, s16 ww);         // setNeckAngle: sideways limit (TP's while talking)
+void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body);        // lab: ZM_DEV_MIDNACALL / MIDNACALL line
 extern f32 g_zmChestDist[2];                     // dev tuning (CHESTDIST line)
 extern f32 g_zmItemEyeUp, g_zmTalkEyeUp, g_zmTalkPitch;                        // dev tuning (EYEUP line)
 extern f32 g_zmItemGetUp, g_zmItemGetIn;                        // dev tuning (ITEMGET line)

@@ -259,6 +259,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_carry(b, tp, false);  // a Sol TP Link holds for him: over his head (ww_grab.inc)
     zm_whistle_puppet_before(tp);  // TP's prompts kept through his frame (ww_whistle.inc)
     zm_goroncatch_puppet_before(tp);  // (and TP's catch prompts: ww_goroncatch.inc)
+    zm_headturn_talk(b, tp, s_tp.proc);  // talking: his head turns to the one he talks to (ww_headturn.inc)
     b->execute();
     zm_whistle_puppet_after(b);  // TP's reed in his hand (ww_whistle.inc)
     zm_goroncatch_puppet_after();
@@ -267,45 +268,6 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_carry(b, tp, true);
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
-    // talking: he looks at the one he talks to (TP getNeckAimPos: the talk partner's eyes; Midna's for
-    // her and her hint tags)
-    if (s_tp.proc == ::daAlink_c::PROC_TALK) {
-        fopAc_ac_c* partner = ::fopAcM_getTalkEventPartner(tp);
-        const cXyz* at = partner != NULL ? &partner->eyePos : nullptr;
-        if (partner != NULL) {
-            const s16 nm = fopAcM_GetName(partner);
-            if (nm == ::fpcNm_MIDNA_e || nm == ::fpcNm_Tag_Wljump_e || nm == ::fpcNm_Tag_Mhint_e || nm == ::fpcNm_Tag_Mstop_e ||
-                nm == ::fpcNm_Tag_Mwait_e) {
-                if (fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor()) at = &midna->eyePos;
-            }
-        }
-        // (his head turn - setNeckAngle - bent the HD head down and away even capped to 10 deg: only his
-        // eyes look, by the pitch to the partner's eyes: tall adults up, children and Midna about level)
-        g_zmPuppetLookOn = false;
-        f32 up = 0.0f;
-        if (at != nullptr) {
-            MtxP head = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
-            const cXyz d(at->x - head[0][3], at->y - head[1][3], at->z - head[2][3]);
-            const f32 deg = f32(cM_atan2s(d.y, std::sqrt(d.x * d.x + d.z * d.z))) * 360.0f / 65536.0f;
-            up = cLib_minMaxLimit(deg / g_zmTalkPitch * g_zmTalkEyeUp, -0.06f, g_zmTalkEyeUp);
-            static int zt = 0;
-            if ((zt++ % 60) == 0) ::zm::dev("talk look: partner {:#x} {:.0f} deg up -> eyes {:.3f}", partner ? int(fopAcM_GetName(partner)) : -1, deg, up);
-        }
-        // (eased in our own copy: WW's setNeckAngle zeroes the pupils every frame when it has no target,
-        // so easing the pupils themselves only ever got a step away from 0)
-        static f32 s_eyeUp = 0.0f;
-        cLib_addCalc(&s_eyeUp, up, 0.25f, 0.02f, 0.002f);
-        if (b->m_tex_eye_scroll[0] && b->m_tex_eye_scroll[1]) {
-            daPy_matAnm_c::onEyeMoveFlg();
-            daPy_matAnm_c::setMorfFrame(0);
-            for (int e = 0; e < 2; e++) {
-                b->m_tex_eye_scroll[e]->setNowOffsetY(s_eyeUp);
-                b->m_tex_eye_scroll[e]->setNowOffsetX(0.0f);
-            }
-        }
-    } else if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) {
-        g_zmPuppetLookOn = false;
-    }
     // the item he gets: over his raised (left) hand - TP places it from TP Link's position and facing
     // (d_a_demo_item set_pos), which still face the chest; TP's own fixed-position mode (arg flag 0x8,
     // mOffsetPos) holds it where his hand is
