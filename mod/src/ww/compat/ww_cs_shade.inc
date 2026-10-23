@@ -1,0 +1,191 @@
+// The Hero's Shade's lessons (cutscene group C, user picks 2026-10-22: option A for every skill). Stage
+// F_SP200 (room 0 layer 7, daNpc_Kn_c). TP's events (KN_tch01D..07D / KN_a event lists) give TP Link demo
+// modes that run his own skill procs as demonstrations; WW Link (the event puppet) is drawn with WW's own
+// animations keyed on TP Link's proc, one phase per TP proc (two-animation chains play on as TP moves on),
+// his sword and shield in his hands where TP's are:
+//   ready: 76 PROC_SWORD_READY / 23 PROC_ATN_ACTOR_WAIT -> WW's sword draw + WAITB (his battle stance)
+//   nod: 60 PROC_NOD -> SEYYES
+//   Ending Blow: 81 PROC_CUT_DOWN / _LAND, 16 PROC_BACK_JUMP / _LAND -> JATTACK, JATTACKLAND, ROLLB, ROLLBLAND
+//     (as WW Link's own Ending Blow, ww_swordskill.inc)
+//   Shield Attack: 75 PROC_GUARD_ATTACK -> DIFENCEA
+//   Back Slice: 82 PROC_TURN_MOVE, then PROC_CUT_FINISH_JUMP_UP / _LAND -> MROLLLC (WW's roll-around parry cut)
+//     through all three, then WAITB
+//   Helm Splitter: 83 PROC_CUT_HEAD / _LAND -> MJMPC (WW's jump-over parry cut) through both, then WAITB
+//   Mortal Draw: 87 PROC_CUT_FAST_READY -> WW's sheath + CROUCH; 84 PROC_CUT_FINISH -> sword in hand + CUTR
+//   Jump Strike: 92 PROC_CUT_LARGE_JUMP_CHARGE / PROC_CUT_TURN_MOVE -> CUTTURNP (held); 86 PROC_CUT_LARGE_JUMP /
+//     _LAND -> JATTACK, JATTACKLAND
+//   Great Spin: 36 prm0 51 PROC_CUT_TURN -> CUTTURNB (WW's Hurricane Spin: his model turned by m34EC as WW's
+//     procCutRoll turns it, cutRoll HIO turn speed and length), the last turn finished to his facing, then WAITB
+//   flourish: 30 prm0 1 PROC_SWORD_UNEQUIP_SP -> POWUP (WW's Master Sword raise); prm0 0 -> WW's sheath + WAITS
+namespace {
+int s_shKey = -1;   // TP proc * 16 + its demo prm0 the phase was started for
+int s_shNext = -1;  // after this phase's animation: this one (WAITB), or -1 hold / -2 the Hurricane Spin
+int s_shSpin = 0;   // the Hurricane Spin: frames of full turn left (WW procCutRoll mProcVar0.m34D0); -1 finishing the turn
+bool s_shTwist = false;  // his body turned by m34EC (WW's spin turns his model, not his facing)
+}  // namespace
+
+bool zm_shade_stage() {
+    const char* st = ::dComIfGp_getStartStageName();
+    return st != NULL && std::strcmp(st, "F_SP200") == 0;
+}
+
+// His sword (and shield) in his hands at once, as TP's are
+void zm_shade_sword_in_hand(daPy_lk_c* b) {
+    if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || !b->checkSwordEquip()) return;
+    b->deleteEquipItem(FALSE);
+    b->setSwordModel(FALSE);
+}
+
+// His own draw (upper REST, the sword in his hand at its frame 7)
+void zm_shade_draw(daPy_lk_c* b) {
+    if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || b->checkEquipAnime() || !b->checkSwordEquip()) return;
+    b->setAnimeEquipSword(TRUE);
+}
+
+// His own sheath
+void zm_shade_sheath(daPy_lk_c* b) {
+    if (b->mEquipItem == daPy_lk_c::daPyItem_NONE_e || b->checkEquipAnime()) return;
+    b->setAnimeUnequip();
+}
+
+void zm_shade_play(daPy_lk_c* b, int& puppetAnm, int anm, f32 rate = 1.0f, f32 start = 0.0f, s16 end = -1, f32 blend = 5.0f) {
+    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, start, end, blend);
+    puppetAnm = anm;
+}
+
+// The event puppet (ww_puppet.inc): false = not the Shade's arena or not one of these procs
+bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
+    if (s_shTwist && tpProc != ::daAlink_c::PROC_CUT_TURN) {
+        b->m34EC = 0;
+        s_shTwist = false;
+    }
+    if (!zm_shade_stage()) return false;
+    const int key = tpProc * 16 + (prm0 & 15);
+    const bool fresh = key != s_shKey;
+    const auto& cut = b->m_HIO->mCut;
+    const auto& bj = b->m_HIO->mBackJump;
+    switch (tpProc) {
+    case ::daAlink_c::PROC_SWORD_READY:
+    case ::daAlink_c::PROC_ATN_ACTOR_WAIT:
+        zm_shade_draw(b);
+        if (puppetAnm != daPy_lk_c::ANM_WAITB) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_NOD:
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_SEYYES, 1.0f, 0.0f, -1, 3.0f);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_CUT_DOWN:
+    case ::daAlink_c::PROC_CUT_LARGE_JUMP:
+        zm_shade_sword_in_hand(b);
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_JATTACK, cut.mCutJump.m.field_0x8, cut.mCutJump.m.field_0xC,
+                                 cut.mCutJump.m.field_0x0, cut.mCutJump.m.field_0x10);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_CUT_DOWN_LAND:
+    case ::daAlink_c::PROC_CUT_LARGE_JUMP_LAND:
+        zm_shade_sword_in_hand(b);
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_JATTACKLAND, cut.mCutJump.m.field_0x38, cut.mCutJump.m.field_0x3C,
+                                 cut.mCutJump.m.field_0x2, cut.mCutJump.m.field_0x40);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_BACK_JUMP:
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ROLLB, bj.m.field_0x4, bj.m.field_0x8, bj.m.field_0x0, bj.m.field_0xC);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_BACK_JUMP_LAND:
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ROLLBLAND, bj.m.field_0x24, bj.m.field_0x28, bj.m.field_0x2, bj.m.field_0x2C);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_GUARD_ATTACK:
+        zm_shade_sword_in_hand(b);
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_DIFENCEA);
+        s_shNext = daPy_lk_c::ANM_WAITB;
+        break;
+    case ::daAlink_c::PROC_TURN_MOVE:
+    case ::daAlink_c::PROC_CUT_FINISH_JUMP_UP:
+    case ::daAlink_c::PROC_CUT_FINISH_JUMP_UP_LAND:
+        zm_shade_sword_in_hand(b);
+        // (one animation through TP's three procs: it goes on, then WAITB)
+        if (fresh && tpProc == ::daAlink_c::PROC_TURN_MOVE) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_MROLLLC);
+        s_shNext = daPy_lk_c::ANM_WAITB;
+        break;
+    case ::daAlink_c::PROC_CUT_HEAD:
+    case ::daAlink_c::PROC_CUT_HEAD_LAND:
+        zm_shade_sword_in_hand(b);
+        if (fresh && tpProc == ::daAlink_c::PROC_CUT_HEAD) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_MJMPC);
+        s_shNext = daPy_lk_c::ANM_WAITB;
+        break;
+    case ::daAlink_c::PROC_CUT_FAST_READY:
+        zm_shade_sheath(b);
+        if (puppetAnm != daPy_lk_c::ANM_CROUCH) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CROUCH);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_CUT_FINISH:
+        zm_shade_sword_in_hand(b);
+        if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CUTR);
+        s_shNext = daPy_lk_c::ANM_WAITB;
+        break;
+    case ::daAlink_c::PROC_CUT_LARGE_JUMP_CHARGE:
+    case ::daAlink_c::PROC_CUT_TURN_MOVE:
+        zm_shade_sword_in_hand(b);
+        if (puppetAnm != daPy_lk_c::ANM_CUTTURNP) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CUTTURNP);
+        s_shNext = -1;
+        break;
+    case ::daAlink_c::PROC_CUT_TURN:
+        zm_shade_sword_in_hand(b);
+        if (fresh) {
+            zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CUTTURNB, cut.mCutRoll.m.field_0x8, cut.mCutRoll.m.field_0xC,
+                          cut.mCutRoll.m.field_0x0, cut.mCutRoll.m.field_0x10);
+            s_shSpin = cut.mCutRoll.m.field_0x2;
+            b->m34EC = 0;
+            s_shTwist = true;
+            s_shNext = -2;
+        }
+        break;
+    case ::daAlink_c::PROC_SWORD_UNEQUIP_SP:
+        if (prm0 != 0) {
+            zm_shade_sword_in_hand(b);
+            if (fresh) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_POWUP, 1.0f, 0.0f, -1, 3.0f);
+        } else {
+            zm_shade_sheath(b);
+            if (puppetAnm != daPy_lk_c::ANM_WAITS) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITS);
+        }
+        s_shNext = -1;
+        break;
+    default:
+        s_shKey = -1;
+        return false;
+    }
+    if (fresh) {
+        s_shKey = key;
+        ::zm::dev("shade: TP proc {:#x} prm0 {} -> WW anm {:#x} (sword {})", tpProc, prm0, puppetAnm,
+                  b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e ? "in hand" : "not in hand");
+    }
+    // the phase's animation is over: the next one, or the same again (the Great Spin)
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    if (s_shNext != -1 && fc.getEnd() > 2 && (fc.getRate() < 0.01f || fc.getFrame() >= f32(fc.getEnd()) - 1.0f)) {
+        if (s_shNext == -2) {
+            // WW procCutRoll: the start pose is held while his model turns field_0x4 a frame for field_0x2 frames;
+            // then the turn he is in is finished up to his facing (TP's facing is his) and he stands ready
+            const s16 step = cut.mCutRoll.m.field_0x4;
+            if (s_shSpin > 0) {
+                s_shSpin--;
+                b->m34EC -= step;
+            } else if (s_shSpin == 0 || std::abs(int(b->m34EC)) > std::abs(int(step))) {
+                s_shSpin = -1;
+                b->m34EC -= step;
+                if (std::abs(int(b->m34EC)) <= std::abs(int(step))) s_shSpin = -2;
+            } else {
+                b->m34EC = 0;
+                s_shNext = -1;
+                zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+                ::zm::dev("shade: Hurricane Spin over");
+            }
+        } else if (puppetAnm != s_shNext) {
+            zm_shade_play(b, puppetAnm, s_shNext);
+        }
+    }
+    b->m34C2 = 0;
+    return true;
+}
