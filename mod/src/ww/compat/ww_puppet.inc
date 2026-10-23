@@ -166,7 +166,8 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
+    if (!zm_puppet_csboss(this, s_tp.proc, s_puppetAnm) &&  // TP's boss demos (ww_cs_boss.inc)
+        !zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
         !zm_puppet_goroncatch(this, s_tp.proc, s_puppetAnm) &&  // TP's Goron / goat catch (ww_goroncatch.inc)
         !zm_puppet_board(this, s_tp.proc, s_puppetAnm) &&  // TP's ice leaf (ww_board.inc)
         !zm_puppet_whistle(this, s_tp.proc, s_puppetAnm) &&  // TP's call grass and hawk (ww_whistle.inc)

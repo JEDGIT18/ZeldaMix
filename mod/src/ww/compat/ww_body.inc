@@ -707,6 +707,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner);
 
 void ww_lab_setup(daAlink_c* alink) {
     ww::zm_handoff_lab(alink);  // lab: TP's trade item on X, TP's shop drink (ww_cs_handoff.inc)
+    ww::zm_csboss_lab(alink);  // lab: ZM_DEV_BOSSCLEAR (ww_cs_boss.inc)
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
     // ZM_DEV_TPLINK=1 (TP's own code runs Link, for reference): the lab enemies spawn in front of TP Link
     static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
