@@ -126,3 +126,5 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
 s16 zm_neck_max_h(daPy_lk_c* b, s16 ww) {
     return (s_zmHeadTalk && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) ? s16(::daAlinkHIO_basic_c0::m.mHeadMaxTurnHorizontal) : ww;
 }
+
+#include "ww/compat/ww_midnacall.inc"  // TP's Z: Midna call as WW Link

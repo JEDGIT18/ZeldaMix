@@ -27,6 +27,7 @@
 #include "d/d_com_inf_actor.h"  // (dComIfGoat_GetThrow)
 #include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
 #include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
+#include "d/actor/d_a_tag_mhint.h"  // TP's Midna hint tags (ww_midnacall.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.

@@ -1731,6 +1731,7 @@ bool ww_body_execute(daAlink_c* alink) {
     } else if (g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_SWIM)) {
         alink->eventInfo.onCondition(dEvtCnd_CANTALK_e);
     }
+    ww::zm_midna_tick(alink);  // TP's Midna call delay (ww_midnacall.inc)
     // TP's climb top-out (d_a_alink_hang.inc: checkClimbGround -> RFLG0_CLIMB_END_HANG + procHangClimbInit,
     // in MODE_CLIMB): actors read it on TP Link that frame (Jaggle on Ordon's hill stands up for his
     // NEED_YOUR_HELP talk - without it he stayed crouched and the event never went on). His WW wall climb

@@ -536,6 +536,10 @@ RULES = [
     (r"(        fopAcM_orderTalkEvent\(this, mpAttnActorA\);\r?\n        return true;\r?\n    \})(\r?\n)(?!\s+if \(zm_trade_talk)",
      r"\1\2    if (zm_trade_talk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)\2",
      "trade item show"),
+    # TP's Z: Midna call (TP orderTalk -> orderZTalk after the trade items; ww_midnacall.inc)
+    (r"(    if \(zm_trade_talk\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_midna_ztalk)",
+     r"\1\2    if (zm_midna_ztalk(this)) return true; // [zeldamix] TP's Z: Midna call (ww_midnacall.inc)\2",
+     "midna z talk"),
     # TP's Slingshot as his bow (user 2026-10-16: TP's model toon-lit, WW's bow moves, TP's seed and
     # rules; ww_sling.inc). The model and its band animations replace the bow's ...
     (r"(void daPy_lk_c::setBowModel\(\) \{)(\r?\n)(?!    if \(zm_sling_set_model)",

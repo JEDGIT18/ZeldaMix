@@ -4040,6 +4040,7 @@ int daPy_lk_c::orderTalk() {
         return true;
     }
     if (zm_trade_talk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)
+    if (zm_midna_ztalk(this)) return true; // [zeldamix] TP's Z: Midna call (ww_midnacall.inc)
     if ((mpAttnEntryX != NULL && ((mpAttnEntryX->mType == fopAc_Attn_TYPE_SPEAK_e ||
                                      ((mpAttnEntryX->mType == fopAc_Attn_TYPE_TALK_e &&
                                        mpAttnActorLockOn == mpAttnActorX))))) &&

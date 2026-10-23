@@ -205,6 +205,8 @@ bool zm_puppet_look(daPy_lk_c* b, cXyz* out);   // setNeckAngle: his look in TP'
 void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc);  // (ww_headturn.inc) his head to his talk partner
 s16 zm_neck_max_h(daPy_lk_c* b, s16 ww);         // setNeckAngle: sideways limit (TP's while talking)
 void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body);        // lab: ZM_DEV_MIDNACALL / MIDNACALL line
+bool zm_midna_ztalk(daPy_lk_c* b);                // (ww_midnacall.inc) TP's Z: Midna call (WW orderTalk)
+void zm_midna_tick(::daAlink_c* a);              // (ww_midnacall.inc) every frame he runs
 extern f32 g_zmChestDist[2];                     // dev tuning (CHESTDIST line)
 extern f32 g_zmItemEyeUp, g_zmTalkEyeUp, g_zmTalkPitch;                        // dev tuning (EYEUP line)
 extern f32 g_zmItemGetUp, g_zmItemGetIn;                        // dev tuning (ITEMGET line)
