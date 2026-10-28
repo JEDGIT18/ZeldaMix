@@ -177,6 +177,9 @@ void zm_spinner_concat(daPy_lk_c* b);            // setWorldMatrix: tilted with 
 // TP's ice leaf snowboarding (ww_board.inc)
 bool zm_board_check(daPy_lk_c* b);               // by the leaf: "Get on", A gets on
 void zm_board_concat(daPy_lk_c* b);              // setWorldMatrix: on the leaf as TP Link
+// TP's Epona (ww_horse.inc)
+bool zm_horse_check(daPy_lk_c* b);               // by her: "Get on", A gets on
+void zm_horse_concat(daPy_lk_c* b);              // setWorldMatrix: tilted with her
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)

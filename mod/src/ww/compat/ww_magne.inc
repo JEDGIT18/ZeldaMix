@@ -255,6 +255,7 @@ BOOL daPy_lk_c::procZmMagneFly() {
 void zm_magne_concat(daPy_lk_c* b) {
     zm_spinner_concat(b);  // (ww_spinner.inc: riding TP's Spinner)
     zm_board_concat(b);    // (ww_board.inc: on TP's ice leaf)
+    zm_horse_concat(b);    // (ww_horse.inc: on TP's Epona)
     zm_sand_concat(b);     // (ww_sand.inc: sunk into TP's quicksand)
     if (!s_zmMagne) return;
     if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) mDoMtx_stack_c::concat(a->mMagneBootMtx);

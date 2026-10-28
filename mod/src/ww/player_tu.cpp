@@ -14,6 +14,8 @@
 #include "d/actor/d_a_mg_rod.h"  // TP's fishing rod actor (ww_rod.inc)
 #include "d/actor/d_a_spinner.h"  // TP's Spinner (ww_spinner.inc)
 #include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (ww_board.inc)
+#include "d/actor/d_a_horse.h"  // TP's Epona (ww_horse.inc)
+#include "d/actor/d_a_npc_kolin.h"  // Colin's no-ride talk (ww_horse.inc)
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
@@ -120,6 +122,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_cs_scripted.inc"  // TP's scripted cutscenes: lab tools (PLAYEVT / CSEVT / CSAUTOA)
 #include "ww/compat/ww_cs_shade.inc"  // the Hero's Shade lessons (TP runs, WW poses)
 #include "ww/compat/ww_cs_duel.inc"  // TP's duel / boss demos as WW poses, lab previews (CSDEMO / CSPOSE)
+#include "ww/compat/ww_horse.inc"  // TP's Epona (TP rides, WW drawn on her)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage

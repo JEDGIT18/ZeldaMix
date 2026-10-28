@@ -29,6 +29,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK for TP actors
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
+namespace ww { void zm_horse_lab(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
@@ -170,6 +171,13 @@ bool tp_board(daAlink_c* link) {
            (link->mProcID >= daAlink_c::PROC_BOARD_RIDE && link->mProcID <= daAlink_c::PROC_BOARD_CUT_TURN);
 }
 
+// TP's Epona (and a boar): TP's horse procs ride, WW Link is drawn on her (ww_horse.inc), from TP's mount
+// to the end of its get off (TP's rideGetOff comes before the get-off animation ends)
+bool tp_horse(daAlink_c* link) {
+    return link->checkHorseRide() || link->checkBoarRide() ||
+           (link->mProcID >= daAlink_c::PROC_HORSE_RIDE && link->mProcID <= daAlink_c::PROC_BOAR_RUN);
+}
+
 // TP's scripted (JStudio) cutscenes: a demo actor drives TP Link - daAlink_c::setDemoData binds him to
 // dDemo_c::getActor(demoActorID) and switches him to the tool demo type (PROC_TOOL_DEMO and the demo
 // archive's own modes). User (2026-10-22): TP Link plays them himself, his own model, animations and items,
@@ -181,7 +189,7 @@ bool tp_scripted(daAlink_c* link) {
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link->checkWolf()) return "wolf";
-    if (link->checkHorseRide()) return "horse";
+    if (tp_horse(link)) return "horse";
     if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";  // TP Link in TP's JStudio cutscenes
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
     if (tp_board(link)) return "board";
@@ -328,6 +336,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     g_wwRanThisFrame = false;
     g_wwPuppet = false;
     ww::zm_csduel_lab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
+    ww::zm_horse_lab(link);   // lab: HORSE* tuning lines (ww_horse.inc)
     ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
@@ -385,7 +394,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
         // and on TP's ice leaf (from the frame he gets on: ww_board.inc hands over then)
         if ((why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "whistle") == 0 ||
-                     std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
+                     std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 ||
+                     std::strcmp(why, "horse") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
             g_wwPuppet = ww_body_puppet(link);
         }
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)

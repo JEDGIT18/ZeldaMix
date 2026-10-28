@@ -173,6 +173,7 @@ BOOL daPy_lk_c::procZmPuppet() {
         !zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
         !zm_puppet_goroncatch(this, s_tp.proc, s_puppetAnm) &&  // TP's Goron / goat catch (ww_goroncatch.inc)
         !zm_puppet_board(this, s_tp.proc, s_puppetAnm) &&  // TP's ice leaf (ww_board.inc)
+        !zm_puppet_horse(this, s_tp.proc, s_puppetAnm) &&  // TP's Epona (ww_horse.inc)
         !zm_puppet_whistle(this, s_tp.proc, s_puppetAnm) &&  // TP's call grass and hawk (ww_whistle.inc)
         !zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
         !zm_puppet_handoff(this, s_tp.proc, s_puppetAnm) &&  // TP's item show / shop drink (ww_cs_handoff.inc)
@@ -224,6 +225,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_sumo_place(tp, &pos);             // TP's sumo moves TP Link's body (ww_sumo.inc)
     zm_puppet_goroncatch_place(tp, &pos, &yaw);  // TP's catch and throw move and turn it (ww_goroncatch.inc)
     zm_csduel_place(tp, &pos);                  // his last blow on Ganondorf (ww_cs_duel.inc)
+    zm_puppet_horse_place(tp, &pos, &yaw);      // on TP's Epona: his hips on TP Link's (ww_horse.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;
@@ -266,6 +268,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_pedestal_puppet_after(b, tp);  // the baton in his hand at TP's rod revive (ww_cs_pedestal.inc)
     zm_handoff_puppet_after(b, tp);  // TP's present item on his palm, his bottle (ww_cs_handoff.inc)
     zm_puppet_carry(b, tp, true);
+    zm_puppet_horse_after(b, tp);  // (ww_horse.inc: his hips measured)
     b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
     b->shape_angle.y = b->current.angle.y = yaw;
     // the item he gets: over his raised (left) hand - TP places it from TP Link's position and facing

@@ -751,6 +751,9 @@ RULES = [
     # checkNextAction does; TP's "Grab" on Dangoro / a cow, A catches (TP's procs run it)
     (r"(            if \(zm_board_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_goroncatch_check)",
      r"\1\2            if (zm_goroncatch_check(this)) return true; // [zeldamix] TP's Goron / goat catch\2", "goron catch"),
+    # TP's Epona (ww_horse.inc): "Get on" by her, A gets on (TP's horse procs ride her)
+    (r"(            if \(zm_goroncatch_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_horse_check)",
+     r"\1\2            if (zm_horse_check(this)) return true; // [zeldamix] TP's Epona: A gets on\2", "epona get on"),
     # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice checked before WW's
     # damage, TP's ice blows freeze him; TP's fire blows (dCcD_MTRL_FIRE) light WW's flames on him
     # TP's Master Sword pedestal (ww_cs_pedestal.inc): "Strike" by the pedestal tag, A stabs the sword in
