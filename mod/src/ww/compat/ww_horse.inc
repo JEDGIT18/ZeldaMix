@@ -31,7 +31,7 @@ f32 g_zmHsLean = 2.0f;            // HORSELEAN=deg: his body tipped forward (zm_
 f32 g_zmHsHead = 3.0f;            // HORSEHEAD=deg: his head tipped down
 f32 g_zmHsArmDrop = 28.0f;        // HORSEARMDROP=deg: his shoulders turned down (zm_horse_arm_cb)
 f32 g_zmHsArms = 0.5f;            // HORSEARMS=k: his arms' frame swing per frame of the pose's swing
-int g_zmHsAim = 0;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1)
+int g_zmHsAim = 1;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1, user pick)
 int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)
 int g_zmHsCut[5] = {0x4F, 0x52, 0x5D, 5, 0x58};  // HORSECUT=left,right,charge,chargeFrame,spin (bck: cutl, cutr, cutturnp, cutturn)
 f32 g_zmHsPlay[4] = {12.0f, 4.0f, 1.0f, 0.04f};  // HORSEPLAY=centre,swing,cycles per stride,still rate: his pose played to and fro
@@ -73,7 +73,7 @@ void zm_horse_dev_read() {
     char line[160];
     bool cam = false, up = false, yaw = false, hip = false, dbg = false;
     g_zmHsCam[3] = 10.0f;
-    g_zmHsAim = 0;
+    g_zmHsAim = 1;
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEMOUNT=%x,%x,%d", (unsigned*)&g_zmHsMount[0], (unsigned*)&g_zmHsMount[1], &g_zmHsMount[2]) >= 1) continue;
@@ -699,6 +699,51 @@ int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     ::j3dSys.getModel()->setAnmMtx(u16(kHsJnt[I]), out);
     return 1;
 }
+// TP's bow aim on her seen through his on-foot bow camera (HORSEAIM=1, user pick): the camera frames his
+// hands and bow from his upper body's root (BODY_CHN), which stands upright on foot (only his aim's pitch
+// tips it). Seated, WALKPULL and her saddle tipped it ~7 deg forward: his drawing hand came ~5 units
+// nearer the eye and its forearm crossed the view. In that view his upper body's root is stood up along
+// his aim's up (as on foot); his arms and head follow.
+bool s_hsChnUpright = false;
+int s_hsSubjectAgo = 999;  // frames since his on-foot bow view on her ended
+
+// Leaving that view, TP's camera pulls back out of the rider's head over a few frames while TP's subject
+// status is already off: his body drew filling the screen (from inside his head). He stays hidden as in
+// first person until TP's camera is clear of his head (WW's own rule hides him with the camera at his eyes).
+bool zm_horse_fp_hold() {
+    if (s_hsSubjectAgo > 30) return false;
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    ::camera_class* cam = (::camera_class*)::dComIfGp_getCamera(0);
+    if (b == nullptr || cam == NULL || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return false;
+    return (cam->view.lookat.eye - b->eyePos).abs() < 60.0f;
+}
+cXyz s_hsChnUp(0.0f, 1.0f, 0.0f);
+::J3DJointCallBack s_hsChnPrev = nullptr;
+int zm_horse_chn_cb(::J3DJoint* node, int timing) {
+    if (s_hsChnPrev) s_hsChnPrev(node, timing);
+    if (timing != 0 || !s_hsChnUpright) return 1;
+    Mtx& cur = ::J3DSys::mCurrentMtx;
+    cXyz y(cur[0][1], cur[1][1], cur[2][1]);
+    if (y.abs() < 0.001f) return 1;
+    y.normalizeZP();
+    const cXyz ax(y.y * s_hsChnUp.z - y.z * s_hsChnUp.y, y.z * s_hsChnUp.x - y.x * s_hsChnUp.z, y.x * s_hsChnUp.y - y.y * s_hsChnUp.x);
+    const f32 sn = ax.abs();
+    if (sn < 0.0001f) return 1;
+    const f32 ang = std::atan2(sn, y.x * s_hsChnUp.x + y.y * s_hsChnUp.y + y.z * s_hsChnUp.z);
+    const Vec axis = {ax.x / sn, ax.y / sn, ax.z / sn};
+    const cXyz p(cur[0][3], cur[1][3], cur[2][3]);
+    Mtx r, m, out;
+    MTXRotAxisRad(r, &axis, ang);
+    MTXCopy(cur, m);
+    m[0][3] = m[1][3] = m[2][3] = 0.0f;
+    MTXConcat(r, m, out);
+    out[0][3] = p.x;
+    out[1][3] = p.y;
+    out[2][3] = p.z;
+    MTXCopy(out, cur);
+    ::j3dSys.getModel()->setAnmMtx(u16(CL_JNT_BODY_CHN_e), out);
+    return 1;
+}
 void zm_horse_arm_install(daPy_lk_c* b) {
     static const ::J3DJointCallBack kCb[4] = {zm_horse_jnt_cb<0>, zm_horse_jnt_cb<1>, zm_horse_jnt_cb<2>, zm_horse_jnt_cb<3>};
     for (int i = 0; i < 4; i++) {
@@ -707,6 +752,11 @@ void zm_horse_arm_install(daPy_lk_c* b) {
             s_hsJntPrev[i] = j->getCallBack();
             j->setCallBack(kCb[i]);
         }
+    }
+    ::J3DJoint* c = b->mpCLModelData->getJointNodePointer(u16(CL_JNT_BODY_CHN_e));
+    if (c->getCallBack() != zm_horse_chn_cb) {
+        s_hsChnPrev = c->getCallBack();
+        c->setCallBack(zm_horse_chn_cb);
     }
 }
 
@@ -724,6 +774,17 @@ void zm_horse_concat(daPy_lk_c* b) {
     s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
+    // his on-foot bow view on her: his upper body's root stood up along his aim's up (zm_horse_chn_cb)
+    s_hsChnUpright = on && g_zmHsAim == 1 && zm_horse_bow_subject(b);
+    s_hsSubjectAgo = s_hsChnUpright ? 0 : std::min(s_hsSubjectAgo + 1, 999);
+    if (s_hsChnUpright) {
+        const s16 yaw = s16(b->shape_angle.y + b->mBodyAngle.y), pitch = b->mBodyAngle.x;
+        const cXyz dir(cM_ssin(yaw) * cM_scos(pitch), -cM_ssin(pitch), cM_scos(yaw) * cM_scos(pitch));
+        const cXyz left(cM_scos(yaw), 0.0f, -cM_ssin(yaw));
+        s_hsChnUp.set(dir.y * left.z - dir.z * left.y, dir.z * left.x - dir.x * left.z, dir.x * left.y - dir.y * left.x);
+        if (s_hsChnUp.abs() > 0.001f) s_hsChnUp.normalizeZP();
+        s_hsJntOn[2] = s_hsJntOn[3] = false;  // (no seated lean / head tip in that view)
+    }
     if (on) {
         const csXyz t = zm_horse_tilt(a);
         b->shape_angle.x = t.x;

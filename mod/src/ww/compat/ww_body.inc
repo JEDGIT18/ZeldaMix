@@ -358,9 +358,13 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     }();
     (void)s_readDu;
     const bool hang = b->mCurProc != ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e && hook;
-    // (on Epona too: seated, his attention point sits higher over his chest than standing; at his
-    // standing height the bow and hands frame as on foot)
-    const f32 dl = d.x * left.x + d.z * left.z, du = (hang || horse) ? s_hangDu : d.y, df = d.x * fwd0.x + d.z * fwd0.z;
+
+    f32 dl = d.x * left.x + d.z * left.z, du = hang ? s_hangDu : d.y, df = d.x * fwd0.x + d.z * fwd0.z;
+    if (horse) {  // seated on Epona: his standing drawn-bow pose's offsets (measured on foot), the same framing
+        dl = 2.0f;
+        du = 55.0f;
+        df = 4.0f;
+    }
     const f32 sx = dl + side, u = du + up - 2.0f, f = df + forward + 20.0f;  // HD's offset on SX01's (p5 -2, p0 20)
     const cXyz center_t(pivot.x + left.x * sx + upv.x * u + dir.x * f, pivot.y + left.y * sx + upv.y * u + dir.y * f,
         pivot.z + left.z * sx + upv.z * u + dir.z * f);

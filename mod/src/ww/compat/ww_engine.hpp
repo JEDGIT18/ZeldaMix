@@ -183,6 +183,7 @@ void zm_horse_concat(daPy_lk_c* b);              // setWorldMatrix: tilted with 
 void zm_horse_body(daPy_lk_c* b);                // execute, before his joints: TP's aim twist on her
 bool zm_horse_bow_subject(daPy_lk_c* b);        // TP's bow aim view on her (his first-person bow)
 int zm_horse_aim_view();                         // lab HORSEAIM: 0 TP's camera, 1 WW's on-foot bow camera
+bool zm_horse_fp_hold();                         // his first-person hide held while TP's camera leaves his eyes
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
@@ -405,6 +406,7 @@ inline void dComIfGp_clearPlayerStatus1(int p, u32 f) {
 // The camera's attention status as WW reads it: WW's "first person reached" (dCamAttnStts_SUBJECT,
 // which hides him: checkPlayerNoDraw) is TP's 0x20 (daAlink_c::draw hides TP Link on it).
 inline u32 dComIfGp_checkCameraAttentionStatus(int i, u32 f) {
+    if ((f & 0x2u) && zm_horse_fp_hold()) return 0x2u;  // (on Epona, his bow view just left: ww_horse.inc)
     return ::dComIfGp_checkCameraAttentionStatus(i, (f & ~0x2u) | ((f & 0x2u) ? 0x20u : 0u));
 }
 inline u32 dComIfGp_checkPlayerStatus0(int, u32 f) { return g_zm_ww_status[0] & f; }
