@@ -26,6 +26,7 @@
 
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
+DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK for TP actors
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
@@ -137,6 +138,24 @@ bool g_wwRanThisFrame = false;  // WW Link's code ran Link (else TP's did: hando
 bool g_wwPuppet = false;        // TP's event ran Link and WW Link is drawn in his place (ww_puppet.inc)
 bool g_wwShownLast = false;     // WW Link was the one shown last frame
 const char* g_lastMode = "";
+bool g_keyStickTp = false;  // dev: TP's code ran Link last frame, so ZM_DEV_KEYSTICK feeds TP's pad 1
+
+// dev: ZM_DEV_KEYSTICK written into TP's pad 1 stick. Also right after the pad read (PadRead), for
+// TP actors that read the pad before Link runs (Epona: list 4, Link list 5).
+void dev_key_stick_pad() {
+    float kx, ky;
+    if (!::zm::dev_key_stick(&kx, &ky)) return;
+    interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
+    pad.mMainStickPosX = kx;
+    pad.mMainStickPosY = ky;
+    pad.mMainStickValue = std::sqrt(kx * kx + ky * ky);
+    pad.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(kx, -ky));
+}
+
+void on_pad_read(ModContext*, void*, void*, void*) {
+    PadRead::g_orig();
+    if (g_keyStickTp) dev_key_stick_pad();
+}
 
 // TP's sumo: from the wrestler's setSumouReady (SMODE_SUMO_READY) to the bout's end (cancelSumouMode);
 // TP's procs wrestle, WW Link is drawn in TP Link's place (ww_sumo.inc)
@@ -355,15 +374,10 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (!g_wwRanThisFrame) {
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
-        if (float kx, ky; why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
-                                      std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0 ||
-                                      std::strcmp(why, "goroncatch") == 0) && ::zm::dev_key_stick(&kx, &ky)) {  // (and the hawk aim, sumo, ice leaf)
-            interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
-            pad.mMainStickPosX = kx;
-            pad.mMainStickPosY = ky;
-            pad.mMainStickValue = std::sqrt(kx * kx + ky * ky);
-            pad.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(kx, -ky));
-        }
+        g_keyStickTp = why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
+                               std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0 ||
+                               std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0);  // (and the hawk aim, sumo, ice leaf, Epona)
+        if (g_keyStickTp) dev_key_stick_pad();
         result = AlinkExecute::g_orig(link);
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
@@ -443,6 +457,7 @@ ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkDraw>(on_alink_draw_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
     }
+    if (std::getenv("ZM_DEV_KEYSTICK") && mods::hook::replace<PadRead>(on_pad_read) != MOD_OK) ::zm::dev("lab: could not hook mDoCPd_c::read");
     if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_arrow_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
