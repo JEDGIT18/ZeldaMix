@@ -3937,7 +3937,7 @@ void daPy_lk_c::checkItemAction() {
                 resetActAnimeUpper(UPPER_MOVE2_e, m_HIO->mBasic.m.field_0xC);
             } else {
                 if (frameCtrl.checkPass(m_HIO->mItem.mBoom.m.field_0x14)) {
-                    if (!zm_crod_throw(this)) throwBoomerang(); // [zeldamix] TP's Dominion Rod
+                    if (!zm_crod_throw(this) && !zm_puppet_on(this)) throwBoomerang(); // [zeldamix] TP's Dominion Rod
                 }
             }
         } else if (checkUpperAnime(dRes_INDEX_LKANM_BCK_ROPETHROW_e)) {

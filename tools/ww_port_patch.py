@@ -670,6 +670,9 @@ RULES = [
     # WW's boomerang throw frame throws TP's Dominion Rod ball while the rod is out
     (r"(\r?\n\s+)throwBoomerang\(\);(?! // \[zeldamix\])",
      r"\1if (!zm_crod_throw(this)) throwBoomerang(); // [zeldamix] TP's Dominion Rod", "crod throw frame"),
+    # WW Link drawn for TP Link (puppet: TP's Epona bow / boomerang moves on his upper body): WW's throw frame never throws
+    (r"if \(!zm_crod_throw\(this\)\) throwBoomerang\(\);",
+     "if (!zm_crod_throw(this) && !zm_puppet_on(this)) throwBoomerang();", "puppet no boomerang throw"),
     # TP's Ball and Chain held in WW's heavy-carry pose (user): not a carried actor for WW's grab procs
     (r"BOOL checkGrabAnimeHeavy\(\) const \{ return checkUpperAnime\(dRes_INDEX_LKANM_BCK_GRABWAITB_e\); \};",
      "BOOL checkGrabAnimeHeavy() const { return checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e) && !zm_ironball_out(); }; // [zeldamix] TP's Ball and Chain hold",

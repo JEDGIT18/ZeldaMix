@@ -26,6 +26,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw", int(daBoome
 namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not his boomerang
 bool zm_shell_draw(fopAc_ac_c* shell);
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);  // ww_actors.inc
 bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);  // ww_actors.inc
 fopAc_ac_c* zm_boomerang_shell();                                     // ww_actors.inc
@@ -159,7 +160,12 @@ void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
 void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
     daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
     int result = 1;
-    if (!ww::zm_shell_draw(b)) result = BoomerangDraw::g_orig(b);
+    if (!ww::zm_shell_draw(b)) {
+        cXyz keep;
+        J3DModel* hidden = ww::zm_horse_shot_hide(b, &keep);
+        result = BoomerangDraw::g_orig(b);
+        if (hidden) hidden->setBaseScale(keep);
+    }
     if (retval) *static_cast<int*>(retval) = result;
 }
 

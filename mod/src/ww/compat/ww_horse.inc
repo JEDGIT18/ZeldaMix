@@ -27,11 +27,11 @@ namespace {
 int g_zmHsPose[2] = {0x80, 12};         // (ANM_WALKPULL round 12: the user's pick, 5.png; played to and fro: HORSEPLAY)
 int g_zmHsUpper[2] = {0x133, 0};  // HORSEUPPER=bck,frame: his arms at the reins (user: lower, at TP Link's hands) - WW
                                   // walkpull's low-fist frames on his upper body, swung with the pose (HORSEARMS)
-f32 g_zmHsLean = 4.0f;            // HORSELEAN=deg: his body tipped forward (zm_horse_jnt_cb)
-f32 g_zmHsHead = 8.0f;            // HORSEHEAD=deg: his head tipped down
+f32 g_zmHsLean = 2.0f;            // HORSELEAN=deg: his body tipped forward (zm_horse_jnt_cb)
+f32 g_zmHsHead = 3.0f;            // HORSEHEAD=deg: his head tipped down
 f32 g_zmHsArmDrop = 28.0f;        // HORSEARMDROP=deg: his shoulders turned down (zm_horse_arm_cb)
-f32 g_zmHsArms = 0.5f;
-int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)            // HORSEARMS=k: his arms' frame swing per frame of the pose's swing
+f32 g_zmHsArms = 0.5f;            // HORSEARMS=k: his arms' frame swing per frame of the pose's swing
+int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)
 int g_zmHsCut[5] = {0x4F, 0x52, 0x5D, 5, 0x58};  // HORSECUT=left,right,charge,chargeFrame,spin (bck: cutl, cutr, cutturnp, cutturn)
 f32 g_zmHsPlay[4] = {12.0f, 4.0f, 1.0f, 0.04f};  // HORSEPLAY=centre,swing,cycles per stride,still rate: his pose played to and fro
                                                // round its frame (user: WALKPULL playing, not frozen), on her gait
@@ -335,6 +335,120 @@ f32 zm_horse_play_frame(::daAlink_c* a) {
     return s_hsPlay;
 }
 
+// TP's bow / boomerang on her -> his WW item and WW's moves on his upper body (user). TP Link's upper animation
+// says where TP is: bow ARELORD (nocking: WW ARROWRELORD), ASHOOTWAIT / ARELORDTAME (drawn: WW BOWWAIT), ASHOOT
+// (the shot: WW ARROWSHOOT); boomerang BOOMWAIT / BOOMTHROW / BOOMCATCH -> WW's. His bow is his own WW model
+// (WW's own bow placement and string from mEquipItem); the boomerang and arrows are TP's actors drawn as his
+// (zm_horse_shot_hide). 0: no item out (his bow put away).
+int s_hsItemState = 0;  // 1 nock, 2 drawn, 3 shot, 11 boomerang ready, 12 throw, 13 catch
+int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
+    int st = 0;
+    if (a->checkBowReloadAnime()) st = 1;
+    else if (a->checkBowWaitAnime() || a->checkBowChargeWaitAnime()) st = 2;
+    else if (a->checkBowShootAnime()) st = 3;
+    else if (a->checkBoomerangReadyAnime()) st = 11;
+    else if (a->checkBoomerangThrowAnime()) st = 12;
+    else if (a->checkBoomerangCatchAnime()) st = 13;
+    const bool bow = st >= 1 && st <= 3;
+    if (bow && b->mEquipItem != dItemNo_BOW_e) {
+        if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
+        b->setBowModel();
+        b->mEquipItem = dItemNo_BOW_e;
+        ::zm::dev("horse: WW bow out");
+    } else if (!bow && b->mEquipItem == dItemNo_BOW_e) {
+        b->deleteEquipItem(FALSE);
+    }
+    if (st != s_hsItemState) {
+        ::zm::dev("horse: item state {} -> {}", s_hsItemState, st);
+        const daPy_HIO_c* hio = b->m_HIO;
+        switch (st) {
+        case 1:
+            b->setBowReloadAnime();
+            break;
+        case 2:
+            b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOWWAIT_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, -1.0f);
+            b->mSwordAnim.changeBckOnly(zm_bow_item_anime(b, dRes_INDEX_LKANM_BCK_BOWWAITA_e));
+            b->m35EC = 0.0f;
+            break;
+        case 3:
+            b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ARROWSHOOT_e, daPy_lk_c::UPPER_MOVE2_e, hio->mItem.mBow.m.field_0x4, hio->mItem.mBow.m.field_0x8,
+                                hio->mItem.mBow.m.field_0x0, hio->mItem.mBow.m.field_0xC);
+            b->mSwordAnim.changeBckOnly(zm_bow_item_anime(b, dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
+            b->m35EC = 0.0f;
+            break;
+        case 11: b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMWAIT_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 4.0f); break;
+        case 12: b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMTHROW_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f); break;
+        case 13: b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMCATCH_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f); break;
+        default: break;
+        }
+        s_hsItemState = st;
+        if (st != 0) s_hsUpper = 0x7FFF;  // (the reins' upper body is put back once the item is away)
+    }
+    return st;
+}
+
+// TP's arrow / Gale Boomerang drawn as his WW arrow / boomerang while TP Link rides (ww/tp_arrow.cpp,
+// tp_boomerang.cpp, before TP's draw): TP's own model is drawn collapsed (TP calcs it in its draw: base scale 0),
+// his WW model at TP's place - held: in his left hand as WW holds them (daArrow_c / daBoomerang_c setKeepMatrix).
+// Returns TP's model to put back (zm_horse_shot_show).
+J3DModel* s_hsWwArrow = nullptr;
+J3DModel* s_hsWwBoom = nullptr;
+s16 s_hsBoomSpin = 0;
+J3DModel* zm_horse_ww_model(J3DModel*& m, int idx) {
+    if (m != nullptr) return m;
+    J3DModelData* data = (J3DModelData*)dComIfG_getObjectRes("Link", idx);
+    if (data == nullptr) return nullptr;
+    JKRSolidHeap* heap = mDoExt_createSolidHeapFromGameToCurrent(0x4000, 0x20);
+    m = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);
+    mDoExt_restoreCurrentHeap();
+    mDoExt_adjustSolidHeap(heap);
+    return m;
+}
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    if (a == NULL || b == nullptr || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e || !(a->checkHorseRide() || a->checkBoarRide())) return nullptr;
+    J3DModel* tpModel = nullptr;
+    J3DModel* ww = nullptr;
+    const bool held = fopAcM_GetParam(tp) == 0;
+    if (fopAcM_GetName(tp) == ::fpcNm_ARROW_e) {
+        tpModel = ((::daArrow_c*)tp)->mpModel;
+        ww = zm_horse_ww_model(s_hsWwArrow, dRes_INDEX_LINK_BDL_ARROW_e);
+        if (ww == nullptr || tpModel == nullptr) return nullptr;
+        if (held) {
+            mDoMtx_stack_c::transS(7.6f, -0.8f, -0.5f);
+            mDoMtx_stack_c::XYZrotM(s16(0xB0B6), 0x238E, -0x6333);
+            mDoMtx_stack_c::revConcat(b->getLeftHandMatrix());
+            ww->setBaseTRMtx(mDoMtx_stack_c::get());
+        } else {
+            mDoMtx_stack_c::transS(tp->current.pos);
+            mDoMtx_stack_c::ZXYrotM(tp->shape_angle.x, tp->shape_angle.y, 0);
+            ww->setBaseTRMtx(mDoMtx_stack_c::get());
+        }
+    } else if (fopAcM_GetName(tp) == ::fpcNm_BOOMERANG_e) {
+        tpModel = ((::daBoomerang_c*)tp)->mp_boomModel;
+        ww = zm_horse_ww_model(s_hsWwBoom, dRes_INDEX_LINK_BDL_BOOMERANG_e);
+        if (ww == nullptr || tpModel == nullptr) return nullptr;
+        if (held) {
+            mDoMtx_stack_c::copy(b->getLeftHandMatrix());
+            mDoMtx_stack_c::transM(10.3f, 36.6f, 1.1f);
+            mDoMtx_stack_c::XYZrotM(-0x39f4, -0x357, -0x2af3);
+        } else {
+            s_hsBoomSpin += 0x1800;  // (WW's boomerang spins in flight)
+            mDoMtx_stack_c::transS(tp->current.pos);
+            mDoMtx_stack_c::ZXYrotM(tp->shape_angle.x, tp->shape_angle.y, tp->shape_angle.z);
+            mDoMtx_stack_c::YrotM(s_hsBoomSpin);
+        }
+        ww->setBaseTRMtx(mDoMtx_stack_c::get());
+    } else {
+        return nullptr;
+    }
+    *keepScale = *tpModel->getBaseScale();
+    tpModel->setBaseScale(cXyz(0.0f, 0.0f, 0.0f));
+    ::zm::ww_draw_hd_item(ww);
+    return tpModel;
+}
+
 // The puppet (ww_puppet.inc procZmPuppet) on TP's horse procs. False: TP Link isn't on a horse.
 bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -376,7 +490,11 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     b->onModeFlg(daPy_lk_c::ModeFlg_00000100);  // (his face: WW's own blinks and looks, as in his wait - the puppet proc has none)
     // his sword in his hand while TP Link's is out (TP: B draws it on her)
     const bool tpSword = a->mEquipItem == 0x103;
-    if (tpSword && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
+    // TP's bow / boomerang on her (procHorseBow* / procHorseBoomerang*: TP's arrow and Gale Boomerang fly, TP's
+    // hits): his WW bow / boomerang and WW's moves on his upper body (user), timed by TP Link's upper animation
+    const int item = zm_horse_item(b, a);
+    if (item != 0) {
+    } else if (tpSword && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
         if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
         b->setSwordModel(TRUE);
         ::zm::dev("horse: sword out");
@@ -388,7 +506,8 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // spur (TP's lash on its under-body slot 2: HORSESPUR), else the reins (HORSEUPPER)
     static int s_cutN = 0;
     static int s_lastCut = -1;
-    if (tpProc == ::daAlink_c::PROC_HORSE_CUT) {
+    if (item != 0) {  // (his bow / boomerang moves: zm_horse_item)
+    } else if (tpProc == ::daAlink_c::PROC_HORSE_CUT) {
         const int ct = int(a->mCutType);
         const f32 f = a->mUpperFrameCtrl[0].getFrame();
         static f32 s_lastF = 0.0f;
@@ -501,8 +620,9 @@ void zm_horse_concat(daPy_lk_c* b) {
     const bool swordProc = on && (a->mProcID == ::daAlink_c::PROC_HORSE_CUT || a->mProcID == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY ||
                                   a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
     if (on) zm_horse_arm_install(b);
-    s_hsJntOn[0] = on && !swordProc;
-    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN;
+    const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
+    s_hsJntOn[0] = on && !swordProc && !itemOut;
+    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
     if (on) {

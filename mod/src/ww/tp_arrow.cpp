@@ -18,6 +18,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_draw", int(daArrow_c*), Ar
 namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not one of his
 bool zm_shell_draw(fopAc_ac_c* shell);
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
 }  // namespace ww
 
 namespace zm {
@@ -39,7 +40,12 @@ void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
 void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
     daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
     int result = 1;
-    if (!ww::zm_shell_draw(a)) result = ArrowDraw::g_orig(a);
+    if (!ww::zm_shell_draw(a)) {
+        cXyz keep;
+        J3DModel* hidden = ww::zm_horse_shot_hide(a, &keep);
+        result = ArrowDraw::g_orig(a);
+        if (hidden) hidden->setBaseScale(keep);
+    }
     if (retval) *static_cast<int*>(retval) = result;
 }
 }  // namespace
