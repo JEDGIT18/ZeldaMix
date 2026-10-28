@@ -391,7 +391,6 @@ int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
 // tp_boomerang.cpp, before TP's draw): TP's own model is drawn collapsed (TP calcs it in its draw: base scale 0),
 // his WW model at TP's place - held: in his left hand as WW holds them (daArrow_c / daBoomerang_c setKeepMatrix).
 // Returns TP's model to put back (zm_horse_shot_show).
-J3DModel* s_hsWwArrow = nullptr;
 J3DModel* s_hsWwBoom = nullptr;
 s16 s_hsBoomSpin = 0;
 J3DModel* zm_horse_ww_model(J3DModel*& m, int idx) {
@@ -404,16 +403,38 @@ J3DModel* zm_horse_ww_model(J3DModel*& m, int idx) {
     mDoExt_adjustSolidHeap(heap);
     return m;
 }
+// One WW arrow model per TP arrow, as WW's arrows each have their own (daArrow_c::_createHeap). A J3D model
+// is entered into the draw list once per frame: one model shared by two TP arrows (a stuck one and the
+// next nocked one) linked its packets into the list twice - a loop that drew without end until the
+// renderer's vertex buffer ran out (user crash, 2026-10-28: Z-target + bow, second arrow). A model is
+// kept per live TP arrow and reused once that arrow is gone.
+bool zm_horse_shot_mode();  // (below)
+struct HsArrowModel {
+    ::fpc_ProcID id = ::fpcM_ERROR_PROCESS_ID_e;
+    J3DModel* model = nullptr;
+};
+HsArrowModel s_hsArrows[8];
+J3DModel* zm_horse_arrow_model(fopAc_ac_c* tp) {
+    const ::fpc_ProcID id = ::fopAcM_GetID(tp);
+    HsArrowModel* free = nullptr;
+    for (HsArrowModel& e : s_hsArrows) {
+        if (e.id == id && e.model != nullptr) return e.model;
+        if (free == nullptr && (e.id == ::fpcM_ERROR_PROCESS_ID_e || ::fopAcM_SearchByID(e.id) == nullptr)) free = &e;
+    }
+    if (free == nullptr) return nullptr;  // (more TP arrows than models: TP's own drawn)
+    free->id = id;
+    return zm_horse_ww_model(free->model, dRes_INDEX_LINK_BDL_ARROW_e);
+}
+
 J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale) {
-    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-    if (a == NULL || b == nullptr || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e || !(a->checkHorseRide() || a->checkBoarRide())) return nullptr;
+    if (!zm_horse_shot_mode()) return nullptr;
     J3DModel* tpModel = nullptr;
     J3DModel* ww = nullptr;
     const bool held = fopAcM_GetParam(tp) == 0;
     if (fopAcM_GetName(tp) == ::fpcNm_ARROW_e) {
         tpModel = ((::daArrow_c*)tp)->mpModel;
-        ww = zm_horse_ww_model(s_hsWwArrow, dRes_INDEX_LINK_BDL_ARROW_e);
+        ww = zm_horse_arrow_model(tp);
         if (ww == nullptr || tpModel == nullptr) return nullptr;
         if (held) {
             mDoMtx_stack_c::transS(7.6f, -0.8f, -0.5f);
@@ -531,6 +552,13 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     s_hsLastCutProc = tpProc;
     return true;
+}
+
+// TP's arrows / boomerang flying from her (TP Link on Epona, he drawn): drawn as his WW ones
+bool zm_horse_shot_mode() {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    return a != NULL && b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && (a->checkHorseRide() || a->checkBoarRide());
 }
 
 // Each frame (hooks.cpp), lab only: the HORSE* tuning lines; HORSECAM puts the camera on Epona's rider

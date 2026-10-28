@@ -1,0 +1,187 @@
+// Lab only (ZM_DEV_PADSCRIPT=<file>): a timed pad script written into TP's pad 1 right after the pad
+// read (mDoCPd_c::read, hooks.cpp on_pad_read), so lab runs need no window focus and no key presses.
+// TP's actors and WW Link's code both read that pad. The file is re-read when it changes; its clock
+// starts at the change (write the script once the lab is up). While a script runs it is the whole pad
+// (stick, C-stick, buttons, L/R); after its last line the real pad is back.
+//
+// Lines (game time in seconds at 30 sim ticks per second; '#' comments):
+//   t=1.0 A 120ms            button held for a time (default 100ms); A B X Y Z L R START UP DOWN LEFT RIGHT
+//   t=2.0 L down / t=4.0 L up held until its "up"
+//   t=2.0 stick 0,1 3000ms   main stick x,y (-1..1, y up), held for a time (or down / up)
+//   t=2.0 hstick 0,1 3000ms  main stick relative to Epona's heading (or Link's on foot): the same ride
+//                            under any camera (TP reads the stick camera-relative)
+//   t=2.0 cstick 1,0 500ms   C stick
+//   t=9.0 end                the script's end (else its last release)
+#include <climits>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <sys/stat.h>
+
+#include <algorithm>
+
+#include "mod.hpp"
+#include "m_Do/m_Do_controller_pad.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_camera.h"
+#include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_horse.h"
+
+namespace zm {
+namespace {
+struct PadEv {
+    int start, end;  // sim ticks from the script's start, [start, end)
+    int kind;        // 0 button, 1 stick, 2 C stick, 3 heading stick
+    u32 mask;
+    float x, y;
+    std::string key;
+};
+std::vector<PadEv> s_ev;
+int s_tick = -1;  // ticks since the script started (-1: none running)
+int s_endTick = 0;
+u32 s_prevHold = 0;
+bool s_prevL = false, s_prevR = false;
+long long s_mtime = -1;
+
+int to_tick(float sec) { return int(std::lround(sec * 30.0f)); }
+
+u32 button_mask(const char* k) {
+    struct { const char* n; u32 m; } kMap[] = {
+        {"A", PAD_BUTTON_A}, {"B", PAD_BUTTON_B}, {"X", PAD_BUTTON_X}, {"Y", PAD_BUTTON_Y}, {"Z", PAD_TRIGGER_Z},
+        {"L", PAD_TRIGGER_L}, {"R", PAD_TRIGGER_R}, {"START", PAD_BUTTON_START}, {"UP", PAD_BUTTON_UP},
+        {"DOWN", PAD_BUTTON_DOWN}, {"LEFT", PAD_BUTTON_LEFT}, {"RIGHT", PAD_BUTTON_RIGHT},
+    };
+    for (auto& e : kMap)
+        if (std::strcmp(e.n, k) == 0) return e.m;
+    return 0;
+}
+
+void load(const char* path) {
+    s_ev.clear();
+    s_endTick = 0;
+    int explicitEnd = -1;
+    FILE* f = std::fopen(path, "r");
+    if (f == nullptr) return;
+    char line[200];
+    while (std::fgets(line, sizeof(line), f)) {
+        if (line[0] == '#') continue;
+        float t = 0.0f;
+        char key[32] = {}, a1[64] = {}, a2[64] = {};
+        const int n = std::sscanf(line, "t=%f %31s %63s %63s", &t, key, a1, a2);
+        if (n < 2) continue;
+        if (std::strcmp(key, "end") == 0) {
+            explicitEnd = to_tick(t);
+            continue;
+        }
+        PadEv e{to_tick(t), 0, 0, 0, 0.0f, 0.0f, key};
+        const char* dur = a1;
+        if (std::strcmp(key, "stick") == 0 || std::strcmp(key, "cstick") == 0 || std::strcmp(key, "hstick") == 0) {
+            e.kind = key[0] == 's' ? 1 : key[0] == 'c' ? 2 : 3;
+            if (std::sscanf(a1, "%f,%f", &e.x, &e.y) != 2) continue;
+            dur = a2;
+        } else {
+            e.mask = button_mask(key);
+            if (e.mask == 0) continue;
+        }
+        if (std::strcmp(dur, "up") == 0) {  // the last open "down" of this key ends here
+            for (auto it = s_ev.rbegin(); it != s_ev.rend(); ++it)
+                if (it->key == e.key && it->end == INT_MAX) {
+                    it->end = e.start;
+                    break;
+                }
+            continue;
+        }
+        if (std::strcmp(dur, "down") == 0) {
+            e.end = INT_MAX;
+        } else {
+            float ms = 100.0f;
+            if (dur[0] != 0) std::sscanf(dur, "%fms", &ms);
+            e.end = e.start + std::max(1, to_tick(ms / 1000.0f));
+        }
+        s_ev.push_back(e);
+    }
+    std::fclose(f);
+    for (auto& e : s_ev) {
+        if (e.end == INT_MAX) e.end = explicitEnd > 0 ? explicitEnd : e.start + 30 * 60;  // (unclosed: to the end)
+        s_endTick = std::max(s_endTick, e.end);
+    }
+    if (explicitEnd > 0) s_endTick = explicitEnd;
+}
+}  // namespace
+
+// on_pad_read (hooks.cpp), after TP's pad read
+void dev_pad_script() {
+    static const char* s_path = std::getenv("ZM_DEV_PADSCRIPT");
+    static int s_poll = 0;
+    if (s_path == nullptr) return;
+    if ((s_poll++ % 10) == 0) {
+        struct _stat64 st;
+        const long long m = _stat64(s_path, &st) == 0 ? (long long)st.st_mtime * 1000 + (long long)st.st_size : -2;
+        if (m != s_mtime) {
+            s_mtime = m;
+            load(s_path);
+            s_tick = s_ev.empty() ? -1 : 0;
+            s_prevHold = 0;
+            s_prevL = s_prevR = false;
+            ::zm::dev("padscript: start ({} lines, {:.1f} s)", s_ev.size(), s_endTick / 30.0f);
+        }
+    }
+    if (s_tick < 0) return;
+    if (s_tick >= s_endTick) {
+        ::zm::dev("padscript: done");
+        s_tick = -1;
+        return;
+    }
+    u32 hold = 0;
+    float sx = 0.0f, sy = 0.0f, cx = 0.0f, cy = 0.0f;
+    for (const PadEv& e : s_ev) {
+        if (s_tick < e.start || s_tick >= e.end) continue;
+        if (e.kind == 0) hold |= e.mask;
+        else if (e.kind == 1) sx = e.x, sy = e.y;
+        else if (e.kind == 2) cx = e.x, cy = e.y;
+        else {
+            // TP: move angle = camera's controlled yaw + stick angle - 0x8000 (daHorse_c::setStickData,
+            // daAlink's the same); the stick turned by (heading - camera yaw) moves along the heading
+            fopAc_ac_c* ref = dComIfGp_getHorseActor();
+            daAlink_c* link = daAlink_getAlinkActorClass();
+            if (ref == nullptr || link == nullptr || !link->checkHorseRide()) ref = link;
+            camera_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
+            const s16 d = ref != nullptr && cam != nullptr ? s16(ref->shape_angle.y - dCam_getControledAngleY(cam)) : 0;
+            const float m = std::sqrt(e.x * e.x + e.y * e.y);
+            const s16 a = s16(s16((0x8000 / 3.1415926f) * std::atan2(e.x, -e.y)) + d);
+            const float ar = a * (3.1415926f / 0x8000);
+            sx = m * std::sin(ar);
+            sy = -m * std::cos(ar);
+        }
+    }
+    interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
+    p.mButtonFlags = hold;
+    p.mPressedButtonFlags = hold & ~s_prevHold;
+    s_prevHold = hold;
+    p.mMainStickPosX = sx;
+    p.mMainStickPosY = sy;
+    p.mMainStickValue = std::min(1.0f, std::sqrt(sx * sx + sy * sy));
+    p.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(sx, -sy));
+    p.mCStickPosX = cx;
+    p.mCStickPosY = cy;
+    p.mCStickValue = std::min(1.0f, std::sqrt(cx * cx + cy * cy));
+    p.mCStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(cx, -cy));
+    p.mAnalogA = (hold & PAD_BUTTON_A) ? 1.0f : 0.0f;
+    p.mAnalogB = (hold & PAD_BUTTON_B) ? 1.0f : 0.0f;
+    // L / R as TP's LRlockCheck reads them (held all the way)
+    const bool l = (hold & PAD_TRIGGER_L) != 0, r = (hold & PAD_TRIGGER_R) != 0;
+    p.mTriggerLeft = l ? 1.0f : 0.0f;
+    p.mTriggerRight = r ? 1.0f : 0.0f;
+    p.mHoldLockL = l;
+    p.mTrigLockL = l && !s_prevL;
+    p.mHoldLockR = r;
+    p.mTrigLockR = r && !s_prevR;
+    s_prevL = l;
+    s_prevR = r;
+    s_tick++;
+}
+
+}  // namespace zm

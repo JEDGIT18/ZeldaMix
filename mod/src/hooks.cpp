@@ -70,6 +70,7 @@ ModResult install_sumo_hooks(ModError* error);       // ww/tp_sumo.cpp
 ModResult install_magic_hooks(ModError* error);      // ww/tp_magic.cpp
 
 bool dev_key_stick(float* x, float* y);  // devstick.cpp
+void dev_pad_script();  // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
 namespace {
 // dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,... poses TP Link for pose
 // comparisons while his Dominion Rod is out - f = full-body daAlink_ANM id (played in TP's rod swing proc,
@@ -156,6 +157,7 @@ void dev_key_stick_pad() {
 void on_pad_read(ModContext*, void*, void*, void*) {
     PadRead::g_orig();
     if (g_keyStickTp) dev_key_stick_pad();
+    ::zm::dev_pad_script();  // (lab: a scripted pad, no focus needed)
 }
 
 // TP's sumo: from the wrestler's setSumouReady (SMODE_SUMO_READY) to the bout's end (cancelSumouMode);
@@ -467,7 +469,7 @@ ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkDraw>(on_alink_draw_replace) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
     }
-    if (std::getenv("ZM_DEV_KEYSTICK") && mods::hook::replace<PadRead>(on_pad_read) != MOD_OK) ::zm::dev("lab: could not hook mDoCPd_c::read");
+    if ((std::getenv("ZM_DEV_KEYSTICK") || std::getenv("ZM_DEV_PADSCRIPT")) && mods::hook::replace<PadRead>(on_pad_read) != MOD_OK) ::zm::dev("lab: could not hook mDoCPd_c::read");
     if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_arrow_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
