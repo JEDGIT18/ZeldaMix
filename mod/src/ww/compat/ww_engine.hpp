@@ -180,6 +180,9 @@ void zm_board_concat(daPy_lk_c* b);              // setWorldMatrix: on the leaf 
 // TP's Epona (ww_horse.inc)
 bool zm_horse_check(daPy_lk_c* b);               // by her: "Get on", A gets on
 void zm_horse_concat(daPy_lk_c* b);              // setWorldMatrix: tilted with her
+void zm_horse_body(daPy_lk_c* b);                // execute, before his joints: TP's aim twist on her
+bool zm_horse_bow_subject(daPy_lk_c* b);        // TP's bow aim view on her (his first-person bow)
+int zm_horse_aim_view();                         // lab HORSEAIM: 0 TP's camera, 1 WW's on-foot bow camera
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)

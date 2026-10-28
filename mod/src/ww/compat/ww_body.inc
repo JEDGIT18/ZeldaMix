@@ -299,9 +299,26 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
                             ((b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
                               b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) &&
                              ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)));  // aiming from his hang
-    if (!b || !ww_link_active() || (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook)) {
+    // (and TP's bow aim on Epona, TP Link aiming: ww_horse.inc - the same view on foot or on her)
+    const bool horse = b && ww::zm_horse_bow_subject(b);
+    if (!b || (!ww_link_active() && !horse) || (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook && !horse)) {
         s_frame = 0;
         return false;
+    }
+    if (horse && ww::zm_horse_aim_view() == 0) {
+        // TP's own aim camera moved from TP Link's eyes to his (TP's framing and field of view; TP Link's
+        // eyes sit far above his), his arms placed for it
+        daAlink_c* link = (daAlink_c*)ww_tp_actor(b);
+        const cXyz shift = link != nullptr ? b->eyePos - link->eyePos : cXyz::Zero;
+        *eye = tpEye + shift;
+        *center = tpCenter + shift;
+        *fovy = tpFovy;
+        g_bowCameraActive = true;
+        g_fpEye = *eye;
+        g_fpDir = *center - *eye;
+        if (g_fpDir.abs() > 0.001f) g_fpDir.normalizeZP();
+        s_frame = 0;
+        return true;
     }
     // his aim, as his arrow flies (WW body angle X positive = down)
     const s16 yaw = s16(b->shape_angle.y + b->getBodyAngleY());
@@ -341,7 +358,9 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     }();
     (void)s_readDu;
     const bool hang = b->mCurProc != ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e && hook;
-    const f32 dl = d.x * left.x + d.z * left.z, du = hang ? s_hangDu : d.y, df = d.x * fwd0.x + d.z * fwd0.z;
+    // (on Epona too: seated, his attention point sits higher over his chest than standing; at his
+    // standing height the bow and hands frame as on foot)
+    const f32 dl = d.x * left.x + d.z * left.z, du = (hang || horse) ? s_hangDu : d.y, df = d.x * fwd0.x + d.z * fwd0.z;
     const f32 sx = dl + side, u = du + up - 2.0f, f = df + forward + 20.0f;  // HD's offset on SX01's (p5 -2, p0 20)
     const cXyz center_t(pivot.x + left.x * sx + upv.x * u + dir.x * f, pivot.y + left.y * sx + upv.y * u + dir.y * f,
         pivot.z + left.z * sx + upv.z * u + dir.z * f);

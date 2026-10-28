@@ -48,6 +48,7 @@ bool zm_magne_hold(daPy_lk_c* b) { return s_zmMagne || b->mCurProc == daPy_lk_c:
 
 // After his neck look (port rule): off the floor, eased back to straight ahead
 void zm_magne_neck(daPy_lk_c* b) {
+    zm_horse_body(b);  // (ww_horse.inc: TP's aim twist on Epona)
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     const bool offFloor = (s_zmMagne && a != NULL && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
                           b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;

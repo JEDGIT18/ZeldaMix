@@ -22,11 +22,14 @@ DEFINE_HOOK(&cc_at_check, CcAtCheck);
 // The process methods (static, called through TP's method table: the members may be inlined into them)
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Execute", int(daBoomerang_c*), BoomerangExecute);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw", int(daBoomerang_c*), BoomerangDraw);
+DEFINE_HOOK(&daBoomerang_c::setEffect, BoomerangSetEffect);
 
 namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not his boomerang
 bool zm_shell_draw(fopAc_ac_c* shell);
 J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
+bool zm_horse_shot_mode();  // ww_horse.inc: TP Link on Epona throwing TP's boomerang, he drawn
+void zm_horse_boom_execute(fopAc_ac_c* tp);  // ww_horse.inc: his WW boomerang's flight pose and trail
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);  // ww_actors.inc
 bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);  // ww_actors.inc
 fopAc_ac_c* zm_boomerang_shell();                                     // ww_actors.inc
@@ -153,8 +156,40 @@ namespace {
 void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
     daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
     int result = 1;
-    if (!ww::zm_shell_execute(b)) result = BoomerangExecute::g_orig(b);
+    if (!ww::zm_shell_execute(b)) {
+        result = BoomerangExecute::g_orig(b);
+        ww::zm_horse_boom_execute(b);  // (on Epona: his WW boomerang's flight)
+    }
     if (retval) *static_cast<int*>(retval) = result;
+}
+
+// TP Link's own boomerang thrown from Epona (TP's code flies it; he is drawn on her): his WW boomerang is
+// drawn in its place (ww_horse.inc) and it looks as his on foot does (tp_boomerang_gale above): no
+// whirlwind model (its shapes hidden while TP enters it: J3D reads the hide flag at entry) and no ground
+// effects (setEffect below); TP's sight, sparkles, wind streaks, tornado sound and wind collider stay.
+void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
+    daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
+    if (!ww::zm_horse_shot_mode() || fopAcM_GetParam(b) == 0) {
+        BoomerangSetEffect::g_orig(b);
+        return;
+    }
+    // TP's setEffect for the thrown boomerang without its ground / water ring (m_papo, 0x256 / 0x257)
+    b->setEffectTraceMatrix(&b->field_0x96c, 0x1FE);
+    b->setEffectTraceMatrix(&b->field_0x970, 0x1FF);
+    b->field_0x974 = dComIfGp_particle_set(b->field_0x974, 0x24C, &b->current.pos, &b->tevStr);
+    const cXyz noCrr(b->current.pos);
+    b->m_acch.CrrPos(dComIfG_Bgsp());
+    b->current.pos = noCrr;
+    cXyz center(b->mp_shippuModel->getAnmMtx(4)[0][3], b->mp_shippuModel->getAnmMtx(5)[1][3], b->mp_shippuModel->getAnmMtx(4)[2][3]);
+    if (b->m_acch.ChkWaterHit() && dComIfG_Bgsp().GetPolyAtt0(b->m_acch.m_wtr) != 6 &&
+        b->m_acch.m_wtr.GetHeight() > b->m_acch.GetGroundH() && b->m_acch.m_wtr.GetHeight() > center.y) {
+        center.y = b->m_acch.m_wtr.GetHeight();
+    } else if (b->m_acch.GetGroundH() > center.y) {
+        center.y = b->m_acch.GetGroundH();
+    }
+    b->m_windAtCyl.SetC(cXyz(b->current.pos.x, center.y, b->current.pos.z));  // (TP's wind: its rules stay)
+    b->m_windAtCyl.SetH(std::max(b->current.pos.y - center.y, 0.01f));
+    if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) e->stopDrawParticle();
 }
 
 void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
@@ -163,7 +198,14 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
     if (!ww::zm_shell_draw(b)) {
         cXyz keep;
         J3DModel* hidden = ww::zm_horse_shot_hide(b, &keep);
+        J3DModelData* gale = hidden != nullptr && b->mp_shippuModel != nullptr ? b->mp_shippuModel->getModelData() : nullptr;
+        if (gale != nullptr) {
+            for (u16 i = 0; i < gale->getMaterialNum(); i++) gale->getMaterialNodePointer(i)->getShape()->hide();
+        }
         result = BoomerangDraw::g_orig(b);
+        if (gale != nullptr) {
+            for (u16 i = 0; i < gale->getMaterialNum(); i++) gale->getMaterialNodePointer(i)->getShape()->show();
+        }
         if (hidden) hidden->setBaseScale(keep);
     }
     if (retval) *static_cast<int*>(retval) = result;
@@ -214,6 +256,9 @@ ModResult install_boomerang_hooks(ModError* error) {
     }
     if (mods::hook::replace<BoomerangDraw>(on_boomerang_draw) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daBoomerang_Draw");
+    }
+    if (mods::hook::replace<BoomerangSetEffect>(on_boomerang_set_effect) != MOD_OK) {
+        ::zm::dev("could not hook daBoomerang_c::setEffect (Epona: TP's ground effects stay)");  // not fatal
     }
     if (mods::hook::replace<CcAtCheck>(on_cc_at_check) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook cc_at_check");
