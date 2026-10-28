@@ -376,6 +376,12 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
         s_eye = tpEye;
         s_center = tpCenter;
         s_fovy = tpFovy;
+        if (horse) {  // (on Epona TP cuts to its aim view at once: no ease in from behind his head)
+            s_eye = eye_t;
+            s_center = center_t;
+            s_fovy = 50.0f;
+            s_frame = 10;
+        }
     }
     if (s_frame < 10) {
         const f32 t = 1.0f / f32(10 - s_frame);
@@ -2267,6 +2273,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
 const char* ww_body_first_person_material() {
     ww::daPy_lk_c* b = g_body;
     if (!b || !b->checkPlayerNoDraw() || !(b->checkBowItem(b->mEquipItem) || b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) return nullptr;
+    if (ww::zm_horse_fp_hold_after()) return nullptr;  // (on Epona, the bow view just over: ww_horse.inc)
     if (const char* dev = std::getenv("ZM_DEV_FPMATS")) return dev;  // dev: which of cl's materials show
     // only his sleeves: his arms are placed for the camera (fp_arm_install), so they reach the edges
     // of the view; his tunic ('ear' in HD cl's shifted names) showed as a flap there
@@ -2277,6 +2284,7 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, i
     ww::daPy_lk_c* b = g_body;
     // his first-person items as Wind Waker HD shows them: the bow, and the hookshot in his hand
     if (!b || max < 2 || !b->mpEquipItemModel || !(b->checkBowItem(b->mEquipItem) || b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) return 0;
+    if (ww::zm_horse_fp_hold_after()) return 0;  // (on Epona, the bow view just over: ww_horse.inc)
     b->setDrawHandModel();
     ww_hookshot_tip(b);
     update[0] = update[1] = false;

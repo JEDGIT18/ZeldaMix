@@ -31,6 +31,8 @@ f32 g_zmHsLean = 2.0f;            // HORSELEAN=deg: his body tipped forward (zm_
 f32 g_zmHsHead = 3.0f;            // HORSEHEAD=deg: his head tipped down
 f32 g_zmHsArmDrop = 28.0f;        // HORSEARMDROP=deg: his shoulders turned down (zm_horse_arm_cb)
 f32 g_zmHsArms = 0.5f;            // HORSEARMS=k: his arms' frame swing per frame of the pose's swing
+f32 g_zmHsBoomCam[2] = {0.0f, 0.0f};  // HORSEBOOMCAM=dist,height: lab camera beside the thrown boomerang
+int g_zmHsCamFoot = 0;            // HORSECAMFOOT=1: HORSECAM on Link on foot too (lab references)
 int g_zmHsAim = 1;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1, user pick)
 int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)
 int g_zmHsCut[5] = {0x4F, 0x52, 0x5D, 5, 0x58};  // HORSECUT=left,right,charge,chargeFrame,spin (bck: cutl, cutr, cutturnp, cutturn)
@@ -74,6 +76,8 @@ void zm_horse_dev_read() {
     bool cam = false, up = false, yaw = false, hip = false, dbg = false;
     g_zmHsCam[3] = 10.0f;
     g_zmHsAim = 1;
+    g_zmHsCamFoot = 0;
+    g_zmHsBoomCam[0] = 0.0f;
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEMOUNT=%x,%x,%d", (unsigned*)&g_zmHsMount[0], (unsigned*)&g_zmHsMount[1], &g_zmHsMount[2]) >= 1) continue;
@@ -96,6 +100,8 @@ void zm_horse_dev_read() {
         if (std::sscanf(line, "HORSELEAN=%f", &g_zmHsLean) == 1) continue;
         if (std::sscanf(line, "HORSEHEAD=%f", &g_zmHsHead) == 1) continue;
         if (std::sscanf(line, "HORSEAIM=%d", &g_zmHsAim) == 1) continue;
+        if (std::sscanf(line, "HORSECAMFOOT=%d", &g_zmHsCamFoot) == 1) continue;
+        if (std::sscanf(line, "HORSEBOOMCAM=%f,%f", &g_zmHsBoomCam[0], &g_zmHsBoomCam[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEDBG=%d", &g_zmHsDbg) == 1) {
             dbg = true;
             continue;
@@ -361,7 +367,8 @@ int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
     else if (a->checkBoomerangReadyAnime()) st = 11;
     else if (a->checkBoomerangThrowAnime()) st = 12;
     else if (a->checkBoomerangCatchAnime()) st = 13;
-    const bool bow = st >= 1 && st <= 3;
+    // (TP keeps the bow in his hand after a shot, riding with it until it is put away: his WW bow too)
+    const bool bow = (st >= 1 && st <= 3) || (st == 0 && ::daPy_py_c::checkBowItem(a->mEquipItem));
     if (bow && b->mEquipItem != dItemNo_BOW_e) {
         if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
         b->setBowModel();
@@ -424,7 +431,14 @@ struct HsArrowModel {
     ::fpc_ProcID id = ::fpcM_ERROR_PROCESS_ID_e;
     J3DModel* model = nullptr;
 };
-HsArrowModel s_hsArrows[8];
+HsArrowModel s_hsArrows[16];  // (TP keeps up to 6 stuck arrows, plus the nocked and flying ones)
+// a TP arrow shot from her: drawn as his WW one its whole life (stuck, after he gets off too)
+J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp) {
+    const ::fpc_ProcID id = ::fopAcM_GetID(tp);
+    for (HsArrowModel& e : s_hsArrows)
+        if (e.id == id && e.model != nullptr) return e.model;
+    return nullptr;
+}
 J3DModel* zm_horse_arrow_model(fopAc_ac_c* tp) {
     const ::fpc_ProcID id = ::fopAcM_GetID(tp);
     HsArrowModel* free = nullptr;
@@ -475,7 +489,8 @@ void zm_horse_boom_execute(fopAc_ac_c* tp) {
 
 J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale) {
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-    if (!zm_horse_shot_mode()) return nullptr;
+    const bool arrowOfHers = fopAcM_GetName(tp) == ::fpcNm_ARROW_e && fopAcM_GetParam(tp) != 0 && zm_horse_arrow_of(tp) != nullptr;
+    if (!zm_horse_shot_mode() && !arrowOfHers) return nullptr;
     J3DModel* tpModel = nullptr;
     J3DModel* ww = nullptr;
     const bool held = fopAcM_GetParam(tp) == 0;
@@ -511,7 +526,18 @@ J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale) {
     }
     *keepScale = *tpModel->getBaseScale();
     tpModel->setBaseScale(cXyz(0.0f, 0.0f, 0.0f));
+    // the arrowhead: WW's arrow shows its tip's shapes only while it draws (daArrow_c::_draw; the model
+    // data is shared), so it is shown for this entry and hidden again
+    J3DMaterial* tip = fopAcM_GetName(tp) == ::fpcNm_ARROW_e ? ww->getModelData()->getJointNodePointer(ARROW_JNT_TIPNOMAL_e)->getMesh() : nullptr;
+    if (tip != nullptr) {
+        tip->getShape()->show();
+        if (tip->getNext() != nullptr) tip->getNext()->getShape()->show();
+    }
     ::zm::ww_draw_hd_item(ww);
+    if (tip != nullptr) {
+        tip->getShape()->hide();
+        if (tip->getNext() != nullptr) tip->getNext()->getShape()->hide();
+    }
     return tpModel;
 }
 
@@ -654,9 +680,24 @@ void zm_horse_lab(::daAlink_c* a) {
         }
     }
     fopAc_ac_c* horse = a->mRideAcKeep.getActor();
-    if (g_zmHsCam[0] > 0.0f && horse != NULL && a->checkHorseRide()) {
+    // (HORSEBOOMCAM=dist,height: the camera on the thrown boomerang, from beside its flight - close looks)
+    fopAc_ac_c* boom = a->getThrowBoomerangAcKeep()->getActor();
+    if (g_zmHsBoomCam[0] > 0.0f && boom != NULL && fopAcM_GetParam(boom) != 0) {
         if (camera_process_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0))) {
-            const s16 y = s16(horse->shape_angle.y + s16(g_zmHsCam[2] * 182.044f));
+            const cXyz at = boom->current.pos + (boom->current.pos - boom->old.pos);  // (its place when drawn: it runs after this)
+            const s16 y = s16(cM_atan2s(at.x - a->current.pos.x, at.z - a->current.pos.z) + 0x4000);
+            const cXyz eye(at.x + g_zmHsBoomCam[0] * cM_ssin(y), at.y + g_zmHsBoomCam[1], at.z + g_zmHsBoomCam[0] * cM_scos(y));
+            cam->mCamera.Stop();
+            cam->mCamera.Set(at, eye, 40.0f, 0);
+            s_hsCamOn = true;
+            return;
+        }
+    }
+    // (HORSECAMFOOT=1: the same camera on Link on foot, facing his way - on-foot references)
+    const bool foot = g_zmHsCamFoot && !a->checkHorseRide();
+    if (g_zmHsCam[0] > 0.0f && ((horse != NULL && a->checkHorseRide()) || foot)) {
+        if (camera_process_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0))) {
+            const s16 y = s16((foot ? a->shape_angle.y : horse->shape_angle.y) + s16(g_zmHsCam[2] * 182.044f));
             cXyz center = a->current.pos;
             center.y += g_zmHsCam[3];
             cXyz eye(center.x + g_zmHsCam[0] * cM_ssin(y), center.y + g_zmHsCam[1], center.z + g_zmHsCam[0] * cM_scos(y));
@@ -709,14 +750,17 @@ int s_hsSubjectAgo = 999;  // frames since his on-foot bow view on her ended
 
 // Leaving that view, TP's camera pulls back out of the rider's head over a few frames while TP's subject
 // status is already off: his body drew filling the screen (from inside his head). He stays hidden as in
-// first person until TP's camera is clear of his head (WW's own rule hides him with the camera at his eyes).
+// first person until TP's camera is 100 clear of his eyes (WW's own rule hides him with the camera at his eyes).
 bool zm_horse_fp_hold() {
     if (s_hsSubjectAgo > 30) return false;
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
     ::camera_class* cam = (::camera_class*)::dComIfGp_getCamera(0);
     if (b == nullptr || cam == NULL || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return false;
-    return (cam->view.lookat.eye - b->eyePos).abs() < 60.0f;
+    return (cam->view.lookat.eye - b->eyePos).abs() < 100.0f;
 }
+// (that hold after the view ended: nothing of him drawn, not even his first-person arms and bow - they
+// were placed for the bow camera, which is gone)
+bool zm_horse_fp_hold_after() { return s_hsSubjectAgo >= 1 && zm_horse_fp_hold(); }
 cXyz s_hsChnUp(0.0f, 1.0f, 0.0f);
 ::J3DJointCallBack s_hsChnPrev = nullptr;
 int zm_horse_chn_cb(::J3DJoint* node, int timing) {
@@ -774,9 +818,12 @@ void zm_horse_concat(daPy_lk_c* b) {
     s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
-    // his on-foot bow view on her: his upper body's root stood up along his aim's up (zm_horse_chn_cb)
-    s_hsChnUpright = on && g_zmHsAim == 1 && zm_horse_bow_subject(b);
-    s_hsSubjectAgo = s_hsChnUpright ? 0 : std::min(s_hsSubjectAgo + 1, 999);
+    // aiming his bow / boomerang on her (and his on-foot bow view): his upper body's root stood up along
+    // his aim's up (zm_horse_chn_cb), so his arms hold them as on foot (seated, WALKPULL and her saddle
+    // hunched him forward: the bow arm bent, the bow by his chest - TP Link sits up to aim too)
+    const bool fpView = on && g_zmHsAim == 1 && zm_horse_bow_subject(b);
+    s_hsChnUpright = fpView || (on && s_hsItemState != 0);
+    s_hsSubjectAgo = fpView ? 0 : std::min(s_hsSubjectAgo + 1, 999);
     if (s_hsChnUpright) {
         const s16 yaw = s16(b->shape_angle.y + b->mBodyAngle.y), pitch = b->mBodyAngle.x;
         const cXyz dir(cM_ssin(yaw) * cM_scos(pitch), -cM_ssin(pitch), cM_scos(yaw) * cM_scos(pitch));
