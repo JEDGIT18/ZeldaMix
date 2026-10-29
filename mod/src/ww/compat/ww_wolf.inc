@@ -29,6 +29,14 @@
 //   WOLFFORCE=n         a new n requests TP's forced change once, as d_a_kytag12's mist does (onForceWolfChange)
 
 f32 g_zmWolfShell[4] = {6.0f, 16.0f, 4.0f, 16.0f};  // WOLFSHELL (zm_wolf_puppet_after)
+// WOLFSHELLHIDE=from,to,head: on the way back TP's shell shrinks away over TP frames from -> to (TP's stays inside
+// TP Link's big head and back, barely seen; on his small head it showed as a grey block until the proc's end) and
+// is scaled to 'head' x while on his head
+f32 g_zmWolfShellHide[3] = {6.0f, 12.0f, 0.6f};
+bool g_zmWolfShellOff = false;  // (hooks.cpp: TP's shell not drawn)
+// WOLFCROUCH=from,morf: R+Y from his R crouch: the pain crouch starts at its crouched frame 'from' (frames 0-5 stand
+// him up, arms raised: he bobbed up out of the crouch) with a longer blend from his crouch
+f32 g_zmWolfCrouch[2] = {6.0f, 5.0f};
 
 namespace {
 struct ZmWolfSeg {
@@ -55,6 +63,7 @@ struct ZmWolfTp {
     bool done = false;    // TP waits for the event's end
     f32 frame = 0.0f;
     int seg = -1;         // the segment he plays
+    bool fromCrouch = false;  // started from his R crouch (Quick Transform)
 };
 ZmWolfTp s_wf;
 
@@ -111,6 +120,8 @@ void zm_wolf_dev_read() {
         if (std::sscanf(line, "WOLFDBG=%d", &s_wfDbg) == 1) continue;
         if (std::sscanf(line, "WOLFFORCE=%d", &s_wfForce) == 1) continue;
         if (std::sscanf(line, "WOLFSHELL=%f,%f,%f,%f", &g_zmWolfShell[0], &g_zmWolfShell[1], &g_zmWolfShell[2], &g_zmWolfShell[3]) >= 1) continue;
+        if (std::sscanf(line, "WOLFSHELLHIDE=%f,%f,%f", &g_zmWolfShellHide[0], &g_zmWolfShellHide[1], &g_zmWolfShellHide[2]) >= 1) continue;
+        if (std::sscanf(line, "WOLFCROUCH=%f,%f", &g_zmWolfCrouch[0], &g_zmWolfCrouch[1]) >= 1) continue;
     }
     std::fclose(f);
     if (!to) {
@@ -135,6 +146,8 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
     s_wf.on = on;
     if (!on) {
         s_wf.seg = -1;
+        s_wf.fromCrouch = false;
+        g_zmWolfShellOff = false;
         return;
     }
     s_wf.back = tp->mProcVar5.field_0x3012 != 0;
@@ -160,8 +173,11 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
     b->m34C2 = 1;  // (his root on TP Link's place: no root motion)
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     const int key = (s_wf.back ? 0x10000 : 0) | (i << 12) | s.anm;
+    // (from his R crouch: the pain crouch from its crouched part, blended from his crouch - no stand-up bob)
+    const bool crouchStart = s_wf.fromCrouch && !s_wf.back && i == 0;
     if (s_wf.seg != key || curAnm != s.anm) {
-        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(s.anm), 0.0f, s.from < 0.0f ? 0.0f : s.from, -1, s_wf.seg == -1 ? 2.0f : s_wfMorf);
+        const f32 morf = s_wf.seg == -1 ? (crouchStart ? g_zmWolfCrouch[1] : 2.0f) : s_wfMorf;
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(s.anm), 0.0f, crouchStart ? g_zmWolfCrouch[0] : (s.from < 0.0f ? 0.0f : s.from), -1, morf);
         curAnm = s.anm;
         s_wf.seg = key;
         ::zm::dev("wolf: WW pose {:#x} frames {:.0f}-{:.0f} (of {}) over TP {} frames {:.0f}-{:.0f}", s.anm, s.from, s.to, int(fc.getEnd()),
@@ -171,7 +187,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
     f32 t = span > 0.0f ? (s_wf.frame - s.tpFrom) / span : 1.0f;
     t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     const f32 end = f32(fc.getEnd());
-    const f32 from = s.from < 0.0f ? end - 1.0f : s.from, to = s.to < 0.0f ? end - 1.0f : s.to;  // (< 0: its last frame)
+    const f32 from = crouchStart ? g_zmWolfCrouch[0] : (s.from < 0.0f ? end - 1.0f : s.from), to = s.to < 0.0f ? end - 1.0f : s.to;  // (< 0: its last frame)
     f32 f = from + (to - from) * t;
     if (!(f >= 0.0f)) f = 0.0f;
     if (f > end - 0.01f) f = end - 0.01f;
@@ -193,17 +209,30 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     t = t * t * (3.0f - 2.0f * t);
     const f32 w = s_wf.back ? t : 1.0f - t;  // (1: on his head)
+    // its size: his head's while on it; on the way back it shrinks away (TP: hidden inside TP Link)
+    f32 sc = 1.0f - (1.0f - g_zmWolfShellHide[2]) * w;
+    if (s_wf.back) {
+        const f32 h0 = g_zmWolfShellHide[0], h1 = g_zmWolfShellHide[1];
+        f32 u = h1 > h0 ? (s_wf.frame - h0) / (h1 - h0) : 1.0f;
+        u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
+        sc *= 1.0f - u * u * (3.0f - 2.0f * u);
+    }
+    g_zmWolfShellOff = sc < 0.02f;
+    if (g_zmWolfShellOff) sc = 0.02f;
     MtxP tj = tp->mpLinkModel->getAnmMtx(4);
     MtxP hj = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
     Mtx m;
     cMtx_copy(tj, m);
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 3; c++) m[r][c] *= sc;
+    }
     m[0][3] += (hj[0][3] - tj[0][3]) * w;
     m[1][3] += (hj[1][3] - tj[1][3]) * w;
     m[2][3] += (hj[2][3] - tj[2][3]) * w;
     tp->mHeldItemModel->setBaseTRMtx(m);
     tp->mHeldItemModel->calc();
     if (s_wfDbg) {
-        ::zm::dev("wolf: shell on his head {:.2f} (TP joint 4 ({:.0f}, {:.0f}, {:.0f}), his head ({:.0f}, {:.0f}, {:.0f}))", w, tj[0][3], tj[1][3], tj[2][3],
+        ::zm::dev("wolf: shell on his head {:.2f} size {:.2f} (TP joint 4 ({:.0f}, {:.0f}, {:.0f}), his head ({:.0f}, {:.0f}, {:.0f}))", w, sc, tj[0][3], tj[1][3], tj[2][3],
                   hj[0][3], hj[1][3], hj[2][3]);
     }
 }
@@ -277,6 +306,7 @@ void zm_wolf_mirror(::daAlink_c* a, daPy_lk_c* b) {
 
 // TP's change started from his frame: his item away (TP: deleteEquipItem), TP takes over next frame
 void zm_wolf_started(daPy_lk_c* b, const char* why) {
+    s_wf.fromCrouch = b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e || b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e;
     b->deleteEquipItem(FALSE);
     ::zm::dev("wolf: {} - TP's transformation starts (WW proc {:#x})", why, int(b->mCurProc));
 }
@@ -315,7 +345,12 @@ void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
     zm_wolf_dev_read();  // (lab tuning lines: read while he plays too)
     // TP Link's R guard plays in his wait / move procs, whose orderTalk lights Midna's Z (orderZTalk); his R is WW's
     // crouch, which orders no talk: TP's Z rules there too (Quick Transform wants the Z button lit, as TP's)
-    if (b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e || b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e) zm_midna_ztalk(b);
+    // Likewise carrying (TP procGrabWait calls orderTalk(1): Z calls Midna, TP's talk event puts the load down first -
+    // d_a_alink_demo.inc commonGrabPutInit); WW's grab wait orders no talk
+    if (b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e || b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e ||
+        b->mCurProc == daPy_lk_c::daPyProc_GRAB_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_GRAB_HEAVY_WAIT_e) {
+        zm_midna_ztalk(b);
+    }
     if (s_wfForce != s_wfForceDone) {  // (lab: what d_a_kytag12's mist does)
         s_wfForceDone = s_wfForce;
         a->onForceWolfChange();
