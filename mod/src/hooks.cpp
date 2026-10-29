@@ -389,7 +389,19 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                                std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0 ||
                                std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0);  // (and the hawk aim, sumo, ice leaf, Epona)
         if (g_keyStickTp) dev_key_stick_pad();
+        // On Epona TP's item aim views (bow, boomerang) pitch the other way round from his aim on foot
+        // (WW's: stick up looks up); user: the same as on foot. TP Link reads the stick upside down there.
+        // (Epona read the pad before Link: her own steering is untouched.)
+        interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
+        const bool aimFlip = why && std::strcmp(why, "horse") == 0 &&
+                             (link->mProcID == daAlink_c::PROC_HORSE_BOW_SUBJECT || link->mProcID == daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT);
+        const interface_of_controller_pad padKeep = pad;
+        if (aimFlip) {
+            pad.mMainStickPosY = -pad.mMainStickPosY;
+            pad.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(pad.mMainStickPosX, -pad.mMainStickPosY));
+        }
         result = AlinkExecute::g_orig(link);
+        if (aimFlip) pad = padKeep;
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
