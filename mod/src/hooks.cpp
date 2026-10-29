@@ -29,7 +29,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK for TP actors
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
-namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
+namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); bool zm_horse_pulled(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
@@ -182,7 +182,7 @@ bool tp_board(daAlink_c* link) {
 // TP's Epona (and a boar): TP's horse procs ride, WW Link is drawn on her (ww_horse.inc), from TP's mount
 // to the end of its get off (TP's rideGetOff comes before the get-off animation ends)
 bool tp_horse(daAlink_c* link) {
-    return link->checkHorseRide() || link->checkBoarRide() ||
+    return link->checkHorseRide() || link->checkBoarRide() || ww::zm_horse_pulled(link) ||  // (and TP's clawshot pull off her)
            (link->mProcID >= daAlink_c::PROC_HORSE_RIDE && link->mProcID <= daAlink_c::PROC_BOAR_RUN);
 }
 

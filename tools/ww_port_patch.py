@@ -764,6 +764,11 @@ RULES = [
     (r"(void daPy_lk_c::setCollision\(\) \{)(\r?\n)(?!\s+if \(zm_horse_no_collision)",
      r"\1\2    if (zm_horse_no_collision(this)) { mCyl.ClrTgHit(); mCyl.ClrCoHit(); return; } // [zeldamix] TP rides Epona: TP's colliders only\2",
      "epona no ww collider"),
+    # His hookshot equipped with no WW hookshot actor (TP's Clawshot pulled him off Epona: ww_horse.inc puts it away at
+    # the hand-back; any other stray equip): no hookshot action instead of a null actor (crash, critic 2026-10-29)
+    (r"(BOOL daPy_lk_c::checkNextActionHookshotReady\(\) \{(?:\r?\n[^\r\n]*){3}\r?\n    daHookshot_c\* hookshot = \(daHookshot_c\*\)mActorKeepEquip\.getActor\(\);)(\r?\n)(?!\s+if \(hookshot == NULL\))",
+     r"\1\2    if (hookshot == NULL) return false; // [zeldamix] no hookshot actor: no hookshot action\2",
+     "hookshot ready null actor"),
     # TP's Master Sword pedestal (ww_cs_pedestal.inc): "Strike" by the pedestal tag, A stabs the sword in
     (r"(            if \(zm_whistle_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_pedestal_check)",
      r"\1\2            if (zm_pedestal_check(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in\2",

@@ -131,6 +131,7 @@ BOOL daPy_lk_c::checkNextActionHookshotReady() {
     static JGeometry::TVec3<f32> eff_dscale(0.2f, 0.2f, 0.2f);
     static JGeometry::TVec3<f32> eff_pscale(0.4f, 0.4f, 0.4f);
     daHookshot_c* hookshot = (daHookshot_c*)mActorKeepEquip.getActor();
+    if (hookshot == NULL) return false; // [zeldamix] no hookshot actor: no hookshot action
 
     if (hookshot->checkWait()) {
         if (itemButton() && mEquipItem == getReadyItem() && m355C == 0) {
