@@ -31,9 +31,9 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK 
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
 namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); bool zm_horse_pulled(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
-namespace ww { void zm_cs_autoa(); }
+namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
-namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
+namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
