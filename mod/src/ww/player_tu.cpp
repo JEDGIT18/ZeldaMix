@@ -145,4 +145,5 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "d/d_particle_copoly.h"
 #include "ww/compat/ww_sw_swhit0.inc"  // TP's hit switch (lab spawn)
 #include "ww/compat/ww_body.inc"
+#include "ww/compat/ww_shadow.inc"  // his shadow: TP's real-time shadow with his WW models
 #include "ww/compat/ww_linkswitch.inc"  // Switch Link: the runtime WW <-> TP Link swap

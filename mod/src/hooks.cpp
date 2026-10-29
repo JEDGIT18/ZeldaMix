@@ -53,6 +53,7 @@ bool ww_goroncatch_tp_runs(daAlink_c* link);  // TP's Goron / goat catch procs (
 void ww_goroncatch_dev();                  // dev: thrown Gorons (ww_goroncatch.inc, ZM_DEV_CATCHTRACE)
 bool ww_body_hidden();
 const char* ww_body_first_person_material();
+void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect, int n, bool clDrawn);  // ww_shadow.inc
 void ww_lab_setup(daAlink_c* alink);
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
@@ -541,6 +542,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         }
         for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
         ww_lantern_draw(link);
+        ww_body_draw_shadow(link, extra, effect, n, !ww_body_hidden() || ww_body_first_person_material() != nullptr);  // TP's real-time shadow
         if (g_wwPuppet) ww::zm_horse_draw();  // (on Epona: his hookshot's chain, ww_horse.inc)
         wolfTint.shell();  // TP's wolf shell (AL_WF) as TP draws it
         if (s_envDev != 3) ww_body_draw_effects();  // 2: unlit, 3: no effects
