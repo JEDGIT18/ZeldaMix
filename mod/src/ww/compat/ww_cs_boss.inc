@@ -48,7 +48,9 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     const bool fresh = tpProc != s_csbProc;
     s_csbProc = tpProc;
-    if (tpProc == ::daAlink_c::PROC_ATN_ACTOR_WAIT || tpProc == ::daAlink_c::PROC_ATN_ACTOR_MOVE) {
+    // (TP's attention stance outside an event is no boss demo: TP Link watching his boomerang after he got off
+    // Epona mid-throw, a puppet frame on the hand-back - it drew his sword)
+    if ((tpProc == ::daAlink_c::PROC_ATN_ACTOR_WAIT || tpProc == ::daAlink_c::PROC_ATN_ACTOR_MOVE) && ::dComIfGp_event_runCheck()) {
         if (fresh) ::zm::dev("boss demo: TP attention stance (demo {} prm1 {}) -> WW draw + atnrs", int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam1()));
         zm_csb_draw(b);
         b->m34C2 = 0;

@@ -585,6 +585,16 @@ bool zm_horse_boom_ours(fopAc_ac_c* tp) {
 void zm_horse_boom_execute(fopAc_ac_c* tp) {
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
     if (b == nullptr || !zm_horse_boom_ours(tp)) return;
+    // caught after he got off (TP's boomerang back in TP Link's hand while WW's code runs him): put away, as
+    // after a plain get off - TP's held boomerang stayed in his hand for good (WW knows nothing of it)
+    if (fopAcM_GetParam(tp) == 0 && !zm_horse_shot_mode() && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
+        if (::daAlink_c* a = ::daAlink_getAlinkActorClass(); a != NULL && a->mEquipItem == ::dItemNo_BOOMERANG_e) {
+            a->deleteEquipItem(FALSE, FALSE);
+            ::zm::dev("horse: TP boomerang caught after getting off - put away");
+        }
+        s_hsBoomId = ::fpcM_ERROR_PROCESS_ID_e;
+        return;
+    }
     if (s_hsBlur.imageData == nullptr) {
         if (ResTIMG* img = (ResTIMG*)dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BTI_BLUR_e)) s_hsBlur.imageData = (u8*)img + img->imageOffset;
     }
@@ -869,6 +879,20 @@ bool zm_horse_shot_mode() {
 void zm_horse_lab(::daAlink_c* a) {
     zm_horse_dev_read();
     if (a == NULL) return;
+    if (g_zmHsDbg == 3) {  // (dev: his WW item changes, TP's)
+        static int s_wwEq = -1, s_tpEq = -1, s_keep = -1;
+        daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+        static int s_anime = -1;
+        if (b != nullptr && (int(b->mEquipItem) != s_wwEq || int(a->mEquipItem) != s_tpEq || int(b->mKeepItem) != s_keep || int(b->mAnimeEquipItem) != s_anime)) {
+            s_anime = int(b->mAnimeEquipItem);
+            ::zm::dev("hdbg equip WW {:#x} -> {:#x} keep {:#x} anime {:#x} equipAnm {} rest {} TP {:#x} -> {:#x} (TP proc {:#x}, WW proc {})", s_wwEq, int(b->mEquipItem),
+                      int(b->mKeepItem), int(b->mAnimeEquipItem), int(b->checkEquipAnime()), int(b->checkUpperAnime(dRes_INDEX_LKANM_BCK_REST_e)), s_tpEq,
+                      int(a->mEquipItem), int(a->mProcID), int(b->mCurProc));
+            s_keep = int(b->mKeepItem);
+            s_wwEq = int(b->mEquipItem);
+            s_tpEq = int(a->mEquipItem);
+        }
+    }
     if (g_zmHsDbg == 2 && zm_horse_proc(a->mProcID) && a->mProcID == ::daAlink_c::PROC_HORSE_RIDE && a->mUnderFrameCtrl[0].getFrame() < 3.0f) {
         daPy_lk_c* b = daPy_getPlayerLinkActorClass();
         ::zm::dev("htrace pre f {:.1f} TP pos y {:.1f} old y {:.1f} 3478 {:.1f} | WW y {:.1f}", a->mUnderFrameCtrl[0].getFrame(), a->current.pos.y, a->old.pos.y,
