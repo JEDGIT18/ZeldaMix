@@ -688,7 +688,17 @@ J3DModel* zm_horse_arrow_model(fopAc_ac_c* tp) {
     }
     if (free == nullptr) return nullptr;  // (more TP arrows than models: TP's own drawn)
     free->id = id;
-    return zm_horse_ww_model(free->model, dRes_INDEX_LINK_BDL_ARROW_e);
+    J3DModel* m = zm_horse_ww_model(free->model, dRes_INDEX_LINK_BDL_ARROW_e);
+    // all its arrowheads hidden in the shared model data, as WW's first arrow does (daArrow_c::createInit) - each
+    // draw shows its own (the normal one): before he ever shot on foot the fire and ice heads showed too (user:
+    // black and white shapes at his grip in first person on her)
+    if (m != nullptr) {
+        J3DModelData* d = m->getModelData();
+        for (int j : {ARROW_JNT_TIPNOMAL_e, ARROW_JNT_TIPFIRE_e, ARROW_JNT_TIPICE_e}) {
+            for (J3DMaterial* mat = d->getJointNodePointer(u16(j))->getMesh(); mat != nullptr; mat = mat->getNext()) mat->getShape()->hide();
+        }
+    }
+    return m;
 }
 
 // TP's boomerang flying from her looks as his on foot (user): WW's spin, roll and yellow blur trail
