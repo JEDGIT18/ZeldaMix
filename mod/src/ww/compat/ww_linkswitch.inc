@@ -25,6 +25,7 @@
 //      trigger; the menu button does the same request); pad script line "t=N switch" does the same
 //      ZM_DEV_LINKMODE=tp|ww            sets the save field once at the first frame (lab saves start as WW)
 //      ZM_DEV_LINKGREY=1                never allowed (the greyed button's look)
+//      tuning line LSMOVE=x,y,z,yawDeg    TP Link put there when the line changes (TP mode tests)
 namespace zm {
 
 bool ww_link_active();
@@ -41,11 +42,29 @@ int g_lsSwaps = 0;
 
 u8& ls_save_byte() { return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29; }
 
+// TP Link's own states that a swap would cut short (critic round 1): riding / getting on or off Epona or a
+// boar (TP's horse procs and its ride keep: a swap during the get-off left Epona's rider set, unmountable),
+// TP's grab (pots: mGrabItemAcKeep / grab procs) and goat / Goron catches. Read on TP Link in both modes
+// (TP runs those for WW Link too). procs: TP's proc is TP Link's own (TP mode); while WW Link plays it is
+// whatever TP's code left (a get-off proc stays after Epona), so then only the keeps and ride flags count.
+bool ls_tp_busy(daAlink_c* a, const char** why, bool procs) {
+    const int proc = procs ? int(a->mProcID) : -1;
+    if (a->checkHorseRide() || a->checkBoarRide() || a->mRideAcKeep.getActor() != nullptr ||
+        (proc >= daAlink_c::PROC_HORSE_RIDE && proc <= daAlink_c::PROC_BOAR_RUN))
+        return *why = "riding", true;
+    if (a->mGrabItemAcKeep.getActor() != nullptr || (procs && a->checkGrabAnime()) ||
+        (proc >= daAlink_c::PROC_GRAB_READY && proc <= daAlink_c::PROC_GRAB_STAND))
+        return *why = "carrying", true;  // (TP mode: TP's own grab; WW mode: the mirror of his)
+    if ((proc >= daAlink_c::PROC_GOAT_MOVE && proc <= daAlink_c::PROC_GORON_MOVE) || proc == daAlink_c::PROC_GOAT_STOP_READY)
+        return *why = "holding a goat / Goron", true;
+    return false;
+}
+
 bool ls_ww_on_ground(ww::daPy_lk_c* b, const char** why) {
     using L = ww::daPy_lk_c;
-    if (b->checkModeFlg(L::ModeFlg_MIDAIR) || !b->mAcch.ChkGroundHit()) return *why = "in the air", false;
-    if (b->checkModeFlg(L::ModeFlg_SWIM)) return *why = "swimming", false;
     if (b->checkModeFlg(L::ModeFlg_HANG | L::ModeFlg_CLIMB | L::ModeFlg_LADDER | L::ModeFlg_ROPE)) return *why = "climbing", false;
+    if (b->checkModeFlg(L::ModeFlg_SWIM)) return *why = "swimming", false;
+    if (b->checkModeFlg(L::ModeFlg_MIDAIR) || !b->mAcch.ChkGroundHit()) return *why = "in the air", false;
     if (ww::zm_magne_on()) return *why = "on a magnet", false;
     if (b->mActorKeepGrab.getActor() != nullptr) return *why = "carrying", false;
     cM3dGPla tri;
@@ -55,6 +74,7 @@ bool ls_ww_on_ground(ww::daPy_lk_c* b, const char** why) {
 
 bool ls_tp_on_ground(daAlink_c* a, const char** why) {
     if (a->checkWolf()) return *why = "wolf", false;
+    if (ls_tp_busy(a, why, true)) return false;
     if (a->checkModeFlg(daAlink_c::MODE_PLAYER_FLY)) return *why = "in the air / climbing / swimming / riding", false;
     if (a->checkMagneBootsOn()) return *why = "on a magnet", false;
     if (a->mEquipItem == 0x102) return *why = "carrying", false;
@@ -100,12 +120,36 @@ void ls_to_tp(daAlink_c* a) {
         a->current.pos.y, a->current.pos.z, u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots), ++g_lsSwaps);
 }
 
+// TP Link's items in flight (critic round 1: TP's boomerang flew on after a swap to WW Link, its camera
+// whipped and WW Link ended holding it): deleted, as WW's are the other way (TP's own actor delete stops
+// their effects): the thrown Gale Boomerang (TP's keep) and arrows in flight (not stuck: still moving)
+void ls_tp_items_gone(daAlink_c* a) {
+    if (fopAc_ac_c* boom = a->getThrowBoomerangAcKeep()->getActor()) {
+        fopAcM_delete(boom);
+        a->getThrowBoomerangAcKeep()->clearData();
+        ::zm::dev("link switch: TP's boomerang in flight deleted");
+    }
+    fopAcIt_Judge([](void* ac, void*) -> void* {
+        fopAc_ac_c* x = (fopAc_ac_c*)ac;
+        if (fopAcM_GetName(x) == fpcNm_ARROW_e && (x->speedF != 0.0f || x->speed.abs2() > 0.0f)) {
+            fopAcM_delete(x);
+            ::zm::dev("link switch: TP's arrow in flight deleted");
+        }
+        return nullptr;
+    }, nullptr);
+    a->offNoResetFlg3(daPy_py_c::FLG3_COPY_ROD_THROW_AFTER);
+    dComIfGp_clearPlayerStatus0(0, 0x400000);  // (TP: boomerang flying; itemEquip clears it the same way)
+}
+
 void ls_to_ww(daAlink_c* a) {
     if (g_body) ls_release_body();  // (not yet released: it hasn't run since the last swap)
+    const int procBefore = int(a->mProcID);
+    ls_tp_items_gone(a);
     const bool sword = a->mEquipItem == 0x103;
     const bool boots = a->checkEquipHeavyBoots();
     if (boots) a->setHeavyBoots(0);  // (TP's own boots off; WW's on below, mirrored back on TP Link)
     ls_tp_quiet(a);
+    ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", procBefore, int(a->mProcID));
     ls_save_byte() &= u8(~1);
     g_lsReleaseIn = 0;
     if (ww_body_create(a) && g_body) {
@@ -189,11 +233,32 @@ void link_switch_after(daAlink_c* a, const char* why) {
         ok = why != nullptr && std::strcmp(why, "TP Link") == 0 && ls_tp_on_ground(a, &whyNot);
         if (!ok && !*whyNot) whyNot = why ? why : "?";
     } else {
-        ok = ww_link_active() && g_body != nullptr && ls_ww_on_ground(g_body, &whyNot);
+        ok = ww_link_active() && g_body != nullptr && !ls_tp_busy(a, &whyNot, false) && ls_ww_on_ground(g_body, &whyNot);
         if (!ok && !*whyNot) whyNot = why ? why : "not run by WW";
     }
     static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;  // lab: the button greyed (its look)
     if (s_grey) ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
+    if (link_tp_mode()) {  // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line changes)
+        static const char* s_tune = std::getenv("ZM_DEV_LANTERN_FILE");
+        static int s_tick = 0;
+        static std::string s_last;
+        if (s_tune && (s_tick++ % 30) == 0) {
+            if (FILE* f = std::fopen(s_tune, "r")) {
+                char line[160];
+                while (std::fgets(line, sizeof(line), f)) {
+                    cXyz p;
+                    f32 yaw = 0.0f;
+                    if (std::strncmp(line, "LSMOVE=", 7) == 0 && s_last != line && std::sscanf(line + 7, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) == 4) {
+                        s_last = line;
+                        a->current.pos = a->old.pos = p;
+                        a->shape_angle.y = a->current.angle.y = s16(yaw * 182.044f);
+                        ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}", p.x, p.y, p.z, yaw);
+                    }
+                }
+                std::fclose(f);
+            }
+        }
+    }
     if (link_tp_mode()) {  // dev: TP Link's boots / item while TP Link plays
         static int s_last = -1;
         const int st = int(a->checkEquipHeavyBoots() != 0) << 16 | int(a->mEquipItem);

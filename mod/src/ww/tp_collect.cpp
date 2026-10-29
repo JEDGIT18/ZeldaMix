@@ -42,6 +42,7 @@
 #include "JSystem/JKernel/JKRHeap.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "m_Do/m_Do_audio.h"
+#include "m_Do/m_Do_graphic.h"
 
 DEFINE_HOOK(&dMenu_Collect2D_c::screenSet, CollectScreenSet);
 DEFINE_HOOK(&dMenu_Collect2D_c::cursorPosSet, CollectCursorPosSet);
@@ -106,6 +107,7 @@ void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep, f32 
 
 class ZmButton;
 ZmButton* g_button = nullptr;  // (the open Collection screen's)
+bool g_cursorAgain = false;    // TP's cursor frame to be put on the button again (its box placed)
 
 class ZmRestore : public J2DPane {
 public:
@@ -131,6 +133,7 @@ public:
             const f32 dx = sg.i.x + (getTranslateX() - mSrc->getTranslateX()) - mg.i.x, dy = sg.i.y + (getTranslateY() - mSrc->getTranslateY()) - mg.i.y;
             mBounds.addPos(JGeometry::TVec2<f32>(dx, dy));
             mRestore->mBounds = mBounds;
+            g_cursorAgain = true;
             ::zm::dev("collect: Switch Link box moved ({:+.0f}, {:+.0f})", dx, dy);
         }
         for (JSUTreeIterator<J2DPane> it(mSrc->getFirstChild()); it != mSrc->getEndChild(); ++it) mMoved.push_back(it.getObject());
@@ -150,6 +153,17 @@ public:
         if (!link_switch_allowed()) {  // greyed: dimmed
             for (J2DPane* c : mMoved) set_alpha_tree(c, &mAlphas, f32(g_look.dim) / 255.0f);
         }
+        // narrow windows (taller than 4:3): TP's layout narrows there and its text keeps its width; its own
+        // short labels still fit their plates, the longer "Switch Link" ran over Options (critic round 1):
+        // the label narrowed with the plates once their room is short (3/4 of the squeeze, from 4:3 down)
+        const f32 squeeze = mDoGph_gInf_c::getAspect() / (4.0f / 3.0f);
+        if (squeeze < 0.75f) {
+            for (J2DPane* c : mMoved) {
+                if (c->mInfoTag != MULTI_CHAR('sa_tex_n')) continue;
+                mTextScale = {c, c->getScaleX()};
+                c->scale(c->getScaleX() * squeeze / 0.75f, c->getScaleY());
+            }
+        }
         mGrafted = true;
     }
     void drawSelf(f32, f32) override {}
@@ -157,6 +171,10 @@ public:
     void restore() {
         if (!mGrafted) return;
         for (auto& a : mAlphas) a.first->setAlpha(a.second);
+        if (mTextScale.first != nullptr) {
+            mTextScale.first->scale(mTextScale.second, mTextScale.first->getScaleY());
+            mTextScale = {nullptr, 1.0f};
+        }
         for (auto& t : mTexts) {
             copy_text(t.tb->getStringPtr(), t.text.c_str());
             t.tb->setCharColor(t.c0);
@@ -180,6 +198,7 @@ public:
     };
     std::vector<Text> mTexts;
     std::vector<std::pair<J2DPane*, u8>> mAlphas;
+    std::pair<J2DPane*, f32> mTextScale{nullptr, 1.0f};  // (the label's plate text narrowed: narrow windows)
 };
 
 void ZmRestore::drawSelf(f32, f32, Mtx*) {
@@ -198,6 +217,7 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
     J2DPane* save = c->mpScreen->search(MULTI_CHAR('save_n'));
     J2DPane* opt = c->mpScreen->search(MULTI_CHAR('option_n'));
     g_button = nullptr;
+    const bool wasOnButton = dMeter2Info_getCollectCursorPosX() == kX && dMeter2Info_getCollectCursorPosY() == kY;
     if (row && save && opt) {
         // centred between Save and Options, level with them: Save's own box (a J2D box is relative to its pane's
         // translation), at the middle of the two buttons' translations; then Save / Options move out
@@ -219,6 +239,14 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
     // its place in TP's cursor grid: TP's cursor and selection frame go to mpSelPm[x][y] (TP's _delete frees it)
     if (g_button != nullptr && c->mpSelPm[kX][kY] == nullptr) {
         c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, NULL);
+        if (wasOnButton) {  // closed on it: opens on it again, as TP's own places (TP reset it to its first)
+            c->mCursorX = kX;
+            c->mCursorY = kY;
+            c->field_0x259 = kX;
+            c->field_0x25a = kY;
+            c->setItemNameString(kX, kY);
+            g_cursorAgain = true;  // (its frame once its box is placed: first draw)
+        }
         scale_button(c);
     }
 }
@@ -253,11 +281,12 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
     else if (ox == kX && nx == 1) nx = 0;            // (TP's left from x 2 lands on 1)
     else if (ox == kX && nx == kX && right) nx = 1;  // (TP's right from x 2 finds nothing)
     if (nx == c->mCursorX) return;
-    ::zm::dev("collect: cursor row 5 -> {} (Switch Link order)", nx);
+    const bool tpMoved = c->mCursorX != ox;  // (then TP's cursorMove played its cursor sound already)
+    ::zm::dev("collect: cursor row 5 -> {} (Switch Link order){}", nx, tpMoved ? "" : ", cursor sound");
     c->mCursorX = nx;
     c->field_0x259 = ox;
     c->field_0x25a = oy;
-    Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
+    if (!tpMoved) Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
     c->cursorPosSet();
     c->setItemNameString(c->mCursorX, c->mCursorY);
 }
@@ -297,6 +326,10 @@ void on_wait_proc(ModContext*, void* args, void*, void*) {
     const bool mine = g_button != nullptr && on_button(c);
     const bool a = mine && dMw_A_TRIGGER();
     CollectWaitProc::g_orig(c);  // (TP: nothing at (2, 5) on A; the cursor moves otherwise)
+    if (g_cursorAgain && g_button != nullptr && g_button->mBoxSet) {
+        g_cursorAgain = false;
+        if (on_button(c)) c->cursorPosSet();
+    }
     if (a && on_button(c) && c->mProcess == 0) press(c);
     if (g_button != nullptr && on_button(c)) c->setAButtonString(link_switch_allowed() ? 0x40C : 0);  // ("Confirm", as Save / Options)
 }
@@ -314,8 +347,24 @@ void on_draw(ModContext*, void* args, void*, void*) {
         } else {
             desc = link_tp_mode() ? "Play as Wind Waker Link." : "Play as Twilight Princess Link.";
         }
+        // narrow windows (see ZmButton): TP's text box narrows, its text doesn't - shorter lines there
+        std::string text = desc;
+        if (mDoGph_gInf_c::getAspect() / (4.0f / 3.0f) < 0.75f) {
+            for (char& ch : text) {
+                if (ch == '\n') ch = ' ';
+            }
+            size_t lineStart = 0, lastSpace = std::string::npos;
+            for (size_t i = 0; i < text.size(); i++) {
+                if (text[i] == ' ') lastSpace = i;
+                if (i - lineStart >= 22 && lastSpace != std::string::npos && lastSpace > lineStart) {
+                    text[lastSpace] = '\n';
+                    lineStart = lastSpace + 1;
+                    lastSpace = std::string::npos;
+                }
+            }
+        }
         for (u64 t : {MULTI_CHAR('f_text0'), MULTI_CHAR('f_text1'), MULTI_CHAR('i_text0'), MULTI_CHAR('i_text1')}) {
-            if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t))) copy_text(tb->getStringPtr(), desc);
+            if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t))) copy_text(tb->getStringPtr(), text.c_str());
         }
     }
     CollectDraw::g_orig(c);
