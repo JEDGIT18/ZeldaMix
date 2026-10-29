@@ -1,0 +1,200 @@
+// Switch Link (user design 2026-10-23, memory zeldamix-link-switch): the player picks WW Link or TP Link in
+// TP's Collection screen; the swap takes effect when the menu closes, only while Link stands on the ground.
+//
+// Saved per file: dSv_player_status_a_c::unk29 (0x1D), bit 0 = TP Link. TP's d_save.cpp zeroes it on a new
+// game and nothing reads it (grep: only dSv_player_status_a_c::init), and memory_to_card / card_to_memory copy
+// the whole dSv_save_c, so it is saved with the file (as WW's magic in 0x1A-0x1C). 0 = WW Link: old saves
+// and new games start as WW Link.
+//
+// TP Link mode is vanilla TP: hooks.cpp's handoff reason "TP Link" runs TP's own execute and draw every
+// frame (as ZM_DEV_TPLINK does at startup), and the WW body is released two frames after the swap (once no
+// WW code ran for a frame: his hosted item actors' colliders were already processed), so nothing WW is
+// left in the scene. WW state that outlives the swap lives in the save (magic, clothes, items).
+// Back to WW Link: a fresh body is made at TP Link's place (as on a scene start), so no stale WW state.
+//
+// "Stands on the ground" is TP's own rule for its ground events (daAlink_c::execute: walkable ground,
+// cBgW_CheckBGround, and not MODE_PLAYER_FLY - jump, climb, ropes, swim, riding - and not on magnets;
+// the WW side uses the same test on his WW state, as the event condition mirror in ww_body.inc does), plus:
+// no event, not the wolf, not carrying something.
+//
+// Handed over: position and angle (the body mirrors them on TP Link every frame; a fresh body starts from
+// TP Link's), health (TP's save), the sword in hand (drawn stays drawn), the Iron Boots on, clothes (save).
+// Any other item in hand is put away (both games' instant put-away: TP deleteEquipItem, WW body release).
+//
+// Lab: ZM_DEV_LINKSWITCH=sec[,sec...]  asks for a swap at those game seconds after Link first runs (dev
+//      trigger; the menu button does the same request); pad script line "t=N switch" does the same
+//      ZM_DEV_LINKMODE=tp|ww            sets the save field once at the first frame (lab saves start as WW)
+namespace zm {
+
+bool ww_link_active();
+bool ww_link_shown();
+
+namespace {
+bool g_lsPending = false;     // the Collection screen's Switch Link was picked (swap at menu close)
+bool g_lsOk = false;          // last frame: the swap is allowed (the menu greys the button otherwise)
+const char* g_lsWhyNot = "";  // (dev: why not)
+int g_lsReleaseIn = 0;        // TP Link mode: frames until the WW body is released
+int g_lsSwaps = 0;
+
+u8& ls_save_byte() { return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29; }
+
+bool ls_ww_on_ground(ww::daPy_lk_c* b, const char** why) {
+    using L = ww::daPy_lk_c;
+    if (b->checkModeFlg(L::ModeFlg_MIDAIR) || !b->mAcch.ChkGroundHit()) return *why = "in the air", false;
+    if (b->checkModeFlg(L::ModeFlg_SWIM)) return *why = "swimming", false;
+    if (b->checkModeFlg(L::ModeFlg_HANG | L::ModeFlg_CLIMB | L::ModeFlg_LADDER | L::ModeFlg_ROPE)) return *why = "climbing", false;
+    if (ww::zm_magne_on()) return *why = "on a magnet", false;
+    if (b->mActorKeepGrab.getActor() != nullptr) return *why = "carrying", false;
+    cM3dGPla tri;
+    if (!dComIfG_Bgsp().GetTriPla(b->mAcch.m_gnd, &tri) || !cBgW_CheckBGround(tri.mNormal.y)) return *why = "steep ground", false;
+    return true;
+}
+
+bool ls_tp_on_ground(daAlink_c* a, const char** why) {
+    if (a->checkWolf()) return *why = "wolf", false;
+    if (a->checkModeFlg(daAlink_c::MODE_PLAYER_FLY)) return *why = "in the air / climbing / swimming / riding", false;
+    if (a->checkMagneBootsOn()) return *why = "on a magnet", false;
+    if (a->mEquipItem == 0x102) return *why = "carrying", false;
+    if (!a->mLinkAcch.ChkGroundHit()) return *why = "in the air", false;
+    cM3dGPla tri;
+    if (!dComIfG_Bgsp().GetTriPla(a->mLinkAcch.m_gnd, &tri) || !cBgW_CheckBGround(tri.mNormal.y)) return *why = "steep ground", false;
+    return true;
+}
+
+// The WW body and his hosted item actors go (his boomerang / arrows in flight: TP's shells deleted too)
+void ls_release_body() {
+    for (ww::HostedActor& h : ww::g_hosted) {
+        if (h.actor) ww::zm_actor_free(h, true);
+    }
+    ww_body_destroy();
+    ::zm::dev("link switch: WW body released");
+}
+
+// TP Link quiet on the ground: nothing in hand, his wait (TP's commonProcInit cleans up his last proc)
+void ls_tp_quiet(daAlink_c* a) {
+    a->speedF = 0.0f;
+    a->speed.set(0.0f, 0.0f, 0.0f);
+    a->mNormalSpeed = 0.0f;
+    a->deleteEquipItem(FALSE, FALSE);
+    a->mCutType = daPy_py_c::CUT_TYPE_NONE;
+    a->mComboCutCount = 0;
+    a->offResetFlg0(daPy_py_c::RFLG0_CLIMB_END_HANG);
+    a->procWaitInit();
+}
+
+void ls_to_tp(daAlink_c* a) {
+    ww::daPy_lk_c* b = g_body;
+    const bool sword = b && b->mEquipItem == ww::daPy_lk_c::daPyItem_SWORD_e;
+    const bool boots = b && b->checkEquipHeavyBoots();
+    // (the body mirrored his pose on TP Link at the end of his last frame)
+    a->offNoResetFlg0(daPy_py_c::FLG0_EQUIP_HVY_BOOTS);  // (mirrored: TP's own boots on below)
+    ls_tp_quiet(a);
+    if (boots) a->setHeavyBoots(1);
+    if (sword) a->setSwordModel();
+    ls_save_byte() |= 1;
+    g_lsReleaseIn = 2;
+    ::zm::dev("link switch: WW -> TP at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} (swap {})", a->current.pos.x,
+        a->current.pos.y, a->current.pos.z, u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots), ++g_lsSwaps);
+}
+
+void ls_to_ww(daAlink_c* a) {
+    if (g_body) ls_release_body();  // (not yet released: it hasn't run since the last swap)
+    const bool sword = a->mEquipItem == 0x103;
+    const bool boots = a->checkEquipHeavyBoots();
+    if (boots) a->setHeavyBoots(0);  // (TP's own boots off; WW's on below, mirrored back on TP Link)
+    ls_tp_quiet(a);
+    ls_save_byte() &= u8(~1);
+    g_lsReleaseIn = 0;
+    if (ww_body_create(a) && g_body) {
+        if (boots) g_body->onNoResetFlg0(ww::daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+        if (sword && g_body->checkSwordEquip()) g_body->setSwordModel(TRUE);
+    }
+    ::zm::dev("link switch: TP -> WW at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} body {} (swap {})", a->current.pos.x,
+        a->current.pos.y, a->current.pos.z, u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
+        g_body ? "new" : "NONE", ++g_lsSwaps);
+}
+}  // namespace
+
+// TP Link plays this save file (Switch Link)
+bool link_tp_mode() { return (ls_save_byte() & 1) != 0; }
+
+bool link_switch_allowed() { return g_lsOk; }
+bool link_switch_pending() { return g_lsPending; }
+void link_switch_set_pending(bool on) {
+    if (on != g_lsPending) ::zm::dev("link switch: {} ({})", on ? "picked, swap at menu close" : "unpicked", link_tp_mode() ? "TP Link now" : "WW Link now");
+    g_lsPending = on;
+}
+
+// dev (ZM_DEV_LINKSWITCH, pad script "switch"): as picking the button
+void link_switch_dev_request() {
+    ::zm::dev("lab: link switch asked ({})", g_lsOk ? "allowed" : g_lsWhyNot);
+    if (g_lsOk) g_lsPending = true;
+}
+
+// Top of Link's execute (hooks.cpp), before the handoff reason: the picked swap, once the menu is closed (TP's
+// menus pause actors: Link's execute runs again only after it closes)
+void link_switch_frame(daAlink_c* a) {
+    static int s_frames = 0;
+    s_frames++;
+    if (s_frames == 1) {
+        if (const char* m = std::getenv("ZM_DEV_LINKMODE")) {
+            if (std::strcmp(m, "tp") == 0) ls_save_byte() |= 1;
+            else ls_save_byte() &= u8(~1);
+            ::zm::dev("lab: link mode {}", link_tp_mode() ? "TP" : "WW");
+        }
+    }
+    {  // dev: ZM_DEV_LINKSWITCH=sec,sec,... (game seconds) asks for a swap, as the menu button does
+        static std::vector<int> s_at = [] {
+            std::vector<int> v;
+            if (const char* p = std::getenv("ZM_DEV_LINKSWITCH")) {
+                while (*p) {
+                    v.push_back(int(std::atof(p) * 30.0f));
+                    while (*p && *p != ',') p++;
+                    while (*p == ',') p++;
+                }
+            }
+            return v;
+        }();
+        for (int t : s_at) {
+            if (t == s_frames) link_switch_dev_request();
+        }
+    }
+    if (link_tp_mode() && g_lsReleaseIn > 0 && --g_lsReleaseIn == 0 && g_body) ls_release_body();
+    if (!g_lsPending) return;
+    g_lsPending = false;
+    if (!g_lsOk) {
+        ::zm::dev("link switch: dropped ({})", g_lsWhyNot);
+        return;
+    }
+    if (link_tp_mode()) ls_to_ww(a);
+    else ls_to_tp(a);
+}
+
+// End of Link's execute (hooks.cpp): whether the swap may happen (what the menu shows, when it opens)
+void link_switch_after(daAlink_c* a, const char* why) {
+    const char* whyNot = "";
+    bool ok;
+    if (::dComIfGp_event_runCheck()) {
+        ok = false, whyNot = "event";
+    } else if (link_tp_mode()) {
+        ok = why != nullptr && std::strcmp(why, "TP Link") == 0 && ls_tp_on_ground(a, &whyNot);
+        if (!ok && !*whyNot) whyNot = why ? why : "?";
+    } else {
+        ok = ww_link_active() && g_body != nullptr && ls_ww_on_ground(g_body, &whyNot);
+        if (!ok && !*whyNot) whyNot = why ? why : "not run by WW";
+    }
+    if (link_tp_mode()) {  // dev: TP Link's boots / item while TP Link plays
+        static int s_last = -1;
+        const int st = int(a->checkEquipHeavyBoots() != 0) << 16 | int(a->mEquipItem);
+        if (st != s_last) ::zm::dev("link switch: TP Link boots {} item {:#x} proc {:#x}", st >> 16, st & 0xFFFF, int(a->mProcID));
+        s_last = st;
+    }
+    if (ok != g_lsOk || (!ok && std::strcmp(whyNot, g_lsWhyNot) != 0)) {
+        static int s_n = 0;
+        if (s_n++ < 400) ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", whyNot);
+    }
+    g_lsOk = ok;
+    g_lsWhyNot = whyNot;
+}
+
+}  // namespace zm

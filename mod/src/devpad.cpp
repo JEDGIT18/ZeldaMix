@@ -11,6 +11,7 @@
 //   t=2.0 hstick 0,1 3000ms  main stick relative to Epona's heading (or Link's on foot): the same ride
 //                            under any camera (TP reads the stick camera-relative)
 //   t=2.0 cstick 1,0 500ms   C stick
+//   t=3.0 switch             Switch Link, as picking the Collection screen's button (swap at menu close)
 //   t=9.0 end                the script's end (else its last release)
 #include <climits>
 #include <cmath>
@@ -31,6 +32,7 @@
 #include "d/actor/d_a_horse.h"
 
 namespace zm {
+void link_switch_dev_request();  // ww_linkswitch.inc
 namespace {
 struct PadEv {
     int start, end;  // sim ticks from the script's start, [start, end)
@@ -78,6 +80,12 @@ void load(const char* path) {
         }
         PadEv e{to_tick(t), 0, 0, 0, 0.0f, 0.0f, key};
         const char* dur = a1;
+        if (std::strcmp(key, "switch") == 0) {  // (an instant: no buttons)
+            e.kind = 4;
+            e.end = e.start + 1;
+            s_ev.push_back(e);
+            continue;
+        }
         if (std::strcmp(key, "stick") == 0 || std::strcmp(key, "cstick") == 0 || std::strcmp(key, "hstick") == 0) {
             e.kind = key[0] == 's' ? 1 : key[0] == 'c' ? 2 : 3;
             if (std::sscanf(a1, "%f,%f", &e.x, &e.y) != 2) continue;
@@ -139,6 +147,10 @@ void dev_pad_script() {
     float sx = 0.0f, sy = 0.0f, cx = 0.0f, cy = 0.0f;
     for (const PadEv& e : s_ev) {
         if (s_tick < e.start || s_tick >= e.end) continue;
+        if (e.kind == 4) {
+            link_switch_dev_request();
+            continue;
+        }
         if (e.kind == 0) hold |= e.mask;
         else if (e.kind == 1) sx = e.x, sy = e.y;
         else if (e.kind == 2) cx = e.x, cy = e.y;

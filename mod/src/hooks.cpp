@@ -71,6 +71,9 @@ ModResult install_magic_hooks(ModError* error);      // ww/tp_magic.cpp
 
 bool dev_key_stick(float* x, float* y);  // devstick.cpp
 void dev_pad_script();  // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
+bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this save file (Switch Link)
+void link_switch_frame(daAlink_c* link);  // ww_linkswitch.inc: the picked swap, at the top of Link's execute
+void link_switch_after(daAlink_c* link, const char* why);  // ww_linkswitch.inc: whether a swap is allowed now
 namespace {
 // dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,... poses TP Link for pose
 // comparisons while his Dominion Rod is out - f = full-body daAlink_ANM id (played in TP's rod swing proc,
@@ -190,6 +193,7 @@ bool tp_scripted(daAlink_c* link) {
 
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
+    if (link_tp_mode()) return "TP Link";  // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
     if (link->checkWolf()) return "wolf";
     if (tp_horse(link)) return "horse";
     if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";  // TP Link in TP's JStudio cutscenes
@@ -340,6 +344,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     ww::zm_csduel_lab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
     ww::zm_horse_lab(link);   // lab: HORSE* tuning lines (ww_horse.inc)
     ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
+    link_switch_frame(link);  // Switch Link picked in the Collection screen: swap now the menu is closed
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
@@ -385,7 +390,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (!g_wwRanThisFrame) {
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
-        g_keyStickTp = why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
+        g_keyStickTp = why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
                                std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0 ||
                                std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0);  // (and the hawk aim, sumo, ice leaf, Epona)
         if (g_keyStickTp) dev_key_stick_pad();
@@ -425,6 +430,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         ::zm::dev("Link is run by: {}", mode);
         g_lastMode = mode;
     }
+    link_switch_after(link, why);  // (the Collection screen's Switch Link: greyed unless he stands on the ground)
     ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
     ww_fanfare_frame();                       // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
     g_wwShownLast = g_wwRanThisFrame || g_wwPuppet;
