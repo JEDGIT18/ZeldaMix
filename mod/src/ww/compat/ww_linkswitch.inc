@@ -36,6 +36,7 @@ bool g_lsPending = false;     // the Collection screen's Switch Link was picked 
 fpc_ProcID g_lsPendingFor = fpcM_ERROR_PROCESS_ID_e;  // (the daAlink it was picked for: a file loaded since drops it)
 fpc_ProcID g_lsLink = fpcM_ERROR_PROCESS_ID_e;        // the daAlink of the last frame
 bool g_lsOk = false;          // last frame: the swap is allowed (the menu greys the button otherwise)
+int g_pvAfterTrace = 0;       // dev: his place traced the frames after a Collection preview
 const char* g_lsWhyNot = "";  // (dev: why not)
 int g_lsReleaseIn = 0;        // TP Link mode: frames until the WW body is released
 int g_lsSwaps = 0;
@@ -227,6 +228,11 @@ void link_switch_frame(daAlink_c* a) {
 
 // End of Link's execute (hooks.cpp): whether the swap may happen (what the menu shows, when it opens)
 void link_switch_after(daAlink_c* a, const char* why) {
+    if (g_pvAfterTrace > 0 && g_body != nullptr) {  // dev: where he is the frames after the menu
+        ::zm::dev("preview: after the menu, frame {}: at ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} proc {}", 4 - g_pvAfterTrace, g_body->current.pos.x,
+                  g_body->current.pos.y, g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
+        g_pvAfterTrace--;
+    }
     const char* whyNot = "";
     bool ok;
     if (::dComIfGp_event_runCheck()) {
@@ -301,6 +307,7 @@ struct Preview {
     J3DAnmTransform* under = nullptr;
     J3DAnmTransform* upper = nullptr;
     f32 frame = 0.0f;
+    cXyz pos;  // (where he stood)
     f32 scale = 1.0f, dy = 0.0f;
     int sword = 0;
 };
@@ -359,7 +366,24 @@ void link_preview_end() {
     if (g_pv.swordAdded) g_body->deleteEquipItem(FALSE);  // (the preview's sword: its model freed)
     pv_load_old(g_body->m_old_fdata);
     std::memcpy((void*)g_body, g_pv.body.data(), g_pv.body.size());
-    ::zm::dev("preview: WW Link back as he stood");
+    // his model's joints back in the world too, as his last frame left them (critic round 2: the preview's
+    // joints - in the menu's space - were read by his next frame as he walked or ran, which moved him
+    // thousands of units): the same calculation as his execute's end, from his restored state
+    ww::daPy_lk_c* b = g_body;
+    using L = ww::daPy_lk_c;
+    b->setWorldMatrix();
+    b->mpCLModelData->getJointNodePointer(ww::CL_JNT_LINK_ROOT_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
+    b->mpCLModelData->getJointNodePointer(ww::CL_JNT_BODY_CHN_e)->setMtxCalc(b->m_pbCalc[L::PART_UPPER_e]);
+    b->mpCLModelData->getJointNodePointer(ww::CL_JNT_WAIST_CHN_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
+    b->mpCLModel->calc();
+    b->mpKatsuraModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
+    b->mpKatsuraModel->calc();
+    b->mpYamuModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
+    b->mpYamuModel->calc();
+    b->setItemModel();
+    g_pvAfterTrace = 3;
+    ::zm::dev("preview: WW Link back as he stood at ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) speedF {:.1f}", g_body->current.pos.x,
+              g_body->current.pos.y, g_body->current.pos.z, g_body->old.pos.x, g_body->old.pos.z, g_body->speedF);
 }
 
 // TP's statusWindowExecute (each menu frame): true = WW Link posed for the preview
@@ -371,6 +395,7 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
         if (!g_pv.upper) g_pv.upper = pv_anim("wait");
         if (!g_pv.under || !g_pv.upper) return false;
         pv_read_tune();
+        g_pv.pos = b->current.pos;
         g_pv.body.resize(sizeof(ww::daPy_lk_c));
         std::memcpy(g_pv.body.data(), (const void*)b, sizeof(ww::daPy_lk_c));
         pv_save_old(b->m_old_fdata);
@@ -381,7 +406,8 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
             b->setSwordModel(TRUE);
             g_pv.swordAdded = true;
         }
-        ::zm::dev("preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x})", g_pv.scale, g_pv.dy, g_pv.sword, int(b->mEquipItem));
+        ::zm::dev("preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x}) from ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} TP Link ({:.0f}, {:.0f})",
+                  g_pv.scale, g_pv.dy, g_pv.sword, int(b->mEquipItem), g_pv.pos.x, g_pv.pos.y, g_pv.pos.z, b->speedF, a->current.pos.x, a->current.pos.z);
     }
     // WW's idle: both halves on it, no blend partner, no old-frame blend
     using L = ww::daPy_lk_c;
