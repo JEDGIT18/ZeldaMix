@@ -144,7 +144,7 @@ bool zm_pedestal_strike() {
 
 // setItemModel (port rule): his shield on his back with his sword in his hand (TP onShieldBackBone)
 bool zm_shield_back(daPy_lk_c* b) {
-    return s_pedShieldBack && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e;
+    return (s_pedShieldBack && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) || zm_horse_shield_back(b);
 }
 
 // The event puppet (ww_puppet.inc): TP's stick / pull / revive procs. False: not one of them.
