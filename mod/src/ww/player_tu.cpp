@@ -33,6 +33,7 @@
 #include "d/actor/d_a_midna.h"  // Midna's transform checks (ww_wolf.inc)
 #include "d/d_meter2.h"
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
+namespace zm { bool ww_quick_transform_on(); }  // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -72,6 +73,7 @@ bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chai
 bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
 bool zm_trade_talk(daPy_lk_c* link);  // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
 bool zm_goroncatch_check(daPy_lk_c* link);  // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
+BOOL zm_carry_r_trigger(daPy_lk_c* link);  // ww_wolf.inc: his carry R on its release with Quick Transform on
 bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows

@@ -851,6 +851,13 @@ RULES = [
     (r"if \(pcVar4 != NULL && std::abs\(pcVar4->GetNP\(\)->y\) <= 0\.05f &&",
      r"if (pcVar4 != NULL && zm_tp_hang_catch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)",
      "no ledge catch from a slide"),
+    # Carry put-down / throw on R (ww_wolf.inc): with Dusklight's Quick Transform on, on R's release (user 2026-10-29:
+    # R+Y while carrying changes him with the load in hand, as TP; R alone still puts it down)
+    (r"\(dComIfGp_getRStatus\(\) == dActStts_THROW_e && \(allTrigger\(\) \|\| spActionTrigger\(\)\)\)\)",
+     r"(dComIfGp_getRStatus() == dActStts_THROW_e && (allTrigger() || zm_carry_r_trigger(this))))", "carry R on release (throw)"),
+    (r"    if \(\(allTrigger\(\) \|\| spActionTrigger\(\)\) && \(!doTrigger\(\) \|\| dComIfGp_getDoStatus\(\) != dActStts_BLANK_e\)\) \{",
+     r"    if ((allTrigger() || zm_carry_r_trigger(this)) && (!doTrigger() || dComIfGp_getDoStatus() != dActStts_BLANK_e)) { // [zeldamix] R on release with Quick Transform (ww_wolf.inc)",
+     "carry R on release (put)"),
 ]
 
 

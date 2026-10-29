@@ -266,7 +266,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
         return true;
     }
     if ((doTrigger() && dComIfGp_getDoStatus() == dActStts_THROW_e) ||
-        (dComIfGp_getRStatus() == dActStts_THROW_e && (allTrigger() || spActionTrigger())))
+        (dComIfGp_getRStatus() == dActStts_THROW_e && (allTrigger() || zm_carry_r_trigger(this))))
     {
         if (cancelTrigger()) {
             return procGrabThrow_init(1);
@@ -274,7 +274,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
             return procGrabThrow_init(0);
         }
     }
-    if ((allTrigger() || spActionTrigger()) && (!doTrigger() || dComIfGp_getDoStatus() != dActStts_BLANK_e)) {
+    if ((allTrigger() || zm_carry_r_trigger(this)) && (!doTrigger() || dComIfGp_getDoStatus() != dActStts_BLANK_e)) { // [zeldamix] R on release with Quick Transform (ww_wolf.inc)
         return procGrabPut_init();
     } else {
         return false;

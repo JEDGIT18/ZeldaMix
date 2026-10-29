@@ -8,8 +8,11 @@
 #include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "dusk/settings.h"
 
 DEFINE_HOOK(&daAlink_c::handleQuickTransform, AlinkQuickTransform);
+// Dusklight's settings (not exported to mods: its address from the symbol manifest)
+DEFINE_HOOK_SYMBOL("dusk::getSettings", dusk::UserSettings&(), DuskGetSettings);
 
 namespace ww {
 class daPy_lk_c;
@@ -37,6 +40,13 @@ void on_quick_transform(ModContext*, void* args, void*, void*) {
     }
 }
 }  // namespace
+
+// Dusklight's Quick Transform setting (R+Y) is on (ww_wolf.inc: his carry R acts on its release then)
+bool ww_quick_transform_on() {
+    using Fn = dusk::UserSettings& (*)();
+    static Fn s_fn = (Fn)DuskGetSettings::resolved_target();
+    return s_fn != nullptr && s_fn().game.enableQuickTransform.getValue();
+}
 
 // After each of Link's frames (hooks.cpp): who ran him, and TP's forced change on his frames
 void ww_wolf_frame(daAlink_c* a) {
