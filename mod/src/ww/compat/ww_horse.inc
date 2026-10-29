@@ -932,8 +932,15 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         b->mSightPacket.offLockFlg();
         s_hsDot = false;
     }
+    // (TP puts the sword away when an item comes out on her - TP's equip item becomes the item: his WW sword goes
+    // back on his back too, as WW's own item draw does on foot; the bow swaps itself in: zm_horse_item)
+    const bool tpItem = a->mEquipItem != ::dItemNo_NONE_e && a->mEquipItem != 0x103;
+    if ((item != 0 || tpItem) && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
+        b->deleteEquipItem(FALSE);
+        ::zm::dev("horse: sword away for TP item {:#x}", int(a->mEquipItem));
+    }
     if (item != 0) {
-    } else if (tpSword && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
+    } else if (tpSword && !tpItem && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
         if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
         b->setSwordModel(TRUE);
         ::zm::dev("horse: sword out");
