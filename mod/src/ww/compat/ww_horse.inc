@@ -72,6 +72,8 @@ bool s_hsStart = false;      // he got on this frame (zm_horse_start)
 cXyz s_hsStartPos;           // TP's procHorseRideInit place and facing (put back after the mirror)
 csXyz s_hsStartAngle;
 f32 s_hsStartY = 0.0f;
+f32 s_hsMountDrop = 0.0f;   // (getting on: TP Link's hip height over his feet less his)
+f32 g_zmHsMountRise[2] = {11.0f, 16.0f};  // HORSEMOUNTRISE=from,to: TP's rise onto her (procHorseRide: frames 11..16)
 bool s_hsTilted = false;     // drawn tilted with her last frame
 bool s_hsHipOk = false;      // s_hsHipLocal measured
 cXyz s_hsHipLocal;           // his hip joint from his position last frame (in his drawn frame)
@@ -109,6 +111,7 @@ void zm_horse_dev_read() {
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEMOUNTMORF=%f", &g_zmHsMountMorf) == 1) continue;
+        if (std::sscanf(line, "HORSEMOUNTRISE=%f,%f", &g_zmHsMountRise[0], &g_zmHsMountRise[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEMOUNT=%x,%x,%d", (unsigned*)&g_zmHsMount[0], (unsigned*)&g_zmHsMount[1], &g_zmHsMount[2]) >= 1) continue;
         if (std::sscanf(line, "HORSEHANGCLIMB=%f", &g_zmHsHangClimb) == 1) continue;
         if (std::sscanf(line, "HORSEHANGUPMAX=%f", &g_zmHsHangUpMax) == 1) continue;
@@ -228,6 +231,14 @@ BOOL zm_horse_start(daPy_lk_c* b, fopAc_ac_c* horse) {
     s_hsStartPos = a->current.pos;
     s_hsStartAngle = a->shape_angle;
     s_hsStartY = a->current.pos.y;
+    // (TP's place is TP Link's hips from here on - its first step put them ~100 over his feet. His hips stand
+    // lower: on TP's they lifted him off the ground before TP Link's hop - the critic's "mount ahead of TP".
+    // The difference is let go over TP's rise onto her: zm_puppet_horse_place)
+    {
+        MtxP w = b->mpCLModel->getAnmMtx(u16(g_zmHsJnt[1]));
+        s_hsMountDrop = std::max(0.0f, (a->current.pos.y - b->current.pos.y) - (w[1][3] - b->current.pos.y));
+        ::zm::dev("horse: get on - TP hips {:.0f} over his feet, his {:.0f}", a->current.pos.y - b->current.pos.y, w[1][3] - b->current.pos.y);
+    }
     b->mNormalSpeed = 0.0f;
     b->speedF = 0.0f;
     s_hsHipOk = false;
@@ -348,6 +359,12 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     }
     const cXyz off = zm_horse_to_world(m, cXyz(g_zmHsHip[0], g_zmHsHip[1], g_zmHsHip[2]) - s_hsHipLocal);
     pos->set(hip[0][3] + off.x, hip[1][3] + off.y, hip[2][3] + off.z);
+    // getting on: his hips TP Link's hip height lower until TP's rise onto her (TP's frames 11..16), then on them
+    if (tp->mProcID == ::daAlink_c::PROC_HORSE_RIDE && tp->field_0x2fc0 != 2) {
+        const f32 f = tp->mUnderFrameCtrl[0].getFrame();
+        const f32 t = std::clamp((f - g_zmHsMountRise[0]) / std::max(1.0f, g_zmHsMountRise[1] - g_zmHsMountRise[0]), 0.0f, 1.0f);
+        pos->y -= s_hsMountDrop * (1.0f - t);
+    }
     if (g_zmHsDbg == 2) ::zm::dev("htrace place pos ({:.0f},{:.1f},{:.0f}) hipLocal y {:.1f}", pos->x, pos->y, pos->z, s_hsHipLocal.y);
 }
 
@@ -902,6 +919,52 @@ bool zm_horse_shot_mode() {
 void zm_horse_lab(::daAlink_c* a) {
     zm_horse_dev_read();
     if (a == NULL) return;
+    if (g_zmHsDbg == 5) {  // (dev: TP's field items about - when they come and go, where, Link / her place)
+        static ::fpc_ProcID s_items[32];
+        static int s_nItems = 0;
+        struct Scan { ::fpc_ProcID ids[32]; int n; };
+        Scan now{{}, 0};
+        ::fopAcIt_Judge([](void* ac, void* d) -> void* {
+            Scan* sc = (Scan*)d;
+            fopAc_ac_c* it = (fopAc_ac_c*)ac;
+            if (fopAcM_GetName(it) == ::fpcNm_ITEM_e && sc->n < 32) sc->ids[sc->n++] = ::fopAcM_GetID(it);
+            return nullptr;
+        }, &now);
+        fopAc_ac_c* hs = a->mRideAcKeep.getActor();
+        static int s_pf = 0;
+        if (hs != nullptr && (s_pf++ % 5) == 0)
+            ::zm::dev("hpath TP proc {:#x} Link ({:.0f},{:.0f},{:.0f}) horse ({:.0f},{:.0f},{:.0f}) y {:#x} spd {:.1f}", int(a->mProcID), a->current.pos.x, a->current.pos.y,
+                      a->current.pos.z, hs->current.pos.x, hs->current.pos.y, hs->current.pos.z, int(u16(hs->shape_angle.y)), hs->speedF);
+        for (int i = 0; i < now.n; i++) {
+            bool known = false;
+            for (int j = 0; j < s_nItems; j++) known |= s_items[j] == now.ids[i];
+            if (!known) {
+                fopAc_ac_c* it = ::fopAcM_SearchByID(now.ids[i]);
+                ::zm::dev("hitem new {} param {:#x} at ({:.0f},{:.0f},{:.0f}) | Link ({:.0f},{:.0f},{:.0f}) horse ({:.0f},{:.0f},{:.0f})", int(now.ids[i]),
+                          it ? fopAcM_GetParam(it) : 0u, it ? it->current.pos.x : 0.0f, it ? it->current.pos.y : 0.0f, it ? it->current.pos.z : 0.0f,
+                          a->current.pos.x, a->current.pos.y, a->current.pos.z, hs ? hs->current.pos.x : 0.0f, hs ? hs->current.pos.y : 0.0f,
+                          hs ? hs->current.pos.z : 0.0f);
+                // (who is near it: its maker)
+                struct Near { cXyz at; } nr{it ? it->current.pos : cXyz::Zero};
+                ::fopAcIt_Judge([](void* ac, void* d) -> void* {
+                    fopAc_ac_c* o = (fopAc_ac_c*)ac;
+                    const cXyz& at = ((Near*)d)->at;
+                    const f32 dist = (o->current.pos - at).abs();
+                    if (dist < 400.0f) ::zm::dev("hitem   near {} name {:#x} dist {:.0f} parent {}", int(::fopAcM_GetID(o)), int(fopAcM_GetName(o)), dist,
+                                                 int(::fopAcM_GetLinkId(o)));
+                    return nullptr;
+                }, &nr);
+            }
+        }
+        for (int j = 0; j < s_nItems; j++) {
+            bool still = false;
+            for (int i = 0; i < now.n; i++) still |= s_items[j] == now.ids[i];
+            if (!still) ::zm::dev("hitem gone {} | Link ({:.0f},{:.0f},{:.0f}) rupees {}", int(s_items[j]), a->current.pos.x, a->current.pos.y, a->current.pos.z,
+                                  int(::dComIfGs_getRupee()));
+        }
+        s_nItems = now.n;
+        for (int i = 0; i < now.n; i++) s_items[i] = now.ids[i];
+    }
     if (g_zmHsDbg == 3) {  // (dev: his WW item changes, TP's)
         static int s_wwEq = -1, s_tpEq = -1, s_keep = -1;
         daPy_lk_c* b = daPy_getPlayerLinkActorClass();
@@ -966,6 +1029,15 @@ void zm_horse_lab(::daAlink_c* a) {
         if (a->mDamageTimer < 2) a->mDamageTimer = 2;  // (no hits while held)
     }
     fopAc_ac_c* horse = a->mRideAcKeep.getActor();
+    // (dev ZM_DEV_HORSERNG=n: n draws from TP's random numbers 2 s after he got on - the same run with another
+    // random state, to tell TP's chance from a WW difference)
+    if (static const char* s_rng = std::getenv("ZM_DEV_HORSERNG"); s_rng != nullptr && horse != NULL && a->checkHorseRide()) {
+        static int s_rideF = 0;
+        if (++s_rideF == 60) {
+            for (int i = std::atoi(s_rng); i > 0; i--) (void)::cM_rnd();
+            ::zm::dev("lab: {} random draws", std::atoi(s_rng));
+        }
+    }
     // lab: ZM_DEV_HORSEBOKO=1 - a hostile Bokoblin (TP E_OC, the lab's) 2 s after he got on, 500 ahead of her
     // and facing her, health kept up (TP: no "Get on" with an enemy about, so it comes after): hits on her
     if (static const bool s_boko = std::getenv("ZM_DEV_HORSEBOKO") != nullptr; s_boko && horse != NULL) {
@@ -976,12 +1048,7 @@ void zm_horse_lab(::daAlink_c* a) {
             cXyz pos(horse->current.pos.x + 500.0f * cM_ssin(y), horse->current.pos.y, horse->current.pos.z + 500.0f * cM_scos(y));
             csXyz ang(0, s16(y + 0x8000), 0);
             s_bokoId = ::fopAcM_create(::fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(a), &ang, nullptr, -1);
-            // (dev ZM_DEV_HORSERNG=n: n draws from TP's random numbers first - the same run with another random
-            // state, to tell TP's chance from a WW difference)
-            if (const char* r = std::getenv("ZM_DEV_HORSERNG")) {
-                for (int i = std::atoi(r); i > 0; i--) (void)::cM_rnd();
-                ::zm::dev("lab: {} random draws", std::atoi(r));
-            }
+
             ::zm::dev("lab: Bokoblin after getting on (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(s_bokoId), pos.x, pos.y, pos.z);
         }
         if (fopAc_ac_c* e = s_bokoId != ::fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(s_bokoId) : NULL; e != NULL && e->health > 0 && e->health < 20000) e->health = 30000;
