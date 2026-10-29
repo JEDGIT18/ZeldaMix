@@ -26,6 +26,7 @@
 //   WOLFBACK=...                                                    the same on the way back (TP's human frames)
 //   WOLFMORF=n          blend frames between segments (default 3)
 //   WOLFDBG=1           per-frame trace (TP phase, frame, colour, his animation and frame)
+//   WOLFFORCE=n         a new n requests TP's forced change once, as d_a_kytag12's mist does (onForceWolfChange)
 
 f32 g_zmWolfShell[4] = {6.0f, 16.0f, 4.0f, 16.0f};  // WOLFSHELL (zm_wolf_puppet_after)
 
@@ -35,7 +36,8 @@ struct ZmWolfSeg {
     f32 from = 0.0f, to = 0.0f, tpFrom = 0.0f, tpTo = 1.0f;
 };
 const int kZmWolfSegMax = 4;
-// defaults = the user's picks (until then: proposals A, see zeldamix-wolf memory)
+// the user's picks (2026-10-29, proposals A): to the wolf WW's hard-landing pain crouch held over TP frames 0-14,
+// back the rise from it over TP frames 2-18
 ZmWolfSeg s_wfTo[kZmWolfSegMax] = {{daPy_lk_c::ANM_LANDDAMA, 0.0f, -1.0f, 0.0f, 14.0f}};
 int s_wfToN = 1;
 ZmWolfSeg s_wfBack[kZmWolfSegMax] = {{daPy_lk_c::ANM_LANDDAMAST, 0.0f, -1.0f, 2.0f, 18.0f}};
@@ -43,6 +45,7 @@ int s_wfBackN = 1;
 ZmWolfSeg s_wfToDef[kZmWolfSegMax], s_wfBackDef[kZmWolfSegMax];
 int s_wfToDefN = 0, s_wfBackDefN = 0;
 f32 s_wfMorf = 3.0f;
+int s_wfForce = 0, s_wfForceDone = 0;  // WOLFFORCE=n: TP's forced change requested once per new n (lab)
 int s_wfDbg = 0;
 
 // TP Link's transformation this frame (zm_puppet_wolf_tp, before his frame)
@@ -106,6 +109,7 @@ void zm_wolf_dev_read() {
         }
         if (std::sscanf(line, "WOLFMORF=%f", &s_wfMorf) == 1) continue;
         if (std::sscanf(line, "WOLFDBG=%d", &s_wfDbg) == 1) continue;
+        if (std::sscanf(line, "WOLFFORCE=%d", &s_wfForce) == 1) continue;
         if (std::sscanf(line, "WOLFSHELL=%f,%f,%f,%f", &g_zmWolfShell[0], &g_zmWolfShell[1], &g_zmWolfShell[2], &g_zmWolfShell[3]) >= 1) continue;
     }
     std::fclose(f);
@@ -312,6 +316,11 @@ void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
     // TP Link's R guard plays in his wait / move procs, whose orderTalk lights Midna's Z (orderZTalk); his R is WW's
     // crouch, which orders no talk: TP's Z rules there too (Quick Transform wants the Z button lit, as TP's)
     if (b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e || b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e) zm_midna_ztalk(b);
+    if (s_wfForce != s_wfForceDone) {  // (lab: what d_a_kytag12's mist does)
+        s_wfForceDone = s_wfForce;
+        a->onForceWolfChange();
+        ::zm::dev("wolf: lab WOLFFORCE - TP's forced change requested");
+    }
     if (!a->checkEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE)) return;
     a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
     if (b->mAcch.ChkGroundHit() && !zm_wolf_fly(b) && !a->checkMagneBootsOn()) {
