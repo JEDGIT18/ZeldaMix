@@ -23,6 +23,7 @@ bool zm_shell_draw(fopAc_ac_c* shell);
 J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
 bool zm_horse_fp_shot();   // ww_horse.inc: TP's arrow let go in his first-person bow view on Epona
 int zm_horse_arrow_aim();  // ww_horse.inc: (dev) HORSEARROWAIM
+J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp);  // ww_horse.inc: his WW arrow model drawn for this TP arrow
 }  // namespace ww
 
 namespace zm {
@@ -66,9 +67,25 @@ void horse_fp_arrow(daArrow_c* a) {
         const f32 c = cM_scos(a->current.angle.x);
         const cXyz oldDir(c * cM_ssin(a->current.angle.y), cM_ssin(a->current.angle.x), c * cM_scos(a->current.angle.y));
         const cXyz push = a->speed - oldDir * v;  // (Epona's run: TP adds her speed)
+        // (it leaves from his nocked WW arrow, where the view shows it - its model's place in his hand last drawn:
+        // the nock end; WW's arrow on foot starts there too)
+        if (J3DModel* m = ww::zm_horse_arrow_of(a); m != nullptr && ww::zm_horse_arrow_aim() == 1) {
+            MtxP k = m->getBaseTRMtx();
+            const cXyz nock(k[0][3], k[1][3], k[2][3]);
+            if ((nock - a->current.pos).abs() < 150.0f) {
+                a->current.pos = a->old.pos = nock;
+                a->mStartPos = nock;
+            }
+        }
         cXyz d = end - a->current.pos;
         if (ww::zm_horse_arrow_aim() == 1 && d.abs() > 1.0f) {
             d.normalizeZP();
+            // (drawn on its release frame one length (WW's 65) out along its way: just past his held arrow's head,
+            // leaving the bow - from the nock itself it filled the view from the eye, 30 away)
+            if (a->mStartPos == a->current.pos) {
+                a->current.pos += d * 65.0f;
+                a->old.pos = a->current.pos;
+            }
             a->speed = d * v + push;
             a->current.angle.y = d.atan2sX_Z();
             a->current.angle.x = d.atan2sY_XZ();
