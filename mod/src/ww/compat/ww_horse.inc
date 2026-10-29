@@ -883,6 +883,32 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         zm_horse_upper(b, g_zmHsUpper[0], std::max(0.0f, f32(g_zmHsUpper[1]) + (s_hsPlay - (g_zmHsPlay[0] - g_zmHsPlay[1])) * g_zmHsArms));
     }
     s_hsSwordRest = tpSword && g_zmHsSwordUp[0] > 0;
+    // the spin charge on her (procHorseCutChargeReady): TP's charge sparkles (setSwordChargeEffect: KIRARI A / B / C
+    // on TP Link's sword, held out where his isn't - user: TP's charge effect behind him) hidden; his own WW charge
+    // effect by WW's rule (procCutTurnMove_init: CHARGEPOWER 00 / 01 on his left hand with the power-up bit, his
+    // sword and 2 magic - none without them, as on foot)
+    if (tpProc == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY || tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN) {
+        for (u32 id : {a->field_0x321c, a->field_0x3220, a->field_0x3224})
+            if (::JPABaseEmitter* e = ::dComIfGp_particle_getEmitter(id)) e->stopDrawParticle();
+    }
+    static bool s_hsCharge = false;
+    if (tpProc == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY) {
+        if (!s_hsCharge) {
+            s_hsCharge = true;
+            const bool power = dComIfGs_isEventBit(dSv_event_flag_c::UNK_0B20) || dComIfGs_isTmpBit(dSv_event_tmp_flag_c::UNK_0402);
+            if (power && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e && dComIfGs_getMagic() >= 2) {
+                static Vec eff_scale = {1.5f, 1.5f, 1.5f};
+                cXyz* sc = b->checkNormalSwordEquip() ? nullptr : (cXyz*)&eff_scale;
+                b->m32E4.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER00, b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &b->current.pos, sc);
+                b->m32F0.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER01, b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &b->current.pos, sc);
+                ::zm::dev("horse: WW spin charge effect");
+            }
+        }
+    } else if (s_hsCharge) {
+        s_hsCharge = false;
+        b->m32E4.end();
+        b->m32F0.end();
+    }
     s_hsLastCutProc = tpProc;
     return true;
 }
@@ -939,6 +965,16 @@ bool zm_horse_shot_mode() {
 void zm_horse_lab(::daAlink_c* a) {
     zm_horse_dev_read();
     if (a == NULL) return;
+    if (g_zmHsDbg == 6 && zm_horse_proc(a->mProcID)) {  // (dev: TP's sword charge / spin emitters)
+        static int s_last = -1;
+        auto on = [](u32 id) { return ::dComIfGp_particle_getEmitter(id) != nullptr ? 1 : 0; };
+        const int st = on(a->field_0x321c) | on(a->field_0x3220) << 1 | on(a->field_0x3224) << 2 | on(a->field_0x3204[0]) << 3 | on(a->field_0x3204[1]) << 4;
+        if (st != s_last) {
+            ::zm::dev("hfx TP proc {:#x} f {:.1f} emitters kirariA {} B {} C {} spinA {} B {} swordBtk {:.1f}", int(a->mProcID), a->mUnderFrameCtrl[0].getFrame(), st & 1,
+                      (st >> 1) & 1, (st >> 2) & 1, (st >> 3) & 1, (st >> 4) & 1, a->m_nSwordBtk != NULL ? a->m_nSwordBtk->getFrame() : -1.0f);
+            s_last = st;
+        }
+    }
     if (g_zmHsDbg == 5) {  // (dev: TP's field items about - when they come and go, where, Link / her place)
         static ::fpc_ProcID s_items[32];
         static int s_nItems = 0;
