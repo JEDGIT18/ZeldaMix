@@ -9752,6 +9752,7 @@ f32 daPy_lk_c::getBlurTopRate() {
 
 /* 8011D788-8011EC0C       .text setCollision__9daPy_lk_cFv */
 void daPy_lk_c::setCollision() {
+    if (zm_horse_no_collision(this)) { mCyl.ClrTgHit(); mCyl.ClrCoHit(); return; } // [zeldamix] TP rides Epona: TP's colliders only
     MtxP root_jnt_mtx = mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e);
     MtxP ltoe_jnt_mtx = mpCLModel->getAnmMtx(CL_JNT_LTOE_JNT_e);
     MtxP rtoe_jnt_mtx = mpCLModel->getAnmMtx(CL_JNT_RTOE_JNT_e);

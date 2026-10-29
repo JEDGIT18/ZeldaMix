@@ -50,11 +50,13 @@ int s_hsLastCutProc = -1;
 bool s_hsSwordRest = false;  // (HORSESWORDUP pose on: his arms not dropped to the reins)
 bool s_hsLash = false;
 f32 g_zmHsYaw = 0.0f;
-int g_zmHsMount[3] = {0x3C, 0xFF, 39};  // (user: WW jump start over TP's hop, then the riding pose - at TP's frame 39,
+int g_zmHsMount[3] = {0x3C, 0xFF, 39};  // (user: WW jump start over TP's hop, then the riding pose at TP's frame 39)
+f32 g_zmHsMountMorf = 4.0f;             // HORSEMOUNTMORF=frames: the blend into the riding pose (lab)  // (user: WW jump start over TP's hop, then the riding pose - at TP's frame 39,
                                         // when TP Link's hips reach the saddle: seated from 17 he sat in the air beside her)
 int g_zmHsHang[2] = {0x50, 0x51};       // HORSEHANG=a,b: TP's hit on her (PROC_HORSE_HANG: knocked off her side, then
                                         // climbs back) - WW anim a over TP's knock, b over its climb (user pick A: WW's
                                         // ledge hang HANGING, then its climb HANGUP; 0xFF the riding pose, 0 none)
+f32 g_zmHsHangUpMax = 0.5f;   // HORSEHANGUPMAX=k: how much of HANGUP he plays climbing back
 f32 g_zmHsHangClimb = 0.35f;  // HORSEHANGCLIMB=k: his climb (HANGUP) over this part of TP's climb back, then seated (HANGUP
                               // ends standing on the ledge: he stood on her saddle)
 int g_zmHsDown[3] = {0x10, 0x12, 30};   // (user: WW Z-target side hop over TP's frames 0..30, then its landing; TP's side)
@@ -98,8 +100,10 @@ void zm_horse_dev_read() {
     g_zmHsArrowCam[0] = 0.0f;
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
+        if (std::sscanf(line, "HORSEMOUNTMORF=%f", &g_zmHsMountMorf) == 1) continue;
         if (std::sscanf(line, "HORSEMOUNT=%x,%x,%d", (unsigned*)&g_zmHsMount[0], (unsigned*)&g_zmHsMount[1], &g_zmHsMount[2]) >= 1) continue;
         if (std::sscanf(line, "HORSEHANGCLIMB=%f", &g_zmHsHangClimb) == 1) continue;
+        if (std::sscanf(line, "HORSEHANGUPMAX=%f", &g_zmHsHangUpMax) == 1) continue;
         if (std::sscanf(line, "HORSEHANG=%x,%x", (unsigned*)&g_zmHsHang[0], (unsigned*)&g_zmHsHang[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEDOWN=%x,%x,%d", (unsigned*)&g_zmHsDown[0], (unsigned*)&g_zmHsDown[1], &g_zmHsDown[2]) >= 1) continue;
         if (std::sscanf(line, "HORSEHIP=%f,%f,%f", &g_zmHsHip[0], &g_zmHsHip[1], &g_zmHsHip[2]) >= 1) {
@@ -285,7 +289,12 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
                        !(tp->mProcID == ::daAlink_c::PROC_HORSE_HANG && zm_horse_hang_off(tp));
     *yaw = onHer && tp->checkHorseRide() ? horse->shape_angle.y : zm_horse_tp_root_yaw(tp);
     if (tp->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) {
-        *yaw = s16(*yaw + 0x8000);  // (TP's get-off root faces the other way)
+        // TP's root turns from her facing to face her side as TP Link slides off backwards; his WW side hop
+        // goes off facing away from her: the same turn the other way round (her facing at the start - it
+        // was turned 180 at once while TP still sat: critic)
+        static s16 s_offHorseYaw = 0;  // (her facing: TP lets go of her before the landing)
+        if (horse != NULL) s_offHorseYaw = horse->shape_angle.y;
+        *yaw = s16(2 * s_offHorseYaw - *yaw);
         // landed (WW's landing from TP's frame HORSEDOWN n): TP's animation turns him round to TP Link's facing,
         // which his own body takes when TP's proc ends - turned with it, no snap at the hand-back
         J3DAnmTransform* an = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
@@ -341,9 +350,9 @@ void zm_puppet_horse_after(daPy_lk_c* b, ::daAlink_c* tp) {
 int s_hsUpper = 0;  // (zm_horse_upper: the upper-body animation on)
 
 // his pose: anim at a frame (rate 0), at its own pace (frame < 0), or at a fraction 0..1 of it (frac >= 0)
-void zm_horse_pose(daPy_lk_c* b, int& cur, int anm, f32 frame, f32 frac = -1.0f) {
+void zm_horse_pose(daPy_lk_c* b, int& cur, int anm, f32 frame, f32 frac = -1.0f, f32 morf = 4.0f) {
     if (anm != cur) {
-        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), frame < 0.0f && frac < 0.0f ? 1.0f : 0.0f, frame < 0.0f ? 0.0f : frame, -1, 4.0f);
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), frame < 0.0f && frac < 0.0f ? 1.0f : 0.0f, frame < 0.0f ? 0.0f : frame, -1, morf);
         cur = anm;
         s_hsUpper = -1;  // (a new pose: the upper body put on again)
         ::zm::dev("horse: WW pose {:#x}", anm);
@@ -642,7 +651,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             zm_horse_upper(b, 0);
             zm_horse_pose(b, puppetAnm, side(seq[0]), -1.0f, seq[2] > 0 ? tpFrame / f32(seq[2]) : 1.0f);
         } else if (seq[1] == 0xFF) {
-            zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a));
+            zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a), -1.0f, seq == g_zmHsMount ? g_zmHsMountMorf : 4.0f);
             zm_horse_upper(b, g_zmHsUpper[0], std::max(0.0f, f32(g_zmHsUpper[1]) + (s_hsPlay - (g_zmHsPlay[0] - g_zmHsPlay[1])) * g_zmHsArms));
         } else {
             zm_horse_upper(b, 0);
@@ -654,7 +663,9 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         const int anm = zm_horse_hang_anim(a);
         if (anm != 0xFF && anm != 0) {
             f32 frac = zm_horse_hang_frac(a);
-            if (a->mProcVar3.field_0x300e != 0) frac /= std::max(0.01f, g_zmHsHangClimb);
+            // (his climb only to HANGUP's knee on the ledge - g_zmHsHangUpMax of it - then seated: its end
+            // stands him up, far above TP Link lying along her neck: critic)
+            if (a->mProcVar3.field_0x300e != 0) frac = std::min(1.0f, frac / std::max(0.01f, g_zmHsHangClimb)) * g_zmHsHangUpMax;
             zm_horse_upper(b, 0);
             zm_horse_pose(b, puppetAnm, anm, -1.0f, frac);
             b->onModeFlg(daPy_lk_c::ModeFlg_00000100);
@@ -745,6 +756,13 @@ bool zm_horse_bow_subject(daPy_lk_c* b) {
 bool zm_horse_shield_back(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     return a != NULL && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && (a->checkHorseRide() || a->checkBoarRide() || zm_horse_proc(a->mProcID));
+}
+
+// setCollision (port rule "epona no ww collider"): while TP's horse procs run him only TP Link's colliders take
+// hits and pushes - his WW body cylinder (at his drawn place) took the enemies' swings at other moments
+bool zm_horse_no_collision(daPy_lk_c* b) {
+    // (and the puppet frame TP leaves her in: TP's knock off her - its damage is TP's)
+    return zm_horse_shield_back(b) || (b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && s_hsLastProc != -1);
 }
 
 // TP's arrows / boomerang flying from her (TP Link on Epona, he drawn): drawn as his WW ones

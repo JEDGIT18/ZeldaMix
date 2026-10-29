@@ -759,6 +759,11 @@ RULES = [
      r"\1\2            if (zm_horse_check(this)) return true; // [zeldamix] TP's Epona: A gets on\2", "epona get on"),
     # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice checked before WW's
     # damage, TP's ice blows freeze him; TP's fire blows (dCcD_MTRL_FIRE) light WW's flames on him
+    # TP's Epona (ww_horse.inc): while TP rides her he is drawn there; only TP Link's colliders take hits (his WW
+    # body cylinder took the enemies' swings at its own place and timing: TP's hit / hang sequence went off)
+    (r"(void daPy_lk_c::setCollision\(\) \{)(\r?\n)(?!\s+if \(zm_horse_no_collision)",
+     r"\1\2    if (zm_horse_no_collision(this)) { mCyl.ClrTgHit(); mCyl.ClrCoHit(); return; } // [zeldamix] TP rides Epona: TP's colliders only\2",
+     "epona no ww collider"),
     # TP's Master Sword pedestal (ww_cs_pedestal.inc): "Strike" by the pedestal tag, A stabs the sword in
     (r"(            if \(zm_whistle_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_pedestal_check)",
      r"\1\2            if (zm_pedestal_check(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in\2",

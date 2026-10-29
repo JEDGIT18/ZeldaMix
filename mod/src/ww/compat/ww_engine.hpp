@@ -186,6 +186,7 @@ int zm_horse_aim_view();                         // lab HORSEAIM: 0 TP's camera,
 bool zm_horse_fp_hold();                         // his first-person hide held while TP's camera leaves his eyes
 bool zm_horse_fp_hold_after();                   // (that hold, the bow view over: nothing of him drawn)
 bool zm_horse_shield_back(daPy_lk_c* b);         // on Epona his shield stays on his back (TP)
+bool zm_horse_no_collision(daPy_lk_c* b);        // setCollision (port rule): on TP's horse procs only TP Link's colliders
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
