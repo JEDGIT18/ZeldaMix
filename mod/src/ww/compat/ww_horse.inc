@@ -38,6 +38,7 @@ int g_zmHsSwordUp[2] = {0x126, 0};  // HORSESWORDUP=bck,frame: his upper body wh
 int g_zmHsShootDelay = 3;           // HORSESHOOTF=n: his release n frames into TP's ASHOOT (TP's arms let go there)
 int g_zmHsCamFoot = 0;            // HORSECAMFOOT=1: HORSECAM on Link on foot too (lab references)
 int g_zmHsAim = 1;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1, user pick)
+int g_zmHsSpinTrail = 1;          // HORSESPINTRAIL=0: (dev) TP's spin streak instead of his WW sword trail
 int g_zmHsArrowAim = 1;           // HORSEARROWAIM=0|1: (dev) TP's arrow from her first-person view on its own line (0) or to the view's point (1)
 f32 g_zmHsFreeze = 0.0f;           // HORSEFREEZE=f: (dev) TP's mount / get off / hit held at its frame f
 int g_zmHsFreezePhase = -1;        // HORSEFREEZE=f,phase: (dev) the hang held only in its phase (0 knocked, 1 climbing back)
@@ -98,6 +99,7 @@ void zm_horse_dev_read() {
     g_zmHsCam[3] = 10.0f;
     g_zmHsAim = 1;
     g_zmHsArrowAim = 1;
+    g_zmHsSpinTrail = 1;
     g_zmHsCamFoot = 0;
     g_zmHsSwordUp[0] = 0x126;
     g_zmHsHangClimb = 0.35f;
@@ -138,6 +140,7 @@ void zm_horse_dev_read() {
         if (std::sscanf(line, "HORSELEAN=%f", &g_zmHsLean) == 1) continue;
         if (std::sscanf(line, "HORSEHEAD=%f", &g_zmHsHead) == 1) continue;
         if (std::sscanf(line, "HORSEAIM=%d", &g_zmHsAim) == 1) continue;
+        if (std::sscanf(line, "HORSESPINTRAIL=%d", &g_zmHsSpinTrail) == 1) continue;
         if (std::sscanf(line, "HORSEARROWAIM=%d", &g_zmHsArrowAim) == 1) continue;
         if (std::sscanf(line, "HORSECAMFOOT=%d", &g_zmHsCamFoot) == 1) continue;
         if (std::sscanf(line, "HORSESWORDUP=%x,%d", (unsigned*)&g_zmHsSwordUp[0], &g_zmHsSwordUp[1]) >= 1) continue;
@@ -395,9 +398,92 @@ void zm_horse_trace(const char* where) {
               b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame(), int(b->m34C2), b->m35C4, b->m3608);
 }
 
+// TP's spin on her (PROC_HORSE_CUT_TURN) as WW's spin on foot (user pick: WW's sword trail, not TP's green streak):
+// WW's procCutTurn / setAtCollision trail - ROUNDATTACK 00 / 01 / 02 emitters fed with the sword's blur-root
+// points (dPa_cutTurnEcallBack_c), started on the first frame of WW's attack window (mCutTurn frames
+// field_0x30..0x34 of his cutturn), 10 points a frame, faded out at its end, WW's colours by his sword. On foot
+// the points come from WW's baked cutturn path (CUTTURN_POS); seated on her his spin is on his upper body only,
+// so they come from his drawn sword (m36C4, set by his frame), swept round his body joint between frames.
+// TP's own spin streak (setHorseCutTurnEffect: KAITENGIRIH A / B) hidden.
+void zm_horse_spin_trail(daPy_lk_c* b, ::daAlink_c* tp) {
+    static bool s_on = false, s_faded = false;
+    static cXyz s_last;
+    const bool spin = tp->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e;
+    if (!spin || !g_zmHsSpinTrail) {
+        if (s_on) {
+            b->m331C.end();
+            b->m332C.end();
+            b->m333C.end();
+            s_on = false;
+        }
+        s_faded = false;
+        return;
+    }
+    for (u32 id : {tp->field_0x3204[0], tp->field_0x3204[1]})
+        if (::JPABaseEmitter* e = ::dComIfGp_particle_getEmitter(id)) e->stopDrawParticle();
+    const f32 f = b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE2_e].getFrame();
+    const auto& hio = b->m_HIO->mCut.mCutTurn.m;
+    if (f >= hio.field_0x30 && f < hio.field_0x34) {
+        cXyz* pts = &b->mSwBlur.field_0x304[0];
+        if (!s_on) {
+            // (WW's colours: normal sword green, Master Sword blue, the fully powered one bright blue)
+            static const GXColor n_prm0 = {0x40, 0x60, 0x40, 0xFF}, n_prm1 = {0xDC, 0xE6, 0xDC, 0xFF}, n_env = {0xA0, 0xE6, 0xA0, 0xFF};
+            static const GXColor nm_prm0 = {0x40, 0x40, 0x60, 0xFF}, nm_prm1 = {0xDC, 0xDC, 0xE6, 0xFF}, nm_env = {0xA0, 0xA0, 0xE6, 0xFF};
+            static const GXColor fm_prm0 = {0x40, 0x40, 0xFF, 0xFF}, fm_prm1 = {0xDC, 0xDC, 0xFF, 0xFF}, fm_env = {0x78, 0x78, 0xFF, 0xFF};
+            const GXColor *prm0 = &nm_prm0, *prm1 = &nm_prm1, *env = &nm_env;
+            f32 width = hio.field_0x3C;
+            if (b->checkNormalSwordEquip()) {
+                prm0 = &n_prm0; prm1 = &n_prm1; env = &n_env; width = hio.field_0x38;
+            } else if (b->checkFinalMasterSwordEquip()) {
+                prm0 = &fm_prm0; prm1 = &fm_prm1; env = &fm_env;
+            }
+            const int room = fopAcM_GetRoomNo(b);
+            JPABaseEmitter* e1 = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_ROUNDATTACK00, &b->current.pos, &b->shape_angle, NULL, 0xFF, &b->m331C, room, prm0, env, NULL);
+            JPABaseEmitter* e2 = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_ROUNDATTACK01, &b->current.pos, &b->shape_angle, NULL, 0xFF, &b->m332C, room, prm1, env, NULL);
+            JPABaseEmitter* e3 = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_ROUNDATTACK02, &b->current.pos, &b->shape_angle, NULL, 0xFF, &b->m333C, room, prm0, env, NULL);
+            for (JPABaseEmitter* e : {e1, e2, e3})
+                if (e != NULL) e->setGlobalParticleWidthScale(width);
+            s_on = true;
+            s_last = b->m36C4;
+            pts[0] = s_last;
+            ::zm::dev("horse: WW spin trail on (upper frame {:.1f})", f);
+            return;
+        }
+        // 10 points from last frame's sword to this one, swept round his body joint (the spin's pivot)
+        MtxP chn = b->mpCLModel->getAnmMtx(CL_JNT_BODY_CHN_e);
+        const cXyz pv(chn[0][3], chn[1][3], chn[2][3]);
+        const cXyz a0 = s_last - pv, a1 = b->m36C4 - pv;
+        const f32 r0 = std::sqrt(a0.x * a0.x + a0.z * a0.z), r1 = std::sqrt(a1.x * a1.x + a1.z * a1.z);
+        const s16 y0 = cM_atan2s(a0.x, a0.z), y1 = cM_atan2s(a1.x, a1.z);
+        const s16 dy = s16(y1 - y0);
+        for (int i = 0; i < 10; i++) {  // (pts[0] the newest)
+            const f32 t = 1.0f - i / 10.0f;
+            const s16 y = s16(y0 + s16(f32(dy) * t));
+            const f32 r = r0 + (r1 - r0) * t;
+            pts[i].set(pv.x + r * cM_ssin(y), pv.y + a0.y + (a1.y - a0.y) * t, pv.z + r * cM_scos(y));
+        }
+        s_last = b->m36C4;
+        if (b->m331C.getAlpha() == 0xFF) {
+            b->m331C.setPosArray(pts, 10);
+            b->m332C.setPosArray(pts, 10);
+            b->m333C.setPosArray(pts, 10);
+        }
+    } else if (s_on && f >= hio.field_0x34 && !s_faded) {  // (WW: frame field_0x34 passed - half, then gone)
+        s_faded = true;
+        b->m331C.setAlpha(0x80);
+        b->m332C.setAlpha(0x80);
+        b->m333C.setAlpha(0x80);
+    } else if (s_on && b->m331C.getAlpha() == 0x80) {
+        b->m331C.setAlpha(0x00);
+        b->m332C.setAlpha(0x00);
+        b->m333C.setAlpha(0x00);
+    }
+}
+
 // zm_puppet_frame, after his frame: where his hip joint sits from his position (next frame's place)
 void zm_puppet_horse_after(daPy_lk_c* b, ::daAlink_c* tp) {
     zm_horse_trace("after");
+    if (tp != NULL && b->mpCLModel != nullptr) zm_horse_spin_trail(b, tp);
     if (s_hsStatusSaved) std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_hsStatus, sizeof(s_hsStatus));
     s_hsStatusSaved = false;
     if (tp == NULL || !(tp->checkHorseRide() || tp->checkBoarRide() || zm_horse_proc(tp->mProcID))) {
@@ -873,7 +959,10 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         zm_horse_upper(b, g_zmHsCut[2], f32(g_zmHsCut[3]));
     } else if (tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN) {
         if (s_hsLastCutProc != tpProc) s_cutN++;
-        zm_horse_upper(b, g_zmHsCut[4], 0.0f, 1.0f, s_cutN);
+        // (WW's charged spin, procCutTurn_init(TRUE): cutturn from its charged start frame at its rate - from 0 his
+        // wind-up held the sweep ~0.3 s behind TP Link's)
+        const auto& ct = b->m_HIO->mCut.mCutTurn.m;
+        zm_horse_upper(b, g_zmHsCut[4], ct.field_0xC, ct.field_0x4, s_cutN);
     } else if (a->checkHorseUnderLashAnime() || a->checkHorseUnderDashStartAnime()) {
         if (!s_hsLash) s_cutN++;
         s_hsLash = true;

@@ -38,6 +38,7 @@ bool ww_body_create(daAlink_c* alink);
 bool ww_body_execute(daAlink_c* alink);
 void ww_body_follow(daAlink_c* alink);
 bool ww_body_puppet(daAlink_c* alink);
+void ww_particles_calc();  // particle_tu.cpp: WW particles, once a frame
 J3DModel* ww_body_model();
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect, int max);
@@ -419,6 +420,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                      std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 ||
                      std::strcmp(why, "horse") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
             g_wwPuppet = ww_body_puppet(link);
+            // on TP's Epona his WW effects run (his spin trail, his charge effect: ww_horse.inc) - WW's particles
+            // are calculated after his own frames only, which TP's riding replaces
+            if (g_wwPuppet && why && std::strcmp(why, "horse") == 0) ww_particles_calc();
         }
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
         if (link->mProcID != s_tpProc) {
