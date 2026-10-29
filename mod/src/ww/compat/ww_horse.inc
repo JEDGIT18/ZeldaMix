@@ -574,9 +574,26 @@ void zm_horse_hook_tip(daPy_lk_c* b, ::daAlink_c* tp) {
         s_tip[2][3] = mouth.z;
     }
     b->mpEquipItemModel->setAnmMtx(HOOKSHOT_JNT_HSHOTTIP_e, s_tip);
+    // the claw bouncing off what it can't stick in (TP: out -> back short of its reach): WW's spark there, as his own
+    // hookshot's (daHookshot_c::procShot: ID_AK_JN_NG along the wall's normal); a stuck claw has none in WW either
+    static int s_lastMode = 0;
+    static cXyz s_lastTop;
+    if (s_lastMode == 3 && mode == 6) {
+        f32 reach = tp->mpHIO->mItem.mHookshot.m.mMaxLength;
+        if ((top - mouth).abs() < reach - 40.0f) {
+            ::cM3dGPla plane;
+            csXyz ang(0, 0, 0);
+            if (::dComIfG_Bgsp().GetTriPla(tp->mRopeLinChk, &plane)) ::cM3d_CalcVecZAngle(plane.mNormal, &ang);
+            const cXyz at = top;
+            dComIfGp_particle_setP1(dPa_name::ID_AK_JN_NG, &at, &ang);
+            ::zm::dev("horse: claw bounced - WW spark at ({:.0f},{:.0f},{:.0f}) reach {:.0f}", at.x, at.y, at.z, reach);
+        }
+    }
+    s_lastMode = mode;
+    s_lastTop = top;
     if (g_zmHsDbg == 7) {
         static int s_lm = -1;
-        if (mode != s_lm || (mode != 0 && (g_Counter.mTimer % 5) == 0))
+        if (mode != s_lm || mode != 0)
             ::zm::dev("hhook TP pos ({:.0f},{:.0f},{:.0f}) WW pos ({:.0f},{:.0f},{:.0f}) yaw {:#x}", tp->current.pos.x, tp->current.pos.y, tp->current.pos.z, b->current.pos.x,
                       b->current.pos.y, b->current.pos.z, int(u16(tp->shape_angle.y)));
             ::zm::dev("hhook mode {} proc {:#x} top ({:.0f},{:.0f},{:.0f}) mouth ({:.0f},{:.0f},{:.0f}) dist {:.0f} chain {}", mode, int(tp->mProcID), top.x, top.y,
