@@ -52,9 +52,11 @@ bool s_hsLash = false;
 f32 g_zmHsYaw = 0.0f;
 int g_zmHsMount[3] = {0x3C, 0xFF, 39};  // (user: WW jump start over TP's hop, then the riding pose - at TP's frame 39,
                                         // when TP Link's hips reach the saddle: seated from 17 he sat in the air beside her)
-int g_zmHsHang[2] = {0, 0};             // HORSEHANG=a,b (proposal): TP's hit on her (PROC_HORSE_HANG: knocked off
-                                        // her side, then climbs back) - WW anim a over TP's knock, b over its climb
-                                        // (0xFF: the riding pose; 0: none - the riding pose throughout)
+int g_zmHsHang[2] = {0x50, 0x51};       // HORSEHANG=a,b: TP's hit on her (PROC_HORSE_HANG: knocked off her side, then
+                                        // climbs back) - WW anim a over TP's knock, b over its climb (user pick A: WW's
+                                        // ledge hang HANGING, then its climb HANGUP; 0xFF the riding pose, 0 none)
+f32 g_zmHsHangClimb = 0.35f;  // HORSEHANGCLIMB=k: his climb (HANGUP) over this part of TP's climb back, then seated (HANGUP
+                              // ends standing on the ledge: he stood on her saddle)
 int g_zmHsDown[3] = {0x10, 0x12, 30};   // (user: WW Z-target side hop over TP's frames 0..30, then its landing; TP's side)
 f32 g_zmHsHip[3] = {0.0f, 0.0f, 0.0f};
 int g_zmHsJnt[2] = {1, 0x1E};
@@ -87,7 +89,9 @@ void zm_horse_dev_read() {
     g_zmHsAim = 1;
     g_zmHsCamFoot = 0;
     g_zmHsSwordUp[0] = 0x126;
-    g_zmHsHang[0] = g_zmHsHang[1] = 0;
+    g_zmHsHangClimb = 0.35f;
+    g_zmHsHang[0] = 0x50;
+    g_zmHsHang[1] = 0x51;
     g_zmHsSwordUp[1] = 0;
     g_zmHsShootDelay = 3;
     g_zmHsBoomCam[0] = 0.0f;
@@ -95,6 +99,7 @@ void zm_horse_dev_read() {
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEMOUNT=%x,%x,%d", (unsigned*)&g_zmHsMount[0], (unsigned*)&g_zmHsMount[1], &g_zmHsMount[2]) >= 1) continue;
+        if (std::sscanf(line, "HORSEHANGCLIMB=%f", &g_zmHsHangClimb) == 1) continue;
         if (std::sscanf(line, "HORSEHANG=%x,%x", (unsigned*)&g_zmHsHang[0], (unsigned*)&g_zmHsHang[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEDOWN=%x,%x,%d", (unsigned*)&g_zmHsDown[0], (unsigned*)&g_zmHsDown[1], &g_zmHsDown[2]) >= 1) continue;
         if (std::sscanf(line, "HORSEHIP=%f,%f,%f", &g_zmHsHip[0], &g_zmHsHip[1], &g_zmHsHip[2]) >= 1) {
@@ -248,7 +253,13 @@ bool zm_horse_check(daPy_lk_c* b) {
 
 // TP's hit on her (PROC_HORSE_HANG): its phase (mProcVar3 0 knocked, 1 climbing back), his WW anim for it
 // (HORSEHANG), and whether he is off her side (his pose not a seated one: TP Link's root's facing)
+f32 zm_horse_hang_frac(::daAlink_c* tp) {
+    J3DAnmTransform* an = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
+    const f32 len = an != NULL ? f32(an->getFrameMax()) : 1.0f;
+    return tp->mUnderFrameCtrl[0].getFrame() / std::max(1.0f, len);
+}
 int zm_horse_hang_anim(::daAlink_c* tp) {
+    if (tp->mProcVar3.field_0x300e != 0 && g_zmHsHang[1] != 0xFF && zm_horse_hang_frac(tp) >= g_zmHsHangClimb) return 0xFF;
     const int anm = tp->mProcVar3.field_0x300e == 0 ? g_zmHsHang[0] : g_zmHsHang[1];
     if (anm == daPy_lk_c::ANM_DAML && tp->mProcVar4.field_0x3010 == 2) return daPy_lk_c::ANM_DAMR;  // (TP: knocked to his right)
     return anm;
@@ -641,11 +652,11 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     if (tpProc == ::daAlink_c::PROC_HORSE_HANG && g_zmHsHang[0] != 0) {
         const int anm = zm_horse_hang_anim(a);
-        J3DAnmTransform* tpA = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-        const f32 len = tpA != NULL ? f32(tpA->getFrameMax()) : 1.0f;
         if (anm != 0xFF && anm != 0) {
+            f32 frac = zm_horse_hang_frac(a);
+            if (a->mProcVar3.field_0x300e != 0) frac /= std::max(0.01f, g_zmHsHangClimb);
             zm_horse_upper(b, 0);
-            zm_horse_pose(b, puppetAnm, anm, -1.0f, tpFrame / std::max(1.0f, len));
+            zm_horse_pose(b, puppetAnm, anm, -1.0f, frac);
             b->onModeFlg(daPy_lk_c::ModeFlg_00000100);
             return true;
         }
