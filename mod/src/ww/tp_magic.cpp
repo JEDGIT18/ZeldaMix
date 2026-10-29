@@ -79,6 +79,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Draw", int(daItem_c*), I
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute", int(daItem_c*), ItemExecute);
 
 namespace zm {
+bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this file (Switch Link): no WW meter, no jars
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 JKRHeap* ww_res_heap();
 void ww_draw_hd_item(J3DModel* model);    // ww_body.inc: his HD item models, toon lit
@@ -168,7 +169,7 @@ void oxygen_row() {
         return v[0];
     }();
     if (s_base < -1e8f) s_base = g_drawHIO.mOxygenMeterPosY;
-    g_drawHIO.mOxygenMeterPosY = s_base + (magic_granted() ? float(s_shift) : 0.0f);
+    g_drawHIO.mOxygenMeterPosY = s_base + (magic_granted() && !link_tp_mode() ? float(s_shift) : 0.0f);
 }
 
 // ZM_DEV_MAGICTABLE=1: which of TP's drop tables (res/ItemTable/item_table.bin) hold magic jars (TP item 8/9)
@@ -323,6 +324,7 @@ JUtility::TColor rgba(int r, int gr, int b, float a) {
 }
 
 void draw_meter(dMeter2Draw_c* d) {
+    if (link_tp_mode()) return;  // (TP Link: TP's HUD, no WW meter; his magic stays in the save)
     if (!magic_granted() || g_shownMax <= 0.0f || d->mpLifeParent == nullptr) return;
     const float hud = d->mpLifeParent->getAlphaRate();
     if (hud <= 0.0f) return;
@@ -399,6 +401,10 @@ bool is_jar(int item) { return item == kSmallJar || item == kLargeJar; }
 void on_table_roll(ModContext*, void* args, void* retval, void*) {
     const u8 table = mods::arg<u8>(args, 0);
     u8 item = ItemNoFromTable::g_orig(table);
+    if (link_tp_mode()) {  // TP Link: TP's tables as they are
+        if (retval) *static_cast<u8*>(retval) = item;
+        return;
+    }
     const int magic = dComIfGs_getMagic(), max = dComIfGs_getMaxMagic();
     const bool swappable = item == dItemNo_HEART_e || item == dItemNo_GREEN_RUPEE_e || item == dItemNo_BLUE_RUPEE_e ||
                            item == dItemNo_YELLOW_RUPEE_e || item == dItemNo_RED_RUPEE_e;
@@ -418,7 +424,7 @@ void on_table_roll(ModContext*, void* args, void* retval, void*) {
 void on_check_itemno(ModContext*, void* args, void* retval, void*) {
     const int item = mods::arg<int>(args, 0);
     u8 r;
-    if (is_jar(item)) r = magic_granted() ? u8(item) : u8(dItemNo_GREEN_RUPEE_e);
+    if (is_jar(item) && !link_tp_mode()) r = magic_granted() ? u8(item) : u8(dItemNo_GREEN_RUPEE_e);  // (TP Link: TP's rule)
     else r = CheckItemNo::g_orig(item);
     if (retval) *static_cast<u8*>(retval) = r;
 }
