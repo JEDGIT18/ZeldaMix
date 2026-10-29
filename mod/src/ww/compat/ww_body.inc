@@ -298,7 +298,8 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
     const bool hook = b && (b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
                             ((b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
                               b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) &&
-                             ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)));  // aiming from his hang
+                             ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)) ||  // aiming from his hang
+                            ww::zm_horse_hook_subject(b));  // (TP's Clawshot aim on Epona: ww_horse.inc)
     // (and TP's bow aim on Epona, TP Link aiming: ww_horse.inc - the same view on foot or on her)
     const bool horse = b && ww::zm_horse_bow_subject(b);
     if (!b || (!ww_link_active() && !horse) || (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook && !horse)) {
@@ -357,7 +358,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
         return true;
     }();
     (void)s_readDu;
-    const bool hang = b->mCurProc != ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e && hook;
+    const bool hang = b->mCurProc != ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e && hook && !ww::zm_horse_hook_subject(b);
 
     f32 dl = d.x * left.x + d.z * left.z, du = hang ? s_hangDu : d.y, df = d.x * fwd0.x + d.z * fwd0.z;
     if (horse) {  // seated on Epona: his standing drawn-bow pose's offsets (measured on foot), the same framing

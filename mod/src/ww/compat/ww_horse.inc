@@ -480,8 +480,53 @@ void zm_horse_spin_trail(daPy_lk_c* b, ::daAlink_c* tp) {
     }
 }
 
+// TP's Clawshot claw on her drawn as his WW hookshot's (user pick): its tip at TP's claw (getHookshotTopPos) while TP's
+// flies (TP's hits and pulls), along the chain from his barrel's mouth (WW's hookshot_root, 22 along his left hand),
+// WW's chain to it (zm_held_chain_entry at the draw); home at the mouth. Set after his frame (WW calcs the model in it).
+bool s_hsHookChain = false;
+cXyz s_hsHookFrom, s_hsHookTo;
+void zm_horse_hook_tip(daPy_lk_c* b, ::daAlink_c* tp) {
+    s_hsHookChain = false;
+    if (b->mEquipItem != dItemNo_HOOKSHOT_e || b->mpEquipItemModel == nullptr) return;
+    MtxP lh = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+    static const Vec root = {22.0f, 0.0f, 0.0f};
+    cXyz mouth;
+    cMtx_multVec(lh, &root, &mouth);
+    static Mtx s_tip;
+    const int mode = tp->mItemMode;
+    const cXyz top = *tp->getHookshotTopPos();
+    if ((mode == 3 || mode == 4 || mode == 5 || mode == 6) && (top - mouth).abs() > 25.0f) {
+        const cXyz d = top - mouth;
+        mDoMtx_stack_c::transS(top);
+        mDoMtx_stack_c::ZXYrotM(cM_atan2s(-d.y, d.absXZ()), cM_atan2s(d.x, d.z), 0);
+        mDoMtx_stack_c::YrotM(-0x4000);
+        MTXCopy(mDoMtx_stack_c::get(), s_tip);
+        s_hsHookChain = true;
+        s_hsHookFrom = mouth;
+        s_hsHookTo = top;
+    } else {
+        MTXCopy(lh, s_tip);
+        s_tip[0][3] = mouth.x;
+        s_tip[1][3] = mouth.y;
+        s_tip[2][3] = mouth.z;
+    }
+    b->mpEquipItemModel->setAnmMtx(HOOKSHOT_JNT_HSHOTTIP_e, s_tip);
+    if (g_zmHsDbg == 7) {
+        static int s_lm = -1;
+        if (mode != s_lm || (mode != 0 && (g_Counter.mTimer % 5) == 0))
+            ::zm::dev("hhook mode {} proc {:#x} top ({:.0f},{:.0f},{:.0f}) mouth ({:.0f},{:.0f},{:.0f}) dist {:.0f} chain {}", mode, int(tp->mProcID), top.x, top.y,
+                      top.z, mouth.x, mouth.y, mouth.z, (top - mouth).abs(), int(s_hsHookChain));
+        s_lm = mode;
+    }
+}
+// TP's draw for Link, he drawn on her (hooks.cpp): his hookshot's chain
+void zm_horse_draw() {
+    if (s_hsHookChain) zm_held_chain_entry(s_hsHookFrom, s_hsHookTo);
+}
+
 // zm_puppet_frame, after his frame: where his hip joint sits from his position (next frame's place)
 void zm_puppet_horse_after(daPy_lk_c* b, ::daAlink_c* tp) {
+    if (tp != NULL && b->mpCLModel != nullptr && (tp->checkHorseRide() || zm_horse_proc(tp->mProcID))) zm_horse_hook_tip(b, tp);
     zm_horse_trace("after");
     if (tp != NULL && b->mpCLModel != nullptr) zm_horse_spin_trail(b, tp);
     if (s_hsStatusSaved) std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_hsStatus, sizeof(s_hsStatus));
@@ -599,6 +644,21 @@ int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
     else if (a->checkBoomerangReadyAnime()) st = 11;
     else if (a->checkBoomerangThrowAnime()) st = 12;
     else if (a->checkBoomerangCatchAnime()) st = 13;
+    // TP's Clawshot on her (procHorseHookshotSubject 0x4a / Move 0x4b, user pick: his WW hookshot as on foot): his
+    // WW hookshot in his left hand while TP's is out, WW's hookshot aim pose (HOOKSHOTWAIT, as procHookshotSubject /
+    // Move hold it, aiming and while it flies) through TP's aim procs and its flight; held on the reins between
+    const bool tpHook = a->mEquipItem == ::dItemNo_HOOKSHOT_e || a->mEquipItem == ::dItemNo_W_HOOKSHOT_e;
+    if (st == 0 && tpHook &&
+        (a->mProcID == ::daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT || a->mProcID == ::daAlink_c::PROC_HORSE_HOOKSHOT_MOVE || a->mItemMode != 0))
+        st = 21;
+    if (tpHook && b->mEquipItem != dItemNo_HOOKSHOT_e) {
+        if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
+        b->setHookshotModel();
+        b->mEquipItem = dItemNo_HOOKSHOT_e;
+        ::zm::dev("horse: WW hookshot out");
+    } else if (!tpHook && b->mEquipItem == dItemNo_HOOKSHOT_e) {
+        b->deleteEquipItem(FALSE);
+    }
     // (TP keeps the bow in his hand after a shot, riding with it until it is put away: his WW bow too)
     const bool bow = (st >= 1 && st <= 3) || (st == 0 && ::daPy_py_c::checkBowItem(a->mEquipItem));
     if (bow && b->mEquipItem != dItemNo_BOW_e) {
@@ -634,6 +694,7 @@ int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
             b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMTHROW_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
             b->setPriTextureAnime(0x48, 0);  // (WW's throw face)
             break;
+        case 21: b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, daPy_lk_c::UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f); break;
         case 13:
             b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOOMCATCH_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
             b->setPriTextureAnime(0x49, 0);  // (WW's catch face)
@@ -937,6 +998,14 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             b->mSightPacket.offLockFlg();
         }
         s_hsDot = true;
+    } else if (item == 21 && tpProc == ::daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT && a->mSight.getDrawFlg()) {
+        // (his clawshot: TP's sight - setHookshotSight along the view to TP's reach, yellow on a hookable spot - as WW's
+        // red dot, as on foot)
+        b->mSightPacket.setPos(a->mSight.getPosP());
+        b->mSightPacket.onDrawFlg();
+        if (a->mSight.getLockFlg()) b->mSightPacket.onLockFlg();
+        else b->mSightPacket.offLockFlg();
+        s_hsDot = true;
     } else if (s_hsDot) {
         b->mSightPacket.offDrawFlg();
         b->mSightPacket.offLockFlg();
@@ -1028,7 +1097,8 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 // eased it back to 0 (setNeckAngle's neighbour), before his joints are calculated.
 bool zm_horse_aim_proc(int p) {
     return p == ::daAlink_c::PROC_HORSE_BOW_SUBJECT || p == ::daAlink_c::PROC_HORSE_BOW_MOVE ||
-           p == ::daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT || p == ::daAlink_c::PROC_HORSE_BOOMERANG_MOVE;
+           p == ::daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT || p == ::daAlink_c::PROC_HORSE_BOOMERANG_MOVE ||
+           p == ::daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT || p == ::daAlink_c::PROC_HORSE_HOOKSHOT_MOVE;
 }
 void zm_horse_body(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -1045,8 +1115,11 @@ int zm_horse_aim_view() { return g_zmHsAim; }
 bool zm_horse_bow_subject(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     return a != NULL && b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && a->checkHorseRide() &&
-           a->mProcID == ::daAlink_c::PROC_HORSE_BOW_SUBJECT && b->checkBowItem(b->mEquipItem);
+           ((a->mProcID == ::daAlink_c::PROC_HORSE_BOW_SUBJECT && b->checkBowItem(b->mEquipItem)) ||
+            (a->mProcID == ::daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT && b->mEquipItem == dItemNo_HOOKSHOT_e));  // (his clawshot view too)
 }
+// (that view with his hookshot: WW's hookshot framing - ww_body.inc ww_bow_camera)
+bool zm_horse_hook_subject(daPy_lk_c* b) { return zm_horse_bow_subject(b) && b->mEquipItem == dItemNo_HOOKSHOT_e; }
 
 // TP rides with Link's shield on his back, sword out or not (TP never guards on her): his WW shield too
 // (WW's draw puts it in his hand while his sword is out: zm_shield_back, d_a_player_main.cpp)

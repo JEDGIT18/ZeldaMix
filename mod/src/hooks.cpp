@@ -29,7 +29,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK for TP actors
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
-namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
+namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
@@ -402,7 +402,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // (Epona read the pad before Link: her own steering is untouched.)
         interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
         const bool aimFlip = why && std::strcmp(why, "horse") == 0 &&
-                             (link->mProcID == daAlink_c::PROC_HORSE_BOW_SUBJECT || link->mProcID == daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT);
+                             (link->mProcID == daAlink_c::PROC_HORSE_BOW_SUBJECT || link->mProcID == daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT ||
+                              link->mProcID == daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT);
         const interface_of_controller_pad padKeep = pad;
         if (aimFlip) {
             pad.mMainStickPosY = -pad.mMainStickPosY;
@@ -472,6 +473,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         }
         for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
         ww_lantern_draw(link);
+        if (g_wwPuppet) ww::zm_horse_draw();  // (on Epona: his hookshot's chain, ww_horse.inc)
         if (s_envDev != 3) ww_body_draw_effects();  // 2: unlit, 3: no effects
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tDraw).count();
         if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
