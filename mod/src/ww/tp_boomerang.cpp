@@ -172,6 +172,11 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
     daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
     if (!ww::zm_horse_boom_ours(b) || fopAcM_GetParam(b) == 0) {
         BoomerangSetEffect::g_orig(b);
+        // held ready on her: TP's ready swirl (0x740 traced on the held boomerang, TP Link's aim bit) is not his -
+        // no gale look anywhere (user), WW's red dot instead (ww_horse.inc)
+        if (fopAcM_GetParam(b) == 0 && ww::zm_horse_boom_ours(b)) {
+            if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) e->stopDrawParticle();
+        }
         return;
     }
     // TP's setEffect for the thrown boomerang without its ground / water ring (m_papo, 0x256 / 0x257)
@@ -199,13 +204,15 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
     if (!ww::zm_shell_draw(b)) {
         cXyz keep;
         J3DModel* hidden = ww::zm_horse_shot_hide(b, &keep);
+        // TP's whirlwind and its held-ready swirl model (mp_setboomEfModel, drawn while TP Link aims it) hidden
         J3DModelData* gale = hidden != nullptr && b->mp_shippuModel != nullptr ? b->mp_shippuModel->getModelData() : nullptr;
-        if (gale != nullptr) {
-            for (u16 i = 0; i < gale->getMaterialNum(); i++) gale->getMaterialNodePointer(i)->getShape()->hide();
+        J3DModelData* ready = hidden != nullptr && b->mp_setboomEfModel != nullptr ? b->mp_setboomEfModel->getModelData() : nullptr;
+        for (J3DModelData* d : {gale, ready}) {
+            if (d != nullptr) for (u16 i = 0; i < d->getMaterialNum(); i++) d->getMaterialNodePointer(i)->getShape()->hide();
         }
         result = BoomerangDraw::g_orig(b);
-        if (gale != nullptr) {
-            for (u16 i = 0; i < gale->getMaterialNum(); i++) gale->getMaterialNodePointer(i)->getShape()->show();
+        for (J3DModelData* d : {gale, ready}) {
+            if (d != nullptr) for (u16 i = 0; i < d->getMaterialNum(); i++) d->getMaterialNodePointer(i)->getShape()->show();
         }
         if (hidden) hidden->setBaseScale(keep);
     }

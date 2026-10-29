@@ -823,6 +823,26 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // TP's bow / boomerang on her (procHorseBow* / procHorseBoomerang*: TP's arrow and Gale Boomerang fly, TP's
     // hits): his WW bow / boomerang and WW's moves on his upper body (user), timed by TP Link's upper animation
     const int item = zm_horse_item(b, a);
+    // his red aim dot while TP's boomerang is ready on her (user: the WW look, as on foot - WW's
+    // procBoomerangSubject: checkSightLine to the boomerang's reach, WW's sight packet), yellow on a lock
+    static bool s_hsDot = false;
+    if (item == 11 && tpProc == ::daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT) {  // (TP's aim view; not its ready-to-aim step 0x49)
+        cXyz sight;
+        b->checkSightLine(a->getBoomFlyMax(), &sight);
+        b->mSightPacket.setPos(&sight);
+        b->mSightPacket.onDrawFlg();
+        fopAc_ac_c* held = a->mItemAcKeep.getActor();
+        if (held != NULL && fopAcM_GetName(held) == ::fpcNm_BOOMERANG_e && ((::daBoomerang_c*)held)->m_lockCnt > 0) {
+            b->mSightPacket.onLockFlg();
+        } else {
+            b->mSightPacket.offLockFlg();
+        }
+        s_hsDot = true;
+    } else if (s_hsDot) {
+        b->mSightPacket.offDrawFlg();
+        b->mSightPacket.offLockFlg();
+        s_hsDot = false;
+    }
     if (item != 0) {
     } else if (tpSword && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
         if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
