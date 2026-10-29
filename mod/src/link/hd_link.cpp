@@ -215,7 +215,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     if (!model) return;
     J3DModelData* data = model->getModelData();
     if (lit) {
-        g_env_light.settingTevStruct(10, &link->current.pos, &link->tevStr);
+        g_env_light.settingTevStruct(mLightType, &link->current.pos, &link->tevStr);
         g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
     }
 

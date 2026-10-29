@@ -44,6 +44,9 @@ public:
     // onlyMaterial: draw only that material's shapes (first-person views that show only his sleeves)
     // The light his materials use as GX light 1 (draw_model)
     const J3DLightObj* toon_light() const { return mToonLight.get(); }
+    // TP's light type for draw_model (g_env_light.settingTevStruct): 10 = the player in the world, 12 = the
+    // Collection screen's preview (daAlink_c::statusWindowDraw)
+    void set_light_type(int type) { mLightType = type; }
     void draw_model(daAlink_c* link, J3DModel* model, bool update = true, bool lit = true,
         const char* onlyMaterial = nullptr);
 
@@ -71,6 +74,7 @@ private:
     std::unique_ptr<mDoExt_bckAnm> mBck;
     std::unique_ptr<J3DLightObj> mToonLight;
     std::string mCurAnim;
+    int mLightType = 10;
 };
 
 extern HdLink g_hdLink;

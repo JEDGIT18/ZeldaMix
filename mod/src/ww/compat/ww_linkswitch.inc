@@ -181,7 +181,9 @@ void link_switch_dev_request() {
 
 // Top of Link's execute (hooks.cpp), before the handoff reason: the picked swap, once the menu is closed (TP's
 // menus pause actors: Link's execute runs again only after it closes)
+void link_preview_end();
 void link_switch_frame(daAlink_c* a) {
+    link_preview_end();  // (the Collection screen's preview: the body as it stood, before he runs again)
     g_lsLink = fopAcM_GetID(a);
     static int s_frames = 0;
     s_frames++;
@@ -271,6 +273,168 @@ void link_switch_after(daAlink_c* a, const char* why) {
     }
     g_lsOk = ok;
     g_lsWhyNot = whyNot;
+}
+
+
+// ---- The Collection screen's preview of the active Link (user: WW Link = the WWHD model in his current
+// clothes, with sword and shield, in WW's idle stance, framed like TP's preview; clothes picks live).
+// TP Link: TP's own preview (daAlink_c::statusWindowExecute / Draw, d_a_alink_swindow.inc). WW Link: his
+// live body posed in the menu's 3D space while the menu pauses the game - WW's idle (ANM_WAITS: under
+// "waits", upper "wait", WW's mAnmDataTable[0]) on his own model, clothes, hands, sword and shield (WW's
+// setItemModel / draw list), lit as TP lights its preview (settingTevStruct type 12). The body is copied
+// whole before and put back when the menu closes (his anim slots, pose, place; the old-frame blend data
+// too), so he goes on as he stood. TP's preview places Link's feet and turns him (pos, angle); WW Link is
+// scaled to TP Link's height (kPvScale) with his sword drawn (added for the preview when his hands are free,
+// removed when it ends; another item in his hand is shown as it is).
+//
+// Lab tuning line PREVIEW=scale,dy,sword - scale, feet raised by dy, sword 1 = drawn in his hand (his hands
+// free only) / 0 = WW's idle as he carries them (on his back unless drawn)
+namespace {
+// main's picks (2026-10-29): S2 = TP Link's height (x1.45, his feet where TP's are), W1 = sword drawn and
+// shield on his arm as TP's preview shows them
+constexpr f32 kPvScale = 1.45f;
+struct Preview {
+    bool active = false;
+    std::vector<u8> body;     // the body before (whole)
+    std::vector<u8> oldData;  // its old-frame blend: the object, then its transforms and quaternions
+    bool swordAdded = false;
+    J3DAnmTransform* under = nullptr;
+    J3DAnmTransform* upper = nullptr;
+    f32 frame = 0.0f;
+    f32 scale = 1.0f, dy = 0.0f;
+    int sword = 0;
+};
+Preview g_pv;
+
+J3DAnmTransform* pv_anim(const char* name) {
+    if (u8* data = ::zm::ww_res_load(std::string("anims/") + name + ".bck")) {
+        JKRHeap* old = ::zm::ww_res_heap()->becomeCurrentHeap();
+        J3DAnmTransform* a = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(data);
+        old->becomeCurrentHeap();
+        return a;
+    }
+    return nullptr;
+}
+
+void pv_read_tune() {
+    g_pv.scale = kPvScale, g_pv.dy = 0.0f, g_pv.sword = 1;
+    const char* path = std::getenv("ZM_DEV_LANTERN_FILE");
+    FILE* f = path ? std::fopen(path, "r") : nullptr;
+    if (!f) return;
+    char line[160];
+    while (std::fgets(line, sizeof(line), f)) {
+        if (std::strncmp(line, "PREVIEW=", 8) == 0) std::sscanf(line + 8, "%f,%f,%d", &g_pv.scale, &g_pv.dy, &g_pv.sword);
+    }
+    std::fclose(f);
+}
+
+constexpr size_t kPvJnts = ww::CL_NUM_JNTS_e;
+
+template <class OD>
+void pv_save_old(OD* od) {
+    g_pv.oldData.resize(sizeof(OD) + kPvJnts * (sizeof(J3DTransformInfo) + sizeof(Quaternion)));
+    u8* w = g_pv.oldData.data();
+    std::memcpy(w, (const void*)od, sizeof(OD));
+    std::memcpy(w + sizeof(OD), od->getOldFrameTransInfo(0), kPvJnts * sizeof(J3DTransformInfo));
+    std::memcpy(w + sizeof(OD) + kPvJnts * sizeof(J3DTransformInfo), od->getOldFrameQuaternion(0), kPvJnts * sizeof(Quaternion));
+}
+
+template <class OD>
+void pv_load_old(OD* od) {
+    const u8* r = g_pv.oldData.data();
+    std::memcpy(od->getOldFrameTransInfo(0), r + sizeof(OD), kPvJnts * sizeof(J3DTransformInfo));
+    std::memcpy(od->getOldFrameQuaternion(0), r + sizeof(OD) + kPvJnts * sizeof(J3DTransformInfo), kPvJnts * sizeof(Quaternion));
+    std::memcpy((void*)od, r, sizeof(OD));
+}
+}  // namespace
+
+// WW Link previewed in the Collection screen now (hooks.cpp: not drawn in the world meanwhile)
+bool link_preview_active() { return g_pv.active; }
+
+// The menu closed (TP's resetStatusWindow) or Link runs again: the body as it was
+void link_preview_end() {
+    if (!g_pv.active) return;
+    g_pv.active = false;
+    if (!g_body) return;
+    if (g_pv.swordAdded) g_body->deleteEquipItem(FALSE);  // (the preview's sword: its model freed)
+    pv_load_old(g_body->m_old_fdata);
+    std::memcpy((void*)g_body, g_pv.body.data(), g_pv.body.size());
+    ::zm::dev("preview: WW Link back as he stood");
+}
+
+// TP's statusWindowExecute (each menu frame): true = WW Link posed for the preview
+bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
+    ww::daPy_lk_c* b = g_body;
+    if (link_tp_mode() || b == nullptr || !ww_link_shown()) return false;
+    if (!g_pv.active) {
+        if (!g_pv.under) g_pv.under = pv_anim("waits");
+        if (!g_pv.upper) g_pv.upper = pv_anim("wait");
+        if (!g_pv.under || !g_pv.upper) return false;
+        pv_read_tune();
+        g_pv.body.resize(sizeof(ww::daPy_lk_c));
+        std::memcpy(g_pv.body.data(), (const void*)b, sizeof(ww::daPy_lk_c));
+        pv_save_old(b->m_old_fdata);
+        g_pv.active = true;
+        g_pv.frame = 0.0f;
+        g_pv.swordAdded = false;
+        if (g_pv.sword && b->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e && b->checkSwordEquip()) {
+            b->setSwordModel(TRUE);
+            g_pv.swordAdded = true;
+        }
+        ::zm::dev("preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x})", g_pv.scale, g_pv.dy, g_pv.sword, int(b->mEquipItem));
+    }
+    // WW's idle: both halves on it, no blend partner, no old-frame blend
+    using L = ww::daPy_lk_c;
+    b->m_pbCalc[L::PART_UPPER_e]->setRatio(0, 1.0f);
+    b->m_pbCalc[L::PART_UPPER_e]->setRatio(1, 0.0f);
+    b->m_pbCalc[L::PART_UNDER_e]->setRatio(0, 1.0f);
+    b->m_pbCalc[L::PART_UNDER_e]->setRatio(1, 0.0f);
+    b->mAnmRatioUnder[L::UNDER_MOVE0_e].setAnmTransform(g_pv.under);
+    b->mAnmRatioUnder[L::UNDER_MOVE1_e].setAnmTransform(NULL);
+    b->mAnmRatioUpper[L::UPPER_MOVE0_e].setAnmTransform(g_pv.upper);
+    b->mAnmRatioUpper[L::UPPER_MOVE1_e].setAnmTransform(NULL);
+    b->mAnmRatioUpper[L::UPPER_MOVE2_e].setAnmTransform(NULL);
+    b->m_old_fdata->offOldFrameFlg();
+    g_pv.frame += 1.0f;  // (WW's wait at rate 1, looping)
+    if (g_pv.frame >= g_pv.under->getFrameMax()) g_pv.frame = 0.0f;
+    g_pv.under->setFrame(g_pv.frame);
+    g_pv.upper->setFrame(std::fmod(g_pv.frame, f32(g_pv.upper->getFrameMax())));
+    // placed where TP places its Link, turned as TP turns him
+    b->current.pos = *pos;
+    b->current.pos.y += g_pv.dy;
+    b->shape_angle.set(0, angle, 0);
+    b->m35C4 = 0.0f;
+    b->m3608 = 0.0f;
+    b->m34EC = 0;
+    b->mBodyAngle.set(0, 0, 0);
+    b->scale.set(g_pv.scale, g_pv.scale, g_pv.scale);
+    ww::zm_armour_tunic(b);  // his tunic for the clothes picked in this menu (ww_clothes.inc)
+    // as the end of WW's execute
+    b->setWorldMatrix();
+    b->mpCLModelData->getJointNodePointer(ww::CL_JNT_LINK_ROOT_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
+    b->mpCLModelData->getJointNodePointer(ww::CL_JNT_BODY_CHN_e)->setMtxCalc(b->m_pbCalc[L::PART_UPPER_e]);
+    b->mpCLModelData->getJointNodePointer(ww::CL_JNT_WAIST_CHN_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
+    b->mpCLModel->calc();
+    b->mpKatsuraModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
+    b->mpKatsuraModel->calc();
+    b->mpYamuModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
+    b->mpYamuModel->calc();
+    b->setItemModel();
+    (void)a;
+    return true;
+}
+
+// TP's statusWindowDraw: WW Link's models in the preview (as hooks.cpp draws him, TP's preview light)
+bool link_preview_draw(daAlink_c* a) {
+    if (!g_pv.active || !g_body) return false;
+    J3DModel* extra[24];
+    bool update[24], effect[24];
+    const int n = ww_body_draw_list(extra, update, effect, 24);
+    g_hdLink.set_light_type(12);
+    g_hdLink.draw_model(a, g_body->mpCLModel, false, true);
+    for (int i = 0; i < n; i++) g_hdLink.draw_model(a, extra[i], update[i], !effect[i]);
+    g_hdLink.set_light_type(10);
+    return true;
 }
 
 }  // namespace zm

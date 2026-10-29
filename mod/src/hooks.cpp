@@ -75,6 +75,7 @@ void dev_pad_script();  // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
 bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this save file (Switch Link)
 void link_switch_frame(daAlink_c* link);  // ww_linkswitch.inc: the picked swap, at the top of Link's execute
 void link_switch_after(daAlink_c* link, const char* why);  // ww_linkswitch.inc: whether a swap is allowed now
+bool link_preview_active();  // ww_linkswitch.inc: WW Link posed in the Collection screen's preview
 namespace {
 // dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,... poses TP Link for pose
 // comparisons while his Dominion Rod is out - f = full-body daAlink_ANM id (played in TP's rod swing proc,
@@ -449,6 +450,8 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     if (g_wwRanThisFrame && model && s_envDev == 1) {  // 1: nothing drawn for him
     } else if (g_wwRanThisFrame && model && s_envDev == 4) {  // 4: TP Link's own draw
         result = AlinkDraw::g_orig(link);
+    } else if ((g_wwRanThisFrame || g_wwPuppet) && model && link_preview_active()) {
+        // the Collection screen poses his body for its preview (ww_linkswitch.inc): not in the world meanwhile
     } else if (g_wwPuppet && model && link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
         // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky Cannon): WW Link too
     } else if ((g_wwRanThisFrame || g_wwPuppet) && model) {

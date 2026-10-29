@@ -31,6 +31,7 @@
 
 #include "d/d_menu_collect.h"
 #include "d/d_menu_window.h"
+#include "d/actor/d_a_alink.h"
 #include "d/d_lib.h"
 #include "d/d_meter2_info.h"
 #include "d/d_pane_class.h"
@@ -51,12 +52,18 @@ DEFINE_HOOK(&dMenu_Collect2D_c::setItemNameString, CollectSetItemName);
 DEFINE_HOOK(&dMenu_Collect2D_c::wait_proc, CollectWaitProc);
 DEFINE_HOOK(&dMenu_Collect2D_c::_draw, CollectDraw);
 DEFINE_HOOK(&dMenu_Collect2D_c::_delete, CollectDelete);
+DEFINE_HOOK_SYMBOL("daAlink_c::statusWindowExecute", void(daAlink_c*, const cXyz*, s16), AlinkStatusExecute);
+DEFINE_HOOK_SYMBOL("daAlink_c::statusWindowDraw", void(daAlink_c*), AlinkStatusDraw);
+DEFINE_HOOK_SYMBOL("daAlink_c::resetStatusWindow", void(daAlink_c*), AlinkStatusReset);
 
 namespace zm {
 bool link_switch_allowed();  // ww_linkswitch.inc
 bool link_switch_pending();
 void link_switch_set_pending(bool on);
 bool link_tp_mode();
+bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle);  // ww_linkswitch.inc: WW Link in the preview
+bool link_preview_draw(daAlink_c* a);
+void link_preview_end();
 
 namespace {
 constexpr u64 kTag = MULTI_CHAR('zm_swl_n');
@@ -377,6 +384,28 @@ void on_delete(ModContext*, void* args, void*, void*) {
     g_button = nullptr;
     CollectDelete::g_orig(c);
 }
+
+// The Collection screen's preview of Link (dMenu_Collect3D_c -> daAlink_c::statusWindow*): TP's own for TP
+// Link; WW Link posed and drawn in its place while he is the active Link (ww_linkswitch.inc). TP's execute
+// still runs (its clothes / shield reloads and equip timers for TP Link's model); only its draw is replaced.
+void on_status_execute(ModContext*, void* args, void*, void*) {
+    daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
+    const cXyz* pos = mods::arg<const cXyz*>(args, 1);
+    const s16 angle = mods::arg<s16>(args, 2);
+    AlinkStatusExecute::g_orig(a, pos, angle);
+    link_preview_execute(a, pos, angle);
+}
+
+void on_status_draw(ModContext*, void* args, void*, void*) {
+    daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
+    if (!link_preview_draw(a)) AlinkStatusDraw::g_orig(a);
+}
+
+void on_status_reset(ModContext*, void* args, void*, void*) {
+    daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
+    link_preview_end();
+    AlinkStatusReset::g_orig(a);
+}
 }  // namespace
 
 ModResult install_collect_hooks(ModError* error) {
@@ -389,6 +418,9 @@ ModResult install_collect_hooks(ModError* error) {
         {"wait_proc", mods::hook::replace<CollectWaitProc>(on_wait_proc)},
         {"_draw", mods::hook::replace<CollectDraw>(on_draw)},
         {"_delete", mods::hook::replace<CollectDelete>(on_delete)},
+        {"daAlink_c::statusWindowExecute", mods::hook::replace<AlinkStatusExecute>(on_status_execute)},
+        {"daAlink_c::statusWindowDraw", mods::hook::replace<AlinkStatusDraw>(on_status_draw)},
+        {"daAlink_c::resetStatusWindow", mods::hook::replace<AlinkStatusReset>(on_status_reset)},
     };
     for (auto& r : res) {
         if (r.r != MOD_OK) ::zm::dev("collect: could not hook dMenu_Collect2D_c::{}", r.name);
