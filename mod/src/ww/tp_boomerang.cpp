@@ -30,6 +30,7 @@ bool zm_shell_draw(fopAc_ac_c* shell);
 J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
 bool zm_horse_shot_mode();  // ww_horse.inc: TP Link on Epona throwing TP's boomerang, he drawn
 void zm_horse_boom_execute(fopAc_ac_c* tp);  // ww_horse.inc: his WW boomerang's flight pose and trail
+bool zm_horse_boom_ours(fopAc_ac_c* tp);  // ww_horse.inc: TP's boomerang thrown from Epona (its whole flight)
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);  // ww_actors.inc
 bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);  // ww_actors.inc
 fopAc_ac_c* zm_boomerang_shell();                                     // ww_actors.inc
@@ -169,7 +170,7 @@ void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
 // effects (setEffect below); TP's sight, sparkles, wind streaks, tornado sound and wind collider stay.
 void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
     daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
-    if (!ww::zm_horse_shot_mode() || fopAcM_GetParam(b) == 0) {
+    if (!ww::zm_horse_boom_ours(b) || fopAcM_GetParam(b) == 0) {
         BoomerangSetEffect::g_orig(b);
         return;
     }

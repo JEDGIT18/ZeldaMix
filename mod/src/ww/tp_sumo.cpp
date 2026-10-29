@@ -17,6 +17,7 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoice", Z2SoundHandlePool*(Z2Creatu
 namespace ww {
 bool zm_sumo_tp_voice(u32 tpVoice);  // ww_sumo.inc: true = his WW voice played instead
 bool zm_board_tp_voice(u32 tpVoice);  // ww_board.inc: the same while he rides TP's ice leaf
+bool zm_horse_tp_voice(u32 tpVoice);  // ww_horse.inc: and on TP's Epona
 }  // namespace ww
 
 namespace zm {
@@ -29,7 +30,7 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
     const s8 reverb = mods::arg<s8>(args, 2);
     daAlink_c* a = daAlink_getAlinkActorClass();
     if (a != nullptr && id != nullptr && c == static_cast<Z2Creature*>(&a->mZ2Link) && ww_link_shown() &&
-        (ww::zm_sumo_tp_voice(u32(*id)) || ww::zm_board_tp_voice(u32(*id)))) {
+        (ww::zm_sumo_tp_voice(u32(*id)) || ww::zm_board_tp_voice(u32(*id)) || ww::zm_horse_tp_voice(u32(*id)))) {
         if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
         return;
     }

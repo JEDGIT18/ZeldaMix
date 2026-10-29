@@ -570,9 +570,21 @@ daBoomerang_blur_c s_hsBlur;
 Mtx s_hsBoomMtx;
 bool s_hsBoomFlying = false;
 s16 s_hsBoomRotY = 0;
+// TP's boomerang thrown from her stays his WW one its whole life: getting off while it flies (TP lets go of
+// her at once: checkHorseRide off) drew TP's boomerang and its grey whirlwind for the rest of its flight
+// and in his hand after the catch (user: the tornado on horseback)
+::fpc_ProcID s_hsBoomId = ::fpcM_ERROR_PROCESS_ID_e;
+bool zm_horse_boom_ours(fopAc_ac_c* tp) {
+    if (tp == nullptr || fopAcM_GetName(tp) != ::fpcNm_BOOMERANG_e) return false;
+    if (zm_horse_shot_mode()) {
+        s_hsBoomId = ::fopAcM_GetID(tp);
+        return true;
+    }
+    return s_hsBoomId != ::fpcM_ERROR_PROCESS_ID_e && ::fopAcM_GetID(tp) == s_hsBoomId;
+}
 void zm_horse_boom_execute(fopAc_ac_c* tp) {
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-    if (b == nullptr || !zm_horse_shot_mode()) return;
+    if (b == nullptr || !zm_horse_boom_ours(tp)) return;
     if (s_hsBlur.imageData == nullptr) {
         if (ResTIMG* img = (ResTIMG*)dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BTI_BLUR_e)) s_hsBlur.imageData = (u8*)img + img->imageOffset;
     }
@@ -601,7 +613,7 @@ void zm_horse_boom_execute(fopAc_ac_c* tp) {
 J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale) {
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
     const bool arrowOfHers = fopAcM_GetName(tp) == ::fpcNm_ARROW_e && fopAcM_GetParam(tp) != 0 && zm_horse_arrow_of(tp) != nullptr;
-    if (!zm_horse_shot_mode() && !arrowOfHers) return nullptr;
+    if (!zm_horse_shot_mode() && !arrowOfHers && !zm_horse_boom_ours(tp)) return nullptr;
     J3DModel* tpModel = nullptr;
     J3DModel* ww = nullptr;
     const bool held = fopAcM_GetParam(tp) == 0;
@@ -657,6 +669,49 @@ J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale) {
         if (tip->getNext() != nullptr) tip->getNext()->getShape()->hide();
     }
     return tpModel;
+}
+
+// TP Link's voices while TP rides her and he is drawn (tp_sumo.cpp Z2Creature::startCreatureVoice hook): his
+// WW voice instead (user: WW Link's voices on horseback). TP's horse procs call (d_a_alink_horse.inc): the spur
+// RUSH_HORSE (setSyncHorse, procHorseRide), her jump JUMP_L, the swing ATTACK_S, the spin KAITEN, a hit
+// DAMAGE_S, the hit that throws him to her side DAMAGE_ON_HORSE, climbing back CLING_HORSE, the hard
+// landing LANDING_FAIL_2; the boomerang throw ATTACK_S; the knock off her DAMAGE_L (TP's large damage, its
+// first frame: muted, his WW large damage voices it). Ids after TP's startLinkVoice swaps (the _FREE ones with no enemy about). WW voices
+// (sheets/ww_voices.json): 0 attack, 1 big attack, 2 damage, 3 large damage, 6 jump, 32 ledge climb.
+// Other TP voices on her: muted (logged), never TP Link's.
+bool zm_horse_tp_voice(u32 tpVoice) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    if (a == NULL || b == nullptr || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return false;
+    const bool knockOff = s_hsLastProc != -1 && a->mProcID == ::daAlink_c::PROC_LARGE_DAMAGE;  // (his last puppet frame was on her)
+    if (!(a->checkHorseRide() || a->checkBoarRide() || zm_horse_proc(a->mProcID) || knockOff)) return false;
+    int v;
+    switch (tpVoice) {
+    case ::Z2SE_AL_V_ATTACK_S: case ::Z2SE_AL_V_ATTACK_S_FREE:
+    case ::Z2SE_AL_V_ATTACK_M: case ::Z2SE_AL_V_ATTACK_M_FREE:
+    case ::Z2SE_AL_V_RUSH_HORSE: v = 0; break;
+    case ::Z2SE_AL_V_ATTACK_L: case ::Z2SE_AL_V_ATTACK_L_FREE:
+    case ::Z2SE_AL_V_KAITEN: case ::Z2SE_AL_V_KAITEN_FREE: v = 1; break;
+    case ::Z2SE_AL_V_DAMAGE_S: case ::Z2SE_AL_V_DAMAGE_ON_HORSE:
+    case ::Z2SE_AL_V_LANDING_FAIL: case ::Z2SE_AL_V_LANDING_FAIL_2: v = 2; break;
+    case ::Z2SE_AL_V_DAMAGE_L:
+        // (the knock off her: his own WW large damage follows - tp_throwdmg.cpp -> procLargeDamage_init, which
+        // voices it (WW voice 3) - once)
+        if (knockOff) {
+            ::zm::dev("horse: TP voice {:#x} muted (his WW large damage voices it)", tpVoice);
+            return true;
+        }
+        v = 3;
+        break;
+    case ::Z2SE_AL_V_JUMP_S: case ::Z2SE_AL_V_JUMP_L: v = 6; break;
+    case ::Z2SE_AL_V_CLING_HORSE: v = 32; break;
+    default:
+        ::zm::dev("horse: TP voice {:#x} muted (no WW voice)", tpVoice);
+        return true;
+    }
+    b->voiceStart(u32(v));
+    ::zm::dev("horse: TP voice {:#x} -> WW voice {}", tpVoice, v);
+    return true;
 }
 
 // The puppet (ww_puppet.inc procZmPuppet) on TP's horse procs. False: TP Link isn't on a horse.
@@ -828,10 +883,17 @@ void zm_horse_lab(::daAlink_c* a) {
         static cXyz s_p;
         static s16 s_y = 0;
         ::daHorse_c* hk = ::dComIfGp_getHorseActor();
-        if (++s_n > 90 && *s_put == '3' && hk != nullptr && !a->checkHorseRide() && !zm_horse_proc(a->mProcID)) {
+        // (=4: held there and in her WAIT - the ranch's roaming Epona gives "Get on" only in WAIT: acceptPlayerRide)
+        static int s_hProc = -1;
+        if (hk != nullptr && hk->m_procID != s_hProc) {
+            s_hProc = hk->m_procID;
+            ::zm::dev("lab: horse proc {}", s_hProc);
+        }
+        if (++s_n > 90 && (*s_put == '3' || *s_put == '4') && hk != nullptr && !a->checkHorseRide() && !zm_horse_proc(a->mProcID)) {
             hk->current.pos = hk->old.pos = s_p;
             hk->shape_angle.y = hk->current.angle.y = s_y;
             hk->speedF = 0.0f;
+            if (*s_put == '4' && hk->m_procID != ::daHorse_c::PROC_WAIT_e) hk->procWaitInit();
         }
         if (s_n == 90) {
             if (::daHorse_c* h = ::dComIfGp_getHorseActor()) {
