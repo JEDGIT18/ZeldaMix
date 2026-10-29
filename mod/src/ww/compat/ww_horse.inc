@@ -38,7 +38,8 @@ int g_zmHsSwordUp[2] = {0x126, 0};  // HORSESWORDUP=bck,frame: his upper body wh
 int g_zmHsShootDelay = 3;           // HORSESHOOTF=n: his release n frames into TP's ASHOOT (TP's arms let go there)
 int g_zmHsCamFoot = 0;            // HORSECAMFOOT=1: HORSECAM on Link on foot too (lab references)
 int g_zmHsAim = 1;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1, user pick)
-f32 g_zmHsFreeze = 0.0f;          // HORSEFREEZE=f: (dev) TP's mount / get off / hit held at its frame f
+f32 g_zmHsFreeze = 0.0f;           // HORSEFREEZE=f: (dev) TP's mount / get off / hit held at its frame f
+int g_zmHsFreezePhase = -1;        // HORSEFREEZE=f,phase: (dev) the hang held only in its phase (0 knocked, 1 climbing back)
 int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)
 int g_zmHsCut[5] = {0x4F, 0x52, 0x5D, 5, 0x58};  // HORSECUT=left,right,charge,chargeFrame,spin (bck: cutl, cutr, cutturnp, cutturn)
 f32 g_zmHsPlay[4] = {12.0f, 4.0f, 1.0f, 0.04f};  // HORSEPLAY=centre,swing,cycles per stride,still rate: his pose played to and fro
@@ -74,6 +75,8 @@ f32 s_hsStartY = 0.0f;
 bool s_hsTilted = false;     // drawn tilted with her last frame
 bool s_hsHipOk = false;      // s_hsHipLocal measured
 cXyz s_hsHipLocal;           // his hip joint from his position last frame (in his drawn frame)
+cXyz s_hsHandLocal;          // his hands' midpoint from his position last frame (in his drawn frame)
+int g_zmHsHangGlue = 1;      // HORSEHANGGLUE=0|1|2: hanging on her side / climbing back, his hands on TP Link's hands (1), his hips on TP's (0), hands only climbing (2)
 int s_hsLastProc = -1;
 s16 s_hsYaw = 0;             // his drawn facing
 
@@ -101,12 +104,15 @@ void zm_horse_dev_read() {
     g_zmHsBoomCam[0] = 0.0f;
     g_zmHsArrowCam[0] = 0.0f;
     g_zmHsFreeze = 0.0f;
+    g_zmHsFreezePhase = -1;
+    g_zmHsHangGlue = 1;
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEMOUNTMORF=%f", &g_zmHsMountMorf) == 1) continue;
         if (std::sscanf(line, "HORSEMOUNT=%x,%x,%d", (unsigned*)&g_zmHsMount[0], (unsigned*)&g_zmHsMount[1], &g_zmHsMount[2]) >= 1) continue;
         if (std::sscanf(line, "HORSEHANGCLIMB=%f", &g_zmHsHangClimb) == 1) continue;
         if (std::sscanf(line, "HORSEHANGUPMAX=%f", &g_zmHsHangUpMax) == 1) continue;
+        if (std::sscanf(line, "HORSEHANGGLUE=%d", &g_zmHsHangGlue) == 1) continue;
         if (std::sscanf(line, "HORSEHANG=%x,%x", (unsigned*)&g_zmHsHang[0], (unsigned*)&g_zmHsHang[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEDOWN=%x,%x,%d", (unsigned*)&g_zmHsDown[0], (unsigned*)&g_zmHsDown[1], &g_zmHsDown[2]) >= 1) continue;
         if (std::sscanf(line, "HORSEHIP=%f,%f,%f", &g_zmHsHip[0], &g_zmHsHip[1], &g_zmHsHip[2]) >= 1) {
@@ -132,7 +138,7 @@ void zm_horse_dev_read() {
         if (std::sscanf(line, "HORSESHOOTF=%d", &g_zmHsShootDelay) == 1) continue;
         if (std::sscanf(line, "HORSEBOOMCAM=%f,%f", &g_zmHsBoomCam[0], &g_zmHsBoomCam[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEARROWCAM=%f,%f", &g_zmHsArrowCam[0], &g_zmHsArrowCam[1]) >= 1) continue;
-        if (std::sscanf(line, "HORSEFREEZE=%f", &g_zmHsFreeze) == 1) continue;
+        if (std::sscanf(line, "HORSEFREEZE=%f,%d", &g_zmHsFreeze, &g_zmHsFreezePhase) >= 1) continue;
         if (std::sscanf(line, "HORSEDBG=%d", &g_zmHsDbg) == 1) {
             dbg = true;
             continue;
@@ -328,6 +334,18 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     }
     Mtx m;
     zm_horse_rot(ang, m);
+    // knocked to her side and climbing back (PROC_HORSE_HANG in his WW ledge hang / climb): TP Link hangs from
+    // her saddle by his hands, lying low along her - his hands on TP Link's hands, as WW hangs from a ledge (on
+    // the hips his hang's raised arms and his climb stood far above TP Link: critic)
+    if (g_zmHsHangGlue && tp->mProcID == ::daAlink_c::PROC_HORSE_HANG && zm_horse_hang_off(tp) &&
+        (g_zmHsHangGlue != 2 || tp->mProcVar3.field_0x300e != 0)) {
+        MtxP l = tp->mpLinkModel->getAnmMtx(9), r = tp->mpLinkModel->getAnmMtx(14);
+        const cXyz hands((l[0][3] + r[0][3]) * 0.5f, (l[1][3] + r[1][3]) * 0.5f, (l[2][3] + r[2][3]) * 0.5f);
+        const cXyz offH = zm_horse_to_world(m, cXyz(g_zmHsHip[0], g_zmHsHip[1], g_zmHsHip[2]) - s_hsHandLocal);
+        pos->set(hands.x + offH.x, hands.y + offH.y, hands.z + offH.z);
+        if (g_zmHsDbg == 2) ::zm::dev("htrace place hands ({:.0f},{:.1f},{:.0f}) -> pos ({:.0f},{:.1f},{:.0f})", hands.x, hands.y, hands.z, pos->x, pos->y, pos->z);
+        return;
+    }
     const cXyz off = zm_horse_to_world(m, cXyz(g_zmHsHip[0], g_zmHsHip[1], g_zmHsHip[2]) - s_hsHipLocal);
     pos->set(hip[0][3] + off.x, hip[1][3] + off.y, hip[2][3] + off.z);
     if (g_zmHsDbg == 2) ::zm::dev("htrace place pos ({:.0f},{:.1f},{:.0f}) hipLocal y {:.1f}", pos->x, pos->y, pos->z, s_hsHipLocal.y);
@@ -371,6 +389,11 @@ void zm_puppet_horse_after(daPy_lk_c* b, ::daAlink_c* tp) {
     Mtx m;
     zm_horse_rot(b->shape_angle, m);
     s_hsHipLocal = zm_horse_to_local(m, cXyz(hip[0][3], hip[1][3], hip[2][3]) - b->current.pos);
+    {
+        MtxP l = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), r = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
+        const cXyz hands((l[0][3] + r[0][3]) * 0.5f, (l[1][3] + r[1][3]) * 0.5f, (l[2][3] + r[2][3]) * 0.5f);
+        s_hsHandLocal = zm_horse_to_local(m, hands - b->current.pos);
+    }
     s_hsHipOk = true;
     static int s_n = 0;
     if (g_zmHsDbg && tp->mpLinkModel != NULL && (s_n++ % 60) == 0) {  // dev: hands in her frame, from TP Link's hips
@@ -934,10 +957,13 @@ void zm_horse_lab(::daAlink_c* a) {
             }
         }
     }
+    if (g_zmHsFreeze > 0.0f && a->mProcID == ::daAlink_c::PROC_HORSE_HANG && a->mDamageTimer < 2) a->mDamageTimer = 2;  // (dev: no hits in a held hang)
     // (dev HORSEFREEZE=f: TP's mount / get off / hit on her held at its frame f - still looks at one frame)
     if (g_zmHsFreeze > 0.0f && (a->mProcID == ::daAlink_c::PROC_HORSE_RIDE || a->mProcID == ::daAlink_c::PROC_HORSE_GETOFF ||
-                                a->mProcID == ::daAlink_c::PROC_HORSE_HANG) && a->mUnderFrameCtrl[0].getFrame() >= g_zmHsFreeze) {
+                                a->mProcID == ::daAlink_c::PROC_HORSE_HANG) && a->mUnderFrameCtrl[0].getFrame() >= g_zmHsFreeze &&
+        (g_zmHsFreezePhase < 0 || (a->mProcID == ::daAlink_c::PROC_HORSE_HANG && a->mProcVar3.field_0x300e == g_zmHsFreezePhase))) {
         a->mUnderFrameCtrl[0].setFrame(g_zmHsFreeze - a->mUnderFrameCtrl[0].getRate());  // (rate kept: TP's rate 0 is its animation's end)
+        if (a->mDamageTimer < 2) a->mDamageTimer = 2;  // (no hits while held)
     }
     fopAc_ac_c* horse = a->mRideAcKeep.getActor();
     // lab: ZM_DEV_HORSEBOKO=1 - a hostile Bokoblin (TP E_OC, the lab's) 2 s after he got on, 500 ahead of her
@@ -950,9 +976,30 @@ void zm_horse_lab(::daAlink_c* a) {
             cXyz pos(horse->current.pos.x + 500.0f * cM_ssin(y), horse->current.pos.y, horse->current.pos.z + 500.0f * cM_scos(y));
             csXyz ang(0, s16(y + 0x8000), 0);
             s_bokoId = ::fopAcM_create(::fpcNm_E_OC_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(a), &ang, nullptr, -1);
+            // (dev ZM_DEV_HORSERNG=n: n draws from TP's random numbers first - the same run with another random
+            // state, to tell TP's chance from a WW difference)
+            if (const char* r = std::getenv("ZM_DEV_HORSERNG")) {
+                for (int i = std::atoi(r); i > 0; i--) (void)::cM_rnd();
+                ::zm::dev("lab: {} random draws", std::atoi(r));
+            }
             ::zm::dev("lab: Bokoblin after getting on (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(s_bokoId), pos.x, pos.y, pos.z);
         }
         if (fopAc_ac_c* e = s_bokoId != ::fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(s_bokoId) : NULL; e != NULL && e->health > 0 && e->health < 20000) e->health = 30000;
+        // (dev HORSEDBG=4: the Bokoblin and what it reads of Link, each frame - TP vs WW runs side by side)
+        if (fopAc_ac_c* e = s_bokoId != ::fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(s_bokoId) : NULL; e != NULL && g_zmHsDbg == 4) {
+            static int s_f = 0;
+            const u8* raw = (const u8*)e;
+            const cXyz* sub = a->getSubjectEyePos();
+            ::zm::dev("bk {} | boko ({:.1f},{:.1f},{:.1f}) y {:#x} spd {:.2f} act {} st {} t {} {} {} | TP proc {:#x} f {:.1f} pos ({:.1f},{:.1f},{:.1f}) eye ({:.1f},{:.1f},{:.1f}) "
+                      "attn ({:.1f},{:.1f},{:.1f}) head ({:.1f},{:.1f},{:.1f}) sub ({:.1f},{:.1f},{:.1f}) | horse ({:.1f},{:.1f},{:.1f}) | lock {} | dmgT {} m8 {} tg {}{}{}",
+                      s_f++, e->current.pos.x, e->current.pos.y, e->current.pos.z, int(u16(e->shape_angle.y)), e->speedF, *(const int*)(raw + 0x6a8),
+                      *(const int*)(raw + 0x6b0), int(*(const s16*)(raw + 0x6bc)), int(*(const s16*)(raw + 0x6be)), int(*(const s16*)(raw + 0x6c0)), int(a->mProcID),
+                      a->mUnderFrameCtrl[0].getFrame(), a->current.pos.x, a->current.pos.y, a->current.pos.z, a->eyePos.x, a->eyePos.y, a->eyePos.z,
+                      a->attention_info.position.x, a->attention_info.position.y, a->attention_info.position.z, a->field_0x34e0.x, a->field_0x34e0.y,
+                      a->field_0x34e0.z, sub->x, sub->y, sub->z, horse->current.pos.x, horse->current.pos.y, horse->current.pos.z,
+                      ::dComIfGp_getAttention()->LockonTruth() ? 1 : 0, int(a->mDamageTimer), a->checkModeFlg(8) ? 1 : 0, a->mTgCyls[0].ChkTgHit() ? 1 : 0,
+                      a->mTgCyls[1].ChkTgHit() ? 1 : 0, a->mTgCyls[2].ChkTgHit() ? 1 : 0);
+        }
     }
     // (HORSEARROWCAM=dist,height: the camera on the last of his WW arrows shot from her that still lies about)
     if (g_zmHsArrowCam[0] > 0.0f) {
