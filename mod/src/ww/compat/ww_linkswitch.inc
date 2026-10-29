@@ -290,15 +290,15 @@ void link_switch_after(daAlink_c* a, const char* why) {
 // setItemModel / draw list), lit as TP lights its preview (settingTevStruct type 12). The body is copied
 // whole before and put back when the menu closes (his anim slots, pose, place; the old-frame blend data
 // too), so he goes on as he stood. TP's preview places Link's feet and turns him (pos, angle); WW Link is
-// scaled to TP Link's height (kPvScale) with his sword drawn (added for the preview when his hands are free,
+// at kPvScale (true size) with his sword drawn (added for the preview when his hands are free,
 // removed when it ends; another item in his hand is shown as it is).
 //
 // Lab tuning line PREVIEW=scale,dy,sword - scale, feet raised by dy, sword 1 = drawn in his hand (his hands
 // free only) / 0 = WW's idle as he carries them (on his back unless drawn)
 namespace {
-// main's picks (2026-10-29): S2 = TP Link's height (x1.45, his feet where TP's are), W1 = sword drawn and
-// shield on his arm as TP's preview shows them
-constexpr f32 kPvScale = 1.45f;
+// picks (2026-10-29): true size (user: not scaled up; was main's x1.45), his feet where TP's are, W1 = sword
+// drawn and shield on his arm as TP's preview shows them
+constexpr f32 kPvScale = 1.0f;
 struct Preview {
     bool active = false;
     std::vector<u8> body;     // the body before (whole)
