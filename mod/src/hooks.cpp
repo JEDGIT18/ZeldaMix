@@ -29,7 +29,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK for TP actors
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
-namespace ww { void zm_horse_lab(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
+namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
@@ -403,6 +403,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         result = AlinkExecute::g_orig(link);
         if (aimFlip) pad = padKeep;
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
+        ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
@@ -435,6 +436,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     int result = 1;
     J3DModel* model = ww_body_model();
+    ww::zm_horse_trace("draw");  // dev HORSEDBG=2 (ww_horse.inc)
     // dev: lighting checks (TP actors' colours while WW Link is drawn)
     static const int s_envDev = std::getenv("ZM_DEV_ENVDRAW") ? std::atoi(std::getenv("ZM_DEV_ENVDRAW")) : 0;
     if (g_wwRanThisFrame && model && s_envDev == 1) {  // 1: nothing drawn for him
