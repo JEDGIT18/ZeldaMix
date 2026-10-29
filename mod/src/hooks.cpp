@@ -1,5 +1,6 @@
 // Hooks on TP's player (daAlink_c). See sheets/hooks.json and sheets/handoffs.json.
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -56,6 +57,8 @@ void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
+ModResult install_wolf_hooks(ModError* error);       // ww/tp_wolf.cpp
+void ww_wolf_frame(daAlink_c* a);                    // ww/tp_wolf.cpp: after each of Link's frames
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
 ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
 ModResult install_shade_lab_hooks(ModError* error);  // ww/tp_shade_lab.cpp (lab only)
@@ -198,6 +201,9 @@ bool tp_scripted(daAlink_c* link) {
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link_tp_mode()) return "TP Link";  // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
     if (link->checkWolf()) return "wolf";
+    // TP's transformation (ww_wolf.inc): TP runs it from its first frame (Quick Transform starts it in WW's frame,
+    // before TP's event runs), WW Link drawn until the wolf is TP's
+    if (link->mProcID == daAlink_c::PROC_METAMORPHOSE || link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) return "transform";
     if (tp_horse(link)) return "horse";
     if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";  // TP Link in TP's JStudio cutscenes
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
@@ -417,7 +423,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
         // and on TP's ice leaf (from the frame he gets on: ww_board.inc hands over then)
-        if ((why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "whistle") == 0 ||
+        // (and the frame TP's transformation turns the wolf back into Link: WW Link, not one frame of TP Link)
+        const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
+        if (wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
                      std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 ||
                      std::strcmp(why, "horse") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
             g_wwPuppet = ww_body_puppet(link);
@@ -437,12 +445,65 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         ::zm::dev("Link is run by: {}", mode);
         g_lastMode = mode;
     }
+    ww_wolf_frame(link);  // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cpp)
     link_switch_after(link, why);  // (the Collection screen's Switch Link: greyed unless he stands on the ground)
     ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
     ww_fanfare_frame();                       // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
     g_wwShownLast = g_wwRanThisFrame || g_wwPuppet;
     if (retval) *static_cast<int*>(retval) = result;
 }
+
+// TP's transformation swapping Link's archives (procCoMetamorphose / Only: mClothesChangeWaitTimer 4 -> 0,
+// loadModelDVD frees TP Link's models): TP's draw shows only WL_CHANGE then (or nothing: PROC_METAMORPHOSE_ONLY);
+// and the wolf from the frame the swap ends in (TP's execute turned him into the wolf after the hand-off chose
+// the puppet: one frame of WW Link in colour)
+bool tp_transform_swap(daAlink_c* link) {
+    return (link->mProcID == daAlink_c::PROC_METAMORPHOSE || link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) &&
+           (link->mClothesChangeWaitTimer != 0 || link->checkWolf());
+}
+
+// TP's transformation colour on WW Link's draw (procCoMetamorphose: TP's draw sets TevColor = mProcVar3.field_0x300e,
+// -64 black .. +64 white, which TP Link's materials add x4; his toon materials add C0 once). His eye and brow
+// masks take no C0: hidden while he is mostly black / white. TP's AL_WF shell (setMetamorphoseModel: mHeldItemModel,
+// mEquipItem 0x106, on TP Link's joint 4, calculated in TP's execute) drawn as TP's draw does (modelDraw, same colour).
+struct WolfTint {
+    daAlink_c* link;
+    J3DModel* model;
+    bool on = false;
+    s16 v = 0;
+    GXColorS10 keep{};
+    std::vector<u16> hidden;
+    WolfTint(daAlink_c* l, bool puppet, J3DModel* m) : link(l), model(m) {
+        on = puppet && l->mProcID == daAlink_c::PROC_METAMORPHOSE && !l->checkWolf();
+        if (!on) return;
+        keep = l->tevStr.TevColor;
+        v = l->mProcVar3.field_0x300e;
+        const s16 c = s16(std::clamp(v * 4, -1023, 1023));
+        l->tevStr.TevColor.r = l->tevStr.TevColor.g = l->tevStr.TevColor.b = c;
+        if (std::abs(v) >= 40) {
+            J3DModelData* d = m->getModelData();
+            for (u16 i = 0; i < d->getMaterialNum(); i++) {
+                const char* name = d->getMaterialName()->getName(i);
+                J3DShape* sh = d->getMaterialNodePointer(i)->getShape();
+                if (name && (std::strncmp(name, "eye", 3) == 0 || std::strncmp(name, "mayu", 4) == 0) && sh && sh->checkFlag(J3DShpFlag_Visible) == 0) {
+                    sh->hide();
+                    hidden.push_back(i);
+                }
+            }
+        }
+    }
+    void shell() {
+        if (!on || link->mEquipItem != 0x106 || link->mHeldItemModel == nullptr) return;
+        link->tevStr.TevColor.r = link->tevStr.TevColor.g = link->tevStr.TevColor.b = v;
+        link->modelDraw(link->mHeldItemModel, 0);
+    }
+    ~WolfTint() {
+        if (!on) return;
+        J3DModelData* d = model->getModelData();
+        for (u16 i : hidden) d->getMaterialNodePointer(i)->getShape()->show();
+        link->tevStr.TevColor = keep;
+    }
+};
 
 void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     const auto tDraw = std::chrono::steady_clock::now();  // dev: slow frames
@@ -459,11 +520,17 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         // the Collection screen poses his body for its preview (ww_linkswitch.inc): not in the world meanwhile
     } else if (g_wwPuppet && model && link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
         // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky Cannon): WW Link too
+    } else if (g_wwPuppet && model && tp_transform_swap(link)) {
+        // TP's transformation swaps Link's archives (mClothesChangeWaitTimer): TP draws only its change model
+        // (WL_CHANGE, black or white), then its wolf - TP's own draw (ww_wolf.inc)
+        result = AlinkDraw::g_orig(link);
     } else if ((g_wwRanThisFrame || g_wwPuppet) && model) {
         J3DModel* extra[24];  // his hands, sword, shield, item ... and the magic armour aura (6) + shell
         bool update[24], effect[24];
         const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 24)
                                         : ww_body_draw_list(extra, update, effect, 24);  // first: it sets which hand shapes cl shows
+        // TP's transformation colours him as TP Link (ww_wolf.inc): black on the way to the wolf, white back
+        WolfTint wolfTint(link, g_wwPuppet, model);
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
         // here ran WW's old-frame morf counter twice a frame, so animation blends took half as long.
         if (!ww_body_hidden()) {
@@ -474,6 +541,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
         ww_lantern_draw(link);
         if (g_wwPuppet) ww::zm_horse_draw();  // (on Epona: his hookshot's chain, ww_horse.inc)
+        wolfTint.shell();  // TP's wolf shell (AL_WF) as TP draws it
         if (s_envDev != 3) ww_body_draw_effects();  // 2: unlit, 3: no effects
         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tDraw).count();
         if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
@@ -515,6 +583,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_sumo_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_magic_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_collect_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_wolf_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
 }
 

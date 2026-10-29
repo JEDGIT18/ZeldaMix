@@ -30,6 +30,9 @@
 #include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
 #include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
 #include "d/actor/d_a_tag_mhint.h"  // TP's Midna hint tags (ww_midnacall.inc)
+#include "d/actor/d_a_midna.h"  // Midna's transform checks (ww_wolf.inc)
+#include "d/d_meter2.h"
+#include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -123,6 +126,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_cs_shade.inc"  // the Hero's Shade lessons (TP runs, WW poses)
 #include "ww/compat/ww_cs_duel.inc"  // TP's duel / boss demos as WW poses, lab previews (CSDEMO / CSPOSE)
 #include "ww/compat/ww_horse.inc"  // TP's Epona (TP rides, WW drawn on her)
+#include "ww/compat/ww_wolf.inc"  // TP's transformation to the wolf and back (TP runs, WW poses + colour)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage

@@ -76,11 +76,11 @@
     },
     {
       "id": "tp_wolf",
-      "host_file": "src/d/actor/d_a_alink.cpp",
-      "host_function": "daAlink_c::procCoMetamorphoseInit",
-      "kind": "pre",
-      "attaches": "hand Link to TP for the transformation (and wolf form)",
-      "status": "planned"
+      "host_file": "src/d/actor/d_a_alink_dusk.cpp",
+      "host_function": "daAlink_c::handleQuickTransform (+ hooks.cpp handoff 'transform' / 'wolf')",
+      "kind": "replace",
+      "attaches": "TP runs the transformation (PROC_METAMORPHOSE) and wolf form; WW Link puppet with WW poses and TP's colours until the wolf is TP's (ww_wolf.inc); Quick Transform R+Y on his mirrored state (tp_wolf.cpp)",
+      "status": "built"
     },
     {
       "id": "tp_horse",
