@@ -79,4 +79,8 @@ private:
 
 extern HdLink g_hdLink;
 
+// The eye the face overlay lift moves his eyes/brows toward: nullptr = the world camera's; the Collection
+// preview sets its own camera's (ww_linkswitch.inc) while it calculates his pose
+extern const float* g_faceLiftEye;
+
 }  // namespace zm

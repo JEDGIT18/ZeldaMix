@@ -193,12 +193,13 @@ void HdLink::calc(daAlink_c* link) {
 // the hair fringe, as Wind Waker draws them, while the world still occludes them normally. Runs as a
 // J3D joint callback, so it applies whenever J3D recomputes the joint matrices
 // (WW's calc in execute).
+const float* g_faceLiftEye = nullptr;
 static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
     if (timing != 0) return 1;
     camera_class* cam = (camera_class*)dComIfGp_getCamera(0);
-    if (!cam) return 1;
+    if (!cam && !g_faceLiftEye) return 1;
     MtxP m = j3dSys.getModel()->getAnmMtx(joint->getJntNo());
-    const cXyz eye = cam->view.lookat.eye;
+    const cXyz eye = g_faceLiftEye ? cXyz(g_faceLiftEye[0], g_faceLiftEye[1], g_faceLiftEye[2]) : cam->view.lookat.eye;
     cXyz d(eye.x - m[0][3], eye.y - m[1][3], eye.z - m[2][3]);
     const f32 len = d.abs();
     if (len < 1.0f) return 1;

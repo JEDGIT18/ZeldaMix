@@ -440,7 +440,12 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     b->mpCLModelData->getJointNodePointer(ww::CL_JNT_LINK_ROOT_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
     b->mpCLModelData->getJointNodePointer(ww::CL_JNT_BODY_CHN_e)->setMtxCalc(b->m_pbCalc[L::PART_UPPER_e]);
     b->mpCLModelData->getJointNodePointer(ww::CL_JNT_WAIST_CHN_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
+    // his eyes/brows lifted toward the menu's camera (dMenu_Collect3D_c::calcViewMtx: eye at 0,0,-1000), not
+    // the world camera's, so they read over his fringe here too
+    static const float kMenuEye[3] = {0.0f, 0.0f, -1000.0f};
+    g_faceLiftEye = kMenuEye;
     b->mpCLModel->calc();
+    g_faceLiftEye = nullptr;
     b->mpKatsuraModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
     b->mpKatsuraModel->calc();
     b->mpYamuModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
