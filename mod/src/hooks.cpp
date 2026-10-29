@@ -68,6 +68,7 @@ ModResult install_hd_link_hooks(ModError* error);    // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);  // ww/ww_attention.cpp
 ModResult install_sumo_hooks(ModError* error);       // ww/tp_sumo.cpp
 ModResult install_magic_hooks(ModError* error);      // ww/tp_magic.cpp
+ModResult install_collect_hooks(ModError* error);    // ww/tp_collect.cpp (Switch Link button)
 
 bool dev_key_stick(float* x, float* y);  // devstick.cpp
 void dev_pad_script();  // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
@@ -504,6 +505,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_attention_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_sumo_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_magic_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_collect_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
 }
 

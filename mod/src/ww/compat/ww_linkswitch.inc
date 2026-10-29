@@ -24,6 +24,7 @@
 // Lab: ZM_DEV_LINKSWITCH=sec[,sec...]  asks for a swap at those game seconds after Link first runs (dev
 //      trigger; the menu button does the same request); pad script line "t=N switch" does the same
 //      ZM_DEV_LINKMODE=tp|ww            sets the save field once at the first frame (lab saves start as WW)
+//      ZM_DEV_LINKGREY=1                never allowed (the greyed button's look)
 namespace zm {
 
 bool ww_link_active();
@@ -31,6 +32,8 @@ bool ww_link_shown();
 
 namespace {
 bool g_lsPending = false;     // the Collection screen's Switch Link was picked (swap at menu close)
+fpc_ProcID g_lsPendingFor = fpcM_ERROR_PROCESS_ID_e;  // (the daAlink it was picked for: a file loaded since drops it)
+fpc_ProcID g_lsLink = fpcM_ERROR_PROCESS_ID_e;        // the daAlink of the last frame
 bool g_lsOk = false;          // last frame: the swap is allowed (the menu greys the button otherwise)
 const char* g_lsWhyNot = "";  // (dev: why not)
 int g_lsReleaseIn = 0;        // TP Link mode: frames until the WW body is released
@@ -123,17 +126,19 @@ bool link_switch_pending() { return g_lsPending; }
 void link_switch_set_pending(bool on) {
     if (on != g_lsPending) ::zm::dev("link switch: {} ({})", on ? "picked, swap at menu close" : "unpicked", link_tp_mode() ? "TP Link now" : "WW Link now");
     g_lsPending = on;
+    g_lsPendingFor = g_lsLink;
 }
 
 // dev (ZM_DEV_LINKSWITCH, pad script "switch"): as picking the button
 void link_switch_dev_request() {
     ::zm::dev("lab: link switch asked ({})", g_lsOk ? "allowed" : g_lsWhyNot);
-    if (g_lsOk) g_lsPending = true;
+    if (g_lsOk) link_switch_set_pending(true);
 }
 
 // Top of Link's execute (hooks.cpp), before the handoff reason: the picked swap, once the menu is closed (TP's
 // menus pause actors: Link's execute runs again only after it closes)
 void link_switch_frame(daAlink_c* a) {
+    g_lsLink = fopAcM_GetID(a);
     static int s_frames = 0;
     s_frames++;
     if (s_frames == 1) {
@@ -162,6 +167,10 @@ void link_switch_frame(daAlink_c* a) {
     if (link_tp_mode() && g_lsReleaseIn > 0 && --g_lsReleaseIn == 0 && g_body) ls_release_body();
     if (!g_lsPending) return;
     g_lsPending = false;
+    if (g_lsPendingFor != g_lsLink) {  // (picked, then a save file was loaded / the scene changed: not this Link's)
+        ::zm::dev("link switch: dropped (another Link since it was picked)");
+        return;
+    }
     if (!g_lsOk) {
         ::zm::dev("link switch: dropped ({})", g_lsWhyNot);
         return;
@@ -183,6 +192,8 @@ void link_switch_after(daAlink_c* a, const char* why) {
         ok = ww_link_active() && g_body != nullptr && ls_ww_on_ground(g_body, &whyNot);
         if (!ok && !*whyNot) whyNot = why ? why : "not run by WW";
     }
+    static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;  // lab: the button greyed (its look)
+    if (s_grey) ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
     if (link_tp_mode()) {  // dev: TP Link's boots / item while TP Link plays
         static int s_last = -1;
         const int st = int(a->checkEquipHeavyBoots() != 0) << 16 | int(a->mEquipItem);
