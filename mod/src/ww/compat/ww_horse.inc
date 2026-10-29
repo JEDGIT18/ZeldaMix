@@ -38,6 +38,7 @@ int g_zmHsSwordUp[2] = {0x126, 0};  // HORSESWORDUP=bck,frame: his upper body wh
 int g_zmHsShootDelay = 3;           // HORSESHOOTF=n: his release n frames into TP's ASHOOT (TP's arms let go there)
 int g_zmHsCamFoot = 0;            // HORSECAMFOOT=1: HORSECAM on Link on foot too (lab references)
 int g_zmHsAim = 1;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1, user pick)
+int g_zmHsArrowAim = 1;           // HORSEARROWAIM=0|1: (dev) TP's arrow from her first-person view on its own line (0) or to the view's point (1)
 f32 g_zmHsFreeze = 0.0f;           // HORSEFREEZE=f: (dev) TP's mount / get off / hit held at its frame f
 int g_zmHsFreezePhase = -1;        // HORSEFREEZE=f,phase: (dev) the hang held only in its phase (0 knocked, 1 climbing back)
 int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)
@@ -96,6 +97,7 @@ void zm_horse_dev_read() {
     bool cam = false, up = false, yaw = false, hip = false, dbg = false;
     g_zmHsCam[3] = 10.0f;
     g_zmHsAim = 1;
+    g_zmHsArrowAim = 1;
     g_zmHsCamFoot = 0;
     g_zmHsSwordUp[0] = 0x126;
     g_zmHsHangClimb = 0.35f;
@@ -136,6 +138,7 @@ void zm_horse_dev_read() {
         if (std::sscanf(line, "HORSELEAN=%f", &g_zmHsLean) == 1) continue;
         if (std::sscanf(line, "HORSEHEAD=%f", &g_zmHsHead) == 1) continue;
         if (std::sscanf(line, "HORSEAIM=%d", &g_zmHsAim) == 1) continue;
+        if (std::sscanf(line, "HORSEARROWAIM=%d", &g_zmHsArrowAim) == 1) continue;
         if (std::sscanf(line, "HORSECAMFOOT=%d", &g_zmHsCamFoot) == 1) continue;
         if (std::sscanf(line, "HORSESWORDUP=%x,%d", (unsigned*)&g_zmHsSwordUp[0], &g_zmHsSwordUp[1]) >= 1) continue;
         if (std::sscanf(line, "HORSESHOOTF=%d", &g_zmHsShootDelay) == 1) continue;
@@ -1223,6 +1226,16 @@ bool zm_horse_fp_hold() {
 // (that hold after the view ended: nothing of him drawn, not even his first-person arms and bow - they
 // were placed for the bow camera, which is gone)
 bool zm_horse_fp_hold_after() { return s_hsSubjectAgo >= 1 && zm_horse_fp_hold(); }
+// TP's arrow shot in his first-person bow view on her (HORSEAIM=1, WW's on-foot bow camera): true while that view
+// is on or just ended (TP lets the arrow go on the release frame). HORSEARROWAIM=0: TP's own aim line (dev)
+bool zm_horse_fp_shot() {
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    return g_zmHsAim == 1 && b != nullptr && a != NULL && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && a->checkHorseRide() &&
+           s_hsSubjectAgo <= 2;
+}
+int zm_horse_arrow_aim() { return g_zmHsArrowAim; }
+
 cXyz s_hsChnUp(0.0f, 1.0f, 0.0f);
 ::J3DJointCallBack s_hsChnPrev = nullptr;
 int zm_horse_chn_cb(::J3DJoint* node, int timing) {
