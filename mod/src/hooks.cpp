@@ -32,7 +32,8 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
 namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); bool zm_horse_pulled(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }
-namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
+namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
+namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -421,6 +422,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         if (aimFlip) pad = padKeep;
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
+        ww::zm_wolf_trace_tp(link);    // dev WOLFDBG=2 (ww_wolf.inc)
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
@@ -482,7 +484,9 @@ struct WolfTint {
         v = l->mProcVar3.field_0x300e;
         const s16 c = s16(std::clamp(v * 4, -1023, 1023));
         l->tevStr.TevColor.r = l->tevStr.TevColor.g = l->tevStr.TevColor.b = c;
-        if (std::abs(v) >= 40) {
+        // (darkening: hidden from -12 - TP's -15 already darkens the face a lot and his eye whites stayed bright on it;
+        // whitening: from +40)
+        if (v <= -12 || v >= 40) {
             J3DModelData* d = m->getModelData();
             for (u16 i = 0; i < d->getMaterialNum(); i++) {
                 const char* name = d->getMaterialName()->getName(i);

@@ -37,6 +37,8 @@ bool g_zmWolfShellOff = false;  // (hooks.cpp: TP's shell not drawn)
 // WOLFCROUCH=from,morf: R+Y from his R crouch: the pain crouch starts at its crouched frame 'from' (frames 0-5 stand
 // him up, arms raised: he bobbed up out of the crouch) with a longer blend from his crouch
 f32 g_zmWolfCrouch[2] = {6.0f, 5.0f};
+// WOLFLOAD=x,y,z: where his load is let go at the change, from his feet in his facing (x: TP's +x at facing 0)
+f32 g_zmWolfLoad[3] = {20.0f, -1.0f, 1.0f};
 
 namespace {
 struct ZmWolfSeg {
@@ -122,6 +124,7 @@ void zm_wolf_dev_read() {
         if (std::sscanf(line, "WOLFSHELL=%f,%f,%f,%f", &g_zmWolfShell[0], &g_zmWolfShell[1], &g_zmWolfShell[2], &g_zmWolfShell[3]) >= 1) continue;
         if (std::sscanf(line, "WOLFSHELLHIDE=%f,%f,%f", &g_zmWolfShellHide[0], &g_zmWolfShellHide[1], &g_zmWolfShellHide[2]) >= 1) continue;
         if (std::sscanf(line, "WOLFCROUCH=%f,%f", &g_zmWolfCrouch[0], &g_zmWolfCrouch[1]) >= 1) continue;
+        if (std::sscanf(line, "WOLFLOAD=%f,%f,%f", &g_zmWolfLoad[0], &g_zmWolfLoad[1], &g_zmWolfLoad[2]) >= 1) continue;
     }
     std::fclose(f);
     if (!to) {
@@ -315,7 +318,43 @@ void zm_wolf_mirror(::daAlink_c* a, daPy_lk_c* b) {
 }
 
 // TP's change started from his frame: his item away (TP: deleteEquipItem), TP takes over next frame
+// dev WOLFDBG=2: TP Link's place and the load he carried, every frame of TP's change and a second after (WW and
+// TP labs; hooks.cpp after TP's execute)
+fpc_ProcID s_wfLoad = fpcM_ERROR_PROCESS_ID_e;
+void zm_wolf_trace_tp(::daAlink_c* a) {
+    zm_wolf_dev_read();
+    if (s_wfDbg < 2) return;
+    static int s_after = 0;
+    const bool in = a->mProcID == ::daAlink_c::PROC_METAMORPHOSE;
+    if (a->mGrabItemAcKeep.getActor() != NULL) s_wfLoad = fopAcM_GetID(a->mGrabItemAcKeep.getActor());  // (TP frees it in its init)
+    if (in) {
+        s_after = 30;
+    } else if (s_after > 0) {
+        s_after--;
+    } else {
+        return;
+    }
+    fopAc_ac_c* load = s_wfLoad != fpcM_ERROR_PROCESS_ID_e ? (fopAc_ac_c*)::fopAcM_SearchByID(s_wfLoad) : NULL;
+    ::zm::dev("wolf: place TP ({:.0f}, {:.0f}, {:.0f}) proc {:#x} frame {:.0f} | load ({:.0f}, {:.0f}, {:.0f}) carry {}", a->current.pos.x,
+              a->current.pos.y, a->current.pos.z, int(a->mProcID), a->mUnderFrameCtrl[0].getFrame(), load ? load->current.pos.x : 0.0f,
+              load ? load->current.pos.y : 0.0f, load ? load->current.pos.z : 0.0f, load ? int(fopAcM_checkCarryNow(load) != 0) : -1);
+}
+
 void zm_wolf_started(daPy_lk_c* b, const char* why) {
+    if (fopAc_ac_c* load = b->mActorKeepGrab.getActor()) {
+        // TP lets go of what TP Link carries where TP Link's hands hold it (freeGrabItem: TP's carry is over his head,
+        // traced (3, 181, 1) from his feet, a little to his side); it falls on his spot and pushes him aside. His WW
+        // hands hold it straight over him: it fell onto him and pushed him forward (up onto a Sol pedestal). Let go
+        // of to his side at his hands' height (raising it to TP's 181 popped it up): 20 to the side - traced in the
+        // Palace (room 7 Sol, R+Y): it lands by his spot and pushes him where TP Link ends (5 off), on his level.
+        s_wfLoad = fopAcM_GetID(load);
+        const s16 y = b->shape_angle.y;
+        const f32 lx = g_zmWolfLoad[0], lz = g_zmWolfLoad[2];
+        load->current.pos.set(b->current.pos.x + lx * cM_scos(y) + lz * cM_ssin(y),
+                              g_zmWolfLoad[1] < 0.0f ? load->current.pos.y : b->current.pos.y + g_zmWolfLoad[1],  // (< 0: his hands' height)
+                              b->current.pos.z - lx * cM_ssin(y) + lz * cM_scos(y));
+        load->old.pos = load->current.pos;
+    }
     s_wf.fromCrouch = b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e || b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e;
     b->deleteEquipItem(FALSE);
     ::zm::dev("wolf: {} - TP's transformation starts (WW proc {:#x})", why, int(b->mCurProc));
