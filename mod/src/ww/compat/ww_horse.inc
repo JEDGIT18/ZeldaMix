@@ -1079,6 +1079,7 @@ void zm_horse_lab(::daAlink_c* a) {
             return nullptr;
         }, &now);
         fopAc_ac_c* hs = a->mRideAcKeep.getActor();
+        if (hs == nullptr) hs = ::dComIfGp_getHorseActor();
         static int s_pf = 0;
         if (hs != nullptr && (s_pf++ % 5) == 0)
             ::zm::dev("hpath TP proc {:#x} Link ({:.0f},{:.0f},{:.0f}) horse ({:.0f},{:.0f},{:.0f}) y {:#x} spd {:.1f}", int(a->mProcID), a->current.pos.x, a->current.pos.y,
@@ -1147,7 +1148,10 @@ void zm_horse_lab(::daAlink_c* a) {
             s_hProc = hk->m_procID;
             ::zm::dev("lab: horse proc {}", s_hProc);
         }
-        if (++s_n > 90 && (*s_put == '3' || *s_put == '4') && hk != nullptr && !a->checkHorseRide() && !zm_horse_proc(a->mProcID)) {
+        // (held only until he first gets on: after a get off she stays where he left her - user: she teleported back)
+        static bool s_ridden = false;
+        if (a->checkHorseRide() || zm_horse_proc(a->mProcID)) s_ridden = true;
+        if (++s_n > 90 && !s_ridden && (*s_put == '3' || *s_put == '4') && hk != nullptr) {
             hk->current.pos = hk->old.pos = s_p;
             hk->shape_angle.y = hk->current.angle.y = s_y;
             hk->speedF = 0.0f;
