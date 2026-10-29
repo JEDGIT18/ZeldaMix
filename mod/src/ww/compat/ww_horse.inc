@@ -32,6 +32,7 @@ f32 g_zmHsHead = 3.0f;            // HORSEHEAD=deg: his head tipped down
 f32 g_zmHsArmDrop = 28.0f;        // HORSEARMDROP=deg: his shoulders turned down (zm_horse_arm_cb)
 f32 g_zmHsArms = 0.5f;            // HORSEARMS=k: his arms' frame swing per frame of the pose's swing
 f32 g_zmHsBoomCam[2] = {0.0f, 0.0f};  // HORSEBOOMCAM=dist,height: lab camera beside the thrown boomerang
+int g_zmHsSwordUp[2] = {0, 0};     // HORSESWORDUP=bck,frame: his upper body while his sword is out between swings (0: the reins)
 int g_zmHsCamFoot = 0;            // HORSECAMFOOT=1: HORSECAM on Link on foot too (lab references)
 int g_zmHsAim = 1;                // HORSEAIM=0|1: TP's bow aim on her seen from TP's camera (0) or WW's on-foot bow camera (1, user pick)
 int g_zmHsDbg = 0;                // HORSEDBG=1: his and TP Link's hands in her frame, every 2 s (dev)
@@ -43,6 +44,7 @@ f32 s_hsPlay = 12.0f;  // (the pose's frame this frame)
 int g_zmHsSpur[3] = {0x133, 0, 1};               // HORSESPUR=bck,frame,play (user: WW walkpull played on his arms, a rein snap)
 int g_zmHsTilt = 1;                               // HORSETILT=0 her facing / 1 her saddle's tilt
 int s_hsLastCutProc = -1;
+bool s_hsSwordRest = false;  // (HORSESWORDUP pose on: his arms not dropped to the reins)
 bool s_hsLash = false;
 f32 g_zmHsYaw = 0.0f;
 int g_zmHsMount[3] = {0x3C, 0xFF, 39};  // (user: WW jump start over TP's hop, then the riding pose - at TP's frame 39,
@@ -78,6 +80,7 @@ void zm_horse_dev_read() {
     g_zmHsCam[3] = 10.0f;
     g_zmHsAim = 1;
     g_zmHsCamFoot = 0;
+    g_zmHsSwordUp[0] = 0;
     g_zmHsBoomCam[0] = 0.0f;
     while (std::fgets(line, sizeof(line), f)) {
         if (std::sscanf(line, "HORSEPOSE=%x,%d", (unsigned*)&g_zmHsPose[0], &g_zmHsPose[1]) >= 1) continue;
@@ -102,6 +105,7 @@ void zm_horse_dev_read() {
         if (std::sscanf(line, "HORSEHEAD=%f", &g_zmHsHead) == 1) continue;
         if (std::sscanf(line, "HORSEAIM=%d", &g_zmHsAim) == 1) continue;
         if (std::sscanf(line, "HORSECAMFOOT=%d", &g_zmHsCamFoot) == 1) continue;
+        if (std::sscanf(line, "HORSESWORDUP=%x,%d", (unsigned*)&g_zmHsSwordUp[0], &g_zmHsSwordUp[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEBOOMCAM=%f,%f", &g_zmHsBoomCam[0], &g_zmHsBoomCam[1]) >= 1) continue;
         if (std::sscanf(line, "HORSEDBG=%d", &g_zmHsDbg) == 1) {
             dbg = true;
@@ -630,10 +634,14 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         if (!s_hsLash) s_cutN++;
         s_hsLash = true;
         zm_horse_upper(b, g_zmHsSpur[0], f32(g_zmHsSpur[1]), g_zmHsSpur[2] > 0 ? 1.0f : 0.0f, s_cutN);
+    } else if (tpSword && g_zmHsSwordUp[0] > 0) {  // (lab: his pose with the sword out between swings)
+        s_hsLash = false;
+        zm_horse_upper(b, g_zmHsSwordUp[0], f32(g_zmHsSwordUp[1]));
     } else {
         s_hsLash = false;
         zm_horse_upper(b, g_zmHsUpper[0], std::max(0.0f, f32(g_zmHsUpper[1]) + (s_hsPlay - (g_zmHsPlay[0] - g_zmHsPlay[1])) * g_zmHsArms));
     }
+    s_hsSwordRest = tpSword && g_zmHsSwordUp[0] > 0;
     s_hsLastCutProc = tpProc;
     return true;
 }
@@ -837,8 +845,8 @@ void zm_horse_concat(daPy_lk_c* b) {
                                   a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
     if (on) zm_horse_arm_install(b);
     const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
-    s_hsJntOn[0] = on && !swordProc && !itemOut;
-    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut;
+    s_hsJntOn[0] = on && !swordProc && !itemOut && !s_hsSwordRest;
+    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
     // aiming his bow / boomerang on her (and his on-foot bow view): his upper body's root stood up along
