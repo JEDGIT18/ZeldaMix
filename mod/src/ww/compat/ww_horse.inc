@@ -1280,6 +1280,19 @@ void zm_horse_lab(::daAlink_c* a) {
             ::zm::dev("lab: {} random draws", std::atoi(s_rng));
         }
     }
+    // lab: ZM_DEV_HORSETARGET=dist - TP's clawshot target (Obj_HsTarget, stood upright facing her) dist ahead of her at
+    // her rider's height, 2 s after he got on (TP's clawshot rules on her)
+    if (static const char* s_tg = std::getenv("ZM_DEV_HORSETARGET"); s_tg != nullptr && horse != NULL) {
+        static int s_rideT = 0;
+        if (a->checkHorseRide() && ++s_rideT == 60) {
+            const f32 dist = f32(std::atof(s_tg));
+            const s16 y = horse->shape_angle.y;
+            cXyz pos(horse->current.pos.x + dist * cM_ssin(y), a->current.pos.y + 20.0f, horse->current.pos.z + dist * cM_scos(y));
+            csXyz ang(0x4000, s16(y + 0x8000), 0);
+            const ::fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &pos, fopAcM_GetRoomNo(a), &ang, nullptr, -1);
+            ::zm::dev("lab: clawshot target ahead of her (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+        }
+    }
     // lab: ZM_DEV_HORSEBOKO=1 - a hostile Bokoblin (TP E_OC, the lab's) 2 s after he got on, 500 ahead of her
     // and facing her, health kept up (TP: no "Get on" with an enemy about, so it comes after): hits on her
     if (static const bool s_boko = std::getenv("ZM_DEV_HORSEBOKO") != nullptr; s_boko && horse != NULL) {
