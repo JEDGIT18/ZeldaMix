@@ -97,7 +97,42 @@ bool zm_horse_pull_proc(int p) { return p >= ::daAlink_c::PROC_HOOKSHOT_FLY && p
 bool s_hsPull = false;      // TP's clawshot pull that started on her runs now
 bool s_hsOnHer = false;     // last frame: TP rode her or its pull ran (he drawn)
 bool zm_hs_pulled(::daAlink_c* a) { return s_hsPull && a != NULL && zm_horse_pull_proc(a->mProcID); }
+// R+A on her (user, 2026-10-30: WW's backflip off her rump, landing behind her facing her way). TP's own rule: R on her
+// crouches TP Link along her neck (checkHorseLieAnime), which shows "Dismount", and A then backflips him off her
+// (setHorseGetOff: procBackJumpInit - TP's ride cleared by its commonProcInit -> rideGetOff; procHorseTurn the same in
+// TP's turn). TP decides when (in the open, by a wall, sword out alike); his WW backflip (procBackJump_init: WW's arc
+// and landing) flies him from that frame on, his code running.
+bool s_hsFlip = false;      // TP's backflip off her started: his WW backflip next
+f32 s_hsFlipGround = 0.0f;  // the ground under TP Link as he starts it
+// his WW backflip from her saddle (zm_horse_pull_frame saw TP's backflip off her start: this one, TP's turn R+A, TP's
+// enemy-near get off)
+void zm_horse_flip_start(::daAlink_c* a) {
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    if (b == nullptr || s_tpLab) return;  // (lab: TP's own Link - TP's backflip, no WW body)
+    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) b->deleteEquipItem(FALSE);  // (TP keeps its sword drawn)
+    b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
+    b->mSightPacket.offDrawFlg();
+    b->shape_angle.x = b->shape_angle.z = b->current.angle.x = b->current.angle.z = 0;
+    if (fopAc_ac_c* h = ::dComIfGp_getHorseActor()) b->shape_angle.y = h->shape_angle.y;  // (facing her way)
+    b->current.angle.y = b->shape_angle.y;
+    b->old = b->current;
+    b->procBackJump_init();
+    // (WW drops into its fall 30 under the jump's start: from her saddle that is still in the air - the landing behind her)
+    b->m3688.y = s_hsFlipGround + b->m_HIO->mBackJump.m.field_0x1C + 1.0f;
+    a->offModeFlg(0x2000);  // (TP's back jump's 5 frames of it: TP's proc no longer runs)
+    ::zm::dev("horse: WW backflip off her from ({:.0f},{:.0f},{:.0f}) facing {:#x}", b->current.pos.x, b->current.pos.y, b->current.pos.z, int(u16(b->shape_angle.y)));
+}
+
 void zm_horse_pull_frame(::daAlink_c* a) {
+    if (s_hsOnHer && a->mProcID == ::daAlink_c::PROC_BACK_JUMP && !s_hsFlip) {
+        s_hsFlip = true;
+        cXyz p(a->current.pos.x, a->current.pos.y, a->current.pos.z);  // (the ground there)
+        a->mLinkGndChk.SetPos(&p);
+        s_hsFlipGround = ::dComIfG_Bgsp().GroundCross(&a->mLinkGndChk);
+    } else if (a->mProcID != ::daAlink_c::PROC_BACK_JUMP) {
+        s_hsFlip = false;
+    }
     const bool horse = a->checkHorseRide() || a->checkBoarRide() || zm_horse_proc(a->mProcID);
     if (zm_horse_pull_proc(a->mProcID)) {
         if (s_hsOnHer && !s_hsPull) ::zm::dev("horse: TP's clawshot pulls him off her (TP proc {:#x})", int(a->mProcID));
@@ -106,6 +141,10 @@ void zm_horse_pull_frame(::daAlink_c* a) {
         s_hsPull = false;
     }
     const bool on = horse || s_hsPull;
+    if (s_hsOnHer && !on && s_hsFlip) {
+        zm_horse_flip_start(a);
+        s_hsFlipGround = 0.0f;
+    }
     if (s_hsOnHer && !on) {
         // the hand-back to his own code: TP's items he held for TP on her put away (his WW bow / hookshot have no WW actor)
         if (daPy_lk_c* b = daPy_getPlayerLinkActorClass(); b != nullptr && (b->mEquipItem == dItemNo_HOOKSHOT_e || b->checkBowItem(b->mEquipItem)) &&
