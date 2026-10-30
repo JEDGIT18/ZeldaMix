@@ -6,6 +6,7 @@
 #include "hd/archive.hpp"
 #include "hd/bfres.hpp"
 #include "hd/gc_j3d.hpp"
+#include "hd/item_icons.hpp"
 #include "hd/j3d.hpp"
 #include "hd/skin.hpp"
 
@@ -23,7 +24,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 54;  // v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 55;  // v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 // WW demo animations converted from LkD00 / LkD01 (name prefixes; bump kConverterVersion when adding one):
 // "21_cl_" = the Master Sword pull (Demo21, Hyrule Castle basement), WW Link's pose at TP's Master Sword
@@ -984,6 +985,14 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 ew.str(e.what());
                 write_file((out / "always" / (std::string(jar) + "_failed.txt")).string(), ew.buf);
             }
+        }
+        // Wind Waker HD's item icons for the WW item ring (ww/tp_ring.cpp): icons/*.bti
+        try {
+            convert_item_icons(gameDir, out.string());
+        } catch (const std::exception& e) {
+            Writer ew;
+            ew.str(e.what());
+            write_file((out / "icons" / "failed.txt").string(), ew.buf);
         }
         // Textures HD moved out of the game code into ProgramTexture.szs (GameCube kept them in the DOL):
         // the hookshot's chain (tww d_a_hookshot.cpp l_chainS3TCTEX)

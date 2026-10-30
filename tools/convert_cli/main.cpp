@@ -7,6 +7,7 @@
 //   zm_convert skel <file.bfres> <model>             a model's bones (index, parent, matrices, bind TRS)
 //   zm_convert convert <wwhd-game-dir> <outdir>      run the full first-launch conversion
 //   zm_convert bflim <file.bflim> <out.png> [pitch]   decode a Wii U layout texture
+//   zm_convert icons <wwhd-game-dir> <outdir>        only the WW item ring icons (outdir/icons/*.bti)
 //   zm_convert matanims <file.bfres> [filter]        material (shader param / texture SRT) anims, sampled
 
 #include "hd/bflim.hpp"
@@ -14,6 +15,7 @@
 #include "hd/bfres.hpp"
 #include "hd/convert.hpp"
 #include "hd/gx2.hpp"
+#include "hd/item_icons.hpp"
 #include "hd/skin.hpp"
 
 #include <algorithm>
@@ -192,6 +194,7 @@ int main(int argc, char** argv) {
         if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
         if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
         if (c == "bflim" && (argc == 4 || argc == 5)) return cmd_bflim(argv[2], argv[3], argc == 5 ? uint32_t(std::atoi(argv[4])) : 0);
+        if (c == "icons" && argc == 4) return hd::convert_item_icons(argv[2], argv[3]), 0;
         if (c == "matanims" && (argc == 3 || argc == 4)) return cmd_matanims(argv[2], argc == 4 ? argv[3] : "");
         std::fprintf(stderr, "usage: see the comment at the top of main.cpp\n");
         return 2;

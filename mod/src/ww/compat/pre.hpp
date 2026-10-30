@@ -60,3 +60,4 @@
 #include "JSystem/JUtility/TColor.h"
 #include "SSystem/SComponent/c_node.h"
 #include "ww/compat/ww_jgeometry.hpp"
+#include "ww/zm_ww_ring.hpp"  // the WW item ring: its TP item numbers (sheets/items.json) and X / Y value

@@ -624,15 +624,23 @@ inline void dComIfGp_att_ChangeOwner() {}  // partner control switching (Medli/M
 // ---- item slots: the TP item in X/Y as WW Link's code sees it (sheets/items.json) ----
 #include "gen/sheet_items.gen.hpp"
 // Slots 0/1 are X/Y in both games; TP has no Z item slot. Only finished items (rows not "planned") map.
-inline u8 dComIfGp_getSelectItem(int btn) {
-    if (btn != 0 && btn != 1) return 0xFF;  // dItemNo_NONE
-    const u8 tpItem = ::dComIfGp_getSelectItem(btn);
+// The X/Y value is TP's, or the WW item ring's (ww/tp_ring.cpp, zm_ww_ring.hpp: a WW-only item on X/Y has its
+// TP number 0xD8.., the bow combined with a WW magic arrow kTpBowFire/Ice/Light); a combined arrow whose row
+// is still planned fires the bow's normal arrows.
+inline u8 zm_ww_item_of_tp(int tpItem) {
     for (const auto* row : zm::sheets::kItemsAll) {
         if (row->tp_item_enum != ::dItemNo_NONE_e && row->tp_item_enum == tpItem && row->status[0] != 'p') {
             return u8(row->ww_item_enum);
         }
     }
     return 0xFF;
+}
+inline u8 dComIfGp_getSelectItem(int btn) {
+    if (btn != 0 && btn != 1) return 0xFF;  // dItemNo_NONE
+    const u8 tpItem = ::zm::ww_ring_select(btn);
+    const u8 ww = zm_ww_item_of_tp(tpItem);
+    if (ww == 0xFF && tpItem >= ::zm::kTpBowFire && tpItem <= ::zm::kTpBowLight) return zm_ww_item_of_tp(::dItemNo_BOW_e);
+    return ww;
 }
 
 // ---- equipment: TP's equipped sword/shield -> WW Link's own (sheets/equipment.json) ----

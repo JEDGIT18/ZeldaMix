@@ -8,10 +8,10 @@ namespace {
 // BFLIM format byte -> GX2 surface format (only what the HUD textures use so far)
 uint32_t gx2_format_of(uint8_t f) {
     switch (f) {
-    case 9: return GX2_FMT_RGBA8;
-    case 12: return GX2_FMT_BC1;
-    case 13: return GX2_FMT_BC2;
-    case 14: return GX2_FMT_BC3;
+    case 9: case 20: return GX2_FMT_RGBA8;  // 20 = RGBA8 sRGB (item icons): same bytes, kept as stored
+    case 12: case 21: return GX2_FMT_BC1;
+    case 13: case 22: return GX2_FMT_BC2;
+    case 14: case 23: return GX2_FMT_BC3;
     case 15: case 16: return GX2_FMT_BC4;
     case 17: return GX2_FMT_BC5;
     default: throw FormatError("BFLIM: unsupported format " + std::to_string(f));

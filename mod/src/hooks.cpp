@@ -61,6 +61,7 @@ ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_wolf_hooks(ModError* error);       // ww/tp_wolf.cpp
+ModResult install_ring_hooks(ModError* error);       // ww/tp_ring.cpp: the WW item ring
 void ww_wolf_frame(daAlink_c* a);                    // ww/tp_wolf.cpp: after each of Link's frames
 void ww_lift_frame(daAlink_c* a);                    // ww/tp_lift.cpp: his grab moments as TP Link's flags
 void dev_carry_spawn(daAlink_c* link);               // ww/tp_lift.cpp (lab: ZM_DEV_CARRY)
@@ -597,6 +598,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_magic_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_collect_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_wolf_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_ring_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
 }
 
