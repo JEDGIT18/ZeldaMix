@@ -178,6 +178,7 @@ BOOL daPy_lk_c::procZmPuppet() {
         !zm_puppet_whistle(this, s_tp.proc, s_puppetAnm) &&  // TP's call grass and hawk (ww_whistle.inc)
         !zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
         !zm_puppet_handoff(this, s_tp.proc, s_puppetAnm) &&  // TP's item show / shop drink (ww_cs_handoff.inc)
+        !zm_puppet_grab(this, s_tp.proc, s_puppetAnm) &&  // TP's event puts his load down (ww_grab.inc)
         !zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this) &&
         !zm_puppet_monkey(this, s_tp.proc, s_puppetAnm) &&  // (ww_sw_monkey.inc)
         !zm_puppet_cut_down(this, s_tp.proc, s_puppetAnm)) {  // Ganondorf's end (ww_swordskill.inc)

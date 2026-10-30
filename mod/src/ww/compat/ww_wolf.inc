@@ -37,8 +37,9 @@ bool g_zmWolfShellOff = false;  // (hooks.cpp: TP's shell not drawn)
 // WOLFCROUCH=from,morf: R+Y from his R crouch: the pain crouch starts at its crouched frame 'from' (frames 0-5 stand
 // him up, arms raised: he bobbed up out of the crouch) with a longer blend from his crouch
 f32 g_zmWolfCrouch[2] = {6.0f, 5.0f};
-// WOLFLOAD=x,y,z: where his load is let go at the change, from his feet in his facing (x: TP's +x at facing 0)
-f32 g_zmWolfLoad[3] = {20.0f, -1.0f, 1.0f};
+// WOLFLOAD=x,y,z: where his load is let go at the change, from his feet in his facing (x: TP's +x at facing 0; y < 0:
+// his hands' height). Default: TP Link's hold point (LIFT critic r1, one rule for every load: TP lets go there)
+f32 g_zmWolfLoad[3] = {3.0f, 181.0f, 1.0f};
 
 namespace {
 struct ZmWolfSeg {
@@ -333,10 +334,10 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
 void zm_wolf_started(daPy_lk_c* b, const char* why) {
     if (fopAc_ac_c* load = b->mActorKeepGrab.getActor()) {
         // TP lets go of what TP Link carries where TP Link's hands hold it (freeGrabItem: TP's carry is over his head,
-        // traced (3, 181, 1) from his feet, a little to his side); it falls on his spot and pushes him aside. His WW
-        // hands hold it straight over him: it fell onto him and pushed him forward (up onto a Sol pedestal). Let go
-        // of to his side at his hands' height (raising it to TP's 181 popped it up): 20 to the side - traced in the
-        // Palace (room 7 Sol, R+Y): it lands by his spot and pushes him where TP Link ends (5 off), on his level.
+        // traced (3, 181, 1) from his feet; Faron small pot (1, 180, 1)); it falls on his spot and pushes him aside.
+        // Let go of there too (LIFT critic r1: let go 20 to his side at his WW hands' height, a small pot stayed
+        // tilted against the wolf and he came back standing inside it). Traced TP vs WW: Palace Sol lands 3 from TP's,
+        // he ends 15 from TP Link (on his level); Faron pot lands 9 from TP's, 67 from him (TP: 65), same tilt.
         s_wfLoad = fopAcM_GetID(load);
         const s16 y = b->shape_angle.y;
         const f32 lx = g_zmWolfLoad[0], lz = g_zmWolfLoad[2];
