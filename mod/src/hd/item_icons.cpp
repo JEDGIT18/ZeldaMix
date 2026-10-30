@@ -20,6 +20,8 @@
 #include <cstring>
 #include <filesystem>
 #include <map>
+#include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -254,22 +256,165 @@ Bytes find_pack(const std::string& gameDir) {
     throw FormatError("no permanent_2d pack in " + dir.string());
 }
 
+// an image cropped to what it draws (1 px kept around it): WWHD's icons have a wide empty margin, so fitted
+// into TP's 48 x 48 they came out smaller than TP's own icons (critic r1)
+Img crop(const Img& img) {
+    int x0 = img.w, y0 = img.h, x1 = -1, y1 = -1;
+    for (int y = 0; y < img.h; y++)
+        for (int x = 0; x < img.w; x++)
+            if (img.at(x, y)[3] > 0.05f) x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
+    if (x1 < x0) return img;
+    const int w = x1 - x0 + 3, h = y1 - y0 + 3;
+    return resample(img, float(x0 - 1), float(y0 - 1), float(w), float(h), w, h);
+}
+
 Img bflim_from(const Bytes& pack, const std::string& szs, const std::string& inner) {
-    return from_rgba(bflim_decode(sarc_get(sarc_get(pack, szs), inner)));
+    return crop(from_rgba(bflim_decode(sarc_get(sarc_get(pack, szs), inner))));
+}
+
+// WWHD's arrow tiles (Arrow_00) are the arrowhead on a translucent lavender tile with a light frame; on the ring
+// the arrow sits alone like the other icons (user pick 2026-10-30): the tile (alpha < 240) goes, and opaque
+// pixels are faded by how much of the tile's lavender they hold (blue above red and green), then the arrow is
+// cropped to its own bounds.
+Img arrow_from(const Bytes& pack, const std::string& inner) {
+    BflimImage b = bflim_decode(sarc_get(sarc_get(pack, "Arrow_00.szs"), inner));
+    for (size_t p = 0; p + 3 < b.rgba.size(); p += 4) {
+        const int r = b.rgba[p], g = b.rgba[p + 1], bl = b.rgba[p + 2], a = b.rgba[p + 3];
+        if (a < 240) {
+            b.rgba[p + 3] = 0;
+            continue;
+        }
+        const float t = std::clamp((bl - std::max(r, g) - 12) / 25.0f, 0.0f, 1.0f);
+        b.rgba[p + 3] = uint8_t(a * (1.0f - t));
+    }
+    return crop(from_rgba(b));
+}
+
+// ---- WWHD's own item text (message*.msbt, UTF-16 + control tags): the item-get message's descriptive
+// sentences, without the "You got..." line and any sentence that shows a button (tag group 3) or talks about
+// the GamePad / Items screen, rewrapped for TP's info window, in TP's single-byte (Latin-1) font encoding ----
+struct Msbt {
+    Bytes d;
+    bool be = true;
+    std::map<std::string, uint32_t> labels;
+    size_t txt = 0;
+    uint32_t count = 0;
+    uint32_t u32(size_t o) const {
+        return be ? (uint32_t(d[o]) << 24 | uint32_t(d[o + 1]) << 16 | uint32_t(d[o + 2]) << 8 | d[o + 3])
+                  : (uint32_t(d[o + 3]) << 24 | uint32_t(d[o + 2]) << 16 | uint32_t(d[o + 1]) << 8 | d[o]);
+    }
+    uint16_t u16(size_t o) const { return be ? uint16_t(d[o] << 8 | d[o + 1]) : uint16_t(d[o + 1] << 8 | d[o]); }
+    explicit Msbt(Bytes b) : d(std::move(b)) {
+        if (d.size() < 0x20 || std::memcmp(d.data(), "MsgStdBn", 8) != 0) throw FormatError("msbt: bad header");
+        be = d[8] == 0xFE;
+        const int n = u16(0x0E);
+        size_t off = 0x20;
+        for (int i = 0; i < n && off + 0x10 <= d.size(); i++) {
+            const uint32_t sz = u32(off + 4);
+            const size_t body = off + 0x10;
+            if (std::memcmp(&d[off], "LBL1", 4) == 0) {
+                const uint32_t slots = u32(body);
+                for (uint32_t k = 0; k < slots; k++) {
+                    const uint32_t nl = u32(body + 4 + 8 * k), lo = u32(body + 8 + 8 * k);
+                    size_t p = body + lo;
+                    for (uint32_t m = 0; m < nl; m++) {
+                        const int len = d[p];
+                        labels[std::string(reinterpret_cast<const char*>(&d[p + 1]), len)] = u32(p + 1 + len);
+                        p += 5 + len;
+                    }
+                }
+            } else if (std::memcmp(&d[off], "TXT2", 4) == 0) {
+                txt = body;
+                count = u32(body);
+            }
+            off = (body + sz + 15) & ~size_t(15);
+        }
+    }
+    // the message as text: a button tag (group 3) -> 1, other control tags dropped
+    std::u16string get(const std::string& label) const {
+        auto it = labels.find(label);
+        if (it == labels.end() || txt == 0 || it->second >= count) return {};
+        size_t p = txt + u32(txt + 4 + 4 * it->second);
+        std::u16string out;
+        while (p + 1 < d.size()) {
+            const uint16_t c = u16(p);
+            if (c == 0) break;
+            if (c == 0x0E) {
+                const uint16_t grp = u16(p + 2), len = u16(p + 6);
+                if (grp == 3) out.push_back(char16_t(1));
+                p += 8 + len;
+                continue;
+            }
+            if (c == 0x0F) {
+                p += 6;
+                continue;
+            }
+            out.push_back(char16_t(c));
+            p += 2;
+        }
+        return out;
+    }
+};
+
+std::string clean_text(const std::u16string& m) {
+    std::string s;  // one line
+    for (char16_t c : m) {
+        if (c == u'\n') c = u' ';
+        if (c == 0x2019 || c == 0x2018) c = u'\'';
+        if (c == 0x201C || c == 0x201D) c = u'"';
+        if (c == 0x2026) {
+            s += "...";
+            continue;
+        }
+        if (c < 0x100) s += char(uint8_t(c));  // (1 = a button; Latin-1 = TP's Western font)
+    }
+    std::vector<std::string> keep;  // sentences
+    size_t st = 0;
+    for (size_t i = 0; i <= s.size(); i++) {
+        const bool end = i == s.size() || ((s[i] == '.' || s[i] == '!' || s[i] == '?') && (i + 1 == s.size() || s[i + 1] == ' '));
+        if (!end) continue;
+        std::string sent = s.substr(st, i - st + (i < s.size() ? 1 : 0));
+        st = i + 1;
+        while (!sent.empty() && sent.front() == ' ') sent.erase(sent.begin());
+        for (size_t k; (k = sent.find("  ")) != std::string::npos;) sent.replace(k, 2, " ");
+        if (sent.size() < 3) continue;
+        bool drop = sent.find(char(1)) != std::string::npos;
+        for (const char* bad : {"You got", "You received", "GamePad", "Items screen", "Touch", "Do it now", "Set it to"})
+            drop = drop || sent.find(bad) != std::string::npos;
+        if (!drop) keep.push_back(sent);
+    }
+    std::string out, line;  // wrapped at 34 characters (TP's item explanations)
+    for (const std::string& sent : keep) {
+        size_t a = 0;
+        while (a < sent.size()) {
+            size_t b = sent.find(' ', a);
+            if (b == std::string::npos) b = sent.size();
+            const std::string w = sent.substr(a, b - a);
+            if (!line.empty() && line.size() + 1 + w.size() > 34) {
+                out += line + "\n";
+                line.clear();
+            }
+            if (!w.empty()) line += (line.empty() ? "" : " ") + w;
+            a = b + 1;
+        }
+    }
+    if (!line.empty()) out += line;
+    return out;
 }
 
 }  // namespace
 
 const ItemIcon kItemIcons[] = {
-    // name (icons/<name>.bti), archive, texture (the WW item ring's item order: ww/zm_ww_ring.hpp)
-    {"ww_deku_leaf", "BtnItemIcon_00.szs", "timg/Icon128_22^l.bflim"},
-    {"ww_skull_hammer", "BtnItemIcon_00.szs", "timg/Icon128_20^l.bflim"},
-    {"ww_fire_arrow", "Arrow_00.szs", "timg/FireArrow_00^l.bflim"},
-    {"ww_ice_arrow", "Arrow_00.szs", "timg/IceArrow_00^l.bflim"},
-    {"ww_light_arrow", "Arrow_00.szs", "timg/LightArrow_00^l.bflim"},
-    {"ww_telescope", "BtnItemIcon_00.szs", "timg/Icon128_10^l.bflim"},
-    {"ww_grappling_hook", "BtnItemIcon_00.szs", "timg/Icon128_11^l.bflim"},
-    {"ww_heros_charm", "BtnItemIcon_00.szs", "timg/Icon128_28^l.bflim"},
+    // name (icons/<name>.bti), archive, texture (the WW item ring's item order: ww/zm_ww_ring.hpp), and the
+    // text: the item-get message (message.msbt) or, for Fire / Ice Arrows, message4 12005
+    {"ww_deku_leaf", "BtnItemIcon_00.szs", "timg/Icon128_22^l.bflim", 1, "00153"},
+    {"ww_skull_hammer", "BtnItemIcon_00.szs", "timg/Icon128_20^l.bflim", 1, "00152"},
+    {"ww_fire_arrow", "Arrow_00.szs", "timg/FireArrow_00^l.bflim", 4, "12005"},
+    {"ww_ice_arrow", "Arrow_00.szs", "timg/IceArrow_00^l.bflim", 4, "12005"},
+    {"ww_light_arrow", "Arrow_00.szs", "timg/LightArrow_00^l.bflim", 1, "00155"},
+    {"ww_telescope", "BtnItemIcon_00.szs", "timg/Icon128_10^l.bflim", 1, "00133"},
+    {"ww_grappling_hook", "BtnItemIcon_00.szs", "timg/Icon128_11^l.bflim", 1, "00138"},
+    {"ww_heros_charm", "BtnItemIcon_00.szs", "timg/Icon128_28^l.bflim", 1, "00168"},
 };
 const int kItemIconCount = int(sizeof(kItemIcons) / sizeof(kItemIcons[0]));
 
@@ -278,16 +423,31 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
     const fs::path out = fs::path(outDir) / "icons";
     constexpr int kSize = 48;
     for (const ItemIcon& ic : kItemIcons) {
-        write_file((out / (std::string(ic.name) + ".bti")).string(), write_ci8(fit(bflim_from(pack, ic.szs, ic.tex), kSize)));
+        const bool arrow = std::strcmp(ic.szs, "Arrow_00.szs") == 0;
+        const Img src = arrow ? arrow_from(pack, ic.tex) : bflim_from(pack, ic.szs, ic.tex);
+        write_file((out / (std::string(ic.name) + ".bti")).string(), write_ci8(fit(src, kSize)));
     }
-    // the Hero's Bow (Icon128_18) with a magic arrow's tile in its lower right corner: the bow combined with
-    // that arrow on X / Y (TP's Bomb Arrows show the bow with the bomb the same way)
-    const Img bow = fit(bflim_from(pack, "BtnItemIcon_00.szs", "timg/Icon128_18^l.bflim"), kSize);
+    // the info window's text (ww/tp_ring.cpp writes its own short lines when a file is missing)
+    try {
+        const Msbt m1(sarc_get(sarc_get(pack, "message_msbt.szs"), "message.msbt"));
+        const Msbt m4(sarc_get(sarc_get(pack, "message4_msbt.szs"), "message4.msbt"));
+        for (const ItemIcon& ic : kItemIcons) {
+            const std::string t = clean_text((ic.msgFile == 4 ? m4 : m1).get(ic.msg));
+            if (t.empty()) continue;
+            write_file((out / (std::string(ic.name) + ".txt")).string(), Bytes(t.begin(), t.end()));
+        }
+    } catch (const std::exception&) {
+    }
+    // the bow combined with a magic arrow on X / Y: TP's own bow icon with the arrow as a second layer, as TP draws
+    // its Bomb Arrows (bow + bomb, user pick 2026-10-30): a 48 x 48 layer, the arrow in its lower middle
+    // (clear of the X / Y letter at the left and the arrow count at the lower right)
     for (const char* a : {"fire", "ice", "light"}) {
         std::string tex = std::string("timg/") + char(std::toupper(a[0])) + (a + 1) + "Arrow_00^l.bflim";
-        Img base = bow;
-        over(base, fit(bflim_from(pack, "Arrow_00.szs", tex), 26), kSize - 26, kSize - 26);
-        write_file((out / ("ww_bow_" + std::string(a) + ".bti")).string(), write_ci8(base));
+        Img layer;
+        layer.w = layer.h = kSize;
+        layer.px.assign(size_t(kSize) * kSize * 4, 0.0f);
+        over(layer, fit(arrow_from(pack, tex), 24), 14, 20);
+        write_file((out / ("ww_bow_" + std::string(a) + ".bti")).string(), write_ci8(layer));
     }
 }
 

@@ -5,8 +5,8 @@
 // ring between TP's items and the WW items: the ring fades out as TP's own closing does (isClose, origin 0xFF:
 // no slide), is rebuilt in place for the other page (TP's own constructor, so TP's art, rotation, L + stick
 // direct select, X / Y set, R combine and the item names all work unchanged) and fades in (isOpen). The ring
-// always opens on TP's page. With no WW item owned (or while TP Link plays: Switch Link) Z does nothing and
-// the hint is hidden.
+// reopens on the last page used (user pick 2026-10-30). With no WW item owned (or while TP Link plays: Switch
+// Link) it opens on TP's page, Z does nothing and the hint is hidden.
 //
 // How the WW page reaches TP's ring code: TP builds the ring from the save's line-up (dSv_player_item_c::
 // getLineUpItem) and reads each slot's item (getItem). While the WW page is up, the line-up lists the owned WW
@@ -16,8 +16,9 @@
 // the button). Ownership = TP's own "item got" bit of that number (dComIfGs_onItemFirstBit), single bits.
 //
 // Look: TP's ring, with Wind Waker HD's own icons (hd/item_icons.cpp: 48x48 CI8 converted from the dump into
-// icons/*.bti) put where TP reads its icons (dMeter2Info_readItemTexture: ring, X / Y HUD, explanations), and
-// the item names (TP's message ids 0x165 + item would be other text).
+// icons/*.bti; the arrows without WWHD's tile, user pick) put where TP reads its icons (dMeter2Info_readItemTexture:
+// ring, X / Y HUD, explanations), the item names (TP's message ids 0x165 + item would be other text) and, on A,
+// TP's info window with WW's own item text (icons/*.txt from WWHD's messages).
 //
 // Magic arrows: R on Fire / Ice / Light Arrows combines it with the bow on X / Y exactly as TP combines bombs
 // (setMixItem: select = the arrow's slot, mix = the bow's slot 4; R on the combined arrow again splits it).
@@ -42,6 +43,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_item_data.h"
 #include "d/d_menu_item_explain.h"
+#include "d/d_msg_string.h"
 #include "d/d_menu_ring.h"
 #include "d/d_menu_window.h"
 #include "d/d_meter2.h"
@@ -69,10 +71,11 @@ DEFINE_HOOK(&dMenu_Ring_c::setNameString, RingName);
 DEFINE_HOOK(&dMenu_Ring_c::setItem, RingSetItem);
 DEFINE_HOOK(&dMenu_Ring_c::setMixItem, RingMix);
 DEFINE_HOOK(&dMenu_Ring_c::isMixItemOn, RingMixOn);
-DEFINE_HOOK(&dMenu_Ring_c::openExplain, RingExplain);
+DEFINE_HOOK(&dMenu_ItemExplain_c::draw, ExplainDraw);
 DEFINE_HOOK(&dMenu_Ring_c::_draw, RingDraw);
 DEFINE_HOOK(dMeter2Info_readItemTexture, ReadItemTex);
 DEFINE_HOOK(dMeter2Info_setItemColor, SetItemColor);
+DEFINE_HOOK(dComIfGp_getSelectItem, GetSelectItem);
 DEFINE_HOOK(&dMeter2_c::moveButtonXY, MeterMoveXY);
 DEFINE_HOOK(&dMeter2Draw_c::drawButtonXY, MeterDrawXY);
 DEFINE_HOOK_SYMBOL("daAlink_c::checkNewItemChange", int(daAlink_c*, u8), AlinkNewItem);
@@ -100,6 +103,7 @@ const RingItemInfo kInfo[kRingCount] = {
 const char* const kBowIcon[3] = {"ww_bow_fire", "ww_bow_ice", "ww_bow_light"};
 
 int g_page = 0;  // 0 TP's items, 1 the WW items (while a ring is up)
+int g_lastPage = 0;  // the page shown when the ring last closed: the ring reopens on it (user pick 2026-10-30)
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
 int g_lastArrow[2] = {-2, -2};
 
@@ -207,6 +211,7 @@ void rebuild(dMenu_Ring_c* r, int page) {
     CSTControl* cstick = r->mpCStick;
     r->~dMenu_Ring_c();
     g_page = page;
+    g_lastPage = page;
     new (r) dMenu_Ring_c(heap, stick, cstick, 0xFF);
     r->_create();
     ::zm::dev("ring: page {} ({} items)", page == 1 ? "WW" : "TP", int(r->mItemsTotal));
@@ -238,7 +243,9 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
 }
 
 void on_ring_create(ModContext*, void* args, void*, void*) {
-    g_page = 0;
+    // reopens on the last page used; TP's page when no WW item is owned or TP Link plays (Switch Link)
+    if (!can_show_ww()) g_lastPage = 0;
+    g_page = g_lastPage;
     g_flip = 0;
     RingCreate::g_orig(mods::arg<dMw_c*>(args, 0), mods::arg<u8>(args, 1));
 }
@@ -290,12 +297,20 @@ void on_mix_on(ModContext*, void* args, void* retval, void*) {
     if (retval) *static_cast<bool*>(retval) = on;
 }
 
+int hovered_ring_item(dMenu_Ring_c* r);
+
 // TP's setItem (X / Y pressed on the hovered item), reading what X and Y hold from the save rather than from
 // the ring's slots: TP's ring always held the X / Y items, a page doesn't (a TP item on X while the WW page is
 // up: TP's code read "X empty" and cleared X when Y was set). setActiveCursor saves pending choices
 // (setSelectItemForce) right before it calls this, so the save is what TP's slots would say.
 void on_set_item(ModContext*, void* args, void*, void*) {
     dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
+    // Fire / Ice / Light Arrows go on the bow only (R combine, user pick 2026-10-30): X / Y on them = TP's "can't"
+    if (const int hri = hovered_ring_item(r); hri >= 0 && is_arrow_item(hri)) {
+        Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, NULL, 0, 0, 1.0f, 1.0f, -1.0f, -1.0f, 0);
+        ::zm::dev("ring: {} can't go on X / Y alone (combine with the bow: R)", kInfo[hri].name);
+        return;
+    }
     u8 uVar1 = dComIfGs_getSelectItemIndex(0);
     u8 uVar2 = dComIfGs_getSelectItemIndex(1);
     const u8 uVar3 = r->field_0x6ac != kNone ? r->mItemSlots[r->field_0x6ac] : kNone;
@@ -393,13 +408,54 @@ void on_mix(ModContext*, void* args, void*, void*) {
     }
 }
 
-// A on a WW item: no explanation window (TP's "can't" sound)
-void on_explain(ModContext*, void* args, void* retval, void*) {
-    dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
-    const u8 item = mods::arg<u8>(args, 1);
-    u8 res = 0;
-    if (ring_item_of_number(item) < 0) res = RingExplain::g_orig(r, item);
-    if (retval) *static_cast<u8*>(retval) = res;
+// A (Info) on a WW item: TP's info window (TP's openExplain runs as for any item) with the item's name and WW's
+// own text (user pick 2026-10-30): WWHD's item-get message, cleaned by the converter (icons/<icon>.txt, from the
+// player's dump), or a short line of ours when that file is missing. TP fetches its two messages in the window's
+// draw when the message id changes; for a WW item the texts are written there instead (its icon draws layer
+// glyphs are reset: none in ours).
+const char* const kDesc[kRingCount] = {
+    "A leaf from the Great Deku Tree.\nSwing it to blow a gust of wind,\nor open it in midair to float.",
+    "A mighty hammer that can break\nthings and pound obstacles into\nthe ground.",
+    "Arrows imbued with fire.",
+    "Arrows imbued with ice.",
+    "Arrows of sacred light.",
+    "Look through it to see far away.",
+    "Latch on to things and swing\nacross gaps.",
+    "A trinket that shows the life\nforce of your foes.",
+};
+const std::string& desc_text(int ri) {
+    static std::string s_text[kRingCount];
+    static bool s_read[kRingCount] = {};
+    if (!s_read[ri]) {
+        s_read[ri] = true;
+        if (std::FILE* f = std::fopen((hd_cache_dir() + "/icons/" + kInfo[ri].icon + ".txt").c_str(), "rb")) {
+            char buf[1024];
+            const size_t n = std::fread(buf, 1, sizeof(buf) - 1, f);
+            std::fclose(f);
+            s_text[ri].assign(buf, n);
+        }
+        if (s_text[ri].empty()) s_text[ri] = kDesc[ri];
+    }
+    return s_text[ri];
+}
+
+HookAction on_explain_draw(ModContext*, void* args, void*, void*) {
+    dMenu_ItemExplain_c* e = mods::arg<dMenu_ItemExplain_c*>(args, 0);
+    const int ri = ring_item_of_number(e->field_0xe1);
+    if (ri < 0 || e->mStatus == 0 || e->field_0xc8 == e->field_0xd0) return HOOK_CONTINUE;
+    e->field_0xd0 = e->field_0xc8;  // (TP: fetch the messages when this differs)
+    for (int i = 0; i < 4; i++) {
+        if (e->mpNameText[i]) copy_text(static_cast<J2DTextBox*>(e->mpNameText[i]->getPanePtr())->getStringPtr(), kInfo[ri].name);
+    }
+    if (e->mpInfoText) {
+        J2DTextBox* tb = static_cast<J2DTextBox*>(e->mpInfoText->getPanePtr());
+        e->mpInfoString->resetStringLocal(tb);
+        const std::string& t = desc_text(ri);
+        copy_text(tb->getStringPtr(), t.c_str());  // (TP's own buffer)
+        if (tb->getStringAllocByte() < t.size() + 1) ::zm::dev("ring: info text cut ({} of {} bytes)", int(tb->getStringAllocByte()), int(t.size()));
+    }
+    ::zm::dev("ring: info for {}", kInfo[ri].name);
+    return HOOK_CONTINUE;
 }
 
 // ---- the flip hint, drawn with the ring ----
@@ -496,7 +552,7 @@ void draw_row(J2DScreen* sc, J2DGrafContext* g, f32 dx, f32 dy, const char* text
 }
 
 void draw_hint(dMenu_Ring_c* r) {
-    if (g_flip != 0 || (g_page == 0 && !can_show_ww())) return;
+    if (g_page == 0 && !can_show_ww()) return;  // (drawn through a flip too: it fades with the ring's panes)
     read_hint_tune();
     J2DScreen* sc = r->mpScreen;
     J2DPane* pill = sc->search(MULTI_CHAR('y_btn_n'));
@@ -506,6 +562,13 @@ void draw_hint(dMenu_Ring_c* r) {
     std::vector<PaneKeep> keep;
     hide_pane(keep, sc->search(MULTI_CHAR('ybtn_t')));  // its "Y"
     move_pane(keep, pill, g_hint.pillX, g_hint.pillY);
+    pill->show();  // (TP hides the X / Y pills for the wolf)
+    for (u64 t : {MULTI_CHAR('ybtn_b'), MULTI_CHAR('ybtn'), MULTI_CHAR('y_btn_l')}) {
+        if (J2DPane* c = sc->search(t)) {
+            keep.push_back({c, c->getTranslateX(), c->getTranslateY(), c->isVisible()});
+            c->show();
+        }
+    }
     pill->draw(0.0f, 0.0f, g, false, true);
     restore(keep);
     draw_row(sc, g, g_hint.zX, g_hint.zY, "Z");
@@ -540,7 +603,23 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
     J2DPicture* pic1 = mods::arg<J2DPicture*>(args, 2);
     const char* name = icon_name_of(item);
     int n;
-    if (name != nullptr && buf1 != nullptr && !icon(name).empty()) {
+    if (name != nullptr && item >= kTpBowFire && item <= kTpBowLight) {
+        // TP's bow (its own layers), then the arrow layer in the next buffer, as TP's Bomb Arrows add the bomb
+        n = ReadItemTex::g_orig(u8(dItemNo_BOW_e), buf1, pic1, mods::arg<void*>(args, 3), mods::arg<J2DPicture*>(args, 4),
+                                mods::arg<void*>(args, 5), mods::arg<J2DPicture*>(args, 6), mods::arg<void*>(args, 7),
+                                mods::arg<J2DPicture*>(args, 8), mods::arg<int>(args, 9));
+        void* bufs[4] = {buf1, mods::arg<void*>(args, 3), mods::arg<void*>(args, 5), mods::arg<void*>(args, 7)};
+        J2DPicture* pics[4] = {pic1, mods::arg<J2DPicture*>(args, 4), mods::arg<J2DPicture*>(args, 6), mods::arg<J2DPicture*>(args, 8)};
+        const std::vector<u8>& d = icon(name);
+        if (n >= 1 && n < 4 && bufs[n] != nullptr && !d.empty()) {
+            std::memcpy(bufs[n], d.data(), d.size());
+            if (pics[n] != nullptr) {
+                pics[n]->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 255, 255, 255));
+                pics[n]->changeTexture(static_cast<ResTIMG*>(bufs[n]), 0);
+            }
+            n++;
+        }
+    } else if (name != nullptr && buf1 != nullptr && !icon(name).empty()) {
         const std::vector<u8>& d = icon(name);
         std::memcpy(buf1, d.data(), d.size());
         if (pic1 != nullptr) {
@@ -561,6 +640,13 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
 void on_item_color(ModContext*, void* args, void*, void*) {
     const u8 item = mods::arg<u8>(args, 0);
     J2DPicture* p1 = mods::arg<J2DPicture*>(args, 1);
+    if (item >= kTpBowFire && item <= kTpBowLight) {  // TP's bow colours, the arrow layer as it is
+        SetItemColor::g_orig(u8(dItemNo_BOW_e), p1, nullptr, nullptr, nullptr);
+        for (int k = 2; k <= 4; k++)
+            if (J2DPicture* p = mods::arg<J2DPicture*>(args, k))
+                p->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 255, 255, 255));
+        return;
+    }
     if (icon_name_of(item) != nullptr) {
         if (p1) p1->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 255, 255, 255));
         return;
@@ -591,9 +677,19 @@ void on_meter_draw_xy(ModContext*, void* args, void*, void*) {
     if (no < 0 || no > 1 || item != dItemNo_BOW_e) return;
     const int a = ww_ring_arrow(no);
     if (a < 0) return;
-    ResTIMG* buf = d->mpItemXYTex[no][d->field_0x76c[no]][0];
-    dMeter2Info_readItemTexture(u8(kTpBowFire + (a - kRingFireArrow)), buf, static_cast<J2DPicture*>(d->mpItemXY[no]->getPanePtr()),
-                                NULL, NULL, NULL, NULL, NULL, NULL, -1);
+    const int cur = d->field_0x76c[no];
+    const int n = dMeter2Info_readItemTexture(u8(kTpBowFire + (a - kRingFireArrow)), d->mpItemXYTex[no][cur][0],
+                                              static_cast<J2DPicture*>(d->mpItemXY[no]->getPanePtr()), d->mpItemXYTex[no][cur][1],
+                                              d->mpItemXYPane[no], NULL, NULL, NULL, NULL, -1);
+    if (n > 1) d->mpItemXYPane[no]->show();  // (TP: its second layer shows when the icon has one)
+}
+
+// ---- TP Link mode (Switch Link): X / Y holding a WW item read as empty - TP's HUD shows nothing there and TP
+// Link can't use it (critic r1: his HUD showed the Telescope); the save keeps it for WW Link ----
+void on_get_select_item(ModContext*, void*, void* retval, void*) {
+    if (retval == nullptr || !link_tp_mode()) return;
+    u8& r = *static_cast<u8*>(retval);
+    if (icon_name_of(r) != nullptr) r = kNone;
 }
 
 // ---- TP Link with a WW item on X / Y: nothing (TP has no use for it) ----
@@ -650,7 +746,7 @@ bool ww_ring_any_owned() {
         if (ww_item_owned(i)) return true;
     return false;
 }
-int ww_ring_arrow(int btn) { return btn == 0 || btn == 1 ? combo_arrow(btn) : -1; }
+int ww_ring_arrow(int btn) { return (btn == 0 || btn == 1) && !link_tp_mode() ? combo_arrow(btn) : -1; }
 u8 ww_ring_select(int btn) {
     const int a = ww_ring_arrow(btn);
     if (a >= 0) return u8(kTpBowFire + (a - kRingFireArrow));
@@ -669,13 +765,14 @@ ModResult install_ring_hooks(ModError* error) {
         {"dMenu_Ring_c::setItem", mods::hook::replace<RingSetItem>(on_set_item)},
         {"dMenu_Ring_c::setMixItem", mods::hook::replace<RingMix>(on_mix)},
         {"dMenu_Ring_c::isMixItemOn", mods::hook::replace<RingMixOn>(on_mix_on)},
-        {"dMenu_Ring_c::openExplain", mods::hook::replace<RingExplain>(on_explain)},
+        {"dMenu_ItemExplain_c::draw", mods::hook::add_pre<ExplainDraw>(on_explain_draw)},
         {"dMenu_Ring_c::_draw", mods::hook::replace<RingDraw>(on_ring_draw)},
         {"dMeter2Info_readItemTexture", mods::hook::replace<ReadItemTex>(on_read_tex)},
         {"dMeter2Info_setItemColor", mods::hook::replace<SetItemColor>(on_item_color)},
         {"dMeter2_c::moveButtonXY", mods::hook::add_pre<MeterMoveXY>(on_meter_move_xy)},
         {"dMeter2Draw_c::drawButtonXY", mods::hook::add_post<MeterDrawXY>(on_meter_draw_xy)},
         {"daAlink_c::checkNewItemChange", mods::hook::add_pre<AlinkNewItem>(on_alink_new_item)},
+        {"dComIfGp_getSelectItem", mods::hook::add_post<GetSelectItem>(on_get_select_item)},
     };
     for (auto& r : res) {
         if (r.r != MOD_OK) ::zm::dev("ring: could not hook {} ({})", r.name, int(r.r));

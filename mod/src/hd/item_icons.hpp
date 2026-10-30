@@ -9,12 +9,14 @@ struct ItemIcon {
     const char* name;  // written as icons/<name>.bti (48x48 CI8)
     const char* szs;   // archive in permanent_2d_<lang>.pack
     const char* tex;   // its timg/*.bflim
+    int msgFile;       // 1 message.msbt, 4 message4.msbt (permanent_2d pack)
+    const char* msg;   // the message label whose text goes to icons/<name>.txt (the ring's info window)
 };
 extern const ItemIcon kItemIcons[];
 extern const int kItemIconCount;
 
 // Writes icons/<name>.bti for every kItemIcons entry plus icons/ww_bow_<fire|ice|light>.bti (the bow combined
-// with that arrow). Throws FormatError when the dump has no 2D pack.
+// with that arrow), and icons/<name>.txt (WWHD item text, cleaned). Throws FormatError when the dump has no 2D pack.
 void convert_item_icons(const std::string& gameDir, const std::string& outDir);
 
 }  // namespace hd
