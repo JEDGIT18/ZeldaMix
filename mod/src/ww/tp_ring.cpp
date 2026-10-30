@@ -28,6 +28,7 @@
 //
 // Lab: ZM_DEV_WWITEMS=all | comma list of deku_leaf,skull_hammer,fire_arrow,ice_arrow,light_arrow,telescope,
 //      grappling_hook,heros_charm   gives those items (their bits) once the game runs
+//      ZM_DEV_WWITEMS_X / _Y=name   and puts that one on X / Y
 //      ZM_DEV_RINGPANES=1   dumps the ring screens' panes to dev.log when the ring opens
 #include <cstdio>
 #include <cstdlib>
@@ -60,6 +61,7 @@
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_ext.h"
+#include "ww/zm_magic.hpp"
 #include "ww/zm_ww_ring.hpp"
 
 DEFINE_HOOK(&dSv_player_item_c::getItem, RingGetItem);
@@ -103,7 +105,15 @@ const RingItemInfo kInfo[kRingCount] = {
 const char* const kBowIcon[3] = {"ww_bow_fire", "ww_bow_ice", "ww_bow_light"};
 
 int g_page = 0;  // 0 TP's items, 1 the WW items (while a ring is up)
-int g_lastPage = 0;  // the page shown when the ring last closed: the ring reopens on it (user pick 2026-10-30)
+// the page the ring reopens on (user picks 2026-10-30: last page used, kept across save and reload): one bit of the
+// save's dSv_player_status_a_c::unk29 (0x1D), which TP zeroes on a new game and never reads; bit 0 is Switch
+// Link's (ww_linkswitch.inc), bit 1 is this
+u8& page_save_byte() { return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29; }
+int last_page() { return (page_save_byte() >> 1) & 1; }
+void set_last_page(int page) {
+    if (page) page_save_byte() |= 2;
+    else page_save_byte() &= u8(~2);
+}
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
 int g_lastArrow[2] = {-2, -2};
 
@@ -211,7 +221,7 @@ void rebuild(dMenu_Ring_c* r, int page) {
     CSTControl* cstick = r->mpCStick;
     r->~dMenu_Ring_c();
     g_page = page;
-    g_lastPage = page;
+    set_last_page(page);
     new (r) dMenu_Ring_c(heap, stick, cstick, 0xFF);
     r->_create();
     ::zm::dev("ring: page {} ({} items)", page == 1 ? "WW" : "TP", int(r->mItemsTotal));
@@ -244,8 +254,7 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
 
 void on_ring_create(ModContext*, void* args, void*, void*) {
     // reopens on the last page used; TP's page when no WW item is owned or TP Link plays (Switch Link)
-    if (!can_show_ww()) g_lastPage = 0;
-    g_page = g_lastPage;
+    g_page = can_show_ww() ? last_page() : 0;  // (the bit stays: WW Link gets his page back)
     g_flip = 0;
     RingCreate::g_orig(mods::arg<dMw_c*>(args, 0), mods::arg<u8>(args, 1));
 }
@@ -719,6 +728,17 @@ void lab_items() {
         }
     }
     ::zm::dev("lab: WW items {}", got);
+    // ZM_DEV_WWITEMS_X / _Y=name: that item on X / Y (item tests without the ring)
+    for (int b = 0; b < 2; b++) {
+        const char* v = std::getenv(b == 0 ? "ZM_DEV_WWITEMS_X" : "ZM_DEV_WWITEMS_Y");
+        for (int i = 0; v != nullptr && i < kRingCount; i++) {
+            if (std::strcmp(v, kInfo[i].id) != 0 || !ww_item_owned(i)) continue;
+            dComIfGs_setMixItemIndex(b, kNone);
+            dComIfGs_setSelectItemIndex(b, u8(kRingSlot0 + i));
+            dComIfGp_setSelectItem(b);
+            ::zm::dev("lab: {} on {}", kInfo[i].name, b == 0 ? "X" : "Y");
+        }
+    }
 }
 
 }  // namespace
@@ -730,6 +750,8 @@ bool ww_item_owned(int item) {
 void ww_item_grant(int item) {
     if (item < 0 || item >= kRingCount) return;
     dComIfGs_onItemFirstBit(u8(kTpRingItem0 + item));
+    // WW's item_func_deku_leaf: the Deku Leaf brings the magic meter (16) if he has none yet
+    if (item == kRingDekuLeaf && !magic_granted()) magic_grant();
 }
 void ww_item_take(int item) {
     if (item < 0 || item >= kRingCount) return;

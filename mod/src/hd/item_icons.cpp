@@ -278,6 +278,9 @@ Img bflim_from(const Bytes& pack, const std::string& szs, const std::string& inn
 // cropped to its own bounds.
 Img arrow_from(const Bytes& pack, const std::string& inner) {
     BflimImage b = bflim_decode(sarc_get(sarc_get(pack, "Arrow_00.szs"), inner));
+    // WWHD's Fire Arrow head is dark grey (its flames are an effect): on TP's bow it read as nothing, so its grey
+    // parts take a fire ramp by their brightness, dark red to orange (user pick 2026-10-30); the gold tail stays
+    const bool fire = inner.find("FireArrow") != std::string::npos;
     for (size_t p = 0; p + 3 < b.rgba.size(); p += 4) {
         const int r = b.rgba[p], g = b.rgba[p + 1], bl = b.rgba[p + 2], a = b.rgba[p + 3];
         if (a < 240) {
@@ -286,6 +289,14 @@ Img arrow_from(const Bytes& pack, const std::string& inner) {
         }
         const float t = std::clamp((bl - std::max(r, g) - 12) / 25.0f, 0.0f, 1.0f);
         b.rgba[p + 3] = uint8_t(a * (1.0f - t));
+        const int mx = std::max(r, std::max(g, bl)), mn = std::min(r, std::min(g, bl));
+        if (fire && mx - mn < 40) {  // grey (the head and its outline), not the gold tail
+            const float l = mx / 255.0f;
+            const float k = std::clamp((l - 0.08f) / 0.75f, 0.0f, 1.0f);  // keep the black outline dark
+            b.rgba[p] = uint8_t(std::min(255.0f, 110.0f + k * 145.0f));
+            b.rgba[p + 1] = uint8_t(std::min(255.0f, 15.0f + k * k * 140.0f));
+            b.rgba[p + 2] = uint8_t(std::min(255.0f, 5.0f + k * k * 50.0f));
+        }
     }
     return crop(from_rgba(b));
 }
