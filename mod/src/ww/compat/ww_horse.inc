@@ -103,6 +103,7 @@ bool zm_hs_pulled(::daAlink_c* a) { return s_hsPull && a != NULL && zm_horse_pul
 // TP's turn). TP decides when (in the open, by a wall, sword out alike); his WW backflip (procBackJump_init: WW's arc
 // and landing) flies him from that frame on, his code running.
 bool s_hsFlip = false;      // TP's backflip off her started: his WW backflip next
+bool s_hsFlipFly = false;   // his WW backflip off her flies (zm_horse_no_collision)
 f32 s_hsFlipGround = 0.0f;  // the ground under TP Link as he starts it
 // his WW backflip from her saddle (zm_horse_pull_frame saw TP's backflip off her start: this one, TP's turn R+A, TP's
 // enemy-near get off)
@@ -116,15 +117,60 @@ void zm_horse_flip_start(::daAlink_c* a) {
     b->shape_angle.x = b->shape_angle.z = b->current.angle.x = b->current.angle.z = 0;
     if (fopAc_ac_c* h = ::dComIfGp_getHorseActor()) b->shape_angle.y = h->shape_angle.y;  // (facing her way)
     b->current.angle.y = b->shape_angle.y;
+    // from TP Link's place (her centre line, TP's backflip's start): his seated place is his hips' glue, ~80 to her side
+    // of it - his backflip landed that far off her line (user: not directly behind her)
+    b->current.pos = a->current.pos;
     b->old = b->current;
+    b->mStts.ClrCcMove();  // (her push on his body cylinder from the frame before: ~70 to her side in his first frame)
     b->procBackJump_init();
+    s_hsFlipFly = true;
     // (WW drops into its fall 30 under the jump's start: from her saddle that is still in the air - the landing behind her)
     b->m3688.y = s_hsFlipGround + b->m_HIO->mBackJump.m.field_0x1C + 1.0f;
     a->offModeFlg(0x2000);  // (TP's back jump's 5 frames of it: TP's proc no longer runs)
     ::zm::dev("horse: WW backflip off her from ({:.0f},{:.0f},{:.0f}) facing {:#x}", b->current.pos.x, b->current.pos.y, b->current.pos.z, int(u16(b->shape_angle.y)));
 }
 
+// (dev: where the backflip off her lands - TP Link's and his - in her frame: x her left, z ahead; yaw from hers)
+void zm_horse_flip_log(::daAlink_c* a) {
+    static int s_tpProc = -1, s_wwProc = -1;
+    static cXyz s_hPos;
+    static s16 s_hYaw = 0;
+    static bool s_watch = false;
+    fopAc_ac_c* h = ::dComIfGp_getHorseActor();
+    if (h == NULL) return;
+    if (a->mProcID == ::daAlink_c::PROC_BACK_JUMP && s_tpProc != ::daAlink_c::PROC_BACK_JUMP && s_hsOnHer) {
+        s_watch = true;
+        s_hPos = h->current.pos;
+        s_hYaw = h->shape_angle.y;
+        ::zm::dev("flipland start: her ({:.0f},{:.0f},{:.0f}) yaw {:#x} spd {:.1f} | TP ({:.0f},{:.0f},{:.0f})", s_hPos.x, s_hPos.y, s_hPos.z, int(u16(s_hYaw)), h->speedF,
+                  a->current.pos.x, a->current.pos.y, a->current.pos.z);
+    }
+    auto local = [&](const cXyz& p) {
+        const cXyz d = p - s_hPos;
+        return cXyz(d.x * cM_scos(s_hYaw) - d.z * cM_ssin(s_hYaw), d.y, d.x * cM_ssin(s_hYaw) + d.z * cM_scos(s_hYaw));
+    };
+    if (s_watch && a->mProcID != s_tpProc && (a->mProcID == ::daAlink_c::PROC_BACK_JUMP_LAND || a->mProcID == ::daAlink_c::PROC_LAND)) {
+        const cXyz l = local(a->current.pos);
+        ::zm::dev("flipland TP: side {:.0f} back {:.0f} (ahead {:.0f}) yaw off {:#x}", l.x, -l.z, l.z, int(u16(s16(a->shape_angle.y - s_hYaw))));
+    }
+    s_tpProc = a->mProcID;
+    if (daPy_lk_c* b = daPy_getPlayerLinkActorClass(); b != nullptr && s_watch && g_zmHsDbg == 8) {
+        const cXyz l = local(b->current.pos);
+        ::zm::dev("flipfly WW proc {} side {:.1f} back {:.1f} y {:.1f} | speed ({:.1f},{:.1f},{:.1f}) spF {:.1f} ang {:#x} m34C2 {} ccmove ({:.1f},{:.1f})", int(b->mCurProc), l.x, -l.z, b->current.pos.y,
+                  b->speed.x, b->speed.y, b->speed.z, b->speedF, int(u16(b->current.angle.y)), int(b->m34C2), b->mStts.GetCCMoveP()->x, b->mStts.GetCCMoveP()->z);
+    }
+    if (daPy_lk_c* b = daPy_getPlayerLinkActorClass(); b != nullptr && s_watch) {
+        if (b->mCurProc != s_wwProc && (b->mCurProc == daPy_lk_c::daPyProc_BACK_JUMP_LAND_e || b->mCurProc == daPy_lk_c::daPyProc_LAND_e)) {
+            const cXyz l = local(b->current.pos);
+            ::zm::dev("flipland WW: side {:.0f} back {:.0f} (ahead {:.0f}) yaw off {:#x}", l.x, -l.z, l.z, int(u16(s16(b->shape_angle.y - s_hYaw))));
+            s_watch = false;
+        }
+        s_wwProc = b->mCurProc;
+    }
+}
+
 void zm_horse_pull_frame(::daAlink_c* a) {
+    zm_horse_flip_log(a);
     if (s_hsOnHer && a->mProcID == ::daAlink_c::PROC_BACK_JUMP && !s_hsFlip) {
         s_hsFlip = true;
         cXyz p(a->current.pos.x, a->current.pos.y, a->current.pos.z);  // (the ground there)
@@ -1271,7 +1317,10 @@ bool zm_horse_shield_back(daPy_lk_c* b) {
 // hits and pushes - his WW body cylinder (at his drawn place) took the enemies' swings at other moments
 bool zm_horse_no_collision(daPy_lk_c* b) {
     // (and the puppet frame TP leaves her in: TP's knock off her - its damage is TP's)
-    return zm_horse_shield_back(b) || (b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && s_hsLastProc != -1);
+    // (and his backflip off her: TP's back jump off her has no push from her (TP Link's riding colliders); his WW body
+    // cylinder, starting inside hers, was shoved ~80 to her side through the flight - user: not directly behind her)
+    if (s_hsFlipFly && b->mCurProc != daPy_lk_c::daPyProc_BACK_JUMP_e) s_hsFlipFly = false;
+    return zm_horse_shield_back(b) || (b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e && s_hsLastProc != -1) || s_hsFlipFly;
 }
 
 // TP's arrows / boomerang flying from her (TP Link on Epona, he drawn): drawn as his WW ones
