@@ -387,9 +387,15 @@ bool zm_puppet_grab(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             puppetAnm = kPut;
             ::zm::dev("event: WW Link puts his load down (TP's put)");
         }
+        // his whole body from the put (WW's grab wait standing: upper ratio 0) - with the carry upper body on top his
+        // arms stayed over his head and the load fell from there (critic r2)
+        b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 0.0f);
         return true;
     }
-    if (tpProc == ::daAlink_c::PROC_GRAB_STAND) return puppetAnm == kPut || puppetAnm == kThrow;  // (his put / throw ends)
+    if (tpProc == ::daAlink_c::PROC_GRAB_STAND) {  // (his put / throw ends)
+        if (puppetAnm == kPut) b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 0.0f);
+        return puppetAnm == kPut || puppetAnm == kThrow;
+    }
     if (tpProc == ::daAlink_c::PROC_GRAB_THROW) {
         if (puppetAnm != kThrow) {
             b->setSingleMoveAnime(daPy_lk_c::ANM_GRABTHROW, b->m_HIO->mGrab.m.field_0x58, b->m_HIO->mGrab.m.field_0x5C,
