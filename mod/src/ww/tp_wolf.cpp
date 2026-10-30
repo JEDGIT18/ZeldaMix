@@ -41,7 +41,8 @@ void on_quick_transform(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
-// Dusklight's Quick Transform setting (R+Y) is on (ww_wolf.inc: his carry R acts on its release then)
+// Dusklight's Quick Transform setting (R+Y) is on (was for his carry R; since TP's carry controls R does nothing
+// while he carries - ww_grab.inc zm_carry_next_action - kept for lab checks)
 bool ww_quick_transform_on() {
     using Fn = dusk::UserSettings& (*)();
     static Fn s_fn = (Fn)DuskGetSettings::resolved_target();

@@ -255,16 +255,6 @@ bool zm_wolf_tp_voice(u32 tpVoice) {
     return true;
 }
 
-// WW's carry put-down / throw on R (checkNextActionGrab, port rule "carry R on release"). TP Link's R does nothing
-// while he carries, so Dusklight's Quick Transform (R held, then Y) changes him with the load in hand (it drops beside
-// him); WW's R put it down at once (user 2026-10-29: match TP). With the Quick Transform setting on, his R acts on its
-// release instead (an R pressed while carrying, let go); off: on the press as WW.
-bool s_carryRArmed = false;  // R pressed while he carries (zm_wolf_after_ww)
-BOOL zm_carry_r_trigger(daPy_lk_c* b) {
-    if (!::zm::ww_quick_transform_on()) return b->spActionTrigger();
-    return s_carryRArmed && !b->spActionButton();
-}
-
 // TP's "mode flag 4" procs (wait, move, Z-target moves, turns, landings, item aims, grab wait - d_a_alink.cpp's
 // proc table) as WW's; and his R crouch / crouch guard: R is half of the R+Y combo, TP Link's R guard plays in
 // his wait / move procs
@@ -392,13 +382,6 @@ void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
 // magnet boots). TP clears end-reset flags at its execute's end, which doesn't run for him.
 void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
     zm_wolf_dev_read();  // (lab tuning lines: read while he plays too)
-    // his carry R: armed by a press while he carries, spent on its release (zm_carry_r_trigger)
-    const bool carrying = b->mCurProc == daPy_lk_c::daPyProc_GRAB_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_GRAB_HEAVY_WAIT_e;
-    if (!carrying || !b->spActionButton()) {
-        s_carryRArmed = false;
-    } else if (b->spActionTrigger()) {
-        s_carryRArmed = true;
-    }
     // TP Link's R guard plays in his wait / move procs, whose orderTalk lights Midna's Z (orderZTalk); his R is WW's
     // crouch, which orders no talk: TP's Z rules there too (Quick Transform wants the Z button lit, as TP's)
     // Likewise carrying (TP procGrabWait calls orderTalk(1): Z calls Midna, TP's talk event puts the load down first -

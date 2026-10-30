@@ -67,6 +67,9 @@ bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor);  // ww_grab.inc: TP Lin
 BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask);  // ww_grab.inc: TP's carry classes as WW's status bits
 bool zm_grab_no_glove(fopAc_ac_c* actor);  // ww_grab.inc: TP Link lifts heavy loads without gloves
 BOOL zm_grab_special_heavy(daPy_lk_c* link);  // ww_grab.inc: TP's heavy load in WW's heavy carry pose
+BOOL zm_carry_next_action(daPy_lk_c* link);  // ww_grab.inc: TP's carry controls (Place / Throw)
+void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held);  // ww_grab.inc: TP's throw values
+f32 zm_carry_speed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);  // ww_bomb.inc: his bomb is TP's
 int zm_bomb_num(int btn);   // ww_bomb.inc
 void zm_bomb_use(int btn);  // ww_bomb.inc
@@ -76,7 +79,6 @@ bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chai
 bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
 bool zm_trade_talk(daPy_lk_c* link);  // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
 bool zm_goroncatch_check(daPy_lk_c* link);  // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
-BOOL zm_carry_r_trigger(daPy_lk_c* link);  // ww_wolf.inc: his carry R on its release with Quick Transform on
 bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows

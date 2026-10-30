@@ -15,6 +15,8 @@ fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld);     // what TP Link holds for
 void tp_grab_mirror(fopAc_ac_c* wwHeld);               // TP Link's grab holds what he holds
 bool tp_grab_handover(fopAc_ac_c* wwHeld);             // TP Link keeps it through a handoff
 bool tp_force_put_pos(cXyz* pos);                      // a ball switch's pedestal to put its ball on
+bool tp_carry_slow(fopAc_ac_c* actor);                 // TP carries it slowly (checkGrabSlowMoveActor)
+bool tp_bomb_player_made(fopAc_ac_c* actor);           // one of Link's own TP bombs
 }  // namespace zm
 namespace ww {
 
@@ -162,6 +164,93 @@ bool zm_grab_no_glove(fopAc_ac_c* actor) { return actor != NULL; }
 // big pig - GRABWAITB), but walking at TP's speed (not WW's heavy state: checkHeavyStateOn keeps WW's own)
 BOOL zm_grab_special_heavy(daPy_lk_c* link) {
     return link->checkGrabSpecialHeavyState() || zm_grab_stts(link->mActorKeepGrab.getActor(), 0x10000);
+}
+
+// TP's slow carry (daAlink_c::setNormalSpeedF: checkGrabSlowMoveActor - HEAVY, big pots, barrels): his walk
+// is capped at TP's indoor speed (TP's mMaxSpeed * mIndoorSpeedFactor, world units per frame: TP Link's pace -
+// a share of his own top speed was slower than TP Link's, 229 vs 409 in the same second)
+f32 zm_carry_speed(daPy_lk_c* link, f32 speed) {
+    fopAc_ac_c* held = link->mActorKeepGrab.getActor();
+    if (held == NULL) return speed;
+    const bool slow = ::zm::tp_carry_slow(held);
+    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    if (!slow || tp == NULL) return speed;
+    const f32 cap = tp->mpHIO->mMove.m.mMaxSpeed * tp->mpHIO->mBasic.m.mIndoorSpeedFactor;
+    return speed > cap ? cap : speed;
+}
+
+// TP's carry controls (daAlink_c::checkNextActionGrab; user 2026-10-29): A = "Place" standing still,
+// "Throw" moving (stick past getGrabThrowRate) or Z-targeting; things that can't be thrown are placed; A
+// opens a door for a load that may go through (Sols); R does nothing (Dusklight's R+Y changes him with the
+// load in hand, ww_wolf.inc; Z calls Midna: zm_midna_ztalk). Replaces WW's (A throw, R put down).
+BOOL zm_carry_next_action(daPy_lk_c* link) {
+    fopAc_ac_c* held = link->mActorKeepGrab.getActor();
+    if (held == NULL) return FALSE;
+    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    ::dComIfGp_setRStatus(::BUTTON_STATUS_NONE, 0);
+    u8 st;
+    if (link->mpAttnActorLockOn == NULL && link->mpAttnEntryA != NULL && link->mpAttnEntryA->mType == fopAc_Attn_TYPE_DOOR_e &&
+        fopAcM_CheckStatus(held, fopAcStts_UNK2000000_e)) {
+        st = ::BUTTON_STATUS_OPEN;
+    } else {
+        f32 rate = 0.6f;  // TP getGrabThrowRate (heavy state: * mHeavySpeedMultiplier)
+        if (link->checkHeavyStateOn() && tp != NULL) rate *= tp->mHeavySpeedMultiplier;
+        const bool noThrow = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;  // TP checkGrabNotThrow
+        st = ((!link->checkAttentionLock() && link->mStickDistance <= rate) || noThrow) ? u8(::BUTTON_STATUS_PLACE)
+                                                                                         : u8(::BUTTON_STATUS_THROW);
+    }
+    ::dComIfGp_setDoStatus(st, 0);
+    if (link->doTrigger() && st == ::BUTTON_STATUS_OPEN) {
+        fopAcM_orderDoorEvent(link, link->mpAttnActorA);
+        return TRUE;
+    }
+    // TP: a bomb of his own also goes with its item button
+    const bool bombBtn = ::zm::tp_bomb_player_made(held) && link->checkSetItemTrigger(dItemNo_BOMB_BAG_e, FALSE);
+    if (link->doTrigger() || bombBtn) {
+        if (st == ::BUTTON_STATUS_PLACE) return link->procGrabPut_init();
+        if (st == ::BUTTON_STATUS_THROW) return link->procGrabThrow_init(0);
+    }
+    return FALSE;
+}
+
+// TP's throw (daAlink_c::setGrabItemThrow) at his release frame (WW's procGrabThrow, port rule): TP's throw
+// speeds (its bomb HIO), the load set off 90 ahead and 15 up, pitched at a Z target (getBodyAngleXAtnActor:
+// from his body, 40 below the target's eyes, within +-0x2000) - TP's carry objects fly by their own throw
+// speeds and that pitch (daObjCarry_c mode_proc_carry); a one-hand (SIDE) load turns to the Z target. TP Link's
+// GRAB_THROW reset flag (zm_grab_after mirrors the others).
+void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
+    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    if (held == NULL || tp == NULL) return;
+    held->current.angle.y = link->shape_angle.y;
+    held->speedF = tp->mpHIO->mItem.mBomb.m.mThrowSpeedH;
+    held->speed.y = tp->mpHIO->mItem.mBomb.m.mThrowSpeedV;
+    fopAc_ac_c* target = link->mpAttnActorLockOn;
+    s16 pitch = 0;
+    if (target != NULL) {
+        MtxP root = link->mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e);
+        cXyz d(target->eyePos.x - root[0][3], target->eyePos.y - root[1][3] - 40.0f, target->eyePos.z - root[2][3]);
+        if (d.abs() >= 1.0f) pitch = cLib_minMaxLimit<s16>(d.atan2sY_XZ(), -0x2000, 0x2000);
+    }
+    held->current.angle.x = pitch;
+    // TP sets it off without a wall check: TP Link keeps further from walls (his body is wider), WW Link's load set
+    // off from against a wall went through it and fell out of the world (a skull at Arbiter's Grounds) - the set-off
+    // stops short of a wall between his body and that place (TP's load then breaks on the wall, as TP's did)
+    const cXyz from(link->current.pos.x, held->current.pos.y, link->current.pos.z);
+    cXyz to(held->current.pos.x + 90.0f * cM_ssin(link->shape_angle.y), held->current.pos.y + 15.0f,
+            held->current.pos.z + 90.0f * cM_scos(link->shape_angle.y));
+    if (::fopAcM_lc_c::lineCheck(&from, &to, held)) {
+        const cXyz cross = ::fopAcM_lc_c::getCross();
+        to.set(cross.x - 30.0f * cM_ssin(link->shape_angle.y), to.y, cross.z - 30.0f * cM_scos(link->shape_angle.y));
+        ::zm::dev("grab: TP throw set-off stopped at a wall ({:.0f}, {:.0f}, {:.0f})", cross.x, cross.y, cross.z);
+    }
+    held->current.pos = to;
+    if (target != NULL && ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_SIDE)) {
+        cXyz d = target->eyePos - held->current.pos;
+        held->current.angle.y = held->shape_angle.y = d.atan2sX_Z();
+    }
+    tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_THROW);
+    ::zm::dev("grab: TP throw of {} (speed {:.1f}/{:.1f}, pitch {:#x}{})", int(fopAcM_GetName(held)), held->speedF, held->speed.y,
+              int(u16(pitch)), target != NULL ? ", Z target" : "");
 }
 
 // TP's objects read TP Link's grab reset flags the frame they happen (Obj_Carry shows its model - its shadow -

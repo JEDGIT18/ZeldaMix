@@ -535,6 +535,16 @@ RULES = [
     # ... TP's heavy loads in WW's heavy carry pose (GRABWAITB), without WW's heavy state (checkHeavyStateOn)
     (r"(?<!BOOL )(?<!daPy_lk_c::)(?<!getHeavyStateAndBoots\(\) \|\| )checkGrabSpecialHeavyState\(\)",
      "zm_grab_special_heavy(this)", "grab: TP heavy carry pose"),
+    # TP's carry controls (user 2026-10-29): A = Place standing still, Throw moving or Z-targeting, R nothing
+    (r"(BOOL daPy_lk_c::checkNextActionGrab\(\) \{\r?\n    fopAc_ac_c\* grab_actor = mActorKeepGrab\.getActor\(\);\r?\n"
+     r"    if \(grab_actor == NULL\) \{\r?\n        return false;\r?\n    \}(\r?\n))(?!    return zm_carry_next_action)",
+     r"\1    return zm_carry_next_action(this); // [zeldamix] TP's carry controls (ww_grab.inc)\2", "grab: TP carry controls"),
+    # TP's throw: TP's speeds, the load set off ahead and pitched at the Z target (ww_grab.inc zm_tp_grab_throw)
+    (r"(        grab_actor->speed\.y = m_HIO->mGrab\.m\.field_0x88;(\r?\n))(?!        zm_tp_grab_throw)",
+     r"\1        zm_tp_grab_throw(this, grab_actor); // [zeldamix] TP's throw (ww_grab.inc)\2", "grab: TP throw"),
+    # TP's slow walk with big pots, barrels and heavy loads (ww_grab.inc zm_carry_speed)
+    (r"(        dVar10 = mStickDistance \* \(mMaxNormalSpeed \* mStickDistance\);(\r?\n)    \}\r?\n)(?!    dVar10 = zm_carry_speed)",
+     r"\1    dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry\2", "grab: TP slow carry"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",
@@ -860,13 +870,6 @@ RULES = [
     (r"if \(pcVar4 != NULL && std::abs\(pcVar4->GetNP\(\)->y\) <= 0\.05f &&",
      r"if (pcVar4 != NULL && zm_tp_hang_catch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)",
      "no ledge catch from a slide"),
-    # Carry put-down / throw on R (ww_wolf.inc): with Dusklight's Quick Transform on, on R's release (user 2026-10-29:
-    # R+Y while carrying changes him with the load in hand, as TP; R alone still puts it down)
-    (r"\(dComIfGp_getRStatus\(\) == dActStts_THROW_e && \(allTrigger\(\) \|\| spActionTrigger\(\)\)\)\)",
-     r"(dComIfGp_getRStatus() == dActStts_THROW_e && (allTrigger() || zm_carry_r_trigger(this))))", "carry R on release (throw)"),
-    (r"    if \(\(allTrigger\(\) \|\| spActionTrigger\(\)\) && \(!doTrigger\(\) \|\| dComIfGp_getDoStatus\(\) != dActStts_BLANK_e\)\) \{",
-     r"    if ((allTrigger() || zm_carry_r_trigger(this)) && (!doTrigger() || dComIfGp_getDoStatus() != dActStts_BLANK_e)) { // [zeldamix] R on release with Quick Transform (ww_wolf.inc)",
-     "carry R on release (put)"),
 ]
 
 

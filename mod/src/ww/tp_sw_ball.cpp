@@ -20,6 +20,7 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_obj_carry.h"
+#include "d/actor/d_a_nbomb.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_door_param2.h"
 #include "f_op/f_op_actor_mng.h"
@@ -197,6 +198,20 @@ bool tp_switch_ball(fopAc_ac_c* actor) {
     if (!tp_carry_object(actor)) return false;
     const int type = ((daObjCarry_c*)actor)->getType();
     return type == daObjCarry_c::TYPE_BALL_S || type == daObjCarry_c::TYPE_BALL_S_2 || type == daObjCarry_c::TYPE_LV8_BALL;
+}
+
+// TP Link walks slowly with it (daAlink_c::checkGrabSlowMoveActor: HEAVY, big pots, barrels)
+bool tp_carry_slow(fopAc_ac_c* actor) {
+    if (actor == nullptr) return false;
+    if (fopAcM_CheckCarryType(actor, fopAcM_CARRY_HEAVY)) return true;
+    if (!tp_carry_object(actor)) return false;
+    const int type = ((daObjCarry_c*)actor)->getType();
+    return type == daObjCarry_c::TYPE_OOTSUBO || type == daObjCarry_c::TYPE_AOTSUBO || type == daObjCarry_c::TYPE_TARU;
+}
+
+// One of Link's own TP bombs (TP checkNextActionGrab: its item button throws or places it too)
+bool tp_bomb_player_made(fopAc_ac_c* actor) {
+    return actor != nullptr && fopAcM_GetName(actor) == fpcNm_NBOMB_e && static_cast<daNbomb_c*>(actor)->checkPlayerMake();
 }
 
 // Start of his frame, before the mirror: an actor TP Link holds that WW Link didn't give him (TP kept

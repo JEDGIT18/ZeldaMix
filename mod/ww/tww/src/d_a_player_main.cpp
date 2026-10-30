@@ -2311,6 +2311,7 @@ void daPy_lk_c::setNormalSpeedF(f32 param_1, f32 param_2, f32 param_3, f32 param
     } else {
         dVar10 = mStickDistance * (mMaxNormalSpeed * mStickDistance);
     }
+    dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry
     if (mDemo.getDemoMode() == daPy_demo_c::DEMO_KEEP_e || getSlidePolygon() != NULL) {
         return;
     }

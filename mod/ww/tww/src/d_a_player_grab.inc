@@ -208,6 +208,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
     if (grab_actor == NULL) {
         return false;
     }
+    return zm_carry_next_action(this); // [zeldamix] TP's carry controls (ww_grab.inc)
 
     int iVar3 = checkGrabBarrelSearch(0);
     if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e) && !zm_grab_special_heavy(this)) {
@@ -266,7 +267,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
         return true;
     }
     if ((doTrigger() && dComIfGp_getDoStatus() == dActStts_THROW_e) ||
-        (dComIfGp_getRStatus() == dActStts_THROW_e && (allTrigger() || zm_carry_r_trigger(this))))
+        (dComIfGp_getRStatus() == dActStts_THROW_e && (allTrigger() || spActionTrigger())))
     {
         if (cancelTrigger()) {
             return procGrabThrow_init(1);
@@ -274,7 +275,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
             return procGrabThrow_init(0);
         }
     }
-    if ((allTrigger() || zm_carry_r_trigger(this)) && (!doTrigger() || dComIfGp_getDoStatus() != dActStts_BLANK_e)) { // [zeldamix] R on release with Quick Transform (ww_wolf.inc)
+    if ((allTrigger() || spActionTrigger()) && (!doTrigger() || dComIfGp_getDoStatus() != dActStts_BLANK_e)) {
         return procGrabPut_init();
     } else {
         return false;
@@ -571,6 +572,7 @@ BOOL daPy_lk_c::procGrabThrow() {
         grab_actor->current.angle.y = shape_angle.y;
         grab_actor->speedF = m_HIO->mGrab.m.field_0x84;
         grab_actor->speed.y = m_HIO->mGrab.m.field_0x88;
+        zm_tp_grab_throw(this, grab_actor); // [zeldamix] TP's throw (ww_grab.inc)
         dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor
         if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e)) {
             voiceStart(18);
