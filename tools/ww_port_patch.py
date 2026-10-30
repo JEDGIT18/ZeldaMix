@@ -870,6 +870,44 @@ RULES = [
     (r"if \(pcVar4 != NULL && std::abs\(pcVar4->GetNP\(\)->y\) <= 0\.05f &&",
      r"if (pcVar4 != NULL && zm_tp_hang_catch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)",
      "no ledge catch from a slide"),
+    # ---- Deku Leaf (WWITEMS 2026-10-30, d_a_player_fan.inc; TP side ww/tp_dekuleaf.cpp) ----
+    # WW's squal (the gust's point wind: grass, flags) is TP's dKyw_plight_collision_set (same code and arguments)
+    (r"(?<![:\w])dKyw_squal_set\(", "::dKyw_plight_collision_set(", "squal = TP's plight collision set"),
+    # The gust's WW attack type AT_TYPE_WIND is 1 << 21 = TP's Iron Boots roll: off; TP colliders take its shape
+    # (Deku Leaf gust (tp_dekuleaf.cpp): TP's gale + tornado winds, per-target lists)
+    (r"(static dCcD_SrcCps l_fan_wind_cps_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
+     r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)", "leaf gust capsule: no WW wind type"),
+    (r"(static dCcD_SrcSph l_fan_wind_sph_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
+     r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cpp)", "leaf burst sphere: no WW wind type"),
+    (r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindCps, 1\);(\r?\n)(?! +::zm::fan_wind_cps)",
+     r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::fan_wind_cps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)\2",
+     "leaf gust capsule -> TP winds"),
+    (r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindSph, 1\);(\r?\n)(?! +::zm::fan_wind_sph)",
+     r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::fan_wind_sph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)\2",
+     "leaf burst sphere -> TP winds"),
+    # His wind cylinder takes TP's winds as TP Link's does (d_a_alink.cpp mWindTgCyls: TG type 0xD8FBFFFF, TG
+    # material WIND, SPrm 0x20): TP's tornado columns / Argorok's wind push him and his Deku Leaf glide (user pick)
+    (r"^( +)mWindCyl\.SetStts\(&mStts\);(\r?\n)(?! +mWindCyl\.SetTgType)",
+     r"\1mWindCyl.SetStts(&mStts);\2\1mWindCyl.SetTgType(0xD8FBFFFF); mWindCyl.SetTgMtrl(::dCcD_MTRL_WIND); mWindCyl.OnTgSPrmBit(0x20); // [zeldamix] TP Link's wind TG\2",
+     "wind cylinder = TP Link's wind TG"),
+    # The leaf swing's own hit (WW AT_TYPE_FAN_SWING, 1 << 25 = TP's Dominion statue type, ignored by TP's
+    # enemies): TP's lantern swing, the weak swing TP's targets know (atp 1 as WW)
+    (r"setAtParam\(AT_TYPE_FAN_SWING,", "setAtParam(::AT_TYPE_LANTERN_SWING /* [zeldamix] TP's weak swing (WW fan swing) */,",
+     "leaf swing = TP lantern swing type"),
+    # The glide's parachute leaf (fanb, an McaMorf): WW's diff flags 0x11020203 drew nothing with the HD-converted
+    # materials; the body's 0x37221222 as the other HD item models (ww_body.inc)
+    (r"(        0x00000000,\r?\n        )0x11020203(\r?\n    \);\r?\n    if \(mpParachuteFanMorf == NULL)",
+     r"\g<1>0x37221222 /* [zeldamix] HD item diff flags */\2", "leaf parachute diff flags"),
+    # WW's item animation buffer is 0x1000; HD's are bigger (the glide's fanba is 5600 bytes: read failed, the
+    # parachute leaf got a stale animation and the game crashed): 0x4000
+    (r"m_item_bck_buffer = new u8\[0x1000\];", "m_item_bck_buffer = new u8[0x4000]; // [zeldamix] HD item anims are bigger",
+     "item anim buffer 0x4000"),
+    (r"JKRReadIdxResource\(m_item_bck_buffer, 0x1000,", "JKRReadIdxResource(m_item_bck_buffer, 0x4000 /* [zeldamix] */,",
+     "item anim buffer 0x4000 read"),
+    # WW's mDoExt_McaMorf::calc() calculates its model; TP's calc() is the per-joint J3DMtxCalc step and TP
+    # calculates the model with modelCalc(): the glide's parachute leaf kept zero matrices (drew nothing)
+    (r"mpParachuteFanMorf->calc\(\);", "mpParachuteFanMorf->modelCalc(); // [zeldamix] TP's McaMorf: modelCalc",
+     "leaf parachute model calc"),
 ]
 
 

@@ -2262,6 +2262,10 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
             add(b->mpYmgcs00Model, false, true);
         }
     }
+    // the Deku Leaf's gust (WW draw(): yuchw00 while it travels, ybafo00 where it hits a wall; tww
+    // d_a_player_main.cpp, their frames set in his execute)
+    if (b->mpYuchw00Model && b->fanWindEffectDraw()) add(b->mpYuchw00Model, true, true);
+    if (b->mpYbafo00Model && b->fanWindCrashEffectDraw()) add(b->mpYbafo00Model, true, true);
     return n;
 }
 

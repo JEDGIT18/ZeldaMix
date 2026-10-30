@@ -84,6 +84,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkNewItemChange", int(daAlink_c*, u8), AlinkNe
 
 namespace zm {
 bool link_tp_mode();  // ww_linkswitch.inc
+void dekuleaf_lab();  // ww/tp_dekuleaf.cpp
 
 namespace {
 constexpr u8 kNone = dItemNo_NONE_e;
@@ -669,6 +670,7 @@ void lab_items();
 HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
     dMeter2_c* m = mods::arg<dMeter2_c*>(args, 0);
     lab_items();
+    dekuleaf_lab();  // (ww/tp_dekuleaf.cpp: ZM_DEV_LEAFGALLERY)
     for (int i = 0; i < 2; i++) {
         const int a = ww_ring_arrow(i);
         if (a != g_lastArrow[i]) {

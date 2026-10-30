@@ -84,6 +84,9 @@ void ww_se_stop_pos(const Vec* pos);
 void ww_audio_link_sword(s32 type, s32 state);
 void ww_audio_link_shield(s32 type, s32 state);
 void ww_audio_link_boots(s32 type);
+// the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cpp; port rules after WW Sets its gust colliders)
+void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius, const cXyz& push);
+void fan_wind_sph(const cXyz& center, f32 radius);
 }  // namespace zm
 namespace ww {
 

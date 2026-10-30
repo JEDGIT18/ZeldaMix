@@ -62,6 +62,7 @@ ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_wolf_hooks(ModError* error);       // ww/tp_wolf.cpp
 ModResult install_ring_hooks(ModError* error);       // ww/tp_ring.cpp: the WW item ring
+ModResult install_dekuleaf_hooks(ModError* error);   // ww/tp_dekuleaf.cpp: the Deku Leaf gust as TP's winds
 void ww_wolf_frame(daAlink_c* a);                    // ww/tp_wolf.cpp: after each of Link's frames
 void ww_lift_frame(daAlink_c* a);                    // ww/tp_lift.cpp: his grab moments as TP Link's flags
 void dev_carry_spawn(daAlink_c* link);               // ww/tp_lift.cpp (lab: ZM_DEV_CARRY)
@@ -84,6 +85,7 @@ ModResult install_collect_hooks(ModError* error);    // ww/tp_collect.cpp (Switc
 bool dev_key_stick(float* x, float* y);  // devstick.cpp
 void dev_pad_script();  // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
 bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this save file (Switch Link)
+void leaf_lab(daAlink_c* link);  // ww_dekuleaf.inc: lab LEAFDROP line
 void link_switch_frame(daAlink_c* link);  // ww_linkswitch.inc: the picked swap, at the top of Link's execute
 void link_switch_after(daAlink_c* link, const char* why);  // ww_linkswitch.inc: whether a swap is allowed now
 bool link_preview_active();  // ww_linkswitch.inc: WW Link posed in the Collection screen's preview
@@ -361,6 +363,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     g_wwPuppet = false;
     ww::zm_csduel_lab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
     ww::zm_horse_lab(link);   // lab: HORSE* tuning lines (ww_horse.inc)
+    leaf_lab(link);           // lab: LEAFDROP tuning line (ww_dekuleaf.inc)
     ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
     link_switch_frame(link);  // Switch Link picked in the Collection screen: swap now the menu is closed
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
@@ -599,6 +602,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_collect_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_wolf_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_ring_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_dekuleaf_hooks(error); r != MOD_OK) return r;
     return install_camera_hooks(error);
 }
 

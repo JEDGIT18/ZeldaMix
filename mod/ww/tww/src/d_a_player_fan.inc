@@ -164,7 +164,7 @@ void daPy_lk_c::setParachuteFanModel(f32 f31) {
         0,
         NULL,
         0x00000000,
-        0x11020203
+        0x37221222 /* [zeldamix] HD item diff flags */
     );
     if (mpParachuteFanMorf == NULL || mpParachuteFanMorf->getModel() == NULL) {
         JUT_ASSERT(323, FALSE);
@@ -192,7 +192,7 @@ BOOL daPy_lk_c::procFanSwing_init() {
     setFanModel();
     mProcVar6.m3570 = 0;
     voiceStart(7);
-    setAtParam(AT_TYPE_FAN_SWING, 1, dCcG_At_Spl_UNK0, dCcG_SE_WOOD, dCcG_AtHitMark_Nrm_e, CUT_TYPE_NONE, 50.0f);
+    setAtParam(::AT_TYPE_LANTERN_SWING /* [zeldamix] TP's weak swing (WW fan swing) */, 1, dCcG_At_Spl_UNK0, dCcG_SE_WOOD, dCcG_AtHitMark_Nrm_e, CUT_TYPE_NONE, 50.0f);
     m35EC = m_HIO->mItem.mFan.m.field_0x10;
     if (setShapeFanLeaf()) {
         mProcVar0.m34D0 = 1;
@@ -307,7 +307,7 @@ BOOL daPy_lk_c::procFanSwing() {
                 }
             }
             local_3c.set(current.pos.x, current.pos.y + 50.0f, current.pos.z);
-            dKyw_squal_set(&local_3c, 1000, shape_angle.y, 280.0f, 1000.0f, 1.0f, 140.0f, 0.08f);
+            ::dKyw_plight_collision_set(&local_3c, 1000, shape_angle.y, 280.0f, 1000.0f, 1.0f, 140.0f, 0.08f);
         } else {
             seStartSwordCut(JA_SE_LK_SW_KAZEKIRI_S);
         }

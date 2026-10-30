@@ -92,7 +92,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_hook.inc"
 
-#include "ww/compat/excluded/d_a_player_fan.stub.inc" // [zeldamix] deferred to stage items (Deku Leaf)
+#include "ww/tww/src/d_a_player_fan.inc"
 
 #include "ww/compat/excluded/d_a_player_tact.stub.inc" // [zeldamix] the Wind Waker baton (not in TP)
 
@@ -583,7 +583,7 @@ void daPy_lk_c::setBlurPosResource(u16 i_resIdx) {
 
 /* 80104280-80104364       .text getItemAnimeResource__9daPy_lk_cFUs */
 J3DAnmTransform* daPy_lk_c::getItemAnimeResource(u16 i_resIdx) {
-    JKRReadIdxResource(m_item_bck_buffer, 0x1000, i_resIdx, dComIfGp_getAnmArchive());
+    JKRReadIdxResource(m_item_bck_buffer, 0x4000 /* [zeldamix] */, i_resIdx, dComIfGp_getAnmArchive());
     JKRHeap* oldHeap = setAnimeHeap(mpItemAnimeHeap);
     mDoExt_transAnmBas* bas = new mDoExt_transAnmBas(NULL);
     J3DAnmLoaderDataBase::setResource(bas, m_item_bck_buffer);
@@ -1217,7 +1217,7 @@ s32 daPy_lk_c::setItemModel() {
             }
         }
         if (mpParachuteFanMorf != NULL) {
-            mpParachuteFanMorf->calc();
+            mpParachuteFanMorf->modelCalc(); // [zeldamix] TP's McaMorf: modelCalc
         } else {
             mpEquipItemModel->calc();
         }
@@ -10192,6 +10192,7 @@ void daPy_lk_c::setCollision() {
         mFanWindCps.SetR(in_f31);
         dComIfG_Ccsp()->Set(&mFanWindCps);
         dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);
+        ::zm::fan_wind_cps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)
     } else {
         mFanWindCps.ResetAtHit();
     }
@@ -10208,6 +10209,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mFanWindSph);
         dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);
+        ::zm::fan_wind_sph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)
         m353A--;
     } else {
         mFanWindSph.ResetAtHit();
@@ -12050,7 +12052,7 @@ BOOL daPy_lk_c::createHeap() {
     m_sanm_buffer = new u8[0x200];
     JUT_ASSERT(VERSION_SELECT(21079, 21186, 21266, 21266), m_sanm_buffer != NULL);
     
-    m_item_bck_buffer = new u8[0x1000];
+    m_item_bck_buffer = new u8[0x4000]; // [zeldamix] HD item anims are bigger
     JUT_ASSERT(VERSION_SELECT(21082, 21189, 21269, 21269), m_item_bck_buffer != NULL);
     
     return TRUE;
@@ -12224,6 +12226,7 @@ void daPy_lk_c::playerInit() {
     mCyl.SetTgShieldFrontRangeYAngle(&mShieldFrontRangeYAngle);
     mWindCyl.Set(l_wind_cyl_src);
     mWindCyl.SetStts(&mStts);
+    mWindCyl.SetTgType(0xD8FBFFFF); mWindCyl.SetTgMtrl(::dCcD_MTRL_WIND); mWindCyl.OnTgSPrmBit(0x20); // [zeldamix] TP Link's wind TG
     mLightCyl.Set(l_wind_cyl_src);
     mLightCyl.SetStts(&mStts);
     mLightCyl.SetTgType(AT_TYPE_LIGHT);
