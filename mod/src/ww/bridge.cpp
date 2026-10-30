@@ -166,6 +166,8 @@ void ww_dev_enemy_passive(fpc_ProcID id) {
 
 u8 ww_tp_sword_mtrl() {
     if (!g_alink) return dCcD_MTRL_NONE;
+    static const bool s_labLight = std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;  // lab: as in the Palace of Twilight
+    if (s_labLight) return dCcD_MTRL_LIGHT;
     g_alink->checkLightSwordMtrl();
     return g_alink->checkNoResetFlg3(daPy_py_c::FLG3_UNK_100000) ? dCcD_MTRL_LIGHT : dCcD_MTRL_NONE;
 }
@@ -176,6 +178,15 @@ u8 ww_hit_se_from_tp(u8 tpSe) {
         if (row->tp_se_enum == tpSe) return u8(row->ww_se);
     }
     return 0;
+}
+
+// His own attack's hit-sound type (WW's numbering) in TP's, for the TP target's hit sound (the same sheet read
+// the other way; WW 0, 1, 7 arrow and 8 hookshot are TP's numbers too, so unlisted values pass as they are)
+u8 ww_hit_se_to_tp(u8 wwSe) {
+    for (const auto* row : sheets::kHit_soundsAll) {
+        if (u8(row->ww_se) == wwSe) return u8(row->tp_se_enum);
+    }
+    return wwSe;
 }
 
 // A TP attack's class (AT spl) in WW's numbering for his damage code (sheets/attack_classes.json)

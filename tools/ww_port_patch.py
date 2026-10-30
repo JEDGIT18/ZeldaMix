@@ -214,6 +214,14 @@ RULES = [
      r"\1cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::zm_tp_sword_atp(atp, int(spl)) : atp); // [zeldamix] TP Link's power\2"
      r"\1if (type == AT_TYPE_SWORD) cps->SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP's light sword rule\2",
      "TP sword damage"),
+    # Every other attack (Deku Leaf swing, Skull Hammer...) carries no material: a Light Sword swing's LIGHT stayed on
+    # the colliders and TP's light switches (d_a_obj_swLight.cpp checkHit) took his leaf swing for Sols' light
+    (r"if \(type == AT_TYPE_SWORD\) cps->SetAtMtrl\(::zm::ww_tp_sword_mtrl\(\)\);",
+     "cps->SetAtMtrl(type == AT_TYPE_SWORD ? ::zm::ww_tp_sword_mtrl() : u8(::dCcD_MTRL_NONE));", "no material for non-sword attacks"),
+    # His attacks' hit-sound type in TP's numbering (sheets/hit_sounds.json read WW -> TP): WW's wood 4 is TP's wolf
+    # bite, WW's metal 5 TP's wood
+    (r"^( +)cps->SetAtSe\(se\);(\r?\n)", r"\1cps->SetAtSe(::zm::ww_hit_se_to_tp(se)); // [zeldamix] TP hit sound type\2",
+     "his hit sound types in TP's numbering"),
     (r"dKy_getEnvlight\(\)\.", "dKy_getEnvlight()->", "TP returns a pointer"),
     # Hosted actors (ww/compat/ww_actors.inc): WW code deletes and finds actors through ww::
     # versions; TP's same-signature ones would also be found by argument lookup, so qualify.

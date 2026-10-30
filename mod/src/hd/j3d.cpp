@@ -771,6 +771,13 @@ MatDesc describe(const Material& mat) {
             d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO}),
                         stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_APREV, CA_TEXA, CA_ZERO})};
             d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
+            if (mat.addC1) {
+                // HD fades it through tev_color1's alpha (the Deku Leaf gust ball yuchw00: static 0, its brk
+                // 0.25 -> 0 over 30 frames = WWHD's pale, see-through puff; stab flashes keep alpha 1): x C1 alpha
+                d.stages.push_back(stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_APREV, 2 /* A1 */, CA_ZERO}));
+                d.ksel.push_back({0x00, 0x00});
+                d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
+            }
         } else {
             d.texgens = {{1, 4, mat.texMtx.empty() ? uint8_t(60) : uint8_t(30)}};
             d.texNo = {mat.albedo};
