@@ -6,7 +6,7 @@
     {"id": "blank", "ww_value_enum": "dActStts_BLANK_e", "tp_status_enum": "BUTTON_STATUS_NONE", "status": "planned"},
     {"id": "look", "ww_value_enum": "dActStts_LOOK_e", "tp_status_enum": "BUTTON_STATUS_LOOK", "status": "planned"},
     {"id": "speak", "ww_value_enum": "dActStts_SPEAK_e", "tp_status_enum": "BUTTON_STATUS_SPEAK", "status": "planned"},
-    {"id": "lift", "ww_value_enum": "dActStts_LIFT_e", "tp_status_enum": "BUTTON_STATUS_LIFT", "status": "planned"},
+    {"id": "lift", "ww_value_enum": "dActStts_LIFT_e", "tp_status_enum": "BUTTON_STATUS_UNK_31", "status": "planned"},
     {"id": "climb", "ww_value_enum": "dActStts_CLIMB_e", "tp_status_enum": "BUTTON_STATUS_GET_ON", "status": "planned"},
     {"id": "let_go", "ww_value_enum": "dActStts_LET_GO_e", "tp_status_enum": "BUTTON_STATUS_LET_GO", "status": "planned"},
     {"id": "return", "ww_value_enum": "dActStts_RETURN_e", "tp_status_enum": "BUTTON_STATUS_BACK", "status": "planned"},

@@ -210,7 +210,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
     }
 
     int iVar3 = checkGrabBarrelSearch(0);
-    if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e) && !checkGrabSpecialHeavyState()) {
+    if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e) && !zm_grab_special_heavy(this)) {
         dComIfGp_setRStatus(dActStts_THROW_e);
         dComIfGp_setDoStatus(dActStts_THROW_e);
     } else {
@@ -283,8 +283,8 @@ BOOL daPy_lk_c::checkNextActionGrab() {
 
 /* 8013B458-8013B56C       .text initGrabNextMode__9daPy_lk_cFv */
 void daPy_lk_c::initGrabNextMode() {
-    if (fopAcM_CheckStatus(mActorKeepGrab.getActor(), fopAcStts_UNK10000_e)) {
-        if (!checkGrabSpecialHeavyState()) {
+    if (zm_grab_stts(mActorKeepGrab.getActor(), fopAcStts_UNK10000_e)) {
+        if (!zm_grab_special_heavy(this)) {
             procGrabHeavyWait_init();
         } else {
             if (!checkGrabAnime()) {
@@ -323,8 +323,8 @@ BOOL daPy_lk_c::procGrabReady_init() {
         setAnimeUnequip();
         mProcVar6.m3570 = 0;
     }
-    if ((checkPowerGloveEquip() ||
-         !fopAcM_CheckStatus(mpAttnActorA, fopAcStts_UNK10000_e)) &&
+    if ((checkPowerGloveEquip() || zm_grab_no_glove(mpAttnActorA) ||
+         !zm_grab_stts(mpAttnActorA, fopAcStts_UNK10000_e)) &&
         !fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e))
     {
         fopAcM_setCarryNow(mpAttnActorA, 1);
@@ -362,9 +362,9 @@ BOOL daPy_lk_c::procGrabReady() {
                 mActorKeepGrab.clearData();
                 setWeaponBlur();
                 checkNextMode(0);
-            } else if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
+            } else if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
                 f32 fVar1;
-                if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK8000000_e)) {
+                if (zm_grab_stts(grab_actor, fopAcStts_UNK8000000_e)) {
                     fVar1 = m_HIO->mGrab.m.field_0xA4;
                 } else {
                     fVar1 = m_HIO->mGrab.m.field_0xA8;
@@ -403,7 +403,7 @@ BOOL daPy_lk_c::procGrabUp_init() {
     commonProcInit(daPyProc_GRAB_UP_e);
     fopAc_ac_c* grab_actor = mActorKeepGrab.getActor();
     s16 sVar1;
-    if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
+    if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
         sVar1 = m_HIO->mGrab.m.field_0x12;
     } else {
         sVar1 = m_HIO->mGrab.m.field_0x2;
@@ -417,7 +417,7 @@ BOOL daPy_lk_c::procGrabUp_init() {
     );
     m370C = mActorKeepGrab.getActor()->current.pos - m3748;
     m35C8 = m370C.absXZ() - 47.0f;
-    if (fopAcM_CheckStatus(mActorKeepGrab.getActor(), fopAcStts_UNK10000_e)) {
+    if (zm_grab_stts(mActorKeepGrab.getActor(), fopAcStts_UNK10000_e)) {
         voiceStart(16);
     } else {
         voiceStart(15);
@@ -439,13 +439,13 @@ BOOL daPy_lk_c::procGrabUp() {
 
     if (mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {
         onResetFlg0(daPyRFlg0_GRAB_UP_END);
-        if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
+        if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
             procGrabRebound_init();
         } else {
             initGrabNextMode();
         }
     } else if (mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() > m_HIO->mGrab.m.field_0x34) {
-        if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
+        if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e | fopAcStts_UNK8000000_e)) {
             if (mStickDistance > 0.05f) {
                 onResetFlg0(daPyRFlg0_GRAB_UP_END);
                 procGrabRebound_init();
@@ -519,7 +519,7 @@ BOOL daPy_lk_c::procGrabThrow_init(int param_0) {
 
     commonProcInit(daPyProc_GRAB_THROW_e);
 
-    if (fopAcM_CheckStatus(mActorKeepGrab.getActor(), fopAcStts_UNK10000_e)) {
+    if (zm_grab_stts(mActorKeepGrab.getActor(), fopAcStts_UNK10000_e)) {
         setSingleMoveAnime(
             ANM_GRABRE,
             m_HIO->mGrab.m.field_0x94,
@@ -572,7 +572,7 @@ BOOL daPy_lk_c::procGrabThrow() {
         grab_actor->speedF = m_HIO->mGrab.m.field_0x84;
         grab_actor->speed.y = m_HIO->mGrab.m.field_0x88;
         dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor
-        if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e)) {
+        if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e)) {
             voiceStart(18);
         } else if (fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */ || fopAcM_GetName(grab_actor) == fpcNm_Bomb2_e) {
             voiceStart(0);
@@ -708,7 +708,7 @@ BOOL daPy_lk_c::procGrabWait_init() {
         return false;
     }
     commonProcInit(daPyProc_GRAB_WAIT_e);
-    if (checkGrabSpecialHeavyState()) {
+    if (zm_grab_special_heavy(this)) {
         setSingleMoveAnime(ANM_GRABWAITB, m_HIO->mGrab.m.field_0x90, 0.0f, -1, m_HIO->mGrab.m.field_0x7C);
         if (!checkGrabAnime()) {
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAITB_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
@@ -772,7 +772,7 @@ BOOL daPy_lk_c::procGrabWait() {
         m35A0 = 0.005f * (short)(shape_angle.y - m34DE);
         onNoResetFlg1(daPyFlg1_UNK800000);
     } else if (checkNoResetFlg1(daPyFlg1_UNK800000)) {
-        if (checkGrabSpecialHeavyState()) {
+        if (zm_grab_special_heavy(this)) {
             setSingleMoveAnime(ANM_GRABWAITB, m_HIO->mGrab.m.field_0x90, 0.0f, -1, m_HIO->mGrab.m.field_0x7C);
         } else {
             setSingleMoveAnime(ANM_GRABWAIT, m_HIO->mGrab.m.field_0x78, 0.0f, -1, m_HIO->mGrab.m.field_0x7C);
@@ -869,7 +869,7 @@ BOOL daPy_lk_c::procGrabRebound() {
     if (mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {
         initGrabNextMode();
     } else if (mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() > m_HIO->mGrab.m.field_0x9C &&
-               fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e))
+               zm_grab_stts(grab_actor, fopAcStts_UNK10000_e))
     {
         initGrabNextMode();
     }

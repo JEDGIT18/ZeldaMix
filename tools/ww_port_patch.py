@@ -521,11 +521,20 @@ RULES = [
     # TP's camera locks on by actor (dCamera_c::ForceLockOn(fopAc_ac_c*)), WW's by process id
     (r"mCamera\.ForceLockOn\(mActorKeepGrab\.getID\(\)\);",
      "mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor", "throw lock-on"),
-    # Lift (A at an actor offering carrying): only TP actors whose carried state is theirs alone
-    # (ww_grab.inc zm_ww_liftable: the Helmasaur helmet); TP's pots and bombs also ask TP Link's grab.
-    (r"if \(!fopAcM_CheckStatus\(mpAttnActorA, fopAcStts_CARRY_e\)\) \{[^\r\n]*",
-     "if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(mpAttnActorA)) { // [zeldamix] TP actors he may lift",
-     "lift: TP actors he may lift"),
+    # Lift (A at an actor offering carrying): TP Link's rule for "Lift" (ww_grab.inc zm_ww_liftable: what TP Link
+    # lifts; no prompt for TP's goat catch, pick-ups, insects, call grass, cats)
+    (r"if \(!fopAcM_CheckStatus\(mpAttnActorA, fopAcStts_CARRY_e\)(?: && zm_ww_liftable\((?:this, )?mpAttnActorA\))?\) \{[^\r\n]*",
+     "if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(this, mpAttnActorA)) { // [zeldamix] TP Link's lift rule",
+     "lift: TP Link's lift rule"),
+    # His grab reads TP's carry classes, not WW's status bits (ww_grab.inc zm_grab_stts: heavy = TP HEAVY,
+    # strain + rebound = TP's recoil set); TP Link needs no Power Bracelets
+    (r"fopAcM_CheckStatus\((grab_actor|mpAttnActorA|mActorKeepGrab\.getActor\(\)), (fopAcStts_UNK10000_e \| fopAcStts_UNK8000000_e|fopAcStts_UNK10000_e|fopAcStts_UNK8000000_e)\)",
+     r"zm_grab_stts(\1, \2)", "grab: TP carry classes"),
+    (r"if \(\(checkPowerGloveEquip\(\) \|\|(?! zm_grab_no_glove)",
+     "if ((checkPowerGloveEquip() || zm_grab_no_glove(mpAttnActorA) ||", "grab: no gloves for TP's heavy loads"),
+    # ... TP's heavy loads in WW's heavy carry pose (GRABWAITB), without WW's heavy state (checkHeavyStateOn)
+    (r"(?<!BOOL )(?<!daPy_lk_c::)(?<!getHeavyStateAndBoots\(\) \|\| )checkGrabSpecialHeavyState\(\)",
+     "zm_grab_special_heavy(this)", "grab: TP heavy carry pose"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",

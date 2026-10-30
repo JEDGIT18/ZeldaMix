@@ -1,0 +1,113 @@
+// What TP Link lifts, lifted by WW Link (ww_grab.inc: TP's lift rule, carry classes, controls and throw; WW's
+// lift, carry and throw poses). Here: after each of his frames TP Link's grab reset flags (TP's objects read
+// them: Obj_Carry's model and shadow, Dominion statues, signs, the cannon, the shop), and lab tools.
+
+#include <cstdlib>
+#include <cstring>
+
+#include "mod.hpp"  // before the game headers (fmt)
+
+#include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_obj_carry.h"
+#include "f_op/f_op_actor_mng.h"
+
+namespace ww {
+class daPy_lk_c;
+void zm_grab_after(daAlink_c* tp, daPy_lk_c* link);  // ww_grab.inc
+}  // namespace ww
+
+namespace zm {
+bool ww_link_active();     // hooks.cpp
+ww::daPy_lk_c* ww_body();  // ww_body.inc
+
+// After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset flags
+void ww_lift_frame(daAlink_c* a) {
+    if (ww_link_active() && ww_body() != nullptr) ww::zm_grab_after(a, ww_body());
+    // dev (ZM_DEV_CARRY labs, TP Link and WW Link alike): where a thrown load flies, lands and breaks - TP Link's
+    // grab (his mirrored) lets go with TP's GRAB_THROW flag; its place every 3 frames for 3 s, and where it went
+    static const bool s_on = std::getenv("ZM_DEV_CARRY") != nullptr;
+    if (!s_on || a == nullptr) return;
+    static fpc_ProcID s_held = fpcM_ERROR_PROCESS_ID_e, s_thrown = fpcM_ERROR_PROCESS_ID_e;
+    static int s_frames = 0;
+    static cXyz s_last;
+    if (a->checkResetFlg0(daPy_py_c::RFLG0_GRAB_THROW) && s_held != fpcM_ERROR_PROCESS_ID_e) {
+        s_thrown = s_held;
+        s_frames = 0;
+        ::zm::dev("carry: thrown {} by {} Link at ({:.0f}, {:.0f}, {:.0f})", int(s_thrown), ww_link_active() ? "WW" : "TP", a->current.pos.x,
+                  a->current.pos.y, a->current.pos.z);
+    }
+    s_held = a->mGrabItemAcKeep.getID();
+    if (s_thrown == fpcM_ERROR_PROCESS_ID_e) return;
+    fopAc_ac_c* t = fopAcM_SearchByID(s_thrown);
+    if (t == nullptr) {
+        ::zm::dev("carry: thrown load gone (broke) at ({:.0f}, {:.0f}, {:.0f}) frame {}", s_last.x, s_last.y, s_last.z, s_frames);
+        s_thrown = fpcM_ERROR_PROCESS_ID_e;
+        return;
+    }
+    s_last = t->current.pos;
+    if (s_frames % 3 == 0) {
+        ::zm::dev("carry: thrown load frame {} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}/{:.1f}", s_frames, t->current.pos.x, t->current.pos.y,
+                  t->current.pos.z, t->speedF, t->speed.y);
+    }
+    if (++s_frames > 90) s_thrown = fpcM_ERROR_PROCESS_ID_e;
+}
+
+// dev (ZM_DEV_ACTORS): a TP carry object's type (Obj_Carry reads it from home.angle.z at its start, then clears it)
+int tp_carry_type(fopAc_ac_c* actor) {
+    return actor != nullptr && fopAcM_GetName(actor) == fpcNm_Obj_Carry_e ? ((daObjCarry_c*)actor)->getType() : -1;
+}
+
+// dev: ZM_DEV_CARRY=kind[,kind...][:dist] - TP objects Link can lift, made in front of him once per stage, 100 frames
+// after his start (after ZM_DEV_POS), for TP Link and WW Link alike (lab: TP vs WW). The first one stands `dist` (80)
+// ahead, A lifts it; the others in an arc further out. Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru,
+// dokuro, bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone / bigstone (Obj_Stone small /
+// big), bombf (a Bomb Flower), cstatue (a small Dominion statue).
+void dev_carry_spawn(daAlink_c* link) {
+    static const char* s_v = std::getenv("ZM_DEV_CARRY");
+    if (s_v == nullptr || link == nullptr) return;
+    static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;  // (each stage: a new TP Link)
+    static int s_frames = 0;
+    if (s_link != fopAcM_GetID(link)) s_frames = 0;
+    s_link = fopAcM_GetID(link);
+    if (++s_frames != 100) return;
+    struct Kind {
+        const char* name;
+        s16 proc;
+        u32 param;
+        s16 angleZ;
+    };
+    static const Kind kKinds[] = {
+        {"tsubo", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_TSUBO << 1},
+        {"ootsubo", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_OOTSUBO << 1},
+        {"kibako", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_KIBAKO << 1},
+        {"ironball", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_IRON_BALL << 1},
+        {"taru", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_TARU << 1},
+        {"dokuro", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_DOKURO << 1},
+        {"bokkuri", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_BOKKURI << 1},
+        {"tsubo2", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_TSUBO_2 << 1},
+        {"aotsubo", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_AOTSUBO << 1},
+        {"tsubos", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_TSUBO_S << 1},
+        {"tsubob", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_TSUBO_B << 1},
+        {"stone", fpcNm_Obj_Stone_e, 0xFFFFFF00, 0},
+        {"bigstone", fpcNm_Obj_Stone_e, 0xFFFFFF01, 0},
+        {"bombf", fpcNm_Obj_Bombf_e, 0x00000000, 0},
+        {"cstatue", fpcNm_CSTATUE_e, 0xFFFFF1FF, 0},  // (the Temple of Time's small statues)
+    };
+    f32 dist = 80.0f;
+    if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));
+    int i = 0;
+    for (const char* p = s_v; *p != '\0' && *p != ':'; i++) {
+        const char* end = p + std::strcspn(p, ",:");
+        for (const Kind& k : kKinds) {
+            if (std::strlen(k.name) != size_t(end - p) || std::strncmp(k.name, p, end - p) != 0) continue;
+            const f32 d = i == 0 ? dist : 260.0f;
+            const s16 yaw = s16(link->shape_angle.y + (i == 0 ? 0 : ((i + 1) / 2) * ((i & 1) ? 0x1400 : -0x1400)));
+            cXyz pos(link->current.pos.x + d * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + d * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), k.angleZ);
+            const fpc_ProcID id = fopAcM_create(k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+            ::zm::dev("lab: carry {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", k.name, int(id), pos.x, pos.y, pos.z);
+        }
+        p = *end == ',' ? end + 1 : end;
+    }
+}
+}  // namespace zm

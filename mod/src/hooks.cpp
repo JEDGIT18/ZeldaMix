@@ -62,6 +62,9 @@ ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_wolf_hooks(ModError* error);       // ww/tp_wolf.cpp
 void ww_wolf_frame(daAlink_c* a);                    // ww/tp_wolf.cpp: after each of Link's frames
+void ww_lift_frame(daAlink_c* a);                    // ww/tp_lift.cpp: his grab moments as TP Link's flags
+void dev_carry_spawn(daAlink_c* link);               // ww/tp_lift.cpp (lab: ZM_DEV_CARRY)
+int tp_carry_type(fopAc_ac_c* actor);                // ww/tp_lift.cpp: a TP carry object's type
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
 ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
 ModResult install_shade_lab_hooks(ModError* error);  // ww/tp_shade_lab.cpp (lab only)
@@ -229,9 +232,10 @@ const char* tp_handoff_reason(daAlink_c* link) {
 int dev_log_actor(void* a, void*) {
     const fopAc_ac_c* ac = static_cast<const fopAc_ac_c*>(a);
     const char* name = fopAcM_getProcNameString(ac);
-    ::zm::dev("actor: room {} {} (profile {:#x}) param {:#010x} at ({:.0f}, {:.0f}, {:.0f})", int(fopAcM_GetRoomNo(ac)),
+    const int carry = tp_carry_type(const_cast<fopAc_ac_c*>(ac));  // (Obj_Carry: pot, box, barrel... type)
+    ::zm::dev("actor: room {} {} (profile {:#x}) param {:#010x} at ({:.0f}, {:.0f}, {:.0f}){}", int(fopAcM_GetRoomNo(ac)),
         name ? name : "?", int(fopAcM_GetName(const_cast<fopAc_ac_c*>(ac))), fopAcM_GetParam(ac), ac->current.pos.x,
-        ac->current.pos.y, ac->current.pos.z);
+        ac->current.pos.y, ac->current.pos.z, carry >= 0 ? fmt::format(" carry type {}", carry) : std::string());
     return 0;
 }
 
@@ -348,6 +352,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     dump_tp_link_materials(link);
     dev_demo_dump();
     dev_dump_actors();
+    dev_carry_spawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cpp)
     ww_goroncatch_dev();
     dev_scan_hookshot_surfaces();
     int result = 1;
@@ -450,6 +455,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         g_lastMode = mode;
     }
     ww_wolf_frame(link);  // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cpp)
+    ww_lift_frame(link);  // his lift / put moments for TP's objects (ww/tp_lift.cpp)
     link_switch_after(link, why);  // (the Collection screen's Switch Link: greyed unless he stands on the ground)
     ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
     ww_fanfare_frame();                       // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)

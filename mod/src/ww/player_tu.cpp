@@ -63,7 +63,10 @@ JKRHeap* ww_res_heap();
 #include "ww/tww/include/d_a_boomerang.h"  // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/include/d_a_arrow.h"  // WW's arrow (ww::daArrow_c), before the player uses it
 #include "ww/tww/include/d_a_hookshot.h"  // WW's hookshot (ww::daHookshot_c), before the player uses it
-bool zm_ww_liftable(fopAc_ac_c* actor);  // ww_grab.inc: TP actors he may lift
+bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor);  // ww_grab.inc: TP Link's lift rule
+BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask);  // ww_grab.inc: TP's carry classes as WW's status bits
+bool zm_grab_no_glove(fopAc_ac_c* actor);  // ww_grab.inc: TP Link lifts heavy loads without gloves
+BOOL zm_grab_special_heavy(daPy_lk_c* link);  // ww_grab.inc: TP's heavy load in WW's heavy carry pose
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);  // ww_bomb.inc: his bomb is TP's
 int zm_bomb_num(int btn);   // ww_bomb.inc
 void zm_bomb_use(int btn);  // ww_bomb.inc

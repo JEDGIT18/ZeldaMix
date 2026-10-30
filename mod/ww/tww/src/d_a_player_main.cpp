@@ -2266,7 +2266,7 @@ void daPy_lk_c::setDoStatus() {
                 dComIfGp_setDoStatus(dActStts_GET_IN_SHIP_e);
             }
         } else if (mpAttnEntryA->mType == fopAc_Attn_TYPE_CARRY_e) {
-            if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(mpAttnActorA)) { // [zeldamix] TP actors he may lift
+            if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(this, mpAttnActorA)) { // [zeldamix] TP Link's lift rule
                 if (fopAcM_GetName(mpAttnActorA) == fpcNm_BOKO_e) {
                     dComIfGp_setDoStatus(dActStts_PICK_UP_e);
                 } else {
@@ -5460,7 +5460,7 @@ BOOL daPy_lk_c::changeDemoProc() {
         onNoResetFlg0(daPyFlg0_UNK100000);
         fopAc_ac_c* grab_actor = mActorKeepGrab.getActor();
         if (grab_actor != NULL) {
-            if (fopAcM_CheckStatus(grab_actor, fopAcStts_UNK10000_e) && !checkGrabSpecialHeavyState()) {
+            if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e) && !zm_grab_special_heavy(this)) {
                 return procGrabThrow_init(0);
             } else {
                 return procGrabPut_init();

@@ -364,7 +364,10 @@ inline u8 zm_ww_button_status(u8 tpStatus) {
 inline u8 dComIfGp_getDoStatus() { return zm_ww_button_status(::dComIfGp_getDoStatus()); }
 inline u8 dComIfGp_getRStatus() { return zm_ww_button_status(::dComIfGp_getRStatus()); }
 inline u8 dComIfGp_getAStatus() { return zm_ww_button_status(::dComIfGp_getAStatus()); }
-inline void dComIfGp_setDoStatus(u8 s) { ::dComIfGp_setDoStatus(zm_tp_button_status(s), 0); }
+// (TP's "Lift" is emphasised: TP Link's setDoStatusEmphasys(BUTTON_STATUS_UNK_31) - ww_grab.inc zm_ww_liftable)
+inline void dComIfGp_setDoStatus(u8 s) {
+    ::dComIfGp_setDoStatus(zm_tp_button_status(s), s == dActStts_LIFT_e ? u8(::BUTTON_STATUS_FLAG_EMPHASIS) : u8(0));
+}
 // TP draws R's prompt only when emphasised (d_meter2: isRSetFlag(2)); TP Link's push-pull "Grab" always is
 // (setWallGrabStatus(BUTTON_STATUS_GRAB, BUTTON_STATUS_FLAG_EMPHASIS))
 inline void dComIfGp_setRStatus(u8 s) {

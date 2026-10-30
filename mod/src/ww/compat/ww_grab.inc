@@ -50,7 +50,9 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent, int from
 // carrying it from where it is to his hands, then initGrabNextMode -> procGrabWait). TP Link lifts
 // it the same way (its grab-up animation); TP's helmet turns itself over while it rises (e_mm_mt_carry:
 // rotation eased to upside down) - put straight over his head it swung through him (user).
+void zm_grab_flags_clear();
 void zm_grab_execute(daPy_lk_c* link) {
+    zm_grab_flags_clear();  // TP Link's grab reset flags of his last frame (zm_grab_after)
     zm_bomb_put_start(link);  // a bombling to set down (ww_bomb.inc)
     // TP Link kept a carried TP object through an event (or TP's scene start gave it to him): his again
     if (fopAc_ac_c* held = ::zm::tp_grab_take_back(link->mActorKeepGrab.getActor())) {
@@ -112,15 +114,81 @@ void zm_grab_execute(daPy_lk_c* link) {
     link->procGrabUp_init();
 }
 
-// WW's lift (A at an actor that offers carrying) is for TP actors whose carried state is theirs alone:
-// TP's pots and barrels also ask TP Link's grab (getGrabActorID), which isn't his. TP's bombs (his own
-// on the ground, Bomb Flower bombs) go by their carry status (daNbomb_c::procCarry / procFlowerWait),
-// as both games let Link lift a bomb from the ground. The balls of TP's ball switches (Sols, Lv8 balls)
-// too: TP Link's grab mirrors his for them (tp_sw_ball.cpp). And Ordon's cradle (daObj_Kago_c, mirrored the same way:
-// Uli's carry tutorial asks TP Link's grab).
-bool zm_ww_liftable(fopAc_ac_c* actor) {
-    return actor != NULL && (fopAcM_GetName(actor) == ::fpcNm_E_MM_MT_e || fopAcM_GetName(actor) == ::fpcNm_NBOMB_e ||
-        ::zm::tp_switch_ball(actor) || fopAcM_GetName(actor) == ::fpcNm_OBJ_KAGO_e);  // (Ordon's cradle: TP Link's grab mirrors it)
+// WW's lift (A at an actor that offers carrying: TP's attention list, type CARRY) goes by TP Link's rule
+// (d_a_alink.cpp setDoStatus, human Link, CARRY entry not carried yet): TP's goat-catch actors (Gorons,
+// Dangoro, goats) are "Grab" (ww_goroncatch.inc), nothing with magnet boots on, insects are "Catch",
+// small keys and CARRY_ITEM actors (sticks, sign pieces, swords, lantern) a one-hand pick-up, call grass
+// "Pick" (ww_whistle.inc), CARRY_TYPE_8 (cat, dog) "Carry", no lift through a wall (checkGrabLineCheck),
+// none at B_MGN; everything else TP Link lifts (BUTTON_STATUS_UNK_31, procGrabReadyInit): pots, boxes,
+// barrels, skulls, Deku nuts, cannonballs, Sols (Obj_Carry), rocks (Obj_Stone), bombs, Bomblings,
+// Bombfish, statues, pumpkins... The pick-ups, the catch, the arms carry and the cucco glide are not his
+// yet (user 2026-10-29: liftable objects only) - no prompt for those. TP's objects ask TP Link's grab
+// (getGrabActorID): it mirrors his (tp_sw_ball.cpp tp_grab_mirror). (The Helmasaur helmet and Ordon's
+// cradle stay as before: the helmet's carry is its own, the cradle carries like a TP chicken.)
+bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
+    if (actor == NULL) return false;
+    const s16 name = fopAcM_GetName(actor);
+    if (name == ::fpcNm_E_MM_MT_e || ::zm::tp_switch_ball(actor) || name == ::fpcNm_OBJ_KAGO_e) return true;
+    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    if (tp == NULL) return false;
+    if (name == ::fpcNm_E_GOB_e || name == ::fpcNm_COW_e || (name == ::fpcNm_OBJ_GRA_e && ::daAlink_c::checkSpecialNpc(actor))) return false;
+    if (tp->checkMagneBootsOn() || tp->checkInsectActorName(actor)) return false;
+    if (name == ::fpcNm_Obj_SmallKey_e || name == ::fpcNm_Obj_Yobikusa_e || name == ::fpcNm_B_MGN_e) return false;
+    if (name == ::fpcNm_NI_e || name == ::fpcNm_NPC_TKJ2_e) return false;  // (TP's cucco glide: not his yet)
+    if (::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_ITEM) || ::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_TYPE_8)) return false;
+    // TP checkGrabLineCheck: from Link's attention point (TP's, 150 up) to the actor's, 10 higher - a wall between
+    cXyz from(link->current.pos.x, link->current.pos.y + 150.0f, link->current.pos.z);
+    cXyz to(actor->attention_info.position.x, actor->attention_info.position.y + 10.0f, actor->attention_info.position.z);
+    if (::fopAcM_lc_c::lineCheck(&from, &to, actor) && ::fopAcM_lc_c::checkWallHit()) return false;
+    return true;
+}
+
+// TP's carry classes (fopAcM_CARRY_*) in the words of WW's grab code, which reads WW actor status bits:
+// 0x10000 = heavy (WW: Power Bracelets, heavy stance, throw only), 0x8000000 = lifted with a strain and a
+// rebound. On TP's actors those bits mean other things (Bomblings carry 0x10000, goats 0x8000000), so his
+// grab reads TP's classes instead (port rule "grab: TP carry classes"): heavy = TP's HEAVY (cannonball,
+// Dominion statue, big rock: TP's heavy throw), strain + rebound = TP's procGrabReady recoil + procGrabRebound
+// set (UNK_40 | HEAVY | TYPE_1: also big pots, barrels, pumpkins).
+BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask) {
+    if (actor == NULL) return FALSE;
+    const bool heavy = ::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_HEAVY) != 0;
+    const bool rebound = ::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY(::fopAcM_CARRY_UNK_40 | ::fopAcM_CARRY_TYPE_1)) != 0;
+    return ((wwMask & 0x10000) && heavy) || ((wwMask & 0x8000000) && (heavy || rebound));
+}
+// TP Link lifts heavy things without gloves
+bool zm_grab_no_glove(fopAc_ac_c* actor) { return actor != NULL; }
+
+// User 2026-10-29: TP's heavy loads are carried in WW's heavy carry pose (WW's special heavy state: the
+// big pig - GRABWAITB), but walking at TP's speed (not WW's heavy state: checkHeavyStateOn keeps WW's own)
+BOOL zm_grab_special_heavy(daPy_lk_c* link) {
+    return link->checkGrabSpecialHeavyState() || zm_grab_stts(link->mActorKeepGrab.getActor(), 0x10000);
+}
+
+// TP's objects read TP Link's grab reset flags the frame they happen (Obj_Carry shows its model - its shadow -
+// from GRAB_UP_START, Dominion statues, signs, the cannon's put-in, the shop's price): his are mirrored after
+// his frame and cleared at the start of the next (TP clears them at its execute's start, which doesn't run).
+void zm_grab_flags_clear() {
+    if (::daAlink_c* tp = ::daAlink_getAlinkActorClass()) {
+        tp->offResetFlg0(::daPy_py_c::daPy_RFLG0(::daPy_py_c::RFLG0_GRAB_UP_START | ::daPy_py_c::RFLG0_GRAB_UP_END |
+                                                 ::daPy_py_c::RFLG0_GRAB_PUT_START | ::daPy_py_c::RFLG0_GRAB_THROW));
+    }
+}
+void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
+    if (tp == NULL || link == NULL) return;
+    if (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_UP_START)) tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_UP_START);
+    if (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_UP_END)) tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_UP_END);
+    if (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_PUT_START)) tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_PUT_START);
+    static int s_last = 0;  // dev: trace the lift / put moments
+    const int now = (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_UP_START) ? 1 : 0) |
+                    (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_UP_END) ? 2 : 0) |
+                    (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_PUT_START) ? 4 : 0);
+    if (now != 0 && now != s_last) {
+        fopAc_ac_c* held = link->mActorKeepGrab.getActor();
+        ::zm::dev("grab: TP flags{}{}{} for {} at ({:.0f}, {:.0f}, {:.0f})", (now & 1) ? " up-start" : "", (now & 2) ? " up-end" : "",
+                  (now & 4) ? " put-start" : "", held ? int(fopAcM_GetName(held)) : -1, link->current.pos.x, link->current.pos.y,
+                  link->current.pos.z);
+    }
+    s_last = now;
 }
 
 // TP's event while TP Link holds a ball switch's ball for him (a Sol carried through a door: TP's door

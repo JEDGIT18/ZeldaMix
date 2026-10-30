@@ -33,10 +33,11 @@ bool tp_carry_object(fopAc_ac_c* actor) {
     return actor != nullptr && fopAcM_GetName(actor) == fpcNm_Obj_Carry_e;
 }
 
-// What TP Link's grab holds for WW Link (TP actors that ask getGrabActorID): TP's carry objects, and
-// Ordon's cradle (daObj_Kago_c: Uli's carry tutorial, chkPlayerCarryBasket; the hawk hands it to TP Link)
+// What TP Link's grab holds for WW Link (TP actors that ask getGrabActorID / TP Link's grab flags): every TP
+// actor he lifts (ww_grab.inc zm_ww_liftable: pots, rocks, bombs, statues, Sols, Ordon's cradle - Uli's carry
+// tutorial, chkPlayerCarryBasket) but the Helmasaur helmet, whose carry is its own (TP's force grab)
 bool tp_grab_shared(fopAc_ac_c* actor) {
-    return tp_carry_object(actor) || (actor != nullptr && fopAcM_GetName(actor) == fpcNm_OBJ_KAGO_e);
+    return actor != nullptr && fopAcM_GetName(actor) != fpcNm_E_MM_MT_e;
 }
 int tp_held_type(fopAc_ac_c* actor) { return tp_carry_object(actor) ? ((daObjCarry_c*)actor)->getType() : -1; }
 
