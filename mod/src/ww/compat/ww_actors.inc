@@ -23,7 +23,7 @@ struct HostedActor {
     bool bombFlying = false;
     int bombTimer = 0;
 };
-HostedActor g_hosted[12];  // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most)
+HostedActor g_hosted[20];  // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most), magic arrow effects
 // TP processes whose WW actor is gone: kept from running TP's own item code until TP deletes them
 fpc_ProcID g_deadShells[8] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
@@ -44,8 +44,11 @@ bool zm_ready_to_free(HostedActor& h) {
 inline cPhs_State zm_create(daBoomerang_c* a) { return a->create(); }
 inline cPhs_State zm_create(daArrow_c* a) { return a->_create(); }
 inline cPhs_State zm_create(daHookshot_c* a) { return a->create(); }
+inline cPhs_State zm_create(daArrow_Iceeff_c* a) { return a->_create(); }
+inline cPhs_State zm_create(daArrow_Lighteff_c* a) { return a->_create(); }
 
-template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos, fopAc_ac_c* shell) {
+template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos, fopAc_ac_c* shell,
+                                            fpc_ProcID parent = fpcM_ERROR_PROCESS_ID_e, const csXyz* angle = nullptr) {
     void* mem = JKRHeap::alloc(sizeof(T), 32, mDoExt_getGameHeap());
     if (!mem) return nullptr;
     std::memset(mem, 0, sizeof(T));
@@ -62,6 +65,9 @@ template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 par
     a->current.roomNo = player->current.roomNo;
     a->home = a->old = a->current;
     a->shape_angle = player->shape_angle;
+    if (angle != nullptr) a->current.angle = a->shape_angle = *angle;  // (fopAcM_createChild's)
+    a->home = a->old = a->current;
+    a->parentActorID = parent;  // (WW's effect actors read their arrow at create)
     a->scale.set(1.0f, 1.0f, 1.0f);
     if (zm_create(a) != cPhs_COMPLEATE_e) {
         a->~T();
@@ -102,6 +108,16 @@ void zm_actor_free(HostedActor& h, bool tpAlive) {
         daHookshot_c* a = (daHookshot_c*)h.actor;
         daHookshot_Delete(a);
         a->~daHookshot_c();
+    } else if (h.name == fpcNm_ARROW_ICEEFF_e) {
+        daArrow_Iceeff_c* a = (daArrow_Iceeff_c*)h.actor;
+        daArrow_Iceeff_Delete(a);
+        if (a->heap) mDoExt_destroySolidHeap(a->heap);
+        a->~daArrow_Iceeff_c();
+    } else if (h.name == fpcNm_ARROW_LIGHTEFF_e) {
+        daArrow_Lighteff_c* a = (daArrow_Lighteff_c*)h.actor;
+        daArrow_Lighteff_Delete(a);
+        if (a->heap) mDoExt_destroySolidHeap(a->heap);
+        a->~daArrow_Lighteff_c();
     }
     JKRHeap::free(h.mem, mDoExt_getGameHeap());
     if (h.shell) {
@@ -584,6 +600,10 @@ void zm_actors_execute() {
         if (h.name == fpcNm_HOOKSHOT_e) {
             h.actor->old = h.actor->current;  // as fopAc_Execute
             daHookshot_Execute((daHookshot_c*)h.actor);
+        } else if (h.name == fpcNm_ARROW_ICEEFF_e) {
+            daArrow_Iceeff_Execute(h.actor);
+        } else if (h.name == fpcNm_ARROW_LIGHTEFF_e) {
+            daArrow_Lighteff_Execute(h.actor);
         }
     }
 }
@@ -593,7 +613,24 @@ void zm_actors_draw() {
     for (HostedActor& h : g_hosted) {
         if (!h.actor || h.shell || h.deleting) continue;
         if (h.name == fpcNm_HOOKSHOT_e) daHookshot_Draw((daHookshot_c*)h.actor);
+        else if (h.name == fpcNm_ARROW_ICEEFF_e) daArrow_Iceeff_Draw(h.actor);
+        else if (h.name == fpcNm_ARROW_LIGHTEFF_e) daArrow_Lighteff_Draw(h.actor);
     }
+}
+
+// WW's magic arrow effects (tww d_a_arrow.cpp fopAcM_createChild: ARROW_LIGHTEFF = the element's aura on a
+// nocked / flying arrow, ARROW_ICEEFF = the ice where an ice arrow lands): no TP process, run and drawn with him
+fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos, int, csXyz* angle) {
+    if (name != fpcNm_ARROW_ICEEFF_e && name != fpcNm_ARROW_LIGHTEFF_e) return fpcM_ERROR_PROCESS_ID_e;
+    for (HostedActor& h : g_hosted) {
+        if (h.actor) continue;
+        fopAc_ac_c* a = name == fpcNm_ARROW_ICEEFF_e ? zm_actor_new<daArrow_Iceeff_c>(h, name, param, pos, nullptr, parent, angle)
+                                                     : zm_actor_new<daArrow_Lighteff_c>(h, name, param, pos, nullptr, parent, angle);
+        if (!a) return fpcM_ERROR_PROCESS_ID_e;
+        ::zm::dev("WW actor {} created (no TP process, id {:#x}, parent {:#x})", int(name), u32(fopAcM_GetID(a)), u32(parent));
+        return fopAcM_GetID(a);
+    }
+    return fpcM_ERROR_PROCESS_ID_e;
 }
 
 // His body is going away (scene change): so are his actors; TP's scene took the shells with it.

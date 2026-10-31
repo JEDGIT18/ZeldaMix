@@ -66,6 +66,7 @@ ModResult install_dekuleaf_hooks(ModError* error);   // ww/tp_dekuleaf.cpp: the 
 void ww_wolf_frame(daAlink_c* a);                    // ww/tp_wolf.cpp: after each of Link's frames
 void ww_lift_frame(daAlink_c* a);                    // ww/tp_lift.cpp: his grab moments as TP Link's flags
 void hammer_frame(daAlink_c* link);                 // ww/tp_hammer.cpp: TP's statue ground shock timing (+ lab)
+void magic_arrows_frame();                          // ww/tp_magicarrows.cpp: fire arrows' torch probe, WW's arrow tint
 void dev_carry_spawn(daAlink_c* link);               // ww/tp_lift.cpp (lab: ZM_DEV_CARRY)
 int tp_carry_type(fopAc_ac_c* actor);                // ww/tp_lift.cpp: a TP carry object's type
 ModResult install_grab_hooks(ModError* error);       // ww/tp_grab.cpp
@@ -462,6 +463,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     ww_wolf_frame(link);  // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cpp)
     ww_lift_frame(link);  // his lift / put moments for TP's objects (ww/tp_lift.cpp)
     hammer_frame(link);  // the Skull Hammer's TP ground shock, kept set for TP's frames (ww/tp_hammer.cpp)
+    magic_arrows_frame();  // (ww/tp_magicarrows.cpp)
     link_switch_after(link, why);  // (the Collection screen's Switch Link: greyed unless he stands on the ground)
     ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
     ww_fanfare_frame();                       // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)

@@ -24,7 +24,7 @@ def rewrite(path):
         if inc.startswith("ww/"):
             out.append(line)
             continue
-        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow|hookshot)\.(h|inc)$", inc):
+        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow|arrow_iceeff|arrow_lighteff|hookshot)\.(h|inc)$", inc):
             sub = "src" if inc.endswith(".inc") else "include"
             new = '%s#include "ww/tww/%s/%s"%s' % (indent, sub, base, rest)
         elif inc.startswith("res/Object/"):

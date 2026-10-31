@@ -3,18 +3,18 @@
 // Translation Unit: d_a_arrow_lighteff.cpp
 //
 
-#include "d/dolzel_rel.h" // IWYU pragma: keep
-#include "d/actor/d_a_arrow_lighteff.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_arrow.h"
-#include "d/d_com_inf_game.h"
-#include "m_Do/m_Do_mtx.h"
-#include "m_Do/m_Do_graphic.h"
-#include "SSystem/SComponent/c_lib.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel_rel.h"
+#include "ww/tww/include/d_a_arrow_lighteff.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_arrow.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_mtx.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_graphic.h"
+// [zeldamix] engine header, pre-included from TP: "SSystem/SComponent/c_lib.h"
 
 /* 00000078-00000108       .text setTopPos__18daArrow_Lighteff_cFv */
 void daArrow_Lighteff_c::setTopPos() {
-    daArrow_c* arrow = static_cast<daArrow_c*>(fopAcM_SearchByID(parentActorID));
+    daArrow_c* arrow = static_cast<daArrow_c*>(::ww::fopAcM_SearchByID(parentActorID));
     if(arrow) {
         mDoMtx_stack_c::copy(arrow->field_0x6b4);
         mDoMtx_stack_c::transM(0.0f, 0.0f, 62.0f);
@@ -43,11 +43,11 @@ void daArrow_Lighteff_c::setPointLight() {
         field_0x33C = 0.0f;
     }
 
-    field_0x31C.mPos = field_0x29C;
+    field_0x31C.mPosition = field_0x29C; // [zeldamix] TP's LIGHT_INFLUENCE
     field_0x31C.mColor.r = light_color[field_0x2E8][0];
     field_0x31C.mColor.g = light_color[field_0x2E8][1];
     field_0x31C.mColor.b = light_color[field_0x2E8][2];
-    field_0x31C.mPower = (s16)(field_0x33C * 150.0f);
+    field_0x31C.mPow = (s16)(field_0x33C * 150.0f);
     field_0x31C.mFluctuation = 250.0f;
 }
 
@@ -114,10 +114,10 @@ BOOL daArrow_Lighteff_c::CreateHeap() {
     JUT_ASSERT(216, btk != NULL);
     JUT_ASSERT(217, brk != NULL);
 
-    if(!mBtk.init(modelData, btk, true, J3DFrameCtrl::EMode_LOOP)) {
+    if(!mBtk.init(modelData, btk, true, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1) /* [zeldamix] TP init */) {
         return false;
     }
-    if(!mBrk.init(modelData, brk, true, J3DFrameCtrl::EMode_NONE)) {
+    if(!mBrk.init(modelData, brk, true, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1) /* [zeldamix] TP init */) {
         return false;
     }
 
@@ -173,7 +173,7 @@ void daArrow_Lighteff_c::CreateInit() {
 void daArrow_Lighteff_c::set_mtx() {
     field_0x298->setBaseScale(field_0x2A8);
 
-    daArrow_c* arrow = static_cast<daArrow_c*>(fopAcM_SearchByID(parentActorID));
+    daArrow_c* arrow = static_cast<daArrow_c*>(::ww::fopAcM_SearchByID(parentActorID));
     if(arrow) {
         mDoMtx_stack_c::copy(arrow->field_0x6b4);
         mDoMtx_stack_c::transM(0.0f, 0.0f, 62.0f);
@@ -211,7 +211,7 @@ bool daArrow_Lighteff_c::_delete() {
     if(field_0x2EA == 1) {
         daPy_py_c* link = daPy_getPlayerActorClass();
 
-        daArrow_c* arrow = static_cast<daArrow_c*>(fopAcM_SearchByID(parentActorID));
+        daArrow_c* arrow = static_cast<daArrow_c*>(::ww::fopAcM_SearchByID(parentActorID));
         if(arrow) {
             if(!arrow->isSetByZelda()) {
                 link->offUseArrowEffect();
@@ -242,7 +242,7 @@ bool daArrow_Lighteff_c::_draw() {
 #endif
 
     J3DModelData* modelData = field_0x298->getModelData();
-    if(mDoGph_gInf_c::isMonotone()) {
+    if(false /* [zeldamix] no WW monotone screen in TP */) {
         dComIfGd_setListP1();
     }
     else {
@@ -251,7 +251,7 @@ bool daArrow_Lighteff_c::_draw() {
 
     mBtk.entry(modelData);
     mBrk.entry(modelData);
-    mDoExt_modelUpdateDL(field_0x298);
+    ::zm::ww_draw_hd_effect(field_0x298); // [zeldamix] HD effect model, unlit
     mBrk.remove(modelData);
     mBtk.remove(modelData);
     
@@ -313,11 +313,11 @@ bool daArrow_Lighteff_c::_execute() {
     brk_play();
 
     daPy_py_c* link = daPy_getPlayerActorClass();
-    daArrow_c* arrow = static_cast<daArrow_c*>(fopAcM_SearchByID(parentActorID));
+    daArrow_c* arrow = static_cast<daArrow_c*>(::ww::fopAcM_SearchByID(parentActorID));
     if(arrow) {
         field_0x2EC = fopAcM_GetParam(arrow);
         if(arrow->field_0x6e4 == 1) {
-            fopAcM_delete(this);
+            ::ww::fopAcM_delete(this);
         }
         else {
             if(field_0x2EC != 0) {
@@ -345,14 +345,14 @@ bool daArrow_Lighteff_c::_execute() {
                     }
                 }
                 else if(field_0x2EC == 3) {
-                    fopAcM_delete(this);
+                    ::ww::fopAcM_delete(this);
                 }
                 else {
                     field_0x2E9 = 0;
                     delete_particle();
                     field_0x2E4++;
                     if(0x3C <= field_0x2E4) {
-                        fopAcM_delete(this);
+                        ::ww::fopAcM_delete(this);
                     }
                 }
             }
@@ -364,7 +364,7 @@ bool daArrow_Lighteff_c::_execute() {
         setPointLight();
     }
     else {
-        fopAcM_delete(this);
+        ::ww::fopAcM_delete(this);
     }
 
     int cam = dComIfGp_getPlayerCameraID(0);

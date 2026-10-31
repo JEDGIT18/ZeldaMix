@@ -715,7 +715,10 @@ HookAction on_alink_new_item(ModContext*, void* args, void* retval, void*) {
 }
 
 // ---- lab ----
+void lab_items_xy();
+
 void lab_items() {
+    lab_items_xy();
     static int s_frames = 0;
     if (s_frames < 0 || ++s_frames < 10) return;
     s_frames = -1;
@@ -730,12 +733,21 @@ void lab_items() {
         }
     }
     ::zm::dev("lab: WW items {}", got);
-    // ZM_DEV_WWITEMS_X / _Y=name: that item on X / Y (item tests without the ring)
+}
+
+// ZM_DEV_WWITEMS_X / _Y=name: that item on X / Y (item tests without the ring), 60 frames in: after ZM_DEV_ITEM's
+// TP items (ww_body.inc, when Link is controllable), which would take the button back
+void lab_items_xy() {
+    static int s_frames = 0;
+    if (s_frames < 0 || ++s_frames < 60) return;
+    s_frames = -1;
     for (int b = 0; b < 2; b++) {
         const char* v = std::getenv(b == 0 ? "ZM_DEV_WWITEMS_X" : "ZM_DEV_WWITEMS_Y");
         for (int i = 0; v != nullptr && i < kRingCount; i++) {
             if (std::strcmp(v, kInfo[i].id) != 0 || !ww_item_owned(i)) continue;
-            dComIfGs_setMixItemIndex(b, kNone);
+            // (an arrow: combined with the bow, as the ring's combine stores it - needs TP's bow, ZM_DEV_ITEM=bow)
+            const bool arrow = i == kRingFireArrow || i == kRingIceArrow || i == kRingLightArrow;
+            dComIfGs_setMixItemIndex(b, arrow ? u8(SLOT_4) : kNone);
             dComIfGs_setSelectItemIndex(b, u8(kRingSlot0 + i));
             dComIfGp_setSelectItem(b);
             ::zm::dev("lab: {} on {}", kInfo[i].name, b == 0 ? "X" : "Y");

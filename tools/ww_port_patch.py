@@ -934,6 +934,46 @@ RULES = [
     # The smash's ground hit: TP's Dominion Rod statue ground shock too (d_a_cstatue.cpp, radius 240)
     (r"^(    if \(param_1 != NULL && m355C == 0\) \{(\r?\n))(?!        ::zm::hammer_shock)",
      r"\1        ::zm::hammer_shock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cpp)\2", "hammer ground shock"),
+    # ---- Fire / Ice / Light Arrows (WWITEMS2 2026-10-31, d_a_arrow.cpp; TP side ww/tp_magicarrows.cpp; user picks) ----
+    # WW's elemental AT types (1 << 18/19/20) are TP's electromagnet pull / Spinner / statue boss swing: his magic
+    # arrows hit as TP arrows with TP's material (zm_arrow_mtrl, ww_arrow.hpp); fire and ice at power 3 (TP 30,
+    # twice TP's arrow as WW's 4 is twice WW's 2), light at TP's light arrow's 2 (TP's material kills: cc_at_check)
+    (r"/\* mAtType      \*/ AT_TYPE_(FIRE|ICE)_ARROW,(\r?\n)(\s+)/\* mAtp         \*/ 4,",
+     r"/* mAtType      */ ::AT_TYPE_ARROW /* [zeldamix] TP arrow, \1 material */,\2\3/* mAtp         */ 3,",
+     "magic arrows: TP arrow type, power 3"),
+    (r"/\* mAtType      \*/ AT_TYPE_LIGHT_ARROW,(\r?\n)(\s+)/\* mAtp         \*/ 0xFF,",
+     r"/* mAtType      */ ::AT_TYPE_ARROW /* [zeldamix] TP's light arrow (LIGHT material) */,\1\2/* mAtp         */ 2,",
+     "light arrow: TP's light arrow"),
+    (r"^(    mAtCps\.SetAtAtp\(arrow_mat\[mArrowType\]\.mAtp\);(\r?\n))(?!    mAtCps\.SetAtMtrl)",
+     r"\1    mAtCps.SetAtMtrl(zm_arrow_mtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (ww_arrow.hpp)\2",
+     "magic arrows: TP material"),
+    # The type he nocks: the item ring's bow combo on that button (WW's R swap off), still WW's magic check after
+    (r"^(void daArrow_c::setTypeByPlayer\(\) \{(\r?\n))(?!    m_keep_type = zm_arrow_keep_type)",
+     r"\1    m_keep_type = zm_arrow_keep_type(); // [zeldamix] the ring's bow combo (ww_arrow.hpp)\2",
+     "magic arrows: ring combo type"),
+    # TP's torches light from the Lantern's fire only: a fire arrow's hit lights them too (tp_magicarrows.cpp)
+    (r"^(            if \(hitActor\) \{(\r?\n))(?!                if \(mArrowType == TYPE_FIRE\) ::zm::fire_arrow_probe)",
+     r"\1                if (mArrowType == TYPE_FIRE) ::zm::fire_arrow_probe(hitPos); // [zeldamix] TP's torches light\2",
+     "fire arrow: TP torch probe"),
+    # The magic arrows' WW effect actors (d_a_arrow_iceeff.cpp / d_a_arrow_lighteff.cpp, hosted: ww_actors.inc)
+    (r"mBck\.init\(modelData, bck, true, J3DFrameCtrl::EMode_NONE\)",
+     "mBck.init(bck, true, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, false) /* [zeldamix] TP mDoExt_bckAnm::init */",
+     "arrow effects: TP bck init"),
+    (r"(m(?:Btk|Brk)\.init\(modelData, b[rt]k, true, J3DFrameCtrl::EMode_\w+)\)", r"\1, 1.0f, 0, -1) /* [zeldamix] TP init */",
+     "arrow effects: TP btk / brk init"),
+    (r"\.mPos = field_0x29C;", ".mPosition = field_0x29C; // [zeldamix] TP's LIGHT_INFLUENCE", "arrow effects: TP point light"),
+    (r"\.mPower = \(s16\)", ".mPow = (s16)", "arrow effects: TP point light"),
+    (r"if\(mDoGph_gInf_c::isMonotone\(\)\) \{", "if(false /* [zeldamix] no WW monotone screen in TP */) {", "arrow effects: no monotone"),
+    (r"(?<!// )mDoExt_modelUpdateDL\(field_0x298\);", "::zm::ww_draw_hd_effect(field_0x298); // [zeldamix] HD effect model, unlit",
+     "arrow effects: HD effect model"),
+    (r"^(\s+)(g_env_light\.setLightTevColorType\(field_0x298\[i\], &tevStr\);)", r"\1// \2 // [zeldamix] lit as his body (ww_draw_hd_item)",
+     "arrow effects: HD ice models"),
+    (r"(?<!// )mDoExt_modelUpdateDL\(field_0x298\[i\]\);", "::zm::ww_draw_hd_effect(field_0x298[i]); // [zeldamix] HD ice, unlit",
+     "arrow effects: HD ice models"),
+    (r"::zm::ww_draw_hd_item\(field_0x298\[i\]\); // \[zeldamix\] HD model, toon lit",
+     "::zm::ww_draw_hd_effect(field_0x298[i]); // [zeldamix] HD ice, unlit", "arrow effects: HD ice models"),
+    (r"(mBck\.entry\(mdl_data\);(\r?\n)\s+if\(field_0xA3C == 1\) \{(\r?\n)\s+)::zm::ww_draw_hd_item\(mpModel\); // \[zeldamix\] HD model, toon lit",
+     r"\1::zm::ww_draw_hd_effect(mpModel); // [zeldamix] HD ice, unlit", "arrow effects: HD ice floe"),
 ]
 
 

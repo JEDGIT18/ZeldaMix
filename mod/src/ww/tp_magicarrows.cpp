@@ -1,0 +1,169 @@
+// Fire / Ice / Light Arrows in TP (user picks 2026-10-30/31, memory zeldamix-magic-items). WW's arrow (tww
+// d_a_arrow.cpp, running inside TP's arrow process: tp_arrow.cpp) flies as in Wind Waker; port rules make its
+// hits TP's: a TP arrow (AT_TYPE_ARROW) with TP's FIRE / ICE / LIGHT material (zm_arrow_mtrl, ww_arrow.hpp) -
+// fire burns what TP's fire burns (webs, crates, boxes), ice freezes bombs, light is Zelda's light arrow (TP's
+// enemies die at one hit, d_cc_uty.cpp cc_at_check). Here:
+//   - fire_arrow_probe: TP's torches and candles light only from the Lantern's swing (GetAtType() ==
+//     AT_TYPE_LANTERN_SWING with FIRE, d_a_obj_lv1Candle00.cpp:186 ...): where a fire arrow hits something, one
+//     frame of a lantern-type FIRE sphere that reaches only those torches;
+//   - arrow_tint_*: WW's scene colour where an elemental arrow lands (tww d_kankyo.cpp dKy_arrowcol_chg_on /
+//     _move: ambient eased to red / blue / yellow and back, through TP's same add-colour setters).
+#include <cstdlib>
+#include <cstring>
+
+#include "mod.hpp"
+
+#include "d/d_cc_d.h"
+#include "d/d_cc_s.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_kankyo.h"
+#include "d/actor/d_a_alink.h"
+#include "f_op/f_op_actor_mng.h"
+#include "SSystem/SComponent/c_lib.h"
+#include "SSystem/SComponent/c_math.h"
+
+namespace zm {
+namespace {
+// the Lantern's flame as TP sets it (d_a_alink_kandelaar.inc initKandelaarSwing: LANTERN_SWING, atp 0, FIRE),
+// with "stop no-continuous-hit" (it is Link's process id, d_cc_s.cpp:217)
+const dCcD_SrcSph kFireProbe = {
+    {
+        {0x0, {{AT_TYPE_LANTERN_SWING, 0x0, 0x1B}, {0x0, 0x0}, 0x0}},
+        {dCcD_SE_NONE, 0x0, 0x0, dCcD_MTRL_FIRE, 0x4},
+        {dCcD_SE_NONE, 0x0, 0x0, 0x0, 0x0},
+        {0x0},
+    },
+    {{{0.0f, 0.0f, 0.0f}, 40.0f}},
+};
+struct Probe {
+    dCcD_Stts stts;
+    dCcD_Sph sph;
+    bool ready = false;
+    int frames = 0;
+};
+Probe* g_probe = nullptr;
+
+bool torch(s16 name) {
+    switch (name) {
+    case fpcNm_Obj_Lv1Cdl00_e:  // (also fireWood2)
+    case fpcNm_Obj_Lv1Cdl01_e:
+    case fpcNm_Obj_Lv2Candle_e:
+    case fpcNm_Obj_FireWood_e:
+    case fpcNm_Tag_KtOnFire_e:
+    case fpcNm_Obj_WdStick_e:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// WW's tint (d_kankyo.cpp dKy_arrowcol_chg_move): 0x10 fire / 0x20 ice / 0x30 light rising, +0x30 falling
+int g_tintFlag = 0;
+f32 g_tintRatio = 0.0f;
+}  // namespace
+
+void fire_arrow_probe(const cXyz& pos) {
+    daAlink_c* link = daAlink_getAlinkActorClass();
+    if (link == nullptr) return;
+    if (g_probe == nullptr) g_probe = new Probe();  // (mod heap)
+    Probe& p = *g_probe;
+    p.stts.Init(0xFF, 0xFF, link);
+    if (!p.ready) {
+        p.sph.Set(kFireProbe);
+        p.sph.SetStts(&p.stts);
+        p.sph.OnAtNoHitMark();
+        p.ready = true;
+    }
+    p.sph.ResetAtHit();
+    p.sph.SetC(pos);
+    p.sph.OnAtSetBit();
+    p.frames = 1;
+    ::zm::dev("fire arrow: torch probe at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y, pos.z);
+}
+
+// ww/tp_dekuleaf.cpp's dCcS::ChkNoHitGAtTg hook: the probe reaches TP's torches only
+bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
+    if (g_probe == nullptr || at != &g_probe->sph) return false;
+    cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
+    fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;
+    return ac == nullptr || !torch(fopAcM_GetName(ac));
+}
+
+void arrow_tint_on(int mode) {
+    if (g_tintFlag != 0) return;  // (WW: one at a time)
+    g_tintFlag = mode == 1 ? 0x20 : mode == 2 ? 0x30 : 0x10;
+}
+
+namespace {
+// lab ZM_DEV_ARROWGALLERY=kind[,dist]: one TP target that far (default 500) in front of Link, 90 frames in: torch (an
+// unlit Forest Temple torch, switch 0x7E), web (a wall web, Obj_web0), crate (a wooden crate, Obj_Carry type 2)
+void arrow_lab() {
+    static int s_frames = 0;
+    const char* e = std::getenv("ZM_DEV_ARROWGALLERY");
+    if (e == nullptr || s_frames < 0 || ++s_frames < 90) return;
+    s_frames = -1;
+    daAlink_c* link = daAlink_getAlinkActorClass();
+    if (link == nullptr) return;
+    struct Kind {
+        const char* name;
+        s16 proc;
+        u32 param;
+        s16 angleZ;
+    };
+    static const Kind kKinds[] = {
+        {"torch", fpcNm_Obj_Lv1Cdl00_e, 0xFFFF007E, 0},
+        {"web", fpcNm_OBJ_WEB0_e, 0xFFFFFFFF, 0},
+        {"crate", fpcNm_Obj_Carry_e, 0x00000000, 2 << 1},
+    };
+    f32 dist = 500.0f;
+    if (const char* c = std::strchr(e, ',')) dist = f32(std::atof(c + 1));
+    for (const Kind& k : kKinds) {
+        const size_t n = std::strlen(k.name);
+        if (std::strncmp(e, k.name, n) != 0 || (e[n] != 0 && e[n] != ',')) continue;
+        const s16 yaw = link->shape_angle.y;
+        cXyz pos(link->current.pos.x + dist * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + dist * cM_scos(yaw));
+        csXyz ang(0, s16(yaw + 0x8000), k.angleZ);
+        const fpc_ProcID id = fopAcM_create(k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+        ::zm::dev("lab: arrow gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", k.name, int(id), pos.x, pos.y, pos.z);
+    }
+}
+}  // namespace
+
+// Every frame after Link's (hooks.cpp)
+void magic_arrows_frame() {
+    arrow_lab();
+    if (g_probe != nullptr && g_probe->ready) {
+        if (g_probe->frames > 0) {
+            dComIfG_Ccsp()->Set(&g_probe->sph);
+            g_probe->frames--;
+        } else if (g_probe->sph.ChkAtSet()) {
+            g_probe->sph.OffAtSetBit();
+            g_probe->sph.ResetAtHit();
+        }
+    }
+    if (g_tintFlag == 0) return;
+    // WW's targets (fire, ice, light) in WW's 0-255 ambient; TP's ambient runs at a quarter (its materials light x 4)
+    static const s16 kAmb[3][3] = {{0xBE, 0x78, 0x78}, {0x3C, 0x96, 0xE6}, {0x50, 0x50, 0x14}};
+    static const f32 s_scale = std::getenv("ZM_DEV_TINTSCALE") ? f32(std::atof(std::getenv("ZM_DEV_TINTSCALE"))) : 0.25f;
+    const s16* wwAmb = kAmb[((g_tintFlag >> 4) - 1) % 3];  // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
+    const s16 amb[3] = {s16(wwAmb[0] * s_scale), s16(wwAmb[1] * s_scale), s16(wwAmb[2] * s_scale)};
+    if (g_tintFlag < 0x40) {
+        cLib_addCalc(&g_tintRatio, 1.0f, 0.5f, 0.1f, 0.001f);
+        if (g_tintRatio >= 1.0f) g_tintFlag += 0x30;
+    } else {
+        cLib_addCalc(&g_tintRatio, 0.0f, 0.5f, 0.05f, 0.001f);
+        if (g_tintRatio < 1e-10f) {
+            g_tintRatio = 0.0f;
+            g_tintFlag = 0;
+        }
+    }
+    dScnKy_env_light_c& env = g_env_light;
+    dKy_actor_addcol_amb_set(s16(amb[0] - env.actor_amb_col.r), s16(amb[1] - env.actor_amb_col.g),
+                             s16(amb[2] - env.actor_amb_col.b), g_tintRatio);
+    dKy_bg_addcol_amb_set(s16(amb[0] - env.bg_amb_col[0].r), s16(amb[1] - env.bg_amb_col[0].g),
+                          s16(amb[2] - env.bg_amb_col[0].b), g_tintRatio);
+    dKy_bg1_addcol_amb_set(s16(amb[0] - env.bg_amb_col[1].r), s16(amb[1] - env.bg_amb_col[1].g),
+                           s16(amb[2] - env.bg_amb_col[1].b), g_tintRatio);
+}
+
+}  // namespace zm

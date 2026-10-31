@@ -1,8 +1,8 @@
 #ifndef D_A_ARROW_ICEEFF_H
 #define D_A_ARROW_ICEEFF_H
 
-#include "f_op/f_op_actor.h"
-#include "m_Do/m_Do_ext.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
 
 class daArrow_Iceeff_c : public fopAc_ac_c {
 public:

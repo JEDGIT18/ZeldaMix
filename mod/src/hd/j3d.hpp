@@ -55,6 +55,8 @@ struct Material {
     int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
     bool glow = false;  // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
     uint8_t armorGlow = 0;  // Effect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex) x2, 2 aura C1 * tex x2
+    bool iceRock = false;  // Effect: ice arrow ice (gicer00 / gicer01 icerock*): opaque, light blue to white by tex, unlit
+    bool glitter = false;  // Effect: magic arrow aura (garw*: glitter*): tex0 through texmtx0, alpha tex * C2 alpha (HD konst2, its fade), added
     bool addC1 = false;  // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts black
     std::vector<std::array<float, 5>> texMtx;  // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV (Maya convention)
 };

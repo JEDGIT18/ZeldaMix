@@ -231,24 +231,25 @@ void daArrow_c::setDrawShapeMaterial() {
             /* mTipJointIdx */ ARROW_JNT_TIPNOMAL_e,
         },
         {
-            /* mAtType      */ AT_TYPE_FIRE_ARROW,
-            /* mAtp         */ 4,
+            /* mAtType      */ ::AT_TYPE_ARROW /* [zeldamix] TP arrow, FIRE material */,
+            /* mAtp         */ 3,
             /* mTipJointIdx */ ARROW_JNT_TIPFIRE_e,
         },
         {
-            /* mAtType      */ AT_TYPE_ICE_ARROW,
-            /* mAtp         */ 4,
+            /* mAtType      */ ::AT_TYPE_ARROW /* [zeldamix] TP arrow, ICE material */,
+            /* mAtp         */ 3,
             /* mTipJointIdx */ ARROW_JNT_TIPICE_e,
         },
         {
-            /* mAtType      */ AT_TYPE_LIGHT_ARROW,
-            /* mAtp         */ 0xFF,
+            /* mAtType      */ ::AT_TYPE_ARROW /* [zeldamix] TP's light arrow (LIGHT material) */,
+            /* mAtp         */ 2,
             /* mTipJointIdx */ ARROWGLITTER_JNT_ARROWGLITTER_e,
         },
     };
     
     mAtCps.SetAtType(arrow_mat[mArrowType].mAtType);
     mAtCps.SetAtAtp(arrow_mat[mArrowType].mAtp);
+    mAtCps.SetAtMtrl(zm_arrow_mtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (ww_arrow.hpp)
     
     if (mbSetByZelda) {
         mAtCps.SetAtAtp(4);
@@ -649,6 +650,7 @@ BOOL daArrow_c::procMove() {
             }
             
             if (hitActor) {
+                if (mArrowType == TYPE_FIRE) ::zm::fire_arrow_probe(hitPos); // [zeldamix] TP's torches light
                 JntHit_c* jntHit = fopAcM_GetJntHit(hitActor);
                 if (mArrowType == TYPE_LIGHT) {
                     if (fpcM_GetName(mAtCps.GetAtHitAc()) == fpcNm_BGN_e ||
@@ -1037,6 +1039,7 @@ void daArrow_c::checkRestMp() {
 
 /* 800D72EC-800D7320       .text setTypeByPlayer__9daArrow_cFv */
 void daArrow_c::setTypeByPlayer() {
+    m_keep_type = zm_arrow_keep_type(); // [zeldamix] the ring's bow combo (ww_arrow.hpp)
     checkRestMp();
     mArrowType = m_keep_type;
 }

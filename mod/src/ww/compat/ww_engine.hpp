@@ -454,6 +454,7 @@ u8 ww_hit_se_from_tp(u8 tpSe);  // TP hit-sound type -> WW's (sheets/hit_sounds.
 u8 ww_hit_se_to_tp(u8 wwSe);  // his attack's WW hit-sound type -> TP's (same sheet)
 int ww_at_spl_from_tp(int tpSpl);  // TP attack class -> WW's (sheets/attack_classes.json)
 void ww_draw_hd_item(J3DModel* model);  // one of his HD item models, lit like his body (ww_body.inc)
+void ww_draw_hd_effect(J3DModel* model);  // one of his HD effect models, unlit (ww_body.inc)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
@@ -588,6 +589,7 @@ inline void mDoAud_linkVoiceStart(u32 voice, Vec* pos, u8, s8 reverb) { ::zm::ww
 // draw lists (WW names)
 inline void dComIfGd_setListP0() { ::dComIfGd_setList(); }
 inline void dComIfGd_setListP1() { ::dComIfGd_setList(); }
+inline void dComIfGd_setListMaskOff() { ::dComIfGd_setList(); }  // (his magic arrows' effects)
 inline J3DDrawBuffer* dComIfGd_getXluList() { return ::dComIfGd_getXluListBG(); }
 inline J3DDrawBuffer* dComIfGd_getOpaListP1() { return ::dComIfGd_getOpaList(); }  // his hookshot chain
 template <class... A> inline int dComIfGd_setSimpleShadow2(A&&...) { return 0; }

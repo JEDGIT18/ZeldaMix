@@ -95,6 +95,12 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #undef l_at_cps_src
 #include "ww/compat/ww_arrow.hpp"  // what his arrows need from WW's engine, in TP's terms
 #include "ww/tww/src/d_a_arrow.cpp"  // his arrows
+#include "ww/tww/include/d_a_arrow_iceeff.h"  // his magic arrows' WW effects (hosted: ww_actors.inc)
+#include "ww/tww/include/d_a_arrow_lighteff.h"
+#include "ww/tww/src/d_a_arrow_iceeff.cpp"
+#define CheckCreateHeap lighteff_CheckCreateHeap  // (the ice effect's has the same name, same TU)
+#include "ww/tww/src/d_a_arrow_lighteff.cpp"
+#undef CheckCreateHeap
 #include "ww/compat/ww_hookshot.inc"  // his hookshot's chain draw (rebuilt)
 #define l_at_cps_src l_hookshot_at_cps_src  // one translation unit with the player's
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot

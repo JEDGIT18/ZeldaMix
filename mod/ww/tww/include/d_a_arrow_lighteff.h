@@ -1,10 +1,10 @@
 #ifndef D_A_ARROW_LIGHTEFF_H
 #define D_A_ARROW_LIGHTEFF_H
 
-#include "f_op/f_op_actor.h"
-#include "m_Do/m_Do_ext.h"
-#include "d/d_particle.h"
-#include "d/d_kankyo.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
+#include "ww/tww/include/d_particle.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_kankyo.h"
 
 class JPABaseEmitter;
 

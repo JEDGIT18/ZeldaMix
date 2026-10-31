@@ -1951,6 +1951,12 @@ void ww_draw_hd_item(J3DModel* model) {
     model->calc();  // then drawn as his body's models are (entry only, as WW's entryDL)
     g_hdLink.draw_model(link, model, false);
 }
+void ww_draw_hd_effect(J3DModel* model) {  // (his magic arrows' WW effect models: their brk / btk set)
+    daAlink_c* link = (daAlink_c*)ww_tp_actor(g_body);
+    if (!link) return;
+    model->calc();
+    g_hdLink.draw_model(link, model, false, false);
+}
 
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).

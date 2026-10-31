@@ -3,13 +3,13 @@
 // Translation Unit: d_a_arrow_iceeff.cpp
 //
 
-#include "d/dolzel_rel.h" // IWYU pragma: keep
-#include "d/actor/d_a_arrow_iceeff.h"
-#include "m_Do/m_Do_mtx.h"
-#include "f_op/f_op_actor_mng.h"
-#include "d/d_com_inf_game.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_arrow.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel_rel.h"
+#include "ww/tww/include/d_a_arrow_iceeff.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_mtx.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor_mng.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+#include "ww/tww/include/d_a_player_main.h"
+#include "ww/tww/include/d_a_arrow.h"
 
 /* 000000EC-0000010C       .text CheckCreateHeap__FP10fopAc_ac_c */
 static BOOL CheckCreateHeap(fopAc_ac_c* i_this) {
@@ -39,7 +39,7 @@ BOOL daArrow_Iceeff_c::CreateHeap() {
         
         J3DAnmTransform* bck = static_cast<J3DAnmTransform*>(dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BCK_GICER01_e));
         JUT_ASSERT(107, bck != NULL);
-        if(!mBck.init(modelData, bck, true, J3DFrameCtrl::EMode_NONE)) {
+        if(!mBck.init(bck, true, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, false) /* [zeldamix] TP mDoExt_bckAnm::init */) {
             return false;
         }
     }
@@ -110,7 +110,7 @@ void daArrow_Iceeff_c::set_mtx() {
 cPhs_State daArrow_Iceeff_c::_create() {
     fopAcM_ct(this, daArrow_Iceeff_c);
 
-    void* arrow = fopAcM_SearchByID(parentActorID);
+    void* arrow = ::ww::fopAcM_SearchByID(parentActorID);
     if(arrow == 0) {
         return cPhs_ERROR_e;
     }
@@ -157,19 +157,19 @@ bool daArrow_Iceeff_c::_draw() {
     g_env_light.settingTevStruct(TEV_TYPE_BG0, &current.pos, &tevStr);
     if(field_0xA38 == 0) {
         for(int i = 0; i < temp; i++) {
-            g_env_light.setLightTevColorType(field_0x298[i], &tevStr);
+            // g_env_light.setLightTevColorType(field_0x298[i], &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
 
             if(field_0xA3C == 1) {
-                mDoExt_modelUpdateDL(field_0x298[i]);
+                ::zm::ww_draw_hd_effect(field_0x298[i]); // [zeldamix] HD ice, unlit
             }
         }
     }
     else {
-        g_env_light.setLightTevColorType(mpModel, &tevStr);
+        // g_env_light.setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
         J3DModelData* mdl_data = mpModel->getModelData();
         mBck.entry(mdl_data);
         if(field_0xA3C == 1) {
-            mDoExt_modelUpdateDL(mpModel);
+            ::zm::ww_draw_hd_effect(mpModel); // [zeldamix] HD ice, unlit
         }
 
         mBck.remove(mpModel->getModelData());
@@ -194,11 +194,11 @@ static BOOL daArrow_Iceeff_Execute(void* i_this) {
 bool daArrow_Iceeff_c::_execute() {
     static cXyz ripple_scale(1.0f, 1.0f, 1.0f);
 
-    daArrow_c* arrow = static_cast<daArrow_c*>(fopAcM_SearchByID(parentActorID));
+    daArrow_c* arrow = static_cast<daArrow_c*>(::ww::fopAcM_SearchByID(parentActorID));
     if(field_0xA38 == 0) {
         if(arrow == 0) {
             dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWICE_OUT00, &current.pos, &current.angle);
-            fopAcM_delete(this);
+            ::ww::fopAcM_delete(this);
 
             return true;
         }
@@ -222,8 +222,8 @@ bool daArrow_Iceeff_c::_execute() {
         else {
             dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWICE_OUT00, &current.pos, &current.angle);
             fopAcM_seStartCurrent(this, JA_SE_OBJ_MINI_ICE_BREAK, 0);
-            fopAcM_delete(arrow);
-            fopAcM_delete(this);
+            ::ww::fopAcM_delete(arrow);
+            ::ww::fopAcM_delete(this);
         }
     }
     else {
@@ -255,7 +255,7 @@ bool daArrow_Iceeff_c::_execute() {
             field_0xA30++;
         }
         else {
-            fopAcM_delete(this);
+            ::ww::fopAcM_delete(this);
         }
 
         if(field_0xA30 == 0x23) {

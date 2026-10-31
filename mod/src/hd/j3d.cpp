@@ -763,6 +763,26 @@ MatDesc describe(const Material& mat) {
                 d.stages = {stage({mat.armorGlow == 1 ? CC_C2 : CC_ZERO, CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 3)};
                 d.ksel = {{0x00, 0x00}};
             }
+        } else if (mat.glitter) {
+            // magic arrow aura (WW garwfi00 / garwfi01 / garwg00; HD warps it through an indirect map, not rebuilt):
+            // colour texture 0 x C1 x C0 (the ice / light tint), alpha texture 0 x texture 1 (each through its scrolling matrix) x C2 alpha (HD
+            // konst2, which its brk fades in as the arrow is drawn), added onto the scene
+            const bool two = mat.albedo2 >= 0;
+            if (two) {
+                d.texgens = {{1, 4, 30}, {1, 4, 33}};
+                d.texNo = {mat.albedo, mat.albedo2};
+                d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
+                d.stages = {stage({CC_ZERO, CC_TEXC, CC_C1, CC_ZERO}, {CA_ZERO, CA_TEXA, 3 /* A2 */, CA_ZERO}),
+                            stage({CC_ZERO, CC_CPREV, CC_C0, CC_ZERO}, {CA_ZERO, CA_APREV, CA_TEXA, CA_ZERO})};
+                d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
+            } else {
+                d.texgens = {{1, 4, 30}};
+                d.texNo = {mat.albedo};
+                d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+                d.stages = {stage({CC_ZERO, CC_TEXC, CC_C1, CC_ZERO}, {CA_ZERO, CA_TEXA, 3 /* A2 */, CA_ZERO}),
+                            stage({CC_ZERO, CC_CPREV, CC_C0, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV})};
+                d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
+            }
         } else if (mat.albedo2 >= 0) {
             // two scrolled copies of the texture multiplied: the moving band (stab flash streak)
             d.texgens = {{1, 4, 30}, {1, 4, 33}};  // UV through texture matrices 0 and 1
@@ -787,6 +807,8 @@ MatDesc describe(const Material& mat) {
                 // tints (soup orange, parry green, normal white-blue); the visible glow is C1 * tex, x2,
                 // added onto the scene. Matched against Wind Waker HD's full-power Master Sword by eye.
                 d.stages = {stage({CC_ZERO, CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 1)};
+            } else if (mat.iceRock) {
+                d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_KONST})};  // (konst alpha 1)
             } else {
                 d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
             }
@@ -798,13 +820,23 @@ MatDesc describe(const Material& mat) {
         for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
         d.blend = {1, 4, 5, 3};          // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
         if (mat.glow) d.blend = {1, 4, 1, 3};  // glow shells add light: SRCALPHA, ONE
+        if (mat.glitter) {
+            d.blend = {1, 4, 1, 3};
+            // (the arrow aura adds light: SRCALPHA, ONE)
+            d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]), c8(mat.tev2[3])};
+        }
         if (mat.armorGlow != 0) {
             d.blend = {1, 1, 1, 3};  // ONE, ONE
             d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]), c8(mat.tev2[3])};
         }
         d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
         d.zCompLoc = 1;
-        d.cull = 0;
+        d.cull = mat.glitter ? 2 : 0;  // (the arrow aura: its outside only - his first-person bow view sits inside it)
+        if (mat.iceRock) {
+            d.blend = {0, 1, 0, 3};  // opaque ice
+            d.zmode = {1, 3, 1, 0xFF};
+            d.cull = 2;
+        }
         break;
     }
     case MatKind::Liquid: {

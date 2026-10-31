@@ -9,10 +9,30 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 #define REG0_S(i) 0
 #define REG8_F(i) 0.0f
 
-// Elemental arrows (fire/ice/light: magic items stage) tint the scene's light where they land and
-// spawn WW effect actors TP has no profile for (ARROW_LIGHTEFF, ARROW_ICEEFF): inert until then.
-inline void dKy_arrowcol_chg_on(cXyz*, int) {}
-inline fpc_ProcID fopAcM_createChild(s16, fpc_ProcID, u32, cXyz*, int, csXyz*) { return fpcM_ERROR_PROCESS_ID_e; }
+// Elemental arrows (fire/ice/light, user picks 2026-10-30): WW's scene tint where they land (ww/tp_magicarrows.cpp);
+// the WW effect actors TP has no profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted (ww_actors.inc).
+}  // namespace ww
+namespace zm {
+void arrow_tint_on(int mode);         // ww/tp_magicarrows.cpp
+void fire_arrow_probe(const cXyz& pos);  // ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
+int ww_ring_arrow(int btn);           // ww/tp_ring.cpp: kRingFireArrow.. or -1
+}  // namespace zm
+namespace ww {
+inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
+// The type his next arrow is nocked with: the WW arrow combined with the bow on its TP button (the item ring's
+// combine; WW's own R swap is off: user pick). WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
+inline u8 zm_arrow_keep_type() {
+    daPy_lk_c* link = daPy_getPlayerLinkActorClass();
+    if (link == nullptr) return 0;
+    const int a = ::zm::ww_ring_arrow(link->mReadyItemBtn);
+    return a == ::zm::kRingFireArrow ? 1 : a == ::zm::kRingIceArrow ? 2 : a == ::zm::kRingLightArrow ? 3 : 0;
+}
+// TP's material for each: fire, ice, light (Zelda's light arrow)
+inline u8 zm_arrow_mtrl(int type) {
+    return type == 1 ? u8(::dCcD_MTRL_FIRE) : type == 2 ? u8(::dCcD_MTRL_ICE) : type == 3 ? u8(::dCcD_MTRL_LIGHT)
+                                                                                     : u8(::dCcD_MTRL_NONE);
+}
+fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos, int roomNo, csXyz* angle);  // ww_actors.inc
 
 // WW's bow slot item says which arrows he owns (Hero's Bow, + Fire & Ice, + Light): TP has no magic
 // arrows, so the plain Hero's Bow until the magic items stage gives them.
