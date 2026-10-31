@@ -21,7 +21,9 @@ namespace ww {
 inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
 // The type his next arrow is nocked with: the WW arrow combined with the bow on its TP button (the item ring's
 // combine; WW's own R swap is off: user pick). WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
+inline int g_zmArrowTypeOverride = -1;  // (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
 inline u8 zm_arrow_keep_type() {
+    if (g_zmArrowTypeOverride >= 0) return u8(g_zmArrowTypeOverride);
     daPy_lk_c* link = daPy_getPlayerLinkActorClass();
     if (link == nullptr) return 0;
     const int a = ::zm::ww_ring_arrow(link->mReadyItemBtn);

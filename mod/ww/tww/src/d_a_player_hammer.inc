@@ -77,7 +77,7 @@ void daPy_lk_c::setHammerQuake(cBgS_PolyInfo* param_1, const cXyz* param_2, int 
             }
             emitter = dComIfGp_particle_setP1(dPa_name::ID_IT_JN_HM_SENPU00, &local_38);
             if (emitter != NULL) {
-                emitter->setGlobalRTMatrix(mDoMtx_stack_c::get());
+                ::zm::hammer_whirl(emitter, mDoMtx_stack_c::get()); // [zeldamix] not drawn (WWHD)
             }
             emitter = dComIfGp_particle_setP1(dPa_name::ID_IT_JN_HM_SYOGEKI00, &local_38);
             if (emitter != NULL) {

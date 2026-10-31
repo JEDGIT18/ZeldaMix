@@ -32,6 +32,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
 namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); bool zm_horse_pulled(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
+namespace ww { void zm_horse_arrows_frame(bool puppet); }  // magic arrows on Epona (ww_actors.inc)
 namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
 namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)
 namespace zm {
@@ -464,6 +465,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     ww_lift_frame(link);  // his lift / put moments for TP's objects (ww/tp_lift.cpp)
     hammer_frame(link);  // the Skull Hammer's TP ground shock, kept set for TP's frames (ww/tp_hammer.cpp)
     magic_arrows_frame();  // (ww/tp_magicarrows.cpp)
+    ww::zm_horse_arrows_frame(g_wwPuppet && !g_wwRanThisFrame);  // (ww_actors.inc: his magic arrows on Epona, their effects)
     link_switch_after(link, why);  // (the Collection screen's Switch Link: greyed unless he stands on the ground)
     ww_battle_music_frame(g_wwRanThisFrame);  // WW's battle theme while WW Link fights
     ww_fanfare_frame();                       // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)

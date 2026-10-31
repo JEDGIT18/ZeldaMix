@@ -88,6 +88,7 @@ void ww_audio_link_boots(s32 type);
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius, const cXyz& push);
 void fan_wind_sph(const cXyz& center, f32 radius);
 void hammer_shock(const cXyz& ground);  // ww/tp_hammer.cpp: TP's statue ground shock at the Skull Hammer's smash
+void hammer_whirl(void* emitter, MtxP mtx);  // ww/particle_tu.cpp: the smash's whirl (WW JPABaseEmitter): not drawn (WWHD)
 }  // namespace zm
 namespace ww {
 
@@ -455,6 +456,8 @@ u8 ww_hit_se_to_tp(u8 wwSe);  // his attack's WW hit-sound type -> TP's (same sh
 int ww_at_spl_from_tp(int tpSpl);  // TP attack class -> WW's (sheets/attack_classes.json)
 void ww_draw_hd_item(J3DModel* model);  // one of his HD item models, lit like his body (ww_body.inc)
 void ww_draw_hd_effect(J3DModel* model);  // one of his HD effect models, unlit (ww_body.inc)
+void ww_draw_arrow_aura(J3DModel* model, int type);  // a magic arrow's aura: not while the camera is inside it (ww_body.inc)
+void ww_draw_ice_shard(J3DModel* model);  // an ice arrow crystal shard: not while the camera is inside it (ww_body.inc)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
@@ -619,14 +622,22 @@ fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c* owner);  // ww_actors.inc
 template <class... A> inline void* fopAcM_fastCreate(s16 name, u32 param, cXyz* pos, A&&...) {
     return zm_actor_create(name, param, pos);
 }
+// An ID his gone (or going) WW actor had: its TP process (the shell, a TP arrow) may still be there, and is
+// not the WW actor WW code asks for (an ice arrow's aura read TP's arrow as WW's at its delete: no re-nock)
+bool zm_actor_dead_id(fpc_ProcID id);
 inline fopAc_ac_c* fopAcM_SearchByID(fpc_ProcID id) {
     if (fopAc_ac_c* a = zm_actor_find(id)) return a;
+    if (zm_actor_dead_id(id)) return nullptr;
     return ::fopAcM_SearchByID(id);
 }
 inline s32 fopAcM_SearchByID(fpc_ProcID id, fopAc_ac_c** out) {
     if (fopAc_ac_c* a = zm_actor_find(id)) {
         *out = a;
         return 1;
+    }
+    if (zm_actor_dead_id(id)) {
+        *out = nullptr;
+        return 0;
     }
     return ::fopAcM_SearchByID(id, out);
 }

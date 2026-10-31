@@ -700,6 +700,23 @@ MatDesc describe(const Material& mat) {
             d.alphaComp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};  // GEQUAL 128 AND ALWAYS
             d.zCompLoc = 0;
         }
+        if (mat.iceRock) {
+            // ice arrow ice: band = lerp(C1 shade ice, C2 lit ice, ramp) x TP's light x 4, + the highlight streak
+            // (texture 0 = HD highL) at 0.6; opaque. TP's lighting writes C0 / K0 only.
+            d.stages = {
+                stage({CC_C1, CC_C2, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_KONST}),
+                stage({CC_ZERO, CC_CPREV, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 2),
+                stage({CC_ZERO, CC_TEXC, CC_KONST, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
+            };
+            d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x03 /* 5/8 */, 0x00}};
+            d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+            auto c8i = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
+            d.c1 = {c8i(mat.tev1[0]), c8i(mat.tev1[1]), c8i(mat.tev1[2]), 255};
+            d.c2 = {c8i(mat.tev2[0]), c8i(mat.tev2[1]), c8i(mat.tev2[2]), 255};
+            d.blend = {0, 1, 0, 3};
+            d.zmode = {1, 3, 1, 0xFF};
+            d.cull = 2;
+        }
         break;
     case MatKind::Face:
         // Face and mouth: lit by TP's lights exactly like the body (so skin matches the ears and
@@ -831,7 +848,7 @@ MatDesc describe(const Material& mat) {
         }
         d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
         d.zCompLoc = 1;
-        d.cull = mat.glitter ? 2 : 0;  // (the arrow aura: its outside only - his first-person bow view sits inside it)
+        d.cull = 0;  // (the arrow aura: both sides; hidden while the camera is inside it - ww_draw_arrow_aura)
         if (mat.iceRock) {
             d.blend = {0, 1, 0, 3};  // opaque ice
             d.zmode = {1, 3, 1, 0xFF};

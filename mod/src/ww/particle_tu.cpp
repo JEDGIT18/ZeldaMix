@@ -2,6 +2,8 @@
 // vendored under mod/ww/tww and compiled into the mod inside namespace ww. TP's own JParticle is the
 // later JPA2 and cannot read Wind Waker HD's .jpc files; WW Link's particles run on this copy.
 
+#include <cstdlib>
+#include <cstring>
 #include <vector>
 
 #include "mod.hpp"  // before the game headers (fmt)
@@ -123,6 +125,22 @@ dPa_control_c* ww_particle_control() { return g_particleControl; }
 
 // dev: each WW particle ID's first spawn (which moves use which effects, and whether they exist)
 JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
+    // dev ZM_DEV_NOPTCL=id,id..: those particles are not shown (which emitter draws what)
+    static const std::vector<u16> s_off = [] {
+        std::vector<u16> v;
+        if (const char* e = std::getenv("ZM_DEV_NOPTCL")) {
+            for (const char* p = e; *p;) {
+                v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
+                while (*p == ',' || *p == ' ') p++;
+                if (v.size() > 32) break;
+            }
+        }
+        return v;
+    }();
+    if (emitter && std::find(s_off.begin(), s_off.end(), particleID) != s_off.end()) {
+        emitter->becomeInvalidEmitter();
+        return NULL;
+    }
     static std::vector<u16> s_seen;
     if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {
         s_seen.push_back(particleID);
@@ -139,6 +157,18 @@ JKRSolidHeap* ww_particle_heap() {
 }  // namespace ww
 
 namespace zm {
+// The Skull Hammer smash's whirl (WW HM_SENPU00, setHammerQuake): drawn here it was a pink fan above him and a tall
+// ring wall, which WWHD's clip doesn't show (hammer critic r2) - not drawn (dev ZM_DEV_HAMSENPU=1: as WW's code places it)
+void hammer_whirl(void* emitter, MtxP mtx) {
+    auto* e = static_cast<ww::JPABaseEmitter*>(emitter);
+    static const bool s_show = std::getenv("ZM_DEV_HAMSENPU") != nullptr;
+    if (!s_show) {
+        e->becomeInvalidEmitter();
+        return;
+    }
+    e->setGlobalRTMatrix(mtx);
+}
+
 // Loads Wind Waker's common particles (charge sparks, spin swirl, hit sparks...) once.
 bool ww_particles_init() {
     using namespace ww;

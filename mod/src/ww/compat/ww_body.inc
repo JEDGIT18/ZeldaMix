@@ -1957,6 +1957,47 @@ void ww_draw_hd_effect(J3DModel* model) {  // (his magic arrows' WW effect model
     model->calc();
     g_hdLink.draw_model(link, model, false, false);
 }
+// One ice arrow crystal shard (gicer00, +-11 at scale 6.3-10.8): toon lit as WW lights it, not while the camera is in
+// or within 120 of it (a hit right in front of his first-person view filled the view with shards: critic r1)
+void ww_draw_ice_shard(J3DModel* model) {
+    if (view_class* v = ::dComIfGd_getView()) {
+        MtxP m = model->getBaseTRMtx();
+        const cXyz c(m[0][3], m[1][3], m[2][3]);
+        const f32 r = 13.0f * model->getBaseScale()->x + 120.0f;  // (a margin: shards right before the eye fill the view)
+        if ((v->lookat.eye - c).abs2() < r * r) return;
+    }
+    ww_draw_hd_item(model);
+}
+// A magic arrow's aura (garwfi00 fire / garwfi01 ice / garwg00 light, type 1-3): a cone round the arrow, its tip at the
+// model's origin, r ~42, 74-85 back along -Z; outer shells (shapes 1, 3) and inner ones (0, 2). Drawn from both sides,
+// not at all while the camera is inside it (his first-person bow view sits in it: WW's brk then fades its inside
+// shells to ~0.1 and culls the outside ones from within, lighteff brk_play). Fire / ice: the outer flame shells only -
+// their inner ones are HD's indirect-warped flame (zel_aFcolor00 through zel_indwp_ia8_01, not rebuilt here), which
+// unwarped ended in a straight bright cut across his face (arrows critic r1). Dev ZM_DEV_AURAHIDE=mask: shapes off.
+void ww_draw_arrow_aura(J3DModel* model, int type) {
+    if (view_class* v = ::dComIfGd_getView()) {
+        Mtx inv;
+        if (PSMTXInverse(model->getBaseTRMtx(), inv)) {
+            cXyz e;
+            PSMTXMultVec(inv, &v->lookat.eye, &e);
+            const cXyz& sc = *model->getBaseScale();
+            if (sc.x > 0.0f && sc.y > 0.0f && sc.z > 0.0f) {
+                e.x /= sc.x;
+                e.y /= sc.y;
+                e.z /= sc.z;
+                if (e.z > -170.0f && e.z < 20.0f && e.x * e.x + e.y * e.y < 75.0f * 75.0f) return;  // (with a margin: his first-person eye behind the arrow)
+            }
+        }
+    }
+    static const char* s_dev = std::getenv("ZM_DEV_AURAHIDE");
+    const int hide = s_dev != nullptr ? std::atoi(s_dev) : (type == 1 || type == 2) ? 0x5 : 0;
+    J3DModelData* md = model->getModelData();
+    for (u16 i = 0; i < md->getShapeNum(); i++) {
+        if (hide & (1 << i)) md->getShapeNodePointer(i)->hide();
+        else md->getShapeNodePointer(i)->show();
+    }
+    ww_draw_hd_effect(model);
+}
 
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).

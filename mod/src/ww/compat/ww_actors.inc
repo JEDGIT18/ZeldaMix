@@ -22,6 +22,9 @@ struct HostedActor {
     int bombBtn = 0;
     bool bombFlying = false;
     int bombTimer = 0;
+    // a magic arrow on Epona (zm_horse_arrow_after): TP's horse bow holds and shoots its TP arrow, WW's runs with it
+    bool horse = false;
+    bool horseFlying = false;
 };
 HostedActor g_hosted[20];  // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most), magic arrow effects
 // TP processes whose WW actor is gone: kept from running TP's own item code until TP deletes them
@@ -317,6 +320,17 @@ fopAc_ac_c* zm_actor_find(fpc_ProcID id) {
     return nullptr;
 }
 
+bool zm_actor_dead_id(fpc_ProcID id) {
+    if (id == fpcM_ERROR_PROCESS_ID_e) return false;
+    for (HostedActor& h : g_hosted) {
+        if (h.actor && h.deleting && fopAcM_GetID(h.actor) == id) return true;
+    }
+    for (fpc_ProcID d : g_deadShells) {
+        if (d == id) return true;
+    }
+    return false;
+}
+
 bool zm_actor_delete(fopAc_ac_c* actor) {
     for (HostedActor& h : g_hosted) {
         if (h.actor && h.actor == actor) {
@@ -521,7 +535,8 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         if (zm_ready_to_free(*h)) zm_actor_free(*h, true);
         return true;
     }
-    if (!::zm::ww_link_active()) return true;  // TP runs Link (handoff): his item waits for him
+    if (h->horse && !h->horseFlying) return false;  // nocked on Epona: TP's arrow runs (zm_horse_arrow_after)
+    if (!::zm::ww_link_active() && !h->horse) return true;  // TP runs Link (handoff): his item waits for him
     if (h->name == fpcNm_BOOMERANG_e) {
         daBoomerang_c* b = (daBoomerang_c*)h->actor;
         if (s_boomHoldFrames > 0) s_boomHoldFrames--;  // TP: field_0x957 counts down per frame
@@ -577,11 +592,16 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
 bool zm_shell_draw(fopAc_ac_c* shell) {
     HostedActor* h = zm_slot_of_shell(shell);
     if (!h) return zm_dead_shell(shell);
-    if (h->deleting || !::zm::ww_link_active()) return true;
+    if (h->deleting || (!::zm::ww_link_active() && !h->horse)) return true;
     if (h->name == fpcNm_BOOMERANG_e) {
         daBoomerang_Draw((daBoomerang_c*)h->actor);
         ::zm::tp_boomerang_gale_draw(shell);  // TP's whirlwind around it
     } else if (h->name == fpcNm_ARROW_e) {
+        if (h->horse && !h->horseFlying) {  // nocked on Epona: in his hand as drawn now (TP's arrow ran before his pose)
+            daArrow_c* wa = (daArrow_c*)h->actor;
+            wa->setKeepMatrix();
+            cMtx_copy(wa->mpModel->getBaseTRMtx(), wa->field_0x6b4);
+        }
         daArrowDraw(h->actor);
         if (h->bombArrow) zm_bomb_arrow_draw(*h);
     }
@@ -631,6 +651,98 @@ fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
         return fopAcM_GetID(a);
     }
     return fpcM_ERROR_PROCESS_ID_e;
+}
+
+// Magic arrows on Epona. TP's horse bow is TP's bow (d_a_alink_horse.inc procHorseBowSubject / Move run the same
+// checkNextActionBow, makeArrow and setBowReadyAnime as on foot; checkNewItemChange bars no arrow item on her), so
+// TP's own bow combo, the Bomb Arrow, fires bomb arrows from her: his ring combo fires WW's magic arrows the same way.
+// TP makes, holds and lets go its arrow (tp_arrow.cpp runs TP's arrow while it is nocked); WW's arrow of the combo's
+// type is made with it (zm_actor_new, that TP arrow its shell): in his hand with its aura while nocked, and from TP's
+// shot on WW's flight from TP's place, way and speed (Epona's run in it), WW's magic cost (arrowUseMp) and hits.
+// Too little magic for it at the nock: TP's plain arrow, as on foot.
+bool zm_horse_shot_mode();  // ww_horse.inc
+namespace {
+int zm_horse_combo_type(fopAc_ac_c* tp) {
+    ::daAlink_c* link = ::daAlink_getAlinkActorClass();
+    if (link == nullptr || !zm_horse_shot_mode() || link->mItemAcKeep.getActor() != tp) return 0;
+    const int a = ::zm::ww_ring_arrow(link->mSelectItemId);
+    const int type = a == ::zm::kRingFireArrow ? 1 : a == ::zm::kRingIceArrow ? 2 : a == ::zm::kRingLightArrow ? 3 : 0;
+    static const u8 kCost[4] = {0, 1, 1, 2};  // (daArrow_c::checkRestMp)
+    return type != 0 && dComIfGs_getMagic() >= kCost[type] ? type : 0;
+}
+
+// his WW arrow only (its TP arrow is TP's to keep or delete)
+void zm_horse_arrow_drop(HostedActor& h) {
+    daArrow_c* a = (daArrow_c*)h.actor;
+    daArrowDelete(a);
+    if (a->heap) mDoExt_destroySolidHeap(a->heap);
+    a->~daArrow_c();
+    JKRHeap::free(h.mem, mDoExt_getGameHeap());
+    g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);  // (TP's arrow, going: not run as one of his)
+    ::zm::dev("horse magic arrow: TP put its arrow away, his WW one goes");
+    h = {};
+}
+}  // namespace
+
+// After TP's execute of each TP arrow (tp_arrow.cpp)
+void zm_horse_arrow_after(fopAc_ac_c* tp) {
+    HostedActor* h = zm_slot_of_shell(tp);
+    if (h == nullptr) {
+        if (fopAcM_GetParam(tp) != 0 || zm_dead_shell(tp)) return;
+        const int type = zm_horse_combo_type(tp);
+        if (type == 0) return;
+        for (HostedActor& slot : g_hosted) {
+            if (slot.actor) continue;
+            g_zmArrowTypeOverride = type;
+            fopAc_ac_c* a = zm_actor_new<daArrow_c>(slot, fpcNm_ARROW_e, 0, &tp->current.pos, tp);
+            g_zmArrowTypeOverride = -1;
+            if (a == nullptr) return;
+            daArrow_c* arrow = (daArrow_c*)a;
+            arrow->mStts.Init(10, 0xFF, tp);
+            arrow->mAtCps.SetAtSe(::dCcD_SE_23);  // (TP's arrow hit sound and mark, as zm_actor_create)
+            arrow->mAtCps.SetAtHitMark(1);
+            slot.horse = true;
+            ::zm::dev("horse magic arrow: WW type {} made with TP arrow {:#x}", int(arrow->mArrowType), u32(fopAcM_GetID(tp)));
+            return;
+        }
+        return;
+    }
+    if (!h->horse || h->horseFlying || h->deleting) return;
+    daArrow_c* a = (daArrow_c*)h->actor;
+    a->old = a->current;
+    if (fopAcM_GetParam(tp) == 0) {
+        daArrowExecute(a);  // nocked: in his left hand (setKeepMatrix), its aura made (setLightEffect)
+        return;
+    }
+    // TP let it go this frame (TP's arrow: param 1, or 2 from the aim view)
+    a->arrowUseMp();
+    a->checkRestMp();
+    a->mCurrProcFunc = &daArrow_c::procMove;
+    a->current.pos = a->old.pos = tp->current.pos;
+    a->current.angle = tp->current.angle;
+    a->shape_angle = tp->shape_angle;
+    fopAcM_SetParam(a, 1);
+    a->arrowShooting();
+    a->speed = tp->speed;
+    h->horseFlying = true;
+    zm_shell_follow(*h);
+    ::zm::dev("horse magic arrow: shot type {} from ({:.0f}, {:.0f}, {:.0f}) speed {:.0f}", int(a->mArrowType), a->current.pos.x,
+              a->current.pos.y, a->current.pos.z, a->speed.abs());
+}
+
+// Every frame (hooks.cpp, after Link): a nocked one TP put away (bow lowered, got off) goes; his magic arrows'
+// effects (aura, ice) run on her too (TP runs Link: his body's frame, which runs them, doesn't)
+void zm_horse_arrows_frame(bool puppet) {
+    bool effects = false;
+    for (HostedActor& h : g_hosted) {
+        if (!h.actor) continue;
+        if (h.name == fpcNm_ARROW_ICEEFF_e || h.name == fpcNm_ARROW_LIGHTEFF_e) effects = true;
+        if (!h.horse || h.horseFlying || h.deleting) continue;
+        ::daAlink_c* link = ::daAlink_getAlinkActorClass();
+        const bool kept = link != nullptr && link->mItemAcKeep.getActor() == h.shell;
+        if (::fopAcM_SearchByID(fopAcM_GetID(h.shell)) == nullptr || (!kept && fopAcM_GetParam(h.shell) == 0)) zm_horse_arrow_drop(h);
+    }
+    if (puppet && effects) zm_actors_execute();
 }
 
 // His body is going away (scene change): so are his actors; TP's scene took the shells with it.

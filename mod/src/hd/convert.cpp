@@ -24,7 +24,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 66;  // v66: ice arrow ice (icerock*: unlit light blue / white, opaque); v65: magic arrow auras (glitter*: tex0 x C1 x C0, alpha tex0 x tex1 x konst2, added, outside only); v61: effect materials HD animates through tev_color1 fade by its alpha (Deku Leaf gust ball yuchw00); v58: Fire Arrow head tinted red / orange; v57: ring icons cropped to their content, bow + arrow = arrow layer only; v56: ring arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 69;  // v69: ice arrow ice bluer; v68: fire / ice aura flame alpha softened (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale + highlight streak), magic arrow auras both sides; v66: ice arrow ice (icerock*: unlit light blue / white, opaque); v65: magic arrow auras (glitter*: tex0 x C1 x C0, alpha tex0 x tex1 x konst2, added, outside only); v61: effect materials HD animates through tev_color1 fade by its alpha (Deku Leaf gust ball yuchw00); v58: Fire Arrow head tinted red / orange; v57: ring icons cropped to their content, bow + arrow = arrow layer only; v56: ring arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 // WW demo animations converted from LkD00 / LkD01 (name prefixes; bump kConverterVersion when adding one):
 // "21_cl_" = the Master Sword pull (Demo21, Hyrule Castle basement), WW Link's pose at TP's Master Sword
@@ -447,20 +447,50 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             jm.ramp = ramp_tex();
             jm.kind = j3d::MatKind::ToonCutout;
         } else if (starts_with(mat.name, "icerock")) {
-            // the ice an ice arrow leaves (WW gicer00 crystals / gicer01 floe): HD toon-shades it with an ice ramp
-            // (toonICE) and a highlight map; here unlit, light blue to white by the highlight map
+            // the ice an ice arrow leaves (WW gicer00 crystals / gicer01 floe): WW lights it as an actor
+            // (setLightTevColorType, toon); HD toon-shades it with an ice ramp (toonICE, a two-band mask) and a
+            // highlight streak map (highL). Here his toon (lit by TP's light as his body, his ramp's two bands):
+            // shade ice blue (C1) to lit pale ice (C2), plus the highlight streak
             jm.albedo = tex(a0, false);
-            jm.kind = j3d::MatKind::Effect;
+            jm.ramp = ramp_tex();
+            jm.kind = j3d::MatKind::Toon;
             jm.iceRock = true;
-            jm.tev0 = {1.0f, 1.0f, 1.0f, 1.0f};
-            jm.tev1 = {0.55f, 0.78f, 0.95f, 1.0f};
-            jm.mat0 = {1.0f, 1.0f, 1.0f, 1.0f};
+            jm.tev1 = {0.30f, 0.50f, 0.78f, 1.0f};
+            jm.tev2 = {0.60f, 0.80f, 0.95f, 1.0f};
         } else if (mat.renderFlags != 1 && is_effect_model(name)) {
             // Glows, stab flashes, auras, wind: unlit translucent GameCube-style effect material
             jm.albedo = tex(a0, false);
             jm.kind = j3d::MatKind::Effect;
             jm.glow = starts_with(mat.name, "lightSaver");
             jm.glitter = starts_with(mat.name, "glitter");  // (the magic arrows' auras garwfi00 / garwfi01 / garwg00)
+            if (jm.glitter && a0 == "zel_aFcolor00") {
+                // the fire / ice aura's flame (rows: alpha 0 above, 255 below) - HD warps that hard edge into tongues
+                // through an indirect map not rebuilt here; unwarped it drew as a straight cut across the cone (critic r1):
+                // its alpha blurred along the rows into a soft ramp
+                const Decoded dd = decode(from, a0);
+                Bytes px = dd.rgba;
+                const int w = int(dd.w), h = int(dd.h), r = std::max(1, h / 5);
+                for (int x = 0; x < w; x++) {
+                    for (int y = 0; y < h; y++) {
+                        int sum = 0, n = 0;
+                        for (int k = -r; k <= r; k++) {
+                            const int yy = std::clamp(y + k, 0, h - 1);
+                            sum += dd.rgba[(size_t(yy) * w + x) * 4 + 3];
+                            n++;
+                        }
+                        px[(size_t(y) * w + x) * 4 + 3] = uint8_t(sum / n);
+                    }
+                }
+                j3d::Texture t;
+                t.name = a0 + "_soft";
+                t.width = uint16_t(w);
+                t.height = uint16_t(h);
+                t.format = j3d::GX_TF_RGBA8;
+                t.alpha = true;
+                t.data = j3d::encode_rgba8(px, uint32_t(w), uint32_t(h));
+                out.textures.push_back(t);
+                jm.albedo = int(out.textures.size() - 1);
+            }
             // the magic armour (WWHD, recorded 2026-10-17 ITest62 + Y): a bright violet shell (ymgcs00
             // bubble_soto_tx: blue-violet C2 to pink-violet C1 by its streak texture) and violet wisps
             // (yaura00 auraMat: C1, faded in by yaura00_r), both added onto the scene

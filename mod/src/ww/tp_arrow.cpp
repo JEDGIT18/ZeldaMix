@@ -24,6 +24,7 @@ J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc:
 bool zm_horse_fp_shot();   // ww_horse.inc: TP's arrow let go in his first-person bow view on Epona
 int zm_horse_arrow_aim();  // ww_horse.inc: (dev) HORSEARROWAIM
 J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp);  // ww_horse.inc: his WW arrow model drawn for this TP arrow
+void zm_horse_arrow_after(fopAc_ac_c* tp);  // ww_actors.inc: a magic arrow combo on Epona runs WW's arrow with TP's
 }  // namespace ww
 
 namespace zm {
@@ -113,6 +114,7 @@ void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
     if (!ww::zm_shell_execute(a)) {
         result = ArrowExecute::g_orig(a);
         horse_fp_arrow(a);
+        ww::zm_horse_arrow_after(a);
     }
     if (retval) *static_cast<int*>(retval) = result;
 }

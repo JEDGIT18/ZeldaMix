@@ -700,7 +700,7 @@ BOOL daArrow_c::procMove() {
                         field_0x6e6 = temp11;
                         field_0x618 = temp12;
                         hitType = 2; // Hit a joint
-                    } else if (mHitJointIndex == JntHitIdx_DELETE_e) {
+                    } else if (mHitJointIndex == JntHitIdx_DELETE_e && (mArrowType == TYPE_NORMAL || !dComIfG_Bgsp()->LineCross(&mLinChk))) { // [zeldamix] magic: into the BG behind (WW)
                         ::ww::fopAcM_delete(this);
                         return TRUE;
                     }

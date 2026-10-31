@@ -251,7 +251,7 @@ bool daArrow_Lighteff_c::_draw() {
 
     mBtk.entry(modelData);
     mBrk.entry(modelData);
-    ::zm::ww_draw_hd_effect(field_0x298); // [zeldamix] HD effect model, unlit
+    ::zm::ww_draw_arrow_aura(field_0x298, field_0x2E8); // [zeldamix] HD aura, unlit, not from inside
     mBrk.remove(modelData);
     mBtk.remove(modelData);
     
@@ -395,6 +395,9 @@ bool daArrow_Lighteff_c::_execute() {
     }
     else {
         fopAcM_seStartCurrent(this, JA_SE_OBJ_LIGHT_ARROW_AMB, 0);
+        { const u8 zmA = dComIfGp_checkCameraAttentionStatus(cam, dCamAttnStts_00000020_e) ? 0x40 : 0xFF; // [zeldamix] dimmed in first person as ice (aim readable)
+          if(field_0x2F4.getEmitter()) { field_0x2F4.getEmitter()->setGlobalAlpha(zmA); }
+          if(field_0x308.getEmitter()) { field_0x308.getEmitter()->setGlobalAlpha(zmA); } }
     }
 
     set_mtx();
