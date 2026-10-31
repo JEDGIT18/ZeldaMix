@@ -98,7 +98,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/compat/excluded/d_a_player_vomit.stub.inc" // [zeldamix] deferred: being swallowed (Jabun/Big Octo) - not in TP
 
-#include "ww/compat/excluded/d_a_player_hammer.stub.inc" // [zeldamix] Skull Hammer (not in TP)
+#include "ww/tww/src/d_a_player_hammer.inc"
 
 #include "ww/tww/src/d_a_player_pushpull.inc"
 

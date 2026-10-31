@@ -63,6 +63,7 @@ void daPy_lk_c::setHammerQuake(cBgS_PolyInfo* param_1, const cXyz* param_2, int 
         mDoAud_seStart(JA_SE_LK_HAMMER_HIT, &mSwordTopPos, iVar6, mReverb);
     }
     if (param_1 != NULL && m355C == 0) {
+        ::zm::hammer_shock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cpp)
         mDoMtx_stack_c::transS(param_2->x, param_2->y, param_2->z);
         mDoMtx_stack_c::ZXYrotM(
             getGroundAngle(param_1, shape_angle.y), shape_angle.y, getGroundAngle(param_1, shape_angle.y + -0x4000)
@@ -180,7 +181,7 @@ BOOL daPy_lk_c::procHammerSideSwing_init() {
     voiceStart(1);
     mProcVar2.m34D4 = shape_angle.y;
     setBlurPosResource(dRes_INDEX_LKANM__HAMMERSIDE_POS_e);
-    setAtParam(AT_TYPE_SKULL_HAMMER, 4, dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_SIDESWING, 50.0f);
+    setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 2, dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_SIDESWING, 50.0f);
     mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_HAMSWINGAA_e));
     m35EC = m_HIO->mItem.mHam.m.field_0xC;
     return true;
@@ -252,7 +253,7 @@ BOOL daPy_lk_c::procHammerFrontSwingReady_init() {
     } else {
         mProcVar2.m34D4 = m34E8;
     }
-    setAtParam(AT_TYPE_SKULL_HAMMER, 4, dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_FRONTSWING, 50.0f);
+    setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_FRONTSWING, 50.0f);
     voiceStart(7);
     mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_HAMSWINGBPREA_e));
     m35EC = m_HIO->mItem.mHam.m.field_0x24;

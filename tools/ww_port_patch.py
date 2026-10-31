@@ -916,6 +916,20 @@ RULES = [
     # calculates the model with modelCalc(): the glide's parachute leaf kept zero matrices (drew nothing)
     (r"mpParachuteFanMorf->calc\(\);", "mpParachuteFanMorf->modelCalc(); // [zeldamix] TP's McaMorf: modelCalc",
      "leaf parachute model calc"),
+    # ---- Skull Hammer (WWITEMS 2026-10-30, d_a_player_hammer.inc; TP side ww/tp_hammer.cpp; user picks) ----
+    # Its hits are TP's Ball and Chain's (AT_TYPE_IRON_BALL; WW's AT_TYPE_SKULL_HAMMER 1 << 16 is TP's boomerang):
+    # the smash and the jump smash at the thrown ball's power 3 (breaks TP's ice walls), the side swing 2
+    (r"setAtParam\(AT_TYPE_SKULL_HAMMER, 4, (dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_FRONTSWING)",
+     r"setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, \1", "hammer smash = TP iron ball 3"),
+    (r"setAtParam\(AT_TYPE_SKULL_HAMMER, 4, (dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_SIDESWING)",
+     r"setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 2, \1", "hammer side swing = TP iron ball 2"),
+    (r"setAtParam\(AT_TYPE_SKULL_HAMMER, 4, (dCcG_At_Spl_UNK1, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_JUMPCUT_HAMMER)",
+     r"setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, \1", "hammer jump smash = TP iron ball 3"),
+    (r"GetAtType\(\) ([=!]=) AT_TYPE_SKULL_HAMMER\b", r"GetAtType() \1 ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */",
+     "hammer type checks"),
+    # The smash's ground hit: TP's Dominion Rod statue ground shock too (d_a_cstatue.cpp, radius 240)
+    (r"^(    if \(param_1 != NULL && m355C == 0\) \{(\r?\n))(?!        ::zm::hammer_shock)",
+     r"\1        ::zm::hammer_shock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cpp)\2", "hammer ground shock"),
 ]
 
 

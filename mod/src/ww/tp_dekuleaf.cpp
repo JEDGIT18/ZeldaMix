@@ -38,6 +38,7 @@ DEFINE_HOOK_SYMBOL("dCcS::SetAtTgGObjInf",
                    CcSetAtTg);
 
 namespace zm {
+bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);  // ww/tp_hammer.cpp
 namespace {
 const dCcD_SrcCps kGaleCps = {
     {
@@ -159,6 +160,7 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
     const cCcD_GObjInf* at = mods::arg<const cCcD_GObjInf*>(args, 1);
     const cCcD_GObjInf* tg = mods::arg<const cCcD_GObjInf*>(args, 2);
     bool r = CcNoHitAtTg::g_orig(ccs, at, tg, mods::arg<cCcD_GStts*>(args, 3), mods::arg<cCcD_GStts*>(args, 4));
+    if (!r && hammer_shock_blocks(at, tg)) r = true;  // (ww/tp_hammer.cpp)
     if (!r && (is_gale(at) || is_tornado(at))) {
         cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
         fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;

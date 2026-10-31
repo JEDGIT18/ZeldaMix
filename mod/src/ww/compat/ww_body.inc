@@ -1944,6 +1944,9 @@ void ww_draw_hd_item(J3DModel* model) {
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
+bool ww_body_hammer_ready() {  // his Skull Hammer smash is winding up (lab: ww/tp_hammer.cpp)
+    return g_body && g_body->mCurProc == ww::daPy_lk_c::daPyProc_HAMMER_FRONT_SWING_READY_e;
+}
 
 // TP's item joints while he holds TP's rod (ww/tp_fishing.cpp)
 bool ww_rod_item_mtx(bool right, Mtx out) { return g_body && ww::zm_rod_item_mtx(g_body, right, out); }

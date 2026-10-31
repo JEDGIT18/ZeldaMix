@@ -375,7 +375,7 @@ void daPy_lk_c::setJumpCutAtParam() {
         }
         setAtParam(AT_TYPE_SWORD, atp, dCcG_At_Spl_UNK1, dCcG_SE_UNK1, dCcG_AtHitMark_Big_e, CUT_TYPE_JUMPCUT_SWORD, radius);
     } else if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
-        setAtParam(AT_TYPE_SKULL_HAMMER, 4, dCcG_At_Spl_UNK1, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_JUMPCUT_HAMMER, 50.0f);
+        setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, dCcG_At_Spl_UNK1, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_JUMPCUT_HAMMER, 50.0f);
     } else if (mActorKeepEquip.getActor()) {
         setEnemyWeaponAtParam(TRUE);
     } else {
@@ -491,16 +491,16 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                     if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK) {
                         uVar12 = JA_SE_LK_W_WEP_HIT;
                     } else if (mAtCps[0].GetAtType() == AT_TYPE_STALFOS_MACE ||
-                               mAtCps[0].GetAtType() == AT_TYPE_SKULL_HAMMER)
+                               mAtCps[0].GetAtType() == ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */)
                     {
                         uVar12 = JA_SE_LK_HAMMER_HIT;
                     } else {
                         uVar12 = JA_SE_LK_SW_HIT_S;
                     }
-                    if (mAtCps[0].GetAtType() != AT_TYPE_SKULL_HAMMER || !checkNoResetFlg0(daPyFlg0_UNK10000000)) {
+                    if (mAtCps[0].GetAtType() != ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */ || !checkNoResetFlg0(daPyFlg0_UNK10000000)) {
                         mDoAud_seStart(uVar12, &mSwordTopPos, uVar7, mReverb);
                     }
-                    if (mAtCps[0].GetAtType() == AT_TYPE_SKULL_HAMMER && mCurProc != daPyProc_JUMP_CUT_e) {
+                    if (mAtCps[0].GetAtType() == ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */ && mCurProc != daPyProc_JUMP_CUT_e) {
                         onNoResetFlg0(daPyFlg0_UNK10000000);
                     }
                     int attrib_code = dComIfG_Bgsp()->GetAttributeCode(mLinkLinChk);
