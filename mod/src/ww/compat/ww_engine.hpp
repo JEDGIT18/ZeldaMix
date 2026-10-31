@@ -303,9 +303,19 @@ inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(u16 particleID, const c
 inline void dComIfGp_particle_setStripes(u16 particleID, const cXyz* pos, const csXyz* angle, const cXyz* scale, u8 a, u16 b) {
     if (dPa_control_c* pc = ww_particle_control()) pc->setNormalStripes(particleID, pos, angle, scale, a, b);
 }
-// WW's ground-type landing dust (WW ground attribute codes); TP's own footstep dust is used instead.
-template <class... A>
-inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(A&&...) { return NULL; }
+inline void dComIfGp_particle_setSimple(u16 particleID, cXyz* pos, u8 alpha = 0xFF) {  // (fire arrow heat haze)
+    static const GXColor kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
+    if (dPa_control_c* pc = ww_particle_control()) pc->setSimple(particleID, pos, alpha, kWhite, kWhite, 0);
+}
+// WW's ground-type puff (dPa_control_c::setSimpleLand: grass clippings on grass, water spray, else toon smoke),
+// used by his Deku Leaf swing and Skull Hammer smash only; TP's attribute 4 is grass as WW's.
+inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(int code, const cXyz* pos, const csXyz* angle, f32 s1, f32 s2,
+                                                       f32 s3, dKy_tevstr_c* tevStr, int* id, int flag) {
+    dPa_control_c* pc = ww_particle_control();
+    JPABaseEmitter* e = pc ? pc->setSimpleLand(code, pos, angle, s1, s2, s3, tevStr, id, flag) : NULL;
+    ::zm::dev("WW ground puff: attribute {} -> particle {:#x}{}", code, *id, e ? "" : " (none)");
+    return e ? ww_particle_trace(u16(*id), e) : NULL;
+}
 inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) { dPa_control_c::forceDeleteEmitter(emitter); }
 // WW's ground-attribute effect table (dPa_control_c::checkAtrCodeEffect: water splash, grass, else
 // toon smoke) for setFootEffect: his roll's smoke trail, landing and grass/water steps (footstep dust

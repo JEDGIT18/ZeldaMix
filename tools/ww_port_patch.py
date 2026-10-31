@@ -927,6 +927,10 @@ RULES = [
      r"setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, \1", "hammer jump smash = TP iron ball 3"),
     (r"GetAtType\(\) ([=!]=) AT_TYPE_SKULL_HAMMER\b", r"GetAtType() \1 ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */",
      "hammer type checks"),
+    # Its hit sound on TP targets is the ball's (TP d_a_alink_ironball.inc: dCcD_SE_HAMMER; user pick 2026-10-31):
+    # WW's 6 is TP's hammer in sheets/hit_sounds.json (ww_hit_se_to_tp), WW's metal would be TP's metal weapon
+    (r"(::AT_TYPE_IRON_BALL /\* \[zeldamix\] TP's ball-and-chain hit \*/, [23], dCcG_At_Spl_UNK[01], )dCcG_SE_METAL\b",
+     r"\1dCcG_SE_UNK6 /* [zeldamix] TP's ball hit sound */", "hammer hit sound = TP's ball"),
     # The smash's ground hit: TP's Dominion Rod statue ground shock too (d_a_cstatue.cpp, radius 240)
     (r"^(    if \(param_1 != NULL && m355C == 0\) \{(\r?\n))(?!        ::zm::hammer_shock)",
      r"\1        ::zm::hammer_shock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cpp)\2", "hammer ground shock"),

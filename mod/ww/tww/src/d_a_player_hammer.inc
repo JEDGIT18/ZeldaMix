@@ -181,7 +181,7 @@ BOOL daPy_lk_c::procHammerSideSwing_init() {
     voiceStart(1);
     mProcVar2.m34D4 = shape_angle.y;
     setBlurPosResource(dRes_INDEX_LKANM__HAMMERSIDE_POS_e);
-    setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 2, dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_SIDESWING, 50.0f);
+    setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 2, dCcG_At_Spl_UNK0, dCcG_SE_UNK6 /* [zeldamix] TP's ball hit sound */, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_SIDESWING, 50.0f);
     mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_HAMSWINGAA_e));
     m35EC = m_HIO->mItem.mHam.m.field_0xC;
     return true;
@@ -253,7 +253,7 @@ BOOL daPy_lk_c::procHammerFrontSwingReady_init() {
     } else {
         mProcVar2.m34D4 = m34E8;
     }
-    setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_FRONTSWING, 50.0f);
+    setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, dCcG_At_Spl_UNK0, dCcG_SE_UNK6 /* [zeldamix] TP's ball hit sound */, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_FRONTSWING, 50.0f);
     voiceStart(7);
     mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_HAMSWINGBPREA_e));
     m35EC = m_HIO->mItem.mHam.m.field_0x24;

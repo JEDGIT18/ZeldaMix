@@ -683,7 +683,18 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
             VECNormalize(&vec, &vec);
             csXyz angle;
             cM3d_CalcVecZAngle(vec, &angle);
-            const int mark = o->GetAtHitMark();
+            int mark = o->GetAtHitMark();
+            {  // TP draws no hit mark on targets that ask for none (dCcS::ProcAtTgHitmark, d_cc_s.cpp:477-491):
+               // the no-hit-mark TG bit (TP's hawk grass...), and a sword-type hit on a TG of spl 1
+                dCcD_GObjInf* tg = (dCcD_GObjInf*)o->GetAtHitGObj();
+                if (tg != nullptr && (tg->ChkTgNoHitMark() ||
+                                      ((o->GetAtType() & (::AT_TYPE_WOLF_ATTACK | ::AT_TYPE_WOLF_CUT_TURN | ::AT_TYPE_10000000 |
+                                                          ::AT_TYPE_MIDNA_LOCK | ::AT_TYPE_HOOKSHOT | ::AT_TYPE_SHIELD_ATTACK |
+                                                          ::AT_TYPE_NORMAL_SWORD)) &&
+                                       tg->GetTgSpl() == ::dCcG_Tg_Spl_UNK_1))) {
+                    mark = ww::dCcG_AtHitMark_None_e;
+                }
+            }
             if (mark == ww::dCcG_AtHitMark_Big_e) {
                 ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_CRITICALHITFLASH, pos);
                 cXyz scale(2.0f, 2.0f, 2.0f);
