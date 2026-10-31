@@ -458,6 +458,7 @@ void ww_draw_hd_item(J3DModel* model);  // one of his HD item models, lit like h
 void ww_draw_hd_effect(J3DModel* model);  // one of his HD effect models, unlit (ww_body.inc)
 void ww_draw_arrow_aura(J3DModel* model, int type);  // a magic arrow's aura: not while the camera is inside it (ww_body.inc)
 void ww_draw_ice_shard(J3DModel* model);  // an ice arrow crystal shard: not while the camera is inside it (ww_body.inc)
+bool ww_near_eye(const cXyz& p, f32 dist);  // a point within dist of the camera's eye (ww_body.inc)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)

@@ -228,6 +228,15 @@ void lab_save() {
 
 void lab_magic() {
     lab_table_dump();
+    // ZM_DEV_HURRICANE=1: the Hurricane Spin learned (its save bit) once in play
+    static bool s_hurDone = false;
+    if (!s_hurDone && daPy_getPlayerActorClass() != nullptr) {
+        s_hurDone = true;
+        if (const char* h = std::getenv("ZM_DEV_HURRICANE"); h != nullptr && *h == '1') {
+            hurricane_grant();
+            zm::dev("lab: Hurricane Spin learned");
+        }
+    }
     static bool s_done = false;
     if (!s_done) {
         const char* env = std::getenv("ZM_DEV_MAGIC");
@@ -548,6 +557,15 @@ void magic_upgrade() {
 }
 
 bool magic_granted() { return dComIfGs_getMaxMagic() != 0; }
+
+// The Hurricane Spin (WW: Orca's lesson sets event bit 0B20; procCutTurnMove_init reads it, with sword + magic >= 2).
+// WW event bits here aren't saved (bridge.cpp), so it is one bit of the save's dSv_player_status_a_c::unk29 (0x1D),
+// which TP zeroes on a new game and never reads: bit 0 Switch Link, bit 1 the ring's page, bit 2 this.
+namespace {
+u8& hurricane_byte() { return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29; }
+}  // namespace
+void hurricane_grant() { hurricane_byte() |= 4; }
+bool hurricane_learned() { return (hurricane_byte() & 4) != 0; }
 
 int magic_shown() { return g_shown < 0.0f ? dComIfGs_getMagic() : int(g_shown + 0.5f); }
 

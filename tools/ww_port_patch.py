@@ -943,6 +943,16 @@ RULES = [
      "hammer: whirl"),
     (r"::zm::hammer_flash\(emitter, mDoMtx_stack_c::get\(\)\); // \[zeldamix\] the shock flash as WWHD shows it",
      "emitter->setGlobalRTMatrix(mDoMtx_stack_c::get());", "hammer: shock flash as WW (undo a dev test)"),
+    # ---- Hurricane Spin (WWITEMS3 2026-10-31, user picks: its hits are TP's Great Spin - cut type LARGE_TURN
+    # (sheets/cut_types.json cut_roll) at TP's Great Spin power 4 for every sword (d_a_alink_cut.inc procCutTurnInit:
+    # atp = 4 when checkCutLargeTurnState); WW's rules otherwise: learned bit 0B20 (tp_magic.cpp hurricane_grant),
+    # magic >= 2, -2, WW input, dizzy end) ----
+    (r"(    mAtCyl\.SetR\(m35A4 \* 0\.5f\);(\r?\n))(    mProcVar0\.m34D0 = m_HIO->mCut\.mCutRoll\.m\.field_0x2;)",
+     r"\1    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)\2\3",
+     "Hurricane Spin: TP's Great Spin power"),
+    (r"    mAtCyl\.SetAtAtp\((?:0x4|::ww::zm_tp_sword_atp\(4, 1\)\); mAtCyl\.SetAtMtrl\(::zm::ww_tp_sword_mtrl\(\))\); // \[zeldamix\] (?:TP Link's power // \[zeldamix\] )?TP's Great Spin power, every sword \(user pick\)",
+     "    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)",
+     "Hurricane Spin: TP's Great Spin power"),
     # ---- Fire / Ice / Light Arrows (WWITEMS2 2026-10-31, d_a_arrow.cpp; TP side ww/tp_magicarrows.cpp; user picks) ----
     # WW's elemental AT types (1 << 18/19/20) are TP's electromagnet pull / Spinner / statue boss swing: his magic
     # arrows hit as TP arrows with TP's material (zm_arrow_mtrl, ww_arrow.hpp); fire and ice at power 3 (TP 30,
@@ -986,6 +996,11 @@ RULES = [
      r"          if(field_0x2F4.getEmitter()) { field_0x2F4.getEmitter()->setGlobalAlpha(zmA); }\2"
      r"          if(field_0x308.getEmitter()) { field_0x308.getEmitter()->setGlobalAlpha(zmA); } }\2",
      "arrow effects: light dimmed in first person"),
+    # The ice arrow's hit flash (ARWI_HITA00) right before his first-person eye whited out the whole view (arrows
+    # critic r2, a movebox in front): not shown within 300 of the camera (::zm::ww_near_eye, ww_body.inc)
+    (r"(?<!if \(!::zm::ww_near_eye\(field_0x6a8, 300\.0f\)\) )dComIfGp_particle_setP1\(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10\);",
+     "if (!::zm::ww_near_eye(field_0x6a8, 300.0f)) dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10); // [zeldamix] not at his eye",
+     "ice arrow: no hit flash at the eye"),
     # the aura: from both sides, not while the camera is inside it (critic r1: a hard edge in third person)
     (r"(?<!// )mDoExt_modelUpdateDL\(field_0x298\);", "::zm::ww_draw_arrow_aura(field_0x298, field_0x2E8); // [zeldamix] HD aura, unlit, not from inside",
      "arrow effects: HD aura"),

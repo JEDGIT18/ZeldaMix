@@ -1957,13 +1957,18 @@ void ww_draw_hd_effect(J3DModel* model) {  // (his magic arrows' WW effect model
     model->calc();
     g_hdLink.draw_model(link, model, false, false);
 }
+// A point within dist of the camera's eye (his first-person view: an effect there would fill it)
+bool ww_near_eye(const cXyz& p, f32 dist) {
+    view_class* v = ::dComIfGd_getView();
+    return v != nullptr && (v->lookat.eye - p).abs2() < dist * dist;
+}
 // One ice arrow crystal shard (gicer00, +-11 at scale 6.3-10.8): toon lit as WW lights it, not while the camera is in
-// or within 120 of it (a hit right in front of his first-person view filled the view with shards: critic r1)
+// or within 260 of it (a hit in front of his first-person view filled the view with shards: arrows critic r1 / r2)
 void ww_draw_ice_shard(J3DModel* model) {
     if (view_class* v = ::dComIfGd_getView()) {
         MtxP m = model->getBaseTRMtx();
         const cXyz c(m[0][3], m[1][3], m[2][3]);
-        const f32 r = 13.0f * model->getBaseScale()->x + 120.0f;  // (a margin: shards right before the eye fill the view)
+        const f32 r = 13.0f * model->getBaseScale()->x + 260.0f;  // (a margin: shards right before the eye fill the view)
         if ((v->lookat.eye - c).abs2() < r * r) return;
     }
     ww_draw_hd_item(model);

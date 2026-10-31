@@ -19,4 +19,8 @@ void magic_upgrade();
 bool magic_granted();
 // The meter's shown value (WW mItemNowMagicCount: moves toward the save value while it fills/drains).
 int magic_shown();
+// The Hurricane Spin (WW event bit 0B20, read by WW's spin charge): learned = one save bit (tp_magic.cpp).
+// hurricane_grant() is the call for whatever teaches it (the Hero's Shade lessons later); lab ZM_DEV_HURRICANE=1.
+void hurricane_grant();
+bool hurricane_learned();
 }  // namespace zm

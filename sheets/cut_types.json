@@ -15,7 +15,7 @@
     {"id": "cut_kesa", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_KESA_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_FINISH_VERTICAL", "ww_anim": "cutkesa", "status": "built"},
     {"id": "cut_turn", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_TURN_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturn", "status": "built"},
     {"id": "cut_turn_move", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_TURN_MOVE_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturn", "status": "built"},
-    {"id": "cut_roll", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_ROLL_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_TURN_RIGHT", "ww_anim": "cutturnb", "status": "built"},
+    {"id": "cut_roll", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_ROLL_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_LARGE_TURN_RIGHT", "ww_anim": "cutturnb", "status": "built"},
     {"id": "cut_reverse", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_CUT_REVERSE_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
     {"id": "jump_cut", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},
     {"id": "jump_cut_land", "ww_proc_enum": "::ww::daPy_lk_c::daPyProc_JUMP_CUT_LAND_e", "tp_cut_type_enum": "::daPy_py_c::CUT_TYPE_JUMP", "ww_anim": "jattack", "status": "built"},

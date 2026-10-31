@@ -218,7 +218,11 @@ bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
     return specialCode != 2 && normalY < s_slideCos;
 }
 
-bool ww_event_bit(u16 flag) { return g_wwEventBits.test(flag); }
+bool hurricane_learned();  // ww/tp_magic.cpp: the Hurricane Spin's save bit
+bool ww_event_bit(u16 flag) {
+    if (flag == 0x0B20 && hurricane_learned()) return true;  // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)
+    return g_wwEventBits.test(flag);
+}
 void ww_set_event_bit(u16 flag, bool on) { g_wwEventBits.set(flag, on); }
 
 void ww_request_handoff(const char* why) {

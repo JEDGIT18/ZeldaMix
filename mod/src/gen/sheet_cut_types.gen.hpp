@@ -24,7 +24,7 @@ inline constexpr CutTypesRow kCut_types_cut_ex_mj{"cut_ex_mj", ::ww::daPy_lk_c::
 inline constexpr CutTypesRow kCut_types_cut_kesa{"cut_kesa", ::ww::daPy_lk_c::daPyProc_CUT_KESA_e, ::daPy_py_c::CUT_TYPE_FINISH_VERTICAL, "cutkesa", "built"};
 inline constexpr CutTypesRow kCut_types_cut_turn{"cut_turn", ::ww::daPy_lk_c::daPyProc_CUT_TURN_e, ::daPy_py_c::CUT_TYPE_TURN_RIGHT, "cutturn", "built"};
 inline constexpr CutTypesRow kCut_types_cut_turn_move{"cut_turn_move", ::ww::daPy_lk_c::daPyProc_CUT_TURN_MOVE_e, ::daPy_py_c::CUT_TYPE_TURN_RIGHT, "cutturn", "built"};
-inline constexpr CutTypesRow kCut_types_cut_roll{"cut_roll", ::ww::daPy_lk_c::daPyProc_CUT_ROLL_e, ::daPy_py_c::CUT_TYPE_TURN_RIGHT, "cutturnb", "built"};
+inline constexpr CutTypesRow kCut_types_cut_roll{"cut_roll", ::ww::daPy_lk_c::daPyProc_CUT_ROLL_e, ::daPy_py_c::CUT_TYPE_LARGE_TURN_RIGHT, "cutturnb", "built"};
 inline constexpr CutTypesRow kCut_types_cut_reverse{"cut_reverse", ::ww::daPy_lk_c::daPyProc_CUT_REVERSE_e, ::daPy_py_c::CUT_TYPE_JUMP, "jattack", "built"};
 inline constexpr CutTypesRow kCut_types_jump_cut{"jump_cut", ::ww::daPy_lk_c::daPyProc_JUMP_CUT_e, ::daPy_py_c::CUT_TYPE_JUMP, "jattack", "built"};
 inline constexpr CutTypesRow kCut_types_jump_cut_land{"jump_cut_land", ::ww::daPy_lk_c::daPyProc_JUMP_CUT_LAND_e, ::daPy_py_c::CUT_TYPE_JUMP, "jattack", "built"};

@@ -1548,6 +1548,7 @@ BOOL daPy_lk_c::procCutRoll_init() {
 #endif
     }
     mAtCyl.SetR(m35A4 * 0.5f);
+    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)
     mProcVar0.m34D0 = m_HIO->mCut.mCutRoll.m.field_0x2;
     current.angle.y = shape_angle.y;
     setFootEffectPosType(4);

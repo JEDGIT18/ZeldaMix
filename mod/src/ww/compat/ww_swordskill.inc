@@ -289,8 +289,12 @@ void zm_spin_sphere(daPy_lk_c* b) {
     s_spinSph.SetAtSe(b->mAtCyl.GetAtSe());
     s_spinSph.OnAtNoHitMark();
     const bool light = a->checkNoResetFlg3(::daPy_py_c::FLG3_UNK_100000);  // TP: the Light Sword
-    const f32 maxR = light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadius : ::daAlinkHIO_cutTurn_c0::m.mAttackRadius;
-    const f32 accel = light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadiusAccel : ::daAlinkHIO_cutTurn_c0::m.mAttackRadiusAccel;
+    // the Hurricane Spin hits as TP's Great Spin (user pick): its reach too (procCutTurnInit: mLargeAttackRadius / Accel)
+    const bool large = b->mCurProc == daPy_lk_c::daPyProc_CUT_ROLL_e;
+    const f32 maxR = large ? ::daAlinkHIO_cutTurn_c0::m.mLargeAttackRadius
+                           : light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadius : ::daAlinkHIO_cutTurn_c0::m.mAttackRadius;
+    const f32 accel = large ? ::daAlinkHIO_cutTurn_c0::m.mLargeAttackAccel
+                            : light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadiusAccel : ::daAlinkHIO_cutTurn_c0::m.mAttackRadiusAccel;
     cXyz c = b->current.pos;
     c.y += 50.0f;
     if (!s_spinOn) {

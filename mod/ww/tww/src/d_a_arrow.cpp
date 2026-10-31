@@ -796,7 +796,7 @@ BOOL daArrow_c::procMove() {
                 if (dComIfG_Bgsp()->ChkGrpInf(mLinChk, 0x200)) {
                     fopAcM_create(fpcNm_Obj_Magmarock_e, NULL, &field_0x6a8, current.roomNo);
                 } else {
-                    dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10);
+                    if (!::zm::ww_near_eye(field_0x6a8, 300.0f)) dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10); // [zeldamix] not at his eye
                     
                     fopAcM_createChild(
                         fpcNm_ARROW_ICEEFF_e, fopAcM_GetID(this),
