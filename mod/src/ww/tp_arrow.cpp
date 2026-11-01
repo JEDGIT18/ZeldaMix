@@ -9,6 +9,7 @@
 
 #include "mods/svc/hook.hpp"
 
+#include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_arrow.h"
 #include "d/d_bg_s_lin_chk.h"
 #include "d/d_com_inf_game.h"
@@ -16,6 +17,7 @@
 // The process methods (static, called through TP's method table)
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_execute", int(daArrow_c*), ArrowExecute);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_draw", int(daArrow_c*), ArrowDraw);
+DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);  // (TP's bow on Epona: the ring's bow combos)
 
 namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not one of his
@@ -119,6 +121,30 @@ void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
     if (retval) *static_cast<int*>(retval) = result;
 }
 
+// TP's item change on the other button (checkItemChangeFromButton -> checkNewItemChange): a button whose item is not
+// the one in hand changes to it - ITEM_PROC_COMMON_CHANGE_ITEM: mSelectItemId = that button, itemEquip (take-out),
+// RFLG0_UNK_80 aims again; so on Epona (TP's code runs his bow there) his bow <-> Bomb Arrows switch. TP reads the
+// ring's bow + WW magic arrow as its plain bow (zm_ww_ring.hpp), so fire <-> ice or plain <-> fire were "the same
+// item" to TP (NONE). With the ring's numbers (ww_ring_select) they are other items: TP's own check is asked again
+// as for another item (its bow in hand set aside for the call), so all its other conditions still apply.
+void on_new_item_change(ModContext*, void* args, void* retval, void*) {
+    daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
+    const u8 btn = mods::arg<u8>(args, 1);
+    int r = AlinkNewItemChange::g_orig(a, btn);
+    if (r == 0 && btn < 2 && a->mSelectItemId < 2 && btn != a->mSelectItemId && a->mEquipItem == dItemNo_BOW_e &&
+        dComIfGp_getSelectItem(btn) == dItemNo_BOW_e && ww_ring_select(btn) != ww_ring_select(a->mSelectItemId)) {
+        const u16 keep = a->mEquipItem;
+        a->mEquipItem = dItemNo_NONE_e;
+        r = AlinkNewItemChange::g_orig(a, btn);
+        a->mEquipItem = keep;
+        if (a->mItemTrigger & (1 << btn)) {  // (TP asks every frame for both buttons; it acts on a press)
+            ::zm::dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}", btn == 0 ? "X" : "Y",
+                int(ww_ring_select(a->mSelectItemId)), int(ww_ring_select(btn)), r);
+        }
+    }
+    if (retval) *static_cast<int*>(retval) = r;
+}
+
 void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
     daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
     int result = 1;
@@ -138,6 +164,9 @@ ModResult install_arrow_hooks(ModError* error) {
     }
     if (mods::hook::replace<ArrowDraw>(on_arrow_draw) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daArrow_draw");
+    }
+    if (mods::hook::replace<AlinkNewItemChange>(on_new_item_change) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::checkNewItemChange");
     }
     return MOD_OK;
 }

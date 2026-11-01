@@ -461,3 +461,25 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     b->onResetFlg0(daPy_lk_c::daPyRFlg0_ARROW_SHOOT);
     return TRUE;
 }
+
+// checkNewItemChange (port rule): TP's rule for the bow's other forms on the other button. TP numbers the bow,
+// its Bomb Arrows and the slingshot as different items, and so are the ring's bow + magic arrow (kTpBowFire..):
+// a button whose item is not the one in his hand changes to it, also while aiming (d_a_alink.cpp
+// checkItemChangeFromButton -> checkNewItemChange: ITEM_PROC_COMMON_CHANGE_ITEM -> itemEquip: TP Link leaves the
+// aim (PROC_BOW_SUBJECT / MOVE -> PROC_WAIT), takes it out, and RFLG0_UNK_80 aims again with it). WW numbers all
+// of them its bow (sheets/items.json), so WW's own check saw the same item and the button did nothing. Here: WW's
+// take animation (setAnimeEquipItem) for the new button, out of the aim into WW's wait; at its frame WW sets the
+// bow again and daPyRFlg0_UNK80 aims (checkNextBowMode). -1 = not this case.
+int zm_bow_button(daPy_lk_c* b, u8 btn) {
+    if (btn > 1 || b->mReadyItemBtn > 1 || btn == b->mReadyItemBtn) return -1;
+    if (!b->checkBowItem(b->mEquipItem) || !b->checkBowItem(dComIfGp_getSelectItem(btn))) return -1;
+    const u8 inHand = ::zm::ww_ring_select(b->mReadyItemBtn), other = ::zm::ww_ring_select(btn);
+    if (inHand == other) return -1;  // (TP: the same item, nothing)
+    const bool aiming = b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_BOW_MOVE_e;
+    ::zm::dev("bow: {} pressed, item {:#x} -> {:#x}{}", btn == 0 ? "X" : "Y", int(inHand), int(other), aiming ? ", leaves the aim" : "");
+    b->mReadyItemBtn = btn;
+    b->setAnimeEquipItem();
+    if (!aiming) return FALSE;
+    b->changeWaitProc();
+    return TRUE;
+}

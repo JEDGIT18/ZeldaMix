@@ -739,6 +739,10 @@ RULES = [
     # TP's Dominion Rod on X/Y (ww_crod.inc zm_crod_button), after the Ball and Chain
     (r"(    if \(int zi = zm_ironball_button\(this, i_itemBtn\); zi >= 0\) return zi; // \[zeldamix\] TP's Ball and Chain)(\r?\n)(?!\s+if \(int zc)",
      r"\1\2    if (int zc = zm_crod_button(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod\2", "crod button"),
+    # TP: the bow's other forms (Bomb Arrows, slingshot, the ring's magic arrows) on the other button are other items:
+    # pressed, also while aiming, he changes to it and aims again (ww_sling.inc zm_bow_button; WW numbers all its bow)
+    (r"(    if \(int zc = zm_crod_button\(this, i_itemBtn\); zc >= 0\) return zc; // \[zeldamix\] TP's Dominion Rod)(\r?\n)(?!\s+if \(int zw)",
+     r"\1\2    if (int zw = zm_bow_button(this, i_itemBtn); zw >= 0) return zw; // [zeldamix] TP: another bow combo = another item\2", "bow combo button"),
     # his conductor's grip on the baton while TP's Dominion Rod is out (WW's Wind Waker hand)
     (r"\} else if \(mEquipItem == dItemNo_WIND_WAKER_e\) \{(\r?\n        lHand_JntNo = HANDS_JNT_CL_LHANDF_e;)",
      r"} else if (mEquipItem == dItemNo_WIND_WAKER_e || zm_crod_out() /* [zeldamix] TP's Dominion Rod */) {\1", "crod baton grip"),

@@ -166,6 +166,7 @@ BOOL zm_sling_make(daPy_lk_c* b);                // makeArrow: a seed, no WW arr
 bool zm_sling_loaded(daPy_lk_c* b);
 void zm_bow_draw_se(daPy_lk_c* b);               // draw sound: WW's bow or TP's slingshot
 BOOL zm_sling_shoot(daPy_lk_c* b);               // released: TP's seed (FALSE: not the slingshot)
+int zm_bow_button(daPy_lk_c* b, u8 btn);         // another bow combo's button pressed (-1: not that case)
 extern f32 g_zmSlingMount[7];                    // dev tuning (ZM_DEV_LANTERN_FILE SLING / SLINGSHOT)
 extern f32 g_zmSlingShot[3];
 extern f32 g_zmSlingPull;
