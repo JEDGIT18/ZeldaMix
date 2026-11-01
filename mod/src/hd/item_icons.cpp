@@ -6,7 +6,8 @@
 // 0x920 bytes) - a ResTIMG TP's J2DPicture draws as it is.
 //
 // Sources (permanent_2d_<lang>.pack): BtnItemIcon_00 Icon128_NN (128x128, the Item menu's icons) for the items,
-// Arrow_00 Fire/Ice/LightArrow_00 (WWHD's arrow-type tiles shown while aiming the bow) for the magic arrows,
+// BtnCollectIconMask_00 CollectIconMask_00 (the Collection screen's Hero's Charm, worn: blue eyes; _01 = not worn)
+// for the Hero's Charm (Icon128_28 is the Joy Pendant), Arrow_00 Fire/Ice/LightArrow_00 (WWHD's arrow-type tiles shown while aiming the bow) for the magic arrows,
 // and the Hero's Bow icon with that arrow tile in its corner for the bow combined with a magic arrow.
 #include "hd/item_icons.hpp"
 
@@ -425,7 +426,7 @@ const ItemIcon kItemIcons[] = {
     {"ww_light_arrow", "Arrow_00.szs", "timg/LightArrow_00^l.bflim", 1, "00155"},
     {"ww_telescope", "BtnItemIcon_00.szs", "timg/Icon128_10^l.bflim", 1, "00133"},
     {"ww_grappling_hook", "BtnItemIcon_00.szs", "timg/Icon128_11^l.bflim", 1, "00138"},
-    {"ww_heros_charm", "BtnItemIcon_00.szs", "timg/Icon128_28^l.bflim", 1, "00168"},
+    {"ww_heros_charm", "BtnCollectIconMask_00.szs", "timg/CollectIconMask_00^l.bflim", 1, "00168"},
 };
 const int kItemIconCount = int(sizeof(kItemIcons) / sizeof(kItemIcons[0]));
 
