@@ -1,11 +1,11 @@
 #ifndef D_A_HIMO2_H
 #define D_A_HIMO2_H
 
-#include "d/d_bg_s_acch.h"
-#include "d/d_cc_d.h"
-#include "f_op/f_op_actor.h"
-#include "m_Do/m_Do_ext.h"
-#include "m_Do/m_Do_hostIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_acch.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_hostIO.h"
 
 struct himo2_s {
     /* 0x00 */ u8 m00[0x0C - 0x00];

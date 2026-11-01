@@ -1027,6 +1027,41 @@ RULES = [
      "::zm::ww_draw_ice_shard(field_0x298[i]); // [zeldamix] HD ice, toon lit", "arrow effects: HD ice models"),
     (r"(mBck\.entry\(mdl_data\);(\r?\n)\s+if\(field_0xA3C == 1\) \{(\r?\n)\s+)::zm::ww_draw_hd_(?:item|effect)\(mpModel\); // \[zeldamix\] HD (?:model, toon lit|ice, unlit)",
      r"\1::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD ice, toon lit", "arrow effects: HD ice floe"),
+    # ---- Grappling Hook (WWITEMS5 2026-11-01, d_a_himo2.cpp / d_a_player_rope.inc; TP side ww/compat/ww_himo2.inc; user picks) ----
+    # WW's hook latches only onto Kui actors (placed grapple points); TP has none: its target is TP's overhead
+    # Clawshot surface under his aim dot (zm_grapple_target: a stand-in Kui at that point)
+    (r"^(static fopAc_ac_c\* search_target\(himo2_class\* i_this, cXyz param_2\) \{)(\r?\n)(?!    return ::ww::zm_grapple_target)",
+     r"\1\2    return ::ww::zm_grapple_target(i_this, param_2); // [zeldamix] TP's overhead Clawshot surfaces (user pick)\2",
+     "grappling hook: TP targets"),
+    # WW-only actors his hook looks for (Kui posts, Gohdan, the Helmaroc King): WW process names compared with TP
+    # actors' TP names could match some TP actor, whose memory the boss branches then write - never matched in TP
+    (r"fopAcM_GetName\(param_1\) == fpcNm_(KUI|DR2|BTD)_e", r"false /* [zeldamix] WW-only \1: not in TP */",
+     "grappling hook: no WW-only actors"),
+    (r"if \(fopAcM_GetName\(r4_r27\) == fpcNm_BK_e\) \{", "if (false /* [zeldamix] WW Bokoblin: not in TP */) {",
+     "grappling hook: no WW Bokoblin"),
+    # WW's hanging ropes (himo3) are caught by touching them: none in TP (a TP actor's name could match WW's number)
+    (r"fopAcM_GetName\(hit_actor\) == fpcNm_HIMO3_e", "false /* [zeldamix] no WW hanging ropes in TP */",
+     "grappling hook: no WW hanging ropes"),
+    # WW engine names on TP's: camera eye, BG, acch poly, toon colour, attention (TP returns a pointer)
+    (r"view\.mLookat\.mEye", "view.lookat.eye", "grappling hook: TP camera eye"),
+    (r"g_dComIfG_gameInfo\.play\.mBgS\b", "::dComIfG_Bgsp()", "grappling hook: TP BG"),
+    (r"i_this->m2574\.GetOnePolyInfo\(&local_24\)", "::ww::zm_acch_one_poly(i_this->m2574, &local_24)", "grappling hook: acch poly"),
+    (r"&actor->zm_actor_k0\(\)", "&zm_actor_k0()", "grappling hook: toon colour"),
+    (r"attention = &dComIfGp_getAttention\(\);", "attention = dComIfGp_getAttention(); // [zeldamix] TP: a pointer",
+     "grappling hook: TP attention"),
+    (r"COMPOUND_LITERAL\(GXColor\)\{200, 0x96, 50, 0xFF\}", "::ww::zm_rope_color()", "grappling hook: rope colour"),
+    # WW's wrap shot (the camera circling the rope as it coils round the post) is a WW event the hook orders
+    # itself; his hook is no TP process (TP's events can't take it), and a TP event hands WW Link to TP: the shot
+    # runs on TP's camera without one (WW's case -1 goes straight on; no TP event reset)
+    (r"(    case -1: \{(\r?\n)        if \()!actor->eventInfo\.checkCommandDemoAccrpt\(\)\)",
+     r"\1false /* [zeldamix] no TP event: WW's wrap shot runs on TP's camera */)", "grappling hook: no TP event"),
+    (r"(fopAcM_SetParam\(actor, 2\);(\r?\n)\s+)dComIfGp_event_reset\(\);", r"\1// dComIfGp_event_reset(); // [zeldamix] no event of his to end",
+     "grappling hook: no TP event reset"),
+    # (the special Ganon's Tower rope: an int of a u32 - std::abs is ambiguous)
+    # (WW's wood chips where the hook strikes wood: TP's same-signature function is found too, by its arguments)
+    (r"emitter = dComIfGp_particle_set\((\r?\n\s+dPa_name::ID_AK_JN_ELEMENTKIKUZU00,)", r"emitter = ::ww::dComIfGp_particle_set(\1",
+     "grappling hook: WW particle"),
+    (r"int iVar2 = abs\(uVar1\);", "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)", "grappling hook: abs"),
 ]
 
 

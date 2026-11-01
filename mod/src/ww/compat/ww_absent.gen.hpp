@@ -585,19 +585,6 @@ public:
     template <class... A> ww_absent_value set_mtx(A&&...) const { return {}; }
 };
 
-// himo2_class: absent in Twilight Princess (from tww d/actor/d_a_himo2.h)
-class himo2_class : public fopAc_ac_c {
-public:
-    template <class... A> ww_absent_value setTargetPos(A&&...) const { return {}; }
-};
-
-// himo3_class: absent in Twilight Princess (from tww d/actor/d_a_himo3.h)
-class himo3_class : public fopAc_ac_c {
-public:
-    template <class... A> ww_absent_value getPlayerMoveLength(A&&...) const { return {}; }
-    template <class... A> ww_absent_value setActorHang(A&&...) const { return {}; }
-};
-
 // dMat_control_c: absent in Twilight Princess (from tww d/d_material.h)
 class dMat_control_c {
 public:

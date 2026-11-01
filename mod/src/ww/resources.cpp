@@ -175,6 +175,14 @@ std::string mat_anim_path(const std::string& name, const std::string& type) {
 }  // namespace
 
 void* ww_res_get(const char* arc, int idx) {
+    if (!std::strcmp(arc, "Always") && idx == 0x7E) {  // BTI_ROPE: the Grappling Hook's rope (converter v71)
+        static void* s_rope = nullptr;
+        if (!s_rope && heap()) {
+            HeapScope scope(heap());
+            s_rope = load("bti/rope.bti");
+        }
+        if (s_rope) return s_rope;
+    }
     if (!std::strcmp(arc, "Always")) return white_bti();
     auto it = g_link.find(idx);
     if (it != g_link.end()) return it->second;

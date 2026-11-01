@@ -1,12 +1,12 @@
 #ifndef D_A_HIMO3_H
 #define D_A_HIMO3_H
 
-#include "f_op/f_op_actor.h"
-#include "m_Do/m_Do_ext.h"
-#include "d/d_bg_s_acch.h"
-#include "d/d_cc_d.h"
-#include "d/d_path.h"
-#include "d/d_particle.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_ext.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_bg_s_acch.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_path.h"
+#include "ww/tww/include/d_particle.h"
 
 struct himo3_s {
     /* 0x00 */ cXyz m00;

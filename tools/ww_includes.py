@@ -16,6 +16,15 @@ def rewrite(path):
     for line in open(path, encoding="utf-8", newline="").read().splitlines(keepends=True):
         m = INC.match(line.rstrip("\r\n"))
         if not m:
+            # a header commented out as an engine header before its WW actor was vendored (himo2 / himo3)
+            c = re.match(r'^(\s*)// \[zeldamix\] engine header, pre-included from TP: "(d/actor/d_a_(?:himo2|himo3)\.h)"(.*)$',
+                         line.rstrip("\r\n"))
+            if c:
+                indent, inc, rest = c.groups()
+                eol = "\r\n" if line.endswith("\r\n") else "\n"
+                out.append('%s#include "ww/tww/include/%s"%s%s' % (indent, os.path.basename(inc), rest, eol))
+                changed = True
+                continue
             out.append(line)
             continue
         indent, inc, rest = m.groups()
@@ -24,7 +33,7 @@ def rewrite(path):
         if inc.startswith("ww/"):
             out.append(line)
             continue
-        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow|arrow_iceeff|arrow_lighteff|hookshot)\.(h|inc)$", inc):
+        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow|arrow_iceeff|arrow_lighteff|hookshot|himo2|himo3)\.(h|inc)$", inc):
             sub = "src" if inc.endswith(".inc") else "include"
             new = '%s#include "ww/tww/%s/%s"%s' % (indent, sub, base, rest)
         elif inc.startswith("res/Object/"):

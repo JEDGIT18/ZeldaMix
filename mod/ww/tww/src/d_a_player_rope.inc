@@ -13,8 +13,8 @@
 // [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
 #include "ww/tww/include/d_a_player_main.h"
 #include "ww/tww/include/d_a_player_HIO.h"
-// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_himo2.h"
-// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_himo3.h"
+#include "ww/tww/include/d_a_himo2.h"
+#include "ww/tww/include/d_a_himo3.h"
 // [zeldamix] engine header, pre-included from TP: "d/d_attention.h"
 // [zeldamix] engine header, pre-included from TP: "f_op/f_op_actor_mng.h"
 // [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_audio.h"
@@ -58,7 +58,7 @@ f32 daPy_lk_c::checkRopeRoofHit(s16 param_0) {
 int daPy_lk_c::changeRopeSwingProc() {
     if (mCyl.ChkCoHit() != 0) {
         fopAc_ac_c* hit_actor = mCyl.GetCoHitAc();
-        if (hit_actor != NULL && fopAcM_GetName(hit_actor) == fpcNm_HIMO3_e) {
+        if (hit_actor != NULL && false /* [zeldamix] no WW hanging ropes in TP */) {
             cXyz local_24 = hit_actor->current.pos - current.pos;
             if (local_24.abs() - 95.0f >= 100.0f && hit_actor->current.pos.y > current.pos.y) {
                 return procRopeSwing_init(hit_actor, 0x1800);
@@ -917,7 +917,7 @@ BOOL daPy_lk_c::procRopeHangWait() {
 int daPy_lk_c::specialRopeHangUp() {
     if (DEMO_SELECT(!strcmp(dComIfGp_getStartStageName(), "GanonK"), checkSpecialRope())) {
         u32 uVar1 = shape_angle.y >= 0x4000 ? 0 : 1;
-        int iVar2 = abs(uVar1);
+        int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)
         if (iVar2 != 0) {
             current.pos.z = -15.8f;
             shape_angle.y = 0;

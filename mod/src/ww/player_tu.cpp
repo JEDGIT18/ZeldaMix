@@ -106,6 +106,9 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
 #include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
 #undef l_at_cps_src
+#include "ww/compat/ww_himo2.hpp"  // his Grappling Hook in TP (stand-ins, TP target search)
+#include "ww/tww/src/d_a_himo2.cpp"  // his Grappling Hook (hosted: ww_actors.inc)
+#include "ww/compat/ww_himo2.inc"
 #include "ww/compat/ww_grab.inc"  // his grab / carry of TP actors (TP's force grab: hookshot catch)
 #include "ww/compat/ww_bomb.inc"  // his bombs: TP's bomb actors, WW handling and look
 #include "ww/compat/ww_lantern.inc"  // TP's Lantern (TP Link's state, WW handling)

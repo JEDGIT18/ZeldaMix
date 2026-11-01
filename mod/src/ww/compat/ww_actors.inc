@@ -121,6 +121,11 @@ void zm_actor_free(HostedActor& h, bool tpAlive) {
         daArrow_Lighteff_Delete(a);
         if (a->heap) mDoExt_destroySolidHeap(a->heap);
         a->~daArrow_Lighteff_c();
+    } else if (h.name == fpcNm_HIMO2_e) {
+        himo2_class* a = (himo2_class*)h.mem;
+        daHimo2_Delete(a);
+        if (a->actor.heap) mDoExt_destroySolidHeap(a->actor.heap);
+        a->~himo2_class();
     }
     JKRHeap::free(h.mem, mDoExt_getGameHeap());
     if (h.shell) {
@@ -265,6 +270,43 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
             if (!a) return nullptr;
             ((daHookshot_c*)a)->mStts.Init(10, 0xFF, daAlink_getAlinkActorClass());
             ::zm::dev("WW actor {} created (no TP process, id {:#x})", int(name), u32(fopAcM_GetID(a)));
+            return a;
+        }
+        return nullptr;
+    }
+    if (name == fpcNm_HIMO2_e) {
+        // his Grappling Hook (WW-only): no TP process, run and drawn with him (zm_actors_execute/draw); its
+        // collider belongs to TP Link as the hookshot's does, and hits as TP's Clawshot (user pick: AT_TYPE_HOOKSHOT,
+        // power 0, TP's Clawshot hit sound / mark)
+        for (HostedActor& h : g_hosted) {
+            if (h.actor) continue;
+            void* mem = JKRHeap::alloc(sizeof(himo2_class), 32, mDoExt_getGameHeap());
+            if (!mem) return nullptr;
+            std::memset(mem, 0, sizeof(himo2_class));
+            himo2_class* r = new (mem) himo2_class();
+            fopAc_ac_c* a = &r->actor;
+            fopAcM_OnCondition(a, fopAcCnd_INIT_e);
+            base_process_class* proc = (base_process_class*)a;
+            proc->id = fpc_ProcID(0x7E000000 + int(&h - g_hosted));
+            proc->name = proc->profname = name;
+            fopAcM_SetParam(a, param);
+            fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
+            a->current.pos = *pos;
+            a->current.roomNo = player->current.roomNo;
+            a->shape_angle = player->shape_angle;
+            a->home = a->old = a->current;
+            a->scale.set(1.0f, 1.0f, 1.0f);
+            if (daHimo2_Create(a) != cPhs_COMPLEATE_e) {
+                r->~himo2_class();
+                JKRHeap::free(mem, mDoExt_getGameHeap());
+                return nullptr;
+            }
+            h = {a, mem, name, false, nullptr, 0};
+            r->m2014.Init(0xFF, 0xFF, daAlink_getAlinkActorClass());
+            r->m2050.SetAtType(::AT_TYPE_HOOKSHOT);
+            r->m2050.SetAtAtp(0);
+            r->m2050.SetAtSe(::dCcD_SE_HOOKSHOT_STICK);
+            ::zm::dev("WW actor {} created (Grappling Hook, no TP process, id {:#x})", int(name), u32(fopAcM_GetID(a)));
             return a;
         }
         return nullptr;
@@ -612,6 +654,7 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
 // arrow on his bow when he lowers it).
 void zm_actors_execute() {
     g_frame++;
+    zm_grapple_lab();  // (dev: ZM_DEV_GRAPPLE, ww_himo2.inc)
     for (HostedActor& h : g_hosted) {
         if (h.actor && h.deleting && zm_ready_to_free(h)) zm_actor_free(h, true);
     }
@@ -624,6 +667,10 @@ void zm_actors_execute() {
             daArrow_Iceeff_Execute(h.actor);
         } else if (h.name == fpcNm_ARROW_LIGHTEFF_e) {
             daArrow_Lighteff_Execute(h.actor);
+        } else if (h.name == fpcNm_HIMO2_e) {
+            h.actor->old = h.actor->current;  // as fopAc_Execute
+            zm_himo2_pre_execute((himo2_class*)h.mem);
+            daHimo2_Execute((himo2_class*)h.mem);
         }
     }
 }
@@ -635,6 +682,7 @@ void zm_actors_draw() {
         if (h.name == fpcNm_HOOKSHOT_e) daHookshot_Draw((daHookshot_c*)h.actor);
         else if (h.name == fpcNm_ARROW_ICEEFF_e) daArrow_Iceeff_Draw(h.actor);
         else if (h.name == fpcNm_ARROW_LIGHTEFF_e) daArrow_Lighteff_Draw(h.actor);
+        else if (h.name == fpcNm_HIMO2_e) daHimo2_Draw((himo2_class*)h.mem);
     }
 }
 

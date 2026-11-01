@@ -3,22 +3,22 @@
  * Item - Grappling Hook / ロープ (Rope)
  */
 
-#include "d/dolzel.h" // IWYU pragma: keep
-#include "d/actor/d_a_bk.h"
-#include "d/actor/d_a_player_main.h"
-#include "d/actor/d_a_ykgr.h"
-#include "d/actor/d_a_himo2.h"
-#include "d/actor/d_a_btd.h"
-#include "d/actor/d_a_dr2.h"
-#include "d/actor/d_a_player.h"
-#include "d/d_com_inf_game.h"
-#include "d/d_cc_d.h"
-#include "d/d_s_play.h"
-#include "res/Object/Link.h"
-#include "f_op/f_op_camera.h"
-#include "m_Do/m_Do_controller_pad.h"
-#include "m_Do/m_Do_graphic.h"
-#include "m_Do/m_Do_hostIO.h"
+// [zeldamix] engine header, pre-included from TP: "d/dolzel.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_bk.h"
+#include "ww/tww/include/d_a_player_main.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_ykgr.h"
+#include "ww/tww/include/d_a_himo2.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_btd.h"
+// [zeldamix] engine header, pre-included from TP: "d/actor/d_a_dr2.h"
+#include "ww/tww/include/d_a_player.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_com_inf_game.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_cc_d.h"
+// [zeldamix] engine header, pre-included from TP: "d/d_s_play.h"
+#include "ww/tww/include/Link.h"
+// [zeldamix] engine header, pre-included from TP: "f_op/f_op_camera.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_controller_pad.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_graphic.h"
+// [zeldamix] engine header, pre-included from TP: "m_Do/m_Do_hostIO.h"
 
 class himo2HIO_c : public JORReflexible {
 public:
@@ -402,7 +402,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
                 r19--;
                 *r19 = local_a10[i];
             }
-            i_this->m1F30.update((u16)i_this->m1F6C, rope_scale, COMPOUND_LITERAL(GXColor){200, 0x96, 50, 0xFF}, 0, &actor->tevStr);
+            i_this->m1F30.update((u16)i_this->m1F6C, rope_scale, ::ww::zm_rope_color(), 0, &actor->tevStr);
             dComIfGd_set3DlineMat(&i_this->m1F30);
             daPy_py_c* player = (daPy_py_c*)dComIfGp_getPlayer(0);
             cMtx_YrotS(*calc_mtx, -player->shape_angle.y);
@@ -455,7 +455,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
                     *r19 += i_this->m02EC[1];
                 }
             }
-            i_this->m1F98.update(0x20, rope_scale, COMPOUND_LITERAL(GXColor){200, 0x96, 50, 0xFF}, 0, &actor->tevStr);
+            i_this->m1F98.update(0x20, rope_scale, ::ww::zm_rope_color(), 0, &actor->tevStr);
             dComIfGd_set3DlineMat(&i_this->m1F98);
             r19 = i_this->m1FD8.getPos(0);
             f32 f1_2;
@@ -485,7 +485,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
                 r19->z = i_this->m02EC[1].z + sp2C.z * i + sp38.z * fVar1;
                 r19++;
             }
-            i_this->m1FD8.update(16, rope_scale, COMPOUND_LITERAL(GXColor){200, 0x96, 50, 0xFF}, 0, &actor->tevStr);
+            i_this->m1FD8.update(16, rope_scale, ::ww::zm_rope_color(), 0, &actor->tevStr);
             dComIfGd_set3DlineMat(&i_this->m1FD8);
             dComIfGd_setList();
         }
@@ -495,7 +495,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
 
 /* 800ECBE8-800ECC54       .text s_a_d_sub__FPvPv */
 static void* s_a_d_sub(void* param_1, void* param_2) {
-    if (fopAcM_IsActor(param_1) && fopAcM_GetName(param_1) == fpcNm_KUI_e) {
+    if (fopAcM_IsActor(param_1) && false /* [zeldamix] WW-only KUI: not in TP */) {
         himo2_class* rope = (himo2_class*)param_2;
         rope->m218C[rope->m24AC] = (fopAc_ac_c*)param_1;
         rope->m24AC++;
@@ -505,6 +505,7 @@ static void* s_a_d_sub(void* param_1, void* param_2) {
 
 /* 800ECC54-800ED19C       .text search_target__FP11himo2_class4cXyz */
 static fopAc_ac_c* search_target(himo2_class* i_this, cXyz param_2) {
+    return ::ww::zm_grapple_target(i_this, param_2); // [zeldamix] TP's overhead Clawshot surfaces (user pick)
     fopAc_ac_c* r28;
     s16 r27;
     s16 r26;
@@ -555,13 +556,13 @@ static fopAc_ac_c* search_target(himo2_class* i_this, cXyz param_2) {
                     if (f4 < f31) {
                         cXyz sp24;
                         camera_process_class* camera = dComIfGp_getCamera(0);
-                        sp24.x = param_2.x - camera->view.mLookat.mEye.x;
-                        sp24.y = param_2.y - camera->view.mLookat.mEye.y;
-                        sp24.z = param_2.z - camera->view.mLookat.mEye.z;
+                        sp24.x = param_2.x - camera->view.lookat.eye.x;
+                        sp24.y = param_2.y - camera->view.lookat.eye.y;
+                        sp24.z = param_2.z - camera->view.lookat.eye.z;
                         cXyz sp18;
-                        sp18.x = r28->current.pos.x - camera->view.mLookat.mEye.x;
-                        sp18.y = r28->current.pos.y - camera->view.mLookat.mEye.y;
-                        sp18.z = r28->current.pos.z - camera->view.mLookat.mEye.z;
+                        sp18.x = r28->current.pos.x - camera->view.lookat.eye.x;
+                        sp18.y = r28->current.pos.y - camera->view.lookat.eye.y;
+                        sp18.z = r28->current.pos.z - camera->view.lookat.eye.z;
                         r21 = (s16)cM_atan2s(sp24.x, sp24.z);
                         r21 = (s16)cM_atan2s(sp18.x, sp18.z) - r21;
                         if (r21 < 0) {
@@ -639,7 +640,7 @@ BOOL himo2_class::setTargetPos(cXyz* param_1, f32* param_2, f32* param_3) {
 
 /* 800ED2E0-800ED32C       .text dr_a_sub__FPvPv */
 static void* dr_a_sub(void* param_1, void* param_2) {
-    if (fopAcM_IsActor(param_1) && fopAcM_GetName(param_1) == fpcNm_DR2_e) {
+    if (fopAcM_IsActor(param_1) && false /* [zeldamix] WW-only DR2: not in TP */) {
         return param_1;
     } else {
         return NULL;
@@ -648,7 +649,7 @@ static void* dr_a_sub(void* param_1, void* param_2) {
 
 /* 800ED32C-800ED378       .text b_a_sub__FPvPv */
 static void* b_a_sub(void* param_1, void* param_2) {
-    if (fopAcM_IsActor(param_1) && fopAcM_GetName(param_1) == fpcNm_BTD_e) {
+    if (fopAcM_IsActor(param_1) && false /* [zeldamix] WW-only BTD: not in TP */) {
         return param_1;
     } else {
         return NULL;
@@ -667,13 +668,13 @@ static BOOL himo2_bg_check(himo2_class* i_this) {
         return FALSE;
     }
 
-    i_this->m2574.CrrPos(g_dComIfG_gameInfo.play.mBgS);
+    i_this->m2574.CrrPos(::dComIfG_Bgsp());
     if ((i_this->m2574.ChkWallHit() || i_this->m2574.ChkRoofHit()) || i_this->m2574.ChkGroundHit()) {
         i_this->m02DC = 9;
         actor->speedF *= -1.0f;
         i_this->m0308 = 30;
         cBgS_PolyInfo local_24;
-        flag = i_this->m2574.GetOnePolyInfo(&local_24);
+        flag = ::ww::zm_acch_one_poly(i_this->m2574, &local_24);
         JUT_ASSERT(DEMO_SELECT(1534, 1569), flag == NULL);
         uVar3 = dComIfG_Bgsp()->GetMtrlSndId(local_24);
         mDoAud_seStart(JA_SE_LK_SW_HIT_S, &actor->current.pos, uVar3, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
@@ -685,7 +686,7 @@ static BOOL himo2_bg_check(himo2_class* i_this) {
             local_38.y = actor->current.angle.y + 0x8000;
             mDoAud_seStart(JA_SE_LK_MS_WEP_HIT, &actor->eyePos, 0, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
             if (attrib_code == dBgS_Attr_WOOD_e) {
-                emitter = dComIfGp_particle_set(
+                emitter = ::ww::dComIfGp_particle_set(
                     dPa_name::ID_AK_JN_ELEMENTKIKUZU00,
                     &actor->current.pos,
                     &local_38,
@@ -693,8 +694,8 @@ static BOOL himo2_bg_check(himo2_class* i_this) {
                     0xFF,
                     NULL,
                     -1,
-                    &actor->tevStr.mColorK0,
-                    &actor->tevStr.mColorK0,
+                    &zm_actor_k0(),
+                    &zm_actor_k0(),
                     NULL
                 );
                 if (emitter != NULL) {
@@ -791,7 +792,7 @@ static void new_himo2_move(himo2_class* i_this) {
     if (i_this->m02A0 != 0) {
         i_this->m02A0--;
     }
-    attention = &dComIfGp_getAttention();
+    attention = dComIfGp_getAttention(); // [zeldamix] TP: a pointer
     r30 = attention->Lockon() == false;
     if (r30) {
         rope_scale = l_himo2HIO.m20;
@@ -869,9 +870,9 @@ static void new_himo2_move(himo2_class* i_this) {
             i_this->m02A0 = REG0_S(9) + 10;
             i_this->m02A2 = 3;
             camera2 = dComIfGp_getCamera(0);
-            f28 = i_this->m2524.x - camera2->view.mLookat.mEye.x;
-            f27 = i_this->m2524.y - camera2->view.mLookat.mEye.y;
-            f26_3 = i_this->m2524.z - camera2->view.mLookat.mEye.z;
+            f28 = i_this->m2524.x - camera2->view.lookat.eye.x;
+            f27 = i_this->m2524.y - camera2->view.lookat.eye.y;
+            f26_3 = i_this->m2524.z - camera2->view.lookat.eye.z;
             sp130.z = REG0_F(15) * 100.0f + 1000.0f;
             if (std::sqrtf(SQUARE(f28) + SQUARE(f27) + SQUARE(f26_3)) > sp130.z) {
                 r24_2 = cM_atan2s(f28, f26_3);
@@ -881,9 +882,9 @@ static void new_himo2_move(himo2_class* i_this) {
                 sp130.x = 0.0f;
                 sp130.y = 0.0f;
                 MtxPosition(&sp130, &sp124);
-                i_this->m2524.x = camera2->view.mLookat.mEye.x + sp124.x;
-                i_this->m2524.y = camera2->view.mLookat.mEye.y + sp124.y;
-                i_this->m2524.z = camera2->view.mLookat.mEye.z + sp124.z;
+                i_this->m2524.x = camera2->view.lookat.eye.x + sp124.x;
+                i_this->m2524.y = camera2->view.lookat.eye.y + sp124.y;
+                i_this->m2524.z = camera2->view.lookat.eye.z + sp124.z;
             }
             himo2_s* phVar18 = i_this->m0310;
             if (r30 != 0) {
@@ -1030,7 +1031,7 @@ static void new_himo2_move(himo2_class* i_this) {
     }
     case 3: {
         i_this->m02CC = REG0_S(0);
-        r4_r27 = fopAcM_SearchByID(i_this->m2180);
+        r4_r27 = ::ww::fopAcM_SearchByID(i_this->m2180);
         if (r4_r27 != NULL) {
             sp130 = r4_r27->eyePos - actor->current.pos;
             cLib_addCalcAngleS2(&actor->current.angle.y, cM_atan2s(sp130.x, sp130.z), 2, REG0_S(1) + 0x800);
@@ -1066,7 +1067,7 @@ static void new_himo2_move(himo2_class* i_this) {
         break;
     }
     case 4: {
-        r4_r27 = fopAcM_SearchByID(i_this->m2180);
+        r4_r27 = ::ww::fopAcM_SearchByID(i_this->m2180);
         if (r4_r27 == NULL) {
             i_this->m02DC = 5;
         } else {
@@ -1086,7 +1087,7 @@ static void new_himo2_move(himo2_class* i_this) {
             }
             if ((CPad_CHECK_TRIG_X(0) || CPad_CHECK_TRIG_Y(0)) || CPad_CHECK_TRIG_Z(0)) {
                 i_this->m02DC = 5;
-                if (fopAcM_GetName(r4_r27) == fpcNm_BK_e) {
+                if (false /* [zeldamix] WW Bokoblin: not in TP */) {
                     bk_class* bk = (bk_class*)r4_r27;
                     bk->dr.mAction = 0;
                     bk->dr.mMode = 0;
@@ -1180,7 +1181,7 @@ static void new_himo2_move(himo2_class* i_this) {
     
     switch (i_this->m24D9) {
     case -1: {
-        if (!actor->eventInfo.checkCommandDemoAccrpt()) {
+        if (false /* [zeldamix] no TP event: WW's wrap shot runs on TP's camera */) {
             fopAcM_orderPotentialEvent(actor, dEvtFlag_NOPARTNER_e, 0xFFFF, 0);
             actor->eventInfo.onCondition(dEvtCnd_UNK2_e);
             break;
@@ -1378,7 +1379,7 @@ static void new_himo2_move(himo2_class* i_this) {
             i_this->m029C = 50;
             i_this->m02E0 = 0;
             fopAcM_SetParam(actor, 2);
-            dComIfGp_event_reset();
+            // dComIfGp_event_reset(); // [zeldamix] no event of his to end
 #if VERSION > VERSION_DEMO
             i_this->m02A4 = 20;
 #endif
@@ -1641,7 +1642,7 @@ static void new_himo2_move(himo2_class* i_this) {
                 i_this->m24D9 = 0;
                 i_this->m24D8 = 2;
                 fopAcM_SetParam(actor, 2);
-                dComIfGp_event_reset();
+                // dComIfGp_event_reset(); // [zeldamix] no event of his to end
             }
         }
     }
@@ -1792,7 +1793,7 @@ static cPhs_State daHimo2_Create(fopAc_ac_c* i_this) {
                 /* Flags             */ 0,
                 /* SrcObjAt  Type    */ AT_TYPE_GRAPPLING_HOOK,
                 /* SrcObjAt  Atp     */ 1,
-                /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | cCcD_AtSPrm_VsOther_e,
+                /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
                 /* SrcObjTg  Type    */ 0,
                 /* SrcObjTg  SPrm    */ 0,
                 /* SrcObjCo  SPrm    */ 0,

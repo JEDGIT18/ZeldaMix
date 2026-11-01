@@ -84,7 +84,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/compat/excluded/d_a_player_ship.stub.inc" // [zeldamix] riding the ship (no ship in TP)
 
-#include "ww/compat/excluded/d_a_player_rope.stub.inc" // [zeldamix] deferred to stage items (grappling hook)
+#include "ww/tww/src/d_a_player_rope.inc"
 
 #include "ww/tww/src/d_a_player_boomerang.inc"
 

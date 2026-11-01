@@ -22,8 +22,6 @@ CLASSES = {
     "daNpc_So_c": ("d/actor/d_a_npc_so.h", "fopAc_ac_c"),
     "daNpc_Sarace_c": ("d/actor/d_a_npc_sarace.h", "fopAc_ac_c"),
     "daSalvage_c": ("d/actor/d_a_salvage.h", "fopAc_ac_c"),
-    "himo2_class": ("d/actor/d_a_himo2.h", "fopAc_ac_c"),
-    "himo3_class": ("d/actor/d_a_himo3.h", "fopAc_ac_c"),
     "dMat_control_c": ("d/d_material.h", None),
 }
 
