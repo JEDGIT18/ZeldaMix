@@ -953,6 +953,12 @@ RULES = [
     (r"    mAtCyl\.SetAtAtp\((?:0x4|::ww::zm_tp_sword_atp\(4, 1\)\); mAtCyl\.SetAtMtrl\(::zm::ww_tp_sword_mtrl\(\))\); // \[zeldamix\] (?:TP Link's power // \[zeldamix\] )?TP's Great Spin power, every sword \(user pick\)",
      "    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)",
      "Hurricane Spin: TP's Great Spin power"),
+    # His normal spin (procCutTurn_init) never set the cylinder's hit sound: l_at_cyl_src's 0 = TP dCcD_SE_NONE (no
+    # hit sound), and after one Hurricane (the only SetAtSe) every later spin kept its sword sound. TP Link's spin sets
+    # dCcD_SE_SWORD each time (d_a_alink_cut.inc initCutTurnAt); a WW weapon spin keeps WW's own 0 every time
+    (r"(    mAtCyl\.SetR\(m35A4 \* 0\.5f\);(\r?\n))(    m35EC = fVar1;)",
+     r"\1    mAtCyl.SetAtSe(mEquipItem == daPyItem_SWORD_e ? u8(::dCcD_SE_SWORD) : ::zm::ww_hit_se_to_tp(0)); // [zeldamix] TP's spin hit sound (initCutTurnAt)\2\3",
+     "normal spin: TP's sword hit sound"),
     # ---- Fire / Ice / Light Arrows (WWITEMS2 2026-10-31, d_a_arrow.cpp; TP side ww/tp_magicarrows.cpp; user picks) ----
     # WW's elemental AT types (1 << 18/19/20) are TP's electromagnet pull / Spinner / statue boss swing: his magic
     # arrows hit as TP arrows with TP's material (zm_arrow_mtrl, ww_arrow.hpp); fire and ice at power 3 (TP 30,

@@ -1393,6 +1393,7 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
         setBlurPosResource(dRes_INDEX_LKANM__WEAPONTURN_POS_e);
     }
     mAtCyl.SetR(m35A4 * 0.5f);
+    mAtCyl.SetAtSe(mEquipItem == daPyItem_SWORD_e ? u8(::dCcD_SE_SWORD) : ::zm::ww_hit_se_to_tp(0)); // [zeldamix] TP's spin hit sound (initCutTurnAt)
     m35EC = fVar1;
     m3700 = cXyz::Zero;
     m34C2 = 1;
