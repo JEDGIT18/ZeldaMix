@@ -135,6 +135,20 @@ void zm_grapple_lab() {
         csXyz ang(0, s16(yaw + 0x8000), 0);
         const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &s_target, fopAcM_GetRoomNo(b), &ang, nullptr, -1);
         ::zm::dev("lab: grapple target (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), s_target.x, s_target.y, s_target.z);
+        if (s_dist <= 0.0f) {  // dist 0: probe for walls instead (16 rays at chest height: distance, TP att0)
+            for (int i = 0; i < 16; i++) {
+                const s16 y = s16(i * 0x1000);
+                cXyz a = b->current.pos + cXyz(0.0f, 80.0f, 0.0f);
+                cXyz e = a + cXyz(3000.0f * cM_ssin(y), 0.0f, 3000.0f * cM_scos(y));
+                static ::dBgS_ObjLinChk s_lin;
+                s_lin.Set(&a, &e, ::daAlink_getAlinkActorClass());
+                if (::dComIfG_Bgsp().LineCross(&s_lin)) {
+                    const cXyz c = s_lin.GetCross();
+                    ::zm::dev("lab: probe yaw {:#06x}: BG {:.0f} at ({:.0f}, {:.0f}, {:.0f}) TP att0 {}", u16(y), (c - a).abs(), c.x, c.y, c.z,
+                              ::dComIfG_Bgsp().GetPolyAtt0(s_lin));
+                }
+            }
+        }
         return;
     }
     if (s_aim && b->mCurProc == daPy_lk_c::daPyProc_ROPE_SUBJECT_e && fopAcM_GetParam(b->mActorKeepEquip.getActor()) == 0) {
@@ -151,4 +165,31 @@ void zm_grapple_lab() {
     } else if (s_aim) {
         g_zmAimPitchSet = 0x7FFF;
     }
+}
+
+// dev: each state change of his hook (himo2 m02DC: 0 home, 1 lasso spin, 2 free flight, 3 to a locked enemy, 4 wrapped
+// round it, 5 / 9 winding back, 8 at full length, 10 / 11 wrapped round a point) - how far from his hand and why
+void zm_himo2_trace(himo2_class* h) {
+    static s32 s_last = 0;
+    if (h->m02DC == s_last) return;
+    const cXyz d = h->actor.current.pos - h->m02EC[0];
+    fopAc_ac_c* hit = h->m2050.ChkAtHit() ? h->m2050.GetAtHitAc() : nullptr;
+    int att0 = -1;
+    cBgS_PolyInfo poly;
+    if (!zm_acch_one_poly(h->m2574, &poly)) att0 = ::dComIfG_Bgsp().GetPolyAtt0(poly);
+    ::zm::dev("grapple hook state {} -> {} at {:.0f} from his hand (target {:.0f} away) | at hit {:#x} | acch wall {} roof {} ground {} (TP att0 {})",
+              int(s_last), int(h->m02DC), d.abs(), (h->m2524 - h->m02EC[0]).abs(), hit ? u32(fopAcM_GetName(hit)) : 0u,
+              int(h->m2574.ChkWallHit()), int(h->m2574.ChkRoofHit()), int(h->m2574.ChkGroundHit()), att0);
+    if (s_last == 0 && h->m02DC == 2) {  // the throw: how far the BG is along it
+        cXyz a = h->m02EC[0], dir = h->m2524 - a;
+        cXyz b = a + dir * (3000.0f / std::max(dir.abs(), 1.0f));
+        static ::dBgS_ObjLinChk s_lin;
+        s_lin.Set(&a, &b, ::daAlink_getAlinkActorClass());
+        if (::dComIfG_Bgsp().LineCross(&s_lin)) {
+            ::zm::dev("grapple hook thrown: BG {:.0f} ahead (TP att0 {})", (s_lin.GetCross() - a).abs(), ::dComIfG_Bgsp().GetPolyAtt0(s_lin));
+        } else {
+            ::zm::dev("grapple hook thrown: no BG within 3000");
+        }
+    }
+    s_last = h->m02DC;
 }

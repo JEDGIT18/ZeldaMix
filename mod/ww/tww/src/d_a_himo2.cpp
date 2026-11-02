@@ -678,7 +678,7 @@ static BOOL himo2_bg_check(himo2_class* i_this) {
         JUT_ASSERT(DEMO_SELECT(1534, 1569), flag == NULL);
         uVar3 = dComIfG_Bgsp()->GetMtrlSndId(local_24);
         mDoAud_seStart(JA_SE_LK_SW_HIT_S, &actor->current.pos, uVar3, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
-        int attrib_code = dComIfG_Bgsp()->GetAttributeCode(local_24);
+        int attrib_code = ::ww::zm_hook_attr(dComIfG_Bgsp()->GetAttributeCode(local_24)); // [zeldamix] TP surfaces
         if (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e) {
             local_38.x = actor->current.angle.x;
             local_38.y = actor->current.angle.y;

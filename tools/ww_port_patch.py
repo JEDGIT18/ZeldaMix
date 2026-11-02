@@ -1061,6 +1061,10 @@ RULES = [
     # (WW's wood chips where the hook strikes wood: TP's same-signature function is found too, by its arguments)
     (r"emitter = dComIfGp_particle_set\((\r?\n\s+dPa_name::ID_AK_JN_ELEMENTKIKUZU00,)", r"emitter = ::ww::dComIfGp_particle_set(\1",
      "grappling hook: WW particle"),
+    # the hook's strike effect on BG: TP's surface numbers read as WW's (wood chips on TP wood, sparks on TP hard ground)
+    (r"int attrib_code = dComIfG_Bgsp\(\)->GetAttributeCode\(local_24\);",
+     "int attrib_code = ::ww::zm_hook_attr(dComIfG_Bgsp()->GetAttributeCode(local_24)); // [zeldamix] TP surfaces",
+     "grappling hook: TP surface effects"),
     (r"int iVar2 = abs\(uVar1\);", "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)", "grappling hook: abs"),
 ]
 

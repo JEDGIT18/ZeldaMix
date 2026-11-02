@@ -671,6 +671,7 @@ void zm_actors_execute() {
             h.actor->old = h.actor->current;  // as fopAc_Execute
             zm_himo2_pre_execute((himo2_class*)h.mem);
             daHimo2_Execute((himo2_class*)h.mem);
+            zm_himo2_trace((himo2_class*)h.mem);  // (dev)
         }
     }
 }

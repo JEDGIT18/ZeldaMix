@@ -95,3 +95,12 @@ inline GXColor& zm_rope_color() {
 // WW's debug tuning menu (HIO): not in the game (undefined after d_a_himo2.cpp, ww_himo2.inc)
 #define mDoHIO_createChild(name, node) (s8(-1))
 #define mDoHIO_deleteChild(no) ((void)(no))
+
+// The hook striking BG (himo2_bg_check): WW's wood chips on WW WOOD (2), sparks on WW STONE (3). TP numbers its surfaces
+// differently (TP Link's sword, d_a_alink_cut.inc: att0 5 / 14 = wood -> chips, 2 / 10 = hard -> sparks, 8 ice, 3 sand):
+// TP's wood and hard surfaces as WW's, none of WW's effects on the others
+inline int zm_hook_attr(int tpAtt0) {
+    if (tpAtt0 == 5 || tpAtt0 == 14) return 2;   // WW dBgS_Attr_WOOD_e
+    if (tpAtt0 == 2 || tpAtt0 == 10) return 3;   // WW dBgS_Attr_STONE_e
+    return 0;
+}
