@@ -208,7 +208,7 @@ fpc_ProcID g_owner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink_c the body belongs
 // camera, ww_bow_camera); otherwise it is his eye.
 cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
     // (rows generated inside namespace ww)
-    if (b->mCurProc == ww::daPy_lk_c::daPyProc_ROPE_SUBJECT_e) {
+    if (b->mCurProc == ww::daPy_lk_c::daPyProc_ROPE_SUBJECT_e || b->mCurProc == ww::daPy_lk_c::daPyProc_ROPE_THROW_CATCH_e) {
         // Grappling Hook aim (TP camera mode 7, over his shoulder): pitched up, that camera swings down behind him into
         // what stands beside him (the ranch weeds filled the view, hook critic r1); TP Link's own Clawshot aims from his
         // eye, above them - the pivot rises with the aim pitch (WW: negative body angle x = looking up) to keep it there
@@ -218,7 +218,10 @@ cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
         static f32 s_up = 0.0f;
         fopAc_ac_c* hook = b->mActorKeepEquip.getActor();
         if (hook == nullptr || fopAcM_GetParam(hook) == 0) s_up = std::clamp(-f32(b->mBodyAngle.x) / f32(0x3000), 0.0f, 1.0f);
-        return cXyz(b->eyePos.x, b->eyePos.y + s_up * s_rise, b->eyePos.z);
+        // (at least 50 at level aim: TP's weeds beside him reached into the view there too - hook critic r2)
+        static f32 s_min = 50.0f;
+        if (const char* v = std::getenv("ZM_DEV_ROPECAMMIN")) s_min = f32(std::atof(v));  // dev
+        return cXyz(b->eyePos.x, b->eyePos.y + s_min + s_up * (s_rise - s_min), b->eyePos.z);
     }
     if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e && b->mCurProc != ww::daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e) return b->eyePos;
     const auto& row = ::ww::zm::sheets::kItems_boomerang;
