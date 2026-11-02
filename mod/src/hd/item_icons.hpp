@@ -18,5 +18,7 @@ extern const int kItemIconCount;
 // Writes icons/<name>.bti for every kItemIcons entry plus icons/ww_bow_<fire|ice|light>.bti (the bow combined
 // with that arrow), and icons/<name>.txt (WWHD item text, cleaned). Throws FormatError when the dump has no 2D pack.
 void convert_item_icons(const std::string& gameDir, const std::string& outDir);
+// tele/bar.bti, pointer.bti, circle.bti: WWHD's telescope view (ww/tp_telescope.cpp)
+void convert_telescope_hud(const std::string& gameDir, const std::string& outDir);
 
 }  // namespace hd

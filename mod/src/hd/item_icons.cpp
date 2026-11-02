@@ -13,6 +13,7 @@
 
 #include "hd/archive.hpp"
 #include "hd/bflim.hpp"
+#include "hd/j3d.hpp"
 
 #include <algorithm>
 #include <array>
@@ -460,6 +461,40 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
         layer.px.assign(size_t(kSize) * kSize * 4, 0.0f);
         over(layer, fit(arrow_from(pack, tex), 24), 14, 20);
         write_file((out / ("ww_bow_" + std::string(a) + ".bti")).string(), write_ci8(layer));
+    }
+}
+
+// Wind Waker HD's telescope view (permanent_2d Telescope_00.szs, the d_scope screen): the wooden zoom arc, its pointer
+// and a quarter of the round black mask, as RGBA8 textures for ww/tp_telescope.cpp (tele/*.bti). The mask is a
+// luminance texture the layout's window material maps white -> opaque black: written black with alpha = luminance.
+void convert_telescope_hud(const std::string& gameDir, const std::string& outDir) {
+    const Bytes pack = find_pack(gameDir);
+    const Bytes szs = sarc_get(pack, "Telescope_00.szs");
+    const fs::path out = fs::path(outDir) / "tele";
+    const struct {
+        const char* name;
+        const char* tex;
+        bool mask;
+    } kTex[] = {{"bar", "timg/TelescopeBar_00^q.bflim", false},
+                {"pointer", "timg/ZoomScale_00^q.bflim", false},
+                {"circle", "timg/ZoomCircle_00^s.bflim", true}};
+    for (const auto& t : kTex) {
+        BflimImage b = bflim_decode(sarc_get(szs, t.tex));
+        if (t.mask) {
+            for (size_t p = 0; p + 3 < b.rgba.size(); p += 4) {
+                b.rgba[p + 3] = b.rgba[p];
+                b.rgba[p] = b.rgba[p + 1] = b.rgba[p + 2] = 0;
+            }
+        }
+        j3d::Texture tx;
+        tx.name = t.name;
+        tx.format = j3d::GX_TF_RGBA8;
+        tx.width = uint16_t(b.width);
+        tx.height = uint16_t(b.height);
+        tx.wrapS = tx.wrapT = 0;
+        tx.alpha = true;
+        tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
+        write_file((out / (std::string(t.name) + ".bti")).string(), j3d::write_bti(tx));
     }
 }
 

@@ -1003,6 +1003,11 @@ void ww_lab_setup(daAlink_c* alink) {
         ::dComIfGs_setItem(SLOT_2, ::dItemNo_SPINNER_e);
         devItemSelect(SLOT_2, "Spinner");
     }
+    // hawkeye: TP's Hawkeye (its slot 5, d_item.cpp item_func_HAWK_EYE) - the telescope's TP reference
+    if (devItem("hawkeye")) {
+        ::dComIfGs_setItem(SLOT_5, ::dItemNo_HAWK_EYE_e);
+        devItemSelect(SLOT_5, "Hawkeye");
+    }
     // fishingrod: TP's Fishing Rod (its slot 20, d_item.cpp)
     if (devItem("fishingrod")) {
         ::dComIfGs_setItem(SLOT_20, ::dItemNo_FISHING_ROD_1_e);

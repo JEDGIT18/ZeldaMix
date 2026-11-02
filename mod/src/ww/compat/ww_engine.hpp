@@ -429,7 +429,9 @@ inline void dComIfGp_clearPlayerStatus1(int p, u32 f) {
 // which hides him: checkPlayerNoDraw) is TP's 0x20 (daAlink_c::draw hides TP Link on it).
 inline u32 dComIfGp_checkCameraAttentionStatus(int i, u32 f) {
     if ((f & 0x2u) && zm_horse_fp_hold()) return 0x2u;  // (on Epona, his bow view just left: ww_horse.inc)
-    return ::dComIfGp_checkCameraAttentionStatus(i, (f & ~0x2u) | ((f & 0x2u) ? 0x20u : 0u));
+    // (TP's Hawkeye zoom view, which his telescope uses, reports only its own 8 - WW's TELESCOPE_LOOK - not 0x20: the
+    // view sat inside his head; WW's subject camera hides him there too)
+    return ::dComIfGp_checkCameraAttentionStatus(i, (f & ~0x2u) | ((f & 0x2u) ? 0x28u : 0u));
 }
 inline u32 dComIfGp_checkPlayerStatus0(int, u32 f) { return g_zm_ww_status[0] & f; }
 inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) { return g_zm_ww_status[1] & f; }
@@ -463,6 +465,7 @@ bool ww_near_eye(const cXyz& p, f32 dist);  // a point within dist of the camera
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
+u8 telescope_scope_status();  // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is open
 // His boomerang is TP's Gale Boomerang process running WW's boomerang (ww/tp_boomerang.cpp)
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo);
 bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
@@ -539,7 +542,7 @@ template <class... A> inline void dComIfGs_setReserveItemEmpty(A&&...) {}
 inline void dComIfGp_setMetronomeOff() {}
 inline void dComIfGp_setMetronomeOn() {}
 inline u8 dComIfGp_getScopeType() { return 0; }
-inline u8 dComIfGp_getScopeMesgStatus() { return 0; }
+inline u8 dComIfGp_getScopeMesgStatus() { return ::zm::telescope_scope_status(); }  // WW's scope screen: ww/tp_telescope.cpp
 // Which buttons WW's player may use, set by WW's HUD from its icons (d_meter.cpp: 1 A, 2 B sword,
 // 4/8/0x20 X/Y/Z items). TP's HUD keeps no such mask: A, B and the X/Y items in normal play, none
 // during events. TP has no Z item (its Z calls Midna); X/Y holding a TP item WW Link doesn't have read

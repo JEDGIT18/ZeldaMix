@@ -81,6 +81,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute", int(daItem_c*)
 namespace zm {
 bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this file (Switch Link): no WW meter, no jars
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
+void telescope_frame();  // ww/tp_telescope.cpp: WW's telescope view (wipe, scope status)
+void telescope_draw();   // its WWHD frame, over TP's HUD
 JKRHeap* ww_res_heap();
 void ww_draw_hd_item(J3DModel* model);    // ww_body.inc: his HD item models, toon lit
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);  // ww/sound.cpp
@@ -311,6 +313,7 @@ void trace_changes() {
 void on_meter2_execute(ModContext*, void* args, void* retval, void*) {
     dMeter2_c* meter = mods::arg<dMeter2_c*>(args, 0);
     const int r = Meter2Execute::g_orig(meter);
+    zm::telescope_frame();
     if (retval) *static_cast<int*>(retval) = r;
     g_frame++;
     lab_magic();
@@ -384,6 +387,7 @@ void on_meter2_draw(ModContext*, void* args, void*, void*) {
     dMeter2Draw_c* d = mods::arg<dMeter2Draw_c*>(args, 0);
     Meter2DrawDraw::g_orig(d);
     draw_meter(d);
+    zm::telescope_draw();
 }
 
 // ---- jars ----

@@ -1065,6 +1065,12 @@ RULES = [
     (r"int attrib_code = dComIfG_Bgsp\(\)->GetAttributeCode\(local_24\);",
      "int attrib_code = ::ww::zm_hook_attr(dComIfG_Bgsp()->GetAttributeCode(local_24)); // [zeldamix] TP surfaces",
      "grappling hook: TP surface effects"),
+    # ---- Telescope (WWITEMS5 2026-11-02, procScope; TP side ww/tp_telescope.cpp; user picks: TP Hawkeye controls) ----
+    # TP's Hawkeye is left with B or its own button again (procCoSubjectivity: checkSetItemTrigger(HAWK_EYE)); WW leaves
+    # the telescope with B only - its button leaves it too
+    (r"\(cancelTrigger\(\) \|\| checkNoResetFlg0\(daPyFlg0_SCOPE_CANCEL\)(?! \|\| \(dComIfGp_checkPlayerStatus0)",
+     "(cancelTrigger() || checkNoResetFlg0(daPyFlg0_SCOPE_CANCEL) || (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) && checkSetItemTrigger(dItemNo_TELESCOPE_e, FALSE)) /* [zeldamix] TP Hawkeye: its button again */",
+     "telescope: its button leaves (TP Hawkeye)"),
     (r"int iVar2 = abs\(uVar1\);", "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)", "grappling hook: abs"),
 ]
 

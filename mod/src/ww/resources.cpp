@@ -138,9 +138,11 @@ void load_anim_files(std::string root) {
 bool anim_file(const std::string& path, std::vector<u8>& out) {
     if (g_animState.load() == 2) {
         const auto it = g_animFiles.find(path);
-        if (it == g_animFiles.end()) return false;
-        out = it->second;
-        return true;
+        if (it != g_animFiles.end()) {
+            out = it->second;
+            return true;
+        }
+        // not preloaded (a folder outside the preload list, e.g. tele/: the telescope view): read it now
     }
     const auto t0 = std::chrono::steady_clock::now();
     std::FILE* f = std::fopen(path.c_str(), "rb");
