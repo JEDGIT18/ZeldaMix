@@ -241,8 +241,10 @@ const char* tp_handoff_reason(daAlink_c* link) {
 
 // TP's code runs Link for this reason and WW Link is drawn in his place (the puppet: ww_body_puppet): TP's events,
 // transformation, call grass / hawk, sumo, Goron / goat catch, Epona, ice leaf, and the frame TP's transformation
-// turns the wolf back into Link. (Read again after TP's execute: the wolf and ice leaf tests follow its frame.)
+// turns the wolf back into Link. (Read again after TP's execute: the wolf and ice leaf tests follow its frame.) Never in
+// Switch Link's TP mode (TP Link rides the ice leaf himself there).
 bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
+    if (why && std::strcmp(why, "TP Link") == 0) return false;
     const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
     return wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
                                 std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0)) ||
@@ -452,7 +454,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         g_linkExec = 2;
         g_tpExecWhy = why;
         g_tpExecProc = link->mProcID;
-        g_tpExecDrawsWw = tp_reason_draws_ww(link, why);
+        // (no reason: WW Link handed over to TP himself this frame - lava, quicksand, void out, exits - TP's frame
+        // continues from his, he was the one shown: ww_request_handoff)
+        g_tpExecDrawsWw = tp_reason_draws_ww(link, why) || (!why && g_wwShownLast);
         result = AlinkExecute::g_orig(link);
         g_linkExec = 0;
         g_tpExecWhy = nullptr;
@@ -606,10 +610,10 @@ bool ww_link_active() { return g_wwRanThisFrame; }
 bool ww_link_shown() { return g_wwRanThisFrame || g_wwPuppet || g_wwShownLast; }
 
 // For TP Link's voices (ww/tp_voices.cpp): WW Link is the one shown as this voice starts - in his own frame yes, in
-// TP's execute if WW Link is drawn for it this frame (*tpWhy: its hand-off reason, *tpProc0: TP Link's proc as it
-// began, else -1), else ww_link_shown(). Never in Switch Link's TP mode.
+// TP's execute if WW Link is drawn for it this frame or he handed over to it in his own frame (*tpWhy: its hand-off
+// reason, *tpProc0: TP Link's proc as it began, else -1), else ww_link_shown(). Never in Switch Link's TP mode.
 bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0) {
-    *tpWhy = g_linkExec == 2 ? g_tpExecWhy : nullptr;
+    *tpWhy = g_linkExec == 2 ? (g_tpExecWhy ? g_tpExecWhy : "TP after his hand-over") : g_linkExec == 1 ? "his frame" : nullptr;
     *tpProc0 = g_linkExec == 2 ? g_tpExecProc : -1;
     if (link_tp_mode()) return false;
     if (g_linkExec == 1) return true;

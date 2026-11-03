@@ -24,8 +24,9 @@ bool zm_wolf_tp_voice(u32 tpVoice);   // ww_wolf.inc: and in TP's transformation
 
 namespace zm {
 bool ww_link_shown();  // hooks.cpp
-bool tp_voice_catch_all(daAlink_c* a, u32 tpVoice, s8 reverb);  // ww/tp_voices.cpp: every other TP Link voice
-bool tp_voice_level_catch_all(daAlink_c* a, u32 tpVoice);       // ... and his looping ones
+bool tp_voice_catch_all(daAlink_c* a, u32 tpVoice, s8 reverb, const Vec* pos);  // ww/tp_voices.cpp: every other TP Link voice
+bool tp_voice_level_catch_all(daAlink_c* a, u32 tpVoice);                       // ... and his looping ones
+void install_voice_se_hook();                                                   // ... and those started as plain SEs
 
 namespace {
 void on_creature_voice(ModContext*, void* args, void* retval, void*) {
@@ -40,7 +41,7 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
         return;
     }
     // (the rest while he is shown: his nearest WW voice or nothing, never TP Link's - ww/tp_voices.cpp)
-    if (a != nullptr && id != nullptr && c == static_cast<Z2Creature*>(&a->mZ2Link) && tp_voice_catch_all(a, u32(*id), reverb)) {
+    if (a != nullptr && id != nullptr && c == static_cast<Z2Creature*>(&a->mZ2Link) && tp_voice_catch_all(a, u32(*id), reverb, &a->eyePos)) {
         if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
         return;
     }
@@ -67,6 +68,7 @@ ModResult install_sumo_hooks(ModError* error) {
     // (optional: without it TP Link's own sumo voices play)
     if (mods::hook::replace<CreatureVoice>(on_creature_voice) != MOD_OK) mods::log::warn("sumo: no Z2Creature::startCreatureVoice hook");
     if (mods::hook::replace<CreatureVoiceLevel>(on_creature_voice_level) != MOD_OK) mods::log::warn("voices: no Z2Creature::startCreatureVoiceLevel hook");
+    install_voice_se_hook();
     return MOD_OK;
 }
 

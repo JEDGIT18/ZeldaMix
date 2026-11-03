@@ -6,9 +6,13 @@
 // theirs first; every other TP Link voice comes here: his nearest WW voice (daPy_lk_c::voiceStart numbers,
 // sheets/ww_voices.json) instead, or muted (traced once per id). His own WW voices never come this way:
 // mDoAud_linkVoiceStart -> zm::ww_voice -> ww_se_start (ww/sound.cpp, WW's own sound engine), not TP's.
+// TP's cannons start TP Link's cannon yell (CANON_JUMP) as a plain SE (mDoAud_seStart -> Z2SeMgr::seStart:
+// d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp, d_a_obj_scannon_ten.cpp): caught there too.
 
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
 #include "ww/compat/pre.hpp"
+
+#include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
 #include "Z2AudioLib/Z2SeMgr.h"
@@ -17,6 +21,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+
+// (JAISoundID has its own copy constructor: passed by address)
+DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart", bool(Z2SeMgr*, JAISoundID*, const Vec*, u32, s8, f32, f32, f32, f32, u8), SeMgrStart);
 
 namespace zm {
 bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0);  // hooks.cpp
@@ -145,7 +152,8 @@ const VoiceRow kVoices[] = {
     {Z2SE_AL_V_SUMO_HOLDED, 2, "SUMO_HOLDED"},
     {Z2SE_AL_V_SUMO_PUSHED_BACK, 2, "SUMO_PUSHED_BACK"},
     {Z2SE_AL_V_SUMO_FALL_LOSE, 3, "SUMO_FALL_LOSE"},
-    // TP's cutscene lines (JStudio demos, where TP Link plays himself; if one comes while he is shown)
+    // TP's cutscene lines: played by the sound tracks of TP's JStudio demo animations (TP Link drawn himself there),
+    // not through startCreatureVoice - they never come here; listed so the table covers every id
     {Z2SE_AL_V_D04_SURPRISE_A, 28, "D04_SURPRISE_A"},
     {Z2SE_AL_V_D04_SURPRISE_B, 28, "D04_SURPRISE_B"},
     {Z2SE_AL_V_D04_SURPRISE_C, 28, "D04_SURPRISE_C"},
@@ -167,7 +175,8 @@ const VoiceRow kVoices[] = {
     {Z2SE_AL_V_D36_LOOSE_BALANCE, 11, "D36_LOOSE_BALANCE"},
     {Z2SE_AL_V_D36_HANG_HORSE, 32, "D36_HANG_HORSE"},
     {Z2SE_AL_V_D22_PULLOUT, 16, "D22_PULLOUT"},
-    {Z2SE_AL_V_CANON_JUMP, 6, "CANON_JUMP"},  // (TP's cannons start it as a plain SE, not on Link: never here)
+    {Z2SE_AL_V_CANON_JUMP, 0, "CANON_JUMP"},  // Fyer's cannon, the Sky Cannon fire (a plain SE: the seStart hook below);
+                                              //   WW's launch-out yell (procVomitJump_init, as his Goron launch)
     // every other TP Link line (the other D* demo lines: smiles, nods, looks back, laughs, worries; GET_SWL, TAMING,
     // D_ASHIMOTO, D_UNAZUKU) and the wolf's Z2SE_WL_V_*: muted
 };
@@ -199,7 +208,7 @@ void trace_muted(u32 tp, const char* name, const char* why, int tpProc) {
 
 // tp_sumo.cpp's Z2Creature::startCreatureVoice hook, for TP Link's mZ2Link after the context mappers: true = handled
 // (his WW voice played instead, or muted) - TP's is not played
-bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb) {
+bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
     const char* why = nullptr;
     int proc0 = -1;
     if (!ww_link_shown_for_voice(&why, &proc0)) {
@@ -224,11 +233,11 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb) {
         return true;
     }
     if (r == nullptr || r->ww < 0) {
-        trace_muted(tp, name, r == nullptr ? "no WW voice" : "no WW voice fits", proc);
+        trace_muted(tp, name, r == nullptr ? "no WW voice" : "table: muted", proc);
         return true;
     }
-    ::zm::ww_voice(u32(r->ww), &a->eyePos, reverb);
-    ::zm::dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp, name, int(r->ww), proc, why ? why : "WW frame");
+    ::zm::ww_voice(u32(r->ww), pos, reverb);
+    ::zm::dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp, name, int(r->ww), proc, why ? why : "outside Link's frames");
     return true;
 }
 
@@ -243,6 +252,30 @@ bool tp_voice_level_catch_all(daAlink_c* a, u32 tp) {
         ::zm::dev("voices: TP looping voice {:#x} muted (no WW looping voice; TP proc {:#x})", tp, int(a->mProcID));
     }
     return true;
+}
+
+namespace {
+// TP Link's lines started as plain SEs (the cannons' CANON_JUMP): the same, while he is shown
+bool on_se_start_impl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info, s8 reverb, f32 pitch, f32 vol, f32 pan, f32 dolby, u8 u) {
+    const u32 v = id != nullptr ? u32(*id) : 0;
+    if (v >= u32(Z2SE_AL_V_ATTACK_S) && v <= u32(Z2SE_WL_V_TITLE_HOWL)) {
+        daAlink_c* a = daAlink_getAlinkActorClass();
+        if (a != nullptr && tp_voice_catch_all(a, v, reverb, pos)) return false;
+    }
+    return SeMgrStart::g_orig(m, id, pos, info, reverb, pitch, vol, pan, dolby, u);
+}
+
+void on_se_start(ModContext*, void* args, void* retval, void*) {
+    const bool r = on_se_start_impl(mods::arg<Z2SeMgr*>(args, 0), mods::arg<JAISoundID*>(args, 1), mods::arg<const Vec*>(args, 2),
+                                    mods::arg<u32>(args, 3), mods::arg<s8>(args, 4), mods::arg<f32>(args, 5), mods::arg<f32>(args, 6),
+                                    mods::arg<f32>(args, 7), mods::arg<f32>(args, 8), mods::arg<u8>(args, 9));
+    if (retval) *static_cast<bool*>(retval) = r;
+}
+}  // namespace
+
+// (tp_sumo.cpp install_sumo_hooks)
+void install_voice_se_hook() {
+    if (mods::hook::replace<SeMgrStart>(on_se_start) != MOD_OK) mods::log::warn("voices: no Z2SeMgr::seStart hook");
 }
 
 }  // namespace zm
