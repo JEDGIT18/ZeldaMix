@@ -24,7 +24,7 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 73;  // v73: Hero's Charm off icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti); v72: telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon = Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69: ice arrow ice bluer; v68: fire / ice aura flame alpha softened (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale + highlight streak), magic arrow auras both sides; v66: ice arrow ice (icerock*: unlit light blue / white, opaque); v65: magic arrow auras (glitter*: tex0 x C1 x C0, alpha tex0 x tex1 x konst2, added, outside only); v61: effect materials HD animates through tev_color1 fade by its alpha (Deku Leaf gust ball yuchw00); v58: Fire Arrow head tinted red / orange; v57: ring icons cropped to their content, bow + arrow = arrow layer only; v56: ring arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 74;  // v74: WWHD's Boko Stick (Boko.bfres boko -> models/boko.bmd, TP's Wooden Sword: ww_wood.inc); v73: Hero's Charm off icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti); v72: telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon = Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69: ice arrow ice bluer; v68: fire / ice aura flame alpha softened (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale + highlight streak), magic arrow auras both sides; v66: ice arrow ice (icerock*: unlit light blue / white, opaque); v65: magic arrow auras (glitter*: tex0 x C1 x C0, alpha tex0 x tex1 x konst2, added, outside only); v61: effect materials HD animates through tev_color1 fade by its alpha (Deku Leaf gust ball yuchw00); v58: Fire Arrow head tinted red / orange; v57: ring icons cropped to their content, bow + arrow = arrow layer only; v56: ring arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
 
 // WW demo animations converted from LkD00 / LkD01 (name prefixes; bump kConverterVersion when adding one):
 // "21_cl_" = the Master Sword pull (Demo21, Hyrule Castle basement), WW Link's pose at TP's Master Sword
@@ -35,6 +35,7 @@ struct Sources {
     bfres::File link;
     bfres::File lkanm;
     bfres::File always;
+    bfres::File boko;  // Boko.bfres: the Bokoblin's stick (TP's Wooden Sword on WW Link)
 };
 
 Bytes pack_file(const Bytes& pack, const std::string& szs, const std::string& inner) {
@@ -50,7 +51,8 @@ Sources load_sources(const std::string& gameDir) {
     const Bytes p = read_file(pack.string());
     return Sources{bfres::File(pack_file(p, "Link.szs", "Link.bfres")),
                    bfres::File(pack_file(p, "LkAnm.szs", "LkAnm.bfres")),
-                   bfres::File(pack_file(p, "Always.szs", "Always.bfres"))};
+                   bfres::File(pack_file(p, "Always.szs", "Always.bfres")),
+                   bfres::File(pack_file(p, "Boko.szs", "Boko.bfres"))};
 }
 
 // Decoded texture with its source format.
@@ -1016,6 +1018,14 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
             Writer ew;
             ew.str(e.what());
             write_file((out / "always" / "failed.txt").string(), ew.buf);
+        }
+        // Wind Waker's Bokoblin stick (tww d_a_boko.cpp: Boko BDL boko), TP's Wooden Sword in WW Link's hand (ww_wood.inc)
+        try {
+            write_file((out / "models" / "boko.bmd").string(), build_model(src, "boko", ramp, nullptr, &src.boko));
+        } catch (const std::exception& e) {
+            Writer ew;
+            ew.str(e.what());
+            write_file((out / "models" / "boko_failed.txt").string(), ew.buf);
         }
         // Wind Waker's magic jars (tww d_item_data: Always BDL mpoda small / mpodb large), dropped for WW Link's magic
         // (ww/tp_magic.cpp)

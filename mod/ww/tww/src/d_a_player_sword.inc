@@ -148,7 +148,7 @@ void daPy_lk_c::setLightSaver() {
     const GXColor* pbVar8;
     const GXColor* pbVar9;
 
-    if (((mEquipItem != daPyItem_SWORD_e || mpEquipItemBrk == NULL) || mpSwordBtk == NULL) ||
+    if (((mEquipItem != daPyItem_SWORD_e || zm_wood_sword() /* [zeldamix] Wooden Sword: no blade glint */ || mpEquipItemBrk == NULL) || mpSwordBtk == NULL) ||
         (mpSwordModel1 == NULL || mpEquipItemModel == NULL))
     {
         return;
@@ -488,7 +488,7 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                 if (mEquipItem != dItemNo_DEKU_LEAF_e) {
                     u32 uVar7 = dComIfG_Bgsp()->GetMtrlSndId(mLinkLinChk);
                     u32 uVar12;
-                    if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK) {
+                    if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || (zm_wood_sword() && mEquipItem == daPyItem_SWORD_e)) { // [zeldamix] Wooden Sword: WW's wood weapon
                         uVar12 = JA_SE_LK_W_WEP_HIT;
                     } else if (mAtCps[0].GetAtType() == AT_TYPE_STALFOS_MACE ||
                                mAtCps[0].GetAtType() == ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */)
@@ -504,8 +504,8 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                         onNoResetFlg0(daPyFlg0_UNK10000000);
                     }
                     int attrib_code = dComIfG_Bgsp()->GetAttributeCode(mLinkLinChk);
-                    if (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e ||
-                        attrib_code == dBgS_Attr_METAL_e)
+                    if (!(zm_wood_sword() && mEquipItem == daPyItem_SWORD_e) && (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e ||
+                        attrib_code == dBgS_Attr_METAL_e)) // [zeldamix] TP: no wall sparks for the Wooden Sword
                     {
                         triPla = dComIfG_Bgsp()->GetTriPla(mLinkLinChk);
                         csXyz local_44;
@@ -1393,7 +1393,7 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
         setBlurPosResource(dRes_INDEX_LKANM__WEAPONTURN_POS_e);
     }
     mAtCyl.SetR(m35A4 * 0.5f);
-    mAtCyl.SetAtSe(mEquipItem == daPyItem_SWORD_e ? u8(::dCcD_SE_SWORD) : ::zm::ww_hit_se_to_tp(0)); // [zeldamix] TP's spin hit sound (initCutTurnAt)
+    mAtCyl.SetAtSe(zm_wood_se(mEquipItem == daPyItem_SWORD_e ? u8(::dCcD_SE_SWORD) : ::zm::ww_hit_se_to_tp(0))); // [zeldamix] TP: Wooden Sword spin sounds wood // [zeldamix] TP's spin hit sound (initCutTurnAt)
     m35EC = fVar1;
     m3700 = cXyz::Zero;
     m34C2 = 1;
@@ -1549,7 +1549,7 @@ BOOL daPy_lk_c::procCutRoll_init() {
 #endif
     }
     mAtCyl.SetR(m35A4 * 0.5f);
-    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)
+    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(zm_wood_se(::dCcD_SE_SWORD)); // [zeldamix] TP: Wooden Sword Great Spin sounds wood // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)
     mProcVar0.m34D0 = m_HIO->mCut.mCutRoll.m.field_0x2;
     current.angle.y = shape_angle.y;
     setFootEffectPosType(4);
@@ -1708,7 +1708,7 @@ BOOL daPy_lk_c::procCutTurnMove_init() {
         bVar1 = false;
     }
 
-    if (bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic() >= 2 && !checkSwordMiniGame() &&
+    if (bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic() >= 2 && !zm_wood_sword() /* [zeldamix] TP: no charge glint (Wooden Sword) */ && !checkSwordMiniGame() &&
         dComIfGp_getMiniGameType() != 6)
     {
         pcVar4 = checkNormalSwordEquip() ? NULL : (cXyz*)&eff_scale;

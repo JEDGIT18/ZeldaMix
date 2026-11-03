@@ -765,3 +765,4 @@ inline f32 ww_enemy_bt_EndFrame(const fopAc_ac_c*) { return 0.0f; }
 inline f32 ww_enemy_bt_MaxDis(const fopAc_ac_c*) { return 0.0f; }
 inline f32 ww_enemy_bt_Height(const fopAc_ac_c*) { return 0.0f; }
 inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c*) { return 0.0f; }
+#include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword as WWHD's Boko Stick (ww_wood.inc)

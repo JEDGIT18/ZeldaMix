@@ -57,6 +57,8 @@ bool ww_body_hidden();
 const char* ww_body_first_person_material();
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect, int n, bool clDrawn);  // ww_shadow.inc
 void ww_lab_setup(daAlink_c* alink);
+void ww_wood_lab(daAlink_c* link);                                             // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
+void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's Wooden Sword as the Boko Stick (ww_wood.inc)
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
@@ -558,6 +560,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     int result = 1;
     J3DModel* model = ww_body_model();
+    ww_wood_lab(link);  // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
     ww::zm_horse_trace("draw");  // dev HORSEDBG=2 (ww_horse.inc)
     // dev: lighting checks (TP actors' colours while WW Link is drawn)
     static const int s_envDev = std::getenv("ZM_DEV_ENVDRAW") ? std::atoi(std::getenv("ZM_DEV_ENVDRAW")) : 0;
@@ -575,8 +578,9 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     } else if ((g_wwRanThisFrame || g_wwPuppet) && model) {
         J3DModel* extra[24];  // his hands, sword, shield, item ... and the magic armour aura (6) + shell
         bool update[24], effect[24];
-        const int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 24)
-                                        : ww_body_draw_list(extra, update, effect, 24);  // first: it sets which hand shapes cl shows
+        int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 24)
+                                  : ww_body_draw_list(extra, update, effect, 24);  // first: it sets which hand shapes cl shows
+        if (!ww_body_hidden()) ww_wood_draw_list(extra, update, effect, &n);  // TP's Wooden Sword: WWHD's Boko Stick (ww_wood.inc)
         // TP's transformation colours him as TP Link (ww_wolf.inc): black on the way to the wolf, white back
         WolfTint wolfTint(link, g_wwPuppet, model);
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
