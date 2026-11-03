@@ -573,7 +573,10 @@ bool hurricane_learned() { return (hurricane_byte() & 4) != 0; }
 
 int magic_shown() { return g_shown < 0.0f ? dComIfGs_getMagic() : int(g_shown + 0.5f); }
 
+void install_telescope_hooks();  // ww/tp_telescope.cpp
+
 ModResult install_magic_hooks(ModError*) {
+    install_telescope_hooks();
     if (mods::hook::replace<Meter2Execute>(on_meter2_execute) != MOD_OK) zm::dev("magic: could not hook dMeter2_Execute");
     if (mods::hook::replace<Meter2DrawDraw>(on_meter2_draw) != MOD_OK) zm::dev("magic: could not hook dMeter2Draw_c::draw");
     if (mods::hook::replace<ItemNoFromTable>(on_table_roll) != MOD_OK) zm::dev("magic: could not hook fopAcM_getItemNoFromTableNo");

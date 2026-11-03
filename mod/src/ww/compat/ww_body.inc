@@ -1860,6 +1860,7 @@ bool ww_body_execute(daAlink_c* alink) {
     // TP's item-aim camera follows Link's aim angles (daAlink_c::getCameraAngleX/Y)
     alink->field_0x310a = g_body->mBodyAngle.x;
     alink->field_0x310c = g_body->shape_angle.y;
+    telescope_cam_x(&alink->field_0x310a);  // (his telescope view: TP's Hawkeye pitch, tp_telescope.cpp)
     ww::zm_board_handoff(alink);  // his hop onto TP's ice leaf (ww_board.inc)
     ww::zm_horse_handoff(alink);  // TP's mount start kept (ww_horse.inc)
     const char* why = nullptr;
@@ -2026,7 +2027,8 @@ void ww_draw_arrow_aura(J3DModel* model, int type) {
 
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached his eyes).
-bool ww_body_hidden() { return g_body && g_body->checkPlayerNoDraw(); }
+// (also through his telescope view: TP's Hawkeye cuts him out from its first frame until its camera has left his head)
+bool ww_body_hidden() { return g_body && (g_body->checkPlayerNoDraw() || telescope_hides_link()); }
 bool ww_body_hammer_ready() {  // his Skull Hammer smash is winding up (lab: ww/tp_hammer.cpp)
     return g_body && g_body->mCurProc == ww::daPy_lk_c::daPyProc_HAMMER_FRONT_SWING_READY_e;
 }

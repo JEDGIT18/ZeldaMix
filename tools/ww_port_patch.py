@@ -1071,6 +1071,20 @@ RULES = [
     (r"\(cancelTrigger\(\) \|\| checkNoResetFlg0\(daPyFlg0_SCOPE_CANCEL\)(?! \|\| \(dComIfGp_checkPlayerStatus0)",
      "(cancelTrigger() || checkNoResetFlg0(daPyFlg0_SCOPE_CANCEL) || (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) && checkSetItemTrigger(dItemNo_TELESCOPE_e, FALSE)) /* [zeldamix] TP Hawkeye: its button again */",
      "telescope: its button leaves (TP Hawkeye)"),
+    # (critic r1) TP's Hawkeye leaves on A too (checkSubjectEnd: doTrigger, A labelled "Back")
+    (r"(checkSetItemTrigger\(dItemNo_TELESCOPE_e, FALSE\)\))( /\* \[zeldamix\] TP Hawkeye: its button again \*/\))(?! \|\| \(dComIfGp_checkPlayerStatus0\(0, daPyStts0_TELESCOPE_LOOK_e\) && doTrigger)",
+     r"\1\2 || (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) && doTrigger()) /* [zeldamix] TP Hawkeye: A leaves */",
+     "telescope: A leaves (TP Hawkeye)"),
+    # (critic r1) A says "Back" in the view (TP checkSubjectEnd: setDoStatus(BUTTON_STATUS_BACK)); leaving, he holds nothing
+    # (WW kept mEquipItem = TELESCOPE, so its setDoStatusBasic offered TP's "Put away" with nothing in his hand)
+    (r"(BOOL daPy_lk_c::procScope\(\) \{)(\r?\n)(    if \(checkScopeEnd\(\)\) \{\r?\n)(        procWait_init\(\);)",
+     r"\1\2    if (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e)) dComIfGp_setDoStatus(dActStts_RETURN_e); // [zeldamix] TP Hawkeye: A = Back\2\3        if (mEquipItem == dItemNo_TELESCOPE_e) deleteEquipItem(FALSE); // [zeldamix] nothing left in his hand\2\4",
+     "telescope: A Back, nothing held after"),
+    # (critic r1) TP's Hawkeye turns with the main stick (daAlink_c::setBodyAngleToCamera, TP's camera follows Link's camera
+    # angles); WW's camera turned the GameCube telescope itself, and his body followed it: TP's rule instead (tp_telescope.cpp)
+    (r"(?<!else )if \(dComIfGp_checkCameraAttentionStatus\(mCameraInfoIdx, dCamAttnStts_00000010_e\)\) \{(\r?\n)(\s+)shape_angle\.y = fopCamM_GetAngleY\(dComIfGp_getCamera\(mCameraInfoIdx\)\);(\r?\n)(\s+current\.angle\.y = shape_angle\.y;\r?\n\s+\}\r?\n    \}\r?\n    offNoResetFlg0\(daPyFlg0_SCOPE_CANCEL\);)",
+     r"if (zm_telescope_look(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view\1\2current.angle.y = shape_angle.y;\1        } else if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {\1\2shape_angle.y = fopCamM_GetAngleY(dComIfGp_getCamera(mCameraInfoIdx));\3\4",
+     "telescope: TP Hawkeye stick look"),
     (r"int iVar2 = abs\(uVar1\);", "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)", "grappling hook: abs"),
 ]
 

@@ -5676,7 +5676,7 @@ BOOL daPy_lk_c::checkPhotoBoxItem(int itemNo) const {
 /* 80112064-80112100       .text checkScopeEnd__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkScopeEnd() {
     if (dComIfGp_getScopeMesgStatus() == fopMsgStts_SCOPE_ACTIVE_e &&
-        (cancelTrigger() || checkNoResetFlg0(daPyFlg0_SCOPE_CANCEL) || (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) && checkSetItemTrigger(dItemNo_TELESCOPE_e, FALSE)) /* [zeldamix] TP Hawkeye: its button again */))
+        (cancelTrigger() || checkNoResetFlg0(daPyFlg0_SCOPE_CANCEL) || (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) && checkSetItemTrigger(dItemNo_TELESCOPE_e, FALSE)) /* [zeldamix] TP Hawkeye: its button again */) || (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) && doTrigger()) /* [zeldamix] TP Hawkeye: A leaves */)
     {
         if (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e) || cancelTrigger()) {
             seStartSystem(JA_SE_ITM_SUBMENU_OUT);
@@ -5944,10 +5944,14 @@ BOOL daPy_lk_c::procScope_init(int param_1) {
 
 /* 80112A24-80112AA8       .text procScope__9daPy_lk_cFv */
 BOOL daPy_lk_c::procScope() {
+    if (dComIfGp_checkPlayerStatus0(0, daPyStts0_TELESCOPE_LOOK_e)) dComIfGp_setDoStatus(dActStts_RETURN_e); // [zeldamix] TP Hawkeye: A = Back
     if (checkScopeEnd()) {
+        if (mEquipItem == dItemNo_TELESCOPE_e) deleteEquipItem(FALSE); // [zeldamix] nothing left in his hand
         procWait_init();
     } else {
-        if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {
+        if (zm_telescope_look(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view
+            current.angle.y = shape_angle.y;
+        } else if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {
             shape_angle.y = fopCamM_GetAngleY(dComIfGp_getCamera(mCameraInfoIdx));
             current.angle.y = shape_angle.y;
         }

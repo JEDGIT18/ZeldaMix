@@ -466,6 +466,9 @@ fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: 
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
 u8 telescope_scope_status();  // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is open
+bool telescope_look(s16* shapeY, s16* bodyX);  // ww/tp_telescope.cpp: TP's Hawkeye stick look for his telescope view
+void telescope_cam_x(s16* camX);  // ww/tp_telescope.cpp: TP's camera pitch while his telescope view runs
+bool telescope_hides_link();  // ww/tp_telescope.cpp: he is hidden for his telescope view (TP Hawkeye's cut)
 // His boomerang is TP's Gale Boomerang process running WW's boomerang (ww/tp_boomerang.cpp)
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo);
 bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
@@ -543,6 +546,8 @@ inline void dComIfGp_setMetronomeOff() {}
 inline void dComIfGp_setMetronomeOn() {}
 inline u8 dComIfGp_getScopeType() { return 0; }
 inline u8 dComIfGp_getScopeMesgStatus() { return ::zm::telescope_scope_status(); }  // WW's scope screen: ww/tp_telescope.cpp
+// (port rule, procScope) TP's Hawkeye turns the view with the main stick: his angles by TP's rule (TP's camera follows them)
+template <class P> inline BOOL zm_telescope_look(P* p) { return ::zm::telescope_look(&p->shape_angle.y, &p->mBodyAngle.x); }
 // Which buttons WW's player may use, set by WW's HUD from its icons (d_meter.cpp: 1 A, 2 B sword,
 // 4/8/0x20 X/Y/Z items). TP's HUD keeps no such mask: A, B and the X/Y items in normal play, none
 // during events. TP has no Z item (its Z calls Midna); X/Y holding a TP item WW Link doesn't have read
