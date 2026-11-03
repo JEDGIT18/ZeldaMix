@@ -350,13 +350,16 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
     if (d == nullptr) return 0.0f;
     f32 newBottom = y1;
     // (the rupee / key parent's box spans the key counter's empty room too: the rupee row's own panes instead)
-    for (CPaneMgr* m : {d->mpButtonCrossParent, d->mpRupeeParent[0], d->mpRupeeParent[1], d->mpRupeeParent[2]}) {
+    // (+ the cross's ITEMS / MAP labels: raised over the cross alone, the bar sat on "ITEMS" - critic b94e070 check)
+    for (CPaneMgr* m : {d->mpButtonCrossParent, d->mpTextI, d->mpTextM, d->mpRupeeParent[0], d->mpRupeeParent[1],
+                        d->mpRupeeParent[2]}) {
         if (m == nullptr || m->getPanePtr() == nullptr || !m->getPanePtr()->isVisible() || m->getAlphaRate() <= 0.0f) continue;
         const Vec a = m->getPanePtr()->getGlbVtx(0), b = m->getPanePtr()->getGlbVtx(3);
         const f32 px0 = std::fmin(a.x, b.x), px1 = std::fmax(a.x, b.x), py0 = std::fmin(a.y, b.y), py1 = std::fmax(a.y, b.y);
         if (trace_on() && g_frame % 90 == 0) {
             dev("charm: HUD pane {} box ({:.0f},{:.0f})..({:.0f},{:.0f}) vs boss bar ({:.0f},{:.0f})..({:.0f},{:.0f})",
-                m == d->mpButtonCrossParent ? "cross" : "rupees", px0, py0, px1, py1, x0, y0, x1, y1);
+                m == d->mpButtonCrossParent ? "cross" : m == d->mpTextI ? "ITEMS" : m == d->mpTextM ? "MAP" : "rupees", px0, py0,
+                px1, py1, x0, y0, x1, y1);
         }
         if (!narrow || px1 <= x0 || px0 >= x1 || py1 <= y0 || py0 >= y1) continue;  // (clear of it)
         newBottom = std::fmin(newBottom, py0 - 4.0f * s);
