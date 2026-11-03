@@ -349,6 +349,8 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
 f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s, bool narrow) {
     if (d == nullptr) return 0.0f;
     f32 newBottom = y1;
+    f32 boxes[6][2];  // (top, bottom of the HUD panes in its width)
+    int n = 0;
     // (the rupee / key parent's box spans the key counter's empty room too: the rupee row's own panes instead)
     // (+ the cross's ITEMS / MAP labels: raised over the cross alone, the bar sat on "ITEMS" - critic b94e070 check)
     for (CPaneMgr* m : {d->mpButtonCrossParent, d->mpTextI, d->mpTextM, d->mpRupeeParent[0], d->mpRupeeParent[1],
@@ -361,8 +363,18 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
                 m == d->mpButtonCrossParent ? "cross" : m == d->mpTextI ? "ITEMS" : m == d->mpTextM ? "MAP" : "rupees", px0, py0,
                 px1, py1, x0, y0, x1, y1);
         }
-        if (!narrow || px1 <= x0 || px0 >= x1 || py1 <= y0 || py0 >= y1) continue;  // (clear of it)
-        newBottom = std::fmin(newBottom, py0 - 4.0f * s);
+        if (narrow && px1 > x0 && px0 < x1) {
+            boxes[n][0] = py0, boxes[n][1] = py1, ++n;
+        }
+    }
+    // checked again from where it moved to: raised over the cross, it reached the ITEMS label above it (critic fa5dcf9 check)
+    for (bool moved = true; moved;) {
+        moved = false;
+        const f32 lift = y1 - newBottom;
+        for (int i = 0; i < n; ++i) {
+            if (boxes[i][1] <= y0 - lift || boxes[i][0] >= y1 - lift) continue;  // (clear of it)
+            if (boxes[i][0] - 4.0f * s < newBottom) newBottom = boxes[i][0] - 4.0f * s, moved = true;
+        }
     }
     return y1 - newBottom;
 }
