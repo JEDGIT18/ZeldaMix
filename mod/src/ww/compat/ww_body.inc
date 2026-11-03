@@ -777,10 +777,10 @@ void ww_lab_setup(daAlink_c* alink) {
         static bool s_gone = false;
         if (::fopAc_ac_c* e = ::fopAcM_SearchByID(g_labEnemy)) {
             // ZM_DEV_BOKOBLIN=2: a practice Bokoblin that never dies (health topped up every frame);
-            // =3: the same, and it never looks for Link or attacks (item tests)
+            // =3: the same, and it never looks for Link or attacks (item tests); =4: passive, normal health (it can die)
             static const char s_mode = [] { const char* d = std::getenv("ZM_DEV_BOKOBLIN"); return d ? *d : '0'; }();
             if ((s_mode == '2' || s_mode == '3') && e->health > 0 && e->health < 20000) e->health = 30000;
-            if (s_mode == '3') ww_dev_enemy_passive(g_labEnemy);
+            if (s_mode == '3' || s_mode == '4') ww_dev_enemy_passive(g_labEnemy);
             const cXyz d = e->current.pos - s_pos;
             if (e->health != s_health || d.abs() > 15.0f) {
                 ::zm::dev("lab enemy: health {} at ({:.0f},{:.0f},{:.0f}) moved {:.0f} speedF {:.1f} | link {} health {}",
@@ -798,7 +798,7 @@ void ww_lab_setup(daAlink_c* alink) {
             ::fopAc_ac_c* e = id != fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(id) : nullptr;
             if (!e) continue;
             if ((s_modeX == '2' || s_modeX == '3') && e->health > 0 && e->health < 20000) e->health = 30000;
-            if (s_modeX == '3') ww_dev_enemy_passive(id);
+            if (s_modeX == '3' || s_modeX == '4') ww_dev_enemy_passive(id);
         }
     }
     // ZM_DEV_HELMASAUR (any value): the scene's Helmasaurs stay put and never charge (passive, user: no
@@ -1121,7 +1121,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         if (++s_wait < 70) return;
     }
     s_done = owner;
-    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2' || *dev == '3')) {
+    if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN"); dev && (*dev == '1' || *dev == '2' || *dev == '3' || *dev == '4')) {
         const char* nv = std::getenv("ZM_DEV_BOKOBLIN_N");
         const int n = std::clamp(nv ? std::atoi(nv) : 1, 1, 5);
         int extra = 0;
@@ -2268,6 +2268,38 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     return g_hook2;
 }
 
+// The Hero's Charm's mask (ww/tp_charm.cpp): WW draws 'yamu' (placed on his head joint in his execute) after his face and
+// hair and before the depth-tested pass of his eyes and brows (tww draw(): checkMaskDraw). Its eye rings are open (no
+// lens in the HD mesh), so his eyes show through them as in WW. Dev ZM_DEV_MASKFACE = 1 hides his eyes, 2 eyes and brows.
+void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
+    static J3DModelData* s_data = nullptr;
+    static J3DShape* s_hidden[16];
+    static int s_n = 0;
+    static const int s_mode = [] {
+        const char* v = std::getenv("ZM_DEV_MASKFACE");
+        return v ? std::atoi(v) : 0;
+    }();
+    J3DModelData* d = b->mpCLModelData;
+    if (d != s_data) {  // (a new body: its shapes are new)
+        s_data = d;
+        s_n = 0;
+    }
+    if (!masked || s_mode == 0) {
+        for (int i = 0; i < s_n; i++) s_hidden[i]->show();
+        s_n = 0;
+        return;
+    }
+    for (int jnt : {int(ww::CL_JNT_CL_EYE_e), int(ww::CL_JNT_CL_MAYU_e)}) {
+        if (jnt == ww::CL_JNT_CL_MAYU_e && s_mode < 2) continue;
+        for (J3DMaterial* m = d->getJointNodePointer(u16(jnt))->getMesh(); m != nullptr && s_n < 16; m = m->getNext()) {
+            J3DShape* sh = m->getShape();
+            if (sh == nullptr || sh->checkFlag(J3DShpFlag_Visible)) continue;  // (hidden: by hd_link.cpp, or by us)
+            sh->hide();
+            s_hidden[s_n++] = sh;
+        }
+    }
+}
+
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     ww::daPy_lk_c* b = g_body;
     if (!b) return 0;
@@ -2286,6 +2318,9 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     ww::ww_face_frame(b);  // eyes, brows, mouth (WW draw()'s face part)
     add(b->mpHandsModel);
     if (b->checkNoResetFlg1(ww::daPy_lk_c::daPyFlg1_CASUAL_CLOTHES) && !b->checkCaughtShapeHide()) add(b->mpKatsuraModel);  // his hair, no hat (casual clothes: TP's Ordon clothes, ww_clothes.inc)
+    const bool masked = heros_charm_mask_shown() && b->mpYamuModel != nullptr;  // the Hero's Charm worn (ww/tp_charm.cpp)
+    zm_charm_face(b, masked);
+    if (masked) add(b->mpYamuModel);  // (WW: his eyes and brows show through its open eye rings)
     add(ww::zm_crod_model(b));  // TP's Dominion Rod as WW's baton (ww_crod.inc)
     ww_hookshot_tip(b);
     const bool sumo = ww::zm_sumo_outfit();  // TP's sumo outfit: no sword or shield, as TP draws it (ww_sumo.inc)

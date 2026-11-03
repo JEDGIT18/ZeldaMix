@@ -469,6 +469,9 @@ u8 telescope_scope_status();  // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE
 bool telescope_look(s16* shapeY, s16* bodyX);  // ww/tp_telescope.cpp: TP's Hawkeye stick look for his telescope view
 void telescope_cam_x(s16* camX);  // ww/tp_telescope.cpp: TP's camera pitch while his telescope view runs
 bool telescope_hides_link();  // ww/tp_telescope.cpp: he is hidden for his telescope view (TP Hawkeye's cut)
+bool heros_charm_worn();          // ww/tp_charm.cpp: the Hero's Charm owned and worn (WW dComIfGs_isCollect(4, 1))
+int heros_charm_button(u8 btn);   // its X / Y button pressed: toggles it (0), or -1 (not the charm)
+bool heros_charm_mask_shown();    // WW's mask on his head now (worn, WW Link, no TP demo actor: WW checkMaskDraw)
 // His boomerang is TP's Gale Boomerang process running WW's boomerang (ww/tp_boomerang.cpp)
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo);
 bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
@@ -540,7 +543,9 @@ inline void dComIfGp_stopItemSwimTimer() {}
 inline s16 dComIfGs_getFwaterTimer() { return 0; }
 template <class... A> inline void dComIfGs_startFwaterTimer(A&&...) {}
 inline BOOL dComIfGs_checkGetItemNum(u8) { return FALSE; }
-inline BOOL dComIfGs_isCollect(int, u8) { return FALSE; }
+// (WW's collection (4, 1) = the Hero's Charm worn: ww/tp_charm.cpp; the rest of WW's collection isn't in TP)
+inline BOOL dComIfGs_isCollect(int i, u8 b) { return i == 4 && b == 1 && ::zm::heros_charm_worn(); }
+inline int zm_charm_button(daPy_lk_c*, u8 btn) { return ::zm::heros_charm_button(btn); }  // (port rule: checkNewItemChange)
 template <class... A> inline void dComIfGs_setReserveItemEmpty(A&&...) {}
 inline void dComIfGp_setMetronomeOff() {}
 inline void dComIfGp_setMetronomeOn() {}

@@ -462,6 +462,34 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
         over(layer, fit(arrow_from(pack, tex), 24), 14, 20);
         write_file((out / ("ww_bow_" + std::string(a) + ".bti")).string(), write_ci8(layer));
     }
+    // the Hero's Charm not worn (user pick 2026-11-02: the button shows the gold mask worn, the black-eyed one off):
+    // the Collection screen's own "off" face, CollectIconMask_01
+    write_file((out / "ww_heros_charm_off.bti").string(),
+               write_ci8(fit(bflim_from(pack, "BtnCollectIconMask_00.szs", "timg/CollectIconMask_01^l.bflim"), kSize)));
+}
+
+// Wind Waker HD's boss bar skull (permanent_2d LoopBossIcon_00.szs, the part L_LoopBossIcon_00 of BossHP_00): its skull,
+// jaw and eye glow as RGBA8 textures for ww/tp_charm.cpp (charm/*.bti; the bars themselves are plain colours)
+void convert_charm_hud(const std::string& gameDir, const std::string& outDir) {
+    const Bytes pack = find_pack(gameDir);
+    const Bytes szs = sarc_get(pack, "LoopBossIcon_00.szs");
+    const fs::path out = fs::path(outDir) / "charm";
+    const struct {
+        const char* name;
+        const char* tex;
+    } kTex[] = {{"skull", "timg/MapBossIcon_00^q.bflim"}, {"jaw", "timg/MapBossIcon_01^q.bflim"}, {"eye", "timg/MapBossEye_00^t.bflim"}};
+    for (const auto& t : kTex) {
+        const BflimImage b = bflim_decode(sarc_get(szs, t.tex));
+        j3d::Texture tx;
+        tx.name = t.name;
+        tx.format = j3d::GX_TF_RGBA8;
+        tx.width = uint16_t(b.width);
+        tx.height = uint16_t(b.height);
+        tx.wrapS = tx.wrapT = 0;
+        tx.alpha = true;
+        tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
+        write_file((out / (std::string(t.name) + ".bti")).string(), j3d::write_bti(tx));
+    }
 }
 
 // Wind Waker HD's telescope view (permanent_2d Telescope_00.szs, the d_scope screen): the wooden zoom arc, its pointer

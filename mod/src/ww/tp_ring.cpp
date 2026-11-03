@@ -85,6 +85,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkNewItemChange", int(daAlink_c*, u8), AlinkNe
 namespace zm {
 bool link_tp_mode();  // ww_linkswitch.inc
 void dekuleaf_lab();  // ww/tp_dekuleaf.cpp
+bool heros_charm_worn();  // ww/tp_charm.cpp
 
 namespace {
 constexpr u8 kNone = dItemNo_NONE_e;
@@ -117,6 +118,7 @@ void set_last_page(int page) {
 }
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
 int g_lastArrow[2] = {-2, -2};
+int g_lastCharm = -1;  // the Hero's Charm worn last frame (its X / Y icon changes with it)
 
 bool is_ring_slot(int slot) { return slot >= kRingSlot0 && slot < kRingSlot0 + kRingCount; }
 int ring_item_of_number(int itemNo) {
@@ -146,6 +148,8 @@ const std::vector<u8>& icon(const char* name) {
 }
 const char* icon_name_of(int itemNo) {
     const int ri = ring_item_of_number(itemNo);
+    // the Hero's Charm: WWHD's gold mask while worn, its black-eyed one when not (user pick 2026-11-02; ww/tp_charm.cpp)
+    if (ri == kRingHerosCharm && !heros_charm_worn()) return "ww_heros_charm_off";
     if (ri >= 0) return kInfo[ri].icon;
     if (itemNo >= kTpBowFire && itemNo <= kTpBowLight) return kBowIcon[itemNo - kTpBowFire];
     return nullptr;
@@ -677,6 +681,13 @@ HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
             if (g_lastArrow[i] != -2) m->mItemStatus[2 * i] = 0xFE;  // TP redraws the button (its item "changed")
             g_lastArrow[i] = a;
         }
+    }
+    const int charm = heros_charm_worn() ? 1 : 0;
+    if (charm != g_lastCharm) {
+        for (int i = 0; i < 2 && g_lastCharm >= 0; i++) {
+            if (dComIfGp_getSelectItem(i) == kTpHerosCharm) m->mItemStatus[2 * i] = 0xFE;  // its icon: worn / not worn
+        }
+        g_lastCharm = charm;
     }
     return HOOK_CONTINUE;
 }

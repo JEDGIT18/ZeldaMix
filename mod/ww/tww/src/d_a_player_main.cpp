@@ -3794,6 +3794,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain
     if (int zc = zm_crod_button(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod
     if (int zw = zm_bow_button(this, i_itemBtn); zw >= 0) return zw; // [zeldamix] TP: another bow combo = another item
+    if (int zh = zm_charm_button(this, i_itemBtn); zh >= 0) return zh; // [zeldamix] the Hero's Charm: worn / not worn
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {

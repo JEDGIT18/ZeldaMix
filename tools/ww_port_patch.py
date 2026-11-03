@@ -1086,6 +1086,12 @@ RULES = [
      r"if (zm_telescope_look(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view\1\2current.angle.y = shape_angle.y;\1        } else if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {\1\2shape_angle.y = fopCamM_GetAngleY(dComIfGp_getCamera(mCameraInfoIdx));\3\4",
      "telescope: TP Hawkeye stick look"),
     (r"int iVar2 = abs\(uVar1\);", "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)", "grappling hook: abs"),
+    # ---- Hero's Charm (WWITEMS6 2026-11-02; TP side ww/tp_charm.cpp; user picks: on X / Y, a press toggles it) ----
+    # WW wears it from the Collection screen (d_menu_collect.cpp: dComIfGs_onCollect(4, 1)), never from X / Y: its
+    # button toggles worn / not worn where WW lets him change items (checkItemChangeFromButton's rules), no proc
+    (r"(    if \(int zw = zm_bow_button\(this, i_itemBtn\); zw >= 0\) return zw; // \[zeldamix\] TP: another bow combo = another item)(\r?\n)(?!\s+if \(int zh)",
+     r"\1\2    if (int zh = zm_charm_button(this, i_itemBtn); zh >= 0) return zh; // [zeldamix] the Hero's Charm: worn / not worn\2",
+     "hero's charm button"),
 ]
 
 
