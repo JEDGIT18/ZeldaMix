@@ -160,6 +160,12 @@ int g_executeFrames = 0;
 bool g_wwRanThisFrame = false;  // WW Link's code ran Link (else TP's did: handoff)
 bool g_wwPuppet = false;        // TP's event ran Link and WW Link is drawn in his place (ww_puppet.inc)
 bool g_wwShownLast = false;     // WW Link was the one shown last frame
+// whose Link code runs right now (TP Link's voices from inside it: ww/tp_voices.cpp): 1 WW Link's frame,
+// 2 TP's execute (g_tpExecWhy its hand-off reason, g_tpExecDrawsWw: WW Link drawn in its place this frame)
+int g_linkExec = 0;
+const char* g_tpExecWhy = nullptr;
+int g_tpExecProc = -1;  // TP Link's proc as TP's execute began
+bool g_tpExecDrawsWw = false;
 const char* g_lastMode = "";
 bool g_keyStickTp = false;  // dev: TP's code ran Link last frame, so ZM_DEV_KEYSTICK feeds TP's pad 1
 
@@ -231,6 +237,16 @@ const char* tp_handoff_reason(daAlink_c* link) {
     static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
     if (s_tpLink) return "lab: TP Link";
     return nullptr;
+}
+
+// TP's code runs Link for this reason and WW Link is drawn in his place (the puppet: ww_body_puppet): TP's events,
+// transformation, call grass / hawk, sumo, Goron / goat catch, Epona, ice leaf, and the frame TP's transformation
+// turns the wolf back into Link. (Read again after TP's execute: the wolf and ice leaf tests follow its frame.)
+bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
+    const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
+    return wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
+                                std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0)) ||
+           (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0));
 }
 
 // dev (ZM_DEV_ACTORS=1): every actor in the scene, 3 s after Link starts (stage, room, name, profile,
@@ -372,7 +388,10 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
     if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
-    if (!why && ww_body_create(link) && ww_body_execute(link)) {
+    g_linkExec = 1;
+    const bool wwRan = !why && ww_body_create(link) && ww_body_execute(link);
+    g_linkExec = 0;
+    if (wwRan) {
         g_wwRanThisFrame = true;
         // TP's clothes change (collection menu setClothesChange) reloads TP Link's model from the top of
         // his execute (loadModelDVD), which doesn't run while WW Link plays: the menu's preview and the
@@ -430,7 +449,13 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
             pad.mMainStickPosY = -pad.mMainStickPosY;
             pad.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(pad.mMainStickPosX, -pad.mMainStickPosY));
         }
+        g_linkExec = 2;
+        g_tpExecWhy = why;
+        g_tpExecProc = link->mProcID;
+        g_tpExecDrawsWw = tp_reason_draws_ww(link, why);
         result = AlinkExecute::g_orig(link);
+        g_linkExec = 0;
+        g_tpExecWhy = nullptr;
         if (aimFlip) pad = padKeep;
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
@@ -440,10 +465,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
         // and on TP's ice leaf (from the frame he gets on: ww_board.inc hands over then)
         // (and the frame TP's transformation turns the wolf back into Link: WW Link, not one frame of TP Link)
-        const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
-        if (wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
-                     std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 ||
-                     std::strcmp(why, "horse") == 0)) || (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0))) {
+        if (tp_reason_draws_ww(link, why)) {
             g_wwPuppet = ww_body_puppet(link);
             // on TP's Epona his WW effects run (his spin trail, his charge effect: ww_horse.inc) - WW's particles
             // are calculated after his own frames only, which TP's riding replaces
@@ -582,6 +604,18 @@ bool ww_link_active() { return g_wwRanThisFrame; }
 // WW Link is the one shown (playing, or drawn in TP's event) - this frame or the last, for calls from
 // inside TP's own Link code
 bool ww_link_shown() { return g_wwRanThisFrame || g_wwPuppet || g_wwShownLast; }
+
+// For TP Link's voices (ww/tp_voices.cpp): WW Link is the one shown as this voice starts - in his own frame yes, in
+// TP's execute if WW Link is drawn for it this frame (*tpWhy: its hand-off reason, *tpProc0: TP Link's proc as it
+// began, else -1), else ww_link_shown(). Never in Switch Link's TP mode.
+bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0) {
+    *tpWhy = g_linkExec == 2 ? g_tpExecWhy : nullptr;
+    *tpProc0 = g_linkExec == 2 ? g_tpExecProc : -1;
+    if (link_tp_mode()) return false;
+    if (g_linkExec == 1) return true;
+    if (g_linkExec == 2) return g_tpExecDrawsWw;
+    return ww_link_shown();
+}
 
 ModResult install_hooks(ModError* error) {
     if (mods::hook::replace<AlinkExecute>(on_alink_execute_replace) != MOD_OK) {

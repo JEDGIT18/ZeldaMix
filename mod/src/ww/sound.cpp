@@ -1244,7 +1244,11 @@ void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
 }
 
 // mDoAud_seStart
-void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb) { ww_se_start(wwSe, pos, param, reverb); }
+void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb) {
+    static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;  // dev: voice SEs not from voiceStart
+    if (s_trace && (wwSe & 0xFF00) == 0x1800) ::zm::dev("voices: WW voice SE {:#x} started as a plain SE", wwSe);
+    ww_se_start(wwSe, pos, param, reverb);
+}
 
 // mDoAud_linkVoiceStart: voice type -> one of WW's JA_SE_LK_V_* variants (sheets/ww_voices.json); one
 // voice at a time, a new line cuts the last.
@@ -1263,7 +1267,10 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
         }
         if (n == 0) break;
         if (s_voice) ww_se_stop(s_voice);
-        s_voice = ww_se_start(ids[ww_rand() % u32(n)], pos, 0, reverb);
+        const u32 se = ids[ww_rand() % u32(n)];
+        s_voice = ww_se_start(se, pos, 0, reverb);
+        static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;  // dev (ww/tp_voices.cpp proofs)
+        if (s_trace) ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
         return;
     }
     static std::vector<u32> s_unmapped;
