@@ -1304,7 +1304,7 @@ s32 daPy_lk_c::setItemModel() {
     if (mCurProc == daPyProc_DEMO_LAST_COMBO_e) {
         mpEquippedShieldModel->setBaseTRMtx(mpCLModel->getBaseTRMtx());
         mDoAud_setLinkShieldType(r27_2, 1);
-    } else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !zm_shield_back(this)) && !zm_wood_sword() /* [zeldamix] Wooden Sword: shield on his back (WW Boko) */ ||
+    } else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !zm_shield_back(this)) ||
                (mCurProc == daPyProc_DEMO_TOOL_e && mProcVar2.m34D4 == 1) ||
                (checkPlayerGuard() && mEquipItem != dItemNo_SKULL_HAMMER_e) ||
                mCurProc == daPyProc_GUARD_CRASH_e)
@@ -1423,10 +1423,10 @@ s32 daPy_lk_c::setDrawHandModel() {
         rHand_JntNo = HANDS_JNT_CL_RHANDD_e;
     } else if (mEquipItem == daPyItem_SWORD_e) {
         lHand_JntNo = HANDS_JNT_CL_LHANDD_e;
-        if (checkShieldEquip() && (!zm_wood_sword() || checkPlayerGuard())) { // [zeldamix] Wooden Sword: WW's Boko hands
+        if (checkShieldEquip()) {
             rHand_JntNo = HANDS_JNT_CL_RHANDC_e;
         } else {
-            rHand_JntNo = zm_wood_sword() ? HANDS_JNT_CL_RHANDD_e : mRightHandIdx; // [zeldamix] Wooden Sword: WW's Boko hands
+            rHand_JntNo = mRightHandIdx;
         }
     } else if ((mEquipItem == dItemNo_GRAPPLING_HOOK_e && !checkModeFlg(ModeFlg_ROPE)) ||
                (mEquipItem == dItemNo_SKULL_HAMMER_e && mCutType == CUT_TYPE_NONE))
@@ -9734,7 +9734,7 @@ f32 daPy_lk_c::getBlurTopRate() {
         return 0.0f;
     }
     
-    if (mEquipItem == daPyItem_SWORD_e && !zm_wood_sword() /* [zeldamix] Wooden Sword: WW's stick trail rate 0 */) {
+    if (mEquipItem == daPyItem_SWORD_e) {
         if (checkNormalSwordEquip()) {
             return 0.5f;
         } else {
@@ -11654,7 +11654,7 @@ BOOL daPy_lk_c::execute() {
         mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_PODA_e), &m36C4);
         mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_PODA_e), &mSwordTopPos);
     }
-    zm_wood_frame(this); // [zeldamix] Wooden Sword: WWHD's Boko Stick, its tip and root
+    zm_wood_frame(this); // [zeldamix] TP's Wooden Sword: its place and its tip
     
     checkLightHit();
     setFootEffect();
@@ -12975,7 +12975,6 @@ void daPy_lk_c::setHandModel(daPy_ANM i_anmID) {
 /* 801288A0-8012894C       .text getAnmData__9daPy_lk_cCFQ29daPy_lk_c8daPy_ANM */
 const daPy_anmIndex_c* daPy_lk_c::getAnmData(daPy_ANM i_anmID) const {
     if (mEquipItem == daPyItem_SWORD_e) {
-        if (zm_wood_sword() && i_anmID <= ANM_ROT) return &mBokoAnmIndexTable[i_anmID]; // [zeldamix] Wooden Sword: WW's Boko carry poses
         if (i_anmID < ARRAY_SSIZE(mSwordAnmIndexTable)) {
             return &mSwordAnmIndexTable[i_anmID];
         }

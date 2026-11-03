@@ -133,7 +133,7 @@ void daPy_lk_c::setSwordModel(BOOL r28)
 
 /* 80154FBC-80155490       .text setLightSaver__9daPy_lk_cFv */
 void daPy_lk_c::setLightSaver() {
-    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the stick
+    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the blade
     static JGeometry::TVec3<f32> d_scale(1.4f, 1.4f, 1.4f);
     static JGeometry::TVec3<f32> p_scale(1.6f, 1.4f, 1.4f);
     static const GXColor g_prm0 = {0x09, 0x14, 0x06, 0xFF};
@@ -1709,12 +1709,12 @@ BOOL daPy_lk_c::procCutTurnMove_init() {
         bVar1 = false;
     }
 
-    if (bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic() >= 2 && !zm_wood_sword() /* [zeldamix] TP: no charge glint (Wooden Sword) */ && !checkSwordMiniGame() &&
+    if (bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic() >= 2 && !checkSwordMiniGame() &&
         dComIfGp_getMiniGameType() != 6)
     {
         pcVar4 = checkNormalSwordEquip() ? NULL : (cXyz*)&eff_scale;
-        m32E4.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
-        m32F0.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER01, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
+        if (!zm_wood_sword()) m32E4.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
+        if (!zm_wood_sword()) m32F0.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER01, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
         mProcVar0.m34D0 = 47;
     } else {
         mProcVar0.m34D0 = -1;
@@ -1732,9 +1732,10 @@ BOOL daPy_lk_c::procCutTurnMove() {
         mProcVar0.m34D0--;
         if (mProcVar0.m34D0 == 0) {
             dComIfGp_setPlayerStatus1(0, daPyStts1_UNK20000_e);
+            zm_wood_charged(this); // [zeldamix] TP: the Wooden Sword's charged sound
         }
     }
-    if (mProcVar0.m34D0 != -1) {
+    if (mProcVar0.m34D0 != -1 && !zm_wood_sword()) { // [zeldamix] TP: no sword charge hum (Wooden Sword)
         seStartSystem(JA_SE_LK_SWORD_CHARGE);
     }
     if (changeSlideProc()) {

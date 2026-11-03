@@ -1092,25 +1092,12 @@ RULES = [
     (r"(    if \(int zw = zm_bow_button\(this, i_itemBtn\); zw >= 0\) return zw; // \[zeldamix\] TP: another bow combo = another item)(\r?\n)(?!\s+if \(int zh)",
      r"\1\2    if (int zh = zm_charm_button(this, i_itemBtn); zh >= 0) return zh; // [zeldamix] the Hero's Charm: worn / not worn\2",
      "hero's charm button"),
-    # ---- Wooden Sword (WOOD1 2026-11-03; ww_wood.inc; user picks: TP's Wooden Sword drawn as WWHD's Boko Stick,
-    # 1:1, WW's Boko carry poses, WW's sword moves, TP's wood rules) ----
-    # idle / walk / run / lock-on while it is out: WW's Boko-weapon carry poses (mBokoAnmIndexTable 0x00-0x14; same
-    # lower body as the sword's); the rest (guard, spin charge, cuts) stay the sword's
-    (r"(    if \(mEquipItem == daPyItem_SWORD_e\) \{\r?\n)(?!        if \(zm_wood_sword\(\))(        if \(i_anmID < ARRAY_SSIZE\(mSwordAnmIndexTable\)\) \{)",
-     r"\1        if (zm_wood_sword() && i_anmID <= ANM_ROT) return &mBokoAnmIndexTable[i_anmID]; // [zeldamix] Wooden Sword: WW's Boko carry poses\n\2",
-     "wooden sword: boko carry poses"),
-    # his hands: WW's Boko hands (both fists) unless he guards with his shield (then his shield hand, as for the sword)
-    (r"(        lHand_JntNo = HANDS_JNT_CL_LHANDD_e;\r?\n)        if \(checkShieldEquip\(\)\) \{(\r?\n            rHand_JntNo = HANDS_JNT_CL_RHANDC_e;\r?\n        \} else \{\r?\n)            rHand_JntNo = mRightHandIdx;",
-     r"\1        if (checkShieldEquip() && (!zm_wood_sword() || checkPlayerGuard())) { // [zeldamix] Wooden Sword: WW's Boko hands\2            rHand_JntNo = zm_wood_sword() ? HANDS_JNT_CL_RHANDD_e : mRightHandIdx; // [zeldamix] Wooden Sword: WW's Boko hands",
-     "wooden sword: boko hands"),
-    # his shield: on his back while he carries it, as WW does with a Boko weapon (in hand when he guards)
-    (r"mEquipItem == daPyItem_SWORD_e && !zm_shield_back\(this\)\)(?! && !zm_wood_sword)",
-     "mEquipItem == daPyItem_SWORD_e && !zm_shield_back(this)) && !zm_wood_sword() /* [zeldamix] Wooden Sword: shield on his back (WW Boko) */",
-     "wooden sword: shield on his back"),
-    # the stick, its tip (his reach: TP measures the held sword model's tip) and its trail root
+    # ---- Wooden Sword (WOOD1 2026-11-03; ww_wood.inc; user picks: TP's own Wooden Sword (al_SWB) toon-lit in his hand
+    # on the Hero's Sword blade line, on his back like TP with no sheath; WW's sword moves; TP's wood rules) ----
+    # the sword's place (hand or back) and its tip: his reach, TP measures it on the held model (l_swordTopLocalN)
     (r"(        mDoMtx_multVecZero\(mpCLModel->getAnmMtx\(CL_JNT_CL_PODA_e\), &mSwordTopPos\);\r?\n    \}\r?\n)(?!    zm_wood_frame)",
-     r"\1    zm_wood_frame(this); // [zeldamix] Wooden Sword: WWHD's Boko Stick, its tip and root\n",
-     "wooden sword: stick place, tip, root"),
+     r"\1    zm_wood_frame(this); // [zeldamix] TP's Wooden Sword: its place and its tip\n",
+     "wooden sword: place, tip"),
     # TP's wood hit sound (setSwordAtParam / setCylAtParam: checkWoodSwordEquip, a sword sound -> dCcD_SE_WOOD)
     (r"cps->SetAtSe\(::zm::ww_hit_se_to_tp\(se\)\);", "cps->SetAtSe(zm_wood_se(::zm::ww_hit_se_to_tp(se))); // [zeldamix] TP: Wooden Sword hits sound wood",
      "wooden sword: wood hit sound"),
@@ -1127,30 +1114,27 @@ RULES = [
     (r"(int attrib_code = dComIfG_Bgsp\(\)->GetAttributeCode\(mLinkLinChk\);\r?\n\s+)if \(attrib_code == dBgS_Attr_WOOD_e \|\| attrib_code == dBgS_Attr_STONE_e \|\|(\r?\n\s+)attrib_code == dBgS_Attr_METAL_e\)",
      r"\1if (!(zm_wood_sword() && mEquipItem == daPyItem_SWORD_e) && (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e ||\2attrib_code == dBgS_Attr_METAL_e)) // [zeldamix] TP: no wall sparks for the Wooden Sword",
      "wooden sword: no wall sparks"),
-    # no charge glint (TP: no sword shine for the Wooden Sword while charging the spin) - WW's charge sparks and its
-    # charge sound go together
-    (r"if \(bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic\(\) >= 2(?! && !zm_wood_sword)",
-     "if (bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic() >= 2 && !zm_wood_sword() /* [zeldamix] TP: no charge glint (Wooden Sword) */",
-     "wooden sword: no charge glint"),
-    # no blade glint / glow (soup power, the chance glow): a stick - only WW's green parry-chance flash, on the stick
+    # no charge glint (TP: no sword shine for the Wooden Sword while charging): WW's charge sparks off - only them, the
+    # Hurricane Spin's charge (m34D0) still runs
+    (r"^(\s+)(m32E4\.makeEmitter\(dPa_name::ID_AK_JN_CHARGEPOWER00,)", r"\1if (!zm_wood_sword()) \2", "wooden sword: no charge sparks (00)"),
+    (r"^(\s+)(m32F0\.makeEmitter\(dPa_name::ID_AK_JN_CHARGEPOWER01,)", r"\1if (!zm_wood_sword()) \2", "wooden sword: no charge sparks (01)"),
+    # ... and TP's charge sounds for it: no sword charge hum, TP's Z2SE_WOLF_POWER_COME when it is charged
+    # (d_a_alink_effect.inc: checkWolf() || checkWoodSwordEquip() -> Z2SE_WOLF_POWER_COME)
+    (r"(        if \(mProcVar0\.m34D0 == 0\) \{\r?\n            dComIfGp_setPlayerStatus1\(0, daPyStts1_UNK20000_e\);\r?\n)(?!            zm_wood_charged)",
+     r"\1            zm_wood_charged(this); // [zeldamix] TP: the Wooden Sword's charged sound\n", "wooden sword: charged sound"),
+    (r"    if \(mProcVar0\.m34D0 != -1\) \{(\r?\n        seStartSystem\(JA_SE_LK_SWORD_CHARGE\);)",
+     r"    if (mProcVar0.m34D0 != -1 && !zm_wood_sword()) { // [zeldamix] TP: no sword charge hum (Wooden Sword)\1",
+     "wooden sword: no charge hum"),
+    # no blade glint / glow (soup power, the chance glow) - only WW's green parry-chance flash, on the blade
     # (user pick 2026-11-03: a gameplay cue)
     (r"(void daPy_lk_c::setLightSaver\(\) \{\r?\n)(?!    if \(zm_wood_parry_flash)",
-     r"\1    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the stick\n",
+     r"\1    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the blade\n",
      "wooden sword: only the parry flash"),
     # no metal draw / sheathe sound: WW's item take-out sound (TP: Z2SE_AL_ITEM_TAKEOUT_FAST for the Wooden Sword)
     (r"seStartOnlyReverb\(JA_SE_LK_SW_PUTIN_S\);", "seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
      "wooden sword: sheathe sound"),
     (r"seStartOnlyReverb\(JA_SE_LK_SW_PULLOUT_S\);", "seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
      "wooden sword: draw sound"),
-    # the trail: WW's top rate 0 (as for WW's Boko stick) and its swing paths moved onto the stick (root -> tip)
-    (r"(    if \(mEquipItem == daPyItem_SWORD_e)(\) \{\r?\n        if \(checkNormalSwordEquip\(\)\) \{\r?\n            return 0\.5f;)",
-     r"\1 && !zm_wood_sword() /* [zeldamix] Wooden Sword: WW's stick trail rate 0 */\2", "wooden sword: trail rate"),
-    (r"(    mDoMtx_multVec\(mtx, mpPosBuffer \+ i \+ 1, &field_0x304\[0\]\);\r?\n)(?!    zm_wood_blur)",
-     r"\1    zm_wood_blur(field_0x034[0], field_0x304[0]); // [zeldamix] Wooden Sword: trail root -> tip of the stick\n",
-     "wooden sword: trail on the stick (init)"),
-    (r"(        mDoMtx_multVec\(mtx, mpPosBuffer \+ buffIdx \+ 1, &field_0x304\[i\]\);\r?\n)(?!        zm_wood_blur)",
-     r"\1        zm_wood_blur(field_0x034[i], field_0x304[i]); // [zeldamix] Wooden Sword: trail root -> tip of the stick\n",
-     "wooden sword: trail on the stick (copy)"),
 ]
 
 

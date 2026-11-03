@@ -199,7 +199,6 @@ void daPy_swBlur_c::initSwBlur(MtxP mtx, int idx, f32 blurTopRate, int blurColor
 
     mDoMtx_multVec(mtx, mpPosBuffer + i + 0, &field_0x034[0]);
     mDoMtx_multVec(mtx, mpPosBuffer + i + 1, &field_0x304[0]);
-    zm_wood_blur(field_0x034[0], field_0x304[0]); // [zeldamix] Wooden Sword: trail root -> tip of the stick
 
     field_0x034[0] += (field_0x034[0] - field_0x304[0]) * mBlurTopRate;
     field_0x034[1] = field_0x034[0];
@@ -250,7 +249,6 @@ void daPy_swBlur_c::copySwBlur(MtxP mtx, int param_2) {
     for (i = 0; i < var_r31 && buffIdx >= 0; i++) {
         mDoMtx_multVec(mtx, mpPosBuffer + buffIdx + 0, &field_0x034[i]);
         mDoMtx_multVec(mtx, mpPosBuffer + buffIdx + 1, &field_0x304[i]);
-        zm_wood_blur(field_0x034[i], field_0x304[i]); // [zeldamix] Wooden Sword: trail root -> tip of the stick
 
         field_0x034[i] += (field_0x034[i] - field_0x304[i]) * mBlurTopRate;
         field_0x034[i] += sp38 * var_f31;
