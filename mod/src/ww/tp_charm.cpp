@@ -342,7 +342,31 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
     }
 }
 
+// TP's bottom HUD row (the ITEMS cross and the rupee counter), as the magic meter reads TP's own panes: in a narrow window
+// (the bar scaled to the width) the boss bar moves up above them (critic r2: it covered both). At the default and wider it
+// stays where WWHD has it: it sits between them there (TP's text panes are wider than their glyphs, so their boxes would
+// "touch" it).
+f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s, bool narrow) {
+    if (d == nullptr) return 0.0f;
+    f32 newBottom = y1;
+    // (the rupee / key parent's box spans the key counter's empty room too: the rupee row's own panes instead)
+    for (CPaneMgr* m : {d->mpButtonCrossParent, d->mpRupeeParent[0], d->mpRupeeParent[1], d->mpRupeeParent[2]}) {
+        if (m == nullptr || m->getPanePtr() == nullptr || !m->getPanePtr()->isVisible() || m->getAlphaRate() <= 0.0f) continue;
+        const Vec a = m->getPanePtr()->getGlbVtx(0), b = m->getPanePtr()->getGlbVtx(3);
+        const f32 px0 = std::fmin(a.x, b.x), px1 = std::fmax(a.x, b.x), py0 = std::fmin(a.y, b.y), py1 = std::fmax(a.y, b.y);
+        if (trace_on() && g_frame % 90 == 0) {
+            dev("charm: HUD pane {} box ({:.0f},{:.0f})..({:.0f},{:.0f}) vs boss bar ({:.0f},{:.0f})..({:.0f},{:.0f})",
+                m == d->mpButtonCrossParent ? "cross" : "rupees", px0, py0, px1, py1, x0, y0, x1, y1);
+        }
+        if (!narrow || px1 <= x0 || px0 >= x1 || py1 <= y0 || py0 >= y1) continue;  // (clear of it)
+        newBottom = std::fmin(newBottom, py0 - 4.0f * s);
+    }
+    return y1 - newBottom;
+}
+const dMeter2Draw_c* g_drawMeter = nullptr;
+
 void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
+    const bool narrow = s < sH * 0.999f;
     const Boss& b = g_bossBar;
     if (b.fade <= 0 || b.id == fpcM_ERROR_PROCESS_ID_e) return;
     static J2DPicture* s_skull = nullptr;
@@ -366,7 +390,15 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     } else if (b.intro < 30) {
         scale = b.ratio * f32(b.intro - 10) / 20.0f;
     }
-    const f32 nx = cx, ny = cy + 301.0f * sH + drop * s;  // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
+    const f32 baseY = cy + 301.0f * sH;  // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
+    // its whole extent (the skull at -219.5 .. the frame's end at 220, 18.2 up / down) against TP's bottom HUD row
+    static f32 s_lift = 0.0f;
+    const f32 hudLift = boss_bar_lift(g_drawMeter, cx - 219.5f * s, cx + 220.0f * s, baseY - 18.2f * s, baseY + 18.2f * s, s, narrow);
+    if (std::fabs(hudLift - s_lift) > 0.5f) {
+        dev("charm: boss bar raised {:.0f} over TP's bottom HUD (scale {:.3f})", hudLift, s);
+        s_lift = hudLift;
+    }
+    const f32 nx = cx, ny = baseY - hudLift + drop * s;
     // BossHP_00: frame 396 x 33 scaled 1 x 0.7 at -176, base 386 x 14 at -171, bar 380 x 8 at -168 (left-centre), 4 tiles
     box(g, nx - 176.0f * s, ny - 11.55f * s, nx + 220.0f * s, ny + 11.55f * s, 36, 0, 0, 160.0f * a);
     box(g, nx - 171.0f * s, ny - 7.0f * s, nx + 215.0f * s, ny + 7.0f * s, 0, 0, 0, 245.0f * a);
@@ -464,6 +496,7 @@ void heros_charm_draw(dMeter2Draw_c* d) {
     const f32 halfW = 0.5f * (right - left);
     const f32 s = std::min(sH, halfW / 375.0f);  // (16:9: the bar's 450 units are 35 % of the width; kept in narrow windows)
     draw_zako(g, left, right, s, hud);
+    g_drawMeter = d;
     draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, sH, hud);
     if (trace_on() && g_frame % 90 == 0) {
         dev("charm: screen {:.0f}..{:.0f} x {:.0f}..{:.0f} scale {:.3f} (height {:.3f})", left, right, top, bottom, s, sH);
