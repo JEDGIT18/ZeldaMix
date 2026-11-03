@@ -1861,6 +1861,15 @@ bool ww_body_execute(daAlink_c* alink) {
     alink->field_0x310a = g_body->mBodyAngle.x;
     alink->field_0x310c = g_body->shape_angle.y;
     telescope_cam_x(&alink->field_0x310a);  // (his telescope view: TP's Hawkeye pitch, tp_telescope.cpp)
+    {  // (critic r2) whatever ended his telescope view (B / A / X, a hit, an event...): he holds nothing after it (no "Put away")
+        static int s_lastProc = -1;
+        if (s_lastProc == ww::daPy_lk_c::daPyProc_SCOPE_e && g_body->mCurProc != ww::daPy_lk_c::daPyProc_SCOPE_e &&
+            g_body->mEquipItem == ww::dItemNo_TELESCOPE_e) {
+            g_body->deleteEquipItem(FALSE);
+            ::zm::dev("telescope: put away after the view (proc {})", int(g_body->mCurProc));
+        }
+        s_lastProc = g_body->mCurProc;
+    }
     ww::zm_board_handoff(alink);  // his hop onto TP's ice leaf (ww_board.inc)
     ww::zm_horse_handoff(alink);  // TP's mount start kept (ww_horse.inc)
     const char* why = nullptr;

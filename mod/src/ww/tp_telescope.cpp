@@ -40,6 +40,7 @@ DEFINE_HOOK_SYMBOL("dScope_c::draw", void(dScope_c*), ScopeDraw);
 
 namespace zm {
 bool ww_link_active();             // hooks.cpp
+bool ww_link_shown();              // hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
 bool link_tp_mode();               // ww_linkswitch.inc
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 
@@ -176,6 +177,12 @@ void telescope_frame() {
     } else if (g_step > 0) {
         g_step = -1;
         dev("telescope: view closes");
+    }
+    // (critic r2) an event takes Link: the view goes at once, no closing wipe over the cutscene (TP drops its scope too)
+    if (!on && g_step != 0 && dComIfGp_event_runCheck()) {
+        g_step = 0;
+        g_hideTail = 0;
+        dev("telescope: view cut (event)");
     } else if (g_step < 0) {
         g_step = g_step <= -5 ? 0 : g_step - 1;
     }
@@ -184,7 +191,7 @@ void telescope_frame() {
 void telescope_draw_view() {
     // (the frame his status starts, before the meter's step: the wipe's first step)
     const int step = g_step == 0 && looking() ? 1 : g_step;
-    if (step == 0) return;
+    if (step == 0 || (step < 0 && dComIfGp_event_runCheck())) return;
     static J2DPicture* s_circle = nullptr;
     static J2DPicture* s_bar = nullptr;
     static J2DPicture* s_pointer = nullptr;
@@ -268,6 +275,9 @@ void on_scope_draw(ModContext*, void* args, void*, void*) {
         g_scopeDrew = true;
         return;
     }
+    // (critic r2) unless TP Link plays (Switch Link), TP's scope is only ever his telescope's: not its own closing wipe after
+    // ours (it drew its round mask over an event's first frames, before TP's event shows WW Link)
+    if (!link_tp_mode()) return;
     ScopeDraw::g_orig(sc);
 }
 }  // namespace
