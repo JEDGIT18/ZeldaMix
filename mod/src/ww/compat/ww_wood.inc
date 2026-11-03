@@ -11,13 +11,18 @@
 //    no charge glint, no metal draw / sheathe sound (WW's item take-out sound), reach to the held model's tip
 //    (TP measures it on the sword model it holds). The trail is WW's white sword trail from the stick's root to tip.
 //  - TP's Wooden Sword icon stays on B (TP's HUD).
+//  - Round 2 (user picks): in the spin charge and the jump attack's landing the stick tilts up at his grip just enough
+//    that its tip clears the ground (WW's body pose and the 1:1 size kept, eased like the mounts); WW's green
+//    parry-chance flash stays (a gameplay cue), on the stick - the charge glint / sparks and blade glow stay off.
 // Where the stick sits: in the carry poses at WW's own mount for a held Boko weapon (tww setItemModel: cl_LhandA x
 // transS(40, 47, 2.1) x XYZrotM(0x3E38, -0x5D4, 0x66F8) - his fists on the stick's wrap); in his sword moves the same
 // grip turned onto the Hero's Sword blade line (the SWAroot joint the sword animations move, tip nsword_top), so the
 // stick follows WW's swings and their trail paths; eased between the two as the carry pose blends in / out.
 // Port rules (tools/ww_port_patch.py, "Wooden Sword"): anim table, hands, shield, tip / root, hit sound, wall hit,
 // charge, glint, draw sounds, trail. Draw: zm::ww_wood_draw_list (hooks.cpp). Lab: ZM_DEV_EQUIP=3 (Wooden Sword +
-// Wooden Shield), ZM_DEV_WOODTRACE=1 (stick / trail trace).
+// Wooden Shield), ZM_DEV_WOODTRACE=1 (stick / trail / lift trace), ZM_DEV_WOODNOLIFT=1 (no lift: before shots),
+// ZM_DEV_WOODPARRY=1 (a parry chance whenever locked on, to see the flash). Always traced: draw / put-away sound, wall hits,
+// sword hits with their TP hit-sound type, the parry flash.
 
 namespace ww {
 namespace {
@@ -26,6 +31,7 @@ const s16 kMountR[3] = {0x3E38, -0x5D4, 0x66F8};
 const Vec kStickTop = {0.0f, 0.0f, 85.0f};       // tww daBoko_c::m_top_offset (stick)
 const Vec kStickRoot = {0.0f, 0.0f, -45.0f};     // tww daBoko_c::m_blur_root_offset (stick)
 const Vec kBladeTop = {45.0f, -31.0f, 0.0f};     // tww nsword_top (Hero's Sword, on SWAroot)
+const f32 kTipClear = 25.0f;                     // the lifted stick's tip at least this far over his feet
 
 struct Wood {
     JKRHeap* heap = nullptr;
@@ -40,6 +46,8 @@ struct Wood {
     J3DModelData* podData = nullptr;  // cl whose sheath (podA) we hid
     // the trail: the Hero's Sword trail paths' root / tip from his fist, along the blade (measured; ZM_DEV_WOODTRACE)
     f32 pathRoot = 29.5f, pathTip = 71.5f;  // (measured at swing starts: 28.9-30.6 / 71.0-72.6, 4-9 off the line)
+    f32 raise = 0.0f;       // 1 = the stick tilted up at his grip (spin charge, jump attack landing)
+    Mtx mtx;                // the stick's matrix this frame (his parry flash)
 };
 Wood s_wood;
 
@@ -183,6 +191,52 @@ void zm_wood_frame(daPy_lk_c* b) {
         MTXQuat(m, &q);
         for (int r = 0; r < 3; r++) m[r][3] = blade[r][3] + (carry[r][3] - blade[r][3]) * s_wood.carry;
     }
+    // User pick 2026-11-03: in the spin charge and the jump attack's landing WW's sword poses put the 1:1 stick's tip in
+    // the ground - there the stick tilts up at his grip just enough that its tip clears the ground (WW's body pose kept)
+    // (also the slash that leads into the charge: a cut with B still held, tww daPyFlg0_UNK4 - it drags the tip along
+    // the ground as he goes into the charge pose). Lab: ZM_DEV_WOODNOLIFT=1 turns it off (before / after shots).
+    static const bool s_noLift = std::getenv("ZM_DEV_WOODNOLIFT") != nullptr;
+    const int proc = b->mCurProc;
+    const bool chargeLeadIn = b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK4) &&
+                              (proc == daPy_lk_c::daPyProc_CUT_A_e || proc == daPy_lk_c::daPyProc_CUT_F_e ||
+                               proc == daPy_lk_c::daPyProc_CUT_R_e || proc == daPy_lk_c::daPyProc_CUT_L_e);
+    const bool lift = !s_noLift && (proc == daPy_lk_c::daPyProc_CUT_TURN_CHARGE_e || proc == daPy_lk_c::daPyProc_CUT_TURN_MOVE_e ||
+                                    proc == daPy_lk_c::daPyProc_JUMP_CUT_LAND_e || chargeLeadIn);
+    s_wood.raise += std::max(-0.25f, std::min(0.25f, (lift ? 1.0f : 0.0f) - s_wood.raise));
+    if (s_wood.raise > 0.0f) {
+        cXyz fist, tip;
+        ::mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &fist);
+        ::mDoMtx_multVec(m, &kStickTop, &tip);
+        cXyz d = tip - fist;
+        const f32 len = d.abs();
+        if (len > 1.0f) {
+            d *= 1.0f / len;
+            const f32 floorY = b->current.pos.y + kTipClear;
+            const f32 pitch = std::asin(std::max(-1.0f, std::min(1.0f, d.y)));
+            const f32 need = std::asin(std::max(-1.0f, std::min(1.0f, (floorY - fist.y) / len)));
+            const f32 angle = std::max(0.0f, need - pitch) * s_wood.raise;
+            Vec axis = {-d.z, 0.0f, d.x};  // d x up: turning about it lifts d toward up
+            const f32 al = std::sqrt(axis.x * axis.x + axis.z * axis.z);
+            if (angle > 0.0f && al > 1e-4f) {
+                axis.x /= al;
+                axis.z /= al;
+                Mtx rot, lifted;
+                ::PSMTXRotAxisRad(rot, &axis, angle);
+                ::mDoMtx_stack_c::transS(fist.x, fist.y, fist.z);
+                ::mDoMtx_stack_c::concat(rot);
+                ::mDoMtx_stack_c::transM(-fist.x, -fist.y, -fist.z);
+                MTXConcat(::mDoMtx_stack_c::get(), m, lifted);
+                MTXCopy(lifted, m);
+                if (wood_trace()) {
+                    cXyz tip2;
+                    ::mDoMtx_multVec(m, &kStickTop, &tip2);
+                    ::zm::dev("wood: lift proc {} by {:.1f} deg (weight {:.2f}): tip {:.0f} -> {:.0f} over his feet", proc,
+                        angle * 57.29578f, s_wood.raise, tip.y - b->current.pos.y, tip2.y - b->current.pos.y);
+                }
+            }
+        }
+    }
+    MTXCopy(m, s_wood.mtx);
     stick->setBaseTRMtx(m);
     stick->calc();
     s_wood.placed = true;
@@ -234,6 +288,53 @@ void zm_wood_blur(cXyz& top, cXyz& root) {
     const cXyz r0 = root;
     root = r0 + d * ka;
     top = r0 + d * kb;
+}
+
+// setLightSaver with the Wooden Sword (user pick 2026-11-03): no blade glow or glint (TP: none for the Wooden Sword),
+// but WW's green parry-chance flash stays - a gameplay cue - on the stick. tww: in the parry chance (checkChanceMode)
+// with A = Parry, once per 30 frames (m355C): LIGHTSAVER01 in g_prm1 green and a rumble.
+BOOL zm_wood_parry_flash(daPy_lk_c* b) {
+    if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) return FALSE;
+    // Lab: ZM_DEV_WOODPARRY=1 - a parry chance whenever he is locked on (the mod has no WW parry chance yet: the
+    // ww_enemy_bt_* battle windows are stand-ins, sheets/buttons.json "parry" planned), to see the flash
+    static const bool s_devChance = std::getenv("ZM_DEV_WOODPARRY") != nullptr;
+    const bool chance = s_devChance ? b->mpAttnActorLockOn != NULL
+                                    : (b->checkChanceMode() && dComIfGp_getDoStatus() == dActStts_PARRY_e);
+    if (s_wood.placed && !b->checkDemoSwordNoDraw(0) && chance && b->m355C == 0) {
+        static const GXColor g_prm1 = {0x80, 0xFF, 0x64, 0xFF};
+        JPABaseEmitter* e = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, NULL, NULL, 0xFF, NULL, -1,
+                                                    &g_prm1, &g_prm1, NULL);
+        dComIfGp_getVibration().StartShock(6, 1, cXyz(0.0f, 1.0f, 0.0f));
+        if (e != NULL) {
+            // on the stick, its length along the flash's x (WW puts it on the blade joint, blade along x)
+            ::mDoMtx_stack_c::copy(s_wood.mtx);
+            ::mDoMtx_stack_c::transM(0.0f, 0.0f, 20.0f);
+            ::mDoMtx_stack_c::YrotM(-0x4000);
+            e->setGlobalRTMatrix(::mDoMtx_stack_c::get());
+            b->m355C = 0x1e;
+        }
+        ::zm::dev("wood: parry-chance flash on the stick (LIGHTSAVER01 green, emitter {})", (const void*)e);
+    }
+    if (b->m355C > 0 && !b->checkChanceMode()) b->m355C--;
+    return TRUE;
+}
+
+// Draw / put-away with the Wooden Sword: WW's item take-out sound, not the metal sword sounds (TP: Z2SE_AL_ITEM_TAKEOUT_FAST)
+u32 zm_wood_draw_se(u32 se) {
+    if (!zm_wood_sword()) return se;
+    ::zm::dev("wood: {} sound {:#x} (WW JA_SE_LK_ITEM_TAKEOUT) instead of {:#x} (WW metal {})",
+        se == u32(JA_SE_LK_SW_PULLOUT_S) ? "draw" : "put-away", u32(JA_SE_LK_ITEM_TAKEOUT), se,
+        se == u32(JA_SE_LK_SW_PULLOUT_S) ? "JA_SE_LK_SW_PULLOUT_S" : "JA_SE_LK_SW_PUTIN_S");
+    return JA_SE_LK_ITEM_TAKEOUT;
+}
+
+// The stick striking a wall (tww changeCutReverseProc): WW's wood-weapon sound as for WW's Boko stick; the port rule
+// skips the sparks / chips (TP: no wall effects for the Wooden Sword)
+bool zm_wood_wall_hit(daPy_lk_c* b) {
+    if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) return false;
+    ::zm::dev("wood: wall hit at ({:.0f},{:.0f},{:.0f}) - sound {:#x} (WW JA_SE_LK_W_WEP_HIT, wood weapon), no sparks / chips",
+        b->mLinkLinChk.GetCrossP()->x, b->mLinkLinChk.GetCrossP()->y, b->mLinkLinChk.GetCrossP()->z, u32(JA_SE_LK_W_WEP_HIT));
+    return true;
 }
 }  // namespace ww
 

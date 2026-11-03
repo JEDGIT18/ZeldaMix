@@ -1122,7 +1122,7 @@ RULES = [
      "wooden sword: wood great spin hit sound"),
     # striking a wall: WW's wood-weapon sound (as for WW's Boko stick) and no sparks / chips (TP: none for the Wooden Sword)
     (r"if \(mAtCps\[0\]\.GetAtType\(\) == AT_TYPE_BOKO_STICK\) \{",
-     "if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || (zm_wood_sword() && mEquipItem == daPyItem_SWORD_e)) { // [zeldamix] Wooden Sword: WW's wood weapon",
+     "if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || zm_wood_wall_hit(this)) { // [zeldamix] Wooden Sword: WW's wood weapon (traced)",
      "wooden sword: wall hit sound"),
     (r"(int attrib_code = dComIfG_Bgsp\(\)->GetAttributeCode\(mLinkLinChk\);\r?\n\s+)if \(attrib_code == dBgS_Attr_WOOD_e \|\| attrib_code == dBgS_Attr_STONE_e \|\|(\r?\n\s+)attrib_code == dBgS_Attr_METAL_e\)",
      r"\1if (!(zm_wood_sword() && mEquipItem == daPyItem_SWORD_e) && (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e ||\2attrib_code == dBgS_Attr_METAL_e)) // [zeldamix] TP: no wall sparks for the Wooden Sword",
@@ -1132,14 +1132,15 @@ RULES = [
     (r"if \(bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic\(\) >= 2(?! && !zm_wood_sword)",
      "if (bVar1 && mEquipItem == daPyItem_SWORD_e && dComIfGs_getMagic() >= 2 && !zm_wood_sword() /* [zeldamix] TP: no charge glint (Wooden Sword) */",
      "wooden sword: no charge glint"),
-    # no blade glint / glow (parry chance, soup power): a stick
-    (r"(void daPy_lk_c::setLightSaver\(\) \{\r?\n(?:.*\r?\n)*?)    if \(\(\(mEquipItem != daPyItem_SWORD_e(?! \|\| zm_wood)",
-     r"\1    if (((mEquipItem != daPyItem_SWORD_e || zm_wood_sword() /* [zeldamix] Wooden Sword: no blade glint */",
-     "wooden sword: no blade glint"),
+    # no blade glint / glow (soup power, the chance glow): a stick - only WW's green parry-chance flash, on the stick
+    # (user pick 2026-11-03: a gameplay cue)
+    (r"(void daPy_lk_c::setLightSaver\(\) \{\r?\n)(?!    if \(zm_wood_parry_flash)",
+     r"\1    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the stick\n",
+     "wooden sword: only the parry flash"),
     # no metal draw / sheathe sound: WW's item take-out sound (TP: Z2SE_AL_ITEM_TAKEOUT_FAST for the Wooden Sword)
-    (r"seStartOnlyReverb\(JA_SE_LK_SW_PUTIN_S\);", "seStartOnlyReverb(zm_wood_sword() ? JA_SE_LK_ITEM_TAKEOUT : JA_SE_LK_SW_PUTIN_S); // [zeldamix] TP: no metal sound (Wooden Sword)",
+    (r"seStartOnlyReverb\(JA_SE_LK_SW_PUTIN_S\);", "seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
      "wooden sword: sheathe sound"),
-    (r"seStartOnlyReverb\(JA_SE_LK_SW_PULLOUT_S\);", "seStartOnlyReverb(zm_wood_sword() ? JA_SE_LK_ITEM_TAKEOUT : JA_SE_LK_SW_PULLOUT_S); // [zeldamix] TP: no metal sound (Wooden Sword)",
+    (r"seStartOnlyReverb\(JA_SE_LK_SW_PULLOUT_S\);", "seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
      "wooden sword: draw sound"),
     # the trail: WW's top rate 0 (as for WW's Boko stick) and its swing paths moved onto the stick (root -> tip)
     (r"(    if \(mEquipItem == daPyItem_SWORD_e)(\) \{\r?\n        if \(checkNormalSwordEquip\(\)\) \{\r?\n            return 0\.5f;)",

@@ -3588,7 +3588,7 @@ void daPy_lk_c::deleteEquipItem(BOOL param_1) {
     
     if (param_1 && (mEquipItem != daPyItem_NONE_e && mEquipItem != daPyItem_BOKO_e)) {
         if (mEquipItem == daPyItem_SWORD_e) {
-            seStartOnlyReverb(zm_wood_sword() ? JA_SE_LK_ITEM_TAKEOUT : JA_SE_LK_SW_PUTIN_S); // [zeldamix] TP: no metal sound (Wooden Sword)
+            seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
         } else {
             seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
         }
@@ -3957,7 +3957,7 @@ void daPy_lk_c::checkItemAction() {
                 (checkUpperAnime(dRes_INDEX_LKANM_BCK_TAKEBOTH_e) && frameCtrl.checkPass(m_HIO->mItem.m.field_0x30 - frameCtrl.getRate())) ||
                 (checkSingleItemEquipAnime() && frameCtrl.checkPass(m_HIO->mItem.m.field_0x20 - frameCtrl.getRate()))))
             {
-                seStartOnlyReverb(zm_wood_sword() ? JA_SE_LK_ITEM_TAKEOUT : JA_SE_LK_SW_PUTIN_S); // [zeldamix] TP: no metal sound (Wooden Sword)
+                seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
             }
 
             if (std::fabsf(frameCtrl.getRate()) < 0.01f) {
@@ -3993,7 +3993,7 @@ void daPy_lk_c::checkItemAction() {
                 if (mCurProc == daPyProc_DEMO_STAND_ITEM_PUT_e) {
                     resetActAnimeUpper(UPPER_MOVE2_e, -1.0f);
                 } else if (mEquipItem == daPyItem_SWORD_e) {
-                    seStartOnlyReverb(zm_wood_sword() ? JA_SE_LK_ITEM_TAKEOUT : JA_SE_LK_SW_PULLOUT_S); // [zeldamix] TP: no metal sound (Wooden Sword)
+                    seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
 #if VERSION == VERSION_DEMO
                     setSwordModel();
 #else

@@ -133,6 +133,7 @@ void daPy_lk_c::setSwordModel(BOOL r28)
 
 /* 80154FBC-80155490       .text setLightSaver__9daPy_lk_cFv */
 void daPy_lk_c::setLightSaver() {
+    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the stick
     static JGeometry::TVec3<f32> d_scale(1.4f, 1.4f, 1.4f);
     static JGeometry::TVec3<f32> p_scale(1.6f, 1.4f, 1.4f);
     static const GXColor g_prm0 = {0x09, 0x14, 0x06, 0xFF};
@@ -148,7 +149,7 @@ void daPy_lk_c::setLightSaver() {
     const GXColor* pbVar8;
     const GXColor* pbVar9;
 
-    if (((mEquipItem != daPyItem_SWORD_e || zm_wood_sword() /* [zeldamix] Wooden Sword: no blade glint */ || mpEquipItemBrk == NULL) || mpSwordBtk == NULL) ||
+    if (((mEquipItem != daPyItem_SWORD_e || mpEquipItemBrk == NULL) || mpSwordBtk == NULL) ||
         (mpSwordModel1 == NULL || mpEquipItemModel == NULL))
     {
         return;
@@ -488,7 +489,7 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                 if (mEquipItem != dItemNo_DEKU_LEAF_e) {
                     u32 uVar7 = dComIfG_Bgsp()->GetMtrlSndId(mLinkLinChk);
                     u32 uVar12;
-                    if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || (zm_wood_sword() && mEquipItem == daPyItem_SWORD_e)) { // [zeldamix] Wooden Sword: WW's wood weapon
+                    if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || zm_wood_wall_hit(this)) { // [zeldamix] Wooden Sword: WW's wood weapon (traced)
                         uVar12 = JA_SE_LK_W_WEP_HIT;
                     } else if (mAtCps[0].GetAtType() == AT_TYPE_STALFOS_MACE ||
                                mAtCps[0].GetAtType() == ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */)
