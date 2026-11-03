@@ -42,17 +42,20 @@
 #include "f_op/f_op_actor_iter.h"
 #include "f_op/f_op_actor_mng.h"
 #include "f_pc/f_pc_name.h"
+#include "m_Do/m_Do_graphic.h"
 #include "m_Do/m_Do_lib.h"
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "JSystem/J2DGraph/J2DPicture.h"
 #include "SSystem/SComponent/c_math.h"
+#include "ww/zm_charm.hpp"
 #include "ww/zm_ww_ring.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <iterator>
 #include <string>
 #include <unordered_map>
@@ -70,37 +73,8 @@ namespace {
 constexpr u8 kWornBit = 8;                              // unk29 bit 3
 constexpr u32 kSeEquipOn = 0x08B7, kSeEquipOff = 0x08B8;  // JA_SE_ITEM_EQUIP_ON / OFF (WW d_menu_collect.cpp)
 
-// TP's bosses and minibosses (user pick 2026-11-02: every dungeon boss and miniboss gets the boss bar), first found wins.
-// Left out: their parts and helpers (B_BH Diababa's heads, B_OH / B_OH2 Morpheel's tentacles, B_DRE Argorok's fall, B_YOI
-// Blizzeta's ice, B_ZANTZ / ZANTM / ZANTS Zant's magic and island, E_OT Deku Toad's tadpoles, B_GO / B_GOS Goron children:
-// health 1000 = can't be hurt).
-const s16 kBosses[] = {
-    fpcNm_B_BQ_e,    // Diababa
-    fpcNm_E_FM_e,    // Fyrus
-    fpcNm_B_OB_e,    // Morpheel
-    fpcNm_B_DS_e,    // Stallord
-    fpcNm_B_YO_e,    // Blizzeta
-    fpcNm_B_GM_e,    // Armogohma
-    fpcNm_B_DR_e,    // Argorok
-    fpcNm_B_ZANT_e,  // Zant
-    fpcNm_B_GND_e,   // Ganondorf
-    fpcNm_B_MGN_e,   // Beast Ganon
-    fpcNm_E_MK_e,    // Ook (Forest Temple)
-    fpcNm_E_GOB_e,   // Dangoro (Goron Mines)
-    fpcNm_E_DT_e,    // Deku Toad (Lakebed Temple)
-    fpcNm_E_VT_e,    // Death Sword (Arbiter's Grounds)
-    fpcNm_E_TH_e,    // Darkhammer (Snowpeak Ruins)
-    fpcNm_B_TN_e,    // Darknut (Temple of Time, Hyrule Castle)
-    fpcNm_B_GG_e,    // Aeralfos (City in the Sky)
-    fpcNm_E_PZ_e,    // Phantom Zant (Palace of Twilight)
-    fpcNm_E_RDB_e,   // King Bulblin
-    fpcNm_E_YMB_e,   // Twilit Bloat (Lanayru's twilight)
-};
-int boss_rank(s16 name) {
-    for (int i = 0; i < int(sizeof(kBosses) / sizeof(kBosses[0])); i++)
-        if (kBosses[i] == name) return i;
-    return -1;
-}
+// the boss bar's fights and how far each really is: ww/tp_charm_boss.cpp (per-boss TP progress sources, critic r1)
+int boss_rank(s16 name) { return charm_boss_rank(name); }
 
 u8& save_byte() { return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29; }
 
@@ -111,8 +85,9 @@ struct Seen {
 };
 std::unordered_map<fpc_ProcID, Seen> g_seen;
 u32 g_frame = 0;
-fopAc_ac_c* g_boss = nullptr;  // this frame's boss (kBosses), found by the scan
+fopAc_ac_c* g_boss = nullptr;  // this frame's boss (tp_charm_boss.cpp), found by the scan
 int g_bossRank = 99;
+CharmBoss g_bossInfo;          // its progress / state
 
 void* scan_actor(void* p, void*) {
     fopAc_ac_c* a = static_cast<fopAc_ac_c*>(p);
@@ -121,9 +96,14 @@ void* scan_actor(void* p, void*) {
     if (a->health > s.max) s.max = a->health;
     s.frame = g_frame;
     const int r = boss_rank(fopAcM_GetName(a));
-    if (r >= 0 && r < g_bossRank) {
-        g_boss = a;
-        g_bossRank = r;
+    CharmBoss info;
+    // first in the list wins; of the same fight's copies (Stallord's two phases) the one further on
+    if (r >= 0 && r <= g_bossRank && charm_boss_info(a, &info)) {
+        if (r < g_bossRank || info.fill < g_bossInfo.fill) {
+            g_boss = a;
+            g_bossRank = r;
+            g_bossInfo = info;
+        }
     }
     return nullptr;
 }
@@ -157,6 +137,17 @@ bool can_show() {
     if (dComIfGp_event_runCheck()) return false;  // (WW: not in events)
     return !daPy_py_c::checkNowWolf();             // (the wolf isn't WW Link)
 }
+
+// dev ZM_DEV_CHARMMARK=dx,dy: a white dot on the projected attention point; the enemy bar moved dx, dy layout units
+bool g_mark = false;
+int g_markDx = 0, g_markDy = 0;
+const bool g_markRead = [] {
+    if (const char* e = std::getenv("ZM_DEV_CHARMMARK")) {
+        g_mark = true;
+        std::sscanf(e, "%d,%d", &g_markDx, &g_markDy);
+    }
+    return true;
+}();
 
 bool trace_on() {
     static const bool s_on = std::getenv("ZM_DEV_CHARMTRACE") != nullptr;
@@ -195,6 +186,14 @@ void lab_drain() {
     }
 }
 
+// ZM_DEV_CHARMPOKE=frames: every that many frames of a begun fight, one more step of the boss's own counter (lab)
+void lab_poke() {
+    static const int s_every = std::getenv("ZM_DEV_CHARMPOKE") ? std::atoi(std::getenv("ZM_DEV_CHARMPOKE")) : 0;
+    static int s_n = 0;
+    if (s_every <= 0 || g_boss == nullptr || !g_bossInfo.begun || g_bossInfo.beaten || dComIfGp_event_runCheck()) return;
+    if (++s_n % s_every == 0) charm_boss_poke(g_boss);
+}
+
 void zako_frame(bool show) {
     dAttention_c* att = dComIfGp_getAttention();
     fopAc_ac_c* t = nullptr;
@@ -223,10 +222,26 @@ void zako_frame(bool show) {
 }
 
 void boss_frame(bool show) {
-    fopAc_ac_c* b = show ? g_boss : nullptr;
+    // WW (dMeter_enemyMove): only once the boss's intro demo is over, not after it is beaten; and only while Link is in
+    // its fight area (critic r1: Dangoro's bar stayed up after a lava respawn outside his arena)
+    const CharmBoss& info = g_bossInfo;
+    fopAc_ac_c* b = show && g_boss != nullptr && info.begun && !info.beaten && info.arena ? g_boss : nullptr;
     Boss& s = g_bossBar;
+    static fpc_ProcID s_tracedId = fpcM_ERROR_PROCESS_ID_e;
+    static char s_traced[96] = {};
+    static int s_tracedState = -1;
+    if (g_boss != nullptr) {  // (trace: the boss's own values on every change)
+        const int st = (info.begun ? 1 : 0) | (info.beaten ? 2 : 0) | (info.arena ? 4 : 0);
+        if (fopAcM_GetID(g_boss) != s_tracedId || st != s_tracedState || std::strcmp(s_traced, info.src) != 0) {
+            dev("charm: boss {:#x} {} -> fill {:.2f} begun {} beaten {} arena {}", int(fopAcM_GetName(g_boss)), info.src, info.fill,
+                int(info.begun), int(info.beaten), int(info.arena));
+            s_tracedId = fopAcM_GetID(g_boss);
+            s_tracedState = st;
+            std::snprintf(s_traced, sizeof(s_traced), "%s", info.src);
+        }
+    }
     if (b != nullptr) {
-        const int max = max_health(b), hp = std::max<int>(0, b->health);
+        const int max = 1000, hp = int(info.fill * 1000.0f + 0.5f);
         if (fopAcM_GetID(b) != s.id) {  // a new fight: WW's intro again (WW: a new meter per stage)
             s = Boss();
             s.id = fopAcM_GetID(b);
@@ -234,10 +249,9 @@ void boss_frame(bool show) {
             s.eyeEnd = int(cM_rndF(18.0f) + 40.0f) * 2;
             dev("charm: boss bar {:#x} (id {})", int(fopAcM_GetName(b)), int(s.id));
         }
-        if (hp != s.hp || max != s.max) dev("charm: boss health {}/{}", hp, max);
         s.hp = hp;
         s.max = max;
-        s.ratio = max > 0 ? std::clamp(f32(hp) / f32(max), 0.0f, 1.0f) : 1.0f;  // (WW: max 0 -> a fixed HIO value)
+        s.ratio = std::clamp(info.fill, 0.0f, 1.0f);
         if (s.intro < 30) s.intro++;
         if (s.fade < 10) {
             s.fade++;
@@ -271,14 +285,14 @@ void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr, int b
     g->fillBox(JGeometry::TBox2<f32>(x0, y0, x1, y1));
 }
 
-// the bar's Magic_00 tiles: each tile's white half = the average of white and black, its black half = black
-// (tp_magic.cpp's WWHD measurement); the tiles shrink with the bar (WW resizes / scales the pane)
+// the bar's Magic_00 tiles, in the colours measured on WWHD's own enemy bar (critic r1, _ref/wwhd_bow aim_locked: halves
+// (248,36,33) / (225,35,33)); the tiles shrink with the bar (WW resizes / scales the pane)
 void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 len, f32 halfH, int tiles, f32 a) {
     if (len <= 0.0f) return;
     const f32 seg = len / f32(tiles * 2);
     for (int i = 0; i < tiles * 2; i++) {
-        const int r = (i & 1) ? 190 : (235 + 190) / 2;
-        box(g, x0 + seg * f32(i), cy - halfH, x0 + seg * f32(i + 1), cy + halfH, r, 5, 5, a);
+        if (i & 1) box(g, x0 + seg * f32(i), cy - halfH, x0 + seg * f32(i + 1), cy + halfH, 225, 35, 33, a);
+        else box(g, x0 + seg * f32(i), cy - halfH, x0 + seg * f32(i + 1), cy + halfH, 248, 36, 33, a);
     }
 }
 
@@ -303,25 +317,32 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
     fopAc_ac_c* t = fopAcM_SearchByID(g_zako.id);
     static cXyz s_last(0, 0, 0);
     if (t != nullptr) {
-        mDoLib_project(&t->attention_info.position, &s_last);
+        cXyz p;
+        mDoLib_project(&t->attention_info.position, &p);
+        if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) s_last = p;  // (critic r1: behind the camera it projects far out)
     }
+    if (std::fabs(s_last.x) >= 1e4f || std::fabs(s_last.y) >= 1e4f) return;
     const f32 a = hud * (f32(g_zako.fade) / 10.0f) * (f32(g_zako.fade) / 10.0f);  // WW fopMsgM_valueIncrease(10, n, 0)
-    // WW: 50 right of the point, or the bar's right end 50 left of it on the right half (640 x 480: 50 = 75 layout units)
-    const f32 off = 75.0f * s, barW = 95.0f * s;
+    // WWHD (critic r1, _ref/wwhd_bow aim_locked): the frame's top-left corner at the lock arrow's tip (the attention point,
+    // the arrow's model origin: ww_attention.cpp); on the right half (WW's flip) its top-right corner there
+    const f32 barW = 95.0f * s;
     const f32 cx = 0.5f * (left + right);
-    const f32 x0 = s_last.x > cx ? s_last.x - off - barW : s_last.x + off;
-    const f32 y = s_last.y;
+    const f32 x0 = (s_last.x > cx ? s_last.x - (110.5f - 8.0f) * s : s_last.x + 8.0f * s) + f32(g_markDx) * s;
+    const f32 y = s_last.y + 9.9f * s + f32(g_markDy) * s;
     // EnemyHP_00: frame W_EnemyBaseHP_00 221 x 33 scaled 0.5 x 0.6 at -8, base 101 x 12 at -3, bar 95 x 6 at 0 (left-centre)
     box(g, x0 - 8.0f * s, y - 9.9f * s, x0 + (-8.0f + 110.5f) * s, y + 9.9f * s, 36, 0, 0, 160.0f * a);
     box(g, x0 - 3.0f * s, y - 6.0f * s, x0 + 98.0f * s, y + 6.0f * s, 0, 0, 0, 245.0f * a);
     bar(g, x0, y, barW * g_zako.ratio, 3.0f * s, 1, 255.0f * a);
+    if (g_mark) {  // dev ZM_DEV_CHARMMARK: the projected point
+        box(g, s_last.x - 2.0f, s_last.y - 2.0f, s_last.x + 2.0f, s_last.y + 2.0f, 255, 255, 255, 255.0f);
+    }
     if (trace_on() && g_frame % 30 == 0) {
         dev("charm: enemy bar at ({:.0f}, {:.0f}) point ({:.0f}, {:.0f}) ortho {:.0f}..{:.0f} alpha {:.2f} fill {:.2f}", x0, y,
             s_last.x, s_last.y, left, right, a, g_zako.ratio);
     }
 }
 
-void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 hud) {
+void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     const Boss& b = g_bossBar;
     if (b.fade <= 0 || b.id == fpcM_ERROR_PROCESS_ID_e) return;
     static J2DPicture* s_skull = nullptr;
@@ -345,7 +366,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 hud) {
     } else if (b.intro < 30) {
         scale = b.ratio * f32(b.intro - 10) / 20.0f;
     }
-    const f32 nx = cx, ny = cy + (301.0f + drop) * s;  // N_All_00 at L_BossHP_00 (0, -301)
+    const f32 nx = cx, ny = cy + 301.0f * sH + drop * s;  // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
     // BossHP_00: frame 396 x 33 scaled 1 x 0.7 at -176, base 386 x 14 at -171, bar 380 x 8 at -168 (left-centre), 4 tiles
     box(g, nx - 176.0f * s, ny - 11.55f * s, nx + 220.0f * s, ny + 11.55f * s, 36, 0, 0, 160.0f * a);
     box(g, nx - 171.0f * s, ny - 7.0f * s, nx + 215.0f * s, ny + 7.0f * s, 0, 0, 0, 245.0f * a);
@@ -412,9 +433,11 @@ void heros_charm_frame() {
     // every enemy's health (the max is the highest seen since it appeared), and the room's boss
     g_boss = nullptr;
     g_bossRank = 99;
+    g_bossInfo = CharmBoss();
     fopAcIt_Judge(scan_actor, nullptr);
     for (auto it = g_seen.begin(); it != g_seen.end();) it = it->second.frame != g_frame ? g_seen.erase(it) : std::next(it);
     lab_drain();
+    lab_poke();
     const bool show = can_show();
     zako_frame(show);
     boss_frame(show);
@@ -433,11 +456,18 @@ void heros_charm_draw(dMeter2Draw_c* d) {
     J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
     if (g == nullptr) return;
     g->setup2D();
-    const JGeometry::TBox2<f32>* o = static_cast<J2DOrthoGraph*>(g)->getOrtho();
-    const f32 left = o->i.x, top = o->i.y, right = o->f.x, bottom = o->f.y;
-    const f32 s = (bottom - top) / 720.0f;  // layout unit -> screen
+    // TP's visible screen (mDoGph_gInf_c, as TP's own view draws): WWHD's layout scaled to its height, or smaller in a narrow
+    // window, so the boss bar keeps WWHD's share of the width (critic r1: at 620 x 1047 it ran off both sides)
+    const f32 left = mDoGph_gInf_c::getMinXF(), top = mDoGph_gInf_c::getMinYF();
+    const f32 right = mDoGph_gInf_c::getMaxXF(), bottom = mDoGph_gInf_c::getMaxYF();
+    const f32 sH = (bottom - top) / 720.0f;
+    const f32 halfW = 0.5f * (right - left);
+    const f32 s = std::min(sH, halfW / 375.0f);  // (16:9: the bar's 450 units are 35 % of the width; kept in narrow windows)
     draw_zako(g, left, right, s, hud);
-    draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, hud);
+    draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, sH, hud);
+    if (trace_on() && g_frame % 90 == 0) {
+        dev("charm: screen {:.0f}..{:.0f} x {:.0f}..{:.0f} scale {:.3f} (height {:.3f})", left, right, top, bottom, s, sH);
+    }
 }
 
 }  // namespace zm
