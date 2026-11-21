@@ -166,7 +166,8 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 }
 
 BOOL daPy_lk_c::procZmPuppet() {
-    if (!zm_puppet_csduel(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // TP's duel / boss demos (ww_cs_duel.inc)
+    if (!zm_puppet_bosshang(this, s_tp.proc, s_puppetAnm) &&  // TP's boss body hang: Morpheel, Argorok's back (ww_hookactor.inc)
+        !zm_puppet_csduel(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // TP's duel / boss demos (ww_cs_duel.inc)
         !zm_puppet_shade(this, s_tp.proc, s_tp.param0, s_puppetAnm) &&  // the Hero's Shade lessons (ww_cs_shade.inc)
         !zm_puppet_pedestal(this, s_tp.proc, s_puppetAnm) &&  // TP's pedestal, sword / rod revive (ww_cs_pedestal.inc)
         !zm_puppet_csboss(this, s_tp.proc, s_puppetAnm) &&  // TP's boss demos (ww_cs_boss.inc)
@@ -228,6 +229,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_goroncatch_place(tp, &pos, &yaw);  // TP's catch and throw move and turn it (ww_goroncatch.inc)
     zm_csduel_place(tp, &pos);                  // his last blow on Ganondorf (ww_cs_duel.inc)
     zm_puppet_horse_place(tp, &pos, &yaw);      // on TP's Epona: his hips on TP Link's (ww_horse.inc)
+    zm_puppet_bosshang_place(b, tp);            // riding a boss: tilted with it (ww_hookactor.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;

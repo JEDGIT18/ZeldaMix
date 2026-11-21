@@ -35,6 +35,7 @@ namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by thems
 namespace ww { void zm_horse_arrows_frame(bool puppet); }  // magic arrows on Epona (ww_actors.inc)
 namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
 namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)
+namespace ww { bool zm_bosshang_tp_runs(daAlink_c* link); }  // TP's boss body hang from his Clawshot (ww_hookactor.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -231,6 +232,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (tp_board(link)) return "board";
     if (ww_whistle_tp_runs(link)) return "whistle";  // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
     if (tp_sumo(link)) return "sumo";
+    if (ww::zm_bosshang_tp_runs(link)) return "bosshang";  // TP's boss body hang (Morpheel, Argorok's back): TP runs it, WW Link drawn (ww_hookactor.inc)
     if (ww_goroncatch_tp_runs(link)) return "goroncatch";  // TP's Goron / goat catch: TP runs it, WW Link drawn (ww_goroncatch.inc)
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
@@ -250,7 +252,8 @@ bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
     if (why && std::strcmp(why, "TP Link") == 0) return false;
     const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
     return wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
-                                std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0)) ||
+                                std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0 ||
+                                std::strcmp(why, "bosshang") == 0)) ||
            (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0));
 }
 

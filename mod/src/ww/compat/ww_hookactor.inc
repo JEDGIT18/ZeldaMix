@@ -17,6 +17,7 @@
 // Other 0x200000 actors (Zant, e_zs, ep, Aeralfos mid-pull): TP Link only flies to them, then falls.
 
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac);  // below (TP's boss body hang)
+void zm_hook_actor_boss_lab_tick(::daAlink_c* link);  // lab (below)
 void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime, int kind);  // ww_throwdmg.inc
 
 namespace {
@@ -313,7 +314,10 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
 // of him - one 500 ahead 520 up, one 1100 ahead 650 up to the left; =2: the first one flies a circle
 // (r 300, a turn in 12 s) so he rides a moving one; =3: as 1 plus a City pull switch (Obj_SwHang type 3,
 // bura7B) 900 ahead to the right
+void zm_hook_actor_boss_lab(::daAlink_c* link);  // below
+
 void zm_hook_actor_lab(::daAlink_c* link) {
+    zm_hook_actor_boss_lab(link);
     static const char* s_on = std::getenv("ZM_DEV_PEAHAT");
     static fpc_ProcID s_ph[2] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
     static cXyz s_centre;
@@ -355,8 +359,192 @@ void zm_hook_actor_lab(::daAlink_c* link) {
     }
 }
 
-// TP's boss body hang (Morpheel, Argorok's back): next step
+// ---- TP's boss body hang (PROC_BOSS_BODY_HANG, d_a_alink_hang.inc:947-1120) ----
+// The Clawshot's flight to Morpheel (B_OB, always) or to Argorok's back (B_DR isBack()) ends with TP Link
+// riding the boss (procHookshotFly hook:1632-1636): placed on its body each frame (B_OB: body joint 0 +
+// (0, 424.9, 347.0); B_DR: its getMtx()), item put away; B stabs (CUT_TYPE_NM_STAB, the 4th a big one),
+// A "Finish" once the boss is down (CUT_TYPE_FINISH_STAB); each stab sets the boss's onCutDownHitFlg, which
+// it counts (b_ob.cpp:1050-1083); the boss shakes him (setOctaIealWildHang) and throws him off
+// (cancelOctaIealHang / cancelDragonHangBackJump -> procOctaIealSpitInit / procBackJumpInit / large damage).
+// Main (2026-11-21): TP runs the proc (hand-off "bosshang": every boss rule and count is TP's own), WW Link
+// drawn in TP Link's place with his sword out. Poses until main picks from a TP vs WW sheet: hold = WW
+// crouch, stabs = WW's downward jump-attack cut (JATTCKCUT; the 4th slower), Finish = WW's jump attack
+// wind-up then the cut, shaken = WW's struggle (LINK_MOGAKI); Morpheel spitting him out
+// (PROC_OCTAIEAL_SPIT): WW's knocked-back pose.
+namespace {
+bool s_bossHang = false;  // TP's boss body hang runs (from his Clawshot flight)
+int s_bhKey = -1;
+}  // namespace
+
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
-    ::zm::dev("hook actor: reached {} - boss body hang not built yet, falls", zm_hook_actor_name(ac));
-    b->procFall_init(1, 0.0f);
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == nullptr) {
+        b->procFall_init(1, 0.0f);
+        return;
+    }
+    zm_hang_aim_end(b);
+    b->deleteEquipItem(FALSE);  // (TP: deleteEquipItem - his hookshot goes; the puppet draws his sword)
+    a->mEquipItem = ::dItemNo_NONE_e;  // (the mirrored Clawshot: TP has no Clawshot models to put away)
+    a->mItemMode = 0;
+    a->current.pos = a->old.pos = b->current.pos;
+    a->shape_angle = b->shape_angle;
+    a->current.angle.y = b->shape_angle.y;
+    a->speed = ::cXyz::Zero;
+    a->procBossBodyHangInit(ac);
+    s_bossHang = true;
+    s_bhKey = -1;
+    ::zm::dev("boss hang: on {} (TP PROC_BOSS_BODY_HANG, {}) at ({:.0f}, {:.0f}, {:.0f})", zm_hook_actor_name(ac),
+        fopAcM_GetName(ac) == ::fpcNm_B_DR_e ? "Argorok's back" : "Morpheel", a->current.pos.x, a->current.pos.y, a->current.pos.z);
+}
+
+// hooks.cpp tp_handoff_reason: TP runs Link while the boss hang (and Morpheel's spit) lasts
+bool zm_bosshang_tp_runs(::daAlink_c* link) {
+    if (!s_bossHang || link == nullptr) return false;
+    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) {
+        zm_hook_actor_boss_lab_tick(link);  // (lab)
+        return true;
+    }
+    s_bossHang = false;
+    if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) b->shape_angle.z = 0;  // (ridden tilted)
+    ::zm::dev("boss hang: over - TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f} / {:.1f}", int(link->mProcID), link->current.pos.x,
+        link->current.pos.y, link->current.pos.z, link->speedF, link->speed.y);
+    return false;
+}
+
+// The puppet (ww_puppet.inc): TP's boss hang states as WW poses. False: not the boss hang.
+bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == nullptr || (tpProc != ::daAlink_c::PROC_BOSS_BODY_HANG && tpProc != ::daAlink_c::PROC_OCTAIEAL_SPIT)) {
+        s_bhKey = -1;
+        return false;
+    }
+    const int st = tpProc == ::daAlink_c::PROC_OCTAIEAL_SPIT ? 0x1FF : int(a->field_0x3198);
+    const int stabs = a->mProcVar5.field_0x3012;
+    const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
+    int ww = daPy_lk_c::ANM_CROUCH;
+    f32 rate = 1.0f;
+    bool loop = false;
+    switch (st) {
+    case 0x16B:  // shaken (ANM_*_HANG_WAIT_B)
+        ww = daPy_lk_c::ANM_LINK_MOGAKI;
+        loop = true;
+        break;
+    case 0x16C:  // a stab (ANM_*_CUT)
+        ww = daPy_lk_c::ANM_JATTCKCUT;
+        break;
+    case 0x16D:  // the 4th, a big stab (ANM_*_CUT_B)
+        ww = daPy_lk_c::ANM_JATTCKCUT;
+        rate = 0.6f;
+        break;
+    case 0x16E:  // Finish (ANM_*_CUT_FINAL: its stab at TP frame 61)
+        ww = tpFrame < 55.0f ? daPy_lk_c::ANM_JATTACK : daPy_lk_c::ANM_JATTCKCUT;
+        break;
+    case 0x1FF:  // Morpheel spits him out
+        ww = daPy_lk_c::ANM_DAMB;
+        break;
+    default:  // 0x169 caught on, 0x16A hold
+        break;
+    }
+    const int key = st | (stabs << 12) | (ww << 16);
+    if (key != s_bhKey || puppetAnm != ww) {
+        s_bhKey = key;
+        if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
+            b->deleteEquipItem(FALSE);
+            b->setSwordModel(FALSE);
+        }
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), rate, 0.0f, -1, 3.0f);
+        if (loop) b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setAttribute(J3DFrameCtrl::EMode_LOOP);
+        puppetAnm = ww;
+        ::zm::dev("boss hang: TP state {:#x} stab {} frame {:.0f} -> WW pose {:#x} rate {:.1f}", st, stabs, tpFrame, ww, rate);
+    }
+    b->m34C2 = 0;
+    static int s_tr = 0;
+    if ((s_tr++ % 30) == 0) {  // dev
+        const J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+        ::zm::dev("boss hang: WW proc {:#x} anm {:#x} frame {:.1f} / {} rate {:.2f} sword {}", int(b->mCurProc), puppetAnm, fc.getFrame(),
+            int(fc.getEnd()), fc.getRate(), b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e ? 1 : 0);
+    }
+    return true;
+}
+
+// The puppet's placing (ww_puppet.inc): TP turns Link with the boss's body in all three angles
+void zm_puppet_bosshang_place(daPy_lk_c* b, ::daAlink_c* tp) {
+    if (tp->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) return;
+    b->shape_angle.x = tp->shape_angle.x;
+    b->shape_angle.z = tp->shape_angle.z;
+}
+
+// lab: ZM_DEV_BOSSHANG=dr|ob[,secs[,wildSecs[,startSecs]]] - puts him on the boss's body as his Clawshot would (Argorok
+// B_DR / Morpheel B_OB in their arenas: the real hook needs phase 2), startSecs (5) after he can play; after wildSecs
+// (default 0 = never) the boss shakes him (setOctaIealWildHang), after secs (default 20) it throws him off
+// (cancelDragonHangBackJump / cancelOctaIealHang) - B presses in a pad script stab
+void zm_hook_actor_boss_lab(::daAlink_c* link) {
+    static const char* s_on = std::getenv("ZM_DEV_BOSSHANG");
+    if (!s_on) return;
+    static int s_wait = 0, s_t = -1;
+    static f32 s_end = 20.0f, s_wild = 0.0f;
+    static bool s_dragon = s_on[0] == 'd';
+    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    if (s_t < 0) {
+        static f32 s_start = 5.0f;
+        if (s_wait == 0) std::sscanf(s_on + 2, ",%f,%f,%f", &s_end, &s_wild, &s_start);
+        if (++s_wait < int(s_start * 30.0f)) return;  // (ww_lab_setup runs while he plays)
+        struct Q { s16 name; fopAc_ac_c* a; } q{s_dragon ? ::fpcNm_B_DR_e : ::fpcNm_B_OB_e, nullptr};
+        ::fopAcM_Search([](void* a, void* d) -> void* {
+            Q* q = (Q*)d;
+            if (fopAcM_IsActor((fopAc_ac_c*)a) && fopAcM_GetName((fopAc_ac_c*)a) == q->name && q->a == nullptr) q->a = (fopAc_ac_c*)a;
+            return nullptr;
+        }, &q);
+        daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+        if (q.a == nullptr || (b == nullptr && !s_tpLab)) {
+            if (s_wait % 150 == 0) ::zm::dev("lab boss hang: no {} yet", s_dragon ? "B_DR" : "B_OB");
+            return;
+        }
+        s_t = 0;
+        ::zm::dev("lab boss hang: {} at ({:.0f}, {:.0f}, {:.0f})", s_dragon ? "B_DR" : "B_OB", q.a->current.pos.x, q.a->current.pos.y, q.a->current.pos.z);
+        if (s_tpLab) {  // (TP Link references: TP's own proc, TP Link drawn)
+            link->procBossBodyHangInit(q.a);
+        } else {
+            zm_hook_actor_boss_hang(b, q.a);
+        }
+        return;
+    }
+    if (s_tpLab) zm_hook_actor_boss_lab_tick(link);
+}
+
+// (from zm_bosshang_tp_runs: TP runs Link meanwhile)
+void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
+    static const char* s_on = std::getenv("ZM_DEV_BOSSHANG");
+    if (!s_on || link->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) return;
+    static int s_t = 0;
+    static f32 s_end = 20.0f, s_wild = 0.0f;
+    static const bool s_dragon = s_on[0] == 'd';
+    if (s_t == 0) std::sscanf(s_on + 2, ",%f,%f", &s_end, &s_wild);
+    s_t++;
+    // ZM_DEV_BHCAM=dist,height,angleDeg: the camera close on him (pose sheets; angle 0 = in front of him)
+    static f32 s_cam[3] = {0.0f, 0.0f, 0.0f};
+    static const bool s_camOn = [] { const char* v = std::getenv("ZM_DEV_BHCAM"); return v && std::sscanf(v, "%f,%f,%f", &s_cam[0], &s_cam[1], &s_cam[2]) >= 2; }();
+    if (s_camOn) {
+        if (camera_process_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0))) {
+            const s16 y = s16(link->shape_angle.y + s16(s_cam[2] * 182.044f));
+            cXyz center = link->current.pos;
+            center.y += 60.0f;
+            cXyz eye(center.x + s_cam[0] * cM_ssin(y), center.y + s_cam[1], center.z + s_cam[0] * cM_scos(y));
+            cam->mCamera.Stop();
+            cam->mCamera.Set(center, eye, 55.0f, 0);
+            if (s_t == int(s_end * 30.0f)) cam->mCamera.Start();
+        }
+    }
+    if (s_wild > 0.0f && s_t == int(s_wild * 30.0f)) {
+        ::zm::dev("lab boss hang: the boss shakes him");
+        link->setOctaIealWildHang();
+    }
+    if (s_t == int(s_end * 30.0f)) {
+        ::zm::dev("lab boss hang: the boss throws him off");
+        if (s_dragon) {
+            link->cancelDragonHangBackJump();
+        } else {
+            link->cancelOctaIealHang();
+        }
+    }
 }
