@@ -879,7 +879,12 @@ RULES = [
     (r"(        if \(m34C5 == 5 \|\| \(spBattleTrigger\(\) && [^\r\n]*\{)(\r?\n)(?!\s+zm_parry_start)",
      r"\1\2            zm_parry_start(this, enemy); // [zeldamix] trace (ww_parry.inc)\2", "parry start trace"),
     # ... aimed where TP's swing carries the enemy by its last hit frame (TP enemies lunge: tp_parry.cpp)
-    (r"\benemy->current\.pos\b", "::zm::tp_parry_enemy_pos(enemy)", "parry aim: TP enemy lunge"),
+    # (these three only in d_a_player_battle.inc: a 4th item names the one file a rule applies to)
+    (r"\benemy->current\.pos\b", "::zm::tp_parry_enemy_pos(enemy)", "parry aim: TP enemy lunge", "d_a_player_battle.inc"),
+    (r"\bfopAcM_searchActorAngleY\(this, enemy\)", "::zm::tp_parry_aim_angle(this, enemy)", "parry aim: toward where it will be",
+     "d_a_player_battle.inc"),
+    (r"\benemy->shape_angle\.y\b", "::zm::tp_parry_enemy_face(enemy)", "parry aim: behind it (a spin: along its travel)",
+     "d_a_player_battle.inc"),
     # TP's spin reach (ww_swordskill.inc): his spin also carries TP Link's spin sphere (50 up, radius 130 -> 260)
     (r"(        dComIfG_Ccsp\(\)->SetMass\(&mAtCyl, 1\);)(\r?\n)(?!\s+zm_spin_sphere\(this\))",
      r"\1\2        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2", "spin sphere"),
@@ -1157,7 +1162,10 @@ def main():
             path = os.path.join(ROOT, d, fn)
             text = open(path, encoding="utf-8", newline="").read()
             new = text
-            for pat, rep, _why in RULES:
+            for rule in RULES:
+                pat, rep = rule[0], rule[1]
+                if len(rule) > 3 and rule[3] != fn:
+                    continue  # (a rule for one file only)
                 new = re.sub(pat, rep, new, flags=re.M)
             if new != text:
                 open(path, "w", encoding="utf-8", newline="").write(new)

@@ -27,6 +27,7 @@ struct WwLockonPlayer {
     bool onGround = true;
     bool wallHide = false;  // WW status0 UNK1/UNK20/UNK40 (wall-hide moves): parallel framing
     bool charging = false;  // WW status1 UNK20000 (spin charge): charge latitude
+    bool parry = false;     // WW status0 UNK400 / UNK4 / UNK2 (his parry moves): WW's mode 8, style LA01
 };
 bool ww_lockon_player(WwLockonPlayer* out);  // false: not his lock-on camera (aiming, events, ...)
 
@@ -77,35 +78,42 @@ constexpr f32 kLatUpper = 80.0f, kLatLower = -60.0f;  // CheckLatitudeRange (m06
 constexpr f32 kLL01[30] = {-99999.99f, -99999.99f, -99999.99f, 0.4f, 0.2f, 7.5f, -17.5f, 20.0f, -22.5f, 5.0f,
     450.0f, 125.0f, 750.0f, 480.0f, 420.0f, 0.0f, -60.0f, 60.0f, 20.0f, -5.0f, 0.04f, 0.02f, -99999.99f, 75.0f,
     20.0f, 55.0f, 52.5f, 54.5f, 48.0f, 62.0f};
+// LA01: the Field type's mode 8 - WW's camera while he parries (tww d_camera.cpp nextMode: player status0
+// UNK400 | UNK4 | UNK2 with a lock-on target -> mode 8; d_cam_type.cpp Field mode 8 = LA01; d_cam_style.cpp). Same
+// lock-on algorithm, higher (latitude 20-30) and wider (fovy 55-65), turning faster (P20 0.06).
+constexpr f32 kLA01[30] = {-99999.99f, -99999.99f, -99999.99f, 0.3f, 0.1f, -7.5f, -17.5f, 20.0f, -22.5f, -2.5f,
+    400.0f, 125.0f, 750.0f, 480.0f, 420.0f, 30.0f, -40.0f, 40.0f, 30.0f, 20.0f, 0.06f, 0.0f, -99999.99f, 60.0f,
+    40.0f, 55.0f, 52.5f, 54.5f, 55.0f, 65.0f};
+const f32* s_prm = kLL01;  // this frame's style (LL01, or LA01 while he parries)
 enum { P3 = 3, P4 = 4, LOCK_CH_MIN = 8, LOCK_CH_MAX = 9, P10 = 10, P11 = 11, P12 = 12, P13 = 13, P14 = 14, P20 = 20, P21 = 21,
     LOCK_LAT_MIN = 18, LOCK_LAT_MAX = 19, LOCK_LON_MIN = 23, LOCK_LON_MAX = 24, LOCK_FOVY_MIN = 28, LOCK_FOVY_MAX = 29 };
 cSAngle lockonLongitude(f32 t) {
-    cSAngle r(kLL01[LOCK_LON_MIN]);
-    r += (cSAngle(kLL01[LOCK_LON_MAX]) - r) * t;
+    cSAngle r(s_prm[LOCK_LON_MIN]);
+    r += (cSAngle(s_prm[LOCK_LON_MAX]) - r) * t;
     return r;
 }
 cSAngle lockonLatitude(f32 t) {
-    cSAngle r(kLL01[LOCK_LAT_MIN]);
-    r += (cSAngle(kLL01[LOCK_LAT_MAX]) - r) * t;
+    cSAngle r(s_prm[LOCK_LAT_MIN]);
+    r += (cSAngle(s_prm[LOCK_LAT_MAX]) - r) * t;
     return r;
 }
-f32 lockonFovy(f32 t) { return kLL01[LOCK_FOVY_MIN] + t * (kLL01[LOCK_FOVY_MAX] - kLL01[LOCK_FOVY_MIN]); }
-f32 lockonCenterHeight(f32 t) { return kLL01[LOCK_CH_MIN] + t * (kLL01[LOCK_CH_MAX] - kLL01[LOCK_CH_MIN]); }
+f32 lockonFovy(f32 t) { return s_prm[LOCK_FOVY_MIN] + t * (s_prm[LOCK_FOVY_MAX] - s_prm[LOCK_FOVY_MIN]); }
+f32 lockonCenterHeight(f32 t) { return s_prm[LOCK_CH_MIN] + t * (s_prm[LOCK_CH_MAX] - s_prm[LOCK_CH_MIN]); }
 f32 radiusRatio(f32 r) {
-    const f32 c = kLL01[P10];
+    const f32 c = s_prm[P10];
     if (r < c) {
-        const f32 d = c - r, span = c - kLL01[P11];
+        const f32 d = c - r, span = c - s_prm[P11];
         if (d >= span) return -1.0f;
         if (span > 0.0001f) return -d / span;
     } else if (r > c) {
-        const f32 d = r - c, span = kLL01[P12] - c;
+        const f32 d = r - c, span = s_prm[P12] - c;
         if (d >= span) return 1.0f;
         if (span > 0.0001f) return d / span;
     }
     return 0.0f;
 }
 bool defaultRadius(f32* r) {  // within [P14, P13]: true; else clamped, false
-    const f32 lo = std::min(kLL01[P13], kLL01[P14]), hi = std::max(kLL01[P13], kLL01[P14]);
+    const f32 lo = std::min(s_prm[P13], s_prm[P14]), hi = std::max(s_prm[P13], s_prm[P14]);
     if (*r > hi) { *r = hi; return false; }
     if (*r < lo) { *r = lo; return false; }
     return true;
@@ -203,6 +211,18 @@ bool ww_lockon_camera(dCamera_c* cam) {
         }
         return false;
     }
+    // his parry (WW mode 8, LA01) <-> the normal lock-on (mode 2, LL01): WW's mode change re-inits the lock-on work
+    // from the current view (lockonCamera m108 == 0), the view itself carries on
+    static bool s_parry = false;
+    if (s_active && pl.parry != s_parry) {
+        s_work = Work();
+        s_work.base = s_view.center;
+        s_work.offset.Val(s_view.center - pl.attnPos);
+        s_work.w4 = s_work.w3 = 0.0f;
+        s_work.cushion = kBaseCushion;
+    }
+    s_parry = pl.parry;
+    s_prm = pl.parry ? kLA01 : kLL01;
     if (!s_active) {  // entering: from the view TP's camera has (WW: mode change keeps mViewCache)
         s_active = true;
         s_view.center = cam->mCenter;
@@ -213,7 +233,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
         // in sight from it and the recovery below spun the camera round him (user). Start behind him at
         // the style's distance instead.
         if ((cam->mEye - pl.attnPos).abs() < 120.0f) {
-            const f32 r = (kLL01[P13] + kLL01[P14]) * 0.5f;
+            const f32 r = (s_prm[P13] + s_prm[P14]) * 0.5f;
             s_view.center = pl.attnPos;
             s_view.dir.Val(r, lockonLatitude(1.0f), cSAngle(cSAngle(pl.yaw).Inv()));
             s_view.eye = s_view.center + s_view.dir.Xyz();
@@ -226,7 +246,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
         s_user = false;
         s_turnSpeed = 0.0f;
     }
-    const f32 p4 = kLL01[P4], p3 = kLL01[P3];
+    const f32 p4 = s_prm[P4], p3 = s_prm[P3];
     fopAc_ac_c* target = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
 
     f32 releaseDist = attn->LockonReleaseDistanse();
@@ -336,15 +356,15 @@ bool ww_lockon_camera(dCamera_c* cam) {
                 turn = 0.15f;
             } else {
                 const f32 t = f32(s_work.frames) / f32(kM0B0);
-                const f32 w = kLL01[P21] * customRBRatio(-(f32(lag.Val()) / f32(lon.Val())), kCurveWeight);
+                const f32 w = s_prm[P21] * customRBRatio(-(f32(lag.Val()) / f32(lon.Val())), kCurveWeight);
                 turn = w + (1.0f - t) * (kM0B4 - w);
             }
         } else if (rel.Val() < lon.Val()) {
-            turn = kLL01[P21] * customRBRatio(-(f32(lag.Val()) / f32(lon.Val())), kCurveWeight);
+            turn = s_prm[P21] * customRBRatio(-(f32(lag.Val()) / f32(lon.Val())), kCurveWeight);
         } else {
             cSAngle lim(45.0f);
             if (lon > cSAngle(135.0f)) lim = cSAngle::_180 - lon;
-            turn = kLL01[P20] * rationalBezierRatio(f32(lag.Val()) / f32(lim.Val()), kCurveWeight);
+            turn = s_prm[P20] * rationalBezierRatio(f32(lag.Val()) / f32(lim.Val()), kCurveWeight);
             if (hDist < 100.0f) turn *= rationalBezierRatio(hDist / 100.0f, 1.0f);
         }
         const cSAngle want = cSAngle(yawToTarget.Inv()) - s_view.dir.U();
@@ -409,7 +429,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
             f32 lat = s_userDir.V().Degree();
             if (std::fabs(sy) > 0.05f) lat += rationalBezierRatio(sy, 0.5f) * 4.0f * s_invY;
             lat = std::max(kLatLower + 10.0f, std::min(70.0f, lat));
-            const f32 baseR = std::max(kLL01[P14], std::min(kLL01[P13], s_userDir.R()));
+            const f32 baseR = std::max(s_prm[P14], std::min(s_prm[P13], s_userDir.R()));
             s_userDir.Val(baseR, cSAngle(lat), yaw);
             s_view.eye = s_view.center + s_userDir.Xyz();
             s_view.dir = s_userDir;

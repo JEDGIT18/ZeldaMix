@@ -97,13 +97,13 @@ BOOL daPy_lk_c::procBtJump_init(fopEn_enemy_c* enemy) {
     f32 dVar5 = std::sqrtf((-2.0f * fVar1) / gravity);
     m35A0 = dVar5 * -gravity;
     m35A4 = local_34.absXZ() / dVar5;
-    current.angle.y = fopAcM_searchActorAngleY(this, enemy);
+    current.angle.y = ::zm::tp_parry_aim_angle(this, enemy);
     shape_angle.y = current.angle.y;
     dComIfGp_setPlayerStatus0(0, daPyStts0_UNK2_e);
     mProcVar0.m34D0 = 0;
-    m370C.x = ::zm::tp_parry_enemy_pos(enemy).x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y);
+    m370C.x = ::zm::tp_parry_enemy_pos(enemy).x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(::zm::tp_parry_enemy_face(enemy));
     m370C.y = ::zm::tp_parry_enemy_pos(enemy).y;
-    m370C.z = ::zm::tp_parry_enemy_pos(enemy).z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y);
+    m370C.z = ::zm::tp_parry_enemy_pos(enemy).z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(::zm::tp_parry_enemy_face(enemy));
     if (m_HIO->mBattle.mBJump.m.field_0x18 <= 0.0f) {
         speed.y = m35A0;
         mNormalSpeed = m35A4;
@@ -239,9 +239,9 @@ BOOL daPy_lk_c::procBtRoll_init(fopEn_enemy_c* enemy) {
     mNormalSpeed = 0.0f;
 
     cXyz local_38;
-    local_38.x = 0.5f * (current.pos.x + (::zm::tp_parry_enemy_pos(enemy).x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y)));
+    local_38.x = 0.5f * (current.pos.x + (::zm::tp_parry_enemy_pos(enemy).x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(::zm::tp_parry_enemy_face(enemy))));
     local_38.y = 0.5f * (::zm::tp_parry_enemy_pos(enemy).y + current.pos.y);
-    local_38.z = 0.5f * (current.pos.z + (::zm::tp_parry_enemy_pos(enemy).z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y)));
+    local_38.z = 0.5f * (current.pos.z + (::zm::tp_parry_enemy_pos(enemy).z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(::zm::tp_parry_enemy_face(enemy))));
 
     daPy_ANM anm;
     if (mDirection == DIR_LEFT) {
@@ -263,7 +263,7 @@ BOOL daPy_lk_c::procBtRoll_init(fopEn_enemy_c* enemy) {
     f32 dVar5 = local_2c.absXZ();
     m35A0 = dVar5;
     mProcVar3.m34D6 = cM_atan2s(local_2c.x, local_2c.z);
-    shape_angle.y = fopAcM_searchActorAngleY(this, enemy);
+    shape_angle.y = ::zm::tp_parry_aim_angle(this, enemy);
     dComIfGp_setPlayerStatus0(0, daPyStts0_UNK2_e);
     setFootEffectPosType(4);
     voiceStart(7);

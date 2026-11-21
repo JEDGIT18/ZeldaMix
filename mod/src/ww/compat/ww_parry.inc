@@ -2,19 +2,22 @@
 //
 // WW's own code does the parry: d_a_player_battle.inc setSpecialBattle shows the chance (dActStts_PARRY_e) while
 // he is locked on to an enemy whose window is open, not guarding, sword in hand, within its reach;
-// changeSpecialBattle takes A into the jump over (procBtJump -> BtJumpCut), the roll around (procBtRoll ->
-// BtRollCut) or the hop (procBtVerticalJump -> Cut -> Land); setLightSaver flashes the blade green
-// (LIGHTSAVER01) with a rumble. The windows come from TP's enemies (tp_parry.cpp).
+// changeSpecialBattle takes A into the jump over (procBtJump -> BtJumpCut) or the roll around (procBtRoll ->
+// BtRollCut); setLightSaver flashes the blade green (LIGHTSAVER01) with a rumble. The windows come from TP's enemies
+// (tp_parry.cpp; WW's hop, procBtVerticalJump, isn't offered: TP's tail spins carry the enemy through him, so they get
+// the jump). The moves aim where TP's attack carries the enemy (port rules: tp_parry_enemy_pos / _face / _aim_angle).
+// While he parries, WW's lock-on camera takes WW's parry style LA01 (ww_lockon_camera.cpp, status0 UNK2).
 //
 // Here (port rules call these):
 // - zm_parry_prompt: the chance as TP shows it on A - the parry label (sheets/buttons.json "parry"), emphasised
 //   like TP's Finish -, and WW's chance sound JA_SE_SP_ATTACK_ON when it comes up (WW's HUD plays it:
 //   d_meter.cpp dMeter_actionChange; WW's HUD doesn't run here).
-// - zm_parry_start: trace.
+// - zm_parry_start: trace. zm_parry_guard: the enemy being parried can't hurt him (nor count the hit); any other
+//   hit by an attacking enemy ends that attack's chance (tp_parry_spend).
 // The parry cuts report TP's own skill cut types to TP's enemies (sheets/cut_types.json: BtJumpCut =
-// CUT_TYPE_HEAD_JUMP (Helm Splitter), BtRollCut = CUT_TYPE_TWIRL (Back Slice), BtVerticalJumpCut =
-// CUT_TYPE_FINISH_VERTICAL) and hit with WW's finisher class, which TP Link's power turns into TP's 3 (30
-// damage: Back Slice / Helm Splitter's own).
+// CUT_TYPE_HEAD_JUMP (Helm Splitter) - TP's finisher for Bokoblin / Bulblin / Stalfos (zm_parry_cut_type) -,
+// BtRollCut = CUT_TYPE_TWIRL (Back Slice)) and hit with WW's finisher class, which TP Link's power turns into TP's 3
+// (30 damage: Back Slice / Helm Splitter's own).
 //
 // Lab: ZM_DEV_PARRYTRACE=1 (prompt on / off, the move), ZM_DEV_PARRYAUTO=N (A pressed N frames after the
 // chance can be taken - scripted proof only), ZM_DEV_PARRYFOE / ZM_DEV_PARRYLABELS (tp_parry.cpp).
@@ -81,17 +84,22 @@ void zm_parry_cut_type(::daAlink_c* alink, daPy_lk_c* b) {
 // pick 2026-11-21: in WW the move carries him clear of the swing; TP's hit volumes are bigger and stay on longer).
 // Only that enemy, only the parry move's frames; other enemies still hit. Traced.
 void zm_parry_guard(daPy_lk_c* b) {
-    if (s_parryTarget == fpcM_ERROR_PROCESS_ID_e) return;
-    if (!zm_parry_move(b)) {
-        s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
-        return;
-    }
+    if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e && !zm_parry_move(b)) s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
     if (!b->mCyl.ChkTgHit()) return;
     const ::fopAc_ac_c* a = b->mCyl.GetTgHitAc();
-    if (a == nullptr || ::fopAcM_GetID(a) != s_parryTarget) return;
-    ::zm::dev("parry: hit by the parried enemy ({}) ignored in proc {:#x} (atp {})", int(s_parryTarget), int(b->mCurProc),
-              int(b->mCyl.GetTgHitObj() ? b->mCyl.GetTgHitObj()->GetAtAtp() : -1));
-    b->mCyl.ClrTgHit();
+    if (a == nullptr) return;
+    if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e && ::fopAcM_GetID(a) == s_parryTarget) {
+        ::dCcD_GObjInf* at = b->mCyl.GetTgHitGObj();
+        ::zm::dev("parry: hit by the parried enemy ({}) ignored in proc {:#x} (atp {}), its attack collider told no hit",
+                  int(s_parryTarget), int(b->mCurProc), int(at != nullptr ? at->GetAtAtp() : -1));
+        // nor a hit on its side (the Dynalfos' spin starts its follow-up off a hit: d_a_e_mf.cpp:1473-1475); TP's
+        // actors read their attack collider's hit in their next execute, after Link's
+        if (at != nullptr) at->ClrAtHit();
+        b->mCyl.ClrTgHit();
+        return;
+    }
+    // its attack landed (on him or his shield): no chance for the rest of that attack (tp_parry.cpp)
+    ::zm::tp_parry_spend(a);
 }
 
 // Lab, once a frame (ww_lab_setup): tp_parry.cpp's spawn / label dump / window trace; the prompt going away and
