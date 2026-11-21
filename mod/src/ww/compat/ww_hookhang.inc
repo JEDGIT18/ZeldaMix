@@ -97,6 +97,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
     speed = cXyz::Zero;
     gravity = 0.0f;
     mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
+    if (::dComIfGp_event_runCheck()) return TRUE;  // an event he plays no part in (zm_hook_hang_own_event): hold on, no input
     static int s_shotMode = 0;
     if (int(fopAcM_GetParam(hs)) != s_shotMode) {  // dev: a shot from the hang (where it goes, his aim)
         s_shotMode = int(fopAcM_GetParam(hs));
@@ -430,6 +431,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     speed = cXyz::Zero;
     gravity = 0.0f;
     mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
+    if (::dComIfGp_event_runCheck()) return TRUE;  // an event he plays no part in (zm_hook_hang_own_event): hold on, no input
     static int s_shotMode = 0;
     if (int(fopAcM_GetParam(hs)) != s_shotMode) {  // dev: a shot from the hang (where it goes, his aim)
         s_shotMode = int(fopAcM_GetParam(hs));

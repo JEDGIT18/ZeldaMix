@@ -264,7 +264,8 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
 
 // ---- lab ----
 // ZM_DEV_AIMACT=1: while he aims his hookshot (standing or from a hang) it points at the nearest TP hang
-// actor (status 0x200000, not the one he hangs on) in front of him within 2500: Peahats move
+// actor (status 0x200000, not the one he hangs on) in front of him within 2500, led by its move; =2 also
+// pull-kind actors (0x80000: Aeralfos, Morpheel's eye)
 void zm_hook_actor_aim_lab(daPy_lk_c* b) {
     static const bool s_on = std::getenv("ZM_DEV_AIMACT") != nullptr;
     if (!s_on || b == nullptr) return;
@@ -285,7 +286,8 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
         [](void* a, void* data) -> void* {
             fopAc_ac_c* ac = (fopAc_ac_c*)a;
             Q* q = (Q*)data;
-            if (!fopAcM_IsActor(ac) || !::fopAcM_CheckStatus(ac, 0x200000) || fopAcM_GetID(ac) == s_haHang) return nullptr;
+            static const bool s_pull = std::getenv("ZM_DEV_AIMACT")[0] == '2';  // =2: pull-kind actors (0x80000) too
+            if (!fopAcM_IsActor(ac) || !::fopAcM_CheckStatus(ac, s_pull ? 0x280000 : 0x200000) || fopAcM_GetID(ac) == s_haHang) return nullptr;
             const cXyz d = ac->current.pos - q->from;
             if (cLib_distanceAngleS(cM_atan2s(d.x, d.z), q->yaw) > 0x3000) return nullptr;
             if (d.abs2() < q->d2) {
@@ -298,6 +300,9 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
     if (q.best == nullptr) return;
     cXyz t = q.best->current.pos;
     if (fopAcM_GetName(q.best) == ::fpcNm_E_PH_e) t.y -= 10.0f;  // (its sphere's middle)
+    if (fopAcM_GetName(q.best) == ::fpcNm_Obj_SwHang_e) t = ((::daObjSwHang_c*)q.best)->getHangPos();  // (its handle)
+    // led by its own move over the shot's flight (WW's tip: 7 x 15 = 105 a frame, procShot)
+    t += (q.best->current.pos - q.best->old.pos) * ((t - q.from).abs() / 105.0f);
     const cXyz d = t - q.from;
     b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
     b->mBodyAngle.y = 0;
@@ -312,8 +317,8 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
 
 // ZM_DEV_PEAHAT=1: two still TP Peahats (action 2, StopAction: TP's City room 6 / Argorok-arena kind) in front
 // of him - one 500 ahead 520 up, one 1100 ahead 650 up to the left; =2: the first one flies a circle
-// (r 300, a turn in 12 s) so he rides a moving one; =3: as 1 plus a City pull switch (Obj_SwHang type 3,
-// bura7B) 900 ahead to the right
+// (r 300, a turn in 12 s) so he rides a moving one; =3 / =4: a City pull switch alone (Obj_SwHang type 3 bura7B /
+// type 4 bura7C, which needs the Iron Boots) 600 ahead, 800 up
 void zm_hook_actor_boss_lab(::daAlink_c* link);  // below
 
 void zm_hook_actor_lab(::daAlink_c* link) {
@@ -331,6 +336,16 @@ void zm_hook_actor_lab(::daAlink_c* link) {
             s16 yawOff;
         };
         static const P kP[2] = {{500.0f, 520.0f, 0}, {1100.0f, 650.0f, 0x1400}};
+        if (*s_on == '3' || *s_on == '4') {  // a City pull switch alone, 600 ahead, 800 up (type 3 bura7B / type 4 bura7C)
+            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + 800.0f,
+                link->current.pos.z + 600.0f * cM_scos(link->shape_angle.y));
+            csXyz ang(0, s16(link->shape_angle.y + 0x4000), 0);
+            const u32 prm = *s_on == '3' ? 0x30000209u : 0x40000220u;
+            s_ph[0] = ::fopAcM_create(::fpcNm_Obj_SwHang_e, prm, &pos, room, &ang, nullptr, -1);
+            ::zm::dev("lab: pull switch type {} (param {:#x}) spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) switch {:#x} on {}", *s_on == '3' ? 3 : 4,
+                prm, int(s_ph[0]), pos.x, pos.y, pos.z, int(prm & 0xFF), int(::dComIfGs_isSwitch(prm & 0xFF, room)));
+            return;
+        }
         for (int i = 0; i < 2; i++) {
             const s16 yaw = s16(link->shape_angle.y + kP[i].yawOff);
             cXyz pos(link->current.pos.x + kP[i].dist * cM_ssin(yaw), link->current.pos.y + kP[i].up, link->current.pos.z + kP[i].dist * cM_scos(yaw));
@@ -339,12 +354,16 @@ void zm_hook_actor_lab(::daAlink_c* link) {
             ::zm::dev("lab: still Peahat {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", i, int(s_ph[i]), pos.x, pos.y, pos.z);
             if (i == 0) s_centre = pos;
         }
-        if (*s_on == '3') {
-            const s16 yaw = s16(link->shape_angle.y - 0x1400);
-            cXyz pos(link->current.pos.x + 900.0f * cM_ssin(yaw), link->current.pos.y + 700.0f, link->current.pos.z + 900.0f * cM_scos(yaw));
-            csXyz ang(0, s16(yaw + 0x8000), 0);
-            const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_SwHang_e, 0x30000209, &pos, room, &ang, nullptr, -1);
-            ::zm::dev("lab: pull switch (bura7B type 3) spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+        return;
+    }
+    if (*s_on == '3' || *s_on == '4') {  // dev: the switch's pull and its switch bit
+        static int s_tr = 0;
+        fopAc_ac_c* ac = ::fopAcM_SearchByID(s_ph[0]);
+        if (ac != nullptr && (s_tr++ % 30) == 0) {
+            ::daObjSwHang_c* sw = (::daObjSwHang_c*)ac;
+            const u32 prm = fopAcM_GetParam(ac);
+            ::zm::dev("lab: pull switch hang y {:.0f} carried {} switch {:#x} on {}", sw->getHangPos().y, ::fopAcM_checkHookCarryNow(ac) ? 1 : 0,
+                int(prm & 0xFF), int(::dComIfGs_isSwitch(prm & 0xFF, fopAcM_GetRoomNo(ac))));
         }
         return;
     }
@@ -572,4 +591,22 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
             link->cancelOctaIealHang();
         }
     }
+}
+
+// An event that runs while he hangs on his Clawshot (a City pull switch reaching its stop orders its own event)
+// and gives Link no part (no "Alink" staff, no demo actor): TP Link stays in his hang through it (TP setDemoData:
+// system demo mode 65, his proc kept); he does too, instead of being handed to TP's code (ww_body_own_event).
+bool zm_hook_hang_own_event(daPy_lk_c* b) {
+    if (b == nullptr || !::dComIfGp_event_runCheck()) return false;
+    if (b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e && b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e) return false;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == nullptr || ::dDemo_c::getActor(a->demoActorID) != nullptr) return false;
+    const bool own = ::dComIfGp_evmng_getMyStaffId("Alink", a, 0) == -1;
+    static bool s_last = false;
+    if (own != s_last) {
+        s_last = own;
+        ::zm::dev("hook hang: event {} - {}", ::dComIfGp_getEventManager().getRunEventName() ? ::dComIfGp_getEventManager().getRunEventName() : "?",
+            own ? "no part for Link: he keeps hanging" : "Link has a part: TP runs him");
+    }
+    return own;
 }

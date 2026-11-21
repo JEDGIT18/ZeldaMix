@@ -2057,7 +2057,7 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // TP's lighting from his tevStr, which his body's draw just set; mirror entry), first person too
 // (TP: no-draw flag = material/diff only)
 // His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link (hooks.cpp)
-bool ww_body_own_event() { return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body)); }
+bool ww_body_own_event() { return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body) || ww::zm_hook_hang_own_event(g_body)); }
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
 void ww_lantern_draw(daAlink_c* link) {
