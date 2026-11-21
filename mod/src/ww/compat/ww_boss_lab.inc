@@ -7,6 +7,8 @@
 //   AIM=off
 //   POS=x,y,z[,yawDeg]      put him there (once per change of the line; TP Link too)
 //   FACE=@prof,n            turn him to face that actor (once per change); FACE=x,y,z a point
+//   STEER=x,y,z[,near] | STEER=@prof,n[,near] | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
+//                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
 //   LIST=prof               trace every actor of that profile (id, pos, eye, health) once per change
 //   TRACE=prof[,frames]     trace that actor's pos / health every `frames` (default 15) frames
@@ -26,6 +28,13 @@ struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
     int traceProf = 0, traceEvery = 15;
     bool fmChain = false;
+    // STEER: walk him (the pad's main stick, as a player would) to a point / actor / TP chain end, stop within `near`
+    int steer = 0;  // 0 off, 1 point, 2 actor, 3 chain end
+    cXyz steerPos;
+    int steerProf = 0, steerN = -1;
+    f32 steerNear = 40.0f;
+    int steerGrab = 0;  // chain: keep following; once TP's chain prompt shows, R pressed and held this many frames
+    char steerLine[64] = {};
 };
 Cmd g_cmd;
 char g_lastPos[96] = {}, g_lastFace[64] = {}, g_lastList[32] = {};
@@ -89,6 +98,16 @@ void read_file(const char* path) {
             std::snprintf(c.face, sizeof(c.face), "%s", line + 5);
         } else if (std::strncmp(line, "LIST=", 5) == 0) {
             std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
+        } else if (std::strncmp(line, "STEER=", 6) == 0) {
+            const char* v = line + 6;
+            std::snprintf(c.steerLine, sizeof(c.steerLine), "%s", v);
+            if (std::strncmp(v, "chain,", 6) == 0) {
+                c.steer = std::sscanf(v + 6, "%d,%f,%d", &c.steerN, &c.steerNear, &c.steerGrab) >= 1 ? 3 : 0;
+            } else if (v[0] == '@') {
+                c.steer = std::sscanf(v + 1, "%x,%d,%f", &c.steerProf, &c.steerN, &c.steerNear) >= 1 ? 2 : 0;
+            } else {
+                c.steer = std::sscanf(v, "%f,%f,%f,%f", &c.steerPos.x, &c.steerPos.y, &c.steerPos.z, &c.steerNear) >= 3 ? 1 : 0;
+            }
         } else if (std::strncmp(line, "FMCHAIN", 7) == 0) {
             c.fmChain = true;
         } else if (std::strncmp(line, "TRACE=", 6) == 0) {
@@ -217,6 +236,63 @@ void ww_lab_boss(::daAlink_c* alink) {
             ::fopAc_ac_c* a = find_actor(g_cmd.traceProf, i, b->current.pos);
             if (a == nullptr) break;
             trace_actor("trace", a);
+        }
+    }
+    // the steering (lab: the stick a player would push, from TP's camera, toward the target)
+    static char s_steerDone[64] = {};
+    static int s_grabLeft = -1;  // R held for the chain grab: frames left (-1 none yet)
+    static char s_grabLine[64] = {};
+    if (std::strcmp(s_grabLine, g_cmd.steerLine) != 0) {
+        std::snprintf(s_grabLine, sizeof(s_grabLine), "%s", g_cmd.steerLine);
+        s_grabLeft = -1;
+    }
+    if (g_cmd.steer == 3 && g_cmd.steerGrab > 0) {  // TP's chain grab: R when the prompt shows, then held
+        interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+        if (s_grabLeft < 0 && b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e && zm_swchain_near(b, alink) != 0) {
+            s_grabLeft = g_cmd.steerGrab;
+            pad.mPressedButtonFlags |= PAD_TRIGGER_R;
+            pad.mTrigLockR = true;
+            ::zm::dev("bosslab: chain prompt - R pressed");
+        }
+        if (s_grabLeft > 0) {
+            s_grabLeft--;
+            pad.mButtonFlags |= PAD_TRIGGER_R;
+            pad.mHoldLockR = true;
+            pad.mTriggerRight = 1.0f;
+            pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
+            if (s_grabLeft == 0) ::zm::dev("bosslab: chain R let go");
+            return;
+        }
+        if (s_grabLeft == 0) return;
+    }
+    if (g_cmd.steer != 0 && std::strcmp(s_steerDone, g_cmd.steerLine) != 0) {
+        cXyz t = g_cmd.steerPos;
+        bool ok = true;
+        if (g_cmd.steer == 2) {
+            ::fopAc_ac_c* a = find_actor(g_cmd.steerProf, g_cmd.steerN, b->current.pos);
+            ok = a != nullptr;
+            if (ok) t = a->current.pos;
+        } else if (g_cmd.steer == 3) {
+            ok = g_cmd.steerN >= 0 && g_cmd.steerN < 4;
+            if (ok) t = alink->field_0x354c[g_cmd.steerN];
+        }
+        camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
+        if (ok && cam != nullptr) {
+            const f32 dx = t.x - b->current.pos.x, dz = t.z - b->current.pos.z, d = std::sqrt(dx * dx + dz * dz);
+            interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+            if (d <= g_cmd.steerNear) {
+                if (g_cmd.steerGrab <= 0) std::snprintf(s_steerDone, sizeof(s_steerDone), "%s", g_cmd.steerLine);
+                pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
+                static int s_arr = 0;
+                if (g_cmd.steerGrab <= 0 || (s_arr++ % 30) == 0) ::zm::dev("bosslab: steer arrived ({:.0f}, {:.0f}, {:.0f}) at {:.0f}", t.x, t.y, t.z, d);
+            } else {
+                const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) - ::dCam_getControledAngleY(cam)));
+                const f32 m = d > 250.0f ? 1.0f : 0.45f;
+                pad.mMainStickPosX = m * cM_ssin(a);
+                pad.mMainStickPosY = -m * cM_scos(a);
+                pad.mMainStickValue = m;
+                pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+            }
         }
     }
     // the aim

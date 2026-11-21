@@ -18,6 +18,8 @@
 #include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (ww_board.inc)
 #include "d/actor/d_a_horse.h"  // TP's Epona (ww_horse.inc)
 #include "d/actor/d_a_npc_kolin.h"  // Colin's no-ride talk (ww_horse.inc)
+#include "d/d_camera.h"  // the boss lab steering (ww_boss_lab.inc)
+#include "m_Do/m_Do_controller_pad.h"
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
