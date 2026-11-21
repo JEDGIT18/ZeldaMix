@@ -14,6 +14,7 @@
 // Epona in TP Link's place (ww_puppet.inc puppet), his hips on TP Link's hips. What starts it is his:
 // TP's "Get on" by her and A (TP's procHorseRideInit on TP Link).
 
+bool zm_hstory_tune(const char* line);  // (ww_horse_story.inc: the story parts' lines)
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
 //   HORSEPOSE=wwAnmHex,frame   his pose riding (frame < 0: played at its own pace)
@@ -258,6 +259,7 @@ void zm_horse_dev_read() {
                         (unsigned*)&g_zmHsCut[4]) >= 1) continue;
         if (std::sscanf(line, "HORSESPUR=%x,%d,%d", (unsigned*)&g_zmHsSpur[0], &g_zmHsSpur[1], &g_zmHsSpur[2]) >= 1) continue;
         if (std::sscanf(line, "HORSETILT=%d", &g_zmHsTilt) == 1) continue;
+        if (zm_hstory_tune(line)) continue;
         if (std::sscanf(line, "HORSEARMS=%f", &g_zmHsArms) == 1) continue;
         if (std::sscanf(line, "HORSEARMDROP=%f", &g_zmHsArmDrop) == 1) continue;
         if (std::sscanf(line, "HORSELEAN=%f", &g_zmHsLean) == 1) continue;
@@ -1091,6 +1093,8 @@ bool zm_horse_tp_voice(u32 tpVoice) {
     return true;
 }
 
+#include "ww_horse_story.inc"  // (the horseback story parts' moves)
+
 // The puppet (ww_puppet.inc procZmPuppet) on TP's horse procs. False: TP Link isn't on a horse.
 bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -1159,7 +1163,8 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             return true;
         }
     }
-    zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a));
+    if (zm_hstory_pose(b, a, tpProc, puppetAnm)) return true;  // (his own whole-body moments: ww_horse_story.inc)
+    zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a), -1.0f, zm_hstory_pose_morf(tpProc));
     b->onModeFlg(daPy_lk_c::ModeFlg_00000100);  // (his face: WW's own blinks and looks, as in his wait - the puppet proc has none)
     // his sword in his hand while TP Link's is out (TP: B draws it on her; the first swing draws it in
     // the swing itself, TP's equip item set after it started)
@@ -1216,6 +1221,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // spur (TP's lash on its under-body slot 2: HORSESPUR), else the reins (HORSEUPPER)
     static int s_cutN = 0;
     static int s_lastCut = -1;
+    s_hsUpperFree = false;
     if (item != 0) {  // (his bow / boomerang moves: zm_horse_item)
     } else if (tpProc == ::daAlink_c::PROC_HORSE_CUT) {
         const int ct = int(a->mCutType);
@@ -1234,6 +1240,8 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         // wind-up held the sweep ~0.3 s behind TP Link's)
         const auto& ct = b->m_HIO->mCut.mCutTurn.m;
         zm_horse_upper(b, g_zmHsCut[4], ct.field_0xC, ct.field_0x4, s_cutN);
+    } else if (zm_hstory_upper(b, a, tpProc)) {  // (the Whoop, his sword raised at a gallop...: ww_horse_story.inc)
+        s_hsLash = false;
     } else if (a->checkHorseUnderLashAnime() || a->checkHorseUnderDashStartAnime()) {
         if (!s_hsLash) s_cutN++;
         s_hsLash = true;
@@ -1336,6 +1344,8 @@ void zm_horse_lab(::daAlink_c* a) {
     zm_horse_dev_read();
     if (a == NULL) return;
     zm_horse_pull_frame(a);  // (TP's clawshot pull off her: hooks.cpp tp_horse)
+    zm_hstory_tp_lab(a);     // (lab helpers for the horseback story parts: ww/tp_horse_story.cpp)
+    zm_hstory_lab(a);        // (and HORSEGO: ww_horse_story.inc)
     // (lab HORSEPUTNOW=n: her put 150 to Link's right again, facing his way, once per new n - getting back on her)
     if (static int s_putN = 0; g_zmHsPutNow != s_putN) {
         s_putN = g_zmHsPutNow;
@@ -1687,8 +1697,8 @@ void zm_horse_concat(daPy_lk_c* b) {
                                   a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
     if (on) zm_horse_arm_install(b);
     const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
-    s_hsJntOn[0] = on && !swordProc && !itemOut && !s_hsSwordRest;
-    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest;
+    s_hsJntOn[0] = on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
+    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
     // aiming his bow / boomerang on her (and his on-foot bow view): his upper body's root stood up along
