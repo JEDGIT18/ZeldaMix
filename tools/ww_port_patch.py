@@ -1146,6 +1146,12 @@ RULES = [
     # sound on every boomerang hit); TP's own boomerang uses dCcD_SE_WOOD (5, d_a_boomerang.cpp:1443).
     (r"/\* SrcGObjAt Se      \*/ dCcG_SE_WOOD,",
      "/* SrcGObjAt Se      */ ::dCcD_SE_WOOD, // [zeldamix] TP's boomerang hit sound (WW 4 = TP wolf bite)", "boomerang hit sound"),
+    # A on a vine wall, a ladder or a ledge hang: TP's "Drop down" (TP checkLadderFall / changeHangEndProc,
+    # d_a_alink_hang.inc:205/:1302 - ladders, vine walls and ledge hangs), not WW's "Let go". The fall while
+    # carrying (d_a_player_main.cpp, after "m34D0--;") stays "Let go", as TP's (d_a_alink.cpp:16917).
+    (r"(?<!m34D0--;\n        )(?<!m34D0--;\r\n        )dComIfGp_setDoStatus\(dActStts_LET_GO_e\);",
+     "dComIfGp_setDoStatus(dActStts_DROP_e); // [zeldamix] TP's \"Drop down\" (climb, ladder, ledge hang)",
+     "climb/ladder/ledge: TP's Drop down"),
 ]
 
 

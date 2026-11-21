@@ -121,7 +121,7 @@ BOOL daPy_lk_c::changeHangEndProc(BOOL i_canLetGo) {
         return procLand_init(m_HIO->mAutoJump.m.field_0x24, FALSE);
     }
     if (i_canLetGo) {
-        dComIfGp_setDoStatus(dActStts_LET_GO_e);
+        dComIfGp_setDoStatus(dActStts_DROP_e); // [zeldamix] TP's "Drop down" (climb, ladder, ledge hang)
         if (doTrigger()) {
             speed.y = 0.0f;
             return procFall_init(1, m_HIO->mWallCatch.m.field_0x54);
