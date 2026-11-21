@@ -369,7 +369,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
 // Main (2026-11-21): TP runs the proc (hand-off "bosshang": every boss rule and count is TP's own), WW Link
 // drawn in TP Link's place with his sword out. Poses until main picks from a TP vs WW sheet: hold = WW
 // crouch, stabs = WW's downward jump-attack cut (JATTCKCUT; the 4th slower), Finish = WW's jump attack
-// wind-up then the cut, shaken = WW's struggle (LINK_MOGAKI); Morpheel spitting him out
+// wind-up then the cut, clinging / shaken (WAIT_B) = his crouch with a small shake; Morpheel spitting him out
 // (PROC_OCTAIEAL_SPIT): WW's knocked-back pose.
 namespace {
 bool s_bossHang = false;  // TP's boss body hang runs (from his Clawshot flight)
@@ -425,9 +425,7 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     f32 rate = 1.0f;
     bool loop = false;
     switch (st) {
-    case 0x16B:  // shaken (ANM_*_HANG_WAIT_B)
-        ww = daPy_lk_c::ANM_LINK_MOGAKI;
-        loop = true;
+    case 0x16B:  // clinging / shaken (ANM_*_HANG_WAIT_B; main: his crouch held, shaken a little - zm_puppet_bosshang_place)
         break;
     case 0x16C:  // a stab (ANM_*_CUT)
         ww = daPy_lk_c::ANM_JATTCKCUT;
@@ -472,6 +470,33 @@ void zm_puppet_bosshang_place(daPy_lk_c* b, ::daAlink_c* tp) {
     if (tp->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) return;
     b->shape_angle.x = tp->shape_angle.x;
     b->shape_angle.z = tp->shape_angle.z;
+    if (tp->field_0x3198 == 0x16B) {  // clinging (TP's WAIT_B): his crouch, shaken a little (main's pick)
+        static int s_t = 0;
+        s_t++;
+        b->shape_angle.z += s16(0x300 * cM_ssin(s16(s_t * 0x1C00)));
+        b->shape_angle.x += s16(0x180 * cM_ssin(s16(s_t * 0x2500)));
+    }
+}
+
+// TP's Iron Boots on the ceiling hang (checkLandHookshotHang: the boots item while hanging -> procHookshotRoofBoots,
+// setHeavyBoots toggles them; on Argorok, once on they stay on): WW's boots flag (his boots drawn, TP's mirrored),
+// his hang pose kept. True: the boots changed this frame.
+bool zm_hook_roof_boots(daPy_lk_c* b) {
+    if (zm_hook_actor_roof_no_let_go(b)) return false;  // (TP: on Argorok with the boots on, no change)
+    for (u8 btn = 0; btn < 2; btn++) {
+        if (::dComIfGp_getSelectItem(btn) != ::dItemNo_HVY_BOOTS_e || !(btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) continue;
+        if (b->checkEquipHeavyBoots()) {
+            b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+        } else {
+            b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+            ::dComIfGp_getVibration().StartShock(3, 1, ::cXyz(0.0f, 1.0f, 0.0f));  // (TP procHookshotRoofBoots frame 10)
+        }
+        b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
+        ::zm::dev("hook hang: Iron Boots {} (on {})", b->checkEquipHeavyBoots() ? "on" : "off",
+            s_haHang != fpcM_ERROR_PROCESS_ID_e ? zm_hook_actor_name(::fopAcM_SearchByID(s_haHang)) : "a ceiling");
+        return true;
+    }
+    return false;
 }
 
 // lab: ZM_DEV_BOSSHANG=dr|ob[,secs[,wildSecs[,startSecs]]] - puts him on the boss's body as his Clawshot would (Argorok

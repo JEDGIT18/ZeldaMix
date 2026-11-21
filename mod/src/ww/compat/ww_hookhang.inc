@@ -15,6 +15,7 @@ int zm_hook_actor_arrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
 bool zm_hook_actor_roof_frame(daPy_lk_c* b);
 bool zm_hook_actor_roof_no_aim();
 bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
+bool zm_hook_roof_boots(daPy_lk_c* b);
 
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -459,7 +460,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                 seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
                 seStartOnlyReverb(JA_SE_LK_HS_WIND_UP);
             } else if (dir == DIR_BACKWARD && s_roofLower < kRoofMaxLength - s_drop) {  // let down: the chain paying out
-                s_roofLower = std::min(kRoofMaxLength - s_drop, s_roofLower + kRoofDescend * mStickDistance);
+                s_roofLower = std::min(kRoofMaxLength - s_drop, s_roofLower + kRoofDescend * mStickDistance * (checkEquipHeavyBoots() ? 1.5f : 1.0f));  // (TP: x1.5 heavy)
                 seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
                 // his feet on the floor: he lands (TP: checkLandHookshotHang)
                 ::dBgS_ObjGndChk gc;
@@ -475,7 +476,8 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                 }
             }
         }
-        if (itemButton() && mEquipItem == getReadyItem() && !zm_hook_actor_roof_no_aim()) {  // aim, as procHookshotSubject (TP: not on Argorok)
+        if (!s_hangAim && zm_hook_roof_boots(this)) {  // TP: the Iron Boots on / off while hanging (checkLandHookshotHang)
+        } else if (itemButton() && mEquipItem == getReadyItem() && !zm_hook_actor_roof_no_aim()) {  // aim, as procHookshotSubject (TP: not on Argorok)
             if (!s_hangAim) {
                 s_hangAim = true;
                 setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
