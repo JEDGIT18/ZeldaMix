@@ -21,6 +21,7 @@
 #include "ww/zm_ww_ring.hpp"
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
+#include "d/d_msg_scrn_item.h"
 
 #include <cstdlib>
 #include <cstring>
@@ -46,6 +47,7 @@ ZM_KN_TEST(teach07_superTurnAttackWaitDivide)
 #undef ZM_KN_TEST
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int), KnSecondEncount);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);  // lab: ZM_DEV_SHADEBOT
+DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*), MsgItemIsOugi);
 
 namespace zm {
 bool link_tp_mode();
@@ -333,6 +335,7 @@ void refill(bool arrows) {
 }
 bool arrow_lesson(int type) { return type >= 3; }  // (lessons 4-7 test or review an arrow)
 
+constexpr int kFireWindow = 60;  // extra frames for the Fire Arrow after the gust stagger (WW mode)
 int g_giftShow = -1;  // the item he holds up (shade_gift_show), until the next line shows
 int g_lessonType = -1;  // the lesson Shade's TP type (not a divide)
 daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
@@ -438,6 +441,16 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
         static bool s_event = false;
         const bool ev = dComIfGp_event_runCheck();
         if ((kn->mActionMode != s_mode || (s_event && !ev)) && !ev && test_mode(kn->mActionMode)) test_start(kn);
+        // The helm splitter's window (teach04_headBreakWait: followup_wait_time 90 frames after his shield-bash
+        // stagger) is the Fire Arrow's: WW Link has to put the Deku Leaf away and take out the bow first (measured
+        // the lab bot's best: bow drawn 2.1 s after the stagger, hit 3.4 s = 103 frames, past TP's 90). WW mode only: +kFireWindow.
+        // (the mode changes in one frame, TP's wait proc starts its timer in the next: added then)
+        static int s_fire = 0;
+        if (kn->mActionMode != 10 || ev) s_fire = 0;
+        else if (++s_fire == 2) {
+            kn->field_0xdec += kFireWindow;
+            zm::dev("shade: Fire Arrow window {} frames left (TP's 90 + {})", kn->field_0xdec, kFireWindow);
+        }
         if (!ev) s_mode = kn->mActionMode;
         s_event = ev;
     }
@@ -451,6 +464,33 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
                 int(kn->mActionMode), int(kn->field_0xe2c), kn->mFlowNodeNo,
                 dComIfGp_event_runCheck() ? dComIfGp_getEventManager().getRunEventName() : "");
     }
+}
+
+// TP's lesson-end item box (box 9, "You learned the Nth hidden skill...") shows the hidden-skill scroll
+// (dMsgScrnItem_c::isOugiID, its icon read once in its constructor). For a WW item lesson it shows the WW item's
+// own icon: the box takes the ring item's TP number, whose icon the ring's dMeter2Info_readItemTexture hook gives
+// (ww/tp_ring.cpp). The constructor asks twice: first "out of range and not a skill?" (true keeps our number),
+// then "skill?" for the icon (false: the item's).
+bool on_msg_item_is_ougi_impl(dMsgScrnItem_c* m) {
+    static const struct { u16 msg; int item; } kBoxes[] = {
+        {6125, kRingDekuLeaf}, {6207, kRingSkullHammer}, {6263, kRingFireArrow}, {6236, kRingIceArrow}, {6293, kRingLightArrow},
+    };
+    const u32 id = dMsgObject_getMessageID();
+    if (ww_lessons()) {
+        for (const auto& b : kBoxes) {
+            if (b.msg != id) continue;
+            const int no = kTpRingItem0 + b.item;
+            if (m->mItemIndex == no) return false;
+            m->mItemIndex = no;
+            zm::dev("shade: box 9 ({}) shows the WW item's icon ({:#x})", id, no);
+            return true;
+        }
+    }
+    return MsgItemIsOugi::g_orig(m);
+}
+void on_msg_item_is_ougi(ModContext*, void* args, void* retval, void*) {
+    const bool r = on_msg_item_is_ougi_impl(mods::arg<dMsgScrnItem_c*>(args, 0));
+    if (retval) *static_cast<bool*>(retval) = r;
 }
 
 // Lab ZM_DEV_KNMODE=mode: the lesson Shade (not a divide) starts in that TP action mode instead of his encounter
@@ -563,7 +603,8 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
         case 2: press(PAD_BUTTON_A, 0, s_c % 25); break;
         case 3: press(PAD_BUTTON_A, 0, s_c % 12); break;  // (stunned: the Ending Blow)
         case 5: case 7: case 9: { const int c = s_c % (m == 7 ? 25 : 40); press(btn(kRingDekuLeaf), 0, c); press(btn(kRingDekuLeaf), 12, c); break; }
-        case 6: case 11: { const int c = s_c % 30; press(PAD_BUTTON_B, 0, c); press(PAD_BUTTON_A, 8, c); break; }
+        case 6: { const int c = s_c % 30; press(PAD_BUTTON_B, 0, c); press(PAD_BUTTON_A, 8, c); break; }
+        case 11: if (s_c % 45 < 30) hold |= btn(kRingFireArrow); break;  // (any blow finishes: another arrow)
         case 8: { const int c = s_c % 50; press(btn(kRingSkullHammer), 0, c); press(btn(kRingSkullHammer), 15, c); break; }
         case 10: case 12: case 13: {
             const int item = m == 10 ? kRingFireArrow : m == 12 ? kRingIceArrow : kRingLightArrow;
@@ -606,6 +647,7 @@ ModResult install_shade_lesson_hooks(ModError*) {
     struct H { const char* name; ModResult r; };
     const H hooks[] = {
         {"daNpc_Kn_c::ECut_secondEncount", mods::hook::replace<KnSecondEncount>(on_second_encount_replace)},
+        {"dMsgScrnItem_c::isOugiID", mods::hook::replace<MsgItemIsOugi>(on_msg_item_is_ougi)},
         {"dMsgObject_c::setMessageIndex", mods::hook::add_post<MsgSetIndex>(on_msg_set_index)},
         {"daNpc_Kn_c::Execute (pre)", mods::hook::add_pre<KnExecute>(on_kn_execute_pre)},
         {"daNpc_Kn_c::Execute", mods::hook::add_post<KnExecute>(on_kn_execute_post)},
