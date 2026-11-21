@@ -15,6 +15,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_cc_d.h"
 #include "d/d_meter2.h"
+#include "m_Do/m_Do_controller_pad.h"
 #include "f_op/f_op_actor_mng.h"
 #include "ww/zm_magic.hpp"
 #include "ww/zm_ww_ring.hpp"
@@ -44,6 +45,7 @@ ZM_KN_TEST(teach07_superTurnAttackWait)
 ZM_KN_TEST(teach07_superTurnAttackWaitDivide)
 #undef ZM_KN_TEST
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int), KnSecondEncount);
+DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);  // lab: ZM_DEV_SHADEBOT
 
 namespace zm {
 bool link_tp_mode();
@@ -141,8 +143,8 @@ void on_msg_set_index(ModContext*, void* args, void*, void*) {
     static const bool s_dump = env_on("ZM_DEV_MSGDUMP");
     if (s_dump) dump_group(mo);
     if (s_dump || env_on("ZM_DEV_SHADETRACE"))
-        zm::dev("msg shown: id {} (asked {}) group {}", mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
-                int(dMsgObject_getGroupID()));
+        zm::dev("msg shown: id {} (asked {}) group {} (sword {:#x} shield {:#x})", mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
+                int(dMsgObject_getGroupID()), int(dComIfGs_getSelectEquipSword()), int(dComIfGs_getSelectEquipShield()));
     gift_on_message(mo->getMessageIDLocal());
 }
 
@@ -332,6 +334,7 @@ bool arrow_lesson(int type) { return type >= 3; }  // (lessons 4-7 test or revie
 
 int g_giftShow = -1;  // the item he holds up (shade_gift_show), until the next line shows
 int g_lessonType = -1;  // the lesson Shade's TP type (not a divide)
+daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
 
 void give(const Gift& g) {
     const bool had = owned(g.item);
@@ -384,7 +387,19 @@ void test_start(daNpc_Kn_c* kn) {
 // ---- traces: the Shade's lesson state ----
 void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
-    if (kn->mDivideNo == 0 || kn->mDivideNo > 2) g_lessonType = kn->mType;
+    if (kn->mDivideNo == 0 || kn->mDivideNo > 2) {
+        g_lessonType = kn->mType;
+        g_lessonKn = kn;
+        // (trace: the lesson's flag, set by TP's flow at its SKILL_GET)
+        static int s_flagSeen = -1;
+        if (kn->mType >= 1 && kn->mType <= 6) {
+            const bool on = dComIfGs_isEventBit(kLessonFlags[kn->mType - 1].flag);
+            if (int(on) != s_flagSeen) {
+                s_flagSeen = on;
+                zm::dev("shade: lesson {} flag {:#x} {}", kn->mType + 1, kLessonFlags[kn->mType - 1].flag, on ? "SET" : "not set");
+            }
+        }
+    }
     if (ww_lessons() && (kn->mDivideNo == 0 || kn->mDivideNo > 2)) {
         static int s_mode = -1;
         static bool s_event = false;
@@ -409,10 +424,25 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
 // (shown at once, the golden wolf gone): straight to a test (5 shield bash, 7 ball, 8 back slice, 9 helm splitter,
 // 12 mortal draw, 13 jump strike, 19 great spin)
 HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
+    // lab ZM_DEV_SHADEGEAR=1: TP's sword and shield worn from the start (his encounter event checks the shield before
+    // the lab's ZM_DEV_EQUIP, which waits for WW Link to run)
+    static bool s_gear = env_on("ZM_DEV_SHADEGEAR");
+    if (s_gear) {
+        s_gear = false;
+        dComIfGs_setSelectEquipSword(dItemNo_SWORD_e);
+        dComIfGs_setSelectEquipShield(dItemNo_SHIELD_e);
+        dComIfGs_onItemFirstBit(dItemNo_SWORD_e);  // (his flow asks whether he owns a shield)
+        dComIfGs_onItemFirstBit(dItemNo_SHIELD_e);
+        // (lesson 2 reviews the Ending Blow: WW Link's needs lesson 1's flag, F_0339 - one bit)
+        if (env_on("ZM_DEV_SHADEGEAR") && std::atoi(std::getenv("ZM_DEV_SHADEGEAR")) == 2) dComIfGs_onEventBit(dSv_event_flag_c::F_0339);
+        zm::dev("lab: TP sword and shield worn before the Shade's encounter");
+    }
     static const char* s_mode = std::getenv("ZM_DEV_KNMODE");
     if (s_mode == nullptr) return HOOK_CONTINUE;
     daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
-    if (kn->mActionMode == 4 && (kn->mDivideNo == 0 || kn->mDivideNo > 2)) {
+    static void* s_done = nullptr;
+    if (s_done != kn && kn->mActionMode == 4 && (kn->mDivideNo == 0 || kn->mDivideNo > 2)) {
+        s_done = kn;
         fopAc_ac_c* wolf = (fopAc_ac_c*)fpcM_SearchByID(kn->parentActorID);
         if (wolf != nullptr && fopAcM_GetName(wolf) == fpcNm_NPC_GWOLF_e) fopAcM_delete(wolf);
         kn->parentActorID = fpcM_ERROR_PROCESS_ID_e;
@@ -466,6 +496,56 @@ void gift_on_message(u32 id) {
     }
 }
 
+// Lab ZM_DEV_SHADEBOT=1: a pad that plays the lesson as a player would (written into TP's pad 1 right after its
+// read, like the pad feeder): L held; in his events A every 20 frames; in each test step the WW item the step wants,
+// on the button it is on (leaf: press out + swing; hammer: out + smash; bow: hold to draw, let go to shoot;
+// Hurricane: B held 2.7 s); his stagger: B, A (jump attack). =2: the WRONG answer - sword only (B / A) in every step.
+void on_shade_pad_read(ModContext*, void*, void*, void*) {
+    static const int s_bot = [] { const char* v = std::getenv("ZM_DEV_SHADEBOT"); return v ? std::atoi(v) : 0; }();
+    if (s_bot == 0 || !ww_lessons() || g_lessonKn == nullptr) return;
+    static int s_mode = -1, s_c = 0, s_n = 0;
+    static u32 s_prev = 0;
+    u32 hold = PAD_TRIGGER_L;
+    const int m = g_lessonKn->mActionMode;
+    if (m != s_mode) { s_mode = m; s_c = 0; }
+    const auto btn = [](int item) -> u32 { const int b = item_button(item); return b == 0 ? PAD_BUTTON_X : PAD_BUTTON_Y; };
+    const auto press = [&](u32 b, int at, int c) { if (c >= at && c < at + 3) hold |= b; };
+    s_n++;
+    if (dComIfGp_event_runCheck()) {
+        hold = (s_n % 20) < 3 ? PAD_BUTTON_A : 0;
+        s_c = 0;
+    } else if (s_bot == 2 && m != 2 && m != 19) {
+        const int c = s_c % 30;
+        press(PAD_BUTTON_B, 0, c);
+        press(PAD_BUTTON_A, 15, c);
+    } else {
+        switch (m) {
+        case 2: press(PAD_BUTTON_A, 0, s_c % 25); break;
+        case 5: case 7: case 9: { const int c = s_c % (m == 7 ? 25 : 40); press(btn(kRingDekuLeaf), 0, c); press(btn(kRingDekuLeaf), 12, c); break; }
+        case 6: case 11: { const int c = s_c % 30; press(PAD_BUTTON_B, 0, c); press(PAD_BUTTON_A, 8, c); break; }
+        case 8: { const int c = s_c % 50; press(btn(kRingSkullHammer), 0, c); press(btn(kRingSkullHammer), 15, c); break; }
+        case 10: case 12: case 13: {
+            const int item = m == 10 ? kRingFireArrow : m == 12 ? kRingIceArrow : kRingLightArrow;
+            if (s_c % 60 < 40) hold |= btn(item);
+            break;
+        }
+        case 19: if (s_c % 100 < 80) hold |= PAD_BUTTON_B; break;
+        default: break;
+        }
+    }
+    s_c++;
+    interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
+    p.mButtonFlags = hold;
+    p.mPressedButtonFlags = hold & ~s_prev;
+    p.mAnalogA = (hold & PAD_BUTTON_A) ? 1.0f : 0.0f;
+    p.mAnalogB = (hold & PAD_BUTTON_B) ? 1.0f : 0.0f;
+    const bool l = (hold & PAD_TRIGGER_L) != 0;
+    p.mTriggerLeft = l ? 1.0f : 0.0f;
+    p.mHoldLockL = l;
+    p.mTrigLockL = l && !(s_prev & PAD_TRIGGER_L);
+    s_prev = hold;
+}
+
 }  // namespace
 
 bool shade_ww_lessons() { return ww_lessons(); }
@@ -507,6 +587,8 @@ ModResult install_shade_lesson_hooks(ModError*) {
     for (const H& h : hooks) {
         if (h.r != MOD_OK) zm::dev("shade: could not hook {}", h.name);
     }
+    if (env_on("ZM_DEV_SHADEBOT") && mods::hook::add_post<ShadePadRead>(on_shade_pad_read) != MOD_OK)
+        zm::dev("shade: could not hook mDoCPd_c::read (lab bot)");
     return MOD_OK;
 }
 

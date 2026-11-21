@@ -1,7 +1,7 @@
 // LAB ONLY (CS_SHADE cutscene previews): the Hero's Shade (daNpc_Kn_c, F_SP200 room 0 layer 7; one Kn per
 // lesson, param 1..7 = TP type 0..6, d_a_npc_kn.cpp getType / isDelete event bits 0x153..0x158).
 //   ZM_DEV_KNTYPE=N  only lesson N's Shade (TP type 0-6) stays, whatever the save's event bits
-//   ZM_DEV_KNEVT=N   that Shade orders nothing for 3 s (Link free: the lab equips him), then his event N (l_evtList index:
+//   ZM_DEV_KNEVT=N   that Shade orders nothing for ~7 s (Link free: the lab equips him), then his event N (l_evtList index:
 //                    7 FIRST_SKILL_GET, 11 SECOND_, 14 THIRD_, 16 FOURTH_, 19 FIFTH_, 21 SIXTH_, 24 SEVENTH_SKILL_GET)
 // Nothing is installed without one of the two.
 #include "mod.hpp"
@@ -33,8 +33,8 @@ void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
 void on_kn_evt_order(ModContext*, void* args, void*, void*) {
     daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
     static const int s_evt = env_int("ZM_DEV_KNEVT");
-    static int s_calls = 0;  // his first 90 orders dropped: Link free first (the lab gives him sword and shield then)
-    if (s_evt > 0 && s_calls < 90) {
+    static int s_calls = 0;  // his first 200 orders dropped: Link free first (the lab gives him sword and shield then)
+    if (s_evt > 0 && s_calls < 200) {
         s_calls++;
         return;
     }
