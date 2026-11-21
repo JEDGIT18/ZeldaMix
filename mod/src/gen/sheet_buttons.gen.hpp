@@ -22,7 +22,7 @@ inline constexpr ButtonsRow kButtons_put_away{"put_away", dActStts_PUT_AWAY_e, B
 inline constexpr ButtonsRow kButtons_drop{"drop", dActStts_DROP_e, BUTTON_STATUS_DROP_DOWN, "planned"};
 inline constexpr ButtonsRow kButtons_check{"check", dActStts_CHECK_e, BUTTON_STATUS_CHECK, "planned"};
 inline constexpr ButtonsRow kButtons_open{"open", dActStts_OPEN_e, BUTTON_STATUS_OPEN, "planned"};
-inline constexpr ButtonsRow kButtons_roll{"roll", dActStts_ATTACK_e, BUTTON_STATUS_ROLL, "built"};
+inline constexpr ButtonsRow kButtons_roll{"roll", dActStts_ATTACK_e, BUTTON_STATUS_UNK_121, "built"};
 inline constexpr ButtonsRow kButtons_jump_attack{"jump_attack", dActStts_UNK43, BUTTON_STATUS_STRIKE, "built"};
 inline constexpr ButtonsRow kButtons_throw{"throw", dActStts_THROW_e, BUTTON_STATUS_THROW, "planned"};
 inline constexpr ButtonsRow kButtons_crouch{"crouch", dActStts_CROUCH_e, BUTTON_STATUS_CROUCH, "planned"};

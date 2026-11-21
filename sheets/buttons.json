@@ -14,7 +14,7 @@
     {"id": "drop", "ww_value_enum": "dActStts_DROP_e", "tp_status_enum": "BUTTON_STATUS_DROP_DOWN", "status": "planned"},
     {"id": "check", "ww_value_enum": "dActStts_CHECK_e", "tp_status_enum": "BUTTON_STATUS_CHECK", "status": "planned"},
     {"id": "open", "ww_value_enum": "dActStts_OPEN_e", "tp_status_enum": "BUTTON_STATUS_OPEN", "status": "planned"},
-    {"id": "roll", "ww_value_enum": "dActStts_ATTACK_e", "tp_status_enum": "BUTTON_STATUS_ROLL", "status": "built"},
+    {"id": "roll", "ww_value_enum": "dActStts_ATTACK_e", "tp_status_enum": "BUTTON_STATUS_UNK_121", "status": "built"},
     {"id": "jump_attack", "ww_value_enum": "dActStts_UNK43", "tp_status_enum": "BUTTON_STATUS_STRIKE", "status": "built"},
     {"id": "throw", "ww_value_enum": "dActStts_THROW_e", "tp_status_enum": "BUTTON_STATUS_THROW", "status": "planned"},
     {"id": "crouch", "ww_value_enum": "dActStts_CROUCH_e", "tp_status_enum": "BUTTON_STATUS_CROUCH", "status": "planned"},
