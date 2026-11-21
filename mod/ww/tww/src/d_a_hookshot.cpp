@@ -42,6 +42,7 @@ static BOOL daHookshot_Draw(daHookshot_c* i_this) {
     return i_this->draw();
 }
 
+void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
 /* 800F1344-800F13E8       .text daHookshot_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daHookshot_rockLineCallback(fopAc_ac_c* hookshot_actor, dCcD_GObjInf* objInf, fopAc_ac_c* collided_actor, dCcD_GObjInf*) {
     daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link
@@ -168,6 +169,7 @@ BOOL daHookshot_c::procShot() {
                 current.pos = *mSightCps.GetAtHitPosP();
                 mCarryOffset = current.pos - hit_ac->current.pos;
                 m2A4 = hit_ac->shape_angle.y;
+                zm_hook_actor_hit(this, hit_ac); // [zeldamix] TP: the actor is hook-carried, its hook point kept in its frame
                 mHookAngle.x = shape_angle.x;
                 mHookAngle.y = shape_angle.y;
                 mHookAngle.z = 0;
@@ -266,6 +268,11 @@ BOOL daHookshot_c::procPlayerPull() {
             m2A4 = carry_actor->shape_angle.y;
         }
         current.pos = carry_actor->current.pos + mCarryOffset;
+        if (!zm_hook_actor_follow(this, carry_actor)) { // [zeldamix] TP: the flight follows its hook point, ends if it lets go
+            mCurrProcFunc = &daHookshot_c::procReturn;
+            mCarryActorID = fpcM_ERROR_PROCESS_ID_e;
+            return TRUE;
+        }
     } else {
         if (fopAcM_GetParam(this) == Mode_Return || !dComIfG_Bgsp()->ChkPolySafe(mLinChk)) {
             mCurrProcFunc = &daHookshot_c::procReturn;
@@ -294,6 +301,7 @@ BOOL daHookshot_c::procPlayerPull() {
     }
     
     if (mChainCnt <= 0) {
+        zm_hook_actor_arrive(this); // [zeldamix] (ww_hookactor.inc: TP's hang on the actor)
         if (carry_actor && carry_actor == dComIfGp_getShipActor()) {
             mShipRideFlg = true;
         }

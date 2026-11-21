@@ -11,6 +11,10 @@ fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz);  //
 bool zm_switch_hang_let_go(bool onGround);  // below
 fopAc_ac_c* zm_switch_hang_at(const cXyz& p);  // below
 bool zm_monkey_bars_at(const cXyz& p, f32* roofY);  // below
+int zm_hook_actor_arrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
+bool zm_hook_actor_roof_frame(daPy_lk_c* b);
+bool zm_hook_actor_roof_no_aim();
+bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
 
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -22,6 +26,8 @@ bool s_hangAim = false;  // aiming from the hang (first person)
 BOOL daPy_lk_c::procZmHookshotWall_init() {
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
     if (mEquipItem != dItemNo_HOOKSHOT_e || hs == NULL) return FALSE;
+    // a TP actor it holds (Peahat, Argorok, pull switch): TP's actor rules (ww_hookactor.inc)
+    if (const int r = zm_hook_actor_arrival(this); r != 0) return r > 0;
     // pulled to a TP hang bar: grab it (user: straight away, not the wall hang) - the one his hookshot
     // is stuck in (its sphere), else one whose handle it stuck to (the handle's own collision), else
     // one within reach
@@ -390,6 +396,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
 
 BOOL daPy_lk_c::procZmHookshotRoof() {
     if (!checkItemModeActorPointer()) return TRUE;
+    if (zm_hook_actor_roof_frame(this)) return TRUE;  // on a TP actor: its hook point, TP's leave rules
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
     if (!s_roofCaught && mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {  // ROPECATCH played out (WW: rate drops to 0)
         s_roofCaught = true;
@@ -436,9 +443,10 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
         return procHookshotFly_init();
     }
     if (hs->checkWait()) {
-        if (!s_hangAim) dComIfGp_setDoStatus(dActStts_LET_GO_e);
-        if (!s_hangAim && doTrigger()) return zm_roof_let_go(this, hs);
-        if (!s_hangAim && s_roofCaught && mStickDistance > 0.05f) {  // TP's hookshotRoofTurn
+        const bool noLetGo = zm_hook_actor_roof_no_let_go(this);  // TP: on Argorok with the boots on
+        if (!s_hangAim && !noLetGo) dComIfGp_setDoStatus(dActStts_LET_GO_e);
+        if (!s_hangAim && !noLetGo && doTrigger()) return zm_roof_let_go(this, hs);
+        if (!s_hangAim && s_roofCaught && mStickDistance > 0.05f && !zm_hook_actor_roof_no_aim()) {  // TP's hookshotRoofTurn
             const int dir = getDirectionFromAngle(m34DC);
             if (dir == DIR_LEFT) {
                 shape_angle.y += s16(kRoofTurn * mStickDistance * mStickDistance);
@@ -467,7 +475,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                 }
             }
         }
-        if (itemButton() && mEquipItem == getReadyItem()) {  // aim, as procHookshotSubject
+        if (itemButton() && mEquipItem == getReadyItem() && !zm_hook_actor_roof_no_aim()) {  // aim, as procHookshotSubject (TP: not on Argorok)
             if (!s_hangAim) {
                 s_hangAim = true;
                 setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
