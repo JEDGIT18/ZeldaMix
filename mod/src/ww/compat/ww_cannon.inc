@@ -106,10 +106,24 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
 
 // Each frame (his own and TP's events): TP lets go once its Clawshot is no longer pulling or holding
 // him; in a TP event TP Link isn't flying any more (the Sky Cannon's LINK_IN waits for it to let go)
+// The Sky Cannon (Obj_SCannon) fires its event (SKY_CANNON_FIRE_FIRST) the moment the hookshot sticks in its
+// barrel; TP Link isn't one of its staff and flies on in his Clawshot fly; the LINK_IN cut waits for the hook
+// carry to end - TP cancels it as Link leaves PROC_HOOKSHOT_FLY (d_a_alink.cpp:15084), i.e. when he arrives
+// inside - then hides him there. WW Link (DECISIONS D8: seen flying in like TP Link): his own fly keeps running
+// through that event (ww_body_own_event, not the event hand-off), and the carry ends when his fly does.
+bool zm_cannon_hook_fly(daPy_lk_c* b) {
+    if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e || b == nullptr || b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) return false;
+    fopAc_ac_c* a = ::fopAcM_SearchByID(s_hookBgCarry);
+    return a != nullptr && fopAcM_GetName(a) == ::fpcNm_Obj_SCannon_e;
+}
+
 void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
     if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e) return;
     bool keep = false;
-    if (!puppet && b != nullptr) {
+    fopAc_ac_c* carried = ::fopAcM_SearchByID(s_hookBgCarry);
+    if (carried != nullptr && fopAcM_GetName(carried) == ::fpcNm_Obj_SCannon_e) {
+        keep = !puppet && b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e;  // (TP: until his fly ends)
+    } else if (!puppet && b != nullptr) {
         daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
         keep = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
                b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e || (hs != nullptr && hs->checkPull());
