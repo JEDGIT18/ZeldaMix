@@ -255,13 +255,14 @@ int on_bullet_col_chk(daObjKnBullet_c* b) {
 
 // ---- gifts: the Shade's "My Nth skill is... X!" line gives the item ----
 struct Gift {
-    u16 msg;   // the line (group 6) that names the new skill
-    int type;  // the Shade (TP type)
-    int item;  // WwRingItem, or -1 = Hurricane Spin
+    u16 msg;     // the line (group 6) that names the new skill: the item is his from here (on its button)
+    u16 banner;  // the title card after it (his event camera shows Link there): WW holdup + item-get fanfare
+    int type;    // the Shade (TP type)
+    int item;    // WwRingItem, or -1 = Hurricane Spin
 };
 const Gift kGifts[] = {
-    {6165, 1, kRingDekuLeaf}, {6194, 2, kRingSkullHammer}, {6250, 3, kRingFireArrow},
-    {6221, 4, kRingIceArrow}, {6280, 5, kRingLightArrow},  {6311, 6, -1},
+    {6165, 6126, 1, kRingDekuLeaf}, {6194, 6195, 2, kRingSkullHammer}, {6250, 6251, 3, kRingFireArrow},
+    {6221, 6222, 4, kRingIceArrow}, {6280, 6281, 5, kRingLightArrow},  {6311, 6312, 6, -1},
 };
 // The item each lesson flag stands for (catch-up): F_0338 lesson 2 ... F_0344 lesson 7
 struct LessonFlag {
@@ -338,10 +339,6 @@ daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
 
 void give(const Gift& g) {
     const bool had = owned(g.item);
-    if (g.item >= 0) {
-        g_giftShow = g.item;
-        ww_bgm_start(0x80000002);  // WW's item-get fanfare (JA_BGM_ITEM_GET)
-    }
     grant(g.item);
     const int b = put_on_button(g.item);
     refill(arrow_lesson(g.type));
@@ -390,6 +387,42 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     if (kn->mDivideNo == 0 || kn->mDivideNo > 2) {
         g_lessonType = kn->mType;
         g_lessonKn = kn;
+        // His lesson events open with him turning to face the player (ECut_*Explain / *SkillGet prm 0: step()
+        // until his facing matches). WW Link's blows land from closer than TP Link's (a jump attack ends ~90 from
+        // him, inside the reach his turn pushes the player with): the player was pushed round him as he turned
+        // and the event waited 45 s. In WW mode the player starts his events at least 150 from him (TP Link's
+        // sword reach), along the same line.
+        daAlink_c* pl = daAlink_getAlinkActorClass();
+        if (ww_lessons() && pl != nullptr && dComIfGp_event_runCheck()) {
+            static int s_evId = -2;
+            const int ev = dComIfGp_getEventManager().getRunEventName() != nullptr ? int(kn->mEvtId) : -1;
+            const char* name = dComIfGp_getEventManager().getRunEventName();
+            const bool lessonEv = name != nullptr && (std::strstr(name, "_EXPLAIN") != nullptr || std::strstr(name, "SKILL_GET") != nullptr);
+            if (lessonEv && s_evId != ev) {
+                s_evId = ev;
+                cXyz d = pl->current.pos - kn->current.pos;
+                d.y = 0.0f;
+                const f32 dist = d.absXZ();
+                if (dist < 150.0f) {
+                    if (dist < 1.0f) d.set(cM_ssin(kn->current.angle.y), 0.0f, cM_scos(kn->current.angle.y));
+                    d.normalize();
+                    cXyz to = kn->current.pos + d * 150.0f;
+                    to.y = pl->current.pos.y;
+                    pl->current.pos = pl->old.pos = to;
+                    zm::dev("shade: event {} starts with the player {:.0f} from him: moved out to 150", name, dist);
+                }
+            }
+            if (!lessonEv) s_evId = -2;
+        }
+        // (lab trace: in his events, every second: his facing vs the player's direction, the distance)
+        static int s_tr = 0;
+        static const bool s_trace = env_on("ZM_DEV_SHADETRACE");
+        daAlink_c* tl = daAlink_getAlinkActorClass();
+        if (s_trace && dComIfGp_event_runCheck() && tl != nullptr && (++s_tr % 30) == 0) {
+            zm::dev("shade turn: his {:#06x} to player {:#06x} dist {:.0f} player ({:.0f},{:.0f}) spd {:.1f} motion {} step {}",
+                    u16(kn->mCurAngle.y), u16(fopAcM_searchPlayerAngleY(kn)), kn->current.pos.absXZ(tl->current.pos),
+                    tl->current.pos.x, tl->current.pos.z, tl->speedF, kn->mMotionSeqMngr.getNo(), kn->mMotionSeqMngr.getStepNo());
+        }
         // (trace: the lesson's flag, set by TP's flow at its SKILL_GET)
         static int s_flagSeen = -1;
         if (kn->mType >= 1 && kn->mType <= 6) {
@@ -493,6 +526,13 @@ void gift_on_message(u32 id) {
     g_giftShow = -1;
     for (const Gift& g : kGifts) {
         if (g.msg == id) give(g);
+        // (at "The X! ..." his event camera holds a close-up of the Shade - an item held up there filled the
+        // screen; the title card's shot shows Link: the holdup and fanfare go there)
+        if (g.banner == id && g.item >= 0 && owned(g.item)) {
+            g_giftShow = g.item;
+            ww_bgm_start(0x80000002);  // WW's item-get fanfare (JA_BGM_ITEM_GET)
+            zm::dev("shade: gift held up at the title card {} (WW item-get fanfare)", id);
+        }
     }
 }
 
@@ -521,6 +561,7 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
     } else {
         switch (m) {
         case 2: press(PAD_BUTTON_A, 0, s_c % 25); break;
+        case 3: press(PAD_BUTTON_A, 0, s_c % 12); break;  // (stunned: the Ending Blow)
         case 5: case 7: case 9: { const int c = s_c % (m == 7 ? 25 : 40); press(btn(kRingDekuLeaf), 0, c); press(btn(kRingDekuLeaf), 12, c); break; }
         case 6: case 11: { const int c = s_c % 30; press(PAD_BUTTON_B, 0, c); press(PAD_BUTTON_A, 8, c); break; }
         case 8: { const int c = s_c % 50; press(btn(kRingSkullHammer), 0, c); press(btn(kRingSkullHammer), 15, c); break; }

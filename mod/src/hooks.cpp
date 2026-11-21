@@ -474,8 +474,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         if (tp_reason_draws_ww(link, why)) {
             g_wwPuppet = ww_body_puppet(link);
             // on TP's Epona his WW effects run (his spin trail, his charge effect: ww_horse.inc) - WW's particles
-            // are calculated after his own frames only, which TP's riding replaces
-            if (g_wwPuppet && why && std::strcmp(why, "horse") == 0) ww_particles_calc();
+            // are calculated after his own frames only, which TP's riding replaces; the same in TP's events (a
+            // WW hit spark from the blow that started one stayed frozen on screen through the whole event)
+            if (g_wwPuppet) ww_particles_calc();
         }
         static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
         if (link->mProcID != s_tpProc) {

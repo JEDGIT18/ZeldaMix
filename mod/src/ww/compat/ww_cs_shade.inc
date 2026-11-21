@@ -140,7 +140,11 @@ void zm_shade_demo_end(daPy_lk_c* b) {
 
 bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     const int item = ::zm::shade_lesson_item();  // (-1: lesson 7 / not WW lessons)
-    if (item < 0 || !skill_demo_proc(tpProc)) {
+    // (TP's skill procs can be shorter than his show: it plays to its end over TP's next one, the flourish)
+    const bool done = s_demoItem == ::zm::kRingDekuLeaf ? (s_demoStep >= 1 && s_demoT > 45)
+                      : s_demoItem == ::zm::kRingSkullHammer ? s_demoStep >= 3
+                                                            : s_demoT >= 55;
+    if (item < 0 || (!skill_demo_proc(tpProc) && (s_demoItem < 0 || done))) {
         zm_shade_demo_end(b);
         return false;
     }
