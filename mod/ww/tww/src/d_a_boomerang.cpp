@@ -773,7 +773,7 @@ static dCcD_SrcCps l_at_cps_src = {
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
         /* SrcObjCo  SPrm    */ 0,
-        /* SrcGObjAt Se      */ dCcG_SE_WOOD,
+        /* SrcGObjAt Se      */ ::dCcD_SE_WOOD, // [zeldamix] TP's boomerang hit sound (WW 4 = TP wolf bite)
         /* SrcGObjAt HitMark */ dCcG_AtHitMark_Unk1_e,
         /* SrcGObjAt Spl     */ dCcG_At_Spl_UNK0,
         /* SrcGObjAt Mtrl    */ 0,

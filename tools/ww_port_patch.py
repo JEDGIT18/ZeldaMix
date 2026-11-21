@@ -1142,6 +1142,10 @@ RULES = [
     (r"^(        )dStage_RoomCheck\(&mAcch\.m_gnd\);(\r?)$",
      r"\1if (!zm_puppet_on(this)) dStage_RoomCheck(&mAcch.m_gnd); // [zeldamix] TP's events: TP's room check (TP skips it in its twilight gate pull)\2",
      "puppet: TP's room check"),
+    # Boomerang hit sound: WW's dCcG_SE_WOOD is 4, which TP reads as dCcD_SE_WOLF_BITE (the wolf's bite
+    # sound on every boomerang hit); TP's own boomerang uses dCcD_SE_WOOD (5, d_a_boomerang.cpp:1443).
+    (r"/\* SrcGObjAt Se      \*/ dCcG_SE_WOOD,",
+     "/* SrcGObjAt Se      */ ::dCcD_SE_WOOD, // [zeldamix] TP's boomerang hit sound (WW 4 = TP wolf bite)", "boomerang hit sound"),
 ]
 
 

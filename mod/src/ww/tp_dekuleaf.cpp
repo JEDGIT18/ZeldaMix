@@ -374,10 +374,12 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
     cCcD_Stts* atStts = mods::arg<cCcD_Stts*>(args, 7);
     cCcD_Stts* tgStts = mods::arg<cCcD_Stts*>(args, 8);
     fopAc_ac_c* atAc = atStts != nullptr ? atStts->GetAc() : nullptr;
-    if (!setTg || at == nullptr || atAc == nullptr || atAc != daAlink_getAlinkActorClass()) return HOOK_CONTINUE;
+    if (!setTg || at == nullptr || atAc == nullptr) return HOOK_CONTINUE;
+    // (Link's own colliders, and his thrown boomerang's: its colliders belong to TP's boomerang process)
+    if (atAc != daAlink_getAlinkActorClass() && fopAcM_GetName(atAc) != fpcNm_BOOMERANG_e) return HOOK_CONTINUE;
     fopAc_ac_c* tgAc = tgStts != nullptr ? tgStts->GetAc() : nullptr;
     const u8 se = at->GetAtSe();
-    ::zm::dev("his hit: type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}", at->GetAtType(), int(at->GetAtAtp()),
+    ::zm::dev("his hit ({}): type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}", atAc == daAlink_getAlinkActorClass() ? "Link" : "boomerang", at->GetAtType(), int(at->GetAtAtp()),
               int(se), u32(dCcD_GObjInf::getHitSeID(se, 0)), int(at->GetAtMtrl()), tgAc ? int(fopAcM_GetName(tgAc)) : -1);
     return HOOK_CONTINUE;
 }

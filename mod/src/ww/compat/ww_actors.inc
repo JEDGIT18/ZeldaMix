@@ -192,9 +192,10 @@ void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
     s_lastMode = mode;
     if (thrown) {
         daPy_lk_c* p = daPy_getPlayerLinkActorClass();
-        ::zm::dev("boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {}",
+        ::zm::dev("boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {} | hit sound type {} (TP sound {:#x})",
             b->current.pos.x, b->current.pos.y, b->current.pos.z, b->mTargetPos.x, b->mTargetPos.y, b->mTargetPos.z,
-            int(b->mLockCnt), u16(p->shape_angle.y), int(p->mBodyAngle.x), int(p->mBodyAngle.y));
+            int(b->mLockCnt), u16(p->shape_angle.y), int(p->mBodyAngle.x), int(p->mBodyAngle.y), int(b->mCps.GetAtSe()),
+            u32(::dCcD_GObjInf::getHitSeID(b->mCps.GetAtSe(), 0)));
     }
 }
 }  // namespace
