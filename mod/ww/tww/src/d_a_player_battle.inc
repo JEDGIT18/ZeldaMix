@@ -49,6 +49,7 @@ void daPy_lk_c::setSpecialBattle(BOOL param_0) {
         ::ww::ww_enemy_bt_MaxDis(enemy) > fopAcM_searchActorDistanceXZ(this, enemy))
     {
         dComIfGp_setDoStatus(dActStts_PARRY_e);
+        zm_parry_prompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)
     }
 }
 
@@ -57,6 +58,7 @@ BOOL daPy_lk_c::changeSpecialBattle() {
     if (mpAttnActorLockOn != NULL && (dComIfGp_getDoStatus() == dActStts_PARRY_e || (m34C5 == 5))) {
         fopEn_enemy_c* enemy = (fopEn_enemy_c*)mpAttnActorLockOn;
         if (m34C5 == 5 || (spBattleTrigger() && ::ww::ww_enemy_bt_StartFrame(enemy) <= ::ww::ww_enemy_bt_NowFrame(enemy))) {
+            zm_parry_start(this, enemy); // [zeldamix] trace (ww_parry.inc)
             if (::ww::ww_enemy_bt_AttackType(enemy) == 1) {
                 return procBtJump_init(enemy);
             }

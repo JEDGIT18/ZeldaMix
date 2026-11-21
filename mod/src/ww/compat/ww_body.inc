@@ -838,6 +838,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
     ww::ww_lab_cannon(alink);  // ZM_DEV_CANNON (ww_cannon.inc)
     ww::ww_lab_whistle(alink);  // ZM_DEV_WHISTLE (ww_whistle.inc)
+    ww::zm_parry_lab(alink, g_body);  // ZM_DEV_PARRYFOE / PARRYTRACE / PARRYLABELS (ww_parry.inc)
     if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
         static int s_f = 0;
         static const u8 kCycle[] = {u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e), u8(::dItemNo_WEAR_CASUAL_e)};

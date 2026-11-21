@@ -163,3 +163,4 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_linkswitch.inc"  // Switch Link: the runtime WW <-> TP Link swap
 #include "ww/compat/ww_dekuleaf.inc"  // Deku Leaf lab (LEAFDROP tuning line)
 #include "ww/compat/ww_wood.inc"  // TP's Wooden Sword as WWHD's Boko Stick (TP rules, WW look)
+#include "ww/compat/ww_parry.inc"  // WW's parry against TP's enemies (WW moves, TP windows / cut types)

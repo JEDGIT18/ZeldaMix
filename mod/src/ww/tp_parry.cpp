@@ -1,0 +1,233 @@
+// WW's parry against TP's enemies (main's picks 2026-11-21): the window each TP enemy offers, from TP's own
+// attack code.
+//
+// WW (tww): an enemy publishes, every frame of an attack, a window on its attack animation (fopEn_enemy_c
+// setBtAttackData(start, end, reach, type) + setBtNowFrame) and its size (initBt(height, radius)). WW's
+// Bokoblin (d_a_bk.cpp:2230-2245, HIO d_a_bk.h:190-207): window frames 12-25 against its hit frames 23-25 (and
+// 0-10 against 5-8) - from about 10 frames before the hit to the hit's end -, reach 400, size 162.5 / 125.
+// Darknut (d_a_tn.cpp:1520-1572): horizontal slash = roll, vertical = jump, reach 500, size 220.5 / 125.
+// WW Link (d_a_player_battle.inc setSpecialBattle) shows the chance while locked on, from start - 1.5
+// (HIO mBattle 1.5) to end, within the reach; A then needs start <= now.
+//
+// TP's enemies publish nothing and have no shared "about to hit" signal: each turns its attack collider on for
+// fixed frames of its own attack animation. The table below reads each enemy's attack state and animation
+// frame and opens WW's window with WW's Bokoblin rule: from 10 frames before TP's first hit frame to TP's last.
+// Move by the swing (WW's Darknut rule): overhead / vertical = jump over (1), horizontal / thrust = roll
+// around (2), low tail sweep = hop (3).
+
+#include "mod.hpp"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.hpp"
+
+#include <cmath>
+
+#include "d/actor/d_a_b_tn.h"
+#include "d/actor/d_a_e_dn.h"
+#include "d/actor/d_a_e_mf.h"
+#include "d/actor/d_a_e_oc.h"
+#include "d/actor/d_a_e_rd.h"
+#include "d/actor/d_a_e_sf.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_meter2_info.h"
+#include "d/d_msg_class.h"
+#include "f_op/f_op_actor_mng.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+#include "ww/zm_parry.hpp"
+
+namespace zm {
+namespace {
+
+constexpr f32 kLead = 10.0f;  // frames of warning before TP's first hit frame (WW's Bokoblin: 11)
+constexpr u8 JUMP = 1, ROLL = 2, HOP = 3;
+
+// One attack: TP's hit frames [hitFirst, hitLast] on the attack animation.
+void open(ParryWindow& w, u8 type, f32 hitFirst, f32 hitLast, f32 now, f32 reach, f32 height, f32 bodyR, const char* what) {
+    w.type = type;
+    w.start = hitFirst - kLead;
+    w.end = hitLast + 1.0f;
+    w.now = now;
+    w.maxDis = reach;
+    w.height = height;
+    w.bodyR = bodyR;
+    w.what = what;
+}
+
+// Bokoblin (d_a_e_oc.cpp executeAttack, 1379-1530): E_OC_ACTION_ATTACK; state 1 = attack_b (bck 5), state 2 =
+// attack_c (bck 6); both: attack spheres on frames 14-22 (:1454).
+void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
+    const daE_OC_c* e = static_cast<const daE_OC_c*>(a);
+    if (e->mActionMode != 4 /* E_OC_ACTION_ATTACK (d_a_e_oc.cpp) */ || e->mpMorf == nullptr) return;
+    const f32 f = e->mpMorf->getFrame();
+    if (e->mOcState == 1) open(w, JUMP, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f, "Bokoblin attack_b (overhead club)");
+    else if (e->mOcState == 2) open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f, "Bokoblin attack_c (side swing)");
+}
+
+// Bulblin on foot (d_a_e_rd.cpp e_rd_fight, 1446-1548): ACTION_FIGHT (4); mode 1 holds the wind-up (frames 0-30
+// looped), mode 2 swings from frame 30: hit frames 44-47 (:1485).
+void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
+    const e_rd_class* e = reinterpret_cast<const e_rd_class*>(a);
+    if (e->action != 4 || e->mode != 2 || e->anm_p == nullptr) return;
+    open(w, JUMP, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f, "Bulblin club swing");
+}
+
+// Lizalfos (d_a_e_dn.cpp): ACTION_ATTACK_0 (4, e_dn_attack_0 :1466): sword 22-28 (:1479); ACTION_ATTACK (5,
+// e_dn_attack :1500): sword 13-18 (:1528) then tail 25-30 (:1533); ACTION_TAIL_ATTACK (6, :1581): tail spin
+// 33-41 (:1598).
+void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
+    const e_dn_class* e = reinterpret_cast<const e_dn_class*>(a);
+    if (e->anm_p == nullptr || e->mode != 1) return;
+    const f32 f = e->anm_p->getFrame();
+    if (e->action == 4) open(w, ROLL, 22.0f, 28.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos sword (attack_0)");
+    else if (e->action == 5 && f < 19.0f) open(w, ROLL, 13.0f, 18.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos sword (attack)");
+    else if (e->action == 5) open(w, HOP, 25.0f, 30.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos tail (attack)");
+    else if (e->action == 6) open(w, HOP, 33.0f, 41.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos tail spin");
+}
+
+// Dynalfos (d_a_e_mf.cpp): ACTION_ATTACK (5, e_mf_attack :1369): sword 15-20 (:1396), tail 34-43 (:1401);
+// ACTION_TAIL_ATTACK (6, e_mf_tail_attack :1452): tail 33-41 (:1468). Phase field_0x5b4 1 = playing.
+void dynalfos(const fopAc_ac_c* a, ParryWindow& w) {
+    const e_mf_class* e = reinterpret_cast<const e_mf_class*>(a);
+    if (e->mpModelMorf == nullptr || e->field_0x5b4 != 1) return;
+    const f32 f = e->mpModelMorf->getFrame();
+    if (e->mAction == 5 && f < 21.0f) open(w, ROLL, 15.0f, 20.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos sword");
+    else if (e->mAction == 5) open(w, HOP, 34.0f, 43.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos tail");
+    else if (e->mAction == 6) open(w, HOP, 33.0f, 41.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos tail spin");
+}
+
+// Stalfos (d_a_e_sf.cpp): ACTION_ATTACK_0 (4, e_sf_attack_0 :547): hit 15-22 (:561); ACTION_ATTACK (5,
+// e_sf_attack :591): the animation jumps 10 -> 55, big swing hit 81-86 (:613).
+void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
+    const e_sf_class* e = reinterpret_cast<const e_sf_class*>(a);
+    if (e->mpModelMorf == nullptr || e->mActionPhase != 1) return;
+    const f32 f = e->mpModelMorf->getFrame();
+    if (e->mAction == 4) open(w, ROLL, 15.0f, 22.0f, f, 400.0f, 200.0f, 125.0f, "Stalfos swing (attack_0)");
+    else if (e->mAction == 5) open(w, JUMP, 81.0f, 86.0f, f, 400.0f, 200.0f, 125.0f, "Stalfos big swing (attack)");
+}
+
+// Darknut (d_a_b_tn.cpp): armoured ACT_ATTACKH (executeAttackH :2413): mode 1 atack_a sword on 18-29 (:2470),
+// mode 2 atack_b overhead on 22-30 (:2508, impact + rumble at 26); unarmoured ACT_ATTACKL (executeAttackL :3657):
+// mode 1 / 101 atack_a thrust 7-14 (:3756), mode 2 / 102 atack_b double slash 13-38 (:3810).
+void darknut(const fopAc_ac_c* a, ParryWindow& w) {
+    const daB_TN_c* e = static_cast<const daB_TN_c*>(a);
+    if (e->mpModelMorf2 == nullptr) return;
+    const f32 f = e->mpModelMorf2->getFrame();
+    const int m2 = e->mActionMode2;
+    if (e->mActionMode1 == daB_TN_c::ACT_ATTACKH) {
+        if (m2 == 1) open(w, ROLL, 18.0f, 29.0f, f, 500.0f, 230.0f, 150.0f, "Darknut slash (armoured)");
+        else if (m2 == 2) open(w, JUMP, 22.0f, 30.0f, f, 500.0f, 230.0f, 150.0f, "Darknut overhead (armoured)");
+    } else if (e->mActionMode1 == daB_TN_c::ACT_ATTACKL) {
+        if (m2 == 1 || m2 == 101) open(w, ROLL, 7.0f, 14.0f, f, 500.0f, 230.0f, 150.0f, "Darknut thrust");
+        else if (m2 == 2 || m2 == 102) open(w, ROLL, 13.0f, 38.0f, f, 500.0f, 230.0f, 150.0f, "Darknut double slash");
+    }
+}
+
+ParryWindow s_win;
+}  // namespace
+
+const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
+    s_win = ParryWindow{};
+    if (a == nullptr || fopAcM_GetGroup(const_cast<fopAc_ac_c*>(a)) != fopAc_ENEMY_e || a->health <= 0) return s_win;
+    switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
+    case fpcNm_E_OC_e: bokoblin(a, s_win); break;
+    case fpcNm_E_RD_e: bulblin(a, s_win); break;
+    case fpcNm_E_DN_e: lizalfos(a, s_win); break;
+    case fpcNm_E_MF_e: dynalfos(a, s_win); break;
+    case fpcNm_E_SF_e: stalfos(a, s_win); break;
+    case fpcNm_B_TN_e: darknut(a, s_win); break;
+    default: break;
+    }
+    // (past its end: none - WW's enemies publish type 0 outside their attacks)
+    if (s_win.type != 0 && s_win.now >= s_win.end) s_win = ParryWindow{};
+    return s_win;
+}
+
+// ---- lab ----
+namespace {
+// TP's A-button texts (d_meter2_draw.cpp getActionString i_action_num: button status -> message id)
+const u32 kActionMsg[] = {
+    0,    1001, 1002, 1003, 1004, 1005, 1006, 1007, 1387, 1009, 1010, 1011, 1012, 1013, 1014,
+    1015, 1033, 1016, 1017, 1018, 1019, 1020, 1045, 1022, 1026, 1027, 1028, 1029, 1030, 1024,
+    1031, 1025, 1023, 1045, 1036, 1032, 93,   0,    0,    0,    1035, 1034, 1037, 1038, 1039,
+    1040, 1041, 998,  1042, 1043, 1044, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054,
+    1055, 1056, 1057, 1058, 1059, 1070, 1060, 1061, 1062, 1063, 1064, 1067, 1065, 1066, 1211,
+    1069, 1021, 1072, 1073, 0,    1074, 1075, 1076, 1077, 1078, 1079, 1080, 1081, 1082, 1083,
+    1084, 1085, 1086, 1087, 1088, 1089, 1090, 1092, 1093, 1094, 1095, 1096, 1904, 1097, 1098,
+    1099, 1100, 1150, 1149, 1148, 1377, 1147, 1145, 1146, 1161, 1162, 1163, 1164, 1165, 1166,
+    1144, 982,  983,  1143, 1160, 1319, 1314, 1399, 1008,
+};
+
+struct Foe {
+    const char* key;
+    s16 name;
+    u32 param;
+};
+const Foe kFoes[] = {
+    {"oc", fpcNm_E_OC_e, 0xFFFF00FF},  // as ZM_DEV_BOKOBLIN
+    {"rd", fpcNm_E_RD_e, 0xFFFF00FF},
+    {"dn", fpcNm_E_DN_e, 0xFFFFFF00},
+    {"mf", fpcNm_E_MF_e, 0xFFFFFF00},
+    {"sf", fpcNm_E_SF_e, 0xFFFFFF00},
+    {"tn", fpcNm_B_TN_e, 0x000001FF},  // type 1 (Hyrule Castle's Darknut), no switch
+};
+
+fpc_ProcID s_foe = fpcM_ERROR_PROCESS_ID_e;
+}  // namespace
+
+void tp_parry_lab(const fopAc_ac_c* link) {
+    static int s_frame = 0;
+    s_frame++;
+    if (static const bool s_labels = std::getenv("ZM_DEV_PARRYLABELS") != nullptr; s_labels && s_frame == 60) {
+        for (u32 i = 0; i < sizeof(kActionMsg) / sizeof(kActionMsg[0]); i++) {
+            if (kActionMsg[i] == 0) continue;
+            char buf[64] = {};
+            JMSMesgEntry_c entry;
+            ::dMeter2Info_getStringKana(kActionMsg[i], buf, &entry);
+            ::zm::dev("parry: TP A label {:#04x} msg {} = \"{}\"", i, kActionMsg[i], buf);
+        }
+    }
+    // ZM_DEV_PARRYFOE=oc|rd|dn|mf|sf|tn[:param hex]: one TP enemy 450 ahead, 3 s in (traced each attack)
+    static const char* s_foeDev = std::getenv("ZM_DEV_PARRYFOE");
+    if (s_foeDev == nullptr) return;
+    if (s_frame == 90) {
+        char key[8] = {};
+        std::sscanf(s_foeDev, "%7[a-z]", key);
+        const char* colon = std::strchr(s_foeDev, ':');
+        for (const Foe& f : kFoes) {
+            if (std::strcmp(f.key, key) != 0) continue;
+            const u32 param = colon ? u32(std::strtoul(colon + 1, nullptr, 16)) : f.param;
+            const s16 yaw = link->shape_angle.y;
+            cXyz pos(link->current.pos.x + 450.0f * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + 450.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            s_foe = ::fopAcM_create(f.name, param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+            ::zm::dev("parry lab: spawned {} (profile {:#x} param {:#x}) proc {} at ({:.0f},{:.0f},{:.0f})", key, int(f.name),
+                      param, int(s_foe), pos.x, pos.y, pos.z);
+        }
+    }
+    // its windows and the prompt, on every change (also when he is not locked on / out of reach: the "no chance" proof)
+    if (s_foe == fpcM_ERROR_PROCESS_ID_e) return;
+    const fopAc_ac_c* e = ::fopAcM_SearchByID(s_foe);
+    static bool s_open = false;
+    static int s_health = -1;
+    if (e == nullptr) {
+        if (s_health != -2) ::zm::dev("parry lab: foe gone");
+        s_health = -2;
+        return;
+    }
+    if (e->health != s_health) {
+        ::zm::dev("parry lab: foe health {} -> {}", s_health, int(e->health));
+        s_health = e->health;
+    }
+    const ParryWindow& w = tp_parry_window(e);
+    const bool open = w.type != 0 && w.now >= w.start - 1.5f;
+    if (open != s_open) {
+        const f32 dx = e->current.pos.x - link->current.pos.x, dz = e->current.pos.z - link->current.pos.z;
+        ::zm::dev("parry lab: {} window {} type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} (reach {:.0f}) A shows {:#x}",
+                  w.what[0] ? w.what : "attack", open ? "OPEN" : "closed", int(w.type), w.now, w.start, w.end,
+                  std::sqrt(dx * dx + dz * dz), w.maxDis, int(::dComIfGp_getDoStatus()));
+        s_open = open;
+    }
+}
+}  // namespace zm

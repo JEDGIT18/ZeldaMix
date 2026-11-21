@@ -872,6 +872,12 @@ RULES = [
      r"\1\2        if (zm_cut_down_do_status(this)) return; // [zeldamix] TP's Ending Blow: Finish on A\2", "cut down prompt"),
     (r"(            if \(doTrigger\(\)\) \{)(\r?\n)(?=                if \(dComIfGp_getDoStatus\(\) == dActStts_ba_sake__dupe_31\))",
      r"\1\2                if (zm_cut_down_trigger(this)) return true; // [zeldamix] TP's Ending Blow\2", "cut down trigger"),
+    # WW's parry against TP's enemies (ww_parry.inc, tp_parry.cpp): TP's A label + WW's chance sound when the chance
+    # shows, a trace when A takes it
+    (r"(        dComIfGp_setDoStatus\(dActStts_PARRY_e\);)(\r?\n)(?!\s+zm_parry_prompt)",
+     r"\1\2        zm_parry_prompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)\2", "parry prompt"),
+    (r"(        if \(m34C5 == 5 \|\| \(spBattleTrigger\(\) && [^\r\n]*\{)(\r?\n)(?!\s+zm_parry_start)",
+     r"\1\2            zm_parry_start(this, enemy); // [zeldamix] trace (ww_parry.inc)\2", "parry start trace"),
     # TP's spin reach (ww_swordskill.inc): his spin also carries TP Link's spin sphere (50 up, radius 130 -> 260)
     (r"(        dComIfG_Ccsp\(\)->SetMass\(&mAtCyl, 1\);)(\r?\n)(?!\s+zm_spin_sphere\(this\))",
      r"\1\2        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2", "spin sphere"),

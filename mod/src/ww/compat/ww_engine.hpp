@@ -756,13 +756,20 @@ inline T* ww_anm_load_or_empty(const void* buffer) {
     return new T();
 }
 
-// Parry windows: WW enemies publish them (fopEn_enemy_c::setBtAttackData); TP's enemies don't, so
-// type 0 ("no parry") and zero frames/distances.
-inline u8 ww_enemy_bt_AttackType(const fopAc_ac_c*) { return 0; }
-inline f32 ww_enemy_bt_StartFrame(const fopAc_ac_c*) { return 0.0f; }
-inline f32 ww_enemy_bt_NowFrame(const fopAc_ac_c*) { return 0.0f; }
-inline f32 ww_enemy_bt_EndFrame(const fopAc_ac_c*) { return 0.0f; }
-inline f32 ww_enemy_bt_MaxDis(const fopAc_ac_c*) { return 0.0f; }
-inline f32 ww_enemy_bt_Height(const fopAc_ac_c*) { return 0.0f; }
-inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c*) { return 0.0f; }
+// Parry windows: WW enemies publish them (fopEn_enemy_c::setBtAttackData); TP's enemies don't, so tp_parry.cpp
+// works them out from each TP enemy's attack state (type 0 = no chance).
+}  // namespace ww
+#include "ww/zm_parry.hpp"
+namespace ww {
+inline u8 ww_enemy_bt_AttackType(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).type; }
+inline f32 ww_enemy_bt_StartFrame(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).start; }
+inline f32 ww_enemy_bt_NowFrame(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).now; }
+inline f32 ww_enemy_bt_EndFrame(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).end; }
+inline f32 ww_enemy_bt_MaxDis(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).maxDis; }
+inline f32 ww_enemy_bt_Height(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).height; }
+inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c* e) { return ::zm::tp_parry_window(e).bodyR; }
+class daPy_lk_c;
+void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy);  // ww_parry.inc: WW showed the chance (port rule)
+void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy);   // ww_parry.inc: A took it (port rule)
+void zm_parry_lab(const fopAc_ac_c* link, daPy_lk_c* b);      // ww_parry.inc: lab spawn / traces (ww_lab_setup)
 #include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword as WWHD's Boko Stick (ww_wood.inc)
