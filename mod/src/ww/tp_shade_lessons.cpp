@@ -1,0 +1,517 @@
+// The Hero's Shade lessons 2-7 for WW Link (user design: the Shade gives a WW item, then tests it).
+// TP runs every lesson (daNpc_Kn_c, d_a_npc_kn.cpp: events, timers, hints, the lesson flags F_0338..F_0344 its
+// message flow sets). WW Link is tested with the WW item that stands for each TP hidden skill:
+//   Shield Attack -> Deku Leaf gust, Back Slice -> Skull Hammer, Helm Splitter -> Fire Arrow,
+//   Mortal Draw -> Ice Arrow, Jump Strike -> Light Arrow, Great Spin -> Hurricane Spin
+// When the item hits the Shade, TP Link's cut type is that skill's for the one call of TP's test proc, so TP's
+// own check passes it. Nothing here acts in Switch Link's TP mode.
+#include "mod.hpp"
+
+#include "mods/svc/hook.hpp"
+
+#include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_npc_kn.h"
+#include "d/actor/d_a_obj_knBullet.h"
+#include "d/d_com_inf_game.h"
+#include "d/d_cc_d.h"
+#include "d/d_meter2.h"
+#include "f_op/f_op_actor_mng.h"
+#include "ww/zm_magic.hpp"
+#include "ww/zm_ww_ring.hpp"
+#include "d/d_msg_class.h"
+#include "d/d_msg_object.h"
+
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
+DEFINE_HOOK_SYMBOL("dMsgObject_c::setMessageIndex", void(dMsgObject_c*, u32, u32, bool), MsgSetIndex);
+DEFINE_HOOK_SYMBOL("daNpc_Kn_c::Execute", int(daNpc_Kn_c*), KnExecute);
+DEFINE_HOOK_SYMBOL("daObjKnBullet_c::col_chk", BOOL(daObjKnBullet_c*), KnBulletColChk);
+DEFINE_HOOK_SYMBOL("src/d/d_meter2.cpp#dMeter2_Execute", int(dMeter2_c*), ShadeMeter2Execute);
+// TP's test procs (the Shade waits for the skill on him)
+#define ZM_KN_TEST(fn) DEFINE_HOOK_SYMBOL("daNpc_Kn_c::" #fn, int(daNpc_Kn_c*, void*), Kn_##fn);
+ZM_KN_TEST(teach02_shieldBashWait)
+ZM_KN_TEST(teach02_finishWait)
+ZM_KN_TEST(teach03_attackWait)
+ZM_KN_TEST(teach04_attackWait)
+ZM_KN_TEST(teach04_headBreakWait)
+ZM_KN_TEST(teach04_finishWait)
+ZM_KN_TEST(teach05_surpriseAttackWait)
+ZM_KN_TEST(teach06_superJumpWait)
+ZM_KN_TEST(teach06_superJumpWaitDivide)
+ZM_KN_TEST(teach07_superTurnAttackWait)
+ZM_KN_TEST(teach07_superTurnAttackWaitDivide)
+#undef ZM_KN_TEST
+DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int), KnSecondEncount);
+
+namespace zm {
+bool link_tp_mode();
+bool leaf_gust_obj(const cCcD_GObjInf* o);  // ww/tp_dekuleaf.cpp
+u32 ww_bgm_start(u32 jaId);                 // ww/sound.cpp
+namespace {
+
+bool env_on(const char* n) { return std::getenv(n) != nullptr; }
+
+// ---- lab: message dump (ZM_DEV_MSGDUMP=1): every message of the loaded group once, then each shown one ----
+std::string msg_text(const u8* p, const u8* end) {
+    std::string s;
+    while (p < end && *p != 0) {
+        const u8 c = *p;
+        if (c == 0x1A && p + 1 < end) {
+            const int len = p[1];
+            s += "{";
+            for (int i = 2; i < len && p + i < end; i++) s += fmt::format("{:02x}", p[i]);
+            s += "}";
+            p += len > 1 ? len : 2;
+            continue;
+        }
+        if (c == '\n') s += "\\n";
+        else if (c >= 0x20 && c < 0x7F) s += char(c);
+        else s += fmt::format("\\x{:02x}", c);
+        p++;
+    }
+    return s;
+}
+
+void dump_group(dMsgObject_c* mo) {
+    static void* s_done = nullptr;
+    void* dt = mo->getMsgDtPtrLocal();
+    if (dt == nullptr || dt == s_done) return;
+    s_done = dt;
+    JMSMesgInfo_c* info = (JMSMesgInfo_c*)((char*)dt + 0x20);
+    const u32 n = *((BE(u16)*)((char*)dt + 0x28));
+    const u8* dat = (const u8*)info + info->header.size;
+    const u32 datSize = *((BE(u32)*)(dat + 4));
+    zm::dev("msgdump: group {} entries {}", int(dMsgObject_getGroupID()), n);
+    for (u32 i = 0; i < n; i++) {
+        const auto& e = info->entries[i];
+        const u8* t = dat + 8 + u32(e.string_offset);
+        zm::dev("msgdump: id {} label {} box {} | {}", u32(e.message_id), u32(e.event_label_id), int(e.box_kind),
+                msg_text(t, dat + datSize));
+    }
+    // the flow (FLW1): every node; message nodes name their message's INF1 entry (and its id)
+    const u32 nSec = *((BE(u32)*)((char*)dt + 0xC));
+    u32 off = 0x20;
+    for (u32 si = 0; si < nSec; si++) {
+        const u8* sec = (const u8*)dt + off;
+        const u32 size = *((BE(u32)*)(sec + 4));
+        if (size == 0) break;
+        if (std::memcmp(sec, "FLW1", 4) == 0) {
+            const u16 nNodes = *((BE(u16)*)(sec + 8));
+            const u16 nEdges = *((BE(u16)*)(sec + 10));
+            const u8* nodes = sec + 0x10;
+            const BE(u16)* edges = (const BE(u16)*)(nodes + nNodes * 8);
+            zm::dev("flowdump: nodes {} edges {}", nNodes, nEdges);
+            for (u32 i = 0; i < nNodes; i++) {
+                const u8* nd = nodes + i * 8;
+                const u16 a = (u16(nd[2]) << 8) | nd[3], b = (u16(nd[4]) << 8) | nd[5], c = (u16(nd[6]) << 8) | nd[7];
+                if (nd[0] == 1) {
+                    const u32 id = a < n ? u32(info->entries[a].message_id) : 0;
+                    zm::dev("flowdump: node {} msg entry {} (id {}) next {} sub {} x {}", i, a, id, b, nd[1], c);
+                } else if (nd[0] == 2) {
+                    std::string res;
+                    for (int k = 0; k < nd[1]; k++) res += fmt::format(" {}", u16(edges[c + k]));
+                    zm::dev("flowdump: node {} branch query {} param {} results{}", i, a, b, res);
+                } else if (nd[0] == 3) {
+                    zm::dev("flowdump: node {} event {} next {} params {} {} {} {}", i, nd[1], a, nd[4], nd[5], nd[6], nd[7]);
+                } else {
+                    zm::dev("flowdump: node {} type {} {} {} {} {}", i, nd[0], nd[1], a, b, c);
+                }
+            }
+        }
+        if (std::memcmp(sec, "FLI1", 4) == 0) {
+            const u16 cnt = *((BE(u16)*)(sec + 8));
+            const u16 esz = *((BE(u16)*)(sec + 10));
+            for (u32 i = 0; i < cnt; i++) {
+                const u8* e = sec + 0x10 + i * esz;
+                const u32 lab = (u32(e[0]) << 24) | (u32(e[1]) << 16) | (u32(e[2]) << 8) | e[3];
+                const u16 node = (u16(e[4]) << 8) | e[5];
+                zm::dev("flowdump: flow {:#x} starts at node {}", lab, node);
+            }
+        }
+        off += size;
+    }
+}
+
+void gift_on_message(u32 id);  // below
+
+void on_msg_set_index(ModContext*, void* args, void*, void*) {
+    dMsgObject_c* mo = mods::arg<dMsgObject_c*>(args, 0);
+    static const bool s_dump = env_on("ZM_DEV_MSGDUMP");
+    if (s_dump) dump_group(mo);
+    if (s_dump || env_on("ZM_DEV_SHADETRACE"))
+        zm::dev("msg shown: id {} (asked {}) group {}", mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
+                int(dMsgObject_getGroupID()));
+    gift_on_message(mo->getMessageIDLocal());
+}
+
+// ---- the lessons ----
+bool shade_stage() {
+    const char* st = ::dComIfGp_getStartStageName();
+    return st != nullptr && std::strcmp(st, "F_SP200") == 0;
+}
+bool ww_lessons() { return shade_stage() && !link_tp_mode(); }
+
+// The WW item standing for each TP hidden skill, as TP's lesson checks it (TP Link's cut type)
+enum ShadeItem { kItemNone = -1, kItemGust, kItemHammer, kItemFire, kItemIce, kItemLight };
+const char* const kItemName[] = {"Deku Leaf gust", "Skull Hammer", "Fire Arrow", "Ice Arrow", "Light Arrow"};
+const u8 kItemCut[] = {
+    daPy_py_c::CUT_TYPE_GUARD_ATTACK,  // Shield Attack
+    daPy_py_c::CUT_TYPE_TWIRL,         // Back Slice
+    daPy_py_c::CUT_TYPE_HEAD_JUMP,     // Helm Splitter
+    daPy_py_c::CUT_TYPE_MORTAL_DRAW_A, // Mortal Draw
+    daPy_py_c::CUT_TYPE_LARGE_JUMP,    // Jump Strike
+};
+
+// What hit the Shade (his cylinder's TG hit), as one of the items, or none
+int hit_item(dCcD_GObjInf& tg) {
+    if (!tg.ChkTgHit()) return kItemNone;
+    dCcD_GObjInf* at = tg.GetTgHitGObj();
+    if (at == nullptr) return kItemNone;
+    if (leaf_gust_obj(at)) return kItemGust;
+    if (at->ChkAtType(AT_TYPE_ARROW)) {
+        switch (at->GetAtMtrl()) {
+        case dCcD_MTRL_FIRE: return kItemFire;
+        case dCcD_MTRL_ICE: return kItemIce;
+        case dCcD_MTRL_LIGHT: return kItemLight;
+        default: return kItemNone;
+        }
+    }
+    // the hammer's swing (TP's ball type) or its ground shock (TP's statue shock), from Link - not TP's own ball
+    if (at->ChkAtType(AT_TYPE_IRON_BALL | AT_TYPE_2000000)) {
+        fopAc_ac_c* ac = tg.GetTgHitAc();
+        daAlink_c* link = daAlink_getAlinkActorClass();
+        if (ac != nullptr && ac == link && link->mEquipItem != dItemNo_IRONBALL_e) return kItemHammer;
+    }
+    return kItemNone;
+}
+
+bool skill_cut(u8 c) {
+    switch (c) {
+    case daPy_py_c::CUT_TYPE_GUARD_ATTACK:
+    case daPy_py_c::CUT_TYPE_TWIRL:
+    case daPy_py_c::CUT_TYPE_HEAD_JUMP:
+    case daPy_py_c::CUT_TYPE_MORTAL_DRAW_A:
+    case daPy_py_c::CUT_TYPE_MORTAL_DRAW_B:
+    case daPy_py_c::CUT_TYPE_LARGE_JUMP_INIT:
+    case daPy_py_c::CUT_TYPE_LARGE_JUMP:
+    case daPy_py_c::CUT_TYPE_LARGE_JUMP_FINISH:
+        return true;
+    default:  // (the Great Spin's LARGE_TURN is WW's Hurricane Spin's own: kept; the Ending Blow's DOWN too)
+        return false;
+    }
+}
+
+// One call of TP's test proc with TP Link's cut type as WW Link's item makes it: the item that hit him gives that
+// skill's cut type; any TP skill cut type WW's own moves report (WW parry cuts) is a blocked hit
+template <class Hook>
+int run_test(const char* what, daNpc_Kn_c* kn, void* p) {
+    daAlink_c* link = daAlink_getAlinkActorClass();
+    if (!ww_lessons() || link == nullptr) return Hook::g_orig(kn, p);
+    const u8 own = link->mCutType;
+    const int item = hit_item(kn->mCylCc);
+    u8 cut = own;
+    if (item != kItemNone) cut = kItemCut[item];
+    else if (skill_cut(own)) cut = daPy_py_c::CUT_TYPE_NONE;
+    const u16 evt0 = kn->mEvtNo;
+    const s8 mode0 = kn->mActionMode;
+    link->mCutType = cut;
+    const int r = Hook::g_orig(kn, p);
+    link->mCutType = own;
+    if (kn->mCylCc.ChkTgHit() || kn->mEvtNo != evt0 || kn->mActionMode != mode0) {
+        zm::dev("shade test {} (type {} mode {}): hit {} cut {:#x} (his own {:#x}) -> event {} mode {}", what,
+                int(kn->mType), int(mode0), item >= 0 ? kItemName[item] : (kn->mCylCc.ChkTgHit() ? "other" : "none"),
+                int(cut), int(own), int(kn->mEvtNo), int(kn->mActionMode));
+    }
+    return r;
+}
+
+// The Shade's magic ball: the Deku Leaf's gust sends it back as TP's shield attack does (d_a_obj_knBullet.cpp:110)
+int on_bullet_col_chk(daObjKnBullet_c* b) {
+    if (ww_lessons() && b->mActionMode == 1) {
+        b->mCcSph.SetTgType(b->mCcSph.GetTgType() | AT_TYPE_BOOMERANG | AT_TYPE_LANTERN_SWING);
+        dCcD_GObjInf* at = b->mCcSph.ChkTgHit() ? b->mCcSph.GetTgHitGObj() : nullptr;
+        if (at != nullptr && leaf_gust_obj(at)) {
+            daNpc_Kn_c* parent = (daNpc_Kn_c*)fpcM_SearchByID(b->parentActorID);
+            if (parent != nullptr) {
+                cXyz to(parent->current.pos);
+                to.y += 150.0f;
+                b->speed = to - b->current.pos;
+                b->speed.normalizeZP();
+                b->speed *= 20.0f;  // (l_DATA.move_speed)
+                b->mCcSph.SetAtSPrm(0x13);
+                b->mActionMode = 2;
+                b->mTimer = 150;  // (l_DATA.lifetime)
+                b->mCcSph.ClrTgHit();
+                zm::dev("shade: the gust sent his magic ball back");
+            }
+        }
+    }
+    return -1;
+}
+
+// ---- gifts: the Shade's "My Nth skill is... X!" line gives the item ----
+struct Gift {
+    u16 msg;   // the line (group 6) that names the new skill
+    int type;  // the Shade (TP type)
+    int item;  // WwRingItem, or -1 = Hurricane Spin
+};
+const Gift kGifts[] = {
+    {6165, 1, kRingDekuLeaf}, {6194, 2, kRingSkullHammer}, {6250, 3, kRingFireArrow},
+    {6221, 4, kRingIceArrow}, {6280, 5, kRingLightArrow},  {6311, 6, -1},
+};
+// The item each lesson flag stands for (catch-up): F_0338 lesson 2 ... F_0344 lesson 7
+struct LessonFlag {
+    u16 flag;
+    int item;
+};
+const LessonFlag kLessonFlags[] = {
+    {dSv_event_flag_c::F_0338, kRingDekuLeaf}, {dSv_event_flag_c::F_0340, kRingSkullHammer},
+    {dSv_event_flag_c::F_0341, kRingFireArrow}, {dSv_event_flag_c::F_0342, kRingIceArrow},
+    {dSv_event_flag_c::F_0343, kRingLightArrow}, {dSv_event_flag_c::F_0344, -1},
+};
+
+bool bow_owned() { return dComIfGs_getItem(SLOT_4, false) == dItemNo_BOW_e; }
+bool is_arrow(int item) { return item == kRingFireArrow || item == kRingIceArrow || item == kRingLightArrow; }
+
+void grant(int item) {
+    if (item < 0) hurricane_grant();
+    else ww_item_grant(item);
+}
+bool owned(int item) { return item < 0 ? hurricane_learned() : ww_item_owned(item); }
+
+// Which button (0 X, 1 Y) holds a ring item: an arrow = the bow with that arrow combined; -1 none
+int item_button(int item) {
+    if (item < 0) return -1;
+    const u8 slot = u8(kRingSlot0 + item);
+    for (int i = 0; i < 2; i++) {
+        const u8 sel = dComIfGs_getSelectItemIndex(i), mix = dComIfGs_getMixItemIndex(i);
+        if (is_arrow(item) ? ((sel == slot && mix == SLOT_4) || (sel == SLOT_4 && mix == slot)) : sel == slot) return i;
+    }
+    return -1;
+}
+bool bow_button(int b) { return dComIfGs_getSelectItemIndex(b) == SLOT_4 || dComIfGs_getMixItemIndex(b) == SLOT_4; }
+
+// An item on a button (gift / test start): Y, or the other one when 'keep' (a button another needed item is on)
+// is Y; an arrow combined with the bow, on the bow's button if that one is free. Returns the button or -1.
+int put_on_button(int item, int keep = -1) {
+    if (item < 0 || !ww_item_owned(item)) return -1;
+    const int have = item_button(item);
+    if (have >= 0 && have != keep) return have;
+    int b = keep == 1 ? 0 : 1;
+    if (is_arrow(item)) {
+        if (!bow_owned()) return -1;
+        for (int i = 0; i < 2; i++) {
+            if (i != keep && bow_button(i)) {
+                b = i;
+                break;
+            }
+        }
+        dComIfGs_setMixItemIndex(b, u8(SLOT_4));
+    } else {
+        dComIfGs_setMixItemIndex(b, u8(dItemNo_NONE_e));
+    }
+    dComIfGs_setSelectItemIndex(b, u8(kRingSlot0 + item));
+    dComIfGp_setSelectItem(b);
+    zm::dev("shade: WW item {} put on {}", item, b == 0 ? "X" : "Y");
+    return b;
+}
+
+void refill(bool arrows) {
+    if (dComIfGs_getMaxMagic() != 0 && dComIfGs_getMagic() != dComIfGs_getMaxMagic()) {
+        dComIfGs_setMagic(dComIfGs_getMaxMagic());
+        zm::dev("shade: magic filled {}", int(dComIfGs_getMaxMagic()));
+    }
+    if (arrows && bow_owned() && dComIfGs_getArrowNum() < 10) {
+        dComIfGs_setArrowNum(10);
+        zm::dev("shade: arrows up to 10");
+    }
+}
+bool arrow_lesson(int type) { return type >= 3; }  // (lessons 4-7 test or review an arrow)
+
+int g_giftShow = -1;  // the item he holds up (shade_gift_show), until the next line shows
+int g_lessonType = -1;  // the lesson Shade's TP type (not a divide)
+
+void give(const Gift& g) {
+    const bool had = owned(g.item);
+    if (g.item >= 0) {
+        g_giftShow = g.item;
+        ww_bgm_start(0x80000002);  // WW's item-get fanfare (JA_BGM_ITEM_GET)
+    }
+    grant(g.item);
+    const int b = put_on_button(g.item);
+    refill(arrow_lesson(g.type));
+    zm::dev("shade: lesson {} gives {}{} (on {})", g.type + 1, g.item < 0 ? "the Hurricane Spin" : "WW item " + std::to_string(g.item),
+            had ? " (already owned)" : "", b == 0 ? "X" : b == 1 ? "Y" : "no button");
+}
+
+// Quiet catch-up (lesson passed as TP Link, or an old save): the item of every passed lesson
+void catch_up() {
+    for (const LessonFlag& f : kLessonFlags) {
+        if (dComIfGs_isEventBit(f.flag) && !owned(f.item)) {
+            grant(f.item);
+            zm::dev("shade: catch-up: lesson flag {:#x} set -> {}", f.flag, f.item < 0 ? std::string("Hurricane Spin") : "WW item " + std::to_string(f.item));
+        }
+    }
+}
+
+// The items one TP test step needs (TP action mode): -1 = none (the sword)
+void step_items(int mode, int out[2]) {
+    out[0] = out[1] = -1;
+    switch (mode) {
+    case 5: case 7: out[0] = kRingDekuLeaf; break;           // shield bash / the ball
+    case 8: out[0] = kRingSkullHammer; break;                // back slice
+    case 9: out[0] = kRingDekuLeaf; out[1] = kRingFireArrow; break;  // shield bash, then the helm splitter
+    case 12: out[0] = kRingIceArrow; break;                  // mortal draw
+    case 13: out[0] = kRingLightArrow; break;                // jump strike
+    default: break;                                          // (2 Ending Blow, 19 Great Spin: the sword)
+    }
+}
+bool test_mode(int mode) { return mode == 2 || mode == 5 || mode == 7 || mode == 8 || mode == 9 || mode == 12 || mode == 13 || mode == 19; }
+
+// A test run starts (TP mode change into a test, or his fail talk over): magic and arrows refilled, the step's
+// items on X / Y (the second one on the button the first one doesn't use)
+void test_start(daNpc_Kn_c* kn) {
+    refill(arrow_lesson(kn->mType));
+    int items[2];
+    step_items(kn->mActionMode, items);
+    const int b0 = put_on_button(items[0], put_on_button(items[1]) );
+    if (items[1] >= 0 && b0 >= 0 && item_button(items[1]) == b0) put_on_button(items[1], b0);
+    zm::dev("shade: test run starts (type {} mode {})", int(kn->mType), int(kn->mActionMode));
+}
+
+// ---- traces: the Shade's lesson state ----
+void on_kn_execute_post(ModContext*, void* args, void*, void*) {
+    daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
+    if (kn->mDivideNo == 0 || kn->mDivideNo > 2) g_lessonType = kn->mType;
+    if (ww_lessons() && (kn->mDivideNo == 0 || kn->mDivideNo > 2)) {
+        static int s_mode = -1;
+        static bool s_event = false;
+        const bool ev = dComIfGp_event_runCheck();
+        if ((kn->mActionMode != s_mode || (s_event && !ev)) && !ev && test_mode(kn->mActionMode)) test_start(kn);
+        if (!ev) s_mode = kn->mActionMode;
+        s_event = ev;
+    }
+    static int s_last[8][4];
+    const int slot = kn->mType & 7;
+    const int div = kn->mDivideNo & 3;
+    const int key = kn->mActionMode * 256 + (kn->field_0xe2c ? 1 : 0);
+    if (s_last[slot][div] != key + 1) {
+        s_last[slot][div] = key + 1;
+        zm::dev("shade: type {} divide {} action mode {} hidden {} flow {:#x} event '{}'", int(kn->mType), div,
+                int(kn->mActionMode), int(kn->field_0xe2c), kn->mFlowNodeNo,
+                dComIfGp_event_runCheck() ? dComIfGp_getEventManager().getRunEventName() : "");
+    }
+}
+
+// Lab ZM_DEV_KNMODE=mode: the lesson Shade (not a divide) starts in that TP action mode instead of his encounter
+// (shown at once, the golden wolf gone): straight to a test (5 shield bash, 7 ball, 8 back slice, 9 helm splitter,
+// 12 mortal draw, 13 jump strike, 19 great spin)
+HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
+    static const char* s_mode = std::getenv("ZM_DEV_KNMODE");
+    if (s_mode == nullptr) return HOOK_CONTINUE;
+    daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
+    if (kn->mActionMode == 4 && (kn->mDivideNo == 0 || kn->mDivideNo > 2)) {
+        fopAc_ac_c* wolf = (fopAc_ac_c*)fpcM_SearchByID(kn->parentActorID);
+        if (wolf != nullptr && fopAcM_GetName(wolf) == fpcNm_NPC_GWOLF_e) fopAcM_delete(wolf);
+        kn->parentActorID = fpcM_ERROR_PROCESS_ID_e;
+        kn->field_0xe2c = 0;
+        kn->mActionMode = s8(std::atoi(s_mode));
+        zm::dev("lab: Shade type {} starts in action mode {}", int(kn->mType), int(kn->mActionMode));
+    }
+    return HOOK_CONTINUE;
+}
+
+void on_bullet_col_chk_replace(ModContext*, void* args, void* retval, void*) {
+    daObjKnBullet_c* b = mods::arg<daObjKnBullet_c*>(args, 0);
+    on_bullet_col_chk(b);
+    const BOOL r = KnBulletColChk::g_orig(b);
+    if (retval) *static_cast<BOOL*>(retval) = r;
+}
+
+void on_meter_execute_post(ModContext*, void*, void*, void*) {
+    static int s_n = 0;
+    if (++s_n % 30 != 0 || link_tp_mode()) return;
+    catch_up();
+}
+
+// No bow at a lesson that needs one (4-7): after his "I do" talk (its "Very well..." line says so,
+// tp_shade_text.cpp) TP's own "I do not" scene change sends him back to the field
+bool g_noBowBack = false;
+void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
+    daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
+    const int idx = mods::arg<int>(args, 1);
+    int r = KnSecondEncount::g_orig(kn, idx);
+    if (ww_lessons() && arrow_lesson(kn->mType) && !bow_owned() && r != 0) {
+        int* prm = dComIfGp_evmng_getMyIntegerP(idx, "prm");
+        if (prm != nullptr && *prm == 10) {
+            zm::dev("shade: lesson {} without a bow: back to the field", kn->mType + 1);
+            kn->setSceneChange(0);
+            r = 0;
+        }
+    }
+    if (retval) *static_cast<int*>(retval) = r;
+}
+
+void gift_on_message(u32 id) {
+    if (!ww_lessons()) return;
+    static u32 s_last = 0;
+    if (id == s_last) return;  // (one gift per showing: TP sets the same message again for its selection text)
+    s_last = id;
+    if (g_giftShow >= 0) zm::dev("shade: gift shown until line {}", id);
+    g_giftShow = -1;
+    for (const Gift& g : kGifts) {
+        if (g.msg == id) give(g);
+    }
+}
+
+}  // namespace
+
+bool shade_ww_lessons() { return ww_lessons(); }
+int shade_gift_show() { return ww_lessons() ? g_giftShow : -1; }
+int shade_lesson_item() {
+    if (!ww_lessons()) return -1;
+    for (const Gift& g : kGifts)
+        if (g.type == g_lessonType) return g.item;
+    return -1;
+}
+int shade_item_button(int item) { return item_button(item); }
+bool shade_bow_owned() { return bow_owned(); }
+void install_shade_text();  // ww/tp_shade_text.cpp
+
+ModResult install_shade_lesson_hooks(ModError*) {
+    install_shade_text();
+    struct H { const char* name; ModResult r; };
+    const H hooks[] = {
+        {"daNpc_Kn_c::ECut_secondEncount", mods::hook::replace<KnSecondEncount>(on_second_encount_replace)},
+        {"dMsgObject_c::setMessageIndex", mods::hook::add_post<MsgSetIndex>(on_msg_set_index)},
+        {"daNpc_Kn_c::Execute (pre)", mods::hook::add_pre<KnExecute>(on_kn_execute_pre)},
+        {"daNpc_Kn_c::Execute", mods::hook::add_post<KnExecute>(on_kn_execute_post)},
+        {"daObjKnBullet_c::col_chk", mods::hook::replace<KnBulletColChk>(on_bullet_col_chk_replace)},
+        {"dMeter2_Execute", mods::hook::add_post<ShadeMeter2Execute>(on_meter_execute_post)},
+#define ZM_KN_TEST(fn) {"daNpc_Kn_c::" #fn, mods::hook::replace<Kn_##fn>(+[](ModContext*, void* a, void* rv, void*) {             const int r = run_test<Kn_##fn>(#fn, mods::arg<daNpc_Kn_c*>(a, 0), mods::arg<void*>(a, 1));                          if (rv) *static_cast<int*>(rv) = r; })},
+        ZM_KN_TEST(teach02_shieldBashWait)
+        ZM_KN_TEST(teach02_finishWait)
+        ZM_KN_TEST(teach03_attackWait)
+        ZM_KN_TEST(teach04_attackWait)
+        ZM_KN_TEST(teach04_headBreakWait)
+        ZM_KN_TEST(teach04_finishWait)
+        ZM_KN_TEST(teach05_surpriseAttackWait)
+        ZM_KN_TEST(teach06_superJumpWait)
+        ZM_KN_TEST(teach06_superJumpWaitDivide)
+        ZM_KN_TEST(teach07_superTurnAttackWait)
+        ZM_KN_TEST(teach07_superTurnAttackWaitDivide)
+#undef ZM_KN_TEST
+    };
+    for (const H& h : hooks) {
+        if (h.r != MOD_OK) zm::dev("shade: could not hook {}", h.name);
+    }
+    return MOD_OK;
+}
+
+// the Deku Leaf's gale reaches the Shade and his magic ball in his lessons (ww/tp_dekuleaf.cpp)
+bool shade_gust_target(s16 name) {
+    return (name == fpcNm_NPC_KN_e || name == fpcNm_KN_BULLET_e) && ww_lessons();
+}
+}  // namespace zm

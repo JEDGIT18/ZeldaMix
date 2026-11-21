@@ -270,6 +270,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_pedestal_puppet_after(b, tp);  // the baton in his hand at TP's rod revive (ww_cs_pedestal.inc)
     zm_goroncatch_puppet_after();
     zm_handoff_puppet_after(b, tp);  // TP's present item on his palm, his bottle (ww_cs_handoff.inc)
+    zm_shade_puppet_after(b);  // the Shade's arrow gift: his bow in the raised hand (ww_cs_shade.inc)
     zm_puppet_carry(b, tp, true);
     zm_puppet_horse_after(b, tp);  // (ww_horse.inc: his hips measured)
     zm_wolf_puppet_after(b, tp);  // TP's wolf shell on his head (ww_wolf.inc)

@@ -47,7 +47,10 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
-ModResult install_shade_lab_hooks(ModError*) {
+ModResult install_shade_lesson_hooks(ModError* error);  // ww/tp_shade_lessons.cpp
+
+ModResult install_shade_lab_hooks(ModError* error) {
+    if (ModResult r = install_shade_lesson_hooks(error); r != MOD_OK) return r;
     if (std::getenv("ZM_DEV_KNTYPE") != nullptr && mods::hook::replace<KnIsDelete>(on_kn_is_delete) != MOD_OK) {
         zm::dev("lab: could not hook daNpc_Kn_c::isDelete");
     }
