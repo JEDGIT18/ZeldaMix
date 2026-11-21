@@ -34,11 +34,11 @@
 #include "d/d_meter2.h"
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
 namespace zm { bool ww_quick_transform_on(); }  // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
+#include "d/actor/d_a_tag_Lv6Gate.h"  // TP's Master Sword pedestals (ww_cs_pedestal.inc)
+#include "d/actor/d_a_tag_kmsg.h"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
-#include "d/actor/d_a_tag_Lv6Gate.h"  // TP's Master Sword pedestals (ww_cs_pedestal.inc)
-#include "d/actor/d_a_tag_kmsg.h"
 #undef VERSION
 #define VERSION_DEMO 0
 #define VERSION_JPN 1
@@ -50,13 +50,13 @@ namespace zm { bool ww_quick_transform_on(); }  // ww/tp_wolf.cpp: Dusklight's Q
 #undef DEMO_SELECT
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
-namespace ww {
-#include "ww/compat/ww_only.hpp"
-#include "ww/compat/ww_engine.hpp"
 namespace zm {
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp (WW demo animations: ww_lkd.inc)
 JKRHeap* ww_res_heap();
 }  // namespace zm
+namespace ww {
+#include "ww/compat/ww_only.hpp"
+#include "ww/compat/ww_engine.hpp"
 #include "ww/compat/ww_anim.hpp"
 #include "ww/compat/ww_face.hpp"
 #include "ww/compat/ww_gx.hpp"  // GF calls and rebuilt display lists (his aim sight, his item actors)
@@ -79,12 +79,12 @@ bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chai
 bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
 bool zm_trade_talk(daPy_lk_c* link);  // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
 bool zm_goroncatch_check(daPy_lk_c* link);  // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
-bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
-BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
-BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
 bool zm_pedestal_check(daPy_lk_c* link);  // ww_cs_pedestal.inc: TP's "Strike" at the Master Sword pedestal
 bool zm_shield_back(daPy_lk_c* link);  // ww_cs_pedestal.inc: his shield on his back with his sword out (TP)
 bool zm_pedestal_strike();  // ww_cs_pedestal.inc: TP's "Strike" shown this frame (not WW's jump label)
+bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
+BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
+BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge catch from a slide (TP)
@@ -141,13 +141,13 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_cs_scripted.inc"  // TP's scripted cutscenes: lab tools (PLAYEVT / CSEVT / CSAUTOA)
 #include "ww/compat/ww_cs_shade.inc"  // the Hero's Shade lessons (TP runs, WW poses)
 #include "ww/compat/ww_cs_duel.inc"  // TP's duel / boss demos as WW poses, lab previews (CSDEMO / CSPOSE)
+#include "ww/compat/ww_lkd.inc"  // WW demo animations by name (lkd/<name>.bck)
+#include "ww/compat/ww_cs_pedestal.inc"  // TP's Master Sword pedestal, sword / rod revive (TP runs, WW poses)
 #include "ww/compat/ww_horse.inc"  // TP's Epona (TP rides, WW drawn on her)
 #include "ww/compat/ww_wolf.inc"  // TP's transformation to the wolf and back (TP runs, WW poses + colour)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage
-#include "ww/compat/ww_lkd.inc"  // WW demo animations by name (lkd/<name>.bck)
-#include "ww/compat/ww_cs_pedestal.inc"  // TP's Master Sword pedestal, sword / rod revive (TP runs, WW poses)
 #include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors
 #include "ww/compat/ww_statics.inc"

@@ -115,7 +115,7 @@ void load_anim_files(std::string root) {
     const fs::path base = fs::u8path(root);
     size_t bytes = 0;
     const auto t0 = std::chrono::steady_clock::now();
-    for (const char* dir : {"anims", "lkanm_ext", "mat_anims", "models", "bti", "link_anims", "always"}) {
+    for (const char* dir : {"anims", "lkanm_ext", "mat_anims", "models", "bti", "link_anims", "always", "lkd"}) {
         std::error_code ec;
         for (auto it = fs::recursive_directory_iterator(base / dir, ec); !ec && it != fs::recursive_directory_iterator();
              it.increment(ec)) {
