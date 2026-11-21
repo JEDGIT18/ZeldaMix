@@ -921,13 +921,16 @@ void ww_lab_setup(daAlink_c* alink) {
         }
         return false;
     };
+    // a WW item put on X / Y with ZM_DEV_WWITEMS_X / _Y keeps that button, whichever of the two ran first (the WW
+    // one runs at meter frame 60 (tp_ring.cpp lab_items_xy), this once Link is controllable, after the stage's opening event)
+    auto wwOnButton = [&]() { return devItemButton < 2 && std::getenv(devItemButton == 0 ? "ZM_DEV_WWITEMS_X" : "ZM_DEV_WWITEMS_Y") != nullptr; };
     auto devItemSelect = [&](int slot, const char* what) {
-        if (devItemButton < 2) {
+        if (devItemButton < 2 && !wwOnButton()) {
             const int btn = devItemButton == 0 ? SELECT_ITEM_X : SELECT_ITEM_Y;
             ::dComIfGs_setSelectItemIndex(btn, slot);
             ::dComIfGp_setSelectItem(btn);
         }
-        ::zm::dev("lab: {} {}", what, devItemButton == 0 ? "on X" : devItemButton == 1 ? "on Y" : "on the item wheel");
+        ::zm::dev("lab: {} {}{}", what, devItemButton == 0 ? "on X" : devItemButton == 1 ? "on Y" : "on the item wheel", wwOnButton() ? " (kept for the WW item there)" : "");
         devItemButton++;
     };
     if (devItem("boomerang")) {
@@ -1022,7 +1025,7 @@ void ww_lab_setup(daAlink_c* alink) {
         // its bombs: the Bombs bag below when that is loaded too (it fills slot 15 with them); else its own
         // (a second bag of bombs took the Bomblings' slot with ZM_DEV_ITEM=all, user)
         if (!devItem("bombs")) ::dComIfGs_setEmptyBombBag(::dItemNo_NORMAL_BOMB_e, 30);
-        if (devItemButton < 2) {
+        if (devItemButton < 2 && !wwOnButton()) {
             const int btn = devItemButton == 0 ? SELECT_ITEM_X : SELECT_ITEM_Y;
             ::dComIfGs_setSelectItemIndex(btn, SLOT_4);
             ::dComIfGs_setMixItemIndex(btn, SLOT_15);
