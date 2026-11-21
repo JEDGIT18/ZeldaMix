@@ -7,7 +7,7 @@
 //   AIM=off
 //   POS=x,y,z[,yawDeg]      put him there (once per change of the line; TP Link too)
 //   FACE=@prof,n            turn him to face that actor (once per change); FACE=x,y,z a point
-//   STEER=x,y,z[,near] | STEER=@prof,n[,near[,front]] | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
+//   STEER=x,y,z[,near] | STEER=@prof,n[,near[,front]] (front -1: its body) | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
 //                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
 //   BOOTS=1|0               Iron Boots on / off (his boots button pressed until they are)
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
@@ -319,7 +319,7 @@ void ww_lab_boss(::daAlink_c* alink) {
         if (g_cmd.steer == 2) {
             ::fopAc_ac_c* a = find_actor(g_cmd.steerProf, g_cmd.steerN, b->current.pos);
             ok = a != nullptr;
-            if (ok) t = a->eyePos;  // (its attention point: a boss's weak spot)
+            if (ok) t = g_cmd.steerFront < 0.0f ? a->current.pos : a->eyePos;  // (eye: its attention point, a boss's weak spot)
             if (ok && g_cmd.steerFront > 0.0f && !s_frontDone) {  // round its body to the eye's side first
                 cXyz dir(t.x - a->current.pos.x, 0.0f, t.z - a->current.pos.z);
                 const f32 l = dir.abs();
