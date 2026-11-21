@@ -175,6 +175,7 @@ BOOL daPy_lk_c::procZmPuppet() {
         !zm_puppet_board(this, s_tp.proc, s_puppetAnm) &&  // TP's ice leaf (ww_board.inc)
         !zm_puppet_horse(this, s_tp.proc, s_puppetAnm) &&  // TP's Epona (ww_horse.inc)
         !zm_puppet_wolf(this, s_tp.proc, s_puppetAnm) &&  // TP's transformation (ww_wolf.inc)
+        !zm_puppet_twgate(this, s_tp.proc, s_puppetAnm) &&  // TP's twilight gate pull-in (ww_twgate.inc)
         !zm_puppet_whistle(this, s_tp.proc, s_puppetAnm) &&  // TP's call grass and hawk (ww_whistle.inc)
         !zm_puppet_freezefire(this, s_tp.proc, s_puppetAnm) &&  // TP's lava / freezing water (ww_freezefire.inc)
         !zm_puppet_handoff(this, s_tp.proc, s_puppetAnm) &&  // TP's item show / shop drink (ww_cs_handoff.inc)
@@ -194,6 +195,7 @@ BOOL daPy_lk_c::procZmPuppet() {
 // moves him
 void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     s_tp.proc = tp->mProcID;
+    zm_twgate_trace(tp);  // (dev: TP's twilight gate pull-in, ww_twgate.inc)
     s_tp.param0 = tp->mDemo.getParam0();
     s_tp.frame = tp->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);

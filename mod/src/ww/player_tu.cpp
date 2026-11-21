@@ -145,6 +145,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_cs_pedestal.inc"  // TP's Master Sword pedestal, sword / rod revive (TP runs, WW poses)
 #include "ww/compat/ww_horse.inc"  // TP's Epona (TP rides, WW drawn on her)
 #include "ww/compat/ww_wolf.inc"  // TP's transformation to the wolf and back (TP runs, WW poses + colour)
+#include "ww/compat/ww_twgate.inc"  // TP's twilight gates: pulled in (TP runs, WW pose)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage

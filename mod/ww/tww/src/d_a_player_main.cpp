@@ -11474,7 +11474,7 @@ BOOL daPy_lk_c::execute() {
         } else {
             mCurrAttributeCode = dComIfG_Bgsp()->GetAttributeCode(mAcch.m_gnd);
         }
-        dStage_RoomCheck(&mAcch.m_gnd);
+        if (!zm_puppet_on(this)) dStage_RoomCheck(&mAcch.m_gnd); // [zeldamix] TP's events: TP's room check (TP skips it in its twilight gate pull)
         checkFallCode();
         
         if (mAcch.ChkGroundHit()) {

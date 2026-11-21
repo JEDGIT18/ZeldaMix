@@ -1135,6 +1135,13 @@ RULES = [
      "wooden sword: sheathe sound"),
     (r"seStartOnlyReverb\(JA_SE_LK_SW_PULLOUT_S\);", "seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
      "wooden sword: draw sound"),
+    # His room check (stay room) in TP's events: TP's own execute runs Link there and does TP's room check
+    # (daAlink_c::setRoomInfo), which TP skips while a twilight gate pulls Link in (PROC_TW_GATE: the pull
+    # crosses into the gate's next room, and the event's NEXT cut reads the stay room's scene list - with
+    # WW's check it found room 2 with none, changed scene to "" and hung on a black screen, story audit T7)
+    (r"^(        )dStage_RoomCheck\(&mAcch\.m_gnd\);(\r?)$",
+     r"\1if (!zm_puppet_on(this)) dStage_RoomCheck(&mAcch.m_gnd); // [zeldamix] TP's events: TP's room check (TP skips it in its twilight gate pull)\2",
+     "puppet: TP's room check"),
 ]
 
 
