@@ -11,6 +11,6 @@
     {"id": "items", "priority": 5, "goal": "his items where TP has a match and no magic is needed: boomerang, bow (normal arrows), hookshot, grappling hook, bombs", "done_when": "each item row used in game", "status": "planned"},
     {"id": "magic", "priority": 6, "goal": "a WW magic meter for WW Link: TP's unused save magic fields (mMaxMagic/mMagic) and its dormant HUD magic meter, a way to refill it in TP (drops or regen), and his magic-gated sword effects (charged spin sparks need magic + spin learned)", "done_when": "the meter shows and drains/refills in game; the charged spin shows its sparks like the WWHD reference", "status": "planned"},
     {"id": "magic_items", "priority": 7, "goal": "his items that use magic: Deku Leaf, fire and ice arrows, light arrows, Magic Armor, Hurricane Spin", "done_when": "each spends magic and plays like the WWHD reference side by side", "status": "planned"},
-    {"id": "parry", "priority": 8, "goal": "his parry attacks against TP enemies: TP enemies get WW-style parry windows (fopEn_enemy_c::setBtAttackData) so the A prompt flashes during their attacks", "done_when": "a Bokoblin attack shows the parry prompt and A performs the parry jump/roll", "status": "planned"}
+    {"id": "parry", "priority": 8, "goal": "his parry attacks against TP enemies: TP enemies get WW-style parry windows (fopEn_enemy_c::setBtAttackData) so the A prompt flashes during their attacks", "done_when": "a Bokoblin attack shows the parry prompt and A performs the parry jump/roll", "status": "built"}
   ]
 }

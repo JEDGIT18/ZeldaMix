@@ -878,6 +878,8 @@ RULES = [
      r"\1\2        zm_parry_prompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)\2", "parry prompt"),
     (r"(        if \(m34C5 == 5 \|\| \(spBattleTrigger\(\) && [^\r\n]*\{)(\r?\n)(?!\s+zm_parry_start)",
      r"\1\2            zm_parry_start(this, enemy); // [zeldamix] trace (ww_parry.inc)\2", "parry start trace"),
+    # ... aimed where TP's swing carries the enemy by its last hit frame (TP enemies lunge: tp_parry.cpp)
+    (r"\benemy->current\.pos\b", "::zm::tp_parry_enemy_pos(enemy)", "parry aim: TP enemy lunge"),
     # TP's spin reach (ww_swordskill.inc): his spin also carries TP Link's spin sphere (50 up, radius 130 -> 260)
     (r"(        dComIfG_Ccsp\(\)->SetMass\(&mAtCyl, 1\);)(\r?\n)(?!\s+zm_spin_sphere\(this\))",
      r"\1\2        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2", "spin sphere"),

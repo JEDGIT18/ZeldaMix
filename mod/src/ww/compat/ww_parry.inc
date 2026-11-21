@@ -23,7 +23,20 @@ namespace ww {
 namespace {
 u32 s_parryShownAt = 0xFFFFFFF0u;  // g_Counter frame of the last chance shown
 bool s_parryTrace = std::getenv("ZM_DEV_PARRYTRACE") != nullptr;
+u8 s_parryJumpCut = 0;  // the TP cut type this jump parry reports (0: the sheet's)
+fpc_ProcID s_parryTarget = fpcM_ERROR_PROCESS_ID_e;  // the enemy this parry dodges
+
+// The parry move's own frames: from A (BtJump / BtRoll / BtVerticalJump) through its cut, until he lands
+bool zm_parry_move(const daPy_lk_c* b) {
+    const int p = int(b->mCurProc);
+    return p == daPy_lk_c::daPyProc_BT_JUMP_e || p == daPy_lk_c::daPyProc_BT_JUMP_CUT_e || p == daPy_lk_c::daPyProc_BT_ROLL_e ||
+           p == daPy_lk_c::daPyProc_BT_ROLL_CUT_e || p == daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_e ||
+           p == daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e;
+}
 }  // namespace
+
+// The chance shows this frame or the last (tp_parry.cpp: TP's "Chance" label reads "Parry" then)
+bool zm_parry_chance_shown() { return u32(g_Counter.mCounter0) - s_parryShownAt <= 1; }
 
 void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
@@ -51,9 +64,34 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
 
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
+    s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;
+    s_parryTarget = ::fopAcM_GetID(enemy);
     ::zm::dev("parry: A -> {} vs {} ({}) frame {:.1f} [{:.0f},{:.0f}) height {:.0f} bodyR {:.0f} from proc {}",
               w.type == 1 ? "jump over (BtJump)" : w.type == 2 ? "roll around (BtRoll)" : w.type == 3 ? "hop (BtVerticalJump)" : "?",
               w.what, int(::fopAcM_GetID(enemy)), w.now, w.start, w.end, w.height, w.bodyR, int(b->mCurProc));
+}
+
+// After the sheet's cut type (ww_body.inc): a jump parry on a Bokoblin / Bulblin reports TP's finisher, not the
+// Helm Splitter (main's pick: TP kills them outright on HEAD_JUMP, which TP only allows after a shield-attack stun)
+void zm_parry_cut_type(::daAlink_c* alink, daPy_lk_c* b) {
+    if (b->mCurProc == daPy_lk_c::daPyProc_BT_JUMP_CUT_e && s_parryJumpCut != 0) alink->mCutType = s_parryJumpCut;
+}
+
+// Before his execute (ww_body.inc): the enemy being parried can't hurt him from the A press until he lands (main's
+// pick 2026-11-21: in WW the move carries him clear of the swing; TP's hit volumes are bigger and stay on longer).
+// Only that enemy, only the parry move's frames; other enemies still hit. Traced.
+void zm_parry_guard(daPy_lk_c* b) {
+    if (s_parryTarget == fpcM_ERROR_PROCESS_ID_e) return;
+    if (!zm_parry_move(b)) {
+        s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
+        return;
+    }
+    if (!b->mCyl.ChkTgHit()) return;
+    const ::fopAc_ac_c* a = b->mCyl.GetTgHitAc();
+    if (a == nullptr || ::fopAcM_GetID(a) != s_parryTarget) return;
+    ::zm::dev("parry: hit by the parried enemy ({}) ignored in proc {:#x} (atp {})", int(s_parryTarget), int(b->mCurProc),
+              int(b->mCyl.GetTgHitObj() ? b->mCyl.GetTgHitObj()->GetAtAtp() : -1));
+    b->mCyl.ClrTgHit();
 }
 
 // Lab, once a frame (ww_lab_setup): tp_parry.cpp's spawn / label dump / window trace; the prompt going away and

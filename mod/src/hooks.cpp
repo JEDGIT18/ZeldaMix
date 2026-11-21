@@ -77,6 +77,7 @@ ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
 ModResult install_shade_lab_hooks(ModError* error);  // ww/tp_shade_lab.cpp (lab only)
 ModResult install_goroncatch_hooks(ModError* error);  // ww/tp_goroncatch.cpp
 ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
+ModResult install_parry_hooks(ModError* error);  // ww/tp_parry.cpp: "Parry" on TP's A button
 ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
 ModResult install_fanfare_hooks(ModError* error);    // ww/tp_fanfare.cpp
 void ww_fanfare_frame();                            // ww/tp_fanfare.cpp
@@ -641,6 +642,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_shade_lab_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_parry_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_bomb_hooks(error); r != MOD_OK) return r;

@@ -29,13 +29,23 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_meter2_info.h"
 #include "d/d_msg_class.h"
+#include "d/d_meter2_draw.h"
 #include "f_op/f_op_actor_mng.h"
+#include "mods/svc/hook.hpp"
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "ww/zm_parry.hpp"
+
+// TP's A-button texts come straight from the message data (dMeter2Info_c::getStringKana reads zel_00.bmg; the
+// MessageService overrides only reach talk text), so the label is swapped where the HUD asks for it.
+DEFINE_HOOK_SYMBOL("dMeter2Draw_c::getActionString", char*(dMeter2Draw_c*, u8, u8, u8*), MeterGetActionString);
+
+namespace ww {
+bool zm_parry_chance_shown();  // ww_parry.inc
+}
 
 namespace zm {
 namespace {
@@ -57,20 +67,32 @@ void open(ParryWindow& w, u8 type, f32 hitFirst, f32 hitLast, f32 now, f32 reach
 
 // Bokoblin (d_a_e_oc.cpp executeAttack, 1379-1530): E_OC_ACTION_ATTACK; state 1 = attack_b (bck 5), state 2 =
 // attack_c (bck 6); both: attack spheres on frames 14-22 (:1454).
+// Its jump parry reports TP's finisher, not the Helm Splitter: TP kills a Bokoblin outright on HEAD_JUMP (:701),
+// which TP only allows after a shield-attack stun (main 2026-11-21).
 void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
     const daE_OC_c* e = static_cast<const daE_OC_c*>(a);
     if (e->mActionMode != 4 /* E_OC_ACTION_ATTACK (d_a_e_oc.cpp) */ || e->mpMorf == nullptr) return;
     const f32 f = e->mpMorf->getFrame();
     if (e->mOcState == 1) open(w, JUMP, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f, "Bokoblin attack_b (overhead club)");
     else if (e->mOcState == 2) open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f, "Bokoblin attack_c (side swing)");
+    w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+    // its swing carries it forward: oc_attackb/c_trans (:61-69) by frame - 9, 0..9 (:1381)
+    if (w.type != 0) {
+        const f32* trans = e->mOcState == 1 ? E_OC_n::oc_attackb_trans : E_OC_n::oc_attackc_trans;
+        int i = int(f - 9.0f);
+        i = i < 0 ? 0 : i > 9 ? 9 : i;
+        w.lunge = trans[9] - (f < 9.0f ? 0.0f : trans[i]);
+    }
 }
 
 // Bulblin on foot (d_a_e_rd.cpp e_rd_fight, 1446-1548): ACTION_FIGHT (4); mode 1 holds the wind-up (frames 0-30
-// looped), mode 2 swings from frame 30: hit frames 44-47 (:1485).
+// looped), mode 2 swings from frame 30: hit frames 44-47 (:1485). Jump parry = TP's finisher, not HEAD_JUMP (an
+// outright kill, :4374), as for the Bokoblin.
 void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
     const e_rd_class* e = reinterpret_cast<const e_rd_class*>(a);
     if (e->action != 4 || e->mode != 2 || e->anm_p == nullptr) return;
     open(w, JUMP, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f, "Bulblin club swing");
+    w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Lizalfos (d_a_e_dn.cpp): ACTION_ATTACK_0 (4, e_dn_attack_0 :1466): sword 22-28 (:1479); ACTION_ATTACK (5,
@@ -84,6 +106,9 @@ void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
     else if (e->action == 5 && f < 19.0f) open(w, ROLL, 13.0f, 18.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos sword (attack)");
     else if (e->action == 5) open(w, HOP, 25.0f, 30.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos tail (attack)");
     else if (e->action == 6) open(w, HOP, 33.0f, 41.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos tail spin");
+    // the tail moves it forward each hit frame: 25 (:1536-1540), 30 for the spin (:1601-1605)
+    if (e->action == 5 && w.type == HOP) w.lunge = 25.0f * (30.0f - (f > 25.0f ? f : 25.0f) + 1.0f);
+    if (e->action == 6 && w.type == HOP) w.lunge = 30.0f * (41.0f - (f > 33.0f ? f : 33.0f) + 1.0f);
 }
 
 // Dynalfos (d_a_e_mf.cpp): ACTION_ATTACK (5, e_mf_attack :1369): sword 15-20 (:1396), tail 34-43 (:1401);
@@ -95,6 +120,9 @@ void dynalfos(const fopAc_ac_c* a, ParryWindow& w) {
     if (e->mAction == 5 && f < 21.0f) open(w, ROLL, 15.0f, 20.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos sword");
     else if (e->mAction == 5) open(w, HOP, 34.0f, 43.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos tail");
     else if (e->mAction == 6) open(w, HOP, 33.0f, 41.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos tail spin");
+    // forward each tail hit frame: 25 (:1404-1413), 30 for the spin (:1470-1476)
+    if (e->mAction == 5 && w.type == HOP) w.lunge = 25.0f * (43.0f - (f > 34.0f ? f : 34.0f) + 1.0f);
+    if (e->mAction == 6 && w.type == HOP) w.lunge = 30.0f * (41.0f - (f > 33.0f ? f : 33.0f) + 1.0f);
 }
 
 // Stalfos (d_a_e_sf.cpp): ACTION_ATTACK_0 (4, e_sf_attack_0 :547): hit 15-22 (:561); ACTION_ATTACK (5,
@@ -142,6 +170,40 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
     // (past its end: none - WW's enemies publish type 0 outside their attacks)
     if (s_win.type != 0 && s_win.now >= s_win.end) s_win = ParryWindow{};
     return s_win;
+}
+
+// WW's word for the chance on TP's A button: TP's "Chance" slot (BUTTON_STATUS_CHANCE 0x6B, sheets/buttons.json)
+// reads "Parry" while WW Link's parry chance shows (main 2026-11-21); TP's own uses keep TP's text.
+namespace {
+void on_get_action_string(ModContext*, void* args, void* retval, void*) {
+    dMeter2Draw_c* self = mods::arg<dMeter2Draw_c*>(args, 0);
+    const u8 action = mods::arg<u8>(args, 1);
+    const u8 type = mods::arg<u8>(args, 2);
+    u8* drawType = mods::arg<u8*>(args, 3);
+    char* r = MeterGetActionString::g_orig(self, action, type, drawType);
+    if (action == BUTTON_STATUS_CHANCE && ww::zm_parry_chance_shown()) {
+        static char s_parry[32];
+        std::snprintf(s_parry, sizeof(s_parry), "Parry");
+        r = s_parry;
+    }
+    if (retval) *static_cast<char**>(retval) = r;
+}
+}  // namespace
+
+ModResult install_parry_hooks(ModError* error) {
+    if (mods::hook::replace<MeterGetActionString>(on_get_action_string) != MOD_OK) {
+        return mods::set_error(error, MOD_ERROR, "could not hook dMeter2Draw_c::getActionString");
+    }
+    return MOD_OK;
+}
+
+cXyz tp_parry_enemy_pos(const fopAc_ac_c* a) {
+    const ParryWindow& w = tp_parry_window(a);
+    cXyz p = a->current.pos;
+    const f32 l = w.type != 0 && w.lunge > 0.0f ? w.lunge : 0.0f;
+    p.x += l * cM_ssin(a->shape_angle.y);
+    p.z += l * cM_scos(a->shape_angle.y);
+    return p;
 }
 
 // ---- lab ----

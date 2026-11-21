@@ -80,7 +80,7 @@ BOOL daPy_lk_c::changeSpecialBattle() {
 
 /* 8013E454-8013E72C       .text procBtJump_init__9daPy_lk_cFP13fopEn_enemy_c */
 BOOL daPy_lk_c::procBtJump_init(fopEn_enemy_c* enemy) {
-    cXyz local_34 = enemy->current.pos - current.pos;
+    cXyz local_34 = ::zm::tp_parry_enemy_pos(enemy) - current.pos;
     commonProcInit(daPyProc_BT_JUMP_e);
     gravity = m_HIO->mBattle.mBJump.m.field_0x20;
     setSingleMoveAnime(
@@ -101,9 +101,9 @@ BOOL daPy_lk_c::procBtJump_init(fopEn_enemy_c* enemy) {
     shape_angle.y = current.angle.y;
     dComIfGp_setPlayerStatus0(0, daPyStts0_UNK2_e);
     mProcVar0.m34D0 = 0;
-    m370C.x = enemy->current.pos.x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y);
-    m370C.y = enemy->current.pos.y;
-    m370C.z = enemy->current.pos.z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y);
+    m370C.x = ::zm::tp_parry_enemy_pos(enemy).x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y);
+    m370C.y = ::zm::tp_parry_enemy_pos(enemy).y;
+    m370C.z = ::zm::tp_parry_enemy_pos(enemy).z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y);
     if (m_HIO->mBattle.mBJump.m.field_0x18 <= 0.0f) {
         speed.y = m35A0;
         mNormalSpeed = m35A4;
@@ -239,9 +239,9 @@ BOOL daPy_lk_c::procBtRoll_init(fopEn_enemy_c* enemy) {
     mNormalSpeed = 0.0f;
 
     cXyz local_38;
-    local_38.x = 0.5f * (current.pos.x + (enemy->current.pos.x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y)));
-    local_38.y = 0.5f * (enemy->current.pos.y + current.pos.y);
-    local_38.z = 0.5f * (current.pos.z + (enemy->current.pos.z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y)));
+    local_38.x = 0.5f * (current.pos.x + (::zm::tp_parry_enemy_pos(enemy).x - ::ww::ww_enemy_bt_BodyR(enemy) * cM_ssin(enemy->shape_angle.y)));
+    local_38.y = 0.5f * (::zm::tp_parry_enemy_pos(enemy).y + current.pos.y);
+    local_38.z = 0.5f * (current.pos.z + (::zm::tp_parry_enemy_pos(enemy).z - ::ww::ww_enemy_bt_BodyR(enemy) * cM_scos(enemy->shape_angle.y)));
 
     daPy_ANM anm;
     if (mDirection == DIR_LEFT) {

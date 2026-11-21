@@ -772,4 +772,6 @@ class daPy_lk_c;
 void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy);  // ww_parry.inc: WW showed the chance (port rule)
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy);   // ww_parry.inc: A took it (port rule)
 void zm_parry_lab(const fopAc_ac_c* link, daPy_lk_c* b);      // ww_parry.inc: lab spawn / traces (ww_lab_setup)
+void zm_parry_cut_type(::daAlink_c* alink, daPy_lk_c* b);    // ww_parry.inc: TP cut type per enemy (ww_body.inc)
+void zm_parry_guard(daPy_lk_c* b);                          // ww_parry.inc: the parried enemy can't hit him (ww_body.inc)
 #include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword as WWHD's Boko Stick (ww_wood.inc)

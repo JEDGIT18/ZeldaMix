@@ -1512,6 +1512,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_throw_damage_pre(g_body);  // TP's throw damage (ww_throwdmg.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
+    ww::zm_parry_guard(g_body);      // the enemy being parried can't hit him (ww_parry.inc)
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going
     g_body->execute();
     dev_stall_end();
@@ -1768,6 +1769,7 @@ bool ww_body_execute(daAlink_c* alink) {
             break;
         }
     }
+    ww::zm_parry_cut_type(alink, g_body);  // a parry's TP cut type per enemy (ww_parry.inc)
     alink->mComboCutCount = ww::zm_tp_cut_count(g_body, alink->mCutType);  // TP's swing count (ww_swordskill.inc)
     foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;

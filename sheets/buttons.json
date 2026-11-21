@@ -24,7 +24,7 @@
     {"id": "stop", "ww_value_enum": "dActStts_STOP_e", "tp_status_enum": "BUTTON_STATUS_QUIT", "status": "planned"},
     {"id": "let_go_rope", "ww_value_enum": "dActStts_LET_GO_ROPE_e", "tp_status_enum": "BUTTON_STATUS_LET_GO", "status": "planned"},
     {"id": "next", "ww_value_enum": "dActStts_NEXT_e", "tp_status_enum": "BUTTON_STATUS_NEXT", "status": "planned"},
-    {"id": "parry", "ww_value_enum": "dActStts_PARRY_e", "tp_status_enum": "BUTTON_STATUS_DODGE", "status": "planned"},
+    {"id": "parry", "ww_value_enum": "dActStts_PARRY_e", "tp_status_enum": "BUTTON_STATUS_CHANCE", "status": "built"},
     {"id": "pick_up", "ww_value_enum": "dActStts_PICK_UP_e", "tp_status_enum": "BUTTON_STATUS_PICK_UP", "status": "planned"},
     {"id": "info", "ww_value_enum": "dActStts_INFO_e", "tp_status_enum": "BUTTON_STATUS_INFO", "status": "planned"},
     {"id": "read", "ww_value_enum": "dActStts_READ_e", "tp_status_enum": "BUTTON_STATUS_READ", "status": "planned"},
