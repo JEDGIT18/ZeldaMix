@@ -362,9 +362,25 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
             s_ct.peakAt = s_ct.frame;
         }
     }
-    ::zm::dev("parrycam: {} {} proc {:#x} head ({:.2f},{:.2f}) feet ({:.2f},{:.2f}) margin {:.2f} yaw {:.1f} d {:.1f} cam {} lock {}",
+    // his facing as drawn (the last frame): shape angle, the centre and chest joints' x / z axes (degrees), the enemy's way
+    f32 jc0 = 0, jc2 = 0, jk0 = 0, jk2 = 0, toE = 0;
+    if (b->mpCLModel != nullptr) {
+        MtxP mc = b->mpCLModel->getAnmMtx(1), mk = b->mpCLModel->getAnmMtx(4);
+        const f32 k = 180.0f / 32768.0f;
+        jc0 = f32(cM_atan2s(mc[0][0], mc[2][0])) * k;
+        jc2 = f32(cM_atan2s(mc[0][2], mc[2][2])) * k;
+        jk0 = f32(cM_atan2s(mk[0][0], mk[2][0])) * k;
+        jk2 = f32(cM_atan2s(mk[0][2], mk[2][2])) * k;
+    }
+    if (const ::fopAc_ac_c* e = zm_parry_enemy()) {
+        const cXyz E = zm_parry_body(e);
+        toE = f32(cLib_targetAngleY(&b->current.pos, &E)) * (180.0f / 32768.0f);
+    }
+    ::zm::dev("parrycam: {} {} proc {:#x} head ({:.2f},{:.2f}) feet ({:.2f},{:.2f}) margin {:.2f} yaw {:.1f} d {:.1f} cam {} lock {} | "
+              "face {:.1f} ctrj {:.1f},{:.1f} chestj {:.1f},{:.1f} toE {:.1f} anim {:.1f}",
               s_ct.on ? (moving ? "move" : "after") : "lock", s_ct.on ? s_ct.frame : 0, int(b->mCurProc), hx, hy, fx, fy, margin, yaw,
-              dyaw, ::zm::ww_lockon_parry_mode(), int(locked));
+              dyaw, ::zm::ww_lockon_parry_mode(), int(locked), f32(b->shape_angle.y) * (180.0f / 32768.0f), jc0, jc2, jk0, jk2, toE,
+              b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
     if (s_ct.on) {
         s_ct.frame++;
         if (s_ct.land >= 0 && s_ct.frame - s_ct.land > 45) zm_parry_cam_summary();  // 1.5 s after the landing
