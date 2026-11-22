@@ -372,6 +372,18 @@ void ww_lab_boss(::daAlink_c* alink) {
             }
         }
     }
+    // dev: the WW hookshot's fire conditions while aiming (checkNextActionHookshotReady)
+    if (b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e) {
+        static int s_hd = 0;
+        daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+        if (hs != nullptr && !hs->checkWait() && (s_hd % 3) == 0)
+            ::zm::dev("bosslab hook tip ({:.0f}, {:.0f}, {:.0f}) shot {} return {} pull {}", hs->current.pos.x, hs->current.pos.y, hs->current.pos.z,
+                      int(hs->checkShot() != 0), int(hs->checkReturn() != 0), int(hs->checkPull() != 0));
+        if ((s_hd++ % 6) == 0)
+            ::zm::dev("bosslab hook: button {} equip {:#x} ready {:#x} 355C {} 355E {} readyAnime {} wait {} shot {}", int(b->itemButton() != 0),
+                      int(b->mEquipItem), int(b->getReadyItem()), int(b->m355C), int(b->m355E), int(b->checkHookshotReadyAnime() != 0),
+                      hs ? int(hs->checkWait() != 0) : -1, hs ? int(hs->checkShot() != 0) : -1);
+    }
     // the aim
     const int proc = b->mCurProc;
     const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
