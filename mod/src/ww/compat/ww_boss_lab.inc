@@ -10,11 +10,16 @@
 //   STEER=x,y,z[,near] | STEER=@prof,n[,near[,front]] (front -1: its body) | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
 //                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
 //   BOOTS=1|0               Iron Boots on / off (his boots button pressed until they are)
+//   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
+//   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
 //   LIST=prof               trace every actor of that profile (id, pos, eye, health) once per change
 //   TRACE=prof[,frames]     trace that actor's pos / health every `frames` (default 15) frames
 // The aim is what a player's stick would do (the action itself is his own: his item, TP's reactions); it only spares
 // pad scripts the aiming by trial.
+}  // namespace ww
+namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; }  // devpad.cpp
+namespace ww {
 namespace zm_bosslab {
 struct Cmd {
     struct Aim {
@@ -29,6 +34,8 @@ struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
     int traceProf = 0, traceEvery = 15;
     bool fmChain = false;
+    char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
+    bool morphP2 = false;  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
     int boots = -1;  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
     // STEER: walk him (the pad's main stick, as a player would) to a point / actor / TP chain end, stop within `near`
     int steer = 0;  // 0 off, 1 point, 2 actor, 3 chain end
@@ -113,6 +120,10 @@ void read_file(const char* path) {
             }
         } else if (std::strncmp(line, "BOOTS=", 6) == 0) {
             c.boots = std::atoi(line + 6);
+        } else if (std::strncmp(line, "HP=", 3) == 0) {
+            std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
+        } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
+            c.morphP2 = true;
         } else if (std::strncmp(line, "FMCHAIN", 7) == 0) {
             c.fmChain = true;
         } else if (std::strncmp(line, "TRACE=", 6) == 0) {
@@ -171,11 +182,26 @@ void boss_progress_trace() {
 
 // ZM_DEV_DUNSW=n: dungeon save switch n on, then the stage entered again (lab only; e.g. Ganondorf, D_MN09B: switch 1 =
 // his horseback phase is over, he starts on foot - b_gnd.cpp:4954; the horseback phase belongs to agent EPONA2)
+// ZM_DEV_ZONESW=n: the same with zone switch n of his room (e.g. Stallord, D_MN10A: zone switch 0 = his opening demo
+// already seen, the short version TP plays after a retry - b_ds.cpp:5637)
 void boss_lab_dunsw() {
     static const char* s_sw = std::getenv("ZM_DEV_DUNSW");
+    static const char* s_zone = std::getenv("ZM_DEV_ZONESW");
     static bool s_done = false;
-    if (s_sw == nullptr || s_done) return;
+    if ((s_sw == nullptr && s_zone == nullptr) || s_done) return;
     s_done = true;
+    if (s_zone != nullptr) {
+        const int zsw = std::atoi(s_zone);
+        const int room = ::dComIfGp_roomControl_getStayNo();
+        if (::dComIfGs_isZoneSwitch(zsw, room)) {
+            ::zm::dev("bosslab: zone switch {} of room {} already on", zsw, room);
+            return;
+        }
+        ::dComIfGs_onZoneSwitch(zsw, room);
+        ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(), ::dComIfGs_getStartPoint(), room, -1);
+        ::zm::dev("bosslab: zone switch {} on, {} entered again", zsw, ::dComIfGp_getStartStageName());
+        return;
+    }
     const int sw = std::atoi(s_sw);
     if (::dComIfGs_isSaveDunSwitch(sw)) return;
     ::dComIfGs_onSaveDunSwitch(sw);
@@ -241,6 +267,26 @@ void ww_lab_boss(::daAlink_c* alink) {
                 if (a == nullptr) break;
                 trace_actor("list", a);
             }
+        }
+    }
+    static char s_lastHp[48] = {};
+    if (std::strcmp(s_lastHp, g_cmd.hp) != 0) {
+        std::snprintf(s_lastHp, sizeof(s_lastHp), "%s", g_cmd.hp);
+        int prof = 0, n = -1, v = 0;
+        if (g_cmd.hp[0] == '@' && std::sscanf(g_cmd.hp + 1, "%x,%d,%d", &prof, &n, &v) == 3) {
+            if (::fopAc_ac_c* a = find_actor(prof, n, b->current.pos)) {
+                a->health = s16(v);
+                trace_actor("health set", a);
+            }
+        }
+    }
+    static bool s_p2 = false;
+    if (g_cmd.morphP2 && !s_p2) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, b->current.pos)) {
+            s_p2 = true;
+            a->health = 0;
+            static_cast<::b_ob_class*>(a)->field_0x4744 = 1;
+            trace_actor("Morpheel core beaten (lab)", a);
         }
     }
     static int s_tf = 0;
@@ -365,6 +411,9 @@ void ww_lab_boss(::daAlink_c* alink) {
                 pad.mMainStickPosY = -m * cM_scos(a);
                 pad.mMainStickValue = m;
                 pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+                ::zm::g_labStickX = pad.mMainStickPosX;  // (and from the next pad read on: TP's actors read the pad too)
+                ::zm::g_labStickY = pad.mMainStickPosY;
+                ::zm::g_labStickFrames = 2;
                 static int s_st = 0;
                 if ((s_st++ % 30) == 0)
                     ::zm::dev("bosslab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} proc {} demo {}", t.x, t.y, t.z, d, int(b->mCurProc),
