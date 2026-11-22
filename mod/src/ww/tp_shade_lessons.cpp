@@ -426,8 +426,9 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
             if (!lessonEv) s_evId = -2;
         }
         // His events stop the arena's actors; a WW magic arrow that struck him as one began froze in the air with
-        // its glow for the whole event (lesson 7's review). At each of his events, his arrows that are not in
-        // Link's hand go (TP arrow shells: their WW arrows and effects go with them).
+        // its glow for the whole event (lesson 7's review), and so did the light arrow nocked in his bow (his bow
+        // is not drawn in the event). At each of his events his arrows go (TP arrow shells: their WW arrows and
+        // effects go with them; a new one is nocked when he aims again).
         static bool s_evPrev = false;
         const bool evNow = dComIfGp_event_runCheck();
         if (ww_lessons() && evNow && !s_evPrev && pl != nullptr) {
@@ -436,14 +437,14 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
                 [](void* p, void* d) -> void* {
                     fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
                     Ctx& c = *static_cast<Ctx*>(d);
-                    if (fopAcM_GetName(ac) == fpcNm_ARROW_e && c.link->mItemAcKeep.getActor() != ac) {
+                    if (fopAcM_GetName(ac) == fpcNm_ARROW_e) {
                         fopAcM_delete(ac);
                         c.n++;
                     }
                     return nullptr;
                 },
                 &c);
-            if (c.n > 0) zm::dev("shade: his event began: {} arrow(s) in the air or stuck removed", c.n);
+            if (c.n > 0) zm::dev("shade: his event began: {} arrow(s) removed", c.n);
         }
         s_evPrev = evNow;
         // (lab trace: in his events, every second: his facing vs the player's direction, the distance)
@@ -634,7 +635,9 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
     if (dComIfGp_event_runCheck()) {
         hold = (s_n % 20) < 3 ? PAD_BUTTON_A : 0;
         s_c = 0;
-    } else if (s_bot == 2 && m != 2 && m != 19) {
+    } else if (s_bot == 2 && m == 19) {
+        if (s_c % 60 < 25) hold |= PAD_BUTTON_B;  // (a plain spin attack: released before the Hurricane's 47 frames)
+    } else if (s_bot == 2 && m != 2) {
         const int c = s_c % 30;
         press(PAD_BUTTON_B, 0, c);
         press(PAD_BUTTON_A, 15, c);
