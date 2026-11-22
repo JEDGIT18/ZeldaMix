@@ -32,6 +32,7 @@
 #include "d/actor/d_a_e_wb.h"
 #include "d/actor/d_a_horse.h"
 #include "d/actor/d_a_npc_coach.h"
+#include "d/actor/d_a_b_gnd.h"
 #include "d/d_meter2_info.h"
 #include "d/actor/d_a_npc.h"
 #include "f_op/f_op_actor_iter.h"
@@ -230,6 +231,30 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
+    if (a != nullptr && h != nullptr && std::strcmp(name, "ganon") == 0) {
+        // ("auto ganon": Ganondorf's horseback chase - L locks him while he is ahead (TP: Zelda shoots her light arrows at
+        // a locked Ganondorf in front); stunned (checkPiyo), ride to his side and swing B)
+        s_ganon = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_ganon, nullptr);
+        hx = 0.0f;
+        hy = 1.0f;
+        static int s_g = 0;
+        s_g++;
+        if (s_ganon == nullptr) return true;
+        b_gnd_class* g = reinterpret_cast<b_gnd_class*>(s_ganon);
+        const s16 y = h->shape_angle.y, gy = s_ganon->shape_angle.y;
+        const bool piyo = g->checkPiyo();
+        const cXyz aim = piyo ? s_ganon->current.pos + cXyz(cM_scos(gy), 0.0f, -cM_ssin(gy)) * 280.0f : s_ganon->current.pos;
+        const cXyz da = aim - h->current.pos;
+        const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
+        hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f, 1.0f);
+        if (afwd > 1500.0f && (s_g % 60) == 0) hold |= PAD_BUTTON_A;
+        if (!piyo && afwd > 0.0f) hold |= PAD_TRIGGER_L;
+        if (piyo && da.absXZ() < 700.0f && (s_g % 10) == 0) hold |= PAD_BUTTON_B;
+        if (dComIfGp_event_runCheck() && (s_g % 30) == 0) hold |= PAD_BUTTON_A;
+        if ((s_g % 30) == 0) ::zm::dev("auto ganon: {:.0f} ahead {:.0f} left, stunned {}, health {}", afwd, aleft, piyo ? 1 : 0, int(s_ganon->health));
+        return true;
+    }
     if (a != nullptr && h != nullptr && std::strcmp(name, "escort") == 0) {
         // ("auto escort": ride beside Telma's wagon - 350 to its left - spur when behind, B at a rider within 600)
         s_coach = nullptr;
@@ -238,7 +263,20 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         hy = 0.0f;
         if (s_coach == nullptr) return true;
         const s16 cy = s_coach->shape_angle.y, y = h->shape_angle.y;
-        const cXyz aim = s_coach->current.pos - cXyz(cM_ssin(cy), 0.0f, cM_scos(cy)) * 700.0f;  // (behind it)
+        cXyz aim = s_coach->current.pos - cXyz(cM_ssin(cy), 0.0f, cM_scos(cy)) * 700.0f;  // (behind it)
+        // (a boar rider within 2500 and the wagon not burning: after him, to his right side - TP: the riders must go)
+        s_foe = nullptr;
+        {
+            cXyz me0 = h->current.pos;
+            fopAcIt_Executor((fopAcIt_ExecutorFunc)find_foe, &me0);
+        }
+        const bool burning = static_cast<daNpcCoach_c*>(s_coach)->field_0x24c0 > 0;
+        // (boar riders only - their boars, on her level: not the archers on the cliffs)
+        if (s_foe != nullptr && s_foeD < 2000.0f && !burning && fopAcM_GetName(s_foe) == fpcNm_E_WB_e &&
+            std::fabs(s_foe->current.pos.y - h->current.pos.y) < 300.0f) {
+            const s16 fy = s_foe->shape_angle.y;
+            aim = s_foe->current.pos + cXyz(-cM_scos(fy), 0.0f, cM_ssin(fy)) * 250.0f;
+        }
         const cXyz da = aim - h->current.pos;
         const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
         static int s_e = 0;
@@ -259,7 +297,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         // (TP's hint: "lock on with L and use your Gale Boomerang": L held, Y tapped while locked)
         if (static_cast<daNpcCoach_c*>(s_coach)->field_0x24c0 > 0 && cfwd > 200.0f && cfwd < 1400.0f && (s_e % 90) < 40) {
             hold |= PAD_TRIGGER_L;
-            if ((s_e % 90) >= 15 && (s_e % 90) < 22) hold |= PAD_BUTTON_Y;
+            if ((s_e % 90) >= 15 && (s_e % 90) < 22) hold |= PAD_BUTTON_X;  // (lab: ZM_DEV_ITEM=boomerang puts it on X)
             if ((s_e % 90) == 0) ::zm::dev("auto escort: boomerang at the burning wagon ({:.0f} ahead)", cfwd);
         }
         // (a talk - Midna's hints - goes on with A; off Epona, A by her side gets back on)
