@@ -1453,6 +1453,25 @@ bool ww_body_execute(daAlink_c* alink) {
                 s_traceFrames = 6;
             }
         }
+        // dev: ZM_DEV_POS2=x,y,z,yawDeg@frame - a second move that frame of his body, whatever he holds (a carried
+        // load follows his hands): long carry walks (Uli's cradle) without the walk; TP Link: tp_lift.cpp.
+        // @carry: once he has carried something for 2 s
+        static int s_carryFrames = 0;
+        s_carryFrames = g_body->checkGrabAnime() ? s_carryFrames + 1 : 0;
+        if (const char* pv = std::getenv("ZM_DEV_POS2"); pv && std::strchr(pv, '@') &&
+            (std::strncmp(std::strchr(pv, '@') + 1, "carry", 5) == 0 ? s_carryFrames == 60 : s_frames == std::atoi(std::strchr(pv, '@') + 1))) {
+            cXyz p;
+            f32 yaw = -1.0f;
+            if (std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
+                g_body->current.pos = g_body->old.pos = p;
+                alink->current.pos = alink->old.pos = p;
+                g_body->mAcch.m_gnd.ClearPi();
+                g_body->mAcch.ClrGroundHit();
+                g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
+                if (yaw >= 0.0f) g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+                ::zm::dev("lab: moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+            }
+        }
         // dev: ZM_DEV_NEAR=profile[,dist] - once, he is put in front of the nearest actor of that profile
         // (along its facing, default 120 away), facing it: doors, chests, NPCs, signs for interaction tests
         static fpc_ProcID s_near = fpcM_ERROR_PROCESS_ID_e;
@@ -1520,6 +1539,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     ww::zm_parry_guard(g_body);      // the enemy being parried can't hit him (ww_parry.inc)
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going
+    ww::zm_sword_taken(g_body);      // TP took his sword (Talo, day 3): not in his hand (ww_tpequip.inc)
     g_body->execute();
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
