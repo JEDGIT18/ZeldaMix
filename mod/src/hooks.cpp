@@ -35,6 +35,7 @@ namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by thems
 namespace ww { void zm_horse_arrows_frame(bool puppet); }  // magic arrows on Epona (ww_actors.inc)
 namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
 namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)
+namespace ww { void zm_sand_trace(daAlink_c* a); }  // dev ZM_DEV_SANDTRACE (ww_sand.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -414,7 +415,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (!g_wwRanThisFrame && why && std::strcmp(why, "lab: TP Link") == 0) {
         // dev: ZM_DEV_POS for TP's own Link too (side-by-side references), once, after his room start
         static int s_tpFrames = 0;
-        if (++s_tpFrames == 60) {
+        static const int s_tpPosAt = std::getenv("ZM_DEV_POSDELAY") ? 30 + std::atoi(std::getenv("ZM_DEV_POSDELAY")) : 60;  // (ZM_DEV_POSDELAY: later)
+        if (++s_tpFrames == s_tpPosAt) {
             cXyz p;
             f32 yaw = -1.0f;
             if (const char* pv = std::getenv("ZM_DEV_POS"); pv && std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
@@ -466,6 +468,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
         ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
         ww::zm_wolf_trace_tp(link);    // dev WOLFDBG=2 (ww_wolf.inc)
+        ww::zm_sand_trace(link);       // dev ZM_DEV_SANDTRACE (ww_sand.inc)
         ww_body_follow(link);
         // TP's events as WW Link (user): drawn in TP Link's place with his own animations
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)

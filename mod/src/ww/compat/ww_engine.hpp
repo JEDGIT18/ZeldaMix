@@ -245,6 +245,7 @@ inline int zm_tp_lava_void_code(const cBgS_PolyInfo& p) {
     return ::dComIfG_Bgsp().GetPolyAtt0(p) == 6 ? 6 : 0;            // dBgS_Attr_LAVA_e
 }
 // TP's quicksand (ww_sand.inc)
+f32 zm_sand_sink();                              // his model's depth in TP's sand (TP mSinkShapeOffset)
 void zm_sand_frame(daPy_lk_c* b);                // after his execute: sinking, speed, swallowed
 void zm_sand_concat(daPy_lk_c* b);               // setWorldMatrix: his model down into the sand
 bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook);  // hanging by the Double Clawshot: the held claw's hook

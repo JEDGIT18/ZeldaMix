@@ -14,6 +14,7 @@ f32 s_sandSink = 0.0f;  // his model's offset into the sand (TP mSinkShapeOffset
 }  // namespace
 
 f32 zm_sand_sink() { return s_sandSink; }
+void zm_sand_trace(::daAlink_c* a);  // (dev, below)
 
 // After his execute
 void zm_sand_frame(daPy_lk_c* b) {
@@ -63,6 +64,7 @@ void zm_sand_frame(daPy_lk_c* b) {
     if (kind == 4 && s_sandSink < -15.0f) cap = a->mpHIO->mBasic.m.mIndoorSpeedFactor * b->mMaxNormalSpeed;
     if (cap >= 0.0f && b->mNormalSpeed > cap) b->mNormalSpeed = cap;
     a->mSinkShapeOffset = s_sandSink;  // TP's objects and camera read TP Link's
+    zm_sand_trace(a);  // (dev ZM_DEV_SANDTRACE)
     // swallowed (TP checkRestartRoom: on kind 2 ground): TP's sand pitfall and room restart
     if (ground && kind == 2) {
         ::zm::dev("sand: swallowed (sunk {:.0f}) - TP's sand return", s_sandSink);
@@ -74,7 +76,61 @@ void zm_sand_frame(daPy_lk_c* b) {
 }
 
 // setWorldMatrix (via zm_magne_concat): his model down into the sand
+// TP's depths are for TP Link's height: TP's attention point (the camera's centre) is 150 over his model's base
+// (setAttentionPos normalOffset) and stops sinking at -120 (field_0x3458), 30 over the sand; his head stays out
+// until he is swallowed. WW Link is shorter (his attention 92.5 over his feet): sunk the full 120 he was buried,
+// his attention 27 under the sand, and TP's camera, chasing it, went into the sand (black). His model sinks by
+// TP's depth in proportion to his height (92.5 / 150); TP's rules and timing (s_sandSink, mSinkShapeOffset) stay TP's.
+constexpr f32 kWwSandSinkScale = 92.5f / 150.0f;
 void zm_sand_concat(daPy_lk_c* b) {
     (void)b;
-    if (s_sandSink < 0.0f) mDoMtx_stack_c::transM(0.0f, s_sandSink, 0.0f);
+    if (s_sandSink < 0.0f) mDoMtx_stack_c::transM(0.0f, s_sandSink * kWwSandSinkScale, 0.0f);
+}
+
+// dev (ZM_DEV_SANDTRACE=1, WW Link and lab TP Link alike): each 5th frame of TP's sand / lava return (PROC_LAVA_RETURN
+// and its sand form) - where TP Link and the camera are
+void zm_sand_trace(::daAlink_c* a) {
+    static const bool s_on = std::getenv("ZM_DEV_SANDTRACE") != nullptr;
+    static int s_n = 0;
+    if (!s_on || a == NULL || (a->mProcID != ::daAlink_c::PROC_LAVA_RETURN && s_sandSink > -1.0f)) return;
+    if (s_n++ % 5 != 0) return;
+    camera_class* c = ::dComIfGp_getCamera(0);
+    const cXyz ce = c ? c->view.lookat.center : cXyz::Zero, ey = c ? c->view.lookat.eye : cXyz::Zero;
+    ::zm::dev("sand trace: proc {:#x} pos y {:.0f} sink {:.0f} attn y {:.0f} eyePos y {:.0f} subjEye y {:.0f} headTop y {:.0f} | cam centre y {:.0f} eye y {:.0f} dist {:.0f}",
+              int(a->mProcID), a->current.pos.y, a->mSinkShapeOffset, a->attention_info.position.y, a->eyePos.y, a->getSubjectEyePos()->y,
+              a->mHeadTopPos.y, ce.y, ey.y, (ce - ey).abs());
+    if (c != nullptr) {
+        ::dCamera_c& dc = ((::camera_process_class*)c)->mCamera;
+        ::zm::dev("sand trace: camera type {} mode {} state {} mapType {} | eye ({:.0f},{:.0f},{:.0f}) centre ({:.0f},{:.0f},{:.0f}) | puppet anim root y {:.0f}",
+                  int(dc.mCurType), int(dc.mCurMode), int(dc.mCurState), int(dc.mMapToolType), dc.mEye.x, dc.mEye.y, dc.mEye.z, dc.mCenter.x,
+                  dc.mCenter.y, dc.mCenter.z, a->mpLinkModel ? a->mpLinkModel->getAnmMtx(0)[1][3] : 0.0f);
+    }
+}
+
+// TP's sand pitfall (procCoLavaReturnInit(TRUE): PROC_LAVA_RETURN, field_0x3198 4) after he is swallowed: TP Link's
+// drowning anim takes his model on down into the sand (its root ~120 lower over the event) before the fade and the
+// room restart. WW Link was drawn standing on the sand there. He goes on down from his own swallowed depth by
+// TP Link's root's drop (his model scale as above), struggling: WW's caught pose (dProcCaught param 0, ANM_MOGAKU1).
+bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
+    static f32 s_root0 = 0.0f;
+    static bool s_on = false;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == NULL || proc != ::daAlink_c::PROC_LAVA_RETURN || a->field_0x3198 != 4) {
+        if (s_on) s_sandSink = 0.0f;
+        s_on = false;
+        return false;
+    }
+    const f32 root = a->mpLinkModel != NULL ? a->mpLinkModel->getAnmMtx(0)[1][3] : a->current.pos.y;
+    if (!s_on) {
+        s_on = true;
+        s_root0 = root;
+        ::zm::dev("sand: swallowed - WW pose MOGAKU1, sinking with TP Link's root");
+    }
+    s_sandSink = -120.0f + std::min(0.0f, root - s_root0);  // (zm_sand_concat draws it scaled)
+    b->m34C2 = 1;
+    if (curAnm != daPy_lk_c::ANM_MOGAKU1) {
+        b->setSingleMoveAnime(daPy_lk_c::ANM_MOGAKU1, 1.0f, 0.0f, -1, 3.0f);  // (WW dProcCaught_init)
+        curAnm = daPy_lk_c::ANM_MOGAKU1;
+    }
+    return true;
 }

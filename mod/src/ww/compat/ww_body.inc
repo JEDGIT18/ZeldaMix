@@ -1417,7 +1417,8 @@ bool ww_body_execute(daAlink_c* alink) {
     // the wall/line checks trace from old to current, so a stale old position lets him through walls.
     {  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs: past doors he can't
        // open yet - WW Link doesn't start TP's door/talk/chest events), after TP's room start has
-       // placed him
+       // placed him (ZM_DEV_POSDELAY=frames: later than 30, e.g. for a recording to be running first)
+        auto zm_dev_pos_delay = [](int def) { static const char* d = std::getenv("ZM_DEV_POSDELAY"); return d ? std::atoi(d) : def; };
         static fpc_ProcID s_moved = fpcM_ERROR_PROCESS_ID_e;
         static fpc_ProcID s_counted = fpcM_ERROR_PROCESS_ID_e;
         static int s_frames = 0;
@@ -1432,7 +1433,7 @@ bool ww_body_execute(daAlink_c* alink) {
             ::zm::dev("lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})", g_body->current.pos.x,
                 g_body->current.pos.y, g_body->current.pos.z, g_body->old.pos.x, g_body->old.pos.z, alink->current.pos.x, alink->current.pos.z);
         }
-        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved == fpcM_ERROR_PROCESS_ID_e && s_frames > 30) {  // once a launch (a respawn after lava/void kept dropping him back)
+        if (const char* pv = std::getenv("ZM_DEV_POS"); pv && s_moved == fpcM_ERROR_PROCESS_ID_e && s_frames > zm_dev_pos_delay(30)) {  // once a launch (a respawn after lava/void kept dropping him back)
             s_moved = g_owner;
             cXyz p;
             f32 yaw = -1.0f;
@@ -1779,6 +1780,13 @@ bool ww_body_execute(daAlink_c* alink) {
         const cXyz rel = g_body->attention_info.position - g_body->current.pos;
         alink->attention_info.position = g_body->current.pos + alink->mMagneBootsTopVec * rel.y;
     }
+    // sunk in TP's sand (ww_sand.inc): TP's camera centres on this point and keeps chasing it down once the sand
+    // swallows him; TP Link's never goes lower than 30 over his feet (setAttentionPos: base + 150, the base sunk at
+    // most 120). His (92.5 over his model's base) went ~12 lower, the swallow camera's centre then crossed the sand
+    // surface and its eye was pulled down into the sand (black). TP's floor for it.
+    if (ww::zm_sand_sink() < -15.0f) {
+        alink->attention_info.position.y = std::max(alink->attention_info.position.y, g_body->current.pos.y + 30.0f);
+    }
     alink->eyePos = g_body->eyePos;
     // TP's events start only when both sides allow them (dEvt_control_c::commonCheck): TP Link's own
     // condition, which TP's execute sets each frame (d_a_alink.cpp: on walkable ground and not flying -
@@ -2059,7 +2067,6 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 bool ww_body_own_event() {  // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon: ww_cannon.inc)
     return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body) || ww::zm_cannon_hook_fly(g_body));
 }
-
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
 void ww_lantern_draw(daAlink_c* link) {
