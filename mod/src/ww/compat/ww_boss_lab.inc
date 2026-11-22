@@ -114,6 +114,23 @@ void read_file(const char* path) {
             std::snprintf(c.face, sizeof(c.face), "%s", line + 5);
         } else if (std::strncmp(line, "LIST=", 5) == 0) {
             std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
+        } else if (std::strncmp(line, "GNDSCAN=", 8) == 0) {
+            // GNDSCAN=x0,z0,x1,z1,n,ytop: the floor height at n points on that line, looked down from ytop (finds ledges)
+            f32 x0 = 0, z0 = 0, x1 = 0, z1 = 0, top = 0;
+            int n = 0;
+            if (std::sscanf(line + 8, "%f,%f,%f,%f,%d,%f", &x0, &z0, &x1, &z1, &n, &top) == 6 && n > 1) {
+                f32 last = -G_CM3D_F_INF;
+                for (int i = 0; i < n && i < 400; i++) {
+                    const f32 t = f32(i) / f32(n - 1);
+                    dBgS_ObjGndChk gc;
+                    cXyz from(x0 + (x1 - x0) * t, top, z0 + (z1 - z0) * t);
+                    gc.SetPos(&from);
+                    const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
+                    ::zm::dev("bosslab: gnd ({:.0f}, {:.0f}) {:.0f}{}", from.x, from.z, gy,
+                              (i > 0 && std::fabs(gy - last) > 100.0f) ? " STEP" : "");
+                    last = gy;
+                }
+            }
         } else if (std::strncmp(line, "STEER=", 6) == 0) {
             const char* v = line + 6;
             std::snprintf(c.steerLine, sizeof(c.steerLine), "%s", v);
