@@ -387,6 +387,7 @@ void ww_lab_boss(::daAlink_c* alink) {
     // the aim
     const int proc = b->mCurProc;
     const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
+                        (proc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e && b->mpAttnActorLockOn == nullptr) ||
                         proc == daPy_lk_c::daPyProc_BOW_SUBJECT_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
                         proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e;
     static bool s_set = false;
