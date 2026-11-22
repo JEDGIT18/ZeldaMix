@@ -16,7 +16,7 @@
 
 bool zm_hstory_tune(const char* line);  // (ww_horse_story.inc: the story parts' lines)
 f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY);  // (ww_horse_story.inc: his seat in TP's jumps)
-f32 zm_hstory_tilt_pitch(::daAlink_c* a);       // (ww_horse_story.inc: her pitch on him in TP's landings)
+bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc);  // (ww_horse_story.inc: no sword yet in TP's comeback)
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
 //   HORSEPOSE=wwAnmHex,frame   his pose riding (frame < 0: played at its own pace)
@@ -326,7 +326,7 @@ csXyz zm_horse_tilt(::daAlink_c* a) {
     if (g_zmHsTilt == 0 || fopAcM_GetName(h) != ::fpcNm_HORSE_e) return csXyz(h->shape_angle.x, h->shape_angle.y, h->shape_angle.z);
     csXyz r;
     mDoMtx_MtxToRot(h->getSaddleMtx(), &r);
-    return csXyz(s16(r.x * zm_hstory_tilt_pitch(a)), r.y, s16(r.z - 0x4000));
+    return csXyz(r.x, r.y, s16(r.z - 0x4000));
 }
 
 // Colin's "no riding" talk in Ordon (TP daAlink_searchKolin: orders his event)
@@ -1172,8 +1172,9 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     zm_hstory_look(b, a, tpProc);  // (his head to TP's lock-on target / Ganondorf: ww_horse_story.inc)
     // his sword in his hand while TP Link's is out (TP: B draws it on her; the first swing draws it in
     // the swing itself, TP's equip item set after it started)
-    const bool tpSword = a->mEquipItem == 0x103 || tpProc == ::daAlink_c::PROC_HORSE_CUT ||
-                         tpProc == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY || tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN;
+    const bool tpSword = (a->mEquipItem == 0x103 || tpProc == ::daAlink_c::PROC_HORSE_CUT ||
+                          tpProc == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY || tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN) &&
+                         !zm_hstory_sword_hidden(a, tpProc);
     // TP's bow / boomerang on her (procHorseBow* / procHorseBoomerang*: TP's arrow and Gale Boomerang fly, TP's
     // hits): his WW bow / boomerang and WW's moves on his upper body (user), timed by TP Link's upper animation
     const int item = zm_horse_item(b, a);

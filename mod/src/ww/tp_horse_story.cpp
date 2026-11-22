@@ -112,7 +112,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         if (s_ganon != nullptr && s_ganon->health > s_ganonHp) {
             s_ganon->health = s16(s_ganonHp);
             s_hpDone = true;
-            ::zm::dev("lab GANONHP: Ganondorf's health {} (TP 100)", s_ganonHp);
+            ::zm::dev("lab GANONHP: Ganondorf's health {} (TP 24 on the horse)", s_ganonHp);
         }
     }
     static const int s_kbChase = [] { const char* v = std::getenv("ZM_DEV_KBCHASE"); return v ? std::atoi(v) : -1; }();
@@ -151,8 +151,10 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
             }
         }
     }
+    // (dev ZM_DEV_HSTORYDBG=1: the story traces below that walk the actor list every frame; off by default)
+    static const bool s_dbg = std::getenv("ZM_DEV_HSTORYDBG") != nullptr;
     // (dev: the wagon's fire / damage as it changes)
-    if (static int s_dmg = -1; std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+    if (static int s_dmg = -1; s_dbg && std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
         s_coach = nullptr;
         fopAcIt_Executor((fopAcIt_ExecutorFunc)find_coach, nullptr);
         if (daNpcCoach_c* c = static_cast<daNpcCoach_c*>(s_coach); c != nullptr && (c->mTotalDmgRecv / 10) != s_dmg) {
@@ -193,7 +195,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         s_wasBow = bow;
     }
     // (dev: Ganondorf's health as it changes - TP's hits on him)
-    if (static int s_hp = -999; s_ganon != nullptr || std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
+    if (static int s_hp = -999; s_dbg && std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
         s_ganon = nullptr;
         fopAcIt_Executor((fopAcIt_ExecutorFunc)find_ganon, nullptr);
         if (s_ganon != nullptr && s_ganon->health != s_hp) {
@@ -224,6 +226,17 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
                 if (p) p++;
             }
             ::zm::dev("lab: TP temporary event flags {} on", v);
+        }
+    }
+    // (lab ZM_DEV_SWITCH=room,hex: one stage switch on, once - what a story event before a part sets, e.g. Kakariko room 0
+    // switch 0x21 for the Epona rodeo tag (TagEv type 5, its swbit2))
+    if (static bool s_swDone = false; !s_swDone && a != nullptr) {
+        s_swDone = true;
+        int room = 0;
+        unsigned sw = 0;
+        if (const char* v = std::getenv("ZM_DEV_SWITCH"); v && std::sscanf(v, "%d,%x", &room, &sw) == 2) {
+            dComIfGs_onSwitch(int(sw), room);
+            ::zm::dev("lab: switch {:#x} room {} on", sw, room);
         }
     }
     // (dev: TP Link's DASHHBSUP upper animation on her - the Whoop / sword up - in TP Link labs too, for comparisons)
@@ -279,6 +292,33 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
+    if (a != nullptr && h != nullptr && std::strcmp(name, "rodeo") == 0) {
+        // ("auto rodeo": Epona's rodeo (TP procHorseRun, "Hold on"): R held, stick against her lean (TP: her rodeo side
+        // pulls his balance one way, R + the stick the other way brings it back); A when TP shows Seize; A in talks)
+        static int s_r = 0;
+        s_r++;
+        hx = 0.0f;
+        hy = 0.0f;
+        if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN) {
+            hold |= PAD_TRIGGER_R;
+            hx = h->checkRodeoLeft() ? 1.0f : -1.0f;  // (stick relative to her heading)
+            hy = 0.01f;
+            if ((s_r % 30) == 0) ::zm::dev("auto rodeo: her side {} balance {} points {}", h->checkRodeoLeft() ? "left" : "right",
+                                           int(a->mProcVar5.field_0x3012), int(h->getRodeoPointCnt()));
+        }
+        if (!a->checkHorseRide() && !dComIfGp_event_runCheck()) {  // (on foot: run at her - hstick is relative to Link then)
+            const cXyz d = h->current.pos - a->current.pos;
+            const s16 ly = a->shape_angle.y;
+            const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly), l = d.x * cM_scos(ly) - d.z * cM_ssin(ly);
+            hx = std::clamp(-std::atan2(l, std::max(1.0f, f)) * 1.5f, -1.0f, 1.0f);
+            hy = 1.0f;
+            if ((s_r % 30) == 0) ::zm::dev("auto rodeo: on foot, Epona {:.0f} away, do status {:#x}", d.absXZ(), int(dComIfGp_getDoStatus()));
+        }
+        if (dComIfGp_getDoStatus() == BUTTON_STATUS_SEIZE || dComIfGp_event_runCheck() || !a->checkHorseRide()) {
+            if ((s_r % 20) == 0) hold |= PAD_BUTTON_A;
+        }
+        return true;
+    }
     if (a != nullptr && h != nullptr && std::strcmp(name, "ganon") == 0) {
         // ("auto ganon": Ganondorf's horseback chase - L locks him while he is ahead (TP: Zelda shoots her light arrows at
         // a locked Ganondorf in front); stunned (checkPiyo), ride to his side and swing B)

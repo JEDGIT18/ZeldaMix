@@ -16,12 +16,12 @@ void zm_hstory_tp_lab(::daAlink_c* a);  // ww/tp_horse_story.cpp (lab helpers on
 
 int g_zmHsWhoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
-int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 20, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
-f32 g_zmHsJumpLean = 18.0f;
-f32 g_zmHsJumpTop = 7.0f;     // HORSEJUMPTOP=f: TP's jump frame where her rise ends   // HORSEJUMPLEAN=deg
+int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 66, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
+f32 g_zmHsJumpLean = 18.0f;   // HORSEJUMPLEAN=deg: his forward lean over TP's horse jump
 f32 s_hsJumpLeanNow = 0.0f;   // (the lean on now, eased)
 int s_hsJumpAfter = 0;        // (frames of her landing recovery after TP's jump procs: seat kept, lean eased out)
 f32 s_hsSeatDy = -1.0e9f;     // his hips over her saddle joint while riding (TP Link's, eased; -1e9: not measured)
+f32 g_zmHsLookDown[2] = {30.0f, 30.0f};  // HORSELOOKDOWN=yawMax,pitchDown (deg): his look in TP's LOOK_DOWN
 int g_zmHsDam[5] = {0x65, 0x62, 0x6E, 0x6F, 0x61};  // HORSEDAM=f,b,l,r,d: his flinch for TP's small hit on her (DAMF/B/L/R, DAM)
 bool s_hsUpperFree = false;          // a WW upper-body move of his own on her: his arms not dropped to the reins
 int s_hsStoryKey = 0;
@@ -33,7 +33,7 @@ f32 g_zmHsGoDeg = 0.0f;
 bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEGO=%d,%f,%f,%f,%f", &g_zmHsGo[0], &g_zmHsGoPos.x, &g_zmHsGoPos.y, &g_zmHsGoPos.z, &g_zmHsGoDeg) >= 5) return true;
     if (std::sscanf(line, "HORSEJUMPLEAN=%f", &g_zmHsJumpLean) == 1) return true;
-    if (std::sscanf(line, "HORSEJUMPTOP=%f", &g_zmHsJumpTop) == 1) return true;
+    if (std::sscanf(line, "HORSELOOKDOWN=%f,%f", &g_zmHsLookDown[0], &g_zmHsLookDown[1]) >= 1) return true;
     if (std::sscanf(line, "HORSEWHOOP=%x,%d,%d", (unsigned*)&g_zmHsWhoop[0], &g_zmHsWhoop[1], &g_zmHsWhoop[2]) >= 1) return true;
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x", (unsigned*)&g_zmHsDam[0], (unsigned*)&g_zmHsDam[1], (unsigned*)&g_zmHsDam[2],
@@ -76,7 +76,8 @@ f32 zm_hstory_tp_upper_frac(::daAlink_c* a) {
 // zm_puppet_horse, before the riding pose: whole-body poses of his own for TP moments on her. True: set here.
 //   TP's PROC_HORSE_COMEBACK (back on her after a void restart, e.g. fallen off a joust bridge: ANM_HORSE_DIE_RECOVER,
 //   ~80 frames): TP Link lies slumped forward along her neck, sits up ~frame 27, draws his sword at the end -> WW's
-//   LIEFORWARD held (pick Q2 A) until HORSEBACK's frame, then the riding pose blended in over its frames.
+//   LIEFORWARD held (pick Q2 A) until HORSEBACK's frame (66: TP Link stays slumped to ~f66-70, critic), then the riding pose
+//   blended in over its frames; his sword not in his hand before TP's frame 75 (TP draws it there: mRightHandIndex 5).
 bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
     if (tpProc == ::daAlink_c::PROC_HORSE_COMEBACK) {
         const f32 f = a->mUnderFrameCtrl[0].getFrame();
@@ -88,6 +89,9 @@ bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
         }
     }
     return false;
+}
+bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc) {
+    return tpProc == ::daAlink_c::PROC_HORSE_COMEBACK && a->mUnderFrameCtrl[0].getFrame() < 75.0f;
 }
 f32 zm_hstory_pose_morf(int tpProc) { return tpProc == ::daAlink_c::PROC_HORSE_COMEBACK ? f32(g_zmHsBack[3]) : 4.0f; }
 
@@ -168,6 +172,18 @@ void zm_hstory_look(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
     }
     if (t != NULL) {
         g_zmPuppetLook = t->eyePos;
+        if (tpProc == ::daAlink_c::PROC_HORSE_LOOK_DOWN) {
+            // (main, after D2: TP Link looks down and forward with his face in profile - his head pitched down, turned
+            // toward Ganondorf by at most HORSELOOKDOWN yaw degrees off her heading, so his face stays in TP's shot)
+            const cXyz from = a->eyePos;
+            const cXyz d = t->eyePos - from;
+            ::daHorse_c* hz = ::dComIfGp_getHorseActor();
+            const s16 base = hz != NULL ? hz->shape_angle.y : a->shape_angle.y;
+            const s16 lim = s16(g_zmHsLookDown[0] * 182.044f);
+            const s16 yaw = s16(base + std::clamp<int>(s16(cM_atan2s(d.x, d.z) - base), -lim, lim));
+            const s16 pitch = s16(g_zmHsLookDown[1] * 182.044f);
+            g_zmPuppetLook = from + cXyz(cM_ssin(yaw) * cM_scos(pitch), -cM_ssin(pitch), cM_scos(yaw) * cM_scos(pitch)) * 400.0f;
+        }
         g_zmPuppetLookOn = true;
         b->onModeFlg(daPy_lk_c::ModeFlg_00000080);
         if (!s_hsLooking) ::zm::dev("horse: his head looks at {} (TP proc {:#x})", fopAcM_getProcNameString(t), tpProc);
@@ -188,11 +204,9 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
     const bool jump = zm_hstory_jump_proc(tpProc);
     if (jump) s_hsJumpAfter = 24;
     else if (s_hsJumpAfter > 0) s_hsJumpAfter--;
-    // (in by TP's jump frames - its start anim is ~7 frames - out over the landing's end)
-    // (TP Link leans over the take-off and the flight, sits back up on the landing: the lean only in TP's jump proc)
-    // (her rise: TP's jump frames up to HORSEJUMPTOP; past it she comes down nose first)
-    const bool rising = tpProc == ::daAlink_c::PROC_HORSE_JUMP && a->mUnderFrameCtrl[0].getFrame() < g_zmHsJumpTop;
-    cLib_addCalc2(&s_hsJumpLeanNow, rising ? g_zmHsJumpLean : 0.0f, 0.35f, 4.0f);
+    // (TP Link leans from the take-off through the whole flight to the landing: on for all of PROC_HORSE_JUMP, eased out
+    // during PROC_HORSE_LAND - critic r1)
+    cLib_addCalc2(&s_hsJumpLeanNow, tpProc == ::daAlink_c::PROC_HORSE_JUMP ? g_zmHsJumpLean : 0.0f, 0.35f, 4.0f);
     ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
     const int tj = g_zmHsJnt[0];
     if (h == NULL || fopAcM_GetName(h) != ::fpcNm_HORSE_e || a->mpLinkModel == NULL || tj < 0) return;
@@ -206,11 +220,24 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
     }
 }
 // zm_puppet_horse_place: TP Link's hip height for his hips (kept from sinking under the saddle in TP's jump / landing)
+// Through TP's jump, its landing and her recovery after it he stays seated astride as when riding: his hips at his own
+// riding height over her saddle joint, following the saddle (TP Link stands in the stirrups there, +42..49 over it: his
+// short legs following that height perched him on top of the saddle - critic r1). Only in the riding procs it is for:
+// any other TP proc (getting off, the backflip, a knock-off, a hang, the next mount) clears the window.
+bool zm_hstory_seat_proc(int p) {
+    return p == ::daAlink_c::PROC_HORSE_JUMP || p == ::daAlink_c::PROC_HORSE_LAND || p == ::daAlink_c::PROC_HORSE_WAIT ||
+           p == ::daAlink_c::PROC_HORSE_TURN || p == ::daAlink_c::PROC_HORSE_CUT || p == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY ||
+           p == ::daAlink_c::PROC_HORSE_CUT_TURN || p == ::daAlink_c::PROC_HORSE_DAMAGE;
+}
 f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY) {
+    if (!a->checkHorseRide() || !zm_hstory_seat_proc(a->mProcID)) {
+        s_hsJumpAfter = 0;
+        return hipY;
+    }
     if ((!zm_hstory_jump_proc(a->mProcID) && s_hsJumpAfter == 0) || s_hsSeatDy < -1.0e8f) return hipY;
     ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
     if (h == NULL || fopAcM_GetName(h) != ::fpcNm_HORSE_e) return hipY;
-    return std::max(hipY, h->getSaddleMtx()[1][3] + s_hsSeatDy - 4.0f);
+    return h->getSaddleMtx()[1][3] + s_hsSeatDy;
 }
 
 // Knocked off her (TP's PROC_LARGE_DAMAGE after a hit on her: King Bulblin's joust, Ganondorf's charge, a rider's
@@ -228,12 +255,3 @@ bool zm_hstory_leave_large(daPy_lk_c* b) {
     return true;
 }
 
-// zm_horse_tilt: how much of her saddle's pitch tips him - all of it riding; on TP's landing (PROC_HORSE_LAND and her
-// recovery after it) TP Link sits back against her nose-down pitch, so his tip is cut to HORSELANDPITCH of it
-f32 g_zmHsLandPitch = 0.3f;
-f32 zm_hstory_tilt_pitch(::daAlink_c* a) {
-    const bool down = a->mProcID == ::daAlink_c::PROC_HORSE_LAND ||
-                      (a->mProcID == ::daAlink_c::PROC_HORSE_JUMP && a->mUnderFrameCtrl[0].getFrame() >= g_zmHsJumpTop) ||
-                      (s_hsJumpAfter > 0 && a->mProcID != ::daAlink_c::PROC_HORSE_JUMP);
-    return down ? g_zmHsLandPitch : 1.0f;
-}
