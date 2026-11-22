@@ -274,6 +274,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
 
 // devpad.cpp "auto NAME" lines: a reactive pad pilot. hx / hy = the stick relative to Epona's heading; buttons added to hold.
 // False: no stick from the pilot this frame.
+static f32 g_ganonSide = [] { const char* v = std::getenv("ZM_DEV_GANONSIDE"); return v ? f32(std::atof(v)) : 300.0f; }();
 bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
@@ -297,7 +298,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         // (stunned: to whichever side of him is nearer, 420 off - not into his horse)
         const cXyz toHs = h->current.pos - s_ganon->current.pos;
         const f32 sideSign = (toHs.x * right.x + toHs.z * right.z) >= 0.0f ? 1.0f : -1.0f;
-        const cXyz aim = piyo ? s_ganon->current.pos + right * (420.0f * sideSign) : s_ganon->current.pos + back * 900.0f + right * 300.0f;
+        const cXyz aim = piyo ? s_ganon->current.pos + right * (g_ganonSide * sideSign) : s_ganon->current.pos + back * 900.0f + right * 300.0f;
         const cXyz da = aim - h->current.pos;
         const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
         hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f, 1.0f);
@@ -330,8 +331,23 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
             if (!charging) hx = std::clamp(-std::atan2(dgf.x * cM_scos(y) - dgf.z * cM_ssin(y), std::max(1.0f, dgf.x * cM_ssin(y) + dgf.z * cM_scos(y))) * 1.5f, -1.0f, 1.0f);
             if ((s_g % 45) == 0) hold |= PAD_BUTTON_A;
         }
-        if (piyo && toHs.absXZ() < 1200.0f) hy = 0.6f;  // (beside him at his pace)
-        if (piyo && toHs.absXZ() < 750.0f && (s_g % 10) == 0) hold |= PAD_BUTTON_B;
+        // (just stunned: he still rushes on - swerve away for 1.2 s first, then come to his side)
+        static int s_piyoT = 0;
+        static f32 s_piyoSide = 1.0f;
+        if (piyo) {
+            if (s_piyoT == 0) {
+                const f32 gl = -toH.x * cM_scos(y) + toH.z * cM_ssin(y);
+                s_piyoSide = gl > 0.0f ? -1.0f : 1.0f;
+            }
+            if (++s_piyoT < 36) hx = s_piyoSide;
+        } else {
+            s_piyoT = 0;
+        }
+        if (piyo && s_piyoT >= 36 && toHs.absXZ() < 1200.0f) hy = 0.6f;  // (beside him at his pace)
+        if (piyo && toHs.absXZ() < 650.0f && (s_g % 10) == 0) {
+            hold |= PAD_BUTTON_B;
+            ::zm::dev("auto ganon: B beside him at {:.0f} (Ganondorf speed {:.1f}, Epona {:.1f})", toHs.absXZ(), s_ganon->speedF, h->speedF);
+        }
         if (dComIfGp_event_runCheck() && (s_g % 30) == 0) hold |= PAD_BUTTON_A;
         if ((s_g % 30) == 0 || (charging && (s_g % 5) == 0)) ::zm::dev("auto ganon: {:.0f} ahead {:.0f} left, stunned {}, charging {}, health {}", afwd, aleft, piyo ? 1 : 0, charging ? 1 : 0,
                                        int(s_ganon->health));
