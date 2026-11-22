@@ -234,29 +234,67 @@ bool inFrame(const cXyz& p, const cXyz& eye, const cXyz& center, f32 fovy, f32 l
     return viewNdc(p, eye, center, fovy, &x, &y) && std::fabs(x) < lim && std::fabs(y) < lim;
 }
 
-// One frame of easing the shown view (c, e) toward (c1, e1): yaw at most kParryYawCap, the rest smoothly; the centre
-// pulled toward him while the turn would take him out of frame (pl: his head and feet). True: there.
-bool easeView(cXyz* c, cXyz* e, const cXyz& c1, const cXyz& e1, int frames, const WwLockonPlayer* pl, f32 fovy) {
-    const cSGlobe d0(*e - *c), d1(e1 - c1);
-    const f32 dy = (d1.U() - d0.U()).Degree();
-    const f32 step = std::max(-kParryYawCap, std::min(kParryYawCap, dy));
-    const cSAngle yaw = d0.U() + cSAngle(step);
-    const cSAngle lat = d0.V() + (d1.V() - d0.V()) * 0.15f;
-    const f32 r = d0.R() + (d1.R() - d0.R()) * 0.15f;
-    const cXyz dc = c1 - *c;
-    *c += dc * 0.1f;
-    cSGlobe d;
-    d.Val(r, lat, yaw);
-    *e = *c + d.Xyz();
-    if (pl != nullptr) {
-        const cXyz mid = (pl->head + pl->feet) * 0.5f;
-        for (int i = 0; i < 12 && !(inFrame(pl->head, *e, *c, fovy, 0.7f) && inFrame(pl->feet, *e, *c, fovy, 0.7f)); i++) {
-            *c += (mid - *c) * 0.25f;
-            *e = *c + d.Xyz();
+// Walls between the centre and the eye: first lift the view over them (a few degrees a frame, back down when clear),
+// what is still blocked comes in front of the wall as the lock-on view does. The pull-in alone put the eye against
+// his face next to a cliff (lab f_oc: head at 1.7 screen heights). d stays the unblocked direction.
+f32 s_lift = 0.0f;  // degrees of latitude added
+cXyz wallEye(const cXyz& c, const cSGlobe& d) {
+    auto eyeAt = [&](f32 lift) {
+        cSGlobe dl;
+        dl.Val(d.R(), cSAngle(std::min(75.0f, d.V().Degree() + lift)), d.U());
+        return c + dl.Xyz();
+    };
+    cXyz e = eyeAt(s_lift);
+    if (lineBG(c, e)) {
+        for (int k = 0; k < 3 && lineBG(c, e); k++) {
+            s_lift = std::min(60.0f, s_lift + 6.0f);
+            e = eyeAt(s_lift);
+        }
+    } else if (s_lift > 0.0f) {
+        const f32 lower = std::max(0.0f, s_lift - 1.5f);
+        const cXyz e2 = eyeAt(lower);
+        if (!lineBG(c, e2)) {
+            s_lift = lower;
+            e = e2;
         }
     }
-    return frames >= kParryEaseMin && std::fabs(dy) < 0.5f && dc.abs() < 5.0f && std::fabs(d1.R() - d0.R()) < 5.0f &&
-           std::fabs((d1.V() - d0.V()).Degree()) < 1.0f;
+    cXyz cross;
+    if (lineBG(c, e, &cross)) {
+        cXyz back = c - cross;
+        const f32 l = back.abs();
+        if (l > 1.0f) cross += back * (10.0f / l);
+        e = cross;
+    }
+    return e;
+}
+
+// The ease back (its own centre and unblocked direction; the yaw's speed smoothed and capped at kParryYawCap: the
+// lock-on view's own proposal flips side when the enemy is right by him, the turn must not)
+cXyz s_ec;
+cSGlobe s_ed;
+f32 s_yawVel = 0.0f;
+// One frame toward (c1, d1); the centre pulled toward him while he would leave the frame (pl). True: there.
+bool easeView(const cXyz& c1, const cSGlobe& d1, int frames, const WwLockonPlayer* pl, f32 fovy) {
+    const f32 dy = (d1.U() - s_ed.U()).Degree();
+    const f32 want = std::max(-kParryYawCap, std::min(kParryYawCap, dy));
+    s_yawVel += (want - s_yawVel) * 0.35f;
+    s_yawVel = std::max(-kParryYawCap, std::min(kParryYawCap, s_yawVel));
+    const cSAngle yaw = s_ed.U() + cSAngle(s_yawVel);
+    const cSAngle lat = s_ed.V() + (d1.V() - s_ed.V()) * 0.15f;
+    const f32 r = s_ed.R() + (d1.R() - s_ed.R()) * 0.15f;
+    const cXyz dc = c1 - s_ec;
+    s_ec += dc * 0.1f;
+    s_ed.Val(r, lat, yaw);
+    if (pl != nullptr) {
+        const cXyz mid = (pl->head + pl->feet) * 0.5f;
+        for (int i = 0; i < 12; i++) {
+            const cXyz e = s_ec + s_ed.Xyz();
+            if (inFrame(pl->head, e, s_ec, fovy, 0.7f) && inFrame(pl->feet, e, s_ec, fovy, 0.7f)) break;
+            s_ec += (mid - s_ec) * 0.25f;
+        }
+    }
+    return frames >= kParryEaseMin && std::fabs(dy) < 0.5f && std::fabs(s_yawVel) < 0.3f && dc.abs() < 5.0f &&
+           std::fabs(d1.R() - s_ed.R()) < 5.0f && std::fabs((d1.V() - s_ed.V()).Degree()) < 1.0f && s_lift < 0.5f;
 }
 
 // While he parries: the yaw held, centred between him and the enemy, as far back as both need (him well inside)
@@ -288,14 +326,7 @@ void parryView(const WwLockonPlayer& pl, const fopAc_ac_c* target, f32 fovy, cXy
     cSGlobe d;
     d.Val(s_pR, s_plat, s_pyaw);
     *center = s_pcenter;
-    *eye = s_pcenter + d.Xyz();
-    cXyz cross;
-    if (lineBG(*center, *eye, &cross)) {  // (as the lock-on view: in front of walls)
-        cXyz back = *center - cross;
-        const f32 l = back.abs();
-        if (l > 1.0f) cross += back * (10.0f / l);
-        *eye = cross;
-    }
+    *eye = wallEye(s_pcenter, d);
 }
 }  // namespace
 
@@ -345,6 +376,11 @@ bool ww_lockon_camera(dCamera_c* cam) {
     if (!attn || !attn->Lockon() || !ww_lockon_player(&pl)) {
         if (s_active) s_blendOut = kBlendOutFrames;
         if (s_active && s_pmode != PCAM_OFF) {  // the lock ended in or after a parry: into TP's view the same way
+            if (s_pmode == PCAM_MOVE) {
+                s_ec = s_pcenter;
+                s_ed.Val(s_pR, s_plat, s_pyaw);
+                s_yawVel = 0.0f;
+            }
             s_pmode = PCAM_EASE_TP;
             s_pframes = 0;
         }
@@ -353,10 +389,13 @@ bool ww_lockon_camera(dCamera_c* cam) {
             s_blendOut = 0;
             WwLockonPlayer me;
             const bool hasMe = ww_lockon_player(&me);
-            if (easeView(&s_lastCenter, &s_lastEye, cam->mCenter, cam->mEye, s_pframes++, hasMe ? &me : nullptr, s_lastFovy) ||
+            if (easeView(cam->mCenter, cSGlobe(cam->mEye - cam->mCenter), s_pframes++, hasMe ? &me : nullptr, s_lastFovy) ||
                 s_pframes > kParryEaseMax) {
                 s_pmode = PCAM_OFF;
+                s_lift = 0.0f;
             }
+            s_lastCenter = s_ec;
+            s_lastEye = wallEye(s_ec, s_ed);
             s_lastFovy += (cam->mFovy - s_lastFovy) * 0.15f;
             cam->mEye = s_lastEye;
             cam->mCenter = s_lastCenter;
@@ -403,16 +442,20 @@ bool ww_lockon_camera(dCamera_c* cam) {
     // his parry: from the A press (WW sets status0 UNK2 in the move's init), the shown view as it is
     if (s_pmode == PCAM_EASE_TP) s_pmode = PCAM_EASE;  // (locked on again while easing into TP's view)
     if (kParryCamOn && pl.parry && s_pmode != PCAM_MOVE) {
-        const cSGlobe shown(s_lastEye - s_lastCenter);
-        s_pmode = PCAM_MOVE;
+        const cSGlobe shown(s_pmode == PCAM_OFF ? s_view.dir : s_ed);  // (unblocked by walls)
         s_pframes = 0;
         s_pyaw = shown.U();
         s_plat = cSAngle(std::max(10.0f, std::min(35.0f, shown.V().Degree())));
         s_pR = s_pR0 = std::max(300.0f, shown.R());
         s_pcenter = s_lastCenter;
+        if (s_pmode == PCAM_OFF) s_lift = 0.0f;
+        s_pmode = PCAM_MOVE;
     } else if (s_pmode == PCAM_MOVE && !pl.parry) {
         s_pmode = PCAM_EASE;
         s_pframes = 0;
+        s_ec = s_pcenter;
+        s_ed.Val(s_pR, s_plat, s_pyaw);
+        s_yawVel = 0.0f;
     }
     const f32 p4 = kLL01[P4], p3 = kLL01[P3];
     fopAc_ac_c* target = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
@@ -636,18 +679,14 @@ bool ww_lockon_camera(dCamera_c* cam) {
         s_view.eye = e;
         s_pframes++;
     } else if (s_pmode == PCAM_EASE) {
-        cXyz c = s_lastCenter, e = s_lastEye;
-        const bool done = easeView(&c, &e, s_view.center, s_view.eye, s_pframes++, &pl, s_view.fovy) || s_pframes > kParryEaseMax;
-        if (lineBG(c, e, &cross)) {
-            cXyz back = c - cross;
-            const f32 l = back.abs();
-            if (l > 1.0f) cross += back * (10.0f / l);
-            e = cross;
+        const bool done = easeView(s_view.center, s_view.dir, s_pframes++, &pl, s_view.fovy) || s_pframes > kParryEaseMax;
+        s_view.center = s_ec;
+        s_view.dir = s_ed;
+        s_view.eye = wallEye(s_ec, s_ed);
+        if (done) {
+            s_pmode = PCAM_OFF;
+            s_lift = 0.0f;
         }
-        s_view.center = c;
-        s_view.eye = e;
-        s_view.dir.Val(e - c);
-        if (done) s_pmode = PCAM_OFF;
     }
     if (s_pmode != PCAM_OFF && s_user) s_userDir = s_view.dir;  // (the right stick's camera carries on from it)
 
