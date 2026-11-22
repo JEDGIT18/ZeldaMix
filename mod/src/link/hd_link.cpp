@@ -25,6 +25,7 @@
 #include "d/d_camera.h"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
+#include "SSystem/SComponent/c_counter.h"
 
 // After each material of his draws (J3DMatPacket::draw), TP's global lights are put back (below).
 DEFINE_HOOK_SYMBOL("J3DMatPacket::draw", void(J3DMatPacket*), MatPacketDraw);
@@ -331,6 +332,62 @@ void dev_lab_hour() {
     ::zm::dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
 }
 
+// The toon band's light (GX light 1): it took light 0's direction, and light 0 is black in dark rooms, caves and
+// lava rooms (the light on him there is one of 2..7). Where light 0 doesn't light him, it comes from the strongest
+// of 2..7 after their attenuation; the direction eased over a few frames (world space) so the band doesn't jump
+// when another light becomes the strongest.
+static f32 kToonKeyMin = [] {
+    const char* v = std::getenv("ZM_DEV_TOONKEYMIN");  // dev: 0 = always the strongest light
+    return v ? f32(std::atof(v)) : 0.02f;               // (light 0's luminance at him, 0..1: about 5 / 255)
+}();
+void HdLink::aim_toon_light(daAlink_c* link) {
+    MtxP view = j3dSys.getViewMtx();
+    if (view == nullptr) return;
+    cXyz pw = link->current.pos, p;
+    pw.y += 40.0f;  // his chest
+    cMtx_multVec(view, &pw, &p);
+    auto strength = [&](const J3DLightInfo& l) {
+        const f32 lum = (0.299f * l.mColor.r + 0.587f * l.mColor.g + 0.114f * l.mColor.b) / 255.0f;
+        if (lum <= 0.0f) return 0.0f;
+        cXyz d(l.mLightPosition.x - p.x, l.mLightPosition.y - p.y, l.mLightPosition.z - p.z);
+        const f32 dist = d.abs();
+        if (dist < 0.001f) return lum;
+        d *= 1.0f / dist;
+        const f32 c = std::max(0.0f, d.x * l.mLightDirection.x + d.y * l.mLightDirection.y + d.z * l.mLightDirection.z);
+        const f32 ca = l.mCosAtten.x + l.mCosAtten.y * c + l.mCosAtten.z * c * c;
+        const f32 da = l.mDistAtten.x + l.mDistAtten.y * dist + l.mDistAtten.z * dist * dist;
+        return da > 0.0f ? lum * std::max(0.0f, ca) / da : 0.0f;
+    };
+    // light 0 while it lights him at all (daylight: TP's own toon-ish key light, as before); where it is black
+    // (dark rooms, caves, night) the strongest of 2..7
+    const J3DLightInfo* best = link->tevStr.mLightObj.getLightInfo();
+    f32 bestS = strength(*best);
+    if (bestS < kToonKeyMin) {
+        for (int k = 0; k < 6; k++) {
+            const f32 sk = strength(*mOwnLights[k].getLightInfo());
+            if (sk > bestS) bestS = sk, best = mOwnLights[k].getLightInfo();
+        }
+    }
+    // its direction from him, view -> world (the view rotation's transpose)
+    cXyz dv(best->mLightPosition.x - p.x, best->mLightPosition.y - p.y, best->mLightPosition.z - p.z);
+    if (dv.abs() < 0.001f) return;
+    dv.normalize();
+    cXyz dw(view[0][0] * dv.x + view[1][0] * dv.y + view[2][0] * dv.z, view[0][1] * dv.x + view[1][1] * dv.y + view[2][1] * dv.z,
+            view[0][2] * dv.x + view[1][2] * dv.y + view[2][2] * dv.z);
+    const u32 frame = u32(g_Counter.mCounter0);
+    cXyz cur(mToonDir[0], mToonDir[1], mToonDir[2]);
+    if (!mToonAimed) {
+        cur = dw;
+    } else if (frame != mToonFrame) {
+        cur = cur * 0.8f + dw * 0.2f;  // eased (about 10 frames)
+        if (cur.abs() < 0.001f) cur = dw;
+        cur.normalize();
+    }
+    mToonDir[0] = cur.x, mToonDir[1] = cur.y, mToonDir[2] = cur.z;
+    mToonFrame = frame;
+    mToonAimed = true;
+}
+
 void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit, const char* onlyMaterial) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
@@ -354,22 +411,42 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
         // him never reached him). His materials take a copy of TP's lights as set for him now; each of his material
         // packets loads them before it draws (on_mat_packet_draw).
         for (int k = 0; k < 6; k++) *mOwnLights[k].getLightInfo() = *link->tevStr.mLights[k].getLightInfo();
+        // TP's scene ambient for him (setLightTevColorType_MAJI_sub: tevStr.AmbCol, per light type), as TP Link gets it
+        // each frame: his models' diff flags (0x37221222) don't reload the ambient register, so the converter bakes
+        // his channel ambient to black and his toon materials add it in their TEV from C2 (marked by C2 alpha 0x7A)
+        J3DGXColor* tpAmb = data->getMaterialNodePointer(0)->getColorBlock()->getAmbColor(0);
+        const J3DGXColorS10 amb = {GXColorS10{s16(tpAmb ? tpAmb->r : 50), s16(tpAmb ? tpAmb->g : 50), s16(tpAmb ? tpAmb->b : 50), 0x7A}};
         for (u16 i = 0; i < data->getMaterialNum(); i++) {
             J3DMaterial* m = data->getMaterialNodePointer(i);
             for (int k = 0; k < 6; k++) m->setLight(k + 2, &mOwnLights[k]);
+            J3DTevBlock* tb = m->getTevBlock();
+            J3DGXColorS10* c2 = tb ? tb->getTevColor(2) : nullptr;
+            if (c2 != nullptr && c2->a == 0x7A) tb->setTevColor(2, amb);
         }
+        aim_toon_light(link);
         if (data == mClData && onlyMaterial == nullptr) {  // his body (WW's own instance of cl)
             MtxP e = model->getAnmMtx(kJntClEye);
             dev_light_trace(link, cXyz(e[0][3], e[1][3], e[2][3]));
         }
     }
 
-    // Light 1: the room's main light at unit strength, for the toon ramp lookup (channel 1).
+    // Light 1: a unit-strength light from the strongest of TP's lights on him (aim_toon_light), for the toon ramp
+    // lookup (channel 1).
     J3DLightInfo& toon = *mToonLight->getLightInfo();
     toon = *link->tevStr.mLightObj.getLightInfo();
     toon.mColor = GXColor{255, 255, 255, 255};
     toon.mCosAtten = {1.0f, 0.0f, 0.0f};
     toon.mDistAtten = {1.0f, 0.0f, 0.0f};
+    if (mToonAimed) {
+        MtxP view = j3dSys.getViewMtx();
+        cXyz pw = link->current.pos, pv, dv;
+        pw.y += 40.0f;
+        cMtx_multVec(view, &pw, &pv);
+        const f32* w = mToonDir;
+        dv.set(view[0][0] * w[0] + view[0][1] * w[1] + view[0][2] * w[2], view[1][0] * w[0] + view[1][1] * w[1] + view[1][2] * w[2],
+               view[2][0] * w[0] + view[2][1] * w[1] + view[2][2] * w[2]);
+        toon.mLightPosition = pv + dv * 10000.0f;
+    }
     // GX light 1 is TP's background "active light" (a BG part's lamp, black when there is none),
     // loaded once for the scene (dKy_GlobalLight_set) and never per material: what his materials load
     // there stays for everything TP draws after them, so on_mat_packet_draw puts TP's back.
@@ -431,7 +508,9 @@ void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
             const J3DLightInfo& l = *g_hdLink.own_light(k)->getLightInfo();
             GXLightObj o;
             GXInitLightPos(&o, l.mLightPosition.x, l.mLightPosition.y, l.mLightPosition.z);
-            GXInitLightDir(&o, l.mLightDirection.x, l.mLightDirection.y, l.mLightDirection.z);
+            // GXInitLightDir negates (Aurora GXLighting.cpp); TP's direction is already in J3D's convention
+            // (J3DLightObj::load -> J3DGDSetLightDir, as TP Link's materials load it): pass it negated
+            GXInitLightDir(&o, -l.mLightDirection.x, -l.mLightDirection.y, -l.mLightDirection.z);
             GXInitLightColor(&o, l.mColor);
             GXInitLightAttn(&o, l.mCosAtten.x, l.mCosAtten.y, l.mCosAtten.z, l.mDistAtten.x, l.mDistAtten.y, l.mDistAtten.z);
             GXLoadLightObjImm(&o, GXLightID(1 << (k + 2)));

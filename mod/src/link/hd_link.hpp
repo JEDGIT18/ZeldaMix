@@ -76,6 +76,11 @@ private:
     std::map<std::string, J3DAnmTransform*> mAnims;
     std::unique_ptr<mDoExt_bckAnm> mBck;
     std::unique_ptr<J3DLightObj> mToonLight;
+    // the toon band's light direction (world, eased) from the strongest of TP's lights on him (aim_toon_light)
+    void aim_toon_light(daAlink_c* link);
+    float mToonDir[3] = {0.0f, 1.0f, 0.0f};
+    bool mToonAimed = false;
+    unsigned mToonFrame = 0;
     std::unique_ptr<J3DLightObj[]> mOwnLights;
     std::string mCurAnim;
     int mLightType = 10;
