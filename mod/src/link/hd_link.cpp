@@ -34,6 +34,19 @@ namespace zm {
 HdLink g_hdLink;
 
 namespace {
+struct {
+    bool on = false;
+    cXyz flame, at;
+} g_lanternLight;
+}  // namespace
+
+void lantern_light_set(bool on, const float* flame, const float* at) {
+    g_lanternLight.on = on;
+    if (flame) g_lanternLight.flame.set(flame[0], flame[1], flame[2]);
+    if (at) g_lanternLight.at.set(at[0], at[1], at[2]);
+}
+
+namespace {
 
 // Heap for HD Link's models and animations (the converted files stay resident: J3D points into them),
 // taken from TP's game heap (about 88 MB on PC, shared with every actor). cl takes about 4 MB; the
@@ -56,8 +69,10 @@ struct HeapScope {
 
 static int face_overlay_lift_cb(J3DJoint* joint, int timing);
 
-HdLink::HdLink() : mBck(std::make_unique<mDoExt_bckAnm>()), mToonLight(std::make_unique<J3DLightObj>()) {}
+HdLink::HdLink() : mBck(std::make_unique<mDoExt_bckAnm>()), mToonLight(std::make_unique<J3DLightObj>()),
+    mOwnLights(std::make_unique<J3DLightObj[]>(6)) {}
 HdLink::~HdLink() = default;
+J3DLightObj* HdLink::own_light(int k) const { return &mOwnLights[k]; }
 
 uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
     std::FILE* f = std::fopen(path.c_str(), "rb");
@@ -253,14 +268,100 @@ static void dev_mat_dump(J3DModelData* data, const char* who) {
     }
 }
 
+// dev (ZM_DEV_LIGHTTRACE=1): every 30 draws of his body, TP's lights on him (tevStr): each light's colour and its
+// distance / attenuation at his eyes, the ambient, the lantern's flame point
+void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
+    static const bool s_on = std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
+    static int s_n = 0;
+    if (!s_on || link == nullptr || (s_n++ % 30) != 0) return;
+    MtxP view = j3dSys.getViewMtx();
+    if (view == nullptr) return;
+    cXyz eyeV;
+    cMtx_multVec(view, &eyeW, &eyeV);
+    dKy_tevstr_c& t = link->tevStr;
+    std::string s;
+    auto one = [&](const char* nm, J3DLightObj& o) {
+        J3DLightInfo* l = o.getLightInfo();
+        if (l->mColor.r == 0 && l->mColor.g == 0 && l->mColor.b == 0) return;
+        cXyz d(l->mLightPosition.x - eyeV.x, l->mLightPosition.y - eyeV.y, l->mLightPosition.z - eyeV.z);
+        const f32 dist = d.abs();
+        const f32 da = l->mDistAtten.x + l->mDistAtten.y * dist + l->mDistAtten.z * dist * dist;
+        s += fmt::format(" {}[{},{},{} d {:.0f} k {:.2g},{:.2g},{:.2g} cos {:.2g},{:.2g},{:.2g} attn {:.2f}]", nm, l->mColor.r, l->mColor.g, l->mColor.b,
+                         dist, l->mDistAtten.x, l->mDistAtten.y, l->mDistAtten.z, l->mCosAtten.x, l->mCosAtten.y, l->mCosAtten.z,
+                         da > 0.0f ? 1.0f / da : -1.0f);
+    };
+    one("L0", t.mLightObj);
+    for (int i = 0; i < 6; i++) {
+        char nm[4] = {'L', char('2' + i), 0, 0};
+        one(nm, t.mLights[i]);
+    }
+    {
+        J3DLightInfo* l0 = t.mLightObj.getLightInfo();
+        cXyz d(l0->mLightPosition.x - eyeV.x, l0->mLightPosition.y - eyeV.y, l0->mLightPosition.z - eyeV.z);
+        const f32 n = d.abs();
+        if (n > 0.0f) d *= 1.0f / n;
+        if (camera_class* cam = (camera_class*)dComIfGp_getCamera(0)) {
+            cXyz c = cam->view.lookat.eye - link->current.pos;
+            c.y = 0.0f;
+            const f32 cn = c.abs();
+            if (cn > 0.0f) c *= 1.0f / cn;
+            cXyz a = g_lanternLight.at - link->current.pos;
+            a.y = 0.0f;
+            s += fmt::format(" | yaw {:#x} cam.fw {:.2f} light.cam {:.1f}", u16(link->shape_angle.y),
+                             c.x * cM_ssin(link->shape_angle.y) + c.z * cM_scos(link->shape_angle.y), a.x * c.x + a.z * c.z);
+        }
+        s += fmt::format(" | L0dir(view) {:.2f},{:.2f},{:.2f} col {},{},{} p32c {:.0f},{:.0f},{:.0f} posW {:.0f},{:.0f},{:.0f} shadow {:.2f}", d.x, d.y, d.z,
+                         l0->mColor.r, l0->mColor.g, l0->mColor.b, t.field_0x32c.x, t.field_0x32c.y, t.field_0x32c.z, t.mLightPosWorld.x,
+                         t.mLightPosWorld.y, t.mLightPosWorld.z, t.field_0x344);
+    }
+    ::zm::dev("lighttrace type {} amb {},{},{} kcol {},{},{} C0 {},{},{} lit {} flame {:.0f},{:.0f},{:.0f} eye {:.0f},{:.0f},{:.0f}:{}", int(t.Type), t.AmbCol.r,
+              t.AmbCol.g, t.AmbCol.b, t.TevKColor.r, t.TevKColor.g, t.TevKColor.b, t.TevColor.r, t.TevColor.g, t.TevColor.b,
+              link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1) ? 1 : 0, link->mKandelaarFlamePos.x, link->mKandelaarFlamePos.y,
+              link->mKandelaarFlamePos.z, eyeW.x, eyeW.y, eyeW.z, s);
+}
+
+// lab (ZM_DEV_HOUR=h): the time of day set to h o'clock once, as Link is first drawn (lighting checks: noon, dusk,
+// night in the same spot); TP Link's lab too
+void dev_lab_hour() {
+    static const char* s_hour = std::getenv("ZM_DEV_HOUR");
+    static bool s_done = false;
+    if (s_hour == nullptr || s_done) return;
+    s_done = true;
+    dComIfGs_setTime(f32(std::atof(s_hour)) * 15.0f);
+    ::zm::dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
+}
+
 void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit, const char* onlyMaterial) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
     dev_mat_dump(data, "WW");
     if (link && link->mpLinkModel) dev_mat_dump(link->mpLinkModel->getModelData(), "TP");
     if (lit) {
+        dev_lab_hour();
         g_env_light.settingTevStruct(mLightType, &link->current.pos, &link->tevStr);
+        // TP's lantern light (env light slot 0, dKy_WolfEyeLight_set) lights him from where TP Link carries it
+        // (g_lanternLight); the world keeps it at the flame
+        BOSS_LIGHT& lantern = g_env_light.field_0x0c18[0];
+        const cXyz lanternWas = lantern.mPos;
+        const bool moveLantern = g_lanternLight.on && lantern.field_0x26 == 1 &&
+                                 lantern.mPos.abs(g_lanternLight.flame) < 0.5f;
+        if (moveLantern) lantern.mPos = g_lanternLight.at;
         g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
+        if (moveLantern) lantern.mPos = lanternWas;
+        // TP's actor lights 2..7 (room lights, the lantern) for him: WW made his models with WW's diff flags
+        // (0x37221222: light objects 0 and 1 only; TP Link's models load all 8, 0x11000084), so GX lights 2..7 were
+        // whatever TP's background had loaded (dKy_GlobalLight_set: TP's BG light set, not TP Link's; lights set for
+        // him never reached him). His materials take a copy of TP's lights as set for him now; each of his material
+        // packets loads them before it draws (on_mat_packet_draw).
+        for (int k = 0; k < 6; k++) *mOwnLights[k].getLightInfo() = *link->tevStr.mLights[k].getLightInfo();
+        for (u16 i = 0; i < data->getMaterialNum(); i++) {
+            J3DMaterial* m = data->getMaterialNodePointer(i);
+            for (int k = 0; k < 6; k++) m->setLight(k + 2, &mOwnLights[k]);
+        }
+        if (data == mClData && onlyMaterial == nullptr) {  // his body (WW's own instance of cl)
+            MtxP e = model->getAnmMtx(kJntClEye);
+            dev_light_trace(link, cXyz(e[0][3], e[1][3], e[2][3]));
+        }
     }
 
     // Light 1: the room's main light at unit strength, for the toon ramp lookup (channel 1).
@@ -323,8 +424,20 @@ namespace {
 // dKy_setLight_again).
 void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
     J3DMatPacket* pkt = mods::arg<J3DMatPacket*>(args, 0);
-    MatPacketDraw::g_orig(pkt);
     J3DMaterial* m = pkt->getMaterial();
+    // his materials: TP's lights 2..7 as set for him (his packets' display lists load lights 0 and 1 only)
+    if (m && m->getColorBlock() && m->getColorBlock()->getLight(2) == g_hdLink.own_light(0)) {
+        for (int k = 0; k < 6; k++) {
+            const J3DLightInfo& l = *g_hdLink.own_light(k)->getLightInfo();
+            GXLightObj o;
+            GXInitLightPos(&o, l.mLightPosition.x, l.mLightPosition.y, l.mLightPosition.z);
+            GXInitLightDir(&o, l.mLightDirection.x, l.mLightDirection.y, l.mLightDirection.z);
+            GXInitLightColor(&o, l.mColor);
+            GXInitLightAttn(&o, l.mCosAtten.x, l.mCosAtten.y, l.mCosAtten.z, l.mDistAtten.x, l.mDistAtten.y, l.mDistAtten.z);
+            GXLoadLightObjImm(&o, GXLightID(1 << (k + 2)));
+        }
+    }
+    MatPacketDraw::g_orig(pkt);
     if (m && m->getColorBlock() && m->getColorBlock()->getLight(1) == g_hdLink.toon_light()) {
         ::dKy_setLight_again();
     }

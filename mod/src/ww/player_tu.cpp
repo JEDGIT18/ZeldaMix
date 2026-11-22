@@ -55,6 +55,7 @@ namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  //
 namespace zm {
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp (WW demo animations: ww_lkd.inc)
 JKRHeap* ww_res_heap();
+void lantern_light_set(bool on, const float* flame, const float* at);  // link/hd_link.cpp (ww_lantern.inc)
 }  // namespace zm
 namespace ww {
 #include "ww/compat/ww_only.hpp"
