@@ -84,6 +84,23 @@ bool zm_ironball_put_away(daPy_lk_c* b) {
 void zm_ironball_frame(daPy_lk_c* b) {
     if (!zm_ironball_out()) return;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    // TP checkIronBallDelete (d_a_alink_ironball.inc:55-67): out of the ball's own procs while it is wound up or flying
+    // (state 1-3: a hit knocked him out of the whirl) the ball is put away; the next press takes it out again. Without it
+    // the state stayed 1-3 and every later press was refused (zm_ironball_button swings only from state 0).
+    if (b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
+        const int st = a->mItemVar0.field_0x3018;
+        if (st == 1 || st == 2 || st == 3) {
+            a->deleteEquipItem(TRUE, FALSE);
+            ::zm::dev("ironball: put away (out of the whirl in state {}, TP checkIronBallDelete)", st);
+            return;
+        }
+        // caught (8) and then knocked out of the catch before it settled: back in his hands (TP's wait procs:
+        // setIronBallWaitUpperAnime turns 8 into 0, d_a_alink_ironball.inc:43-53) - else no press swung it again
+        if (st == 8) {
+            a->mItemVar0.field_0x3018 = 0;
+            ::zm::dev("ironball: caught ball settled out of the catch (state 8 -> 0, TP setIronBallWaitUpperAnime)");
+        }
+    }
     a->current.pos = b->current.pos;
     a->old.pos = b->old.pos;
     a->shape_angle = b->shape_angle;
