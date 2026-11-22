@@ -143,8 +143,25 @@ static void dev_pos2_tp(daAlink_c* link) {
     ::zm::dev("lab: TP Link moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
 }
 
+// lab: ZM_DEV_TRACEACTOR=profileHex - that actor's position (and Link's) once a second
+static void dev_trace_actor(daAlink_c* link) {
+    static const char* s_v = std::getenv("ZM_DEV_TRACEACTOR");
+    if (s_v == nullptr || link == nullptr) return;
+    static int s_frames = 0;
+    if (++s_frames % 30 != 0) return;
+    static s16 s_prof = s16(std::strtol(s_v, nullptr, 16));
+    fopAc_ac_c* a = (fopAc_ac_c*)fopAcM_Search([](void* p, void*) -> void* {
+        return fopAcM_GetName((fopAc_ac_c*)p) == s_prof ? p : nullptr;
+    }, nullptr);
+    if (a == nullptr) return;
+    ::zm::dev("trace actor {:#x}: ({:.0f}, {:.0f}, {:.0f}) | Link ({:.0f}, {:.0f}, {:.0f}) dist {:.0f}", int(s_prof), a->current.pos.x,
+              a->current.pos.y, a->current.pos.z, link->current.pos.x, link->current.pos.y, link->current.pos.z,
+              (a->current.pos - link->current.pos).absXZ());
+}
+
 void dev_carry_spawn(daAlink_c* link) {
     dev_unsword(link);
+    dev_trace_actor(link);
     dev_pos2_tp(link);
     dev_do_trace(link);
     static const char* s_v = std::getenv("ZM_DEV_CARRY");

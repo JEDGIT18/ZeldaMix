@@ -1453,23 +1453,34 @@ bool ww_body_execute(daAlink_c* alink) {
                 s_traceFrames = 6;
             }
         }
-        // dev: ZM_DEV_POS2=x,y,z,yawDeg@frame - a second move that frame of his body, whatever he holds (a carried
-        // load follows his hands): long carry walks (Uli's cradle) without the walk; TP Link: tp_lift.cpp.
-        // @carry: once he has carried something for 2 s
+        // dev: ZM_DEV_POS2=x,y,z,yawDeg@when[;x,y,z,yawDeg@when...] - more moves, whatever he holds (a carried load
+        // follows his hands): long carry walks (Uli's cradle) without the walk; TP Link: tp_lift.cpp. when = a frame of
+        // his body, "carry" (he has carried something for 2 s) or "+N" (N of his frames after the move before)
         static int s_carryFrames = 0;
+        static int s_pos2Step = 0, s_pos2Last = 0;
         s_carryFrames = g_body->checkGrabAnime() ? s_carryFrames + 1 : 0;
-        if (const char* pv = std::getenv("ZM_DEV_POS2"); pv && std::strchr(pv, '@') &&
-            (std::strncmp(std::strchr(pv, '@') + 1, "carry", 5) == 0 ? s_carryFrames == 60 : s_frames == std::atoi(std::strchr(pv, '@') + 1))) {
+        if (const char* pv = std::getenv("ZM_DEV_POS2"); pv != nullptr) {
+            const char* e = pv;
+            for (int k = 0; k < s_pos2Step && e != nullptr; k++) e = std::strchr(e, ';') ? std::strchr(e, ';') + 1 : nullptr;
+            const char* at = e ? std::strchr(e, '@') : nullptr;
+            bool now = false;
+            if (at != nullptr) {
+                if (std::strncmp(at + 1, "carry", 5) == 0) now = s_carryFrames == 60;
+                else if (at[1] == '+') now = s_frames == s_pos2Last + std::atoi(at + 2);
+                else now = s_frames == std::atoi(at + 1);
+            }
             cXyz p;
             f32 yaw = -1.0f;
-            if (std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
+            if (now && std::sscanf(e, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
                 g_body->current.pos = g_body->old.pos = p;
                 alink->current.pos = alink->old.pos = p;
                 g_body->mAcch.m_gnd.ClearPi();
                 g_body->mAcch.ClrGroundHit();
                 g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
                 if (yaw >= 0.0f) g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
-                ::zm::dev("lab: moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+                ::zm::dev("lab: moved (POS2 #{}) to ({:.0f}, {:.0f}, {:.0f})", s_pos2Step + 1, p.x, p.y, p.z);
+                s_pos2Step++;
+                s_pos2Last = s_frames;
             }
         }
         // dev: ZM_DEV_NEAR=profile[,dist] - once, he is put in front of the nearest actor of that profile
