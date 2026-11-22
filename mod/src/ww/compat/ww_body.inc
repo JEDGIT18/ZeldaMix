@@ -1962,6 +1962,12 @@ bool ww_lockon_player(WwLockonPlayer* out) {
     ww::daPy_lk_c* b = g_body;
     if (!b || !ww_link_active() || ::dComIfGp_event_runCheck() || ww_bow_camera_active()) return false;
     if (ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_BOOMERANG_AIM_e | ww::daPyStts0_HOOKSHOT_AIM_e)) return false;
+    // on the Grappling Hook's rope (swing, hang, climb: status0 UNK800000) WW's camera keeps its rope modes
+    // (0xC / 0x12), which tww d_camera.cpp nextMode picks before any lock-on: L doesn't turn it into the lock-on
+    // camera (with L held from the aim into the swing, the lock-on view chased him 600+ away and circled round).
+    // (TP's attention ignores L under that status too: dAttention_c::checkButton mask 0x36a02311.)
+    static const bool s_ropeLockcam = std::getenv("ZM_DEV_ROPELOCKCAM") != nullptr;  // dev: the old behaviour, for A/B
+    if (!s_ropeLockcam && ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK800000_e)) return false;
     if (b->checkPlayerNoDraw()) return false;  // first person
     out->attnPos = b->attention_info.position;
     out->yaw = b->shape_angle.y;
