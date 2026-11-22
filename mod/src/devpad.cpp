@@ -12,6 +12,7 @@
 //                            under any camera (TP reads the stick camera-relative)
 //   t=2.0 cstick 1,0 500ms   C stick
 //   t=3.0 switch             Switch Link, as picking the Collection screen's button (swap at menu close)
+//   t=3.0 auto joust 20000ms a reactive pilot (ww/tp_horse_story.cpp zm_pad_auto) steers / presses on top of the lines
 //   t=9.0 end                the script's end (else its last release)
 #include <climits>
 #include <cmath>
@@ -31,6 +32,9 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_horse.h"
 
+namespace ww {
+bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);  // ww/tp_horse_story.cpp
+}
 namespace zm {
 void link_switch_dev_request();  // ww_linkswitch.inc
 namespace {
@@ -80,6 +84,15 @@ void load(const char* path) {
         }
         PadEv e{to_tick(t), 0, 0, 0, 0.0f, 0.0f, key};
         const char* dur = a1;
+        if (std::strcmp(key, "auto") == 0) {  // (a reactive pilot: its name in key, its time in a2)
+            e.kind = 5;
+            e.key = a1;
+            float ms = 100.0f;
+            std::sscanf(a2, "%fms", &ms);
+            e.end = e.start + std::max(1, to_tick(ms / 1000.0f));
+            s_ev.push_back(e);
+            continue;
+        }
         if (std::strcmp(key, "switch") == 0) {  // (an instant: no buttons)
             e.kind = 4;
             e.end = e.start + 1;
@@ -151,6 +164,10 @@ void dev_pad_script() {
             link_switch_dev_request();
             continue;
         }
+        float ex = e.x, ey = e.y;
+        if (e.kind == 5) {  // (the pilot: heading-relative stick, buttons added)
+            if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) continue;
+        }
         if (e.kind == 0) hold |= e.mask;
         else if (e.kind == 1) sx = e.x, sy = e.y;
         else if (e.kind == 2) cx = e.x, cy = e.y;
@@ -162,8 +179,8 @@ void dev_pad_script() {
             if (ref == nullptr || link == nullptr || !link->checkHorseRide()) ref = link;
             camera_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
             const s16 d = ref != nullptr && cam != nullptr ? s16(ref->shape_angle.y - dCam_getControledAngleY(cam)) : 0;
-            const float m = std::sqrt(e.x * e.x + e.y * e.y);
-            const s16 a = s16(s16((0x8000 / 3.1415926f) * std::atan2(e.x, -e.y)) + d);
+            const float m = std::sqrt(ex * ex + ey * ey);
+            const s16 a = s16(s16((0x8000 / 3.1415926f) * std::atan2(ex, -ey)) + d);
             const float ar = a * (3.1415926f / 0x8000);
             sx = m * std::sin(ar);
             sy = -m * std::cos(ar);

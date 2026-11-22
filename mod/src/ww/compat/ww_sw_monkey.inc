@@ -232,6 +232,7 @@ void zm_puppet_leave(daPy_lk_c* b) {
         ::zm::dev("event over: WW Link waits");
         return;
     }
+    if (zm_hstory_leave_large(b)) return;  // (knocked off Epona: WW large damage at TP's knock, ww_horse_story.inc)
     b->current.angle.y = tp->current.angle.y;
     b->procFall_init(0, 5.0f);
     b->mNormalSpeed = tp->speedF;

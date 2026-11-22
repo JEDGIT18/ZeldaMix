@@ -396,7 +396,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
     link_switch_frame(link);  // Switch Link picked in the Collection screen: swap now the menu is closed
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
-    if (!why || std::strncmp(why, "lab:", 4) == 0) ww_lab_setup(link);  // once Link is controllable
+    // (lab ZM_DEV_HORSESETUP=1: the lab setup - sword, items - on a stage started on Epona too, where WW never runs first)
+    static const bool s_horseSetup = std::getenv("ZM_DEV_HORSESETUP") != nullptr;
+    if (!why || std::strncmp(why, "lab:", 4) == 0 || (s_horseSetup && std::strcmp(why, "horse") == 0)) ww_lab_setup(link);  // once Link is controllable
     JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
     g_linkExec = 1;
     const bool wwRan = !why && ww_body_create(link) && ww_body_execute(link);
@@ -479,7 +481,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         // and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk (ww_whistle.inc)
         // and on TP's ice leaf (from the frame he gets on: ww_board.inc hands over then)
         // (and the frame TP's transformation turns the wolf back into Link: WW Link, not one frame of TP Link)
-        if (tp_reason_draws_ww(link, why)) {
+        // (and the frame he hands himself to TP getting on Epona - no reason yet, TP's ride init ran in his frame: one frame
+        // of TP Link at her side was drawn there - critic)
+        if (tp_reason_draws_ww(link, why) || (!why && g_wwShownLast && tp_horse(link))) {
             g_wwPuppet = ww_body_puppet(link);
             // on TP's Epona his WW effects run (his spin trail, his charge effect: ww_horse.inc) - WW's particles
             // are calculated after his own frames only, which TP's riding replaces; the same in TP's events (a

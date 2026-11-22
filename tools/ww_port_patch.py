@@ -804,6 +804,11 @@ RULES = [
     (r"(void daPy_lk_c::setCollision\(\) \{)(\r?\n)(?!\s+if \(zm_horse_no_collision)",
      r"\1\2    if (zm_horse_no_collision(this)) { mCyl.ClrTgHit(); mCyl.ClrCoHit(); return; } // [zeldamix] TP rides Epona: TP's colliders only\2",
      "epona no ww collider"),
+    # WW's void-out drop = TP's (checkRestartRoom: 1000 in a King Bulblin joust, 3000 Snowpeak, else 2000): knocked off a
+    # joust bridge he fell 3.2 s before the restart, TP Link 1.0 s (EPONA2)
+    (r"(checkModeFlg\(ModeFlg_MIDAIR\) && !checkModeFlg\(ModeFlg_HOOKSHOT\) && m35F4 - current\.pos\.y > )100\.0f \* m_HIO->mFall\.m\.field_0x14",
+     r"\1zm_tp_void_drop() /* [zeldamix] TP's drop */",
+     "tp void drop"),
     # His hookshot equipped with no WW hookshot actor (TP's Clawshot pulled him off Epona: ww_horse.inc puts it away at
     # the hand-back; any other stray equip): no hookshot action instead of a null actor (crash, critic 2026-10-29)
     (r"(BOOL daPy_lk_c::checkNextActionHookshotReady\(\) \{(?:\r?\n[^\r\n]*){3}\r?\n    daHookshot_c\* hookshot = \(daHookshot_c\*\)mActorKeepEquip\.getActor\(\);)(\r?\n)(?!\s+if \(hookshot == NULL\))",

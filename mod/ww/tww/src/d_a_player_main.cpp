@@ -10780,7 +10780,7 @@ void daPy_lk_c::checkFallCode() {
 
     if (m3580 == 4 || -G_CM3D_F_INF == mAcch.GetGroundH()) {
         BOOL bVar4 = mWaterY > mAcch.GetGroundH() ? TRUE : FALSE;
-        if (((!bVar4 && checkModeFlg(ModeFlg_MIDAIR) && !checkModeFlg(ModeFlg_HOOKSHOT) && m35F4 - current.pos.y > 100.0f * m_HIO->mFall.m.field_0x14) ||
+        if (((!bVar4 && checkModeFlg(ModeFlg_MIDAIR) && !checkModeFlg(ModeFlg_HOOKSHOT) && m35F4 - current.pos.y > zm_tp_void_drop() /* [zeldamix] TP's drop */) ||
              (bVar4 && checkModeFlg(ModeFlg_SWIM))) ||
             (mAcch.ChkGroundHit() && !checkNoResetFlg0(daPy_FLG0(daPyFlg0_UNK20000000 | daPyFlg0_UNK80000000))))
         {

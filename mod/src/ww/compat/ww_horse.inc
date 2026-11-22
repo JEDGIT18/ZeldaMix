@@ -14,6 +14,9 @@
 // Epona in TP Link's place (ww_puppet.inc puppet), his hips on TP Link's hips. What starts it is his:
 // TP's "Get on" by her and A (TP's procHorseRideInit on TP Link).
 
+bool zm_hstory_tune(const char* line);  // (ww_horse_story.inc: the story parts' lines)
+f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY);  // (ww_horse_story.inc: his seat in TP's jumps)
+bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc);  // (ww_horse_story.inc: no sword yet in TP's comeback)
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
 //   HORSEPOSE=wwAnmHex,frame   his pose riding (frame < 0: played at its own pace)
@@ -55,6 +58,7 @@ int s_hsLastCutProc = -1;
 bool s_hsSwordRest = false;  // (HORSESWORDUP pose on: his arms not dropped to the reins)
 bool s_hsLash = false;
 f32 g_zmHsYaw = 0.0f;
+f32 g_zmHsLookDownBody = 65.0f;  // HORSELOOKDOWNBODY=deg: his body turned to his left in TP's LOOK_DOWN (main D57)
 int g_zmHsMount[3] = {0x3C, 0xFF, 17};  // (user: WW jump start over TP's hop - TP frames 0..17, its rise onto her - then the
                                         // riding pose, from where TP Link's hips sit on the saddle. EPONA2's 39 hid a low TP
                                         // mount: zm_horse_start's posMove)
@@ -75,6 +79,7 @@ bool s_hsStart = false;      // he got on this frame (zm_horse_start)
 cXyz s_hsStartPos;           // TP's procHorseRideInit place and facing (put back after the mirror)
 csXyz s_hsStartAngle;
 f32 s_hsStartY = 0.0f;
+f32 s_hsStartFeetY = 0.0f;   // (his feet when he got on)
 f32 s_hsMountDrop = 0.0f;   // (getting on: TP Link's hip height over his feet less his)
 f32 g_zmHsMountRise[2] = {11.0f, 16.0f};  // HORSEMOUNTRISE=from,to: TP's rise onto her (procHorseRide: frames 11..16)
 bool s_hsTilted = false;     // drawn tilted with her last frame
@@ -258,6 +263,7 @@ void zm_horse_dev_read() {
                         (unsigned*)&g_zmHsCut[4]) >= 1) continue;
         if (std::sscanf(line, "HORSESPUR=%x,%d,%d", (unsigned*)&g_zmHsSpur[0], &g_zmHsSpur[1], &g_zmHsSpur[2]) >= 1) continue;
         if (std::sscanf(line, "HORSETILT=%d", &g_zmHsTilt) == 1) continue;
+        if (zm_hstory_tune(line)) continue;
         if (std::sscanf(line, "HORSEARMS=%f", &g_zmHsArms) == 1) continue;
         if (std::sscanf(line, "HORSEARMDROP=%f", &g_zmHsArmDrop) == 1) continue;
         if (std::sscanf(line, "HORSELEAN=%f", &g_zmHsLean) == 1) continue;
@@ -277,6 +283,7 @@ void zm_horse_dev_read() {
             continue;
         }
         if (std::sscanf(line, "HORSEPLAY=%f,%f,%f,%f", &g_zmHsPlay[0], &g_zmHsPlay[1], &g_zmHsPlay[2], &g_zmHsPlay[3]) >= 1) continue;
+        if (std::sscanf(line, "HORSELOOKDOWNBODY=%f", &g_zmHsLookDownBody) == 1) continue;
         if (std::sscanf(line, "HORSEYAW=%f", &g_zmHsYaw) == 1) {
             yaw = true;
             continue;
@@ -364,6 +371,7 @@ BOOL zm_horse_start(daPy_lk_c* b, fopAc_ac_c* horse) {
     s_hsStartPos = a->current.pos;
     s_hsStartAngle = a->shape_angle;
     s_hsStartY = a->current.pos.y;
+    s_hsStartFeetY = b->current.pos.y;
     // (TP's place is TP Link's hips from here on - its first step put them ~100 over his feet. His hips stand
     // lower: on TP's they lifted him off the ground before TP Link's hop - the critic's "mount ahead of TP".
     // The difference is let go over TP's rise onto her: zm_puppet_horse_place)
@@ -466,6 +474,13 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     const bool onHer = horse != NULL && tp->mProcID != ::daAlink_c::PROC_HORSE_RIDE && tp->mProcID != ::daAlink_c::PROC_HORSE_GETOFF &&
                        !(tp->mProcID == ::daAlink_c::PROC_HORSE_HANG && zm_horse_hang_off(tp));
     *yaw = onHer && tp->checkHorseRide() ? horse->shape_angle.y : zm_horse_tp_root_yaw(tp);
+    if (onHer && tp->mProcID == ::daAlink_c::PROC_HORSE_LOOK_DOWN) {
+        // (TP's LOOK_DOWN close-up, main D57: TP Link sits facing along her, face in profile; her facing, her saddle and
+        // TP Link's facing all agree there - he showed his back to TP's shot because of his riding pose's turn, below)
+        // his WW riding pose (WALKPULL) sits turned to his right of his body's facing; in this side-on shot he is turned back
+        // by HORSELOOKDOWN's third value (deg, + = to his left) so he faces along her as TP Link does
+        *yaw = s16(tp->shape_angle.y + s16(g_zmHsLookDownBody * 182.044f));
+    }
     if (tp->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) {
         // TP's root turns from her facing to face her side as TP Link slides off backwards; his WW side hop
         // goes off facing away from her: the same turn the other way round (her facing at the start - it
@@ -485,7 +500,12 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     if (onHer) *yaw = s16(*yaw + s16(g_zmHsYaw * 182.044f));
     s_hsYaw = *yaw;
     const int tj = g_zmHsJnt[0];
-    if (!s_hsHipOk || tj < 0 || tj >= int(tp->mpLinkModel->getModelData()->getJointNum())) return;
+    if (!s_hsHipOk || tj < 0 || tj >= int(tp->mpLinkModel->getModelData()->getJointNum())) {
+        // (the mount's first puppet frame, his hips not measured yet: on his feet, not at TP's place - TP Link's hips -
+        // one frame of him at saddle height before dropping back, critic)
+        if (tp->mProcID == ::daAlink_c::PROC_HORSE_RIDE) pos->y = s_hsStartFeetY + (pos->y - s_hsStartY);
+        return;
+    }
     MtxP hip = tp->mpLinkModel->getAnmMtx(u16(tj));
     csXyz ang(0, *yaw, 0);
     if (onHer && tp->checkHorseRide()) {
@@ -508,7 +528,7 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
         return;
     }
     const cXyz off = zm_horse_to_world(m, cXyz(g_zmHsHip[0], g_zmHsHip[1], g_zmHsHip[2]) - s_hsHipLocal);
-    pos->set(hip[0][3] + off.x, hip[1][3] + off.y, hip[2][3] + off.z);
+    pos->set(hip[0][3] + off.x, zm_hstory_seat_y(tp, hip[1][3]) + off.y, hip[2][3] + off.z);
     // getting on: his hips TP Link's hip height lower until TP's rise onto her (TP's frames 11..16), then on them
     if (tp->mProcID == ::daAlink_c::PROC_HORSE_RIDE && tp->field_0x2fc0 != 2) {
         const f32 f = tp->mUnderFrameCtrl[0].getFrame();
@@ -1091,6 +1111,8 @@ bool zm_horse_tp_voice(u32 tpVoice) {
     return true;
 }
 
+#include "ww_horse_story.inc"  // (the horseback story parts' moves)
+
 // The puppet (ww_puppet.inc procZmPuppet) on TP's horse procs. False: TP Link isn't on a horse.
 bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -1159,12 +1181,16 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             return true;
         }
     }
-    zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a));
+    if (zm_hstory_pose(b, a, tpProc, puppetAnm)) return true;  // (his own whole-body moments: ww_horse_story.inc)
+    zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a), -1.0f, zm_hstory_pose_morf(tpProc));
     b->onModeFlg(daPy_lk_c::ModeFlg_00000100);  // (his face: WW's own blinks and looks, as in his wait - the puppet proc has none)
+    zm_hstory_jump_frame(a, tpProc);  // (TP's jumps on her: his lean, his seat: ww_horse_story.inc)
+    zm_hstory_look(b, a, tpProc);  // (his head to TP's lock-on target / Ganondorf: ww_horse_story.inc)
     // his sword in his hand while TP Link's is out (TP: B draws it on her; the first swing draws it in
     // the swing itself, TP's equip item set after it started)
-    const bool tpSword = a->mEquipItem == 0x103 || tpProc == ::daAlink_c::PROC_HORSE_CUT ||
-                         tpProc == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY || tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN;
+    const bool tpSword = (a->mEquipItem == 0x103 || tpProc == ::daAlink_c::PROC_HORSE_CUT ||
+                          tpProc == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY || tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN) &&
+                         !zm_hstory_sword_hidden(a, tpProc);
     // TP's bow / boomerang on her (procHorseBow* / procHorseBoomerang*: TP's arrow and Gale Boomerang fly, TP's
     // hits): his WW bow / boomerang and WW's moves on his upper body (user), timed by TP Link's upper animation
     const int item = zm_horse_item(b, a);
@@ -1216,6 +1242,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // spur (TP's lash on its under-body slot 2: HORSESPUR), else the reins (HORSEUPPER)
     static int s_cutN = 0;
     static int s_lastCut = -1;
+    s_hsUpperFree = false;
     if (item != 0) {  // (his bow / boomerang moves: zm_horse_item)
     } else if (tpProc == ::daAlink_c::PROC_HORSE_CUT) {
         const int ct = int(a->mCutType);
@@ -1234,6 +1261,8 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         // wind-up held the sweep ~0.3 s behind TP Link's)
         const auto& ct = b->m_HIO->mCut.mCutTurn.m;
         zm_horse_upper(b, g_zmHsCut[4], ct.field_0xC, ct.field_0x4, s_cutN);
+    } else if (zm_hstory_upper(b, a, tpProc)) {  // (the Whoop, his sword raised at a gallop...: ww_horse_story.inc)
+        s_hsLash = false;
     } else if (a->checkHorseUnderLashAnime() || a->checkHorseUnderDashStartAnime()) {
         if (!s_hsLash) s_cutN++;
         s_hsLash = true;
@@ -1336,6 +1365,8 @@ void zm_horse_lab(::daAlink_c* a) {
     zm_horse_dev_read();
     if (a == NULL) return;
     zm_horse_pull_frame(a);  // (TP's clawshot pull off her: hooks.cpp tp_horse)
+    zm_hstory_tp_lab(a);     // (lab helpers for the horseback story parts: ww/tp_horse_story.cpp)
+    zm_hstory_lab(a);        // (and HORSEGO: ww_horse_story.inc)
     // (lab HORSEPUTNOW=n: her put 150 to Link's right again, facing his way, once per new n - getting back on her)
     if (static int s_putN = 0; g_zmHsPutNow != s_putN) {
         s_putN = g_zmHsPutNow;
@@ -1581,7 +1612,7 @@ bool s_hsJntOn[4] = {false, false, false, false};  // (set each frame by zm_hors
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};
 const int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e, CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
-f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean : g_zmHsHead; }
+f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow - s_hsLandUpNow : g_zmHsHead; }
 template <int I>
 int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     if (s_hsJntPrev[I]) s_hsJntPrev[I](node, timing);
@@ -1687,8 +1718,8 @@ void zm_horse_concat(daPy_lk_c* b) {
                                   a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
     if (on) zm_horse_arm_install(b);
     const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
-    s_hsJntOn[0] = on && !swordProc && !itemOut && !s_hsSwordRest;
-    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest;
+    s_hsJntOn[0] = on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
+    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
     // aiming his bow / boomerang on her (and his on-foot bow view): his upper body's root stood up along
