@@ -38,7 +38,9 @@ struct Cmd {
     bool fmChain = false;
     char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
     bool morphP2 = false;
-    int dsSpine = -1;  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
+    int dsSpine = -1;
+    int yoModel = -1;
+    int yoLast = -1;  // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
     int boots = -1;
     bool ball = false;  // BALL: the Ball and Chain kept out (his item button pressed whenever it is put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
     // STEER: walk him (the pad's main stick, as a player would) to a point / actor / TP chain end, stop within `near`
@@ -128,6 +130,10 @@ void read_file(const char* path) {
             c.boots = std::atoi(line + 6);
         } else if (std::strncmp(line, "HP=", 3) == 0) {
             std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
+        } else if (std::strncmp(line, "YOLAST=", 7) == 0) {
+            c.yoLast = std::atoi(line + 7);
+        } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
+            c.yoModel = std::atoi(line + 8);
         } else if (std::strncmp(line, "DSSPINE=", 8) == 0) {
             c.dsSpine = std::atoi(line + 8);
         } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
@@ -297,6 +303,22 @@ void ww_lab_boss(::daAlink_c* alink) {
                 ds->mBackboneLevel = u8(g_cmd.dsSpine);
                 ::zm::dev("bosslab: Stallord spine level set to {}", g_cmd.dsSpine);
             }
+        }
+    }
+    static int s_yoDone = -1;
+    if (g_cmd.yoModel >= 0 && g_cmd.yoModel != s_yoDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_YO_e, -1, b->current.pos)) {
+            s_yoDone = g_cmd.yoModel;
+            static_cast<::daB_YO_c*>(a)->mModelNo = u8(g_cmd.yoModel);
+            ::zm::dev("bosslab: Blizzeta hit count (mModelNo) set to {}", g_cmd.yoModel);
+        }
+    }
+    static int s_yoLastDone = -1;
+    if (g_cmd.yoLast >= 0 && g_cmd.yoLast != s_yoLastDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_YO_e, -1, b->current.pos)) {
+            s_yoLastDone = g_cmd.yoLast;
+            static_cast<::daB_YO_c*>(a)->mLastPhaseDamage = u8(g_cmd.yoLast);
+            ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yoLast);
         }
     }
     static bool s_p2 = false;
