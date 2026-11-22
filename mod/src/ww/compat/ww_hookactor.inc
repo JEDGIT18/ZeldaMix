@@ -269,9 +269,13 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
     const f32 handY = 0.5f * (jy(CL_JNT_CL_LHANDA_e) + jy(CL_JNT_CL_RHANDA_e));
     MtxP w = m->getAnmMtx(CL_JNT_WAIST_JNT_e);
     cXyz waist(b->current.pos.x + (w[0][3] - lastPos.x), b->current.pos.y + (w[1][3] - lastPos.y), b->current.pos.z + (w[2][3] - lastPos.z));
-    // the ground at his feet
+    // the ground at his feet. Looked for from just under his HANDS, not from his waist: in the rope pose his
+    // waist is only ~12 over his feet, and letting the chain out moves him 13 a frame (19.5 in the Iron Boots),
+    // so one frame could carry the waist under the floor - after that the floor was never found and he went on
+    // down through it (critic r2). TP looks from his root joint, far over his feet, for the same reason.
     ::dBgS_LinkGndChk gc;
-    gc.SetPos(&waist);
+    cXyz probe(waist.x, std::max(waist.y, b->current.pos.y + handY - 20.0f), waist.z);
+    gc.SetPos(&probe);
     const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
     if (groundY > -1e9f && groundY > b->current.pos.y + footY) {
         ::zm::dev("hook hang: ground {:.0f} over his feet {:.0f} (waist {:.0f}) - TP lets go (checkLandHookshotHang)", groundY,
