@@ -670,10 +670,13 @@ MatDesc describe(const Material& mat) {
     case MatKind::Toon:
     case MatKind::ToonCutout:
         // Channel 0: TP's own lighting (ambient + its lights), the overall tone, as on TP Link.
+        // Its attenuation is TP Link's (GX_AF_SPOT: each light's angle and distance falloff; his materials' channel 0,
+        // ZM_DEV_MATDUMP): without it TP's dimmed and far point lights (twilight, dungeons) lit him at full strength
+        // - a flat, too-bright blob where TP Link stays dim.
         // Channel 1: only light 1, a unit-strength copy of the room's main light the mod loads
         // each frame; it feeds SRTG, which looks up the toon ramp (Wind Waker's two-tone banding).
         d.chanNum = 2;
-        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}, {10, 20, 60}};  // coord0 = UV, coord1 = SRTG(COLOR1)
         d.texNo = {mat.albedo, mat.ramp};
         d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
@@ -721,7 +724,7 @@ MatDesc describe(const Material& mat) {
     case MatKind::Face:
         // Face and mouth: lit by TP's lights exactly like the body (so skin matches the ears and
         // hands), but without the toon shadow band; Wind Waker keeps faces free of shadow bands.
-        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}};
         d.texNo = {mat.albedo};
         d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
@@ -861,7 +864,7 @@ MatDesc describe(const Material& mat) {
         // colour C2 = HD's konst2 (its brk picks the potion), + C1 = HD's tev_color1 (water's blue add)
         auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
         d.chanNum = 2;
-        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}, {10, 20, 60}};
         d.texNo = {mat.albedo, mat.ramp};
         d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};

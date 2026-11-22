@@ -212,9 +212,52 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
 
 void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 
+// dev (ZM_DEV_MATDUMP=1): each model's materials once - colour channels, TEV stages (raw GX fields), K selects,
+// material / ambient colours - TP Link's beside his (how TP Link's lighting reaches the screen)
+static void dev_mat_dump(J3DModelData* data, const char* who) {
+    static const bool s_on = std::getenv("ZM_DEV_MATDUMP") != nullptr;
+    static std::vector<J3DModelData*> s_done;
+    if (!s_on || data == nullptr || std::find(s_done.begin(), s_done.end(), data) != s_done.end()) return;
+    s_done.push_back(data);
+    for (u16 i = 0; i < data->getMaterialNum() && i < 40; i++) {
+        J3DMaterial* m = data->getMaterialNodePointer(i);
+        const char* name = data->getMaterialName() ? data->getMaterialName()->getName(i) : "?";
+        J3DColorBlock* cb = m->getColorBlock();
+        J3DTevBlock* tb = m->getTevBlock();
+        std::string chans;
+        for (u32 c = 0; cb && c < 4 && c < u32(cb->getColorChanNum()) * 2; c++) {
+            J3DColorChan* ch = cb->getColorChan(c);
+            if (ch) chans += fmt::format(" ch{}[en {} mat {} amb {} mask {:#x} diff {} attn {}]", c, ch->getEnable(), ch->getMatSrc(),
+                                         ch->getAmbSrc(), ch->getLightMask(), ch->getDiffuseFn(), ch->getAttnFn());
+        }
+        J3DGXColor* mc = cb ? cb->getMatColor(0) : nullptr;
+        J3DGXColor* ac = cb ? cb->getAmbColor(0) : nullptr;
+        ::zm::dev("matdump {} {} '{}': chans {}{} mat {} {} {} amb {} {} {}", who, i, name ? name : "?", cb ? int(cb->getColorChanNum()) : -1, chans,
+                  mc ? int(mc->r) : -1, mc ? int(mc->g) : -1, mc ? int(mc->b) : -1, ac ? int(ac->r) : -1, ac ? int(ac->g) : -1, ac ? int(ac->b) : -1);
+        std::string regs;
+        for (u32 k = 0; tb && k < 4; k++) {
+            J3DGXColorS10* c = tb->getTevColor(k);
+            J3DGXColor* kc = tb->getTevKColor(k);
+            if (c) regs += fmt::format(" C{}({},{},{},{})", k, int(c->r), int(c->g), int(c->b), int(c->a));
+            if (kc) regs += fmt::format(" K{}({},{},{},{})", k, int(kc->r), int(kc->g), int(kc->b), int(kc->a));
+        }
+        ::zm::dev("matdump {} {}   regs{}", who, i, regs);
+        for (u32 s = 0; tb && s < tb->getTevStageNum(); s++) {
+            J3DTevStage* st = tb->getTevStage(s);
+            J3DTevOrder* o = tb->getTevOrder(s);
+            const u8* r = reinterpret_cast<const u8*>(st);
+            ::zm::dev("matdump {} {}   stage {}: colorAB {:#04x} CD {:#04x} op {:#04x} | alphaAB {:#04x} op {:#04x} | ksel {:#04x} | order tex {} map {} chan {}",
+                      who, i, s, r[2], r[3], r[1], r[6], r[5], int(tb->getTevKColorSel(s)), o ? int(o->mTexCoord) : -1, o ? int(o->mTexMap) : -1,
+                      o ? int(o->mColorChan) : -1);
+        }
+    }
+}
+
 void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit, const char* onlyMaterial) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
+    dev_mat_dump(data, "WW");
+    if (link && link->mpLinkModel) dev_mat_dump(link->mpLinkModel->getModelData(), "TP");
     if (lit) {
         g_env_light.settingTevStruct(mLightType, &link->current.pos, &link->tevStr);
         g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
