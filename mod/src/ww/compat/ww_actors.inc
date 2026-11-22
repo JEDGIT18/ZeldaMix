@@ -795,6 +795,26 @@ void zm_horse_arrows_frame(bool puppet) {
     if (puppet && effects) zm_actors_execute();
 }
 
+// The Hero's Shade's events (ww/tp_shade_lessons.cpp): his arrows and their magic effects go now - his items
+// wait while TP runs his events (zm_shell_execute), so a light arrow that had just struck froze in the air with
+// its glow through the whole event. Effects first, then the arrows (their TP shells go with them).
+int zm_drop_arrows_now() {
+    int n = 0;
+    for (HostedActor& h : g_hosted) {
+        if (h.actor && (h.name == fpcNm_ARROW_ICEEFF_e || h.name == fpcNm_ARROW_LIGHTEFF_e)) {
+            zm_actor_free(h, false);
+            n++;
+        }
+    }
+    for (HostedActor& h : g_hosted) {
+        if (h.actor && h.name == fpcNm_ARROW_e && h.shell && !h.horse) {
+            zm_actor_free(h, true);
+            n++;
+        }
+    }
+    return n;
+}
+
 // His body is going away (scene change): so are his actors; TP's scene took the shells with it.
 void zm_actors_destroy() {
     for (HostedActor& h : g_hosted) {

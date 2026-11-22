@@ -40,6 +40,7 @@ DEFINE_HOOK_SYMBOL("dCcS::SetAtTgGObjInf",
 namespace zm {
 bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);  // ww/tp_hammer.cpp
 bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);  // ww/tp_magicarrows.cpp
+bool shade_gust_target(s16 name);  // ww/tp_shade_lessons.cpp: the Hero's Shade and his magic ball (his lessons)
 namespace {
 const dCcD_SrcCps kGaleCps = {
     {
@@ -150,7 +151,7 @@ bool gale_target(s16 name) {
     case fpcNm_E_HZ_e:
         return true;
     default:
-        return false;
+        return shade_gust_target(name);
     }
 }
 bool tornado_target(s16 name) { return name == fpcNm_Obj_Carry_e || name == fpcNm_NBOMB_e; }
@@ -177,6 +178,9 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
     if (retval) *static_cast<bool*>(retval) = r;
 }
 }  // namespace
+
+// one of the gust's TP colliders (ww/tp_shade_lessons.cpp tells his lesson hits apart)
+bool leaf_gust_obj(const cCcD_GObjInf* o) { return is_gale(o) || is_tornado(o); }
 
 // Called by WW's code (port rules after its gust capsule / burst sphere are Set) with their shape
 void trace_hits(Gust& g) {

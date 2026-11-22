@@ -53,6 +53,142 @@ void zm_shade_play(daPy_lk_c* b, int& puppetAnm, int anm, f32 rate = 1.0f, f32 s
     puppetAnm = anm;
 }
 
+// The Shade's gift (ww/tp_shade_lessons.cpp: his "My Nth gift is... X!" line): WW's item-get holdup (itemget,
+// played once and held) with the item in his raised left hand - the Deku Leaf and the Skull Hammer are WW's own
+// left-hand items; for an arrow gift his bow, moved to the left hand after his frame (zm_shade_puppet_after)
+namespace {
+int s_giftOn = -1;  // the item being held up, or -1
+}
+bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
+    const int gift = ::zm::shade_gift_show();
+    if (gift < 0) {
+        if (s_giftOn >= 0) {
+            s_giftOn = -1;
+            b->deleteEquipItem(FALSE);
+            s_shKey = -1;
+            ::zm::dev("shade: gift holdup over");
+        }
+        return false;
+    }
+    if (s_giftOn != gift) {
+        s_giftOn = gift;
+        b->deleteEquipItem(FALSE);
+        if (gift == ::zm::kRingDekuLeaf) {
+            b->mEquipItem = dItemNo_DEKU_LEAF_e;
+            b->setFanModel();
+        } else if (gift == ::zm::kRingSkullHammer) {
+            b->mEquipItem = dItemNo_SKULL_HAMMER_e;
+            b->setHammerModel();
+        } else {
+            b->mEquipItem = dItemNo_BOW_e;
+            b->setBowModel();
+        }
+        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
+        ::zm::dev("shade: gift holdup (item {}, WW equip {:#x})", gift, int(b->mEquipItem));
+    }
+    // (itemget held at its end)
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) fc.setRate(0.0f);
+    b->m34C2 = 0;
+    return true;
+}
+
+// After his frame: an arrow gift's bow in his raised left hand (WW draws the bow in the right)
+void zm_shade_puppet_after(daPy_lk_c* b) {
+    if (s_giftOn < 0 || !b->checkBowItem(b->mEquipItem) || b->mpEquipItemModel == NULL) return;
+    mDoMtx_stack_c::transS(0.0f, 0.0f, 0.0f);
+    mDoMtx_stack_c::revConcat(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
+    b->mpEquipItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
+    b->mpEquipItemModel->calc();
+}
+
+// The SKILL_GET demo for WW Link (user pick 2026-11-21): where TP Link shows off the lesson's hidden skill, WW
+// Link shows off the WW item the Shade gave: Deku Leaf swing (lesson 2), Skull Hammer smash (3), his bow drawn and
+// shot (4-6: fire / ice / light); lesson 7 keeps the Hurricane Spin above. Played once through TP's skill procs.
+namespace {
+int s_demoItem = -1;  // the lesson's item shown, or -1
+int s_demoStep = 0;
+int s_demoT = 0;
+bool skill_demo_proc(int p) {
+    switch (p) {
+    case ::daAlink_c::PROC_GUARD_ATTACK:
+    case ::daAlink_c::PROC_TURN_MOVE:
+    case ::daAlink_c::PROC_CUT_FINISH_JUMP_UP:
+    case ::daAlink_c::PROC_CUT_FINISH_JUMP_UP_LAND:
+    case ::daAlink_c::PROC_CUT_HEAD:
+    case ::daAlink_c::PROC_CUT_HEAD_LAND:
+    case ::daAlink_c::PROC_CUT_FAST_READY:
+    case ::daAlink_c::PROC_CUT_FINISH:
+    case ::daAlink_c::PROC_CUT_LARGE_JUMP_CHARGE:
+    case ::daAlink_c::PROC_CUT_TURN_MOVE:
+    case ::daAlink_c::PROC_CUT_LARGE_JUMP:
+    case ::daAlink_c::PROC_CUT_LARGE_JUMP_LAND:
+        return true;
+    default:
+        return false;
+    }
+}
+}  // namespace
+
+void zm_shade_demo_end(daPy_lk_c* b) {
+    if (s_demoItem < 0) return;
+    if (s_demoItem >= ::zm::kRingFireArrow) b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
+    b->deleteEquipItem(FALSE);
+    ::zm::dev("shade: item demo over (item {})", s_demoItem);
+    s_demoItem = -1;
+}
+
+bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+    const int item = ::zm::shade_lesson_item();  // (-1: lesson 7 / not WW lessons)
+    // (TP's skill procs can be shorter than his show: it plays to its end over TP's next one, the flourish)
+    const bool done = s_demoItem == ::zm::kRingDekuLeaf ? (s_demoStep >= 1 && s_demoT > 45)
+                      : s_demoItem == ::zm::kRingSkullHammer ? s_demoStep >= 3
+                                                            : s_demoT >= 55;
+    if (item < 0 || (!skill_demo_proc(tpProc) && (s_demoItem < 0 || done))) {
+        zm_shade_demo_end(b);
+        return false;
+    }
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    const bool animEnd = fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f;
+    const auto& it = b->m_HIO->mItem;
+    if (s_demoItem != item) {
+        s_demoItem = item;
+        s_demoStep = 0;
+        s_demoT = 0;
+        b->deleteEquipItem(FALSE);
+        if (item == ::zm::kRingDekuLeaf) {
+            b->mEquipItem = dItemNo_DEKU_LEAF_e;
+            b->setFanModel();
+            zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_USEFANA, it.mFan.m.field_0xC, it.mFan.m.field_0x10, it.mFan.m.field_0x2,
+                          it.mFan.m.field_0x14);
+        } else if (item == ::zm::kRingSkullHammer) {
+            b->mEquipItem = dItemNo_SKULL_HAMMER_e;
+            b->setHammerModel();
+            zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBPRE);
+        } else {
+            b->mEquipItem = dItemNo_BOW_e;
+            b->setBowModel();
+            b->setBowReadyAnime();
+            zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ATNRS);
+        }
+        ::zm::dev("shade: item demo (item {}) for TP proc {:#x}", item, tpProc);
+    }
+    s_demoT++;
+    if (item == ::zm::kRingSkullHammer && animEnd) {  // smash: wind-up, hit, recover, ready
+        if (s_demoStep == 0) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBHIT);
+        else if (s_demoStep == 1) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBEND);
+        else if (s_demoStep == 2) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+        s_demoStep++;
+    } else if (item == ::zm::kRingDekuLeaf && animEnd && s_demoStep == 0) {
+        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+        s_demoStep = 1;
+    } else if (item >= ::zm::kRingFireArrow && s_demoT == 25) {
+        b->setBowReloadAnime();  // (the string let go: his shot)
+    }
+    b->m34C2 = 0;
+    return true;
+}
+
 // The event puppet (ww_puppet.inc): false = not the Shade's arena or not one of these procs
 bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
     if (s_shTwist && tpProc != ::daAlink_c::PROC_CUT_TURN) {
@@ -60,6 +196,8 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
         s_shTwist = false;
     }
     if (!zm_shade_stage()) return false;
+    if (zm_shade_gift(b, puppetAnm)) return true;
+    if (zm_shade_item_demo(b, tpProc, puppetAnm)) return true;
     const int key = tpProc * 16 + (prm0 & 15);
     const bool fresh = key != s_shKey;
     const auto& cut = b->m_HIO->mCut;
@@ -155,6 +293,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
         break;
     default:
         s_shKey = -1;
+        zm_shade_demo_end(b);
         return false;
     }
     if (fresh) {
