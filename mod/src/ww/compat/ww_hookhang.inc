@@ -16,6 +16,7 @@ bool zm_hook_actor_roof_frame(daPy_lk_c* b);
 bool zm_hook_actor_roof_no_aim();
 bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
 bool zm_hook_roof_boots(daPy_lk_c* b);
+bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs, const cXyz& lastPos);  // ww_hookactor.inc: TP's wall / ground leave
 
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -340,6 +341,7 @@ cXyz s_roofHook;          // the hook point
 cXyz s_roofHand;          // his hands' midpoint from his position, settled each frame
 bool s_roofCaught = false;  // ROPECATCH played out: ROPEWAIT
 f32 s_roofLower = 0.0f;   // let down on the chain, below where he caught the hook
+int s_roofFrame = 0;      // frames since he caught the hook (his pose's joints are a frame old)
 }  // namespace
 
 // Let go of the ceiling: a chain let out reels back in from the hook (WW's return: procReturn winds
@@ -389,6 +391,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
     setSingleMoveAnime(ANM_ROPECATCH, 1.0f, 0.0f, -1, 5.0f);
     s_roofCaught = false;
     s_roofLower = kRoofMinLower;  // on a short chain, clear of what hangs below the ceiling
+    s_roofFrame = 0;
     s_hangAim = false;
     m355E = 0;
     s_swTarget = current.pos;
@@ -427,7 +430,13 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
         ::zm::dev("hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f} let down {:.0f} yaw {:#x}", s_roofHook.y,
             current.pos.y, s_roofHand.y, headUp, s_roofLower, u16(shape_angle.y));
     }
+    // TP's wall and ground leave (commonHookshotRoofWait / checkLandHookshotHang), from his second frame on
+    const cXyz lastPos = s_swTarget;
     s_swTarget = current.pos;
+    if (++s_roofFrame > 2 && zm_hook_roof_leave_check(this, hs, lastPos)) {
+        s_swTarget = current.pos;
+        return TRUE;
+    }
     speed = cXyz::Zero;
     gravity = 0.0f;
     mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
