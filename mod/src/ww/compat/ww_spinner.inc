@@ -193,6 +193,8 @@ BOOL daPy_lk_c::procZmSpinner() {
         }
         // TP's A prompt (procSpinnerWait setSpinnerStatus): Attack off a rail, Jump on one (the spinner reads A
         // itself: getButtonJump), Spin in a spinner switch (held on once it turns it)
+        // TP's ride / rail loop sound (procSpinnerWait: seStartOnlyReverbLevel on TP Link, every frame while launched)
+        a->seStartOnlyReverbLevel(sp->checkPathMoveNow() == NULL ? ::Z2SE_AL_SPINNER_RIDE : ::Z2SE_AL_SPINNER_RAIL);
         u8 doSt;
         if (sp->checkSpinnerTagIntoIncRot()) {
             s_spinTagRot = true;
