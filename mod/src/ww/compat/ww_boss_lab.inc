@@ -13,6 +13,7 @@
 //   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
+//   BALL                    the Ball and Chain kept out (its button pressed when put away)
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
 //   LIST=prof               trace every actor of that profile (id, pos, eye, health) once per change
 //   TRACE=prof[,frames]     trace that actor's pos / health every `frames` (default 15) frames
@@ -38,7 +39,8 @@ struct Cmd {
     char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
     bool morphP2 = false;
     int dsSpine = -1;  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
-    int boots = -1;  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
+    int boots = -1;
+    bool ball = false;  // BALL: the Ball and Chain kept out (his item button pressed whenever it is put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
     // STEER: walk him (the pad's main stick, as a player would) to a point / actor / TP chain end, stop within `near`
     int steer = 0;  // 0 off, 1 point, 2 actor, 3 chain end
     cXyz steerPos;
@@ -120,6 +122,8 @@ void read_file(const char* path) {
             } else {
                 c.steer = std::sscanf(v, "%f,%f,%f,%f", &c.steerPos.x, &c.steerPos.y, &c.steerPos.z, &c.steerNear) >= 3 ? 1 : 0;
             }
+        } else if (std::strncmp(line, "BALL", 4) == 0) {
+            c.ball = true;
         } else if (std::strncmp(line, "BOOTS=", 6) == 0) {
             c.boots = std::atoi(line + 6);
         } else if (std::strncmp(line, "HP=", 3) == 0) {
@@ -333,6 +337,18 @@ void ww_lab_boss(::daAlink_c* alink) {
             pad.mButtonFlags |= btn;
             pad.mPressedButtonFlags |= btn;
             ::zm::dev("bosslab: boots button for boots {}", g_cmd.boots);
+        }
+    }
+    static int s_ballF = 0;
+    if (g_cmd.ball && !zm_ironball_out() && (++s_ballF % 20) == 0 &&
+        (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_MOVE_e)) {
+        const u32 btn = ::dComIfGp_getSelectItem(0) == ::dItemNo_IRONBALL_e   ? PAD_BUTTON_X
+                        : ::dComIfGp_getSelectItem(1) == ::dItemNo_IRONBALL_e ? PAD_BUTTON_Y : 0;
+        if (btn != 0) {
+            interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+            pad.mButtonFlags |= btn;
+            pad.mPressedButtonFlags |= btn;
+            ::zm::dev("bosslab: ball button (the ball was put away)");
         }
     }
     // the steering (lab: the stick a player would push, from TP's camera, toward the target)
