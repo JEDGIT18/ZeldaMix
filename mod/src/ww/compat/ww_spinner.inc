@@ -17,6 +17,7 @@ int s_spinTimer = 0;
 bool s_spinMoving = false;  // launched
 bool s_spinTrig = false;    // his Spinner button pressed this frame
 f32 s_spinPhaseBob = 0.0f;  // the ride bob's phase
+bool s_spinTagRot = false;  // TP mProcVar5.field_0x3012: the spinner has turned a spinner switch
 }  // namespace
 
 daSpinner_c* zm_spinner_actor() {
@@ -31,10 +32,14 @@ bool zm_spinner_riding(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc
 // d_a_alink.cpp:9290: rideActor->current.pos = ...) - Stallord's opening demo placed him the frame after the spinner had
 // deleted itself while TP's event ran him (WW's leave never ran) and crashed on the empty keep. TP Link's own spinner
 // procs ride off when it goes (procSpinnerWait); with WW Link that is zm_spinner_leave, here for every frame.
+// (A safety net: TP's own ride-off now runs when TP takes him over - MODE_RIDING is mirrored, procZmSpinner.)
 void zm_spinner_ride_guard(::daAlink_c* a) {
-    if (a == NULL || a->mRideStatus != ::daAlink_c::RIDETYPE_SPINNER || a->mRideAcKeep.getActor() != NULL) return;
+    if (a == NULL || a->mRideStatus != ::daAlink_c::RIDETYPE_SPINNER) return;
+    a->mRideAcKeep.setActor();  // (the keep's pointer, looked up again by its id: a deleted spinner reads NULL)
+    if (a->mRideAcKeep.getActor() != NULL) return;
     a->mRideStatus = 0;
     a->mRideAcKeep.clearData();
+    a->offModeFlg(::daAlink_c::MODE_RIDING);
     if (a->mProcID == ::daAlink_c::PROC_SPINNER_WAIT || a->mProcID == ::daAlink_c::PROC_SPINNER_READY) a->mProcID = ::daAlink_c::PROC_WAIT;
     ::zm::dev("spinner: gone while TP's ride status said spinner - ride status cleared (TP ride-off)");
 }
@@ -62,6 +67,7 @@ void zm_spinner_leave(daPy_lk_c* b, const char* why) {
     if (a != NULL) {
         a->mRideStatus = 0;
         a->mRideAcKeep.clearData();
+        a->offModeFlg(::daAlink_c::MODE_RIDING);
         if (a->mProcID == ::daAlink_c::PROC_SPINNER_WAIT || a->mProcID == ::daAlink_c::PROC_SPINNER_READY) {
             a->mProcID = ::daAlink_c::PROC_WAIT;
         }
@@ -127,7 +133,9 @@ BOOL daPy_lk_c::procZmSpinner() {
             speed.y = 0.0f;
             a->mProcID = ::daAlink_c::PROC_SPINNER_WAIT;
             a->mRideStatus = ::daAlink_c::RIDETYPE_SPINNER;
+            a->onModeFlg(::daAlink_c::MODE_RIDING);  // (PROC_SPINNER_WAIT's mode 0x2500: see below)
             a->mProcVar2.field_0x300c = 0;
+            s_spinTagRot = false;
             setSingleMoveAnime(ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);  // held at frame 6, as the user picked it (pose grid)
             ::zm::dev("spinner: riding");
         }
@@ -149,6 +157,11 @@ BOOL daPy_lk_c::procZmSpinner() {
     }
     a->mProcID = ::daAlink_c::PROC_SPINNER_WAIT;
     a->mRideStatus = ::daAlink_c::RIDETYPE_SPINNER;
+    // TP's ride mode (PROC_SPINNER_WAIT: mode 0x2500, MODE_RIDING in it): when TP takes him over (an event, a boss
+    // demo) its first commonProcInit sees he was riding and gets him off - TP's rideGetOff: the spinner deleted, its
+    // end sound, the ride status and keep cleared (d_a_alink.cpp:15379, d_a_alink_horse.inc:200). Back with WW, the
+    // spinner is gone: off it (above).
+    a->onModeFlg(::daAlink_c::MODE_RIDING);
     if (sp->checkSpinnerTagEnd()) {
         zm_spinner_leave(this, "spinner track end");
         speed.y = 20.0f;
@@ -167,10 +180,28 @@ BOOL daPy_lk_c::procZmSpinner() {
             current.angle.y = shape_angle.y;
         }
     } else {
-        if (trig || swordTrigger()) {  // TP: the Spinner button again or a sword swing jumps off
-            zm_spinner_leave(this, trig ? "button" : "sword");
+        // TP checkSetItemTrigger(dItemNo_SPINNER_e): the Spinner's button pressed again (his item change check doesn't
+        // run in this proc: the press never came through zm_spinner_button)
+        bool btnTrig = trig;
+        for (u8 btn = 0; btn < 2 && !btnTrig; btn++) {
+            if (::dComIfGp_getSelectItem(btn) == ::dItemNo_SPINNER_e && (btn == 0 ? itemTriggerX() : itemTriggerY())) btnTrig = true;
+        }
+        if (btnTrig || swordTrigger()) {  // TP: the Spinner button again or a sword swing jumps off
+            zm_spinner_leave(this, btnTrig ? "button" : "sword");
             speed.y = 20.0f;
             return procFall_init(1, 0.0f);
+        }
+        // TP's A prompt (procSpinnerWait setSpinnerStatus): Attack off a rail, Jump on one (the spinner reads A
+        // itself: getButtonJump), Spin in a spinner switch (held on once it turns it)
+        if (sp->checkSpinnerTagIntoIncRot()) {
+            s_spinTagRot = true;
+            ::dComIfGp_setDoStatus(::BUTTON_STATUS_SPIN, ::BUTTON_STATUS_FLAG_CONTINUATION);
+        } else if (sp->checkSpinnerTagInto()) {
+            ::dComIfGp_setDoStatus(::BUTTON_STATUS_SPIN, s_spinTagRot ? ::BUTTON_STATUS_FLAG_CONTINUATION : ::BUTTON_STATUS_FLAG_NONE);
+        } else if (sp->checkPathMoveNow() == NULL) {
+            ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, ::BUTTON_STATUS_FLAG_NONE);
+        } else {
+            ::dComIfGp_setDoStatus(::BUTTON_STATUS_UNK_101, ::BUTTON_STATUS_FLAG_NONE);
         }
         current.angle.y = sp->current.angle.y;
     }
