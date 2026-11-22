@@ -340,10 +340,15 @@ int g_giftShow = -1;  // the item he holds up (shade_gift_show), until the next 
 int g_lessonType = -1;  // the lesson Shade's TP type (not a divide)
 daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
 
+void place_step_items(int mode);  // below
+
 void give(const Gift& g) {
     const bool had = owned(g.item);
     grant(g.item);
     const int b = put_on_button(g.item);
+    // (and the lesson's test items where its test will want them, so his lines name the right buttons)
+    static const int kTestMode[] = {-1, 5, 8, 9, 12, 13, 19};
+    place_step_items(kTestMode[g.type]);
     refill(arrow_lesson(g.type));
     zm::dev("shade: lesson {} gives {}{} (on {})", g.type + 1, g.item < 0 ? "the Hurricane Spin" : "WW item " + std::to_string(g.item),
             had ? " (already owned)" : "", b == 0 ? "X" : b == 1 ? "Y" : "no button");
@@ -375,12 +380,15 @@ bool test_mode(int mode) { return mode == 2 || mode == 5 || mode == 7 || mode ==
 
 // A test run starts (TP mode change into a test, or his fail talk over): magic and arrows refilled, the step's
 // items on X / Y (the second one on the button the first one doesn't use)
+void place_step_items(int mode) {
+    int items[2];
+    step_items(mode, items);
+    const int b0 = put_on_button(items[0], put_on_button(items[1]));
+    if (items[1] >= 0 && b0 >= 0 && item_button(items[1]) == b0) put_on_button(items[1], b0);
+}
 void test_start(daNpc_Kn_c* kn) {
     refill(arrow_lesson(kn->mType));
-    int items[2];
-    step_items(kn->mActionMode, items);
-    const int b0 = put_on_button(items[0], put_on_button(items[1]) );
-    if (items[1] >= 0 && b0 >= 0 && item_button(items[1]) == b0) put_on_button(items[1], b0);
+    place_step_items(kn->mActionMode);
     zm::dev("shade: test run starts (type {} mode {})", int(kn->mType), int(kn->mActionMode));
 }
 
@@ -417,6 +425,27 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
             }
             if (!lessonEv) s_evId = -2;
         }
+        // His events stop the arena's actors; a WW magic arrow that struck him as one began froze in the air with
+        // its glow for the whole event (lesson 7's review). At each of his events, his arrows that are not in
+        // Link's hand go (TP arrow shells: their WW arrows and effects go with them).
+        static bool s_evPrev = false;
+        const bool evNow = dComIfGp_event_runCheck();
+        if (ww_lessons() && evNow && !s_evPrev && pl != nullptr) {
+            struct Ctx { daAlink_c* link; int n; } c{pl, 0};
+            fopAcM_Search(
+                [](void* p, void* d) -> void* {
+                    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
+                    Ctx& c = *static_cast<Ctx*>(d);
+                    if (fopAcM_GetName(ac) == fpcNm_ARROW_e && c.link->mItemAcKeep.getActor() != ac) {
+                        fopAcM_delete(ac);
+                        c.n++;
+                    }
+                    return nullptr;
+                },
+                &c);
+            if (c.n > 0) zm::dev("shade: his event began: {} arrow(s) in the air or stuck removed", c.n);
+        }
+        s_evPrev = evNow;
         // (lab trace: in his events, every second: his facing vs the player's direction, the distance)
         static int s_tr = 0;
         static const bool s_trace = env_on("ZM_DEV_SHADETRACE");
@@ -497,7 +526,7 @@ void on_msg_item_is_ougi(ModContext*, void* args, void* retval, void*) {
 // (shown at once, the golden wolf gone): straight to a test (5 shield bash, 7 ball, 8 back slice, 9 helm splitter,
 // 12 mortal draw, 13 jump strike, 19 great spin)
 HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
-    // lab ZM_DEV_SHADEGEAR=1: TP's sword and shield worn from the start (his encounter event checks the shield before
+    // lab ZM_DEV_SHADEGEAR=1|2|4 (bits): TP's sword and shield worn from the start; 2 + F_0339 (Ending Blow); 4 + TP's bow (his encounter event checks the shield before
     // the lab's ZM_DEV_EQUIP, which waits for WW Link to run)
     static bool s_gear = env_on("ZM_DEV_SHADEGEAR");
     if (s_gear) {
@@ -507,7 +536,14 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
         dComIfGs_onItemFirstBit(dItemNo_SWORD_e);  // (his flow asks whether he owns a shield)
         dComIfGs_onItemFirstBit(dItemNo_SHIELD_e);
         // (lesson 2 reviews the Ending Blow: WW Link's needs lesson 1's flag, F_0339 - one bit)
-        if (env_on("ZM_DEV_SHADEGEAR") && std::atoi(std::getenv("ZM_DEV_SHADEGEAR")) == 2) dComIfGs_onEventBit(dSv_event_flag_c::F_0339);
+        const int g = std::atoi(std::getenv("ZM_DEV_SHADEGEAR"));
+        if (g & 2) dComIfGs_onEventBit(dSv_event_flag_c::F_0339);
+        if (g & 4) {  // (and TP's bow, for the arrow lessons)
+            dComIfGs_setItem(SLOT_4, dItemNo_BOW_e);
+            dComIfGs_onItemFirstBit(dItemNo_BOW_e);
+            dComIfGs_setArrowMax(30);
+            dComIfGs_setArrowNum(30);
+        }
         zm::dev("lab: TP sword and shield worn before the Shade's encounter");
     }
     static const char* s_mode = std::getenv("ZM_DEV_KNMODE");
@@ -548,9 +584,13 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
     int r = KnSecondEncount::g_orig(kn, idx);
     if (ww_lessons() && arrow_lesson(kn->mType) && !bow_owned() && r != 0) {
         int* prm = dComIfGp_evmng_getMyIntegerP(idx, "prm");
+        static void* s_sent = nullptr;
         if (prm != nullptr && *prm == 10) {
-            zm::dev("shade: lesson {} without a bow: back to the field", kn->mType + 1);
-            kn->setSceneChange(0);
+            if (s_sent != kn) {
+                s_sent = kn;
+                zm::dev("shade: lesson {} without a bow: back to the field", kn->mType + 1);
+                kn->setSceneChange(0);
+            }
             r = 0;
         }
     }
@@ -640,6 +680,7 @@ int shade_lesson_item() {
 }
 int shade_item_button(int item) { return item_button(item); }
 bool shade_bow_owned() { return bow_owned(); }
+bool shade_bow_lesson() { return arrow_lesson(g_lessonType); }
 void install_shade_text();  // ww/tp_shade_text.cpp
 
 ModResult install_shade_lesson_hooks(ModError*) {

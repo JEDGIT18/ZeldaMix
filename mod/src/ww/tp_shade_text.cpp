@@ -23,6 +23,7 @@ namespace zm {
 bool shade_ww_lessons();          // ww/tp_shade_lessons.cpp
 int shade_item_button(int item);  // (WwRingItem; 0 X, 1 Y, -1 none)
 bool shade_bow_owned();
+bool shade_bow_lesson();          // (the lesson running needs the bow: 4-7)
 enum { kTextLeaf, kTextHammer, kTextFire, kTextIce, kTextLight };  // (= WwRingItem 0..4)
 
 namespace {
@@ -31,8 +32,8 @@ constexpr u16 kGroup = 6;
 
 struct Line {
     u16 id;
-    const char* text;
-    bool noBowOnly = false;  // only when he has no bow (else TP's own line)
+    const char* text;               // the WW line (nullptr: TP's own line)
+    const char* noBow = nullptr;    // the line when he has no bow (arrow lessons 4-7: he is sent back)
 };
 
 const Line kLines[] = {
@@ -67,8 +68,8 @@ const Line kLines[] = {
     {6206, "The third gift, the {r}Skull Hammer{/r}, has been passed on!"},
     {6207, "<1>You mastered the {r}Skull Hammer{/r}!<2> <p>Bring it down with [hammer] to smash through the guard of armored foes!"},
     // LESSON 4: Fire Arrows (review: the Skull Hammer)
-    {6245, "...But you carry no bow. Return to your world, and come to me when you have one.", true},
-    {6246, "But before we begin, I must test you to ensure you have mastered the last gift I gave you, the {r}Skull Hammer{/r}."},
+    {6245, nullptr, "...But you carry no bow."},
+    {6246, "But before we begin, I must test you to ensure you have mastered the last gift I gave you, the {r}Skull Hammer{/r}.", "Return to your world, and come to me again when you have one."},
     {6249, "Very well. My fourth gift to you is..."},
     {6250, "{r}Fire Arrows{/r}! They are yours now, on [fire] with your bow. Let them serve you well!"},
     {6251, "Fire Arrows"},
@@ -87,8 +88,8 @@ const Line kLines[] = {
     {6333, "What ails you? Right after your {r}Fire Arrow{/r} strikes is the perfect time to strike again!"},
     {6334, "When your foe reels, do not hesitate to attack!"},
     // LESSON 5: Ice Arrows (review: gust, Fire Arrow, sword)
-    {6216, "...But you carry no bow. Return to your world, and come to me when you have one.", true},
-    {6217, "But before we begin, I must test you to ensure that you have mastered the last gift I gave you, the {r}Fire Arrows{/r}."},
+    {6216, nullptr, "...But you carry no bow."},
+    {6217, "But before we begin, I must test you to ensure that you have mastered the last gift I gave you, the {r}Fire Arrows{/r}.", "Return to your world, and come to me again when you have one."},
     {6220, "Very well. My fifth gift to you is..."},
     {6221, "{r}Ice Arrows{/r}! They are yours now, on [ice] with your bow. Let them serve you well!"},
     {6222, "Ice Arrows"},
@@ -105,8 +106,8 @@ const Line kLines[] = {
     {6235, "The fifth gift, the {r}Ice Arrows{/r}, has been passed on!"},
     {6236, "<1>You mastered {r}Ice Arrows{/r}!<2> <p>Shoot them from your bow with [ice]. Each one uses a little magic."},
     // LESSON 6: Light Arrows (review: the Ice Arrow)
-    {6275, "...But you carry no bow. Return to your world, and come to me when you have one.", true},
-    {6276, "But before we begin, I must test you to ensure you have mastered the last gift I gave you, the {r}Ice Arrows{/r}."},
+    {6275, nullptr, "...But you carry no bow."},
+    {6276, "But before we begin, I must test you to ensure you have mastered the last gift I gave you, the {r}Ice Arrows{/r}.", "Return to your world, and come to me again when you have one."},
     {6279, "Very well. My sixth gift to you is..."},
     {6280, "{r}Light Arrows{/r}! They are yours now, on [light] with your bow. Let them serve you well!"},
     {6281, "Light Arrows"},
@@ -122,8 +123,8 @@ const Line kLines[] = {
     {6292, "The sixth gift, the {r}Light Arrows{/r}, has been passed on!"},
     {6293, "<1>You mastered {r}Light Arrows{/r}!<2> <p>Shoot them from your bow with [light]. Each one uses more magic than the others."},
     // LESSON 7: Hurricane Spin (review: the Light Arrow); learned at 6311, no item
-    {6306, "...But you carry no bow. Return to your world, and come to me when you have one.", true},
-    {6307, "Then before we begin...I will test you to ensure you have mastered the last gift I gave you, the {r}Light Arrows{/r}."},
+    {6306, nullptr, "...But you carry no bow."},
+    {6307, "Then before we begin...I will test you to ensure you have mastered the last gift I gave you, the {r}Light Arrows{/r}.", "Return to your world, and come to me again when you have one."},
     {6310, "Very well. My final gift is..."},
     {6311, "The {r}Hurricane Spin{/r}! Let it be hewn into your mind!"},
     {6312, "Final Skill: Hurricane Spin"},
@@ -133,6 +134,10 @@ const Line kLines[] = {
     {6322, "I will repeat this once more: this technique draws on your {r}magic{/r}. Without it, your spin is only a spin."},
     {6323, "The final hidden skill, the {r}Hurricane Spin{/r}, has been passed on!"},
     {6324, "<1>You learned the {r}Hurricane Spin{/r}!<2> <p>Hold [B] to charge a spin attack, keep holding, then release. It uses magic."},
+    {6247, nullptr, "Until then, farewell."},
+    {6218, nullptr, "Until then, farewell."},
+    {6277, nullptr, "Until then, farewell."},
+    {6308, nullptr, "Until then, farewell."},
     // the Shade's general lines in his WW lessons: "gifts" where TP says "hidden skills" (main 2026-11-21)
     {6121, "Grow powerful. Test your courage. And when you find that you need another gift to overcome the threats that face you..."},
     {6157, "You have a little more of the look of a hero than you did before... Do you feel ready to earn your next gift?"},
@@ -257,9 +262,12 @@ std::map<u16, std::vector<u8>> g_built;
 bool on_message(ModContext*, const MessageOverrideContext* m, MessageTextData* out, void* user) {
     const Line& l = *static_cast<const Line*>(user);
     if (!shade_ww_lessons() || out == nullptr || m == nullptr) return false;
-    if (l.noBowOnly && shade_bow_owned()) return false;
+    const bool noBow = l.noBow != nullptr && !shade_bow_owned() && shade_bow_lesson();
+    if (!noBow && l.text == nullptr) return false;
+    Line use = l;
+    use.text = noBow ? l.noBow : l.text;
     std::vector<u8>& b = g_built[l.id];
-    b = build(l, m->original_text, m->original_text_size);
+    b = build(use, m->original_text, m->original_text_size);
     out->text = b.data();
     out->text_size = b.size();
     return true;
