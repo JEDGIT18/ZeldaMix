@@ -6474,7 +6474,7 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
             m_HIO->mNockback.m.field_0x10
         );
         dVar5 = damage_vec->absXZ();
-        mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * dVar5) + m_HIO->mNockback.m.field_0x14;
+        mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * dVar5) + m_HIO->mNockback.m.field_0x14; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
         mProcVar0.m34D0 = m_HIO->mNockback.m.field_0x2;
         m35A0 = m_HIO->mNockback.m.field_0x1C;
         m35A4 = m_HIO->mNockback.m.field_0x20;
@@ -6485,7 +6485,7 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
     } else {
         setSingleMoveAnime(ANM_DIFENCEA, m_HIO->mGuard.m.field_0x4, m_HIO->mGuard.m.field_0x8, m_HIO->mGuard.m.field_0x0, m_HIO->mGuard.m.field_0xC);
         dVar5 = damage_vec->absXZ();
-        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * dVar5) + m_HIO->mGuard.m.field_0x10;
+        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * dVar5) + m_HIO->mGuard.m.field_0x10; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
         mProcVar0.m34D0 = m_HIO->mGuard.m.field_0x2;
         m35A0 = m_HIO->mGuard.m.field_0x18;
         m35A4 = m_HIO->mGuard.m.field_0x1C;
@@ -7565,7 +7565,7 @@ BOOL daPy_lk_c::procDamage_init() {
         setFootEffectPosType(1);
     }
     mNormalSpeed =
-        (m_HIO->mDam.mDamage.m.field_0x10 * damage_vec->absXZ()) + m_HIO->mDam.mDamage.m.field_0xC;
+        (m_HIO->mDam.mDamage.m.field_0x10 * damage_vec->absXZ()) + m_HIO->mDam.mDamage.m.field_0xC; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
     voiceStart(2);
     seStartOnlyReverb(JA_SE_LK_DAMAGE_NORMAL);
     mProcVar6.mDamageAnm = anm;
@@ -8257,7 +8257,7 @@ BOOL daPy_lk_c::procGuardSlip_init() {
     {
         setSingleMoveAnime(anm, m_HIO->mNockback.m.field_0x8, m_HIO->mNockback.m.field_0xC, m_HIO->mNockback.m.field_0x0, m_HIO->mNockback.m.field_0x10);
         mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * damage_vec->absXZ()) +
-                    m_HIO->mNockback.m.field_0x14;
+                    m_HIO->mNockback.m.field_0x14; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
         mProcVar0.m34D0 = m_HIO->mNockback.m.field_0x2;
         m35A0 = m_HIO->mNockback.m.field_0x1C;
         m35A4 = m_HIO->mNockback.m.field_0x20;
@@ -8266,7 +8266,7 @@ BOOL daPy_lk_c::procGuardSlip_init() {
         mProcVar6.m3570 = cM_rnd() < 0.2f ? 1 : 0;
     } else {
         setSingleMoveAnime(anm, m_HIO->mGuard.m.field_0x4, m_HIO->mGuard.m.field_0x8, m_HIO->mGuard.m.field_0x0, m_HIO->mGuard.m.field_0xC);
-        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * damage_vec->absXZ()) + m_HIO->mGuard.m.field_0x10;
+        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * damage_vec->absXZ()) + m_HIO->mGuard.m.field_0x10; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
         mProcVar0.m34D0 = m_HIO->mGuard.m.field_0x2;
         m35A0 = m_HIO->mGuard.m.field_0x18;
         m35A4 = m_HIO->mGuard.m.field_0x1C;

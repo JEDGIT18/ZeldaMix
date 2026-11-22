@@ -130,6 +130,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_sw_turn.inc"  // TP's turning switches (push/pull keep)
 #include "ww/compat/ww_sw_pushblock.inc"  // TP's push blocks (lab spawn/trace)
 #include "ww/compat/ww_climb.inc"  // ledges above WW's reach: a hop and climb
+#include "ww/compat/ww_knock.inc"  // knock-back from TP hits: TP's speed cap
 #include "ww/compat/ww_ledge.inc"  // TP's ledge catch rule walking / sliding off an edge
 #include "ww/compat/ww_clothes.inc"  // his tunics for TP's armours (optional packs)
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)

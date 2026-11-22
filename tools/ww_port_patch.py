@@ -33,6 +33,11 @@ RULES = [
     # ... and the step (small jump) limit: WW's 75 empty-handed, TP's step rule while carrying (TP Link steps
     # up to 100 with a load: the Snowpeak cannon's 76 loading step for "Insert"; ww_climb.inc zm_step_max)
     (r"m_HIO->mWallCatch\.m\.field_0xC\b", "zm_step_max(this)", "carry step TP"),
+    # Knock-back from a TP hit: WW's speed = |hit vector| * rate + base, uncapped; a TP Deku Baba's bite hands
+    # over its hidden collider's jump (~36000) -> speed 1815, 50 s stuck. TP caps at its max run speed
+    # (procDamageInit; ww_knock.inc)
+    (r"(mNormalSpeed =\s*\(m_HIO->m(?:Dam\.mDamage|Nockback|Guard)\.m\.field_0x[0-9A-Fa-f]+ \* (?:damage_vec->absXZ\(\)|dVar5)\) \+\s*m_HIO->m(?:Dam\.mDamage|Nockback|Guard)\.m\.field_0x[0-9A-Fa-f]+;)(?! zm_knock_cap)",
+     r"\1 zm_knock_cap(this); // [zeldamix] TP's knock speed cap", "knock speed TP cap"),
     # ... and the vertical jump rises the rest before he catches the ledge
     (r"(    mNormalSpeed = 0\.0f;\r?\n    speed\.y = 0\.0f;\r?\n)(    return true;\r?\n\}\r?\n\r?\n/\* 80116FEC-80117088)",
      r"\1    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach\n\2", "high ledge hop init"),

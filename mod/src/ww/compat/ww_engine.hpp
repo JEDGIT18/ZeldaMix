@@ -157,6 +157,7 @@ void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame);  // bi
 // ledges above WW's reach (ww_climb.inc)
 f32 zm_ledge_max(daPy_lk_c* b);
 f32 zm_step_max(daPy_lk_c* b);   // small-jump limit: WW's 75, TP's 100 while carrying
+void zm_knock_cap(daPy_lk_c* b);  // knock speed from a TP hit: TP's cap (ww_knock.inc)
 void zm_vjump_init(daPy_lk_c* b);
 void zm_vjump_rise(daPy_lk_c* b);
 bool zm_no_auto_fall(daPy_lk_c* b);

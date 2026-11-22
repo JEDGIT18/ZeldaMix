@@ -76,7 +76,7 @@ int tp_carry_type(fopAc_ac_c* actor) {
 // frames (or `frame`) after his start (after ZM_DEV_POS), for TP Link and WW Link alike (lab: TP vs WW). The first one stands `dist` (80)
 // ahead, A lifts it; the others in an arc further out. Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru,
 // dokuro, bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone / bigstone (Obj_Stone small /
-// big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying).
+// big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying), dekubaba (a Deku Baba).
 // lab (ZM_DEV_CARRY): the Snowpeak cannons' state (ball loaded, bomb started, event command) when it changes
 static void* dev_cannon_watch(void* a, void*) {
     if (fopAcM_GetName((fopAc_ac_c*)a) != fpcNm_Obj_Ytaihou_e) return nullptr;
@@ -129,6 +129,7 @@ void dev_carry_spawn(daAlink_c* link) {
         {"bombf", fpcNm_Obj_Bombf_e, 0x00000000, 0},
         {"cstatue", fpcNm_CSTATUE_e, 0xFFFFF1FF, 0},  // (the Temple of Time's small statues)
         {"boko", fpcNm_E_OC_e, 0xFFFF00FF, 0},        // a Bokoblin that attacks (hit while carrying: boko@250)
+        {"dekubaba", fpcNm_E_DB_e, 0xD4F1FFFF, 0},     // a Deku Baba (Forest Temple room 10's param): knock-back tests
     };
     f32 dist = 80.0f;
     if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));
