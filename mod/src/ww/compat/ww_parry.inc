@@ -5,8 +5,13 @@
 // changeSpecialBattle takes A into the jump over (procBtJump -> BtJumpCut) or the roll around (procBtRoll ->
 // BtRollCut); setLightSaver flashes the blade green (LIGHTSAVER01) with a rumble. The windows come from TP's enemies
 // (tp_parry.cpp; WW's hop, procBtVerticalJump, isn't offered: TP's tail spins carry the enemy through him, so they get
-// the jump). The moves aim where TP's attack carries the enemy (port rules: tp_parry_enemy_pos / _face / _aim_angle).
-// While he parries, WW's lock-on camera takes WW's parry style LA01 (ww_lockon_camera.cpp, status0 UNK2).
+// the jump).
+// The moves follow the enemy (main 2026-11-21, after critic r2: aiming once at a predicted spot missed the lizards'
+// sword rolls 0 of 15 - the attack carries them on into the knife / axe lunge - and the Darknut's rolls 0 of 4):
+// zm_parry_track, called by port rules at the top of procBtRoll / procBtJump / procBtRollCut / procBtJumpCut, re-aims
+// WW's own move every frame at where the enemy is NOW - the roll's circle through him and the point behind it, the
+// jump's speed to come down over it at the top of the jump -, and zm_parry_cut_aim (end of the cut inits) turns him
+// to face it; during the cut's swing he keeps it in reach.
 //
 // Here (port rules call these):
 // - zm_parry_prompt: the chance as TP shows it on A - the parry label (sheets/buttons.json "parry"), emphasised
@@ -19,8 +24,12 @@
 // BtRollCut = CUT_TYPE_TWIRL (Back Slice)) and hit with WW's finisher class, which TP Link's power turns into TP's 3
 // (30 damage: Back Slice / Helm Splitter's own).
 //
-// Lab: ZM_DEV_PARRYTRACE=1 (prompt on / off, the move), ZM_DEV_PARRYAUTO=N (A pressed N frames after the
-// chance can be taken - scripted proof only), ZM_DEV_PARRYFOE / ZM_DEV_PARRYLABELS (tp_parry.cpp).
+// Lab: ZM_DEV_PARRYTRACE=1 (prompt on / off, the move, its tracking each frame, "parry result" = did the cut touch
+// the parried enemy, its health), ZM_DEV_PARRYAUTO=N (A pressed N frames after the chance can be taken - scripted
+// proof only; ZM_DEV_PARRYAUTOROW=text: only attacks whose name has it), ZM_DEV_PARRYTUNE="jumpShort,rollReach" (the
+// jump comes down this far short of the enemy's centre, default 0 = WW's; the roll cut keeps him within this of it,
+// default the window's bodyR + 10), ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL /
+// ZM_DEV_PARRYLABELS (tp_parry.cpp).
 
 namespace ww {
 namespace {
@@ -28,6 +37,22 @@ u32 s_parryShownAt = 0xFFFFFFF0u;  // g_Counter frame of the last chance shown
 bool s_parryTrace = std::getenv("ZM_DEV_PARRYTRACE") != nullptr;
 u8 s_parryJumpCut = 0;  // the TP cut type this jump parry reports (0: the sheet's)
 fpc_ProcID s_parryTarget = fpcM_ERROR_PROCESS_ID_e;  // the enemy this parry dodges
+s16 s_parryDir = 0;         // Link -> it at the A press: "behind it" is further along this (a spinning enemy's facing
+                            // means nothing, and TP's enemies turn to face him as he goes round)
+f32 s_parryBodyR = 125.0f;  // the window's bodyR at the A press: how far behind it the roll ends
+const char* s_parryWhat = "";
+int s_parryHealth0 = 0;
+bool s_parryContact = false;  // the cut's sword touched the parried enemy (any of its colliders: body, shield, armour)
+int s_parryTrackN = 0;        // frames of the move (trace)
+struct ParryTune {
+    f32 jumpShort = 0.0f;
+    f32 rollReach = -1.0f;  // (< 0: bodyR + 10)
+};
+const ParryTune s_tune = [] {
+    ParryTune t;
+    if (const char* v = std::getenv("ZM_DEV_PARRYTUNE")) std::sscanf(v, "%f,%f", &t.jumpShort, &t.rollReach);
+    return t;
+}();
 
 // The parry move's own frames: from A (BtJump / BtRoll / BtVerticalJump) through its cut, until he lands
 bool zm_parry_move(const daPy_lk_c* b) {
@@ -59,7 +84,8 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     }
     // Lab: press A for the script, N frames after the chance can be taken (start <= now)
     static const int s_auto = [] { const char* v = std::getenv("ZM_DEV_PARRYAUTO"); return v ? std::atoi(v) : -1; }();
-    if (s_auto >= 0 && w.now >= w.start + f32(s_auto)) {
+    static const char* s_autoRow = std::getenv("ZM_DEV_PARRYAUTOROW");  // (only attacks whose name has this)
+    if (s_auto >= 0 && w.now >= w.start + f32(s_auto) && (s_autoRow == nullptr || std::strstr(w.what, s_autoRow) != nullptr)) {
         b->mItemTrigger |= daPy_lk_c::BTN_A;
         if (s_parryTrace) ::zm::dev("parry: lab A pressed at frame {:.1f}", w.now);
     }
@@ -69,9 +95,170 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
     s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;
     s_parryTarget = ::fopAcM_GetID(enemy);
+    s_parryDir = cLib_targetAngleY(&b->current.pos, &enemy->current.pos);
+    s_parryBodyR = w.bodyR > 0.0f ? w.bodyR : 125.0f;
+    s_parryWhat = w.what;
+    s_parryHealth0 = enemy->health;
+    s_parryContact = false;
+    s_parryTrackN = 0;
     ::zm::dev("parry: A -> {} vs {} ({}) frame {:.1f} [{:.0f},{:.0f}) height {:.0f} bodyR {:.0f} from proc {}",
               w.type == 1 ? "jump over (BtJump)" : w.type == 2 ? "roll around (BtRoll)" : w.type == 3 ? "hop (BtVerticalJump)" : "?",
               w.what, int(::fopAcM_GetID(enemy)), w.now, w.start, w.end, w.height, w.bodyR, int(b->mCurProc));
+}
+
+namespace {
+const ::fopAc_ac_c* zm_parry_enemy() {
+    return s_parryTarget != fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(s_parryTarget) : nullptr;
+}
+f32 zm_xz(const cXyz& a, const cXyz& b) { return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)); }
+f32 zm_roll_reach() { return s_tune.rollReach >= 0.0f ? s_tune.rollReach : s_parryBodyR + 10.0f; }
+cXyz zm_jump_aim(const cXyz& E) {  // over it (ZM_DEV_PARRYTUNE: short of its centre)
+    cXyz aim = E;
+    aim.x -= s_tune.jumpShort * cM_ssin(s_parryDir);
+    aim.z -= s_tune.jumpShort * cM_scos(s_parryDir);
+    return aim;
+}
+
+// BtRoll: WW turns him m34D6 += (the drop of m34D4) about a centre m35A0 away, each frame until the roll animation
+// ends (then the cut). Here, before WW's step, the circle is laid through where he is and the point behind the enemy
+// NOW (bodyR past it, along Link -> it at the A press), so that the turn still to come - WW's own steps of m34D4,
+// counted over the frames its animation has left - ends there.
+void zm_parry_track_roll(daPy_lk_c* b, const cXyz& E) {
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    const auto& hio = b->m_HIO->mBattle.mBRoll.m;
+    // procBtRoll turns, then starts the cut once the animation has stopped (rate 0): this call, the ones while the
+    // animation runs, and the one that sees it stopped
+    static const int s_extra = [] { const char* v = std::getenv("ZM_DEV_PARRYROLLN"); return v ? std::atoi(v) : 1; }();
+    const int n = fc.getRate() < 0.01f ? 1 : int(std::ceil((f32(fc.getEnd()) - fc.getFrame()) / fc.getRate())) + s_extra;
+    s16 v = b->mProcVar2.m34D4;
+    for (int i = 0; i < n; i++) cLib_addCalcAngleS(&v, 0, hio.field_0x4, hio.field_0x0, hio.field_0x2);
+    const int phi = int(b->mProcVar2.m34D4) - int(v);  // the turn still to come (signed as WW's)
+    const cXyz P = b->current.pos;
+    const f32 R = s_parryBodyR;
+    const cXyz T(E.x + R * cM_ssin(s_parryDir), P.y, E.z + R * cM_scos(s_parryDir));
+    const f32 dx = T.x - P.x, dz = T.z - P.z, L = std::sqrt(dx * dx + dz * dz);
+    s_parryTrackN++;
+    if (s_parryTrace) {
+        ::zm::dev("parry track: roll {} anim {:.1f}/{} turn left {:.0f} deg in {} -> behind it {:.0f} away, it is {:.0f} away",
+                  s_parryTrackN, fc.getFrame(), int(fc.getEnd()), f32(phi) * (180.0f / 32768.0f), n, L, zm_xz(P, E));
+    }
+    if (std::abs(phi) < 0x80 || L < 1.0f) return;  // (its last step: the cut keeps him in reach)
+    const f32 half = f32(std::abs(phi)) * (3.14159265f / 32768.0f) * 0.5f;
+    const f32 r = L / (2.0f * std::sin(half));
+    const f32 h = r * std::cos(half);
+    const f32 mx = 0.5f * (P.x + T.x), mz = 0.5f * (P.z + T.z), nx = -dz / L, nz = dx / L;
+    for (int sgn = 1; sgn >= -1; sgn -= 2) {
+        const f32 cx = mx + f32(sgn) * h * nx, cz = mz + f32(sgn) * h * nz;
+        const s16 a0 = cM_atan2s(P.x - cx, P.z - cz);
+        const s16 d = s16(cM_atan2s(T.x - cx, T.z - cz) - a0);
+        if ((d > 0) == (phi > 0) || sgn == -1) {
+            b->m35A0 = r;
+            b->mProcVar3.m34D6 = a0;
+            break;
+        }
+    }
+}
+
+// BtJump: WW gives him the speed to be over the enemy at the top of the jump (where the cut starts: speed.y under
+// -gravity), from where it was at the A press. Here, each frame, the rest of the way to where it is now.
+void zm_parry_track_jump(daPy_lk_c* b, const cXyz& E) {
+    if (b->mProcVar6.m3570 != 1) return;  // (still on the ground: WW's take-off frame)
+    const f32 g = -b->gravity;
+    if (g <= 0.0f || b->speed.y < g) return;  // the cut starts this frame
+    const int k = int((b->speed.y - g) / g) + 1;  // moves before it
+    const cXyz P = b->current.pos;
+    const cXyz aim = zm_jump_aim(E);
+    const f32 d = zm_xz(P, aim);
+    if (d > 5.0f) b->current.angle.y = b->shape_angle.y = cLib_targetAngleY(&P, &aim);
+    const f32 old = b->mNormalSpeed;
+    b->mNormalSpeed = d / f32(k);
+    s_parryTrackN++;
+    if (s_parryTrace) {
+        ::zm::dev("parry track: jump {} it is {:.0f} away, top in {} frames: speed {:.1f} -> {:.1f}", s_parryTrackN, d, k, old,
+                  b->mNormalSpeed);
+    }
+}
+}  // namespace
+
+// Where it is: the middle of its feet and its head (TP's eyePos) - a lunging lizard's body is well ahead of its feet
+cXyz zm_parry_body(const ::fopAc_ac_c* e) {
+    return cXyz(0.5f * (e->current.pos.x + e->eyePos.x), e->current.pos.y, 0.5f * (e->current.pos.z + e->eyePos.z));
+}
+
+// Top of WW's parry procs (port rules): the move follows the enemy being parried
+void zm_parry_track(daPy_lk_c* b) {
+    const ::fopAc_ac_c* e = zm_parry_enemy();
+    if (e == nullptr) return;
+    const cXyz E = zm_parry_body(e);
+    const cXyz P = b->current.pos;
+    switch (int(b->mCurProc)) {
+    case daPy_lk_c::daPyProc_BT_ROLL_e: zm_parry_track_roll(b, E); break;
+    case daPy_lk_c::daPyProc_BT_JUMP_e: zm_parry_track_jump(b, E); break;
+    case daPy_lk_c::daPyProc_BT_ROLL_CUT_e: {
+        b->m370C = E;  // WW turns him toward m370C through the cut (it was the roll's centre)
+        // its swing (WW's first cut animation): in reach of it
+        const f32 d = zm_xz(P, E), want = zm_roll_reach();
+        if (b->mProcVar2.m34D4 == 0 && d > want) {
+            const f32 step = std::min(d - want, 45.0f) / d;  // (faster than a lunge carries it away: 25 a frame)
+            b->current.pos.x += (E.x - P.x) * step;
+            b->current.pos.z += (E.z - P.z) * step;
+        }
+        if (s_parryTrace) ::zm::dev("parry track: roll cut {:.0f} from it -> {:.0f} | {}", d, zm_xz(b->current.pos, E), ::zm::tp_parry_state(e));
+        break;
+    }
+    case daPy_lk_c::daPyProc_BT_JUMP_CUT_e: {
+        // its swing (the hang, until the cut's last hit frame): over it, as it moves
+        if (b->mProcVar6.m3570 != 0) break;
+        J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+        const cXyz aim = zm_jump_aim(E);
+        const f32 d = zm_xz(P, aim);
+        if (fc.getFrame() < b->m_HIO->mBattle.mBJump.m.field_0x48 && d > 10.0f) {
+            b->current.angle.y = cLib_targetAngleY(&P, &aim);
+            if (d > 40.0f) b->shape_angle.y = b->current.angle.y;
+            b->mNormalSpeed = std::min(d, 30.0f);
+        } else {
+            b->mNormalSpeed = 0.0f;
+        }
+        if (s_parryTrace) ::zm::dev("parry track: jump cut anim {:.1f} it is {:.0f} away, speed {:.1f}", fc.getFrame(), d, b->mNormalSpeed);
+        break;
+    }
+    default: break;
+    }
+}
+
+// In procBtRoll after its facing (port rule): he faces the enemy as he goes round it (WW faces the roll's centre, where
+// the enemy stood; the centre of a circle laid to follow it is elsewhere - he ended facing away and the cut swung him
+// round at once)
+void zm_parry_roll_face(daPy_lk_c* b) {
+    // (not on its last frame: the cut's init picks its left / right animation from his facing against his travel - WW's
+    // own facing keeps that pick the roll's direction; with this one it flipped and the Dynalfos roll cuts missed 0/12)
+    if (b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getRate() < 0.01f) return;
+    if (const ::fopAc_ac_c* e = zm_parry_enemy()) {
+        const cXyz E = zm_parry_body(e);
+        b->shape_angle.y = cLib_targetAngleY(&b->current.pos, &E);
+    }
+}
+
+// End of WW's cut inits (port rules): he faces the enemy where it is now
+void zm_parry_cut_aim(daPy_lk_c* b) {
+    const ::fopAc_ac_c* e = zm_parry_enemy();
+    if (e == nullptr) return;
+    const cXyz E = zm_parry_body(e);
+    const s16 to = cLib_targetAngleY(&b->current.pos, &E);
+    const f32 d = zm_xz(b->current.pos, E);
+    const f32 off = f32(s16(to - b->shape_angle.y)) * (180.0f / 32768.0f);
+    if (b->mCurProc == daPy_lk_c::daPyProc_BT_ROLL_CUT_e) {
+        b->m370C = E;
+        b->shape_angle.y = to;
+        b->current.angle.y = s16(to + b->mProcVar6.m3570 * 0x4000);  // (WW: sideways, the way he rolled)
+    } else if (d > 30.0f) {
+        b->shape_angle.y = b->current.angle.y = to;
+    }
+    if (s_parryTrace) {
+        ::zm::dev("parry cut: {} starts {:.0f} from {} (roll reach {:.0f}), facing off by {:.0f} deg -> faces it, {:.0f} over its feet | {}",
+                  b->mCurProc == daPy_lk_c::daPyProc_BT_ROLL_CUT_e ? "roll cut" : "jump cut", d, s_parryWhat, zm_roll_reach(), off,
+                  b->current.pos.y - e->current.pos.y, ::zm::tp_parry_state(e));
+    }
 }
 
 // After the sheet's cut type (ww_body.inc): a jump parry on a Bokoblin / Bulblin reports TP's finisher, not the
@@ -84,7 +271,28 @@ void zm_parry_cut_type(::daAlink_c* alink, daPy_lk_c* b) {
 // pick 2026-11-21: in WW the move carries him clear of the swing; TP's hit volumes are bigger and stay on longer).
 // Only that enemy, only the parry move's frames; other enemies still hit. Traced.
 void zm_parry_guard(daPy_lk_c* b) {
-    if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e && !zm_parry_move(b)) s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
+    // did the cut touch it (TP's hits of the last frame, read before his execute)
+    static int s_resultIn = -1;
+    static fpc_ProcID s_resultId = fpcM_ERROR_PROCESS_ID_e;
+    if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e) {
+        for (int i = 0; i < 3; i++) {
+            const ::fopAc_ac_c* hit = b->mAtCps[i].ChkAtHit() ? b->mAtCps[i].GetAtHitAc() : nullptr;
+            if (hit != nullptr && ::fopAcM_GetID(hit) == s_parryTarget && !s_parryContact) {
+                s_parryContact = true;
+                if (s_parryTrace) ::zm::dev("parry: cut touched {} ({}) in proc {:#x}", s_parryWhat, int(s_parryTarget), int(b->mCurProc));
+            }
+        }
+    }
+    if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e && !zm_parry_move(b)) {
+        s_resultIn = 10;  // (its health drops in its own execute, after the hit)
+        s_resultId = s_parryTarget;
+        s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
+    }
+    if (s_resultIn >= 0 && s_resultIn-- == 0 && s_parryTrace) {
+        const ::fopAc_ac_c* e = ::fopAcM_SearchByID(s_resultId);
+        ::zm::dev("parry result: vs {} ({}): contact {}, health {} -> {}", s_parryWhat, int(s_resultId), s_parryContact ? "YES" : "no",
+                  s_parryHealth0, e != nullptr ? int(e->health) : -1);
+    }
     if (!b->mCyl.ChkTgHit()) return;
     const ::fopAc_ac_c* a = b->mCyl.GetTgHitAc();
     if (a == nullptr) return;

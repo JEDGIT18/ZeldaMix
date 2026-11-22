@@ -13,7 +13,7 @@
 // fixed frames of its own attack animation. The table below reads each enemy's attack state and animation
 // frame and opens WW's window with WW's Bokoblin rule: from 10 frames before TP's first hit frame to TP's last.
 // Move by the swing (WW's Darknut rule): overhead / vertical = jump over (1), horizontal / thrust = roll
-// around (2), low tail sweep = hop (3).
+// around (2); tail spins = jump over (WW's hop, 3, isn't used).
 
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
 #include "ww/compat/pre.hpp"
@@ -78,14 +78,6 @@ void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
     if (e->mOcState == 1) open(w, JUMP, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f, "Bokoblin attack_b (overhead club)");
     else if (e->mOcState == 2) open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f, "Bokoblin attack_c (side swing)");
     w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
-    // its swing carries it forward: oc_attackb/c_trans (:61-69) by frame - 9, 0..9 (:1381)
-    if (w.type != 0) {
-        const f32* trans = e->mOcState == 1 ? E_OC_n::oc_attackb_trans : E_OC_n::oc_attackc_trans;
-        int i = int(f - 9.0f);
-        i = i < 0 ? 0 : i > 9 ? 9 : i;
-        w.lunge = trans[9] - (f < 9.0f ? 0.0f : trans[i]);
-        w.lungeAngle = a->shape_angle.y;  // (:1507-1508)
-    }
 }
 
 // Bulblin on foot (d_a_e_rd.cpp e_rd_fight, 1446-1548): ACTION_FIGHT (4); mode 1 holds the wind-up (frames 0-30
@@ -99,28 +91,12 @@ void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
     w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
-// Forward travel left from frame f to the end of hit frames [first, last] at `step` a frame
-f32 travel(f32 f, f32 first, f32 last, f32 step) { return step * (last - (f > first ? f : first) + 1.0f); }
-
-// A tail spin carries the enemy through Link (30 a frame toward him): he jumps over it and comes down on it where it
-// stops - short of him, so it is under him (main 2026-11-21: the jump parry; WW's hop cut hit empty ground)
-void spin(const fopAc_ac_c* a, ParryWindow& w, f32 f, f32 first, f32 last, s16 toLink) {
-    w.lungeAngle = toLink;
-    w.face = toLink;
-    w.hasFace = true;
-    f32 l = travel(f, first, last, 30.0f);
-    if (const fopAc_ac_c* p = daPy_getPlayerActorClass()) {
-        const f32 d = std::sqrt((p->current.pos.x - a->current.pos.x) * (p->current.pos.x - a->current.pos.x) +
-                                (p->current.pos.z - a->current.pos.z) * (p->current.pos.z - a->current.pos.z));
-        if (l > d - 40.0f) l = d - 40.0f > 0.0f ? d - 40.0f : 0.0f;
-    }
-    w.lunge = l;
-}
-
 // Lizalfos (d_a_e_dn.cpp): ACTION_ATTACK_0 (4, e_dn_attack_0 :1466): sword 22-28 (:1479); ACTION_ATTACK (5,
 // e_dn_attack :1500): sword 13-18 (:1528), then 25-30 the knife hand (tail_at_sph_flag 1 puts the sphere on it,
 // :1533-1535, :3155-3167) with a step of 25 a frame along its heading (:1536-1540); ACTION_TAIL_ATTACK (6, :1581):
-// the tail spin 33-41 (:1598), 30 a frame toward Link (search_angle_y, :1600-1606).
+// the tail spin 33-41 (:1598), 30 a frame toward Link (search_angle_y, :1600-1606). These attacks carry the enemy a
+// long way while he dodges: the moves follow it (ww_parry.inc zm_parry_track), and a tail spin gets the jump over it
+// (main 2026-11-21: WW's hop cut hit empty ground).
 void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
     const e_dn_class* e = reinterpret_cast<const e_dn_class*>(a);
     if (e->anm_p == nullptr || e->mode != 1) return;
@@ -131,11 +107,8 @@ void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
         open(w, ROLL, 13.0f, 18.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos sword (attack)");
     } else if (e->action == 5) {
         open(w, ROLL, 25.0f, 30.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos knife lunge (attack)");
-        w.lunge = travel(f, 25.0f, 30.0f, 25.0f);
-        w.lungeAngle = a->current.angle.y;
     } else if (e->action == 6) {
         open(w, JUMP, 33.0f, 41.0f, f, 400.0f, 180.0f, 125.0f, "Lizalfos tail spin");
-        spin(a, w, f, 33.0f, 41.0f, e->search_angle_y);
     }
 }
 
@@ -148,14 +121,13 @@ void dynalfos(const fopAc_ac_c* a, ParryWindow& w) {
     if (e->mpModelMorf == nullptr || e->field_0x5b4 != 1) return;
     const f32 f = e->mpModelMorf->getFrame();
     if (e->mAction == 5 && f < 21.0f) {
-        open(w, ROLL, 15.0f, 20.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos sword");
+        // (behind it at 95, not 125: this cut lands while it lunges on into the axe, 25 a frame away from him; at 125
+        // its body spheres were 126-141 off and the cut missed 0 of 12 - lab trace q_mf, d_a_e_mf.cpp:2899-2923)
+        open(w, ROLL, 15.0f, 20.0f, f, 400.0f, 190.0f, 95.0f, "Dynalfos sword");
     } else if (e->mAction == 5) {
         open(w, ROLL, 34.0f, 43.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos axe");
-        w.lunge = travel(f, 34.0f, 43.0f, e->field_0x6c0[1] != 0 ? -35.0f : 25.0f);
-        w.lungeAngle = a->current.angle.y;
     } else if (e->mAction == 6) {
         open(w, JUMP, 33.0f, 41.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos tail spin");
-        spin(a, w, f, 33.0f, 41.0f, e->mYAngleToPlayer);
     }
 }
 
@@ -213,7 +185,6 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
     }
     // (past its end: none - WW's enemies publish type 0 outside their attacks)
     if (s_win.type != 0 && s_win.now >= s_win.end) s_win = ParryWindow{};
-    if (s_win.type == 0) s_win.lunge = 0.0f;
     // its hit has landed: none until this attack's window closes (critic r1: "Parry" flashed after the hit)
     if (s_spent != fpcM_ERROR_PROCESS_ID_e && s_spent == fopAcM_GetID(const_cast<fopAc_ac_c*>(a))) {
         if (s_win.type == 0) s_spent = fpcM_ERROR_PROCESS_ID_e;
@@ -247,28 +218,58 @@ ModResult install_parry_hooks(ModError* error) {
     return MOD_OK;
 }
 
-cXyz tp_parry_enemy_pos(const fopAc_ac_c* a) {
-    const ParryWindow& w = tp_parry_window(a);
-    cXyz p = a->current.pos;
-    if (w.type != 0 && w.lunge != 0.0f) {
-        const s16 ang = w.lungeAngle != kNoAngle ? s16(w.lungeAngle) : a->shape_angle.y;
-        p.x += w.lunge * cM_ssin(ang);
-        p.z += w.lunge * cM_scos(ang);
-    }
-    return p;
-}
+// (critic r2: aiming once at a predicted spot missed the lizards' sword rolls 0 of 15 and the Darknut's rolls 0 of 4 -
+// the start aims at it where it is, ww_parry.inc then follows it every frame)
+cXyz tp_parry_enemy_pos(const fopAc_ac_c* a) { return a->current.pos; }
 
 s16 tp_parry_enemy_face(const fopAc_ac_c* a) {
-    const ParryWindow& w = tp_parry_window(a);
-    return w.type != 0 && w.hasFace ? w.face : a->shape_angle.y;
+    const fopAc_ac_c* p = daPy_getPlayerActorClass();
+    return p != nullptr ? cLib_targetAngleY(&a->current.pos, &p->current.pos) : a->shape_angle.y;
 }
 
-s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* a) {
-    const cXyz p = tp_parry_enemy_pos(a);
-    return cLib_targetAngleY(&link->current.pos, &p);
-}
+s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* a) { return cLib_targetAngleY(&link->current.pos, &a->current.pos); }
 
 // ---- lab ----
+// Trace: the enemy's own state (action / phase / frame / its can't-be-hit timer) - why a cut did or didn't land
+const char* tp_parry_state(const fopAc_ac_c* a) {
+    static char s_buf[160];
+    s_buf[0] = 0;
+    if (a == nullptr) return s_buf;
+    switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
+    case fpcNm_E_MF_e: {
+        const e_mf_class* e = reinterpret_cast<const e_mf_class*>(a);
+        // its body spheres (d_a_e_mf.cpp:2899-2923): height over its feet, XZ distance from the player
+        const fopAc_ac_c* p = daPy_getPlayerActorClass();
+        f32 h[3] = {}, d[3] = {};
+        for (int i = 0; i < 3; i++) {
+            const cXyz c = const_cast<e_mf_class*>(e)->field_0xa7c[i].GetC();
+            h[i] = c.y - a->current.pos.y;
+            d[i] = p ? std::sqrt((c.x - p->current.pos.x) * (c.x - p->current.pos.x) + (c.z - p->current.pos.z) * (c.z - p->current.pos.z)) : 0.0f;
+        }
+        std::snprintf(s_buf, sizeof(s_buf), "mf act %d ph %d f %.0f nohit %d guard %d sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
+                      int(e->mAction), int(e->field_0x5b4), e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f, int(e->field_0x6c8),
+                      int(e->field_0x6d1), h[0], d[0], h[1], d[1], h[2], d[2]);
+        break;
+    }
+    case fpcNm_E_DN_e: {
+        const e_dn_class* e = reinterpret_cast<const e_dn_class*>(a);
+        const fopAc_ac_c* p = daPy_getPlayerActorClass();
+        f32 h[3] = {}, d[3] = {};
+        for (int i = 0; i < 3; i++) {
+            const cXyz c = const_cast<e_dn_class*>(e)->cc_sph[i].GetC();
+            h[i] = c.y - a->current.pos.y;
+            d[i] = p ? std::sqrt((c.x - p->current.pos.x) * (c.x - p->current.pos.x) + (c.z - p->current.pos.z) * (c.z - p->current.pos.z)) : 0.0f;
+        }
+        std::snprintf(s_buf, sizeof(s_buf), "dn act %d mode %d f %.0f nohit %d guard %d sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
+                      int(e->action), int(e->mode), e->anm_p ? e->anm_p->getFrame() : -1.0f, int(e->invulnerability_timer),
+                      int(e->guard_flag), h[0], d[0], h[1], d[1], h[2], d[2]);
+        break;
+    }
+    default: break;
+    }
+    return s_buf;
+}
+
 namespace {
 // TP's A-button texts (d_meter2_draw.cpp getActionString i_action_num: button status -> message id)
 const u32 kActionMsg[] = {
@@ -343,6 +344,15 @@ void tp_parry_lab(const fopAc_ac_c* link) {
     if (e->health != s_health) {
         ::zm::dev("parry lab: foe health {} -> {}", s_health, int(e->health));
         s_health = e->health;
+    }
+    // ZM_DEV_PARRYFOEFULL=1: its health back up after each drop (more tries per run; the drop is traced first)
+    static const bool s_full = std::getenv("ZM_DEV_PARRYFOEFULL") != nullptr;
+    static int s_maxHealth = 0;
+    if (e->health > s_maxHealth) s_maxHealth = e->health;
+    if (s_full && e->health > 0 && e->health < s_maxHealth) {
+        const_cast<fopAc_ac_c*>(e)->health = s16(s_maxHealth);
+        s_health = s_maxHealth;
+        ::zm::dev("parry lab: foe health topped up to {}", s_maxHealth);
     }
     const ParryWindow& w = tp_parry_window(e);
     const bool open = w.type != 0 && w.now >= w.start - 1.5f;
