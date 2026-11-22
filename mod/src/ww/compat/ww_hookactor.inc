@@ -164,10 +164,11 @@ int zm_hook_actor_arrival(daPy_lk_c* b) {
     return 1;
 }
 
-// He leaves a hang on an actor (TP checkNextHookPoint): Argorok throws him off (procCoLargeDamageInit(-6)),
-// any other actor: a plain fall (procFallInit)
+// He leaves a hang on an actor (TP checkNextHookPoint): on Argorok, thrown off (procCoLargeDamageInit(-6))
+// only when the carry is gone (status 1 0x10000 + checkHookshotRoofLv7Boss + !checkHookCarryNow); every other
+// way off (actor gone, wall, BG across the chain, ground at his feet) is a plain fall (procFallInit)
 static void zm_hook_actor_leave(daPy_lk_c* b, fopAc_ac_c* ac, const char* why) {
-    const bool thrown = ac != nullptr && fopAcM_GetName(ac) == ::fpcNm_B_DR_e;
+    const bool thrown = ac != nullptr && fopAcM_GetName(ac) == ::fpcNm_B_DR_e && !::fopAcM_checkHookCarryNow(ac);
     ::zm::dev("hook actor: off {} ({}){}", zm_hook_actor_name(ac), why, thrown ? " - thrown (TP procCoLargeDamageInit)" : " - falls");
     s_roofLower = 0.0f;
     zm_hang_aim_end(b);
