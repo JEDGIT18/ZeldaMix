@@ -584,6 +584,8 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
                 kn->setSceneChange(0);
             }
             r = 0;
+        } else {
+            s_sent = nullptr;  // (a later Shade at the same address must be sent back too)
         }
     }
     if (retval) *static_cast<int*>(retval) = r;

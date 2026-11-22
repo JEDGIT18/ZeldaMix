@@ -144,7 +144,7 @@ const Line kLines[] = {
     {6186, "Do you feel ready to earn another gift to steel yourself for the forthcoming battles against more powerful foes?"},
     {6208, "There are still {r}four{/r} gifts for you to earn."},
     {6209, "Do not neglect your daily training between now and the time you come to earn the next gift!"},
-    {6212, "At last, the gifts I have to give you have entered the realm of true secrecy. They are forgotten ways that do not leave our bloodline."},
+    {6212, "At last, my gifts enter the realm of true secrecy. They are forgotten ways that do not leave our bloodline."},  // (4 rows at kWrap: the longer line ran onto a 5th row = a page of its own)
     {6213, "Among the gifts I shall be giving you are some that may even endanger you... Do you feel ready to receive them?"},
     {6237, "There are still {r}two{/r} gifts for you to earn..."},
     {6241, "This next is the greatest of the gifts I have given you to this point, and it may test the limits of your endurance..."},
