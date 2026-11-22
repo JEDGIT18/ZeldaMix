@@ -45,7 +45,7 @@ void daPy_lk_c::setHammerQuake(cBgS_PolyInfo* param_1, const cXyz* param_2, int 
     cXyz local_2c;
     cXyz local_38;
 
-    dComIfGp_getVibration().StartShock(6, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(6, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     onResetFlg0(daPyRFlg0_HAMMER_QUAKE);
     if (!checkNoResetFlg0(daPyFlg0_UNK10000000)) {
         if (param_3 == -1) {

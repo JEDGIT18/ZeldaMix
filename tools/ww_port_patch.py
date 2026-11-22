@@ -154,6 +154,12 @@ RULES = [
     (r"modelData->entryMatColorAnimator\(", "modelData->getMaterialTable().entryMatColorAnimator(", "TP J3D material table"),
     # Parry: WW enemies publish attack windows (fopEn_enemy_c::setBtAttackData); TP's enemies don't.
     (r"\b(\w+)->getBt(AttackType|StartFrame|NowFrame|EndFrame|MaxDis|Height|BodyR)\(\)", r"::ww::ww_enemy_bt_\2(\1)", "TP enemies have no parry data"),
+    # WW's screen shakes on TP's camera: WW passes "every flag" (-0x21, -0x31...), and TP's dCamera_c::shakeCamera reads
+    # bit 0x40 as TEN TIMES the shake (WW has no such bit) - each hit he took or dealt bounced the view +-50 up and down
+    # on alternate frames for ~6 frames (user 2026-11-21: the lock-on camera shakes; PARRY2 camtrace j2.log). Without
+    # it: WW's own 1x shake (bits 2 / 4 / 8 / 0x10 / 0x20 mean the same in both).
+    (r"(\.StartShock\((?:DEMO_SELECT\([^)]*\)|[^,()]+), )(DEMO_SELECT\([^)]*\)|-0x[0-9a-fA-F]+)(,)",
+     r"\1(\2) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */\3", "WW shakes: no TP 10x bit"),
     # Sword blur texture: GameCube's is 16x4 I4 and WW hardcodes that; the HD one is 64x16 RGBA8.
     (r"u16 texWidth = 16;", "u16 texWidth = mpTex->width; // [zeldamix] HD blur texture", "HD blur texture"),
     (r"u16 texHeight = 4;", "u16 texHeight = mpTex->height; // [zeldamix] HD blur texture", "HD blur texture"),
