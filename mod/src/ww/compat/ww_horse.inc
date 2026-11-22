@@ -1509,6 +1509,7 @@ void zm_horse_lab(::daAlink_c* a) {
     if (g_zmHsFreeze > 0.0f && a->mProcID == ::daAlink_c::PROC_HORSE_HANG && a->mDamageTimer < 2) a->mDamageTimer = 2;  // (dev: no hits in a held hang)
     // (dev HORSEFREEZE=f: TP's mount / get off / hit on her held at its frame f - still looks at one frame)
     if (g_zmHsFreeze > 0.0f && (a->mProcID == ::daAlink_c::PROC_HORSE_RIDE || a->mProcID == ::daAlink_c::PROC_HORSE_GETOFF ||
+                                a->mProcID == ::daAlink_c::PROC_HORSE_GET_KEY ||
                                 a->mProcID == ::daAlink_c::PROC_HORSE_HANG) && a->mUnderFrameCtrl[0].getFrame() >= g_zmHsFreeze &&
         (g_zmHsFreezePhase < 0 || (a->mProcID == ::daAlink_c::PROC_HORSE_HANG && a->mProcVar3.field_0x300e == g_zmHsFreezePhase))) {
         a->mUnderFrameCtrl[0].setFrame(g_zmHsFreeze - a->mUnderFrameCtrl[0].getRate());  // (rate kept: TP's rate 0 is its animation's end)

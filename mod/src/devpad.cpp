@@ -34,6 +34,7 @@
 
 namespace ww {
 bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);  // ww/tp_horse_story.cpp
+extern bool g_zmPadRaw;  // (ww/tp_horse_story.cpp: the pilot's stick this frame is the raw pad stick, not heading-relative)
 }
 namespace zm {
 void link_switch_dev_request();  // ww_linkswitch.inc
@@ -167,6 +168,10 @@ void dev_pad_script() {
         float ex = e.x, ey = e.y;
         if (e.kind == 5) {  // (the pilot: heading-relative stick, buttons added)
             if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) continue;
+            if (ww::g_zmPadRaw) {  // (TP's rodeo balance reads the raw stick: mStickAngle)
+                sx = ex, sy = ey;
+                continue;
+            }
         }
         if (e.kind == 0) hold |= e.mask;
         else if (e.kind == 1) sx = e.x, sy = e.y;

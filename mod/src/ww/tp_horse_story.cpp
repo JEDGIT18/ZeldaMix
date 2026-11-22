@@ -404,7 +404,9 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
 // devpad.cpp "auto NAME" lines: a reactive pad pilot. hx / hy = the stick relative to Epona's heading; buttons added to hold.
 // False: no stick from the pilot this frame.
 static f32 g_ganonSide = [] { const char* v = std::getenv("ZM_DEV_GANONSIDE"); return v ? f32(std::atof(v)) : 300.0f; }();
+bool g_zmPadRaw = false;
 bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
+    g_zmPadRaw = false;
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
@@ -495,7 +497,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         hy = 0.0f;
         if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN) {
             hold |= PAD_TRIGGER_R;
-            hx = h->checkRodeoLeft() ? 1.0f : -1.0f;  // (stick relative to her heading)
+            hx = h->checkRodeoLeft() ? 1.0f : -1.0f;  // (TP reads the raw pad stick here - mStickAngle - whatever the camera)
+            g_zmPadRaw = true;
             hy = 0.01f;
             if ((s_r % 30) == 0) ::zm::dev("auto rodeo: her side {} balance {} points {}", h->checkRodeoLeft() ? "left" : "right",
                                            int(a->mProcVar5.field_0x3012), int(h->getRodeoPointCnt()));
