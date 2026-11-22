@@ -247,6 +247,17 @@ void ww_lab_boss(::daAlink_c* alink) {
     static const char* s_path = std::getenv("ZM_DEV_BOSSFILE");
     if (s_path == nullptr) return;
     boss_progress_trace();
+    // Armogohma's action / mode as they change (her eye is open only while she fires her beam, b_gm.cpp:544-552)
+    if (::fopAc_ac_c* gm = find_actor(::fpcNm_B_GM_e, -1, alink->current.pos)) {
+        static int s_gmSt = -1;
+        const ::b_gm_class* g = static_cast<const ::b_gm_class*>(gm);
+        const int st = (int(g->mAction) << 8) | int(g->mMode & 0xFF);
+        if (st != s_gmSt) {
+            ::zm::dev("bosslab: armogohma action {} mode {} at ({:.0f}, {:.0f}, {:.0f})", int(g->mAction), int(g->mMode), gm->current.pos.x,
+                      gm->current.pos.y, gm->current.pos.z);
+            s_gmSt = st;
+        }
+    }
     static int s_poll = 0;
     static long long s_mtime = -1;
     if ((s_poll++ % 10) == 0) {
