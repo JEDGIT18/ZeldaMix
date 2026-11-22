@@ -325,6 +325,7 @@ BOOL daPy_lk_c::procHookshotFly_init() {
     return true;
 }
 
+BOOL zm_hook_actor_fly_end(daPy_lk_c*, daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
 /* 8014B854-8014BA84       .text procHookshotFly__9daPy_lk_cFv */
 BOOL daPy_lk_c::procHookshotFly() {
     if (!checkItemModeActorPointer()) {
@@ -333,6 +334,7 @@ BOOL daPy_lk_c::procHookshotFly() {
     }
 
     daHookshot_c* hookshot = (daHookshot_c*)mActorKeepEquip.getActor();
+    if (zm_hook_actor_fly_end(this, hookshot)) return true; // [zeldamix] TP's flight end first: boss hang, an actor that let go (ww_hookactor.inc)
     if (!hookshot->checkPull()) {
         if (hookshot->checkShipRideFlg() && procShipJumpRide_init()) {
             return true;

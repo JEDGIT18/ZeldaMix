@@ -11,6 +11,12 @@ fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz);  //
 bool zm_switch_hang_let_go(bool onGround);  // below
 fopAc_ac_c* zm_switch_hang_at(const cXyz& p);  // below
 bool zm_monkey_bars_at(const cXyz& p, f32* roofY);  // below
+int zm_hook_actor_arrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
+bool zm_hook_actor_roof_frame(daPy_lk_c* b);
+bool zm_hook_actor_roof_no_aim();
+bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
+bool zm_hook_roof_boots(daPy_lk_c* b);
+bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs, const cXyz& lastPos);  // ww_hookactor.inc: TP's wall / ground leave
 
 namespace {
 cXyz s_hangPos;          // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -22,6 +28,8 @@ bool s_hangAim = false;  // aiming from the hang (first person)
 BOOL daPy_lk_c::procZmHookshotWall_init() {
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
     if (mEquipItem != dItemNo_HOOKSHOT_e || hs == NULL) return FALSE;
+    // a TP actor it holds (Peahat, Argorok, pull switch): TP's actor rules (ww_hookactor.inc)
+    if (const int r = zm_hook_actor_arrival(this); r != 0) return r > 0;
     // pulled to a TP hang bar: grab it (user: straight away, not the wall hang) - the one his hookshot
     // is stuck in (its sphere), else one whose handle it stuck to (the handle's own collision), else
     // one within reach
@@ -90,6 +98,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
     speed = cXyz::Zero;
     gravity = 0.0f;
     mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
+    if (::dComIfGp_event_runCheck()) return TRUE;  // an event he plays no part in (zm_hook_hang_own_event): hold on, no input
     static int s_shotMode = 0;
     if (int(fopAcM_GetParam(hs)) != s_shotMode) {  // dev: a shot from the hang (where it goes, his aim)
         s_shotMode = int(fopAcM_GetParam(hs));
@@ -315,8 +324,8 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 // TP's stick on the hang (d_a_alink_hook.inc hookshotRoofTurn, user: as TP): left/right turns him
 // (1024 x stick^2 a frame), forward winds him up toward the hook (5 x stick), back lets the chain out
 // (13 x stick) down to the Clawshot's length (daAlinkHIO_hookshot_c0: mMaxLength 2000,
-// mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lands when his feet reach the floor
-// (checkLandHookshotHang). While he is let down, the hookshot's tip stays at the hook with its chain
+// mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lets go when his feet reach the floor
+// (checkLandHookshotHang, every frame: ww_hookactor.inc zm_hook_roof_leave_check). While he is let down, the hookshot's tip stays at the hook with its chain
 // to his hand (zm_roof_chain_hold); letting go there reels it back in, as WW's hookshot returns.
 constexpr f32 kRoofHandDrop = 40.0f;  // his hands below the hook point (the hookshot in his hands)
 constexpr f32 kRoofTurn = 1024.0f;
@@ -332,6 +341,7 @@ cXyz s_roofHook;          // the hook point
 cXyz s_roofHand;          // his hands' midpoint from his position, settled each frame
 bool s_roofCaught = false;  // ROPECATCH played out: ROPEWAIT
 f32 s_roofLower = 0.0f;   // let down on the chain, below where he caught the hook
+int s_roofFrame = 0;      // frames since he caught the hook (his pose's joints are a frame old)
 }  // namespace
 
 // Let go of the ceiling: a chain let out reels back in from the hook (WW's return: procReturn winds
@@ -381,6 +391,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
     setSingleMoveAnime(ANM_ROPECATCH, 1.0f, 0.0f, -1, 5.0f);
     s_roofCaught = false;
     s_roofLower = kRoofMinLower;  // on a short chain, clear of what hangs below the ceiling
+    s_roofFrame = 0;
     s_hangAim = false;
     m355E = 0;
     s_swTarget = current.pos;
@@ -390,6 +401,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
 
 BOOL daPy_lk_c::procZmHookshotRoof() {
     if (!checkItemModeActorPointer()) return TRUE;
+    if (zm_hook_actor_roof_frame(this)) return TRUE;  // on a TP actor: its hook point, TP's leave rules
     daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
     if (!s_roofCaught && mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {  // ROPECATCH played out (WW: rate drops to 0)
         s_roofCaught = true;
@@ -418,10 +430,17 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
         ::zm::dev("hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f} let down {:.0f} yaw {:#x}", s_roofHook.y,
             current.pos.y, s_roofHand.y, headUp, s_roofLower, u16(shape_angle.y));
     }
+    // TP's wall and ground leave (commonHookshotRoofWait / checkLandHookshotHang), from his second frame on
+    const cXyz lastPos = s_swTarget;
     s_swTarget = current.pos;
+    if (++s_roofFrame > 2 && zm_hook_roof_leave_check(this, hs, lastPos)) {
+        s_swTarget = current.pos;
+        return TRUE;
+    }
     speed = cXyz::Zero;
     gravity = 0.0f;
     mSightPacket.offDrawFlg();  // WW's procHookshotSubject: on again below only while aiming
+    if (::dComIfGp_event_runCheck()) return TRUE;  // an event he plays no part in (zm_hook_hang_own_event): hold on, no input
     static int s_shotMode = 0;
     if (int(fopAcM_GetParam(hs)) != s_shotMode) {  // dev: a shot from the hang (where it goes, his aim)
         s_shotMode = int(fopAcM_GetParam(hs));
@@ -436,9 +455,10 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
         return procHookshotFly_init();
     }
     if (hs->checkWait()) {
-        if (!s_hangAim) dComIfGp_setDoStatus(dActStts_LET_GO_e);
-        if (!s_hangAim && doTrigger()) return zm_roof_let_go(this, hs);
-        if (!s_hangAim && s_roofCaught && mStickDistance > 0.05f) {  // TP's hookshotRoofTurn
+        const bool noLetGo = zm_hook_actor_roof_no_let_go(this);  // TP: on Argorok with the boots on
+        if (!s_hangAim && !noLetGo) dComIfGp_setDoStatus(dActStts_LET_GO_e);
+        if (!s_hangAim && !noLetGo && doTrigger()) return zm_roof_let_go(this, hs);
+        if (!s_hangAim && s_roofCaught && mStickDistance > 0.05f && !zm_hook_actor_roof_no_aim()) {  // TP's hookshotRoofTurn
             const int dir = getDirectionFromAngle(m34DC);
             if (dir == DIR_LEFT) {
                 shape_angle.y += s16(kRoofTurn * mStickDistance * mStickDistance);
@@ -451,23 +471,13 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                 seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
                 seStartOnlyReverb(JA_SE_LK_HS_WIND_UP);
             } else if (dir == DIR_BACKWARD && s_roofLower < kRoofMaxLength - s_drop) {  // let down: the chain paying out
-                s_roofLower = std::min(kRoofMaxLength - s_drop, s_roofLower + kRoofDescend * mStickDistance);
+                s_roofLower = std::min(kRoofMaxLength - s_drop, s_roofLower + kRoofDescend * mStickDistance * (checkEquipHeavyBoots() ? 1.5f : 1.0f));  // (TP: x1.5 heavy)
                 seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
-                // his feet on the floor: he lands (TP: checkLandHookshotHang)
-                ::dBgS_ObjGndChk gc;
-                cXyz at(current.pos.x, current.pos.y + 50.0f, current.pos.z);
-                gc.SetPos(&at);
-                const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
-                const f32 nextY = s_roofHook.y - s_drop - s_roofLower - s_roofHand.y;
-                if (groundY > -1e9f && nextY <= groundY) {
-                    current.pos.y = groundY;
-                    s_swTarget = current.pos;
-                    ::zm::dev("hookshot hang: ceiling let down to the floor ({:.0f})", groundY);
-                    return zm_roof_let_go(this, hs);
-                }
+                // (his feet on the floor: he lands - TP checkLandHookshotHang, every frame: zm_hook_roof_leave_check)
             }
         }
-        if (itemButton() && mEquipItem == getReadyItem()) {  // aim, as procHookshotSubject
+        if (!s_hangAim && zm_hook_roof_boots(this)) {  // TP: the Iron Boots on / off while hanging (checkLandHookshotHang)
+        } else if (itemButton() && mEquipItem == getReadyItem() && !zm_hook_actor_roof_no_aim()) {  // aim, as procHookshotSubject (TP: not on Argorok)
             if (!s_hangAim) {
                 s_hangAim = true;
                 setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);

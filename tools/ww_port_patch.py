@@ -866,6 +866,23 @@ RULES = [
      r"void zm_hook_bg_carry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)\n\n\1", "hook bg carry decl"),
     (r"(            if \(dComIfG_Bgsp\(\)->ChkPolyHSStick\(mLinChk\)\) \{\r?\n)(?!\s+zm_hook_bg_carry)",
      r"\1                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried\n", "hook bg carry"),
+    # TP's Clawshot on hang-kind actors (status 0x200000: Peahats, Argorok, pull switches; ww_hookactor.inc):
+    # the hit marks the actor hook-carried with the hook point in its own frame, the flight follows TP's hook
+    # point (and ends if the actor lets go), the flight's end remembers the actor for TP's hang on it
+    (r"^(?<!// \[zeldamix\] \(ww_hookactor\.inc\)\n)(/\* 800F1344-800F13E8 )",
+     r"void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)\n\1", "hook actor decls"),
+    (r"(                m2A4 = hit_ac->shape_angle\.y;\r?\n)(?!\s+zm_hook_actor_hit)",
+     r"\1                zm_hook_actor_hit(this, hit_ac); // [zeldamix] TP: the actor is hook-carried, its hook point kept in its frame\n", "hook actor hit"),
+    (r"(        current\.pos = carry_actor->current\.pos \+ mCarryOffset;\r?\n)(?!\s+if \(!zm_hook_actor_follow)",
+     r"\1        if (!zm_hook_actor_follow(this, carry_actor)) { // [zeldamix] TP: the flight follows its hook point, ends if it lets go\n            mCurrProcFunc = &daHookshot_c::procReturn;\n            mCarryActorID = fpcM_ERROR_PROCESS_ID_e;\n            return TRUE;\n        }\n", "hook actor follow"),
+    (r"(    if \(mChainCnt <= 0\) \{\r?\n)(?!\s+zm_hook_actor_arrive)(        if \(carry_actor && carry_actor == dComIfGp_getShipActor\(\)\))",
+     r"\1        zm_hook_actor_arrive(this); // [zeldamix] (ww_hookactor.inc: TP's hang on the actor)\n\2", "hook actor arrive"),
+    # TP's flight end first (ww_hookactor.inc zm_hook_actor_fly_end): the boss body hang on Morpheel / Argorok's back
+    # (ground or not), and an actor that let go of the Clawshot (or went) mid-flight ends the flight - no hang from nothing
+    (r"^(?<!BOOL zm_hook_actor_fly_end\(daPy_lk_c\*, daHookshot_c\*\); // \[zeldamix\] \(ww_hookactor\.inc\)\n)(/\* 8014B854-8014BA84       \.text procHookshotFly__9daPy_lk_cFv \*/)",
+     r"BOOL zm_hook_actor_fly_end(daPy_lk_c*, daHookshot_c*); // [zeldamix] (ww_hookactor.inc)\n\1", "hook actor fly end decl"),
+    (r"(BOOL daPy_lk_c::procHookshotFly\(\) \{\r?\n    if \(!checkItemModeActorPointer\(\)\) \{\r?\n        voiceStart\(10\);\r?\n        return true;\r?\n    \}\r?\n\r?\n    daHookshot_c\* hookshot = \(daHookshot_c\*\)mActorKeepEquip\.getActor\(\);(\r?\n))(?!    if \(zm_hook_actor_fly_end)",
+     r"\1    if (zm_hook_actor_fly_end(this, hookshot)) return true; // [zeldamix] TP's flight end first: boss hang, an actor that let go (ww_hookactor.inc)\2", "hook actor fly end"),
     # TP's Ending Blow (ww_swordskill.inc): TP's "Finish" on A over a downed locked-on enemy (decideCommonDoStatus)
     # and its own proc (TP procCutDown rules, WW jump-attack poses)
     (r"(        daPyProc_ZM_FREEZE_e = 0xEF, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_CUT_DOWN_e)",

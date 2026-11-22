@@ -837,6 +837,8 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_freezefire(alink);  // ZM_DEV_FIREJET (ww_freezefire.inc)
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
     ww::ww_lab_cannon(alink);  // ZM_DEV_CANNON (ww_cannon.inc)
+    ww::zm_hook_actor_lab(alink);  // ZM_DEV_PEAHAT (ww_hookactor.inc)
+    ww::zm_hook_actor_aim_lab(g_body);  // ZM_DEV_AIMACT (ww_hookactor.inc)
     ww::ww_lab_whistle(alink);  // ZM_DEV_WHISTLE (ww_whistle.inc)
     ww::zm_parry_lab(alink, g_body);  // ZM_DEV_PARRYFOE / PARRYTRACE / PARRYLABELS (ww_parry.inc)
     if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
@@ -1531,6 +1533,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
     ww::zm_crod_frame(g_body);        // TP's Dominion Rod
     ww::zm_hook_bg_carry_frame(g_body, false);  // TP's moving BG his hookshot is stuck in (ww_cannon.inc)
+    ww::zm_hook_actor_frame(g_body, false);  // TP's actors his hookshot holds / he hangs on (ww_hookactor.inc)
     ww::zm_swchain_frame(g_body);     // TP's chain switches: off the chain once he leaves the hold
     ww::zm_boots_water_frame(g_body);  // TP's Iron Boots under water: sink, float, air
     ww::zm_freeze_frame(g_body);       // TP's freezing: frozen look (ww_freezefire.inc)
@@ -1911,6 +1914,7 @@ bool ww_body_puppet(daAlink_c* alink) {
     s_last = alink->current.pos;
     ww::zm_cannon_event_trace(alink);  // dev (ww_cannon.inc)
     ww::zm_hook_bg_carry_frame(g_body, true);
+    ww::zm_hook_actor_frame(g_body, true);
     ww::zm_goroncatch_after(alink);  // thrown out of TP's Goron catch: his own knock-back (ww_goroncatch.inc)
     ww::zm_puppet_frame(g_body, alink, moved > 100.0f ? 0.0f : moved);  // (a warp is no walk)
     ww::zm_whistle_trace(g_body);  // (ww_whistle.inc)
@@ -2078,8 +2082,9 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // TP's lighting from his tevStr, which his body's draw just set; mirror entry), first person too
 // (TP: no-draw flag = material/diff only)
 // His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link (hooks.cpp)
-bool ww_body_own_event() {  // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon: ww_cannon.inc)
-    return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body) || ww::zm_cannon_hook_fly(g_body));
+bool ww_body_own_event() {  // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon: ww_cannon.inc; his Clawshot hang: ww_hookactor.inc)
+    return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body) || ww::zm_cannon_hook_fly(g_body) ||
+                      ww::zm_hook_hang_own_event(g_body));
 }
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
 
@@ -2133,6 +2138,7 @@ void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b) {
     static const s16 kMode[4] = {1, 3, 6, 4};  // Mode_Wait, Mode_Shot, Mode_Return, Mode_Pull
     const u32 m = fopAcM_GetParam(hs);
     alink->mItemMode = m < 4 ? kMode[m] : 0;
+    if (m == 3 && ww::zm_hook_actor_flying()) alink->mItemMode = 5;  // (TP: flying to a hang actor)
     alink->mHookshotTopPos = hs->current.pos;
 }
 

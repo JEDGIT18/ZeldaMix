@@ -36,6 +36,8 @@
 namespace zm { bool ww_quick_transform_on(); }  // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
 #include "d/actor/d_a_tag_Lv6Gate.h"  // TP's Master Sword pedestals (ww_cs_pedestal.inc)
 #include "d/actor/d_a_tag_kmsg.h"
+#include "d/actor/d_a_b_dr.h"
+#include "d/actor/d_a_e_ph.h"  // Peahats (dev trace)  // Argorok: TP's Clawshot hang on him (ww_hookactor.inc)
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -105,6 +107,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #define l_at_cps_src l_hookshot_at_cps_src  // one translation unit with the player's
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
 #include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
+#include "ww/compat/ww_hookactor.inc"  // TP's Clawshot on actors: Peahats, Argorok, pull switches
 #undef l_at_cps_src
 #include "ww/compat/ww_himo2.hpp"  // his Grappling Hook in TP (stand-ins, TP target search)
 #include "ww/tww/src/d_a_himo2.cpp"  // his Grappling Hook (hosted: ww_actors.inc)
