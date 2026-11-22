@@ -20,6 +20,7 @@
 #include "d/actor/d_a_npc_kolin.h"  // Colin's no-ride talk (ww_horse.inc)
 #include "d/d_camera.h"  // the boss lab steering (ww_boss_lab.inc)
 #include "d/actor/d_a_b_ob.h"  // (the boss lab: Morpheel)
+#include "d/actor/d_a_b_ds.h"  // (the boss lab: Stallord)
 #include "m_Do/m_Do_controller_pad.h"
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
