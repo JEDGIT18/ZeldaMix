@@ -3,6 +3,7 @@
 // them: Obj_Carry's model and shadow, Dominion statues, signs, the cannon, the shop), and lab tools.
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -11,6 +12,9 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_obj_carry.h"
 #include "d/actor/d_a_obj_Y_taihou.h"
+#include "d/d_meter2_info.h"
+#include "d/d_attention.h"
+#include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_mng.h"
 
 namespace ww {
@@ -76,7 +80,7 @@ int tp_carry_type(fopAc_ac_c* actor) {
 // frames (or `frame`) after his start (after ZM_DEV_POS), for TP Link and WW Link alike (lab: TP vs WW). The first one stands `dist` (80)
 // ahead, A lifts it; the others in an arc further out. Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru,
 // dokuro, bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone / bigstone (Obj_Stone small /
-// big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying).
+// big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying), dekubaba (a Deku Baba), kago (Uli's cradle).
 // lab (ZM_DEV_CARRY): the Snowpeak cannons' state (ball loaded, bomb started, event command) when it changes
 static void* dev_cannon_watch(void* a, void*) {
     if (fopAcM_GetName((fopAc_ac_c*)a) != fpcNm_Obj_Ytaihou_e) return nullptr;
@@ -97,7 +101,81 @@ static void* dev_cannon_watch(void* a, void*) {
     return nullptr;
 }
 
+// lab: ZM_DEV_UNSWORD=N - N frames after his start TP takes the sword away the way Talo's day-3 event does
+// (d_a_npc_taro.cpp evtCutProc case 11: dMeter2Info_setSword(0xff, 0)), to see WW Link's sword state after it
+static void dev_unsword(daAlink_c* link) {
+    static const char* s_v = std::getenv("ZM_DEV_UNSWORD");
+    if (s_v == nullptr || link == nullptr) return;
+    static int s_frames = 0;
+    if (++s_frames != std::atoi(s_v)) return;
+    ::dMeter2Info_setSword(0xff, 0);
+    ::zm::dev("lab: sword taken (dMeter2Info_setSword 0xff) - equip sword now {:#x}", int(::dComIfGs_getSelectEquipSword()));
+}
+
+// lab: ZM_DEV_DOTRACE=1 - the A button's status and TP's lock state whenever they change (TP Link and WW Link)
+static void dev_do_trace(daAlink_c* link) {
+    static const bool s_on = std::getenv("ZM_DEV_DOTRACE") != nullptr;
+    if (!s_on || link == nullptr) return;
+    dAttention_c* att = dComIfGp_getAttention();
+    const int st = int(dComIfGp_getDoStatus());
+    const int lock = att ? (att->LockonTruth() ? 2 : 0) | (att->Lockon() ? 1 : 0) : -1;
+    fopAc_ac_c* tgt = att ? att->LockonTarget(0) : nullptr;
+    const int key = st | (lock << 8) | ((tgt ? 1 : 0) << 12);
+    static int s_last = -1;
+    if (key == s_last) return;
+    s_last = key;
+    ::zm::dev("do: A status {:#x} lock {} target {} equip {:#x}", st, lock, tgt ? fopAcM_getProcNameString(tgt) : "-",
+              int(link->mEquipItem));
+}
+
+// lab: ZM_DEV_POS2=x,y,z,yawDeg@frame for TP's own Link (ZM_DEV_TPLINK=1; WW Link's: ww_body.inc)
+static void dev_pos2_tp(daAlink_c* link) {
+    static const char* s_v = std::getenv("ZM_DEV_POS2");
+    static const bool s_tp = std::getenv("ZM_DEV_TPLINK") != nullptr;
+    if (s_v == nullptr || !s_tp || link == nullptr || std::strchr(s_v, '@') == nullptr) return;
+    static int s_frames = 0;
+    if (++s_frames != std::atoi(std::strchr(s_v, '@') + 1)) return;
+    cXyz p;
+    f32 yaw = -1.0f;
+    if (std::sscanf(s_v, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) < 3) return;
+    link->current.pos = link->old.pos = p;
+    if (yaw >= 0.0f) link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
+    ::zm::dev("lab: TP Link moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+}
+
+// lab: ZM_DEV_TRACEACTOR=profileHex - that actor's position (and Link's) once a second
+static void dev_trace_actor(daAlink_c* link) {
+    static const char* s_v = std::getenv("ZM_DEV_TRACEACTOR");
+    if (s_v == nullptr || link == nullptr) return;
+    static int s_frames = 0;
+    if (++s_frames % 30 != 0) return;
+    static s16 s_prof = s16(std::strtol(s_v, nullptr, 16));
+    fopAc_ac_c* a = (fopAc_ac_c*)fopAcM_Search([](void* p, void*) -> void* {
+        return fopAcM_GetName((fopAc_ac_c*)p) == s_prof ? p : nullptr;
+    }, nullptr);
+    if (a == nullptr) return;
+    ::zm::dev("trace actor {:#x}: ({:.0f}, {:.0f}, {:.0f}) | Link ({:.0f}, {:.0f}, {:.0f}) dist {:.0f}", int(s_prof), a->current.pos.x,
+              a->current.pos.y, a->current.pos.z, link->current.pos.x, link->current.pos.y, link->current.pos.z,
+              (a->current.pos - link->current.pos).absXZ());
+}
+
+// lab: ZM_DEV_PROCPOS=1 - TP Link's proc changes with his position and speed (slide distances for TP references)
+static void dev_proc_pos(daAlink_c* link) {
+    static const bool s_on = std::getenv("ZM_DEV_PROCPOS") != nullptr;
+    if (!s_on || link == nullptr) return;
+    static int s_last = -1;
+    if (link->mProcID == s_last) return;
+    s_last = link->mProcID;
+    ::zm::dev("procpos: TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}", int(link->mProcID), link->current.pos.x, link->current.pos.y,
+              link->current.pos.z, link->mNormalSpeed);
+}
+
 void dev_carry_spawn(daAlink_c* link) {
+    dev_unsword(link);
+    dev_proc_pos(link);
+    dev_trace_actor(link);
+    dev_pos2_tp(link);
+    dev_do_trace(link);
     static const char* s_v = std::getenv("ZM_DEV_CARRY");
     if (s_v == nullptr || link == nullptr) return;
     fopAcM_Search(dev_cannon_watch, nullptr);
@@ -129,6 +207,10 @@ void dev_carry_spawn(daAlink_c* link) {
         {"bombf", fpcNm_Obj_Bombf_e, 0x00000000, 0},
         {"cstatue", fpcNm_CSTATUE_e, 0xFFFFF1FF, 0},  // (the Temple of Time's small statues)
         {"boko", fpcNm_E_OC_e, 0xFFFF00FF, 0},        // a Bokoblin that attacks (hit while carrying: boko@250)
+        {"dekubaba", fpcNm_E_DB_e, 0xD4F1FFFF, 0},     // a Deku Baba (Forest Temple room 10's param): knock-back tests
+        {"kago", fpcNm_OBJ_KAGO_e, 0x00000000, 0},     // Uli's cradle (type 0 = the liftable story one; argument 0)
+        {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},    // a Lizalfos (guard-slip tests: large blows)
+        {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},    // a Baba Serpent (catch tests, like the Deku Baba's)
     };
     f32 dist = 80.0f;
     if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));
@@ -144,7 +226,8 @@ void dev_carry_spawn(daAlink_c* link) {
             const s16 yaw = s16(link->shape_angle.y + (i == 0 ? 0 : ((i + 1) / 2) * ((i & 1) ? 0x1400 : -0x1400)));
             cXyz pos(link->current.pos.x + d * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + d * cM_scos(yaw));
             csXyz ang(0, s16(yaw + 0x8000), k.angleZ);
-            const fpc_ProcID id = fopAcM_create(k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+            const int arg = k.proc == fpcNm_OBJ_KAGO_e ? 0 : -1;  // (Obj_Kago reads its type from the argument too)
+            const fpc_ProcID id = fopAcM_create(k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, arg);
             ::zm::dev("lab: carry {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", k.name, int(id), pos.x, pos.y, pos.z);
         }
         p = *end == ',' ? end + 1 : end;

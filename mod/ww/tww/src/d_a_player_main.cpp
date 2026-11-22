@@ -6480,6 +6480,7 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
         m35A4 = m_HIO->mNockback.m.field_0x20;
         m35A8 = m_HIO->mNockback.m.field_0x24;
         m35AC = m_HIO->mNockback.m.field_0x28;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         dVar5 = cM_rnd();
         mProcVar6.m3570 = dVar5 < 0.2f ? 1 : 0;
     } else {
@@ -6491,6 +6492,7 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
         m35A4 = m_HIO->mGuard.m.field_0x1C;
         m35A8 = m_HIO->mGuard.m.field_0x20;
         m35AC = m_HIO->mGuard.m.field_0x24;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = 0;
     }
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
@@ -7565,7 +7567,7 @@ BOOL daPy_lk_c::procDamage_init() {
         setFootEffectPosType(1);
     }
     mNormalSpeed =
-        (m_HIO->mDam.mDamage.m.field_0x10 * damage_vec->absXZ()) + m_HIO->mDam.mDamage.m.field_0xC;
+        (m_HIO->mDam.mDamage.m.field_0x10 * damage_vec->absXZ()) + m_HIO->mDam.mDamage.m.field_0xC; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
     voiceStart(2);
     seStartOnlyReverb(JA_SE_LK_DAMAGE_NORMAL);
     mProcVar6.mDamageAnm = anm;
@@ -8263,6 +8265,7 @@ BOOL daPy_lk_c::procGuardSlip_init() {
         m35A4 = m_HIO->mNockback.m.field_0x20;
         m35A8 = m_HIO->mNockback.m.field_0x24;
         m35AC = m_HIO->mNockback.m.field_0x28;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = cM_rnd() < 0.2f ? 1 : 0;
     } else {
         setSingleMoveAnime(anm, m_HIO->mGuard.m.field_0x4, m_HIO->mGuard.m.field_0x8, m_HIO->mGuard.m.field_0x0, m_HIO->mGuard.m.field_0xC);
@@ -8272,6 +8275,7 @@ BOOL daPy_lk_c::procGuardSlip_init() {
         m35A4 = m_HIO->mGuard.m.field_0x1C;
         m35A8 = m_HIO->mGuard.m.field_0x20;
         m35AC = m_HIO->mGuard.m.field_0x24;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = 0;
     }
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
@@ -11705,7 +11709,7 @@ BOOL daPy_lk_c::execute() {
         dComIfGp_setRStatus(dActStts_BLANK_e);
     } else {
         if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {
-            dComIfGp_setDoStatus(dActStts_JUMP_e);
+            ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, 0); // [zeldamix] TP's label (Attack) for the jump attack
         }
 #if VERSION > VERSION_DEMO
         if (checkResetFlg0(daPyRFlg0_UNK10000000)) {

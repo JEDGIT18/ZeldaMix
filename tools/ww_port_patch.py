@@ -33,6 +33,22 @@ RULES = [
     # ... and the step (small jump) limit: WW's 75 empty-handed, TP's step rule while carrying (TP Link steps
     # up to 100 with a load: the Snowpeak cannon's 76 loading step for "Insert"; ww_climb.inc zm_step_max)
     (r"m_HIO->mWallCatch\.m\.field_0xC\b", "zm_step_max(this)", "carry step TP"),
+    # Knock-back from a TP hit: WW's speed = |hit vector| * rate + base, uncapped; a TP Deku Baba's bite hands
+    # over its hidden collider's jump (~36000) -> speed 1815, 50 s stuck. TP caps at its max run speed
+    # (procDamageInit; ww_knock.inc)
+    (r"(mNormalSpeed =\s*\(m_HIO->mDam\.mDamage\.m\.field_0x[0-9A-Fa-f]+ \* damage_vec->absXZ\(\)\) \+\s*m_HIO->mDam\.mDamage\.m\.field_0x[0-9A-Fa-f]+;)(?! zm_knock_cap)",
+     r"\1 zm_knock_cap(this); // [zeldamix] TP's knock speed cap", "knock speed TP cap"),
+    # ... but the guard slips (critic r1, D59) follow TP's guard-slip rule instead: TP's speed per attack class and
+    # TP's slow-down (ww_knock.inc zm_guard_slip_tp), after WW's own values are set (its poses stay)
+    (r"( zm_knock_cap\(this\); // \[zeldamix\] TP's knock speed cap)(?=\r?\n\s+mProcVar0\.m34D0 = m_HIO->m(?:Nockback|Guard)\.m\.field_0x2;)",
+     r"", "guard slip: no knock cap"),
+    (r"(        m35AC = m_HIO->m(?:Nockback\.m\.field_0x28|Guard\.m\.field_0x24);[^\r\n]*)(\r?\n)(?!        zm_guard_slip_tp)",
+     r"\1\2        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down\2", "guard slip TP speeds"),
+    # The A label for his jump attack (locked on, sword out): WW shows its "Jump" (end of daPy_lk_c::execute:
+    # UNK43 -> JUMP_e); TP shows "Attack" for it (d_a_alink.cpp:18811, UNK_134 -> BUTTON_STATUS_ATTACK at the end
+    # of its frame). TP's label; the jump attack itself still reads UNK43 earlier in the frame (checkNextAction)
+    (r"(        if \(dComIfGp_getDoStatus\(\) == dActStts_UNK43 && !zm_pedestal_strike\(\)\) \{\r?\n)            (?:dComIfGp_setDoStatus\(dActStts_JUMP_e\);|::dComIfGp_setDoStatus\(::BUTTON_STATUS_ATTACK, 0\);)[^\r\n]*",
+     r"\1            ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, 0); // [zeldamix] TP's label (Attack) for the jump attack", "jump attack label TP"),
     # ... and the vertical jump rises the rest before he catches the ledge
     (r"(    mNormalSpeed = 0\.0f;\r?\n    speed\.y = 0\.0f;\r?\n)(    return true;\r?\n\}\r?\n\r?\n/\* 80116FEC-80117088)",
      r"\1    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach\n\2", "high ledge hop init"),

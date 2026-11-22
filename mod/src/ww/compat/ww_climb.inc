@@ -24,15 +24,29 @@ f32 zm_ledge_max(daPy_lk_c* b) {
 // Snowpeak cannon's 76 loading step stopped him and TP's "Insert" (55-95 above the cannon) never came.
 f32 zm_step_max(daPy_lk_c* b) {
     if (!b->checkGrabAnime()) return b->m_HIO->mWallCatch.m.field_0xC;
-    if (::dComIfG_Bgsp().GetGroundCode(b->mGndChk) != 6) {
-        const f32 nx = cM_ssin(b->m352C), nz = cM_scos(b->m352C);  // the wall's normal (toward him)
-        cXyz s(b->m3724.x + 10.0f * nx, b->m3724.y + 30.01f, b->m3724.z + 10.0f * nz);
-        cXyz e(b->m3724.x - 36.5f * nx, s.y, b->m3724.z - 36.5f * nz);
-        ::dBgS_LinChk lc;
-        lc.Set(&s, &e, NULL);
-        if (::dComIfG_Bgsp().LineCross(&lc)) return 0.0f;  // no room on top: TP takes no step
+    // (setFrontWallType asks twice for the same edge: worked out once per edge and frame)
+    static cXyz s_edge(0.0f, 0.0f, 0.0f);
+    static s16 s_wall = 0;
+    static f32 s_max = 0.0f;
+    if (b->m3724 == s_edge && b->m352C == s_wall) return s_max;
+    s_edge = b->m3724;
+    s_wall = b->m352C;
+    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();  // (TP's checks are Link's own: polygons he passes ignored)
+    const f32 nx = cM_ssin(b->m352C), nz = cM_scos(b->m352C);  // the wall's normal (toward him)
+    // TP's ground code at the edge: its ground check 1.5 in from it, from the hang height down (d_a_alink.cpp:8857)
+    ::dBgS_LinkGndChk gc;
+    cXyz g(b->m3724.x - 1.5f * nx, b->current.pos.y + 250.01f, b->m3724.z - 1.5f * nz);
+    gc.SetPos(&g);
+    ::dComIfG_Bgsp().GroundCross(&gc);
+    s_max = ::daAlinkHIO_wallHang_c0::m.small_jump_height;
+    if (::dComIfG_Bgsp().GetGroundCode(gc) != 6) {
+        cXyz st(b->m3724.x + 10.0f * nx, b->m3724.y + 30.01f, b->m3724.z + 10.0f * nz);
+        cXyz en(b->m3724.x - 36.5f * nx, st.y, b->m3724.z - 36.5f * nz);
+        ::dBgS_LinkLinChk lc;
+        lc.Set(&st, &en, tp);
+        if (::dComIfG_Bgsp().LineCross(&lc)) s_max = 0.0f;  // no room on top: TP takes no step
     }
-    return ::daAlinkHIO_wallHang_c0::m.small_jump_height;
+    return s_max;
 }
 
 void zm_vjump_init(daPy_lk_c* b) {
