@@ -78,6 +78,7 @@ bool s_hsStart = false;      // he got on this frame (zm_horse_start)
 cXyz s_hsStartPos;           // TP's procHorseRideInit place and facing (put back after the mirror)
 csXyz s_hsStartAngle;
 f32 s_hsStartY = 0.0f;
+f32 s_hsStartFeetY = 0.0f;   // (his feet when he got on)
 f32 s_hsMountDrop = 0.0f;   // (getting on: TP Link's hip height over his feet less his)
 f32 g_zmHsMountRise[2] = {11.0f, 16.0f};  // HORSEMOUNTRISE=from,to: TP's rise onto her (procHorseRide: frames 11..16)
 bool s_hsTilted = false;     // drawn tilted with her last frame
@@ -368,6 +369,7 @@ BOOL zm_horse_start(daPy_lk_c* b, fopAc_ac_c* horse) {
     s_hsStartPos = a->current.pos;
     s_hsStartAngle = a->shape_angle;
     s_hsStartY = a->current.pos.y;
+    s_hsStartFeetY = b->current.pos.y;
     // (TP's place is TP Link's hips from here on - its first step put them ~100 over his feet. His hips stand
     // lower: on TP's they lifted him off the ground before TP Link's hop - the critic's "mount ahead of TP".
     // The difference is let go over TP's rise onto her: zm_puppet_horse_place)
@@ -489,7 +491,12 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     if (onHer) *yaw = s16(*yaw + s16(g_zmHsYaw * 182.044f));
     s_hsYaw = *yaw;
     const int tj = g_zmHsJnt[0];
-    if (!s_hsHipOk || tj < 0 || tj >= int(tp->mpLinkModel->getModelData()->getJointNum())) return;
+    if (!s_hsHipOk || tj < 0 || tj >= int(tp->mpLinkModel->getModelData()->getJointNum())) {
+        // (the mount's first puppet frame, his hips not measured yet: on his feet, not at TP's place - TP Link's hips -
+        // one frame of him at saddle height before dropping back, critic)
+        if (tp->mProcID == ::daAlink_c::PROC_HORSE_RIDE) pos->y = s_hsStartFeetY + (pos->y - s_hsStartY);
+        return;
+    }
     MtxP hip = tp->mpLinkModel->getAnmMtx(u16(tj));
     csXyz ang(0, *yaw, 0);
     if (onHer && tp->checkHorseRide()) {
