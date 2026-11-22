@@ -19,6 +19,7 @@ f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY);  // (ww_horse_story.inc: his sea
 bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc);  // (ww_horse_story.inc: no sword yet in TP's comeback)
 f32 zm_hstory_rodeo_lift();  // (ww_horse_story.inc: his rodeo cling lifted onto her back)
 cXyz zm_hstory_boar_seat(::daAlink_c* a);  // (ww_horse_story.inc: his seat on a boar)
+f32 zm_hstory_boar_mount_morf(::daAlink_c* a, f32 morf);  // (ww_horse_story.inc: the boar mount's blend into the seat)
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
 //   HORSEPOSE=wwAnmHex,frame   his pose riding (frame < 0: played at its own pace)
@@ -1171,7 +1172,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             zm_horse_upper(b, 0);
             zm_horse_pose(b, puppetAnm, side(seq[0]), -1.0f, seq[2] > 0 ? tpFrame / f32(seq[2]) : 1.0f);
         } else if (seq[1] == 0xFF) {
-            zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a), -1.0f, seq == g_zmHsMount ? g_zmHsMountMorf : 4.0f);
+            zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a), -1.0f, seq == g_zmHsMount ? zm_hstory_boar_mount_morf(a, g_zmHsMountMorf) : 4.0f);
             zm_horse_upper(b, g_zmHsUpper[0], std::max(0.0f, f32(g_zmHsUpper[1]) + (s_hsPlay - (g_zmHsPlay[0] - g_zmHsPlay[1])) * g_zmHsArms));
         } else {
             zm_horse_upper(b, 0);
