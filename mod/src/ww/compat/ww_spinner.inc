@@ -26,6 +26,19 @@ daSpinner_c* zm_spinner_actor() {
 
 bool zm_spinner_riding(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc_ZM_SPINNER_e; }
 
+// Start of TP Link's every frame (hooks.cpp), whoever runs him: TP's ride status and its keep must agree. TP's code that
+// moves Link with his ride assumes the spinner is there when the status says so (setPlayerPosAndAngle,
+// d_a_alink.cpp:9290: rideActor->current.pos = ...) - Stallord's opening demo placed him the frame after the spinner had
+// deleted itself while TP's event ran him (WW's leave never ran) and crashed on the empty keep. TP Link's own spinner
+// procs ride off when it goes (procSpinnerWait); with WW Link that is zm_spinner_leave, here for every frame.
+void zm_spinner_ride_guard(::daAlink_c* a) {
+    if (a == NULL || a->mRideStatus != ::daAlink_c::RIDETYPE_SPINNER || a->mRideAcKeep.getActor() != NULL) return;
+    a->mRideStatus = 0;
+    a->mRideAcKeep.clearData();
+    if (a->mProcID == ::daAlink_c::PROC_SPINNER_WAIT || a->mProcID == ::daAlink_c::PROC_SPINNER_READY) a->mProcID = ::daAlink_c::PROC_WAIT;
+    ::zm::dev("spinner: gone while TP's ride status said spinner - ride status cleared (TP ride-off)");
+}
+
 // checkNewItemChange (port rule): TP's Spinner on the pressed button. -1 = not the Spinner.
 int zm_spinner_button(daPy_lk_c* b, u8 btn) {
     if (::dComIfGp_getSelectItem(btn) != ::dItemNo_SPINNER_e) return -1;

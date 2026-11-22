@@ -37,6 +37,7 @@ namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away o
 namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)
 namespace ww { void zm_sand_trace(daAlink_c* a); }  // dev ZM_DEV_SANDTRACE (ww_sand.inc)
 namespace ww { bool zm_bosshang_tp_runs(daAlink_c* link); }  // TP's boss body hang from his Clawshot (ww_hookactor.inc)
+namespace ww { void zm_spinner_ride_guard(daAlink_c* a); }  // TP's spinner ride status vs its keep (ww_spinner.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -370,6 +371,7 @@ void dev_scan_hookshot_surfaces() {
 
 void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
+    ww::zm_spinner_ride_guard(link);  // (a spinner gone with TP's ride status still set crashed setPlayerPosAndAngle)
     {  // dev: whole frames that took long (anything between two of Link's executes)
         static auto s_last = std::chrono::steady_clock::now();
         const auto now = std::chrono::steady_clock::now();
