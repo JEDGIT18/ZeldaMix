@@ -26,6 +26,7 @@
 #include "d/actor/d_a_e_oc.h"
 #include "d/actor/d_a_e_rd.h"
 #include "d/actor/d_a_e_sf.h"
+#include "SSystem/SComponent/c_counter.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_meter2_info.h"
 #include "d/d_msg_class.h"
@@ -160,15 +161,46 @@ void darknut(const fopAc_ac_c* a, ParryWindow& w) {
 }
 
 ParryWindow s_win;
-fpc_ProcID s_spent = fpcM_ERROR_PROCESS_ID_e;  // its attack's hit landed (tp_parry_spend)
+// Attacks whose hit landed on him (tp_parry_spend), one per enemy (critic r2: with one slot, a second attacker's hit
+// gave the first one its chance back): that attack offers none until its window closes, another attack starts (its
+// row changes), its animation goes back, or the frames its window had left are over (an enemy nobody asked about
+// meanwhile). Oldest overwritten when full.
+struct Spent {
+    fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
+    const char* what = nullptr;
+    f32 now = 0.0f;
+    u32 stamp = 0;
+    u32 until = 0;  // g_Counter frame its window is over by
+};
+Spent s_spent[8];
+u32 s_spentStamp = 0;
+Spent* spent_of(fpc_ProcID id) {
+    for (Spent& sp : s_spent) {
+        if (sp.id == id) return &sp;
+    }
+    return nullptr;
+}
 }  // namespace
 
 void tp_parry_spend(const fopAc_ac_c* a) {
-    if (a == nullptr || s_spent == fopAcM_GetID(const_cast<fopAc_ac_c*>(a))) return;
+    if (a == nullptr) return;
+    const fpc_ProcID id = fopAcM_GetID(const_cast<fopAc_ac_c*>(a));
+    if (spent_of(id) != nullptr) return;
     const ParryWindow& w = tp_parry_window(a);
     if (w.type == 0) return;
-    s_spent = fopAcM_GetID(const_cast<fopAc_ac_c*>(a));
-    ::zm::dev("parry: {} ({}) hit him at frame {:.1f}: no chance for the rest of that attack", w.what, int(s_spent), w.now);
+    Spent* slot = &s_spent[0];
+    for (Spent& sp : s_spent) {
+        if (sp.id == fpcM_ERROR_PROCESS_ID_e) {
+            slot = &sp;
+            break;
+        }
+        if (sp.stamp < slot->stamp) slot = &sp;
+    }
+    *slot = Spent{id, w.what, w.now, ++s_spentStamp, u32(g_Counter.mCounter0) + u32(w.end - w.now) + 5};
+    int n = 0;
+    for (const Spent& sp : s_spent) n += sp.id != fpcM_ERROR_PROCESS_ID_e;
+    ::zm::dev("parry: {} ({}) hit him at frame {:.1f}: no chance for the rest of that attack ({} enem{} spent)", w.what, int(id),
+              w.now, n, n == 1 ? "y" : "ies");
 }
 
 const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
@@ -186,9 +218,13 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
     // (past its end: none - WW's enemies publish type 0 outside their attacks)
     if (s_win.type != 0 && s_win.now >= s_win.end) s_win = ParryWindow{};
     // its hit has landed: none until this attack's window closes (critic r1: "Parry" flashed after the hit)
-    if (s_spent != fpcM_ERROR_PROCESS_ID_e && s_spent == fopAcM_GetID(const_cast<fopAc_ac_c*>(a))) {
-        if (s_win.type == 0) s_spent = fpcM_ERROR_PROCESS_ID_e;
-        else s_win = ParryWindow{};
+    if (Spent* sp = spent_of(fopAcM_GetID(const_cast<fopAc_ac_c*>(a)))) {
+        if (s_win.type == 0 || s_win.what != sp->what || s_win.now < sp->now - 0.5f || s32(u32(g_Counter.mCounter0) - sp->until) > 0) {
+            *sp = Spent{};  // (that attack is over)
+        } else {
+            sp->now = s_win.now;
+            s_win = ParryWindow{};
+        }
     }
     return s_win;
 }
@@ -313,7 +349,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
             ::zm::dev("parry: TP A label {:#04x} msg {} = \"{}\"", i, kActionMsg[i], buf);
         }
     }
-    // ZM_DEV_PARRYFOE=oc|rd|dn|mf|sf|tn[:param hex]: one TP enemy 450 ahead, 3 s in (traced each attack)
+    // ZM_DEV_PARRYFOE=oc|rd|dn|mf|sf|tn[:param hex][,2]: one TP enemy 450 ahead, 3 s in (traced each attack); ,2: two
     static const char* s_foeDev = std::getenv("ZM_DEV_PARRYFOE");
     if (s_foeDev == nullptr) return;
     if (s_frame == 90) {
@@ -329,6 +365,12 @@ void tp_parry_lab(const fopAc_ac_c* link) {
             s_foe = ::fopAcM_create(f.name, param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
             ::zm::dev("parry lab: spawned {} (profile {:#x} param {:#x}) proc {} at ({:.0f},{:.0f},{:.0f})", key, int(f.name),
                       param, int(s_foe), pos.x, pos.y, pos.z);
+            // ",2" after it: a second one beside it (two attackers: tp_parry_spend per enemy)
+            if (std::strstr(s_foeDev, ",2") != nullptr) {
+                cXyz pos2(pos.x + 220.0f * cM_scos(yaw), pos.y, pos.z - 220.0f * cM_ssin(yaw));
+                const fpc_ProcID id2 = ::fopAcM_create(f.name, param, &pos2, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+                ::zm::dev("parry lab: spawned a second {} proc {} at ({:.0f},{:.0f},{:.0f})", key, int(id2), pos2.x, pos2.y, pos2.z);
+            }
         }
     }
     // its windows and the prompt, on every change (also when he is not locked on / out of reach: the "no chance" proof)
