@@ -324,8 +324,8 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 // TP's stick on the hang (d_a_alink_hook.inc hookshotRoofTurn, user: as TP): left/right turns him
 // (1024 x stick^2 a frame), forward winds him up toward the hook (5 x stick), back lets the chain out
 // (13 x stick) down to the Clawshot's length (daAlinkHIO_hookshot_c0: mMaxLength 2000,
-// mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lands when his feet reach the floor
-// (checkLandHookshotHang). While he is let down, the hookshot's tip stays at the hook with its chain
+// mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lets go when his feet reach the floor
+// (checkLandHookshotHang, every frame: ww_hookactor.inc zm_hook_roof_leave_check). While he is let down, the hookshot's tip stays at the hook with its chain
 // to his hand (zm_roof_chain_hold); letting go there reels it back in, as WW's hookshot returns.
 constexpr f32 kRoofHandDrop = 40.0f;  // his hands below the hook point (the hookshot in his hands)
 constexpr f32 kRoofTurn = 1024.0f;
@@ -473,18 +473,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
             } else if (dir == DIR_BACKWARD && s_roofLower < kRoofMaxLength - s_drop) {  // let down: the chain paying out
                 s_roofLower = std::min(kRoofMaxLength - s_drop, s_roofLower + kRoofDescend * mStickDistance * (checkEquipHeavyBoots() ? 1.5f : 1.0f));  // (TP: x1.5 heavy)
                 seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
-                // his feet on the floor: he lands (TP: checkLandHookshotHang)
-                ::dBgS_ObjGndChk gc;
-                cXyz at(current.pos.x, current.pos.y + 50.0f, current.pos.z);
-                gc.SetPos(&at);
-                const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
-                const f32 nextY = s_roofHook.y - s_drop - s_roofLower - s_roofHand.y;
-                if (groundY > -1e9f && nextY <= groundY) {
-                    current.pos.y = groundY;
-                    s_swTarget = current.pos;
-                    ::zm::dev("hookshot hang: ceiling let down to the floor ({:.0f})", groundY);
-                    return zm_roof_let_go(this, hs);
-                }
+                // (his feet on the floor: he lands - TP checkLandHookshotHang, every frame: zm_hook_roof_leave_check)
             }
         }
         if (!s_hangAim && zm_hook_roof_boots(this)) {  // TP: the Iron Boots on / off while hanging (checkLandHookshotHang)
