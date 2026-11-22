@@ -452,11 +452,13 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     b->mpYamuModel->calc();
     b->setItemModel();
     ww::zm_wood_frame(b);  // TP's Wooden Sword in his hand / on his back (ww_wood.inc)
+    ww::zm_tpshield_frame(b, true);  // TP's wooden shields: placed (ww_tpshield.inc)
     (void)a;
     return true;
 }
 
 void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's Wooden Sword (ww_wood.inc)
+void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's wooden shields (ww_tpshield.inc)
 
 // TP's statusWindowDraw: WW Link's models in the preview (as hooks.cpp draws him, TP's preview light)
 bool link_preview_draw(daAlink_c* a) {
@@ -465,6 +467,7 @@ bool link_preview_draw(daAlink_c* a) {
     bool update[24], effect[24];
     int n = ww_body_draw_list(extra, update, effect, 24);
     ww_wood_draw_list(extra, update, effect, &n);  // TP's Wooden Sword instead of the Hero's (ww_wood.inc)
+    ww_tpshield_draw_list(extra, update, effect, &n);  // TP's wooden shields instead of the Hero's (ww_tpshield.inc)
     g_hdLink.set_light_type(12);
     g_hdLink.draw_model(a, g_body->mpCLModel, false, true);
     for (int i = 0; i < n; i++) g_hdLink.draw_model(a, extra[i], update[i], !effect[i]);

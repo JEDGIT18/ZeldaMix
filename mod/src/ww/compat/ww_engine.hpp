@@ -814,3 +814,4 @@ void zm_parry_track(daPy_lk_c* b);                          // ww_parry.inc: the
 void zm_parry_cut_aim(daPy_lk_c* b);                        // ww_parry.inc: the cut faces it (port rules)
 void zm_parry_roll_face(daPy_lk_c* b);                      // ww_parry.inc: the roll faces it (port rule)
 #include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
+#include "ww/compat/ww_tpshield.hpp"  // TP's wooden shields (ww_tpshield.inc)

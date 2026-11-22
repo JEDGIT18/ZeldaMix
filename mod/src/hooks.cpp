@@ -64,6 +64,9 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect, i
 void ww_lab_setup(daAlink_c* alink);
 void ww_wood_lab(daAlink_c* link);                                             // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
 void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
+void ww_tpshield_lab(daAlink_c* link);                                          // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
+void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's wooden shields (ww_tpshield.inc)
+bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on);                  // a burning wooden shield darkened (ww_tpshield.inc)
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
@@ -634,6 +637,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     int result = 1;
     J3DModel* model = ww_body_model();
     ww_wood_lab(link);  // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
+    ww_tpshield_lab(link);  // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
     ww::zm_horse_trace("draw");  // dev HORSEDBG=2 (ww_horse.inc)
     // dev: lighting checks (TP actors' colours while WW Link is drawn)
     static const int s_envDev = std::getenv("ZM_DEV_ENVDRAW") ? std::atoi(std::getenv("ZM_DEV_ENVDRAW")) : 0;
@@ -657,6 +661,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 24)
                                   : ww_body_draw_list(extra, update, effect, 24);  // first: it sets which hand shapes cl shows
         if (!ww_body_hidden()) ww_wood_draw_list(extra, update, effect, &n);  // TP's Wooden Sword: TP's al_SWB toon-shaded (ww_wood.inc)
+        if (!ww_body_hidden()) ww_tpshield_draw_list(extra, update, effect, &n);  // TP's wooden shields (ww_tpshield.inc)
         // TP's transformation colours him as TP Link (ww_wolf.inc): black on the way to the wolf, white back
         WolfTint wolfTint(link, g_wwPuppet, model);
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
@@ -666,7 +671,11 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         } else if (const char* sleeves = ww_body_first_person_material()) {
             g_hdLink.draw_model(link, model, false, true, sleeves);  // first-person bow: his sleeves only (HD)
         }
-        for (int i = 0; i < n; i++) g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
+        for (int i = 0; i < n; i++) {
+            const bool tint = ww_tpshield_tint(link, extra[i], true);  // a burning wooden shield darkened (TP)
+            g_hdLink.draw_model(link, extra[i], update[i], !effect[i] && s_envDev != 2);
+            if (tint) ww_tpshield_tint(link, extra[i], false);
+        }
         ww_lantern_draw(link);
         ww_body_draw_shadow(link, extra, effect, n, !ww_body_hidden() || ww_body_first_person_material() != nullptr);  // TP's real-time shadow
         if (g_wwPuppet) ww::zm_horse_draw();  // (on Epona: his hookshot's chain, ww_horse.inc)

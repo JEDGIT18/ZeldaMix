@@ -1250,6 +1250,16 @@ RULES = [
      "wooden sword: sheathe sound"),
     (r"seStartOnlyReverb\(JA_SE_LK_SW_PULLOUT_S\);", "seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
      "wooden sword: draw sound"),
+    # ---- TP wooden shields (SHIELD 2026-11-22, decision D10; ww_tpshield.inc): TP's Ordon / Wooden Shield model
+    # toon-lit where WW puts his Hero's Shield, TP's burn rule, TP's wood guard sound ----
+    # placed after his item models (and his Wooden Sword); then TP's burn countdown, flames, stuck arrows
+    (r"(    zm_wood_frame\(this\); // \[zeldamix\] TP's Wooden Sword: its place and its tip\r?\n)(?!    zm_tpshield_frame)",
+     r"\1    zm_tpshield_frame(this, false); // [zeldamix] TP's wooden shields: placed, TP's burn rule\n",
+     "tp wooden shields: place, burn rule"),
+    # a guarded blow with a wooden shield: TP's setGuardSe (wood, no rebound) instead of WW's metal clang
+    (r"(u8 hitSe = ::zm::ww_hit_se_from_tp\(mCyl\.GetTgHitObjSe\(\)\); // \[zeldamix\] TP hit sound type\r?\n(\s+))if \(hitSe == dCcG_SE_UNK6\) \{",
+     r"\1if (zm_tpshield_guard(this)) { // [zeldamix] TP: a wooden shield's guard sound\n\2} else if (hitSe == dCcG_SE_UNK6) {",
+     "tp wooden shields: guard sound"),
     # His room check (stay room) in TP's events: TP's own execute runs Link there and does TP's room check
     # (daAlink_c::setRoomInfo), which TP skips while a twilight gate pulls Link in (PROC_TW_GATE: the pull
     # crosses into the gate's next room, and the event's NEXT cut reads the stay room's scene list - with
