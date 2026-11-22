@@ -7,7 +7,7 @@
 //   AIM=off
 //   POS=x,y,z[,yawDeg]      put him there (once per change of the line; TP Link too)
 //   FACE=@prof,n            turn him to face that actor (once per change); FACE=x,y,z a point
-//   STEER=x,y,z[,near] | STEER=@prof,n[,near[,front]] (front -1: its body) | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
+//   STEER=x,y,z[,near] | STEER=@prof,n[,near[,front]] (front -1: its body, front <= -2: away from it to that distance) | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
 //                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
 //   BOOTS=1|0               Iron Boots on / off (his boots button pressed until they are)
 //   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
@@ -437,6 +437,26 @@ void ww_lab_boss(::daAlink_c* alink) {
             ::fopAc_ac_c* a = find_actor(g_cmd.steerProf, g_cmd.steerN, b->current.pos);
             ok = a != nullptr;
             if (ok) t = g_cmd.steerFront < 0.0f ? a->current.pos : a->eyePos;  // (eye: its attention point, a boss's weak spot)
+            if (ok && g_cmd.steerFront <= -2.0f) {  // front <= -2: away from it, to that distance on the line from it to him
+                const cXyz& c = a->current.pos;
+                cXyz dir(b->current.pos.x - c.x, 0.0f, b->current.pos.z - c.z);
+                if (dir.abs() < 100.0f) dir.set(b->current.pos.x, 0.0f, b->current.pos.z);  // right under it: away from the room's middle
+                if (dir.abs() < 100.0f) dir.set(1.0f, 0.0f, 0.0f);
+                const f32 l = std::max(1.0f, dir.abs());
+                t.set(c.x + dir.x / l * -g_cmd.steerFront, b->current.pos.y, c.z + dir.z / l * -g_cmd.steerFront);
+                // not into the room's wall (a round arena round the origin, ZM_DEV_FLEER, default 1000): round it instead
+                static const f32 s_r = [] { const char* v = std::getenv("ZM_DEV_FLEER"); return v ? f32(std::atof(v)) : 1000.0f; }();
+                if (std::sqrt(t.x * t.x + t.z * t.z) > s_r) {
+                    const f32 px = b->current.pos.x, pz = b->current.pos.z;
+                    const f32 pl = std::max(1.0f, std::sqrt(px * px + pz * pz));
+                    f32 tx = -pz / pl, tz = px / pl;  // tangent at him
+                    if (tx * dir.x + tz * dir.z < 0.0f) { tx = -tx; tz = -tz; }
+                    t.x = px + tx * -g_cmd.steerFront * 0.8f;
+                    t.z = pz + tz * -g_cmd.steerFront * 0.8f;
+                    const f32 tl = std::sqrt(t.x * t.x + t.z * t.z);
+                    if (tl > s_r * 0.85f) { t.x *= s_r * 0.85f / tl; t.z *= s_r * 0.85f / tl; }
+                }
+            }
             if (ok && g_cmd.steerFront > 0.0f && !s_frontDone) {  // round its body to the eye's side first
                 cXyz dir(t.x - a->current.pos.x, 0.0f, t.z - a->current.pos.z);
                 const f32 l = dir.abs();
