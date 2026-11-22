@@ -28,6 +28,7 @@ fpc_ProcID s_haDrop = fpcM_ERROR_PROCESS_ID_e;    // the one that let go of his 
 cXyz s_haLocal;                                   // the hook point in the actor's frame
 s16 s_haYaw = 0;                                  // the actor's yaw last frame (TP mProcVar0.field_0x3008)
 int s_haTrace = 0;
+bool s_bossHang = false;  // TP's boss body hang runs (from his Clawshot flight)
 }  // namespace
 
 // The hook point: actor position + its shape angle (Z, X, Y) applied to the local offset (TP multVec)
@@ -356,7 +357,11 @@ bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b) {
 // After his frame (ww_body.inc; puppet = TP ran Link): TP lets go of the actor when the flight or hang
 // ends (d_a_alink.cpp:15084-15094, cancelHookshotCarry / mCargoCarryAcKeep)
 void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
-    {  // dev: the Peahats' animation (TP: ANM_HANG_START 11 / HANG_WAIT 12 / HANG_END 10 while he hangs on it)
+    if (puppet) {  // lab (ZM_DEV_BOSSHANG): the boss's shake / throw timer, once a frame while TP runs the boss hang
+        if (::daAlink_c* a = ::daAlink_getAlinkActorClass(); a != nullptr && s_bossHang) zm_hook_actor_boss_lab_tick(a);
+    }
+    static const bool s_anmTrace = std::getenv("ZM_DEV_PEAHAT") != nullptr || std::getenv("ZM_DEV_HOOKTRACE") != nullptr;
+    if (s_anmTrace) {  // dev (lab / trace switches): the Peahats' animation (TP: ANM_HANG_START 11 / HANG_WAIT 12 / HANG_END 10 while he hangs on it)
         static int s_anm[4] = {-1, -1, -1, -1};
         static fpc_ProcID s_ids[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
         const fpc_ProcID cur[2] = {s_haFly, s_haHang};
@@ -612,7 +617,6 @@ void zm_hook_actor_lab(::daAlink_c* link) {
 // wind-up then the cut, clinging / shaken (WAIT_B) = his crouch with a small shake; Morpheel spitting him out
 // (PROC_OCTAIEAL_SPIT): WW's knocked-back pose.
 namespace {
-bool s_bossHang = false;  // TP's boss body hang runs (from his Clawshot flight)
 int s_bhKey = -1;
 }  // namespace
 
@@ -640,10 +644,7 @@ void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
 // hooks.cpp tp_handoff_reason: TP runs Link while the boss hang (and Morpheel's spit) lasts
 bool zm_bosshang_tp_runs(::daAlink_c* link) {
     if (!s_bossHang || link == nullptr) return false;
-    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) {
-        zm_hook_actor_boss_lab_tick(link);  // (lab)
-        return true;
-    }
+    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) return true;
     s_bossHang = false;
     if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) b->shape_angle.z = 0;  // (ridden tilted)
     ::zm::dev("boss hang: over - TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f} / {:.1f}", int(link->mProcID), link->current.pos.x,
