@@ -56,6 +56,7 @@ struct TpShieldTune {
     f32 hand[6] = {15.8f, -7.7f, -9.2f, 0.0f, 0.0f, 0.0f};
     f32 back[6] = {15.8f, -7.7f, -9.2f, 0.0f, 0.0f, 0.0f};
     f32 scale = 0.8f;
+    f32 gain = 2.0f;  // lit mid-tone gain (D71, tpshield_gain)
     bool both = false;
     int burn = -1;
 };
@@ -66,9 +67,11 @@ struct TpShield {
     J3DModelData* data[2] = {};
     J3DModel* model[2] = {};
     bool missing[2] = {};
+    f32 gain[2] = {0.0f, 0.0f};  // toon gain applied to each (tpshield_gain)
     int cur = -1;         // the TP shield placed this frame (0 Ordon, 1 Wooden), -1 none
     bool inHand = false;  // ... in his hand (TP: its collision on; burning goes on)
     Mtx mtx;
+    bool preFire = false;    // zm_tpshield_pre started the fire this frame (trace)
     bool arrowReset = false;  // TP's STICK_ARROW_RESET set by us last frame (TP clears it in its execute)
 };
 TpShield s_shd;
@@ -97,6 +100,8 @@ void tpshield_tune_read() {
             backSet = true;
         } else if (std::sscanf(line, "SCALE %f", &v[0]) == 1) {
             t.scale = v[0];
+        } else if (std::sscanf(line, "GAIN %f", &v[0]) == 1) {
+            t.gain = v[0];
         } else if (int i = 0; std::sscanf(line, "BOTH %d", &i) == 1) {
             t.both = i != 0;
         } else if (std::sscanf(line, "BURN %d", &i) == 1) {
@@ -107,13 +112,13 @@ void tpshield_tune_read() {
     if (!backSet) std::memcpy(t.back, t.hand, sizeof(t.hand));
     static int s_lastBurn = -1;
     const bool changed = std::memcmp(t.hand, s_shdTune.hand, sizeof(t.hand)) != 0 || std::memcmp(t.back, s_shdTune.back, sizeof(t.back)) != 0 ||
-                         t.scale != s_shdTune.scale || t.both != s_shdTune.both;
+                         t.scale != s_shdTune.scale || t.gain != s_shdTune.gain || t.both != s_shdTune.both;
     const int burn = t.burn;
     s_shdTune = t;
     if (changed) {
-        ::zm::dev("shield tune: hand {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} back {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} scale {:.3f} both {}",
+        ::zm::dev("shield tune: hand {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} back {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} scale {:.3f} gain {:.2f} both {}",
                   t.hand[0], t.hand[1], t.hand[2], t.hand[3], t.hand[4], t.hand[5], t.back[0], t.back[1], t.back[2], t.back[3], t.back[4],
-                  t.back[5], t.scale, int(t.both));
+                  t.back[5], t.scale, t.gain, int(t.both));
     }
     if (burn != s_lastBurn) {
         s_lastBurn = burn;
@@ -155,6 +160,43 @@ void tpshield_dump(J3DModelData* d, const char* what) {
     }
 }
 
+// D71: TP's shield textures are dark wood; toon-lit (albedo x band x TP's light x 4) the shield came out near black-brown
+// against TP's tan in the same light. The knob is the material's toon band, per material, nothing global: the band's lit
+// level is read from the free TEV colour register C1 instead of ONE (stage 0: lerp(K1 shadow, C1 lit, ramp)), stage 2
+// (albedo x tone + C0) outputs x2, and C1 / K1 carry gain / 2 - so lit and shadow tones both scale by the gain, the toon
+// banding and TP's colours stay, the GX clamp caps highlights. (C0 - TP's TevColor flashes - comes out x2 too: the burn
+// darkening halves its value to stay TP's.) Gain 2.0 from TP Link's vs WW Link's shield face median luma (gain 1): ranch
+// daylight 80 vs 46, Faron Woods path (dim) 133 vs 56 (at 1.7: 95) - 2.0 puts both within ~15 % (TP's forest light reaches its
+// shield through TP's light 1, which his toon materials leave out of channel 0: the darker the scene, the more TP leads).
+void tpshield_gain(J3DModelData* d, f32 gain) {
+    const f32 h = gain * 0.5f;
+    auto c8 = [](f32 v) { return u8(v < 0.0f ? 0.0f : v > 255.0f ? 255.0f : v); };
+    for (u16 i = 0; i < d->getMaterialNum(); i++) {
+        J3DMaterial* m = d->getMaterialNodePointer(i);
+        J3DTevBlock* tev = m->getTevBlock();
+        if (tev->getTevStageNum() != 4 || tev->getTexNo(1) == 0xFFFF) continue;  // (HD's toon recipe only: zm_toon_material simple)
+        J3DTevStage s0 = *tev->getTevStage(0);
+        s0.setTevColorAB(0xE /* KONST: K1 shadow */, 0x4 /* C1: lit */);
+        tev->setTevStage(0, s0);
+        J3DTevStage s2 = *tev->getTevStage(2);
+        s2.setTevColorOp(0, 0, 1 /* x2 */, 1, 0);
+        tev->setTevStage(2, s2);
+        const s16 lit = s16(255.0f * h + 0.5f);
+        J3DGXColorS10 c1;
+        c1.r = c1.g = c1.b = lit;
+        c1.a = 255;
+        tev->setTevColor(1, c1);
+        J3DGXColor k1;
+        k1.r = c8(140.0f * h); k1.g = c8(140.0f * h); k1.b = c8(150.0f * h); k1.a = 255;  // (HD's shadow band 140,140,150)
+        tev->setTevKColor(1, k1);
+        if (m->getSharedDisplayListObj() != nullptr) {
+            m->mSharedDLObj = nullptr;
+            m->newSingleSharedDisplayList(m->countDLSize());
+            m->makeSharedDisplayList();
+        }
+    }
+}
+
 // TP's shield model data (read fresh from its archive on the disc, as the Wooden Sword's: TP Link's loaded copy is
 // TP's own and already turned into his models), shaded like his HD models; once into his resource heap
 J3DModel* tpshield_model(daPy_lk_c* b, int k) {
@@ -182,6 +224,11 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
         if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "TP's");
         static const bool s_noToon = std::getenv("ZM_DEV_SHIELDNOTOON") != nullptr;  // dev: TP's own materials (look checks)
         const int n = s_noToon ? 0 : zm_toon_model_data(b, s_shd.data[k], heap);
+        if (n > 0) {
+            j3dSys.setTexture(s_shd.data[k]->getTexture());  // (its display lists load this model's textures)
+            tpshield_gain(s_shd.data[k], s_shdTune.gain);
+            s_shd.gain[k] = s_shdTune.gain;
+        }
         if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "toon");
         s_shd.model[k] = ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221222);  // his item models' diff flags
         ::zm::dev("shield: TP's {} ({} from {}, {} bytes), {} of {} materials toon-shaded", kind.name, kind.bmd, kind.arc, got, n,
@@ -287,7 +334,7 @@ void tpshield_lab_load(::daAlink_c* link) {
 void tpshield_lab_timed(::daAlink_c* link) {
     static const char* s_fire = std::getenv("ZM_DEV_SHIELDFIRE");
     static const char* s_swap = std::getenv("ZM_DEV_SHIELDSWAP");
-    if ((s_fire == nullptr && s_swap == nullptr) || link == nullptr) return;
+    if ((s_fire == nullptr && s_swap == nullptr && std::getenv("ZM_DEV_SHIELDARROW") == nullptr) || link == nullptr) return;
     static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
     static int s_frames = 0;
     if (s_owner != fopAcM_GetID(link)) {
@@ -313,6 +360,24 @@ void tpshield_lab_timed(::daAlink_c* link) {
             cXyz scale(1.0f, 2.0f, 1.0f);
             const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_FirePillar_e, 0xFFFFFFFFu, &pos, ::fopAcM_GetRoomNo(link), &ang, &scale, -1);
             ::zm::dev("lab: shield fire column (proc id {}) at ({:.0f}, {:.0f}, {:.0f}), {:.0f} in front", int(id), pos.x, pos.y, pos.z, dist);
+        }
+    }
+    // ZM_DEV_SHIELDARROW=secs: once L / R has been held that long, one of TP's enemy fire arrows (E_ARROW, param 1 =
+    // ARROW_TYPE_FIRE, as a Bulblin archer shoots: d_a_e_rd.cpp) 450 in front of Link, at his chest, flying at him
+    static const char* s_arrow = std::getenv("ZM_DEV_SHIELDARROW");
+    if (s_arrow != nullptr) {
+        static int s_held = 0;
+        static bool s_done = false;
+        s_held = (::mDoCPd_c::getHoldL(PAD_1) || ::mDoCPd_c::getHoldR(PAD_1)) ? s_held + 1 : 0;
+        if (!s_done && s_held == int(f32(std::atof(s_arrow)) * 30.0f)) {
+            s_done = true;
+            const bool ww = ::zm::g_body != nullptr && ::zm::ww_link_active();
+            const s16 yaw = ww ? ::zm::g_body->shape_angle.y : link->shape_angle.y;
+            const cXyz at = ww ? ::zm::g_body->current.pos : link->current.pos;
+            cXyz pos(at.x + 450.0f * cM_ssin(yaw), at.y + 35.0f, at.z + 450.0f * cM_scos(yaw));
+            csXyz ang(0, s16(yaw + 0x8000), 0);
+            const fpc_ProcID id = ::fopAcM_create(fpcNm_E_ARROW_e, 1u, &pos, ::fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+            ::zm::dev("lab: TP fire arrow (E_ARROW type fire, proc id {}) shot at Link from ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
         }
     }
     if (s_swap != nullptr) {
@@ -352,6 +417,7 @@ void zm_tpshield_pre(daPy_lk_c* b) {
               int(s_shd.inHand), int(a->checkMagicArmorNoDamage()));
     if (mtrl == ::dCcD_MTRL_FIRE && zm_tpshield_wood() && a->field_0x2fcb == 0 && s_shd.inHand && !a->checkMagicArmorNoDamage()) {
         a->field_0x2fcb = 120;
+        s_shd.preFire = true;
         a->seStartOnlyReverb(::Z2SE_AL_BURN_START);
         ::zm::dev("shield: caught fire (TP) - timer 120, Z2SE_AL_BURN_START | proc {} at ({:.0f},{:.0f},{:.0f})", int(b->mCurProc),
                   b->current.pos.x, b->current.pos.y, b->current.pos.z);
@@ -366,6 +432,11 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     s_shd.cur = -1;
     if (k >= 0 && b->checkShieldEquip() && b->mpEquippedShieldModel != nullptr && b->mpCLModel != nullptr) {
         if (J3DModel* m = tpshield_model(b, k)) {
+            if (s_shd.gain[k] > 0.0f && s_shd.gain[k] != s_shdTune.gain) {  // dev: GAIN tuning line changed
+                j3dSys.setTexture(s_shd.data[k]->getTexture());
+                tpshield_gain(s_shd.data[k], s_shdTune.gain);
+                s_shd.gain[k] = s_shdTune.gain;
+            }
             const MtxP base = b->mpEquippedShieldModel->getBaseTRMtx();
             const MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
             s_shd.inHand = std::memcmp(base, hand, sizeof(Mtx)) == 0;
@@ -396,6 +467,19 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     const bool wood = s_shd.cur >= 0;
     // TP Link's shield = his TP shield: TP's arrows stuck in it and its flames follow it
     if (wood && a->mShieldModel != nullptr) a->mShieldModel->setBaseTRMtx(s_shd.mtx);
+    {  // trace: arrows stuck in it (TP setArrowShieldActor) and a timer TP's own code started (a fire arrow)
+        static u8 s_lastTimer = 0;
+        static int s_lastArrows = 0;
+        int arrows = 0;
+        for (int i = 0; i < 16; i++) arrows += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
+        if (arrows != s_lastArrows) ::zm::dev("shield: {} arrows stuck in it (TP's list)", arrows);
+        if (s_lastTimer == 0 && a->field_0x2fcb != 0 && !s_shd.preFire) {
+            ::zm::dev("shield: caught fire by TP's own code (timer {}: a fire arrow stuck in it, setArrowShieldActor)", int(a->field_0x2fcb));
+        }
+        s_lastArrows = arrows;
+        s_lastTimer = a->field_0x2fcb;
+        s_shd.preFire = false;
+    }
     // TP's execute: the burn countdown (wood, in his hand, above water)
     if (a->field_0x2fcb != 0) {
         if (wood && s_shd.inHand && b->mWaterY < s_shd.mtx[1][3]) {
@@ -471,7 +555,7 @@ bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on) {
     }
     if (ww::s_shd.cur < 0 || m != ww::s_shd.model[ww::s_shd.cur] || link->field_0x2fcb == 0) return false;
     s_keep = link->tevStr.TevColor;
-    const s16 v = s16(-((120 - int(link->field_0x2fcb)) * 32) / 120);
+    const s16 v = s16(-((120 - int(link->field_0x2fcb)) * 16) / 120);  // (TP: -32; C0 comes out x2, tpshield_gain)
     link->tevStr.TevColor.r = link->tevStr.TevColor.g = link->tevStr.TevColor.b = v;
     return true;
 }
