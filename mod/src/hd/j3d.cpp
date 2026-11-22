@@ -182,10 +182,32 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
         return d;
     };
 
+    // The eyes (EyeMask) are lit as his face skin (describe): HD's eye normals don't follow the face (Wind Waker draws
+    // the eyes unlit; they lit the eyes twice as much as the skin around them), so each eye vertex takes the normal
+    // of the nearest face-skin vertex under it
+    std::vector<std::array<float, 3>> facePos, faceNrm;
+    for (const auto& s : shapes) {
+        const Material& m = model.materials.at(materialOf.at(s.material));
+        if (m.name == "face") {  // (his face skin: a Toon material)
+            facePos.insert(facePos.end(), s.positions.begin(), s.positions.end());
+            faceNrm.insert(faceNrm.end(), s.normals.begin(), s.normals.end());
+        }
+    }
+    auto face_normal_at = [&](const std::array<float, 3>& p, const std::array<float, 3>& own) {
+        float best = 1e30f;
+        std::array<float, 3> n = own;
+        for (size_t i = 0; i < facePos.size(); i++) {
+            const float dx = facePos[i][0] - p[0], dy = facePos[i][1] - p[1], dz = facePos[i][2] - p[2];
+            const float d = dx * dx + dy * dy + dz * dz;
+            if (d < best) best = d, n = faceNrm[i];
+        }
+        return n;
+    };
     for (const auto& s : shapes) {
         Shape out;
         out.name = s.name;
         out.material = materialOf.at(s.material);
+        const bool eye = model.materials.at(out.material).kind == MatKind::EyeMask;
         out.joint = int(s.bone);
         for (size_t i = 0; i < s.positions.size(); i++) {
             std::vector<std::pair<uint16_t, float>> env;
@@ -193,7 +215,8 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
                 if (s.joints[i][k] >= 0 && s.weights[i][k] > 0.0001f) env.push_back({uint16_t(s.joints[i][k]), s.weights[i][k]});
             }
             Vertex v;
-            v.nrm = s.normals[i];
+            const std::array<float, 3> nrm = eye ? face_normal_at(s.positions[i], s.normals[i]) : s.normals[i];
+            v.nrm = nrm;
             v.uv = s.uvs[i];
             for (int c = 0; c < 4; c++) v.clr[c] = uint8_t(std::clamp(s.colors[i][c], 0.f, 1.f) * 255.f + 0.5f);
             if (env.size() == 1) {
@@ -201,7 +224,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
                 const uint16_t j = env[0].first;
                 const Mtx34 inv = mtx_inverse(bindWorld.at(j));
                 v.pos = mtx_apply(inv, s.positions[i]);
-                v.nrm = mtx_apply_dir(inv, s.normals[i]);
+                v.nrm = mtx_apply_dir(inv, nrm);
                 v.draw = draw_for_joint(j);
             } else {
                 // Weighted: envelope matrices are sum(w * jointWorld * invBind), vertices stay in model space.
@@ -657,6 +680,11 @@ TevStage stage(std::array<uint8_t, 4> c, std::array<uint8_t, 4> a, uint8_t creg 
     return s;
 }
 
+// The eye whites' gain over his skin's tone (K3 / 255 x2 = 1.2): their ratio to his face skin as in Ordon's
+// daylight before (white 255 / cheek 175), measured at gain 1: Ordon 1.16, Faron cave 1.24. Higher keeps
+// daylight's whites purer (1.5: pure white there) but lets them glow more in the dark (cave 1.86 x the cheek).
+constexpr uint8_t kEyeGainK3 = 153;
+
 MatDesc describe(const Material& mat) {
     MatDesc d;
     d.mode = 1;
@@ -751,6 +779,27 @@ MatDesc describe(const Material& mat) {
             stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
         d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
+        // lit as his face skin (a Toon material) - unlit, the whites glowed in the dark against his shaded face: the
+        // skin's own tone (toon band lerp(K1, 1, ramp) x TP's lit colour x4, TP Link's attenuation, the face skin's
+        // normals: add_skinned_shapes) on white, x kEyeGain (K3 x2): eye / skin as in Ordon's daylight everywhere
+        d.chanNum = 2;
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        if (mat.ramp >= 0) {
+            d.texgens.push_back({10, 20, 60});  // coord2 = SRTG(COLOR1): the toon ramp, as the skin's
+            d.texNo.push_back(mat.ramp);
+            d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF},
+                        {2, 2, 0xFF},         // C1 = band = lerp(K1, 1, ramp)
+                        {0xFF, 0xFF, 4},      // C1 = band x lit x4
+                        {0xFF, 0xFF, 0xFF},   // eye x C1
+                        {0xFF, 0xFF, 0xFF}};  // x K3 x2
+            d.stages.push_back(stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 2, 0, 0));
+            d.stages.push_back(stage({CC_ZERO, CC_C1, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 2, 0, 2));
+            d.stages.push_back(stage({CC_ZERO, CC_CPREV, CC_C1, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 0));
+            d.stages.push_back(stage({CC_ZERO, CC_CPREV, CC_KONST, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 1));
+            d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0F, 0x00}};
+            d.k1 = {140, 140, 150, 255};  // the Toon shadow band
+            d.k3 = {kEyeGainK3, kEyeGainK3, kEyeGainK3, 255};
+        }
         d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.zCompLoc = 0;
         d.cull = 0;
