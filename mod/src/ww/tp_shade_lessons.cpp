@@ -49,6 +49,8 @@ DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int), KnSe
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);  // lab: ZM_DEV_SHADEBOT
 DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*), MsgItemIsOugi);
 
+namespace ww { int zm_drop_arrows_now(); }  // ww_actors.inc: his arrows and their effects, now
+
 namespace zm {
 bool link_tp_mode();
 bool leaf_gust_obj(const cCcD_GObjInf* o);  // ww/tp_dekuleaf.cpp
@@ -432,19 +434,8 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
         static bool s_evPrev = false;
         const bool evNow = dComIfGp_event_runCheck();
         if (ww_lessons() && evNow && !s_evPrev && pl != nullptr) {
-            struct Ctx { daAlink_c* link; int n; } c{pl, 0};
-            fopAcM_Search(
-                [](void* p, void* d) -> void* {
-                    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
-                    Ctx& c = *static_cast<Ctx*>(d);
-                    if (fopAcM_GetName(ac) == fpcNm_ARROW_e) {
-                        fopAcM_delete(ac);
-                        c.n++;
-                    }
-                    return nullptr;
-                },
-                &c);
-            if (c.n > 0) zm::dev("shade: his event began: {} arrow(s) removed", c.n);
+            const int n = ww::zm_drop_arrows_now();
+            if (n > 0) zm::dev("shade: his event began: {} WW arrow / arrow effect(s) removed", n);
         }
         s_evPrev = evNow;
         // (lab trace: in his events, every second: his facing vs the player's direction, the distance)
