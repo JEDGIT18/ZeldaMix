@@ -22,6 +22,7 @@ int s_hsRodeoAfter = 0;    // (frames since TP's rodeo ended: the riding pose bl
 f32 zm_hstory_rodeo_lift() { return s_hsRodeoW * f32(g_zmHsRodeo[5]); }
 int g_zmHsWhoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
+int g_zmHsKey[3] = {daPy_lk_c::ANM_BOOMCATCH, 0, -1};  // HORSEKEY=anm,from,to: his upper body in TP's key catch (PROC_HORSE_GET_KEY), over TP's frames
 int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 66, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
 f32 g_zmHsJumpLean = 18.0f;   // HORSEJUMPLEAN=deg: his forward lean over TP's horse jump
 f32 s_hsJumpLeanNow = 0.0f;   // (the lean on now, eased)
@@ -35,6 +36,10 @@ int g_zmHsDam[5] = {0x65, 0x62, 0x6E, 0x6F, 0x61};  // HORSEDAM=f,b,l,r,d: his f
 bool s_hsUpperFree = false;          // a WW upper-body move of his own on her: his arms not dropped to the reins
 int s_hsStoryKey = 0;
 
+int g_zmHsBoarMount[3] = {0, 17, 46};  // HORSEBOARMOUNT=anm,f0,f1: on a boar's mount (TP ANM_HORSE_RIDE_L/R, ~59 frames: TP Link
+                                       // clambers over its shell, legs hanging, till his hands take the reins at f46) WW anim anm
+                                       // spread over TP's frames f0..f1 (0: off - Epona's mount rule, the riding pose from f17)
+cXyz g_zmHsBoarSeat(0.0f, -25.0f, 0.0f);  // HORSEBOARSEAT=x,y,z: his hips on a boar from TP Link's (zm_hstory_boar_seat; -25: down in its shell saddle, pick C pending)
 int g_zmHsGo[2] = {0, 0};   // HORSEGO=n,x,y,z,deg: (lab) Epona with him on her put there, once per new n
 cXyz g_zmHsGoPos;
 f32 g_zmHsGoDeg = 0.0f;
@@ -42,6 +47,8 @@ f32 g_zmHsGoDeg = 0.0f;
 bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEGO=%d,%f,%f,%f,%f", &g_zmHsGo[0], &g_zmHsGoPos.x, &g_zmHsGoPos.y, &g_zmHsGoPos.z, &g_zmHsGoDeg) >= 5) return true;
     if (std::sscanf(line, "HORSEJUMPLEAN=%f", &g_zmHsJumpLean) == 1) return true;
+    if (std::sscanf(line, "HORSEBOARMOUNT=%x,%d,%d", (unsigned*)&g_zmHsBoarMount[0], &g_zmHsBoarMount[1], &g_zmHsBoarMount[2]) >= 1) return true;
+    if (std::sscanf(line, "HORSEBOARSEAT=%f,%f,%f", &g_zmHsBoarSeat.x, &g_zmHsBoarSeat.y, &g_zmHsBoarSeat.z) >= 1) return true;
     if (std::sscanf(line, "HORSELANDUP=%f", &g_zmHsLandUp) == 1) return true;
     if (std::sscanf(line, "HORSERODEO=%x,%d,%d,%d,%d,%d", (unsigned*)&g_zmHsRodeo[0], &g_zmHsRodeo[1], &g_zmHsRodeo[2], &g_zmHsRodeo[3], &g_zmHsRodeo[4], &g_zmHsRodeo[5]) >= 1) return true;
     if (std::sscanf(line, "HORSELOOKDOWN=%f,%f", &g_zmHsLookDown[0], &g_zmHsLookDown[1]) >= 1) return true;
@@ -49,6 +56,7 @@ bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x", (unsigned*)&g_zmHsDam[0], (unsigned*)&g_zmHsDam[1], (unsigned*)&g_zmHsDam[2],
                     (unsigned*)&g_zmHsDam[3], (unsigned*)&g_zmHsDam[4]) >= 1) return true;
+    if (std::sscanf(line, "HORSEKEY=%x,%d,%d", (unsigned*)&g_zmHsKey[0], &g_zmHsKey[1], &g_zmHsKey[2]) >= 1) return true;
     if (std::sscanf(line, "HORSERAISE=%x,%d,%d", (unsigned*)&g_zmHsRaise[0], &g_zmHsRaise[1], &g_zmHsRaise[2]) >= 1) return true;
     return false;
 }
@@ -95,17 +103,20 @@ f32 zm_hstory_tp_upper_frac(::daAlink_c* a) {
 //   (left) arm swung up on her bucks - the buck of TP's own sway (mProcVar4.field_0x3010: sin(2pi(t - 0.7)) of TP's
 //   animation frame). Eased in at the start and back to the riding pose when she calms (morf HORSERODEO's blend).
 void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
-    // (TP's PROC_BOAR_RUN 0x53 - a boar bolting under him after a hit: the same TAME_WAIT animations as Epona's rodeo, TP
-    // Link holding on - the same cling; its sway from TP's boar sway (mProcVar4, the boar's run cycle) and its buck timing)
+    // (TP's PROC_BOAR_RUN 0x53 - the boar's dash: A on it (BUTTON_STATUS_DASH -> changeBoarRunRide: e_wb S_DAMAGE then
+    // PL_RIDE2), or a small hit; TP Link holds on with the same TAME_WAIT animations as Epona's rodeo - the same cling, its
+    // buck timing from TP's boar sway (mProcVar4, the boar's run cycle))
     const bool boar = tpProc == ::daAlink_c::PROC_BOAR_RUN;
     const bool on = tpProc == ::daAlink_c::PROC_HORSE_RUN || boar;
     s_hsRodeoAfter = on ? 0 : std::min(s_hsRodeoAfter + 1, 999);
     cLib_addCalc2(&s_hsRodeoW, on ? 1.0f : 0.0f, 0.25f, 0.1f);
     f32 roll = 0.0f, arm = 0.0f;
     if (boar) {
-        // TP: mProcVar4 = sway * (1 + sin(2pi(rate - 0.2))) - 2000 (rate: the boar's run-cycle fraction), field_0x3088 the
-        // sway a quarter later - his roll follows the latter (+-), his arm the buck of the former
-        roll = std::clamp(f32(a->field_0x3088) / 3000.0f - 1.0f, -1.0f, 1.0f) * f32(g_zmHsRodeo[3]);
+        // TP: mProcVar4 = sway * (1 + sin(2pi(rate - 0.2))) - 2000 (rate: the boar's run-cycle fraction): his arm on its buck
+        // (no roll: TP's boar run tips TP Link's whole body only forward / back (mProcVar4 pitch about a point ahead of him,
+        // d_a_alink.cpp setMatrix) and his neck (field_0x3088, joint 16); its yaw / roll mProcVar5 stays 0 - EPONA2's roll from
+        // field_0x3088 (always >= 0) held him tipped 30 deg to one side the whole run)
+        roll = 0.0f;
         arm = std::clamp((f32(a->mProcVar4.field_0x3010) + 2000.0f) / 6000.0f - 0.5f, 0.0f, 0.5f) * 2.0f * f32(g_zmHsRodeo[4]);
     } else if (on) {
         // (her rodeo side (FLG0_RODEO_LEFT) tips him half way that way; TP's balance, which her side pulls, the rest)
@@ -165,6 +176,24 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
         return true;
     }
     s_on = false;
+    // TP's key catch on Epona (joust 2's end: e_wb demo 95 -> TP demo 59, PROC_HORSE_GET_KEY: ANM_KEY_CATCH, his left hand
+    // reaching up for the key's light from frame 5, closed on it at 12, let down from 34) -> a WW catch on his upper body
+    // over TP's frames (HORSEKEY; the pick is main's - candidates in _cache/orch/EPONA3)
+    static int s_keyN = 0;
+    static bool s_key = false;
+    if (tpProc == ::daAlink_c::PROC_HORSE_GET_KEY) {
+        if (!s_key) {
+            s_keyN++;
+            ::zm::dev("horse: TP key catch -> WW upper {:#x} frames {}..{}", g_zmHsKey[0], g_zmHsKey[1], g_zmHsKey[2]);
+        }
+        s_key = true;
+        const daPy_frameCtrl_c& fc = a->mUnderFrameCtrl[0];
+        const f32 len = f32(fc.getEnd() - fc.getStart());
+        zm_hstory_upper_frac(b, g_zmHsKey[0], len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f, g_zmHsKey[1], g_zmHsKey[2], 3000 + s_keyN);
+        s_hsUpperFree = true;
+        return true;
+    }
+    s_key = false;
     // TP's small hit on her (PROC_HORSE_DAMAGE: at_spl 8 hits, and every hit while Zelda rides with him): TP's upper-body
     // flinch DAMH F / B / L / R / D(no direction) by where the blow came from -> WW's DAMF / DAMB / DAML / DAMR / DAM
     // on his upper body over TP's frames (pick Q3 A)
@@ -298,6 +327,21 @@ bool zm_hstory_seat_proc(int p) {
     return p == ::daAlink_c::PROC_HORSE_JUMP || p == ::daAlink_c::PROC_HORSE_RUN || p == ::daAlink_c::PROC_HORSE_LAND || p == ::daAlink_c::PROC_HORSE_WAIT ||
            p == ::daAlink_c::PROC_HORSE_TURN || p == ::daAlink_c::PROC_HORSE_CUT || p == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY ||
            p == ::daAlink_c::PROC_HORSE_CUT_TURN || p == ::daAlink_c::PROC_HORSE_DAMAGE;
+}
+// On a boar (TP's checkBoarRide, seated: not getting on / off): his hips from TP Link's by HORSEBOARSEAT=x,y,z (in its
+// frame: x left, y up, z forward) - the boar's saddle is a raised shell TP Link sits down in, legs hanging outside it
+cXyz zm_hstory_boar_seat(::daAlink_c* a) {
+    if (a == NULL || !a->checkBoarRide() || a->mProcID == ::daAlink_c::PROC_HORSE_RIDE || a->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) return cXyz::Zero;
+    return g_zmHsBoarSeat;
+}
+// zm_puppet_horse, getting on: a boar's slower mount (HORSEBOARMOUNT). True: his pose set here.
+bool zm_hstory_boar_mount(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
+    if (g_zmHsBoarMount[0] == 0 || tpProc != ::daAlink_c::PROC_HORSE_RIDE || !a->checkBoarRide()) return false;
+    const f32 f = a->mUnderFrameCtrl[0].getFrame(), f0 = f32(g_zmHsBoarMount[1]), f1 = f32(g_zmHsBoarMount[2]);
+    if (f < f0 || f >= f1) return false;
+    zm_horse_upper(b, 0);
+    zm_horse_pose(b, puppetAnm, g_zmHsBoarMount[0], -1.0f, (f - f0) / std::max(1.0f, f1 - f0));
+    return true;
 }
 f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY) {
     if (!a->checkHorseRide() || !zm_hstory_seat_proc(a->mProcID)) {

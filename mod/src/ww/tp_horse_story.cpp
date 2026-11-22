@@ -15,6 +15,15 @@
 //                      over) - the fire, its HUD and Midna's hint stay; putting it out is still the boomerang's job.
 //   ZM_DEV_COACHGO=1   Telma's escort: the wagon waiting at a path point on a dungeon switch (TP: cleared by beating the
 //                      riders there) for 4 s gets that switch set - the fights skipped, the wagon's own path and end TP's.
+//   ZM_DEV_KBEND=s     the Bulblin camp (F_SP118 room 1): s seconds into King Bulblin's fight on foot (after TP's intro, where
+//                      his boar rides Link down and is left lying), TP's own defeat of him runs (e_rdb mAction 7 mode 0: what
+//                      his 4th down does) - TP's end events (demo 60-64) then get the boar up (ACT_WAIT: "Get on" from its
+//                      side) and King Bulblin waits for it to break the gate (demo 80 -> room 3, Link on the boar).
+//   ZM_DEV_KB2END=s    joust 2 (F_SP121 layer 3, King Bulblin on the Great Bridge of Hylia, e_rd ACTOR_SET_IKKI2): s seconds of
+//                      Link riding Epona there with no event on, King Bulblin gets TP's own end of it (e_rd: his 3rd arrow /
+//                      bomb hit -> ACTION_IKKI2_END mode 0) - TP's ikki2_end then orders the boar's demo 90: his fall off the
+//                      bridge, the key flying to Link and his catch on Epona (TP demo 59, PROC_HORSE_GET_KEY), the
+//                      item get, the escort's next part.
 //   pad script "t=T auto joust MSms" (devpad.cpp): a reactive pilot for King Bulblin's jousts - pulls Epona aside as his
 //                      boar comes (TP's Dodge), presses B as he passes beside her (TP's Cut). Only the pad: TP's rules decide.
 
@@ -23,6 +32,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <vector>
 
 #include "mod.hpp"
 
@@ -30,6 +40,8 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_cow.h"
 #include "d/actor/d_a_e_wb.h"
+#include "d/actor/d_a_e_rdb.h"
+#include "d/actor/d_a_e_rd.h"
 #include "d/actor/d_a_horse.h"
 #include "d/actor/d_a_npc_coach.h"
 #include "d/actor/d_a_b_gnd.h"
@@ -71,6 +83,30 @@ int find_king(void* p, void*) {
     fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
     if (fopAcM_GetName(ac) != fpcNm_E_WB_e || reinterpret_cast<e_wb_class*>(ac)->leader == 0) return 0;
     s_king = ac;
+    return 1;
+}
+}  // namespace
+
+namespace {
+fopAc_ac_c* s_kbFoot = nullptr;
+int find_kb_foot(void* p, void*) {
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
+    if (fopAcM_GetName(ac) != fpcNm_E_RDB_e) return 0;
+    s_kbFoot = ac;
+    return 1;
+}
+fopAc_ac_c* s_kb2 = nullptr;
+int find_kb2(void* p, void*) {
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
+    if (fopAcM_GetName(ac) != fpcNm_E_RD_e || reinterpret_cast<e_rd_class*>(ac)->actor_set != 3 /* ACTOR_SET_IKKI2 */) return 0;
+    s_kb2 = ac;
+    return 1;
+}
+fopAc_ac_c* s_boar = nullptr;
+int find_boar(void* p, void*) {
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
+    if (fopAcM_GetName(ac) != fpcNm_E_WB_e) return 0;
+    s_boar = ac;
     return 1;
 }
 }  // namespace
@@ -254,6 +290,59 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
             ::zm::dev("lab: event bits {} off, stage entered again", v);
         }
     }
+    // (lab ZM_DEV_KBEND=sec, F_SP118: King Bulblin's fight on foot - TP's own defeat (e_rdb: his 4th down -> mAction 7 mode 0,
+    // field_0xfcd 0, field_0x6c0 1000) after sec seconds of it; TP's end events, the boar getting up and the gate stay TP's)
+    static const int s_kbEnd = [] { const char* v = std::getenv("ZM_DEV_KBEND"); return v ? int(std::atof(v) * 30.0f) : -1; }();
+    const bool s_camp = std::strcmp(dComIfGp_getStartStageName(), "F_SP118") == 0;
+    if (static int s_kbT = 0; s_kbEnd >= 0 && s_camp && a != nullptr && !dComIfGp_event_runCheck()) {
+        s_kbFoot = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_kb_foot, nullptr);
+        e_rdb_class* kb = reinterpret_cast<e_rdb_class*>(s_kbFoot);
+        if (kb != nullptr && kb->mAction >= 1 && kb->mAction <= 6 && ++s_kbT == s_kbEnd) {
+            kb->mAction = 7;
+            kb->mMode = 0;
+            kb->field_0xfcd = 0;
+            kb->field_0x6c0 = 1000;
+            ::zm::dev("lab KBEND: King Bulblin defeated (TP e_rdb end, mAction 7)");
+        }
+    }
+    // (lab ZM_DEV_KB2END=sec, F_SP121: joust 2's end, TP's own - e_rd ACTION_IKKI2_END (46) mode 0, as his 3rd arrow / bomb hit
+    // sets it; TP's ikki2_end orders the key-catch demo from there)
+    static const int s_kb2End = [] { const char* v = std::getenv("ZM_DEV_KB2END"); return v ? int(std::atof(v) * 30.0f) : -1; }();
+    if (static int s_kb2T = 0; s_kb2End >= 0 && a != nullptr && a->checkHorseRide() && !dComIfGp_event_runCheck() &&
+                               std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+        s_kb2 = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_kb2, nullptr);
+        e_rd_class* rd = reinterpret_cast<e_rd_class*>(s_kb2);
+        if (rd != nullptr && rd->action == 45 /* ACTION_IKKI2_START */ && fopAcM_SearchByID(rd->boar_id) != nullptr && ++s_kb2T == s_kb2End) {
+            rd->action = 46;  // (ACTION_IKKI2_END)
+            rd->mode = 0;
+            ::zm::dev("lab KB2END: King Bulblin's joust 2 ended (TP e_rd ACTION_IKKI2_END)");
+        }
+    }
+    // (dev: TP Link's key catch on Epona (TP demo 59 -> PROC_HORSE_GET_KEY 0x51) and the item get after it)
+    if (static int s_gk = -1; a != nullptr && (a->mProcID == ::daAlink_c::PROC_HORSE_GET_KEY) != (s_gk == 1)) {
+        s_gk = a->mProcID == ::daAlink_c::PROC_HORSE_GET_KEY ? 1 : 0;
+        ::zm::dev("story: TP key catch on Epona {}", s_gk ? "starts (PROC_HORSE_GET_KEY)" : "over");
+    }
+    // (dev: the camp boar's action / ride mode / demo / lying flag as they change, and King Bulblin's action / mode)
+    if (s_camp && s_dbg && a != nullptr) {  // (ZM_DEV_HSTORYDBG=1)
+        s_boar = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_boar, nullptr);
+        s_kbFoot = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_kb_foot, nullptr);
+        static int s_l[7] = {-1, -1, -1, -1, -1, -1, -1};
+        e_wb_class* wb = reinterpret_cast<e_wb_class*>(s_boar);
+        e_rdb_class* kb = reinterpret_cast<e_rdb_class*>(s_kbFoot);
+        const int now[7] = {wb ? int(wb->action) : -1, wb ? int(wb->ride_mode) : -1, wb ? int(wb->demo_mode) : -1, wb ? int(wb->field_0x1720) : -1,
+                            wb ? int(wb->status_flag & 3) : -1, kb ? int(kb->mAction) : -1, kb ? int(kb->mMode) : -1};
+        if (std::memcmp(now, s_l, sizeof(now)) != 0) {
+            std::memcpy(s_l, now, sizeof(now));
+            ::zm::dev("story camp: boar action {:#x} ride_mode {} demo {} lying {} riders {} at ({:.0f}, {:.0f}, {:.0f}) | King Bulblin action {} mode {} | Link ({:.0f}, {:.0f}, {:.0f})",
+                      now[0], now[1], now[2], now[3], now[4], wb ? wb->enemy.current.pos.x : 0.0f, wb ? wb->enemy.current.pos.y : 0.0f,
+                      wb ? wb->enemy.current.pos.z : 0.0f, now[5], now[6], a->current.pos.x, a->current.pos.y, a->current.pos.z);
+        }
+    }
     // (lab ZM_DEV_BOARHIT=sec: riding a boar that long, the boar takes TP's startle hit (e_wb ACT_S_DAMAGE, as when it is
     // struck under him) - it bolts with him: TP's PROC_BOAR_RUN, Link holding on. Once.)
     if (static int s_boarT = 0; a != nullptr && a->checkBoarRide()) {
@@ -319,6 +408,12 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
+    if (std::strcmp(name, "talk") == 0) {  // ("auto talk": A only while an event / talk runs - no stick)
+        static int s_tk = 0;
+        hx = hy = 0.0f;
+        if (dComIfGp_event_runCheck() && (++s_tk % 20) == 0) hold |= PAD_BUTTON_A;
+        return true;
+    }
     if (a != nullptr && std::strcmp(name, "boar") == 0) {
         // ("auto boar": on foot run at the nearest boar and press A (Get on); on it hold the stick forward, A in events)
         static int s_b = 0;
@@ -326,21 +421,67 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         hx = 0.0f;
         hy = 0.0f;
         if (!a->checkBoarRide()) {
-            s_foe = nullptr;
-            cXyz c = a->current.pos;
-            ::fopAcIt_Executor((fopAcIt_ExecutorFunc)find_foe, &c);
+            s_boar = nullptr;
+            ::fopAcIt_Executor((fopAcIt_ExecutorFunc)find_boar, nullptr);
+            s_foe = s_boar;
             if (s_foe != nullptr && !dComIfGp_event_runCheck()) {
-                const cXyz d = s_foe->current.pos - a->current.pos;
+                // (to a spot 160 off its side - its left (TP boarLocalLeft x +200), or ZM_DEV_BOARSIDE=-1 its right: TP gives
+                // "Get on" only 0x3000..0x6000 off its facing, e_wb action())
+                static const f32 s_side = [] { const char* v = std::getenv("ZM_DEV_BOARSIDE"); return v ? f32(std::atof(v)) : 1.0f; }();
+                const s16 by = s_foe->shape_angle.y;
+                const cXyz spot = s_foe->current.pos + cXyz(cM_scos(by), 0.0f, -cM_ssin(by)) * (160.0f * s_side);
+                const cXyz toSpot = spot - a->current.pos;
+                const cXyz d = toSpot.absXZ() > 60.0f ? toSpot : s_foe->current.pos - a->current.pos;
                 const s16 ly = a->shape_angle.y;
                 const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly), l = d.x * cM_scos(ly) - d.z * cM_ssin(ly);
                 hx = std::clamp(-std::atan2(l, std::max(1.0f, f)) * 1.5f, -1.0f, 1.0f);
-                hy = d.absXZ() > 150.0f ? 1.0f : 0.3f;
-                if ((s_b % 30) == 0) ::zm::dev("auto boar: on foot, boar {:.0f} away, do status {:#x}", d.absXZ(), int(dComIfGp_getDoStatus()));
+                hy = d.absXZ() > 150.0f ? 1.0f : 0.6f;  // (0.3 left WW Link standing)
+                if ((s_b % 30) == 0) {
+                    const int off = std::abs(s16(cLib_targetAngleY(&s_foe->attention_info.position, &a->current.pos) - s_foe->shape_angle.y));
+                    ::zm::dev("auto boar: on foot, boar {:.0f} away, side {:#x} (TP Get on 0x3000..0x6000), its ETC flag {}, do status {:#x}",
+                              (s_foe->current.pos - a->current.pos).absXZ(), off, (s_foe->attention_info.flags & fopAc_AttnFlag_ETC_e) ? 1 : 0,
+                              int(dComIfGp_getDoStatus()));
+                }
             }
-            if ((s_b % 15) == 0) hold |= PAD_BUTTON_A;
+            // (A only on TP's "Get on" - else A rolls him into the boar; and in events)
+            if ((s_b % 15) == 0 && (dComIfGp_getDoStatus() == BUTTON_STATUS_GET_ON || dComIfGp_event_runCheck())) hold |= PAD_BUTTON_A;
         } else {
+            // (riding: lab ZM_DEV_BOARPATH=x,z;x,z;.. - steered at each point in turn (reached within 250), A (TP's dash) every
+            // 1.7 s while ZM_DEV_BOARDASH is set; past the last point, or with no path, straight on)
+            static std::vector<cXyz> s_path = [] {
+                std::vector<cXyz> v;
+                if (const char* e = std::getenv("ZM_DEV_BOARPATH")) {
+                    for (const char* q = e; q && *q;) {
+                        float x = 0.0f, z = 0.0f;
+                        if (std::sscanf(q, "%f,%f", &x, &z) == 2) v.emplace_back(x, 0.0f, z);
+                        q = std::strchr(q, ';');
+                        if (q) q++;
+                    }
+                }
+                return v;
+            }();
+            static size_t s_wp = 0;
+            static const bool s_dash = std::getenv("ZM_DEV_BOARDASH") != nullptr;
             hy = 1.0f;
-            if ((s_b % 30) == 0) ::zm::dev("auto boar: riding, TP proc {:#x}", int(a->mProcID));
+            if (s_wp < s_path.size()) {
+                const cXyz d = s_path[s_wp] - a->current.pos;
+                if (d.absXZ() < 400.0f) {
+                    ::zm::dev("auto boar: point {} reached at ({:.0f}, {:.0f})", s_wp, a->current.pos.x, a->current.pos.z);
+                    s_wp++;
+                } else {
+                    const s16 ly = a->shape_angle.y;
+                    const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly), l = d.x * cM_scos(ly) - d.z * cM_ssin(ly);
+                    hx = std::clamp(-std::atan2(l, std::max(1.0f, f)) * 1.5f, -1.0f, 1.0f);
+                }
+            }
+            // (A at a standstill is TP's Dismount: only once it runs)
+            // (and only from path point ZM_DEV_BOARDASH on (its value), lined up on the next point: a dash turns slowly)
+            static const int s_dashFrom = [] { const char* v = std::getenv("ZM_DEV_BOARDASH"); return v ? std::atoi(v) : 0; }();
+            if (s_dash && (s_b % 50) == 0 && int(s_wp) >= s_dashFrom && std::fabs(hx) < 0.25f && a->mRideAcKeep.getActor() != nullptr &&
+                a->mRideAcKeep.getActor()->speedF > 8.0f)
+                hold |= PAD_BUTTON_A;
+            if ((s_b % 30) == 0) ::zm::dev("auto boar: riding, TP proc {:#x} at ({:.0f}, {:.0f}) speed {:.1f}", int(a->mProcID), a->current.pos.x,
+                                           a->current.pos.z, a->mRideAcKeep.getActor() ? a->mRideAcKeep.getActor()->speedF : 0.0f);
             if (dComIfGp_event_runCheck() && (s_b % 20) == 0) hold |= PAD_BUTTON_A;
         }
         return true;
