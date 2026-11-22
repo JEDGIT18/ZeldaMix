@@ -386,6 +386,7 @@ struct Follow {
     cSAngle algU;  // the lock-on view's yaw last frame (its own speed)
 } s_fol;
 const fopAc_ac_c* s_lastTarget = nullptr;
+bool s_folOut = false;  // the follow is easing into TP's view (the lock ended)
 f32 s_shownYawStep = 0.0f;  // the shown view's last yaw step (the follow starts at that speed)
 f32 s_shownYawPrev = 0.0f;
 
@@ -501,6 +502,77 @@ bool followStep(const cXyz& c1, const cSGlobe& d1, f32 fovy1, const WwLockonPlay
 }
 }  // namespace
 
+// ---- keeping him in frame (CAMERA 2026-11-22, main D77) ----
+// The port runs WW's "player not in sight" framing (the hidden mode: yaw circling +-15, distance x0.75, centre +25)
+// whenever he leaves the screen (7bca79b: launched enemies dragged the view away from him). At the screen's edge it
+// snapped 100 units / 8 degrees every few frames (strafing far from the enemy, lab T3c), and a smoothed version rocked
+// (critic r2). Now:
+// - near the edge (head or feet past kEdgeOut of the real screen, the view on screen) a centre bias toward him builds
+//   at most kBiasStep units a frame, is held kBiasHold frames once he is back inside, then fades at kBiasFade a frame;
+//   the view only slides, it does not turn;
+// - the hidden mode runs only as the last resort: his attention point (WW's test point) fully off the view on screen,
+//   or a wall between, for more than kLastResortFrames frames; it ends when that point is back inside kLastResortIn;
+//   its changes are rate-limited as the follow's (yaw speed change <= 1.5 deg/frame each frame, <= 10; centre speed
+//   change <= 6 units/frame, <= 60; latitude speed change <= 0.5, <= 4; distance <= 6 a frame).
+// ZM_DEV_CAMOLD=1: the old behaviour.
+constexpr f32 kEdgeOut = 0.9f, kBiasStep = 4.0f, kBiasFade = 1.5f;
+constexpr int kBiasHold = 30, kLastResortFrames = 10;
+constexpr f32 kLastResortIn = 0.8f, kRecStep = 6.0f, kRecCenterVmax = 60.0f;
+namespace {
+cXyz s_bias;             // the centre bias toward him
+int s_biasHold = 0;      // frames it is still held
+int s_offN = 0;          // frames his attention point has been off the view on screen
+bool s_lastResort = false;  // the hidden mode runs
+bool s_recLim = false;   // its limiter is on (hidden, or catching up after it)
+int s_recCalm = 0;       // frames the limiter has not had to clamp
+f32 s_recVel = 0.0f, s_recVV = 0.0f;  // the view's yaw / latitude speed (degrees a frame)
+cXyz s_recCV;            // the centre's speed (from him)
+
+// p on the real screen (x scaled to the window's width; 9 = behind the eye)
+f32 screenOut(const cXyz& p, const cXyz& eye, const cXyz& center, f32 fovy) {
+    f32 x, y;
+    if (!viewNdc(p, eye, center, fovy, &x, &y)) return 9.0f;
+    return std::max(std::fabs(x * 1.33f / screenAspect()), std::fabs(y));
+}
+
+// The edge bias, one frame, on the view about to be shown (c, e): moved with it
+void edgeBias(const WwLockonPlayer& pl, f32 fovy, bool allowed, cXyz* c, cXyz* e) {
+    cXyz want(0.0f, 0.0f, 0.0f);
+    f32 step = kBiasFade;
+    if (allowed) {
+        const cXyz cc0 = *c + s_bias, ee0 = *e + s_bias;
+        const f32 worst = std::max(screenOut(pl.head, ee0, cc0, fovy), screenOut(pl.feet, ee0, cc0, fovy));
+        if (worst > kEdgeOut) {
+            const cXyz mid = (pl.head + pl.feet) * 0.5f;
+            cXyz cc = cc0;
+            for (int i = 0; i < 12; i++) {
+                const cXyz ee = cc + (*e - *c);
+                if (screenOut(pl.head, ee, cc, fovy) < 0.85f && screenOut(pl.feet, ee, cc, fovy) < 0.85f) break;
+                cc += (mid - cc) * 0.2f;
+            }
+            want = cc - *c;
+            step = kBiasStep;
+            s_biasHold = kBiasHold;
+        } else if (s_biasHold > 0) {
+            s_biasHold--;
+            want = s_bias;
+        }
+    }
+    const cXyz d = want - s_bias;
+    const f32 l = d.abs();
+    s_bias += l > step ? d * (step / l) : d;
+    *c += s_bias;
+    *e += s_bias;
+    cXyz cross;
+    if (s_bias.abs() > 0.5f && lineBG(*c, *e, &cross)) {  // (as the lock-on view: in front of walls)
+        cXyz back = *c - cross;
+        const f32 bl = back.abs();
+        if (bl > 1.0f) cross += back * (10.0f / bl);
+        *e = cross;
+    }
+}
+}  // namespace
+
 int ww_lockon_parry_mode() { return s_pmode; }  // (ZM_DEV_PARRYCAMTRACE, ww_parry.inc)
 
 // Lab ZM_DEV_CAMTRACE=1: every game frame he is locked on (WW Link or TP Link), the view as TP stores it for drawing
@@ -571,12 +643,12 @@ void ww_lockon_trace(const camera_class* c) {
     ndc(feet, &fx, &fy);
     ::zm::dev("camtrace: eye ({:.1f},{:.1f},{:.1f}) ctr ({:.1f},{:.1f},{:.1f}) yaw {:.2f} fovy {:.1f} pl ({:.1f},{:.1f},{:.1f}) tg ({:.1f},{:.1f},{:.1f}) "
               "ww {} hid {} side {} pm {} | baseY {:.1f} off R {:.1f} V {:.2f} U {:.2f} reach {:.1f} tgtV {:.2f} gnd {} cush {:.2f} "
-              "| hd {:.2f},{:.2f} ft {:.2f},{:.2f} lock {} lf {} L {} asp {:.2f} bo {} fo {}",
+              "| hd {:.2f},{:.2f} ft {:.2f},{:.2f} lock {} lf {} L {} asp {:.2f} bo {} fo {} bias {:.0f} lr {}",
               e.x, e.y, e.z, ce.x, ce.y, ce.z, yaw, c->view.fovy, pl ? pl->current.pos.x : 0.0f, pl ? pl->current.pos.y : 0.0f,
               pl ? pl->current.pos.z : 0.0f, tg ? tg->attention_info.position.x : 0.0f, tg ? tg->attention_info.position.y : 0.0f,
               tg ? tg->attention_info.position.z : 0.0f, int(ww), int(ww && s_dbg.hidden), ww ? s_dbg.side : -1, s_pmode,
               s_dbg.baseY, s_dbg.offR, s_dbg.offV, s_dbg.offU, s_dbg.reach, s_dbg.tgtV, int(s_dbg.ground), s_dbg.cushion, hx, hy,
-              fx, fy, int(lock), s_lockF, int(mDoCPd_c::getHoldL(PAD_1) != 0), aspect, s_blendOut, int(s_fol.on));
+              fx, fy, int(lock), s_lockF, int(mDoCPd_c::getHoldL(PAD_1) != 0), aspect, s_blendOut, int(s_fol.on), s_bias.abs(), int(s_lastResort));
 }
 
 // Called after TP's camera ran: true = the view was replaced with Wind Waker's lock-on view
@@ -584,20 +656,38 @@ bool ww_lockon_camera(dCamera_c* cam) {
     // s_lastEye / s_lastCenter / s_lastFovy: the view on screen last frame (this camera's or TP's)
     static int s_lastFrame = -10;
     const int now = int(g_Counter.mCounter0);
-    const bool lastFresh = s_lastFrame == now - 1;
+    // (a frame the camera did not run for - a hit stop, a stalled frame - keeps it: critic r2, a relock after a kill
+    // started from TP's swung view)
+    const int gap = now - s_lastFrame;
+    const bool lastFresh = gap >= 1 && gap <= 6;
     s_lastFrame = now;
     {  // the shown view's last yaw step (the follow starts at that speed: a re-press while easing into TP's view)
         const f32 y = f32(cM_atan2s(s_lastEye.x - s_lastCenter.x, s_lastEye.z - s_lastCenter.z)) * (180.0f / 32768.0f);
         f32 d = y - s_shownYawPrev;
         while (d > 180.0f) d -= 360.0f;
         while (d < -180.0f) d += 360.0f;
-        s_shownYawStep = lastFresh ? d : 0.0f;
+        s_shownYawStep = lastFresh ? d / f32(gap) : 0.0f;
         s_shownYawPrev = y;
     }
     WwLockonPlayer pl;
     dAttention_c* attn = dComIfGp_getAttention();
     if (!attn || !attn->Lockon() || !ww_lockon_player(&pl)) {
-        if (s_active) s_blendOut = kBlendOutFrames;
+        WwLockonPlayer me;
+        const bool hasMe = ww_lockon_player(&me);
+        if (s_active) {
+            s_blendOut = kBlendOutFrames;
+            // into TP's view with the follow (critic r2: the blend started from rest, then reached 19 deg/frame)
+            s_folOut = false;
+            if (hasMe && !kCamOld && s_pmode == PCAM_OFF && s_startVmax > 0.0f) {
+                followStart(s_lastCenter, cSGlobe(s_lastEye - s_lastCenter), s_lastFovy, me.attnPos, s_shownYawStep);
+                s_folOut = true;
+                s_blendOut = 0;
+            }
+            s_bias = cXyz(0.0f, 0.0f, 0.0f);
+            s_biasHold = 0;
+            s_lastResort = false;
+            s_offN = 0;
+        }
         if (s_active && s_pmode != PCAM_OFF) {  // the lock ended in or after a parry: into TP's view the same way
             if (s_pmode == PCAM_MOVE) {
                 s_ec = s_pcenter;
@@ -608,10 +698,22 @@ bool ww_lockon_camera(dCamera_c* cam) {
             s_pframes = 0;
         }
         s_active = false;
+        if (s_folOut) {
+            if (hasMe && s_fol.on) {
+                cXyz c, e;
+                cSGlobe d;
+                f32 f;
+                followStep(cam->mCenter, cSGlobe(cam->mEye - cam->mCenter), cam->mFovy, me, &c, &e, &d, &f);
+                cam->mEye = s_lastEye = e;
+                cam->mCenter = s_lastCenter = c;
+                cam->mFovy = s_lastFovy = f;
+                return true;
+            }
+            s_folOut = false;
+            s_fol.on = false;
+        }
         if (s_pmode == PCAM_EASE_TP) {
             s_blendOut = 0;
-            WwLockonPlayer me;
-            const bool hasMe = ww_lockon_player(&me);
             if (easeView(cam->mCenter, cSGlobe(cam->mEye - cam->mCenter), s_pframes++, hasMe ? &me : nullptr, s_lastFovy) ||
                 s_pframes > kParryEaseMax) {
                 s_pmode = PCAM_OFF;
@@ -644,6 +746,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
     }
     if (!s_active) {  // entering: from the view TP's camera has (WW: mode change keeps mViewCache)
         s_active = true;
+        s_folOut = false;
         // from the view on screen last frame (WW: a mode change keeps mViewCache): TP's, or (L pressed again while easing
         // into TP's) the eased one. Not TP's view of this frame: TP's camera reacts to L itself (with no target it cuts
         // behind him: 46 degrees in a frame, lab B0_tp) and the eased one's re-press popped TP's view in for a frame.
@@ -750,13 +853,27 @@ bool ww_lockon_camera(dCamera_c* cam) {
     // tww then keeps circling for 60 frames and for as long as the main stick rests (m388) - harmless
     // under GameCube's wall flags, but here it span round him without end (user). It circles only while
     // he is out of sight or behind a wall.
-    if (!pointInSight(playerPos, s_view.eye, s_view.center, s_view.fovy)) {
-        if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
-        hidden = true;
-    }
-    if (lineBG(s_view.center, playerPos) && lineBG(s_view.eye, s_view.center)) {
-        if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
-        hidden = true;
+    if (kCamOld) {
+        if (!pointInSight(playerPos, s_view.eye, s_view.center, s_view.fovy)) {
+            if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
+            hidden = true;
+        }
+        if (lineBG(s_view.center, playerPos) && lineBG(s_view.eye, s_view.center)) {
+            if (s_work.hidden == 0) s_work.hideSide = s_work.side == 1 ? 0 : 1;
+            hidden = true;
+        }
+    } else {  // (see s_lastResort): on the view on screen
+        const f32 out = screenOut(playerPos, s_lastEye, s_lastCenter, s_lastFovy);
+        const bool walled = lineBG(s_lastCenter, playerPos) && lineBG(s_lastEye, s_lastCenter);
+        s_offN = (out > 1.0f || walled) ? s_offN + 1 : 0;
+        if (!s_lastResort && s_offN > kLastResortFrames) {
+            s_lastResort = true;
+            s_work.hideSide = s_work.side == 1 ? 0 : 1;
+        } else if (s_lastResort && out < kLastResortIn && !walled) {
+            s_lastResort = false;
+        }
+        hidden = s_lastResort;
+        if (hidden) s_recLim = true;
     }
     s_work.hidden = hidden ? 1 : 0;
     s_dbg.frame = int(g_Counter.mCounter0);
@@ -781,6 +898,9 @@ bool ww_lockon_camera(dCamera_c* cam) {
         reach = toTarget.R() * std::fabs(rel.Cos() * -0.5f + 0.5f);
     }
 
+    const cXyz prevOffset = s_work.offset.Xyz();
+    const cSGlobe prevDir = s_view.dir;
+    bool clamped = false;
     const cSAngle tgtYaw = toTarget.U();
     s_work.w3 += (p3 - s_work.w3) * kCusCus;
     s_work.w4 += (p4 - s_work.w4) * kCusCus;
@@ -795,6 +915,21 @@ bool ww_lockon_camera(dCamera_c* cam) {
         offV = s_work.offset.V() + (toTarget.V() - s_work.offset.V()) * s_work.w3;
     }
     s_work.offset.Val(offR, offV, offU);
+    if (s_recLim) {  // (see s_lastResort) the centre's speed (from him) changes by at most kRecStep a frame
+        const cXyz want = s_work.offset.Xyz() - prevOffset;
+        cXyz dv = want - s_recCV;
+        const f32 dvl = dv.abs();
+        if (dvl > kRecStep) dv *= kRecStep / dvl;
+        s_recCV += dv;
+        const f32 vl = s_recCV.abs();
+        if (vl > kRecCenterVmax) s_recCV *= kRecCenterVmax / vl;
+        cXyz step = s_recCV;
+        if (step.abs() > want.abs() && (step.x * want.x + step.y * want.y + step.z * want.z) > 0.0f) step = want;  // (lands)
+        if ((step - want).abs() > 0.5f) clamped = true;
+        s_work.offset.Val(prevOffset + step);
+    } else {
+        s_recCV = s_work.offset.Xyz() - prevOffset;
+    }
     s_view.center = s_work.base + s_work.offset.Xyz();
     s_dbg.baseY = s_work.base.y;
     s_dbg.offR = s_work.offset.R();
@@ -870,6 +1005,33 @@ bool ww_lockon_camera(dCamera_c* cam) {
         if (!defaultRadius(&r)) radius = lastR + (r - lastR) * 0.05f;
     }
 
+    {  // (see s_lastResort) yaw / latitude / distance: tracked always, limited while s_recLim
+        const f32 want = (eyeU - prevDir.U()).Degree();
+        const f32 dv = (eyeV - prevDir.V()).Degree();
+        if (s_recLim) {
+            s_recVel += std::max(-1.5f, std::min(1.5f, want - s_recVel));
+            s_recVel = std::max(-10.0f, std::min(10.0f, s_recVel));
+            f32 step = s_recVel;
+            if (step * want > 0.0f && std::fabs(step) > std::fabs(want)) step = want;  // (lands; the speed carries on)
+            if (std::fabs(step - want) > 0.05f) clamped = true;
+            eyeU = prevDir.U() + cSAngle(step);
+            s_recVV += std::max(-0.5f, std::min(0.5f, dv - s_recVV));
+            s_recVV = std::max(-4.0f, std::min(4.0f, s_recVV));
+            f32 vstep = s_recVV;
+            if (vstep * dv > 0.0f && std::fabs(vstep) > std::fabs(dv)) vstep = dv;
+            if (std::fabs(vstep - dv) > 0.05f) clamped = true;
+            eyeV = prevDir.V() + cSAngle(vstep);
+            if (std::fabs(radius - prevDir.R()) > kRecStep) {
+                radius = prevDir.R() + std::copysign(kRecStep, radius - prevDir.R());
+                clamped = true;
+            }
+            s_recCalm = clamped || s_lastResort ? 0 : s_recCalm + 1;
+            if (s_recCalm >= 3) s_recLim = false;
+        } else {
+            s_recVel = want;
+            s_recVV = dv;
+        }
+    }
     s_view.dir.Val(radius, eyeV, eyeU);
     s_view.eye = s_view.center + s_view.dir.Xyz();
 
@@ -955,6 +1117,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
     } else {
         s_fol.on = false;
     }
+    if (!kCamOld) edgeBias(pl, shownF, s_pmode == PCAM_OFF && !s_user && !s_lastResort, &shownC, &shownE);
     cam->mCenter = s_lastCenter = shownC;
     cam->mEye = s_lastEye = shownE;
     cam->mFovy = s_lastFovy = shownF;
