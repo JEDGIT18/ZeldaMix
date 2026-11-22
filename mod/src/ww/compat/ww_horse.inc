@@ -15,6 +15,8 @@
 // TP's "Get on" by her and A (TP's procHorseRideInit on TP Link).
 
 bool zm_hstory_tune(const char* line);  // (ww_horse_story.inc: the story parts' lines)
+f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY);  // (ww_horse_story.inc: his seat in TP's jumps)
+f32 zm_hstory_tilt_pitch(::daAlink_c* a);       // (ww_horse_story.inc: her pitch on him in TP's landings)
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
 //   HORSEPOSE=wwAnmHex,frame   his pose riding (frame < 0: played at its own pace)
@@ -324,7 +326,7 @@ csXyz zm_horse_tilt(::daAlink_c* a) {
     if (g_zmHsTilt == 0 || fopAcM_GetName(h) != ::fpcNm_HORSE_e) return csXyz(h->shape_angle.x, h->shape_angle.y, h->shape_angle.z);
     csXyz r;
     mDoMtx_MtxToRot(h->getSaddleMtx(), &r);
-    return csXyz(r.x, r.y, s16(r.z - 0x4000));
+    return csXyz(s16(r.x * zm_hstory_tilt_pitch(a)), r.y, s16(r.z - 0x4000));
 }
 
 // Colin's "no riding" talk in Ordon (TP daAlink_searchKolin: orders his event)
@@ -510,7 +512,7 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
         return;
     }
     const cXyz off = zm_horse_to_world(m, cXyz(g_zmHsHip[0], g_zmHsHip[1], g_zmHsHip[2]) - s_hsHipLocal);
-    pos->set(hip[0][3] + off.x, hip[1][3] + off.y, hip[2][3] + off.z);
+    pos->set(hip[0][3] + off.x, zm_hstory_seat_y(tp, hip[1][3]) + off.y, hip[2][3] + off.z);
     // getting on: his hips TP Link's hip height lower until TP's rise onto her (TP's frames 11..16), then on them
     if (tp->mProcID == ::daAlink_c::PROC_HORSE_RIDE && tp->field_0x2fc0 != 2) {
         const f32 f = tp->mUnderFrameCtrl[0].getFrame();
@@ -1166,6 +1168,8 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (zm_hstory_pose(b, a, tpProc, puppetAnm)) return true;  // (his own whole-body moments: ww_horse_story.inc)
     zm_horse_pose(b, puppetAnm, g_zmHsPose[0], zm_horse_play_frame(a), -1.0f, zm_hstory_pose_morf(tpProc));
     b->onModeFlg(daPy_lk_c::ModeFlg_00000100);  // (his face: WW's own blinks and looks, as in his wait - the puppet proc has none)
+    zm_hstory_jump_frame(a, tpProc);  // (TP's jumps on her: his lean, his seat: ww_horse_story.inc)
+    zm_hstory_look(b, a, tpProc);  // (his head to TP's lock-on target / Ganondorf: ww_horse_story.inc)
     // his sword in his hand while TP Link's is out (TP: B draws it on her; the first swing draws it in
     // the swing itself, TP's equip item set after it started)
     const bool tpSword = a->mEquipItem == 0x103 || tpProc == ::daAlink_c::PROC_HORSE_CUT ||
@@ -1591,7 +1595,7 @@ bool s_hsJntOn[4] = {false, false, false, false};  // (set each frame by zm_hors
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};
 const int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e, CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
-f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean : g_zmHsHead; }
+f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow : g_zmHsHead; }
 template <int I>
 int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     if (s_hsJntPrev[I]) s_hsJntPrev[I](node, timing);

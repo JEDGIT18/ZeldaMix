@@ -193,6 +193,8 @@ bool zm_horse_fp_hold();                         // his first-person hide held w
 bool zm_horse_fp_hold_after();                   // (that hold, the bow view over: nothing of him drawn)
 bool zm_horse_shield_back(daPy_lk_c* b);         // on Epona his shield stays on his back (TP)
 bool zm_horse_no_collision(daPy_lk_c* b);        // setCollision (port rule): on TP's horse procs only TP Link's colliders
+f32 zm_tp_void_drop();                           // checkFallCode (port rule "tp void drop"): TP's void-out drop (ww_horse_story.inc)
+bool zm_hstory_leave_large(daPy_lk_c* b);       // zm_puppet_leave: knocked off Epona -> WW large damage at TP's knock (ww_horse_story.inc)
 // TP's Ball and Chain (ww_ironball.inc)
 bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
