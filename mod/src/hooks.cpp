@@ -30,7 +30,6 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);  // dev: ZM_DEV_KEYSTICK for TP actors
 
 namespace ww { void zm_csduel_lab(daAlink_c* a); }  // lab previews (ww_cs_duel.inc)
-namespace ww { bool zm_canoe_boarding(daAlink_c* a); }  // WW Link getting into TP's canoe (ww_canoe.inc)
 namespace ww { void zm_horse_lab(daAlink_c* a); void zm_horse_trace(const char* where); void zm_horse_draw(); bool zm_horse_pulled(daAlink_c* a); }  // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww { void zm_cs_autoa(); }  // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace ww { void zm_horse_arrows_frame(bool puppet); }  // magic arrows on Epona (ww_actors.inc)
@@ -227,8 +226,7 @@ bool tp_scripted(daAlink_c* link) {
 // and TP Link is drawn in it, from TP's get-in (procCanoeRideInit / procCanoeJumpRideInit: event, stage start) to
 // the end of TP's get-off (procCanoeGetOffInit leaves the canoe procs); WW Link is back when he stands free.
 bool tp_canoe(daAlink_c* link) {
-    return link->checkCanoeRide() || (link->mProcID >= daAlink_c::PROC_CANOE_RIDE && link->mProcID <= daAlink_c::PROC_CANOE_KANDELAAR_POUR) ||
-           ww::zm_canoe_boarding(link);  // (WW Link's "Get on": TP's hop into it, ww_canoe.inc)
+    return link->checkCanoeRide() || (link->mProcID >= daAlink_c::PROC_CANOE_RIDE && link->mProcID <= daAlink_c::PROC_CANOE_KANDELAAR_POUR);
 }
 
 // TP's Deku Baba catch (critic r1, main D59): the bite sets TP Link's FLG1_DK_CAUGHT (d_a_e_db.cpp:650 setDkCaught);

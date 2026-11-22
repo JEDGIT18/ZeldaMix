@@ -187,7 +187,6 @@ void zm_spinner_hold(daPy_lk_c* b);              // after his execute: on the sp
 void zm_spinner_concat(daPy_lk_c* b);            // setWorldMatrix: tilted with the spinner
 // TP's ice leaf snowboarding (ww_board.inc)
 bool zm_board_check(daPy_lk_c* b);               // by the leaf: "Get on", A gets on
-bool zm_canoe_check(daPy_lk_c* b);               // by a canoe (on foot / swimming): TP's "Get on" (ww_canoe.inc)
 void zm_board_concat(daPy_lk_c* b);              // setWorldMatrix: on the leaf as TP Link
 // TP's Epona (ww_horse.inc)
 bool zm_horse_check(daPy_lk_c* b);               // by her: "Get on", A gets on

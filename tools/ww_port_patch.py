@@ -813,12 +813,6 @@ RULES = [
     # TP's Epona (ww_horse.inc): "Get on" by her, A gets on (TP's horse procs ride her)
     (r"(            if \(zm_goroncatch_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_horse_check)",
      r"\1\2            if (zm_horse_check(this)) return true; // [zeldamix] TP's Epona: A gets on\2", "epona get on"),
-    # TP's canoe (ww_canoe.inc, main D56): "Get on" by a docked canoe on foot (TP setDoStatus: attention ETC on
-    # the canoe), and swimming beside one (TP swim: d_a_alink_swim.inc:325) - A hands to TP's get-on
-    (r"(            if \(zm_horse_check\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(zm_canoe_check)",
-     r"\1\2            if (zm_canoe_check(this)) return true; // [zeldamix] TP's canoe: A gets on\2", "canoe get on"),
-    (r"(BOOL daPy_lk_c::procSwim(?:Wait|Move)\(\) \{\r?\n)(?!    if \(zm_canoe_check)",
-     r"\1    if (zm_canoe_check(this)) return true; // [zeldamix] TP's canoe: swimming beside it, A gets on\n", "canoe get on swimming"),
     # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice checked before WW's
     # damage, TP's ice blows freeze him; TP's fire blows (dCcD_MTRL_FIRE) light WW's flames on him
     # TP's Epona (ww_horse.inc): while TP rides her he is drawn there; only TP Link's colliders take hits (his WW

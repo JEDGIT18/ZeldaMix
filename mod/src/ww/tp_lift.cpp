@@ -80,7 +80,7 @@ int tp_carry_type(fopAc_ac_c* actor) {
 // frames (or `frame`) after his start (after ZM_DEV_POS), for TP Link and WW Link alike (lab: TP vs WW). The first one stands `dist` (80)
 // ahead, A lifts it; the others in an arc further out. Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru,
 // dokuro, bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone / bigstone (Obj_Stone small /
-// big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying), dekubaba (a Deku Baba), kago (Uli's cradle), canoe (a free canoe).
+// big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying), dekubaba (a Deku Baba), kago (Uli's cradle).
 // lab (ZM_DEV_CARRY): the Snowpeak cannons' state (ball loaded, bomb started, event command) when it changes
 static void* dev_cannon_watch(void* a, void*) {
     if (fopAcM_GetName((fopAc_ac_c*)a) != fpcNm_Obj_Ytaihou_e) return nullptr;
@@ -209,7 +209,6 @@ void dev_carry_spawn(daAlink_c* link) {
         {"boko", fpcNm_E_OC_e, 0xFFFF00FF, 0},        // a Bokoblin that attacks (hit while carrying: boko@250)
         {"dekubaba", fpcNm_E_DB_e, 0xD4F1FFFF, 0},     // a Deku Baba (Forest Temple room 10's param): knock-back tests
         {"kago", fpcNm_OBJ_KAGO_e, 0x00000000, 0},     // Uli's cradle (type 0 = the liftable story one; argument 0)
-        {"canoe", fpcNm_CANOE_e, 0x00000000, 0},       // a free canoe (Hena's pond ACTR param): TP's "Get on" tests
         {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},    // a Lizalfos (guard-slip tests: large blows)
         {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},    // a Baba Serpent (catch tests, like the Deku Baba's)
     };
