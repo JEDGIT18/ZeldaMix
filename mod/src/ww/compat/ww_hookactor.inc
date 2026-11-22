@@ -512,6 +512,20 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
 
 void zm_hook_actor_lab(::daAlink_c* link) {
     zm_hook_actor_boss_lab(link);
+    if (static const bool s_hudTr = std::getenv("ZM_DEV_HOOKTRACE") != nullptr; s_hudTr) {  // dev: TP's HUD state
+        static int s_t = 0;
+        static u32 s_last = 0xFFFFFFFF;
+        const ::dMeter2_c* meter = ::g_meter2_info.getMeterClass();
+        if (meter != nullptr && meter->mpMeterDraw != nullptr) {
+            const f32 al = meter->mpMeterDraw->mpLifeParent->getAlphaRate();
+            const u32 key = meter->mStatus ^ (u32(al * 4.0f) << 28) ^ (u32(::dComIfGp_event_runCheck()) << 27);
+            if (key != s_last || (s_t++ % 60) == 0) {
+                s_last = key;
+                ::zm::dev("hud: meter status {:#x} event {} life alpha {:.2f} A {:#x} do {:#x}", meter->mStatus, int(::dComIfGp_event_runCheck()), al,
+                    int(::dComIfGp_getAStatus()), int(::dComIfGp_getDoStatus()));
+            }
+        }
+    }
     zm_hook_actor_drop_lab(link);
     static const char* s_on = std::getenv("ZM_DEV_PEAHAT");
     static fpc_ProcID s_ph[2] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
@@ -527,7 +541,9 @@ void zm_hook_actor_lab(::daAlink_c* link) {
         };
         static const P kP[2] = {{500.0f, 520.0f, 0}, {1100.0f, 650.0f, 0x1400}};
         if (*s_on == '3' || *s_on == '4') {  // a City pull switch alone, 600 ahead, 800 up (type 3 bura7B / type 4 bura7C)
-            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + (*s_on == '4' ? 1300.0f : 800.0f),
+            const char* upv = std::getenv("ZM_DEV_PHUP");  // (its height over him: default 800 / type 4 1300)
+            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(link->shape_angle.y),
+                link->current.pos.y + (upv ? f32(std::atof(upv)) : *s_on == '4' ? 1300.0f : 800.0f),
                 link->current.pos.z + 600.0f * cM_scos(link->shape_angle.y));
             csXyz ang(0, s16(link->shape_angle.y + 0x4000), 0);
             const u32 prm = *s_on == '3' ? 0x30000209u : 0x40000220u;
