@@ -231,6 +231,24 @@ bool tp_canoe(daAlink_c* link) {
            ww::zm_canoe_boarding(link);  // (WW Link's "Get on": TP's hop into it, ww_canoe.inc)
 }
 
+// TP's Deku Baba catch (critic r1, main D59): the bite sets TP Link's FLG1_DK_CAUGHT (d_a_e_db.cpp:650 setDkCaught);
+// TP's checkDamageAction turns it into PROC_DK_CAUGHT (held, tethered to the Baba, a heart lost at the Baba's
+// timer, shaken free by stick / buttons, procDkCaught d_a_alink_damage.inc:1840), then PROC_FRONT_ROLL_SUCCESS.
+// WW Link had no such state: he was knocked back and the flag never cleared (the Baba stayed latched in mode 5,
+// other Babas stopped biting). TP runs it from the flag to the end of the roll out; WW Link drawn as the puppet.
+bool tp_dk_caught(daAlink_c* link) {
+    static bool s_on = false;
+    // (the same TP family: E_HB and E_YD catch with setDkCaught too; E_DB's second bite and E_YH set FLG0_DK_CAUGHT2,
+    // which TP's checkDamageAction turns into a held wait until its anime ends - never cleared by WW either)
+    if (link->getDkCaught() || link->getDkCaught2() || link->mProcID == daAlink_c::PROC_DK_CAUGHT) {
+        s_on = true;
+        return true;
+    }
+    if (s_on && link->mProcID == daAlink_c::PROC_FRONT_ROLL_SUCCESS) return true;
+    s_on = false;
+    return false;
+}
+
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link_tp_mode()) return "TP Link";  // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
@@ -240,6 +258,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (link->mProcID == daAlink_c::PROC_METAMORPHOSE || link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) return "transform";
     if (tp_horse(link)) return "horse";
     if (tp_canoe(link)) return "canoe";  // TP Link in TP's canoe (not a WW puppet: WW has no canoe)
+    if (tp_dk_caught(link)) return "dkcaught";  // TP's Deku Baba catch: TP runs it, WW Link drawn
     if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";  // TP Link in TP's JStudio cutscenes
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
     if (tp_board(link)) return "board";
@@ -266,7 +285,7 @@ bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
     const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
     return wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
                                 std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0 ||
-                                std::strcmp(why, "bosshang") == 0)) ||
+                                std::strcmp(why, "bosshang") == 0 || std::strcmp(why, "dkcaught") == 0)) ||
            (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0));
 }
 

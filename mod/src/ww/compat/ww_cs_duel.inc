@@ -135,6 +135,10 @@ const ZmCsPose kCsDuelPoses[] = {
     // Fyrus' chain (d_a_e_fm.cpp, mode 0x43 -> procFmChainStrongPull, the yank): WW's pull walk, twice its
     // speed, in place
     {::daAlink_c::PROC_CHAIN_STRONG_PULL, -1, daPy_lk_c::ANM_WALKPULL, 2.0f, 0.0f, 0},
+    // TP's Deku Baba catch (hooks.cpp "dkcaught", main D59; pose candidate B pending main's pick): WW's struggle,
+    // then WW's forward roll for TP's roll out
+    {::daAlink_c::PROC_DK_CAUGHT, -1, daPy_lk_c::ANM_LINK_MOGAKI, 1.0f, 0.0f, 0},
+    {::daAlink_c::PROC_FRONT_ROLL_SUCCESS, -1, daPy_lk_c::ANM_ROLLF, 1.0f, 0.0f, 0},
 };
 
 bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc, int prm0, int& puppetAnm) {
