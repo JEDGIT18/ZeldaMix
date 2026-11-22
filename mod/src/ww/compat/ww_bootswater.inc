@@ -10,6 +10,12 @@
 namespace {
 bool s_zmWaterIn = false;   // walking under water with the boots (TP: FLG0_WATER_IN_MOVE)
 int s_zmOxygenWait = 90;    // TP field_0x2fbe: frames before the meter shows / hides
+// Sinking where TP Link sinks in his swim procs (steered: setSpeedAndAngleSwim), until he lands: boots put on while
+// swimming (procSwimUp / Wait), into deep water from the air (checkSwimAction: MODE_JUMP -> procSwimWaitInit), handed
+// back from TP's swim procs (Morpheel's spit-out -> procSwimWaitInit). Walking off an underwater ledge is TP's land
+// fall (FLG0_WATER_IN_MOVE, procFall): not steered.
+bool s_zmSinkSteer = false;
+u32 s_zmLastPre = 0;        // TP's frame counter at his last own frame (a gap: TP ran Link in between)
 
 // deep enough that he would swim (WW changeSwimProc: water this far above his feet)
 bool zm_deep_water(daPy_lk_c* b) {
@@ -69,7 +75,17 @@ BOOL zm_boots_no_swim(daPy_lk_c* b) {
     if (!s_zmWaterIn) {
         s_zmWaterIn = true;
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // not at the surface
-        ::zm::dev("boots: under water (water {:.0f} above his feet)", b->mWaterY - b->current.pos.y);
+        // into it from the air: TP's swim sink (checkSwimAction, MODE_JUMP: procSwimWaitInit, mMaxSpeed = getSwimFrontMaxSpeed,
+        // the speed x0.75 and no more than that); walking in on the ground stays his land walk (FLG0_WATER_IN_MOVE)
+        const bool air = !b->mAcch.ChkGroundHit() && b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR);
+        if (air) {
+            ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+            b->mNormalSpeed *= 0.75f;
+            if (a != NULL) b->mNormalSpeed = std::min(b->mNormalSpeed, a->mpHIO->mSwim.m.mUnderwaterFallMaxSpeed);
+            s_zmSinkSteer = true;
+        }
+        ::zm::dev("boots: under water (water {:.0f} above his feet){}", b->mWaterY - b->current.pos.y,
+                  air ? " - from the air: TP's swim sink (steered)" : "");
     }
     return TRUE;
 }
@@ -83,26 +99,52 @@ BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn) {
 
 // Before his execute: TP's water gravity and fall speed while he walks the bottom
 void zm_boots_water_pre(daPy_lk_c* b) {
-    if (!zm_boots_water(b)) return;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    b->gravity = a->mpHIO->mSwim.m.mBootsGravity;
-    b->maxFallSpeed = a->mpHIO->mSwim.m.mBootsMaxFallSpeed;
-    // Sinking in the boots TP Link still swims across: his swim procs keep setSpeedAndAngleSwim, the stick turns him
-    // and moves him up to mUnderwaterFallMaxSpeed (d_a_alink_swim.inc:32-34, 227-285). WW's sink is a plain fall
-    // (no steering): TP's steering on it. (Morpheel spits him out above its mouth: without it he sank straight back in.)
-    if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && !b->mAcch.ChkGroundHit()) {
-        const auto& sw = a->mpHIO->mSwim.m;
-        const f32 stick = std::min(1.0f, ::mDoCPd_c::getStickValue(PAD_1));
+    // handed back from TP's swim procs (TP ran Link the frames before: zm_puppet_leave made it a fall): TP's swim sink goes on
+    const u32 now = u32(::g_Counter.mTimer);
+    const bool back = s_zmLastPre != 0 && now - s_zmLastPre > 1;
+    s_zmLastPre = now;
+    if (a != NULL && back && zm_water_heavy(b) && zm_deep_water(b) && !b->mAcch.ChkGroundHit() &&
+        ((a->mProcID >= ::daAlink_c::PROC_SWIM_UP && a->mProcID <= ::daAlink_c::PROC_SWIM_DAMAGE) || a->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT)) {
+        s_zmWaterIn = true;
+        s_zmSinkSteer = true;
+        ::zm::dev("boots: back from TP's swim proc {:#x} - TP's swim sink (steered)", int(a->mProcID));
+    }
+    if (!zm_boots_water(b) || a == NULL) {
+        s_zmSinkSteer = false;
+        return;
+    }
+    const auto& sw = a->mpHIO->mSwim.m;
+    b->gravity = sw.mBootsGravity;
+    b->maxFallSpeed = sw.mBootsMaxFallSpeed;
+    // WW's move multiplies both while he is heavy (d_a_player_main.cpp posMove: gravity x2.25, max fall x1.5): TP's own
+    // numbers in the end (TP Link sinks at 20 a frame, not 30)
+    if (b->checkHeavyStateOn()) {
+        b->gravity /= 2.25f;
+        b->maxFallSpeed /= 1.5f;
+    }
+    if (b->mAcch.ChkGroundHit()) s_zmSinkSteer = false;
+    // TP's swim sink steered (setSpeedAndAngleSwim, heavy: d_a_alink_swim.inc:227-260): the stick turns him at TP's
+    // underwater rates and drives him up to mUnderwaterFallMaxSpeed (getSwimFrontMaxSpeed) by TP's setNormalSpeedF
+    // (max = stick^2 x max; above it he slows by the deceleration). WW's sink is a plain fall: this on it.
+    // (Morpheel spits him out above its mouth: unsteered he sank straight back in.)
+    if (s_zmSinkSteer && b->mCurProc == daPy_lk_c::daPyProc_FALL_e) {
+        const f32 stick = std::min(1.0f, b->mStickDistance);  // (WW's stick values, from last frame's setStickData)
+        f32 add = 0.0f;
         if (stick > 0.05f) {
-            camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
-            const s16 move = s16((cam ? ::dCam_getControledAngleY(cam) : 0) + ::mDoCPd_c::getStickAngle3D(PAD_1) - 0x8000);
             const s16 was = b->shape_angle.y;
-            cLib_addCalcAngleS(&b->shape_angle.y, move, sw.mUnderwaterTurnRate, sw.mUnderwaterMaxTurn, sw.mUnderwaterMinTurn);
+            cLib_addCalcAngleS(&b->shape_angle.y, b->m34E8, sw.mUnderwaterTurnRate, sw.mUnderwaterMaxTurn, sw.mUnderwaterMinTurn);
+            add = 3.0f * stick * cM_scos(s16(b->shape_angle.y - was));
             cLib_addCalcAngleS(&b->current.angle.y, b->shape_angle.y, 2, 0x2000, 0x1000);
-            const f32 maxSp = sw.mUnderwaterFallMaxSpeed * stick * stick;
-            b->mNormalSpeed = std::min(maxSp, b->mNormalSpeed + 3.0f * stick * cM_scos(s16(b->shape_angle.y - was)));
+        }
+        const f32 maxSp = sw.mUnderwaterFallMaxSpeed * stick * stick;
+        const f32 decel = sw.mForwardMaxSpeed < b->mNormalSpeed ? sw.mDashDeceleration : sw.mDeceleration;
+        if (maxSp < b->mNormalSpeed || maxSp == 0.0f) {
+            cLib_chaseF(&b->mNormalSpeed, maxSp, std::min(decel, b->mNormalSpeed - maxSp));
+        } else if (add != 0.0f) {
+            b->mNormalSpeed = std::min(maxSp, b->mNormalSpeed + add);
         } else {
-            b->mNormalSpeed = std::max(0.0f, b->mNormalSpeed - sw.mDeceleration);
+            cLib_chaseF(&b->mNormalSpeed, 0.0f, decel);
         }
     }
 }
@@ -127,8 +169,9 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
         dComIfGp_clearPlayerStatus0(0, daPyStts0_SWIM_e);
         s_zmWaterIn = true;
+        s_zmSinkSteer = true;
         b->procFall_init(1, 0.0f);
-        ::zm::dev("boots: swimming with the boots on - sinking");
+        ::zm::dev("boots: swimming with the boots on - sinking (steered)");
     } else if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !heavy) {
         for (u8 btn = 0; btn < 2; btn++) {
             if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e && (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
@@ -136,9 +179,10 @@ void zm_boots_water_frame(daPy_lk_c* b) {
                 b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
                 dComIfGp_clearPlayerStatus0(0, daPyStts0_SWIM_e);
                 s_zmWaterIn = true;
+                s_zmSinkSteer = true;
                 b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
                 b->procFall_init(1, 0.0f);
-                ::zm::dev("boots: on while swimming - sinking");
+                ::zm::dev("boots: on while swimming - sinking (steered)");
                 heavy = true;  // this frame too (was read as boots off: user could not dive again)
                 break;
             }
