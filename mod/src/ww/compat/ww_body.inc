@@ -1908,6 +1908,7 @@ bool ww_body_execute(daAlink_c* alink) {
         s_lastProc = g_body->mCurProc;
     }
     ww::zm_board_handoff(alink);  // his hop onto TP's ice leaf (ww_board.inc)
+    ww::zm_canoe_handoff(alink);  // TP's get-on into a canoe (ww_canoe.inc)
     ww::zm_horse_handoff(alink);  // TP's mount start kept (ww_horse.inc)
     const char* why = nullptr;
     if (ww_take_handoff_request(&why)) {

@@ -4157,6 +4157,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             if (zm_board_check(this)) return true; // [zeldamix] TP's ice leaf: A gets on
             if (zm_goroncatch_check(this)) return true; // [zeldamix] TP's Goron / goat catch
             if (zm_horse_check(this)) return true; // [zeldamix] TP's Epona: A gets on
+            if (zm_canoe_check(this)) return true; // [zeldamix] TP's canoe: A gets on
             if (spActionTrigger() && dComIfGp_getRStatus() == dActStts_GRAB_e) {
                 return procPushPullWait_init(1);
             }

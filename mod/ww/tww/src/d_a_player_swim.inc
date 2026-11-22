@@ -442,6 +442,7 @@ BOOL daPy_lk_c::procSwimWait_init(BOOL param_1) {
 
 /* 8013DCDC-8013DE8C       .text procSwimWait__9daPy_lk_cFv */
 BOOL daPy_lk_c::procSwimWait() {
+    if (zm_canoe_check(this)) return true; // [zeldamix] TP's canoe: swimming beside it, A gets on
     setSpeedAndAngleSwim();
     mProcVar2.m34D4 += (s16)((cM_rndF(0.3f) + 0.85f) * m_HIO->mSwim.m.field_0x2);
     m35C4 = cM_ssin(mProcVar2.m34D4) * m_HIO->mSwim.m.field_0x4C + m_HIO->mSwim.m.field_0x48;
@@ -524,6 +525,7 @@ BOOL daPy_lk_c::procSwimMove_init(BOOL param_1) {
 
 /* 8013DF60-8013E250       .text procSwimMove__9daPy_lk_cFv */
 BOOL daPy_lk_c::procSwimMove() {
+    if (zm_canoe_check(this)) return true; // [zeldamix] TP's canoe: swimming beside it, A gets on
     daPy_ANM anm;
 
     setSpeedAndAngleSwim();
