@@ -11705,7 +11705,7 @@ BOOL daPy_lk_c::execute() {
         dComIfGp_setRStatus(dActStts_BLANK_e);
     } else {
         if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {
-            dComIfGp_setDoStatus(dActStts_JUMP_e);
+            ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, 0); // [zeldamix] TP's label (Attack) for the jump attack
         }
 #if VERSION > VERSION_DEMO
         if (checkResetFlg0(daPyRFlg0_UNK10000000)) {

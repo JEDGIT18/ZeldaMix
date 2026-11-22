@@ -38,6 +38,11 @@ RULES = [
     # (procDamageInit; ww_knock.inc)
     (r"(mNormalSpeed =\s*\(m_HIO->m(?:Dam\.mDamage|Nockback|Guard)\.m\.field_0x[0-9A-Fa-f]+ \* (?:damage_vec->absXZ\(\)|dVar5)\) \+\s*m_HIO->m(?:Dam\.mDamage|Nockback|Guard)\.m\.field_0x[0-9A-Fa-f]+;)(?! zm_knock_cap)",
      r"\1 zm_knock_cap(this); // [zeldamix] TP's knock speed cap", "knock speed TP cap"),
+    # The A label for his jump attack (locked on, sword out): WW shows its "Jump" (end of daPy_lk_c::execute:
+    # UNK43 -> JUMP_e); TP shows "Attack" for it (d_a_alink.cpp:18811, UNK_134 -> BUTTON_STATUS_ATTACK at the end
+    # of its frame). TP's label; the jump attack itself still reads UNK43 earlier in the frame (checkNextAction)
+    (r"(        if \(dComIfGp_getDoStatus\(\) == dActStts_UNK43 && !zm_pedestal_strike\(\)\) \{\r?\n)            (?:dComIfGp_setDoStatus\(dActStts_JUMP_e\);|::dComIfGp_setDoStatus\(::BUTTON_STATUS_ATTACK, 0\);)[^\r\n]*",
+     r"\1            ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, 0); // [zeldamix] TP's label (Attack) for the jump attack", "jump attack label TP"),
     # ... and the vertical jump rises the rest before he catches the ledge
     (r"(    mNormalSpeed = 0\.0f;\r?\n    speed\.y = 0\.0f;\r?\n)(    return true;\r?\n\}\r?\n\r?\n/\* 80116FEC-80117088)",
      r"\1    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach\n\2", "high ledge hop init"),
