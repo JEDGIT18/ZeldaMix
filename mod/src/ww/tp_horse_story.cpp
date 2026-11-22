@@ -33,6 +33,8 @@
 #include "d/actor/d_a_horse.h"
 #include "d/actor/d_a_npc_coach.h"
 #include "d/actor/d_a_b_gnd.h"
+#include "d/actor/d_a_hozelda.h"
+#include "d/d_attention.h"
 #include "d/d_meter2_info.h"
 #include "d/actor/d_a_npc.h"
 #include "f_op/f_op_actor_iter.h"
@@ -107,7 +109,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
                                       std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
         s_ganon = nullptr;
         fopAcIt_Executor((fopAcIt_ExecutorFunc)find_ganon, nullptr);
-        if (s_ganon != nullptr && s_ganon->health == 100) {
+        if (s_ganon != nullptr && s_ganon->health > s_ganonHp) {
             s_ganon->health = s16(s_ganonHp);
             s_hpDone = true;
             ::zm::dev("lab GANONHP: Ganondorf's health {} (TP 100)", s_ganonHp);
@@ -159,6 +161,37 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
                       c->field_0x24c0, c->current.pos.x, c->current.pos.z);
         }
     }
+    // (lab ZM_DEV_GANONSLOW=v: Ganondorf's charge at Epona (ACTION_HRUN_P 4) capped at speed v - time for Zelda's draw and aim;
+    // her shot, his stun and the sword hits stay TP's)
+    static const f32 s_ganonSlow = [] { const char* v = std::getenv("ZM_DEV_GANONSLOW"); return v ? f32(std::atof(v)) : -1.0f; }();
+    if (s_ganonSlow > 0.0f && std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
+        s_ganon = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_ganon, nullptr);
+        if (s_ganon != nullptr && reinterpret_cast<b_gnd_class*>(s_ganon)->mActionMode == 4 && s_ganon->speedF > s_ganonSlow)
+            s_ganon->speedF = s_ganonSlow;
+    }
+    // (lab ZM_DEV_GANONSTUN=1: the moment Zelda takes aim at a locked Ganondorf on Epona (TP's own condition: her bow mode
+    // on), he is put in TP's light-arrow-hit reaction (h_damage_check, dCcD_MTRL_LIGHT: ACTION_HRUN_A move 7) - her draw /
+    // hold time skipped (a pad pilot rides into his charge before her arrow leaves); the stun, the sword hits, his fall
+    // and the end stay TP's)
+    static const bool s_ganonStun = std::getenv("ZM_DEV_GANONSTUN") != nullptr;
+    if (s_ganonStun && std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
+        s_ganon = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_ganon, nullptr);
+        daHorse_c* hz = dComIfGp_getHorseActor();
+        daHoZelda_c* z = hz != nullptr ? hz->getZeldaActor() : nullptr;
+        static bool s_wasBow = false;
+        const bool bow = z != nullptr && z->checkBowMode();
+        if (s_ganon != nullptr && bow && !s_wasBow) {
+            b_gnd_class* g = reinterpret_cast<b_gnd_class*>(s_ganon);
+            if (g->mActionMode == 4 && !g->checkPiyo()) {
+                g->mActionMode = 3;
+                g->mMoveMode = 7;
+                ::zm::dev("lab GANONSTUN: Zelda took aim: Ganondorf in TP's light-arrow hit (HRUN_A move 7)");
+            }
+        }
+        s_wasBow = bow;
+    }
     // (dev: Ganondorf's health as it changes - TP's hits on him)
     if (static int s_hp = -999; s_ganon != nullptr || std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
         s_ganon = nullptr;
@@ -166,6 +199,20 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         if (s_ganon != nullptr && s_ganon->health != s_hp) {
             ::zm::dev("story: Ganondorf health {} -> {}", s_hp, int(s_ganon->health));
             s_hp = s_ganon->health;
+        }
+        // (dev: his action / move modes and Zelda's bow on Epona, as they change)
+        if (s_ganon != nullptr) {
+            b_gnd_class* g = reinterpret_cast<b_gnd_class*>(s_ganon);
+            daHorse_c* hz = dComIfGp_getHorseActor();
+            daHoZelda_c* z = hz != nullptr ? hz->getZeldaActor() : nullptr;
+            static int s_am = -1, s_mm = -1, s_bow = -1, s_lock = -1;
+            const int bow = z != nullptr ? z->checkBowMode() : -1;
+            const int lock = dComIfGp_getAttention()->LockonTruth() ? 1 : 0;
+            if (g->mActionMode != s_am || g->mMoveMode != s_mm || bow != s_bow || lock != s_lock) {
+                ::zm::dev("story: Ganondorf action {} move {} stunned {} | Zelda bow {} | lock {}", int(g->mActionMode), int(g->mMoveMode),
+                          g->checkPiyo() ? 1 : 0, bow, lock);
+                s_am = g->mActionMode; s_mm = g->mMoveMode; s_bow = bow; s_lock = lock;
+            }
         }
     }
     if (static bool s_tmpDone = false; !s_tmpDone && a != nullptr) {
@@ -244,15 +291,50 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         b_gnd_class* g = reinterpret_cast<b_gnd_class*>(s_ganon);
         const s16 y = h->shape_angle.y, gy = s_ganon->shape_angle.y;
         const bool piyo = g->checkPiyo();
-        const cXyz aim = piyo ? s_ganon->current.pos + cXyz(cM_scos(gy), 0.0f, -cM_ssin(gy)) * 280.0f : s_ganon->current.pos;
+        // (stunned: to his right side; else behind him on his right, 900 back - he charges at her head-on: when he faces
+        // her within 4000, swerve aside as in the joust)
+        const cXyz right(-cM_scos(gy), 0.0f, cM_ssin(gy)), back(-cM_ssin(gy), 0.0f, -cM_scos(gy));
+        // (stunned: to whichever side of him is nearer, 420 off - not into his horse)
+        const cXyz toHs = h->current.pos - s_ganon->current.pos;
+        const f32 sideSign = (toHs.x * right.x + toHs.z * right.z) >= 0.0f ? 1.0f : -1.0f;
+        const cXyz aim = piyo ? s_ganon->current.pos + right * (420.0f * sideSign) : s_ganon->current.pos + back * 900.0f + right * 300.0f;
         const cXyz da = aim - h->current.pos;
         const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
         hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f, 1.0f);
+        const cXyz toH = h->current.pos - s_ganon->current.pos;
+        static f32 s_gp[2] = {6000.0f, 12288.0f};  // (lab ZM_DEV_GANONPILOT=dodgeDist,dodgeAngle)
+        if (static bool s_rd = false; !s_rd) {
+            s_rd = true;
+            if (const char* v = std::getenv("ZM_DEV_GANONPILOT")) std::sscanf(v, "%f,%f", &s_gp[0], &s_gp[1]);
+        }
+        // (in front of her within 60 deg: Zelda's bow_start_angle - she shoots at a locked Ganondorf there, at a gallop)
+        const cXyz dgf = s_ganon->current.pos - h->current.pos;
+        const bool front = std::abs(s16(cM_atan2s(dgf.x, dgf.z) - y)) < 0x2AAA;
+        const bool charging = !piyo && front && toH.absXZ() < s_gp[0] && std::abs(s16(cM_atan2s(toH.x, toH.z) - gy)) < s_gp[1];
+        static f32 s_dodge = 0.0f;  // (the side picked once per charge: away from him, kept)
+        if (charging) {
+            if (s_dodge == 0.0f) {
+                const f32 gleft = -toH.x * cM_scos(y) + toH.z * cM_ssin(y);  // (him to her left: +)
+                s_dodge = gleft > 0.0f ? -1.0f : 1.0f;
+            }
+            hx = s_dodge;
+            if ((s_g % 45) == 0) hold |= PAD_BUTTON_A;  // (spurs)
+        } else {
+            s_dodge = 0.0f;
+        }
         if (afwd > 1500.0f && (s_g % 60) == 0) hold |= PAD_BUTTON_A;
-        if (!piyo && afwd > 0.0f) hold |= PAD_TRIGGER_L;
-        if (piyo && da.absXZ() < 700.0f && (s_g % 10) == 0) hold |= PAD_BUTTON_B;
+        const cXyz dg = s_ganon->current.pos - h->current.pos;
+        (void)dg;
+        if (!piyo && front) {  // (him in front: aim at him, L held, galloping)
+            hold |= PAD_TRIGGER_L;
+            if (!charging) hx = std::clamp(-std::atan2(dgf.x * cM_scos(y) - dgf.z * cM_ssin(y), std::max(1.0f, dgf.x * cM_ssin(y) + dgf.z * cM_scos(y))) * 1.5f, -1.0f, 1.0f);
+            if ((s_g % 45) == 0) hold |= PAD_BUTTON_A;
+        }
+        if (piyo && toHs.absXZ() < 1200.0f) hy = 0.6f;  // (beside him at his pace)
+        if (piyo && toHs.absXZ() < 750.0f && (s_g % 10) == 0) hold |= PAD_BUTTON_B;
         if (dComIfGp_event_runCheck() && (s_g % 30) == 0) hold |= PAD_BUTTON_A;
-        if ((s_g % 30) == 0) ::zm::dev("auto ganon: {:.0f} ahead {:.0f} left, stunned {}, health {}", afwd, aleft, piyo ? 1 : 0, int(s_ganon->health));
+        if ((s_g % 30) == 0 || (charging && (s_g % 5) == 0)) ::zm::dev("auto ganon: {:.0f} ahead {:.0f} left, stunned {}, charging {}, health {}", afwd, aleft, piyo ? 1 : 0, charging ? 1 : 0,
+                                       int(s_ganon->health));
         return true;
     }
     if (a != nullptr && h != nullptr && std::strcmp(name, "escort") == 0) {
