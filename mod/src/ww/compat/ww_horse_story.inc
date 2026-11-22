@@ -24,7 +24,7 @@ f32 s_hsSeatDy = -1.0e9f;     // his hips over her saddle joint while riding (TP
 f32 g_zmHsLandUp = 0.0f;      // HORSELANDUP=deg: how much further forward than riding his upper body may tip over TP's jump / landing
 f32 s_hsLandUpNow = 0.0f;     // (that, eased, deg)
 f32 s_hsPitchBase = -1.0e9f;  // her saddle's pitch while plainly riding (eased mean, deg)
-f32 g_zmHsLookDown[2] = {30.0f, 30.0f};  // HORSELOOKDOWN=yawMax,pitchDown (deg): his look in TP's LOOK_DOWN
+f32 g_zmHsLookDown[2] = {0.0f, 30.0f};  // HORSELOOKDOWN=yawMax,pitchDown (deg): his look in TP's LOOK_DOWN (main D57: straight ahead, down)
 int g_zmHsDam[5] = {0x65, 0x62, 0x6E, 0x6F, 0x61};  // HORSEDAM=f,b,l,r,d: his flinch for TP's small hit on her (DAMF/B/L/R, DAM)
 bool s_hsUpperFree = false;          // a WW upper-body move of his own on her: his arms not dropped to the reins
 int s_hsStoryKey = 0;
