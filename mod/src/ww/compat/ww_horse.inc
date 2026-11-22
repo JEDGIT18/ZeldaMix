@@ -58,6 +58,7 @@ int s_hsLastCutProc = -1;
 bool s_hsSwordRest = false;  // (HORSESWORDUP pose on: his arms not dropped to the reins)
 bool s_hsLash = false;
 f32 g_zmHsYaw = 0.0f;
+f32 g_zmHsLookDownBody = 65.0f;  // HORSELOOKDOWNBODY=deg: his body turned to his left in TP's LOOK_DOWN (main D57)
 int g_zmHsMount[3] = {0x3C, 0xFF, 17};  // (user: WW jump start over TP's hop - TP frames 0..17, its rise onto her - then the
                                         // riding pose, from where TP Link's hips sit on the saddle. EPONA2's 39 hid a low TP
                                         // mount: zm_horse_start's posMove)
@@ -282,6 +283,7 @@ void zm_horse_dev_read() {
             continue;
         }
         if (std::sscanf(line, "HORSEPLAY=%f,%f,%f,%f", &g_zmHsPlay[0], &g_zmHsPlay[1], &g_zmHsPlay[2], &g_zmHsPlay[3]) >= 1) continue;
+        if (std::sscanf(line, "HORSELOOKDOWNBODY=%f", &g_zmHsLookDownBody) == 1) continue;
         if (std::sscanf(line, "HORSEYAW=%f", &g_zmHsYaw) == 1) {
             yaw = true;
             continue;
@@ -472,6 +474,13 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     const bool onHer = horse != NULL && tp->mProcID != ::daAlink_c::PROC_HORSE_RIDE && tp->mProcID != ::daAlink_c::PROC_HORSE_GETOFF &&
                        !(tp->mProcID == ::daAlink_c::PROC_HORSE_HANG && zm_horse_hang_off(tp));
     *yaw = onHer && tp->checkHorseRide() ? horse->shape_angle.y : zm_horse_tp_root_yaw(tp);
+    if (onHer && tp->mProcID == ::daAlink_c::PROC_HORSE_LOOK_DOWN) {
+        // (TP's LOOK_DOWN close-up, main D57: TP Link sits facing along her, face in profile; her facing, her saddle and
+        // TP Link's facing all agree there - he showed his back to TP's shot because of his riding pose's turn, below)
+        // his WW riding pose (WALKPULL) sits turned to his right of his body's facing; in this side-on shot he is turned back
+        // by HORSELOOKDOWN's third value (deg, + = to his left) so he faces along her as TP Link does
+        *yaw = s16(tp->shape_angle.y + s16(g_zmHsLookDownBody * 182.044f));
+    }
     if (tp->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) {
         // TP's root turns from her facing to face her side as TP Link slides off backwards; his WW side hop
         // goes off facing away from her: the same turn the other way round (her facing at the start - it

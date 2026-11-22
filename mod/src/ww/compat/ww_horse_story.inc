@@ -181,8 +181,7 @@ void zm_hstory_look(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
             // toward Ganondorf by at most HORSELOOKDOWN yaw degrees off her heading, so his face stays in TP's shot)
             const cXyz from = a->eyePos;
             const cXyz d = t->eyePos - from;
-            ::daHorse_c* hz = ::dComIfGp_getHorseActor();
-            const s16 base = hz != NULL ? hz->shape_angle.y : a->shape_angle.y;
+            const s16 base = a->shape_angle.y;  // (TP Link's facing along her saddle: her facing angle is not her drawn heading here)
             const s16 lim = s16(g_zmHsLookDown[0] * 182.044f);
             const s16 yaw = s16(base + std::clamp<int>(s16(cM_atan2s(d.x, d.z) - base), -lim, lim));
             const s16 pitch = s16(g_zmHsLookDown[1] * 182.044f);
