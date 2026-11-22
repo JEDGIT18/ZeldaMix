@@ -17,6 +17,7 @@
 bool zm_hstory_tune(const char* line);  // (ww_horse_story.inc: the story parts' lines)
 f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY);  // (ww_horse_story.inc: his seat in TP's jumps)
 bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc);  // (ww_horse_story.inc: no sword yet in TP's comeback)
+f32 zm_hstory_rodeo_lift();  // (ww_horse_story.inc: his rodeo cling lifted onto her back)
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
 //   HORSEPOSE=wwAnmHex,frame   his pose riding (frame < 0: played at its own pace)
@@ -529,6 +530,7 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     }
     const cXyz off = zm_horse_to_world(m, cXyz(g_zmHsHip[0], g_zmHsHip[1], g_zmHsHip[2]) - s_hsHipLocal);
     pos->set(hip[0][3] + off.x, zm_hstory_seat_y(tp, hip[1][3]) + off.y, hip[2][3] + off.z);
+    pos->y += zm_hstory_rodeo_lift();  // (the rodeo cling: his lying pose's low hips lifted onto her back)
     // getting on: his hips TP Link's hip height lower until TP's rise onto her (TP's frames 11..16), then on them
     if (tp->mProcID == ::daAlink_c::PROC_HORSE_RIDE && tp->field_0x2fc0 != 2) {
         const f32 f = tp->mUnderFrameCtrl[0].getFrame();
@@ -1612,7 +1614,7 @@ bool s_hsJntOn[4] = {false, false, false, false};  // (set each frame by zm_hors
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};
 const int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e, CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
-f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow - s_hsLandUpNow : g_zmHsHead; }
+f32 zm_horse_jnt_deg(int i) { return i == 0 && s_hsRodeoW > 0.01f ? -s_hsRodeoArm : i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow - s_hsLandUpNow : g_zmHsHead; }
 template <int I>
 int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     if (s_hsJntPrev[I]) s_hsJntPrev[I](node, timing);
@@ -1718,7 +1720,7 @@ void zm_horse_concat(daPy_lk_c* b) {
                                   a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
     if (on) zm_horse_arm_install(b);
     const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
-    s_hsJntOn[0] = on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
+    s_hsJntOn[0] = (on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree) || (on && s_hsRodeoW > 0.01f);  // (his arm on her bucks)
     s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;
@@ -1739,7 +1741,7 @@ void zm_horse_concat(daPy_lk_c* b) {
     if (on) {
         const csXyz t = zm_horse_tilt(a);
         b->shape_angle.x = t.x;
-        b->shape_angle.z = t.z;
+        b->shape_angle.z = s16(t.z + s16(s_hsRodeoRoll * 182.044f));  // (rolled with TP's balance in the rodeo)
         s_hsTilted = true;
     } else if (s_hsTilted) {
         s_hsTilted = false;

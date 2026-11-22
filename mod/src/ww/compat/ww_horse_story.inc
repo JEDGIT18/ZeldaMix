@@ -14,6 +14,12 @@
 
 void zm_hstory_tp_lab(::daAlink_c* a);  // ww/tp_horse_story.cpp (lab helpers on TP's actors)
 
+int g_zmHsRodeo[6] = {daPy_lk_c::ANM_LIEFORWARD, 0, 10, 30, 110, 60};  // HORSERODEO=anm,frame,blend,rollDeg,armDeg,lift
+f32 s_hsRodeoW = 0.0f;     // (the cling's weight, eased 0..1: roll and arm follow it)
+f32 s_hsRodeoRoll = 0.0f;  // (deg, + = his right side down)
+f32 s_hsRodeoArm = 0.0f;   // (deg of his left arm up)
+int s_hsRodeoAfter = 0;    // (frames since TP's rodeo ended: the riding pose blended back in)
+f32 zm_hstory_rodeo_lift() { return s_hsRodeoW * f32(g_zmHsRodeo[5]); }
 int g_zmHsWhoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
 int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 66, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
@@ -37,6 +43,7 @@ bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEGO=%d,%f,%f,%f,%f", &g_zmHsGo[0], &g_zmHsGoPos.x, &g_zmHsGoPos.y, &g_zmHsGoPos.z, &g_zmHsGoDeg) >= 5) return true;
     if (std::sscanf(line, "HORSEJUMPLEAN=%f", &g_zmHsJumpLean) == 1) return true;
     if (std::sscanf(line, "HORSELANDUP=%f", &g_zmHsLandUp) == 1) return true;
+    if (std::sscanf(line, "HORSERODEO=%x,%d,%d,%d,%d,%d", (unsigned*)&g_zmHsRodeo[0], &g_zmHsRodeo[1], &g_zmHsRodeo[2], &g_zmHsRodeo[3], &g_zmHsRodeo[4], &g_zmHsRodeo[5]) >= 1) return true;
     if (std::sscanf(line, "HORSELOOKDOWN=%f,%f", &g_zmHsLookDown[0], &g_zmHsLookDown[1]) >= 1) return true;
     if (std::sscanf(line, "HORSEWHOOP=%x,%d,%d", (unsigned*)&g_zmHsWhoop[0], &g_zmHsWhoop[1], &g_zmHsWhoop[2]) >= 1) return true;
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
@@ -82,7 +89,40 @@ f32 zm_hstory_tp_upper_frac(::daAlink_c* a) {
 //   ~80 frames): TP Link lies slumped forward along her neck, sits up ~frame 27, draws his sword at the end -> WW's
 //   LIEFORWARD held (pick Q2 A) until HORSEBACK's frame (66: TP Link stays slumped to ~f66-70, critic), then the riding pose
 //   blended in over its frames; his sword not in his hand before TP's frame 75 (TP draws it there: mRightHandIndex 5).
+//   TP's PROC_HORSE_RUN (0x4f, Epona's rodeo "Hold on": ANM_HORSE_TAME_WAIT_B, TP Link thrown about on her neck, an arm
+//   flung up on her bucks, swaying with his balance) -> (main D58, pick C) WW's LIEFORWARD held as a cling on her neck,
+//   his whole body rolled toward TP's balance side (mProcVar5.field_0x3012, +-10000: her rodeo side pulls it), his free
+//   (left) arm swung up on her bucks - the buck of TP's own sway (mProcVar4.field_0x3010: sin(2pi(t - 0.7)) of TP's
+//   animation frame). Eased in at the start and back to the riding pose when she calms (morf HORSERODEO's blend).
+void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
+    const bool on = tpProc == ::daAlink_c::PROC_HORSE_RUN;
+    s_hsRodeoAfter = on ? 0 : std::min(s_hsRodeoAfter + 1, 999);
+    cLib_addCalc2(&s_hsRodeoW, on ? 1.0f : 0.0f, 0.25f, 0.1f);
+    f32 roll = 0.0f, arm = 0.0f;
+    if (on) {
+        // (her rodeo side (FLG0_RODEO_LEFT) tips him half way that way; TP's balance, which her side pulls, the rest)
+        ::daHorse_c* hz = ::dComIfGp_getHorseActor();
+        const f32 side = hz != NULL && hz->checkRodeoLeft() ? -0.5f : 0.5f;
+        roll = std::clamp(side + f32(a->mProcVar5.field_0x3012) / 10000.0f, -1.0f, 1.0f) * f32(g_zmHsRodeo[3]);
+        const daPy_frameCtrl_c& fc = a->mUnderFrameCtrl[0];
+        const f32 t = fc.getEnd() > 0 ? fc.getFrame() / f32(fc.getEnd()) : 0.0f;
+        arm = std::fmax(0.0f, cM_fsin(6.2831853f * (t - 0.7f))) * f32(g_zmHsRodeo[4]);
+    }
+    cLib_addCalc2(&s_hsRodeoRoll, roll * s_hsRodeoW, 0.3f, 3.0f);
+    cLib_addCalc2(&s_hsRodeoArm, arm * s_hsRodeoW, 0.5f, 20.0f);
+    if (on && (g_Counter.mTimer % 15) == 0)
+        ::zm::dev("horse rodeo: TP balance {} side {} f {:.1f} -> roll {:.1f} arm {:.1f} w {:.2f}", int(a->mProcVar5.field_0x3012),
+                  ::dComIfGp_getHorseActor() != NULL && ::dComIfGp_getHorseActor()->checkRodeoLeft() ? "left" : "right",
+                  a->mUnderFrameCtrl[0].getFrame(), s_hsRodeoRoll, s_hsRodeoArm, s_hsRodeoW);
+}
 bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
+    zm_hstory_rodeo_frame(a, tpProc);
+    if (tpProc == ::daAlink_c::PROC_HORSE_RUN) {
+        zm_horse_pose(b, puppetAnm, g_zmHsRodeo[0], f32(g_zmHsRodeo[1]), -1.0f, f32(g_zmHsRodeo[2]));
+        zm_horse_upper(b, 0);
+        s_hsUpperFree = true;
+        return true;
+    }
     if (tpProc == ::daAlink_c::PROC_HORSE_COMEBACK) {
         const f32 f = a->mUnderFrameCtrl[0].getFrame();
         if (f < f32(g_zmHsBack[1])) {
@@ -97,7 +137,10 @@ bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
 bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc) {
     return tpProc == ::daAlink_c::PROC_HORSE_COMEBACK && a->mUnderFrameCtrl[0].getFrame() < 75.0f;
 }
-f32 zm_hstory_pose_morf(int tpProc) { return tpProc == ::daAlink_c::PROC_HORSE_COMEBACK ? f32(g_zmHsBack[3]) : 4.0f; }
+f32 zm_hstory_pose_morf(int tpProc) {
+    if (tpProc == ::daAlink_c::PROC_HORSE_COMEBACK) return f32(g_zmHsBack[3]);
+    return s_hsRodeoAfter < 3 ? f32(g_zmHsRodeo[2]) : 4.0f;  // (out of the rodeo's cling: blended back as it was blended in)
+}
 
 // zm_puppet_horse's upper-body choice, after TP's sword procs: true = his upper body is set here
 bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
@@ -244,7 +287,7 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
 // short legs following that height perched him on top of the saddle - critic r1). Only in the riding procs it is for:
 // any other TP proc (getting off, the backflip, a knock-off, a hang, the next mount) clears the window.
 bool zm_hstory_seat_proc(int p) {
-    return p == ::daAlink_c::PROC_HORSE_JUMP || p == ::daAlink_c::PROC_HORSE_LAND || p == ::daAlink_c::PROC_HORSE_WAIT ||
+    return p == ::daAlink_c::PROC_HORSE_JUMP || p == ::daAlink_c::PROC_HORSE_RUN || p == ::daAlink_c::PROC_HORSE_LAND || p == ::daAlink_c::PROC_HORSE_WAIT ||
            p == ::daAlink_c::PROC_HORSE_TURN || p == ::daAlink_c::PROC_HORSE_CUT || p == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY ||
            p == ::daAlink_c::PROC_HORSE_CUT_TURN || p == ::daAlink_c::PROC_HORSE_DAMAGE;
 }
@@ -253,7 +296,7 @@ f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY) {
         s_hsJumpAfter = 0;
         return hipY;
     }
-    if ((!zm_hstory_jump_proc(a->mProcID) && s_hsJumpAfter == 0) || s_hsSeatDy < -1.0e8f) return hipY;
+    if ((!zm_hstory_jump_proc(a->mProcID) && s_hsJumpAfter == 0 && a->mProcID != ::daAlink_c::PROC_HORSE_RUN) || s_hsSeatDy < -1.0e8f) return hipY;
     ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
     if (h == NULL || fopAcM_GetName(h) != ::fpcNm_HORSE_e) return hipY;
     return h->getSaddleMtx()[1][3] + s_hsSeatDy;
