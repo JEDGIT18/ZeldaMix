@@ -49,6 +49,13 @@ bool ww_quick_transform_on() {
     return s_fn != nullptr && s_fn().game.enableQuickTransform.getValue();
 }
 
+// Dusklight's Fast Iron Boots setting (TP setStickData: no heavy stick factor - ww_bootswater.inc)
+bool ww_fast_iron_boots_on() {
+    using Fn = dusk::UserSettings& (*)();
+    static Fn s_fn = (Fn)DuskGetSettings::resolved_target();
+    return s_fn != nullptr && s_fn().game.enableFastIronBoots.getValue();
+}
+
 // After each of Link's frames (hooks.cpp): who ran him, and TP's forced change on his frames
 void ww_wolf_frame(daAlink_c* a) {
     s_wwRan = ww_link_active();

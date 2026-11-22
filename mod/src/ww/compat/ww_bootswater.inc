@@ -129,7 +129,12 @@ void zm_boots_water_pre(daPy_lk_c* b) {
     // (max = stick^2 x max; above it he slows by the deceleration). WW's sink is a plain fall: this on it.
     // (Morpheel spits him out above its mouth: unsteered he sank straight back in.)
     if (s_zmSinkSteer && b->mCurProc == daPy_lk_c::daPyProc_FALL_e) {
-        const f32 stick = std::min(1.0f, b->mStickDistance);  // (WW's stick values, from last frame's setStickData)
+        // WW's stick values (last frame's setStickData), with TP's heavy factor instead of WW's: TP setStickData,
+        // heavy and not walking the bottom: stick x mIronBoots mInputFactor (1 with Dusklight's Fast Iron Boots)
+        f32 stick = b->mStickDistance;
+        if (b->checkHeavyStateOn() && b->m_HIO->mMove.m.field_0x80 > 0.0f) stick /= b->m_HIO->mMove.m.field_0x80;
+        if (!::zm::ww_fast_iron_boots_on()) stick *= a->mpHIO->mItem.mIronBoots.m.mInputFactor;
+        stick = std::min(1.0f, stick);
         f32 add = 0.0f;
         if (stick > 0.05f) {
             const s16 was = b->shape_angle.y;
@@ -159,9 +164,9 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     const bool deep = zm_deep_water(b);
     static int s_trace = 0;  // dev: the water around him, once a second
     if ((s_trace++ % 60) == 0 && (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zmWaterIn)) {
-        ::zm::dev("boots: water {:.0f} feet {:.0f} head {:.0f} in {} heavy {} under {} air {}/{} proc {}", b->mWaterY, b->current.pos.y,
-            b->mHeadTopPos.y, int(s_zmWaterIn), int(heavy), int(b->mWaterY > b->mHeadTopPos.y), int(::dComIfGp_getNowOxygen()), int(::dComIfGp_getOxygen()),
-            int(b->mCurProc));
+        ::zm::dev("boots: water {:.0f} feet {:.0f} head {:.0f} in {} heavy {} under {} air {}/{} proc {} steer {} speed {:.1f}", b->mWaterY,
+            b->current.pos.y, b->mHeadTopPos.y, int(s_zmWaterIn), int(heavy), int(b->mWaterY > b->mHeadTopPos.y), int(::dComIfGp_getNowOxygen()),
+            int(::dComIfGp_getOxygen()), int(b->mCurProc), int(s_zmSinkSteer), b->mNormalSpeed);
     }
     // boots put on while swimming (TP procSwimUp/Wait: setHeavyBoots, then he sinks)
     // swimming with the boots on (they went on while he rose): he sinks (TP: heavy in the water)
