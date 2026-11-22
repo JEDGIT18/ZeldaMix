@@ -87,6 +87,24 @@ void zm_boots_water_pre(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     b->gravity = a->mpHIO->mSwim.m.mBootsGravity;
     b->maxFallSpeed = a->mpHIO->mSwim.m.mBootsMaxFallSpeed;
+    // Sinking in the boots TP Link still swims across: his swim procs keep setSpeedAndAngleSwim, the stick turns him
+    // and moves him up to mUnderwaterFallMaxSpeed (d_a_alink_swim.inc:32-34, 227-285). WW's sink is a plain fall
+    // (no steering): TP's steering on it. (Morpheel spits him out above its mouth: without it he sank straight back in.)
+    if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && !b->mAcch.ChkGroundHit()) {
+        const auto& sw = a->mpHIO->mSwim.m;
+        const f32 stick = std::min(1.0f, ::mDoCPd_c::getStickValue(PAD_1));
+        if (stick > 0.05f) {
+            camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
+            const s16 move = s16((cam ? ::dCam_getControledAngleY(cam) : 0) + ::mDoCPd_c::getStickAngle3D(PAD_1) - 0x8000);
+            const s16 was = b->shape_angle.y;
+            cLib_addCalcAngleS(&b->shape_angle.y, move, sw.mUnderwaterTurnRate, sw.mUnderwaterMaxTurn, sw.mUnderwaterMinTurn);
+            cLib_addCalcAngleS(&b->current.angle.y, b->shape_angle.y, 2, 0x2000, 0x1000);
+            const f32 maxSp = sw.mUnderwaterFallMaxSpeed * stick * stick;
+            b->mNormalSpeed = std::min(maxSp, b->mNormalSpeed + 3.0f * stick * cM_scos(s16(b->shape_angle.y - was)));
+        } else {
+            b->mNormalSpeed = std::max(0.0f, b->mNormalSpeed - sw.mDeceleration);
+        }
+    }
 }
 
 // After his execute: in / out of the water, boots off (float up), boots put on while swimming (sink),
