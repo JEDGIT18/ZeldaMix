@@ -337,7 +337,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
         };
         static const P kP[2] = {{500.0f, 520.0f, 0}, {1100.0f, 650.0f, 0x1400}};
         if (*s_on == '3' || *s_on == '4') {  // a City pull switch alone, 600 ahead, 800 up (type 3 bura7B / type 4 bura7C)
-            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + 800.0f,
+            cXyz pos(link->current.pos.x + 600.0f * cM_ssin(link->shape_angle.y), link->current.pos.y + (*s_on == '4' ? 1300.0f : 800.0f),
                 link->current.pos.z + 600.0f * cM_scos(link->shape_angle.y));
             csXyz ang(0, s16(link->shape_angle.y + 0x4000), 0);
             const u32 prm = *s_on == '3' ? 0x30000209u : 0x40000220u;
