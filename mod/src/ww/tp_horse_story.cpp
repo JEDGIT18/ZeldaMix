@@ -238,6 +238,21 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
             dComIfGs_onSwitch(int(sw), room);
             ::zm::dev("lab: switch {:#x} room {} on", sw, room);
         }
+        // (lab ZM_DEV_EVOFF=hex[,hex]: those save event bits off for this session, then the stage entered again so its
+        // actors follow - e.g. 0x601 M_023 "Epona rescued": the rodeo tag is not made once it is on. Never saved by the lab.)
+    }
+    if (static bool s_evOffDone = false; !s_evOffDone && a != nullptr && !::dComIfGp_event_runCheck()) {
+        s_evOffDone = true;
+        if (const char* v = std::getenv("ZM_DEV_EVOFF"); v) {
+            for (const char* p = v; p && *p;) {
+                const unsigned b = unsigned(std::strtoul(p, nullptr, 16));
+                if (b != 0) ::dComIfGs_offEventBit(u16(b));
+                p = std::strchr(p, ',');
+                if (p) p++;
+            }
+            ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(), ::dComIfGs_getStartPoint(), ::dComIfGp_roomControl_getStayNo(), ::dComIfGp_getStartStageLayer());
+            ::zm::dev("lab: event bits {} off, stage entered again", v);
+        }
     }
     // (dev: TP Link's DASHHBSUP upper animation on her - the Whoop / sword up - in TP Link labs too, for comparisons)
     if (static bool s_up = false; a != nullptr && a->checkHorseRide() && a->checkHorseSwordUpAnime() != s_up) {
