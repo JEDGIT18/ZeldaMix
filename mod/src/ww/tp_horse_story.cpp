@@ -254,6 +254,18 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
             ::zm::dev("lab: event bits {} off, stage entered again", v);
         }
     }
+    // (lab ZM_DEV_BOARHIT=sec: riding a boar that long, the boar takes TP's startle hit (e_wb ACT_S_DAMAGE, as when it is
+    // struck under him) - it bolts with him: TP's PROC_BOAR_RUN, Link holding on. Once.)
+    if (static int s_boarT = 0; a != nullptr && a->checkBoarRide()) {
+        static const int s_hitAt = [] { const char* v = std::getenv("ZM_DEV_BOARHIT"); return v ? int(std::atof(v) * 30.0f) : -1; }();
+        e_wb_class* wb = reinterpret_cast<e_wb_class*>(a->mRideAcKeep.getActor());
+        if (s_hitAt >= 0 && wb != nullptr && ++s_boarT == s_hitAt && wb->action == ::ACT_PL_RIDE) {
+            wb->old_action = wb->action;
+            wb->action = ::ACT_S_DAMAGE;
+            wb->ride_mode = 0;
+            ::zm::dev("lab BOARHIT: the boar under TP Link startled (ACT_S_DAMAGE)");
+        }
+    }
     // (dev: TP Link's DASHHBSUP upper animation on her - the Whoop / sword up - in TP Link labs too, for comparisons)
     if (static bool s_up = false; a != nullptr && a->checkHorseRide() && a->checkHorseSwordUpAnime() != s_up) {
         s_up = !s_up;
@@ -307,6 +319,32 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
+    if (a != nullptr && std::strcmp(name, "boar") == 0) {
+        // ("auto boar": on foot run at the nearest boar and press A (Get on); on it hold the stick forward, A in events)
+        static int s_b = 0;
+        s_b++;
+        hx = 0.0f;
+        hy = 0.0f;
+        if (!a->checkBoarRide()) {
+            s_foe = nullptr;
+            cXyz c = a->current.pos;
+            ::fopAcIt_Executor((fopAcIt_ExecutorFunc)find_foe, &c);
+            if (s_foe != nullptr && !dComIfGp_event_runCheck()) {
+                const cXyz d = s_foe->current.pos - a->current.pos;
+                const s16 ly = a->shape_angle.y;
+                const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly), l = d.x * cM_scos(ly) - d.z * cM_ssin(ly);
+                hx = std::clamp(-std::atan2(l, std::max(1.0f, f)) * 1.5f, -1.0f, 1.0f);
+                hy = d.absXZ() > 150.0f ? 1.0f : 0.3f;
+                if ((s_b % 30) == 0) ::zm::dev("auto boar: on foot, boar {:.0f} away, do status {:#x}", d.absXZ(), int(dComIfGp_getDoStatus()));
+            }
+            if ((s_b % 15) == 0) hold |= PAD_BUTTON_A;
+        } else {
+            hy = 1.0f;
+            if ((s_b % 30) == 0) ::zm::dev("auto boar: riding, TP proc {:#x}", int(a->mProcID));
+            if (dComIfGp_event_runCheck() && (s_b % 20) == 0) hold |= PAD_BUTTON_A;
+        }
+        return true;
+    }
     if (a != nullptr && h != nullptr && std::strcmp(name, "rodeo") == 0) {
         // ("auto rodeo": Epona's rodeo (TP procHorseRun, "Hold on"): R held, stick against her lean (TP: her rodeo side
         // pulls his balance one way, R + the stick the other way brings it back); A when TP shows Seize; A in talks)
