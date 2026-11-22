@@ -11,6 +11,10 @@
 //                      stunned sword hits before TP's own end of the chase (ACTION_HEND). The hits themselves stay real.
 //   ZM_DEV_KBCHASE=n   the Bulblin chase (F_SP102 layer 0): King Bulblin needs n more hits (TP: 8, e_rd lap_num) - the rest
 //                      of TP's chase (his faint, KIBA_END, the jump onto the bridge, joust 1) as TP's.
+//   ZM_DEV_COACHSAFE=1 Telma's escort (F_SP121): the wagon's fire damage kept under half its durability (TP: full = game
+//                      over) - the fire, its HUD and Midna's hint stay; putting it out is still the boomerang's job.
+//   ZM_DEV_COACHGO=1   Telma's escort: the wagon waiting at a path point on a dungeon switch (TP: cleared by beating the
+//                      riders there) for 4 s gets that switch set - the fights skipped, the wagon's own path and end TP's.
 //   pad script "t=T auto joust MSms" (devpad.cpp): a reactive pilot for King Bulblin's jousts - pulls Epona aside as his
 //                      boar comes (TP's Dodge), presses B as he passes beside her (TP's Cut). Only the pad: TP's rules decide.
 
@@ -27,6 +31,7 @@
 #include "d/actor/d_a_cow.h"
 #include "d/actor/d_a_e_wb.h"
 #include "d/actor/d_a_horse.h"
+#include "d/actor/d_a_npc_coach.h"
 #include "d/d_meter2_info.h"
 #include "d/actor/d_a_npc.h"
 #include "f_op/f_op_actor_iter.h"
@@ -68,6 +73,23 @@ int find_king(void* p, void*) {
 }  // namespace
 
 namespace {
+fopAc_ac_c* s_coach = nullptr;
+int find_coach(void* p, void*) {
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
+    if (fopAcM_GetName(ac) != fpcNm_NPC_COACH_e) return 0;
+    s_coach = ac;
+    return 1;
+}
+fopAc_ac_c* s_foe = nullptr;
+f32 s_foeD = 0.0f;
+int find_foe(void* p, void* center) {
+    fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
+    const s16 n = fopAcM_GetName(ac);
+    if (n != fpcNm_E_RD_e && n != fpcNm_E_WB_e) return 0;
+    const f32 d = ac->current.pos.abs(*static_cast<cXyz*>(center));
+    if (s_foe == nullptr || d < s_foeD) { s_foe = ac; s_foeD = d; }
+    return 0;
+}
 fopAc_ac_c* s_ganon = nullptr;
 int find_ganon(void* p, void*) {
     fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
@@ -98,6 +120,42 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
             reinterpret_cast<e_wb_class*>(s_king)->lap_num = s8(8 - s_kbChase);
             s_kbDone = true;
             ::zm::dev("lab KBCHASE: King Bulblin needs {} more hits (TP 8)", s_kbChase);
+        }
+    }
+    static const bool s_coachSafe = std::getenv("ZM_DEV_COACHSAFE") != nullptr;
+    if (s_coachSafe && std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+        s_coach = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_coach, nullptr);
+        if (daNpcCoach_c* c = static_cast<daNpcCoach_c*>(s_coach)) {
+            const int half = c->attr().damage_durability / 2;
+            if (c->mTotalDmgRecv > half) c->mTotalDmgRecv = half;
+        }
+    }
+    static const bool s_coachGo = std::getenv("ZM_DEV_COACHGO") != nullptr;
+    if (s_coachGo && std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+        s_coach = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_coach, nullptr);
+        static int s_still = 0;
+        if (daNpcCoach_c* c = static_cast<daNpcCoach_c*>(s_coach); c != nullptr && c->mChPath.isPath()) {
+            // (not at its start, where it waits for Link on Epona by it: only once it has driven 3000 from there)
+            static cXyz s_from = c->current.pos;
+            const bool away = c->current.pos.absXZ(s_from) > 3000.0f;
+            s_still = away && c->speedF < 1.0f && !dComIfGp_event_runCheck() ? s_still + 1 : 0;
+            if (s_still > 120 && c->mChPath.getArg2() == 0 && !dComIfGs_isSaveDunSwitch(c->mChPath.getArg3())) {
+                dComIfGs_onSaveDunSwitch(c->mChPath.getArg3());
+                ::zm::dev("lab COACHGO: wagon waited at its path point on switch {:#x}: set", int(c->mChPath.getArg3()));
+                s_still = 0;
+            }
+        }
+    }
+    // (dev: the wagon's fire / damage as it changes)
+    if (static int s_dmg = -1; std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+        s_coach = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_coach, nullptr);
+        if (daNpcCoach_c* c = static_cast<daNpcCoach_c*>(s_coach); c != nullptr && (c->mTotalDmgRecv / 10) != s_dmg) {
+            s_dmg = c->mTotalDmgRecv / 10;
+            ::zm::dev("story: wagon damage {} / {} (fire arrows stuck {}), at ({:.0f}, {:.0f})", c->mTotalDmgRecv, c->attr().damage_durability,
+                      c->field_0x24c0, c->current.pos.x, c->current.pos.z);
         }
     }
     // (dev: Ganondorf's health as it changes - TP's hits on him)
@@ -172,6 +230,43 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
+    if (a != nullptr && h != nullptr && std::strcmp(name, "escort") == 0) {
+        // ("auto escort": ride beside Telma's wagon - 350 to its left - spur when behind, B at a rider within 600)
+        s_coach = nullptr;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_coach, nullptr);
+        hx = 0.0f;
+        hy = 0.0f;
+        if (s_coach == nullptr) return true;
+        const s16 cy = s_coach->shape_angle.y, y = h->shape_angle.y;
+        const cXyz aim = s_coach->current.pos - cXyz(cM_ssin(cy), 0.0f, cM_scos(cy)) * 700.0f;  // (behind it)
+        const cXyz da = aim - h->current.pos;
+        const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
+        static int s_e = 0;
+        s_e++;
+        if (da.absXZ() > 150.0f) {
+            hy = 1.0f;
+            hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f, 1.0f);
+            if (afwd > 900.0f && (s_e % 45) == 0) hold |= PAD_BUTTON_A;
+        }
+        s_foe = nullptr;
+        cXyz me = h->current.pos;
+        fopAcIt_Executor((fopAcIt_ExecutorFunc)find_foe, &me);
+        if (s_foe != nullptr && s_foeD < 600.0f && (s_e % 12) == 0) hold |= PAD_BUTTON_B;
+        // (the wagon on fire, ahead within reach: a boomerang throw straight ahead - the Y item, a tap - every 3 s; TP's
+        // gale puts the fire arrows out)
+        const cXyz dc = s_coach->current.pos - h->current.pos;
+        const f32 cfwd = dc.x * cM_ssin(y) + dc.z * cM_scos(y);
+        // (TP's hint: "lock on with L and use your Gale Boomerang": L held, Y tapped while locked)
+        if (static_cast<daNpcCoach_c*>(s_coach)->field_0x24c0 > 0 && cfwd > 200.0f && cfwd < 1400.0f && (s_e % 90) < 40) {
+            hold |= PAD_TRIGGER_L;
+            if ((s_e % 90) >= 15 && (s_e % 90) < 22) hold |= PAD_BUTTON_Y;
+            if ((s_e % 90) == 0) ::zm::dev("auto escort: boomerang at the burning wagon ({:.0f} ahead)", cfwd);
+        }
+        // (a talk - Midna's hints - goes on with A; off Epona, A by her side gets back on)
+        if ((dComIfGp_event_runCheck() || !a->checkHorseRide()) && (s_e % 30) == 0) hold |= PAD_BUTTON_A;
+        if ((s_e % 60) == 0) ::zm::dev("auto escort: wagon {:.0f} ahead {:.0f} left of the spot; foe {:.0f}", afwd, aleft, s_foe ? s_foeD : -1.0f);
+        return true;
+    }
     if (a == nullptr || h == nullptr || (std::strcmp(name, "joust") != 0 && !chase)) return false;
     s_king = nullptr;
     fopAcIt_Executor((fopAcIt_ExecutorFunc)find_king, nullptr);
