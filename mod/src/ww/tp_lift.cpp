@@ -159,8 +159,20 @@ static void dev_trace_actor(daAlink_c* link) {
               (a->current.pos - link->current.pos).absXZ());
 }
 
+// lab: ZM_DEV_PROCPOS=1 - TP Link's proc changes with his position and speed (slide distances for TP references)
+static void dev_proc_pos(daAlink_c* link) {
+    static const bool s_on = std::getenv("ZM_DEV_PROCPOS") != nullptr;
+    if (!s_on || link == nullptr) return;
+    static int s_last = -1;
+    if (link->mProcID == s_last) return;
+    s_last = link->mProcID;
+    ::zm::dev("procpos: TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}", int(link->mProcID), link->current.pos.x, link->current.pos.y,
+              link->current.pos.z, link->mNormalSpeed);
+}
+
 void dev_carry_spawn(daAlink_c* link) {
     dev_unsword(link);
+    dev_proc_pos(link);
     dev_trace_actor(link);
     dev_pos2_tp(link);
     dev_do_trace(link);
@@ -198,6 +210,7 @@ void dev_carry_spawn(daAlink_c* link) {
         {"dekubaba", fpcNm_E_DB_e, 0xD4F1FFFF, 0},     // a Deku Baba (Forest Temple room 10's param): knock-back tests
         {"kago", fpcNm_OBJ_KAGO_e, 0x00000000, 0},     // Uli's cradle (type 0 = the liftable story one; argument 0)
         {"canoe", fpcNm_CANOE_e, 0x00000000, 0},       // a free canoe (Hena's pond ACTR param): TP's "Get on" tests
+        {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},    // a Lizalfos (guard-slip tests: large blows)
     };
     f32 dist = 80.0f;
     if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));

@@ -6475,23 +6475,25 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
             m_HIO->mNockback.m.field_0x10
         );
         dVar5 = damage_vec->absXZ();
-        mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * dVar5) + m_HIO->mNockback.m.field_0x14; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
+        mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * dVar5) + m_HIO->mNockback.m.field_0x14;
         mProcVar0.m34D0 = m_HIO->mNockback.m.field_0x2;
         m35A0 = m_HIO->mNockback.m.field_0x1C;
         m35A4 = m_HIO->mNockback.m.field_0x20;
         m35A8 = m_HIO->mNockback.m.field_0x24;
         m35AC = m_HIO->mNockback.m.field_0x28;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         dVar5 = cM_rnd();
         mProcVar6.m3570 = dVar5 < 0.2f ? 1 : 0;
     } else {
         setSingleMoveAnime(ANM_DIFENCEA, m_HIO->mGuard.m.field_0x4, m_HIO->mGuard.m.field_0x8, m_HIO->mGuard.m.field_0x0, m_HIO->mGuard.m.field_0xC);
         dVar5 = damage_vec->absXZ();
-        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * dVar5) + m_HIO->mGuard.m.field_0x10; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
+        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * dVar5) + m_HIO->mGuard.m.field_0x10;
         mProcVar0.m34D0 = m_HIO->mGuard.m.field_0x2;
         m35A0 = m_HIO->mGuard.m.field_0x18;
         m35A4 = m_HIO->mGuard.m.field_0x1C;
         m35A8 = m_HIO->mGuard.m.field_0x20;
         m35AC = m_HIO->mGuard.m.field_0x24;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = 0;
     }
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
@@ -8258,21 +8260,23 @@ BOOL daPy_lk_c::procGuardSlip_init() {
     {
         setSingleMoveAnime(anm, m_HIO->mNockback.m.field_0x8, m_HIO->mNockback.m.field_0xC, m_HIO->mNockback.m.field_0x0, m_HIO->mNockback.m.field_0x10);
         mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * damage_vec->absXZ()) +
-                    m_HIO->mNockback.m.field_0x14; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
+                    m_HIO->mNockback.m.field_0x14;
         mProcVar0.m34D0 = m_HIO->mNockback.m.field_0x2;
         m35A0 = m_HIO->mNockback.m.field_0x1C;
         m35A4 = m_HIO->mNockback.m.field_0x20;
         m35A8 = m_HIO->mNockback.m.field_0x24;
         m35AC = m_HIO->mNockback.m.field_0x28;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = cM_rnd() < 0.2f ? 1 : 0;
     } else {
         setSingleMoveAnime(anm, m_HIO->mGuard.m.field_0x4, m_HIO->mGuard.m.field_0x8, m_HIO->mGuard.m.field_0x0, m_HIO->mGuard.m.field_0xC);
-        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * damage_vec->absXZ()) + m_HIO->mGuard.m.field_0x10; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
+        mNormalSpeed = (m_HIO->mGuard.m.field_0x14 * damage_vec->absXZ()) + m_HIO->mGuard.m.field_0x10;
         mProcVar0.m34D0 = m_HIO->mGuard.m.field_0x2;
         m35A0 = m_HIO->mGuard.m.field_0x18;
         m35A4 = m_HIO->mGuard.m.field_0x1C;
         m35A8 = m_HIO->mGuard.m.field_0x20;
         m35AC = m_HIO->mGuard.m.field_0x24;
+        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = 0;
     }
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {

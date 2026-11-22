@@ -36,8 +36,14 @@ RULES = [
     # Knock-back from a TP hit: WW's speed = |hit vector| * rate + base, uncapped; a TP Deku Baba's bite hands
     # over its hidden collider's jump (~36000) -> speed 1815, 50 s stuck. TP caps at its max run speed
     # (procDamageInit; ww_knock.inc)
-    (r"(mNormalSpeed =\s*\(m_HIO->m(?:Dam\.mDamage|Nockback|Guard)\.m\.field_0x[0-9A-Fa-f]+ \* (?:damage_vec->absXZ\(\)|dVar5)\) \+\s*m_HIO->m(?:Dam\.mDamage|Nockback|Guard)\.m\.field_0x[0-9A-Fa-f]+;)(?! zm_knock_cap)",
+    (r"(mNormalSpeed =\s*\(m_HIO->mDam\.mDamage\.m\.field_0x[0-9A-Fa-f]+ \* damage_vec->absXZ\(\)\) \+\s*m_HIO->mDam\.mDamage\.m\.field_0x[0-9A-Fa-f]+;)(?! zm_knock_cap)",
      r"\1 zm_knock_cap(this); // [zeldamix] TP's knock speed cap", "knock speed TP cap"),
+    # ... but the guard slips (critic r1, D59) follow TP's guard-slip rule instead: TP's speed per attack class and
+    # TP's slow-down (ww_knock.inc zm_guard_slip_tp), after WW's own values are set (its poses stay)
+    (r"( zm_knock_cap\(this\); // \[zeldamix\] TP's knock speed cap)(?=\r?\n\s+mProcVar0\.m34D0 = m_HIO->m(?:Nockback|Guard)\.m\.field_0x2;)",
+     r"", "guard slip: no knock cap"),
+    (r"(        m35AC = m_HIO->m(?:Nockback\.m\.field_0x28|Guard\.m\.field_0x24);[^\r\n]*)(\r?\n)(?!        zm_guard_slip_tp)",
+     r"\1\2        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down\2", "guard slip TP speeds"),
     # The A label for his jump attack (locked on, sword out): WW shows its "Jump" (end of daPy_lk_c::execute:
     # UNK43 -> JUMP_e); TP shows "Attack" for it (d_a_alink.cpp:18811, UNK_134 -> BUTTON_STATUS_ATTACK at the end
     # of its frame). TP's label; the jump attack itself still reads UNK43 earlier in the frame (checkNextAction)
