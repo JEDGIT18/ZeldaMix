@@ -233,6 +233,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_csduel_place(tp, &pos);                  // his last blow on Ganondorf (ww_cs_duel.inc)
     zm_puppet_horse_place(tp, &pos, &yaw);      // on TP's Epona: his hips on TP Link's (ww_horse.inc)
     zm_puppet_bosshang_place(b, tp);            // riding a boss: tilted with it (ww_hookactor.inc)
+    zm_puppet_dkcaught_place(b, tp);            // caught by a TP Deku Baba: drawn up to its mouth (ww_dkcaught.inc)
     b->current.pos = b->old.pos = pos;
     b->shape_angle.y = b->current.angle.y = yaw;
     b->speed = cXyz::Zero;

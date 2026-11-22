@@ -211,6 +211,7 @@ void dev_carry_spawn(daAlink_c* link) {
         {"kago", fpcNm_OBJ_KAGO_e, 0x00000000, 0},     // Uli's cradle (type 0 = the liftable story one; argument 0)
         {"canoe", fpcNm_CANOE_e, 0x00000000, 0},       // a free canoe (Hena's pond ACTR param): TP's "Get on" tests
         {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},    // a Lizalfos (guard-slip tests: large blows)
+        {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},    // a Baba Serpent (catch tests, like the Deku Baba's)
     };
     f32 dist = 80.0f;
     if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));

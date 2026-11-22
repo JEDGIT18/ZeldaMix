@@ -159,6 +159,7 @@ f32 zm_ledge_max(daPy_lk_c* b);
 f32 zm_step_max(daPy_lk_c* b);   // small-jump limit: WW's 75, TP's 100 while carrying
 void zm_knock_cap(daPy_lk_c* b);  // knock speed from a TP hit: TP's cap (ww_knock.inc)
 void zm_guard_slip_tp(daPy_lk_c* b);  // guard slips: TP's speed by attack class and slow-down (ww_knock.inc)
+void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp);  // TP's Deku Baba catch: drawn lifted (ww_dkcaught.inc)
 void zm_sword_taken(daPy_lk_c* b);  // TP has no sword equipped: none in his hand (ww_tpequip.inc)
 void zm_vjump_init(daPy_lk_c* b);
 void zm_vjump_rise(daPy_lk_c* b);
