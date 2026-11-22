@@ -425,6 +425,13 @@ bool ww_lockon_camera(dCamera_c* cam) {
         if (l > 1.0f) cross += back * (10.0f / l);
         s_view.eye = cross;
     }
+    static const bool s_trace = std::getenv("ZM_DEV_LOCKCAMTRACE") != nullptr;
+    if (s_trace && (s_work.frames % 5) == 0) {
+        zm::dev("lockcam f{} tgt {} hidden {} user {} yaw {:.0f} eyeU {:.0f} rel {:.0f} lon {:.0f} R {:.0f} c->p {:.0f}",
+                s_work.frames, target ? 1 : 0, hidden ? 1 : 0, s_user ? 1 : 0, cSAngle(pl.yaw).Degree(),
+                s_view.dir.U().Degree(), rel.Degree(), lon.Degree(), s_view.dir.R(),
+                (s_view.center - pl.attnPos).abs());
+    }
     s_work.frames++;
 
     cam->mCenter = s_lastCenter = s_view.center;
