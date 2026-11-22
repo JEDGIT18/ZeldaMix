@@ -21,6 +21,9 @@ f32 g_zmHsJumpLean = 18.0f;   // HORSEJUMPLEAN=deg: his forward lean over TP's h
 f32 s_hsJumpLeanNow = 0.0f;   // (the lean on now, eased)
 int s_hsJumpAfter = 0;        // (frames of her landing recovery after TP's jump procs: seat kept, lean eased out)
 f32 s_hsSeatDy = -1.0e9f;     // his hips over her saddle joint while riding (TP Link's, eased; -1e9: not measured)
+f32 g_zmHsLandUp = 0.0f;      // HORSELANDUP=deg: how much further forward than riding his upper body may tip over TP's jump / landing
+f32 s_hsLandUpNow = 0.0f;     // (that, eased, deg)
+f32 s_hsPitchBase = -1.0e9f;  // her saddle's pitch while plainly riding (eased mean, deg)
 f32 g_zmHsLookDown[2] = {30.0f, 30.0f};  // HORSELOOKDOWN=yawMax,pitchDown (deg): his look in TP's LOOK_DOWN
 int g_zmHsDam[5] = {0x65, 0x62, 0x6E, 0x6F, 0x61};  // HORSEDAM=f,b,l,r,d: his flinch for TP's small hit on her (DAMF/B/L/R, DAM)
 bool s_hsUpperFree = false;          // a WW upper-body move of his own on her: his arms not dropped to the reins
@@ -33,6 +36,7 @@ f32 g_zmHsGoDeg = 0.0f;
 bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEGO=%d,%f,%f,%f,%f", &g_zmHsGo[0], &g_zmHsGoPos.x, &g_zmHsGoPos.y, &g_zmHsGoPos.z, &g_zmHsGoDeg) >= 5) return true;
     if (std::sscanf(line, "HORSEJUMPLEAN=%f", &g_zmHsJumpLean) == 1) return true;
+    if (std::sscanf(line, "HORSELANDUP=%f", &g_zmHsLandUp) == 1) return true;
     if (std::sscanf(line, "HORSELOOKDOWN=%f,%f", &g_zmHsLookDown[0], &g_zmHsLookDown[1]) >= 1) return true;
     if (std::sscanf(line, "HORSEWHOOP=%x,%d,%d", (unsigned*)&g_zmHsWhoop[0], &g_zmHsWhoop[1], &g_zmHsWhoop[2]) >= 1) return true;
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
@@ -206,17 +210,33 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
     else if (s_hsJumpAfter > 0) s_hsJumpAfter--;
     // (TP Link leans from the take-off through the whole flight to the landing: on for all of PROC_HORSE_JUMP, eased out
     // during PROC_HORSE_LAND - critic r1)
-    cLib_addCalc2(&s_hsJumpLeanNow, tpProc == ::daAlink_c::PROC_HORSE_JUMP ? g_zmHsJumpLean : 0.0f, 0.35f, 4.0f);
     ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
     const int tj = g_zmHsJnt[0];
-    if (h == NULL || fopAcM_GetName(h) != ::fpcNm_HORSE_e || a->mpLinkModel == NULL || tj < 0) return;
+    const bool mare = h != NULL && fopAcM_GetName(h) == ::fpcNm_HORSE_e;
+    // her saddle's pitch (+: nose down, as zm_horse_tilt tips him) over her plain-riding mean
+    const f32 pitch = mare ? zm_horse_tilt(a).x * (360.0f / 65536.0f) : 0.0f;
+    const f32 down = mare && s_hsPitchBase > -1.0e8f ? pitch - s_hsPitchBase : 0.0f;
+    // At the jump's tail (she noses down to land) and the landing TP Link's upper body stays about upright while she
+    // pitches nose-down; his hips follow her saddle (seat), so (main, critic r1 A: his head was almost on her neck) his
+    // upper body is never tipped further forward in the world than when plainly riding (her mean saddle pitch + his
+    // riding lean, + HORSELANDUP deg): whatever her pitch plus his flight lean would put past that is taken back out at
+    // his body-lean joint. Early in the flight (her nose up) that never bites - his flight lean shows as before; as she
+    // noses down his lean gives way smoothly (her pitch is smooth), into the upright landing.
+    const bool window = jump || s_hsJumpAfter > 0;
+    cLib_addCalc2(&s_hsJumpLeanNow, tpProc == ::daAlink_c::PROC_HORSE_JUMP ? g_zmHsJumpLean : 0.0f, 0.35f, 4.0f);
+    const f32 over = s_hsJumpLeanNow + down - g_zmHsLandUp;  // (his upper body's tip past his riding one, deg)
+    if (window && mare && s_hsPitchBase > -1.0e8f) s_hsLandUpNow = std::fmax(0.0f, over);
+    else cLib_addCalc2(&s_hsLandUpNow, 0.0f, 0.5f, 6.0f);
+    if (!mare || a->mpLinkModel == NULL || tj < 0) return;
     if (jump || s_hsJumpAfter > 0) {  // (dev: his lean and TP Link's hips over her saddle through the jump)
-        ::zm::dev("hjump TP proc {:#x} f {:.0f} lean {:.1f} tpHipDy {:.1f} seatDy {:.1f}", tpProc, a->mUnderFrameCtrl[0].getFrame(), s_hsJumpLeanNow,
+        ::zm::dev("hjump TP proc {:#x} f {:.0f} lean {:.1f} up {:.1f} (her pitch {:.1f} base {:.1f}) tpHipDy {:.1f} seatDy {:.1f}", tpProc,
+                  a->mUnderFrameCtrl[0].getFrame(), s_hsJumpLeanNow, s_hsLandUpNow, pitch, s_hsPitchBase,
                   a->mpLinkModel->getAnmMtx(u16(tj))[1][3] - h->getSaddleMtx()[1][3], s_hsSeatDy);
     }
     if (!jump && s_hsJumpAfter == 0 && tpProc != ::daAlink_c::PROC_HORSE_RIDE && tpProc != ::daAlink_c::PROC_HORSE_GETOFF && tpProc != ::daAlink_c::PROC_HORSE_HANG) {
         const f32 dy = a->mpLinkModel->getAnmMtx(u16(tj))[1][3] - h->getSaddleMtx()[1][3];
         s_hsSeatDy = s_hsSeatDy < -1.0e8f ? dy : s_hsSeatDy + (dy - s_hsSeatDy) * 0.05f;
+        s_hsPitchBase = s_hsPitchBase < -1.0e8f ? pitch : s_hsPitchBase + (pitch - s_hsPitchBase) * 0.05f;
     }
 }
 // zm_puppet_horse_place: TP Link's hip height for his hips (kept from sinking under the saddle in TP's jump / landing)

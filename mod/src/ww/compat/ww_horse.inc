@@ -1603,7 +1603,7 @@ bool s_hsJntOn[4] = {false, false, false, false};  // (set each frame by zm_hors
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};
 const int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e, CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
-f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow : g_zmHsHead; }
+f32 zm_horse_jnt_deg(int i) { return i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow - s_hsLandUpNow : g_zmHsHead; }
 template <int I>
 int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     if (s_hsJntPrev[I]) s_hsJntPrev[I](node, timing);
