@@ -11,6 +11,7 @@
 #include "ww/compat/pre.hpp"
 
 #include "SSystem/SComponent/c_counter.h"
+#include "d/actor/d_a_player.h"
 #include "d/d_attention.h"
 #include "d/d_bg_s_lin_chk.h"
 #include "d/d_camera.h"
@@ -62,6 +63,9 @@ f32 customRBRatio(f32 x, f32 y) {
     return rationalBezierRatio(x * 1.41421356f, y);
 }
 f32 xzDist(const cXyz& a, const cXyz& b) { return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)); }
+
+// ZM_DEV_CAMOLD=1 (lab A/B): the camera as it was before CAMERA's fixes (2026-11-22)
+const bool kCamOld = std::getenv("ZM_DEV_CAMOLD") != nullptr;
 
 // ---- dCamSetup_c defaults (tww d_cam_param.cpp) ----
 constexpr f32 kCusCus = 0.2f;
@@ -351,22 +355,64 @@ void ww_lockon_trace(const camera_class* c) {
         const cXyz& sh = ((const camera_process_class*)c)->mCamera.mShake.mEyeShake;
         if (sh.abs() > 0.05f) ::zm::dev("shaketrace: eye shake ({:.2f},{:.2f},{:.2f}) size {:.2f}", sh.x, sh.y, sh.z, sh.abs());
     }
-    static const bool s_on = std::getenv("ZM_DEV_CAMTRACE") != nullptr;
+    // ZM_DEV_CAMTRACE=2: also the 2 s after each lock ends (the hand-back into TP's camera) and the frames before
+    // (the L press: "L 1")
+    static const int s_on = [] { const char* v = std::getenv("ZM_DEV_CAMTRACE"); return v ? std::max(1, std::atoi(v)) : 0; }();
     if (!s_on || c == nullptr) return;
     dAttention_c* attn = dComIfGp_getAttention();
-    if (!attn || !attn->Lockon()) return;
+    static int s_after = 0, s_lockF = 0;
+    const bool lock = attn && attn->Lockon();
+    s_lockF = lock ? s_lockF + 1 : 0;
+    if (lock) s_after = 60;
+    else if (s_after > 0) s_after--;
+    if (!attn || (!lock && !(s_on >= 2 && (s_after > 0 || mDoCPd_c::getHoldL(PAD_1))))) return;
     const fopAc_ac_c* pl = dComIfGp_getPlayer(0);
     const fopAc_ac_c* tg = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
     const cXyz& e = c->view.lookat.eye;
     const cXyz& ce = c->view.lookat.center;
     const f32 yaw = f32(cM_atan2s(e.x - ce.x, e.z - ce.z)) * (180.0f / 32768.0f);
     const bool ww = s_dbg.frame == int(g_Counter.mCounter0);
+    // his head top and feet on screen as drawn (1 = the screen's edge; 9 = behind the eye): WW Link's body, else
+    // TP Link's; across from the view's own aspect (its last projection)
+    cXyz head, feet;
+    WwLockonPlayer me;
+    if (ww_lockon_player(&me)) {
+        head = me.head;
+        feet = me.feet;
+    } else if (pl) {
+        head = ((const daPy_py_c*)pl)->getHeadTopPos();
+        feet = pl->current.pos;
+    }
+    const f32 aspect = c->view.projMtx[0][0] > 0.0001f ? c->view.projMtx[1][1] / c->view.projMtx[0][0] : c->view.aspect;
+    auto ndc = [&](const cXyz& p, f32* x, f32* y) {
+        *x = *y = 9.0f;
+        cXyz fwd = ce - e;
+        const f32 fl = fwd.abs();
+        if (fl < 1.0f) return;
+        fwd *= 1.0f / fl;
+        cXyz right(-fwd.z, 0.0f, fwd.x);
+        const f32 rl = right.abs();
+        if (rl < 0.001f) return;
+        right *= 1.0f / rl;
+        const cXyz up(right.y * fwd.z - right.z * fwd.y, right.z * fwd.x - right.x * fwd.z, right.x * fwd.y - right.y * fwd.x);
+        const cXyz d = p - e;
+        const f32 z = d.x * fwd.x + d.y * fwd.y + d.z * fwd.z;
+        if (z <= 1.0f) return;
+        const f32 t = std::tan(c->view.fovy * 0.5f * 0.017453293f);
+        *x = (d.x * right.x + d.y * right.y + d.z * right.z) / (z * t * aspect);
+        *y = -(d.x * up.x + d.y * up.y + d.z * up.z) / (z * t);
+    };
+    f32 hx, hy, fx, fy;
+    ndc(head, &hx, &hy);
+    ndc(feet, &fx, &fy);
     ::zm::dev("camtrace: eye ({:.1f},{:.1f},{:.1f}) ctr ({:.1f},{:.1f},{:.1f}) yaw {:.2f} fovy {:.1f} pl ({:.1f},{:.1f},{:.1f}) tg ({:.1f},{:.1f},{:.1f}) "
-              "ww {} hid {} side {} pm {} | baseY {:.1f} off R {:.1f} V {:.2f} U {:.2f} reach {:.1f} tgtV {:.2f} gnd {} cush {:.2f}",
+              "ww {} hid {} side {} pm {} | baseY {:.1f} off R {:.1f} V {:.2f} U {:.2f} reach {:.1f} tgtV {:.2f} gnd {} cush {:.2f} "
+              "| hd {:.2f},{:.2f} ft {:.2f},{:.2f} lock {} lf {} L {} asp {:.2f} bo {}",
               e.x, e.y, e.z, ce.x, ce.y, ce.z, yaw, c->view.fovy, pl ? pl->current.pos.x : 0.0f, pl ? pl->current.pos.y : 0.0f,
               pl ? pl->current.pos.z : 0.0f, tg ? tg->attention_info.position.x : 0.0f, tg ? tg->attention_info.position.y : 0.0f,
               tg ? tg->attention_info.position.z : 0.0f, int(ww), int(ww && s_dbg.hidden), ww ? s_dbg.side : -1, s_pmode,
-              s_dbg.baseY, s_dbg.offR, s_dbg.offV, s_dbg.offU, s_dbg.reach, s_dbg.tgtV, int(s_dbg.ground), s_dbg.cushion);
+              s_dbg.baseY, s_dbg.offR, s_dbg.offV, s_dbg.offU, s_dbg.reach, s_dbg.tgtV, int(s_dbg.ground), s_dbg.cushion, hx, hy,
+              fx, fy, int(lock), s_lockF, int(mDoCPd_c::getHoldL(PAD_1) != 0), aspect, s_blendOut);
 }
 
 // Called after TP's camera ran: true = the view was replaced with Wind Waker's lock-on view
@@ -447,7 +493,10 @@ bool ww_lockon_camera(dCamera_c* cam) {
         s_pyaw = shown.U();
         s_plat = cSAngle(std::max(10.0f, std::min(35.0f, shown.V().Degree())));
         s_pR = s_pR0 = std::max(300.0f, shown.R());
-        s_pcenter = s_lastCenter;
+        // the shown centre: s_view's (last frame's, or TP's at the lock's first frame) or the ease's. Not s_lastCenter: on
+        // a lock's first frame that is still the previous lock's last centre - or (0,0,0) before the first lock: a parry
+        // within a frame of L looked from the world's origin and lost him for 6 frames (CAMERA 2026-11-22, main_oc.log)
+        s_pcenter = kCamOld ? s_lastCenter : s_pmode == PCAM_OFF ? s_view.center : s_ec;
         if (s_pmode == PCAM_OFF) s_lift = 0.0f;
         s_pmode = PCAM_MOVE;
     } else if (s_pmode == PCAM_MOVE && !pl.parry) {
