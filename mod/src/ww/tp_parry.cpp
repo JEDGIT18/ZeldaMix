@@ -155,8 +155,10 @@ void darknut(const fopAc_ac_c* a, ParryWindow& w) {
         if (m2 == 1) open(w, ROLL, 18.0f, 29.0f, f, 500.0f, 230.0f, 150.0f, "Darknut slash (armoured)");
         else if (m2 == 2) open(w, JUMP, 22.0f, 30.0f, f, 500.0f, 230.0f, 150.0f, "Darknut overhead (armoured)");
     } else if (e->mActionMode1 == daB_TN_c::ACT_ATTACKL) {
-        if (m2 == 1 || m2 == 101) open(w, ROLL, 7.0f, 14.0f, f, 500.0f, 230.0f, 150.0f, "Darknut thrust");
-        else if (m2 == 2 || m2 == 102) open(w, ROLL, 13.0f, 38.0f, f, 500.0f, 230.0f, 150.0f, "Darknut double slash");
+        // (behind it at 110, not 150: without its armour its body spheres shrink from 40 to 30 (d_a_b_tn.cpp:4681-4686)
+        // and the cut swung short at 150-166 off, 0 of 2 - lab f_tn)
+        if (m2 == 1 || m2 == 101) open(w, ROLL, 7.0f, 14.0f, f, 500.0f, 230.0f, 110.0f, "Darknut thrust");
+        else if (m2 == 2 || m2 == 102) open(w, ROLL, 13.0f, 38.0f, f, 500.0f, 230.0f, 110.0f, "Darknut double slash");
     }
 }
 
