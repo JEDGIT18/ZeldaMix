@@ -30,6 +30,9 @@ RULES = [
     # to 170, and 170-250 a hop and climb: WW's jump-and-hang (type 9) with a real hop for the extra height
     # (ww_climb.inc). setFrontWallType looks up to zm_ledge_max (250 on foot) ...
     (r"m_HIO->mWallCatch\.m\.field_0x18", "zm_ledge_max(this)", "ledges up to TP's 250"),
+    # ... and the step (small jump) limit: WW's 75 empty-handed, TP's step rule while carrying (TP Link steps
+    # up to 100 with a load: the Snowpeak cannon's 76 loading step for "Insert"; ww_climb.inc zm_step_max)
+    (r"m_HIO->mWallCatch\.m\.field_0xC\b", "zm_step_max(this)", "carry step TP"),
     # ... and the vertical jump rises the rest before he catches the ledge
     (r"(    mNormalSpeed = 0\.0f;\r?\n    speed\.y = 0\.0f;\r?\n)(    return true;\r?\n\}\r?\n\r?\n/\* 80116FEC-80117088)",
      r"\1    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach\n\2", "high ledge hop init"),

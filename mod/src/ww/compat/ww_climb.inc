@@ -16,6 +16,25 @@ f32 zm_ledge_max(daPy_lk_c* b) {
     return 250.0f;
 }
 
+// setFrontWallType's small-jump (step) limit. Empty-handed: WW's hop (< 75; above that WW climbs). Carrying
+// a load: TP's rule (d_a_alink.cpp setFrontWallType ~8914 + checkFrontWallTypeAction ~11114): with a grab
+// anime TP Link only takes a step, any front step below mWallHang small_jump_height (100) -> PROC_STEP_MOVE,
+// and only where there is room on top: a line at the edge + l_autoUpHeight (30.01) from 10 in front to 36.5
+// past the edge must be clear (unless the step's ground code is 6). WW's own carry limit was its 75, so the
+// Snowpeak cannon's 76 loading step stopped him and TP's "Insert" (55-95 above the cannon) never came.
+f32 zm_step_max(daPy_lk_c* b) {
+    if (!b->checkGrabAnime()) return b->m_HIO->mWallCatch.m.field_0xC;
+    if (::dComIfG_Bgsp().GetGroundCode(b->mGndChk) != 6) {
+        const f32 nx = cM_ssin(b->m352C), nz = cM_scos(b->m352C);  // the wall's normal (toward him)
+        cXyz s(b->m3724.x + 10.0f * nx, b->m3724.y + 30.01f, b->m3724.z + 10.0f * nz);
+        cXyz e(b->m3724.x - 36.5f * nx, s.y, b->m3724.z - 36.5f * nz);
+        ::dBgS_LinChk lc;
+        lc.Set(&s, &e, NULL);
+        if (::dComIfG_Bgsp().LineCross(&lc)) return 0.0f;  // no room on top: TP takes no step
+    }
+    return ::daAlinkHIO_wallHang_c0::m.small_jump_height;
+}
+
 void zm_vjump_init(daPy_lk_c* b) {
     s_vjBaseY = b->current.pos.y;
     s_vjExtra = std::max(0.0f, (b->m3724.y - b->current.pos.y) - b->m_HIO->mWallCatch.m.field_0x18);

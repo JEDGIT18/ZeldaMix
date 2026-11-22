@@ -156,6 +156,7 @@ f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame);  // its frame
 void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame);  // bind pose if the anim has too few joints
 // ledges above WW's reach (ww_climb.inc)
 f32 zm_ledge_max(daPy_lk_c* b);
+f32 zm_step_max(daPy_lk_c* b);   // small-jump limit: WW's 75, TP's 100 while carrying
 void zm_vjump_init(daPy_lk_c* b);
 void zm_vjump_rise(daPy_lk_c* b);
 bool zm_no_auto_fall(daPy_lk_c* b);

@@ -10,6 +10,7 @@
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_obj_carry.h"
+#include "d/actor/d_a_obj_Y_taihou.h"
 #include "f_op/f_op_actor_mng.h"
 
 namespace ww {
@@ -76,9 +77,30 @@ int tp_carry_type(fopAc_ac_c* actor) {
 // ahead, A lifts it; the others in an arc further out. Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru,
 // dokuro, bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone / bigstone (Obj_Stone small /
 // big), bombf (a Bomb Flower), cstatue (a small Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying).
+// lab (ZM_DEV_CARRY): the Snowpeak cannons' state (ball loaded, bomb started, event command) when it changes
+static void* dev_cannon_watch(void* a, void*) {
+    if (fopAcM_GetName((fopAc_ac_c*)a) != fpcNm_Obj_Ytaihou_e) return nullptr;
+    daObjYtaihou_c* c = (daObjYtaihou_c*)a;
+    static u32 s_last[8] = {};
+    static fpc_ProcID s_ids[8] = {};
+    const u32 key = u32(c->mIronBallId != -1) | (u32(u16(c->mStartBomb)) << 1) | (u32(c->eventInfo.mCommand) << 17);
+    for (int i = 0; i < 8; i++) {
+        if (s_ids[i] != fopAcM_GetID(c) && s_ids[i] != 0) continue;
+        s_ids[i] = fopAcM_GetID(c);
+        if (s_last[i] != key) {
+            s_last[i] = key;
+            ::zm::dev("cannon {}: ball {} start {} event cmd {}", int(fopAcM_GetID(c)), c->mIronBallId != -1 ? 1 : 0,
+                      int(c->mStartBomb), int(c->eventInfo.mCommand));
+        }
+        break;
+    }
+    return nullptr;
+}
+
 void dev_carry_spawn(daAlink_c* link) {
     static const char* s_v = std::getenv("ZM_DEV_CARRY");
     if (s_v == nullptr || link == nullptr) return;
+    fopAcM_Search(dev_cannon_watch, nullptr);
     static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;  // (each stage: a new TP Link)
     static int s_frames = 0;
     if (s_link != fopAcM_GetID(link)) s_frames = 0;

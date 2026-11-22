@@ -4779,10 +4779,10 @@ void daPy_lk_c::setFrontWallType() {
         }
     } else if (fVar3 >= 0.1f + zm_ledge_max(this)) {
         // TODO?
-    } else if (!checkGrabAnime() || !(fVar3 >= 0.1f + m_HIO->mWallCatch.m.field_0xC)) {
+    } else if (!checkGrabAnime() || !(fVar3 >= 0.1f + zm_step_max(this))) {
         if (fVar3 < 27.09f) {
             return;
-        } else if (fVar3 < m_HIO->mWallCatch.m.field_0xC + 0.1f) {
+        } else if (fVar3 < zm_step_max(this) + 0.1f) {
             mFrontWallType = 6;
         } else if (fVar3 < m_HIO->mWallCatch.m.field_0x10 + 0.1f) {
             mFrontWallType = 7;
