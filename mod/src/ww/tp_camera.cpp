@@ -20,6 +20,7 @@ namespace zm {
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);  // ww_body.inc
 bool ww_bow_camera_active();  // ww_body.inc: his first-person bow view this frame
 bool ww_lockon_camera(dCamera_c* cam);  // ww_lockon_camera.cpp: WW's Z-targeting camera
+void ww_lockon_trace(const camera_class* c);  // ww_lockon_camera.cpp: lab ZM_DEV_CAMTRACE
 
 namespace {
 void on_camera_run(ModContext*, void* args, void* retval, void*) {
@@ -61,6 +62,7 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
 void on_camera_store(ModContext*, void* args, void*, void*) {
     camera_process_class* cam = mods::arg<camera_process_class*>(args, 0);
     CameraStore::g_orig(cam);
+    if (cam == (camera_process_class*)dComIfGp_getCamera(0)) ww_lockon_trace((camera_class*)cam);
     if (cam == (camera_process_class*)dComIfGp_getCamera(0) && ww_bow_camera_active()) {
         fopCamM_SetNear(cam, 16.0f);
     }

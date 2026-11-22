@@ -1950,6 +1950,7 @@ struct WwLockonPlayer {
     bool wallHide = false;
     bool charging = false;
     bool parry = false;  // (same layout as ww_lockon_camera.cpp's)
+    cXyz head, feet;
 };
 bool ww_lockon_player(WwLockonPlayer* out) {
     ww::daPy_lk_c* b = g_body;
@@ -1962,6 +1963,8 @@ bool ww_lockon_player(WwLockonPlayer* out) {
     out->wallHide = ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK1_e | ww::daPyStts0_UNK20_e | ww::daPyStts0_UNK40_e) != 0;
     out->charging = ww::dComIfGp_checkPlayerStatus1(0, ww::daPyStts1_UNK20000_e) != 0;
     out->parry = ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK400_e | ww::daPyStts0_UNK4_e | ww::daPyStts0_UNK2_e) != 0;  // (ww_parry.inc)
+    out->head = b->mHeadTopPos;
+    out->feet = b->current.pos;
     return true;
 }
 

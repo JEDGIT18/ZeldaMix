@@ -28,10 +28,14 @@
 // the parried enemy, its health), ZM_DEV_PARRYAUTO=N (A pressed N frames after the chance can be taken - scripted
 // proof only; ZM_DEV_PARRYAUTOROW=text: only attacks whose name has it), ZM_DEV_PARRYTUNE="jumpShort,rollReach" (the
 // jump comes down this far short of the enemy's centre, default 0 = WW's; the roll cut keeps him within this of it,
-// default the window's bodyR + 10), ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL /
+// default the window's bodyR + 10), ZM_DEV_PARRYCAMTRACE (below), ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL /
 // ZM_DEV_PARRYLABELS (tp_parry.cpp).
 
+namespace zm {
+int ww_lockon_parry_mode();  // ww_lockon_camera.cpp: its parry framing (0 off, 1 the move, 2 easing back, 3 into TP's view)
+}
 namespace ww {
+void zm_parry_cam_trace(daPy_lk_c* b, u8 start);  // (below)
 namespace {
 u32 s_parryShownAt = 0xFFFFFFF0u;  // g_Counter frame of the last chance shown
 bool s_parryTrace = std::getenv("ZM_DEV_PARRYTRACE") != nullptr;
@@ -101,6 +105,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     s_parryHealth0 = enemy->health;
     s_parryContact = false;
     s_parryTrackN = 0;
+    zm_parry_cam_trace(b, w.type);
     ::zm::dev("parry: A -> {} vs {} ({}) frame {:.1f} [{:.0f},{:.0f}) height {:.0f} bodyR {:.0f} from proc {}",
               w.type == 1 ? "jump over (BtJump)" : w.type == 2 ? "roll around (BtRoll)" : w.type == 3 ? "hop (BtVerticalJump)" : "?",
               w.what, int(::fopAcM_GetID(enemy)), w.now, w.start, w.end, w.height, w.bodyR, int(b->mCurProc));
@@ -270,7 +275,104 @@ void zm_parry_cut_type(::daAlink_c* alink, daPy_lk_c* b) {
 // Before his execute (ww_body.inc): the enemy being parried can't hurt him from the A press until he lands (main's
 // pick 2026-11-21: in WW the move carries him clear of the swing; TP's hit volumes are bigger and stay on longer).
 // Only that enemy, only the parry move's frames; other enemies still hit. Traced.
+// Lab ZM_DEV_PARRYCAMTRACE=1: every frame from the A press until 1.5 s after he lands - his head top and feet on the
+// screen as it was drawn (the view's own projection: x, y -1..1 at the window's edges), the margin of the nearer one
+// to the edge (1 = centre, 0 = edge, < 0 off), the view's yaw and its change; then a summary of the move.
+// =2: the same for every frame he is locked on (the lock-on strafe check). Read before his execute: the last drawn
+// view with his position of that frame.
+namespace {
+struct CamTrace {
+    bool on = false;
+    int frame = 0, land = -1;
+    f32 worst = 2.0f;
+    int worstAt = 0;
+    f32 peak = 0.0f;
+    int peakAt = 0;
+    f32 lastYaw = 0.0f;
+    bool hasYaw = false;
+    const char* what = "";
+    u8 move = 0;
+};
+CamTrace s_ct;
+bool zm_ndc(const ::view_class* v, const cXyz& p, f32* x, f32* y) {
+    const auto& m = v->projViewMtx;
+    const f32 cx = m[0][0] * p.x + m[0][1] * p.y + m[0][2] * p.z + m[0][3];
+    const f32 cy = m[1][0] * p.x + m[1][1] * p.y + m[1][2] * p.z + m[1][3];
+    const f32 w = m[3][0] * p.x + m[3][1] * p.y + m[3][2] * p.z + m[3][3];
+    if (w <= 0.001f) return false;
+    *x = cx / w;
+    *y = cy / w;
+    return true;
+}
+void zm_parry_cam_summary() {
+    ::zm::dev("parrycam: SUMMARY {} vs {}: {} frames ({} to the landing), worst margin {:.2f} at frame {}, peak yaw change "
+              "{:.1f} deg/frame ({:.0f} deg/s) at frame {} -> {}",
+              s_ct.move == 1 ? "jump" : s_ct.move == 2 ? "roll" : "?", s_ct.what, s_ct.frame, s_ct.land, s_ct.worst, s_ct.worstAt,
+              s_ct.peak, s_ct.peak * 30.0f, s_ct.peakAt, s_ct.worst > 0.05f && s_ct.peak <= 4.0f ? "PASS" : "FAIL");
+    s_ct.on = false;
+}
+}  // namespace
+
+void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
+    static const int s_mode = [] { const char* v = std::getenv("ZM_DEV_PARRYCAMTRACE"); return v ? std::atoi(v) : 0; }();
+    if (s_mode == 0) return;
+    if (start != 0) {  // the A press (zm_parry_start: the move's type)
+        if (s_ct.on) zm_parry_cam_summary();
+        const f32 lastYaw = s_ct.lastYaw;
+        const bool hasYaw = s_ct.hasYaw;
+        s_ct = CamTrace{};
+        s_ct.on = true;
+        s_ct.what = s_parryWhat;
+        s_ct.move = start;
+        s_ct.lastYaw = lastYaw;
+        s_ct.hasYaw = hasYaw;
+        return;
+    }
+    ::dAttention_c* attn = ::dComIfGp_getAttention();
+    const bool locked = attn != nullptr && attn->Lockon();
+    if (!s_ct.on && !(s_mode == 2 && locked)) {
+        s_ct.hasYaw = false;
+        return;
+    }
+    const ::view_class* v = ::dComIfGd_getView();
+    if (v == nullptr) return;
+    f32 hx = 9, hy = 9, fx = 9, fy = 9;
+    const bool hOk = zm_ndc(v, b->mHeadTopPos, &hx, &hy), fOk = zm_ndc(v, b->current.pos, &fx, &fy);
+    const f32 mh = hOk ? 1.0f - std::max(std::fabs(hx), std::fabs(hy)) : -1.0f;
+    const f32 mf = fOk ? 1.0f - std::max(std::fabs(fx), std::fabs(fy)) : -1.0f;
+    const f32 margin = std::min(mh, mf);
+    const f32 yaw = f32(cM_atan2s(v->lookat.eye.x - v->lookat.center.x, v->lookat.eye.z - v->lookat.center.z)) * (180.0f / 32768.0f);
+    f32 dyaw = 0.0f;
+    if (s_ct.hasYaw) {
+        dyaw = yaw - s_ct.lastYaw;
+        if (dyaw > 180.0f) dyaw -= 360.0f;
+        if (dyaw < -180.0f) dyaw += 360.0f;
+    }
+    s_ct.lastYaw = yaw;
+    s_ct.hasYaw = true;
+    const bool moving = zm_parry_move(b);
+    if (s_ct.on) {
+        if (!moving && s_ct.land < 0) s_ct.land = s_ct.frame;
+        if (margin < s_ct.worst) {
+            s_ct.worst = margin;
+            s_ct.worstAt = s_ct.frame;
+        }
+        if (s_ct.frame > 0 && std::fabs(dyaw) > s_ct.peak) {
+            s_ct.peak = std::fabs(dyaw);
+            s_ct.peakAt = s_ct.frame;
+        }
+    }
+    ::zm::dev("parrycam: {} {} proc {:#x} head ({:.2f},{:.2f}) feet ({:.2f},{:.2f}) margin {:.2f} yaw {:.1f} d {:.1f} cam {} lock {}",
+              s_ct.on ? (moving ? "move" : "after") : "lock", s_ct.on ? s_ct.frame : 0, int(b->mCurProc), hx, hy, fx, fy, margin, yaw,
+              dyaw, ::zm::ww_lockon_parry_mode(), int(locked));
+    if (s_ct.on) {
+        s_ct.frame++;
+        if (s_ct.land >= 0 && s_ct.frame - s_ct.land > 45) zm_parry_cam_summary();  // 1.5 s after the landing
+    }
+}
+
 void zm_parry_guard(daPy_lk_c* b) {
+    zm_parry_cam_trace(b, 0);
     // did the cut touch it (TP's hits of the last frame, read before his execute)
     static int s_resultIn = -1;
     static fpc_ProcID s_resultId = fpcM_ERROR_PROCESS_ID_e;
