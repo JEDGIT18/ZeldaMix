@@ -47,6 +47,9 @@ static const char* zm_hook_actor_name(fopAc_ac_c* ac) {
 
 // His hookshot's tip hit a hang-kind actor (WW procShot, status 0x200000): TP's hit (hook:1053-1069)
 void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
+    // (Lakebed's jump-grab hang switches, Obj_SwHang types 0-2, take his hookshot only for WW Link's own grab of them -
+    // zm_switch_hang_hookable, user choice 2026-10-14: TP's Clawshot doesn't hook them, so none of TP's actor rules)
+    if (fopAcM_GetName(ac) == ::fpcNm_Obj_SwHang_e && ((::daObjSwHang_c*)ac)->getType() <= 2) return;
     const cXyz d = hs->current.pos - ac->current.pos;
     mDoMtx_stack_c::ZrotS(-ac->shape_angle.z);
     mDoMtx_stack_c::XrotM(-ac->shape_angle.x);
@@ -510,8 +513,33 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
     }
 }
 
+// ZM_DEV_HOOKWARP=frames: that many frames into a Clawshot ceiling hang (WW or, with ZM_DEV_TPLINK=1, TP Link) the
+// stage is entered again (a scene change while he hangs: what is left of the hang afterwards)
+static void zm_hook_actor_warp_lab(::daAlink_c* link) {
+    static const char* s_on = std::getenv("ZM_DEV_HOOKWARP");
+    if (s_on == nullptr) return;
+    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    static int s_n = 0;
+    static bool s_done = false;
+    if (s_done) return;
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    const bool hang = s_tpLab ? link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT
+                              : (b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e);
+    if (!hang) {
+        s_n = 0;
+        return;
+    }
+    if (++s_n < std::atoi(s_on)) return;
+    s_done = true;
+    const char* stage = ::dComIfGp_getStartStageName();
+    ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(), ::dComIfGp_roomControl_getStayNo(), -1);
+    ::zm::dev("lab warp: {} entered again {} frames into his hang (on {})", stage, s_n,
+        s_haHang != fpcM_ERROR_PROCESS_ID_e ? zm_hook_actor_name(::fopAcM_SearchByID(s_haHang)) : "a ceiling / TP");
+}
+
 void zm_hook_actor_lab(::daAlink_c* link) {
     zm_hook_actor_boss_lab(link);
+    zm_hook_actor_warp_lab(link);
     if (static const bool s_hudTr = std::getenv("ZM_DEV_HOOKTRACE") != nullptr; s_hudTr) {  // dev: TP's HUD state
         static int s_t = 0;
         static u32 s_last = 0xFFFFFFFF;
