@@ -24,6 +24,7 @@ namespace {
 fpc_ProcID s_haFly = fpcM_ERROR_PROCESS_ID_e;     // the hang-kind actor his hookshot holds (shot -> flight)
 fpc_ProcID s_haArrive = fpcM_ERROR_PROCESS_ID_e;  // reached this frame (the flight's end)
 fpc_ProcID s_haHang = fpcM_ERROR_PROCESS_ID_e;    // the one he hangs on
+fpc_ProcID s_haDrop = fpcM_ERROR_PROCESS_ID_e;    // the one that let go of his Clawshot in flight
 cXyz s_haLocal;                                   // the hook point in the actor's frame
 s16 s_haYaw = 0;                                  // the actor's yaw last frame (TP mProcVar0.field_0x3008)
 int s_haTrace = 0;
@@ -60,9 +61,11 @@ void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
 // isn't carried any more (TP: mItemMode RETURN, no flight)
 bool zm_hook_actor_follow(daHookshot_c* hs, fopAc_ac_c* ac) {
     if (fopAcM_GetID(ac) != s_haFly) return true;  // (not one of TP's hang actors: WW's own pull)
-    if (!::fopAcM_checkHookCarryNow(ac)) {
+    if (!::fopAcM_checkHookCarryNow(ac)) {  // (TP setHookshotTopPosFly: mItemMode RETURN - the flight ends, zm_hook_actor_fly_end)
         ::zm::dev("hook actor: {} let go of the Clawshot in flight", zm_hook_actor_name(ac));
+        s_haDrop = s_haFly;
         s_haFly = fpcM_ERROR_PROCESS_ID_e;
+        hs->setReturn();
         return false;
     }
     hs->current.pos = zm_hook_actor_point(ac);
@@ -75,6 +78,74 @@ void zm_hook_actor_arrive(daHookshot_c* hs) {
 }
 
 bool zm_hook_actor_flying() { return s_haFly != fpcM_ERROR_PROCESS_ID_e; }
+
+// The flight's end in TP's order, before WW's own (port rule at the top of d_a_player_hook.inc procHookshotFly).
+// TP procHookshotFly: setHookshotTopPosFly sets mItemMode RETURN when the actor he flies to is gone or no longer
+// carried, and the flight ends there (the arrival code, hook:1631-1709) - WW's hookshot instead wound back
+// with him still flying and then hung him by the shot's pitch (a ceiling hang from nothing):
+// - the actor gone (killed / despawned): on the ground he lands (checkNextAction), else he falls (procFallInit
+//   where he is - its name reads as Link's, no hang), the Clawshot winding back
+// - the actor alive but no longer carrying the Clawshot (lab-proven with TP Link, ZM_DEV_HOOKDROP=c): Morpheel /
+//   Argorok's back -> the boss body hang; on the ground he lands; a Peahat, Argorok's tail or a pull switch ->
+//   procHookshotRoofWaitInit(1, actor) puts him on its hook point at once and initHookshotRoofWaitActor marks it
+//   carried again: he hangs on it; any other actor: a fall.
+// And arriving at Morpheel (B_OB) or Argorok's back the boss body hang comes first, ground or not
+// (hook:1632-1636). True = handled (his proc changed).
+static int zm_hook_actor_kind(fopAc_ac_c* ac);
+BOOL zm_hook_actor_fly_end(daPy_lk_c* b, daHookshot_c* hs) {
+    fpc_ProcID drop = s_haDrop;
+    if (drop == fpcM_ERROR_PROCESS_ID_e && s_haFly != fpcM_ERROR_PROCESS_ID_e && hs->checkPull()) {
+        fopAc_ac_c* ac = ::fopAcM_SearchByID(s_haFly);
+        if (ac == nullptr || !::fopAcM_checkHookCarryNow(ac)) {
+            ::zm::dev("hook actor: id {} {} in flight", int(s_haFly), ac == nullptr ? "gone" : "let go of the Clawshot");
+            drop = s_haFly;
+        }
+    }
+    if (drop != fpcM_ERROR_PROCESS_ID_e) {
+        s_haDrop = s_haFly = s_haArrive = fpcM_ERROR_PROCESS_ID_e;
+        fopAc_ac_c* ac = ::fopAcM_SearchByID(drop);
+        const int kind = ac != nullptr ? zm_hook_actor_kind(ac) : 0;
+        if (kind == 2) {  // (TP: the boss body hang first)
+            ::dComIfGp_getVibration().StartShock(1, 1, ::cXyz(0.0f, 1.0f, 0.0f));
+            ::zm::dev("hook actor: flight to {} over - its boss hang", zm_hook_actor_name(ac));
+            hs->procWait_init(FALSE);
+            zm_hook_actor_boss_hang(b, ac);
+            return TRUE;
+        }
+        if (kind == 1 && !b->mAcch.ChkGroundHit()) {  // TP: he hangs on it at its hook point, carried again
+            hs->procWait_init(TRUE);
+            s_haArrive = drop;
+            ::zm::dev("hook actor: flight to {} over - hangs on it at once (TP procHookshotRoofWaitInit)", zm_hook_actor_name(ac));
+            if (b->procZmHookshotWall_init()) return TRUE;
+        }
+        if (!hs->checkWait()) {  // the Clawshot winds back from where it was (WW procReturn)
+            hs->setReturn();
+            hs->mCurrProcFunc = &daHookshot_c::procReturn;
+            hs->mCarryActorID = fpcM_ERROR_PROCESS_ID_e;
+        }
+        if (b->mAcch.ChkGroundHit()) {
+            ::zm::dev("hook actor: flight to {} over - on the ground", zm_hook_actor_name(ac));
+            b->checkNextMode(0);
+        } else {
+            ::zm::dev("hook actor: flight to {} over - falls at ({:.0f}, {:.0f}, {:.0f})", ac != nullptr ? zm_hook_actor_name(ac) : "(gone)",
+                b->current.pos.x, b->current.pos.y, b->current.pos.z);
+            b->procFall_init(1, 0.0f);
+        }
+        return TRUE;
+    }
+    if (!hs->checkPull() && s_haArrive != fpcM_ERROR_PROCESS_ID_e) {
+        fopAc_ac_c* ac = ::fopAcM_SearchByID(s_haArrive);
+        if (ac != nullptr && zm_hook_actor_kind(ac) == 2) {
+            s_haArrive = s_haFly = fpcM_ERROR_PROCESS_ID_e;
+            ::dComIfGp_getVibration().StartShock(1, 1, ::cXyz(0.0f, 1.0f, 0.0f));  // (TP)
+            ::zm::dev("hook actor: reached {} {}", zm_hook_actor_name(ac), b->mAcch.ChkGroundHit() ? "on the ground" : "in the air");
+            zm_hook_actor_boss_hang(b, ac);
+            return TRUE;
+        }
+    }
+    if (!hs->checkPull() && b->mAcch.ChkGroundHit()) s_haArrive = fpcM_ERROR_PROCESS_ID_e;  // (TP: on the ground no actor hang)
+    return FALSE;
+}
 
 // TP actors' daPy_py_c::setHookshotCarryOffset for him (tp_hookactor.cpp): the actor he flies to or hangs on
 bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off) {
@@ -392,8 +463,51 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
 // kept - into whatever wall is there (TP's wall leave). Works for TP Link too (ZM_DEV_TPLINK=1).
 void zm_hook_actor_boss_lab(::daAlink_c* link);  // below
 
+// ZM_DEV_HOOKDROP=c|d|C|D[,frames]: the actor his Clawshot holds lets go of it (c: fopAcM_cancelHookCarryNow, as Argorok
+// does) or is deleted (d: as killed) `frames` (default 3) frames into his flight to it; C / D the same `frames` (default
+// 60) into his hang on it. Works for TP Link too (ZM_DEV_TPLINK=1: TP's mHookTargetAcKeep / mCargoCarryAcKeep).
+static void zm_hook_actor_drop_lab(::daAlink_c* link) {
+    static const char* s_on = std::getenv("ZM_DEV_HOOKDROP");
+    if (s_on == nullptr) return;
+    static const bool s_hang = s_on[0] == 'C' || s_on[0] == 'D';
+    static const bool s_del = s_on[0] == 'd' || s_on[0] == 'D';
+    static const int s_frames = [] {
+        int n = (s_on[0] == 'C' || s_on[0] == 'D') ? 60 : 3;
+        std::sscanf(s_on + 1, ",%d", &n);
+        return n;
+    }();
+    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    static int s_n = 0;
+    static bool s_done = false;
+    if (s_done) return;
+    fopAc_ac_c* ac = nullptr;
+    if (s_tpLab) {
+        if (!s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_FLY && link->mItemMode == 5) ac = link->mHookTargetAcKeep.getActor();
+        if (s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT) ac = link->mCargoCarryAcKeep.getActor();
+    } else if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) {
+        if (!s_hang && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e && s_haFly != fpcM_ERROR_PROCESS_ID_e) ac = ::fopAcM_SearchByID(s_haFly);
+        if (s_hang && b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e && s_haHang != fpcM_ERROR_PROCESS_ID_e) ac = ::fopAcM_SearchByID(s_haHang);
+    }
+    if (ac == nullptr) {
+        s_n = 0;
+        return;
+    }
+    if (++s_n < s_frames) return;
+    s_done = true;
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    const cXyz at = s_tpLab || b == nullptr ? link->current.pos : b->current.pos;
+    ::zm::dev("lab drop: {} {} {} frames into his {} (Link at ({:.0f}, {:.0f}, {:.0f}))", zm_hook_actor_name(ac), s_del ? "deleted" : "lets go of the Clawshot",
+        s_n, s_hang ? "hang" : "flight", at.x, at.y, at.z);
+    if (s_del) {
+        ::fopAcM_delete(ac);
+    } else {
+        ::fopAcM_cancelHookCarryNow(ac);
+    }
+}
+
 void zm_hook_actor_lab(::daAlink_c* link) {
     zm_hook_actor_boss_lab(link);
+    zm_hook_actor_drop_lab(link);
     static const char* s_on = std::getenv("ZM_DEV_PEAHAT");
     static fpc_ProcID s_ph[2] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
     static cXyz s_centre;
