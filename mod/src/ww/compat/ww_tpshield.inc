@@ -125,6 +125,7 @@ void tpshield_tune_read() {
         if (burn > 0) {
             if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
                 a->field_0x2fcb = u8(burn);
+                s_shd.preFire = true;  // (not TP's own code: the trace below must not say so)
                 ::zm::dev("shield tune: burn timer set to {}", burn);
             }
         }
@@ -408,6 +409,13 @@ bool zm_tpshield_wood() { return tpshield_kind() >= 0; }
 void zm_tpshield_pre(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) return;
+    // TP: the guard is held only with a shield (setShieldGuard -> checkGuardAccept -> checkShieldGet, every frame): when
+    // it burns up (or goes) mid-guard TP Link drops the guard at once and blocks nothing. WW's crouch guard would stay
+    // until R is let go, still blocking: it ends, into what R does without a shield (WW's crouch; its recoil plays out)
+    if (!b->checkShieldEquip() && b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e) {
+        b->procCrouch_init();
+        ::zm::dev("shield: none in his crouch guard (burned up / taken off) - guard dropped as TP, R crouch (proc {})", int(b->mCurProc));
+    }
     if (!b->mCyl.ChkTgHit() || !b->mCyl.ChkTgShieldHit() || b->checkGuardSlip()) return;
     ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
     const int mtrl = g != NULL ? int(g->GetAtMtrl()) : int(::dCcD_MTRL_NONE);
@@ -474,7 +482,8 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
         for (int i = 0; i < 16; i++) arrows += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
         if (arrows != s_lastArrows) ::zm::dev("shield: {} arrows stuck in it (TP's list)", arrows);
         if (s_lastTimer == 0 && a->field_0x2fcb != 0 && !s_shd.preFire) {
-            ::zm::dev("shield: caught fire by TP's own code (timer {}: a fire arrow stuck in it, setArrowShieldActor)", int(a->field_0x2fcb));
+            ::zm::dev("shield: caught fire through TP's own code (timer {}, {} arrows stuck in it: setArrowShieldActor, a fire arrow)",
+                      int(a->field_0x2fcb), arrows);
         }
         s_lastArrows = arrows;
         s_lastTimer = a->field_0x2fcb;
@@ -507,7 +516,9 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
 // against wood, no rebound (bombs: metal) - instead of WW's metal-shield clang
 bool zm_tpshield_guard(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (a == nullptr || !zm_tpshield_wood() || a->checkMagicArmorNoDamage()) return false;
+    // TP setGuardSe: wood (0x29, no rebound) only for checkWoodShieldEquipNotIronBall and not while the Magic Armor takes
+    // the blow; otherwise TP's metal guard (0x28, rebound) - WW's own metal clang stays
+    if (a == nullptr || !a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) return false;
     ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
     const u32 se = (g != NULL && g->GetAtType() == ::AT_TYPE_BOMB) ? u32(::Z2SE_HIT_METAL_WEAPON) : b->mCyl.GetTgHitObjHitSeID(FALSE);
     a->mZ2Link.startCollisionSE(se, 0x29);
@@ -546,17 +557,27 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n) 
 }
 
 // Around each of his models' draw (hooks.cpp): TP darkens a burning wooden shield (its draw: TevColor down to -32
-// over the 120 frames). true = tinted (call again with on = false after its draw)
+// over the 120 frames, x4 in TP's material) and every other TevColor scaled for its x2 stage. true = changed (call again
+// with on = false after its draw)
 bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on) {
     static GXColorS10 s_keep;
     if (!on) {
         link->tevStr.TevColor = s_keep;
         return false;
     }
-    if (ww::s_shd.cur < 0 || m != ww::s_shd.model[ww::s_shd.cur] || link->field_0x2fcb == 0) return false;
+    if (ww::s_shd.cur < 0 || m != ww::s_shd.model[ww::s_shd.cur]) return false;
     s_keep = link->tevStr.TevColor;
-    const s16 v = s16(-((120 - int(link->field_0x2fcb)) * 16) / 120);  // (TP: -32; C0 comes out x2, tpshield_gain)
-    link->tevStr.TevColor.r = link->tevStr.TevColor.g = link->tevStr.TevColor.b = v;
+    // TP's shield material adds TevColor x4 ((lerp + C0) x4): TP's burn darkening -32 (d_a_alink.cpp:19749, which
+    // replaces TevColor) is -128/255 at full burn. This shield's toon stage adds C0 x2 (tpshield_gain), so: the burn
+    // value x2; any other TevColor on Link (flashes, the transformation's colour) is set for his HD materials, which add
+    // it x1 already pre-scaled to TP's x4 look (hooks.cpp WolfTint) - halved here, the shield shows it as his body does
+    s16 r = s16(s_keep.r / 2), g = s16(s_keep.g / 2), b = s16(s_keep.b / 2);
+    if (link->field_0x2fcb != 0 && link->mProcID != daAlink_c::PROC_METAMORPHOSE) {
+        r = g = b = s16(-((120 - int(link->field_0x2fcb)) * 64) / 120);
+    }
+    link->tevStr.TevColor.r = r;
+    link->tevStr.TevColor.g = g;
+    link->tevStr.TevColor.b = b;
     return true;
 }
 }  // namespace zm
