@@ -222,6 +222,13 @@ bool tp_scripted(daAlink_c* link) {
     return link->mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_TOOL_e && dDemo_c::getActor(link->demoActorID) != nullptr;
 }
 
+// TP's canoe (Iza's rapids ride, Hena's pond canoe; decisions D18 + D25): WW has no canoe, so TP runs the whole ride
+// and TP Link is drawn in it, from TP's get-in (procCanoeRideInit / procCanoeJumpRideInit: event, stage start) to
+// the end of TP's get-off (procCanoeGetOffInit leaves the canoe procs); WW Link is back when he stands free.
+bool tp_canoe(daAlink_c* link) {
+    return link->checkCanoeRide() || (link->mProcID >= daAlink_c::PROC_CANOE_RIDE && link->mProcID <= daAlink_c::PROC_CANOE_KANDELAAR_POUR);
+}
+
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
     if (link_tp_mode()) return "TP Link";  // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
@@ -230,6 +237,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     // before TP's event runs), WW Link drawn until the wolf is TP's
     if (link->mProcID == daAlink_c::PROC_METAMORPHOSE || link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) return "transform";
     if (tp_horse(link)) return "horse";
+    if (tp_canoe(link)) return "canoe";  // TP Link in TP's canoe (not a WW puppet: WW has no canoe)
     if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";  // TP Link in TP's JStudio cutscenes
     if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";  // his own (bottles) stay his
     if (tp_board(link)) return "board";
