@@ -226,7 +226,14 @@ bool tp_scripted(daAlink_c* link) {
 // and TP Link is drawn in it, from TP's get-in (procCanoeRideInit / procCanoeJumpRideInit: event, stage start) to
 // the end of TP's get-off (procCanoeGetOffInit leaves the canoe procs); WW Link is back when he stands free.
 bool tp_canoe(daAlink_c* link) {
-    return link->checkCanoeRide() || (link->mProcID >= daAlink_c::PROC_CANOE_RIDE && link->mProcID <= daAlink_c::PROC_CANOE_KANDELAAR_POUR);
+    static bool s_out = false;  // TP's get-off jump: TP Link drawn until he lands (critic r2: WW took over mid-air, no speed)
+    if (link->checkCanoeRide() || (link->mProcID >= daAlink_c::PROC_CANOE_RIDE && link->mProcID <= daAlink_c::PROC_CANOE_KANDELAAR_POUR)) {
+        s_out = link->mProcID == daAlink_c::PROC_CANOE_GETOFF;
+        return true;
+    }
+    if (s_out && link->mProcID == daAlink_c::PROC_FALL) return true;  // (0x8e -> 0x18 -> 0x19: WW Link from TP's landing)
+    s_out = false;
+    return false;
 }
 
 // TP's Deku Baba catch (critic r1, main D59): the bite sets TP Link's FLG1_DK_CAUGHT (d_a_e_db.cpp:650 setDkCaught);
