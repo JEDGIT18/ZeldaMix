@@ -878,6 +878,30 @@ RULES = [
      r"\1\2        if (zm_cut_down_do_status(this)) return; // [zeldamix] TP's Ending Blow: Finish on A\2", "cut down prompt"),
     (r"(            if \(doTrigger\(\)\) \{)(\r?\n)(?=                if \(dComIfGp_getDoStatus\(\) == dActStts_ba_sake__dupe_31\))",
      r"\1\2                if (zm_cut_down_trigger(this)) return true; // [zeldamix] TP's Ending Blow\2", "cut down trigger"),
+    # WW's parry against TP's enemies (ww_parry.inc, tp_parry.cpp): TP's A label + WW's chance sound when the chance
+    # shows, a trace when A takes it
+    (r"(        dComIfGp_setDoStatus\(dActStts_PARRY_e\);)(\r?\n)(?!\s+zm_parry_prompt)",
+     r"\1\2        zm_parry_prompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)\2", "parry prompt"),
+    (r"(        if \(m34C5 == 5 \|\| \(spBattleTrigger\(\) && [^\r\n]*\{)(\r?\n)(?!\s+zm_parry_start)",
+     r"\1\2            zm_parry_start(this, enemy); // [zeldamix] trace (ww_parry.inc)\2", "parry start trace"),
+    # ... the start aimed at the enemy, "behind it" = its far side from Link (tp_parry.cpp; a spinning enemy's facing
+    # means nothing), then the move follows it every frame and the cut faces it (ww_parry.inc zm_parry_track /
+    # zm_parry_cut_aim; critic r2: aiming once missed TP's lunging enemies)
+    # (these only in d_a_player_battle.inc: a 4th item names the one file a rule applies to)
+    (r"\benemy->current\.pos\b", "::zm::tp_parry_enemy_pos(enemy)", "parry aim: the enemy", "d_a_player_battle.inc"),
+    (r"\bfopAcM_searchActorAngleY\(this, enemy\)", "::zm::tp_parry_aim_angle(this, enemy)", "parry aim: toward it",
+     "d_a_player_battle.inc"),
+    (r"\benemy->shape_angle\.y\b", "::zm::tp_parry_enemy_face(enemy)", "parry aim: behind it = far side from Link",
+     "d_a_player_battle.inc"),
+    (r"(BOOL daPy_lk_c::procBt(?:Jump|Roll|JumpCut|RollCut)\(\) \{)(\r?\n)(?!    zm_parry_track)",
+     r"\1\2    zm_parry_track(this); // [zeldamix] follows the enemy where it is now (ww_parry.inc)\2", "parry: follow the enemy",
+     "d_a_player_battle.inc"),
+    (r"(    setExtraFinishCutAtParam\(CUT_TYPE_BT_(?:JUMPCUT|ROLLCUT)\);)(\r?\n)(?!    zm_parry_cut_aim)",
+     r"\1\2    zm_parry_cut_aim(this); // [zeldamix] faces the enemy where it is now (ww_parry.inc)\2", "parry: the cut faces it",
+     "d_a_player_battle.inc"),
+    (r"(    shape_angle\.y = mProcVar3\.m34D6 \+ 0x8000;)(\r?\n)(?!    zm_parry_roll_face)",
+     r"\1\2    zm_parry_roll_face(this); // [zeldamix] faces the enemy as he goes round it (ww_parry.inc)\2", "parry: the roll faces it",
+     "d_a_player_battle.inc"),
     # TP's spin reach (ww_swordskill.inc): his spin also carries TP Link's spin sphere (50 up, radius 130 -> 260)
     (r"(        dComIfG_Ccsp\(\)->SetMass\(&mAtCyl, 1\);)(\r?\n)(?!\s+zm_spin_sphere\(this\))",
      r"\1\2        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2", "spin sphere"),
@@ -1172,7 +1196,10 @@ def main():
             path = os.path.join(ROOT, d, fn)
             text = open(path, encoding="utf-8", newline="").read()
             new = text
-            for pat, rep, _why in RULES:
+            for rule in RULES:
+                pat, rep = rule[0], rule[1]
+                if len(rule) > 3 and rule[3] != fn:
+                    continue  # (a rule for one file only)
                 new = re.sub(pat, rep, new, flags=re.M)
             if new != text:
                 open(path, "w", encoding="utf-8", newline="").write(new)

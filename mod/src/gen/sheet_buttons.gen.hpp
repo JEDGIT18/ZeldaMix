@@ -32,7 +32,7 @@ inline constexpr ButtonsRow kButtons_jump{"jump", dActStts_JUMP_e, BUTTON_STATUS
 inline constexpr ButtonsRow kButtons_stop{"stop", dActStts_STOP_e, BUTTON_STATUS_QUIT, "planned"};
 inline constexpr ButtonsRow kButtons_let_go_rope{"let_go_rope", dActStts_LET_GO_ROPE_e, BUTTON_STATUS_LET_GO, "planned"};
 inline constexpr ButtonsRow kButtons_next{"next", dActStts_NEXT_e, BUTTON_STATUS_NEXT, "planned"};
-inline constexpr ButtonsRow kButtons_parry{"parry", dActStts_PARRY_e, BUTTON_STATUS_DODGE, "planned"};
+inline constexpr ButtonsRow kButtons_parry{"parry", dActStts_PARRY_e, BUTTON_STATUS_CHANCE, "built"};
 inline constexpr ButtonsRow kButtons_pick_up{"pick_up", dActStts_PICK_UP_e, BUTTON_STATUS_PICK_UP, "planned"};
 inline constexpr ButtonsRow kButtons_info{"info", dActStts_INFO_e, BUTTON_STATUS_INFO, "planned"};
 inline constexpr ButtonsRow kButtons_read{"read", dActStts_READ_e, BUTTON_STATUS_READ, "planned"};

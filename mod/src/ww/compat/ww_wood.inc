@@ -16,7 +16,7 @@
 //    (a gameplay cue), on the blade; no other blade glow. TP's Wooden Sword icon stays on B (TP's HUD).
 // Port rules (tools/ww_port_patch.py, "Wooden Sword"); draw: zm::ww_wood_draw_list (hooks.cpp, and the Collection
 // screen's preview, ww_linkswitch.inc). Lab: ZM_DEV_EQUIP=3 (Wooden Sword + Wooden Shield), ZM_DEV_WOODTRACE=1 (place /
-// tip trace), ZM_DEV_WOODPARRY=1 (a parry chance whenever locked on: the mod has no live WW parry chance yet),
+// tip trace), ZM_DEV_WOODPARRY=1 (the flash whenever locked on, without waiting for an enemy's parry chance: ww_parry.inc),
 // ZM_DEV_WOODBACK="tx,ty,tz,rxDeg,ryDeg,rzDeg" (its place on his back, cl_podA frame). Always traced: the draw / put-away
 // sound, wall hits, sword hits with their TP hit-sound type, the parry flash, the charged sound.
 
@@ -191,8 +191,8 @@ void zm_wood_frame(daPy_lk_c* b) {
 // with A = Parry, once per 30 frames (m355C): LIGHTSAVER01 in g_prm1 green and a rumble.
 BOOL zm_wood_parry_flash(daPy_lk_c* b) {
     if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) return FALSE;
-    // Lab: ZM_DEV_WOODPARRY=1 - a parry chance whenever he is locked on (the mod has no WW parry chance yet: the
-    // ww_enemy_bt_* battle windows are stand-ins, sheets/buttons.json "parry" planned), to see the flash
+    // Lab: ZM_DEV_WOODPARRY=1 - the flash whenever he is locked on, to see it without waiting for a TP enemy's
+    // parry chance (tp_parry.cpp / ww_parry.inc)
     static const bool s_devChance = std::getenv("ZM_DEV_WOODPARRY") != nullptr;
     const bool chance = s_devChance ? b->mpAttnActorLockOn != NULL
                                     : (b->checkChanceMode() && dComIfGp_getDoStatus() == dActStts_PARRY_e);

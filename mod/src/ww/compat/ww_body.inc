@@ -838,6 +838,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_pushblock(alink);  // ZM_DEV_PUSHBLOCK (ww_sw_pushblock.inc)
     ww::ww_lab_cannon(alink);  // ZM_DEV_CANNON (ww_cannon.inc)
     ww::ww_lab_whistle(alink);  // ZM_DEV_WHISTLE (ww_whistle.inc)
+    ww::zm_parry_lab(alink, g_body);  // ZM_DEV_PARRYFOE / PARRYTRACE / PARRYLABELS (ww_parry.inc)
     if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
         static int s_f = 0;
         static const u8 kCycle[] = {u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e), u8(::dItemNo_ARMOR_e), u8(::dItemNo_WEAR_CASUAL_e)};
@@ -1515,6 +1516,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_throw_damage_pre(g_body);  // TP's throw damage (ww_throwdmg.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
+    ww::zm_parry_guard(g_body);      // the enemy being parried can't hit him (ww_parry.inc)
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going
     g_body->execute();
     dev_stall_end();
@@ -1771,6 +1773,7 @@ bool ww_body_execute(daAlink_c* alink) {
             break;
         }
     }
+    ww::zm_parry_cut_type(alink, g_body);  // a parry's TP cut type per enemy (ww_parry.inc)
     alink->mComboCutCount = ww::zm_tp_cut_count(g_body, alink->mCutType);  // TP's swing count (ww_swordskill.inc)
     foot_dust(alink);
     alink->attention_info.position = g_body->attention_info.position;
@@ -1957,6 +1960,8 @@ struct WwLockonPlayer {
     bool onGround = true;
     bool wallHide = false;
     bool charging = false;
+    bool parry = false;  // (same layout as ww_lockon_camera.cpp's)
+    cXyz head, feet;
 };
 bool ww_lockon_player(WwLockonPlayer* out) {
     ww::daPy_lk_c* b = g_body;
@@ -1974,6 +1979,9 @@ bool ww_lockon_player(WwLockonPlayer* out) {
     out->onGround = b->mAcch.ChkGroundHit();
     out->wallHide = ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK1_e | ww::daPyStts0_UNK20_e | ww::daPyStts0_UNK40_e) != 0;
     out->charging = ww::dComIfGp_checkPlayerStatus1(0, ww::daPyStts1_UNK20000_e) != 0;
+    out->parry = ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK400_e | ww::daPyStts0_UNK4_e | ww::daPyStts0_UNK2_e) != 0;  // (ww_parry.inc)
+    out->head = b->mHeadTopPos;
+    out->feet = b->current.pos;
     return true;
 }
 
