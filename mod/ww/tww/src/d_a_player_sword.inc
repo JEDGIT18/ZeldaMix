@@ -1817,7 +1817,7 @@ BOOL daPy_lk_c::procCutTurnMove() {
 
 /* 80159130-801592A4       .text procCutReverse_init__9daPy_lk_cFQ29daPy_lk_c8daPy_ANM */
 BOOL daPy_lk_c::procCutReverse_init(daPy_ANM param_0) {
-    dComIfGp_getVibration().StartShock(DEMO_SELECT(2, 4), DEMO_SELECT(1, -0x31), cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(DEMO_SELECT(2, 4), (DEMO_SELECT(1, -0x31)) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     if (param_0 == ANM_JATTACK) {
         return true;
     }
@@ -1990,7 +1990,7 @@ BOOL daPy_lk_c::procJumpCutLand_init() {
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
         setHammerQuake(NULL, NULL, -1);
     } else if (checkHeavyStateOn()) {
-        dComIfGp_getVibration().StartShock(5, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(5, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     }
     return true;
 }

@@ -6394,7 +6394,7 @@ BOOL daPy_lk_c::procSideStepLand_init() {
     onResetFlg0(daPyRFlg0_LEFT_FOOT_ON_GROUND);
     current.angle.y += 0x8000;
     if (checkHeavyStateOn()) {
-        dComIfGp_getVibration().StartShock(5, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(5, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     }
     return true;
 }
@@ -6904,7 +6904,7 @@ BOOL daPy_lk_c::procFrontRollCrash_init() {
     speed.y = m_HIO->mRoll.m.field_0x44;
     offNoResetFlg0(daPyFlg0_FROLL_CRASH_FLG);
     current.angle.y += 0x8000;
-    dComIfGp_getVibration().StartShock(5, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(5, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     voiceStart(8);
     mDoAud_seStart(JA_SE_LK_BODYATTACK, &current.pos, m3620, mReverb);
     onResetFlg0(daPyRFlg0_FRONT_ROLL_CRASH);
@@ -7063,7 +7063,7 @@ BOOL daPy_lk_c::procBackJumpLand_init() {
     onResetFlg0(daPyRFlg0_LEFT_FOOT_ON_GROUND);
     current.angle.y = shape_angle.y;
     if (checkHeavyStateOn()) {
-        dComIfGp_getVibration().StartShock(5, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(5, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     }
     if ((mEquipItem == daPyItem_SWORD_e || mEquipItem == daPyItem_BOKO_e) &&
         !daPy_dmEcallBack_c::checkCurse() && checkNoUpperAnime())
@@ -7230,7 +7230,7 @@ BOOL daPy_lk_c::procLand_init(f32 i_anmSpeed, BOOL param_2) {
         }
     }
     if (checkHeavyStateOn()) {
-        dComIfGp_getVibration().StartShock(5, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(5, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     }
     return true;
 }
@@ -7256,14 +7256,14 @@ BOOL daPy_lk_c::procLandDamage_init(int param_1) {
         if (!dComIfGp_event_runCheck()) {
             setDamagePoint(-2.0f);
         }
-        dComIfGp_getVibration().StartShock(7, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(7, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else if (param_1 == 1) {
         if (!dComIfGp_event_runCheck()) {
             setDamagePoint(-1.0f);
         }
-        dComIfGp_getVibration().StartShock(5, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(5, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else {
-        dComIfGp_getVibration().StartShock(2, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(2, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     }
     commonProcInit(daPyProc_LAND_DAMAGE_e);
     mNormalSpeed = 0.0f;
@@ -7571,7 +7571,7 @@ BOOL daPy_lk_c::procDamage_init() {
     mProcVar6.mDamageAnm = anm;
     offNoResetFlg0(daPyFlg0_UNK2);
 #if VERSION > VERSION_DEMO
-    dComIfGp_getVibration().StartShock(4, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
 #endif
     return true;
 }
@@ -7672,7 +7672,7 @@ BOOL daPy_lk_c::procLargeDamage_init(int param_1, int param_2, s16 param_3, s16 
         {
             m32E4.makeEmitter(dPa_name::ID_AK_SN_BKMHAKIDASHIHOUSHI00, mpCLModel->getAnmMtx(CL_JNT_CENTER_e), &current.pos, NULL);
         }
-        dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else if (param_1 == -3) {
         iVar7 = mDemo.getParam0();
         if (iVar7 == 0) {
@@ -7703,13 +7703,13 @@ BOOL daPy_lk_c::procLargeDamage_init(int param_1, int param_2, s16 param_3, s16 
         }
         iVar7 = getDirectionFromAngle(sVar3);
         seStartOnlyReverb(JA_SE_LK_DAMAGE_LARGE);
-        dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else if (param_1 == -1 || param_1 == -6) {
         damage_vec = getDamageVec(&mCyl);
         current.angle.y = cM_atan2s(damage_vec->x, damage_vec->z);
         iVar7 = getDirectionFromAngle(current.angle.y - shape_angle.y);
         seStartOnlyReverb(JA_SE_LK_DAMAGE_LARGE);
-        dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else if (param_1 == -10) {
         iVar7 = getDirectionFromAngle(current.angle.y - shape_angle.y);
     } else if (param_1 == -7) {
@@ -7915,12 +7915,12 @@ BOOL daPy_lk_c::procLargeDamageUp_init(int param_1, int param_2, s16 param_3, s1
             dProcFreezeDamage_init_sub(0);
         }
         setFootEffectPosType(6);
-        dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
         seStartMapInfo(JA_SE_LK_FALL_DOWN);
     } else {
         mProcVar0.m34D0 = 0;
         setFootEffectPosType(6);
-        dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
         seStartMapInfo(JA_SE_LK_FALL_DOWN);
         if (param_1 == ANM_DAMFB) {
             anm = ANM_DAMFBUP;
@@ -8109,7 +8109,7 @@ BOOL daPy_lk_c::procLargeDamageWall_init(int param_1, int param_2, s16 param_3, 
     mNormalSpeed = 0.0f;
     speed.y = 0.0f;
     gravity = 0.0f;
-    dComIfGp_getVibration().StartShock(6, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(6, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     mProcVar0.m34D0 = param_2;
     return true;
 }
@@ -8209,7 +8209,7 @@ BOOL daPy_lk_c::procElecDamage_init(const cXyz* param_1) {
     initShipRideUseItem(iVar2, 0);
     seStartOnlyReverb(JA_SE_LK_ELEC_PARALYSED);
     voiceStart(44);
-    dComIfGp_getVibration().StartShock(4, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     return true;
 }
 
@@ -8363,7 +8363,7 @@ BOOL daPy_lk_c::procIceSlipFallUp_init(int param_1, s16 param_2, s16 param_3) {
 
     commonProcInit(daPyProc_ICE_SLIP_FALL_UP_e);
     setFootEffectPosType(6);
-    dComIfGp_getVibration().StartShock(3, -0x3f, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(3, (-0x3f) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     seStartMapInfo(JA_SE_LK_FALL_DOWN);
     
     daPy_ANM anm;
@@ -8512,7 +8512,7 @@ BOOL daPy_lk_c::procBootsEquip() {
 #endif
         } else {
             if (frameCtrl.checkPass(15.0f) && checkEquipHeavyBoots()) {
-                dComIfGp_getVibration().StartShock(5, -0x31, cXyz(0.0f, 1.0f, 0.0f));
+                dComIfGp_getVibration().StartShock(5, (-0x31) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
             }
         }
     }

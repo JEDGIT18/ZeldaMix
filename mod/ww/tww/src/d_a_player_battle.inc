@@ -169,7 +169,7 @@ BOOL daPy_lk_c::procBtJumpCut_init(cXyz* param_0) {
     voiceStart(1);
     setBlurPosResource(dRes_INDEX_LKANM__BTJUMPCUT_POS_e);
     setExtraFinishCutAtParam(CUT_TYPE_BT_JUMPCUT);
-    dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     return true;
 }
 
@@ -352,7 +352,7 @@ BOOL daPy_lk_c::procBtRollCut_init(cXyz* param_0) {
     onResetFlg0(daPyRFlg0_UNK1);
     seStartSwordCut(JA_SE_LK_SW_KAZEKIRI_S);
     dComIfGp_setPlayerStatus0(0, (daPyStts0_UNK2_e | daPyStts0_UNK400_e));
-    dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     return true;
 }
 
@@ -493,7 +493,7 @@ BOOL daPy_lk_c::procBtVerticalJumpLand_init() {
         m_HIO->mBattle.mBVerJump.m.field_0x4,
         m_HIO->mBattle.mBVerJump.m.field_0x38
     );
-    dComIfGp_getVibration().StartShock(6, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+    dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     if (!checkNoResetFlg0(daPyFlg0_UNK10000000)) {
         seStartOnlyReverb(JA_SE_LK_JUMP_ATTACK);
     }

@@ -174,7 +174,7 @@ BOOL daPy_lk_c::procVomitJump_init(int param_0) {
         &zm_actor_k0()
     );
     if (param_0 == 0) {
-        dComIfGp_getVibration().StartShock(4, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+        dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     }
     if (param_0 == 1) {
         gravity = 0.0f;

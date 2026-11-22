@@ -162,7 +162,7 @@ BOOL daHookshot_c::procShot() {
                 mCarryOffset = hit_ac->current.pos - current.pos;
                 fopAcM_seStartCurrent(this, JA_SE_LK_HS_SPIKE, 0);
 #if VERSION > VERSION_DEMO
-                dComIfGp_getVibration().StartShock(4, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+                dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
 #endif
             } else if (fopAcM_CheckStatus(hit_ac, fopAcStts_UNK200000_e)) {
                 current.pos = *mSightCps.GetAtHitPosP();
@@ -177,7 +177,7 @@ BOOL daHookshot_c::procShot() {
                 mCurrProcFunc = &daHookshot_c::procPlayerPull;
                 fopAcM_seStartCurrent(this, JA_SE_LK_HS_SPIKE, 0);
 #if VERSION > VERSION_DEMO
-                dComIfGp_getVibration().StartShock(4, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+                dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
 #endif
                 return TRUE;
             } else if (mSightCps.ChkAtShieldHit()) {
@@ -216,7 +216,7 @@ BOOL daHookshot_c::procShot() {
                 
                 fopAcM_seStartCurrent(this, JA_SE_LK_HS_SPIKE, dComIfG_Bgsp()->GetMtrlSndId(mLinChk));
 #if VERSION > VERSION_DEMO
-                dComIfGp_getVibration().StartShock(4, -0x21, cXyz(0.0f, 1.0f, 0.0f));
+                dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
 #endif
             } else {
                 cM3dGPla* plane = dComIfG_Bgsp()->GetTriPla(mLinChk);
