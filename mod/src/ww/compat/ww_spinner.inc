@@ -193,15 +193,24 @@ BOOL daPy_lk_c::procZmSpinner() {
         }
         // TP's A prompt (procSpinnerWait setSpinnerStatus): Attack off a rail, Jump on one (the spinner reads A
         // itself: getButtonJump), Spin in a spinner switch (held on once it turns it)
+        u8 doSt;
         if (sp->checkSpinnerTagIntoIncRot()) {
             s_spinTagRot = true;
-            ::dComIfGp_setDoStatus(::BUTTON_STATUS_SPIN, ::BUTTON_STATUS_FLAG_CONTINUATION);
+            doSt = ::BUTTON_STATUS_SPIN;
+            ::dComIfGp_setDoStatus(doSt, ::BUTTON_STATUS_FLAG_CONTINUATION);
         } else if (sp->checkSpinnerTagInto()) {
-            ::dComIfGp_setDoStatus(::BUTTON_STATUS_SPIN, s_spinTagRot ? ::BUTTON_STATUS_FLAG_CONTINUATION : ::BUTTON_STATUS_FLAG_NONE);
+            doSt = ::BUTTON_STATUS_SPIN;
+            ::dComIfGp_setDoStatus(doSt, s_spinTagRot ? ::BUTTON_STATUS_FLAG_CONTINUATION : ::BUTTON_STATUS_FLAG_NONE);
         } else if (sp->checkPathMoveNow() == NULL) {
-            ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, ::BUTTON_STATUS_FLAG_NONE);
+            doSt = ::BUTTON_STATUS_ATTACK;
+            ::dComIfGp_setDoStatus(doSt, ::BUTTON_STATUS_FLAG_NONE);
         } else {
-            ::dComIfGp_setDoStatus(::BUTTON_STATUS_UNK_101, ::BUTTON_STATUS_FLAG_NONE);
+            doSt = ::BUTTON_STATUS_UNK_101;
+            ::dComIfGp_setDoStatus(doSt, ::BUTTON_STATUS_FLAG_NONE);
+        }
+        if (static int s_lastDo = -1; doSt != s_lastDo) {  // dev
+            ::zm::dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(doSt));
+            s_lastDo = doSt;
         }
         current.angle.y = sp->current.angle.y;
     }
