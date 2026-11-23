@@ -102,7 +102,10 @@ void zm_ironball_frame(daPy_lk_c* b) {
         // (in the air, a hit, a climb, a hang, the water...): put away. WW's mode flags for the same - his own bit 4 (every
         // proc he holds it in has it: wait, move, the Z-target moves, turns, landings) and the air / hide / aim / hang /
         // water bits. (TP's commonProcInit drops its hold anime on every proc change, so its wait-anime guard doesn't
-        // keep it.) Not in his event stand-in proc: TP's event procs don't run checkIronBallDelete (setItemAction).
+        // keep it.) Not in his event stand-in proc: in events TP runs Link itself, and its own setItemAction ->
+        // checkIronBallDelete (d_a_alink.cpp:18279, every non-wolf frame) and checkDemoAction's deletes (tool / system /
+        // original demos, d_a_alink_demo.inc:642-648, 757-765; item get) put the ball away on TP Link there; his stand-in
+        // proc is left (zm_puppet_leave) before this runs on his next own frame.
         const bool held = st == 0 || st == 8;
         const u32 noHold = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_DAMAGE | daPy_lk_c::ModeFlg_WHIDE | daPy_lk_c::ModeFlg_HANG |
                            daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB | daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER |
