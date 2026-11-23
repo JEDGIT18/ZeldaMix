@@ -306,6 +306,25 @@ BOOL daPy_lk_c::procZmFishCast() {
     return TRUE;
 }
 
+// TP's fish-caught event (d_a_mg_rod.cpp ACTION_UKI_CATCH: potential event -> ww_puppet.inc): hold
+// the fishing rod up in WW Link's hand while showing off the catch (R19). False: not catching a fish.
+bool zm_puppet_rod(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+    (void)tpProc;
+    dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
+    if (rod == NULL || rod->action < ACTION_UKI_HIT) return false;
+    b->m34C2 = 0;
+    if (puppetAnm != daPy_lk_c::ANM_WAITS) {
+        b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
+        puppetAnm = daPy_lk_c::ANM_WAITS;
+        ::zm::dev("event: WW fish-caught holdup (rod action {})", int(rod->action));
+    }
+    if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_HOLDUP_e)) {
+        b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOLDUP_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+    }
+    b->mRightHandIdx = HANDS_JNT_CL_RHANDC_e;
+    return true;
+}
+
 // dev: holds one full-body animation, frozen (ZM_DEV_ANIMFULL pose comparisons, ww_body.inc)
 BOOL daPy_lk_c::procZmDevPose_init(int anm) {
     commonProcInit(daPyProc_ZM_DEV_POSE_e);
