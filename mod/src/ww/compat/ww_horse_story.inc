@@ -407,7 +407,13 @@ bool zm_hstory_seat_proc(int p) {
 // On a boar (TP's checkBoarRide, seated: not getting on / off): his hips from TP Link's by HORSEBOARSEAT=x,y,z (in its
 // frame: x left, y up, z forward) - the boar's saddle is a raised shell TP Link sits down in, legs hanging outside it
 cXyz zm_hstory_boar_seat(::daAlink_c* a) {
-    if (a == NULL || !a->checkBoarRide() || a->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) return cXyz::Zero;
+    if (a == NULL || !a->checkBoarRide()) return cXyz::Zero;
+    if (a->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) {
+        // (getting off: eased out over TP's first frames of the slide off (0..10) - it went in the first frame, a 25 pop up:
+        // critic r1)
+        const f32 t = std::clamp(a->mUnderFrameCtrl[0].getFrame() / 10.0f, 0.0f, 1.0f);
+        return g_zmHsBoarSeat * (1.0f - t);
+    }
     if (a->mProcID == ::daAlink_c::PROC_HORSE_RIDE) {
         // (getting on: eased in over TP's clamber, frames 17..46 - no 25 drop as the mount ends)
         const f32 t = std::clamp((a->mUnderFrameCtrl[0].getFrame() - 17.0f) / 29.0f, 0.0f, 1.0f);
