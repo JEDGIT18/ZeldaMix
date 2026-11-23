@@ -11,6 +11,7 @@
 //                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
 //   BOOTS=1|0               Iron Boots on / off (his boots button pressed until they are)
 //   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
+//   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
 //   BALL                    the Ball and Chain kept out (its button pressed when put away)
@@ -39,6 +40,7 @@ struct Cmd {
     char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
     bool morphP2 = false;
     int dsSpine = -1;
+    bool dsHit = false;  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
     int yoModel = -1;
     int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
     int gmHits = -1;  // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
@@ -157,6 +159,8 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "DSHIT", 5) == 0) {
+            c.dsHit = true;
         } else if (std::strncmp(line, "DSSPINE=", 8) == 0) {
             c.dsSpine = std::atoi(line + 8);
         } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
@@ -338,6 +342,20 @@ void ww_lab_boss(::daAlink_c* alink) {
                 s_dsDone = g_cmd.dsSpine;
                 ds->mBackboneLevel = u8(g_cmd.dsSpine);
                 ::zm::dev("bosslab: Stallord spine level set to {}", g_cmd.dsSpine);
+            }
+        }
+    }
+    // (b_ds.cpp:1000-1027: what his spinner hit on the spine does - the damage action; at level 2 it ends phase 1)
+    static bool s_dsHitDone = false;
+    if (g_cmd.dsHit && !s_dsHitDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_DS_e, -1, b->current.pos)) {
+            ::daB_DS_c* ds = static_cast<::daB_DS_c*>(a);
+            if (ds->arg0 == 0 && ds->mAction != ::daB_DS_c::ACT_OPENING_DEMO) {
+                s_dsHitDone = true;
+                ds->mModeTimer = 0;
+                ds->mDamageTimer = 50;
+                ds->setActionMode(::daB_DS_c::ACT_DAMAGE, 0);
+                ::zm::dev("bosslab: Stallord spine break (lab) at level {}", int(ds->mBackboneLevel));
             }
         }
     }
