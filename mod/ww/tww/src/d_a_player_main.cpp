@@ -10592,6 +10592,7 @@ void daPy_lk_c::setStickData() {
                 m34DC = CPad_GET_STICK_ANGLE(0) + 0x8000;
             }
             m34E8 = m34DC + dCam_getControledAngleY(dComIfGp_getCamera(mCameraInfoIdx));
+            m34E8 = zm_magne_stick_angle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame
             u8 bVar2 = dComIfGp_getButtonActionMode();
             bool bVar1 = false;
             if (CPad_CHECK_TRIG_B(0)) {

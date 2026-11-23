@@ -55,6 +55,32 @@ bool zm_magne_line_back(::daAlink_c* a, const cXyz& s, const cXyz& e, const cXyz
 }
 }  // namespace
 
+// WW setStickData (port rule, after his stick's world angle m34E8 = stick + camera): on a magnet the stick goes
+// through TP's turn into the surface frame (daAlink setStickData d_a_alink.cpp:9474 - field_0x2fb9 latched when the
+// stick is pushed: 1 = as is, 2 = mirrored (a ceiling); a surface that turned over while the stick stays held keeps
+// him going the same way: mirrored + 0x8000). WW's flat angle on a ceiling flipped each frame (U-turn loop, 2026-11-22).
+namespace {
+u8 s_zmStickMode = 0;  // TP field_0x2fb9
+}
+s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
+    if (!(b->mStickDistance > 0.05f)) s_zmStickMode = 0;  // TP: !checkInputOnR()
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (!s_zmMagne || a == NULL || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
+        s_zmStickMode = 1;
+        return angle;
+    }
+    const s16 tilt = a->field_0x3114;
+    if (s_zmStickMode == 1 || (s_zmStickMode == 0 && tilt != -0x8000 && tilt <= 0x6000)) {
+        s_zmStickMode = 1;
+    } else {
+        s_zmStickMode = 2;
+    }
+    if ((s_zmStickMode == 1 && (tilt > 0x6000 || tilt == -0x8000)) || (s_zmStickMode == 2 && tilt != -0x8000 && tilt < 0x4000)) {
+        return s16(a->getMagneBootsLocalAngleY(angle, 0) + 0x8000);
+    }
+    return a->getMagneBootsLocalAngleY(angle, s_zmStickMode);
+}
+
 // WW setNormalSpeedF (port rule, after TP's slow carry): stopped at a strip's edge, his speed toward it is capped as
 // TP's (setNormalSpeedF FLG1_UNK_20000000: within 90 deg of the way he was going: x (1 - cos), none within 0x600)
 f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {

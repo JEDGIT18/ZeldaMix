@@ -582,6 +582,9 @@ RULES = [
     # is capped as TP's setNormalSpeedF (FLG1_UNK_20000000)
     (r"(    dVar10 = zm_carry_speed\(this, dVar10\); // \[zeldamix\] TP's slow carry)(\r?\n)(?!    dVar10 = zm_magne_edge_speed)",
      r"\1\2    dVar10 = zm_magne_edge_speed(this, dVar10); // [zeldamix] TP's magnet strip edge\2", "magnet: edge speed"),
+    # ... and his stick on a magnet goes through TP's turn into the surface frame (a ceiling mirrors it; TP setStickData)
+    (r"(            m34E8 = m34DC \+ dCam_getControledAngleY\(dComIfGp_getCamera\(mCameraInfoIdx\)\);)(\r?\n)(?=            u8 bVar2)",
+     r"\1\2            m34E8 = zm_magne_stick_angle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame\2", "magnet: stick"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",
