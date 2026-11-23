@@ -148,6 +148,18 @@ bool lineBG(const cXyz& a, const cXyz& b, cXyz* cross = nullptr) {
     if (cross) *cross = chk.GetCross();
     return true;
 }
+// The eye in front of a wall hit on the line centre c -> eye e (lineBG(c, e, &cross)): 10 units back toward the centre,
+// but never past it (half the way at most) and never on it (0.5 at least), along the line c -> e. Stepping a full 10
+// back from a hit nearer than 10 to the centre put the eye behind the centre and turned the view round for a frame
+// (critic d89 r2: Blizzeta, hit 7.1 from the centre); a hit on the centre itself left no direction at all.
+cXyz wallFront(const cXyz& c, const cXyz& cross, const cXyz& e) {
+    cXyz dir = e - c;
+    const f32 dl = dir.abs();
+    if (dl < 0.001f) return cross;
+    dir *= 1.0f / dl;
+    const f32 l = (cross - c).abs();
+    return c + dir * std::max(0.5f, l - std::min(10.0f, l * 0.5f));
+}
 
 // ---- the view (WW: mViewCache) and lock-on work area (WW: mWork.lockon) ----
 struct View {
@@ -306,10 +318,7 @@ cXyz lockWallEye(const cXyz& c, const cSGlobe& d, const cXyz& feet, const cXyz& 
         cXyz cross;
         *pulled = false;
         if (lineBG(c, e, &cross)) {
-            cXyz back = c - cross;
-            const f32 l = back.abs();
-            if (l > 1.0f) cross += back * (10.0f / l);
-            e = cross;
+            e = wallFront(c, cross, e);
             *pulled = true;
         }
         return e;
@@ -423,12 +432,7 @@ cXyz wallEye(const cXyz& c, const cSGlobe& d, f32& lift = s_lift) {
         }
     }
     cXyz cross;
-    if (lineBG(c, e, &cross)) {
-        cXyz back = c - cross;
-        const f32 l = back.abs();
-        if (l > 1.0f) cross += back * (10.0f / l);
-        e = cross;
-    }
+    if (lineBG(c, e, &cross)) e = wallFront(c, cross, e);
     return e;
 }
 
@@ -684,12 +688,7 @@ bool followStep(const cXyz& c1, const cSGlobe& d1, f32 fovy1, const WwLockonPlay
     *fovy = f.fovy;
     cXyz e = cs + f.d.Xyz();
     cXyz cross;
-    if (lineBG(cs, e, &cross)) {  // (as the lock-on view: in front of walls)
-        cXyz back = cs - cross;
-        const f32 l = back.abs();
-        if (l > 1.0f) cross += back * (10.0f / l);
-        e = cross;
-    }
+    if (lineBG(cs, e, &cross)) e = wallFront(cs, cross, e);  // (as the lock-on view: in front of walls)
     *eye = e;
     const bool there = f.frames >= kFollowMax ||
                        (!turning && std::fabs((d1.V() - f.d.V()).Degree()) < 0.3f && std::fabs(d1.R() - f.d.R()) < 2.0f &&
@@ -765,12 +764,7 @@ void edgeBias(const WwLockonPlayer& pl, f32 fovy, bool allowed, cXyz* c, cXyz* e
     *c += s_bias;
     *e += s_bias;
     cXyz cross;
-    if (s_bias.abs() > 0.5f && lineBG(*c, *e, &cross)) {  // (as the lock-on view: in front of walls)
-        cXyz back = *c - cross;
-        const f32 bl = back.abs();
-        if (bl > 1.0f) cross += back * (10.0f / bl);
-        *e = cross;
-    }
+    if (s_bias.abs() > 0.5f && lineBG(*c, *e, &cross)) *e = wallFront(*c, cross, *e);  // (as the lock-on view: in front of walls)
 }
 }  // namespace
 
@@ -1330,12 +1324,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
     // walls between the centre and the eye: the eye in front of them (WW's camera BG check after its
     // algorithm)
     cXyz cross;
-    if (lineBG(s_view.center, s_view.eye, &cross)) {
-        cXyz back = s_view.center - cross;
-        const f32 l = back.abs();
-        if (l > 1.0f) cross += back * (10.0f / l);
-        s_view.eye = cross;
-    }
+    if (lineBG(s_view.center, s_view.eye, &cross)) s_view.eye = wallFront(s_view.center, cross, s_view.eye);
     static const bool s_trace = std::getenv("ZM_DEV_LOCKCAMTRACE") != nullptr;
     if (s_trace && (s_work.frames % 5) == 0) {
         zm::dev("lockcam f{} tgt {} hidden {} user {} yaw {:.0f} eyeU {:.0f} rel {:.0f} lon {:.0f} R {:.0f} c->p {:.0f}",
@@ -1397,12 +1386,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
                 db.Val(dW.R() + (dT.R() - dW.R()) * k, dW.V() + (dT.V() - dW.V()) * k, dW.U() + (dT.U() - dW.U()) * k);
                 cXyz e = c + db.Xyz();
                 cXyz cross;
-                if (k < 1.0f && lineBG(c, e, &cross)) {
-                    cXyz back = c - cross;
-                    const f32 l = back.abs();
-                    if (l > 1.0f) cross += back * (10.0f / l);
-                    e = cross;
-                }
+                if (k < 1.0f && lineBG(c, e, &cross)) e = wallFront(c, cross, e);
                 shownC = c;
                 shownE = e;
                 shownF += (cam->mFovy - shownF) * k;
