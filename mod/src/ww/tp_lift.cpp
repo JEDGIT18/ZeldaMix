@@ -8,23 +8,54 @@
 #include <cstring>
 
 #include "mod.hpp"  // before the game headers (fmt)
+#include "ww/compat/pre.hpp"
+
+#include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
+#include "d/actor/d_a_e_db.h"
 #include "d/actor/d_a_obj_carry.h"
+#include "d/d_cc_uty.h"
 #include "d/actor/d_a_obj_Y_taihou.h"
 #include "d/d_meter2_info.h"
 #include "d/d_attention.h"
 #include "d/d_com_inf_game.h"
 #include "f_op/f_op_actor_mng.h"
 
+DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_carry.cpp#daObjCarry_Execute", int(daObjCarry_c*), CarryExecute);
+
 namespace ww {
 class daPy_lk_c;
 void zm_grab_after(daAlink_c* tp, daPy_lk_c* link);  // ww_grab.inc
+bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out);  // ww_grab.inc: TP Link's hold point
 }  // namespace ww
 
 namespace zm {
 bool ww_link_active();     // hooks.cpp
 ww::daPy_lk_c* ww_body();  // ww_body.inc
+
+namespace {
+// A TP carry object WW Link holds: its collider where TP Link holds it (ww_grab.inc zm_carry_tp_hold - a Deku
+// Baba's bite hit his lower pot instead of him: no catch). After its execute set the collider (d_a_obj_carry.cpp
+// execute: mCyl.SetC(current.pos), dComIfG_Ccsp()->Set) and before TP's collision pass runs over it.
+// (lab: ZM_DEV_CARRYCC=0 leaves it at his hands - the old behaviour, for before / after runs)
+void on_carry_execute(ModContext*, void* args, void* retval, void*) {
+    daObjCarry_c* c = mods::arg<daObjCarry_c*>(args, 0);
+    const int r = CarryExecute::g_orig(c);
+    static const bool s_off = [] { const char* v = std::getenv("ZM_DEV_CARRYCC"); return v != nullptr && *v == '0'; }();
+    cXyz at;
+    if (!s_off && ww_link_active() && c->mMode == daObjCarry_c::MODE_CARRY && ww::zm_carry_tp_hold(ww_body(), c, &at)) {
+        c->mCyl.SetC(at);
+    }
+    if (retval) *static_cast<int*>(retval) = r;
+}
+}  // namespace
+
+ModResult install_lift_hooks(ModError* error) {
+    (void)error;
+    if (mods::hook::replace<CarryExecute>(on_carry_execute) != MOD_OK) mods::log::warn("lift: no daObjCarry_Execute hook");
+    return MOD_OK;
+}
 
 // After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset flags
 void ww_lift_frame(daAlink_c* a) {
@@ -50,11 +81,35 @@ void ww_lift_frame(daAlink_c* a) {
         fopAc_ac_c* w = fopAcM_SearchByID(s_watch);
         if (w != nullptr && fopAcM_GetName(w) == fpcNm_Obj_Carry_e) {
             const Quaternion& q = ((daObjCarry_c*)w)->field_0xd3c;
-            ::zm::dev("carry: watch {} carried {} quat ({:.2f}, {:.2f}, {:.2f}, {:.2f}) angle ({:#x}, {:#x}) TP rate {:.2f}", int(s_watch),
-                      int(fopAcM_checkCarryNow(w) != 0), q.x, q.y, q.z, q.w, int(u16(w->shape_angle.x)), int(u16(w->shape_angle.z)),
-                      a->getBaseAnimeFrameRate());
+            const cXyz d = w->current.pos - a->current.pos;
+            const dCcD_Cyl& cyl = ((daObjCarry_c*)w)->mCyl;
+            ::zm::dev("carry: watch {} carried {} quat ({:.2f}, {:.2f}, {:.2f}, {:.2f}) angle ({:#x}, {:#x}) TP rate {:.2f} | at {:.0f} up {:.0f} "
+                      "out, cyl r {:.0f} h {:.0f}",
+                      int(s_watch), int(fopAcM_checkCarryNow(w) != 0), q.x, q.y, q.z, q.w, int(u16(w->shape_angle.x)),
+                      int(u16(w->shape_angle.z)), a->getBaseAnimeFrameRate(), d.y, d.absXZ(), cyl.GetR(), cyl.GetH());
+            if (!ww_link_active() && fopAcM_checkCarryNow(w)) {  // (TP Link's body: his 3 TG cylinders, from his feet)
+                for (int i = 0; i < 3; i++) {
+                    const cXyz c = a->mTgCyls[i].GetC() - a->current.pos;
+                    const f32 ahead = c.x * cM_ssin(a->shape_angle.y) + c.z * cM_scos(a->shape_angle.y);
+                    ::zm::dev("carry: TP Link body cyl {} from {:.0f} to {:.0f} up, {:.0f} ahead, r {:.0f}", i, c.y, c.y + a->mTgCyls[i].GetH(),
+                              ahead, a->mTgCyls[i].GetR());
+                }
+            }
         }
     }
+    // (a Deku Baba's bite: what its jaw sphere hit, and where, from Link's feet - d_a_e_db.cpp:650 catches only
+    // when that is Link)
+    fopAcM_Search([](void* p, void* l) -> void* {
+        fopAc_ac_c* e = (fopAc_ac_c*)p;
+        if (fopAcM_GetName(e) != fpcNm_E_DB_e) return nullptr;
+        dCcD_Sph& s = ((e_db_class*)e)->atSph;
+        if (!s.ChkAtHit() || s.GetAtHitObj() == nullptr) return nullptr;
+        fopAc_ac_c* hit = dCc_GetAc(s.GetAtHitObj()->GetAc());
+        const cXyz d = s.GetC() - ((fopAc_ac_c*)l)->current.pos;
+        ::zm::dev("carry: Deku Baba {} bite hit {} ({}) | sphere {:.0f} up {:.0f} out r {:.0f}", int(fopAcM_GetID(e)),
+                  hit ? fopAcM_getProcNameString(hit) : "-", hit == l ? "Link" : "not Link", d.y, d.absXZ(), s.GetR());
+        return nullptr;
+    }, a);
     s_held = a->mGrabItemAcKeep.getID();
     if (s_thrown == fpcM_ERROR_PROCESS_ID_e) return;
     fopAc_ac_c* t = fopAcM_SearchByID(s_thrown);

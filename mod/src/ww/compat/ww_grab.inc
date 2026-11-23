@@ -273,6 +273,37 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
               int(u16(pitch)), target != NULL ? ", Z target" : "");
 }
 
+// Where TP Link holds a load while carrying it, for its collider (ww/tp_lift.cpp, after the TP object's execute;
+// its model stays in his hands). WW Link holds his loads 113 above his feet (heavy ones 86), TP Link standing 179
+// above his feet, 1-3 ahead (small pots, boxes, big pots, barrels, Deku nuts; the iron ball 181) - right on top of
+// his body's three TG cylinders (up to 176, r 35; WW Link's one: to 118, r 30) - measured with ZM_DEV_CARRY
+// (_cache/orch/CARRYBITE/hold_*.log). A Deku Baba's bite (its jaw sphere r 36 aimed 100 over his feet,
+// d_a_e_db.cpp:618) reaches TP Link's body under his load and catches him (:650 - only when the sphere's LAST hit is
+// Link); it hit WW Link's lower pot as well, after his body in TP's hit list (c_cc_s.cpp SetAtTgCommonHitInf ->
+// SetAtHit: the last one wins) - the pot broke, he was knocked back, never caught. Not copied: TP's one-hand
+// side shift of small pots while running or Z-locked (172 up, 12 ahead, d_a_alink_grab.inc:310 field_0x33e8) -
+// ahead of WW Link's narrower body the jaws touched the pot there a frame before him. In his carry wait / walk
+// only (his lift, put and throw move it his way; the throw's set-off is TP's, zm_tp_grab_throw).
+bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
+    if (link == NULL || held == NULL || link->mActorKeepGrab.getActor() != held ||
+        (link->mCurProc != daPy_lk_c::daPyProc_GRAB_WAIT_e && link->mCurProc != daPy_lk_c::daPyProc_GRAB_HEAVY_WAIT_e)) {
+        return false;
+    }
+    constexpr f32 kUp = 179.0f, kAhead = 2.0f;
+    out->set(link->current.pos.x + kAhead * cM_ssin(link->shape_angle.y), link->current.pos.y + kUp,
+             link->current.pos.z + kAhead * cM_scos(link->shape_angle.y));
+    static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;
+    if (s_traced != fopAcM_GetID(held)) {
+        s_traced = fopAcM_GetID(held);
+        const cXyz c = link->mCyl.GetC() - link->current.pos;
+        ::zm::dev("grab: {} collider at TP Link's hold point ({:.0f} up, {:.0f} ahead; his hands {:.0f} up; his body from {:.0f} to "
+                  "{:.0f} up, {:.0f} ahead, r {:.0f})", int(fopAcM_GetName(held)), kUp, kAhead, held->current.pos.y - link->current.pos.y,
+                  c.y, c.y + link->mCyl.GetH(), c.x * cM_ssin(link->shape_angle.y) + c.z * cM_scos(link->shape_angle.y),
+                  link->mCyl.GetR());
+    }
+    return true;
+}
+
 // His lift and throw take TP Link's time (critic r1: his heavy lift was up at +0.8 s, TP Link's at +1.6 s; his throw
 // let go 1 frame after A, TP Link's 5-17): WW's animations of each phase are slowed by WW frames / TP frames, measured
 // with the same input (ZM_DEV_CARRY labs, proc changes at 30 fps) - lift crouch (GRAB_READY: TP PROC_GRAB_READY with

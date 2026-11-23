@@ -119,7 +119,10 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
     }
 }
 
+ModResult install_lift_hooks(ModError* error);  // tp_lift.cpp: a held TP load's collider at TP Link's hold point
+
 ModResult install_grab_hooks(ModError* error) {
+    if (ModResult r = install_lift_hooks(error); r != MOD_OK) return r;
     if (mods::hook::replace<AlinkSetForceGrab>(on_set_force_grab) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::setForceGrab");
     }
