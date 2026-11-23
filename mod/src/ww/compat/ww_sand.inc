@@ -84,8 +84,23 @@ void zm_sand_frame(daPy_lk_c* b) {
         ::zm::dev("sand: swallowed (sunk {:.0f}) - TP's sand return", s_sandSink);
         a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;
         a->shape_angle.y = a->current.angle.y = b->shape_angle.y;
+        a->speed = cXyz::Zero;
+        a->speedF = 0.0f;
+        a->mNormalSpeed = 0.0f;
+        a->field_0x3594 = cXyz::Zero;
+        a->field_0x35c4 = cXyz::Zero;
+        a->field_0x342c = a->field_0x3430 = 0.0f;
+        a->mLinkAcch.m_gnd.SetPolyInfo(b->mAcch.m_gnd);
+        a->mLinkAcch.SetGroundHit();
+        a->mLinkAcch.m_ground_h = b->mAcch.GetGroundH();
         a->mSinkShapeOffset = s_sandSink;
-        if (!a->procCoLavaReturnInit(TRUE)) {
+        if (a->procCoLavaReturnInit(TRUE)) {
+            // ww_body.inc copies g_body->mNormalSpeed onto alink after zm_sand_frame: zero WW Link's
+            // speed too so procCoLavaReturn() doesn't inherit walking momentum and march down the pit
+            b->mNormalSpeed = 0.0f;
+            b->speedF = 0.0f;
+            b->speed = cXyz::Zero;
+        } else {
             s_sandSink = 0.0f;
             ::zm::ww_request_handoff("quicksand");
         }
@@ -140,14 +155,16 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
         s_on = false;
         return false;
     }
-    const f32 root = a->mpLinkModel != NULL ? a->mpLinkModel->getAnmMtx(0)[1][3] : a->current.pos.y;
+    // Measure root drop relative to TP Link's pos.y so any ground/slope delta on a->current.pos.y
+    // (already mirrored onto b->current.pos.y by zm_puppet_frame) is never double-counted.
+    const f32 relRoot = (a->mpLinkModel != NULL ? a->mpLinkModel->getAnmMtx(0)[1][3] : a->current.pos.y) - a->current.pos.y;
     if (!s_on) {
         s_on = true;
-        s_root0 = root;
+        s_root0 = relRoot;
         s_sink0 = s_sandSink < -15.0f ? s_sandSink : -15.0f;
         ::zm::dev("sand: swallowed - WW pose MOGAKU1, sinking from {:.0f} with TP Link's root", s_sink0);
     }
-    s_sandSink = s_sink0 + std::min(0.0f, root - s_root0);  // (zm_sand_concat draws it scaled)
+    s_sandSink = s_sink0 + std::min(0.0f, relRoot - s_root0);  // (zm_sand_concat draws it scaled)
     b->m34C2 = 1;
     if (curAnm != daPy_lk_c::ANM_MOGAKU1) {
         b->setSingleMoveAnime(daPy_lk_c::ANM_MOGAKU1, 1.0f, 0.0f, -1, 3.0f);  // (WW dProcCaught_init)
