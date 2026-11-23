@@ -680,6 +680,9 @@ bool ww_link_active() { return g_wwRanThisFrame; }
 // inside TP's own Link code
 bool ww_link_shown() { return g_wwRanThisFrame || g_wwPuppet || g_wwShownLast; }
 
+// Exact current-frame visibility (no 1-frame g_wwShownLast lag when handing off to TP-only modes)
+bool ww_link_shown_now() { return g_linkExec == 2 ? g_tpExecDrawsWw : (g_wwRanThisFrame || g_wwPuppet); }
+
 // For TP Link's voices (ww/tp_voices.cpp): WW Link is the one shown as this voice starts - in his own frame yes, in
 // TP's execute if WW Link is drawn for it this frame or he handed over to it in his own frame (*tpWhy: its hand-off
 // reason, *tpProc0: TP Link's proc as it began, else -1), else ww_link_shown(). Never in Switch Link's TP mode.
