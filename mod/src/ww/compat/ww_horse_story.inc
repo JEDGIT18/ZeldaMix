@@ -25,7 +25,10 @@ f32 g_zmHsBoarCling = 0.0f;  // HORSEBOARCLING=lift: the cling's lift on a boar'
 f32 zm_hstory_rodeo_lift() { return s_hsRodeoW * (s_hsRodeoBoar ? g_zmHsBoarCling : f32(g_zmHsRodeo[5])); }
 int g_zmHsWhoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
-int g_zmHsKey[3] = {daPy_lk_c::ANM_BOOMCATCH, 0, -1};  // HORSEKEY=anm,from,to: his upper body in TP's key catch (PROC_HORSE_GET_KEY), over TP's frames
+int g_zmHsKey[3] = {daPy_lk_c::ANM_ITEMGET, 0, -1};  // (main D81: C, WW's receiving gesture)
+f32 g_zmHsKeyArm[2] = {80.0f, 25.0f};  // HORSEKEYARM=armDeg,headDeg: in TP's key catch his left arm out sideways (TP f5..10 out, held to
+                                       // f14, in by f20) and his head down to his hands from TP f30..36 (main D81)
+f32 s_hsKeyArm = 0.0f, s_hsKeyHead = 0.0f;  // (now, deg: zm_horse_jnt_cb)  // HORSEKEY=anm,from,to: his upper body in TP's key catch (PROC_HORSE_GET_KEY), over TP's frames
 int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 66, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
 f32 g_zmHsJumpLean = 18.0f;   // HORSEJUMPLEAN=deg: his forward lean over TP's horse jump
 f32 s_hsJumpLeanNow = 0.0f;   // (the lean on now, eased)
@@ -61,6 +64,7 @@ bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x", (unsigned*)&g_zmHsDam[0], (unsigned*)&g_zmHsDam[1], (unsigned*)&g_zmHsDam[2],
                     (unsigned*)&g_zmHsDam[3], (unsigned*)&g_zmHsDam[4]) >= 1) return true;
+    if (std::sscanf(line, "HORSEKEYARM=%f,%f", &g_zmHsKeyArm[0], &g_zmHsKeyArm[1]) >= 1) return true;
     if (std::sscanf(line, "HORSEKEY=%x,%d,%d", (unsigned*)&g_zmHsKey[0], &g_zmHsKey[1], &g_zmHsKey[2]) >= 1) return true;
     if (std::sscanf(line, "HORSERAISE=%x,%d,%d", (unsigned*)&g_zmHsRaise[0], &g_zmHsRaise[1], &g_zmHsRaise[2]) >= 1) return true;
     return false;
@@ -195,11 +199,18 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
         s_key = true;
         const daPy_frameCtrl_c& fc = a->mUnderFrameCtrl[0];
         const f32 len = f32(fc.getEnd() - fc.getStart());
+        // (TP Link's beat: the left arm flung out for the key's light, f5..10, fist closed f14, back to the chest by f20; head down
+        // to the key from f30)
+        const f32 f = fc.getFrame();
+        const f32 out = f < 5.0f ? 0.0f : f < 10.0f ? (f - 5.0f) / 5.0f : f < 14.0f ? 1.0f : f < 20.0f ? 1.0f - (f - 14.0f) / 6.0f : 0.0f;
+        s_hsKeyArm = g_zmHsKeyArm[0] * out;
+        s_hsKeyHead = g_zmHsKeyArm[1] * std::clamp((f - 30.0f) / 6.0f, 0.0f, 1.0f);
         zm_hstory_upper_frac(b, g_zmHsKey[0], len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f, g_zmHsKey[1], g_zmHsKey[2], 3000 + s_keyN);
         s_hsUpperFree = true;
         return true;
     }
     s_key = false;
+    s_hsKeyArm = s_hsKeyHead = 0.0f;
     // TP's small hit on her (PROC_HORSE_DAMAGE: at_spl 8 hits, and every hit while Zelda rides with him): TP's upper-body
     // flinch DAMH F / B / L / R / D(no direction) by where the blow came from -> WW's DAMF / DAMB / DAML / DAMR / DAM
     // on his upper body over TP's frames (pick Q3 A)
