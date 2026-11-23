@@ -621,7 +621,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         // the Collection screen poses his body for its preview (ww_linkswitch.inc): not in the world meanwhile
     } else if (g_wwRanThisFrame && model && ww_lockon_hides_link()) {
         // the lock-on camera's eye is inside him (against a wall even after its lift): not drawn, as TP hides its Link
-        // (ww_lockon_camera.cpp kHideDist)
+        // (ww_lockon_camera.cpp kHideIn)
     } else if (g_wwPuppet && model && link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
         // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky Cannon): WW Link too
     } else if (g_wwPuppet && model && tp_transform_swap(link)) {
