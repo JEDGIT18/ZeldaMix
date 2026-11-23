@@ -1278,6 +1278,18 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         const fpc_ProcID id = ::fopAcM_create(fpcNm_Tag_KtOnFire_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
         ::zm::dev("lab: lantern fire spot (Tag_KtOnFire) spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
     }
+    // ZM_DEV_SHOPOIL=type: TP's shop drink tag (Tag_SSDrink, the oil / potion a shop lets him scoop once paid; type 4 =
+    // lantern oil, checkShopOil) 90 ahead at his hand height, facing him, its "paid" switch 0x7C set (session only):
+    // in front of it the lantern / an empty bottle catches it (TP dComIfGp_att_CatchRequest, d_a_tag_ss_drink.cpp:186)
+    if (const char* sv = std::getenv("ZM_DEV_SHOPOIL")) {
+        const int room = fopAcM_GetRoomNo(link);
+        ::dComIfGs_onSwitch(0x7C, room);
+        const s16 yaw = link->shape_angle.y;
+        cXyz pos(link->current.pos.x + 90.0f * cM_ssin(yaw), link->current.pos.y + 60.0f, link->current.pos.z + 90.0f * cM_scos(yaw));
+        csXyz ang(s16(-1), s16(yaw + 0x8000), 0);  // (x: no talk flow)
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_TAG_SSDRINK_e, 0x7C0u | (u32(std::atoi(sv)) & 0xF), &pos, room, &ang, nullptr, -1);
+        ::zm::dev("lab: shop drink tag type {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", std::atoi(sv), int(id), pos.x, pos.y, pos.z);
+    }
     // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with ZM_DEV_ITEM=hookshot): two
     // hookshot targets (Obj_HsTarget, the Lakebed/City wall targets: their collision is hookshot-stick
     // BG), one low 500 ahead, one high 900 ahead, and a green rupee 400 ahead to pull back.
