@@ -252,6 +252,32 @@ void zm_spinner_concat(daPy_lk_c* b) {
     mDoMtx_stack_c::ZrotM(s16(600.0f * std::sin(s_spinPhaseBob * 0.5f)));
 }
 
+// TP Link's sound frame for the ride (his execute calls mZ2Link.framework each frame; it doesn't run while WW Link does):
+// the ride / rail loops (seStartOnlyReverbLevel) are placed at TP Link each frame by Z2Creature::framework (else they stay
+// where the ride began) and take their pitch / volume from the speed Z2CreatureLink::framework works out (Z2LinkMgr.cpp:
+// 156-173, 305-316). Only those two parts: the rest of it (lantern, underwater bubbles, magnet) reads flags WW Link's
+// frames don't keep.
+void zm_spinner_sound_frame(::daAlink_c* a) {
+    ::Z2CreatureLink& z = a->mZ2Link;
+    a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
+    z.Z2Creature::framework(0, a->mVoiceReverbIntensity);
+    z.mMoveSpeed = 0;
+    if (z.getCurrentPos() != NULL) {
+        z.field_0xb4.y = z.getCurrentPos()->y;
+        z.mMoveSpeed = u8(std::min(255.0f, std::sqrt(VECSquareDistance(z.getCurrentPos(), &z.field_0xb4))));
+        z.field_0xb4.x = z.getCurrentPos()->x;
+        z.field_0xb4.z = z.getCurrentPos()->z;
+    }
+    if (z.mMoveSpeed < 5) {
+        if (z.mMovingTime < 180) z.mMovingTime++;
+    } else if (z.mMovingTime != 0) {
+        z.mMovingTime--;
+    }
+    if (static int s_n = 0; std::getenv("ZM_DEV_SPINSOUND") && (s_n++ % 15) == 0) {  // dev
+        ::zm::dev("spinner sound: speed {} moving time {} reverb {}", int(z.mMoveSpeed), int(z.mMovingTime), int(a->mVoiceReverbIntensity));
+    }
+}
+
 // After his execute: on the spinner (TP setSpinnerSyncPos: its model's position, tilted with it)
 void zm_spinner_hold(daPy_lk_c* b) {
     if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
@@ -267,5 +293,6 @@ void zm_spinner_hold(daPy_lk_c* b) {
     if (a != NULL) {
         a->current.pos = b->current.pos;
         a->old.pos = b->current.pos;
+        zm_spinner_sound_frame(a);
     }
 }
