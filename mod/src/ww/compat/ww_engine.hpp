@@ -148,6 +148,7 @@ void zm_magne_concat(daPy_lk_c* b);              // setWorldMatrix: his model on
 void zm_magne_pull(daPy_lk_c* b);                // before his execute: an electromagnet's pull
 f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed);  // setNormalSpeedF: TP's cap at a strip's edge
 s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle);  // setStickData: TP's stick on a magnet
+bool zm_boots_water(daPy_lk_c* b);  // ww_bootswater.inc: walking the bottom in the Iron Boots (TP FLG0_WATER_IN_MOVE)
 void zm_bottle_insect_draw(daPy_lk_c* b);        // TP's larva / worm in his bottle
 J3DLightObj* zm_toon_light();                    // HD Link's toon light (ww_body.inc): TP models shaded like him
 // TP's Slingshot as his bow (ww_sling.inc)

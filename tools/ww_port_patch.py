@@ -588,6 +588,10 @@ RULES = [
     # A bomb's blast on him: TP's amount (2, 1 in the Palace of Twilight; ww_bomb.inc zm_tp_bomb_damage), not WW's 1
     (r"(mCyl\.GetTgHitGObj\(\)->GetAtType\(\) == AT_TYPE_BOMB\) \{\r?\n            damage = )1;",
      r"\1int(zm_tp_bomb_damage()); // [zeldamix] TP's bomb damage", "bomb: TP damage"),
+    # Iron Boots under water: TP's posMove doesn't multiply gravity / max fall for heavy there (d_a_alink.cpp:13156
+    # !FLG0_WATER_IN_MOVE; ww_bootswater.inc zm_boots_water) - procs with their own gravity (large damage) got x2.25
+    (r"(    f32 f1 = speed\.y;\r?\n    if \(checkHeavyStateOn\(\))\) \{",
+     r"\1 && !zm_boots_water(this)) { // [zeldamix] TP: not under water", "boots: no heavy gravity under water"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",

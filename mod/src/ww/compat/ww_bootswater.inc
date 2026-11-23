@@ -15,6 +15,7 @@ int s_zmOxygenWait = 90;    // TP field_0x2fbe: frames before the meter shows / 
 // back from TP's swim procs (Morpheel's spit-out -> procSwimWaitInit). Walking off an underwater ledge is TP's land
 // fall (FLG0_WATER_IN_MOVE, procFall): not steered.
 bool s_zmSinkSteer = false;
+bool s_zmWaterFall = false;  // his max fall speed is the water's (restored to WW's when the water walk ends)
 u32 s_zmLastPre = 0;        // TP's frame counter at his last own frame (a gap: TP ran Link in between)
 
 // deep enough that he would swim (WW changeSwimProc: water this far above his feet)
@@ -130,22 +131,32 @@ void zm_boots_water_pre(daPy_lk_c* b) {
     }
     if (!zm_boots_water(b) || a == NULL) {
         s_zmSinkSteer = false;
+        // out of the water walk (walked out, boots off, handed over): WW's own fall speed again. WW keeps maxFallSpeed
+        // (commonProcInit doesn't reset it): the water's -20 stayed and every later fall on land was slow.
+        if (s_zmWaterFall) {
+            s_zmWaterFall = false;
+            b->maxFallSpeed = b->m_HIO->mAutoJump.m.field_0x10;
+            ::zm::dev("boots: out of the water walk - max fall speed {:.1f} (WW's)", b->maxFallSpeed);
+        }
         return;
     }
     const auto& sw = a->mpHIO->mSwim.m;
-    // TP's large damage keeps its own (land) gravity under water too (procCoLargeDamageInit / WallInit:
-    // setSpecialGravity(mDamLarge mGravity), not initGravity's water one): the water's slow sink here floated WW Link
-    // ~1950 away from a Water Bomb's blast where TP Link landed near it (Lanayru Spring, 2026-11-22)
-    if (b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e || b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_WALL_e) return;
+    if (b->mAcch.ChkGroundHit()) s_zmSinkSteer = false;
+    // procs that keep their own gravity under water (TP setSpecialGravity(.., 0), not initGravity's water one):
+    // large damage (procCoLargeDamageInit / WallInit: mDamLarge - a Water Bomb's blast floated WW Link ~1950 away
+    // where TP Link landed near it, 2026-11-22), the Clawshot's pull (procHookshotFlyInit: 0) and a shock in midair
+    // (procElecDamageInit: 0)
+    if (b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e || b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_WALL_e ||
+        b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e ||
+        (b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e && b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR))) {
+        return;
+    }
+    // TP initGravity in the water with the boots: mBootsGravity / getSwimMaxFallSpeed (mBootsMaxFallSpeed), and TP's
+    // posMove doesn't multiply them for heavy there (d_a_alink.cpp:13156 !FLG0_WATER_IN_MOVE) - nor does WW's now
+    // (port rule "boots: no heavy gravity under water")
     b->gravity = sw.mBootsGravity;
     b->maxFallSpeed = sw.mBootsMaxFallSpeed;
-    // WW's move multiplies both while he is heavy (d_a_player_main.cpp posMove: gravity x2.25, max fall x1.5): TP's own
-    // numbers in the end (TP Link sinks at 20 a frame, not 30)
-    if (b->checkHeavyStateOn()) {
-        b->gravity /= 2.25f;
-        b->maxFallSpeed /= 1.5f;
-    }
-    if (b->mAcch.ChkGroundHit()) s_zmSinkSteer = false;
+    s_zmWaterFall = true;
     // TP's swim sink steered (setSpeedAndAngleSwim, heavy: d_a_alink_swim.inc:227-260): the stick turns him at TP's
     // underwater rates and drives him up to mUnderwaterFallMaxSpeed (getSwimFrontMaxSpeed) by TP's setNormalSpeedF
     // (max = stick^2 x max; above it he slows by the deceleration). WW's sink is a plain fall: this on it.
@@ -182,6 +193,12 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
     zm_lava_check(b);
+    // dev: ZM_DEV_FALLTRACE=1 - his fall per frame while off the ground (gravity, max fall, speed.y, water walk, heavy)
+    static const bool s_fallTrace = std::getenv("ZM_DEV_FALLTRACE") != nullptr;
+    if (s_fallTrace && !b->mAcch.ChkGroundHit()) {
+        ::zm::dev("fall: proc {} y {:.1f} speed.y {:.2f} gravity {:.2f} maxFall {:.2f} waterWalk {} heavy {}", int(b->mCurProc), b->current.pos.y,
+                  b->speed.y, b->gravity, b->maxFallSpeed, int(zm_boots_water(b)), int(b->checkHeavyStateOn()));
+    }
     zm_hot_spring_heal(b, a);
     bool heavy = zm_water_heavy(b);
     const bool deep = zm_deep_water(b);

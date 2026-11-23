@@ -2470,7 +2470,7 @@ void daPy_lk_c::posMoveFromFootPos() {
     setBeltConveyerPower();
     setWindAtPower();
     f32 f1 = speed.y;
-    if (checkHeavyStateOn()) {
+    if (checkHeavyStateOn() && !zm_boots_water(this)) { // [zeldamix] TP: not under water
         speed.y += gravity * 2.25f;
         if (speed.y < (maxFallSpeed * 1.5f)) {
             speed.y = maxFallSpeed * 1.5f;
