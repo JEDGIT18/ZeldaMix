@@ -1588,6 +1588,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_grab_execute(g_body);  // caught by TP's force grab (hookshot catch): over his head
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     ww::zm_board_pre(g_body);        // back from TP's ice leaf (ww_board.inc)
+    ww::zm_tp_roll_pre(g_body);      // a TP actor made his roll crash (ww_tproll.inc)
     ww::zm_puppet_leave(g_body);     // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
     ww::zm_cs_face_off(g_body);      // clear any cutscene / sumo pri face (ww_cs_face.inc)
     ww::zm_roll_jump_pre(g_body);    // TP's Goron launch (ww_cannon.inc)
@@ -1606,6 +1607,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_rod_frame(g_body);         // TP's Fishing Rod: TP's rod flags, his hold pose
     ww::zm_spinner_hold(g_body);      // TP's Spinner: on it
     ww::zm_board_frame(g_body);       // TP's roll crash flag (the ice leaf's tree...)
+    ww::zm_tp_roll_frame(g_body);     // TP Link's proc says "front roll" while he rolls (ww_tproll.inc)
     ww::zm_sand_frame(g_body);        // TP's quicksand
     ww::zm_ironball_frame(g_body);    // TP's Ball and Chain
     ww::zm_crod_frame(g_body);        // TP's Dominion Rod

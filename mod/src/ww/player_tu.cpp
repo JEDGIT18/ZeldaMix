@@ -160,6 +160,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
 #include "ww/compat/ww_swordskill.inc"  // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
 #include "ww/compat/ww_board.inc"  // TP's ice leaf snowboarding (TP rides, WW stance)
+#include "ww/compat/ww_tproll.inc"  // TP's roll rules for TP's actors (checkFrontRoll, rollPlayerCrash)
 #include "ww/compat/ww_sumo.inc"  // TP's sumo (TP wrestles, WW poses, optional sumo body)
 #include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
 #include "ww/compat/ww_goroncatch.inc"  // TP's Goron / goat catch (TP runs, WW poses)
