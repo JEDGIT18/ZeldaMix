@@ -1589,6 +1589,7 @@ bool ww_body_execute(daAlink_c* alink) {
     dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
     ww::zm_board_pre(g_body);        // back from TP's ice leaf (ww_board.inc)
     ww::zm_puppet_leave(g_body);     // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
+    ww::zm_cs_face_off(g_body);      // clear any cutscene / sumo pri face (ww_cs_face.inc)
     ww::zm_roll_jump_pre(g_body);    // TP's Goron launch (ww_cannon.inc)
     ww::zm_throw_damage_pre(g_body);  // TP's throw damage (ww_throwdmg.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity

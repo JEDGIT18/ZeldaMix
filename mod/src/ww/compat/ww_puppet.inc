@@ -274,6 +274,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_headturn_talk(b, tp, s_tp.proc);  // talking: his head turns to the one he talks to (ww_headturn.inc)
     b->execute();
     zm_whistle_puppet_after(b);  // TP's reed in his hand (ww_whistle.inc)
+    zm_cs_face_puppet_after(b, tp);  // TP's cutscene / sumo face expressions (ww_cs_face.inc)
     zm_pedestal_puppet_after(b, tp);  // the baton in his hand at TP's rod revive (ww_cs_pedestal.inc)
     zm_goroncatch_puppet_after();
     zm_handoff_puppet_after(b, tp);  // TP's present item on his palm, his bottle (ww_cs_handoff.inc)
