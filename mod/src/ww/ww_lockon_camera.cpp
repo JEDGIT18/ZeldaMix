@@ -660,6 +660,19 @@ void edgeBias(const WwLockonPlayer& pl, f32 fovy, bool allowed, cXyz* c, cXyz* e
 }
 }  // namespace
 
+namespace {
+// (see kHideDist) the view about to be shown: eye e, centre c
+void hideCheck(const cXyz& e, const cXyz& c, const WwLockonPlayer& pl) {
+    const f32 eyeNear = segDist(e, pl.feet, pl.head), eyeR = (e - c).abs();
+    static int s_hideKeep = 0;
+    if (eyeNear < kHideDist || eyeR < kHideR) s_hideKeep = 4;  // (held 3 frames more: no flicker in and out)
+    if (s_hideKeep > 0) {
+        s_hideKeep--;
+        s_hideFrame = int(g_Counter.mCounter0);
+        ::zm::dev("lockcam: hide him, eye {:.0f} from his body (lift {:.0f} deg, distance {:.0f})", eyeNear, s_lockLift, eyeR);
+    }
+}
+}  // namespace
 int ww_lockon_parry_mode() { return s_pmode; }
 bool ww_lockon_hides_link() { return s_hideFrame == int(g_Counter.mCounter0); }  // (hooks.cpp: his draw; see kHideDist)  // (ZM_DEV_PARRYCAMTRACE, ww_parry.inc)
 
@@ -796,6 +809,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
                 cSGlobe d;
                 f32 f;
                 followStep(cam->mCenter, cSGlobe(cam->mEye - cam->mCenter), cam->mFovy, me, &c, &e, &d, &f);
+                if (!kCamOld) hideCheck(e, c, me);  // (the safety net in the hand-back too: L let go against a wall)
                 cam->mEye = s_lastEye = e;
                 cam->mCenter = s_lastCenter = c;
                 cam->mFovy = s_lastFovy = f;
@@ -1225,15 +1239,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
         edgeBias(pl, shownF, s_pmode == PCAM_OFF && !s_user && !s_lastResort, &shownC, &shownE);
         if (s_pmode == PCAM_OFF) shownE = lockWallEye(shownC, shownD, pl.feet, pl.head);  // (see s_lockLift)
         else s_lockLift = 0.0f;
-        const f32 eyeNear = segDist(shownE, pl.feet, pl.head), eyeR = (shownE - shownC).abs();
-        static int s_hideKeep = 0;
-        if (eyeNear < kHideDist || eyeR < kHideR) s_hideKeep = 4;  // (held 3 frames more: no flicker in and out)
-        if (s_hideKeep > 0) {
-            s_hideKeep--;
-            s_hideFrame = int(g_Counter.mCounter0);
-            ::zm::dev("lockcam: hide him, eye {:.0f} from his body (lift {:.0f} deg, distance {:.0f})", eyeNear, s_lockLift,
-                      (shownE - shownC).abs());
-        }
+        hideCheck(shownE, shownC, pl);
     }
     cam->mCenter = s_lastCenter = shownC;
     cam->mEye = s_lastEye = shownE;
