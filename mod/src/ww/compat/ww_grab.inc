@@ -181,6 +181,16 @@ f32 zm_carry_speed(daPy_lk_c* link, f32 speed) {
     return speed > cap ? cap : speed;
 }
 
+// TP's carry A-button status (daAlink_c::checkNextActionGrab, d_a_alink_grab.inc:524-528): "Place" standing still
+// (stick <= getGrabThrowRate) or for loads that can't be thrown (CARRY_TYPE_8), else "Throw"
+u8 zm_carry_do_status(daPy_lk_c* link, fopAc_ac_c* held, ::daAlink_c* tp) {
+    f32 rate = 0.6f;  // TP getGrabThrowRate (heavy state: * mHeavySpeedMultiplier)
+    if (link->checkHeavyStateOn() && tp != NULL) rate *= tp->mHeavySpeedMultiplier;
+    const bool noThrow = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;  // TP checkGrabNotThrow
+    return ((!link->checkAttentionLock() && link->mStickDistance <= rate) || noThrow) ? u8(::BUTTON_STATUS_PLACE)
+                                                                                       : u8(::BUTTON_STATUS_THROW);
+}
+
 // TP's carry controls (daAlink_c::checkNextActionGrab; user 2026-10-29): A = "Place" standing still,
 // "Throw" moving (stick past getGrabThrowRate) or Z-targeting; things that can't be thrown are placed; A
 // opens a door for a load that may go through (Sols); R does nothing (Dusklight's R+Y changes him with the
@@ -195,11 +205,7 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
         fopAcM_CheckStatus(held, fopAcStts_UNK2000000_e)) {
         st = ::BUTTON_STATUS_OPEN;
     } else {
-        f32 rate = 0.6f;  // TP getGrabThrowRate (heavy state: * mHeavySpeedMultiplier)
-        if (link->checkHeavyStateOn() && tp != NULL) rate *= tp->mHeavySpeedMultiplier;
-        const bool noThrow = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;  // TP checkGrabNotThrow
-        st = ((!link->checkAttentionLock() && link->mStickDistance <= rate) || noThrow) ? u8(::BUTTON_STATUS_PLACE)
-                                                                                         : u8(::BUTTON_STATUS_THROW);
+        st = zm_carry_do_status(link, held, tp);
     }
     // TP's put prompts asked by objects (end-reset flags TP clears at its execute's end, which doesn't run for him):
     // Snowpeak's cannon "Insert" (d_a_obj_Y_taihou onDoExchangePutIn), the cheese / pumpkin tray "Place" emphasised
@@ -360,6 +366,25 @@ void zm_grab_flags_clear() {
 }
 void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
     if (tp == NULL || link == NULL) return;
+    // Carry step-up A label: TP's procStepMove (d_a_alink.cpp:17351-17390) climbs a small step in 5 frames and
+    // resumes checkNextActionGrab ("Throw" / "Place") past mStepLandAnm.mCancelFrame (6 frames); WW's step-up
+    // runs an airborne procSmallJump -> procFall -> procLand that blanks A for ~25 frames. Keep TP's A label
+    // visible through that carry step-up (label only: TP does not allow throwing before mCancelFrame, and WW's
+    // throw proc is grounded; procLand's checkNextMode(1) restores live A throw/place after landing).
+    {
+        static bool s_carryStepHop = false;
+        fopAc_ac_c* held = link->mActorKeepGrab.getActor();
+        if (held == NULL || !link->checkGrabAnime() || ::dComIfGp_event_runCheck()) {
+            s_carryStepHop = false;
+        } else if (link->mCurProc == daPy_lk_c::daPyProc_SMALL_JUMP_e) {
+            s_carryStepHop = true;
+        } else if (link->mCurProc != daPy_lk_c::daPyProc_FALL_e && link->mCurProc != daPy_lk_c::daPyProc_LAND_e) {
+            s_carryStepHop = false;
+        }
+        if (s_carryStepHop && ::dComIfGp_getDoStatus() == ::BUTTON_STATUS_NONE) {
+            ::dComIfGp_setDoStatus(zm_carry_do_status(link, held, tp), 0);
+        }
+    }
     // (the put prompts objects asked for this frame were read by zm_carry_next_action; they ask again each frame)
     tp->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_DO_EXCHANGE_PUT_IN | ::daPy_py_c::ERFLG1_DO_PUT_EMPHASYS);
     if (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_UP_START)) tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_UP_START);
