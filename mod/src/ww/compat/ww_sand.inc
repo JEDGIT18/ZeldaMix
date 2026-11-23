@@ -62,16 +62,14 @@ void zm_sand_frame(daPy_lk_c* b) {
         // and modulates pitch / volume by depth.
         a->current.pos = b->current.pos;
         a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
-        a->mZ2Link.Z2Creature::framework(0, a->mVoiceReverbIntensity);
+        const u32 mapInfo = ground ? ::dKy_pol_sound_get(&b->mAcch.m_gnd) : 0;
+        a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
         if (s_sandSink < -15.0f) {
             const int depth = cLib_minMaxLimit<int>(int((128.0f * ((s_sandSink + 15.0f) / (deep + 15.0f))) - 1.0f), -1, 0x7F);
             a->mZ2Link.setSinkDepth(s8(depth));
         }
         if (std::fabs(before - s_sandSink) > 0.01f && s_sandSink < -15.0f) a->seStartOnlyReverbLevel(::Z2SE_AL_SINK_SAND_LEVEL);
-        if (before < -15.0f && s_sandSink >= -15.0f) {
-            a->seStartOnlyReverb(::Z2SE_AL_SINK_SAND_OUT);
-            a->mZ2Link.setSinkDepth(-1);
-        }
+        if (before < -15.0f && s_sandSink >= -15.0f) a->seStartOnlyReverb(::Z2SE_AL_SINK_SAND_OUT);
     }
     // TP's speed limits in sand (setNormalSpeedF): kind 3 half speed once sunk past -15, kind 4 indoor
     f32 cap = -1.0f;

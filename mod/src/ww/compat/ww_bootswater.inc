@@ -272,11 +272,16 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     const bool inWater = s_zmWaterIn || (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100));
     a->mZ2Link.setInWater(inWater);
     if (inWater) {
-        const f32 ratio = ::Z2GetStatusMgr()->getCameraInWaterDepthRatio();
+        // TP's audio manager through its exported pointer (JASGlobalInstance singletons aren't shared with mods)
+        ::Z2AudioMgr* audio = ::Z2AudioMgr::getInterface();
+        const f32 ratio = audio != NULL ? static_cast<::Z2StatusMgr*>(audio)->getCameraInWaterDepthRatio() : 0.0f;
         if (ratio > 0.0f) {
             a->current.pos = b->current.pos;
             a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
-            a->mZ2Link.Z2Creature::framework(0, a->mVoiceReverbIntensity);
+            const u32 mapInfo = (b->mAcch.ChkGroundHit() && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
+                                    ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
+                                    : 0;
+            a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
             if (::JAISoundHandle* h = a->mZ2Link.startLinkSoundLevel(::Z2SE_AL_UNDERWATER_BUBBLE, 0, -1); h != NULL && *h) {
                 (*h)->getAuxiliary().moveVolume(ratio, 0);
             }
