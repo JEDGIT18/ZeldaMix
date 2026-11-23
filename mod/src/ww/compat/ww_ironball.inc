@@ -88,10 +88,25 @@ void zm_ironball_frame(daPy_lk_c* b) {
     // (state 1-3: a hit knocked him out of the whirl) the ball is put away; the next press takes it out again. Without it
     // the state stayed 1-3 and every later press was refused (zm_ironball_button swings only from state 0).
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
+        // TP Link's proc is no longer the ball's once something else took him (a hit): his own procs set it while they run
+        // (zm_ib_*_init). Left on, TP's ball read a throw that no longer runs - in state 4 its chain count ran on past
+        // the chain (setIronBallPos, mIronBallChainPos[102]) and in states 4-6 checkIronBallReturnChange never pulled
+        // the ball back: with it off, TP's own pull-back runs (state 7 -> 8 -> 0)
+        if (a->mProcID == ::daAlink_c::PROC_IRON_BALL_SUBJECT || a->mProcID == ::daAlink_c::PROC_IRON_BALL_MOVE ||
+            a->mProcID == ::daAlink_c::PROC_IRON_BALL_THROW || a->mProcID == ::daAlink_c::PROC_IRON_BALL_RETURN) {
+            ::zm::dev("ironball: out of the ball's proc in state {} - TP proc {:#x} -> wait", int(a->mItemVar0.field_0x3018), int(a->mProcID));
+            a->mProcID = ::daAlink_c::PROC_WAIT;
+        }
         const int st = a->mItemVar0.field_0x3018;
-        if (st == 1 || st == 2 || st == 3) {
+        // TP checkIronBallDelete's second rule: held (0 / caught 8) and taken by a hit, a climb, a hang, the water...
+        // (a proc without TP's item-use mode 4 or with 0x70C52; WW's mode flags for the same)
+        const bool held = st == 0 || st == 8;
+        const u32 noHold = daPy_lk_c::ModeFlg_DAMAGE | daPy_lk_c::ModeFlg_HANG | daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB |
+                           daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER | daPy_lk_c::ModeFlg_CRAWL | daPy_lk_c::ModeFlg_IN_SHIP;
+        if (st == 1 || st == 2 || st == 3 || (held && b->checkModeFlg(noHold))) {
             a->deleteEquipItem(TRUE, FALSE);
-            ::zm::dev("ironball: put away (out of the whirl in state {}, TP checkIronBallDelete)", st);
+            b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
+            ::zm::dev("ironball: put away (state {}, WW proc {:#x}, TP checkIronBallDelete)", st, int(b->mCurProc));
             return;
         }
         // caught (8) and then knocked out of the catch before it settled: back in his hands (TP's wait procs:
