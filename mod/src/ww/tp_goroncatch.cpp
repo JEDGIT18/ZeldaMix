@@ -116,6 +116,7 @@ struct CowDraw {
     Mtx bodyOnBase;
     Mtx lastHeld;      // its body as last drawn held
     bool held = false;
+    bool hadCull = false;  // fopAcStts_CULL_e cleared while cow_draw_body shifts baseTRMtx
     int post = -1;     // TP flight frames since the release (-1: none)
 };
 CowDraw s_cow;
@@ -248,6 +249,10 @@ int on_cow_execute_impl(daCow_c* c) {
         mtx_blend(m->getAnmMtx(1), s_cow.lastHeld, k, D);
     } else {
         if (s_cow.id == id) {
+            if (s_cow.hadCull) {
+                fopAcM_OnStatus(c, fopAcStts_CULL_e);
+                s_cow.hadCull = false;
+            }
             s_cow.held = false;
             s_cow.cap = false;
             s_cow.post = -1;
@@ -255,6 +260,13 @@ int on_cow_execute_impl(daCow_c* c) {
         MtxP j = m->getAnmMtx(1);
         ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
         return r;
+    }
+    // cow_draw_body sets baseTRMtx = D * Linv, which shifts the actor's cullMtx away from its visible
+    // body during Animation_FallR/L's root motion; disable frustum culling while overridden so TP's
+    // goat-throw camera cut never culls the held/blending cow (TP does the same in executeCrazyWait).
+    if (fopAcM_CheckStatus(c, fopAcStts_CULL_e)) {
+        fopAcM_OffStatus(c, fopAcStts_CULL_e);
+        s_cow.hadCull = true;
     }
     cow_draw_body(c, D);
     MtxP j = m->getAnmMtx(1);
@@ -283,14 +295,18 @@ int on_gob_execute(ModContext*, void* args, void* retval, void*) {
 void on_gob_execute_hook(ModContext* c, void* args, void* retval, void* u) { on_gob_execute(c, args, retval, u); }
 
 // Held Goron / Dangoro / cow shadow (R15): TP's Draw calls dComIfGd_setShadow at current.pos (TP's
-// in-front hold spot); temporarily place current.pos at the overhead held spot during Draw so the
-// real-time shadow (and TEV lighting) sits directly beneath the lifted body.
+// in-front hold spot); shift only current.pos X/Z to the overhead held spot during Draw (keeping
+// TP's ground-level Y so shadow height/density in dDlst_shadowControl_c::setReal stays full-strength)
+// and restore current.pos immediately afterward.
 void on_gra_draw(ModContext*, void* args, void* retval, void*) {
     daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
     cXyz held;
     const bool moved = ww::zm_gc_hold(g, g->current.pos, &held);
     const cXyz tp = g->current.pos;
-    if (moved) g->current.pos = held;
+    if (moved) {
+        g->current.pos.x = held.x;
+        g->current.pos.z = held.z;
+    }
     const int r = GraDraw::g_orig(g);
     if (moved) g->current.pos = tp;
     if (retval) *static_cast<int*>(retval) = r;
@@ -301,7 +317,10 @@ void on_gob_draw(ModContext*, void* args, void* retval, void*) {
     cXyz held;
     const bool moved = ww::zm_gc_hold(e, e->current.pos, &held);
     const cXyz tp = e->current.pos;
-    if (moved) e->current.pos = held;
+    if (moved) {
+        e->current.pos.x = held.x;
+        e->current.pos.z = held.z;
+    }
     const int r = GobDraw::g_orig(e);
     if (moved) e->current.pos = tp;
     if (retval) *static_cast<int*>(retval) = r;
@@ -312,7 +331,10 @@ void on_cow_draw(ModContext*, void* args, void* retval, void*) {
     cXyz held;
     const bool moved = ww::zm_gc_hold(c, c->current.pos, &held);
     const cXyz tp = c->current.pos;
-    if (moved) c->current.pos = held;
+    if (moved) {
+        c->current.pos.x = held.x;
+        c->current.pos.z = held.z;
+    }
     const int r = CowDrawFn::g_orig(c);
     if (moved) c->current.pos = tp;
     if (retval) *static_cast<int*>(retval) = r;
