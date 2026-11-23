@@ -17,7 +17,7 @@
 //    bottom centre (WWHD Main_00 L_BossHP_00, y -301): WW's intro (rises 80 GC units over 10 frames while the bar is
 //    empty, then fills to the health over 20), fade in 10 frames, skull chatter every 300-500 frames and its eyes
 //    glowing every other 80-116 frame phase (WW dMeter_bossAnime / bossEyeAnime) with WWHD's LoopBossIcon_00 keys.
-//    Its fill shrinks toward its right end (WW moves the bar so its right edge stays). Look: WWHD BossHP_00.
+//    Its fixed-width stripes crop at the right edge as HP drops (WWHD BossHP_00_BossHP.bflan). Look: WWHD BossHP_00.
 //  - the mask on his head (WW: Link.bfres 'yamu' on the head joint): ww_body.inc's draw list, while WW Link is drawn and
 //    TP's demo system doesn't hold Link (WW checkMaskDraw: no demo actor).
 // Max health: TP's actors have no max health WW's way (user pick 4): the highest health seen for each enemy since it
@@ -286,13 +286,18 @@ void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr, int b
 }
 
 // the bar's Magic_00 tiles, in the colours measured on WWHD's own enemy bar (critic r1, _ref/wwhd_bow aim_locked: halves
-// (248,36,33) / (225,35,33)); the tiles shrink with the bar (WW resizes / scales the pane)
-void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 len, f32 halfH, int tiles, f32 a) {
-    if (len <= 0.0f) return;
-    const f32 seg = len / f32(tiles * 2);
+// (248,36,33) / (225,35,33)); WWHD keeps the stripes fixed-width (1/2 bar EnemyHP_00, 1/8 bar BossHP_00) and crops at the
+// right edge via Magic_01 alpha mask as HP drops (EnemyHP_00_BossHP.bflan / BossHP_00_BossHP.bflan, matching tp_magic.cpp)
+void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 halfH, int tiles, f32 a) {
+    if (full <= 0.0f || len <= 0.0f) return;
+    const f32 fill = std::min(len, full);
+    const f32 seg = full / f32(tiles * 2);
     for (int i = 0; i < tiles * 2; i++) {
-        if (i & 1) box(g, x0 + seg * f32(i), cy - halfH, x0 + seg * f32(i + 1), cy + halfH, 225, 35, 33, a);
-        else box(g, x0 + seg * f32(i), cy - halfH, x0 + seg * f32(i + 1), cy + halfH, 248, 36, 33, a);
+        const f32 s0 = seg * f32(i);
+        if (s0 >= fill) break;
+        const f32 s1 = std::min(fill, seg * f32(i + 1));
+        if (i & 1) box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 225, 35, 33, a);
+        else box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 248, 36, 33, a);
     }
 }
 
@@ -332,7 +337,7 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
     // EnemyHP_00: frame W_EnemyBaseHP_00 221 x 33 scaled 0.5 x 0.6 at -8, base 101 x 12 at -3, bar 95 x 6 at 0 (left-centre)
     box(g, x0 - 8.0f * s, y - 9.9f * s, x0 + (-8.0f + 110.5f) * s, y + 9.9f * s, 36, 0, 0, 160.0f * a);
     box(g, x0 - 3.0f * s, y - 6.0f * s, x0 + 98.0f * s, y + 6.0f * s, 0, 0, 0, 245.0f * a);
-    bar(g, x0, y, barW * g_zako.ratio, 3.0f * s, 1, 255.0f * a);
+    bar(g, x0, y, barW, barW * g_zako.ratio, 3.0f * s, 1, 255.0f * a);
     if (g_mark) {  // dev ZM_DEV_CHARMMARK: the projected point
         box(g, s_last.x - 2.0f, s_last.y - 2.0f, s_last.x + 2.0f, s_last.y + 2.0f, 255, 255, 255, 255.0f);
     }
@@ -417,8 +422,8 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     // BossHP_00: frame 396 x 33 scaled 1 x 0.7 at -176, base 386 x 14 at -171, bar 380 x 8 at -168 (left-centre), 4 tiles
     box(g, nx - 176.0f * s, ny - 11.55f * s, nx + 220.0f * s, ny + 11.55f * s, 36, 0, 0, 160.0f * a);
     box(g, nx - 171.0f * s, ny - 7.0f * s, nx + 215.0f * s, ny + 7.0f * s, 0, 0, 0, 245.0f * a);
-    const f32 len = 380.0f * s * scale;
-    bar(g, nx + (-168.0f + 380.0f) * s - len, ny, len, 4.0f * s, 4, 255.0f * a);  // (WW: its right end stays)
+    const f32 full = 380.0f * s;
+    bar(g, nx - 168.0f * s, ny, full, full * scale, 4.0f * s, 4, 255.0f * a);  // (WWHD: fixed stripes, right-cropped)
     // the skull L_LoopBossIcon_00 at -202: skull 50 x 42 at (0, 3), jaw 50 x 12 at (0, -14), both scaled 0.7; eyes 12 x 12
     // at (-10.1 / 10, -1) in the skull's space (glow, alpha); the chatter lifts the skull and drops the jaw
     const f32 lift = b.fade >= 10 ? skull_lift(b.skull) : 0.0f;
