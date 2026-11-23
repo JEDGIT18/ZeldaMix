@@ -115,6 +115,10 @@ void zm_boots_water_pre(daPy_lk_c* b) {
         return;
     }
     const auto& sw = a->mpHIO->mSwim.m;
+    // TP's large damage keeps its own (land) gravity under water too (procCoLargeDamageInit / WallInit:
+    // setSpecialGravity(mDamLarge mGravity), not initGravity's water one): the water's slow sink here floated WW Link
+    // ~1950 away from a Water Bomb's blast where TP Link landed near it (Lanayru Spring, 2026-11-22)
+    if (b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e || b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_WALL_e) return;
     b->gravity = sw.mBootsGravity;
     b->maxFallSpeed = sw.mBootsMaxFallSpeed;
     // WW's move multiplies both while he is heavy (d_a_player_main.cpp posMove: gravity x2.25, max fall x1.5): TP's own
