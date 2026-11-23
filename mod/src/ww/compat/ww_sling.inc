@@ -86,13 +86,33 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
         // lookup landed at 2 and the stages sampled the ramp with it, drawing the slingshot invisible)
         tg->setTexGenNum(rtg->getTexGenNum());
         for (u32 i = 1; i < rtg->getTexGenNum(); i++) tg->setTexCoord(i, rtg->getTexCoord(i));
-        const u8 stages = rtev->getTevStageNum();
-        tev->setTevStageNum(stages);
-        for (u32 i = 0; i < stages; i++) {
-            tev->setTevStage(i, rtev->getTevStage(i));
-            tev->setTevOrder(i, rtev->getTevOrder(i));
-            tev->setTevKColorSel(i, rtev->getTevKColorSel(i));
-            tev->setTevKAlphaSel(i, rtev->getTevKAlphaSel(i));
+        // his toon recipe's last four stages: band (ramp), tone, albedo + C0, + K0. His body's tone takes TP's
+        // ambient and his tone curve from registers (C2, K2) only his own materials get each frame; TP's gear
+        // keeps TP's lit colour (its channel ambient is TP's, reloaded by TP's diff flags) on TP's x4: the tone
+        // stage reads the lit colour (RASC). (Copying all his stages, 9 now, overran TP's 4-stage blocks.)
+        const u8 rstages = rtev->getTevStageNum();
+        u8 band = 0;
+        while (band < rstages && rtev->getTevOrder(band)->mTexCoord != 1) band++;
+        if (band + 4 > rstages) band = u8(rstages - 4);
+        tev->setTevStageNum(4);
+        for (u32 i = 0; i < 4; i++) {
+            tev->setTevStage(i, rtev->getTevStage(band + i));
+            tev->setTevOrder(i, rtev->getTevOrder(band + i));
+            tev->setTevKColorSel(i, rtev->getTevKColorSel(band + i));
+            tev->setTevKAlphaSel(i, rtev->getTevKAlphaSel(band + i));
+        }
+        {
+            J3DTevStage tone = *rtev->getTevStage(band + 1);  // tone = band x lit x4
+            tone.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
+            tone.setTevColorCD(0xA /* RASC */, 0xF /* ZERO */);
+            tone.setTevColorOp(0, 0, 2 /* x4 */, 1, 0);
+            tev->setTevStage(1, tone);
+            J3DTevOrderInfo oi;
+            oi.mTexCoord = 0xFF;
+            oi.mTexMap = 0xFF;
+            oi.mColorChan = 4;  // COLOR0A0
+            oi.field_0x3 = 0;
+            tev->setTevOrder(1, J3DTevOrder(oi));
         }
         for (u32 i = 0; i < 4; i++) {
             tev->setTevKColor(i, rtev->getTevKColor(i));
@@ -159,8 +179,9 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap) {
     for (u16 i = 0; i < cl->getMaterialNum() && ref == nullptr; i++) {
         J3DMaterial* m = cl->getMaterialNodePointer(i);
         J3DTexCoord* c1 = m->getTexGenBlock()->getTexCoord(1);
-        if (m->getTevBlock()->getTevStageNum() == 4 && m->getTexGenBlock()->getTexGenNum() == 2 && c1 &&
-            c1->getTexGenType() == GX_TG_SRTG) {
+        // a toon material of his body (its stage count has grown with his lighting: 4, 5, 9)
+        if (m->getTevBlock()->getTevStageNum() >= 4 && m->getTexGenBlock()->getTexGenNum() == 2 && c1 &&
+            c1->getTexGenType() == GX_TG_SRTG && m->getTevBlock()->getTexNo(1) != 0xFFFF) {
             ref = m;
         }
     }
