@@ -131,6 +131,10 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
     const bool boar = tpProc == ::daAlink_c::PROC_BOAR_RUN;
     const bool on = tpProc == ::daAlink_c::PROC_HORSE_RUN || boar;
     if (on) s_hsRodeoBoar = boar;
+    static int s_lastProc = -1;
+    if (tpProc == ::daAlink_c::PROC_HORSE_RIDE && s_lastProc != tpProc)
+        ::zm::dev("horse mount: rodeo cling w {:.2f} lift {:.1f}", s_hsRodeoW, zm_hstory_rodeo_lift());
+    s_lastProc = tpProc;
     s_hsRodeoAfter = on ? 0 : std::min(s_hsRodeoAfter + 1, 999);
     cLib_addCalc2(&s_hsRodeoW, on ? 1.0f : 0.0f, 0.25f, 0.1f);
     f32 roll = 0.0f, arm = 0.0f;
@@ -162,9 +166,15 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
                   ::dComIfGp_getHorseActor() != NULL && ::dComIfGp_getHorseActor()->checkRodeoLeft() ? "left" : "right",
                   a->mUnderFrameCtrl[0].getFrame(), s_hsRodeoRoll, s_hsRodeoArm, s_hsRodeoW);
 }
+// the rodeo cling's state cleared (zm_puppet_horse: TP Link off her - a knock-off from the rodeo left the weight at 1, and
+// the next mount lifted him +60 over her: critic r1)
+void zm_hstory_rodeo_clear() {
+    if (s_hsRodeoW > 0.0f) ::zm::dev("horse rodeo: cling cleared off her (w {:.2f})", s_hsRodeoW);
+    s_hsRodeoW = s_hsRodeoRoll = s_hsRodeoArm = s_hsRodeoSide = 0.0f;
+    s_hsRodeoAfter = 999;
+}
 f32 zm_hstory_rodeo_roll() { return s_hsRodeoRoll; }
 bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
-    zm_hstory_rodeo_frame(a, tpProc);
     if (tpProc == ::daAlink_c::PROC_HORSE_RUN || tpProc == ::daAlink_c::PROC_BOAR_RUN) {
         zm_horse_pose(b, puppetAnm, g_zmHsRodeo[0], f32(g_zmHsRodeo[1]), -1.0f, f32(g_zmHsRodeo[2]));
         zm_horse_upper(b, 0);

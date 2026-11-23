@@ -1150,6 +1150,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     if (a == NULL || !(a->checkHorseRide() || a->checkBoarRide() || zm_horse_proc(tpProc))) {
         s_hsLastProc = -1;
+        zm_hstory_rodeo_clear();  // (off her: no rodeo cling carried into the next mount)
         return false;
     }
     if (tpProc != s_hsLastProc) {
@@ -1159,6 +1160,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         s_hsLastProc = tpProc;
     }
     b->m34C2 = 1;  // (his root stays on his place: TP's hips place him)
+    zm_hstory_rodeo_frame(a, tpProc);  // (the rodeo cling's weight, every frame on her - mounts and hangs too: ww_horse_story.inc)
     const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
     // getting on / off: WW anim a held through TP's frames 0..n (its frames spread over them), then b (0xFF:
     // the riding pose) at its own pace; side-hop anims take TP's side (WW's L / R pairs: TP 0 left, 1 right)

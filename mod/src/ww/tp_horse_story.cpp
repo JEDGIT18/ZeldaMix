@@ -495,7 +495,12 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         s_r++;
         hx = 0.0f;
         hy = 0.0f;
-        if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN) {
+        // (lab ZM_DEV_RODEOLETGO=1: the first rodeo without the balance fix, so TP throws him - a knock-off and back on her)
+        static bool s_letGo = [] { const char* v = std::getenv("ZM_DEV_RODEOLETGO"); return v != nullptr && *v == '1'; }();
+        if (s_letGo && a->mProcID == ::daAlink_c::PROC_LARGE_DAMAGE) s_letGo = false;
+        if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN && s_letGo) {
+            if ((s_r % 30) == 0) ::zm::dev("auto rodeo: let go (lab), balance {}", int(a->mProcVar5.field_0x3012));
+        } else if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN) {
             hold |= PAD_TRIGGER_R;
             hx = h->checkRodeoLeft() ? 1.0f : -1.0f;  // (TP reads the raw pad stick here - mStickAngle - whatever the camera)
             g_zmPadRaw = true;
