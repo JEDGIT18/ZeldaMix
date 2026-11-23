@@ -79,6 +79,7 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter);  // 
 namespace zm {
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);
 void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);
+u32 ww_voice_handle();
 void ww_se_stop_id(u32 id);
 void ww_se_stop_pos(const Vec* pos);
 void ww_audio_link_sword(s32 type, s32 state);

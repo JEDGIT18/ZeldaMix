@@ -1135,7 +1135,25 @@ bool zm_horse_tp_voice(u32 tpVoice) {
         ::zm::dev("horse: TP voice {:#x} muted (no WW voice)", tpVoice);
         return true;
     }
+    // TP's setSyncHorse calls voiceStart(Z2SE_AL_V_RUSH_HORSE) on doTrigger() (d_a_alink_horse.inc:751,
+    // which overwrites UNDER_0 with ANM_HORSE_LASH) and again at line 829 when Epona enters/is in
+    // ANM_HORSE_DASH_START (same frame or 1 frame later; likewise after procHorseRide line 1505). TP plays
+    // it only once because Z2SoundObjBase::startSound (Z2SoundObject.cpp:113-120) on Link's 1-handle voice
+    // object (mSoundObjSimple1) skips a duplicate soundID that is already playing (without SOUND_SW_POOL_FLAG_1).
+    // Our voice hook intercepts before startSound, and ww_voice always cuts & restarts, so match TP here.
+    static u32 s_lastTpVoice = 0;
+    static u32 s_lastVoiceHandle = 0;
+    static u32 s_lastVoiceFrame = 0;
+    const u32 now = u32(::g_Counter.mTimer);
+    if (tpVoice == ::Z2SE_AL_V_RUSH_HORSE && s_lastTpVoice == tpVoice &&
+        ((s_lastVoiceHandle != 0 && ::zm::ww_se_alive(s_lastVoiceHandle)) || (now - s_lastVoiceFrame) <= 2)) {
+        ::zm::dev("horse: TP voice {:#x} skipped (already playing)", tpVoice);
+        return true;
+    }
     b->voiceStart(u32(v));
+    s_lastTpVoice = tpVoice;
+    s_lastVoiceHandle = ::zm::ww_voice_handle();
+    s_lastVoiceFrame = now;
     ::zm::dev("horse: TP voice {:#x} -> WW voice {}", tpVoice, v);
     return true;
 }

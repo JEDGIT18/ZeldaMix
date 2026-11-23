@@ -1252,8 +1252,10 @@ void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb) {
 
 // mDoAud_linkVoiceStart: voice type -> one of WW's JA_SE_LK_V_* variants (sheets/ww_voices.json); one
 // voice at a time, a new line cuts the last.
+namespace { u32 g_voice = 0; }
+u32 ww_voice_handle() { return g_voice; }
+
 void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
-    static u32 s_voice = 0;
     for (const auto* row : sheets::kWw_voicesAll) {
         if (u32(row->voice) != voice) continue;
         u32 ids[8];
@@ -1266,9 +1268,9 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
             p = end;
         }
         if (n == 0) break;
-        if (s_voice) ww_se_stop(s_voice);
+        if (g_voice) ww_se_stop(g_voice);
         const u32 se = ids[ww_rand() % u32(n)];
-        s_voice = ww_se_start(se, pos, 0, reverb);
+        g_voice = ww_se_start(se, pos, 0, reverb);
         static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;  // dev (ww/tp_voices.cpp proofs)
         if (s_trace) ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
         return;
