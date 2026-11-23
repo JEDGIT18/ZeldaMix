@@ -352,6 +352,15 @@ void zm_lantern_frame(daPy_lk_c* b) {
     const cXyz lf(fw.z, 0.0f, -fw.x);
     const cXyz at(flame.x + fw.x * s_lanternLightOff[1] + lf.x * s_lanternLightOff[2], flame.y + s_lanternLightOff[0],
                   flame.z + fw.z * s_lanternLightOff[1] + lf.z * s_lanternLightOff[2]);
+    // TP's mZ2Link.framework doesn't run while WW Link does (Z2LinkMgr.cpp:130-132): update reverb and
+    // mKantera's 3D position each frame so setLight()'s Z2SE_AL_KANTERA_BURNING loop follows the lantern.
+    a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
+    if (a->mZ2Link.getKantera().isAlive()) {
+        const u32 mapInfo = (b->mAcch.ChkGroundHit() && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
+                                ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
+                                : 0;
+        a->mZ2Link.getKantera().framework(mapInfo, a->mVoiceReverbIntensity);
+    }
     if (s_lanternLightMode == 2) a->mKandelaarFlamePos = at;
     a->setLight();
     a->mKandelaarFlamePos = flame;

@@ -266,6 +266,26 @@ void zm_boots_water_frame(daPy_lk_c* b) {
             a->onNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
         }
     }
+    // TP's mZ2Link.framework doesn't run while WW Link does (Z2LinkMgr.cpp:128, 142-150): sync inWater
+    // and drive the underwater bubbles loop when the camera is submerged (Iron Boots bottom-walk or
+    // Zora Armor underwater swim; scaled by camera underwater depth ratio).
+    const bool inWater = s_zmWaterIn || (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100));
+    a->mZ2Link.setInWater(inWater);
+    if (inWater) {
+        // TP's audio manager through its exported pointer (JASGlobalInstance singletons aren't shared with mods)
+        ::Z2AudioMgr* audio = ::Z2AudioMgr::getInterface();
+        const f32 ratio = audio != NULL ? static_cast<::Z2StatusMgr*>(audio)->getCameraInWaterDepthRatio() : 0.0f;
+        if (ratio > 0.0f) {
+            a->current.pos = b->current.pos;
+            const u32 mapInfo = (b->mAcch.ChkGroundHit() && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
+                                    ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
+                                    : 0;
+            zm_z2link_framework_once(a, mapInfo);
+            if (::JAISoundHandle* h = a->mZ2Link.startLinkSoundLevel(::Z2SE_AL_UNDERWATER_BUBBLE, 0, -1); h != NULL && *h) {
+                (*h)->getAuxiliary().moveVolume(ratio, 0);
+            }
+        }
+    }
 }
 
 // TP's lava (Goron Mines): water polygons whose material is lava (GetPolyAtt0 6) or which carry the

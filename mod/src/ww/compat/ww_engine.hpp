@@ -79,6 +79,7 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter);  // 
 namespace zm {
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);
 void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);
+u32 ww_voice_handle();
 void ww_se_stop_id(u32 id);
 void ww_se_stop_pos(const Vec* pos);
 void ww_audio_link_sword(s32 type, s32 state);
@@ -133,6 +134,16 @@ BOOL zm_zora_dive(daPy_lk_c* b);
 int zm_zora_swim_up(daPy_lk_c* b);
 void zm_zora_tilt_guard(daPy_lk_c* b);
 // TP's Iron Boots under water (ww_bootswater.inc)
+// Guard TP Link's Z2Creature::framework against running twice in the same game frame
+// (e.g. Spinner over quicksand, magnet boots in water).
+inline void zm_z2link_framework_once(::daAlink_c* a, u32 mapInfo) {
+    static u32 s_lastFrame = 0xFFFFFFFFu;
+    const u32 now = u32(::g_Counter.mTimer);
+    if (s_lastFrame == now) return;
+    s_lastFrame = now;
+    a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
+    a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
+}
 BOOL zm_boots_no_swim(daPy_lk_c* b);             // changeSwimProc: with the boots he walks the bottom
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);  // only TP's water items under water
 void zm_boots_water_pre(daPy_lk_c* b);           // before his execute: water gravity
@@ -788,4 +799,4 @@ void zm_parry_guard(daPy_lk_c* b);                          // ww_parry.inc: the
 void zm_parry_track(daPy_lk_c* b);                          // ww_parry.inc: the move follows the enemy (port rules)
 void zm_parry_cut_aim(daPy_lk_c* b);                        // ww_parry.inc: the cut faces it (port rules)
 void zm_parry_roll_face(daPy_lk_c* b);                      // ww_parry.inc: the roll faces it (port rule)
-#include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword as WWHD's Boko Stick (ww_wood.inc)
+#include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)

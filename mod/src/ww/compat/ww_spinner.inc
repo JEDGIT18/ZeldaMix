@@ -266,8 +266,7 @@ void zm_spinner_concat(daPy_lk_c* b) {
 // frames don't keep.
 void zm_spinner_sound_frame(::daAlink_c* a) {
     ::Z2CreatureLink& z = a->mZ2Link;
-    a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
-    z.Z2Creature::framework(0, a->mVoiceReverbIntensity);
+    zm_z2link_framework_once(a, 0);
     z.mMoveSpeed = 0;
     if (z.getCurrentPos() != NULL) {
         z.field_0xb4.y = z.getCurrentPos()->y;

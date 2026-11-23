@@ -233,6 +233,10 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
         b->shape_angle.y = a->shape_angle.y;
         b->current.angle.y = a->current.angle.y;
         b->mAcch.SetGroundHit();
+        // TP's mZ2Link.framework doesn't run while WW Link does (Z2LinkMgr.cpp:128, 152-154): keep
+        // Z2Creature's 3D position / reverb current and drive the magnetized boots hum loop.
+        zm_z2link_framework_once(a, ::dKy_pol_sound_get(&a->mMagneLineChk));
+        a->mZ2Link.startLinkSoundLevel(::Z2SE_AL_MAGNETIZED, 0, -1);
         static int s_trace = 0;  // dev
         if ((s_trace++ % 30) == 0) {
             ::zm::dev("magnet: pos ({:.0f}, {:.0f}, {:.0f}) up ({:.2f}, {:.2f}, {:.2f})", b->current.pos.x, b->current.pos.y, b->current.pos.z,
