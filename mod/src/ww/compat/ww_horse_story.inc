@@ -31,7 +31,7 @@ f32 g_zmHsKeyArm[4] = {1.0f, 25.0f, 30.0f, 10.0f};  // HORSEKEYARM=on,headDeg,fw
                                        // out, held to f14, in by f20) toward his left, fwdDeg forward of it and upDeg up, elbow
                                        // straight (TP Link's open hand out for the key's light); head down to his hands from TP
                                        // f30..36 (main D81)
-f32 s_hsKeyArm = 0.0f, s_hsKeyHead = 0.0f;  // (now: the arm's weight 0..1 (zm_hstory_arm_cb), the head deg (zm_horse_jnt_cb))
+f32 s_hsKeyArm = 0.0f, s_hsKeyElbow = 0.0f, s_hsKeyHead = 0.0f;  // (now: the arm's weight 0..1 (zm_hstory_arm_cb), the head deg (zm_horse_jnt_cb))
 int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 66, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
 f32 g_zmHsJumpLean = 18.0f;   // HORSEJUMPLEAN=deg: his forward lean over TP's horse jump
 f32 s_hsJumpLeanNow = 0.0f;   // (the lean on now, eased)
@@ -214,15 +214,20 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
         // (TP Link's beat: the left arm flung out for the key's light, f5..10, fist closed f14, back to the chest by f20; head down
         // to the key from f30)
         const f32 f = fc.getFrame();
-        const f32 out = f < 5.0f ? 0.0f : f < 10.0f ? (f - 5.0f) / 5.0f : f < 14.0f ? 1.0f : f < 20.0f ? 1.0f - (f - 14.0f) / 6.0f : 0.0f;
-        s_hsKeyArm = g_zmHsKeyArm[0] * out;  // (weight: zm_hstory_arm_cb)
+        // (TP Link's frames, frozen side by side - EPONA4 proof/2_keycatch_frozen_tp_vs_ww.png: his arm out from f2, straight
+        // out f5..11, the elbow bent with the fist up by his head f14..18, down to his chest from f22)
+        auto ramp = [f](f32 a0, f32 a1, f32 b0, f32 b1) {
+            return f < a0 ? 0.0f : f < a1 ? (f - a0) / (a1 - a0) : f < b0 ? 1.0f : f < b1 ? 1.0f - (f - b0) / (b1 - b0) : 0.0f;
+        };
+        s_hsKeyArm = g_zmHsKeyArm[0] * ramp(2.0f, 5.0f, 16.0f, 22.0f);  // (upper arm out: zm_hstory_arm_cb)
+        s_hsKeyElbow = g_zmHsKeyArm[0] * ramp(2.0f, 5.0f, 11.0f, 14.0f);  // (forearm straight)
         s_hsKeyHead = g_zmHsKeyArm[1] * std::clamp((f - 30.0f) / 6.0f, 0.0f, 1.0f);
         zm_hstory_upper_frac(b, g_zmHsKey[0], len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f, g_zmHsKey[1], g_zmHsKey[2], 3000 + s_keyN);
         s_hsUpperFree = true;
         return true;
     }
     s_key = false;
-    s_hsKeyArm = s_hsKeyHead = 0.0f;
+    s_hsKeyArm = s_hsKeyElbow = s_hsKeyHead = 0.0f;
     // TP's item get on her (PROC_GET_ITEM after the key catch: TP Link holds the key up by his face through the message) ->
     // WW's holdup on his upper body (dProcGetItem's itemget, played at its own pace and held at its end), so his left hand is
     // raised where ww_puppet.inc places TP's demo item (on the reins the key hung over his face: critic). Straight on from
@@ -467,7 +472,7 @@ int zm_hstory_arm_cb(::J3DJoint* node, int timing) {
     if (s_hsKeyCbPrev[I]) s_hsKeyCbPrev[I](node, timing);
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
     if (timing != 0 || s_hsKeyArm <= 0.0f || b == nullptr || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return 1;
-    const f32 w = std::fmin(1.0f, s_hsKeyArm);
+    const f32 w = std::fmin(1.0f, I == 0 ? s_hsKeyArm : s_hsKeyElbow);
     Mtx& cur = ::J3DSys::mCurrentMtx;
     if (I == 0) {  // (LARMA: out to his left, forward, up)
         const s16 yaw = b->shape_angle.y;
