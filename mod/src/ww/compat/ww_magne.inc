@@ -13,6 +13,11 @@ namespace {
 bool s_zmMagne = false;
 cBgS_PolyInfo s_zmMagnePoly;  // the magnetic polygon he stands on (a crane's magnet moves him with it)
 bool s_zmMagnePolySet = false;
+// TP's strip edge (autoGroundHit FLG1_UNK_20000000 / field_0x3092): on a wall or ceiling his step left the magnet ->
+// he is put back where he stood and stopped; walking on toward the edge is capped (setNormalSpeedF), until the line
+// 10 ahead of his heading finds the magnet again
+bool s_zmEdge = false;
+s16 s_zmEdgeAngle = 0;  // his heading when he was stopped (TP field_0x3092 = this + 0x8000)
 
 void zm_magne_sync_in(daPy_lk_c* b, ::daAlink_c* a) {
     a->current.pos = b->current.pos;
@@ -25,6 +30,7 @@ void zm_magne_off(daPy_lk_c* b, const char* why) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     s_zmMagne = false;
     s_zmMagnePolySet = false;
+    s_zmEdge = false;
     if (a != NULL) {
         a->offNoResetFlg0(::daPy_py_c::FLG0_MAGNE_BOOTS_ON);
         a->mZ2Link.setMagnetized(false);
@@ -41,7 +47,58 @@ void zm_magne_off(daPy_lk_c* b, const char* why) {
     }
     ::zm::dev("magnet: off ({})", why);
 }
+
+// TP autoGroundHit's second try: the magnet line moved back by his step (where he stood before it)
+bool zm_magne_line_back(::daAlink_c* a, const cXyz& s, const cXyz& e, const cXyz& step) {
+    cXyz s2 = s - step, e2 = e - step;
+    return a->commonMagneLineCheck(&s2, &e2);
+}
 }  // namespace
+
+// WW setStickData (port rule, after his stick's world angle m34E8 = stick + camera): on a magnet the stick goes
+// through TP's turn into the surface frame (daAlink setStickData d_a_alink.cpp:9474 - field_0x2fb9 latched when the
+// stick is pushed: 1 = as is, 2 = mirrored (a ceiling); a surface that turned over while the stick stays held keeps
+// him going the same way: mirrored + 0x8000). WW's flat angle on a ceiling flipped each frame (U-turn loop, 2026-11-22).
+namespace {
+u8 s_zmStickMode = 0;   // TP field_0x2fb9
+f32 s_zmPrevStick = 0;  // the stick at his last setStickData (TP checkInputOnR: last frame's mMoveValue)
+u32 s_zmPrevStickFrame = 0;
+}
+s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
+    // TP: !checkInputOnR() - last frame's stick; a frame without this call (event, demo, pause: TP zeroes mMoveValue
+    // there) counts as no stick
+    const u32 now = u32(::g_Counter.mTimer);
+    const bool prevOn = now - s_zmPrevStickFrame == 1 && s_zmPrevStick > 0.05f;
+    s_zmPrevStick = b->mStickDistance;
+    s_zmPrevStickFrame = now;
+    if (!prevOn) s_zmStickMode = 0;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (!s_zmMagne || a == NULL || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
+        s_zmStickMode = 1;
+        return angle;
+    }
+    const s16 tilt = a->field_0x3114;
+    if (s_zmStickMode == 1 || (s_zmStickMode == 0 && tilt != -0x8000 && tilt <= 0x6000)) {
+        s_zmStickMode = 1;
+    } else {
+        s_zmStickMode = 2;
+    }
+    if ((s_zmStickMode == 1 && (tilt > 0x6000 || tilt == -0x8000)) || (s_zmStickMode == 2 && tilt != -0x8000 && tilt < 0x4000)) {
+        return s16(a->getMagneBootsLocalAngleY(angle, 0) + 0x8000);
+    }
+    return a->getMagneBootsLocalAngleY(angle, s_zmStickMode);
+}
+
+// WW setNormalSpeedF (port rule, after TP's slow carry): stopped at a strip's edge, his speed toward it is capped as
+// TP's (setNormalSpeedF FLG1_UNK_20000000: within 90 deg of the way he was going: x (1 - cos), none within 0x600)
+f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {
+    if (!s_zmEdge || !s_zmMagne) return speed;
+    const s16 d = s16(b->current.angle.y - s_zmEdgeAngle);
+    const int ad = abs(d);
+    if (ad >= 0x4000) return speed;
+    if (ad < 0x600) return 0.0f;
+    return speed * (1.0f - cM_scos(d));
+}
 
 bool zm_magne_on() { return s_zmMagne; }
 bool zm_magne_hold(daPy_lk_c* b) { return s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e; }
@@ -67,6 +124,7 @@ void zm_magne_check(daPy_lk_c* b) {
     if (b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
         s_zmMagne = false;
         s_zmMagnePolySet = false;
+        s_zmEdge = false;
         return;
     }
     if (a == NULL || s_zmMagne || !b->checkEquipHeavyBoots() || !b->mAcch.ChkGroundHit()) return;
@@ -98,7 +156,13 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     cXyz from0 = start;
     if (s_zmMagnePolySet && ::dComIfG_Bgsp().ChkPolySafe(s_zmMagnePoly) && ::dComIfG_Bgsp().ChkMoveBG(s_zmMagnePoly)) {
         const cXyz before = from0;
+        const s16 shapeY = b->shape_angle.y, angleY = b->current.angle.y;
         ::dComIfG_Bgsp().MoveBgTransPos(s_zmMagnePoly, true, &from0, &b->current.angle, &b->shape_angle);
+        // TP MoveBgCrrPos on a magnet (d_a_alink.cpp:17890): upside down (a ceiling) the magnet's turn is his mirrored
+        if (a->field_0x3114 > 0x6000 || a->field_0x3114 == -0x8000) {
+            b->shape_angle.y = s16(shapeY - s16(b->shape_angle.y - shapeY));
+            b->current.angle.y = s16(angleY - s16(b->current.angle.y - angleY));
+        }
         b->current.pos += from0 - before;
     }
     // his step, as WW took it on flat ground, in the surface plane
@@ -144,6 +208,21 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     cXyz e = b->current.pos - top * 100.0f;
     zm_magne_sync_in(b, a);
     if (a->commonMagneLineCheck(&s, &e)) {
+        if (s_zmEdge) {
+            // TP autoGroundHit, stopped at an edge last time: the same line 10 ahead along his heading on the surface;
+            // the magnet there lets him go on, else he stays stopped
+            Vec f = {10.0f * cM_ssin(b->current.angle.y), 0.0f, 10.0f * cM_scos(b->current.angle.y)};
+            cXyz fw;
+            mDoMtx_multVecSR(a->mMagneBootMtx, &f, &fw);
+            cXyz s2 = s + fw, e2 = e + fw;
+            if (a->commonLineCheck(&s2, &e2) && ::daTagMagne_c::checkMagnetCode(a->mLinkLinChk)) {
+                s_zmEdge = false;
+                ::zm::dev("magnet: edge - magnet ahead again (heading {:#x})", u16(b->current.angle.y));
+            } else {
+                b->mNormalSpeed = 0.0f;
+                b->speedF = 0.0f;
+            }
+        }
         b->current.pos = a->mMagneLineChk.GetCross();
         a->current.pos = b->current.pos;
         s_zmMagnePoly.SetPolyInfo(a->mMagneLineChk);
@@ -159,6 +238,25 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
             ::zm::dev("magnet: pos ({:.0f}, {:.0f}, {:.0f}) up ({:.2f}, {:.2f}, {:.2f})", b->current.pos.x, b->current.pos.y, b->current.pos.z,
                 top.x, top.y, top.z);
         }
+    } else if (!cBgW_CheckBGround(top.y) && zm_magne_line_back(a, s, e, b->current.pos - from0)) {
+        // TP autoGroundHit: on a wall or ceiling the step left the magnetic strip, but it is under him where he
+        // stood: back there, stopped, held (TP Link stops at a strip's edge; WW Link fell off it). Where he stood =
+        // TP field_0x3798 = old.pos after a moving magnet carried it (MoveBgCrrPos), here from0.
+        if (!s_zmEdge) ::zm::dev("magnet: edge - stopped at ({:.0f}, {:.0f}, {:.0f}) heading {:#x}", from0.x, from0.y, from0.z, u16(b->current.angle.y));
+        const s16 edgeAngle = b->current.angle.y;
+        b->current.pos = from0;
+        a->current.pos = from0;
+        b->mNormalSpeed = 0.0f;
+        b->speedF = 0.0f;
+        // TP: FLG0_UNK_2000 on -> setMagneBootsMtx(the line just found, 0) in its execute
+        s_zmMagnePoly.SetPolyInfo(a->mMagneLineChk);
+        s_zmMagnePolySet = true;
+        a->setMagneBootsMtx(&a->mMagneLineChk, 0);
+        b->shape_angle.y = a->shape_angle.y;
+        b->current.angle.y = a->current.angle.y;
+        s_zmEdge = true;
+        s_zmEdgeAngle = edgeAngle;  // (TP: field_0x3092 is set before that turn)
+        b->mAcch.SetGroundHit();
     } else {
         const bool any = ::dComIfG_Bgsp().LineCross(&a->mMagneLineChk);  // dev: what the line found
         ::zm::dev("magnet: line ({:.0f},{:.0f},{:.0f}) -> ({:.0f},{:.0f},{:.0f}) up ({:.2f},{:.2f},{:.2f}) start ({:.0f},{:.0f},{:.0f}) hit {} proc {}",

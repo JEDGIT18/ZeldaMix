@@ -38,6 +38,8 @@ namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  //
 #include "d/actor/d_a_tag_kmsg.h"
 #include "d/actor/d_a_b_dr.h"
 #include "d/actor/d_a_e_ph.h"  // Peahats (dev trace)  // Argorok: TP's Clawshot hang on him (ww_hookactor.inc)
+#include "d/actor/d_a_grass.h"  // TP's grass (lab ZM_DEV_GRASS)
+#include "d/actor/d_grass.h"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
@@ -78,6 +80,7 @@ int zm_bomb_num(int btn);   // ww_bomb.inc
 void zm_bomb_use(int btn);  // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
+f32 zm_tp_bomb_damage();  // ww_bomb.inc: TP's bomb damage on him
 bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
 bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
 bool zm_trade_talk(daPy_lk_c* link);  // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)

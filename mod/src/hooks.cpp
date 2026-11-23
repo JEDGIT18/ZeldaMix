@@ -323,6 +323,7 @@ void dev_scan_hookshot_surfaces() {
     static const bool s_bars = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '3';
     static const bool s_magnet = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '4';  // TP's Iron Boots magnets
     static const bool s_snow = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '5';  // TP light snow (special code 5) slopes 27-50 deg
+    static const bool s_onsen = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '6';  // Obj_Onsen's hot spring water (bottle labs)
     if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
     dBgS& bg = dComIfG_Bgsp();
     int cells[3] = {0, 0, 0};
@@ -359,6 +360,8 @@ void dev_scan_hookshot_surfaces() {
                 if (!base->GetMonkeyBarsCode(pi)) continue;
             } else if (s_magnet) {
                 if (bg.GetMagnetCode(pi) == 0) continue;
+            } else if (s_onsen) {
+                if (elm.m_actor_ptr == nullptr || fopAcM_GetName(elm.m_actor_ptr) != fpcNm_Obj_Onsen_e) continue;
             } else if (s_snow) {  // TP getSlidePolygon: light snow slides above the climb angle (27), all ground above 50
                 const f32 ny = base->GetTriPla(pi).mNormal.y;
                 if (bg.GetSpecialCode(pi) != 5 || ny > cM_scos(cM_deg2s(27.0f)) || ny < cM_scos(cM_deg2s(50.0f))) continue;
@@ -374,6 +377,10 @@ void dev_scan_hookshot_surfaces() {
                 const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
                 ::zm::dev("snow slope tri ({:.0f}, {:.0f}, {:.0f}) {:.0f} deg area {:.0f}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                     (a.z + b.z + c.z) / 3.0f, std::acos(pla.mNormal.y) * 57.2958f, area);
+            }
+            if (s_onsen) {
+                ::zm::dev("onsen tri ({:.0f}, {:.0f}, {:.0f}) n.y {:.2f} att0 {}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f, (a.z + b.z + c.z) / 3.0f,
+                    pla.mNormal.y, bg.GetPolyAtt0(pi));
             }
             if (s_magnet) {  // each magnetic triangle: its centre and normal (lab spots)
                 ::zm::dev("magnet tri ({:.0f}, {:.0f}, {:.0f}) n ({:.2f}, {:.2f}, {:.2f})", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
@@ -466,6 +473,11 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                 link->current.pos = link->old.pos = p;
                 if (yaw >= 0.0f) link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
                 ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+            }
+            // a stage loaded directly skips TP's new-game init: max air 0 drowned TP Link at once (WW Link's frame sets it)
+            if (::dComIfGp_getMaxOxygen() <= 0) {
+                ::dComIfGp_setMaxOxygen(600);
+                ::dComIfGp_setOxygen(600);  // (the meter's shown value ramps up from this)
             }
             // dev: ZM_DEV_CLOTHES=zora|magic|kokiri, as the collection menu changes them (d_menu_collect changeClothe)
             const char* c = std::getenv("ZM_DEV_CLOTHES");

@@ -2312,6 +2312,7 @@ void daPy_lk_c::setNormalSpeedF(f32 param_1, f32 param_2, f32 param_3, f32 param
         dVar10 = mStickDistance * (mMaxNormalSpeed * mStickDistance);
     }
     dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry
+    dVar10 = zm_magne_edge_speed(this, dVar10); // [zeldamix] TP's magnet strip edge
     if (mDemo.getDemoMode() == daPy_demo_c::DEMO_KEEP_e || getSlidePolygon() != NULL) {
         return;
     }
@@ -2469,7 +2470,7 @@ void daPy_lk_c::posMoveFromFootPos() {
     setBeltConveyerPower();
     setWindAtPower();
     f32 f1 = speed.y;
-    if (checkHeavyStateOn()) {
+    if (checkHeavyStateOn() && !zm_boots_water(this)) { // [zeldamix] TP: not under water
         speed.y += gravity * 2.25f;
         if (speed.y < (maxFallSpeed * 1.5f)) {
             speed.y = maxFallSpeed * 1.5f;
@@ -5157,7 +5158,7 @@ BOOL daPy_lk_c::changeDamageProc() {
         r30 = FALSE;
         damage = mStts.GetDmg();
         if (mCyl.ChkTgHit() && mCyl.GetTgHitGObj() && mCyl.GetTgHitGObj()->GetAtType() == AT_TYPE_BOMB) {
-            damage = 1;
+            damage = int(zm_tp_bomb_damage()); // [zeldamix] TP's bomb damage
         }
     }
     
@@ -10591,6 +10592,7 @@ void daPy_lk_c::setStickData() {
                 m34DC = CPad_GET_STICK_ANGLE(0) + 0x8000;
             }
             m34E8 = m34DC + dCam_getControledAngleY(dComIfGp_getCamera(mCameraInfoIdx));
+            m34E8 = zm_magne_stick_angle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame
             u8 bVar2 = dComIfGp_getButtonActionMode();
             bool bVar1 = false;
             if (CPad_CHECK_TRIG_B(0)) {

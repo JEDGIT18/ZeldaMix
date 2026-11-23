@@ -1269,6 +1269,50 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
             ::zm::dev("lab: torch spawned (proc id {}) switch {:#x} on {}", int(id), 0x7E + i, int(::dComIfGs_isSwitch(0x7E + i, room)));
         }
     }
+    // ZM_DEV_TORCH=2: TP's lantern fire spot (Tag_KtOnFire, no switch: unlit) 70 ahead - the lantern's swing
+    // lights it, poured water (bottle) puts it out (d_a_obj_ktOnFire.cpp:128-142)
+    if (const char* tv = std::getenv("ZM_DEV_TORCH"); tv && *tv == '2') {
+        const s16 yaw = link->shape_angle.y;
+        cXyz pos(link->current.pos.x + 70.0f * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + 70.0f * cM_scos(yaw));
+        csXyz ang(0, s16(yaw + 0x8000), 0);
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_Tag_KtOnFire_e, 0xFFFF00FF, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
+        ::zm::dev("lab: lantern fire spot (Tag_KtOnFire) spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), pos.x, pos.y, pos.z);
+    }
+    // ZM_DEV_SHOPOIL=type: TP's shop drink tag (Tag_SSDrink, the oil / potion a shop lets him scoop once paid; type 4 =
+    // lantern oil, checkShopOil) 90 ahead at his hand height, facing him, its "paid" switch 0x7C set (session only):
+    // in front of it the lantern / an empty bottle catches it (TP dComIfGp_att_CatchRequest, d_a_tag_ss_drink.cpp:186)
+    if (const char* sv = std::getenv("ZM_DEV_SHOPOIL")) {
+        const int room = fopAcM_GetRoomNo(link);
+        ::dComIfGs_onSwitch(0x7C, room);
+        const s16 yaw = link->shape_angle.y;
+        cXyz pos(link->current.pos.x + 90.0f * cM_ssin(yaw), link->current.pos.y + 60.0f, link->current.pos.z + 90.0f * cM_scos(yaw));
+        csXyz ang(s16(-1), s16(yaw + 0x8000), 0);  // (x: no talk flow)
+        const fpc_ProcID id = ::fopAcM_create(fpcNm_TAG_SSDRINK_e, 0x7C0u | (u32(std::atoi(sv)) & 0xF), &pos, room, &ang, nullptr, -1);
+        ::zm::dev("lab: shop drink tag type {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", std::atoi(sv), int(id), pos.x, pos.y, pos.z);
+    }
+    // ZM_DEV_GRASS=n[,table]: an n x n patch of TP's cuttable grass (daGrass m_grass newData, the stage's own grass
+    // system - needs a stage with grass) 100 ahead, 45 apart, its drops from TP item table `table` (default 0)
+    if (const char* gv = std::getenv("ZM_DEV_GRASS"); gv && ::daGrass_c::getGrass() != nullptr) {
+        int n = 3, table = 0;
+        std::sscanf(gv, "%d,%d", &n, &table);
+        const int room = fopAcM_GetRoomNo(link);
+        const s16 yaw = link->shape_angle.y;
+        const f32 fs = cM_ssin(yaw), fc = cM_scos(yaw);
+        int made = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                const f32 fwd = 100.0f + 45.0f * i, side = 45.0f * (j - (n - 1) * 0.5f);
+                cXyz pos(link->current.pos.x + fwd * fs + side * fc, link->current.pos.y, link->current.pos.z + fwd * fc - side * fs);
+                ::dBgS_ObjGndChk gc;
+                cXyz top(pos.x, pos.y + 100.0f, pos.z);
+                gc.SetPos(&top);
+                const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
+                if (gy > -1e9f) pos.y = gy;
+                if (::daGrass_c::getGrass()->newData(pos, room, u8(table), 0xFF, 0, 0) != nullptr) made++;
+            }
+        }
+        ::zm::dev("lab: {} TP grass bunches ahead (table {})", made, table);
+    }
     // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with ZM_DEV_ITEM=hookshot): two
     // hookshot targets (Obj_HsTarget, the Lakebed/City wall targets: their collision is hookshot-stick
     // BG), one low 500 ahead, one high 900 ahead, and a green rupee 400 ahead to pull back.

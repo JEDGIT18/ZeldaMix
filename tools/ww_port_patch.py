@@ -578,6 +578,20 @@ RULES = [
     # TP's slow walk with big pots, barrels and heavy loads (ww_grab.inc zm_carry_speed)
     (r"(        dVar10 = mStickDistance \* \(mMaxNormalSpeed \* mStickDistance\);(\r?\n)    \}\r?\n)(?!    dVar10 = zm_carry_speed)",
      r"\1    dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry\2", "grab: TP slow carry"),
+    # TP's Iron Boots on a magnetic strip (ww_magne.inc): stopped at its edge on a wall / ceiling, his speed toward it
+    # is capped as TP's setNormalSpeedF (FLG1_UNK_20000000)
+    (r"(    dVar10 = zm_carry_speed\(this, dVar10\); // \[zeldamix\] TP's slow carry)(\r?\n)(?!    dVar10 = zm_magne_edge_speed)",
+     r"\1\2    dVar10 = zm_magne_edge_speed(this, dVar10); // [zeldamix] TP's magnet strip edge\2", "magnet: edge speed"),
+    # ... and his stick on a magnet goes through TP's turn into the surface frame (a ceiling mirrors it; TP setStickData)
+    (r"(            m34E8 = m34DC \+ dCam_getControledAngleY\(dComIfGp_getCamera\(mCameraInfoIdx\)\);)(\r?\n)(?=            u8 bVar2)",
+     r"\1\2            m34E8 = zm_magne_stick_angle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame\2", "magnet: stick"),
+    # A bomb's blast on him: TP's amount (2, 1 in the Palace of Twilight; ww_bomb.inc zm_tp_bomb_damage), not WW's 1
+    (r"(mCyl\.GetTgHitGObj\(\)->GetAtType\(\) == AT_TYPE_BOMB\) \{\r?\n            damage = )1;",
+     r"\1int(zm_tp_bomb_damage()); // [zeldamix] TP's bomb damage", "bomb: TP damage"),
+    # Iron Boots under water: TP's posMove doesn't multiply gravity / max fall for heavy there (d_a_alink.cpp:13156
+    # !FLG0_WATER_IN_MOVE; ww_bootswater.inc zm_boots_water) - procs with their own gravity (large damage) got x2.25
+    (r"(    f32 f1 = speed\.y;\r?\n    if \(checkHeavyStateOn\(\))\) \{",
+     r"\1 && !zm_boots_water(this)) { // [zeldamix] TP: not under water", "boots: no heavy gravity under water"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",
