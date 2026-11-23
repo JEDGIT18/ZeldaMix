@@ -107,6 +107,7 @@ BOOL daPy_lk_c::procZmSpinner_init() {
     speed.y = 26.0f;  // TP's hop up onto it
     current.angle.y = shape_angle.y;
     setSingleMoveAnime(ANM_JMPST, 1.0f, 0.0f, -1, 3.0f);
+    a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));  // (this room's, for the start sound)
     a->seStartOnlyReverb(::Z2SE_AL_SPINNER_START);
     ::zm::dev("spinner: out, hopping on");
     return TRUE;
@@ -136,6 +137,12 @@ BOOL daPy_lk_c::procZmSpinner() {
             a->onModeFlg(::daAlink_c::MODE_RIDING);  // (PROC_SPINNER_WAIT's mode 0x2500: see below)
             a->mProcVar2.field_0x300c = 0;
             s_spinTagRot = false;
+            // TP Link's sound frame hasn't run while WW Link walked: its last position and idle count are stale (a 255
+            // speed on the first frame; after a cutscene TP's 180 idle count faded the ride loop out at once)
+            a->current.pos = current.pos;
+            a->mZ2Link.field_0xb4 = a->current.pos;
+            a->mZ2Link.mMoveSpeed = 0;
+            a->mZ2Link.mMovingTime = 0;
             setSingleMoveAnime(ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);  // held at frame 6, as the user picked it (pose grid)
             ::zm::dev("spinner: riding");
         }
@@ -273,7 +280,8 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
     } else if (z.mMovingTime != 0) {
         z.mMovingTime--;
     }
-    if (static int s_n = 0; std::getenv("ZM_DEV_SPINSOUND") && (s_n++ % 15) == 0) {  // dev
+    static const bool s_dev = std::getenv("ZM_DEV_SPINSOUND") != nullptr;
+    if (static int s_n = 0; s_dev && (s_n++ % 15) == 0) {  // dev
         ::zm::dev("spinner sound: speed {} moving time {} reverb {}", int(z.mMoveSpeed), int(z.mMovingTime), int(a->mVoiceReverbIntensity));
     }
 }
