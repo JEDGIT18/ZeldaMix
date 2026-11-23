@@ -56,8 +56,23 @@ void zm_sand_frame(daPy_lk_c* b) {
     }
     const f32 before = s_sandSink;
     if (rate > 0.0f) cLib_chaseF(&s_sandSink, target, rate);
-    if (std::fabs(before - s_sandSink) > 0.01f && s_sandSink < -15.0f) a->seStartOnlyReverbLevel(::Z2SE_AL_SINK_SAND_LEVEL);
-    if (before < -15.0f && s_sandSink >= -15.0f) a->seStartOnlyReverb(::Z2SE_AL_SINK_SAND_OUT);
+    if (s_sandSink < -15.0f || before < -15.0f) {
+        // TP's mZ2Link.framework doesn't run while WW Link does (Z2LinkMgr.cpp:128, 236-244, 293-298;
+        // d_a_alink.cpp:9195-9205): update position, reverb and sink depth so the sand loop follows him
+        // and modulates pitch / volume by depth.
+        a->current.pos = b->current.pos;
+        a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
+        a->mZ2Link.Z2Creature::framework(0, a->mVoiceReverbIntensity);
+        if (s_sandSink < -15.0f) {
+            const int depth = cLib_minMaxLimit<int>(int((128.0f * ((s_sandSink + 15.0f) / (deep + 15.0f))) - 1.0f), -1, 0x7F);
+            a->mZ2Link.setSinkDepth(s8(depth));
+        }
+        if (std::fabs(before - s_sandSink) > 0.01f && s_sandSink < -15.0f) a->seStartOnlyReverbLevel(::Z2SE_AL_SINK_SAND_LEVEL);
+        if (before < -15.0f && s_sandSink >= -15.0f) {
+            a->seStartOnlyReverb(::Z2SE_AL_SINK_SAND_OUT);
+            a->mZ2Link.setSinkDepth(-1);
+        }
+    }
     // TP's speed limits in sand (setNormalSpeedF): kind 3 half speed once sunk past -15, kind 4 indoor
     f32 cap = -1.0f;
     if (kind == 3 && s_sandSink < -15.0f) cap = 0.5f * b->mMaxNormalSpeed;
