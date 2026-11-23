@@ -511,6 +511,13 @@ BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
     return TRUE;
 }
 
+// TP procBottleSwing: no water from lava (water material 6) or material 11 (field_0x2fbc = the water polygon's att0)
+static bool zm_bottle_water_ok(daPy_lk_c* b) {
+    if (!::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr)) return true;
+    const int att0 = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcch.m_wtr);
+    return att0 != 11 && att0 != 6;
+}
+
 BOOL daPy_lk_c::procZmBottleSwing() {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
@@ -552,7 +559,8 @@ BOOL daPy_lk_c::procZmBottleSwing() {
             if (s_zmScoopLantern) {
                 if (s_zmCatchTarget != NULL) ::fopAcM_orderCatchEvent(a, s_zmCatchTarget, 0, 0);
             } else if (::dComIfGp_getSelectItem(s_zmBottleBtn) == ::dItemNo_EMPTY_BOTTLE_e &&
-                       (::dComIfGp_att_getCatghTarget() != NULL || mWaterY > current.pos.y + 10.0f)) {
+                       (::dComIfGp_att_getCatghTarget() != NULL ||
+                        (mWaterY > current.pos.y + 10.0f && zm_bottle_water_ok(this)))) {
                 ::fopAcM_orderCatchEvent(a, ::dComIfGp_att_getCatghTarget(), 0, 0);
             }
         }
