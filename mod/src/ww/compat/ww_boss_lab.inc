@@ -40,6 +40,7 @@ struct Cmd {
     bool morphP2 = false;
     int dsSpine = -1;
     int yoModel = -1;
+    int gmHits = -1;  // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
     int yoLast = -1;  // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
     int boots = -1;
     bool ball = false;  // BALL: the Ball and Chain kept out (his item button pressed whenever it is put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
@@ -149,6 +150,8 @@ void read_file(const char* path) {
             std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
         } else if (std::strncmp(line, "YOLAST=", 7) == 0) {
             c.yoLast = std::atoi(line + 7);
+        } else if (std::strncmp(line, "GMHITS=", 7) == 0) {
+            c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
         } else if (std::strncmp(line, "DSSPINE=", 8) == 0) {
@@ -341,6 +344,14 @@ void ww_lab_boss(::daAlink_c* alink) {
             s_yoDone = g_cmd.yoModel;
             static_cast<::daB_YO_c*>(a)->mModelNo = u8(g_cmd.yoModel);
             ::zm::dev("bosslab: Blizzeta hit count (mModelNo) set to {}", g_cmd.yoModel);
+        }
+    }
+    static int s_gmHitsDone = -1;
+    if (g_cmd.gmHits >= 0 && g_cmd.gmHits != s_gmHitsDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_GM_e, -1, b->current.pos)) {
+            s_gmHitsDone = g_cmd.gmHits;
+            static_cast<::b_gm_class*>(a)->mHitCount = s8(g_cmd.gmHits);
+            ::zm::dev("bosslab: Armogohma statue hits set to {}", g_cmd.gmHits);
         }
     }
     static int s_yoLastDone = -1;
