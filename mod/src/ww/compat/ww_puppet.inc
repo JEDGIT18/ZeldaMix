@@ -293,7 +293,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
             // (WWHD: beside his raised hand, level with it, toward his head - his right of the left hand)
             const s16 fy = b->shape_angle.y;
             const f32 inX = -cM_scos(fy) * g_zmItemGetIn, inZ = cM_ssin(fy) * g_zmItemGetIn;
-            cXyz at(hand[0][3] + inX, hand[1][3] + g_zmItemGetUp, hand[2][3] + inZ);
+            cXyz at(hand[0][3] + inX, hand[1][3] + zm_hstory_itemget_up(g_zmItemGetUp), hand[2][3] + inZ);  // (on her: ww_horse_story.inc)
             di->field_0x93d |= 0x8;
             di->setOffsetPos(at);
             di->current.pos = at;

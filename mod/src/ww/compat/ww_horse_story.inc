@@ -44,6 +44,8 @@ f32 g_zmHsLookDown[2] = {0.0f, 30.0f};  // HORSELOOKDOWN=yawMax,pitchDown (deg):
 int g_zmHsDam[5] = {0x65, 0x62, 0x6E, 0x6F, 0x61};  // HORSEDAM=f,b,l,r,d: his flinch for TP's small hit on her (DAMF/B/L/R, DAM)
 bool s_hsUpperFree = false;          // a WW upper-body move of his own on her: his arms not dropped to the reins
 int s_hsStoryKey = 0;
+f32 g_zmHsGetItem[2] = {-1.0f, -1.0e9f};  // HORSEGETITEM=frame,up: his itemget on her in TP's item get held at frame (< 0: played
+                                          // to its end, as on foot); the item up from his hand (-1e9: ITEMGET's own, as on foot)
 
 int g_zmHsBoarMountMorf = 24;  // (HORSEBOARMOUNT's 4th value: the blend into the seated pose, frames)
 int g_zmHsBoarMount[3] = {daPy_lk_c::ANM_LIEFORWARD, 17, 40};  // HORSEBOARMOUNT=anm,f0,f1: on a boar's mount (TP ANM_HORSE_RIDE_L/R, ~59 frames: TP Link
@@ -67,6 +69,7 @@ bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x", (unsigned*)&g_zmHsDam[0], (unsigned*)&g_zmHsDam[1], (unsigned*)&g_zmHsDam[2],
                     (unsigned*)&g_zmHsDam[3], (unsigned*)&g_zmHsDam[4]) >= 1) return true;
+    if (std::sscanf(line, "HORSEGETITEM=%f,%f", &g_zmHsGetItem[0], &g_zmHsGetItem[1]) >= 1) return true;
     if (std::sscanf(line, "HORSEKEYARM=%f,%f,%f,%f", &g_zmHsKeyArm[0], &g_zmHsKeyArm[1], &g_zmHsKeyArm[2], &g_zmHsKeyArm[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEKEY=%x,%d,%d", (unsigned*)&g_zmHsKey[0], &g_zmHsKey[1], &g_zmHsKey[2]) >= 1) return true;
     if (std::sscanf(line, "HORSERAISE=%x,%d,%d", (unsigned*)&g_zmHsRaise[0], &g_zmHsRaise[1], &g_zmHsRaise[2]) >= 1) return true;
@@ -95,6 +98,12 @@ void zm_hstory_upper_frac(daPy_lk_c* b, int bck, f32 frac, int from, int to, int
     const f32 t = to < 0 ? end : std::min(f32(to), end);
     c.setFrame(std::min(end, f32(from) + std::clamp(frac, 0.0f, 1.0f) * (t - f32(from))));
     c.setRate(0.0f);
+}
+
+// ww_puppet.inc's item placement over his hand: the height on her (HORSEGETITEM's up), else up
+f32 zm_hstory_itemget_up(f32 up) {
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    return a != NULL && a->checkHorseRide() && g_zmHsGetItem[1] > -1.0e8f ? g_zmHsGetItem[1] : up;
 }
 
 // TP's frame fraction of one of TP Link's upper animations (UPPER_2)
@@ -214,6 +223,26 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
     }
     s_key = false;
     s_hsKeyArm = s_hsKeyHead = 0.0f;
+    // TP's item get on her (PROC_GET_ITEM after the key catch: TP Link holds the key up by his face through the message) ->
+    // WW's holdup on his upper body (dProcGetItem's itemget, played at its own pace and held at its end), so his left hand is
+    // raised where ww_puppet.inc places TP's demo item (on the reins the key hung over his face: critic). Straight on from
+    // the key catch's itemget when that is on (same animation, no restart).
+    static f32 s_getF = -1.0f;
+    if (tpProc == ::daAlink_c::PROC_GET_ITEM) {
+        const int bck = dRes_INDEX_LKANM_BCK_ITEMGET_e;
+        const bool cont = s_getF < 0.0f && s_hsUpper == bck;
+        if (s_getF < 0.0f) {
+            s_getF = cont ? b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE2_e].getFrame() : 0.0f;
+            ::zm::dev("horse: TP item get on her -> WW upper itemget from f {:.0f}", s_getF);
+        } else {
+            s_getF += 1.0f;
+        }
+        if (g_zmHsGetItem[0] >= 0.0f) s_getF = g_zmHsGetItem[0];
+        zm_horse_upper(b, bck, s_getF, 0.0f, s_hsUpper == bck ? s_hsUpperKey : 4000);
+        s_hsUpperFree = true;
+        return true;
+    }
+    s_getF = -1.0f;
     // TP's small hit on her (PROC_HORSE_DAMAGE: at_spl 8 hits, and every hit while Zelda rides with him): TP's upper-body
     // flinch DAMH F / B / L / R / D(no direction) by where the blow came from -> WW's DAMF / DAMB / DAML / DAMR / DAM
     // on his upper body over TP's frames (pick Q3 A)
