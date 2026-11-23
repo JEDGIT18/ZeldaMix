@@ -1412,6 +1412,7 @@ bool ww_body_create(daAlink_c* alink) {
     if (g_owner != fopAcM_GetID(alink)) {
         ww_body_destroy();
         g_owner = fopAcM_GetID(alink);
+        ww::zm_tp_roll_restore(alink);  // (a roll's PROC_FRONT_ROLL from the last scene: ww_tproll.inc)
     }
     if (g_body) return true;
     if (g_bodyFailed) return false;

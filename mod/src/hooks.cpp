@@ -38,6 +38,7 @@ namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf
 namespace ww { void zm_sand_trace(daAlink_c* a); }  // dev ZM_DEV_SANDTRACE (ww_sand.inc)
 namespace ww { bool zm_bosshang_tp_runs(daAlink_c* link); }  // TP's boss body hang from his Clawshot (ww_hookactor.inc)
 namespace ww { void zm_spinner_ride_guard(daAlink_c* a); }  // TP's spinner ride status vs its keep (ww_spinner.inc)
+namespace ww { void zm_tp_roll_restore(daAlink_c* a); }  // TP Link's proc back from WW's roll before TP runs him (ww_tproll.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -495,6 +496,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         }
     }
     if (!g_wwRanThisFrame) {
+        ww::zm_tp_roll_restore(link);  // (TP runs him: no PROC_FRONT_ROLL left from WW's roll, ww_tproll.inc)
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
         g_keyStickTp = why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
