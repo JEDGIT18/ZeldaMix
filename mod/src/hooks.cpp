@@ -291,7 +291,8 @@ bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
     const bool wolfBack = why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
     return wolfBack || (why && (std::strcmp(why, "event") == 0 || std::strcmp(why, "transform") == 0 || std::strcmp(why, "whistle") == 0 ||
                                 std::strcmp(why, "sumo") == 0 || std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0 ||
-                                std::strcmp(why, "bosshang") == 0 || std::strcmp(why, "dkcaught") == 0)) ||
+                                std::strcmp(why, "bosshang") == 0 || std::strcmp(why, "dkcaught") == 0 ||
+                                (!link->checkWolf() && std::strcmp(why, "dead") == 0))) ||
            (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0));
 }
 
