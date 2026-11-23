@@ -585,6 +585,9 @@ RULES = [
     # ... and his stick on a magnet goes through TP's turn into the surface frame (a ceiling mirrors it; TP setStickData)
     (r"(            m34E8 = m34DC \+ dCam_getControledAngleY\(dComIfGp_getCamera\(mCameraInfoIdx\)\);)(\r?\n)(?=            u8 bVar2)",
      r"\1\2            m34E8 = zm_magne_stick_angle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame\2", "magnet: stick"),
+    # A bomb's blast on him: TP's amount (2, 1 in the Palace of Twilight; ww_bomb.inc zm_tp_bomb_damage), not WW's 1
+    (r"(mCyl\.GetTgHitGObj\(\)->GetAtType\(\) == AT_TYPE_BOMB\) \{\r?\n            damage = )1;",
+     r"\1int(zm_tp_bomb_damage()); // [zeldamix] TP's bomb damage", "bomb: TP damage"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",

@@ -5158,7 +5158,7 @@ BOOL daPy_lk_c::changeDamageProc() {
         r30 = FALSE;
         damage = mStts.GetDmg();
         if (mCyl.ChkTgHit() && mCyl.GetTgHitGObj() && mCyl.GetTgHitGObj()->GetAtType() == AT_TYPE_BOMB) {
-            damage = 1;
+            damage = int(zm_tp_bomb_damage()); // [zeldamix] TP's bomb damage
         }
     }
     

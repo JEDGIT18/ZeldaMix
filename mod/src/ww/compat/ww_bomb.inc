@@ -21,6 +21,14 @@ bool zm_bombs_full(int btn) {
 }
 
 
+// A bomb's blast on him (WW changeDamageProc: AT_TYPE_BOMB = 1, port rule): TP's amount (d_a_alink_damage.inc:696 -
+// 2 quarter hearts, 1 in the Palace of Twilight: FLG3_UNK_40000000, which TP's create sets on TP Link there). WW Link
+// took half of TP Link's from the same Water Bomb (Lanayru Spring, 2026-11-22).
+f32 zm_tp_bomb_damage() {
+    const daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    return tp != nullptr && tp->checkNoResetFlg3(::daPy_py_c::FLG3_UNK_40000000) ? 1.0f : 2.0f;
+}
+
 namespace {
 int s_zmBombPutBtn = -1;  // a bombling to set down (from the next execute)
 }
