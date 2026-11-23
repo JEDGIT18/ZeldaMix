@@ -64,6 +64,24 @@ void zm_oxygen_frame(bool under) {
 
 void zm_lava_check(daPy_lk_c* b);  // below
 
+// TP's hot spring (d_a_alink.cpp:18672, TP Link's execute - not run for WW Link): standing in Obj_Onsen's water
+// deeper than 40 over his feet, or swimming in it, outside events: a quarter heart every mHotspringRecoverTime
+// frames (TP Link's own timer kept). WW Link got none in the Kakariko spring (2026-11-22).
+void zm_hot_spring_heal(daPy_lk_c* b, ::daAlink_c* a) {
+    const bool in = !::dComIfGp_event_runCheck() && b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) &&
+                    (b->mWaterY > b->current.pos.y + 40.0f || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) &&
+                    ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr) && ::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_wtr) != NULL &&
+                    fopAcM_GetName(::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_wtr)) == ::fpcNm_Obj_Onsen_e;
+    if (!in) {
+        a->mHotspringRecoverTimer = u8(a->mpHIO->mBasic.m.mHotspringRecoverTime);
+    } else if (a->mHotspringRecoverTimer != 0) {
+        a->mHotspringRecoverTimer--;
+    } else {
+        a->mHotspringRecoverTimer = u8(a->mpHIO->mBasic.m.mHotspringRecoverTime);
+        ::dComIfGp_setItemLifeCount(1.0f, 1);
+    }
+}
+
 // TP checkBootsOrArmorHeavy: the boots, or the Magic Armor out of rupees (ww_magicarmor.inc)
 bool zm_water_heavy(daPy_lk_c* b) { return b->checkEquipHeavyBoots() || zm_magic_armor_heavy(); }
 
@@ -164,6 +182,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
     zm_lava_check(b);
+    zm_hot_spring_heal(b, a);
     bool heavy = zm_water_heavy(b);
     const bool deep = zm_deep_water(b);
     static int s_trace = 0;  // dev: the water around him, once a second
