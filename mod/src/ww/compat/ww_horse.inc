@@ -18,6 +18,7 @@ bool zm_hstory_tune(const char* line);  // (ww_horse_story.inc: the story parts'
 f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY);  // (ww_horse_story.inc: his seat in TP's jumps)
 bool zm_hstory_sword_hidden(::daAlink_c* a, int tpProc);  // (ww_horse_story.inc: no sword yet in TP's comeback)
 f32 zm_hstory_rodeo_lift();  // (ww_horse_story.inc: his rodeo cling lifted onto her back)
+f32 zm_hstory_rodeo_roll();  // (ww_horse_story.inc: his rodeo roll, deg)
 cXyz zm_hstory_boar_seat(::daAlink_c* a);  // (ww_horse_story.inc: his seat on a boar)
 f32 zm_hstory_boar_mount_morf(::daAlink_c* a, f32 morf);  // (ww_horse_story.inc: the boar mount's blend into the seat)
 namespace {
@@ -521,7 +522,9 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     if (onHer && (tp->checkHorseRide() || tp->checkBoarRide())) {
         const csXyz t = zm_horse_tilt(tp);
         ang.x = t.x;
-        ang.z = t.z;
+        // (with the rodeo's roll (zm_horse_concat): his hips stay on TP Link's as he rolls - it pivoted his lifted, lying
+        // body about his root, swinging him off her flank: critic r1)
+        ang.z = s16(t.z + s16(zm_hstory_rodeo_roll() * 182.044f));
     }
     Mtx m;
     zm_horse_rot(ang, m);

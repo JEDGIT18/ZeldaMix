@@ -20,6 +20,7 @@ f32 s_hsRodeoRoll = 0.0f;  // (deg, + = his right side down)
 f32 s_hsRodeoArm = 0.0f;   // (deg of his left arm up)
 int s_hsRodeoAfter = 0;    // (frames since TP's rodeo ended: the riding pose blended back in)
 bool s_hsRodeoBoar = false;  // (the cling is TP's boar dash, not Epona's rodeo)
+f32 s_hsRodeoSide = 0.0f;  // (her rodeo side's share of his roll, -0.5..0.5, eased: only while she bucks)
 f32 g_zmHsBoarCling = 0.0f;  // HORSEBOARCLING=lift: the cling's lift on a boar's dash (Epona's rodeo: HORSERODEO's 6th value, 60 -
                              // on the boar that held him ~50 over TP Link's hips, floating over its shell; traced dash2)
 f32 zm_hstory_rodeo_lift() { return s_hsRodeoW * (s_hsRodeoBoar ? g_zmHsBoarCling : f32(g_zmHsRodeo[5])); }
@@ -142,9 +143,14 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
         arm = std::clamp((f32(a->mProcVar4.field_0x3010) + 2000.0f) / 6000.0f - 0.5f, 0.0f, 0.5f) * 2.0f * f32(g_zmHsRodeo[4]);
     } else if (on) {
         // (her rodeo side (FLG0_RODEO_LEFT) tips him half way that way; TP's balance, which her side pulls, the rest)
+        // (only while she bucks: TP's procHorseRun runs her rodeo while her speedF > 0; once she stands (speed 0, TP's
+        // "Seize", mProcVar2 1) TP Link sits on her centre line at balance 0 - the side term held him 15 deg off her right
+        // flank as she reared: critic r1. Eased out / in, never a step)
         ::daHorse_c* hz = ::dComIfGp_getHorseActor();
-        const f32 side = hz != NULL && hz->checkRodeoLeft() ? -0.5f : 0.5f;
-        roll = std::clamp(side + f32(a->mProcVar5.field_0x3012) / 10000.0f, -1.0f, 1.0f) * f32(g_zmHsRodeo[3]);
+        const bool bucking = hz != NULL && hz->speedF > 0.0f && a->mProcVar2.field_0x300c == 0;
+        const f32 side = !bucking ? 0.0f : hz->checkRodeoLeft() ? -0.5f : 0.5f;
+        cLib_addCalc2(&s_hsRodeoSide, side, 0.25f, 0.05f);
+        roll = std::clamp(s_hsRodeoSide + f32(a->mProcVar5.field_0x3012) / 10000.0f, -1.0f, 1.0f) * f32(g_zmHsRodeo[3]);
         const daPy_frameCtrl_c& fc = a->mUnderFrameCtrl[0];
         const f32 t = fc.getEnd() > 0 ? fc.getFrame() / f32(fc.getEnd()) : 0.0f;
         arm = std::fmax(0.0f, cM_fsin(6.2831853f * (t - 0.7f))) * f32(g_zmHsRodeo[4]);
@@ -156,6 +162,7 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
                   ::dComIfGp_getHorseActor() != NULL && ::dComIfGp_getHorseActor()->checkRodeoLeft() ? "left" : "right",
                   a->mUnderFrameCtrl[0].getFrame(), s_hsRodeoRoll, s_hsRodeoArm, s_hsRodeoW);
 }
+f32 zm_hstory_rodeo_roll() { return s_hsRodeoRoll; }
 bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tpProc, int& puppetAnm) {
     zm_hstory_rodeo_frame(a, tpProc);
     if (tpProc == ::daAlink_c::PROC_HORSE_RUN || tpProc == ::daAlink_c::PROC_BOAR_RUN) {
