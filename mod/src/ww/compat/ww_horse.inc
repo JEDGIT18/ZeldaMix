@@ -1625,7 +1625,7 @@ bool s_hsJntOn[4] = {false, false, false, false};  // (set each frame by zm_hors
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};
 const int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e, CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
-f32 zm_horse_jnt_deg(int i) { return i == 0 && s_hsKeyArm != 0.0f ? s_hsKeyArm : i == 0 && s_hsRodeoW > 0.01f ? -s_hsRodeoArm : i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow - s_hsLandUpNow : g_zmHsHead + s_hsKeyHead; }
+f32 zm_horse_jnt_deg(int i) { return i == 0 && s_hsRodeoW > 0.01f ? -s_hsRodeoArm : i < 2 ? g_zmHsArmDrop : i == 2 ? g_zmHsLean + s_hsJumpLeanNow - s_hsLandUpNow : g_zmHsHead + s_hsKeyHead; }
 template <int I>
 int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     if (s_hsJntPrev[I]) s_hsJntPrev[I](node, timing);
@@ -1633,9 +1633,8 @@ int zm_horse_jnt_cb(::J3DJoint* node, int timing) {
     if (timing != 0 || !s_hsJntOn[I] || deg == 0.0f) return 1;
     Mtx& cur = ::J3DSys::mCurrentMtx;
     const cXyz p(cur[0][3], cur[1][3], cur[2][3]);
-    // (his left: turning about it tips forward / down; the key catch's arm (s_hsKeyArm) turns about his forward axis: raised out
-    // to his left side, as TP Link flings his arm out for the key - checked in TP's own event shot, K3)
-    const Vec axis = I == 0 && s_hsKeyArm != 0.0f ? Vec{cM_ssin(s_hsArmYaw), 0.0f, cM_scos(s_hsArmYaw)} : Vec{cM_scos(s_hsArmYaw), 0.0f, -cM_ssin(s_hsArmYaw)};
+    // (his left: turning about it tips forward / down; the key catch's arm: zm_hstory_arm_cb)
+    const Vec axis = {cM_scos(s_hsArmYaw), 0.0f, -cM_ssin(s_hsArmYaw)};
     Mtx r, m, out;
     MTXRotAxisRad(r, &axis, deg * 0.0174533f);
     MTXCopy(cur, m);
@@ -1731,9 +1730,12 @@ void zm_horse_concat(daPy_lk_c* b) {
     // his arms at the reins on her (not while getting on / off; his sword arm free in TP's sword procs)
     const bool swordProc = on && (a->mProcID == ::daAlink_c::PROC_HORSE_CUT || a->mProcID == ::daAlink_c::PROC_HORSE_CUT_CHARGE_READY ||
                                   a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
-    if (on) zm_horse_arm_install(b);
+    if (on) {
+        zm_horse_arm_install(b);
+        zm_hstory_arm_install(b);  // (the key catch's arm: ww_horse_story.inc)
+    }
     const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
-    s_hsJntOn[0] = (on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree) || (on && s_hsRodeoW > 0.01f) || (on && s_hsKeyArm != 0.0f);  // (his arm on her bucks / for the key)
+    s_hsJntOn[0] = (on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree) || (on && s_hsRodeoW > 0.01f);  // (his arm on her bucks)
     s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
     s_hsJntOn[2] = s_hsJntOn[3] = on;
     s_hsArmYaw = b->shape_angle.y;

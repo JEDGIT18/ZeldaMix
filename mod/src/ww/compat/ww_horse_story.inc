@@ -25,10 +25,13 @@ f32 g_zmHsBoarCling = 0.0f;  // HORSEBOARCLING=lift: the cling's lift on a boar'
 f32 zm_hstory_rodeo_lift() { return s_hsRodeoW * (s_hsRodeoBoar ? g_zmHsBoarCling : f32(g_zmHsRodeo[5])); }
 int g_zmHsWhoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
-int g_zmHsKey[3] = {daPy_lk_c::ANM_ITEMGET, 0, -1};  // (main D81: C, WW's receiving gesture)
-f32 g_zmHsKeyArm[2] = {80.0f, 25.0f};  // HORSEKEYARM=armDeg,headDeg: in TP's key catch his left arm out sideways (TP f5..10 out, held to
-                                       // f14, in by f20) and his head down to his hands from TP f30..36 (main D81)
-f32 s_hsKeyArm = 0.0f, s_hsKeyHead = 0.0f;  // (now, deg: zm_horse_jnt_cb)  // HORSEKEY=anm,from,to: his upper body in TP's key catch (PROC_HORSE_GET_KEY), over TP's frames
+// (an LKANM bck index: the ANM_ITEMGET enum (0x90) here played bck 0x90 = GRABNG, his hands pulled to his chest - critic r1)
+int g_zmHsKey[3] = {dRes_INDEX_LKANM_BCK_ITEMGET_e, 0, -1};  // HORSEKEY=bck,from,to (main D81: C, WW's receiving gesture)
+f32 g_zmHsKeyArm[4] = {1.0f, 25.0f, 30.0f, 10.0f};  // HORSEKEYARM=on,headDeg,fwdDeg,upDeg: in TP's key catch his left arm flung out (TP f5..10
+                                       // out, held to f14, in by f20) toward his left, fwdDeg forward of it and upDeg up, elbow
+                                       // straight (TP Link's open hand out for the key's light); head down to his hands from TP
+                                       // f30..36 (main D81)
+f32 s_hsKeyArm = 0.0f, s_hsKeyHead = 0.0f;  // (now: the arm's weight 0..1 (zm_hstory_arm_cb), the head deg (zm_horse_jnt_cb))
 int g_zmHsBack[4] = {daPy_lk_c::ANM_LIEFORWARD, 66, 0, 10};  // HORSEBACK=anm,sitF,frame,blend: WW anim held at frame until TP frame sitF
 f32 g_zmHsJumpLean = 18.0f;   // HORSEJUMPLEAN=deg: his forward lean over TP's horse jump
 f32 s_hsJumpLeanNow = 0.0f;   // (the lean on now, eased)
@@ -64,7 +67,7 @@ bool zm_hstory_tune(const char* line) {
     if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zmHsBack[0], &g_zmHsBack[1], &g_zmHsBack[2], &g_zmHsBack[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x", (unsigned*)&g_zmHsDam[0], (unsigned*)&g_zmHsDam[1], (unsigned*)&g_zmHsDam[2],
                     (unsigned*)&g_zmHsDam[3], (unsigned*)&g_zmHsDam[4]) >= 1) return true;
-    if (std::sscanf(line, "HORSEKEYARM=%f,%f", &g_zmHsKeyArm[0], &g_zmHsKeyArm[1]) >= 1) return true;
+    if (std::sscanf(line, "HORSEKEYARM=%f,%f,%f,%f", &g_zmHsKeyArm[0], &g_zmHsKeyArm[1], &g_zmHsKeyArm[2], &g_zmHsKeyArm[3]) >= 1) return true;
     if (std::sscanf(line, "HORSEKEY=%x,%d,%d", (unsigned*)&g_zmHsKey[0], &g_zmHsKey[1], &g_zmHsKey[2]) >= 1) return true;
     if (std::sscanf(line, "HORSERAISE=%x,%d,%d", (unsigned*)&g_zmHsRaise[0], &g_zmHsRaise[1], &g_zmHsRaise[2]) >= 1) return true;
     return false;
@@ -203,7 +206,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
         // to the key from f30)
         const f32 f = fc.getFrame();
         const f32 out = f < 5.0f ? 0.0f : f < 10.0f ? (f - 5.0f) / 5.0f : f < 14.0f ? 1.0f : f < 20.0f ? 1.0f - (f - 14.0f) / 6.0f : 0.0f;
-        s_hsKeyArm = g_zmHsKeyArm[0] * out;
+        s_hsKeyArm = g_zmHsKeyArm[0] * out;  // (weight: zm_hstory_arm_cb)
         s_hsKeyHead = g_zmHsKeyArm[1] * std::clamp((f - 30.0f) / 6.0f, 0.0f, 1.0f);
         zm_hstory_upper_frac(b, g_zmHsKey[0], len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f, g_zmHsKey[1], g_zmHsKey[2], 3000 + s_keyN);
         s_hsUpperFree = true;
@@ -393,3 +396,70 @@ bool zm_hstory_leave_large(daPy_lk_c* b) {
     return true;
 }
 
+
+// The key catch's arm (main D81, critic r1: turning his shoulder about his forward axis on top of itemget's raised, bent arm
+// swept it across his forehead): his upper arm (LARMA) aimed out toward his left - HORSEKEYARM's fwdDeg forward of it, upDeg
+// up - and his forearm (LARMB) straightened along it, both by s_hsKeyArm's weight (TP f5..10 out, held to f14, in by f20):
+// TP Link's arm flung out, hand open, for the key's light. Joint callbacks at his model's calc (children follow).
+cXyz s_hsKeyArmDir(0.0f, 1.0f, 0.0f);  // (his upper arm's direction after the aim: the forearm straightened along it)
+::J3DJointCallBack s_hsKeyCbPrev[2] = {nullptr, nullptr};
+// the world direction of a joint's bone: its child's offset turned by the joint's matrix
+cXyz zm_hstory_bone_dir(const Mtx& m, int child) {
+    const Vec& t = ::j3dSys.getModel()->getModelData()->getJointNodePointer(u16(child))->getTransformInfo().mTranslate;
+    cXyz d(m[0][0] * t.x + m[0][1] * t.y + m[0][2] * t.z, m[1][0] * t.x + m[1][1] * t.y + m[1][2] * t.z, m[2][0] * t.x + m[2][1] * t.y + m[2][2] * t.z);
+    if (d.abs() > 0.0001f) d.normalizeZP();
+    return d;
+}
+// the joint's matrix turned about its own position by the turn taking dir d to t, weight w; returns where d went
+cXyz zm_hstory_aim_joint(int jnt, const cXyz& d, const cXyz& t, f32 w) {
+    Mtx& cur = ::J3DSys::mCurrentMtx;
+    const cXyz ax(d.y * t.z - d.z * t.y, d.z * t.x - d.x * t.z, d.x * t.y - d.y * t.x);
+    const f32 sn = ax.abs();
+    if (sn < 0.0001f) return d;
+    const f32 ang = std::atan2(sn, d.x * t.x + d.y * t.y + d.z * t.z) * w;
+    const Vec axis = {ax.x / sn, ax.y / sn, ax.z / sn};
+    const cXyz p(cur[0][3], cur[1][3], cur[2][3]);
+    Mtx r, m, out;
+    MTXRotAxisRad(r, &axis, ang);
+    MTXCopy(cur, m);
+    m[0][3] = m[1][3] = m[2][3] = 0.0f;
+    MTXConcat(r, m, out);
+    out[0][3] = p.x;
+    out[1][3] = p.y;
+    out[2][3] = p.z;
+    MTXCopy(out, cur);
+    ::j3dSys.getModel()->setAnmMtx(u16(jnt), out);
+    cXyz nd;
+    MTXMultVecSR(r, &d, &nd);
+    return nd;
+}
+template <int I>
+int zm_hstory_arm_cb(::J3DJoint* node, int timing) {
+    if (s_hsKeyCbPrev[I]) s_hsKeyCbPrev[I](node, timing);
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    if (timing != 0 || s_hsKeyArm <= 0.0f || b == nullptr || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) return 1;
+    const f32 w = std::fmin(1.0f, s_hsKeyArm);
+    Mtx& cur = ::J3DSys::mCurrentMtx;
+    if (I == 0) {  // (LARMA: out to his left, forward, up)
+        const s16 yaw = b->shape_angle.y;
+        const f32 fw = g_zmHsKeyArm[2] * 0.0174533f, up = g_zmHsKeyArm[3] * 0.0174533f;
+        const cXyz left(cM_scos(yaw), 0.0f, -cM_ssin(yaw)), fwd(cM_ssin(yaw), 0.0f, cM_scos(yaw));
+        const cXyz h = left * std::cos(fw) + fwd * std::sin(fw);
+        const cXyz t = h * std::cos(up) + cXyz(0.0f, std::sin(up), 0.0f);
+        s_hsKeyArmDir = zm_hstory_aim_joint(CL_JNT_LARMA_JNT_e, zm_hstory_bone_dir(cur, CL_JNT_LARMB_JNT_e), t, w);
+    } else {  // (LARMB: straight along the upper arm)
+        zm_hstory_aim_joint(CL_JNT_LARMB_JNT_e, zm_hstory_bone_dir(cur, CL_JNT_CL_LHANDA_e), s_hsKeyArmDir, w);
+    }
+    return 1;
+}
+void zm_hstory_arm_install(daPy_lk_c* b) {
+    static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>, zm_hstory_arm_cb<1>};
+    const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
+    for (int i = 0; i < 2; i++) {
+        ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
+        if (j->getCallBack() != kCb[i]) {
+            s_hsKeyCbPrev[i] = j->getCallBack();
+            j->setCallBack(kCb[i]);
+        }
+    }
+}
