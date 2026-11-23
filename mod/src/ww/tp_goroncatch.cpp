@@ -18,9 +18,12 @@
 #include "f_op/f_op_camera_mng.h"
 
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::setMtx", void(daObj_GrA_c*, int), GraSetMtx);
+DEFINE_HOOK_SYMBOL("daObj_GrA_c::Draw", int(daObj_GrA_c*), GraDraw);
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::graThrowDemo", void(daObj_GrA_c*), GraThrowDemo);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Execute", int(e_gob_class*), GobExecute);
+DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Draw", int(e_gob_class*), GobDraw);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*), CowExecute);
+DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
 
 namespace ww {
 bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);  // ww_goroncatch.inc
@@ -278,14 +281,53 @@ int on_gob_execute(ModContext*, void* args, void* retval, void*) {
     return r;
 }
 void on_gob_execute_hook(ModContext* c, void* args, void* retval, void* u) { on_gob_execute(c, args, retval, u); }
+
+// Held Goron / Dangoro / cow shadow (R15): TP's Draw calls dComIfGd_setShadow at current.pos (TP's
+// in-front hold spot); temporarily place current.pos at the overhead held spot during Draw so the
+// real-time shadow (and TEV lighting) sits directly beneath the lifted body.
+void on_gra_draw(ModContext*, void* args, void* retval, void*) {
+    daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
+    cXyz held;
+    const bool moved = ww::zm_gc_hold(g, g->current.pos, &held);
+    const cXyz tp = g->current.pos;
+    if (moved) g->current.pos = held;
+    const int r = GraDraw::g_orig(g);
+    if (moved) g->current.pos = tp;
+    if (retval) *static_cast<int*>(retval) = r;
+}
+
+void on_gob_draw(ModContext*, void* args, void* retval, void*) {
+    e_gob_class* e = mods::arg<e_gob_class*>(args, 0);
+    cXyz held;
+    const bool moved = ww::zm_gc_hold(e, e->current.pos, &held);
+    const cXyz tp = e->current.pos;
+    if (moved) e->current.pos = held;
+    const int r = GobDraw::g_orig(e);
+    if (moved) e->current.pos = tp;
+    if (retval) *static_cast<int*>(retval) = r;
+}
+
+void on_cow_draw(ModContext*, void* args, void* retval, void*) {
+    daCow_c* c = mods::arg<daCow_c*>(args, 0);
+    cXyz held;
+    const bool moved = ww::zm_gc_hold(c, c->current.pos, &held);
+    const cXyz tp = c->current.pos;
+    if (moved) c->current.pos = held;
+    const int r = CowDrawFn::g_orig(c);
+    if (moved) c->current.pos = tp;
+    if (retval) *static_cast<int*>(retval) = r;
+}
 }  // namespace
 
 ModResult install_goroncatch_hooks(ModError* error) {
     (void)error;
     // (optional: without them the Goron stays where TP Link holds it)
     if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK) mods::log::warn("goron catch: no daE_GOB_Execute hook");
+    if (mods::hook::replace<GobDraw>(on_gob_draw) != MOD_OK) mods::log::warn("goron catch: no daE_GOB_Draw hook");
     if (mods::hook::replace<CowExecute>(on_cow_execute) != MOD_OK) mods::log::warn("goron catch: no daCow_Execute hook");
+    if (mods::hook::replace<CowDrawFn>(on_cow_draw) != MOD_OK) mods::log::warn("goron catch: no daCow_c::Draw hook");
     if (mods::hook::replace<GraSetMtx>(on_gra_set_mtx) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::setMtx hook");
+    if (mods::hook::replace<GraDraw>(on_gra_draw) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::Draw hook");
     if (mods::hook::replace<GraThrowDemo>(on_gra_throw_demo) != MOD_OK) mods::log::warn("goron catch: no daObj_GrA_c::graThrowDemo hook");
     return MOD_OK;
 }
