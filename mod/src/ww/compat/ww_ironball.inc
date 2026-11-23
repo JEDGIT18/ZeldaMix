@@ -98,12 +98,18 @@ void zm_ironball_frame(daPy_lk_c* b) {
             a->mProcID = ::daAlink_c::PROC_WAIT;
         }
         const int st = a->mItemVar0.field_0x3018;
-        // TP checkIronBallDelete's second rule: held (0 / caught 8) and taken by a hit, a climb, a hang, the water...
-        // (a proc without TP's item-use mode 4 or with 0x70C52; WW's mode flags for the same)
+        // TP checkIronBallDelete's second rule: held (0 / caught 8) in a proc without TP's item-use mode 4 or with 0x70C52
+        // (in the air, a hit, a climb, a hang, the water...): put away. WW's mode flags for the same - his own bit 4 (every
+        // proc he holds it in has it: wait, move, the Z-target moves, turns, landings) and the air / hide / aim / hang /
+        // water bits. (TP's commonProcInit drops its hold anime on every proc change, so its wait-anime guard doesn't
+        // keep it.) Not in his event stand-in proc: TP's event procs don't run checkIronBallDelete (setItemAction).
         const bool held = st == 0 || st == 8;
-        const u32 noHold = daPy_lk_c::ModeFlg_DAMAGE | daPy_lk_c::ModeFlg_HANG | daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB |
-                           daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER | daPy_lk_c::ModeFlg_CRAWL | daPy_lk_c::ModeFlg_IN_SHIP;
-        if (st == 1 || st == 2 || st == 3 || (held && b->checkModeFlg(noHold))) {
+        const u32 noHold = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_DAMAGE | daPy_lk_c::ModeFlg_WHIDE | daPy_lk_c::ModeFlg_HANG |
+                           daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB | daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER |
+                           daPy_lk_c::ModeFlg_CRAWL | daPy_lk_c::ModeFlg_IN_SHIP | daPy_lk_c::ModeFlg_SUBJECT;
+        const bool noHoldProc = b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e &&
+                                (!b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) || b->checkModeFlg(noHold));
+        if (st == 1 || st == 2 || st == 3 || (held && noHoldProc)) {
             a->deleteEquipItem(TRUE, FALSE);
             b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
             ::zm::dev("ironball: put away (state {}, WW proc {:#x}, TP checkIronBallDelete)", st, int(b->mCurProc));
