@@ -99,6 +99,7 @@ void zm_hstory_upper_frac(daPy_lk_c* b, int bck, f32 frac, int from, int to, int
     const f32 t = to < 0 ? end : std::min(f32(to), end);
     c.setFrame(std::min(end, f32(from) + std::clamp(frac, 0.0f, 1.0f) * (t - f32(from))));
     c.setRate(0.0f);
+    if (J3DAnmTransform* an = b->getNowAnmPackUpper(daPy_lk_c::UPPER_MOVE2_e)) an->setFrame(c.getFrame());
 }
 
 // ww_puppet.inc's item placement over his hand: the height on her (HORSEGETITEM's up), else up
@@ -136,7 +137,11 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
         ::zm::dev("horse mount: rodeo cling w {:.2f} lift {:.1f}", s_hsRodeoW, zm_hstory_rodeo_lift());
     s_lastProc = tpProc;
     s_hsRodeoAfter = on ? 0 : std::min(s_hsRodeoAfter + 1, 999);
-    cLib_addCalc2(&s_hsRodeoW, on ? 1.0f : 0.0f, 0.25f, 0.1f);
+    // (the cling's weight - its lift onto her back, its roll and arm - goes in step with the pose's blend: WW's whole-body morph
+    // over HORSERODEO's blend frames takes the new pose's share up 1/blend a frame (m_old_fdata), so does this. It was eased
+    // on its own: the lying pose was in at once while the lift came over ~10 frames - he lay inside her: critic r1)
+    const f32 step = 1.0f / std::max(1.0f, f32(g_zmHsRodeo[2]));
+    s_hsRodeoW = on ? std::fmin(1.0f, s_hsRodeoW + step) : std::fmax(0.0f, s_hsRodeoW - step);
     f32 roll = 0.0f, arm = 0.0f;
     if (boar) {
         // TP: mProcVar4 = sway * (1 + sin(2pi(rate - 0.2))) - 2000 (rate: the boar's run-cycle fraction): his arm on its buck

@@ -764,20 +764,34 @@ int s_hsUpper = 0;  // (zm_horse_upper: the upper-body animation on)
 // his pose: anim at a frame (rate 0), at its own pace (frame < 0), or at a fraction 0..1 of it (frac >= 0)
 void zm_horse_pose(daPy_lk_c* b, int& cur, int anm, f32 frame, f32 frac = -1.0f, f32 morf = 4.0f) {
     if (anm != cur) {
+        // (setSingleMoveAnime morphs his whole body - all joints - over morf frames from the drawn pose (WW's m_old_fdata);
+        // it leaves his UPPER_MOVE2 animation alone. It used to force the upper body to be set again (s_hsUpper = -1): that
+        // set/resetActAnimeUpper re-armed the one morph as 4 frames on joints 2..28 only - the blend cut short, his root,
+        // waist and legs snapped in one frame (gemini, EPONA_MORPH.md; critic r1))
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), frame < 0.0f && frac < 0.0f ? 1.0f : 0.0f, frame < 0.0f ? 0.0f : frame, -1, morf);
         cur = anm;
-        s_hsUpper = -1;  // (a new pose: the upper body put on again)
-        ::zm::dev("horse: WW pose {:#x}", anm);
+        ::zm::dev("horse: WW pose {:#x} (blend {:.0f})", anm, morf);
     }
     if (frame >= 0.0f || frac >= 0.0f) {
         J3DFrameCtrl* ctrls[2] = {&b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e], &b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE0_e]};
-        for (J3DFrameCtrl* c : ctrls) {
+        J3DAnmTransform* anms[2] = {b->getNowAnmPackUnder(daPy_lk_c::UNDER_MOVE0_e), b->getNowAnmPackUpper(daPy_lk_c::UPPER_MOVE0_e)};
+        for (int i = 0; i < 2; i++) {
+            J3DFrameCtrl* c = ctrls[i];
             const f32 end = f32(c->getEnd()) - 1.0f;
             const f32 f = frac >= 0.0f ? std::min(frac, 1.0f) * end : frame;
             c->setFrame(f > end ? end : f);
             c->setRate(0.0f);
+            // (the animation itself to that frame too: his execute updated it from the frame controls before his proc ran -
+            // the first frame of a pose otherwise showed its frame 0)
+            if (anms[i] != nullptr) anms[i]->setFrame(c->getFrame());
         }
     }
+}
+// his upper-body morph: none while his whole body is blending into a new pose (one morph at a time, WW's m_old_fdata: a
+// 4-frame upper-body one cut the whole-body blend short), else WW's 4 frames
+f32 zm_horse_upper_morf(daPy_lk_c* b) {
+    mDoExt_MtxCalcOldFrame* o = b->m_old_fdata;
+    return o != nullptr && o->getOldFrameMorfCounter() > 0.0f && o->getOldFrameStartJoint() == 0 ? -1.0f : 4.0f;
 }
 
 // his upper body from another animation (LKANM bck index; 0: none): held at a frame (rate 0) or played at
@@ -787,9 +801,9 @@ void zm_horse_upper(daPy_lk_c* b, int bck, f32 frame = -1.0f, f32 rate = 0.0f, i
     if (frame < 0.0f) frame = f32(g_zmHsUpper[1]);
     if (bck != s_hsUpper || key != s_hsUpperKey) {
         if (bck > 0) {
-            b->setActAnimeUpper(u16(bck), daPy_lk_c::UPPER_MOVE2_e, rate, frame, -1, 4.0f);
+            b->setActAnimeUpper(u16(bck), daPy_lk_c::UPPER_MOVE2_e, rate, frame, -1, zm_horse_upper_morf(b));
         } else {
-            b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 4.0f);
+            b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, zm_horse_upper_morf(b));
         }
         s_hsUpper = bck;
         s_hsUpperKey = key;
@@ -799,6 +813,7 @@ void zm_horse_upper(daPy_lk_c* b, int bck, f32 frame = -1.0f, f32 rate = 0.0f, i
         J3DFrameCtrl& c = b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE2_e];
         c.setFrame(std::min(frame, f32(c.getEnd()) - 1.0f));
         c.setRate(0.0f);
+        if (J3DAnmTransform* an = b->getNowAnmPackUpper(daPy_lk_c::UPPER_MOVE2_e)) an->setFrame(c.getFrame());
     }
 }
 
@@ -1150,6 +1165,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     if (a == NULL || !(a->checkHorseRide() || a->checkBoarRide() || zm_horse_proc(tpProc))) {
         s_hsLastProc = -1;
+        s_hsUpper = -1;  // (off her: his upper body set again on the next ride - other puppets may have used UPPER_MOVE2)
         zm_hstory_rodeo_clear();  // (off her: no rodeo cling carried into the next mount)
         return false;
     }
