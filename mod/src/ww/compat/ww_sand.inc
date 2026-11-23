@@ -77,11 +77,18 @@ void zm_sand_frame(daPy_lk_c* b) {
     if (cap >= 0.0f && b->mNormalSpeed > cap) b->mNormalSpeed = cap;
     a->mSinkShapeOffset = s_sandSink;  // TP's objects and camera read TP Link's
     zm_sand_trace(a);  // (dev ZM_DEV_SANDTRACE)
-    // swallowed (TP checkRestartRoom: on kind 2 ground): TP's sand pitfall and room restart
+    // swallowed (TP checkRestartRoom: on kind 2 ground): start TP's sand pitfall directly so TP's
+    // compulsory event runs on the very next frame (avoids stray WW frames / position jump when
+    // walking onto kind-2 sand via ww_request_handoff)
     if (ground && kind == 2) {
         ::zm::dev("sand: swallowed (sunk {:.0f}) - TP's sand return", s_sandSink);
-        s_sandSink = 0.0f;
-        ::zm::ww_request_handoff("quicksand");
+        a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;
+        a->shape_angle.y = a->current.angle.y = b->shape_angle.y;
+        a->mSinkShapeOffset = s_sandSink;
+        if (!a->procCoLavaReturnInit(TRUE)) {
+            s_sandSink = 0.0f;
+            ::zm::ww_request_handoff("quicksand");
+        }
     }
     static int s_t = 0;
     if (kind >= 0 && (s_t++ % 30) == 0) ::zm::dev("sand: kind {} sunk {:.0f} target {:.0f} speed {:.1f}", kind, s_sandSink, target, b->mNormalSpeed);
@@ -125,6 +132,7 @@ void zm_sand_trace(::daAlink_c* a) {
 // TP Link's root's drop (his model scale as above), struggling: WW's caught pose (dProcCaught param 0, ANM_MOGAKU1).
 bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     static f32 s_root0 = 0.0f;
+    static f32 s_sink0 = -120.0f;
     static bool s_on = false;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL || proc != ::daAlink_c::PROC_LAVA_RETURN || a->field_0x3198 != 4) {
@@ -136,9 +144,10 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     if (!s_on) {
         s_on = true;
         s_root0 = root;
-        ::zm::dev("sand: swallowed - WW pose MOGAKU1, sinking with TP Link's root");
+        s_sink0 = s_sandSink < -15.0f ? s_sandSink : -15.0f;
+        ::zm::dev("sand: swallowed - WW pose MOGAKU1, sinking from {:.0f} with TP Link's root", s_sink0);
     }
-    s_sandSink = -120.0f + std::min(0.0f, root - s_root0);  // (zm_sand_concat draws it scaled)
+    s_sandSink = s_sink0 + std::min(0.0f, root - s_root0);  // (zm_sand_concat draws it scaled)
     b->m34C2 = 1;
     if (curAnm != daPy_lk_c::ANM_MOGAKU1) {
         b->setSingleMoveAnime(daPy_lk_c::ANM_MOGAKU1, 1.0f, 0.0f, -1, 3.0f);  // (WW dProcCaught_init)
