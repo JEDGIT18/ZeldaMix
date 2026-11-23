@@ -38,6 +38,8 @@ namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  //
 #include "d/actor/d_a_tag_kmsg.h"
 #include "d/actor/d_a_b_dr.h"
 #include "d/actor/d_a_e_ph.h"  // Peahats (dev trace)  // Argorok: TP's Clawshot hang on him (ww_hookactor.inc)
+#include "d/actor/d_a_grass.h"  // TP's grass (lab ZM_DEV_GRASS)
+#include "d/actor/d_grass.h"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
 // `VERSION` means something else; from here on this file is Wind Waker code only.
