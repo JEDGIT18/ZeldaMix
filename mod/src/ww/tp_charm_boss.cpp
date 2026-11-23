@@ -34,7 +34,7 @@
 //  E_VT   Death Sword           1 - max(field_0x1364 / 800, field_0x1384 / 6) (e_vt.cpp:771-773, 2767-2822, mAction >= 2 / 20
 //                               862; health reset to 100 before each hit)
 //  E_TH   Darkhammer            health / field_0x560 300 (e_th.cpp:1258, 549-570)                          mAction != 22 && mDemoCamMode 0 / 25
-//  B_TN   Darknut               armour mNextBreakPart / 12 (b_tn.cpp:1199, 2628), then field_0x6fc /       mActionMode1 >= 2 / 0xE
+//  B_TN   Darknut               armour mNextBreakPart / 12 (b_tn.cpp:1199, 2628), then field_0x6fc /       mActionMode1 >= (mType == 1 ? 3 : 2) / 0xE
 //                               field_0x700 (360) (1213-1217; health reset to 100 before each hit)
 //  B_GG   Aeralfos              health / field_0x560 700 (b_gg.cpp:725, 3796, 2945)                        not (mAction 3 && mSubAction 0) / mAction 1 && mSubAction 4
 //  E_PZ   Phantom Zant          arg0 0 / 1 only (the real one; others are portals, points, shots):         mActionMode != 1 / 5
@@ -110,7 +110,9 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         b_bq_class* b = static_cast<b_bq_class*>(a);
         f32 units;
         int dead = 0;
-        if (b->mAction == 0) {  // ACTION_STAY: the tentacles' phase (each b_bh: health 1, a bomb takes it)
+        if (b->mAction == 4) {  // ACTION_END
+            units = 4.0f;
+        } else if (b->mAction == 0) {  // ACTION_STAY: the tentacles' phase (each b_bh: health 1, a bomb takes it)
             for (fpc_ProcID id : b->mTentacleIDs) {
                 const fopAc_ac_c* t = fopAcM_SearchByID(id);
                 if (t == nullptr || t->health <= 0) dead++;
@@ -119,7 +121,10 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         } else {
             f32 round = 0.0f;  // a stun round in progress (ACTION_DAMAGE, mMode < 20): its 50 health going
             if (b->mAction == 3 && b->mMode < 20) round = f32(50 - std::max<int>(0, a->health)) / 50.0f;
-            units = 2.0f + std::clamp(f32(b->mDamageBackCount - 1) + round, 0.0f, 2.0f);
+            // d_a_b_bq.cpp:473,646-654: a 4-hit combo with health > 0 increments mDamageBackCount to 3 without
+            // entering ACTION_END; cap completed rounds at 1 while alive so the extra round does not clamp to 0.00
+            const int done = std::clamp<int>(b->mDamageBackCount - 1, 0, 1);
+            units = 2.0f + std::clamp(f32(done) + round, 0.0f, 2.0f);
         }
         o->fill = 1.0f - units / 4.0f;
         o->begun = b->mDemoMode == 0;
@@ -298,10 +303,12 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
             const f32 need = b->field_0x700 > 0 ? f32(b->field_0x700) : 360.0f;
             o->fill = 0.5f * (1.0f - clamp01(f32(b->field_0x6fc) / need));
         }
-        o->begun = b->mActionMode1 >= 2;
+        // d_a_b_tn.cpp:5139-5152,4467-4472,2034-2039: mType == 0 enters ACT_WAITH (2) after its opening demo;
+        // mType == 1 (Hyrule Castle D_MN09 / Cave of Ordeals) spawns dormant in ACT_WAITH until Link closes within 1500 -> ACT_CHASEH (3)
+        o->begun = b->mActionMode1 >= (b->mType == 1 ? 3 : 2);
         o->beaten = b->mActionMode1 == 0xE;
-        std::snprintf(o->src, sizeof(o->src), "act %d armour %d damage %d/%d", b->mActionMode1, b->mNextBreakPart, b->field_0x6fc,
-                      b->field_0x700);
+        std::snprintf(o->src, sizeof(o->src), "type %d act %d armour %d damage %d/%d", int(b->mType), b->mActionMode1,
+                      b->mNextBreakPart, b->field_0x6fc, b->field_0x700);
         return true;
     }
     case fpcNm_B_GG_e: {
