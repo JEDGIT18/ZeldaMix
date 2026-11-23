@@ -11,6 +11,7 @@
 //                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
 //   BOOTS=1|0               Iron Boots on / off (his boots button pressed until they are)
 //   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
+//   DSJUMP=dist             on a wall rail, A once Stallord's head is within dist and not behind him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
@@ -21,7 +22,7 @@
 // The aim is what a player's stick would do (the action itself is his own: his item, TP's reactions); it only spares
 // pad scripts the aiming by trial.
 }  // namespace ww
-namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; }  // devpad.cpp
+namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; extern u32 g_labPress; }  // devpad.cpp
 namespace ww {
 namespace zm_bosslab {
 struct Cmd {
@@ -40,7 +41,8 @@ struct Cmd {
     char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
     bool morphP2 = false;
     int dsSpine = -1;
-    bool dsHit = false;  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
+    bool dsHit = false;
+    int dsJump = 0;  // DSJUMP=dist: on a rail, A (the spinner's jump) once Stallord's head is within dist of him and ahead / inward  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
     int yoModel = -1;
     int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
     int gmHits = -1;  // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
@@ -159,6 +161,8 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "DSJUMP=", 7) == 0) {
+            c.dsJump = std::atoi(line + 7);
         } else if (std::strncmp(line, "DSHIT", 5) == 0) {
             c.dsHit = true;
         } else if (std::strncmp(line, "DSSPINE=", 8) == 0) {
@@ -356,6 +360,30 @@ void ww_lab_boss(::daAlink_c* alink) {
                 ds->mDamageTimer = 50;
                 ds->setActionMode(::daB_DS_c::ACT_DAMAGE, 0);
                 ::zm::dev("bosslab: Stallord spine break (lab) at level {}", int(ds->mBackboneLevel));
+            }
+        }
+    }
+    // DSJUMP: the moment a player presses A on a wall rail - his head near and not behind him (TP: the rail jump turns
+    // 0x3000 inward off the rail, d_a_spinner.cpp:422-433). Pressed through the pad read, as the spinner reads A itself.
+    if (g_cmd.dsJump > 0 && zm_spinner_riding(b)) {
+        ::daSpinner_c* sp = zm_spinner_actor();
+        static int s_jumpWait = 0;
+        if (s_jumpWait > 0) s_jumpWait--;
+        if (sp != nullptr && sp->checkPathMoveNow() != NULL && !sp->getJumpFlg() && s_jumpWait == 0) {
+            for (int i = 0; i < 4; i++) {
+                ::fopAc_ac_c* h = find_actor(::fpcNm_B_DS_e, i, b->current.pos);
+                if (h == nullptr) break;
+                if (static_cast<::daB_DS_c*>(h)->arg0 != 2) continue;
+                const cXyz d = h->eyePos - sp->current.pos;
+                const f32 dist = d.abs();
+                const s16 rel = s16(cM_atan2s(d.x, d.z) - sp->current.angle.y);
+                if (dist < f32(g_cmd.dsJump) && std::abs(int(rel)) < 0x5000) {
+                    ::zm::g_labPress |= PAD_BUTTON_A;
+                    s_jumpWait = 30;
+                    ::zm::dev("bosslab: rail jump (A) - head {:.0f} away, {:.0f} deg off his heading, {:.0f} up", dist,
+                              rel * 360.0f / 65536.0f, d.y);
+                }
+                break;
             }
         }
     }
