@@ -253,8 +253,10 @@ void ww_lab_boss(::daAlink_c* alink) {
         const ::b_gm_class* g = static_cast<const ::b_gm_class*>(gm);
         const int st = (int(g->mAction) << 8) | int(g->mMode & 0xFF);
         if (st != s_gmSt) {
-            ::zm::dev("bosslab: armogohma action {} mode {} at ({:.0f}, {:.0f}, {:.0f})", int(g->mAction), int(g->mMode), gm->current.pos.x,
-                      gm->current.pos.y, gm->current.pos.z);
+            const cXyz* c = const_cast<::b_gm_class*>(g)->mCoreSph.GetCP();
+            ::zm::dev("bosslab: armogohma action {} mode {} at ({:.0f}, {:.0f}, {:.0f}) eye collider ({:.0f}, {:.0f}, {:.0f}) r {:.0f}", int(g->mAction),
+                      int(g->mMode), gm->current.pos.x, gm->current.pos.y, gm->current.pos.z, c ? c->x : 0.0f, c ? c->y : 0.0f, c ? c->z : 0.0f,
+                      const_cast<::b_gm_class*>(g)->mCoreSph.GetR());
             s_gmSt = st;
         }
     }
@@ -539,7 +541,7 @@ void ww_lab_boss(::daAlink_c* alink) {
     const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
                         (proc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e && b->mpAttnActorLockOn == nullptr) ||
                         proc == daPy_lk_c::daPyProc_BOW_SUBJECT_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
-                        proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e;
+                        proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e || proc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e;
     static bool s_set = false;
     static int s_aimF = 0, s_lastIdx = -1;
     if (g_cmd.aimOn && aiming) {
@@ -552,6 +554,11 @@ void ww_lab_boss(::daAlink_c* alink) {
             ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
             if (a == nullptr) return;
             t = a->eyePos;
+            // Armogohma: her eye's collider itself (mCoreSph, joint 0x15; her attention point is elsewhere)
+            if (fopAcM_GetName(a) == ::fpcNm_B_GM_e) {
+                const cXyz* c = static_cast<::b_gm_class*>(a)->mCoreSph.GetCP();
+                if (c != nullptr && c->y < 10000.0f) t = *c;  // (closed / hit: TP moves it 20000 up)
+            }
             t.y += am.dy;
         }
         if (idx != s_lastIdx) {
