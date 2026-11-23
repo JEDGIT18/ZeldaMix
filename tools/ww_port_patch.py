@@ -578,6 +578,10 @@ RULES = [
     # TP's slow walk with big pots, barrels and heavy loads (ww_grab.inc zm_carry_speed)
     (r"(        dVar10 = mStickDistance \* \(mMaxNormalSpeed \* mStickDistance\);(\r?\n)    \}\r?\n)(?!    dVar10 = zm_carry_speed)",
      r"\1    dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry\2", "grab: TP slow carry"),
+    # TP's Iron Boots on a magnetic strip (ww_magne.inc): stopped at its edge on a wall / ceiling, his speed toward it
+    # is capped as TP's setNormalSpeedF (FLG1_UNK_20000000)
+    (r"(    dVar10 = zm_carry_speed\(this, dVar10\); // \[zeldamix\] TP's slow carry)(\r?\n)(?!    dVar10 = zm_magne_edge_speed)",
+     r"\1\2    dVar10 = zm_magne_edge_speed(this, dVar10); // [zeldamix] TP's magnet strip edge\2", "magnet: edge speed"),
     # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a reed (TP's whistle procs run)
     (r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
      r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(zm_whistle_check)",
