@@ -62,7 +62,7 @@ const char* ww_body_first_person_material();
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect, int n, bool clDrawn);  // ww_shadow.inc
 void ww_lab_setup(daAlink_c* alink);
 void ww_wood_lab(daAlink_c* link);                                             // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
-void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's Wooden Sword as the Boko Stick (ww_wood.inc)
+void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
 void ww_battle_music_frame(bool wwActive);  // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
@@ -645,7 +645,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         bool update[24], effect[24];
         int n = ww_body_hidden() ? ww_body_draw_list_first_person(extra, update, effect, 24)
                                   : ww_body_draw_list(extra, update, effect, 24);  // first: it sets which hand shapes cl shows
-        if (!ww_body_hidden()) ww_wood_draw_list(extra, update, effect, &n);  // TP's Wooden Sword: WWHD's Boko Stick (ww_wood.inc)
+        if (!ww_body_hidden()) ww_wood_draw_list(extra, update, effect, &n);  // TP's Wooden Sword: TP's al_SWB toon-shaded (ww_wood.inc)
         // TP's transformation colours him as TP Link (ww_wolf.inc): black on the way to the wolf, white back
         WolfTint wolfTint(link, g_wwPuppet, model);
         // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the pose. A second calc
