@@ -134,8 +134,29 @@ void load(const char* path) {
 }
 }  // namespace
 
+// lab (ww_boss_lab.inc STEER): a main stick it wants this frame - written into the pad right after the pad read (and
+// after a pad script), so every reader of the pad sees it, TP's actors too (the Spinner reads the stick itself)
+float g_labStickX = 0.0f, g_labStickY = 0.0f;
+int g_labStickFrames = 0;
+namespace {
+void dev_pad_script_run();
+}
+
 // on_pad_read (hooks.cpp), after TP's pad read
 void dev_pad_script() {
+    dev_pad_script_run();
+    if (g_labStickFrames > 0) {
+        g_labStickFrames--;
+        interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
+        p.mMainStickPosX = g_labStickX;
+        p.mMainStickPosY = g_labStickY;
+        p.mMainStickValue = std::min(1.0f, std::sqrt(g_labStickX * g_labStickX + g_labStickY * g_labStickY));
+        p.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(g_labStickX, -g_labStickY));
+    }
+}
+
+namespace {
+void dev_pad_script_run() {
     static const char* s_path = std::getenv("ZM_DEV_PADSCRIPT");
     static int s_poll = 0;
     if (s_path == nullptr) return;
@@ -217,5 +238,7 @@ void dev_pad_script() {
     s_prevR = r;
     s_tick++;
 }
+
+}  // namespace
 
 }  // namespace zm

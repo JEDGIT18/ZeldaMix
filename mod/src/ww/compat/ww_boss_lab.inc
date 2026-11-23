@@ -1,0 +1,607 @@
+// Lab tools for the boss fight tests (agent BOSSES; lab only, nothing here runs without ZM_DEV_BOSSFILE).
+// ZM_DEV_BOSSFILE=<file>: a command file re-read whenever it changes (every 10 frames); its lines:
+//   AIM=x,y,z               while he aims an item (boomerang, hookshot, bow, clawshot hang) it points there,
+//   AIM=@prof,n[,dy]        or at TP actor profile `prof` (hex) - n-th one found (-1 = nearest), dy above its eye
+//   AIM=#Name,n[,dy]        (or by its process name, e.g. #E_mb)
+//   AIM=a;b;c               several targets (up to 4) in turn, each for AIMSTEP=frames (default 20), the last kept
+//   AIM=off
+//   POS=x,y,z[,yawDeg]      put him there (once per change of the line; TP Link too)
+//   FACE=@prof,n            turn him to face that actor (once per change); FACE=x,y,z a point
+//   STEER=x,y,z[,near] | STEER=@prof,n[,near[,front]] (front -1: its body, front <= -2: away from it to that distance) | STEER=chain,n[,near[,grabFrames]]: walk him there with the main stick (once per
+//                           line; chain + grabFrames: keep following, R pressed when TP's chain prompt shows, held that long)
+//   BOOTS=1|0               Iron Boots on / off (his boots button pressed until they are)
+//   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
+//   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
+//   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
+//   BALL                    the Ball and Chain kept out (its button pressed when put away)
+//   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
+//   LIST=prof               trace every actor of that profile (id, pos, eye, health) once per change
+//   TRACE=prof[,frames]     trace that actor's pos / health every `frames` (default 15) frames
+// The aim is what a player's stick would do (the action itself is his own: his item, TP's reactions); it only spares
+// pad scripts the aiming by trial.
+}  // namespace ww
+namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; }  // devpad.cpp
+namespace ww {
+namespace zm_bosslab {
+struct Cmd {
+    struct Aim {
+        bool act = false;
+        cXyz pos;
+        int prof = 0, n = -1;
+        f32 dy = 0.0f;
+        char name[16] = {};
+    } aims[4];
+    int nAims = 0, aimStep = 20;
+    bool aimOn = false;
+    char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
+    int traceProf = 0, traceEvery = 15;
+    bool fmChain = false;
+    char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
+    bool morphP2 = false;
+    int dsSpine = -1;
+    int yoModel = -1;
+    int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
+    int gmHits = -1;  // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
+    int yoLast = -1;  // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
+    int boots = -1;
+    bool ball = false;  // BALL: the Ball and Chain kept out (his item button pressed whenever it is put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
+    // STEER: walk him (the pad's main stick, as a player would) to a point / actor / TP chain end, stop within `near`
+    int steer = 0;  // 0 off, 1 point, 2 actor, 3 chain end
+    cXyz steerPos;
+    int steerProf = 0, steerN = -1;
+    f32 steerNear = 40.0f;
+    int steerGrab = 0;
+    f32 steerFront = 0.0f;  // actor: come round to its eye's side first (eye + (eye - body) * this), then to the eye  // chain: keep following; once TP's chain prompt shows, R pressed and held this many frames
+    char steerLine[64] = {};
+};
+Cmd g_cmd;
+char g_lastPos[96] = {}, g_lastFace[64] = {}, g_lastList[32] = {};
+
+struct Find {
+    int prof, n, i;
+    const char* name;
+    const cXyz* from;
+    f32 best;
+    ::fopAc_ac_c* a;
+};
+::fopAc_ac_c* find_actor(int prof, int n, const cXyz& from, const char* name = nullptr) {
+    Find f{prof, n, 0, name, &from, 1e30f, nullptr};
+    ::fopAcIt_Judge([](void* ac, void* d) -> void* {
+        Find* f = (Find*)d;
+        ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
+        if (a == nullptr || !fopAcM_IsActor(a)) return nullptr;
+        if (f->name != nullptr) {
+            const char* nm = ::fopAcM_getProcNameString(a);
+            if (nm == nullptr || std::strcmp(nm, f->name) != 0) return nullptr;
+        } else if (fopAcM_GetName(a) != f->prof) {
+            return nullptr;
+        }
+        if (f->n < 0) {
+            const f32 dd = (a->current.pos - *f->from).abs();
+            if (dd < f->best) f->best = dd, f->a = a;
+        } else if (f->i++ == f->n) {
+            f->a = a;
+        }
+        return nullptr;
+    }, &f);
+    return f.a;
+}
+
+void read_file(const char* path) {
+    FILE* f = std::fopen(path, "r");
+    if (f == nullptr) return;
+    Cmd c;
+    char line[160];
+    while (std::fgets(line, sizeof(line), f)) {
+        line[std::strcspn(line, "\r\n")] = 0;
+        if (std::strncmp(line, "AIM=", 4) == 0) {
+            const char* v = line + 4;
+            if (std::strcmp(v, "off") == 0) continue;
+            char buf[160];
+            std::snprintf(buf, sizeof(buf), "%s", v);
+            for (char* t = std::strtok(buf, ";"); t != nullptr && c.nAims < 4; t = std::strtok(nullptr, ";")) {
+                Cmd::Aim& a = c.aims[c.nAims];
+                bool ok;
+                if (t[0] == '@') ok = (a.act = std::sscanf(t + 1, "%x,%d,%f", &a.prof, &a.n, &a.dy) >= 1);
+                else if (t[0] == '#') ok = (a.act = std::sscanf(t + 1, "%15[^,],%d,%f", a.name, &a.n, &a.dy) >= 1);
+                else ok = std::sscanf(t, "%f,%f,%f", &a.pos.x, &a.pos.y, &a.pos.z) == 3;
+                if (ok) c.nAims++;
+            }
+            c.aimOn = c.nAims > 0;
+        } else if (std::strncmp(line, "AIMSTEP=", 8) == 0) {
+            c.aimStep = std::max(1, std::atoi(line + 8));
+        } else if (std::strncmp(line, "POS=", 4) == 0) {
+            std::snprintf(c.pos, sizeof(c.pos), "%s", line + 4);
+        } else if (std::strncmp(line, "FACE=", 5) == 0) {
+            std::snprintf(c.face, sizeof(c.face), "%s", line + 5);
+        } else if (std::strncmp(line, "LIST=", 5) == 0) {
+            std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
+        } else if (std::strncmp(line, "GNDSCAN=", 8) == 0) {
+            // GNDSCAN=x0,z0,x1,z1,n,ytop: the floor height at n points on that line, looked down from ytop (finds ledges)
+            f32 x0 = 0, z0 = 0, x1 = 0, z1 = 0, top = 0;
+            int n = 0;
+            if (std::sscanf(line + 8, "%f,%f,%f,%f,%d,%f", &x0, &z0, &x1, &z1, &n, &top) == 6 && n > 1) {
+                f32 last = -G_CM3D_F_INF;
+                for (int i = 0; i < n && i < 400; i++) {
+                    const f32 t = f32(i) / f32(n - 1);
+                    dBgS_ObjGndChk gc;
+                    cXyz from(x0 + (x1 - x0) * t, top, z0 + (z1 - z0) * t);
+                    gc.SetPos(&from);
+                    const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
+                    ::zm::dev("bosslab: gnd ({:.0f}, {:.0f}) {:.0f}{}", from.x, from.z, gy,
+                              (i > 0 && std::fabs(gy - last) > 100.0f) ? " STEP" : "");
+                    last = gy;
+                }
+            }
+        } else if (std::strncmp(line, "STEER=", 6) == 0) {
+            const char* v = line + 6;
+            std::snprintf(c.steerLine, sizeof(c.steerLine), "%s", v);
+            if (std::strncmp(v, "chain,", 6) == 0) {
+                c.steer = std::sscanf(v + 6, "%d,%f,%d", &c.steerN, &c.steerNear, &c.steerGrab) >= 1 ? 3 : 0;
+            } else if (v[0] == '@') {
+                c.steer = std::sscanf(v + 1, "%x,%d,%f,%f", &c.steerProf, &c.steerN, &c.steerNear, &c.steerFront) >= 1 ? 2 : 0;
+            } else {
+                c.steer = std::sscanf(v, "%f,%f,%f,%f", &c.steerPos.x, &c.steerPos.y, &c.steerPos.z, &c.steerNear) >= 3 ? 1 : 0;
+            }
+        } else if (std::strncmp(line, "BALL", 4) == 0) {
+            c.ball = true;
+        } else if (std::strncmp(line, "BOOTS=", 6) == 0) {
+            c.boots = std::atoi(line + 6);
+        } else if (std::strncmp(line, "HP=", 3) == 0) {
+            std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
+        } else if (std::strncmp(line, "YOLAST=", 7) == 0) {
+            c.yoLast = std::atoi(line + 7);
+        } else if (std::strncmp(line, "IBHIT=", 6) == 0) {
+            c.ibHit = std::atoi(line + 6);
+        } else if (std::strncmp(line, "GMHITS=", 7) == 0) {
+            c.gmHits = std::atoi(line + 7);
+        } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
+            c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "DSSPINE=", 8) == 0) {
+            c.dsSpine = std::atoi(line + 8);
+        } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
+            c.morphP2 = true;
+        } else if (std::strncmp(line, "FMCHAIN", 7) == 0) {
+            c.fmChain = true;
+        } else if (std::strncmp(line, "TRACE=", 6) == 0) {
+            std::snprintf(c.trace, sizeof(c.trace), "%s", line + 6);
+            std::sscanf(c.trace, "%x,%d", &c.traceProf, &c.traceEvery);
+            if (c.traceEvery <= 0) c.traceEvery = 15;
+        }
+    }
+    std::fclose(f);
+    g_cmd = c;
+}
+
+void trace_actor(const char* what, ::fopAc_ac_c* a) {
+    ::zm::dev("bosslab: {} {:#x} id {} at ({:.0f}, {:.0f}, {:.0f}) eye ({:.0f}, {:.0f}, {:.0f}) health {} room {}", what,
+        int(fopAcM_GetName(a)), int(fopAcM_GetID(a)), a->current.pos.x, a->current.pos.y, a->current.pos.z, a->eyePos.x,
+        a->eyePos.y, a->eyePos.z, int(a->health), int(fopAcM_GetRoomNo(a)));
+}
+}  // namespace zm_bosslab
+
+// each TP boss / miniboss in the scene: its own fight counters (the Hero's Charm's table, ww/tp_charm_boss.cpp), traced
+// on every change
+void boss_progress_trace() {
+    struct Seen {
+        u32 id;
+        char src[96];
+        int st;
+    };
+    static Seen s_seen[8];
+    ::fopAcIt_Judge([](void* ac, void*) -> void* {
+        ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
+        if (a == nullptr || !fopAcM_IsActor(a) || ::zm::charm_boss_rank(fopAcM_GetName(a)) < 0) return nullptr;
+        ::zm::CharmBoss info;
+        if (!::zm::charm_boss_info(a, &info)) return nullptr;
+        const u32 id = fopAcM_GetID(a);
+        const int st = (info.begun ? 1 : 0) | (info.beaten ? 2 : 0) | (info.arena ? 4 : 0);
+        Seen* slot = nullptr;
+        for (Seen& e : s_seen)
+            if (e.id == id) slot = &e;
+        if (slot == nullptr)
+            for (Seen& e : s_seen)
+                if (e.id == 0) {
+                    slot = &e;
+                    break;
+                }
+        if (slot == nullptr) slot = &s_seen[0];
+        if (slot->id != id || slot->st != st || std::strcmp(slot->src, info.src) != 0) {
+            ::zm::dev("boss: {:#x} id {} {} -> fill {:.2f} begun {} beaten {} arena {}", int(fopAcM_GetName(a)), id, info.src, info.fill,
+                      int(info.begun), int(info.beaten), int(info.arena));
+            slot->id = id;
+            slot->st = st;
+            std::snprintf(slot->src, sizeof(slot->src), "%s", info.src);
+        }
+        return nullptr;
+    }, nullptr);
+}
+
+// ZM_DEV_DUNSW=n: dungeon save switch n on, then the stage entered again (lab only; e.g. Ganondorf, D_MN09B: switch 1 =
+// his horseback phase is over, he starts on foot - b_gnd.cpp:4954; the horseback phase belongs to agent EPONA2)
+// ZM_DEV_ZONESW=n: the same with zone switch n of his room (e.g. Stallord, D_MN10A: zone switch 0 = his opening demo
+// already seen, the short version TP plays after a retry - b_ds.cpp:5637)
+void boss_lab_dunsw() {
+    static const char* s_sw = std::getenv("ZM_DEV_DUNSW");
+    static const char* s_zone = std::getenv("ZM_DEV_ZONESW");
+    static bool s_done = false;
+    if ((s_sw == nullptr && s_zone == nullptr) || s_done) return;
+    s_done = true;
+    if (s_zone != nullptr) {
+        const int zsw = std::atoi(s_zone);
+        const int room = ::dComIfGp_roomControl_getStayNo();
+        if (::dComIfGs_isZoneSwitch(zsw, room)) {
+            ::zm::dev("bosslab: zone switch {} of room {} already on", zsw, room);
+            return;
+        }
+        ::dComIfGs_onZoneSwitch(zsw, room);
+        ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(), ::dComIfGs_getStartPoint(), room, -1);
+        ::zm::dev("bosslab: zone switch {} on, {} entered again", zsw, ::dComIfGp_getStartStageName());
+        return;
+    }
+    const int sw = std::atoi(s_sw);
+    if (::dComIfGs_isSaveDunSwitch(sw)) return;
+    ::dComIfGs_onSaveDunSwitch(sw);
+    const char* stage = ::dComIfGp_getStartStageName();
+    ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(), ::dComIfGp_roomControl_getStayNo(), -1);
+    ::zm::dev("bosslab: dungeon switch {} on, {} entered again", sw, stage);
+}
+
+void ww_lab_boss(::daAlink_c* alink) {
+    using namespace zm_bosslab;
+    boss_lab_dunsw();
+    static const char* s_path = std::getenv("ZM_DEV_BOSSFILE");
+    if (s_path == nullptr) return;
+    boss_progress_trace();
+    // Armogohma's action / mode as they change (her eye is open only while she fires her beam, b_gm.cpp:544-552)
+    if (::fopAc_ac_c* gm = find_actor(::fpcNm_B_GM_e, -1, alink->current.pos)) {
+        static int s_gmSt = -1;
+        const ::b_gm_class* g = static_cast<const ::b_gm_class*>(gm);
+        const int st = (int(g->mAction) << 8) | int(g->mMode & 0xFF);
+        if (st != s_gmSt) {
+            const cXyz* c = const_cast<::b_gm_class*>(g)->mCoreSph.GetCP();
+            ::zm::dev("bosslab: armogohma action {} mode {} at ({:.0f}, {:.0f}, {:.0f}) eye collider ({:.0f}, {:.0f}, {:.0f}) r {:.0f}", int(g->mAction),
+                      int(g->mMode), gm->current.pos.x, gm->current.pos.y, gm->current.pos.z, c ? c->x : 0.0f, c ? c->y : 0.0f, c ? c->z : 0.0f,
+                      const_cast<::b_gm_class*>(g)->mCoreSph.GetR());
+            s_gmSt = st;
+        }
+    }
+    static int s_poll = 0;
+    static long long s_mtime = -1;
+    if ((s_poll++ % 10) == 0) {
+        struct _stat64 st;
+        const long long m = _stat64(s_path, &st) == 0 ? (long long)st.st_mtime * 1000 + (long long)st.st_size : -2;
+        if (m != s_mtime) {
+            s_mtime = m;
+            read_file(s_path);
+            ::zm::dev("bosslab: file read (aims {} step {} pos '{}' face '{}' list '{}' trace '{}')", g_cmd.nAims, g_cmd.aimStep, g_cmd.pos,
+                      g_cmd.face, g_cmd.list, g_cmd.trace);
+        }
+    }
+    daPy_lk_c* b = daPy_getPlayerLinkActorClass();
+    if (b == nullptr) return;
+    if (std::strcmp(g_cmd.pos, g_lastPos) != 0) {
+        std::snprintf(g_lastPos, sizeof(g_lastPos), "%s", g_cmd.pos);
+        cXyz p;
+        f32 yaw = -1.0f;
+        if (std::sscanf(g_cmd.pos, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
+            b->current.pos = b->old.pos = p;
+            alink->current.pos = alink->old.pos = p;
+            if (yaw >= 0.0f) b->shape_angle.y = b->current.angle.y = alink->shape_angle.y = alink->current.angle.y = s16(yaw * 182.044f);
+            ::zm::dev("bosslab: moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}", p.x, p.y, p.z, yaw);
+        }
+    }
+    if (std::strcmp(g_cmd.face, g_lastFace) != 0) {
+        std::snprintf(g_lastFace, sizeof(g_lastFace), "%s", g_cmd.face);
+        int prof = 0, n = -1;
+        cXyz fp;
+        if (g_cmd.face[0] != '@' && std::sscanf(g_cmd.face, "%f,%f,%f", &fp.x, &fp.y, &fp.z) == 3) {
+            const s16 y = cM_atan2s(fp.x - b->current.pos.x, fp.z - b->current.pos.z);
+            b->shape_angle.y = b->current.angle.y = alink->shape_angle.y = alink->current.angle.y = y;
+            ::zm::dev("bosslab: faced ({:.0f}, {:.0f}, {:.0f}) from ({:.0f}, {:.0f}, {:.0f})", fp.x, fp.y, fp.z, b->current.pos.x, b->current.pos.y,
+                      b->current.pos.z);
+        } else if (g_cmd.face[0] == '@' && std::sscanf(g_cmd.face + 1, "%x,%d", &prof, &n) >= 1) {
+            if (::fopAc_ac_c* a = find_actor(prof, n, b->current.pos)) {
+                const s16 y = cM_atan2s(a->current.pos.x - b->current.pos.x, a->current.pos.z - b->current.pos.z);
+                b->shape_angle.y = b->current.angle.y = alink->shape_angle.y = alink->current.angle.y = y;
+                trace_actor("faced", a);
+            }
+        }
+    }
+    if (std::strcmp(g_cmd.list, g_lastList) != 0) {
+        std::snprintf(g_lastList, sizeof(g_lastList), "%s", g_cmd.list);
+        int prof = 0;
+        if (std::sscanf(g_cmd.list, "%x", &prof) == 1) {
+            for (int i = 0; i < 32; i++) {
+                ::fopAc_ac_c* a = find_actor(prof, i, b->current.pos);
+                if (a == nullptr) break;
+                trace_actor("list", a);
+            }
+        }
+    }
+    static char s_lastHp[48] = {};
+    if (std::strcmp(s_lastHp, g_cmd.hp) != 0) {
+        std::snprintf(s_lastHp, sizeof(s_lastHp), "%s", g_cmd.hp);
+        int prof = 0, n = -1, v = 0;
+        if (g_cmd.hp[0] == '@' && std::sscanf(g_cmd.hp + 1, "%x,%d,%d", &prof, &n, &v) == 3) {
+            if (::fopAc_ac_c* a = find_actor(prof, n, b->current.pos)) {
+                a->health = s16(v);
+                trace_actor("health set", a);
+            }
+        }
+    }
+    static int s_dsDone = -1;
+    if (g_cmd.dsSpine >= 0 && g_cmd.dsSpine != s_dsDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_DS_e, -1, b->current.pos)) {
+            ::daB_DS_c* ds = static_cast<::daB_DS_c*>(a);
+            if (ds->arg0 == 0) {
+                s_dsDone = g_cmd.dsSpine;
+                ds->mBackboneLevel = u8(g_cmd.dsSpine);
+                ::zm::dev("bosslab: Stallord spine level set to {}", g_cmd.dsSpine);
+            }
+        }
+    }
+    static int s_yoDone = -1;
+    if (g_cmd.yoModel >= 0 && g_cmd.yoModel != s_yoDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_YO_e, -1, b->current.pos)) {
+            s_yoDone = g_cmd.yoModel;
+            static_cast<::daB_YO_c*>(a)->mModelNo = u8(g_cmd.yoModel);
+            ::zm::dev("bosslab: Blizzeta hit count (mModelNo) set to {}", g_cmd.yoModel);
+        }
+    }
+    // a lab hit in a given Ball and Chain state (the review's case: knocked out of the throw in each state)
+    static char s_ibHitLine[8] = {};
+    if (g_cmd.ibHit >= 0 && zm_ironball_out()) {
+        char key[8];
+        std::snprintf(key, sizeof(key), "%d", g_cmd.ibHit);
+        if (std::strcmp(key, s_ibHitLine) != 0 && alink->mItemVar0.field_0x3018 == g_cmd.ibHit) {
+            std::snprintf(s_ibHitLine, sizeof(s_ibHitLine), "%s", key);
+            ::zm::dev("bosslab: lab hit in ball state {} (WW proc {:#x}, TP proc {:#x})", g_cmd.ibHit, int(b->mCurProc), int(alink->mProcID));
+            b->procLargeDamage_init(-10, 1, 0, 0);
+        }
+    } else if (g_cmd.ibHit < 0) {
+        s_ibHitLine[0] = 0;
+    }
+    static int s_gmHitsDone = -1;
+    if (g_cmd.gmHits >= 0 && g_cmd.gmHits != s_gmHitsDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_GM_e, -1, b->current.pos)) {
+            s_gmHitsDone = g_cmd.gmHits;
+            static_cast<::b_gm_class*>(a)->mHitCount = s8(g_cmd.gmHits);
+            ::zm::dev("bosslab: Armogohma statue hits set to {}", g_cmd.gmHits);
+        }
+    }
+    static int s_yoLastDone = -1;
+    if (g_cmd.yoLast >= 0 && g_cmd.yoLast != s_yoLastDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_YO_e, -1, b->current.pos)) {
+            s_yoLastDone = g_cmd.yoLast;
+            static_cast<::daB_YO_c*>(a)->mLastPhaseDamage = u8(g_cmd.yoLast);
+            ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yoLast);
+        }
+    }
+    static bool s_p2 = false;
+    if (g_cmd.morphP2 && !s_p2) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, b->current.pos)) {
+            s_p2 = true;
+            a->health = 0;
+            static_cast<::b_ob_class*>(a)->field_0x4744 = 1;
+            trace_actor("Morpheel core beaten (lab)", a);
+        }
+    }
+    static int s_tf = 0;
+    static int s_fc = 0;
+    if (g_cmd.fmChain && (s_fc++ % 30) == 0) {  // TP's chain ends near Link (Fyrus's legs, chain switches): setFmChainPos fills them
+        ::zm::dev("bosslab: chain ends ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) held {}",
+                  alink->field_0x354c[0].x, alink->field_0x354c[0].y, alink->field_0x354c[0].z, alink->field_0x354c[1].x,
+                  alink->field_0x354c[1].y, alink->field_0x354c[1].z, alink->field_0x354c[2].x, alink->field_0x354c[2].y,
+                  alink->field_0x354c[2].z, alink->field_0x354c[3].x, alink->field_0x354c[3].y, alink->field_0x354c[3].z,
+                  int(alink->field_0x2fa3));
+    }
+    if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0) {
+        for (int i = 0; i < 8; i++) {
+            ::fopAc_ac_c* a = find_actor(g_cmd.traceProf, i, b->current.pos);
+            if (a == nullptr) break;
+            trace_actor("trace", a);
+        }
+    }
+    // Iron Boots on / off: his boots button pressed (every 20 frames while standing) until they are as asked
+    static int s_bootsF = 0;
+    if (g_cmd.boots >= 0 && (b->checkEquipHeavyBoots() ? 1 : 0) != g_cmd.boots && (++s_bootsF % 20) == 0 &&
+        (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_MOVE_e ||
+         b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_SWIM_MOVE_e)) {
+        const u32 btn = ::dComIfGp_getSelectItem(0) == ::dItemNo_HVY_BOOTS_e   ? PAD_BUTTON_X
+                        : ::dComIfGp_getSelectItem(1) == ::dItemNo_HVY_BOOTS_e ? PAD_BUTTON_Y : 0;
+        if (btn == 0) ::zm::dev("bosslab: no boots on X / Y (X {:#x} Y {:#x})", int(::dComIfGp_getSelectItem(0)), int(::dComIfGp_getSelectItem(1)));
+        if (btn != 0) {
+            interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+            pad.mButtonFlags |= btn;
+            pad.mPressedButtonFlags |= btn;
+            ::zm::dev("bosslab: boots button for boots {}", g_cmd.boots);
+        }
+    }
+    static int s_ballF = 0;
+    if (g_cmd.ball && !zm_ironball_out() && (++s_ballF % 20) == 0 &&
+        (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_MOVE_e)) {
+        const u32 btn = ::dComIfGp_getSelectItem(0) == ::dItemNo_IRONBALL_e   ? PAD_BUTTON_X
+                        : ::dComIfGp_getSelectItem(1) == ::dItemNo_IRONBALL_e ? PAD_BUTTON_Y : 0;
+        if (btn != 0) {
+            interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+            pad.mButtonFlags |= btn;
+            pad.mPressedButtonFlags |= btn;
+            ::zm::dev("bosslab: ball button (the ball was put away)");
+        }
+    }
+    // the steering (lab: the stick a player would push, from TP's camera, toward the target)
+    static char s_steerDone[64] = {};
+    static int s_grabLeft = -1;  // R held for the chain grab: frames left (-1 none yet)
+    static char s_grabLine[64] = {};
+    if (std::strcmp(s_grabLine, g_cmd.steerLine) != 0) {
+        std::snprintf(s_grabLine, sizeof(s_grabLine), "%s", g_cmd.steerLine);
+        s_grabLeft = -1;
+    }
+    if (g_cmd.steer == 3 && g_cmd.steerGrab > 0) {  // TP's chain grab: R when the prompt shows, then held
+        interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+        if (s_grabLeft < 0 && b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e && zm_swchain_near(b, alink) != 0) {
+            s_grabLeft = g_cmd.steerGrab;
+            pad.mPressedButtonFlags |= PAD_TRIGGER_R;
+            pad.mTrigLockR = true;
+            ::zm::dev("bosslab: chain prompt - R pressed");
+        }
+        static bool s_wasHeld = false;
+        if (s_grabLeft > 0 && s_wasHeld && b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e) {
+            s_grabLeft = 0;  // (the chain is out of his hands: R let go, as a player would)
+            ::zm::dev("bosslab: chain hold over - R let go");
+        }
+        s_wasHeld = s_grabLeft > 0 && b->mCurProc == daPy_lk_c::daPyProc_ZM_CHAIN_e;
+        if (s_grabLeft > 0) {
+            s_grabLeft--;
+            pad.mButtonFlags |= PAD_TRIGGER_R;
+            pad.mHoldLockR = true;
+            pad.mTriggerRight = 1.0f;
+            pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
+            if (s_grabLeft == 0) ::zm::dev("bosslab: chain R let go");
+            return;
+        }
+        if (s_grabLeft == 0) return;
+    }
+    if (g_cmd.steer != 0 && std::strcmp(s_steerDone, g_cmd.steerLine) != 0) {
+        cXyz t = g_cmd.steerPos;
+        bool ok = true;
+        static bool s_frontDone = false;
+        static char s_frontLine[64] = {};
+        if (std::strcmp(s_frontLine, g_cmd.steerLine) != 0) {
+            std::snprintf(s_frontLine, sizeof(s_frontLine), "%s", g_cmd.steerLine);
+            s_frontDone = false;
+        }
+        bool viaFront = false;
+        if (g_cmd.steer == 2) {
+            ::fopAc_ac_c* a = find_actor(g_cmd.steerProf, g_cmd.steerN, b->current.pos);
+            ok = a != nullptr;
+            if (ok) t = g_cmd.steerFront < 0.0f ? a->current.pos : a->eyePos;  // (eye: its attention point, a boss's weak spot)
+            if (ok && g_cmd.steerFront <= -2.0f) {  // front <= -2: away from it, to that distance on the line from it to him
+                const cXyz& c = a->current.pos;
+                cXyz dir(b->current.pos.x - c.x, 0.0f, b->current.pos.z - c.z);
+                if (dir.abs() < 100.0f) dir.set(b->current.pos.x, 0.0f, b->current.pos.z);  // right under it: away from the room's middle
+                if (dir.abs() < 100.0f) dir.set(1.0f, 0.0f, 0.0f);
+                const f32 l = std::max(1.0f, dir.abs());
+                t.set(c.x + dir.x / l * -g_cmd.steerFront, b->current.pos.y, c.z + dir.z / l * -g_cmd.steerFront);
+                // not into the room's wall (a round arena round the origin, ZM_DEV_FLEER, default 1000): round it instead
+                static const f32 s_r = [] { const char* v = std::getenv("ZM_DEV_FLEER"); return v ? f32(std::atof(v)) : 1000.0f; }();
+                if (std::sqrt(t.x * t.x + t.z * t.z) > s_r) {
+                    const f32 px = b->current.pos.x, pz = b->current.pos.z;
+                    const f32 pl = std::max(1.0f, std::sqrt(px * px + pz * pz));
+                    f32 tx = -pz / pl, tz = px / pl;  // tangent at him
+                    if (tx * dir.x + tz * dir.z < 0.0f) { tx = -tx; tz = -tz; }
+                    t.x = px + tx * -g_cmd.steerFront * 0.8f;
+                    t.z = pz + tz * -g_cmd.steerFront * 0.8f;
+                    const f32 tl = std::sqrt(t.x * t.x + t.z * t.z);
+                    if (tl > s_r * 0.85f) { t.x *= s_r * 0.85f / tl; t.z *= s_r * 0.85f / tl; }
+                }
+            }
+            if (ok && g_cmd.steerFront > 0.0f && !s_frontDone) {  // round its body to the eye's side first
+                cXyz dir(t.x - a->current.pos.x, 0.0f, t.z - a->current.pos.z);
+                const f32 l = dir.abs();
+                if (l > 1.0f) {
+                    t.x += dir.x / l * g_cmd.steerFront;
+                    t.z += dir.z / l * g_cmd.steerFront;
+                    viaFront = true;
+                    // round the body, not through it: while he is more than 50 deg round from that side, aim 50 deg
+                    // further round on a circle as wide as the side point's distance from the body
+                    const cXyz& c = a->current.pos;
+                    const s16 angP = cM_atan2s(b->current.pos.x - c.x, b->current.pos.z - c.z);
+                    const s16 angT = cM_atan2s(t.x - c.x, t.z - c.z);
+                    const s16 diff = s16(angT - angP);
+                    if (std::abs(int(diff)) > 0x2400) {
+                        const f32 r = std::max(500.0f, std::sqrt((t.x - c.x) * (t.x - c.x) + (t.z - c.z) * (t.z - c.z)));
+                        const s16 w = s16(angP + (diff > 0 ? 0x2400 : -0x2400));
+                        t.x = c.x + r * cM_ssin(w);
+                        t.z = c.z + r * cM_scos(w);
+                    }
+                }
+            }
+        } else if (g_cmd.steer == 3) {
+            ok = g_cmd.steerN >= 0 && g_cmd.steerN < 4;
+            if (ok) t = alink->field_0x354c[g_cmd.steerN];
+        }
+        camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
+        if (ok && cam != nullptr) {
+            const f32 dx = t.x - b->current.pos.x, dz = t.z - b->current.pos.z, d = std::sqrt(dx * dx + dz * dz);
+            interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+            if (viaFront && d <= 80.0f) {
+                s_frontDone = true;
+                ::zm::dev("bosslab: steer round the body done at ({:.0f}, {:.0f})", t.x, t.z);
+            } else if (d <= g_cmd.steerNear) {
+                if (g_cmd.steerGrab <= 0) std::snprintf(s_steerDone, sizeof(s_steerDone), "%s", g_cmd.steerLine);
+                pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
+                static int s_arr = 0;
+                if (g_cmd.steerGrab <= 0 || (s_arr++ % 30) == 0) ::zm::dev("bosslab: steer arrived ({:.0f}, {:.0f}, {:.0f}) at {:.0f}", t.x, t.y, t.z, d);
+            } else {
+                const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) - ::dCam_getControledAngleY(cam)));
+                const f32 m = d > 250.0f ? 1.0f : 0.45f;
+                pad.mMainStickPosX = m * cM_ssin(a);
+                pad.mMainStickPosY = -m * cM_scos(a);
+                pad.mMainStickValue = m;
+                pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+                ::zm::g_labStickX = pad.mMainStickPosX;  // (and from the next pad read on: TP's actors read the pad too)
+                ::zm::g_labStickY = pad.mMainStickPosY;
+                ::zm::g_labStickFrames = 2;
+                static int s_st = 0;
+                if ((s_st++ % 30) == 0)
+                    ::zm::dev("bosslab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} proc {} demo {}", t.x, t.y, t.z, d, int(b->mCurProc),
+                              int(alink->mDemo.getDemoMode()));
+            }
+        }
+    }
+    // dev: the WW hookshot's fire conditions while aiming (checkNextActionHookshotReady)
+    if (b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e) {
+        static int s_hd = 0;
+        daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+        if (hs != nullptr && !hs->checkWait() && (s_hd % 3) == 0)
+            ::zm::dev("bosslab hook tip ({:.0f}, {:.0f}, {:.0f}) shot {} return {} pull {}", hs->current.pos.x, hs->current.pos.y, hs->current.pos.z,
+                      int(hs->checkShot() != 0), int(hs->checkReturn() != 0), int(hs->checkPull() != 0));
+        if ((s_hd++ % 6) == 0)
+            ::zm::dev("bosslab hook: button {} equip {:#x} ready {:#x} 355C {} 355E {} readyAnime {} wait {} shot {}", int(b->itemButton() != 0),
+                      int(b->mEquipItem), int(b->getReadyItem()), int(b->m355C), int(b->m355E), int(b->checkHookshotReadyAnime() != 0),
+                      hs ? int(hs->checkWait() != 0) : -1, hs ? int(hs->checkShot() != 0) : -1);
+    }
+    // the aim
+    const int proc = b->mCurProc;
+    const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
+                        (proc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e && b->mpAttnActorLockOn == nullptr) ||
+                        proc == daPy_lk_c::daPyProc_BOW_SUBJECT_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
+                        proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e || proc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e;
+    static bool s_set = false;
+    static int s_aimF = 0, s_lastIdx = -1;
+    if (g_cmd.aimOn && aiming) {
+        // (several targets: each for AIMSTEP frames from the aim's start, the last one kept)
+        const int idx = std::min(s_set ? s_aimF++ / g_cmd.aimStep : 0, g_cmd.nAims - 1);
+        if (!s_set) s_aimF = 1, s_lastIdx = -1;
+        const Cmd::Aim& am = g_cmd.aims[idx];
+        cXyz t = am.pos;
+        if (am.act) {
+            ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
+            if (a == nullptr) return;
+            t = a->eyePos;
+            // Armogohma: her eye's collider itself (mCoreSph, joint 0x15; her attention point is elsewhere)
+            if (fopAcM_GetName(a) == ::fpcNm_B_GM_e) {
+                const cXyz* c = static_cast<::b_gm_class*>(a)->mCoreSph.GetCP();
+                if (c != nullptr && c->y < 10000.0f) t = *c;  // (closed / hit: TP moves it 20000 up)
+            }
+            t.y += am.dy;
+        }
+        if (idx != s_lastIdx) {
+            ::zm::dev("bosslab: aim {} at ({:.0f}, {:.0f}, {:.0f}) proc {:#x}", idx, t.x, t.y, t.z, proc);
+            s_lastIdx = idx;
+        }
+        // (from about his eyes: standing 51.4 + 41.1 over his feet; hanging, his attention point is at his hands)
+        const bool hang = proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e;
+        const cXyz d = t - b->current.pos;
+        const f32 up = d.y - (hang ? -40.0f : 92.5f);
+        b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
+        b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
+        g_zmAimPitchSet = b->mBodyAngle.x;
+        s_set = true;
+    } else if (s_set) {
+        g_zmAimPitchSet = 0x7FFF;
+        s_set = false;
+    }
+}

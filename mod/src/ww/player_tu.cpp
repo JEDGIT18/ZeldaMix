@@ -2,9 +2,11 @@
 // inside namespace ww, bound to Dusklight's (TP's) engine through compat/.
 
 #include <chrono>
+#include <sys/stat.h>
 
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
+#include "ww/zm_charm.hpp"  // (the boss lab's progress trace)
 #include "JSystem/JKernel/JKRExpHeap.h"  // TP's game heap, for hosted actors
 #include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: ww_bomb.inc)
 #include "d/actor/d_a_e_sm2.h"        // TP's chus (a yellow one fills the lantern: ww_bottle.inc)
@@ -16,6 +18,12 @@
 #include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (ww_board.inc)
 #include "d/actor/d_a_horse.h"  // TP's Epona (ww_horse.inc)
 #include "d/actor/d_a_npc_kolin.h"  // Colin's no-ride talk (ww_horse.inc)
+#include "d/d_camera.h"  // the boss lab steering (ww_boss_lab.inc)
+#include "d/actor/d_a_b_ob.h"  // (the boss lab: Morpheel)
+#include "d/actor/d_a_b_ds.h"  // (the boss lab: Stallord)
+#include "d/actor/d_a_b_yo.h"  // (the boss lab: Blizzeta)
+#include "d/actor/d_a_b_gm.h"  // (the boss lab: Armogohma)
+#include "m_Do/m_Do_controller_pad.h"
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
 #include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
@@ -158,6 +166,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_twgate.inc"  // TP's twilight gates: pulled in (TP runs, WW pose)
 #include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
 #include "ww/compat/ww_cannon.inc"  // TP's story cannons (Fyer's, the Sky Cannon)
+#include "ww/compat/ww_boss_lab.inc"  // lab tools for the boss fight tests (ZM_DEV_BOSSFILE)
 #include "ww/compat/ww_throwdmg.inc"  // TP's throw damage (rolling Gorons...): WW's large damage
 #include "ww/compat/ww_sw_swlight.inc"  // TP's light and ice switches (lab spawn/trace)
 #include "ww/compat/ww_actors.inc"  // hosts his item actors

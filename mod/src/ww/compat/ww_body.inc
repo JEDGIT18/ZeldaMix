@@ -839,6 +839,7 @@ void ww_lab_setup(daAlink_c* alink) {
     ww::ww_lab_cannon(alink);  // ZM_DEV_CANNON (ww_cannon.inc)
     ww::zm_hook_actor_lab(alink);  // ZM_DEV_PEAHAT (ww_hookactor.inc)
     ww::zm_hook_actor_aim_lab(g_body);  // ZM_DEV_AIMACT (ww_hookactor.inc)
+    ww::ww_lab_boss(alink);  // ZM_DEV_BOSSFILE (ww_boss_lab.inc)
     ww::ww_lab_whistle(alink);  // ZM_DEV_WHISTLE (ww_whistle.inc)
     ww::zm_parry_lab(alink, g_body);  // ZM_DEV_PARRYFOE / PARRYTRACE / PARRYLABELS (ww_parry.inc)
     if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr; s_cyc) {  // dev: green, blue, red, casual every 4 s
