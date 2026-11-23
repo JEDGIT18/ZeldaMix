@@ -467,6 +467,11 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                 if (yaw >= 0.0f) link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
                 ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
             }
+            // a stage loaded directly skips TP's new-game init: max air 0 drowned TP Link at once (WW Link's frame sets it)
+            if (::dComIfGp_getMaxOxygen() <= 0) {
+                ::dComIfGp_setMaxOxygen(600);
+                ::dComIfGp_setOxygen(600);  // (the meter's shown value ramps up from this)
+            }
             // dev: ZM_DEV_CLOTHES=zora|magic|kokiri, as the collection menu changes them (d_menu_collect changeClothe)
             const char* c = std::getenv("ZM_DEV_CLOTHES");
             if (!c && std::getenv("ZM_DEV_COLLECTION")) c = "kokiri";  // the Collection screen shows the clothes row
