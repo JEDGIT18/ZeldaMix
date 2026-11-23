@@ -40,6 +40,7 @@ struct Cmd {
     bool morphP2 = false;
     int dsSpine = -1;
     int yoModel = -1;
+    int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
     int gmHits = -1;  // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
     int yoLast = -1;  // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
     int boots = -1;
@@ -150,6 +151,8 @@ void read_file(const char* path) {
             std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
         } else if (std::strncmp(line, "YOLAST=", 7) == 0) {
             c.yoLast = std::atoi(line + 7);
+        } else if (std::strncmp(line, "IBHIT=", 6) == 0) {
+            c.ibHit = std::atoi(line + 6);
         } else if (std::strncmp(line, "GMHITS=", 7) == 0) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
@@ -345,6 +348,19 @@ void ww_lab_boss(::daAlink_c* alink) {
             static_cast<::daB_YO_c*>(a)->mModelNo = u8(g_cmd.yoModel);
             ::zm::dev("bosslab: Blizzeta hit count (mModelNo) set to {}", g_cmd.yoModel);
         }
+    }
+    // a lab hit in a given Ball and Chain state (the review's case: knocked out of the throw in each state)
+    static char s_ibHitLine[8] = {};
+    if (g_cmd.ibHit >= 0 && zm_ironball_out()) {
+        char key[8];
+        std::snprintf(key, sizeof(key), "%d", g_cmd.ibHit);
+        if (std::strcmp(key, s_ibHitLine) != 0 && alink->mItemVar0.field_0x3018 == g_cmd.ibHit) {
+            std::snprintf(s_ibHitLine, sizeof(s_ibHitLine), "%s", key);
+            ::zm::dev("bosslab: lab hit in ball state {} (WW proc {:#x}, TP proc {:#x})", g_cmd.ibHit, int(b->mCurProc), int(alink->mProcID));
+            b->procLargeDamage_init(-10, 1, 0, 0);
+        }
+    } else if (g_cmd.ibHit < 0) {
+        s_ibHitLine[0] = 0;
     }
     static int s_gmHitsDone = -1;
     if (g_cmd.gmHits >= 0 && g_cmd.gmHits != s_gmHitsDone) {
