@@ -57,6 +57,7 @@ bool ww_whistle_tp_runs(daAlink_c* link);  // TP's call grass and hawk procs (ww
 bool ww_goroncatch_tp_runs(daAlink_c* link);  // TP's Goron / goat catch procs (ww_goroncatch.inc)
 void ww_goroncatch_dev();                  // dev: thrown Gorons (ww_goroncatch.inc, ZM_DEV_CATCHTRACE)
 bool ww_body_hidden();
+bool ww_lockon_hides_link();  // ww_lockon_camera.cpp
 const char* ww_body_first_person_material();
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect, int n, bool clDrawn);  // ww_shadow.inc
 void ww_lab_setup(daAlink_c* alink);
@@ -630,6 +631,9 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         result = AlinkDraw::g_orig(link);
     } else if ((g_wwRanThisFrame || g_wwPuppet) && model && link_preview_active()) {
         // the Collection screen poses his body for its preview (ww_linkswitch.inc): not in the world meanwhile
+    } else if (g_wwRanThisFrame && model && ww_lockon_hides_link()) {
+        // the lock-on camera's eye is inside him (against a wall even after its lift): not drawn, as TP hides its Link
+        // (ww_lockon_camera.cpp kHideIn)
     } else if (g_wwPuppet && model && link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
         // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky Cannon): WW Link too
     } else if (g_wwPuppet && model && tp_transform_swap(link)) {
