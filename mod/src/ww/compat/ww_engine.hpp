@@ -134,6 +134,16 @@ BOOL zm_zora_dive(daPy_lk_c* b);
 int zm_zora_swim_up(daPy_lk_c* b);
 void zm_zora_tilt_guard(daPy_lk_c* b);
 // TP's Iron Boots under water (ww_bootswater.inc)
+// Guard TP Link's Z2Creature::framework against running twice in the same game frame
+// (e.g. Spinner over quicksand, magnet boots in water).
+inline void zm_z2link_framework_once(::daAlink_c* a, u32 mapInfo) {
+    static u32 s_lastFrame = 0xFFFFFFFFu;
+    const u32 now = u32(::g_Counter.mTimer);
+    if (s_lastFrame == now) return;
+    s_lastFrame = now;
+    a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
+    a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
+}
 BOOL zm_boots_no_swim(daPy_lk_c* b);             // changeSwimProc: with the boots he walks the bottom
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);  // only TP's water items under water
 void zm_boots_water_pre(daPy_lk_c* b);           // before his execute: water gravity

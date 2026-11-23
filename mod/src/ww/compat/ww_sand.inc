@@ -61,9 +61,8 @@ void zm_sand_frame(daPy_lk_c* b) {
         // d_a_alink.cpp:9195-9205): update position, reverb and sink depth so the sand loop follows him
         // and modulates pitch / volume by depth.
         a->current.pos = b->current.pos;
-        a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
         const u32 mapInfo = ground ? ::dKy_pol_sound_get(&b->mAcch.m_gnd) : 0;
-        a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
+        zm_z2link_framework_once(a, mapInfo);
         if (s_sandSink < -15.0f) {
             const int depth = cLib_minMaxLimit<int>(int((128.0f * ((s_sandSink + 15.0f) / (deep + 15.0f))) - 1.0f), -1, 0x7F);
             a->mZ2Link.setSinkDepth(s8(depth));

@@ -277,11 +277,10 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         const f32 ratio = audio != NULL ? static_cast<::Z2StatusMgr*>(audio)->getCameraInWaterDepthRatio() : 0.0f;
         if (ratio > 0.0f) {
             a->current.pos = b->current.pos;
-            a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
             const u32 mapInfo = (b->mAcch.ChkGroundHit() && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
                                     ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
                                     : 0;
-            a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
+            zm_z2link_framework_once(a, mapInfo);
             if (::JAISoundHandle* h = a->mZ2Link.startLinkSoundLevel(::Z2SE_AL_UNDERWATER_BUBBLE, 0, -1); h != NULL && *h) {
                 (*h)->getAuxiliary().moveVolume(ratio, 0);
             }

@@ -235,8 +235,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
         b->mAcch.SetGroundHit();
         // TP's mZ2Link.framework doesn't run while WW Link does (Z2LinkMgr.cpp:128, 152-154): keep
         // Z2Creature's 3D position / reverb current and drive the magnetized boots hum loop.
-        a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
-        a->mZ2Link.Z2Creature::framework(::dKy_pol_sound_get(&a->mMagneLineChk), a->mVoiceReverbIntensity);
+        zm_z2link_framework_once(a, ::dKy_pol_sound_get(&a->mMagneLineChk));
         a->mZ2Link.startLinkSoundLevel(::Z2SE_AL_MAGNETIZED, 0, -1);
         static int s_trace = 0;  // dev
         if ((s_trace++ % 30) == 0) {
