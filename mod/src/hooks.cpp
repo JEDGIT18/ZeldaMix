@@ -649,6 +649,8 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
     } else {
         result = AlinkDraw::g_orig(link);
+        dev_light_trace(link, link->eyePos);  // dev: TP Link's lights (ZM_DEV_LIGHTTRACE)
+        dev_lab_hour();                       // lab: ZM_DEV_HOUR
     }
     if (retval) *static_cast<int*>(retval) = result;
 }

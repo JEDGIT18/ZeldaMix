@@ -182,10 +182,32 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
         return d;
     };
 
+    // The eyes (EyeMask) are lit as his face skin (describe): HD's eye normals don't follow the face (Wind Waker draws
+    // the eyes unlit; they lit the eyes twice as much as the skin around them), so each eye vertex takes the normal
+    // of the nearest face-skin vertex under it
+    std::vector<std::array<float, 3>> facePos, faceNrm;
+    for (const auto& s : shapes) {
+        const Material& m = model.materials.at(materialOf.at(s.material));
+        if (m.name == "face") {  // (his face skin: a Toon material)
+            facePos.insert(facePos.end(), s.positions.begin(), s.positions.end());
+            faceNrm.insert(faceNrm.end(), s.normals.begin(), s.normals.end());
+        }
+    }
+    auto face_normal_at = [&](const std::array<float, 3>& p, const std::array<float, 3>& own) {
+        float best = 1e30f;
+        std::array<float, 3> n = own;
+        for (size_t i = 0; i < facePos.size(); i++) {
+            const float dx = facePos[i][0] - p[0], dy = facePos[i][1] - p[1], dz = facePos[i][2] - p[2];
+            const float d = dx * dx + dy * dy + dz * dz;
+            if (d < best) best = d, n = faceNrm[i];
+        }
+        return n;
+    };
     for (const auto& s : shapes) {
         Shape out;
         out.name = s.name;
         out.material = materialOf.at(s.material);
+        const bool eye = model.materials.at(out.material).kind == MatKind::EyeMask;
         out.joint = int(s.bone);
         for (size_t i = 0; i < s.positions.size(); i++) {
             std::vector<std::pair<uint16_t, float>> env;
@@ -193,7 +215,8 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
                 if (s.joints[i][k] >= 0 && s.weights[i][k] > 0.0001f) env.push_back({uint16_t(s.joints[i][k]), s.weights[i][k]});
             }
             Vertex v;
-            v.nrm = s.normals[i];
+            const std::array<float, 3> nrm = eye ? face_normal_at(s.positions[i], s.normals[i]) : s.normals[i];
+            v.nrm = nrm;
             v.uv = s.uvs[i];
             for (int c = 0; c < 4; c++) v.clr[c] = uint8_t(std::clamp(s.colors[i][c], 0.f, 1.f) * 255.f + 0.5f);
             if (env.size() == 1) {
@@ -201,7 +224,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes, c
                 const uint16_t j = env[0].first;
                 const Mtx34 inv = mtx_inverse(bindWorld.at(j));
                 v.pos = mtx_apply(inv, s.positions[i]);
-                v.nrm = mtx_apply_dir(inv, s.normals[i]);
+                v.nrm = mtx_apply_dir(inv, nrm);
                 v.draw = draw_for_joint(j);
             } else {
                 // Weighted: envelope matrices are sum(w * jointWorld * invBind), vertices stay in model space.
@@ -647,6 +670,7 @@ struct MatDesc {
     uint8_t zCompLoc = 1;
     std::vector<std::array<float, 6>> texMtxs;  // scaleU, scaleV, rot, transU, transV, maya (pupil scroll, effects)
     std::array<uint8_t, 4> matColor{255, 255, 255, 255};
+    std::array<uint8_t, 4> amb0{50, 50, 50, 255};  // channel 0 ambient (frozen: his diff flags don't reload it)
 };
 
 // cscale: GX_CS_SCALE_1 = 0, SCALE_2 = 1, SCALE_4 = 2, DIVIDE_2 = 3
@@ -656,6 +680,11 @@ TevStage stage(std::array<uint8_t, 4> c, std::array<uint8_t, 4> a, uint8_t creg 
     s.al = {a[0], a[1], a[2], a[3], 0, 0, 0, 1, areg};
     return s;
 }
+
+// The eye whites' gain over his skin's tone (K3 / 255 x2 = 1.2): their ratio to his face skin as in Ordon's
+// daylight before (white 255 / cheek 175), measured at gain 1: Ordon 1.16, Faron cave 1.24. Higher keeps
+// daylight's whites purer (1.5: pure white there) but lets them glow more in the dark (cave 1.86 x the cheek).
+constexpr uint8_t kEyeGainK3 = 153;
 
 MatDesc describe(const Material& mat) {
     MatDesc d;
@@ -670,26 +699,35 @@ MatDesc describe(const Material& mat) {
     case MatKind::Toon:
     case MatKind::ToonCutout:
         // Channel 0: TP's own lighting (ambient + its lights), the overall tone, as on TP Link.
+        // Its attenuation is TP Link's (GX_AF_SPOT: each light's angle and distance falloff; his materials' channel 0,
+        // ZM_DEV_MATDUMP): without it TP's dimmed and far point lights (twilight, dungeons) lit him at full strength
+        // - a flat, too-bright blob where TP Link stays dim.
         // Channel 1: only light 1, a unit-strength copy of the room's main light the mod loads
         // each frame; it feeds SRTG, which looks up the toon ramp (Wind Waker's two-tone banding).
         d.chanNum = 2;
-        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}, {10, 20, 60}};  // coord0 = UV, coord1 = SRTG(COLOR1)
         d.texNo = {mat.albedo, mat.ramp};
-        d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        d.orders = {{1, 1, 4}, {0xFF, 0xFF, 4}, {0, 0, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {
             // band = lerp(K1 shadow level, 1, ramp)
             stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}),
-            // tone = band * TP's lit color * 4 (TP's lighting is quarter-scale; TP Link's own
+            // C2 = TP's lit colour + TP's scene ambient: his diff flags (0x37221222) don't reload the channel's
+            // ambient, so it is black here and hd_link.cpp puts TP's ambient for him in C2 each frame (marked by
+            // C2 alpha 0x7A)
+            stage({CC_C2, CC_ZERO, CC_ZERO, CC_RASC}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 3, 0, 0),
+            // tone = band * (lit + ambient) * 4 (TP's lighting is quarter-scale; TP Link's own
             // material scales by 4 the same way)
-            stage({CC_ZERO, CC_CPREV, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 0, 0, 2),
+            stage({CC_ZERO, CC_CPREV, CC_C2, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 0, 0, 2),
             // albedo * tone + C0 (TP's TevColor: flashes and fades)
             stage({CC_ZERO, CC_TEXC, CC_CPREV, CC_C0}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
             // + K0 (TP's TevKColor: damage glow)
             stage({CC_KONST, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
-        d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0C, 0x1C}};
+        d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0C, 0x1C}};
         d.k1 = {140, 140, 150, 255};  // shadow band level (tuned in game, sheets/character.json)
+        d.amb0 = {0, 0, 0, 255};
+        d.c2 = {0, 0, 0, 0x7A};  // TP's ambient for him goes here each frame (hd_link.cpp)
         if (mat.addC1) {  // + C1: where HD's tev_color1 animation lands (the bomb's red fuse flash)
             d.orders.push_back({0xFF, 0xFF, 0xFF});
             d.stages.push_back(stage({CC_C1, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}));
@@ -713,6 +751,7 @@ MatDesc describe(const Material& mat) {
             auto c8i = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
             d.c1 = {c8i(mat.tev1[0]), c8i(mat.tev1[1]), c8i(mat.tev1[2]), 255};
             d.c2 = {c8i(mat.tev2[0]), c8i(mat.tev2[1]), c8i(mat.tev2[2]), 255};
+            d.amb0 = {50, 50, 50, 255};  // (its C2 is the ice colour: the channel's own ambient, as before)
             d.blend = {0, 1, 0, 3};
             d.zmode = {1, 3, 1, 0xFF};
             d.cull = 2;
@@ -721,7 +760,7 @@ MatDesc describe(const Material& mat) {
     case MatKind::Face:
         // Face and mouth: lit by TP's lights exactly like the body (so skin matches the ears and
         // hands), but without the toon shadow band; Wind Waker keeps faces free of shadow bands.
-        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}};
         d.texNo = {mat.albedo};
         d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
@@ -748,6 +787,31 @@ MatDesc describe(const Material& mat) {
             stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
         d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
+        // lit as his face skin (a Toon material) - unlit, the whites glowed in the dark against his shaded face: the
+        // skin's own tone (toon band lerp(K1, 1, ramp) x TP's lit colour x4, TP Link's attenuation, the face skin's
+        // normals: add_skinned_shapes) on white, x kEyeGain (K3 x2): eye / skin as in Ordon's daylight everywhere
+        d.chanNum = 2;
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        if (mat.ramp >= 0) {
+            d.texgens.push_back({10, 20, 60});  // coord2 = SRTG(COLOR1): the toon ramp, as the skin's
+            d.texNo.push_back(mat.ramp);
+            d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF},
+                        {2, 2, 0xFF},         // C1 = band = lerp(K1, 1, ramp)
+                        {0xFF, 0xFF, 4},      // C2 = lit + TP's ambient (as the skin: Toon)
+                        {0xFF, 0xFF, 0xFF},   // C1 = band x C2 x4
+                        {0xFF, 0xFF, 0xFF},   // eye x C1
+                        {0xFF, 0xFF, 0xFF}};  // x K3 x2
+            d.stages.push_back(stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 2, 0, 0));
+            d.stages.push_back(stage({CC_C2, CC_ZERO, CC_ZERO, CC_RASC}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 3, 0, 0));
+            d.stages.push_back(stage({CC_ZERO, CC_C1, CC_C2, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 2, 0, 2));
+            d.stages.push_back(stage({CC_ZERO, CC_CPREV, CC_C1, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 0));
+            d.stages.push_back(stage({CC_ZERO, CC_CPREV, CC_KONST, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 1));
+            d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0F, 0x00}};
+            d.k1 = {140, 140, 150, 255};  // the Toon shadow band
+            d.k3 = {kEyeGainK3, kEyeGainK3, kEyeGainK3, 255};
+            d.amb0 = {0, 0, 0, 255};
+            d.c2 = {0, 0, 0, 0x7A};  // TP's ambient for him (hd_link.cpp)
+        }
         d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.zCompLoc = 0;
         d.cull = 0;
@@ -861,7 +925,7 @@ MatDesc describe(const Material& mat) {
         // colour C2 = HD's konst2 (its brk picks the potion), + C1 = HD's tev_color1 (water's blue add)
         auto c8 = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
         d.chanNum = 2;
-        d.chans = {{1, 0, 0xFD, 2, 2, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
+        d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}, {10, 20, 60}};
         d.texNo = {mat.albedo, mat.ramp};
         d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
@@ -999,7 +1063,7 @@ void write_mat3(Writer& w, const Model& m) {
         in.matCol[1] = pool_arr(matColP, std::array<uint8_t, 4>{255, 255, 255, 255});
         for (int i = 0; i < 4; i++) in.chan[i] = 0xFFFF;
         for (size_t i = 0; i < d.chans.size(); i++) in.chan[i] = pool(chanP, d.chans[i]);
-        in.amb[0] = pool_arr(ambColP, std::array<uint8_t, 4>{50, 50, 50, 255});
+        in.amb[0] = pool_arr(ambColP, d.amb0);
         in.amb[1] = pool_arr(ambColP, std::array<uint8_t, 4>{0, 0, 0, 0});
         for (int i = 0; i < 8; i++) in.texGen[i] = 0xFFFF;
         for (size_t i = 0; i < d.texgens.size(); i++) in.texGen[i] = pool(texGenP, d.texgens[i]);

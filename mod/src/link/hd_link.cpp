@@ -25,6 +25,7 @@
 #include "d/d_camera.h"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
+#include "SSystem/SComponent/c_counter.h"
 
 // After each material of his draws (J3DMatPacket::draw), TP's global lights are put back (below).
 DEFINE_HOOK_SYMBOL("J3DMatPacket::draw", void(J3DMatPacket*), MatPacketDraw);
@@ -32,6 +33,19 @@ DEFINE_HOOK_SYMBOL("J3DMatPacket::draw", void(J3DMatPacket*), MatPacketDraw);
 namespace zm {
 
 HdLink g_hdLink;
+
+namespace {
+struct {
+    bool on = false;
+    cXyz flame, at;
+} g_lanternLight;
+}  // namespace
+
+void lantern_light_set(bool on, const float* flame, const float* at) {
+    g_lanternLight.on = on;
+    if (flame) g_lanternLight.flame.set(flame[0], flame[1], flame[2]);
+    if (at) g_lanternLight.at.set(at[0], at[1], at[2]);
+}
 
 namespace {
 
@@ -56,8 +70,10 @@ struct HeapScope {
 
 static int face_overlay_lift_cb(J3DJoint* joint, int timing);
 
-HdLink::HdLink() : mBck(std::make_unique<mDoExt_bckAnm>()), mToonLight(std::make_unique<J3DLightObj>()) {}
+HdLink::HdLink() : mBck(std::make_unique<mDoExt_bckAnm>()), mToonLight(std::make_unique<J3DLightObj>()),
+    mOwnLights(std::make_unique<J3DLightObj[]>(6)) {}
 HdLink::~HdLink() = default;
+J3DLightObj* HdLink::own_light(int k) const { return &mOwnLights[k]; }
 
 uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
     std::FILE* f = std::fopen(path.c_str(), "rb");
@@ -212,20 +228,225 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
 
 void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 
+// dev (ZM_DEV_MATDUMP=1): each model's materials once - colour channels, TEV stages (raw GX fields), K selects,
+// material / ambient colours - TP Link's beside his (how TP Link's lighting reaches the screen)
+static void dev_mat_dump(J3DModelData* data, const char* who) {
+    static const bool s_on = std::getenv("ZM_DEV_MATDUMP") != nullptr;
+    static std::vector<J3DModelData*> s_done;
+    if (!s_on || data == nullptr || std::find(s_done.begin(), s_done.end(), data) != s_done.end()) return;
+    s_done.push_back(data);
+    for (u16 i = 0; i < data->getMaterialNum() && i < 40; i++) {
+        J3DMaterial* m = data->getMaterialNodePointer(i);
+        const char* name = data->getMaterialName() ? data->getMaterialName()->getName(i) : "?";
+        J3DColorBlock* cb = m->getColorBlock();
+        J3DTevBlock* tb = m->getTevBlock();
+        std::string chans;
+        for (u32 c = 0; cb && c < 4 && c < u32(cb->getColorChanNum()) * 2; c++) {
+            J3DColorChan* ch = cb->getColorChan(c);
+            if (ch) chans += fmt::format(" ch{}[en {} mat {} amb {} mask {:#x} diff {} attn {}]", c, ch->getEnable(), ch->getMatSrc(),
+                                         ch->getAmbSrc(), ch->getLightMask(), ch->getDiffuseFn(), ch->getAttnFn());
+        }
+        J3DGXColor* mc = cb ? cb->getMatColor(0) : nullptr;
+        J3DGXColor* ac = cb ? cb->getAmbColor(0) : nullptr;
+        ::zm::dev("matdump {} {} '{}': chans {}{} mat {} {} {} amb {} {} {}", who, i, name ? name : "?", cb ? int(cb->getColorChanNum()) : -1, chans,
+                  mc ? int(mc->r) : -1, mc ? int(mc->g) : -1, mc ? int(mc->b) : -1, ac ? int(ac->r) : -1, ac ? int(ac->g) : -1, ac ? int(ac->b) : -1);
+        std::string regs;
+        for (u32 k = 0; tb && k < 4; k++) {
+            J3DGXColorS10* c = tb->getTevColor(k);
+            J3DGXColor* kc = tb->getTevKColor(k);
+            if (c) regs += fmt::format(" C{}({},{},{},{})", k, int(c->r), int(c->g), int(c->b), int(c->a));
+            if (kc) regs += fmt::format(" K{}({},{},{},{})", k, int(kc->r), int(kc->g), int(kc->b), int(kc->a));
+        }
+        ::zm::dev("matdump {} {}   regs{}", who, i, regs);
+        for (u32 s = 0; tb && s < tb->getTevStageNum(); s++) {
+            J3DTevStage* st = tb->getTevStage(s);
+            J3DTevOrder* o = tb->getTevOrder(s);
+            const u8* r = reinterpret_cast<const u8*>(st);
+            ::zm::dev("matdump {} {}   stage {}: colorAB {:#04x} CD {:#04x} op {:#04x} | alphaAB {:#04x} op {:#04x} | ksel {:#04x} | order tex {} map {} chan {}",
+                      who, i, s, r[2], r[3], r[1], r[6], r[5], int(tb->getTevKColorSel(s)), o ? int(o->mTexCoord) : -1, o ? int(o->mTexMap) : -1,
+                      o ? int(o->mColorChan) : -1);
+        }
+    }
+}
+
+// dev (ZM_DEV_LIGHTTRACE=1): every 30 draws of his body, TP's lights on him (tevStr): each light's colour and its
+// distance / attenuation at his eyes, the ambient, the lantern's flame point
+void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
+    static const bool s_on = std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
+    static int s_n = 0;
+    if (!s_on || link == nullptr || (s_n++ % 30) != 0) return;
+    MtxP view = j3dSys.getViewMtx();
+    if (view == nullptr) return;
+    cXyz eyeV;
+    cMtx_multVec(view, &eyeW, &eyeV);
+    dKy_tevstr_c& t = link->tevStr;
+    std::string s;
+    auto one = [&](const char* nm, J3DLightObj& o) {
+        J3DLightInfo* l = o.getLightInfo();
+        if (l->mColor.r == 0 && l->mColor.g == 0 && l->mColor.b == 0) return;
+        cXyz d(l->mLightPosition.x - eyeV.x, l->mLightPosition.y - eyeV.y, l->mLightPosition.z - eyeV.z);
+        const f32 dist = d.abs();
+        const f32 da = l->mDistAtten.x + l->mDistAtten.y * dist + l->mDistAtten.z * dist * dist;
+        s += fmt::format(" {}[{},{},{} d {:.0f} k {:.2g},{:.2g},{:.2g} cos {:.2g},{:.2g},{:.2g} attn {:.2f}]", nm, l->mColor.r, l->mColor.g, l->mColor.b,
+                         dist, l->mDistAtten.x, l->mDistAtten.y, l->mDistAtten.z, l->mCosAtten.x, l->mCosAtten.y, l->mCosAtten.z,
+                         da > 0.0f ? 1.0f / da : -1.0f);
+    };
+    one("L0", t.mLightObj);
+    for (int i = 0; i < 6; i++) {
+        char nm[4] = {'L', char('2' + i), 0, 0};
+        one(nm, t.mLights[i]);
+    }
+    {
+        J3DLightInfo* l0 = t.mLightObj.getLightInfo();
+        cXyz d(l0->mLightPosition.x - eyeV.x, l0->mLightPosition.y - eyeV.y, l0->mLightPosition.z - eyeV.z);
+        const f32 n = d.abs();
+        if (n > 0.0f) d *= 1.0f / n;
+        if (camera_class* cam = (camera_class*)dComIfGp_getCamera(0)) {
+            cXyz c = cam->view.lookat.eye - link->current.pos;
+            c.y = 0.0f;
+            const f32 cn = c.abs();
+            if (cn > 0.0f) c *= 1.0f / cn;
+            cXyz a = g_lanternLight.at - link->current.pos;
+            a.y = 0.0f;
+            s += fmt::format(" | yaw {:#x} cam.fw {:.2f} light.cam {:.1f}", u16(link->shape_angle.y),
+                             c.x * cM_ssin(link->shape_angle.y) + c.z * cM_scos(link->shape_angle.y), a.x * c.x + a.z * c.z);
+        }
+        s += fmt::format(" | L0dir(view) {:.2f},{:.2f},{:.2f} col {},{},{} p32c {:.0f},{:.0f},{:.0f} posW {:.0f},{:.0f},{:.0f} shadow {:.2f}", d.x, d.y, d.z,
+                         l0->mColor.r, l0->mColor.g, l0->mColor.b, t.field_0x32c.x, t.field_0x32c.y, t.field_0x32c.z, t.mLightPosWorld.x,
+                         t.mLightPosWorld.y, t.mLightPosWorld.z, t.field_0x344);
+    }
+    ::zm::dev("lighttrace type {} amb {},{},{} kcol {},{},{} C0 {},{},{} lit {} flame {:.0f},{:.0f},{:.0f} eye {:.0f},{:.0f},{:.0f}:{}", int(t.Type), t.AmbCol.r,
+              t.AmbCol.g, t.AmbCol.b, t.TevKColor.r, t.TevKColor.g, t.TevKColor.b, t.TevColor.r, t.TevColor.g, t.TevColor.b,
+              link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1) ? 1 : 0, link->mKandelaarFlamePos.x, link->mKandelaarFlamePos.y,
+              link->mKandelaarFlamePos.z, eyeW.x, eyeW.y, eyeW.z, s);
+}
+
+// lab (ZM_DEV_HOUR=h): the time of day set to h o'clock once, as Link is first drawn (lighting checks: noon, dusk,
+// night in the same spot); TP Link's lab too
+void dev_lab_hour() {
+    static const char* s_hour = std::getenv("ZM_DEV_HOUR");
+    static bool s_done = false;
+    if (s_hour == nullptr || s_done) return;
+    s_done = true;
+    dComIfGs_setTime(f32(std::atof(s_hour)) * 15.0f);
+    ::zm::dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
+}
+
+// The toon band's light (GX light 1): it took light 0's direction, and light 0 is black in dark rooms, caves and
+// lava rooms (the light on him there is one of 2..7). Where light 0 doesn't light him, it comes from the strongest
+// of 2..7 after their attenuation; the direction eased over a few frames (world space) so the band doesn't jump
+// when another light becomes the strongest.
+static f32 kToonKeyMin = [] {
+    const char* v = std::getenv("ZM_DEV_TOONKEYMIN");  // dev: 0 = always the strongest light
+    return v ? f32(std::atof(v)) : 0.02f;               // (light 0's luminance at him, 0..1: about 5 / 255)
+}();
+void HdLink::aim_toon_light(daAlink_c* link) {
+    MtxP view = j3dSys.getViewMtx();
+    if (view == nullptr) return;
+    cXyz pw = link->current.pos, p;
+    pw.y += 40.0f;  // his chest
+    cMtx_multVec(view, &pw, &p);
+    auto strength = [&](const J3DLightInfo& l) {
+        const f32 lum = (0.299f * l.mColor.r + 0.587f * l.mColor.g + 0.114f * l.mColor.b) / 255.0f;
+        if (lum <= 0.0f) return 0.0f;
+        cXyz d(l.mLightPosition.x - p.x, l.mLightPosition.y - p.y, l.mLightPosition.z - p.z);
+        const f32 dist = d.abs();
+        if (dist < 0.001f) return lum;
+        d *= 1.0f / dist;
+        const f32 c = std::max(0.0f, d.x * l.mLightDirection.x + d.y * l.mLightDirection.y + d.z * l.mLightDirection.z);
+        const f32 ca = l.mCosAtten.x + l.mCosAtten.y * c + l.mCosAtten.z * c * c;
+        const f32 da = l.mDistAtten.x + l.mDistAtten.y * dist + l.mDistAtten.z * dist * dist;
+        return da > 0.0f ? lum * std::max(0.0f, ca) / da : 0.0f;
+    };
+    // light 0 while it lights him at all (daylight: TP's own toon-ish key light, as before); where it is black
+    // (dark rooms, caves, night) the strongest of 2..7
+    const J3DLightInfo* best = link->tevStr.mLightObj.getLightInfo();
+    f32 bestS = strength(*best);
+    if (bestS < kToonKeyMin) {
+        for (int k = 0; k < 6; k++) {
+            const f32 sk = strength(*mOwnLights[k].getLightInfo());
+            if (sk > bestS) bestS = sk, best = mOwnLights[k].getLightInfo();
+        }
+    }
+    // its direction from him, view -> world (the view rotation's transpose)
+    cXyz dv(best->mLightPosition.x - p.x, best->mLightPosition.y - p.y, best->mLightPosition.z - p.z);
+    if (dv.abs() < 0.001f) return;
+    dv.normalize();
+    cXyz dw(view[0][0] * dv.x + view[1][0] * dv.y + view[2][0] * dv.z, view[0][1] * dv.x + view[1][1] * dv.y + view[2][1] * dv.z,
+            view[0][2] * dv.x + view[1][2] * dv.y + view[2][2] * dv.z);
+    const u32 frame = u32(g_Counter.mCounter0);
+    cXyz cur(mToonDir[0], mToonDir[1], mToonDir[2]);
+    if (!mToonAimed) {
+        cur = dw;
+    } else if (frame != mToonFrame) {
+        cur = cur * 0.8f + dw * 0.2f;  // eased (about 10 frames)
+        if (cur.abs() < 0.001f) cur = dw;
+        cur.normalize();
+    }
+    mToonDir[0] = cur.x, mToonDir[1] = cur.y, mToonDir[2] = cur.z;
+    mToonFrame = frame;
+    mToonAimed = true;
+}
+
 void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit, const char* onlyMaterial) {
     if (!model) return;
     J3DModelData* data = model->getModelData();
+    dev_mat_dump(data, "WW");
+    if (link && link->mpLinkModel) dev_mat_dump(link->mpLinkModel->getModelData(), "TP");
     if (lit) {
+        dev_lab_hour();
         g_env_light.settingTevStruct(mLightType, &link->current.pos, &link->tevStr);
+        // TP's lantern light (env light slot 0, dKy_WolfEyeLight_set) lights him from where TP Link carries it
+        // (g_lanternLight); the world keeps it at the flame
+        BOSS_LIGHT& lantern = g_env_light.field_0x0c18[0];
+        const cXyz lanternWas = lantern.mPos;
+        const bool moveLantern = g_lanternLight.on && lantern.field_0x26 == 1 &&
+                                 lantern.mPos.abs(g_lanternLight.flame) < 0.5f;
+        if (moveLantern) lantern.mPos = g_lanternLight.at;
         g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
+        if (moveLantern) lantern.mPos = lanternWas;
+        // TP's actor lights 2..7 (room lights, the lantern) for him: WW made his models with WW's diff flags
+        // (0x37221222: light objects 0 and 1 only; TP Link's models load all 8, 0x11000084), so GX lights 2..7 were
+        // whatever TP's background had loaded (dKy_GlobalLight_set: TP's BG light set, not TP Link's; lights set for
+        // him never reached him). His materials take a copy of TP's lights as set for him now; each of his material
+        // packets loads them before it draws (on_mat_packet_draw).
+        for (int k = 0; k < 6; k++) *mOwnLights[k].getLightInfo() = *link->tevStr.mLights[k].getLightInfo();
+        // TP's scene ambient for him (setLightTevColorType_MAJI_sub: tevStr.AmbCol, per light type), as TP Link gets it
+        // each frame: his models' diff flags (0x37221222) don't reload the ambient register, so the converter bakes
+        // his channel ambient to black and his toon materials add it in their TEV from C2 (marked by C2 alpha 0x7A)
+        J3DGXColor* tpAmb = data->getMaterialNodePointer(0)->getColorBlock()->getAmbColor(0);
+        const J3DGXColorS10 amb = {GXColorS10{s16(tpAmb ? tpAmb->r : 50), s16(tpAmb ? tpAmb->g : 50), s16(tpAmb ? tpAmb->b : 50), 0x7A}};
+        for (u16 i = 0; i < data->getMaterialNum(); i++) {
+            J3DMaterial* m = data->getMaterialNodePointer(i);
+            for (int k = 0; k < 6; k++) m->setLight(k + 2, &mOwnLights[k]);
+            J3DTevBlock* tb = m->getTevBlock();
+            J3DGXColorS10* c2 = tb ? tb->getTevColor(2) : nullptr;
+            if (c2 != nullptr && c2->a == 0x7A) tb->setTevColor(2, amb);
+        }
+        aim_toon_light(link);
+        if (data == mClData && onlyMaterial == nullptr) {  // his body (WW's own instance of cl)
+            MtxP e = model->getAnmMtx(kJntClEye);
+            dev_light_trace(link, cXyz(e[0][3], e[1][3], e[2][3]));
+        }
     }
 
-    // Light 1: the room's main light at unit strength, for the toon ramp lookup (channel 1).
+    // Light 1: a unit-strength light from the strongest of TP's lights on him (aim_toon_light), for the toon ramp
+    // lookup (channel 1).
     J3DLightInfo& toon = *mToonLight->getLightInfo();
     toon = *link->tevStr.mLightObj.getLightInfo();
     toon.mColor = GXColor{255, 255, 255, 255};
     toon.mCosAtten = {1.0f, 0.0f, 0.0f};
     toon.mDistAtten = {1.0f, 0.0f, 0.0f};
+    if (mToonAimed) {
+        MtxP view = j3dSys.getViewMtx();
+        cXyz pw = link->current.pos, pv, dv;
+        pw.y += 40.0f;
+        cMtx_multVec(view, &pw, &pv);
+        const f32* w = mToonDir;
+        dv.set(view[0][0] * w[0] + view[0][1] * w[1] + view[0][2] * w[2], view[1][0] * w[0] + view[1][1] * w[1] + view[1][2] * w[2],
+               view[2][0] * w[0] + view[2][1] * w[1] + view[2][2] * w[2]);
+        toon.mLightPosition = pv + dv * 10000.0f;
+    }
     // GX light 1 is TP's background "active light" (a BG part's lamp, black when there is none),
     // loaded once for the scene (dKy_GlobalLight_set) and never per material: what his materials load
     // there stays for everything TP draws after them, so on_mat_packet_draw puts TP's back.
@@ -280,8 +501,22 @@ namespace {
 // dKy_setLight_again).
 void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
     J3DMatPacket* pkt = mods::arg<J3DMatPacket*>(args, 0);
-    MatPacketDraw::g_orig(pkt);
     J3DMaterial* m = pkt->getMaterial();
+    // his materials: TP's lights 2..7 as set for him (his packets' display lists load lights 0 and 1 only)
+    if (m && m->getColorBlock() && m->getColorBlock()->getLight(2) == g_hdLink.own_light(0)) {
+        for (int k = 0; k < 6; k++) {
+            const J3DLightInfo& l = *g_hdLink.own_light(k)->getLightInfo();
+            GXLightObj o;
+            GXInitLightPos(&o, l.mLightPosition.x, l.mLightPosition.y, l.mLightPosition.z);
+            // GXInitLightDir negates (Aurora GXLighting.cpp); TP's direction is already in J3D's convention
+            // (J3DLightObj::load -> J3DGDSetLightDir, as TP Link's materials load it): pass it negated
+            GXInitLightDir(&o, -l.mLightDirection.x, -l.mLightDirection.y, -l.mLightDirection.z);
+            GXInitLightColor(&o, l.mColor);
+            GXInitLightAttn(&o, l.mCosAtten.x, l.mCosAtten.y, l.mCosAtten.z, l.mDistAtten.x, l.mDistAtten.y, l.mDistAtten.z);
+            GXLoadLightObjImm(&o, GXLightID(1 << (k + 2)));
+        }
+    }
+    MatPacketDraw::g_orig(pkt);
     if (m && m->getColorBlock() && m->getColorBlock()->getLight(1) == g_hdLink.toon_light()) {
         ::dKy_setLight_again();
     }

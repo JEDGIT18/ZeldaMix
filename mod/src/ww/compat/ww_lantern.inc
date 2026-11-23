@@ -22,6 +22,12 @@ f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;  // WW bottle swing fram
 // light keep TP's strength; the flame point (TP: a fixed 17 below the handle pivot,
 // kandelaarModelCallBack) is scaled with the model so it stays inside it.
 f32 s_lanternScale = 0.75f;
+// TP's lantern light on his body (::zm::g_lanternLight): from the flame moved up / forward / to his left in his own
+// frame, where TP Link's flame is on TP Link's body (TP: 95 up, 46 forward, 36 left of his feet; eyes at 158 - x0.51
+// for WW Link's eyes at 81: 49, 24, 18; his own flame hangs at about 19, 13, 7). mode 0 = at the flame, 1 = moved
+// for his body only, 2 = moved for the world too (LANTERNLIGHT=mode,up,forward,left tuning line)
+int s_lanternLightMode = 1;
+f32 s_lanternLightOff[3] = {30.0f, 11.0f, 11.0f};
 cXyz s_lanternRawFlame;     // TP's own flame point (its pendulum's state), before the scale
 bool s_lanternWasLit = false;
 }  // namespace
@@ -45,6 +51,9 @@ void zm_lantern_dev_read() {
         else if (!std::strcmp(name, "HIP")) read(v, s_lanternHipOff, s_lanternHipRot);
         else if (!std::strcmp(name, "SWING")) std::sscanf(v, "%f,%f", &s_lanternSwingFrom, &s_lanternSwingTo);
         else if (!std::strcmp(name, "SCALE")) s_lanternScale = f32(std::atof(v));
+        else if (!std::strcmp(name, "LANTERNLIGHT")) {
+            std::sscanf(v, "%i,%f,%f,%f", &s_lanternLightMode, &s_lanternLightOff[0], &s_lanternLightOff[1], &s_lanternLightOff[2]);
+        }
         else if (!std::strcmp(name, "SLING")) {  // the slingshot in his bow hand (ww_sling.inc)
             f32* m = g_zmSlingMount;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6]);
@@ -265,6 +274,7 @@ bool zm_lantern_push_out(daPy_lk_c* b, cXyz* c) {
 // After his execute: the lantern's TP state from his body (TP: setItemMatrix's lantern block, the
 // swing collider in setCollision, then setLight)
 void zm_lantern_frame(daPy_lk_c* b) {
+    ::zm::lantern_light_set(false, nullptr, nullptr);
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL || a->mpKanteraModel == NULL) return;
     zm_lantern_dev_read();
@@ -336,6 +346,16 @@ void zm_lantern_frame(daPy_lk_c* b) {
     // its own swing proc)
     const auto proc = a->mProcID;
     if (swinging) a->mProcID = ::daAlink_c::PROC_KANDELAAR_SWING;
+    // TP's light at the flame; on his body (and in mode 2 the world) from where TP Link's flame is on TP Link
+    const cXyz flame = a->mKandelaarFlamePos;
+    const cXyz fw(cM_ssin(b->shape_angle.y), 0.0f, cM_scos(b->shape_angle.y));
+    const cXyz lf(fw.z, 0.0f, -fw.x);
+    const cXyz at(flame.x + fw.x * s_lanternLightOff[1] + lf.x * s_lanternLightOff[2], flame.y + s_lanternLightOff[0],
+                  flame.z + fw.z * s_lanternLightOff[1] + lf.z * s_lanternLightOff[2]);
+    if (s_lanternLightMode == 2) a->mKandelaarFlamePos = at;
     a->setLight();
+    a->mKandelaarFlamePos = flame;
     a->mProcID = proc;
+    const f32 lightAt[3] = {at.x, at.y, at.z}, lightFlame[3] = {flame.x, flame.y, flame.z};
+    ::zm::lantern_light_set(s_lanternLightMode == 1 && zm_lantern_lit(), lightFlame, lightAt);
 }
