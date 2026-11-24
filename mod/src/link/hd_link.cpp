@@ -210,8 +210,9 @@ void HdLink::calc(daAlink_c* link) {
 // J3D joint callback, so it applies whenever J3D recomputes the joint matrices
 // (WW's calc in execute).
 const float* g_faceLiftEye = nullptr;
+bool g_faceLiftOff = false;  // (ww_sand.inc: his face under TP's sand)
 static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
-    if (timing != 0) return 1;
+    if (timing != 0 || g_faceLiftOff) return 1;
     camera_class* cam = (camera_class*)dComIfGp_getCamera(0);
     if (!cam && !g_faceLiftEye) return 1;
     MtxP m = j3dSys.getModel()->getAnmMtx(joint->getJntNo());

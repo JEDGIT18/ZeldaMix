@@ -82,6 +82,7 @@ void arm_mirror_from(daPy_lk_c* b, int jnt, int partner, J3DTransformInfo* info,
 }  // namespace
 
 void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info, Quaternion* quat) {
+    zm_sand_legs(jointNo, info);  // drowning in TP's sand: his legs stay under it (ww_sand.inc)
     static const bool s_axisRead = [] {
         if (const char* v = std::getenv("ZM_DEV_ARMMIR")) g_armMirAxis = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : 2;
         return true;

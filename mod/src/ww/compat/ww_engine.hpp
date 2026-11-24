@@ -503,6 +503,7 @@ bool ww_near_eye(const cXyz& p, f32 dist);  // a point within dist of the camera
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
+extern bool g_faceLiftOff;  // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face under TP's sand)
 u8 telescope_scope_status();  // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is open
 bool telescope_look(s16* shapeY, s16* bodyX);  // ww/tp_telescope.cpp: TP's Hawkeye stick look for his telescope view
 void telescope_cam_x(s16* camX);  // ww/tp_telescope.cpp: TP's camera pitch while his telescope view runs
