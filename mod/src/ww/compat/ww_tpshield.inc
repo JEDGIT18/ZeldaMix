@@ -31,7 +31,7 @@
 // in his guard clang. ww_body.inc: zm_tpshield_pre before his execute. Draw: zm::ww_tpshield_draw_list (hooks.cpp,
 // the preview in ww_linkswitch.inc), burning tint zm::ww_tpshield_tint (hooks.cpp).
 // Lab: ZM_DEV_SHIELD=ordon|wooden|hylian|none (equip that shield once; WW and TP Link labs), ZM_DEV_SHIELDTUNE=<file>
-// (live placement lines, re-read every 30 frames: HAND / BACK tx ty tz rxDeg ryDeg rzDeg, SCALE s, BOTH 1 = the Hero's
+// (live placement lines, re-read every 30 frames: HAND / BACK tx ty tz rxDeg ryDeg rzDeg, SCALE s, SWAP ordon|wooden|hylian|none, BOTH 1 = the Hero's
 // Shield drawn too, BURN n = set the burn timer to n once), ZM_DEV_SHIELDTRACE=1 (placement every second).
 // Always traced: model loads, burn start / out / put out, guard sounds, stuck arrows let go.
 
@@ -56,7 +56,6 @@ struct TpShieldTune {
     f32 hand[6] = {15.8f, -7.7f, -9.2f, 0.0f, 0.0f, 0.0f};
     f32 back[6] = {15.8f, -7.7f, -9.2f, 0.0f, 0.0f, 0.0f};
     f32 scale = 0.8f;
-    f32 gain = 2.0f;  // lit mid-tone gain (D71, tpshield_gain)
     bool both = false;
     int burn = -1;
 };
@@ -67,7 +66,6 @@ struct TpShield {
     J3DModelData* data[2] = {};
     J3DModel* model[2] = {};
     bool missing[2] = {};
-    f32 gain[2] = {0.0f, 0.0f};  // toon gain applied to each (tpshield_gain)
     int cur = -1;         // the TP shield placed this frame (0 Ordon, 1 Wooden), -1 none
     bool inHand = false;  // ... in his hand (TP: its collision on; burning goes on)
     Mtx mtx;
@@ -100,8 +98,6 @@ void tpshield_tune_read() {
             backSet = true;
         } else if (std::sscanf(line, "SCALE %f", &v[0]) == 1) {
             t.scale = v[0];
-        } else if (std::sscanf(line, "GAIN %f", &v[0]) == 1) {
-            t.gain = v[0];
         } else if (int i = 0; std::sscanf(line, "BOTH %d", &i) == 1) {
             t.both = i != 0;
         } else if (std::sscanf(line, "BURN %d", &i) == 1) {
@@ -112,13 +108,13 @@ void tpshield_tune_read() {
     if (!backSet) std::memcpy(t.back, t.hand, sizeof(t.hand));
     static int s_lastBurn = -1;
     const bool changed = std::memcmp(t.hand, s_shdTune.hand, sizeof(t.hand)) != 0 || std::memcmp(t.back, s_shdTune.back, sizeof(t.back)) != 0 ||
-                         t.scale != s_shdTune.scale || t.gain != s_shdTune.gain || t.both != s_shdTune.both;
+                         t.scale != s_shdTune.scale || t.both != s_shdTune.both;
     const int burn = t.burn;
     s_shdTune = t;
     if (changed) {
-        ::zm::dev("shield tune: hand {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} back {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} scale {:.3f} gain {:.2f} both {}",
+        ::zm::dev("shield tune: hand {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} back {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} scale {:.3f} both {}",
                   t.hand[0], t.hand[1], t.hand[2], t.hand[3], t.hand[4], t.hand[5], t.back[0], t.back[1], t.back[2], t.back[3], t.back[4],
-                  t.back[5], t.scale, t.gain, int(t.both));
+                  t.back[5], t.scale, int(t.both));
     }
     if (burn != s_lastBurn) {
         s_lastBurn = burn;
@@ -161,45 +157,11 @@ void tpshield_dump(J3DModelData* d, const char* what) {
     }
 }
 
-// D71: TP's shield textures are dark wood; toon-lit (albedo x band x TP's light x 4) the shield came out near black-brown
-// against TP's tan in the same light. The knob is the material's toon band, per material, nothing global: the band's lit
-// level is read from the free TEV colour register C1 instead of ONE (stage 0: lerp(K1 shadow, C1 lit, ramp)), stage 2
-// (albedo x tone + C0) outputs x2, and C1 / K1 carry gain / 2 - so lit and shadow tones both scale by the gain, the toon
-// banding and TP's colours stay, the GX clamp caps highlights. (C0 - TP's TevColor flashes - comes out x2 too: the burn
-// darkening halves its value to stay TP's.) Gain 2.0 from TP Link's vs WW Link's shield face median luma (gain 1): ranch
-// daylight 80 vs 46, Faron Woods path (dim) 133 vs 56 (at 1.7: 95) - 2.0 puts both within ~15 % (TP's forest light reaches its
-// shield through TP's light 1, which his toon materials leave out of channel 0: the darker the scene, the more TP leads).
-void tpshield_gain(J3DModelData* d, f32 gain) {
-    const f32 h = gain * 0.5f;
-    auto c8 = [](f32 v) { return u8(v < 0.0f ? 0.0f : v > 255.0f ? 255.0f : v); };
-    for (u16 i = 0; i < d->getMaterialNum(); i++) {
-        J3DMaterial* m = d->getMaterialNodePointer(i);
-        J3DTevBlock* tev = m->getTevBlock();
-        if (tev->getTevStageNum() != 4 || tev->getTexNo(1) == 0xFFFF) continue;  // (HD's toon recipe only: zm_toon_material simple)
-        J3DTevStage s0 = *tev->getTevStage(0);
-        s0.setTevColorAB(0xE /* KONST: K1 shadow */, 0x4 /* C1: lit */);
-        tev->setTevStage(0, s0);
-        J3DTevStage s2 = *tev->getTevStage(2);
-        s2.setTevColorOp(0, 0, 1 /* x2 */, 1, 0);
-        tev->setTevStage(2, s2);
-        const s16 lit = s16(255.0f * h + 0.5f);
-        J3DGXColorS10 c1;
-        c1.r = c1.g = c1.b = lit;
-        c1.a = 255;
-        tev->setTevColor(1, c1);
-        J3DGXColor k1;
-        k1.r = c8(140.0f * h); k1.g = c8(140.0f * h); k1.b = c8(150.0f * h); k1.a = 255;  // (HD's shadow band 140,140,150)
-        tev->setTevKColor(1, k1);
-        if (m->getSharedDisplayListObj() != nullptr) {
-            m->mSharedDLObj = nullptr;
-            m->newSingleSharedDisplayList(m->countDLSize());
-            m->makeSharedDisplayList();
-        }
-    }
-}
-
 // TP's shield model data (read fresh from its archive on the disc, as the Wooden Sword's: TP Link's loaded copy is
-// TP's own and already turned into his models), shaded like his HD models; once into his resource heap
+// TP's own and already turned into his models), shaded as his other TP wooden gear (zm_gear_band: TP's own lit stage with
+// the toon band x TP's lit colour in the lit colour's place - TP's x4 tone, dark textures made for it, TP's TevColor x4);
+// once into his resource heap. (D71 / D79: the first build's HD tone with a gain of 2.0 was 1.02-1.27 of TP Link's shield
+// on main's lighting, this one 0.90-1.04.)
 J3DModel* tpshield_model(daPy_lk_c* b, int k) {
     JKRHeap* heap = ::zm::ww_res_heap();
     if (!heap) return nullptr;
@@ -223,15 +185,9 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
     if (got != 0) s_shd.data[k] = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
     if (s_shd.data[k] != nullptr) {
         if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "TP's");
-        static const bool s_noToon = std::getenv("ZM_DEV_SHIELDNOTOON") != nullptr;  // dev: TP's own materials (look checks)
-        const int n = s_noToon ? 0 : zm_toon_model_data(b, s_shd.data[k], heap);
-        if (n > 0) {
-            j3dSys.setTexture(s_shd.data[k]->getTexture());  // (its display lists load this model's textures)
-            tpshield_gain(s_shd.data[k], s_shdTune.gain);
-            s_shd.gain[k] = s_shdTune.gain;
-        }
+        const int n = zm_toon_model_data(b, s_shd.data[k], heap, zm_gear_band(true));  // (ZM_DEV_GEARBAND=1,1: TP's own tone)
         if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "toon");
-        s_shd.model[k] = ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221222);  // his item models' diff flags
+        s_shd.model[k] = ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221226);  // his item models' diff flags, + 4: TP's ambient each frame
         ::zm::dev("shield: TP's {} ({} from {}, {} bytes), {} of {} materials toon-shaded", kind.name, kind.bmd, kind.arc, got, n,
                   int(s_shd.data[k]->getMaterialNum()));
     } else {
@@ -300,6 +256,22 @@ void tpshield_put_out(::daAlink_c* a, const char* why) {
     a->clearWoodShieldBurnEffect();
 }
 
+// Lab: that shield (ordon|wooden|hylian|none) equipped as the Collection screen does (dMeter2Info_setShield +
+// setShieldChange). Not in an event: TP Link's shield model is gone for some frames (loadShieldModelDVD) and TP's own
+// execute, which runs then, reads it (in the game it only changes in the paused menu). false = try again later
+bool tpshield_lab_equip(::daAlink_c* link, const char* name) {
+    u8 item = ::dItemNo_NONE_e;
+    if (std::strcmp(name, "ordon") == 0) item = ::dItemNo_WOOD_SHIELD_e;
+    if (std::strcmp(name, "wooden") == 0) item = ::dItemNo_SHIELD_e;
+    if (std::strcmp(name, "hylian") == 0) item = ::dItemNo_HYLIA_SHIELD_e;
+    if (::dComIfGp_event_runCheck()) return false;
+    if (item != ::dItemNo_NONE_e) ::dComIfGs_onItemFirstBit(item);
+    ::dMeter2Info_setShield(item, false);
+    link->setShieldChange();
+    ::zm::dev("lab: shield {} ({:#x}) equipped as the Collection screen does", name, int(item));
+    return true;
+}
+
 // Lab: ZM_DEV_SHIELD=ordon|wooden|hylian|none - that shield equipped (and owned) once per Link, 40 frames in
 // (after ZM_DEV_EQUIP's at 30); TP Link reloads his shield model (setShieldChange)
 void tpshield_lab(::daAlink_c* link) {
@@ -307,25 +279,41 @@ void tpshield_lab(::daAlink_c* link) {
     static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
     static int s_frames = 0;
     if (s_v == nullptr || link == nullptr || s_done == fopAcM_GetID(link)) return;
-    if (++s_frames < 40) return;
+    if (++s_frames < 40 || !tpshield_lab_equip(link, s_v)) return;
     s_done = fopAcM_GetID(link);
     s_frames = 0;
-    u8 item = ::dItemNo_NONE_e;
-    if (std::strcmp(s_v, "ordon") == 0) item = ::dItemNo_WOOD_SHIELD_e;
-    if (std::strcmp(s_v, "wooden") == 0) item = ::dItemNo_SHIELD_e;
-    if (std::strcmp(s_v, "hylian") == 0) item = ::dItemNo_HYLIA_SHIELD_e;
-    if (item != ::dItemNo_NONE_e) ::dComIfGs_onItemFirstBit(item);
-    ::dMeter2Info_setShield(item, false);
-    link->setShieldChange();
-    ::zm::dev("lab: shield {} ({:#x}) equipped", s_v, int(item));
 }
 
-// (TP reloads its shield model only in the Collection screen's preview, statusWindowExecute: the lab does it)
+// dev tune line SWAP ordon|wooden|hylian|none (both Links): equipped as the Collection screen does, when the name changes
+void tpshield_lab_swap(::daAlink_c* link) {
+    static const char* s_path = std::getenv("ZM_DEV_SHIELDTUNE");
+    static int s_n = 0;
+    static char s_last[16] = "";
+    static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
+    if (s_path == nullptr || link == nullptr) return;
+    if (s_owner != fopAcM_GetID(link)) s_owner = fopAcM_GetID(link), s_n = 1;
+    if ((s_n++ % 30) != 0 || s_n < 90) return;  // (not while a new Link loads)
+    FILE* f = std::fopen(s_path, "r");
+    if (f == nullptr) return;
+    char line[160], name[16] = "";
+    while (std::fgets(line, sizeof(line), f)) std::sscanf(line, "SWAP %15[a-z]", name);
+    std::fclose(f);
+    if (name[0] != 0 && std::strcmp(name, s_last) != 0 && tpshield_lab_equip(link, name)) std::strcpy(s_last, name);
+}
+
+// (TP reloads its shield model only in the Collection screen's preview, statusWindowExecute: the lab does it, all in
+// one go - TP Link's own execute reads the model every frame)
 void tpshield_lab_load(::daAlink_c* link) {
-    static const bool s_on = std::getenv("ZM_DEV_SHIELD") != nullptr || std::getenv("ZM_DEV_SHIELDSWAP") != nullptr;
-    if (s_on && link != nullptr && link->getShieldChangeWaitTimer() != 0 && link->loadShieldModelDVD()) {
-        ::zm::dev("lab: TP Link's shield model reloaded");
+    static const bool s_on = std::getenv("ZM_DEV_SHIELD") != nullptr || std::getenv("ZM_DEV_SHIELDTUNE") != nullptr ||
+                             std::getenv("ZM_DEV_SHIELDSWAP") != nullptr;
+    if (!s_on || link == nullptr || link->getShieldChangeWaitTimer() == 0) return;
+    int n = 0;
+    while (n < 2000 && !link->loadShieldModelDVD()) {
+        n++;
+        const auto t0 = std::chrono::steady_clock::now();  // (the archive loads on its own thread)
+        while (std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(1)) {}
     }
+    ::zm::dev("lab: TP Link's shield model reloaded ({} tries, timer {})", n, int(link->getShieldChangeWaitTimer()));
 }
 
 // Lab: ZM_DEV_SHIELDFIRE=secs[,dist] - one of TP's fire columns (Obj_FirePillar, Goron Mines' jets: fire material) dist
@@ -386,14 +374,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
             f32 secs = 0.0f;
             char name[16] = {};
             if (std::sscanf(p, "%f:%15[a-z]", &secs, name) == 2 && s_frames == int(secs * 30.0f)) {
-                u8 item = ::dItemNo_NONE_e;
-                if (std::strcmp(name, "ordon") == 0) item = ::dItemNo_WOOD_SHIELD_e;
-                if (std::strcmp(name, "wooden") == 0) item = ::dItemNo_SHIELD_e;
-                if (std::strcmp(name, "hylian") == 0) item = ::dItemNo_HYLIA_SHIELD_e;
-                if (item != ::dItemNo_NONE_e) ::dComIfGs_onItemFirstBit(item);
-                ::dMeter2Info_setShield(item, false);
-                link->setShieldChange();
-                ::zm::dev("lab: shield swapped to {} ({:#x}) as the Collection screen does", name, int(item));
+                tpshield_lab_equip(link, name);
             }
             p = std::strchr(p, ',');
             if (p != nullptr) p++;
@@ -440,11 +421,6 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     s_shd.cur = -1;
     if (k >= 0 && b->checkShieldEquip() && b->mpEquippedShieldModel != nullptr && b->mpCLModel != nullptr) {
         if (J3DModel* m = tpshield_model(b, k)) {
-            if (s_shd.gain[k] > 0.0f && s_shd.gain[k] != s_shdTune.gain) {  // dev: GAIN tuning line changed
-                j3dSys.setTexture(s_shd.data[k]->getTexture());
-                tpshield_gain(s_shd.data[k], s_shdTune.gain);
-                s_shd.gain[k] = s_shdTune.gain;
-            }
             const MtxP base = b->mpEquippedShieldModel->getBaseTRMtx();
             const MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
             s_shd.inHand = std::memcmp(base, hand, sizeof(Mtx)) == 0;
@@ -518,7 +494,14 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     // TP setGuardSe: wood (0x29, no rebound) only for checkWoodShieldEquipNotIronBall and not while the Magic Armor takes
     // the blow; otherwise TP's metal guard (0x28, rebound) - WW's own metal clang stays
-    if (a == nullptr || !a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) return false;
+    if (a == nullptr) return false;
+    if (!a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) {
+        if (zm_tpshield_wood()) {
+            ::zm::dev("shield: guard sound metal (TP: ball and chain {}, magic armor {}), WW's clang", int(a->checkIronBallEquip()),
+                      int(a->checkMagicArmorNoDamage()));
+        }
+        return false;
+    }
     ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
     const u32 se = (g != NULL && g->GetAtType() == ::AT_TYPE_BOMB) ? u32(::Z2SE_HIT_METAL_WEAPON) : b->mCyl.GetTgHitObjHitSeID(FALSE);
     a->mZ2Link.startCollisionSE(se, 0x29);
@@ -531,6 +514,7 @@ namespace zm {
 void ww_tpshield_lab(daAlink_c* link) {
     ww::tpshield_lab(link);
     ww::tpshield_lab_timed(link);
+    ww::tpshield_lab_swap(link);
     ww::tpshield_lab_load(link);
 }  // hooks.cpp, beside ww_wood_lab (WW and TP Link labs)
 
@@ -557,8 +541,8 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n) 
 }
 
 // Around each of his models' draw (hooks.cpp): TP darkens a burning wooden shield (its draw: TevColor down to -32
-// over the 120 frames, x4 in TP's material) and every other TevColor scaled for its x2 stage. true = changed (call again
-// with on = false after its draw)
+// over the 120 frames, x4 in TP's material: -128 / 255) and every other TevColor scaled to the same x4. true = changed
+// (call again with on = false after its draw)
 bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on) {
     static GXColorS10 s_keep;
     if (!on) {
@@ -567,13 +551,12 @@ bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on) {
     }
     if (ww::s_shd.cur < 0 || m != ww::s_shd.model[ww::s_shd.cur]) return false;
     s_keep = link->tevStr.TevColor;
-    // TP's shield material adds TevColor x4 ((lerp + C0) x4): TP's burn darkening -32 (d_a_alink.cpp:19749, which
-    // replaces TevColor) is -128/255 at full burn. This shield's toon stage adds C0 x2 (tpshield_gain), so: the burn
-    // value x2; any other TevColor on Link (flashes, the transformation's colour) is set for his HD materials, which add
-    // it x1 already pre-scaled to TP's x4 look (hooks.cpp WolfTint) - halved here, the shield shows it as his body does
-    s16 r = s16(s_keep.r / 2), g = s16(s_keep.g / 2), b = s16(s_keep.b / 2);
+    // The shield ends in TP's own lit stage, (texture x lit + TevColor) x4. The burn's value is TP's (d_a_alink.cpp:19749,
+    // which replaces TevColor). Any other TevColor on Link (ice, the transformation's colour) is set for his HD materials,
+    // which add it x1, already scaled to TP's x4 look: a quarter of it shows on the shield as on his body
+    s16 r = s16(s_keep.r / 4), g = s16(s_keep.g / 4), b = s16(s_keep.b / 4);
     if (link->field_0x2fcb != 0 && link->mProcID != daAlink_c::PROC_METAMORPHOSE) {
-        r = g = b = s16(-((120 - int(link->field_0x2fcb)) * 64) / 120);
+        r = g = b = s16(-((120 - int(link->field_0x2fcb)) * 32) / 120);
     }
     link->tevStr.TevColor.r = r;
     link->tevStr.TevColor.g = g;
