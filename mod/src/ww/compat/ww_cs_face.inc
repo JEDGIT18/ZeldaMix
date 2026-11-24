@@ -40,6 +40,33 @@ bool zm_cs_face_pick(::daAlink_c* tp, int& wwFace, int& syncSrc) {
     const u16 btp = (btpArc == 0xFFFF && !tp->mFaceBtpHeap.checkNoSetPriIdx()) ? tp->mFaceBtpHeap.mPriIdx : tp->mFaceBtpHeap.mIdx;
     const u16 btk = (btkArc == 0xFFFF && !tp->mFaceBtkHeap.checkNoSetPriIdx()) ? tp->mFaceBtkHeap.mPriIdx : tp->mFaceBtkHeap.mIdx;
     syncSrc = 1;
+    // Sumo archive (mArcNo == 1): TP d_a_alink.cpp:957-965 encodes sumo faces as id | (1 << 12),
+    // which setIdxMask splits into mArcNo == 1 and mIdx == id (0x3F..0x47).
+    if (btpArc == 1) {
+        switch (btp) {
+        case 0x45:  // FTANM_UNK_94 (ANM_SUMOU_TACKLE_WAIT: locked, pushing)
+            wwFace = daPy_lk_c::daPyFace_TWALKPUSH;
+            return true;
+        case 0x46:  // FTANM_UNK_95 (ANM_SUMOU_TACKLE_STAGGER/_GORON, ANM_SUMOU_PULL_BACK: pushed back)
+            wwFace = daPy_lk_c::daPyFace_TWALKPULL;
+            return true;
+        case 0x40:  // FTANM_UNK_100 (ANM_SUMOU_WIN/_GORON: final shove)
+            wwFace = daPy_lk_c::daPyFace_TGRABTHROW;
+            return true;
+        case 0x47:  // FTANM_UNK_99 (ANM_SUMOU_TACKLE_SHOCK_RETURN: tackles clash)
+            wwFace = daPy_lk_c::daPyFace_TGRABNG;
+            return true;
+        case 0x3F:  // FTANM_UNK_102 (ANM_SUMOU_LOSE/_GORON: thrown back)
+        case 0x41:  // FTANM_UNK_96 (ANM_SUMOU_PUNCH_SHOCK: slapped)
+        case 0x42:  // FTANM_UNK_97 (ANM_SUMOU_PUNCH_MISS_SHOCK: slap into tackle)
+        case 0x43:  // FTANM_UNK_98 (ANM_SUMOU_PUNCH_MISS_SHOCK_RETURN: slaps clash)
+        case 0x44:  // FTANM_UNK_101 (ANM_SUMOU_STAGGER: dazed)
+            wwFace = daPy_lk_c::daPyFace_TDAM;
+            return true;
+        default:
+            return false;
+        }
+    }
     if (btpArc == 0xFFFF) {
         switch (btp) {
         case ::dRes_ID_ALANM_BTP_FODOROKU_e:
