@@ -28,22 +28,55 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
 }
 
 namespace {
-int s_zmRollKeep = -1;  // TP Link's proc before WW's roll (-1: TP Link's proc not set by us)
+int s_zmRollKeep = -1;  // TP Link's proc before WW's roll / jump cut / charge walk (-1: not set by us)
+int s_zmRollSet = -1;   // and the one set
+s16 s_zmRollKeep3198 = 0;
+bool s_zmGuard = false;  // he guarded at the end of his frame (tp_guard.cpp)
 fpc_ProcID s_zmRollOwner = fpcM_ERROR_PROCESS_ID_e;  // and whose it was (a new scene's daAlink keeps its own proc)
-}
 
-// After his execute (ww_body.inc): TP Link's proc says "front roll" while he rolls, and goes back to what it was after
+// The TP proc TP's actors test for in this WW proc (daAlink_c: checkFrontRoll, checkCutJumpMode, checkCutCharge)
+int zm_tp_proc_for(const daPy_lk_c* b) {
+    switch (b->mCurProc) {
+    case daPy_lk_c::daPyProc_FRONT_ROLL_e: return ::daAlink_c::PROC_FRONT_ROLL;
+    case daPy_lk_c::daPyProc_JUMP_CUT_e: return ::daAlink_c::PROC_CUT_JUMP;            // (Darknut, d_a_b_tn.cpp:4143)
+    case daPy_lk_c::daPyProc_CUT_TURN_MOVE_e: return ::daAlink_c::PROC_CUT_TURN_MOVE;  // (Darknut 3291; butterflies)
+    }
+    return -1;
+}
+}  // namespace
+
+// After his execute (ww_body.inc): TP Link's proc says "front roll" while he rolls (jump cut, charge walk), and goes back
+// to what it was after
 void zm_tp_roll_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
-    const bool rolling = b->mCurProc == daPy_lk_c::daPyProc_FRONT_ROLL_e;
-    if (rolling && a->mProcID != ::daAlink_c::PROC_FRONT_ROLL) {
-        s_zmRollKeep = a->mProcID;
-        s_zmRollOwner = fopAcM_GetID(a);
-        a->mProcID = ::daAlink_c::PROC_FRONT_ROLL;
-    } else if (!rolling) {
+    const int want = zm_tp_proc_for(b);
+    if (want >= 0) {
+        if (s_zmRollKeep < 0 && a->mProcID != want) {
+            s_zmRollKeep = a->mProcID;
+            s_zmRollKeep3198 = a->field_0x3198;
+            s_zmRollOwner = fopAcM_GetID(a);
+        }
+        if (s_zmRollKeep >= 0 && a->mProcID != want) {
+            a->mProcID = want;
+            s_zmRollSet = want;
+            if (want == ::daAlink_c::PROC_CUT_JUMP) a->field_0x3198 = 2;  // (TP procCutJumpInit; checkCutJumpCancelTurn: != 2)
+        }
+    } else {
         zm_tp_roll_restore(a);
     }
+    s_zmGuard = b->checkPlayerGuard();
+    // What TP's actors ask of TP Link and TP's own code only sets in his execute:
+    // his sword can hit (getCutAtFlg: King Bulblin's guard d_a_e_rdb.cpp:986, Ganondorf, Lizalfos, Dynalfos...)
+    if (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_CUT_AT_FLG)) {
+        a->onNoResetFlg0(::daPy_py_c::FLG0_CUT_AT_FLG);
+    } else {
+        a->offNoResetFlg0(::daPy_py_c::FLG0_CUT_AT_FLG);
+    }
+    // his invincibility after a blow (getDamageWaitTimer: tadpoles d_a_e_ot.cpp:399, Darknut d_a_b_tn.cpp:3827, Argorok,
+    // Stallord...). Not counted down by TP while WW runs (a setPlayerDamage left it on for good). In a blow's proc TP's
+    // whole time (it only counts once he is up, damageTimerCount).
+    a->mDamageTimer = b->checkModeFlg(daPy_lk_c::ModeFlg_DAMAGE) ? a->mpHIO->mDamage.m.mInvincibleTime : s16(b->mDamageWaitTimer);
 }
 
 // TP's own code is about to run TP Link (hooks.cpp: any hand-off, also one asked for in WW's frame after
@@ -53,12 +86,16 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
 // daAlink (scene change mid-roll) gets its body (ww_body.inc): the old scene's proc is only forgotten.
 void zm_tp_roll_restore(::daAlink_c* a) {
     if (s_zmRollKeep < 0) return;
-    if (a != NULL && fopAcM_GetID(a) == s_zmRollOwner && a->mProcID == ::daAlink_c::PROC_FRONT_ROLL) {
+    if (a != NULL && fopAcM_GetID(a) == s_zmRollOwner && a->mProcID == s_zmRollSet) {
+        ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zmRollSet, s_zmRollKeep);
         a->mProcID = s_zmRollKeep;
-        ::zm::dev("tp roll: TP Link's proc back to {:#x}", s_zmRollKeep);
+        if (s_zmRollSet == ::daAlink_c::PROC_CUT_JUMP) a->field_0x3198 = s_zmRollKeep3198;
     } else {
         ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})", s_zmRollKeep, a != NULL ? int(a->mProcID) : -1,
                   a != NULL && fopAcM_GetID(a) == s_zmRollOwner ? "same daAlink" : "new daAlink");
     }
-    s_zmRollKeep = -1;
+    s_zmRollKeep = s_zmRollSet = -1;
 }
+
+// TP actors' guard question (tp_guard.cpp)
+bool zm_tp_player_guard() { return s_zmGuard; }

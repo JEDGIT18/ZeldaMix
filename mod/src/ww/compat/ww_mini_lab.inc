@@ -8,7 +8,9 @@
 //                             (his roll while running) when that close, then the steering is over; mkpillar = the pillar
 //                             Ook stands on (e_mk hasira), dttongue = the Deku Toad's tongue; `roll` < 0: attack - within `near` he faces it and B is
 //                             pressed every 12 frames (roll -N: every N frames), never over (until the line changes)
+//   STEER=away@prof,n,dist    keep `dist` away from that actor (walks off while closer, sideways round walls)
 //   HP=@prof,n,value          set that actor's health (lab: skip a phase's health)
+//   ROLLEVERY=N               while STEER walks him (and he is not near yet): A every N frames (rolls all the way)
 //   DTDODGE                   the Deku Toad's jumps: stand while it is up, run off when it picks its spot (below)
 //   LIST=prof                 trace every actor of that profile once per change
 //   TRACE=prof[,frames]       trace that actor's pos / health every `frames` (default 15)
@@ -19,7 +21,7 @@ namespace minilab {
 struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, hp[48] = {}, steer[64] = {};
     bool dtDodge = false;  // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a player's dodge)
-    int traceProf = 0, traceEvery = 15;
+    int traceProf = 0, traceEvery = 15, rollEvery = 0;
 };
 Cmd g_cmd;
 
@@ -63,6 +65,7 @@ void read_file(const char* path) {
         else if (std::strncmp(line, "LIST=", 5) == 0) std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
         else if (std::strncmp(line, "HP=", 3) == 0) std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
         else if (std::strncmp(line, "STEER=", 6) == 0) std::snprintf(c.steer, sizeof(c.steer), "%s", line + 6);
+        else if (std::strncmp(line, "ROLLEVERY=", 10) == 0) c.rollEvery = std::atoi(line + 10);
         else if (std::strncmp(line, "DTDODGE", 7) == 0) c.dtDodge = true;
         else if (std::strncmp(line, "TRACE=", 6) == 0) {
             std::sscanf(line + 6, "%x,%d", &c.traceProf, &c.traceEvery);
@@ -254,6 +257,17 @@ void ww_mini_lab(::daAlink_c* alink) {
                     t.set(c.x + px * 750.0f, t.y, c.z + pz * 750.0f);
                 }
             }
+        } else if (std::strncmp(g_cmd.steer, "away@", 5) == 0) {
+            f32 keep = 600.0f;
+            std::sscanf(g_cmd.steer + 5, "%x,%d,%f", &prof, &n, &keep);
+            if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+                const f32 ax = me->current.pos.x - a->current.pos.x, az = me->current.pos.z - a->current.pos.z;
+                const f32 ad = std::sqrt(ax * ax + az * az);
+                if (ad < keep && ad > 1.0f) {
+                    t.set(me->current.pos.x + ax / ad * 400.0f, me->current.pos.y, me->current.pos.z + az / ad * 400.0f), ok = true;
+                    nearD = 0.0f, roll = 0.0f;
+                }
+            }
         } else if (g_cmd.steer[0] == '@') {
             if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &nearD, &roll) >= 1)
                 if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;  // (attack: its attention point)
@@ -264,9 +278,12 @@ void ww_mini_lab(::daAlink_c* alink) {
         if (ok && cam != nullptr) {
             const f32 dx = t.x - me->current.pos.x, dz = t.z - me->current.pos.z, d = std::sqrt(dx * dx + dz * dz);
             interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
-            if (roll < 0.0f && d <= nearD) {  // attack: face it, stick at rest, B every 12 frames (a player's slashes)
+            static int s_stick = 0;  // (a combo goes on where he stands though the target flinches out of `near`)
+            if (roll < 0.0f && (d <= nearD || (s_stick > 0 && d <= nearD + 160.0f))) {  // attack: face it, stick at rest, B every 12 frames (a player's slashes)
                 static int s_bf = 0;
-                set_yaw(cM_atan2s(dx, dz));
+                s_stick = d <= nearD ? 30 : s_stick - 1;
+                const bool cutting = ww && b != nullptr && b->mCurProc >= ww::daPy_lk_c::daPyProc_CUT_A_e && b->mCurProc <= ww::daPy_lk_c::daPyProc_CUT_EB_e;
+                if (!cutting) set_yaw(cM_atan2s(dx, dz));  // (WW turns his combo himself)
                 pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
                 const int every = roll <= -2.0f ? int(-roll) : 12;  // (roll -N: B every N frames - fast enough to chain WW's combo)
                 if ((s_bf++ % every) == 0) {
@@ -308,6 +325,11 @@ void ww_mini_lab(::daAlink_c* alink) {
                 pad.mMainStickPosY = -m * cM_scos(a);
                 pad.mMainStickValue = m;
                 pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+                static int s_re = 0;
+                if (g_cmd.rollEvery > 0 && (++s_re % g_cmd.rollEvery) == 0) {
+                    pad.mButtonFlags |= PAD_BUTTON_A;
+                    pad.mPressedButtonFlags |= PAD_BUTTON_A;
+                }
                 static int s_st = 0;
                 if ((s_st++ % 30) == 0)
                     ::zm::dev("minilab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} from ({:.0f}, {:.0f}) side {:#x}", t.x, t.y, t.z, d,

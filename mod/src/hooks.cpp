@@ -82,6 +82,7 @@ ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
 ModResult install_shade_lab_hooks(ModError* error);  // ww/tp_shade_lab.cpp (lab only)
 ModResult install_goroncatch_hooks(ModError* error);  // ww/tp_goroncatch.cpp
 ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
+ModResult install_guard_hooks(ModError* error);  // ww/tp_guard.cpp
 ModResult install_parry_hooks(ModError* error);  // ww/tp_parry.cpp: "Parry" on TP's A button
 ModResult install_hook_actor_hooks(ModError* error);  // ww/tp_hookactor.cpp
 ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
@@ -327,6 +328,7 @@ void dev_scan_hookshot_surfaces() {
     static const bool s_magnet = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '4';  // TP's Iron Boots magnets
     static const bool s_snow = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '5';  // TP light snow (special code 5) slopes 27-50 deg
     static const bool s_onsen = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '6';  // Obj_Onsen's hot spring water (bottle labs)
+    static const bool s_exit = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '7';  // area exits (GetExitId), one line each
     if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
     dBgS& bg = dComIfG_Bgsp();
     int cells[3] = {0, 0, 0};
@@ -365,6 +367,8 @@ void dev_scan_hookshot_surfaces() {
                 if (bg.GetMagnetCode(pi) == 0) continue;
             } else if (s_onsen) {
                 if (elm.m_actor_ptr == nullptr || fopAcM_GetName(elm.m_actor_ptr) != fpcNm_Obj_Onsen_e) continue;
+            } else if (s_exit) {
+                if (bg.GetExitId(pi) == 0x3F) continue;
             } else if (s_snow) {  // TP getSlidePolygon: light snow slides above the climb angle (27), all ground above 50
                 const f32 ny = base->GetTriPla(pi).mNormal.y;
                 if (bg.GetSpecialCode(pi) != 5 || ny > cM_scos(cM_deg2s(27.0f)) || ny < cM_scos(cM_deg2s(50.0f))) continue;
@@ -376,6 +380,8 @@ void dev_scan_hookshot_surfaces() {
             cXyz a, b, c;
             base->GetTriPnt(pi, &a, &b, &c);
             const int kind = pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);  // ceiling / wall / floor
+            if (s_exit) ::zm::dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
+                                  (a.z + b.z + c.z) / 3.0f, int(bg.GetExitId(pi)));
             if (s_snow) {  // each light-snow slope triangle: centre, slope, area (lab spots)
                 const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
                 ::zm::dev("snow slope tri ({:.0f}, {:.0f}, {:.0f}) {:.0f} deg area {:.0f}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
@@ -715,6 +721,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_shade_lab_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_guard_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_parry_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_hook_actor_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
