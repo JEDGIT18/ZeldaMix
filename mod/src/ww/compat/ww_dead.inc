@@ -67,7 +67,6 @@ void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
 // death also plays WW's forward slump on Epona. False: not dying (or forced gameover idle).
 bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-    if (b != s_deadFaceBody) zm_dead_reset();
     if (tpProc != ::daAlink_c::PROC_DEAD) {
         s_deadDropFx = false;
         zm_dead_clear_face(b);
