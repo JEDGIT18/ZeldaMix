@@ -143,6 +143,7 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);
 void zm_magic_armor_frame(daPy_lk_c* b);
 // TP's Zora Armor under water (ww_zoraswim.inc)
 BOOL zm_zora_dive(daPy_lk_c* b);
+void zm_zora_water_entry(daPy_lk_c* b);  // ww_zoraswim.inc
 int zm_zora_swim_up(daPy_lk_c* b);
 void zm_zora_tilt_guard(daPy_lk_c* b);
 // TP's Iron Boots under water (ww_bootswater.inc)

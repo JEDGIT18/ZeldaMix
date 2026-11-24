@@ -156,6 +156,7 @@ BOOL daPy_lk_c::changeSwimProc() {
             else if (speed.y > 0.0f) {
                 speed.y = 0.0f;
             }
+            zm_zora_water_entry(this); // [zeldamix] TP's Zora Armor: TP's entry speed
 
             f32 oldSpeedY = mOldSpeed.y * mOldSpeed.y * 0.0004f + 0.2f;
 

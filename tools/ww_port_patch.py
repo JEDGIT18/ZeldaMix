@@ -61,6 +61,9 @@ RULES = [
     (r"(BOOL daPy_lk_c::changeSwimUpProc\(\) \{\r?\n)(?!    if \(const int zr)",
      r"\1    if (const int zr = zm_zora_swim_up(this); zr >= 0) return zr; // [zeldamix] TP's Zora Armor swim\n",
      "zora swim under water"),
+    # ... falling into the water TP's entry speed (a fast fall otherwise sank him to the bottom: he hovers deep down) ...
+    (r"(            else if \(speed\.y > 0\.0f\) \{\r?\n                speed\.y = 0\.0f;\r?\n            \}\r?\n)(?!            zm_zora_water_entry)(\r?\n            f32 oldSpeedY)",
+     r"\1            zm_zora_water_entry(this); // [zeldamix] TP's Zora Armor: TP's entry speed\n\2", "zora water entry"),
     # ... and at the surface A = Dive
     (r"(current\.pos\.y = mWaterY;\r?\n(?:        setSwimTail\(\);\r?\n)?    \}\r?\n\r?\n)(?!    if \(checkNoResetFlg0\(daPyFlg0_UNK100\)\) zm_zora_dive)(    if \(checkNextModeSwim\(\)\) \{)",
      r"\1    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive\n\2",
