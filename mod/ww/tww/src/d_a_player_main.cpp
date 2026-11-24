@@ -1038,6 +1038,7 @@ void daPy_lk_c::playTextureAnime() {
 
 /* 8010552C-8010558C       .text checkPlayerGuard__9daPy_lk_cCFv */
 BOOL daPy_lk_c::checkPlayerGuard() const {
+    if (zm_ironball_out()) return FALSE; // [zeldamix] TP's Ball and Chain: no shield
     return mCurProc == daPyProc_CROUCH_DEFENSE_e || checkUpperGuardAnime() || checkGuardSlip();
 }
 
@@ -4309,7 +4310,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             } else if (dComIfGs_getSelectEquip(1) == dItemNo_NONE_e ||
                        mEquipItem == daPyItem_NONE_e)
             {
-                if (checkModeFlg(ModeFlg_00000001)) {
+                if (checkModeFlg(ModeFlg_00000001) && !zm_ironball_out()) { // [zeldamix] TP's Ball and Chain: R nothing
                     dComIfGp_setRStatus(dActStts_CROUCH_e);
                     if (spActionButton()) {
                         return procCrouch_init();
@@ -4412,7 +4413,7 @@ void daPy_lk_c::setShieldGuard() {
             }
         }
     }
-    if (checkPlayerGuard()) {
+    if (checkPlayerGuard() || zm_ironball_blocks(this)) { // [zeldamix] TP's held ball blocks
         mCyl.OnTgShield();
     } else {
         mCyl.OffTgShield();
@@ -5283,6 +5284,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                     seStartOnlyReverb(JA_SE_OBJ_COL_SWM_NSWL);
                 }
                 
+                if (zm_ironball_out()) return zm_ironball_guard(this); // [zeldamix] TP's held ball took it
                 if (mCurProc == daPyProc_CROUCH_DEFENSE_e) {
                     return procCrouchDefenseSlip_init();
                 } else {
@@ -5730,7 +5732,7 @@ BOOL daPy_lk_c::checkSubjectEnd(BOOL i_playSound) {
 
 /* 80112280-80112330       .text checkGuardAccept__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkGuardAccept() {
-    if (checkModeFlg(ModeFlg_00000040) && !checkBowAnime()) {
+    if (checkModeFlg(ModeFlg_00000040) && !checkBowAnime() && !zm_ironball_out()) { // [zeldamix] TP's Ball and Chain: no shield
         if (dStage_stagInfo_GetSTType(dComIfGp_getStageStagInfo()) != dStageType_MISC_e ||
             strcmp(dComIfGp_getStartStageName(), "Ojhous") == 0 ||
             strcmp(dComIfGp_getStartStageName(), "Orichh") == 0)

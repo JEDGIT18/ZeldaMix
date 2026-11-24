@@ -235,6 +235,8 @@ bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
 int zm_ironball_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not it)
 bool zm_ironball_put_away(daPy_lk_c* b);
+bool zm_ironball_blocks(daPy_lk_c* b);          // held still: it blocks from the front (TP)
+BOOL zm_ironball_guard(daPy_lk_c* b);           // ... and took a blow
 void zm_ironball_frame(daPy_lk_c* b);            // after his execute: TP's ball from his hands
 extern f32 g_zmIbGrip[6], g_zmIbHold[6];         // dev tuning (IBGRIP / IBHOLD lines)
 // TP's Dominion Rod (ww_crod.inc)

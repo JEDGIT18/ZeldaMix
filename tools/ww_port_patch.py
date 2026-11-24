@@ -807,6 +807,20 @@ RULES = [
     (r"(void daPy_lk_c::setDoStatusBasic\(\) \{\r?\n    f32 fVar1;\r?\n\r?\n    if \(dComIfGp_getDoStatus\(\) == dActStts_BLANK_e\) \{)(\r?\n)(?!\s+if \(zm_ironball_out)",
      r"\1\2        if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain\2",
      "ironball put away status"),
+    # TP's Ball and Chain in hand: no shield (TP checkGuardActionChange: not with checkIronBallWaitAnime; its swing procs lack
+    # the guard's mode flag), his guard is never up (TP's setShieldGuard sets no guard with it, not in the slip either), the
+    # held ball itself takes blows from the front (TP setCollision: OnTgShield while it is held; procGuardSlipInit)
+    (r"(BOOL daPy_lk_c::checkPlayerGuard\(\) const \{)(\r?\n)(?!    if \(zm_ironball_out)",
+     r"\1\2    if (zm_ironball_out()) return FALSE; // [zeldamix] TP's Ball and Chain: no shield\2", "ironball no guard"),
+    (r"(    if \(checkModeFlg\(ModeFlg_00000040\) && !checkBowAnime\(\))\) \{",
+     r"\1 && !zm_ironball_out()) { // [zeldamix] TP's Ball and Chain: no shield", "ironball no guard accept"),
+    (r"    if \(checkPlayerGuard\(\)\) \{(\r?\n        mCyl\.OnTgShield\(\);)",
+     r"    if (checkPlayerGuard() || zm_ironball_blocks(this)) { // [zeldamix] TP's held ball blocks\1", "ironball blocks"),
+    (r"(                (\r?\n))(                if \(mCurProc == daPyProc_CROUCH_DEFENSE_e\) \{\r?\n                    return procCrouchDefenseSlip_init\(\);)",
+     r"\1                if (zm_ironball_out()) return zm_ironball_guard(this); // [zeldamix] TP's held ball took it\2\3", "ironball guard slip"),
+    # ... nor WW's crouch on R (TP: R does nothing with it; crouching put it away)
+    (r"                if \(checkModeFlg\(ModeFlg_00000001\)\) \{(\r?\n                    dComIfGp_setRStatus\(dActStts_CROUCH_e\);\r?\n                    if \(spActionButton\(\)\))",
+     r"                if (checkModeFlg(ModeFlg_00000001) && !zm_ironball_out()) { // [zeldamix] TP's Ball and Chain: R nothing\1", "ironball no crouch"),
     # TP's Dominion Rod on X/Y (ww_crod.inc zm_crod_button), after the Ball and Chain
     (r"(    if \(int zi = zm_ironball_button\(this, i_itemBtn\); zi >= 0\) return zi; // \[zeldamix\] TP's Ball and Chain)(\r?\n)(?!\s+if \(int zc)",
      r"\1\2    if (int zc = zm_crod_button(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod\2", "crod button"),

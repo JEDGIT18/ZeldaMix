@@ -18,7 +18,7 @@ void zm_guard_slip_tp(daPy_lk_c* b) {
     if (tp == NULL) return;
     const int spl = hit != NULL ? int(hit->GetAtSpl()) : 0;  // (TP's own class number: TP's collider)
     const fopAc_ac_c* by = b->mCyl.GetTgHitAc();
-    const bool heavy = tp->checkBootsOrArmorHeavy() != 0;
+    const bool heavy = tp->checkBootsOrArmorHeavy() != 0 || zm_ironball_out();  // (TP: its hold anime counts, d_a_alink.cpp:12768)
     const auto& g = ::daAlinkHIO_guard_c0::m;
     bool magnet = false;
     f32 speed;
