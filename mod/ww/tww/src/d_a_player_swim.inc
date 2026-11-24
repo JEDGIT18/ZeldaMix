@@ -92,6 +92,7 @@ void daPy_lk_c::setSpeedAndAngleSwim() {
 /* 8013CF2C-8013CFC0       .text checkNextModeSwim__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkNextModeSwim() {
     BOOL res;
+    if (zm_swimhook_start(this)) return TRUE; // [zeldamix] TP's Clawshot while swimming
 
     if (mpAttnEntryA && mpAttnEntryA->mType == fopAc_Attn_TYPE_SHIP_e) {
         dComIfGp_setDoStatus(dActStts_GET_IN_SHIP_e);

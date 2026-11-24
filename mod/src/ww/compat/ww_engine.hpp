@@ -100,7 +100,19 @@ namespace ww {
 constexpr u32 ZM_TP_AT_VS_OTHER = 0x18;
 // His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot_c0::m mMaxLength), which TP's Clawshot
 // spots are spaced for; WW's hookshot reached 1500 (tools/ww_port_patch.py)
-constexpr f32 ZM_HOOKSHOT_RANGE = 2000.0f;
+// In Argorok's arena TP's reaches further and flies faster out and back (checkLv7BossRoom, d_a_alink_hook.inc:312, 481,
+// 925-928, 945: mBoss* values); elsewhere WW's own shot and return (15 x 7 = 105 a frame, 9 x 7 = 63; TP 100, 150 / 60).
+inline f32 zm_hookshot_range() {
+    return ::daAlink_c::checkStageName("D_MN07A") ? ::daAlinkHIO_hookshot_c0::m.mBossMaxLength : ::daAlinkHIO_hookshot_c0::m.mMaxLength;
+}
+inline f32 zm_hookshot_shot_units() {
+    return ::daAlink_c::checkStageName("D_MN07A") ? ::daAlinkHIO_hookshot_c0::m.mBossShootSpeed / 7.0f : 15.0f;
+}
+inline int zm_hookshot_return_units(bool carry) {
+    if (!::daAlink_c::checkStageName("D_MN07A")) return 9;
+    return int((carry ? ::daAlinkHIO_hookshot_c0::m.mBossStickReturnSpeed : ::daAlinkHIO_hookshot_c0::m.mBossReturnSpeed) / 7.0f);
+}
+#define ZM_HOOKSHOT_RANGE zm_hookshot_range()
 constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 
 class daPy_lk_c;
@@ -145,6 +157,8 @@ inline void zm_z2link_framework_once(::daAlink_c* a, u32 mapInfo) {
     a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
 }
 BOOL zm_boots_no_swim(daPy_lk_c* b);             // changeSwimProc: with the boots he walks the bottom
+bool zm_boots_sink_land(daPy_lk_c* b);  // the Iron Boots' sink touches the bottom (ww_bootswater.inc)
+BOOL zm_swimhook_start(daPy_lk_c* b);  // TP's Clawshot while swimming (ww_swimhook.inc)
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);  // only TP's water items under water
 void zm_boots_water_pre(daPy_lk_c* b);           // before his execute: water gravity
 void zm_boots_water_frame(daPy_lk_c* b);         // after it: in/out, sink/float, air meter

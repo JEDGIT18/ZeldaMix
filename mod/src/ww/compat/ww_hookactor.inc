@@ -29,6 +29,7 @@ cXyz s_haLocal;                                   // the hook point in the actor
 s16 s_haYaw = 0;                                  // the actor's yaw last frame (TP mProcVar0.field_0x3008)
 int s_haTrace = 0;
 bool s_bossHang = false;  // TP's boss body hang runs (from his Clawshot flight)
+bool s_bossHangWater = false;  // it began under water: TP Link's water flags to set before TP's first frame
 }  // namespace
 
 // The hook point: actor position + its shape angle (Z, X, Y) applied to the local offset (TP multVec)
@@ -44,6 +45,54 @@ static const char* zm_hook_actor_name(fopAc_ac_c* ac) {
     const char* n = ac ? ::fopAcM_getProcNameString(ac) : nullptr;
     return n ? n : "?";
 }
+
+// What a shot of his takes hold of, by TP's rule (hookshotAtHitCallBack, d_a_alink_hook.inc:249-271): of all it touched in a
+// frame the nearest; a part TP's Clawshot goes through (ChkTgHookshotThrough) isn't a hit; a shielded part (ChkTgShield) never
+// holds - the Clawshot comes back. WW's hookshot took whatever actor the collision named last, shield or not: on Morpheel's
+// fish it stuck in its armoured body instead of only its eye, and TP's fight (which waits for the eye's hit) never went on.
+namespace {
+struct HsHit {
+    u32 frame = 0;
+    fopAc_ac_c* ac = nullptr;
+    cXyz pos;
+    f32 dist = 0.0f;
+    bool shield = false;
+} s_hsHit;
+}  // namespace
+
+void zm_hookshot_shot_hit(fopAc_ac_c* atAc, dCcD_GObjInf* at, fopAc_ac_c* tg, dCcD_GObjInf* tgInf) {
+    if (zm_hookshot_of_owner(atAc) == nullptr || tg == nullptr || !fopAcM_IsActor(tg) || tgInf->ChkTgHookshotThrough()) return;
+    const u32 now = u32(::g_Counter.mTimer);
+    const f32 d = daPy_getPlayerLinkActorClass()->getHookshotRootPos().abs(*at->GetAtHitPosP());
+    if (s_hsHit.ac != nullptr && s_hsHit.frame == now && d >= s_hsHit.dist) return;
+    s_hsHit.frame = now;
+    s_hsHit.ac = tg;
+    s_hsHit.pos = *at->GetAtHitPosP();
+    s_hsHit.dist = d;
+    s_hsHit.shield = tgInf->ChkTgShield() != 0;
+}
+
+// (WW procShot, its collider reports a hit) false: nothing that counts - it flies on
+bool zm_hookshot_hit(daHookshot_c* hs) {
+    if (s_hsHit.ac == nullptr || u32(::g_Counter.mTimer) - s_hsHit.frame > 1) {
+        s_hsHit.ac = nullptr;
+        return false;
+    }
+    if (s_hsHit.shield) {
+        ::zm::dev("hookshot: a shielded part of {} (TP: back)", zm_hook_actor_name(s_hsHit.ac));
+        s_hsHit.ac = nullptr;
+        fopAcM_seStartCurrent(hs, JA_SE_LK_HS_REBOUND, 0x20);
+    }
+    return true;
+}
+
+// the actor hit (null: a shielded part, it comes back) and where
+fopAc_ac_c* zm_hookshot_hit_ac() {
+    fopAc_ac_c* ac = s_hsHit.ac;
+    s_hsHit.ac = nullptr;
+    return ac;
+}
+const cXyz& zm_hookshot_hit_pos() { return s_hsHit.pos; }
 
 // His hookshot's tip hit a hang-kind actor (WW procShot, status 0x200000): TP's hit (hook:1053-1069)
 void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
@@ -668,6 +717,7 @@ namespace {
 int s_bhKey = -1;
 }  // namespace
 
+namespace { bool zm_deep_water(daPy_lk_c* b); }  // ww_bootswater.inc
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == nullptr) {
@@ -682,6 +732,7 @@ void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
     a->shape_angle = b->shape_angle;
     a->current.angle.y = b->shape_angle.y;
     a->speed = ::cXyz::Zero;
+    s_bossHangWater = zm_deep_water(b);
     a->procBossBodyHangInit(ac);
     s_bossHang = true;
     s_bhKey = -1;
@@ -690,9 +741,22 @@ void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
 }
 
 // hooks.cpp tp_handoff_reason: TP runs Link while the boss hang (and Morpheel's spit) lasts
+void zm_boss_lab_hang_trace(::daAlink_c* link);  // ww_boss_lab.inc
 bool zm_bosshang_tp_runs(::daAlink_c* link) {
     if (!s_bossHang || link == nullptr) return false;
-    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) return true;
+    // TP Link's flight under water marks him moving in the water (checkSwimAction: checkPossibleWaterInMode ->
+    // FLG0_WATER_IN_MOVE) and leaves FLG0_SWIM_UP off. WW's frame that began the hang put TP's flags back to "not swimming"
+    // (zm_boots_water_frame: SWIM_UP on), and TP's water code held him under the arena's ceiling instead of on Morpheel -
+    // its stabs never counted and the hang never ended (a Clawshot fired swimming: ww_swimhook.inc)
+    if (s_bossHangWater) {
+        s_bossHangWater = false;
+        link->onNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
+        link->offNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
+    }
+    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) {
+        zm_boss_lab_hang_trace(link);
+        return true;
+    }
     s_bossHang = false;
     if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) b->shape_angle.z = 0;  // (ridden tilted)
     ::zm::dev("boss hang: over - TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f} / {:.1f}", int(link->mProcID), link->current.pos.x,

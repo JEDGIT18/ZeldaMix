@@ -18,6 +18,9 @@
 //   DSHEADHP=n              Stallord's head (phase 2) health set once - lab, skip earlier sword rounds
 //   FIGHT=prof,dist[,period[,actmask[,item]]]  walk him to that actor (stick) and, within dist, B every `period` frames - only
 //                           while its action is in the hex mask (Zant / Beast Ganon; 0 = always); item 1: X there instead
+//   OBHANG                  TP's boss hang on Morpheel's fish at once (as his Clawshot's flight ends there), for its state
+//   SPAWN=prof,param,dx,dy,dz   a TP actor of that profile (hex) made at his position + the offset, in his facing (once per line)
+//   LIFE=n                  his life in quarter hearts, set once per line (0: his death)
 //   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
@@ -52,6 +55,8 @@ struct Cmd {
     bool dsHit = false;
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
+    char spawn[64] = {}, life[16] = {};
+    bool obHang = false;
     int fightProf = 0, fightPeriod = 10;  // FIGHT
     f32 fightDist = 0.0f;
     u32 fightMask = 0, fightItem = 0;
@@ -178,6 +183,12 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "OBHANG", 6) == 0) {
+            c.obHang = true;
+        } else if (std::strncmp(line, "SPAWN=", 6) == 0) {
+            std::snprintf(c.spawn, sizeof(c.spawn), "%s", line + 6);
+        } else if (std::strncmp(line, "LIFE=", 5) == 0) {
+            std::snprintf(c.life, sizeof(c.life), "%s", line + 5);
         } else if (std::strncmp(line, "FIGHT=", 6) == 0) {
             std::sscanf(line + 6, "%x,%f,%d,%x,%x", &c.fightProf, &c.fightDist, &c.fightPeriod, &c.fightMask, &c.fightItem);
         } else if (std::strncmp(line, "HZCUT=", 6) == 0) {
@@ -276,6 +287,33 @@ void boss_lab_dunsw() {
     const char* stage = ::dComIfGp_getStartStageName();
     ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(), ::dComIfGp_roomControl_getStayNo(), -1);
     ::zm::dev("bosslab: dungeon switch {} on, {} entered again", sw, stage);
+}
+
+// dev: TP's boss hang (TP's code runs Link: ww_lab_boss isn't called) - the boss's fight counters and how it sees him
+void zm_boss_lab_hang_trace(::daAlink_c* link) {
+    using namespace zm_bosslab;
+    static const bool s_on = std::getenv("ZM_DEV_BOSSFILE") != nullptr;
+    if (!s_on) return;
+    boss_progress_trace();
+    static int s_n = 0;
+    static u32 s_last = 0;
+    const u32 now = u32(::g_Counter.mTimer);
+    if (now - s_last > 3) s_n = 0;  // (a new hang)
+    s_last = now;
+    if (s_n < 14)
+        ::zm::dev("bosslab: hang frame {} Link ({:.0f}, {:.0f}, {:.0f}) old y {:.0f} ground {} at {:.0f} roof {} at {:.0f} wall {} water {:.0f} in {} move {} up {} proc {:#x}", s_n,
+                  link->current.pos.x, link->current.pos.y, link->current.pos.z, link->old.pos.y, int(link->mLinkAcch.ChkGroundHit()),
+                  link->mLinkAcch.GetGroundH(), int(link->mLinkAcch.ChkRoofHit()), link->mLinkAcch.GetRoofHeight(), int(link->mLinkAcch.ChkWallHit()),
+                  link->mWaterY, int(link->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(0x80)) != 0), int(link->checkNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE) != 0),
+                  int(link->checkNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP) != 0), int(link->mProcID));
+    if ((s_n++ % 30) != 0) return;
+    if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, link->current.pos)) {
+        ::b_ob_class* o = reinterpret_cast<::b_ob_class*>(a);
+        ::zm::dev("bosslab: hang on Morpheel - act {} mode {} hang timer {} hits {} finishes {} eye dist {:.0f} 4756 {} at ({:.0f}, {:.0f}, {:.0f}) Link ({:.0f}, {:.0f}, {:.0f}) event {}",
+                  int(o->mAction), int(o->mMode), int(o->mHangTimer), int(o->mHangHitCount), int(o->mHangFinishCount),
+                  (a->eyePos - link->current.pos).abs(), int(o->field_0x4756), a->current.pos.x, a->current.pos.y, a->current.pos.z,
+                  link->current.pos.x, link->current.pos.y, link->current.pos.z, int(::dComIfGp_event_runCheck()));
+    }
 }
 
 void ww_lab_boss(::daAlink_c* alink) {
@@ -512,7 +550,7 @@ void ww_lab_boss(::daAlink_c* alink) {
     if (g_cmd.boots >= 0 && (b->checkEquipHeavyBoots() ? 1 : 0) != g_cmd.boots && (++s_bootsF % 20) == 0 &&
         (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_MOVE_e ||
          b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_SWIM_MOVE_e ||
-         (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_boots_water(b)))) {
+         (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_boots_water(b)) || b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e)) {
         const u32 btn = ::dComIfGp_getSelectItem(0) == ::dItemNo_HVY_BOOTS_e   ? PAD_BUTTON_X
                         : ::dComIfGp_getSelectItem(1) == ::dItemNo_HVY_BOOTS_e ? PAD_BUTTON_Y : 0;
         if (btn == 0) ::zm::dev("bosslab: no boots on X / Y (X {:#x} Y {:#x})", int(::dComIfGp_getSelectItem(0)), int(::dComIfGp_getSelectItem(1)));
@@ -656,6 +694,33 @@ void ww_lab_boss(::daAlink_c* alink) {
             }
         }
     }
+    static bool s_obHangDone = false;
+    if (!g_cmd.obHang) s_obHangDone = false;
+    if (g_cmd.obHang && !s_obHangDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, b->current.pos)) {
+            s_obHangDone = true;
+            zm_hook_actor_boss_hang(b, (fopAc_ac_c*)a);
+            return;
+        }
+    }
+    static char s_spawnLast[64] = {}, s_lifeLast[16] = {};
+    if (g_cmd.spawn[0] != 0 && std::strcmp(g_cmd.spawn, s_spawnLast) != 0) {
+        std::snprintf(s_spawnLast, sizeof(s_spawnLast), "%s", g_cmd.spawn);
+        unsigned prof = 0, prm = 0;
+        cXyz o;
+        if (std::sscanf(g_cmd.spawn, "%x,%x,%f,%f,%f", &prof, &prm, &o.x, &o.y, &o.z) >= 5) {
+            cXyz p(b->current.pos.x + o.x * cM_scos(b->shape_angle.y) + o.z * cM_ssin(b->shape_angle.y), b->current.pos.y + o.y,
+                   b->current.pos.z - o.x * cM_ssin(b->shape_angle.y) + o.z * cM_scos(b->shape_angle.y));
+            csXyz ang(0, s16(b->shape_angle.y + 0x8000), 0);
+            const auto id = ::fopAcM_create(s16(prof), prm, &p, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+            ::zm::dev("bosslab: spawned {:#x} param {:#x} id {} at ({:.0f}, {:.0f}, {:.0f})", prof, prm, int(id), p.x, p.y, p.z);
+        }
+    }
+    if (g_cmd.life[0] != 0 && std::strcmp(g_cmd.life, s_lifeLast) != 0) {
+        std::snprintf(s_lifeLast, sizeof(s_lifeLast), "%s", g_cmd.life);
+        ::dComIfGs_setLife(u16(std::atoi(g_cmd.life)));
+        ::zm::dev("bosslab: life set to {}", std::atoi(g_cmd.life));
+    }
     // FIGHT: what a player does to an enemy on the ground - up to it with the stick, then the sword (his own cuts, its own hits)
     if (g_cmd.fightProf != 0) {
         ::fopAc_ac_c* a = find_actor(g_cmd.fightProf, -1, b->current.pos);
@@ -696,7 +761,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         const Cmd::Aim& am = g_cmd.aims[0];
         ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
         static int s_hold = 0, s_rest = 0;
-        const bool aimProc = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e;
+        const bool aimProc = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e ||
+                             b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e;
         daHookshot_c* hs = aimProc ? (daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
         if (s_rest > 0) s_rest--;
         if (a != nullptr && s_rest == 0) {
@@ -711,7 +777,7 @@ void ww_lab_boss(::daAlink_c* alink) {
                 s_rest = 20;
             } else if (aimProc || d < g_cmd.hookFire + 600.0f) {
                 s_hold++;
-                ::zm::g_labHold |= PAD_BUTTON_X;
+                ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_HOOKSHOT_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
             }
         }
     }
@@ -720,6 +786,7 @@ void ww_lab_boss(::daAlink_c* alink) {
     const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
                         (proc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e && b->mpAttnActorLockOn == nullptr) ||
                         proc == daPy_lk_c::daPyProc_BOW_SUBJECT_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
+                        (proc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e && b->mpAttnActorLockOn == nullptr) ||
                         proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e || proc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e;
     static bool s_set = false;
     static int s_aimF = 0, s_lastIdx = -1;
@@ -759,7 +826,7 @@ void ww_lab_boss(::daAlink_c* alink) {
         // (from about his eyes: standing 51.4 + 41.1 over his feet; hanging, his attention point is at his hands)
         const bool hang = proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e;
         const cXyz d = t - b->current.pos;
-        const f32 up = d.y - (hang ? -40.0f : 92.5f);
+        const f32 up = d.y - (hang ? -40.0f : proc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e ? 20.0f : 92.5f);
         b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
         b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
         g_zmAimPitchSet = b->mBodyAngle.x;

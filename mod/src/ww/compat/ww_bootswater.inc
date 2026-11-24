@@ -88,8 +88,23 @@ bool zm_water_heavy(daPy_lk_c* b) { return b->checkEquipHeavyBoots() || zm_magic
 
 bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && zm_water_heavy(b); }
 
+// TP's swim sink (the Iron Boots put on swimming, into the water from the air, spat out): checkSwimUpAction's heavy branch
+// (d_a_alink_swim.inc:539-547) always lands him with procLandInit(0.0f) - no hard landing, no fall damage, however deep. WW's
+// changeLandProc measured the whole sink as a fall: 2.1 s of hard landing and one or two hits' damage. (A fall off a ledge
+// while walking the bottom is TP's land fall - PROC_FALL, checkLandAction d_a_alink.cpp:10733 - with its fall damage: WW's own.)
+bool s_zmSinkLand = false;
+bool zm_boots_sink_land(daPy_lk_c* b) {
+    if (!s_zmSinkLand) return false;
+    s_zmSinkLand = false;
+    if (!zm_boots_water(b)) return false;
+    ::zm::dev("boots: sink over - plain landing (TP), {:.0f} fallen", b->m35F0 - b->current.pos.y);
+    return true;
+}
+
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the bottom (TP)
+bool zm_swimhook_no_swim(daPy_lk_c* b);  // ww_swimhook.inc
 BOOL zm_boots_no_swim(daPy_lk_c* b) {
+    if (zm_swimhook_no_swim(b)) return TRUE;  // (on his way from a Clawshot shot fired swimming)
     if (!zm_water_heavy(b) || !zm_deep_water(b)) return FALSE;
     if (!s_zmWaterIn) {
         s_zmWaterIn = true;
@@ -141,6 +156,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
         return;
     }
     const auto& sw = a->mpHIO->mSwim.m;
+    s_zmSinkLand = s_zmSinkSteer && b->mAcch.ChkGroundHit();  // (his proc lands him this frame)
     if (b->mAcch.ChkGroundHit()) s_zmSinkSteer = false;
     // procs that keep their own gravity under water (TP setSpecialGravity(.., 0), not initGravity's water one):
     // large damage (procCoLargeDamageInit / WallInit: mDamLarge - a Water Bomb's blast floated WW Link ~1950 away

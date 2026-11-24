@@ -463,6 +463,7 @@ daPy_lk_c::ProcInitTableEntry daPy_lk_c::mProcInitTable[] = {
     /* 0xF0 */ {&daPy_lk_c::procZmCutDown,            ModeFlg_MIDAIR | ModeFlg_00000400 | ModeFlg_08000000}, // [zeldamix] TP's Ending Blow
     /* 0xF1 */ {&daPy_lk_c::procZmRollJump,           ModeFlg_MIDAIR}, // [zeldamix] TP's Goron launch
     /* 0xF2 */ {&daPy_lk_c::procZmGoronRide,          0}, // [zeldamix] TP's stone Goron ride
+    /* 0xF3 */ {&daPy_lk_c::procZmSwimHook,           ModeFlg_00000001 | ModeFlg_00000080 | ModeFlg_00000100 | ModeFlg_HOOKSHOT | ModeFlg_00001000 | ModeFlg_SWIM | ModeFlg_04000000 | ModeFlg_SUBJECT}, // [zeldamix] TP's Clawshot while swimming
 };
 
 daPy_lk_c::ProcFunc daPy_lk_c::mDemoProcInitFuncTable[] = {

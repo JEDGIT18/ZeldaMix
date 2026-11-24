@@ -299,6 +299,14 @@ RULES = [
     (r"daHookshot_c\* i_this = \(daHookshot_c\*\)hookshot_actor;",
      "daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link\n    if (!i_this) return;",
      "hookshot hit owner"),
+    # what a shot of his takes hold of, by TP's rule (d_a_alink_hook.inc:249-271): the nearest hit, none on a shielded part
+    # (it bounces back) or a part TP's Clawshot goes through: ww_hookactor.inc
+    (r"mSightCps\.SetAtHitCallback\(NULL\);", "mSightCps.SetAtHitCallback(zm_hookshot_shot_hit); // [zeldamix] TP's hit rule (ww_hookactor.inc)", "hookshot shot callback"),
+    (r"if \(mSightCps\.ChkAtHit\(\)\) \{(\r?\n\s+)fopAc_ac_c\* hit_ac = mSightCps\.GetAtHitAc\(\);",
+     r"if (mSightCps.ChkAtHit() && zm_hookshot_hit(this)) { // [zeldamix] TP's hit rule\1fopAc_ac_c* hit_ac = zm_hookshot_hit_ac();", "hookshot shot hit"),
+    (r"current\.pos = \*mSightCps\.GetAtHitPosP\(\);(\r?\n\s+mCarryOffset = current\.pos - hit_ac->current\.pos;)", r"current.pos = zm_hookshot_hit_pos();\1", "hookshot shot hit pos"),
+    (r"(void zm_hook_actor_hit\(daHookshot_c\*, fopAc_ac_c\*\);)(?! bool zm_hookshot_hit)",
+     r"\1 bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*);", "hookshot shot hit decls"),
     # and with TP's Clawshot power: 0 (d_a_alink_hook.inc SetAtAtp(0)): it stuns; TP's enemies that die
     # to it do so by their own rule (Keese: health 1, minus 1 per clawshot hit). User: match TP.
     (r"(TP's Clawshot type \*/,\r?\n\s*/\* SrcObjAt  Atp     \*/ )0x01,",
@@ -482,6 +490,12 @@ RULES = [
     # TP's Clawshot spots are spaced for it (Lakebed's ceiling handle ~1870 above the floor: out of reach).
     (r"\* 1500\.0f \* cM_scos\(link->getBodyAngleX\(\)\)", "* ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX())", "hookshot range"),
     (r"- cM_ssin\(link->getBodyAngleX\(\)\) \* 1500\.0f", "- cM_ssin(link->getBodyAngleX()) * ZM_HOOKSHOT_RANGE", "hookshot range"),
+    # (Argorok's arena: TP's faster shot, zm_hookshot_shot_units)
+    (r"cXyz sp8C = current\.pos \+ \(mMoveVec \* 15\.0f\);", "cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units()); // [zeldamix] Argorok's arena: TP's speed", "hookshot shot speed"),
+    (r"if \(mChainCnt <= 9\) \{(\r?\n\s+if \(carry_actor\))", r"if (mChainCnt <= zm_hookshot_return_units(carry_actor != NULL)) { // [zeldamix] (Argorok's arena)\1", "hookshot return near"),
+    (r"if \(\(int\)\(f1 / 7\.0f\) <= 9\) \{", "if ((int)(f1 / 7.0f) <= zm_hookshot_return_units(carry_actor != NULL)) {", "hookshot return near 2"),
+    (r"mChainCnt -= 9;(\r?\n\s+)current\.pos -= sp4C \* \(63\.0f / f1\);",
+     r"mChainCnt -= zm_hookshot_return_units(carry_actor != NULL);\1current.pos -= sp4C * (7.0f * zm_hookshot_return_units(carry_actor != NULL) / f1); // [zeldamix] (Argorok's arena)", "hookshot return speed"),
     (r"getHookshotRootPos\(\)\) >= 1500\.0f", "getHookshotRootPos()) >= ZM_HOOKSHOT_RANGE", "hookshot range"),
     (r"sp38 = mHookshotRootPos \+ sp50 \* 1500\.0f;", "sp38 = mHookshotRootPos + sp50 * ZM_HOOKSHOT_RANGE;", "hookshot sight range"),
     # His water check as TP Link's (d_a_alink.cpp: offset 10000, mode 2 = up to the underwater roof):
@@ -898,6 +912,18 @@ RULES = [
      r"\1\2    /* 0xF2 */ {&daPy_lk_c::procZmGoronRide,          0}, // [zeldamix] TP's stone Goron ride\2", "goron ride entry"),
     (r"(    BOOL procZmRollJump\(\);)(\r?\n)(?!\s+BOOL procZmGoronRide_init)",
      r"\1\2    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)\2    BOOL procZmGoronRide();\2", "goron ride decls"),
+    # the Iron Boots' sink ends in his plain landing (TP checkSwimUpAction: procLandInit, never land damage): ww_bootswater.inc
+    (r"(BOOL daPy_lk_c::changeLandProc\(f32 i_anmSpeed\) \{\r?\n)(?!    if \(zm_boots_sink_land)",
+     r"\1    if (zm_boots_sink_land(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water\n", "boots sink land"),
+    # TP's Clawshot while swimming (procSwimHookshotSubject / Move): ww_swimhook.inc
+    (r"(        daPyProc_ZM_GORON_RIDE_e = 0xF2, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_SWIM_HOOK_e)",
+     r"\1\2        daPyProc_ZM_SWIM_HOOK_e = 0xF3, // [zeldamix] TP's Clawshot while swimming\2", "swim hook id"),
+    (r"(    /\* 0xF2 \*/ \{&daPy_lk_c::procZmGoronRide,[^\r\n]*)(\r?\n)(?!\s+/\* 0xF3)",
+     r"\1\2    /* 0xF3 */ {&daPy_lk_c::procZmSwimHook,           ModeFlg_00000001 | ModeFlg_00000080 | ModeFlg_00000100 | ModeFlg_HOOKSHOT | ModeFlg_00001000 | ModeFlg_SWIM | ModeFlg_04000000 | ModeFlg_SUBJECT}, // [zeldamix] TP's Clawshot while swimming\2", "swim hook entry"),
+    (r"(    BOOL procZmGoronRide\(\);)(\r?\n)(?!\s+BOOL procZmSwimHook_init)",
+     r"\1\2    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (ww_swimhook.inc)\2    BOOL procZmSwimHook();\2", "swim hook decls"),
+    (r"(BOOL daPy_lk_c::checkNextModeSwim\(\) \{\r?\n    BOOL res;\r?\n)(?!    if \(zm_swimhook_start)",
+     r"\1    if (zm_swimhook_start(this)) return TRUE; // [zeldamix] TP's Clawshot while swimming\n", "swim hook start"),
     # TP's Clawshot stuck in a moving BG actor's surface marks that actor hook-carried
     # (fopAcM_setHookCarryNow, d_a_alink_hook.inc): the Sky Cannon fires on it (ww_cannon.inc)
     (r"^(?<!// \[zeldamix\] \(ww_cannon\.inc\)\n\n)(/\* 800F104C-800F12C8       \.text draw__16daHookshot_shapeFv \*/)",

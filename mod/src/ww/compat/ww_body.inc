@@ -314,6 +314,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
                             ((b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
                               b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) &&
                              ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_HOOKSHOT_AIM_e)) ||  // aiming from his hang
+                            ww::zm_swimhook_subject(b) ||  // (aiming it while swimming: ww_swimhook.inc)
                             ww::zm_horse_hook_subject(b));  // (TP's Clawshot aim on Epona: ww_horse.inc)
     // (and TP's bow aim on Epona, TP Link aiming: ww_horse.inc - the same view on foot or on her)
     const bool horse = b && ww::zm_horse_bow_subject(b);

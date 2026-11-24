@@ -136,6 +136,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_magicarmor.inc"  // TP's Magic Armor: rupees for hearts, drain, heavy when broke
 #include "ww/compat/ww_bootswater.inc"  // TP's Iron Boots under water
 #include "ww/compat/ww_zoraswim.inc"  // TP's Zora Armor under water: dive, swim freely
+#include "ww/compat/ww_swimhook.inc"  // TP's Clawshot while swimming
 #include "ww/compat/ww_magne.inc"  // TP's Iron Boots on magnets
 #include "ww/compat/ww_sling.inc"  // TP's Slingshot (TP model and seed, WW bow moves)
 #include "ww/compat/ww_rod.inc"  // TP's Fishing Rod (TP rod actor and rules, WW poses)
