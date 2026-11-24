@@ -299,6 +299,14 @@ RULES = [
     (r"daHookshot_c\* i_this = \(daHookshot_c\*\)hookshot_actor;",
      "daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link\n    if (!i_this) return;",
      "hookshot hit owner"),
+    # what a shot of his takes hold of, by TP's rule (d_a_alink_hook.inc:249-271): the nearest hit, none on a shielded part
+    # (it bounces back) or a part TP's Clawshot goes through: ww_hookactor.inc
+    (r"mSightCps\.SetAtHitCallback\(NULL\);", "mSightCps.SetAtHitCallback(zm_hookshot_shot_hit); // [zeldamix] TP's hit rule (ww_hookactor.inc)", "hookshot shot callback"),
+    (r"if \(mSightCps\.ChkAtHit\(\)\) \{(\r?\n\s+)fopAc_ac_c\* hit_ac = mSightCps\.GetAtHitAc\(\);",
+     r"if (mSightCps.ChkAtHit() && zm_hookshot_hit(this)) { // [zeldamix] TP's hit rule\1fopAc_ac_c* hit_ac = zm_hookshot_hit_ac();", "hookshot shot hit"),
+    (r"current\.pos = \*mSightCps\.GetAtHitPosP\(\);(\r?\n\s+mCarryOffset = current\.pos - hit_ac->current\.pos;)", r"current.pos = zm_hookshot_hit_pos();\1", "hookshot shot hit pos"),
+    (r"(void zm_hook_actor_hit\(daHookshot_c\*, fopAc_ac_c\*\);)(?! bool zm_hookshot_hit)",
+     r"\1 bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*);", "hookshot shot hit decls"),
     # and with TP's Clawshot power: 0 (d_a_alink_hook.inc SetAtAtp(0)): it stuns; TP's enemies that die
     # to it do so by their own rule (Keese: health 1, minus 1 per clawshot hit). User: match TP.
     (r"(TP's Clawshot type \*/,\r?\n\s*/\* SrcObjAt  Atp     \*/ )0x01,",

@@ -42,7 +42,7 @@ static BOOL daHookshot_Draw(daHookshot_c* i_this) {
     return i_this->draw();
 }
 
-void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
+void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
 /* 800F1344-800F13E8       .text daHookshot_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daHookshot_rockLineCallback(fopAc_ac_c* hookshot_actor, dCcD_GObjInf* objInf, fopAc_ac_c* collided_actor, dCcD_GObjInf*) {
     daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link
@@ -98,7 +98,7 @@ BOOL daHookshot_c::procWait() {
         mMoveVec.z = cM_scos(angleY) * cM_scos(angleX);
         mSightCps.ResetAtHit();
         mSightCps.OffAtNoTgHitInfSet();
-        mSightCps.SetAtHitCallback(NULL);
+        mSightCps.SetAtHitCallback(zm_hookshot_shot_hit); // [zeldamix] TP's hit rule (ww_hookactor.inc)
         
         cXyz r1_3C = current.pos - mMoveVec * 60.0f;
         mLinChk.Set(&r1_3C, &current.pos, this);
@@ -154,8 +154,8 @@ BOOL daHookshot_c::procShot() {
         return TRUE;
     }
     
-    if (mSightCps.ChkAtHit()) {
-        fopAc_ac_c* hit_ac = mSightCps.GetAtHitAc();
+    if (mSightCps.ChkAtHit() && zm_hookshot_hit(this)) { // [zeldamix] TP's hit rule
+        fopAc_ac_c* hit_ac = zm_hookshot_hit_ac();
         if (hit_ac) {
             mCarryActorID = fopAcM_GetID(hit_ac);
             if (fopAcM_CheckStatus(hit_ac, fopAcStts_UNK80000_e)) {
@@ -166,7 +166,7 @@ BOOL daHookshot_c::procShot() {
                 dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
 #endif
             } else if (fopAcM_CheckStatus(hit_ac, fopAcStts_UNK200000_e)) {
-                current.pos = *mSightCps.GetAtHitPosP();
+                current.pos = zm_hookshot_hit_pos();
                 mCarryOffset = current.pos - hit_ac->current.pos;
                 m2A4 = hit_ac->shape_angle.y;
                 zm_hook_actor_hit(this, hit_ac); // [zeldamix] TP: the actor is hook-carried, its hook point kept in its frame
