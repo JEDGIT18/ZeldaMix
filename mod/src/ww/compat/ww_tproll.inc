@@ -29,6 +29,7 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
 
 namespace {
 int s_zmRollKeep = -1;  // TP Link's proc before WW's roll (-1: TP Link's proc not set by us)
+fpc_ProcID s_zmRollOwner = fpcM_ERROR_PROCESS_ID_e;  // and whose it was (a new scene's daAlink keeps its own proc)
 }
 
 // After his execute (ww_body.inc): TP Link's proc says "front roll" while he rolls, and goes back to what it was after
@@ -38,6 +39,7 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
     const bool rolling = b->mCurProc == daPy_lk_c::daPyProc_FRONT_ROLL_e;
     if (rolling && a->mProcID != ::daAlink_c::PROC_FRONT_ROLL) {
         s_zmRollKeep = a->mProcID;
+        s_zmRollOwner = fopAcM_GetID(a);
         a->mProcID = ::daAlink_c::PROC_FRONT_ROLL;
     } else if (!rolling) {
         zm_tp_roll_restore(a);
@@ -45,11 +47,18 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
 }
 
 // TP's own code is about to run TP Link (hooks.cpp: any hand-off, also one asked for in WW's frame after
-// zm_tp_roll_frame - quicksand, lava, exits) or a new body starts (ww_body.inc, new daAlink): his proc goes back to
-// what it was, so TP's procs never see a PROC_FRONT_ROLL that its procFrontRoll did not set (setCollision,
-// checkFallOrAutoJump, procFrontRollInit under DEMO_FRONT_ROLL read it: d_a_alink.cpp:6447, 10974, 16156)
+// zm_tp_roll_frame - quicksand, lava, exits): his proc goes back to what it was, so TP's procs never see a
+// PROC_FRONT_ROLL that its procFrontRoll did not set (setCollision, checkFallOrAutoJump, procFrontRollInit under
+// DEMO_FRONT_ROLL read it: d_a_alink.cpp:6447, 10974, 16156). A proc TP set itself meanwhile stays. Also when a new
+// daAlink (scene change mid-roll) gets its body (ww_body.inc): the old scene's proc is only forgotten.
 void zm_tp_roll_restore(::daAlink_c* a) {
     if (s_zmRollKeep < 0) return;
-    if (a != NULL && a->mProcID == ::daAlink_c::PROC_FRONT_ROLL) a->mProcID = s_zmRollKeep;
+    if (a != NULL && fopAcM_GetID(a) == s_zmRollOwner && a->mProcID == ::daAlink_c::PROC_FRONT_ROLL) {
+        a->mProcID = s_zmRollKeep;
+        ::zm::dev("tp roll: TP Link's proc back to {:#x}", s_zmRollKeep);
+    } else {
+        ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})", s_zmRollKeep, a != NULL ? int(a->mProcID) : -1,
+                  a != NULL && fopAcM_GetID(a) == s_zmRollOwner ? "same daAlink" : "new daAlink");
+    }
     s_zmRollKeep = -1;
 }
