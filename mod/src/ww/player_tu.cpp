@@ -54,6 +54,7 @@ namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  //
 #include "d/d_camera.h"  // the miniboss lab steering (ww_mini_lab.inc)
 #include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
 #include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
+#include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
 #include "ww/zm_charm.hpp"  // the bosses' own fight counters (ww_mini_lab.inc)
 #include <sys/stat.h>
 

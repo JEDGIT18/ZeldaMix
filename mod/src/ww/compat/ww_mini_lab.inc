@@ -9,6 +9,8 @@
 //                             Ook stands on (e_mk hasira), dttongue = the Deku Toad's tongue; `roll` < 0: attack - within `near` he faces it and B is
 //                             pressed every 12 frames (roll -N: every N frames), never over (until the line changes)
 //   STEER=away@prof,n,dist    keep `dist` away from that actor (walks off while closer, sideways round walls)
+//   STEER=behind@prof,n,dist,near,every   round to its back (`dist` behind it; by its side while he is in front) and slash
+//                             its attention point from there (as the attack above)
 //   HP=@prof,n,value          set that actor's health (lab: skip a phase's health)
 //   ROLLEVERY=N               while STEER walks him (and he is not near yet): A every N frames (rolls all the way)
 //   DTDODGE                   the Deku Toad's jumps: stand while it is up, run off when it picks its spot (below)
@@ -104,6 +106,21 @@ void progress_trace() {
         return nullptr;
     }, nullptr);
 }
+
+// the Darknut's action pair (its answers to Link's moves, d_a_b_tn.cpp:3180-3300), on change
+void tn_trace(const cXyz& me) {
+    static int s_last = -1;
+    ::fopAc_ac_c* a = find_actor(::fpcNm_B_TN_e, -1, me);
+    if (a == nullptr) return;
+    daB_TN_c* b = static_cast<daB_TN_c*>(a);
+    const int key = b->mActionMode1 << 8 | b->mActionMode2;
+    if (key == s_last) return;
+    s_last = key;
+    ::daAlink_c* al = ::daAlink_getAlinkActorClass();
+    ::zm::dev("tn: act {} sub {} (Link at {:.0f}, his proc {:#x}, cut type {}, cut count {}, roll {}, jump {}, charge {}, guard {})", b->mActionMode1,
+              b->mActionMode2, (a->current.pos - me).abs(), int(al->mProcID), int(al->getCutType()), int(al->getCutCount()),
+              int(al->checkFrontRoll()), int(al->checkCutJumpMode()), int(al->checkCutCharge()), int(al->checkPlayerGuard()));
+}
 }  // namespace minilab
 
 void ww_mini_lab(::daAlink_c* alink) {
@@ -111,6 +128,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     static const char* s_path = std::getenv("ZM_DEV_MINIFILE");
     if (s_path == nullptr || alink == nullptr) return;
     progress_trace();
+    tn_trace(alink->current.pos);
     static int s_poll = 0;
     static long long s_mtime = -1;
     if ((s_poll++ % 3) == 0) {  // (every 3 frames: the driver scripts react through it)
@@ -266,6 +284,20 @@ void ww_mini_lab(::daAlink_c* alink) {
                 if (ad < keep && ad > 1.0f) {
                     t.set(me->current.pos.x + ax / ad * 400.0f, me->current.pos.y, me->current.pos.z + az / ad * 400.0f), ok = true;
                     nearD = 0.0f, roll = 0.0f;
+                }
+            }
+        } else if (std::strncmp(g_cmd.steer, "behind@", 7) == 0) {
+            f32 back = 150.0f, every = 5.0f;
+            std::sscanf(g_cmd.steer + 7, "%x,%d,%f,%f,%f", &prof, &n, &back, &nearD, &every);
+            if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+                const s16 ya = a->shape_angle.y;
+                const s16 at = s16(cM_atan2s(me->current.pos.x - a->current.pos.x, me->current.pos.z - a->current.pos.z) - ya);
+                if (std::abs(int(at)) > 0x5800) {  // (behind it: at it)
+                    t = a->eyePos, ok = true, roll = -every;
+                } else {  // round it, on his side, `back` + 130 out
+                    const s16 to = s16(ya + (at >= 0 ? 1 : -1) * std::min(std::abs(int(at)) + 0x2800, 0x7fff));
+                    t.set(a->current.pos.x + cM_ssin(to) * (back + 130.0f), a->current.pos.y, a->current.pos.z + cM_scos(to) * (back + 130.0f));
+                    ok = true, nearD = 0.0f, roll = 0.0f;
                 }
             }
         } else if (g_cmd.steer[0] == '@') {
