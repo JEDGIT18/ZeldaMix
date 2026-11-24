@@ -122,11 +122,24 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         }
         return false;  // (his wait / walk by TP's speed)
     }
+    if (tpProc == ::daAlink_c::PROC_LOOK_UP) {
+        // mode 47 (TP: ANM_GET_A_WAIT2, his face up to the heart or the mirror shard; d_a_b_dre.cpp:577, 629 Argorok's
+        // death, d_a_b_yo.cpp:2594, d_a_b_tn.cpp:1767, d_a_b_ds.cpp:1334): WW's LOOKUP, held (D107). TP does not put
+        // the sword away here (the boss clear's own mode 12 does)
+        b->m34C2 = 0;
+        if (fresh) {
+            b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);  // (dProcLookUp_init)
+            puppetAnm = daPy_lk_c::ANM_LOOKUP;
+            ::zm::dev("boss demo: TP look up (demo {} prm0 {}) -> WW lookup", int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
+        }
+        return true;
+    }
     if (tpProc == ::daAlink_c::PROC_LOOK_UP_TO_GET_ITEM) {
         b->m34C2 = 0;
         if (fresh) {
             zm_csb_put_away(b);
-            b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);  // (dProcLookUp_init)
+            if (puppetAnm != daPy_lk_c::ANM_LOOKUP)  // (the boss clear's one frame of PROC_LOOK_UP started it)
+                b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);  // (dProcLookUp_init)
             puppetAnm = daPy_lk_c::ANM_LOOKUP;
             ::zm::dev("boss demo: TP look up to the heart -> WW lookup");
         }

@@ -130,6 +130,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
     s_shStatus = true;
     if (!home) {
         if (!lock) dComIfGp_setPlayerStatus0(0, daPyStts0_UNK40000_e);
+        else if (zm_hookshot_chasing()) setBodyAngleXReadyAnime();  // (as on land: his body follows the shot's turn, TP checkChaseHookshot)
         if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) hs->setReturn();  // (WW: the button again)
         return TRUE;
     }
