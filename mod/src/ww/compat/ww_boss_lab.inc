@@ -31,6 +31,8 @@
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
 //   BALL                    the Ball and Chain kept out (its button pressed when put away)
+//   HITS                    trace each new hit of his blade / spin colliders (target, type, power, its health)
+//   SWORD=hex               TP's equipped sword set (28 Ordon, 29 Master, 3f Wooden, 49 Light: dItemNo)
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
 //   LIST=prof               trace every actor of that profile (id, pos, eye, health) once per change
 //   (TP Link's lab, ZM_DEV_TPLINK: POS, SPAWN, MOVEACT, HP, TRACE and the boss counters work for him too)
@@ -62,6 +64,7 @@ struct Cmd {
     bool dsHit = false;
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
+    bool hits = false;  // HITS
     char spawn[64] = {}, life[16] = {}, moveAct[64] = {};
     bool obHang = false;
     int fightProf = 0, fightPeriod = 10;  // FIGHT
@@ -226,6 +229,14 @@ void read_file(const char* path) {
             c.dsSpine = std::atoi(line + 8);
         } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
             c.morphP2 = true;
+        } else if (std::strncmp(line, "HITS", 4) == 0) {
+            c.hits = true;
+        } else if (std::strncmp(line, "SWORD=", 6) == 0) {  // SWORD=hex: TP's equipped sword (dItemNo), as its menu sets it
+            const int it = int(std::strtol(line + 6, nullptr, 16));
+            if (::dComIfGs_getSelectEquipSword() != it) {
+                ::dComIfGs_setSelectEquipSword(u8(it));
+                ::zm::dev("bosslab: TP sword {:#x} equipped", it);
+            }
         } else if (std::strncmp(line, "FMCHAIN", 7) == 0) {
             c.fmChain = true;
         } else if (std::strncmp(line, "TRACE=", 6) == 0) {
@@ -721,6 +732,19 @@ void ww_lab_boss(::daAlink_c* alink) {
             s_yoLastDone = g_cmd.yoLast;
             static_cast<::daB_YO_c*>(a)->mLastPhaseDamage = u8(g_cmd.yoLast);
             ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yoLast);
+        }
+    }
+    if (g_cmd.hits) {
+        static bool s_was[4] = {};
+        dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2], &b->mAtCyl};
+        for (int i = 0; i < 4; i++) {
+            const bool hit = objs[i]->ChkAtHit() && objs[i]->GetAtHitAc() != nullptr;
+            if (hit && !s_was[i]) {
+                ::fopAc_ac_c* t = objs[i]->GetAtHitAc();
+                ::zm::dev("bosslab: hit {} (proc {:#x}) with collider {} type {:#x} atp {} spl {} mtrl {} se {} cut {} -> health {}", ::fopAcM_getProcNameString(t) ? ::fopAcM_getProcNameString(t) : "?",
+                          int(fopAcM_GetName(t)), i, u32(objs[i]->GetAtType()), int(objs[i]->GetAtAtp()), int(objs[i]->GetAtSpl()), int(objs[i]->GetAtMtrl()), int(objs[i]->GetAtSe()), int(b->mCurProc), int(t->health));
+            }
+            s_was[i] = hit;
         }
     }
     // Argorok's action / mode as they change, his wind's and tail's state (b_dr.cpp)
