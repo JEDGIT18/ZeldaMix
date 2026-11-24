@@ -94,6 +94,45 @@ fopAc_ac_c* zm_hookshot_hit_ac() {
 }
 const cXyz& zm_hookshot_hit_pos() { return s_hsHit.pos; }
 
+// A shot under a lock turns after its target in flight (TP checkChaseHookshot, d_a_alink_hook.inc:363-382, 1080-1087): only in
+// Morpheel's arena, or on a City falling block (Obj_FallObj), Argorok or a Peahat; only the target locked when it left, as long
+// as it stays locked (let go or changed once: none any more for this shot); only while it isn't behind the tip. Straight at
+// its eye each frame. WW's hookshot never turns.
+namespace {
+fpc_ProcID s_hsChase = fpcM_ERROR_PROCESS_ID_e;  // TP field_0x2804
+bool s_hsChaseSet = false;                       // asked since the shot left
+}  // namespace
+
+void zm_hookshot_chase_start() {
+    s_hsChase = fpcM_ERROR_PROCESS_ID_e;
+    s_hsChaseSet = false;
+}
+
+bool zm_hookshot_chasing() {
+    fopAc_ac_c* t = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn;
+    const fpc_ProcID id = t != nullptr ? fopAcM_GetID(t) : fpcM_ERROR_PROCESS_ID_e;
+    if (!s_hsChaseSet) {
+        s_hsChaseSet = true;
+        s_hsChase = id;
+    } else if (id != s_hsChase) {
+        s_hsChase = fpcM_ERROR_PROCESS_ID_e;
+    }
+    if (t == nullptr || s_hsChase != id) return false;
+    const s16 n = fopAcM_GetName(t);
+    return ::daAlink_c::checkStageName("D_MN01A") || n == ::fpcNm_Obj_FallObj_e || n == ::fpcNm_B_DR_e || n == ::fpcNm_E_PH_e;
+}
+
+// (WW procShot, before it moves; mMoveVec is 7 a unit)
+void zm_hookshot_chase(daHookshot_c* hs) {
+    if (!zm_hookshot_chasing()) return;
+    cXyz d = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn->eyePos - hs->current.pos;
+    if (d.inprod(hs->mMoveVec) < 0.0f || !d.normalizeRS()) return;
+    d *= 7.0f;
+    const f32 turn = (d - hs->mMoveVec).abs() / 7.0f;
+    if (turn > 0.02f) ::zm::dev("hookshot: turns after {} by {:.3f}", zm_hook_actor_name(daPy_getPlayerLinkActorClass()->mpAttnActorLockOn), turn);
+    hs->mMoveVec = d;
+}
+
 // His hookshot's tip hit a hang-kind actor (WW procShot, status 0x200000): TP's hit (hook:1053-1069)
 void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
     // (Lakebed's jump-grab hang switches, Obj_SwHang types 0-2, take his hookshot only for WW Link's own grab of them -
@@ -323,9 +362,11 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
     // the ground at his feet. Looked for from just under his HANDS, not from his waist: in the rope pose his
     // waist is only ~12 over his feet, and letting the chain out moves him 13 a frame (19.5 in the Iron Boots),
     // so one frame could carry the waist under the floor - after that the floor was never found and he went on
-    // down through it (critic r2). TP looks from his root joint, far over his feet, for the same reason.
+    // down through it (critic r2). TP looks from his root joint, far over his feet, for the same reason. And from no lower
+    // than where his hands were last frame: Argorok's fall carries him 50 a frame (field_0x728), all of him through the floor
+    // in one (second pull: he hung 900 under the arena through Argorok's demo).
     ::dBgS_LinkGndChk gc;
-    cXyz probe(waist.x, std::max(waist.y, b->current.pos.y + handY - 20.0f), waist.z);
+    cXyz probe(waist.x, std::max(waist.y, std::max(b->current.pos.y, lastPos.y) + handY - 20.0f), waist.z);
     gc.SetPos(&probe);
     const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
     if (groundY > -1e9f && groundY > b->current.pos.y + footY) {

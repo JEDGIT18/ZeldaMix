@@ -61,6 +61,9 @@ RULES = [
     (r"(BOOL daPy_lk_c::changeSwimUpProc\(\) \{\r?\n)(?!    if \(const int zr)",
      r"\1    if (const int zr = zm_zora_swim_up(this); zr >= 0) return zr; // [zeldamix] TP's Zora Armor swim\n",
      "zora swim under water"),
+    # ... falling into the water TP's entry speed (a fast fall otherwise sank him to the bottom: he hovers deep down) ...
+    (r"(            else if \(speed\.y > 0\.0f\) \{\r?\n                speed\.y = 0\.0f;\r?\n            \}\r?\n)(?!            zm_zora_water_entry)(\r?\n            f32 oldSpeedY)",
+     r"\1            zm_zora_water_entry(this); // [zeldamix] TP's Zora Armor: TP's entry speed\n\2", "zora water entry"),
     # ... and at the surface A = Dive
     (r"(current\.pos\.y = mWaterY;\r?\n(?:        setSwimTail\(\);\r?\n)?    \}\r?\n\r?\n)(?!    if \(checkNoResetFlg0\(daPyFlg0_UNK100\)\) zm_zora_dive)(    if \(checkNextModeSwim\(\)\) \{)",
      r"\1    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive\n\2",
@@ -307,6 +310,14 @@ RULES = [
     (r"current\.pos = \*mSightCps\.GetAtHitPosP\(\);(\r?\n\s+mCarryOffset = current\.pos - hit_ac->current\.pos;)", r"current.pos = zm_hookshot_hit_pos();\1", "hookshot shot hit pos"),
     (r"(void zm_hook_actor_hit\(daHookshot_c\*, fopAc_ac_c\*\);)(?! bool zm_hookshot_hit)",
      r"\1 bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*);", "hookshot shot hit decls"),
+    # TP's Clawshot turns after a locked target in flight (checkChaseHookshot, d_a_alink_hook.inc:363, 1080-1087): ww_hookactor.inc
+    (r"(?<!zm_hookshot_chase_start\(\); )mSightCps\.SetAtHitCallback\(zm_hookshot_shot_hit\);", "zm_hookshot_chase_start(); mSightCps.SetAtHitCallback(zm_hookshot_shot_hit);", "hookshot chase start"),
+    (r"(?<!zm_hookshot_chase\(this\); )cXyz sp8C = current\.pos \+ \(mMoveVec \* zm_hookshot_shot_units\(\)\);",
+     "zm_hookshot_chase(this); cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units());", "hookshot chase"),
+    (r"(void zm_hook_actor_arrive\(daHookshot_c\*\);)(?! void zm_hookshot_chase)", r"\1 void zm_hookshot_chase_start(); void zm_hookshot_chase(daHookshot_c*);", "hookshot chase decls"),
+    # (procHookshotMove, hook:1526: his body's pitch follows the target meanwhile)
+    (r"(        if \(hookshot->checkWait\(\)\) \{\r?\n            setBlendAtnMoveAnime\(fVar1\);\r?\n            setBodyAngleXReadyAnime\(\);\r?\n        \})(\r?\n    \}\r?\n    return true;)",
+     r"\1 else if (zm_hookshot_chasing()) { setBodyAngleXReadyAnime(); } // [zeldamix] TP: the Clawshot turns after its target\2", "hookshot chase body"),
     # and with TP's Clawshot power: 0 (d_a_alink_hook.inc SetAtAtp(0)): it stuns; TP's enemies that die
     # to it do so by their own rule (Keese: health 1, minus 1 per clawshot hit). User: match TP.
     (r"(TP's Clawshot type \*/,\r?\n\s*/\* SrcObjAt  Atp     \*/ )0x01,",

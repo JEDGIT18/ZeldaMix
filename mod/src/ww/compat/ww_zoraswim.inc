@@ -65,6 +65,18 @@ BOOL zm_zora_dive(daPy_lk_c* b) {
 bool zm_swimhook_on(daPy_lk_c* b);     // ww_swimhook.inc: aiming the Clawshot while swimming
 void zm_swimhook_frame(daPy_lk_c* b);
 
+// Into the water from the air (WW changeSwimProc): TP's entry speed (checkSwimAction, d_a_alink_swim.inc:422-431): 0.75 of
+// the fall, no faster than getSwimMaxFallSpeed (mStandingMaxFallSpeed, not Zora-swimming). WW's own is up to 50 a frame, which
+// WW's strong buoyancy brings back up; TP's posMove under the Zora Armor takes 1 a frame off it and hovers from
+// mNormalBuoyancyWaterDepth down: he sank ~1200 deep and stayed there where TP Link comes straight up.
+void zm_zora_water_entry(daPy_lk_c* b) {
+    ::daAlink_c* a;
+    if (!zm_zora_free(b, &a)) return;
+    const f32 was = b->speed.y;
+    b->speed.y = std::min(0.0f, std::max(0.75f * b->mOldSpeed.y, zm_tp_swim(a)->mStandingMaxFallSpeed));
+    ::zm::dev("zora: into the water from the air, speed {:.1f} (WW {:.1f}, fall {:.1f})", b->speed.y, was, b->mOldSpeed.y);
+}
+
 // Under the surface, from WW's changeSwimUpProc: -1 = not the Zora Armor (WW's own), else its result
 int zm_zora_swim_up(daPy_lk_c* b) {
     ::daAlink_c* a;
