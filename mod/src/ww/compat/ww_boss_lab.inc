@@ -18,6 +18,8 @@
 //   DSHEADHP=n              Stallord's head (phase 2) health set once - lab, skip earlier sword rounds
 //   FIGHT=prof,dist[,period[,actmask[,item]]]  walk him to that actor (stick) and, within dist, B every `period` frames - only
 //                           while its action is in the hex mask (Zant / Beast Ganon; 0 = always); item 1: X there instead
+//   SPAWN=prof,param,dx,dy,dz   a TP actor of that profile (hex) made at his position + the offset, in his facing (once per line)
+//   LIFE=n                  his life in quarter hearts, set once per line (0: his death)
 //   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
@@ -52,6 +54,7 @@ struct Cmd {
     bool dsHit = false;
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
+    char spawn[64] = {}, life[16] = {};
     int fightProf = 0, fightPeriod = 10;  // FIGHT
     f32 fightDist = 0.0f;
     u32 fightMask = 0, fightItem = 0;
@@ -178,6 +181,10 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "SPAWN=", 6) == 0) {
+            std::snprintf(c.spawn, sizeof(c.spawn), "%s", line + 6);
+        } else if (std::strncmp(line, "LIFE=", 5) == 0) {
+            std::snprintf(c.life, sizeof(c.life), "%s", line + 5);
         } else if (std::strncmp(line, "FIGHT=", 6) == 0) {
             std::sscanf(line + 6, "%x,%f,%d,%x,%x", &c.fightProf, &c.fightDist, &c.fightPeriod, &c.fightMask, &c.fightItem);
         } else if (std::strncmp(line, "HZCUT=", 6) == 0) {
@@ -655,6 +662,24 @@ void ww_lab_boss(::daAlink_c* alink) {
                               int(alink->mDemo.getDemoMode()));
             }
         }
+    }
+    static char s_spawnLast[64] = {}, s_lifeLast[16] = {};
+    if (g_cmd.spawn[0] != 0 && std::strcmp(g_cmd.spawn, s_spawnLast) != 0) {
+        std::snprintf(s_spawnLast, sizeof(s_spawnLast), "%s", g_cmd.spawn);
+        unsigned prof = 0, prm = 0;
+        cXyz o;
+        if (std::sscanf(g_cmd.spawn, "%x,%x,%f,%f,%f", &prof, &prm, &o.x, &o.y, &o.z) >= 5) {
+            cXyz p(b->current.pos.x + o.x * cM_scos(b->shape_angle.y) + o.z * cM_ssin(b->shape_angle.y), b->current.pos.y + o.y,
+                   b->current.pos.z - o.x * cM_ssin(b->shape_angle.y) + o.z * cM_scos(b->shape_angle.y));
+            csXyz ang(0, s16(b->shape_angle.y + 0x8000), 0);
+            const auto id = ::fopAcM_create(s16(prof), prm, &p, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+            ::zm::dev("bosslab: spawned {:#x} param {:#x} id {} at ({:.0f}, {:.0f}, {:.0f})", prof, prm, int(id), p.x, p.y, p.z);
+        }
+    }
+    if (g_cmd.life[0] != 0 && std::strcmp(g_cmd.life, s_lifeLast) != 0) {
+        std::snprintf(s_lifeLast, sizeof(s_lifeLast), "%s", g_cmd.life);
+        ::dComIfGs_setLife(u16(std::atoi(g_cmd.life)));
+        ::zm::dev("bosslab: life set to {}", std::atoi(g_cmd.life));
     }
     // FIGHT: what a player does to an enemy on the ground - up to it with the stick, then the sword (his own cuts, its own hits)
     if (g_cmd.fightProf != 0) {
