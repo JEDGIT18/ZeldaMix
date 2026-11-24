@@ -13,6 +13,7 @@
 // procFrontRoll then crashes as WW does (LOOK: his ROLLFMIS bonk; TP Link's pillar bonk is its own recoil anim).
 
 void zm_tp_roll_restore(::daAlink_c* a);
+bool zm_empty_bottle_swing(const daPy_lk_c* b);  // ww_bottle.inc
 
 // Before his execute (ww_body.inc): a TP actor's crash request from last frame -> WW's
 void zm_tp_roll_pre(daPy_lk_c* b) {
@@ -32,6 +33,7 @@ int s_zmRollKeep = -1;  // TP Link's proc before WW's roll / jump cut / charge w
 int s_zmRollSet = -1;   // and the one set
 s16 s_zmRollKeep3198 = 0;
 bool s_zmGuard = false;  // he guarded at the end of his frame (tp_guard.cpp)
+bool s_zmBottleSwing = false;  // he swings the empty bottle (tp_guard.cpp)
 fpc_ProcID s_zmRollOwner = fpcM_ERROR_PROCESS_ID_e;  // and whose it was (a new scene's daAlink keeps its own proc)
 
 // The TP proc TP's actors test for in this WW proc (daAlink_c: checkFrontRoll, checkCutJumpMode, checkCutCharge)
@@ -66,6 +68,7 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
         zm_tp_roll_restore(a);
     }
     s_zmGuard = b->checkPlayerGuard();
+    s_zmBottleSwing = zm_empty_bottle_swing(b);
     // What TP's actors ask of TP Link and TP's own code only sets in his execute:
     // his sword can hit (getCutAtFlg: King Bulblin's guard d_a_e_rdb.cpp:986, Ganondorf, Lizalfos, Dynalfos...)
     if (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_CUT_AT_FLG)) {
@@ -99,3 +102,5 @@ void zm_tp_roll_restore(::daAlink_c* a) {
 
 // TP actors' guard question (tp_guard.cpp)
 bool zm_tp_player_guard() { return s_zmGuard; }
+// and whether he swings the empty bottle
+bool zm_tp_bottle_swing() { return s_zmBottleSwing; }

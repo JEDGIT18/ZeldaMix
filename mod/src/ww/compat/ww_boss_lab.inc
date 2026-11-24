@@ -26,11 +26,13 @@
 //   SPAWN=prof,param,dx,dy,dz   a TP actor of that profile (hex) made at his position + the offset, in his facing (once per line)
 //   MOVEACT=prof,n,ax,ay,az,period  that actor swings +-a round where it was first seen, a sine of `period` frames (a moving target)
 //   LIFE=n                  his life in quarter hearts, set once per line (0: his death)
+//   HZITEM                  (with HZCUT) X instead of B (an empty bottle there)
 //   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
 //   BALL                    the Ball and Chain kept out (its button pressed when put away)
+//   BOWFIRE=range           (with AIM=@216) the bow's button held, let go once Beast Ganon charges (act 2 mode 3) within range: the moment a player lets go
 //   HITS                    trace each new hit of his blade / spin colliders (target, type, power, its health)
 //   SWORD=hex               TP's equipped sword set (28 Ordon, 29 Master, 3f Wooden, 49 Light: dItemNo)
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
@@ -65,6 +67,8 @@ struct Cmd {
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
     bool hits = false;  // HITS
+    bool hzItem = false;  // HZITEM
+    f32 bowFire = 0.0f;  // BOWFIRE=range
     char spawn[64] = {}, life[16] = {}, moveAct[64] = {};
     bool obHang = false;
     int fightProf = 0, fightPeriod = 10;  // FIGHT
@@ -217,6 +221,8 @@ void read_file(const char* path) {
             std::sscanf(line + 6, "%x,%f,%d,%x,%x", &c.fightProf, &c.fightDist, &c.fightPeriod, &c.fightMask, &c.fightItem);
         } else if (std::strncmp(line, "FIGHTMODE=", 10) == 0) {
             c.fightMode = std::atoi(line + 10);
+        } else if (std::strncmp(line, "HZITEM", 6) == 0) {
+            c.hzItem = true;
         } else if (std::strncmp(line, "HZCUT=", 6) == 0) {
             c.hzCut = std::atoi(line + 6);
         } else if (std::strncmp(line, "DSJUMP=", 7) == 0) {
@@ -229,6 +235,8 @@ void read_file(const char* path) {
             c.dsSpine = std::atoi(line + 8);
         } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
             c.morphP2 = true;
+        } else if (std::strncmp(line, "BOWFIRE=", 8) == 0) {
+            c.bowFire = f32(std::atof(line + 8));
         } else if (std::strncmp(line, "HITS", 4) == 0) {
             c.hits = true;
         } else if (std::strncmp(line, "SWORD=", 6) == 0) {  // SWORD=hex: TP's equipped sword (dItemNo), as its menu sets it
@@ -488,7 +496,8 @@ void boss_lab_fight(const cXyz& from, int proc) {
         }
         if (a != nullptr && fopAcM_GetName(a) == ::fpcNm_B_MGN_e) act = static_cast<::daB_MGN_c*>(a)->mActionMode;
         if (a != nullptr && cam != nullptr && (g_cmd.fightMask == 0 || (act >= 0 && act < 32 && (g_cmd.fightMask >> act & 1) != 0))) {
-            const f32 dx = a->current.pos.x - from.x, dz = a->current.pos.z - from.z, d = std::sqrt(dx * dx + dz * dz);
+            const cXyz& tp = fopAcM_GetName(a) == ::fpcNm_B_MGN_e ? static_cast<::daB_MGN_c*>(a)->field_0x20f4[0].GetC() : a->current.pos;  // (Beast Ganon: his belly)
+            const f32 dx = tp.x - from.x, dz = tp.z - from.z, d = std::sqrt(dx * dx + dz * dz);
             static int s_fw = 0;
             bool runUp = true;
             if (s_fw > 0) s_fw--;
@@ -667,8 +676,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         if (g_cmd.hzCut > 0 && z->field_0x6e4 == 2 && s_hzWait == 0) {
             const cXyz d = cXyz(z->mBallPos) - (b->current.pos + cXyz(0.0f, 110.0f, 0.0f));
             if (d.abs() < f32(g_cmd.hzCut)) {
-                ::zm::g_labPress |= PAD_BUTTON_B;
-                s_hzWait = 12;
+                ::zm::g_labPress |= g_cmd.hzItem ? PAD_BUTTON_X : PAD_BUTTON_B;
+                s_hzWait = g_cmd.hzItem ? 40 : 12;
                 ::zm::dev("bosslab: cut (B) at her ball {:.0f} away", d.abs());
             }
         }
@@ -734,7 +743,7 @@ void ww_lab_boss(::daAlink_c* alink) {
             ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yoLast);
         }
     }
-    if (g_cmd.hits) {
+    if (static const bool s_tpLab = std::getenv("ZM_DEV_TPLINK") != nullptr; g_cmd.hits && !s_tpLab) {
         if (::fopAc_ac_c* ga = find_actor(::fpcNm_B_GND_e, -1, b->current.pos)) {  // Ganondorf's sword guard (mDefSph, d_a_b_gnd.cpp:4304)
             ::b_gnd_class* g = static_cast<::b_gnd_class*>(ga);
             static bool s_def = false;
@@ -993,6 +1002,25 @@ void ww_lab_boss(::daAlink_c* alink) {
                 s_hold++;
                 ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_HOOKSHOT_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
             }
+        }
+    }
+    if (g_cmd.bowFire > 0.0f) {
+        ::fopAc_ac_c* a = find_actor(::fpcNm_B_MGN_e, -1, b->current.pos);
+        static int s_bowHold = 0, s_bowRest = 0;
+        if (s_bowRest > 0) s_bowRest--;
+        if (a != nullptr && s_bowRest == 0) {
+            const ::daB_MGN_c* m = static_cast<const ::daB_MGN_c*>(a);
+            const f32 d = (a->current.pos - b->current.pos).abs();
+            if (b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e && ++s_bowHold > 24 && m->mActionMode == 2 && m->mMoveMode == 3 && d < g_cmd.bowFire) {
+                ::zm::dev("bosslab: bow let go - Beast Ganon {:.0f} away, jewel ({:.0f}, {:.0f}, {:.0f})", d, a->eyePos.x, a->eyePos.y, a->eyePos.z);
+                s_bowHold = 0;
+                s_bowRest = 45;
+            } else {
+                if (b->mCurProc != daPy_lk_c::daPyProc_BOW_SUBJECT_e) s_bowHold = 0;
+                ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_BOW_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
+            }
+        } else if (a == nullptr) {
+            s_bowHold = 0;
         }
     }
     // the aim

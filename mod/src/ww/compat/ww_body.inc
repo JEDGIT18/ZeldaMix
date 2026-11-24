@@ -726,6 +726,11 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
                                                           ::AT_TYPE_NORMAL_SWORD)) &&
                                        tg->GetTgSpl() == ::dCcG_Tg_Spl_UNK_1))) {
                     mark = ww::dCcG_AtHitMark_None_e;
+                } else if (tg != nullptr && (o->ChkAtShieldHit() || tg->GetTgHitMark() == 5 || tg->GetTgHitMark() == 8)) {
+                    // blocked: a shield, or a TG that answers with the clang (TP 500-526: its mark 5 / 8 = mark 2, e.g. Ganondorf's
+                    // sword guard) - WW's own mark for a blocked blow (tww dCcS::ProcAtTgHitmark's shield branch)
+                    mark = o->ChkAtShieldHit() && tg->GetTgHitMark() == 0 ? int(ww::dCcG_AtHitMark_None_e) : int(ww::dPa_name::ID_AK_JN_NG);
+                    if (mark != ww::dCcG_AtHitMark_None_e) ::dKy_SordFlush_set(*pos, 0);
                 }
             }
             if (mark == ww::dCcG_AtHitMark_Big_e) {

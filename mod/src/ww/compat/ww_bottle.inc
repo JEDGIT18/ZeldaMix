@@ -617,6 +617,12 @@ BOOL daPy_lk_c::procZmBottleGet() {
     return TRUE;
 }
 
+// TP's checkEmptyBottleSwing (daAlink_c: PROC_BOTTLE_SWING with the empty bottle in his hand), asked by TP's actors: Puppet
+// Zelda's ball (d_a_e_hzelda.cpp:1036, sent back by it), Coro (d_a_npc_kkri.cpp:1020)
+bool zm_empty_bottle_swing(const daPy_lk_c* b) {
+    return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_SWING_e && !s_zmScoopLantern && !s_zmCaught;
+}
+
 // His own events (bottle use): his, not TP Link's to run (hooks.cpp handoff)
 bool zm_own_event(daPy_lk_c* b) {
     return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_OPEN_e ||
