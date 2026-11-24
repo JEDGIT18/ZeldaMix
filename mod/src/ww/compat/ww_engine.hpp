@@ -113,6 +113,7 @@ inline int zm_hookshot_return_units(bool carry) {
     return int((carry ? ::daAlinkHIO_hookshot_c0::m.mBossStickReturnSpeed : ::daAlinkHIO_hookshot_c0::m.mBossReturnSpeed) / 7.0f);
 }
 #define ZM_HOOKSHOT_RANGE zm_hookshot_range()
+bool zm_hookshot_chasing();  // ww_hookactor.inc: the shot turns after the locked target (TP checkChaseHookshot)
 constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 
 class daPy_lk_c;

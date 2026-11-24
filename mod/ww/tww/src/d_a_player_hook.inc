@@ -297,7 +297,7 @@ BOOL daPy_lk_c::procHookshotMove() {
         if (hookshot->checkWait()) {
             setBlendAtnMoveAnime(fVar1);
             setBodyAngleXReadyAnime();
-        }
+        } else if (zm_hookshot_chasing()) { setBodyAngleXReadyAnime(); } // [zeldamix] TP: the Clawshot turns after its target
     }
     return true;
 }

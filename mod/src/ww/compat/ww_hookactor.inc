@@ -94,6 +94,45 @@ fopAc_ac_c* zm_hookshot_hit_ac() {
 }
 const cXyz& zm_hookshot_hit_pos() { return s_hsHit.pos; }
 
+// A shot under a lock turns after its target in flight (TP checkChaseHookshot, d_a_alink_hook.inc:363-382, 1080-1087): only in
+// Morpheel's arena, or on a City falling block (Obj_FallObj), Argorok or a Peahat; only the target locked when it left, as long
+// as it stays locked (let go or changed once: none any more for this shot); only while it isn't behind the tip. Straight at
+// its eye each frame. WW's hookshot never turns.
+namespace {
+fpc_ProcID s_hsChase = fpcM_ERROR_PROCESS_ID_e;  // TP field_0x2804
+bool s_hsChaseSet = false;                       // asked since the shot left
+}  // namespace
+
+void zm_hookshot_chase_start() {
+    s_hsChase = fpcM_ERROR_PROCESS_ID_e;
+    s_hsChaseSet = false;
+}
+
+bool zm_hookshot_chasing() {
+    fopAc_ac_c* t = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn;
+    const fpc_ProcID id = t != nullptr ? fopAcM_GetID(t) : fpcM_ERROR_PROCESS_ID_e;
+    if (!s_hsChaseSet) {
+        s_hsChaseSet = true;
+        s_hsChase = id;
+    } else if (id != s_hsChase) {
+        s_hsChase = fpcM_ERROR_PROCESS_ID_e;
+    }
+    if (t == nullptr || s_hsChase != id) return false;
+    const s16 n = fopAcM_GetName(t);
+    return ::daAlink_c::checkStageName("D_MN01A") || n == ::fpcNm_Obj_FallObj_e || n == ::fpcNm_B_DR_e || n == ::fpcNm_E_PH_e;
+}
+
+// (WW procShot, before it moves; mMoveVec is 7 a unit)
+void zm_hookshot_chase(daHookshot_c* hs) {
+    if (!zm_hookshot_chasing()) return;
+    cXyz d = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn->eyePos - hs->current.pos;
+    if (d.inprod(hs->mMoveVec) < 0.0f || !d.normalizeRS()) return;
+    d *= 7.0f;
+    const f32 turn = (d - hs->mMoveVec).abs() / 7.0f;
+    if (turn > 0.02f) ::zm::dev("hookshot: turns after {} by {:.3f}", zm_hook_actor_name(daPy_getPlayerLinkActorClass()->mpAttnActorLockOn), turn);
+    hs->mMoveVec = d;
+}
+
 // His hookshot's tip hit a hang-kind actor (WW procShot, status 0x200000): TP's hit (hook:1053-1069)
 void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
     // (Lakebed's jump-grab hang switches, Obj_SwHang types 0-2, take his hookshot only for WW Link's own grab of them -

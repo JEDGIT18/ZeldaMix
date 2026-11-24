@@ -42,7 +42,7 @@ static BOOL daHookshot_Draw(daHookshot_c* i_this) {
     return i_this->draw();
 }
 
-void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
+void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); void zm_hookshot_chase_start(); void zm_hookshot_chase(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
 /* 800F1344-800F13E8       .text daHookshot_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daHookshot_rockLineCallback(fopAc_ac_c* hookshot_actor, dCcD_GObjInf* objInf, fopAc_ac_c* collided_actor, dCcD_GObjInf*) {
     daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link
@@ -98,7 +98,7 @@ BOOL daHookshot_c::procWait() {
         mMoveVec.z = cM_scos(angleY) * cM_scos(angleX);
         mSightCps.ResetAtHit();
         mSightCps.OffAtNoTgHitInfSet();
-        mSightCps.SetAtHitCallback(zm_hookshot_shot_hit); // [zeldamix] TP's hit rule (ww_hookactor.inc)
+        zm_hookshot_chase_start(); mSightCps.SetAtHitCallback(zm_hookshot_shot_hit); // [zeldamix] TP's hit rule (ww_hookactor.inc)
         
         cXyz r1_3C = current.pos - mMoveVec * 60.0f;
         mLinChk.Set(&r1_3C, &current.pos, this);
@@ -200,7 +200,7 @@ BOOL daHookshot_c::procShot() {
         fopAcM_SetParam(this, Mode_Return);
         mCurrProcFunc = &daHookshot_c::procReturn;
     } else {
-        cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units()); // [zeldamix] Argorok's arena: TP's speed
+        zm_hookshot_chase(this); cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units()); // [zeldamix] Argorok's arena: TP's speed
         mLinChk.Set(&current.pos, &sp8C, this);
         if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
             sp8C = mLinChk.GetCross();
