@@ -2561,6 +2561,7 @@ void ww_body_destroy() {
     }
     g_bodyFailed = false;
     g_footFxReady = false;  // its collision pointer was the old body's
+    ww::zm_cs_face_reset();
     g_owner = fpcM_ERROR_PROCESS_ID_e;
     ww_bridge_set(nullptr, nullptr);
 }
