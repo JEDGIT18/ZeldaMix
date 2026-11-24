@@ -406,6 +406,38 @@ fpc_ProcID s_foe = fpcM_ERROR_PROCESS_ID_e;
 // ZM_DEV_GNDSCAN=1 (Ganondorf's duel, b_gnd.cpp): every change of his action / mode / animation, and during ACTION_ATTACK
 // (11) each frame: the animation frame, whether his attack sphere is on, where it and his blade are from him (ahead, to his
 // left, up), his speed, his damage timer, Link's distance and angle off his front
+// ZM_DEV_GNDATK=2,15,...: in his wait (ACTION_WAIT mode 2, 30 frames in) he starts these attack modes in turn (TP's own
+// numbers: 0 A, 2 B, 4 D, 6 F, 8 G, 10 C, 15 E) instead of his own pick. ZM_DEV_GNDPOS=x,z: put back there whenever he waits
+// more than 60 away from it (the ring's edge).
+void gnd_lab(b_gnd_class* g) {
+    static const char* s_atk = std::getenv("ZM_DEV_GNDATK");
+    static const char* s_pos = std::getenv("ZM_DEV_GNDPOS");
+    if (g->mActionMode != 10 || g->mDemoCamMode != 0) return;
+    if (s_pos != nullptr) {
+        f32 x = 0.0f, z = 0.0f;
+        std::sscanf(s_pos, "%f,%f", &x, &z);
+        const f32 dx = g->current.pos.x - x, dz = g->current.pos.z - z;
+        if (dx * dx + dz * dz > 3600.0f) {
+            g->current.pos.x = g->old.pos.x = x;
+            g->current.pos.z = g->old.pos.z = z;
+            g->current.angle.y = g->shape_angle.y = g->mPlayerAngleY;
+            ::zm::dev("gnd lab: put at ({:.0f}, {:.0f})", x, z);
+        }
+    }
+    if (s_atk == nullptr) return;
+    static int s_wait = 0;
+    static const char* s_at = s_atk;
+    s_wait = g->mMoveMode == 2 || g->mMoveMode == 1 ? s_wait + 1 : 0;
+    if (s_wait < 30) return;
+    s_wait = 0;
+    if (*s_at == 0) s_at = s_atk;
+    g->mActionMode = 11;
+    g->mMoveMode = s16(std::atoi(s_at));
+    ::zm::dev("gnd lab: attack mode {} at dist {:.0f}", int(g->mMoveMode), g->mPlayerDistXZ);
+    while (*s_at != 0 && *s_at != ',') s_at++;
+    if (*s_at == ',') s_at++;
+}
+
 void gnd_scan(const fopAc_ac_c* link) {
     static const bool s_on = std::getenv("ZM_DEV_GNDSCAN") != nullptr;
     if (!s_on) return;
@@ -413,6 +445,16 @@ void gnd_scan(const fopAc_ac_c* link) {
     if (a == nullptr) return;
     b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
     if (g->mDrawHorse || g->mpModelMorf == nullptr) return;
+    gnd_lab(g);
+    {  // his life (quarter hearts) as it changes, where he is and what Ganondorf does
+        static int s_life = -1;
+        const int life = int(dComIfGs_getLife());
+        if (life != s_life) {
+            ::zm::dev("gndscan: Link's life {} -> {} at ({:.0f}, {:.0f}, {:.0f}) while act {} mode {} f {:.0f}", s_life, life, link->current.pos.x,
+                      link->current.pos.y, link->current.pos.z, int(g->mActionMode), int(g->mMoveMode), g->mpModelMorf->getFrame());
+            s_life = life;
+        }
+    }
     static int s_key = -1;
     const int key = (int(g->mActionMode) << 16) | ((int(g->mMoveMode) & 0xFF) << 8) | (g->mAnmID & 0xFF);
     const f32 f = g->mpModelMorf->getFrame();

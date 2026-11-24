@@ -95,6 +95,10 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     }
 }
 
+cXyz zm_parry_body(const ::fopAc_ac_c* e);  // (below)
+namespace {
+f32 zm_xz(const cXyz& a, const cXyz& b);
+}
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
     s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;
@@ -105,6 +109,24 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     s_parryHealth0 = enemy->health;
     s_parryContact = false;
     s_parryTrackN = 0;
+    // Ganondorf's duel: its ring hurts whoever touches it (WW's damage wall), and WW rolls round on his stick's side (right
+    // by default) whatever stands there: the other side, when only that one is free
+    if (w.type == 2 && ::zm::tp_parry_gnd_duel(enemy)) {
+        const cXyz E = zm_parry_body(enemy);
+        const f32 l = zm_xz(b->current.pos, E) + s_parryBodyR;
+        const auto blocked = [&](bool left) {
+            const s16 y = s16(s_parryDir + (left ? 0x4000 : -0x4000));
+            cXyz from(b->current.pos.x + 0.5f * l * cM_ssin(s_parryDir), b->current.pos.y + 60.0f, b->current.pos.z + 0.5f * l * cM_scos(s_parryDir));
+            cXyz to(from.x + (0.5f * l + 60.0f) * cM_ssin(y), from.y, from.z + (0.5f * l + 60.0f) * cM_scos(y));
+            b->mLinkLinChk.Set(&from, &to, NULL);
+            return dComIfG_Bgsp()->LineCross(&b->mLinkLinChk) != FALSE;
+        };
+        const bool left = b->mDirection == daPy_lk_c::DIR_LEFT;
+        if (blocked(left) && !blocked(!left)) {
+            b->mDirection = left ? daPy_lk_c::DIR_RIGHT : daPy_lk_c::DIR_LEFT;
+            ::zm::dev("parry: a wall on his {} side, rolls round the other", left ? "left" : "right");
+        }
+    }
     zm_parry_cam_trace(b, w.type);
     ::zm::dev("parry: A -> {} vs {} ({}) frame {:.1f} [{:.0f},{:.0f}) height {:.0f} bodyR {:.0f} from proc {}",
               w.type == 1 ? "jump over (BtJump)" : w.type == 2 ? "roll around (BtRoll)" : w.type == 3 ? "hop (BtVerticalJump)" : "?",
