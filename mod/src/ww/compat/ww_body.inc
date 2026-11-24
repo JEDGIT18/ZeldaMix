@@ -2011,6 +2011,7 @@ bool ww_body_puppet(daAlink_c* alink) {
 
 void ww_body_follow(daAlink_c* alink) {
     if (!g_body) return;
+    ww::zm_dead_note_y(g_body->current.pos.y);  // keep last WW frame Y before copy_pose overwrites it (ww_dead.inc)
     ww::zm_grab_release(g_body);  // what he held is let go (TP's grab doesn't know it)
     copy_pose(g_body, alink);
 }

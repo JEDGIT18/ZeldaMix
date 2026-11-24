@@ -18,6 +18,8 @@ bool s_deadDropFx = false;
 bool s_deadFaceOn = false;
 f32 s_deadSwimY = 0.0f;
 bool s_deadSwimYOk = false;
+f32 s_deadPrevY = 0.0f;
+bool s_deadPrevYOk = false;
 
 bool zm_dead_swim_entry(::daAlink_c* tp, int tpProc) {
     if (tp == NULL) return false;
@@ -37,9 +39,15 @@ void zm_dead_clear_face(daPy_lk_c* b) {
 }
 }  // namespace
 
+// ww_body_follow (ww_body.inc): record Link's last frame Y before copy_pose overwrites g_body->current.pos
+void zm_dead_note_y(f32 y) {
+    s_deadPrevY = y;
+    s_deadPrevYOk = true;
+}
+
 // zm_puppet_frame: align ground / Iron Boots death XZ to TP Link's body (root joint 0) so WW Link lies
 // centered in TP's gameOverEvCamera (camera 9, sp1f4 +130 forward) where TP's ANM_DIE collapses; and keep
-// swim-death entry (1-tick PROC_FALL before PROC_SWIM_WAIT -> PROC_DEAD) from dropping below the surface.
+// swim-death entry (1-tick PROC_FALL before PROC_SWIM_WAIT -> PROC_DEAD) at Link's last WW frame height.
 void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
     if (tp == NULL || pos == NULL) return;
     if (tp->checkModeFlg(0x40000) != 0) {
@@ -49,8 +57,8 @@ void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
         if (tp->mProcID == ::daAlink_c::PROC_FALL) {
             if (s_deadSwimYOk) {
                 pos->y = s_deadSwimY;
-            } else if (tp->checkNoResetFlg0(::daPy_py_c::FLG0_UNK_80)) {
-                pos->y = std::max(pos->y, tp->mWaterY - 65.0f);
+            } else if (s_deadPrevYOk) {
+                pos->y = s_deadPrevY;
             }
         }
         return;
@@ -85,6 +93,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         fc.setRate(0.0f);
         fc.setFrame(0.0f);
         if (J3DAnmTransform* tr = b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) tr->setFrame(0.0f);
+        b->m3530 = b->m3532 = 0;
         return true;
     }
     if (tpProc != ::daAlink_c::PROC_DEAD) {
@@ -116,6 +125,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         fc.setRate(0.0f);
         fc.setFrame(0.0f);
         if (J3DAnmTransform* tr = b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) tr->setFrame(0.0f);
+        b->m3530 = b->m3532 = 0;
         return true;
     }
     zm_dead_clear_face(b);
@@ -140,6 +150,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     fc.setRate(0.0f);
     fc.setFrame(f);
     if (J3DAnmTransform* tr = b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) tr->setFrame(f);
+    b->m3530 = b->m3532 = u16(f);
     // WW dProcDead: dust when Link hits the ground at frame 129 of ANM_DIELONG
     if (anm == daPy_lk_c::ANM_DIELONG) {
         if (!s_deadDropFx && f >= 129.0f) {
@@ -150,4 +161,16 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         }
     }
     return true;
+}
+
+// After his puppet frame (ww_puppet.inc zm_puppet_frame, after zm_cs_face_puppet_after):
+// playTextureAnime()'s pri-face branch (field_0x2 != 0xFFFF) resets m3530/m3532 to UPPER_MOVE2_e (0)
+// on Epona's horseback death (ANM_LIEFORWARD + dead face 0x0063); pin it to closed eyes + dead mouth.
+void zm_dead_puppet_after(daPy_lk_c* b) {
+    if (!s_deadFaceOn || b == NULL) return;
+    b->setPriTextureAnime(0x0063, 0);
+    const u16 btpMax = b->mpAnmTexPatternData != NULL ? u16(b->mpAnmTexPatternData->getFrameMax()) : 0;
+    const u16 btkMax = b->mpTexScrollResData != NULL ? u16(b->mpTexScrollResData->getFrameMax()) : 0;
+    b->m3530 = btpMax > 1 ? std::min<u16>(132, u16(btpMax - 1)) : 0;
+    b->m3532 = btkMax > 1 ? std::min<u16>(132, u16(btkMax - 1)) : 0;
 }
