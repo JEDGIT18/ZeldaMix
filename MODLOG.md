@@ -60,8 +60,9 @@ and milestones.
   and Ganondorf chase poses (`EPONA2`); Wind Waker Z-target arrow and tuned lock-on camera (`CAMERA`); JAudio
   playback for WW Link voices, SFX, battle music, and fanfares.
 - **Bosses, Minibosses & Final Polish (`BOSSES` → `FOLLOW2` `91be419` → `ENDFIX` `e338326`):**
-  - Six minibosses (`MINI`) and dungeon/endgame bosses (Diababa, Morpheel, Stallord, Argorok, Zant, Puppet
-    Zelda, Beast Ganon, Ganondorf) verified and tuned.
+  - All eight minibosses (`MINI`) and all dungeon/endgame bosses (Diababa, Fyrus, Morpheel, Stallord,
+    Blizzeta, Armogohma, Argorok, Zant, Puppet Zelda, Beast Ganon up to the stage where TP is wolf only,
+    and Ganondorf) won as WW Link, verified, and tuned.
   - `FOLLOW2` (`91be419`): quicksand drowning poses, bomb put-down height/reach, spin-attack sphere hit marks,
     and Ball and Chain front blocking without shield.
   - `ENDFIX` (`e338326`): Midna hints kept off `A` (Z only), TP electric shock damage and exit/death handling
