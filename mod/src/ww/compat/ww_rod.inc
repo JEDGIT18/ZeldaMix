@@ -49,7 +49,7 @@ void zm_rod_toon(daPy_lk_c* b) {
     for (int i = 0; i < 3; i++) {
         J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 40 + i);
         if (d == NULL || d == s_done[i]) continue;
-        const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap());
+        const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap(), zm_gear_band(false));
         ::zm::dev("rod: TP rod part {} toon-shaded ({} of {} materials)", 40 + i, n, d->getMaterialNum());
         s_done[i] = d;
     }

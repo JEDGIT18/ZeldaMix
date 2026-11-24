@@ -69,6 +69,7 @@ namespace zm {
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp (WW demo animations: ww_lkd.inc)
 JKRHeap* ww_res_heap();
 void lantern_light_set(bool on, const float* flame, const float* at);  // link/hd_link.cpp (ww_lantern.inc)
+void dev_mat_dump(J3DModelData* data, const char* who);  // link/hd_link.cpp (ZM_DEV_MATDUMP)
 }  // namespace zm
 namespace ww {
 #include "ww/compat/ww_only.hpp"

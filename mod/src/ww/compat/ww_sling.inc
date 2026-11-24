@@ -32,7 +32,30 @@ namespace {
 // (converter j3d.cpp describe() MatKind::Toon), TP's own texture as the albedo. TP materials loaded
 // with room for only 2 TEV stages (TP's usual flags: the rod) get a 2-stage form of it - TP's own
 // first stage (its colour), then times a ramp with the shadow level baked in (bakedTexNo). false = left as TP's.
-bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 bakedTexNo) {
+// How a TP model is toon-shaded (zm_toon_model_data). Its light is TP's (Lambert, TP's x4), so HD's band (0.55 in the
+// shadow half) on top of it drew TP's dark gear at half TP's brightness: lo / hi = the band's shadow and lit level
+// (0 = HD's 0.55 and 1), up to 2. D71's rule: within 15 % of TP's in the same light.
+// tpTone: TP's own tone where its material has it. TP's lit stage is 4 x (texture x lit colour + TevColor) (+ K0 x
+// (1 - lit)): TP's textures are dark, made for this x4. HD's recipe clamps band x lit x 4 at 1 before the texture, so
+// those never got brighter than the texture itself (the Wooden Sword near black next to TP's). tpTone = band, band x lit,
+// then TP's stage with that in the lit colour's place: TP's brightness and TP's flash colours. TP's second stage
+// (cloud shadow map) is left out, as in HD's recipe.
+struct ZmToonGear {
+    f32 lo = 0.0f, hi = 0.0f;
+    bool tpTone = false;
+};
+// the band of TP's wooden gear on WW Link (rod, Wooden Sword, Slingshot). dev ZM_DEV_GEARBAND=lo,hi
+ZmToonGear zm_gear_band(bool tpTone) {
+    ZmToonGear g;
+    g.lo = 0.95f, g.hi = 1.12f, g.tpTone = tpTone;
+    if (const char* v = std::getenv("ZM_DEV_GEARBAND")) std::sscanf(v, "%f,%f", &g.lo, &g.hi);
+    return g;
+}
+bool zm_tp_lit_stage(const J3DTevStage* st) {
+    const u8* r = reinterpret_cast<const u8*>(st);
+    return r[2] == 0xE8 && r[3] == 0xA2;  // A K0, B texture, C lit colour, D C0
+}
+bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 bakedTexNo, const ZmToonGear& gear) {
     J3DTevBlock* tev = m->getTevBlock();
     J3DTevBlock* rtev = ref->getTevBlock();
     const u16 albedo = tev->getTexNo(0);
@@ -86,23 +109,29 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
         // lookup landed at 2 and the stages sampled the ramp with it, drawing the slingshot invisible)
         tg->setTexGenNum(rtg->getTexGenNum());
         for (u32 i = 1; i < rtg->getTexGenNum(); i++) tg->setTexCoord(i, rtg->getTexCoord(i));
-        // his toon recipe's last four stages: band (ramp), tone, albedo + C0, + K0. His body's tone takes TP's
-        // ambient and his tone curve from registers (C2, K2) only his own materials get each frame; TP's gear
-        // keeps TP's lit colour (its channel ambient is TP's, reloaded by TP's diff flags) on TP's x4: the tone
-        // stage reads the lit colour (RASC). (Copying all his stages, 9 now, overran TP's 4-stage blocks.)
+        // his toon recipe's band (its ramp lookup: the stage on coordinate 1) and its last three stages: tone, albedo + C0,
+        // + K0 (his recipe has grown to 5 stages: the one between takes TP's ambient for him from C2, which only his own
+        // materials get each frame). TP's gear keeps TP's lit colour (its channel ambient is TP's, reloaded by TP's diff
+        // flags) on TP's x4: the tone stage reads the lit colour (RASC). (All his stages overran TP's 4-stage blocks;
+        // taking band + the next three put his C2 stage's tone x4 a second time and lost K0.)
         const u8 rstages = rtev->getTevStageNum();
         u8 band = 0;
         while (band < rstages && rtev->getTevOrder(band)->mTexCoord != 1) band++;
         if (band + 4 > rstages) band = u8(rstages - 4);
+        const u8 from[4] = {band, u8(rstages - 3), u8(rstages - 2), u8(rstages - 1)};
+        const bool tpTone = gear.tpTone && zm_tp_lit_stage(tev->getTevStage(0));
+        const J3DTevStage tpStage = *tev->getTevStage(0);
+        const J3DTevOrder tpOrder = *tev->getTevOrder(0);
+        const u8 tpKSel = tev->getTevKColorSel(0), tpKASel = tev->getTevKAlphaSel(0);
         tev->setTevStageNum(4);
         for (u32 i = 0; i < 4; i++) {
-            tev->setTevStage(i, rtev->getTevStage(band + i));
-            tev->setTevOrder(i, rtev->getTevOrder(band + i));
-            tev->setTevKColorSel(i, rtev->getTevKColorSel(band + i));
-            tev->setTevKAlphaSel(i, rtev->getTevKAlphaSel(band + i));
+            tev->setTevStage(i, rtev->getTevStage(from[i]));
+            tev->setTevOrder(i, rtev->getTevOrder(from[i]));
+            tev->setTevKColorSel(i, rtev->getTevKColorSel(from[i]));
+            tev->setTevKAlphaSel(i, rtev->getTevKAlphaSel(from[i]));
         }
         {
-            J3DTevStage tone = *rtev->getTevStage(band + 1);  // tone = band x lit x4
+            J3DTevStage tone = *rtev->getTevStage(from[1]);  // tone = band x lit x4
             tone.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
             tone.setTevColorCD(0xA /* RASC */, 0xF /* ZERO */);
             tone.setTevColorOp(0, 0, 2 /* x4 */, 1, 0);
@@ -120,12 +149,37 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo, u16 baked
         }
         tev->setTexNo(0, albedo);
         tev->setTexNo(1, rampTexNo);
+        if (tpTone) {
+            const J3DGXColor* k1 = rtev->getTevKColor(1);
+            const f32 loF = gear.lo > 0.0f ? gear.lo : k1->r / 255.0f, hiF = gear.hi > 0.0f ? gear.hi : 1.0f;
+            const s16 hi = s16(std::clamp(hiF * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f);  // (halves: the tone stage is x2)
+            const J3DGXColorS10 lit = {GXColorS10{hi, hi, hi, 255}};
+            J3DGXColor shade;
+            shade.r = shade.g = shade.b = u8(std::clamp(loF * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f), shade.a = 255;
+            tev->setTevColor(1, lit);
+            tev->setTevKColor(1, &shade);
+            J3DTevStage bandStage = *rtev->getTevStage(band);  // lerp(K1 shadow, C1 lit, ramp)
+            bandStage.setTevColorAB(0xE /* KONST */, 0x4 /* C1 */);
+            tev->setTevStage(0, bandStage);
+            J3DTevStage tone = *rtev->getTevStage(from[1]);  // x the lit colour
+            tone.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
+            tone.setTevColorCD(0xA /* RASC */, 0xF /* ZERO */);
+            tone.setTevColorOp(0, 0, 1 /* x2 */, 1, 0);
+            tev->setTevStage(1, tone);
+            J3DTevStage last = tpStage;
+            last.setTevColorCD(0x0 /* CPREV */, 0x2 /* C0 */);
+            tev->setTevStage(2, last);
+            tev->setTevOrder(2, tpOrder);  // (its raster channel stays: TP's alpha reads the lit alpha)
+            tev->setTevKColorSel(2, tpKSel);
+            tev->setTevKAlphaSel(2, tpKASel);
+            tev->setTevStageNum(3);
+        }
     } else {
         // TP's stages stay; one more multiplies by the baked ramp: the toon band
         J3DTevStage sr = *tev->getTevStage(0);
         sr.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
         sr.setTevColorCD(0x8 /* TEXC */, 0xF /* ZERO */);
-        sr.setTevColorOp(0, 0, 0, 1, 0);
+        sr.setTevColorOp(0, 0, 1 /* x2: the baked ramp holds half the band */, 1, 0);
         sr.setAlphaABCD(7, 7, 7, 0 /* APREV */);
         sr.setTevAlphaOp(0, 0, 0, 1, 0);
         sr.setTexSel(0);
@@ -173,13 +227,13 @@ const u8* zm_tex_tlut_ptr(const J3DTexture* tex, u16 i) {
 // (four stages, the second texture coordinate looked up from the light - SRTG - in the toon ramp),
 // the ramp added to its textures. Copies and new blocks come from heap (it must live as long as the
 // model data). Returns the materials converted.
-int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap) {
+int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap, const ZmToonGear& gear = {}) {
     J3DModelData* cl = b->mpCLModel->getModelData();
     J3DMaterial* ref = nullptr;
     for (u16 i = 0; i < cl->getMaterialNum() && ref == nullptr; i++) {
         J3DMaterial* m = cl->getMaterialNodePointer(i);
         J3DTexCoord* c1 = m->getTexGenBlock()->getTexCoord(1);
-        // a toon material of his body (its stage count has grown with his lighting: 4, 5, 9)
+        // a toon material of his body (its stage count has grown with his lighting: 4, 5)
         if (m->getTevBlock()->getTevStageNum() >= 4 && m->getTexGenBlock()->getTexGenNum() == 2 && c1 &&
             c1->getTexGenType() == GX_TG_SRTG && m->getTevBlock()->getTexNo(1) != 0xFFFF) {
             ref = m;
@@ -187,6 +241,9 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap) {
     }
     J3DTexture* tex = data->getTexture();
     if (ref == nullptr || tex == nullptr) return 0;
+    ::zm::dev_mat_dump(data, "gear as TP loads it");
+    static const bool s_off = std::getenv("ZM_DEV_GEARTOON") != nullptr && std::getenv("ZM_DEV_GEARTOON")[0] == '0';
+    if (s_off) return 0;  // dev ZM_DEV_GEARTOON=0: TP's own materials (the reference in the same pose and light)
     JKRHeap* old = mDoExt_setCurrentHeap(heap);
     // the ramp's header and texels copied next to TP's textures (cl's data can be reloaded)
     const ResTIMG* src = cl->getTexture()->getResTIMG(ref->getTevBlock()->getTexNo(1));
@@ -196,13 +253,15 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap) {
     std::memcpy(copy + 0x20, cl->getTexture()->getImgDataPtr(ref->getTevBlock()->getTexNo(1)), size);
     ResTIMG* ramp = (ResTIMG*)copy;
     ramp->imageOffset = 0x20;
-    // the same ramp with the shadow band's level baked in (2-stage form): K1 + (1 - K1) * ramp
+    // the same ramp with the shadow band's level baked in (2-stage form): lerp(lo, hi, ramp) / 2
     u8* baked = (u8*)heap->alloc(0x20 + size, 0x20);
     std::memcpy(baked, copy, 0x20 + size);
     {
         const J3DGXColor* k1 = ref->getTevBlock()->getTevKColor(1);
-        const u32 lo = k1 ? k1->r : 140;
-        for (u32 i = 0; i < size; i++) baked[0x20 + i] = u8(lo + (255 - lo) * baked[0x20 + i] / 255);
+        const f32 lo = gear.lo > 0.0f ? gear.lo : (k1 ? k1->r : 140) / 255.0f, hi = gear.hi > 0.0f ? gear.hi : 1.0f;
+        for (u32 i = 0; i < size; i++) {
+            baked[0x20 + i] = u8(std::min(255.0f, (lo + (hi - lo) * baked[0x20 + i] / 255.0f) * 127.5f + 0.5f));
+        }
     }
     // TP's textures copied the same way: on PC the texels live apart from their headers
     // (J3DTexture getImgDataPtr), and a rebuilt table finds them at header + imageOffset
@@ -230,7 +289,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap) {
     tex->setResTIMG(n + 1, *(ResTIMG*)baked);
     int done = 0;
     j3dSys.setTexture(tex);  // material display lists load this model's textures (makeSharedDL)
-    for (u16 i = 0; i < data->getMaterialNum(); i++) done += zm_toon_material(data->getMaterialNodePointer(i), ref, n, n + 1) ? 1 : 0;
+    for (u16 i = 0; i < data->getMaterialNum(); i++) done += zm_toon_material(data->getMaterialNodePointer(i), ref, n, n + 1, gear) ? 1 : 0;
     mDoExt_setCurrentHeap(old);
     return done;
 }
@@ -311,7 +370,7 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
         }
     }
     if (data != nullptr) {
-        const int n = zm_toon_model_data(b, data, heap);
+        const int n = zm_toon_model_data(b, data, heap, zm_gear_band(true));
         ::zm::dev("slingshot: TP model, {} of {} materials toon-shaded, {} joints", n, data->getMaterialNum(), data->getJointNum());
     }
     mDoExt_setCurrentHeap(old);
@@ -334,7 +393,7 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
     }
     JKRHeap* oldHeap = b->setItemHeap();
     if (data->getJointNum() > 1) data->getJointNodePointer(1)->setCallBack(zm_sling_pouch_cb);
-    b->mpEquipItemModel = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);
+    b->mpEquipItemModel = mDoExt_J3DModel__create(data, 0x80000, 0x37221226);  // (his items' diff flags + 4: TP's ambient each frame, as TP Link's models)
     b->mSwordAnim.init(s_slingBck[0], false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0, -1, false);
     mDoExt_setCurrentHeap(oldHeap);
     b->m35EC = 0.0f;
