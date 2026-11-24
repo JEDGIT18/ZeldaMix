@@ -200,7 +200,7 @@ BOOL daHookshot_c::procShot() {
         fopAcM_SetParam(this, Mode_Return);
         mCurrProcFunc = &daHookshot_c::procReturn;
     } else {
-        cXyz sp8C = current.pos + (mMoveVec * 15.0f);
+        cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units()); // [zeldamix] Argorok's arena: TP's speed
         mLinChk.Set(&current.pos, &sp8C, this);
         if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
             sp8C = mLinChk.GetCross();
@@ -324,7 +324,7 @@ BOOL daHookshot_c::procReturn() {
         carry_actor = NULL;
     }
     
-    if (mChainCnt <= 9) {
+    if (mChainCnt <= zm_hookshot_return_units(carry_actor != NULL)) { // [zeldamix] (Argorok's arena)
         if (carry_actor) {
             fopAcM_cancelHookCarryNow(carry_actor);
         }
@@ -333,15 +333,15 @@ BOOL daHookshot_c::procReturn() {
     } else {
         cXyz sp4C = current.pos - daPy_getPlayerLinkActorClass()->getHookshotRootPos();
         f32 f1 = sp4C.abs();
-        if ((int)(f1 / 7.0f) <= 9) {
+        if ((int)(f1 / 7.0f) <= zm_hookshot_return_units(carry_actor != NULL)) {
             if (carry_actor != NULL) {
                 fopAcM_cancelHookCarryNow(carry_actor);
             }
             procWait_init(TRUE);
             procWait();
         } else {
-            mChainCnt -= 9;
-            current.pos -= sp4C * (63.0f / f1);
+            mChainCnt -= zm_hookshot_return_units(carry_actor != NULL);
+            current.pos -= sp4C * (7.0f * zm_hookshot_return_units(carry_actor != NULL) / f1); // [zeldamix] (Argorok's arena)
             
             if (carry_actor) {
                 carry_actor->current.pos = current.pos + mCarryOffset;

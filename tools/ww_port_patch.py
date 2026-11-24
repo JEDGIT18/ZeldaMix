@@ -482,6 +482,12 @@ RULES = [
     # TP's Clawshot spots are spaced for it (Lakebed's ceiling handle ~1870 above the floor: out of reach).
     (r"\* 1500\.0f \* cM_scos\(link->getBodyAngleX\(\)\)", "* ZM_HOOKSHOT_RANGE * cM_scos(link->getBodyAngleX())", "hookshot range"),
     (r"- cM_ssin\(link->getBodyAngleX\(\)\) \* 1500\.0f", "- cM_ssin(link->getBodyAngleX()) * ZM_HOOKSHOT_RANGE", "hookshot range"),
+    # (Argorok's arena: TP's faster shot, zm_hookshot_shot_units)
+    (r"cXyz sp8C = current\.pos \+ \(mMoveVec \* 15\.0f\);", "cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units()); // [zeldamix] Argorok's arena: TP's speed", "hookshot shot speed"),
+    (r"if \(mChainCnt <= 9\) \{(\r?\n\s+if \(carry_actor\))", r"if (mChainCnt <= zm_hookshot_return_units(carry_actor != NULL)) { // [zeldamix] (Argorok's arena)\1", "hookshot return near"),
+    (r"if \(\(int\)\(f1 / 7\.0f\) <= 9\) \{", "if ((int)(f1 / 7.0f) <= zm_hookshot_return_units(carry_actor != NULL)) {", "hookshot return near 2"),
+    (r"mChainCnt -= 9;(\r?\n\s+)current\.pos -= sp4C \* \(63\.0f / f1\);",
+     r"mChainCnt -= zm_hookshot_return_units(carry_actor != NULL);\1current.pos -= sp4C * (7.0f * zm_hookshot_return_units(carry_actor != NULL) / f1); // [zeldamix] (Argorok's arena)", "hookshot return speed"),
     (r"getHookshotRootPos\(\)\) >= 1500\.0f", "getHookshotRootPos()) >= ZM_HOOKSHOT_RANGE", "hookshot range"),
     (r"sp38 = mHookshotRootPos \+ sp50 \* 1500\.0f;", "sp38 = mHookshotRootPos + sp50 * ZM_HOOKSHOT_RANGE;", "hookshot sight range"),
     # His water check as TP Link's (d_a_alink.cpp: offset 10000, mode 2 = up to the underwater roof):

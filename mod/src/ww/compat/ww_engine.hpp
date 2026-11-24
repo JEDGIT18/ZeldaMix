@@ -100,7 +100,19 @@ namespace ww {
 constexpr u32 ZM_TP_AT_VS_OTHER = 0x18;
 // His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot_c0::m mMaxLength), which TP's Clawshot
 // spots are spaced for; WW's hookshot reached 1500 (tools/ww_port_patch.py)
-constexpr f32 ZM_HOOKSHOT_RANGE = 2000.0f;
+// In Argorok's arena TP's reaches further and flies faster out and back (checkLv7BossRoom, d_a_alink_hook.inc:312, 481,
+// 925-928, 945: mBoss* values); elsewhere WW's own shot and return (15 x 7 = 105 a frame, 9 x 7 = 63; TP 100, 150 / 60).
+inline f32 zm_hookshot_range() {
+    return ::daAlink_c::checkStageName("D_MN07A") ? ::daAlinkHIO_hookshot_c0::m.mBossMaxLength : ::daAlinkHIO_hookshot_c0::m.mMaxLength;
+}
+inline f32 zm_hookshot_shot_units() {
+    return ::daAlink_c::checkStageName("D_MN07A") ? ::daAlinkHIO_hookshot_c0::m.mBossShootSpeed / 7.0f : 15.0f;
+}
+inline int zm_hookshot_return_units(bool carry) {
+    if (!::daAlink_c::checkStageName("D_MN07A")) return 9;
+    return int((carry ? ::daAlinkHIO_hookshot_c0::m.mBossStickReturnSpeed : ::daAlinkHIO_hookshot_c0::m.mBossReturnSpeed) / 7.0f);
+}
+#define ZM_HOOKSHOT_RANGE zm_hookshot_range()
 constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
 
 class daPy_lk_c;
