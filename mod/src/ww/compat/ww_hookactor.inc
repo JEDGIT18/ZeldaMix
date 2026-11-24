@@ -273,6 +273,8 @@ int zm_hook_actor_arrival(daPy_lk_c* b) {
         return 1;
     }
     if (kind == 0) {
+        ::fopAcM_cancelHookCarryNow(ac);  // (TP cancelHookshotCarry as the Clawshot goes: Aeralfos pulled to on the ground
+                                          // stayed in its pulled pose, no hits, till the next hook - d_a_b_gg.cpp:3018)
         ::zm::dev("hook actor: reached {} - TP falls here", zm_hook_actor_name(ac));
         return -1;
     }

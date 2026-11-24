@@ -38,6 +38,7 @@ namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf
 namespace ww { void zm_sand_trace(daAlink_c* a); }  // dev ZM_DEV_SANDTRACE (ww_sand.inc)
 namespace ww { bool zm_bosshang_tp_runs(daAlink_c* link); }  // TP's boss body hang from his Clawshot (ww_hookactor.inc)
 namespace ww { void zm_spinner_ride_guard(daAlink_c* a); }  // TP's spinner ride status vs its keep (ww_spinner.inc)
+namespace ww { void zm_tp_roll_restore(daAlink_c* a); }  // TP Link's proc back from WW's roll before TP runs him (ww_tproll.inc)
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 void dev_demo_dump();  // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc (devdemodump.cpp)
@@ -81,6 +82,7 @@ ModResult install_launch_hooks(ModError* error);     // ww/tp_launch.cpp
 ModResult install_shade_lab_hooks(ModError* error);  // ww/tp_shade_lab.cpp (lab only)
 ModResult install_goroncatch_hooks(ModError* error);  // ww/tp_goroncatch.cpp
 ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
+ModResult install_guard_hooks(ModError* error);  // ww/tp_guard.cpp
 ModResult install_parry_hooks(ModError* error);  // ww/tp_parry.cpp: "Parry" on TP's A button
 ModResult install_hook_actor_hooks(ModError* error);  // ww/tp_hookactor.cpp
 ModResult install_fishing_hooks(ModError* error);    // ww/tp_fishing.cpp
@@ -97,6 +99,7 @@ bool dev_key_stick(float* x, float* y);  // devstick.cpp
 void dev_pad_script();  // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
 bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this save file (Switch Link)
 void leaf_lab(daAlink_c* link);  // ww_dekuleaf.inc: lab LEAFDROP line
+void ww_mini_lab(daAlink_c* link);  // ww_mini_lab.inc: lab ZM_DEV_MINIFILE (miniboss tests)
 void link_switch_frame(daAlink_c* link);  // ww_linkswitch.inc: the picked swap, at the top of Link's execute
 void link_switch_after(daAlink_c* link, const char* why);  // ww_linkswitch.inc: whether a swap is allowed now
 bool link_preview_active();  // ww_linkswitch.inc: WW Link posed in the Collection screen's preview
@@ -326,6 +329,7 @@ void dev_scan_hookshot_surfaces() {
     static const bool s_magnet = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '4';  // TP's Iron Boots magnets
     static const bool s_snow = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '5';  // TP light snow (special code 5) slopes 27-50 deg
     static const bool s_onsen = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '6';  // Obj_Onsen's hot spring water (bottle labs)
+    static const bool s_exit = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '7';  // area exits (GetExitId), one line each
     if (!s_on || g_executeFrames != 300) return;  // rooms loaded (frame 120 was too early: empty)
     dBgS& bg = dComIfG_Bgsp();
     int cells[3] = {0, 0, 0};
@@ -364,6 +368,8 @@ void dev_scan_hookshot_surfaces() {
                 if (bg.GetMagnetCode(pi) == 0) continue;
             } else if (s_onsen) {
                 if (elm.m_actor_ptr == nullptr || fopAcM_GetName(elm.m_actor_ptr) != fpcNm_Obj_Onsen_e) continue;
+            } else if (s_exit) {
+                if (bg.GetExitId(pi) == 0x3F) continue;
             } else if (s_snow) {  // TP getSlidePolygon: light snow slides above the climb angle (27), all ground above 50
                 const f32 ny = base->GetTriPla(pi).mNormal.y;
                 if (bg.GetSpecialCode(pi) != 5 || ny > cM_scos(cM_deg2s(27.0f)) || ny < cM_scos(cM_deg2s(50.0f))) continue;
@@ -375,6 +381,8 @@ void dev_scan_hookshot_surfaces() {
             cXyz a, b, c;
             base->GetTriPnt(pi, &a, &b, &c);
             const int kind = pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);  // ceiling / wall / floor
+            if (s_exit) ::zm::dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
+                                  (a.z + b.z + c.z) / 3.0f, int(bg.GetExitId(pi)));
             if (s_snow) {  // each light-snow slope triangle: centre, slope, area (lab spots)
                 const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
                 ::zm::dev("snow slope tri ({:.0f}, {:.0f}, {:.0f}) {:.0f} deg area {:.0f}", (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
@@ -438,6 +446,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     ww::zm_csduel_lab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
     ww::zm_horse_lab(link);   // lab: HORSE* tuning lines (ww_horse.inc)
     leaf_lab(link);           // lab: LEAFDROP tuning line (ww_dekuleaf.inc)
+    ww_mini_lab(link);        // lab: ZM_DEV_MINIFILE (ww_mini_lab.inc)
     ww::zm_cs_autoa();  // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
     link_switch_frame(link);  // Switch Link picked in the Collection screen: swap now the menu is closed
     const char* why = hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
@@ -494,6 +503,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         }
     }
     if (!g_wwRanThisFrame) {
+        ww::zm_tp_roll_restore(link);  // (TP runs him: no PROC_FRONT_ROLL left from WW's roll, ww_tproll.inc)
         // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same scripted stick WW Link
         // gets, written into TP's pad 1 stick, for 1:1 comparisons
         g_keyStickTp = why && (std::strcmp(why, "lab: TP Link") == 0 || std::strcmp(why, "TP Link") == 0 || std::strcmp(why, "whistle") == 0 ||
@@ -712,6 +722,7 @@ ModResult install_hooks(ModError* error) {
     if (ModResult r = install_shade_lab_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) return r;
+    if (ModResult r = install_guard_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_parry_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_hook_actor_hooks(error); r != MOD_OK) return r;
     if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
