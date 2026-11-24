@@ -743,7 +743,7 @@ void ww_lab_boss(::daAlink_c* alink) {
             ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yoLast);
         }
     }
-    if (g_cmd.hits) {
+    if (static const bool s_tpLab = std::getenv("ZM_DEV_TPLINK") != nullptr; g_cmd.hits && !s_tpLab) {
         if (::fopAc_ac_c* ga = find_actor(::fpcNm_B_GND_e, -1, b->current.pos)) {  // Ganondorf's sword guard (mDefSph, d_a_b_gnd.cpp:4304)
             ::b_gnd_class* g = static_cast<::b_gnd_class*>(ga);
             static bool s_def = false;
