@@ -494,7 +494,7 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     // TP setGuardSe: wood (0x29, no rebound) only for checkWoodShieldEquipNotIronBall and not while the Magic Armor takes
     // the blow; otherwise TP's metal guard (0x28, rebound) - WW's own metal clang stays
-    if (a == nullptr) return false;
+    if (a == nullptr || b->mEquipItem == dItemNo_SKULL_HAMMER_e) return false;  // (his Skull Hammer blocks: WW's clang)
     if (!a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) {
         if (zm_tpshield_wood()) {
             ::zm::dev("shield: guard sound metal (TP: ball and chain {}, magic armor {}), WW's clang", int(a->checkIronBallEquip()),
