@@ -14,6 +14,7 @@
 //   HP=@prof,n,value          set that actor's health (lab: skip a phase's health)
 //   ROLLEVERY=N               while STEER walks him (and he is not near yet): A every N frames (rolls all the way)
 //   DTDODGE                   the Deku Toad's jumps: stand while it is up, run off when it picks its spot (below)
+//   MAXLIFE=n                 hearts, refilled at 4 or fewer (lab: the King's axe takes 3 hearts, a lab save has 3)
 //   LIST=prof                 trace every actor of that profile once per change
 //   TRACE=prof[,frames]       trace that actor's pos / health every `frames` (default 15)
 // And always (with the file set): each TP miniboss / boss in the scene - its own fight counters as the Hero's Charm's
@@ -23,7 +24,7 @@ namespace minilab {
 struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, hp[48] = {}, steer[64] = {};
     bool dtDodge = false;  // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a player's dodge)
-    int traceProf = 0, traceEvery = 15, rollEvery = 0;
+    int traceProf = 0, traceEvery = 15, rollEvery = 0, maxLife = 0;
 };
 Cmd g_cmd;
 
@@ -38,6 +39,10 @@ Cmd g_cmd;
         F* f = (F*)d;
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
         if (a == nullptr || !fopAcM_IsActor(a) || fopAcM_GetName(a) != f->prof) return nullptr;
+        if (f->prof == ::fpcNm_E_PZ_e) {  // (Phantom Zant himself, not his portals, points and shots)
+            CharmBoss info;
+            if (!charm_boss_info(a, &info)) return nullptr;
+        }
         if (f->n < 0) {
             const f32 dd = (a->current.pos - *f->from).abs();
             if (dd < f->best) f->best = dd, f->a = a;
@@ -67,6 +72,7 @@ void read_file(const char* path) {
         else if (std::strncmp(line, "LIST=", 5) == 0) std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
         else if (std::strncmp(line, "HP=", 3) == 0) std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
         else if (std::strncmp(line, "STEER=", 6) == 0) std::snprintf(c.steer, sizeof(c.steer), "%s", line + 6);
+        else if (std::strncmp(line, "MAXLIFE=", 8) == 0) c.maxLife = std::atoi(line + 8);
         else if (std::strncmp(line, "ROLLEVERY=", 10) == 0) c.rollEvery = std::atoi(line + 10);
         else if (std::strncmp(line, "DTDODGE", 7) == 0) c.dtDodge = true;
         else if (std::strncmp(line, "TRACE=", 6) == 0) {
@@ -194,6 +200,13 @@ void ww_mini_lab(::daAlink_c* alink) {
                 a->health = s16(v);
                 trace_actor("health set", a);
             }
+    }
+    static int s_maxLife = 0;  // (stays: the driver scripts rewrite the file)
+    if (g_cmd.maxLife > 0) s_maxLife = g_cmd.maxLife;
+    if (s_maxLife > 0 && (::dComIfGs_getMaxLife() != s_maxLife * 5 || (::dComIfGs_getLife() > 0 && ::dComIfGs_getLife() <= 16))) {
+        ::zm::dev("minilab: {} hearts (life {} -> {})", s_maxLife, int(::dComIfGs_getLife()), s_maxLife * 4);
+        ::dComIfGs_setMaxLife(u8(s_maxLife * 5));
+        ::dComIfGs_setLife(u16(s_maxLife * 4));
     }
     static int s_tf = 0;
     if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0)
