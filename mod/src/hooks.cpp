@@ -224,11 +224,42 @@ bool tp_horse(daAlink_c* link) {
            (link->mProcID >= daAlink_c::PROC_HORSE_RIDE && link->mProcID <= daAlink_c::PROC_BOAR_RUN);
 }
 
+// Room/area overview tours (D115, #236/#239): JStudio events with JACT Link that only walk/run Link in and
+// hold him idle during a room camera pan (no custom TOOL_DEMO acting or LOOK_AROUND). Exact (stage, event)
+// pairs only — these stay on WW Link's puppet ("event") instead of handing off to TP Link ("scripted").
+bool is_ww_overview_event() {
+    struct OverviewEvent {
+        const char* stage;
+        const char* event;
+    };
+    static constexpr OverviewEvent kOverviewEvents[] = {
+        {"D_MN04", "R01-start"},
+        {"D_MN04", "R13-start"},
+        {"D_MN09", "R06_start"},
+        {"D_MN09", "R13_start"},
+        {"D_MN10", "R00_demo"},
+        {"D_MN10", "R02_start"},
+        {"F_SP109", "kakariko"},
+        {"F_SP111", "R00_in00"},
+        {"F_SP113", "takimise"},
+        {"F_SP114", "yuki00"},
+        {"F_SP128", "R00_start"},
+    };
+    const char* stage = dComIfGp_getStartStageName();
+    const char* event = dComIfGp_getEventManager().getRunEventName();
+    if (!stage || !event) return false;
+    for (const OverviewEvent& e : kOverviewEvents) {
+        if (std::strcmp(stage, e.stage) == 0 && std::strcmp(event, e.event) == 0) return true;
+    }
+    return false;
+}
+
 // TP's scripted (JStudio) cutscenes: a demo actor drives TP Link - daAlink_c::setDemoData binds him to
 // dDemo_c::getActor(demoActorID) and switches him to the tool demo type (PROC_TOOL_DEMO and the demo
 // archive's own modes). User (2026-10-22): TP Link plays them himself, his own model, animations and items,
 // for their feel; WW Link is back as soon as no demo actor drives him (the rest of the event: the puppet).
 bool tp_scripted(daAlink_c* link) {
+    if (is_ww_overview_event()) return false;
     return link->mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_TOOL_e && dDemo_c::getActor(link->demoActorID) != nullptr;
 }
 
