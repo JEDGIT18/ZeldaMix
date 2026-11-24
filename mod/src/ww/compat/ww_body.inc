@@ -717,32 +717,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
             VECNormalize(&vec, &vec);
             csXyz angle;
             cM3d_CalcVecZAngle(vec, &angle);
-            int mark = o->GetAtHitMark();
-            {  // TP draws no hit mark on targets that ask for none (dCcS::ProcAtTgHitmark, d_cc_s.cpp:477-491):
-               // the no-hit-mark TG bit (TP's hawk grass...), and a sword-type hit on a TG of spl 1
-                dCcD_GObjInf* tg = (dCcD_GObjInf*)o->GetAtHitGObj();
-                if (tg != nullptr && (tg->ChkTgNoHitMark() ||
-                                      ((o->GetAtType() & (::AT_TYPE_WOLF_ATTACK | ::AT_TYPE_WOLF_CUT_TURN | ::AT_TYPE_10000000 |
-                                                          ::AT_TYPE_MIDNA_LOCK | ::AT_TYPE_HOOKSHOT | ::AT_TYPE_SHIELD_ATTACK |
-                                                          ::AT_TYPE_NORMAL_SWORD)) &&
-                                       tg->GetTgSpl() == ::dCcG_Tg_Spl_UNK_1))) {
-                    mark = ww::dCcG_AtHitMark_None_e;
-                } else if (tg != nullptr && (o->ChkAtShieldHit() || tg->GetTgHitMark() == 5 || tg->GetTgHitMark() == 8)) {
-                    // blocked: a shield, or a TG that answers with the clang (TP 500-526: its mark 5 / 8 = mark 2, e.g. Ganondorf's
-                    // sword guard) - WW's own mark for a blocked blow (tww dCcS::ProcAtTgHitmark's shield branch)
-                    mark = o->ChkAtShieldHit() && tg->GetTgHitMark() == 0 ? int(ww::dCcG_AtHitMark_None_e) : int(ww::dPa_name::ID_AK_JN_NG);
-                    if (mark != ww::dCcG_AtHitMark_None_e) ::dKy_SordFlush_set(*pos, 0);
-                }
-            }
-            if (mark == ww::dCcG_AtHitMark_Big_e) {
-                ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_CRITICALHITFLASH, pos);
-                cXyz scale(2.0f, 2.0f, 2.0f);
-                ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, pos, &angle, &scale);
-            } else if (mark == ww::dCcG_AtHitMark_Unk1_e) {
-                ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_OK, pos, &angle);
-            } else if (mark != ww::dCcG_AtHitMark_None_e) {
-                ww::dComIfGp_particle_set(u16(mark), pos, &angle);
-            }
+            const int mark = ww::zm_hit_mark(o, o->GetAtHitMark(), &angle);  // (ww_swordskill.inc)
             ::zm::dev("WW hit mark {:#x} at ({:.0f},{:.0f},{:.0f}) atp {} proc {} cut {} normal sword {}", mark, pos->x, pos->y, pos->z,
                 int(o->GetAtAtp()), int(b->mCurProc), int(b->mCutType), int(b->checkNormalSwordEquip()));
         }

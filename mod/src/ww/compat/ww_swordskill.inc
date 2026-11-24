@@ -261,6 +261,37 @@ void zm_spin_sphere_off() {
     }
 }
 
+// The WW mark of one of his hits (o = his collider, mark = the WW mark it has; ww_hit_marks, his spin's TP sphere below):
+// drawn, the mark it became returned
+int zm_hit_mark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
+    cXyz* pos = o->GetAtHitPosP();
+    // TP draws no hit mark on targets that ask for none (dCcS::ProcAtTgHitmark, d_cc_s.cpp:477-491):
+    // the no-hit-mark TG bit (TP's hawk grass...), and a sword-type hit on a TG of spl 1
+    ::dCcD_GObjInf* tg = (::dCcD_GObjInf*)o->GetAtHitGObj();
+    if (tg != nullptr && (tg->ChkTgNoHitMark() ||
+                          ((o->GetAtType() & (::AT_TYPE_WOLF_ATTACK | ::AT_TYPE_WOLF_CUT_TURN | ::AT_TYPE_10000000 |
+                                              ::AT_TYPE_MIDNA_LOCK | ::AT_TYPE_HOOKSHOT | ::AT_TYPE_SHIELD_ATTACK |
+                                              ::AT_TYPE_NORMAL_SWORD)) &&
+                           tg->GetTgSpl() == ::dCcG_Tg_Spl_UNK_1))) {
+        mark = dCcG_AtHitMark_None_e;
+    } else if (tg != nullptr && (o->ChkAtShieldHit() || tg->GetTgHitMark() == 5 || tg->GetTgHitMark() == 8)) {
+        // blocked: a shield, or a TG that answers with the clang (TP 500-526: its mark 5 / 8 = mark 2, e.g. Ganondorf's
+        // sword guard) - WW's own mark for a blocked blow (tww dCcS::ProcAtTgHitmark's shield branch)
+        mark = o->ChkAtShieldHit() && tg->GetTgHitMark() == 0 ? int(dCcG_AtHitMark_None_e) : int(dPa_name::ID_AK_JN_NG);
+        if (mark != dCcG_AtHitMark_None_e) ::dKy_SordFlush_set(*pos, 0);
+    }
+    if (mark == dCcG_AtHitMark_Big_e) {
+        ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_CRITICALHITFLASH, pos);
+        cXyz scale(2.0f, 2.0f, 2.0f);
+        ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, pos, angle, &scale);
+    } else if (mark == dCcG_AtHitMark_Unk1_e) {
+        ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, pos, angle);
+    } else if (mark != dCcG_AtHitMark_None_e) {
+        ::ww::dComIfGp_particle_set(u16(mark), pos, angle);
+    }
+    return mark;
+}
+
 // After WW sets his spin cylinder (port rule): TP's sphere with it
 void zm_spin_sphere(daPy_lk_c* b) {
     if (b->mCurProc != daPy_lk_c::daPyProc_CUT_TURN_e && b->mCurProc != daPy_lk_c::daPyProc_CUT_ROLL_e) return;
@@ -310,10 +341,9 @@ void zm_spin_sphere(daPy_lk_c* b) {
         const bool hit = s_spinSph.ChkAtHit() && s_spinSph.GetAtHitAc() != NULL;
         if (hit && !s_spinWasHit && !b->mAtCyl.ChkAtHit()) {
             cXyz* p = s_spinSph.GetAtHitPosP();
-            ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_CRITICALHITFLASH, p);
-            cXyz sc(2.0f, 2.0f, 2.0f);
-            ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, p, NULL, &sc);
-            ::zm::dev("spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f} type {:#x}", p->x, p->y, p->z, s_spinR, u32(s_spinSph.GetAtType()));
+            const int mark = zm_hit_mark(&s_spinSph, dCcG_AtHitMark_Big_e, NULL);
+            ::zm::dev("spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f} type {:#x} mark {:#x} shield {}", p->x, p->y, p->z, s_spinR,
+                      u32(s_spinSph.GetAtType()), mark, int(s_spinSph.ChkAtShieldHit() != 0));
         }
         s_spinWasHit = hit;
         cLib_chaseF(&s_spinR, maxR, accel);
