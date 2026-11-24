@@ -6,9 +6,10 @@
 //   STEER=x,y,z[,near[,roll]] | STEER=@prof,n[,near[,roll]] | STEER=mkpillar[,near[,roll]]
 //                             walk him there with the main stick (camera-relative, as a player's); `roll` > 0: A once
 //                             (his roll while running) when that close, then the steering is over; mkpillar = the pillar
-//                             Ook stands on (e_mk hasira); `roll` < 0: attack - within `near` he faces it and B is
-//                             pressed every 12 frames (a player's slashes), never over (until the line changes)
+//                             Ook stands on (e_mk hasira), dttongue = the Deku Toad's tongue; `roll` < 0: attack - within `near` he faces it and B is
+//                             pressed every 12 frames (roll -N: every N frames), never over (until the line changes)
 //   HP=@prof,n,value          set that actor's health (lab: skip a phase's health)
+//   DTDODGE                   the Deku Toad's jumps: stand while it is up, run off when it picks its spot (below)
 //   LIST=prof                 trace every actor of that profile once per change
 //   TRACE=prof[,frames]       trace that actor's pos / health every `frames` (default 15)
 // And always (with the file set): each TP miniboss / boss in the scene - its own fight counters as the Hero's Charm's
@@ -17,6 +18,7 @@ namespace zm {
 namespace minilab {
 struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, hp[48] = {}, steer[64] = {};
+    bool dtDodge = false;  // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a player's dodge)
     int traceProf = 0, traceEvery = 15;
 };
 Cmd g_cmd;
@@ -61,6 +63,7 @@ void read_file(const char* path) {
         else if (std::strncmp(line, "LIST=", 5) == 0) std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
         else if (std::strncmp(line, "HP=", 3) == 0) std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
         else if (std::strncmp(line, "STEER=", 6) == 0) std::snprintf(c.steer, sizeof(c.steer), "%s", line + 6);
+        else if (std::strncmp(line, "DTDODGE", 7) == 0) c.dtDodge = true;
         else if (std::strncmp(line, "TRACE=", 6) == 0) {
             std::sscanf(line + 6, "%x,%d", &c.traceProf, &c.traceEvery);
             if (c.traceEvery <= 0) c.traceEvery = 15;
@@ -107,7 +110,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     progress_trace();
     static int s_poll = 0;
     static long long s_mtime = -1;
-    if ((s_poll++ % 10) == 0) {
+    if ((s_poll++ % 3) == 0) {  // (every 3 frames: the driver scripts react through it)
         struct _stat64 st;
         const long long m = _stat64(s_path, &st) == 0 ? (long long)st.st_mtime * 1000 + (long long)st.st_size : -2;
         if (m != s_mtime) {
@@ -178,6 +181,53 @@ void ww_mini_lab(::daAlink_c* alink) {
             if (a == nullptr) break;
             trace_actor("trace", a);
         }
+    // DTDODGE: while the Deku Toad is up in its jump (e_dt.cpp:1041 executeJump modes 1-3) he stands; the frame it picks
+    // its landing spot (mode 4: his place + 20 frames of his run - none, he stands) he runs off (away from the middle,
+    // sideways near the wall) for 45 frames: it falls ~40 frames at 55 a frame
+    if (g_cmd.dtDodge) {
+        static int s_dodge = 0;  // frames of the sidestep left
+        static s16 s_dodgeYaw = 0;
+        camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
+        ::fopAc_ac_c* t = find_actor(::fpcNm_E_DT_e, -1, me->current.pos);
+        if (t != nullptr && cam != nullptr && static_cast<::daE_DT_c*>(t)->mAction == 4) {
+            const int mode = static_cast<::daE_DT_c*>(t)->mMode;
+            const s16 out = cM_atan2s(me->current.pos.x, me->current.pos.z);  // (from the middle to him)
+            s16 yaw;
+            if (mode == 4 && s_dodge == 0) {
+                s_dodge = 45;
+                const f32 r = std::sqrt(me->current.pos.x * me->current.pos.x + me->current.pos.z * me->current.pos.z);
+                // away from the middle (it lands facing home, its body reaching toward the middle: e_dt.cpp:1135), sideways
+                // when the wall is close
+                s_dodgeYaw = r > 1400.0f ? s16(out + 0x4000) : out;
+                ::zm::dev("minilab: toad landing spot picked at ({:.0f}, {:.0f}) - run off (yaw {:#x}) from ({:.0f}, {:.0f})", t->current.pos.x,
+                          t->current.pos.z, int(u16(s_dodgeYaw)), me->current.pos.x, me->current.pos.z);
+            }
+            if (mode >= 5) {  // (dev: its body spheres - what presses him - against his place)
+                ::daE_DT_c* dt = static_cast<::daE_DT_c*>(t);
+                const cXyz& c0 = *dt->mBodyCcSph[0].GetCP();
+                const cXyz& c1 = *dt->mBodyCcSph[1].GetCP();
+                ::zm::dev("minilab: toad mode {} y {:.0f} sph0 ({:.0f}, {:.0f}, {:.0f}) r {:.0f} sph1 ({:.0f}, {:.0f}, {:.0f}) r {:.0f} | him ({:.0f}, {:.0f}, {:.0f})",
+                          mode, t->current.pos.y, c0.x, c0.y, c0.z, dt->mBodyCcSph[0].GetR(), c1.x, c1.y, c1.z, dt->mBodyCcSph[1].GetR(),
+                          me->current.pos.x, me->current.pos.y, me->current.pos.z);
+            }
+            interface_of_controller_pad& pad0 = ::mDoCPd_c::getCpadInfo(PAD_1);
+            if (s_dodge > 0) {
+                s_dodge--;
+                yaw = s_dodgeYaw;
+            } else {  // (up there: he stands, so it picks his own spot - no lead)
+                pad0.mMainStickPosX = pad0.mMainStickPosY = pad0.mMainStickValue = 0.0f;
+                return;
+            }
+            interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
+            const s16 a = s16(0x8000 + (yaw - ::dCam_getControledAngleY(cam)));
+            pad.mMainStickPosX = cM_ssin(a);
+            pad.mMainStickPosY = -cM_scos(a);
+            pad.mMainStickValue = 1.0f;
+            pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+            return;
+        }
+        s_dodge = 0;
+    }
     // the steering: the main stick a player would push, from TP's camera, toward the target; A once at `roll`
     if (g_cmd.steer[0] != 0 && std::strcmp(s_steerDone, g_cmd.steer) != 0) {
         cXyz t;
@@ -189,6 +239,20 @@ void ww_mini_lab(::daAlink_c* alink) {
             if (::fopAc_ac_c* a = find_actor(::fpcNm_E_MK_e, -1, me->current.pos)) {
                 ::fopAc_ac_c* p = reinterpret_cast<::e_mk_class*>(a)->hasira;
                 if (p != nullptr) t = p->current.pos, ok = true;
+            }
+        } else if (std::strncmp(g_cmd.steer, "dttongue", 8) == 0) {  // the Deku Toad's tongue (its weak point while down)
+            std::sscanf(g_cmd.steer + 8, ",%f,%f", &nearD, &roll);
+            if (::fopAc_ac_c* a = find_actor(::fpcNm_E_DT_e, -1, me->current.pos)) {
+                t = a->eyePos, ok = true;  // (down: its eye point is the tongue tip, e_dt.cpp:2272 mEyePosMode 1)
+                // its body between him and the tongue (he came down behind it): round it, 750 out on his side
+                const cXyz& c = a->current.pos;
+                const f32 bx = c.x - me->current.pos.x, bz = c.z - me->current.pos.z, bd = std::sqrt(bx * bx + bz * bz);
+                const f32 tx = t.x - me->current.pos.x, tz = t.z - me->current.pos.z, td = std::sqrt(tx * tx + tz * tz);
+                if (bd < 900.0f && td > bd && bd > 1.0f && td > 1.0f && (bx * tx + bz * tz) / (bd * td) > 0.5f) {
+                    f32 px = -bz / bd, pz = bx / bd;  // (perpendicular to him -> body)
+                    if (px * -bx + pz * -bz < 0.0f && (tx * px + tz * pz) < 0.0f) px = -px, pz = -pz;
+                    t.set(c.x + px * 750.0f, t.y, c.z + pz * 750.0f);
+                }
             }
         } else if (g_cmd.steer[0] == '@') {
             if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &nearD, &roll) >= 1)
@@ -204,7 +268,8 @@ void ww_mini_lab(::daAlink_c* alink) {
                 static int s_bf = 0;
                 set_yaw(cM_atan2s(dx, dz));
                 pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
-                if ((s_bf++ % 12) == 0) {
+                const int every = roll <= -2.0f ? int(-roll) : 12;  // (roll -N: B every N frames - fast enough to chain WW's combo)
+                if ((s_bf++ % every) == 0) {
                     pad.mButtonFlags |= PAD_BUTTON_B;
                     pad.mPressedButtonFlags |= PAD_BUTTON_B;
                     ::zm::dev("minilab: attack B at {:.0f}", d);
@@ -245,7 +310,8 @@ void ww_mini_lab(::daAlink_c* alink) {
                 pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
                 static int s_st = 0;
                 if ((s_st++ % 30) == 0)
-                    ::zm::dev("minilab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f}", t.x, t.y, t.z, d);
+                    ::zm::dev("minilab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} from ({:.0f}, {:.0f}) side {:#x}", t.x, t.y, t.z, d,
+                              me->current.pos.x, me->current.pos.z, int(u16(side)));
             }
         }
     }

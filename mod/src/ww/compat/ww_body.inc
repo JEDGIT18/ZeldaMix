@@ -1594,6 +1594,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_cs_face_off(g_body);      // clear any cutscene / sumo pri face (ww_cs_face.inc)
     ww::zm_roll_jump_pre(g_body);    // TP's Goron launch (ww_cannon.inc)
     ww::zm_throw_damage_pre(g_body);  // TP's throw damage (ww_throwdmg.inc)
+    ww::zm_pressed_pre(g_body);      // TP's pressed damage (the Deku Toad lands on him: ww_pressed.inc)
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     ww::zm_parry_guard(g_body);      // the enemy being parried can't hit him (ww_parry.inc)

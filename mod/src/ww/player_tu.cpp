@@ -53,6 +53,7 @@ namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  //
 #include "d/actor/d_grass.h"
 #include "d/d_camera.h"  // the miniboss lab steering (ww_mini_lab.inc)
 #include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
+#include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
 #include "ww/zm_charm.hpp"  // the bosses' own fight counters (ww_mini_lab.inc)
 #include <sys/stat.h>
 
@@ -161,6 +162,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge cat
 #include "ww/compat/ww_swordskill.inc"  // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
 #include "ww/compat/ww_board.inc"  // TP's ice leaf snowboarding (TP rides, WW stance)
 #include "ww/compat/ww_tproll.inc"  // TP's roll rules for TP's actors (checkFrontRoll, rollPlayerCrash)
+#include "ww/compat/ww_pressed.inc"  // TP's pressed damage (Deku Toad): WW down on his back while TP holds him
 #include "ww/compat/ww_sumo.inc"  // TP's sumo (TP wrestles, WW poses, optional sumo body)
 #include "ww/compat/ww_whistle.inc"  // TP's call grass and hawk (TP runs, WW poses)
 #include "ww/compat/ww_goroncatch.inc"  // TP's Goron / goat catch (TP runs, WW poses)
