@@ -95,6 +95,10 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     }
 }
 
+cXyz zm_parry_body(const ::fopAc_ac_c* e);  // (below)
+namespace {
+f32 zm_xz(const cXyz& a, const cXyz& b);
+}
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
     s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;
@@ -105,6 +109,24 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     s_parryHealth0 = enemy->health;
     s_parryContact = false;
     s_parryTrackN = 0;
+    // Ganondorf's duel: its ring hurts whoever touches it (WW's damage wall), and WW rolls round on his stick's side (right
+    // by default) whatever stands there: the other side, when only that one is free
+    if (w.type == 2 && ::zm::tp_parry_gnd_duel(enemy)) {
+        const cXyz E = zm_parry_body(enemy);
+        const f32 l = zm_xz(b->current.pos, E) + s_parryBodyR;
+        const auto blocked = [&](bool left) {
+            const s16 y = s16(s_parryDir + (left ? 0x4000 : -0x4000));
+            cXyz from(b->current.pos.x + 0.5f * l * cM_ssin(s_parryDir), b->current.pos.y + 60.0f, b->current.pos.z + 0.5f * l * cM_scos(s_parryDir));
+            cXyz to(from.x + (0.5f * l + 60.0f) * cM_ssin(y), from.y, from.z + (0.5f * l + 60.0f) * cM_scos(y));
+            b->mLinkLinChk.Set(&from, &to, NULL);
+            return dComIfG_Bgsp()->LineCross(&b->mLinkLinChk) != FALSE;
+        };
+        const bool left = b->mDirection == daPy_lk_c::DIR_LEFT;
+        if (blocked(left) && !blocked(!left)) {
+            b->mDirection = left ? daPy_lk_c::DIR_RIGHT : daPy_lk_c::DIR_LEFT;
+            ::zm::dev("parry: a wall on his {} side, rolls round the other", left ? "left" : "right");
+        }
+    }
     zm_parry_cam_trace(b, w.type);
     ::zm::dev("parry: A -> {} vs {} ({}) frame {:.1f} [{:.0f},{:.0f}) height {:.0f} bodyR {:.0f} from proc {}",
               w.type == 1 ? "jump over (BtJump)" : w.type == 2 ? "roll around (BtRoll)" : w.type == 3 ? "hop (BtVerticalJump)" : "?",
@@ -187,6 +209,8 @@ void zm_parry_track_jump(daPy_lk_c* b, const cXyz& E) {
 
 // Where it is: the middle of its feet and its head (TP's eyePos) - a lunging lizard's body is well ahead of its feet
 cXyz zm_parry_body(const ::fopAc_ac_c* e) {
+    cXyz c;
+    if (::zm::tp_parry_body(e, &c)) return c;
     return cXyz(0.5f * (e->current.pos.x + e->eyePos.x), e->current.pos.y, 0.5f * (e->current.pos.z + e->eyePos.z));
 }
 
@@ -243,6 +267,10 @@ void zm_parry_roll_face(daPy_lk_c* b) {
         b->shape_angle.y = cLib_targetAngleY(&b->current.pos, &E);
     }
 }
+
+// WW offers the chance during his own cuts only in its Ganondorf's tower (d_a_player_battle.inc setSpecialBattle(TRUE),
+// called by every cut proc): TP's Ganondorf duel (port rule)
+bool zm_parry_ganon(const daPy_lk_c* b) { return b->mpAttnActorLockOn != NULL && ::zm::tp_parry_gnd_duel(b->mpAttnActorLockOn); }
 
 // End of WW's cut inits (port rules): he faces the enemy where it is now
 void zm_parry_cut_aim(daPy_lk_c* b) {
@@ -446,5 +474,44 @@ void zm_parry_lab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
                   int(b->mAtCps[0].ChkAtHit() != 0));
     }
     s_proc = p;
+}
+
+// Lab ZM_DEV_GNDDUEL=1 (stage D_MN09B): straight to Ganondorf's sword duel the way TP restarts it after a death in it -
+// the dungeon switch his duel intro sets (d_a_b_gnd.cpp:3276), then TP's own room restart (startRestartRoom,
+// d_a_alink.cpp:13583): he starts on foot (d_a_b_gnd.cpp:4961, 3914-3940). Runs whoever is Link (hooks.cpp, every frame).
+// ZM_DEV_RESTART=frames,count,mode: TP's room restart (any stage) that many frames after Link's start, `count` times; start
+// mode 2 = on Epona again, 0 = on foot, -1 = the stage entered again (scene change crash check, 2026-11-24).
+void zm_restart_lab(::daAlink_c* a) {
+    static const char* s_v = std::getenv("ZM_DEV_RESTART");
+    static int s_frames = 0, s_count = 1, s_mode = 0, s_n = -1;
+    if (s_v == nullptr || a == nullptr) return;
+    if (s_n < 0) {
+        std::sscanf(s_v, "%d,%d,%d", &s_frames, &s_count, &s_mode);
+        s_n = 0;
+    }
+    if (s_count <= 0 || s_n++ < s_frames) return;
+    s_n = 0;
+    s_count--;
+    if (s_mode < 0) {  // (the stage entered again as it was: same start point and layer)
+        ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(), ::dComIfGp_getStartStagePoint(), ::dComIfGp_roomControl_getStayNo(),
+                                s8(::dComIfG_play_c::getLayerNo(0)));
+    } else {
+        ::dStage_restartRoom(::daPy_py_c::setParamData(::dComIfGs_getRestartRoomNo(), s_mode, 0xC9, 0), 0, 0);
+    }
+    ::zm::dev("restart lab: TP's room restart, start mode {} ({} left)", s_mode, s_count);
+}
+
+void zm_duel_lab(::daAlink_c* a) {
+    zm_restart_lab(a);
+    static const bool s_on = std::getenv("ZM_DEV_GNDDUEL") != nullptr;
+    static int s_wait = 0;
+    if (!s_on || a == nullptr || s_wait < 0 || std::strcmp(::dComIfGp_getStartStageName(), "D_MN09B") != 0) return;
+    static const int s_at = std::max(30, std::atoi(std::getenv("ZM_DEV_GNDDUEL")));  // (frames before it; 1: 30)
+    if (s_wait++ < s_at) return;
+    s_wait = -1;
+    if (::dComIfGs_isSaveDunSwitch(1)) return;
+    ::dComIfGs_onSaveDunSwitch(1);
+    ::dStage_restartRoom(::daPy_py_c::setParamData(::dComIfGs_getRestartRoomNo(), 0, 0xC9, 0), 0, 0);
+    ::zm::dev("gndduel: dungeon switch 1 on, TP's room restart");
 }
 }  // namespace ww
