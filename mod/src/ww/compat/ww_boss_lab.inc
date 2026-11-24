@@ -13,6 +13,7 @@
 //   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
 //   DSJUMP=dist             on a wall rail, A once Stallord's head is within dist and not behind him
 //   DSHEADHP=n              Stallord's head (phase 2) health set once - lab, skip earlier sword rounds
+//   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
@@ -44,6 +45,7 @@ struct Cmd {
     int dsSpine = -1;
     bool dsHit = false;
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
+    int hzCut = 0;   // HZCUT=dist
     int dsJump = 0;  // DSJUMP=dist: on a rail, A (the spinner's jump) once Stallord's head is within dist of him and ahead / inward  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
     int yoModel = -1;
     int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
@@ -163,6 +165,8 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "HZCUT=", 6) == 0) {
+            c.hzCut = std::atoi(line + 6);
         } else if (std::strncmp(line, "DSJUMP=", 7) == 0) {
             c.dsJump = std::atoi(line + 7);
         } else if (std::strncmp(line, "DSHEADHP=", 9) == 0) {
@@ -377,6 +381,29 @@ void ww_lab_boss(::daAlink_c* alink) {
             s_dsHeadHpDone = g_cmd.dsHeadHp;
             ::zm::dev("bosslab: Stallord's head health set to {}", g_cmd.dsHeadHp);
             break;
+        }
+    }
+    // Puppet Zelda (E_HZELDA): her health / action / ball on each change; HZCUT = the moment a player cuts at her ball
+    // (TP counts any cut's first 5 frames with the Master Sword: mPlAtSph, d_a_e_hzelda.cpp:1025-1060)
+    if (::fopAc_ac_c* a = find_actor(::fpcNm_E_HZELDA_e, -1, b->current.pos)) {
+        ::e_hzelda_class* z = reinterpret_cast<::e_hzelda_class*>(a);
+        static char s_hzLine[96] = {};
+        char now[96];
+        std::snprintf(now, sizeof(now), "act %d mode %d hp %d ball %d demo %d", int(z->mAction), int(z->mMode), int(a->health),
+                      int(z->field_0x6e4), int(z->mDemoMode));
+        if (std::strcmp(now, s_hzLine) != 0) {
+            std::snprintf(s_hzLine, sizeof(s_hzLine), "%s", now);
+            ::zm::dev("boss: 0x1cb Puppet Zelda {} (his proc {:#x})", now, int(b->mCurProc));
+        }
+        static int s_hzWait = 0;
+        if (s_hzWait > 0) s_hzWait--;
+        if (g_cmd.hzCut > 0 && z->field_0x6e4 == 2 && s_hzWait == 0) {
+            const cXyz d = cXyz(z->mBallPos) - (b->current.pos + cXyz(0.0f, 110.0f, 0.0f));
+            if (d.abs() < f32(g_cmd.hzCut)) {
+                ::zm::g_labPress |= PAD_BUTTON_B;
+                s_hzWait = 12;
+                ::zm::dev("bosslab: cut (B) at her ball {:.0f} away", d.abs());
+            }
         }
     }
     // DSJUMP: the moment a player presses A on a wall rail - his head near and not behind him (TP: the rail jump turns
