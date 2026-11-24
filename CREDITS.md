@@ -38,3 +38,18 @@ ZeldaMix converts it on the next launch. Without a pack, Link keeps his own clot
   wears them. Nothing else from the mod is used.
 - **Install:** download `vacation_link.zip` (MD5 `e0612ad37be3e2ecdcfacf51319dd964`) and unzip it into
   `packs/sumo/` (ZeldaMix looks for its `Link.arc`). Without it, Link wrestles in his own clothes.
+
+## Upstream projects & tools
+
+- **Dusklight** — native PC port of *The Legend of Zelda: Twilight Princess* and its C++ native mod SDK
+  (function hooks, UI/config/host services, and `add_mod` build integration) that hosts ZeldaMix.
+- **[`zeldaret/tww`](https://github.com/zeldaret/tww)** — *The Legend of Zelda: The Wind Waker* decompilation
+  ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), commit `342d447b6b6b3bafe7a0dc42d6b1e36b2de172e0`).
+  Wind Waker Link's player code (`daPy_lk_c`), weapon/item actors, and JParticle sources are vendored in
+  `mod/ww/tww/` and adapted to compile against Dusklight's engine headers.
+- **[`zeldaret/tp`](https://github.com/zeldaret/tp)** — *The Legend of Zelda: Twilight Princess* decompilation,
+  whose engine structures and headers underpin Dusklight and ZeldaMix's Twilight Princess integration layer.
+- **[`{fmt}`](https://github.com/fmtlib/fmt)** — string formatting library provided through Dusklight's mod SDK
+  (`FEATURES game fmt`).
+- **AMD R600/R700 `addrlib` (public algorithm)** — reference for Wii U GX2 surface untiling in
+  `mod/src/hd/gx2.cpp`.
