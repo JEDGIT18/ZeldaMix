@@ -2168,7 +2168,7 @@ BOOL daPy_lk_c::setTalkStatus() {
 
 /* 80108634-801086C8       .text setHintActor__9daPy_lk_cFv */
 int daPy_lk_c::setHintActor() {
-    if (dComIfGp_att_getZHint() != 0 && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {
+    if (false /* [zeldamix] TP's hints are Z's (ww_midnacall.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {
         setDoButtonQuake();
         onResetFlg0(daPyRFlg0_UNK100);
         dComIfGp_setDoStatus(dActStts_ba_sake__dupe_31);

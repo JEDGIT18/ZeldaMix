@@ -1310,6 +1310,14 @@ RULES = [
     (r"(?<!m34D0--;\n        )(?<!m34D0--;\r\n        )dComIfGp_setDoStatus\(dActStts_LET_GO_e\);",
      "dComIfGp_setDoStatus(dActStts_DROP_e); // [zeldamix] TP's \"Drop down\" (climb, ladder, ledge hang)",
      "climb/ladder/ledge: TP's Drop down"),
+    # Hints: WW's hint (Tingle / the King of Red Lions) took the A button - nothing else on A while one is on offer.
+    # TP's hints (Midna's: Tag_Mhint, wolf jump tags, warp bridges, the sky cannon, volcano bombs) are Z's: TP Link's
+    # A never looks at them (the one reader: daAlink_c::orderZTalk, d_a_alink.cpp:11532; ours: ww_midnacall.inc).
+    # With WW's rule WW Link had no A prompt anywhere in a hint's reach: all of Goron Mines rooms 1, 3, 4 (the door
+    # to room 3 gave no "Open"), many Forest Temple rooms...
+    (r"    if \(dComIfGp_att_getZHint\(\) != 0 && !dComIfGp_event_runCheck\(\) && !checkPlayerDemoMode\(\)\) \{",
+     "    if (false /* [zeldamix] TP's hints are Z's (ww_midnacall.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {",
+     "hints: not on A"),
 ]
 
 
