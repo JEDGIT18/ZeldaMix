@@ -112,6 +112,7 @@ BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice bl
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge catch from a slide (TP)
+bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);  // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's

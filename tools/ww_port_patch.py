@@ -416,6 +416,10 @@ RULES = [
     # upside down it spun, user)
     (r"(\r?\n    setNeckAngle\(\);)(\r?\n)(?!\s+zm_magne_neck)",
      r"\1\2    zm_magne_neck(this); // [zeldamix] TP's magnets\2", "magnet: neck"),
+    # X on a magnetic wall or ceiling (!cBgW_CheckBGround): TP takes Iron Boots off immediately and falls
+    (r"(if \(itemNo == dItemNo_IRON_BOOTS_e \|\| itemNo == dItemNo_WATER_BOOTS_e\) \{\r?\n)(?!                if \(zm_magne_boots_button)(                procBootsEquip_init\(itemNo\);)",
+     r"\1                if (zm_magne_boots_button(this, itemNo)) return TRUE; // [zeldamix] TP: wall/ceiling X drops immediately\n\2",
+     "magnet: wall/ceiling X boots off"),
     # TP's bottles (user: TP contents and rules, WW animations and look; ww_bottle.inc)
     (r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
      r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",

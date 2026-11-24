@@ -156,7 +156,10 @@ void zm_gc_sync(daPy_lk_c* b, ::daAlink_c* a) {
     b->mNormalSpeed = 0.0f;
     b->speedF = 0.0f;
 }
+daPy_lk_c* s_bootsAppliedBody = nullptr;  // one-shot per body so X can unequip Iron Boots cleanly
 }  // namespace
+
+void zm_goroncatch_reset() { s_bootsAppliedBody = nullptr; }
 
 // checkNextActionFromButton (port rule), after setDoStatus: as TP's checkNextAction - a Goron rolling at
 // him (TP's side move) or Bo's goat game: TP's procs take him; TP's "Grab" on Dangoro / a cow, A (held)
@@ -165,10 +168,13 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     zm_gc_lab_evbits();
     static const bool s_bootsOn = std::getenv("ZM_DEV_BOOTSON") != nullptr;  // lab: he starts in the Iron Boots
-    // (until his first catch: the story lab enters the stage again with a new body)
-    if (s_bootsOn && !s_gcStarted && !b->checkEquipHeavyBoots()) {
-        b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
-        ::zm::dev("lab: WW Link in the Iron Boots");
+    // Equip once per WW Link body (reset in ww_body_destroy) so taking boots off with X is never overridden
+    if (s_bootsOn && s_bootsAppliedBody != b && !s_gcStarted) {
+        s_bootsAppliedBody = b;
+        if (!b->checkEquipHeavyBoots()) {
+            b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+            ::zm::dev("lab: WW Link in the Iron Boots");
+        }
     }
     // (not while he gets up or reels: TP Link's damage procs end before checkNextAction runs; WW's get-up
     // looks for its next move ~0.25 s before its end)

@@ -3807,6 +3807,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     {
         if (mAcch.ChkGroundHit() && (!daPy_lk_c::checkPlayerFly())) {
             if (itemNo == dItemNo_IRON_BOOTS_e || itemNo == dItemNo_WATER_BOOTS_e) {
+                if (zm_magne_boots_button(this, itemNo)) return TRUE; // [zeldamix] TP: wall/ceiling X drops immediately
                 procBootsEquip_init(itemNo);
             } else {
                 if (isEsa(itemNo)) {

@@ -103,6 +103,18 @@ f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {
 bool zm_magne_on() { return s_zmMagne; }
 bool zm_magne_hold(daPy_lk_c* b) { return s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e; }
 
+// On a magnetic wall or ceiling (!cBgW_CheckBGround), TP (d_a_alink.cpp:14635,14640 -> ITEM_PROC_SET_HVYBOOTS ->
+// d_a_alink_hvyboots.inc:63-66) takes Iron Boots off immediately without procBootsEquip and falls (procFallInit(1, 5.0f)).
+// Floor magnets (cBgW_CheckBGround) keep procBootsEquip so WW bends and unequips at frame 11 like TP.
+bool zm_magne_boots_button(daPy_lk_c* b, u16 itemNo) {
+    if (itemNo != dItemNo_IRON_BOOTS_e || !s_zmMagne || !b->checkEquipHeavyBoots()) return false;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == NULL || cBgW_CheckBGround(a->mMagneBootsTopVec.y)) return false;
+    b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+    zm_magne_off(b, "boots off");
+    return b->procFall_init(1, 5.0f);
+}
+
 // After his neck look (port rule): off the floor, eased back to straight ahead
 void zm_magne_neck(daPy_lk_c* b) {
     zm_horse_body(b);  // (ww_horse.inc: TP's aim twist on Epona)
