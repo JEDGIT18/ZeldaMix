@@ -26,6 +26,7 @@
 //   SPAWN=prof,param,dx,dy,dz   a TP actor of that profile (hex) made at his position + the offset, in his facing (once per line)
 //   MOVEACT=prof,n,ax,ay,az,period  that actor swings +-a round where it was first seen, a sine of `period` frames (a moving target)
 //   LIFE=n                  his life in quarter hearts, set once per line (0: his death)
+//   HZITEM                  (with HZCUT) X instead of B (an empty bottle there)
 //   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
@@ -66,6 +67,7 @@ struct Cmd {
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
     bool hits = false;  // HITS
+    bool hzItem = false;  // HZITEM
     f32 bowFire = 0.0f;  // BOWFIRE=range
     char spawn[64] = {}, life[16] = {}, moveAct[64] = {};
     bool obHang = false;
@@ -219,6 +221,8 @@ void read_file(const char* path) {
             std::sscanf(line + 6, "%x,%f,%d,%x,%x", &c.fightProf, &c.fightDist, &c.fightPeriod, &c.fightMask, &c.fightItem);
         } else if (std::strncmp(line, "FIGHTMODE=", 10) == 0) {
             c.fightMode = std::atoi(line + 10);
+        } else if (std::strncmp(line, "HZITEM", 6) == 0) {
+            c.hzItem = true;
         } else if (std::strncmp(line, "HZCUT=", 6) == 0) {
             c.hzCut = std::atoi(line + 6);
         } else if (std::strncmp(line, "DSJUMP=", 7) == 0) {
@@ -672,8 +676,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         if (g_cmd.hzCut > 0 && z->field_0x6e4 == 2 && s_hzWait == 0) {
             const cXyz d = cXyz(z->mBallPos) - (b->current.pos + cXyz(0.0f, 110.0f, 0.0f));
             if (d.abs() < f32(g_cmd.hzCut)) {
-                ::zm::g_labPress |= PAD_BUTTON_B;
-                s_hzWait = 12;
+                ::zm::g_labPress |= g_cmd.hzItem ? PAD_BUTTON_X : PAD_BUTTON_B;
+                s_hzWait = g_cmd.hzItem ? 40 : 12;
                 ::zm::dev("bosslab: cut (B) at her ball {:.0f} away", d.abs());
             }
         }
