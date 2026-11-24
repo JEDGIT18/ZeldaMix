@@ -55,6 +55,8 @@ void ww_body_draw_effects();
 void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
 bool ww_body_own_event();                 // his own event (bottle use)
 bool ww_body_out_of_air();                // TP's air meter ran out (Iron Boots under water)
+bool ww_body_shock_holds_death();         // TP's electric shock runs on him (ww_elec.inc)
+void ww_body_shock_watch(daAlink_c* link, bool wwRan);
 bool ww_whistle_tp_runs(daAlink_c* link);  // TP's call grass and hawk procs (ww_whistle.inc)
 bool ww_goroncatch_tp_runs(daAlink_c* link);  // TP's Goron / goat catch procs (ww_goroncatch.inc)
 void ww_goroncatch_dev();                  // dev: thrown Gorons (ww_goroncatch.inc, ZM_DEV_CATCHTRACE)
@@ -284,6 +286,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (s_tpLink) return "lab: TP Link";
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
+    if ((dComIfGs_getLife() == 0 || ww_body_out_of_air()) && ww_body_shock_holds_death()) return nullptr;  // (TP: after the shock)
     if (dComIfGs_getLife() == 0) return "dead";
     if (ww_body_out_of_air()) return "dead";  // drowned: TP's death (checkDeadHP: air meter empty)
     return nullptr;
@@ -461,6 +464,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     g_linkExec = 1;
     const bool wwRan = !why && ww_body_create(link) && ww_body_execute(link);
     g_linkExec = 0;
+    ww_body_shock_watch(link, wwRan);
     if (wwRan) {
         g_wwRanThisFrame = true;
         // TP's clothes change (collection menu setClothesChange) reloads TP Link's model from the top of

@@ -8227,9 +8227,8 @@ BOOL daPy_lk_c::procElecDamage() {
     if (mProcVar0.m34D0 > 0) {
         mProcVar0.m34D0--;
     } else {
-        dComIfGp_event_reset();
         endDemoMode();
-        const int zmEnd = zm_elec_end(this); // [zeldamix] TP: thrown in the air or by a large blow
+        const int zmEnd = zm_elec_end(this); // [zeldamix] its event ended; TP: thrown in the air or by a large blow
         if (zmEnd == 2) return true;
         if (zmEnd == 1) {
             checkNextMode(0);

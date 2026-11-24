@@ -1329,8 +1329,8 @@ RULES = [
      r"\1zm_elec_swim(this); /* [zeldamix] under the surface he stays there */ \2", "electric while swimming"),
     (r"mProcVar0\.m34D0 = m_HIO->mDam\.mElecDamage\.m\.field_0x0;",
      "mProcVar0.m34D0 = zm_elec_start(this, param_1 != 0); // [zeldamix] TP's time, camera", "electric start"),
-    (r"if \(mAcch\.ChkGroundHit\(\) && mProcVar3\.m34D6 == 0\) \{(\r?\n)(            checkNextMode\(0\);\r?\n        \} else \{\r?\n            if \(mProcVar3\.m34D6 != 0\))",
-     r"const int zmEnd = zm_elec_end(this); // [zeldamix] TP: thrown in the air or by a large blow\1        if (zmEnd == 2) return true;\1        if (zmEnd == 1) {\1\2", "electric end"),
+    (r"(?:dComIfGp_event_reset\(\);\r?\n        )?endDemoMode\(\);\r?\n        if \(mAcch\.ChkGroundHit\(\) && mProcVar3\.m34D6 == 0\) \{(\r?\n)(            checkNextMode\(0\);\r?\n        \} else \{\r?\n            if \(mProcVar3\.m34D6 != 0\))",
+     r"endDemoMode();\1        const int zmEnd = zm_elec_end(this); // [zeldamix] its event ended; TP: thrown in the air or by a large blow\1        if (zmEnd == 2) return true;\1        if (zmEnd == 1) {\1\2", "electric end"),
     # ... and TP's damage for his own blow on an electrified target (setDamagePointNormal(2)); WW took 1
     (r"setDamagePoint\(-1\.0f\);(\r?\n\s+onResetFlg0\(daPyRFlg0_UNK80000\);)",
      r"setDamagePoint(-2.0f); // [zeldamix] TP's\1", "electric own blow damage"),
