@@ -186,7 +186,9 @@ void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
         if (f <= 25.0f) open(w, ROLL, 18.0f, 24.0f, f, 450.0f, 230.0f, 125.0f, "Ganondorf double slash, first (G)");
         else open(w, ROLL, 33.0f, 40.0f, f, 450.0f, 230.0f, 125.0f, "Ganondorf double slash, second (G)");
         break;
-    case 17:  // (its last frames: the sweep's warning starts here)
+    case 17:  // (its last frames, the kick's hit frames 2-12 over: the sweep's warning starts here)
+        if (f <= 12.0f) break;
+        [[fallthrough]];
     case 18: open(w, ROLL, 10.0f, 20.0f, g->mMoveMode == 18 ? f : f - 14.0f, 500.0f, 230.0f, 125.0f, "Ganondorf sweep (E)"); break;
     default: break;
     }
@@ -219,7 +221,10 @@ void tp_parry_spend(const fopAc_ac_c* a) {
     const fpc_ProcID id = fopAcM_GetID(const_cast<fopAc_ac_c*>(a));
     if (spent_of(id) != nullptr) return;
     const ParryWindow& w = tp_parry_window(a);
-    if (w.type == 0) return;
+    // (before its chance shows: a blow of another part of the attack - Ganondorf's kick before his sweep; an attack's own
+    // blows come 10 frames after its chance opens)
+    if (w.type == 0 || w.now < w.start - 1.5f) return;
+    if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_B_GND_e && static_cast<const b_gnd_class*>(a)->mMoveMode == 17) return;  // (the kick's last hit frame is seen a frame later)
     Spent* slot = &s_spent[0];
     for (Spent& sp : s_spent) {
         if (sp.id == fpcM_ERROR_PROCESS_ID_e) {
