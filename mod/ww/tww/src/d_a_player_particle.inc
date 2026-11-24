@@ -1241,7 +1241,7 @@ void daPy_lk_c::setDamageEmitter() {
     if (tgHitGObj != NULL) {
         if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK3) {
             setDamageCurseEmitter();
-        } else if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNKB) {
+        } else if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNKB || zm_tp_elec_hit(tgHitGObj)) { // [zeldamix] TP's electric blows
             setDamageElecEmitter();
         } else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || zm_tp_fire_hit(tgHitGObj)) { // [zeldamix] TP's fire blows
             setDamageFlameEmitter();

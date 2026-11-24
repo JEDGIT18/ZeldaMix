@@ -41,6 +41,7 @@ int zm_tp_proc_for(const daPy_lk_c* b) {
     switch (b->mCurProc) {
     case daPy_lk_c::daPyProc_FRONT_ROLL_e: return ::daAlink_c::PROC_FRONT_ROLL;
     case daPy_lk_c::daPyProc_JUMP_CUT_e: return ::daAlink_c::PROC_CUT_JUMP;            // (Darknut, d_a_b_tn.cpp:4143)
+    case daPy_lk_c::daPyProc_ELEC_DAMAGE_e: return ::daAlink_c::PROC_ELEC_DAMAGE;      // (checkElecDamage: Bari, Puppet Zelda)
     case daPy_lk_c::daPyProc_CUT_TURN_MOVE_e: return ::daAlink_c::PROC_CUT_TURN_MOVE;  // (Darknut 3291; butterflies)
     }
     return -1;

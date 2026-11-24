@@ -5191,7 +5191,7 @@ BOOL daPy_lk_c::changeDamageProc() {
             } else if (attribCode == dBgS_Attr_ELECTRICITY_e) {
                 setDamageElecEmitter();
             }
-            if (daPy_dmEcallBack_c::checkElec()) {
+            if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && zm_tp_elec_hit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material
                 if (checkModeFlg(ModeFlg_ROPE)) {
                     return procElecDamage_init(NULL);
                 } else if (checkModeFlg(ModeFlg_SWIM)) {
@@ -5209,7 +5209,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                 checkElecReturnDamage(&mAtCps[1], &sp8) ||
                 checkElecReturnDamage(&mAtCps[2], &sp8)
             ) {
-                setDamagePoint(-1.0f);
+                setDamagePoint(-2.0f); // [zeldamix] TP's
                 onResetFlg0(daPyRFlg0_UNK80000);
                 setDamageElecEmitter();
                 changePlayer(this);
@@ -5241,7 +5241,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                 changePlayer(this);
                 setDamagePoint(-damage);
                 fopAc_ac_c* grab_actor = mActorKeepGrab.getActor();
-                if (daPy_dmEcallBack_c::checkElec()) {
+                if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && zm_tp_elec_hit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material
                     if (procElecDamage_init(NULL)) {
                         return TRUE;
                     }
@@ -8180,13 +8180,13 @@ BOOL daPy_lk_c::procLavaDamage() {
 
 /* 80118C58-80118E6C       .text procElecDamage_init__9daPy_lk_cFPC4cXyz */
 BOOL daPy_lk_c::procElecDamage_init(const cXyz* param_1) {
-    if (!dComIfGp_event_compulsory(this)) {
+    if (!zm_elec_event(this)) { // [zeldamix] TP's
         return false;
     }
     mDemo.setSpecialDemoType();
     int iVar2 = checkShipRideUseItem(0);
     if (checkModeFlg(ModeFlg_SWIM)) {
-        current.pos.y += m35C4;
+        zm_elec_swim(this); /* [zeldamix] under the surface he stays there */ current.pos.y += m35C4;
         mProcVar2.m34D4 = 1;
         swimOutAfter(1);
     } else {
@@ -8203,7 +8203,7 @@ BOOL daPy_lk_c::procElecDamage_init(const cXyz* param_1) {
     speed.y = 0.0f;
     setSingleMoveAnime(ANM_DAMBIRI, m_HIO->mDam.mElecDamage.m.field_0x4, 0.0f, -1, m_HIO->mDam.mElecDamage.m.field_0x8);
     mDamageWaitTimer = m_HIO->mDam.m.field_0x0;
-    mProcVar0.m34D0 = m_HIO->mDam.mElecDamage.m.field_0x0;
+    mProcVar0.m34D0 = zm_elec_start(this, param_1 != 0); // [zeldamix] TP's time, camera
     if (param_1 != 0) {
         m370C = current.pos - *param_1;
         mProcVar3.m34D6 = 1;
@@ -8229,7 +8229,9 @@ BOOL daPy_lk_c::procElecDamage() {
     } else {
         dComIfGp_event_reset();
         endDemoMode();
-        if (mAcch.ChkGroundHit() && mProcVar3.m34D6 == 0) {
+        const int zmEnd = zm_elec_end(this); // [zeldamix] TP: thrown in the air or by a large blow
+        if (zmEnd == 2) return true;
+        if (zmEnd == 1) {
             checkNextMode(0);
         } else {
             if (mProcVar3.m34D6 != 0) {
