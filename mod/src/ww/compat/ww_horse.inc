@@ -1131,6 +1131,8 @@ bool zm_horse_tp_voice(u32 tpVoice) {
         break;
     case ::Z2SE_AL_V_JUMP_S: case ::Z2SE_AL_V_JUMP_L: v = 6; break;
     case ::Z2SE_AL_V_CLING_HORSE: v = 32; break;
+    case ::Z2SE_AL_V_DIE: case ::Z2SE_AL_V_DIE_SHORT:
+        return false;  // (death voices handled by tp_voice_catch_all -> WW 22 / 23)
     default:
         ::zm::dev("horse: TP voice {:#x} muted (no WW voice)", tpVoice);
         return true;
@@ -1773,16 +1775,17 @@ void zm_horse_concat(daPy_lk_c* b) {
         zm_horse_arm_install(b);
         zm_hstory_arm_install(b);  // (the key catch's arm: ww_horse_story.inc)
     }
+    const bool dead = on && a->mProcID == ::daAlink_c::PROC_DEAD;
     const bool itemOut = on && s_hsItemState != 0;  // (his bow / boomerang arms: WW's own)
-    s_hsJntOn[0] = (on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree) || (on && s_hsRodeoW > 0.01f);  // (his arm on her bucks)
-    s_hsJntOn[1] = on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
-    s_hsJntOn[2] = s_hsJntOn[3] = on;
+    s_hsJntOn[0] = (!dead && on && !swordProc && !itemOut && !s_hsSwordRest && !s_hsUpperFree) || (!dead && on && s_hsRodeoW > 0.01f);  // (his arm on her bucks)
+    s_hsJntOn[1] = !dead && on && a->mProcID != ::daAlink_c::PROC_HORSE_CUT_TURN && !itemOut && !s_hsSwordRest && !s_hsUpperFree;
+    s_hsJntOn[2] = s_hsJntOn[3] = on && !dead;
     s_hsArmYaw = b->shape_angle.y;
     // aiming his bow / boomerang on her (and his on-foot bow view): his upper body's root stood up along
     // his aim's up (zm_horse_chn_cb), so his arms hold them as on foot (seated, WALKPULL and her saddle
     // hunched him forward: the bow arm bent, the bow by his chest - TP Link sits up to aim too)
-    const bool fpView = on && g_zmHsAim == 1 && zm_horse_bow_subject(b);
-    s_hsChnUpright = fpView || (on && s_hsItemState != 0);
+    const bool fpView = !dead && on && g_zmHsAim == 1 && zm_horse_bow_subject(b);
+    s_hsChnUpright = fpView || (!dead && on && s_hsItemState != 0);
     s_hsSubjectAgo = fpView ? 0 : std::min(s_hsSubjectAgo + 1, 999);
     if (s_hsChnUpright) {
         const s16 yaw = s16(b->shape_angle.y + b->mBodyAngle.y), pitch = b->mBodyAngle.x;

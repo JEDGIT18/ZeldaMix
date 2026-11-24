@@ -272,13 +272,13 @@ const char* tp_handoff_reason(daAlink_c* link) {
     if (tp_sumo(link)) return "sumo";
     if (ww::zm_bosshang_tp_runs(link)) return "bosshang";  // TP's boss body hang (Morpheel, Argorok's back): TP runs it, WW Link drawn (ww_hookactor.inc)
     if (ww_goroncatch_tp_runs(link)) return "goroncatch";  // TP's Goron / goat catch: TP runs it, WW Link drawn (ww_goroncatch.inc)
+    // Lab only: TP Link in the same lab setup, for side-by-side comparisons (must outrank "dead")
+    static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
+    if (s_tpLink) return "lab: TP Link";
     // sheets/handoffs.json "dead": WW's death is part of its event/demo procs, which hand off to TP; TP
     // runs death and game over (or a fairy revive, after which WW Link is back)
     if (dComIfGs_getLife() == 0) return "dead";
     if (ww_body_out_of_air()) return "dead";  // drowned: TP's death (checkDeadHP: air meter empty)
-    // Lab only: TP Link in the same lab setup, for side-by-side comparisons
-    static const bool s_tpLink = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
-    if (s_tpLink) return "lab: TP Link";
     return nullptr;
 }
 

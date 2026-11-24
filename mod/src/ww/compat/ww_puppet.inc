@@ -231,6 +231,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     zm_puppet_monkey_place(b, tp, &pos, yaw);  // hung from TP's monkey chain (ww_sw_monkey.inc)
     zm_puppet_freezefire_place(b, tp, &pos);    // thrown up out of TP's lava (ww_freezefire.inc)
     zm_puppet_sumo_place(tp, &pos);             // TP's sumo moves TP Link's body (ww_sumo.inc)
+    zm_puppet_dead_place(tp, &pos);             // TP's ground death moves TP Link's body under camera 9 (ww_dead.inc)
     zm_puppet_goroncatch_place(tp, &pos, &yaw);  // TP's catch and throw move and turn it (ww_goroncatch.inc)
     zm_csduel_place(tp, &pos);                  // his last blow on Ganondorf (ww_cs_duel.inc)
     zm_puppet_horse_place(tp, &pos, &yaw);      // on TP's Epona: his hips on TP Link's (ww_horse.inc)

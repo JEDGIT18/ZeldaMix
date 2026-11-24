@@ -232,6 +232,21 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
         ::zm::dev("voices: TP voice {:#x} {} muted (his WW large damage voices it)", tp, name);
         return true;
     }
+    // Underwater death (TP startLinkVoice swaps in-water voices to UNDER_WATER; Iron Boots drowning
+    // enters PROC_DEAD on the bottom with Z2SE_AL_V_DIE while underwater): map both to WW voice 23.
+    if (proc == daAlink_c::PROC_DEAD) {
+        const bool underwater = tp == u32(Z2SE_AL_V_UNDER_WATER) ||
+                                (tp == u32(Z2SE_AL_V_DIE) &&
+                                 (a->checkNoResetFlg0(daPy_py_c::FLG0_WATER_IN_MOVE) ||
+                                  !a->checkNoResetFlg0(daPy_py_c::FLG0_SWIM_UP) ||
+                                  (dComIfGp_getOxygenShowFlag() && dComIfGp_getNowOxygen() == 0)));
+        if (underwater) {
+            ::zm::ww_voice(23, pos, reverb);
+            ::zm::dev("voices: TP voice {:#x} {} -> WW voice 23 (underwater death, TP proc {:#x}, {})",
+                      tp, name ? name : "?", proc, why ? why : "outside Link's frames");
+            return true;
+        }
+    }
     if (r == nullptr || r->ww < 0) {
         trace_muted(tp, name, r == nullptr ? "no WW voice" : "table: muted", proc);
         return true;
