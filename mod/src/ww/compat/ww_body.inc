@@ -634,6 +634,7 @@ int fp_cb(J3DJoint* node, int timing) {
 
 void fp_arm_install(ww::daPy_lk_c* b) {
     fp_load_dev();
+    ww::zm_hstory_arm_remove(b);  // (the horse arm callbacks of the last body: ww_horse_story.inc)
     static const J3DJointCallBack kCb[2][3] = {{fp_cb<0, 0>, fp_cb<0, 1>, fp_cb<0, 2>}, {fp_cb<1, 0>, fp_cb<1, 1>, fp_cb<1, 2>}};
     for (int arm = 0; arm < 2; arm++) {
         FpArm& a = g_fpArms[arm];

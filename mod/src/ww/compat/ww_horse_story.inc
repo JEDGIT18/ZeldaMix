@@ -514,6 +514,17 @@ int zm_hstory_arm_cb(::J3DJoint* node, int timing) {
     }
     return 1;
 }
+// A new body (scene change): his model's joints outlive the old one. Off again before the body hooks its own arm callbacks
+// (fp_arm_install): hooked over this one, whose "previous" is that same callback, the two called each other for ever - the
+// game crashed on the next scene after any ride on Epona (stack overflow, cdb trace 2026-11-24 D_MN09B restart)
+void zm_hstory_arm_remove(daPy_lk_c* b) {
+    static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>, zm_hstory_arm_cb<1>};
+    const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
+    for (int i = 0; i < 2; i++) {
+        ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
+        if (j->getCallBack() == kCb[i]) j->setCallBack(s_hsKeyCbPrev[i]);
+    }
+}
 void zm_hstory_arm_install(daPy_lk_c* b) {
     static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>, zm_hstory_arm_cb<1>};
     const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
