@@ -282,7 +282,8 @@ void zm_spin_sphere(daPy_lk_c* b) {
         s_spinMade = true;
     }
     // his spin's own attack values (type, power, material, class, sound; WW's hit marks: ww_spin_hit_mark)
-    s_spinSph.SetAtType(b->mAtCyl.GetAtType());
+    // (type: TP's own, daAlink_c::initCutTurnAt - the cylinder's is set after his execute, one frame late here: ww_sword_at_type)
+    s_spinSph.SetAtType(a->getSwordAtType());
     s_spinSph.SetAtAtp(b->mAtCyl.GetAtAtp());
     s_spinSph.SetAtMtrl(b->mAtCyl.GetAtMtrl());
     s_spinSph.SetAtSpl(dCcG_At_Spl(b->mAtCyl.GetAtSpl()));
@@ -303,6 +304,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
         s_spinSph.ResetAtHit();
         s_spinSph.OnAtSetBit();
         s_spinSph.StartCAt(c);
+        ::zm::dev("spin: TP sphere on, type {:#x} (proc {})", u32(s_spinSph.GetAtType()), int(b->mCurProc));
     } else {
         // the last frame's hit: WW's big hit mark (TP's own mark is off, as for his other colliders)
         const bool hit = s_spinSph.ChkAtHit() && s_spinSph.GetAtHitAc() != NULL;
@@ -311,7 +313,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
             ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_CRITICALHITFLASH, p);
             cXyz sc(2.0f, 2.0f, 2.0f);
             ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, p, NULL, &sc);
-            ::zm::dev("spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f}", p->x, p->y, p->z, s_spinR);
+            ::zm::dev("spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f} type {:#x}", p->x, p->y, p->z, s_spinR, u32(s_spinSph.GetAtType()));
         }
         s_spinWasHit = hit;
         cLib_chaseF(&s_spinR, maxR, accel);

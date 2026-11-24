@@ -658,6 +658,22 @@ void ww_particles_calc();
 void ww_particles_queue(cXyz sortPos);
 void ww_particles_clear();
 
+// TP's sword type: with the Master / Light Sword TP Link's sword hits carry AT_TYPE_MASTER_SWORD too (daAlink_c::
+// getSwordAtType, d_a_alink_cut.inc:71). Zant takes no other sword hit as one (d_a_b_zant.cpp:366: he warps away);
+// Beast Ganon asks for it too (d_a_b_mgn.cpp:1126). After his execute (his cuts
+// set the type), before TP's collision reads it. TP's spin sphere takes it itself (zm_spin_sphere)
+void ww_sword_at_type(ww::daPy_lk_c* b) {
+    const u32 type = ::daPy_py_c::checkMasterSwordEquip() ? (::AT_TYPE_NORMAL_SWORD | ::AT_TYPE_MASTER_SWORD) : ::AT_TYPE_NORMAL_SWORD;
+    dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2], &b->mAtCyl};
+    for (dCcD_GObjInf* o : objs)
+        if (o->ChkAtType(::AT_TYPE_NORMAL_SWORD)) o->SetAtType(type);
+    static u32 s_type = 0;  // (trace: each change)
+    if (type != s_type) {
+        s_type = type;
+        ::zm::dev("sword hit type {:#x} (TP equip {:#x})", type, int(::dComIfGs_getSelectEquipSword()));
+    }
+}
+
 // Wind Waker's hit marks for his attacks (tww dCcS::ProcAtTgHitmark). His colliders carry WW hit-mark
 // values (WW particle IDs: 0xD normal, 0xF big); TP's collision system reads them as TP hit-mark
 // types, so TP's own mark is switched off for them and WW's particles play here, once per new hit.
@@ -1604,6 +1620,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going
     ww::zm_sword_taken(g_body);      // TP took his sword (Talo, day 3): not in his hand (ww_tpequip.inc)
     g_body->execute();
+    ww_sword_at_type(g_body);  // TP's Master Sword hit type
     dev_stall_end();
     ww::zm_switch_hang_hold(g_body);  // hanging from a TP hang switch: held at the bar
     ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
