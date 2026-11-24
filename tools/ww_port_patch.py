@@ -607,6 +607,9 @@ RULES = [
     # TP's slow walk with big pots, barrels and heavy loads (ww_grab.inc zm_carry_speed)
     (r"(        dVar10 = mStickDistance \* \(mMaxNormalSpeed \* mStickDistance\);(\r?\n)    \}\r?\n)(?!    dVar10 = zm_carry_speed)",
      r"\1    dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry\2", "grab: TP slow carry"),
+    # A bomb taken out goes down as far ahead as TP Link's (d_a_alink.cpp:14296: 38 past his hands - TP 82, WW's 17 put it
+    # at 65, inside the 80 where "Pick up" is offered again at once, d_att_dist.cpp:13)
+    (r"(\s+)m35C8 = 17\.0f;", r"\1m35C8 = 38.0f; // [zeldamix] TP's bomb put reach (d_a_alink.cpp:14296)", "grab: TP bomb put reach"),
     # TP's Iron Boots on a magnetic strip (ww_magne.inc): stopped at its edge on a wall / ceiling, his speed toward it
     # is capped as TP's setNormalSpeedF (FLG1_UNK_20000000)
     (r"(    dVar10 = zm_carry_speed\(this, dVar10\); // \[zeldamix\] TP's slow carry)(\r?\n)(?!    dVar10 = zm_magne_edge_speed)",

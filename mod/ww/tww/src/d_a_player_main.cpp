@@ -3708,7 +3708,7 @@ void daPy_lk_c::makeItemType() {
             mActivePlayerBombs++;
             fopAcM_setCarryNow(mActorKeepGrab.getActor(), FALSE);
             zm_bomb_use(mReadyItemBtn); // [zeldamix] TP's count for that button
-            m35C8 = 17.0f;
+            m35C8 = 38.0f; // [zeldamix] TP's bomb put reach (d_a_alink.cpp:14296)
         }
         return;
     } else if (checkBowItem(mEquipItem)) {
