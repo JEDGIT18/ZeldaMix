@@ -4953,15 +4953,6 @@ BOOL daPy_lk_c::changeWaitProc() {
 BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
     if (zm_boots_sink_land(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water
     f32 dVar7 = m35F0 - current.pos.y;
-    if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
-        ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))
-    {
-        if (dVar7 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
-            return procLandDamage_init(2);
-        } else {
-            return procLandDamage_init(1);
-        }
-    }
     int direction = getDirectionFromAngle(current.angle.y - shape_angle.y);
     BOOL bVar2;
     if (mCurProc == daPyProc_CUT_EX_MJ_e && ((m34C5 != 0 || checkNoResetFlg0(daPyFlg0_UNK4)))) {
@@ -4971,6 +4962,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
     }
     if (!checkGrabAnime() && mStickDistance > 0.5f && direction != DIR_BACKWARD && !bVar2 &&
         (mCurProc == daPyProc_CUT_EX_MJ_e || (m3688.y - current.pos.y) >= 300.0f) &&
+        dVar7 < 3000.0f && // [zeldamix] D113: TP's 3000-unit roll-cancel checked before 2000-unit damage
         !checkNoResetFlg1(daPyFlg1_UNK8000000) && getDirectionFromCurrentAngle() == DIR_FORWARD)
     {
         voiceStart(7);
@@ -4981,6 +4973,15 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
             procSideRoll_init();
         }
     } else {
+        if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
+            ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))
+        {
+            if (dVar7 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
+                return procLandDamage_init(2);
+            } else {
+                return procLandDamage_init(1);
+            }
+        }
         if (((dVar7 >= (0.5f * (m_HIO->mFall.m.field_0x14 * 100.0f))) &&
              !checkBossGomaStage()) &&
             mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e)
@@ -7262,12 +7263,12 @@ BOOL daPy_lk_c::procLand() {
 BOOL daPy_lk_c::procLandDamage_init(int param_1) {
     if (param_1 == 2) {
         if (!dComIfGp_event_runCheck()) {
-            setDamagePoint(-2.0f);
+            setDamagePoint(-8.0f); // [zeldamix] D113: TP's setLandDamagePoint(8) (2 hearts from 6000)
         }
         dComIfGp_getVibration().StartShock(7, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else if (param_1 == 1) {
         if (!dComIfGp_event_runCheck()) {
-            setDamagePoint(-1.0f);
+            setDamagePoint(-4.0f); // [zeldamix] D113: TP's setLandDamagePoint(4) (1 heart from 2000)
         }
         dComIfGp_getVibration().StartShock(5, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     } else {
