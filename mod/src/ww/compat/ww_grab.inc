@@ -22,6 +22,12 @@ namespace ww {
 
 namespace {
 fpc_ProcID s_zmCatch = fpcM_ERROR_PROCESS_ID_e;  // caught this frame: his grab procs start next execute
+// His put-down reach (WW m35C8: how far past his hands he sets his load down; TP field_0x33e4). His lift measures its own
+// (tww procGrabUp_init: back where it stood). TP's setForceGrab gives 38 (d_a_alink_grab.inc:99)
+constexpr f32 kForceGrabReach = 38.0f;
+fpc_ProcID s_zmForced = fpcM_ERROR_PROCESS_ID_e;    // caught (TP's force grab): that reach once his lift of it is over
+fpc_ProcID s_zmHeld = fpcM_ERROR_PROCESS_ID_e;      // his load and its reach, last frame he held one
+f32 s_zmHeldReach = 0.0f;
 }
 
 // TP's setForceGrab(actor, i_ignoreEvent, i_fromHookshot) rules (d_a_alink_grab.inc), in WW terms:
@@ -43,6 +49,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent, int from
     fopAcM_setCarryNow(actor, TRUE);
     link->mActorKeepGrab.setData(actor);
     s_zmCatch = fopAcM_GetID(actor);
+    s_zmForced = s_zmCatch;
     ::zm::dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)), int(fopAcM_GetID(actor)),
         hookshotReady ? "his hookshot" : "TP");
     return TRUE;
@@ -62,6 +69,19 @@ void zm_grab_execute(daPy_lk_c* link) {
     if (fopAc_ac_c* held = ::zm::tp_grab_take_back(link->mActorKeepGrab.getActor())) {
         link->mActorKeepGrab.setData(held);
         link->initGrabNextMode();  // held over his head, as after his lift
+        // the load's own reach (a big pot lifted at 110 goes down at 110, not at 85); one TP gave TP Link by its force
+        // grab (a Sol in his hands at a scene's start, d_a_alink.cpp:5107): TP's 38 - his new body's was 0
+        link->m35C8 = fopAcM_GetID(held) == s_zmHeld ? s_zmHeldReach : kForceGrabReach;
+        ::zm::dev("grab: put reach {:.0f} ({})", link->m35C8, fopAcM_GetID(held) == s_zmHeld ? "its own" : "TP's force grab");
+    }
+    if (fopAc_ac_c* held = link->mActorKeepGrab.getActor()) {
+        if (fopAcM_GetID(held) == s_zmForced && link->mCurProc != daPy_lk_c::daPyProc_GRAB_UP_e && s_zmCatch == fpcM_ERROR_PROCESS_ID_e) {
+            s_zmForced = fpcM_ERROR_PROCESS_ID_e;
+            ::zm::dev("grab: caught load's put reach {:.0f} -> {:.0f} (TP setForceGrab)", link->m35C8, kForceGrabReach);
+            link->m35C8 = kForceGrabReach;
+        }
+        s_zmHeld = fopAcM_GetID(held);
+        s_zmHeldReach = link->m35C8;
     }
     ::zm::tp_grab_mirror(link->mActorKeepGrab.getActor());  // TP's objects ask TP Link's grab (getGrabActorID)
     // TP's ball switches turn Link to their pedestal as he puts their ball down (TP procGrabPutInit /

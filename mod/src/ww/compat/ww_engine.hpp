@@ -235,6 +235,8 @@ bool zm_ironball_out();
 bool zm_ironball_mirror(daPy_lk_c* b);          // his swing/throw pose mirrored (the ball in his right hand)
 int zm_ironball_button(daPy_lk_c* b, u8 btn);     // its button pressed (-1: not it)
 bool zm_ironball_put_away(daPy_lk_c* b);
+bool zm_ironball_blocks(daPy_lk_c* b);          // held still: it blocks from the front (TP)
+BOOL zm_ironball_guard(daPy_lk_c* b);           // ... and took a blow
 void zm_ironball_frame(daPy_lk_c* b);            // after his execute: TP's ball from his hands
 extern f32 g_zmIbGrip[6], g_zmIbHold[6];         // dev tuning (IBGRIP / IBHOLD lines)
 // TP's Dominion Rod (ww_crod.inc)
@@ -503,6 +505,7 @@ bool ww_near_eye(const cXyz& p, f32 dist);  // a point within dist of the camera
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
+extern bool g_faceLiftOff;  // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face under TP's sand)
 u8 telescope_scope_status();  // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is open
 bool telescope_look(s16* shapeY, s16* bodyX);  // ww/tp_telescope.cpp: TP's Hawkeye stick look for his telescope view
 void telescope_cam_x(s16* camX);  // ww/tp_telescope.cpp: TP's camera pitch while his telescope view runs

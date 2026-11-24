@@ -80,6 +80,39 @@ bool zm_ironball_put_away(daPy_lk_c* b) {
     return true;
 }
 
+// The held ball blocks from the front (TP setCollision, d_a_alink.cpp:6785: the body's shield flag on while its hold anime
+// plays, front range by his facing): held still (TP state 0), not in its swing, throw and pull-back (TP: other animes, no
+// guard there either), not in his stand-in for TP's events (TP Link's own collision then).
+bool zm_ironball_blocks(daPy_lk_c* b) {
+    return zm_ironball_out() && ::daAlink_getAlinkActorClass()->mItemVar0.field_0x3018 == 0 && b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e &&
+           b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e;
+}
+
+// It took a blow (from his damage check: his shield flag is the ball's while it is out; TP's d_a_alink_damage.inc:653-697):
+// small hits (class 8) and blows in the air only sound; a guard breaker (9-11) puts it away (procGuardBreakInit; WW has no
+// guard break pose: his guard slip, as with his shield); anything else TP's guard slip (heavy: zm_guard_slip_tp) - his hold
+// stays up over WW's slip.
+BOOL zm_ironball_guard(daPy_lk_c* b) {
+    dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
+    const int spl = hit != NULL ? int(hit->GetAtSpl()) : 0;  // (TP's own class)
+    ::zm::dev("ironball: the held ball blocked a blow (class {})", spl);
+    if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) return FALSE;
+    const bool breaks = spl == 9 || spl == 10 || spl == 11;
+    const BOOL r = b->procGuardSlip_init();
+    if (breaks) {
+        ::daAlink_getAlinkActorClass()->deleteEquipItem(FALSE, FALSE);
+        b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
+        ::zm::dev("ironball: put away (guard broken)");
+    } else {
+        if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e)) {
+            b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAITB_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+        }
+        b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 1.0f);
+        b->mProcVar0.m34D0 = 16;  // (TP: until ANM_IRONBALL_DEF ends, 15 frames - the heavy slide is over sooner)
+    }
+    return r;
+}
+
 // TP's joints from his hands, then TP's ball and chain update (after his execute)
 void zm_ironball_frame(daPy_lk_c* b) {
     if (!zm_ironball_out()) return;
@@ -111,7 +144,8 @@ void zm_ironball_frame(daPy_lk_c* b) {
         const u32 noHold = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_DAMAGE | daPy_lk_c::ModeFlg_WHIDE | daPy_lk_c::ModeFlg_HANG |
                            daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB | daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER |
                            daPy_lk_c::ModeFlg_CRAWL | daPy_lk_c::ModeFlg_IN_SHIP | daPy_lk_c::ModeFlg_SUBJECT;
-        const bool noHoldProc = b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e &&
+        // (nor in the slip of a blow it blocked: TP's procGuardSlip keeps its hold anime)
+        const bool noHoldProc = b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e && b->mCurProc != daPy_lk_c::daPyProc_GUARD_SLIP_e &&
                                 (!b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) || b->checkModeFlg(noHold));
         if (st == 1 || st == 2 || st == 3 || (held && noHoldProc)) {
             a->deleteEquipItem(TRUE, FALSE);
