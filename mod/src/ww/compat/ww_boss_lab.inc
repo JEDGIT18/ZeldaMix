@@ -31,6 +31,7 @@
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
 //   MORPHP2                 Morpheel's core beaten (health 0 + TP's own end flag): straight to its fish phase
 //   BALL                    the Ball and Chain kept out (its button pressed when put away)
+//   BOWFIRE=range           (with AIM=@216) the bow's button held, let go once Beast Ganon charges (act 2 mode 3) within range: the moment a player lets go
 //   HITS                    trace each new hit of his blade / spin colliders (target, type, power, its health)
 //   SWORD=hex               TP's equipped sword set (28 Ordon, 29 Master, 3f Wooden, 49 Light: dItemNo)
 //   FMCHAIN                 trace TP's chain ends near Link every 30 frames (Fyrus, chain switches)
@@ -65,6 +66,7 @@ struct Cmd {
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
     bool hits = false;  // HITS
+    f32 bowFire = 0.0f;  // BOWFIRE=range
     char spawn[64] = {}, life[16] = {}, moveAct[64] = {};
     bool obHang = false;
     int fightProf = 0, fightPeriod = 10;  // FIGHT
@@ -229,6 +231,8 @@ void read_file(const char* path) {
             c.dsSpine = std::atoi(line + 8);
         } else if (std::strncmp(line, "MORPHP2", 7) == 0) {
             c.morphP2 = true;
+        } else if (std::strncmp(line, "BOWFIRE=", 8) == 0) {
+            c.bowFire = f32(std::atof(line + 8));
         } else if (std::strncmp(line, "HITS", 4) == 0) {
             c.hits = true;
         } else if (std::strncmp(line, "SWORD=", 6) == 0) {  // SWORD=hex: TP's equipped sword (dItemNo), as its menu sets it
@@ -488,7 +492,8 @@ void boss_lab_fight(const cXyz& from, int proc) {
         }
         if (a != nullptr && fopAcM_GetName(a) == ::fpcNm_B_MGN_e) act = static_cast<::daB_MGN_c*>(a)->mActionMode;
         if (a != nullptr && cam != nullptr && (g_cmd.fightMask == 0 || (act >= 0 && act < 32 && (g_cmd.fightMask >> act & 1) != 0))) {
-            const f32 dx = a->current.pos.x - from.x, dz = a->current.pos.z - from.z, d = std::sqrt(dx * dx + dz * dz);
+            const cXyz& tp = fopAcM_GetName(a) == ::fpcNm_B_MGN_e ? static_cast<::daB_MGN_c*>(a)->field_0x20f4[0].GetC() : a->current.pos;  // (Beast Ganon: his belly)
+            const f32 dx = tp.x - from.x, dz = tp.z - from.z, d = std::sqrt(dx * dx + dz * dz);
             static int s_fw = 0;
             bool runUp = true;
             if (s_fw > 0) s_fw--;
@@ -993,6 +998,25 @@ void ww_lab_boss(::daAlink_c* alink) {
                 s_hold++;
                 ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_HOOKSHOT_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
             }
+        }
+    }
+    if (g_cmd.bowFire > 0.0f) {
+        ::fopAc_ac_c* a = find_actor(::fpcNm_B_MGN_e, -1, b->current.pos);
+        static int s_bowHold = 0, s_bowRest = 0;
+        if (s_bowRest > 0) s_bowRest--;
+        if (a != nullptr && s_bowRest == 0) {
+            const ::daB_MGN_c* m = static_cast<const ::daB_MGN_c*>(a);
+            const f32 d = (a->current.pos - b->current.pos).abs();
+            if (b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e && ++s_bowHold > 24 && m->mActionMode == 2 && m->mMoveMode == 3 && d < g_cmd.bowFire) {
+                ::zm::dev("bosslab: bow let go - Beast Ganon {:.0f} away, jewel ({:.0f}, {:.0f}, {:.0f})", d, a->eyePos.x, a->eyePos.y, a->eyePos.z);
+                s_bowHold = 0;
+                s_bowRest = 45;
+            } else {
+                if (b->mCurProc != daPy_lk_c::daPyProc_BOW_SUBJECT_e) s_bowHold = 0;
+                ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_BOW_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
+            }
+        } else if (a == nullptr) {
+            s_bowHold = 0;
         }
     }
     // the aim
