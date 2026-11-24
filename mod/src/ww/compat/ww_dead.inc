@@ -5,8 +5,9 @@
 // LOOK = WW: WW Link (the event puppet) plays WW's own death animations (tww dProcDead_init):
 //   - ground / Iron Boots drowning (TP ANM_DIE) -> WW ANM_DIELONG (m34C2=1, XZ aligned to TP root joint
 //                                                  so WW Link stays centered in camera 9 + dust at f129)
-//   - water / swimming (TP ANM_SWIM_DIE)        -> WW ANM_SWIMDIE (also held across swim-death entry
-//                                                  PROC_FALL / PROC_SWIM_WAIT ticks so no idle flash)
+//   - water / swimming (TP ANM_SWIM_DIE)        -> WW ANM_SWIMDIE (during underwater entry ticks
+//                                                  PROC_FALL / PROC_SWIM_WAIT before PROC_DEAD, WW Link
+//                                                  keeps his last WW swim pose/position untouched)
 //   - horse / boar (TP ANM_HORSE_DIE)           -> WW ANM_LIEFORWARD (blended forward slump over Epona's
 //                                                  mane with horse seat/facing + WW dead face 0x63)
 //   - FLG2_FORCE_GAMEOVER                       -> TP plays ANM_WAIT; return false so WW falls through.
@@ -16,56 +17,44 @@
 namespace {
 bool s_deadDropFx = false;
 bool s_deadFaceOn = false;
-f32 s_deadSwimY = 0.0f;
-bool s_deadSwimYOk = false;
-f32 s_deadPrevY = 0.0f;
-bool s_deadPrevYOk = false;
+daPy_lk_c* s_deadFaceBody = nullptr;
 
-bool zm_dead_swim_entry(::daAlink_c* tp, int tpProc) {
-    if (tp == NULL) return false;
-    if (::dComIfGs_getLife() != 0 && !zm_out_of_air()) return false;
+void zm_dead_clear_face(daPy_lk_c* b) {
+    if (!s_deadFaceOn) return;
+    const bool sameBody = b != NULL && b == s_deadFaceBody;
+    s_deadFaceOn = false;
+    s_deadFaceBody = nullptr;
+    if (sameBody) b->resetPriTextureAnime();
+}
+}  // namespace
+
+void zm_dead_reset() {
+    s_deadDropFx = false;
+    s_deadFaceOn = false;
+    s_deadFaceBody = nullptr;
+}
+
+// True during TP's 1-3 swim-death entry ticks (PROC_FALL / PROC_SWIM_WAIT / PROC_SWIM_UP / PROC_SWIM_MOVE)
+// before PROC_DEAD (0x150), strictly when TP Link is underwater (pos.y < mWaterY) and not heavy-booted.
+// Deaths in the air over water (pos.y >= mWaterY) return false and follow the normal fall/ground path.
+bool zm_dead_swim_entry(::daAlink_c* tp) {
+    if (tp == NULL || tp->checkWolf()) return false;
+    if (!tp->checkDeadHP() || tp->checkNoResetFlg2(::daPy_py_c::FLG2_FORCE_GAMEOVER)) return false;
+    const int tpProc = tp->mProcID;
     if (tpProc != ::daAlink_c::PROC_FALL && tpProc != ::daAlink_c::PROC_SWIM_WAIT &&
         tpProc != ::daAlink_c::PROC_SWIM_UP && tpProc != ::daAlink_c::PROC_SWIM_MOVE) {
         return false;
     }
-    return tp->checkModeFlg(0x40000) != 0 ||
-           (tp->checkNoResetFlg0(::daPy_py_c::FLG0_UNK_80) && !tp->checkNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE));
-}
-
-void zm_dead_clear_face(daPy_lk_c* b) {
-    if (!s_deadFaceOn) return;
-    s_deadFaceOn = false;
-    if (b != NULL) b->resetPriTextureAnime();
-}
-}  // namespace
-
-// ww_body_follow (ww_body.inc): record Link's last frame Y before copy_pose overwrites g_body->current.pos
-void zm_dead_note_y(f32 y) {
-    s_deadPrevY = y;
-    s_deadPrevYOk = true;
+    if (!tp->checkNoResetFlg0(::daPy_py_c::FLG0_UNK_80) || !(tp->current.pos.y < tp->mWaterY)) {
+        return false;
+    }
+    return !tp->checkNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE) && !tp->checkBootsOrArmorHeavy();
 }
 
 // zm_puppet_frame: align ground / Iron Boots death XZ to TP Link's body (root joint 0) so WW Link lies
-// centered in TP's gameOverEvCamera (camera 9, sp1f4 +130 forward) where TP's ANM_DIE collapses; and keep
-// swim-death entry (1-tick PROC_FALL before PROC_SWIM_WAIT -> PROC_DEAD) at Link's last WW frame height.
+// centered in TP's gameOverEvCamera (camera 9, sp1f4 +130 forward) where TP's ANM_DIE collapses.
 void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
     if (tp == NULL || pos == NULL) return;
-    if (tp->checkModeFlg(0x40000) != 0) {
-        s_deadSwimY = pos->y;
-        s_deadSwimYOk = true;
-    } else if (zm_dead_swim_entry(tp, tp->mProcID)) {
-        if (tp->mProcID == ::daAlink_c::PROC_FALL) {
-            if (s_deadSwimYOk) {
-                pos->y = s_deadSwimY;
-            } else if (s_deadPrevYOk) {
-                pos->y = s_deadPrevY;
-            }
-        }
-        return;
-    } else if (tp->mProcID != ::daAlink_c::PROC_DEAD) {
-        s_deadSwimYOk = false;
-        return;
-    }
     if (tp->mProcID != ::daAlink_c::PROC_DEAD || tp->checkNoResetFlg2(::daPy_py_c::FLG2_FORCE_GAMEOVER)) return;
     if (tp->checkModeFlg(0x400) != 0 || tp->checkModeFlg(0x40000) != 0) return;
     if (tp->mpLinkModel == NULL) return;
@@ -78,24 +67,7 @@ void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
 // death also plays WW's forward slump on Epona. False: not dying (or forced gameover idle).
 bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-    // Swim-death handoff passes through 1 tick of PROC_FALL (0x18) + ~3 ticks of PROC_SWIM_WAIT (0x7a)
-    // before PROC_DEAD (0x150): hold WW's ANM_SWIMDIE frame 0 instead of falling through to ANM_WAITS.
-    if (zm_dead_swim_entry(tp, tpProc)) {
-        zm_dead_clear_face(b);
-        b->m34C2 = 0;
-        if (puppetAnm != daPy_lk_c::ANM_SWIMDIE) {
-            b->setSingleMoveAnime(daPy_lk_c::ANM_SWIMDIE, 0.0f, 0.0f, -1, 3.0f);
-            puppetAnm = daPy_lk_c::ANM_SWIMDIE;
-            s_deadDropFx = false;
-            ::zm::dev("dead: TP swim-death entry proc {:#x} -> WW {:#x} (hold)", tpProc, int(daPy_lk_c::ANM_SWIMDIE));
-        }
-        J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-        fc.setRate(0.0f);
-        fc.setFrame(0.0f);
-        if (J3DAnmTransform* tr = b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) tr->setFrame(0.0f);
-        b->m3530 = b->m3532 = 0;
-        return true;
-    }
+    if (b != s_deadFaceBody) zm_dead_reset();
     if (tpProc != ::daAlink_c::PROC_DEAD) {
         s_deadDropFx = false;
         zm_dead_clear_face(b);
@@ -117,6 +89,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             b->setSingleMoveAnime(daPy_lk_c::ANM_LIEFORWARD, 0.0f, 0.0f, -1, 18.0f);
             b->setPriTextureAnime(0x0063, 0);
             s_deadFaceOn = true;
+            s_deadFaceBody = b;
             puppetAnm = daPy_lk_c::ANM_LIEFORWARD;
             s_deadDropFx = false;
             ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} (horse forward slump)", int(daPy_lk_c::ANM_LIEFORWARD));
@@ -167,7 +140,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 // playTextureAnime()'s pri-face branch (field_0x2 != 0xFFFF) resets m3530/m3532 to UPPER_MOVE2_e (0)
 // on Epona's horseback death (ANM_LIEFORWARD + dead face 0x0063); pin it to closed eyes + dead mouth.
 void zm_dead_puppet_after(daPy_lk_c* b) {
-    if (!s_deadFaceOn || b == NULL) return;
+    if (!s_deadFaceOn || b == NULL || b != s_deadFaceBody) return;
     b->setPriTextureAnime(0x0063, 0);
     const u16 btpMax = b->mpAnmTexPatternData != NULL ? u16(b->mpAnmTexPatternData->getFrameMax()) : 0;
     const u16 btkMax = b->mpTexScrollResData != NULL ? u16(b->mpTexScrollResData->getFrameMax()) : 0;
