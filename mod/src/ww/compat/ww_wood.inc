@@ -75,8 +75,8 @@ J3DModel* wood_model(daPy_lk_c* b) {
     }
     if (got != 0) s_wood.data = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
     if (s_wood.data != nullptr) {
-        const int n = zm_toon_model_data(b, s_wood.data, heap);
-        s_wood.model = ::mDoExt_J3DModel__create(s_wood.data, 0x80000, 0x37221222);  // his item models' diff flags
+        const int n = zm_toon_model_data(b, s_wood.data, heap, zm_gear_band(true));
+        s_wood.model = ::mDoExt_J3DModel__create(s_wood.data, 0x80000, 0x37221226);  // his item models' diff flags, + 4: TP's ambient each frame
         ::zm::dev("wood: TP's Wooden Sword (al_SWB from {}, {} bytes), {} of {} materials toon-shaded", kArc, got, n,
             int(s_wood.data->getMaterialNum()));
     } else {
