@@ -512,7 +512,7 @@ void ww_lab_boss(::daAlink_c* alink) {
     if (g_cmd.boots >= 0 && (b->checkEquipHeavyBoots() ? 1 : 0) != g_cmd.boots && (++s_bootsF % 20) == 0 &&
         (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_MOVE_e ||
          b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_SWIM_MOVE_e ||
-         (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_boots_water(b)))) {
+         (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_boots_water(b)) || b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e)) {
         const u32 btn = ::dComIfGp_getSelectItem(0) == ::dItemNo_HVY_BOOTS_e   ? PAD_BUTTON_X
                         : ::dComIfGp_getSelectItem(1) == ::dItemNo_HVY_BOOTS_e ? PAD_BUTTON_Y : 0;
         if (btn == 0) ::zm::dev("bosslab: no boots on X / Y (X {:#x} Y {:#x})", int(::dComIfGp_getSelectItem(0)), int(::dComIfGp_getSelectItem(1)));
@@ -696,7 +696,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         const Cmd::Aim& am = g_cmd.aims[0];
         ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
         static int s_hold = 0, s_rest = 0;
-        const bool aimProc = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e;
+        const bool aimProc = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e ||
+                             b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e;
         daHookshot_c* hs = aimProc ? (daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
         if (s_rest > 0) s_rest--;
         if (a != nullptr && s_rest == 0) {
@@ -711,7 +712,7 @@ void ww_lab_boss(::daAlink_c* alink) {
                 s_rest = 20;
             } else if (aimProc || d < g_cmd.hookFire + 600.0f) {
                 s_hold++;
-                ::zm::g_labHold |= PAD_BUTTON_X;
+                ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_HOOKSHOT_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
             }
         }
     }
@@ -720,6 +721,7 @@ void ww_lab_boss(::daAlink_c* alink) {
     const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
                         (proc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e && b->mpAttnActorLockOn == nullptr) ||
                         proc == daPy_lk_c::daPyProc_BOW_SUBJECT_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
+                        (proc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e && b->mpAttnActorLockOn == nullptr) ||
                         proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e || proc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e;
     static bool s_set = false;
     static int s_aimF = 0, s_lastIdx = -1;
@@ -759,7 +761,7 @@ void ww_lab_boss(::daAlink_c* alink) {
         // (from about his eyes: standing 51.4 + 41.1 over his feet; hanging, his attention point is at his hands)
         const bool hang = proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e || proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e;
         const cXyz d = t - b->current.pos;
-        const f32 up = d.y - (hang ? -40.0f : 92.5f);
+        const f32 up = d.y - (hang ? -40.0f : proc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e ? 20.0f : 92.5f);
         b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
         b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
         g_zmAimPitchSet = b->mBodyAngle.x;
