@@ -157,6 +157,7 @@ inline void zm_z2link_framework_once(::daAlink_c* a, u32 mapInfo) {
     a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
 }
 BOOL zm_boots_no_swim(daPy_lk_c* b);             // changeSwimProc: with the boots he walks the bottom
+BOOL zm_swimhook_start(daPy_lk_c* b);  // TP's Clawshot while swimming (ww_swimhook.inc)
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);  // only TP's water items under water
 void zm_boots_water_pre(daPy_lk_c* b);           // before his execute: water gravity
 void zm_boots_water_frame(daPy_lk_c* b);         // after it: in/out, sink/float, air meter

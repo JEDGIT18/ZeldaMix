@@ -89,7 +89,9 @@ bool zm_water_heavy(daPy_lk_c* b) { return b->checkEquipHeavyBoots() || zm_magic
 bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && zm_water_heavy(b); }
 
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the bottom (TP)
+bool zm_swimhook_no_swim(daPy_lk_c* b);  // ww_swimhook.inc
 BOOL zm_boots_no_swim(daPy_lk_c* b) {
+    if (zm_swimhook_no_swim(b)) return TRUE;  // (on his way from a Clawshot shot fired swimming)
     if (!zm_water_heavy(b) || !zm_deep_water(b)) return FALSE;
     if (!s_zmWaterIn) {
         s_zmWaterIn = true;

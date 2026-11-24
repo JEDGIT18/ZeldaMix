@@ -653,6 +653,7 @@ public:
         daPyProc_ZM_CUT_DOWN_e = 0xF0, // [zeldamix] TP's Ending Blow
         daPyProc_ZM_ROLL_JUMP_e = 0xF1, // [zeldamix] TP's Goron launch
         daPyProc_ZM_GORON_RIDE_e = 0xF2, // [zeldamix] TP's stone Goron ride
+        daPyProc_ZM_SWIM_HOOK_e = 0xF3, // [zeldamix] TP's Clawshot while swimming
     };
 
     enum daPy_ANM {
@@ -1720,6 +1721,8 @@ public:
     BOOL procZmRollJump();
     BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)
     BOOL procZmGoronRide();
+    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (ww_swimhook.inc)
+    BOOL procZmSwimHook();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();
     BOOL fanJointCB(int);

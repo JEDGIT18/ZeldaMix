@@ -62,6 +62,9 @@ BOOL zm_zora_dive(daPy_lk_c* b) {
     return FALSE;
 }
 
+bool zm_swimhook_on(daPy_lk_c* b);     // ww_swimhook.inc: aiming the Clawshot while swimming
+void zm_swimhook_frame(daPy_lk_c* b);
+
 // Under the surface, from WW's changeSwimUpProc: -1 = not the Zora Armor (WW's own), else its result
 int zm_zora_swim_up(daPy_lk_c* b) {
     ::daAlink_c* a;
@@ -72,8 +75,10 @@ int zm_zora_swim_up(daPy_lk_c* b) {
         return -1;
     }
     const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
-    ::dComIfGp_setDoStatus(::BUTTON_STATUS_SWIM, 0);
-    const bool held = b->doButton() != 0;
+    const bool hookAim = zm_swimhook_on(b);  // (A is Back / its own there: he only hovers or rises)
+    if (hookAim) s_zsTimer = 0;
+    if (!hookAim) ::dComIfGp_setDoStatus(::BUTTON_STATUS_SWIM, 0);
+    const bool held = !hookAim && b->doButton() != 0;
     const bool wasSwimming = s_zsTimer > 0;
     if (held) s_zsTimer = 30;
     const bool zoraSwim = held || s_zsTimer > 0;
@@ -145,6 +150,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
 // After his frame: upright again once he is no longer swimming under the surface (out on the shore,
 // at the surface, a cutscene)
 void zm_zora_tilt_guard(daPy_lk_c* b) {
+    zm_swimhook_frame(b);
     if (!s_zsTilted) return;
     if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100)) return;
     b->shape_angle.x = 0;

@@ -904,6 +904,15 @@ RULES = [
      r"\1\2    /* 0xF2 */ {&daPy_lk_c::procZmGoronRide,          0}, // [zeldamix] TP's stone Goron ride\2", "goron ride entry"),
     (r"(    BOOL procZmRollJump\(\);)(\r?\n)(?!\s+BOOL procZmGoronRide_init)",
      r"\1\2    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)\2    BOOL procZmGoronRide();\2", "goron ride decls"),
+    # TP's Clawshot while swimming (procSwimHookshotSubject / Move): ww_swimhook.inc
+    (r"(        daPyProc_ZM_GORON_RIDE_e = 0xF2, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_SWIM_HOOK_e)",
+     r"\1\2        daPyProc_ZM_SWIM_HOOK_e = 0xF3, // [zeldamix] TP's Clawshot while swimming\2", "swim hook id"),
+    (r"(    /\* 0xF2 \*/ \{&daPy_lk_c::procZmGoronRide,[^\r\n]*)(\r?\n)(?!\s+/\* 0xF3)",
+     r"\1\2    /* 0xF3 */ {&daPy_lk_c::procZmSwimHook,           ModeFlg_00000001 | ModeFlg_00000080 | ModeFlg_00000100 | ModeFlg_HOOKSHOT | ModeFlg_00001000 | ModeFlg_SWIM | ModeFlg_04000000 | ModeFlg_SUBJECT}, // [zeldamix] TP's Clawshot while swimming\2", "swim hook entry"),
+    (r"(    BOOL procZmGoronRide\(\);)(\r?\n)(?!\s+BOOL procZmSwimHook_init)",
+     r"\1\2    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (ww_swimhook.inc)\2    BOOL procZmSwimHook();\2", "swim hook decls"),
+    (r"(BOOL daPy_lk_c::checkNextModeSwim\(\) \{\r?\n    BOOL res;\r?\n)(?!    if \(zm_swimhook_start)",
+     r"\1    if (zm_swimhook_start(this)) return TRUE; // [zeldamix] TP's Clawshot while swimming\n", "swim hook start"),
     # TP's Clawshot stuck in a moving BG actor's surface marks that actor hook-carried
     # (fopAcM_setHookCarryNow, d_a_alink_hook.inc): the Sky Cannon fires on it (ww_cannon.inc)
     (r"^(?<!// \[zeldamix\] \(ww_cannon\.inc\)\n\n)(/\* 800F104C-800F12C8       \.text draw__16daHookshot_shapeFv \*/)",

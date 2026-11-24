@@ -1,0 +1,197 @@
+// TP's Clawshot while swimming (decision D95: WW's own hookshot aim, TP's rules). TP Link aims and fires the Clawshot /
+// Double Clawshot at the surface and under water (checkAcceptUseItemInWater d_a_alink_swim.inc:15; checkNextActionHookshot
+// d_a_alink_hook.inc:712-746 -> procSwimHookshotSubject / procSwimHookshotMove, d_a_alink_swim.inc:1204-1366); WW Link only
+// on the bottom with the Iron Boots on. Here: the item button while he swims -> WW's first-person hookshot aim (as on land),
+// his legs in WW's swim wait, let go = shot.
+// - no lock (procSwimHookshotSubject): he floats in place (mNormalSpeed 0), hovers / rises as swimming (the Zora Armor hover,
+//   else the buoyancy), A = Back
+// - locked (procSwimHookshotMove): TP's swim goes on while the Clawshot is home (setSpeedAndAngleSwim), facing the target,
+//   none while it is out; with the Zora Armor A = Dive / Swim as swimming, else A = Back
+// - Iron Boots put on: he sinks (ww_bootswater.inc, ModeFlg_SWIM); out of the water, surfacing, hurt under water: aim over
+// - the pull: his flight, hang, TP's boss hang as from land; a flight from the water isn't cut short by the water
+//   (checkPossibleWaterInMode: PROC_HOOKSHOT_FLY), and where it ends under water he swims
+// Included in player_tu.cpp after ww_zoraswim.inc, inside namespace ww.
+
+namespace {
+bool s_shFly = false;     // the flight (and the fall after it) began swimming
+bool s_shStatus = false;  // the aim's player status is set
+}  // namespace
+
+bool zm_swimhook_on(daPy_lk_c* b) { return b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e; }
+
+// first person: aiming, no lock (ww_body.inc's hookshot camera)
+bool zm_swimhook_subject(daPy_lk_c* b) {
+    return zm_swimhook_on(b) && s_shStatus && dComIfGp_checkPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e) && !b->checkAttentionLock();
+}
+
+static void zm_swimhook_status_off(daPy_lk_c* b) {
+    if (!s_shStatus) return;
+    s_shStatus = false;
+    dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e | daPyStts0_UNK40000_e);
+    b->mSightPacket.offDrawFlg();
+}
+
+// the Clawshot put away, swimming again (or still)
+static void zm_swimhook_end(daPy_lk_c* b, const char* why) {
+    ::zm::dev("swim clawshot: over ({})", why);
+    zm_swimhook_status_off(b);
+    b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
+    b->deleteEquipItem(FALSE);
+    if (zm_swimhook_on(b)) b->procSwimWait_init(FALSE);
+}
+
+// From WW's swim wait / move (port rule, checkNextModeSwim): TRUE = the aim starts
+BOOL zm_swimhook_start(daPy_lk_c* b) {
+    // (surfaced or back from a flight with it in his hand: put away, he swims empty-handed)
+    if (b->mEquipItem == dItemNo_HOOKSHOT_e) {
+        daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+        if (hs == NULL || hs->checkWait()) {
+            b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
+            b->deleteEquipItem(FALSE);
+        }
+    }
+    if (::dComIfGp_event_runCheck() || zm_water_heavy(b)) return FALSE;
+    for (u8 btn = 0; btn < 2; btn++) {
+        if (!(btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) continue;
+        if (dComIfGp_getSelectItem(btn) != dItemNo_HOOKSHOT_e) continue;
+        b->deleteEquipItem(FALSE);
+        b->mReadyItemBtn = btn;
+        b->mEquipItem = dItemNo_HOOKSHOT_e;
+        b->makeItemType();
+        if (b->mEquipItem != dItemNo_HOOKSHOT_e || b->mActorKeepEquip.getActor() == NULL) return FALSE;
+        return b->procZmSwimHook_init();
+    }
+    return FALSE;
+}
+
+BOOL daPy_lk_c::procZmSwimHook_init() {
+    commonProcInit(daPyProc_ZM_SWIM_HOOK_e);
+    gravity = 0.0f;
+    if (!checkAttentionLock()) mNormalSpeed = 0.0f;  // (procSwimHookshotSubjectInit)
+    current.angle.y = shape_angle.y;
+    setSingleMoveAnime(ANM_SWIMWAIT, m_HIO->mSwim.m.field_0x40, 0.0f, -1, m_HIO->mSwim.m.field_0x44);
+    setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
+    dComIfGp_setPlayerStatus0(0, daPyStts0_SWIM_e);
+    if (checkNoResetFlg0(daPyFlg0_UNK100)) {
+        current.pos.y = mWaterY;
+        speed.y = 0.0f;
+    }
+    m35C4 = m_HIO->mSwim.m.field_0x48;
+    mProcVar2.m34D4 = 0;
+    mProcVar6.m3570 = 0;
+    m355C = 10;  // (checkNextHookshotMode: taken out, then the button counts)
+    m355E = 0;
+    seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
+    ::zm::dev("swim clawshot: aim ({}, lock {}, water {:.0f} over him)", checkNoResetFlg0(daPyFlg0_UNK100) ? "surface" : "under water",
+              int(checkAttentionLock() != 0), mWaterY - current.pos.y);
+    return TRUE;
+}
+
+BOOL daPy_lk_c::procZmSwimHook() {
+    daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
+    mSightPacket.offDrawFlg();
+    if (mEquipItem != dItemNo_HOOKSHOT_e || hs == NULL) {
+        zm_swimhook_end(this, "Clawshot gone");
+        return TRUE;
+    }
+    const bool lock = checkAttentionLock() != 0;
+    const bool home = hs->checkWait() != 0;
+    if (lock && home) {
+        setSpeedAndAngleSwim();  // (procSwimHookshotMove, item mode 0)
+    } else {
+        cLib_chaseF(&mNormalSpeed, 0.0f, m_HIO->mSwim.m.field_0x20);
+    }
+    mProcVar2.m34D4 += (s16)((cM_rndF(0.3f) + 0.85f) * m_HIO->mSwim.m.field_0x2);  // (procSwimWait: his bob)
+    m35C4 = cM_ssin(mProcVar2.m34D4) * m_HIO->mSwim.m.field_0x4C + m_HIO->mSwim.m.field_0x48;
+    if (changeSwimOutProc()) return TRUE;
+    if (!checkNoResetFlg0(daPyFlg0_UNK100)) {
+        if (changeSwimUpProc()) return TRUE;  // (checkSwimUpAction: surfacing)
+        if (mEquipItem != dItemNo_HOOKSHOT_e) return TRUE;
+    } else {
+        current.pos.y = mWaterY;
+    }
+    setSwimTimerStartStop();
+    if (::dComIfGp_event_runCheck()) {
+        zm_swimhook_end(this, "event");
+        return TRUE;
+    }
+    // (TP procSwimDamageInit: at the surface a hit leaves him swimming as he is; under water it takes him out of the aim)
+    if (!checkNoResetFlg0(daPyFlg0_UNK100) && mCyl.ChkTgHit() && mCyl.GetTgHitObj() != NULL && mCyl.GetTgHitObj()->GetAtAtp() > 0) {
+        zm_swimhook_end(this, "hit under water");
+        return TRUE;
+    }
+    if (hs->checkPull()) {
+        zm_swimhook_status_off(this);
+        s_shFly = true;
+        ::zm::dev("swim clawshot: pulled from ({:.0f}, {:.0f}, {:.0f})", current.pos.x, current.pos.y, current.pos.z);
+        return procHookshotFly_init();
+    }
+    dComIfGp_setPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
+    s_shStatus = true;
+    if (!home) {
+        if (!lock) dComIfGp_setPlayerStatus0(0, daPyStts0_UNK40000_e);
+        if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) hs->setReturn();  // (WW: the button again)
+        return TRUE;
+    }
+    dComIfGp_clearPlayerStatus0(0, daPyStts0_UNK40000_e);
+    const bool zora = ::daAlink_getAlinkActorClass() != NULL && ::daAlink_getAlinkActorClass()->checkZoraWearAbility();
+    if (lock && zora) {  // (setSpeedAndAngleSwim: Dive / Swim on A)
+        ::dComIfGp_setDoStatus(checkNoResetFlg0(daPyFlg0_UNK100) ? ::BUTTON_STATUS_DIVE : ::BUTTON_STATUS_SWIM, 0);
+        if (doTrigger()) {
+            zm_swimhook_end(this, "A: swims on");
+            if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this);
+            return TRUE;
+        }
+    } else {
+        dComIfGp_setDoStatus(dActStts_RETURN_e);
+        if (doTrigger()) {
+            seStartOnlyReverb(JA_SE_CANCEL_1);
+            zm_swimhook_end(this, "A: back");
+            return TRUE;
+        }
+    }
+    onModeFlg(ModeFlg_SUBJECT);
+    if (!lock) {
+        if (setBodyAngleToCamera()) setHookshotSight();
+    } else {
+        setBodyAngleXReadyAnime();  // (procHookshotMove: his body toward the target)
+    }
+    // (checkNextActionHookshotReady: held, then let go = shot; not held he keeps aiming until A)
+    if (m355C > 0) m355C--;
+    if (itemButton() && mEquipItem == getReadyItem() && m355C == 0) {
+        m355E = 1;
+    } else if (!itemButton() && m355E != 0) {
+        m355E = 0;
+        hs->setShot();
+        mNormalSpeed = 0.0f;
+        seStartOnlyReverb(JA_SE_LK_HS_SHOOT);
+        voiceStart(41);
+        ::zm::dev("swim clawshot: shot (body {:#x}, yaw {:#x}, lock {})", u16(mBodyAngle.x), u16(shape_angle.y), int(lock));
+    }
+    return TRUE;
+}
+
+// changeSwimProc (from zm_boots_no_swim): TRUE = not now - on his way from a swim shot
+bool zm_swimhook_no_swim(daPy_lk_c* b) {
+    if (!s_shFly) return false;
+    if (b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) return true;
+    s_shFly = false;
+    // the flight over under water: he swims where he is (not WW's dive in from the air, with its splash at the surface)
+    if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_deep_water(b) && b->mWaterY > b->mHeadTopPos.y && !zm_water_heavy(b)) {
+        b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
+        b->current.pos.y += b->m_HIO->mSwim.m.field_0x24;
+        b->speed.y = 0.0f;
+        b->shape_angle.x = 0;
+        b->procSwimWait_init(FALSE);
+        ::zm::dev("swim clawshot: flight over under water - swims");
+        return true;
+    }
+    return false;
+}
+
+// After his frame (from zm_zora_tilt_guard): the aim's status off once something else took him; the flight's memory
+void zm_swimhook_frame(daPy_lk_c* b) {
+    if (b == nullptr) return;  // (TP Link running, no WW body)
+    if (!zm_swimhook_on(b)) zm_swimhook_status_off(b);
+    if (s_shFly && b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e && b->mCurProc != daPy_lk_c::daPyProc_FALL_e) s_shFly = false;
+}
