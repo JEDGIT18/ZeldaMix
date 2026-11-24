@@ -38,9 +38,9 @@ and milestones.
 - WW HIO tuning is in `tww` `src/d/actor/d_a_player_HIO_data.inc` (e.g. run `17.0` = `mMove.field_0x18`).
 - Both games: 1 unit = 1 cm, Y up, `s16` angles, 30 Hz logic. WW Link wall checks 30.1/89.9/125, TP 30/130/~150.
 
-## Code Freeze Summary — `e338326`
+## Code Freeze Summary — `2feea88`
 
-- **Freeze SHA:** `e338326` (677 commits on `main`, converter version `kConverterVersion = 91`).
+- **Final Freeze SHA:** `2feea88` (681 commits on `main`, converter version `kConverterVersion = 91`; prior pre-D113 freeze `e338326`).
 - **Core WW Link & HD Asset Pipeline:** SARC/Yaz0/BFRES/BFLIM/GX2-untile/BCn converter (`mod/src/hd/`),
   vendored `zeldaret/tww` `daPy_lk_c` and JParticle engine (`mod/ww/tww/`), compat layer (`mod/src/ww/compat/`),
   and first-launch background conversion with manifest/pack-aware caching.
@@ -67,3 +67,5 @@ and milestones.
   - `ENDFIX` (`e338326`): Midna hints kept off `A` (Z only), TP electric shock damage and exit/death handling
     (Temple of Time gate, Bari), Zora Armor bed-height enforcement in TP swim volumes, Collection preview on
     Epona standing with shield on arm, and dev-trace per-frame proc deduplication.
+  - **D113 (`feat/fall-damage-c`, `2feea88`):** TP fall damage (`-4` at `>=2000`, `-8` at `>=6000`), `3000`-unit
+    roll-cancel, and jump-cut landing parity.
