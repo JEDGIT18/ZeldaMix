@@ -18,6 +18,7 @@
 //   DSHEADHP=n              Stallord's head (phase 2) health set once - lab, skip earlier sword rounds
 //   FIGHT=prof,dist[,period[,actmask[,item]]]  walk him to that actor (stick) and, within dist, B every `period` frames - only
 //                           while its action is in the hex mask (Zant / Beast Ganon; 0 = always); item 1: X there instead
+//   OBHANG                  TP's boss hang on Morpheel's fish at once (as his Clawshot's flight ends there), for its state
 //   SPAWN=prof,param,dx,dy,dz   a TP actor of that profile (hex) made at his position + the offset, in his facing (once per line)
 //   LIFE=n                  his life in quarter hearts, set once per line (0: his death)
 //   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
@@ -55,6 +56,7 @@ struct Cmd {
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
     char spawn[64] = {}, life[16] = {};
+    bool obHang = false;
     int fightProf = 0, fightPeriod = 10;  // FIGHT
     f32 fightDist = 0.0f;
     u32 fightMask = 0, fightItem = 0;
@@ -181,6 +183,8 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "OBHANG", 6) == 0) {
+            c.obHang = true;
         } else if (std::strncmp(line, "SPAWN=", 6) == 0) {
             std::snprintf(c.spawn, sizeof(c.spawn), "%s", line + 6);
         } else if (std::strncmp(line, "LIFE=", 5) == 0) {
@@ -292,6 +296,16 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
     if (!s_on) return;
     boss_progress_trace();
     static int s_n = 0;
+    static u32 s_last = 0;
+    const u32 now = u32(::g_Counter.mTimer);
+    if (now - s_last > 3) s_n = 0;  // (a new hang)
+    s_last = now;
+    if (s_n < 14)
+        ::zm::dev("bosslab: hang frame {} Link ({:.0f}, {:.0f}, {:.0f}) old y {:.0f} ground {} at {:.0f} roof {} at {:.0f} wall {} water {:.0f} in {} move {} up {} proc {:#x}", s_n,
+                  link->current.pos.x, link->current.pos.y, link->current.pos.z, link->old.pos.y, int(link->mLinkAcch.ChkGroundHit()),
+                  link->mLinkAcch.GetGroundH(), int(link->mLinkAcch.ChkRoofHit()), link->mLinkAcch.GetRoofHeight(), int(link->mLinkAcch.ChkWallHit()),
+                  link->mWaterY, int(link->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(0x80)) != 0), int(link->checkNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE) != 0),
+                  int(link->checkNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP) != 0), int(link->mProcID));
     if ((s_n++ % 30) != 0) return;
     if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, link->current.pos)) {
         ::b_ob_class* o = reinterpret_cast<::b_ob_class*>(a);
@@ -678,6 +692,15 @@ void ww_lab_boss(::daAlink_c* alink) {
                     ::zm::dev("bosslab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} proc {} demo {}", t.x, t.y, t.z, d, int(b->mCurProc),
                               int(alink->mDemo.getDemoMode()));
             }
+        }
+    }
+    static bool s_obHangDone = false;
+    if (!g_cmd.obHang) s_obHangDone = false;
+    if (g_cmd.obHang && !s_obHangDone) {
+        if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, b->current.pos)) {
+            s_obHangDone = true;
+            zm_hook_actor_boss_hang(b, (fopAc_ac_c*)a);
+            return;
         }
     }
     static char s_spawnLast[64] = {}, s_lifeLast[16] = {};
