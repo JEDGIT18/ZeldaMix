@@ -2175,11 +2175,14 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // TP's lighting from his tevStr, which his body's draw just set; mirror entry), first person too
 // (TP: no-draw flag = material/diff only)
 // His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link (hooks.cpp)
-bool ww_body_own_event() {  // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon: ww_cannon.inc; his Clawshot hang: ww_hookactor.inc)
+bool ww_body_own_event() {  // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon: ww_cannon.inc; his Clawshot hang: ww_hookactor.inc; his shock: ww_elec.inc)
     return g_body && (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body) || ww::zm_cannon_hook_fly(g_body) ||
-                      ww::zm_hook_hang_own_event(g_body));
+                      ww::zm_hook_hang_own_event(g_body) || ww::zm_elec_own_event(g_body));
 }
 bool ww_body_out_of_air() { return g_body && ww::zm_out_of_air(); }
+// TP's shock (ww_elec.inc): his death waits for its end; it is let go however it was cut short
+bool ww_body_shock_holds_death() { return g_body && ww::zm_elec_holds_death(g_body); }
+void ww_body_shock_watch(daAlink_c* link, bool wwRan) { ww::zm_elec_watch(link, g_body, wwRan); }
 
 void ww_lantern_draw(daAlink_c* link) {
     if (g_body && ww::zm_whistle_reed_shown()) link->modelDraw(link->mHeldItemModel, 0);  // TP's reed (ww_whistle.inc)

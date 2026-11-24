@@ -112,6 +112,11 @@ BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
+bool zm_tp_elec_hit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
+bool zm_elec_event(daPy_lk_c* link);  // ww_elec.inc
+s16 zm_elec_start(daPy_lk_c* link, bool sword);  // ww_elec.inc
+int zm_elec_end(daPy_lk_c* link);  // ww_elec.inc
+void zm_elec_swim(daPy_lk_c* link);  // ww_elec.inc
 BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge catch from a slide (TP)
 bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);  // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
 #include "ww/tww/src/d_a_player_main.cpp"
@@ -163,6 +168,7 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);  // ww_magne.inc: X on 
 #include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
+#include "ww/compat/ww_elec.inc"  // TP's electric damage (WW's shock)
 #include "ww/compat/ww_swordskill.inc"  // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
 #include "ww/compat/ww_board.inc"  // TP's ice leaf snowboarding (TP rides, WW stance)
 #include "ww/compat/ww_tproll.inc"  // TP's roll rules for TP's actors (checkFrontRoll, rollPlayerCrash)

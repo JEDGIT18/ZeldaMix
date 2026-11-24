@@ -1310,6 +1310,30 @@ RULES = [
     (r"(?<!m34D0--;\n        )(?<!m34D0--;\r\n        )dComIfGp_setDoStatus\(dActStts_LET_GO_e\);",
      "dComIfGp_setDoStatus(dActStts_DROP_e); // [zeldamix] TP's \"Drop down\" (climb, ladder, ledge hang)",
      "climb/ladder/ledge: TP's Drop down"),
+    # Hints: WW's hint (Tingle / the King of Red Lions) took the A button - nothing else on A while one is on offer.
+    # TP's hints (Midna's: Tag_Mhint, wolf jump tags, warp bridges, the sky cannon, volcano bombs) are Z's: TP Link's
+    # A never looks at them (the one reader: daAlink_c::orderZTalk, d_a_alink.cpp:11532; ours: ww_midnacall.inc).
+    # With WW's rule WW Link had no A prompt anywhere in a hint's reach: all of Goron Mines rooms 1, 3, 4 (the door
+    # to room 3 gave no "Open"), many Forest Temple rooms...
+    (r"    if \(dComIfGp_att_getZHint\(\) != 0 && !dComIfGp_event_runCheck\(\) && !checkPlayerDemoMode\(\)\) \{",
+     "    if (false /* [zeldamix] TP's hints are Z's (ww_midnacall.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {",
+     "hints: not on A"),
+    # TP's electric blows (ww_elec.inc): WW's shock by TP's material, held, thrown and shown as TP does
+    (r"== dCcG_At_Spl_UNKB\) \{", "== dCcG_At_Spl_UNKB || zm_tp_elec_hit(tgHitGObj)) { // [zeldamix] TP's electric blows", "tp electric blow"),
+    (r"if \(daPy_dmEcallBack_c::checkElec\(\)\) \{(\r?\n\s+if \((?:procElecDamage_init|checkModeFlg\(ModeFlg_ROPE))",
+     r"if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && zm_tp_elec_hit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material\1",
+     "electric by this blow"),
+    (r"(BOOL daPy_lk_c::procElecDamage_init\(const cXyz\* param_1\) \{\r?\n    if \(!)dComIfGp_event_compulsory\(this\)\) \{",
+     r"\1zm_elec_event(this)) { // [zeldamix] TP's", "electric event"),
+    (r"^(        )(current\.pos\.y \+= m35C4;\r?\n        mProcVar2\.m34D4 = 1;\r?\n        swimOutAfter\(1\);)",
+     r"\1zm_elec_swim(this); /* [zeldamix] under the surface he stays there */ \2", "electric while swimming"),
+    (r"mProcVar0\.m34D0 = m_HIO->mDam\.mElecDamage\.m\.field_0x0;",
+     "mProcVar0.m34D0 = zm_elec_start(this, param_1 != 0); // [zeldamix] TP's time, camera", "electric start"),
+    (r"(?:dComIfGp_event_reset\(\);\r?\n        )?endDemoMode\(\);\r?\n        if \(mAcch\.ChkGroundHit\(\) && mProcVar3\.m34D6 == 0\) \{(\r?\n)(            checkNextMode\(0\);\r?\n        \} else \{\r?\n            if \(mProcVar3\.m34D6 != 0\))",
+     r"endDemoMode();\1        const int zmEnd = zm_elec_end(this); // [zeldamix] its event ended; TP: thrown in the air or by a large blow\1        if (zmEnd == 2) return true;\1        if (zmEnd == 1) {\1\2", "electric end"),
+    # ... and TP's damage for his own blow on an electrified target (setDamagePointNormal(2)); WW took 1
+    (r"setDamagePoint\(-1\.0f\);(\r?\n\s+onResetFlg0\(daPyRFlg0_UNK80000\);)",
+     r"setDamagePoint(-2.0f); // [zeldamix] TP's\1", "electric own blow damage"),
 ]
 
 
