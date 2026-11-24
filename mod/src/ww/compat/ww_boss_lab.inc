@@ -4,6 +4,9 @@
 //   AIM=@prof,n[,dy]        or at TP actor profile `prof` (hex) - n-th one found (-1 = nearest), dy above its eye
 //   AIM=#Name,n[,dy]        (or by its process name, e.g. #E_mb)
 //   AIM=a;b;c               several targets (up to 4) in turn, each for AIMSTEP=frames (default 20), the last kept
+//   AIMLEAD=v               aim ahead of a moving actor by its own speed, for a shot flying v a frame (what a player leads by)
+//   HOOKFIRE=range[,miny]   (with AIM=@prof) X held to aim, let go once the target is within range (and over miny): the moment a player
+//                           lets go - the aim, the shot and what it hits are his own
 //   AIM=off
 //   POS=x,y,z[,yawDeg]      put him there (once per change of the line; TP Link too)
 //   FACE=@prof,n            turn him to face that actor (once per change); FACE=x,y,z a point
@@ -26,7 +29,7 @@
 // The aim is what a player's stick would do (the action itself is his own: his item, TP's reactions); it only spares
 // pad scripts the aiming by trial.
 }  // namespace ww
-namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; extern u32 g_labPress; }  // devpad.cpp
+namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; extern u32 g_labPress, g_labHold; }  // devpad.cpp
 namespace ww {
 namespace zm_bosslab {
 struct Cmd {
@@ -38,6 +41,7 @@ struct Cmd {
         char name[16] = {};
     } aims[4];
     int nAims = 0, aimStep = 20;
+    f32 aimLead = 0.0f, hookFire = 0.0f, hookMinY = -1e9f;
     bool aimOn = false;
     char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
     int traceProf = 0, traceEvery = 15;
@@ -121,6 +125,10 @@ void read_file(const char* path) {
                 if (ok) c.nAims++;
             }
             c.aimOn = c.nAims > 0;
+        } else if (std::strncmp(line, "AIMLEAD=", 8) == 0) {
+            c.aimLead = f32(std::atof(line + 8));
+        } else if (std::strncmp(line, "HOOKFIRE=", 9) == 0) {
+            std::sscanf(line + 9, "%f,%f", &c.hookFire, &c.hookMinY);
         } else if (std::strncmp(line, "AIMSTEP=", 8) == 0) {
             c.aimStep = std::max(1, std::atoi(line + 8));
         } else if (std::strncmp(line, "POS=", 4) == 0) {
@@ -684,6 +692,29 @@ void ww_lab_boss(::daAlink_c* alink) {
                       int(b->mEquipItem), int(b->getReadyItem()), int(b->m355C), int(b->m355E), int(b->checkHookshotReadyAnime() != 0),
                       hs ? int(hs->checkWait() != 0) : -1, hs ? int(hs->checkShot() != 0) : -1);
     }
+    if (g_cmd.hookFire > 0.0f && g_cmd.aimOn && g_cmd.aims[0].act) {
+        const Cmd::Aim& am = g_cmd.aims[0];
+        ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
+        static int s_hold = 0, s_rest = 0;
+        const bool aimProc = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e;
+        daHookshot_c* hs = aimProc ? (daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
+        if (s_rest > 0) s_rest--;
+        if (a != nullptr && s_rest == 0) {
+            const f32 d = (a->eyePos - b->current.pos).abs();
+            const bool in = d < g_cmd.hookFire && a->eyePos.y > g_cmd.hookMinY;
+            const bool ready = hs != nullptr && hs->checkWait() && s_hold > 12;
+            if (hs != nullptr && !hs->checkWait()) {
+                s_hold = 0;  // (shot: nothing held)
+            } else if (ready && in) {
+                ::zm::dev("bosslab: hookshot let go - target {:.0f} away at ({:.0f}, {:.0f}, {:.0f})", d, a->eyePos.x, a->eyePos.y, a->eyePos.z);
+                s_hold = 0;
+                s_rest = 20;
+            } else if (aimProc || d < g_cmd.hookFire + 600.0f) {
+                s_hold++;
+                ::zm::g_labHold |= PAD_BUTTON_X;
+            }
+        }
+    }
     // the aim
     const int proc = b->mCurProc;
     const bool aiming = proc == daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e || proc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
@@ -706,6 +737,18 @@ void ww_lab_boss(::daAlink_c* alink) {
             if (fopAcM_GetName(a) == ::fpcNm_B_GM_e) {
                 const cXyz* c = static_cast<::b_gm_class*>(a)->mCoreSph.GetCP();
                 if (c != nullptr && c->y < 10000.0f) t = *c;  // (closed / hit: TP moves it 20000 up)
+            }
+            if (g_cmd.aimLead > 0.0f) {
+                static u32 s_leadId = 0, s_leadF = 0;
+                static cXyz s_leadLast, s_leadVel;
+                const u32 now = u32(::g_Counter.mTimer);
+                const bool same = s_leadId == u32(fopAcM_GetID(a));
+                if (same && now - s_leadF == 1) s_leadVel = (t - s_leadLast) * 0.5f + s_leadVel * 0.5f;
+                else if (!same || now - s_leadF > 1) s_leadVel.set(0.0f, 0.0f, 0.0f);
+                s_leadId = u32(fopAcM_GetID(a));
+                s_leadF = now;
+                s_leadLast = t;
+                t += s_leadVel * ((t - b->current.pos).abs() / g_cmd.aimLead);
             }
             t.y += am.dy;
         }

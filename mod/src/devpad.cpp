@@ -139,6 +139,7 @@ void load(const char* path) {
 float g_labStickX = 0.0f, g_labStickY = 0.0f;
 int g_labStickFrames = 0;
 u32 g_labPress = 0;  // lab: buttons pressed (trigger + hold) for one frame at the pad read (ww_boss_lab.inc)
+u32 g_labHold = 0;   // lab: buttons held this frame (pressed on the first frame of the hold)
 namespace {
 void dev_pad_script_run();
 }
@@ -159,6 +160,14 @@ void dev_pad_script() {
         p.mButtonFlags |= g_labPress;
         p.mPressedButtonFlags |= g_labPress;
         g_labPress = 0;
+    }
+    static u32 s_labHeld = 0;
+    if (g_labHold != 0 || s_labHeld != 0) {
+        interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
+        p.mButtonFlags |= g_labHold;
+        p.mPressedButtonFlags |= g_labHold & ~s_labHeld;
+        s_labHeld = g_labHold;
+        g_labHold = 0;
     }
 }
 
