@@ -31,6 +31,11 @@ const char* tp_parry_state(const fopAc_ac_c* enemy);  // lab trace: the enemy's 
 // far side from Link (a spinning enemy's facing means nothing). ww_parry.inc then re-aims the move every frame at
 // where the enemy is (zm_parry_track).
 cXyz tp_parry_enemy_pos(const fopAc_ac_c* enemy);
+// Ganondorf's sword duel (B_GND on foot, stage D_MN09B): WW's own rules for the Ganondorf fight (ww_parry.inc zm_parry_ganon)
+bool tp_parry_gnd_duel(const fopAc_ac_c* enemy);
+// Where its body is when that isn't over its feet (Ganondorf's attacks: his animation carries him up to 2.5 m from his
+// position); false: the middle of its feet and eyes (ww_parry.inc zm_parry_body)
+bool tp_parry_body(const fopAc_ac_c* enemy, cXyz* out);
 s16 tp_parry_enemy_face(const fopAc_ac_c* enemy);                       // enemy -> Link
 s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* enemy);  // Link -> enemy
 }  // namespace zm

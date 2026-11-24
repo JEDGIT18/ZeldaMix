@@ -16,7 +16,7 @@
 
 /* 8013E250-8013E384       .text setSpecialBattle__9daPy_lk_cFi */
 void daPy_lk_c::setSpecialBattle(BOOL param_0) {
-    if (param_0 && strcmp(dComIfGp_getStartStageName(), "GTower") != 0) {
+    if (param_0 && strcmp(dComIfGp_getStartStageName(), "GTower") != 0 && !zm_parry_ganon(this)) { // [zeldamix] TP: Ganondorf's sword duel (ww_parry.inc)
         return;
     }
     if (mpAttnEntryA == NULL) {

@@ -163,6 +163,35 @@ void darknut(const fopAc_ac_c* a, ParryWindow& w) {
     }
 }
 
+// Ganondorf's sword duel (d_a_b_gnd.cpp b_gnd_g_attack :1364; main D104), on foot only. His blade on the hit frames (lab
+// GNDSCAN: the tip from his feet - ahead, to his left, up):
+//   A  (mode 1, egnd_attacka): 20-28 (:1385), a slash from his upper right (383,-105,157) down to his left (335,194,49): roll.
+//   B  (mode 3, egnd_attackb; also from his jump, at frame 10 :1832): 17-23 (:1418), a straight lunge (445,2,124), his
+//      animation carrying his body 2.5 m ahead of his position: roll (as the Darknut's thrust).
+//   G  (mode 9, egnd_attackg): 18-24 and back 33-40 (:1522), right to left (332,-64,230) - (328,159,73), then left to
+//      right (281,42,117) - (270,-133,208): roll, a chance for each.
+//   E  (modes 16-18): leap, flying kick (17, 2-12 :1640), then (18, egnd_attacke_c2) 10-20 (:1655), a flat sweep left to
+//      right (369,86,124) - (396,-74,121): roll on the sweep; not on the kick (no blow can hurt him in 16 / 17, :1612 :1637).
+// None: D (mode 5, the close kick :1447: his foot is out on frame 3, no time to warn), F (mode 7, the advancing spin: no
+// blow can hurt him in the whole of it, :1475), C (modes 10-13, his one overhead: no blow can hurt him in it, and TP
+// itself offers its "Chance" there - the jump attack into the sword struggle, :1564 :1599).
+void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
+    const b_gnd_class* g = static_cast<const b_gnd_class*>(a);
+    if (g->mDrawHorse || g->mDemoCamMode != 0 || g->mActionMode != 11 /* ACTION_ATTACK */ || g->mpModelMorf == nullptr) return;
+    const f32 f = g->mpModelMorf->getFrame();
+    switch (g->mMoveMode) {
+    case 1: open(w, ROLL, 20.0f, 28.0f, f, 500.0f, 230.0f, 125.0f, "Ganondorf slash (A)"); break;
+    case 3: open(w, ROLL, 17.0f, 23.0f, f, 500.0f, 230.0f, 125.0f, "Ganondorf lunge (B)"); break;
+    case 9:
+        if (f <= 25.0f) open(w, ROLL, 18.0f, 24.0f, f, 450.0f, 230.0f, 125.0f, "Ganondorf double slash, first (G)");
+        else open(w, ROLL, 33.0f, 40.0f, f, 450.0f, 230.0f, 125.0f, "Ganondorf double slash, second (G)");
+        break;
+    case 17:  // (its last frames: the sweep's warning starts here)
+    case 18: open(w, ROLL, 10.0f, 20.0f, g->mMoveMode == 18 ? f : f - 14.0f, 500.0f, 230.0f, 125.0f, "Ganondorf sweep (E)"); break;
+    default: break;
+    }
+}
+
 ParryWindow s_win;
 // Attacks whose hit landed on him (tp_parry_spend), one per enemy (critic r2: with one slot, a second attacker's hit
 // gave the first one its chance back): that attack offers none until its window closes, another attack starts (its
@@ -216,6 +245,7 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
     case fpcNm_E_MF_e: dynalfos(a, s_win); break;
     case fpcNm_E_SF_e: stalfos(a, s_win); break;
     case fpcNm_B_TN_e: darknut(a, s_win); break;
+    case fpcNm_B_GND_e: ganondorf(a, s_win); break;
     default: break;
     }
     // (past its end: none - WW's enemies publish type 0 outside their attacks)
@@ -261,6 +291,21 @@ ModResult install_parry_hooks(ModError* error) {
 // the start aims at it where it is, ww_parry.inc then follows it every frame)
 cXyz tp_parry_enemy_pos(const fopAc_ac_c* a) { return a->current.pos; }
 
+bool tp_parry_gnd_duel(const fopAc_ac_c* a) {
+    return fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_B_GND_e && !static_cast<const b_gnd_class*>(a)->mDrawHorse &&
+           std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0;
+}
+
+bool tp_parry_body(const fopAc_ac_c* a, cXyz* out) {
+    if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) != fpcNm_B_GND_e) return false;
+    b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
+    J3DModel* m = g->mpModelMorf != nullptr ? g->mpModelMorf->getModel() : nullptr;
+    if (m == nullptr) return false;
+    MtxP mt = m->getAnmMtx(1);  // (his hips: the joint of his body collider mCoCyl and of damage sphere 2, :4385-4400)
+    out->set(mt[0][3], a->current.pos.y, mt[2][3]);
+    return true;
+}
+
 s16 tp_parry_enemy_face(const fopAc_ac_c* a) {
     const fopAc_ac_c* p = daPy_getPlayerActorClass();
     return p != nullptr ? cLib_targetAngleY(&a->current.pos, &p->current.pos) : a->shape_angle.y;
@@ -271,7 +316,7 @@ s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* a) { return cLi
 // ---- lab ----
 // Trace: the enemy's own state (action / phase / frame / its can't-be-hit timer) - why a cut did or didn't land
 const char* tp_parry_state(const fopAc_ac_c* a) {
-    static char s_buf[160];
+    static char s_buf[192];
     s_buf[0] = 0;
     if (a == nullptr) return s_buf;
     switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
@@ -302,6 +347,25 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
         std::snprintf(s_buf, sizeof(s_buf), "dn act %d mode %d f %.0f nohit %d guard %d sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
                       int(e->action), int(e->mode), e->anm_p ? e->anm_p->getFrame() : -1.0f, int(e->invulnerability_timer),
                       int(e->guard_flag), h[0], d[0], h[1], d[1], h[2], d[2]);
+        break;
+    }
+    case fpcNm_B_GND_e: {
+        b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
+        const fopAc_ac_c* p = daPy_getPlayerActorClass();
+        f32 h[3] = {}, d[3] = {};
+        for (int i = 0; i < 3; i++) {
+            cXyz c = a->eyePos;  // (his damage spheres: eyes, joints 2 and 1, :4362-4385 - moved away while his timer runs)
+            if (i > 0 && g->mpModelMorf != nullptr) {
+                MtxP mt = g->mpModelMorf->getModel()->getAnmMtx(3 - i);
+                c.set(mt[0][3], mt[1][3], mt[2][3]);
+            }
+            h[i] = c.y - a->current.pos.y;
+            d[i] = p ? std::sqrt((c.x - p->current.pos.x) * (c.x - p->current.pos.x) + (c.z - p->current.pos.z) * (c.z - p->current.pos.z)) : 0.0f;
+        }
+        std::snprintf(s_buf, sizeof(s_buf), "gnd act %d mode %d f %.0f nohit %d hp %d hits %d faces %.0f sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
+                      int(g->mActionMode), int(g->mMoveMode), g->mpModelMorf ? g->mpModelMorf->getFrame() : -1.0f, int(g->mDamageInvulnerabilityTimer),
+                      int(a->health), int(g->field_0x1e0a), p ? f32(s16(a->shape_angle.y - p->shape_angle.y)) * (180.0f / 32768.0f) : 0.0f, h[0], d[0],
+                      h[1], d[1], h[2], d[2]);
         break;
     }
     default: break;

@@ -969,6 +969,11 @@ RULES = [
      r"\1\2        zm_parry_prompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)\2", "parry prompt"),
     (r"(        if \(m34C5 == 5 \|\| \(spBattleTrigger\(\) && [^\r\n]*\{)(\r?\n)(?!\s+zm_parry_start)",
      r"\1\2            zm_parry_start(this, enemy); // [zeldamix] trace (ww_parry.inc)\2", "parry start trace"),
+    # WW's Ganondorf (stage GTower) offers the chance in the middle of his own cuts too; in TP that fight is Ganondorf's
+    # sword duel (ww_parry.inc zm_parry_ganon)
+    (r"(    if \(param_0 && strcmp\(dComIfGp_getStartStageName\(\), \"GTower\"\) != 0)\) \{",
+     r"\1 && !zm_parry_ganon(this)) { // [zeldamix] TP: Ganondorf's sword duel (ww_parry.inc)", "parry: Ganondorf mid-cut",
+     "d_a_player_battle.inc"),
     # ... the start aimed at the enemy, "behind it" = its far side from Link (tp_parry.cpp; a spinning enemy's facing
     # means nothing), then the move follows it every frame and the cut faces it (ww_parry.inc zm_parry_track /
     # zm_parry_cut_aim; critic r2: aiming once missed TP's lunging enemies)

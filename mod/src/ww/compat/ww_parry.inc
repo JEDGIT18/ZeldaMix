@@ -187,6 +187,8 @@ void zm_parry_track_jump(daPy_lk_c* b, const cXyz& E) {
 
 // Where it is: the middle of its feet and its head (TP's eyePos) - a lunging lizard's body is well ahead of its feet
 cXyz zm_parry_body(const ::fopAc_ac_c* e) {
+    cXyz c;
+    if (::zm::tp_parry_body(e, &c)) return c;
     return cXyz(0.5f * (e->current.pos.x + e->eyePos.x), e->current.pos.y, 0.5f * (e->current.pos.z + e->eyePos.z));
 }
 
@@ -243,6 +245,10 @@ void zm_parry_roll_face(daPy_lk_c* b) {
         b->shape_angle.y = cLib_targetAngleY(&b->current.pos, &E);
     }
 }
+
+// WW offers the chance during his own cuts only in its Ganondorf's tower (d_a_player_battle.inc setSpecialBattle(TRUE),
+// called by every cut proc): TP's Ganondorf duel (port rule)
+bool zm_parry_ganon(const daPy_lk_c* b) { return b->mpAttnActorLockOn != NULL && ::zm::tp_parry_gnd_duel(b->mpAttnActorLockOn); }
 
 // End of WW's cut inits (port rules): he faces the enemy where it is now
 void zm_parry_cut_aim(daPy_lk_c* b) {
