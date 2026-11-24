@@ -199,5 +199,6 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);  // ww_magne.inc: X on 
 #include "ww/compat/ww_linkswitch.inc"  // Switch Link: the runtime WW <-> TP Link swap
 #include "ww/compat/ww_dekuleaf.inc"  // Deku Leaf lab (LEAFDROP tuning line)
 #include "ww/compat/ww_wood.inc"  // TP's Wooden Sword (TP's al_SWB toon-shaded, TP rules)
+#include "ww/compat/ww_tpshield.inc"  // TP's wooden shields (TP model and burn rule, WW shield moves)
 #include "ww/compat/ww_parry.inc"  // WW's parry against TP's enemies (WW moves, TP windows / cut types)
 #include "ww/compat/ww_mini_lab.inc"  // lab tools for the miniboss fight tests (ZM_DEV_MINIFILE)

@@ -64,6 +64,7 @@ bool link_tp_mode();
 bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle);  // ww_linkswitch.inc: WW Link in the preview
 bool link_preview_draw(daAlink_c* a);
 void link_preview_end();
+bool ww_link_shown();  // hooks.cpp
 
 namespace {
 constexpr u64 kTag = MULTI_CHAR('zm_swl_n');
@@ -404,7 +405,16 @@ void on_status_draw(ModContext*, void* args, void*, void*) {
 void on_status_reset(ModContext*, void* args, void*, void*) {
     daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
     link_preview_end();
+    // TP's reset places the hidden TP Link's gear (setItemMatrix(0)): his sword is not drawn, so his shield goes on his
+    // back, which puts a burning wooden shield out and hides its flames (clearWoodShieldBurnEffect). While WW Link plays,
+    // his own shield decides (ww_tpshield.inc, his next frame): no burn timer for TP's reset to see, then back as it was
+    const u8 burn = (!link_tp_mode() && ww_link_shown() && !a->checkWolf()) ? a->field_0x2fcb : 0;
+    if (burn != 0) a->field_0x2fcb = 0;
     AlinkStatusReset::g_orig(a);
+    if (burn != 0) {
+        a->field_0x2fcb = burn;
+        ::zm::dev("shield: menu closed, WW Link's shield burns on (timer {})", int(burn));
+    }
 }
 }  // namespace
 

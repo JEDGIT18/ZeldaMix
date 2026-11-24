@@ -1600,6 +1600,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ww::zm_boots_water_pre(g_body);  // TP's Iron Boots under water: its gravity
     ww::zm_magne_pull(g_body);       // TP's electromagnets: pulled up, not hit
     ww::zm_parry_guard(g_body);      // the enemy being parried can't hit him (ww_parry.inc)
+    ww::zm_tpshield_pre(g_body);     // fire on his wooden shield catches it (TP, ww_tpshield.inc)
     ww::zm_pushpull_keep(g_body);    // TP's turning switches keep his push going
     ww::zm_sword_taken(g_body);      // TP took his sword (Talo, day 3): not in his hand (ww_tpequip.inc)
     g_body->execute();

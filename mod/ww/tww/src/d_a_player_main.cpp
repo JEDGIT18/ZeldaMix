@@ -5272,7 +5272,8 @@ BOOL daPy_lk_c::changeDamageProc() {
                 setDashDamage();
             } else {
                 u8 hitSe = ::zm::ww_hit_se_from_tp(mCyl.GetTgHitObjSe()); // [zeldamix] TP hit sound type
-                if (hitSe == dCcG_SE_UNK6) {
+                if (zm_tpshield_guard(this)) { // [zeldamix] TP: a wooden shield's guard sound
+                } else if (hitSe == dCcG_SE_UNK6) {
                     seStartOnlyReverb(JA_SE_OBJ_COL_N_BDY_MPLT);
                 } else if (hitSe == dCcG_SE_UNK2 || hitSe == dCcG_SE_METAL) {
                     seStartOnlyReverb(JA_SE_OBJ_COL_SWS_NMTLP);
@@ -11663,6 +11664,7 @@ BOOL daPy_lk_c::execute() {
         mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_PODA_e), &mSwordTopPos);
     }
     zm_wood_frame(this); // [zeldamix] TP's Wooden Sword: its place and its tip
+    zm_tpshield_frame(this, false); // [zeldamix] TP's wooden shields: placed, TP's burn rule
     
     checkLightHit();
     setFootEffect();
