@@ -13,6 +13,8 @@
 //   HP=@prof,n,value        set that actor's health (lab: skip a phase's health)
 //   DSJUMP=dist             on a wall rail, A once Stallord's head is within dist and not behind him
 //   DSHEADHP=n              Stallord's head (phase 2) health set once - lab, skip earlier sword rounds
+//   FIGHT=prof,dist[,period[,actmask[,item]]]  walk him to that actor (stick) and, within dist, B every `period` frames - only
+//                           while its action is in the hex mask (Zant / Beast Ganon; 0 = always); item 1: X there instead
 //   HZCUT=dist              Puppet Zelda's light ball: B (a sword cut) once it is within dist of him and coming at him
 //   DSHIT                   a spine break's effect (TP's damage action) without the hit - lab, to phase 2
 //   DSSPINE=n               Stallord's spine already broken n times (lab: skip earlier spine hits)
@@ -46,6 +48,9 @@ struct Cmd {
     bool dsHit = false;
     int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
     int hzCut = 0;   // HZCUT=dist
+    int fightProf = 0, fightPeriod = 10;  // FIGHT
+    f32 fightDist = 0.0f;
+    u32 fightMask = 0, fightItem = 0;
     int dsJump = 0;  // DSJUMP=dist: on a rail, A (the spinner's jump) once Stallord's head is within dist of him and ahead / inward  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
     int yoModel = -1;
     int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
@@ -165,6 +170,8 @@ void read_file(const char* path) {
             c.gmHits = std::atoi(line + 7);
         } else if (std::strncmp(line, "YOMODEL=", 8) == 0) {
             c.yoModel = std::atoi(line + 8);
+        } else if (std::strncmp(line, "FIGHT=", 6) == 0) {
+            std::sscanf(line + 6, "%x,%f,%d,%x,%x", &c.fightProf, &c.fightDist, &c.fightPeriod, &c.fightMask, &c.fightItem);
         } else if (std::strncmp(line, "HZCUT=", 6) == 0) {
             c.hzCut = std::atoi(line + 6);
         } else if (std::strncmp(line, "DSJUMP=", 7) == 0) {
@@ -637,6 +644,30 @@ void ww_lab_boss(::daAlink_c* alink) {
                 if ((s_st++ % 30) == 0)
                     ::zm::dev("bosslab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} proc {} demo {}", t.x, t.y, t.z, d, int(b->mCurProc),
                               int(alink->mDemo.getDemoMode()));
+            }
+        }
+    }
+    // FIGHT: what a player does to an enemy on the ground - up to it with the stick, then the sword (his own cuts, its own hits)
+    if (g_cmd.fightProf != 0) {
+        ::fopAc_ac_c* a = find_actor(g_cmd.fightProf, -1, b->current.pos);
+        camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
+        int act = -1;
+        if (a != nullptr && fopAcM_GetName(a) == ::fpcNm_B_ZANT_e) act = static_cast<::daB_ZANT_c*>(a)->mAction;
+        if (a != nullptr && fopAcM_GetName(a) == ::fpcNm_B_MGN_e) act = static_cast<::daB_MGN_c*>(a)->mActionMode;
+        if (a != nullptr && cam != nullptr && (g_cmd.fightMask == 0 || (act >= 0 && act < 32 && (g_cmd.fightMask >> act & 1) != 0))) {
+            const f32 dx = a->current.pos.x - b->current.pos.x, dz = a->current.pos.z - b->current.pos.z, d = std::sqrt(dx * dx + dz * dz);
+            static int s_fw = 0;
+            if (s_fw > 0) s_fw--;
+            if (d > g_cmd.fightDist) {
+                const s16 ang = s16(0x8000 + (cM_atan2s(dx, dz) - ::dCam_getControledAngleY(cam)));
+                ::zm::g_labStickX = cM_ssin(ang);
+                ::zm::g_labStickY = -cM_scos(ang);
+                ::zm::g_labStickFrames = 2;
+            } else if (s_fw == 0) {
+                s_fw = std::max(2, g_cmd.fightPeriod);
+                ::zm::g_labPress |= g_cmd.fightItem != 0 ? PAD_BUTTON_X : PAD_BUTTON_B;
+                static int s_fn = 0;
+                if ((s_fn++ % 4) == 0) ::zm::dev("bosslab: fight cut at {:.0f} (act {}, hp {}, proc {:#x})", d, act, int(a->health), int(b->mCurProc));
             }
         }
     }
