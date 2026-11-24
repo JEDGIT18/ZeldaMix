@@ -738,9 +738,13 @@ void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
 }
 
 // hooks.cpp tp_handoff_reason: TP runs Link while the boss hang (and Morpheel's spit) lasts
+void zm_boss_lab_hang_trace(::daAlink_c* link);  // ww_boss_lab.inc
 bool zm_bosshang_tp_runs(::daAlink_c* link) {
     if (!s_bossHang || link == nullptr) return false;
-    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) return true;
+    if (link->mProcID == ::daAlink_c::PROC_BOSS_BODY_HANG || link->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT) {
+        zm_boss_lab_hang_trace(link);
+        return true;
+    }
     s_bossHang = false;
     if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) b->shape_angle.z = 0;  // (ridden tilted)
     ::zm::dev("boss hang: over - TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f} / {:.1f}", int(link->mProcID), link->current.pos.x,

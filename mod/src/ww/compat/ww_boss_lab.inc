@@ -285,6 +285,23 @@ void boss_lab_dunsw() {
     ::zm::dev("bosslab: dungeon switch {} on, {} entered again", sw, stage);
 }
 
+// dev: TP's boss hang (TP's code runs Link: ww_lab_boss isn't called) - the boss's fight counters and how it sees him
+void zm_boss_lab_hang_trace(::daAlink_c* link) {
+    using namespace zm_bosslab;
+    static const bool s_on = std::getenv("ZM_DEV_BOSSFILE") != nullptr;
+    if (!s_on) return;
+    boss_progress_trace();
+    static int s_n = 0;
+    if ((s_n++ % 30) != 0) return;
+    if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, link->current.pos)) {
+        ::b_ob_class* o = reinterpret_cast<::b_ob_class*>(a);
+        ::zm::dev("bosslab: hang on Morpheel - act {} mode {} hang timer {} hits {} finishes {} eye dist {:.0f} 4756 {} at ({:.0f}, {:.0f}, {:.0f}) Link ({:.0f}, {:.0f}, {:.0f}) event {}",
+                  int(o->mAction), int(o->mMode), int(o->mHangTimer), int(o->mHangHitCount), int(o->mHangFinishCount),
+                  (a->eyePos - link->current.pos).abs(), int(o->field_0x4756), a->current.pos.x, a->current.pos.y, a->current.pos.z,
+                  link->current.pos.x, link->current.pos.y, link->current.pos.z, int(::dComIfGp_event_runCheck()));
+    }
+}
+
 void ww_lab_boss(::daAlink_c* alink) {
     using namespace zm_bosslab;
     boss_lab_dunsw();
