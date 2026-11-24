@@ -433,6 +433,10 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     // TP's wall and ground leave (commonHookshotRoofWait / checkLandHookshotHang), from his second frame on
     const cXyz lastPos = s_swTarget;
     s_swTarget = current.pos;
+    // TP (commonHookshotRoofWait: setJumpMode every frame): a fall from here counts from here, not from where he caught on
+    // (let down on the chain, carried down by a Peahat or Argorok: he landed hurt from a fall of a few units)
+    m3688 = current.pos;
+    m35F0 = m35F4 = current.pos.y;
     if (++s_roofFrame > 2 && zm_hook_roof_leave_check(this, hs, lastPos)) {
         s_swTarget = current.pos;
         return TRUE;

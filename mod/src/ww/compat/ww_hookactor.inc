@@ -360,9 +360,11 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
     // the ground at his feet. Looked for from just under his HANDS, not from his waist: in the rope pose his
     // waist is only ~12 over his feet, and letting the chain out moves him 13 a frame (19.5 in the Iron Boots),
     // so one frame could carry the waist under the floor - after that the floor was never found and he went on
-    // down through it (critic r2). TP looks from his root joint, far over his feet, for the same reason.
+    // down through it (critic r2). TP looks from his root joint, far over his feet, for the same reason. And from no lower
+    // than where his hands were last frame: Argorok's fall carries him 50 a frame (field_0x728), all of him through the floor
+    // in one (second pull: he hung 900 under the arena through Argorok's demo).
     ::dBgS_LinkGndChk gc;
-    cXyz probe(waist.x, std::max(waist.y, b->current.pos.y + handY - 20.0f), waist.z);
+    cXyz probe(waist.x, std::max(waist.y, std::max(b->current.pos.y, lastPos.y) + handY - 20.0f), waist.z);
     gc.SetPos(&probe);
     const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
     if (groundY > -1e9f && groundY > b->current.pos.y + footY) {
