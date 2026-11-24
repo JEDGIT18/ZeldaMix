@@ -1371,6 +1371,7 @@ RULES = [
      r"        dVar7 < 3000.0f && // [zeldamix] D113: TP's 3000-unit roll-cancel checked before 2000-unit damage\n"
      r"\3"
      r"\n        if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&\n"
+     r"            !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd) && // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon\n"
      r"            ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))\n"
      r"        {\n"
      r"            if (dVar7 >= (100.0f * m_HIO->mFall.m.field_0x10)) {\n"
@@ -1380,6 +1381,12 @@ RULES = [
      r"            }\n"
      r"        }",
      "fall damage: TP 3000-unit roll-cancel before damage", "d_a_player_main.cpp"),
+    (r"(        if \(\(\(dVar7 >= \(0\.5f \* \(m_HIO->mFall\.m\.field_0x14 \* 100\.0f\)\)\) &&\r?\n"
+     r"             !checkBossGomaStage\(\)\) &&\r?\n"
+     r"            mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e)\)",
+     r"\1 &&\n"
+     r"            !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon",
+     "fall damage: TP slide/sand exemption on 1000-unit pained landing", "d_a_player_main.cpp"),
     (r"(BOOL daPy_lk_c::procLandDamage_init\(int param_1\) \{\r?\n"
      r"    if \(param_1 == 2\) \{\r?\n"
      r"        if \(!dComIfGp_event_runCheck\(\)\) \{\r?\n"
@@ -1403,6 +1410,12 @@ RULES = [
      r"\1setDamagePoint(-8.0f); // [zeldamix] D113: TP's checkCutLandDamage(8) (2 hearts from 6000)\2"
      r"setDamagePoint(-4.0f); // [zeldamix] D113: TP's checkCutLandDamage(4) (1 heart from 2000)",
      "fall damage: TP numbers in procJumpCutLand_init", "d_a_player_sword.inc"),
+    (r"(BOOL daPy_lk_c::procJumpCutLand_init\(\) \{\r?\n"
+     r"    f32 dVar3 = m35F0 - current\.pos\.y;\r?\n"
+     r"    commonProcInit\(daPyProc_JUMP_CUT_LAND_e\);\r?\n"
+     r"    if \(!dComIfGp_event_runCheck\(\))\) \{",
+     r"\1 && !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) { // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon",
+     "fall damage: TP slide/sand exemption in procJumpCutLand_init", "d_a_player_sword.inc"),
 ]
 
 

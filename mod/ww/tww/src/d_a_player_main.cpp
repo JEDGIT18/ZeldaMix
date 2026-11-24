@@ -4974,6 +4974,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
         }
     } else {
         if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
+            !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd) && // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
             ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))
         {
             if (dVar7 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
@@ -4984,7 +4985,8 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
         }
         if (((dVar7 >= (0.5f * (m_HIO->mFall.m.field_0x14 * 100.0f))) &&
              !checkBossGomaStage()) &&
-            mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e)
+            mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
+            !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
         {
             procLandDamage_init(0);
         } else {
