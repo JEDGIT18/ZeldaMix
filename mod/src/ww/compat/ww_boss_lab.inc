@@ -503,7 +503,8 @@ void ww_lab_boss(::daAlink_c* alink) {
     static int s_bootsF = 0;
     if (g_cmd.boots >= 0 && (b->checkEquipHeavyBoots() ? 1 : 0) != g_cmd.boots && (++s_bootsF % 20) == 0 &&
         (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_MOVE_e ||
-         b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_SWIM_MOVE_e)) {
+         b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e || b->mCurProc == daPy_lk_c::daPyProc_SWIM_MOVE_e ||
+         (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_boots_water(b)))) {
         const u32 btn = ::dComIfGp_getSelectItem(0) == ::dItemNo_HVY_BOOTS_e   ? PAD_BUTTON_X
                         : ::dComIfGp_getSelectItem(1) == ::dItemNo_HVY_BOOTS_e ? PAD_BUTTON_Y : 0;
         if (btn == 0) ::zm::dev("bosslab: no boots on X / Y (X {:#x} Y {:#x})", int(::dComIfGp_getSelectItem(0)), int(::dComIfGp_getSelectItem(1)));
