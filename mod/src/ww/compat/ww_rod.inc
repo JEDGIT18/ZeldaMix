@@ -288,29 +288,6 @@ BOOL daPy_lk_c::procZmFishCast() {
         s_castStopped = false;
         zm_cast_swing_start(this);
     }
-    // lab: ZM_DEV_FISHBITE=1 deterministically triggers a bobber fish bite 0.5 s after the hook hits water
-    static const bool s_devBite = [] { const char* v = std::getenv("ZM_DEV_FISHBITE"); return v && *v == '1'; }();
-    if (s_devBite) {
-        static int s_biteWait = 0;
-        dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
-        if (rod != NULL && rod->kind == ::MG_ROD_KIND_UKI && rod->action == ::ACTION_UKI_STANDBY && rod->is_hook_in_water != 0) {
-            if (rod->field_0x10a5 == 0 && ++s_biteWait >= 15) {
-                auto findFish = [](void* ac, void*) -> void* {
-                    return ::fopAcM_GetName(static_cast<fopAc_ac_c*>(ac)) == ::fpcNm_MG_FISH_e ? ac : nullptr;
-                };
-                if (::mg_fish_class* fish = static_cast<::mg_fish_class*>(::fopAcIt_Judge(findFish, nullptr))) {
-                    fish->actor.current.pos = rod->hook_pos;
-                    rod->mg_fish_id = ::fopAcM_GetID(&fish->actor);
-                    rod->timers[2] = 0;
-                    rod->field_0x10a5 = 45;
-                    s_biteWait = 0;
-                    ::zm::dev("lab: ZM_DEV_FISHBITE forced bobber bite (fish id {:#x})", u32(rod->mg_fish_id));
-                }
-            }
-        } else {
-            s_biteWait = 0;
-        }
-    }
     if (s_castPhase != 0) {
         s_castFrame++;
         auto& fc = mFrameCtrlUpper[UPPER_MOVE2_e];
