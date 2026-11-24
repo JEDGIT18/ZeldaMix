@@ -402,6 +402,9 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
         g_pv.active = true;
         g_pv.frame = 0.0f;
         g_pv.swordAdded = false;
+        // on Epona / a boar (he is TP's puppet there): the riding rules go by his proc - his seated lean, her tilt, his
+        // shield on his back (ww_horse.inc) - and TP's preview shows Link standing, his shield on his arm
+        if (b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_PUPPET_e) b->mCurProc = ww::daPy_lk_c::daPyProc_WAIT_e;
         if (g_pv.sword && b->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e && b->checkSwordEquip()) {
             b->setSwordModel(TRUE);
             g_pv.swordAdded = true;
