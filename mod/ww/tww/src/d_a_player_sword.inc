@@ -1948,9 +1948,9 @@ BOOL daPy_lk_c::procJumpCutLand_init() {
     commonProcInit(daPyProc_JUMP_CUT_LAND_e);
     if (!dComIfGp_event_runCheck()) {
         if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
-            setDamagePoint(-2.0f);
+            setDamagePoint(-8.0f); // [zeldamix] D113: TP's checkCutLandDamage(8) (2 hearts from 6000)
         } else if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x14)) {
-            setDamagePoint(-1.0f);
+            setDamagePoint(-4.0f); // [zeldamix] D113: TP's checkCutLandDamage(4) (1 heart from 2000)
         }
         if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x14)) {
             mDamageWaitTimer = m_HIO->mDam.m.field_0x0;

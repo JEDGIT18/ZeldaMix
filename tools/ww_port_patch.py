@@ -1334,6 +1334,75 @@ RULES = [
     # ... and TP's damage for his own blow on an electrified target (setDamagePointNormal(2)); WW took 1
     (r"setDamagePoint\(-1\.0f\);(\r?\n\s+onResetFlg0\(daPyRFlg0_UNK80000\);)",
      r"setDamagePoint(-2.0f); // [zeldamix] TP's\1", "electric own blow damage"),
+    # ---- Fall damage (D113): TP's damage numbers (4 quarter-hearts from 2000, 8 from 6000) + TP's 3000-unit
+    # roll-cancel checked before the 2000-unit damage threshold (TP d_a_alink.cpp:10733-10782 checkLandAction,
+    # d_a_alink_damage.inc:87-101 checkCutLandDamage, 1599-1626 procLandDamageInit). WW's own landing anims
+    # and 1000-unit zero-damage pained landing stay. ----
+    (r"(    f32 dVar7 = m35F0 - current\.pos\.y;\r?\n)"
+     r"    if \(mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&\r?\n"
+     r"        \(\(dVar7 >= \(100\.0f \* m_HIO->mFall\.m\.field_0x14\)\)\)\)\r?\n"
+     r"    \{\r?\n"
+     r"        if \(dVar7 >= \(100\.0f \* m_HIO->mFall\.m\.field_0x10\)\) \{\r?\n"
+     r"            return procLandDamage_init\(2\);\r?\n"
+     r"        \} else \{\r?\n"
+     r"            return procLandDamage_init\(1\);\r?\n"
+     r"        \}\r?\n"
+     r"    \}\r?\n"
+     r"(    int direction = getDirectionFromAngle\(current\.angle\.y - shape_angle\.y\);\r?\n"
+     r"    BOOL bVar2;\r?\n"
+     r"    if \(mCurProc == daPyProc_CUT_EX_MJ_e && \(\(m34C5 != 0 \|\| checkNoResetFlg0\(daPyFlg0_UNK4\)\)\)\) \{\r?\n"
+     r"        bVar2 = true;\r?\n"
+     r"    \} else \{\r?\n"
+     r"        bVar2 = false;\r?\n"
+     r"    \}\r?\n"
+     r"    if \(!checkGrabAnime\(\) && mStickDistance > 0\.5f && direction != DIR_BACKWARD && !bVar2 &&\r?\n"
+     r"        \(mCurProc == daPyProc_CUT_EX_MJ_e \|\| \(m3688\.y - current\.pos\.y\) >= 300\.0f\) &&\r?\n)"
+     r"(        !checkNoResetFlg1\(daPyFlg1_UNK8000000\) && getDirectionFromCurrentAngle\(\) == DIR_FORWARD\)\r?\n"
+     r"    \{\r?\n"
+     r"        voiceStart\(7\);\r?\n"
+     r"        if \(direction == DIR_FORWARD\) \{\r?\n"
+     r"            speedF = m_HIO->mMove\.m\.field_0x18;\r?\n"
+     r"            procFrontRoll_init\(m_HIO->mFall\.m\.field_0x38\);\r?\n"
+     r"        \} else \{\r?\n"
+     r"            procSideRoll_init\(\);\r?\n"
+     r"        \}\r?\n"
+     r"    \} else \{)",
+     r"\1\2"
+     r"        dVar7 < 3000.0f && // [zeldamix] D113: TP's 3000-unit roll-cancel checked before 2000-unit damage\n"
+     r"\3"
+     r"\n        if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&\n"
+     r"            ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))\n"
+     r"        {\n"
+     r"            if (dVar7 >= (100.0f * m_HIO->mFall.m.field_0x10)) {\n"
+     r"                return procLandDamage_init(2);\n"
+     r"            } else {\n"
+     r"                return procLandDamage_init(1);\n"
+     r"            }\n"
+     r"        }",
+     "fall damage: TP 3000-unit roll-cancel before damage", "d_a_player_main.cpp"),
+    (r"(BOOL daPy_lk_c::procLandDamage_init\(int param_1\) \{\r?\n"
+     r"    if \(param_1 == 2\) \{\r?\n"
+     r"        if \(!dComIfGp_event_runCheck\(\)\) \{\r?\n"
+     r"            )setDamagePoint\(-2\.0f\);(\r?\n"
+     r"        \}\r?\n"
+     r"        [^\r\n]+\r?\n"
+     r"    \} else if \(param_1 == 1\) \{\r?\n"
+     r"        if \(!dComIfGp_event_runCheck\(\)\) \{\r?\n"
+     r"            )setDamagePoint\(-1\.0f\);",
+     r"\1setDamagePoint(-8.0f); // [zeldamix] D113: TP's setLandDamagePoint(8) (2 hearts from 6000)\2"
+     r"setDamagePoint(-4.0f); // [zeldamix] D113: TP's setLandDamagePoint(4) (1 heart from 2000)",
+     "fall damage: TP numbers in procLandDamage_init", "d_a_player_main.cpp"),
+    (r"(BOOL daPy_lk_c::procJumpCutLand_init\(\) \{\r?\n"
+     r"    f32 dVar3 = m35F0 - current\.pos\.y;\r?\n"
+     r"    commonProcInit\(daPyProc_JUMP_CUT_LAND_e\);\r?\n"
+     r"    if \(!dComIfGp_event_runCheck\(\)\) \{\r?\n"
+     r"        if \(dVar3 >= \(100\.0f \* m_HIO->mFall\.m\.field_0x10\)\) \{\r?\n"
+     r"            )setDamagePoint\(-2\.0f\);(\r?\n"
+     r"        \} else if \(dVar3 >= \(100\.0f \* m_HIO->mFall\.m\.field_0x14\)\) \{\r?\n"
+     r"            )setDamagePoint\(-1\.0f\);",
+     r"\1setDamagePoint(-8.0f); // [zeldamix] D113: TP's checkCutLandDamage(8) (2 hearts from 6000)\2"
+     r"setDamagePoint(-4.0f); // [zeldamix] D113: TP's checkCutLandDamage(4) (1 heart from 2000)",
+     "fall damage: TP numbers in procJumpCutLand_init", "d_a_player_sword.inc"),
 ]
 
 
