@@ -38,22 +38,25 @@ const ::daAlinkHIO_swim_c1* zm_tp_swim(::daAlink_c* a) { return &a->mpHIO->mSwim
 // cLib_addCalc 0.5 / 15 / 1. His place swimming is ~98 over his feet, walking it is his feet: the Iron Boots taken off
 // on the bed left him sunk in it up to the neck (WW's own rule, ground + 84.9, waits for a fall onto the ground; the
 // Zora Armor hovers, so none came until he swam down). From WW's 84.9 (where his feet are) up to TP's in a few frames.
-f32 s_zsFloor = 84.9f;
+// That only in water TP swims in (deeper than mStartHeight): WW swims from 90 deep, where 140 would lift him out of it.
+// Zora-swimming: WW's 84.9 instead of TP's 65 (his body hangs lower than TP Link's, stretched out).
+constexpr f32 kZsFloorWw = 84.9f;
+f32 s_zsFloor = kZsFloorWw;
 u32 s_zsFloorAt = 0;  // frame of the last swim under the surface
 
 void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw, bool zoraSwim) {
     const u32 now = u32(g_Counter.mTimer);
-    if (now - s_zsFloorAt > 1) s_zsFloor = 84.9f;
+    if (now - s_zsFloorAt > 1) s_zsFloor = kZsFloorWw;
     s_zsFloorAt = now;
     if (zoraSwim) {
-        s_zsFloor = 65.0f;
+        s_zsFloor = kZsFloorWw;
     } else {
         cLib_addCalc(&s_zsFloor, sw->mStartHeight, 0.5f, 15.0f, 1.0f);
     }
     const f32 g = b->mAcch.GetGroundH();
-    if (g == -G_CM3D_F_INF || b->current.pos.y - s_zsFloor >= g) return;
+    if (g == -G_CM3D_F_INF || (!zoraSwim && b->mWaterY - g <= sw->mStartHeight) || b->current.pos.y - s_zsFloor >= g) return;
     b->current.pos.y = g + s_zsFloor;
-    if (b->speed.y < 0.0f) b->speed.y = 0.0f;
+    if (b->speed.y < -1.0f) b->speed.y = -1.0f;
 }
 
 bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
@@ -171,7 +174,6 @@ int zm_zora_swim_up(daPy_lk_c* b) {
         if (b->speed.y > sw->mMaxFloatUpSpeed) b->speed.y = sw->mMaxFloatUpSpeed;
     }
     zm_zora_tilt(b, zoraSwim ? s_zsPitch : 0);
-    zm_zora_floor(b, sw, zoraSwim);
     // TP checkSwimUpAction: rising near the surface, he surfaces
     if (b->speed.y >= 0.0f && b->mWaterY - b->current.pos.y < sw->mFloatUpHeight) {
         s_zsTimer = s_zsDiveLock = 0;
@@ -180,6 +182,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
         s_zsTilted = false;
         return b->procSwimUp_init(TRUE);
     }
+    zm_zora_floor(b, sw, zoraSwim);  // (TP: after that check)
     return FALSE;
 }
 
