@@ -315,6 +315,14 @@ void zm_lava_check(daPy_lk_c* b) {
     // frozen floors are void water with ice level with it (room 3) - standing on them voided him out
     if (att0 != 6 && !(b->current.pos.y < b->mWaterY - 1.0f)) return;
     ::zm::dev("lava: into it (material {}, void {}) - TP's lava", att0, int(voidFlag));
+    if (att0 == 6) {
+        if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
+            a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;
+            a->shape_angle.y = a->current.angle.y = b->shape_angle.y;
+            a->mWaterY = b->mWaterY;
+            if (a->procCoLavaReturnInit(FALSE)) return;
+        }
+    }
     ::zm::ww_request_handoff(att0 == 6 ? "lava" : "void out");
 }
 

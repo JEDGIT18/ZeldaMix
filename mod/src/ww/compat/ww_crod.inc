@@ -18,6 +18,40 @@ void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
     mDoMtx_stack_c::transM(g_zmCrodTip[0] - kCrodLocalBall.x, g_zmCrodTip[1] - kCrodLocalBall.y, g_zmCrodTip[2] - kCrodLocalBall.z);
     a->mHeldItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
     a->mHeldItemModel->calc();
+    mDoMtx_multVec(hand, (const Vec*)g_zmCrodTip, &a->field_0x3720);
+}
+
+// TP setSwordPos + setAtCollision (d_a_alink.cpp:5890, 6386-6395): active swing capsule along his
+// swinging baton (hand grip to g_zmCrodTip; a->mHeldItemModel is offset back so its ball sits at
+// g_zmCrodTip)
+void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
+    MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+    cXyz rodStart, rodEnd;
+    mDoMtx_multVecZero(hand, &rodStart);
+    mDoMtx_multVec(hand, (const Vec*)g_zmCrodTip, &rodEnd);
+    a->field_0x3720 = rodEnd;
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SWING_e && a->mProcVar3.field_0x300e != 0) {
+        if (a->mAtCps[0].ChkAtHit()) {
+            fopAc_ac_c* hitAc = a->mAtCps[0].GetAtHitAc();
+            ::zm::dev("dominion rod: swing hit actor {:#x} (shield {})", hitAc ? int(fopAcM_GetName(hitAc)) : -1,
+                      a->mAtCps[0].ChkAtShieldHit() ? 1 : 0);
+        }
+        a->mAtCps[0].SetStartEnd(rodStart, rodEnd);
+        cXyz atVec(5.0f * cM_ssin(b->shape_angle.y), 0.0f, 5.0f * cM_scos(b->shape_angle.y));
+        a->mAtCps[0].SetAtVec(atVec);
+        ::dComIfG_Ccsp()->Set(&a->mAtCps[0]);
+    } else {
+        if (b->mCurProc != daPy_lk_c::daPyProc_ZM_CROD_SWING_e && a->mProcID == ::daAlink_c::PROC_COPY_ROD_SWING) {
+            a->mProcID = ::daAlink_c::PROC_WAIT;
+            a->mProcVar3.field_0x300e = 0;
+        }
+        if (a->mAtCps[0].ChkAtHit()) {
+            fopAc_ac_c* hitAc = a->mAtCps[0].GetAtHitAc();
+            ::zm::dev("dominion rod: swing hit actor {:#x} (shield {})", hitAc ? int(fopAcM_GetName(hitAc)) : -1,
+                      a->mAtCps[0].ChkAtShieldHit() ? 1 : 0);
+        }
+        a->mAtCps[0].ResetAtHit();
+    }
 }
 }  // namespace
 
@@ -118,6 +152,7 @@ void zm_crod_frame(daPy_lk_c* b) {
         s_crodBaton->calc();
     }
     zm_crod_place(b, a);
+    zm_crod_update_at(b, a);
     // the statue copies TP Link's speed and its animation's own movement (daCstatue_c::setAnime): his
     a->speed = b->speed;
     a->field_0x3464 = 0.0f;
@@ -259,7 +294,7 @@ BOOL daPy_lk_c::procZmCrodMove() {
 // state: the statue strikes with it, timed by TP's swing frame - checkCopyRodSwingModeInit for one frame,
 // getBaseAnimeFrame); his pose is WW's forward cut (user's pick)
 namespace {
-f32 s_crodHitFrom = 0.0f, s_crodHitTo = 0.0f;
+f32 s_crodHitFrom = 0.0f, s_crodHitTo = 0.0f, s_crodCancel = 0.0f;
 }
 
 BOOL daPy_lk_c::procZmCrodSwing_init() {
@@ -276,13 +311,31 @@ BOOL daPy_lk_c::procZmCrodSwing_init() {
         a->setSingleAnimeParam(::daAlink_c::ANM_COPYROD_SWING_LARGE, &a->mpHIO->mItem.mCopyRod.m.mBigSwingAnm);
         s_crodHitFrom = 13.0f;
         s_crodHitTo = 21.0f;
+        s_crodCancel = a->mpHIO->mItem.mCopyRod.m.mBigSwingAnm.mCancelFrame;
     } else {
         a->setSingleAnimeParam(::daAlink_c::ANM_COPYROD_SWING, &a->mpHIO->mItem.mCopyRod.m.mSwingAnm);
         s_crodHitFrom = 4.0f;
         s_crodHitTo = 8.0f;
+        s_crodCancel = a->mpHIO->mItem.mCopyRod.m.mSwingAnm.mCancelFrame;
     }
     a->mProcVar2.field_0x300c = 1;
     a->mProcVar3.field_0x300e = 0;
+    // TP setCopyRodModel + procCopyRodSwingInit + cancelLockAt (d_a_alink_copyrod.inc:117-123, 372-374;
+    // d_a_alink.cpp:6703-6709)
+    a->mAtCps[0].SetAtSpl(::dCcG_At_Spl_UNK_0);
+    a->mAtCps[0].SetAtAtp(0);
+    a->mAtCps[0].SetAtSe(::dCcD_SE_COPYROD);
+    a->mAtCps[0].SetAtHitMark(1);
+    a->mAtCps[0].SetAtHitCallback(NULL);
+    a->mAtCps[0].SetAtMtrl(::dCcD_MTRL_NONE);
+    a->mAtCps[0].SetR(40.0f);
+    a->mAtCps[0].SetAtType(::AT_TYPE_COPY_ROD);
+    a->mAtCps[0].OnAtSetBit();
+    a->mAtCps[0].OffAtSPrmBit(0x20);
+    a->mAtCps[0].OffAtNoHitMark();
+    a->mAtCps[0].OnAtNoConHit();
+    a->mAtCps[0].ResetAtHit();
+    a->mCcStts.SetAtApid(fpcM_ERROR_PROCESS_ID_e);
     ::zm::dev("dominion rod: swing");
     return true;
 }
@@ -291,6 +344,8 @@ BOOL daPy_lk_c::procZmCrodSwing() {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (!zm_crod_out()) {
         a->mProcID = ::daAlink_c::PROC_WAIT;
+        a->mProcVar3.field_0x300e = 0;
+        a->mAtCps[0].ResetAtHit();
         return checkNextMode(0);
     }
     daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
@@ -298,11 +353,26 @@ BOOL daPy_lk_c::procZmCrodSwing() {
     a->mProcVar2.field_0x300c = 0;
     if (under->checkAnmEnd()) {
         a->mProcID = ::daAlink_c::PROC_WAIT;
+        a->mProcVar3.field_0x300e = 0;
+        a->mAtCps[0].ResetAtHit();
         return checkNextMode(0);
+    }
+    if (under->getFrame() > s_crodCancel && checkNextMode(1)) {
+        a->mProcID = ::daAlink_c::PROC_WAIT;
+        a->mProcVar3.field_0x300e = 0;
+        a->mAtCps[0].ResetAtHit();
+        return true;
     }
     if (under->getFrame() >= s_crodHitFrom && under->getFrame() < s_crodHitTo) {
         if (a->mProcVar3.field_0x300e == 0) a->seStartSwordCut(::Z2SE_AL_COPYROD_SWING);
         a->mProcVar3.field_0x300e = 1;
+        // TP changeCutReverseProc shield hit recoil (d_a_alink_copyrod.inc:395, d_a_alink_cut.inc:376)
+        if (a->mAtCps[0].ChkAtHit() && a->mAtCps[0].ChkAtShieldHit()) {
+            a->mProcID = ::daAlink_c::PROC_WAIT;
+            a->mProcVar3.field_0x300e = 0;
+            a->mAtCps[0].ResetAtHit();
+            return procCutReverse_init(ANM_CUTRER);
+        }
     } else {
         a->mProcVar3.field_0x300e = 0;
     }

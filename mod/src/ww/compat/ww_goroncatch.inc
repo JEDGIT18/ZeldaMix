@@ -252,7 +252,11 @@ int zm_gc_release_left(fopAc_ac_c* t) {
         const ::daCow_c* c = static_cast<const ::daCow_c*>(t);
         if (c->mCrazy != ::daCow_c::Crazy_Throw) return 34;
         if (c->mExecute != ::daCow_c::Execute_0) return 0;
-        return 34 - int(c->mpMorf->getFrame());
+        // (mpMorf->play() can reach frame 34.0 before executeCrazyThrow's checkFrame(34.0f) flips
+        // mExecute to Execute_1 on the next frame; keep >= 1 while Execute_0 so tp_goroncatch.cpp
+        // holds s_cow.held true into Execute_1 and runs the GOATFLY blend)
+        const int left = 34 - int(c->mpMorf->getFrame());
+        return left > 1 ? left : 1;
     }
     const ::e_gob_class* e = static_cast<const ::e_gob_class*>(t);
     if (e->mAction != 8 || e->mMode >= 3) return 0;  // (8: ACTION_GLAB)

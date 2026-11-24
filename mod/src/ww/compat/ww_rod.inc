@@ -33,6 +33,11 @@ fopAc_ac_c* zm_rod_actor() {
     return zm_rod_out() ? a->mItemAcKeep.getActor() : NULL;
 }
 
+// Bobber rod (MG_ROD_KIND_UKI) actively hooking or showing off a catch (never Hena's lure rod)
+bool zm_rod_is_uki_catching(const ::dmg_rod_class* rod) {
+    return rod != NULL && rod->kind == ::MG_ROD_KIND_UKI && (rod->action == ::ACTION_UKI_HIT || rod->action == ::ACTION_UKI_CATCH);
+}
+
 // TP's lantern or rod in his hand (no WW item): WW's "Put away" is offered for them too
 bool zm_tp_item_in_hand(daPy_lk_c* b) { return zm_lantern_in_hand(b) || zm_rod_out() || zm_ironball_out() || zm_crod_out(); }
 
@@ -78,6 +83,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
 // A "Put away" (port rule via zm_lantern_put_away): the rod goes first
 bool zm_rod_put_away(daPy_lk_c* b) {
     if (!zm_rod_out()) return false;
+    if (::dComIfGp_event_runCheck() || zm_rod_is_uki_catching((::dmg_rod_class*)zm_rod_actor())) return false;
     s_rodItem = 0xFF;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (fopAc_ac_c* rod = a->mItemAcKeep.getActor()) ::fopAcM_delete(rod);
@@ -282,6 +288,29 @@ BOOL daPy_lk_c::procZmFishCast() {
         s_castStopped = false;
         zm_cast_swing_start(this);
     }
+    // lab: ZM_DEV_FISHBITE=1 deterministically triggers a bobber fish bite 0.5 s after the hook hits water
+    static const bool s_devBite = [] { const char* v = std::getenv("ZM_DEV_FISHBITE"); return v && *v == '1'; }();
+    if (s_devBite) {
+        static int s_biteWait = 0;
+        dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
+        if (rod != NULL && rod->kind == ::MG_ROD_KIND_UKI && rod->action == ::ACTION_UKI_STANDBY && rod->is_hook_in_water != 0) {
+            if (rod->field_0x10a5 == 0 && ++s_biteWait >= 15) {
+                auto findFish = [](void* ac, void*) -> void* {
+                    return ::fopAcM_GetName(static_cast<fopAc_ac_c*>(ac)) == ::fpcNm_MG_FISH_e ? ac : nullptr;
+                };
+                if (::mg_fish_class* fish = static_cast<::mg_fish_class*>(::fopAcIt_Judge(findFish, nullptr))) {
+                    fish->actor.current.pos = rod->hook_pos;
+                    rod->mg_fish_id = ::fopAcM_GetID(&fish->actor);
+                    rod->timers[2] = 0;
+                    rod->field_0x10a5 = 45;
+                    s_biteWait = 0;
+                    ::zm::dev("lab: ZM_DEV_FISHBITE forced bobber bite (fish id {:#x})", u32(rod->mg_fish_id));
+                }
+            }
+        } else {
+            s_biteWait = 0;
+        }
+    }
     if (s_castPhase != 0) {
         s_castFrame++;
         auto& fc = mFrameCtrlUpper[UPPER_MOVE2_e];
@@ -295,7 +324,7 @@ BOOL daPy_lk_c::procZmFishCast() {
     } else {
         // a fish on the line, hauled up (the rod's hit / catch; TP lifts the rod overhead: user's pick holdup), else held out
         dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
-        const bool pulling = rod != NULL && rod->action >= ACTION_UKI_HIT;
+        const bool pulling = zm_rod_is_uki_catching(rod);
         const u16 pose = pulling ? dRes_INDEX_LKANM_BCK_HOLDUP_e : dRes_INDEX_LKANM_BCK_SALVRWAIT_e;
         if (!checkUpperAnime(pose)) {
             setActAnimeUpper(pose, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
@@ -304,6 +333,33 @@ BOOL daPy_lk_c::procZmFishCast() {
     }
     a->mUpperFrameCtrl[2].setFrame(s_castPhase != 0 ? f32(s_castFrame) : 0.0f);
     return TRUE;
+}
+
+// TP's fish-caught event (d_a_mg_rod.cpp ACTION_UKI_CATCH: potential event -> ww_puppet.inc): hold
+// the fishing rod up in WW Link's hand while showing off the catch (R19). False: not catching a fish.
+bool zm_puppet_rod(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+    (void)tpProc;
+    static bool s_on = false;
+    dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
+    if (!zm_rod_is_uki_catching(rod)) {
+        if (s_on) {
+            s_on = false;
+            if (!zm_rod_out()) b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
+        }
+        return false;
+    }
+    s_on = true;
+    b->m34C2 = 0;
+    if (puppetAnm != daPy_lk_c::ANM_WAITS) {
+        b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
+        puppetAnm = daPy_lk_c::ANM_WAITS;
+        ::zm::dev("event: WW fish-caught holdup (rod action {})", int(rod->action));
+    }
+    if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_HOLDUP_e)) {
+        b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOLDUP_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
+    }
+    b->mRightHandIdx = HANDS_JNT_CL_RHANDC_e;
+    return true;
 }
 
 // dev: holds one full-body animation, frozen (ZM_DEV_ANIMFULL pose comparisons, ww_body.inc)

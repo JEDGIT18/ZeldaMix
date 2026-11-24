@@ -14,12 +14,17 @@ DEFINE_HOOK_SYMBOL("daAlink_c::getRightItemMatrix", MtxP(daAlink_c*), AlinkGetRi
 DEFINE_HOOK_SYMBOL("daAlink_c::getLeftItemMatrix", MtxP(daAlink_c*), AlinkGetLeftItemMatrix);
 
 namespace zm {
-bool ww_link_active();                     // hooks.cpp
+bool ww_link_shown_now();                   // hooks.cpp (exact current-frame visibility: playing or event puppet)
 bool ww_rod_item_mtx(bool right, Mtx out);  // ww_body.inc: his hand while he holds TP's rod
 bool ww_hawk_hand_mtx(Mtx out);             // ww_body.inc: his hand while TP's hawk perches on it
 
 namespace {
 Mtx s_right, s_left;
+
+bool is_uki_rod(daAlink_c* link) {
+    fopAc_ac_c* a = link->mItemAcKeep.getActor();
+    return a != nullptr && fopAcM_GetName(a) == fpcNm_MG_ROD_e && ((dmg_rod_class*)a)->kind == MG_ROD_KIND_UKI;
+}
 
 // dev: the rod's action as it changes, whoever plays (the rod asks for the right item joint every
 // frame): 1 ready, 2 cast wait, 5 a fish on, 6 landing it
@@ -35,13 +40,13 @@ void trace_rod(daAlink_c* link) {
 void on_get_right(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
     trace_rod(link);
-    MtxP m = (ww_link_active() && ww_rod_item_mtx(true, s_right)) ? s_right : AlinkGetRightItemMatrix::g_orig(link);
+    MtxP m = (ww_link_shown_now() && is_uki_rod(link) && ww_rod_item_mtx(true, s_right)) ? s_right : AlinkGetRightItemMatrix::g_orig(link);
     if (retval) *static_cast<MtxP*>(retval) = m;
 }
 
 void on_get_left(ModContext*, void* args, void* retval, void*) {
     daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
-    MtxP m = ((ww_link_active() && ww_rod_item_mtx(false, s_left)) || ww_hawk_hand_mtx(s_left)) ? s_left : AlinkGetLeftItemMatrix::g_orig(link);
+    MtxP m = ((ww_link_shown_now() && is_uki_rod(link) && ww_rod_item_mtx(false, s_left)) || ww_hawk_hand_mtx(s_left)) ? s_left : AlinkGetLeftItemMatrix::g_orig(link);
     if (retval) *static_cast<MtxP*>(retval) = m;
 }
 }  // namespace
