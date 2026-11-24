@@ -203,12 +203,30 @@ BOOL daPy_lk_c::procZmSpinner() {
         // TP's ride / rail loop sound (procSpinnerWait: seStartOnlyReverbLevel on TP Link, every frame while launched)
         a->seStartOnlyReverbLevel(sp->checkPathMoveNow() == NULL ? ::Z2SE_AL_SPINNER_RIDE : ::Z2SE_AL_SPINNER_RAIL);
         u8 doSt;
-        static bool s_incRot = false;  // (TP: its kick-off pose starts each time the switch turn begins)
-        if (sp->checkSpinnerTagIntoIncRot() && !s_incRot) {
-            // TP procSpinnerWait: the switch's push sound as he kicks it round (d_a_alink_spinner.inc:240-246)
-            ::fopAcM_seStartCurrent(sp, ::Z2SE_OBJ_SPNR_SW_PUSH, 0);
+        // TP's push sound as he kicks the switch round (procSpinnerWait, d_a_alink_spinner.inc:235-260): TP Link's kick pose
+        // and its sound start once the pose before it has blended in (mFastPushInterpolation / mStandInterpolation frames:
+        // the old frame's rate is 0 after n - 1 of them), not on every press
+        static bool s_kick = false, s_wait = false;
+        static f32 s_blend = 0.0f;
+        if (s_blend > 0.0f) s_blend -= 1.0f;
+        if (sp->checkSpinnerTagIntoIncRot()) {
+            if (!s_kick && s_blend <= 0.0f) {
+                s_kick = true;
+                s_wait = false;
+                s_blend = ::daAlinkHIO_board_c0::m.mFastPushInterpolation - 1.0f;
+                ::fopAcM_seStartCurrent(sp, ::Z2SE_OBJ_SPNR_SW_PUSH, 0);
+                ::zm::dev("spinner: switch push sound (TP Z2SE_OBJ_SPNR_SW_PUSH)");
+            }
+        } else if (sp->checkSpinnerTagInto()) {
+            if ((s_kick && s_blend <= 0.0f) || (!s_kick && !s_wait)) {
+                s_kick = false;
+                s_wait = true;
+                s_blend = ::daAlinkHIO_board_c0::m.mStandInterpolation - 1.0f;
+            }
+        } else {
+            s_kick = s_wait = false;
+            s_blend = 0.0f;
         }
-        s_incRot = sp->checkSpinnerTagIntoIncRot();
         if (sp->checkSpinnerTagIntoIncRot()) {
             s_spinTagRot = true;
             doSt = ::BUTTON_STATUS_SPIN;
