@@ -1990,6 +1990,16 @@ bool ww_body_puppet(daAlink_c* alink) {
     static cXyz s_last = alink->current.pos;
     const f32 moved = std::sqrt(SQUARE(alink->current.pos.x - s_last.x) + SQUARE(alink->current.pos.z - s_last.z));
     s_last = alink->current.pos;
+    static int s_deadEntryProc = -1;
+    if (ww::zm_dead_swim_entry(alink)) {
+        if (int(alink->mProcID) != s_deadEntryProc) {
+            s_deadEntryProc = int(alink->mProcID);
+            ::zm::dev("dead: hold WW swim pose across TP entry proc {:#x} (y {:.1f} < water {:.1f})",
+                      s_deadEntryProc, alink->current.pos.y, alink->mWaterY);
+        }
+        return true;
+    }
+    s_deadEntryProc = -1;
     ww::zm_cannon_event_trace(alink);  // dev (ww_cannon.inc)
     ww::zm_hook_bg_carry_frame(g_body, true);
     ww::zm_hook_actor_frame(g_body, true);
@@ -2011,6 +2021,7 @@ bool ww_body_puppet(daAlink_c* alink) {
 
 void ww_body_follow(daAlink_c* alink) {
     if (!g_body) return;
+    if (ww::zm_dead_swim_entry(alink)) return;
     ww::zm_grab_release(g_body);  // what he held is let go (TP's grab doesn't know it)
     copy_pose(g_body, alink);
 }
@@ -2563,6 +2574,7 @@ void ww_body_destroy() {
     g_bodyFailed = false;
     g_footFxReady = false;  // its collision pointer was the old body's
     ww::zm_cs_face_reset();
+    ww::zm_dead_reset();
     g_owner = fpcM_ERROR_PROCESS_ID_e;
     ww_bridge_set(nullptr, nullptr);
 }
