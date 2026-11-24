@@ -36,6 +36,7 @@ namespace ww { void zm_horse_arrows_frame(bool puppet); }  // magic arrows on Ep
 namespace ww { extern bool g_zmWolfShellOff; }  // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
 namespace ww { void zm_wolf_trace_tp(daAlink_c* a); }  // dev WOLFDBG=2 (ww_wolf.inc)
 namespace ww { void zm_sand_trace(daAlink_c* a); }  // dev ZM_DEV_SANDTRACE (ww_sand.inc)
+namespace ww { void ww_lab_boss_tp(daAlink_c* a); }  // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
 namespace ww { bool zm_bosshang_tp_runs(daAlink_c* link); }  // TP's boss body hang from his Clawshot (ww_hookactor.inc)
 namespace ww { void zm_spinner_ride_guard(daAlink_c* a); }  // TP's spinner ride status vs its keep (ww_spinner.inc)
 namespace zm {
@@ -521,7 +522,10 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         g_linkExec = 0;
         g_tpExecWhy = nullptr;
         if (aimFlip) pad = padKeep;
-        if (why && std::strcmp(why, "lab: TP Link") == 0) dev_tp_anim(link);
+        if (why && std::strcmp(why, "lab: TP Link") == 0) {
+            dev_tp_anim(link);
+            ww::ww_lab_boss_tp(link);  // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
+        }
         ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
         ww::zm_wolf_trace_tp(link);    // dev WOLFDBG=2 (ww_wolf.inc)
         ww::zm_sand_trace(link);       // dev ZM_DEV_SANDTRACE (ww_sand.inc)
