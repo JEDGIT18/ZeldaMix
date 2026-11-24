@@ -4949,6 +4949,7 @@ BOOL daPy_lk_c::changeWaitProc() {
 
 /* 80110028-8011029C       .text changeLandProc__9daPy_lk_cFf */
 BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
+    if (zm_boots_sink_land(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water
     f32 dVar7 = m35F0 - current.pos.y;
     if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
         ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))

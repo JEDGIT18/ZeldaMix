@@ -904,6 +904,9 @@ RULES = [
      r"\1\2    /* 0xF2 */ {&daPy_lk_c::procZmGoronRide,          0}, // [zeldamix] TP's stone Goron ride\2", "goron ride entry"),
     (r"(    BOOL procZmRollJump\(\);)(\r?\n)(?!\s+BOOL procZmGoronRide_init)",
      r"\1\2    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)\2    BOOL procZmGoronRide();\2", "goron ride decls"),
+    # the Iron Boots' sink ends in his plain landing (TP checkSwimUpAction: procLandInit, never land damage): ww_bootswater.inc
+    (r"(BOOL daPy_lk_c::changeLandProc\(f32 i_anmSpeed\) \{\r?\n)(?!    if \(zm_boots_sink_land)",
+     r"\1    if (zm_boots_sink_land(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water\n", "boots sink land"),
     # TP's Clawshot while swimming (procSwimHookshotSubject / Move): ww_swimhook.inc
     (r"(        daPyProc_ZM_GORON_RIDE_e = 0xF2, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_SWIM_HOOK_e)",
      r"\1\2        daPyProc_ZM_SWIM_HOOK_e = 0xF3, // [zeldamix] TP's Clawshot while swimming\2", "swim hook id"),
