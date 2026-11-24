@@ -208,6 +208,19 @@ void zm_boots_water_frame(daPy_lk_c* b) {
             b->current.pos.y, b->mHeadTopPos.y, int(s_zmWaterIn), int(heavy), int(b->mWaterY > b->mHeadTopPos.y), int(::dComIfGp_getNowOxygen()),
             int(::dComIfGp_getOxygen()), int(b->mCurProc), int(s_zmSinkSteer), b->mNormalSpeed);
     }
+    // the boots button while he sinks: off at once (TP, off the ground: checkNextActionSwim -> checkNextActionFromButton ->
+    // ITEM_PROC_SET_HVYBOOTS -> setHeavyBoots, d_a_alink.cpp:14632-14640, 14550; a land fall: :16883). WW takes them off only
+    // standing: Morpheel's spit put him back over its mouth with the boots on and he sank in again without end
+    if (s_zmWaterIn && b->checkEquipHeavyBoots() && b->mCurProc == daPy_lk_c::daPyProc_FALL_e && !b->mAcch.ChkGroundHit()) {
+        for (u8 btn = 0; btn < 2; btn++) {
+            if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e && (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
+                b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+                heavy = zm_water_heavy(b);
+                ::zm::dev("boots: button while sinking - off");
+                break;
+            }
+        }
+    }
     // boots put on while swimming (TP procSwimUp/Wait: setHeavyBoots, then he sinks)
     // swimming with the boots on (they went on while he rose): he sinks (TP: heavy in the water)
     if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && heavy && deep) {

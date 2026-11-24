@@ -22,6 +22,9 @@
 #include "d/actor/d_a_b_ob.h"  // (the boss lab: Morpheel)
 #include "d/actor/d_a_b_ds.h"  // (the boss lab: Stallord)
 #include "d/actor/d_a_b_yo.h"  // (the boss lab: Blizzeta)
+#include "d/actor/d_a_e_hzelda.h"  // (the boss lab: Puppet Zelda)
+#include "d/actor/d_a_b_zant.h"  // (the boss lab: Zant)
+#include "d/actor/d_a_b_mgn.h"  // (the boss lab: Beast Ganon)
 #include "d/actor/d_a_b_gm.h"  // (the boss lab: Armogohma)
 #include "m_Do/m_Do_controller_pad.h"
 #include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
