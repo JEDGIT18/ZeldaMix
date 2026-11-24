@@ -686,6 +686,15 @@ TevStage stage(std::array<uint8_t, 4> c, std::array<uint8_t, 4> a, uint8_t creg 
 // daylight's whites purer (1.5: pure white there) but lets them glow more in the dark (cave 1.86 x the cheek).
 constexpr uint8_t kEyeGainK3 = 153;
 
+// a stage with all colour fields: op 0 add / 1 sub, bias 0 / 1 +0.5 / 2 -0.5, scale 0 x1 / 1 x2 / 2 x4, clamp
+TevStage stagex(std::array<uint8_t, 4> c, uint8_t op, uint8_t bias, uint8_t scale, uint8_t clamp, uint8_t reg,
+                std::array<uint8_t, 4> a = {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}) {
+    TevStage s;
+    s.c = {c[0], c[1], c[2], c[3], op, bias, scale, clamp, reg};
+    s.al = {a[0], a[1], a[2], a[3], 0, 0, 0, 1, 0};
+    return s;
+}
+
 MatDesc describe(const Material& mat) {
     MatDesc d;
     d.mode = 1;
@@ -741,17 +750,20 @@ MatDesc describe(const Material& mat) {
         if (mat.iceRock) {
             // ice arrow ice: band = lerp(C1 shade ice, C2 lit ice, ramp) x TP's light x 4, + the highlight streak
             // (texture 0 = HD highL) at 0.6; opaque. TP's lighting writes C0 / K0 only.
+            // (+ TP's scene ambient for him from K3 in C0, as the bottle liquid)
             d.stages = {
+                stagex({CC_KONST, CC_ZERO, CC_ZERO, CC_RASC}, 0, 0, 0, 1, 1),
                 stage({CC_C1, CC_C2, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_KONST}),
-                stage({CC_ZERO, CC_CPREV, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 2),
+                stage({CC_ZERO, CC_CPREV, CC_C0, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, 2),
                 stage({CC_ZERO, CC_TEXC, CC_KONST, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
             };
-            d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x03 /* 5/8 */, 0x00}};
-            d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+            d.ksel = {{0x0F, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x03 /* 5/8 */, 0x00}};
+            d.orders = {{0xFF, 0xFF, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+            d.k3 = {0, 0, 0, 0x7A};
             auto c8i = [](float x) { return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f)); };
             d.c1 = {c8i(mat.tev1[0]), c8i(mat.tev1[1]), c8i(mat.tev1[2]), 255};
             d.c2 = {c8i(mat.tev2[0]), c8i(mat.tev2[1]), c8i(mat.tev2[2]), 255};
-            d.amb0 = {50, 50, 50, 255};  // (its C2 is the ice colour: the channel's own ambient, as before)
+            d.amb0 = {0, 0, 0, 255};
             d.blend = {0, 1, 0, 3};
             d.zmode = {1, 3, 1, 0xFF};
             d.cull = 2;
@@ -928,14 +940,19 @@ MatDesc describe(const Material& mat) {
         d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         d.texgens = {{1, 4, 60}, {10, 20, 60}};
         d.texNo = {mat.albedo, mat.ramp};
-        d.orders = {{1, 1, 4}, {0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
+        // C0 = TP's lit colour + TP's scene ambient for him (K3, set each frame by hd_link.cpp, marked by K3 alpha
+        // 0x7A: his diff flags don't reload the channel's own ambient)
+        d.orders = {{0xFF, 0xFF, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {
+            stagex({CC_KONST, CC_ZERO, CC_ZERO, CC_RASC}, 0, 0, 0, 1, 1),
             stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}),
-            stage({CC_ZERO, CC_CPREV, CC_RASC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 0, 0, 2),
+            stage({CC_ZERO, CC_CPREV, CC_C0, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}, 0, 0, 2),
             stage({CC_ZERO, CC_TEXC, CC_CPREV, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
             stage({CC_ZERO, CC_CPREV, CC_C2, CC_C1}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
-        d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
+        d.ksel = {{0x0F, 0x00}, {0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
+        d.k3 = {0, 0, 0, 0x7A};
+        d.amb0 = {0, 0, 0, 255};
         d.k1 = {140, 140, 150, 255};
         d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), 255};
         d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]), 255};

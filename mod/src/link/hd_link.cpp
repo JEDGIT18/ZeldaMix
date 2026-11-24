@@ -230,11 +230,12 @@ void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 
 // dev (ZM_DEV_MATDUMP=1): each model's materials once - colour channels, TEV stages (raw GX fields), K selects,
 // material / ambient colours - TP Link's beside his (how TP Link's lighting reaches the screen)
-static void dev_mat_dump(J3DModelData* data, const char* who) {
+void dev_mat_dump(J3DModelData* data, const char* who) {
     static const bool s_on = std::getenv("ZM_DEV_MATDUMP") != nullptr;
-    static std::vector<J3DModelData*> s_done;
-    if (!s_on || data == nullptr || std::find(s_done.begin(), s_done.end(), data) != s_done.end()) return;
-    s_done.push_back(data);
+    static std::vector<std::pair<J3DModelData*, char>> s_done;  // (each model once per who: before / after a change)
+    const std::pair<J3DModelData*, char> key(data, who[0]);
+    if (!s_on || data == nullptr || std::find(s_done.begin(), s_done.end(), key) != s_done.end()) return;
+    s_done.push_back(key);
     for (u16 i = 0; i < data->getMaterialNum() && i < 40; i++) {
         J3DMaterial* m = data->getMaterialNodePointer(i);
         const char* name = data->getMaterialName() ? data->getMaterialName()->getName(i) : "?";
@@ -258,6 +259,29 @@ static void dev_mat_dump(J3DModelData* data, const char* who) {
             if (kc) regs += fmt::format(" K{}({},{},{},{})", k, int(kc->r), int(kc->g), int(kc->b), int(kc->a));
         }
         ::zm::dev("matdump {} {}   regs{}", who, i, regs);
+        std::string tex;
+        J3DTexGenBlock* tg = m->getTexGenBlock();
+        for (u32 c = 0; tg && c < tg->getTexGenNum() && tg->getTexCoord(c); c++) {
+            tex += fmt::format(" coord{}[type {} src {} mtx {}]", c, int(tg->getTexCoord(c)->getTexGenType()), int(tg->getTexCoord(c)->getTexGenSrc()),
+                               int(tg->getTexCoord(c)->getTexGenMtx()));
+        }
+        J3DTexture* t = data->getTexture();
+        const u32 slots = tb == nullptr ? 0 : tb->getType() == 'TVB2' ? 2 : tb->getType() == 'TVB4' ? 4 : tb->getType() == 'TV16' ? 8 : 1;
+        for (u32 k = 0; t && k < slots; k++) {
+            const u16 no = tb->getTexNo(k);
+            if (no == 0xFFFF || no >= t->getNum()) continue;
+            const ResTIMG* r = t->getResTIMG(no);
+            const char* n = data->getTextureName() ? data->getTextureName()->getName(no) : "?";
+            tex += fmt::format(" map{}[#{} {} {}x{} fmt {}]", k, int(no), n ? n : "?", int(r->width), int(r->height), int(r->format));
+            if (r->format == 0 || r->format == 1) {  // I4 / I8: its mean level
+                const u8* px = t->getImgDataPtr(no);
+                const u32 cnt = u32(r->width) * u32(r->height);
+                u64 sum = 0;
+                for (u32 q = 0; q < cnt; q++) sum += r->format == 1 ? px[q] : (q & 1 ? px[q / 2] & 15 : px[q / 2] >> 4) * 17;
+                if (cnt) tex += fmt::format("(mean {})", int(sum / cnt));
+            }
+        }
+        ::zm::dev("matdump {} {}   tex{}", who, i, tex);
         for (u32 s = 0; tb && s < tb->getTevStageNum(); s++) {
             J3DTevStage* st = tb->getTevStage(s);
             J3DTevOrder* o = tb->getTevOrder(s);
@@ -422,6 +446,12 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
             J3DTevBlock* tb = m->getTevBlock();
             J3DGXColorS10* c2 = tb ? tb->getTevColor(2) : nullptr;
             if (c2 != nullptr && c2->a == 0x7A) tb->setTevColor(2, amb);
+            J3DGXColor* k3 = tb ? tb->getTevKColor(3) : nullptr;
+            if (k3 != nullptr && k3->a == 0x7A) {  // bottle liquid, ice-arrow ice: TP's ambient in K3
+                J3DGXColor a;
+                a.r = u8(amb.r), a.g = u8(amb.g), a.b = u8(amb.b), a.a = 0x7A;
+                tb->setTevKColor(3, &a);
+            }
         }
         aim_toon_light(link);
         if (data == mClData && onlyMaterial == nullptr) {  // his body (WW's own instance of cl)
