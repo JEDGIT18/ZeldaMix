@@ -20,6 +20,7 @@
 
 #include <cmath>
 
+#include "d/actor/d_a_b_gnd.h"
 #include "d/actor/d_a_b_tn.h"
 #include "d/actor/d_a_e_dn.h"
 #include "d/actor/d_a_e_mf.h"
@@ -337,11 +338,60 @@ const Foe kFoes[] = {
 };
 
 fpc_ProcID s_foe = fpcM_ERROR_PROCESS_ID_e;
+
+// ZM_DEV_GNDSCAN=1 (Ganondorf's duel, b_gnd.cpp): every change of his action / mode / animation, and during ACTION_ATTACK
+// (11) each frame: the animation frame, whether his attack sphere is on, where it and his blade are from him (ahead, to his
+// left, up), his speed, his damage timer, Link's distance and angle off his front
+void gnd_scan(const fopAc_ac_c* link) {
+    static const bool s_on = std::getenv("ZM_DEV_GNDSCAN") != nullptr;
+    if (!s_on) return;
+    const fopAc_ac_c* a = ::fopAcM_SearchByName(fpcNm_B_GND_e);
+    if (a == nullptr) return;
+    b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
+    if (g->mDrawHorse || g->mpModelMorf == nullptr) return;
+    static int s_key = -1;
+    const int key = (int(g->mActionMode) << 16) | ((int(g->mMoveMode) & 0xFF) << 8) | (g->mAnmID & 0xFF);
+    const f32 f = g->mpModelMorf->getFrame();
+    if (key != s_key) {
+        ::zm::dev("gndscan: act {} mode {} anm {:#x} ({:.0f} frames) dist {:.0f} hp {} timer {} hits {} downs {} demo {}", int(g->mActionMode),
+                  int(g->mMoveMode), g->mAnmID, g->mpModelMorf->getEndFrame(), g->mPlayerDistXZ, int(a->health),
+                  int(g->mDamageInvulnerabilityTimer), int(g->field_0x1e0a), int(g->field_0x1e0c), int(g->mDemoCamMode));
+        s_key = key;
+    }
+    if (g->mActionMode != 11) return;
+    const cXyz at = g->mAtSph.GetC();
+    const bool on = at.y > a->current.pos.y - 5000.0f;
+    const auto rel = [&](const cXyz& p, f32* fwd, f32* left, f32* up) {
+        const f32 dx = p.x - a->current.pos.x, dz = p.z - a->current.pos.z;
+        const f32 s = cM_ssin(a->shape_angle.y), c = cM_scos(a->shape_angle.y);
+        *fwd = dx * s + dz * c;
+        *left = dx * c - dz * s;
+        *up = p.y - a->current.pos.y;
+    };
+    f32 af = 0, al = 0, au = 0;
+    if (on) rel(at, &af, &al, &au);
+    // his blade's base and tip (joint 33, the sword model's matrix: its z runs along the blade)
+    f32 bf = 0, bl = 0, bu = 0, tf = 0, tl = 0, tu = 0;
+    if (J3DModel* m = g->mpModelMorf->getModel()) {
+        MtxP mt = m->getAnmMtx(33);
+        const cXyz base(mt[0][3], mt[1][3], mt[2][3]);
+        const cXyz tip(mt[0][0] * 40.0f + mt[0][1] * 160.0f + base.x, mt[1][0] * 40.0f + mt[1][1] * 160.0f + base.y,
+                       mt[2][0] * 40.0f + mt[2][1] * 160.0f + base.z);
+        rel(base, &bf, &bl, &bu);
+        rel(tip, &tf, &tl, &tu);
+    }
+    ::zm::dev("gndatk: mode {} anm {:#x} f {:.1f} at {} ({:.0f},{:.0f},{:.0f}) r {:.0f} hilt ({:.0f},{:.0f},{:.0f}) tip ({:.0f},{:.0f},{:.0f}) spd {:.0f} timer {} "
+              "dist {:.0f} side {:.0f} hit {}",
+              int(g->mMoveMode), g->mAnmID, f, on ? "ON" : "off", af, al, au, g->mAtSph.GetR(), bf, bl, bu, tf, tl, tu, a->speedF,
+              int(g->mDamageInvulnerabilityTimer), g->mPlayerDistXZ, f32(s16(g->mPlayerAngleY - a->shape_angle.y)) * (180.0f / 32768.0f),
+              int(g->mAtSph.ChkAtHit() != 0));
+}
 }  // namespace
 
 void tp_parry_lab(const fopAc_ac_c* link) {
     static int s_frame = 0;
     s_frame++;
+    gnd_scan(link);
     if (static const bool s_labels = std::getenv("ZM_DEV_PARRYLABELS") != nullptr; s_labels && s_frame == 60) {
         for (u32 i = 0; i < sizeof(kActionMsg) / sizeof(kActionMsg[0]); i++) {
             if (kActionMsg[i] == 0) continue;

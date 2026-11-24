@@ -78,7 +78,9 @@ void zm_csduel_read() {
 }
 
 // Each frame before TP or WW runs Link (hooks.cpp)
+void zm_duel_lab(::daAlink_c* a);  // ww_parry.inc
 void zm_csduel_lab(::daAlink_c* a) {
+    zm_duel_lab(a);
     zm_csduel_read();
     if (s_csArc[0] != 0 && !s_csArcDone) {
         const int r = ::dComIfG_resLoad(&s_csArcPhase, s_csArc);

@@ -447,4 +447,43 @@ void zm_parry_lab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
     }
     s_proc = p;
 }
+
+// Lab ZM_DEV_GNDDUEL=1 (stage D_MN09B): straight to Ganondorf's sword duel the way TP restarts it after a death in it -
+// the dungeon switch his duel intro sets (d_a_b_gnd.cpp:3276), then TP's own room restart (startRestartRoom,
+// d_a_alink.cpp:13583): he starts on foot (d_a_b_gnd.cpp:4961, 3914-3940). Runs whoever is Link (hooks.cpp, every frame).
+// ZM_DEV_RESTART=frames,count,mode: TP's room restart (any stage) that many frames after Link's start, `count` times; start
+// mode 2 = on Epona again, 0 = on foot, -1 = the stage entered again (scene change crash check, 2026-11-24).
+void zm_restart_lab(::daAlink_c* a) {
+    static const char* s_v = std::getenv("ZM_DEV_RESTART");
+    static int s_frames = 0, s_count = 1, s_mode = 0, s_n = -1;
+    if (s_v == nullptr || a == nullptr) return;
+    if (s_n < 0) {
+        std::sscanf(s_v, "%d,%d,%d", &s_frames, &s_count, &s_mode);
+        s_n = 0;
+    }
+    if (s_count <= 0 || s_n++ < s_frames) return;
+    s_n = 0;
+    s_count--;
+    if (s_mode < 0) {  // (the stage entered again as it was: same start point and layer)
+        ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(), ::dComIfGp_getStartStagePoint(), ::dComIfGp_roomControl_getStayNo(),
+                                s8(::dComIfG_play_c::getLayerNo(0)));
+    } else {
+        ::dStage_restartRoom(::daPy_py_c::setParamData(::dComIfGs_getRestartRoomNo(), s_mode, 0xC9, 0), 0, 0);
+    }
+    ::zm::dev("restart lab: TP's room restart, start mode {} ({} left)", s_mode, s_count);
+}
+
+void zm_duel_lab(::daAlink_c* a) {
+    zm_restart_lab(a);
+    static const bool s_on = std::getenv("ZM_DEV_GNDDUEL") != nullptr;
+    static int s_wait = 0;
+    if (!s_on || a == nullptr || s_wait < 0 || std::strcmp(::dComIfGp_getStartStageName(), "D_MN09B") != 0) return;
+    static const int s_at = std::max(30, std::atoi(std::getenv("ZM_DEV_GNDDUEL")));  // (frames before it; 1: 30)
+    if (s_wait++ < s_at) return;
+    s_wait = -1;
+    if (::dComIfGs_isSaveDunSwitch(1)) return;
+    ::dComIfGs_onSaveDunSwitch(1);
+    ::dStage_restartRoom(::daPy_py_c::setParamData(::dComIfGs_getRestartRoomNo(), 0, 0xC9, 0), 0, 0);
+    ::zm::dev("gndduel: dungeon switch 1 on, TP's room restart");
+}
 }  // namespace ww
