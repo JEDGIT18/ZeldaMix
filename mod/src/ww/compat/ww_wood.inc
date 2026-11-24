@@ -143,6 +143,23 @@ void zm_wood_frame(daPy_lk_c* b) {
         static const s16 s_bladeAngle = s16(cM_atan2s(kBladeTop.y, kBladeTop.x));
         ::mDoMtx_stack_c::copy(b->mpEquipItemModel->getAnmMtx(SWA_JNT_SWAROOT_JNT_e));
         ::mDoMtx_stack_c::ZrotM(s_bladeAngle);
+        // lab, live: a line WOODHAND=tx,ty,tz,rxDeg,ryDeg,rzDeg,sx,syz in the tuning file (ZM_DEV_LANTERN_FILE), re-read every
+        // 10 frames: along the blade, across, ..., the scale of its length / thickness
+        static f32 s_hand[8] = {2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.6f};  // (user, 2026-11-24: his fist on the wrapped handle)
+        static int s_handTick = 0;
+        static const char* s_handFile = std::getenv("ZM_DEV_LANTERN_FILE");
+        if (s_handFile != nullptr && (s_handTick++ % 10) == 0) {
+            if (FILE* f = std::fopen(s_handFile, "r")) {
+                char line[160];
+                while (std::fgets(line, sizeof(line), f)) {
+                    if (!std::strncmp(line, "WOODHAND=", 9)) std::sscanf(line + 9, "%f,%f,%f,%f,%f,%f,%f,%f", &s_hand[0], &s_hand[1], &s_hand[2], &s_hand[3], &s_hand[4], &s_hand[5], &s_hand[6], &s_hand[7]);
+                }
+                std::fclose(f);
+            }
+        }
+        ::mDoMtx_stack_c::transM(s_hand[0], s_hand[1], s_hand[2]);
+        ::mDoMtx_stack_c::XYZrotM(s16(cM_deg2s(s_hand[3])), s16(cM_deg2s(s_hand[4])), s16(cM_deg2s(s_hand[5])));
+        ::mDoMtx_stack_c::scaleM(s_hand[6], s_hand[7], s_hand[7]);
     } else {
         ::mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CL_PODA_e));
         ::mDoMtx_stack_c::transM(s_back[0], s_back[1], s_back[2]);
