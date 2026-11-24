@@ -557,10 +557,19 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
             // WW hit spark from the blow that started one stayed frozen on screen through the whole event)
             if (g_wwPuppet) ww_particles_calc();
         }
-        static int s_tpProc = -1;  // dev: TP Link's proc changes while TP runs him (reference moves)
+        // dev: TP Link's proc changes while TP runs him (reference moves). Two procs taking turns every frame (the title
+        // scene's Link) are said a few times, then not again until it ends: 30 lines a second otherwise
+        static int s_tpProc = -1, s_tpProcBefore = -1, s_since = 0, s_turns = 0;
+        s_since++;
         if (link->mProcID != s_tpProc) {
-            ::zm::dev("TP Link proc {:#x} -> {:#x} ({})", s_tpProc, int(link->mProcID), why ? why : "");
+            s_turns = (link->mProcID == s_tpProcBefore && s_since <= 2) ? s_turns + 1 : 0;
+            if (s_turns < 4) {
+                ::zm::dev("TP Link proc {:#x} -> {:#x} ({}){}", s_tpProc, int(link->mProcID), why ? why : "",
+                          s_turns == 3 ? " - and so on, taking turns" : "");
+            }
+            s_tpProcBefore = s_tpProc;
             s_tpProc = link->mProcID;
+            s_since = 0;
         }
     }
     const char* mode = g_wwRanThisFrame ? "WW Link" : (why ? why : "handoff");
