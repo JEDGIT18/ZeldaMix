@@ -1946,7 +1946,7 @@ BOOL daPy_lk_c::procJumpCut() {
 BOOL daPy_lk_c::procJumpCutLand_init() {
     f32 dVar3 = m35F0 - current.pos.y;
     commonProcInit(daPyProc_JUMP_CUT_LAND_e);
-    if (!dComIfGp_event_runCheck()) {
+    if (!dComIfGp_event_runCheck() && !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) { // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
         if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
             setDamagePoint(-8.0f); // [zeldamix] D113: TP's checkCutLandDamage(8) (2 hearts from 6000)
         } else if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x14)) {

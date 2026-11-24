@@ -218,6 +218,20 @@ bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
     return specialCode != 2 && normalY < s_slideCos;
 }
 
+// TP's daAlink_c::checkNoLandDamageSlidePolygon (d_a_alink_damage.inc:70-85):
+// No fall damage on sand (GetPolyAtt0 == 3) or slopes steeper than TP's slide angle (50 degrees).
+bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
+    if (att0 == 3) return true;
+    if (::dComIfG_Bgsp().ChkPolySafe(gnd)) {
+        if (::dComIfG_Bgsp().GetPolyAtt0(gnd) == 3) return true;
+        cM3dGPla poly;
+        ::dComIfG_Bgsp().GetTriPla(gnd, &poly);
+        static const f32 s_slideCos = cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
+        if (poly.mNormal.y < s_slideCos) return true;
+    }
+    return false;
+}
+
 bool hurricane_learned();  // ww/tp_magic.cpp: the Hurricane Spin's save bit
 bool ww_event_bit(u16 flag) {
     if (flag == 0x0B20 && hurricane_learned()) return true;  // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)

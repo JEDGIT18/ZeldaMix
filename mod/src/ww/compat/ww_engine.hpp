@@ -504,6 +504,7 @@ void ww_draw_ice_shard(J3DModel* model);  // an ice arrow crystal shard: not whi
 bool ww_near_eye(const cXyz& p, f32 dist);  // a point within dist of the camera's eye (ww_body.inc)
 fopAc_ac_c* ww_player(int idx);              // TP's player as WW code sees it: daAlink_c -> WW body
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode);  // TP's slide rule
+bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd);       // TP's checkNoLandDamageSlidePolygon
 bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
 extern bool g_faceLiftOff;  // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face under TP's sand)
 u8 telescope_scope_status();  // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is open
