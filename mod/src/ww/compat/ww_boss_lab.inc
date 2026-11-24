@@ -735,6 +735,18 @@ void ww_lab_boss(::daAlink_c* alink) {
         }
     }
     if (g_cmd.hits) {
+        if (::fopAc_ac_c* ga = find_actor(::fpcNm_B_GND_e, -1, b->current.pos)) {  // Ganondorf's sword guard (mDefSph, d_a_b_gnd.cpp:4304)
+            ::b_gnd_class* g = static_cast<::b_gnd_class*>(ga);
+            static bool s_def = false;
+            const bool def = g->mDefSph.ChkTgHit();
+            if (def && !s_def) ::zm::dev("bosslab: Ganondorf's guard hit (act {} mode {}, guards {}, his proc {})", int(g->mActionMode), int(g->mMoveMode), int(g->field_0xc7a), int(b->mCurProc));
+            s_def = def;
+            static int s_act = -1;
+            if (int(g->mActionMode) != s_act) {
+                s_act = int(g->mActionMode);
+                ::zm::dev("bosslab: ganondorf act {} hp {}", s_act, int(ga->health));
+            }
+        }
         static bool s_was[4] = {};
         dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2], &b->mAtCyl};
         for (int i = 0; i < 4; i++) {

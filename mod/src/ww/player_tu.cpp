@@ -23,6 +23,7 @@
 #include "d/actor/d_a_b_ds.h"  // (the boss lab: Stallord)
 #include "d/actor/d_a_b_yo.h"  // (the boss lab: Blizzeta)
 #include "d/actor/d_a_e_hzelda.h"  // (the boss lab: Puppet Zelda)
+#include "d/actor/d_a_b_gnd.h"  // (the boss lab: Ganondorf)
 #include "d/actor/d_a_b_zant.h"  // (the boss lab: Zant)
 #include "d/actor/d_a_b_mgn.h"  // (the boss lab: Beast Ganon)
 #include "d/actor/d_a_b_gm.h"  // (the boss lab: Armogohma)
