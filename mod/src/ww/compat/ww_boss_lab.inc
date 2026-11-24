@@ -7,6 +7,9 @@
 //   AIMLEAD=v               aim ahead of a moving actor by its own speed, for a shot flying v a frame (what a player leads by)
 //   HOOKFIRE=range[,miny]   (with AIM=@prof) X held to aim, let go once the target is within range (and over miny): the moment a player
 //                           lets go - the aim, the shot and what it hits are his own
+//   HOOKSTAT                (with HOOKFIRE) only while the target takes the Clawshot (TP status 0x200000), and L held to lock it: HOOKSTAT=lock
+//   DRBACK                  (Argorok phase 2, with AIM / HOOKFIRE lines) the aim's target a player would take: from the floor the
+//                           nearest Peahat, from a Peahat the neighbour further round to his back, his back once it is open
 //   AIM=off
 //   POS=x,y,z[,yawDeg]      put him there (once per change of the line; TP Link too)
 //   FACE=@prof,n            turn him to face that actor (once per change); FACE=x,y,z a point
@@ -48,6 +51,7 @@ struct Cmd {
     int nAims = 0, aimStep = 20;
     f32 aimLead = 0.0f, hookFire = 0.0f, hookMinY = -1e9f;
     bool aimOn = false;
+    bool hookStat = false, hookLock = false, drBack = false;
     char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
     int traceProf = 0, traceEvery = 15;
     bool fmChain = false;
@@ -136,6 +140,11 @@ void read_file(const char* path) {
             c.aimLead = f32(std::atof(line + 8));
         } else if (std::strncmp(line, "HOOKFIRE=", 9) == 0) {
             std::sscanf(line + 9, "%f,%f", &c.hookFire, &c.hookMinY);
+        } else if (std::strncmp(line, "DRBACK", 6) == 0) {
+            c.drBack = true;
+        } else if (std::strncmp(line, "HOOKSTAT", 8) == 0) {
+            c.hookStat = true;
+            c.hookLock = std::strstr(line, "lock") != nullptr;
         } else if (std::strncmp(line, "AIMSTEP=", 8) == 0) {
             c.aimStep = std::max(1, std::atoi(line + 8));
         } else if (std::strncmp(line, "POS=", 4) == 0) {
@@ -240,6 +249,7 @@ void boss_progress_trace() {
         if (a == nullptr || !fopAcM_IsActor(a) || ::zm::charm_boss_rank(fopAcM_GetName(a)) < 0) return nullptr;
         ::zm::CharmBoss info;
         if (!::zm::charm_boss_info(a, &info)) return nullptr;
+        if (std::strstr(info.src, "arg0 20") != nullptr) return nullptr;  // (Argorok's armour pieces)
         const u32 id = fopAcM_GetID(a);
         const int st = (info.begun ? 1 : 0) | (info.beaten ? 2 : 0) | (info.arena ? 4 : 0);
         Seen* slot = nullptr;
@@ -318,6 +328,50 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
                   (a->eyePos - link->current.pos).abs(), int(o->field_0x4756), a->current.pos.x, a->current.pos.y, a->current.pos.z,
                   link->current.pos.x, link->current.pos.y, link->current.pos.z, int(::dComIfGp_event_runCheck()));
     }
+}
+
+// DRBACK: what a player would shoot at in Argorok's second phase
+::fopAc_ac_c* boss_lab_drback(daPy_lk_c* b, bool* boss) {
+    using namespace zm_bosslab;
+    *boss = false;
+    ::daB_DR_c* dr = nullptr;
+    for (int i = 0; i < 12; i++) {
+        ::fopAc_ac_c* a = find_actor(::fpcNm_B_DR_e, i, b->current.pos);
+        if (a == nullptr) break;
+        if (static_cast<::daB_DR_c*>(a)->arg0 <= 1) dr = static_cast<::daB_DR_c*>(a);
+    }
+    if (dr == nullptr) return nullptr;
+    const bool hang = b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e;
+    auto rel = [&](const cXyz& p) { return int(s16(cM_atan2s(p.x - dr->current.pos.x, p.z - dr->current.pos.z) - dr->shape_angle.y)); };
+    const int mine = rel(b->current.pos);
+    const bool open = fopAcM_CheckStatus(dr, 0x200000) && dr->mWeekCc.ChkTgSet();
+    if (hang && std::abs(mine) > 0x5000 && open && (dr->eyePos - b->current.pos).abs() < 2950.0f) {
+        *boss = true;
+        return dr;
+    }
+    ::fopAc_ac_c* cur = hang ? find_actor(::fpcNm_E_PH_e, -1, b->current.pos) : nullptr;
+    ::fopAc_ac_c* best = nullptr;
+    f32 bestV = hang ? f32(std::abs(mine)) + 0x300 : 1e9f;
+    for (int i = 0; i < 24; i++) {
+        ::fopAc_ac_c* a = find_actor(::fpcNm_E_PH_e, i, b->current.pos);
+        if (a == nullptr) break;
+        if (a == cur || a->current.pos.y < 3000.0f) continue;
+        const f32 d = (a->eyePos - b->current.pos).abs();
+        if (d > 2900.0f) continue;
+        if (!hang) {
+            if (d < bestV) bestV = d, best = a;
+        } else if (dr->mActionMode == 6 && f32(std::abs(rel(a->current.pos))) > bestV) {
+            bestV = f32(std::abs(rel(a->current.pos)));
+            best = a;
+        }
+    }
+    static u32 s_last = 0;
+    const u32 id = best != nullptr ? u32(fopAcM_GetID(best)) : 0;
+    if (id != s_last) {
+        s_last = id;
+        ::zm::dev("bosslab: drback next {} rel {:#x} (his {:#x}) act {} mode {}", id, best != nullptr ? rel(best->current.pos) : 0, mine, dr->mActionMode, dr->mMoveMode);
+    }
+    return best;
 }
 
 void boss_lab_poll(const char* s_path) {
@@ -595,6 +649,18 @@ void ww_lab_boss(::daAlink_c* alink) {
             ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yoLast);
         }
     }
+    // Argorok's action / mode as they change, his wind's and tail's state (b_dr.cpp)
+    if (::fopAc_ac_c* a = find_actor(::fpcNm_B_DR_e, -1, b->current.pos)) {
+        const ::daB_DR_c* dr = static_cast<const ::daB_DR_c*>(a);
+        static int s_drSt = -1;
+        const int st = (dr->mActionMode << 16) | (dr->mMoveMode << 2) | (fopAcM_CheckStatus(a, 0x200000) ? 1 : 0) | (dr->mBreakPartsNo << 28);
+        if (st != s_drSt) {
+            s_drSt = st;
+            ::zm::dev("bosslab: argorok act {} mode {} hookable {} parts {} hp {} at ({:.0f}, {:.0f}, {:.0f}) eye ({:.0f}, {:.0f}, {:.0f}) he ({:.0f}, {:.0f}, {:.0f})",
+                      dr->mActionMode, dr->mMoveMode, int(fopAcM_CheckStatus(a, 0x200000) != 0), int(dr->mBreakPartsNo), int(a->health), a->current.pos.x,
+                      a->current.pos.y, a->current.pos.z, a->eyePos.x, a->eyePos.y, a->eyePos.z, b->current.pos.x, b->current.pos.y, b->current.pos.z);
+        }
+    }
     static bool s_p2 = false;
     if (g_cmd.morphP2 && !s_p2) {
         if (::fopAc_ac_c* a = find_actor(::fpcNm_B_OB_e, -1, b->current.pos)) {
@@ -814,15 +880,18 @@ void ww_lab_boss(::daAlink_c* alink) {
     }
     if (g_cmd.hookFire > 0.0f && g_cmd.aimOn && g_cmd.aims[0].act) {
         const Cmd::Aim& am = g_cmd.aims[0];
-        ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
+        bool drBoss = false;
+        ::fopAc_ac_c* a = g_cmd.drBack ? boss_lab_drback(b, &drBoss) : find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
         static int s_hold = 0, s_rest = 0;
         const bool aimProc = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e || b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e ||
-                             b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e;
+                             b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e;
         daHookshot_c* hs = aimProc ? (daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
         if (s_rest > 0) s_rest--;
         if (a != nullptr && s_rest == 0) {
             const f32 d = (a->eyePos - b->current.pos).abs();
-            const bool in = d < g_cmd.hookFire && a->eyePos.y > g_cmd.hookMinY;
+            const bool stat = !g_cmd.hookStat || fopAcM_CheckStatus(a, 0x200000);
+            const bool in = d < g_cmd.hookFire && a->eyePos.y > g_cmd.hookMinY && stat;
+            if (g_cmd.hookLock && (stat || aimProc)) ::zm::g_labHold |= PAD_TRIGGER_L;
             const bool ready = hs != nullptr && hs->checkWait() && s_hold > 12;
             if (hs != nullptr && !hs->checkWait()) {
                 s_hold = 0;  // (shot: nothing held)
@@ -830,7 +899,7 @@ void ww_lab_boss(::daAlink_c* alink) {
                 ::zm::dev("bosslab: hookshot let go - target {:.0f} away at ({:.0f}, {:.0f}, {:.0f})", d, a->eyePos.x, a->eyePos.y, a->eyePos.z);
                 s_hold = 0;
                 s_rest = 20;
-            } else if (aimProc || d < g_cmd.hookFire + 600.0f) {
+            } else if (aimProc || (d < g_cmd.hookFire + 600.0f && stat)) {
                 s_hold++;
                 ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_HOOKSHOT_e ? PAD_BUTTON_X : PAD_BUTTON_Y;
             }
@@ -852,8 +921,12 @@ void ww_lab_boss(::daAlink_c* alink) {
         const Cmd::Aim& am = g_cmd.aims[idx];
         cXyz t = am.pos;
         if (am.act) {
-            ::fopAc_ac_c* a = find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
-            if (a == nullptr) return;
+            bool drBoss = false;
+            ::fopAc_ac_c* a = g_cmd.drBack ? boss_lab_drback(b, &drBoss) : find_actor(am.prof, am.n, b->current.pos, am.name[0] ? am.name : nullptr);
+            if (a == nullptr) {
+                if (g_cmd.drBack && s_set) g_zmAimPitchSet = 0x7FFF, s_set = false;
+                return;
+            }
             t = a->eyePos;
             // Armogohma: her eye's collider itself (mCoreSph, joint 0x15; her attention point is elsewhere)
             if (fopAcM_GetName(a) == ::fpcNm_B_GM_e) {

@@ -166,6 +166,11 @@ void dev_pad_script() {
         interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
         p.mButtonFlags |= g_labHold;
         p.mPressedButtonFlags |= g_labHold & ~s_labHeld;
+        if (((g_labHold | s_labHeld) & PAD_TRIGGER_L) != 0) {  // (the lock reads the trigger)
+            p.mHoldLockL = (g_labHold & PAD_TRIGGER_L) != 0;
+            p.mTrigLockL = p.mHoldLockL && (s_labHeld & PAD_TRIGGER_L) == 0;
+            p.mTriggerLeft = p.mHoldLockL ? 1.0f : 0.0f;
+        }
         s_labHeld = g_labHold;
         g_labHold = 0;
     }
