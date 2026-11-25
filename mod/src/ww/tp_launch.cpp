@@ -22,6 +22,7 @@ DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**),
                    GraExecuteDev);
 
 namespace ww {
+// Queues TP's roll jump for WW Link (procZmRollJump).
 void zm_roll_jump_request(f32 h, f32 v, s16 angle);  // ww_cannon.inc
 }  // namespace ww
 
@@ -29,6 +30,8 @@ namespace zm {
 bool ww_link_active();  // hooks.cpp
 
 namespace {
+// Replaces daAlink_c::setRollJump: TP's own runs first; while WW Link plays,
+// its flag is cleared again and the launch goes to him.
 void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
   daAlink_c* self = mods::arg<daAlink_c*>(args, 0);
   const f32 h = mods::arg<f32>(args, 1);
@@ -69,6 +72,8 @@ void on_gra_execute_dev(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
+// Installs the setRollJump hook, and the Goron lab hook only with
+// ZM_DEV_GRASTONE set.
 ModResult install_launch_hooks(ModError* error) {
   if (mods::hook::replace<AlinkSetRollJump>(on_set_roll_jump) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

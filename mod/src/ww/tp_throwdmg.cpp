@@ -20,6 +20,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setThrowDamage",
 
 namespace ww {
 // ww_throwdmg.inc
+// Queues TP's throw for WW Link's large damage.
 void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
                              int kind);
 }  // namespace ww
@@ -28,6 +29,8 @@ namespace zm {
 bool ww_link_active();  // hooks.cpp
 
 namespace {
+// Replaces daAlink_c::setThrowDamage: TP's own runs first; while WW Link plays,
+// the end-reset flags it set are cleared again and the throw goes to him.
 void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
   daAlink_c* self = mods::arg<daAlink_c*>(args, 0);
   const s16 angle = mods::arg<s16>(args, 1);
