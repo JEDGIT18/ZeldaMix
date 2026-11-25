@@ -244,6 +244,12 @@ bool is_ww_overview_event() {
         {"F_SP113", "takimise"},
         {"F_SP114", "yuki00"},
         {"F_SP128", "R00_start"},
+        // TP Link looks around in these (PROC_LOOK_AROUND; user, 2026-11-25): WW Link looks up (ww_puppet.inc)
+        {"D_MN05", "R22-opening"},
+        {"D_MN09", "R11_start"},
+        {"D_SB01", "R00_in"},
+        {"F_SP117", "info"},
+        {"F_SP121", "hc_1st"},
     };
     const char* stage = dComIfGp_getStartStageName();
     const char* event = dComIfGp_getEventManager().getRunEventName();
