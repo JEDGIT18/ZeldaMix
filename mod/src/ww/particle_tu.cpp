@@ -102,13 +102,13 @@ namespace ww {
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
 // ww_engine.inc) ----
 namespace {
-// Made by zm::ww_particles_init; null before.
+// Made by zm::WwParticlesInit; null before.
 dPa_control_c* g_particle_control = nullptr;
 // The control's heap, made by its first ww_particle_heap() call.
 JKRSolidHeap* g_particle_heap = nullptr;
 // common.jpc: JPA keeps pointers into it, so it lives as long as the control
 u8* g_jpc_data = nullptr;
-// Loading failed: ww_particles_init does not try again.
+// Loading failed: WwParticlesInit does not try again.
 bool g_particle_failed = false;
 
 // Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does:
@@ -142,17 +142,17 @@ class ParticlePacket : public J3DPacket {
     j3dSys.reinitGX();
   }
 };
-// Queued once a frame by zm::ww_particles_queue.
+// Queued once a frame by zm::WwParticlesQueue.
 ParticlePacket g_particle_packet;
 }  // namespace
 
 // Returns the particle control (dComIfGp_particle_* in ww_engine.inc), or null
-// before ww_particles_init made it.
-dPa_control_c* ww_particle_control() { return g_particle_control; }
+// before WwParticlesInit made it.
+dPa_control_c* WwParticleControl() { return g_particle_control; }
 
 // dev: each WW particle ID's first spawn (which moves use which effects, and
 // whether they exist)
-JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter) {
+JPABaseEmitter* WwParticleTrace(u16 particle_id, JPABaseEmitter* emitter) {
   // dev ZM_DEV_NOPTCL=id,id..: those particles are not shown (which emitter
   // draws what)
   static const std::vector<u16> kHiddenIds = [] {
@@ -213,7 +213,7 @@ void hammer_whirl(void* emitter, MtxP mtx) {
 
 // Loads Wind Waker's common particles (charge sparks, spin swirl, hit
 // sparks...) once.
-bool ww_particles_init() {
+bool WwParticlesInit() {
   using ww::g_jpc_data;
   using ww::g_particle_control;
   using ww::g_particle_failed;
@@ -284,7 +284,7 @@ bool ww_particles_init() {
 
 // Once per frame, after WW Link's code ran (WW: dComIfGp_particle_calc3D in the
 // play scene).
-void ww_particles_calc() {
+void WwParticlesCalc() {
   if (!ww::g_particle_control) {
     return;
   }
@@ -303,7 +303,7 @@ void ww_particles_calc() {
 
 // Draw phase: queues WW's particles into TP's translucent list, sorted at
 // sort_pos.
-void ww_particles_queue(cXyz sort_pos) {
+void WwParticlesQueue(cXyz sort_pos) {
   if (ww::g_particle_control) {
     ::dComIfGd_entryZSortXluList(&ww::g_particle_packet, sort_pos);
   }
@@ -311,7 +311,7 @@ void ww_particles_queue(cXyz sort_pos) {
 
 // Before WW Link's body goes away: his emitters hold callbacks that live in the
 // body.
-void ww_particles_clear() {
+void WwParticlesClear() {
   if (ww::g_particle_control && ww::dPa_control_c::getEmitterManager()) {
     ww::dPa_control_c::getEmitterManager()->forceDeleteAllEmitter();
   }

@@ -42,7 +42,7 @@ DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound",
 namespace zm {
 
 namespace {
-// tp_bomb_explode_ww: the bomb about to be made explodes with WW's look
+// TpBombExplodeWw: the bomb about to be made explodes with WW's look
 bool s_next_explode_is_his = false;
 // JA_SE_OBJ_BOMB_EXPLODE (tww procExplode_init)
 constexpr u32 kWwSeBombExplode = 0x6901;
@@ -53,14 +53,14 @@ constexpr u32 kWwSeBombFuse = 0x6100;
 // mSound.startLevelSound( Z2SE_OBJ_BOMB_IGNITION)); for his bombs WW's fuse
 // sounds instead, started every frame as tww does. The sound object is the
 // bomb's own (daNbomb_c::mSound): known by its address among his bombs.
-void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
+void OnLevelSoundHook(ModContext*, void* args, void* retval, void*) {
   Z2SoundObjSimple* obj = mods::arg<Z2SoundObjSimple*>(args, 0);
   const JAISoundID id = mods::arg<JAISoundID>(args, 1);
   if (static_cast<u32>(id) == Z2SE_OBJ_BOMB_IGNITION) {
     daNbomb_c* bomb = reinterpret_cast<daNbomb_c*>(
         reinterpret_cast<char*>(obj) - offsetof(daNbomb_c, mSound));
     if (ww_bomb_is_his_ptr(bomb)) {
-      ww_sound(kWwSeBombFuse, &bomb->current.pos, 0, mods::arg<s8>(args, 3));
+      WwSound(kWwSeBombFuse, &bomb->current.pos, 0, mods::arg<s8>(args, 3));
       // dev: once per bomb
       static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;
       if (s_traced != fopAcM_GetID(bomb)) {
@@ -83,7 +83,7 @@ void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
 
 // Replaces daNbomb_Draw: his bombs draw WW's model and TP's shadow, others
 // TP's own draw.
-void on_draw(ModContext*, void* args, void* retval, void*) {
+void OnDraw(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   if (!ww_bomb_is_his(bomb)) {
     const int r = NbombDraw::g_orig(bomb);
@@ -114,7 +114,7 @@ void on_draw(ModContext*, void* args, void* retval, void*) {
 
 // Replaces daNbomb_Delete: the bomb is forgotten (its WW model freed) before
 // TP deletes it.
-void on_delete(ModContext*, void* args, void* retval, void*) {
+void OnDelete(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   ww_bomb_forget(bomb);
   const int r = NbombDelete::g_orig(bomb);
@@ -124,7 +124,7 @@ void on_delete(ModContext*, void* args, void* retval, void*) {
 }
 
 // Replaces daNbomb_c::setEffect: WW's fuse effect for his bombs out of water.
-void on_set_effect(ModContext*, void* args, void*, void*) {
+void OnSetEffect(ModContext*, void* args, void*, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   if (ww_bomb_is_his(bomb) && !bomb->checkWaterBomb()) {
     ww_bomb_fuse(bomb);
@@ -135,7 +135,7 @@ void on_set_effect(ModContext*, void* args, void*, void*) {
 
 // TP's daNbomb_c::procExplodeInit for his bombs above water, as TP has it,
 // minus its particles and sound (WW's instead)
-BOOL explode_init_ww(daNbomb_c* bomb) {
+BOOL ExplodeInitWw(daNbomb_c* bomb) {
   fopAcM_OnStatus(bomb, fopAcStts_NOPAUSE_e);
   daAlink_c* player = daAlink_getAlinkActorClass();
   bomb->scale.x = player->getBombEffScale();
@@ -183,7 +183,7 @@ BOOL explode_init_ww(daNbomb_c* bomb) {
   dComIfG_Ccsp()->SetMass(&bomb->mCcSph, 1);
 
   // WW's (was Z2SE_OBJ_BOMB_EXPLODE)
-  ww_sound(kWwSeBombExplode, &bomb->current.pos, 0, bomb->mSoundReverb);
+  WwSound(kWwSeBombExplode, &bomb->current.pos, 0, bomb->mSoundReverb);
 
   fopAcM_cancelCarryNow(bomb);
   fopAcM_cancelHookCarryNow(bomb);
@@ -202,13 +202,13 @@ BOOL explode_init_ww(daNbomb_c* bomb) {
 
 // Replaces daNbomb_c::procExplodeInit: his bombs (and his bomb arrow's) explode
 // with WW's look above water; underwater, TP's own explosion.
-void on_explode_init(ModContext*, void* args, void* retval, void*) {
+void OnExplodeInit(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   const bool water = bomb->checkStateFlg0(daNbomb_c::FLG0_UNDERWATER) ||
                      fopAcM_GetParam(bomb) == daNbomb_c::PRM_WATER_BOMB_EXPLODE;
   BOOL r;
   if ((ww_bomb_is_his(bomb) || s_next_explode_is_his) && !water) {
-    r = explode_init_ww(bomb);
+    r = ExplodeInitWw(bomb);
   } else {
     ww_bomb_forget(bomb);  // underwater: TP's explosion and look (his fuse out)
     r = NbombExplodeInit::g_orig(bomb);
@@ -222,19 +222,19 @@ void on_explode_init(ModContext*, void* args, void* retval, void*) {
 // His bomb arrow's explosion: TP's (daArrow_c::setBombArrowExplode:
 // createNormalBombExplode, which explodes as it is made) with WW's look and
 // sound
-void tp_bomb_explode_ww(const cXyz& pos) {
+void TpBombExplodeWw(const cXyz& pos) {
   cXyz p = pos;
   s_next_explode_is_his = true;
   dBomb_c::createNormalBombExplode(&p);
   s_next_explode_is_his = false;
 }
 
-ModResult install_bomb_hooks(ModError* error) {
-  if (mods::hook::replace<NbombDraw>(on_draw) != MOD_OK ||
-      mods::hook::replace<NbombDelete>(on_delete) != MOD_OK ||
-      mods::hook::replace<NbombSetEffect>(on_set_effect) != MOD_OK ||
-      mods::hook::replace<NbombExplodeInit>(on_explode_init) != MOD_OK ||
-      mods::hook::replace<SoundObjLevel>(on_level_sound_hook) != MOD_OK) {
+ModResult InstallBombHooks(ModError* error) {
+  if (mods::hook::replace<NbombDraw>(OnDraw) != MOD_OK ||
+      mods::hook::replace<NbombDelete>(OnDelete) != MOD_OK ||
+      mods::hook::replace<NbombSetEffect>(OnSetEffect) != MOD_OK ||
+      mods::hook::replace<NbombExplodeInit>(OnExplodeInit) != MOD_OK ||
+      mods::hook::replace<SoundObjLevel>(OnLevelSoundHook) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook TP's bomb (daNbomb_c)");
   }

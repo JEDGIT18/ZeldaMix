@@ -51,9 +51,9 @@
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
 // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
 namespace zm {
-bool ww_quick_transform_on();
+bool WwQuickTransformOn();
 // ww/tp_wolf.cpp: Dusklight's Fast Iron Boots setting (ww_bootswater.inc).
-bool ww_fast_iron_boots_on();
+bool WwFastIronBootsOn();
 }  // namespace zm
 // TP's Master Sword pedestals (ww_cs_pedestal.inc)
 #include "d/actor/d_a_tag_Lv6Gate.h"

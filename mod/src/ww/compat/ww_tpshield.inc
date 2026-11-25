@@ -226,7 +226,7 @@ void tpshield_dump(J3DModelData* d, const char* what) {
 // heap. (D71 / D79: the first build's HD tone with a gain of 2.0 was 1.02-1.27
 // of TP Link's shield on main's lighting, this one 0.90-1.04.)
 J3DModel* tpshield_model(daPy_lk_c* b, int k) {
-  JKRHeap* heap = ::zm::ww_res_heap();
+  JKRHeap* heap = ::zm::WwResHeap();
   if (!heap) {
     return nullptr;
   }

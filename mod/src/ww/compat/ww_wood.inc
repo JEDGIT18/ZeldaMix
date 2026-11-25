@@ -76,7 +76,7 @@ bool wood_trace() {
 // with TP's 'BMWR' flags as TP does, which leave its materials room for the
 // toon recipe's stages), shaded like his HD models; once into his resource heap
 J3DModel* wood_model(daPy_lk_c* b) {
-  JKRHeap* heap = ::zm::ww_res_heap();
+  JKRHeap* heap = ::zm::WwResHeap();
   if (!heap) {
     return nullptr;
   }

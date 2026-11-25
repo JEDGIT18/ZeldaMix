@@ -90,11 +90,11 @@ void zm_armour_tunic(daPy_lk_c* b) {
     return;
   }
   static ResTIMG* s_casual =
-      static_cast<ResTIMG*>(::zm::ww_res_bti("linktexbci4"));
+      static_cast<ResTIMG*>(::zm::WwResBti("linktexbci4"));
   static ResTIMG* s_zora =
-      static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_zora"));
+      static_cast<ResTIMG*>(::zm::WwResBti("linktex_zora"));
   static ResTIMG* s_magic =
-      static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_magic"));
+      static_cast<ResTIMG*>(::zm::WwResBti("linktex_magic"));
   J3DTexture* tex = b->mpCLModelData->getTexture();
   const int no = linktex_slot(b->mpCLModelData);
   if (!tex || no < 0) {

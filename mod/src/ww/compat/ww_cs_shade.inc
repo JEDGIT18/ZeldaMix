@@ -92,7 +92,7 @@ f32 s_gift_cam[5] = {420.0f, 105.0f, 110.0f, 55.0f, 150.0f};
 }  // namespace
 // (only while it is shown: a reset in the title card leaves s_gift_on set)
 bool zm_shade_gift_on() {
-  return s_gift_on >= 0 && ::zm::shade_gift_show() >= 0 && zm_shade_stage();
+  return s_gift_on >= 0 && ::zm::ShadeGiftShow() >= 0 && zm_shade_stage();
 }
 // The gift's view (user, 2026-11-24: WW's item get): a still camera in front of
 // him until the title card is over - TP's own event camera circles the two, so
@@ -113,7 +113,7 @@ bool zm_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) {
 // The gift's holdup on the puppet while TP shows the gift's line. Returns
 // false when no gift is shown (and ends the holdup that was).
 bool zm_shade_gift(daPy_lk_c* b, int& puppet_anm) {
-  const int gift = ::zm::shade_gift_show();
+  const int gift = ::zm::ShadeGiftShow();
   if (gift < 0) {
     if (s_gift_on >= 0) {
       s_gift_on = -1;
@@ -218,7 +218,7 @@ void zm_shade_demo_end(daPy_lk_c* b) {
 // skill procs and played to its end. Returns false when it does not run.
 bool zm_shade_item_demo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   // (-1: lesson 7 / not WW lessons)
-  const int item = ::zm::shade_lesson_item();
+  const int item = ::zm::ShadeLessonItem();
   // (TP's skill procs can be shorter than his show: it plays to its end over
   // TP's next one, the flourish)
   const bool done = s_demo_item == ::zm::kRingDekuLeaf

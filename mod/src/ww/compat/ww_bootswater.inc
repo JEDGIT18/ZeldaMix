@@ -262,7 +262,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
     if (b->checkHeavyStateOn() && b->m_HIO->mMove.m.field_0x80 > 0.0f) {
       stick /= b->m_HIO->mMove.m.field_0x80;
     }
-    if (!::zm::ww_fast_iron_boots_on()) {
+    if (!::zm::WwFastIronBootsOn()) {
       stick *= a->mpHIO->mItem.mIronBoots.m.mInputFactor;
     }
     stick = std::min(1.0f, stick);
@@ -477,7 +477,7 @@ void zm_lava_check(daPy_lk_c* b) {
       }
     }
   }
-  ::zm::ww_request_handoff(att0 == 6 ? "lava" : "void out");
+  ::zm::WwRequestHandoff(att0 == 6 ? "lava" : "void out");
 }
 
 // TP's death when out of air (daAlink_c::checkDeadHP: meter shown and empty) -

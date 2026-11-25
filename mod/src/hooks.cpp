@@ -431,7 +431,7 @@ int DevLogActor(void* a, void*) {
   const fopAc_ac_c* ac = static_cast<const fopAc_ac_c*>(a);
   const char* name = fopAcM_getProcNameString(ac);
   // (Obj_Carry: pot, box, barrel... type)
-  const int carry = tp_carry_type(const_cast<fopAc_ac_c*>(ac));
+  const int carry = TpCarryType(const_cast<fopAc_ac_c*>(ac));
   ::zm::Dev(
       "actor: room {} {} (profile {:#x}) param {:#010x} at ({:.0f}, {:.0f}, {:.0f}){}",
       static_cast<int>(fopAcM_GetRoomNo(ac)), name ? name : "?",
@@ -644,7 +644,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   DumpTpLinkMaterials(link);
   DevDemoDump();
   DevDumpActors();
-  dev_carry_spawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cpp)
+  DevCarrySpawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cpp)
   ww_goroncatch_dev();
   DevScanHookshotSurfaces();
   int result = 1;
@@ -781,7 +781,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
     g_tp_exec_proc = link->mProcID;
     // (no reason: WW Link handed over to TP himself this frame - lava,
     // quicksand, void out, exits - TP's frame continues from his, he was the
-    // one shown: ww_request_handoff)
+    // one shown: WwRequestHandoff)
     g_tp_exec_draws_ww =
         TpReasonDrawsWw(link, why) || (!why && g_ww_shown_last);
     result = AlinkExecute::g_orig(link);
@@ -815,7 +815,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
       // spark from the blow that started one stayed frozen on screen through
       // the whole event)
       if (g_ww_puppet) {
-        ww_particles_calc();
+        WwParticlesCalc();
       }
     }
     // dev: TP Link's proc changes while TP runs him (reference moves). Two
@@ -843,21 +843,21 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
     g_last_mode = mode;
   }
   // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cpp)
-  ww_wolf_frame(link);
+  WwWolfFrame(link);
   // his lift / put moments for TP's objects (ww/tp_lift.cpp)
-  ww_lift_frame(link);
+  WwLiftFrame(link);
   // the Skull Hammer's TP ground shock, kept set for TP's frames
   // (ww/tp_hammer.cpp)
-  hammer_frame(link);
-  magic_arrows_frame();  // (ww/tp_magicarrows.cpp)
+  HammerFrame(link);
+  MagicArrowsFrame();  // (ww/tp_magicarrows.cpp)
   // (ww_actors.inc: his magic arrows on Epona, their effects)
   ww::zm_horse_arrows_frame(g_ww_puppet && !g_ww_ran_this_frame);
   // (the Collection screen's Switch Link: greyed unless he stands on the
   // ground)
   link_switch_after(link, why);
   // WW's battle theme while WW Link fights
-  ww_battle_music_frame(g_ww_ran_this_frame);
-  ww_fanfare_frame();  // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
+  WwBattleMusicFrame(g_ww_ran_this_frame);
+  WwFanfareFrame();  // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
   g_ww_shown_last = g_ww_ran_this_frame || g_ww_puppet;
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -961,7 +961,7 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
              link_preview_active()) {
     // the Collection screen poses his body for its preview (ww_linkswitch.inc):
     // not in the world meanwhile
-  } else if (g_ww_ran_this_frame && model && ww_lockon_hides_link()) {
+  } else if (g_ww_ran_this_frame && model && WwLockonHidesLink()) {
     // the lock-on camera's eye is inside him (against a wall even after its
     // lift): not drawn, as TP hides its Link (ww_lockon_camera.cpp kHideIn)
   } else if (g_ww_puppet && model &&
@@ -1094,70 +1094,70 @@ ModResult InstallHooks(ModError* error) {
       mods::hook::replace<PadRead>(OnPadRead) != MOD_OK) {
     ::zm::Dev("lab: could not hook mDoCPd_c::read");
   }
-  if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallBoomerangHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_arrow_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallArrowHooks(error); r != MOD_OK) {
     return r;
   }
   if (ModResult r = InstallHdLinkHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_grab_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallGrabHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_launch_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallLaunchHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_shade_lab_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallShadeLabHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallGoroncatchHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallThrowDamageHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_guard_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallGuardHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_parry_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallParryHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_hook_actor_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallHookActorHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_fishing_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallFishingHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallFanfareHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_bomb_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallBombHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_attention_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallAttentionHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_sumo_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallSumoHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_magic_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallMagicHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_collect_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallCollectHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_wolf_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallWolfHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_ring_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallRingHooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_dekuleaf_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallDekuleafHooks(error); r != MOD_OK) {
     return r;
   }
-  return install_camera_hooks(error);
+  return InstallCameraHooks(error);
 }
 
 }  // namespace zm

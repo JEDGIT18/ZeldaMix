@@ -22,7 +22,7 @@ namespace zm {
 namespace {
 // Hook of daAlink_c::checkPlayerGuard: while WW Link is active the answer is
 // WW Link's guard (see the file comment); TP's own otherwise.
-void on_check_player_guard(ModContext*, void* args, void* retval, void*) {
+void OnCheckPlayerGuard(ModContext*, void* args, void* retval, void*) {
   const daAlink_c* self = mods::arg<const daAlink_c*>(args, 0);
   const BOOL r = WwLinkActive() ? static_cast<BOOL>(ww::zm_tp_player_guard())
                                 : AlinkCheckPlayerGuard::g_orig(self);
@@ -32,7 +32,7 @@ void on_check_player_guard(ModContext*, void* args, void* retval, void*) {
 }
 
 // (the empty bottle's swing, WW Link's: Puppet Zelda's ball goes back from it)
-void on_check_bottle_swing(ModContext*, void* args, void* retval, void*) {
+void OnCheckBottleSwing(ModContext*, void* args, void* retval, void*) {
   const daAlink_c* self = mods::arg<const daAlink_c*>(args, 0);
   const BOOL r = WwLinkActive() ? static_cast<BOOL>(ww::zm_tp_bottle_swing())
                                 : AlinkCheckEmptyBottleSwing::g_orig(self);
@@ -44,13 +44,13 @@ void on_check_bottle_swing(ModContext*, void* args, void* retval, void*) {
 
 // Hooks daAlink_c::checkPlayerGuard and checkEmptyBottleSwing (called once by
 // InstallHooks, hooks.cpp).
-ModResult install_guard_hooks(ModError* error) {
-  if (mods::hook::replace<AlinkCheckPlayerGuard>(on_check_player_guard) !=
+ModResult InstallGuardHooks(ModError* error) {
+  if (mods::hook::replace<AlinkCheckPlayerGuard>(OnCheckPlayerGuard) !=
       MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::checkPlayerGuard");
   }
-  if (mods::hook::replace<AlinkCheckEmptyBottleSwing>(on_check_bottle_swing) !=
+  if (mods::hook::replace<AlinkCheckEmptyBottleSwing>(OnCheckBottleSwing) !=
       MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::checkEmptyBottleSwing");

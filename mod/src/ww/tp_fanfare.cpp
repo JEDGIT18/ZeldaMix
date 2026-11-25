@@ -37,11 +37,11 @@ int g_gap_left = 0;
 
 // The item of the last fanfare (dev trace).
 int g_pending_item = 0;
-bool start_ww_fanfare(u32 sub);  // below
+bool StartWwFanfare(u32 sub);  // below
 
 // After TP's daAlink_c::setGetSubBgm: while WW Link is shown, WW's fanfare for
 // the one TP started.
-void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
+void OnSetGetSubBgm(ModContext*, void* args, void*, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   const int item = mods::arg<int>(args, 1);
   AlinkSetGetSubBgm::g_orig(link, item);
@@ -56,11 +56,11 @@ void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
   }
   Z2SeqMgr* seq = audio;
   g_pending_item = item;
-  start_ww_fanfare(static_cast<u32>(seq->mFanfareID));
+  StartWwFanfare(static_cast<u32>(seq->mFanfareID));
 }
 
 // TP's fanfare once it has started -> WW's (false: not an item fanfare)
-bool start_ww_fanfare(u32 sub) {
+bool StartWwFanfare(u32 sub) {
   u32 ww = 0;
   bool jingle = false;
   switch (sub) {
@@ -76,7 +76,7 @@ bool start_ww_fanfare(u32 sub) {
   }
   g_tp_fanfare = sub;
   g_fanfare =
-      jingle ? ww_se_start(kJaSeMeItemGetS, nullptr, 0, 0) : ww_bgm_start(ww);
+      jingle ? WwSeStart(kJaSeMeItemGetS, nullptr, 0, 0) : WwBgmStart(ww);
   // (the gap after the music fanfares; the rupee jingle has none)
   g_wait_tp_end = !jingle;
   ::zm::Dev("item get fanfare: TP {:#x} -> WW {} {:#x} (item {})", sub,
@@ -91,7 +91,7 @@ bool start_ww_fanfare(u32 sub) {
 f32 g_zm_fanfare_gap = 1.5f;
 
 // Once per frame: TP's fanfare stays silent while WW's plays
-void ww_fanfare_frame() {
+void WwFanfareFrame() {
   Z2AudioMgr* audio_g = Z2AudioMgr::getInterface();
   if (audio_g && (g_wait_tp_end || g_gap_left > 0)) {
     Z2SeqMgr* seq = audio_g;
@@ -114,7 +114,7 @@ void ww_fanfare_frame() {
   if (!g_fanfare) {
     return;
   }
-  if (!ww_sound_alive(g_fanfare)) {
+  if (!WwSoundAlive(g_fanfare)) {
     // WW's is over; TP's (muted) runs out on its own: the quiet before the area
     // music returns stays TP's (user: keep the gap)
     g_fanfare = 0;
@@ -131,8 +131,8 @@ void ww_fanfare_frame() {
   }
 }
 
-ModResult install_fanfare_hooks(ModError* error) {
-  if (mods::hook::replace<AlinkSetGetSubBgm>(on_set_get_sub_bgm) != MOD_OK) {
+ModResult InstallFanfareHooks(ModError* error) {
+  if (mods::hook::replace<AlinkSetGetSubBgm>(OnSetGetSubBgm) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::setGetSubBgm");
   }

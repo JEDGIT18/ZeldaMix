@@ -92,7 +92,7 @@ struct Look {
 Look g_look;
 
 // dev: the live tuning file's LSBTN line (re-read when a menu opens)
-void read_look() {
+void ReadLook() {
   const char* path = std::getenv("ZM_DEV_LANTERN_FILE");
   if (!path) {
     return;
@@ -130,7 +130,7 @@ void read_look() {
 }
 
 // Copies src into a text box's buffer, cut to fit.
-void copy_text(TEXT_SPAN dst, const char* src) {
+void CopyText(TEXT_SPAN dst, const char* src) {
   if (dst.buffer == nullptr || dst.size == 0) {
     return;
   }
@@ -140,13 +140,13 @@ void copy_text(TEXT_SPAN dst, const char* src) {
 
 // Multiplies the alpha of p and every pane under it by k; each old alpha is
 // appended to `keep`, to be put back.
-void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
-                    f32 k) {
+void SetAlphaTree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
+                  f32 k) {
   keep->push_back({p, p->getAlpha()});
   p->setAlpha(static_cast<u8>(p->getAlpha() * k));
   for (JSUTreeIterator<J2DPane> it(p->getFirstChild()); it != p->getEndChild();
        ++it) {
-    set_alpha_tree(it.getObject(), keep, k);
+    SetAlphaTree(it.getObject(), keep, k);
   }
 }
 
@@ -167,7 +167,7 @@ class ZmRestore : public J2DPane {
 
 // The Switch Link button: a pane in TP's button row that draws Save's children
 // with its own label and look (see the file comment). Made in TP's heap by
-// on_screen_set; deleted with TP's screen.
+// OnScreenSet; deleted with TP's screen.
 class ZmButton : public J2DPane {
  public:
   ZmButton(J2DPane* src, const JGeometry::TBox2<f32>& box)
@@ -213,7 +213,7 @@ class ZmButton : public J2DPane {
       TEXT_SPAN s = tb->getStringPtr();
       texts_.push_back({tb, std::string(s.buffer ? s.buffer : ""),
                         tb->getCharColor(), tb->getGradColor()});
-      copy_text(s, g_look.label.c_str());
+      CopyText(s, g_look.label.c_str());
       if (g_look.picked != 0 && link_switch_pending() &&
           t != MULTI_CHAR('f_sav_2') && t != MULTI_CHAR('sav_2')) {
         // gold while picked (shadow layer _2 kept)
@@ -223,7 +223,7 @@ class ZmButton : public J2DPane {
     }
     if (!link_switch_allowed()) {  // greyed: dimmed
       for (J2DPane* c : moved_) {
-        set_alpha_tree(c, &alphas_, static_cast<f32>(g_look.dim) / 255.0f);
+        SetAlphaTree(c, &alphas_, static_cast<f32>(g_look.dim) / 255.0f);
       }
     }
     // narrow windows (taller than 4:3): TP's layout narrows there and its text
@@ -257,7 +257,7 @@ class ZmButton : public J2DPane {
       text_scale_ = {nullptr, 1.0f};
     }
     for (auto& t : texts_) {
-      copy_text(t.tb->getStringPtr(), t.text.c_str());
+      CopyText(t.tb->getStringPtr(), t.text.c_str());
       t.tb->setCharColor(t.c0);
       t.tb->setGradColor(t.c1);
     }
@@ -298,18 +298,18 @@ void ZmRestore::drawSelf(f32, f32, Mtx*) {
 }
 
 // Whether TP's cursor is on the button's grid place.
-bool on_button(dMenu_Collect2D_c* c) {
+bool OnButton(dMenu_Collect2D_c* c) {
   return c->mCursorX == kX && c->mCursorY == kY;
 }
 
 // The button's selection scale (defined below).
-void scale_button(dMenu_Collect2D_c* c);
+void ScaleButton(dMenu_Collect2D_c* c);
 
 // Before TP's screenSet makes its cursor panes: the button, Save / Options
 // moved out
-void on_screen_set(ModContext*, void* args, void*, void*) {
+void OnScreenSet(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
-  read_look();
+  ReadLook();
   J2DPane* row = c->mpScreen->search(MULTI_CHAR('sa_op_n'));
   J2DPane* save = c->mpScreen->search(MULTI_CHAR('save_n'));
   J2DPane* opt = c->mpScreen->search(MULTI_CHAR('option_n'));
@@ -355,32 +355,31 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
       c->setItemNameString(kX, kY);
       g_cursor_again = true;  // (its frame once its box is placed: first draw)
     }
-    scale_button(c);
+    ScaleButton(c);
   }
 }
 
 // TP's cursor panes scale with the selection; the button too (TP's grid lookup
 // getItemTag doesn't know it)
-void scale_button(dMenu_Collect2D_c* c) {
+void ScaleButton(dMenu_Collect2D_c* c) {
   if (g_button == nullptr) {
     return;
   }
-  const f32 k = on_button(c)
-                    ? g_drawHIO.mCollectScreen.mSelectSaveOptionScale
-                    : g_drawHIO.mCollectScreen.mUnselectSaveOptionScale;
+  const f32 k = OnButton(c) ? g_drawHIO.mCollectScreen.mSelectSaveOptionScale
+                            : g_drawHIO.mCollectScreen.mUnselectSaveOptionScale;
   g_button->scale(k, k);
 }
 
 // After TP's cursorPosSet: the button's selection scale as well.
-void on_cursor_pos_set(ModContext*, void* args, void*, void*) {
+void OnCursorPosSet(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   CollectCursorPosSet::g_orig(c);
-  scale_button(c);
+  ScaleButton(c);
 }
 
 // TP's row 5 goes Save (0) <-> Options (1); with the button: Save - Switch Link
 // - Options
-void on_cursor_move(ModContext*, void* args, void*, void*) {
+void OnCursorMove(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   const u8 ox = c->mCursorX, oy = c->mCursorY;
   // (TP's left / right repeat timer: set when a left / right fires)
@@ -427,31 +426,31 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
 }
 
 // Writes s into the screen's item name text boxes.
-void name_text(dMenu_Collect2D_c* c, const char* s) {
+void NameText(dMenu_Collect2D_c* c, const char* s) {
   for (u64 t :
        {MULTI_CHAR('item_n00'), MULTI_CHAR('item_n01'), MULTI_CHAR('item_n02'),
         MULTI_CHAR('item_n03'), MULTI_CHAR('item_n04'), MULTI_CHAR('item_n05'),
         MULTI_CHAR('item_n06'), MULTI_CHAR('item_n07')}) {
     if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t))) {
-      copy_text(tb->getStringPtr(), s);
+      CopyText(tb->getStringPtr(), s);
     }
   }
 }
 
 // After TP's setItemNameString: on the button's place, its label is the name.
-void on_set_item_name(ModContext*, void* args, void*, void*) {
+void OnSetItemName(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   const u8 x = mods::arg<u8>(args, 1), y = mods::arg<u8>(args, 2);
   CollectSetItemName::g_orig(c, x, y);
   if (x == kX && y == kY && g_button != nullptr) {
     c->mItemNameString = 0;
-    name_text(c, g_look.label.c_str());
+    NameText(c, g_look.label.c_str());
   }
 }
 
 // A on the button: picked / unpicked when allowed, TP's "can't" sound when
 // greyed
-void press(dMenu_Collect2D_c* c) {
+void Press(dMenu_Collect2D_c* c) {
   if (!link_switch_allowed()) {
     Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
@@ -466,32 +465,32 @@ void press(dMenu_Collect2D_c* c) {
 
 // Around TP's wait_proc (the menu's idle frames): A on the button presses it,
 // TP's cursor frame goes onto it once its box is placed, and its A label.
-void on_wait_proc(ModContext*, void* args, void*, void*) {
+void OnWaitProc(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
-  const bool mine = g_button != nullptr && on_button(c);
+  const bool mine = g_button != nullptr && OnButton(c);
   const bool a = mine && dMw_A_TRIGGER();
   // (TP: nothing at (2, 5) on A; the cursor moves otherwise)
   CollectWaitProc::g_orig(c);
   if (g_cursor_again && g_button != nullptr && g_button->box_set_) {
     g_cursor_again = false;
-    if (on_button(c)) {
+    if (OnButton(c)) {
       c->cursorPosSet();
     }
   }
-  if (a && on_button(c) && c->mProcess == 0) {
-    press(c);
+  if (a && OnButton(c) && c->mProcess == 0) {
+    Press(c);
   }
   // ("Confirm", as Save / Options)
-  if (g_button != nullptr && on_button(c)) {
+  if (g_button != nullptr && OnButton(c)) {
     c->setAButtonString(link_switch_allowed() ? 0x40C : 0);
   }
 }
 
 // The description under the name (TP's f_text / i_text boxes; TP clears them
 // when it has no message)
-void on_draw(ModContext*, void* args, void*, void*) {
+void OnDraw(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
-  if (g_button != nullptr && on_button(c) && c->mProcess == 0) {
+  if (g_button != nullptr && OnButton(c) && c->mProcess == 0) {
     const char* desc;
     if (!link_switch_allowed()) {
       desc = "You can switch Link only while\nstanding on the ground.";
@@ -529,7 +528,7 @@ void on_draw(ModContext*, void* args, void*, void*) {
     for (u64 t : {MULTI_CHAR('f_text0'), MULTI_CHAR('f_text1'),
                   MULTI_CHAR('i_text0'), MULTI_CHAR('i_text1')}) {
       if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t))) {
-        copy_text(tb->getStringPtr(), text.c_str());
+        CopyText(tb->getStringPtr(), text.c_str());
       }
     }
   }
@@ -540,7 +539,7 @@ void on_draw(ModContext*, void* args, void*, void*) {
   }
 }
 // The screen (and the button in its pane tree) goes with the menu
-void on_delete(ModContext*, void* args, void*, void*) {
+void OnDelete(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   if (g_button != nullptr) {
     g_button->restore();
@@ -554,7 +553,7 @@ void on_delete(ModContext*, void* args, void*, void*) {
 // its place while he is the active Link (ww_linkswitch.inc). TP's execute still
 // runs (its clothes / shield reloads and equip timers for TP Link's model);
 // only its draw is replaced.
-void on_status_execute(ModContext*, void* args, void*, void*) {
+void OnStatusExecute(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   const cXyz* pos = mods::arg<const cXyz*>(args, 1);
   const s16 angle = mods::arg<s16>(args, 2);
@@ -563,7 +562,7 @@ void on_status_execute(ModContext*, void* args, void*, void*) {
 }
 
 // TP's preview draw, unless WW Link is drawn in it.
-void on_status_draw(ModContext*, void* args, void*, void*) {
+void OnStatusDraw(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   if (!link_preview_draw(a)) {
     AlinkStatusDraw::g_orig(a);
@@ -571,7 +570,7 @@ void on_status_draw(ModContext*, void* args, void*, void*) {
 }
 
 // The preview ends (TP's resetStatusWindow): WW Link's body back as it was.
-void on_status_reset(ModContext*, void* args, void*, void*) {
+void OnStatusReset(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   link_preview_end();
   // TP's reset places the hidden TP Link's gear (setItemMatrix(0)): his sword
@@ -596,27 +595,27 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
 
 // Installs the Collection screen hooks. Always MOD_OK: a hook that fails is
 // only logged to dev.log, and the mod loads without it.
-ModResult install_collect_hooks(ModError* error) {
+ModResult InstallCollectHooks(ModError* error) {
   (void)error;
   struct {
     const char* name;
     ModResult r;
   } res[] = {
-      {"screenSet", mods::hook::replace<CollectScreenSet>(on_screen_set)},
+      {"screenSet", mods::hook::replace<CollectScreenSet>(OnScreenSet)},
       {"cursorPosSet",
-       mods::hook::replace<CollectCursorPosSet>(on_cursor_pos_set)},
-      {"cursorMove", mods::hook::replace<CollectCursorMove>(on_cursor_move)},
+       mods::hook::replace<CollectCursorPosSet>(OnCursorPosSet)},
+      {"cursorMove", mods::hook::replace<CollectCursorMove>(OnCursorMove)},
       {"setItemNameString",
-       mods::hook::replace<CollectSetItemName>(on_set_item_name)},
-      {"wait_proc", mods::hook::replace<CollectWaitProc>(on_wait_proc)},
-      {"_draw", mods::hook::replace<CollectDraw>(on_draw)},
-      {"_delete", mods::hook::replace<CollectDelete>(on_delete)},
+       mods::hook::replace<CollectSetItemName>(OnSetItemName)},
+      {"wait_proc", mods::hook::replace<CollectWaitProc>(OnWaitProc)},
+      {"_draw", mods::hook::replace<CollectDraw>(OnDraw)},
+      {"_delete", mods::hook::replace<CollectDelete>(OnDelete)},
       {"daAlink_c::statusWindowExecute",
-       mods::hook::replace<AlinkStatusExecute>(on_status_execute)},
+       mods::hook::replace<AlinkStatusExecute>(OnStatusExecute)},
       {"daAlink_c::statusWindowDraw",
-       mods::hook::replace<AlinkStatusDraw>(on_status_draw)},
+       mods::hook::replace<AlinkStatusDraw>(OnStatusDraw)},
       {"daAlink_c::resetStatusWindow",
-       mods::hook::replace<AlinkStatusReset>(on_status_reset)},
+       mods::hook::replace<AlinkStatusReset>(OnStatusReset)},
   };
   for (auto& r : res) {
     if (r.r != MOD_OK) {

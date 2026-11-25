@@ -400,11 +400,11 @@ void boss_progress_trace() {
       [](void* ac, void*) -> void* {
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
         if (a == nullptr || !fopAcM_IsActor(a) ||
-            ::zm::charm_boss_rank(fopAcM_GetName(a)) < 0) {
+            ::zm::CharmBossRank(fopAcM_GetName(a)) < 0) {
           return nullptr;
         }
         ::zm::CharmBoss info;
-        if (!::zm::charm_boss_info(a, &info)) {
+        if (!::zm::CharmBossInfo(a, &info)) {
           return nullptr;
         }
         // (Argorok's armour pieces, fire)

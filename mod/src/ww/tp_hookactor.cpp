@@ -23,8 +23,7 @@ namespace zm {
 namespace {
 // Replaces daAlink_c::setHookshotCarryOffset: while WW Link plays, the offset
 // goes to his hookshot; otherwise TP's own.
-void on_set_hookshot_carry_offset(ModContext*, void* args, void* retval,
-                                  void*) {
+void OnSetHookshotCarryOffset(ModContext*, void* args, void* retval, void*) {
   daAlink_c* self = mods::arg<daAlink_c*>(args, 0);
   const fpc_ProcID id = mods::arg<fpc_ProcID>(args, 1);
   const cXyz* off = mods::arg<const cXyz*>(args, 2);
@@ -40,9 +39,9 @@ void on_set_hookshot_carry_offset(ModContext*, void* args, void* retval,
 }
 }  // namespace
 
-ModResult install_hook_actor_hooks(ModError* error) {
+ModResult InstallHookActorHooks(ModError* error) {
   if (mods::hook::replace<AlinkSetHookshotCarryOffset>(
-          on_set_hookshot_carry_offset) != MOD_OK) {
+          OnSetHookshotCarryOffset) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::setHookshotCarryOffset");
   }

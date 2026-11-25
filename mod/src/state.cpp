@@ -137,14 +137,14 @@ bool HdLinkReady() { return g_hd_link.loaded(); }
 // Frees WW Link's body (ww_body.inc).
 void ww_body_destroy();
 // Frees WW Link's resources (ww/resources.cpp).
-void ww_res_unload();
+void WwResUnload();
 
 void Shutdown() {
   if (g_thread.joinable()) {
     g_thread.join();
   }
   ww_body_destroy();
-  ww_res_unload();
+  WwResUnload();
   g_hd_link.unload();
 }
 

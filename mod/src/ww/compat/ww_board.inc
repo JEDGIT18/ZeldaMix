@@ -106,7 +106,7 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   s_bd_start_yaw = a->shape_angle.y;
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
-  ::zm::ww_request_handoff("board");  // TP's code runs the hop this frame
+  ::zm::WwRequestHandoff("board");  // TP's code runs the hop this frame
   ::zm::Dev(
       "board: get on the ice leaf at ({:.0f}, {:.0f}, {:.0f}), {:.0f} away",
       leaf->current.pos.x, leaf->current.pos.y, leaf->current.pos.z, d.absXZ());

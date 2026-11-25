@@ -22,7 +22,7 @@ constexpr int kChainLinkSegments = 12;  // around the oval
 
 // Sets `obj` up with HD's chain texture. Returns false when it is not loaded.
 bool zm_hookshot_chain_texobj(GXTexObj* obj) {
-  ResTIMG* img = static_cast<ResTIMG*>(::zm::ww_res_bti("chain"));
+  ResTIMG* img = static_cast<ResTIMG*>(::zm::WwResBti("chain"));
   if (!img) {
     return false;
   }

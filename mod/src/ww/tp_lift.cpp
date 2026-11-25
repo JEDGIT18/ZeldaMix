@@ -43,7 +43,7 @@ namespace {
 // execute: mCyl.SetC(current.pos), dComIfG_Ccsp()->Set) and before TP's
 // collision pass runs over it. (lab: ZM_DEV_CARRYCC=0 leaves it at his hands -
 // the old behaviour, for before / after runs)
-void on_carry_execute(ModContext*, void* args, void* retval, void*) {
+void OnCarryExecute(ModContext*, void* args, void* retval, void*) {
   daObjCarry_c* c = mods::arg<daObjCarry_c*>(args, 0);
   const int r = CarryExecute::g_orig(c);
   static const bool kDevCarryCcOn = [] {
@@ -62,9 +62,9 @@ void on_carry_execute(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-ModResult install_lift_hooks(ModError* error) {
+ModResult InstallLiftHooks(ModError* error) {
   (void)error;
-  if (mods::hook::replace<CarryExecute>(on_carry_execute) != MOD_OK) {
+  if (mods::hook::replace<CarryExecute>(OnCarryExecute) != MOD_OK) {
     mods::log::warn("lift: no daObjCarry_Execute hook");
   }
   return MOD_OK;
@@ -72,7 +72,7 @@ ModResult install_lift_hooks(ModError* error) {
 
 // After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset
 // flags
-void ww_lift_frame(daAlink_c* a) {
+void WwLiftFrame(daAlink_c* a) {
   if (WwLinkActive() && ww_body() != nullptr) {
     ww::zm_grab_after(a, ww_body());
   }
@@ -178,7 +178,7 @@ void ww_lift_frame(daAlink_c* a) {
 
 // dev (ZM_DEV_ACTORS): a TP carry object's type (Obj_Carry reads it from
 // home.angle.z at its start, then clears it)
-int tp_carry_type(fopAc_ac_c* actor) {
+int TpCarryType(fopAc_ac_c* actor) {
   return actor != nullptr && fopAcM_GetName(actor) == fpcNm_Obj_Carry_e
              ? (static_cast<daObjCarry_c*>(actor))->getType()
              : -1;
@@ -186,7 +186,7 @@ int tp_carry_type(fopAc_ac_c* actor) {
 
 // lab (ZM_DEV_CARRY): the Snowpeak cannons' state (ball loaded, bomb started,
 // event command) when it changes
-static void* dev_cannon_watch(void* a, void*) {
+static void* DevCannonWatch(void* a, void*) {
   if (fopAcM_GetName(reinterpret_cast<fopAc_ac_c*>(a)) != fpcNm_Obj_Ytaihou_e) {
     return nullptr;
   }
@@ -216,7 +216,7 @@ static void* dev_cannon_watch(void* a, void*) {
 // lab: ZM_DEV_UNSWORD=N - N frames after his start TP takes the sword away the
 // way Talo's day-3 event does (d_a_npc_taro.cpp evtCutProc case 11:
 // dMeter2Info_setSword(0xff, 0)), to see WW Link's sword state after it
-static void dev_unsword(daAlink_c* link) {
+static void DevUnsword(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_UNSWORD");
   if (s_v == nullptr || link == nullptr) {
     return;
@@ -233,7 +233,7 @@ static void dev_unsword(daAlink_c* link) {
 
 // lab: ZM_DEV_DOTRACE=1 - the A button's status and TP's lock state whenever
 // they change (TP Link and WW Link)
-static void dev_do_trace(daAlink_c* link) {
+static void DevDoTrace(daAlink_c* link) {
   static const bool kDevDoTraceOn = std::getenv("ZM_DEV_DOTRACE") != nullptr;
   if (!kDevDoTraceOn || link == nullptr) {
     return;
@@ -256,7 +256,7 @@ static void dev_do_trace(daAlink_c* link) {
 
 // lab: ZM_DEV_POS2=x,y,z,yawDeg@frame for TP's own Link (ZM_DEV_TPLINK=1; WW
 // Link's: ww_body.inc)
-static void dev_pos2_tp(daAlink_c* link) {
+static void DevPos2Tp(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_POS2");
   static const bool kDevTpLinkOn = std::getenv("ZM_DEV_TPLINK") != nullptr;
   if (s_v == nullptr || !kDevTpLinkOn || link == nullptr ||
@@ -283,7 +283,7 @@ static void dev_pos2_tp(daAlink_c* link) {
 
 // lab: ZM_DEV_TRACEACTOR=profileHex - that actor's position (and Link's) once a
 // second
-static void dev_trace_actor(daAlink_c* link) {
+static void DevTraceActor(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_TRACEACTOR");
   if (s_v == nullptr || link == nullptr) {
     return;
@@ -312,7 +312,7 @@ static void dev_trace_actor(daAlink_c* link) {
 
 // lab: ZM_DEV_PROCPOS=1 - TP Link's proc changes with his position and speed
 // (slide distances for TP references)
-static void dev_proc_pos(daAlink_c* link) {
+static void DevProcPos(daAlink_c* link) {
   static const bool kDevProcPosOn = std::getenv("ZM_DEV_PROCPOS") != nullptr;
   if (!kDevProcPosOn || link == nullptr) {
     return;
@@ -338,17 +338,17 @@ static void dev_proc_pos(daAlink_c* link) {
 // dekubaba (a Deku Baba), kago (Uli's cradle).
 // Also lizalfos and hebibaba (kKinds below). Runs from the daAlink_c execute
 // hook (hooks.cpp), and runs the other lab tools above first.
-void dev_carry_spawn(daAlink_c* link) {
-  dev_unsword(link);
-  dev_proc_pos(link);
-  dev_trace_actor(link);
-  dev_pos2_tp(link);
-  dev_do_trace(link);
+void DevCarrySpawn(daAlink_c* link) {
+  DevUnsword(link);
+  DevProcPos(link);
+  DevTraceActor(link);
+  DevPos2Tp(link);
+  DevDoTrace(link);
   static const char* s_v = std::getenv("ZM_DEV_CARRY");
   if (s_v == nullptr || link == nullptr) {
     return;
   }
-  fopAcM_Search(dev_cannon_watch, nullptr);
+  fopAcM_Search(DevCannonWatch, nullptr);
   // (each stage: a new TP Link)
   static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;

@@ -26,7 +26,7 @@
 //   d_meter.cpp dMeter_actionChange; WW's HUD doesn't run here).
 // - zm_parry_start: trace. zm_parry_guard: the enemy being parried can't hurt
 //   him (nor count the hit); any other hit by an attacking enemy ends that
-//   attack's chance (tp_parry_spend).
+//   attack's chance (TpParrySpend).
 // The parry cuts report TP's own skill cut types to TP's enemies
 // (sheets/cut_types.json: BtJumpCut = CUT_TYPE_HEAD_JUMP (Helm Splitter) - TP's
 // finisher for Bokoblin / Bulblin / Stalfos (zm_parry_cut_type) -, BtRollCut =
@@ -100,7 +100,7 @@ bool zm_parry_chance_shown() {
 }
 
 void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
-  const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
+  const ::zm::ParryWindow& w = ::zm::TpParryWindow(enemy);
   const u32 now = u32(g_Counter.mCounter0);
   const bool fresh = now - s_parry_shown_at > 1;
   s_parry_shown_at = now;
@@ -140,7 +140,7 @@ namespace {
 f32 zm_xz(const cXyz& a, const cXyz& b);
 }  // namespace
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
-  const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
+  const ::zm::ParryWindow& w = ::zm::TpParryWindow(enemy);
   s_parry_jump_cut = w.type == 1 ? w.jump_cut : 0;
   s_parry_target = ::fopAcM_GetID(enemy);
   s_parry_dir = cLib_targetAngleY(&b->current.pos, &enemy->current.pos);
@@ -152,7 +152,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   // Ganondorf's duel: its ring hurts whoever touches it (WW's damage wall), and
   // WW rolls round on his stick's side (right by default) whatever stands
   // there: the other side, when only that one is free
-  if (w.type == 2 && ::zm::tp_parry_gnd_duel(enemy)) {
+  if (w.type == 2 && ::zm::TpParryGndDuel(enemy)) {
     const cXyz enemy_pos = zm_parry_body(enemy);
     const f32 l = zm_xz(b->current.pos, enemy_pos) + s_parry_body_r;
     const auto blocked = [&](bool left) {
@@ -302,7 +302,7 @@ void zm_parry_track_jump(daPy_lk_c* b, const cXyz& enemy_pos) {
 // lizard's body is well ahead of its feet
 cXyz zm_parry_body(const ::fopAc_ac_c* e) {
   cXyz c;
-  if (::zm::tp_parry_body(e, &c)) {
+  if (::zm::TpParryBody(e, &c)) {
     return c;
   }
   return cXyz(0.5f * (e->current.pos.x + e->eyePos.x), e->current.pos.y,
@@ -338,7 +338,7 @@ void zm_parry_track(daPy_lk_c* b) {
       }
       if (s_parry_trace) {
         ::zm::Dev("parry track: roll cut {:.0f} from it -> {:.0f} | {}", d,
-                  zm_xz(b->current.pos, enemy_pos), ::zm::tp_parry_state(e));
+                  zm_xz(b->current.pos, enemy_pos), ::zm::TpParryState(e));
       }
       break;
     }
@@ -364,7 +364,7 @@ void zm_parry_track(daPy_lk_c* b) {
         ::zm::Dev(
             "parry track: jump cut anim {:.1f} it is {:.0f} away, speed {:.1f}, {:.0f} over its feet | {}",
             fc.getFrame(), d, b->mNormalSpeed, link_pos.y - e->current.pos.y,
-            ::zm::tp_parry_state(e));
+            ::zm::TpParryState(e));
       }
       break;
     }
@@ -395,7 +395,7 @@ void zm_parry_roll_face(daPy_lk_c* b) {
 // TP's Ganondorf duel (port rule)
 bool zm_parry_ganon(const daPy_lk_c* b) {
   return b->mpAttnActorLockOn != nullptr &&
-         ::zm::tp_parry_gnd_duel(b->mpAttnActorLockOn);
+         ::zm::TpParryGndDuel(b->mpAttnActorLockOn);
 }
 
 // End of WW's cut inits (port rules): he faces the enemy where it is now
@@ -422,7 +422,7 @@ void zm_parry_cut_aim(daPy_lk_c* b) {
         b->mCurProc == daPy_lk_c::daPyProc_BT_ROLL_CUT_e ? "roll cut"
                                                          : "jump cut",
         d, s_parry_what, zm_roll_reach(), off,
-        b->current.pos.y - e->current.pos.y, ::zm::tp_parry_state(e));
+        b->current.pos.y - e->current.pos.y, ::zm::TpParryState(e));
   }
 }
 
@@ -583,7 +583,7 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
       "face {:.1f} ctrj {:.1f},{:.1f} chestj {:.1f},{:.1f} toE {:.1f} anim {:.1f}",
       s_ct.on ? (moving ? "move" : "after") : "lock", s_ct.on ? s_ct.frame : 0,
       int(b->mCurProc), hx, hy, fx, fy, margin, yaw, dyaw,
-      ::zm::ww_lockon_parry_mode(), int(locked),
+      ::zm::WwLockonParryMode(), int(locked),
       f32(b->shape_angle.y) * (180.0f / 32768.0f), jc0, jc2, jk0, jk2, to_e,
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
   if (s_ct.on) {
@@ -628,7 +628,7 @@ void zm_parry_guard(daPy_lk_c* b) {
   // (all through the move, his body's hit or not: Aeralfos threw him on a
   // blade's hit that his body never saw)
   if (s_parry_target != fpcM_ERROR_PROCESS_ID_e) {
-    ::zm::tp_parry_clear_hits(::fopAcM_SearchByID(s_parry_target));
+    ::zm::TpParryClearHits(::fopAcM_SearchByID(s_parry_target));
   }
   if (!b->mCyl.ChkTgHit()) {
     return;
@@ -655,13 +655,13 @@ void zm_parry_guard(daPy_lk_c* b) {
   }
   // its attack landed (on him or his shield): no chance for the rest of that
   // attack (tp_parry.cpp)
-  ::zm::tp_parry_spend(a);
+  ::zm::TpParrySpend(a);
 }
 
 // Lab, once a frame (ww_lab_setup): tp_parry.cpp's spawn / label dump / window
 // trace; the prompt going away and the parry procs as they change
 void zm_parry_lab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
-  ::zm::tp_parry_lab(link);
+  ::zm::TpParryLab(link);
   if (!s_parry_trace || b == nullptr) {
     return;
   }

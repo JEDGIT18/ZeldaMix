@@ -107,20 +107,20 @@
 namespace zm {
 
 namespace {
-f32 clamp01(f32 v) { return std::clamp(v, 0.0f, 1.0f); }
+f32 Clamp01(f32 v) { return std::clamp(v, 0.0f, 1.0f); }
 // Returns its health as a share (0..1) of `max`; 1 when `max` is not over 0.
-f32 hp_of(const fopAc_ac_c* a, f32 max) {
+f32 HpOf(const fopAc_ac_c* a, f32 max) {
   return max > 0.0f
-             ? clamp01(static_cast<f32>(std::max<int>(0, a->health)) / max)
+             ? Clamp01(static_cast<f32>(std::max<int>(0, a->health)) / max)
              : 1.0f;
 }
 // Returns whether Link stays in `room`; any room counts when it is negative.
-bool stay_room_is(int room) {
+bool StayRoomIs(int room) {
   return room < 0 || dComIfGp_roomControl_getStayNo() == room;
 }
-const fopAc_ac_c* player() { return daPy_getPlayerActorClass(); }
+const fopAc_ac_c* Player() { return daPy_getPlayerActorClass(); }
 
-// The fights above, in their rank order (charm_boss_rank).
+// The fights above, in their rank order (CharmBossRank).
 constexpr s16 kBosses[] = {
     fpcNm_B_BQ_e, fpcNm_E_FM_e,  fpcNm_B_OB_e,   fpcNm_B_DS_e,  fpcNm_B_YO_e,
     fpcNm_B_GM_e, fpcNm_B_DR_e,  fpcNm_B_ZANT_e, fpcNm_B_GND_e, fpcNm_B_MGN_e,
@@ -129,7 +129,7 @@ constexpr s16 kBosses[] = {
 };
 }  // namespace
 
-int charm_boss_rank(s16 name) {
+int CharmBossRank(s16 name) {
   for (int i = 0; i < static_cast<int>(sizeof(kBosses) / sizeof(kBosses[0]));
        ++i) {
     if (kBosses[i] == name) {
@@ -141,11 +141,11 @@ int charm_boss_rank(s16 name) {
 
 // false: not a fighting boss actor (another profile, or a boss profile's helper
 // copy)
-bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
+bool CharmBossInfo(fopAc_ac_c* a, CharmBoss* o) {
   *o = CharmBoss();
   const s16 name = fopAcM_GetName(a);
-  o->arena = stay_room_is(fopAcM_GetRoomNo(a));
-  const fopAc_ac_c* pl = player();
+  o->arena = StayRoomIs(fopAcM_GetRoomNo(a));
+  const fopAc_ac_c* pl = Player();
   switch (name) {
     case fpcNm_B_BQ_e: {
       b_bq_class* b = static_cast<b_bq_class*>(a);
@@ -195,7 +195,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
                   static_cast<f32>(50 - std::max<int>(0, a->health)) / 50.0f) /
                      3.0f
                : static_cast<f32>(std::min<int>(b->mDownCnt, 3)) / 3.0f;
-      o->fill = 1.0f - clamp01(p);
+      o->fill = 1.0f - Clamp01(p);
       o->begun = b->mAction != 11;
       o->beaten = b->mAction == 12;
       std::snprintf(o->src, sizeof(o->src), "act %d downs %d hp %d",
@@ -218,7 +218,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
                 std::min(static_cast<f32>(b->mHangFinishCount) + hits, 3.0f) /
                 3.0f;
       }
-      o->fill = 1.0f - clamp01(p);
+      o->fill = 1.0f - Clamp01(p);
       o->begun = b->mAction != 0 && b->mDemoAction == 0;
       o->beaten = b->mAction == 102;
       std::snprintf(o->src, sizeof(o->src),
@@ -240,7 +240,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       } else if (b->arg0 == 2) {
         const f32 mx =
             a->field_0x560 > 1 ? static_cast<f32>(a->field_0x560) : 1080.0f;
-        o->fill = 0.5f - 0.5f * clamp01((mx - static_cast<f32>(std::max<int>(
+        o->fill = 0.5f - 0.5f * Clamp01((mx - static_cast<f32>(std::max<int>(
                                                   1, a->health))) /
                                         (mx - 1.0f));
         o->begun = b->mAction != 0;   // ACT_B2_OPENING_DEMO
@@ -259,7 +259,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       daB_YO_c* b = static_cast<daB_YO_c*>(a);
       o->fill =
           1.0f -
-          clamp01(
+          Clamp01(
               (static_cast<f32>(std::min<int>(b->mModelNo, 7)) / 7.0f +
                static_cast<f32>(std::min<int>(b->mLastPhaseDamage, 3)) / 3.0f) *
               0.5f);
@@ -278,7 +278,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       const bool eye = b->mDemoMode >= 40;
       o->fill =
           1.0f -
-          clamp01(static_cast<f32>(std::min<int>(b->mHitCount, 3)) / 4.0f +
+          Clamp01(static_cast<f32>(std::min<int>(b->mHitCount, 3)) / 4.0f +
                   (eye ? 0.25f : 0.0f));
       o->begun = a->field_0x566 != 0;
       o->beaten = eye;
@@ -296,7 +296,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
               : 0.5f + 0.5f *
                            static_cast<f32>(24 - std::max<int>(0, a->health)) /
                            24.0f;
-      o->fill = 1.0f - clamp01(p);
+      o->fill = 1.0f - Clamp01(p);
       o->begun = b->arg0 != 0xFF;
       o->beaten = b->field_0x7d1 == 2 && a->health <= 0;
       std::snprintf(o->src, sizeof(o->src), "phase %d pulls %d hp %d arg0 %d",
@@ -324,7 +324,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       }
       o->fill = ph == 0
                     ? 1.0f
-                    : clamp01((static_cast<f32>(6 - ph) + clamp01(pf)) / 6.0f);
+                    : Clamp01((static_cast<f32>(6 - ph) + Clamp01(pf)) / 6.0f);
       o->begun = ph != 0 && b->mAction != 4 && b->mAction != 18 &&
                  b->mAction != 22 && b->mAction != 23;
       o->beaten = b->mAction == 22;
@@ -338,9 +338,9 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       b_gnd_class* b = static_cast<b_gnd_class*>(a);
       f32 fill;
       if (b->mDrawHorse != 0) {
-        fill = 0.5f + 0.5f * hp_of(a, a->field_0x560 > 0
-                                          ? static_cast<f32>(a->field_0x560)
-                                          : 24.0f);
+        fill = 0.5f + 0.5f * HpOf(a, a->field_0x560 > 0
+                                         ? static_cast<f32>(a->field_0x560)
+                                         : 24.0f);
       } else {
         int downs = b->field_0x1e0c;
         // (a down this frame: health already 100)
@@ -351,13 +351,13 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         if (b->mActionMode == 22) {
           sw = 0.0f;
         } else if (downs >= 3) {
-          sw = b->mActionMode == 21 ? 0.0f : hp_of(a, 300.0f);
+          sw = b->mActionMode == 21 ? 0.0f : HpOf(a, 300.0f);
         } else {
-          sw = (static_cast<f32>(2 - downs) + hp_of(a, 100.0f)) / 3.0f;
+          sw = (static_cast<f32>(2 - downs) + HpOf(a, 100.0f)) / 3.0f;
         }
         fill = 0.5f * sw;
       }
-      o->fill = clamp01(fill);
+      o->fill = Clamp01(fill);
       o->begun = b->mDemoCamMode == 0 || b->mDemoCamMode == 50;
       o->beaten = b->mActionMode == 22;
       std::snprintf(o->src, sizeof(o->src), "horse %d act %d downs %d hp %d",
@@ -370,8 +370,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     case fpcNm_B_MGN_e: {
       daB_MGN_c* b = static_cast<daB_MGN_c*>(a);
       o->fill = std::min(
-          hp_of(a,
-                a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 700.0f),
+          HpOf(a,
+               a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 700.0f),
           static_cast<f32>(6 - std::min<int>(b->field_0xaff, 6)) / 6.0f);
       o->begun = b->mActionMode != 0;
       o->beaten = b->mActionMode == 9;
@@ -388,7 +388,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       if (b->action == 35) {
         return false;
       }
-      o->fill = hp_of(
+      o->fill = HpOf(
           a, a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 200.0f);
       o->begun = b->action < 20 && b->demoMode != 1;
       o->beaten = b->action == 30;
@@ -414,8 +414,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     case fpcNm_E_DT_e: {
       daE_DT_c* b = static_cast<daE_DT_c*>(a);
       o->fill = std::min(
-          hp_of(a,
-                a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 400.0f),
+          HpOf(a,
+               a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 400.0f),
           static_cast<f32>(3 - std::min<int>(b->mHitCounter, 3)) / 3.0f);
       o->begun = b->mAction != 10;
       o->beaten = b->mAction == 9 || b->mDead != 0;
@@ -432,7 +432,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       daE_VA_c* b = static_cast<daE_VA_c*>(a);
       o->fill = b->mAction == 20
                     ? 0.0f
-                    : 1.0f - clamp01(std::max(
+                    : 1.0f - Clamp01(std::max(
                                  static_cast<f32>(b->field_0x1364) / 800.0f,
                                  static_cast<f32>(b->field_0x1384) / 6.0f));
       o->begun = b->mAction >= 2;
@@ -444,7 +444,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     }
     case fpcNm_E_TH_e: {
       e_th_class* b = static_cast<e_th_class*>(a);
-      o->fill = hp_of(
+      o->fill = HpOf(
           a, a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 300.0f);
       o->begun = b->mAction != 22 && b->mDemoCamMode == 0;
       o->beaten = b->mAction == 25;
@@ -463,7 +463,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         const f32 need =
             b->field_0x700 > 0 ? static_cast<f32>(b->field_0x700) : 360.0f;
         o->fill =
-            0.5f * (1.0f - clamp01(static_cast<f32>(b->field_0x6fc) / need));
+            0.5f * (1.0f - Clamp01(static_cast<f32>(b->field_0x6fc) / need));
       }
       // d_a_b_tn.cpp:5139-5152,4467-4472,2034-2039: mType == 0 enters ACT_WAITH
       // (2) after its opening demo; mType == 1 (Hyrule Castle D_MN09 / Cave of
@@ -479,8 +479,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     }
     case fpcNm_B_GG_e: {
       daB_GG_c* b = static_cast<daB_GG_c*>(a);
-      o->fill = a->field_0x560 > 0 ? hp_of(a, static_cast<f32>(a->field_0x560))
-                                   : 1.0f;
+      o->fill =
+          a->field_0x560 > 0 ? HpOf(a, static_cast<f32>(a->field_0x560)) : 1.0f;
       o->begun =
           !(b->mAction == 3 && b->mSubAction == 0) && a->field_0x560 != 0;
       o->beaten = b->mAction == 1 && b->mSubAction == 4;
@@ -495,7 +495,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       if (b->arg0 > 1) {
         return false;  // portals, warp points, shots
       }
-      o->fill = hp_of(
+      o->fill = HpOf(
           a, a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560) : 540.0f);
       o->begun = b->mActionMode != 1;
       o->beaten = b->mActionMode == 5;
@@ -509,11 +509,11 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       e_rdb_class* b = reinterpret_cast<e_rdb_class*>(a);
       const bool castle =
           std::strcmp(dComIfGp_getStartStageName(), "D_MN09") == 0;
-      o->fill = std::min(
-          hp_of(a, a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560)
-                                      : (castle ? 900.0f : 600.0f)),
-          1.0f - clamp01(static_cast<f32>(b->field_0xfcc) /
-                         (castle ? 7.0f : 5.0f)));
+      o->fill =
+          std::min(HpOf(a, a->field_0x560 > 0 ? static_cast<f32>(a->field_0x560)
+                                              : (castle ? 900.0f : 600.0f)),
+                   1.0f - Clamp01(static_cast<f32>(b->field_0xfcc) /
+                                  (castle ? 7.0f : 5.0f)));
       o->begun = b->mAction != 0;
       o->beaten = b->mAction == 7;
       std::snprintf(
@@ -531,7 +531,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       o->fill =
           b->mAction == 9
               ? 0.0f
-              : 1.0f - clamp01((static_cast<f32>(std::min(b->field_0x6ec, 3)) +
+              : 1.0f - Clamp01((static_cast<f32>(std::min(b->field_0x6ec, 3)) +
                                 bites) /
                                4.0f);
       o->begun = b->mAction != 10 && b->mAction != 11 && b->mAction != 12;
@@ -550,7 +550,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
 // lab ZM_DEV_CHARMPOKE (tp_charm.cpp): one more step of a fight's own TP
 // counter (to watch the bar follow it without playing the fight): Diababa a
 // tentacle's health to 0, then her stun count; Dangoro one more lava fall
-void charm_boss_poke(fopAc_ac_c* a) {
+void CharmBossPoke(fopAc_ac_c* a) {
   switch (fopAcM_GetName(a)) {
     case fpcNm_B_BQ_e: {
       b_bq_class* b = static_cast<b_bq_class*>(a);

@@ -487,8 +487,8 @@ Preview g_pv;
 // Returns WW's animation anims/<name>.bck, loaded on the WW resource heap, or
 // null.
 J3DAnmTransform* pv_anim(const char* name) {
-  if (u8* data = ::zm::ww_res_load(std::string("anims/") + name + ".bck")) {
-    JKRHeap* old = ::zm::ww_res_heap()->becomeCurrentHeap();
+  if (u8* data = ::zm::WwResLoad(std::string("anims/") + name + ".bck")) {
+    JKRHeap* old = ::zm::WwResHeap()->becomeCurrentHeap();
     J3DAnmTransform* a = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(data);
     old->becomeCurrentHeap();
     return a;

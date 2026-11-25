@@ -51,7 +51,7 @@ struct Probe {
 Probe* g_probe = nullptr;  // made at the first fire arrow hit (never freed)
 
 // Returns whether a TP actor of profile `name` is one the probe may light.
-bool torch(s16 name) {
+bool Torch(s16 name) {
   switch (name) {
     case fpcNm_Obj_Lv1Cdl00_e:  // (also fireWood2)
     case fpcNm_Obj_Lv1Cdl01_e:
@@ -95,18 +95,18 @@ void fire_arrow_probe(const cXyz& pos) {
 
 // ww/tp_dekuleaf.cpp's dCcS::ChkNoHitGAtTg hook: the probe reaches TP's torches
 // only
-bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
+bool FireProbeBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
   if (g_probe == nullptr || at != &g_probe->sph) {
     return false;
   }
   cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
   fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;
-  return ac == nullptr || !torch(fopAcM_GetName(ac));
+  return ac == nullptr || !Torch(fopAcM_GetName(ac));
 }
 
 // WW's dKy_arrowcol_chg_on: starts the tint, `mode` 1 ice, 2 light, any other
 // fire; nothing while one runs.
-void arrow_tint_on(int mode) {
+void ArrowTintOn(int mode) {
   if (g_tint_flag != 0) {
     return;  // (WW: one at a time)
   }
@@ -117,7 +117,7 @@ namespace {
 // lab ZM_DEV_ARROWGALLERY=kind[,dist]: one TP target that far (default 500) in
 // front of Link, 90 frames in: torch (an unlit Forest Temple torch, switch
 // 0x7E), web (a wall web, Obj_web0), crate (a wooden crate, Obj_Carry type 2)
-void arrow_lab() {
+void ArrowLab() {
   static int s_frames = 0;
   const char* e = std::getenv("ZM_DEV_ARROWGALLERY");
   if (e == nullptr || s_frames < 0 || ++s_frames < 90) {
@@ -161,8 +161,8 @@ void arrow_lab() {
 }  // namespace
 
 // Every frame after Link's (hooks.cpp)
-void magic_arrows_frame() {
-  arrow_lab();
+void MagicArrowsFrame() {
+  ArrowLab();
   if (g_probe != nullptr && g_probe->ready) {
     if (g_probe->frames > 0) {
       dComIfG_Ccsp()->Set(&g_probe->sph);

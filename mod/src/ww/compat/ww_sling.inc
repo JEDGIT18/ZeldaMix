@@ -447,7 +447,7 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
 // TP's slingshot model data, shaded as his HD models (loaded once into his
 // resource heap)
 J3DModelData* zm_sling_data(daPy_lk_c* b) {
-  JKRHeap* heap = ::zm::ww_res_heap();
+  JKRHeap* heap = ::zm::WwResHeap();
   if (s_sling_data != nullptr && s_sling_heap == heap) {
     return s_sling_data;
   }
@@ -752,8 +752,8 @@ int zm_bow_button(daPy_lk_c* b, u8 btn) {
       !b->checkBowItem(dComIfGp_getSelectItem(btn))) {
     return -1;
   }
-  const u8 in_hand = ::zm::ww_ring_select(b->mReadyItemBtn),
-           other = ::zm::ww_ring_select(btn);
+  const u8 in_hand = ::zm::WwRingSelect(b->mReadyItemBtn),
+           other = ::zm::WwRingSelect(btn);
   if (in_hand == other) {
     return -1;  // (TP: the same item, nothing)
   }

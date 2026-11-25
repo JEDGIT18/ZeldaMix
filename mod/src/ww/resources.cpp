@@ -37,7 +37,7 @@ constexpr u32 kHeapSize = 20 * 1024 * 1024;
 // His resource heap, a child of HD Link's heap; made by heap() on first use.
 JKRExpHeap* g_heap = nullptr;
 std::map<int, void*> g_link;         // Link.arc index -> loaded resource
-std::map<std::string, void*> g_bti;  // textures by name (ww_res_bti)
+std::map<std::string, void*> g_bti;  // textures by name (WwResBti)
 // The files read into his heap (load).
 std::vector<u8*> g_files;
 
@@ -50,7 +50,7 @@ struct HeapScope {
 };
 
 // Returns his resource heap, made on first use; null while HD Link has no heap.
-JKRExpHeap* heap() {
+JKRExpHeap* Heap() {
   if (!g_heap && g_hd_link.heap()) {
     g_heap = JKRExpHeap::create(kHeapSize, g_hd_link.heap(), false);
     mods::log::info("WW Link resource heap: {} MB, HD Link heap {} KB free",
@@ -60,18 +60,18 @@ JKRExpHeap* heap() {
 }
 
 // below: from memory once loaded
-bool anim_file(const std::string& path, std::vector<u8>& out);
+bool AnimFile(const std::string& path, std::vector<u8>& out);
 
 // Reads a converted file into the registry heap (J3D keeps pointing into it).
 // rel: the path under the HD cache; *size_out (may be null) gets its size.
 // Returns null if it is missing or does not fit.
-u8* load(const std::string& rel, size_t* size_out = nullptr) {
+u8* Load(const std::string& rel, size_t* size_out = nullptr) {
   std::vector<u8> file;
-  if (!anim_file(HdCacheDir() + "/" + rel, file)) {
+  if (!AnimFile(HdCacheDir() + "/" + rel, file)) {
     return nullptr;
   }
   const size_t n = file.size();
-  u8* buf = static_cast<u8*>(heap()->alloc(static_cast<u32>(n), 32));
+  u8* buf = static_cast<u8*>(Heap()->alloc(static_cast<u32>(n), 32));
   if (!buf) {
     return nullptr;
   }
@@ -85,7 +85,8 @@ u8* load(const std::string& rel, size_t* size_out = nullptr) {
 
 // Returns the row of a generated resource table with tww index `idx`; null if
 // there is none.
-const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
+const ww::ww_res_entry* FindResourceEntry(const ww::ww_res_entry* table,
+                                          size_t n, int idx) {
   for (size_t i = 0; i < n; ++i) {
     if (table[i].idx == idx) {
       return &table[i];
@@ -96,7 +97,7 @@ const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
 
 // 8x8 white I8 BTI: stands in for WW "Always" textures (the lock-on sight
 // ball).
-ResTIMG* white_bti() {
+ResTIMG* WhiteBti() {
   static u8 s_bti[0x20 + 64] = {};
   static bool s_init = false;
   if (!s_init) {
@@ -116,8 +117,8 @@ ResTIMG* white_bti() {
 // does not write yet (sword glow, item effects); his code still finds a valid
 // animation to register and step.
 template <class T>
-T* empty_anim() {
-  void* mem = heap()->alloc(sizeof(T), 32);
+T* EmptyAnim() {
+  void* mem = Heap()->alloc(sizeof(T), 32);
   return mem ? new (mem) T() : nullptr;
 }
 
@@ -128,14 +129,14 @@ T* empty_anim() {
 // PC (2.2 s inside NtCreateFile loading the bow model, stall dump 2026-10-14),
 // so reads come from memory once it is loaded, from disk before.
 std::atomic<int> g_anim_state{0};  // 0 not started, 1 loading, 2 loaded
-// Fills g_anim_files (ww_anim_preload); joined by ww_res_unload.
+// Fills g_anim_files (WwAnimPreload); joined by WwResUnload.
 std::thread g_anim_thread;
 // full path -> contents
 std::unordered_map<std::string, std::vector<u8>> g_anim_files;
 
 // The background read: every file under root's preloaded folders into
 // g_anim_files. Files that cannot be read are skipped.
-void load_anim_files(std::string root) {
+void LoadAnimFiles(std::string root) {
   namespace fs = std::filesystem;
   const fs::path base = fs::u8path(root);
   size_t bytes = 0;
@@ -173,7 +174,7 @@ void load_anim_files(std::string root) {
 
 // One of his animation files: from memory once loaded, else from disk (timed:
 // dev trace).
-bool anim_file(const std::string& path, std::vector<u8>& out) {
+bool AnimFile(const std::string& path, std::vector<u8>& out) {
   if (g_anim_state.load() == 2) {
     const auto it = g_anim_files.find(path);
     if (it != g_anim_files.end()) {
@@ -203,7 +204,7 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
 }
 
 // Whether one of his files exists: in memory once loaded, else on disk.
-bool anim_file_exists(const std::string& path) {
+bool AnimFileExists(const std::string& path) {
   if (g_anim_state.load() == 2) {
     return g_anim_files.count(path) != 0;
   }
@@ -217,10 +218,10 @@ bool anim_file_exists(const std::string& path) {
 // Converted HD material color animation for a WW name and type ("brk"/"bpk"):
 // HD names them "<name>_<type>" when a model has several kinds, else "<name>".
 // Returns its path under the HD cache, or empty if neither file exists.
-std::string mat_anim_path(const std::string& name, const std::string& type) {
+std::string MatAnimPath(const std::string& name, const std::string& type) {
   for (const std::string& n : {name + "_" + type, name}) {
     const std::string rel = "mat_anims/" + n + "." + type;
-    if (anim_file_exists(HdCacheDir() + "/" + rel)) {
+    if (AnimFileExists(HdCacheDir() + "/" + rel)) {
       return rel;
     }
   }
@@ -232,59 +233,60 @@ std::string mat_anim_path(const std::string& name, const std::string& type) {
 // His "Link" and "Always" archive reads by tww index. "Always" gives his rope
 // texture or a white stand-in; a "Link" entry loads once from the converted
 // files (a null result, remembered, if it is not available).
-void* ww_res_get(const char* arc, int idx) {
+void* WwResGet(const char* arc, int idx) {
   // BTI_ROPE: the Grappling Hook's rope (converter v71)
   if (!std::strcmp(arc, "Always") && idx == 0x7E) {
     static void* s_rope = nullptr;
-    if (!s_rope && heap()) {
-      HeapScope scope(heap());
-      s_rope = load("bti/rope.bti");
+    if (!s_rope && Heap()) {
+      HeapScope scope(Heap());
+      s_rope = Load("bti/rope.bti");
     }
     if (s_rope) {
       return s_rope;
     }
   }
   if (!std::strcmp(arc, "Always")) {
-    return white_bti();
+    return WhiteBti();
   }
   auto it = g_link.find(idx);
   if (it != g_link.end()) {
     return it->second;
   }
-  const auto* e = find(ww::kWwRes_LINK, std::size(ww::kWwRes_LINK), idx);
+  const auto* e =
+      FindResourceEntry(ww::kWwRes_LINK, std::size(ww::kWwRes_LINK), idx);
   void* res = nullptr;
-  if (e && !heap()) {
+  if (e && !Heap()) {
     mods::log::error("WW Link resources: no heap");
   } else if (e) {
-    HeapScope scope(heap());
+    HeapScope scope(Heap());
     const std::string type = e->type, name = e->name;
     if (name == "cl" && g_hd_link.model_data()) {
       // already set up for TP's renderer (see HdLink::load)
       res = g_hd_link.model_data();
     } else if (type == "bdl" || type == "bmd") {
-      if (u8* data = load("models/" + name + ".bmd")) {
+      if (u8* data = Load("models/" + name + ".bmd")) {
         res = dRes_info_c::loaderBasicBmd('BMDR', data);
       }
     } else if (type == "bck") {
-      if (u8* data = load("link_anims/" + name + ".bck")) {
+      if (u8* data = Load("link_anims/" + name + ".bck")) {
         res = J3DAnmLoaderDataBase::load(data);
       }
     } else if (type == "bti") {
-      res = load("bti/" + name + ".bti");
+      res = Load("bti/" + name + ".bti");
     } else if ((type == "brk" || type == "bpk" || type == "btk" ||
                 type == "btp") &&
-               !mat_anim_path(name, type).empty()) {
-      if (u8* data = load(mat_anim_path(name, type))) {
+               !MatAnimPath(name, type).empty()) {
+      if (u8* data = Load(MatAnimPath(name, type))) {
         res = J3DAnmLoaderDataBase::load(data);
       }
     } else if (type == "brk") {
-      res = empty_anim<J3DAnmTevRegKey>();  // no converted animation
+      res = EmptyAnim<J3DAnmTevRegKey>();  // no converted animation
     } else if (type == "btk") {
-      res = empty_anim<J3DAnmTextureSRTKey>();
+      res = EmptyAnim<J3DAnmTextureSRTKey>();
     } else if (type == "btp") {
-      res = empty_anim<J3DAnmTexPattern>();
+      res = EmptyAnim<J3DAnmTexPattern>();
     } else if (type == "bpk") {
-      res = empty_anim<J3DAnmColorKey>();
+      res = EmptyAnim<J3DAnmColorKey>();
     }
     if (!res) {
       mods::log::warn("WW Link resource {} '{}' ({}) not available", idx, name,
@@ -298,16 +300,16 @@ void* ww_res_get(const char* arc, int idx) {
 }
 
 // A token that stands for WW's LkAnm archive (never read as an archive): his
-// JKRReadIdxResource calls with it go to ww_read_idx.
-JKRArchive* ww_anm_archive() {
+// JKRReadIdxResource calls with it go to WwReadIdx.
+JKRArchive* WwAnmArchive() {
   static char s_token;
   return reinterpret_cast<JKRArchive*>(&s_token);
 }
 
 // LkAnm reads by index into his animation buffers.
-u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
-  const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM),
-                       static_cast<int>(idx));
+u32 WwReadIdx(void* buf, u32 buf_size, u32 idx) {
+  const auto* e = FindResourceEntry(
+      ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), static_cast<int>(idx));
   // sword swing path (sword blur)
   const bool is_pos = e && std::strcmp(e->type, "pos") == 0;
   const bool is_mat =
@@ -315,7 +317,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
       (std::strcmp(e->type, "brk") == 0 || std::strcmp(e->type, "bpk") == 0 ||
        std::strcmp(e->type, "btk") == 0 || std::strcmp(e->type, "btp") == 0);
   const std::string mat_path =
-      is_mat ? mat_anim_path(e->name, e->type) : std::string();
+      is_mat ? MatAnimPath(e->name, e->type) : std::string();
   if (!e || (!is_pos && !(is_mat && !mat_path.empty()) &&
              std::strcmp(e->type, "bck") != 0)) {
     Dev("anim read idx {:#x}: {} not loaded", idx,
@@ -327,7 +329,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
       : is_mat ? HdCacheDir() + "/" + mat_path
                : HdCacheDir() + "/anims/" + e->name + ".bck";
   std::vector<u8> file;
-  if (!anim_file(path, file)) {
+  if (!AnimFile(path, file)) {
     mods::log::warn("WW Link animation '{}' missing", e->name);
     Dev("anim read idx {:#x} '{}': MISSING", idx, e->name);
     return 0;
@@ -352,7 +354,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
     };
     put32(0x1C, 0xFFFFFFFF);
     if (std::vector<u8> bas;
-        anim_file(HdCacheDir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
+        AnimFile(HdCacheDir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
       const u32 at = (got + 0x1F) & ~0x1Fu;
       const u32 n2 = static_cast<u32>(std::min<size_t>(bas.size(), 0x200));
       if (n2 >= 8 && at + n2 <= buf_size) {
@@ -388,11 +390,11 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
 
 // With his body: his animation files load into memory in the background (called
 // every frame; once).
-void ww_anim_preload() {
+void WwAnimPreload() {
   int expected = 0;
   if (g_anim_state.compare_exchange_strong(expected, 1)) {
     g_anim_thread = std::thread([root = HdCacheDir()] {
-      load_anim_files(root);
+      LoadAnimFiles(root);
       g_anim_state.store(2);
     });
   }
@@ -401,15 +403,15 @@ void ww_anim_preload() {
 // Textures his code reads from the game binary on GameCube (the hookshot
 // chain): HD keeps them in ProgramTexture.szs; the converter writes them to
 // bti/
-void* ww_res_bti(const char* name) {
+void* WwResBti(const char* name) {
   auto it = g_bti.find(name);
   if (it != g_bti.end()) {
     return it->second;
   }
   void* res = nullptr;
-  if (heap()) {
-    HeapScope scope(heap());
-    res = load(std::string("bti/") + name + ".bti");
+  if (Heap()) {
+    HeapScope scope(Heap());
+    res = Load(std::string("bti/") + name + ".bti");
   }
   if (!res) {
     mods::log::warn("WW Link texture '{}' not available", name);
@@ -421,17 +423,17 @@ void* ww_res_bti(const char* name) {
 // A converted file (path under the HD cache, e.g. "always/yj_in.bck") read into
 // his resource heap, and that heap (for J3D objects built on it): the Z-target
 // arrow (ww/ww_attention.cpp)
-u8* ww_res_load(const std::string& rel) {
-  if (!heap()) {
+u8* WwResLoad(const std::string& rel) {
+  if (!Heap()) {
     return nullptr;
   }
-  HeapScope scope(heap());
-  return load(rel);
+  HeapScope scope(Heap());
+  return Load(rel);
 }
-JKRHeap* ww_res_heap() { return heap(); }
+JKRHeap* WwResHeap() { return Heap(); }
 // dev: an LkAnm bck's index by its converted name (ZM_DEV_ANIM pose
 // comparisons); -1 = none
-int ww_res_lkanm_bck(const char* name) {
+int WwResLkanmBck(const char* name) {
   for (const auto& e : ww::kWwRes_LKANM) {
     if (!std::strcmp(e.type, "bck") && !std::strcmp(e.name, name)) {
       return e.idx;
@@ -440,7 +442,7 @@ int ww_res_lkanm_bck(const char* name) {
   return -1;
 }
 
-void ww_res_unload() {
+void WwResUnload() {
   if (g_anim_thread.joinable()) {
     g_anim_thread.join();
   }

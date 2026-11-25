@@ -968,7 +968,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
     if (hit && !s_was_hit[i] && !spawned) {
       spawned = true;
       // his combo is faster than TP Link's (sheets/enemy_hit_windows.json)
-      ww_enemy_hit_by_ww(o->GetAtHitAc());
+      WwEnemyHitByWw(o->GetAtHitAc());
       // the battle theme's answer to the hit (tww cc_at_check's hit sound ID)
       {
         int hit_id = 0;
@@ -984,7 +984,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
                    cut == ww::daPy_py_c::CUT_TYPE_BT_VERTICALJUMPCUT) {
           hit_id = 3;
         }
-        ww_battle_music_hit(hit_id);
+        WwBattleMusicHit(hit_id);
       }
       cXyz* pos = o->GetAtHitPosP();
       cXyz vec(*o->GetAtVecP());
@@ -1085,7 +1085,7 @@ void ww_lab_setup(daAlink_c* alink) {
         e->health = 30000;
       }
       if (kMode == '3' || kMode == '4') {
-        ww_dev_enemy_passive(g_lab_enemy);
+        WwDevEnemyPassive(g_lab_enemy);
       }
       const cXyz d = e->current.pos - s_pos;
       if (e->health != s_health || d.abs() > 15.0f) {
@@ -1117,7 +1117,7 @@ void ww_lab_setup(daAlink_c* alink) {
         e->health = 30000;
       }
       if (kModeX == '3' || kModeX == '4') {
-        ww_dev_enemy_passive(id);
+        WwDevEnemyPassive(id);
       }
     }
   }
@@ -1127,14 +1127,14 @@ void ww_lab_setup(daAlink_c* alink) {
   static const bool kDevHelmasaurOn =
       std::getenv("ZM_DEV_HELMASAUR") != nullptr;
   if (kDevHelmasaurOn) {
-    ww_dev_helmasaurs_passive();
+    WwDevHelmasaursPassive();
     static int s_helm_scan = 0;
     static fpc_ProcID s_helm = fpcM_ERROR_PROCESS_ID_e;
     if (++s_helm_scan % 30 == 0) {
-      s_helm = ww_dev_nearest_helmet(alink);
+      s_helm = WwDevNearestHelmet(alink);
     }
     if (s_helm != fpcM_ERROR_PROCESS_ID_e) {
-      ww_dev_helmet(s_helm, alink);
+      WwDevHelmet(s_helm, alink);
     }
   }
   {  // dev: the lab propeller's switch (gale puzzles)
@@ -1306,7 +1306,7 @@ void ww_lab_setup(daAlink_c* alink) {
   };
   // a WW item put on X / Y with ZM_DEV_WWITEMS_X / _Y keeps that button,
   // whichever of the two ran first (the WW one runs at meter frame 60
-  // (tp_ring.cpp lab_items_xy), this once Link is controllable, after the
+  // (tp_ring.cpp LabItemsXy), this once Link is controllable, after the
   // stage's opening event)
   auto ww_on_button = [&]() {
     return dev_item_button < 2 &&
@@ -1957,9 +1957,9 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
 // at g_body_failed; false when making it failed or cannot start this frame.
 bool ww_body_create(daAlink_c* alink) {
   // his sounds load in the background (first use stalled a frame)
-  ww_sound_preload();
+  WwSoundPreload();
   // and his animation files (a file open on the game thread can stall)
-  ww_anim_preload();
+  WwAnimPreload();
   // A new daAlink_c (scene or room change) gets a new body, as WW creates Link
   // per scene.
   if (g_owner != fopAcM_GetID(alink)) {
@@ -1993,7 +1993,7 @@ bool ww_body_create(daAlink_c* alink) {
   b->scale.set(1.0f, 1.0f, 1.0f);
   b->tevStr = alink->tevStr;
   g_body = b;
-  ww_bridge_set(alink, b);
+  WwBridgeSet(alink, b);
   mods::log::info("WW Link body: {} bytes, initializing", size);
   const auto t0 = std::chrono::steady_clock::now();
   b->playerInit();
@@ -2029,7 +2029,7 @@ bool ww_body_execute(daAlink_c* alink) {
   if (!g_body) {
     return false;
   }
-  ww_bridge_set(alink, g_body);
+  WwBridgeSet(alink, g_body);
   // What fopAc_Execute does for every TP actor before its execute: the
   // collision correction and the wall/line checks trace from old to current, so
   // a stale old position lets him through walls.
@@ -2198,7 +2198,7 @@ bool ww_body_execute(daAlink_c* alink) {
   }
   g_body->old = g_body->current;
   // once: WW's particle control, with common.jpc from the HD dump
-  ww_particles_init();
+  WwParticlesInit();
   // last frame's hits (TP's collision runs after the actors)
   ww_hit_marks(g_body);
   if (g_body->mCyl.ChkTgHit()) {
@@ -2350,7 +2350,7 @@ bool ww_body_execute(daAlink_c* alink) {
     static int s_left = 0;
     if (!s_list.empty() && --s_left <= 0) {
       const std::string& name = s_list[s_i++ % s_list.size()];
-      const int idx = ::zm::ww_res_lkanm_bck(name.c_str());
+      const int idx = ::zm::WwResLkanmBck(name.c_str());
       if (idx >= 0) {
         g_body->setActAnimeUpper(u16(idx), ww::daPy_lk_c::UPPER_MOVE2_e, 1.0f,
                                  0.0f, -1, 3.0f);
@@ -2446,13 +2446,13 @@ bool ww_body_execute(daAlink_c* alink) {
           0xFF, &g_body->mSmokeEcallBack, -1, nullptr, nullptr, nullptr);
     }
   }
-  ww_particles_calc();
-  ww_enemy_hit_windows_frame();
+  WwParticlesCalc();
+  WwEnemyHitWindowsFrame();
   if (g_lab_enemy != fpcM_ERROR_PROCESS_ID_e) {
     // dev: during swings, the sword colliders vs the lab enemy's action and
     // hurtboxes (missed hits)
     bool tg = false;
-    const int act = ww_dev_enemy_state(g_lab_enemy, &tg);
+    const int act = WwDevEnemyState(g_lab_enemy, &tg);
     const int at = (g_body->mAtCps[0].ChkAtSet() ? 1 : 0) |
                    (g_body->mAtCps[1].ChkAtSet() ? 2 : 0) |
                    (g_body->mAtCps[2].ChkAtSet() ? 4 : 0) |
@@ -2725,7 +2725,7 @@ bool ww_body_execute(daAlink_c* alink) {
   alink->field_0x310a = g_body->mBodyAngle.x;
   alink->field_0x310c = g_body->shape_angle.y;
   // (his telescope view: TP's Hawkeye pitch, tp_telescope.cpp)
-  telescope_cam_x(&alink->field_0x310a);
+  TelescopeCamX(&alink->field_0x310a);
   // (critic r2) whatever ended his telescope view (B / A / X, a hit, an
   // event...): he holds nothing after it (no "Put away")
   {
@@ -2742,7 +2742,7 @@ bool ww_body_execute(daAlink_c* alink) {
   ww::zm_board_handoff(alink);  // his hop onto TP's ice leaf (ww_board.inc)
   ww::zm_horse_handoff(alink);  // TP's mount start kept (ww_horse.inc)
   const char* why = nullptr;
-  if (ww_take_handoff_request(&why)) {
+  if (WwTakeHandoffRequest(&why)) {
     mods::log::info("WW Link hands over to TP: {}", why ? why : "");
     ::zm::Dev(
         "WW Link hands over to TP: {} (proc {} ground code {} water y {:.0f} pos y {:.0f})",
@@ -3007,7 +3007,7 @@ void ww_draw_arrow_aura(J3DModel* model, int type) {
 // his eyes). (also through his telescope view: TP's Hawkeye cuts him out from
 // its first frame until its camera has left his head)
 bool ww_body_hidden() {
-  return g_body && (g_body->checkPlayerNoDraw() || telescope_hides_link());
+  return g_body && (g_body->checkPlayerNoDraw() || TelescopeHidesLink());
 }
 // his Skull Hammer smash is winding up (lab: ww/tp_hammer.cpp)
 bool ww_body_hammer_ready() {
@@ -3106,7 +3106,7 @@ void ww_body_draw_effects() {
   if (b->mSwBlur.field_0x014 > 0) {
     ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
   }
-  ww_particles_queue(b->current.pos);
+  WwParticlesQueue(b->current.pos);
 }
 
 // TP's actors ask TP Link about his Clawshot (d_a_alink_hook.inc):
@@ -3249,11 +3249,11 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     // below) turns its triangles' winding round, so its materials cull the
     // front faces instead (user: mirrored)
     static J3DModelData* s_data = [] {
-      u8* bmd = ::zm::ww_res_load("models/hookshot.bmd");
+      u8* bmd = ::zm::WwResLoad("models/hookshot.bmd");
       if (!bmd) {
         return (J3DModelData*)nullptr;
       }
-      JKRHeap* old = mDoExt_setCurrentHeap(::zm::ww_res_heap());
+      JKRHeap* old = mDoExt_setCurrentHeap(::zm::WwResHeap());
       J3DModelData* d = (J3DModelData*)dRes_info_c::loaderBasicBmd('BMDR', bmd);
       mDoExt_setCurrentHeap(old);
       if (d) {
@@ -3429,7 +3429,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     add(b->mpKatsuraModel);
   }
   // the Hero's Charm worn (ww/tp_charm.cpp)
-  const bool masked = heros_charm_mask_shown() && b->mpYamuModel != nullptr;
+  const bool masked = HerosCharmMaskShown() && b->mpYamuModel != nullptr;
   zm_charm_face(b, masked);
   // (WW: his eyes and brows show through its open eye rings)
   if (masked) {
@@ -3623,7 +3623,7 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
 void ww_body_destroy() {
   ww::zm_actors_destroy();  // his item actors go with him
   if (g_body) {
-    ww_particles_clear();  // his emitters hold callbacks inside the body
+    WwParticlesClear();  // his emitters hold callbacks inside the body
     if (g_body->heap) {
       mDoExt_destroySolidHeap(g_body->heap);
     }
@@ -3641,7 +3641,7 @@ void ww_body_destroy() {
   ww::zm_dead_reset();
   ww::zm_goroncatch_reset();
   g_owner = fpcM_ERROR_PROCESS_ID_e;
-  ww_bridge_set(nullptr, nullptr);
+  WwBridgeSet(nullptr, nullptr);
 }
 
 }  // namespace zm

@@ -29,13 +29,13 @@ namespace zm {
 // ww_body.inc: his first-person bow view's eye and direction
 extern cXyz g_fp_eye, g_fp_dir;
 
-fopAc_ac_c* tp_arrow_create(const cXyz* pos, int room_no) {
+fopAc_ac_c* TpArrowCreate(const cXyz* pos, int room_no) {
   // normal arrow
   return fopAcM_fastCreate(fpcNm_ARROW_e, 0, pos, room_no, nullptr, nullptr, -1,
                            nullptr, nullptr);
 }
 
-void tp_arrow_delete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
+void TpArrowDelete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
 
 namespace {
 // TP's arrow let go on Epona in his first-person bow view (WW's on-foot bow
@@ -56,7 +56,7 @@ HsShot s_hs_shots[8];
 int s_hs_shot_next = 0;  // the slot the next one takes
 // After TP's arrow execute: a new arrow from that view recorded (and aimed),
 // a recorded one that stopped flying traced.
-void horse_fp_arrow(daArrow_c* a) {
+void HorseFpArrow(daArrow_c* a) {
   // (TP: 1 shot, 2 shot from its aim view)
   const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
   if (flying && ww::zm_horse_fp_shot()) {
@@ -136,13 +136,13 @@ void horse_fp_arrow(daArrow_c* a) {
 
 // Replaces daArrow_execute: an arrow process that is one of his runs WW's
 // arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes
-// (horse_fp_arrow, zm_horse_arrow_after).
-void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
+// (HorseFpArrow, zm_horse_arrow_after).
+void OnArrowExecute(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
   if (!ww::zm_shell_execute(a)) {
     result = ArrowExecute::g_orig(a);
-    horse_fp_arrow(a);
+    HorseFpArrow(a);
     ww::zm_horse_arrow_after(a);
   }
   if (retval) {
@@ -156,17 +156,17 @@ void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
 // (take-out), RFLG0_UNK_80 aims again; so on Epona (TP's code runs his bow
 // there) his bow <-> Bomb Arrows switch. TP reads the ring's bow + WW magic
 // arrow as its plain bow (zm_ww_ring.hpp), so fire <-> ice or plain <-> fire
-// were "the same item" to TP (NONE). With the ring's numbers (ww_ring_select)
+// were "the same item" to TP (NONE). With the ring's numbers (WwRingSelect)
 // they are other items: TP's own check is asked again as for another item (its
 // bow in hand set aside for the call), so all its other conditions still apply.
-void on_new_item_change(ModContext*, void* args, void* retval, void*) {
+void OnNewItemChange(ModContext*, void* args, void* retval, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   const u8 btn = mods::arg<u8>(args, 1);
   int r = AlinkNewItemChange::g_orig(a, btn);
   if (r == 0 && btn < 2 && a->mSelectItemId < 2 && btn != a->mSelectItemId &&
       a->mEquipItem == dItemNo_BOW_e &&
       dComIfGp_getSelectItem(btn) == dItemNo_BOW_e &&
-      ww_ring_select(btn) != ww_ring_select(a->mSelectItemId)) {
+      WwRingSelect(btn) != WwRingSelect(a->mSelectItemId)) {
     const u16 keep = a->mEquipItem;
     a->mEquipItem = dItemNo_NONE_e;
     r = AlinkNewItemChange::g_orig(a, btn);
@@ -175,8 +175,8 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
     if (a->mItemTrigger & (1 << btn)) {
       ::zm::Dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}",
                 btn == 0 ? "X" : "Y",
-                static_cast<int>(ww_ring_select(a->mSelectItemId)),
-                static_cast<int>(ww_ring_select(btn)), r);
+                static_cast<int>(WwRingSelect(a->mSelectItemId)),
+                static_cast<int>(WwRingSelect(btn)), r);
     }
   }
   if (retval) {
@@ -187,7 +187,7 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
 // Replaces daArrow_draw: his arrows are drawn by WW's arrow. Any other runs
 // TP's draw; on Epona, where his WW arrow model is drawn for it
 // (zm_horse_shot_hide), TP's model is scaled to 0 for it, then put back.
-void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
+void OnArrowDraw(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
   if (!ww::zm_shell_draw(a)) {
@@ -204,14 +204,14 @@ void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-ModResult install_arrow_hooks(ModError* error) {
-  if (mods::hook::replace<ArrowExecute>(on_arrow_execute) != MOD_OK) {
+ModResult InstallArrowHooks(ModError* error) {
+  if (mods::hook::replace<ArrowExecute>(OnArrowExecute) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook daArrow_execute");
   }
-  if (mods::hook::replace<ArrowDraw>(on_arrow_draw) != MOD_OK) {
+  if (mods::hook::replace<ArrowDraw>(OnArrowDraw) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook daArrow_draw");
   }
-  if (mods::hook::replace<AlinkNewItemChange>(on_new_item_change) != MOD_OK) {
+  if (mods::hook::replace<AlinkNewItemChange>(OnNewItemChange) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::checkNewItemChange");
   }

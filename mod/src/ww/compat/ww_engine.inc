@@ -93,9 +93,9 @@ inline WwBgs* dComIfG_Bgsp() {
 // ---- particles: Wind Waker's own particle control (d_particle.h, JPA1; one
 // instance in particle_tu.cpp, null until common.jpc is loaded). Wrappers as in
 // tww's d_com_inf_game.h. ----
-dPa_control_c* ww_particle_control();
+dPa_control_c* WwParticleControl();
 // dev: first spawn of each ID
-JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter);
+JPABaseEmitter* WwParticleTrace(u16 particle_id, JPABaseEmitter* emitter);
 
 }  // namespace ww
 namespace zm {
@@ -481,40 +481,38 @@ inline GXColor& zm_actor_k0() {
   p_prm_color, p_env_color, p_scale_2d
 // clang-format on
 // WW's particle calls on WW's own particle control: null while it is not
-// loaded; every emitter goes through ww_particle_trace.
+// loaded; every emitter goes through WwParticleTrace.
 inline JPABaseEmitter* dComIfGp_particle_set(ZM_PA_PARAMS) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particle_id,
-                           pc ? pc->setNormal(ZM_PA_ARGS) : nullptr);
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(particle_id, pc ? pc->setNormal(ZM_PA_ARGS) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setP1(ZM_PA_PARAMS) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particle_id,
-                           pc ? pc->setNormalP1(ZM_PA_ARGS) : nullptr);
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(particle_id,
+                         pc ? pc->setNormalP1(ZM_PA_ARGS) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setToon(ZM_PA_PARAMS) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particle_id, pc ? pc->setToon(ZM_PA_ARGS) : nullptr);
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(particle_id, pc ? pc->setToon(ZM_PA_ARGS) : nullptr);
 }
 // tww dComIfGp_particle_setBombSmoke: the bomb's smoke clouds, WW's bomb-smoke
 // callback (d_particle.cpp)
 inline JPABaseEmitter* dComIfGp_particle_setBombSmoke(
     u16 particle_id, const cXyz* pos, const csXyz* angle = nullptr,
     const cXyz* scale = nullptr, u8 alpha = 0xFF) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(
       particle_id,
       pc ? pc->setBombSmoke(particle_id, pos, angle, scale, alpha) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setToonP1(ZM_PA_PARAMS) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particle_id,
-                           pc ? pc->setToonP1(ZM_PA_ARGS) : nullptr);
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(particle_id, pc ? pc->setToonP1(ZM_PA_ARGS) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setProjection(ZM_PA_PARAMS) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particle_id,
-                           pc ? pc->setProjection(ZM_PA_ARGS) : nullptr);
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(particle_id,
+                         pc ? pc->setProjection(ZM_PA_ARGS) : nullptr);
 }
 // no ship in TP
 inline JPABaseEmitter* dComIfGp_particle_setShipTail(ZM_PA_PARAMS) {
@@ -525,8 +523,8 @@ inline JPABaseEmitter* dComIfGp_particle_setShipTail(ZM_PA_PARAMS) {
 inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(
     u16 particle_id, const cXyz* pos, const csXyz* angle = nullptr,
     const cXyz* scale = nullptr, u8 alpha = 0xFF) {
-  dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(
+  dPa_control_c* pc = WwParticleControl();
+  return WwParticleTrace(
       particle_id,
       pc ? pc->setSingleRipple(particle_id, pos, angle, scale, alpha)
          : nullptr);
@@ -534,7 +532,7 @@ inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(
 inline void dComIfGp_particle_setStripes(u16 particle_id, const cXyz* pos,
                                          const csXyz* angle, const cXyz* scale,
                                          u8 a, u16 b) {
-  if (dPa_control_c* pc = ww_particle_control()) {
+  if (dPa_control_c* pc = WwParticleControl()) {
     pc->setNormalStripes(particle_id, pos, angle, scale, a, b);
   }
 }
@@ -542,7 +540,7 @@ inline void dComIfGp_particle_setStripes(u16 particle_id, const cXyz* pos,
 inline void dComIfGp_particle_setSimple(u16 particle_id, cXyz* pos,
                                         u8 alpha = 0xFF) {
   static const GXColor kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
-  if (dPa_control_c* pc = ww_particle_control()) {
+  if (dPa_control_c* pc = WwParticleControl()) {
     pc->setSimple(particle_id, pos, alpha, kWhite, kWhite, 0);
   }
 }
@@ -552,13 +550,13 @@ inline void dComIfGp_particle_setSimple(u16 particle_id, cXyz* pos,
 inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(
     int code, const cXyz* pos, const csXyz* angle, f32 s1, f32 s2, f32 s3,
     dKy_tevstr_c* tev_str, int* id, int flag) {
-  dPa_control_c* pc = ww_particle_control();
+  dPa_control_c* pc = WwParticleControl();
   JPABaseEmitter* e =
       pc ? pc->setSimpleLand(code, pos, angle, s1, s2, s3, tev_str, id, flag)
          : nullptr;
   ::zm::Dev("WW ground puff: attribute {} -> particle {:#x}{}", code, *id,
             e ? "" : " (none)");
-  return e ? ww_particle_trace(u16(*id), e) : nullptr;
+  return e ? WwParticleTrace(u16(*id), e) : nullptr;
 }
 inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) {
   dPa_control_c::forceDeleteEmitter(emitter);
@@ -568,7 +566,7 @@ inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) {
 // landing and grass/water steps (footstep dust on plain ground stays TP's,
 // foot_dust in ww_body.inc; WW's setFootEffect makes none there).
 inline s32 dComIfGp_particle_checkAtrCodeEffect(int code) {
-  dPa_control_c* pc = ww_particle_control();
+  dPa_control_c* pc = WwParticleControl();
   return pc ? pc->checkAtrCodeEffect(code) : -1;
 }
 // WW's rain check for his wet drips (d_a_player_particle.inc): never.
@@ -577,11 +575,9 @@ inline BOOL dKyr_player_overhead_bg_chk() { return FALSE; }
 // ---- audio -> ww/sound.cpp (Wind Waker's own sounds, played natively) ----
 inline void mDoAud_seStart(u32 se, Vec* pos = nullptr, u32 param = 0,
                            s8 reverb = 0) {
-  ::zm::ww_sound(se, pos, param, reverb);
+  ::zm::WwSound(se, pos, param, reverb);
 }
-inline void mDoAud_seDeleteObject(const cXyz* pos) {
-  ::zm::ww_se_stop_pos(pos);
-}
+inline void mDoAud_seDeleteObject(const cXyz* pos) { ::zm::WwSeStopPos(pos); }
 // WW's music: TP's plays on.
 template <class... A>
 inline void mDoAud_subBgmStart(A&&...) {}
@@ -590,28 +586,24 @@ inline void mDoAud_subBgmStop(A&&...) {}
 template <class... A>
 inline void mDoAud_bgmStart(A&&...) {}
 inline void mDoAud_setLinkShieldType(s32 type, s32 state) {
-  ::zm::ww_audio_link_shield(type, state);
+  ::zm::WwAudioLinkShield(type, state);
 }
 inline void mDoAud_setLinkSwordType(s32 type, s32 state) {
-  ::zm::ww_audio_link_sword(type, state);
+  ::zm::WwAudioLinkSword(type, state);
 }
-inline void mDoAud_setLinkBootsType(s32 type) {
-  ::zm::ww_audio_link_boots(type);
-}
+inline void mDoAud_setLinkBootsType(s32 type) { ::zm::WwAudioLinkBoots(type); }
 // WW's boat: none in TP.
 template <class... A>
 inline void mDoAud_setLinkOnBoard(A&&...) {}
 // ww/battle_music.cpp
-inline void mDoAud_bgmSetSwordUsing(s32 on) {
-  ::zm::ww_bgm_sword_using(on != 0);
-}
+inline void mDoAud_bgmSetSwordUsing(s32 on) { ::zm::WwBgmSwordUsing(on != 0); }
 // The baton's music mute: no baton in TP.
 template <class... A>
 inline void mDoAud_taktModeMute(A&&...) {}
 template <class... A>
 inline void mDoAud_taktModeMuteOff(A&&...) {}
-inline void mDoAud_bgmNowKaitengiri() { ::zm::ww_bgm_spin(); }
-// No WW main music plays here; the vowel is unused (ww_voice).
+inline void mDoAud_bgmNowKaitengiri() { ::zm::WwBgmSpin(); }
+// No WW main music plays here; the vowel is unused (WwVoice).
 inline BOOL mDoAud_checkPlayingMainBgmFlag() { return FALSE; }
 inline int mDoAud_getLinkVoiceVowel(s32) { return 0; }
 // Wind Waker baton (tact): not in Twilight Princess.
@@ -771,12 +763,12 @@ inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) {
 
 // ---- WW story flags: a WW-only store (they mean nothing in TP's save) ----
 #include "ww/compat/ww_event_flags.inc"
-inline BOOL dComIfGs_isEventBit(u16 f) { return ::zm::ww_event_bit(f); }
-inline void dComIfGs_onEventBit(u16 f) { ::zm::ww_set_event_bit(f, true); }
-inline void dComIfGs_offEventBit(u16 f) { ::zm::ww_set_event_bit(f, false); }
+inline BOOL dComIfGs_isEventBit(u16 f) { return ::zm::WwEventBit(f); }
+inline void dComIfGs_onEventBit(u16 f) { ::zm::WwSetEventBit(f, true); }
+inline void dComIfGs_offEventBit(u16 f) { ::zm::WwSetEventBit(f, false); }
 // WW's temporary bits: the same store, keyed with bit 15 flipped.
 inline BOOL dComIfGs_isTmpBit(u16 f) {
-  return ::zm::ww_event_bit(u16(f ^ 0x8000));
+  return ::zm::WwEventBit(u16(f ^ 0x8000));
 }
 
 // ---- the WW body vs TP's player: engine calls that register Link go through
@@ -798,40 +790,40 @@ bool ww_near_eye(const cXyz& p, f32 dist);
 extern bool g_face_lift_off;
 // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is
 // open
-u8 telescope_scope_status();
+u8 TelescopeScopeStatus();
 // ww/tp_telescope.cpp: TP's Hawkeye stick look for his telescope view
-bool telescope_look(s16* shape_y, s16* body_x);
+bool TelescopeLook(s16* shape_y, s16* body_x);
 // ww/tp_telescope.cpp: TP's camera pitch while his telescope view runs
-void telescope_cam_x(s16* cam_x);
+void TelescopeCamX(s16* cam_x);
 // ww/tp_telescope.cpp: he is hidden for his telescope view (TP Hawkeye's cut)
-bool telescope_hides_link();
+bool TelescopeHidesLink();
 // His boomerang is TP's Gale Boomerang process running WW's boomerang
 // (ww/tp_boomerang.cpp)
-fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int room_no);
+fopAc_ac_c* TpBoomerangCreate(const cXyz* pos, int room_no);
 // After his boomerang ran: makes TP's Gale Boomerang follow it. Returns true
 // when TP asked it to go.
-bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning);
+bool TpBoomerangSync(fopAc_ac_c* shell, u32 mode, bool returning);
 // Deletes TP's process when his boomerang is gone.
-void tp_boomerang_delete(fopAc_ac_c* shell);
+void TpBoomerangDelete(fopAc_ac_c* shell);
 // TP's gale while it flies (after the shell follows)
-void tp_boomerang_gale(fopAc_ac_c* shell);
-void tp_boomerang_gale_draw(fopAc_ac_c* shell);  // TP's whirlwind model
+void TpBoomerangGale(fopAc_ac_c* shell);
+void TpBoomerangGaleDraw(fopAc_ac_c* shell);  // TP's whirlwind model
 // something rides the gale (TP WIND_CATCH)
-bool tp_boomerang_carrying(fopAc_ac_c* shell);
+bool TpBoomerangCarrying(fopAc_ac_c* shell);
 // TP's bomb explosion there, WW's look (ww/tp_bomb.cpp)
-void tp_bomb_explode_ww(const cXyz& pos);
+void TpBombExplodeWw(const cXyz& pos);
 // Clears what rides the gale (TP's WIND_CATCH) for a new throw.
-void tp_boomerang_carry_reset(fopAc_ac_c* shell);
+void TpBoomerangCarryReset(fopAc_ac_c* shell);
 // His arrows are TP's arrow processes running WW's arrows (ww/tp_arrow.cpp)
-fopAc_ac_c* tp_arrow_create(const cXyz* pos, int room_no);
+fopAc_ac_c* TpArrowCreate(const cXyz* pos, int room_no);
 // Deletes TP's arrow process when his arrow is gone.
-void tp_arrow_delete(fopAc_ac_c* shell);
+void TpArrowDelete(fopAc_ac_c* shell);
 }  // namespace zm
 namespace ww {
 // To WW's code the player is the WW body (its "am I the player" checks gate the
 // stick and buttons).
-inline fopAc_ac_c* dComIfGp_getPlayer(int idx) { return ::zm::ww_player(idx); }
-inline fopAc_ac_c* dComIfGp_getLinkPlayer() { return ::zm::ww_player(0); }
+inline fopAc_ac_c* dComIfGp_getPlayer(int idx) { return ::zm::WwPlayer(idx); }
+inline fopAc_ac_c* dComIfGp_getLinkPlayer() { return ::zm::WwPlayer(0); }
 
 // events (TP signatures add priority/flag; WW uses the defaults)
 inline s32 fopAcM_orderTalkEvent(fopAc_ac_c* a, fopAc_ac_c* b) {
@@ -869,7 +861,7 @@ inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
 
 // scene changes WW Link would request (falling into the sea, warps): TP's own
 // code handles voiding out and exits for Link, so these hand Link back to TP
-// instead (::zm::ww_request_handoff).
+// instead (::zm::WwRequestHandoff).
 }  // namespace ww
 namespace zm {
 extern f32 g_zm_fanfare_gap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
@@ -877,15 +869,15 @@ extern f32 g_zm_fanfare_gap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
 namespace ww {
 template <class... A>
 inline void dComIfGp_setNextStage(A&&...) {
-  ::zm::ww_request_handoff("scene change");
+  ::zm::WwRequestHandoff("scene change");
 }
 template <class... A>
 inline void dStage_changeScene(A&&...) {
-  ::zm::ww_request_handoff("scene change");
+  ::zm::WwRequestHandoff("scene change");
 }
 template <class... A>
 inline BOOL dStage_changeSceneExitId(A&&...) {
-  ::zm::ww_request_handoff("exit");
+  ::zm::WwRequestHandoff("exit");
   return FALSE;
 }
 // ww_sw_monkey.inc: TP's own restart (TP Link's startRestartRoom); false: it
@@ -894,7 +886,7 @@ bool zm_tp_void_out();
 template <class... A>
 inline void dStage_restartRoom(A&&...) {
   if (zm_tp_void_out()) {
-    ::zm::ww_request_handoff("void out");
+    ::zm::WwRequestHandoff("void out");
   }
 }
 // WW-only stage checks: never true here.
@@ -931,11 +923,11 @@ inline BOOL dComIfGs_checkGetItemNum(u8) { return FALSE; }
 // (WW's collection (4, 1) = the Hero's Charm worn: ww/tp_charm.cpp; the rest of
 // WW's collection isn't in TP)
 inline BOOL dComIfGs_isCollect(int i, u8 b) {
-  return i == 4 && b == 1 && ::zm::heros_charm_worn();
+  return i == 4 && b == 1 && ::zm::HerosCharmWorn();
 }
 // (port rule: checkNewItemChange)
 inline int zm_charm_button(daPy_lk_c*, u8 btn) {
-  return ::zm::heros_charm_button(btn);
+  return ::zm::HerosCharmButton(btn);
 }
 // WW-only states (reserve item, the baton's metronome, the scope type): none.
 template <class... A>
@@ -944,14 +936,12 @@ inline void dComIfGp_setMetronomeOff() {}
 inline void dComIfGp_setMetronomeOn() {}
 inline u8 dComIfGp_getScopeType() { return 0; }
 // WW's scope screen: ww/tp_telescope.cpp
-inline u8 dComIfGp_getScopeMesgStatus() {
-  return ::zm::telescope_scope_status();
-}
+inline u8 dComIfGp_getScopeMesgStatus() { return ::zm::TelescopeScopeStatus(); }
 // (port rule, procScope) TP's Hawkeye turns the view with the main stick: his
 // angles by TP's rule (TP's camera follows them)
 template <class P>
 inline BOOL zm_telescope_look(P* p) {
-  return ::zm::telescope_look(&p->shape_angle.y, &p->mBodyAngle.x);
+  return ::zm::TelescopeLook(&p->shape_angle.y, &p->mBodyAngle.x);
 }
 // Which buttons WW's player may use, set by WW's HUD from its icons
 // (d_meter.cpp: 1 A, 2 B sword, 4/8/0x20 X/Y/Z items). TP's HUD keeps no such
@@ -1045,9 +1035,9 @@ inline fpc_ProcID fopKyM_createWpillar(A&&...) {
   return fpcM_ERROR_PROCESS_ID_e;
 }
 inline void* dComIfGp_getLkDemoAnmArchive() { return nullptr; }
-inline void mDoAud_seStop(u32 se, u32 = 0) { ::zm::ww_se_stop_id(se); }
+inline void mDoAud_seStop(u32 se, u32 = 0) { ::zm::WwSeStopId(se); }
 inline void mDoAud_linkVoiceStart(u32 voice, Vec* pos, u8, s8 reverb) {
-  ::zm::ww_voice(voice, pos, reverb);
+  ::zm::WwVoice(voice, pos, reverb);
 }
 
 // draw lists (WW names)
@@ -1166,7 +1156,7 @@ inline u8 dComIfGp_getSelectItem(int btn) {
   if (btn != 0 && btn != 1) {
     return 0xFF;  // dItemNo_NONE
   }
-  const u8 tp_item = ::zm::ww_ring_select(btn);
+  const u8 tp_item = ::zm::WwRingSelect(btn);
   const u8 ww = zm_ww_item_of_tp(tp_item);
   if (ww == 0xFF && tp_item >= ::zm::kTpBowFire &&
       tp_item <= ::zm::kTpBowLight) {
@@ -1204,7 +1194,7 @@ inline int zm_tp_sword_atp(int ww_atp, int spl) {
 // otherwise be unguardable to him.
 template <class Spl>
 inline Spl zm_tp_at_spl(Spl tp_spl) {
-  return Spl(::zm::ww_at_spl_from_tp(int(tp_spl)));
+  return Spl(::zm::WwAtSplFromTp(int(tp_spl)));
 }
 // WW slots: 0 sword, 1 shield, 2 bracelet/other
 inline u8 dComIfGs_getSelectEquip(int i_no) {
@@ -1229,17 +1219,17 @@ inline fpc_ProcID fopAcM_create(A&&...) {
 // conversion (resources.cpp) ----
 inline void* dComIfG_getObjectRes(const char* arc, int idx) {
   if (!std::strcmp(arc, "Link") || !std::strcmp(arc, "Always")) {
-    return ::zm::ww_res_get(arc, idx);
+    return ::zm::WwResGet(arc, idx);
   }
   return ::dComIfG_getObjectRes(arc, idx);
 }
-inline JKRArchive* dComIfGp_getAnmArchive() { return ::zm::ww_anm_archive(); }
+inline JKRArchive* dComIfGp_getAnmArchive() { return ::zm::WwAnmArchive(); }
 // (renamed by macro: TP's same-signature functions would be found by argument
 // lookup too)
 inline u32 ww_JKRReadIdxResource(void* buf, u32 size, u32 idx,
                                  JKRArchive* arc) {
-  if (arc == ::zm::ww_anm_archive()) {
-    return ::zm::ww_read_idx(buf, size, idx);
+  if (arc == ::zm::WwAnmArchive()) {
+    return ::zm::WwReadIdx(buf, size, idx);
   }
   return ::JKRReadIdxResource(buf, size, idx, arc);
 }
@@ -1251,7 +1241,7 @@ inline void ww_dKy_plight_cut(LIGHT_INFLUENCE*) {}
 #define dKy_plight_set ww_dKy_plight_set
 #define dKy_plight_cut ww_dKy_plight_cut
 
-// Animations read by index into raw buffers (ww_read_idx): material animations
+// Animations read by index into raw buffers (WwReadIdx): material animations
 // aren't converted yet, so a buffer the read didn't fill gets an empty
 // animation (updates no material).
 template <class T>
@@ -1269,25 +1259,25 @@ inline T* ww_anm_load_or_empty(const void* buffer) {
 #include "ww/zm_parry.hpp"
 namespace ww {
 inline u8 ww_enemy_bt_AttackType(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).type;
+  return ::zm::TpParryWindow(e).type;
 }
 inline f32 ww_enemy_bt_StartFrame(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).start;
+  return ::zm::TpParryWindow(e).start;
 }
 inline f32 ww_enemy_bt_NowFrame(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).now;
+  return ::zm::TpParryWindow(e).now;
 }
 inline f32 ww_enemy_bt_EndFrame(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).end;
+  return ::zm::TpParryWindow(e).end;
 }
 inline f32 ww_enemy_bt_MaxDis(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).max_dis;
+  return ::zm::TpParryWindow(e).max_dis;
 }
 inline f32 ww_enemy_bt_Height(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).height;
+  return ::zm::TpParryWindow(e).height;
 }
 inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).body_r;
+  return ::zm::TpParryWindow(e).body_r;
 }
 class daPy_lk_c;
 // ww_parry.inc: WW showed the chance (port rule)

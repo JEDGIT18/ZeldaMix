@@ -31,18 +31,18 @@ struct ParryWindow {
   const char* what = "";  // dev: enemy + attack
 };
 // The window the locked-on TP enemy offers this frame (type 0 when none).
-const ParryWindow& tp_parry_window(const fopAc_ac_c* enemy);
+const ParryWindow& TpParryWindow(const fopAc_ac_c* enemy);
 // An enemy's attack hit him: that attack of that enemy offers no more chance
 // (until its window closes)
-void tp_parry_spend(const fopAc_ac_c* enemy);
+void TpParrySpend(const fopAc_ac_c* enemy);
 // in a parry move: none of the parried enemy's attack colliders knows of a hit
 // (Aeralfos' sword = three spheres; b_gg.cpp:3861 throws Link for any of them),
 // and King Bulblin's axe blocks nothing
-void tp_parry_clear_hits(const fopAc_ac_c* enemy);
+void TpParryClearHits(const fopAc_ac_c* enemy);
 // Lab (ww_lab_setup): ZM_DEV_PARRYFOE spawn, ZM_DEV_PARRYLABELS dump.
-void tp_parry_lab(const fopAc_ac_c* link);
+void TpParryLab(const fopAc_ac_c* link);
 // lab trace: the enemy's own attack / guard state
-const char* tp_parry_state(const fopAc_ac_c* enemy);
+const char* TpParryState(const fopAc_ac_c* enemy);
 // WW's parry move start aims (port rules in d_a_player_battle.inc): the enemy
 // where it is now; "behind it" = on its far side from Link (a spinning enemy's
 // facing means nothing). ww_parry.inc then re-aims the move every frame at
@@ -50,17 +50,17 @@ const char* tp_parry_state(const fopAc_ac_c* enemy);
 cXyz tp_parry_enemy_pos(const fopAc_ac_c* enemy);
 // Ganondorf's sword duel (B_GND on foot, stage D_MN09B): WW's own rules for the
 // Ganondorf fight (ww_parry.inc zm_parry_ganon)
-bool tp_parry_gnd_duel(const fopAc_ac_c* enemy);
+bool TpParryGndDuel(const fopAc_ac_c* enemy);
 // Where its body is when that isn't over its feet (Ganondorf's attacks: his
 // animation carries him up to 2.5 m from his position); false: the middle of
 // its feet and eyes (ww_parry.inc zm_parry_body)
-bool tp_parry_body(const fopAc_ac_c* enemy, cXyz* out);
+bool TpParryBody(const fopAc_ac_c* enemy, cXyz* out);
 s16 tp_parry_enemy_face(const fopAc_ac_c* enemy);  // enemy -> Link
 // Link -> enemy
 s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* enemy);
 
 // Installs the hooks that put "Parry" on TP's A button.
-ModResult install_parry_hooks(ModError* error);
+ModResult InstallParryHooks(ModError* error);
 
 }  // namespace zm
 

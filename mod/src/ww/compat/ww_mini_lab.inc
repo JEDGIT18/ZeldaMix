@@ -73,7 +73,7 @@ Cmd g_cmd;
         // (Phantom Zant himself, not his portals, points and shots)
         if (f->prof == ::fpcNm_E_PZ_e) {
           CharmBoss info;
-          if (!charm_boss_info(a, &info)) {
+          if (!CharmBossInfo(a, &info)) {
             return nullptr;
           }
         }
@@ -150,11 +150,11 @@ void progress_trace() {
       [](void* ac, void*) -> void* {
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
         if (a == nullptr || !fopAcM_IsActor(a) ||
-            charm_boss_rank(fopAcM_GetName(a)) < 0) {
+            CharmBossRank(fopAcM_GetName(a)) < 0) {
           return nullptr;
         }
         CharmBoss info;
-        if (!charm_boss_info(a, &info)) {
+        if (!CharmBossInfo(a, &info)) {
           return nullptr;
         }
         const u32 id = fopAcM_GetID(a);

@@ -19,7 +19,7 @@
 //   HORSERAISE=bck,from,to   his sword raised at a gallop
 
 // ww/tp_horse_story.cpp (lab helpers on TP's actors)
-void zm_hstory_tp_lab(::daAlink_c* a);
+void ZmHstoryTpLab(::daAlink_c* a);
 
 // HORSERODEO=anm,frame,blend,rollDeg,armDeg,lift
 int g_zm_hs_rodeo[6] = {daPy_lk_c::ANM_LIEFORWARD, 0, 10, 30, 110, 60};

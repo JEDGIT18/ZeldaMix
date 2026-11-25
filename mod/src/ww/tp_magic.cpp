@@ -131,7 +131,7 @@ u32 g_frame = 0;  // frames of TP's meter execute (lab timing, jar slots)
 
 // Reads up to `n` comma-separated numbers of environment variable `name` into
 // `v` (the rest of `v` stays as it was); returns how many (0: not set).
-int env_ints(const char* name, int* v, int n) {
+int EnvInts(const char* name, int* v, int n) {
   const char* e = std::getenv(name);
   if (!e) {
     return 0;
@@ -150,13 +150,13 @@ int env_ints(const char* name, int* v, int n) {
 }
 
 // TP's item info, where WW's code queues its magic counts.
-dComIfG_item_info_class& item_info() {
+dComIfG_item_info_class& ItemInfo() {
   return g_dComIfG_gameInfo.play.mItemInfo;
 }
 
 // tww d_meter.cpp dMeter_magicMove (count part)
-void apply_counts() {
-  dComIfG_item_info_class& info = item_info();
+void ApplyCounts() {
+  dComIfG_item_info_class& info = ItemInfo();
   if (info.mItemMaxMagicCount != 0) {
     int max = dComIfGs_getMaxMagic() + info.mItemMaxMagicCount;
     if (max > kMagicCap) {
@@ -186,7 +186,7 @@ void apply_counts() {
 // tww dMeter_magicMove (meter part): length grows 1 a frame, the shown value
 // steps toward the save value with the gauge sounds. A new meter (stage load)
 // starts at the save values, as WW's meter init does.
-void update_shown(const dMeter2_c* meter) {
+void UpdateShown(const dMeter2_c* meter) {
   const float magic = dComIfGs_getMagic(), max = dComIfGs_getMaxMagic();
   if (meter != g_meter || g_shown < 0.0f) {
     g_meter = meter;
@@ -201,30 +201,30 @@ void update_shown(const dMeter2_c* meter) {
   if (g_shown < magic) {
     g_shown = std::fmin(magic, g_shown + kFillRate);
     if ((++g_step & 1) == 0) {
-      ww_se_start(kSeGaugeInc, nullptr,
-                  static_cast<u32>(g_shown / (2.0f * kFillRate)), 0);
+      WwSeStart(kSeGaugeInc, nullptr,
+                static_cast<u32>(g_shown / (2.0f * kFillRate)), 0);
     }
   } else if (g_shown > magic) {
     g_shown = std::fmax(magic, g_shown - kFillRate);
     if ((++g_step & 1) == 0) {
-      ww_se_start(kSeGaugeDec, nullptr, 0, 0);
+      WwSeStart(kSeGaugeDec, nullptr, 0, 0);
     }
     if (g_shown <= 0.0f) {
-      ww_se_start(kSeGaugeDecFin, nullptr, 0, 0);
+      WwSeStart(kSeGaugeDecFin, nullptr, 0, 0);
     }
   } else {
     g_step = 0;
   }
-  item_info().mItemNowMagicCount = static_cast<s16>(g_shown + 0.5f);
+  ItemInfo().mItemNowMagicCount = static_cast<s16>(g_shown + 0.5f);
 }
 
 // TP's oxygen gauge sits in TP's magic meter row: one row down while the WW
 // meter shows
-void oxygen_row() {
+void OxygenRow() {
   static float s_base = -1.0e9f;
   static int s_shift = [] {
     int v[1] = {14};
-    env_ints("ZM_DEV_O2ROW", v, 1);
+    EnvInts("ZM_DEV_O2ROW", v, 1);
     return v[0];
   }();
   if (s_base < -1.0e8f) {
@@ -232,12 +232,12 @@ void oxygen_row() {
   }
   g_drawHIO.mOxygenMeterPosY =
       s_base +
-      (magic_granted() && !link_tp_mode() ? static_cast<float>(s_shift) : 0.0f);
+      (MagicGranted() && !link_tp_mode() ? static_cast<float>(s_shift) : 0.0f);
 }
 
 // ZM_DEV_MAGICTABLE=1: which of TP's drop tables (res/ItemTable/item_table.bin)
 // hold magic jars (TP item 8/9)
-void lab_table_dump() {
+void LabTableDump() {
   static bool s_done = false;
   if (s_done || !std::getenv("ZM_DEV_MAGICTABLE")) {
     return;
@@ -270,9 +270,9 @@ void lab_table_dump() {
 // writeAutoSave: putSave, TP's memory_to_card, checksum, card save); a later
 // lab with ZM_LAB_ARGS="--load-save N" loads it back through TP's
 // card_to_memory.
-void lab_save() {
+void LabSave() {
   static int s_at[1] = {0};
-  static const bool kHave = env_ints("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
+  static const bool kHave = EnvInts("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
   static int s_state = 0;
   static u8 s_buf[QUEST_LOG_SIZE * 3];
   if (!kHave || g_frame < static_cast<u32>(s_at[0]) || s_state >= 3) {
@@ -313,15 +313,15 @@ void lab_save() {
 }
 
 // The magic lab switches (file comment and below), once a frame.
-void lab_magic() {
-  lab_table_dump();
+void LabMagic() {
+  LabTableDump();
   // ZM_DEV_HURRICANE=1: the Hurricane Spin learned (its save bit) once in play
   static bool s_hur_done = false;
   if (!s_hur_done && daPy_getPlayerActorClass() != nullptr) {
     s_hur_done = true;
     if (const char* h = std::getenv("ZM_DEV_HURRICANE");
         h != nullptr && *h == '1') {
-      hurricane_grant();
+      HurricaneGrant();
       zm::Dev("lab: Hurricane Spin learned");
     }
   }
@@ -334,11 +334,11 @@ void lab_magic() {
       s_done = true;
       int max = 16, now = -1;
       std::sscanf(env, "%d,%d", &max, &now);
-      magic_grant();
+      MagicGrant();
       if (max > 16) {
-        magic_upgrade();
+        MagicUpgrade();
       }
-      apply_counts();
+      ApplyCounts();
       if (now < 0) {
         now = dComIfGs_getMaxMagic();  // lab: full unless told
       }
@@ -351,8 +351,8 @@ void lab_magic() {
     }
   }
   static int s_cost[2] = {0, 90};
-  static const bool kHaveCost = env_ints("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
-  if (kHaveCost && s_cost[1] > 0 && magic_granted() &&
+  static const bool kHaveCost = EnvInts("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
+  if (kHaveCost && s_cost[1] > 0 && MagicGranted() &&
       g_frame % static_cast<u32>(s_cost[1]) == 0) {
     dComIfGp_setItemMagicCount(static_cast<s16>(-s_cost[0]));
     zm::Dev("lab: magic cost {}", s_cost[0]);
@@ -360,16 +360,16 @@ void lab_magic() {
   // ZM_DEV_MAGICUP=frames: WW's upgrade after that many frames (the meter
   // grows)
   static int s_up[1] = {0};
-  static const bool kHaveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
+  static const bool kHaveUp = EnvInts("ZM_DEV_MAGICUP", s_up, 1) > 0;
   if (kHaveUp && g_frame == static_cast<u32>(s_up[0])) {
-    magic_upgrade();
+    MagicUpgrade();
     zm::Dev("lab: magic upgrade");
   }
   // ZM_DEV_JARDROP=frames[,dist[,still]]: a drop from a TP table that rolls
   // hearts/rupees, `dist` in front of him (still=1: not launched, so he can
   // walk into it)
   static int s_drop[3] = {0, 150, 0};
-  static const bool kHaveDrop = env_ints("ZM_DEV_JARDROP", s_drop, 3) > 0;
+  static const bool kHaveDrop = EnvInts("ZM_DEV_JARDROP", s_drop, 3) > 0;
   if (kHaveDrop && s_drop[0] > 0 && g_frame > 60 &&
       g_frame % static_cast<u32>(s_drop[0]) == 0) {
     fopAc_ac_c* pl = daPy_getPlayerActorClass();
@@ -399,11 +399,11 @@ void lab_magic() {
       }
     }
   }
-  lab_save();
+  LabSave();
 }
 
 // dev: the save's magic and max whenever they change (once there is magic).
-void trace_changes() {
+void TraceChanges() {
   static int s_magic = -1, s_max = -1;
   const int magic = dComIfGs_getMagic(), max = dComIfGs_getMaxMagic();
   if (magic != s_magic || max != s_max) {
@@ -418,28 +418,28 @@ void trace_changes() {
 // Replaces dMeter2_Execute (TP's meter, once a frame): after TP's own, the
 // telescope and Hero's Charm frames, then the queued magic counts applied and
 // the shown meter moved.
-void on_meter2_execute(ModContext*, void* args, void* retval, void*) {
+void OnMeter2Execute(ModContext*, void* args, void* retval, void*) {
   dMeter2_c* meter = mods::arg<dMeter2_c*>(args, 0);
   const int r = Meter2Execute::g_orig(meter);
-  zm::telescope_frame();
-  zm::heros_charm_frame();
+  zm::TelescopeFrame();
+  zm::HerosCharmFrame();
   if (retval) {
     *static_cast<int*>(retval) = r;
   }
   ++g_frame;
-  lab_magic();
-  apply_counts();
-  update_shown(meter);
-  oxygen_row();
-  trace_changes();
+  LabMagic();
+  ApplyCounts();
+  UpdateShown(meter);
+  OxygenRow();
+  TraceChanges();
 }
 
 // ---- HUD ----
 
 // Fills the box (x0, y0)..(x1, y1), `top` colour at its top blending to
 // `bottom`; nothing when it is empty.
-void box(J2DGrafContext* g, float x0, float y0, float x1, float y1,
-         JUtility::TColor top, JUtility::TColor bottom) {
+void DrawBox(J2DGrafContext* g, float x0, float y0, float x1, float y1,
+             JUtility::TColor top, JUtility::TColor bottom) {
   if (x1 <= x0 || y1 <= y0) {
     return;
   }
@@ -448,7 +448,7 @@ void box(J2DGrafContext* g, float x0, float y0, float x1, float y1,
 }
 
 // A colour with alpha `a` clamped to 0..255.
-JUtility::TColor rgba(int r, int gr, int b, float a) {
+JUtility::TColor Rgba(int r, int gr, int b, float a) {
   return JUtility::TColor(static_cast<u8>(r), static_cast<u8>(gr),
                           static_cast<u8>(b),
                           static_cast<u8>(a < 0     ? 0
@@ -458,12 +458,12 @@ JUtility::TColor rgba(int r, int gr, int b, float a) {
 
 // Draws WW's magic meter under TP's hearts (file comment: HUD), at TP's HUD
 // alpha, once magic is given; never for TP Link.
-void draw_meter(dMeter2Draw_c* d) {
+void DrawMeter(dMeter2Draw_c* d) {
   // (TP Link: TP's HUD, no WW meter; his magic stays in the save)
   if (link_tp_mode()) {
     return;
   }
-  if (!magic_granted() || g_shown_max <= 0.0f || d->mpLifeParent == nullptr) {
+  if (!MagicGranted() || g_shown_max <= 0.0f || d->mpLifeParent == nullptr) {
     return;
   }
   const float hud = d->mpLifeParent->getAlphaRate();
@@ -499,7 +499,7 @@ void draw_meter(dMeter2Draw_c* d) {
   }
   const float u = pitch / 39.7f;  // WWHD: heart pitch 39.7 bar units
   static int s_tune[2] = {0, 0};
-  static const int kHaveTune = env_ints("ZM_DEV_MAGICHUD", s_tune, 2);
+  static const int kHaveTune = EnvInts("ZM_DEV_MAGICHUD", s_tune, 2);
   (void)kHaveTune;
   // TP's heart panes reach ~5 units left of / ~6.5 units below the heart drawn:
   // WWHD's frame starts under the first heart's left edge, 8 units under the
@@ -518,30 +518,30 @@ void draw_meter(dMeter2Draw_c* d) {
   // colours as WWHD shows them, un-blended from that frame with the layout's
   // pane alphas (frame 128, base 220): frame grey-green, base dark green, the
   // bar's segments (0,211,0) / (0,255,0)
-  const JUtility::TColor frame = rgba(122, 159, 132, 128.0f * hud),
-                         base = rgba(51, 86, 59, 220.0f * hud);
-  box(g, x0 - 10.0f * u, cy - 14.6f * u, x0 + (full + 10.0f) * u,
-      cy + 14.6f * u, frame, frame);
-  box(g, x0 - 3.0f * u, cy - 9.0f * u, x0 + (full + 3.0f) * u, cy + 9.0f * u,
-      base, base);
+  const JUtility::TColor frame = Rgba(122, 159, 132, 128.0f * hud),
+                         base = Rgba(51, 86, 59, 220.0f * hud);
+  DrawBox(g, x0 - 10.0f * u, cy - 14.6f * u, x0 + (full + 10.0f) * u,
+          cy + 14.6f * u, frame, frame);
+  DrawBox(g, x0 - 3.0f * u, cy - 9.0f * u, x0 + (full + 3.0f) * u,
+          cy + 9.0f * u, base, base);
   // bar: 4-magic segments, dark first
   const float seg = 380.0f / 8.0f;
   for (int i = 0; i * seg < fill; ++i) {
     const float s0 = i * seg, s1 = std::fmin(fill, (i + 1) * seg);
     const JUtility::TColor c =
-        (i & 1) ? rgba(0, 255, 0, 255.0f * hud) : rgba(0, 211, 0, 255.0f * hud);
-    box(g, x0 + s0 * u, cy - 6.0f * u, x0 + s1 * u, cy + 6.0f * u, c, c);
+        (i & 1) ? Rgba(0, 255, 0, 255.0f * hud) : Rgba(0, 211, 0, 255.0f * hud);
+    DrawBox(g, x0 + s0 * u, cy - 6.0f * u, x0 + s1 * u, cy + 6.0f * u, c, c);
   }
 }
 
 // Replaces dMeter2Draw_c::draw: after TP's HUD, the magic meter, the Hero's
 // Charm bars and, when TP's scope did not draw it, the telescope view.
-void on_meter2_draw(ModContext*, void* args, void*, void*) {
+void OnMeter2Draw(ModContext*, void* args, void*, void*) {
   dMeter2Draw_c* d = mods::arg<dMeter2Draw_c*>(args, 0);
   Meter2DrawDraw::g_orig(d);
-  draw_meter(d);
-  zm::heros_charm_draw(d);
-  zm::telescope_draw();
+  DrawMeter(d);
+  zm::HerosCharmDraw(d);
+  zm::TelescopeDraw();
 }
 
 // ---- jars ----
@@ -551,11 +551,11 @@ struct JarTune {
   int share = 20, extra = 30, large = 25;
 };
 // Returns them, read once.
-const JarTune& jar_tune() {
+const JarTune& JarTuneFromEnv() {
   static const JarTune kTune = [] {
     JarTune j;
     int v[3] = {j.share, j.extra, j.large};
-    env_ints("ZM_DEV_JARS", v, 3);
+    EnvInts("ZM_DEV_JARS", v, 3);
     j.share = v[0];
     j.extra = v[1];
     j.large = v[2];
@@ -564,10 +564,10 @@ const JarTune& jar_tune() {
   return kTune;
 }
 
-bool is_jar(int item) { return item == kSmallJar || item == kLargeJar; }
+bool IsJar(int item) { return item == kSmallJar || item == kLargeJar; }
 
 // a TP table roll: hearts and the small rupees may become a jar
-void on_table_roll(ModContext*, void* args, void* retval, void*) {
+void OnTableRoll(ModContext*, void* args, void* retval, void*) {
   const u8 table = mods::arg<u8>(args, 0);
   u8 item = ItemNoFromTable::g_orig(table);
   if (link_tp_mode()) {  // TP Link: TP's tables as they are
@@ -582,7 +582,7 @@ void on_table_roll(ModContext*, void* args, void* retval, void*) {
       item == dItemNo_BLUE_RUPEE_e || item == dItemNo_YELLOW_RUPEE_e ||
       item == dItemNo_RED_RUPEE_e;
   if (swappable && max != 0 && magic < max) {
-    const JarTune& t = jar_tune();
+    const JarTune& t = JarTuneFromEnv();
     const int chance = t.share + (magic < max / 2 ? t.extra : 0);
     if (cM_rndF(100.0f) < static_cast<float>(chance)) {
       const u8 jar =
@@ -600,13 +600,13 @@ void on_table_roll(ModContext*, void* args, void* retval, void*) {
 
 // TP turns jars into green rupees: WW's rule instead (only before magic is
 // given)
-void on_check_itemno(ModContext*, void* args, void* retval, void*) {
+void OnCheckItemno(ModContext*, void* args, void* retval, void*) {
   const int item = mods::arg<int>(args, 0);
   u8 r;
   // (TP Link: TP's rule)
-  if (is_jar(item) && !link_tp_mode()) {
-    r = magic_granted() ? static_cast<u8>(item)
-                        : static_cast<u8>(dItemNo_GREEN_RUPEE_e);
+  if (IsJar(item) && !link_tp_mode()) {
+    r = MagicGranted() ? static_cast<u8>(item)
+                       : static_cast<u8>(dItemNo_GREEN_RUPEE_e);
   } else {
     r = CheckItemNo::g_orig(item);
   }
@@ -618,17 +618,17 @@ void on_check_itemno(ModContext*, void* args, void* retval, void*) {
 // TP's daItem_c::itemGetNextExecute has no get for jars (its default branch
 // only reports it): picked up as TP picks up a heart (procInitSimpleGetDemo +
 // the item's get), with WW's sound
-void on_item_get_next(ModContext*, void* args, void*, void*) {
+void OnItemGetNext(ModContext*, void* args, void*, void*) {
   daItem_c* it = mods::arg<daItem_c*>(args, 0);
   const bool fresh = !it->checkFlag(daItem_c::FLAG_DELETE_ITEM_e) &&
                      !it->checkFlag(daItem_c::FLAG_INIT_GET_ITEM_e);
   ItemGetNext::g_orig(it);  // flags, item bit, collision off
-  if (!fresh || !is_jar(it->m_itemNo)) {
+  if (!fresh || !IsJar(it->m_itemNo)) {
     return;
   }
   it->procInitSimpleGetDemo();
-  ww_se_start(it->m_itemNo == kLargeJar ? kSeJarLarge : kSeJarSmall, nullptr, 0,
-              0);
+  WwSeStart(it->m_itemNo == kLargeJar ? kSeJarLarge : kSeJarSmall, nullptr, 0,
+            0);
   // TP item_func_S/L_MAGIC: magic count +4 / +8 (= WW's)
   execItemGet(it->m_itemNo);
   zm::Dev("magic jar picked up: {}",
@@ -661,8 +661,8 @@ struct HeapScope {
 // Returns the WW HD jar model instance for jar `it`, made on first use; null
 // when none can be had (no heap, models missing or not built, every instance
 // in use).
-J3DModel* jar_model(daItem_c* it) {
-  JKRHeap* heap = ww_res_heap();
+J3DModel* JarModelFor(daItem_c* it) {
+  JKRHeap* heap = WwResHeap();
   if (!heap || g_jar_missing) {
     return nullptr;
   }
@@ -676,7 +676,7 @@ J3DModel* jar_model(daItem_c* it) {
   const bool large = it->m_itemNo == kLargeJar;
   J3DModelData*& data = g_jar_data[large ? 1 : 0];
   if (!data) {
-    u8* bmd = ww_res_load(large ? "always/mpodb.bmd" : "always/mpoda.bmd");
+    u8* bmd = WwResLoad(large ? "always/mpodb.bmd" : "always/mpoda.bmd");
     if (!bmd) {
       zm::Dev("magic jar: always/mpoda.bmd / mpodb.bmd missing (reconvert)");
       g_jar_missing = true;
@@ -719,9 +719,9 @@ J3DModel* jar_model(daItem_c* it) {
 
 // Replaces daItem_Draw: a jar is drawn with WW HD's jar model, any other item
 // by TP's draw.
-void on_item_draw(ModContext*, void* args, void* retval, void*) {
+void OnItemDraw(ModContext*, void* args, void* retval, void*) {
   daItem_c* it = mods::arg<daItem_c*>(args, 0);
-  if (!is_jar(it->m_itemNo)) {
+  if (!IsJar(it->m_itemNo)) {
     const int r = ItemDraw::g_orig(it);
     if (retval) {
       *static_cast<int*>(retval) = r;
@@ -734,7 +734,7 @@ void on_item_draw(ModContext*, void* args, void* retval, void*) {
   if (!it->mpModel || !it->chkDraw()) {
     return;  // TP's blink before it vanishes
   }
-  J3DModel* m = jar_model(it);
+  J3DModel* m = JarModelFor(it);
   if (!m) {
     return;
   }
@@ -749,22 +749,21 @@ void on_item_draw(ModContext*, void* args, void* retval, void*) {
 // TP moves a jar as a rupee (itemActionForRupee: X tumble, slides on); WW's
 // itemActionForEmono instead: no tumble, it stops on the ground and turns
 // slowly about Y there
-void on_item_execute(ModContext*, void* args, void* retval, void*) {
+void OnItemExecute(ModContext*, void* args, void* retval, void*) {
   daItem_c* it = mods::arg<daItem_c*>(args, 0);
   const int r = ItemExecute::g_orig(it);
   if (retval) {
     *static_cast<int*>(retval) = r;
   }
-  if (!is_jar(it->m_itemNo)) {
+  if (!IsJar(it->m_itemNo)) {
     return;
   }
   it->shape_angle.x = it->shape_angle.z = 0;
   // (WW field_0x650: the last fall speed, for the bounce sound's strength)
   static f32 s_fall = 0.0f;
   if (it->mAcch.ChkGroundLanding()) {
-    ww_se_start(kSeJarBound, &it->current.pos,
-                static_cast<u32>(std::fmin(100.0f, std::fabs(s_fall) * 4.0f)),
-                0);
+    WwSeStart(kSeJarBound, &it->current.pos,
+              static_cast<u32>(std::fmin(100.0f, std::fabs(s_fall) * 4.0f)), 0);
   }
   if (it->speed.y != 0.0f) {
     s_fall = it->speed.y;
@@ -775,7 +774,7 @@ void on_item_execute(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-void magic_grant() {
+void MagicGrant() {
   if (dComIfGs_getMaxMagic() != 0 && dComIfGs_isGetMagicUseFlag()) {
     return;
   }
@@ -783,13 +782,13 @@ void magic_grant() {
   dComIfGs_onGetMagicUseFlag();
 }
 
-void magic_upgrade() {
-  magic_grant();
+void MagicUpgrade() {
+  MagicGrant();
   // WW item_func_max_mp_up1: max only (capped at 32 when applied)
   dComIfGp_setItemMaxMagicCount(kMagicCap);
 }
 
-bool magic_granted() { return dComIfGs_getMaxMagic() != 0; }
+bool MagicGranted() { return dComIfGs_getMaxMagic() != 0; }
 
 // The Hurricane Spin (WW: Orca's lesson sets event bit 0B20;
 // procCutTurnMove_init reads it, with sword + magic >= 2). WW event bits here
@@ -797,39 +796,39 @@ bool magic_granted() { return dComIfGs_getMaxMagic() != 0; }
 // dSv_player_status_a_c::unk29 (0x1D), which TP zeroes on a new game and never
 // reads: bit 0 Switch Link, bit 1 the ring's page, bit 2 this.
 namespace {
-u8& hurricane_byte() {
+u8& HurricaneByte() {
   return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29;
 }
 }  // namespace
-void hurricane_grant() { hurricane_byte() |= 4; }
-bool hurricane_learned() { return (hurricane_byte() & 4) != 0; }
+void HurricaneGrant() { HurricaneByte() |= 4; }
+bool HurricaneLearned() { return (HurricaneByte() & 4) != 0; }
 
-int magic_shown() {
+int MagicShown() {
   return g_shown < 0.0f ? dComIfGs_getMagic()
                         : static_cast<int>(g_shown + 0.5f);
 }
 
-ModResult install_magic_hooks(ModError*) {
-  install_telescope_hooks();
-  if (mods::hook::replace<Meter2Execute>(on_meter2_execute) != MOD_OK) {
+ModResult InstallMagicHooks(ModError*) {
+  InstallTelescopeHooks();
+  if (mods::hook::replace<Meter2Execute>(OnMeter2Execute) != MOD_OK) {
     zm::Dev("magic: could not hook dMeter2_Execute");
   }
-  if (mods::hook::replace<Meter2DrawDraw>(on_meter2_draw) != MOD_OK) {
+  if (mods::hook::replace<Meter2DrawDraw>(OnMeter2Draw) != MOD_OK) {
     zm::Dev("magic: could not hook dMeter2Draw_c::draw");
   }
-  if (mods::hook::replace<ItemNoFromTable>(on_table_roll) != MOD_OK) {
+  if (mods::hook::replace<ItemNoFromTable>(OnTableRoll) != MOD_OK) {
     zm::Dev("magic: could not hook fopAcM_getItemNoFromTableNo");
   }
-  if (mods::hook::replace<CheckItemNo>(on_check_itemno) != MOD_OK) {
+  if (mods::hook::replace<CheckItemNo>(OnCheckItemno) != MOD_OK) {
     zm::Dev("magic: could not hook check_itemno");
   }
-  if (mods::hook::replace<ItemGetNext>(on_item_get_next) != MOD_OK) {
+  if (mods::hook::replace<ItemGetNext>(OnItemGetNext) != MOD_OK) {
     zm::Dev("magic: could not hook daItem_c::itemGetNextExecute");
   }
-  if (mods::hook::replace<ItemDraw>(on_item_draw) != MOD_OK) {
+  if (mods::hook::replace<ItemDraw>(OnItemDraw) != MOD_OK) {
     zm::Dev("magic: could not hook daItem_Draw");
   }
-  if (mods::hook::replace<ItemExecute>(on_item_execute) != MOD_OK) {
+  if (mods::hook::replace<ItemExecute>(OnItemExecute) != MOD_OK) {
     zm::Dev("magic: could not hook daItem_Execute");
   }
   return MOD_OK;

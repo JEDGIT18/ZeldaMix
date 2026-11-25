@@ -19,7 +19,7 @@
 //   t=3.0 switch             Switch Link, as picking the Collection screen's
 //                            button (swap at menu close)
 //   t=3.0 auto joust 20000ms a reactive pilot (ww/tp_horse_story.cpp
-//                            zm_pad_auto) steers / presses on top of the lines
+//                            ZmPadAuto) steers / presses on top of the lines
 //   t=9.0 end                the script's end (else its last release)
 #include <climits>
 #include <cmath>
@@ -95,7 +95,7 @@ u32 ButtonMask(const char* k) {
 
 // Reads the script at `path` into s_ev and s_end_tick. Unknown lines are
 // skipped; a file that cannot be opened leaves an empty script.
-void load(const char* path) {
+void Load(const char* path) {
   s_ev.clear();
   s_end_tick = 0;
   int explicit_end = -1;
@@ -252,7 +252,7 @@ void DevPadScriptRun() {
                           : -2;
     if (m != s_mtime) {
       s_mtime = m;
-      load(s_path);
+      Load(s_path);
       s_tick = s_ev.empty() ? -1 : 0;
       s_prev_hold = 0;
       s_prev_l = s_prev_r = false;
@@ -280,7 +280,7 @@ void DevPadScriptRun() {
     }
     float ex = e.x, ey = e.y;
     if (e.kind == 5) {  // (the pilot: heading-relative stick, buttons added)
-      if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) {
+      if (!ww::ZmPadAuto(e.key.c_str(), hold, ex, ey)) {
         continue;
       }
       // (TP's rodeo balance reads the raw stick: mStickAngle)

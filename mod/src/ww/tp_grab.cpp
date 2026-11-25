@@ -37,7 +37,7 @@ namespace {
 // Link's lift takes long enough to hide that in front of him; his WW lift is
 // short, and the helmet swung around him over his head (user). Caught, it
 // starts the way it ends up.
-void settle_helmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
+void SettleHelmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
   if (fopAcM_GetName(actor) != fpcNm_E_MM_MT_e) {
     return;
   }
@@ -58,7 +58,7 @@ void settle_helmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
 
 // Hook of daAlink_c::setForceGrab: while WW Link is active his WW grab takes
 // the actor (see the file comment); TP's own otherwise.
-void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
+void OnSetForceGrab(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   fopAc_ac_c* actor = mods::arg<fopAc_ac_c*>(args, 1);
   const BOOL ignore_event = mods::arg<BOOL>(args, 2);
@@ -67,7 +67,7 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
   if (WwLinkActive()) {
     result = ww_force_grab(actor, ignore_event, from_hookshot) ? TRUE : FALSE;
     if (result) {
-      settle_helmet(actor, link);
+      SettleHelmet(actor, link);
     }
   } else {
     result =
@@ -85,8 +85,8 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
 // standing attention point, 150 above his feet (setAttentionPos); WW Link's is
 // WW's, 92.5 up, and TP's oil pot (its point 150 up) was out of his reach.
 // While he is active the requests measure from TP Link's standing point.
-int on_att_catch_request(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz,
-                         f32 up, f32 down, s16 angle, int prio) {
+int OnAttCatchRequest(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz,
+                      f32 up, f32 down, s16 angle, int prio) {
   fopAc_ac_c* player = dComIfGp_getPlayer(0);
   if (!WwLinkActive() || player == nullptr) {
     return AttCatchRequest::g_orig(self, req, item, horiz, up, down, angle,
@@ -100,9 +100,9 @@ int on_att_catch_request(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz,
   return r;
 }
 
-// Hook of dAttCatch_c::request: on_att_catch_request with the hook's arguments.
-void on_att_catch_request_hook(ModContext*, void* args, void* retval, void*) {
-  const int r = on_att_catch_request(
+// Hook of dAttCatch_c::request: OnAttCatchRequest with the hook's arguments.
+void OnAttCatchRequestHook(ModContext*, void* args, void* retval, void*) {
+  const int r = OnAttCatchRequest(
       mods::arg<dAttCatch_c*>(args, 0), mods::arg<fopAc_ac_c*>(args, 1),
       mods::arg<u8>(args, 2), mods::arg<f32>(args, 3), mods::arg<f32>(args, 4),
       mods::arg<f32>(args, 5), mods::arg<s16>(args, 6),
@@ -117,7 +117,7 @@ void on_att_catch_request_hook(ModContext*, void* args, void* retval, void*) {
 // (d_a_obj_swpush5 rideCallBack: TP Link, checkBootsOrArmorHeavy), scales,
 // lifts. His ground check names his WW body; they see TP Link (user: the boots
 // switch didn't go down).
-void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
+void OnBgsRideCallback(ModContext*, void* args, void*, void*) {
   dBgS* bgs = mods::arg<dBgS*>(args, 0);
   cBgS_PolyInfo* poly = mods::arg<cBgS_PolyInfo*>(args, 1);
   fopAc_ac_c* rider = mods::arg<fopAc_ac_c*>(args, 2);
@@ -136,7 +136,7 @@ void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
 // under it (user). While he plays, the cylinder starts at its feet, its top
 // where TP's is. The colliders are checked after every actor ran, so this
 // frame's hits see it.
-void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
+void OnKakashiSetCollision(ModContext*, void* args, void*, void*) {
   daNpc_Kakashi_c* self = mods::arg<daNpc_Kakashi_c*>(args, 0);
   KakashiSetCollision::g_orig(self);
   if (!WwLinkActive()) {
@@ -149,8 +149,8 @@ void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
 
 // Hook of dAttention_c::setOwnerAttentionPos: while WW Link (not the wolf) is
 // active, the owner's point is at TP Link's height (the first part of the
-// comment above on_kakashi_set_collision).
-void on_att_owner_pos(ModContext*, void* args, void*, void*) {
+// comment above OnKakashiSetCollision).
+void OnAttOwnerPos(ModContext*, void* args, void*, void*) {
   dAttention_c* self = mods::arg<dAttention_c*>(args, 0);
   AttOwnerPos::g_orig(self);
   if (WwLinkActive() && self->mpPlayer != nullptr &&
@@ -163,28 +163,27 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
 
 // Installs the lift hooks (tp_lift.cpp), then this file's hooks (called once by
 // InstallHooks, hooks.cpp).
-ModResult install_grab_hooks(ModError* error) {
-  if (ModResult r = install_lift_hooks(error); r != MOD_OK) {
+ModResult InstallGrabHooks(ModError* error) {
+  if (ModResult r = InstallLiftHooks(error); r != MOD_OK) {
     return r;
   }
-  if (mods::hook::replace<AlinkSetForceGrab>(on_set_force_grab) != MOD_OK) {
+  if (mods::hook::replace<AlinkSetForceGrab>(OnSetForceGrab) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::setForceGrab");
   }
-  if (mods::hook::replace<AttCatchRequest>(on_att_catch_request_hook) !=
-      MOD_OK) {
+  if (mods::hook::replace<AttCatchRequest>(OnAttCatchRequestHook) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook dAttCatch_c::request");
   }
-  if (mods::hook::replace<AttOwnerPos>(on_att_owner_pos) != MOD_OK) {
+  if (mods::hook::replace<AttOwnerPos>(OnAttOwnerPos) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook dAttention_c::setOwnerAttentionPos");
   }
-  if (mods::hook::replace<BgsRideCallBack>(on_bgs_ride_callback) != MOD_OK) {
+  if (mods::hook::replace<BgsRideCallBack>(OnBgsRideCallback) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook dBgS::RideCallBack");
   }
-  if (mods::hook::replace<KakashiSetCollision>(on_kakashi_set_collision) !=
+  if (mods::hook::replace<KakashiSetCollision>(OnKakashiSetCollision) !=
       MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daNpc_Kakashi_c::setCollision");

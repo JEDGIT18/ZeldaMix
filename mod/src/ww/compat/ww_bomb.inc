@@ -264,7 +264,7 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
 void zm_bomb_explode(fopAc_ac_c* bomb) {
   // his bombs (their fuse out) and his bomb arrows' explosion bombs (TP's
   // createNormalBombExplode, never registered: ww/tp_bomb.cpp
-  // tp_bomb_explode_ww)
+  // TpBombExplodeWw)
   if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) {
     zm_bomb_stop_fuse(*b);
   }

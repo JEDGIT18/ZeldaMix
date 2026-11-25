@@ -31,7 +31,7 @@ namespace {
 // shown: his WW voice in TP's sumo, on the ice leaf, on Epona and in TP's
 // transformation, else the catch-all (ww/tp_voices.cpp); any other voice as TP
 // starts it.
-void on_creature_voice(ModContext*, void* args, void* retval, void*) {
+void OnCreatureVoice(ModContext*, void* args, void* retval, void*) {
   Z2Creature* c = mods::arg<Z2Creature*>(args, 0);
   JAISoundID* id = mods::arg<JAISoundID*>(args, 1);
   const s8 reverb = mods::arg<s8>(args, 2);
@@ -51,7 +51,7 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   // Link's - ww/tp_voices.cpp)
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
-      tp_voice_catch_all(a, static_cast<u32>(*id), reverb, &a->eyePos)) {
+      TpVoiceCatchAll(a, static_cast<u32>(*id), reverb, &a->eyePos)) {
     if (retval) {
       *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
     }
@@ -65,14 +65,14 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
 
 // Replaces Z2Creature::startCreatureVoiceLevel: TP Link's looping voices go
 // to the catch-all (ww/tp_voices.cpp) first.
-void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
+void OnCreatureVoiceLevel(ModContext*, void* args, void* retval, void*) {
   Z2Creature* c = mods::arg<Z2Creature*>(args, 0);
   JAISoundID* id = mods::arg<JAISoundID*>(args, 1);
   const s8 reverb = mods::arg<s8>(args, 2);
   daAlink_c* a = daAlink_getAlinkActorClass();
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
-      tp_voice_level_catch_all(a, static_cast<u32>(*id))) {
+      TpVoiceLevelCatchAll(a, static_cast<u32>(*id))) {
     if (retval) {
       *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
     }
@@ -87,17 +87,16 @@ void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
 
 // Installs the voice hooks (and tp_voices.cpp's SE hook). Always MOD_OK: a
 // hook that fails is logged, and TP Link's own voices play there.
-ModResult install_sumo_hooks(ModError* error) {
+ModResult InstallSumoHooks(ModError* error) {
   (void)error;
   // (optional: without it TP Link's own sumo voices play)
-  if (mods::hook::replace<CreatureVoice>(on_creature_voice) != MOD_OK) {
+  if (mods::hook::replace<CreatureVoice>(OnCreatureVoice) != MOD_OK) {
     mods::log::warn("sumo: no Z2Creature::startCreatureVoice hook");
   }
-  if (mods::hook::replace<CreatureVoiceLevel>(on_creature_voice_level) !=
-      MOD_OK) {
+  if (mods::hook::replace<CreatureVoiceLevel>(OnCreatureVoiceLevel) != MOD_OK) {
     mods::log::warn("voices: no Z2Creature::startCreatureVoiceLevel hook");
   }
-  install_voice_se_hook();
+  InstallVoiceSeHook();
   return MOD_OK;
 }
 

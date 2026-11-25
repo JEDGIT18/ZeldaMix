@@ -26,7 +26,7 @@ namespace zm {
 namespace {
 // Replaces daAlink_c::setThrowDamage: TP's own runs first; while WW Link plays,
 // the end-reset flags it set are cleared again and the throw goes to him.
-void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
+void OnSetThrowDamage(ModContext*, void* args, void* retval, void*) {
   daAlink_c* self = mods::arg<daAlink_c*>(args, 0);
   const s16 angle = mods::arg<s16>(args, 1);
   const f32 h = mods::arg<f32>(args, 2);
@@ -57,8 +57,8 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-ModResult install_throw_damage_hooks(ModError* error) {
-  if (mods::hook::replace<AlinkSetThrowDamage>(on_set_throw_damage) != MOD_OK) {
+ModResult InstallThrowDamageHooks(ModError* error) {
+  if (mods::hook::replace<AlinkSetThrowDamage>(OnSetThrowDamage) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::setThrowDamage");
   }

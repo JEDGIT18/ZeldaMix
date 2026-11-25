@@ -184,9 +184,9 @@ void zm_actor_free(HostedActor& h, bool tp_alive) {
     g_dead_shells[g_dead_shell_next++ % 8] = fopAcM_GetID(h.shell);
     if (tp_alive) {
       if (h.name == fpcNm_BOOMERANG_e) {
-        ::zm::tp_boomerang_delete(h.shell);
+        ::zm::TpBoomerangDelete(h.shell);
       } else {
-        ::zm::tp_arrow_delete(h.shell);
+        ::zm::TpArrowDelete(h.shell);
       }
     }
   }
@@ -206,7 +206,7 @@ void zm_shell_follow(HostedActor& h) {
   s->speedF = a->speedF;
   if (h.name == fpcNm_BOOMERANG_e) {
     daBoomerang_c* b = (daBoomerang_c*)a;
-    if (::zm::tp_boomerang_sync(s, fopAcM_GetParam(b), b->mIsReturning)) {
+    if (::zm::TpBoomerangSync(s, fopAcM_GetParam(b), b->mIsReturning)) {
       ::zm::Dev("boomerang: TP asked it to go");
       h.deleting = true;
     }
@@ -282,7 +282,7 @@ void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
 void zm_bomb_arrow_explode(HostedActor& h, const cXyz& pos) {
   h.bomb_arrow = false;
   zm_bomb_forget(h.actor);
-  ::zm::tp_bomb_explode_ww(pos);
+  ::zm::TpBombExplodeWw(pos);
   ::zm::Dev("bomb arrow: explodes at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
             pos.z);
 }
@@ -422,8 +422,8 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
     fopAc_ac_c* player = daPy_getPlayerLinkActorClass();
     const bool boom = name == fpcNm_BOOMERANG_e;
     fopAc_ac_c* shell =
-        boom ? ::zm::tp_boomerang_create(pos, player->current.roomNo)
-             : ::zm::tp_arrow_create(pos, player->current.roomNo);
+        boom ? ::zm::TpBoomerangCreate(pos, player->current.roomNo)
+             : ::zm::TpArrowCreate(pos, player->current.roomNo);
     if (!shell) {
       return nullptr;
     }
@@ -432,9 +432,9 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
              : zm_actor_new<daArrow_c>(h, name, param, pos, shell);
     if (!a) {
       if (boom) {
-        ::zm::tp_boomerang_delete(shell);
+        ::zm::TpBoomerangDelete(shell);
       } else {
-        ::zm::tp_arrow_delete(shell);
+        ::zm::TpArrowDelete(shell);
       }
       return nullptr;
     }
@@ -756,7 +756,7 @@ void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos) {
     s_boom_spot[b->mCurLockIdx - 1] = false;
   }
   if (h == nullptr || h->shell == nullptr ||
-      !::zm::tp_boomerang_carrying(h->shell)) {
+      !::zm::TpBoomerangCarrying(h->shell)) {
     return;
   }
   s_boom_hold_frames = 10;
@@ -803,7 +803,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
       const u32 mode = fopAcM_GetParam(b);
       if (s_last_mode == daBoomerang_c::Mode_Wait &&
           mode != daBoomerang_c::Mode_Wait) {
-        ::zm::tp_boomerang_carry_reset(h->shell);
+        ::zm::TpBoomerangCarryReset(h->shell);
         s_boom_hold_frames = 0;
         for (fpc_ProcID& id : s_boom_wind_locked) {
           id = fpcM_ERROR_PROCESS_ID_e;
@@ -855,7 +855,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     zm_shell_follow(*h);
     // TP's gale while it flies
     if (h->name == fpcNm_BOOMERANG_e && !h->deleting) {
-      ::zm::tp_boomerang_gale(shell);
+      ::zm::TpBoomerangGale(shell);
     }
   }
   if (h->deleting) {
@@ -876,7 +876,7 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
   }
   if (h->name == fpcNm_BOOMERANG_e) {
     daBoomerang_Draw((daBoomerang_c*)h->actor);
-    ::zm::tp_boomerang_gale_draw(shell);  // TP's whirlwind around it
+    ::zm::TpBoomerangGaleDraw(shell);  // TP's whirlwind around it
   } else if (h->name == fpcNm_ARROW_e) {
     // nocked on Epona: in his hand as drawn now (TP's arrow ran before his
     // pose)
@@ -990,7 +990,7 @@ int zm_horse_combo_type(fopAc_ac_c* tp) {
       link->mItemAcKeep.getActor() != tp) {
     return 0;
   }
-  const int a = ::zm::ww_ring_arrow(link->mSelectItemId);
+  const int a = ::zm::WwRingArrow(link->mSelectItemId);
   const int type = a == ::zm::kRingFireArrow    ? 1
                    : a == ::zm::kRingIceArrow   ? 2
                    : a == ::zm::kRingLightArrow ? 3

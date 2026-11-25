@@ -647,7 +647,7 @@ BOOL zm_horse_start(daPy_lk_c* b, fopAc_ac_c* horse) {
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
   s_hs_hip_ok = false;
-  ::zm::ww_request_handoff("horse");
+  ::zm::WwRequestHandoff("horse");
   ::zm::Dev("horse: get on ({}) at ({:.0f}, {:.0f}, {:.0f}), TP mount side {}",
             fopAcM_GetName(horse) == ::fpcNm_HORSE_e ? "Epona" : "boar",
             horse->current.pos.x, horse->current.pos.y, horse->current.pos.z,
@@ -1756,7 +1756,7 @@ bool zm_horse_tp_voice(u32 tp_voice) {
     case ::Z2SE_AL_V_JUMP_L: v = 6; break;
     case ::Z2SE_AL_V_CLING_HORSE: v = 32; break;
     case ::Z2SE_AL_V_DIE:
-    // (death voices handled by tp_voice_catch_all -> WW 22 / 23)
+    // (death voices handled by TpVoiceCatchAll -> WW 22 / 23)
     case ::Z2SE_AL_V_DIE_SHORT: return false;
     default:
       ::zm::Dev("horse: TP voice {:#x} muted (no WW voice)", tp_voice);
@@ -1769,21 +1769,21 @@ bool zm_horse_tp_voice(u32 tp_voice) {
   // once because Z2SoundObjBase::startSound (Z2SoundObject.cpp:113-120) on
   // Link's 1-handle voice object (mSoundObjSimple1) skips a duplicate soundID
   // that is already playing (without SOUND_SW_POOL_FLAG_1). Our voice hook
-  // intercepts before startSound, and ww_voice always cuts & restarts, so match
+  // intercepts before startSound, and WwVoice always cuts & restarts, so match
   // TP here.
   static u32 s_last_tp_voice = 0;
   static u32 s_last_voice_handle = 0;
   static u32 s_last_voice_frame = 0;
   const u32 now = u32(::g_Counter.mTimer);
   if (tp_voice == ::Z2SE_AL_V_RUSH_HORSE && s_last_tp_voice == tp_voice &&
-      ((s_last_voice_handle != 0 && ::zm::ww_se_alive(s_last_voice_handle)) ||
+      ((s_last_voice_handle != 0 && ::zm::WwSeAlive(s_last_voice_handle)) ||
        (now - s_last_voice_frame) <= 2)) {
     ::zm::Dev("horse: TP voice {:#x} skipped (already playing)", tp_voice);
     return true;
   }
   b->voiceStart(u32(v));
   s_last_tp_voice = tp_voice;
-  s_last_voice_handle = ::zm::ww_voice_handle();
+  s_last_voice_handle = ::zm::WwVoiceHandle();
   s_last_voice_frame = now;
   ::zm::Dev("horse: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
@@ -2175,7 +2175,7 @@ void zm_horse_lab(::daAlink_c* a) {
   }
   zm_horse_pull_frame(a);  // (TP's clawshot pull off her: hooks.cpp TpHorse)
   // (lab helpers for the horseback story parts: ww/tp_horse_story.cpp)
-  zm_hstory_tp_lab(a);
+  ZmHstoryTpLab(a);
   zm_hstory_lab(a);  // (and HORSEGO: ww_horse_story.inc)
   // (lab HORSEPUTNOW=n: her put 150 to Link's right again, facing his way, once
   // per new n - getting back on her)

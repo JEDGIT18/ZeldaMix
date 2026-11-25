@@ -35,17 +35,17 @@ class JAIZelAnime {
       }
     }
     for (Slot& s : mSlots) {
-      if (s.sound && !::zm::ww_se_alive(s.sound)) {
+      if (s.sound && !::zm::WwSeAlive(s.sound)) {
         s.sound = 0;
       }
       if (s.sound && (flags(s.entry) & 4)) {
-        ::zm::ww_se_stop(s.sound);
+        ::zm::WwSeStop(s.sound);
         s.playing = 0;
       }
       if (!s.sound) {
         s.playing = 0;
-      } else if (!(::zm::ww_se_id(s.sound) & 0xC00)) {
-        ::zm::ww_se_stop(s.sound);
+      } else if (!(::zm::WwSeId(s.sound) & 0xC00)) {
+        ::zm::WwSeStop(s.sound);
         s.playing = 0;
       } else {
         s.playing = 2;
@@ -67,7 +67,7 @@ class JAIZelAnime {
     mReverb = reverb;
     const s32 entries = s32(count());
     for (Slot& s : mSlots) {
-      if (s.sound && !::zm::ww_se_alive(s.sound)) {
+      if (s.sound && !::zm::WwSeAlive(s.sound)) {
         s.sound = 0;
       }
     }
@@ -104,7 +104,7 @@ class JAIZelAnime {
         } else {
           s.playing = 0;
           if (s.sound) {
-            ::zm::ww_se_stop(s.sound);
+            ::zm::WwSeStop(s.sound);
           }
         }
       }
@@ -112,7 +112,7 @@ class JAIZelAnime {
         speedModify(s.sound, e, speed);
         if ((flags(e) & 0x10) && (fwd ? endFrame(e) <= current_frame
                                       : endFrame(e) >= current_frame)) {
-          ::zm::ww_se_stop(s.sound);
+          ::zm::WwSeStop(s.sound);
         }
       }
     }
@@ -143,7 +143,7 @@ class JAIZelAnime {
   void stop() {
     for (Slot& s : mSlots) {
       if (s.sound) {
-        ::zm::ww_se_stop(s.sound);
+        ::zm::WwSeStop(s.sound);
       }
     }
   }
@@ -184,7 +184,7 @@ class JAIZelAnime {
   // tww JAIZelAnime::startAnimSound (the scene/stream checks have no TP
   // counterpart)
   void start(u32 id, u32& sound) {
-    if (::zm::ww_audio_heavy_boots()) {
+    if (::zm::WwAudioHeavyBoots()) {
       if (id == JA_SE_LK_FT_WALK || id == JA_SE_FT_LADDER_CLIMB ||
           id == JA_SE_FT_LADDER_CLIMB_D) {
         id = JA_SE_LK_WALK_HEAVY;
@@ -195,7 +195,7 @@ class JAIZelAnime {
     } else if (id == JA_SE_LK_WALK_HEAVY) {
       id = JA_SE_LK_FT_WALK;
     }
-    if (::zm::ww_audio_gear_on_back()) {
+    if (::zm::WwAudioGearOnBack()) {
       switch (id) {
         case JA_SE_LK_FT_WALK:
         case JA_SE_LK_FT_JUMP:
@@ -204,16 +204,16 @@ class JAIZelAnime {
         case JA_SE_LK_JUMP_HEAVY:
         case JA_SE_FT_LADDER_CLIMB:
         case JA_SE_FT_LADDER_CLIMB_D:
-          ::zm::ww_se_start(JA_SE_LK_FT_SW_SHIELD, mPos, 0, mReverb);
+          ::zm::WwSeStart(JA_SE_LK_FT_SW_SHIELD, mPos, 0, mReverb);
           break;
         default: break;
       }
     }
     // a sustained one is refreshed instead
     if (sound && (id & 0xC00)) {
-      ::zm::ww_se_stop(sound);
+      ::zm::WwSeStop(sound);
     }
-    sound = ::zm::ww_se_start(id, mPos, mMapInfo, mReverb);
+    sound = ::zm::WwSeStart(id, mPos, mMapInfo, mReverb);
   }
 
   // tww JAIAnimeSound::playActorAnimSound
@@ -224,7 +224,7 @@ class JAIZelAnime {
       if (!mSlots[i].playing) {
         break;
       }
-      if (mSlots[i].sound && ::zm::ww_se_id(mSlots[i].sound) != soundId(e)) {
+      if (mSlots[i].sound && ::zm::WwSeId(mSlots[i].sound) != soundId(e)) {
         continue;
       }
       if (!(soundId(e) & 0xC00)) {
@@ -241,9 +241,9 @@ class JAIZelAnime {
       if (s.sound) {
         s.entry = e;
         s.playing = 1;
-        ::zm::ww_se_set(s.sound, volume(e) / 127.0f,
-                        pitchFactor(e) * (speed - 1.0f) / 32 + pitch(e),
-                        panning(e) / 127.0f);
+        ::zm::WwSeSet(s.sound, volume(e) / 127.0f,
+                      pitchFactor(e) * (speed - 1.0f) / 32 + pitch(e),
+                      panning(e) / 127.0f);
       }
     }
     mDataCounter += mDataCounterInc;
@@ -261,14 +261,14 @@ class JAIZelAnime {
       v = 0;
     }
     if (volumeFactor(e) != 0) {
-      if (::zm::ww_se_id(sound) == JA_SE_LK_HOFUKU) {
+      if (::zm::WwSeId(sound) == JA_SE_LK_HOFUKU) {
         v = speed < 1.2f ? 0 : int((speed - 1.2f) * 35.0f);
       } else {
         v += int(volumeFactor(e) * 2.0f * (speed - 1.0f));
       }
       v = v > 127 ? 127 : v < 0 ? 0 : v;
     }
-    ::zm::ww_se_set(sound, u8(v) / 127.0f, p, -1.0f);
+    ::zm::WwSeSet(sound, u8(v) / 127.0f, p, -1.0f);
   }
 
   // tww JAIAnimeSound's slots and play state, named after tww's fields.

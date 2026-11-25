@@ -76,7 +76,7 @@ struct HeapScope {
 };
 
 // Lab ZM_DEV_ARROWSCALE: the arrow's scale (default 1).
-f32 dev_scale() {
+f32 DevScale() {
   static const f32 kArrowScale = [] {
     const char* v = std::getenv("ZM_DEV_ARROWSCALE");
     return v && *v ? static_cast<f32>(std::atof(v)) : 1.0f;
@@ -93,7 +93,7 @@ f32 dev_scale() {
 // where TP puts its own: the tip meets the tallest part of the head (TP
 // Bokoblin crest) as WWHD's meets its Bokoblin's horn tips.
 // ZM_DEV_ARROWLIFT=<units> raises it for side-by-side tuning.
-f32 dev_lift() {
+f32 DevLift() {
   static const f32 kLift = [] {
     const char* v = std::getenv("ZM_DEV_ARROWLIFT");
     return v && *v ? static_cast<f32>(std::atof(v)) : 0.0f;
@@ -104,16 +104,16 @@ f32 dev_lift() {
 // Loads the WW arrow and its yj_* animations into the WW resources' heap, the
 // first time that heap exists; returns whether they are ready (a failed load
 // is not tried again).
-bool load() {
+bool Load() {
   if (g_cur.tried) {
     return g_cur.ready;
   }
-  JKRHeap* heap = ww_res_heap();
+  JKRHeap* heap = WwResHeap();
   if (!heap) {
     return false;  // HD Link not loaded yet: try again later
   }
   g_cur.tried = true;
-  u8* bmd = ww_res_load("always/yazirushi_01.bmd");
+  u8* bmd = WwResLoad("always/yazirushi_01.bmd");
   if (!bmd) {
     Dev("Z-target arrow: always/yazirushi_01.bmd missing (reconvert)");
     return false;
@@ -124,8 +124,8 @@ bool load() {
     return false;
   }
   for (int i = 0; i < kYjNum; ++i) {
-    u8* b = ww_res_load(std::string("always/") + kYjName[i] + ".bck");
-    u8* p = ww_res_load(std::string("always/") + kYjName[i] + ".bpk");
+    u8* b = WwResLoad(std::string("always/") + kYjName[i] + ".bck");
+    u8* p = WwResLoad(std::string("always/") + kYjName[i] + ".bpk");
     g_cur.bck[i] =
         b ? static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(b))
           : nullptr;
@@ -151,9 +151,9 @@ bool load() {
 }
 
 // tww dAttDraw_c::setAnm
-void set_anm(int slot, int anm, int mode) {
+void SetAnm(int slot, int anm, int mode) {
   Arrow& a = g_cur.arrow[slot];
-  HeapScope scope(ww_res_heap());
+  HeapScope scope(WwResHeap());
   a.bck.init(g_cur.bck[anm], TRUE, mode, 1.0f, 0, -1, a.bck_made);
   a.bck_made = true;
   a.bpk.init(g_cur.data, g_cur.bpk[anm], TRUE, mode, 1.0f, 0, -1);
@@ -162,7 +162,7 @@ void set_anm(int slot, int anm, int mode) {
 }
 
 // mDoExt_McaMorf::play: true once a one-shot animation has ended
-bool play(int slot) {
+bool Play(int slot) {
   Arrow& a = g_cur.arrow[slot];
   if (!a.bck_made) {
     return false;
@@ -175,46 +175,46 @@ bool play(int slot) {
 // tww dAttention_c::runDrawProc, on TP's attention flags (TP sets them as WW
 // did: 8 lock set, 0x10 lock released, 1 new target, 2 switch) and lock state
 // (TP mAttnStatus = WW mLockOnState)
-void run_draw_proc(dAttention_c* att) {
+void RunDrawProc(dAttention_c* att) {
   if (att->chkFlag(8)) {
-    set_anm(0, kYjScale, J3DFrameCtrl::EMode_NONE);
+    SetAnm(0, kYjScale, J3DFrameCtrl::EMode_NONE);
   } else if (att->chkFlag(0x10)) {
-    set_anm(0, kYjDelete, J3DFrameCtrl::EMode_NONE);
+    SetAnm(0, kYjDelete, J3DFrameCtrl::EMode_NONE);
     if (g_cur.fade >= 0) {
       g_cur.fade = 1;
     }
   } else if (att->chkFlag(1)) {
-    set_anm(0, kYjIn, J3DFrameCtrl::EMode_NONE);
+    SetAnm(0, kYjIn, J3DFrameCtrl::EMode_NONE);
   } else if (att->chkFlag(2)) {
-    set_anm(0, kYjIn, J3DFrameCtrl::EMode_NONE);
-    set_anm(1, kYjOut, J3DFrameCtrl::EMode_NONE);
+    SetAnm(0, kYjIn, J3DFrameCtrl::EMode_NONE);
+    SetAnm(1, kYjOut, J3DFrameCtrl::EMode_NONE);
   } else if (att->mLockonCount <= 0 && g_cur.fade == 0) {
-    set_anm(0, kYjOut, J3DFrameCtrl::EMode_NONE);
+    SetAnm(0, kYjOut, J3DFrameCtrl::EMode_NONE);
     g_cur.fade = 1;
   }
   if (att->mAttnStatus == dAttention_c::EState_LOCK) {
-    if (play(0)) {
-      set_anm(0, kYjLoop, J3DFrameCtrl::EMode_LOOP);
+    if (Play(0)) {
+      SetAnm(0, kYjLoop, J3DFrameCtrl::EMode_LOOP);
     }
-  } else if (play(0)) {
+  } else if (Play(0)) {
     g_cur.fade = -1;
   }
-  if (play(1)) {
+  if (Play(1)) {
     g_cur.arrow[1].colored = false;
   }
 }
 
 // tww dAttDraw_c::draw: billboard at the attention position, in front of the
 // scene
-void draw_arrow(int slot, const cXyz& pos, Mtx inv_view) {
+void DrawArrow(int slot, const cXyz& pos, Mtx inv_view) {
   Arrow& a = g_cur.arrow[slot];
   if (!a.bck_made) {
     return;
   }
-  mDoMtx_stack_c::transS(pos.x, pos.y + dev_lift(), pos.z);
+  mDoMtx_stack_c::transS(pos.x, pos.y + DevLift(), pos.z);
   mDoMtx_stack_c::concat(inv_view);
   a.model->setBaseTRMtx(mDoMtx_stack_c::get());
-  const f32 s = dev_scale();
+  const f32 s = DevScale();
   cXyz scale(s, s, s);
   a.model->setBaseScale(scale);
   a.bck.entry(g_cur.data);
@@ -227,7 +227,7 @@ void draw_arrow(int slot, const cXyz& pos, Mtx inv_view) {
 // tww dAttention_c::Draw. TP's own bookkeeping its Draw would have done is kept
 // (target id/pos, field_0x328, the cursor alpha states), so TP's attention runs
 // on exactly as with its own cursor.
-void ww_draw(dAttention_c* att) {
+void WwDraw(dAttention_c* att) {
   fopAc_ac_c* target = att->LockonTarget(0);
   if (target) {
     att->mTargetActorID = fopAcM_GetID(target);
@@ -252,12 +252,12 @@ void ww_draw(dAttention_c* att) {
       g_cur.arrow[0].model->forgetMtx();
     }
     g_cur.last_drawn = id;
-    draw_arrow(0, target->attention_info.position, inv_view);
+    DrawArrow(0, target->attention_info.position, inv_view);
     if (att->mLockonCount >= 2 && g_cur.arrow[1].colored) {
       int idx = att->mLockOnOffset == 0 ? att->mLockonCount - 1
                                         : att->mLockOnOffset - 1;
       if (fopAc_ac_c* prev = att->mLockOnList[idx].getActor()) {
-        draw_arrow(1, prev->attention_info.position, inv_view);
+        DrawArrow(1, prev->attention_info.position, inv_view);
       }
     }
     g_cur.draw_id = id;
@@ -267,19 +267,19 @@ void ww_draw(dAttention_c* att) {
     if (fopAc_ac_c* a = fopAcM_SearchByID(g_cur.draw_id)) {
       g_cur.draw_pos = a->attention_info.position;
     }
-    draw_arrow(0, g_cur.draw_pos, inv_view);
+    DrawArrow(0, g_cur.draw_pos, inv_view);
   }
 }
 
 // Hook of dAttention_c::Run: TP's Run, then WW's draw proc while WW Link is
 // active.
-void on_attention_run(ModContext*, void* args, void* retval, void*) {
+void OnAttentionRun(ModContext*, void* args, void* retval, void*) {
   dAttention_c* att = mods::arg<dAttention_c*>(args, 0);
   // Run returns before its runDrawProc
   const bool blocked = att->mAttnBlockTimer != 0;
   const int result = AttentionRun::g_orig(att);
-  if (!blocked && WwLinkActive() && load()) {
-    run_draw_proc(att);
+  if (!blocked && WwLinkActive() && Load()) {
+    RunDrawProc(att);
   }
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -288,9 +288,9 @@ void on_attention_run(ModContext*, void* args, void* retval, void*) {
 
 // Hook of dAttention_c::Draw: the WW arrow instead of TP's cursor while WW Link
 // is active and the arrow is loaded.
-void on_attention_draw(ModContext*, void* args, void*, void*) {
+void OnAttentionDraw(ModContext*, void* args, void*, void*) {
   dAttention_c* att = mods::arg<dAttention_c*>(args, 0);
-  if (!WwLinkActive() || !load()) {
+  if (!WwLinkActive() || !Load()) {
     AttentionDraw::g_orig(att);
     return;
   }
@@ -299,18 +299,18 @@ void on_attention_draw(ModContext*, void* args, void*, void*) {
     att->draw[1].field_0x173 = 3;
     return;
   }
-  ww_draw(att);
+  WwDraw(att);
 }
 
 }  // namespace
 
 // Hooks dAttention_c::Run and Draw (called once by InstallHooks, hooks.cpp).
-ModResult install_attention_hooks(ModError* error) {
-  if (mods::hook::replace<AttentionRun>(on_attention_run) != MOD_OK) {
+ModResult InstallAttentionHooks(ModError* error) {
+  if (mods::hook::replace<AttentionRun>(OnAttentionRun) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook dAttention_c::Run");
   }
-  if (mods::hook::replace<AttentionDraw>(on_attention_draw) != MOD_OK) {
+  if (mods::hook::replace<AttentionDraw>(OnAttentionDraw) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook dAttention_c::Draw");
   }

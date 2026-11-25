@@ -44,7 +44,7 @@ cSAngle s_fake_yaw;        // ... the view's yaw when the fake angle started
 cSAngle s_prev_view;       // the view's yaw (eye -> centre) last frame
 
 // Puts TP's own mControlledYaw back, before TP's Run uses it.
-void ctl_restore(dCamera_c* cam) {
+void CtlRestore(dCamera_c* cam) {
   if (s_ctl_over) {
     cam->mControlledYaw = s_ctl_tp;
   }
@@ -53,8 +53,8 @@ void ctl_restore(dCamera_c* cam) {
 
 // After TP's Run: points TP's mControlledYaw at the view on screen while
 // `shown` (WW's lock-on view is on screen this frame), or while a fake angle
-// that started then lasts. ctl_restore undoes it before the next Run.
-void ctl_follow_view(dCamera_c* cam, bool shown) {
+// that started then lasts. CtlRestore undoes it before the next Run.
+void CtlFollowView(dCamera_c* cam, bool shown) {
   const cSAngle view(
       cM_atan2s(cam->mCenter.x - cam->mEye.x, cam->mCenter.z - cam->mEye.z));
   const bool fake = cam->mFakeAngleSys.field_0x0 != 0;
@@ -115,8 +115,7 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
                 static_cast<int>(
                     static_cast<s16>(cSAngle(p->current.angle.y) - view)) *
                     180 / 32768,
-                fake ? 1 : 0, s_fake_ours ? "ours" : "",
-                ww_lockon_parry_mode());
+                fake ? 1 : 0, s_fake_ours ? "ours" : "", WwLockonParryMode());
     }
   }
   s_fake_was = fake;
@@ -126,14 +125,14 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
 // Hook of dCamera_c::Run. For the player's camera, after TP's Run: WW's bow
 // view or the Shade's gift view replaces TP's (TP's own view is put back before
 // the next Run after a gift view), otherwise WW's lock-on camera may.
-void on_camera_run(ModContext*, void* args, void* retval, void*) {
+void OnCameraRun(ModContext*, void* args, void* retval, void*) {
   dCamera_c* cam = mods::arg<dCamera_c*>(args, 0);
   camera_class* c = dComIfGp_getCamera(0);
   // the player's camera only
   const bool mine =
       c && cam == &(static_cast<camera_process_class*>(c))->mCamera;
   if (mine) {
-    ctl_restore(cam);
+    CtlRestore(cam);
   }
   static cXyz s_tp_eye, s_tp_center;  // TP's own view under the Shade's gift
   static f32 s_tp_fovy = 0.0f;
@@ -169,7 +168,7 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
     cam->mFovy = fovy;
   } else {
     // Z-targeting: Wind Waker's GameCube lock-on camera
-    ctl_follow_view(cam, ww_lockon_camera(cam));
+    CtlFollowView(cam, WwLockonCamera(cam));
   }
   // dev: ZM_DEV_CAMFOVY = "fovy[,down]": a narrow field of view for close looks
   // at him (item placement), the view lowered by `down`
@@ -197,11 +196,11 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
 // show it there (user, 2026-10-14). Swept 8-30: from 20 the bow fist at full
 // draw starts to clip, 16 keeps it. store() sets the near plane after Run, so
 // this follows it.
-void on_camera_store(ModContext*, void* args, void*, void*) {
+void OnCameraStore(ModContext*, void* args, void*, void*) {
   camera_process_class* cam = mods::arg<camera_process_class*>(args, 0);
   CameraStore::g_orig(cam);
   if (cam == static_cast<camera_process_class*>(dComIfGp_getCamera(0))) {
-    ww_lockon_trace(static_cast<camera_class*>(cam));
+    WwLockonTrace(static_cast<camera_class*>(cam));
   }
   if (cam == static_cast<camera_process_class*>(dComIfGp_getCamera(0)) &&
       ww_bow_camera_active()) {
@@ -212,11 +211,11 @@ void on_camera_store(ModContext*, void* args, void*, void*) {
 
 // Hooks dCamera_c::Run and the camera's store (called once by InstallHooks,
 // hooks.cpp).
-ModResult install_camera_hooks(ModError* error) {
-  if (mods::hook::replace<CameraRun>(on_camera_run) != MOD_OK) {
+ModResult InstallCameraHooks(ModError* error) {
+  if (mods::hook::replace<CameraRun>(OnCameraRun) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook dCamera_c::Run");
   }
-  if (mods::hook::replace<CameraStore>(on_camera_store) != MOD_OK) {
+  if (mods::hook::replace<CameraStore>(OnCameraStore) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook the camera's store");
   }

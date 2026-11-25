@@ -128,7 +128,7 @@ void zm_sand_frame(daPy_lk_c* b) {
   // swallowed (TP checkRestartRoom: on kind 2 ground): start TP's sand pitfall
   // directly so TP's compulsory event runs on the very next frame (avoids stray
   // WW frames / position jump when walking onto kind-2 sand via
-  // ww_request_handoff)
+  // WwRequestHandoff)
   if (ground && kind == 2) {
     ::zm::Dev("sand: swallowed (sunk {:.0f}) - TP's sand return", s_sand_sink);
     a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;
@@ -152,7 +152,7 @@ void zm_sand_frame(daPy_lk_c* b) {
       b->speed = cXyz::Zero;
     } else {
       s_sand_sink = 0.0f;
-      ::zm::ww_request_handoff("quicksand");
+      ::zm::WwRequestHandoff("quicksand");
     }
   }
   static int s_t = 0;
