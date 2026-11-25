@@ -24,6 +24,8 @@
 
 namespace zm {
 
+// The ring's items; item n has TP number kTpRingItem0 + n and slot
+// kRingSlot0 + n. kRingCount: how many there are.
 enum WwRingItem : int {
   kRingDekuLeaf,
   kRingSkullHammer,
@@ -50,9 +52,14 @@ inline constexpr int kTpBowFire = 0xE1, kTpBowIce = 0xE2, kTpBowLight = 0xE3;
 // from X / Y)
 inline constexpr std::uint8_t kRingSlot0 = 0x18;
 
+// Whether he owns a ring item (its item-got bit); false for numbers out of
+// range.
 bool ww_item_owned(int item);  // WwRingItem
+// Gives a ring item; the Deku Leaf also brings the magic meter if he has none.
 void ww_item_grant(int item);
+// Takes a ring item away, off X / Y too.
 void ww_item_take(int item);
+// He owns at least one ring item.
 bool ww_ring_any_owned();
 std::uint8_t ww_ring_select(int btn);  // see above (btn 0 = X, 1 = Y)
 // the WW arrow combined with the bow on btn (kRingFireArrow..), or -1
