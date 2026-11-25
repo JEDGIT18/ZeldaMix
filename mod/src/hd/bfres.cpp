@@ -1,3 +1,5 @@
+// The BFRES reader (see bfres.hpp).
+//
 // FRES v3 layout notes (Wii U): index groups at 0x20 (12 self-relative
 // offsets), counts at 0x50. Groups: 0 models, 1 textures, 2 skeletal anims, 3
 // shader param anims, 4 color anims, 5 tex SRT anims, 6 tex pattern anims, 7
@@ -12,6 +14,7 @@
 namespace hd::bfres {
 namespace {
 
+// Converts an IEEE 754 half-precision value to float.
 float half_to_float(uint16_t h) {
   const uint32_t s = (h >> 15) & 1, e = (h >> 10) & 31, m = h & 1023;
   float v;
