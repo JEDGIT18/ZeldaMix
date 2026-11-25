@@ -18,13 +18,19 @@ inline bool ww_cl_mat_is(J3DModelData* data, u16 matID, const char* prefix) {
 inline void ww_set_tex_mtx_animator(J3DModelData* data,
                                     J3DAnmTextureSRTKey* btk,
                                     J3DTexMtxAnm* anms) {
-  if (!btk || !anms) return;
+  if (!btk || !anms) {
+    return;
+  }
   for (u16 no = 0; no < btk->getUpdateMaterialNum(); no++) {
     const u16 matID = btk->getUpdateMaterialID(no);
     const u8 texMtxID = btk->getUpdateTexMtxID(no);
-    if (matID == 0xFFFF || texMtxID == 0xFF) continue;
+    if (matID == 0xFFFF || texMtxID == 0xFF) {
+      continue;
+    }
     J3DMaterialAnm* anm = data->getMaterialNodePointer(matID)->getMaterialAnm();
-    if (anm) anm->setTexMtxAnm(texMtxID, &anms[no]);
+    if (anm) {
+      anm->setTexMtxAnm(texMtxID, &anms[no]);
+    }
   }
 }
 
@@ -35,22 +41,30 @@ template <class Body>
 void ww_face_frame(Body* b) {
   J3DAnmTexPattern* btp = b->mpAnmTexPatternData;
   J3DModelData* data = b->mpCLModelData;
-  if (!btp || !data || !b->m_texNoAnms) return;
+  if (!btp || !data || !b->m_texNoAnms) {
+    return;
+  }
   for (u16 i = 0; i < btp->getUpdateMaterialNum(); i++) {
     const u16 matID = btp->getUpdateMaterialID(i);
-    if (matID == 0xFFFF) continue;
+    if (matID == 0xFFFF) {
+      continue;
+    }
     const u8 texNo = btp->getAnmTable()[i].mTexNo;
     if (J3DMaterialAnm* anm =
-            data->getMaterialNodePointer(matID)->getMaterialAnm())
+            data->getMaterialNodePointer(matID)->getMaterialAnm()) {
       anm->setTexNoAnm(texNo, &b->m_texNoAnms[i]);
+    }
     if (!ww_cl_mat_is(data, matID, "mouth")) {
       // eyes and brows: their first EFB-alpha variant (damA) too, as WW does
       if (J3DMaterialAnm* anm =
-              data->getMaterialNodePointer(matID + 1)->getMaterialAnm())
+              data->getMaterialNodePointer(matID + 1)->getMaterialAnm()) {
         anm->setTexNoAnm(texNo, &b->m_texNoAnms[i]);
+      }
     }
   }
   ww_set_tex_mtx_animator(data, b->mpTexScrollResData, b->m_texMtxAnm);
   btp->setFrame(b->m3530);
-  if (b->mpTexScrollResData) b->mpTexScrollResData->setFrame(b->m3532);
+  if (b->mpTexScrollResData) {
+    b->mpTexScrollResData->setFrame(b->m3532);
+  }
 }

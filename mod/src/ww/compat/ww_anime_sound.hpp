@@ -27,7 +27,9 @@ class JAIZelAnime {
       mDataCounter = 0;
       mDataCounterInc = s32(direction);
       for (; i < count(); i++) {
-        if (startFrame(i) >= loopEnd) break;
+        if (startFrame(i) >= loopEnd) {
+          break;
+        }
       }
       if (mDataCounterInc == 1) {
         mDataCounter = 0;
@@ -42,7 +44,9 @@ class JAIZelAnime {
       }
     }
     for (Slot& s : mSlots) {
-      if (s.sound && !::zm::ww_se_alive(s.sound)) s.sound = 0;
+      if (s.sound && !::zm::ww_se_alive(s.sound)) {
+        s.sound = 0;
+      }
       if (s.sound && (flags(s.entry) & 4)) {
         ::zm::ww_se_stop(s.sound);
         s.playing = 0;
@@ -61,14 +65,20 @@ class JAIZelAnime {
   // tww JAIZelAnime::setAnimSound -> JAIAnimeSound::setAnimSoundActor
   void setAnimSound(Vec* pos, f32 currentFrame, f32 speed, u32 mtrlSndId,
                     s8 reverb) {
-    if (speed == 0.0f || !mpData) return;
-    if (speed < 0.0f) speed = -speed;
+    if (speed == 0.0f || !mpData) {
+      return;
+    }
+    if (speed < 0.0f) {
+      speed = -speed;
+    }
     mPos = pos;
     mMapInfo = mtrlSndId & 0x00FFFFFF;
     mReverb = reverb;
     const s32 entries = s32(count());
     for (Slot& s : mSlots) {
-      if (s.sound && !::zm::ww_se_alive(s.sound)) s.sound = 0;
+      if (s.sound && !::zm::ww_se_alive(s.sound)) {
+        s.sound = 0;
+      }
     }
     const bool fwd = mDataCounterInc == 1;
     // looped
@@ -80,10 +90,14 @@ class JAIZelAnime {
       }
       mDataCounter = fwd ? mDataCounterLimit : entries - 1;
       mCurrentTime = currentFrame;
-      if (mLoopCount < 256 || mLoopCount == u32(-1)) mLoopCount++;
+      if (mLoopCount < 256 || mLoopCount == u32(-1)) {
+        mLoopCount++;
+      }
     }
     for (Slot& s : mSlots) {
-      if (s.playing != 1) continue;
+      if (s.playing != 1) {
+        continue;
+      }
       const u32 e = s.entry;
       if (!(soundId(e) & 0xC00) && (speed != 0.0f || !(flags(e) & 0x20))) {
         const f32 st = startFrame(e), en = endFrame(e);
@@ -98,7 +112,9 @@ class JAIZelAnime {
           start(soundId(e), s.sound);
         } else {
           s.playing = 0;
-          if (s.sound) ::zm::ww_se_stop(s.sound);
+          if (s.sound) {
+            ::zm::ww_se_stop(s.sound);
+          }
         }
       }
       if (s.sound) {
@@ -119,10 +135,14 @@ class JAIZelAnime {
 
   // tww JAIZelAnime::setPlayPosition
   void setPlayPosition(f32 position) {
-    if (!mpData) return;
+    if (!mpData) {
+      return;
+    }
     s32 n = 0;
     for (u32 i = 0; i < count(); i++, n++) {
-      if (startFrame(i) >= position) break;
+      if (startFrame(i) >= position) {
+        break;
+      }
     }
     mDataCounter = n;
     mCurrentTime = position;
@@ -130,7 +150,9 @@ class JAIZelAnime {
 
   void stop() {
     for (Slot& s : mSlots) {
-      if (s.sound) ::zm::ww_se_stop(s.sound);
+      if (s.sound) {
+        ::zm::ww_se_stop(s.sound);
+      }
     }
   }
 
@@ -169,9 +191,12 @@ class JAIZelAnime {
   void start(u32 id, u32& sound) {
     if (::zm::ww_audio_heavy_boots()) {
       if (id == JA_SE_LK_FT_WALK || id == JA_SE_FT_LADDER_CLIMB ||
-          id == JA_SE_FT_LADDER_CLIMB_D)
+          id == JA_SE_FT_LADDER_CLIMB_D) {
         id = JA_SE_LK_WALK_HEAVY;
-      if (id == JA_SE_LK_FT_JUMP) id = JA_SE_LK_JUMP_HEAVY;
+      }
+      if (id == JA_SE_LK_FT_JUMP) {
+        id = JA_SE_LK_JUMP_HEAVY;
+      }
     } else if (id == JA_SE_LK_WALK_HEAVY) {
       id = JA_SE_LK_FT_WALK;
     }
@@ -190,7 +215,9 @@ class JAIZelAnime {
       }
     }
     // a sustained one is refreshed instead
-    if (sound && (id & 0xC00)) ::zm::ww_se_stop(sound);
+    if (sound && (id & 0xC00)) {
+      ::zm::ww_se_stop(sound);
+    }
     sound = ::zm::ww_se_start(id, mPos, mMapInfo, mReverb);
   }
 
@@ -199,9 +226,12 @@ class JAIZelAnime {
     const u32 e = u32(mDataCounter);
     u32 i = 0;
     for (; i < 8; i++) {
-      if (!mSlots[i].playing) break;
-      if (mSlots[i].sound && ::zm::ww_se_id(mSlots[i].sound) != soundId(e))
+      if (!mSlots[i].playing) {
+        break;
+      }
+      if (mSlots[i].sound && ::zm::ww_se_id(mSlots[i].sound) != soundId(e)) {
         continue;
+      }
       if (!(soundId(e) & 0xC00)) {
         mDataCounter += mDataCounterInc;
         return;
@@ -228,9 +258,13 @@ class JAIZelAnime {
   // walk/run sounds)
   void speedModify(u32 sound, u32 e, f32 speed) {
     f32 p = pitch(e);
-    if (pitchFactor(e) != 0) p += pitchFactor(e) * (speed - 1.0f) / 32;
+    if (pitchFactor(e) != 0) {
+      p += pitchFactor(e) * (speed - 1.0f) / 32;
+    }
     int v = volume(e);
-    if (speed == 0.0f) v = 0;
+    if (speed == 0.0f) {
+      v = 0;
+    }
     if (volumeFactor(e) != 0) {
       if (::zm::ww_se_id(sound) == JA_SE_LK_HOFUKU) {
         v = speed < 1.2f ? 0 : int((speed - 1.2f) * 35.0f);

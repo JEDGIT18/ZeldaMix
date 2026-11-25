@@ -14,7 +14,9 @@ namespace hd::gc {
 std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
   const Bytes data = maybe_yaz0(archive);
   const View v(data);
-  if (!v.magic(0, "RARC")) throw FormatError("not a RARC archive");
+  if (!v.magic(0, "RARC")) {
+    throw FormatError("not a RARC archive");
+  }
   const size_t info = 0x20;
   const size_t nodeOff = info + v.u32(info + 4);
   const size_t entOff = info + v.u32(info + 0xC);
@@ -25,8 +27,9 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
   auto walk = [&](auto&& self, uint32_t node,
                   const std::string& prefix) -> void {
     if (stack.size() > 32 ||
-        std::find(stack.begin(), stack.end(), int(node)) != stack.end())
+        std::find(stack.begin(), stack.end(), int(node)) != stack.end()) {
       return;
+    }
     stack.push_back(int(node));
     const size_t n = nodeOff + size_t(node) * 0x10;
     const uint16_t count = v.u16(n + 0xA);
@@ -37,7 +40,9 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
       const std::string name = v.cstr(strOff + v.u16(e + 6));
       const uint32_t off = v.u32(e + 8), size = v.u32(e + 0xC);
       if (flags & 0x02) {
-        if (name == "." || name == "..") continue;
+        if (name == "." || name == "..") {
+          continue;
+        }
         self(self, off, prefix + name + "/");
       } else {
         const uint8_t* p = v.at(dataBase + off, size);
@@ -57,15 +62,18 @@ namespace {
 std::vector<std::string> name_table(const View& v, size_t off) {
   std::vector<std::string> out;
   const uint16_t n = v.u16(off);
-  for (uint16_t i = 0; i < n; i++)
+  for (uint16_t i = 0; i < n; i++) {
     out.push_back(v.cstr(off + v.u16(off + 4 + size_t(i) * 4 + 2)));
+  }
   return out;
 }
 
 std::array<float, 3> normalize3(std::array<float, 3> a) {
   const float l = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
   if (l > 1e-8f) {
-    for (float& x : a) x /= l;
+    for (float& x : a) {
+      x /= l;
+    }
   }
   return a;
 }
@@ -74,19 +82,24 @@ std::array<float, 3> normalize3(std::array<float, 3> a) {
 
 Model read_model(const Bytes& j3d) {
   const View v(j3d);
-  if (!v.magic(0, "J3D2")) throw FormatError("not a J3D model");
+  if (!v.magic(0, "J3D2")) {
+    throw FormatError("not a J3D model");
+  }
   std::map<std::string, size_t> chunk;
   for (size_t o = 0x20; o + 8 <= v.size();) {
     const std::string tag(reinterpret_cast<const char*>(v.at(o, 4)), 4);
     const uint32_t size = v.u32(o + 4);
     chunk[tag] = o;
-    if (size == 0) break;
+    if (size == 0) {
+      break;
+    }
     o += size;
   }
   for (const char* need :
        {"INF1", "VTX1", "EVP1", "DRW1", "JNT1", "SHP1", "MAT3"}) {
-    if (!chunk.count(need))
+    if (!chunk.count(need)) {
       throw FormatError(std::string("J3D model without ") + need);
+    }
   }
   Model m;
 
@@ -101,22 +114,26 @@ Model read_model(const Bytes& j3d) {
   std::vector<std::pair<uint16_t, uint16_t>> hier;
   for (size_t h = io + v.u32(io + 0x14);; h += 4) {
     const uint16_t t = v.u16(h), val = v.u16(h + 2);
-    if (t == 0) break;
+    if (t == 0) {
+      break;
+    }
     hier.emplace_back(t, val);
   }
   {
     std::vector<int> st{-1};
     int last = -1;
     for (const auto& [t, val] : hier) {
-      if (t == 1)
+      if (t == 1) {
         st.push_back(last);
-      else if (t == 2)
+      } else if (t == 2) {
         st.pop_back();
-      else if (t == 0x10 && val < nj) {
+      } else if (t == 0x10 && val < nj) {
         parent[val] = st.empty() ? -1 : st.back();
         last = val;
       }
-      if (st.empty()) st.push_back(-1);
+      if (st.empty()) {
+        st.push_back(-1);
+      }
     }
   }
   std::vector<Mtx34> local(nj);
@@ -133,7 +150,9 @@ Model read_model(const Bytes& j3d) {
   m.bindWorld.assign(nj, mtx_identity());
   std::vector<int> done(nj, 0);
   auto world_of = [&](auto&& self, int i, int depth) -> Mtx34 {
-    if (done[size_t(i)] || depth > 64) return m.bindWorld[size_t(i)];
+    if (done[size_t(i)] || depth > 64) {
+      return m.bindWorld[size_t(i)];
+    }
     const int p = parent[size_t(i)];
     m.bindWorld[size_t(i)] =
         p >= 0 ? mtx_mul(self(self, p, depth + 1), local[size_t(i)])
@@ -141,7 +160,9 @@ Model read_model(const Bytes& j3d) {
     done[size_t(i)] = 1;
     return m.bindWorld[size_t(i)];
   };
-  for (int i = 0; i < nj; i++) world_of(world_of, i, 0);
+  for (int i = 0; i < nj; i++) {
+    world_of(world_of, i, 0);
+  }
 
   // draw matrices: DRW1 (rigid joint / envelope) + EVP1 envelopes
   const size_t dr = chunk["DRW1"];
@@ -154,15 +175,20 @@ Model read_model(const Bytes& j3d) {
   std::vector<std::vector<std::pair<int, float>>> envs(nev);
   for (uint16_t i = 0, k = 0; i < nev; i++) {
     const uint8_t c = v.u8(evCnt + i);
-    for (uint8_t q = 0; q < c; q++, k++)
+    for (uint8_t q = 0; q < c; q++, k++) {
       envs[i].push_back(
           {v.u16(evIdx + 2 * size_t(k)), v.f32(evW + 4 * size_t(k))});
+    }
   }
   auto draw_joints = [&](uint16_t d) -> std::vector<std::pair<int, float>> {
-    if (d >= ndr) throw FormatError("J3D draw matrix out of range");
+    if (d >= ndr) {
+      throw FormatError("J3D draw matrix out of range");
+    }
     const uint16_t idx = v.u16(drI + 2 * size_t(d));
     if (v.u8(drW + d)) {
-      if (idx >= nev) throw FormatError("J3D envelope out of range");
+      if (idx >= nev) {
+        throw FormatError("J3D envelope out of range");
+      }
       return envs[idx];
     }
     return {{int(idx), 1.0f}};
@@ -172,7 +198,9 @@ Model read_model(const Bytes& j3d) {
   const size_t vo = chunk["VTX1"];
   const size_t fmtOff = vo + v.u32(vo + 8);
   uint32_t arr[13];
-  for (int i = 0; i < 13; i++) arr[i] = v.u32(vo + 0xC + 4 * size_t(i));
+  for (int i = 0; i < 13; i++) {
+    arr[i] = v.u32(vo + 0xC + 4 * size_t(i));
+  }
   struct Fmt {
     uint32_t cnt = 0, type = 0;
     uint8_t frac = 0;
@@ -181,27 +209,42 @@ Model read_model(const Bytes& j3d) {
   std::map<uint32_t, Fmt> fmts;
   for (size_t f = fmtOff;; f += 16) {
     const uint32_t attr = v.u32(f);
-    if (attr == 0xFF) break;
+    if (attr == 0xFF) {
+      break;
+    }
     fmts[attr] = Fmt{v.u32(f + 4), v.u32(f + 8), v.u8(f + 12), true};
   }
   auto slot_of = [](uint32_t attr) -> int {
-    if (attr == 9) return 0;
-    if (attr == 0xA) return 1;
-    if (attr == 0xB) return 3;
-    if (attr == 0xC) return 4;
-    if (attr >= 0xD && attr <= 0x14) return 5 + int(attr - 0xD);
+    if (attr == 9) {
+      return 0;
+    }
+    if (attr == 0xA) {
+      return 1;
+    }
+    if (attr == 0xB) {
+      return 3;
+    }
+    if (attr == 0xC) {
+      return 4;
+    }
+    if (attr >= 0xD && attr <= 0x14) {
+      return 5 + int(attr - 0xD);
+    }
     return -1;
   };
   auto read_vec = [&](uint32_t attr, uint32_t index, int comps, float* out) {
     const Fmt& f = fmts[attr];
     const int s = slot_of(attr);
-    if (s < 0 || arr[s] == 0) throw FormatError("J3D vertex array missing");
+    if (s < 0 || arr[s] == 0) {
+      throw FormatError("J3D vertex array missing");
+    }
     const size_t base = vo + arr[s];
     const size_t sz = f.type == 4 ? 4 : (f.type >= 2 ? 2 : 1);
     float scale = 1.0f / float(1u << f.frac);
-    if (attr == 0xA)
+    if (attr == 0xA) {
       scale =
           f.type == 1 ? 1.0f / 64.0f : (f.type == 3 ? 1.0f / 16384.0f : scale);
+    }
     for (int c = 0; c < comps; c++) {
       const size_t o = base + (size_t(index) * size_t(comps) + size_t(c)) * sz;
       switch (f.type) {
@@ -218,11 +261,13 @@ Model read_model(const Bytes& j3d) {
     const size_t base = vo + arr[slot_of(attr)];
     out[0] = out[1] = out[2] = out[3] = 1.0f;
     if (f.type == 5) {
-      for (int c = 0; c < 4; c++)
+      for (int c = 0; c < 4; c++) {
         out[c] = v.u8(base + size_t(index) * 4 + size_t(c)) / 255.0f;
+      }
     } else if (f.type == 2) {
-      for (int c = 0; c < 3; c++)
+      for (int c = 0; c < 3; c++) {
         out[c] = v.u8(base + size_t(index) * 3 + size_t(c)) / 255.0f;
+      }
     }
   };
 
@@ -234,10 +279,11 @@ Model read_model(const Bytes& j3d) {
   {
     int cur = -1;
     for (const auto& [t, val] : hier) {
-      if (t == 0x11)
+      if (t == 0x11) {
         cur = val;
-      else if (t == 0x12)
+      } else if (t == 0x12) {
         shapeMat[val] = cur;
+      }
     }
   }
 
@@ -254,7 +300,9 @@ Model read_model(const Bytes& j3d) {
     std::vector<std::pair<uint32_t, uint32_t>> desc;
     for (size_t q = sDesc + descOff;; q += 8) {
       const uint32_t a = v.u32(q), t = v.u32(q + 4);
-      if (a == 0xFF) break;
+      if (a == 0xFF) {
+        break;
+      }
       desc.emplace_back(a, t);
     }
     SkinnedShape out;
@@ -265,10 +313,14 @@ Model read_model(const Bytes& j3d) {
       const size_t mi = sMtxI + (size_t(mtxIdx) + g) * 8;
       const uint16_t use = v.u16(mi), mcount = v.u16(mi + 2);
       const uint32_t first = v.u32(mi + 4);
-      if (mcount == 0) cur[0] = use;
+      if (mcount == 0) {
+        cur[0] = use;
+      }
       for (uint16_t c = 0; c < mcount && c < 10; c++) {
         const uint16_t d = v.u16(sMtxT + 2 * (size_t(first) + c));
-        if (d != 0xFFFF) cur[c] = d;
+        if (d != 0xFFFF) {
+          cur[c] = d;
+        }
       }
       const size_t di = sDrawI + (size_t(drawIdx) + g) * 8;
       const uint32_t size = v.u32(di), off = v.u32(di + 4);
@@ -281,7 +333,9 @@ Model read_model(const Bytes& j3d) {
           continue;
         }
         const uint8_t prim = op & 0xF8;
-        if (prim != 0x90 && prim != 0x98 && prim != 0xA0) break;
+        if (prim != 0x90 && prim != 0x98 && prim != 0xA0) {
+          break;
+        }
         const uint16_t n = v.u16(p + 1);
         p += 3;
         std::vector<uint32_t> ids;
@@ -303,12 +357,19 @@ Model read_model(const Bytes& j3d) {
                     [](auto& x, auto& y) { return x.second > y.second; });
           float pos[3] = {}, nrm[3] = {0, 1, 0}, uv[2] = {},
                 col[4] = {1, 1, 1, 1};
-          if (!vals.count(9)) throw FormatError("J3D vertex without position");
+          if (!vals.count(9)) {
+            throw FormatError("J3D vertex without position");
+          }
           read_vec(9, vals[9], fmts[9].cnt == 1 ? 3 : 2, pos);
-          if (vals.count(0xA) && fmts[0xA].on) read_vec(0xA, vals[0xA], 3, nrm);
-          if (vals.count(0xD) && fmts[0xD].on)
+          if (vals.count(0xA) && fmts[0xA].on) {
+            read_vec(0xA, vals[0xA], 3, nrm);
+          }
+          if (vals.count(0xD) && fmts[0xD].on) {
             read_vec(0xD, vals[0xD], fmts[0xD].cnt == 1 ? 2 : 1, uv);
-          if (vals.count(0xB) && fmts[0xB].on) read_color(0xB, vals[0xB], col);
+          }
+          if (vals.count(0xB) && fmts[0xB].on) {
+            read_color(0xB, vals[0xB], col);
+          }
           std::array<float, 3> P{pos[0], pos[1], pos[2]},
               N{nrm[0], nrm[1], nrm[2]};
           std::array<int, 4> J{-1, -1, -1, -1};
@@ -326,7 +387,9 @@ Model read_model(const Bytes& j3d) {
               W[q] = js[q].second;
               sum += W[q];
             }
-            for (float& x : W) x = sum > 0 ? x / sum : x;
+            for (float& x : W) {
+              x = sum > 0 ? x / sum : x;
+            }
           }
           out.positions.push_back(P);
           out.normals.push_back(normalize3(N));
@@ -339,26 +402,33 @@ Model read_model(const Bytes& j3d) {
         // GX winding -> the converter's (BFRES) winding: the BMD writer turns
         // it back
         auto tri = [&](uint32_t a, uint32_t b, uint32_t c) {
-          if (a == b || b == c || a == c) return;
+          if (a == b || b == c || a == c) {
+            return;
+          }
           out.triangles.insert(out.triangles.end(), {a, c, b});
         };
         if (prim == 0x90) {
-          for (size_t k = 0; k + 2 < ids.size(); k += 3)
+          for (size_t k = 0; k + 2 < ids.size(); k += 3) {
             tri(ids[k], ids[k + 1], ids[k + 2]);
+          }
         } else if (prim == 0x98) {
           for (size_t k = 0; k + 2 < ids.size(); k++) {
-            if (k & 1)
+            if (k & 1) {
               tri(ids[k + 1], ids[k], ids[k + 2]);
-            else
+            } else {
               tri(ids[k], ids[k + 1], ids[k + 2]);
+            }
           }
         } else {
-          for (size_t k = 1; k + 1 < ids.size(); k++)
+          for (size_t k = 1; k + 1 < ids.size(); k++) {
             tri(ids[0], ids[k], ids[k + 1]);
+          }
         }
       }
     }
-    if (!out.joints.empty()) out.bone = uint32_t(std::max(0, out.joints[0][0]));
+    if (!out.joints.empty()) {
+      out.bone = uint32_t(std::max(0, out.joints[0][0]));
+    }
     out.skinCount = 4;
     m.shapes.push_back(std::move(out));
   }
@@ -414,7 +484,9 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
   const size_t img = v.u32(0x1C);
   rgba.assign(size_t(w) * h * 4, 0);
   auto pal = [&](uint32_t i, uint8_t* o) {
-    if (i >= palCount) i = 0;
+    if (i >= palCount) {
+      i = 0;
+    }
     palette_color(palFmt, v.u16(palOff + 2 * size_t(i)), o);
   };
   int bw = 8, bh = 4;
@@ -453,8 +525,9 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
         p += 64;
         for (int i = 0; i < 16; i++) {
           const uint32_t x = bx + uint32_t(i % 4), y = by + uint32_t(i / 4);
-          if (x < w && y < h)
+          if (x < w && y < h) {
             std::memcpy(&rgba[(size_t(y) * w + x) * 4], px[i], 4);
+          }
         }
         continue;
       }
@@ -481,8 +554,9 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
             const uint32_t x = bx + uint32_t((sb & 1) * 4 + i % 4),
                            y = by + uint32_t((sb >> 1) * 4 + i / 4);
             const int sel = int((bits >> (30 - 2 * i)) & 3);
-            if (x < w && y < h)
+            if (x < w && y < h) {
               std::memcpy(&rgba[(size_t(y) * w + x) * 4], c[sel], 4);
+            }
           }
         }
         continue;
@@ -525,7 +599,9 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
                                 std::to_string(fmt));
           }
           const uint32_t x = bx + uint32_t(tx), y = by + uint32_t(ty);
-          if (x < w && y < h) std::memcpy(&rgba[(size_t(y) * w + x) * 4], o, 4);
+          if (x < w && y < h) {
+            std::memcpy(&rgba[(size_t(y) * w + x) * 4], o, 4);
+          }
         }
       }
       // 4-bit units

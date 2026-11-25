@@ -93,12 +93,16 @@ SoundData g_data;
 std::vector<u8> read_all(const std::string& path) {
   std::vector<u8> b;
   std::FILE* f = std::fopen(path.c_str(), "rb");
-  if (!f) return b;
+  if (!f) {
+    return b;
+  }
   std::fseek(f, 0, SEEK_END);
   const long n = std::ftell(f);
   std::fseek(f, 0, SEEK_SET);
   b.resize(size_t(n > 0 ? n : 0));
-  if (!b.empty() && std::fread(b.data(), 1, b.size(), f) != b.size()) b.clear();
+  if (!b.empty() && std::fread(b.data(), 1, b.size(), f) != b.size()) {
+    b.clear();
+  }
   std::fclose(f);
   return b;
 }
@@ -117,10 +121,14 @@ void find_dispatch(SoundData& d) {
   }
   for (size_t r = 0; r < roots.size() && r < 2; r++) {
     size_t p = roots[r];
-    if (p + 5 > s.size() || s[p] != 0xC4) continue;
+    if (p + 5 > s.size() || s[p] != 0xC4) {
+      continue;
+    }
     p += 5;  // call (register setup)
     for (int i = 0; i < 16 && p + 5 <= s.size() && s[p] == 0xC1; i++, p += 5) {
-      if (i % 4 != 0) continue;
+      if (i % 4 != 0) {
+        continue;
+      }
       const u32 code = rd24(&s[p + 2]);
       for (size_t q = code; q + 6 <= std::min<size_t>(s.size(), code + 0x200);
            q++) {
@@ -135,7 +143,9 @@ void find_dispatch(SoundData& d) {
 
 bool load_data_now() {
   SoundData& d = g_data;
-  if (d.tried) return d.ok;
+  if (d.tried) {
+    return d.ok;
+  }
   d.tried = true;
   const std::string dir = hd_cache_dir() + "/sound/";
   d.aaf = read_all(dir + "JaiInit.aaf");
@@ -151,9 +161,13 @@ bool load_data_now() {
   for (;;) {
     const u32 type = rd32(a + pos);
     pos += 4;
-    if (type == 0) break;
+    if (type == 0) {
+      break;
+    }
     if (type != 2 && type != 3) {
-      if (type == 1) d.table = rd32(a + pos);
+      if (type == 1) {
+        d.table = rd32(a + pos);
+      }
       pos += 12;
       continue;
     }
@@ -171,14 +185,18 @@ bool load_data_now() {
       const u32 arc = off + rd32(a + winf + 8);
       const std::string awName(reinterpret_cast<const char*>(a + arc));
       std::vector<u8> aw = read_all(dir + awName);
-      if (aw.empty()) continue;  // not one of Link's (convert.cpp copies those)
+      if (aw.empty()) {
+        continue;  // not one of Link's (convert.cpp copies those)
+      }
       auto& stored = d.aw[id] = std::move(aw);
       const u32 ctrl = off + rd32(a + off + rd32(a + wbct + 0xC) + 0xC);
       const u32 count = rd32(a + arc + 0x70);
       for (u32 w = 0; w < count; w++) {
         const u8* wv = a + off + rd32(a + arc + 0x74 + 4 * w);
         const u32 start = rd32(wv + 8), length = rd32(wv + 0xC);
-        if (size_t(start) + length > stored.size()) continue;
+        if (size_t(start) + length > stored.size()) {
+          continue;
+        }
         Wave wave;
         wave.info.mWaveFormat = wv[1];
         wave.info.mBaseKey = wv[2];
@@ -225,7 +243,9 @@ void start_loading() {
 }
 
 bool load_data() {
-  if (g_loadState.load() == 2) return g_data.ok;
+  if (g_loadState.load() == 2) {
+    return g_data.ok;
+  }
   start_loading();
   return false;
 }
@@ -325,13 +345,18 @@ JASOscillator::Data* bank_osc(u32 bankOff, u32 oscRel) {
 
 // tww TInstRand / TInstSense getY
 f32 effect_y(const u8* e, bool sense, int key, int vel) {
-  if (!sense)
+  if (!sense) {
     return (ww_rand01() * 2.0f - 0.9999999f) * rdf(e + 8) + rdf(e + 4);
+  }
   const int trig = e[1], center = e[2];
   const f32 lo = rdf(e + 4), hi = rdf(e + 8);
   const int v = trig == 1 ? vel : trig == 2 ? key : 0;
-  if (center == 0x7F || center == 0) return lo + f32(v) * (hi - lo) / 127.0f;
-  if (v < center) return lo + (1.0f - lo) * (f32(v) / f32(center));
+  if (center == 0x7F || center == 0) {
+    return lo + f32(v) * (hi - lo) / 127.0f;
+  }
+  if (v < center) {
+    return lo + (1.0f - lo) * (f32(v) / f32(center));
+  }
   return (hi - 1.0f) * (f32(v - center) / f32(0x7F - center)) + 1.0f;
 }
 
@@ -358,10 +383,14 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
                   u32 bank) {
   const u8* a = g_data.aaf.data();
   const u32 percRel = rd32(a + bank + 0x3B4 + 4 * (prog - 0xE4));
-  if (!percRel || key < 0 || key >= 0x80) return false;
+  if (!percRel || key < 0 || key >= 0x80) {
+    return false;
+  }
   const u8* perc = a + bank + percRel;
   const u32 mapRel = rd32(perc + 0x88 + 4 * key);
-  if (!mapRel) return false;
+  if (!mapRel) {
+    return false;
+  }
   const u8* pm = a + bank + mapRel;
   np.volume = rdf(pm);
   np.pitch = rdf(pm + 4);
@@ -376,7 +405,9 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
   }
   for (int j = 0; j < 2; j++) {
     const u32 e = rd32(pm + 8 + 4 * j);
-    if (!e) continue;
+    if (!e) {
+      continue;
+    }
     const u8* ep = a + bank + e;
     const f32 y = effect_y(ep, false, key, vel);
     switch (ep[0]) {
@@ -389,8 +420,12 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
   const u32 vcount = rd32(pm + 0x10);
   for (u32 v = 0; v < vcount; v++) {
     const u8* vm = a + bank + rd32(pm + 0x14 + 4 * v);
-    if (vel > vm[0]) continue;
-    if (!use_vmap(vm, np, vbank, prog, key)) return false;
+    if (vel > vm[0]) {
+      continue;
+    }
+    if (!use_vmap(vm, np, vbank, prog, key)) {
+      return false;
+    }
     np.osc[np.oscCount++] = default_env();
     return true;
   }
@@ -399,25 +434,33 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
 
 bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
   const auto b = g_data.ibnk.find(vbank);
-  if (b != g_data.ibnk.end() && prog >= 0xE4 && prog < 0xF0)
+  if (b != g_data.ibnk.end() && prog >= 0xE4 && prog < 0xF0) {
     return resolve_drum(vbank, prog, key, vel, np, b->second);
-  if (b == g_data.ibnk.end() || prog >= 0x80) return false;
+  }
+  if (b == g_data.ibnk.end() || prog >= 0x80) {
+    return false;
+  }
   const u8* a = g_data.aaf.data();
   const u32 bank = b->second;
   const u32 instRel = rd32(a + bank + 0x24 + 4 * prog);
-  if (!instRel) return false;
+  if (!instRel) {
+    return false;
+  }
   const u8* inst = a + bank + instRel;
   np.volume = rdf(inst + 8);
   np.pitch = rdf(inst + 0xC);
   np.pan = 0.5f;
   np.oscCount = 0;
   for (int j = 0; j < 2; j++) {
-    if (const u32 o = rd32(inst + 0x10 + 4 * j))
+    if (const u32 o = rd32(inst + 0x10 + 4 * j)) {
       np.osc[np.oscCount++] = bank_osc(bank, o);
+    }
   }
   for (int j = 0; j < 4; j++) {
     const u32 e = rd32(inst + 0x18 + 4 * j);
-    if (!e) continue;
+    if (!e) {
+      continue;
+    }
     const u8* ep = a + bank + e;
     const f32 y = effect_y(ep, j >= 2, key, vel);
     switch (ep[0]) {
@@ -430,13 +473,21 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
   const u32 regions = rd32(inst + 0x28);
   for (u32 i = 0; i < regions; i++) {
     const u8* km = a + bank + rd32(inst + 0x2C + 4 * i);
-    if (key > km[0]) continue;
+    if (key > km[0]) {
+      continue;
+    }
     const u32 vcount = rd32(km + 4);
     for (u32 v = 0; v < vcount; v++) {
       const u8* vm = a + bank + rd32(km + 8 + 4 * v);
-      if (vel > vm[0]) continue;
-      if (!use_vmap(vm, np, vbank, prog, key)) return false;
-      if (np.oscCount == 0) np.osc[np.oscCount++] = default_env();
+      if (vel > vm[0]) {
+        continue;
+      }
+      if (!use_vmap(vm, np, vbank, prog, key)) {
+        return false;
+      }
+      if (np.oscCount == 0) {
+        np.osc[np.oscCount++] = default_env();
+      }
       return true;
     }
     return false;
@@ -458,7 +509,9 @@ struct Note {
 Note g_notes[192];
 
 void note_callback(u32 type, JASChannel*, JASDsp::TChannel*, void* data) {
-  if (type == JASChannel::CB_STOP) static_cast<Note*>(data)->ch = nullptr;
+  if (type == JASChannel::CB_STOP) {
+    static_cast<Note*>(data)->ch = nullptr;
+  }
 }
 
 struct Param {
@@ -567,15 +620,23 @@ bool note_live(const Track* t, const Note* n) {
 
 void release_note(Track* t, int slot, u16 rel) {
   Note* n = t->notes[slot];
-  if (note_live(t, n)) n->ch->release(rel);
-  if (n && n->owner == t) n->owner = nullptr;
+  if (note_live(t, n)) {
+    n->ch->release(rel);
+  }
+  if (n && n->owner == t) {
+    n->owner = nullptr;
+  }
   t->notes[slot] = nullptr;
 }
 
 void close_track(Track* t) {
-  if (!t) return;
+  if (!t) {
+    return;
+  }
   t->alive = false;
-  for (int i = 0; i < 8; i++) release_note(t, i, 0);
+  for (int i = 0; i < 8; i++) {
+    release_note(t, i, 0);
+  }
   for (Track*& c : t->children) {
     close_track(c);
     c = nullptr;
@@ -583,21 +644,25 @@ void close_track(Track* t) {
 }
 
 u16 read_reg(Track* t, u8 r) {
-  if (r >= 0x40) return t->ports[(r - 0x40) & 0xF];
+  if (r >= 0x40) {
+    return t->ports[(r - 0x40) & 0xF];
+  }
   switch (r) {
     case 0x20: return t->regs[6] >> 8;
     case 0x21: return t->regs[6] & 0xFF;
     case 0x22: return u16((t->regs[0] & 0xFF) << 8 | (t->regs[1] & 0xFF));
     case 0x2C: {
       u16 m = 0;
-      for (int i = 15; i >= 0; i--)
+      for (int i = 15; i >= 0; i--) {
         m = u16(m << 1 | (t->children[i] && t->children[i]->alive ? 1 : 0));
+      }
       return m;
     }
     case 0x2D: {
       u16 m = 0;
-      for (int i = 7; i >= 0; i--)
+      for (int i = 7; i >= 0; i--) {
         m = u16(m << 1 | (note_live(t, t->notes[i]) ? 0 : 1));
+      }
       return m;
     }
     case 0x30: return t->lp > 0 ? t->loops[t->lp - 1].count : 0;
@@ -605,7 +670,9 @@ u16 read_reg(Track* t, u8 r) {
   }
 }
 u32 read_reg32(Track* t, u8 r) {
-  if (r == 0x23) return u32(t->regs[4]) << 16 | t->regs[5];
+  if (r == 0x23) {
+    return u32(t->regs[4]) << 16 | t->regs[5];
+  }
   return read_reg(t, r);
 }
 
@@ -628,7 +695,9 @@ void write_reg(Track* t, u8 r, u16 v) {
       break;
     default: break;
   }
-  if (r < 64) t->regs[r] = v;
+  if (r < 64) {
+    t->regs[r] = v;
+  }
   t->flag = f;
 }
 
@@ -689,19 +758,24 @@ f32 track_volume(const Track* t) {
   f32 v = 1.0f;
   for (; t; t = t->parent) {
     v *= t->volumeMode == 0 ? t->vol.cur * t->vol.cur : t->vol.cur;
-    if (t->rootChild >= 0) v *= t->sound->layers[t->rootChild].cur;
+    if (t->rootChild >= 0) {
+      v *= t->sound->layers[t->rootChild].cur;
+    }
   }
   return v;
 }
 f32 track_pitch(const Track* t) {
   f32 p = 1.0f;
-  for (; t; t = t->parent)
+  for (; t; t = t->parent) {
     p *= std::exp2(t->pitch.cur * f32(t->regs[7]) / 12.0f);
+  }
   return p;
 }
 f32 track_pan(const Track* t) {
   f32 p = 0.0f;
-  for (; t; t = t->parent) p += t->pan.cur - 0.5f;
+  for (; t; t = t->parent) {
+    p += t->pan.cur - 0.5f;
+  }
   return p;
 }
 
@@ -727,7 +801,9 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
         t->sound->id, vbank, prog, key, vel);
     return nullptr;
   }
-  if (!np.drum || t->directRelease != 0) np.directRelease = t->directRelease;
+  if (!np.drum || t->directRelease != 0) {
+    np.directRelease = t->directRelease;
+  }
   static JASOscillator::Data s_adsr[256];
   static JASOscillator::Point s_adsrPts[256][4];
   static int s_adsrNext = 0;
@@ -736,9 +812,10 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
     // TTrack::overwriteOsc); ring storage outlives the channel's attack (TP
     // keeps pointers to the data and its table)
     const int i = s_adsrNext++ & 255;
-    for (int p = 0; p < 4; p++)
+    for (int p = 0; p < 4; p++) {
       s_adsrPts[i][p] = {t->adsr[p * 3], t->adsr[p * 3 + 1],
                          t->adsr[p * 3 + 2]};
+    }
     s_adsr[i] = *np.osc[0];
     s_adsr[i].mTable = s_adsrPts[i];
     np.osc[0] = &s_adsr[i];
@@ -750,7 +827,9 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
       break;
     }
   }
-  if (!n) return nullptr;
+  if (!n) {
+    return nullptr;
+  }
   g_current = np;
   n->owner = t;
   n->slot = slot;
@@ -800,7 +879,9 @@ bool command(Reader& r, u8 op, u32 extra) {
     }
     if (cond(t, fl)) {
       if (op == 0xC4) {
-        if (t->sp >= 8) return t->alive = false, true;
+        if (t->sp >= 8) {
+          return t->alive = false, true;
+        }
         t->stack[t->sp++] = t->pc;
       }
       t->pc = dest;
@@ -809,7 +890,9 @@ bool command(Reader& r, u8 op, u32 extra) {
   }
   if (op == 0xC6) {  // ret
     if (cond(t, r.b())) {
-      if (t->sp == 0) return t->alive = false, true;
+      if (t->sp == 0) {
+        return t->alive = false, true;
+      }
       t->pc = t->stack[--t->sp];
     }
     return false;
@@ -821,7 +904,9 @@ bool command(Reader& r, u8 op, u32 extra) {
       const int i = a[0] & 0xF;
       close_track(t->children[i]);
       t->children[i] = new_track(t->sound, t, a[1]);
-      if (!t->parent) t->children[i]->rootChild = i;
+      if (!t->parent) {
+        t->children[i]->rootChild = i;
+      }
       break;
     }
     case 0xC2:  // opentrackbros
@@ -829,11 +914,15 @@ bool command(Reader& r, u8 op, u32 extra) {
         const int i = a[0] & 0xF;
         close_track(t->parent->children[i]);
         t->parent->children[i] = new_track(t->sound, t->parent, a[1]);
-        if (!t->parent->parent) t->parent->children[i]->rootChild = i;
+        if (!t->parent->parent) {
+          t->parent->children[i]->rootChild = i;
+        }
       }
       break;
     case 0xC9:  // loop start
-      if (t->lp < 8) t->loops[t->lp++] = {t->pc, u16(a[0])};
+      if (t->lp < 8) {
+        t->loops[t->lp++] = {t->pc, u16(a[0])};
+      }
       break;
     case 0xCA:  // loop end
       if (t->lp > 0) {
@@ -856,11 +945,14 @@ bool command(Reader& r, u8 op, u32 extra) {
     case 0xCF:
     case 0xEA: t->wait = s32(a[0]); return a[0] != 0;
     case 0xD1:
-      if (t->parent) t->parent->ports[a[0] & 0xF] = u16(a[1]);
+      if (t->parent) {
+        t->parent->ports[a[0] & 0xF] = u16(a[1]);
+      }
       break;
     case 0xD2:
-      if (Track* c = t->children[(a[0] >> 4) & 0xF])
+      if (Track* c = t->children[(a[0] >> 4) & 0xF]) {
         c->ports[a[0] & 0xF] = u16(a[1]);
+      }
       break;
     // simpleadsr: attack, decay, (time), sustain, release (tww sAdsTable)
     case 0xD8:
@@ -911,12 +1003,16 @@ void reg_op(Reader& r, u8 p) {
   } else if (p == 9) {
     const u8 c = r.b();
     i1 = c & 0xC, i2 = c & 0xF0;
-    if (i1 == 8) i1 = 16;
+    if (i1 == 8) {
+      i1 = 16;
+    }
   } else {
     i1 = p & 0xC, i2 = p & 3;
   }
   const u8 dst = r.b();
-  if (i2 == 10) r.b();  // table register (loadTbl): unused by the sound effects
+  if (i2 == 10) {
+    r.b();  // table register (loadTbl): unused by the sound effects
+  }
   s16 s0 = 0;
   switch (i1) {
     case 0: s0 = s16(read_reg(t, r.b())); break;
@@ -933,7 +1029,9 @@ void reg_op(Reader& r, u8 p) {
   switch (i2) {
     case 0: break;
     case 1:
-      if (i1 == 4) s0 = s16(s8(s0));
+      if (i1 == 4) {
+        s0 = s16(s8(s0));
+      }
       s0 = s16(s0 + s1);
       break;
     case 2: {
@@ -946,7 +1044,9 @@ void reg_op(Reader& r, u8 p) {
     case 11: s0 = s16(s1 - s0); break;
     case 0x10:
     case 0x20:
-      if (i1 == 4) s0 = s16(s8(s0));
+      if (i1 == 4) {
+        s0 = s16(s8(s0));
+      }
       s0 = s16(s0 < 0 ? (i2 == 0x10 ? u16(s1) >> -s0 : s1 >> -s0)
                       : (i2 == 0x10 ? u16(s1) << s0 : s1 << s0));
       break;
@@ -978,33 +1078,49 @@ void run(Track* t) {
       u8 key = (fl & 0x80) ? u8(read_reg(t, op)) : op;
       key = u8(key + t->transpose);
       u8 vel = r.b();
-      if (vel & 0x80) vel = u8(read_reg(t, vel & 0x7F));
+      if (vel & 0x80) {
+        vel = u8(read_reg(t, vel & 0x7F));
+      }
       int nid = fl & 7;
       if (nid == 0) {
         u8 gate = r.b();
-        if (gate & 0x80) gate = u8(read_reg(t, gate & 0x7F));
+        if (gate & 0x80) {
+          gate = u8(read_reg(t, gate & 0x7F));
+        }
         const int n = (fl >> 3) & 3;
         u32 len = 0;
-        for (int i = 0; i < n; i++) len = len << 8 | r.b();
-        if (n == 1 && (len & 0x80)) len = read_reg(t, u8(len & 0x7F));
+        for (int i = 0; i < n; i++) {
+          len = len << 8 | r.b();
+        }
+        if (n == 1 && (len & 0x80)) {
+          len = read_reg(t, u8(len & 0x7F));
+        }
         Note* note = note_on(t, 0, key, vel);
         if (len == 0) {  // plays to the wave's end; the track waits for it
           t->wait = -1;
           t->waitNote = note;
           return;
         }
-        if (note) note->releaseIn = s32(len * gate / 100);
+        if (note) {
+          note->releaseIn = s32(len * gate / 100);
+        }
         t->wait = s32(len);
         return;
       }
-      if ((fl >> 3) & 3) nid = read_reg(t, u8(nid - 1)) & 7;
-      if ((fl >> 5) & 1) r.b();  // skip samples (register)
+      if ((fl >> 3) & 3) {
+        nid = read_reg(t, u8(nid - 1)) & 7;
+      }
+      if ((fl >> 5) & 1) {
+        r.b();  // skip samples (register)
+      }
       note_on(t, nid, key, vel);
       continue;
     }
     if ((op & 0xF0) == 0x80 && !(op & 7)) {  // wait
       t->wait = op == 0x80 ? r.b() : r.h();
-      if (t->wait) return;
+      if (t->wait) {
+        return;
+      }
       continue;
     }
     if ((op & 0xF0) == 0x80 || op == 0xF9) {  // note off
@@ -1016,7 +1132,9 @@ void run(Track* t) {
       u32 rel = 0;
       if (o & 8) {
         rel = r.b();
-        if (rel > 100) rel = (rel - 98) * 20;
+        if (rel > 100) {
+          rel = (rel - 98) * 20;
+        }
       }
       release_note(t, o & 7, u16(rel));
       continue;
@@ -1044,41 +1162,58 @@ void run(Track* t) {
           default: break;
         }
         const f32 v = f32(data) / f32(0x7FFF);
-        if (target == 0) t->vol.set(v, time);
-        if (target == 1) t->pitch.set(v, time);
-        if (target == 3) t->pan.set(v, time);
+        if (target == 0) {
+          t->vol.set(v, time);
+        }
+        if (target == 1) {
+          t->pitch.set(v, time);
+        }
+        if (target == 3) {
+          t->pan.set(v, time);
+        }
         continue;
       }
       case 0xA0: reg_op(r, op & 0xF); continue;
       case 0xB0: {  // command with register arguments (tww RegCmd_Process)
         const int useReg = (op >> 3) & 1, n = op & 7;
         u8 cmd = r.b();
-        if (useReg) cmd = u8(read_reg(t, cmd));
+        if (useReg) {
+          cmd = u8(read_reg(t, cmd));
+        }
         u32 extra = 0;
         if (!useReg || n) {
           u8 c = r.b();
           u32 bits = 3;
           for (int i = 0; i < n + 1; i++, c = u8(c << 1), bits <<= 2) {
-            if (c & 0x80) extra |= bits;
+            if (c & 0x80) {
+              extra |= bits;
+            }
           }
         }
-        if (cmd >= 0xC0 && command(r, cmd, extra)) return;
+        if (cmd >= 0xC0 && command(r, cmd, extra)) {
+          return;
+        }
         continue;
       }
       default:
-        if (command(r, op, 0)) return;
+        if (command(r, op, 0)) {
+          return;
+        }
         continue;
     }
   }
   if (r.bad || t->alive) {
-    if (r.bad)
+    if (r.bad) {
       ::zm::dev("WW sound {:#x}: track ran off the sequence", t->sound->id);
+    }
     t->alive = false;
   }
 }
 
 void tick_track(Track* t) {
-  if (!t) return;
+  if (!t) {
+    return;
+  }
   if (t->alive) {
     tick_params(t);
     if (t->wait == -1) {
@@ -1089,18 +1224,28 @@ void tick_track(Track* t) {
     } else if (t->wait > 0) {
       t->wait--;
     }
-    if (t->wait == 0) run(t);
+    if (t->wait == 0) {
+      run(t);
+    }
   }
-  for (Track* c : t->children) tick_track(c);
+  for (Track* c : t->children) {
+    tick_track(c);
+  }
 }
 
 bool track_busy(const Track* t) {
-  if (t->alive) return true;
+  if (t->alive) {
+    return true;
+  }
   for (Note* n : t->notes) {
-    if (note_live(t, n)) return true;
+    if (note_live(t, n)) {
+      return true;
+    }
   }
   for (const Track* c : t->children) {
-    if (c && track_busy(c)) return true;
+    if (c && track_busy(c)) {
+      return true;
+    }
   }
   return false;
 }
@@ -1108,7 +1253,9 @@ bool track_busy(const Track* t) {
 void stop_sound(Sound* s) {
   for (auto& t : s->tracks) {
     t->alive = false;
-    for (int i = 0; i < 8; i++) release_note(t.get(), i, 0);
+    for (int i = 0; i < 8; i++) {
+      release_note(t.get(), i, 0);
+    }
   }
 }
 
@@ -1120,15 +1267,18 @@ Clock::time_point g_last;
 void audio_update(JASPortArgs*) {
   std::lock_guard lock(g_mutex);
   const Clock::time_point now = Clock::now();
-  if (g_last.time_since_epoch().count() == 0) g_last = now;
+  if (g_last.time_since_epoch().count() == 0) {
+    g_last = now;
+  }
   const f32 dt =
       std::min(std::chrono::duration<f32>(now - g_last).count(), 0.1f);
   g_last = now;
   for (auto& sp : g_sounds) {
     Sound* s = sp.get();
     if (s->level && !s->stop &&
-        now - s->refreshed > std::chrono::milliseconds(150))
+        now - s->refreshed > std::chrono::milliseconds(150)) {
       s->stop = true;
+    }
     if (s->fade != s->fadeTarget) {
       const f32 step = s->fadeRate * dt;
       s->fade = s->fade < s->fadeTarget
@@ -1136,11 +1286,14 @@ void audio_update(JASPortArgs*) {
                     : std::max(s->fade - step, s->fadeTarget);
     }
     for (Sound::Layer& l : s->layers) {
-      if (l.cur != l.target)
+      if (l.cur != l.target) {
         l.cur = l.cur < l.target ? std::min(l.cur + l.rate * dt, l.target)
                                  : std::max(l.cur - l.rate * dt, l.target);
+      }
     }
-    if (s->stopAfterFade && s->fade <= 0.0f) s->stop = true;
+    if (s->stopAfterFade && s->fade <= 0.0f) {
+      s->stop = true;
+    }
     if (s->stop) {
       stop_sound(s);
       continue;
@@ -1150,21 +1303,30 @@ void audio_update(JASPortArgs*) {
       tick_track(s->tracks.front().get());
       for (Note& n : g_notes) {
         if (n.ch && n.owner && n.owner->sound == s && n.releaseIn >= 0 &&
-            --n.releaseIn < 0)
+            --n.releaseIn < 0) {
           n.ch->release(0);
+        }
       }
     }
     s->tickAcc -= f32(int(s->tickAcc));
   }
   for (Note& n : g_notes) {
-    if (n.ch && n.owner) apply_params(n.owner->sound, n.owner, n.ch);
-    if (!n.ch && n.owner && !n.owner->alive) n.owner = nullptr;
+    if (n.ch && n.owner) {
+      apply_params(n.owner->sound, n.owner, n.ch);
+    }
+    if (!n.ch && n.owner && !n.owner->alive) {
+      n.owner = nullptr;
+    }
   }
   std::erase_if(g_sounds, [](const std::unique_ptr<Sound>& s) {
-    if (track_busy(s->tracks.front().get())) return false;
+    if (track_busy(s->tracks.front().get())) {
+      return false;
+    }
     for (Note& n : g_notes) {
       if (n.owner && n.owner->sound == s.get()) {
-        if (n.ch) return false;
+        if (n.ch) {
+          return false;
+        }
         n.owner = nullptr;
       }
     }
@@ -1183,11 +1345,14 @@ void install_on_audio_thread(JASPortArgs*) {
 }
 
 void ensure_running() {
-  if (g_installed) return;
+  if (g_installed) {
+    return;
+  }
   g_installed = true;
   g_handles.resize(g_data.waves.size());
-  for (size_t i = 0; i < g_data.waves.size(); i++)
+  for (size_t i = 0; i < g_data.waves.size(); i++) {
     g_handles[i].wave = &g_data.waves[i];
+  }
   g_update.cmd.setPortCmd(audio_update, &g_update);
   g_install.cmd.setPortCmd(install_on_audio_thread, &g_install);
   g_install.cmd.addPortCmdOnce();
@@ -1199,7 +1364,9 @@ void place(const Vec* pos, f32& volume, f32& pan) {
   volume = 1.0f;
   pan = 0.5f;
   view_class* view = ::dComIfGd_getView();
-  if (!pos || !view) return;
+  if (!pos || !view) {
+    return;
+  }
   Vec p;
   MTXMultVec(view->viewMtx, pos, &p);
   const f32 dist = std::sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
@@ -1209,7 +1376,9 @@ void place(const Vec* pos, f32& volume, f32& pan) {
 
 Sound* find_handle(u32 h) {
   for (auto& s : g_sounds) {
-    if (s->handle == h) return s.get();
+    if (s->handle == h) {
+      return s.get();
+    }
   }
   return nullptr;
 }
@@ -1230,17 +1399,25 @@ void ww_sound_preload() { start_loading(); }
 // requested every frame: a repeat refreshes the one playing at the same
 // position, and it stops once requests stop.
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
-  if (!load_data()) return 0;
+  if (!load_data()) {
+    return 0;
+  }
   const SoundData& d = g_data;
   const u32 cat = (id >> 12) & 0xFF, idx = id & 0x3FF;
-  if (cat >= 16 || !d.dispatch[cat]) return 0;
+  if (cat >= 16 || !d.dispatch[cat]) {
+    return 0;
+  }
   const u8* tbl = d.aaf.data() + d.table;
-  if (idx >= rd16(tbl + 6 + cat * 4)) return 0;
+  if (idx >= rd16(tbl + 6 + cat * 4)) {
+    return 0;
+  }
   const u8* info = tbl + 0x50 + 16 * (rd16(tbl + 8 + cat * 4) + idx);
   // sound table format bit 0: explicit offsets
   const u32 offset = (tbl[0] & 1) ? rd16(info + 6) : idx;
   const u32 at = d.dispatch[cat] + offset * 3;
-  if (at + 3 > d.seq.size()) return 0;
+  if (at + 3 > d.seq.size()) {
+    return 0;
+  }
   std::lock_guard lock(g_mutex);
   ensure_running();
   const bool level = (id & 0xC00) == 0;
@@ -1261,14 +1438,20 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     for (auto& s : g_sounds) {
       if (!s->stop && !s->music && ((s->id >> 12) & 0xFF) == cat) {
         n++;
-        if (!oldest) oldest = s.get();
+        if (!oldest) {
+          oldest = s.get();
+        }
       }
     }
-    if (n >= 4 && oldest) oldest->stop = true;
+    if (n >= 4 && oldest) {
+      oldest->stop = true;
+    }
   }
   auto s = std::make_unique<Sound>();
   s->handle = g_nextHandle++;
-  if (!s->handle) s->handle = g_nextHandle++;
+  if (!s->handle) {
+    s->handle = g_nextHandle++;
+  }
   s->id = id;
   s->posPtr = pos;
   s->level = level;
@@ -1291,12 +1474,18 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
 // Wind Waker music: sequence `index` of JaiSeq.bdt from its root, fading in
 // over fadeSeconds.
 u32 ww_music_start(int index, f32 fadeSeconds) {
-  if (!load_data()) return 0;
+  if (!load_data()) {
+    return 0;
+  }
   const SoundData& d = g_data;
-  if (d.bdt.size() < 0x28 + 8 * size_t(index)) return 0;
+  if (d.bdt.size() < 0x28 + 8 * size_t(index)) {
+    return 0;
+  }
   const u32 off = rd32(&d.bdt[0x20 + 8 * index]),
             size = rd32(&d.bdt[0x24 + 8 * index]);
-  if (size_t(off) + size > d.bdt.size() || size == 0) return 0;
+  if (size_t(off) + size > d.bdt.size() || size == 0) {
+    return 0;
+  }
   std::lock_guard lock(g_mutex);
   ensure_running();
   auto s = std::make_unique<Sound>();
@@ -1320,14 +1509,20 @@ u32 ww_music_start(int index, f32 fadeSeconds) {
 // (16), entry n, names its JaiSeq.bdt sequence (SoundInfo offsetNo) - e.g.
 // JA_BGM_BATTLE_NORM (n 4) -> sequence 17
 u32 ww_bgm_start(u32 jaId) {
-  if (!load_data()) return 0;
+  if (!load_data()) {
+    return 0;
+  }
   const SoundData& d = g_data;
   const u8* tbl = d.aaf.data() + d.table;
   const u32 n = jaId & 0x3FF;
-  if (n >= rd16(tbl + 6 + 16 * 4)) return 0;
+  if (n >= rd16(tbl + 6 + 16 * 4)) {
+    return 0;
+  }
   const u8* info = tbl + 0x50 + 16 * (rd16(tbl + 8 + 16 * 4) + n);
   const u32 seq = rd16(info + 6);
-  if (seq == 0xFFFF) return 0;
+  if (seq == 0xFFFF) {
+    return 0;
+  }
   return ww_music_start(int(seq), 0.0f);
 }
 
@@ -1378,35 +1573,44 @@ void ww_music_layer(u32 handle, int child, f32 volume, f32 fadeSeconds) {
 // writePortApp).
 void ww_sound_write_port(u32 handle, int port, u16 value) {
   std::lock_guard lock(g_mutex);
-  if (Sound* s = find_handle(handle); s && !s->tracks.empty())
+  if (Sound* s = find_handle(handle); s && !s->tracks.empty()) {
     s->tracks.front()->ports[port & 0xF] = value;
+  }
 }
 
 // A port of one of the root track's children (its own port), 0 if absent.
 u16 ww_sound_read_child_port(u32 handle, int child, int port) {
   std::lock_guard lock(g_mutex);
   Sound* s = find_handle(handle);
-  if (!s || s->tracks.empty()) return 0;
+  if (!s || s->tracks.empty()) {
+    return 0;
+  }
   const Track* c = s->tracks.front()->children[child & 0xF];
   return c ? c->ports[port & 0xF] : 0;
 }
 
 void ww_se_stop(u32 handle) {
   std::lock_guard lock(g_mutex);
-  if (Sound* s = find_handle(handle)) s->stop = true;
+  if (Sound* s = find_handle(handle)) {
+    s->stop = true;
+  }
 }
 
 void ww_se_stop_id(u32 id) {
   std::lock_guard lock(g_mutex);
   for (auto& s : g_sounds) {
-    if (s->id == id) s->stop = true;
+    if (s->id == id) {
+      s->stop = true;
+    }
   }
 }
 
 void ww_se_stop_pos(const Vec* pos) {
   std::lock_guard lock(g_mutex);
   for (auto& s : g_sounds) {
-    if (s->posPtr == pos) s->stop = true;
+    if (s->posPtr == pos) {
+      s->stop = true;
+    }
   }
 }
 
@@ -1427,9 +1631,15 @@ u32 ww_se_id(u32 handle) {
 void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
   std::lock_guard lock(g_mutex);
   if (Sound* s = find_handle(handle)) {
-    if (volume >= 0.0f) s->animVol = volume;
-    if (pitch >= 0.0f) s->animPitch = pitch;
-    if (pan >= 0.0f) s->animPan = pan;
+    if (volume >= 0.0f) {
+      s->animVol = volume;
+    }
+    if (pitch >= 0.0f) {
+      s->animPitch = pitch;
+    }
+    if (pan >= 0.0f) {
+      s->animPan = pan;
+    }
   }
 }
 
@@ -1437,8 +1647,9 @@ void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb) {
   // dev: voice SEs not from voiceStart
   static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-  if (s_trace && (wwSe & 0xFF00) == 0x1800)
+  if (s_trace && (wwSe & 0xFF00) == 0x1800) {
     ::zm::dev("voices: WW voice SE {:#x} started as a plain SE", wwSe);
+  }
   ww_se_start(wwSe, pos, param, reverb);
 }
 
@@ -1451,23 +1662,33 @@ u32 ww_voice_handle() { return g_voice; }
 
 void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
   for (const auto* row : sheets::kWw_voicesAll) {
-    if (u32(row->voice) != voice) continue;
+    if (u32(row->voice) != voice) {
+      continue;
+    }
     u32 ids[8];
     int n = 0;
     for (const char* p = row->se_ids; *p && n < 8;) {
       char* end = nullptr;
       const unsigned long v = std::strtoul(p, &end, 16);
-      if (end == p) break;
+      if (end == p) {
+        break;
+      }
       ids[n++] = u32(v);
       p = end;
     }
-    if (n == 0) break;
-    if (g_voice) ww_se_stop(g_voice);
+    if (n == 0) {
+      break;
+    }
+    if (g_voice) {
+      ww_se_stop(g_voice);
+    }
     const u32 se = ids[ww_rand() % u32(n)];
     g_voice = ww_se_start(se, pos, 0, reverb);
     // dev (ww/tp_voices.cpp proofs)
     static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-    if (s_trace) ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
+    if (s_trace) {
+      ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
+    }
     return;
   }
   static std::vector<u32> s_unmapped;

@@ -23,8 +23,9 @@ void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
     if ((s_tick++ % 30) == 0) {
       if (FILE* fp = std::fopen(f, "r")) {
         char line[96];
-        while (std::fgets(line, sizeof(line), fp))
+        while (std::fgets(line, sizeof(line), fp)) {
           std::sscanf(line, "DKLIFT=%f,%f", &s_dkWaist, &s_dkEase);
+        }
         std::fclose(fp);
       }
     }
@@ -38,10 +39,14 @@ void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
     }
   }
   // (not his: other puppets' m3608 - a swim bob - untouched)
-  if (target == 0.0f && s_dkLift == 0.0f) return;
+  if (target == 0.0f && s_dkLift == 0.0f) {
+    return;
+  }
   const f32 before = s_dkLift;
   s_dkLift += (target - s_dkLift) * s_dkEase;
-  if (std::abs(s_dkLift) < 0.05f) s_dkLift = 0.0f;
+  if (std::abs(s_dkLift) < 0.05f) {
+    s_dkLift = 0.0f;
+  }
   b->m3608 = s_dkLift;
   static f32 s_lastTarget = -1.0f;
   // dev: the lift's target / its end

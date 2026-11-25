@@ -59,19 +59,27 @@ bool anim_file(const std::string& path, std::vector<u8>& out);
 
 u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
   std::vector<u8> file;
-  if (!anim_file(hd_cache_dir() + "/" + rel, file)) return nullptr;
+  if (!anim_file(hd_cache_dir() + "/" + rel, file)) {
+    return nullptr;
+  }
   const size_t n = file.size();
   u8* buf = static_cast<u8*>(heap()->alloc(u32(n), 32));
-  if (!buf) return nullptr;
+  if (!buf) {
+    return nullptr;
+  }
   std::memcpy(buf, file.data(), n);
   g_files.push_back(buf);
-  if (sizeOut) *sizeOut = n;
+  if (sizeOut) {
+    *sizeOut = n;
+  }
   return buf;
 }
 
 const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
   for (size_t i = 0; i < n; i++) {
-    if (table[i].idx == idx) return &table[i];
+    if (table[i].idx == idx) {
+      return &table[i];
+    }
   }
   return nullptr;
 }
@@ -127,11 +135,17 @@ void load_anim_files(std::string root) {
     std::error_code ec;
     for (auto it = fs::recursive_directory_iterator(base / dir, ec);
          !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-      if (!it->is_regular_file(ec)) continue;
+      if (!it->is_regular_file(ec)) {
+        continue;
+      }
       std::vector<u8> data(size_t(it->file_size(ec)));
-      if (ec) continue;
+      if (ec) {
+        continue;
+      }
       std::FILE* f = std::fopen(it->path().string().c_str(), "rb");
-      if (!f) continue;
+      if (!f) {
+        continue;
+      }
       data.resize(std::fread(data.data(), 1, data.size(), f));
       std::fclose(f);
       bytes += data.size();
@@ -161,7 +175,9 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
   }
   const auto t0 = std::chrono::steady_clock::now();
   std::FILE* f = std::fopen(path.c_str(), "rb");
-  if (!f) return false;
+  if (!f) {
+    return false;
+  }
   std::fseek(f, 0, SEEK_END);
   out.resize(size_t(std::ftell(f)));
   std::fseek(f, 0, SEEK_SET);
@@ -170,12 +186,16 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
   const double ms = std::chrono::duration<double, std::milli>(
                         std::chrono::steady_clock::now() - t0)
                         .count();
-  if (ms > 20.0) dev("SLOW: anim file read {:.0f} ms ({})", ms, path);
+  if (ms > 20.0) {
+    dev("SLOW: anim file read {:.0f} ms ({})", ms, path);
+  }
   return true;
 }
 
 bool anim_file_exists(const std::string& path) {
-  if (g_animState.load() == 2) return g_animFiles.count(path) != 0;
+  if (g_animState.load() == 2) {
+    return g_animFiles.count(path) != 0;
+  }
   if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
     std::fclose(f);
     return true;
@@ -186,7 +206,9 @@ bool anim_file_exists(const std::string& path) {
 std::string mat_anim_path(const std::string& name, const std::string& type) {
   for (const std::string& n : {name + "_" + type, name}) {
     const std::string rel = "mat_anims/" + n + "." + type;
-    if (anim_file_exists(hd_cache_dir() + "/" + rel)) return rel;
+    if (anim_file_exists(hd_cache_dir() + "/" + rel)) {
+      return rel;
+    }
   }
   return {};
 }
@@ -201,11 +223,17 @@ void* ww_res_get(const char* arc, int idx) {
       HeapScope scope(heap());
       s_rope = load("bti/rope.bti");
     }
-    if (s_rope) return s_rope;
+    if (s_rope) {
+      return s_rope;
+    }
   }
-  if (!std::strcmp(arc, "Always")) return white_bti();
+  if (!std::strcmp(arc, "Always")) {
+    return white_bti();
+  }
   auto it = g_link.find(idx);
-  if (it != g_link.end()) return it->second;
+  if (it != g_link.end()) {
+    return it->second;
+  }
   const auto* e = find(ww::kWwRes_LINK, std::size(ww::kWwRes_LINK), idx);
   void* res = nullptr;
   if (e && !heap()) {
@@ -217,18 +245,21 @@ void* ww_res_get(const char* arc, int idx) {
       // already set up for TP's renderer (see HdLink::load)
       res = g_hdLink.model_data();
     } else if (type == "bdl" || type == "bmd") {
-      if (u8* data = load("models/" + name + ".bmd"))
+      if (u8* data = load("models/" + name + ".bmd")) {
         res = dRes_info_c::loaderBasicBmd('BMDR', data);
+      }
     } else if (type == "bck") {
-      if (u8* data = load("link_anims/" + name + ".bck"))
+      if (u8* data = load("link_anims/" + name + ".bck")) {
         res = J3DAnmLoaderDataBase::load(data);
+      }
     } else if (type == "bti") {
       res = load("bti/" + name + ".bti");
     } else if ((type == "brk" || type == "bpk" || type == "btk" ||
                 type == "btp") &&
                !mat_anim_path(name, type).empty()) {
-      if (u8* data = load(mat_anim_path(name, type)))
+      if (u8* data = load(mat_anim_path(name, type))) {
         res = J3DAnmLoaderDataBase::load(data);
+      }
     } else if (type == "brk") {
       res = empty_anim<J3DAnmTevRegKey>();  // no converted animation
     } else if (type == "btk") {
@@ -238,9 +269,10 @@ void* ww_res_get(const char* arc, int idx) {
     } else if (type == "bpk") {
       res = empty_anim<J3DAnmColorKey>();
     }
-    if (!res)
+    if (!res) {
       mods::log::warn("WW Link resource {} '{}' ({}) not available", idx, name,
                       type);
+    }
   } else {
     mods::log::warn("WW Link resource index {} unknown", idx);
   }
@@ -351,13 +383,17 @@ void ww_anim_preload() {
 // bti/
 void* ww_res_bti(const char* name) {
   auto it = g_bti.find(name);
-  if (it != g_bti.end()) return it->second;
+  if (it != g_bti.end()) {
+    return it->second;
+  }
   void* res = nullptr;
   if (heap()) {
     HeapScope scope(heap());
     res = load(std::string("bti/") + name + ".bti");
   }
-  if (!res) mods::log::warn("WW Link texture '{}' not available", name);
+  if (!res) {
+    mods::log::warn("WW Link texture '{}' not available", name);
+  }
   g_bti[name] = res;
   return res;
 }
@@ -366,7 +402,9 @@ void* ww_res_bti(const char* name) {
 // his resource heap, and that heap (for J3D objects built on it): the Z-target
 // arrow (ww/ww_attention.cpp)
 u8* ww_res_load(const std::string& rel) {
-  if (!heap()) return nullptr;
+  if (!heap()) {
+    return nullptr;
+  }
   HeapScope scope(heap());
   return load(rel);
 }
@@ -375,13 +413,17 @@ JKRHeap* ww_res_heap() { return heap(); }
 // comparisons); -1 = none
 int ww_res_lkanm_bck(const char* name) {
   for (const auto& e : ww::kWwRes_LKANM) {
-    if (!std::strcmp(e.type, "bck") && !std::strcmp(e.name, name)) return e.idx;
+    if (!std::strcmp(e.type, "bck") && !std::strcmp(e.name, name)) {
+      return e.idx;
+    }
   }
   return -1;
 }
 
 void ww_res_unload() {
-  if (g_animThread.joinable()) g_animThread.join();
+  if (g_animThread.joinable()) {
+    g_animThread.join();
+  }
   g_link.clear();
   g_bti.clear();
   g_files.clear();

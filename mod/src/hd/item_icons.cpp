@@ -50,8 +50,9 @@ Img from_rgba(const BflimImage& b) {
   i.px.resize(size_t(i.w) * i.h * 4);
   for (size_t p = 0; p < size_t(i.w) * i.h; p++) {
     const float a = b.rgba[p * 4 + 3] / 255.0f;
-    for (int c = 0; c < 3; c++)
+    for (int c = 0; c < 3; c++) {
       i.px[p * 4 + c] = b.rgba[p * 4 + c] / 255.0f * a;
+    }
     i.px[p * 4 + 3] = a;
   }
   return i;
@@ -72,14 +73,20 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
                   y1 = y0 + fy;
       float acc[4] = {0, 0, 0, 0}, wsum = 0;
       for (int yy = int(std::floor(y0)); yy < int(std::ceil(y1)); yy++) {
-        if (yy < 0 || yy >= s.h) continue;
+        if (yy < 0 || yy >= s.h) {
+          continue;
+        }
         const float wy = std::min(y1, float(yy + 1)) - std::max(y0, float(yy));
         for (int xx = int(std::floor(x0)); xx < int(std::ceil(x1)); xx++) {
-          if (xx < 0 || xx >= s.w) continue;
+          if (xx < 0 || xx >= s.w) {
+            continue;
+          }
           const float wgt =
               wy * (std::min(x1, float(xx + 1)) - std::max(x0, float(xx)));
           const float* p = s.at(xx, yy);
-          for (int c = 0; c < 4; c++) acc[c] += p[c] * wgt;
+          for (int c = 0; c < 4; c++) {
+            acc[c] += p[c] * wgt;
+          }
           wsum += wgt;
         }
       }
@@ -87,7 +94,9 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
       // outside the source counts as transparent (a non-square source centred
       // in a square)
       const float area = fx * fy;
-      for (int c = 0; c < 4; c++) q[c] = wsum > 0 ? acc[c] / area : 0.0f;
+      for (int c = 0; c < 4; c++) {
+        q[c] = wsum > 0 ? acc[c] / area : 0.0f;
+      }
     }
   }
   return d;
@@ -105,18 +114,23 @@ void over(Img& base, const Img& top, int ox, int oy) {
   for (int y = 0; y < top.h; y++) {
     for (int x = 0; x < top.w; x++) {
       const int bx = ox + x, by = oy + y;
-      if (bx < 0 || by < 0 || bx >= base.w || by >= base.h) continue;
+      if (bx < 0 || by < 0 || bx >= base.w || by >= base.h) {
+        continue;
+      }
       const float* t = top.at(x, y);
       float* b = base.at(bx, by);
-      for (int c = 0; c < 4; c++) b[c] = t[c] + b[c] * (1.0f - t[3]);
+      for (int c = 0; c < 4; c++) {
+        b[c] = t[c] + b[c] * (1.0f - t[3]);
+      }
     }
   }
 }
 
 // ---- GameCube RGB5A3 + CI8 ----
 uint16_t rgb5a3(int r, int g, int b, int a) {
-  if (a >= 0xF0)
+  if (a >= 0xF0) {
     return uint16_t(0x8000 | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+  }
   return uint16_t(((a >> 5) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) |
                   (b >> 4));
 }
@@ -145,27 +159,36 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
   std::vector<Box> bs{{0, cols.size()}};
   auto range = [&](const Box& bx, int ch) {
     int lo = 999, hi = -1;
-    for (size_t i = bx.b; i < bx.e; i++)
+    for (size_t i = bx.b; i < bx.e; i++) {
       lo = std::min(lo, cols[i].c[ch]), hi = std::max(hi, cols[i].c[ch]);
+    }
     return hi - lo;
   };
   while (int(bs.size()) < boxes) {
     int best = -1, bestCh = 0, bestR = 0;
     for (int i = 0; i < int(bs.size()); i++) {
-      if (bs[i].e - bs[i].b < 2) continue;
+      if (bs[i].e - bs[i].b < 2) {
+        continue;
+      }
       for (int ch = 0; ch < 4; ch++) {
         // alpha edges matter on the frame
         const int r = range(bs[i], ch) * (ch == 3 ? 2 : 1);
-        if (r > bestR) best = i, bestCh = ch, bestR = r;
+        if (r > bestR) {
+          best = i, bestCh = ch, bestR = r;
+        }
       }
     }
-    if (best < 0) break;
+    if (best < 0) {
+      break;
+    }
     Box bx = bs[best];
     std::sort(
         cols.begin() + bx.b, cols.begin() + bx.e,
         [&](const Px& a, const Px& b) { return a.c[bestCh] < b.c[bestCh]; });
     size_t total = 0, half = 0, mid = bx.b + 1;
-    for (size_t i = bx.b; i < bx.e; i++) total += cols[i].n;
+    for (size_t i = bx.b; i < bx.e; i++) {
+      total += cols[i].n;
+    }
     for (size_t i = bx.b; i < bx.e - 1; i++) {
       half += cols[i].n;
       if (half * 2 >= total) {
@@ -181,10 +204,14 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
     double s[4] = {0, 0, 0, 0};
     size_t n = 0;
     for (size_t i = bx.b; i < bx.e; i++) {
-      for (int ch = 0; ch < 4; ch++) s[ch] += double(cols[i].c[ch]) * cols[i].n;
+      for (int ch = 0; ch < 4; ch++) {
+        s[ch] += double(cols[i].c[ch]) * cols[i].n;
+      }
       n += cols[i].n;
     }
-    if (n == 0) continue;
+    if (n == 0) {
+      continue;
+    }
     pal.push_back({int(s[0] / n + 0.5), int(s[1] / n + 0.5),
                    int(s[2] / n + 0.5), int(s[3] / n + 0.5)});
   }
@@ -201,31 +228,41 @@ Bytes write_ci8(const Img& img) {
       const float a = std::clamp(p[3], 0.0f, 1.0f);
       std::array<int, 4> c{0, 0, 0, 0};
       if (a > 0.0f) {
-        for (int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++) {
           c[k] = int(std::clamp(p[k] / a, 0.0f, 1.0f) * 255.0f + 0.5f);
+        }
         c[3] = int(a * 255.0f + 0.5f);
       }
       straight[size_t(y) * w + x] = c;
-      if (c[3] >= 16) uniq[rgb5a3(c[0], c[1], c[2], c[3])]++;
+      if (c[3] >= 16) {
+        uniq[rgb5a3(c[0], c[1], c[2], c[3])]++;
+      }
     }
   }
   std::vector<uint16_t> pal{0x0000};  // index 0: fully transparent
   if (uniq.size() <= 255) {
-    for (auto& kv : uniq) pal.push_back(kv.first);
+    for (auto& kv : uniq) {
+      pal.push_back(kv.first);
+    }
   } else {
     std::vector<Px> cols;
     for (auto& kv : uniq) {
       const auto c = rgb5a3_rgba(kv.first);
       cols.push_back({{c[0], c[1], c[2], c[3]}, kv.second});
     }
-    for (const auto& c : median_cut(cols, 255))
+    for (const auto& c : median_cut(cols, 255)) {
       pal.push_back(rgb5a3(c[0], c[1], c[2], c[3]));
+    }
   }
   pal.resize(256, 0x0000);
   std::vector<std::array<int, 4>> palC(256);
-  for (int i = 0; i < 256; i++) palC[i] = rgb5a3_rgba(pal[i]);
+  for (int i = 0; i < 256; i++) {
+    palC[i] = rgb5a3_rgba(pal[i]);
+  }
   auto nearest = [&](const std::array<int, 4>& c) {
-    if (c[3] < 16) return 0;
+    if (c[3] < 16) {
+      return 0;
+    }
     int best = 1;
     long bestD = -1;
     for (int i = 1; i < 256; i++) {
@@ -234,7 +271,9 @@ Bytes write_ci8(const Img& img) {
         const long e = (c[k] - palC[i][k]) * (k == 3 ? 2 : 1);
         d += e * e;
       }
-      if (bestD < 0 || d < bestD) best = i, bestD = d;
+      if (bestD < 0 || d < bestD) {
+        best = i, bestD = d;
+      }
     }
     return best;
   };
@@ -244,7 +283,9 @@ Bytes write_ci8(const Img& img) {
     out[o + 1] = uint8_t(v);
   };
   auto be32 = [&](size_t o, uint32_t v) {
-    for (int k = 0; k < 4; k++) out[o + k] = uint8_t(v >> (24 - 8 * k));
+    for (int k = 0; k < 4; k++) {
+      out[o + k] = uint8_t(v >> (24 - 8 * k));
+    }
   };
   out[0x00] = 9;  // GX_TF_C8
   out[0x01] = 2;  // translucent
@@ -260,26 +301,35 @@ Bytes write_ci8(const Img& img) {
   out[0x15] = 1;
   out[0x18] = 1;  // mipmap count
   be32(0x1C, 0x220);
-  for (int i = 0; i < 256; i++) be16(0x20 + 2 * size_t(i), pal[i]);
+  for (int i = 0; i < 256; i++) {
+    be16(0x20 + 2 * size_t(i), pal[i]);
+  }
   // C8 texels: 8x4 tiles, row-major tiles, row-major texels inside
   size_t o = 0x220;
-  for (int ty = 0; ty < h; ty += 4)
-    for (int tx = 0; tx < w; tx += 8)
-      for (int y = ty; y < ty + 4; y++)
-        for (int x = tx; x < tx + 8; x++)
+  for (int ty = 0; ty < h; ty += 4) {
+    for (int tx = 0; tx < w; tx += 8) {
+      for (int y = ty; y < ty + 4; y++) {
+        for (int x = tx; x < tx + 8; x++) {
           out[o++] = uint8_t(nearest(straight[size_t(y) * w + x]));
+        }
+      }
+    }
+  }
   return out;
 }
 
 Bytes find_pack(const std::string& gameDir) {
   const fs::path dir = fs::path(gameDir) / "content" / "Common" / "Pack";
   const fs::path en = dir / "permanent_2d_UsEnglish.pack";
-  if (fs::exists(en)) return read_file(en.string());
+  if (fs::exists(en)) {
+    return read_file(en.string());
+  }
   std::error_code ec;
   for (const auto& e : fs::directory_iterator(dir, ec)) {
     const std::string n = e.path().filename().string();
-    if (n.rfind("permanent_2d_", 0) == 0 && e.path().extension() == ".pack")
+    if (n.rfind("permanent_2d_", 0) == 0 && e.path().extension() == ".pack") {
       return read_file(e.path().string());
+    }
   }
   throw FormatError("no permanent_2d pack in " + dir.string());
 }
@@ -289,12 +339,17 @@ Bytes find_pack(const std::string& gameDir) {
 // TP's own icons (critic r1)
 Img crop(const Img& img) {
   int x0 = img.w, y0 = img.h, x1 = -1, y1 = -1;
-  for (int y = 0; y < img.h; y++)
-    for (int x = 0; x < img.w; x++)
-      if (img.at(x, y)[3] > 0.05f)
+  for (int y = 0; y < img.h; y++) {
+    for (int x = 0; x < img.w; x++) {
+      if (img.at(x, y)[3] > 0.05f) {
         x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x),
         y1 = std::max(y1, y);
-  if (x1 < x0) return img;
+      }
+    }
+  }
+  if (x1 < x0) {
+    return img;
+  }
   const int w = x1 - x0 + 3, h = y1 - y0 + 3;
   return resample(img, float(x0 - 1), float(y0 - 1), float(w), float(h), w, h);
 }
@@ -360,8 +415,9 @@ struct Msbt {
     return be ? uint16_t(d[o] << 8 | d[o + 1]) : uint16_t(d[o + 1] << 8 | d[o]);
   }
   explicit Msbt(Bytes b) : d(std::move(b)) {
-    if (d.size() < 0x20 || std::memcmp(d.data(), "MsgStdBn", 8) != 0)
+    if (d.size() < 0x20 || std::memcmp(d.data(), "MsgStdBn", 8) != 0) {
       throw FormatError("msbt: bad header");
+    }
     be = d[8] == 0xFE;
     const int n = u16(0x0E);
     size_t off = 0x20;
@@ -391,15 +447,21 @@ struct Msbt {
   // dropped
   std::u16string get(const std::string& label) const {
     auto it = labels.find(label);
-    if (it == labels.end() || txt == 0 || it->second >= count) return {};
+    if (it == labels.end() || txt == 0 || it->second >= count) {
+      return {};
+    }
     size_t p = txt + u32(txt + 4 + 4 * it->second);
     std::u16string out;
     while (p + 1 < d.size()) {
       const uint16_t c = u16(p);
-      if (c == 0) break;
+      if (c == 0) {
+        break;
+      }
       if (c == 0x0E) {
         const uint16_t grp = u16(p + 2), len = u16(p + 6);
-        if (grp == 3) out.push_back(char16_t(1));
+        if (grp == 3) {
+          out.push_back(char16_t(1));
+        }
         p += 8 + len;
         continue;
       }
@@ -417,15 +479,23 @@ struct Msbt {
 std::string clean_text(const std::u16string& m) {
   std::string s;  // one line
   for (char16_t c : m) {
-    if (c == u'\n') c = u' ';
-    if (c == 0x2019 || c == 0x2018) c = u'\'';
-    if (c == 0x201C || c == 0x201D) c = u'"';
+    if (c == u'\n') {
+      c = u' ';
+    }
+    if (c == 0x2019 || c == 0x2018) {
+      c = u'\'';
+    }
+    if (c == 0x201C || c == 0x201D) {
+      c = u'"';
+    }
     if (c == 0x2026) {
       s += "...";
       continue;
     }
     // (1 = a button; Latin-1 = TP's Western font)
-    if (c < 0x100) s += char(uint8_t(c));
+    if (c < 0x100) {
+      s += char(uint8_t(c));
+    }
   }
   std::vector<std::string> keep;  // sentences
   size_t st = 0;
@@ -433,35 +503,52 @@ std::string clean_text(const std::u16string& m) {
     const bool end =
         i == s.size() || ((s[i] == '.' || s[i] == '!' || s[i] == '?') &&
                           (i + 1 == s.size() || s[i + 1] == ' '));
-    if (!end) continue;
+    if (!end) {
+      continue;
+    }
     std::string sent = s.substr(st, i - st + (i < s.size() ? 1 : 0));
     st = i + 1;
-    while (!sent.empty() && sent.front() == ' ') sent.erase(sent.begin());
-    for (size_t k; (k = sent.find("  ")) != std::string::npos;)
+    while (!sent.empty() && sent.front() == ' ') {
+      sent.erase(sent.begin());
+    }
+    for (size_t k; (k = sent.find("  ")) != std::string::npos;) {
       sent.replace(k, 2, " ");
-    if (sent.size() < 3) continue;
+    }
+    if (sent.size() < 3) {
+      continue;
+    }
     bool drop = sent.find(char(1)) != std::string::npos;
-    for (const char* bad : {"You got", "You received", "GamePad",
-                            "Items screen", "Touch", "Do it now", "Set it to"})
+    for (const char* bad :
+         {"You got", "You received", "GamePad", "Items screen", "Touch",
+          "Do it now", "Set it to"}) {
       drop = drop || sent.find(bad) != std::string::npos;
-    if (!drop) keep.push_back(sent);
+    }
+    if (!drop) {
+      keep.push_back(sent);
+    }
   }
   std::string out, line;  // wrapped at 34 characters (TP's item explanations)
   for (const std::string& sent : keep) {
     size_t a = 0;
     while (a < sent.size()) {
       size_t b = sent.find(' ', a);
-      if (b == std::string::npos) b = sent.size();
+      if (b == std::string::npos) {
+        b = sent.size();
+      }
       const std::string w = sent.substr(a, b - a);
       if (!line.empty() && line.size() + 1 + w.size() > 34) {
         out += line + "\n";
         line.clear();
       }
-      if (!w.empty()) line += (line.empty() ? "" : " ") + w;
+      if (!w.empty()) {
+        line += (line.empty() ? "" : " ") + w;
+      }
       a = b + 1;
     }
   }
-  if (!line.empty()) out += line;
+  if (!line.empty()) {
+    out += line;
+  }
   return out;
 }
 
@@ -508,7 +595,9 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
         sarc_get(sarc_get(pack, "message4_msbt.szs"), "message4.msbt"));
     for (const ItemIcon& ic : kItemIcons) {
       const std::string t = clean_text((ic.msgFile == 4 ? m4 : m1).get(ic.msg));
-      if (t.empty()) continue;
+      if (t.empty()) {
+        continue;
+      }
       write_file((out / (std::string(ic.name) + ".txt")).string(),
                  Bytes(t.begin(), t.end()));
     }

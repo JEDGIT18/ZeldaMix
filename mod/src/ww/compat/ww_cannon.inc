@@ -19,12 +19,18 @@
 void ww_lab_story() {
   static const char* s_story = std::getenv("ZM_DEV_STORY");
   static bool s_done = false;
-  if (!s_story || s_done) return;
+  if (!s_story || s_done) {
+    return;
+  }
   s_done = true;
   // eldin: Faron and Eldin twilights only (Death Mountain's Gorons)
   const bool eldin = std::strcmp(s_story, "eldin") == 0;
-  for (int lv = 0; lv < (eldin ? 2 : 3); lv++) ::dComIfGs_onDarkClearLV(lv);
-  if (!eldin) ::dComIfGs_onEventBit(0x0904);  // Lakebed Temple cleared
+  for (int lv = 0; lv < (eldin ? 2 : 3); lv++) {
+    ::dComIfGs_onDarkClearLV(lv);
+  }
+  if (!eldin) {
+    ::dComIfGs_onEventBit(0x0904);  // Lakebed Temple cleared
+  }
   if (std::strcmp(s_story, "skywarp") == 0 ||
       std::strcmp(s_story, "skycannon") == 0) {
     ::dComIfGs_onEventBit(0x3120);  // Sky Cannon warped to Lake Hylia
@@ -34,7 +40,9 @@ void ww_lab_story() {
     ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x190]);
   }
   // Sky Cannon repaired
-  if (std::strcmp(s_story, "skycannon") == 0) ::dComIfGs_onEventBit(0x3B08);
+  if (std::strcmp(s_story, "skycannon") == 0) {
+    ::dComIfGs_onEventBit(0x3B08);
+  }
   const char* stage = ::dComIfGp_getStartStageName();
   ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(),
                           ::dComIfGp_roomControl_getStayNo(), -1);
@@ -62,16 +70,22 @@ void ww_lab_cannon(::daAlink_c* alink) {
     }
   }
   static const char* s_on = std::getenv("ZM_DEV_CANNON");
-  if (!s_on) return;
+  if (!s_on) {
+    return;
+  }
   static const fpc_ProcID s_first = fopAcM_GetID(alink);
   // (after the stage is entered again)
-  if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == s_first) return;
+  if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == s_first) {
+    return;
+  }
   static int s_wait = 0;
   static bool s_done = false;
   // ZM_DEV_CANNON=fyer3|fyer4: put in front of Fyer of that type (3: at the
   // warped cannon, talk = the repair; 4: at the repaired one), 10 s in (after
   // the arrival events)
-  if (s_done || ++s_wait < (s_on[0] == 'f' ? 300 : 60)) return;
+  if (s_done || ++s_wait < (s_on[0] == 'f' ? 300 : 60)) {
+    return;
+  }
   s_done = true;
   if (s_on[0] == 'f') {
     struct F {
@@ -83,8 +97,9 @@ void ww_lab_cannon(::daAlink_c* alink) {
           F* f = (F*)d;
           fopAc_ac_c* a = (fopAc_ac_c*)ac;
           if (fopAcM_GetName(a) == ::fpcNm_NPC_TOBY_e &&
-              int(fopAcM_GetParam(a) & 0xFF) == f->type)
+              int(fopAcM_GetParam(a) & 0xFF) == f->type) {
             f->a = a;
+          }
           return nullptr;
         },
         &f);
@@ -125,9 +140,13 @@ fpc_ProcID s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
 }
 
 void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
-  if (!::dComIfG_Bgsp().ChkMoveBG_NoDABg(poly)) return;
+  if (!::dComIfG_Bgsp().ChkMoveBG_NoDABg(poly)) {
+    return;
+  }
   fopAc_ac_c* a = ::dComIfG_Bgsp().GetActorPointer(poly);
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   s_hookBgCarry = fopAcM_GetID(a);
   ::zm::dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
@@ -146,14 +165,17 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
 // the event hand-off), and the carry ends when his fly does.
 bool zm_cannon_hook_fly(daPy_lk_c* b) {
   if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e || b == nullptr ||
-      b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e)
+      b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
     return false;
+  }
   fopAc_ac_c* a = ::fopAcM_SearchByID(s_hookBgCarry);
   return a != nullptr && fopAcM_GetName(a) == ::fpcNm_Obj_SCannon_e;
 }
 
 void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
-  if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e) return;
+  if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e) {
+    return;
+  }
   bool keep = false;
   fopAc_ac_c* carried = ::fopAcM_SearchByID(s_hookBgCarry);
   if (carried != nullptr && fopAcM_GetName(carried) == ::fpcNm_Obj_SCannon_e) {
@@ -167,9 +189,12 @@ void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
            b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
            (hs != nullptr && hs->checkPull());
   }
-  if (keep) return;
-  if (fopAc_ac_c* a = ::fopAcM_SearchByID(s_hookBgCarry))
+  if (keep) {
+    return;
+  }
+  if (fopAc_ac_c* a = ::fopAcM_SearchByID(s_hookBgCarry)) {
     ::fopAcM_OffStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
+  }
   ::zm::dev("hookshot: lets go of the moving BG ({})",
             puppet ? "TP event" : "hookshot done");
   s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
@@ -232,8 +257,9 @@ void zm_roll_jump_request(f32 h, f32 v, s16 angle) {
 fopAc_ac_c* zm_goron_under(daPy_lk_c* b) {
   if (!b->mAcch.ChkGroundHit() ||
       !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) ||
-      !::dComIfG_Bgsp().ChkMoveBG_NoDABg(b->mAcch.m_gnd))
+      !::dComIfG_Bgsp().ChkMoveBG_NoDABg(b->mAcch.m_gnd)) {
     return nullptr;
+  }
   fopAc_ac_c* a = ::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_gnd);
   return (a != nullptr && fopAcM_GetName(a) == ::fpcNm_OBJ_GRA_e) ? a : nullptr;
 }
@@ -242,7 +268,9 @@ fopAc_ac_c* zm_goron_under(daPy_lk_c* b) {
 // not as a wolf); TP's checkNextAction puts Link on a curled-up Goron into
 // procGoronRideWait (from his free procs here)
 void zm_roll_jump_pre(daPy_lk_c* b) {
-  if (b == nullptr) return;
+  if (b == nullptr) {
+    return;
+  }
   // TP's camera (d_camera.cpp: checkRollJump / checkGoronRideWait = TP Link's
   // proc) pulls back for these: mirrored while his procs run, cleared once he
   // is out of them
@@ -251,15 +279,17 @@ void zm_roll_jump_pre(daPy_lk_c* b) {
       (a->mProcID == ::daAlink_c::PROC_ROLL_JUMP ||
        a->mProcID == ::daAlink_c::PROC_GORON_RIDE_WAIT) &&
       b->mCurProc != daPy_lk_c::daPyProc_ZM_ROLL_JUMP_e &&
-      b->mCurProc != daPy_lk_c::daPyProc_ZM_GORON_RIDE_e)
+      b->mCurProc != daPy_lk_c::daPyProc_ZM_GORON_RIDE_e) {
     a->mProcID = ::daAlink_c::PROC_WAIT;
+  }
   // TP procFall: cLib_chaseF(&mNormalSpeed, 0.0f, 0.1f) (WW's own fall keeps
   // it)
   if (s_rj.falling) {
-    if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e)
+    if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e) {
       cLib_chaseF(&b->mNormalSpeed, 0.0f, 0.1f);
-    else
+    } else {
       s_rj.falling = false;
+    }
   }
   if (s_rj.req) {
     s_rj.req = false;
@@ -279,8 +309,9 @@ void zm_roll_jump_pre(daPy_lk_c* b) {
     case daPy_lk_c::daPyProc_WAIT_TURN_e:
     case daPy_lk_c::daPyProc_MOVE_TURN_e:
     case daPy_lk_c::daPyProc_LAND_e:
-      if (!dComIfGp_event_runCheck() && zm_goron_under(b) != nullptr)
+      if (!dComIfGp_event_runCheck() && zm_goron_under(b) != nullptr) {
         b->procZmGoronRide_init();
+      }
       break;
     default: break;
   }
@@ -293,7 +324,9 @@ void zm_roll_jump_pre(daPy_lk_c* b) {
 // wait, WW's turn-in-place (ANM_ROT) while turning.
 BOOL daPy_lk_c::procZmGoronRide_init() {
   fopAc_ac_c* g = zm_goron_under(this);
-  if (g == nullptr) return FALSE;
+  if (g == nullptr) {
+    return FALSE;
+  }
   commonProcInit(daPyProc_ZM_GORON_RIDE_e);
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
@@ -309,23 +342,28 @@ BOOL daPy_lk_c::procZmGoronRide_init() {
 
 BOOL daPy_lk_c::procZmGoronRide() {
   // TP's camera
-  if (::daAlink_c* a = ::daAlink_getAlinkActorClass())
+  if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     a->mProcID = ::daAlink_c::PROC_GORON_RIDE_WAIT;
+  }
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
-  if (zm_goron_under(this) == nullptr) return checkNextMode(0);
+  if (zm_goron_under(this) == nullptr) {
+    return checkNextMode(0);
+  }
   s16 turned = 0;
-  if (mStickDistance > 0.05f)
+  if (mStickDistance > 0.05f) {
     turned = cLib_addCalcAngleS(&shape_angle.y, m34E8, 2, 500, 100);
+  }
   current.angle.y = shape_angle.y;
   const bool turning = turned != 0;
   if (turning != (mProcVar6.m3570 != 0)) {
     mProcVar6.m3570 = turning;
-    if (turning)
+    if (turning) {
       setSingleMoveAnime(ANM_ROT, m_HIO->mBasic.m.field_0x4, 0.0f, -1,
                          m_HIO->mBasic.m.field_0xC);
-    else
+    } else {
       setBlendMoveAnime(m_HIO->mBasic.m.field_0xC);
+    }
   }
   return TRUE;
 }
@@ -348,8 +386,9 @@ BOOL daPy_lk_c::procZmRollJump_init() {
 
 BOOL daPy_lk_c::procZmRollJump() {
   // TP's camera
-  if (::daAlink_c* a = ::daAlink_getAlinkActorClass())
+  if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     a->mProcID = ::daAlink_c::PROC_ROLL_JUMP;
+  }
   gravity = kTpRollGravity;
   if (mAcch.ChkGroundHit()) {
     shape_angle.x = 0;
@@ -364,8 +403,9 @@ BOOL daPy_lk_c::procZmRollJump() {
   }
   const s16 old = shape_angle.x;
   shape_angle.x = s16(shape_angle.x + kTpRollSpin);
-  if (old < 0 && shape_angle.x >= 0)
+  if (old < 0 && shape_angle.x >= 0) {
     seStartOnlyReverb(JA_SE_LK_JUMP_FLOWER_OUT);
+  }
   cLib_chaseF(
       &s_rj.add,
       mStickDistance * cM_scos(s16(m34E8 - shape_angle.y)) * kTpRollAddSpeed,

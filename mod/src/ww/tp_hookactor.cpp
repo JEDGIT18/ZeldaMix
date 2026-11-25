@@ -35,7 +35,9 @@ void on_set_hookshot_carry_offset(ModContext*, void* args, void* retval,
   } else {
     r = AlinkSetHookshotCarryOffset::g_orig(self, id, off);
   }
-  if (retval) *static_cast<bool*>(retval) = r;
+  if (retval) {
+    *static_cast<bool*>(retval) = r;
+  }
 }
 }  // namespace
 

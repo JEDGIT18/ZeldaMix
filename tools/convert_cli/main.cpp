@@ -70,12 +70,15 @@ int cmd_model(const std::string& path, const std::string& model,
   auto m = f.model(model);
   auto posed = hd::skin_bind_pose(m);
   std::FILE* o = std::fopen(out.c_str(), "w");
-  if (!o) return 1;
+  if (!o) {
+    return 1;
+  }
   size_t base = 1;
   for (const auto& sh : posed) {
     std::fprintf(o, "o %s\n", sh.name.c_str());
-    for (const auto& p : sh.positions)
+    for (const auto& p : sh.positions) {
       std::fprintf(o, "v %f %f %f\n", p[0], p[1], p[2]);
+    }
     for (size_t i = 0; i + 2 < sh.triangles.size(); i += 3) {
       std::fprintf(o, "f %zu %zu %zu\n", base + sh.triangles[i],
                    base + sh.triangles[i + 1], base + sh.triangles[i + 2]);
@@ -89,8 +92,9 @@ int cmd_model(const std::string& path, const std::string& model,
   // vertex attributes (_p0 position, _n0 normal, _u0 uv, _c0 colour, ...)
   for (const auto& vsh : m.shapes) {
     std::printf("attrs %-20s", vsh.name.c_str());
-    for (const auto& at : m.vertexBuffers[vsh.vertexBuffer].attrs)
+    for (const auto& at : m.vertexBuffers[vsh.vertexBuffer].attrs) {
       std::printf(" %s", at.name.c_str());
+    }
     std::printf("\n");
   }
   for (const auto& mat : m.materials) {
@@ -110,7 +114,9 @@ int cmd_anims(const std::string& path) {
   for (const auto& n : f.skeletal_anim_names()) {
     auto a = f.skeletal_anim(n);
     size_t curves = 0;
-    for (const auto& b : a.bones) curves += b.curves.size();
+    for (const auto& b : a.bones) {
+      curves += b.curves.size();
+    }
     std::printf("%-20s frames=%4d loop=%d euler=%d bones=%zu curves=%zu\n",
                 n.c_str(), a.frameCount, a.loop, a.eulerRotation,
                 a.bones.size(), curves);
@@ -129,8 +135,9 @@ int cmd_anim(const std::string& path, const std::string& name) {
         b.name.c_str(), b.flags, b.baseScale[0], b.baseScale[1], b.baseScale[2],
         b.baseRot[0], b.baseRot[1], b.baseRot[2], b.baseTrans[0],
         b.baseTrans[1], b.baseTrans[2], b.curves.size());
-    for (const auto& c : b.curves)
+    for (const auto& c : b.curves) {
       std::printf(" [%02X@0:%.2f]", c.targetOffset, c.eval(0));
+    }
     std::printf("\n");
   }
   return 0;
@@ -148,7 +155,9 @@ int cmd_params(const std::string& path, const std::string& model) {
     }
     for (const auto& [name, v] : mat.params) {
       std::printf("  %-14s", name.c_str());
-      for (float x : v) std::printf(" %.3f", x);
+      for (float x : v) {
+        std::printf(" %.3f", x);
+      }
       std::printf("\n");
     }
   }
@@ -180,20 +189,24 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
   hd::bfres::File f(hd::read_file(path));
   for (int group : {4, 5}) {
     for (const auto& n : f.shader_param_anim_names(group)) {
-      if (n.find(filter) == std::string::npos) continue;
+      if (n.find(filter) == std::string::npos) {
+        continue;
+      }
       const auto a = f.shader_param_anim(n, group);
       std::printf("%s group=%d frames=%d loop=%d\n", n.c_str(), group,
                   a.frameCount, a.loop);
       for (const auto& m : a.materials) {
         for (const auto& p : m.params) {
           std::printf("  %-12s %-12s", m.material.c_str(), p.name.c_str());
-          for (const auto& [off, v] : p.constants)
+          for (const auto& [off, v] : p.constants) {
             std::printf(" const@%02X=%.3f", off, v);
+          }
           for (const auto& c : p.curves) {
             std::printf(" curve@%02X:", c.targetOffset);
             for (float fr = 0; fr <= float(a.frameCount);
-                 fr += (a.frameCount <= 20 ? 1 : 5))
+                 fr += (a.frameCount <= 20 ? 1 : 5)) {
               std::printf(" %.2f", c.eval(fr));
+            }
           }
           std::printf("\n");
         }
@@ -225,20 +238,37 @@ int cmd_bflim(const std::string& path, const std::string& out, uint32_t pitch) {
 int main(int argc, char** argv) {
   try {
     std::string c = argc > 1 ? argv[1] : "";
-    if (c == "textures" && argc == 4) return cmd_textures(argv[2], argv[3]);
-    if (c == "model" && argc == 5) return cmd_model(argv[2], argv[3], argv[4]);
-    if (c == "anims" && argc == 3) return cmd_anims(argv[2]);
-    if (c == "params" && argc == 4) return cmd_params(argv[2], argv[3]);
-    if (c == "skel" && argc == 4) return cmd_skel(argv[2], argv[3]);
-    if (c == "anim" && argc == 4) return cmd_anim(argv[2], argv[3]);
-    if (c == "convert" && argc == 4) return cmd_convert(argv[2], argv[3]);
-    if (c == "bflim" && (argc == 4 || argc == 5))
+    if (c == "textures" && argc == 4) {
+      return cmd_textures(argv[2], argv[3]);
+    }
+    if (c == "model" && argc == 5) {
+      return cmd_model(argv[2], argv[3], argv[4]);
+    }
+    if (c == "anims" && argc == 3) {
+      return cmd_anims(argv[2]);
+    }
+    if (c == "params" && argc == 4) {
+      return cmd_params(argv[2], argv[3]);
+    }
+    if (c == "skel" && argc == 4) {
+      return cmd_skel(argv[2], argv[3]);
+    }
+    if (c == "anim" && argc == 4) {
+      return cmd_anim(argv[2], argv[3]);
+    }
+    if (c == "convert" && argc == 4) {
+      return cmd_convert(argv[2], argv[3]);
+    }
+    if (c == "bflim" && (argc == 4 || argc == 5)) {
       return cmd_bflim(argv[2], argv[3],
                        argc == 5 ? uint32_t(std::atoi(argv[4])) : 0);
-    if (c == "icons" && argc == 4)
+    }
+    if (c == "icons" && argc == 4) {
       return hd::convert_item_icons(argv[2], argv[3]), 0;
-    if (c == "matanims" && (argc == 3 || argc == 4))
+    }
+    if (c == "matanims" && (argc == 3 || argc == 4)) {
       return cmd_matanims(argv[2], argc == 4 ? argv[3] : "");
+    }
     std::fprintf(stderr, "usage: see the comment at the top of main.cpp\n");
     return 2;
   } catch (const std::exception& e) {

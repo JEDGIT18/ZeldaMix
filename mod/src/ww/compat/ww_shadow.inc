@@ -16,7 +16,9 @@ namespace zm {
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
                          int n, bool clDrawn) {
   ww::daPy_lk_c* b = g_body;
-  if (!b || !b->mpCLModel) return;
+  if (!b || !b->mpCLModel) {
+    return;
+  }
   // TP: none on the canoe, in an event camera that hides the player, or when
   // TP's event turns it off
   if (link->checkCanoeRide() ||
@@ -32,18 +34,25 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
        midna->checkShadowModelDrawDemoForce())) {
     return;
   }
-  if (link->checkBoarRide()) return;
+  if (link->checkBoarRide()) {
+    return;
+  }
   // first person: cl isn't drawn, so its draw matrices are last drawn frame's
   // (TP keeps the shadow there)
-  if (!clDrawn) b->mpCLModel->viewCalc();
+  if (!clDrawn) {
+    b->mpCLModel->viewCalc();
+  }
 
   static u32 s_id = 0;
   u32 id = 0;
   if (link->checkHorseRide()) {
     // TP: on Epona, Link's models join her shadow
-    if (fopAc_ac_c* horse = dComIfGp_getHorseActor())
+    if (fopAc_ac_c* horse = dComIfGp_getHorseActor()) {
       id = static_cast<daHorse_c*>(horse)->getShadowID();
-    if (id != 0) dComIfGd_addRealShadow(id, b->mpCLModel);
+    }
+    if (id != 0) {
+      dComIfGd_addRealShadow(id, b->mpCLModel);
+    }
     static u32 s_horseLast = ~0u;  // dev: trace changes
     if ((id != 0) != (s_horseLast != 0) || s_horseLast == ~0u) {
       s_horseLast = id;
@@ -74,15 +83,21 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
                 id != 0 ? "set" : "none", int(inWater), b->mWaterY, groundY);
     }
   }
-  if (id == 0) return;
+  if (id == 0) {
+    return;
+  }
   // dDlst_shadowReal_c::add has no bound check (38 models; Epona's own come
   // first)
   int room = 24;
   auto add = [&](J3DModel* m) {
-    if (m != nullptr && room > 0 && dComIfGd_addRealShadow(id, m)) room--;
+    if (m != nullptr && room > 0 && dComIfGd_addRealShadow(id, m)) {
+      room--;
+    }
   };
   for (int i = 0; i < n; i++) {
-    if (!effect[i]) add(list[i]);  // glows, stab flash, aura: no shadow
+    if (!effect[i]) {
+      add(list[i]);  // glows, stab flash, aura: no shadow
+    }
   }
   // tww drawShadow: the actor he holds, else his equip actor
   const fpc_ProcID grab = b->mActorKeepGrab.getID(),
@@ -91,11 +106,14 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
       grab != fpcM_ERROR_PROCESS_ID_e    ? ww::fopAcM_SearchByID(grab)
       : equip != fpcM_ERROR_PROCESS_ID_e ? ww::fopAcM_SearchByID(equip)
                                          : nullptr;
-  if (held != nullptr) add(held->model);
+  if (held != nullptr) {
+    add(held->model);
+  }
   // TP's own items with him, by TP's rules
   // lantern
-  if (link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1))
+  if (link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) {
     add(link->mpKanteraModel);
+  }
   // Ball and Chain
   if (ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
     if (link->mItemVar0.field_0x3018 == 0 ||
@@ -110,8 +128,9 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
     }
   }
   if (link->checkSpinnerRide()) {
-    if (fopAc_ac_c* s = ::fopAcM_SearchByID(link->mRideAcKeep.getID()))
+    if (fopAc_ac_c* s = ::fopAcM_SearchByID(link->mRideAcKeep.getID())) {
       add(s->model);
+    }
   }
 }
 }  // namespace zm

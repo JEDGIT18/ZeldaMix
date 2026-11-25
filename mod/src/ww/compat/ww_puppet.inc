@@ -45,8 +45,9 @@ ZmPuppetTp s_tp;
 // push stopped. False: not a door.
 bool zm_puppet_door(daPy_lk_c* b) {
   if (s_tp.proc != ::daAlink_c::PROC_DOOR_OPEN || s_tp.param0 == 4 ||
-      s_tp.param0 == 5)
+      s_tp.param0 == 5) {
     return false;
+  }
   // WW has one hand-on-door animation (dooropenblink: raised-hand push) and a
   // hands-free walk-through (dooropenalink); no pull. Doors opening toward or
   // away from him: the walk-through (user); a locked door's try: the push
@@ -68,8 +69,12 @@ bool zm_puppet_door(daPy_lk_c* b) {
   if (!s_tp.lockRattle) {
     const f32 end = f32(fc.getEnd());
     f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
-    if (!(f >= 0.0f)) f = 0.0f;
-    if (f > end - 1.0f) f = end - 1.0f;
+    if (!(f >= 0.0f)) {
+      f = 0.0f;
+    }
+    if (f > end - 1.0f) {
+      f = end - 1.0f;
+    }
     fc.setFrame(f);
   }
   fc.setRate(0.0f);
@@ -81,7 +86,9 @@ bool zm_puppet_door(daPy_lk_c* b) {
 // frame scaled to WW's length, root locked as at doors. False: not opening a
 // chest.
 bool zm_puppet_chest(daPy_lk_c* b) {
-  if (s_tp.proc != ::daAlink_c::PROC_OPEN_TREASURE) return false;
+  if (s_tp.proc != ::daAlink_c::PROC_OPEN_TREASURE) {
+    return false;
+  }
   // small chests: WW's short opening; large and the big ornate one: WW's full
   // lid lift (user)
   const int anm = s_tp.chestShape == 0 ? daPy_lk_c::ANM_BOXOPENSHORTLINK
@@ -110,8 +117,12 @@ bool zm_puppet_chest(daPy_lk_c* b) {
   }
   const f32 end = f32(fc.getEnd());
   f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
-  if (!(f >= 0.0f)) f = 0.0f;
-  if (f > end - 1.0f) f = end - 1.0f;
+  if (!(f >= 0.0f)) {
+    f = 0.0f;
+  }
+  if (f > end - 1.0f) {
+    f = end - 1.0f;
+  }
   fc.setFrame(f);
   fc.setRate(0.0f);
   return true;
@@ -120,7 +131,9 @@ bool zm_puppet_chest(daPy_lk_c* b) {
 // TP's talk (procTalk) -> WW's talk stance (dProcTalk: talka at WW's turn-anim
 // rate). False: not talking.
 bool zm_puppet_talk(daPy_lk_c* b) {
-  if (s_tp.proc != ::daAlink_c::PROC_TALK) return false;
+  if (s_tp.proc != ::daAlink_c::PROC_TALK) {
+    return false;
+  }
   b->m34C2 = 0;
   if (s_puppetAnm != daPy_lk_c::ANM_TALKA) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_TALKA, b->m_HIO->mTurn.m.field_0x14,
@@ -134,7 +147,9 @@ bool zm_puppet_talk(daPy_lk_c* b) {
 // TP's item get (procCoGetItem) -> WW's holdup (dProcGetItem: itemget, played
 // once at its own pace and held at its end). False: not getting an item.
 bool zm_puppet_get_item(daPy_lk_c* b) {
-  if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) return false;
+  if (s_tp.proc != ::daAlink_c::PROC_GET_ITEM) {
+    return false;
+  }
   b->m34C2 = 0;
   if (s_puppetAnm != daPy_lk_c::ANM_ITEMGET) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
@@ -148,11 +163,15 @@ bool zm_puppet_get_item(daPy_lk_c* b) {
 // WW's look up (dProcLookUp: lookup, held at its end); TP's startled one (param
 // 1, ANM_ODOROKU) -> WW's surprise. False: not looking around.
 bool zm_puppet_look_around(daPy_lk_c* b) {
-  if (s_tp.proc != ::daAlink_c::PROC_LOOK_AROUND) return false;
+  if (s_tp.proc != ::daAlink_c::PROC_LOOK_AROUND) {
+    return false;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // (JStudio: the tours only)
-  if (a == nullptr || a->mDemo.getDemoType() != ::daPy_demo_c::DEMO_TYPE_TOOL_e)
+  if (a == nullptr ||
+      a->mDemo.getDemoType() != ::daPy_demo_c::DEMO_TYPE_TOOL_e) {
     return false;
+  }
   const daPy_lk_c::daPy_ANM anm = a->mProcVar3.field_0x300e == 0
                                       ? daPy_lk_c::ANM_SURPRISED
                                       : daPy_lk_c::ANM_LOOKUP;
@@ -164,7 +183,9 @@ bool zm_puppet_look_around(daPy_lk_c* b) {
               anm == daPy_lk_c::ANM_LOOKUP ? "up" : "startled");
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) fc.setRate(0.0f);
+  if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
+    fc.setRate(0.0f);
+  }
   return true;
 }
 
@@ -183,7 +204,9 @@ void zm_puppet_anime(daPy_lk_c* b, f32 v) {
     anm = daPy_lk_c::ANM_DASH;
     rate = v / 17.0f;
   }
-  if (!(rate > 0.0f) || rate > 3.0f) rate = 1.0f;
+  if (!(rate > 0.0f) || rate > 3.0f) {
+    rate = 1.0f;
+  }
   if (anm != s_puppetAnm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, 0.0f, -1, 5.0f);
     s_puppetAnm = anm;
@@ -211,7 +234,9 @@ void zm_puppet_rates(daPy_lk_c* b) {
 }  // namespace
 
 BOOL daPy_lk_c::procZmPuppet_init() {
-  if (mCurProc == daPyProc_ZM_PUPPET_e) return FALSE;
+  if (mCurProc == daPyProc_ZM_PUPPET_e) {
+    return FALSE;
+  }
   commonProcInit(daPyProc_ZM_PUPPET_e);
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
@@ -295,8 +320,9 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
   // (TP's finish on Ganondorf: WW's own last blow runs instead -
   // ww_cs_duel.inc)
   if (!zm_csduel_finish(b, s_tp.proc) &&
-      b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e)
+      b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     b->procZmPuppet_init();
+  }
   cXyz pos = tp->current.pos;
   // through a door: TP Link's body (root joint), which moves smoothly - TP
   // moves its position after the body in steps (up to ~35 at a time); his root
@@ -448,8 +474,9 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
 // setNeckAngle (port rule): during TP's item get he looks up at the item over
 // his hand. False: his own look.
 bool zm_puppet_look(daPy_lk_c* b, cXyz* out) {
-  if (!g_zmPuppetLookOn || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e)
+  if (!g_zmPuppetLookOn || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return false;
+  }
   *out = g_zmPuppetLook;
   return true;
 }

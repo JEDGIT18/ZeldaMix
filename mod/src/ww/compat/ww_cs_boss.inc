@@ -33,16 +33,18 @@ int s_csbFrames = 0;
 // none)
 void zm_csb_draw(daPy_lk_c* b) {
   if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || b->checkEquipAnime() ||
-      !b->checkSwordEquip())
+      !b->checkSwordEquip()) {
     return;
+  }
   b->setAnimeEquipSword(TRUE);
   ::zm::dev("boss demo: WW sword draw");
 }
 
 // What he holds put away by his own put-away (sword: REST, items: TAKE)
 void zm_csb_put_away(daPy_lk_c* b) {
-  if (b->mEquipItem == daPy_lk_c::daPyItem_NONE_e || b->checkEquipAnime())
+  if (b->mEquipItem == daPy_lk_c::daPyItem_NONE_e || b->checkEquipAnime()) {
     return;
+  }
   b->setAnimeUnequip();
   ::zm::dev("boss demo: WW put away");
 }
@@ -50,7 +52,9 @@ void zm_csb_put_away(daPy_lk_c* b) {
 // The event puppet (ww_puppet.inc): false = not one of these procs
 bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tp == NULL) return false;
+  if (tp == NULL) {
+    return false;
+  }
   // dev: ZM_DEV_EQUIP=1 gives the lab sword once Link is up (ww_lab_setup) - a
   // boss intro at the lab's room load comes before that: the sword now, as a
   // save has it
@@ -71,10 +75,11 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   if ((tpProc == ::daAlink_c::PROC_ATN_ACTOR_WAIT ||
        tpProc == ::daAlink_c::PROC_ATN_ACTOR_MOVE) &&
       ::dComIfGp_event_runCheck()) {
-    if (fresh)
+    if (fresh) {
       ::zm::dev(
           "boss demo: TP attention stance (demo {} prm1 {}) -> WW draw + atnrs",
           int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam1()));
+    }
     zm_csb_draw(b);
     b->m34C2 = 0;
     int anm = daPy_lk_c::ANM_ATNRS;
@@ -101,7 +106,9 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // dProcSurprised) - ANM_SURPRISED, then ANM_SURPRISEDWAIT; his sword drawn
     // only when TP's is
     b->m34C2 = 0;
-    if (tp->mEquipItem == 0x103) zm_csb_draw(b);
+    if (tp->mEquipItem == 0x103) {
+      zm_csb_draw(b);
+    }
     if (fresh) {
       s_csbFrames = 0;
       b->setSingleMoveAnime(daPy_lk_c::ANM_SURPRISED, 1.0f, 0.0f, -1, 3.0f);
@@ -152,10 +159,11 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (fresh) {
       const int p1 = tp->mDemo.getParam1();
       ::zm::dev("boss demo: TP unequip prm1 {}", p1);
-      if (p1 == 0)
+      if (p1 == 0) {
         zm_csb_put_away(b);
-      else if (p1 == 1)
+      } else if (p1 == 1) {
         zm_csb_draw(b);
+      }
     }
     return false;  // (his wait / walk by TP's speed)
   }
@@ -180,8 +188,9 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
       zm_csb_put_away(b);
       // (the boss clear's one frame of PROC_LOOK_UP started it)
       // (dProcLookUp_init)
-      if (puppetAnm != daPy_lk_c::ANM_LOOKUP)
+      if (puppetAnm != daPy_lk_c::ANM_LOOKUP) {
         b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);
+      }
       puppetAnm = daPy_lk_c::ANM_LOOKUP;
       ::zm::dev("boss demo: TP look up to the heart -> WW lookup");
     }
@@ -200,7 +209,9 @@ void zm_csboss_lab(::daAlink_c* a) {
     return v && *v == '1';
   }();
   static int s_wait = 0;
-  if (!s_on || a == NULL || s_wait < 0 || ++s_wait < 60) return;
+  if (!s_on || a == NULL || s_wait < 0 || ++s_wait < 60) {
+    return;
+  }
   s_wait = -1;
   const s16 yaw = a->shape_angle.y;
   ::cXyz pos(a->current.pos.x + 300.0f * ::cM_ssin(yaw), a->current.pos.y,

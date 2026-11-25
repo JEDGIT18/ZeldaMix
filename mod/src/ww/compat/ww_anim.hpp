@@ -74,7 +74,9 @@ struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
     quat3 = quat1;
     for (int i = 1; i < mNum; i++) {
       J3DAnmTransform* transform = mAnmRatio[i].getAnmTransform();
-      if (!transform) continue;
+      if (!transform) {
+        continue;
+      }
       J3DTransformInfo info2;
       transform->getTransform(jnt_no, &info2);
       const f32 ratio = mAnmRatio[i].getRatio();
@@ -117,14 +119,19 @@ struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
       mOldFrame->onOldFrameFlg();
     }
     Mtx mtx;
-    if (mBeforeCallback) mBeforeCallback(mUserArea, jnt_no, &info1, &quat3);
+    if (mBeforeCallback) {
+      mBeforeCallback(mUserArea, jnt_no, &info1, &quat3);
+    }
     mDoMtx_quat(mtx, &quat3);
     mDoExt_setJ3DData(mtx, &info1, jnt_no);
-    if (mAfterCallback) mAfterCallback(mUserArea, jnt_no, &info1, &quat3);
+    if (mAfterCallback) {
+      mAfterCallback(mUserArea, jnt_no, &info1, &quat3);
+    }
     *oldQuat = quat3;
     *oldTransInfo = info1;
-    if (jnt_no == model->getModelData()->getJointNum() - 1)
+    if (jnt_no == model->getModelData()->getJointNum() - 1) {
       mOldFrame->decOldFrameMorfCounter();
+    }
   }
 
   uintptr_t mUserArea;

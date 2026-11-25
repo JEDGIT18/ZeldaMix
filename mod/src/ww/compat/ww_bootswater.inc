@@ -37,14 +37,19 @@ bool zm_deep_water(daPy_lk_c* b) {
 void zm_oxygen_frame(bool under) {
   // TP sets 600 when a game starts (d_com_inf_game.cpp); a stage loaded
   // directly (the lab) has 0
-  if (::dComIfGp_getMaxOxygen() <= 0) ::dComIfGp_setMaxOxygen(600);
+  if (::dComIfGp_getMaxOxygen() <= 0) {
+    ::dComIfGp_setMaxOxygen(600);
+  }
   // the Zora Armor: he breathes under water, no meter (TP: checkZoraWearAbility
   // -> offOxygenTimer)
   const daAlink_c* alink = ::daAlink_getAlinkActorClass();
   if (alink != nullptr && alink->checkZoraWearAbility()) {
-    if (::dComIfGp_getOxygenShowFlag()) ::dComIfGp_offOxygenShowFlag();
-    if (::dComIfGp_getOxygen() != ::dComIfGp_getMaxOxygen())
+    if (::dComIfGp_getOxygenShowFlag()) {
+      ::dComIfGp_offOxygenShowFlag();
+    }
+    if (::dComIfGp_getOxygen() != ::dComIfGp_getMaxOxygen()) {
       ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
+    }
     s_zmOxygenWait = 90;
     return;
   }
@@ -65,8 +70,9 @@ void zm_oxygen_frame(bool under) {
     // hidden and out of the water: full (TP offOxygenTimer on every swim exit;
     // the meter's shown value starts from this - from 0 it read as drowned the
     // moment it showed)
-    if (::dComIfGp_getOxygen() != ::dComIfGp_getMaxOxygen())
+    if (::dComIfGp_getOxygen() != ::dComIfGp_getMaxOxygen()) {
       ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
+    }
   } else {
     if (s_zmOxygenWait != 0) {
       s_zmOxygenWait--;
@@ -122,9 +128,13 @@ bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && zm_water_heavy(b); }
 // - with its fall damage: WW's own.)
 bool s_zmSinkLand = false;
 bool zm_boots_sink_land(daPy_lk_c* b) {
-  if (!s_zmSinkLand) return false;
+  if (!s_zmSinkLand) {
+    return false;
+  }
   s_zmSinkLand = false;
-  if (!zm_boots_water(b)) return false;
+  if (!zm_boots_water(b)) {
+    return false;
+  }
   ::zm::dev("boots: sink over - plain landing (TP), {:.0f} fallen",
             b->m35F0 - b->current.pos.y);
   return true;
@@ -135,8 +145,12 @@ bool zm_boots_sink_land(daPy_lk_c* b) {
 bool zm_swimhook_no_swim(daPy_lk_c* b);  // ww_swimhook.inc
 BOOL zm_boots_no_swim(daPy_lk_c* b) {
   // (on his way from a Clawshot shot fired swimming)
-  if (zm_swimhook_no_swim(b)) return TRUE;
-  if (!zm_water_heavy(b) || !zm_deep_water(b)) return FALSE;
+  if (zm_swimhook_no_swim(b)) {
+    return TRUE;
+  }
+  if (!zm_water_heavy(b) || !zm_deep_water(b)) {
+    return FALSE;
+  }
   if (!s_zmWaterIn) {
     s_zmWaterIn = true;
     b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // not at the surface
@@ -149,9 +163,10 @@ BOOL zm_boots_no_swim(daPy_lk_c* b) {
     if (air) {
       ::daAlink_c* a = ::daAlink_getAlinkActorClass();
       b->mNormalSpeed *= 0.75f;
-      if (a != NULL)
+      if (a != NULL) {
         b->mNormalSpeed = std::min(b->mNormalSpeed,
                                    a->mpHIO->mSwim.m.mUnderwaterFallMaxSpeed);
+      }
       s_zmSinkSteer = true;
     }
     ::zm::dev("boots: under water (water {:.0f} above his feet){}",
@@ -164,7 +179,9 @@ BOOL zm_boots_no_swim(daPy_lk_c* b) {
 // checkNewItemChange (port rule): under water only TP's water items
 // (checkAcceptUseItemInWater)
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn) {
-  if (!s_zmWaterIn) return TRUE;
+  if (!s_zmWaterIn) {
+    return TRUE;
+  }
   const u8 tp = ::dComIfGp_getSelectItem(btn);
   return tp == ::dItemNo_HVY_BOOTS_e || tp == ::dItemNo_WATER_BOMB_e ||
          ::daPy_py_c::checkHookshotItem(tp);
@@ -206,7 +223,9 @@ void zm_boots_water_pre(daPy_lk_c* b) {
   const auto& sw = a->mpHIO->mSwim.m;
   // (his proc lands him this frame)
   s_zmSinkLand = s_zmSinkSteer && b->mAcch.ChkGroundHit();
-  if (b->mAcch.ChkGroundHit()) s_zmSinkSteer = false;
+  if (b->mAcch.ChkGroundHit()) {
+    s_zmSinkSteer = false;
+  }
   // procs that keep their own gravity under water (TP setSpecialGravity(.., 0),
   // not initGravity's water one): large damage (procCoLargeDamageInit /
   // WallInit: mDamLarge - a Water Bomb's blast floated WW Link ~1950 away where
@@ -237,10 +256,12 @@ void zm_boots_water_pre(daPy_lk_c* b) {
     // instead of WW's: TP setStickData, heavy and not walking the bottom: stick
     // x mIronBoots mInputFactor (1 with Dusklight's Fast Iron Boots)
     f32 stick = b->mStickDistance;
-    if (b->checkHeavyStateOn() && b->m_HIO->mMove.m.field_0x80 > 0.0f)
+    if (b->checkHeavyStateOn() && b->m_HIO->mMove.m.field_0x80 > 0.0f) {
       stick /= b->m_HIO->mMove.m.field_0x80;
-    if (!::zm::ww_fast_iron_boots_on())
+    }
+    if (!::zm::ww_fast_iron_boots_on()) {
       stick *= a->mpHIO->mItem.mIronBoots.m.mInputFactor;
+    }
     stick = std::min(1.0f, stick);
     f32 add = 0.0f;
     if (stick > 0.05f) {
@@ -270,7 +291,9 @@ void zm_boots_water_pre(daPy_lk_c* b) {
 // while swimming (sink), the air meter, TP Link's water flags for TP's code
 void zm_boots_water_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   zm_lava_check(b);
   // dev: ZM_DEV_FALLTRACE=1 - his fall per frame while off the ground (gravity,
   // max fall, speed.y, water walk, heavy)
@@ -420,17 +443,24 @@ void zm_boots_water_frame(daPy_lk_c* b) {
 // to TP's code, which does that, and he comes back after (as a void out)
 void zm_lava_check(daPy_lk_c* b) {
   if (!b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) ||
-      !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr))
+      !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr)) {
     return;
+  }
   // the surface below his feet: not in it yet
-  if (b->mWaterY < b->current.pos.y - 1.0f) return;
+  if (b->mWaterY < b->current.pos.y - 1.0f) {
+    return;
+  }
   const int att0 = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcch.m_wtr);
   const bool voidFlag = (::dKy_pol_argument_get(&b->mAcch.m_wtr) & 0x80) != 0;
-  if (att0 != 6 && !voidFlag) return;
+  if (att0 != 6 && !voidFlag) {
+    return;
+  }
   // TP's void water needs him under the surface (checkWaterPolygonUnder: pos.y
   // < mWaterY): Snowpeak's frozen floors are void water with ice level with it
   // (room 3) - standing on them voided him out
-  if (att0 != 6 && !(b->current.pos.y < b->mWaterY - 1.0f)) return;
+  if (att0 != 6 && !(b->current.pos.y < b->mWaterY - 1.0f)) {
+    return;
+  }
   ::zm::dev("lava: into it (material {}, void {}) - TP's lava", att0,
             int(voidFlag));
   if (att0 == 6) {
@@ -438,7 +468,9 @@ void zm_lava_check(daPy_lk_c* b) {
       a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;
       a->shape_angle.y = a->current.angle.y = b->shape_angle.y;
       a->mWaterY = b->mWaterY;
-      if (a->procCoLavaReturnInit(FALSE)) return;
+      if (a->procCoLavaReturnInit(FALSE)) {
+        return;
+      }
     }
   }
   ::zm::ww_request_handoff(att0 == 6 ? "lava" : "void out");

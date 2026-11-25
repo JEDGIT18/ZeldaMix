@@ -21,7 +21,9 @@
 void zm_guard_slip_tp(daPy_lk_c* b) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
-  if (tp == NULL) return;
+  if (tp == NULL) {
+    return;
+  }
   // (TP's own class number: TP's collider)
   const int spl = hit != NULL ? int(hit->GetAtSpl()) : 0;
   const fopAc_ac_c* by = b->mCyl.GetTgHitAc();

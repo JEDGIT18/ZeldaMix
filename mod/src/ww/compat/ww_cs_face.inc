@@ -210,10 +210,14 @@ void zm_cs_face_reset() {
 }
 
 void zm_cs_face_off(daPy_lk_c* b) {
-  if (!s_csFaceOn) return;
+  if (!s_csFaceOn) {
+    return;
+  }
   const bool sameBody = b != NULL && b == s_csFaceBody;
   zm_cs_face_reset();
-  if (sameBody) b->resetPriTextureAnime();
+  if (sameBody) {
+    b->resetPriTextureAnime();
+  }
   ::zm::dev("csface: off");
 }
 
@@ -255,8 +259,12 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     } else if (tp->mpFaceBtk != NULL && tp->mpFaceBtk->getFrameMax() > 1) {
       t = tp->mpFaceBtk->getFrame() / f32(tp->mpFaceBtk->getFrameMax());
     }
-    if (!(t >= 0.0f)) t = 0.0f;
-    if (t > 1.0f) t = 1.0f;
+    if (!(t >= 0.0f)) {
+      t = 0.0f;
+    }
+    if (t > 1.0f) {
+      t = 1.0f;
+    }
     const f32 btpF = wwBtpMax > 1 ? t * f32(wwBtpMax - 1) : 0.0f;
     b->m3530 = u16(btpF);
     if (b->mpTexScrollResData != NULL) {

@@ -8,8 +8,9 @@
 // put-away animation or sound.
 void zm_sword_taken(daPy_lk_c* b) {
   if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e ||
-      ::daPy_py_c::checkSwordGet())
+      ::daPy_py_c::checkSwordGet()) {
     return;
+  }
   b->deleteEquipItem(FALSE);
   ::zm::dev(
       "sword: TP has no sword equipped - taken from his hand (TP checkSwordGet rule)");

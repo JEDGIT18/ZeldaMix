@@ -115,29 +115,49 @@ ZmCatchPose kCatchPoses[] = {
 void zm_gc_dev_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
-  if (s_file == nullptr || (s_tick++ % 30) != 0) return;
+  if (s_file == nullptr || (s_tick++ % 30) != 0) {
+    return;
+  }
   FILE* f = std::fopen(s_file, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[160];
   while (std::fgets(line, sizeof(line), f)) {
     unsigned tp = 0, ww = 0;
     f32 from = -1.0f, to = -1.0f;
     int loop = -1;
     if (std::sscanf(line, "GORONHOLD=%f,%f", &g_zmGcHoldUp, &g_zmGcHoldFwd) >=
-        1)
+        1) {
       continue;
-    if (std::sscanf(line, "GOATHOLD=%f", &g_zmGcAnimalUp) == 1) continue;
-    if (std::sscanf(line, "GOATDRAW=%d", &g_zmGcGoatDraw) == 1) continue;
-    if (std::sscanf(line, "GOATFLY=%d", &g_zmGcGoatFlyIn) == 1) continue;
+    }
+    if (std::sscanf(line, "GOATHOLD=%f", &g_zmGcAnimalUp) == 1) {
+      continue;
+    }
+    if (std::sscanf(line, "GOATDRAW=%d", &g_zmGcGoatDraw) == 1) {
+      continue;
+    }
+    if (std::sscanf(line, "GOATFLY=%d", &g_zmGcGoatFlyIn) == 1) {
+      continue;
+    }
     if (std::sscanf(line, "CATCHPOSE=%x,%x,%f,%f,%d", &tp, &ww, &from, &to,
-                    &loop) < 2)
+                    &loop) < 2) {
       continue;
+    }
     for (ZmCatchPose& p : kCatchPoses) {
-      if (p.tp != int(tp)) continue;
+      if (p.tp != int(tp)) {
+        continue;
+      }
       p.ww = int(ww);
-      if (from >= 0.0f) p.from = from;
-      if (to >= 0.0f) p.to = to;
-      if (loop >= 0) p.loop = loop != 0;
+      if (from >= 0.0f) {
+        p.from = from;
+      }
+      if (to >= 0.0f) {
+        p.to = to;
+      }
+      if (loop >= 0) {
+        p.loop = loop != 0;
+      }
     }
   }
   std::fclose(f);
@@ -149,7 +169,9 @@ int zm_gc_tp_anime(::daAlink_c* a) {
   for (const ZmCatchPose& p : kCatchPoses) {
     const ::daAlink_BckData* d =
         a->getMainBckData(::daAlink_c::daAlink_ANM(p.tp));
-    if (d != NULL && (d->m_underID & 0xFFF) == idx) return p.tp;
+    if (d != NULL && (d->m_underID & 0xFFF) == idx) {
+      return p.tp;
+    }
   }
   return -1;
 }
@@ -158,7 +180,9 @@ int zm_gc_tp_anime(::daAlink_c* a) {
 // shape angle does; TP's throws turn it round smoothly: -0x8000 over the right
 // throw's first ~45 frames)
 s16 zm_gc_root_yaw(::daAlink_c* a) {
-  if (a->mpLinkModel == NULL) return a->shape_angle.y;
+  if (a->mpLinkModel == NULL) {
+    return a->shape_angle.y;
+  }
   MtxP m = a->mpLinkModel->getAnmMtx(0);
   return cM_atan2s(m[0][1], m[2][1]);
 }
@@ -170,13 +194,19 @@ s16 zm_gc_root_yaw(::daAlink_c* a) {
 void zm_gc_lab_evbits() {
   static const char* s_bits = std::getenv("ZM_DEV_EVBITS");
   static bool s_done = false;
-  if (s_bits == nullptr || s_done || ::dComIfGp_event_runCheck()) return;
+  if (s_bits == nullptr || s_done || ::dComIfGp_event_runCheck()) {
+    return;
+  }
   s_done = true;
   for (const char* p = s_bits; p && *p;) {
     const unsigned v = unsigned(std::strtoul(p, nullptr, 16));
-    if (v != 0) ::dComIfGs_onEventBit(u16(v));
+    if (v != 0) {
+      ::dComIfGs_onEventBit(u16(v));
+    }
     p = std::strchr(p, ',');
-    if (p) p++;
+    if (p) {
+      p++;
+    }
   }
   const char* stage = ::dComIfGp_getStartStageName();
   ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(),
@@ -188,7 +218,9 @@ void zm_gc_lab_evbits() {
 // own frame)
 void zm_gc_sync(daPy_lk_c* b, ::daAlink_c* a) {
   // (TP: procPreActionUnequip)
-  if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
+  if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
+    b->deleteEquipItem(FALSE);
+  }
   zm_tp_item_clear(a, ::dItemNo_NONE_e);
   a->current.pos = a->old.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
@@ -241,8 +273,9 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
     // (TP's own code already took it there - Bo's goat game starts inside his
     // event)
     if (a->mProcID ==
-        (goron ? ::daAlink_c::PROC_GORON_MOVE : ::daAlink_c::PROC_GOAT_MOVE))
+        (goron ? ::daAlink_c::PROC_GORON_MOVE : ::daAlink_c::PROC_GOAT_MOVE)) {
       return s_gcStarted = true;
+    }
     zm_gc_sync(b, a);
     const int r = goron ? a->procGoronMoveInit() : a->procGoatMoveInit();
     ::zm::dev(
@@ -250,9 +283,13 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
         goron ? "Goron rolls at him" : "Bo's goat game",
         goron ? "procGoronMoveInit" : "procGoatMoveInit", r, int(a->mProcID),
         b->current.pos.x, b->current.pos.y, b->current.pos.z);
-    if (zm_gc_tp_proc(a->mProcID)) return s_gcStarted = true;
+    if (zm_gc_tp_proc(a->mProcID)) {
+      return s_gcStarted = true;
+    }
     // (TP: no Goron to face - procGoronMoveInit gave up)
-    if (goron) a->offGoronSideMove();
+    if (goron) {
+      a->offGoronSideMove();
+    }
     return false;
   }
   // TP setDoStatus: "Grab" (UNK_145) on a goat-catch actor offering carrying,
@@ -277,17 +314,24 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_GRAB, 0);
   // (lab aid: A held counts as pressed)
   static const bool s_hold = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
-  if (b->doTrigger() || (s_hold && b->doButton())) s_gcLatch = true;
-  if (!b->doButton()) s_gcLatch = false;
+  if (b->doTrigger() || (s_hold && b->doButton())) {
+    s_gcLatch = true;
+  }
+  if (!b->doButton()) {
+    s_gcLatch = false;
+  }
   if (static int s_dl = 0; zm_gc_trace() && (s_dl++ % 30) == 0) {  // dev
     ::zm::dev("goron catch: Grab shown, A {} trig {} latch {} at {:.0f}",
               b->doButton() ? 1 : 0, b->doTrigger() ? 1 : 0, s_gcLatch ? 1 : 0,
               std::sqrt(t->current.pos.abs2XZ(b->current.pos)));
   }
-  if (!s_gcLatch) return false;
-  a->field_0x27f4 = t;
-  if (t->current.pos.abs2XZ(b->current.pos) >= a->getGoatCatchDistance2())
+  if (!s_gcLatch) {
     return false;
+  }
+  a->field_0x27f4 = t;
+  if (t->current.pos.abs2XZ(b->current.pos) >= a->getGoatCatchDistance2()) {
+    return false;
+  }
   zm_gc_sync(b, a);
   const int r = a->procGoatCatchInit(t, 0.0f);
   ::zm::dev(
@@ -338,8 +382,12 @@ int zm_gc_release_left(fopAc_ac_c* t) {
   // (its crazy throw: the flight at its fall animation's frame 34)
   if (fopAcM_GetName(t) == ::fpcNm_COW_e) {
     const ::daCow_c* c = static_cast<const ::daCow_c*>(t);
-    if (c->mCrazy != ::daCow_c::Crazy_Throw) return 34;
-    if (c->mExecute != ::daCow_c::Execute_0) return 0;
+    if (c->mCrazy != ::daCow_c::Crazy_Throw) {
+      return 34;
+    }
+    if (c->mExecute != ::daCow_c::Execute_0) {
+      return 0;
+    }
     // (mpMorf->play() can reach frame 34.0 before executeCrazyThrow's
     // checkFrame(34.0f) flips mExecute to Execute_1 on the next frame; keep >=
     // 1 while Execute_0 so tp_goroncatch.cpp holds s_cow.held true into
@@ -348,7 +396,9 @@ int zm_gc_release_left(fopAc_ac_c* t) {
     return left > 1 ? left : 1;
   }
   const ::e_gob_class* e = static_cast<const ::e_gob_class*>(t);
-  if (e->mAction != 8 || e->mMode >= 3) return 0;  // (8: ACTION_GLAB)
+  if (e->mAction != 8 || e->mMode >= 3) {
+    return 0;  // (8: ACTION_GLAB)
+  }
   return e->mMode == 2 ? 32 - int(e->mCounter) : 32;
 }
 
@@ -356,16 +406,18 @@ int zm_gc_release_left(fopAc_ac_c* t) {
 // hands)
 f32 zm_gc_hold_weight(::daAlink_c* a, fopAc_ac_c* t) {
   if (a == NULL || !s_gcShown || a->mProcID != ::daAlink_c::PROC_GOAT_CATCH ||
-      a->field_0x280c.getActor() != t)
+      a->field_0x280c.getActor() != t) {
     return 0.0f;
+  }
   const int anm = zm_gc_tp_anime(a);
   // (his own-paced lift, then held; back in TP's hold over the last 3 held
   // frames)
   if (zm_gc_is_animal(t)) {
     if (anm != ::daAlink_c::ANM_COW_PRESS &&
         anm != ::daAlink_c::ANM_COW_THROW_LEFT &&
-        anm != ::daAlink_c::ANM_COW_THROW_RIGHT)
+        anm != ::daAlink_c::ANM_COW_THROW_RIGHT) {
       return 0.0f;
+    }
     f32 k = s_gcLifted ? 1.0f : s_gcLiftK;
     k = k * k * (3.0f - 2.0f * k);
     // (held up to TP's release: tp_goroncatch.cpp joins it onto TP's flight
@@ -376,7 +428,9 @@ f32 zm_gc_hold_weight(::daAlink_c* a, fopAc_ac_c* t) {
     const f32 r = f32(zm_gc_release_left(t) - 1) / 2.0f;
     return k < r ? (k < 0.0f ? 0.0f : k) : (r < 0.0f ? 0.0f : r);
   }
-  if (!zm_gc_is_goron(t)) return 0.0f;
+  if (!zm_gc_is_goron(t)) {
+    return 0.0f;
+  }
   if (anm == ::daAlink_c::ANM_COW_PRESS) {
     J3DAnmTransform* pk = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
     const f32 len = pk != NULL ? f32(pk->getFrameMax()) : 1.0f;
@@ -406,8 +460,9 @@ f32 g_zmGcLandFly = 80.0f;
 bool zm_gc_animal_landing(fopAc_ac_c* t, s16 linkShape, cXyz* out) {
   ::daCow_c* c = static_cast<::daCow_c*>(t);
   if (c->mCrazy != ::daCow_c::Crazy_Throw ||
-      c->mExecute != ::daCow_c::Execute_0)
+      c->mExecute != ::daCow_c::Execute_0) {
     return false;
+  }
   cXyz off =
       c->mAction != ::daCow_c::Action_Wait ? g_zmGcLandOff : g_zmGcLandOffL;
   mDoMtx_stack_c::YrotS(c->shape_angle.y);
@@ -455,12 +510,16 @@ s16 zm_gc_hold_turn(fopAc_ac_c* t) {
 // hands, in his frame (fwd along his facing, side, up), from the lift to 20
 // frames past TP's release - a backward step or a jump shows here
 void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w) {
-  if (!zm_gc_trace()) return;
+  if (!zm_gc_trace()) {
+    return;
+  }
   static int s_after = 0;
   static cXyz s_prev;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  if (a == NULL || b == NULL) return;
+  if (a == NULL || b == NULL) {
+    return;
+  }
   const bool held = a->mProcID == ::daAlink_c::PROC_GOAT_CATCH &&
                     a->field_0x280c.getActor() == t && w > 0.0f;
   const int left = (a->mProcID == ::daAlink_c::PROC_GOAT_CATCH &&
@@ -468,12 +527,13 @@ void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w) {
                        ? zm_gc_release_left(t)
                        : 0;
   if (held || (a->mProcID == ::daAlink_c::PROC_GOAT_CATCH &&
-               a->field_0x280c.getActor() == t && left > 0))
+               a->field_0x280c.getActor() == t && left > 0)) {
     s_after = 20;
-  else if (s_after > 0)
+  } else if (s_after > 0) {
     s_after--;
-  else
+  } else {
     return;
+  }
   const s16 yaw = b->shape_angle.y;
   auto rel = [&](const cXyz& p, f32* f, f32* sd) {
     const cXyz d = p - b->current.pos;
@@ -505,7 +565,9 @@ f32 zm_gc_hold_w(fopAc_ac_c* t) {
 // weight); false: no hands yet
 bool zm_gc_hold_spot(fopAc_ac_c* t, cXyz* out) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  if (!s_gcHandsSet || b == NULL) return false;
+  if (!s_gcHandsSet || b == NULL) {
+    return false;
+  }
   out->set(s_gcHands.x + g_zmGcHoldFwd * cM_ssin(b->shape_angle.y),
            s_gcHands.y + (zm_gc_is_animal(t) ? g_zmGcAnimalUp : g_zmGcHoldUp),
            s_gcHands.z + g_zmGcHoldFwd * cM_scos(b->shape_angle.y));
@@ -518,11 +580,15 @@ bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const f32 w = zm_gc_hold_weight(a, t);
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  if (!(w > 0.0f) || b == NULL || b->mpCLModel == NULL) return false;
+  if (!(w > 0.0f) || b == NULL || b->mpCLModel == NULL) {
+    return false;
+  }
   // (his hands as his own frame left them: read later - from the Goron's
   // execute - his model's matrices can be a drawn in-between frame's, which
   // threw the Goron from side to side, user)
-  if (!s_gcHandsSet) return false;
+  if (!s_gcHandsSet) {
+    return false;
+  }
   cXyz target(
       s_gcHands.x,
       s_gcHands.y + (zm_gc_is_animal(t) ? g_zmGcAnimalUp : g_zmGcHoldUp),
@@ -576,7 +642,9 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   }
   const ZmCatchPose* pose = &kCatchPoses[0];  // (unknown: the stance)
   for (const ZmCatchPose& p : kCatchPoses) {
-    if (p.tp == tpAnm) pose = &p;
+    if (p.tp == tpAnm) {
+      pose = &p;
+    }
   }
   // a Goron: lifted overhead, held while TP's throw turns him, thrown on TP's
   // release frame
@@ -592,7 +660,9 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   fopAc_ac_c* caught = tpProc == ::daAlink_c::PROC_GOAT_CATCH
                            ? a->field_0x280c.getActor()
                            : NULL;
-  if (!tpThrow) s_gcThrowing = false;
+  if (!tpThrow) {
+    s_gcThrowing = false;
+  }
   // a goat / cow: TP goes from its catch to its throw within ~0.3 s when it
   // stood still, so he lifts it at his own pace from TP's press or throw on
   // (its flight comes 34 frames into TP's throw), holds it, and throws on TP's
@@ -670,7 +740,9 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ww = right ? daPy_lk_c::ANM_ATNWRS : daPy_lk_c::ANM_ATNWLS;
     const f32 maxSpeed = a->mMaxSpeed > 1.0f ? a->mMaxSpeed : 1.0f;
     f32 k = std::fabs(a->mNormalSpeed) / maxSpeed;
-    if (k > 1.0f) k = 1.0f;
+    if (k > 1.0f) {
+      k = 1.0f;
+    }
     rate = (0.3f + 0.7f * k) * b->m_HIO->mAtnMove.m.field_0x28;
   } else if (tpAnm == ::daAlink_c::ANM_COW_CATCH) {
     // (pushing harder the faster he slides)
@@ -679,7 +751,9 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // (WW's throw at its own pace: its release on TP's)
     rate = b->m_HIO->mGrab.m.field_0x58;
   }
-  if (!(rate > 0.0f) || rate > 3.0f) rate = 1.0f;
+  if (!(rate > 0.0f) || rate > 3.0f) {
+    rate = 1.0f;
+  }
   // TP's procs place TP Link's body: his root stays on that place (root mode
   // 1), no WW root motion
   b->m34C2 = 1;
@@ -711,16 +785,25 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   f32 t = tpLen > 1.0f
               ? a->mUnderFrameCtrl[0].getFrame() / (tpLen * pose->tpEnd)
               : 0.0f;
-  if (!(t >= 0.0f)) t = 0.0f;
-  if (t > 1.0f) t = 1.0f;
+  if (!(t >= 0.0f)) {
+    t = 0.0f;
+  }
+  if (t > 1.0f) {
+    t = 1.0f;
+  }
   f32 f = (pose->from + (pose->to - pose->from) * t) * end;
-  if (f > end - 1.0f) f = end - 1.0f;
-  if (!(f >= 0.0f)) f = 0.0f;
+  if (f > end - 1.0f) {
+    f = end - 1.0f;
+  }
+  if (!(f >= 0.0f)) {
+    f = 0.0f;
+  }
   fc.setRate(0.0f);
   fc.setFrame(f);
   if (J3DAnmTransform* tr =
-          b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform())
+          b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) {
     tr->setFrame(f);
+  }
   return true;
 }
 
@@ -735,14 +818,16 @@ void zm_goroncatch_puppet_before(::daAlink_c* tp) {
   s_gcStatusSaved =
       tp != NULL && (zm_gc_tp_proc(tp->mProcID) ||
                      tp->mProcID == ::daAlink_c::PROC_GOAT_STOP_READY);
-  if (s_gcStatusSaved)
+  if (s_gcStatusSaved) {
     std::memcpy(s_gcStatus, &::g_dComIfG_gameInfo.play.mItemInfo.mRStatus,
                 sizeof(s_gcStatus));
+  }
 }
 void zm_goroncatch_puppet_after() {
-  if (s_gcStatusSaved)
+  if (s_gcStatusSaved) {
     std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_gcStatus,
                 sizeof(s_gcStatus));
+  }
   s_gcStatusSaved = false;
   // his hands as his frame just posed them (the Goron held over them:
   // zm_gc_hold)
@@ -771,7 +856,9 @@ void zm_goroncatch_puppet_after() {
 // TP's catch and throw animations carry it), his facing TP Link's body's (the
 // throw turns him round before TP turns his shape)
 void zm_puppet_goroncatch_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
-  if (tp == NULL || tp->mpLinkModel == NULL) return;
+  if (tp == NULL || tp->mpLinkModel == NULL) {
+    return;
+  }
   if (tp->mProcID == ::daAlink_c::PROC_GORON_MOVE ||
       tp->mProcID == ::daAlink_c::PROC_GOAT_MOVE) {
     // (at rest: the root joint's own facing)
@@ -803,8 +890,12 @@ void zm_puppet_goroncatch_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
       if (s_gcTurnToSet) {
         // (the way TP's throw turns: right clockwise)
         int d = s16(s_gcTurnTo - s_gcTurnStart);
-        if (right && d > 0x1000) d -= 0x10000;
-        if (!right && d < -0x1000) d += 0x10000;
+        if (right && d > 0x1000) {
+          d -= 0x10000;
+        }
+        if (!right && d < -0x1000) {
+          d += 0x10000;
+        }
         // (facing it by his GRABTHROW, 2 frames before TP's release at 34)
         f32 k = f / 31.0f;
         k = k < 0.0f ? 0.0f : (k > 1.0f ? 1.0f : k);
@@ -855,11 +946,14 @@ void zm_puppet_goroncatch_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
 // flight: WW's large damage takes it at TP's speeds (ww_throwdmg.inc, as every
 // TP throw), TP Link back to waiting. True: handed back to WW Link.
 bool zm_goroncatch_after(::daAlink_c* a) {
-  if (a == NULL) return false;
+  if (a == NULL) {
+    return false;
+  }
   const int prev = s_gcPrevProc;
   s_gcPrevProc = a->mProcID;
-  if (!zm_gc_tp_proc(prev) || a->mProcID != ::daAlink_c::PROC_LARGE_DAMAGE)
+  if (!zm_gc_tp_proc(prev) || a->mProcID != ::daAlink_c::PROC_LARGE_DAMAGE) {
     return false;
+  }
   const s16 angle = a->current.angle.y;
   const f32 h = a->mNormalSpeed, v = a->speed.y;
   a->procWaitInit();
@@ -885,7 +979,9 @@ void* zm_gc_find_gob(void* a, void*) {
 // so the catch can be tested without the sword fight
 void zm_gc_lab_gob() {
   static const bool s_on = std::getenv("ZM_DEV_GOBBALL") != nullptr;
-  if (!s_on) return;
+  if (!s_on) {
+    return;
+  }
   e_gob_class* g =
       static_cast<e_gob_class*>(fopAcIt_Judge(zm_gc_find_gob, nullptr));
   static int s_wait = 0;
@@ -894,7 +990,9 @@ void zm_gc_lab_gob() {
     s_wait = 0;
     return;
   }
-  if (++s_wait < 10) return;
+  if (++s_wait < 10) {
+    return;
+  }
   s_wait = 0;
   g->mAction = 5;  // ACTION_BALL
   g->mMode = 0;
@@ -905,11 +1003,15 @@ void zm_gc_lab_gob() {
 // dev (ZM_DEV_CATCHTRACE): each trail Goron's throw camera
 void* zm_gc_trace_gra(void* a, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(a);
-  if (fopAcM_GetName(ac) != fpcNm_OBJ_GRA_e) return nullptr;
+  if (fopAcM_GetName(ac) != fpcNm_OBJ_GRA_e) {
+    return nullptr;
+  }
   daObj_GrA_c* g = static_cast<daObj_GrA_c*>(ac);
   static const void* s_dumped[16] = {};  // (once each: where it looks for Link)
   bool seen = false;
-  for (const void* d : s_dumped) seen = seen || d == g;
+  for (const void* d : s_dumped) {
+    seen = seen || d == g;
+  }
   if (!seen && (g->getTagNo() == 0 || g->field_0x2032 != 0)) {
     for (const void*& d : s_dumped) {
       if (d == nullptr) {
@@ -924,7 +1026,9 @@ void* zm_gc_trace_gra(void* a, void*) {
         g->mGraPos.x, g->mGraPos.y, g->mGraPos.z, g->mGraExtent, g->mGraHeight,
         g->getSrchLinkR());
   }
-  if (g->getDemoMode() == 0 && dComIfGoat_GetThrow() != ac) return nullptr;
+  if (g->getDemoMode() == 0 && dComIfGoat_GetThrow() != ac) {
+    return nullptr;
+  }
   ::zm::dev(
       "catch trace: Goron {} demo cam {} throw actor {} crazy {} at ({:.0f}, {:.0f}, {:.0f})",
       (const void*)g, int(g->getDemoMode()),
@@ -966,7 +1070,9 @@ void zm_gc_camera_restart() {
     s_stopped = 0;
     return;
   }
-  if (++s_stopped < 30) return;
+  if (++s_stopped < 30) {
+    return;
+  }
   s_stopped = 0;
   cam->Start();
   ::zm::dev(
@@ -1008,8 +1114,9 @@ void* zm_gc_trace_flight(void* a, void*) {
 // every 3rd frame, events too
 void ww_goroncatch_dev() {
   static int s_t = 0;
-  if (ww::zm_gc_trace() && (s_t++ % 1) == 0)
+  if (ww::zm_gc_trace() && (s_t++ % 1) == 0) {
     fopAcIt_Judge(zm_gc_trace_flight, nullptr);
+  }
   daAlink_c* link = daAlink_getAlinkActorClass();
   if (ww::zm_gc_trace() && link != nullptr &&
       link->mProcID == daAlink_c::PROC_GOAT_CATCH) {
@@ -1035,7 +1142,9 @@ void ww_goroncatch_dev() {
 // held through TP's side move counts as pressed when "Grab" comes up (TP needs
 // the press while it shows).
 bool ww_goroncatch_tp_runs(daAlink_c* link) {
-  if (link == nullptr) return false;
+  if (link == nullptr) {
+    return false;
+  }
   zm_gc_lab_gob();
   if (static int s_gt = 0; ww::zm_gc_trace() && (s_gt++ % 15) == 0) {
     fopAcIt_Judge(zm_gc_trace_gra, nullptr);
@@ -1056,8 +1165,10 @@ bool ww_goroncatch_tp_runs(daAlink_c* link) {
     return v && *v == '1';
   }();
   static const bool s_hold = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
-  if (s_hold && link->mProcID == daAlink_c::PROC_GORON_MOVE && link->doButton())
+  if (s_hold && link->mProcID == daAlink_c::PROC_GORON_MOVE &&
+      link->doButton()) {
     link->mProcVar3.field_0x300e = 1;
+  }
   // (and TP's plain "Grab" - Dangoro, cows: TP keeps an A pressed on it while
   // held, FLG0_UNK_10000000) (the game shows TP's "Grab" as GRAB 0x15 - this
   // source's UNK_145 is 0x91: either)
@@ -1136,10 +1247,16 @@ bool ww_goroncatch_tp_runs(daAlink_c* link) {
       }
     }
   }
-  if (s_tpLab && link->mProcID == daAlink_c::PROC_WAIT) ww::zm_gc_lab_evbits();
-  if (s_tpLab) return false;  // (TP Link references: TP's own camera as is)
+  if (s_tpLab && link->mProcID == daAlink_c::PROC_WAIT) {
+    ww::zm_gc_lab_evbits();
+  }
+  if (s_tpLab) {
+    return false;  // (TP Link references: TP's own camera as is)
+  }
   zm_gc_camera_restart();
-  if (ww::zm_gc_tp_proc(link->mProcID)) return true;
+  if (ww::zm_gc_tp_proc(link->mProcID)) {
+    return true;
+  }
   // (TP's X in its side move: the boots go on in TP's procBootsEquip, back to
   // the side move after)
   return ww::s_gcShown && link->mProcID == daAlink_c::PROC_BOOTS_EQUIP &&

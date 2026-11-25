@@ -183,8 +183,9 @@ namespace {
 void dev_tp_anim(daAlink_c* link) {
   static const char* s_spec = std::getenv("ZM_DEV_TPANIM");
   if (!s_spec || link->mEquipItem != dItemNo_COPY_ROD_e ||
-      link->mHeldItemModel == nullptr)
+      link->mHeldItemModel == nullptr) {
     return;
+  }
   struct Entry {
     bool full;
     int id;
@@ -200,7 +201,9 @@ void dev_tp_anim(daAlink_c* link) {
       std::string t =
           all.substr(pos, e == std::string::npos ? std::string::npos : e - pos);
       pos = e == std::string::npos ? all.size() : e + 1;
-      if (t.size() < 3) continue;
+      if (t.size() < 3) {
+        continue;
+      }
       Entry en{t[0] == 'f', int(std::strtol(t.c_str() + 2, nullptr, 16)), 0.0f,
                t};
       if (size_t at = t.find('@'); at != std::string::npos) {
@@ -215,7 +218,9 @@ void dev_tp_anim(daAlink_c* link) {
   static size_t s_i = 0;
   static int s_left = 0;
   static const Entry* s_cur = nullptr;
-  if (s_list.empty()) return;
+  if (s_list.empty()) {
+    return;
+  }
   // ZM_DEV_TPANIMYAW=degrees: turned once, for a side / front view
   if (s_cur == nullptr) {
     if (const char* y = std::getenv("ZM_DEV_TPANIMYAW")) {
@@ -243,15 +248,17 @@ void dev_tp_anim(daAlink_c* link) {
     daPy_frameCtrl_c* fc = &link->mUnderFrameCtrl[0];
     const f32 f = s_cur->frame < 0.0f ? f32(fc->getEnd()) - 2.0f : s_cur->frame;
     fc->setFrame(f);
-    if (J3DAnmTransform* t = link->getNowAnmPackUnder(daAlink_c::UNDER_0))
+    if (J3DAnmTransform* t = link->getNowAnmPackUnder(daAlink_c::UNDER_0)) {
       t->setFrame(f);
+    }
   } else {
     daPy_frameCtrl_c* fc = &link->mUpperFrameCtrl[2];
     const f32 f = s_cur->frame < 0.0f ? f32(fc->getEnd()) - 1.0f : s_cur->frame;
     fc->setRate(0.0f);
     fc->setFrame(f);
-    if (J3DAnmTransform* t = link->getNowAnmPackUpper(daAlink_c::UPPER_2))
+    if (J3DAnmTransform* t = link->getNowAnmPackUpper(daAlink_c::UPPER_2)) {
       t->setFrame(f);
+    }
   }
 }
 
@@ -277,7 +284,9 @@ bool g_keyStickTp = false;
 // 4, Link list 5).
 void dev_key_stick_pad() {
   float kx, ky;
-  if (!::zm::dev_key_stick(&kx, &ky)) return;
+  if (!::zm::dev_key_stick(&kx, &ky)) {
+    return;
+  }
   interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
   pad.mMainStickPosX = kx;
   pad.mMainStickPosY = ky;
@@ -287,7 +296,9 @@ void dev_key_stick_pad() {
 
 void on_pad_read(ModContext*, void*, void*, void*) {
   PadRead::g_orig();
-  if (g_keyStickTp) dev_key_stick_pad();
+  if (g_keyStickTp) {
+    dev_key_stick_pad();
+  }
   ::zm::dev_pad_script();  // (lab: a scripted pad, no focus needed)
 }
 
@@ -351,10 +362,13 @@ bool is_ww_overview_event() {
   };
   const char* stage = dComIfGp_getStartStageName();
   const char* event = dComIfGp_getEventManager().getRunEventName();
-  if (!stage || !event) return false;
+  if (!stage || !event) {
+    return false;
+  }
   for (const OverviewEvent& e : kOverviewEvents) {
-    if (std::strcmp(stage, e.stage) == 0 && std::strcmp(event, e.event) == 0)
+    if (std::strcmp(stage, e.stage) == 0 && std::strcmp(event, e.event) == 0) {
       return true;
+    }
   }
   return false;
 }
@@ -366,7 +380,9 @@ bool is_ww_overview_event() {
 // animations and items, for their feel; WW Link is back as soon as no demo
 // actor drives him (the rest of the event: the puppet).
 bool tp_scripted(daAlink_c* link) {
-  if (is_ww_overview_event()) return false;
+  if (is_ww_overview_event()) {
+    return false;
+  }
   return link->mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_TOOL_e &&
          dDemo_c::getActor(link->demoActorID) != nullptr;
 }
@@ -387,7 +403,9 @@ bool tp_canoe(daAlink_c* link) {
     return true;
   }
   // (0x8e -> 0x18 -> 0x19: WW Link from TP's landing)
-  if (s_out && link->mProcID == daAlink_c::PROC_FALL) return true;
+  if (s_out && link->mProcID == daAlink_c::PROC_FALL) {
+    return true;
+  }
   s_out = false;
   return false;
 }
@@ -410,7 +428,9 @@ bool tp_dk_caught(daAlink_c* link) {
     s_on = true;
     return true;
   }
-  if (s_on && link->mProcID == daAlink_c::PROC_FRONT_ROLL_SUCCESS) return true;
+  if (s_on && link->mProcID == daAlink_c::PROC_FRONT_ROLL_SUCCESS) {
+    return true;
+  }
   s_on = false;
   return false;
 }
@@ -418,50 +438,82 @@ bool tp_dk_caught(daAlink_c* link) {
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* tp_handoff_reason(daAlink_c* link) {
   // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
-  if (link_tp_mode()) return "TP Link";
-  if (link->checkWolf()) return "wolf";
+  if (link_tp_mode()) {
+    return "TP Link";
+  }
+  if (link->checkWolf()) {
+    return "wolf";
+  }
   // TP's transformation (ww_wolf.inc): TP runs it from its first frame (Quick
   // Transform starts it in WW's frame, before TP's event runs), WW Link drawn
   // until the wolf is TP's
   if (link->mProcID == daAlink_c::PROC_METAMORPHOSE ||
-      link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY)
+      link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) {
     return "transform";
-  if (tp_horse(link)) return "horse";
+  }
+  if (tp_horse(link)) {
+    return "horse";
+  }
   // TP Link in TP's canoe (not a WW puppet: WW has no canoe)
-  if (tp_canoe(link)) return "canoe";
+  if (tp_canoe(link)) {
+    return "canoe";
+  }
   // TP's Deku Baba catch: TP runs it, WW Link drawn
-  if (tp_dk_caught(link)) return "dkcaught";
+  if (tp_dk_caught(link)) {
+    return "dkcaught";
+  }
   // TP Link in TP's JStudio cutscenes
-  if (dComIfGp_event_runCheck() && tp_scripted(link)) return "scripted";
+  if (dComIfGp_event_runCheck() && tp_scripted(link)) {
+    return "scripted";
+  }
   // his own (bottles) stay his
-  if (dComIfGp_event_runCheck() && !ww_body_own_event()) return "event";
-  if (tp_board(link)) return "board";
+  if (dComIfGp_event_runCheck() && !ww_body_own_event()) {
+    return "event";
+  }
+  if (tp_board(link)) {
+    return "board";
+  }
   // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
-  if (ww_whistle_tp_runs(link)) return "whistle";
-  if (tp_sumo(link)) return "sumo";
+  if (ww_whistle_tp_runs(link)) {
+    return "whistle";
+  }
+  if (tp_sumo(link)) {
+    return "sumo";
+  }
   // TP's boss body hang (Morpheel, Argorok's back): TP runs it, WW Link drawn
   // (ww_hookactor.inc)
-  if (ww::zm_bosshang_tp_runs(link)) return "bosshang";
+  if (ww::zm_bosshang_tp_runs(link)) {
+    return "bosshang";
+  }
   // TP's Goron / goat catch: TP runs it, WW Link drawn (ww_goroncatch.inc)
-  if (ww_goroncatch_tp_runs(link)) return "goroncatch";
+  if (ww_goroncatch_tp_runs(link)) {
+    return "goroncatch";
+  }
   // Lab only: TP Link in the same lab setup, for side-by-side comparisons (must
   // outrank "dead")
   static const bool s_tpLink = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  if (s_tpLink) return "lab: TP Link";
+  if (s_tpLink) {
+    return "lab: TP Link";
+  }
   // sheets/handoffs.json "dead": WW's death is part of its event/demo procs,
   // which hand off to TP; TP runs death and game over (or a fairy revive, after
   // which WW Link is back)
   //
   // (TP: after the shock)
   if ((dComIfGs_getLife() == 0 || ww_body_out_of_air()) &&
-      ww_body_shock_holds_death())
+      ww_body_shock_holds_death()) {
     return nullptr;
-  if (dComIfGs_getLife() == 0) return "dead";
+  }
+  if (dComIfGs_getLife() == 0) {
+    return "dead";
+  }
   // drowned: TP's death (checkDeadHP: air meter empty)
-  if (ww_body_out_of_air()) return "dead";
+  if (ww_body_out_of_air()) {
+    return "dead";
+  }
   return nullptr;
 }
 
@@ -472,7 +524,9 @@ const char* tp_handoff_reason(daAlink_c* link) {
 // ice leaf tests follow its frame.) Never in Switch Link's TP mode (TP Link
 // rides the ice leaf himself there).
 bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
-  if (why && std::strcmp(why, "TP Link") == 0) return false;
+  if (why && std::strcmp(why, "TP Link") == 0) {
+    return false;
+  }
   const bool wolfBack =
       why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
   return wolfBack ||
@@ -507,7 +561,9 @@ int dev_log_actor(void* a, void*) {
 
 void dev_dump_actors() {
   static const bool s_on = std::getenv("ZM_DEV_ACTORS") != nullptr;
-  if (!s_on || g_executeFrames != 90) return;
+  if (!s_on || g_executeFrames != 90) {
+    return;
+  }
   ::zm::dev("actors in {} (stay room {}):", dComIfGp_getStartStageName(),
             int(dComIfGp_roomControl_getStayNo()));
   fopAcIt_Executor(dev_log_actor, nullptr);
@@ -531,7 +587,9 @@ void dev_scan_hookshot_surfaces() {
   // area exits (GetExitId), one line each
   static const bool s_exit = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '7';
   // rooms loaded (frame 120 was too early: empty)
-  if (!s_on || g_executeFrames != 300) return;
+  if (!s_on || g_executeFrames != 300) {
+    return;
+  }
   dBgS& bg = dComIfG_Bgsp();
   int cells[3] = {0, 0, 0};
   struct Cell {
@@ -541,7 +599,9 @@ void dev_scan_hookshot_surfaces() {
   int nCells = 0, nBg = 0, nTri = 0, nStick = 0;
   for (int i = 0; i < 256; i++) {
     cBgS_ChkElm& elm = bg.m_chk_element[i];
-    if (elm.m_bgw_base_ptr == nullptr || !elm.ChkUsed()) continue;
+    if (elm.m_bgw_base_ptr == nullptr || !elm.ChkUsed()) {
+      continue;
+    }
     dBgW_Base* base = elm.m_bgw_base_ptr;
     dBgWKCol* kc = dynamic_cast<dBgWKCol*>(base);
     cBgW* w = kc ? nullptr : dynamic_cast<cBgW*>(base);
@@ -563,25 +623,34 @@ void dev_scan_hookshot_surfaces() {
       pi.SetPolyIndex(t);
       if (s_vines) {
         if (base->GetWallCode(pi) != 1 ||
-            std::fabs(base->GetTriPla(pi).mNormal.y) > 0.05f)
+            std::fabs(base->GetTriPla(pi).mNormal.y) > 0.05f) {
           continue;
+        }
       } else if (s_bars) {
-        if (!base->GetMonkeyBarsCode(pi)) continue;
+        if (!base->GetMonkeyBarsCode(pi)) {
+          continue;
+        }
       } else if (s_magnet) {
-        if (bg.GetMagnetCode(pi) == 0) continue;
+        if (bg.GetMagnetCode(pi) == 0) {
+          continue;
+        }
       } else if (s_onsen) {
         if (elm.m_actor_ptr == nullptr ||
-            fopAcM_GetName(elm.m_actor_ptr) != fpcNm_Obj_Onsen_e)
+            fopAcM_GetName(elm.m_actor_ptr) != fpcNm_Obj_Onsen_e) {
           continue;
+        }
       } else if (s_exit) {
-        if (bg.GetExitId(pi) == 0x3F) continue;
+        if (bg.GetExitId(pi) == 0x3F) {
+          continue;
+        }
       } else if (s_snow) {
         // TP getSlidePolygon: light snow slides above the climb angle (27), all
         // ground above 50
         const f32 ny = base->GetTriPla(pi).mNormal.y;
         if (bg.GetSpecialCode(pi) != 5 || ny > cM_scos(cM_deg2s(27.0f)) ||
-            ny < cM_scos(cM_deg2s(50.0f)))
+            ny < cM_scos(cM_deg2s(50.0f))) {
           continue;
+        }
       } else if (!base->GetPolyHSStick(t)) {
         continue;
       }
@@ -592,10 +661,11 @@ void dev_scan_hookshot_surfaces() {
       // ceiling / wall / floor
       const int kind =
           pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);
-      if (s_exit)
+      if (s_exit) {
         ::zm::dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                   (a.z + b.z + c.z) / 3.0f, int(bg.GetExitId(pi)));
+      }
       // each light-snow slope triangle: centre, slope, area (lab spots)
       if (s_snow) {
         const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
@@ -624,11 +694,14 @@ void dev_scan_hookshot_surfaces() {
       int k = 0;
       for (; k < nCells; k++) {
         if (s_cells[k].x == cx && s_cells[k].y == cy && s_cells[k].z == cz &&
-            s_cells[k].kind == kind)
+            s_cells[k].kind == kind) {
           break;
+        }
       }
       if (k == nCells) {
-        if (nCells == 400) continue;
+        if (nCells == 400) {
+          continue;
+        }
         s_cells[nCells++] = {cx, cy, cz, kind, 0};
         cells[kind]++;
       }
@@ -642,7 +715,9 @@ void dev_scan_hookshot_surfaces() {
       cells[0], cells[1], cells[2], nBg, nTri, nStick);
   for (int k = 0; k < nCells; k++) {
     // walls: many (vines)
-    if (s_cells[k].kind == 1 && !s_vines && !s_snow) continue;
+    if (s_cells[k].kind == 1 && !s_vines && !s_snow) {
+      continue;
+    }
     ::zm::dev("hookshot surface {} cell ({}, {}, {}) {} tris",
               kKind[s_cells[k].kind], s_cells[k].x, s_cells[k].y, s_cells[k].z,
               s_cells[k].n);
@@ -660,8 +735,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     const auto now = std::chrono::steady_clock::now();
     const double ms =
         std::chrono::duration<double, std::milli>(now - s_last).count();
-    if (ms > 50.0 && g_executeFrames > 0)
+    if (ms > 50.0 && g_executeFrames > 0) {
       ::zm::dev("SLOW: frame {:.0f} ms", ms);
+    }
     s_last = now;
   }
   if (g_executeFrames++ == 0) {
@@ -692,8 +768,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
   static const bool s_horseSetup = std::getenv("ZM_DEV_HORSESETUP") != nullptr;
   // once Link is controllable
   if (!why || std::strncmp(why, "lab:", 4) == 0 ||
-      (s_horseSetup && std::strcmp(why, "horse") == 0))
+      (s_horseSetup && std::strcmp(why, "horse") == 0)) {
     ww_lab_setup(link);
+  }
   JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
   g_linkExec = 1;
   const bool wwRan = !why && ww_body_create(link) && ww_body_execute(link);
@@ -705,7 +782,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     // model from the top of his execute (loadModelDVD), which doesn't run while
     // WW Link plays: the menu's preview and the events he plays kept the old
     // clothes (user: Ordon attire on TP Link, Hero's on WW Link)
-    if (link->getClothesChangeWaitTimer() != 0) link->loadModelDVD();
+    if (link->getClothesChangeWaitTimer() != 0) {
+      link->loadModelDVD();
+    }
   }
   // WW's code must leave TP's current heap as it found it (menus allocate from
   // it).
@@ -733,8 +812,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       if (const char* pv = std::getenv("ZM_DEV_POS");
           pv && std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
         link->current.pos = link->old.pos = p;
-        if (yaw >= 0.0f)
+        if (yaw >= 0.0f) {
           link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
+        }
         ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
                   p.z);
       }
@@ -749,7 +829,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       // them (d_menu_collect changeClothe)
       const char* c = std::getenv("ZM_DEV_CLOTHES");
       // the Collection screen shows the clothes row
-      if (!c && std::getenv("ZM_DEV_COLLECTION")) c = "kokiri";
+      if (!c && std::getenv("ZM_DEV_COLLECTION")) {
+        c = "kokiri";
+      }
       if (c) {
         const u8 item = std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
                         : std::strcmp(c, "magic") == 0
@@ -774,7 +856,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
          std::strcmp(why, "sumo") == 0 || std::strcmp(why, "board") == 0 ||
          // (and the hawk aim, sumo, ice leaf, Epona)
          std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0);
-    if (g_keyStickTp) dev_key_stick_pad();
+    if (g_keyStickTp) {
+      dev_key_stick_pad();
+    }
     // On Epona TP's item aim views (bow, boomerang) pitch the other way round
     // from his aim on foot (WW's: stick up looks up); user: the same as on
     // foot. TP Link reads the stick upside down there. (Epona read the pad
@@ -802,7 +886,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     result = AlinkExecute::g_orig(link);
     g_linkExec = 0;
     g_tpExecWhy = nullptr;
-    if (aimFlip) pad = padKeep;
+    if (aimFlip) {
+      pad = padKeep;
+    }
     if (why && std::strcmp(why, "lab: TP Link") == 0) {
       dev_tp_anim(link);
       ww::ww_lab_boss_tp(link);  // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
@@ -827,7 +913,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       // only, which TP's riding replaces; the same in TP's events (a WW hit
       // spark from the blow that started one stayed frozen on screen through
       // the whole event)
-      if (g_wwPuppet) ww_particles_calc();
+      if (g_wwPuppet) {
+        ww_particles_calc();
+      }
     }
     // dev: TP Link's proc changes while TP runs him (reference moves). Two
     // procs taking turns every frame (the title scene's Link) are said a few
@@ -870,7 +958,9 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
   ww_battle_music_frame(g_wwRanThisFrame);
   ww_fanfare_frame();  // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
   g_wwShownLast = g_wwRanThisFrame || g_wwPuppet;
-  if (retval) *static_cast<int*>(retval) = result;
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 
 // TP's transformation swapping Link's archives (procCoMetamorphose / Only:
@@ -901,7 +991,9 @@ struct WolfTint {
   WolfTint(daAlink_c* l, bool puppet, J3DModel* m) : link(l), model(m) {
     on =
         puppet && l->mProcID == daAlink_c::PROC_METAMORPHOSE && !l->checkWolf();
-    if (!on) return;
+    if (!on) {
+      return;
+    }
     keep = l->tevStr.TevColor;
     v = l->mProcVar3.field_0x300e;
     const s16 c = s16(std::clamp(v * 4, -1023, 1023));
@@ -925,16 +1017,21 @@ struct WolfTint {
   }
   void shell() {
     if (!on || link->mEquipItem != 0x106 || link->mHeldItemModel == nullptr ||
-        ww::g_zmWolfShellOff)
+        ww::g_zmWolfShellOff) {
       return;
+    }
     link->tevStr.TevColor.r = link->tevStr.TevColor.g =
         link->tevStr.TevColor.b = v;
     link->modelDraw(link->mHeldItemModel, 0);
   }
   ~WolfTint() {
-    if (!on) return;
+    if (!on) {
+      return;
+    }
     J3DModelData* d = model->getModelData();
-    for (u16 i : hidden) d->getMaterialNodePointer(i)->getShape()->show();
+    for (u16 i : hidden) {
+      d->getMaterialNodePointer(i)->getShape()->show();
+    }
     link->tevStr.TevColor = keep;
   }
 };
@@ -980,9 +1077,13 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
                 ? ww_body_draw_list_first_person(extra, update, effect, 24)
                 : ww_body_draw_list(extra, update, effect, 24);
     // TP's Wooden Sword: TP's al_SWB toon-shaded (ww_wood.inc)
-    if (!ww_body_hidden()) ww_wood_draw_list(extra, update, effect, &n);
+    if (!ww_body_hidden()) {
+      ww_wood_draw_list(extra, update, effect, &n);
+    }
     // TP's wooden shields (ww_tpshield.inc)
-    if (!ww_body_hidden()) ww_tpshield_draw_list(extra, update, effect, &n);
+    if (!ww_body_hidden()) {
+      ww_tpshield_draw_list(extra, update, effect, &n);
+    }
     // TP's transformation colours him as TP Link (ww_wolf.inc): black on the
     // way to the wolf, white back
     WolfTint wolfTint(link, g_wwPuppet, model);
@@ -1001,7 +1102,9 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
       const bool tint = ww_tpshield_tint(link, extra[i], true);
       g_hdLink.draw_model(link, extra[i], update[i],
                           !effect[i] && s_envDev != 2);
-      if (tint) ww_tpshield_tint(link, extra[i], false);
+      if (tint) {
+        ww_tpshield_tint(link, extra[i], false);
+      }
     }
     ww_lantern_draw(link);
     // TP's real-time shadow
@@ -1009,20 +1112,28 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
         link, extra, effect, n,
         !ww_body_hidden() || ww_body_first_person_material() != nullptr);
     // (on Epona: his hookshot's chain, ww_horse.inc)
-    if (g_wwPuppet) ww::zm_horse_draw();
+    if (g_wwPuppet) {
+      ww::zm_horse_draw();
+    }
     wolfTint.shell();  // TP's wolf shell (AL_WF) as TP draws it
-    if (s_envDev != 3) ww_body_draw_effects();  // 2: unlit, 3: no effects
+    if (s_envDev != 3) {
+      ww_body_draw_effects();  // 2: unlit, 3: no effects
+    }
     const double ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - tDraw)
                           .count();
-    if (ms > 15.0) ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
+    if (ms > 15.0) {
+      ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
+    }
   } else {
     result = AlinkDraw::g_orig(link);
     // dev: TP Link's lights (ZM_DEV_LIGHTTRACE)
     dev_light_trace(link, link->eyePos);
     dev_lab_hour();  // lab: ZM_DEV_HOUR
   }
-  if (retval) *static_cast<int*>(retval) = result;
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 
 }  // namespace
@@ -1051,9 +1162,15 @@ bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0) {
            : g_linkExec == 1 ? "his frame"
                              : nullptr;
   *tpProc0 = g_linkExec == 2 ? g_tpExecProc : -1;
-  if (link_tp_mode()) return false;
-  if (g_linkExec == 1) return true;
-  if (g_linkExec == 2) return g_tpExecDrawsWw;
+  if (link_tp_mode()) {
+    return false;
+  }
+  if (g_linkExec == 1) {
+    return true;
+  }
+  if (g_linkExec == 2) {
+    return g_tpExecDrawsWw;
+  }
   return ww_link_shown();
 }
 
@@ -1066,29 +1183,72 @@ ModResult install_hooks(ModError* error) {
     return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
   }
   if ((std::getenv("ZM_DEV_KEYSTICK") || std::getenv("ZM_DEV_PADSCRIPT")) &&
-      mods::hook::replace<PadRead>(on_pad_read) != MOD_OK)
+      mods::hook::replace<PadRead>(on_pad_read) != MOD_OK) {
     ::zm::dev("lab: could not hook mDoCPd_c::read");
-  if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_arrow_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_grab_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_launch_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_shade_lab_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_guard_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_parry_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_hook_actor_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_fishing_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_bomb_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_attention_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_sumo_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_magic_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_collect_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_wolf_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_ring_hooks(error); r != MOD_OK) return r;
-  if (ModResult r = install_dekuleaf_hooks(error); r != MOD_OK) return r;
+  }
+  if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_arrow_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_grab_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_launch_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_shade_lab_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_goroncatch_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_throw_damage_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_guard_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_parry_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_hook_actor_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_fishing_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_fanfare_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_bomb_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_attention_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_sumo_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_magic_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_collect_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_wolf_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_ring_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  if (ModResult r = install_dekuleaf_hooks(error); r != MOD_OK) {
+    return r;
+  }
   return install_camera_hooks(error);
 }
 

@@ -63,8 +63,9 @@ struct ZmToonGear {
 ZmToonGear zm_gear_band(bool tpTone) {
   ZmToonGear g;
   g.lo = 0.95f, g.hi = 1.12f, g.tpTone = tpTone;
-  if (const char* v = std::getenv("ZM_DEV_GEARBAND"))
+  if (const char* v = std::getenv("ZM_DEV_GEARBAND")) {
     std::sscanf(v, "%f,%f", &g.lo, &g.hi);
+  }
   return g;
 }
 bool zm_tp_lit_stage(const J3DTevStage* st) {
@@ -76,7 +77,9 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   J3DTevBlock* tev = m->getTevBlock();
   J3DTevBlock* rtev = ref->getTevBlock();
   const u16 albedo = tev->getTexNo(0);
-  if (albedo == 0xFFFF) return false;  // untextured: left as TP draws it
+  if (albedo == 0xFFFF) {
+    return false;  // untextured: left as TP draws it
+  }
   const u32 tevType = tev->getType(), cbType = m->getColorBlock()->getType(),
             tgType = m->getTexGenBlock()->getType();
   const u32 cap = tevType == 'TV16'   ? 16
@@ -89,8 +92,9 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   J3DTexGenBlock* rtg = ref->getTexGenBlock();
   const u32 tpStages = tev->getTevStageNum(), tpTexGens = tg->getTexGenNum();
   u32 usedTex = 0;
-  while (usedTex < cap && usedTex < 8 && tev->getTexNo(usedTex) != 0xFFFF)
+  while (usedTex < cap && usedTex < 8 && tev->getTexNo(usedTex) != 0xFFFF) {
     usedTex++;
+  }
   if (cap == 0 || cbType != 'CLON' || tgType == 'TGNL' ||
       cb->getColorChanNum() > 1 || tpStages + 1 > cap || tpTexGens + 1 > 4 ||
       usedTex + 1 > cap) {
@@ -116,7 +120,9 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   // ramp lookup
   cb->setColorChanNum(rcb->getColorChanNum());
   for (u32 i = 2; i < 4; i++) {
-    if (J3DColorChan* c = rcb->getColorChan(i)) cb->setColorChan(i, *c);
+    if (J3DColorChan* c = rcb->getColorChan(i)) {
+      cb->setColorChan(i, *c);
+    }
   }
   // HD Link's toon light (updated as his body draws)
   cb->setLight(1, zm_toon_light());
@@ -138,8 +144,9 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     // slingshot has a second coordinate of its own: the lookup landed at 2 and
     // the stages sampled the ramp with it, drawing the slingshot invisible)
     tg->setTexGenNum(rtg->getTexGenNum());
-    for (u32 i = 1; i < rtg->getTexGenNum(); i++)
+    for (u32 i = 1; i < rtg->getTexGenNum(); i++) {
       tg->setTexCoord(i, rtg->getTexCoord(i));
+    }
     // his toon recipe's band (its ramp lookup: the stage on coordinate 1) and
     // its last three stages: tone, albedo + C0,
     // + K0 (his recipe has grown to 5 stages: the one between takes TP's
@@ -150,8 +157,12 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     // put his C2 stage's tone x4 a second time and lost K0.)
     const u8 rstages = rtev->getTevStageNum();
     u8 band = 0;
-    while (band < rstages && rtev->getTevOrder(band)->mTexCoord != 1) band++;
-    if (band + 4 > rstages) band = u8(rstages - 4);
+    while (band < rstages && rtev->getTevOrder(band)->mTexCoord != 1) {
+      band++;
+    }
+    if (band + 4 > rstages) {
+      band = u8(rstages - 4);
+    }
     const u8 from[4] = {band, u8(rstages - 3), u8(rstages - 2),
                         u8(rstages - 1)};
     const bool tpTone = gear.tpTone && zm_tp_lit_stage(tev->getTevStage(0));
@@ -291,13 +302,17 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     }
   }
   J3DTexture* tex = data->getTexture();
-  if (ref == nullptr || tex == nullptr) return 0;
+  if (ref == nullptr || tex == nullptr) {
+    return 0;
+  }
   ::zm::dev_mat_dump(data, "gear as TP loads it");
   static const bool s_off = std::getenv("ZM_DEV_GEARTOON") != nullptr &&
                             std::getenv("ZM_DEV_GEARTOON")[0] == '0';
   // dev ZM_DEV_GEARTOON=0: TP's own materials (the reference in the same pose
   // and light)
-  if (s_off) return 0;
+  if (s_off) {
+    return 0;
+  }
   JKRHeap* old = mDoExt_setCurrentHeap(heap);
   // the ramp's header and texels copied next to TP's textures (cl's data can be
   // reloaded)
@@ -350,17 +365,20 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     }
   }
   tex->entryNum(n + 2);
-  for (u16 i = 0; i < n; i++) tex->setResTIMG(i, *olds[i]);
+  for (u16 i = 0; i < n; i++) {
+    tex->setResTIMG(i, *olds[i]);
+  }
   tex->setResTIMG(n, *ramp);
   tex->setResTIMG(n + 1, *(ResTIMG*)baked);
   int done = 0;
   // material display lists load this model's textures (makeSharedDL)
   j3dSys.setTexture(tex);
-  for (u16 i = 0; i < data->getMaterialNum(); i++)
+  for (u16 i = 0; i < data->getMaterialNum(); i++) {
     done +=
         zm_toon_material(data->getMaterialNodePointer(i), ref, n, n + 1, gear)
             ? 1
             : 0;
+  }
   mDoExt_setCurrentHeap(old);
   return done;
 }
@@ -390,7 +408,9 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
   f32* s = (f32*)heap->alloc((nS + 3) * sizeof(f32), 4);
   s16* r = (s16*)heap->alloc((nR + 3) * sizeof(s16), 4);
   f32* tr = (f32*)heap->alloc((nT + 3) * sizeof(f32), 4);
-  if (!s || !r || !tr) return;
+  if (!s || !r || !tr) {
+    return;
+  }
   std::memcpy(s, a->mScaleData, nS * sizeof(f32));
   std::memcpy(r, a->mRotData, nR * sizeof(s16));
   std::memcpy(tr, a->mTransData, nT * sizeof(f32));
@@ -417,9 +437,13 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
 // resource heap)
 J3DModelData* zm_sling_data(daPy_lk_c* b) {
   JKRHeap* heap = ::zm::ww_res_heap();
-  if (s_slingData != nullptr && s_slingHeap == heap) return s_slingData;
+  if (s_slingData != nullptr && s_slingHeap == heap) {
+    return s_slingData;
+  }
   s_slingData = nullptr;
-  for (J3DAnmTransform*& a : s_slingBck) a = nullptr;
+  for (J3DAnmTransform*& a : s_slingBck) {
+    a = nullptr;
+  }
   s_slingHeap = heap;
   JKRHeap* old = mDoExt_setCurrentHeap(heap);
   // TP: daAlink_c::loadAramBmd(AL_PACHI, 0x2C00) - loaded with TP's 'BMWR'
@@ -450,8 +474,9 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
               int(rest.mRotation.z), f32(rest.mTranslate.x),
               f32(rest.mTranslate.y), f32(rest.mTranslate.z));
     for (J3DAnmTransform* a : s_slingBck) {
-      if (a != nullptr && a->getKind() == 8)
+      if (a != nullptr && a->getKind() == 8) {
         zm_sling_hold_root((J3DAnmTransformKey*)a, rest, heap);
+      }
     }
   }
   if (data != nullptr) {
@@ -475,15 +500,18 @@ bool zm_sling_on(daPy_lk_c* b) {
 BOOL zm_sling_set_model(daPy_lk_c* b) {
   s_sling = b->mReadyItemBtn <= 1 &&
             ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_PACHINKO_e;
-  if (!s_sling) return FALSE;
+  if (!s_sling) {
+    return FALSE;
+  }
   J3DModelData* data = zm_sling_data(b);
   if (data == nullptr || s_slingBck[0] == nullptr) {
     s_sling = false;
     return FALSE;
   }
   JKRHeap* oldHeap = b->setItemHeap();
-  if (data->getJointNum() > 1)
+  if (data->getJointNum() > 1) {
     data->getJointNodePointer(1)->setCallBack(zm_sling_pouch_cb);
+  }
   // (his items' diff flags + 4: TP's ambient each frame, as TP Link's models)
   b->mpEquipItemModel = mDoExt_J3DModel__create(data, 0x80000, 0x37221226);
   b->mSwordAnim.init(s_slingBck[0], false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0,
@@ -499,19 +527,25 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
 // the bow's animation in step with his arms: m35EC)
 J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
   J3DAnmTransform* ww = b->getItemAnimeResource(idx);
-  if (!zm_sling_on(b)) return ww;
+  if (!zm_sling_on(b)) {
+    return ww;
+  }
   // TP: drawing plays PRELORD and the band stays at its end until the shot (no
   // other band animation while he holds it: d_a_alink_bow.inc changeItemBck),
   // so WW's held wait (BOWWAITA) holds PRELORD's end
   J3DAnmTransform* tp = s_slingBck[0];
   s_slingHoldEnd = false;
-  if (idx == dRes_INDEX_LKANM_BCK_ARROWRELORDA_e)
+  if (idx == dRes_INDEX_LKANM_BCK_ARROWRELORDA_e) {
     tp = s_slingBck[1];
-  else if (idx == dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e)
+  } else if (idx == dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e) {
     tp = s_slingBck[2];
-  else if (idx == dRes_INDEX_LKANM_BCK_BOWWAITA_e && s_slingBck[1] != nullptr)
+  } else if (idx == dRes_INDEX_LKANM_BCK_BOWWAITA_e &&
+             s_slingBck[1] != nullptr) {
     tp = s_slingBck[1], s_slingHoldEnd = true;
-  if (tp == nullptr) tp = s_slingBck[0];
+  }
+  if (tp == nullptr) {
+    tp = s_slingBck[0];
+  }
   s_slingCurTp = tp;
   s_slingFrameScale = (ww && ww->getFrameMax() > 0)
                           ? f32(tp->getFrameMax()) / f32(ww->getFrameMax())
@@ -520,7 +554,9 @@ J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
 }
 
 f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
-  if (!zm_sling_on(b)) return frame;
+  if (!zm_sling_on(b)) {
+    return frame;
+  }
   s_slingPull = 0.0f;
   if (s_slingHoldEnd && s_slingBck[1] != nullptr) {
     s_slingPull = 1.0f;
@@ -553,7 +589,9 @@ void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
 // file), in step with the draw.
 f32 g_zmSlingPull = 40.0f;
 int zm_sling_pouch_cb(J3DJoint* joint, int timing) {
-  if (timing != 0 || !s_slingFp || s_slingPull <= 0.0f) return 1;
+  if (timing != 0 || !s_slingFp || s_slingPull <= 0.0f) {
+    return 1;
+  }
   J3DModel* model = j3dSys.getModel();
   const u16 j = joint->getJntNo();
   mDoMtx_stack_c::copy(model->getAnmMtx(j));
@@ -608,7 +646,9 @@ u8 zm_bow_ammo(daPy_lk_c* b) {
 // makeArrow (port rule): the slingshot makes no WW arrow; a seed is in the
 // pouch while TP has seeds
 BOOL zm_sling_make(daPy_lk_c* b) {
-  if (!zm_sling_on(b)) return FALSE;
+  if (!zm_sling_on(b)) {
+    return FALSE;
+  }
   s_slingLoaded = ::dComIfGs_getPachinkoNum() != 0;
   return TRUE;
 }
@@ -618,18 +658,23 @@ bool zm_sling_loaded(daPy_lk_c* b) { return zm_sling_on(b) && s_slingLoaded; }
 // WW's draw sound for the bow (port rule): TP's slingshot sound
 void zm_bow_draw_se(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (zm_sling_on(b) && a != NULL)
+  if (zm_sling_on(b) && a != NULL) {
     a->seStartOnlyReverb(Z2SE_AL_PACHINKO_DRAW);
-  else
+  } else {
     b->seStartOnlyReverb(JA_SE_LK_DRAW_BOW);
+  }
 }
 
 // The bow button let go (port rule): the slingshot fires TP's seed (TP
 // checkUpperItemActionBow). FALSE = not the slingshot (WW's arrow).
 BOOL zm_sling_shoot(daPy_lk_c* b) {
-  if (!zm_sling_on(b)) return FALSE;
+  if (!zm_sling_on(b)) {
+    return FALSE;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return TRUE;
+  if (a == NULL) {
+    return TRUE;
+  }
   a->seStartOnlyReverb(Z2SE_AL_PACHINKO_SHOT);
   ::dComIfGp_getVibration().StartShock(VIBMODE_S_POWER1, 1,
                                        cXyz(0.0f, 1.0f, 0.0f));
@@ -652,7 +697,9 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     a->mEquipItem = equip;
     a->mBodyAngle = bodyAngle;
     a->shape_angle = shape;
-    if (seed != NULL) ::dComIfGp_setItemPachinkoNumCount(-1);
+    if (seed != NULL) {
+      ::dComIfGp_setItemPachinkoNumCount(-1);
+    }
     ::zm::dev(
         "slingshot: seed {} from ({:.0f},{:.0f},{:.0f}) aim x {} y {}, {} seeds left",
         seed ? "shot" : "NOT made", pos.x, pos.y, pos.z, int(b->mBodyAngle.x),
@@ -677,20 +724,27 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
 // wait; at its frame WW sets the bow again and daPyRFlg0_UNK80 aims
 // (checkNextBowMode). -1 = not this case.
 int zm_bow_button(daPy_lk_c* b, u8 btn) {
-  if (btn > 1 || b->mReadyItemBtn > 1 || btn == b->mReadyItemBtn) return -1;
-  if (!b->checkBowItem(b->mEquipItem) ||
-      !b->checkBowItem(dComIfGp_getSelectItem(btn)))
+  if (btn > 1 || b->mReadyItemBtn > 1 || btn == b->mReadyItemBtn) {
     return -1;
+  }
+  if (!b->checkBowItem(b->mEquipItem) ||
+      !b->checkBowItem(dComIfGp_getSelectItem(btn))) {
+    return -1;
+  }
   const u8 inHand = ::zm::ww_ring_select(b->mReadyItemBtn),
            other = ::zm::ww_ring_select(btn);
-  if (inHand == other) return -1;  // (TP: the same item, nothing)
+  if (inHand == other) {
+    return -1;  // (TP: the same item, nothing)
+  }
   const bool aiming = b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e ||
                       b->mCurProc == daPy_lk_c::daPyProc_BOW_MOVE_e;
   ::zm::dev("bow: {} pressed, item {:#x} -> {:#x}{}", btn == 0 ? "X" : "Y",
             int(inHand), int(other), aiming ? ", leaves the aim" : "");
   b->mReadyItemBtn = btn;
   b->setAnimeEquipItem();
-  if (!aiming) return FALSE;
+  if (!aiming) {
+    return FALSE;
+  }
   b->changeWaitProc();
   return TRUE;
 }

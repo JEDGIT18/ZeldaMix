@@ -36,15 +36,18 @@ void watch() {
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     const long long since = g_since.load();
     if (since == 0 || since == dumpedFor || now_ms() - since < 400 ||
-        g_dumps.load() >= 3)
+        g_dumps.load() >= 3) {
       continue;
+    }
     dumpedFor = since;
     const int n = g_dumps.fetch_add(1);
     const std::string path =
         std::string(g_dir) + "/stall_" + std::to_string(n) + ".dmp";
     HANDLE f = CreateFileA(path.c_str(), GENERIC_WRITE, 0, nullptr,
                            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (f == INVALID_HANDLE_VALUE) continue;
+    if (f == INVALID_HANDLE_VALUE) {
+      continue;
+    }
     const BOOL ok =
         MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), f,
                           MINIDUMP_TYPE(MiniDumpWithThreadInfo |
@@ -60,10 +63,14 @@ void watch() {
 void dev_stall_begin() {
   static const bool enabled = [] {
     g_dir = std::getenv("ZM_DEV_STALLDUMP");
-    if (g_dir && *g_dir) std::thread(watch).detach();
+    if (g_dir && *g_dir) {
+      std::thread(watch).detach();
+    }
     return g_dir && *g_dir;
   }();
-  if (enabled) g_since.store(now_ms());
+  if (enabled) {
+    g_since.store(now_ms());
+  }
 }
 
 void dev_stall_end() { g_since.store(0); }

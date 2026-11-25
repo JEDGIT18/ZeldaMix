@@ -69,8 +69,11 @@ void horse_fp_arrow(daArrow_c* a) {
   // (TP: 1 shot, 2 shot from its aim view)
   const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
   if (flying && ww::zm_horse_fp_shot()) {
-    for (HsShot& h : s_hsShots)
-      if (h.id == fopAcM_GetID(a)) return;
+    for (HsShot& h : s_hsShots) {
+      if (h.id == fopAcM_GetID(a)) {
+        return;
+      }
+    }
     HsShot& h = s_hsShots[s_hsShotNext++ % 8];
     h = HsShot{};
     h.id = fopAcM_GetID(a);
@@ -79,7 +82,9 @@ void horse_fp_arrow(daArrow_c* a) {
     cXyz end = g_fpEye + g_fpDir * a->getFlyMax();
     dBgS_LinChk lin;
     lin.Set(&h.eye, &end, a);
-    if (dComIfG_Bgsp().LineCross(&lin)) end = *lin.GetCrossP();
+    if (dComIfG_Bgsp().LineCross(&lin)) {
+      end = *lin.GetCrossP();
+    }
     h.aim = end;
     const f32 v = a->field_0x99c;
     const f32 c = cM_scos(a->current.angle.x);
@@ -126,7 +131,9 @@ void horse_fp_arrow(daArrow_c* a) {
     return;
   }
   for (HsShot& h : s_hsShots) {
-    if (h.id != fopAcM_GetID(a) || h.done || flying) continue;
+    if (h.id != fopAcM_GetID(a) || h.done || flying) {
+      continue;
+    }
     h.done = true;
     const cXyz off = a->current.pos - h.eye;
     const cXyz perp = off - h.dir * off.inprod(h.dir);
@@ -144,7 +151,9 @@ void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
     horse_fp_arrow(a);
     ww::zm_horse_arrow_after(a);
   }
-  if (retval) *static_cast<int*>(retval) = result;
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 
 // TP's item change on the other button (checkItemChangeFromButton ->
@@ -175,7 +184,9 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
                 int(ww_ring_select(btn)), r);
     }
   }
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
@@ -185,9 +196,13 @@ void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
     cXyz keep;
     J3DModel* hidden = ww::zm_horse_shot_hide(a, &keep);
     result = ArrowDraw::g_orig(a);
-    if (hidden) hidden->setBaseScale(keep);
+    if (hidden) {
+      hidden->setBaseScale(keep);
+    }
   }
-  if (retval) *static_cast<int*>(retval) = result;
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 }  // namespace
 

@@ -59,8 +59,9 @@ class dBgS_ww {
   // (daAlink_c::checkHookshotStickBG: the polygon's hookshot flag, as WW reads
   // it, and its BG allowing push/pull; Dusklight's super clawshot)
   u32 ChkPolyHSStick(const cBgS_PolyInfo& p) {
-    if (::daAlink_c* link = ::daAlink_getAlinkActorClass())
+    if (::daAlink_c* link = ::daAlink_getAlinkActorClass()) {
       return link->checkHookshotStickBG(const_cast<cBgS_PolyInfo&>(p));
+    }
     return bg().ChkPolyHSStick(p);
   }
   u32 GetMtrlSndId(const cBgS_PolyInfo& p) { return bg().GetMtrlSndId(p); }
@@ -141,7 +142,9 @@ inline f32 zm_hookshot_shot_units() {
              : 15.0f;
 }
 inline int zm_hookshot_return_units(bool carry) {
-  if (!::daAlink_c::checkStageName("D_MN07A")) return 9;
+  if (!::daAlink_c::checkStageName("D_MN07A")) {
+    return 9;
+  }
   return int((carry ? ::daAlinkHIO_hookshot_c0::m.mBossStickReturnSpeed
                     : ::daAlinkHIO_hookshot_c0::m.mBossReturnSpeed) /
              7.0f);
@@ -201,7 +204,9 @@ void zm_zora_tilt_guard(daPy_lk_c* b);
 inline void zm_z2link_framework_once(::daAlink_c* a, u32 mapInfo) {
   static u32 s_lastFrame = 0xFFFFFFFFu;
   const u32 now = u32(::g_Counter.mTimer);
-  if (s_lastFrame == now) return;
+  if (s_lastFrame == now) {
+    return;
+  }
   s_lastFrame = now;
   a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
   a->mZ2Link.Z2Creature::framework(mapInfo, a->mVoiceReverbIntensity);
@@ -387,8 +392,12 @@ inline bool zm_tp_damage_poly(const cBgS_PolyInfo& p) {
 // TP's attribute 0 8 is ICE, not WW's void - Snowpeak's frozen floors voided
 // him out the moment he landed on them
 inline int zm_tp_lava_void_code(const cBgS_PolyInfo& p) {
-  if (!::dComIfG_Bgsp().ChkPolySafe(p)) return 0;       // dBgS_Attr_NORMAL_e
-  if (::dKy_pol_argument_get(&p) & 0x80) return 8;      // dBgS_Attr_VOID_e
+  if (!::dComIfG_Bgsp().ChkPolySafe(p)) {
+    return 0;  // dBgS_Attr_NORMAL_e
+  }
+  if (::dKy_pol_argument_get(&p) & 0x80) {
+    return 8;  // dBgS_Attr_VOID_e
+  }
   return ::dComIfG_Bgsp().GetPolyAtt0(p) == 6 ? 6 : 0;  // dBgS_Attr_LAVA_e
 }
 // TP's quicksand (ww_sand.inc)
@@ -495,15 +504,17 @@ inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(
 inline void dComIfGp_particle_setStripes(u16 particleID, const cXyz* pos,
                                          const csXyz* angle, const cXyz* scale,
                                          u8 a, u16 b) {
-  if (dPa_control_c* pc = ww_particle_control())
+  if (dPa_control_c* pc = ww_particle_control()) {
     pc->setNormalStripes(particleID, pos, angle, scale, a, b);
+  }
 }
 // (fire arrow heat haze)
 inline void dComIfGp_particle_setSimple(u16 particleID, cXyz* pos,
                                         u8 alpha = 0xFF) {
   static const GXColor kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
-  if (dPa_control_c* pc = ww_particle_control())
+  if (dPa_control_c* pc = ww_particle_control()) {
     pc->setSimple(particleID, pos, alpha, kWhite, kWhite, 0);
+  }
 }
 // WW's ground-type puff (dPa_control_c::setSimpleLand: grass clippings on
 // grass, water spray, else toon smoke), used by his Deku Leaf swing and Skull
@@ -607,7 +618,9 @@ inline void mDoAud_tact_armSoundPlay(A&&...) {}
 #include "gen/sheet_buttons.gen.hpp"
 inline u8 zm_tp_button_status(u8 wwStatus) {
   for (const auto* row : zm::sheets::kButtonsAll) {
-    if (row->ww_value_enum == wwStatus) return u8(row->tp_status_enum);
+    if (row->ww_value_enum == wwStatus) {
+      return u8(row->tp_status_enum);
+    }
   }
   return BUTTON_STATUS_NONE;
 }
@@ -616,7 +629,9 @@ inline u8 zm_tp_button_status(u8 wwStatus) {
 // map TP -> WW through the same rows.
 inline u8 zm_ww_button_status(u8 tpStatus) {
   for (const auto* row : zm::sheets::kButtonsAll) {
-    if (u8(row->tp_status_enum) == tpStatus) return u8(row->ww_value_enum);
+    if (u8(row->tp_status_enum) == tpStatus) {
+      return u8(row->ww_value_enum);
+    }
   }
   return dActStts_BLANK_e;
 }
@@ -655,7 +670,9 @@ inline u32 g_zm_ww_status[2];
 inline u32 zm_withheld_status(int word) {
   u32 mask = 0;
   for (const auto* row : zm::sheets::kPlayer_statusAll) {
-    if (row->word_enum == word) mask |= u32(row->ww_flag_enum);
+    if (row->word_enum == word) {
+      mask |= u32(row->ww_flag_enum);
+    }
   }
   return mask;
 }
@@ -663,8 +680,9 @@ inline u32 zm_withheld_status(int word) {
 inline u32 zm_tp_stand_in_status(int word, u32 f) {
   u32 tp = 0;
   for (const auto* row : zm::sheets::kPlayer_statusAll) {
-    if (row->word_enum == word && (f & u32(row->ww_flag_enum)))
+    if (row->word_enum == word && (f & u32(row->ww_flag_enum))) {
       tp |= u32(row->tp_flag_enum);
+    }
   }
   return tp;
 }
@@ -693,7 +711,9 @@ inline void dComIfGp_clearPlayerStatus1(int p, u32 f) {
 // (daAlink_c::draw hides TP Link on it).
 inline u32 dComIfGp_checkCameraAttentionStatus(int i, u32 f) {
   // (on Epona, his bow view just left: ww_horse.inc)
-  if ((f & 0x2u) && zm_horse_fp_hold()) return 0x2u;
+  if ((f & 0x2u) && zm_horse_fp_hold()) {
+    return 0x2u;
+  }
   // (TP's Hawkeye zoom view, which his telescope uses, reports only its own 8 -
   // WW's TELESCOPE_LOOK - not 0x20: the view sat inside his head; WW's subject
   // camera hides him there too)
@@ -855,7 +875,9 @@ inline BOOL dStage_changeSceneExitId(A&&...) {
 bool zm_tp_void_out();
 template <class... A>
 inline void dStage_restartRoom(A&&...) {
-  if (zm_tp_void_out()) ::zm::ww_request_handoff("void out");
+  if (zm_tp_void_out()) {
+    ::zm::ww_request_handoff("void out");
+  }
 }
 inline BOOL dStage_chkPlayerId(int, int) { return FALSE; }
 inline BOOL dComIfGs_checkSeaLandingEvent(s8) { return FALSE; }
@@ -945,11 +967,13 @@ inline BOOL zm_calc_subject_angle(P* p, s16* outX, s16* outY) {
   static f32 s_pitch = 0.0f;
   static u32 s_lastFrame = 0;
   // aim starts
-  if (g_Counter.mCounter0 - s_lastFrame > 2)
+  if (g_Counter.mCounter0 - s_lastFrame > 2) {
     s_pitch = f32(p->mBodyAngle.x) / cM_deg2s(kPitchMax);
-  if (g_zmAimPitchSet != 0x7FFF)
+  }
+  if (g_zmAimPitchSet != 0x7FFF) {
     s_pitch =
         std::clamp(f32(g_zmAimPitchSet) / cM_deg2s(kPitchMax), -1.0f, 1.0f);
+  }
   s_lastFrame = g_Counter.mCounter0;
   auto clampStick = [](f32 v) {
     return v > 0.7f ? 1.0f : v < -0.7f ? -1.0f : v / 0.7f;
@@ -1060,8 +1084,12 @@ inline void* fopAcM_fastCreate(s16 name, u32 param, cXyz* pos, A&&...) {
 // arrow's aura read TP's arrow as WW's at its delete: no re-nock)
 bool zm_actor_dead_id(fpc_ProcID id);
 inline fopAc_ac_c* fopAcM_SearchByID(fpc_ProcID id) {
-  if (fopAc_ac_c* a = zm_actor_find(id)) return a;
-  if (zm_actor_dead_id(id)) return nullptr;
+  if (fopAc_ac_c* a = zm_actor_find(id)) {
+    return a;
+  }
+  if (zm_actor_dead_id(id)) {
+    return nullptr;
+  }
   return ::fopAcM_SearchByID(id);
 }
 inline s32 fopAcM_SearchByID(fpc_ProcID id, fopAc_ac_c** out) {
@@ -1104,11 +1132,14 @@ inline u8 zm_ww_item_of_tp(int tpItem) {
   return 0xFF;
 }
 inline u8 dComIfGp_getSelectItem(int btn) {
-  if (btn != 0 && btn != 1) return 0xFF;  // dItemNo_NONE
+  if (btn != 0 && btn != 1) {
+    return 0xFF;  // dItemNo_NONE
+  }
   const u8 tpItem = ::zm::ww_ring_select(btn);
   const u8 ww = zm_ww_item_of_tp(tpItem);
-  if (ww == 0xFF && tpItem >= ::zm::kTpBowFire && tpItem <= ::zm::kTpBowLight)
+  if (ww == 0xFF && tpItem >= ::zm::kTpBowFire && tpItem <= ::zm::kTpBowLight) {
     return zm_ww_item_of_tp(::dItemNo_BOW_e);
+  }
   return ww;
 }
 
@@ -1117,7 +1148,9 @@ inline u8 dComIfGp_getSelectItem(int btn) {
 #include "gen/sheet_equipment.gen.hpp"
 inline u8 zm_ww_equip(u8 tpItem) {
   for (const auto* row : zm::sheets::kEquipmentAll) {
-    if (row->tp_item_enum == tpItem) return u8(row->ww_item_enum);
+    if (row->tp_item_enum == tpItem) {
+      return u8(row->ww_item_enum);
+    }
   }
   return 0xFF;  // dItemNo_NONE
 }
@@ -1142,8 +1175,12 @@ inline Spl zm_tp_at_spl(Spl tpSpl) {
 }
 // WW slots: 0 sword, 1 shield, 2 bracelet/other
 inline u8 dComIfGs_getSelectEquip(int i_no) {
-  if (i_no == 0) return zm_ww_equip(::dComIfGs_getSelectEquipSword());
-  if (i_no == 1) return zm_ww_equip(::dComIfGs_getSelectEquipShield());
+  if (i_no == 0) {
+    return zm_ww_equip(::dComIfGs_getSelectEquipSword());
+  }
+  if (i_no == 1) {
+    return zm_ww_equip(::dComIfGs_getSelectEquipShield());
+  }
   return 0xFF;
 }
 inline u8 dComIfGp_getMiniGameType() { return 0; }
@@ -1168,8 +1205,9 @@ int ww_res_lkanm_bck(const char* name);  // dev: LkAnm bck index by name
 }  // namespace zm
 namespace ww {
 inline void* dComIfG_getObjectRes(const char* arc, int idx) {
-  if (!std::strcmp(arc, "Link") || !std::strcmp(arc, "Always"))
+  if (!std::strcmp(arc, "Link") || !std::strcmp(arc, "Always")) {
     return ::zm::ww_res_get(arc, idx);
+  }
   return ::dComIfG_getObjectRes(arc, idx);
 }
 inline JKRArchive* dComIfGp_getAnmArchive() { return ::zm::ww_anm_archive(); }
@@ -1177,7 +1215,9 @@ inline JKRArchive* dComIfGp_getAnmArchive() { return ::zm::ww_anm_archive(); }
 // lookup too)
 inline u32 ww_JKRReadIdxResource(void* buf, u32 size, u32 idx,
                                  JKRArchive* arc) {
-  if (arc == ::zm::ww_anm_archive()) return ::zm::ww_read_idx(buf, size, idx);
+  if (arc == ::zm::ww_anm_archive()) {
+    return ::zm::ww_read_idx(buf, size, idx);
+  }
   return ::JKRReadIdxResource(buf, size, idx, arc);
 }
 #define JKRReadIdxResource ww_JKRReadIdxResource

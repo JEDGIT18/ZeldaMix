@@ -42,7 +42,9 @@ void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
     self->mEndResetFlg0 &= ~u32(daPy_py_c::ERFLG0_UNK_100);
     ww::zm_roll_jump_request(h, v, angle);
   }
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 // dev: ZM_DEV_GRASTONE=1 - a hostile trail Goron (mode 2) within 700 of Link
@@ -51,15 +53,18 @@ void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
 void on_gra_execute_dev(ModContext*, void* args, void* retval, void*) {
   daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
   int r = GraExecuteDev::g_orig(g, mods::arg<Mtx**>(args, 1));
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
   fopAc_ac_c* pl = daPy_getPlayerActorClass();
   if (pl != nullptr && g->mMode == 2 &&
       g->current.pos.abs(pl->current.pos) < 700.0f) {
     g->field_0x2030 = 0;
     g->speedF = 0.0f;
-    if (g->modeChangeCheck())
+    if (g->modeChangeCheck()) {
       zm::dev("lab: Goron curled up at ({:.0f}, {:.0f}, {:.0f})",
               g->current.pos.x, g->current.pos.y, g->current.pos.z);
+    }
   }
 }
 }  // namespace

@@ -31,14 +31,19 @@ fpc_ProcID s_hoHidden = fpcM_ERROR_PROCESS_ID_e;
 void zm_handoff_dev_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
-  if (s_file == nullptr || (s_tick++ % 30) != 0) return;
+  if (s_file == nullptr || (s_tick++ % 30) != 0) {
+    return;
+  }
   FILE* f = std::fopen(s_file, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[160];
   while (std::fgets(line, sizeof(line), f)) {
-    if (!std::strncmp(line, "PRESENT=", 8))
+    if (!std::strncmp(line, "PRESENT=", 8)) {
       std::sscanf(line + 8, "%f,%f,%f", &g_zmPresentOff[0], &g_zmPresentOff[1],
                   &g_zmPresentOff[2]);
+    }
   }
   std::fclose(f);
 }
@@ -49,7 +54,9 @@ int zm_ho_tp_anime(::daAlink_c* a, std::initializer_list<int> anms) {
   for (int anm : anms) {
     const ::daAlink_BckData* d =
         a->getMainBckData(::daAlink_c::daAlink_ANM(anm));
-    if (d != NULL && (d->m_underID & 0xFFF) == idx) return anm;
+    if (d != NULL && (d->m_underID & 0xFFF) == idx) {
+      return anm;
+    }
   }
   return -1;
 }
@@ -68,15 +75,21 @@ void zm_ho_pose(daPy_lk_c* b, int& cur, int anm, f32 tpFrame, f32 tpLen,
   if (tpLen > 0.0f) {
     const f32 end = f32(fc.getEnd());
     f32 f = tpFrame * end / tpLen;
-    if (!(f >= 0.0f)) f = 0.0f;
-    if (f > end - 1.0f) f = end - 1.0f;
+    if (!(f >= 0.0f)) {
+      f = 0.0f;
+    }
+    if (f > end - 1.0f) {
+      f = end - 1.0f;
+    }
     fc.setFrame(f);
     fc.setRate(0.0f);
   }
 }
 
 void zm_ho_bottle_off(daPy_lk_c* b) {
-  if (!s_hoBottle) return;
+  if (!s_hoBottle) {
+    return;
+  }
   s_hoBottle = false;
   b->deleteEquipItem(FALSE);
   b->mpBottleContentsModel = NULL;
@@ -85,8 +98,12 @@ void zm_ho_bottle_off(daPy_lk_c* b) {
 }
 
 void zm_ho_show_drink_obj() {
-  if (s_hoHidden == fpcM_ERROR_PROCESS_ID_e) return;
-  if (fopAc_ac_c* o = ::fopAcM_SearchByID(s_hoHidden)) ::fopAcM_onDraw(o);
+  if (s_hoHidden == fpcM_ERROR_PROCESS_ID_e) {
+    return;
+  }
+  if (fopAc_ac_c* o = ::fopAcM_SearchByID(s_hoHidden)) {
+    ::fopAcM_onDraw(o);
+  }
   s_hoHidden = fpcM_ERROR_PROCESS_ID_e;
 }
 }  // namespace
@@ -96,10 +113,14 @@ void zm_ho_show_drink_obj() {
 // the partner: his walk).
 bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return false;
+  if (a == NULL) {
+    return false;
+  }
   if (proc == ::daAlink_c::PROC_TRADE_ITEM_OUT) {
     // (TP setTalkStartBack: he steps back first)
-    if (a->field_0x3198 != 0) return false;
+    if (a->field_0x3198 != 0) {
+      return false;
+    }
     b->m34C2 = 0;
     const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* tpAnm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
@@ -224,9 +245,13 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
 // with the one who takes it. Called from WW's orderTalk after his A talk.
 bool zm_trade_talk(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || a->checkWolf()) return false;
+  if (a == NULL || a->checkWolf()) {
+    return false;
+  }
   ::dAttList_c* xy = ::dComIfGp_getAttention()->getActionBtnXY();
-  if (xy == NULL) return false;
+  if (xy == NULL) {
+    return false;
+  }
   fopAc_ac_c* actor = xy->getActor();
   // (TP checkRequestTalkActor: one to speak to, or one to talk to that he has
   // locked on)

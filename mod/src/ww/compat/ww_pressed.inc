@@ -23,23 +23,31 @@ void zm_pressed_pre(daPy_lk_c* b) {
   // proc)
   static bool s_other = false;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   const bool flag = a->checkNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);
   const bool up = b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_UP_e;
   const bool down = up && b->mProcVar6.m3570 == -4;
   if (s_on) {
     if (flag && down) {
       // (TP: down while the flag is on - no stick escape)
-      if (b->mProcVar0.m34D0 < 2) b->mProcVar0.m34D0 = 2;
+      if (b->mProcVar0.m34D0 < 2) {
+        b->mProcVar0.m34D0 = 2;
+      }
       // (and back on his back if the stick started the get-up)
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setFrame(7.0f);
       return;
     }
     // (up from the next frame, WW's get-up)
-    if (down && b->mProcVar0.m34D0 > 1) b->mProcVar0.m34D0 = 1;
+    if (down && b->mProcVar0.m34D0 > 1) {
+      b->mProcVar0.m34D0 = 1;
+    }
     // (another proc took him: TP's commonProcInit)
-    if (flag) a->offNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);
+    if (flag) {
+      a->offNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);
+    }
     s_on = false;
     ::zm::dev("pressed: released (TP flag {}, proc {:#x}), WW gets up",
               int(flag), int(b->mCurProc));
@@ -58,7 +66,9 @@ void zm_pressed_pre(daPy_lk_c* b) {
     s_other = true;
     return;
   }
-  if (!b->procLargeDamageUp_init(-4, 0, 0, 0)) return;
+  if (!b->procLargeDamageUp_init(-4, 0, 0, 0)) {
+    return;
+  }
   // (TP: only the place; the wall check runs from where he stood)
   b->current.pos = a->field_0x3744;
   b->shape_angle.y = b->current.angle.y = a->field_0x3104;

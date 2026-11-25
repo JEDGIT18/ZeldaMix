@@ -77,8 +77,11 @@ u32 button_mask(const char* k) {
       {"UP", PAD_BUTTON_UP},     {"DOWN", PAD_BUTTON_DOWN},
       {"LEFT", PAD_BUTTON_LEFT}, {"RIGHT", PAD_BUTTON_RIGHT},
   };
-  for (auto& e : kMap)
-    if (std::strcmp(e.n, k) == 0) return e.m;
+  for (auto& e : kMap) {
+    if (std::strcmp(e.n, k) == 0) {
+      return e.m;
+    }
+  }
   return 0;
 }
 
@@ -87,14 +90,20 @@ void load(const char* path) {
   s_endTick = 0;
   int explicitEnd = -1;
   FILE* f = std::fopen(path, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[200];
   while (std::fgets(line, sizeof(line), f)) {
-    if (line[0] == '#') continue;
+    if (line[0] == '#') {
+      continue;
+    }
     float t = 0.0f;
     char key[32] = {}, a1[64] = {}, a2[64] = {};
     const int n = std::sscanf(line, "t=%f %31s %63s %63s", &t, key, a1, a2);
-    if (n < 2) continue;
+    if (n < 2) {
+      continue;
+    }
     if (std::strcmp(key, "end") == 0) {
       explicitEnd = to_tick(t);
       continue;
@@ -120,26 +129,33 @@ void load(const char* path) {
     if (std::strcmp(key, "stick") == 0 || std::strcmp(key, "cstick") == 0 ||
         std::strcmp(key, "hstick") == 0) {
       e.kind = key[0] == 's' ? 1 : key[0] == 'c' ? 2 : 3;
-      if (std::sscanf(a1, "%f,%f", &e.x, &e.y) != 2) continue;
+      if (std::sscanf(a1, "%f,%f", &e.x, &e.y) != 2) {
+        continue;
+      }
       dur = a2;
     } else {
       e.mask = button_mask(key);
-      if (e.mask == 0) continue;
+      if (e.mask == 0) {
+        continue;
+      }
     }
     // the last open "down" of this key ends here
     if (std::strcmp(dur, "up") == 0) {
-      for (auto it = s_ev.rbegin(); it != s_ev.rend(); ++it)
+      for (auto it = s_ev.rbegin(); it != s_ev.rend(); ++it) {
         if (it->key == e.key && it->end == INT_MAX) {
           it->end = e.start;
           break;
         }
+      }
       continue;
     }
     if (std::strcmp(dur, "down") == 0) {
       e.end = INT_MAX;
     } else {
       float ms = 100.0f;
-      if (dur[0] != 0) std::sscanf(dur, "%fms", &ms);
+      if (dur[0] != 0) {
+        std::sscanf(dur, "%fms", &ms);
+      }
       e.end = e.start + std::max(1, to_tick(ms / 1000.0f));
     }
     s_ev.push_back(e);
@@ -147,11 +163,14 @@ void load(const char* path) {
   std::fclose(f);
   for (auto& e : s_ev) {
     // (unclosed: to the end)
-    if (e.end == INT_MAX)
+    if (e.end == INT_MAX) {
       e.end = explicitEnd > 0 ? explicitEnd : e.start + 30 * 60;
+    }
     s_endTick = std::max(s_endTick, e.end);
   }
-  if (explicitEnd > 0) s_endTick = explicitEnd;
+  if (explicitEnd > 0) {
+    s_endTick = explicitEnd;
+  }
 }
 }  // namespace
 
@@ -208,7 +227,9 @@ namespace {
 void dev_pad_script_run() {
   static const char* s_path = std::getenv("ZM_DEV_PADSCRIPT");
   static int s_poll = 0;
-  if (s_path == nullptr) return;
+  if (s_path == nullptr) {
+    return;
+  }
   if ((s_poll++ % 10) == 0) {
     struct _stat64 st;
     const long long m =
@@ -225,7 +246,9 @@ void dev_pad_script_run() {
                 s_endTick / 30.0f);
     }
   }
-  if (s_tick < 0) return;
+  if (s_tick < 0) {
+    return;
+  }
   if (s_tick >= s_endTick) {
     ::zm::dev("padscript: done");
     s_tick = -1;
@@ -234,34 +257,39 @@ void dev_pad_script_run() {
   u32 hold = 0;
   float sx = 0.0f, sy = 0.0f, cx = 0.0f, cy = 0.0f;
   for (const PadEv& e : s_ev) {
-    if (s_tick < e.start || s_tick >= e.end) continue;
+    if (s_tick < e.start || s_tick >= e.end) {
+      continue;
+    }
     if (e.kind == 4) {
       link_switch_dev_request();
       continue;
     }
     float ex = e.x, ey = e.y;
     if (e.kind == 5) {  // (the pilot: heading-relative stick, buttons added)
-      if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) continue;
+      if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) {
+        continue;
+      }
       // (TP's rodeo balance reads the raw stick: mStickAngle)
       if (ww::g_zmPadRaw) {
         sx = ex, sy = ey;
         continue;
       }
     }
-    if (e.kind == 0)
+    if (e.kind == 0) {
       hold |= e.mask;
-    else if (e.kind == 1)
+    } else if (e.kind == 1) {
       sx = e.x, sy = e.y;
-    else if (e.kind == 2)
+    } else if (e.kind == 2) {
       cx = e.x, cy = e.y;
-    else {
+    } else {
       // TP: move angle = camera's controlled yaw + stick angle - 0x8000
       // (daHorse_c::setStickData, daAlink's the same); the stick turned by
       // (heading - camera yaw) moves along the heading
       fopAc_ac_c* ref = dComIfGp_getHorseActor();
       daAlink_c* link = daAlink_getAlinkActorClass();
-      if (ref == nullptr || link == nullptr || !link->checkHorseRide())
+      if (ref == nullptr || link == nullptr || !link->checkHorseRide()) {
         ref = link;
+      }
       camera_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
       const s16 d = ref != nullptr && cam != nullptr
                         ? s16(ref->shape_angle.y - dCam_getControledAngleY(cam))

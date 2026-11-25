@@ -45,17 +45,22 @@ bool zm_spinner_riding(daPy_lk_c* b) {
 // zm_spinner_leave, here for every frame. (A safety net: TP's own ride-off now
 // runs when TP takes him over - MODE_RIDING is mirrored, procZmSpinner.)
 void zm_spinner_ride_guard(::daAlink_c* a) {
-  if (a == NULL || a->mRideStatus != ::daAlink_c::RIDETYPE_SPINNER) return;
+  if (a == NULL || a->mRideStatus != ::daAlink_c::RIDETYPE_SPINNER) {
+    return;
+  }
   // (the keep's pointer, looked up again by its id: a deleted spinner reads
   // NULL)
   a->mRideAcKeep.setActor();
-  if (a->mRideAcKeep.getActor() != NULL) return;
+  if (a->mRideAcKeep.getActor() != NULL) {
+    return;
+  }
   a->mRideStatus = 0;
   a->mRideAcKeep.clearData();
   a->offModeFlg(::daAlink_c::MODE_RIDING);
   if (a->mProcID == ::daAlink_c::PROC_SPINNER_WAIT ||
-      a->mProcID == ::daAlink_c::PROC_SPINNER_READY)
+      a->mProcID == ::daAlink_c::PROC_SPINNER_READY) {
     a->mProcID = ::daAlink_c::PROC_WAIT;
+  }
   ::zm::dev(
       "spinner: gone while TP's ride status said spinner - ride status cleared (TP ride-off)");
 }
@@ -63,13 +68,16 @@ void zm_spinner_ride_guard(::daAlink_c* a) {
 // checkNewItemChange (port rule): TP's Spinner on the pressed button. -1 = not
 // the Spinner.
 int zm_spinner_button(daPy_lk_c* b, u8 btn) {
-  if (::dComIfGp_getSelectItem(btn) != ::dItemNo_SPINNER_e) return -1;
+  if (::dComIfGp_getSelectItem(btn) != ::dItemNo_SPINNER_e) {
+    return -1;
+  }
   if (zm_spinner_riding(b)) {
     s_spinTrig = true;
     return FALSE;
   }
-  if (!b->mAcch.ChkGroundHit() || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM))
+  if (!b->mAcch.ChkGroundHit() || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return FALSE;
+  }
   b->mReadyItemBtn = btn;
   return b->procZmSpinner_init();
 }
@@ -99,13 +107,17 @@ void zm_spinner_leave(daPy_lk_c* b, const char* why) {
 
 BOOL daPy_lk_c::procZmSpinner_init() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return FALSE;
+  if (a == NULL) {
+    return FALSE;
+  }
   // TP's spinner model (TP Link's archive Alink 0x21, d_a_spinner.cpp) shaded
   // like his HD models, once
   {
     static J3DModelData* s_done = NULL;
     J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 0x21);
-    if (d == NULL) ::zm::dev("spinner: TP model not found (Alink 0x21)");
+    if (d == NULL) {
+      ::zm::dev("spinner: TP model not found (Alink 0x21)");
+    }
     if (d != NULL && d != s_done) {
       const int n = zm_toon_model_data(this, d, ::mDoExt_getArchiveHeap());
       ::zm::dev("spinner: TP model toon-shaded ({} of {} materials)", n,
@@ -118,7 +130,9 @@ BOOL daPy_lk_c::procZmSpinner_init() {
   fopAc_ac_c* sp = (fopAc_ac_c*)::fopAcM_fastCreate(
       ::fpcNm_SPINNER_e, ::daSpinner_c::getWaitArg(), &current.pos,
       fopAcM_GetRoomNo(a), &shape_angle, NULL, -1, NULL, NULL);
-  if (sp == NULL) return FALSE;
+  if (sp == NULL) {
+    return FALSE;
+  }
   commonProcInit(daPyProc_ZM_SPINNER_e);
   deleteEquipItem(TRUE);
   a->mRideAcKeep.setData(sp);
@@ -182,9 +196,10 @@ BOOL daPy_lk_c::procZmSpinner() {
   // dev: spin speed in a switch (TP's switch turns at > 3000 for 200 frames)
   if (sp->mSpinnerTag >= 3) {
     static int s_t = 0;
-    if ((s_t++ % 15) == 0)
+    if ((s_t++ % 15) == 0) {
       ::zm::dev("spinner spin: speed {} dir {}", int(sp->field_0xa82),
                 int(sp->field_0xa76));
+    }
   }
   {  // dev: the spinner's tag (switch slot) / rail / jump state as it changes
     static int s_last = -1;
@@ -234,8 +249,9 @@ BOOL daPy_lk_c::procZmSpinner() {
     bool btnTrig = trig;
     for (u8 btn = 0; btn < 2 && !btnTrig; btn++) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_SPINNER_e &&
-          (btn == 0 ? itemTriggerX() : itemTriggerY()))
+          (btn == 0 ? itemTriggerX() : itemTriggerY())) {
         btnTrig = true;
+      }
     }
     // TP: the Spinner button again or a sword swing jumps off
     if (btnTrig || swordTrigger()) {
@@ -259,7 +275,9 @@ BOOL daPy_lk_c::procZmSpinner() {
     // them), not on every press
     static bool s_kick = false, s_wait = false;
     static f32 s_blend = 0.0f;
-    if (s_blend > 0.0f) s_blend -= 1.0f;
+    if (s_blend > 0.0f) {
+      s_blend -= 1.0f;
+    }
     if (sp->checkSpinnerTagIntoIncRot()) {
       if (!s_kick && s_blend <= 0.0f) {
         s_kick = true;
@@ -313,10 +331,12 @@ BOOL daPy_lk_c::procZmSpinner() {
     const f32 f = 3.5f + 2.5f * std::sin(s_spinPhaseBob);
     mFrameCtrlUnder[UNDER_MOVE0_e].setFrame(f);
     mFrameCtrlUpper[UPPER_MOVE0_e].setFrame(f);
-    if (J3DAnmTransform* t = mAnmRatioUnder[UNDER_MOVE0_e].getAnmTransform())
+    if (J3DAnmTransform* t = mAnmRatioUnder[UNDER_MOVE0_e].getAnmTransform()) {
       t->setFrame(f);
-    if (J3DAnmTransform* t = mAnmRatioUpper[UPPER_MOVE0_e].getAnmTransform())
+    }
+    if (J3DAnmTransform* t = mAnmRatioUpper[UPPER_MOVE0_e].getAnmTransform()) {
       t->setFrame(f);
+    }
   }
   return TRUE;
 }
@@ -325,9 +345,13 @@ BOOL daPy_lk_c::procZmSpinner() {
 // rides slopes (TP setSpinnerSyncPos: his angles = the spinner's tilt, then his
 // own facing)
 void zm_spinner_concat(daPy_lk_c* b) {
-  if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
+  if (!zm_spinner_riding(b) || s_spinPhase != 1) {
+    return;
+  }
   daSpinner_c* sp = zm_spinner_actor();
-  if (sp == NULL) return;
+  if (sp == NULL) {
+    return;
+  }
   // drawn where the spinner is now (user: centred on it when grinding a rail):
   // his position was set after last frame's execute and the spinner has moved
   // on since - at rail speed he trailed beside it
@@ -366,7 +390,9 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
     z.field_0xb4.z = z.getCurrentPos()->z;
   }
   if (z.mMoveSpeed < 5) {
-    if (z.mMovingTime < 180) z.mMovingTime++;
+    if (z.mMovingTime < 180) {
+      z.mMovingTime++;
+    }
   } else if (z.mMovingTime != 0) {
     z.mMovingTime--;
   }
@@ -381,9 +407,13 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
 // After his execute: on the spinner (TP setSpinnerSyncPos: its model's
 // position, tilted with it)
 void zm_spinner_hold(daPy_lk_c* b) {
-  if (!zm_spinner_riding(b) || s_spinPhase != 1) return;
+  if (!zm_spinner_riding(b) || s_spinPhase != 1) {
+    return;
+  }
   daSpinner_c* sp = zm_spinner_actor();
-  if (sp == NULL) return;
+  if (sp == NULL) {
+    return;
+  }
   mDoMtx_multVecZero(sp->getModelMtx(), &b->current.pos);
   b->old.pos = b->current.pos;
   b->speed.y = 0.0f;

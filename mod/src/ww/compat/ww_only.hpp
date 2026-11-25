@@ -33,13 +33,16 @@ namespace ww {
 inline s16 zm_stick_angle(u32 p) {
   float x, y;
   // as JUTGamePad
-  if (::zm::dev_key_stick(&x, &y))
+  if (::zm::dev_key_stick(&x, &y)) {
     return s16((0x8000 / 3.1415926f) * atan2f(x, -y));
+  }
   return mDoCPd_c::getStickAngle(p);
 }
 inline f32 zm_stick_value(u32 p) {
   float x, y;
-  if (::zm::dev_key_stick(&x, &y)) return std::sqrt(x * x + y * y);
+  if (::zm::dev_key_stick(&x, &y)) {
+    return std::sqrt(x * x + y * y);
+  }
   return mDoCPd_c::getStickValue(p);
 }
 #define CPad_GET_STICK_ANGLE(p) (zm_stick_angle(p))
@@ -61,8 +64,12 @@ inline f32 daSea_calcWave(f32, f32) { return 0.0f; }
 // splashed red, user 2026-10-14). A fixed daylight water pair: shade a deep
 // blue, lit a pale blue-white, by eye from Wind Waker HD's splashes.
 inline u32 dKy_get_seacolor(void* amb, void* dif) {
-  if (amb) *static_cast<GXColor*>(amb) = GXColor{0x50, 0x8C, 0xC8, 0xFF};
-  if (dif) *static_cast<GXColor*>(dif) = GXColor{0xD8, 0xF0, 0xFF, 0xFF};
+  if (amb) {
+    *static_cast<GXColor*>(amb) = GXColor{0x50, 0x8C, 0xC8, 0xFF};
+  }
+  if (dif) {
+    *static_cast<GXColor*>(dif) = GXColor{0xD8, 0xF0, 0xFF, 0xFF};
+  }
   return 0;
 }
 

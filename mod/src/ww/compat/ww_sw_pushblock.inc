@@ -27,10 +27,14 @@ void ww_lab_pushblock(::daAlink_c* alink) {
         int(id), param, pos.x, pos.y, pos.z);
   }
   static const bool s_on = std::getenv("ZM_DEV_PUSHBLOCK") != nullptr;
-  if (!s_on) return;
+  if (!s_on) {
+    return;
+  }
   static int s_r = -1;
   const int r = ::dComIfGp_getRStatus();
-  if (r != s_r) ::zm::dev("pushblock: R status {:#x} -> {:#x}", s_r, r);
+  if (r != s_r) {
+    ::zm::dev("pushblock: R status {:#x} -> {:#x}", s_r, r);
+  }
   s_r = r;
   struct Blk {
     fpc_ProcID id;
@@ -44,23 +48,29 @@ void ww_lab_pushblock(::daAlink_c* alink) {
       [](void* ac, void* data) -> void* {
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
         const s16 name = ::fopAcM_GetName(a);
-        if (name != ::fpcNm_Obj_Movebox_e && name != ::fpcNm_Obj_IceBlock_e)
+        if (name != ::fpcNm_Obj_Movebox_e && name != ::fpcNm_Obj_IceBlock_e) {
           return nullptr;
-        if (a->current.pos.abs(((Ctx*)data)->link->current.pos) > 800.0f)
+        }
+        if (a->current.pos.abs(((Ctx*)data)->link->current.pos) > 800.0f) {
           return nullptr;
+        }
         Blk* slot = nullptr;
-        for (Blk& b : s_blk)
+        for (Blk& b : s_blk) {
           if (b.id == ::fopAcM_GetID(a)) {
             slot = &b;
             break;
           }
+        }
         if (slot == nullptr) {
-          for (Blk& b : s_blk)
+          for (Blk& b : s_blk) {
             if (b.id == 0) {
               slot = &b;
               break;
             }
-          if (slot == nullptr) return nullptr;
+          }
+          if (slot == nullptr) {
+            return nullptr;
+          }
           *slot = {::fopAcM_GetID(a), a->current.pos};
           ::zm::dev("pushblock: block {:#x} at ({:.0f}, {:.0f}, {:.0f})",
                     int(name), a->current.pos.x, a->current.pos.y,

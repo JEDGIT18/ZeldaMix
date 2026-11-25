@@ -34,7 +34,9 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
                                    JPABaseParticle* ptcl) {
   (void)emtr;
   JPADrawClipBoard* cb = JPADrawContext::pcb;
-  if (!cb || !cb->mDrawMtxPtr) return;
+  if (!cb || !cb->mDrawMtxPtr) {
+    return;
+  }
   JPADrawParams* p = ptcl->getDrawParamPPtr();
   const f32 sx = p->mScaleX * cb->mGlobalScaleX,
             sy = p->mScaleY * cb->mGlobalScaleY;

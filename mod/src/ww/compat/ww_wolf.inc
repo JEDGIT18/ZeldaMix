@@ -104,22 +104,29 @@ int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
     const f32 x = (s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
                       ? f32(std::strtol(s, &e, 16))
                       : std::strtof(s, &e);
-    if (e == s) break;
+    if (e == s) {
+      break;
+    }
     v[n++] = x;
     s = e;
-    while (*s == ',' || *s == ' ' || *s == ';') s++;
+    while (*s == ',' || *s == ' ' || *s == ';') {
+      s++;
+    }
   }
   const int segs = n / 5;
-  for (int i = 0; i < segs; i++)
+  for (int i = 0; i < segs; i++) {
     out[i] = {int(v[i * 5]), v[i * 5 + 1], v[i * 5 + 2], v[i * 5 + 3],
               v[i * 5 + 4]};
+  }
   return segs;
 }
 
 void zm_wolf_dev_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
-  if (s_file == nullptr || (s_tick++ % 30) != 0) return;
+  if (s_file == nullptr || (s_tick++ % 30) != 0) {
+    return;
+  }
   if (s_wfToDefN == 0) {  // (the built-in poses, put back when a line goes)
     std::memcpy(s_wfToDef, s_wfTo, sizeof(s_wfTo));
     std::memcpy(s_wfBackDef, s_wfBack, sizeof(s_wfBack));
@@ -127,7 +134,9 @@ void zm_wolf_dev_read() {
     s_wfBackDefN = s_wfBackN;
   }
   FILE* f = std::fopen(s_file, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[200];
   bool to = false, back = false;
   s_wfMorf = 3.0f;
@@ -149,22 +158,32 @@ void zm_wolf_dev_read() {
       }
       continue;
     }
-    if (std::sscanf(line, "WOLFMORF=%f", &s_wfMorf) == 1) continue;
-    if (std::sscanf(line, "WOLFDBG=%d", &s_wfDbg) == 1) continue;
-    if (std::sscanf(line, "WOLFFORCE=%d", &s_wfForce) == 1) continue;
+    if (std::sscanf(line, "WOLFMORF=%f", &s_wfMorf) == 1) {
+      continue;
+    }
+    if (std::sscanf(line, "WOLFDBG=%d", &s_wfDbg) == 1) {
+      continue;
+    }
+    if (std::sscanf(line, "WOLFFORCE=%d", &s_wfForce) == 1) {
+      continue;
+    }
     if (std::sscanf(line, "WOLFSHELL=%f,%f,%f,%f", &g_zmWolfShell[0],
                     &g_zmWolfShell[1], &g_zmWolfShell[2],
-                    &g_zmWolfShell[3]) >= 1)
+                    &g_zmWolfShell[3]) >= 1) {
       continue;
+    }
     if (std::sscanf(line, "WOLFSHELLHIDE=%f,%f,%f", &g_zmWolfShellHide[0],
-                    &g_zmWolfShellHide[1], &g_zmWolfShellHide[2]) >= 1)
+                    &g_zmWolfShellHide[1], &g_zmWolfShellHide[2]) >= 1) {
       continue;
+    }
     if (std::sscanf(line, "WOLFCROUCH=%f,%f", &g_zmWolfCrouch[0],
-                    &g_zmWolfCrouch[1]) >= 1)
+                    &g_zmWolfCrouch[1]) >= 1) {
       continue;
+    }
     if (std::sscanf(line, "WOLFLOAD=%f,%f,%f", &g_zmWolfLoad[0],
-                    &g_zmWolfLoad[1], &g_zmWolfLoad[2]) >= 1)
+                    &g_zmWolfLoad[1], &g_zmWolfLoad[2]) >= 1) {
       continue;
+    }
   }
   std::fclose(f);
   if (!to) {
@@ -213,15 +232,22 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
 // His pose in TP's transformation (procZmPuppet). False: not transforming (or
 // TP waits: his wait stance).
 bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
-  if (!s_wf.on || proc != ::daAlink_c::PROC_METAMORPHOSE || s_wf.done)
+  if (!s_wf.on || proc != ::daAlink_c::PROC_METAMORPHOSE || s_wf.done) {
     return false;
+  }
   const ZmWolfSeg* segs = s_wf.back ? s_wfBack : s_wfTo;
   const int n = s_wf.back ? s_wfBackN : s_wfToN;
-  if (n <= 0) return false;
+  if (n <= 0) {
+    return false;
+  }
   int i = 0;
-  while (i + 1 < n && s_wf.frame >= segs[i + 1].tpFrom) i++;
+  while (i + 1 < n && s_wf.frame >= segs[i + 1].tpFrom) {
+    i++;
+  }
   const ZmWolfSeg& s = segs[i];
-  if (s.anm < 0 || s.anm >= daPy_lk_c::ANM_TAKTCHISIN + 1) return false;
+  if (s.anm < 0 || s.anm >= daPy_lk_c::ANM_TAKTCHISIN + 1) {
+    return false;
+  }
   b->m34C2 = 1;  // (his root on TP Link's place: no root motion)
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const int key = (s_wf.back ? 0x10000 : 0) | (i << 12) | s.anm;
@@ -251,11 +277,17 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
                                : (s.from < 0.0f ? end - 1.0f : s.from),
             to = s.to < 0.0f ? end - 1.0f : s.to;
   f32 f = from + (to - from) * t;
-  if (!(f >= 0.0f)) f = 0.0f;
-  if (f > end - 0.01f) f = end - 0.01f;
+  if (!(f >= 0.0f)) {
+    f = 0.0f;
+  }
+  if (f > end - 0.01f) {
+    f = end - 0.01f;
+  }
   fc.setFrame(f);
   fc.setRate(0.0f);
-  if (s_wfDbg) ::zm::dev("wolf: WW {:#x} frame {:.1f}", s.anm, f);
+  if (s_wfDbg) {
+    ::zm::dev("wolf: WW {:#x} frame {:.1f}", s.anm, f);
+  }
   return true;
 }
 
@@ -268,8 +300,9 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
 // (frames 4 -> 16, as it shrinks). WOLFSHELL=to0,to1,back0,back1 (lab tuning).
 void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   if (!s_wf.on || tp->mEquipItem != 0x106 || tp->mHeldItemModel == NULL ||
-      tp->mClothesChangeWaitTimer != 0)
+      tp->mClothesChangeWaitTimer != 0) {
     return;
+  }
   const f32 a0 = s_wf.back ? g_zmWolfShell[2] : g_zmWolfShell[0],
             a1 = s_wf.back ? g_zmWolfShell[3] : g_zmWolfShell[1];
   f32 t = a1 > a0 ? (s_wf.frame - a0) / (a1 - a0) : 1.0f;
@@ -286,13 +319,17 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     sc *= 1.0f - u * u * (3.0f - 2.0f * u);
   }
   g_zmWolfShellOff = sc < 0.02f;
-  if (g_zmWolfShellOff) sc = 0.02f;
+  if (g_zmWolfShellOff) {
+    sc = 0.02f;
+  }
   MtxP tj = tp->mpLinkModel->getAnmMtx(4);
   MtxP hj = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
   Mtx m;
   cMtx_copy(tj, m);
   for (int r = 0; r < 3; r++) {
-    for (int c = 0; c < 3; c++) m[r][c] *= sc;
+    for (int c = 0; c < 3; c++) {
+      m[r][c] *= sc;
+    }
   }
   m[0][3] += (hj[0][3] - tj[0][3]) * w;
   m[1][3] += (hj[1][3] - tj[1][3]) * w;
@@ -314,8 +351,9 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
 bool zm_wolf_tp_voice(u32 tpVoice) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   if (!s_wf.on || b == nullptr ||
-      b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e)
+      b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return false;
+  }
   if (tpVoice == u32(::Z2SE_AL_V_TRANSFORM)) {
     b->voiceStart(3u);
     ::zm::dev("wolf: TP voice {:#x} -> WW voice 3", tpVoice);
@@ -386,12 +424,15 @@ void zm_wolf_mirror(::daAlink_c* a, daPy_lk_c* b) {
 fpc_ProcID s_wfLoad = fpcM_ERROR_PROCESS_ID_e;
 void zm_wolf_trace_tp(::daAlink_c* a) {
   zm_wolf_dev_read();
-  if (s_wfDbg < 2) return;
+  if (s_wfDbg < 2) {
+    return;
+  }
   static int s_after = 0;
   const bool in = a->mProcID == ::daAlink_c::PROC_METAMORPHOSE;
   // (TP frees it in its init)
-  if (a->mGrabItemAcKeep.getActor() != NULL)
+  if (a->mGrabItemAcKeep.getActor() != NULL) {
     s_wfLoad = fopAcM_GetID(a->mGrabItemAcKeep.getActor());
+  }
   if (in) {
     s_after = 30;
   } else if (s_after > 0) {
@@ -498,15 +539,18 @@ void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
     a->onForceWolfChange();
     ::zm::dev("wolf: lab WOLFFORCE - TP's forced change requested");
   }
-  if (!a->checkEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE)) return;
+  if (!a->checkEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE)) {
+    return;
+  }
   a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
   if (b->mAcch.ChkGroundHit() && !zm_wolf_fly(b) && !a->checkMagneBootsOn()) {
     zm_wolf_mirror(a, b);
     // (procCoMetamorphoseInit reads it: D_MN08)
     a->onEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
     if (a->procCoMetamorphoseInit() &&
-        a->mProcID == ::daAlink_c::PROC_METAMORPHOSE)
+        a->mProcID == ::daAlink_c::PROC_METAMORPHOSE) {
       zm_wolf_started(b, "forced (TP mist)");
+    }
     a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
   }
 }

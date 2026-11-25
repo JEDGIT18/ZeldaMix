@@ -39,7 +39,9 @@ namespace {
 // short, and the helmet swung around him over his head (user). Caught, it
 // starts the way it ends up.
 void settle_helmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
-  if (fopAcM_GetName(actor) != fpcNm_E_MM_MT_e) return;
+  if (fopAcM_GetName(actor) != fpcNm_E_MM_MT_e) {
+    return;
+  }
   e_mm_mt_class* helmet = (e_mm_mt_class*)actor;
   const s16 base = s16(link->shape_angle.y + 0x4000);
   const s16 delta = s16(helmet->m_rotation.y - base);
@@ -61,11 +63,15 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
   BOOL result;
   if (ww_link_active()) {
     result = ww_force_grab(actor, ignoreEvent, fromHookshot) ? TRUE : FALSE;
-    if (result) settle_helmet(actor, link);
+    if (result) {
+      settle_helmet(actor, link);
+    }
   } else {
     result = AlinkSetForceGrab::g_orig(link, actor, ignoreEvent, fromHookshot);
   }
-  if (retval) *static_cast<BOOL*>(retval) = result;
+  if (retval) {
+    *static_cast<BOOL*>(retval) = result;
+  }
 }
 }  // namespace
 
@@ -78,9 +84,10 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
 int on_att_catch_request(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz,
                          f32 up, f32 down, s16 angle, int prio) {
   fopAc_ac_c* player = dComIfGp_getPlayer(0);
-  if (!ww_link_active() || player == nullptr)
+  if (!ww_link_active() || player == nullptr) {
     return AttCatchRequest::g_orig(self, req, item, horiz, up, down, angle,
                                    prio);
+  }
   const cXyz keep = player->attention_info.position;
   player->attention_info.position.y = player->current.pos.y + 150.0f;
   const int r =
@@ -95,7 +102,9 @@ void on_att_catch_request_hook(ModContext*, void* args, void* retval, void*) {
       mods::arg<u8>(args, 2), mods::arg<f32>(args, 3), mods::arg<f32>(args, 4),
       mods::arg<f32>(args, 5), mods::arg<s16>(args, 6),
       mods::arg<int>(args, 7));
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 // Standing on a TP collision object (dBgS::RideCallBack, from his ground
@@ -125,7 +134,9 @@ void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
 void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
   daNpc_Kakashi_c* self = mods::arg<daNpc_Kakashi_c*>(args, 0);
   KakashiSetCollision::g_orig(self);
-  if (!ww_link_active()) return;
+  if (!ww_link_active()) {
+    return;
+  }
   cXyz base = self->current.pos;
   self->mCcCyl.SetC(base);
   self->mCcCyl.SetH(self->mCylH + 80.0f);
@@ -146,7 +157,9 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
 ModResult install_lift_hooks(ModError* error);
 
 ModResult install_grab_hooks(ModError* error) {
-  if (ModResult r = install_lift_hooks(error); r != MOD_OK) return r;
+  if (ModResult r = install_lift_hooks(error); r != MOD_OK) {
+    return r;
+  }
   if (mods::hook::replace<AlinkSetForceGrab>(on_set_force_grab) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::setForceGrab");

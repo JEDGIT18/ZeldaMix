@@ -18,7 +18,9 @@ constexpr float kPi = 3.14159265358979f;
 
 uint16_t name_hash(const std::string& s) {
   uint16_t h = 0;
-  for (unsigned char c : s) h = uint16_t(h * 3 + c);
+  for (unsigned char c : s) {
+    h = uint16_t(h * 3 + c);
+  }
   return h;
 }
 
@@ -40,8 +42,12 @@ void write_names(Writer& w, const std::vector<std::string>& names) {
 
 int16_t angle_s16(float rad) {
   float v = rad * 32768.0f / kPi;
-  while (v > 32767.f) v -= 65536.f;
-  while (v < -32768.f) v += 65536.f;
+  while (v > 32767.f) {
+    v -= 65536.f;
+  }
+  while (v < -32768.f) {
+    v += 65536.f;
+  }
   return int16_t(std::lround(v));
 }
 
@@ -71,7 +77,9 @@ Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h) {
       for (int i = 0; i < 16; i++) {
         const uint32_t x = tx + (i & 3), y = ty + (i >> 2);
         uint8_t px[4] = {0, 0, 0, 0};
-        if (x < w && y < h) std::memcpy(px, &rgba[(size_t(y) * w + x) * 4], 4);
+        if (x < w && y < h) {
+          std::memcpy(px, &rgba[(size_t(y) * w + x) * 4], 4);
+        }
         ar[i * 2] = px[3];
         ar[i * 2 + 1] = px[0];
         gb[i * 2] = px[1];
@@ -141,7 +149,9 @@ Bytes bc1_to_cmpr(const Bytes& bc1, uint32_t w, uint32_t h) {
   Bytes out;
   auto block = [&](uint32_t bx, uint32_t by) {
     uint8_t b[8] = {0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF};
-    if (bx < bw && by < bh) std::memcpy(b, &bc1[(size_t(by) * bw + bx) * 8], 8);
+    if (bx < bw && by < bh) {
+      std::memcpy(b, &bc1[(size_t(by) * bw + bx) * 8], 8);
+    }
     // colors: little-endian -> big-endian
     out.push_back(b[1]);
     out.push_back(b[0]);
@@ -174,7 +184,9 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
   std::map<std::vector<std::pair<uint16_t, float>>, uint16_t> envDraw;
   auto draw_for_joint = [&](uint16_t j) {
     auto it = jointDraw.find(j);
-    if (it != jointDraw.end()) return it->second;
+    if (it != jointDraw.end()) {
+      return it->second;
+    }
     const uint16_t d = uint16_t(model.draws.size());
     model.draws.push_back({false, j});
     jointDraw[j] = d;
@@ -182,9 +194,13 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
   };
   auto draw_for_env = [&](std::vector<std::pair<uint16_t, float>> env) {
     std::sort(env.begin(), env.end());
-    for (auto& e : env) e.second = std::round(e.second * 10000.f) / 10000.f;
+    for (auto& e : env) {
+      e.second = std::round(e.second * 10000.f) / 10000.f;
+    }
     auto it = envDraw.find(env);
-    if (it != envDraw.end()) return it->second;
+    if (it != envDraw.end()) {
+      return it->second;
+    }
     const uint16_t e = uint16_t(model.envelopes.size());
     model.envelopes.push_back(env);
     const uint16_t d = uint16_t(model.draws.size());
@@ -213,7 +229,9 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
       const float dx = facePos[i][0] - p[0], dy = facePos[i][1] - p[1],
                   dz = facePos[i][2] - p[2];
       const float d = dx * dx + dy * dy + dz * dz;
-      if (d < best) best = d, n = faceNrm[i];
+      if (d < best) {
+        best = d, n = faceNrm[i];
+      }
     }
     return n;
   };
@@ -226,16 +244,18 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
     for (size_t i = 0; i < s.positions.size(); i++) {
       std::vector<std::pair<uint16_t, float>> env;
       for (int k = 0; k < 4; k++) {
-        if (s.joints[i][k] >= 0 && s.weights[i][k] > 0.0001f)
+        if (s.joints[i][k] >= 0 && s.weights[i][k] > 0.0001f) {
           env.push_back({uint16_t(s.joints[i][k]), s.weights[i][k]});
+        }
       }
       Vertex v;
       const std::array<float, 3> nrm =
           eye ? face_normal_at(s.positions[i], s.normals[i]) : s.normals[i];
       v.nrm = nrm;
       v.uv = s.uvs[i];
-      for (int c = 0; c < 4; c++)
+      for (int c = 0; c < 4; c++) {
         v.clr[c] = uint8_t(std::clamp(s.colors[i][c], 0.f, 1.f) * 255.f + 0.5f);
+      }
       if (env.size() == 1) {
         // Rigid: J3D loads the joint's matrix, so the vertex goes back into
         // joint space.
@@ -248,8 +268,12 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
         // Weighted: envelope matrices are sum(w * jointWorld * invBind),
         // vertices stay in model space.
         float sum = 0;
-        for (auto& e : env) sum += e.second;
-        for (auto& e : env) e.second /= sum;
+        for (auto& e : env) {
+          sum += e.second;
+        }
+        for (auto& e : env) {
+          e.second /= sum;
+        }
         v.pos = s.positions[i];
         v.draw = draw_for_env(env);
       }
@@ -271,15 +295,19 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
     }
   }
   const size_t rigidCount = ordered.size();
-  for (uint16_t e = 0; e < model.envelopes.size(); e++)
+  for (uint16_t e = 0; e < model.envelopes.size(); e++) {
     ordered.push_back({true, e});
+  }
   for (size_t d = 0; d < model.draws.size(); d++) {
-    if (model.draws[d].weighted)
+    if (model.draws[d].weighted) {
       remap[d] = uint16_t(rigidCount + model.draws[d].index);
+    }
   }
   model.draws = std::move(ordered);
   for (auto& sh : model.shapes) {
-    for (auto& v : sh.verts) v.draw = remap[v.draw];
+    for (auto& v : sh.verts) {
+      v.draw = remap[v.draw];
+    }
   }
 }
 
@@ -301,8 +329,9 @@ void write_inf1(Writer& w, const Model& m, uint32_t packetCount,
     w.u16(idx);
   };
   std::vector<std::vector<int>> children(m.joints.size());
-  for (size_t j = 1; j < m.joints.size(); j++)
+  for (size_t j = 1; j < m.joints.size(); j++) {
     children[size_t(m.joints[j].parent)].push_back(int(j));
+  }
   std::function<void(int)> joint = [&](int j) {
     node(0x10, uint16_t(j));
     bool open = false;
@@ -314,7 +343,9 @@ void write_inf1(Writer& w, const Model& m, uint32_t packetCount,
     };
     {
       for (size_t si = 0; si < m.shapes.size(); si++) {
-        if (m.shapes[si].joint != j) continue;
+        if (m.shapes[si].joint != j) {
+          continue;
+        }
         ensure_open();
         node(0x11, uint16_t(m.shapes[si].material));
         node(0x01, 0);
@@ -326,7 +357,9 @@ void write_inf1(Writer& w, const Model& m, uint32_t packetCount,
       ensure_open();
       joint(c);
     }
-    if (open) node(0x02, 0);
+    if (open) {
+      node(0x02, 0);
+    }
   };
   joint(0);
   node(0x00, 0);
@@ -344,9 +377,12 @@ struct VtxArrays {
 template <class T>
 uint16_t intern(std::vector<T>& arr, std::map<T, uint16_t>& map, const T& v) {
   auto it = map.find(v);
-  if (it != map.end()) return it->second;
-  if (arr.size() >= 0xFFFF)
+  if (it != map.end()) {
+    return it->second;
+  }
+  if (arr.size() >= 0xFFFF) {
     throw FormatError("too many vertex attributes for 16-bit indices");
+  }
   const uint16_t i = uint16_t(arr.size());
   arr.push_back(v);
   map[v] = i;
@@ -375,7 +411,9 @@ void write_vtx1(Writer& w, const VtxArrays& a) {
   const size_t fmtOffPos = w.pos();
   w.u32(0);
   const size_t dataOffs = w.pos();
-  for (int i = 0; i < 13; i++) w.u32(0);
+  for (int i = 0; i < 13; i++) {
+    w.u32(0);
+  }
   w.align(32);
   w.put32(fmtOffPos, uint32_t(s.rel()));
   auto fmt = [&](uint32_t attr, uint32_t cnt, uint32_t type) {
@@ -394,19 +432,30 @@ void write_vtx1(Writer& w, const VtxArrays& a) {
   fmt(0xFF, 1, 0);
   w.align(32);
   w.put32(dataOffs + 0 * 4, uint32_t(s.rel()));
-  for (const auto& p : a.pos)
-    for (float f : p) w.f32(f);
+  for (const auto& p : a.pos) {
+    for (float f : p) {
+      w.f32(f);
+    }
+  }
   w.align(32);
   w.put32(dataOffs + 1 * 4, uint32_t(s.rel()));
-  for (const auto& n : a.nrm)
-    for (float f : n) w.f32(f);
+  for (const auto& n : a.nrm) {
+    for (float f : n) {
+      w.f32(f);
+    }
+  }
   w.align(32);
   w.put32(dataOffs + 3 * 4, uint32_t(s.rel()));
-  for (const auto& c : a.clr) w.bytes(c.data(), 4);
+  for (const auto& c : a.clr) {
+    w.bytes(c.data(), 4);
+  }
   w.align(32);
   w.put32(dataOffs + 5 * 4, uint32_t(s.rel()));
-  for (const auto& u : a.uv)
-    for (float f : u) w.f32(f);
+  for (const auto& u : a.uv) {
+    for (float f : u) {
+      w.f32(f);
+    }
+  }
   s.end();
 }
 
@@ -415,22 +464,35 @@ void write_evp1(Writer& w, const Model& m) {
   w.u16(uint16_t(m.envelopes.size()));
   w.u16(0xFFFF);
   const size_t offs = w.pos();
-  for (int i = 0; i < 4; i++) w.u32(0);
+  for (int i = 0; i < 4; i++) {
+    w.u32(0);
+  }
   if (!m.envelopes.empty()) {
     w.put32(offs + 0, uint32_t(s.rel()));
-    for (const auto& e : m.envelopes) w.u8(uint8_t(e.size()));
+    for (const auto& e : m.envelopes) {
+      w.u8(uint8_t(e.size()));
+    }
     w.align(4);
     w.put32(offs + 4, uint32_t(s.rel()));
-    for (const auto& e : m.envelopes)
-      for (const auto& p : e) w.u16(p.first);
+    for (const auto& e : m.envelopes) {
+      for (const auto& p : e) {
+        w.u16(p.first);
+      }
+    }
     w.align(4);
     w.put32(offs + 8, uint32_t(s.rel()));
-    for (const auto& e : m.envelopes)
-      for (const auto& p : e) w.f32(p.second);
+    for (const auto& e : m.envelopes) {
+      for (const auto& p : e) {
+        w.f32(p.second);
+      }
+    }
     w.align(4);
     w.put32(offs + 12, uint32_t(s.rel()));
-    for (const auto& inv : m.invBind)
-      for (float f : inv) w.f32(f);
+    for (const auto& inv : m.invBind) {
+      for (float f : inv) {
+        w.f32(f);
+      }
+    }
   }
   s.end();
 }
@@ -440,17 +502,23 @@ void write_drw1(Writer& w, const Model& m) {
   // The loader takes (count - envelope count) as the real entry count, so one
   // extra entry per envelope follows the real ones (as in Nintendo's files).
   std::vector<Model::Draw> all = m.draws;
-  for (uint16_t e = 0; e < m.envelopes.size(); e++) all.push_back({true, e});
+  for (uint16_t e = 0; e < m.envelopes.size(); e++) {
+    all.push_back({true, e});
+  }
   w.u16(uint16_t(all.size()));
   w.u16(0xFFFF);
   const size_t offs = w.pos();
   w.u32(0);
   w.u32(0);
   w.put32(offs, uint32_t(s.rel()));
-  for (const auto& d : all) w.u8(d.weighted ? 1 : 0);
+  for (const auto& d : all) {
+    w.u8(d.weighted ? 1 : 0);
+  }
   w.align(2);
   w.put32(offs + 4, uint32_t(s.rel()));
-  for (const auto& d : all) w.u16(d.index);
+  for (const auto& d : all) {
+    w.u16(d.index);
+  }
   s.end();
 }
 
@@ -460,7 +528,9 @@ void write_jnt1(Writer& w, const Model& m,
   w.u16(uint16_t(m.joints.size()));
   w.u16(0xFFFF);
   const size_t offs = w.pos();
-  for (int i = 0; i < 3; i++) w.u32(0);
+  for (int i = 0; i < 3; i++) {
+    w.u32(0);
+  }
   w.align(4);
   w.put32(offs, uint32_t(s.rel()));
   for (size_t j = 0; j < m.joints.size(); j++) {
@@ -468,23 +538,35 @@ void write_jnt1(Writer& w, const Model& m,
     w.u16(0);                          // kind: normal
     w.u8(jt.scaleCompensate ? 1 : 0);  // scale compensation
     w.u8(0xFF);
-    for (float f : jt.scale) w.f32(f);
-    for (float r : jt.rot) w.s16(angle_s16(r));
+    for (float f : jt.scale) {
+      w.f32(f);
+    }
+    for (float r : jt.rot) {
+      w.s16(angle_s16(r));
+    }
     w.u16(0xFFFF);
-    for (float f : jt.trans) w.f32(f);
+    for (float f : jt.trans) {
+      w.f32(f);
+    }
     const auto& b = jointBounds[j];
     const float rx = std::max(std::fabs(b[0]), std::fabs(b[3]));
     const float ry = std::max(std::fabs(b[1]), std::fabs(b[4]));
     const float rz = std::max(std::fabs(b[2]), std::fabs(b[5]));
     w.f32(std::sqrt(rx * rx + ry * ry + rz * rz));
-    for (int k = 0; k < 6; k++) w.f32(b[k]);
+    for (int k = 0; k < 6; k++) {
+      w.f32(b[k]);
+    }
   }
   w.put32(offs + 4, uint32_t(s.rel()));
-  for (size_t j = 0; j < m.joints.size(); j++) w.u16(uint16_t(j));
+  for (size_t j = 0; j < m.joints.size(); j++) {
+    w.u16(uint16_t(j));
+  }
   w.align(4);
   w.put32(offs + 8, uint32_t(s.rel()));
   std::vector<std::string> names;
-  for (const auto& j : m.joints) names.push_back(j.name);
+  for (const auto& j : m.joints) {
+    names.push_back(j.name);
+  }
   write_names(w, names);
   s.end();
 }
@@ -514,8 +596,9 @@ std::vector<Packet> make_packets(const Shape& s) {
       need.clear();
       for (int k = 0; k < 3; k++) {
         const uint16_t d = s.verts[s.tris[t + k]].draw;
-        if (std::find(need.begin(), need.end(), d) == need.end())
+        if (std::find(need.begin(), need.end(), d) == need.end()) {
           need.push_back(d);
+        }
       }
     }
     cur.matrices.insert(cur.matrices.end(), need.begin(), need.end());
@@ -524,7 +607,9 @@ std::vector<Packet> make_packets(const Shape& s) {
     // model.
     cur.tris.insert(cur.tris.end(), {s.tris[t], s.tris[t + 2], s.tris[t + 1]});
   }
-  if (!cur.tris.empty()) out.push_back(std::move(cur));
+  if (!cur.tris.empty()) {
+    out.push_back(std::move(cur));
+  }
   return out;
 }
 
@@ -534,7 +619,9 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
   w.u16(uint16_t(m.shapes.size()));
   w.u16(0xFFFF);
   const size_t offs = w.pos();
-  for (int i = 0; i < 8; i++) w.u32(0);
+  for (int i = 0; i < 8; i++) {
+    w.u32(0);
+  }
   w.align(32);
 
   std::vector<std::vector<Packet>> packets;
@@ -542,7 +629,9 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
   for (const auto& sh : m.shapes) {
     packets.push_back(make_packets(sh));
     bool single = true;
-    for (const auto& v : sh.verts) single &= v.draw == sh.verts.front().draw;
+    for (const auto& v : sh.verts) {
+      single &= v.draw == sh.verts.front().draw;
+    }
     multi.push_back(!single);
   }
 
@@ -559,8 +648,9 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
       }
     }
     float r = 0;
-    for (int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++) {
       r = std::max(r, std::max(std::fabs(lo[k]), std::fabs(hi[k])));
+    }
     const int bbJoint = sh.joint;
     w.u8(multi[i] ? 3
                   : (bbJoint >= 0 && size_t(bbJoint) < m.joints.size()
@@ -573,14 +663,20 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
     w.u16(drawInit);
     w.u16(0xFFFF);
     w.f32(r * 1.7320508f);
-    for (float f : lo) w.f32(f);
-    for (float f : hi) w.f32(f);
+    for (float f : lo) {
+      w.f32(f);
+    }
+    for (float f : hi) {
+      w.f32(f);
+    }
     mtxInit = uint16_t(mtxInit + packets[i].size());
     drawInit = uint16_t(drawInit + packets[i].size());
   }
   w.align(4);
   w.put32(offs + 4, uint32_t(s.rel()));
-  for (size_t i = 0; i < m.shapes.size(); i++) w.u16(uint16_t(i));
+  for (size_t i = 0; i < m.shapes.size(); i++) {
+    w.u16(uint16_t(i));
+  }
   w.align(4);
   // no name table (offs + 8 stays 0)
 
@@ -607,8 +703,9 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
   desc(13, 3);
   desc(0xFF, 0);
   const size_t initStart = s.start + be32(&w.buf[offs + 0]);
-  for (size_t i = 0; i < m.shapes.size(); i++)
+  for (size_t i = 0; i < m.shapes.size(); i++) {
     w.put16(initStart + i * 0x28 + 4, multi[i] ? 0 : list1);
+  }
   w.align(32);
 
   // matrix table + matrix init data
@@ -617,13 +714,17 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
   for (size_t i = 0; i < m.shapes.size(); i++) {
     for (const auto& p : packets[i]) {
       const uint32_t first = uint32_t(mtxTable.size());
-      for (uint16_t d : p.matrices) mtxTable.push_back(d);
+      for (uint16_t d : p.matrices) {
+        mtxTable.push_back(d);
+      }
       const uint16_t use = multi[i] ? 0xFFFF : m.shapes[i].verts.front().draw;
       mtxInitData.push_back({use, uint32_t(p.matrices.size()), first});
     }
   }
   w.put32(offs + 16, uint32_t(s.rel()));
-  for (uint16_t d : mtxTable) w.u16(d);
+  for (uint16_t d : mtxTable) {
+    w.u16(d);
+  }
   w.align(32);
 
   // display lists
@@ -646,7 +747,9 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
           w.u8(uint8_t(slot * 3));
         }
         const auto& ix = a.idx[i][vi];
-        for (int k = 0; k < 4; k++) w.u16(ix[k]);
+        for (int k = 0; k < 4; k++) {
+          w.u16(ix[k]);
+        }
       }
       w.align(32);
       drawInitData.push_back(
@@ -1085,19 +1188,23 @@ MatDesc describe(const Material& mat) {
         d.ksel = {{0x00, 0x00}};
       }
       // HD: Maya SRT
-      for (const auto& m : mat.texMtx)
+      for (const auto& m : mat.texMtx) {
         d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
+      }
       d.c0 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]),
               c8(mat.tev0[3])};
       d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]),
               c8(mat.tev1[3])};
-      for (int i = 0; i < 4; i++)
+      for (int i = 0; i < 4; i++) {
         d.matColor[i] =
             uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
+      }
       // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
       d.blend = {1, 4, 5, 3};
       // glow shells add light: SRCALPHA, ONE
-      if (mat.glow) d.blend = {1, 4, 1, 3};
+      if (mat.glow) {
+        d.blend = {1, 4, 1, 3};
+      }
       if (mat.glitter) {
         d.blend = {1, 4, 1, 3};
         // (the arrow aura adds light: SRCALPHA, ONE)
@@ -1185,8 +1292,9 @@ MatDesc describe(const Material& mat) {
       // - so they stay thin; through UVs they covered the bottle and it read as
       //   milk-white)
       d.ksel = {{0x00, 0x06}};
-      for (const auto& m : mat.texMtx)
+      for (const auto& m : mat.texMtx) {
         d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
+      }
       d.c2 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), 255};
       d.c1 = {0, 0, 0, c8(mat.tev1[3])};
       d.blend = {1, 4, 5, 3};     // BLEND, SRCALPHA, INVSRCALPHA
@@ -1206,9 +1314,10 @@ MatDesc describe(const Material& mat) {
       d.stages = {stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_RASC},
                         {CA_ZERO, CA_ZERO, CA_ZERO, CA_RASA})};
       d.ksel = {{0x00, 0x00}};
-      for (int i = 0; i < 4; i++)
+      for (int i = 0; i < 4; i++) {
         d.matColor[i] =
             uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
+      }
       d.blend = {1, 4, 5, 3};     // BLEND, SRCALPHA, INVSRCALPHA
       d.zmode = {0, 3, 0, 0xFF};  // no depth test, no write
       d.cull = 0;
@@ -1241,7 +1350,9 @@ MatDesc describe(const Material& mat) {
 template <class T>
 uint16_t pool(std::vector<T>& v, const T& x) {
   for (size_t i = 0; i < v.size(); i++) {
-    if (!(v[i] < x) && !(x < v[i])) return uint16_t(i);
+    if (!(v[i] < x) && !(x < v[i])) {
+      return uint16_t(i);
+    }
   }
   v.push_back(x);
   return uint16_t(v.size() - 1);
@@ -1250,7 +1361,9 @@ uint16_t pool(std::vector<T>& v, const T& x) {
 template <class T, size_t N>
 uint16_t pool_arr(std::vector<std::array<T, N>>& v, const std::array<T, N>& x) {
   for (size_t i = 0; i < v.size(); i++) {
-    if (v[i] == x) return uint16_t(i);
+    if (v[i] == x) {
+      return uint16_t(i);
+    }
   }
   v.push_back(x);
   return uint16_t(v.size() - 1);
@@ -1261,10 +1374,14 @@ void write_mat3(Writer& w, const Model& m) {
   w.u16(uint16_t(m.materials.size()));
   w.u16(0xFFFF);
   const size_t offs = w.pos();
-  for (int i = 0; i < 30; i++) w.u32(0);
+  for (int i = 0; i < 30; i++) {
+    w.u32(0);
+  }
 
   std::vector<MatDesc> descs;
-  for (const auto& mat : m.materials) descs.push_back(describe(mat));
+  for (const auto& mat : m.materials) {
+    descs.push_back(describe(mat));
+  }
 
   // pools
   std::vector<std::array<uint8_t, 4>> cullP, matColP, ambColP, kColP, swapModeP,
@@ -1305,22 +1422,34 @@ void write_mat3(Writer& w, const Model& m) {
     in.matCol[0] = pool_arr(matColP, d.matColor);
     in.matCol[1] =
         pool_arr(matColP, std::array<uint8_t, 4>{255, 255, 255, 255});
-    for (int i = 0; i < 4; i++) in.chan[i] = 0xFFFF;
-    for (size_t i = 0; i < d.chans.size(); i++)
+    for (int i = 0; i < 4; i++) {
+      in.chan[i] = 0xFFFF;
+    }
+    for (size_t i = 0; i < d.chans.size(); i++) {
       in.chan[i] = pool(chanP, d.chans[i]);
+    }
     in.amb[0] = pool_arr(ambColP, d.amb0);
     in.amb[1] = pool_arr(ambColP, std::array<uint8_t, 4>{0, 0, 0, 0});
-    for (int i = 0; i < 8; i++) in.texGen[i] = 0xFFFF;
-    for (size_t i = 0; i < d.texgens.size(); i++)
+    for (int i = 0; i < 8; i++) {
+      in.texGen[i] = 0xFFFF;
+    }
+    for (size_t i = 0; i < d.texgens.size(); i++) {
       in.texGen[i] = pool(texGenP, d.texgens[i]);
-    for (int i = 0; i < 10; i++) in.texMtx[i] = 0xFFFF;
-    for (size_t i = 0; i < d.texMtxs.size() && i < 10; i++)
+    }
+    for (int i = 0; i < 10; i++) {
+      in.texMtx[i] = 0xFFFF;
+    }
+    for (size_t i = 0; i < d.texMtxs.size() && i < 10; i++) {
       in.texMtx[i] = pool_arr(texMtxP, d.texMtxs[i]);
-    for (int i = 0; i < 8; i++) in.texNo[i] = 0xFFFF;
+    }
+    for (int i = 0; i < 8; i++) {
+      in.texNo[i] = 0xFFFF;
+    }
     for (size_t i = 0; i < d.texNo.size(); i++) {
-      if (d.texNo[i] >= 0)
+      if (d.texNo[i] >= 0) {
         in.texNo[i] =
             pool_arr(texNoP, std::array<uint16_t, 1>{uint16_t(d.texNo[i])});
+      }
     }
     in.kCol[0] = pool_arr(kColP, d.k0);
     in.kCol[1] = pool_arr(kColP, d.k1);
@@ -1341,8 +1470,9 @@ void write_mat3(Writer& w, const Model& m) {
     in.tevCol[1] = pool_arr(tevColP, d.c1);
     in.tevCol[2] = pool_arr(tevColP, d.c2);
     in.tevCol[3] = pool_arr(tevColP, std::array<int16_t, 4>{0, 0, 0, 0});
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++) {
       in.swapTbl[i] = pool_arr(swapTblP, std::array<uint8_t, 4>{0, 1, 2, 3});
+    }
     in.alpha = pool_arr(alphaP, d.alphaComp);
     in.blend = pool_arr(blendP, d.blend);
     in.nbt = pool_arr(
@@ -1366,42 +1496,84 @@ void write_mat3(Writer& w, const Model& m) {
     w.u8(in.zComp);
     w.u8(in.zMode);
     w.u8(in.dither);
-    for (auto v : in.matCol) w.u16(v);
-    for (auto v : in.chan) w.u16(v);
-    for (auto v : in.amb) w.u16(v);
-    for (int i = 0; i < 8; i++) w.u16(0xFFFF);  // light infos
-    for (auto v : in.texGen) w.u16(v);
-    for (int i = 0; i < 8; i++) w.u16(0xFFFF);  // post tex gens
-    for (auto v : in.texMtx) w.u16(v);
-    for (int i = 0; i < 20; i++) w.u16(0xFFFF);  // post tex mtx
-    for (auto v : in.texNo) w.u16(v);
-    for (auto v : in.kCol) w.u16(v);
+    for (auto v : in.matCol) {
+      w.u16(v);
+    }
+    for (auto v : in.chan) {
+      w.u16(v);
+    }
+    for (auto v : in.amb) {
+      w.u16(v);
+    }
+    for (int i = 0; i < 8; i++) {
+      w.u16(0xFFFF);  // light infos
+    }
+    for (auto v : in.texGen) {
+      w.u16(v);
+    }
+    for (int i = 0; i < 8; i++) {
+      w.u16(0xFFFF);  // post tex gens
+    }
+    for (auto v : in.texMtx) {
+      w.u16(v);
+    }
+    for (int i = 0; i < 20; i++) {
+      w.u16(0xFFFF);  // post tex mtx
+    }
+    for (auto v : in.texNo) {
+      w.u16(v);
+    }
+    for (auto v : in.kCol) {
+      w.u16(v);
+    }
     w.bytes(in.ksel, 16);
     w.bytes(in.kasel, 16);
-    for (auto v : in.order) w.u16(v);
-    for (auto v : in.tevCol) w.u16(v);
-    for (auto v : in.stage) w.u16(v);
-    for (auto v : in.swap) w.u16(v);
-    for (auto v : in.swapTbl) w.u16(v);
-    for (int i = 0; i < 12; i++) w.u16(0xFFFF);
+    for (auto v : in.order) {
+      w.u16(v);
+    }
+    for (auto v : in.tevCol) {
+      w.u16(v);
+    }
+    for (auto v : in.stage) {
+      w.u16(v);
+    }
+    for (auto v : in.swap) {
+      w.u16(v);
+    }
+    for (auto v : in.swapTbl) {
+      w.u16(v);
+    }
+    for (int i = 0; i < 12; i++) {
+      w.u16(0xFFFF);
+    }
     w.u16(0xFFFF);  // fog
     w.u16(in.alpha);
     w.u16(in.blend);
     w.u16(in.nbt);
   }
   mark(1);
-  for (size_t i = 0; i < inits.size(); i++) w.u16(uint16_t(i));
+  for (size_t i = 0; i < inits.size(); i++) {
+    w.u16(uint16_t(i));
+  }
   mark(2);
   std::vector<std::string> names;
-  for (const auto& mat : m.materials) names.push_back(mat.name);
+  for (const auto& mat : m.materials) {
+    names.push_back(mat.name);
+  }
   write_names(w, names);
   // 3: indirect init data: none (offset 0 = no indirect texturing)
   mark(4);
-  for (auto& c : cullP) w.u32(c[3]);
+  for (auto& c : cullP) {
+    w.u32(c[3]);
+  }
   mark(5);
-  for (auto& c : matColP) w.bytes(c.data(), 4);
+  for (auto& c : matColP) {
+    w.bytes(c.data(), 4);
+  }
   mark(6);
-  for (auto& c : chanNumP) w.u8(c[0]);
+  for (auto& c : chanNumP) {
+    w.u8(c[0]);
+  }
   mark(7);
   for (auto& c : chanP) {
     w.u8(c.enable);
@@ -1413,10 +1585,14 @@ void write_mat3(Writer& w, const Model& m) {
     w.u16(0xFFFF);
   }
   mark(8);
-  for (auto& c : ambColP) w.bytes(c.data(), 4);
+  for (auto& c : ambColP) {
+    w.bytes(c.data(), 4);
+  }
   // 9: light info: none
   mark(10);
-  for (auto& c : texGenNumP) w.u8(c[0]);
+  for (auto& c : texGenNumP) {
+    w.u8(c[0]);
+  }
   mark(11);
   for (auto& t : texGenP) {
     w.u8(t.type);
@@ -1444,11 +1620,15 @@ void write_mat3(Writer& w, const Model& m) {
       w.u16(0xFFFF);
       w.f32(m[3]);
       w.f32(m[4]);
-      for (int k = 0; k < 16; k++) w.f32((k % 5) == 0 ? 1.f : 0.f);
+      for (int k = 0; k < 16; k++) {
+        w.f32((k % 5) == 0 ? 1.f : 0.f);
+      }
     }
   }
   mark(15);
-  for (auto& t : texNoP) w.u16(t[0]);
+  for (auto& t : texNoP) {
+    w.u16(t[0]);
+  }
   mark(16);
   for (auto& o : orderP) {
     w.u8(o.coord);
@@ -1457,12 +1637,19 @@ void write_mat3(Writer& w, const Model& m) {
     w.u8(0xFF);
   }
   mark(17);
-  for (auto& c : tevColP)
-    for (auto v : c) w.s16(v);
+  for (auto& c : tevColP) {
+    for (auto v : c) {
+      w.s16(v);
+    }
+  }
   mark(18);
-  for (auto& c : kColP) w.bytes(c.data(), 4);
+  for (auto& c : kColP) {
+    w.bytes(c.data(), 4);
+  }
   mark(19);
-  for (auto& c : stageNumP) w.u8(c[0]);
+  for (auto& c : stageNumP) {
+    w.u8(c[0]);
+  }
   mark(20);
   for (auto& st : stageP) {
     w.u8(0xFF);
@@ -1471,22 +1658,38 @@ void write_mat3(Writer& w, const Model& m) {
     w.u8(0xFF);
   }
   mark(21);
-  for (auto& c : swapModeP) w.bytes(c.data(), 4);
+  for (auto& c : swapModeP) {
+    w.bytes(c.data(), 4);
+  }
   mark(22);
-  for (auto& c : swapTblP) w.bytes(c.data(), 4);
+  for (auto& c : swapTblP) {
+    w.bytes(c.data(), 4);
+  }
   // 23: fog: none
   mark(24);
-  for (auto& c : alphaP) w.bytes(c.data(), 8);
+  for (auto& c : alphaP) {
+    w.bytes(c.data(), 8);
+  }
   mark(25);
-  for (auto& c : blendP) w.bytes(c.data(), 4);
+  for (auto& c : blendP) {
+    w.bytes(c.data(), 4);
+  }
   mark(26);
-  for (auto& c : zModeP) w.bytes(c.data(), 4);
+  for (auto& c : zModeP) {
+    w.bytes(c.data(), 4);
+  }
   mark(27);
-  for (auto& c : zCompP) w.u8(c[0]);
+  for (auto& c : zCompP) {
+    w.u8(c[0]);
+  }
   mark(28);
-  for (auto& c : ditherP) w.u8(c[0]);
+  for (auto& c : ditherP) {
+    w.u8(c[0]);
+  }
   mark(29);
-  for (auto& c : nbtP) w.bytes(c.data(), 16);
+  for (auto& c : nbtP) {
+    w.bytes(c.data(), 16);
+  }
   s.end();
 }
 
@@ -1500,10 +1703,14 @@ void write_tex1(Writer& w, const Model& m) {
   w.align(32);
   w.put32(offs, uint32_t(s.rel()));
   const size_t hdrStart = w.pos();
-  for (size_t i = 0; i < m.textures.size(); i++) w.zeros(0x20);
+  for (size_t i = 0; i < m.textures.size(); i++) {
+    w.zeros(0x20);
+  }
   w.put32(offs + 4, uint32_t(s.rel()));
   std::vector<std::string> names;
-  for (const auto& t : m.textures) names.push_back(t.name);
+  for (const auto& t : m.textures) {
+    names.push_back(t.name);
+  }
   write_names(w, names);
   for (size_t i = 0; i < m.textures.size(); i++) {
     w.align(32);
@@ -1542,13 +1749,17 @@ void write_tex1(Writer& w, const Model& m) {
 }  // namespace
 
 Bytes write_bmd(const Model& m) {
-  if (m.joints.empty()) throw FormatError("model has no joints");
+  if (m.joints.empty()) {
+    throw FormatError("model has no joints");
+  }
   Writer w;
   w.str("J3D2bmd3");
   w.u32(0);
   w.u32(8);
   w.str("SVR3");
-  for (int i = 0; i < 12; i++) w.u8(0xFF);
+  for (int i = 0; i < 12; i++) {
+    w.u8(0xFF);
+  }
 
   VtxArrays arrays = build_arrays(m);
 
@@ -1606,12 +1817,17 @@ Bytes write_bti(const Texture& t) {
 Bytes write_bck(const Anim& a) {
   // rotation scale: pick the smallest shift that keeps every key in s16 range
   float maxRot = 0;
-  for (const auto& j : a.joints)
-    for (const auto& t : j.rot)
-      for (float r : t) maxRot = std::max(maxRot, std::fabs(r));
+  for (const auto& j : a.joints) {
+    for (const auto& t : j.rot) {
+      for (float r : t) {
+        maxRot = std::max(maxRot, std::fabs(r));
+      }
+    }
+  }
   uint8_t shift = 0;
-  while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15)
+  while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15) {
     shift++;
+  }
   const float rotScale = 32768.f / kPi / float(1 << shift);
 
   std::vector<float> scales, trans;
@@ -1642,7 +1858,9 @@ Bytes write_bck(const Anim& a) {
       changed = false;
       size_t a = 0;
       for (size_t b = 1; b < n; b++) {
-        if (!keep[b]) continue;
+        if (!keep[b]) {
+          continue;
+        }
         float worst = 0;
         size_t at = 0;
         for (size_t t = a + 1; t < b; t++) {
@@ -1661,17 +1879,23 @@ Bytes write_bck(const Anim& a) {
     }
     std::vector<std::array<float, 3>> out;  // frame, value, tangent
     for (size_t i = 0; i < n; i++) {
-      if (keep[i]) out.push_back({float(i), v[i], slope[i]});
+      if (keep[i]) {
+        out.push_back({float(i), v[i], slope[i]});
+      }
     }
     return out;
   };
   auto add_f = [&](std::vector<float>& tbl, const std::vector<float>& keys,
                    float tol) -> Ref {
     bool flat = true;
-    for (float k : keys) flat &= std::fabs(k - keys.front()) < 1e-5f;
+    for (float k : keys) {
+      flat &= std::fabs(k - keys.front()) < 1e-5f;
+    }
     if (flat || keys.size() == 1) {
       for (size_t i = 0; i < tbl.size(); i++) {
-        if (tbl[i] == keys.front()) return {1, uint16_t(i), 0};
+        if (tbl[i] == keys.front()) {
+          return {1, uint16_t(i), 0};
+        }
       }
       tbl.push_back(keys.front());
       return {1, uint16_t(tbl.size() - 1), 0};
@@ -1683,18 +1907,26 @@ Bytes write_bck(const Anim& a) {
       tbl.push_back(k[1]);
       tbl.push_back(k[2]);
     }
-    if (tbl.size() > 0xFFFF) throw FormatError("BCK table too large");
+    if (tbl.size() > 0xFFFF) {
+      throw FormatError("BCK table too large");
+    }
     return {uint16_t(kept.size()), idx, 0};
   };
   auto add_r = [&](const std::vector<float>& keysRad) -> Ref {
     std::vector<float> keys;
-    for (float r : keysRad) keys.push_back(r * rotScale);
+    for (float r : keysRad) {
+      keys.push_back(r * rotScale);
+    }
     bool flat = true;
-    for (float k : keys) flat &= std::fabs(k - keys.front()) < 0.5f;
+    for (float k : keys) {
+      flat &= std::fabs(k - keys.front()) < 0.5f;
+    }
     if (flat || keys.size() == 1) {
       const int16_t v = int16_t(std::lround(keys.front()));
       for (size_t i = 0; i < rots.size(); i++) {
-        if (rots[i] == v) return {1, uint16_t(i), 0};
+        if (rots[i] == v) {
+          return {1, uint16_t(i), 0};
+        }
       }
       rots.push_back(v);
       return {1, uint16_t(rots.size() - 1), 0};
@@ -1707,7 +1939,9 @@ Bytes write_bck(const Anim& a) {
       rots.push_back(int16_t(std::lround(std::clamp(k[1], -32768.f, 32767.f))));
       rots.push_back(int16_t(std::lround(std::clamp(k[2], -32768.f, 32767.f))));
     }
-    if (rots.size() > 0xFFFF) throw FormatError("BCK rotation table too large");
+    if (rots.size() > 0xFFFF) {
+      throw FormatError("BCK rotation table too large");
+    }
     return {uint16_t(kept.size()), idx, 0};
   };
 
@@ -1727,7 +1961,9 @@ Bytes write_bck(const Anim& a) {
   w.u32(0);
   w.u32(1);
   w.str("SVR1");
-  for (int i = 0; i < 12; i++) w.u8(0xFF);
+  for (int i = 0; i < 12; i++) {
+    w.u8(0xFF);
+  }
   Section s(w, "ANK1");
   w.u8(a.loop ? 2 : 0);
   w.u8(shift);
@@ -1737,7 +1973,9 @@ Bytes write_bck(const Anim& a) {
   w.u16(uint16_t(rots.size()));
   w.u16(uint16_t(trans.size()));
   const size_t offs = w.pos();
-  for (int i = 0; i < 4; i++) w.u32(0);
+  for (int i = 0; i < 4; i++) {
+    w.u32(0);
+  }
   w.align_j3d(32);
   w.put32(offs + 0, uint32_t(s.rel()));
   for (const auto& r : refs) {
@@ -1749,13 +1987,19 @@ Bytes write_bck(const Anim& a) {
   }
   w.align_j3d(32);
   w.put32(offs + 4, uint32_t(s.rel()));
-  for (float f : scales) w.f32(f);
+  for (float f : scales) {
+    w.f32(f);
+  }
   w.align_j3d(32);
   w.put32(offs + 8, uint32_t(s.rel()));
-  for (int16_t v : rots) w.s16(v);
+  for (int16_t v : rots) {
+    w.s16(v);
+  }
   w.align_j3d(32);
   w.put32(offs + 12, uint32_t(s.rel()));
-  for (float f : trans) w.f32(f);
+  for (float f : trans) {
+    w.f32(f);
+  }
   s.end();
   w.put32(8, uint32_t(w.buf.size()));
   return std::move(w.buf);
@@ -1774,11 +2018,15 @@ KeyRef color_keys(std::vector<int16_t>& tbl, const std::vector<float>& v) {
     return int16_t(std::lround(std::clamp(x, -1024.f, 1023.f)));
   };
   bool flat = true;
-  for (float x : v) flat &= std::fabs(x - v.front()) < 0.5f;
+  for (float x : v) {
+    flat &= std::fabs(x - v.front()) < 0.5f;
+  }
   if (flat || v.size() == 1) {
     const int16_t c = q(v.front());
     for (size_t i = 0; i < tbl.size(); i++) {
-      if (tbl[i] == c) return {1, uint16_t(i), 0};
+      if (tbl[i] == c) {
+        return {1, uint16_t(i), 0};
+      }
     }
     tbl.push_back(c);
     return {1, uint16_t(tbl.size() - 1), 0};
@@ -1801,7 +2049,9 @@ void write_header(Writer& w, const char* magic) {
   w.u32(0);
   w.u32(1);
   w.str("SVR1");
-  for (int i = 0; i < 12; i++) w.u8(0xFF);
+  for (int i = 0; i < 12; i++) {
+    w.u8(0xFF);
+  }
 }
 
 }  // namespace
@@ -1811,7 +2061,9 @@ Bytes write_brk(const ColorAnim& a) {
   std::vector<std::array<KeyRef, 4>> refs;
   for (const auto& t : a.tracks) {
     std::array<KeyRef, 4> r;
-    for (int c = 0; c < 4; c++) r[c] = color_keys(vals[c], t.rgba[c]);
+    for (int c = 0; c < 4; c++) {
+      r[c] = color_keys(vals[c], t.rgba[c]);
+    }
     refs.push_back(r);
   }
   Writer w;
@@ -1822,11 +2074,17 @@ Bytes write_brk(const ColorAnim& a) {
   w.s16(int16_t(a.frameCount));
   w.u16(uint16_t(a.tracks.size()));  // C registers
   w.u16(0);                          // K registers
-  for (int c = 0; c < 4; c++) w.u16(uint16_t(vals[c].size()));
-  for (int c = 0; c < 4; c++) w.u16(0);
+  for (int c = 0; c < 4; c++) {
+    w.u16(uint16_t(vals[c].size()));
+  }
+  for (int c = 0; c < 4; c++) {
+    w.u16(0);
+  }
   const size_t offs = w.pos();
   // tables, ids, names, CR CG CB CA, KR KG KB KA
-  for (int i = 0; i < 14; i++) w.u32(0);
+  for (int i = 0; i < 14; i++) {
+    w.u32(0);
+  }
   w.align_j3d(4);
   w.put32(offs + 0x00, uint32_t(s.rel()));
   for (size_t i = 0; i < refs.size(); i++) {
@@ -1842,16 +2100,22 @@ Bytes write_brk(const ColorAnim& a) {
   }
   w.align_j3d(4);
   w.put32(offs + 0x08, uint32_t(s.rel()));
-  for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+  for (size_t i = 0; i < a.tracks.size(); i++) {
+    w.u16(uint16_t(i));
+  }
   w.align_j3d(4);
   w.put32(offs + 0x10, uint32_t(s.rel()));
   std::vector<std::string> names;
-  for (const auto& t : a.tracks) names.push_back(t.material);
+  for (const auto& t : a.tracks) {
+    names.push_back(t.material);
+  }
   write_names(w, names);
   for (int c = 0; c < 4; c++) {
     w.align_j3d(4);
     w.put32(offs + 0x18 + 4 * c, uint32_t(s.rel()));
-    for (int16_t v : vals[c]) w.s16(v);
+    for (int16_t v : vals[c]) {
+      w.s16(v);
+    }
   }
   w.align_j3d(32);
   s.end();
@@ -1864,7 +2128,9 @@ Bytes write_bpk(const ColorAnim& a) {
   std::vector<std::array<KeyRef, 4>> refs;
   for (const auto& t : a.tracks) {
     std::array<KeyRef, 4> r;
-    for (int c = 0; c < 4; c++) r[c] = color_keys(vals[c], t.rgba[c]);
+    for (int c = 0; c < 4; c++) {
+      r[c] = color_keys(vals[c], t.rgba[c]);
+    }
     refs.push_back(r);
   }
   Writer w;
@@ -1876,9 +2142,13 @@ Bytes write_bpk(const ColorAnim& a) {
   w.u8(0);
   w.s16(int16_t(a.frameCount));
   w.u16(uint16_t(a.tracks.size()));
-  for (int c = 0; c < 4; c++) w.u16(uint16_t(vals[c].size()));
+  for (int c = 0; c < 4; c++) {
+    w.u16(uint16_t(vals[c].size()));
+  }
   const size_t offs = w.pos();
-  for (int i = 0; i < 7; i++) w.u32(0);  // table, ids, names, R G B A
+  for (int i = 0; i < 7; i++) {
+    w.u32(0);  // table, ids, names, R G B A
+  }
   w.align_j3d(4);
   w.put32(offs + 0x00, uint32_t(s.rel()));
   for (const auto& r : refs) {
@@ -1890,16 +2160,22 @@ Bytes write_bpk(const ColorAnim& a) {
   }
   w.align_j3d(4);
   w.put32(offs + 0x04, uint32_t(s.rel()));
-  for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+  for (size_t i = 0; i < a.tracks.size(); i++) {
+    w.u16(uint16_t(i));
+  }
   w.align_j3d(4);
   w.put32(offs + 0x08, uint32_t(s.rel()));
   std::vector<std::string> names;
-  for (const auto& t : a.tracks) names.push_back(t.material);
+  for (const auto& t : a.tracks) {
+    names.push_back(t.material);
+  }
   write_names(w, names);
   for (int c = 0; c < 4; c++) {
     w.align_j3d(4);
     w.put32(offs + 0x0C + 4 * c, uint32_t(s.rel()));
-    for (int16_t v : vals[c]) w.s16(v);
+    for (int16_t v : vals[c]) {
+      w.s16(v);
+    }
   }
   w.align_j3d(32);
   s.end();
@@ -1925,8 +2201,10 @@ Bytes write_btp(const TexPatternAnim& a) {
   w.s16(int16_t(a.frameCount));
   w.u16(uint16_t(a.tracks.size()));
   w.u16(uint16_t(values.size()));
-  const size_t offs = w.pos();           // 0x10
-  for (int i = 0; i < 4; i++) w.u32(0);  // table, values, material IDs, names
+  const size_t offs = w.pos();  // 0x10
+  for (int i = 0; i < 4; i++) {
+    w.u32(0);  // table, values, material IDs, names
+  }
   w.align_j3d(4);
   w.put32(offs + 0x00, uint32_t(s.rel()));
   for (size_t i = 0; i < a.tracks.size(); i++) {
@@ -1938,14 +2216,20 @@ Bytes write_btp(const TexPatternAnim& a) {
   }
   w.align_j3d(4);
   w.put32(offs + 0x04, uint32_t(s.rel()));
-  for (uint16_t v : values) w.u16(v);
+  for (uint16_t v : values) {
+    w.u16(v);
+  }
   w.align_j3d(4);
   w.put32(offs + 0x08, uint32_t(s.rel()));
-  for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+  for (size_t i = 0; i < a.tracks.size(); i++) {
+    w.u16(uint16_t(i));
+  }
   w.align_j3d(4);
   w.put32(offs + 0x0C, uint32_t(s.rel()));
   std::vector<std::string> names;
-  for (const auto& t : a.tracks) names.push_back(t.material);
+  for (const auto& t : a.tracks) {
+    names.push_back(t.material);
+  }
   write_names(w, names);
   w.align_j3d(32);
   s.end();
@@ -1955,11 +2239,15 @@ Bytes write_btp(const TexPatternAnim& a) {
 
 Bytes write_btk(const TexSrtAnim& a) {
   float maxRot = 0;
-  for (const auto& t : a.tracks)
-    for (float r : t.srt[2]) maxRot = std::max(maxRot, std::fabs(r));
+  for (const auto& t : a.tracks) {
+    for (float r : t.srt[2]) {
+      maxRot = std::max(maxRot, std::fabs(r));
+    }
+  }
   uint8_t shift = 0;
-  while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15)
+  while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15) {
     shift++;
+  }
   const float rotScale = 32768.f / kPi / float(1 << shift);
 
   std::vector<float> scales, trans;
@@ -1972,10 +2260,14 @@ Bytes write_btk(const TexSrtAnim& a) {
   auto add_f = [&](std::vector<float>& tbl,
                    const std::vector<float>& v) -> KeyRef {
     bool flat = true;
-    for (float x : v) flat &= std::fabs(x - v.front()) < 1e-5f;
+    for (float x : v) {
+      flat &= std::fabs(x - v.front()) < 1e-5f;
+    }
     if (flat || v.size() == 1) {
       for (size_t i = 0; i < tbl.size(); i++) {
-        if (tbl[i] == v.front()) return {1, uint16_t(i), 0};
+        if (tbl[i] == v.front()) {
+          return {1, uint16_t(i), 0};
+        }
       }
       tbl.push_back(v.front());
       return {1, uint16_t(tbl.size() - 1), 0};
@@ -1990,16 +2282,22 @@ Bytes write_btk(const TexSrtAnim& a) {
   };
   auto add_r = [&](const std::vector<float>& vRad) -> KeyRef {
     std::vector<float> v;
-    for (float r : vRad) v.push_back(r * rotScale);
+    for (float r : vRad) {
+      v.push_back(r * rotScale);
+    }
     auto q = [](float x) {
       return int16_t(std::lround(std::clamp(x, -32768.f, 32767.f)));
     };
     bool flat = true;
-    for (float x : v) flat &= std::fabs(x - v.front()) < 0.5f;
+    for (float x : v) {
+      flat &= std::fabs(x - v.front()) < 0.5f;
+    }
     if (flat || v.size() == 1) {
       const int16_t c = q(v.front());
       for (size_t i = 0; i < rots.size(); i++) {
-        if (rots[i] == c) return {1, uint16_t(i), 0};
+        if (rots[i] == c) {
+          return {1, uint16_t(i), 0};
+        }
       }
       rots.push_back(c);
       return {1, uint16_t(rots.size() - 1), 0};
@@ -2034,10 +2332,16 @@ Bytes write_btk(const TexSrtAnim& a) {
   w.u16(uint16_t(trans.size()));
   const size_t offs = w.pos();  // 0x14
   // table, matIDs, names, texMtxIDs, centers, S, R, T
-  for (int i = 0; i < 8; i++) w.u32(0);
-  for (int i = 0; i < 4; i++) w.u16(0);  // 0x34..0x3A
+  for (int i = 0; i < 8; i++) {
+    w.u32(0);
+  }
+  for (int i = 0; i < 4; i++) {
+    w.u16(0);  // 0x34..0x3A
+  }
   // 0x3C..0x58: post-texgen tables (none)
-  for (int i = 0; i < 8; i++) w.u32(0);
+  for (int i = 0; i < 8; i++) {
+    w.u32(0);
+  }
   w.u32(0);  // 0x5C: calc type (basic)
   w.align_j3d(4);
   w.put32(offs + 0x00, uint32_t(s.rel()));
@@ -2050,15 +2354,21 @@ Bytes write_btk(const TexSrtAnim& a) {
   }
   w.align_j3d(4);
   w.put32(offs + 0x04, uint32_t(s.rel()));
-  for (size_t i = 0; i < a.tracks.size(); i++) w.u16(uint16_t(i));
+  for (size_t i = 0; i < a.tracks.size(); i++) {
+    w.u16(uint16_t(i));
+  }
   w.align_j3d(4);
   w.put32(offs + 0x08, uint32_t(s.rel()));
   std::vector<std::string> names;
-  for (const auto& t : a.tracks) names.push_back(t.material);
+  for (const auto& t : a.tracks) {
+    names.push_back(t.material);
+  }
   write_names(w, names);
   w.align_j3d(4);
   w.put32(offs + 0x0C, uint32_t(s.rel()));
-  for (const auto& t : a.tracks) w.u8(uint8_t(t.texMtx));
+  for (const auto& t : a.tracks) {
+    w.u8(uint8_t(t.texMtx));
+  }
   w.align_j3d(4);
   w.put32(offs + 0x10, uint32_t(s.rel()));
   for (size_t i = 0; i < a.tracks.size(); i++) {
@@ -2068,13 +2378,19 @@ Bytes write_btk(const TexSrtAnim& a) {
   }
   w.align_j3d(4);
   w.put32(offs + 0x14, uint32_t(s.rel()));
-  for (float f : scales) w.f32(f);
+  for (float f : scales) {
+    w.f32(f);
+  }
   w.align_j3d(4);
   w.put32(offs + 0x18, uint32_t(s.rel()));
-  for (int16_t v : rots) w.s16(v);
+  for (int16_t v : rots) {
+    w.s16(v);
+  }
   w.align_j3d(4);
   w.put32(offs + 0x1C, uint32_t(s.rel()));
-  for (float f : trans) w.f32(f);
+  for (float f : trans) {
+    w.f32(f);
+  }
   w.align_j3d(32);
   s.end();
   w.put32(8, uint32_t(w.buf.size()));

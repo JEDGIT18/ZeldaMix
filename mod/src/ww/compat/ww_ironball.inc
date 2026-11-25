@@ -58,9 +58,13 @@ void zm_ironball_toon(daPy_lk_c* b, ::daAlink_c* a) {
 // checkNewItemChange (port rule): TP's Ball and Chain on the pressed button. -1
 // = not it.
 int zm_ironball_button(daPy_lk_c* b, u8 btn) {
-  if (::dComIfGp_getSelectItem(btn) != ::dItemNo_IRONBALL_e) return -1;
+  if (::dComIfGp_getSelectItem(btn) != ::dItemNo_IRONBALL_e) {
+    return -1;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) return FALSE;
+  if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
+    return FALSE;
+  }
   if (zm_ironball_out()) {
     // pressed with it held: TP's swing (checkNextActionIronBall: wind-up, then
     // the whirl)
@@ -70,7 +74,9 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
     }
     return FALSE;
   }
-  if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
+  if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
+    b->deleteEquipItem(TRUE);
+  }
   zm_tp_item_clear(a, ::dItemNo_IRONBALL_e);
   a->current.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
@@ -85,7 +91,9 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
 
 // A "Put away" (via zm_lantern_put_away): the ball goes
 bool zm_ironball_put_away(daPy_lk_c* b) {
-  if (!zm_ironball_out()) return false;
+  if (!zm_ironball_out()) {
+    return false;
+  }
   ::daAlink_getAlinkActorClass()->deleteEquipItem(TRUE, FALSE);
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
   ::zm::dev("ironball: put away");
@@ -114,7 +122,9 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
   const int spl = hit != NULL ? int(hit->GetAtSpl()) : 0;  // (TP's own class)
   ::zm::dev("ironball: the held ball blocked a blow (class {})", spl);
-  if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) return FALSE;
+  if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) {
+    return FALSE;
+  }
   const bool breaks = spl == 9 || spl == 10 || spl == 11;
   const BOOL r = b->procGuardSlip_init();
   if (breaks) {
@@ -137,7 +147,9 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
 // TP's joints from his hands, then TP's ball and chain update (after his
 // execute)
 void zm_ironball_frame(daPy_lk_c* b) {
-  if (!zm_ironball_out()) return;
+  if (!zm_ironball_out()) {
+    return;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // TP checkIronBallDelete (d_a_alink_ironball.inc:55-67): out of the ball's
   // own procs while it is wound up or flying (state 1-3: a hit knocked him out
@@ -211,8 +223,9 @@ void zm_ironball_frame(daPy_lk_c* b) {
   a->current.angle = b->current.angle;
   a->mBodyAngle = b->mBodyAngle;
   // (WW eases his own to 0)
-  if (b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e)
+  if (b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
     a->mBodyAngle.x = s_ibPitch;
+  }
   J3DModel* tp = a->mpLinkModel;
   J3DModel* ww = b->mpCLModel;
   tp->setAnmMtx(9, ww->getAnmMtx(CL_JNT_CL_LHANDA_e));
@@ -289,8 +302,9 @@ int s_ibPhase = IB_SWING;
 bool s_ibPreSwing = false;
 
 void zm_ib_pose(daPy_lk_c* b, u16 idx) {
-  if (!b->checkUpperAnime(idx))
+  if (!b->checkUpperAnime(idx)) {
     b->setActAnimeUpper(idx, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
+  }
 }
 
 void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
@@ -390,7 +404,9 @@ BOOL daPy_lk_c::procZmIronBall_init() {
 
 BOOL daPy_lk_c::procZmIronBall() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || !zm_ironball_out()) return checkNextMode(0);
+  if (a == NULL || !zm_ironball_out()) {
+    return checkNextMode(0);
+  }
   daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
   daPy_frameCtrl_c* upper = &a->mUpperFrameCtrl[2];
   under->updateFrame();
@@ -404,7 +420,9 @@ BOOL daPy_lk_c::procZmIronBall() {
     if (target != NULL) {
       shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
       // (whirling, his walk sets where he goes)
-      if (s_ibPreSwing) current.angle.y = shape_angle.y;
+      if (s_ibPreSwing) {
+        current.angle.y = shape_angle.y;
+      }
       cXyz d = target->eyePos -
                cXyz(current.pos.x, current.pos.y + 90.0f, current.pos.z);
       d.y -= 40.0f;
@@ -455,7 +473,9 @@ BOOL daPy_lk_c::procZmIronBall() {
       return TRUE;
     }
     // let go: thrown at the next chance
-    if (!itemButton()) a->field_0x3020 = 1;
+    if (!itemButton()) {
+      a->field_0x3020 = 1;
+    }
     if (s_ibPreSwing) {
       if (a->field_0x3020 != 0 && under->checkPass(19.0f)) {
         zm_ib_throw_init(this, a);
@@ -530,7 +550,9 @@ BOOL daPy_lk_c::procZmIronBall() {
 // After his execute (from zm_ironball_frame): the ball's hit spheres as TP's
 // setCollision places them
 void zm_ironball_collision() {
-  if (zm_ironball_out()) zm_ib_collision(::daAlink_getAlinkActorClass());
+  if (zm_ironball_out()) {
+    zm_ib_collision(::daAlink_getAlinkActorClass());
+  }
 }
 
 // His swing, throw and pull-back poses mirrored (user: the hand that holds the

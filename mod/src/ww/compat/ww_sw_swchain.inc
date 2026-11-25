@@ -49,11 +49,16 @@ int s_chTrace = 0;        // dev
 
 // TP's chain hold on TP Link (what the chain checks) taken off again
 void zm_swchain_release(::daAlink_c* a) {
-  if (!s_chHeld) return;
+  if (!s_chHeld) {
+    return;
+  }
   s_chHeld = false;
-  if (a == NULL) return;
-  if (a->mUpperAnmHeap[2].getIdx() == ::dRes_ID_ALANM_BCK_CHAIN_e)
+  if (a == NULL) {
+    return;
+  }
+  if (a->mUpperAnmHeap[2].getIdx() == ::dRes_ID_ALANM_BCK_CHAIN_e) {
     a->mUpperAnmHeap[2].setIdx(s_chOldUpper);
+  }
   a->cancelFmChainGrabFromOut();
   a->field_0x3400 = a->field_0x3404 = 0.0f;
   a->field_0x342c = a->field_0x3430 = 0.0f;
@@ -95,10 +100,16 @@ void zm_swchain_prompt(::daAlink_c* a) {
 bool zm_swchain_check(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const int no = zm_swchain_near(b, a);
-  if (no == 0) return false;
+  if (no == 0) {
+    return false;
+  }
   zm_swchain_prompt(a);
-  if (b->spActionTrigger()) return b->procZmChain_init(no, false);
-  if (b->doTrigger()) return b->procZmChain_init(no, true);
+  if (b->spActionTrigger()) {
+    return b->procZmChain_init(no, false);
+  }
+  if (b->doTrigger()) {
+    return b->procZmChain_init(no, true);
+  }
   return false;
 }
 
@@ -110,28 +121,40 @@ void zm_swchain_frame(daPy_lk_c* b) {
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e ||
         ::dComIfGp_event_runCheck()) {
       zm_swchain_release(::daAlink_getAlinkActorClass());
-      if (b->mCurProc == daPy_lk_c::daPyProc_ZM_CHAIN_e) b->procWait_init();
+      if (b->mCurProc == daPy_lk_c::daPyProc_ZM_CHAIN_e) {
+        b->procWait_init();
+      }
     } else {
       // TP's hold: R keeps it
       zm_swchain_prompt(::daAlink_getAlinkActorClass());
     }
     return;
   }
-  if (::dComIfGp_event_runCheck()) return;
+  if (::dComIfGp_event_runCheck()) {
+    return;
+  }
   if (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e ||
       b->mCurProc == daPy_lk_c::daPyProc_MOVE_e) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (zm_swchain_near(b, a) != 0) zm_swchain_prompt(a);
+    if (zm_swchain_near(b, a) != 0) {
+      zm_swchain_prompt(a);
+    }
   }
 }
 
 BOOL daPy_lk_c::procZmChain_init(int no, bool byA) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return FALSE;
+  if (a == NULL) {
+    return FALSE;
+  }
   commonProcInit(daPyProc_ZM_CHAIN_e);
   // TP puts his item away first
-  if (mEquipItem != daPyItem_NONE_e) deleteEquipItem(FALSE);
-  if (checkEquipAnime()) resetActAnimeUpper(UPPER_MOVE2_e, -1.0f);
+  if (mEquipItem != daPyItem_NONE_e) {
+    deleteEquipItem(FALSE);
+  }
+  if (checkEquipAnime()) {
+    resetActAnimeUpper(UPPER_MOVE2_e, -1.0f);
+  }
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
   m3598 = 0.0f;
@@ -215,10 +238,12 @@ BOOL daPy_lk_c::procZmChain() {
   // only straight back (getChainStickAngleY) (WW's setStickData already scaled
   // the stick by its own heavy factor: TP's instead)
   f32 stick = mStickDistance;
-  if (checkHeavyStateOn() && m_HIO->mMove.m.field_0x80 > 0.01f)
+  if (checkHeavyStateOn() && m_HIO->mMove.m.field_0x80 > 0.01f) {
     stick /= m_HIO->mMove.m.field_0x80;
-  if (checkEquipHeavyBoots())
+  }
+  if (checkEquipHeavyBoots()) {
     stick *= ::daAlinkHIO_magneBoots_c0::m.mInputFactor;
+  }
   const f32 want =
       mStickDistance > 0.05f ? kChainMaxSpeed * stick * stick : 0.0f;
   if (mStickDistance > 0.05f) {
@@ -293,17 +318,23 @@ void ww_lab_swchain(::daAlink_c* alink) {
     const char* v = std::getenv("ZM_DEV_SWCHAIN");
     return v ? std::atoi(v) : 0;
   }();
-  if (!s_on) return;
+  if (!s_on) {
+    return;
+  }
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
   static int s_wait = 0;
   if (s_done == fopAcM_GetID(alink)) {
     static int s_sw = -1;
     const int sw = ::dComIfGs_isSwitch(0x7C, fopAcM_GetRoomNo(alink)) ? 1 : 0;
-    if (sw != s_sw) ::zm::dev("lab swchain: switch 0x7C {}", sw);
+    if (sw != s_sw) {
+      ::zm::dev("lab swchain: switch 0x7C {}", sw);
+    }
     s_sw = sw;
     return;
   }
-  if (++s_wait < 20) return;
+  if (++s_wait < 20) {
+    return;
+  }
   s_done = fopAcM_GetID(alink);
   // 3: the stage's own chains made active (their second switch: an earlier
   // puzzle in TP)
@@ -311,9 +342,13 @@ void ww_lab_swchain(::daAlink_c* alink) {
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
           fopAc_ac_c* c = (fopAc_ac_c*)ac;
-          if (fopAcM_GetName(c) != ::fpcNm_Obj_SwChain_e) return nullptr;
+          if (fopAcM_GetName(c) != ::fpcNm_Obj_SwChain_e) {
+            return nullptr;
+          }
           const u8 sw2 = ((::daObjSwChain_c*)c)->getSwbit2();
-          if (sw2 != 0xFF) ::fopAcM_onSwitch(c, sw2);
+          if (sw2 != 0xFF) {
+            ::fopAcM_onSwitch(c, sw2);
+          }
           ::zm::dev(
               "lab swchain: chain at ({:.0f}, {:.0f}, {:.0f}) switch 2 {:#x} on, its switch {:#x}",
               c->home.pos.x, c->home.pos.y, c->home.pos.z, int(sw2),

@@ -125,8 +125,11 @@ const s16 kBosses[] = {
 }  // namespace
 
 int charm_boss_rank(s16 name) {
-  for (int i = 0; i < int(sizeof(kBosses) / sizeof(kBosses[0])); i++)
-    if (kBosses[i] == name) return i;
+  for (int i = 0; i < int(sizeof(kBosses) / sizeof(kBosses[0])); i++) {
+    if (kBosses[i] == name) {
+      return i;
+    }
+  }
   return -1;
 }
 
@@ -149,15 +152,18 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         // it)
         for (fpc_ProcID id : b->mTentacleIDs) {
           const fopAc_ac_c* t = fopAcM_SearchByID(id);
-          if (t == nullptr || t->health <= 0) dead++;
+          if (t == nullptr || t->health <= 0) {
+            dead++;
+          }
         }
         units = f32(dead);
       } else {
         // a stun round in progress (ACTION_DAMAGE, mMode < 20): its 50 health
         // going
         f32 round = 0.0f;
-        if (b->mAction == 3 && b->mMode < 20)
+        if (b->mAction == 3 && b->mMode < 20) {
           round = f32(50 - std::max<int>(0, a->health)) / 50.0f;
+        }
         // d_a_b_bq.cpp:473,646-654: a 4-hit combo with health > 0 increments
         // mDamageBackCount to 3 without entering ACTION_END; cap completed
         // rounds at 1 while alive so the extra round does not clamp to 0.00
@@ -279,15 +285,16 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       static const int kRoom[7] = {50, 53, 54, 55, 56, 57, 60};
       const int ph = std::min<int>(b->mFightPhase, 6);
       f32 pf;  // this room's part left
-      if (ph == 6)
+      if (ph == 6) {
         pf = std::min(f32(std::max<int>(0, a->health)),
                       f32(3 - b->mFightCycle) * 200.0f) /
              600.0f;
-      else
+      } else {
         pf = b->mAction == 23
                  ? 0.0f
                  : std::min(f32(std::max<int>(0, a->health)) / 280.0f,
                             f32(2 - b->mFightCycle) / 2.0f);
+      }
       o->fill = ph == 0 ? 1.0f : clamp01((f32(6 - ph) + clamp01(pf)) / 6.0f);
       o->begun = ph != 0 && b->mAction != 4 && b->mAction != 18 &&
                  b->mAction != 22 && b->mAction != 23;
@@ -306,14 +313,17 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       } else {
         int downs = b->field_0x1e0c;
         // (a down this frame: health already 100)
-        if (b->mActionMode == 21 && b->mMoveMode == 0 && downs < 3) downs++;
+        if (b->mActionMode == 21 && b->mMoveMode == 0 && downs < 3) {
+          downs++;
+        }
         f32 sw;
-        if (b->mActionMode == 22)
+        if (b->mActionMode == 22) {
           sw = 0.0f;
-        else if (downs >= 3)
+        } else if (downs >= 3) {
           sw = b->mActionMode == 21 ? 0.0f : hp_of(a, 300.0f);
-        else
+        } else {
           sw = (f32(2 - downs) + hp_of(a, 100.0f)) / 3.0f;
+        }
         fill = 0.5f * sw;
       }
       o->fill = clamp01(fill);
@@ -340,7 +350,9 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
       // (its actor is its first member)
       e_mk_class* b = reinterpret_cast<e_mk_class*>(a);
       // ACT_R04_DEMO: the scripted copy in room 4, no fight
-      if (b->action == 35) return false;
+      if (b->action == 35) {
+        return false;
+      }
       o->fill = hp_of(a, a->field_0x560 > 0 ? f32(a->field_0x560) : 200.0f);
       o->begun = b->action < 20 && b->demoMode != 1;
       o->beaten = b->action == 30;
@@ -429,7 +441,9 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     }
     case fpcNm_E_PZ_e: {
       daE_PZ_c* b = static_cast<daE_PZ_c*>(a);
-      if (b->arg0 > 1) return false;  // portals, warp points, shots
+      if (b->arg0 > 1) {
+        return false;  // portals, warp points, shots
+      }
       o->fill = hp_of(a, a->field_0x560 > 0 ? f32(a->field_0x560) : 540.0f);
       o->begun = b->mActionMode != 1;
       o->beaten = b->mActionMode == 5;

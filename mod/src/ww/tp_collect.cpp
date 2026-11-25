@@ -96,21 +96,35 @@ Look g_look;
 // dev: the live tuning file's LSBTN line (re-read when a menu opens)
 void read_look() {
   const char* path = std::getenv("ZM_DEV_LANTERN_FILE");
-  if (!path) return;
+  if (!path) {
+    return;
+  }
   FILE* f = std::fopen(path, "r");
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   char line[256];
   while (std::fgets(line, sizeof(line), f)) {
-    if (std::strncmp(line, "LSBTN=", 6) != 0) continue;
+    if (std::strncmp(line, "LSBTN=", 6) != 0) {
+      continue;
+    }
     f32 spread = g_look.spread;
     int dim = g_look.dim, picked = g_look.picked;
     char label[64] = {};
     const int n = std::sscanf(line + 6, "%f,%d,%d,%63[^\r\n]", &spread, &dim,
                               &picked, label);
-    if (n >= 1) g_look.spread = spread;
-    if (n >= 2) g_look.dim = dim;
-    if (n >= 3) g_look.picked = picked;
-    if (n >= 4) g_look.label = label;
+    if (n >= 1) {
+      g_look.spread = spread;
+    }
+    if (n >= 2) {
+      g_look.dim = dim;
+    }
+    if (n >= 3) {
+      g_look.picked = picked;
+    }
+    if (n >= 4) {
+      g_look.label = label;
+    }
     ::zm::dev("collect: LSBTN spread {} dim {} picked {} label '{}'",
               g_look.spread, g_look.dim, g_look.picked, g_look.label);
   }
@@ -118,7 +132,9 @@ void read_look() {
 }
 
 void copy_text(TEXT_SPAN dst, const char* src) {
-  if (dst.buffer == nullptr || dst.size == 0) return;
+  if (dst.buffer == nullptr || dst.size == 0) {
+    return;
+  }
   std::strncpy(dst.buffer, src, dst.size - 1);
   dst.buffer[dst.size - 1] = 0;
 }
@@ -128,8 +144,9 @@ void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
   keep->push_back({p, p->getAlpha()});
   p->setAlpha(u8(p->getAlpha() * k));
   for (JSUTreeIterator<J2DPane> it(p->getFirstChild()); it != p->getEndChild();
-       ++it)
+       ++it) {
     set_alpha_tree(it.getObject(), keep, k);
+  }
 }
 
 class ZmButton;
@@ -153,7 +170,9 @@ class ZmButton : public J2DPane {
   // and look
   void drawSelf(f32, f32, Mtx*) override {
     restore();  // (a draw that never reached the restorer)
-    if (mSrc == nullptr || mRestore == nullptr) return;
+    if (mSrc == nullptr || mRestore == nullptr) {
+      return;
+    }
     if (!mBoxSet) {
       // its box (TP's cursor frame, the clip) where its drawing is: Save's
       // global box moved as far as this pane's translation is from Save's (J2D
@@ -172,14 +191,19 @@ class ZmButton : public J2DPane {
       ::zm::dev("collect: Switch Link box moved ({:+.0f}, {:+.0f})", dx, dy);
     }
     for (JSUTreeIterator<J2DPane> it(mSrc->getFirstChild());
-         it != mSrc->getEndChild(); ++it)
+         it != mSrc->getEndChild(); ++it) {
       mMoved.push_back(it.getObject());
-    for (J2DPane* c : mMoved) insertChild(mRestore, c);
+    }
+    for (J2DPane* c : mMoved) {
+      insertChild(mRestore, c);
+    }
     for (u64 t :
          {MULTI_CHAR('f_sav_0'), MULTI_CHAR('f_sav_1'), MULTI_CHAR('f_sav_2'),
           MULTI_CHAR('sav_0'), MULTI_CHAR('sav_1'), MULTI_CHAR('sav_2')}) {
       J2DTextBox* tb = static_cast<J2DTextBox*>(search(t));
-      if (tb == nullptr) continue;
+      if (tb == nullptr) {
+        continue;
+      }
       TEXT_SPAN s = tb->getStringPtr();
       mTexts.push_back({tb, std::string(s.buffer ? s.buffer : ""),
                         tb->getCharColor(), tb->getGradColor()});
@@ -192,8 +216,9 @@ class ZmButton : public J2DPane {
       }
     }
     if (!link_switch_allowed()) {  // greyed: dimmed
-      for (J2DPane* c : mMoved)
+      for (J2DPane* c : mMoved) {
         set_alpha_tree(c, &mAlphas, f32(g_look.dim) / 255.0f);
+      }
     }
     // narrow windows (taller than 4:3): TP's layout narrows there and its text
     // keeps its width; its own short labels still fit their plates, the longer
@@ -202,7 +227,9 @@ class ZmButton : public J2DPane {
     const f32 squeeze = mDoGph_gInf_c::getAspect() / (4.0f / 3.0f);
     if (squeeze < 0.75f) {
       for (J2DPane* c : mMoved) {
-        if (c->mInfoTag != MULTI_CHAR('sa_tex_n')) continue;
+        if (c->mInfoTag != MULTI_CHAR('sa_tex_n')) {
+          continue;
+        }
         mTextScale = {c, c->getScaleX()};
         c->scale(c->getScaleX() * squeeze / 0.75f, c->getScaleY());
       }
@@ -212,8 +239,12 @@ class ZmButton : public J2DPane {
   void drawSelf(f32, f32) override {}
   // Save's children back home (ZmRestore, the last child, after they drew)
   void restore() {
-    if (!mGrafted) return;
-    for (auto& a : mAlphas) a.first->setAlpha(a.second);
+    if (!mGrafted) {
+      return;
+    }
+    for (auto& a : mAlphas) {
+      a.first->setAlpha(a.second);
+    }
     if (mTextScale.first != nullptr) {
       mTextScale.first->scale(mTextScale.second, mTextScale.first->getScaleY());
       mTextScale = {nullptr, 1.0f};
@@ -223,7 +254,9 @@ class ZmButton : public J2DPane {
       t.tb->setCharColor(t.c0);
       t.tb->setGradColor(t.c1);
     }
-    for (J2DPane* c : mMoved) mSrc->appendChild(c);
+    for (J2DPane* c : mMoved) {
+      mSrc->appendChild(c);
+    }
     mAlphas.clear();
     mTexts.clear();
     mMoved.clear();
@@ -246,7 +279,9 @@ class ZmButton : public J2DPane {
 };
 
 void ZmRestore::drawSelf(f32, f32, Mtx*) {
-  if (ZmButton* b = static_cast<ZmButton*>(getParentPane())) b->restore();
+  if (ZmButton* b = static_cast<ZmButton*>(getParentPane())) {
+    b->restore();
+  }
 }
 
 bool on_button(dMenu_Collect2D_c* c) {
@@ -312,7 +347,9 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
 // TP's cursor panes scale with the selection; the button too (TP's grid lookup
 // getItemTag doesn't know it)
 void scale_button(dMenu_Collect2D_c* c) {
-  if (g_button == nullptr) return;
+  if (g_button == nullptr) {
+    return;
+  }
   const f32 k = on_button(c)
                     ? g_drawHIO.mCollectScreen.mSelectSaveOptionScale
                     : g_drawHIO.mCollectScreen.mUnselectSaveOptionScale;
@@ -336,22 +373,28 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   const s16 xWaitNow = c->mpStick->field_0x0e;
   const bool fired =
       xWaitNow > 0 && xWait <= 1 && (xWaitNow != xWait || xWait == 0);
-  if (c->mCursorX != ox || c->mCursorY != oy)
+  if (c->mCursorX != ox || c->mCursorY != oy) {
     ::zm::dev("collect: cursor ({}, {}) -> ({}, {})", ox, oy, c->mCursorX,
               c->mCursorY);
-  if (g_button == nullptr || oy != kY || c->mCursorY != kY) return;
+  }
+  if (g_button == nullptr || oy != kY || c->mCursorY != kY) {
+    return;
+  }
   const bool right =
       fired && (c->mpStick->mDirectionTrig & STControl::TRIG_RIGHT) != 0;
   u8 nx = c->mCursorX;
-  if (ox == 0 && nx == 1)
+  if (ox == 0 && nx == 1) {
     nx = kX;  // Save -> right
-  else if (ox == 1 && nx == 0)
+  } else if (ox == 1 && nx == 0) {
     nx = kX;  // Options -> left
-  else if (ox == kX && nx == 1)
+  } else if (ox == kX && nx == 1) {
     nx = 0;  // (TP's left from x 2 lands on 1)
-  else if (ox == kX && nx == kX && right)
+  } else if (ox == kX && nx == kX && right) {
     nx = 1;  // (TP's right from x 2 finds nothing)
-  if (nx == c->mCursorX) return;
+  }
+  if (nx == c->mCursorX) {
+    return;
+  }
   // (then TP's cursorMove played its cursor sound already)
   const bool tpMoved = c->mCursorX != ox;
   ::zm::dev("collect: cursor row 5 -> {} (Switch Link order){}", nx,
@@ -359,9 +402,10 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   c->mCursorX = nx;
   c->field_0x259 = ox;
   c->field_0x25a = oy;
-  if (!tpMoved)
+  if (!tpMoved) {
     Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
+  }
   c->cursorPosSet();
   c->setItemNameString(c->mCursorX, c->mCursorY);
 }
@@ -371,8 +415,9 @@ void name_text(dMenu_Collect2D_c* c, const char* s) {
        {MULTI_CHAR('item_n00'), MULTI_CHAR('item_n01'), MULTI_CHAR('item_n02'),
         MULTI_CHAR('item_n03'), MULTI_CHAR('item_n04'), MULTI_CHAR('item_n05'),
         MULTI_CHAR('item_n06'), MULTI_CHAR('item_n07')}) {
-    if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t)))
+    if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t))) {
       copy_text(tb->getStringPtr(), s);
+    }
   }
 }
 
@@ -409,12 +454,17 @@ void on_wait_proc(ModContext*, void* args, void*, void*) {
   CollectWaitProc::g_orig(c);
   if (g_cursorAgain && g_button != nullptr && g_button->mBoxSet) {
     g_cursorAgain = false;
-    if (on_button(c)) c->cursorPosSet();
+    if (on_button(c)) {
+      c->cursorPosSet();
+    }
   }
-  if (a && on_button(c) && c->mProcess == 0) press(c);
+  if (a && on_button(c) && c->mProcess == 0) {
+    press(c);
+  }
   // ("Confirm", as Save / Options)
-  if (g_button != nullptr && on_button(c))
+  if (g_button != nullptr && on_button(c)) {
     c->setAButtonString(link_switch_allowed() ? 0x40C : 0);
+  }
 }
 
 // The description under the name (TP's f_text / i_text boxes; TP clears them
@@ -439,11 +489,15 @@ void on_draw(ModContext*, void* args, void*, void*) {
     std::string text = desc;
     if (mDoGph_gInf_c::getAspect() / (4.0f / 3.0f) < 0.75f) {
       for (char& ch : text) {
-        if (ch == '\n') ch = ' ';
+        if (ch == '\n') {
+          ch = ' ';
+        }
       }
       size_t lineStart = 0, lastSpace = std::string::npos;
       for (size_t i = 0; i < text.size(); i++) {
-        if (text[i] == ' ') lastSpace = i;
+        if (text[i] == ' ') {
+          lastSpace = i;
+        }
         if (i - lineStart >= 22 && lastSpace != std::string::npos &&
             lastSpace > lineStart) {
           text[lastSpace] = '\n';
@@ -454,18 +508,23 @@ void on_draw(ModContext*, void* args, void*, void*) {
     }
     for (u64 t : {MULTI_CHAR('f_text0'), MULTI_CHAR('f_text1'),
                   MULTI_CHAR('i_text0'), MULTI_CHAR('i_text1')}) {
-      if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t)))
+      if (J2DTextBox* tb = static_cast<J2DTextBox*>(c->mpScreen->search(t))) {
         copy_text(tb->getStringPtr(), text.c_str());
+      }
     }
   }
   CollectDraw::g_orig(c);
   // (TP's screen drew: Save's children back, in case the restorer didn't draw)
-  if (g_button != nullptr) g_button->restore();
+  if (g_button != nullptr) {
+    g_button->restore();
+  }
 }
 // The screen (and the button in its pane tree) goes with the menu
 void on_delete(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
-  if (g_button != nullptr) g_button->restore();
+  if (g_button != nullptr) {
+    g_button->restore();
+  }
   g_button = nullptr;
   CollectDelete::g_orig(c);
 }
@@ -485,7 +544,9 @@ void on_status_execute(ModContext*, void* args, void*, void*) {
 
 void on_status_draw(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
-  if (!link_preview_draw(a)) AlinkStatusDraw::g_orig(a);
+  if (!link_preview_draw(a)) {
+    AlinkStatusDraw::g_orig(a);
+  }
 }
 
 void on_status_reset(ModContext*, void* args, void*, void*) {
@@ -499,7 +560,9 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
   const u8 burn = (!link_tp_mode() && ww_link_shown() && !a->checkWolf())
                       ? a->field_0x2fcb
                       : 0;
-  if (burn != 0) a->field_0x2fcb = 0;
+  if (burn != 0) {
+    a->field_0x2fcb = 0;
+  }
   AlinkStatusReset::g_orig(a);
   if (burn != 0) {
     a->field_0x2fcb = burn;
@@ -532,8 +595,9 @@ ModResult install_collect_hooks(ModError* error) {
        mods::hook::replace<AlinkStatusReset>(on_status_reset)},
   };
   for (auto& r : res) {
-    if (r.r != MOD_OK)
+    if (r.r != MOD_OK) {
       ::zm::dev("collect: could not hook dMenu_Collect2D_c::{}", r.name);
+    }
   }
   return MOD_OK;
 }

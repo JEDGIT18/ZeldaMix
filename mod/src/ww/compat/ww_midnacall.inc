@@ -25,7 +25,9 @@
 // talk")
 bool zm_midna_ztalk(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return false;
+  if (a == NULL) {
+    return false;
+  }
   // TP's "flying" modes (MODE_PLAYER_FLY: jump, climb, hang, ladder, rope,
   // swim) as WW's
   const u32 kFly = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_HANG |
@@ -60,15 +62,21 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
       ::dComIfGs_isEventBit(::dSv_event_flag_c::F_0800)) {
     return false;
   }
-  if (!a->checkMidnaRide()) return false;
+  if (!a->checkMidnaRide()) {
+    return false;
+  }
   fopAc_ac_c* zhint = ::dComIfGp_att_getZHint();
-  if (zhint != NULL) a->setMidnaTalkStatus(::BUTTON_STATUS_CHECK);
+  if (zhint != NULL) {
+    a->setMidnaTalkStatus(::BUTTON_STATUS_CHECK);
+  }
   ::dMeter2Info_onUseButton(::METER2_USEBUTTON_Z);
   // midnaTalkTrigger reads TP Link's item trigger (set in his execute from the
   // pad) or the bind
   a->mItemTrigger = u8((a->mItemTrigger & ~::daAlink_c::BTN_Z) |
                        (::mDoCPd_c::getTrigZ(PAD_1) ? ::daAlink_c::BTN_Z : 0));
-  if (!a->midnaTalkTrigger()) return false;
+  if (!a->midnaTalkTrigger()) {
+    return false;
+  }
   if (zhint != NULL) {
     if (fopAcM_GetName(zhint) == ::fpcNm_Tag_Mhint_e &&
         ((::daTagMhint_c*)zhint)->checkEventID()) {
@@ -93,6 +101,7 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
 // Every frame he runs (ww_body_execute): TP's setDemoData counts the delay down
 // while events may start
 void zm_midna_tick(::daAlink_c* a) {
-  if (a->mMidnaTalkDelayTimer != 0 && ::dComIfGp_getEvent()->isOrderOK())
+  if (a->mMidnaTalkDelayTimer != 0 && ::dComIfGp_getEvent()->isOrderOK()) {
     a->mMidnaTalkDelayTimer--;
+  }
 }

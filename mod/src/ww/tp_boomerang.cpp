@@ -62,10 +62,11 @@ fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo) {
 bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
   fopAcM_SetParam(b, mode);  // 0 held, 1 thrown: the same in both games
-  if (returning)
+  if (returning) {
     b->onStateFlg0(daBoomerang_c::FLG0_1);
-  else
+  } else {
     b->offStateFlg0(daBoomerang_c::FLG0_1);
+  }
   b->attention_info.position = b->current.pos;
   b->eyePos = b->current.pos;
   // TP Link keeps the thrown boomerang in mThrowBoomerangAcKeep
@@ -74,7 +75,9 @@ bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning) {
   if (daAlink_c* link = daAlink_getAlinkActorClass()) {
     daPy_actorKeep_c* keep = link->getThrowBoomerangAcKeep();
     if (mode == 1) {
-      if (keep->getActor() != shell) keep->setData(shell);
+      if (keep->getActor() != shell) {
+        keep->setData(shell);
+      }
     } else if (keep->getActor() == shell) {
       keep->clearData();
     }
@@ -171,7 +174,9 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
 // drew invisible).
 void tp_boomerang_gale_draw(fopAc_ac_c* shell) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
-  if (fopAcM_GetParam(b) == 0) return;
+  if (fopAcM_GetParam(b) == 0) {
+    return;
+  }
   g_env_light.settingTevStruct(0, &b->current.pos, &b->tevStr);
 }
 
@@ -179,7 +184,9 @@ void tp_boomerang_gale_draw(fopAc_ac_c* shell) {
 void tp_boomerang_delete(fopAc_ac_c* shell) {
   if (daAlink_c* link = daAlink_getAlinkActorClass()) {
     daPy_actorKeep_c* keep = link->getThrowBoomerangAcKeep();
-    if (keep->getActor() == shell) keep->clearData();
+    if (keep->getActor() == shell) {
+      keep->clearData();
+    }
   }
   fopAcM_delete(shell);
 }
@@ -192,7 +199,9 @@ void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
     result = BoomerangExecute::g_orig(b);
     ww::zm_horse_boom_execute(b);  // (on Epona: his WW boomerang's flight)
   }
-  if (retval) *static_cast<int*>(retval) = result;
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 
 // TP Link's own boomerang thrown from Epona (TP's code flies it; he is drawn on
@@ -209,8 +218,9 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
     // TP Link's aim bit) is not his - no gale look anywhere (user), WW's red
     // dot instead (ww_horse.inc)
     if (fopAcM_GetParam(b) == 0 && ww::zm_horse_boom_ours(b)) {
-      if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968))
+      if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) {
         e->stopDrawParticle();
+      }
     }
     return;
   }
@@ -237,8 +247,9 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
   // (TP's wind: its rules stay)
   b->m_windAtCyl.SetC(cXyz(b->current.pos.x, center.y, b->current.pos.z));
   b->m_windAtCyl.SetH(std::max(b->current.pos.y - center.y, 0.01f));
-  if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968))
+  if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) {
     e->stopDrawParticle();
+  }
 }
 
 void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
@@ -256,19 +267,27 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
                               ? b->mp_setboomEfModel->getModelData()
                               : nullptr;
     for (J3DModelData* d : {gale, ready}) {
-      if (d != nullptr)
-        for (u16 i = 0; i < d->getMaterialNum(); i++)
+      if (d != nullptr) {
+        for (u16 i = 0; i < d->getMaterialNum(); i++) {
           d->getMaterialNodePointer(i)->getShape()->hide();
+        }
+      }
     }
     result = BoomerangDraw::g_orig(b);
     for (J3DModelData* d : {gale, ready}) {
-      if (d != nullptr)
-        for (u16 i = 0; i < d->getMaterialNum(); i++)
+      if (d != nullptr) {
+        for (u16 i = 0; i < d->getMaterialNum(); i++) {
           d->getMaterialNodePointer(i)->getShape()->show();
+        }
+      }
     }
-    if (hidden) hidden->setBaseScale(keep);
+    if (hidden) {
+      hidden->setBaseScale(keep);
+    }
   }
-  if (retval) *static_cast<int*>(retval) = result;
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 
 // A TP enemy hit by one of his items: TP works out the hit as for its own item
@@ -297,16 +316,24 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     // the boomerang's hit spark
     ww_boomerang_hit_mark(enemy, windShell->current.pos);
   }
-  if (retval) *static_cast<fopAc_ac_c**>(retval) = attacker;
-  if (!enemy || !attacker || info->mAttackPower == 0) return;
+  if (retval) {
+    *static_cast<fopAc_ac_c**>(retval) = attacker;
+  }
+  if (!enemy || !attacker || info->mAttackPower == 0) {
+    return;
+  }
   const f32 scale = ww::zm_shell_damage_scale(attacker);
-  if (scale < 0.0f) return;
+  if (scale < 0.0f) {
+    return;
+  }
   const int full = info->mAttackPower;
   const int dealt = std::max(1, int(f32(full) * scale + 0.5f));
   info->mAttackPower = u16(dealt);
   enemy->health = s16(before - dealt);
   // TP's full hit would have killed it
-  if (enemy->health > 0 && info->mHitStatus == 2) info->mHitStatus = 0;
+  if (enemy->health > 0 && info->mHitStatus == 2) {
+    info->mHitStatus = 0;
+  }
   if (enemy->health <= 0) {
     enemy->health = 0;
     info->mHitStatus = 2;

@@ -82,18 +82,20 @@ std::string msg_text(const u8* p, const u8* end) {
     if (c == 0x1A && p + 1 < end) {
       const int len = p[1];
       s += "{";
-      for (int i = 2; i < len && p + i < end; i++)
+      for (int i = 2; i < len && p + i < end; i++) {
         s += fmt::format("{:02x}", p[i]);
+      }
       s += "}";
       p += len > 1 ? len : 2;
       continue;
     }
-    if (c == '\n')
+    if (c == '\n') {
       s += "\\n";
-    else if (c >= 0x20 && c < 0x7F)
+    } else if (c >= 0x20 && c < 0x7F) {
       s += char(c);
-    else
+    } else {
       s += fmt::format("\\x{:02x}", c);
+    }
     p++;
   }
   return s;
@@ -102,7 +104,9 @@ std::string msg_text(const u8* p, const u8* end) {
 void dump_group(dMsgObject_c* mo) {
   static void* s_done = nullptr;
   void* dt = mo->getMsgDtPtrLocal();
-  if (dt == nullptr || dt == s_done) return;
+  if (dt == nullptr || dt == s_done) {
+    return;
+  }
   s_done = dt;
   JMSMesgInfo_c* info = (JMSMesgInfo_c*)((char*)dt + 0x20);
   const u32 n = *((BE(u16)*)((char*)dt + 0x28));
@@ -122,7 +126,9 @@ void dump_group(dMsgObject_c* mo) {
   for (u32 si = 0; si < nSec; si++) {
     const u8* sec = (const u8*)dt + off;
     const u32 size = *((BE(u32)*)(sec + 4));
-    if (size == 0) break;
+    if (size == 0) {
+      break;
+    }
     if (std::memcmp(sec, "FLW1", 4) == 0) {
       const u16 nNodes = *((BE(u16)*)(sec + 8));
       const u16 nEdges = *((BE(u16)*)(sec + 10));
@@ -139,8 +145,9 @@ void dump_group(dMsgObject_c* mo) {
                   i, a, id, b, nd[1], c);
         } else if (nd[0] == 2) {
           std::string res;
-          for (int k = 0; k < nd[1]; k++)
+          for (int k = 0; k < nd[1]; k++) {
             res += fmt::format(" {}", u16(edges[c + k]));
+          }
           zm::dev("flowdump: node {} branch query {} param {} results{}", i, a,
                   b, res);
         } else if (nd[0] == 3) {
@@ -172,12 +179,15 @@ void gift_on_message(u32 id);  // below
 void on_msg_set_index(ModContext*, void* args, void*, void*) {
   dMsgObject_c* mo = mods::arg<dMsgObject_c*>(args, 0);
   static const bool s_dump = env_on("ZM_DEV_MSGDUMP");
-  if (s_dump) dump_group(mo);
-  if (s_dump || env_on("ZM_DEV_SHADETRACE"))
+  if (s_dump) {
+    dump_group(mo);
+  }
+  if (s_dump || env_on("ZM_DEV_SHADETRACE")) {
     zm::dev("msg shown: id {} (asked {}) group {} (sword {:#x} shield {:#x})",
             mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
             int(dMsgObject_getGroupID()), int(dComIfGs_getSelectEquipSword()),
             int(dComIfGs_getSelectEquipShield()));
+  }
   gift_on_message(mo->getMessageIDLocal());
 }
 
@@ -210,10 +220,16 @@ const u8 kItemCut[] = {
 
 // What hit the Shade (his cylinder's TG hit), as one of the items, or none
 int hit_item(dCcD_GObjInf& tg) {
-  if (!tg.ChkTgHit()) return kItemNone;
+  if (!tg.ChkTgHit()) {
+    return kItemNone;
+  }
   dCcD_GObjInf* at = tg.GetTgHitGObj();
-  if (at == nullptr) return kItemNone;
-  if (leaf_gust_obj(at)) return kItemGust;
+  if (at == nullptr) {
+    return kItemNone;
+  }
+  if (leaf_gust_obj(at)) {
+    return kItemGust;
+  }
   if (at->ChkAtType(AT_TYPE_ARROW)) {
     switch (at->GetAtMtrl()) {
       case dCcD_MTRL_FIRE: return kItemFire;
@@ -227,8 +243,9 @@ int hit_item(dCcD_GObjInf& tg) {
   if (at->ChkAtType(AT_TYPE_IRON_BALL | AT_TYPE_2000000)) {
     fopAc_ac_c* ac = tg.GetTgHitAc();
     daAlink_c* link = daAlink_getAlinkActorClass();
-    if (ac != nullptr && ac == link && link->mEquipItem != dItemNo_IRONBALL_e)
+    if (ac != nullptr && ac == link && link->mEquipItem != dItemNo_IRONBALL_e) {
       return kItemHammer;
+    }
   }
   return kItemNone;
 }
@@ -255,14 +272,17 @@ bool skill_cut(u8 c) {
 template <class Hook>
 int run_test(const char* what, daNpc_Kn_c* kn, void* p) {
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (!ww_lessons() || link == nullptr) return Hook::g_orig(kn, p);
+  if (!ww_lessons() || link == nullptr) {
+    return Hook::g_orig(kn, p);
+  }
   const u8 own = link->mCutType;
   const int item = hit_item(kn->mCylCc);
   u8 cut = own;
-  if (item != kItemNone)
+  if (item != kItemNone) {
     cut = kItemCut[item];
-  else if (skill_cut(own))
+  } else if (skill_cut(own)) {
     cut = daPy_py_c::CUT_TYPE_NONE;
+  }
   const u16 evt0 = kn->mEvtNo;
   const s8 mode0 = kn->mActionMode;
   link->mCutType = cut;
@@ -344,10 +364,11 @@ bool is_arrow(int item) {
 }
 
 void grant(int item) {
-  if (item < 0)
+  if (item < 0) {
     hurricane_grant();
-  else
+  } else {
     ww_item_grant(item);
+  }
 }
 bool owned(int item) {
   return item < 0 ? hurricane_learned() : ww_item_owned(item);
@@ -356,15 +377,18 @@ bool owned(int item) {
 // Which button (0 X, 1 Y) holds a ring item: an arrow = the bow with that arrow
 // combined; -1 none
 int item_button(int item) {
-  if (item < 0) return -1;
+  if (item < 0) {
+    return -1;
+  }
   const u8 slot = u8(kRingSlot0 + item);
   for (int i = 0; i < 2; i++) {
     const u8 sel = dComIfGs_getSelectItemIndex(i),
              mix = dComIfGs_getMixItemIndex(i);
     if (is_arrow(item)
             ? ((sel == slot && mix == SLOT_4) || (sel == SLOT_4 && mix == slot))
-            : sel == slot)
+            : sel == slot) {
       return i;
+    }
   }
   return -1;
 }
@@ -377,12 +401,18 @@ bool bow_button(int b) {
 // button another needed item is on) is Y; an arrow combined with the bow, on
 // the bow's button if that one is free. Returns the button or -1.
 int put_on_button(int item, int keep = -1) {
-  if (item < 0 || !ww_item_owned(item)) return -1;
+  if (item < 0 || !ww_item_owned(item)) {
+    return -1;
+  }
   const int have = item_button(item);
-  if (have >= 0 && have != keep) return have;
+  if (have >= 0 && have != keep) {
+    return have;
+  }
   int b = keep == 1 ? 0 : 1;
   if (is_arrow(item)) {
-    if (!bow_owned()) return -1;
+    if (!bow_owned()) {
+      return -1;
+    }
     for (int i = 0; i < 2; i++) {
       if (i != keep && bow_button(i)) {
         b = i;
@@ -484,8 +514,9 @@ void place_step_items(int mode) {
   int items[2];
   step_items(mode, items);
   const int b0 = put_on_button(items[0], put_on_button(items[1]));
-  if (items[1] >= 0 && b0 >= 0 && item_button(items[1]) == b0)
+  if (items[1] >= 0 && b0 >= 0 && item_button(items[1]) == b0) {
     put_on_button(items[1], b0);
+  }
 }
 void test_start(daNpc_Kn_c* kn) {
   refill(arrow_lesson(kn->mType));
@@ -523,9 +554,10 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
         d.y = 0.0f;
         const f32 dist = d.absXZ();
         if (dist < 150.0f) {
-          if (dist < 1.0f)
+          if (dist < 1.0f) {
             d.set(cM_ssin(kn->current.angle.y), 0.0f,
                   cM_scos(kn->current.angle.y));
+          }
           d.normalize();
           cXyz to = kn->current.pos + d * 150.0f;
           to.y = pl->current.pos.y;
@@ -535,7 +567,9 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
               name, dist);
         }
       }
-      if (!lessonEv) s_evId = -2;
+      if (!lessonEv) {
+        s_evId = -2;
+      }
     }
     // His events stop the arena's actors; a WW magic arrow that struck him as
     // one began froze in the air with its glow for the whole event (lesson 7's
@@ -547,9 +581,10 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     const bool evNow = dComIfGp_event_runCheck();
     if (ww_lessons() && evNow && !s_evPrev && pl != nullptr) {
       const int n = ww::zm_drop_arrows_now();
-      if (n > 0)
+      if (n > 0) {
         zm::dev("shade: his event began: {} WW arrow / arrow effect(s) removed",
                 n);
+      }
     }
     s_evPrev = evNow;
     // (lab trace: in his events, every second: his facing vs the player's
@@ -582,8 +617,9 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     static bool s_event = false;
     const bool ev = dComIfGp_event_runCheck();
     if ((kn->mActionMode != s_mode || (s_event && !ev)) && !ev &&
-        test_mode(kn->mActionMode))
+        test_mode(kn->mActionMode)) {
       test_start(kn);
+    }
     // The helm splitter's window (teach04_headBreakWait: followup_wait_time 90
     // frames after his shield-bash stagger) is the Fire Arrow's: WW Link has to
     // put the Deku Leaf away and take out the bow first (measured the lab bot's
@@ -591,14 +627,16 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     // TP's 90). WW mode only: +kFireWindow. (the mode changes in one frame,
     // TP's wait proc starts its timer in the next: added then)
     static int s_fire = 0;
-    if (kn->mActionMode != 10 || ev)
+    if (kn->mActionMode != 10 || ev) {
       s_fire = 0;
-    else if (++s_fire == 2) {
+    } else if (++s_fire == 2) {
       kn->field_0xdec += kFireWindow;
       zm::dev("shade: Fire Arrow window {} frames left (TP's 90 + {})",
               kn->field_0xdec, kFireWindow);
     }
-    if (!ev) s_mode = kn->mActionMode;
+    if (!ev) {
+      s_mode = kn->mActionMode;
+    }
     s_event = ev;
   }
   static int s_last[8][4];
@@ -634,9 +672,13 @@ bool on_msg_item_is_ougi_impl(dMsgScrnItem_c* m) {
   const u32 id = dMsgObject_getMessageID();
   if (ww_lessons()) {
     for (const auto& b : kBoxes) {
-      if (b.msg != id) continue;
+      if (b.msg != id) {
+        continue;
+      }
       const int no = kTpRingItem0 + b.item;
-      if (m->mItemIndex == no) return false;
+      if (m->mItemIndex == no) {
+        return false;
+      }
       m->mItemIndex = no;
       zm::dev("shade: box 9 ({}) shows the WW item's icon ({:#x})", id, no);
       return true;
@@ -646,7 +688,9 @@ bool on_msg_item_is_ougi_impl(dMsgScrnItem_c* m) {
 }
 void on_msg_item_is_ougi(ModContext*, void* args, void* retval, void*) {
   const bool r = on_msg_item_is_ougi_impl(mods::arg<dMsgScrnItem_c*>(args, 0));
-  if (retval) *static_cast<bool*>(retval) = r;
+  if (retval) {
+    *static_cast<bool*>(retval) = r;
+  }
 }
 
 // Lab ZM_DEV_KNMODE=mode: the lesson Shade (not a divide) starts in that TP
@@ -668,7 +712,9 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
     // (lesson 2 reviews the Ending Blow: WW Link's needs lesson 1's flag,
     // F_0339 - one bit)
     const int g = std::atoi(std::getenv("ZM_DEV_SHADEGEAR"));
-    if (g & 2) dComIfGs_onEventBit(dSv_event_flag_c::F_0339);
+    if (g & 2) {
+      dComIfGs_onEventBit(dSv_event_flag_c::F_0339);
+    }
     if (g & 4) {  // (and TP's bow, for the arrow lessons)
       dComIfGs_setItem(SLOT_4, dItemNo_BOW_e);
       dComIfGs_onItemFirstBit(dItemNo_BOW_e);
@@ -678,15 +724,18 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
     zm::dev("lab: TP sword and shield worn before the Shade's encounter");
   }
   static const char* s_mode = std::getenv("ZM_DEV_KNMODE");
-  if (s_mode == nullptr) return HOOK_CONTINUE;
+  if (s_mode == nullptr) {
+    return HOOK_CONTINUE;
+  }
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
   static void* s_done = nullptr;
   if (s_done != kn && kn->mActionMode == 4 &&
       (kn->mDivideNo == 0 || kn->mDivideNo > 2)) {
     s_done = kn;
     fopAc_ac_c* wolf = (fopAc_ac_c*)fpcM_SearchByID(kn->parentActorID);
-    if (wolf != nullptr && fopAcM_GetName(wolf) == fpcNm_NPC_GWOLF_e)
+    if (wolf != nullptr && fopAcM_GetName(wolf) == fpcNm_NPC_GWOLF_e) {
       fopAcM_delete(wolf);
+    }
     kn->parentActorID = fpcM_ERROR_PROCESS_ID_e;
     kn->field_0xe2c = 0;
     kn->mActionMode = s8(std::atoi(s_mode));
@@ -700,12 +749,16 @@ void on_bullet_col_chk_replace(ModContext*, void* args, void* retval, void*) {
   daObjKnBullet_c* b = mods::arg<daObjKnBullet_c*>(args, 0);
   on_bullet_col_chk(b);
   const BOOL r = KnBulletColChk::g_orig(b);
-  if (retval) *static_cast<BOOL*>(retval) = r;
+  if (retval) {
+    *static_cast<BOOL*>(retval) = r;
+  }
 }
 
 void on_meter_execute_post(ModContext*, void*, void*, void*) {
   static int s_n = 0;
-  if (++s_n % 30 != 0 || link_tp_mode()) return;
+  if (++s_n % 30 != 0 || link_tp_mode()) {
+    return;
+  }
   catch_up();
 }
 
@@ -733,20 +786,30 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
       s_sent = nullptr;
     }
   }
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 void gift_on_message(u32 id) {
-  if (!ww_lessons()) return;
+  if (!ww_lessons()) {
+    return;
+  }
   static u32 s_last = 0;
   // (one gift per showing: TP sets the same message again for its selection
   // text)
-  if (id == s_last) return;
+  if (id == s_last) {
+    return;
+  }
   s_last = id;
-  if (g_giftShow >= 0) zm::dev("shade: gift shown until line {}", id);
+  if (g_giftShow >= 0) {
+    zm::dev("shade: gift shown until line {}", id);
+  }
   g_giftShow = -1;
   for (const Gift& g : kGifts) {
-    if (g.msg == id) give(g);
+    if (g.msg == id) {
+      give(g);
+    }
     // (at "The X! ..." his event camera holds a close-up of the Shade - an item
     // held up there filled the screen; the title card's shot shows Link: the
     // holdup and fanfare go there)
@@ -770,7 +833,9 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
     const char* v = std::getenv("ZM_DEV_SHADEBOT");
     return v ? std::atoi(v) : 0;
   }();
-  if (s_bot == 0 || !ww_lessons() || g_lessonKn == nullptr) return;
+  if (s_bot == 0 || !ww_lessons() || g_lessonKn == nullptr) {
+    return;
+  }
   static int s_mode = -1, s_c = 0, s_n = 0;
   static u32 s_prev = 0;
   u32 hold = PAD_TRIGGER_L;
@@ -784,7 +849,9 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
     return b == 0 ? PAD_BUTTON_X : PAD_BUTTON_Y;
   };
   const auto press = [&](u32 b, int at, int c) {
-    if (c >= at && c < at + 3) hold |= b;
+    if (c >= at && c < at + 3) {
+      hold |= b;
+    }
   };
   s_n++;
   if (dComIfGp_event_runCheck()) {
@@ -792,7 +859,9 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
     s_c = 0;
   } else if (s_bot == 2 && m == 19) {
     // (a plain spin attack: released before the Hurricane's 47 frames)
-    if (s_c % 60 < 25) hold |= PAD_BUTTON_B;
+    if (s_c % 60 < 25) {
+      hold |= PAD_BUTTON_B;
+    }
   } else if (s_bot == 2 && m != 2) {
     const int c = s_c % 30;
     press(PAD_BUTTON_B, 0, c);
@@ -818,7 +887,9 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
       }
       // (any blow finishes: another arrow)
       case 11:
-        if (s_c % 45 < 30) hold |= btn(kRingFireArrow);
+        if (s_c % 45 < 30) {
+          hold |= btn(kRingFireArrow);
+        }
         break;
       case 8: {
         const int c = s_c % 50;
@@ -832,11 +903,15 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
         const int item = m == 10   ? kRingFireArrow
                          : m == 12 ? kRingIceArrow
                                    : kRingLightArrow;
-        if (s_c % 60 < 40) hold |= btn(item);
+        if (s_c % 60 < 40) {
+          hold |= btn(item);
+        }
         break;
       }
       case 19:
-        if (s_c % 100 < 80) hold |= PAD_BUTTON_B;
+        if (s_c % 100 < 80) {
+          hold |= PAD_BUTTON_B;
+        }
         break;
       default: break;
     }
@@ -859,13 +934,20 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
 bool shade_ww_lessons() { return ww_lessons(); }
 int shade_gift_show() {
   // (his event is gone: a reset, a skip)
-  if (!dComIfGp_event_runCheck()) g_giftShow = -1;
+  if (!dComIfGp_event_runCheck()) {
+    g_giftShow = -1;
+  }
   return ww_lessons() ? g_giftShow : -1;
 }
 int shade_lesson_item() {
-  if (!ww_lessons()) return -1;
-  for (const Gift& g : kGifts)
-    if (g.type == g_lessonType) return g.item;
+  if (!ww_lessons()) {
+    return -1;
+  }
+  for (const Gift& g : kGifts) {
+    if (g.type == g_lessonType) {
+      return g.item;
+    }
+  }
   return -1;
 }
 int shade_item_button(int item) { return item_button(item); }
@@ -917,11 +999,14 @@ ModResult install_shade_lesson_hooks(ModError*) {
 #undef ZM_KN_TEST
   };
   for (const H& h : hooks) {
-    if (h.r != MOD_OK) zm::dev("shade: could not hook {}", h.name);
+    if (h.r != MOD_OK) {
+      zm::dev("shade: could not hook {}", h.name);
+    }
   }
   if (env_on("ZM_DEV_SHADEBOT") &&
-      mods::hook::add_post<ShadePadRead>(on_shade_pad_read) != MOD_OK)
+      mods::hook::add_post<ShadePadRead>(on_shade_pad_read) != MOD_OK) {
     zm::dev("shade: could not hook mDoCPd_c::read (lab bot)");
+  }
   return MOD_OK;
 }
 

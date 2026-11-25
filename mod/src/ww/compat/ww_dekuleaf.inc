@@ -10,7 +10,9 @@ void leaf_lab(::daAlink_c* alink) {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_n = 0;
   static std::string s_last;
-  if (!s_file || !g_body || s_n++ % 15 != 0) return;
+  if (!s_file || !g_body || s_n++ % 15 != 0) {
+    return;
+  }
   if (std::getenv("ZM_DEV_GLIDETRACE") &&
       g_body->mCurProc == ww::daPy_lk_c::daPyProc_FAN_GLIDE_e) {
     J3DModel* m = g_body->mpEquipItemModel;
@@ -24,11 +26,17 @@ void leaf_lab(::daAlink_c* alink) {
         m ? m->getAnmMtx(0)[0][0] : 0.f);
   }
   std::FILE* f = std::fopen(s_file, "r");
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   char line[200];
   while (std::fgets(line, sizeof(line), f)) {
-    if (std::strncmp(line, "LEAFDROP=", 9) != 0) continue;
-    if (s_last == line) break;
+    if (std::strncmp(line, "LEAFDROP=", 9) != 0) {
+      continue;
+    }
+    if (s_last == line) {
+      break;
+    }
     s_last = line;
     cXyz p = g_body->current.pos;
     f32 yaw = -1.0f, up = 0.0f;
@@ -44,8 +52,9 @@ void leaf_lab(::daAlink_c* alink) {
     g_body->mAcch.ClrGroundHit();
     g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
     g_body->speed.y = 0.0f;
-    if (yaw >= 0.0f)
+    if (yaw >= 0.0f) {
       g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+    }
     ::zm::dev("lab: leaf drop at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     break;
   }

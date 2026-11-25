@@ -26,12 +26,16 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
     const char* v = std::getenv("ZM_DEV_SWICE");
     return v && *v == '1';
   }();
-  if (!s_light && !s_ice) return;
+  if (!s_light && !s_ice) {
+    return;
+  }
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
   static fpc_ProcID s_iceId = fpcM_ERROR_PROCESS_ID_e;
   static int s_wait = 0;
   if (s_owner != fopAcM_GetID(alink)) {
-    if (++s_wait < 45) return;  // after a ZM_DEV_POS move (frame 30)
+    if (++s_wait < 45) {
+      return;  // after a ZM_DEV_POS move (frame 30)
+    }
     s_wait = 0;
     s_owner = fopAcM_GetID(alink);
     const s16 yaw = alink->shape_angle.y;
@@ -67,15 +71,18 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
           fopAc_ac_c* a = static_cast<fopAc_ac_c*>(ac);
-          if (fopAcM_GetName(a) != fpcNm_Obj_SwLight_e || s_n >= 8)
+          if (fopAcM_GetName(a) != fpcNm_Obj_SwLight_e || s_n >= 8) {
             return nullptr;
+          }
           daObjSwLight_c* sw = static_cast<daObjSwLight_c*>(a);
           const bool on = ::fopAcM_isSwitch(sw, sw->getSwbit());
           const u32 st = u32(sw->field_0xae0) | (u32(sw->field_0xae6) << 8) |
                          (u32(on) << 16) | 0x1000000u;
           if (st != s_state[s_n]) {
             auto hitInfo = [](dCcD_Sph& s) -> u32 {
-              if (!s.ChkTgHit()) return 0;
+              if (!s.ChkTgHit()) {
+                return 0;
+              }
               dCcD_GObjInf* g = s.GetTgHitGObj();
               return g ? (u32(g->GetAtType()) & 0xFFFFFF) |
                              (u32(g->GetAtMtrl()) << 24)
@@ -102,10 +109,11 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
         static_cast<daLv5SwIce_c*>(::fopAcM_SearchByID(s_iceId));
     static int s_hits = -1;
     if (!ice) {
-      if (s_hits != -2)
+      if (s_hits != -2) {
         ::zm::dev(
             "swice: gone (switch 0x7D {})",
             ::dComIfGs_isSwitch(0x7D, fopAcM_GetRoomNo(alink)) ? "ON" : "off");
+      }
       s_hits = -2;
       return;
     }
@@ -122,9 +130,10 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
           ::dComIfG_Bgsp().ChkPolySafe(b->mAcchCir[i])) {
         const int key = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcchCir[i]) << 8 |
                         ::dKy_pol_argument_get(&b->mAcchCir[i]);
-        if (key != s_wallKey)
+        if (key != s_wallKey) {
           ::zm::dev("swice: wall {} att0 {} pol arg {:#x} proc {}", i, key >> 8,
                     key & 0xFF, int(b->mCurProc));
+        }
         s_wallKey = key;
       }
     }

@@ -23,7 +23,9 @@ namespace {
 bool copy_file(const std::string& discPath, const std::string& out,
                size_t& bytes) {
   DVDFileInfo fi;
-  if (!DVDOpen(discPath.c_str(), &fi)) return false;
+  if (!DVDOpen(discPath.c_str(), &fi)) {
+    return false;
+  }
   const u32 len = fi.length;
   std::vector<char> buf(len);
   const u32 chunk = 0x100000;
@@ -36,7 +38,9 @@ bool copy_file(const std::string& discPath, const std::string& out,
   }
   DVDClose(&fi);
   FILE* f = std::fopen(out.c_str(), "wb");
-  if (!f) return false;
+  if (!f) {
+    return false;
+  }
   std::fwrite(buf.data(), 1, len, f);
   std::fclose(f);
   bytes += len;
@@ -48,16 +52,24 @@ template <class F>
 void copy_dir(const std::string& dir, const std::string& out, F want,
               int& files, size_t& bytes) {
   DVDDir d;
-  if (!DVDOpenDir(dir.c_str(), &d)) return;
+  if (!DVDOpenDir(dir.c_str(), &d)) {
+    return;
+  }
   DVDDirEntry e;
   std::vector<std::string> names;
   while (DVDReadDir(&d, &e)) {
-    if (!e.isDir && e.name && want(e.name)) names.emplace_back(e.name);
+    if (!e.isDir && e.name && want(e.name)) {
+      names.emplace_back(e.name);
+    }
   }
   DVDCloseDir(&d);
-  if (!names.empty()) _mkdir(out.c_str());
+  if (!names.empty()) {
+    _mkdir(out.c_str());
+  }
   for (const std::string& n : names) {
-    if (copy_file(dir + "/" + n, out + "/" + n, bytes)) files++;
+    if (copy_file(dir + "/" + n, out + "/" + n, bytes)) {
+      files++;
+    }
   }
 }
 
@@ -65,10 +77,14 @@ void copy_dir(const std::string& dir, const std::string& out, F want,
 
 void dev_demo_dump() {
   static bool done = false;
-  if (done) return;
+  if (done) {
+    return;
+  }
   done = true;
   const char* root = std::getenv("ZM_DEV_DEMODUMP");
-  if (!root || !*root) return;
+  if (!root || !*root) {
+    return;
+  }
   const std::string out(root);
   _mkdir(out.c_str());
   _mkdir((out + "/Stage").c_str());
@@ -82,7 +98,9 @@ void dev_demo_dump() {
   if (DVDOpenDir("/res/Stage", &d)) {
     DVDDirEntry e;
     while (DVDReadDir(&d, &e)) {
-      if (e.isDir && e.name) stages.emplace_back(e.name);
+      if (e.isDir && e.name) {
+        stages.emplace_back(e.name);
+      }
     }
     DVDCloseDir(&d);
   }

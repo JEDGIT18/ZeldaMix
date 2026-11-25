@@ -68,8 +68,12 @@ f32 g_tintRatio = 0.0f;
 
 void fire_arrow_probe(const cXyz& pos) {
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (link == nullptr) return;
-  if (g_probe == nullptr) g_probe = new Probe();  // (mod heap)
+  if (link == nullptr) {
+    return;
+  }
+  if (g_probe == nullptr) {
+    g_probe = new Probe();  // (mod heap)
+  }
   Probe& p = *g_probe;
   p.stts.Init(0xFF, 0xFF, link);
   if (!p.ready) {
@@ -89,14 +93,18 @@ void fire_arrow_probe(const cXyz& pos) {
 // ww/tp_dekuleaf.cpp's dCcS::ChkNoHitGAtTg hook: the probe reaches TP's torches
 // only
 bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
-  if (g_probe == nullptr || at != &g_probe->sph) return false;
+  if (g_probe == nullptr || at != &g_probe->sph) {
+    return false;
+  }
   cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
   fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;
   return ac == nullptr || !torch(fopAcM_GetName(ac));
 }
 
 void arrow_tint_on(int mode) {
-  if (g_tintFlag != 0) return;  // (WW: one at a time)
+  if (g_tintFlag != 0) {
+    return;  // (WW: one at a time)
+  }
   g_tintFlag = mode == 1 ? 0x20 : mode == 2 ? 0x30 : 0x10;
 }
 
@@ -107,10 +115,14 @@ namespace {
 void arrow_lab() {
   static int s_frames = 0;
   const char* e = std::getenv("ZM_DEV_ARROWGALLERY");
-  if (e == nullptr || s_frames < 0 || ++s_frames < 90) return;
+  if (e == nullptr || s_frames < 0 || ++s_frames < 90) {
+    return;
+  }
   s_frames = -1;
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (link == nullptr) return;
+  if (link == nullptr) {
+    return;
+  }
   struct Kind {
     const char* name;
     s16 proc;
@@ -123,10 +135,14 @@ void arrow_lab() {
       {"crate", fpcNm_Obj_Carry_e, 0x00000000, 2 << 1},
   };
   f32 dist = 500.0f;
-  if (const char* c = std::strchr(e, ',')) dist = f32(std::atof(c + 1));
+  if (const char* c = std::strchr(e, ',')) {
+    dist = f32(std::atof(c + 1));
+  }
   for (const Kind& k : kKinds) {
     const size_t n = std::strlen(k.name);
-    if (std::strncmp(e, k.name, n) != 0 || (e[n] != 0 && e[n] != ',')) continue;
+    if (std::strncmp(e, k.name, n) != 0 || (e[n] != 0 && e[n] != ',')) {
+      continue;
+    }
     const s16 yaw = link->shape_angle.y;
     cXyz pos(link->current.pos.x + dist * cM_ssin(yaw), link->current.pos.y,
              link->current.pos.z + dist * cM_scos(yaw));
@@ -151,7 +167,9 @@ void magic_arrows_frame() {
       g_probe->sph.ResetAtHit();
     }
   }
-  if (g_tintFlag == 0) return;
+  if (g_tintFlag == 0) {
+    return;
+  }
   // WW's targets (fire, ice, light) in WW's 0-255 ambient; TP's ambient runs at
   // a quarter (its materials light x 4)
   static const s16 kAmb[3][3] = {
@@ -166,7 +184,9 @@ void magic_arrows_frame() {
                       s16(wwAmb[2] * s_scale)};
   if (g_tintFlag < 0x40) {
     cLib_addCalc(&g_tintRatio, 1.0f, 0.5f, 0.1f, 0.001f);
-    if (g_tintRatio >= 1.0f) g_tintFlag += 0x30;
+    if (g_tintRatio >= 1.0f) {
+      g_tintFlag += 0x30;
+    }
   } else {
     cLib_addCalc(&g_tintRatio, 0.0f, 0.5f, 0.05f, 0.001f);
     if (g_tintRatio < 1e-10f) {

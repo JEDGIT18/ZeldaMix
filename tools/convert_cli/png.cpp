@@ -14,17 +14,23 @@ uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
   if (!crc_init) {
     for (uint32_t i = 0; i < 256; i++) {
       uint32_t v = i;
-      for (int k = 0; k < 8; k++) v = (v & 1) ? 0xEDB88320u ^ (v >> 1) : v >> 1;
+      for (int k = 0; k < 8; k++) {
+        v = (v & 1) ? 0xEDB88320u ^ (v >> 1) : v >> 1;
+      }
       crc_table[i] = v;
     }
     crc_init = true;
   }
-  for (size_t i = 0; i < n; i++) c = crc_table[(c ^ d[i]) & 0xFF] ^ (c >> 8);
+  for (size_t i = 0; i < n; i++) {
+    c = crc_table[(c ^ d[i]) & 0xFF] ^ (c >> 8);
+  }
   return c;
 }
 
 void be32(std::vector<uint8_t>& o, uint32_t v) {
-  for (int s = 24; s >= 0; s -= 8) o.push_back(uint8_t(v >> s));
+  for (int s = 24; s >= 0; s -= 8) {
+    o.push_back(uint8_t(v >> s));
+  }
 }
 
 void chunk(std::vector<uint8_t>& out, const char* type,
@@ -59,7 +65,9 @@ bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
     z.push_back(uint8_t(~n >> 8));
     z.insert(z.end(), raw.begin() + pos, raw.begin() + pos + n);
     pos += n;
-    if (last) break;
+    if (last) {
+      break;
+    }
   }
   uint32_t a = 1, b = 0;
   for (uint8_t c : raw) {
@@ -77,7 +85,9 @@ bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
   chunk(out, "IDAT", z);
   chunk(out, "IEND", {});
   std::FILE* f = std::fopen(path.c_str(), "wb");
-  if (!f) return false;
+  if (!f) {
+    return false;
+  }
   std::fwrite(out.data(), 1, out.size(), f);
   std::fclose(f);
   return true;

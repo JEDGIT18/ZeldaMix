@@ -39,9 +39,13 @@ bool is_uki_rod(daAlink_c* link) {
 void trace_rod(daAlink_c* link) {
   static int s_last = -1;
   fopAc_ac_c* a = link->mItemAcKeep.getActor();
-  if (a == nullptr || fopAcM_GetName(a) != fpcNm_MG_ROD_e) return;
+  if (a == nullptr || fopAcM_GetName(a) != fpcNm_MG_ROD_e) {
+    return;
+  }
   const int action = ((dmg_rod_class*)a)->action;
-  if (action != s_last) zm::dev("rod action {} -> {}", s_last, action);
+  if (action != s_last) {
+    zm::dev("rod action {} -> {}", s_last, action);
+  }
   s_last = action;
 }
 
@@ -52,7 +56,9 @@ void on_get_right(ModContext*, void* args, void* retval, void*) {
             ww_rod_item_mtx(true, s_right))
                ? s_right
                : AlinkGetRightItemMatrix::g_orig(link);
-  if (retval) *static_cast<MtxP*>(retval) = m;
+  if (retval) {
+    *static_cast<MtxP*>(retval) = m;
+  }
 }
 
 void on_get_left(ModContext*, void* args, void* retval, void*) {
@@ -62,7 +68,9 @@ void on_get_left(ModContext*, void* args, void* retval, void*) {
             ww_hawk_hand_mtx(s_left))
                ? s_left
                : AlinkGetLeftItemMatrix::g_orig(link);
-  if (retval) *static_cast<MtxP*>(retval) = m;
+  if (retval) {
+    *static_cast<MtxP*>(retval) = m;
+  }
 }
 }  // namespace
 

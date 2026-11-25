@@ -67,7 +67,9 @@ bool ww_fast_iron_boots_on() {
 // on his frames
 void ww_wolf_frame(daAlink_c* a) {
   s_wwRan = ww_link_active();
-  if (s_wwRan && ww_body() != nullptr) ww::zm_wolf_after_ww(a, ww_body());
+  if (s_wwRan && ww_body() != nullptr) {
+    ww::zm_wolf_after_ww(a, ww_body());
+  }
 }
 
 ModResult install_wolf_hooks(ModError* error) {

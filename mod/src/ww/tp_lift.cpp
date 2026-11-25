@@ -57,26 +57,33 @@ void on_carry_execute(ModContext*, void* args, void* retval, void*) {
       ww::zm_carry_tp_hold(ww_body(), c, &at)) {
     c->mCyl.SetC(at);
   }
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 }  // namespace
 
 ModResult install_lift_hooks(ModError* error) {
   (void)error;
-  if (mods::hook::replace<CarryExecute>(on_carry_execute) != MOD_OK)
+  if (mods::hook::replace<CarryExecute>(on_carry_execute) != MOD_OK) {
     mods::log::warn("lift: no daObjCarry_Execute hook");
+  }
   return MOD_OK;
 }
 
 // After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset
 // flags
 void ww_lift_frame(daAlink_c* a) {
-  if (ww_link_active() && ww_body() != nullptr) ww::zm_grab_after(a, ww_body());
+  if (ww_link_active() && ww_body() != nullptr) {
+    ww::zm_grab_after(a, ww_body());
+  }
   // dev (ZM_DEV_CARRY labs, TP Link and WW Link alike): where a thrown load
   // flies, lands and breaks - TP Link's grab (his mirrored) lets go with TP's
   // GRAB_THROW flag; its place every 3 frames for 3 s, and where it went
   static const bool s_on = std::getenv("ZM_DEV_CARRY") != nullptr;
-  if (!s_on || a == nullptr) return;
+  if (!s_on || a == nullptr) {
+    return;
+  }
   static fpc_ProcID s_held = fpcM_ERROR_PROCESS_ID_e,
                     s_thrown = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
@@ -93,8 +100,9 @@ void ww_lift_frame(daAlink_c* a) {
   // base anim rate, every 10 frames)
   static fpc_ProcID s_watch = fpcM_ERROR_PROCESS_ID_e;
   static int s_watchFrames = 0;
-  if (a->mGrabItemAcKeep.getID() != fpcM_ERROR_PROCESS_ID_e)
+  if (a->mGrabItemAcKeep.getID() != fpcM_ERROR_PROCESS_ID_e) {
     s_watch = a->mGrabItemAcKeep.getID();
+  }
   if (s_watch != fpcM_ERROR_PROCESS_ID_e && ++s_watchFrames % 10 == 0) {
     fopAc_ac_c* w = fopAcM_SearchByID(s_watch);
     if (w != nullptr && fopAcM_GetName(w) == fpcNm_Obj_Carry_e) {
@@ -125,9 +133,13 @@ void ww_lift_frame(daAlink_c* a) {
   fopAcM_Search(
       [](void* p, void* l) -> void* {
         fopAc_ac_c* e = (fopAc_ac_c*)p;
-        if (fopAcM_GetName(e) != fpcNm_E_DB_e) return nullptr;
+        if (fopAcM_GetName(e) != fpcNm_E_DB_e) {
+          return nullptr;
+        }
         dCcD_Sph& s = ((e_db_class*)e)->atSph;
-        if (!s.ChkAtHit() || s.GetAtHitObj() == nullptr) return nullptr;
+        if (!s.ChkAtHit() || s.GetAtHitObj() == nullptr) {
+          return nullptr;
+        }
         fopAc_ac_c* hit = dCc_GetAc(s.GetAtHitObj()->GetAc());
         const cXyz d = s.GetC() - ((fopAc_ac_c*)l)->current.pos;
         ::zm::dev(
@@ -138,7 +150,9 @@ void ww_lift_frame(daAlink_c* a) {
       },
       a);
   s_held = a->mGrabItemAcKeep.getID();
-  if (s_thrown == fpcM_ERROR_PROCESS_ID_e) return;
+  if (s_thrown == fpcM_ERROR_PROCESS_ID_e) {
+    return;
+  }
   fopAc_ac_c* t = fopAcM_SearchByID(s_thrown);
   if (t == nullptr) {
     ::zm::dev(
@@ -154,7 +168,9 @@ void ww_lift_frame(daAlink_c* a) {
         s_frames, t->current.pos.x, t->current.pos.y, t->current.pos.z,
         t->speedF, t->speed.y);
   }
-  if (++s_frames > 90) s_thrown = fpcM_ERROR_PROCESS_ID_e;
+  if (++s_frames > 90) {
+    s_thrown = fpcM_ERROR_PROCESS_ID_e;
+  }
 }
 
 // dev (ZM_DEV_ACTORS): a TP carry object's type (Obj_Carry reads it from
@@ -176,14 +192,18 @@ int tp_carry_type(fopAc_ac_c* actor) {
 // dekubaba (a Deku Baba), kago (Uli's cradle). lab (ZM_DEV_CARRY): the Snowpeak
 // cannons' state (ball loaded, bomb started, event command) when it changes
 static void* dev_cannon_watch(void* a, void*) {
-  if (fopAcM_GetName((fopAc_ac_c*)a) != fpcNm_Obj_Ytaihou_e) return nullptr;
+  if (fopAcM_GetName((fopAc_ac_c*)a) != fpcNm_Obj_Ytaihou_e) {
+    return nullptr;
+  }
   daObjYtaihou_c* c = (daObjYtaihou_c*)a;
   static u32 s_last[8] = {};
   static fpc_ProcID s_ids[8] = {};
   const u32 key = u32(c->mIronBallId != -1) | (u32(u16(c->mStartBomb)) << 1) |
                   (u32(c->eventInfo.mCommand) << 17);
   for (int i = 0; i < 8; i++) {
-    if (s_ids[i] != fopAcM_GetID(c) && s_ids[i] != 0) continue;
+    if (s_ids[i] != fopAcM_GetID(c) && s_ids[i] != 0) {
+      continue;
+    }
     s_ids[i] = fopAcM_GetID(c);
     if (s_last[i] != key) {
       s_last[i] = key;
@@ -201,9 +221,13 @@ static void* dev_cannon_watch(void* a, void*) {
 // dMeter2Info_setSword(0xff, 0)), to see WW Link's sword state after it
 static void dev_unsword(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_UNSWORD");
-  if (s_v == nullptr || link == nullptr) return;
+  if (s_v == nullptr || link == nullptr) {
+    return;
+  }
   static int s_frames = 0;
-  if (++s_frames != std::atoi(s_v)) return;
+  if (++s_frames != std::atoi(s_v)) {
+    return;
+  }
   ::dMeter2Info_setSword(0xff, 0);
   ::zm::dev(
       "lab: sword taken (dMeter2Info_setSword 0xff) - equip sword now {:#x}",
@@ -214,7 +238,9 @@ static void dev_unsword(daAlink_c* link) {
 // they change (TP Link and WW Link)
 static void dev_do_trace(daAlink_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_DOTRACE") != nullptr;
-  if (!s_on || link == nullptr) return;
+  if (!s_on || link == nullptr) {
+    return;
+  }
   dAttention_c* att = dComIfGp_getAttention();
   const int st = int(dComIfGp_getDoStatus());
   const int lock =
@@ -222,7 +248,9 @@ static void dev_do_trace(daAlink_c* link) {
   fopAc_ac_c* tgt = att ? att->LockonTarget(0) : nullptr;
   const int key = st | (lock << 8) | ((tgt ? 1 : 0) << 12);
   static int s_last = -1;
-  if (key == s_last) return;
+  if (key == s_last) {
+    return;
+  }
   s_last = key;
   ::zm::dev("do: A status {:#x} lock {} target {} equip {:#x}", st, lock,
             tgt ? fopAcM_getProcNameString(tgt) : "-", int(link->mEquipItem));
@@ -234,16 +262,22 @@ static void dev_pos2_tp(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_POS2");
   static const bool s_tp = std::getenv("ZM_DEV_TPLINK") != nullptr;
   if (s_v == nullptr || !s_tp || link == nullptr ||
-      std::strchr(s_v, '@') == nullptr)
+      std::strchr(s_v, '@') == nullptr) {
     return;
+  }
   static int s_frames = 0;
-  if (++s_frames != std::atoi(std::strchr(s_v, '@') + 1)) return;
+  if (++s_frames != std::atoi(std::strchr(s_v, '@') + 1)) {
+    return;
+  }
   cXyz p;
   f32 yaw = -1.0f;
-  if (std::sscanf(s_v, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) < 3) return;
+  if (std::sscanf(s_v, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) < 3) {
+    return;
+  }
   link->current.pos = link->old.pos = p;
-  if (yaw >= 0.0f)
+  if (yaw >= 0.0f) {
     link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
+  }
   ::zm::dev("lab: TP Link moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
             p.z);
 }
@@ -252,16 +286,22 @@ static void dev_pos2_tp(daAlink_c* link) {
 // second
 static void dev_trace_actor(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_TRACEACTOR");
-  if (s_v == nullptr || link == nullptr) return;
+  if (s_v == nullptr || link == nullptr) {
+    return;
+  }
   static int s_frames = 0;
-  if (++s_frames % 30 != 0) return;
+  if (++s_frames % 30 != 0) {
+    return;
+  }
   static s16 s_prof = s16(std::strtol(s_v, nullptr, 16));
   fopAc_ac_c* a = (fopAc_ac_c*)fopAcM_Search(
       [](void* p, void*) -> void* {
         return fopAcM_GetName((fopAc_ac_c*)p) == s_prof ? p : nullptr;
       },
       nullptr);
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   ::zm::dev(
       "trace actor {:#x}: ({:.0f}, {:.0f}, {:.0f}) | Link ({:.0f}, {:.0f}, {:.0f}) dist {:.0f}",
       int(s_prof), a->current.pos.x, a->current.pos.y, a->current.pos.z,
@@ -273,9 +313,13 @@ static void dev_trace_actor(daAlink_c* link) {
 // (slide distances for TP references)
 static void dev_proc_pos(daAlink_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_PROCPOS") != nullptr;
-  if (!s_on || link == nullptr) return;
+  if (!s_on || link == nullptr) {
+    return;
+  }
   static int s_last = -1;
-  if (link->mProcID == s_last) return;
+  if (link->mProcID == s_last) {
+    return;
+  }
   s_last = link->mProcID;
   ::zm::dev("procpos: TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}",
             int(link->mProcID), link->current.pos.x, link->current.pos.y,
@@ -289,14 +333,20 @@ void dev_carry_spawn(daAlink_c* link) {
   dev_pos2_tp(link);
   dev_do_trace(link);
   static const char* s_v = std::getenv("ZM_DEV_CARRY");
-  if (s_v == nullptr || link == nullptr) return;
+  if (s_v == nullptr || link == nullptr) {
+    return;
+  }
   fopAcM_Search(dev_cannon_watch, nullptr);
   // (each stage: a new TP Link)
   static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
-  if (s_link != fopAcM_GetID(link)) s_frames = 0;
+  if (s_link != fopAcM_GetID(link)) {
+    s_frames = 0;
+  }
   s_link = fopAcM_GetID(link);
-  if (++s_frames > 600) return;
+  if (++s_frames > 600) {
+    return;
+  }
   struct Kind {
     const char* name;
     s16 proc;
@@ -332,7 +382,9 @@ void dev_carry_spawn(daAlink_c* link) {
       {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},
   };
   f32 dist = 80.0f;
-  if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));
+  if (const char* c = std::strchr(s_v, ':')) {
+    dist = f32(std::atof(c + 1));
+  }
   int i = 0;
   for (const char* p = s_v; *p != '\0' && *p != ':'; i++) {
     const char* end = p + std::strcspn(p, ",:");
@@ -340,10 +392,13 @@ void dev_carry_spawn(daAlink_c* link) {
     const char* at = std::find(p, end, '@');
     const int when = at != end ? std::atoi(at + 1) : 100;
     for (const Kind& k : kKinds) {
-      if (when != s_frames) break;
+      if (when != s_frames) {
+        break;
+      }
       if (std::strlen(k.name) != size_t(at - p) ||
-          std::strncmp(k.name, p, at - p) != 0)
+          std::strncmp(k.name, p, at - p) != 0) {
         continue;
+      }
       const f32 d = i == 0 ? dist : 260.0f;
       const s16 yaw =
           s16(link->shape_angle.y +

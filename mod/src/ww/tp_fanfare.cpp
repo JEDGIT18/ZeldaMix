@@ -42,11 +42,15 @@ void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   const int item = mods::arg<int>(args, 1);
   AlinkSetGetSubBgm::g_orig(link, item);
-  if (!ww_link_shown()) return;
+  if (!ww_link_shown()) {
+    return;
+  }
   // (TP's item fanfares go to its fanfare slot: Z2SeqMgr::subBgmStart sets
   // mFanfareID, its fanfare framework starts mFanfareHandle - not the sub-BGM)
   Z2AudioMgr* audio = Z2AudioMgr::getInterface();
-  if (!audio) return;
+  if (!audio) {
+    return;
+  }
   Z2SeqMgr* seq = audio;
   g_pendingItem = item;
   start_ww_fanfare(u32(seq->mFanfareID));
@@ -96,12 +100,17 @@ void ww_fanfare_frame() {
                 g_zmFanfareGap);
     }
     if (g_gapLeft > 0) {
-      if (main && *main) (*main)->getAuxiliary().moveVolume(0.0f, 0);
-      if (--g_gapLeft == 0 && main && *main)
+      if (main && *main) {
+        (*main)->getAuxiliary().moveVolume(0.0f, 0);
+      }
+      if (--g_gapLeft == 0 && main && *main) {
         (*main)->getAuxiliary().moveVolume(1.0f, 30);
+      }
     }
   }
-  if (!g_fanfare) return;
+  if (!g_fanfare) {
+    return;
+  }
   if (!ww_sound_alive(g_fanfare)) {
     // WW's is over; TP's (muted) runs out on its own: the quiet before the area
     // music returns stays TP's (user: keep the gap)
@@ -109,11 +118,14 @@ void ww_fanfare_frame() {
     return;
   }
   Z2AudioMgr* audio = Z2AudioMgr::getInterface();
-  if (!audio) return;
+  if (!audio) {
+    return;
+  }
   Z2SeqMgr* seq = audio;
   // (TP's still runs: its timing)
-  if (seq->mFanfareHandle)
+  if (seq->mFanfareHandle) {
     seq->mFanfareHandle->getAuxiliary().moveVolume(0.0f, 0);
+  }
 }
 
 ModResult install_fanfare_hooks(ModError* error) {

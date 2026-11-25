@@ -85,7 +85,9 @@ s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
   const bool prevOn = now - s_zmPrevStickFrame == 1 && s_zmPrevStick > 0.05f;
   s_zmPrevStick = b->mStickDistance;
   s_zmPrevStickFrame = now;
-  if (!prevOn) s_zmStickMode = 0;
+  if (!prevOn) {
+    s_zmStickMode = 0;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (!s_zmMagne || a == NULL ||
       b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
@@ -111,11 +113,17 @@ s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
 // FLG1_UNK_20000000: within 90 deg of the way he was going: x (1 - cos), none
 // within 0x600)
 f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {
-  if (!s_zmEdge || !s_zmMagne) return speed;
+  if (!s_zmEdge || !s_zmMagne) {
+    return speed;
+  }
   const s16 d = s16(b->current.angle.y - s_zmEdgeAngle);
   const int ad = abs(d);
-  if (ad >= 0x4000) return speed;
-  if (ad < 0x600) return 0.0f;
+  if (ad >= 0x4000) {
+    return speed;
+  }
+  if (ad < 0x600) {
+    return 0.0f;
+  }
   return speed * (1.0f - cM_scos(d));
 }
 
@@ -132,10 +140,13 @@ bool zm_magne_hold(daPy_lk_c* b) {
 // like TP.
 bool zm_magne_boots_button(daPy_lk_c* b, u16 itemNo) {
   if (itemNo != dItemNo_IRON_BOOTS_e || !s_zmMagne ||
-      !b->checkEquipHeavyBoots())
+      !b->checkEquipHeavyBoots()) {
     return false;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || cBgW_CheckBGround(a->mMagneBootsTopVec.y)) return false;
+  if (a == NULL || cBgW_CheckBGround(a->mMagneBootsTopVec.y)) {
+    return false;
+  }
   b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
   zm_magne_off(b, "boots off");
   return b->procFall_init(1, 5.0f);
@@ -148,7 +159,9 @@ void zm_magne_neck(daPy_lk_c* b) {
   const bool offFloor =
       (s_zmMagne && a != NULL && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
       b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
-  if (!offFloor) return;
+  if (!offFloor) {
+    return;
+  }
   b->m3564.x = 0;
   b->m3564.y = 0;
   b->m3564.z = 0;
@@ -169,14 +182,17 @@ void zm_magne_check(daPy_lk_c* b) {
     return;
   }
   if (a == NULL || s_zmMagne || !b->checkEquipHeavyBoots() ||
-      !b->mAcch.ChkGroundHit())
+      !b->mAcch.ChkGroundHit()) {
     return;
+  }
   if (b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR) ||
-      b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM))
+      b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return;
+  }
   if (!::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) ||
-      !::daTagMagne_c::checkMagnetCode(b->mAcch.m_gnd))
+      !::daTagMagne_c::checkMagnetCode(b->mAcch.m_gnd)) {
     return;
+  }
   zm_magne_sync_in(b, a);
   a->onNoResetFlg0(::daPy_py_c::FLG0_MAGNE_BOOTS_ON);
   a->setMagneBootsMtx(&b->mAcch.m_gnd, 1);
@@ -194,12 +210,17 @@ void zm_magne_check(daPy_lk_c* b) {
 // surface, held to it, kept off its walls; TRUE = done (no flat ground check)
 BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
   // flying to a magnet: no ground check
-  if (b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) return TRUE;
+  if (b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) {
+    return TRUE;
+  }
   // (puppet: TP's magnet, zm_magne_check)
-  if (!s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e)
+  if (!s_zmMagne || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return FALSE;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return FALSE;
+  if (a == NULL) {
+    return FALSE;
+  }
   if (!b->checkEquipHeavyBoots()) {
     zm_magne_off(b, "boots off");
     return FALSE;
@@ -314,10 +335,11 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     // stops at a strip's edge; WW Link fell off it). Where he stood = TP
     // field_0x3798 = old.pos after a moving magnet carried it (MoveBgCrrPos),
     // here from0.
-    if (!s_zmEdge)
+    if (!s_zmEdge) {
       ::zm::dev(
           "magnet: edge - stopped at ({:.0f}, {:.0f}, {:.0f}) heading {:#x}",
           from0.x, from0.y, from0.z, u16(b->current.angle.y));
+    }
     const s16 edgeAngle = b->current.angle.y;
     b->current.pos = from0;
     a->current.pos = from0;
@@ -358,32 +380,47 @@ f32 s_zmFlySpeed = 0.0f;
 }  // namespace
 
 void zm_magne_pull(daPy_lk_c* b) {
-  if (!b->mCyl.ChkTgHit()) return;
+  if (!b->mCyl.ChkTgHit()) {
+    return;
+  }
   dCcD_GObjInf* at = b->mCyl.GetTgHitGObj();
-  if (at == NULL || !at->ChkAtType(::AT_TYPE_40000)) return;
+  if (at == NULL || !at->ChkAtType(::AT_TYPE_40000)) {
+    return;
+  }
   fopAc_ac_c* mag = b->mCyl.GetTgHitAc();
   b->mCyl.ClrTgHit();  // the pull, not a blow
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == NULL || mag == NULL || !b->checkEquipHeavyBoots() ||
-      b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e)
+      b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) {
     return;
+  }
   // already up on it
-  if (s_zmMagne && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) return;
+  if (s_zmMagne && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) {
+    return;
+  }
   // TP procMagneBootsFlyInit: where the pull from the magnet crosses his plane,
   // then along it to the magnet's polygon
   const cXyz pull = *at->GetAtVecP();
   cXyz n = pull;
-  if (n.abs() < 0.001f) return;
+  if (n.abs() < 0.001f) {
+    return;
+  }
   n.normalizeZP();
   cM3dGPla plane(&n, -n.inprod(b->current.pos));
   cXyz far = mag->current.pos + pull, cross;
-  if (!plane.crossInfLin(mag->current.pos, far, cross)) return;
+  if (!plane.crossInfLin(mag->current.pos, far, cross)) {
+    return;
+  }
   cXyz end = cross + pull * 2.0f;
   zm_magne_sync_in(b, a);
-  if (!a->commonMagneLineCheck(&cross, &end)) return;
+  if (!a->commonMagneLineCheck(&cross, &end)) {
+    return;
+  }
   s_zmFlyTarget = a->mMagneLineChk.GetCross();
   s_zmFlyPoly.SetPolyInfo(a->mMagneLineChk);
-  if (s_zmMagne) zm_magne_off(b, "pulled up");
+  if (s_zmMagne) {
+    zm_magne_off(b, "pulled up");
+  }
   b->procZmMagneFly_init();
 }
 
@@ -395,7 +432,9 @@ BOOL daPy_lk_c::procZmMagneFly_init() {
   mNormalSpeed = 0.0f;
   // WW has no magnet kick: his fall pose
   setSingleMoveAnime(ANM_JMPEDS, 0.0f, 0.0f, -1, 5.0f);
-  if (mEquipItem != daPyItem_SWORD_e) deleteEquipItem(FALSE);
+  if (mEquipItem != daPyItem_SWORD_e) {
+    deleteEquipItem(FALSE);
+  }
   s_zmFlySpeed = 0.0f;
   voiceStart(2);
   ::zm::dev("magnet: pulled up to ({:.0f}, {:.0f}, {:.0f})", s_zmFlyTarget.x,
@@ -413,8 +452,9 @@ BOOL daPy_lk_c::procZmMagneFly() {
     return procFall_init(1, 5.0f);
   }
   s_zmFlySpeed += a->mpHIO->mItem.mIronBoots.m.mMagneFlyAccelRate;
-  if (s_zmFlySpeed > a->mpHIO->mItem.mIronBoots.m.mMaxMagneFlySpeed)
+  if (s_zmFlySpeed > a->mpHIO->mItem.mIronBoots.m.mMaxMagneFlySpeed) {
     s_zmFlySpeed = a->mpHIO->mItem.mIronBoots.m.mMaxMagneFlySpeed;
+  }
   gravity = 0.0f;
   speed = cXyz::Zero;
   cLib_chasePos(&current.pos, s_zmFlyTarget, s_zmFlySpeed);
@@ -447,7 +487,10 @@ void zm_magne_concat(daPy_lk_c* b) {
   zm_board_concat(b);    // (ww_board.inc: on TP's ice leaf)
   zm_horse_concat(b);    // (ww_horse.inc: on TP's Epona)
   zm_sand_concat(b);     // (ww_sand.inc: sunk into TP's quicksand)
-  if (!s_zmMagne) return;
-  if (::daAlink_c* a = ::daAlink_getAlinkActorClass())
+  if (!s_zmMagne) {
+    return;
+  }
+  if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     mDoMtx_stack_c::concat(a->mMagneBootMtx);
+  }
 }

@@ -99,9 +99,13 @@ f32 dev_lift() {
 }
 
 bool load() {
-  if (g_cur.tried) return g_cur.ready;
+  if (g_cur.tried) {
+    return g_cur.ready;
+  }
   JKRHeap* heap = ww_res_heap();
-  if (!heap) return false;  // HD Link not loaded yet: try again later
+  if (!heap) {
+    return false;  // HD Link not loaded yet: try again later
+  }
   g_cur.tried = true;
   u8* bmd = ww_res_load("always/yazirushi_01.bmd");
   if (!bmd) {
@@ -110,7 +114,9 @@ bool load() {
   }
   HeapScope scope(heap);
   g_cur.data = dRes_info_c::loaderBasicBmd('BMDR', bmd);
-  if (!g_cur.data) return false;
+  if (!g_cur.data) {
+    return false;
+  }
   for (int i = 0; i < YJ_NUM; i++) {
     u8* b = ww_res_load(std::string("always/") + kYjName[i] + ".bck");
     u8* p = ww_res_load(std::string("always/") + kYjName[i] + ".bpk");
@@ -126,7 +132,9 @@ bool load() {
     // TP's cursor flags (d_attention.cpp: 0x11000285, material color among them
     // for the bpk)
     a.model = mDoExt_J3DModel__create(g_cur.data, 0x80000, 0x11000285);
-    if (!a.model) return false;
+    if (!a.model) {
+      return false;
+    }
   }
   g_cur.ready = true;
   dev("Z-target arrow: WW yazirushi_01 loaded ({} materials, {} joints)",
@@ -148,7 +156,9 @@ void set_anm(int slot, int anm, int mode) {
 // mDoExt_McaMorf::play: true once a one-shot animation has ended
 bool play(int slot) {
   Arrow& a = g_cur.arrow[slot];
-  if (!a.bckMade) return false;
+  if (!a.bckMade) {
+    return false;
+  }
   a.bck.play();
   a.bpk.play();
   return a.bck.isStop();
@@ -162,7 +172,9 @@ void run_draw_proc(dAttention_c* att) {
     set_anm(0, YJ_SCALE, J3DFrameCtrl::EMode_NONE);
   } else if (att->chkFlag(0x10)) {
     set_anm(0, YJ_DELETE, J3DFrameCtrl::EMode_NONE);
-    if (g_cur.fade >= 0) g_cur.fade = 1;
+    if (g_cur.fade >= 0) {
+      g_cur.fade = 1;
+    }
   } else if (att->chkFlag(1)) {
     set_anm(0, YJ_IN, J3DFrameCtrl::EMode_NONE);
   } else if (att->chkFlag(2)) {
@@ -173,18 +185,24 @@ void run_draw_proc(dAttention_c* att) {
     g_cur.fade = 1;
   }
   if (att->mAttnStatus == dAttention_c::EState_LOCK) {
-    if (play(0)) set_anm(0, YJ_LOOP, J3DFrameCtrl::EMode_LOOP);
+    if (play(0)) {
+      set_anm(0, YJ_LOOP, J3DFrameCtrl::EMode_LOOP);
+    }
   } else if (play(0)) {
     g_cur.fade = -1;
   }
-  if (play(1)) g_cur.arrow[1].colored = false;
+  if (play(1)) {
+    g_cur.arrow[1].colored = false;
+  }
 }
 
 // tww dAttDraw_c::draw: billboard at the attention position, in front of the
 // scene
 void draw_arrow(int slot, const cXyz& pos, Mtx invView) {
   Arrow& a = g_cur.arrow[slot];
-  if (!a.bckMade) return;
+  if (!a.bckMade) {
+    return;
+  }
   mDoMtx_stack_c::transS(pos.x, pos.y + dev_lift(), pos.z);
   mDoMtx_stack_c::concat(invView);
   a.model->setBaseTRMtx(mDoMtx_stack_c::get());
@@ -210,29 +228,37 @@ void ww_draw(dAttention_c* att) {
   }
   for (dAttDraw_c& d : att->draw) {
     // TP's one-frame alpha in/out: done
-    if (d.field_0x173 == 2) d.field_0x173 = 3;
+    if (d.field_0x173 == 2) {
+      d.field_0x173 = 3;
+    }
   }
-  if (dComIfGp_event_runCheck()) return;
+  if (dComIfGp_event_runCheck()) {
+    return;
+  }
   Mtx invView;
   cMtx_inverse(dComIfGd_getViewRotMtx(), invView);
   if (target) {
     const fpc_ProcID id = fopAcM_GetID(target);
     // no slide between targets
-    if (id != g_cur.lastDrawn) g_cur.arrow[0].model->forgetMtx();
+    if (id != g_cur.lastDrawn) {
+      g_cur.arrow[0].model->forgetMtx();
+    }
     g_cur.lastDrawn = id;
     draw_arrow(0, target->attention_info.position, invView);
     if (att->mLockonCount >= 2 && g_cur.arrow[1].colored) {
       int idx = att->mLockOnOffset == 0 ? att->mLockonCount - 1
                                         : att->mLockOnOffset - 1;
-      if (fopAc_ac_c* prev = att->mLockOnList[idx].getActor())
+      if (fopAc_ac_c* prev = att->mLockOnList[idx].getActor()) {
         draw_arrow(1, prev->attention_info.position, invView);
+      }
     }
     g_cur.drawId = id;
     g_cur.drawPos = target->attention_info.position;
     g_cur.fade = 0;
   } else if (g_cur.fade > 0) {
-    if (fopAc_ac_c* a = fopAcM_SearchByID(g_cur.drawId))
+    if (fopAc_ac_c* a = fopAcM_SearchByID(g_cur.drawId)) {
       g_cur.drawPos = a->attention_info.position;
+    }
     draw_arrow(0, g_cur.drawPos, invView);
   }
 }
@@ -242,8 +268,12 @@ void on_attention_run(ModContext*, void* args, void* retval, void*) {
   // Run returns before its runDrawProc
   const bool blocked = att->mAttnBlockTimer != 0;
   const int result = AttentionRun::g_orig(att);
-  if (!blocked && ww_link_active() && load()) run_draw_proc(att);
-  if (retval) *static_cast<int*>(retval) = result;
+  if (!blocked && ww_link_active() && load()) {
+    run_draw_proc(att);
+  }
+  if (retval) {
+    *static_cast<int*>(retval) = result;
+  }
 }
 
 void on_attention_draw(ModContext*, void* args, void*, void*) {

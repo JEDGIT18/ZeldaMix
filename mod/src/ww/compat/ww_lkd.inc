@@ -15,7 +15,9 @@ J3DAnmTransform* zm_lkd_anim(const char* name) {
   static Entry s_cache[16];
   static int s_n = 0;
   for (int i = 0; i < s_n; i++) {
-    if (std::strcmp(s_cache[i].name, name) == 0) return s_cache[i].anm;
+    if (std::strcmp(s_cache[i].name, name) == 0) {
+      return s_cache[i].anm;
+    }
   }
   J3DAnmTransform* anm = nullptr;
   if (u8* data = ::zm::ww_res_load(std::string("lkd/") + name + ".bck")) {

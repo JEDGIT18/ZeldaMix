@@ -57,23 +57,37 @@ constexpr int kCutDownMissFrames = 70;
 // The enemy, else NULL.
 ::fopEn_enemy_c* zm_cut_down_enemy(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return NULL;
+  if (a == NULL) {
+    return NULL;
+  }
   // lab: the Shade's lesson flag (no save flag)
   static const bool s_dev = std::getenv("ZM_DEV_CUTDOWN") != NULL;
-  if (s_dev) a->onNoResetFlg3(::daPy_py_c::FLG3_TRANING_CUT_DOWN);
-  if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e || !b->checkAttentionLock())
+  if (s_dev) {
+    a->onNoResetFlg3(::daPy_py_c::FLG3_TRANING_CUT_DOWN);
+  }
+  if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e ||
+      !b->checkAttentionLock()) {
     return NULL;
+  }
   ::dAttention_c* att = ::dComIfGp_getAttention();
-  if (att == NULL || !att->LockonTruth()) return NULL;
+  if (att == NULL || !att->LockonTruth()) {
+    return NULL;
+  }
   ::fopAc_ac_c* t = att->LockonTarget(0);
-  if (t == NULL || ::fopAcM_GetGroup(t) != ::fopAc_ENEMY_e) return NULL;
+  if (t == NULL || ::fopAcM_GetGroup(t) != ::fopAc_ENEMY_e) {
+    return NULL;
+  }
   ::fopEn_enemy_c* e = (::fopEn_enemy_c*)t;
-  if (!e->checkDownFlg()) return NULL;
+  if (!e->checkDownFlg()) {
+    return NULL;
+  }
   if (!::dComIfGs_isEventBit(::dSv_event_flag_c::F_0339) &&
       !a->checkNoResetFlg3(::daPy_py_c::FLG3_TRANING_CUT_DOWN)) {
     return NULL;
   }
-  if (e->getDownPos().abs2(b->current.pos) >= 800.0f * 800.0f) return NULL;
+  if (e->getDownPos().abs2(b->current.pos) >= 800.0f * 800.0f) {
+    return NULL;
+  }
   return e;
 }
 
@@ -85,7 +99,9 @@ bool zm_cut_down_do_status(daPy_lk_c* b) {
     s_shown = false;
     return false;
   }
-  if (!s_shown) ::zm::dev("cut down: Finish on A");
+  if (!s_shown) {
+    ::zm::dev("cut down: Finish on A");
+  }
   s_shown = true;
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_FINISH, ::BUTTON_STATUS_FLAG_EMPHASIS);
   return true;
@@ -94,9 +110,13 @@ bool zm_cut_down_do_status(daPy_lk_c* b) {
 // checkNextActionFromButton (port rule), on A: TP checkDoCutAction ->
 // procCutDownInit. True: started.
 bool zm_cut_down_trigger(daPy_lk_c* b) {
-  if (::dComIfGp_getDoStatus() != ::BUTTON_STATUS_FINISH) return false;
+  if (::dComIfGp_getDoStatus() != ::BUTTON_STATUS_FINISH) {
+    return false;
+  }
   ::fopEn_enemy_c* e = zm_cut_down_enemy(b);
-  if (e == NULL) return false;
+  if (e == NULL) {
+    return false;
+  }
   return b->procZmCutDown_init(e);
 }
 
@@ -106,8 +126,9 @@ bool zm_cut_down_trigger(daPy_lk_c* b) {
 // own count (mCutCount: 1-3, 4 = cutea / cuteb) while a sword swing runs.
 u8 zm_tp_cut_count(daPy_lk_c* b, u8 tpCutType) {
   if (tpCutType == ::daPy_py_c::CUT_TYPE_NONE ||
-      tpCutType == ::daPy_py_c::CUT_TYPE_DOWN)
+      tpCutType == ::daPy_py_c::CUT_TYPE_DOWN) {
     return 0;
+  }
   const int n = b->getCutCount();
   return u8(n > 4 ? 4 : n);
 }
@@ -150,19 +171,25 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
     p.x -= cM_ssin(shape_angle.y) * 95.0f;
     p.z -= cM_scos(shape_angle.y) * 95.0f;
     f32 dist = current.pos.absXZ(p);
-    if (dist > 800.0f) dist = 800.0f;
+    if (dist > 800.0f) {
+      dist = 800.0f;
+    }
     // (TP's name; the jump's speed up: 40)
     speed.y = ::daAlinkHIO_cutDown_c0::m.mRecoverSpeedH;
     // TP Link's gravity in the air
     gravity = ::daAlinkHIO_autoJump_c0::m.mGravity;
     // TP checkHeavyStateOn(TRUE, TRUE)
-    if (checkHeavyStateOn()) speed.y *= 1.5f;
+    if (checkHeavyStateOn()) {
+      speed.y *= 1.5f;
+    }
     // TP: the forward speed that reaches the landing point (its own ballistic
     // formula)
     const f32 v = speed.y + gravity;
     const f32 ig = 1.0f / gravity;
     f32 drop = p.y - (current.pos.y - ig * (v * v) * 0.5f);
-    if (drop > 0.0f) drop = 0.0f;
+    if (drop > 0.0f) {
+      drop = 0.0f;
+    }
     const f32 t = std::sqrt(drop * 2.0f * ig) - v * ig;  // frames in the air
     mNormalSpeed = t > 0.0f ? dist / t : 0.0f;
     // look: WW's jump attack leap, played over TP's air time
@@ -172,7 +199,9 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
                        m_HIO->mCut.mCutJump.m.field_0x10);
     J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
     const f32 len = f32(fc.getEnd()) - fc.getFrame();
-    if (t > 1.0f && len > 0.0f) fc.setRate(len / t);
+    if (t > 1.0f && len > 0.0f) {
+      fc.setRate(len / t);
+    }
     voiceStart(1);  // WW's jump-attack voice (TP: Z2SE_AL_V_TODOME_JUMP)
     ::zm::dev(
         "cut down: jump at enemy {} dist {:.0f} air {:.1f} frames speed {:.1f}",
@@ -221,13 +250,15 @@ BOOL daPy_lk_c::procZmCutDown() {
           cXyz sc(2.0f, 2.0f, 2.0f);
           // WW's big hit mark (TP: mark 3)
           ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, &hp, &ang, &sc);
-          if (a != NULL)
+          if (a != NULL) {
             a->mZ2Link.startCollisionSE(::Z2SE_HIT_SWORD_STAB, 0x20);
+          }
           ::dComIfGp_getVibration().StartShock(4, 31, cXyz(0.0f, 1.0f, 0.0f));
           s_cdStop = ::daAlinkHIO_cutDown_c0::m.mSuccessStopTime;
         } else {
-          if (a != NULL)
+          if (a != NULL) {
             a->mZ2Link.startCollisionSE(::Z2SE_HIT_SWORD_STAB, a->mPolySound);
+          }
           s_cdStop = ::daAlinkHIO_cutDown_c0::m.mFailStopTime;
         }
         ::zm::dev(
@@ -269,7 +300,9 @@ BOOL daPy_lk_c::procZmCutDown() {
 // sword thrust into him, held) - WW's jump attack landing, held at its end.
 // False: not that.
 bool zm_puppet_cut_down(daPy_lk_c* b, int tpProc, int& puppetAnm) {
-  if (tpProc != ::daAlink_c::PROC_GANON_FINISH) return false;
+  if (tpProc != ::daAlink_c::PROC_GANON_FINISH) {
+    return false;
+  }
   b->m34C2 = 0;
   if (puppetAnm != daPy_lk_c::ANM_JATTACKLAND) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_JATTACKLAND,
@@ -333,7 +366,9 @@ int zm_hit_mark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
     mark = o->ChkAtShieldHit() && tg->GetTgHitMark() == 0
                ? int(dCcG_AtHitMark_None_e)
                : int(dPa_name::ID_AK_JN_NG);
-    if (mark != dCcG_AtHitMark_None_e) ::dKy_SordFlush_set(*pos, 0);
+    if (mark != dCcG_AtHitMark_None_e) {
+      ::dKy_SordFlush_set(*pos, 0);
+    }
   }
   if (mark == dCcG_AtHitMark_Big_e) {
     ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_CRITICALHITFLASH, pos);
@@ -350,11 +385,16 @@ int zm_hit_mark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
 // After WW sets his spin cylinder (port rule): TP's sphere with it
 void zm_spin_sphere(daPy_lk_c* b) {
   if (b->mCurProc != daPy_lk_c::daPyProc_CUT_TURN_e &&
-      b->mCurProc != daPy_lk_c::daPyProc_CUT_ROLL_e)
+      b->mCurProc != daPy_lk_c::daPyProc_CUT_ROLL_e) {
     return;
-  if (!b->mAtCyl.ChkAtSet()) return;
+  }
+  if (!b->mAtCyl.ChkAtSet()) {
+    return;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   if (!s_spinMade) {
     static const ::dCcD_SrcSph src = {
         {

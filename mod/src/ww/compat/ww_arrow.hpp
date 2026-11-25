@@ -29,9 +29,13 @@ inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
 // (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
 inline int g_zmArrowTypeOverride = -1;
 inline u8 zm_arrow_keep_type() {
-  if (g_zmArrowTypeOverride >= 0) return u8(g_zmArrowTypeOverride);
+  if (g_zmArrowTypeOverride >= 0) {
+    return u8(g_zmArrowTypeOverride);
+  }
   daPy_lk_c* link = daPy_getPlayerLinkActorClass();
-  if (link == nullptr) return 0;
+  if (link == nullptr) {
+    return 0;
+  }
   const int a = ::zm::ww_ring_arrow(link->mReadyItemBtn);
   return a == ::zm::kRingFireArrow    ? 1
          : a == ::zm::kRingIceArrow   ? 2
@@ -78,7 +82,9 @@ struct JntHit_c {
   int searchJntHitPosAngleOffset(cXyz* hitPos, csXyz* angle, cXyz* offsetPos,
                                  csXyz* offsetAngle) {
     // no joint data: TP's arrow ends at the hit (Bokoblins)
-    if (!mCol) return JntHitIdx_DELETE_e;
+    if (!mCol) {
+      return JntHitIdx_DELETE_e;
+    }
     cXyz dir;
     const int r =
         mCol->getArrowOffsetPosAndAngle(hitPos, angle, offsetPos, &dir);

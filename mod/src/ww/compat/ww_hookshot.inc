@@ -22,7 +22,9 @@ constexpr int kChainLinkSegments = 12;  // around the oval
 
 bool zm_hookshot_chain_texobj(GXTexObj* obj) {
   ResTIMG* img = static_cast<ResTIMG*>(::zm::ww_res_bti("chain"));
-  if (!img) return false;
+  if (!img) {
+    return false;
+  }
   void* image = reinterpret_cast<u8*>(img) + s32(img->imageOffset);
   GXInitTexObj(obj, image, img->width, img->height, GXTexFmt(img->format),
                GX_CLAMP, GX_CLAMP, GX_FALSE);
@@ -56,8 +58,9 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
   // ambient colour (TP's light setup for Link: tevStr AmbCol), its lit side his
   // white toon light
   GXColorS10 shade = zm_actor_c0();
-  if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0))
+  if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0)) {
     shade = tp->tevStr.AmbCol;
+  }
   GXSetTevColorS10(GX_TEVREG0, shade);
   // light grey (HD's chain is no white)
   GXSetTevColor(GX_TEVREG1, GXColor{0xD0, 0xD0, 0xD0, 0xFF});
@@ -105,9 +108,13 @@ void zm_hookshot_chain_link() {
 // computes them): links 7 apart from `start` along the shape angles
 void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY,
                             int chain_count) {
-  if (chain_count < 1) return;
+  if (chain_count < 1) {
+    return;
+  }
   GXTexObj tex;
-  if (!zm_hookshot_chain_texobj(&tex)) return;
+  if (!zm_hookshot_chain_texobj(&tex)) {
+    return;
+  }
   j3dSys.reinitGX();
   GXSetNumIndStages(0);
   dKy_GxFog_set();
@@ -158,6 +165,8 @@ void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
   g_heldChain.angX = cM_atan2s(-d.y, d.absXZ());
   g_heldChain.angY = cM_atan2s(d.x, d.z);
   g_heldChain.count = int(d.abs() / 7.0f);
-  if (g_heldChain.count < 1) return;
+  if (g_heldChain.count < 1) {
+    return;
+  }
   dComIfGd_getOpaListP1()->entryImm(&g_heldChain, 0);
 }

@@ -51,9 +51,13 @@ RecentHit g_recentHits[8];
 }  // namespace
 
 void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
-  if (!enemy) return;
+  if (!enemy) {
+    return;
+  }
   for (const auto* row : sheets::kEnemy_hit_windowsAll) {
-    if (row->proc_enum != fopAcM_GetName(enemy)) continue;
+    if (row->proc_enum != fopAcM_GetName(enemy)) {
+      continue;
+    }
     RecentHit* slot = &g_recentHits[0];
     for (RecentHit& h : g_recentHits) {
       if (h.id == fopAcM_GetID(enemy) || h.id == fpcM_ERROR_PROCESS_ID_e) {
@@ -71,7 +75,9 @@ void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
 // the enemy's own timer would.
 void ww_enemy_hit_windows_frame() {
   for (RecentHit& h : g_recentHits) {
-    if (h.id == fpcM_ERROR_PROCESS_ID_e) continue;
+    if (h.id == fpcM_ERROR_PROCESS_ID_e) {
+      continue;
+    }
     fopAc_ac_c* a = fopAcM_SearchByID(h.id);
     s16* timer = a ? ww_enemy_hit_timer(a) : nullptr;
     if (!timer || h.age > 12) {
@@ -79,7 +85,9 @@ void ww_enemy_hit_windows_frame() {
       continue;
     }
     const int allowed = h.cap - h.age > 0 ? h.cap - h.age : 0;
-    if (*timer > allowed) *timer = s16(allowed);
+    if (*timer > allowed) {
+      *timer = s16(allowed);
+    }
     h.age++;
   }
 }
@@ -88,7 +96,9 @@ void ww_enemy_hit_windows_frame() {
 // isn't one)
 int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn) {
   fopAc_ac_c* a = fopAcM_SearchByID(id);
-  if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) return -1;
+  if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) {
+    return -1;
+  }
   daE_OC_c* e = static_cast<daE_OC_c*>(a);
   *tgOn = e->mSphs_cc[0].ChkTgSet() || e->mSphs_cc[1].ChkTgSet();
   return e->getActionMode();
@@ -126,13 +136,17 @@ void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
   static int s_key = -1;
   static cXyz s_pos;
   fopAc_ac_c* a = fopAcM_SearchByID(id);
-  if (!a || fopAcM_GetName(a) != fpcNm_E_MM_MT_e || fpcM_IsCreating(id)) return;
+  if (!a || fopAcM_GetName(a) != fpcNm_E_MM_MT_e || fpcM_IsCreating(id)) {
+    return;
+  }
   e_mm_mt_class* m = reinterpret_cast<e_mm_mt_class*>(a);
   const bool hook = fopAcM_CheckStatus(a, fopAcStts_HOOK_CARRY_NOW_e) != 0;
   const bool carry = fopAcM_checkCarryNow(a) != 0;
   const int key = m->m_action | (m->m_mode & 0xFF) << 4 | int(hook) << 12 |
                   int(carry) << 13 | int(m->field_0x68A[0]) << 14;
-  if (key == s_key && a->current.pos.abs(s_pos) < 30.0f) return;
+  if (key == s_key && a->current.pos.abs(s_pos) < 30.0f) {
+    return;
+  }
   ::zm::dev(
       "helmet {}: action {} mode {} hook carry {} carry {} hooked {} | pos ({:.0f},{:.0f},{:.0f}) speed y "
       "{:.1f} F {:.1f} gnd {:.0f} | link dist {:.0f}",
@@ -153,8 +167,9 @@ void ww_dev_helmasaurs_passive() {
   fpcM_Search(
       [](void* p, void*) -> void* {
         if (!fopAcM_IsActor(p) || fopAcM_GetName(p) != fpcNm_E_MM_e ||
-            fpcM_IsCreating(fopAcM_GetID(p)))
+            fpcM_IsCreating(fopAcM_GetID(p))) {
           return nullptr;
+        }
         e_mm_class* e = static_cast<e_mm_class*>(p);
         e->field_0x5b4 = 1;  // sees him only within 10 units
         if (e->action == 0 || e->action == 1 || e->action == 4) {
@@ -173,7 +188,9 @@ void ww_dev_helmasaurs_passive() {
 // would walk, find, watch or attack him.
 void ww_dev_enemy_passive(fpc_ProcID id) {
   fopAc_ac_c* a = fopAcM_SearchByID(id);
-  if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) return;
+  if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) {
+    return;
+  }
   daE_OC_c* e = static_cast<daE_OC_c*>(a);
   e->mPlayerRange = 0.0f;
   switch (e->getActionMode()) {  // d_a_e_oc.cpp OC_ACTIONS
@@ -190,10 +207,14 @@ void ww_dev_enemy_passive(fpc_ProcID id) {
 }
 
 u8 ww_tp_sword_mtrl() {
-  if (!g_alink) return dCcD_MTRL_NONE;
+  if (!g_alink) {
+    return dCcD_MTRL_NONE;
+  }
   // lab: as in the Palace of Twilight
   static const bool s_labLight = std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;
-  if (s_labLight) return dCcD_MTRL_LIGHT;
+  if (s_labLight) {
+    return dCcD_MTRL_LIGHT;
+  }
   g_alink->checkLightSwordMtrl();
   return g_alink->checkNoResetFlg3(daPy_py_c::FLG3_UNK_100000) ? dCcD_MTRL_LIGHT
                                                                : dCcD_MTRL_NONE;
@@ -203,7 +224,9 @@ u8 ww_tp_sword_mtrl() {
 // (sheets/hit_sounds.json)
 u8 ww_hit_se_from_tp(u8 tpSe) {
   for (const auto* row : sheets::kHit_soundsAll) {
-    if (row->tp_se_enum == tpSe) return u8(row->ww_se);
+    if (row->tp_se_enum == tpSe) {
+      return u8(row->ww_se);
+    }
   }
   return 0;
 }
@@ -213,7 +236,9 @@ u8 ww_hit_se_from_tp(u8 tpSe) {
 // are TP's numbers too, so unlisted values pass as they are)
 u8 ww_hit_se_to_tp(u8 wwSe) {
   for (const auto* row : sheets::kHit_soundsAll) {
-    if (u8(row->ww_se) == wwSe) return u8(row->tp_se_enum);
+    if (u8(row->ww_se) == wwSe) {
+      return u8(row->tp_se_enum);
+    }
   }
   return wwSe;
 }
@@ -222,21 +247,25 @@ u8 ww_hit_se_to_tp(u8 wwSe) {
 // (sheets/attack_classes.json)
 int ww_at_spl_from_tp(int tpSpl) {
   for (const auto* row : sheets::kAttack_classesAll) {
-    if (int(row->tp_spl) == tpSpl) return int(row->ww_spl);
+    if (int(row->tp_spl) == tpSpl) {
+      return int(row->ww_spl);
+    }
   }
   return 0;
 }
 
 fopAc_ac_c* ww_tp_actor(const void* actor) {
-  if (actor != nullptr && actor == g_wwBody && g_alink != nullptr)
+  if (actor != nullptr && actor == g_wwBody && g_alink != nullptr) {
     return g_alink;
+  }
   return (fopAc_ac_c*)actor;
 }
 
 fopAc_ac_c* ww_player(int idx) {
   fopAc_ac_c* p = ::dComIfGp_getPlayer(idx);
-  if (p != nullptr && p == g_alink && g_wwBody != nullptr)
+  if (p != nullptr && p == g_alink && g_wwBody != nullptr) {
     return (fopAc_ac_c*)g_wwBody;
+  }
   return p;
 }
 
@@ -245,8 +274,12 @@ fopAc_ac_c* ww_player(int idx) {
 // unless marked no-slide (code 2); never on ground code 8 or special code 6.
 // Wind Waker only slides on code 1, so WW Link climbed TP's steep banks.
 bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
-  if (groundCode == 8 || specialCode == 6) return false;
-  if (specialCode == 1) return true;
+  if (groundCode == 8 || specialCode == 6) {
+    return false;
+  }
+  if (specialCode == 1) {
+    return true;
+  }
   static const f32 s_slideCos =
       cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
   return specialCode != 2 && normalY < s_slideCos;
@@ -256,14 +289,20 @@ bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
 // No fall damage on sand (GetPolyAtt0 == 3) or slopes steeper than TP's slide
 // angle (50 degrees).
 bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
-  if (att0 == 3) return true;
+  if (att0 == 3) {
+    return true;
+  }
   if (::dComIfG_Bgsp().ChkPolySafe(gnd)) {
-    if (::dComIfG_Bgsp().GetPolyAtt0(gnd) == 3) return true;
+    if (::dComIfG_Bgsp().GetPolyAtt0(gnd) == 3) {
+      return true;
+    }
     cM3dGPla poly;
     ::dComIfG_Bgsp().GetTriPla(gnd, &poly);
     static const f32 s_slideCos =
         cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
-    if (poly.mNormal.y < s_slideCos) return true;
+    if (poly.mNormal.y < s_slideCos) {
+      return true;
+    }
   }
   return false;
 }
@@ -271,7 +310,9 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
 bool hurricane_learned();  // ww/tp_magic.cpp: the Hurricane Spin's save bit
 bool ww_event_bit(u16 flag) {
   // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)
-  if (flag == 0x0B20 && hurricane_learned()) return true;
+  if (flag == 0x0B20 && hurricane_learned()) {
+    return true;
+  }
   return g_wwEventBits.test(flag);
 }
 void ww_set_event_bit(u16 flag, bool on) { g_wwEventBits.set(flag, on); }
@@ -283,7 +324,9 @@ void ww_request_handoff(const char* why) {
 
 bool ww_take_handoff_request(const char** why) {
   const bool r = g_handoffRequested;
-  if (why) *why = g_handoffWhy;
+  if (why) {
+    *why = g_handoffWhy;
+  }
   g_handoffRequested = false;
   return r;
 }

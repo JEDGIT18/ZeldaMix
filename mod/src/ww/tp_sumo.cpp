@@ -48,7 +48,9 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
       c == static_cast<Z2Creature*>(&a->mZ2Link) && ww_link_shown() &&
       (ww::zm_sumo_tp_voice(u32(*id)) || ww::zm_board_tp_voice(u32(*id)) ||
        ww::zm_horse_tp_voice(u32(*id)) || ww::zm_wolf_tp_voice(u32(*id)))) {
-    if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+    if (retval) {
+      *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+    }
     return;
   }
   // (the rest while he is shown: his nearest WW voice or nothing, never TP
@@ -56,11 +58,15 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
       tp_voice_catch_all(a, u32(*id), reverb, &a->eyePos)) {
-    if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+    if (retval) {
+      *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+    }
     return;
   }
   Z2SoundHandlePool* r = CreatureVoice::g_orig(c, id, reverb);
-  if (retval) *static_cast<Z2SoundHandlePool**>(retval) = r;
+  if (retval) {
+    *static_cast<Z2SoundHandlePool**>(retval) = r;
+  }
 }
 
 void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
@@ -71,22 +77,28 @@ void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
       tp_voice_level_catch_all(a, u32(*id))) {
-    if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+    if (retval) {
+      *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+    }
     return;
   }
   Z2SoundHandlePool* r = CreatureVoiceLevel::g_orig(c, id, reverb);
-  if (retval) *static_cast<Z2SoundHandlePool**>(retval) = r;
+  if (retval) {
+    *static_cast<Z2SoundHandlePool**>(retval) = r;
+  }
 }
 }  // namespace
 
 ModResult install_sumo_hooks(ModError* error) {
   (void)error;
   // (optional: without it TP Link's own sumo voices play)
-  if (mods::hook::replace<CreatureVoice>(on_creature_voice) != MOD_OK)
+  if (mods::hook::replace<CreatureVoice>(on_creature_voice) != MOD_OK) {
     mods::log::warn("sumo: no Z2Creature::startCreatureVoice hook");
+  }
   if (mods::hook::replace<CreatureVoiceLevel>(on_creature_voice_level) !=
-      MOD_OK)
+      MOD_OK) {
     mods::log::warn("voices: no Z2Creature::startCreatureVoiceLevel hook");
+  }
   install_voice_se_hook();
   return MOD_OK;
 }

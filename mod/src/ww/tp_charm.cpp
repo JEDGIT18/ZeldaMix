@@ -117,10 +117,13 @@ CharmBoss g_bossInfo;  // its progress / state
 
 void* scan_actor(void* p, void*) {
   fopAc_ac_c* a = static_cast<fopAc_ac_c*>(p);
-  if (a == nullptr || !fopAcM_IsActor(a) || a->group != fopAc_ENEMY_e)
+  if (a == nullptr || !fopAcM_IsActor(a) || a->group != fopAc_ENEMY_e) {
     return nullptr;
+  }
   Seen& s = g_seen[fopAcM_GetID(a)];
-  if (a->health > s.max) s.max = a->health;
+  if (a->health > s.max) {
+    s.max = a->health;
+  }
   s.frame = g_frame;
   const int r = boss_rank(fopAcM_GetName(a));
   CharmBoss info;
@@ -164,9 +167,13 @@ struct Boss {
 } g_bossBar;
 
 bool can_show() {
-  if (!heros_charm_worn() || link_tp_mode() || !ww_link_shown()) return false;
-  if (dComIfGp_event_runCheck()) return false;  // (WW: not in events)
-  return !daPy_py_c::checkNowWolf();            // (the wolf isn't WW Link)
+  if (!heros_charm_worn() || link_tp_mode() || !ww_link_shown()) {
+    return false;
+  }
+  if (dComIfGp_event_runCheck()) {
+    return false;  // (WW: not in events)
+  }
+  return !daPy_py_c::checkNowWolf();  // (the wolf isn't WW Link)
 }
 
 // dev ZM_DEV_CHARMMARK=dx,dy: a white dot on the projected attention point; the
@@ -188,7 +195,9 @@ bool trace_on() {
 
 void lab_worn() {
   static bool s_done = false;
-  if (s_done || daPy_getPlayerActorClass() == nullptr) return;
+  if (s_done || daPy_getPlayerActorClass() == nullptr) {
+    return;
+  }
   s_done = true;
   if (const char* v = std::getenv("ZM_DEV_CHARMWORN");
       v != nullptr && *v == '1') {
@@ -205,7 +214,9 @@ void lab_drain() {
   static int s_v[3] = {0, 60, 0};
   static const bool s_on = [] {
     const char* e = std::getenv("ZM_DEV_CHARMDRAIN");
-    if (e != nullptr) std::sscanf(e, "%d,%d,%d", &s_v[0], &s_v[1], &s_v[2]);
+    if (e != nullptr) {
+      std::sscanf(e, "%d,%d,%d", &s_v[0], &s_v[1], &s_v[2]);
+    }
     return e != nullptr && s_v[1] > 0;
   }();
   static fpc_ProcID s_started = fpcM_ERROR_PROCESS_ID_e;
@@ -216,8 +227,9 @@ void lab_drain() {
     dev("lab: boss health set to {}", s_v[2]);
   }
   if (!s_on || g_boss == nullptr || g_frame % u32(s_v[1]) != 0 ||
-      dComIfGp_event_runCheck())
+      dComIfGp_event_runCheck()) {
     return;
+  }
   if (g_boss->health > s_v[0]) {
     g_boss->health -= s16(s_v[0]);
     dev("lab: boss drained to {}", int(g_boss->health));
@@ -232,9 +244,12 @@ void lab_poke() {
                                  : 0;
   static int s_n = 0;
   if (s_every <= 0 || g_boss == nullptr || !g_bossInfo.begun ||
-      g_bossInfo.beaten || dComIfGp_event_runCheck())
+      g_bossInfo.beaten || dComIfGp_event_runCheck()) {
     return;
-  if (++s_n % s_every == 0) charm_boss_poke(g_boss);
+  }
+  if (++s_n % s_every == 0) {
+    charm_boss_poke(g_boss);
+  }
 }
 
 void zako_frame(bool show) {
@@ -244,8 +259,9 @@ void zako_frame(bool show) {
     t = att->LockonTarget(0);
     if (t != nullptr &&
         (t->group != fopAc_ENEMY_e || boss_rank(fopAcM_GetName(t)) >= 0 ||
-         max_health(t) <= 0))
+         max_health(t) <= 0)) {
       t = nullptr;
+    }
   }
   if (t != nullptr) {
     const int max = max_health(t), hp = std::max<int>(0, t->health);
@@ -257,9 +273,13 @@ void zako_frame(bool show) {
     g_zako.hp = hp;
     g_zako.max = max;
     g_zako.ratio = std::clamp(f32(hp) / f32(max), 0.0f, 1.0f);
-    if (g_zako.fade < 10) g_zako.fade++;
+    if (g_zako.fade < 10) {
+      g_zako.fade++;
+    }
   } else {
-    if (g_zako.fade > 0) g_zako.fade--;
+    if (g_zako.fade > 0) {
+      g_zako.fade--;
+    }
     if (g_zako.fade == 0 && g_zako.id != fpcM_ERROR_PROCESS_ID_e) {
       dev("charm: enemy bar off");
       g_zako.id = fpcM_ERROR_PROCESS_ID_e;
@@ -307,7 +327,9 @@ void boss_frame(bool show) {
     s.hp = hp;
     s.max = max;
     s.ratio = std::clamp(info.fill, 0.0f, 1.0f);
-    if (s.intro < 30) s.intro++;
+    if (s.intro < 30) {
+      s.intro++;
+    }
     if (s.fade < 10) {
       s.fade++;
     } else {  // WW dMeter_bossAnime: the skull's chatter, then its eyes
@@ -329,13 +351,17 @@ void boss_frame(bool show) {
 // ---- drawing ----
 J2DPicture* picture(const char* name) {
   u8* res = ww_res_load(std::string("charm/") + name + ".bti");
-  if (res == nullptr) return nullptr;
+  if (res == nullptr) {
+    return nullptr;
+  }
   return new J2DPicture(reinterpret_cast<const ResTIMG*>(res));
 }
 
 void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr,
          int b, f32 a) {
-  if (x1 <= x0 || y1 <= y0 || a <= 0.0f) return;
+  if (x1 <= x0 || y1 <= y0 || a <= 0.0f) {
+    return;
+  }
   const JUtility::TColor c(u8(r), u8(gr), u8(b),
                            u8(std::clamp(a, 0.0f, 255.0f)));
   g->setColor(c, c, c, c);
@@ -349,17 +375,22 @@ void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr,
 // (EnemyHP_00_BossHP.bflan / BossHP_00_BossHP.bflan, matching tp_magic.cpp)
 void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 halfH,
          int tiles, f32 a) {
-  if (full <= 0.0f || len <= 0.0f) return;
+  if (full <= 0.0f || len <= 0.0f) {
+    return;
+  }
   const f32 fill = std::min(len, full);
   const f32 seg = full / f32(tiles * 2);
   for (int i = 0; i < tiles * 2; i++) {
     const f32 s0 = seg * f32(i);
-    if (s0 >= fill) break;
+    if (s0 >= fill) {
+      break;
+    }
     const f32 s1 = std::min(fill, seg * f32(i + 1));
-    if (i & 1)
+    if (i & 1) {
       box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 225, 35, 33, a);
-    else
+    } else {
       box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 248, 36, 33, a);
+    }
   }
 }
 
@@ -372,7 +403,9 @@ f32 skull_lift(int frame) {
                {25, 0}, {26, 0}, {27, 4}, {28, 0}, {29, 0}, {30, 3},
                {31, 0}, {32, 0}, {33, 2}, {34, 0}, {35, 0}, {36, 1},
                {37, 0}, {38, 0}, {39, 1}, {40, 0}};
-  if (frame <= 0 || frame >= 40) return 0.0f;
+  if (frame <= 0 || frame >= 40) {
+    return 0.0f;
+  }
   for (size_t i = 1; i < sizeof(kKeys) / sizeof(kKeys[0]); i++) {
     if (f32(frame) <= kKeys[i].f) {
       const f32 t =
@@ -384,16 +417,22 @@ f32 skull_lift(int frame) {
 }
 
 void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
-  if (g_zako.fade <= 0 || g_zako.id == fpcM_ERROR_PROCESS_ID_e) return;
+  if (g_zako.fade <= 0 || g_zako.id == fpcM_ERROR_PROCESS_ID_e) {
+    return;
+  }
   fopAc_ac_c* t = fopAcM_SearchByID(g_zako.id);
   static cXyz s_last(0, 0, 0);
   if (t != nullptr) {
     cXyz p;
     mDoLib_project(&t->attention_info.position, &p);
     // (critic r1: behind the camera it projects far out)
-    if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) s_last = p;
+    if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) {
+      s_last = p;
+    }
   }
-  if (std::fabs(s_last.x) >= 1e4f || std::fabs(s_last.y) >= 1e4f) return;
+  if (std::fabs(s_last.x) >= 1e4f || std::fabs(s_last.y) >= 1e4f) {
+    return;
+  }
   // WW fopMsgM_valueIncrease(10, n, 0)
   const f32 a = hud * (f32(g_zako.fade) / 10.0f) * (f32(g_zako.fade) / 10.0f);
   // WWHD (critic r1, _ref/wwhd_bow aim_locked): the frame's top-left corner at
@@ -429,7 +468,9 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
 // panes are wider than their glyphs, so their boxes would "touch" it).
 f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
                   bool narrow) {
-  if (d == nullptr) return 0.0f;
+  if (d == nullptr) {
+    return 0.0f;
+  }
   f32 newBottom = y1;
   f32 boxes[6][2];  // (top, bottom of the HUD panes in its width)
   int n = 0;
@@ -441,8 +482,9 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
        {d->mpButtonCrossParent, d->mpTextI, d->mpTextM, d->mpRupeeParent[0],
         d->mpRupeeParent[1], d->mpRupeeParent[2]}) {
     if (m == nullptr || m->getPanePtr() == nullptr ||
-        !m->getPanePtr()->isVisible() || m->getAlphaRate() <= 0.0f)
+        !m->getPanePtr()->isVisible() || m->getAlphaRate() <= 0.0f) {
       continue;
+    }
     const Vec a = m->getPanePtr()->getGlbVtx(0),
               b = m->getPanePtr()->getGlbVtx(3);
     const f32 px0 = std::fmin(a.x, b.x), px1 = std::fmax(a.x, b.x),
@@ -466,9 +508,12 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
     const f32 lift = y1 - newBottom;
     for (int i = 0; i < n; ++i) {
       // (clear of it)
-      if (boxes[i][1] <= y0 - lift || boxes[i][0] >= y1 - lift) continue;
-      if (boxes[i][0] - 4.0f * s < newBottom)
+      if (boxes[i][1] <= y0 - lift || boxes[i][0] >= y1 - lift) {
+        continue;
+      }
+      if (boxes[i][0] - 4.0f * s < newBottom) {
         newBottom = boxes[i][0] - 4.0f * s, moved = true;
+      }
     }
   }
   return y1 - newBottom;
@@ -478,7 +523,9 @@ const dMeter2Draw_c* g_drawMeter = nullptr;
 void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
   const bool narrow = s < sH * 0.999f;
   const Boss& b = g_bossBar;
-  if (b.fade <= 0 || b.id == fpcM_ERROR_PROCESS_ID_e) return;
+  if (b.fade <= 0 || b.id == fpcM_ERROR_PROCESS_ID_e) {
+    return;
+  }
   static J2DPicture* s_skull = nullptr;
   static J2DPicture* s_jaw = nullptr;
   static J2DPicture* s_eye = nullptr;
@@ -545,9 +592,10 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
   // eyes: WW's on-phase, with WWHD's 5-frame fade in / out
   // (LoopBossIcon_00_BossEye.bflan)
   f32 eyeA = 0.0f;
-  if (b.fade >= 10 && b.eyeOn)
+  if (b.fade >= 10 && b.eyeOn) {
     eyeA = std::clamp(std::min(f32(b.eye) / 5.0f, f32(b.eyeEnd - b.eye) / 5.0f),
                       0.0f, 1.0f);
+  }
   if (s_eye != nullptr && eyeA > 0.0f) {
     s_eye->setAlpha(u8(std::clamp(255.0f * a * eyeA, 0.0f, 255.0f)));
     for (const f32 ex : {-10.1f, 10.0f}) {
@@ -555,8 +603,9 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
                   8.4f * s, 8.4f * s, false, false, false);
     }
   }
-  if (trace_on() && g_frame % 30 == 0)
+  if (trace_on() && g_frame % 30 == 0) {
     dev("charm: boss bar alpha {:.2f} fill {:.2f} intro {}", a, scale, b.intro);
+  }
 }
 
 }  // namespace
@@ -568,22 +617,28 @@ bool heros_charm_worn() {
 
 int heros_charm_button(u8 btn) {
   if (btn > 1 || link_tp_mode() || ww_ring_select(btn) != kTpHerosCharm ||
-      !ww_item_owned(kRingHerosCharm))
+      !ww_item_owned(kRingHerosCharm)) {
     return -1;
+  }
   const bool on = !heros_charm_worn();
-  if (on)
+  if (on) {
     save_byte() |= kWornBit;
-  else
+  } else {
     save_byte() &= u8(~kWornBit);
+  }
   ww_se_start(on ? kSeEquipOn : kSeEquipOff, nullptr, 0, 0);
   dev("charm: {} ({})", on ? "worn" : "taken off", btn == 0 ? "X" : "Y");
   return 0;  // (FALSE: no proc, as WW's own non-proc items)
 }
 
 bool heros_charm_mask_shown() {
-  if (!heros_charm_worn() || link_tp_mode()) return false;
+  if (!heros_charm_worn() || link_tp_mode()) {
+    return false;
+  }
   daPy_py_c* pl = daPy_getPlayerActorClass();
-  if (pl == nullptr || pl->checkWolf()) return false;
+  if (pl == nullptr || pl->checkWolf()) {
+    return false;
+  }
   // WW checkMaskDraw: not while a demo (a scripted cutscene's actor) holds him
   return pl->demoActorID == 0 || dDemo_c::m_object == nullptr ||
          dDemo_c::getActor(pl->demoActorID) == nullptr;
@@ -604,8 +659,9 @@ void heros_charm_frame() {
   g_bossRank = 99;
   g_bossInfo = CharmBoss();
   fopAcIt_Judge(scan_actor, nullptr);
-  for (auto it = g_seen.begin(); it != g_seen.end();)
+  for (auto it = g_seen.begin(); it != g_seen.end();) {
     it = it->second.frame != g_frame ? g_seen.erase(it) : std::next(it);
+  }
   lab_drain();
   lab_poke();
   const bool show = can_show();
@@ -620,13 +676,21 @@ void heros_charm_frame() {
 }
 
 void heros_charm_draw(dMeter2Draw_c* d) {
-  if (g_zako.fade <= 0 && g_bossBar.fade <= 0) return;
-  if (d == nullptr || d->mpLifeParent == nullptr) return;
+  if (g_zako.fade <= 0 && g_bossBar.fade <= 0) {
+    return;
+  }
+  if (d == nullptr || d->mpLifeParent == nullptr) {
+    return;
+  }
   // (TP's HUD: hidden in menus etc., as the magic meter)
   const f32 hud = d->mpLifeParent->getAlphaRate();
-  if (hud <= 0.0f) return;
+  if (hud <= 0.0f) {
+    return;
+  }
   J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
-  if (g == nullptr) return;
+  if (g == nullptr) {
+    return;
+  }
   g->setup2D();
   // TP's visible screen (mDoGph_gInf_c, as TP's own view draws): WWHD's layout
   // scaled to its height, or smaller in a narrow window, so the boss bar keeps

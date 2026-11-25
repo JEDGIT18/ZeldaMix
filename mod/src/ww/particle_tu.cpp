@@ -105,9 +105,13 @@ bool g_particleFailed = false;
 class ParticlePacket : public J3DPacket {
  public:
   void draw() override {
-    if (!g_particleControl) return;
+    if (!g_particleControl) {
+      return;
+    }
     view_class* view = ::dComIfGd_getView();
-    if (!view) return;
+    if (!view) {
+      return;
+    }
     JPADrawInfo info(view->viewMtx, view->fovy, view->aspect);
     // GameCube defaults WW's JParticle assumes but never sets: TP's materials
     // leave TEV swap tables/modes behind, which turns intensity textures into
@@ -142,8 +146,12 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
     if (const char* e = std::getenv("ZM_DEV_NOPTCL")) {
       for (const char* p = e; *p;) {
         v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
-        while (*p == ',' || *p == ' ') p++;
-        if (v.size() > 32) break;
+        while (*p == ',' || *p == ' ') {
+          p++;
+        }
+        if (v.size() > 32) {
+          break;
+        }
       }
     }
     return v;
@@ -165,8 +173,9 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
 JKRSolidHeap* ww_particle_heap() {
   // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle
   // pools are bigger
-  if (!g_particleHeap)
+  if (!g_particleHeap) {
     g_particleHeap = ::mDoExt_createSolidHeapFromGame(0x400000, 0x20);
+  }
   return g_particleHeap;
 }
 }  // namespace ww
@@ -190,8 +199,12 @@ void hammer_whirl(void* emitter, MtxP mtx) {
 // sparks...) once.
 bool ww_particles_init() {
   using namespace ww;
-  if (g_particleControl) return true;
-  if (g_particleFailed) return false;
+  if (g_particleControl) {
+    return true;
+  }
+  if (g_particleFailed) {
+    return false;
+  }
   g_particleFailed = true;  // until it succeeds: one attempt
   const std::string path = hd_cache_dir() + "/particle/common.jpc";
   std::FILE* f = std::fopen(path.c_str(), "rb");
@@ -245,7 +258,9 @@ bool ww_particles_init() {
 // Once per frame, after WW Link's code ran (WW: dComIfGp_particle_calc3D in the
 // play scene).
 void ww_particles_calc() {
-  if (!ww::g_particleControl) return;
+  if (!ww::g_particleControl) {
+    return;
+  }
   ww::g_particleControl->calc3D();
   // dev: live emitters / particles when the count changes
   static u32 s_lastEmitters = 0;
@@ -262,8 +277,9 @@ void ww_particles_calc() {
 // Draw phase: queues WW's particles into TP's translucent list, sorted at
 // sortPos.
 void ww_particles_queue(cXyz sortPos) {
-  if (ww::g_particleControl)
+  if (ww::g_particleControl) {
     ::dComIfGd_entryZSortXluList(&ww::g_particlePacket, sortPos);
+  }
 }
 
 // Before WW Link's body goes away: his emitters hold callbacks that live in the

@@ -61,16 +61,22 @@ Cmd g_cmd;
       [](void* ac, void* d) -> void* {
         F* f = (F*)d;
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
-        if (a == nullptr || !fopAcM_IsActor(a) || fopAcM_GetName(a) != f->prof)
+        if (a == nullptr || !fopAcM_IsActor(a) ||
+            fopAcM_GetName(a) != f->prof) {
           return nullptr;
+        }
         // (Phantom Zant himself, not his portals, points and shots)
         if (f->prof == ::fpcNm_E_PZ_e) {
           CharmBoss info;
-          if (!charm_boss_info(a, &info)) return nullptr;
+          if (!charm_boss_info(a, &info)) {
+            return nullptr;
+          }
         }
         if (f->n < 0) {
           const f32 dd = (a->current.pos - *f->from).abs();
-          if (dd < f->best) f->best = dd, f->a = a;
+          if (dd < f->best) {
+            f->best = dd, f->a = a;
+          }
         } else if (f->i++ == f->n) {
           f->a = a;
         }
@@ -90,30 +96,34 @@ void trace_actor(const char* what, ::fopAc_ac_c* a) {
 
 void read_file(const char* path) {
   FILE* f = std::fopen(path, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   Cmd c;
   char line[160];
   while (std::fgets(line, sizeof(line), f)) {
     line[std::strcspn(line, "\r\n")] = 0;
-    if (std::strncmp(line, "POS=", 4) == 0)
+    if (std::strncmp(line, "POS=", 4) == 0) {
       std::snprintf(c.pos, sizeof(c.pos), "%s", line + 4);
-    else if (std::strncmp(line, "FACE=", 5) == 0)
+    } else if (std::strncmp(line, "FACE=", 5) == 0) {
       std::snprintf(c.face, sizeof(c.face), "%s", line + 5);
-    else if (std::strncmp(line, "LIST=", 5) == 0)
+    } else if (std::strncmp(line, "LIST=", 5) == 0) {
       std::snprintf(c.list, sizeof(c.list), "%s", line + 5);
-    else if (std::strncmp(line, "HP=", 3) == 0)
+    } else if (std::strncmp(line, "HP=", 3) == 0) {
       std::snprintf(c.hp, sizeof(c.hp), "%s", line + 3);
-    else if (std::strncmp(line, "STEER=", 6) == 0)
+    } else if (std::strncmp(line, "STEER=", 6) == 0) {
       std::snprintf(c.steer, sizeof(c.steer), "%s", line + 6);
-    else if (std::strncmp(line, "MAXLIFE=", 8) == 0)
+    } else if (std::strncmp(line, "MAXLIFE=", 8) == 0) {
       c.maxLife = std::atoi(line + 8);
-    else if (std::strncmp(line, "ROLLEVERY=", 10) == 0)
+    } else if (std::strncmp(line, "ROLLEVERY=", 10) == 0) {
       c.rollEvery = std::atoi(line + 10);
-    else if (std::strncmp(line, "DTDODGE", 7) == 0)
+    } else if (std::strncmp(line, "DTDODGE", 7) == 0) {
       c.dtDodge = true;
-    else if (std::strncmp(line, "TRACE=", 6) == 0) {
+    } else if (std::strncmp(line, "TRACE=", 6) == 0) {
       std::sscanf(line + 6, "%x,%d", &c.traceProf, &c.traceEvery);
-      if (c.traceEvery <= 0) c.traceEvery = 15;
+      if (c.traceEvery <= 0) {
+        c.traceEvery = 15;
+      }
     }
   }
   std::fclose(f);
@@ -132,17 +142,28 @@ void progress_trace() {
       [](void* ac, void*) -> void* {
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
         if (a == nullptr || !fopAcM_IsActor(a) ||
-            charm_boss_rank(fopAcM_GetName(a)) < 0)
+            charm_boss_rank(fopAcM_GetName(a)) < 0) {
           return nullptr;
+        }
         CharmBoss info;
-        if (!charm_boss_info(a, &info)) return nullptr;
+        if (!charm_boss_info(a, &info)) {
+          return nullptr;
+        }
         const u32 id = fopAcM_GetID(a);
         Seen* slot = nullptr;
-        for (Seen& e : s_seen)
-          if (e.id == id) slot = &e;
-        for (Seen& e : s_seen)
-          if (slot == nullptr && e.id == 0) slot = &e;
-        if (slot == nullptr) slot = &s_seen[0];
+        for (Seen& e : s_seen) {
+          if (e.id == id) {
+            slot = &e;
+          }
+        }
+        for (Seen& e : s_seen) {
+          if (slot == nullptr && e.id == 0) {
+            slot = &e;
+          }
+        }
+        if (slot == nullptr) {
+          slot = &s_seen[0];
+        }
         if (slot->id != id || std::strcmp(slot->src, info.src) != 0) {
           ::zm::dev(
               "mini: {:#x} id {} {} fill {:.2f} begun {} beaten {} at ({:.0f}, {:.0f}, {:.0f})",
@@ -162,10 +183,14 @@ void progress_trace() {
 void tn_trace(const cXyz& me) {
   static int s_last = -1;
   ::fopAc_ac_c* a = find_actor(::fpcNm_B_TN_e, -1, me);
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   daB_TN_c* b = static_cast<daB_TN_c*>(a);
   const int key = b->mActionMode1 << 8 | b->mActionMode2;
-  if (key == s_last) return;
+  if (key == s_last) {
+    return;
+  }
   s_last = key;
   ::daAlink_c* al = ::daAlink_getAlinkActorClass();
   ::zm::dev(
@@ -180,7 +205,9 @@ void tn_trace(const cXyz& me) {
 void ww_mini_lab(::daAlink_c* alink) {
   using namespace minilab;
   static const char* s_path = std::getenv("ZM_DEV_MINIFILE");
-  if (s_path == nullptr || alink == nullptr) return;
+  if (s_path == nullptr || alink == nullptr) {
+    return;
+  }
   progress_trace();
   tn_trace(alink->current.pos);
   static int s_poll = 0;
@@ -210,7 +237,9 @@ void ww_mini_lab(::daAlink_c* alink) {
                                         : static_cast<::fopAc_ac_c*>(alink);
   auto set_yaw = [&](s16 y) {
     alink->shape_angle.y = alink->current.angle.y = y;
-    if (ww && b != nullptr) b->shape_angle.y = b->current.angle.y = y;
+    if (ww && b != nullptr) {
+      b->shape_angle.y = b->current.angle.y = y;
+    }
   };
   static char s_pos[96] = {}, s_face[64] = {}, s_list[32] = {}, s_hp[48] = {},
               s_steerDone[64] = {};
@@ -220,8 +249,12 @@ void ww_mini_lab(::daAlink_c* alink) {
     f32 yaw = -1.0f;
     if (std::sscanf(g_cmd.pos, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
       alink->current.pos = alink->old.pos = p;
-      if (ww && b != nullptr) b->current.pos = b->old.pos = p;
-      if (yaw >= 0.0f) set_yaw(s16(yaw * 182.044f));
+      if (ww && b != nullptr) {
+        b->current.pos = b->old.pos = p;
+      }
+      if (yaw >= 0.0f) {
+        set_yaw(s16(yaw * 182.044f));
+      }
       ::zm::dev("minilab: moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}", p.x,
                 p.y, p.z, yaw);
     }
@@ -233,8 +266,9 @@ void ww_mini_lab(::daAlink_c* alink) {
     bool ok = false;
     if (g_cmd.face[0] == '@' &&
         std::sscanf(g_cmd.face + 1, "%x,%d", &prof, &n) >= 1) {
-      if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos))
+      if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
         fp = a->current.pos, ok = true;
+      }
     } else {
       ok = std::sscanf(g_cmd.face, "%f,%f,%f", &fp.x, &fp.y, &fp.z) == 3;
     }
@@ -246,25 +280,31 @@ void ww_mini_lab(::daAlink_c* alink) {
   if (std::strcmp(g_cmd.list, s_list) != 0) {
     std::snprintf(s_list, sizeof(s_list), "%s", g_cmd.list);
     int prof = 0;
-    if (std::sscanf(g_cmd.list, "%x", &prof) == 1)
+    if (std::sscanf(g_cmd.list, "%x", &prof) == 1) {
       for (int i = 0; i < 32; i++) {
         ::fopAc_ac_c* a = find_actor(prof, i, me->current.pos);
-        if (a == nullptr) break;
+        if (a == nullptr) {
+          break;
+        }
         trace_actor("list", a);
       }
+    }
   }
   if (std::strcmp(g_cmd.hp, s_hp) != 0) {
     std::snprintf(s_hp, sizeof(s_hp), "%s", g_cmd.hp);
     int prof = 0, n = -1, v = 0;
     if (g_cmd.hp[0] == '@' &&
-        std::sscanf(g_cmd.hp + 1, "%x,%d,%d", &prof, &n, &v) == 3)
+        std::sscanf(g_cmd.hp + 1, "%x,%d,%d", &prof, &n, &v) == 3) {
       if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
         a->health = s16(v);
         trace_actor("health set", a);
       }
+    }
   }
   static int s_maxLife = 0;  // (stays: the driver scripts rewrite the file)
-  if (g_cmd.maxLife > 0) s_maxLife = g_cmd.maxLife;
+  if (g_cmd.maxLife > 0) {
+    s_maxLife = g_cmd.maxLife;
+  }
   if (s_maxLife > 0 &&
       (::dComIfGs_getMaxLife() != s_maxLife * 5 ||
        (::dComIfGs_getLife() > 0 && ::dComIfGs_getLife() <= 16))) {
@@ -274,12 +314,15 @@ void ww_mini_lab(::daAlink_c* alink) {
     ::dComIfGs_setLife(u16(s_maxLife * 4));
   }
   static int s_tf = 0;
-  if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0)
+  if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0) {
     for (int i = 0; i < 8; i++) {
       ::fopAc_ac_c* a = find_actor(g_cmd.traceProf, i, me->current.pos);
-      if (a == nullptr) break;
+      if (a == nullptr) {
+        break;
+      }
       trace_actor("trace", a);
     }
+  }
   // DTDODGE: while the Deku Toad is up in its jump (e_dt.cpp:1041 executeJump
   // modes 1-3) he stands; the frame it picks its landing spot (mode 4: his
   // place + 20 frames of his run - none, he stands) he runs off (away from the
@@ -349,7 +392,9 @@ void ww_mini_lab(::daAlink_c* alink) {
       std::sscanf(g_cmd.steer + 8, ",%f,%f", &nearD, &roll);
       if (::fopAc_ac_c* a = find_actor(::fpcNm_E_MK_e, -1, me->current.pos)) {
         ::fopAc_ac_c* p = reinterpret_cast<::e_mk_class*>(a)->hasira;
-        if (p != nullptr) t = p->current.pos, ok = true;
+        if (p != nullptr) {
+          t = p->current.pos, ok = true;
+        }
       }
     } else if (std::strncmp(g_cmd.steer, "dttongue", 8) == 0) {
       // the Deku Toad's tongue (its weak point while down)
@@ -367,8 +412,9 @@ void ww_mini_lab(::daAlink_c* alink) {
         if (bd < 900.0f && td > bd && bd > 1.0f && td > 1.0f &&
             (bx * tx + bz * tz) / (bd * td) > 0.5f) {
           f32 px = -bz / bd, pz = bx / bd;  // (perpendicular to him -> body)
-          if (px * -bx + pz * -bz < 0.0f && (tx * px + tz * pz) < 0.0f)
+          if (px * -bx + pz * -bz < 0.0f && (tx * px + tz * pz) < 0.0f) {
             px = -px, pz = -pz;
+          }
           t.set(c.x + px * 750.0f, t.y, c.z + pz * 750.0f);
         }
       }
@@ -410,9 +456,11 @@ void ww_mini_lab(::daAlink_c* alink) {
     } else if (g_cmd.steer[0] == '@') {
       // (attack: its attention point)
       if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &nearD,
-                      &roll) >= 1)
-        if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos))
+                      &roll) >= 1) {
+        if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
           t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;
+        }
+      }
     } else {
       ok = std::sscanf(g_cmd.steer, "%f,%f,%f,%f,%f", &t.x, &t.y, &t.z, &nearD,
                        &roll) >= 3;
@@ -433,7 +481,9 @@ void ww_mini_lab(::daAlink_c* alink) {
                              b->mCurProc >= ww::daPy_lk_c::daPyProc_CUT_A_e &&
                              b->mCurProc <= ww::daPy_lk_c::daPyProc_CUT_EB_e;
         // (WW turns his combo himself)
-        if (!cutting) set_yaw(cM_atan2s(dx, dz));
+        if (!cutting) {
+          set_yaw(cM_atan2s(dx, dz));
+        }
         pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
         // (roll -N: B every N frames - fast enough to chain WW's combo)
         const int every = roll <= -2.0f ? int(-roll) : 12;
@@ -468,17 +518,22 @@ void ww_mini_lab(::daAlink_c* alink) {
           s_bestD = 1e30f, s_stuck = s_round = s_tries = 0;
         }
         // (only a walk that gets nowhere)
-        if (b != nullptr && ww && b->mCurProc != ww::daPy_lk_c::daPyProc_MOVE_e)
+        if (b != nullptr && ww &&
+            b->mCurProc != ww::daPy_lk_c::daPyProc_MOVE_e) {
           s_stuck = 0;
-        if (d < s_bestD - 5.0f)
+        }
+        if (d < s_bestD - 5.0f) {
           s_bestD = d, s_stuck = 0;
-        else if (++s_stuck > 15 && s_round == 0)
+        } else if (++s_stuck > 15 && s_round == 0) {
           s_round = 35, s_stuck = 0, s_bestD = d, s_tries++;
+        }
         s16 side = 0;
         if (s_round > 0) {
           // (twice one way, then twice the other)
           side = (s_tries & 2) ? -0x3800 : 0x3800;
-          if (--s_round == 0) s_bestD = 1e30f;
+          if (--s_round == 0) {
+            s_bestD = 1e30f;
+          }
         }
         const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) + side -
                                     ::dCam_getControledAngleY(cam)));
@@ -494,11 +549,12 @@ void ww_mini_lab(::daAlink_c* alink) {
           pad.mPressedButtonFlags |= PAD_BUTTON_A;
         }
         static int s_st = 0;
-        if ((s_st++ % 30) == 0)
+        if ((s_st++ % 30) == 0) {
           ::zm::dev(
               "minilab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} from ({:.0f}, {:.0f}) side {:#x}",
               t.x, t.y, t.z, d, me->current.pos.x, me->current.pos.z,
               int(u16(side)));
+        }
       }
     }
   }

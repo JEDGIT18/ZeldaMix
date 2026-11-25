@@ -54,9 +54,10 @@ void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime,
 }
 
 static bool zm_throw_proc(const daPy_lk_c* b) {
-  if (s_td.kind == 1)
+  if (s_td.kind == 1) {
     return b->mCurProc == daPy_lk_c::daPyProc_FALL_e ||
            b->mCurProc == daPy_lk_c::daPyProc_LAND_e;
+  }
   return b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e ||
          b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_UP_e ||
          b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_WALL_e;
@@ -67,9 +68,15 @@ static bool zm_throw_proc(const daPy_lk_c* b) {
 // (procLargeDamageUp: dComIfGp_evmng_cutEnd), and the rest of the event (the
 // trail Goron's talk) is TP Link's, WW Link drawn for him
 bool zm_throw_own_event(daPy_lk_c* b) {
-  if (b == nullptr) return false;
-  if (s_td.req) return true;
-  if (!s_td.active || !zm_throw_proc(b)) return false;
+  if (b == nullptr) {
+    return false;
+  }
+  if (s_td.req) {
+    return true;
+  }
+  if (!s_td.active || !zm_throw_proc(b)) {
+    return false;
+  }
   return !(b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_UP_e &&
            b->mProcVar0.m34D0 <= 0 &&
            b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getRate() < 0.01f);
@@ -77,7 +84,9 @@ bool zm_throw_own_event(daPy_lk_c* b) {
 
 static void zm_throw_flags(bool on) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || on == s_td.flying) return;
+  if (a == nullptr || on == s_td.flying) {
+    return;
+  }
   s_td.flying = on;
   if (on) {
     a->onModeFlg(::daAlink_c::MODE_JUMP);
@@ -91,7 +100,9 @@ static void zm_throw_flags(bool on) {
 // Before his frame (ww_body.inc): the throw TP Link's checkDamageAction would
 // start, then TP's flight
 void zm_throw_damage_pre(daPy_lk_c* b) {
-  if (b == nullptr) return;
+  if (b == nullptr) {
+    return;
+  }
   if (s_td.req) {
     s_td.req = false;
     // (TP: commonProcInitNotSameProc)
@@ -118,9 +129,10 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
       b->mNormalSpeed = s_td.h;
       // (TP's proc runs in its init's frame: its first deceleration comes
       // before the first move)
-      if (s_td.kind != 1)
+      if (s_td.kind != 1) {
         cLib_chaseF(&b->mNormalSpeed, 0.0f,
                     ::daAlinkHIO_damLarge_c0::m.mDeceleration);
+      }
       b->speed.y = s_td.v;
       b->mAcch.ClrGroundHit();
       ::dComIfGp_getVibration().StartShock(6, 0x1F, ::cXyz(0.0f, 1.0f, 0.0f));
@@ -137,7 +149,9 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
       return;
     }
   }
-  if (!s_td.active) return;
+  if (!s_td.active) {
+    return;
+  }
   if (!zm_throw_proc(b)) {
     s_td.active = false;
     zm_throw_flags(false);

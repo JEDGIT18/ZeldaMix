@@ -12,7 +12,9 @@ Mtx34 mtx_mul(const Mtx34& a, const Mtx34& b) {
     for (int j = 0; j < 4; j++) {
       float v = a[i * 4 + 0] * b[0 * 4 + j] + a[i * 4 + 1] * b[1 * 4 + j] +
                 a[i * 4 + 2] * b[2 * 4 + j];
-      if (j == 3) v += a[i * 4 + 3];
+      if (j == 3) {
+        v += a[i * 4 + 3];
+      }
       r[i * 4 + j] = v;
     }
   }
@@ -87,7 +89,9 @@ std::vector<Mtx34> bone_world_matrices(const bfres::Skeleton& s) {
 static std::array<float, 3> normalize(std::array<float, 3> v) {
   const float l = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
   if (l > 1e-8f) {
-    for (float& x : v) x /= l;
+    for (float& x : v) {
+      x /= l;
+    }
   }
   return v;
 }
@@ -109,17 +113,29 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
     const auto* u0 = vb.find("_u0");
     const auto* i0 = vb.find("_i0");
     const auto* w0 = vb.find("_w0");
-    if (!p0) throw FormatError("shape " + sh.name + " has no positions");
+    if (!p0) {
+      throw FormatError("shape " + sh.name + " has no positions");
+    }
     for (uint32_t vi = 0; vi < vb.count; vi++) {
       float p[4] = {0, 0, 0, 1}, n[4] = {0, 1, 0, 0}, c[4] = {1, 1, 1, 1},
             u[4] = {0, 0, 0, 0};
       float idx[4] = {0, 0, 0, 0}, wt[4] = {1, 0, 0, 0};
       vb.read(*p0, vi, p);
-      if (n0) vb.read(*n0, vi, n);
-      if (c0) vb.read(*c0, vi, c);
-      if (u0) vb.read(*u0, vi, u);
-      if (i0) vb.read(*i0, vi, idx);
-      if (w0) vb.read(*w0, vi, wt);
+      if (n0) {
+        vb.read(*n0, vi, n);
+      }
+      if (c0) {
+        vb.read(*c0, vi, c);
+      }
+      if (u0) {
+        vb.read(*u0, vi, u);
+      }
+      if (i0) {
+        vb.read(*i0, vi, idx);
+      }
+      if (w0) {
+        vb.read(*w0, vi, wt);
+      }
 
       std::array<int, 4> joints{-1, -1, -1, -1};
       std::array<float, 4> weights{0, 0, 0, 0};
@@ -147,7 +163,9 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
           sum += wt[k];
         }
         if (sum > 0) {
-          for (auto& x : weights) x /= sum;
+          for (auto& x : weights) {
+            x /= sum;
+          }
         }
       }
       s.positions.push_back(pos);
@@ -160,14 +178,19 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
     if (!sh.lods.empty()) {
       const auto& mesh = sh.lods[0];
       if (mesh.primitive == 4) {
-        for (uint32_t i : mesh.indices)
+        for (uint32_t i : mesh.indices) {
           s.triangles.push_back(i + mesh.firstVertex);
+        }
       } else if (mesh.primitive == 6) {
         for (size_t i = 2; i < mesh.indices.size(); i++) {
           uint32_t a = mesh.indices[i - 2], b = mesh.indices[i - 1],
                    c = mesh.indices[i];
-          if (a == b || b == c || a == c) continue;
-          if (i & 1) std::swap(a, b);
+          if (a == b || b == c || a == c) {
+            continue;
+          }
+          if (i & 1) {
+            std::swap(a, b);
+          }
           s.triangles.insert(s.triangles.end(), {a, b, c});
         }
       } else {

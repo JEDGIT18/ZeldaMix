@@ -256,7 +256,9 @@ void tag(std::vector<u8>& o, u8 group, u16 type,
   o.push_back(group);
   o.push_back(u8(type >> 8));
   o.push_back(u8(type));
-  for (u8 a : args) o.push_back(a);
+  for (u8 a : args) {
+    o.push_back(a);
+  }
 }
 // (15 X, 16 Y, else that tag)
 void button(std::vector<u8>& o, int b) {
@@ -266,8 +268,9 @@ void button(std::vector<u8>& o, int b) {
 // TP's control tags at the start and the end of the original (tag runs only)
 size_t lead_tags(const u8* t, size_t n) {
   size_t i = 0;
-  while (i + 1 < n && t[i] == 0x1A && t[i + 1] >= 2 && i + t[i + 1] <= n)
+  while (i + 1 < n && t[i] == 0x1A && t[i + 1] >= 2 && i + t[i + 1] <= n) {
     i += t[i + 1];
+  }
   return i;
 }
 
@@ -278,7 +281,9 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
   // trailing tags: the last tag run before the end (TP's banner auto-advance,
   // the choice's await)
   size_t end = origSize;
-  while (end > 0 && orig[end - 1] == 0) end--;
+  while (end > 0 && orig[end - 1] == 0) {
+    end--;
+  }
   size_t tailStart = end;
   for (size_t i = lead; i < end;) {
     if (orig[i] == 0x1A && i + 1 < end && orig[i + 1] >= 2) {
@@ -350,23 +355,25 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
       const char* e = std::strchr(p, ']');
       const std::string k = e ? std::string(p + 1, e) : "";
       int b = -2;
-      if (k == "A")
+      if (k == "A") {
         b = 10;
-      else if (k == "B")
+      } else if (k == "B") {
         b = 11;
-      else if (k == "L")
+      } else if (k == "L") {
         b = 13;
-      else if (k == "X")
+      } else if (k == "X") {
         b = 0;
-      else if (k == "Y")
+      } else if (k == "Y") {
         b = 1;
-      else {
+      } else {
         static const char* kItems[] = {"leaf", "hammer", "fire", "ice",
                                        "light"};
         for (int i = 0; i < 5; i++) {
           if (k == kItems[i]) {
             b = shade_item_button(i);
-            if (b < 0) b = 1;
+            if (b < 0) {
+              b = 1;
+            }
           }
         }
       }
@@ -377,7 +384,9 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
         continue;
       }
     }
-    if (*p == ' ') lastSpace = o.size();
+    if (*p == ' ') {
+      lastSpace = o.size();
+    }
     o.push_back(u8(*p));
     col++;
     p++;
@@ -389,15 +398,18 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
         if (o[i] == 0x1A && i + 1 < o.size()) {
           i += o[i + 1] - 1;
           after += 2;
-        } else
+        } else {
           after++;
+        }
       }
       col = after;
       lastSpace = std::string::npos;
       lines++;
     }
   }
-  if (lines > 4) zm::dev("shade text: message {} has {} lines", l.id, lines);
+  if (lines > 4) {
+    zm::dev("shade text: message {} has {} lines", l.id, lines);
+  }
   o.insert(o.end(), orig + tailStart, orig + end);
   o.push_back(0);
   return o;
@@ -408,10 +420,14 @@ std::map<u16, std::vector<u8>> g_built;
 bool on_message(ModContext*, const MessageOverrideContext* m,
                 MessageTextData* out, void* user) {
   const Line& l = *static_cast<const Line*>(user);
-  if (!shade_ww_lessons() || out == nullptr || m == nullptr) return false;
+  if (!shade_ww_lessons() || out == nullptr || m == nullptr) {
+    return false;
+  }
   const bool noBow =
       l.noBow != nullptr && !shade_bow_owned() && shade_bow_lesson();
-  if (!noBow && l.text == nullptr) return false;
+  if (!noBow && l.text == nullptr) {
+    return false;
+  }
   Line use = l;
   use.text = noBow ? l.noBow : l.text;
   std::vector<u8>& b = g_built[l.id];
@@ -432,10 +448,11 @@ void install_shade_text() {
     MessageOverrideHandle h{};
     if (svc_message->override_message_fn(mod_ctx, kGroup, l.id,
                                          MESSAGE_LANGUAGE_ENGLISH, on_message,
-                                         const_cast<Line*>(&l), &h) == MOD_OK)
+                                         const_cast<Line*>(&l), &h) == MOD_OK) {
       n++;
-    else
+    } else {
       zm::dev("shade text: could not override message {}", l.id);
+    }
   }
   zm::dev("shade text: {} lines ready", n);
 }

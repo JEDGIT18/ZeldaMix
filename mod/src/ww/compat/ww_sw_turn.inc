@@ -12,8 +12,9 @@
 // (port rule) also looks when this says such a wall is right ahead.
 bool zm_push_wall_near(daPy_lk_c* b) {
   if (b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_SWIM) ||
-      !b->mAcch.ChkGroundHit())
+      !b->mAcch.ChkGroundHit()) {
     return false;
+  }
   const f32 s = cM_ssin(b->shape_angle.y), c = cM_scos(b->shape_angle.y);
   const f32 reach = 25.0f + b->mAcchCir[0].GetWallR();
   ::dBgS_LinChk lin;
@@ -22,9 +23,13 @@ bool zm_push_wall_near(daPy_lk_c* b) {
   cXyz to(from.x + s * reach, from.y, from.z + c * reach);
   lin.Set(&from, &to, nullptr);
   ::dBgS& bg = ::dComIfG_Bgsp();
-  if (!bg.LineCross(&lin) || bg.GetWallCode(lin) != 3) return false;
+  if (!bg.LineCross(&lin) || bg.GetWallCode(lin) != 3) {
+    return false;
+  }
   dBgW_Base* bgw = bg.GetBgWBasePointer(lin);
-  if (bgw == nullptr || !bgw->ChkPushPullOk()) return false;
+  if (bgw == nullptr || !bgw->ChkPushPullOk()) {
+    return false;
+  }
   cM3dGPla pla;
   bg.GetTriPla(lin, &pla);
   return std::fabs(pla.mNormal.y) <= 0.05f &&
@@ -35,7 +40,9 @@ bool zm_push_wall_near(daPy_lk_c* b) {
 // 0x800 in both games).
 inline void zm_pushpull_keep(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   if (a->checkNoResetFlg0(::daPy_py_c::FLG0_PUSH_PULL_KEEP)) {
     b->onNoResetFlg0(daPy_lk_c::daPyFlg0_PUSH_PULL_KEEP);
   } else {
@@ -53,18 +60,24 @@ void ww_lab_swturn(::daAlink_c*) {
     for (const char* p = std::getenv("ZM_DEV_NOFOE"); p && *p;) {
       char* end = nullptr;
       const long f = std::strtol(p, &end, 0);
-      if (end == p) break;
+      if (end == p) {
+        break;
+      }
       v.push_back(int(f));
       p = *end == ',' ? end + 1 : end;
     }
     return v;
   }();
-  if (s_foes.empty()) return;
+  if (s_foes.empty()) {
+    return;
+  }
   ::fopAcIt_Judge(
       [](void* ac, void* foes) -> void* {
         const int name = ::fopAcM_GetName((::fopAc_ac_c*)ac);
         for (int f : *(const std::vector<int>*)foes) {
-          if (name == f) ::fopAcM_delete((::fopAc_ac_c*)ac);
+          if (name == f) {
+            ::fopAcM_delete((::fopAc_ac_c*)ac);
+          }
         }
         return nullptr;
       },

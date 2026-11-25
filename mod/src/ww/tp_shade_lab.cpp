@@ -31,7 +31,9 @@ void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
   const BOOL r = kn->mType == env_int("ZM_DEV_KNTYPE") ? FALSE : TRUE;
   zm::dev("lab: Shade type {} {}", int(kn->mType), r ? "removed" : "kept");
-  if (retval) *static_cast<BOOL*>(retval) = r;
+  if (retval) {
+    *static_cast<BOOL*>(retval) = r;
+  }
 }
 
 void on_kn_evt_order(ModContext*, void* args, void*, void*) {
@@ -48,8 +50,9 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
   // runs)
   static int s_tries = 0;
   if (s_evt > 0 && s_tries < 30) {
-    if (s_tries++ == 0)
+    if (s_tries++ == 0) {
       zm::dev("lab: Shade type {} orders event {}", int(kn->mType), s_evt);
+    }
     kn->mEvtNo = u16(s_evt);
   }
   KnEvtOrder::g_orig(kn);
@@ -60,7 +63,9 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
 ModResult install_shade_lesson_hooks(ModError* error);
 
 ModResult install_shade_lab_hooks(ModError* error) {
-  if (ModResult r = install_shade_lesson_hooks(error); r != MOD_OK) return r;
+  if (ModResult r = install_shade_lesson_hooks(error); r != MOD_OK) {
+    return r;
+  }
   if (std::getenv("ZM_DEV_KNTYPE") != nullptr &&
       mods::hook::replace<KnIsDelete>(on_kn_is_delete) != MOD_OK) {
     zm::dev("lab: could not hook daNpc_Kn_c::isDelete");

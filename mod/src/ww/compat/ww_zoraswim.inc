@@ -64,7 +64,9 @@ u32 s_zsFloorAt = 0;  // frame of the last swim under the surface
 void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
                    bool zoraSwim) {
   const u32 now = u32(g_Counter.mTimer);
-  if (now - s_zsFloorAt > 1) s_zsFloor = kZsFloorWw;
+  if (now - s_zsFloorAt > 1) {
+    s_zsFloor = kZsFloorWw;
+  }
   s_zsFloorAt = now;
   if (zoraSwim) {
     s_zsFloor = kZsFloorWw;
@@ -73,16 +75,20 @@ void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
   }
   const f32 g = b->mAcch.GetGroundH();
   if (g == -G_CM3D_F_INF || (!zoraSwim && b->mWaterY - g <= sw->mStartHeight) ||
-      b->current.pos.y - s_zsFloor >= g)
+      b->current.pos.y - s_zsFloor >= g) {
     return;
+  }
   b->current.pos.y = g + s_zsFloor;
-  if (b->speed.y < -1.0f) b->speed.y = -1.0f;
+  if (b->speed.y < -1.0f) {
+    b->speed.y = -1.0f;
+  }
 }
 
 bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || !a->checkZoraWearAbility() || zm_water_heavy(b))
+  if (a == nullptr || !a->checkZoraWearAbility() || zm_water_heavy(b)) {
     return false;
+  }
   *out = a;
   return true;
 }
@@ -91,13 +97,19 @@ bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
 // At the surface, in WW's swim wait / move: A = Dive
 BOOL zm_zora_dive(daPy_lk_c* b) {
   ::daAlink_c* a;
-  if (!zm_zora_free(b, &a)) return FALSE;
+  if (!zm_zora_free(b, &a)) {
+    return FALSE;
+  }
   const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
   // water deep enough to swim in, from its bed (at the surface his feet are
   // level with it)
-  if (b->mWaterY - b->mAcch.GetGroundH() <= sw->mStartHeight) return FALSE;
+  if (b->mWaterY - b->mAcch.GetGroundH() <= sw->mStartHeight) {
+    return FALSE;
+  }
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_DIVE, 0);
-  if (!b->doTrigger()) return FALSE;
+  if (!b->doTrigger()) {
+    return FALSE;
+  }
   // under the surface: WW's swim procs call changeSwimUpProc
   b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
   b->speed.y = sw->mMaxFallSpeed;
@@ -124,7 +136,9 @@ void zm_swimhook_frame(daPy_lk_c* b);
 // Link comes straight up.
 void zm_zora_water_entry(daPy_lk_c* b) {
   ::daAlink_c* a;
-  if (!zm_zora_free(b, &a)) return;
+  if (!zm_zora_free(b, &a)) {
+    return;
+  }
   const f32 was = b->speed.y;
   b->speed.y = std::min(0.0f, std::max(0.75f * b->mOldSpeed.y,
                                        zm_tp_swim(a)->mStandingMaxFallSpeed));
@@ -140,19 +154,29 @@ int zm_zora_swim_up(daPy_lk_c* b) {
   if (!zm_zora_free(b, &a)) {
     s_zsTimer = s_zsDiveLock = 0;
     s_zsPitch = 0;
-    if (s_zsTilted) zm_zora_tilt(b, 0);
+    if (s_zsTilted) {
+      zm_zora_tilt(b, 0);
+    }
     return -1;
   }
   const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
   // (A is Back / its own there: he only hovers or rises)
   const bool hookAim = zm_swimhook_on(b);
-  if (hookAim) s_zsTimer = 0;
-  if (!hookAim) ::dComIfGp_setDoStatus(::BUTTON_STATUS_SWIM, 0);
+  if (hookAim) {
+    s_zsTimer = 0;
+  }
+  if (!hookAim) {
+    ::dComIfGp_setDoStatus(::BUTTON_STATUS_SWIM, 0);
+  }
   const bool held = !hookAim && b->doButton() != 0;
   const bool wasSwimming = s_zsTimer > 0;
-  if (held) s_zsTimer = 30;
+  if (held) {
+    s_zsTimer = 30;
+  }
   const bool zoraSwim = held || s_zsTimer > 0;
-  if (!held && s_zsTimer > 0) s_zsTimer--;
+  if (!held && s_zsTimer > 0) {
+    s_zsTimer--;
+  }
   const bool stickOn = b->mStickDistance > 0.05f;
   if (zoraSwim) {
     if (!wasSwimming) {  // starting: from his speed and heading now
@@ -183,20 +207,24 @@ int zm_zora_swim_up(daPy_lk_c* b) {
     // back to the base
     const f32 top =
         sw->mUnderwaterMaxSpeed + sw->mUnderwaterButtonAdditionalSpeed;
-    if (s_zsMax < sw->mUnderwaterMaxSpeed)
+    if (s_zsMax < sw->mUnderwaterMaxSpeed) {
       s_zsMax = sw->mUnderwaterMaxSpeed;
-    else if (b->doTrigger())
+    } else if (b->doTrigger()) {
       s_zsMax = std::min(s_zsMax + 0.75f, top);
-    else
+    } else {
       cLib_chaseF(&s_zsMax, sw->mUnderwaterMaxSpeed, 0.4f);
+    }
     // speed (TP setNormalSpeedF: + 3 * cos(turn) up to the top, over it slow by
     // mDeceleration)
-    if (s_zsSpeed > s_zsMax)
+    if (s_zsSpeed > s_zsMax) {
       s_zsSpeed = std::max(s_zsMax, s_zsSpeed - sw->mDeceleration);
-    else
+    } else {
       s_zsSpeed = std::min(
           s_zsMax, s_zsSpeed + 3.0f * cM_scos(s16(b->shape_angle.y - before)));
-    if (s_zsSpeed < 0.0f) s_zsSpeed = 0.0f;
+    }
+    if (s_zsSpeed < 0.0f) {
+      s_zsSpeed = 0.0f;
+    }
     // TP posMove: along the ground speed * cos(pitch), up -speed * sin(pitch)
     b->mNormalSpeed = s_zsSpeed * cM_scos(s_zsPitch);
     b->speed.y = -s_zsSpeed * cM_ssin(s_zsPitch);
@@ -211,11 +239,15 @@ int zm_zora_swim_up(daPy_lk_c* b) {
       b->speed.y += 1.0f;
     } else if (b->mWaterY > b->current.pos.y + sw->mNormalBuoyancyWaterDepth) {
       b->speed.y += sw->mZoraClothesBuoyancy;
-      if (b->speed.y < 0.0f) b->speed.y = 0.0f;
+      if (b->speed.y < 0.0f) {
+        b->speed.y = 0.0f;
+      }
     } else {
       b->speed.y += sw->mBuoyancy;
     }
-    if (b->speed.y > sw->mMaxFloatUpSpeed) b->speed.y = sw->mMaxFloatUpSpeed;
+    if (b->speed.y > sw->mMaxFloatUpSpeed) {
+      b->speed.y = sw->mMaxFloatUpSpeed;
+    }
   }
   zm_zora_tilt(b, zoraSwim ? s_zsPitch : 0);
   // TP checkSwimUpAction: rising near the surface, he surfaces
@@ -235,10 +267,13 @@ int zm_zora_swim_up(daPy_lk_c* b) {
 // surface (out on the shore, at the surface, a cutscene)
 void zm_zora_tilt_guard(daPy_lk_c* b) {
   zm_swimhook_frame(b);
-  if (!s_zsTilted) return;
-  if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) &&
-      !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100))
+  if (!s_zsTilted) {
     return;
+  }
+  if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) &&
+      !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100)) {
+    return;
+  }
   b->shape_angle.x = 0;
   s_zsTilted = false;
 }

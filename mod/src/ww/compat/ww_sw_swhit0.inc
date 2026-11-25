@@ -18,11 +18,15 @@ void ww_lab_swhit0(daAlink_c* alink) {
   if (s_mode == '2') {
     // (the timer stays at 8 while the switch waits for its event)
     static int s_quiet = 0;
-    if (s_quiet > 0 && --s_quiet > 0) return;
+    if (s_quiet > 0 && --s_quiet > 0) {
+      return;
+    }
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
           fopAc_ac_c* a = (fopAc_ac_c*)ac;
-          if (fopAcM_GetName(a) != fpcNm_SWHIT0_e) return nullptr;
+          if (fopAcM_GetName(a) != fpcNm_SWHIT0_e) {
+            return nullptr;
+          }
           daSwhit0_c* sw = static_cast<daSwhit0_c*>(a);
           // hit this frame (the switch counts it down from 8)
           if (sw->mHitWaitTimer == 8) {
@@ -39,13 +43,17 @@ void ww_lab_swhit0(daAlink_c* alink) {
         nullptr);
     return;
   }
-  if (s_mode != '1') return;
+  if (s_mode != '1') {
+    return;
+  }
   static fpc_ProcID s_id = fpcM_ERROR_PROCESS_ID_e;
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
   static int s_wait = 0;
   if (s_owner != fopAcM_GetID(alink)) {
     // after the start event and a ZM_DEV_POS move (frame 30)
-    if (++s_wait < 150) return;
+    if (++s_wait < 150) {
+      return;
+    }
     s_wait = 0;
     s_owner = fopAcM_GetID(alink);
     const s16 yaw = alink->shape_angle.y;
@@ -66,7 +74,9 @@ void ww_lab_swhit0(daAlink_c* alink) {
     return;
   }
   daSwhit0_c* sw = static_cast<daSwhit0_c*>(::fopAcM_SearchByID(s_id));
-  if (!sw) return;
+  if (!sw) {
+    return;
+  }
   static u8 s_timer = 0;
   if (sw->mHitWaitTimer > s_timer) {
     cCcD_Obj* at = sw->mSph.GetTgHitObj();

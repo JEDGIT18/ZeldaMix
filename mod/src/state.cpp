@@ -71,7 +71,9 @@ std::string hd_cache_dir() { return cache_dir(); }
 
 void frame_update() {
   const std::string out = cache_dir();
-  if (out.empty()) return;
+  if (out.empty()) {
+    return;
+  }
 
   if (g_conv == Conv::Idle) {
     if (hd::cache_is_current(out)) {
@@ -95,7 +97,9 @@ void frame_update() {
   }
   if (g_conv == Conv::Failed) {
     // try again if the player changes the folder
-    if (config_string(g_cvarGameDir) != g_requestedGameDir) g_conv = Conv::Idle;
+    if (config_string(g_cvarGameDir) != g_requestedGameDir) {
+      g_conv = Conv::Idle;
+    }
   }
   if (g_conv == Conv::Done && !g_hdLink.loaded() && !g_loadTried) {
     g_loadTried = true;
@@ -114,7 +118,9 @@ void ww_body_destroy();
 void ww_res_unload();
 
 void shutdown() {
-  if (g_thread.joinable()) g_thread.join();
+  if (g_thread.joinable()) {
+    g_thread.join();
+  }
   ww_body_destroy();
   ww_res_unload();
   g_hdLink.unload();

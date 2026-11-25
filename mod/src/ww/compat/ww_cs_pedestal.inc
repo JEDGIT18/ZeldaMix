@@ -51,7 +51,9 @@ bool s_pedUpper = false;  // his upper body on actiontaktrup (the rod revive)
 // the default stick table (PEDSTICK lines replace it)
 void zm_ped_defaults() {
   static bool s_done = false;
-  if (s_done) return;
+  if (s_done) {
+    return;
+  }
   s_done = true;
   // (user: WW's own Master Sword pull, Demo21 21_cl_cut2: from his grip on the
   // sword standing in the pedestal (frame 0) he lifts it up two-handed (frame
@@ -65,7 +67,9 @@ void zm_ped_defaults() {
       {1, 0.0f, "21_cl_cut2_o", 0.0f, 0.0f},
   };
   s_pedRowN = 0;
-  for (const ZmPedRow& r : rows) s_pedRows[s_pedRowN++] = r;
+  for (const ZmPedRow& r : rows) {
+    s_pedRows[s_pedRowN++] = r;
+  }
 }
 
 // PEDSTICK=phase,tpFrom,lkdName,wwFrom,scale (all lines: the table) /
@@ -74,9 +78,13 @@ void zm_ped_read() {
   zm_ped_defaults();
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
-  if (s_file == nullptr || (s_tick++ % 15) != 0) return;
+  if (s_file == nullptr || (s_tick++ % 15) != 0) {
+    return;
+  }
   FILE* f = std::fopen(s_file, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[160];
   ZmPedRow rows[8];
   int n = 0;
@@ -97,15 +105,18 @@ void zm_ped_read() {
   }
   std::fclose(f);
   if (n > 0) {
-    for (int i = 0; i < n; i++) s_pedRows[i] = rows[i];
+    for (int i = 0; i < n; i++) {
+      s_pedRows[i] = rows[i];
+    }
     s_pedRowN = n;
   }
 }
 
 // his sword in his hand (no draw animation: TP's event has it there)
 void zm_ped_sword(daPy_lk_c* b) {
-  if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || !b->checkSwordEquip())
+  if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || !b->checkSwordEquip()) {
     return;
+  }
   b->deleteEquipItem(FALSE);
   b->setSwordModel(FALSE);
 }
@@ -134,19 +145,27 @@ bool zm_pedestal_check(daPy_lk_c* b) {
       s_done = 1;
     }
   }
-  if (b->mpAttnEntryA == NULL || b->mpAttnActorA == NULL) return false;
-  if (b->mpAttnEntryA->mType != ::fopAc_attn_ETC_e) return false;
+  if (b->mpAttnEntryA == NULL || b->mpAttnActorA == NULL) {
+    return false;
+  }
+  if (b->mpAttnEntryA->mType != ::fopAc_attn_ETC_e) {
+    return false;
+  }
   fopAc_ac_c* tag = b->mpAttnActorA;
   const s16 nm = fopAcM_GetName(tag);
   const bool gate = nm == ::fpcNm_Tag_Lv6Gate_e;
   if (!gate &&
-      !(nm == ::fpcNm_TAG_KMSG_e && ((::daTag_KMsg_c*)tag)->getType() == 3))
+      !(nm == ::fpcNm_TAG_KMSG_e && ((::daTag_KMsg_c*)tag)->getType() == 3)) {
     return false;
-  if (b->checkEquipAnime() || !::daPy_py_c::checkMasterSwordEquip())
+  }
+  if (b->checkEquipAnime() || !::daPy_py_c::checkMasterSwordEquip()) {
     return false;
+  }
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_STRIKE, 0);
   s_pedStrikeAt = u32(g_Counter.mTimer);
-  if (!b->doTrigger()) return false;
+  if (!b->doTrigger()) {
+    return false;
+  }
   if (gate) {
     ((::daTagLv6Gate_c*)tag)->stabMasterSword();
   } else {
@@ -175,7 +194,9 @@ bool zm_shield_back(daPy_lk_c* b) {
 // not one of them.
 bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tp == NULL) return false;
+  if (tp == NULL) {
+    return false;
+  }
   zm_ped_read();
   const bool fresh = tpProc != s_pedProc;
   s_pedProc = tpProc;
@@ -193,13 +214,18 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
     int row = -1;
     for (int i = 0; i < s_pedRowN; i++) {
-      if (s_pedRows[i].phase == phase && tpFrame >= s_pedRows[i].tpFrom)
+      if (s_pedRows[i].phase == phase && tpFrame >= s_pedRows[i].tpFrom) {
         row = i;
+      }
     }
-    if (row < 0) return true;
+    if (row < 0) {
+      return true;
+    }
     const ZmPedRow& r = s_pedRows[row];
     J3DAnmTransform* anm = zm_lkd_anim(r.lkd);
-    if (anm == nullptr) return true;
+    if (anm == nullptr) {
+      return true;
+    }
     if (anm != s_pedAnm || puppetAnm != -2) {
       s_pedAnm = anm;
       zm_cs_set_lkd(b, anm, 0.0f, 0.0f);
@@ -242,7 +268,9 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   }
   // prm0 0: the Dominion Rod (the baton, actiontaktrup)
   if (tpProc == ::daAlink_c::PROC_COPY_ROD_REVIVE) {
-    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
+    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
+      b->deleteEquipItem(FALSE);
+    }
     if (s_crodBaton == nullptr) {
       JKRHeap* oldHeap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
       b->initModel(&s_crodBaton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
@@ -271,8 +299,9 @@ void zm_pedestal_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   }
   if (s_crodBaton == nullptr ||
       tp->mProcID != ::daAlink_c::PROC_COPY_ROD_REVIVE ||
-      tp->mDemo.getParam0() != 0)
+      tp->mDemo.getParam0() != 0) {
     return;
+  }
   s_crodBaton->setBaseTRMtx(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
   s_crodBaton->calc();
 }

@@ -94,7 +94,9 @@ class Writer {
   }
   void s16(int16_t v) { u16(uint16_t(v)); }
   void u32(uint32_t v) {
-    for (int s = 24; s >= 0; s -= 8) buf.push_back(uint8_t(v >> s));
+    for (int s = 24; s >= 0; s -= 8) {
+      buf.push_back(uint8_t(v >> s));
+    }
   }
   void s32(int32_t v) { u32(uint32_t(v)); }
   void f32(float f) {
@@ -109,20 +111,26 @@ class Writer {
   void str(const char* s) { bytes(s, std::strlen(s)); }
   void zeros(size_t n) { buf.insert(buf.end(), n, 0); }
   void align(size_t a, uint8_t fill = 0) {
-    while (buf.size() % a) buf.push_back(fill);
+    while (buf.size() % a) {
+      buf.push_back(fill);
+    }
   }
   // J3D pads sections with the string "This is padding data to align".
   void align_j3d(size_t a) {
     static const char pad[] = "This is padding data to align";
     size_t i = 0;
-    while (buf.size() % a) buf.push_back(uint8_t(pad[i++ % (sizeof(pad) - 1)]));
+    while (buf.size() % a) {
+      buf.push_back(uint8_t(pad[i++ % (sizeof(pad) - 1)]));
+    }
   }
   void put16(size_t at, uint16_t v) {
     buf[at] = uint8_t(v >> 8);
     buf[at + 1] = uint8_t(v);
   }
   void put32(size_t at, uint32_t v) {
-    for (int i = 0; i < 4; i++) buf[at + i] = uint8_t(v >> (24 - 8 * i));
+    for (int i = 0; i < 4; i++) {
+      buf[at + i] = uint8_t(v >> (24 - 8 * i));
+    }
   }
 };
 

@@ -111,11 +111,15 @@ struct Gust {
 Gust* g_gust = nullptr;
 
 Gust& gust() {
-  if (g_gust == nullptr) g_gust = new Gust();  // (mod heap: not TP's)
+  if (g_gust == nullptr) {
+    g_gust = new Gust();  // (mod heap: not TP's)
+  }
   Gust& g = *g_gust;
   daAlink_c* link = daAlink_getAlinkActorClass();
   // TP: hits name the attacker by process id - Link's (each scene's)
-  if (link != nullptr) g.stts.Init(0xFF, 0xFF, link);
+  if (link != nullptr) {
+    g.stts.Init(0xFF, 0xFF, link);
+  }
   if (!g.ready && link != nullptr) {
     g.galeCps.Set(kGaleCps);
     g.tornadoCps.Set(kTornadoCps);
@@ -142,9 +146,13 @@ bool is_gale(const cCcD_GObjInf* o) {
 }
 // burst sphere slot of o, or -1
 int burst_slot(const cCcD_GObjInf* o) {
-  if (g_gust == nullptr) return -1;
+  if (g_gust == nullptr) {
+    return -1;
+  }
   for (int i = 0; i < kBurstMax; i++) {
-    if (o == &g_gust->tornadoSph[i]) return i;
+    if (o == &g_gust->tornadoSph[i]) {
+      return i;
+    }
   }
   return -1;
 }
@@ -182,8 +190,12 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
   const cCcD_GObjInf* tg = mods::arg<const cCcD_GObjInf*>(args, 2);
   bool r = CcNoHitAtTg::g_orig(ccs, at, tg, mods::arg<cCcD_GStts*>(args, 3),
                                mods::arg<cCcD_GStts*>(args, 4));
-  if (!r && hammer_shock_blocks(at, tg)) r = true;  // (ww/tp_hammer.cpp)
-  if (!r && fire_probe_blocks(at, tg)) r = true;    // (ww/tp_magicarrows.cpp)
+  if (!r && hammer_shock_blocks(at, tg)) {
+    r = true;  // (ww/tp_hammer.cpp)
+  }
+  if (!r && fire_probe_blocks(at, tg)) {
+    r = true;  // (ww/tp_magicarrows.cpp)
+  }
   if (!r && (is_gale(at) || is_tornado(at))) {
     cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
     fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;
@@ -192,12 +204,17 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
       bool ok = is_gale(at) ? gale_target(name) : tornado_target(name);
       const int slot = burst_slot(at);
       // (its own pot / bomb only)
-      if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burstTarget[slot])
+      if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burstTarget[slot]) {
         ok = false;
-      if (!ok) r = true;
+      }
+      if (!ok) {
+        r = true;
+      }
     }
   }
-  if (retval) *static_cast<bool*>(retval) = r;
+  if (retval) {
+    *static_cast<bool*>(retval) = r;
+  }
 }
 }  // namespace
 
@@ -211,7 +228,9 @@ bool leaf_gust_obj(const cCcD_GObjInf* o) {
 // Set) with their shape
 void trace_hits(Gust& g) {
   static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
-  if (!s_trace) return;
+  if (!s_trace) {
+    return;
+  }
   auto one = [&](dCcD_GObjInf* o) {
     if (o->ChkAtHit()) {
       fopAc_ac_c* ac = o->GetAtHitAc();
@@ -223,27 +242,34 @@ void trace_hits(Gust& g) {
   one(&g.galeCps);
   one(&g.tornadoCps);
   one(&g.galeSph);
-  for (dCcD_Sph& s : g.tornadoSph) one(&s);
+  for (dCcD_Sph& s : g.tornadoSph) {
+    one(&s);
+  }
 }
 
 // TP's tornado push strength (obj_tornado: 30 x its scale; WW's gust step is
 // ~200 a frame, which threw TP's pots away). Lab: ZM_DEV_LEAFPUSH=n.
 f32 tornado_push() {
   f32 v = 30.0f;
-  if (const char* t = std::getenv("ZM_DEV_LEAFPUSH")) v = f32(std::atof(t));
+  if (const char* t = std::getenv("ZM_DEV_LEAFPUSH")) {
+    v = f32(std::atof(t));
+  }
   return v;
 }
 
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
                   const cXyz& push) {
   Gust& g = gust();
-  if (!g.ready) return;
+  if (!g.ready) {
+    return;
+  }
   trace_hits(g);
   static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
-  if (s_trace)
+  if (s_trace) {
     ::zm::dev(
         "leaf gust: capsule ({:.0f}, {:.0f}, {:.0f}) -> ({:.0f}, {:.0f}, {:.0f}) r {:.0f} push {:.1f}",
         start.x, start.y, start.z, end.x, end.y, end.z, radius, push.abs());
+  }
   // the push: the gust's way at TP's tornado strength
   cXyz vec = push;
   if (!vec.isZero()) {
@@ -278,7 +304,9 @@ void* burst_search(void* p, void* data) {
 
 void fan_wind_sph(const cXyz& center, f32 radius) {
   Gust& g = gust();
-  if (!g.ready) return;
+  if (!g.ready) {
+    return;
+  }
   trace_hits(g);
   g.galeSph.SetC(center);
   g.galeSph.SetR(radius);
@@ -299,7 +327,9 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     }
     fopAc_ac_c* ac = b.found[i];
     cXyz away = ac->current.pos - center;
-    if (away.isZero()) away.set(0.0f, 1.0f, 0.0f);
+    if (away.isZero()) {
+      away.set(0.0f, 1.0f, 0.0f);
+    }
     away.normalize();
     away *= tornado_push();
     g.burstTarget[i] = fopAcM_GetID(ac);
@@ -307,9 +337,10 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     s.SetR(radius);
     s.SetAtVec(away);
     dComIfG_Ccsp()->Set(&s);
-    if (s_trace)
+    if (s_trace) {
       ::zm::dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
                 int(fopAcM_GetName(ac)), away.x, away.y, away.z);
+    }
   }
 }
 
@@ -335,7 +366,9 @@ void* find_bomb(void* p, void*) {
 void bomb_lab() {
   static const bool s_trace = std::getenv("ZM_DEV_BOMBTRACE") != nullptr;
   static const bool s_flat = std::getenv("ZM_DEV_FLATWIND") != nullptr;
-  if (!s_trace && !s_flat) return;
+  if (!s_trace && !s_flat) {
+    return;
+  }
   fopAc_ac_c* b = static_cast<fopAc_ac_c*>(fopAcM_Search(find_bomb, nullptr));
   static cXyz s_last;
   static int s_rest = 0;
@@ -353,10 +386,13 @@ void bomb_lab() {
   }
   s_last = b->current.pos;
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (!s_flat || s_spawned || link == nullptr || fopAcM_checkCarryNow(b))
+  if (!s_flat || s_spawned || link == nullptr || fopAcM_checkCarryNow(b)) {
     return;
+  }
   s_rest = moved < 0.5f ? s_rest + 1 : 0;
-  if (s_rest < 30) return;
+  if (s_rest < 30) {
+    return;
+  }
   s_spawned = true;
   // (its column's +Y turned along his facing)
   csXyz ang(0x4000, link->shape_angle.y, 0);
@@ -373,10 +409,14 @@ void bomb_lab() {
 void dekuleaf_lab() {
   bomb_lab();
   static int s_frames = 0;
-  if (s_frames < 0 || ++s_frames < 90) return;
+  if (s_frames < 0 || ++s_frames < 90) {
+    return;
+  }
   s_frames = -1;
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (link == nullptr) return;
+  if (link == nullptr) {
+    return;
+  }
   // ZM_DEV_LEAFTORNADO=dist: TP's Strong Wind Column (Obj_Tornado2: param
   // switch 0xFF + switch type 15 = always on) that far in front of him (the
   // glide / walk into TP's wind)
@@ -393,9 +433,13 @@ void dekuleaf_lab() {
               int(id), pos.x, pos.y, pos.z);
   }
   const char* e = std::getenv("ZM_DEV_LEAFGALLERY");
-  if (e == nullptr || *e != '1') return;
+  if (e == nullptr || *e != '1') {
+    return;
+  }
   float dist = 330.0f;
-  if (const char* c = std::strchr(e, ',')) dist = float(std::atof(c + 1));
+  if (const char* c = std::strchr(e, ',')) {
+    dist = float(std::atof(c + 1));
+  }
   struct Obj {
     const char* what;
     s16 proc;
@@ -438,12 +482,15 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
   cCcD_Stts* atStts = mods::arg<cCcD_Stts*>(args, 7);
   cCcD_Stts* tgStts = mods::arg<cCcD_Stts*>(args, 8);
   fopAc_ac_c* atAc = atStts != nullptr ? atStts->GetAc() : nullptr;
-  if (!setTg || at == nullptr || atAc == nullptr) return HOOK_CONTINUE;
+  if (!setTg || at == nullptr || atAc == nullptr) {
+    return HOOK_CONTINUE;
+  }
   // (Link's own colliders, and his thrown boomerang's: its colliders belong to
   // TP's boomerang process)
   if (atAc != daAlink_getAlinkActorClass() &&
-      fopAcM_GetName(atAc) != fpcNm_BOOMERANG_e)
+      fopAcM_GetName(atAc) != fpcNm_BOOMERANG_e) {
     return HOOK_CONTINUE;
+  }
   fopAc_ac_c* tgAc = tgStts != nullptr ? tgStts->GetAc() : nullptr;
   const u8 se = at->GetAtSe();
   ::zm::dev(
@@ -458,8 +505,9 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
 
 ModResult install_dekuleaf_hooks(ModError* error) {
   (void)error;
-  if (mods::hook::replace<CcNoHitAtTg>(on_no_hit) != MOD_OK)
+  if (mods::hook::replace<CcNoHitAtTg>(on_no_hit) != MOD_OK) {
     ::zm::dev("deku leaf: could not hook dCcS::ChkNoHitGAtTg");
+  }
   if (std::getenv("ZM_DEV_HITSETRACE") != nullptr &&
       mods::hook::add_pre<CcSetAtTg>(on_set_at_tg) != MOD_OK) {
     ::zm::dev("lab: could not hook dCcS::SetAtTgGObjInf");

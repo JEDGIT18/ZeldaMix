@@ -78,16 +78,21 @@ void mboss_layers(bool start) {
              att->mEnemyDist * 0.1f <= 30.0f;
   }
   const bool spin = g_spin > 0;
-  if (g_spin > 0) g_spin--;
-  if (start || nearby != s_near)
+  if (g_spin > 0) {
+    g_spin--;
+  }
+  if (start || nearby != s_near) {
     ww_music_layer(g_mbossMusic, kNearTrack, nearby ? 1.0f : 0.0f,
                    start ? 0.0f : (nearby ? 10 : 30) * kFrame);
-  if (start || spin != s_spin)
+  }
+  if (start || spin != s_spin) {
     ww_music_layer(g_mbossMusic, kSpinTrack, spin ? 1.0f : 0.0f,
                    start ? 0.0f : (spin ? 2 : 15) * kFrame);
-  if (start || g_swordUsing != s_sword)
+  }
+  if (start || g_swordUsing != s_sword) {
     ww_music_layer(g_mbossMusic, kSwordTrack, g_swordUsing ? 1.0f : 0.0f,
                    start ? 0.0f : 5 * kFrame);
+  }
   if (start || nearby != s_near || spin != s_spin || g_swordUsing != s_sword) {
     ::zm::dev("WW miniboss music: layers near {} spin {} sword {}", nearby,
               spin, g_swordUsing);
@@ -102,16 +107,24 @@ namespace {
 // actors (Z2SeqMgr::processBgmFramework), so a volume of 0 set here was never
 // heard - TP's battle and miniboss music played under WW's (user, 2026-11-24).
 void tp_music_mute(JAISoundHandle* h, bool mute) {
-  if (h && *h) (*h)->status_.field_0x0.flags.mute = mute ? 1 : 0;
+  if (h && *h) {
+    (*h)->status_.field_0x0.flags.mute = mute ? 1 : 0;
+  }
 }
 int tp_track_notes(JASTrack* t, int depth = 0) {
   int n = 0;
   for (u32 i = 0; i < t->mChannelMgrCount && i < 4; i++) {
-    if (!t->mChannelMgrs[i]) continue;
-    for (JASChannel* c : t->mChannelMgrs[i]->mChannels) n += c != nullptr;
+    if (!t->mChannelMgrs[i]) {
+      continue;
+    }
+    for (JASChannel* c : t->mChannelMgrs[i]->mChannels) {
+      n += c != nullptr;
+    }
   }
   for (u32 i = 0; depth < 3 && i < 16; i++) {
-    if (JASTrack* c = t->mChildren[i]) n += tp_track_notes(c, depth + 1);
+    if (JASTrack* c = t->mChildren[i]) {
+      n += tp_track_notes(c, depth + 1);
+    }
   }
   return n;
 }
@@ -124,7 +137,9 @@ int tp_music_notes(JAISoundHandle* h) {
 void music_mix_trace(Z2SeqMgr* seq) {
   static const bool on = std::getenv("ZM_DEV_MUSICMIX") != nullptr;
   static int tick = 0;
-  if (!on || ++tick % 15 != 0) return;
+  if (!on || ++tick % 15 != 0) {
+    return;
+  }
   JAISoundHandle* sh = seq->getSubBgmHandle();
   JAISoundHandle* mh = seq->getMainBgmHandle();
   ::zm::dev(
@@ -155,7 +170,9 @@ u16 ww_sound_read_child_port(u32 handle, int child, int port);
 void ww_battle_music_hit(int hitId) {
   // (the miniboss theme's phrase table works the same way)
   const u32 music = g_mbossMusic ? g_mbossMusic : g_battleMusic;
-  if (!music) return;
+  if (!music) {
+    return;
+  }
   static u32 s_rand = 0x2A6D365Bu;
   auto rnd = [](u32 n) {
     s_rand = s_rand * 1664525u + 1013904223u;
@@ -182,7 +199,9 @@ void ww_battle_music_frame(bool wwActive) {
   // TP's audio manager through its exported pointer (JASGlobalInstance
   // singletons aren't shared with mods)
   Z2AudioMgr* audio = Z2AudioMgr::getInterface();
-  if (!audio) return;
+  if (!audio) {
+    return;
+  }
   Z2SeqMgr* seq = audio;
   ww_music_volume(audio->mSoundMgr.getSeqMgr()->getParams()->params_.mVolume);
 
@@ -246,9 +265,10 @@ void ww_battle_music_frame(bool wwActive) {
   }
   // TP's battle music stays silent under WW's (TP's own fade-out included)
   // while WW Link plays
-  if (tpBattle)
+  if (tpBattle) {
     tp_music_mute(seq->getSubBgmHandle(),
                   wwActive && (g_battleMusic || ending));
+  }
 }
 
 }  // namespace zm

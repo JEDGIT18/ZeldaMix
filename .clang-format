@@ -12,9 +12,12 @@ ColumnLimit: 80
 SortIncludes: Never
 IncludeBlocks: Preserve
 
-# Formatting changes whitespace and comments only, never tokens.
+# Braces on every controlled statement (cppguide: "Put any controlled
+# statements inside blocks"). The only setting that adds tokens: braces.
+InsertBraces: true
+
+# Otherwise formatting changes whitespace and comments only, never tokens.
 SortUsingDeclarations: Never
-InsertBraces: false
 RemoveSemicolon: false
 RemoveParentheses: Leave
 RemoveBracesLLVM: false

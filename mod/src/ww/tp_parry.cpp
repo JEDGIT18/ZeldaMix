@@ -89,15 +89,17 @@ void open(ParryWindow& w, u8 type, f32 hitFirst, f32 hitLast, f32 now,
 void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
   const daE_OC_c* e = static_cast<const daE_OC_c*>(a);
   if (e->mActionMode != 4 /* E_OC_ACTION_ATTACK (d_a_e_oc.cpp) */ ||
-      e->mpMorf == nullptr)
+      e->mpMorf == nullptr) {
     return;
+  }
   const f32 f = e->mpMorf->getFrame();
-  if (e->mOcState == 1)
+  if (e->mOcState == 1) {
     open(w, JUMP, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
          "Bokoblin attack_b (overhead club)");
-  else if (e->mOcState == 2)
+  } else if (e->mOcState == 2) {
     open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
          "Bokoblin attack_c (side swing)");
+  }
   w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
@@ -107,7 +109,9 @@ void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
 // kill, :4374), as for the Bokoblin.
 void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   const e_rd_class* e = reinterpret_cast<const e_rd_class*>(a);
-  if (e->action != 4 || e->mode != 2 || e->anm_p == nullptr) return;
+  if (e->action != 4 || e->mode != 2 || e->anm_p == nullptr) {
+    return;
+  }
   open(w, JUMP, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f,
        "Bulblin club swing",
        const_cast<mDoExt_McaMorfSO*>(e->anm_p)->getPlaySpeed());
@@ -125,7 +129,9 @@ void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
 // hop cut hit empty ground).
 void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
   const e_dn_class* e = reinterpret_cast<const e_dn_class*>(a);
-  if (e->anm_p == nullptr || e->mode != 1) return;
+  if (e->anm_p == nullptr || e->mode != 1) {
+    return;
+  }
   const f32 f = e->anm_p->getFrame();
   if (e->action == 4) {
     open(w, ROLL, 22.0f, 28.0f, f, 400.0f, 180.0f, 125.0f,
@@ -150,7 +156,9 @@ void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
 // (mYAngleToPlayer, :1470-1476). Phase field_0x5b4 1 = playing.
 void dynalfos(const fopAc_ac_c* a, ParryWindow& w) {
   const e_mf_class* e = reinterpret_cast<const e_mf_class*>(a);
-  if (e->mpModelMorf == nullptr || e->field_0x5b4 != 1) return;
+  if (e->mpModelMorf == nullptr || e->field_0x5b4 != 1) {
+    return;
+  }
   const f32 f = e->mpModelMorf->getFrame();
   if (e->mAction == 5 && f < 21.0f) {
     // (behind it at 95, not 125: this cut lands while it lunges on into the
@@ -170,14 +178,17 @@ void dynalfos(const fopAc_ac_c* a, ParryWindow& w) {
 // e_sf_attack :591): the animation jumps 10 -> 55, big swing hit 81-86 (:613).
 void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
   const e_sf_class* e = reinterpret_cast<const e_sf_class*>(a);
-  if (e->mpModelMorf == nullptr || e->mActionPhase != 1) return;
+  if (e->mpModelMorf == nullptr || e->mActionPhase != 1) {
+    return;
+  }
   const f32 f = e->mpModelMorf->getFrame();
-  if (e->mAction == 4)
+  if (e->mAction == 4) {
     open(w, ROLL, 15.0f, 22.0f, f, 400.0f, 200.0f, 125.0f,
          "Stalfos swing (attack_0)");
-  else if (e->mAction == 5)
+  } else if (e->mAction == 5) {
     open(w, JUMP, 81.0f, 86.0f, f, 400.0f, 200.0f, 125.0f,
          "Stalfos big swing (attack)");
+  }
   // (HEAD_JUMP knocks it apart in one parry: e_sf.cpp:978)
   w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
@@ -189,25 +200,29 @@ void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
 // (:3810).
 void darknut(const fopAc_ac_c* a, ParryWindow& w) {
   const daB_TN_c* e = static_cast<const daB_TN_c*>(a);
-  if (e->mpModelMorf2 == nullptr) return;
+  if (e->mpModelMorf2 == nullptr) {
+    return;
+  }
   const f32 f = e->mpModelMorf2->getFrame();
   const int m2 = e->mActionMode2;
   if (e->mActionMode1 == daB_TN_c::ACT_ATTACKH) {
-    if (m2 == 1)
+    if (m2 == 1) {
       open(w, ROLL, 18.0f, 29.0f, f, 500.0f, 230.0f, 150.0f,
            "Darknut slash (armoured)");
-    else if (m2 == 2)
+    } else if (m2 == 2) {
       open(w, JUMP, 22.0f, 30.0f, f, 500.0f, 230.0f, 150.0f,
            "Darknut overhead (armoured)");
+    }
   } else if (e->mActionMode1 == daB_TN_c::ACT_ATTACKL) {
     // (behind it at 110, not 150: without its armour its body spheres shrink
     // from 40 to 30 (d_a_b_tn.cpp:4681-4686) and the cut swung short at 150-166
     // off, 0 of 2 - lab f_tn)
-    if (m2 == 1 || m2 == 101)
+    if (m2 == 1 || m2 == 101) {
       open(w, ROLL, 7.0f, 14.0f, f, 500.0f, 230.0f, 110.0f, "Darknut thrust");
-    else if (m2 == 2 || m2 == 102)
+    } else if (m2 == 2 || m2 == 102) {
       open(w, ROLL, 13.0f, 38.0f, f, 500.0f, 230.0f, 110.0f,
            "Darknut double slash");
+    }
   }
 }
 
@@ -234,8 +249,9 @@ void darknut(const fopAc_ac_c* a, ParryWindow& w) {
 void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
   const b_gnd_class* g = static_cast<const b_gnd_class*>(a);
   if (g->mDrawHorse || g->mDemoCamMode != 0 ||
-      g->mActionMode != 11 /* ACTION_ATTACK */ || g->mpModelMorf == nullptr)
+      g->mActionMode != 11 /* ACTION_ATTACK */ || g->mpModelMorf == nullptr) {
     return;
+  }
   const f32 f = g->mpModelMorf->getFrame();
   switch (g->mMoveMode) {
     case 1:
@@ -247,17 +263,20 @@ void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
            "Ganondorf lunge (B)");
       break;
     case 9:
-      if (f <= 25.0f)
+      if (f <= 25.0f) {
         open(w, ROLL, 18.0f, 24.0f, f, 450.0f, 230.0f, 125.0f,
              "Ganondorf double slash, first (G)");
-      else
+      } else {
         open(w, ROLL, 33.0f, 40.0f, f, 450.0f, 230.0f, 125.0f,
              "Ganondorf double slash, second (G)");
+      }
       break;
     // (its last frames, the kick's hit frames 2-12 over: the sweep's warning
     // starts here)
     case 17:
-      if (f <= 12.0f) break;
+      if (f <= 12.0f) {
+        break;
+      }
       [[fallthrough]];
     case 18:
       open(w, ROLL, 10.0f, 20.0f, g->mMoveMode == 18 ? f : f - 14.0f, 500.0f,
@@ -306,13 +325,16 @@ void aeralfos(const fopAc_ac_c* a, ParryWindow& w) {
 // (D119, user 2026-11-24).
 void king_bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   const e_rdb_class* e = reinterpret_cast<const e_rdb_class*>(a);
-  if (e->mAction != 3 || e->mpModelMorf == nullptr) return;
+  if (e->mAction != 3 || e->mpModelMorf == nullptr) {
+    return;
+  }
   const f32 f = e->mpModelMorf->getFrame();
-  if (e->mMode == 1)
+  if (e->mMode == 1) {
     open(w, JUMP, 64.0f, 72.0f, f, 500.0f, 230.0f, 150.0f, "King Bulblin slam");
-  else if (e->mMode == 2)
+  } else if (e->mMode == 2) {
     open(w, ROLL, 62.0f, 71.0f, f, 500.0f, 230.0f, 130.0f,
          "King Bulblin sweep");
+  }
 }
 
 ParryWindow s_win;
@@ -332,19 +354,24 @@ Spent s_spent[8];
 u32 s_spentStamp = 0;
 Spent* spent_of(fpc_ProcID id) {
   for (Spent& sp : s_spent) {
-    if (sp.id == id) return &sp;
+    if (sp.id == id) {
+      return &sp;
+    }
   }
   return nullptr;
 }
 }  // namespace
 
 void tp_parry_clear_hits(const fopAc_ac_c* a) {
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
     case fpcNm_B_GG_e:
       for (dCcD_Sph& sph :
-           static_cast<daB_GG_c*>(const_cast<fopAc_ac_c*>(a))->mCcSph)
+           static_cast<daB_GG_c*>(const_cast<fopAc_ac_c*>(a))->mCcSph) {
         sph.ClrAtHit();
+      }
       break;
     // (his swinging axe is a shield too: a cut that touched it as well as him
     // did nothing, :720)
@@ -357,30 +384,41 @@ void tp_parry_clear_hits(const fopAc_ac_c* a) {
 }
 
 void tp_parry_spend(const fopAc_ac_c* a) {
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   const fpc_ProcID id = fopAcM_GetID(const_cast<fopAc_ac_c*>(a));
-  if (spent_of(id) != nullptr) return;
+  if (spent_of(id) != nullptr) {
+    return;
+  }
   const ParryWindow& w = tp_parry_window(a);
   // (before its chance shows: a blow of another part of the attack -
   // Ganondorf's kick before his sweep; an attack's own blows come 10 frames
   // after its chance opens)
-  if (w.type == 0 || w.now < w.start - 1.5f) return;
+  if (w.type == 0 || w.now < w.start - 1.5f) {
+    return;
+  }
   // (the kick's last hit frame is seen a frame later)
   if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_B_GND_e &&
-      static_cast<const b_gnd_class*>(a)->mMoveMode == 17)
+      static_cast<const b_gnd_class*>(a)->mMoveMode == 17) {
     return;
+  }
   Spent* slot = &s_spent[0];
   for (Spent& sp : s_spent) {
     if (sp.id == fpcM_ERROR_PROCESS_ID_e) {
       slot = &sp;
       break;
     }
-    if (sp.stamp < slot->stamp) slot = &sp;
+    if (sp.stamp < slot->stamp) {
+      slot = &sp;
+    }
   }
   *slot = Spent{id, w.what, w.now, ++s_spentStamp,
                 u32(g_Counter.mCounter0) + u32(w.end - w.now) + 5};
   int n = 0;
-  for (const Spent& sp : s_spent) n += sp.id != fpcM_ERROR_PROCESS_ID_e;
+  for (const Spent& sp : s_spent) {
+    n += sp.id != fpcM_ERROR_PROCESS_ID_e;
+  }
   ::zm::dev(
       "parry: {} ({}) hit him at frame {:.1f}: no chance for the rest of that attack ({} enem{} spent)",
       w.what, int(id), w.now, n, n == 1 ? "y" : "ies");
@@ -390,8 +428,9 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
   s_win = ParryWindow{};
   if (a == nullptr ||
       fopAcM_GetGroup(const_cast<fopAc_ac_c*>(a)) != fopAc_ENEMY_e ||
-      a->health <= 0)
+      a->health <= 0) {
     return s_win;
+  }
   switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
     case fpcNm_E_OC_e: bokoblin(a, s_win); break;
     case fpcNm_E_RD_e: bulblin(a, s_win); break;
@@ -405,7 +444,9 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
     default: break;
   }
   // (past its end: none - WW's enemies publish type 0 outside their attacks)
-  if (s_win.type != 0 && s_win.now >= s_win.end) s_win = ParryWindow{};
+  if (s_win.type != 0 && s_win.now >= s_win.end) {
+    s_win = ParryWindow{};
+  }
   // its hit has landed: none until this attack's window closes (critic r1:
   // "Parry" flashed after the hit)
   if (Spent* sp = spent_of(fopAcM_GetID(const_cast<fopAc_ac_c*>(a)))) {
@@ -436,7 +477,9 @@ void on_get_action_string(ModContext*, void* args, void* retval, void*) {
     std::snprintf(s_parry, sizeof(s_parry), "Parry");
     r = s_parry;
   }
-  if (retval) *static_cast<char**>(retval) = r;
+  if (retval) {
+    *static_cast<char**>(retval) = r;
+  }
 }
 }  // namespace
 
@@ -467,16 +510,22 @@ bool tp_parry_body(const fopAc_ac_c* a, cXyz* out) {
     const e_rdb_class* e = reinterpret_cast<const e_rdb_class*>(a);
     J3DModel* m =
         e->mpModelMorf != nullptr ? e->mpModelMorf->getModel() : nullptr;
-    if (m == nullptr) return false;
+    if (m == nullptr) {
+      return false;
+    }
     MtxP mt = m->getAnmMtx(2);
     out->set(mt[0][3], a->current.pos.y, mt[2][3]);
     return true;
   }
-  if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) != fpcNm_B_GND_e) return false;
+  if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) != fpcNm_B_GND_e) {
+    return false;
+  }
   b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
   J3DModel* m =
       g->mpModelMorf != nullptr ? g->mpModelMorf->getModel() : nullptr;
-  if (m == nullptr) return false;
+  if (m == nullptr) {
+    return false;
+  }
   // (his hips: the joint of his body collider mCoCyl and of damage sphere 2,
   // :4385-4400)
   MtxP mt = m->getAnmMtx(1);
@@ -500,7 +549,9 @@ s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* a) {
 const char* tp_parry_state(const fopAc_ac_c* a) {
   static char s_buf[192];
   s_buf[0] = 0;
-  if (a == nullptr) return s_buf;
+  if (a == nullptr) {
+    return s_buf;
+  }
   switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
     case fpcNm_E_MF_e: {
       const e_mf_class* e = reinterpret_cast<const e_mf_class*>(a);
@@ -668,7 +719,9 @@ fpc_ProcID s_foe = fpcM_ERROR_PROCESS_ID_e;
 void gnd_lab(b_gnd_class* g) {
   static const char* s_atk = std::getenv("ZM_DEV_GNDATK");
   static const char* s_pos = std::getenv("ZM_DEV_GNDPOS");
-  if (g->mActionMode != 10 || g->mDemoCamMode != 0) return;
+  if (g->mActionMode != 10 || g->mDemoCamMode != 0) {
+    return;
+  }
   if (s_pos != nullptr) {
     f32 x = 0.0f, z = 0.0f;
     std::sscanf(s_pos, "%f,%f", &x, &z);
@@ -680,28 +733,44 @@ void gnd_lab(b_gnd_class* g) {
       ::zm::dev("gnd lab: put at ({:.0f}, {:.0f})", x, z);
     }
   }
-  if (s_atk == nullptr) return;
+  if (s_atk == nullptr) {
+    return;
+  }
   static int s_wait = 0;
   static const char* s_at = s_atk;
   s_wait = g->mMoveMode == 2 || g->mMoveMode == 1 ? s_wait + 1 : 0;
-  if (s_wait < 30) return;
+  if (s_wait < 30) {
+    return;
+  }
   s_wait = 0;
-  if (*s_at == 0) s_at = s_atk;
+  if (*s_at == 0) {
+    s_at = s_atk;
+  }
   g->mActionMode = 11;
   g->mMoveMode = s16(std::atoi(s_at));
   ::zm::dev("gnd lab: attack mode {} at dist {:.0f}", int(g->mMoveMode),
             g->mPlayerDistXZ);
-  while (*s_at != 0 && *s_at != ',') s_at++;
-  if (*s_at == ',') s_at++;
+  while (*s_at != 0 && *s_at != ',') {
+    s_at++;
+  }
+  if (*s_at == ',') {
+    s_at++;
+  }
 }
 
 void gnd_scan(const fopAc_ac_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_GNDSCAN") != nullptr;
-  if (!s_on) return;
+  if (!s_on) {
+    return;
+  }
   const fopAc_ac_c* a = ::fopAcM_SearchByName(fpcNm_B_GND_e);
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
-  if (g->mDrawHorse || g->mpModelMorf == nullptr) return;
+  if (g->mDrawHorse || g->mpModelMorf == nullptr) {
+    return;
+  }
   gnd_lab(g);
   // his life (quarter hearts) as it changes, where he is and what Ganondorf
   // does
@@ -730,7 +799,9 @@ void gnd_scan(const fopAc_ac_c* link) {
         int(g->field_0x1e0c), int(g->mDemoCamMode));
     s_key = key;
   }
-  if (g->mActionMode != 11) return;
+  if (g->mActionMode != 11) {
+    return;
+  }
   const cXyz at = g->mAtSph.GetC();
   const bool on = at.y > a->current.pos.y - 5000.0f;
   const auto rel = [&](const cXyz& p, f32* fwd, f32* left, f32* up) {
@@ -741,7 +812,9 @@ void gnd_scan(const fopAc_ac_c* link) {
     *up = p.y - a->current.pos.y;
   };
   f32 af = 0, al = 0, au = 0;
-  if (on) rel(at, &af, &al, &au);
+  if (on) {
+    rel(at, &af, &al, &au);
+  }
   // his blade's base and tip (joint 33, the sword model's matrix: its z runs
   // along the blade)
   f32 bf = 0, bl = 0, bu = 0, tf = 0, tl = 0, tu = 0;
@@ -765,9 +838,13 @@ void gnd_scan(const fopAc_ac_c* link) {
 }
 void gg_scan(const fopAc_ac_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_GGSCAN") != nullptr;
-  if (!s_on || link == nullptr) return;
+  if (!s_on || link == nullptr) {
+    return;
+  }
   const fopAc_ac_c* a = ::fopAcM_SearchByName(fpcNm_B_GG_e);
-  if (a == nullptr) return;
+  if (a == nullptr) {
+    return;
+  }
   const daB_GG_c* e = static_cast<const daB_GG_c*>(a);
   static int s_hp = -1, s_life = -1, s_key = -1;
   const int life = int(dComIfGs_getLife());
@@ -810,7 +887,9 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   if (static const bool s_labels = std::getenv("ZM_DEV_PARRYLABELS") != nullptr;
       s_labels && s_frame == 60) {
     for (u32 i = 0; i < sizeof(kActionMsg) / sizeof(kActionMsg[0]); i++) {
-      if (kActionMsg[i] == 0) continue;
+      if (kActionMsg[i] == 0) {
+        continue;
+      }
       char buf[64] = {};
       JMSMesgEntry_c entry;
       ::dMeter2Info_getStringKana(kActionMsg[i], buf, &entry);
@@ -821,13 +900,17 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   // ZM_DEV_PARRYFOE=oc|rd|dn|mf|sf|tn[:param hex][,2]: one TP enemy 450 ahead,
   // 3 s in (traced each attack); ,2: two
   static const char* s_foeDev = std::getenv("ZM_DEV_PARRYFOE");
-  if (s_foeDev == nullptr) return;
+  if (s_foeDev == nullptr) {
+    return;
+  }
   if (s_frame == 90) {
     char key[8] = {};
     std::sscanf(s_foeDev, "%7[a-z]", key);
     const char* colon = std::strchr(s_foeDev, ':');
     for (const Foe& f : kFoes) {
-      if (std::strcmp(f.key, key) != 0) continue;
+      if (std::strcmp(f.key, key) != 0) {
+        continue;
+      }
       const u32 param =
           colon ? u32(std::strtoul(colon + 1, nullptr, 16)) : f.param;
       const s16 yaw = link->shape_angle.y;
@@ -854,12 +937,16 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   }
   // its windows and the prompt, on every change (also when he is not locked on
   // / out of reach: the "no chance" proof)
-  if (s_foe == fpcM_ERROR_PROCESS_ID_e) return;
+  if (s_foe == fpcM_ERROR_PROCESS_ID_e) {
+    return;
+  }
   const fopAc_ac_c* e = ::fopAcM_SearchByID(s_foe);
   static bool s_open = false;
   static int s_health = -1;
   if (e == nullptr) {
-    if (s_health != -2) ::zm::dev("parry lab: foe gone");
+    if (s_health != -2) {
+      ::zm::dev("parry lab: foe gone");
+    }
     s_health = -2;
     return;
   }
@@ -871,7 +958,9 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   // run; the drop is traced first)
   static const bool s_full = std::getenv("ZM_DEV_PARRYFOEFULL") != nullptr;
   static int s_maxHealth = 0;
-  if (e->health > s_maxHealth) s_maxHealth = e->health;
+  if (e->health > s_maxHealth) {
+    s_maxHealth = e->health;
+  }
   if (s_full && e->health > 0 && e->health < s_maxHealth) {
     const_cast<fopAc_ac_c*>(e)->health = s16(s_maxHealth);
     s_health = s_maxHealth;

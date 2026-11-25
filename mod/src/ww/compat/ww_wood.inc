@@ -68,14 +68,18 @@ bool wood_trace() {
 // toon recipe's stages), shaded like his HD models; once into his resource heap
 J3DModel* wood_model(daPy_lk_c* b) {
   JKRHeap* heap = ::zm::ww_res_heap();
-  if (!heap) return nullptr;
+  if (!heap) {
+    return nullptr;
+  }
   if (heap != s_wood.heap) {  // HD Link (re)loaded: his heap is new
     s_wood.heap = heap;
     s_wood.data = nullptr;
     s_wood.model = nullptr;
     s_wood.missing = false;
   }
-  if (s_wood.model || s_wood.missing) return s_wood.model;
+  if (s_wood.model || s_wood.missing) {
+    return s_wood.model;
+  }
   s_wood.missing = true;
   // read fresh from the disc: TP Link's loaded clothes archive holds its files
   // already turned into TP's models (the loader works on them in place - a
@@ -94,8 +98,9 @@ J3DModel* wood_model(daPy_lk_c* b) {
       arc->unmount();
     }
   }
-  if (got != 0)
+  if (got != 0) {
     s_wood.data = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
+  }
   if (s_wood.data != nullptr) {
     const int n = zm_toon_model_data(b, s_wood.data, heap, zm_gear_band(true));
     // his item models' diff flags, + 4: TP's ambient each frame
@@ -118,7 +123,9 @@ J3DModel* wood_model(daPy_lk_c* b) {
 // else shows the mesh (sumo's show_material); shown again once when it is not
 void wood_sheath(daPy_lk_c* b, bool hide) {
   J3DModelData* d = b->mpCLModel ? b->mpCLModel->getModelData() : nullptr;
-  if (!d) return;
+  if (!d) {
+    return;
+  }
   if (!hide && s_wood.podData != d) {
     s_wood.podData = nullptr;
     return;
@@ -161,9 +168,13 @@ void zm_wood_frame(daPy_lk_c* b) {
   const bool wood = zm_wood_sword();
   wood_sheath(b, wood);
   s_wood.placed = false;
-  if (!wood || b->mpCLModel == nullptr) return;
+  if (!wood || b->mpCLModel == nullptr) {
+    return;
+  }
   J3DModel* sword = wood_model(b);
-  if (!sword) return;
+  if (!sword) {
+    return;
+  }
   static const bool s_readBack = [] {
     if (const char* v = std::getenv("ZM_DEV_WOODBACK")) {
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &s_back[0], &s_back[1], &s_back[2],
@@ -193,10 +204,11 @@ void zm_wood_frame(daPy_lk_c* b) {
       if (FILE* f = std::fopen(s_handFile, "r")) {
         char line[160];
         while (std::fgets(line, sizeof(line), f)) {
-          if (!std::strncmp(line, "WOODHAND=", 9))
+          if (!std::strncmp(line, "WOODHAND=", 9)) {
             std::sscanf(line + 9, "%f,%f,%f,%f,%f,%f,%f,%f", &s_hand[0],
                         &s_hand[1], &s_hand[2], &s_hand[3], &s_hand[4],
                         &s_hand[5], &s_hand[6], &s_hand[7]);
+          }
         }
         std::fclose(f);
       }
@@ -229,7 +241,9 @@ void zm_wood_frame(daPy_lk_c* b) {
   sword->calc();
   s_wood.placed = true;
   // TP: the held model's tip
-  if (s_wood.inHand) ::mDoMtx_multVec(s_wood.mtx, &kTpTop, &b->mSwordTopPos);
+  if (s_wood.inHand) {
+    ::mDoMtx_multVec(s_wood.mtx, &kTpTop, &b->mSwordTopPos);
+  }
   if (wood_trace()) {
     static int s_n = 0;
     if ((s_n++ % 30) == 0) {
@@ -264,8 +278,9 @@ void zm_wood_frame(daPy_lk_c* b) {
 // (checkChanceMode) with A = Parry, once per 30 frames (m355C): LIGHTSAVER01 in
 // g_prm1 green and a rumble.
 BOOL zm_wood_parry_flash(daPy_lk_c* b) {
-  if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e)
+  if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
     return FALSE;
+  }
   // Lab: ZM_DEV_WOODPARRY=1 - the flash whenever he is locked on, to see it
   // without waiting for a TP enemy's parry chance (tp_parry.cpp / ww_parry.inc)
   static const bool s_devChance = std::getenv("ZM_DEV_WOODPARRY") != nullptr;
@@ -294,14 +309,18 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
         "wood: parry-chance flash on the blade (LIGHTSAVER01 green, emitter {})",
         (const void*)e);
   }
-  if (b->m355C > 0 && !b->checkChanceMode()) b->m355C--;
+  if (b->m355C > 0 && !b->checkChanceMode()) {
+    b->m355C--;
+  }
   return TRUE;
 }
 
 // Draw / put-away with the Wooden Sword: WW's item take-out sound, not the
 // metal sword sounds (TP: Z2SE_AL_ITEM_TAKEOUT_FAST)
 u32 zm_wood_draw_se(u32 se) {
-  if (!zm_wood_sword()) return se;
+  if (!zm_wood_sword()) {
+    return se;
+  }
   ::zm::dev(
       "wood: {} sound {:#x} (WW JA_SE_LK_ITEM_TAKEOUT) instead of {:#x} (WW metal {})",
       se == u32(JA_SE_LK_SW_PULLOUT_S) ? "draw" : "put-away",
@@ -315,8 +334,9 @@ u32 zm_wood_draw_se(u32 se) {
 // as for WW's Boko stick; the port rule skips the sparks / chips (TP: no wall
 // effects for the Wooden Sword)
 bool zm_wood_wall_hit(daPy_lk_c* b) {
-  if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e)
+  if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
     return false;
+  }
   ::zm::dev(
       "wood: wall hit at ({:.0f},{:.0f},{:.0f}) - sound {:#x} (WW JA_SE_LK_W_WEP_HIT, wood weapon), no sparks / chips",
       b->mLinkLinChk.GetCrossP()->x, b->mLinkLinChk.GetCrossP()->y,
@@ -329,9 +349,12 @@ bool zm_wood_wall_hit(daPy_lk_c* b) {
 // checkWolf() || checkWoodSwordEquip() -> Z2SE_WOLF_POWER_COME), WW's sword
 // charge hum off (port rule)
 void zm_wood_charged(daPy_lk_c* b) {
-  if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) return;
-  if (::daAlink_c* a = ::daAlink_getAlinkActorClass())
+  if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
+    return;
+  }
+  if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     a->seStartOnlyReverb(::Z2SE_WOLF_POWER_COME);
+  }
   ::zm::dev(
       "wood: spin charged - TP sound Z2SE_WOLF_POWER_COME ({:#x}) instead of WW's sword charge hum",
       u32(::Z2SE_WOLF_POWER_COME));
@@ -347,8 +370,9 @@ namespace zm {
 void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
   ww::daPy_lk_c* b = g_body;
   if (b == nullptr || !ww::zm_wood_sword() || !ww::s_wood.placed ||
-      ww::s_wood.model == nullptr)
+      ww::s_wood.model == nullptr) {
     return;
+  }
   J3DModel* sword = ww::s_wood.model;
   const bool inHand = ww::s_wood.inHand;
   int k = 0;
@@ -357,17 +381,22 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
     J3DModel* m = list[i];
     bool upd = update[i], fx = effect[i];
     if (m == b->mpSwordModel1 || m == b->mpSwordTipStabModel ||
-        m == b->mpPodmsModel)
+        m == b->mpPodmsModel) {
       continue;
+    }
     if (inHand && m == b->mpEquipItemModel &&
         b->mEquipItem == ww::daPy_lk_c::daPyItem_SWORD_e) {
       m = sword;
     } else if (m == b->mpEquippedSwordModel) {
-      if (inHand) continue;  // (the Hero's hilt in his hand)
+      if (inHand) {
+        continue;  // (the Hero's hilt in his hand)
+      }
       m = sword;
     }
     if (m == sword) {
-      if (added) continue;
+      if (added) {
+        continue;
+      }
       added = true;
       upd = false;  // placed and calculated in his frame (zm_wood_frame)
       fx = false;
@@ -389,8 +418,12 @@ void ww_wood_lab(daAlink_c* link) {
   }();
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
-  if (!s_on || link == nullptr || s_done == fopAcM_GetID(link)) return;
-  if (++s_frames < 30) return;
+  if (!s_on || link == nullptr || s_done == fopAcM_GetID(link)) {
+    return;
+  }
+  if (++s_frames < 30) {
+    return;
+  }
   s_done = fopAcM_GetID(link);
   s_frames = 0;
   ::dComIfGs_onItemFirstBit(::dItemNo_WOOD_STICK_e);

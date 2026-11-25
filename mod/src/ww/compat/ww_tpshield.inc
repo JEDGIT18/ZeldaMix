@@ -105,9 +105,13 @@ int tpshield_kind() {
 void tpshield_tune_read() {
   static const char* s_path = std::getenv("ZM_DEV_SHIELDTUNE");
   static int s_n = 0;
-  if (s_path == nullptr || (s_n++ % 30) != 0) return;
+  if (s_path == nullptr || (s_n++ % 30) != 0) {
+    return;
+  }
   FILE* f = std::fopen(s_path, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[160];
   bool backSet = false;
   TpShieldTune t = s_shdTune;
@@ -130,7 +134,9 @@ void tpshield_tune_read() {
     }
   }
   std::fclose(f);
-  if (!backSet) std::memcpy(t.back, t.hand, sizeof(t.hand));
+  if (!backSet) {
+    std::memcpy(t.back, t.hand, sizeof(t.hand));
+  }
   static int s_lastBurn = -1;
   const bool changed =
       std::memcmp(t.hand, s_shdTune.hand, sizeof(t.hand)) != 0 ||
@@ -207,12 +213,16 @@ void tpshield_dump(J3DModelData* d, const char* what) {
 // of TP Link's shield on main's lighting, this one 0.90-1.04.)
 J3DModel* tpshield_model(daPy_lk_c* b, int k) {
   JKRHeap* heap = ::zm::ww_res_heap();
-  if (!heap) return nullptr;
+  if (!heap) {
+    return nullptr;
+  }
   if (heap != s_shd.heap) {  // HD Link (re)loaded: his heap is new
     s_shd = TpShield{};
     s_shd.heap = heap;
   }
-  if (s_shd.model[k] || s_shd.missing[k]) return s_shd.model[k];
+  if (s_shd.model[k] || s_shd.missing[k]) {
+    return s_shd.model[k];
+  }
   s_shd.missing[k] = true;
   const TpShieldKind& kind = kTpShields[k];
   JKRHeap* old = mDoExt_setCurrentHeap(heap);
@@ -227,14 +237,19 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
       arc->unmount();
     }
   }
-  if (got != 0)
+  if (got != 0) {
     s_shd.data[k] = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
+  }
   if (s_shd.data[k] != nullptr) {
-    if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "TP's");
+    if (std::getenv("ZM_DEV_SHIELDTRACE")) {
+      tpshield_dump(s_shd.data[k], "TP's");
+    }
     // (ZM_DEV_GEARBAND=1,1: TP's own tone)
     const int n =
         zm_toon_model_data(b, s_shd.data[k], heap, zm_gear_band(true));
-    if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "toon");
+    if (std::getenv("ZM_DEV_SHIELDTRACE")) {
+      tpshield_dump(s_shd.data[k], "toon");
+    }
     // his item models' diff flags, + 4: TP's ambient each frame
     s_shd.model[k] =
         ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221226);
@@ -254,14 +269,16 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
 
 void tpshield_stick_arrows(::daAlink_c* a, int all) {
   int before = 0;
-  for (int i = 0; i < 16; i++)
+  for (int i = 0; i < 16; i++) {
     before += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
+  }
   a->stickArrowIncrement(all);
   if (a->checkResetFlg0(::daPy_py_c::RFLG0_STICK_ARROW_RESET)) {
     s_shd.arrowReset = true;
     int after = 0;
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < 16; i++) {
       after += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
+    }
     ::zm::dev("shield: {} arrows stuck in it let go ({})", before - after,
               all ? "all: shield gone / not wood" : "on his back");
   }
@@ -318,7 +335,9 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
 }
 
 void tpshield_put_out(::daAlink_c* a, const char* why) {
-  if (a->field_0x2fcb == 0) return;
+  if (a->field_0x2fcb == 0) {
+    return;
+  }
   ::zm::dev("shield: fire out ({}) at timer {}", why, int(a->field_0x2fcb));
   a->clearWoodShieldBurnEffect();
 }
@@ -330,11 +349,21 @@ void tpshield_put_out(::daAlink_c* a, const char* why) {
 // menu). false = try again later
 bool tpshield_lab_equip(::daAlink_c* link, const char* name) {
   u8 item = ::dItemNo_NONE_e;
-  if (std::strcmp(name, "ordon") == 0) item = ::dItemNo_WOOD_SHIELD_e;
-  if (std::strcmp(name, "wooden") == 0) item = ::dItemNo_SHIELD_e;
-  if (std::strcmp(name, "hylian") == 0) item = ::dItemNo_HYLIA_SHIELD_e;
-  if (::dComIfGp_event_runCheck()) return false;
-  if (item != ::dItemNo_NONE_e) ::dComIfGs_onItemFirstBit(item);
+  if (std::strcmp(name, "ordon") == 0) {
+    item = ::dItemNo_WOOD_SHIELD_e;
+  }
+  if (std::strcmp(name, "wooden") == 0) {
+    item = ::dItemNo_SHIELD_e;
+  }
+  if (std::strcmp(name, "hylian") == 0) {
+    item = ::dItemNo_HYLIA_SHIELD_e;
+  }
+  if (::dComIfGp_event_runCheck()) {
+    return false;
+  }
+  if (item != ::dItemNo_NONE_e) {
+    ::dComIfGs_onItemFirstBit(item);
+  }
   ::dMeter2Info_setShield(item, false);
   link->setShieldChange();
   ::zm::dev("lab: shield {} ({:#x}) equipped as the Collection screen does",
@@ -349,8 +378,12 @@ void tpshield_lab(::daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_SHIELD");
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
-  if (s_v == nullptr || link == nullptr || s_done == fopAcM_GetID(link)) return;
-  if (++s_frames < 40 || !tpshield_lab_equip(link, s_v)) return;
+  if (s_v == nullptr || link == nullptr || s_done == fopAcM_GetID(link)) {
+    return;
+  }
+  if (++s_frames < 40 || !tpshield_lab_equip(link, s_v)) {
+    return;
+  }
   s_done = fopAcM_GetID(link);
   s_frames = 0;
 }
@@ -362,18 +395,28 @@ void tpshield_lab_swap(::daAlink_c* link) {
   static int s_n = 0;
   static char s_last[16] = "";
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
-  if (s_path == nullptr || link == nullptr) return;
-  if (s_owner != fopAcM_GetID(link)) s_owner = fopAcM_GetID(link), s_n = 1;
-  if ((s_n++ % 30) != 0 || s_n < 90) return;  // (not while a new Link loads)
+  if (s_path == nullptr || link == nullptr) {
+    return;
+  }
+  if (s_owner != fopAcM_GetID(link)) {
+    s_owner = fopAcM_GetID(link), s_n = 1;
+  }
+  if ((s_n++ % 30) != 0 || s_n < 90) {
+    return;  // (not while a new Link loads)
+  }
   FILE* f = std::fopen(s_path, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[160], name[16] = "";
-  while (std::fgets(line, sizeof(line), f))
+  while (std::fgets(line, sizeof(line), f)) {
     std::sscanf(line, "SWAP %15[a-z]", name);
+  }
   std::fclose(f);
   if (name[0] != 0 && std::strcmp(name, s_last) != 0 &&
-      tpshield_lab_equip(link, name))
+      tpshield_lab_equip(link, name)) {
     std::strcpy(s_last, name);
+  }
 }
 
 // (TP reloads its shield model only in the Collection screen's preview,
@@ -383,7 +426,9 @@ void tpshield_lab_load(::daAlink_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_SHIELD") != nullptr ||
                            std::getenv("ZM_DEV_SHIELDTUNE") != nullptr ||
                            std::getenv("ZM_DEV_SHIELDSWAP") != nullptr;
-  if (!s_on || link == nullptr || link->getShieldChangeWaitTimer() == 0) return;
+  if (!s_on || link == nullptr || link->getShieldChangeWaitTimer() == 0) {
+    return;
+  }
   int n = 0;
   while (n < 2000 && !link->loadShieldModelDVD()) {
     n++;
@@ -408,8 +453,9 @@ void tpshield_lab_timed(::daAlink_c* link) {
   static const char* s_swap = std::getenv("ZM_DEV_SHIELDSWAP");
   if ((s_fire == nullptr && s_swap == nullptr &&
        std::getenv("ZM_DEV_SHIELDARROW") == nullptr) ||
-      link == nullptr)
+      link == nullptr) {
     return;
+  }
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
   if (s_owner != fopAcM_GetID(link)) {
@@ -483,7 +529,9 @@ void tpshield_lab_timed(::daAlink_c* link) {
         tpshield_lab_equip(link, name);
       }
       p = std::strchr(p, ',');
-      if (p != nullptr) p++;
+      if (p != nullptr) {
+        p++;
+      }
     }
   }
 }
@@ -496,7 +544,9 @@ bool zm_tpshield_wood() { return tpshield_kind() >= 0; }
 // catches the wooden shield
 void zm_tpshield_pre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) return;
+  if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
+    return;
+  }
   // TP: the guard is held only with a shield (setShieldGuard ->
   // checkGuardAccept -> checkShieldGet, every frame): when it burns up (or
   // goes) mid-guard TP Link drops the guard at once and blocks nothing. WW's
@@ -509,8 +559,9 @@ void zm_tpshield_pre(daPy_lk_c* b) {
         "shield: none in his crouch guard (burned up / taken off) - guard dropped as TP, R crouch (proc {})",
         int(b->mCurProc));
   }
-  if (!b->mCyl.ChkTgHit() || !b->mCyl.ChkTgShieldHit() || b->checkGuardSlip())
+  if (!b->mCyl.ChkTgHit() || !b->mCyl.ChkTgShieldHit() || b->checkGuardSlip()) {
     return;
+  }
   ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
   const int mtrl = g != NULL ? int(g->GetAtMtrl()) : int(::dCcD_MTRL_NONE);
   const fopAc_ac_c* at = b->mCyl.GetTgHitAc();
@@ -565,10 +616,14 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
       }
     }
   }
-  if (preview) return;
+  if (preview) {
+    return;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // TP's own execute runs his burn rule
-  if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) return;
+  if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
+    return;
+  }
   if (s_shd.arrowReset) {
     a->offResetFlg0(::daPy_py_c::RFLG0_STICK_ARROW_RESET);
     s_shd.arrowReset = false;
@@ -576,18 +631,21 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
   const bool wood = s_shd.cur >= 0;
   // TP Link's shield = his TP shield: TP's arrows stuck in it and its flames
   // follow it
-  if (wood && a->mShieldModel != nullptr)
+  if (wood && a->mShieldModel != nullptr) {
     a->mShieldModel->setBaseTRMtx(s_shd.mtx);
+  }
   // trace: arrows stuck in it (TP setArrowShieldActor) and a timer TP's own
   // code started (a fire arrow)
   {
     static u8 s_lastTimer = 0;
     static int s_lastArrows = 0;
     int arrows = 0;
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i < 16; i++) {
       arrows += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
-    if (arrows != s_lastArrows)
+    }
+    if (arrows != s_lastArrows) {
       ::zm::dev("shield: {} arrows stuck in it (TP's list)", arrows);
+    }
     if (s_lastTimer == 0 && a->field_0x2fcb != 0 && !s_shd.preFire) {
       ::zm::dev(
           "shield: caught fire through TP's own code (timer {}, {} arrows stuck in it: setArrowShieldActor, a fire arrow)",
@@ -601,7 +659,9 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
   if (a->field_0x2fcb != 0) {
     if (wood && s_shd.inHand && b->mWaterY < s_shd.mtx[1][3]) {
       a->field_0x2fcb--;
-      if (a->field_0x2fcb == 0) tpshield_burn_out(a, b);
+      if (a->field_0x2fcb == 0) {
+        tpshield_burn_out(a, b);
+      }
     } else {
       tpshield_put_out(a, !wood           ? "not a wooden shield"
                           : !s_shd.inHand ? "on his back"
@@ -609,8 +669,9 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     }
   }
   // TP: a shield that is not wood lets go of arrows stuck in it
-  if (::daPy_py_c::checkShieldGet() && !::daPy_py_c::checkWoodShieldEquip())
+  if (::daPy_py_c::checkShieldGet() && !::daPy_py_c::checkWoodShieldEquip()) {
     tpshield_stick_arrows(a, 1);
+  }
   // TP setItemMatrix: in his hand stuck arrows stay; on his back they fall
   // after 10 frames
   if (wood) {
@@ -621,7 +682,9 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     }
   }
   // TP setEffect: the flames on it
-  if (a->field_0x2fcb != 0 && wood) tpshield_flames(a);
+  if (a->field_0x2fcb != 0 && wood) {
+    tpshield_flames(a);
+  }
 }
 
 // His guard clang (port rule in tww's damage check): with a wooden shield TP's
@@ -635,7 +698,9 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
   // stays
   //
   // (his Skull Hammer blocks: WW's clang)
-  if (a == nullptr || b->mEquipItem == dItemNo_SKULL_HAMMER_e) return false;
+  if (a == nullptr || b->mEquipItem == dItemNo_SKULL_HAMMER_e) {
+    return false;
+  }
   if (!a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) {
     if (zm_tpshield_wood()) {
       ::zm::dev(
@@ -670,12 +735,18 @@ void ww_tpshield_lab(daAlink_c* link) {
 void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect,
                            int* n) {
   ww::daPy_lk_c* b = g_body;
-  if (b == nullptr || ww::s_shd.cur < 0 || ww::s_shd.cur != ww::tpshield_kind())
+  if (b == nullptr || ww::s_shd.cur < 0 ||
+      ww::s_shd.cur != ww::tpshield_kind()) {
     return;
+  }
   J3DModel* tp = ww::s_shd.model[ww::s_shd.cur];
-  if (tp == nullptr) return;
+  if (tp == nullptr) {
+    return;
+  }
   for (int i = 0; i < *n; i++) {
-    if (list[i] != b->mpEquippedShieldModel) continue;
+    if (list[i] != b->mpEquippedShieldModel) {
+      continue;
+    }
     // dev: the Hero's Shield too (placement checks)
     if (ww::s_shdTune.both && *n < 24) {
       list[*n] = list[i];
@@ -701,7 +772,9 @@ bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on) {
     link->tevStr.TevColor = s_keep;
     return false;
   }
-  if (ww::s_shd.cur < 0 || m != ww::s_shd.model[ww::s_shd.cur]) return false;
+  if (ww::s_shd.cur < 0 || m != ww::s_shd.model[ww::s_shd.cur]) {
+    return false;
+  }
   s_keep = link->tevStr.TevColor;
   // The shield ends in TP's own lit stage, (texture x lit + TevColor) x4. The
   // burn's value is TP's (d_a_alink.cpp:19749, which replaces TevColor). Any

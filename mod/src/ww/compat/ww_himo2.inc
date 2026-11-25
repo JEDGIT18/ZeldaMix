@@ -33,19 +33,29 @@ fopAc_ac_c* zm_kui() {
 fopAc_ac_c* zm_grapple_target(himo2_class*, cXyz sight) {
   daPy_lk_c* link = daPy_getPlayerLinkActorClass();
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (link == nullptr || tp == nullptr) return nullptr;
+  if (link == nullptr || tp == nullptr) {
+    return nullptr;
+  }
   camera_process_class* cam = dComIfGp_getCamera(link->mCameraInfoIdx);
   cXyz eye = *fopCamM_GetEye_p(cam);
   cXyz dir = sight - eye;
   const f32 len = dir.abs();
-  if (len < 1.0f) return nullptr;
+  if (len < 1.0f) {
+    return nullptr;
+  }
   cXyz end = sight + dir * (30.0f / len);
   static ::dBgS_ObjLinChk s_lin;
   s_lin.Set(&eye, &end, tp);
-  if (!::dComIfG_Bgsp().LineCross(&s_lin)) return nullptr;
-  if (!tp->checkHookshotStickBG(s_lin)) return nullptr;
+  if (!::dComIfG_Bgsp().LineCross(&s_lin)) {
+    return nullptr;
+  }
+  if (!tp->checkHookshotStickBG(s_lin)) {
+    return nullptr;
+  }
   cM3dGPla pla;
-  if (!::dComIfG_Bgsp().GetTriPla(s_lin, &pla)) return nullptr;
+  if (!::dComIfG_Bgsp().GetTriPla(s_lin, &pla)) {
+    return nullptr;
+  }
   const cXyz p = s_lin.GetCross();
   const cXyz n = *pla.GetNP();
   const f32 above = p.y - link->current.pos.y;
@@ -54,8 +64,9 @@ fopAc_ac_c* zm_grapple_target(himo2_class*, cXyz sight) {
                 (p.z - link->current.pos.z) * (p.z - link->current.pos.z));
   const bool overhead = n.y <= -0.5f || (above >= 300.0f && n.y < 0.5f);
   if (!overhead || above < 150.0f || flat < 100.0f ||
-      (p - link->current.pos).abs() > 2200.0f)
+      (p - link->current.pos).abs() > 2200.0f) {
     return nullptr;
+  }
   fopAc_ac_c* kui = zm_kui();
   kui->current.pos = p + n * 5.0f;  // (the rope wraps just off the surface)
   kui->old.pos = kui->home.pos = kui->eyePos = kui->current.pos;
@@ -112,7 +123,9 @@ void zm_grapple_steal(fopAc_ac_c* e) {
   }
   ZmStolen* s = nullptr;
   for (ZmStolen& x : g_zmStolen) {
-    if (x.id == fopAcM_GetID(e)) s = &x;
+    if (x.id == fopAcM_GetID(e)) {
+      s = &x;
+    }
   }
   if (s == nullptr) {
     s = &g_zmStolen[g_zmStolenNext++ % 32];
@@ -136,10 +149,13 @@ void zm_grapple_steal(fopAc_ac_c* e) {
 // collision ran since) - a TP enemy struck by the hook gives up an item if it
 // has one left (WW cc_at_check: himo2 hit + stealItemLeft)
 void zm_himo2_pre_execute(himo2_class* h) {
-  if (!h->m2050.ChkAtHit()) return;
+  if (!h->m2050.ChkAtHit()) {
+    return;
+  }
   fopAc_ac_c* hit = h->m2050.GetAtHitAc();
-  if (hit != nullptr && ::fopAcM_GetGroup(hit) == ::fopAc_ENEMY_e)
+  if (hit != nullptr && ::fopAcM_GetGroup(hit) == ::fopAc_ENEMY_e) {
     zm_grapple_steal(hit);
+  }
 }
 
 // Lab (once per frame from zm_actors_execute): ZM_DEV_GRAPPLE=dist,up[,aim] - a
@@ -149,15 +165,21 @@ void zm_himo2_pre_execute(himo2_class* h) {
 // ZM_DEV_AIMAT does for the hookshot)
 void zm_grapple_lab() {
   static const char* s_cfg = std::getenv("ZM_DEV_GRAPPLE");
-  if (s_cfg == nullptr) return;
+  if (s_cfg == nullptr) {
+    return;
+  }
   static f32 s_dist = 600.0f, s_up = 500.0f;
   static int s_aim = 0, s_wait = 0;
   static bool s_done = false;
   static cXyz s_target;
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  if (b == nullptr) return;
+  if (b == nullptr) {
+    return;
+  }
   if (!s_done) {
-    if (++s_wait < 90) return;
+    if (++s_wait < 90) {
+      return;
+    }
     s_done = true;
     std::sscanf(s_cfg, "%f,%f,%d", &s_dist, &s_up, &s_aim);
     const s16 yaw = b->shape_angle.y;
@@ -216,13 +238,16 @@ void zm_grapple_lab() {
 // full length, 10 / 11 wrapped round a point) - how far from his hand and why
 void zm_himo2_trace(himo2_class* h) {
   static s32 s_last = 0;
-  if (h->m02DC == s_last) return;
+  if (h->m02DC == s_last) {
+    return;
+  }
   const cXyz d = h->actor.current.pos - h->m02EC[0];
   fopAc_ac_c* hit = h->m2050.ChkAtHit() ? h->m2050.GetAtHitAc() : nullptr;
   int att0 = -1;
   cBgS_PolyInfo poly;
-  if (!zm_acch_one_poly(h->m2574, &poly))
+  if (!zm_acch_one_poly(h->m2574, &poly)) {
     att0 = ::dComIfG_Bgsp().GetPolyAtt0(poly);
+  }
   ::zm::dev(
       "grapple hook state {} -> {} at {:.0f} from his hand (target {:.0f} away) | at hit {:#x} | acch wall {} roof {} ground {} (TP att0 {})",
       int(s_last), int(h->m02DC), d.abs(), (h->m2524 - h->m02EC[0]).abs(),

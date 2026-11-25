@@ -53,7 +53,9 @@ cSAngle s_fakeYaw;
 cSAngle s_prevView;  // the view's yaw (eye -> centre) last frame
 
 void ctl_restore(dCamera_c* cam) {
-  if (s_ctlOver) cam->mControlledYaw = s_ctlTp;
+  if (s_ctlOver) {
+    cam->mControlledYaw = s_ctlTp;
+  }
   s_ctlOver = false;
 }
 
@@ -82,30 +84,37 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     const int d = std::abs(int(s16(view - cam->mControlledYaw))) * 180 / 32768;
     const int dTp = std::abs(int(s16(view - tp))) * 180 / 32768;
     s_n++;
-    if (!fake && d > 2) s_off++;
-    if (dTp > 20) s_offTp++;
-    if (s_n % 150 == 0)
+    if (!fake && d > 2) {
+      s_off++;
+    }
+    if (dTp > 20) {
+      s_offTp++;
+    }
+    if (s_n % 150 == 0) {
       ::zm::dev(
           "ctl: {} frames: the stick {} off the view (no held stick), TP's own more than 20 degrees off in {}",
           s_n, s_off, s_offTp);
+    }
     static int s_every = 0;
-    if (dTp > 60 && ++s_every % 10 == 1)
+    if (dTp > 60 && ++s_every % 10 == 1) {
       ::zm::dev("ctl: view yaw {} TP's {} the stick's {} fake {} {}",
                 int(s16(view)) * 180 / 32768, int(s16(tp)) * 180 / 32768,
                 int(s16(cam->mControlledYaw)) * 180 / 32768, fake ? 1 : 0,
                 s_fakeOurs ? "ours" : "");
+    }
   }
   // (dev: where he really goes with the stick up, against the view)
   if (s_trace) {
     static int s_k = 0;
     fopAc_ac_c* p = dComIfGp_getPlayer(0);
     if (p != nullptr && p->speedF > 8.0f &&
-        cam->mPadInfo.mMainStick.mLastValue > 0.8f && ++s_k % 8 == 1)
+        cam->mPadInfo.mMainStick.mLastValue > 0.8f && ++s_k % 8 == 1) {
       ::zm::dev("ctl: goes {} view {} apart {} (fake {} {}) parry mode {}",
                 int(p->current.angle.y) * 180 / 32768,
                 int(s16(view)) * 180 / 32768,
                 int(s16(cSAngle(p->current.angle.y) - view)) * 180 / 32768,
                 fake ? 1 : 0, s_fakeOurs ? "ours" : "", ww_lockon_parry_mode());
+    }
   }
   s_fakeWas = fake;
   s_prevView = view;
@@ -116,7 +125,9 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   camera_class* c = dComIfGp_getCamera(0);
   // the player's camera only
   const bool mine = c && cam == &((camera_process_class*)c)->mCamera;
-  if (mine) ctl_restore(cam);
+  if (mine) {
+    ctl_restore(cam);
+  }
   static cXyz s_tpEye, s_tpCenter;  // TP's own view under the Shade's gift
   static f32 s_tpFovy = 0.0f;
   static bool s_gift = false;
@@ -127,8 +138,12 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
     s_gift = false;
   }
   const bool result = CameraRun::g_orig(cam);
-  if (retval) *static_cast<bool*>(retval) = result;
-  if (!mine) return;
+  if (retval) {
+    *static_cast<bool*>(retval) = result;
+  }
+  if (!mine) {
+    return;
+  }
   cXyz eye, center;
   f32 fovy;
   // TP's store() takes the view from the camera's own eye/centre/fovy
@@ -153,8 +168,9 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   // at him (item placement), the view lowered by `down`
   static f32 s_devFovy = 0.0f, s_devDown = 0.0f;
   static const bool s_devRead = [] {
-    if (const char* v = std::getenv("ZM_DEV_CAMFOVY"))
+    if (const char* v = std::getenv("ZM_DEV_CAMFOVY")) {
       std::sscanf(v, "%f,%f", &s_devFovy, &s_devDown);
+    }
     return true;
   }();
   (void)s_devRead;
@@ -175,8 +191,9 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
 void on_camera_store(ModContext*, void* args, void*, void*) {
   camera_process_class* cam = mods::arg<camera_process_class*>(args, 0);
   CameraStore::g_orig(cam);
-  if (cam == (camera_process_class*)dComIfGp_getCamera(0))
+  if (cam == (camera_process_class*)dComIfGp_getCamera(0)) {
     ww_lockon_trace((camera_class*)cam);
+  }
   if (cam == (camera_process_class*)dComIfGp_getCamera(0) &&
       ww_bow_camera_active()) {
     fopCamM_SetNear(cam, 16.0f);

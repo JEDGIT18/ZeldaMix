@@ -59,7 +59,9 @@ s16 g_zmFreezeTint[3] = {-10, 60, 150};  // dev ZM_DEV_FREEZETINT=r,g,b
 
 void zm_freeze_tint_tune() {
   static bool s_done = false;
-  if (s_done) return;
+  if (s_done) {
+    return;
+  }
   s_done = true;
   if (const char* t = std::getenv("ZM_DEV_FREEZETINT")) {
     int r, g, bl;
@@ -83,7 +85,9 @@ bool zm_tp_ice_poly(const cBgS_PolyInfo& p) {
 // wins over the walls); *angle = TP field_0x311e.
 int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
   if (b->mAcch.ChkGroundHit() && zm_tp_damage_poly_any(b->mAcch.m_gnd)) {
-    if (!zm_tp_ice_poly(b->mAcch.m_gnd)) return 0;
+    if (!zm_tp_ice_poly(b->mAcch.m_gnd)) {
+      return 0;
+    }
     cM3dGPla pla;
     ::dComIfG_Bgsp().GetTriPla(b->mAcch.m_gnd, &pla);
     *angle = pla.mNormal.atan2sX_Z();
@@ -92,11 +96,17 @@ int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
   // (his wall circles reach an ice wall he only stands at, where TP Link's no
   // longer touch it - after a freeze TP Link stands free: walls count while he
   // moves or pushes)
-  if (b->mStickDistance < 0.05f && std::fabs(b->mNormalSpeed) < 1.0f) return 0;
+  if (b->mStickDistance < 0.05f && std::fabs(b->mNormalSpeed) < 1.0f) {
+    return 0;
+  }
   for (int i = 0; i < 3; i++) {
     dBgS_AcchCir& c = b->mAcchCir[i];
-    if (!c.ChkWallHit() || !zm_tp_damage_poly_any(c)) continue;
-    if (!zm_tp_ice_poly(c)) return 0;
+    if (!c.ChkWallHit() || !zm_tp_damage_poly_any(c)) {
+      continue;
+    }
+    if (!zm_tp_ice_poly(c)) {
+      return 0;
+    }
     *angle = c.GetWallAngleY();
     return (::dKy_pol_argument_get(&c) & 0x20) ? 3 : 2;
   }
@@ -108,10 +118,11 @@ void zm_frozen_look(daPy_lk_c* b, bool on) {
   s_frozenProc = on ? b->mCurProc : -1;
   // TP's objects (Midna) read TP Link's
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
-    if (on)
+    if (on) {
       a->onNoResetFlg1(::daPy_py_c::FLG1_FREEZE_DAMAGE);
-    else
+    } else {
       a->offNoResetFlg1(::daPy_py_c::FLG1_FREEZE_DAMAGE);
+    }
   }
 }
 
@@ -137,8 +148,9 @@ void zm_freeze_smoke(daPy_lk_c* b) {
     cXyz pos;
     mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(eff_joint[i]), &pos);
     dComIfGp_particle_setP1(dPa_name::ID_IT_SN_LK_FREEZSMOKE00, &pos);
-    if (i >= 3)
+    if (i >= 3) {
       dComIfGp_particle_setP1(dPa_name::ID_IT_SN_LK_FREEZKIRA00, &pos);
+    }
   }
 }
 
@@ -158,7 +170,9 @@ void zm_freeze_state(daPy_lk_c* b, bool on) {
 // Freeze)
 void zm_freeze_apply_tint() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   GXColorS10 want = {0, 0, 0, 0};
   if (s_frozenLook) {
     want = {g_zmFreezeTint[0], g_zmFreezeTint[1], g_zmFreezeTint[2], 0};
@@ -191,14 +205,15 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
   const s16 rel = s16(dir - shape_angle.y);
   const int direction = getDirectionFromAngle(rel);
   daPy_ANM anm;
-  if (direction == DIR_BACKWARD)
+  if (direction == DIR_BACKWARD) {
     anm = ANM_DAMF;
-  else if (direction == DIR_LEFT)
+  } else if (direction == DIR_LEFT) {
     anm = ANM_DAMR;
-  else if (direction == DIR_RIGHT)
+  } else if (direction == DIR_RIGHT) {
     anm = ANM_DAML;
-  else
+  } else {
     anm = ANM_DAMB;
+  }
   // TP: its small damage anim at mIceDamageASpeed (0.5) up to frame 7
   setSingleMoveAnime(anm, ::daAlinkHIO_damNormal_c0::m.mIceDamageASpeed, 0.0f,
                      -1, m_HIO->mDam.mDamage.m.field_0x8);
@@ -230,19 +245,27 @@ BOOL daPy_lk_c::procZmFreeze() {
     mProcVar1.m34D2++;
     const bool input =
         mStickDistance > 0.05f || (mItemTrigger & (BTN_A | BTN_B)) != 0;
-    if (mProcVar1.m34D2 >= 35 || (mProcVar1.m34D2 >= 19 && input))
+    if (mProcVar1.m34D2 >= 35 || (mProcVar1.m34D2 >= 19 && input)) {
       checkNextMode(0);
+    }
     return TRUE;
   }
   // TP freezeTimerDamage
   mProcVar0.m34D0--;
   mProcVar1.m34D2++;
-  if (mProcVar1.m34D2 % 45 == 0) setDamagePoint(-1.0f);
-  if (mItemTrigger & (BTN_A | BTN_B)) mProcVar0.m34D0 -= 2;
-  if (mStickDistance > 0.05f && std::abs(s16(m34DC - s_prevStick)) > 0x1000)
+  if (mProcVar1.m34D2 % 45 == 0) {
+    setDamagePoint(-1.0f);
+  }
+  if (mItemTrigger & (BTN_A | BTN_B)) {
     mProcVar0.m34D0 -= 2;
+  }
+  if (mStickDistance > 0.05f && std::abs(s16(m34DC - s_prevStick)) > 0x1000) {
+    mProcVar0.m34D0 -= 2;
+  }
   s_prevStick = m34DC;
-  if (mProcVar0.m34D0 < 0) mProcVar0.m34D0 = 0;
+  if (mProcVar0.m34D0 < 0) {
+    mProcVar0.m34D0 = 0;
+  }
   if (mProcVar6.m3570 == 0 && fc.getFrame() >= kFreezeHoldFrame) {
     fc.setFrame(kFreezeHoldFrame);
     fc.setRate(0.0f);
@@ -279,7 +302,9 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
     s_iceWait = s_iceWait > 3 ? s16(s_iceWait - 3) : s16(0);
     return FALSE;
   }
-  if (++s_iceWait < kFreezeTime) return FALSE;
+  if (++s_iceWait < kFreezeTime) {
+    return FALSE;
+  }
   s_iceWait = 0;
   b->changePlayer(b);
   // TP: checkPolyDamage 0x80 -> the Zora Armor's weakness
@@ -330,12 +355,16 @@ BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
 void zm_freeze_frame(daPy_lk_c* b) {
   zm_freeze_tint_tune();
   // the large damage the ice blow started
-  if (s_frozenProc == -2) s_frozenProc = b->mCurProc;
-  if (s_frozenLook && s_frozenProc >= 0 && b->mCurProc != s_frozenProc)
+  if (s_frozenProc == -2) {
+    s_frozenProc = b->mCurProc;
+  }
+  if (s_frozenLook && s_frozenProc >= 0 && b->mCurProc != s_frozenProc) {
     zm_frozen_look(b, false);
+  }
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_FREEZE_e &&
-      b->checkNoResetFlg1(daPy_lk_c::daPyFlg1_FREEZE_STATE))
+      b->checkNoResetFlg1(daPy_lk_c::daPyFlg1_FREEZE_STATE)) {
     zm_freeze_state(b, false);
+  }
   zm_freeze_apply_tint();
   // dev ZM_DEV_FREEZE=1: frozen by an ice blow from the front every 12 s while
   // he stands (pose checks)
@@ -346,8 +375,9 @@ void zm_freeze_frame(daPy_lk_c* b) {
   static int s_t = 0;
   if (s_dev && b->mCurProc == daPy_lk_c::daPyProc_WAIT_e && ++s_t % 360 == 0) {
     ::zm::dev("freeze: dev ice blow");
-    if (s_dev == 2)
+    if (s_dev == 2) {
       b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + 0x8000);
+    }
     b->procZmFreeze_init(s16(b->shape_angle.y + 0x8000));
   }
 }
@@ -361,7 +391,9 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ~Tint() { zm_freeze_apply_tint(); }
   } tint;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return false;
+  if (a == NULL) {
+    return false;
+  }
   // (8: lava; quicksand is 4)
   if (tpProc == ::daAlink_c::PROC_LAVA_RETURN && a->field_0x3198 == 8) {
     b->m34C2 = 0;
@@ -396,7 +428,9 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
     return true;
   }
-  if (s_frozenProc == -3) zm_frozen_look(b, false);
+  if (s_frozenProc == -3) {
+    zm_frozen_look(b, false);
+  }
   return false;
 }
 
@@ -429,15 +463,19 @@ void zm_puppet_freezefire_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos) {
 // runs it, WW Link drawn frozen (above)
 void zm_freeze_water_check(daPy_lk_c* b) {
   if (!b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) ||
-      std::strcmp(::dComIfGp_getStartStageName(), "F_SP114") != 0)
+      std::strcmp(::dComIfGp_getStartStageName(), "F_SP114") != 0) {
     return;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || ::fopAcM_GetRoomNo(a) != 0) return;
+  if (a == NULL || ::fopAcM_GetRoomNo(a) != 0) {
+    return;
+  }
   a->current.pos = b->current.pos;
   a->shape_angle.y = b->shape_angle.y;
   a->mWaterY = b->mWaterY;
-  if (a->procCoSwimFreezeReturnInit())
+  if (a->procCoSwimFreezeReturnInit()) {
     ::zm::dev("freeze: Snowpeak's freezing water - TP's freeze return");
+  }
 }
 
 // Lab: ZM_DEV_FIREJET=1 puts one of TP's fire columns (Obj_FirePillar, Goron
@@ -448,11 +486,15 @@ void ww_lab_freezefire(::daAlink_c* alink) {
     const char* v = std::getenv("ZM_DEV_FIREJET");
     return v && *v == '1';
   }();
-  if (!s_jet) return;
+  if (!s_jet) {
+    return;
+  }
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
   static int s_wait = 0;
   // (after a ZM_DEV_POS move, frame 30)
-  if (s_owner == fopAcM_GetID(alink) || ++s_wait < 45) return;
+  if (s_owner == fopAcM_GetID(alink) || ++s_wait < 45) {
+    return;
+  }
   s_wait = 0;
   s_owner = fopAcM_GetID(alink);
   const s16 yaw = alink->shape_angle.y;

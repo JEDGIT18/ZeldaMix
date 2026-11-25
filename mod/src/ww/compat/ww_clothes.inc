@@ -26,10 +26,14 @@ std::vector<u8> s_greenTunic;
 int linktex_slot(J3DModelData* md) {
   J3DTexture* tex = md->getTexture();
   JUTNameTab* names = md->getTextureName();
-  if (!tex || !names) return -1;
+  if (!tex || !names) {
+    return -1;
+  }
   int slot = -1;
   for (u16 i = 0; i < tex->getNum(); i++) {
-    if (std::strcmp(names->getName(i), "linktexS3TC") == 0) slot = i;
+    if (std::strcmp(names->getName(i), "linktexS3TC") == 0) {
+      slot = i;
+    }
   }
   return slot;
 }
@@ -50,15 +54,22 @@ void keep_green(J3DTexture* tex, u16 no) {
 // cl's shape drawn with a material, by HD name
 void show_material(J3DModelData* md, const char* name, bool show) {
   JUTNameTab* names = md->getMaterialName();
-  if (!names) return;
+  if (!names) {
+    return;
+  }
   for (u16 i = 0; i < md->getMaterialNum(); i++) {
-    if (std::strcmp(names->getName(i), name) != 0) continue;
+    if (std::strcmp(names->getName(i), name) != 0) {
+      continue;
+    }
     J3DShape* shape = md->getMaterialNodePointer(i)->getShape();
-    if (!shape) return;
-    if (show)
+    if (!shape) {
+      return;
+    }
+    if (show) {
       shape->show();
-    else
+    } else {
       shape->hide();
+    }
     return;
   }
 }
@@ -68,7 +79,9 @@ void show_material(J3DModelData* md, const char* name, bool show) {
 void zm_sumo_look(daPy_lk_c* b);
 
 void zm_armour_tunic(daPy_lk_c* b) {
-  if (!b || !b->mpCLModelData) return;
+  if (!b || !b->mpCLModelData) {
+    return;
+  }
   static ResTIMG* s_casual =
       static_cast<ResTIMG*>(::zm::ww_res_bti("linktexbci4"));
   static ResTIMG* s_zora =
@@ -77,7 +90,9 @@ void zm_armour_tunic(daPy_lk_c* b) {
       static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_magic"));
   J3DTexture* tex = b->mpCLModelData->getTexture();
   const int no = linktex_slot(b->mpCLModelData);
-  if (!tex || no < 0) return;
+  if (!tex || no < 0) {
+    return;
+  }
   if (tex != s_tunicTex) {  // a new body: green, as loaded
     s_tunicTex = tex;
     s_tunicOn = nullptr;
@@ -87,22 +102,28 @@ void zm_armour_tunic(daPy_lk_c* b) {
   // TP's Ordon clothes: WW's casual clothes (no hat, his hair, the casual
   // texture)
   const bool casual = clothes == ::dItemNo_WEAR_CASUAL_e && s_casual != nullptr;
-  if (casual)
+  if (casual) {
     b->onNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
-  else
+  } else {
     b->offNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
+  }
   show_material(b->mpCLModelData, "ear_3_", !casual);  // his hat
   show_material(b->mpCLModelData, "ear_8_", !casual);  // his belt buckle
   zm_sumo_look(b);  // TP's sumo outfit: his bare body (ww_sumo.inc)
   const ResTIMG* want = nullptr;
-  if (casual)
+  if (casual) {
     want = s_casual;
-  else if (clothes == ::dItemNo_WEAR_ZORA_e)
+  } else if (clothes == ::dItemNo_WEAR_ZORA_e) {
     want = s_zora;
-  else if (clothes == ::dItemNo_ARMOR_e)
+  } else if (clothes == ::dItemNo_ARMOR_e) {
     want = s_magic;
-  if (want == s_tunicOn) return;
-  if (s_greenTunic.empty()) keep_green(tex, u16(no));
+  }
+  if (want == s_tunicOn) {
+    return;
+  }
+  if (s_greenTunic.empty()) {
+    keep_green(tex, u16(no));
+  }
   tex->setResTIMG(
       u16(no),
       want ? *want : *reinterpret_cast<const ResTIMG*>(s_greenTunic.data()));

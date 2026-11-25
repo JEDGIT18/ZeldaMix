@@ -12,7 +12,9 @@ namespace zm {
 
 void dump_tp_link_materials(daAlink_c* link) {
   static bool done = false;
-  if (done || !link->mpLinkModel) return;
+  if (done || !link->mpLinkModel) {
+    return;
+  }
   done = true;
   J3DModelData* md = link->mpLinkModel->getModelData();
   for (u16 i = 0; i < md->getMaterialNum() && i < 6; i++) {
@@ -25,7 +27,9 @@ void dump_tp_link_materials(daAlink_c* link) {
                     md->getMaterialName()->getName(i), int(chans));
     for (u32 c = 0; c < 4; c++) {
       J3DColorChan* ch = cb->getColorChan(c);
-      if (!ch) continue;
+      if (!ch) {
+        continue;
+      }
       line += fmt::format(" ch{}[en{} mat{} amb{} mask{:02X} df{}]", c,
                           int(ch->getEnable()), int(ch->getMatSrc()),
                           int(ch->getAmbSrc()), int(ch->getLightMask()),

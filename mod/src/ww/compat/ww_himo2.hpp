@@ -77,7 +77,9 @@ inline bool zm_acch_one_poly(::dBgS_Acch& a, cBgS_PolyInfo* dst) {
   }
   if (a.ChkWallHit()) {
     for (s32 i = 0; i < a.m_tbl_size; i++) {
-      if (a.pm_acch_cir[i].ChkWallHit()) dst->SetPolyInfo(a.pm_acch_cir[i]);
+      if (a.pm_acch_cir[i].ChkWallHit()) {
+        dst->SetPolyInfo(a.pm_acch_cir[i]);
+      }
     }
     return false;
   }
@@ -111,7 +113,11 @@ inline GXColor& zm_rope_color() {
 // ice, 3 sand): TP's wood and hard surfaces as WW's, none of WW's effects on
 // the others
 inline int zm_hook_attr(int tpAtt0) {
-  if (tpAtt0 == 5 || tpAtt0 == 14) return 2;  // WW dBgS_Attr_WOOD_e
-  if (tpAtt0 == 2 || tpAtt0 == 10) return 3;  // WW dBgS_Attr_STONE_e
+  if (tpAtt0 == 5 || tpAtt0 == 14) {
+    return 2;  // WW dBgS_Attr_WOOD_e
+  }
+  if (tpAtt0 == 2 || tpAtt0 == 10) {
+    return 3;  // WW dBgS_Attr_STONE_e
+  }
   return 0;
 }

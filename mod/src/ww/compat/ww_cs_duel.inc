@@ -66,9 +66,13 @@ void zm_csduel_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
   // (every other frame: recordings line up with the lines)
-  if (s_file == nullptr || (s_tick++ % 2) != 0) return;
+  if (s_file == nullptr || (s_tick++ % 2) != 0) {
+    return;
+  }
   FILE* f = std::fopen(s_file, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[160];
   int n = 0;
   bool demo = false;
@@ -82,13 +86,17 @@ void zm_csduel_read() {
       demo = true;
       continue;
     }
-    if (std::sscanf(line, "CSARC=%15s", s_csArc) == 1) continue;
+    if (std::sscanf(line, "CSARC=%15s", s_csArc) == 1) {
+      continue;
+    }
     if (std::sscanf(line, "CSFIN=%f,%f,%f,%f,%f", &s_csFin[0], &s_csFin[1],
-                    &s_csFin[2], &s_csFin[3], &s_csFin[4]) >= 1)
+                    &s_csFin[2], &s_csFin[3], &s_csFin[4]) >= 1) {
       continue;
+    }
     if (std::sscanf(line, "CSCAM=%f,%f,%f", &s_csCam[0], &s_csCam[1],
-                    &s_csCam[2]) >= 1)
+                    &s_csCam[2]) >= 1) {
       continue;
+    }
     ZmCsPose p{0, -1, 0, 1.0f, 0.0f, 0};
     if (n < 16 && std::sscanf(line, "CSPOSE=%x,%i,%x,%f,%d,%f", &p.proc,
                               &p.prm0, &p.ww, &p.rate, &p.item, &p.from) >= 3) {
@@ -97,7 +105,9 @@ void zm_csduel_read() {
   }
   std::fclose(f);
   s_csPoseN = n;
-  if (!demo) s_csMode = -1;
+  if (!demo) {
+    s_csMode = -1;
+  }
 }
 
 // Each frame before TP or WW runs Link (hooks.cpp)
@@ -107,11 +117,15 @@ void zm_csduel_lab(::daAlink_c* a) {
   zm_csduel_read();
   if (s_csArc[0] != 0 && !s_csArcDone) {
     const int r = ::dComIfG_resLoad(&s_csArcPhase, s_csArc);
-    if (r != cPhs_COMPLEATE_e) return;
+    if (r != cPhs_COMPLEATE_e) {
+      return;
+    }
     s_csArcDone = true;
     ::zm::dev("csduel: archive {} loaded", s_csArc);
   }
-  if (s_csMode < 0 || a == NULL) return;
+  if (s_csMode < 0 || a == NULL) {
+    return;
+  }
   if (!s_csEvent) {
     if (!a->eventInfo.checkCommandDemoAccrpt()) {
       ::fopAcM_orderPotentialEvent(a, 2, 0xFFFF, 0);
@@ -215,7 +229,9 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc,
 bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
   for (int i = 0; i < s_csPoseN; i++) {
     const ZmCsPose& p = s_csPoses[i];
-    if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) continue;
+    if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
+      continue;
+    }
     return zm_csduel_apply(
         b, p, i * 256 + (prm0 & 0xFF) + (p.ww << 16) + (int(p.from) << 25),
         tpProc, prm0, puppetAnm);
@@ -223,7 +239,9 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
   int i = 0;
   for (const ZmCsPose& p : kCsDuelPoses) {
     i++;
-    if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) continue;
+    if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
+      continue;
+    }
     return zm_csduel_apply(b, p, 0x40000000 + i * 256 + (prm0 & 0xFF), tpProc,
                            prm0, puppetAnm);
   }
@@ -290,8 +308,9 @@ bool zm_csduel_finish(daPy_lk_c* b, int tpProc) {
   s_csFinT = len > 0.0f ? cLib_minMaxLimit((fc.getFrame() - s_csFin[2]) / len,
                                            0.0f, 1.0f)
                         : 1.0f;
-  if (s_csFinT > 0.0f)
+  if (s_csFinT > 0.0f) {
     s_csFinRootUp = b->mpCLModel->getAnmMtx(0)[1][3] - s_csFinBaseY;
+  }
   if (fc.checkPass(27.0f)) {
     b->resetFootEffect();
     b->seStartOnlyReverb(JA_SE_LK_V_GN_LAST_ATTACK);
@@ -302,7 +321,9 @@ bool zm_csduel_finish(daPy_lk_c* b, int tpProc) {
 // Where he is during it: TP Link's place, lowered (and moved) over the leap
 // (s_csFin)
 void zm_csduel_place(::daAlink_c* tp, cXyz* pos) {
-  if (tp->mProcID != ::daAlink_c::PROC_GANON_FINISH) return;
+  if (tp->mProcID != ::daAlink_c::PROC_GANON_FINISH) {
+    return;
+  }
   pos->y += s_csFin[0] * s_csFinT - (1.0f - s_csFin[4]) * s_csFinRootUp;
   s_csFinBaseY = pos->y;
   pos->x += s_csFin[1] * s_csFinT * cM_ssin(tp->shape_angle.y);

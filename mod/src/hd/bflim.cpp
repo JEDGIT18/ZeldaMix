@@ -28,7 +28,9 @@ uint32_t gx2_format_of(uint8_t f) {
 }  // namespace
 
 BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
-  if (file.size() < 0x28) throw FormatError("BFLIM: too small");
+  if (file.size() < 0x28) {
+    throw FormatError("BFLIM: too small");
+  }
   const uint8_t* foot = file.data() + file.size() - 0x28;
   if (std::memcmp(foot, "FLIM", 4) != 0 ||
       std::memcmp(foot + 0x14, "imag", 4) != 0) {
@@ -45,8 +47,9 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
   s.format = gx2_format_of(fmt);
   s.tileMode = tileSwizzle & 0x1F;
   s.swizzle = uint32_t(tileSwizzle >> 5) << 8;
-  if (s.imageSize > file.size())
+  if (s.imageSize > file.size()) {
     throw FormatError("BFLIM: image size past file");
+  }
   s.image = file.data();
   const bool bc = gx2_is_bcn(s.format);
   const uint32_t wE = bc ? (s.width + 3) / 4 : s.width;
@@ -60,7 +63,9 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
     const uint32_t tileH = s.tileMode >= 4 ? 16 : (s.tileMode >= 2 ? 8 : 1);
     const uint32_t hA = (hE + tileH - 1) / tileH * tileH;
     s.pitch = s.imageSize / (bytes * hA);
-    if (s.pitch < wE) s.pitch = wE;
+    if (s.pitch < wE) {
+      s.pitch = wE;
+    }
   }
   const Bytes lin = gx2_untile(s);
   BflimImage out;
@@ -77,9 +82,10 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
     }
   } else {
     out.rgba.assign(size_t(s.width) * s.height * 4, 0);
-    for (uint32_t y = 0; y < s.height; y++)
+    for (uint32_t y = 0; y < s.height; y++) {
       std::memcpy(&out.rgba[size_t(y) * s.width * 4], &lin[size_t(y) * wE * 4],
                   s.width * 4);
+    }
   }
   return out;
 }

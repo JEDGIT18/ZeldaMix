@@ -78,7 +78,9 @@ uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
     b6 = bit(z, 0);
     b7 = bit(z, 1);
   }
-  if (th == 8) b8 = bit(z, 2);
+  if (th == 8) {
+    b8 = bit(z, 2);
+  }
   return b8 << 8 | b7 << 7 | b6 << 6 | b5 << 5 | b4 << 4 | b3 << 3 | b2 << 2 |
          b1 << 1 | b0;
 }
@@ -118,7 +120,9 @@ uint32_t rotation(uint32_t tileMode) {
 }
 
 uint32_t bank_swapped_width(uint32_t tileMode, uint32_t bpp, uint32_t pitch) {
-  if (!is_bank_swapped(tileMode)) return 0;
+  if (!is_bank_swapped(tileMode)) {
+    return 0;
+  }
   constexpr uint32_t kSwapSize = 256, kRowSize = 2048, kSplitSize = 2048;
   const uint32_t bytesPerSample = 8 * bpp;
   const uint32_t samplesPerTile = kSplitSize / bytesPerSample;
@@ -142,7 +146,9 @@ uint32_t bank_swapped_width(uint32_t tileMode, uint32_t bpp, uint32_t pitch) {
       kPipes * kSwapSize / (bytesPerTileSlice ? bytesPerTileSlice : 1);
   uint32_t w = std::min(swapWidth, swapMax);
   w = std::max(w, swapMin);
-  while (w >= 2 * pitch && w > 1) w >>= 1;
+  while (w >= 2 * pitch && w > 1) {
+    w >>= 1;
+  }
   return w;
 }
 
@@ -328,17 +334,23 @@ void decode_bc4_channel(const uint8_t* b, uint8_t out[16]) {
   pal[0] = a0;
   pal[1] = a1;
   if (a0 > a1) {
-    for (int i = 1; i < 7; i++)
+    for (int i = 1; i < 7; i++) {
       pal[i + 1] = uint8_t(((7 - i) * a0 + i * a1) / 7);
+    }
   } else {
-    for (int i = 1; i < 5; i++)
+    for (int i = 1; i < 5; i++) {
       pal[i + 1] = uint8_t(((5 - i) * a0 + i * a1) / 5);
+    }
     pal[6] = 0;
     pal[7] = 255;
   }
   uint64_t bits = 0;
-  for (int i = 0; i < 6; i++) bits |= uint64_t(b[2 + i]) << (8 * i);
-  for (int i = 0; i < 16; i++) out[i] = pal[(bits >> (3 * i)) & 7];
+  for (int i = 0; i < 6; i++) {
+    bits |= uint64_t(b[2 + i]) << (8 * i);
+  }
+  for (int i = 0; i < 16; i++) {
+    out[i] = pal[(bits >> (3 * i)) & 7];
+  }
 }
 
 }  // namespace
@@ -348,8 +360,9 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
   const uint32_t bw = (w + 3) / 4, bh = (h + 3) / 4;
   const uint32_t base = gx2_base_format(fmt);
   const uint32_t blockBytes = (base == 0x31 || base == 0x34) ? 8 : 16;
-  if (blocks.size() < size_t(bw) * bh * blockBytes)
+  if (blocks.size() < size_t(bw) * bh * blockBytes) {
     throw FormatError("BCn data too small");
+  }
   Bytes out(size_t(w) * h * 4);
   uint8_t px[16][4];
   for (uint32_t by = 0; by < bh; by++) {
@@ -369,7 +382,9 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
           uint8_t a[16];
           decode_bc4_channel(b, a);
           decode_bc1_color(b + 8, px, false);
-          for (int i = 0; i < 16; i++) px[i][3] = a[i];
+          for (int i = 0; i < 16; i++) {
+            px[i][3] = a[i];
+          }
           break;
         }
         case 0x34: {
@@ -397,8 +412,9 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
       }
       for (int i = 0; i < 16; i++) {
         const uint32_t x = bx * 4 + (i & 3), y = by * 4 + (i >> 2);
-        if (x < w && y < h)
+        if (x < w && y < h) {
           std::memcpy(&out[(size_t(y) * w + x) * 4], px[i], 4);
+        }
       }
     }
   }

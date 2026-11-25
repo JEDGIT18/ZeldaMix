@@ -19,13 +19,19 @@ std::mutex g_mutex;
 const auto g_start = std::chrono::steady_clock::now();
 
 std::FILE* file() {
-  if (g_file || g_tried) return g_file;
+  if (g_file || g_tried) {
+    return g_file;
+  }
   g_tried = true;
   const char* data = nullptr;
-  if (svc_host->data_dir(mod_ctx, &data) != MOD_OK || !data) return nullptr;
+  if (svc_host->data_dir(mod_ctx, &data) != MOD_OK || !data) {
+    return nullptr;
+  }
   const std::filesystem::path path = std::filesystem::path(data) / "dev.log";
   g_file = std::fopen(path.string().c_str(), "w");
-  if (g_file) mods::log::info("dev trace: {}", path.string());
+  if (g_file) {
+    mods::log::info("dev trace: {}", path.string());
+  }
   return g_file;
 }
 
@@ -34,7 +40,9 @@ std::FILE* file() {
 void dev_write(const std::string& line) {
   std::lock_guard lock(g_mutex);
   std::FILE* f = file();
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   const double t =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start)
           .count();

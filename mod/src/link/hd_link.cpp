@@ -45,8 +45,12 @@ struct {
 
 void lantern_light_set(bool on, const float* flame, const float* at) {
   g_lanternLight.on = on;
-  if (flame) g_lanternLight.flame.set(flame[0], flame[1], flame[2]);
-  if (at) g_lanternLight.at.set(at[0], at[1], at[2]);
+  if (flame) {
+    g_lanternLight.flame.set(flame[0], flame[1], flame[2]);
+  }
+  if (at) {
+    g_lanternLight.at.set(at[0], at[1], at[2]);
+  }
 }
 
 namespace {
@@ -83,7 +87,9 @@ J3DLightObj* HdLink::own_light(int k) const { return &mOwnLights[k]; }
 
 uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
   std::FILE* f = std::fopen(path.c_str(), "rb");
-  if (!f) return nullptr;
+  if (!f) {
+    return nullptr;
+  }
   std::fseek(f, 0, SEEK_END);
   size = size_t(std::ftell(f));
   std::fseek(f, 0, SEEK_SET);
@@ -93,7 +99,9 @@ uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
     buf = nullptr;
   }
   std::fclose(f);
-  if (buf) mFiles.push_back({buf, size});
+  if (buf) {
+    mFiles.push_back({buf, size});
+  }
   return buf;
 }
 
@@ -141,8 +149,9 @@ bool HdLink::load(const std::string& dir, std::string& error) {
     // Waker's EFB-alpha trick.
     const bool eyeOrBrow =
         !std::strncmp(name, "eye", 3) || !std::strncmp(name, "mayu", 4);
-    if (eyeOrBrow && std::strstr(name, "dam") && m->getShape())
+    if (eyeOrBrow && std::strstr(name, "dam") && m->getShape()) {
       m->getShape()->hide();
+    }
   }
   mods::log::info("HD Link loaded: {} joints, {} materials, {} shapes",
                   mClData->getJointNum(), mClData->getMaterialNum(),
@@ -164,27 +173,37 @@ void HdLink::unload() {
 
 J3DAnmTransform* HdLink::anim(const std::string& name) {
   auto it = mAnims.find(name);
-  if (it != mAnims.end()) return it->second;
-  if (!mHeap) return nullptr;
+  if (it != mAnims.end()) {
+    return it->second;
+  }
+  if (!mHeap) {
+    return nullptr;
+  }
   HeapScope scope(mHeap);
   size_t size = 0;
   uint8_t* bck = load_file(mDir + "/anims/" + name + ".bck", size);
   J3DAnmTransform* a =
       bck ? (J3DAnmTransform*)J3DAnmLoaderDataBase::load(bck) : nullptr;
-  if (!a) mods::log::warn("HD Link: animation '{}' did not load", name);
+  if (!a) {
+    mods::log::warn("HD Link: animation '{}' did not load", name);
+  }
   mAnims[name] = a;
   return a;
 }
 
 bool HdLink::play(const std::string& name, float rate, bool loop, float morf) {
   (void)morf;
-  if (!mCl) return false;
+  if (!mCl) {
+    return false;
+  }
   if (name == mCurAnim) {
     mBck->setPlaySpeed(rate);
     return true;
   }
   J3DAnmTransform* a = anim(name);
-  if (!a) return false;
+  if (!a) {
+    return false;
+  }
   HeapScope scope(mHeap);
   if (!mBck->init(a, TRUE,
                   loop ? J3DFrameCtrl::EMode_LOOP : J3DFrameCtrl::EMode_NONE,
@@ -209,7 +228,9 @@ void HdLink::choose_anim_from(daAlink_c* link) {
 }
 
 void HdLink::calc(daAlink_c* link) {
-  if (!mCl) return;
+  if (!mCl) {
+    return;
+  }
   mDoMtx_stack_c::transS(link->current.pos.x, link->current.pos.y,
                          link->current.pos.z);
   mDoMtx_stack_c::YrotM(link->shape_angle.y);
@@ -228,16 +249,22 @@ void HdLink::calc(daAlink_c* link) {
 const float* g_faceLiftEye = nullptr;
 bool g_faceLiftOff = false;  // (ww_sand.inc: his face under TP's sand)
 static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
-  if (timing != 0 || g_faceLiftOff) return 1;
+  if (timing != 0 || g_faceLiftOff) {
+    return 1;
+  }
   camera_class* cam = (camera_class*)dComIfGp_getCamera(0);
-  if (!cam && !g_faceLiftEye) return 1;
+  if (!cam && !g_faceLiftEye) {
+    return 1;
+  }
   MtxP m = j3dSys.getModel()->getAnmMtx(joint->getJntNo());
   const cXyz eye =
       g_faceLiftEye ? cXyz(g_faceLiftEye[0], g_faceLiftEye[1], g_faceLiftEye[2])
                     : cam->view.lookat.eye;
   cXyz d(eye.x - m[0][3], eye.y - m[1][3], eye.z - m[2][3]);
   const f32 len = d.abs();
-  if (len < 1.0f) return 1;
+  if (len < 1.0f) {
+    return 1;
+  }
   d *= kFaceOverlayLift / len;
   m[0][3] += d.x;
   m[1][3] += d.y;
@@ -256,8 +283,9 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
   static std::vector<std::pair<J3DModelData*, char>> s_done;
   const std::pair<J3DModelData*, char> key(data, who[0]);
   if (!s_on || data == nullptr ||
-      std::find(s_done.begin(), s_done.end(), key) != s_done.end())
+      std::find(s_done.begin(), s_done.end(), key) != s_done.end()) {
     return;
+  }
   s_done.push_back(key);
   for (u16 i = 0; i < data->getMaterialNum() && i < 40; i++) {
     J3DMaterial* m = data->getMaterialNodePointer(i);
@@ -268,11 +296,12 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     std::string chans;
     for (u32 c = 0; cb && c < 4 && c < u32(cb->getColorChanNum()) * 2; c++) {
       J3DColorChan* ch = cb->getColorChan(c);
-      if (ch)
+      if (ch) {
         chans += fmt::format(
             " ch{}[en {} mat {} amb {} mask {:#x} diff {} attn {}]", c,
             ch->getEnable(), ch->getMatSrc(), ch->getAmbSrc(),
             ch->getLightMask(), ch->getDiffuseFn(), ch->getAttnFn());
+      }
     }
     J3DGXColor* mc = cb ? cb->getMatColor(0) : nullptr;
     J3DGXColor* ac = cb ? cb->getAmbColor(0) : nullptr;
@@ -284,12 +313,14 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     for (u32 k = 0; tb && k < 4; k++) {
       J3DGXColorS10* c = tb->getTevColor(k);
       J3DGXColor* kc = tb->getTevKColor(k);
-      if (c)
+      if (c) {
         regs += fmt::format(" C{}({},{},{},{})", k, int(c->r), int(c->g),
                             int(c->b), int(c->a));
-      if (kc)
+      }
+      if (kc) {
         regs += fmt::format(" K{}({},{},{},{})", k, int(kc->r), int(kc->g),
                             int(kc->b), int(kc->a));
+      }
     }
     ::zm::dev("matdump {} {}   regs{}", who, i, regs);
     std::string tex;
@@ -308,7 +339,9 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
                                                 : 1;
     for (u32 k = 0; t && k < slots; k++) {
       const u16 no = tb->getTexNo(k);
-      if (no == 0xFFFF || no >= t->getNum()) continue;
+      if (no == 0xFFFF || no >= t->getNum()) {
+        continue;
+      }
       const ResTIMG* r = t->getResTIMG(no);
       const char* n =
           data->getTextureName() ? data->getTextureName()->getName(no) : "?";
@@ -318,11 +351,14 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
         const u8* px = t->getImgDataPtr(no);
         const u32 cnt = u32(r->width) * u32(r->height);
         u64 sum = 0;
-        for (u32 q = 0; q < cnt; q++)
+        for (u32 q = 0; q < cnt; q++) {
           sum += r->format == 1
                      ? px[q]
                      : (q & 1 ? px[q / 2] & 15 : px[q / 2] >> 4) * 17;
-        if (cnt) tex += fmt::format("(mean {})", int(sum / cnt));
+        }
+        if (cnt) {
+          tex += fmt::format("(mean {})", int(sum / cnt));
+        }
       }
     }
     ::zm::dev("matdump {} {}   tex{}", who, i, tex);
@@ -345,16 +381,22 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
 void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
   static const bool s_on = std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
   static int s_n = 0;
-  if (!s_on || link == nullptr || (s_n++ % 30) != 0) return;
+  if (!s_on || link == nullptr || (s_n++ % 30) != 0) {
+    return;
+  }
   MtxP view = j3dSys.getViewMtx();
-  if (view == nullptr) return;
+  if (view == nullptr) {
+    return;
+  }
   cXyz eyeV;
   cMtx_multVec(view, &eyeW, &eyeV);
   dKy_tevstr_c& t = link->tevStr;
   std::string s;
   auto one = [&](const char* nm, J3DLightObj& o) {
     J3DLightInfo* l = o.getLightInfo();
-    if (l->mColor.r == 0 && l->mColor.g == 0 && l->mColor.b == 0) return;
+    if (l->mColor.r == 0 && l->mColor.g == 0 && l->mColor.b == 0) {
+      return;
+    }
     cXyz d(l->mLightPosition.x - eyeV.x, l->mLightPosition.y - eyeV.y,
            l->mLightPosition.z - eyeV.z);
     const f32 dist = d.abs();
@@ -376,12 +418,16 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
     cXyz d(l0->mLightPosition.x - eyeV.x, l0->mLightPosition.y - eyeV.y,
            l0->mLightPosition.z - eyeV.z);
     const f32 n = d.abs();
-    if (n > 0.0f) d *= 1.0f / n;
+    if (n > 0.0f) {
+      d *= 1.0f / n;
+    }
     if (camera_class* cam = (camera_class*)dComIfGp_getCamera(0)) {
       cXyz c = cam->view.lookat.eye - link->current.pos;
       c.y = 0.0f;
       const f32 cn = c.abs();
-      if (cn > 0.0f) c *= 1.0f / cn;
+      if (cn > 0.0f) {
+        c *= 1.0f / cn;
+      }
       cXyz a = g_lanternLight.at - link->current.pos;
       a.y = 0.0f;
       s += fmt::format(" | yaw {:#x} cam.fw {:.2f} light.cam {:.1f}",
@@ -411,7 +457,9 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
 void dev_lab_hour() {
   static const char* s_hour = std::getenv("ZM_DEV_HOUR");
   static bool s_done = false;
-  if (s_hour == nullptr || s_done) return;
+  if (s_hour == nullptr || s_done) {
+    return;
+  }
   s_done = true;
   dComIfGs_setTime(f32(std::atof(s_hour)) * 15.0f);
   ::zm::dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
@@ -430,7 +478,9 @@ static f32 kToonKeyMin = [] {
 }();
 void HdLink::aim_toon_light(daAlink_c* link) {
   MtxP view = j3dSys.getViewMtx();
-  if (view == nullptr) return;
+  if (view == nullptr) {
+    return;
+  }
   cXyz pw = link->current.pos, p;
   pw.y += 40.0f;  // his chest
   cMtx_multVec(view, &pw, &p);
@@ -438,11 +488,15 @@ void HdLink::aim_toon_light(daAlink_c* link) {
     const f32 lum =
         (0.299f * l.mColor.r + 0.587f * l.mColor.g + 0.114f * l.mColor.b) /
         255.0f;
-    if (lum <= 0.0f) return 0.0f;
+    if (lum <= 0.0f) {
+      return 0.0f;
+    }
     cXyz d(l.mLightPosition.x - p.x, l.mLightPosition.y - p.y,
            l.mLightPosition.z - p.z);
     const f32 dist = d.abs();
-    if (dist < 0.001f) return lum;
+    if (dist < 0.001f) {
+      return lum;
+    }
     d *= 1.0f / dist;
     const f32 c =
         std::max(0.0f, d.x * l.mLightDirection.x + d.y * l.mLightDirection.y +
@@ -460,13 +514,17 @@ void HdLink::aim_toon_light(daAlink_c* link) {
   if (bestS < kToonKeyMin) {
     for (int k = 0; k < 6; k++) {
       const f32 sk = strength(*mOwnLights[k].getLightInfo());
-      if (sk > bestS) bestS = sk, best = mOwnLights[k].getLightInfo();
+      if (sk > bestS) {
+        bestS = sk, best = mOwnLights[k].getLightInfo();
+      }
     }
   }
   // its direction from him, view -> world (the view rotation's transpose)
   cXyz dv(best->mLightPosition.x - p.x, best->mLightPosition.y - p.y,
           best->mLightPosition.z - p.z);
-  if (dv.abs() < 0.001f) return;
+  if (dv.abs() < 0.001f) {
+    return;
+  }
   dv.normalize();
   cXyz dw(view[0][0] * dv.x + view[1][0] * dv.y + view[2][0] * dv.z,
           view[0][1] * dv.x + view[1][1] * dv.y + view[2][1] * dv.z,
@@ -477,7 +535,9 @@ void HdLink::aim_toon_light(daAlink_c* link) {
     cur = dw;
   } else if (frame != mToonFrame) {
     cur = cur * 0.8f + dw * 0.2f;  // eased (about 10 frames)
-    if (cur.abs() < 0.001f) cur = dw;
+    if (cur.abs() < 0.001f) {
+      cur = dw;
+    }
     cur.normalize();
   }
   mToonDir[0] = cur.x, mToonDir[1] = cur.y, mToonDir[2] = cur.z;
@@ -487,11 +547,14 @@ void HdLink::aim_toon_light(daAlink_c* link) {
 
 void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
                         const char* onlyMaterial) {
-  if (!model) return;
+  if (!model) {
+    return;
+  }
   J3DModelData* data = model->getModelData();
   dev_mat_dump(data, "WW");
-  if (link && link->mpLinkModel)
+  if (link && link->mpLinkModel) {
     dev_mat_dump(link->mpLinkModel->getModelData(), "TP");
+  }
   if (lit) {
     dev_lab_hour();
     g_env_light.settingTevStruct(mLightType, &link->current.pos, &link->tevStr);
@@ -502,9 +565,13 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     const cXyz lanternWas = lantern.mPos;
     const bool moveLantern = g_lanternLight.on && lantern.field_0x26 == 1 &&
                              lantern.mPos.abs(g_lanternLight.flame) < 0.5f;
-    if (moveLantern) lantern.mPos = g_lanternLight.at;
+    if (moveLantern) {
+      lantern.mPos = g_lanternLight.at;
+    }
     g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
-    if (moveLantern) lantern.mPos = lanternWas;
+    if (moveLantern) {
+      lantern.mPos = lanternWas;
+    }
     // TP's actor lights 2..7 (room lights, the lantern) for him: WW made his
     // models with WW's diff flags (0x37221222: light objects 0 and 1 only; TP
     // Link's models load all 8, 0x11000084), so GX lights 2..7 were whatever
@@ -512,8 +579,9 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // TP Link's; lights set for him never reached him). His materials take a
     // copy of TP's lights as set for him now; each of his material packets
     // loads them before it draws (on_mat_packet_draw).
-    for (int k = 0; k < 6; k++)
+    for (int k = 0; k < 6; k++) {
       *mOwnLights[k].getLightInfo() = *link->tevStr.mLights[k].getLightInfo();
+    }
     // TP's scene ambient for him (setLightTevColorType_MAJI_sub: tevStr.AmbCol,
     // per light type), as TP Link gets it each frame: his models' diff flags
     // (0x37221222) don't reload the ambient register, so the converter bakes
@@ -526,10 +594,14 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
                                           s16(tpAmb ? tpAmb->b : 50), 0x7A}};
     for (u16 i = 0; i < data->getMaterialNum(); i++) {
       J3DMaterial* m = data->getMaterialNodePointer(i);
-      for (int k = 0; k < 6; k++) m->setLight(k + 2, &mOwnLights[k]);
+      for (int k = 0; k < 6; k++) {
+        m->setLight(k + 2, &mOwnLights[k]);
+      }
       J3DTevBlock* tb = m->getTevBlock();
       J3DGXColorS10* c2 = tb ? tb->getTevColor(2) : nullptr;
-      if (c2 != nullptr && c2->a == 0x7A) tb->setTevColor(2, amb);
+      if (c2 != nullptr && c2->a == 0x7A) {
+        tb->setTevColor(2, amb);
+      }
       J3DGXColor* k3 = tb ? tb->getTevKColor(3) : nullptr;
       // bottle liquid, ice-arrow ice: TP's ambient in K3
       if (k3 != nullptr && k3->a == 0x7A) {
@@ -594,19 +666,24 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
           for (const char* p = onlyMaterial; *p;) {
             const char* e = std::strchr(p, ',');
             const size_t len = e ? size_t(e - p) : std::strlen(p);
-            if (len == n && std::strncmp(p, name, n) == 0) keep = true;
+            if (len == n && std::strncmp(p, name, n) == 0) {
+              keep = true;
+            }
             p += len + (e ? 1 : 0);
           }
         }
-        if (!keep) sh->hide();
+        if (!keep) {
+          sh->hide();
+        }
       }
       mDoExt_modelEntryDL(model);
       for (u16 i = 0; i < data->getMaterialNum(); i++) {
         J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
-        if (wasHidden[i])
+        if (wasHidden[i]) {
           sh->hide();
-        else
+        } else {
           sh->show();
+        }
       }
     } else {
       mDoExt_modelEntryDL(model);

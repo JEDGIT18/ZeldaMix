@@ -83,13 +83,15 @@ struct HsHit {
 void zm_hookshot_shot_hit(fopAc_ac_c* atAc, dCcD_GObjInf* at, fopAc_ac_c* tg,
                           dCcD_GObjInf* tgInf) {
   if (zm_hookshot_of_owner(atAc) == nullptr || tg == nullptr ||
-      !fopAcM_IsActor(tg) || tgInf->ChkTgHookshotThrough())
+      !fopAcM_IsActor(tg) || tgInf->ChkTgHookshotThrough()) {
     return;
+  }
   const u32 now = u32(::g_Counter.mTimer);
   const f32 d = daPy_getPlayerLinkActorClass()->getHookshotRootPos().abs(
       *at->GetAtHitPosP());
-  if (s_hsHit.ac != nullptr && s_hsHit.frame == now && d >= s_hsHit.dist)
+  if (s_hsHit.ac != nullptr && s_hsHit.frame == now && d >= s_hsHit.dist) {
     return;
+  }
   s_hsHit.frame = now;
   s_hsHit.ac = tg;
   s_hsHit.pos = *at->GetAtHitPosP();
@@ -147,7 +149,9 @@ bool zm_hookshot_chasing() {
   } else if (id != s_hsChase) {
     s_hsChase = fpcM_ERROR_PROCESS_ID_e;
   }
-  if (t == nullptr || s_hsChase != id) return false;
+  if (t == nullptr || s_hsChase != id) {
+    return false;
+  }
   const s16 n = fopAcM_GetName(t);
   return ::daAlink_c::checkStageName("D_MN01A") || n == ::fpcNm_Obj_FallObj_e ||
          n == ::fpcNm_B_DR_e || n == ::fpcNm_E_PH_e;
@@ -155,17 +159,22 @@ bool zm_hookshot_chasing() {
 
 // (WW procShot, before it moves; mMoveVec is 7 a unit)
 void zm_hookshot_chase(daHookshot_c* hs) {
-  if (!zm_hookshot_chasing()) return;
+  if (!zm_hookshot_chasing()) {
+    return;
+  }
   cXyz d = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn->eyePos -
            hs->current.pos;
-  if (d.inprod(hs->mMoveVec) < 0.0f || !d.normalizeRS()) return;
+  if (d.inprod(hs->mMoveVec) < 0.0f || !d.normalizeRS()) {
+    return;
+  }
   d *= 7.0f;
   const f32 turn = (d - hs->mMoveVec).abs() / 7.0f;
-  if (turn > 0.02f)
+  if (turn > 0.02f) {
     ::zm::dev(
         "hookshot: turns after {} by {:.3f}",
         zm_hook_actor_name(daPy_getPlayerLinkActorClass()->mpAttnActorLockOn),
         turn);
+  }
   hs->mMoveVec = d;
 }
 
@@ -176,8 +185,9 @@ void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
   // only for WW Link's own grab of them - zm_switch_hang_hookable, user choice
   // 2026-10-14: TP's Clawshot doesn't hook them, so none of TP's actor rules)
   if (fopAcM_GetName(ac) == ::fpcNm_Obj_SwHang_e &&
-      ((::daObjSwHang_c*)ac)->getType() <= 2)
+      ((::daObjSwHang_c*)ac)->getType() <= 2) {
     return;
+  }
   const cXyz d = hs->current.pos - ac->current.pos;
   mDoMtx_stack_c::ZrotS(-ac->shape_angle.z);
   mDoMtx_stack_c::XrotM(-ac->shape_angle.x);
@@ -197,7 +207,9 @@ void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
 // flight)
 bool zm_hook_actor_follow(daHookshot_c* hs, fopAc_ac_c* ac) {
   // (not one of TP's hang actors: WW's own pull)
-  if (fopAcM_GetID(ac) != s_haFly) return true;
+  if (fopAcM_GetID(ac) != s_haFly) {
+    return true;
+  }
   // (TP setHookshotTopPosFly: mItemMode RETURN - the flight ends,
   // zm_hook_actor_fly_end)
   if (!::fopAcM_checkHookCarryNow(ac)) {
@@ -268,7 +280,9 @@ BOOL zm_hook_actor_fly_end(daPy_lk_c* b, daHookshot_c* hs) {
       ::zm::dev(
           "hook actor: flight to {} over - hangs on it at once (TP procHookshotRoofWaitInit)",
           zm_hook_actor_name(ac));
-      if (b->procZmHookshotWall_init()) return TRUE;
+      if (b->procZmHookshotWall_init()) {
+        return TRUE;
+      }
     }
     // the Clawshot winds back from where it was (WW procReturn)
     if (!hs->checkWait()) {
@@ -302,16 +316,18 @@ BOOL zm_hook_actor_fly_end(daPy_lk_c* b, daHookshot_c* hs) {
     }
   }
   // (TP: on the ground no actor hang)
-  if (!hs->checkPull() && b->mAcch.ChkGroundHit())
+  if (!hs->checkPull() && b->mAcch.ChkGroundHit()) {
     s_haArrive = fpcM_ERROR_PROCESS_ID_e;
+  }
   return FALSE;
 }
 
 // TP actors' daPy_py_c::setHookshotCarryOffset for him (tp_hookactor.cpp): the
 // actor he flies to or hangs on
 bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off) {
-  if (id == fpcM_ERROR_PROCESS_ID_e || (id != s_haFly && id != s_haHang))
+  if (id == fpcM_ERROR_PROCESS_ID_e || (id != s_haFly && id != s_haHang)) {
     return false;
+  }
   s_haLocal = off;
   return true;
 }
@@ -326,12 +342,17 @@ static int zm_hook_actor_kind(fopAc_ac_c* ac) {
   const s16 n = fopAcM_GetName(ac);
   // boss body hang
   if (n == ::fpcNm_B_OB_e ||
-      (n == ::fpcNm_B_DR_e && ((::daB_DR_c*)ac)->isBack()))
+      (n == ::fpcNm_B_DR_e && ((::daB_DR_c*)ac)->isBack())) {
     return 2;
-  if (n == ::fpcNm_E_PH_e || n == ::fpcNm_B_DR_e) return 1;
+  }
+  if (n == ::fpcNm_E_PH_e || n == ::fpcNm_B_DR_e) {
+    return 1;
+  }
   if (n == ::fpcNm_Obj_SwHang_e) {
     const int t = ((::daObjSwHang_c*)ac)->getType();
-    if (t == 3 || t == 4) return 1;
+    if (t == 3 || t == 4) {
+      return 1;
+    }
   }
   return 0;
 }
@@ -348,10 +369,13 @@ static fopAc_ac_c* zm_hook_actor_swhang_at(const cXyz& p) {
       [](void* a, void* data) -> void* {
         fopAc_ac_c* ac = (fopAc_ac_c*)a;
         Q* q = (Q*)data;
-        if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != ::fpcNm_Obj_SwHang_e)
+        if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != ::fpcNm_Obj_SwHang_e) {
           return nullptr;
+        }
         const int t = ((::daObjSwHang_c*)ac)->getType();
-        if (t != 3 && t != 4) return nullptr;
+        if (t != 3 && t != 4) {
+          return nullptr;
+        }
         const f32 d2 = (((::daObjSwHang_c*)ac)->getHangPos() - q->p).abs2();
         if (d2 < q->d2) {
           q->d2 = d2;
@@ -380,7 +404,9 @@ int zm_hook_actor_arrival(daPy_lk_c* b) {
       mDoMtx_stack_c::multVecSR(&d, &s_haLocal);
     }
   }
-  if (ac == nullptr) return 0;
+  if (ac == nullptr) {
+    return 0;
+  }
   const int kind = zm_hook_actor_kind(ac);
   s_haFly = fpcM_ERROR_PROCESS_ID_e;
   if (kind == 2) {
@@ -399,8 +425,9 @@ int zm_hook_actor_arrival(daPy_lk_c* b) {
   s_haYaw = ac->shape_angle.y;
   ::fopAcM_setHookCarryNow(ac);
   // (TP checkHookshotRoofLv7Boss)
-  if (::daAlink_c* a = ::daAlink_getAlinkActorClass())
+  if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     a->mCargoCarryAcKeep.setData(ac);
+  }
   s_haTrace = 0;
   b->procZmHookshotRoof_init();
   s_roofHook = zm_hook_actor_point(ac);
@@ -443,7 +470,9 @@ static void zm_hook_actor_leave(daPy_lk_c* b, fopAc_ac_c* ac, const char* why) {
 // Reason or nullptr.
 const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
   J3DModel* m = b->mpCLModel;
-  if (m == nullptr) return nullptr;
+  if (m == nullptr) {
+    return nullptr;
+  }
   auto jy = [&](int j) { return m->getAnmMtx(j)[1][3] - lastPos.y; };
   const f32 footY =
       std::min(std::min(jy(CL_JNT_LFOOT_JNT_e), jy(CL_JNT_RFOOT_JNT_e)),
@@ -473,14 +502,18 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
     ::zm::dev(
         "hook hang: ground {:.0f} over his feet {:.0f} (waist {:.0f}) - TP lets go (checkLandHookshotHang)",
         groundY, b->current.pos.y + footY, waist.y);
-    if (b->current.pos.y < groundY) b->current.pos.y = groundY;
+    if (b->current.pos.y < groundY) {
+      b->current.pos.y = groundY;
+    }
     return "ground at his feet";
   }
   // his body against a wall
   ::dBgS_AcchCir cir[3];
   const f32 top = handY - 20.0f;
   const f32 h[3] = {top, 0.5f * (top + footY), footY};
-  for (int i = 0; i < 3; i++) cir[i].SetWall(h[i], 35.0f);
+  for (int i = 0; i < 3; i++) {
+    cir[i].SetWall(h[i], 35.0f);
+  }
   cXyz pos = b->current.pos, old = b->current.pos, sp = cXyz::Zero;
   ::dBgS_LinkAcch acch;
   acch.Set(&pos, &old, (::fopAc_ac_c*)::dComIfGp_getPlayer(0), 3, cir, &sp,
@@ -491,8 +524,11 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
   acch.CrrPos(::dComIfG_Bgsp());
   if (acch.ChkWallHit()) {
     int hit = 0;
-    for (int i = 0; i < 3; i++)
-      if (cir[i].ChkWallHit()) hit |= 1 << i;
+    for (int i = 0; i < 3; i++) {
+      if (cir[i].ChkWallHit()) {
+        hit |= 1 << i;
+      }
+    }
     ::zm::dev(
         "hook hang: wall hit (circles {:#x} at {:.0f} / {:.0f} / {:.0f} over his position) pushed ({:.0f}, {:.0f}) -> ({:.0f}, {:.0f}) - TP lets go",
         hit, h[0], h[1], h[2], b->current.pos.x, b->current.pos.z, pos.x,
@@ -509,7 +545,9 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
 bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs,
                               const cXyz& lastPos) {
   const char* why = zm_hook_roof_bg_check(b, lastPos);
-  if (why == nullptr) return false;
+  if (why == nullptr) {
+    return false;
+  }
   if (s_haHang != fpcM_ERROR_PROCESS_ID_e) {
     zm_hook_actor_leave(b, ::fopAcM_SearchByID(s_haHang), why);
   } else {
@@ -524,7 +562,9 @@ bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs,
 // hook point follows it, his facing turns as TP turns it, and he leaves by TP's
 // rules. True = he left (proc changed).
 bool zm_hook_actor_roof_frame(daPy_lk_c* b) {
-  if (s_haHang == fpcM_ERROR_PROCESS_ID_e) return false;
+  if (s_haHang == fpcM_ERROR_PROCESS_ID_e) {
+    return false;
+  }
   fopAc_ac_c* ac = ::fopAcM_SearchByID(s_haHang);
   const char* why = nullptr;
   if (ac == nullptr) {
@@ -543,8 +583,9 @@ bool zm_hook_actor_roof_frame(daPy_lk_c* b) {
               b->current.pos.z + s_roofHand.z);
     cXyz to = s_roofHook;
     lc.Set(&from, &to, (::fopAc_ac_c*)::dComIfGp_getPlayer(0));
-    if (s_roofCaught && ::dComIfG_Bgsp().LineCross(&lc))
+    if (s_roofCaught && ::dComIfG_Bgsp().LineCross(&lc)) {
       why = "BG across the chain";
+    }
     if ((s_haTrace++ % 30) == 0) {
       ::zm::dev(
           "hook actor: on {} hook ({:.0f}, {:.0f}, {:.0f}) actor ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} pos ({:.0f}, {:.0f}, {:.0f})",
@@ -554,7 +595,9 @@ bool zm_hook_actor_roof_frame(daPy_lk_c* b) {
           b->current.pos.z);
     }
   }
-  if (why == nullptr) return false;
+  if (why == nullptr) {
+    return false;
+  }
   zm_hook_actor_leave(b, ac, why);
   return true;
 }
@@ -576,8 +619,9 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
   // TP runs the boss hang
   if (puppet) {
     if (::daAlink_c* a = ::daAlink_getAlinkActorClass();
-        a != nullptr && s_bossHang)
+        a != nullptr && s_bossHang) {
       zm_hook_actor_boss_lab_tick(a);
+    }
   }
   static const bool s_anmTrace = std::getenv("ZM_DEV_PEAHAT") != nullptr ||
                                  std::getenv("ZM_DEV_HOOKTRACE") != nullptr;
@@ -590,9 +634,13 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
         fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
     const fpc_ProcID cur[2] = {s_haFly, s_haHang};
     for (fpc_ProcID id : cur) {
-      if (id == fpcM_ERROR_PROCESS_ID_e) continue;
+      if (id == fpcM_ERROR_PROCESS_ID_e) {
+        continue;
+      }
       bool known = false;
-      for (fpc_ProcID k : s_ids) known |= k == id;
+      for (fpc_ProcID k : s_ids) {
+        known |= k == id;
+      }
       if (!known) {
         for (int i = 3; i > 0; i--) {
           s_ids[i] = s_ids[i - 1];
@@ -606,7 +654,9 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
       fopAc_ac_c* ac = s_ids[i] != fpcM_ERROR_PROCESS_ID_e
                            ? ::fopAcM_SearchByID(s_ids[i])
                            : nullptr;
-      if (ac == nullptr || fopAcM_GetName(ac) != ::fpcNm_E_PH_e) continue;
+      if (ac == nullptr || fopAcM_GetName(ac) != ::fpcNm_E_PH_e) {
+        continue;
+      }
       const int anm = ((::daE_PH_c*)ac)->mAnmID;
       if (anm != s_anm[i]) {
         ::zm::dev(
@@ -627,8 +677,9 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
                        b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e);
     if (!keep) {
       if (fopAc_ac_c* ac = ::fopAcM_SearchByID(s_haFly);
-          ac != nullptr && s_haFly != s_haHang)
+          ac != nullptr && s_haFly != s_haHang) {
         ::fopAcM_cancelHookCarryNow(ac);
+      }
       ::zm::dev("hook actor: flight over, let go of id {}", int(s_haFly));
       s_haFly = fpcM_ERROR_PROCESS_ID_e;
     }
@@ -638,10 +689,12 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
                       b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e;
     if (!keep) {
       if (fopAc_ac_c* ac = ::fopAcM_SearchByID(s_haHang);
-          ac != nullptr && s_haHang != s_haFly)
+          ac != nullptr && s_haHang != s_haFly) {
         ::fopAcM_cancelHookCarryNow(ac);
-      if (::daAlink_c* a = ::daAlink_getAlinkActorClass())
+      }
+      if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
         a->mCargoCarryAcKeep.clearData();
+      }
       ::zm::dev("hook actor: hang over, let go of id {}", int(s_haHang));
       s_haHang = fpcM_ERROR_PROCESS_ID_e;
     }
@@ -655,7 +708,9 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
 // (0x80000: Aeralfos, Morpheel's eye)
 void zm_hook_actor_aim_lab(daPy_lk_c* b) {
   static const bool s_on = std::getenv("ZM_DEV_AIMACT") != nullptr;
-  if (!s_on || b == nullptr) return;
+  if (!s_on || b == nullptr) {
+    return;
+  }
   const bool aiming =
       b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
       ((b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
@@ -663,7 +718,9 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
        s_hangAim);
   daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
   if (!aiming || hs == nullptr || !hs->checkWait()) {
-    if (g_zmAimPitchSet != 0x7FFF && aiming == false) g_zmAimPitchSet = 0x7FFF;
+    if (g_zmAimPitchSet != 0x7FFF && aiming == false) {
+      g_zmAimPitchSet = 0x7FFF;
+    }
     return;
   }
   struct Q {
@@ -680,11 +737,13 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
         static const bool s_pull = std::getenv("ZM_DEV_AIMACT")[0] == '2';
         if (!fopAcM_IsActor(ac) ||
             !::fopAcM_CheckStatus(ac, s_pull ? 0x280000 : 0x200000) ||
-            fopAcM_GetID(ac) == s_haHang)
+            fopAcM_GetID(ac) == s_haHang) {
           return nullptr;
+        }
         const cXyz d = ac->current.pos - q->from;
-        if (cLib_distanceAngleS(cM_atan2s(d.x, d.z), q->yaw) > 0x3000)
+        if (cLib_distanceAngleS(cM_atan2s(d.x, d.z), q->yaw) > 0x3000) {
           return nullptr;
+        }
         if (d.abs2() < q->d2) {
           q->d2 = d.abs2();
           q->best = ac;
@@ -692,13 +751,18 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
         return nullptr;
       },
       &q);
-  if (q.best == nullptr) return;
+  if (q.best == nullptr) {
+    return;
+  }
   cXyz t = q.best->current.pos;
   // (its sphere's middle)
-  if (fopAcM_GetName(q.best) == ::fpcNm_E_PH_e) t.y -= 10.0f;
+  if (fopAcM_GetName(q.best) == ::fpcNm_E_PH_e) {
+    t.y -= 10.0f;
+  }
   // (its handle)
-  if (fopAcM_GetName(q.best) == ::fpcNm_Obj_SwHang_e)
+  if (fopAcM_GetName(q.best) == ::fpcNm_Obj_SwHang_e) {
     t = ((::daObjSwHang_c*)q.best)->getHangPos();
+  }
   // led by its own move over the shot's flight (WW's tip: 7 x 15 = 105 a frame,
   // procShot)
   t += (q.best->current.pos - q.best->old.pos) * ((t - q.from).abs() / 105.0f);
@@ -734,7 +798,9 @@ void zm_hook_actor_boss_lab(::daAlink_c* link);  // below
 //     mHookTargetAcKeep / mCargoCarryAcKeep).
 static void zm_hook_actor_drop_lab(::daAlink_c* link) {
   static const char* s_on = std::getenv("ZM_DEV_HOOKDROP");
-  if (s_on == nullptr) return;
+  if (s_on == nullptr) {
+    return;
+  }
   static const bool s_hang = s_on[0] == 'C' || s_on[0] == 'D';
   static const bool s_del = s_on[0] == 'd' || s_on[0] == 'D';
   static const int s_frames = [] {
@@ -748,27 +814,35 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
   }();
   static int s_n = 0;
   static bool s_done = false;
-  if (s_done) return;
+  if (s_done) {
+    return;
+  }
   fopAc_ac_c* ac = nullptr;
   if (s_tpLab) {
     if (!s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_FLY &&
-        link->mItemMode == 5)
+        link->mItemMode == 5) {
       ac = link->mHookTargetAcKeep.getActor();
-    if (s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT)
+    }
+    if (s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT) {
       ac = link->mCargoCarryAcKeep.getActor();
+    }
   } else if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) {
     if (!s_hang && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e &&
-        s_haFly != fpcM_ERROR_PROCESS_ID_e)
+        s_haFly != fpcM_ERROR_PROCESS_ID_e) {
       ac = ::fopAcM_SearchByID(s_haFly);
+    }
     if (s_hang && b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e &&
-        s_haHang != fpcM_ERROR_PROCESS_ID_e)
+        s_haHang != fpcM_ERROR_PROCESS_ID_e) {
       ac = ::fopAcM_SearchByID(s_haHang);
+    }
   }
   if (ac == nullptr) {
     s_n = 0;
     return;
   }
-  if (++s_n < s_frames) return;
+  if (++s_n < s_frames) {
+    return;
+  }
   s_done = true;
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   const cXyz at = s_tpLab || b == nullptr ? link->current.pos : b->current.pos;
@@ -788,14 +862,18 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
 // while he hangs: what is left of the hang afterwards)
 static void zm_hook_actor_warp_lab(::daAlink_c* link) {
   static const char* s_on = std::getenv("ZM_DEV_HOOKWARP");
-  if (s_on == nullptr) return;
+  if (s_on == nullptr) {
+    return;
+  }
   static const bool s_tpLab = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
   static int s_n = 0;
   static bool s_done = false;
-  if (s_done) return;
+  if (s_done) {
+    return;
+  }
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   const bool hang =
       s_tpLab ? link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT
@@ -805,7 +883,9 @@ static void zm_hook_actor_warp_lab(::daAlink_c* link) {
     s_n = 0;
     return;
   }
-  if (++s_n < std::atoi(s_on)) return;
+  if (++s_n < std::atoi(s_on)) {
+    return;
+  }
   s_done = true;
   const char* stage = ::dComIfGp_getStartStageName();
   ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(),
@@ -846,7 +926,9 @@ void zm_hook_actor_lab(::daAlink_c* link) {
   static cXyz s_centre;
   static int s_t = 0;
   static int s_wait = 0;
-  if (!s_on || ++s_wait < 100) return;  // (after ZM_DEV_POS)
+  if (!s_on || ++s_wait < 100) {
+    return;  // (after ZM_DEV_POS)
+  }
   if (s_ph[0] == fpcM_ERROR_PROCESS_ID_e) {
     const int room = fopAcM_GetRoomNo(link);
     struct P {
@@ -885,7 +967,9 @@ void zm_hook_actor_lab(::daAlink_c* link) {
       ::zm::dev(
           "lab: still Peahat {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           i, int(s_ph[i]), pos.x, pos.y, pos.z);
-      if (i == 0) s_centre = pos;
+      if (i == 0) {
+        s_centre = pos;
+      }
     }
     return;
   }
@@ -907,7 +991,9 @@ void zm_hook_actor_lab(::daAlink_c* link) {
   // wall)
   if (*s_on == '5') {
     fopAc_ac_c* ac = ::fopAcM_SearchByID(s_ph[0]);
-    if (ac == nullptr) return;
+    if (ac == nullptr) {
+      return;
+    }
     static const bool s_tpLab = [] {
       const char* v = std::getenv("ZM_DEV_TPLINK");
       return v && *v == '1';
@@ -932,9 +1018,10 @@ void zm_hook_actor_lab(::daAlink_c* link) {
                    link->mCargoCarryAcKeep.getActor() == ac)
                 : s_haHang == s_ph[0];
     if (!hung) {
-      if (s_on5 > 0)
+      if (s_on5 > 0) {
         ::zm::dev("lab: Peahat 0 stops ({:.0f}, {:.0f}, {:.0f}) - he is off",
                   ac->current.pos.x, ac->current.pos.y, ac->current.pos.z);
+      }
       s_on5 = 0;
       return;
     }
@@ -945,7 +1032,9 @@ void zm_hook_actor_lab(::daAlink_c* link) {
           s_speed, u16(s_dir), ac->current.pos.x, ac->current.pos.y,
           ac->current.pos.z);
     }
-    if (s_on5 < 30) return;
+    if (s_on5 < 30) {
+      return;
+    }
     ac->current.pos.x += s_speed * cM_ssin(s_dir);
     ac->current.pos.z += s_speed * cM_scos(s_dir);
     ac->current.pos.y = s_y;
@@ -962,7 +1051,9 @@ void zm_hook_actor_lab(::daAlink_c* link) {
   // the first one flies a circle (its own CC push / height chase stay TP's)
   if (*s_on == '2') {
     fopAc_ac_c* ac = ::fopAcM_SearchByID(s_ph[0]);
-    if (ac == nullptr) return;
+    if (ac == nullptr) {
+      return;
+    }
     s_t++;
     const s16 a = s16(s_t * (0x10000 / 360));
     ac->current.pos.x = s_centre.x + 300.0f * cM_ssin(a);
@@ -1027,7 +1118,9 @@ void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
 // spit) lasts
 void zm_boss_lab_hang_trace(::daAlink_c* link);  // ww_boss_lab.inc
 bool zm_bosshang_tp_runs(::daAlink_c* link) {
-  if (!s_bossHang || link == nullptr) return false;
+  if (!s_bossHang || link == nullptr) {
+    return false;
+  }
   // TP Link's flight under water marks him moving in the water
   // (checkSwimAction: checkPossibleWaterInMode -> FLG0_WATER_IN_MOVE) and
   // leaves FLG0_SWIM_UP off. WW's frame that began the hang put TP's flags back
@@ -1047,7 +1140,9 @@ bool zm_bosshang_tp_runs(::daAlink_c* link) {
   }
   s_bossHang = false;
   // (ridden tilted)
-  if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) b->shape_angle.z = 0;
+  if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) {
+    b->shape_angle.z = 0;
+  }
   ::zm::dev(
       "boss hang: over - TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f} / {:.1f}",
       int(link->mProcID), link->current.pos.x, link->current.pos.y,
@@ -1099,9 +1194,10 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
       b->setSwordModel(FALSE);
     }
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), rate, 0.0f, -1, 3.0f);
-    if (loop)
+    if (loop) {
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setAttribute(
           J3DFrameCtrl::EMode_LOOP);
+    }
     puppetAnm = ww;
     ::zm::dev(
         "boss hang: TP state {:#x} stab {} frame {:.0f} -> WW pose {:#x} rate {:.1f}",
@@ -1122,7 +1218,9 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 // The puppet's placing (ww_puppet.inc): TP turns Link with the boss's body in
 // all three angles
 void zm_puppet_bosshang_place(daPy_lk_c* b, ::daAlink_c* tp) {
-  if (tp->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) return;
+  if (tp->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) {
+    return;
+  }
   b->shape_angle.x = tp->shape_angle.x;
   b->shape_angle.z = tp->shape_angle.z;
   // clinging (TP's WAIT_B): his crouch, shaken a little (main's pick)
@@ -1140,11 +1238,14 @@ void zm_puppet_bosshang_place(daPy_lk_c* b, ::daAlink_c* tp) {
 // mirrored), his hang pose kept. True: the boots changed this frame.
 bool zm_hook_roof_boots(daPy_lk_c* b) {
   // (TP: on Argorok with the boots on, no change)
-  if (zm_hook_actor_roof_no_let_go(b)) return false;
+  if (zm_hook_actor_roof_no_let_go(b)) {
+    return false;
+  }
   for (u8 btn = 0; btn < 2; btn++) {
     if (::dComIfGp_getSelectItem(btn) != ::dItemNo_HVY_BOOTS_e ||
-        !(btn == 0 ? b->itemTriggerX() : b->itemTriggerY()))
+        !(btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
       continue;
+    }
     if (b->checkEquipHeavyBoots()) {
       b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
     } else {
@@ -1171,7 +1272,9 @@ bool zm_hook_roof_boots(daPy_lk_c* b) {
 // cancelOctaIealHang) - B presses in a pad script stab
 void zm_hook_actor_boss_lab(::daAlink_c* link) {
   static const char* s_on = std::getenv("ZM_DEV_BOSSHANG");
-  if (!s_on) return;
+  if (!s_on) {
+    return;
+  }
   static int s_wait = 0, s_t = -1;
   static f32 s_end = 20.0f, s_wild = 0.0f;
   static bool s_dragon = s_on[0] == 'd';
@@ -1181,10 +1284,13 @@ void zm_hook_actor_boss_lab(::daAlink_c* link) {
   }();
   if (s_t < 0) {
     static f32 s_start = 5.0f;
-    if (s_wait == 0)
+    if (s_wait == 0) {
       std::sscanf(s_on + 2, ",%f,%f,%f", &s_end, &s_wild, &s_start);
+    }
     // (ww_lab_setup runs while he plays)
-    if (++s_wait < int(s_start * 30.0f)) return;
+    if (++s_wait < int(s_start * 30.0f)) {
+      return;
+    }
     struct Q {
       s16 name;
       fopAc_ac_c* a;
@@ -1193,15 +1299,17 @@ void zm_hook_actor_boss_lab(::daAlink_c* link) {
         [](void* a, void* d) -> void* {
           Q* q = (Q*)d;
           if (fopAcM_IsActor((fopAc_ac_c*)a) &&
-              fopAcM_GetName((fopAc_ac_c*)a) == q->name && q->a == nullptr)
+              fopAcM_GetName((fopAc_ac_c*)a) == q->name && q->a == nullptr) {
             q->a = (fopAc_ac_c*)a;
+          }
           return nullptr;
         },
         &q);
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
     if (q.a == nullptr || (b == nullptr && !s_tpLab)) {
-      if (s_wait % 150 == 0)
+      if (s_wait % 150 == 0) {
         ::zm::dev("lab boss hang: no {} yet", s_dragon ? "B_DR" : "B_OB");
+      }
       return;
     }
     s_t = 0;
@@ -1215,17 +1323,23 @@ void zm_hook_actor_boss_lab(::daAlink_c* link) {
     }
     return;
   }
-  if (s_tpLab) zm_hook_actor_boss_lab_tick(link);
+  if (s_tpLab) {
+    zm_hook_actor_boss_lab_tick(link);
+  }
 }
 
 // (from zm_bosshang_tp_runs: TP runs Link meanwhile)
 void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
   static const char* s_on = std::getenv("ZM_DEV_BOSSHANG");
-  if (!s_on || link->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) return;
+  if (!s_on || link->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) {
+    return;
+  }
   static int s_t = 0;
   static f32 s_end = 20.0f, s_wild = 0.0f;
   static const bool s_dragon = s_on[0] == 'd';
-  if (s_t == 0) std::sscanf(s_on + 2, ",%f,%f", &s_end, &s_wild);
+  if (s_t == 0) {
+    std::sscanf(s_on + 2, ",%f,%f", &s_end, &s_wild);
+  }
   s_t++;
   // ZM_DEV_BHCAM=dist,height,angleDeg: the camera close on him (pose sheets;
   // angle 0 = in front of him)
@@ -1245,7 +1359,9 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
                center.z + s_cam[0] * cM_scos(y));
       cam->mCamera.Stop();
       cam->mCamera.Set(center, eye, 55.0f, 0);
-      if (s_t == int(s_end * 30.0f)) cam->mCamera.Start();
+      if (s_t == int(s_end * 30.0f)) {
+        cam->mCamera.Start();
+      }
     }
   }
   if (s_wild > 0.0f && s_t == int(s_wild * 30.0f)) {
@@ -1268,13 +1384,17 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
 // system demo mode 65, his proc kept); he does too, instead of being handed to
 // TP's code (ww_body_own_event).
 bool zm_hook_hang_own_event(daPy_lk_c* b) {
-  if (b == nullptr || !::dComIfGp_event_runCheck()) return false;
+  if (b == nullptr || !::dComIfGp_event_runCheck()) {
+    return false;
+  }
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e &&
-      b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e)
+      b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e) {
     return false;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || ::dDemo_c::getActor(a->demoActorID) != nullptr)
+  if (a == nullptr || ::dDemo_c::getActor(a->demoActorID) != nullptr) {
     return false;
+  }
   const bool own = ::dComIfGp_evmng_getMyStaffId("Alink", a, 0) == -1;
   static bool s_last = false;
   if (own != s_last) {

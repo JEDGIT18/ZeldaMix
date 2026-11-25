@@ -71,14 +71,18 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
       while (std::fgets(line, sizeof(line), f)) {
         if (!std::strncmp(line, "MIDNACALL=", 10)) {
           const int n = std::atoi(line + 10);
-          if (n != s_line) order = s_line != 0 || n != 0;
+          if (n != s_line) {
+            order = s_line != 0 || n != 0;
+          }
           s_line = n;
         } else if (!std::strncmp(line, "TALKTO=", 7)) {
           int prof = 0, n = 0, angle = 0;
           if (std::sscanf(line + 7, "%i,%i,%i", &prof, &n, &angle) >= 2 &&
               n != s_talkLine) {
             s_talkAngle = angle;
-            if (s_talkLine != 0 || n != 0) talkTo = prof;
+            if (s_talkLine != 0 || n != 0) {
+              talkTo = prof;
+            }
             s_talkLine = n;
           }
         }
@@ -92,7 +96,9 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   static fpc_ProcID s_talkId = fpcM_ERROR_PROCESS_ID_e;
   static int s_talkWait = 0;
   static int s_pendTalk = 0;  // (kept until no event runs)
-  if (talkTo != 0) s_pendTalk = talkTo;
+  if (talkTo != 0) {
+    s_pendTalk = talkTo;
+  }
   talkTo = ::dComIfGp_event_runCheck() ? 0 : s_pendTalk;
   if (talkTo != 0) {
     s_pendTalk = 0;
@@ -107,8 +113,10 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
           Find* f = (Find*)data;
           fopAc_ac_c* a = (fopAc_ac_c*)ac;
           const f32 d = a->current.pos.abs2(f->from);
-          if (fopAcM_GetName(a) == f->name && (f->best == nullptr || d < f->d))
+          if (fopAcM_GetName(a) == f->name &&
+              (f->best == nullptr || d < f->d)) {
             f->best = a, f->d = d;
+          }
           return nullptr;
         },
         &find);
@@ -142,7 +150,9 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
     ::zm::dev("headturn lab: talk to it -> {}", int(r));
     s_talkId = fpcM_ERROR_PROCESS_ID_e;
   }
-  if (!order || ::dComIfGp_event_runCheck()) return;
+  if (!order || ::dComIfGp_event_runCheck()) {
+    return;
+  }
   fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
   const s32 r =
       midna != NULL ? ::fopAcM_orderTalkEvent(alink, midna, 0, 0) : -1;

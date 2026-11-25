@@ -72,25 +72,35 @@ void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
         s_traced = fopAcM_GetID(bomb);
         ::zm::dev("bomb: WW fuse sound for bomb {}", int(s_traced));
       }
-      if (retval) *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+      if (retval) {
+        *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
+      }
       return;
     }
   }
   Z2SoundHandlePool* r = SoundObjLevel::g_orig(obj, id, mods::arg<u32>(args, 2),
                                                mods::arg<s8>(args, 3));
-  if (retval) *static_cast<Z2SoundHandlePool**>(retval) = r;
+  if (retval) {
+    *static_cast<Z2SoundHandlePool**>(retval) = r;
+  }
 }
 
 void on_draw(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   if (!ww_bomb_is_his(bomb)) {
     const int r = NbombDraw::g_orig(bomb);
-    if (retval) *static_cast<int*>(retval) = r;
+    if (retval) {
+      *static_cast<int*>(retval) = r;
+    }
     return;
   }
-  if (retval) *static_cast<int*>(retval) = 1;
+  if (retval) {
+    *static_cast<int*>(retval) = 1;
+  }
   // as TP: gone when it blows
-  if (fopAcM_GetParam(bomb) == daNbomb_c::PRM_NORMAL_BOMB_EXPLODE) return;
+  if (fopAcM_GetParam(bomb) == daNbomb_c::PRM_NORMAL_BOMB_EXPLODE) {
+    return;
+  }
   ww_bomb_draw(bomb, bomb->mpModel->getBaseTRMtx(), bomb->mExTime);
   // TP's shadow under it (daNbomb_c::draw)
   if (bomb->mAcch.GetGroundH() != -G_CM3D_F_INF &&
@@ -108,7 +118,9 @@ void on_delete(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   ww_bomb_forget(bomb);
   const int r = NbombDelete::g_orig(bomb);
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 void on_set_effect(ModContext*, void* args, void*, void*) {
@@ -198,7 +210,9 @@ void on_explode_init(ModContext*, void* args, void* retval, void*) {
     ww_bomb_forget(bomb);  // underwater: TP's explosion and look (his fuse out)
     r = NbombExplodeInit::g_orig(bomb);
   }
-  if (retval) *static_cast<BOOL*>(retval) = r;
+  if (retval) {
+    *static_cast<BOOL*>(retval) = r;
+  }
 }
 }  // namespace
 

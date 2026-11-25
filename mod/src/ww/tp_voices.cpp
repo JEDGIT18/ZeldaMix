@@ -260,7 +260,9 @@ const VoiceRow kVoices[] = {
 
 const VoiceRow* find_row(u32 tp) {
   for (const VoiceRow& r : kVoices) {
-    if (r.tp == tp) return &r;
+    if (r.tp == tp) {
+      return &r;
+    }
   }
   return nullptr;
 }
@@ -274,10 +276,12 @@ bool trace_on() {
 void trace_muted(u32 tp, const char* name, const char* why, int tpProc) {
   static std::vector<u32> s_seen;
   if (!trace_on() &&
-      std::find(s_seen.begin(), s_seen.end(), tp) != s_seen.end())
+      std::find(s_seen.begin(), s_seen.end(), tp) != s_seen.end()) {
     return;
-  if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end())
+  }
+  if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end()) {
     s_seen.push_back(tp);
+  }
   ::zm::dev("voices: TP voice {:#x} {} muted ({}; TP proc {:#x})", tp,
             name ? name : "?", why, tpProc);
 }
@@ -291,8 +295,9 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   const char* why = nullptr;
   int proc0 = -1;
   if (!ww_link_shown_for_voice(&why, &proc0)) {
-    if (trace_on())
+    if (trace_on()) {
       ::zm::dev("voices: TP voice {:#x} plays as TP's (WW Link not shown)", tp);
+    }
     return false;
   }
   const VoiceRow* r = find_row(tp);
@@ -353,7 +358,9 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
 bool tp_voice_level_catch_all(daAlink_c* a, u32 tp) {
   const char* why = nullptr;
   int proc0 = -1;
-  if (!ww_link_shown_for_voice(&why, &proc0)) return false;
+  if (!ww_link_shown_for_voice(&why, &proc0)) {
+    return false;
+  }
   static std::vector<u32> s_seen;
   if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end()) {
     s_seen.push_back(tp);
@@ -372,7 +379,9 @@ bool on_se_start_impl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info,
   const u32 v = id != nullptr ? u32(*id) : 0;
   if (v >= u32(Z2SE_AL_V_ATTACK_S) && v <= u32(Z2SE_WL_V_TITLE_HOWL)) {
     daAlink_c* a = daAlink_getAlinkActorClass();
-    if (a != nullptr && tp_voice_catch_all(a, v, reverb, pos)) return false;
+    if (a != nullptr && tp_voice_catch_all(a, v, reverb, pos)) {
+      return false;
+    }
   }
   return SeMgrStart::g_orig(m, id, pos, info, reverb, pitch, vol, pan, dolby,
                             u);
@@ -384,14 +393,17 @@ void on_se_start(ModContext*, void* args, void* retval, void*) {
       mods::arg<const Vec*>(args, 2), mods::arg<u32>(args, 3),
       mods::arg<s8>(args, 4), mods::arg<f32>(args, 5), mods::arg<f32>(args, 6),
       mods::arg<f32>(args, 7), mods::arg<f32>(args, 8), mods::arg<u8>(args, 9));
-  if (retval) *static_cast<bool*>(retval) = r;
+  if (retval) {
+    *static_cast<bool*>(retval) = r;
+  }
 }
 }  // namespace
 
 // (tp_sumo.cpp install_sumo_hooks)
 void install_voice_se_hook() {
-  if (mods::hook::replace<SeMgrStart>(on_se_start) != MOD_OK)
+  if (mods::hook::replace<SeMgrStart>(on_se_start) != MOD_OK) {
     mods::log::warn("voices: no Z2SeMgr::seStart hook");
+  }
 }
 
 }  // namespace zm

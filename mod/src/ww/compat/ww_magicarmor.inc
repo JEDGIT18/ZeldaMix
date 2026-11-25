@@ -38,7 +38,9 @@ bool zm_armor_rupee_mode(const ::daAlink_c* a) {
 bool zm_magic_armor_glow() {
   // dev: always (look checks)
   static const bool s_devGlow = std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
-  if (s_devGlow) return true;
+  if (s_devGlow) {
+    return true;
+  }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->checkMagicArmorNoDamage();
 }

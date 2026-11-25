@@ -52,7 +52,9 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
     self->mEndResetFlg1 &= ~u32(daPy_py_c::ERFLG1_UNK_80);
     ww::zm_throw_damage_request(angle, h, v, damage, anyTime, kind);
   }
-  if (retval) *static_cast<bool*>(retval) = r;
+  if (retval) {
+    *static_cast<bool*>(retval) = r;
+  }
 }
 }  // namespace
 

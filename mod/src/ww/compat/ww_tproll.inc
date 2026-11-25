@@ -27,12 +27,18 @@ bool zm_empty_bottle_swing(const daPy_lk_c* b);  // ww_bottle.inc
 // -> WW's
 void zm_tp_roll_pre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   const u32 tpFlg = ::daPy_py_c::FLG0_UNK_8 | ::daPy_py_c::FLG0_UNK_10;
-  if (!a->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg))) return;
+  if (!a->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg))) {
+    return;
+  }
   a->offNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg));
   // (TP: only its roll proc reads them; cleared on change)
-  if (b->mCurProc != daPy_lk_c::daPyProc_FRONT_ROLL_e) return;
+  if (b->mCurProc != daPy_lk_c::daPyProc_FRONT_ROLL_e) {
+    return;
+  }
   b->onFrollCrashFlg(a->mRollCrashFlg);
   ::zm::dev(
       "tp roll: crash asked by a TP actor (sound {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
@@ -72,7 +78,9 @@ int zm_tp_proc_for(const daPy_lk_c* b) {
 // rolls (jump cut, charge walk), and goes back to what it was after
 void zm_tp_roll_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) return;
+  if (a == NULL) {
+    return;
+  }
   const int want = zm_tp_proc_for(b);
   if (want >= 0) {
     if (s_zmRollKeep < 0 && a->mProcID != want) {
@@ -84,7 +92,9 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
       a->mProcID = want;
       s_zmRollSet = want;
       // (TP procCutJumpInit; checkCutJumpCancelTurn: != 2)
-      if (want == ::daAlink_c::PROC_CUT_JUMP) a->field_0x3198 = 2;
+      if (want == ::daAlink_c::PROC_CUT_JUMP) {
+        a->field_0x3198 = 2;
+      }
     }
   } else {
     zm_tp_roll_restore(a);
@@ -118,14 +128,17 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
 // change mid-roll) gets its body (ww_body.inc): the old scene's proc is only
 // forgotten.
 void zm_tp_roll_restore(::daAlink_c* a) {
-  if (s_zmRollKeep < 0) return;
+  if (s_zmRollKeep < 0) {
+    return;
+  }
   if (a != NULL && fopAcM_GetID(a) == s_zmRollOwner &&
       a->mProcID == s_zmRollSet) {
     ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zmRollSet,
               s_zmRollKeep);
     a->mProcID = s_zmRollKeep;
-    if (s_zmRollSet == ::daAlink_c::PROC_CUT_JUMP)
+    if (s_zmRollSet == ::daAlink_c::PROC_CUT_JUMP) {
       a->field_0x3198 = s_zmRollKeep3198;
+    }
   } else {
     ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
               s_zmRollKeep, a != NULL ? int(a->mProcID) : -1,

@@ -58,7 +58,9 @@ struct Shock {
 Shock* g_shock = nullptr;
 
 void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tgAc, dCcD_GObjInf*) {
-  if (g_shock == nullptr || tgAc == nullptr || g_shock->nHit >= 16) return;
+  if (g_shock == nullptr || tgAc == nullptr || g_shock->nHit >= 16) {
+    return;
+  }
   g_shock->hit[g_shock->nHit++] = fopAcM_GetID(tgAc);
 }
 }  // namespace
@@ -67,23 +69,35 @@ void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tgAc, dCcD_GObjInf*) {
 // for the shock, as for the statue's own (a target that refuses continuous hits
 // is hit once while the shock touches it)
 bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
-  if (g_shock == nullptr || at != &g_shock->cyl) return false;
+  if (g_shock == nullptr || at != &g_shock->cyl) {
+    return false;
+  }
   dCcD_GObjInf* t = (dCcD_GObjInf*)tg;
-  if (!t->ChkTgNoConHit()) return false;
+  if (!t->ChkTgNoConHit()) {
+    return false;
+  }
   cCcD_Stts* st = t->GetStts();
   fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;
-  if (ac == nullptr) return false;
+  if (ac == nullptr) {
+    return false;
+  }
   const fpc_ProcID id = fopAcM_GetID(ac);
   for (int i = 0; i < g_shock->nHit; i++) {
-    if (g_shock->hit[i] == id) return true;
+    if (g_shock->hit[i] == id) {
+      return true;
+    }
   }
   return false;
 }
 
 void hammer_shock(const cXyz& ground) {
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (link == nullptr) return;
-  if (g_shock == nullptr) g_shock = new Shock();  // (mod heap)
+  if (link == nullptr) {
+    return;
+  }
+  if (g_shock == nullptr) {
+    g_shock = new Shock();  // (mod heap)
+  }
   Shock& s = *g_shock;
   // TP: hits name the attacker by process id - Link's (each scene's)
   s.stts.Init(0xFF, 0xFF, link);
@@ -119,12 +133,18 @@ namespace {
 void hammer_lab(daAlink_c* link) {
   static int s_frames = 0;
   const char* e = std::getenv("ZM_DEV_HAMMERGALLERY");
-  if (e == nullptr || s_frames < 0) return;
+  if (e == nullptr || s_frames < 0) {
+    return;
+  }
   if (std::strstr(e, ",late") != nullptr) {
-    if (++s_frames < 90 || !ww_body_hammer_ready()) return;
+    if (++s_frames < 90 || !ww_body_hammer_ready()) {
+      return;
+    }
     s_frames = -1;
   } else {
-    if (++s_frames < 90) return;
+    if (++s_frames < 90) {
+      return;
+    }
     s_frames = -1;
   }
   struct Kind {
@@ -144,10 +164,14 @@ void hammer_lab(daAlink_c* link) {
       {"vermin", fpcNm_E_YG_e, 0xFFFFFFFF, 0.0f},
   };
   f32 dist = 160.0f;
-  if (const char* c = std::strchr(e, ',')) dist = f32(std::atof(c + 1));
+  if (const char* c = std::strchr(e, ',')) {
+    dist = f32(std::atof(c + 1));
+  }
   for (const Kind& k : kKinds) {
     const size_t n = std::strlen(k.name);
-    if (std::strncmp(e, k.name, n) != 0 || (e[n] != 0 && e[n] != ',')) continue;
+    if (std::strncmp(e, k.name, n) != 0 || (e[n] != 0 && e[n] != ',')) {
+      continue;
+    }
     const s16 yaw = link->shape_angle.y;
     cXyz pos(link->current.pos.x + dist * cM_ssin(yaw),
              link->current.pos.y + k.up,
@@ -164,8 +188,12 @@ void hammer_lab(daAlink_c* link) {
 // Every frame after Link's (hooks.cpp): the shock keeps TP's statue timing and
 // growth
 void hammer_frame(daAlink_c* link) {
-  if (link != nullptr) hammer_lab(link);
-  if (g_shock == nullptr || !g_shock->ready) return;
+  if (link != nullptr) {
+    hammer_lab(link);
+  }
+  if (g_shock == nullptr || !g_shock->ready) {
+    return;
+  }
   Shock& s = *g_shock;
   static const bool s_trace = std::getenv("ZM_DEV_HITSETRACE") != nullptr;
   if (s_trace && (s.frames > 0 || s.fresh)) {
@@ -183,7 +211,9 @@ void hammer_frame(daAlink_c* link) {
           const s16 nm = fopAcM_GetName(a);
           if (nm == fpcNm_E_AI_e || nm == fpcNm_E_GM_e || nm == fpcNm_E_YG_e) {
             const f32 d = a->current.pos.absXZ(*n.c);
-            if (d < n.d) n.d = d, n.best = a;
+            if (d < n.d) {
+              n.d = d, n.best = a;
+            }
           }
           return nullptr;
         },

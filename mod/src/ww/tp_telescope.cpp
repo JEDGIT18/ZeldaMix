@@ -85,14 +85,19 @@ struct Tune {
 void read_tune() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_n = 0;
-  if (!s_file || s_n++ % 30 != 0) return;
+  if (!s_file || s_n++ % 30 != 0) {
+    return;
+  }
   std::FILE* f = std::fopen(s_file, "r");
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   char line[200];
   while (std::fgets(line, sizeof(line), f)) {
-    if (std::strncmp(line, "TELEHUD=", 8) == 0)
+    if (std::strncmp(line, "TELEHUD=", 8) == 0) {
       std::sscanf(line + 8, "%f,%f,%f", &g_tune.circle, &g_tune.barX,
                   &g_tune.barScale);
+    }
   }
   std::fclose(f);
 }
@@ -118,7 +123,9 @@ void pointer_at(f32 zoom, f32* x, f32* y) {
 
 J2DPicture* picture(const char* name) {
   u8* res = ww_res_load(std::string("tele/") + name + ".bti");
-  if (res == nullptr) return nullptr;
+  if (res == nullptr) {
+    return nullptr;
+  }
   return new J2DPicture(reinterpret_cast<const ResTIMG*>(res));
 }
 
@@ -135,10 +142,13 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
   daAlink_c* a = daAlink_getAlinkActorClass();
   // (in his execute)
   if (a == nullptr || link_tp_mode() ||
-      !dComIfGp_checkPlayerStatus0(0, kTelescopeLook))
+      !dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
     return false;
+  }
   a->shape_angle.y = *shapeY;
-  if (!g_lookOn) g_lookX = 0;  // (TP Link starts level: his body angle X)
+  if (!g_lookOn) {
+    g_lookX = 0;  // (TP Link starts level: his body angle X)
+  }
   g_lookOn = true;
   a->mBodyAngle.x = g_lookX;
   a->field_0x310a = g_lookX;
@@ -158,7 +168,9 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
         int(u16(inY)), int(u16(a->shape_angle.y)), int(u16(inX)),
         int(u16(a->mBodyAngle.x)));
   }
-  if (!ok) return false;
+  if (!ok) {
+    return false;
+  }
   if (a->checkEndResetFlg2(daPy_py_c::ERFLG2_UNK_20) &&
       (a->field_0x310e != a->field_0x310a ||
        a->field_0x3110 != a->field_0x310c)) {
@@ -174,8 +186,9 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
 // TP's camera reads Link's camera angles (daAlink_c::getCameraAngleX); while
 // the view runs, its pitch is the view's
 void telescope_cam_x(s16* camX) {
-  if (g_lookOn && dComIfGp_checkPlayerStatus0(0, kTelescopeLook))
+  if (g_lookOn && dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
     *camX = g_lookX;
+  }
 }
 
 // TP's Hawkeye cuts straight in and out: TP Link is hidden while its camera is
@@ -183,13 +196,21 @@ void telescope_cam_x(s16* camX) {
 // camera has left his head afterwards (critic r1: his head / eyes filled the
 // view)
 bool telescope_hides_link() {
-  if (!ww_link_active() || link_tp_mode()) return false;
-  if (looking() || g_step < 0) return true;  // (the view, and its closing wipe)
-  if (g_hideTail <= 0) return false;
+  if (!ww_link_active() || link_tp_mode()) {
+    return false;
+  }
+  if (looking() || g_step < 0) {
+    return true;  // (the view, and its closing wipe)
+  }
+  if (g_hideTail <= 0) {
+    return false;
+  }
   const daAlink_c* a = daAlink_getAlinkActorClass();
   const camera_class* cam =
       static_cast<const camera_class*>(dComIfGp_getCamera(0));
-  if (a == nullptr || cam == nullptr) return false;
+  if (a == nullptr || cam == nullptr) {
+    return false;
+  }
   // TP Link's own rule (checkPlayerNoDraw: camera attention 2 = TP's camera
   // within its player-hide distance), or the camera still at his head
   return dComIfGp_checkCameraAttentionStatus(0, 2) ||
@@ -200,22 +221,31 @@ void telescope_draw_view();
 
 void telescope_draw() {
   // (TP's view not up (yet): over TP's HUD)
-  if (!g_scopeHooked || !g_scopeDrew) telescope_draw_view();
+  if (!g_scopeHooked || !g_scopeDrew) {
+    telescope_draw_view();
+  }
   g_scopeDrew = false;
 }
 
 void telescope_frame() {
   read_tune();
   const bool on = looking();
-  if (on)
-    g_hideTail = 30;
-  else if (g_hideTail > 0)
-    g_hideTail--;
-  if (!on) g_lookOn = false;
   if (on) {
-    if (g_step < 0) g_step = 0;
+    g_hideTail = 30;
+  } else if (g_hideTail > 0) {
+    g_hideTail--;
+  }
+  if (!on) {
+    g_lookOn = false;
+  }
+  if (on) {
+    if (g_step < 0) {
+      g_step = 0;
+    }
     if (g_step < 11) {
-      if (g_step == 0) dev("telescope: view opens");
+      if (g_step == 0) {
+        dev("telescope: view opens");
+      }
       g_step++;
     }
   } else if (g_step > 0) {
@@ -237,7 +267,9 @@ void telescope_draw_view() {
   // (the frame his status starts, before the meter's step: the wipe's first
   // step)
   const int step = g_step == 0 && looking() ? 1 : g_step;
-  if (step == 0 || (step < 0 && dComIfGp_event_runCheck())) return;
+  if (step == 0 || (step < 0 && dComIfGp_event_runCheck())) {
+    return;
+  }
   static J2DPicture* s_circle = nullptr;
   static J2DPicture* s_bar = nullptr;
   static J2DPicture* s_pointer = nullptr;
@@ -251,7 +283,9 @@ void telescope_draw_view() {
         (void*)s_pointer);
   }
   J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
-  if (g == nullptr) return;
+  if (g == nullptr) {
+    return;
+  }
   g->setup2D();
   // the visible screen as TP's own view sees it (dScope_c::draw: centre
   // FB_*_BASE / 2, mDoGph_gInf_c edges); WWHD's layout (1280 x 720 units)
@@ -290,14 +324,17 @@ void telescope_draw_view() {
   }
   g->setColor(JUtility::TColor(0, 0, 0, 255));
   const f32 pad = 2000.0f;
-  if (cx - r > left - pad)
+  if (cx - r > left - pad) {
     g->fillBox(
         JGeometry::TBox2<f32>(left - pad, top - pad, cx - r, bottom + pad));
+  }
   g->fillBox(
       JGeometry::TBox2<f32>(cx + r, top - pad, right + pad, bottom + pad));
   g->fillBox(JGeometry::TBox2<f32>(cx - r, top - pad, cx + r, cy - r));
   g->fillBox(JGeometry::TBox2<f32>(cx - r, cy + r, cx + r, bottom + pad));
-  if (alpha <= 0.0f) return;
+  if (alpha <= 0.0f) {
+    return;
+  }
   const u8 a = u8(255.0f * std::clamp(alpha, 0.0f, 1.0f));
   // the wooden zoom arc (P_TelescopeBar_00 170 x 510, centred) and its pointer
   // (P_Scale_00 154 x 56, right edge on the arc) at the camera's zoom, with
@@ -341,14 +378,18 @@ void on_scope_draw(ModContext*, void* args, void*, void*) {
   // (critic r2) unless TP Link plays (Switch Link), TP's scope is only ever his
   // telescope's: not its own closing wipe after ours (it drew its round mask
   // over an event's first frames, before TP's event shows WW Link)
-  if (!link_tp_mode()) return;
+  if (!link_tp_mode()) {
+    return;
+  }
   ScopeDraw::g_orig(sc);
 }
 }  // namespace
 
 void install_telescope_hooks() {
   g_scopeHooked = mods::hook::replace<ScopeDraw>(on_scope_draw) == MOD_OK;
-  if (!g_scopeHooked) dev("telescope: could not hook dScope_c::draw");
+  if (!g_scopeHooked) {
+    dev("telescope: could not hook dScope_c::draw");
+  }
 }
 
 }  // namespace zm

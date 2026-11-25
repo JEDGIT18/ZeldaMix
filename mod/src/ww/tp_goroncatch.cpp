@@ -107,15 +107,20 @@ void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
   daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
   GraThrowDemo::g_orig(g);
   cXyz held;
-  if (g->getDemoMode() == 0 || !ww::zm_gc_hold(g, g->current.pos, &held))
+  if (g->getDemoMode() == 0 || !ww::zm_gc_hold(g, g->current.pos, &held)) {
     return;
+  }
   camera_process_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
-  if (cam == nullptr) return;
+  if (cam == nullptr) {
+    return;
+  }
   cXyz center = (g->mDemoCamCenter + held) * 0.5f;
   cXyz back = g->mDemoCamEye - g->mDemoCamCenter;
   back.y = 0.0f;
   const f32 len = back.abs();
-  if (len > 1.0f) back *= 260.0f / len;
+  if (len > 1.0f) {
+    back *= 260.0f / len;
+  }
   cXyz eye = g->mDemoCamEye + back;
   eye.y += 60.0f;
   cam->mCamera.Set(center, eye, g->mDemoCamFovy, 0);
@@ -143,7 +148,9 @@ void rot_only(CMtxP m, Mtx out) {  // (its rotation, columns unit length)
   for (int c = 0; c < 3; c++) {
     const f32 l =
         std::sqrt(m[0][c] * m[0][c] + m[1][c] * m[1][c] + m[2][c] * m[2][c]);
-    for (int r = 0; r < 3; r++) out[r][c] = l > 0.0001f ? m[r][c] / l : m[r][c];
+    for (int r = 0; r < 3; r++) {
+      out[r][c] = l > 0.0001f ? m[r][c] / l : m[r][c];
+    }
   }
   out[0][3] = m[0][3];
   out[1][3] = m[1][3];
@@ -159,7 +166,9 @@ void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {
   C_QUATMtx(&qb, rb);
   C_QUATSlerp(&qa, &qb, &q, k);
   C_MTXQuat(out, &q);
-  for (int r = 0; r < 3; r++) out[r][3] = a[r][3] + (b[r][3] - a[r][3]) * k;
+  for (int r = 0; r < 3; r++) {
+    out[r][3] = a[r][3] + (b[r][3] - a[r][3]) * k;
+  }
 }
 // its joints calculated again so its body is drawn at D (its joint 0 left to
 // the animation: TP's flight placement of it is in D)
@@ -217,7 +226,9 @@ int on_cow_execute_impl(daCow_c* c) {
     }
     s_lastExec = c->mExecute;
   }
-  if (c->mpMorf == nullptr) return r;
+  if (c->mpMorf == nullptr) {
+    return r;
+  }
   J3DModel* m = c->mpMorf->getModel();
   const unsigned id = unsigned(fopAcM_GetID(c));
   cXyz held;
@@ -315,7 +326,9 @@ int on_cow_execute_impl(daCow_c* c) {
 void on_cow_execute(ModContext*, void* args, void* retval, void*) {
   const int r =
       on_cow_execute_impl(static_cast<daCow_c*>(mods::arg<void*>(args, 0)));
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 // Dangoro: only drawn over his hands - its execute's model matrices moved after
@@ -330,7 +343,9 @@ int on_gob_execute(ModContext*, void* args, void* retval, void*) {
     const cXyz d = held - e->current.pos;
     shift_model(e->mpModelMorf->getModel(), d);
   }
-  if (retval) *static_cast<int*>(retval) = r;
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
   return r;
 }
 void on_gob_execute_hook(ModContext* c, void* args, void* retval, void* u) {
@@ -352,8 +367,12 @@ void on_gra_draw(ModContext*, void* args, void* retval, void*) {
     g->current.pos.z = held.z;
   }
   const int r = GraDraw::g_orig(g);
-  if (moved) g->current.pos = tp;
-  if (retval) *static_cast<int*>(retval) = r;
+  if (moved) {
+    g->current.pos = tp;
+  }
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 void on_gob_draw(ModContext*, void* args, void* retval, void*) {
@@ -366,8 +385,12 @@ void on_gob_draw(ModContext*, void* args, void* retval, void*) {
     e->current.pos.z = held.z;
   }
   const int r = GobDraw::g_orig(e);
-  if (moved) e->current.pos = tp;
-  if (retval) *static_cast<int*>(retval) = r;
+  if (moved) {
+    e->current.pos = tp;
+  }
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 
 void on_cow_draw(ModContext*, void* args, void* retval, void*) {
@@ -380,28 +403,39 @@ void on_cow_draw(ModContext*, void* args, void* retval, void*) {
     c->current.pos.z = held.z;
   }
   const int r = CowDrawFn::g_orig(c);
-  if (moved) c->current.pos = tp;
-  if (retval) *static_cast<int*>(retval) = r;
+  if (moved) {
+    c->current.pos = tp;
+  }
+  if (retval) {
+    *static_cast<int*>(retval) = r;
+  }
 }
 }  // namespace
 
 ModResult install_goroncatch_hooks(ModError* error) {
   (void)error;
   // (optional: without them the Goron stays where TP Link holds it)
-  if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK)
+  if (mods::hook::replace<GobExecute>(on_gob_execute_hook) != MOD_OK) {
     mods::log::warn("goron catch: no daE_GOB_Execute hook");
-  if (mods::hook::replace<GobDraw>(on_gob_draw) != MOD_OK)
+  }
+  if (mods::hook::replace<GobDraw>(on_gob_draw) != MOD_OK) {
     mods::log::warn("goron catch: no daE_GOB_Draw hook");
-  if (mods::hook::replace<CowExecute>(on_cow_execute) != MOD_OK)
+  }
+  if (mods::hook::replace<CowExecute>(on_cow_execute) != MOD_OK) {
     mods::log::warn("goron catch: no daCow_Execute hook");
-  if (mods::hook::replace<CowDrawFn>(on_cow_draw) != MOD_OK)
+  }
+  if (mods::hook::replace<CowDrawFn>(on_cow_draw) != MOD_OK) {
     mods::log::warn("goron catch: no daCow_c::Draw hook");
-  if (mods::hook::replace<GraSetMtx>(on_gra_set_mtx) != MOD_OK)
+  }
+  if (mods::hook::replace<GraSetMtx>(on_gra_set_mtx) != MOD_OK) {
     mods::log::warn("goron catch: no daObj_GrA_c::setMtx hook");
-  if (mods::hook::replace<GraDraw>(on_gra_draw) != MOD_OK)
+  }
+  if (mods::hook::replace<GraDraw>(on_gra_draw) != MOD_OK) {
     mods::log::warn("goron catch: no daObj_GrA_c::Draw hook");
-  if (mods::hook::replace<GraThrowDemo>(on_gra_throw_demo) != MOD_OK)
+  }
+  if (mods::hook::replace<GraThrowDemo>(on_gra_throw_demo) != MOD_OK) {
     mods::log::warn("goron catch: no daObj_GrA_c::graThrowDemo hook");
+  }
   return MOD_OK;
 }
 }  // namespace zm

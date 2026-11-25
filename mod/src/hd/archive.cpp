@@ -13,27 +13,39 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
   Bytes out(outSize);
   size_t src = 16, dst = 0;
   while (dst < outSize) {
-    if (src >= size) throw FormatError("truncated Yaz0 data");
+    if (src >= size) {
+      throw FormatError("truncated Yaz0 data");
+    }
     const uint8_t code = data[src++];
     for (int bit = 0; bit < 8 && dst < outSize; bit++) {
       if (code & (0x80 >> bit)) {
-        if (src >= size) throw FormatError("truncated Yaz0 data");
+        if (src >= size) {
+          throw FormatError("truncated Yaz0 data");
+        }
         out[dst++] = data[src++];
       } else {
-        if (src + 1 >= size) throw FormatError("truncated Yaz0 data");
+        if (src + 1 >= size) {
+          throw FormatError("truncated Yaz0 data");
+        }
         const uint8_t b1 = data[src], b2 = data[src + 1];
         src += 2;
         const size_t dist = ((b1 & 0x0F) << 8 | b2) + 1;
         size_t n = b1 >> 4;
         if (n == 0) {
-          if (src >= size) throw FormatError("truncated Yaz0 data");
+          if (src >= size) {
+            throw FormatError("truncated Yaz0 data");
+          }
           n = size_t(data[src++]) + 0x12;
         } else {
           n += 2;
         }
-        if (dist > dst) throw FormatError("bad Yaz0 back-reference");
+        if (dist > dst) {
+          throw FormatError("bad Yaz0 back-reference");
+        }
         size_t s = dst - dist;
-        for (size_t i = 0; i < n && dst < outSize; i++) out[dst++] = out[s++];
+        for (size_t i = 0; i < n && dst < outSize; i++) {
+          out[dst++] = out[s++];
+        }
       }
     }
   }
@@ -53,11 +65,15 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
   }
   const bool big = be16(&sarc[6]) == 0xFEFF;
   auto r16 = [&](size_t o) -> uint16_t {
-    if (o + 2 > sarc.size()) throw FormatError("SARC read past end");
+    if (o + 2 > sarc.size()) {
+      throw FormatError("SARC read past end");
+    }
     return big ? be16(&sarc[o]) : uint16_t(sarc[o] | sarc[o + 1] << 8);
   };
   auto r32 = [&](size_t o) -> uint32_t {
-    if (o + 4 > sarc.size()) throw FormatError("SARC read past end");
+    if (o + 4 > sarc.size()) {
+      throw FormatError("SARC read past end");
+    }
     return big ? be32(&sarc[o])
                : uint32_t(sarc[o] | sarc[o + 1] << 8 | sarc[o + 2] << 16 |
                           uint32_t(sarc[o + 3]) << 24);
@@ -65,13 +81,15 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
   const size_t hdr = r16(4);
   const size_t dataOff = r32(0x0C);
   const size_t sfat = hdr;
-  if (std::memcmp(&sarc[sfat], "SFAT", 4) != 0)
+  if (std::memcmp(&sarc[sfat], "SFAT", 4) != 0) {
     throw FormatError("SARC: missing SFAT");
+  }
   const size_t count = r16(sfat + 6);
   const size_t nodes = sfat + 0x0C;
   const size_t sfnt = nodes + count * 16;
-  if (std::memcmp(&sarc[sfnt], "SFNT", 4) != 0)
+  if (std::memcmp(&sarc[sfnt], "SFNT", 4) != 0) {
     throw FormatError("SARC: missing SFNT");
+  }
   const size_t names = sfnt + 8;
 
   std::vector<SarcEntry> out;
@@ -82,10 +100,13 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
     std::string name;
     if (attr >> 24) {
       size_t o = names + (attr & 0xFFFF) * 4;
-      while (o < sarc.size() && sarc[o]) name.push_back(char(sarc[o++]));
+      while (o < sarc.size() && sarc[o]) {
+        name.push_back(char(sarc[o++]));
+      }
     }
-    if (dataOff + end > sarc.size() || end < start)
+    if (dataOff + end > sarc.size() || end < start) {
       throw FormatError("SARC: bad file range");
+    }
     out.push_back({name, dataOff + start, size_t(end - start)});
   }
   return out;
@@ -103,14 +124,18 @@ Bytes sarc_get(const Bytes& sarc, const std::string& name) {
 
 Bytes read_file(const std::string& path) {
   std::FILE* f = std::fopen(path.c_str(), "rb");
-  if (!f) throw FormatError("cannot open " + path);
+  if (!f) {
+    throw FormatError("cannot open " + path);
+  }
   std::fseek(f, 0, SEEK_END);
   long n = std::ftell(f);
   std::fseek(f, 0, SEEK_SET);
   Bytes b(size_t(n > 0 ? n : 0));
   size_t got = b.empty() ? 0 : std::fread(b.data(), 1, b.size(), f);
   std::fclose(f);
-  if (got != b.size()) throw FormatError("short read on " + path);
+  if (got != b.size()) {
+    throw FormatError("short read on " + path);
+  }
   return b;
 }
 
@@ -120,15 +145,21 @@ void write_file(const std::string& path, const Bytes& data) {
                                       ec);
   const std::string tmp = path + ".tmp";
   std::FILE* f = std::fopen(tmp.c_str(), "wb");
-  if (!f) throw FormatError("cannot write " + path);
+  if (!f) {
+    throw FormatError("cannot write " + path);
+  }
   size_t put = data.empty() ? 0 : std::fwrite(data.data(), 1, data.size(), f);
   std::fclose(f);
-  if (put != data.size()) throw FormatError("short write on " + path);
+  if (put != data.size()) {
+    throw FormatError("short write on " + path);
+  }
   std::filesystem::rename(tmp, path, ec);
   if (ec) {
     std::filesystem::remove(path, ec);
     std::filesystem::rename(tmp, path, ec);
-    if (ec) throw FormatError("cannot replace " + path);
+    if (ec) {
+      throw FormatError("cannot replace " + path);
+    }
   }
 }
 

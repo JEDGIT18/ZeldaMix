@@ -16,9 +16,13 @@ int s_ctEvtN = -1, s_ctEvtDone = -1;
 void zm_cs_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
-  if (s_file == nullptr || (s_tick++ % 15) != 0) return;
+  if (s_file == nullptr || (s_tick++ % 15) != 0) {
+    return;
+  }
   FILE* f = std::fopen(s_file, "r");
-  if (f == nullptr) return;
+  if (f == nullptr) {
+    return;
+  }
   char line[400];
   while (std::fgets(line, sizeof(line), f)) {
     int o = 0;
@@ -56,8 +60,9 @@ void zm_cs_autoa() {
   } else {
     s_tpIdx = -1;
   }
-  if (s_every <= 0 || !::dComIfGp_event_runCheck() || (++s_n % s_every) != 0)
+  if (s_every <= 0 || !::dComIfGp_event_runCheck() || (++s_n % s_every) != 0) {
     return;
+  }
   interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
   pad.mPressedButtonFlags |= PAD_BUTTON_A;
   pad.mButtonFlags |= PAD_BUTTON_A;
@@ -76,8 +81,9 @@ void zm_cs_lab(::daAlink_c* alink) {
     s_envDone = true;
   }
   if (s_ctEvt[0] == 0 || s_ctEvtN == s_ctEvtDone || ++s_wait < 30 ||
-      ::dComIfGp_event_runCheck())
+      ::dComIfGp_event_runCheck()) {
     return;
+  }
   const s16 idx =
       ::dComIfGp_getEventManager().getEventIdx(alink, s_ctEvt, 0xFF);
   const s32 r = ::fopAcM_orderOtherEvent(alink, s_ctEvt, 0xFFFF, 1, 0);

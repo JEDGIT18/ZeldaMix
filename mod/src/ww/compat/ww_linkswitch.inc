@@ -72,50 +72,75 @@ bool ls_tp_busy(daAlink_c* a, const char** why, bool procs) {
   const int proc = procs ? int(a->mProcID) : -1;
   if (a->checkHorseRide() || a->checkBoarRide() ||
       a->mRideAcKeep.getActor() != nullptr ||
-      (proc >= daAlink_c::PROC_HORSE_RIDE && proc <= daAlink_c::PROC_BOAR_RUN))
+      (proc >= daAlink_c::PROC_HORSE_RIDE &&
+       proc <= daAlink_c::PROC_BOAR_RUN)) {
     return *why = "riding", true;
+  }
   // (TP mode: TP's own grab; WW mode: the mirror of his)
   if (a->mGrabItemAcKeep.getActor() != nullptr ||
       (procs && a->checkGrabAnime()) ||
       (proc >= daAlink_c::PROC_GRAB_READY &&
-       proc <= daAlink_c::PROC_GRAB_STAND))
+       proc <= daAlink_c::PROC_GRAB_STAND)) {
     return *why = "carrying", true;
+  }
   if ((proc >= daAlink_c::PROC_GOAT_MOVE &&
        proc <= daAlink_c::PROC_GORON_MOVE) ||
-      proc == daAlink_c::PROC_GOAT_STOP_READY)
+      proc == daAlink_c::PROC_GOAT_STOP_READY) {
     return *why = "holding a goat / Goron", true;
+  }
   return false;
 }
 
 bool ls_ww_on_ground(ww::daPy_lk_c* b, const char** why) {
   using L = ww::daPy_lk_c;
   if (b->checkModeFlg(L::ModeFlg_HANG | L::ModeFlg_CLIMB | L::ModeFlg_LADDER |
-                      L::ModeFlg_ROPE))
+                      L::ModeFlg_ROPE)) {
     return *why = "climbing", false;
-  if (b->checkModeFlg(L::ModeFlg_SWIM)) return *why = "swimming", false;
-  if (b->checkModeFlg(L::ModeFlg_MIDAIR) || !b->mAcch.ChkGroundHit())
+  }
+  if (b->checkModeFlg(L::ModeFlg_SWIM)) {
+    return *why = "swimming", false;
+  }
+  if (b->checkModeFlg(L::ModeFlg_MIDAIR) || !b->mAcch.ChkGroundHit()) {
     return *why = "in the air", false;
-  if (ww::zm_magne_on()) return *why = "on a magnet", false;
-  if (b->mActorKeepGrab.getActor() != nullptr) return *why = "carrying", false;
+  }
+  if (ww::zm_magne_on()) {
+    return *why = "on a magnet", false;
+  }
+  if (b->mActorKeepGrab.getActor() != nullptr) {
+    return *why = "carrying", false;
+  }
   cM3dGPla tri;
   if (!dComIfG_Bgsp().GetTriPla(b->mAcch.m_gnd, &tri) ||
-      !cBgW_CheckBGround(tri.mNormal.y))
+      !cBgW_CheckBGround(tri.mNormal.y)) {
     return *why = "steep ground", false;
+  }
   return true;
 }
 
 bool ls_tp_on_ground(daAlink_c* a, const char** why) {
-  if (a->checkWolf()) return *why = "wolf", false;
-  if (ls_tp_busy(a, why, true)) return false;
-  if (a->checkModeFlg(daAlink_c::MODE_PLAYER_FLY))
+  if (a->checkWolf()) {
+    return *why = "wolf", false;
+  }
+  if (ls_tp_busy(a, why, true)) {
+    return false;
+  }
+  if (a->checkModeFlg(daAlink_c::MODE_PLAYER_FLY)) {
     return *why = "in the air / climbing / swimming / riding", false;
-  if (a->checkMagneBootsOn()) return *why = "on a magnet", false;
-  if (a->mEquipItem == 0x102) return *why = "carrying", false;
-  if (!a->mLinkAcch.ChkGroundHit()) return *why = "in the air", false;
+  }
+  if (a->checkMagneBootsOn()) {
+    return *why = "on a magnet", false;
+  }
+  if (a->mEquipItem == 0x102) {
+    return *why = "carrying", false;
+  }
+  if (!a->mLinkAcch.ChkGroundHit()) {
+    return *why = "in the air", false;
+  }
   cM3dGPla tri;
   if (!dComIfG_Bgsp().GetTriPla(a->mLinkAcch.m_gnd, &tri) ||
-      !cBgW_CheckBGround(tri.mNormal.y))
+      !cBgW_CheckBGround(tri.mNormal.y)) {
     return *why = "steep ground", false;
+  }
   return true;
 }
 
@@ -123,7 +148,9 @@ bool ls_tp_on_ground(daAlink_c* a, const char** why) {
 // TP's shells deleted too)
 void ls_release_body() {
   for (ww::HostedActor& h : ww::g_hosted) {
-    if (h.actor) ww::zm_actor_free(h, true);
+    if (h.actor) {
+      ww::zm_actor_free(h, true);
+    }
   }
   ww_body_destroy();
   ::zm::dev("link switch: WW body released");
@@ -150,8 +177,12 @@ void ls_to_tp(daAlink_c* a) {
   // (mirrored: TP's own boots on below)
   a->offNoResetFlg0(daPy_py_c::FLG0_EQUIP_HVY_BOOTS);
   ls_tp_quiet(a);
-  if (boots) a->setHeavyBoots(1);
-  if (sword) a->setSwordModel();
+  if (boots) {
+    a->setHeavyBoots(1);
+  }
+  if (sword) {
+    a->setSwordModel();
+  }
   ls_save_byte() |= 1;
   g_lsReleaseIn = 2;
   ::zm::dev(
@@ -190,21 +221,29 @@ void ls_tp_items_gone(daAlink_c* a) {
 
 void ls_to_ww(daAlink_c* a) {
   // (not yet released: it hasn't run since the last swap)
-  if (g_body) ls_release_body();
+  if (g_body) {
+    ls_release_body();
+  }
   const int procBefore = int(a->mProcID);
   ls_tp_items_gone(a);
   const bool sword = a->mEquipItem == 0x103;
   const bool boots = a->checkEquipHeavyBoots();
   // (TP's own boots off; WW's on below, mirrored back on TP Link)
-  if (boots) a->setHeavyBoots(0);
+  if (boots) {
+    a->setHeavyBoots(0);
+  }
   ls_tp_quiet(a);
   ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", procBefore,
             int(a->mProcID));
   ls_save_byte() &= u8(~1);
   g_lsReleaseIn = 0;
   if (ww_body_create(a) && g_body) {
-    if (boots) g_body->onNoResetFlg0(ww::daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
-    if (sword && g_body->checkSwordEquip()) g_body->setSwordModel(TRUE);
+    if (boots) {
+      g_body->onNoResetFlg0(ww::daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
+    }
+    if (sword && g_body->checkSwordEquip()) {
+      g_body->setSwordModel(TRUE);
+    }
   }
   ::zm::dev(
       "link switch: TP -> WW at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} body {} (swap {})",
@@ -220,10 +259,11 @@ bool link_tp_mode() { return (ls_save_byte() & 1) != 0; }
 bool link_switch_allowed() { return g_lsOk; }
 bool link_switch_pending() { return g_lsPending; }
 void link_switch_set_pending(bool on) {
-  if (on != g_lsPending)
+  if (on != g_lsPending) {
     ::zm::dev("link switch: {} ({})",
               on ? "picked, swap at menu close" : "unpicked",
               link_tp_mode() ? "TP Link now" : "WW Link now");
+  }
   g_lsPending = on;
   g_lsPendingFor = g_lsLink;
 }
@@ -231,7 +271,9 @@ void link_switch_set_pending(bool on) {
 // dev (ZM_DEV_LINKSWITCH, pad script "switch"): as picking the button
 void link_switch_dev_request() {
   ::zm::dev("lab: link switch asked ({})", g_lsOk ? "allowed" : g_lsWhyNot);
-  if (g_lsOk) link_switch_set_pending(true);
+  if (g_lsOk) {
+    link_switch_set_pending(true);
+  }
 }
 
 // Top of Link's execute (hooks.cpp), before the handoff reason: the picked
@@ -247,10 +289,11 @@ void link_switch_frame(daAlink_c* a) {
   s_frames++;
   if (s_frames == 1) {
     if (const char* m = std::getenv("ZM_DEV_LINKMODE")) {
-      if (std::strcmp(m, "tp") == 0)
+      if (std::strcmp(m, "tp") == 0) {
         ls_save_byte() |= 1;
-      else
+      } else {
         ls_save_byte() &= u8(~1);
+      }
       ::zm::dev("lab: link mode {}", link_tp_mode() ? "TP" : "WW");
     }
   }
@@ -262,19 +305,28 @@ void link_switch_frame(daAlink_c* a) {
       if (const char* p = std::getenv("ZM_DEV_LINKSWITCH")) {
         while (*p) {
           v.push_back(int(std::atof(p) * 30.0f));
-          while (*p && *p != ',') p++;
-          while (*p == ',') p++;
+          while (*p && *p != ',') {
+            p++;
+          }
+          while (*p == ',') {
+            p++;
+          }
         }
       }
       return v;
     }();
     for (int t : s_at) {
-      if (t == s_frames) link_switch_dev_request();
+      if (t == s_frames) {
+        link_switch_dev_request();
+      }
     }
   }
-  if (link_tp_mode() && g_lsReleaseIn > 0 && --g_lsReleaseIn == 0 && g_body)
+  if (link_tp_mode() && g_lsReleaseIn > 0 && --g_lsReleaseIn == 0 && g_body) {
     ls_release_body();
-  if (!g_lsPending) return;
+  }
+  if (!g_lsPending) {
+    return;
+  }
   g_lsPending = false;
   // (picked, then a save file was loaded / the scene changed: not this Link's)
   if (g_lsPendingFor != g_lsLink) {
@@ -285,10 +337,11 @@ void link_switch_frame(daAlink_c* a) {
     ::zm::dev("link switch: dropped ({})", g_lsWhyNot);
     return;
   }
-  if (link_tp_mode())
+  if (link_tp_mode()) {
     ls_to_ww(a);
-  else
+  } else {
     ls_to_tp(a);
+  }
 }
 
 // End of Link's execute (hooks.cpp): whether the swap may happen (what the menu
@@ -309,15 +362,21 @@ void link_switch_after(daAlink_c* a, const char* why) {
   } else if (link_tp_mode()) {
     ok = why != nullptr && std::strcmp(why, "TP Link") == 0 &&
          ls_tp_on_ground(a, &whyNot);
-    if (!ok && !*whyNot) whyNot = why ? why : "?";
+    if (!ok && !*whyNot) {
+      whyNot = why ? why : "?";
+    }
   } else {
     ok = ww_link_active() && g_body != nullptr &&
          !ls_tp_busy(a, &whyNot, false) && ls_ww_on_ground(g_body, &whyNot);
-    if (!ok && !*whyNot) whyNot = why ? why : "not run by WW";
+    if (!ok && !*whyNot) {
+      whyNot = why ? why : "not run by WW";
+    }
   }
   // lab: the button greyed (its look)
   static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;
-  if (s_grey) ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
+  if (s_grey) {
+    ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
+  }
   // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line
   // changes)
   if (link_tp_mode()) {
@@ -349,15 +408,17 @@ void link_switch_after(daAlink_c* a, const char* why) {
     static int s_last = -1;
     const int st =
         int(a->checkEquipHeavyBoots() != 0) << 16 | int(a->mEquipItem);
-    if (st != s_last)
+    if (st != s_last) {
       ::zm::dev("link switch: TP Link boots {} item {:#x} proc {:#x}", st >> 16,
                 st & 0xFFFF, int(a->mProcID));
+    }
     s_last = st;
   }
   if (ok != g_lsOk || (!ok && std::strcmp(whyNot, g_lsWhyNot) != 0)) {
     static int s_n = 0;
-    if (s_n++ < 400)
+    if (s_n++ < 400) {
       ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", whyNot);
+    }
   }
   g_lsOk = ok;
   g_lsWhyNot = whyNot;
@@ -415,11 +476,14 @@ void pv_read_tune() {
   g_pv.scale = kPvScale, g_pv.dy = 0.0f, g_pv.sword = 1;
   const char* path = std::getenv("ZM_DEV_LANTERN_FILE");
   FILE* f = path ? std::fopen(path, "r") : nullptr;
-  if (!f) return;
+  if (!f) {
+    return;
+  }
   char line[160];
   while (std::fgets(line, sizeof(line), f)) {
-    if (std::strncmp(line, "PREVIEW=", 8) == 0)
+    if (std::strncmp(line, "PREVIEW=", 8) == 0) {
       std::sscanf(line + 8, "%f,%f,%d", &g_pv.scale, &g_pv.dy, &g_pv.sword);
+    }
   }
   std::fclose(f);
 }
@@ -457,11 +521,17 @@ bool link_preview_active() { return g_pv.active; }
 // The menu closed (TP's resetStatusWindow) or Link runs again: the body as it
 // was
 void link_preview_end() {
-  if (!g_pv.active) return;
+  if (!g_pv.active) {
+    return;
+  }
   g_pv.active = false;
-  if (!g_body) return;
+  if (!g_body) {
+    return;
+  }
   // (the preview's sword: its model freed)
-  if (g_pv.swordAdded) g_body->deleteEquipItem(FALSE);
+  if (g_pv.swordAdded) {
+    g_body->deleteEquipItem(FALSE);
+  }
   pv_load_old(g_body->m_old_fdata);
   std::memcpy((void*)g_body, g_pv.body.data(), g_pv.body.size());
   // his model's joints back in the world too, as his last frame left them
@@ -495,11 +565,19 @@ void link_preview_end() {
 // preview
 bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
   ww::daPy_lk_c* b = g_body;
-  if (link_tp_mode() || b == nullptr || !ww_link_shown()) return false;
+  if (link_tp_mode() || b == nullptr || !ww_link_shown()) {
+    return false;
+  }
   if (!g_pv.active) {
-    if (!g_pv.under) g_pv.under = pv_anim("waits");
-    if (!g_pv.upper) g_pv.upper = pv_anim("wait");
-    if (!g_pv.under || !g_pv.upper) return false;
+    if (!g_pv.under) {
+      g_pv.under = pv_anim("waits");
+    }
+    if (!g_pv.upper) {
+      g_pv.upper = pv_anim("wait");
+    }
+    if (!g_pv.under || !g_pv.upper) {
+      return false;
+    }
     pv_read_tune();
     g_pv.pos = b->current.pos;
     g_pv.body.resize(sizeof(ww::daPy_lk_c));
@@ -511,8 +589,9 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     // on Epona / a boar (he is TP's puppet there): the riding rules go by his
     // proc - his seated lean, her tilt, his shield on his back (ww_horse.inc) -
     // and TP's preview shows Link standing, his shield on his arm
-    if (b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_PUPPET_e)
+    if (b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_PUPPET_e) {
       b->mCurProc = ww::daPy_lk_c::daPyProc_WAIT_e;
+    }
     if (g_pv.sword && b->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e &&
         b->checkSwordEquip()) {
       b->setSwordModel(TRUE);
@@ -536,7 +615,9 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
   b->mAnmRatioUpper[L::UPPER_MOVE2_e].setAnmTransform(NULL);
   b->m_old_fdata->offOldFrameFlg();
   g_pv.frame += 1.0f;  // (WW's wait at rate 1, looping)
-  if (g_pv.frame >= g_pv.under->getFrameMax()) g_pv.frame = 0.0f;
+  if (g_pv.frame >= g_pv.under->getFrameMax()) {
+    g_pv.frame = 0.0f;
+  }
   g_pv.under->setFrame(g_pv.frame);
   g_pv.upper->setFrame(std::fmod(g_pv.frame, f32(g_pv.upper->getFrameMax())));
   // placed where TP places its Link, turned as TP turns him
@@ -587,7 +668,9 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
 // TP's statusWindowDraw: WW Link's models in the preview (as hooks.cpp draws
 // him, TP's preview light)
 bool link_preview_draw(daAlink_c* a) {
-  if (!g_pv.active || !g_body) return false;
+  if (!g_pv.active || !g_body) {
+    return false;
+  }
   J3DModel* extra[24];
   bool update[24], effect[24];
   int n = ww_body_draw_list(extra, update, effect, 24);
@@ -597,8 +680,9 @@ bool link_preview_draw(daAlink_c* a) {
   ww_tpshield_draw_list(extra, update, effect, &n);
   g_hdLink.set_light_type(12);
   g_hdLink.draw_model(a, g_body->mpCLModel, false, true);
-  for (int i = 0; i < n; i++)
+  for (int i = 0; i < n; i++) {
     g_hdLink.draw_model(a, extra[i], update[i], !effect[i]);
+  }
   g_hdLink.set_light_type(10);
   return true;
 }

@@ -76,13 +76,16 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
     // (TP's own class number)
     const int spl = g != NULL ? int(g->GetAtSpl()) : int(b->mStts.GetAtSpl());
     s_elecLarge = a->checkLargeAttack(spl) || a->checkHugeAttack(spl);
-    if (fopAc_ac_c* by = b->mCyl.GetTgHitAc())
+    if (fopAc_ac_c* by = b->mCyl.GetTgHitAc()) {
       by->actor_status |= ::fopAcStts_STAFF_EXTRA_e;
+    }
   }
   s_elecCam = a != NULL &&
               !::dComIfGp_checkCameraAttentionStatus(a->field_0x317c, 2) &&
               !::dComIfGp_checkCameraAttentionStatus(a->field_0x317c, 0x20);
-  if (s_elecCam) ::dCam_getBody()->Stop();
+  if (s_elecCam) {
+    ::dCam_getBody()->Stop();
+  }
   s_elecOn = true;
   s_elecThrown = false;
   s_elecRelease = 0;
@@ -100,25 +103,37 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
 // its end (port rule): 0 thrown, 1 he stands again, 2 he swims again (done
 // here)
 int zm_elec_end(daPy_lk_c* b) {
-  if (zm_elec_event_runs()) ::dComIfGp_event_reset();
-  if (s_elecCam) ::dCam_getBody()->Start();
+  if (zm_elec_event_runs()) {
+    ::dComIfGp_event_reset();
+  }
+  if (s_elecCam) {
+    ::dCam_getBody()->Start();
+  }
   s_elecCam = false;
   s_elecOn = false;
   s_elecEndAt = u32(g_Counter.mTimer);
   // (TP: no blow's direction - back from where he faces)
-  if (s_elecSword) b->mProcVar3.m34D6 = 0;
+  if (s_elecSword) {
+    b->mProcVar3.m34D6 = 0;
+  }
   const bool swim = b->mProcVar2.m34D4 != 0;
   const bool thrown = s_elecLarge || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR);
   ::zm::dev("elec: over - {}", thrown ? "thrown" : swim ? "swims" : "stands");
   s_elecThrown = thrown;
-  if (thrown) return 0;
+  if (thrown) {
+    return 0;
+  }
   if (swim && s_elecUnder) {
     b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
     b->current.pos.y = s_elecY;
   }
   // (WW's swim time, cleared by swimOutAfter: at 0 he drowns)
-  if (swim) dComIfGp_setItemTimeCount(900);
-  if (swim && b->procSwimWait_init(0)) return 2;
+  if (swim) {
+    dComIfGp_setItemTimeCount(900);
+  }
+  if (swim && b->procSwimWait_init(0)) {
+    return 2;
+  }
   return 1;
 }
 
@@ -137,8 +152,12 @@ bool zm_elec_own_event(const daPy_lk_c* b) {
 // get-up ends). Handed to TP in the middle of it the event had no one left to
 // end it: the game stood still.
 bool zm_elec_holds_death(const daPy_lk_c* b) {
-  if (b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e) return true;
-  if (zm_elec_event_ends()) return true;
+  if (b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e) {
+    return true;
+  }
+  if (zm_elec_event_ends()) {
+    return true;
+  }
   return s_elecThrown &&
          (b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e ||
           b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_UP_e ||
@@ -172,7 +191,9 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
     s_elecOn = false;
     // (a new scene's Link: its event control and camera are new)
     const bool same = fopAcM_GetID(a) == s_elecOwner;
-    if (same && s_elecCam) ::dCam_getBody()->Start();
+    if (same && s_elecCam) {
+      ::dCam_getBody()->Start();
+    }
     s_elecCam = false;
     s_elecRelease = same ? 3 : 0;
     // (his body still in it when he is back: over, no throw)

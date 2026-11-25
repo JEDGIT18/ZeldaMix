@@ -24,7 +24,9 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& curAnm) {
   static bool s_gate = false;  // (TP's get-up right after the gate's pull)
   if (proc == ::daAlink_c::PROC_LARGE_DAMAGE_UP && s_gate) {
     ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-    if (tp == nullptr) return false;
+    if (tp == nullptr) {
+      return false;
+    }
     const int land = tp->field_0x32cc;
     const int anm =
         land == ::daAlink_c::ANM_DMG_LARGE_LAND       ? daPy_lk_c::ANM_DAMFBUP
@@ -48,7 +50,9 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& curAnm) {
     return true;
   }
   s_gate = proc == ::daAlink_c::PROC_TW_GATE;
-  if (proc != ::daAlink_c::PROC_TW_GATE) return false;
+  if (proc != ::daAlink_c::PROC_TW_GATE) {
+    return false;
+  }
   b->m34C2 = 1;  // (his root on TP Link's place: TP's pull moves him)
   if (curAnm != daPy_lk_c::ANM_FM_BATA) {
     // (WW dProcCaught_init's rate and blend)
@@ -62,9 +66,13 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& curAnm) {
 // dev trace (each 10th frame of TP's pull-in): TP's animation frame / end /
 // rate and whether it has ended
 void zm_twgate_trace(::daAlink_c* tp) {
-  if (tp->mProcID != ::daAlink_c::PROC_TW_GATE) return;
+  if (tp->mProcID != ::daAlink_c::PROC_TW_GATE) {
+    return;
+  }
   static int s_n = 0;
-  if (s_n++ % 10 != 0) return;
+  if (s_n++ % 10 != 0) {
+    return;
+  }
   daPy_frameCtrl_c& fc = tp->mUnderFrameCtrl[0];
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
   ::zm::dev(
@@ -72,7 +80,9 @@ void zm_twgate_trace(::daAlink_c* tp) {
       fc.getFrame(), int(fc.getEnd()), fc.getRate(), int(fc.getAttribute()),
       anm != nullptr ? 1 : 0, anm != nullptr ? int(anm->getFrameMax()) : -1,
       tp->checkAnmEnd(&fc) ? 1 : 0);
-  if ((s_n - 1) % 30 != 0) return;
+  if ((s_n - 1) % 30 != 0) {
+    return;
+  }
   {
     const int stay = ::dComIfGp_roomControl_getStayNo();
     ::stage_scls_info_dummy_class* info =

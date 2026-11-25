@@ -28,10 +28,13 @@ inline const std::vector<FpArmJoint>& fp_arm_table() {
       for (const char* p = v; *p;) {
         FpArmJoint j = {0, 0.0f, 0.0f, 0.0f, 1.0f};
         if (std::sscanf(p, "%d:%f,%f,%f,%f", &j.joint, &j.rx, &j.ry, &j.rz,
-                        &j.len) >= 2)
+                        &j.len) >= 2) {
           t.push_back(j);
+        }
         const char* e = std::strchr(p, ';');
-        if (!e) break;
+        if (!e) {
+          break;
+        }
         p = e + 1;
       }
     }
@@ -81,7 +84,9 @@ Quaternion rest_quat(daPy_lk_c* b, int jnt) {
 // the partner's local pose mirrored onto this joint
 void arm_mirror_from(daPy_lk_c* b, int jnt, int partner, J3DTransformInfo* info,
                      Quaternion* quat) {
-  if (!g_armHave[partner]) return;
+  if (!g_armHave[partner]) {
+    return;
+  }
   const Quaternion corr = [&] {
     Quaternion c, a = quat_conj(quat_mirror(rest_quat(b, partner))),
                   r = rest_quat(b, jnt);
@@ -92,12 +97,13 @@ void arm_mirror_from(daPy_lk_c* b, int jnt, int partner, J3DTransformInfo* info,
   mDoMtx_QuatConcat(&m, &corr, quat);
   info->mScale = g_armT[partner].mScale;
   info->mTranslate = g_armT[partner].mTranslate;
-  if (g_armMirAxis == 0)
+  if (g_armMirAxis == 0) {
     info->mTranslate.x = -info->mTranslate.x;
-  else if (g_armMirAxis == 1)
+  } else if (g_armMirAxis == 1) {
     info->mTranslate.y = -info->mTranslate.y;
-  else
+  } else {
     info->mTranslate.z = -info->mTranslate.z;
+  }
 }
 }  // namespace
 
@@ -106,8 +112,9 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info,
   // drowning in TP's sand: his legs stay under it (ww_sand.inc)
   zm_sand_legs(jointNo, info);
   static const bool s_axisRead = [] {
-    if (const char* v = std::getenv("ZM_DEV_ARMMIR"))
+    if (const char* v = std::getenv("ZM_DEV_ARMMIR")) {
       g_armMirAxis = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : 2;
+    }
     return true;
   }();
   (void)s_axisRead;
@@ -126,7 +133,9 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info,
       for (const char* p = v; *p;) {
         t.push_back(std::atoi(p));
         const char* e = std::strchr(p, ',');
-        if (!e) break;
+        if (!e) {
+          break;
+        }
         p = e + 1;
       }
     }
@@ -134,7 +143,9 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info,
   }();
   if ((g_zmHookRight && zm_hook_double(b)) || zm_ironball_mirror(b)) {
     for (int t : s_torso) {
-      if (t != jointNo) continue;
+      if (t != jointNo) {
+        continue;
+      }
       if (jointNo == CL_JNT_HEAD_JNT_e) {
         // WW turned his head toward what he looks at (jointBeforeCB: head gets
         // m3564 as Euler (y, z, x): Euler(x, y, 0) then Euler(0, 0, z) after
@@ -157,17 +168,24 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info,
   }
   for (int i = 0; i < 4; i++) {
     const bool left = jointNo == kArmL[i], right = jointNo == kArmR[i];
-    if (!left && !right) continue;
+    if (!left && !right) {
+      continue;
+    }
     g_armQ[jointNo] = *quat;  // WW's own pose, kept for the partner
     g_armT[jointNo] = *info;
     g_armHave[jointNo] = true;
-    if ((g_zmHookRight && zm_hook_double(b)) || zm_ironball_mirror(b))
+    if ((g_zmHookRight && zm_hook_double(b)) || zm_ironball_mirror(b)) {
       arm_mirror_from(b, jointNo, left ? kArmR[i] : kArmL[i], info, quat);
+    }
     break;
   }
-  if (!b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) return;
+  if (!b->checkPlayerNoDraw() || !b->checkBowItem(b->mEquipItem)) {
+    return;
+  }
   for (const FpArmJoint& j : fp_arm_table()) {
-    if (j.joint != jointNo) continue;
+    if (j.joint != jointNo) {
+      continue;
+    }
     if (j.rx != 0.0f || j.ry != 0.0f || j.rz != 0.0f) {
       Quaternion add, cur = *quat;
       JMAEulerToQuat(s16(j.rx * 182.044f), s16(j.ry * 182.044f),
@@ -186,7 +204,9 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info,
 // restart-room saves and ship starts belong to WW's scenes and stay out.
 inline bool ww_body_start(daPy_lk_c* b) {
   b->mAcch.CrrPos(*dComIfG_Bgsp());
-  if (b->mAcch.GetGroundH() == -G_CM3D_F_INF) return false;
+  if (b->mAcch.GetGroundH() == -G_CM3D_F_INF) {
+    return false;
+  }
   b->setWaterY();
   b->setRoomInfo();
   if (b->changeSwimProc()) {
@@ -255,32 +275,37 @@ cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
     // body angle x = looking up) to keep it there
     static f32 s_rise = 120.0f;
     // dev
-    if (const char* v = std::getenv("ZM_DEV_ROPECAMRISE"))
+    if (const char* v = std::getenv("ZM_DEV_ROPECAMRISE")) {
       s_rise = f32(std::atof(v));
+    }
     // (held from the throw while the hook is out: his body pitch eases back to
     // level then)
     static f32 s_up = 0.0f;
     fopAc_ac_c* hook = b->mActorKeepEquip.getActor();
-    if (hook == nullptr || fopAcM_GetParam(hook) == 0)
+    if (hook == nullptr || fopAcM_GetParam(hook) == 0) {
       s_up = std::clamp(-f32(b->mBodyAngle.x) / f32(0x3000), 0.0f, 1.0f);
+    }
     // (at least 50 at level aim: TP's weeds beside him reached into the view
     // there too - hook critic r2)
     static f32 s_min = 50.0f;
     // dev
-    if (const char* v = std::getenv("ZM_DEV_ROPECAMMIN"))
+    if (const char* v = std::getenv("ZM_DEV_ROPECAMMIN")) {
       s_min = f32(std::atof(v));
+    }
     return cXyz(b->eyePos.x, b->eyePos.y + s_min + s_up * (s_rise - s_min),
                 b->eyePos.z);
   }
   if (b->mCurProc != ww::daPy_lk_c::daPyProc_BOOMERANG_SUBJECT_e &&
-      b->mCurProc != ww::daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e)
+      b->mCurProc != ww::daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e) {
     return b->eyePos;
+  }
   const auto& row = ::ww::zm::sheets::kItems_boomerang;
   f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up),
       forward = f32(row.aim_cam_forward);
   // dev: framing sweeps
-  if (const char* v = std::getenv("ZM_DEV_AIMCAM"))
+  if (const char* v = std::getenv("ZM_DEV_AIMCAM")) {
     std::sscanf(v, "%f,%f,%f", &side, &up, &forward);
+  }
   const s16 yaw = b->shape_angle.y;
   const f32 s = cM_ssin(yaw), c = cM_scos(yaw);
   // local +x is his left (facing +z)
@@ -322,7 +347,9 @@ void foot_dust(daAlink_c* alink) {
   cXyz pos[2];
   const cXyz* landed[2] = {nullptr, nullptr};
   for (int i = 0; i < 2; i++) {
-    if (!b->mAcch.ChkGroundHit() || !b->checkResetFlg0(kFlag[i])) continue;
+    if (!b->mAcch.ChkGroundHit() || !b->checkResetFlg0(kFlag[i])) {
+      continue;
+    }
     MtxP foot = b->mpCLModel->getAnmMtx(kFoot[i]);
     MtxP toe = b->mpCLModel->getAnmMtx(kToe[i]);
     pos[i].set(0.5f * (foot[0][3] + toe[0][3]), ground,
@@ -346,8 +373,9 @@ void guard_anim_rates() {
     J3DFrameCtrl* c = ctrls[i];
     const f32 rate = c->getRate(), frame = c->getFrame();
     if (std::isfinite(rate) && std::abs(rate) < 100.0f &&
-        std::isfinite(frame) && std::abs(frame) < 100000.0f)
+        std::isfinite(frame) && std::abs(frame) < 100000.0f) {
       continue;
+    }
     ::zm::dev(
         "BAD ANIM RATE ctrl {} rate {} frame {} end {} | proc {} dir {} m34C3 {} normalSpeed {} maxNormal {} stick {} speedF {}",
         i, rate, frame, c->getEnd(), int(b->mCurProc), int(b->mDirection),
@@ -413,7 +441,9 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
     g_bowCameraActive = true;
     g_fpEye = *eye;
     g_fpDir = *center - *eye;
-    if (g_fpDir.abs() > 0.001f) g_fpDir.normalizeZP();
+    if (g_fpDir.abs() > 0.001f) {
+      g_fpDir.normalizeZP();
+    }
     s_frame = 0;
     return true;
   }
@@ -432,8 +462,9 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
   f32 side = f32(row.aim_cam_side), up = f32(row.aim_cam_up),
       forward = f32(row.aim_cam_forward);
   // dev: framing sweeps
-  if (const char* v = std::getenv("ZM_DEV_AIMCAM"))
+  if (const char* v = std::getenv("ZM_DEV_AIMCAM")) {
     std::sscanf(v, "%f,%f,%f", &side, &up, &forward);
+  }
   // the aim's frame, as GameCube's rotation of the offset gives it: left from
   // his yaw alone (facing +z, left is +x), up = forward x left (straight up at
   // pitch 0, tilting with the aim). World up and an unnormalised left made the
@@ -462,8 +493,9 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
   // under the attention point (measured on the ground, ZM_DEV_HANGDU to tune).
   static f32 s_hangDu = 51.4f;
   static const bool s_readDu = [] {
-    if (const char* v = std::getenv("ZM_DEV_HANGDU"))
+    if (const char* v = std::getenv("ZM_DEV_HANGDU")) {
       s_hangDu = f32(std::atof(v));
+    }
     return true;
   }();
   (void)s_readDu;
@@ -532,7 +564,9 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
   // for his first-person arm pose (fp_arm_*), next frame's calc
   g_fpEye = s_eye;
   g_fpDir = s_center - s_eye;
-  if (g_fpDir.abs() > 0.001f) g_fpDir.normalizeZP();
+  if (g_fpDir.abs() > 0.001f) {
+    g_fpDir.normalizeZP();
+  }
   return true;
 }
 
@@ -600,7 +634,9 @@ f32 g_fpBowRoll = -12.0f;
 
 void fp_load_dev() {
   static bool s_done = false;
-  if (s_done) return;
+  if (s_done) {
+    return;
+  }
   s_done = true;
   const char* vars[2] = {"ZM_DEV_FPELBOW", "ZM_DEV_FPELBOWR"};
   for (int i = 0; i < 2; i++) {
@@ -609,20 +645,25 @@ void fp_load_dev() {
                   &g_fpArms[i].elbow.z);
     }
   }
-  if (const char* v = std::getenv("ZM_DEV_FPBOWROLL"))
+  if (const char* v = std::getenv("ZM_DEV_FPBOWROLL")) {
     g_fpBowRoll = f32(std::atof(v));
-  if (const char* v = std::getenv("ZM_DEV_FPELBOWH"))
+  }
+  if (const char* v = std::getenv("ZM_DEV_FPELBOWH")) {
     std::sscanf(v, "%f,%f,%f", &g_fpHookElbow.x, &g_fpHookElbow.y,
                 &g_fpHookElbow.z);
-  if (const char* v = std::getenv("ZM_DEV_FPHOOKBEND"))
+  }
+  if (const char* v = std::getenv("ZM_DEV_FPHOOKBEND")) {
     g_fpHookBend = f32(std::atof(v));
+  }
 }
 
 // (forward, left, down) from his first-person eye
 cXyz fp_cam_point(const cXyz& off) {
   const cXyz& d = g_fpDir;
   cXyz left(d.z, 0.0f, -d.x);
-  if (left.abs() < 0.001f) left.set(1.0f, 0.0f, 0.0f);
+  if (left.abs() < 0.001f) {
+    left.set(1.0f, 0.0f, 0.0f);
+  }
   left.normalizeZP();
   const cXyz up(d.y * left.z - d.z * left.y, d.z * left.x - d.x * left.z,
                 d.x * left.y - d.y * left.x);
@@ -645,14 +686,18 @@ void fp_bone_to(const Mtx orig, const Vec& t, const cXyz& to, Mtx out) {
   const f32 la = a.abs();
   cXyz b = to - pos;
   const f32 lb = b.abs();
-  if (la < 0.001f || lb < 0.001f) return;
+  if (la < 0.001f || lb < 0.001f) {
+    return;
+  }
   a = a * (1.0f / la);
   b = b * (1.0f / lb);
   // rotation taking a to b (Rodrigues, from the cross product)
   const cXyz v(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z,
                a.x * b.y - a.y * b.x);
   const f32 c = a.x * b.x + a.y * b.y + a.z * b.z;
-  if (c < -0.999f) return;
+  if (c < -0.999f) {
+    return;
+  }
   const f32 k = 1.0f / (1.0f + c);
   Mtx r = {{1.0f - k * (v.y * v.y + v.z * v.z), -v.z + k * v.x * v.y,
             v.y + k * v.x * v.z, 0.0f},
@@ -728,7 +773,9 @@ void fp_fore(FpArm& a) {  // elbow -> hand (where WW put it)
   fp_unmodified(a.origUpper, a.modUpper, a.origFore);
   const Vec& t = fp_offset(a.hand);
   const cXyz hand = mtx_pos(a.origFore) + mtx_dir(a.origFore, t);
-  if (g_fpHook) g_fpHookHand = hand;
+  if (g_fpHook) {
+    g_fpHookHand = hand;
+  }
   // WW's forearm turn, from the moved elbow (where the stretched upper arm
   // ends)
   Mtx start;
@@ -761,8 +808,12 @@ void fp_hand(FpArm& a, bool bowHand) {  // the hand as WW posed it
 template <int Arm, int Part>
 int fp_cb(J3DJoint* node, int timing) {
   FpArm& a = g_fpArms[Arm];
-  if (a.prev[Part]) a.prev[Part](node, timing);
-  if (timing != 0) return 1;
+  if (a.prev[Part]) {
+    a.prev[Part](node, timing);
+  }
+  if (timing != 0) {
+    return 1;
+  }
   // first of his arm joints each calc: switch on/off, blend
   if (Arm == 0 && Part == 0) {
     ww::daPy_lk_c* b = g_body;
@@ -785,9 +836,10 @@ int fp_cb(J3DJoint* node, int timing) {
     g_fpHideString = fp && !want;
     static int s_last = -1;  // dev: arm mode changes
     const int mode = g_fpHideString ? 2 : (g_fpOn ? 1 : 0);
-    if (mode != s_last)
+    if (mode != s_last) {
       ::zm::dev("fp arms: mode {} (0 off, 1 placed, 2 string arm hidden)",
                 mode);
+    }
     s_last = mode;
   }
   // the whole string arm folded into the shoulder
@@ -795,20 +847,27 @@ int fp_cb(J3DJoint* node, int timing) {
     Mtx m;
     MTXCopy(J3DSys::mCurrentMtx, m);
     for (int r = 0; r < 3; r++) {
-      for (int c = 0; c < 3; c++) m[r][c] *= 0.001f;
+      for (int c = 0; c < 3; c++) {
+        m[r][c] *= 0.001f;
+      }
     }
     fp_set(a.upper, m);
     return 1;
   }
-  if (!g_fpOn) return 1;
+  if (!g_fpOn) {
+    return 1;
+  }
   // hookshot: only his hookshot arm (the Double Clawshot's firing one)
-  if (g_fpHook && Arm != (ww::g_zmHookRight ? 1 : 0)) return 1;
-  if (Part == 0)
+  if (g_fpHook && Arm != (ww::g_zmHookRight ? 1 : 0)) {
+    return 1;
+  }
+  if (Part == 0) {
     fp_upper(a);
-  else if (Part == 1)
+  } else if (Part == 1) {
     fp_fore(a);
-  else
+  } else {
     fp_hand(a, Arm == 1 && !g_fpHook);
+  }
   return 1;
 }
 }  // namespace
@@ -825,7 +884,9 @@ void fp_arm_install(ww::daPy_lk_c* b) {
     const int jnt[3] = {a.upper, a.fore, a.hand};
     for (int i = 0; i < 3; i++) {
       J3DJoint* j = b->mpCLModelData->getJointNodePointer(jnt[i]);
-      if (j->getCallBack() != kCb[arm][i]) a.prev[i] = j->getCallBack();
+      if (j->getCallBack() != kCb[arm][i]) {
+        a.prev[i] = j->getCallBack();
+      }
       j->setCallBack(kCb[arm][i]);
     }
   }
@@ -854,8 +915,11 @@ void ww_sword_at_type(ww::daPy_lk_c* b) {
                        : ::AT_TYPE_NORMAL_SWORD;
   dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2],
                           &b->mAtCyl};
-  for (dCcD_GObjInf* o : objs)
-    if (o->ChkAtType(::AT_TYPE_NORMAL_SWORD)) o->SetAtType(type);
+  for (dCcD_GObjInf* o : objs) {
+    if (o->ChkAtType(::AT_TYPE_NORMAL_SWORD)) {
+      o->SetAtType(type);
+    }
+  }
   static u32 s_type = 0;  // (trace: each change)
   if (type != s_type) {
     s_type = type;
@@ -906,7 +970,9 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
       cXyz vec(*o->GetAtVecP());
       if (cM3d_IsZero(VECMag(&vec))) {
         vec = o->GetAtHitAc()->current.pos - b->current.pos;
-        if (cM3d_IsZero(VECMag(&vec))) vec.set(0.0f, -1.0f, 0.0f);
+        if (cM3d_IsZero(VECMag(&vec))) {
+          vec.set(0.0f, -1.0f, 0.0f);
+        }
       }
       VECNormalize(&vec, &vec);
       csXyz angle;
@@ -930,7 +996,9 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
     cXyz* pos = b->mCyl.GetTgHitPosP();
     const ::fopAc_ac_c* at = b->mCyl.GetTgHitAc();
     cXyz vec = at ? b->current.pos - at->current.pos : cXyz(0.0f, -1.0f, 0.0f);
-    if (cM3d_IsZero(VECMag(&vec))) vec.set(0.0f, -1.0f, 0.0f);
+    if (cM3d_IsZero(VECMag(&vec))) {
+      vec.set(0.0f, -1.0f, 0.0f);
+    }
     VECNormalize(&vec, &vec);
     csXyz angle;
     cM3d_CalcVecZAngle(vec, &angle);
@@ -980,7 +1048,9 @@ void ww_lab_setup(daAlink_c* alink) {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  if (s_tpLink) ww_lab_enemy(alink, fopAcM_GetID(alink));
+  if (s_tpLink) {
+    ww_lab_enemy(alink, fopAcM_GetID(alink));
+  }
   if (g_labEnemy != fpcM_ERROR_PROCESS_ID_e) {
     // dev: the lab enemy's health and position (damage, knockback), on every
     // change
@@ -996,9 +1066,12 @@ void ww_lab_setup(daAlink_c* alink) {
         return d ? *d : '0';
       }();
       if ((s_mode == '2' || s_mode == '3') && e->health > 0 &&
-          e->health < 20000)
+          e->health < 20000) {
         e->health = 30000;
-      if (s_mode == '3' || s_mode == '4') ww_dev_enemy_passive(g_labEnemy);
+      }
+      if (s_mode == '3' || s_mode == '4') {
+        ww_dev_enemy_passive(g_labEnemy);
+      }
       const cXyz d = e->current.pos - s_pos;
       if (e->health != s_health || d.abs() > 15.0f) {
         ::zm::dev(
@@ -1021,11 +1094,16 @@ void ww_lab_setup(daAlink_c* alink) {
     for (fpc_ProcID id : g_labExtra) {
       ::fopAc_ac_c* e =
           id != fpcM_ERROR_PROCESS_ID_e ? ::fopAcM_SearchByID(id) : nullptr;
-      if (!e) continue;
+      if (!e) {
+        continue;
+      }
       if ((s_modeX == '2' || s_modeX == '3') && e->health > 0 &&
-          e->health < 20000)
+          e->health < 20000) {
         e->health = 30000;
-      if (s_modeX == '3' || s_modeX == '4') ww_dev_enemy_passive(id);
+      }
+      if (s_modeX == '3' || s_modeX == '4') {
+        ww_dev_enemy_passive(id);
+      }
     }
   }
   // ZM_DEV_HELMASAUR (any value): the scene's Helmasaurs stay put and never
@@ -1036,27 +1114,35 @@ void ww_lab_setup(daAlink_c* alink) {
     ww_dev_helmasaurs_passive();
     static int s_helmScan = 0;
     static fpc_ProcID s_helm = fpcM_ERROR_PROCESS_ID_e;
-    if (++s_helmScan % 30 == 0) s_helm = ww_dev_nearest_helmet(alink);
-    if (s_helm != fpcM_ERROR_PROCESS_ID_e) ww_dev_helmet(s_helm, alink);
+    if (++s_helmScan % 30 == 0) {
+      s_helm = ww_dev_nearest_helmet(alink);
+    }
+    if (s_helm != fpcM_ERROR_PROCESS_ID_e) {
+      ww_dev_helmet(s_helm, alink);
+    }
   }
   {  // dev: the lab propeller's switch (gale puzzles)
     static int s_sw = -1;
     const int on = ::dComIfGs_isSwitch(0x7E, fopAcM_GetRoomNo(alink)) ? 1 : 0;
-    if (s_sw >= 0 && on != s_sw)
+    if (s_sw >= 0 && on != s_sw) {
       ::zm::dev("lab: switch 0x7E {}", on ? "on" : "off");
+    }
     s_sw = on;
   }
   {  // dev: rupee count changes (boomerang fetching)
     static int s_rupee = -1;
     const int r = ::dComIfGs_getRupee();
-    if (s_rupee >= 0 && r != s_rupee)
+    if (s_rupee >= 0 && r != s_rupee) {
       ::zm::dev("lab: rupees {} -> {}", s_rupee, r);
+    }
     s_rupee = r;
   }
   {  // dev: life changes (damage checks)
     static int s_life = -1;
     const int l = ::dComIfGs_getLife();
-    if (s_life >= 0 && l != s_life) ::zm::dev("lab: life {} -> {}", s_life, l);
+    if (s_life >= 0 && l != s_life) {
+      ::zm::dev("lab: life {} -> {}", s_life, l);
+    }
     s_life = l;
   }
   ww_lab_swhit0(alink);       // ZM_DEV_SWHIT (ww_sw_swhit0.inc)
@@ -1097,8 +1183,12 @@ void ww_lab_setup(daAlink_c* alink) {
     const char* d = std::getenv("ZM_DEV_NODEATH");
     return d && *d == '1';
   }();
-  if (s_noDeath && ::dComIfGs_getLife() < 12) ::dComIfGs_setLife(12);
-  if (s_done == fopAcM_GetID(alink)) return;
+  if (s_noDeath && ::dComIfGs_getLife() < 12) {
+    ::dComIfGs_setLife(12);
+  }
+  if (s_done == fopAcM_GetID(alink)) {
+    return;
+  }
   s_done = fopAcM_GetID(alink);
   // ZM_DEV_LIFE=N: start with N quarter hearts (1: the next hit kills, for
   // death and handoff checks)
@@ -1156,14 +1246,18 @@ void ww_lab_setup(daAlink_c* alink) {
     }
     ::dComIfGs_setMaxLife(100);
     ::dComIfGs_setLife(80);
-    for (u8 c = 0; c < 4; c++) ::dComIfGs_onCollectCrystal(c);
+    for (u8 c = 0; c < 4; c++) {
+      ::dComIfGs_onCollectCrystal(c);
+    }
     ::dComIfGs_setWalletSize(GIANT_WALLET);
     ::dComIfGs_setArrowMax(GIANT_QUIVER_MAX);
     ::dComIfGs_onItemFirstBit(::dItemNo_M_BEETLE_e);
     ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[338]);
     ::dComIfGs_setCollectSmell(::dItemNo_SMELL_POH_e);
     ::dComIfGs_setPohSpiritNum(1);
-    if (!std::getenv("ZM_DEV_CLOTHES")) wear(::dItemNo_WEAR_KOKIRI_e);
+    if (!std::getenv("ZM_DEV_CLOTHES")) {
+      wear(::dItemNo_WEAR_KOKIRI_e);
+    }
     ::dComIfGs_addFishNum(0);
     ::zm::dev("lab: collection screen filled");
   }
@@ -1178,12 +1272,17 @@ void ww_lab_setup(daAlink_c* alink) {
   const char* devItems = std::getenv("ZM_DEV_ITEM");
   int devItemButton = 0;
   auto devItem = [&](const char* name) {
-    if (devItems == NULL) return false;
-    if (std::strcmp(devItems, "all") == 0) return true;
+    if (devItems == NULL) {
+      return false;
+    }
+    if (std::strcmp(devItems, "all") == 0) {
+      return true;
+    }
     const size_t n = std::strlen(name);
     for (const char* p = devItems; (p = std::strstr(p, name)) != NULL; p += n) {
-      if ((p == devItems || p[-1] == ',') && (p[n] == 0 || p[n] == ','))
+      if ((p == devItems || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) {
         return true;
+      }
     }
     return false;
   };
@@ -1233,12 +1332,18 @@ void ww_lab_setup(daAlink_c* alink) {
     if (const char* v = std::getenv("ZM_DEV_BOTTLES")) {
       unsigned a[4] = {0, 0, 0, 0};
       const int n = std::sscanf(v, "%x,%x,%x,%x", &a[0], &a[1], &a[2], &a[3]);
-      for (int i = 0; i < n; i++) items[i] = u8(a[i]);
+      for (int i = 0; i < n; i++) {
+        items[i] = u8(a[i]);
+      }
     }
-    for (int i = 0; i < 4; i++) ::dComIfGs_setItem(SLOT_11 + i, items[i]);
+    for (int i = 0; i < 4; i++) {
+      ::dComIfGs_setItem(SLOT_11 + i, items[i]);
+    }
     devItemSelect(SLOT_11, "bottle");
     // with the lantern: it takes Y (oil pours)
-    if (!devItem("lantern")) devItemSelect(SLOT_12, "second bottle");
+    if (!devItem("lantern")) {
+      devItemSelect(SLOT_12, "second bottle");
+    }
   }
   // lantern: TP's Lantern (its slot 1, d_save.cpp) with a full tank (TP's
   // 21600)
@@ -1311,8 +1416,9 @@ void ww_lab_setup(daAlink_c* alink) {
     // its bombs: the Bombs bag below when that is loaded too (it fills slot 15
     // with them); else its own (a second bag of bombs took the Bomblings' slot
     // with ZM_DEV_ITEM=all, user)
-    if (!devItem("bombs"))
+    if (!devItem("bombs")) {
       ::dComIfGs_setEmptyBombBag(::dItemNo_NORMAL_BOMB_e, 30);
+    }
     if (devItemButton < 2 && !wwOnButton()) {
       const int btn = devItemButton == 0 ? SELECT_ITEM_X : SELECT_ITEM_Y;
       ::dComIfGs_setSelectItemIndex(btn, SLOT_4);
@@ -1340,7 +1446,9 @@ void ww_lab_setup(daAlink_c* alink) {
         {"bomblings", ::dItemNo_POKE_BOMB_e, 10, "Bomblings (10)"},
     };
     for (const auto& b : kBags) {
-      if (!devItem(b.name)) continue;
+      if (!devItem(b.name)) {
+        continue;
+      }
       ::dComIfGs_setEmptyBombBag(b.item, b.num);
       devItemSelect(SLOT_15 + bag++, b.what);
     }
@@ -1382,7 +1490,9 @@ void ww_lab_setup(daAlink_c* alink) {
         cXyz from(pos.x, pos.y + 300.0f, pos.z);
         gc.SetPos(&from);
         const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-        if (gy > -G_CM3D_F_INF) pos.y = gy;
+        if (gy > -G_CM3D_F_INF) {
+          pos.y = gy;
+        }
       }
       const u8 item = k == 0 ? u8(::dItemNo_RED_RUPEE_e)
                              : (k == 1 ? u8(::dItemNo_KAKERA_HEART_e)
@@ -1439,7 +1549,9 @@ void ww_lab_setup(daAlink_c* alink) {
 // lock-on); the middle one is the traced one.
 void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
-  if (s_done == owner) return;
+  if (s_done == owner) {
+    return;
+  }
   // spawn in front of the ZM_DEV_POS spot (moved at frame 30, TP Link 60)
   if (std::getenv("ZM_DEV_POS")) {
     static fpc_ProcID s_waitOwner = fpcM_ERROR_PROCESS_ID_e;
@@ -1448,7 +1560,9 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       s_waitOwner = owner;
       s_wait = 0;
     }
-    if (++s_wait < 70) return;
+    if (++s_wait < 70) {
+      return;
+    }
   }
   s_done = owner;
   if (const char* dev = std::getenv("ZM_DEV_BOKOBLIN");
@@ -1465,10 +1579,11 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       const fpc_ProcID id =
           ::fopAcM_create(fpcNm_E_OC_e, 0xFFFF00FF, &pos,
                           fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-      if (i == n / 2)
+      if (i == n / 2) {
         g_labEnemy = id;
-      else
+      } else {
         g_labExtra[extra++] = id;
+      }
       ::zm::dev(
           "lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x}",
           int(id), pos.x, pos.y, pos.z, u16(yaw));
@@ -1557,7 +1672,9 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       csXyz ang(0, s16(yaw + 0x8000), kObjs[i].angleZ);
       const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos,
                                             room, &ang, nullptr, -1);
-      if (kObjs[i].proc == fpcNm_E_BA_e) g_galeKeese = id;
+      if (kObjs[i].proc == fpcNm_E_BA_e) {
+        g_galeKeese = id;
+      }
       ::zm::dev(
           "lab: gale gallery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           kObjs[i].what, int(id), pos.x, pos.y, pos.z);
@@ -1692,10 +1809,13 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         cXyz top(pos.x, pos.y + 100.0f, pos.z);
         gc.SetPos(&top);
         const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-        if (gy > -1e9f) pos.y = gy;
+        if (gy > -1e9f) {
+          pos.y = gy;
+        }
         if (::daGrass_c::getGrass()->newData(pos, room, u8(table), 0xFF, 0,
-                                             0) != nullptr)
+                                             0) != nullptr) {
           made++;
+        }
       }
     }
     ::zm::dev("lab: {} TP grass bunches ahead (table {})", made, table);
@@ -1722,8 +1842,9 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       s16 yawOff, tilt;
     };
     static s16 s_wallTilt = 0x4000;
-    if (const char* v = std::getenv("ZM_DEV_HSWALLX"))
+    if (const char* v = std::getenv("ZM_DEV_HSWALLX")) {
       s_wallTilt = s16(std::strtol(v, nullptr, 0));
+    }
     const Target kTargets[] = {{500.0f, 150.0f, -0x1000, 0},
                                {900.0f, 450.0f, 0x1000, 0},
                                {150.0f, 480.0f, 0, 0}};
@@ -1763,7 +1884,9 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         {"Keese", fpcNm_E_BA_e, 0xFFFFF401, 250.0f, -0x2000},
         {"Deku Baba", fpcNm_E_DB_e, 0xD4F1FFFF, 0.0f, -0x3000}};
     for (const Foe& f : kFoes) {
-      if (passive) break;
+      if (passive) {
+        break;
+      }
       const s16 yaw = s16(link->shape_angle.y + f.yawOff);
       cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw),
                link->current.pos.y + f.up,
@@ -1827,12 +1950,18 @@ bool ww_body_create(daAlink_c* alink) {
     // (a roll's PROC_FRONT_ROLL from the last scene: ww_tproll.inc)
     ww::zm_tp_roll_restore(alink);
   }
-  if (g_body) return true;
-  if (g_bodyFailed) return false;
+  if (g_body) {
+    return true;
+  }
+  if (g_bodyFailed) {
+    return false;
+  }
   const size_t size = sizeof(ww::daPy_lk_c);
   // In HD Link's heap: TP's system heap has only a few KB to spare (menus need
   // them).
-  if (!g_hdLink.heap()) return false;
+  if (!g_hdLink.heap()) {
+    return false;
+  }
   g_bodyMem = g_hdLink.heap()->alloc(u32(size), 32);
   if (!g_bodyMem) {
     g_bodyFailed = true;
@@ -1879,7 +2008,9 @@ bool ww_body_create(daAlink_c* alink) {
 // Runs one frame of WW Link and puts the result on daAlink_c. Returns false
 // when Link must be handed to TP's own code this frame.
 bool ww_body_execute(daAlink_c* alink) {
-  if (!g_body) return false;
+  if (!g_body) {
+    return false;
+  }
   ww_bridge_set(alink, g_body);
   // What fopAc_Execute does for every TP actor before its execute: the
   // collision correction and the wall/line checks trace from old to current, so
@@ -1927,8 +2058,9 @@ bool ww_body_execute(daAlink_c* alink) {
         g_body->mAcch.m_gnd.ClearPi();
         g_body->mAcch.ClrGroundHit();
         g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
-        if (yaw >= 0.0f)
+        if (yaw >= 0.0f) {
           g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+        }
         ::zm::dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
         s_traceFrames = 6;
       }
@@ -1943,17 +2075,19 @@ bool ww_body_execute(daAlink_c* alink) {
     s_carryFrames = g_body->checkGrabAnime() ? s_carryFrames + 1 : 0;
     if (const char* pv = std::getenv("ZM_DEV_POS2"); pv != nullptr) {
       const char* e = pv;
-      for (int k = 0; k < s_pos2Step && e != nullptr; k++)
+      for (int k = 0; k < s_pos2Step && e != nullptr; k++) {
         e = std::strchr(e, ';') ? std::strchr(e, ';') + 1 : nullptr;
+      }
       const char* at = e ? std::strchr(e, '@') : nullptr;
       bool now = false;
       if (at != nullptr) {
-        if (std::strncmp(at + 1, "carry", 5) == 0)
+        if (std::strncmp(at + 1, "carry", 5) == 0) {
           now = s_carryFrames == 60;
-        else if (at[1] == '+')
+        } else if (at[1] == '+') {
           now = s_frames == s_pos2Last + std::atoi(at + 2);
-        else
+        } else {
           now = s_frames == std::atoi(at + 1);
+        }
       }
       cXyz p;
       f32 yaw = -1.0f;
@@ -1963,8 +2097,9 @@ bool ww_body_execute(daAlink_c* alink) {
         g_body->mAcch.m_gnd.ClearPi();
         g_body->mAcch.ClrGroundHit();
         g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
-        if (yaw >= 0.0f)
+        if (yaw >= 0.0f) {
           g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
+        }
         ::zm::dev("lab: moved (POS2 #{}) to ({:.0f}, {:.0f}, {:.0f})",
                   s_pos2Step + 1, p.x, p.y, p.z);
         s_pos2Step++;
@@ -1991,7 +2126,9 @@ bool ww_body_execute(daAlink_c* alink) {
       int skip = 0;
       if (const char* c = std::strchr(nv, ',')) {
         dist = f32(std::atof(c + 1));
-        if (const char* c2 = std::strchr(c + 1, ',')) skip = std::atoi(c2 + 1);
+        if (const char* c2 = std::strchr(c + 1, ',')) {
+          skip = std::atoi(c2 + 1);
+        }
       }
       ::fopAcIt_Judge(
           [](void* ac, void* data) -> void* {
@@ -2004,12 +2141,14 @@ bool ww_body_execute(daAlink_c* alink) {
             return nullptr;
           },
           &find);
-      for (int i = 0; i < find.n; i++)  // nearest first
-        for (int j = i + 1; j < find.n; j++)
+      for (int i = 0; i < find.n; i++) {  // nearest first
+        for (int j = i + 1; j < find.n; j++) {
           if (find.d[j] < find.d[i]) {
             std::swap(find.d[i], find.d[j]);
             std::swap(find.list[i], find.list[j]);
           }
+        }
+      }
       struct {
         fopAc_ac_c* best;
       } pick{skip < find.n ? find.list[skip] : nullptr};
@@ -2126,8 +2265,9 @@ bool ww_body_execute(daAlink_c* alink) {
     J3DModelData* td = g_body->mpEquipItemModel
                            ? g_body->mpEquipItemModel->getModelData()
                            : nullptr;
-    if (td && g_body->mpEquipItemBrk && std::getenv("ZM_DEV_TAKTNOBRK"))
+    if (td && g_body->mpEquipItemBrk && std::getenv("ZM_DEV_TAKTNOBRK")) {
       td->removeTevRegAnimator(g_body->mpEquipItemBrk);
+    }
     ::zm::dev("dev: baton in hand (model {} mats {} joints {} brk {})",
               (const void*)g_body->mpEquipItemModel,
               td ? int(td->getMaterialNum()) : -1,
@@ -2144,7 +2284,9 @@ bool ww_body_execute(daAlink_c* alink) {
       std::vector<int> v;
       for (const char* p = s_full; *p;) {
         v.push_back(int(std::strtol(p, const_cast<char**>(&p), 16)));
-        while (*p == ',') p++;
+        while (*p == ',') {
+          p++;
+        }
       }
       return v;
     }();
@@ -2172,9 +2314,13 @@ bool ww_body_execute(daAlink_c* alink) {
       std::string cur;
       for (const char* p = s_anims;; p++) {
         if (*p == ',' || *p == 0) {
-          if (!cur.empty()) v.push_back(cur);
+          if (!cur.empty()) {
+            v.push_back(cur);
+          }
           cur.clear();
-          if (*p == 0) break;
+          if (*p == 0) {
+            break;
+          }
         } else {
           cur += *p;
         }
@@ -2246,8 +2392,9 @@ bool ww_body_execute(daAlink_c* alink) {
           dBgS_ObjGndChk gc;
           gc.SetPos(&at);
           const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-          if (gy > top - 900.0f)
+          if (gy > top - 900.0f) {
             ::zm::dev("probe: ({:.0f}, {:.0f}) floor {:.0f}", at.x, at.z, gy);
+          }
         }
       }
     }
@@ -2256,9 +2403,10 @@ bool ww_body_execute(daAlink_c* alink) {
   const double execMs = std::chrono::duration<double, std::milli>(
                             std::chrono::steady_clock::now() - tExec)
                             .count();
-  if (execMs > 15.0)
+  if (execMs > 15.0) {
     ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", execMs,
               int(g_body->mCurProc));
+  }
   // his item actors (boomerang), after him as TP runs actors
   ww::zm_actors_execute();
   // let down from a ceiling: the hookshot's chain up to the hook
@@ -2521,13 +2669,17 @@ bool ww_body_execute(daAlink_c* alink) {
       // midair: TP mode 2)
       const bool air = g_body->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) &&
                        !alink->checkModeFlg(2);
-      if (air) alink->onModeFlg(2);
+      if (air) {
+        alink->onModeFlg(2);
+      }
       if ((exitId != 0x3F || alink->mExitID != 0x3F) &&
           alink->checkSceneChange(exitId)) {
         ::zm::dev("scene change: exit {:#x} (area {:#x}) from room {}", exitId,
                   int(alink->mExitID), int(fopAcM_GetRoomNo(alink)));
       }
-      if (air) alink->offModeFlg(2);
+      if (air) {
+        alink->offModeFlg(2);
+      }
     }
     alink->mExitID = 0x3F;
     alink->mpScnChg = nullptr;
@@ -2592,11 +2744,15 @@ bool ww_body_puppet(daAlink_c* alink) {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  if (s_tpLab) return false;
+  if (s_tpLab) {
+    return false;
+  }
   // (a new scene's arrival event comes before he runs there: the old scene's
   // body - its collision gone with that scene - is replaced first, as
   // ww_body_create does once he runs)
-  if (!ww_body_create(alink)) return false;
+  if (!ww_body_create(alink)) {
+    return false;
+  }
   static cXyz s_last = alink->current.pos;
   const f32 moved = std::sqrt(SQUARE(alink->current.pos.x - s_last.x) +
                               SQUARE(alink->current.pos.z - s_last.z));
@@ -2635,8 +2791,12 @@ bool ww_body_puppet(daAlink_c* alink) {
 }
 
 void ww_body_follow(daAlink_c* alink) {
-  if (!g_body) return;
-  if (ww::zm_dead_swim_entry(alink)) return;
+  if (!g_body) {
+    return;
+  }
+  if (ww::zm_dead_swim_entry(alink)) {
+    return;
+  }
   // what he held is let go (TP's grab doesn't know it)
   ww::zm_grab_release(g_body);
   copy_pose(g_body, alink);
@@ -2654,10 +2814,14 @@ bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot) {
 // capsule's own hit comes during the enemy's immunity after the wind's, so it
 // shows none): at the enemy's eye, facing away from the boomerang
 void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from) {
-  if (!enemy) return;
+  if (!enemy) {
+    return;
+  }
   cXyz pos = enemy->eyePos;
   cXyz vec = pos - from;
-  if (cM3d_IsZero(VECMag(&vec))) vec.set(0.0f, -1.0f, 0.0f);
+  if (cM3d_IsZero(VECMag(&vec))) {
+    vec.set(0.0f, -1.0f, 0.0f);
+  }
   VECNormalize(&vec, &vec);
   csXyz angle;
   cM3d_CalcVecZAngle(vec, &angle);
@@ -2679,11 +2843,13 @@ struct WwLockonPlayer {
 bool ww_lockon_player(WwLockonPlayer* out) {
   ww::daPy_lk_c* b = g_body;
   if (!b || !ww_link_active() || ::dComIfGp_event_runCheck() ||
-      ww_bow_camera_active())
+      ww_bow_camera_active()) {
     return false;
+  }
   if (ww::dComIfGp_checkPlayerStatus0(
-          0, ww::daPyStts0_BOOMERANG_AIM_e | ww::daPyStts0_HOOKSHOT_AIM_e))
+          0, ww::daPyStts0_BOOMERANG_AIM_e | ww::daPyStts0_HOOKSHOT_AIM_e)) {
     return false;
+  }
   // on the Grappling Hook's rope (swing, hang, climb: status0 UNK800000) WW's
   // camera keeps its rope modes (0xC / 0x12), which tww d_camera.cpp nextMode
   // picks before any lock-on: L doesn't turn it into the lock-on camera (with L
@@ -2695,9 +2861,12 @@ bool ww_lockon_player(WwLockonPlayer* out) {
   static const bool s_ropeLockcam =
       std::getenv("ZM_DEV_ROPELOCKCAM") != nullptr;
   if (!s_ropeLockcam &&
-      ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK800000_e))
+      ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK800000_e)) {
     return false;
-  if (b->checkPlayerNoDraw()) return false;  // first person
+  }
+  if (b->checkPlayerNoDraw()) {
+    return false;  // first person
+  }
   out->attnPos = b->attention_info.position;
   out->yaw = b->shape_angle.y;
   out->onGround = b->mAcch.ChkGroundHit();
@@ -2735,7 +2904,9 @@ J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
 // Link's toon lighting, as his body.
 void ww_draw_hd_item(J3DModel* model) {
   daAlink_c* link = (daAlink_c*)ww_tp_actor(g_body);
-  if (!link) return;
+  if (!link) {
+    return;
+  }
   // then drawn as his body's models are (entry only, as WW's entryDL)
   model->calc();
   g_hdLink.draw_model(link, model, false);
@@ -2743,7 +2914,9 @@ void ww_draw_hd_item(J3DModel* model) {
 // (his magic arrows' WW effect models: their brk / btk set)
 void ww_draw_hd_effect(J3DModel* model) {
   daAlink_c* link = (daAlink_c*)ww_tp_actor(g_body);
-  if (!link) return;
+  if (!link) {
+    return;
+  }
   model->calc();
   g_hdLink.draw_model(link, model, false, false);
 }
@@ -2762,7 +2935,9 @@ void ww_draw_ice_shard(J3DModel* model) {
     const cXyz c(m[0][3], m[1][3], m[2][3]);
     // (a margin: shards right before the eye fill the view)
     const f32 r = 13.0f * model->getBaseScale()->x + 260.0f;
-    if ((v->lookat.eye - c).abs2() < r * r) return;
+    if ((v->lookat.eye - c).abs2() < r * r) {
+      return;
+    }
   }
   ww_draw_hd_item(model);
 }
@@ -2789,8 +2964,9 @@ void ww_draw_arrow_aura(J3DModel* model, int type) {
         e.z /= sc.z;
         // (with a margin: his first-person eye behind the arrow)
         if (e.z > -170.0f && e.z < 20.0f &&
-            e.x * e.x + e.y * e.y < 75.0f * 75.0f)
+            e.x * e.x + e.y * e.y < 75.0f * 75.0f) {
           return;
+        }
       }
     }
   }
@@ -2800,10 +2976,11 @@ void ww_draw_arrow_aura(J3DModel* model, int type) {
                                               : 0;
   J3DModelData* md = model->getModelData();
   for (u16 i = 0; i < md->getShapeNum(); i++) {
-    if (hide & (1 << i))
+    if (hide & (1 << i)) {
       md->getShapeNodePointer(i)->hide();
-    else
+    } else {
       md->getShapeNodePointer(i)->show();
+    }
   }
   ww_draw_hd_effect(model);
 }
@@ -2859,20 +3036,25 @@ void ww_body_shock_watch(daAlink_c* link, bool wwRan) {
 
 void ww_lantern_draw(daAlink_c* link) {
   // TP's reed (ww_whistle.inc)
-  if (g_body && ww::zm_whistle_reed_shown())
+  if (g_body && ww::zm_whistle_reed_shown()) {
     link->modelDraw(link->mHeldItemModel, 0);
+  }
   // TP's Ball and Chain (ww_ironball.inc): its ball and chain as TP Link's draw
   // does
   if (g_body && ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
     link->modelDraw(link->mHeldItemModel, 0);
-    if (link->mpHookChain != nullptr)
+    if (link->mpHookChain != nullptr) {
       dComIfGd_getOpaListDark()->entryImm(link->mpHookChain, 0);
+    }
   }
   // TP's larva / worm in his bottle (TP's draw too)
-  if (g_body) ww::zm_bottle_insect_draw(g_body);
+  if (g_body) {
+    ww::zm_bottle_insect_draw(g_body);
+  }
   if (link->mpKanteraModel == nullptr ||
-      !link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1))
+      !link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) {
     return;
+  }
   const int noDraw = (g_body && g_body->checkPlayerNoDraw()) ? 1 : 0;
   link->modelDraw(link->mpKanteraModel, noDraw);
   link->preKandelaarDraw();
@@ -2882,7 +3064,9 @@ void ww_lantern_draw(daAlink_c* link) {
 void ww_body_draw_effects() {
   ww::zm_actors_draw();  // his hookshot (no TP process draws it)
   ww::daPy_lk_c* b = g_body;
-  if (!b) return;
+  if (!b) {
+    return;
+  }
   // the Double Clawshot's held claw: its chain from the holding hand's barrel
   cXyz hook;
   if (b->mpCLModel && ww::zm_hang_held_hook(b, &hook)) {
@@ -2894,7 +3078,9 @@ void ww_body_draw_effects() {
   // dev: render-state checks
   static const bool s_noSight = std::getenv("ZM_DEV_NOSIGHT") != nullptr;
   // his aiming dot (WW's draw())
-  if (b->mSightPacket.getDrawFlg() && !s_noSight) b->mSightPacket.setSight();
+  if (b->mSightPacket.getDrawFlg() && !s_noSight) {
+    b->mSightPacket.setSight();
+  }
   if (b->mSwBlur.field_0x014 > 0) {
     ::dComIfGd_entryZSortXluList(&b->mSwBlur, b->mSwBlur.field_0x304[0]);
   }
@@ -2927,7 +3113,9 @@ void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b) {
   const u32 m = fopAcM_GetParam(hs);
   alink->mItemMode = m < 4 ? kMode[m] : 0;
   // (TP: flying to a hang actor)
-  if (m == 3 && ww::zm_hook_actor_flying()) alink->mItemMode = 5;
+  if (m == 3 && ww::zm_hook_actor_flying()) {
+    alink->mItemMode = 5;
+  }
   alink->mHookshotTopPos = hs->current.pos;
 }
 
@@ -2939,7 +3127,9 @@ void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b) {
 void ww_switch_hang_check(ww::daPy_lk_c* b) {
   ::fopAcM_Search(ww::zm_switch_hang_hookable, nullptr);
   // just let go of one: not until he lands
-  if (ww::zm_switch_hang_let_go(b->mAcch.ChkGroundHit())) return;
+  if (ww::zm_switch_hang_let_go(b->mAcch.ChkGroundHit())) {
+    return;
+  }
   if (!b->checkModeFlg(ww::daPy_lk_c::ModeFlg_MIDAIR) ||
       b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_SWITCH_HANG_e ||
       b->mCurProc == ww::daPy_lk_c::daPyProc_HOOKSHOT_FLY_e ||
@@ -2948,8 +3138,9 @@ void ww_switch_hang_check(ww::daPy_lk_c* b) {
     return;
   }
   if (fopAc_ac_c* sw =
-          ww::zm_switch_hang_near(b->current.pos, b->old.pos, 70.0f))
+          ww::zm_switch_hang_near(b->current.pos, b->old.pos, 70.0f)) {
     b->procZmSwitchHang_init(sw);
+  }
 }
 
 // WW's draw places the hookshot's tip joint at the hookshot actor (tww
@@ -2977,7 +3168,9 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt) {
 }
 
 void ww_hookshot_tip(ww::daPy_lk_c* b) {
-  if (b->mEquipItem != ww::dItemNo_HOOKSHOT_e || !b->mpEquipItemModel) return;
+  if (b->mEquipItem != ww::dItemNo_HOOKSHOT_e || !b->mpEquipItemModel) {
+    return;
+  }
   cXyz hook;
   // the left one holds the hang
   if (ww::g_zmHookRight && ww::zm_hang_held_hook(b, &hook)) {
@@ -3021,14 +3214,18 @@ bool ww_double_hookshot(ww::daPy_lk_c* b) {
 }
 
 J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
-  if (!ww_double_hookshot(b)) return nullptr;
+  if (!ww_double_hookshot(b)) {
+    return nullptr;
+  }
   if (!g_hook2) {
     // its own copy of the model data: a mirror image (scaled -1 on one axis,
     // below) turns its triangles' winding round, so its materials cull the
     // front faces instead (user: mirrored)
     static J3DModelData* s_data = [] {
       u8* bmd = ::zm::ww_res_load("models/hookshot.bmd");
-      if (!bmd) return (J3DModelData*)nullptr;
+      if (!bmd) {
+        return (J3DModelData*)nullptr;
+      }
       JKRHeap* old = mDoExt_setCurrentHeap(::zm::ww_res_heap());
       J3DModelData* d = (J3DModelData*)dRes_info_c::loaderBasicBmd('BMDR', bmd);
       mDoExt_setCurrentHeap(old);
@@ -3036,33 +3233,42 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
         for (u16 i = 0; i < d->getMaterialNum(); i++) {
           J3DMaterial* m = d->getMaterialNodePointer(i);
           J3DColorBlock* cb = m->getColorBlock();
-          if (cb && cb->getCullMode() == GX_CULL_BACK)
+          if (cb && cb->getCullMode() == GX_CULL_BACK) {
             cb->setCullMode(GX_CULL_FRONT);
-          else if (cb && cb->getCullMode() == GX_CULL_FRONT)
+          } else if (cb && cb->getCullMode() == GX_CULL_FRONT) {
             cb->setCullMode(GX_CULL_BACK);
+          }
           // the cull mode is baked into the material's display list at load
           // (J3DMaterial:: makeDisplayList_private: J3DGDSetGenMode): rebuilt
-          if (m->getSharedDisplayListObj() != nullptr)
+          if (m->getSharedDisplayListObj() != nullptr) {
             m->makeSharedDisplayList();
+          }
         }
       }
       return d;
     }();
     J3DModelData* data = s_data;
-    if (!data) return nullptr;
+    if (!data) {
+      return nullptr;
+    }
     g_hook2Heap = mDoExt_createSolidHeapFromGameToCurrent(0x4000, 0x20);
-    if (!g_hook2Heap) return nullptr;
+    if (!g_hook2Heap) {
+      return nullptr;
+    }
     g_hook2 = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);
     mDoExt_restoreCurrentHeap();
     mDoExt_adjustSolidHeap(g_hook2Heap);
-    if (!g_hook2) return nullptr;
+    if (!g_hook2) {
+      return nullptr;
+    }
   }
   static s16 s_rot[3] = {s16(0x8000), 0, 0};
   static const bool s_read = [] {
     if (const char* v = std::getenv("ZM_DEV_HOOK2ROT")) {
       int x = 0, y = 0, z = 0;
-      if (std::sscanf(v, "%i,%i,%i", &x, &y, &z) == 3)
+      if (std::sscanf(v, "%i,%i,%i", &x, &y, &z) == 3) {
         s_rot[0] = s16(x), s_rot[1] = s16(y), s_rot[2] = s16(z);
+      }
     }
     return true;
   }();
@@ -3074,14 +3280,16 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
   // (ZM_DEV_HOOK2MIR=x|y|z; dev)
   static int s_mir = 2;
   static const bool s_readMir = [] {
-    if (const char* v = std::getenv("ZM_DEV_HOOK2MIR"))
+    if (const char* v = std::getenv("ZM_DEV_HOOK2MIR")) {
       s_mir = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : v[0] == 'z' ? 2 : -1;
+    }
     return true;
   }();
   (void)s_readMir;
-  if (s_mir >= 0)
+  if (s_mir >= 0) {
     mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f, s_mir == 1 ? -1.0f : 1.0f,
                            s_mir == 2 ? -1.0f : 1.0f);
+  }
   g_hook2->setBaseTRMtx(mDoMtx_stack_c::get());
   Mtx base;
   MTXCopy(mDoMtx_stack_c::get(), base);
@@ -3096,15 +3304,17 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
   Mtx held;
   // the right one holds the hang
   const bool holds = !ww::g_zmHookRight && ww::zm_hang_held_hook(b, &hook);
-  if (holds)
+  if (holds) {
     ww_held_tip_mtx(ww_hook_mouth(b, ww::CL_JNT_CL_RHANDA_e), hook, held);
+  }
   if ((ww::g_zmHookRight && hs) || holds) {
     mDoMtx_stack_c::copy(holds ? held : hs->getMtxTop());
     mDoMtx_stack_c::XYZrotM(s_rot[0], s_rot[1], s_rot[2]);
-    if (s_mir >= 0)
+    if (s_mir >= 0) {
       mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f,
                              s_mir == 1 ? -1.0f : 1.0f,
                              s_mir == 2 ? -1.0f : 1.0f);
+    }
     MTXCopy(mDoMtx_stack_c::get(), tip);
   } else {
     MTXCopy(base, tip);
@@ -3137,17 +3347,23 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
     s_n = 0;
   }
   if (!masked || s_mode == 0) {
-    for (int i = 0; i < s_n; i++) s_hidden[i]->show();
+    for (int i = 0; i < s_n; i++) {
+      s_hidden[i]->show();
+    }
     s_n = 0;
     return;
   }
   for (int jnt : {int(ww::CL_JNT_CL_EYE_e), int(ww::CL_JNT_CL_MAYU_e)}) {
-    if (jnt == ww::CL_JNT_CL_MAYU_e && s_mode < 2) continue;
+    if (jnt == ww::CL_JNT_CL_MAYU_e && s_mode < 2) {
+      continue;
+    }
     for (J3DMaterial* m = d->getJointNodePointer(u16(jnt))->getMesh();
          m != nullptr && s_n < 16; m = m->getNext()) {
       J3DShape* sh = m->getShape();
       // (hidden: by hd_link.cpp, or by us)
-      if (sh == nullptr || sh->checkFlag(J3DShpFlag_Visible)) continue;
+      if (sh == nullptr || sh->checkFlag(J3DShpFlag_Visible)) {
+        continue;
+      }
       sh->hide();
       s_hidden[s_n++] = sh;
     }
@@ -3156,7 +3372,9 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
 
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   ww::daPy_lk_c* b = g_body;
-  if (!b) return 0;
+  if (!b) {
+    return 0;
+  }
   int n = 0;
   // update: WW's updateDLSetLight (recalculate), else entryDLSetLight (draw the
   // matrices WW set, e.g. the hands model's, which setDrawHandModel copies from
@@ -3174,23 +3392,29 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   add(b->mpHandsModel);
   // his hair, no hat (casual clothes: TP's Ordon clothes, ww_clothes.inc)
   if (b->checkNoResetFlg1(ww::daPy_lk_c::daPyFlg1_CASUAL_CLOTHES) &&
-      !b->checkCaughtShapeHide())
+      !b->checkCaughtShapeHide()) {
     add(b->mpKatsuraModel);
+  }
   // the Hero's Charm worn (ww/tp_charm.cpp)
   const bool masked = heros_charm_mask_shown() && b->mpYamuModel != nullptr;
   zm_charm_face(b, masked);
   // (WW: his eyes and brows show through its open eye rings)
-  if (masked) add(b->mpYamuModel);
+  if (masked) {
+    add(b->mpYamuModel);
+  }
   add(ww::zm_crod_model(b));  // TP's Dominion Rod as WW's baton (ww_crod.inc)
   ww_hookshot_tip(b);
   // TP's sumo outfit: no sword or shield, as TP draws it (ww_sumo.inc)
   const bool sumo = ww::zm_sumo_outfit();
-  if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw() && !sumo)
+  if (b->checkMasterSwordEquip() && !b->checkDemoShieldNoDraw() && !sumo) {
     add(b->mpPodmsModel, true);
-  if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1) && !sumo)
+  }
+  if (b->checkSwordEquip() && !b->checkDemoSwordNoDraw(1) && !sumo) {
     add(b->mpEquippedSwordModel);
-  if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw() && !sumo)
+  }
+  if (b->checkShieldEquip() && !b->checkDemoShieldNoDraw() && !sumo) {
     add(b->mpEquippedShieldModel);
+  }
   // dev: ZM_DEV_HBOOTSCULL = 0 none, 1 front, 2 back (the boots' material cull,
   // to check their winding)
   static const int s_bootsCull = [] {
@@ -3204,12 +3428,15 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
       J3DModelData* d = b->mpHbootsModels[0]->getModelData();
       for (u16 i = 0; i < d->getMaterialNum(); i++) {
         J3DMaterial* m = d->getMaterialNodePointer(i);
-        if (m->getColorBlock())
+        if (m->getColorBlock()) {
           m->getColorBlock()->setCullMode(u8(s_bootsCull == 0 ? GX_CULL_NONE
                                              : s_bootsCull == 1
                                                  ? GX_CULL_FRONT
                                                  : GX_CULL_BACK));
-        if (m->getSharedDisplayListObj() != nullptr) m->makeSharedDisplayList();
+        }
+        if (m->getSharedDisplayListObj() != nullptr) {
+          m->makeSharedDisplayList();
+        }
       }
     }
   }
@@ -3218,9 +3445,10 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   // = right - 5), to check their rig
   static int s_bootsMap[3] = {-1, -1, -1};
   static const bool s_readMap = [] {
-    if (const char* v = std::getenv("ZM_DEV_HBOOTSMAP"))
+    if (const char* v = std::getenv("ZM_DEV_HBOOTSMAP")) {
       std::sscanf(v, "%i,%i,%i", &s_bootsMap[0], &s_bootsMap[1],
                   &s_bootsMap[2]);
+    }
     return true;
   }();
   (void)s_readMap;
@@ -3241,15 +3469,22 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
       (!b->checkBowItem(b->mEquipItem) || !b->checkPlayerGuard())) {
     add(b->mpEquipItemModel);
     // the Double Clawshot's second hookshot
-    if (J3DModel* h2 = ww_hook2_model(b)) add(h2);
+    if (J3DModel* h2 = ww_hook2_model(b)) {
+      add(h2);
+    }
     // a bottle's liquid / fairy and cap (WW draw)
     if (b->checkBottleItem(b->mEquipItem)) {
-      if (b->mpBottleContentsModel) add(b->mpBottleContentsModel, true);
-      if (b->mpBottleCapModel && b->m355E != 0) add(b->mpBottleCapModel, true);
+      if (b->mpBottleContentsModel) {
+        add(b->mpBottleContentsModel, true);
+      }
+      if (b->mpBottleCapModel && b->m355E != 0) {
+        add(b->mpBottleCapModel, true);
+      }
     }
     if (b->mpSwordModel1 &&
-        (b->checkChanceMode() || b->checkFinalMasterSwordEquip()))
+        (b->checkChanceMode() || b->checkFinalMasterSwordEquip())) {
       add(b->mpSwordModel1, true, true);
+    }
   }
   if (b->mCurProc == ww::daPy_lk_c::daPyProc_CUT_F_e ||
       b->mCurProc == ww::daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_CUT_e) {
@@ -3263,9 +3498,12 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     if (frame > 0.0f) {
       ww::daPy_aura_c* aura = &b->mMagicArmorAuraEntries[0];
       b->mYaura00rBrk.entry(aura->getModel()->getModelData(), frame);
-      if (b->mpYaura00Btk) b->mpYaura00Btk->setFrame(aura->getFrame());
-      for (int i = 0; i < ARRAY_SSIZE(b->mMagicArmorAuraEntries); i++, aura++)
+      if (b->mpYaura00Btk) {
+        b->mpYaura00Btk->setFrame(aura->getFrame());
+      }
+      for (int i = 0; i < ARRAY_SSIZE(b->mMagicArmorAuraEntries); i++, aura++) {
         add(aura->getModel(), true, true);
+      }
     }
   }
   if (b->mYmgcs00Brk.getBrkAnm() != nullptr && b->mpYmgcs00Model) {
@@ -3277,10 +3515,12 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   }
   // the Deku Leaf's gust (WW draw(): yuchw00 while it travels, ybafo00 where it
   // hits a wall; tww d_a_player_main.cpp, their frames set in his execute)
-  if (b->mpYuchw00Model && b->fanWindEffectDraw())
+  if (b->mpYuchw00Model && b->fanWindEffectDraw()) {
     add(b->mpYuchw00Model, true, true);
-  if (b->mpYbafo00Model && b->fanWindCrashEffectDraw())
+  }
+  if (b->mpYbafo00Model && b->fanWindCrashEffectDraw()) {
     add(b->mpYbafo00Model, true, true);
+  }
   return n;
 }
 
@@ -3296,12 +3536,17 @@ const char* ww_body_first_person_material() {
   ww::daPy_lk_c* b = g_body;
   if (!b || !b->checkPlayerNoDraw() ||
       !(b->checkBowItem(b->mEquipItem) ||
-        b->mEquipItem == ww::dItemNo_HOOKSHOT_e))
+        b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) {
     return nullptr;
+  }
   // (on Epona, the bow view just over: ww_horse.inc)
-  if (ww::zm_horse_fp_hold_after()) return nullptr;
+  if (ww::zm_horse_fp_hold_after()) {
+    return nullptr;
+  }
   // dev: which of cl's materials show
-  if (const char* dev = std::getenv("ZM_DEV_FPMATS")) return dev;
+  if (const char* dev = std::getenv("ZM_DEV_FPMATS")) {
+    return dev;
+  }
   // only his sleeves: his arms are placed for the camera (fp_arm_install), so
   // they reach the edges of the view; his tunic ('ear' in HD cl's shifted
   // names) showed as a flap there
@@ -3315,10 +3560,13 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
   // hookshot in his hand
   if (!b || max < 2 || !b->mpEquipItemModel ||
       !(b->checkBowItem(b->mEquipItem) ||
-        b->mEquipItem == ww::dItemNo_HOOKSHOT_e))
+        b->mEquipItem == ww::dItemNo_HOOKSHOT_e)) {
     return 0;
+  }
   // (on Epona, the bow view just over: ww_horse.inc)
-  if (ww::zm_horse_fp_hold_after()) return 0;
+  if (ww::zm_horse_fp_hold_after()) {
+    return 0;
+  }
   b->setDrawHandModel();
   ww_hookshot_tip(b);
   update[0] = update[1] = false;
@@ -3328,7 +3576,9 @@ int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
   // the Double Clawshot firing from the right: that hookshot in view instead
   // (its hand is placed for the camera: fp_cb)
   if (ww::g_zmHookRight) {
-    if (J3DModel* h2 = ww_hook2_model(b)) out[1] = h2;
+    if (J3DModel* h2 = ww_hook2_model(b)) {
+      out[1] = h2;
+    }
   }
   return 2;
 }
@@ -3340,11 +3590,15 @@ void ww_body_destroy() {
   ww::zm_actors_destroy();  // his item actors go with him
   if (g_body) {
     ww_particles_clear();  // his emitters hold callbacks inside the body
-    if (g_body->heap) mDoExt_destroySolidHeap(g_body->heap);
+    if (g_body->heap) {
+      mDoExt_destroySolidHeap(g_body->heap);
+    }
     g_body = nullptr;
   }
   if (g_bodyMem) {
-    if (g_hdLink.heap()) g_hdLink.heap()->free(g_bodyMem);
+    if (g_hdLink.heap()) {
+      g_hdLink.heap()->free(g_bodyMem);
+    }
     g_bodyMem = nullptr;
   }
   g_bodyFailed = false;
