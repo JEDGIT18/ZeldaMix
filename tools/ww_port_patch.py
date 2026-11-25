@@ -1416,6 +1416,19 @@ RULES = [
      r"    if \(!dComIfGp_event_runCheck\(\))\) \{",
      r"\1 && !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) { // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon",
      "fall damage: TP slide/sand exemption in procJumpCutLand_init", "d_a_player_sword.inc"),
+    # Water height when no water was hit (setWaterY): TP's dBgS_SplGrpChk::Init sets m_wtr.m_height to
+    # ground.y (pos.y - 50 when ground is -G_CM3D_F_INF), and TP's daAlink_c::setWaterY resets mWaterY
+    # to -G_CM3D_F_INF when !ChkWaterHit(). WW read m_wtr.GetHeight() unconditionally, leaving stale
+    # mWaterY > -1e9 over bottomless pits (e.g. F_SP121 room 13: -7052 > -1e9 -> bVar4 = TRUE -> fell forever).
+    (r"(    if \(!daSea_ChkArea\(current\.pos\.x, current\.pos\.z\)\) \{\r?\n)"
+     r"(        if \(mAcch\.ChkWaterHit\(\)\) \{\r?\n)"
+     r"(            onNoResetFlg0\(daPyFlg0_UNK80\);\r?\n)"
+     r"(        \} else \{\r?\n)"
+     r"(            offNoResetFlg0\(daPyFlg0_UNK80\);\r?\n)"
+     r"(        \}\r?\n)"
+     r"        mWaterY = mAcch\.m_wtr\.GetHeight\(\);(\r?\n)",
+     r"\1\2\3            mWaterY = mAcch.m_wtr.GetHeight();\7\4\5            mWaterY = -G_CM3D_F_INF; // [zeldamix] TP resets mWaterY when !ChkWaterHit\7\6",
+     "setWaterY: reset mWaterY to -G_CM3D_F_INF when !ChkWaterHit (TP parity)", "d_a_player_main.cpp"),
 ]
 
 

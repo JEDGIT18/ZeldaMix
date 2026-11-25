@@ -8881,10 +8881,11 @@ void daPy_lk_c::setWaterY() {
     if (!daSea_ChkArea(current.pos.x, current.pos.z)) {
         if (mAcch.ChkWaterHit()) {
             onNoResetFlg0(daPyFlg0_UNK80);
+            mWaterY = mAcch.m_wtr.GetHeight();
         } else {
             offNoResetFlg0(daPyFlg0_UNK80);
+            mWaterY = -G_CM3D_F_INF; // [zeldamix] TP resets mWaterY when !ChkWaterHit
         }
-        mWaterY = mAcch.m_wtr.GetHeight();
         dPa_control_c::offStatus(1);
     } else {
         onNoResetFlg0(daPyFlg0_UNK80);
