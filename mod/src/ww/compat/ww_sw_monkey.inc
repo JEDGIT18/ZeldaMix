@@ -7,6 +7,7 @@
 // tilted by the swing; A = demo 24, TP's auto jump off). The other Obj_sw types
 // are the ropes the monkeys cross (rooms 0 / 2; the bridge is Obj_brg) -
 // nothing of the player's.
+// Included in player_tu.cpp inside namespace ww.
 #include "d/actor/d_a_obj_sw.h"
 
 // ZM_DEV_MONKEYCHAIN=1 (Forest Temple D_MN05 room 12): the chain already built,
@@ -111,10 +112,12 @@ void ww_lab_monkey(::daAlink_c* alink) {
 // MONKEY=anm,frame,tilt (ZM_DEV_MONKEY_FILE tuning)
 int g_zmMonkeyAnm = daPy_lk_c::ANM_ROPECATCH;
 f32 g_zmMonkeyFrame = -1.0f;  // (-1: the last frame)
-f32 g_zmMonkeyTilt = 1.0f;
+f32 g_zmMonkeyTilt = 1.0f;    // (scales TP Link's tilt)
 // GRIP=x,y,z: world offset of his hands from the monkey's (tuning)
 cXyz g_zmMonkeyGrip(0.0f, 0.0f, 0.0f);
 
+// Reads the MONKEY= and GRIP= lines of the ZM_DEV_MONKEY_FILE tuning file into
+// the globals above, on every 30th call.
 void zm_monkey_tune() {
   static const char* s_file = std::getenv("ZM_DEV_MONKEY_FILE");
   static int s_tick = 0;

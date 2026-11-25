@@ -18,6 +18,7 @@
 
 namespace {
 int s_spinPhase = 0;  // 0 hopping on, 1 riding
+// Hop frames left before he may land on it; below -30 he lands anyway.
 int s_spinTimer = 0;
 bool s_spinMoving = false;  // launched
 bool s_spinTrig = false;    // his Spinner button pressed this frame
@@ -26,11 +27,14 @@ f32 s_spinPhaseBob = 0.0f;  // the ride bob's phase
 bool s_spinTagRot = false;
 }  // namespace
 
+// Returns the actor in TP Link's ride keep as TP's spinner, or null (no TP Link
+// or an empty keep).
 daSpinner_c* zm_spinner_actor() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr ? (daSpinner_c*)a->mRideAcKeep.getActor() : nullptr;
 }
 
+// Returns whether he is in his Spinner proc (hopping on or riding).
 bool zm_spinner_riding(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_SPINNER_e;
 }
@@ -83,6 +87,8 @@ int zm_spinner_button(daPy_lk_c* b, u8 btn) {
 }
 
 namespace {
+// Gets him off: TP's ride-off on TP Link (the spinner deleted with its end
+// sound, the ride status and keep cleared). `why` is for the trace only.
 void zm_spinner_leave(daPy_lk_c* b, const char* why) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // TP's ride-off (d_a_alink_horse.inc, checkSpinnerRide): the spinner goes
@@ -105,6 +111,8 @@ void zm_spinner_leave(daPy_lk_c* b, const char* why) {
 }
 }  // namespace
 
+// TP's procSpinnerReadyInit for him: TP's spinner made under him, kept in TP
+// Link's ride keep, and his hop up onto it. FALSE: no TP Link, or no spinner.
 BOOL daPy_lk_c::procZmSpinner_init() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
@@ -152,6 +160,9 @@ BOOL daPy_lk_c::procZmSpinner_init() {
   return TRUE;
 }
 
+// His Spinner proc: down onto it (TP procSpinnerReady), then riding it by TP's
+// procSpinnerWait. He falls off when it is gone, at a track end, or on its
+// button again or a sword swing.
 BOOL daPy_lk_c::procZmSpinner() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   daSpinner_c* sp = zm_spinner_actor();
@@ -261,9 +272,9 @@ BOOL daPy_lk_c::procZmSpinner() {
     }
     // TP's A prompt (procSpinnerWait setSpinnerStatus): Attack off a rail, Jump
     // on one (the spinner reads A itself: getButtonJump), Spin in a spinner
-    // switch (held on once it turns it) TP's ride / rail loop sound
-    // (procSpinnerWait: seStartOnlyReverbLevel on TP Link, every frame while
-    // launched)
+    // switch (held on once it turns it)
+    // TP's ride / rail loop sound (procSpinnerWait: seStartOnlyReverbLevel on
+    // TP Link, every frame while launched)
     a->seStartOnlyReverbLevel(sp->checkPathMoveNow() == nullptr
                                   ? ::Z2SE_AL_SPINNER_RIDE
                                   : ::Z2SE_AL_SPINNER_RAIL);

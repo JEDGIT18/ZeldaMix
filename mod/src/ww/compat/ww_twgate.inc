@@ -20,6 +20,9 @@
 // WW's get-up from the same fall (DAMFBUP from his back, DAMFFUP from his
 // front, DAMFLUP / DAMFRUP from a side), spread over TP's.
 
+// The puppet (ww_puppet.inc procZmPuppet) on TP's PROC_TW_GATE and on the
+// PROC_LARGE_DAMAGE_UP right after it: WW's pose for TP's, `cur_anm` updated.
+// False: neither.
 bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
   static bool s_gate = false;  // (TP's get-up right after the gate's pull)
   if (proc == ::daAlink_c::PROC_LARGE_DAMAGE_UP && s_gate) {

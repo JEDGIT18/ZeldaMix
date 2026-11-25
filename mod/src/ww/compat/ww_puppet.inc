@@ -4,39 +4,44 @@
 // following TP Link's position and facing and playing his own wait / walk / run
 // by how fast TP Link moves; at TP's knob doors his own door opening (WW
 // dooropenalink / blink).
+// Included in player_tu.cpp inside namespace ww, after the files whose
+// zm_puppet_* parts procZmPuppet calls.
 
 cXyz g_zmPuppetLook;  // what he looks at in TP's event (zm_puppet_look)
+// He looks at g_zmPuppetLook (set by ww_headturn.inc for talks).
 bool g_zmPuppetLookOn = false;
 // ITEMGET=up[,in]: the item he gets: over his hand, toward his head (tuning)
 f32 g_zmItemGetUp = 20.0f;
 f32 g_zmItemGetIn = 0.0f;
 // CHESTDIST=large,big: where he stands in front of a chest's centre (tuning)
 f32 g_zmChestDist[2] = {70.0f, 90.0f};
+// EYEUP=offset: his pupils' texture offset up during the item get (tuning)
 f32 g_zmItemEyeUp = 0.12f;
+// TALKEYE=offset: pupils up for one looked at ~34 deg up while talking (tuning)
 f32 g_zmTalkEyeUp = 0.12f;
 // TALKPITCH=deg: pitch to a partner's eyes that gives the full TALKEYE (tuning)
-// // TALKEYE=offset: pupils up for one looked at ~34 deg up while talking
-// (tuning)  // EYEUP=offset: his pupils' texture offset up during the item get
-// (tuning)
 f32 g_zmTalkPitch = 40.0f;
 
 namespace {
+// His facing as the last puppet frame left it (nothing reads it now).
 s16 s_puppetYaw = 0;
 int s_puppetAnm = -1;  // his wait / walk / dash / door now
 
 // What TP Link does this frame (set before his WW frame)
 struct ZmPuppetTp {
-  int proc = -1;
+  int proc = -1;  // (TP Link's mProcID; -1 before the first puppet frame)
   // TP's demo parameter (door: bit 1 the other hand, 2 from the far side, 4
   // locked)
   int param0 = 0;
   f32 frame = 0.0f;  // TP's animation frame and length
   f32 length = 1.0f;
-  bool lock_rattle = false;
+  bool lock_rattle = false;  // (a locked door: after the push, the rattle)
   // the chest he opens (daTbox_c: 0 small, 1 large, 2 big ornate)
   int chest_shape = 0;
+  // (set while TP opens one; null: TP's partner is no chest)
   fopAc_ac_c* chest = nullptr;
 };
+// Set by zm_puppet_frame before his frame; read by the zm_puppet_* parts.
 ZmPuppetTp s_tp;
 
 // TP's knob door (procDoorOpen: ANM_DOOR_OPEN_LEFT / RIGHT by param bit 1) ->
@@ -233,6 +238,8 @@ void zm_puppet_rates(daPy_lk_c* b) {
 }
 }  // namespace
 
+// Starts his puppet proc: drawn in TP Link's place while TP's code runs Link.
+// FALSE: already in it.
 BOOL daPy_lk_c::procZmPuppet_init() {
   if (mCurProc == daPyProc_ZM_PUPPET_e) {
     return FALSE;
@@ -247,6 +254,8 @@ BOOL daPy_lk_c::procZmPuppet_init() {
   return TRUE;
 }
 
+// His puppet proc, each event frame: the first part below that takes TP Link's
+// proc poses him; with none, his wait / walk / dash by TP Link's ground speed.
 BOOL daPy_lk_c::procZmPuppet() {
   // TP's death: WW death anims (ww_dead.inc)
   if (!zm_puppet_dead(this, s_tp.proc, s_puppetAnm) &&
@@ -483,6 +492,7 @@ bool zm_puppet_look(daPy_lk_c* b, cXyz* out) {
   return true;
 }
 
+// Returns whether `b` (may be null) is in his puppet proc.
 bool zm_puppet_on(daPy_lk_c* b) {
   return b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e;
 }

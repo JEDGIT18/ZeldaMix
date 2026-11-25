@@ -8,6 +8,7 @@
 // and falls). User 2026-10-18: no ledge catch from a slide - he slides off and
 // falls like TP Link does here (WW's own slide / fall / landing animations).
 // Walking or stepping off an edge still catches as before.
+// Included in player_tu.cpp inside namespace ww.
 
 BOOL zm_tp_hang_catch(daPy_lk_c* b, f32 drop) {
   switch (b->mCurProc) {

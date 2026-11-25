@@ -28,19 +28,24 @@
 // in hand is put away (both games' instant put-away: TP deleteEquipItem, WW
 // body release).
 //
-// Lab: ZM_DEV_LINKSWITCH=sec[,sec...]  asks for a swap at those game seconds
-// after Link first runs (dev
-//      trigger; the menu button does the same request); pad script line "t=N
-//                                       switch" does the same
-//      ZM_DEV_LINKMODE=tp|ww            sets the save field once at the first
-//                                       frame (lab saves start as WW)
-//      ZM_DEV_LINKGREY=1                never allowed (the greyed button's
-//                                       look)
-//      tuning line LSMOVE=x,y,z,yawDeg    TP Link put there when the line
-//                                         changes (TP mode tests)
+// Lab:
+//   ZM_DEV_LINKSWITCH=sec[,sec...]  asks for a swap at those game seconds
+//     after Link first runs (dev trigger; the menu button does the same
+//     request); pad script line "t=N switch" does the same
+//   ZM_DEV_LINKMODE=tp|ww  sets the save field once at the first frame (lab
+//     saves start as WW)
+//   ZM_DEV_LINKGREY=1  never allowed (the greyed button's look)
+//   tuning line LSMOVE=x,y,z,yawDeg  TP Link put there when the line changes
+//     (TP mode tests)
+//
+// Included in player_tu.cpp at global scope, after ww_shadow.inc; it opens
+// namespace zm itself.
 namespace zm {
 
+// hooks.cpp: WW Link's code ran Link this frame.
 bool ww_link_active();
+// hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event), this
+// frame or the last.
 bool ww_link_shown();
 
 namespace {
@@ -55,8 +60,9 @@ bool g_lsOk = false;
 int g_pvAfterTrace = 0;
 const char* g_lsWhyNot = "";  // (dev: why not)
 int g_lsReleaseIn = 0;  // TP Link mode: frames until the WW body is released
-int g_lsSwaps = 0;
+int g_lsSwaps = 0;      // (dev: swaps so far, for the trace)
 
+// Returns the save file's Switch Link byte (unk29; bit 0 = TP Link).
 u8& ls_save_byte() {
   return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29;
 }
@@ -91,6 +97,9 @@ bool ls_tp_busy(daAlink_c* a, const char** why, bool procs) {
   return false;
 }
 
+// Returns whether WW Link stands on walkable ground with nothing that stops a
+// swap (climbing, swimming, in the air, on a magnet, carrying); false sets
+// `*why`.
 bool ls_ww_on_ground(ww::daPy_lk_c* b, const char** why) {
   using L = ww::daPy_lk_c;
   if (b->checkModeFlg(L::ModeFlg_HANG | L::ModeFlg_CLIMB | L::ModeFlg_LADDER |
@@ -117,6 +126,8 @@ bool ls_ww_on_ground(ww::daPy_lk_c* b, const char** why) {
   return true;
 }
 
+// The same for TP Link in TP Link mode, plus: not the wolf, not busy
+// (ls_tp_busy); false sets `*why`.
 bool ls_tp_on_ground(daAlink_c* a, const char** why) {
   if (a->checkWolf()) {
     return *why = "wolf", false;
@@ -169,6 +180,8 @@ void ls_tp_quiet(daAlink_c* a) {
   a->procWaitInit();
 }
 
+// Swaps to TP Link: TP Link quiet where WW Link stood, his drawn sword and
+// Iron Boots handed over, the save bit set; the WW body goes two frames later.
 void ls_to_tp(daAlink_c* a) {
   ww::daPy_lk_c* b = g_body;
   const bool sword = b && b->mEquipItem == ww::daPy_lk_c::daPyItem_SWORD_e;
@@ -219,6 +232,9 @@ void ls_tp_items_gone(daAlink_c* a) {
   dComIfGp_clearPlayerStatus0(0, 0x400000);
 }
 
+// Swaps to WW Link: a body not yet released goes first, TP Link's items in
+// flight go, TP Link quiet, the save bit cleared, and a fresh WW body at TP
+// Link's place with TP Link's drawn sword and Iron Boots.
 void ls_to_ww(daAlink_c* a) {
   // (not yet released: it hasn't run since the last swap)
   if (g_body) {
@@ -256,8 +272,12 @@ void ls_to_ww(daAlink_c* a) {
 // TP Link plays this save file (Switch Link)
 bool link_tp_mode() { return (ls_save_byte() & 1) != 0; }
 
+// Returns whether a swap may happen, as of the end of Link's last execute (the
+// Collection screen greys its button otherwise).
 bool link_switch_allowed() { return g_lsOk; }
+// Returns whether Switch Link is picked (the swap waits for the menu to close).
 bool link_switch_pending() { return g_lsPending; }
+// Picks or unpicks Switch Link, for the Link of the last frame.
 void link_switch_set_pending(bool on) {
   if (on != g_lsPending) {
     ::zm::dev("link switch: {} ({})",
@@ -276,10 +296,11 @@ void link_switch_dev_request() {
   }
 }
 
+// Defined below: the Collection screen's preview ends.
+void link_preview_end();
 // Top of Link's execute (hooks.cpp), before the handoff reason: the picked
 // swap, once the menu is closed (TP's menus pause actors: Link's execute runs
 // again only after it closes)
-void link_preview_end();
 void link_switch_frame(daAlink_c* a) {
   // (the Collection screen's preview: the body as it stood, before he runs
   // again)
@@ -447,21 +468,28 @@ namespace {
 // feet where TP's are, W1 = sword drawn and shield on his arm as TP's preview
 // shows them
 constexpr f32 kPvScale = 1.0f;
+// The preview's state: the body as it was before, to put back when it ends,
+// and the PREVIEW= tuning values.
 struct Preview {
   bool active = false;
   std::vector<u8> body;  // the body before (whole)
   // its old-frame blend: the object, then its transforms and quaternions
   std::vector<u8> old_data;
-  bool sword_added = false;
+  bool sword_added = false;  // (the preview drew his sword: removed at its end)
+  // WW's idle, under and upper halves (loaded once, kept)
   J3DAnmTransform* under = nullptr;
   J3DAnmTransform* upper = nullptr;
-  f32 frame = 0.0f;
-  cXyz pos;  // (where he stood)
+  f32 frame = 0.0f;  // (the idle's frame)
+  cXyz pos;          // (where he stood)
+  // PREVIEW=scale,dy,sword (pv_read_tune)
   f32 scale = 1.0f, dy = 0.0f;
   int sword = 0;
 };
+// The one preview; active while TP's Collection screen shows WW Link.
 Preview g_pv;
 
+// Returns WW's animation anims/<name>.bck, loaded on the WW resource heap, or
+// null.
 J3DAnmTransform* pv_anim(const char* name) {
   if (u8* data = ::zm::ww_res_load(std::string("anims/") + name + ".bck")) {
     JKRHeap* old = ::zm::ww_res_heap()->becomeCurrentHeap();
@@ -472,6 +500,8 @@ J3DAnmTransform* pv_anim(const char* name) {
   return nullptr;
 }
 
+// Reads the PREVIEW= tuning line into g_pv (without one: kPvScale, 0, sword
+// drawn).
 void pv_read_tune() {
   g_pv.scale = kPvScale, g_pv.dy = 0.0f, g_pv.sword = 1;
   const char* path = std::getenv("ZM_DEV_LANTERN_FILE");
@@ -488,8 +518,11 @@ void pv_read_tune() {
   std::fclose(f);
 }
 
+// WW Link's joint count: the length of the old-frame blend's joint arrays.
 constexpr size_t kPvJnts = ww::CL_NUM_JNTS_e;
 
+// Copies the old-frame blend data `od` into g_pv.old_data: the object, then
+// its joint transforms and quaternions.
 template <class OD>
 void pv_save_old(OD* od) {
   g_pv.old_data.resize(
@@ -502,6 +535,8 @@ void pv_save_old(OD* od) {
               od->getOldFrameQuaternion(0), kPvJnts * sizeof(Quaternion));
 }
 
+// Puts back what pv_save_old copied: the joint arrays (through the pointers
+// `od` holds now), then the object.
 template <class OD>
 void pv_load_old(OD* od) {
   const u8* r = g_pv.old_data.data();

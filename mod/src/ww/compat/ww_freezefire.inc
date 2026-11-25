@@ -49,14 +49,19 @@ constexpr s16 kFreezeTime = 10;      // daAlinkHIO_damage_c0::m.mFreezeTime
 constexpr s16 kFreezeTimer = 90;     // procDamageInit: mIceFreezeTimer
 constexpr f32 kFreezeHoldFrame = 7;  // procDamageInit: frame_ctrl->setEnd(7)
 s16 s_iceWait = 0;                   // TP mIceDamageWaitTimer
+// His stick's direction last frozen frame (a turn over 0x1000 counts).
 s16 s_prevStick = 0;
 bool s_frozenLook = false;  // drawn frozen (TP FLG1_FREEZE_DAMAGE)
-int s_frozenProc = -1;      // ... while this proc runs
+// -1 none; -2 the proc that follows an ice blow (taken in zm_freeze_frame); -3
+// TP's freezing water event (until a puppet frame outside it).
+int s_frozenProc = -1;  // ... while this proc runs
+// The tint last written to TP Link's TevColor (zm_freeze_apply_tint).
 GXColorS10 s_tint = {0, 0, 0, 0};
 // WW's ice look as TP's TevColor (signed, added after his lighting: less red,
 // more blue - icy)
 s16 g_zmFreezeTint[3] = {-10, 60, 150};  // dev ZM_DEV_FREEZETINT=r,g,b
 
+// Reads ZM_DEV_FREEZETINT=r,g,b into g_zmFreezeTint, on the first call only.
 void zm_freeze_tint_tune() {
   static bool s_done = false;
   if (s_done) {
@@ -113,6 +118,8 @@ int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
   return 0;
 }
 
+// Turns his frozen look (the ice tint) on or off; on, it ends when the proc he
+// is in now ends (zm_freeze_frame). TP Link's FLG1_FREEZE_DAMAGE follows it.
 void zm_frozen_look(daPy_lk_c* b, bool on) {
   s_frozenLook = on;
   s_frozenProc = on ? b->mCurProc : -1;
@@ -154,6 +161,7 @@ void zm_freeze_smoke(daPy_lk_c* b) {
   }
 }
 
+// Sets or clears WW's FREEZE_STATE: his animation and hat stop while it is on.
 void zm_freeze_state(daPy_lk_c* b, bool on) {
   if (on) {
     // (FADED_IN first: WW's freeze state fades the screen in from white once -
@@ -235,6 +243,9 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
   return TRUE;
 }
 
+// His frozen proc: TP's freezeTimerDamage (the timer, a quarter heart every 45
+// frames, presses and stick turns shorten it), the pose held at frame 7, then
+// the break out and the rest of the pose.
 BOOL daPy_lk_c::procZmFreeze() {
   J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
   mNormalSpeed = 0.0f;
