@@ -7,6 +7,7 @@
 // input, procs, movement, collision against TP's world, animation), and the
 // result is copied onto daAlink_c each frame. TP-only situations hand Link back
 // to daAlink_c's own code.
+// It opens namespaces ww and zm itself.
 
 namespace ww {
 
@@ -21,6 +22,8 @@ struct FpArmJoint {
   int joint;
   f32 rx, ry, rz, len;
 };
+// Returns the table: ZM_DEV_FPARM's joints, read on the first call (empty
+// without it).
 inline const std::vector<FpArmJoint>& fp_arm_table() {
   static std::vector<FpArmJoint> s_table = [] {
     std::vector<FpArmJoint> t;
@@ -58,12 +61,15 @@ constexpr int kArmL[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_LARMA_JNT_e,
                           CL_JNT_LARMB_JNT_e, CL_JNT_CL_LHANDA_e};
 constexpr int kArmR[4] = {CL_JNT_RSHOULDER_JNT_e, CL_JNT_RARMA_JNT_e,
                           CL_JNT_RARMB_JNT_e, CL_JNT_CL_RHANDA_e};
+// Each arm joint's own WW pose as the callback last saw it (rotation,
+// transform; g_armHave: seen yet), kept for its mirror partner.
 Quaternion g_armQ[CL_NUM_JNTS_e];
 J3DTransformInfo g_armT[CL_NUM_JNTS_e];
 bool g_armHave[CL_NUM_JNTS_e] = {};
 
 // the reflected axis of the arms' parent frames (dev: ZM_DEV_ARMMIR=x|y|z)
 int g_armMirAxis = 2;
+// Returns rotation `q` mirrored by the reflection of axis g_armMirAxis.
 Quaternion quat_mirror(const Quaternion& q) {
   switch (g_armMirAxis) {
     case 0: return Quaternion{q.x, -q.y, -q.z, q.w};
@@ -74,6 +80,7 @@ Quaternion quat_mirror(const Quaternion& q) {
 Quaternion quat_conj(const Quaternion& q) {
   return Quaternion{-q.x, -q.y, -q.z, q.w};
 }
+// Returns joint `jnt`'s rest rotation in cl's model data.
 Quaternion rest_quat(daPy_lk_c* b, int jnt) {
   const J3DTransformInfo& t =
       b->mpCLModelData->getJointNodePointer(jnt)->getTransformInfo();
@@ -107,6 +114,9 @@ void arm_mirror_from(daPy_lk_c* b, int jnt, int partner, J3DTransformInfo* info,
 }
 }  // namespace
 
+// At the end of WW's joint callback, per joint of cl (its local pose `info`,
+// `quat`, changed in place): his legs in TP's sand, the Double Clawshot's and
+// the Ball and Chain's mirrored arms and torso, and the first-person bow table.
 void zm_fp_arm_pose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
                     Quaternion* quat) {
   // drowning in TP's sand: his legs stay under it (ww_sand.inc)
@@ -247,15 +257,21 @@ inline bool ww_body_start(daPy_lk_c* b) {
 
 namespace zm {
 
+// bridge.cpp: TP's player and the WW body the bridge works with (null, null:
+// none).
 void ww_bridge_set(daAlink_c* alink, const void* ww_body);
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
-JKRHeap* ww_res_heap();
+JKRHeap* ww_res_heap();                   // ww/resources.cpp: his resource heap
+// bridge.cpp: whether WW code asked to hand Link to TP this frame (its reason
+// in `*why`, if `why` is not null); the request is cleared.
 bool ww_take_handoff_request(const char** why);
 
 namespace {
 
+// The WW body (null: none yet, or released).
 ww::daPy_lk_c* g_body = nullptr;
-void* g_bodyMem = nullptr;
+void* g_bodyMem = nullptr;  // (its memory, in HD Link's heap)
+// Making the body failed; set back by ww_body_destroy.
 bool g_bodyFailed = false;
 // the daAlink_c the body belongs to
 fpc_ProcID g_owner = fpcM_ERROR_PROCESS_ID_e;
@@ -313,6 +329,7 @@ cXyz ww_aim_camera_eye(ww::daPy_lk_c* b) {
               b->eyePos.z - side * s + forward * c);
 }
 
+// Copies `src`'s position (current and old), facing and speeds onto `dst`.
 void copy_pose(fopAc_ac_c* dst, const fopAc_ac_c* src) {
   dst->current = src->current;
   dst->old = src->old;
@@ -328,8 +345,9 @@ void copy_pose(fopAc_ac_c* dst, const fopAc_ac_c* src) {
 // for its setFootEffect, whose particles don't exist in TP; WW Link gets TP's
 // dust at those moments instead.
 dPaPoT_c g_footFx;
-bool g_footFxReady = false;
+bool g_footFxReady = false;  // (g_footFx set up for this body's collision)
 
+// Gives TP's dust to each of his feet that landed this frame.
 void foot_dust(daAlink_c* alink) {
   ww::daPy_lk_c* b = g_body;
   if (!g_footFxReady) {
@@ -401,6 +419,9 @@ void guard_anim_rates() {
 bool g_bowCameraActive = false;
 cXyz g_fpEye, g_fpDir(0.0f, 0.0f, 1.0f);  // its eye and view direction
 
+// Returns true while his bow (or hookshot) aim view is on, with its eye,
+// centre and field of view in `*eye`, `*center`, `*fovy` (eased in from TP's
+// `tp_*`); false writes none of them.
 bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
                    cXyz* eye, cXyz* center, f32* fovy) {
   static int s_frame = 0;
@@ -592,9 +613,11 @@ namespace {
 struct FpArm {
   int upper, fore, hand;  // cl joints: upper arm, forearm, hand
   cXyz elbow;             // elbow target (forward, left, down) from the eye
+  // the upper arm's and forearm's matrices before and after the change
   Mtx orig_upper, mod_upper, orig_fore, mod_fore;
-  J3DJointCallBack prev[3];
+  J3DJointCallBack prev[3];  // (the joints' callbacks before ours, still run)
 };
+// [0] the string arm (left), [1] the bow arm (right).
 FpArm g_fpArms[2] = {
     {ww::CL_JNT_LARMA_JNT_e,
      ww::CL_JNT_LARMB_JNT_e,
@@ -615,8 +638,10 @@ FpArm g_fpArms[2] = {
      {},
      {}},
 };
+// 0 .. 1: how far the arms are placed (blends in by 0.2 a calc).
 f32 g_fpBlend = 0.0f;
-bool g_fpOn = false;
+bool g_fpOn = false;  // (g_fpBlend > 0)
+// first person, bow not drawn: his string arm is not shown (HD)
 bool g_fpHideString = false;
 bool g_fpHook = false;  // hookshot aim: his hookshot arm placed instead
 // its elbow from his hand: back along the aim, left, down (HD: the arm runs in
@@ -625,13 +650,14 @@ cXyz g_fpHookElbow(22.0f, 14.0f, 10.0f);
 cXyz g_fpHookHand;  // his hookshot hand last frame (WW's place)
 // how far from WW's elbow toward the in-line one: none - WW's own pose under
 // the HD-framed camera (aim_cam) already comes in from the bottom left like
-// HD's (user: bent/straightened arms looked wrong). Dev: ZM_DEV_FPHOOKBEND  //
-// first person, bow not drawn: his string arm is not shown (HD)
+// HD's (user: bent/straightened arms looked wrong). Dev: ZM_DEV_FPHOOKBEND
 f32 g_fpHookBend = 0.0f;
 // degrees the bow hand turns about the view axis: HD's bow leans further left
 // (overlay sweep)
 f32 g_fpBowRoll = -12.0f;
 
+// Reads the ZM_DEV_FPELBOW / FPELBOWR / FPBOWROLL / FPELBOWH / FPHOOKBEND dev
+// overrides, on the first call only.
 void fp_load_dev() {
   static bool s_done = false;
   if (s_done) {
@@ -671,6 +697,7 @@ cXyz fp_cam_point(const cXyz& off) {
 }
 
 cXyz mtx_pos(const Mtx m) { return cXyz(m[0][3], m[1][3], m[2][3]); }
+// Returns `v` turned by `m`'s rotation (no translation).
 cXyz mtx_dir(const Mtx m, const Vec& v) {
   return cXyz(m[0][0] * v.x + m[0][1] * v.y + m[0][2] * v.z,
               m[1][0] * v.x + m[1][1] * v.y + m[1][2] * v.z,
@@ -720,6 +747,8 @@ void fp_bone_to(const Mtx orig, const Vec& t, const cXyz& to, Mtx out) {
   out[2][3] = pos.z;
 }
 
+// Makes `m` the world matrix of joint `jnt`, the one being calculated: for its
+// children (J3DSys::mCurrentMtx) and in the model.
 void fp_set(int jnt, const Mtx m) {
   MTXCopy(m, J3DSys::mCurrentMtx);
   j3dSys.getModel()->setAnmMtx(jnt, const_cast<MtxP>(m));
@@ -734,6 +763,8 @@ void fp_unmodified(const Mtx orig_parent, const Mtx mod_parent, Mtx out) {
   MTXConcat(orig_parent, local, out);
 }
 
+// Returns joint `jnt`'s rest offset from its parent in the model being
+// calculated.
 const Vec& fp_offset(int jnt) {
   return j3dSys.getModel()
       ->getModelData()
@@ -805,6 +836,9 @@ void fp_hand(FpArm& a, bool bow_hand) {  // the hand as WW posed it
   fp_set(a.hand, orig);
 }
 
+// The joint callback of g_fpArms[arm]'s joint `part` (0 upper arm, 1 forearm,
+// 2 hand): runs the callback it replaced, then, at timing 0, places the joint.
+// The first one each calc also decides the mode and the blend.
 template <int arm, int part>
 int fp_cb(J3DJoint* node, int timing) {
   FpArm& a = g_fpArms[arm];
@@ -872,6 +906,8 @@ int fp_cb(J3DJoint* node, int timing) {
 }
 }  // namespace
 
+// Puts fp_cb on cl's arm joints of a new body `b` (a joint's own callback is
+// kept and run first) and starts the blend from 0.
 void fp_arm_install(ww::daPy_lk_c* b) {
   fp_load_dev();
   // (the horse arm callbacks of the last body: ww_horse_story.inc)
@@ -895,9 +931,12 @@ void fp_arm_install(ww::daPy_lk_c* b) {
 
 void ww_hookshot_to_tp(daAlink_c* alink, ww::daPy_lk_c* b);  // below
 void ww_switch_hang_check(ww::daPy_lk_c* b);                 // below
+// Returns the WW body, or null.
 ww::daPy_lk_c* ww_body() { return g_body; }
 
-void ww_body_destroy();
+void ww_body_destroy();  // below
+// particle_tu.cpp: WW's particles (load once, each frame, draw, before the body
+// goes)
 bool ww_particles_init();
 void ww_particles_calc();
 void ww_particles_queue(cXyz sort_pos);
@@ -928,14 +967,15 @@ void ww_sword_at_type(ww::daPy_lk_c* b) {
   }
 }
 
+void ww_enemy_hit_by_ww(fopAc_ac_c* enemy);  // bridge.cpp: post-hit window cap
+// bridge.cpp: the post-hit window caps, each WW Link frame
+void ww_enemy_hit_windows_frame();
+void ww_battle_music_hit(int hit_id);  // ww/battle_music.cpp
+
 // Wind Waker's hit marks for his attacks (tww dCcS::ProcAtTgHitmark). His
 // colliders carry WW hit-mark values (WW particle IDs: 0xD normal, 0xF big);
 // TP's collision system reads them as TP hit-mark types, so TP's own mark is
 // switched off for them and WW's particles play here, once per new hit.
-void ww_enemy_hit_by_ww(fopAc_ac_c* enemy);  // bridge.cpp: post-hit window cap
-void ww_enemy_hit_windows_frame();
-void ww_battle_music_hit(int hit_id);  // ww/battle_music.cpp
-
 void ww_hit_marks(ww::daPy_lk_c* b) {
   dCcD_GObjInf* objs[] = {&b->mAtCps[0], &b->mAtCps[1], &b->mAtCps[2],
                           &b->mAtCyl};
@@ -1029,10 +1069,12 @@ fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link);   // bridge.cpp
 int ww_dev_enemy_state(fpc_ProcID id, bool* tg_on);         // bridge.cpp
 void ww_dev_enemy_passive(fpc_ProcID id);                   // bridge.cpp
 void dev_stall_begin();                                     // devstall.cpp
-void dev_stall_end();
+void dev_stall_end();                                       // devstall.cpp
 
-void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner);
+void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner);  // below
 
+// The lab's setup and traces ("Lab only" above); hooks.cpp calls it on the
+// frames Link is controllable, before his execute.
 void ww_lab_setup(daAlink_c* alink) {
   // lab: TP's trade item on X, TP's shop drink (ww_cs_handoff.inc)
   ww::zm_handoff_lab(alink);
@@ -1938,6 +1980,8 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
 void ww_sound_preload();  // ww/sound.cpp
 void ww_anim_preload();   // ww/resources.cpp
 
+// Makes the WW body for `alink` if there is none yet (a new daAlink_c gets a
+// new body) and returns true when g_body is set; false: no body this frame.
 bool ww_body_create(daAlink_c* alink) {
   // his sounds load in the background (first use stalled a frame)
   ww_sound_preload();
@@ -2735,10 +2779,9 @@ bool ww_body_execute(daAlink_c* alink) {
   return true;
 }
 
-// TP's code ran Link this frame: the body follows so WW Link resumes from
-// there. TP's event ran Link this frame (hooks.cpp): WW Link is drawn in TP
-// Link's place, following him with his own animations (ww_puppet.inc). False:
-// no body yet.
+// TP's event ran Link this frame (hooks.cpp): WW Link is drawn in TP Link's
+// place, following him with his own animations (ww_puppet.inc). False: no body
+// yet.
 bool ww_body_puppet(daAlink_c* alink) {
   // (lab ZM_DEV_TPLINK=1, TP's own Link for references: TP Link drawn in events
   // too)
@@ -2792,6 +2835,8 @@ bool ww_body_puppet(daAlink_c* alink) {
   return true;
 }
 
+// TP's code ran Link this frame: the body follows so WW Link resumes from
+// there.
 void ww_body_follow(daAlink_c* alink) {
   if (!g_body) {
     return;
@@ -2896,14 +2941,11 @@ void ww_bomb_fuse(fopAc_ac_c* bomb) { ww::zm_bomb_fuse(bomb); }
 void ww_bomb_explode(fopAc_ac_c* bomb) { ww::zm_bomb_explode(bomb); }
 void ww_bomb_forget(fopAc_ac_c* bomb) { ww::zm_bomb_forget(bomb); }
 
+// Returns his cl model, or null with no body.
 J3DModel* ww_body_model() { return g_body ? g_body->mpCLModel : nullptr; }
 
-// The models WW's daPy_lk_c::draw draws besides cl, with its conditions (the
-// eye/brow handling is HdLink's). Call before drawing cl: setDrawHandModel
-// hides cl's open hands while the hands model shows the grip WW's code chose.
-// WW draw()'s translucent extras after the models: the sword swing blur (swoosh
-// arc). His item actors' HD models (converted from Wind Waker HD) need HD
-// Link's toon lighting, as his body.
+// His item actors' HD models (converted from Wind Waker HD) need HD Link's toon
+// lighting, as his body.
 void ww_draw_hd_item(J3DModel* model) {
   daAlink_c* link = (daAlink_c*)ww_tp_actor(g_body);
   if (!link) {
@@ -2988,9 +3030,8 @@ void ww_draw_arrow_aura(J3DModel* model, int type) {
 }
 
 // WW doesn't draw him in first person (checkPlayerNoDraw: the camera reached
-// his eyes). WW doesn't draw him in first person (checkPlayerNoDraw: the camera
-// reached his eyes). (also through his telescope view: TP's Hawkeye cuts him
-// out from its first frame until its camera has left his head)
+// his eyes). (also through his telescope view: TP's Hawkeye cuts him out from
+// its first frame until its camera has left his head)
 bool ww_body_hidden() {
   return g_body && (g_body->checkPlayerNoDraw() || telescope_hides_link());
 }
@@ -3012,11 +3053,8 @@ bool ww_hawk_hand_mtx(Mtx out) {
 
 cXyz ww_hook_mouth(ww::daPy_lk_c* b, int hand_jnt);  // below
 
-// TP's Lantern (ww_lantern.inc keeps its TP state on TP Link): drawn as TP
-// Link's draw does (modelDraw: TP's lighting from his tevStr, which his body's
-// draw just set; mirror entry), first person too (TP: no-draw flag =
-// material/diff only) His own events (bottle use, ww_bottle.inc): his to run,
-// not handed to TP Link (hooks.cpp)
+// His own events (bottle use, ww_bottle.inc): his to run, not handed to TP Link
+// (hooks.cpp)
 //
 // (his bottles, a throw getting up, his hookshot fly into the Sky Cannon:
 // ww_cannon.inc; his Clawshot hang: ww_hookactor.inc; his shock: ww_elec.inc)
@@ -3036,6 +3074,10 @@ void ww_body_shock_watch(daAlink_c* link, bool ww_ran) {
   ww::zm_elec_watch(link, g_body, ww_ran);
 }
 
+// TP's Lantern (ww_lantern.inc keeps its TP state on TP Link): drawn as TP
+// Link's draw does (modelDraw: TP's lighting from his tevStr, which his body's
+// draw just set; mirror entry), first person too (TP: no-draw flag =
+// material/diff only)
 void ww_lantern_draw(daAlink_c* link) {
   // TP's reed (ww_whistle.inc)
   if (g_body && ww::zm_whistle_reed_shown()) {
@@ -3063,6 +3105,10 @@ void ww_lantern_draw(daAlink_c* link) {
   link->modelDraw(link->mpKanteraGlowModel, no_draw);
 }
 
+// WW draw()'s translucent extras after the models: the sword swing blur
+// (swoosh arc).
+// Also his item actors, the held claw's chain, his aiming dot and his
+// particles.
 void ww_body_draw_effects() {
   ww::zm_actors_draw();  // his hookshot (no TP process draws it)
   ww::daPy_lk_c* b = g_body;
@@ -3145,13 +3191,9 @@ void ww_switch_hang_check(ww::daPy_lk_c* b) {
   }
 }
 
-// WW's draw places the hookshot's tip joint at the hookshot actor (tww
-// d_a_player_main.cpp draw: setAnmMtx(HOOKSHOT_JNT_HSHOTTIP_e, getMtxTop()));
-// his draw lists skipped it, so the tip stayed in its bind pose, turned back
-// into the barrel (spikes facing the camera in first person, user) The Double
-// Clawshot's held claw (hanging): its tip matrix at the hook, along the chain
-// from `from` as tww turns a stuck hookshot's (zm_roof_chain_hold: shape angles
-// along the chain, YrotM -0x4000)
+// The Double Clawshot's held claw (hanging): its tip matrix at the hook, along
+// the chain from `from` as tww turns a stuck hookshot's (zm_roof_chain_hold:
+// shape angles along the chain, YrotM -0x4000)
 void ww_held_tip_mtx(const cXyz& from, const cXyz& hook, Mtx out) {
   const cXyz d = hook - from;
   mDoMtx_stack_c::transS(hook);
@@ -3169,6 +3211,10 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int hand_jnt) {
   return rp;
 }
 
+// WW's draw places the hookshot's tip joint at the hookshot actor (tww
+// d_a_player_main.cpp draw: setAnmMtx(HOOKSHOT_JNT_HSHOTTIP_e, getMtxTop()));
+// his draw lists skipped it, so the tip stayed in its bind pose, turned back
+// into the barrel (spikes facing the camera in first person, user)
 void ww_hookshot_tip(ww::daPy_lk_c* b) {
   if (b->mEquipItem != ww::dItemNo_HOOKSHOT_e || !b->mpEquipItemModel) {
     return;
@@ -3208,13 +3254,18 @@ void ww_hookshot_tip(ww::daPy_lk_c* b) {
 // its claw tip placed at the barrel's mouth as WW places the first one's
 // (hookshot_root 22 along the hand's x).
 J3DModel* g_hook2 = nullptr;
-JKRSolidHeap* g_hook2Heap = nullptr;
+JKRSolidHeap* g_hook2Heap = nullptr;  // (the heap g_hook2 is made in)
 
+// Returns whether the hookshot in his hand is TP's Double Clawshot (its item
+// on the button he readied it from).
 bool ww_double_hookshot(ww::daPy_lk_c* b) {
   return b->mEquipItem == ww::dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
          ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;
 }
 
+// Returns the second hookshot model placed on his right hand for this frame
+// (made on first use), or null: no Double Clawshot in his hand, or the model
+// could not be made.
 J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
   if (!ww_double_hookshot(b)) {
     return nullptr;
@@ -3372,6 +3423,11 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
   }
 }
 
+// The models WW's daPy_lk_c::draw draws besides cl, with its conditions (the
+// eye/brow handling is HdLink's). Call before drawing cl: setDrawHandModel
+// hides cl's open hands while the hands model shows the grip WW's code chose.
+// Fills `out` (with `update`, `effect` per model) up to `max`; returns the
+// count.
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   ww::daPy_lk_c* b = g_body;
   if (!b) {
@@ -3380,8 +3436,9 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   int n = 0;
   // update: WW's updateDLSetLight (recalculate), else entryDLSetLight (draw the
   // matrices WW set, e.g. the hands model's, which setDrawHandModel copies from
-  // cl's hand joints) effect: unlit WW effect models (glows, stab flash): TP's
-  // lighting setup must not touch them
+  // cl's hand joints)
+  // effect: unlit WW effect models (glows, stab flash): TP's lighting setup
+  // must not touch them
   auto add = [&](J3DModel* m, bool upd = false, bool fx = false) {
     if (m && n < max) {
       update[n] = upd;
@@ -3526,14 +3583,10 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   return n;
 }
 
-// In first person WW draws nothing of him (checkPlayerNoDraw). Wind Waker HD
-// keeps his hands and his bow in view while he aims it (recorded 2026-10-14,
-// _ref/wwhd_bow): those two models only (his whole body from behind the head
-// showed the back of his eyes and hat). In first person with the bow, Wind
-// Waker HD shows his arms (sleeves, hands) and the bow: his body is drawn with
-// only its sleeve mesh (HD cl material "sleeve"; the hands are their own
-// model). User: break the model for a 1:1 first-person view. nullptr = not in
-// that view.
+// In first person with the bow, Wind Waker HD shows his arms (sleeves, hands)
+// and the bow: his body is drawn with only its sleeve mesh (HD cl material
+// "sleeve"; the hands are their own model). User: break the model for a 1:1
+// first-person view. nullptr = not in that view.
 const char* ww_body_first_person_material() {
   ww::daPy_lk_c* b = g_body;
   if (!b || !b->checkPlayerNoDraw() ||
@@ -3555,6 +3608,12 @@ const char* ww_body_first_person_material() {
   return "sleeve";
 }
 
+// In first person WW draws nothing of him (checkPlayerNoDraw). Wind Waker HD
+// keeps his hands and his bow in view while he aims it (recorded 2026-10-14,
+// _ref/wwhd_bow): those two models only (his whole body from behind the head
+// showed the back of his eyes and hat).
+// As ww_body_draw_list, for that view: his hands and his bow or hookshot;
+// returns 0 when he holds neither.
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
                                    int max) {
   ww::daPy_lk_c* b = g_body;
