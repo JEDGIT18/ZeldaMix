@@ -442,7 +442,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
     const char* v = std::getenv("ZM_DEV_KB2END");
     return v ? static_cast<int>(std::atof(v) * 30.0f) : -1;
   }();
-  if (static int s_kb_2t = 0;
+  if (static int s_kb2_t = 0;
       kKb2End >= 0 && a != nullptr && a->checkHorseRide() &&
       !dComIfGp_event_runCheck() &&
       std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
@@ -450,7 +450,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_kb2), nullptr);
     e_rd_class* rd = reinterpret_cast<e_rd_class*>(s_kb2);
     if (rd != nullptr && rd->action == 45 /* ACTION_IKKI2_START */ &&
-        fopAcM_SearchByID(rd->boar_id) != nullptr && ++s_kb_2t == kKb2End) {
+        fopAcM_SearchByID(rd->boar_id) != nullptr && ++s_kb2_t == kKb2End) {
       rd->action = 46;  // (ACTION_IKKI2_END)
       rd->mode = 0;
       ::zm::dev(
