@@ -307,7 +307,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     };
     SkinnedShape ears;
     ears.name = "zm_sumo_ears";
-    ears.bone = uint32_t(head);
+    ears.bone = static_cast<uint32_t>(head);
     ears.skin_count = 4;
     const size_t count = shapes.size();
     for (size_t si = 0; si < count; ++si) {
@@ -420,7 +420,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
       }
       const int bone =
           c.bone < g.joint_names.size() ? hd_joint(g.joint_names[c.bone]) : 0;
-      c.bone = uint32_t(bone < 0 ? 0 : bone);
+      c.bone = static_cast<uint32_t>(bone < 0 ? 0 : bone);
       shapes.push_back(std::move(c));
     }
   }
