@@ -96,9 +96,11 @@ def ww_preprocess(src: str) -> str:
     """Keeps only the USA-release side of tww's VERSION conditionals.
 
     VERSION = VERSION_USA; a VERSION condition that cannot be evaluated counts
-    as true. Inside a VERSION conditional, a nested #if keeps only its first
-    branch and loses its directive lines; conditionals outside VERSION ones
-    pass through unchanged.
+    as true. Inside a VERSION conditional, a nested #if (#ifdef, #ifndef)
+    without VERSION counts as true: its #if, #else and #endif lines are
+    dropped, its #else branch too. An #elif without VERSION is not recognised
+    at all: its line stays in the text and its branch is kept like the one
+    before it. Conditionals outside VERSION ones pass through unchanged.
 
     Args:
       src: C++ source text.
