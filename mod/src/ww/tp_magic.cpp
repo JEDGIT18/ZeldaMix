@@ -121,9 +121,9 @@ constexpr u32 kSeJarBound = 0x6A07;  // JA_SE_OBJ_M_POT_BOUND
 // every 2 steps
 constexpr float kFillRate = 1.25f;
 
-float g_shown = -1.0f;     // the meter's shown value (magic)
-float g_shownMax = -1.0f;  // the meter's shown length (magic): grows 1 a frame
-int g_step = 0;            // fill/drain steps (gauge sound every 2nd)
+float g_shown = -1.0f;      // the meter's shown value (magic)
+float g_shown_max = -1.0f;  // the meter's shown length (magic): grows 1 a frame
+int g_step = 0;             // fill/drain steps (gauge sound every 2nd)
 // The meter the shown values belong to (a new one, at a stage load, restarts
 // them).
 const dMeter2_c* g_meter = nullptr;
@@ -191,12 +191,12 @@ void update_shown(const dMeter2_c* meter) {
   if (meter != g_meter || g_shown < 0.0f) {
     g_meter = meter;
     g_shown = magic;
-    g_shownMax = max;
+    g_shown_max = max;
   }
-  if (g_shownMax < max) {
-    g_shownMax = std::fmin(max, g_shownMax + 1.0f);
-  } else if (g_shownMax > max) {
-    g_shownMax = std::fmax(max, g_shownMax - 1.0f);
+  if (g_shown_max < max) {
+    g_shown_max = std::fmin(max, g_shown_max + 1.0f);
+  } else if (g_shown_max > max) {
+    g_shown_max = std::fmax(max, g_shown_max - 1.0f);
   }
   if (g_shown < magic) {
     g_shown = std::fmin(magic, g_shown + kFillRate);
@@ -272,10 +272,10 @@ void lab_table_dump() {
 // card_to_memory.
 void lab_save() {
   static int s_at[1] = {0};
-  static const bool s_have = env_ints("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
+  static const bool kHave = env_ints("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
   static int s_state = 0;
   static u8 s_buf[QUEST_LOG_SIZE * 3];
-  if (!s_have || g_frame < static_cast<u32>(s_at[0]) || s_state >= 3) {
+  if (!kHave || g_frame < static_cast<u32>(s_at[0]) || s_state >= 3) {
     return;
   }
   if (s_state == 0) {
@@ -316,9 +316,9 @@ void lab_save() {
 void lab_magic() {
   lab_table_dump();
   // ZM_DEV_HURRICANE=1: the Hurricane Spin learned (its save bit) once in play
-  static bool s_hurDone = false;
-  if (!s_hurDone && daPy_getPlayerActorClass() != nullptr) {
-    s_hurDone = true;
+  static bool s_hur_done = false;
+  if (!s_hur_done && daPy_getPlayerActorClass() != nullptr) {
+    s_hur_done = true;
     if (const char* h = std::getenv("ZM_DEV_HURRICANE");
         h != nullptr && *h == '1') {
       hurricane_grant();
@@ -351,8 +351,8 @@ void lab_magic() {
     }
   }
   static int s_cost[2] = {0, 90};
-  static const bool s_haveCost = env_ints("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
-  if (s_haveCost && s_cost[1] > 0 && magic_granted() &&
+  static const bool kHaveCost = env_ints("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
+  if (kHaveCost && s_cost[1] > 0 && magic_granted() &&
       g_frame % static_cast<u32>(s_cost[1]) == 0) {
     dComIfGp_setItemMagicCount(static_cast<s16>(-s_cost[0]));
     zm::dev("lab: magic cost {}", s_cost[0]);
@@ -360,8 +360,8 @@ void lab_magic() {
   // ZM_DEV_MAGICUP=frames: WW's upgrade after that many frames (the meter
   // grows)
   static int s_up[1] = {0};
-  static const bool s_haveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
-  if (s_haveUp && g_frame == static_cast<u32>(s_up[0])) {
+  static const bool kHaveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
+  if (kHaveUp && g_frame == static_cast<u32>(s_up[0])) {
     magic_upgrade();
     zm::dev("lab: magic upgrade");
   }
@@ -369,8 +369,8 @@ void lab_magic() {
   // hearts/rupees, `dist` in front of him (still=1: not launched, so he can
   // walk into it)
   static int s_drop[3] = {0, 150, 0};
-  static const bool s_haveDrop = env_ints("ZM_DEV_JARDROP", s_drop, 3) > 0;
-  if (s_haveDrop && s_drop[0] > 0 && g_frame > 60 &&
+  static const bool kHaveDrop = env_ints("ZM_DEV_JARDROP", s_drop, 3) > 0;
+  if (kHaveDrop && s_drop[0] > 0 && g_frame > 60 &&
       g_frame % static_cast<u32>(s_drop[0]) == 0) {
     fopAc_ac_c* pl = daPy_getPlayerActorClass();
     const u8* t = static_cast<const u8*>(dComIfGp_getItemTable());
@@ -463,7 +463,7 @@ void draw_meter(dMeter2Draw_c* d) {
   if (link_tp_mode()) {
     return;
   }
-  if (!magic_granted() || g_shownMax <= 0.0f || d->mpLifeParent == nullptr) {
+  if (!magic_granted() || g_shown_max <= 0.0f || d->mpLifeParent == nullptr) {
     return;
   }
   const float hud = d->mpLifeParent->getAlphaRate();
@@ -499,8 +499,8 @@ void draw_meter(dMeter2Draw_c* d) {
   }
   const float u = pitch / 39.7f;  // WWHD: heart pitch 39.7 bar units
   static int s_tune[2] = {0, 0};
-  static const int s_haveTune = env_ints("ZM_DEV_MAGICHUD", s_tune, 2);
-  (void)s_haveTune;
+  static const int kHaveTune = env_ints("ZM_DEV_MAGICHUD", s_tune, 2);
+  (void)kHaveTune;
   // TP's heart panes reach ~5 units left of / ~6.5 units below the heart drawn:
   // WWHD's frame starts under the first heart's left edge, 8 units under the
   // hearts (measured on a WWHD frame, 1280x720: heart pitch 28.6 px,
@@ -510,7 +510,7 @@ void draw_meter(dMeter2Draw_c* d) {
   const float x0 = left + (15.0f + s_tune[0]) * u;
   const float cy = bottom + (1.5f + 14.6f + s_tune[1]) * u;  // frame centre
   // bar length (190 at 16, 380 at 32)
-  const float full = 380.0f * g_shownMax / 32.0f;
+  const float full = 380.0f * g_shown_max / 32.0f;
   const float fill = 380.0f * g_shown / 32.0f;
 
   J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
@@ -552,7 +552,7 @@ struct JarTune {
 };
 // Returns them, read once.
 const JarTune& jar_tune() {
-  static const JarTune t = [] {
+  static const JarTune kTune = [] {
     JarTune j;
     int v[3] = {j.share, j.extra, j.large};
     env_ints("ZM_DEV_JARS", v, 3);
@@ -561,7 +561,7 @@ const JarTune& jar_tune() {
     j.large = v[2];
     return j;
   }();
-  return t;
+  return kTune;
 }
 
 bool is_jar(int item) { return item == kSmallJar || item == kLargeJar; }
@@ -646,10 +646,10 @@ struct JarModel {
 // its size.
 JarModel g_jars[16];
 // The small and large jar models' data, loaded on first use.
-J3DModelData* g_jarData[2] = {nullptr, nullptr};
+J3DModelData* g_jar_data[2] = {nullptr, nullptr};
 // The heap they were loaded on (his resource heap: a new one drops them).
-JKRHeap* g_jarHeap = nullptr;
-bool g_jarMissing = false;  // the converted jar models are missing: none drawn
+JKRHeap* g_jar_heap = nullptr;
+bool g_jar_missing = false;  // the converted jar models are missing: none drawn
 
 // Makes `h` the current heap while it lives.
 struct HeapScope {
@@ -663,23 +663,23 @@ struct HeapScope {
 // in use).
 J3DModel* jar_model(daItem_c* it) {
   JKRHeap* heap = ww_res_heap();
-  if (!heap || g_jarMissing) {
+  if (!heap || g_jar_missing) {
     return nullptr;
   }
-  if (heap != g_jarHeap) {  // HD Link (re)loaded: his heap is new
-    g_jarHeap = heap;
-    g_jarData[0] = g_jarData[1] = nullptr;
+  if (heap != g_jar_heap) {  // HD Link (re)loaded: his heap is new
+    g_jar_heap = heap;
+    g_jar_data[0] = g_jar_data[1] = nullptr;
     for (JarModel& j : g_jars) {
       j = JarModel();
     }
   }
   const bool large = it->m_itemNo == kLargeJar;
-  J3DModelData*& data = g_jarData[large ? 1 : 0];
+  J3DModelData*& data = g_jar_data[large ? 1 : 0];
   if (!data) {
     u8* bmd = ww_res_load(large ? "always/mpodb.bmd" : "always/mpoda.bmd");
     if (!bmd) {
       zm::dev("magic jar: always/mpoda.bmd / mpodb.bmd missing (reconvert)");
-      g_jarMissing = true;
+      g_jar_missing = true;
       return nullptr;
     }
     HeapScope scope(heap);

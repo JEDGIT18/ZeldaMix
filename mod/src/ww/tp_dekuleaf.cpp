@@ -236,8 +236,9 @@ bool leaf_gust_obj(const cCcD_GObjInf* o) {
 // Lab ZM_DEV_GUSTTRACE=1: traces the hits TP's collision recorded on the gust's
 // colliders.
 void trace_hits(Gust& g) {
-  static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
-  if (!s_trace) {
+  static const bool kDevGustTraceOn =
+      std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
+  if (!kDevGustTraceOn) {
     return;
   }
   auto one = [&](dCcD_GObjInf* o) {
@@ -275,8 +276,9 @@ void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
     return;
   }
   trace_hits(g);
-  static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
-  if (s_trace) {
+  static const bool kDevGustTraceOn =
+      std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
+  if (kDevGustTraceOn) {
     ::zm::dev(
         "leaf gust: capsule ({:.0f}, {:.0f}, {:.0f}) -> ({:.0f}, {:.0f}, {:.0f}) r {:.0f} push {:.1f}",
         start.x, start.y, start.z, end.x, end.y, end.z, radius, push.abs());
@@ -332,7 +334,8 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
   // inside; reach + 150 covers their colliders)
   BurstSearch b{center, radius + 150.0f, {}, 0};
   fopAcM_Search(burst_search, &b);
-  static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
+  static const bool kDevGustTraceOn =
+      std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   for (int i = 0; i < kBurstMax; ++i) {
     dCcD_Sph& s = g.tornado_sph[i];
     if (i >= b.n) {
@@ -352,7 +355,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     s.SetR(radius);
     s.SetAtVec(away);
     dComIfG_Ccsp()->Set(&s);
-    if (s_trace) {
+    if (kDevGustTraceOn) {
       ::zm::dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
                 static_cast<int>(fopAcM_GetName(ac)), away.x, away.y, away.z);
     }
@@ -380,9 +383,10 @@ void* find_bomb(void* p, void*) {
 // facing, 60 wide (scale.x 0.2: he stands outside it) - TP's tornado push on a
 // bomb, measured with the same trace
 void bomb_lab() {
-  static const bool s_trace = std::getenv("ZM_DEV_BOMBTRACE") != nullptr;
-  static const bool s_flat = std::getenv("ZM_DEV_FLATWIND") != nullptr;
-  if (!s_trace && !s_flat) {
+  static const bool kDevBombTraceOn =
+      std::getenv("ZM_DEV_BOMBTRACE") != nullptr;
+  static const bool kDevFlatWindOn = std::getenv("ZM_DEV_FLATWIND") != nullptr;
+  if (!kDevBombTraceOn && !kDevFlatWindOn) {
     return;
   }
   fopAc_ac_c* b = static_cast<fopAc_ac_c*>(fopAcM_Search(find_bomb, nullptr));
@@ -394,7 +398,7 @@ void bomb_lab() {
     return;
   }
   const f32 moved = b->current.pos.abs(s_last);
-  if (s_trace && moved > 0.5f) {
+  if (kDevBombTraceOn && moved > 0.5f) {
     ::zm::dev(
         "bomb trace: ({:.0f}, {:.0f}, {:.0f}) step {:.1f} speedF {:.1f} speed.y {:.1f}",
         b->current.pos.x, b->current.pos.y, b->current.pos.z, moved, b->speedF,
@@ -402,7 +406,8 @@ void bomb_lab() {
   }
   s_last = b->current.pos;
   daAlink_c* link = daAlink_getAlinkActorClass();
-  if (!s_flat || s_spawned || link == nullptr || fopAcM_checkCarryNow(b)) {
+  if (!kDevFlatWindOn || s_spawned || link == nullptr ||
+      fopAcM_checkCarryNow(b)) {
     return;
   }
   s_rest = moved < 0.5f ? s_rest + 1 : 0;

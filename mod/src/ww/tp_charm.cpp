@@ -113,8 +113,8 @@ std::unordered_map<fpc_ProcID, Seen> g_seen;
 u32 g_frame = 0;  // heros_charm_frame's count
 // this frame's boss (tp_charm_boss.cpp), found by the scan
 fopAc_ac_c* g_boss = nullptr;
-int g_bossRank = 99;   // its place in the boss list (99: none)
-CharmBoss g_bossInfo;  // its progress / state
+int g_boss_rank = 99;   // its place in the boss list (99: none)
+CharmBoss g_boss_info;  // its progress / state
 
 // fopAcIt_Judge callback: an enemy's highest health, and the frame's boss
 // (the first in the boss list).
@@ -132,11 +132,11 @@ void* scan_actor(void* p, void*) {
   CharmBoss info;
   // first in the list wins; of the same fight's copies (Stallord's two phases)
   // the one further on
-  if (r >= 0 && r <= g_bossRank && charm_boss_info(a, &info)) {
-    if (r < g_bossRank || info.fill < g_bossInfo.fill) {
+  if (r >= 0 && r <= g_boss_rank && charm_boss_info(a, &info)) {
+    if (r < g_boss_rank || info.fill < g_boss_info.fill) {
       g_boss = a;
-      g_bossRank = r;
-      g_bossInfo = info;
+      g_boss_rank = r;
+      g_boss_info = info;
     }
   }
   return nullptr;
@@ -170,7 +170,7 @@ struct Boss {
   int eye = 0, eye_end = 96;
   bool eye_on = false;  // WW bossEyeFlag
   int hp = -1, max = -1;
-} g_bossBar;
+} g_boss_bar;
 
 // Returns whether the bars may show this frame (worn, WW Link shown, no TP
 // event, not the wolf).
@@ -187,19 +187,19 @@ bool can_show() {
 // dev ZM_DEV_CHARMMARK=dx,dy: a white dot on the projected attention point; the
 // enemy bar moved dx, dy layout units
 bool g_mark = false;
-int g_markDx = 0, g_markDy = 0;
-const bool g_markRead = [] {
+int g_mark_dx = 0, g_mark_dy = 0;
+const bool kMarkRead = [] {
   if (const char* e = std::getenv("ZM_DEV_CHARMMARK")) {
     g_mark = true;
-    std::sscanf(e, "%d,%d", &g_markDx, &g_markDy);
+    std::sscanf(e, "%d,%d", &g_mark_dx, &g_mark_dy);
   }
   return true;
 }();
 
 // Returns whether ZM_DEV_CHARMTRACE is set.
 bool trace_on() {
-  static const bool s_on = std::getenv("ZM_DEV_CHARMTRACE") != nullptr;
-  return s_on;
+  static const bool kTraceOn = std::getenv("ZM_DEV_CHARMTRACE") != nullptr;
+  return kTraceOn;
 }
 
 // Lab ZM_DEV_CHARMWORN=1: the charm worn, once, when the player first exists.
@@ -222,7 +222,7 @@ void lab_worn() {
 // bomb stuns her)
 void lab_drain() {
   static int s_v[3] = {0, 60, 0};
-  static const bool s_on = [] {
+  static const bool kDevCharmDrainOn = [] {
     const char* e = std::getenv("ZM_DEV_CHARMDRAIN");
     if (e != nullptr) {
       std::sscanf(e, "%d,%d,%d", &s_v[0], &s_v[1], &s_v[2]);
@@ -230,14 +230,15 @@ void lab_drain() {
     return e != nullptr && s_v[1] > 0;
   }();
   static fpc_ProcID s_started = fpcM_ERROR_PROCESS_ID_e;
-  if (s_on && g_boss != nullptr && s_v[2] > 0 && g_boss->health == 0 &&
-      s_started != fopAcM_GetID(g_boss) && !dComIfGp_event_runCheck()) {
+  if (kDevCharmDrainOn && g_boss != nullptr && s_v[2] > 0 &&
+      g_boss->health == 0 && s_started != fopAcM_GetID(g_boss) &&
+      !dComIfGp_event_runCheck()) {
     s_started = fopAcM_GetID(g_boss);
     g_boss->health = static_cast<s16>(s_v[2]);
     dev("lab: boss health set to {}", s_v[2]);
   }
-  if (!s_on || g_boss == nullptr || g_frame % static_cast<u32>(s_v[1]) != 0 ||
-      dComIfGp_event_runCheck()) {
+  if (!kDevCharmDrainOn || g_boss == nullptr ||
+      g_frame % static_cast<u32>(s_v[1]) != 0 || dComIfGp_event_runCheck()) {
     return;
   }
   if (g_boss->health > s_v[0]) {
@@ -249,15 +250,15 @@ void lab_drain() {
 // ZM_DEV_CHARMPOKE=frames: every that many frames of a begun fight, one more
 // step of the boss's own counter (lab)
 void lab_poke() {
-  static const int s_every = std::getenv("ZM_DEV_CHARMPOKE")
-                                 ? std::atoi(std::getenv("ZM_DEV_CHARMPOKE"))
-                                 : 0;
+  static const int kEvery = std::getenv("ZM_DEV_CHARMPOKE")
+                                ? std::atoi(std::getenv("ZM_DEV_CHARMPOKE"))
+                                : 0;
   static int s_n = 0;
-  if (s_every <= 0 || g_boss == nullptr || !g_bossInfo.begun ||
-      g_bossInfo.beaten || dComIfGp_event_runCheck()) {
+  if (kEvery <= 0 || g_boss == nullptr || !g_boss_info.begun ||
+      g_boss_info.beaten || dComIfGp_event_runCheck()) {
     return;
   }
-  if (++s_n % s_every == 0) {
+  if (++s_n % kEvery == 0) {
     charm_boss_poke(g_boss);
   }
 }
@@ -307,26 +308,26 @@ void boss_frame(bool show) {
   // WW (dMeter_enemyMove): only once the boss's intro demo is over, not after
   // it is beaten; and only while Link is in its fight area (critic r1:
   // Dangoro's bar stayed up after a lava respawn outside his arena)
-  const CharmBoss& info = g_bossInfo;
+  const CharmBoss& info = g_boss_info;
   fopAc_ac_c* b =
       show && g_boss != nullptr && info.begun && !info.beaten && info.arena
           ? g_boss
           : nullptr;
-  Boss& s = g_bossBar;
-  static fpc_ProcID s_tracedId = fpcM_ERROR_PROCESS_ID_e;
+  Boss& s = g_boss_bar;
+  static fpc_ProcID s_traced_id = fpcM_ERROR_PROCESS_ID_e;
   static char s_traced[96] = {};
-  static int s_tracedState = -1;
+  static int s_traced_state = -1;
   if (g_boss != nullptr) {  // (trace: the boss's own values on every change)
     const int st =
         (info.begun ? 1 : 0) | (info.beaten ? 2 : 0) | (info.arena ? 4 : 0);
-    if (fopAcM_GetID(g_boss) != s_tracedId || st != s_tracedState ||
+    if (fopAcM_GetID(g_boss) != s_traced_id || st != s_traced_state ||
         std::strcmp(s_traced, info.src) != 0) {
       dev("charm: boss {:#x} {} -> fill {:.2f} begun {} beaten {} arena {}",
           static_cast<int>(fopAcM_GetName(g_boss)), info.src, info.fill,
           static_cast<int>(info.begun), static_cast<int>(info.beaten),
           static_cast<int>(info.arena));
-      s_tracedId = fopAcM_GetID(g_boss);
-      s_tracedState = st;
+      s_traced_id = fopAcM_GetID(g_boss);
+      s_traced_state = st;
       std::snprintf(s_traced, sizeof(s_traced), "%s", info.src);
     }
   }
@@ -467,8 +468,8 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
   const f32 cx = 0.5f * (left + right);
   const f32 x0 =
       (s_last.x > cx ? s_last.x - (110.5f - 8.0f) * s : s_last.x + 8.0f * s) +
-      static_cast<f32>(g_markDx) * s;
-  const f32 y = s_last.y + 9.9f * s + static_cast<f32>(g_markDy) * s;
+      static_cast<f32>(g_mark_dx) * s;
+  const f32 y = s_last.y + 9.9f * s + static_cast<f32>(g_mark_dy) * s;
   // EnemyHP_00: frame W_EnemyBaseHP_00 221 x 33 scaled 0.5 x 0.6 at -8, base
   // 101 x 12 at -3, bar 95 x 6 at 0 (left-centre)
   box(g, x0 - 8.0f * s, y - 9.9f * s, x0 + (-8.0f + 110.5f) * s, y + 9.9f * s,
@@ -544,13 +545,13 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
   return y1 - new_bottom;
 }
 // TP's meter draw of this frame (set by heros_charm_draw, read by draw_boss).
-const dMeter2Draw_c* g_drawMeter = nullptr;
+const dMeter2Draw_c* g_draw_meter = nullptr;
 
 // Draws the boss bar at the bottom centre ((cx, cy): the screen's centre),
 // raised over TP's bottom HUD row when `s` is below scale_h (narrow window).
 void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
   const bool narrow = s < scale_h * 0.999f;
-  const Boss& b = g_bossBar;
+  const Boss& b = g_boss_bar;
   if (b.fade <= 0 || b.id == fpcM_ERROR_PROCESS_ID_e) {
     return;
   }
@@ -584,7 +585,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
   // down) against TP's bottom HUD row
   static f32 s_lift = 0.0f;
   const f32 hud_lift =
-      boss_bar_lift(g_drawMeter, cx - 219.5f * s, cx + 220.0f * s,
+      boss_bar_lift(g_draw_meter, cx - 219.5f * s, cx + 220.0f * s,
                     base_y - 18.2f * s, base_y + 18.2f * s, s, narrow);
   if (std::fabs(hud_lift - s_lift) > 0.5f) {
     dev("charm: boss bar raised {:.0f} over TP's bottom HUD (scale {:.3f})",
@@ -688,14 +689,14 @@ void heros_charm_frame() {
   if (!ww_item_owned(kRingHerosCharm)) {
     g_seen.clear();
     g_zako = Zako();
-    g_bossBar = Boss();
+    g_boss_bar = Boss();
     return;
   }
   // every enemy's health (the max is the highest seen since it appeared), and
   // the room's boss
   g_boss = nullptr;
-  g_bossRank = 99;
-  g_bossInfo = CharmBoss();
+  g_boss_rank = 99;
+  g_boss_info = CharmBoss();
   fopAcIt_Judge(scan_actor, nullptr);
   for (auto it = g_seen.begin(); it != g_seen.end();) {
     it = it->second.frame != g_frame ? g_seen.erase(it) : std::next(it);
@@ -705,10 +706,10 @@ void heros_charm_frame() {
   const bool show = can_show();
   zako_frame(show);
   boss_frame(show);
-  static bool s_lastWorn = false;
-  if (heros_charm_worn() != s_lastWorn) {
-    s_lastWorn = !s_lastWorn;
-    dev("charm: {} (mask {})", s_lastWorn ? "on" : "off",
+  static bool s_last_worn = false;
+  if (heros_charm_worn() != s_last_worn) {
+    s_last_worn = !s_last_worn;
+    dev("charm: {} (mask {})", s_last_worn ? "on" : "off",
         heros_charm_mask_shown());
   }
 }
@@ -716,7 +717,7 @@ void heros_charm_frame() {
 // Draws both bars over TP's HUD (from the magic meter's draw, tp_magic.cpp);
 // `d` is TP's meter draw, nothing is drawn without it.
 void heros_charm_draw(dMeter2Draw_c* d) {
-  if (g_zako.fade <= 0 && g_bossBar.fade <= 0) {
+  if (g_zako.fade <= 0 && g_boss_bar.fade <= 0) {
     return;
   }
   if (d == nullptr || d->mpLifeParent == nullptr) {
@@ -743,7 +744,7 @@ void heros_charm_draw(dMeter2Draw_c* d) {
   // (16:9: the bar's 450 units are 35 % of the width; kept in narrow windows)
   const f32 s = std::min(scale_h, half_w / 375.0f);
   draw_zako(g, left, right, s, hud);
-  g_drawMeter = d;
+  g_draw_meter = d;
   draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, scale_h, hud);
   if (trace_on() && g_frame % 90 == 0) {
     dev("charm: screen {:.0f}..{:.0f} x {:.0f}..{:.0f} scale {:.3f} (height {:.3f})",

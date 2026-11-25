@@ -17,15 +17,15 @@
 
 namespace {
 // his rod button pressed this frame (TP: checkItemAction with the rod)
-bool s_rodUseStart = false;
-int s_rodNoActor = 0;  // frames the asked-for rod actor hasn't shown up
-int s_castPhase = 0;   // his cast swing: 0 holding out, 1 wind-up, 2 throw
-int s_castFrame = 0;   // frames into the swing (TP: the cast animation's frame)
+bool s_rod_use_start = false;
+int s_rod_no_actor = 0;  // frames the asked-for rod actor hasn't shown up
+int s_cast_phase = 0;    // his cast swing: 0 holding out, 1 wind-up, 2 throw
+int s_cast_frame = 0;  // frames into the swing (TP: the cast animation's frame)
 // the rod stopped TP's cast animation since his last swing
-bool s_castStopped = false;
+bool s_cast_stopped = false;
 // the rod item he holds (an event run by TP Link may put it away)
-u8 s_rodItem = 0xFF;
-char s_castWhy[96] = "";  // dev: the rod's cancel checks last frame
+u8 s_rod_item = 0xFF;
+char s_cast_why[96] = "";  // dev: the rod's cancel checks last frame
 }  // namespace
 
 // (the rod actor is made a few frames after setGroundFishingRodActor asks for
@@ -88,7 +88,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
     return FALSE;
   }
   if (zm_rod_out()) {
-    s_rodUseStart = true;
+    s_rod_use_start = true;
     return FALSE;
   }
   if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
@@ -118,7 +118,7 @@ bool zm_rod_put_away(daPy_lk_c* b) {
       zm_rod_is_uki_catching((::dmg_rod_class*)zm_rod_actor())) {
     return false;
   }
-  s_rodItem = 0xFF;
+  s_rod_item = 0xFF;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (fopAc_ac_c* rod = a->mItemAcKeep.getActor()) {
     ::fopAcM_delete(rod);
@@ -136,7 +136,7 @@ bool zm_rod_put_away(daPy_lk_c* b) {
 // tuning file line ROD=x,y,z,rx,ry,rz (offset along cl_RhandA, then turn)
 //
 // in his fist, upright (user: perfect)
-f32 g_zmRodMount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};
+f32 g_zm_rod_mount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};
 
 // TP's item joints for TP code while he holds the rod (daAlink
 // getRight/LeftItemMatrix, hooked): his hands
@@ -147,9 +147,10 @@ bool zm_rod_item_mtx(daPy_lk_c* b, bool right, Mtx out) {
   mDoMtx_stack_c::copy(
       b->mpCLModel->getAnmMtx(right ? CL_JNT_CL_RHANDA_e : CL_JNT_CL_LHANDA_e));
   if (right) {
-    mDoMtx_stack_c::transM(g_zmRodMount[0], g_zmRodMount[1], g_zmRodMount[2]);
-    mDoMtx_stack_c::XYZrotM(s16(g_zmRodMount[3]), s16(g_zmRodMount[4]),
-                            s16(g_zmRodMount[5]));
+    mDoMtx_stack_c::transM(g_zm_rod_mount[0], g_zm_rod_mount[1],
+                           g_zm_rod_mount[2]);
+    mDoMtx_stack_c::XYZrotM(s16(g_zm_rod_mount[3]), s16(g_zm_rod_mount[4]),
+                            s16(g_zm_rod_mount[5]));
   }
   MTXCopy(mDoMtx_stack_c::get(), out);
   return true;
@@ -158,8 +159,8 @@ bool zm_rod_item_mtx(daPy_lk_c* b, bool right, Mtx out) {
 // After his execute: TP's rod state from his body and buttons
 void zm_rod_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  const bool use_start = s_rodUseStart;
-  s_rodUseStart = false;
+  const bool use_start = s_rod_use_start;
+  s_rod_use_start = false;
   if (a == nullptr) {
     return;
   }
@@ -183,7 +184,7 @@ void zm_rod_frame(daPy_lk_c* b) {
   a->offResetFlg1(::daPy_py_c::RFLG0_FISHINGROD_USE_ACCEPT);
   // a TP event (the fish caught: TP Link runs it) put his rod away: back in his
   // hand afterwards, as TP Link holds it after the catch
-  if (!zm_rod_out() && s_rodItem != 0xFF && !::dComIfGp_event_runCheck() &&
+  if (!zm_rod_out() && s_rod_item != 0xFF && !::dComIfGp_event_runCheck() &&
       b->mEquipItem == daPy_lk_c::daPyItem_NONE_e &&
       a->mEquipItem == ::dItemNo_NONE_e &&
       ::daAlink_c::checkFishingRodItem(
@@ -207,24 +208,24 @@ void zm_rod_frame(daPy_lk_c* b) {
   }
   // (its create request waits in TP's queue a frame or more first: 2 s grace)
   if (zm_rod_out() && a->mItemAcKeep.getActor() == nullptr) {
-    if (++s_rodNoActor > 60) {
+    if (++s_rod_no_actor > 60) {
       ::zm::dev("rod: its actor never came (id {:#x})",
                 u32(a->mItemAcKeep.getID()));
       a->mItemAcKeep.clearData();
     }
   } else {
-    s_rodNoActor = 0;
+    s_rod_no_actor = 0;
   }
   if (zm_rod_out()) {
-    s_rodItem = a->mEquipItem;
+    s_rod_item = a->mEquipItem;
   }
   if (!zm_rod_out()) {
     // held for after the event
-    if (s_rodItem != 0xFF && ::dComIfGp_event_runCheck()) {
+    if (s_rod_item != 0xFF && ::dComIfGp_event_runCheck()) {
       return;
     }
-    if (s_rodItem != 0xFF || ::daAlink_c::checkFishingRodItem(a->mEquipItem)) {
-      s_rodItem = 0xFF;
+    if (s_rod_item != 0xFF || ::daAlink_c::checkFishingRodItem(a->mEquipItem)) {
+      s_rod_item = 0xFF;
       a->mEquipItem = ::dItemNo_NONE_e;
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
       ::zm::dev("rod: gone");
@@ -279,8 +280,8 @@ void zm_rod_frame(daPy_lk_c* b) {
 namespace {
 // Starts his cast swing with the wind-up.
 void zm_cast_swing_start(daPy_lk_c* b) {
-  s_castPhase = 1;
-  s_castFrame = 0;
+  s_cast_phase = 1;
+  s_cast_frame = 0;
   b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e,
                       daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
   ::zm::dev("rod: cast swing");
@@ -296,7 +297,7 @@ BOOL daPy_lk_c::procZmFishCast_init() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
   a->mProcVar3.field_0x300e = 0;  // TP: the cast animation runs from the start
-  s_castStopped = false;
+  s_cast_stopped = false;
   zm_cast_swing_start(this);
   ::zm::dev("rod: cast wait");
   return TRUE;
@@ -313,8 +314,8 @@ BOOL daPy_lk_c::procZmFishCast() {
     if (a != nullptr && a->mProcID == ::daAlink_c::PROC_FISHING_CAST) {
       a->mProcID = ::daAlink_c::PROC_WAIT;
     }
-    s_castPhase = 0;
-    ::zm::dev("rod: cast wait over (last frame: {})", s_castWhy);
+    s_cast_phase = 0;
+    ::zm::dev("rod: cast wait over (last frame: {})", s_cast_why);
     return checkNextMode(0);
   }
   a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
@@ -326,7 +327,7 @@ BOOL daPy_lk_c::procZmFishCast() {
     from.y += 100.0f;
     to.y += 30.0f;
     lin.Set(&from, &to, &rod->actor);
-    std::snprintf(s_castWhy, sizeof(s_castWhy),
+    std::snprintf(s_cast_why, sizeof(s_cast_why),
                   "t0 %d A %d stts %d co %d event %d bg %d deep %d 102e %d",
                   int(rod->timers[0]), mDoCPd_c::getTrigA(PAD_1) ? 1 : 0,
                   ::dComIfGp_checkPlayerStatus0(0, 0x100000) ? 1 : 0,
@@ -388,22 +389,22 @@ BOOL daPy_lk_c::procZmFishCast() {
   // (the rod starts it again as its camera settles and stops it once back at
   // frame 0: a new swing only after a stop)
   if (a->mProcVar3.field_0x300e != 0) {
-    s_castStopped = true;
+    s_cast_stopped = true;
   }
-  if (s_castPhase == 0 && a->mProcVar3.field_0x300e == 0 && s_castStopped) {
-    s_castStopped = false;
+  if (s_cast_phase == 0 && a->mProcVar3.field_0x300e == 0 && s_cast_stopped) {
+    s_cast_stopped = false;
     zm_cast_swing_start(this);
   }
-  if (s_castPhase != 0) {
-    ++s_castFrame;
+  if (s_cast_phase != 0) {
+    ++s_cast_frame;
     auto& fc = mFrameCtrlUpper[UPPER_MOVE2_e];
-    if (s_castPhase == 1 && s_castFrame >= 12) {  // wound up: throw
-      s_castPhase = 2;
+    if (s_cast_phase == 1 && s_cast_frame >= 12) {  // wound up: throw
+      s_cast_phase = 2;
       setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e, UPPER_MOVE2_e, 1.0f,
                        0.0f, -1, 3.0f);
-    } else if (s_castPhase == 2 && fc.getRate() < 0.01f) {
+    } else if (s_cast_phase == 2 && fc.getRate() < 0.01f) {
       // thrown: holding it out
-      s_castPhase = 0;
+      s_cast_phase = 0;
       setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f,
                        0.0f, -1, 5.0f);
     }
@@ -421,7 +422,7 @@ BOOL daPy_lk_c::procZmFishCast() {
       }
     }
   }
-  a->mUpperFrameCtrl[2].setFrame(s_castPhase != 0 ? f32(s_castFrame) : 0.0f);
+  a->mUpperFrameCtrl[2].setFrame(s_cast_phase != 0 ? f32(s_cast_frame) : 0.0f);
   return TRUE;
 }
 
@@ -461,13 +462,13 @@ bool zm_puppet_rod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 BOOL daPy_lk_c::procZmDevPose_init(int anm) {
   commonProcInit(daPyProc_ZM_DEV_POSE_e);
   mNormalSpeed = 0.0f;
-  static const f32 s_frame = [] {
+  static const f32 kFrame = [] {
     const char* v = std::getenv("ZM_DEV_ANIMFRAME");
     return v ? f32(std::atof(v)) : 6.0f;
   }();
   // (< 0: played)
-  setSingleMoveAnime(daPy_ANM(anm), s_frame < 0.0f ? 1.0f : 0.0f,
-                     s_frame < 0.0f ? 0.0f : s_frame, -1, 0.0f);
+  setSingleMoveAnime(daPy_ANM(anm), kFrame < 0.0f ? 1.0f : 0.0f,
+                     kFrame < 0.0f ? 0.0f : kFrame, -1, 0.0f);
   return TRUE;
 }
 

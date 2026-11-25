@@ -324,7 +324,7 @@ bool zm_tp_bottle_swing();
 
 // ww/compat/ww_wolf.inc
 // TP's wolf shell shrunk away on his way back.
-extern bool g_zmWolfShellOff;
+extern bool g_zm_wolf_shell_off;
 // As zm_sumo_tp_voice, in TP's transformation.
 bool zm_wolf_tp_voice(u32 tp_voice);
 // Lab (WOLFDBG=2): traces TP Link's place and his load through TP's change.

@@ -50,14 +50,14 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
 
 namespace {
 // TP Link's proc before WW's roll / jump cut / charge walk (-1: not set by us)
-int s_zmRollKeep = -1;
-int s_zmRollSet = -1;  // and the one set
+int s_zm_roll_keep = -1;
+int s_zm_roll_set = -1;  // and the one set
 // TP Link's field_0x3198 kept with it (set to 2 for a jump cut).
-s16 s_zmRollKeep3198 = 0;
-bool s_zmGuard = false;  // he guarded at the end of his frame (tp_guard.cpp)
-bool s_zmBottleSwing = false;  // he swings the empty bottle (tp_guard.cpp)
+s16 s_zm_roll_keep3198 = 0;
+bool s_zm_guard = false;  // he guarded at the end of his frame (tp_guard.cpp)
+bool s_zm_bottle_swing = false;  // he swings the empty bottle (tp_guard.cpp)
 // and whose it was (a new scene's daAlink keeps its own proc)
-fpc_ProcID s_zmRollOwner = fpcM_ERROR_PROCESS_ID_e;
+fpc_ProcID s_zm_roll_owner = fpcM_ERROR_PROCESS_ID_e;
 
 // The TP proc TP's actors test for in this WW proc (daAlink_c: checkFrontRoll,
 // checkCutJumpMode, checkCutCharge)
@@ -86,14 +86,14 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
   }
   const int want = zm_tp_proc_for(b);
   if (want >= 0) {
-    if (s_zmRollKeep < 0 && a->mProcID != want) {
-      s_zmRollKeep = a->mProcID;
-      s_zmRollKeep3198 = a->field_0x3198;
-      s_zmRollOwner = fopAcM_GetID(a);
+    if (s_zm_roll_keep < 0 && a->mProcID != want) {
+      s_zm_roll_keep = a->mProcID;
+      s_zm_roll_keep3198 = a->field_0x3198;
+      s_zm_roll_owner = fopAcM_GetID(a);
     }
-    if (s_zmRollKeep >= 0 && a->mProcID != want) {
+    if (s_zm_roll_keep >= 0 && a->mProcID != want) {
       a->mProcID = want;
-      s_zmRollSet = want;
+      s_zm_roll_set = want;
       // (TP procCutJumpInit; checkCutJumpCancelTurn: != 2)
       if (want == ::daAlink_c::PROC_CUT_JUMP) {
         a->field_0x3198 = 2;
@@ -102,8 +102,8 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
   } else {
     zm_tp_roll_restore(a);
   }
-  s_zmGuard = b->checkPlayerGuard();
-  s_zmBottleSwing = zm_empty_bottle_swing(b);
+  s_zm_guard = b->checkPlayerGuard();
+  s_zm_bottle_swing = zm_empty_bottle_swing(b);
   // What TP's actors ask of TP Link and TP's own code only sets in his execute:
   // his sword can hit (getCutAtFlg: King Bulblin's guard d_a_e_rdb.cpp:986,
   // Ganondorf, Lizalfos, Dynalfos...)
@@ -131,27 +131,28 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
 // change mid-roll) gets its body (ww_body.inc): the old scene's proc is only
 // forgotten.
 void zm_tp_roll_restore(::daAlink_c* a) {
-  if (s_zmRollKeep < 0) {
+  if (s_zm_roll_keep < 0) {
     return;
   }
-  if (a != nullptr && fopAcM_GetID(a) == s_zmRollOwner &&
-      a->mProcID == s_zmRollSet) {
-    ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zmRollSet,
-              s_zmRollKeep);
-    a->mProcID = s_zmRollKeep;
-    if (s_zmRollSet == ::daAlink_c::PROC_CUT_JUMP) {
-      a->field_0x3198 = s_zmRollKeep3198;
+  if (a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner &&
+      a->mProcID == s_zm_roll_set) {
+    ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zm_roll_set,
+              s_zm_roll_keep);
+    a->mProcID = s_zm_roll_keep;
+    if (s_zm_roll_set == ::daAlink_c::PROC_CUT_JUMP) {
+      a->field_0x3198 = s_zm_roll_keep3198;
     }
   } else {
     ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
-              s_zmRollKeep, a != nullptr ? int(a->mProcID) : -1,
-              a != nullptr && fopAcM_GetID(a) == s_zmRollOwner ? "same daAlink"
-                                                               : "new daAlink");
+              s_zm_roll_keep, a != nullptr ? int(a->mProcID) : -1,
+              a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner
+                  ? "same daAlink"
+                  : "new daAlink");
   }
-  s_zmRollKeep = s_zmRollSet = -1;
+  s_zm_roll_keep = s_zm_roll_set = -1;
 }
 
 // TP actors' guard question (tp_guard.cpp)
-bool zm_tp_player_guard() { return s_zmGuard; }
+bool zm_tp_player_guard() { return s_zm_guard; }
 // and whether he swings the empty bottle
-bool zm_tp_bottle_swing() { return s_zmBottleSwing; }
+bool zm_tp_bottle_swing() { return s_zm_bottle_swing; }

@@ -40,27 +40,27 @@ constexpr int kChainYankFrames = 31;
 
 namespace {
 // He holds a chain (and TP Link's chain hold is set).
-bool s_chHeld = false;
+bool s_ch_held = false;
 // TP Link's upper animation id before (restored on letting go)
-u16 s_chOldUpper = 0xFFFF;
-int s_chYank = 0;         // frames left of the yank
-bool s_chStrain = false;  // TP's pull-end: taut at full length
-bool s_chByA = false;     // taken with A (held while A is), else R (TP)
-int s_chAnm = 0;          // his pose now (daPy_lk_c::daPy_ANM)
-int s_chTrace = 0;        // dev
+u16 s_ch_old_upper = 0xFFFF;
+int s_ch_yank = 0;         // frames left of the yank
+bool s_ch_strain = false;  // TP's pull-end: taut at full length
+bool s_ch_by_a = false;    // taken with A (held while A is), else R (TP)
+int s_ch_anm = 0;          // his pose now (daPy_lk_c::daPy_ANM)
+int s_ch_trace = 0;        // dev
 }  // namespace
 
 // TP's chain hold on TP Link (what the chain checks) taken off again
 void zm_swchain_release(::daAlink_c* a) {
-  if (!s_chHeld) {
+  if (!s_ch_held) {
     return;
   }
-  s_chHeld = false;
+  s_ch_held = false;
   if (a == nullptr) {
     return;
   }
   if (a->mUpperAnmHeap[2].getIdx() == ::dRes_ID_ALANM_BCK_CHAIN_e) {
-    a->mUpperAnmHeap[2].setIdx(s_chOldUpper);
+    a->mUpperAnmHeap[2].setIdx(s_ch_old_upper);
   }
   a->cancelFmChainGrabFromOut();
   a->field_0x3400 = a->field_0x3404 = 0.0f;
@@ -74,7 +74,7 @@ void zm_swchain_release(::daAlink_c* a) {
 // 120 across, 100 up/down from his position), where he could take it (on the
 // ground, not Z-targeting): its no. + 1, else 0
 int zm_swchain_near(daPy_lk_c* b, ::daAlink_c* a) {
-  if (a == nullptr || s_chHeld || b->mpAttnActorLockOn != nullptr ||
+  if (a == nullptr || s_ch_held || b->mpAttnActorLockOn != nullptr ||
       !b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) ||
       !b->mAcch.ChkGroundHit() || b->mEquipItem == daPy_lk_c::daPyItem_BOKO_e) {
     return 0;
@@ -120,7 +120,7 @@ bool zm_swchain_check(daPy_lk_c* b) {
 // (hit, fall, event - before TP's code would run Link with the chain hold still
 // set); TP's prompt over WW's own labels
 void zm_swchain_frame(daPy_lk_c* b) {
-  if (s_chHeld) {
+  if (s_ch_held) {
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e ||
         ::dComIfGp_event_runCheck()) {
       zm_swchain_release(::daAlink_getAlinkActorClass());
@@ -166,22 +166,22 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   m3598 = 0.0f;
   setSingleMoveAnime(ANM_WAITPUSHPULL, m_HIO->mPushpull.m.field_0x0, 0.0f, -1,
                      m_HIO->mPushpull.m.field_0x4);
-  s_chAnm = ANM_WAITPUSHPULL;
+  s_ch_anm = ANM_WAITPUSHPULL;
   // TP Link holds it: this chain, his chain hold animation (TP procFmChainUp,
   // then setUpperAnime CHAIN)
   a->field_0x2fa3 = u8(no);
   const u16 up = a->mUpperAnmHeap[2].getIdx();
-  s_chOldUpper = up == ::dRes_ID_ALANM_BCK_CHAIN_e ? u16(0xFFFF) : up;
+  s_ch_old_upper = up == ::dRes_ID_ALANM_BCK_CHAIN_e ? u16(0xFFFF) : up;
   a->mUpperAnmHeap[2].setIdx(::dRes_ID_ALANM_BCK_CHAIN_e);
   a->field_0x3400 = a->field_0x3404 = 0.0f;
   a->field_0x342c = a->field_0x3430 = 0.0f;
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
                            ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
-  s_chHeld = true;
-  s_chByA = by_a;
-  s_chYank = 0;
-  s_chStrain = false;
-  s_chTrace = 0;
+  s_ch_held = true;
+  s_ch_by_a = by_a;
+  s_ch_yank = 0;
+  s_ch_strain = false;
+  s_ch_trace = 0;
   ::zm::dev("swchain: grabbed chain {} with {} (actor {})", no,
             by_a ? "A" : "R", (const void*)a->field_0x2844.getActor());
   return TRUE;
@@ -193,28 +193,28 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
 BOOL daPy_lk_c::procZmChain() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   fopAc_ac_c* chain = a != nullptr ? a->field_0x2844.getActor() : nullptr;
-  if (a == nullptr || chain == nullptr || a->field_0x2fa3 == 0 || !s_chHeld) {
+  if (a == nullptr || chain == nullptr || a->field_0x2fa3 == 0 || !s_ch_held) {
     zm_swchain_release(a);
     return checkNextMode(0);
   }
   // let go of R (or A, if A took it): let go of it (TP checkUpperItemAction:
   // !wallGrabButton)
-  if (!(s_chByA ? doButton() : spActionButton()) && s_chYank == 0) {
+  if (!(s_ch_by_a ? doButton() : spActionButton()) && s_ch_yank == 0) {
     zm_swchain_release(a);
     return checkNextMode(0);
   }
   // what the chain did to TP Link since his last frame
   if (a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL) &&
-      s_chYank == 0) {
+      s_ch_yank == 0) {
     // TP procFmChainStrongPull: the yank, standing
-    s_chYank = kChainYankFrames;
+    s_ch_yank = kChainYankFrames;
     setSingleMoveAnime(ANM_WALKPULL, 2.0f * m_HIO->mPushpull.m.field_0x10, 0.0f,
                        -1, 3.0f);
-    s_chAnm = ANM_WALKPULL;
+    s_ch_anm = ANM_WALKPULL;
     voiceStart(19);  // (WW's push/pull strain voice)
     ::zm::dev("swchain: force pull");
   }
-  s_chStrain = a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_PULL_END) != 0;
+  s_ch_strain = a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_PULL_END) != 0;
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
                            ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
   // the chain holds him back (TP execute: current.pos += field_0x3400/3404 and
@@ -229,16 +229,16 @@ BOOL daPy_lk_c::procZmChain() {
   const s16 face = cLib_targetAngleY(&current.pos, &chain->home.pos);
   cLib_addCalcAngleS(&shape_angle.y, face, 2, 0x2000, 0x800);
   m3598 = 0.0f;
-  if (s_chYank > 0) {
-    --s_chYank;
+  if (s_ch_yank > 0) {
+    --s_ch_yank;
     mNormalSpeed = 0.0f;
     current.angle.y = shape_angle.y;
     // TP's frame of the yank (the chain only checked < 20 to start it)
-    a->mUnderFrameCtrl[0].setFrame(f32(kChainYankFrames - s_chYank));
-    if (s_chYank == 0) {
+    a->mUnderFrameCtrl[0].setFrame(f32(kChainYankFrames - s_ch_yank));
+    if (s_ch_yank == 0) {
       setSingleMoveAnime(ANM_WAITPUSHPULL, m_HIO->mPushpull.m.field_0x0, 0.0f,
                          -1, 3.0f);
-      s_chAnm = ANM_WAITPUSHPULL;
+      s_ch_anm = ANM_WAITPUSHPULL;
     }
     return TRUE;
   }
@@ -257,7 +257,7 @@ BOOL daPy_lk_c::procZmChain() {
       mStickDistance > 0.05f ? kChainMaxSpeed * stick * stick : 0.0f;
   if (mStickDistance > 0.05f) {
     s16 move = m34E8;
-    if (s_chStrain) {
+    if (s_ch_strain) {
       const s16 d = s16(move - shape_angle.y);
       if (d >= 0x3800 && d < 0x7F80) {
         move = s16(shape_angle.y + 0x7F80);
@@ -273,7 +273,7 @@ BOOL daPy_lk_c::procZmChain() {
   const bool away = std::abs(s16(current.angle.y - shape_angle.y)) >= 0x3800;
   daPy_ANM anm = mNormalSpeed < 0.5f ? ANM_WAITPUSHPULL
                                      : (away ? ANM_WALKPULL : ANM_WALKPUSH);
-  if (anm != s_chAnm) {
+  if (anm != s_ch_anm) {
     if (anm == ANM_WAITPUSHPULL) {
       setSingleMoveAnime(anm, m_HIO->mPushpull.m.field_0x0, 0.0f, -1,
                          m_HIO->mPushpull.m.field_0x4);
@@ -284,7 +284,7 @@ BOOL daPy_lk_c::procZmChain() {
       setSingleMoveAnime(anm, m_HIO->mPushpull.m.field_0x8, 0.0f, -1,
                          m_HIO->mPushpull.m.field_0xC);
     }
-    s_chAnm = anm;
+    s_ch_anm = anm;
   }
   J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
   if (taut && anm == ANM_WALKPULL && fc.getEnd() > 0) {
@@ -307,10 +307,10 @@ BOOL daPy_lk_c::procZmChain() {
   a->mUnderFrameCtrl[0].setFrame((taut && anm == ANM_WALKPULL && end > 0.0f)
                                      ? fc.getFrame() / end * kChainTpPullLen
                                      : 0.0f);
-  if ((s_chTrace++ % 30) == 0) {
+  if ((s_ch_trace++ % 30) == 0) {
     ::zm::dev(
         "swchain: hold speed {:.1f} taut {} strain {} face {:#x} move {:#x} hand {:.0f},{:.0f},{:.0f}",
-        mNormalSpeed, int(taut), int(s_chStrain), u16(shape_angle.y),
+        mNormalSpeed, int(taut), int(s_ch_strain), u16(shape_angle.y),
         u16(current.angle.y), mRightHandPos.x, mRightHandPos.y,
         mRightHandPos.z);
   }
@@ -323,11 +323,11 @@ BOOL daPy_lk_c::procZmChain() {
 // always active; its end ~100 ahead. =3: no spawn - the stage's own chains made
 // active (their second switch, set by an earlier puzzle in TP).
 void ww_lab_swchain(::daAlink_c* alink) {
-  static const int s_on = [] {
+  static const int kDevSwChainOn = [] {
     const char* v = std::getenv("ZM_DEV_SWCHAIN");
     return v ? std::atoi(v) : 0;
   }();
-  if (!s_on) {
+  if (!kDevSwChainOn) {
     return;
   }
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
@@ -347,7 +347,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
   s_done = fopAcM_GetID(alink);
   // 3: the stage's own chains made active (their second switch: an earlier
   // puzzle in TP)
-  if (s_on == 3) {
+  if (kDevSwChainOn == 3) {
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
           fopAc_ac_c* c = (fopAc_ac_c*)ac;
@@ -368,7 +368,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
     return;
   }
   // 2: to his right (side view)
-  const s16 yaw = s16(alink->shape_angle.y - (s_on == 2 ? 0x4000 : 0));
+  const s16 yaw = s16(alink->shape_angle.y - (kDevSwChainOn == 2 ? 0x4000 : 0));
   cXyz pos(alink->current.pos.x + 190.0f * cM_ssin(yaw), alink->current.pos.y,
            alink->current.pos.z + 190.0f * cM_scos(yaw));
   csXyz ang(s16(0xFF0A), s16(yaw + 0x8000), 0);

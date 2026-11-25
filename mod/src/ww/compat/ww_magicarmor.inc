@@ -15,9 +15,9 @@
 // here. Included in player_tu.cpp, inside namespace ww.
 
 namespace {
-int s_armorDrainWait = 0;  // TP field_0x2fc3
+int s_armor_drain_wait = 0;  // TP field_0x2fc3
 // TP field_0x2fd7: the armor powered (1) / out of rupees (0), -1 unknown
-int s_armorOn = -1;
+int s_armor_on = -1;
 
 // Dusklight's setting is NORMAL (rupees drain): TP's own checkMagicArmorHeavy
 // says so with no rupees - asked with the count at 0 for a moment (the
@@ -37,8 +37,9 @@ bool zm_armor_rupee_mode(const ::daAlink_c* a) {
 // left in NORMAL; Dusklight's other modes as TP decides)
 bool zm_magic_armor_glow() {
   // dev: always (look checks)
-  static const bool s_devGlow = std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
-  if (s_devGlow) {
+  static const bool kDevArmorGlowOn =
+      std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
+  if (kDevArmorGlowOn) {
     return true;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -52,7 +53,7 @@ bool zm_magic_armor_heavy() {
 }
 
 // the damage being dealt is TP's freezing ice (ww_freezefire.inc)
-bool g_zmIceDamage = false;
+bool g_zm_ice_damage = false;
 
 // setDamagePoint (port rule): damage through TP Link's setDamagePoint (TP's
 // multipliers and Magic Armor). TP's i_checkZoraMag (the Zora Armor's weakness,
@@ -62,7 +63,7 @@ void zm_damage_point(daPy_lk_c* b, f32 amount) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (amount < 0.0f && a != nullptr) {
     const bool tg_hit = b->mCyl.ChkTgHit();
-    const bool zora_mag = g_zmIceDamage ||
+    const bool zora_mag = g_zm_ice_damage ||
                           b->mCurProc == daPy_lk_c::daPyProc_ZM_FREEZE_e ||
                           (tg_hit && (zm_tp_ice_hit(b->mCyl.GetTgHitGObj()) ||
                                       zm_tp_fire_hit(b->mCyl.GetTgHitGObj())));
@@ -78,23 +79,23 @@ void zm_magic_armor_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || !a->checkMagicArmorWearAbility() ||
       !zm_armor_rupee_mode(a)) {
-    s_armorOn = -1;
+    s_armor_on = -1;
     return;
   }
   if (a->checkMagicArmorNoDamage() && !::dComIfGp_event_runCheck()) {
-    if (s_armorDrainWait == 0) {
-      s_armorDrainWait = 10;
+    if (s_armor_drain_wait == 0) {
+      s_armor_drain_wait = 10;
       ::dComIfGp_setItemRupeeCount(-1);
     } else {
-      --s_armorDrainWait;
+      --s_armor_drain_wait;
     }
   }
   const int on = ::dComIfGs_getRupee() != 0 ? 1 : 0;
-  if (s_armorOn >= 0 && on != s_armorOn) {
+  if (s_armor_on >= 0 && on != s_armor_on) {
     ::mDoAud_seStart(on ? ::Z2SE_AL_M_ARMER_RECOVER : ::Z2SE_AL_M_ARMER_TURNOFF,
                      nullptr, 0, 0);
     ::zm::dev("magic armor: {}",
               on ? "back on (rupees)" : "out of rupees - heavy");
   }
-  s_armorOn = on;
+  s_armor_on = on;
 }

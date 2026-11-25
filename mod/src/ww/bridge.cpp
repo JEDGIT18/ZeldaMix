@@ -20,20 +20,20 @@
 namespace zm {
 
 namespace {
-daAlink_c* g_alink = nullptr;        // TP's player while WW Link is active
-const void* g_wwBody = nullptr;      // the ww::daPy_lk_c instance
-std::bitset<0x10000> g_wwEventBits;  // WW story flags (never TP's save)
+daAlink_c* g_alink = nullptr;          // TP's player while WW Link is active
+const void* g_ww_body = nullptr;       // the ww::daPy_lk_c instance
+std::bitset<0x10000> g_ww_event_bits;  // WW story flags (never TP's save)
 // WW Link's code asked to hand Link to TP's code (ww_request_handoff), and
 // why; taken by ww_take_handoff_request.
-bool g_handoffRequested = false;
-const char* g_handoffWhy = "";
+bool g_handoff_requested = false;
+const char* g_handoff_why = "";
 }  // namespace
 
 // Sets the pair the WW body acts through: TP's player and the ww::daPy_lk_c
 // (both null when the body is gone).
 void ww_bridge_set(daAlink_c* alink, const void* ww_body) {
   g_alink = alink;
-  g_wwBody = ww_body;
+  g_ww_body = ww_body;
 }
 
 // TP Link's sword hit material: daAlink_c::checkLightSwordMtrl turns the Light
@@ -56,7 +56,7 @@ struct RecentHit {
   int age = 0, cap = 0;
 };
 // The enemies he hit lately; when all 8 are taken, a new hit reuses the first.
-RecentHit g_recentHits[8];
+RecentHit g_recent_hits[8];
 }  // namespace
 
 void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
@@ -67,8 +67,8 @@ void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
     if (row->proc_enum != fopAcM_GetName(enemy)) {
       continue;
     }
-    RecentHit* slot = &g_recentHits[0];
-    for (RecentHit& h : g_recentHits) {
+    RecentHit* slot = &g_recent_hits[0];
+    for (RecentHit& h : g_recent_hits) {
       if (h.id == fopAcM_GetID(enemy) || h.id == fpcM_ERROR_PROCESS_ID_e) {
         slot = &h;
         break;
@@ -83,7 +83,7 @@ void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
 // or after him), so the cap is applied over the next frames, counting down as
 // the enemy's own timer would.
 void ww_enemy_hit_windows_frame() {
-  for (RecentHit& h : g_recentHits) {
+  for (RecentHit& h : g_recent_hits) {
     if (h.id == fpcM_ERROR_PROCESS_ID_e) {
       continue;
     }
@@ -221,8 +221,9 @@ u8 ww_tp_sword_mtrl() {
     return dCcD_MTRL_NONE;
   }
   // lab: as in the Palace of Twilight
-  static const bool s_labLight = std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;
-  if (s_labLight) {
+  static const bool kDevLightMtrlOn =
+      std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;
+  if (kDevLightMtrlOn) {
     return dCcD_MTRL_LIGHT;
   }
   g_alink->checkLightSwordMtrl();
@@ -265,7 +266,7 @@ int ww_at_spl_from_tp(int tp_spl) {
 }
 
 fopAc_ac_c* ww_tp_actor(const void* actor) {
-  if (actor != nullptr && actor == g_wwBody && g_alink != nullptr) {
+  if (actor != nullptr && actor == g_ww_body && g_alink != nullptr) {
     return g_alink;
   }
   return const_cast<fopAc_ac_c*>(reinterpret_cast<const fopAc_ac_c*>(actor));
@@ -273,9 +274,9 @@ fopAc_ac_c* ww_tp_actor(const void* actor) {
 
 fopAc_ac_c* ww_player(int idx) {
   fopAc_ac_c* p = ::dComIfGp_getPlayer(idx);
-  if (p != nullptr && p == g_alink && g_wwBody != nullptr) {
+  if (p != nullptr && p == g_alink && g_ww_body != nullptr) {
     return const_cast<fopAc_ac_c*>(
-        reinterpret_cast<const fopAc_ac_c*>(g_wwBody));
+        reinterpret_cast<const fopAc_ac_c*>(g_ww_body));
   }
   return p;
 }
@@ -291,9 +292,9 @@ bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code) {
   if (special_code == 1) {
     return true;
   }
-  static const f32 s_slideCos =
+  static const f32 kSlideCos =
       cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
-  return special_code != 2 && normal_y < s_slideCos;
+  return special_code != 2 && normal_y < kSlideCos;
 }
 
 // TP's daAlink_c::checkNoLandDamageSlidePolygon (d_a_alink_damage.inc:70-85):
@@ -309,9 +310,9 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
     }
     cM3dGPla poly;
     ::dComIfG_Bgsp().GetTriPla(gnd, &poly);
-    static const f32 s_slideCos =
+    static const f32 kSlideCos =
         cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
-    if (poly.mNormal.y < s_slideCos) {
+    if (poly.mNormal.y < kSlideCos) {
       return true;
     }
   }
@@ -325,24 +326,24 @@ bool ww_event_bit(u16 flag) {
   if (flag == 0x0B20 && hurricane_learned()) {
     return true;
   }
-  return g_wwEventBits.test(flag);
+  return g_ww_event_bits.test(flag);
 }
-void ww_set_event_bit(u16 flag, bool on) { g_wwEventBits.set(flag, on); }
+void ww_set_event_bit(u16 flag, bool on) { g_ww_event_bits.set(flag, on); }
 
 // WW Link's code asks to hand Link to TP's code; the end of his frame
 // (ww_body_execute) takes the request with ww_take_handoff_request, which
 // returns it once and clears it.
 void ww_request_handoff(const char* why) {
-  g_handoffRequested = true;
-  g_handoffWhy = why;
+  g_handoff_requested = true;
+  g_handoff_why = why;
 }
 
 bool ww_take_handoff_request(const char** why) {
-  const bool r = g_handoffRequested;
+  const bool r = g_handoff_requested;
   if (why) {
-    *why = g_handoffWhy;
+    *why = g_handoff_why;
   }
-  g_handoffRequested = false;
+  g_handoff_requested = false;
   return r;
 }
 

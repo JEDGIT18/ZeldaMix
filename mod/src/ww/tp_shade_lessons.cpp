@@ -201,11 +201,11 @@ void gift_on_message(u32 id);  // below
 // Shade's gifts (gift_on_message).
 void on_msg_set_index(ModContext*, void* args, void*, void*) {
   dMsgObject_c* mo = mods::arg<dMsgObject_c*>(args, 0);
-  static const bool s_dump = env_on("ZM_DEV_MSGDUMP");
-  if (s_dump) {
+  static const bool kDump = env_on("ZM_DEV_MSGDUMP");
+  if (kDump) {
     dump_group(mo);
   }
-  if (s_dump || env_on("ZM_DEV_SHADETRACE")) {
+  if (kDump || env_on("ZM_DEV_SHADETRACE")) {
     zm::dev("msg shown: id {} (asked {}) group {} (sword {:#x} shield {:#x})",
             mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
             static_cast<int>(dMsgObject_getGroupID()),
@@ -486,9 +486,9 @@ bool arrow_lesson(int type) { return type >= 3; }
 // extra frames for the Fire Arrow after the gust stagger (WW mode)
 constexpr int kFireWindow = 60;
 // the item he holds up (shade_gift_show), until the next line shows
-int g_giftShow = -1;
-int g_lessonType = -1;             // the lesson Shade's TP type (not a divide)
-daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
+int g_gift_show = -1;
+int g_lesson_type = -1;             // the lesson Shade's TP type (not a divide)
+daNpc_Kn_c* g_lesson_kn = nullptr;  // (lab bot)
 
 void place_step_items(int mode);  // below
 
@@ -577,8 +577,8 @@ void test_start(daNpc_Kn_c* kn) {
 void on_kn_execute_post(ModContext*, void* args, void*, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
   if (kn->mDivideNo == 0 || kn->mDivideNo > 2) {
-    g_lessonType = kn->mType;
-    g_lessonKn = kn;
+    g_lesson_type = kn->mType;
+    g_lesson_kn = kn;
     // His lesson events open with him turning to face the player (ECut_*Explain
     // / *SkillGet prm 0: step() until his facing matches). WW Link's blows land
     // from closer than TP Link's (a jump attack ends ~90 from him, inside the
@@ -588,7 +588,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     // line.
     daAlink_c* pl = daAlink_getAlinkActorClass();
     if (ww_lessons() && pl != nullptr && dComIfGp_event_runCheck()) {
-      static int s_evId = -2;
+      static int s_ev_id = -2;
       const int ev = dComIfGp_getEventManager().getRunEventName() != nullptr
                          ? static_cast<int>(kn->mEvtId)
                          : -1;
@@ -596,8 +596,8 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
       const bool lesson_ev =
           name != nullptr && (std::strstr(name, "_EXPLAIN") != nullptr ||
                               std::strstr(name, "SKILL_GET") != nullptr);
-      if (lesson_ev && s_evId != ev) {
-        s_evId = ev;
+      if (lesson_ev && s_ev_id != ev) {
+        s_ev_id = ev;
         cXyz d = pl->current.pos - kn->current.pos;
         d.y = 0.0f;
         const f32 dist = d.absXZ();
@@ -616,7 +616,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
         }
       }
       if (!lesson_ev) {
-        s_evId = -2;
+        s_ev_id = -2;
       }
     }
     // His events stop the arena's actors; a WW magic arrow that struck him as
@@ -625,22 +625,22 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     // drawn in the event). At each of his events his arrows go (TP arrow
     // shells: their WW arrows and effects go with them; a new one is nocked
     // when he aims again).
-    static bool s_evPrev = false;
+    static bool s_ev_prev = false;
     const bool ev_now = dComIfGp_event_runCheck();
-    if (ww_lessons() && ev_now && !s_evPrev && pl != nullptr) {
+    if (ww_lessons() && ev_now && !s_ev_prev && pl != nullptr) {
       const int n = ww::zm_drop_arrows_now();
       if (n > 0) {
         zm::dev("shade: his event began: {} WW arrow / arrow effect(s) removed",
                 n);
       }
     }
-    s_evPrev = ev_now;
+    s_ev_prev = ev_now;
     // (lab trace: in his events, every second: his facing vs the player's
     // direction, the distance)
     static int s_tr = 0;
-    static const bool s_trace = env_on("ZM_DEV_SHADETRACE");
+    static const bool kTrace = env_on("ZM_DEV_SHADETRACE");
     daAlink_c* tl = daAlink_getAlinkActorClass();
-    if (s_trace && dComIfGp_event_runCheck() && tl != nullptr &&
+    if (kTrace && dComIfGp_event_runCheck() && tl != nullptr &&
         (++s_tr % 30) == 0) {
       zm::dev(
           "shade turn: his {:#06x} to player {:#06x} dist {:.0f} player ({:.0f},{:.0f}) spd {:.1f} motion {} step {}",
@@ -651,11 +651,11 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
           kn->mMotionSeqMngr.getStepNo());
     }
     // (trace: the lesson's flag, set by TP's flow at its SKILL_GET)
-    static int s_flagSeen = -1;
+    static int s_flag_seen = -1;
     if (kn->mType >= 1 && kn->mType <= 6) {
       const bool on = dComIfGs_isEventBit(kLessonFlags[kn->mType - 1].flag);
-      if (static_cast<int>(on) != s_flagSeen) {
-        s_flagSeen = on;
+      if (static_cast<int>(on) != s_flag_seen) {
+        s_flag_seen = on;
         zm::dev("shade: lesson {} flag {:#x} {}", kn->mType + 1,
                 kLessonFlags[kn->mType - 1].flag, on ? "SET" : "not set");
       }
@@ -820,7 +820,7 @@ void on_meter_execute_post(ModContext*, void*, void*, void*) {
 // No bow at a lesson that needs one (4-7): after his "I do" talk (its "Very
 // well..." line says so, tp_shade_text.cpp) TP's own "I do not" scene change
 // sends him back to the field
-bool g_noBowBack = false;  // (not read)
+bool g_no_bow_back = false;  // (not read)
 // Hook of daNpc_Kn_c::ECut_secondEncount: the above, at the cut's step with
 // prm 10.
 void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
@@ -861,10 +861,10 @@ void gift_on_message(u32 id) {
     return;
   }
   s_last = id;
-  if (g_giftShow >= 0) {
+  if (g_gift_show >= 0) {
     zm::dev("shade: gift shown until line {}", id);
   }
-  g_giftShow = -1;
+  g_gift_show = -1;
   for (const Gift& g : kGifts) {
     if (g.msg == id) {
       give(g);
@@ -873,7 +873,7 @@ void gift_on_message(u32 id) {
     // held up there filled the screen; the title card's shot shows Link: the
     // holdup and fanfare go there)
     if (g.banner == id && g.item >= 0 && owned(g.item)) {
-      g_giftShow = g.item;
+      g_gift_show = g.item;
       ww_bgm_start(0x80000002);  // WW's item-get fanfare (JA_BGM_ITEM_GET)
       zm::dev("shade: gift held up at the title card {} (WW item-get fanfare)",
               id);
@@ -888,17 +888,17 @@ void gift_on_message(u32 id) {
 // to draw, let go to shoot; Hurricane: B held 2.7 s); his stagger: B, A (jump
 // attack). =2: the WRONG answer - sword only (B / A) in every step.
 void on_shade_pad_read(ModContext*, void*, void*, void*) {
-  static const int s_bot = [] {
+  static const int kBot = [] {
     const char* v = std::getenv("ZM_DEV_SHADEBOT");
     return v ? std::atoi(v) : 0;
   }();
-  if (s_bot == 0 || !ww_lessons() || g_lessonKn == nullptr) {
+  if (kBot == 0 || !ww_lessons() || g_lesson_kn == nullptr) {
     return;
   }
   static int s_mode = -1, s_c = 0, s_n = 0;
   static u32 s_prev = 0;
   u32 hold = PAD_TRIGGER_L;
-  const int m = g_lessonKn->mActionMode;
+  const int m = g_lesson_kn->mActionMode;
   if (m != s_mode) {
     s_mode = m;
     s_c = 0;
@@ -916,12 +916,12 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
   if (dComIfGp_event_runCheck()) {
     hold = (s_n % 20) < 3 ? PAD_BUTTON_A : 0;
     s_c = 0;
-  } else if (s_bot == 2 && m == 19) {
+  } else if (kBot == 2 && m == 19) {
     // (a plain spin attack: released before the Hurricane's 47 frames)
     if (s_c % 60 < 25) {
       hold |= PAD_BUTTON_B;
     }
-  } else if (s_bot == 2 && m != 2) {
+  } else if (kBot == 2 && m != 2) {
     const int c = s_c % 30;
     press(PAD_BUTTON_B, 0, c);
     press(PAD_BUTTON_A, 15, c);
@@ -995,16 +995,16 @@ bool shade_ww_lessons() { return ww_lessons(); }
 int shade_gift_show() {
   // (his event is gone: a reset, a skip)
   if (!dComIfGp_event_runCheck()) {
-    g_giftShow = -1;
+    g_gift_show = -1;
   }
-  return ww_lessons() ? g_giftShow : -1;
+  return ww_lessons() ? g_gift_show : -1;
 }
 int shade_lesson_item() {
   if (!ww_lessons()) {
     return -1;
   }
   for (const Gift& g : kGifts) {
-    if (g.type == g_lessonType) {
+    if (g.type == g_lesson_type) {
       return g.item;
     }
   }
@@ -1012,7 +1012,7 @@ int shade_lesson_item() {
 }
 int shade_item_button(int item) { return item_button(item); }
 bool shade_bow_owned() { return bow_owned(); }
-bool shade_bow_lesson() { return arrow_lesson(g_lessonType); }
+bool shade_bow_lesson() { return arrow_lesson(g_lesson_type); }
 
 // Installs the Shade's text (tp_shade_text.cpp) and lesson hooks, and the lab
 // bot's for ZM_DEV_SHADEBOT; a failed hook is only traced. Called by

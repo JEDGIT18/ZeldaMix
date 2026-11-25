@@ -67,18 +67,18 @@ void ww_lab_cannon(::daAlink_c* alink) {
       b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
       b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
       // (zm_calc_subject_angle keeps its own pitch)
-      g_zmAimPitchSet = b->mBodyAngle.x;
+      g_zm_aim_pitch_set = b->mBodyAngle.x;
     } else {
-      g_zmAimPitchSet = 0x7FFF;
+      g_zm_aim_pitch_set = 0x7FFF;
     }
   }
   static const char* s_on = std::getenv("ZM_DEV_CANNON");
   if (!s_on) {
     return;
   }
-  static const fpc_ProcID s_first = fopAcM_GetID(alink);
+  static const fpc_ProcID kFirst = fopAcM_GetID(alink);
   // (after the stage is entered again)
-  if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == s_first) {
+  if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == kFirst) {
     return;
   }
   static int s_wait = 0;
@@ -141,7 +141,7 @@ void ww_lab_cannon(::daAlink_c* alink) {
 namespace {
 // The moving BG actor his hookshot made hook-carried (fpcM_ERROR_PROCESS_ID_e:
 // none).
-fpc_ProcID s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
+fpc_ProcID s_hook_bg_carry = fpcM_ERROR_PROCESS_ID_e;
 }  // namespace
 
 // His hookshot stuck in `poly`: the moving BG actor it belongs to is
@@ -155,7 +155,7 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
     return;
   }
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
-  s_hookBgCarry = fopAcM_GetID(a);
+  s_hook_bg_carry = fopAcM_GetID(a);
   ::zm::dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
             int(fopAcM_GetName(a)));
 }
@@ -171,11 +171,11 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
 // Link): his own fly keeps running through that event (ww_body_own_event, not
 // the event hand-off), and the carry ends when his fly does.
 bool zm_cannon_hook_fly(daPy_lk_c* b) {
-  if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e || b == nullptr ||
+  if (s_hook_bg_carry == fpcM_ERROR_PROCESS_ID_e || b == nullptr ||
       b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
     return false;
   }
-  fopAc_ac_c* a = ::fopAcM_SearchByID(s_hookBgCarry);
+  fopAc_ac_c* a = ::fopAcM_SearchByID(s_hook_bg_carry);
   return a != nullptr && fopAcM_GetName(a) == ::fpcNm_Obj_SCannon_e;
 }
 
@@ -183,11 +183,11 @@ bool zm_cannon_hook_fly(daPy_lk_c* b) {
 // for (`puppet` true): the hook carry ends once his hookshot no longer holds
 // him (the Sky Cannon: once his fly ends); in a TP event it ends at once.
 void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
-  if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e) {
+  if (s_hook_bg_carry == fpcM_ERROR_PROCESS_ID_e) {
     return;
   }
   bool keep = false;
-  fopAc_ac_c* carried = ::fopAcM_SearchByID(s_hookBgCarry);
+  fopAc_ac_c* carried = ::fopAcM_SearchByID(s_hook_bg_carry);
   if (carried != nullptr && fopAcM_GetName(carried) == ::fpcNm_Obj_SCannon_e) {
     // (TP: until his fly ends)
     keep = !puppet && b != nullptr &&
@@ -202,12 +202,12 @@ void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
   if (keep) {
     return;
   }
-  if (fopAc_ac_c* a = ::fopAcM_SearchByID(s_hookBgCarry)) {
+  if (fopAc_ac_c* a = ::fopAcM_SearchByID(s_hook_bg_carry)) {
     ::fopAcM_OffStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   }
   ::zm::dev("hookshot: lets go of the moving BG ({})",
             puppet ? "TP event" : "hookshot done");
-  s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
+  s_hook_bg_carry = fpcM_ERROR_PROCESS_ID_e;
 }
 
 // Each frame of a TP event he stands in for (dev trace): the event's name and

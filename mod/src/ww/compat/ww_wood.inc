@@ -67,8 +67,9 @@ Wood s_wood;
 
 // Returns true when ZM_DEV_WOODTRACE is set (the place / tip trace).
 bool wood_trace() {
-  static const bool s = std::getenv("ZM_DEV_WOODTRACE") != nullptr;
-  return s;
+  static const bool kDevWoodTraceOn =
+      std::getenv("ZM_DEV_WOODTRACE") != nullptr;
+  return kDevWoodTraceOn;
 }
 
 // TP's Wooden Sword model data (TP Link's clothes archive: al_SWB.bmd, loaded
@@ -183,33 +184,33 @@ void zm_wood_frame(daPy_lk_c* b) {
   if (!sword) {
     return;
   }
-  static const bool s_readBack = [] {
+  static const bool kReadBack = [] {
     if (const char* v = std::getenv("ZM_DEV_WOODBACK")) {
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &s_back[0], &s_back[1], &s_back[2],
                   &s_back[3], &s_back[4], &s_back[5]);
     }
     return true;
   }();
-  (void)s_readBack;
+  (void)kReadBack;
   s_wood.in_hand = b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e &&
                    b->mpEquipItemModel != nullptr;
   if (s_wood.in_hand) {
     // on the Hero's blade line: SWAroot (moved by WW's sword animations), the
     // blade along nsword_top
-    static const s16 s_bladeAngle = s16(cM_atan2s(kBladeTop.y, kBladeTop.x));
+    static const s16 kBladeAngle = s16(cM_atan2s(kBladeTop.y, kBladeTop.x));
     ::mDoMtx_stack_c::copy(
         b->mpEquipItemModel->getAnmMtx(SWA_JNT_SWAROOT_JNT_e));
-    ::mDoMtx_stack_c::ZrotM(s_bladeAngle);
+    ::mDoMtx_stack_c::ZrotM(kBladeAngle);
     // lab, live: a line WOODHAND=tx,ty,tz,rxDeg,ryDeg,rzDeg,sx,syz in the
     // tuning file (ZM_DEV_LANTERN_FILE), re-read every 10 frames: along the
     // blade, across, ..., the scale of its length / thickness
     //
     // (user, 2026-11-24: his fist on the wrapped handle)
     static f32 s_hand[8] = {2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.6f};
-    static int s_handTick = 0;
-    static const char* s_handFile = std::getenv("ZM_DEV_LANTERN_FILE");
-    if (s_handFile != nullptr && (s_handTick++ % 10) == 0) {
-      if (FILE* f = std::fopen(s_handFile, "r")) {
+    static int s_hand_tick = 0;
+    static const char* s_hand_file = std::getenv("ZM_DEV_LANTERN_FILE");
+    if (s_hand_file != nullptr && (s_hand_tick++ % 10) == 0) {
+      if (FILE* f = std::fopen(s_hand_file, "r")) {
         char line[160];
         while (std::fgets(line, sizeof(line), f)) {
           if (!std::strncmp(line, "WOODHAND=", 9)) {
@@ -291,17 +292,18 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
   }
   // Lab: ZM_DEV_WOODPARRY=1 - the flash whenever he is locked on, to see it
   // without waiting for a TP enemy's parry chance (tp_parry.cpp / ww_parry.inc)
-  static const bool s_devChance = std::getenv("ZM_DEV_WOODPARRY") != nullptr;
-  const bool chance = s_devChance
+  static const bool kDevWoodParryOn =
+      std::getenv("ZM_DEV_WOODPARRY") != nullptr;
+  const bool chance = kDevWoodParryOn
                           ? b->mpAttnActorLockOn != nullptr
                           : (b->checkChanceMode() &&
                              dComIfGp_getDoStatus() == dActStts_PARRY_e);
   if (s_wood.placed && s_wood.in_hand && !b->checkDemoSwordNoDraw(0) &&
       chance && b->m355C == 0) {
-    static const GXColor g_prm1 = {0x80, 0xFF, 0x64, 0xFF};
+    static const GXColor kGreenPrm1 = {0x80, 0xFF, 0x64, 0xFF};
     JPABaseEmitter* e = dComIfGp_particle_setP1(
         dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, nullptr, nullptr,
-        0xFF, nullptr, -1, &g_prm1, &g_prm1, nullptr);
+        0xFF, nullptr, -1, &kGreenPrm1, &kGreenPrm1, nullptr);
     dComIfGp_getVibration().StartShock(6, 1, cXyz(0.0f, 1.0f, 0.0f));
     if (e != nullptr) {
       // on the blade, along it (WW puts it on the blade joint, blade along x -
@@ -420,13 +422,13 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
 // Lab: ZM_DEV_EQUIP=3 - TP's Wooden Sword and Wooden Shield, once per Link, TP
 // Link's models too (his draw hook)
 void ww_wood_lab(daAlink_c* link) {
-  static const bool s_on = [] {
+  static const bool kDevEquipOn = [] {
     const char* v = std::getenv("ZM_DEV_EQUIP");
     return v && *v == '3';
   }();
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
   static int s_frames = 0;
-  if (!s_on || link == nullptr || s_done == fopAcM_GetID(link)) {
+  if (!kDevEquipOn || link == nullptr || s_done == fopAcM_GetID(link)) {
     return;
   }
   if (++s_frames < 30) {

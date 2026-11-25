@@ -28,7 +28,7 @@ namespace zm {
 
 namespace {
 // WW Link ran Link last frame (the combos run before Link's execute)
-bool s_wwRan = false;
+bool s_ww_ran = false;
 
 // TP's own handleQuickTransform, handed to zm_wolf_quick.
 void orig_quick(daAlink_c* a) { AlinkQuickTransform::g_orig(a); }
@@ -38,7 +38,7 @@ void orig_quick(daAlink_c* a) { AlinkQuickTransform::g_orig(a); }
 void on_quick_transform(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   ww::daPy_lk_c* b = ww_body();
-  if (s_wwRan && b != nullptr) {
+  if (s_ww_ran && b != nullptr) {
     ww::zm_wolf_quick(a, b, orig_quick);
   } else {
     AlinkQuickTransform::g_orig(a);
@@ -66,8 +66,8 @@ bool ww_fast_iron_boots_on() {
 // After each of Link's frames (hooks.cpp): who ran him, and TP's forced change
 // on his frames
 void ww_wolf_frame(daAlink_c* a) {
-  s_wwRan = ww_link_active();
-  if (s_wwRan && ww_body() != nullptr) {
+  s_ww_ran = ww_link_active();
+  if (s_ww_ran && ww_body() != nullptr) {
     ww::zm_wolf_after_ww(a, ww_body());
   }
 }

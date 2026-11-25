@@ -65,8 +65,8 @@ bool torch(s16 name) {
 
 // WW's tint (d_kankyo.cpp dKy_arrowcol_chg_move): 0x10 fire / 0x20 ice / 0x30
 // light rising, +0x30 falling
-int g_tintFlag = 0;
-f32 g_tintRatio = 0.0f;  // how far the tint is in (0..1)
+int g_tint_flag = 0;
+f32 g_tint_ratio = 0.0f;  // how far the tint is in (0..1)
 }  // namespace
 
 void fire_arrow_probe(const cXyz& pos) {
@@ -107,10 +107,10 @@ bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
 // WW's dKy_arrowcol_chg_on: starts the tint, `mode` 1 ice, 2 light, any other
 // fire; nothing while one runs.
 void arrow_tint_on(int mode) {
-  if (g_tintFlag != 0) {
+  if (g_tint_flag != 0) {
     return;  // (WW: one at a time)
   }
-  g_tintFlag = mode == 1 ? 0x20 : mode == 2 ? 0x30 : 0x10;
+  g_tint_flag = mode == 1 ? 0x20 : mode == 2 ? 0x30 : 0x10;
 }
 
 namespace {
@@ -172,47 +172,47 @@ void magic_arrows_frame() {
       g_probe->sph.ResetAtHit();
     }
   }
-  if (g_tintFlag == 0) {
+  if (g_tint_flag == 0) {
     return;
   }
   // WW's targets (fire, ice, light) in WW's 0-255 ambient; TP's ambient runs at
   // a quarter (its materials light x 4)
   static const s16 kAmb[3][3] = {
       {0xBE, 0x78, 0x78}, {0x3C, 0x96, 0xE6}, {0x50, 0x50, 0x14}};
-  static const f32 s_scale =
+  static const f32 kScale =
       std::getenv("ZM_DEV_TINTSCALE")
           ? static_cast<f32>(std::atof(std::getenv("ZM_DEV_TINTSCALE")))
           : 0.25f;
   // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
-  const s16* ww_amb = kAmb[((g_tintFlag >> 4) - 1) % 3];
-  const s16 amb[3] = {static_cast<s16>(ww_amb[0] * s_scale),
-                      static_cast<s16>(ww_amb[1] * s_scale),
-                      static_cast<s16>(ww_amb[2] * s_scale)};
-  if (g_tintFlag < 0x40) {
-    cLib_addCalc(&g_tintRatio, 1.0f, 0.5f, 0.1f, 0.001f);
-    if (g_tintRatio >= 1.0f) {
-      g_tintFlag += 0x30;
+  const s16* ww_amb = kAmb[((g_tint_flag >> 4) - 1) % 3];
+  const s16 amb[3] = {static_cast<s16>(ww_amb[0] * kScale),
+                      static_cast<s16>(ww_amb[1] * kScale),
+                      static_cast<s16>(ww_amb[2] * kScale)};
+  if (g_tint_flag < 0x40) {
+    cLib_addCalc(&g_tint_ratio, 1.0f, 0.5f, 0.1f, 0.001f);
+    if (g_tint_ratio >= 1.0f) {
+      g_tint_flag += 0x30;
     }
   } else {
-    cLib_addCalc(&g_tintRatio, 0.0f, 0.5f, 0.05f, 0.001f);
-    if (g_tintRatio < 1.0e-10f) {
-      g_tintRatio = 0.0f;
-      g_tintFlag = 0;
+    cLib_addCalc(&g_tint_ratio, 0.0f, 0.5f, 0.05f, 0.001f);
+    if (g_tint_ratio < 1.0e-10f) {
+      g_tint_ratio = 0.0f;
+      g_tint_flag = 0;
     }
   }
   dScnKy_env_light_c& env = g_env_light;
   dKy_actor_addcol_amb_set(static_cast<s16>(amb[0] - env.actor_amb_col.r),
                            static_cast<s16>(amb[1] - env.actor_amb_col.g),
                            static_cast<s16>(amb[2] - env.actor_amb_col.b),
-                           g_tintRatio);
+                           g_tint_ratio);
   dKy_bg_addcol_amb_set(static_cast<s16>(amb[0] - env.bg_amb_col[0].r),
                         static_cast<s16>(amb[1] - env.bg_amb_col[0].g),
                         static_cast<s16>(amb[2] - env.bg_amb_col[0].b),
-                        g_tintRatio);
+                        g_tint_ratio);
   dKy_bg1_addcol_amb_set(static_cast<s16>(amb[0] - env.bg_amb_col[1].r),
                          static_cast<s16>(amb[1] - env.bg_amb_col[1].g),
                          static_cast<s16>(amb[2] - env.bg_amb_col[1].b),
-                         g_tintRatio);
+                         g_tint_ratio);
 }
 
 }  // namespace zm

@@ -46,23 +46,23 @@ void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
 // (see the file comment).
 void on_kn_evt_order(ModContext*, void* args, void*, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
-  static const int s_evt = env_int("ZM_DEV_KNEVT");
+  static const int kEvt = env_int("ZM_DEV_KNEVT");
   // his first 200 orders dropped: Link free first (the lab gives him sword and
   // shield then)
   static int s_calls = 0;
-  if (s_evt > 0 && s_calls < 200) {
+  if (kEvt > 0 && s_calls < 200) {
     ++s_calls;
     return;
   }
   // then his next 30 orders are that event (one is enough once nothing else
   // runs)
   static int s_tries = 0;
-  if (s_evt > 0 && s_tries < 30) {
+  if (kEvt > 0 && s_tries < 30) {
     if (s_tries++ == 0) {
       zm::dev("lab: Shade type {} orders event {}", static_cast<int>(kn->mType),
-              s_evt);
+              kEvt);
     }
-    kn->mEvtNo = static_cast<u16>(s_evt);
+    kn->mEvtNo = static_cast<u16>(kEvt);
   }
   KnEvtOrder::g_orig(kn);
 }

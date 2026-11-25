@@ -12,11 +12,12 @@ class daAlink_c;
 namespace zm {
 
 // Lab (ww_boss_lab.inc STEER): a main stick wanted this frame, written into the
-// pad after the pad read for the next g_labStickFrames reads; and buttons
-// at the pad read: g_labPress pressed for one frame, g_labHold held while set.
-extern float g_labStickX, g_labStickY;
-extern int g_labStickFrames;
-extern u32 g_labPress, g_labHold;
+// pad after the pad read for the next g_lab_stick_frames reads; and buttons
+// at the pad read: g_lab_press pressed for one frame, g_lab_hold held while
+// set.
+extern float g_lab_stick_x, g_lab_stick_y;
+extern int g_lab_stick_frames;
+extern u32 g_lab_press, g_lab_hold;
 // Lab (ZM_DEV_PADSCRIPT): plays the pad script; called after TP's pad read.
 void dev_pad_script();
 

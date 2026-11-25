@@ -20,8 +20,8 @@
 // Included in player_tu.cpp after ww_zoraswim.inc, inside namespace ww.
 
 namespace {
-bool s_shFly = false;     // the flight (and the fall after it) began swimming
-bool s_shStatus = false;  // the aim's player status is set
+bool s_sh_fly = false;     // the flight (and the fall after it) began swimming
+bool s_sh_status = false;  // the aim's player status is set
 }  // namespace
 
 // Returns true while he is in the swim Clawshot proc.
@@ -31,17 +31,17 @@ bool zm_swimhook_on(daPy_lk_c* b) {
 
 // first person: aiming, no lock (ww_body.inc's hookshot camera)
 bool zm_swimhook_subject(daPy_lk_c* b) {
-  return zm_swimhook_on(b) && s_shStatus &&
+  return zm_swimhook_on(b) && s_sh_status &&
          dComIfGp_checkPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e) &&
          !b->checkAttentionLock();
 }
 
 // Clears the aim's player status and hides the sight, if the aim set them.
 static void zm_swimhook_status_off(daPy_lk_c* b) {
-  if (!s_shStatus) {
+  if (!s_sh_status) {
     return;
   }
-  s_shStatus = false;
+  s_sh_status = false;
   dComIfGp_clearPlayerStatus0(0,
                               daPyStts0_HOOKSHOT_AIM_e | daPyStts0_UNK40000_e);
   b->mSightPacket.offDrawFlg();
@@ -171,13 +171,13 @@ BOOL daPy_lk_c::procZmSwimHook() {
   }
   if (hs->checkPull()) {
     zm_swimhook_status_off(this);
-    s_shFly = true;
+    s_sh_fly = true;
     ::zm::dev("swim clawshot: pulled from ({:.0f}, {:.0f}, {:.0f})",
               current.pos.x, current.pos.y, current.pos.z);
     return procHookshotFly_init();
   }
   dComIfGp_setPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
-  s_shStatus = true;
+  s_sh_status = true;
   if (!home) {
     if (!lock) {
       dComIfGp_setPlayerStatus0(0, daPyStts0_UNK40000_e);
@@ -245,13 +245,13 @@ BOOL daPy_lk_c::procZmSwimHook() {
 // changeSwimProc (from zm_boots_no_swim): TRUE = not now - on his way from a
 // swim shot
 bool zm_swimhook_no_swim(daPy_lk_c* b) {
-  if (!s_shFly) {
+  if (!s_sh_fly) {
     return false;
   }
   if (b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
     return true;
   }
-  s_shFly = false;
+  s_sh_fly = false;
   // the flight over under water: he swims where he is (not WW's dive in from
   // the air, with its splash at the surface)
   if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_deep_water(b) &&
@@ -276,8 +276,8 @@ void zm_swimhook_frame(daPy_lk_c* b) {
   if (!zm_swimhook_on(b)) {
     zm_swimhook_status_off(b);
   }
-  if (s_shFly && b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e &&
+  if (s_sh_fly && b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e &&
       b->mCurProc != daPy_lk_c::daPyProc_FALL_e) {
-    s_shFly = false;
+    s_sh_fly = false;
   }
 }

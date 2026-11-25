@@ -27,14 +27,14 @@ inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
 // WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
 //
 // (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
-// g_zmArrowTypeOverride holds that type while ww_actors.inc makes the arrow,
+// g_zm_arrow_type_override holds that type while ww_actors.inc makes the arrow,
 // -1 otherwise.
-inline int g_zmArrowTypeOverride = -1;
+inline int g_zm_arrow_type_override = -1;
 // Returns the type for an arrow being made (daArrow_c's m_keep_type): the
 // override when set, else the arrow combined with the bow on his ready button.
 inline u8 zm_arrow_keep_type() {
-  if (g_zmArrowTypeOverride >= 0) {
-    return u8(g_zmArrowTypeOverride);
+  if (g_zm_arrow_type_override >= 0) {
+    return u8(g_zm_arrow_type_override);
   }
   daPy_lk_c* link = daPy_getPlayerLinkActorClass();
   if (link == nullptr) {

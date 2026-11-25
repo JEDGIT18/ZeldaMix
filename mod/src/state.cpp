@@ -15,28 +15,29 @@
 namespace zm {
 namespace {
 
-// State of the HD conversion. Idle: not started (or to be retried after a
+// State of the HD conversion. kIdle: not started (or to be retried after a
 // failure, once the folder changes).
-enum class Conv { Idle, Running, Done, Failed };
+enum class Conv { kIdle, kRunning, kDone, kFailed };
 
 // The conversion thread; joined by frame_update when it ends, or by shutdown.
 std::thread g_thread;
-// The conversion's state. The conversion thread writes Done or Failed when it
+// The conversion's state. The conversion thread writes kDone or kFailed when it
 // ends; the game thread writes the other changes (start_conversion,
 // frame_update) and reads it each frame.
-std::atomic<Conv> g_conv{Conv::Idle};
+std::atomic<Conv> g_conv{Conv::kIdle};
 // Guards g_msg and g_error, which the conversion thread writes.
-std::mutex g_msgMutex;
+std::mutex g_msg_mutex;
 // The conversion's latest progress message.
 std::string g_msg;  // NOLINT(runtime/string): STYLE.md exception 4
 // Why the conversion failed (empty if it did not).
 std::string g_error;  // NOLINT(runtime/string): STYLE.md exception 4
 // The HD cache folder, set by cache_dir() on first use.
-std::string g_cacheDir;  // NOLINT(runtime/string): STYLE.md exception 4
+std::string g_cache_dir;  // NOLINT(runtime/string): STYLE.md exception 4
 // The WWHD folder the last conversion was started from.
-std::string g_requestedGameDir;  // NOLINT(runtime/string): STYLE.md exception 4
+std::string
+    g_requested_game_dir;  // NOLINT(runtime/string): STYLE.md exception 4
 // HD Link's load was tried (it is not retried after a failure).
-bool g_loadTried = false;
+bool g_load_tried = false;
 
 // Shows a Dusklight toast for 6 s. `type` is the toast's type (null: plain).
 void toast(const std::string& title, const std::string& body,
@@ -52,34 +53,34 @@ void toast(const std::string& title, const std::string& body,
 // Returns <mod data dir>/wwhd_link, or empty while the host gives no data
 // folder.
 std::string cache_dir() {
-  if (g_cacheDir.empty()) {
+  if (g_cache_dir.empty()) {
     const char* data = nullptr;
     if (svc_host->data_dir(mod_ctx, &data) == MOD_OK && data) {
-      g_cacheDir = (std::filesystem::path(data) / "wwhd_link").string();
+      g_cache_dir = (std::filesystem::path(data) / "wwhd_link").string();
     }
   }
-  return g_cacheDir;
+  return g_cache_dir;
 }
 
 // Starts the conversion of the WWHD files in `game_dir` into the cache on
-// g_thread; it sets g_conv to Done or Failed when it ends.
+// g_thread; it sets g_conv to kDone or kFailed when it ends.
 void start_conversion(const std::string& game_dir) {
-  g_requestedGameDir = game_dir;
-  g_conv = Conv::Running;
+  g_requested_game_dir = game_dir;
+  g_conv = Conv::kRunning;
   toast(
       "ZeldaMix",
       "Preparing Wind Waker Link from your Wind Waker HD files (first launch only)...");
   g_thread = std::thread([game_dir, out = cache_dir()] {
     const hd::ConvertReport rep =
         hd::convert_all(game_dir, out, [](const std::string& m, float) {
-          std::lock_guard<std::mutex> l(g_msgMutex);
+          std::lock_guard<std::mutex> l(g_msg_mutex);
           g_msg = m;
         });
     {
-      std::lock_guard<std::mutex> l(g_msgMutex);
+      std::lock_guard<std::mutex> l(g_msg_mutex);
       g_error = rep.error;
     }
-    g_conv = rep.ok ? Conv::Done : Conv::Failed;
+    g_conv = rep.ok ? Conv::kDone : Conv::kFailed;
   });
 }
 
@@ -93,19 +94,20 @@ void frame_update() {
     return;
   }
 
-  if (g_conv == Conv::Idle) {
+  if (g_conv == Conv::kIdle) {
     if (hd::cache_is_current(out)) {
-      g_conv = Conv::Done;
+      g_conv = Conv::kDone;
     } else {
-      const std::string game_dir = config_string(g_cvarGameDir);
-      if (!game_dir.empty() && game_dir != g_requestedGameDir) {
+      const std::string game_dir = config_string(g_cvar_game_dir);
+      if (!game_dir.empty() && game_dir != g_requested_game_dir) {
         start_conversion(game_dir);
       }
     }
   }
-  if ((g_conv == Conv::Done || g_conv == Conv::Failed) && g_thread.joinable()) {
+  if ((g_conv == Conv::kDone || g_conv == Conv::kFailed) &&
+      g_thread.joinable()) {
     g_thread.join();
-    if (g_conv == Conv::Done) {
+    if (g_conv == Conv::kDone) {
       toast("ZeldaMix", "Wind Waker Link is ready.");
     } else {
       mods::log::error("HD conversion failed: {}", g_error);
@@ -113,16 +115,16 @@ void frame_update() {
             "warning");
     }
   }
-  if (g_conv == Conv::Failed) {
+  if (g_conv == Conv::kFailed) {
     // try again if the player changes the folder
-    if (config_string(g_cvarGameDir) != g_requestedGameDir) {
-      g_conv = Conv::Idle;
+    if (config_string(g_cvar_game_dir) != g_requested_game_dir) {
+      g_conv = Conv::kIdle;
     }
   }
-  if (g_conv == Conv::Done && !g_hdLink.loaded() && !g_loadTried) {
-    g_loadTried = true;
+  if (g_conv == Conv::kDone && !g_hd_link.loaded() && !g_load_tried) {
+    g_load_tried = true;
     std::string err;
-    if (!g_hdLink.load(out, err)) {
+    if (!g_hd_link.load(out, err)) {
       mods::log::error("HD Link failed to load: {}", err);
       toast("ZeldaMix", "Wind Waker Link could not be loaded: " + err,
             "warning");
@@ -130,7 +132,7 @@ void frame_update() {
   }
 }
 
-bool hd_link_ready() { return g_hdLink.loaded(); }
+bool hd_link_ready() { return g_hd_link.loaded(); }
 
 // Frees WW Link's body (ww_body.inc).
 void ww_body_destroy();
@@ -143,7 +145,7 @@ void shutdown() {
   }
   ww_body_destroy();
   ww_res_unload();
-  g_hdLink.unload();
+  g_hd_link.unload();
 }
 
 }  // namespace zm

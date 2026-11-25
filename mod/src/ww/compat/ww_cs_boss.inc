@@ -24,10 +24,10 @@
 // Included in player_tu.cpp inside namespace ww.
 
 namespace {
-int s_csbProc = -1;  // the TP proc this branch played last
-int s_csbStep = 0;   // the win: 0 cheer, 1 sheathed and smiling
+int s_csb_proc = -1;  // the TP proc this branch played last
+int s_csb_step = 0;   // the win: 0 cheer, 1 sheathed and smiling
 // frames into it (the cheer's length is known once its animation is in)
-int s_csbFrames = 0;
+int s_csb_frames = 0;
 }  // namespace
 
 // His sword in his hand by his own draw (unless it is there, coming, or he has
@@ -59,17 +59,17 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   // dev: ZM_DEV_EQUIP=1 gives the lab sword once Link is up (ww_lab_setup) - a
   // boss intro at the lab's room load comes before that: the sword now, as a
   // save has it
-  static bool s_devSword = [] {
+  static bool s_dev_sword = [] {
     const char* v = std::getenv("ZM_DEV_EQUIP");
     return v && *v == '1';
   }();
-  if (s_devSword) {
-    s_devSword = false;
+  if (s_dev_sword) {
+    s_dev_sword = false;
     ::dComIfGs_setSelectEquipSword(::dItemNo_SWORD_e);
     ::dComIfGs_setSelectEquipShield(::dItemNo_SHIELD_e);
   }
-  const bool fresh = tp_proc != s_csbProc;
-  s_csbProc = tp_proc;
+  const bool fresh = tp_proc != s_csb_proc;
+  s_csb_proc = tp_proc;
   // (TP's attention stance outside an event is no boss demo: TP Link watching
   // his boomerang after he got off Epona mid-throw, a puppet frame on the
   // hand-back - it drew his sword)
@@ -111,7 +111,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       zm_csb_draw(b);
     }
     if (fresh) {
-      s_csbFrames = 0;
+      s_csb_frames = 0;
       b->setSingleMoveAnime(daPy_lk_c::ANM_SURPRISED, 1.0f, 0.0f, -1, 3.0f);
       puppet_anm = daPy_lk_c::ANM_SURPRISED;
       ::zm::dev(
@@ -119,7 +119,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           int(tp->mDemo.getDemoMode()), tp->mEquipItem == 0x103);
     }
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-    if (puppet_anm == daPy_lk_c::ANM_SURPRISED && ++s_csbFrames > 10 &&
+    if (puppet_anm == daPy_lk_c::ANM_SURPRISED && ++s_csb_frames > 10 &&
         fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
       // (dProcSurprised: the face keeps its frame)
       const u16 t0 = b->m3530, t1 = b->m3532;
@@ -133,8 +133,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (tp_proc == ::daAlink_c::PROC_SWORD_UNEQUIP_SP) {
     b->m34C2 = 0;
     if (fresh) {
-      s_csbStep = 0;
-      s_csbFrames = 0;
+      s_csb_step = 0;
+      s_csb_frames = 0;
       // (dProcDance_init)
       b->setSingleMoveAnime(daPy_lk_c::ANM_GLAD, 1.0f, 0.0f, -1, 5.0f);
       puppet_anm = daPy_lk_c::ANM_GLAD;
@@ -142,10 +142,10 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                 int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
     }
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-    if (s_csbStep == 0 && ++s_csbFrames > 10 &&
-        (puppet_anm != daPy_lk_c::ANM_GLAD || s_csbFrames > 120 ||
+    if (s_csb_step == 0 && ++s_csb_frames > 10 &&
+        (puppet_anm != daPy_lk_c::ANM_GLAD || s_csb_frames > 120 ||
          (fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f))) {
-      s_csbStep = 1;
+      s_csb_step = 1;
       zm_csb_put_away(b);
       // (dProcSmile_init)
       b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
@@ -205,12 +205,12 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // (D_MN05A, D_MN04A, D_MN01A, D_MN10A, D_MN11A, D_MN06A, D_MN07A, D_MN08A) it
 // orders that stage's BOSSCLEARxx event itself, as after the boss
 void zm_csboss_lab(::daAlink_c* a) {
-  static const bool s_on = [] {
+  static const bool kDevBossClearOn = [] {
     const char* v = std::getenv("ZM_DEV_BOSSCLEAR");
     return v && *v == '1';
   }();
   static int s_wait = 0;
-  if (!s_on || a == nullptr || s_wait < 0 || ++s_wait < 60) {
+  if (!kDevBossClearOn || a == nullptr || s_wait < 0 || ++s_wait < 60) {
     return;
   }
   s_wait = -1;

@@ -11,17 +11,17 @@
 namespace zm {
 
 bool dev_key_stick(float* x, float* y) {
-  static const bool enabled = [] {
+  static const bool kDevKeyStickOn = [] {
     const char* v = std::getenv("ZM_DEV_KEYSTICK");
     return v && *v == '1';
   }();
-  if (!enabled) {
+  if (!kDevKeyStickOn) {
     return false;
   }
   auto down = [](int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; };
   // ZM_DEV_KEYSTICKMAG=0..1: a part-pushed stick, as a pad's (direction unit
   // length times it)
-  static const float mag = [] {
+  static const float kMag = [] {
     const char* v = std::getenv("ZM_DEV_KEYSTICKMAG");
     return v ? static_cast<float>(std::atof(v)) : 1.0f;
   }();
@@ -30,7 +30,7 @@ bool dev_key_stick(float* x, float* y) {
   if (*x == 0.0f && *y == 0.0f) {
     return false;
   }
-  const float k = mag / std::sqrt(*x * *x + *y * *y);
+  const float k = kMag / std::sqrt(*x * *x + *y * *y);
   *x *= k;
   *y *= k;
   return true;

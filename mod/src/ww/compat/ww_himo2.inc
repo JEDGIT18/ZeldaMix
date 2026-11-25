@@ -11,12 +11,12 @@ namespace {
 // actor-shaped block, never a TP process. WW reads its position, its parameters
 // (0x00FF0000: no preset rope length - procRopeReady_init takes WW's ground
 // rule for the hang height; type 0: an ordinary post) and its name (WW's Kui).
-alignas(16) u8 g_zmKuiMem[sizeof(fopAc_ac_c)];
+alignas(16) u8 g_zm_kui_mem[sizeof(fopAc_ac_c)];
 // Returns the stand-in Kui, made on first use.
 fopAc_ac_c* zm_kui() {
   static fopAc_ac_c* s_kui = [] {
-    std::memset(g_zmKuiMem, 0, sizeof(g_zmKuiMem));
-    fopAc_ac_c* a = (fopAc_ac_c*)g_zmKuiMem;
+    std::memset(g_zm_kui_mem, 0, sizeof(g_zm_kui_mem));
+    fopAc_ac_c* a = (fopAc_ac_c*)g_zm_kui_mem;
     base_process_class* p = (base_process_class*)a;
     p->name = p->profname = fpcNm_KUI_e;
     p->id = fpc_ProcID(0x7E7E0000);
@@ -116,8 +116,8 @@ struct ZmStolen {
   u8 left = 0;
 };
 // The enemies struck so far, a ring: the next entry overwrites the oldest.
-ZmStolen g_zmStolen[32];
-int g_zmStolenNext = 0;
+ZmStolen g_zm_stolen[32];
+int g_zm_stolen_next = 0;
 
 // Takes one item from enemy `e`'s TP drop table, while it has any left to
 // steal.
@@ -129,13 +129,13 @@ void zm_grapple_steal(fopAc_ac_c* e) {
     return;
   }
   ZmStolen* s = nullptr;
-  for (ZmStolen& x : g_zmStolen) {
+  for (ZmStolen& x : g_zm_stolen) {
     if (x.id == fopAcM_GetID(e)) {
       s = &x;
     }
   }
   if (s == nullptr) {
-    s = &g_zmStolen[g_zmStolenNext++ % 32];
+    s = &g_zm_stolen[g_zm_stolen_next++ % 32];
     s->id = fopAcM_GetID(e);
     s->left = u8(count);
   }
@@ -235,9 +235,9 @@ void zm_grapple_lab() {
     b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + d_yaw / 2);
     // (WW: positive = looking down)
     b->mBodyAngle.x = s16(b->mBodyAngle.x - d_pitch / 2);
-    g_zmAimPitchSet = b->mBodyAngle.x;
+    g_zm_aim_pitch_set = b->mBodyAngle.x;
   } else if (s_aim) {
-    g_zmAimPitchSet = 0x7FFF;
+    g_zm_aim_pitch_set = 0x7FFF;
   }
 }
 

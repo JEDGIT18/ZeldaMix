@@ -22,25 +22,25 @@
 namespace {
 // the model in his hand is the slingshot (set at each setBowModel)
 bool s_sling = false;
-bool s_slingLoaded = false;  // a seed in the pouch (makeArrow: TP seeds left)
+bool s_sling_loaded = false;  // a seed in the pouch (makeArrow: TP seeds left)
 // TP's slingshot model, toon-shaded (zm_sling_data; nullptr: not loaded).
-J3DModelData* s_slingData = nullptr;
-J3DAnmTransform* s_slingBck[3] = {};  // PWAIT, PRELORD, PSHOOT
+J3DModelData* s_sling_data = nullptr;
+J3DAnmTransform* s_sling_bck[3] = {};  // PWAIT, PRELORD, PSHOOT
 // the resource heap they were loaded into (reload if it changed)
-JKRHeap* s_slingHeap = nullptr;
+JKRHeap* s_sling_heap = nullptr;
 // TP band animation frames per WW bow animation frame
-f32 s_slingFrameScale = 1.0f;
-bool s_slingHoldEnd = false;  // held drawn: the draw animation's last frame
-J3DAnmTransform* s_slingCurTp = nullptr;  // the band animation playing
-f32 s_slingPull = 0.0f;  // how far the band is drawn (0 rest .. 1 held)
-bool s_slingFp = false;  // seen in first person
+f32 s_sling_frame_scale = 1.0f;
+bool s_sling_hold_end = false;  // held drawn: the draw animation's last frame
+J3DAnmTransform* s_sling_cur_tp = nullptr;  // the band animation playing
+f32 s_sling_pull = 0.0f;  // how far the band is drawn (0 rest .. 1 held)
+bool s_sling_fp = false;  // seen in first person
 }  // namespace
-// The pouch's joint callback, defined with g_zmSlingPull below.
+// The pouch's joint callback, defined with g_zm_sling_pull below.
 int zm_sling_pouch_cb(J3DJoint* joint, int timing);
 namespace {
 
 // HD Link's toon material onto one of TP's: the same light channels, ramp
-// lookup and TEV stages (converter j3d.cpp describe() MatKind::Toon), TP's own
+// lookup and TEV stages (converter j3d.cpp describe() MatKind::kToon), TP's own
 // texture as the albedo. TP materials loaded with room for only 2 TEV stages
 // (TP's usual flags: the rod) get a 2-stage form of it - TP's own first stage
 // (its colour), then times a ramp with the shadow level baked in
@@ -316,11 +316,12 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     return 0;
   }
   ::zm::dev_mat_dump(data, "gear as TP loads it");
-  static const bool s_off = std::getenv("ZM_DEV_GEARTOON") != nullptr &&
-                            std::getenv("ZM_DEV_GEARTOON")[0] == '0';
+  static const bool kDevGearToonOff =
+      std::getenv("ZM_DEV_GEARTOON") != nullptr &&
+      std::getenv("ZM_DEV_GEARTOON")[0] == '0';
   // dev ZM_DEV_GEARTOON=0: TP's own materials (the reference in the same pose
   // and light)
-  if (s_off) {
+  if (kDevGearToonOff) {
     return 0;
   }
   JKRHeap* old = mDoExt_setCurrentHeap(heap);
@@ -447,14 +448,14 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
 // resource heap)
 J3DModelData* zm_sling_data(daPy_lk_c* b) {
   JKRHeap* heap = ::zm::ww_res_heap();
-  if (s_slingData != nullptr && s_slingHeap == heap) {
-    return s_slingData;
+  if (s_sling_data != nullptr && s_sling_heap == heap) {
+    return s_sling_data;
   }
-  s_slingData = nullptr;
-  for (J3DAnmTransform*& a : s_slingBck) {
+  s_sling_data = nullptr;
+  for (J3DAnmTransform*& a : s_sling_bck) {
     a = nullptr;
   }
-  s_slingHeap = heap;
+  s_sling_heap = heap;
   JKRHeap* old = mDoExt_setCurrentHeap(heap);
   // TP: daAlink_c::loadAramBmd(AL_PACHI, 0x2C00) - loaded with TP's 'BMWR'
   // flags, which give its materials room for four TEV stages (the toon
@@ -472,18 +473,18 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
     u8* buf = (u8*)heap->alloc(0x2000, 0x20);
     if (buf &&
         JKRReadIdxResource(buf, 0x2000, bcks[i], ::dComIfGp_getAnmArchive())) {
-      s_slingBck[i] = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(buf);
+      s_sling_bck[i] = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(buf);
     }
   }
-  if (s_slingBck[2] != nullptr && s_slingBck[2]->getKind() == 8) {
-    J3DAnmTransformKey* shoot = (J3DAnmTransformKey*)s_slingBck[2];
+  if (s_sling_bck[2] != nullptr && s_sling_bck[2]->getKind() == 8) {
+    J3DAnmTransformKey* shoot = (J3DAnmTransformKey*)s_sling_bck[2];
     J3DTransformInfo rest;
     shoot->calcTransform(f32(shoot->getFrameMax()), 0, &rest);
     ::zm::dev("slingshot: root held at rot ({},{},{}) t ({:.1f},{:.1f},{:.1f})",
               int(rest.mRotation.x), int(rest.mRotation.y),
               int(rest.mRotation.z), f32(rest.mTranslate.x),
               f32(rest.mTranslate.y), f32(rest.mTranslate.z));
-    for (J3DAnmTransform* a : s_slingBck) {
+    for (J3DAnmTransform* a : s_sling_bck) {
       if (a != nullptr && a->getKind() == 8) {
         zm_sling_hold_root((J3DAnmTransformKey*)a, rest, heap);
       }
@@ -495,7 +496,7 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
               n, data->getMaterialNum(), data->getJointNum());
   }
   mDoExt_setCurrentHeap(old);
-  s_slingData = data;
+  s_sling_data = data;
   return data;
 }
 }  // namespace
@@ -514,7 +515,7 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
     return FALSE;
   }
   J3DModelData* data = zm_sling_data(b);
-  if (data == nullptr || s_slingBck[0] == nullptr) {
+  if (data == nullptr || s_sling_bck[0] == nullptr) {
     s_sling = false;
     return FALSE;
   }
@@ -524,11 +525,11 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
   }
   // (his items' diff flags + 4: TP's ambient each frame, as TP Link's models)
   b->mpEquipItemModel = mDoExt_J3DModel__create(data, 0x80000, 0x37221226);
-  b->mSwordAnim.init(s_slingBck[0], false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0,
+  b->mSwordAnim.init(s_sling_bck[0], false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0,
                      -1, false);
   mDoExt_setCurrentHeap(old_heap);
   b->m35EC = 0.0f;
-  s_slingFrameScale = 1.0f;
+  s_sling_frame_scale = 1.0f;
   return TRUE;
 }
 
@@ -543,42 +544,43 @@ J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
   // TP: drawing plays PRELORD and the band stays at its end until the shot (no
   // other band animation while he holds it: d_a_alink_bow.inc changeItemBck),
   // so WW's held wait (BOWWAITA) holds PRELORD's end
-  J3DAnmTransform* tp = s_slingBck[0];
-  s_slingHoldEnd = false;
+  J3DAnmTransform* tp = s_sling_bck[0];
+  s_sling_hold_end = false;
   if (idx == dRes_INDEX_LKANM_BCK_ARROWRELORDA_e) {
-    tp = s_slingBck[1];
+    tp = s_sling_bck[1];
   } else if (idx == dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e) {
-    tp = s_slingBck[2];
+    tp = s_sling_bck[2];
   } else if (idx == dRes_INDEX_LKANM_BCK_BOWWAITA_e &&
-             s_slingBck[1] != nullptr) {
-    tp = s_slingBck[1], s_slingHoldEnd = true;
+             s_sling_bck[1] != nullptr) {
+    tp = s_sling_bck[1], s_sling_hold_end = true;
   }
   if (tp == nullptr) {
-    tp = s_slingBck[0];
+    tp = s_sling_bck[0];
   }
-  s_slingCurTp = tp;
-  s_slingFrameScale = (ww && ww->getFrameMax() > 0)
-                          ? f32(tp->getFrameMax()) / f32(ww->getFrameMax())
-                          : 1.0f;
+  s_sling_cur_tp = tp;
+  s_sling_frame_scale = (ww && ww->getFrameMax() > 0)
+                            ? f32(tp->getFrameMax()) / f32(ww->getFrameMax())
+                            : 1.0f;
   return tp;
 }
 
 // Returns the item animation's frame for WW's `frame`: unchanged for the bow;
 // for the slingshot scaled to TP's band animation (PRELORD's end while he
-// holds it drawn), noting how far the band is drawn (s_slingPull).
+// holds it drawn), noting how far the band is drawn (s_sling_pull).
 f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
   if (!zm_sling_on(b)) {
     return frame;
   }
-  s_slingPull = 0.0f;
-  if (s_slingHoldEnd && s_slingBck[1] != nullptr) {
-    s_slingPull = 1.0f;
-    return f32(s_slingBck[1]->getFrameMax());
+  s_sling_pull = 0.0f;
+  if (s_sling_hold_end && s_sling_bck[1] != nullptr) {
+    s_sling_pull = 1.0f;
+    return f32(s_sling_bck[1]->getFrameMax());
   }
-  const f32 f = frame * s_slingFrameScale;
-  if (s_slingCurTp != nullptr && s_slingCurTp == s_slingBck[1] &&
-      s_slingCurTp->getFrameMax() > 0) {
-    s_slingPull = std::clamp(f / f32(s_slingCurTp->getFrameMax()), 0.0f, 1.0f);
+  const f32 f = frame * s_sling_frame_scale;
+  if (s_sling_cur_tp != nullptr && s_sling_cur_tp == s_sling_bck[1] &&
+      s_sling_cur_tp->getFrameMax() > 0) {
+    s_sling_pull =
+        std::clamp(f / f32(s_sling_cur_tp->getFrameMax()), 0.0f, 1.0f);
   }
   return f;
 }
@@ -600,17 +602,17 @@ void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
 // fragments in view). TP pulls the pouch (joint 1) back toward TP Link's eye
 // along joint 0's +y; it goes this much further (SLINGPULL=units in the tuning
 // file), in step with the draw.
-f32 g_zmSlingPull = 40.0f;
+f32 g_zm_sling_pull = 40.0f;
 // The pouch joint's callback (set in zm_sling_set_model): moves the pouch that
 // far back while he is seen in first person; it does nothing otherwise.
 int zm_sling_pouch_cb(J3DJoint* joint, int timing) {
-  if (timing != 0 || !s_slingFp || s_slingPull <= 0.0f) {
+  if (timing != 0 || !s_sling_fp || s_sling_pull <= 0.0f) {
     return 1;
   }
   J3DModel* model = j3dSys.getModel();
   const u16 j = joint->getJntNo();
   mDoMtx_stack_c::copy(model->getAnmMtx(j));
-  mDoMtx_stack_c::transM(0.0f, g_zmSlingPull * s_slingPull, 0.0f);
+  mDoMtx_stack_c::transM(0.0f, g_zm_sling_pull * s_sling_pull, 0.0f);
   model->setAnmMtx(j, mDoMtx_stack_c::get());
   return 1;
 }
@@ -619,26 +621,26 @@ int zm_sling_pouch_cb(J3DJoint* joint, int timing) {
 // SLING=x,y,z,rx,ry,rz,scale
 //
 // in his fist (cl_RhandA is the wrist), fork up, 10% under TP size (user)
-f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 0.9f};
+f32 g_zm_sling_mount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 0.9f};
 // the seed leaves from the fork's middle (TP: its pouch joint at rest, joint
 // 0's (18.7, 1.6, 0) turned up by joint 0) - before the model's scale
 // (SLINGSHOT=x,y,z)
-f32 g_zmSlingShot[3] = {-1.6f, 18.7f, 0.0f};
+f32 g_zm_sling_shot[3] = {-1.6f, 18.7f, 0.0f};
 
 // Places his bow or slingshot model at `hand`, his bow hand's matrix: the
-// slingshot at g_zmSlingMount, upright along his aim while he aims. Also notes
-// whether he is seen in first person (s_slingFp).
+// slingshot at g_zm_sling_mount, upright along his aim while he aims. Also
+// notes whether he is seen in first person (s_sling_fp).
 void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
   if (!zm_sling_on(b)) {
     b->mpEquipItemModel->setBaseTRMtx(hand);
     return;
   }
-  s_slingFp = b->checkPlayerNoDraw();
+  s_sling_fp = b->checkPlayerNoDraw();
   mDoMtx_stack_c::copy(hand);
-  mDoMtx_stack_c::transM(g_zmSlingMount[0], g_zmSlingMount[1],
-                         g_zmSlingMount[2]);
-  mDoMtx_stack_c::XYZrotM(s16(g_zmSlingMount[3]), s16(g_zmSlingMount[4]),
-                          s16(g_zmSlingMount[5]));
+  mDoMtx_stack_c::transM(g_zm_sling_mount[0], g_zm_sling_mount[1],
+                         g_zm_sling_mount[2]);
+  mDoMtx_stack_c::XYZrotM(s16(g_zm_sling_mount[3]), s16(g_zm_sling_mount[4]),
+                          s16(g_zm_sling_mount[5]));
   if (b->checkBowAnime()) {
     // aiming: upright along his aim (WW's bow hand cants the bow as he draws; a
     // slingshot stays upright, user). In its own frame the shot leaves along
@@ -651,7 +653,7 @@ void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
     mDoMtx_stack_c::YrotM(-0x4000);
   }
   b->mpEquipItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
-  const f32 s = g_zmSlingMount[6];
+  const f32 s = g_zm_sling_mount[6];
   b->mpEquipItemModel->setBaseScale(cXyz(s, s, s));
 }
 
@@ -667,12 +669,12 @@ BOOL zm_sling_make(daPy_lk_c* b) {
   if (!zm_sling_on(b)) {
     return FALSE;
   }
-  s_slingLoaded = ::dComIfGs_getPachinkoNum() != 0;
+  s_sling_loaded = ::dComIfGs_getPachinkoNum() != 0;
   return TRUE;
 }
 
 // True when the slingshot is in his hand with a seed in the pouch.
-bool zm_sling_loaded(daPy_lk_c* b) { return zm_sling_on(b) && s_slingLoaded; }
+bool zm_sling_loaded(daPy_lk_c* b) { return zm_sling_on(b) && s_sling_loaded; }
 
 // WW's draw sound for the bow (port rule): TP's slingshot sound
 void zm_bow_draw_se(daPy_lk_c* b) {
@@ -697,7 +699,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
   a->seStartOnlyReverb(Z2SE_AL_PACHINKO_SHOT);
   ::dComIfGp_getVibration().StartShock(VIBMODE_S_POWER1, 1,
                                        cXyz(0.0f, 1.0f, 0.0f));
-  if (s_slingLoaded && ::dComIfGs_getPachinkoNum() != 0) {
+  if (s_sling_loaded && ::dComIfGs_getPachinkoNum() != 0) {
     // the seed aims from TP Link (arrowShooting): his aim and speed for the
     // moment it is made
     const u8 equip = a->mEquipItem;
@@ -708,9 +710,9 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     a->mBodyAngle.y = b->mBodyAngle.y;
     a->shape_angle.y = b->shape_angle.y;
     cXyz pos;
-    const f32 sc = g_zmSlingMount[6];
-    const Vec shot = {g_zmSlingShot[0] * sc, g_zmSlingShot[1] * sc,
-                      g_zmSlingShot[2] * sc};
+    const f32 sc = g_zm_sling_mount[6];
+    const Vec shot = {g_zm_sling_shot[0] * sc, g_zm_sling_shot[1] * sc,
+                      g_zm_sling_shot[2] * sc};
     mDoMtx_multVec(b->mpEquipItemModel->getBaseTRMtx(), &shot, &pos);
     fopAc_ac_c* seed = ::daArrow_c::makeSlingStone(a, &pos);
     a->mEquipItem = equip;
@@ -725,7 +727,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
         int(s16(b->shape_angle.y + b->mBodyAngle.y)),
         int(::dComIfGs_getPachinkoNum()));
   }
-  s_slingLoaded = false;
+  s_sling_loaded = false;
   b->onResetFlg0(daPy_lk_c::daPyRFlg0_ARROW_SHOOT);
   return TRUE;
 }

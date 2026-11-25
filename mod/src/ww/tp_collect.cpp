@@ -153,7 +153,7 @@ void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
 class ZmButton;
 ZmButton* g_button = nullptr;  // (the open Collection screen's)
 // TP's cursor frame to be put on the button again (its box placed)
-bool g_cursorAgain = false;
+bool g_cursor_again = false;
 
 // The button's last child: when it draws, Save's children have drawn under the
 // button and go back to Save (ZmButton::restore).
@@ -193,7 +193,7 @@ class ZmButton : public J2DPane {
                     sg.i.y + (getTranslateY() - src_->getTranslateY()) - mg.i.y;
       mBounds.addPos(JGeometry::TVec2<f32>(dx, dy));
       restore_->mBounds = mBounds;
-      g_cursorAgain = true;
+      g_cursor_again = true;
       ::zm::dev("collect: Switch Link box moved ({:+.0f}, {:+.0f})", dx, dy);
     }
     for (JSUTreeIterator<J2DPane> it(src_->getFirstChild());
@@ -353,7 +353,7 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
       c->field_0x259 = kX;
       c->field_0x25a = kY;
       c->setItemNameString(kX, kY);
-      g_cursorAgain = true;  // (its frame once its box is placed: first draw)
+      g_cursor_again = true;  // (its frame once its box is placed: first draw)
     }
     scale_button(c);
   }
@@ -472,8 +472,8 @@ void on_wait_proc(ModContext*, void* args, void*, void*) {
   const bool a = mine && dMw_A_TRIGGER();
   // (TP: nothing at (2, 5) on A; the cursor moves otherwise)
   CollectWaitProc::g_orig(c);
-  if (g_cursorAgain && g_button != nullptr && g_button->box_set_) {
-    g_cursorAgain = false;
+  if (g_cursor_again && g_button != nullptr && g_button->box_set_) {
+    g_cursor_again = false;
     if (on_button(c)) {
       c->cursorPosSet();
     }

@@ -17,7 +17,7 @@ IMPORT_SERVICE(UiService, svc_ui);
 
 namespace zm {
 
-ConfigVarHandle g_cvarGameDir = 0;
+ConfigVarHandle g_cvar_game_dir = 0;
 
 std::string config_string(ConfigVarHandle var) {
   size_t len = 0;
@@ -44,7 +44,8 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
   desc.name = "wwhdGameDir";
   desc.type = CONFIG_VAR_STRING;
   desc.default_string = "";
-  if (svc_config->register_var(mod_ctx, &desc, &zm::g_cvarGameDir) != MOD_OK) {
+  if (svc_config->register_var(mod_ctx, &desc, &zm::g_cvar_game_dir) !=
+      MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not register wwhdGameDir");
   }
 
@@ -55,7 +56,7 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
 
   mods::log::info("ZeldaMix loaded: {} sheet stages, WWHD folder '{}'",
                   std::size(zm::sheets::kStagesAll),
-                  zm::config_string(zm::g_cvarGameDir));
+                  zm::config_string(zm::g_cvar_game_dir));
   return MOD_OK;
 }
 

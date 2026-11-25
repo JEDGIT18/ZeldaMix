@@ -38,19 +38,20 @@ struct ZmCsPose {
   int item;
 };
 // The CSPOSE lines of the tuning file (zm_csduel_read).
-ZmCsPose s_csPoses[16];
-int s_csPoseN = 0;
-int s_csMode = -1, s_csPrm0 = 0, s_csPrm1 = 0;          // wanted (CSDEMO)
-int s_csOnMode = -1, s_csOnPrm0 = -1, s_csOnPrm1 = -1;  // given to TP Link
+ZmCsPose s_cs_poses[16];
+int s_cs_pose_n = 0;
+int s_cs_mode = -1, s_cs_prm0 = 0, s_cs_prm1 = 0;  // wanted (CSDEMO)
+// given to TP Link
+int s_cs_on_mode = -1, s_cs_on_prm0 = -1, s_cs_on_prm1 = -1;
 // TP Link is in the event of his own (CSDEMO).
-bool s_csEvent = false;
+bool s_cs_event = false;
 // the pose the puppet plays (CSPOSE line or kCsDuelPoses row)
-int s_csKey = -1;
-f32 s_csCam[3] = {0.0f, 0.0f, 0.0f};  // CSCAM
-char s_csArc[16] = {};                // CSARC
+int s_cs_key = -1;
+f32 s_cs_cam[3] = {0.0f, 0.0f, 0.0f};  // CSCAM
+char s_cs_arc[16] = {};                // CSARC
 // The load of the CSARC archive, and whether it is done.
-request_of_phase_process_class s_csArcPhase = {};
-bool s_csArcDone = false;
+request_of_phase_process_class s_cs_arc_phase = {};
+bool s_cs_arc_done = false;
 }  // namespace
 // His last blow on Ganondorf (zm_csduel_finish): WW's leap starts at frame 27
 // of ANM_COMBO_LINK (0-26: WW's run around Ganondorf's legs, no room for it on
@@ -63,11 +64,11 @@ bool s_csArcDone = false;
 // Ganondorf): ~300 at the top, the blade's tip at TP's (just under TP Link's
 // feet). CSFIN=end lowering,forward,startFrame,rate,heightScale (lab tuning)
 // replaces these.
-f32 s_csFin[5] = {-125.0f, 0.0f, 27.0f, 1.71f, 0.6f};
+f32 s_cs_fin[5] = {-125.0f, 0.0f, 27.0f, 1.71f, 0.6f};
 // his body's height in the animation (last frame: root joint over his position)
-f32 s_csFinRootUp = 0.0f;
-f32 s_csFinBaseY = 0.0f;  // (his position's height last frame)
-f32 s_csFinT = 0.0f;      // its progress (0 at the start frame, 1 at the stab)
+f32 s_cs_fin_root_up = 0.0f;
+f32 s_cs_fin_base_y = 0.0f;  // (his position's height last frame)
+f32 s_cs_fin_t = 0.0f;  // its progress (0 at the start frame, 1 at the stab)
 
 // Reads the CS lines of the live tuning file, every other frame. Without a
 // CSDEMO line the lab demo is off.
@@ -85,37 +86,37 @@ void zm_csduel_read() {
   char line[160];
   int n = 0;
   bool demo = false;
-  s_csCam[0] = 0.0f;
+  s_cs_cam[0] = 0.0f;
   while (std::fgets(line, sizeof(line), f)) {
     int m = -1, p0 = 0, p1 = 0;
     if (std::sscanf(line, "CSDEMO=%i,%i,%i", &m, &p0, &p1) >= 1) {
-      s_csMode = m;
-      s_csPrm0 = p0;
-      s_csPrm1 = p1;
+      s_cs_mode = m;
+      s_cs_prm0 = p0;
+      s_cs_prm1 = p1;
       demo = true;
       continue;
     }
-    if (std::sscanf(line, "CSARC=%15s", s_csArc) == 1) {
+    if (std::sscanf(line, "CSARC=%15s", s_cs_arc) == 1) {
       continue;
     }
-    if (std::sscanf(line, "CSFIN=%f,%f,%f,%f,%f", &s_csFin[0], &s_csFin[1],
-                    &s_csFin[2], &s_csFin[3], &s_csFin[4]) >= 1) {
+    if (std::sscanf(line, "CSFIN=%f,%f,%f,%f,%f", &s_cs_fin[0], &s_cs_fin[1],
+                    &s_cs_fin[2], &s_cs_fin[3], &s_cs_fin[4]) >= 1) {
       continue;
     }
-    if (std::sscanf(line, "CSCAM=%f,%f,%f", &s_csCam[0], &s_csCam[1],
-                    &s_csCam[2]) >= 1) {
+    if (std::sscanf(line, "CSCAM=%f,%f,%f", &s_cs_cam[0], &s_cs_cam[1],
+                    &s_cs_cam[2]) >= 1) {
       continue;
     }
     ZmCsPose p{0, -1, 0, 1.0f, 0.0f, 0};
     if (n < 16 && std::sscanf(line, "CSPOSE=%x,%i,%x,%f,%d,%f", &p.proc,
                               &p.prm0, &p.ww, &p.rate, &p.item, &p.from) >= 3) {
-      s_csPoses[n++] = p;
+      s_cs_poses[n++] = p;
     }
   }
   std::fclose(f);
-  s_csPoseN = n;
+  s_cs_pose_n = n;
   if (!demo) {
-    s_csMode = -1;
+    s_cs_mode = -1;
   }
 }
 
@@ -126,44 +127,44 @@ void zm_duel_lab(::daAlink_c* a);  // ww_parry.inc
 void zm_csduel_lab(::daAlink_c* a) {
   zm_duel_lab(a);
   zm_csduel_read();
-  if (s_csArc[0] != 0 && !s_csArcDone) {
-    const int r = ::dComIfG_resLoad(&s_csArcPhase, s_csArc);
+  if (s_cs_arc[0] != 0 && !s_cs_arc_done) {
+    const int r = ::dComIfG_resLoad(&s_cs_arc_phase, s_cs_arc);
     if (r != cPhs_COMPLEATE_e) {
       return;
     }
-    s_csArcDone = true;
-    ::zm::dev("csduel: archive {} loaded", s_csArc);
+    s_cs_arc_done = true;
+    ::zm::dev("csduel: archive {} loaded", s_cs_arc);
   }
-  if (s_csMode < 0 || a == nullptr) {
+  if (s_cs_mode < 0 || a == nullptr) {
     return;
   }
-  if (!s_csEvent) {
+  if (!s_cs_event) {
     if (!a->eventInfo.checkCommandDemoAccrpt()) {
       ::fopAcM_orderPotentialEvent(a, 2, 0xFFFF, 0);
       a->eventInfo.onCondition(2);
       return;
     }
-    s_csEvent = true;
+    s_cs_event = true;
     a->changeOriginalDemo();
     ::zm::dev("csduel: TP Link in an event of his own");
   }
-  if (s_csMode != s_csOnMode || s_csPrm0 != s_csOnPrm0 ||
-      s_csPrm1 != s_csOnPrm1) {
-    s_csOnMode = s_csMode;
-    s_csOnPrm0 = s_csPrm0;
-    s_csOnPrm1 = s_csPrm1;
-    a->changeDemoMode(u32(s_csMode), s_csPrm0, s_csPrm1, 0);
-    ::zm::dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_csMode, s_csPrm0,
-              s_csPrm1);
+  if (s_cs_mode != s_cs_on_mode || s_cs_prm0 != s_cs_on_prm0 ||
+      s_cs_prm1 != s_cs_on_prm1) {
+    s_cs_on_mode = s_cs_mode;
+    s_cs_on_prm0 = s_cs_prm0;
+    s_cs_on_prm1 = s_cs_prm1;
+    a->changeDemoMode(u32(s_cs_mode), s_cs_prm0, s_cs_prm1, 0);
+    ::zm::dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_cs_mode,
+              s_cs_prm0, s_cs_prm1);
   }
-  if (s_csCam[0] > 0.0f) {
+  if (s_cs_cam[0] > 0.0f) {
     if (camera_process_class* cam =
             ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0))) {
-      const s16 y = s16(a->shape_angle.y + s16(s_csCam[2] * 182.044f));
+      const s16 y = s16(a->shape_angle.y + s16(s_cs_cam[2] * 182.044f));
       cXyz center = a->current.pos;
       center.y += 70.0f;
-      cXyz eye(center.x + s_csCam[0] * cM_ssin(y), center.y + s_csCam[1],
-               center.z + s_csCam[0] * cM_scos(y));
+      cXyz eye(center.x + s_cs_cam[0] * cM_ssin(y), center.y + s_cs_cam[1],
+               center.z + s_cs_cam[0] * cM_scos(y));
       cam->mCamera.Stop();
       cam->mCamera.Set(center, eye, 55.0f, 0);
     }
@@ -217,8 +218,8 @@ constexpr ZmCsPose kCsDuelPoses[] = {
 // Always returns true.
 bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
                      int prm0, int& puppet_anm) {
-  if (key != s_csKey || puppet_anm != p.ww) {
-    s_csKey = key;
+  if (key != s_cs_key || puppet_anm != p.ww) {
+    s_cs_key = key;
     if (p.item == 1 && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
       b->deleteEquipItem(FALSE);
       b->setSwordModel(FALSE);
@@ -241,8 +242,8 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
 // The event puppet (ww_puppet.inc): TP Link's proc now as a WW pose (a CSPOSE
 // line first). False: not one of these.
 bool zm_puppet_csduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
-  for (int i = 0; i < s_csPoseN; ++i) {
-    const ZmCsPose& p = s_csPoses[i];
+  for (int i = 0; i < s_cs_pose_n; ++i) {
+    const ZmCsPose& p = s_cs_poses[i];
     if (p.proc != tp_proc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }
@@ -259,7 +260,7 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
     return zm_csduel_apply(b, p, 0x40000000 + i * 256 + (prm0 & 0xFF), tp_proc,
                            prm0, puppet_anm);
   }
-  s_csKey = -1;
+  s_cs_key = -1;
   return false;
 }
 
@@ -289,8 +290,8 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   if (b->mCurProc != daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
     b->commonProcInit(daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e);
-    b->setSingleMoveAnime(daPy_lk_c::ANM_COMBO_LINK, s_csFin[3], s_csFin[2], -1,
-                          -1.0f);
+    b->setSingleMoveAnime(daPy_lk_c::ANM_COMBO_LINK, s_cs_fin[3], s_cs_fin[2],
+                          -1, -1.0f);
     b->mNormalSpeed = 0.0f;
     if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
       b->deleteEquipItem(FALSE);
@@ -299,8 +300,8 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
     b->mSwordAnim.changeBckOnly(
         b->getItemAnimeResource(dRes_INDEX_LKANM_BCK_COMBO_KEN_e));
     b->m35E8 = b->m35EC = 0.0f;
-    s_csFinT = 0.0f;
-    s_csFinRootUp = 0.0f;
+    s_cs_fin_t = 0.0f;
+    s_cs_fin_root_up = 0.0f;
     if (J3DAnmTransform* bck = (J3DAnmTransform*)dComIfG_getObjectRes(
             "Link", dRes_INDEX_LINK_BCK_COMBO_TATE_e)) {
       b->mAtngshaBck.init(bck, false, J3DFrameCtrl::EMode_NONE, 0.0f, 0, -1,
@@ -310,20 +311,20 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
     b->setBlurPosResource(dRes_INDEX_LKANM__LASTCOMBO_POS_e);
     // (WW: his voice turning to Ganondorf at frame 0, the attack's at the leap,
     // frame 27)
-    b->seStartOnlyReverb(s_csFin[2] >= 27.0f ? JA_SE_LK_V_GN_LAST_ATTACK
-                                             : JA_SE_LK_V_TURN_INTO_GN);
+    b->seStartOnlyReverb(s_cs_fin[2] >= 27.0f ? JA_SE_LK_V_GN_LAST_ATTACK
+                                              : JA_SE_LK_V_TURN_INTO_GN);
     ::zm::dev("csduel: WW's last blow on Ganondorf ({} frames)",
               int(fc.getEnd()));
   }
   // (tww dProcLastCombo: sword and shield at the body's frame; the stab's voice
   // at frame 27)
   b->m35EC = b->m35E8 = fc.getFrame();
-  const f32 len = f32(fc.getEnd()) - s_csFin[2];
-  s_csFinT = len > 0.0f ? cLib_minMaxLimit((fc.getFrame() - s_csFin[2]) / len,
-                                           0.0f, 1.0f)
-                        : 1.0f;
-  if (s_csFinT > 0.0f) {
-    s_csFinRootUp = b->mpCLModel->getAnmMtx(0)[1][3] - s_csFinBaseY;
+  const f32 len = f32(fc.getEnd()) - s_cs_fin[2];
+  s_cs_fin_t = len > 0.0f ? cLib_minMaxLimit(
+                                (fc.getFrame() - s_cs_fin[2]) / len, 0.0f, 1.0f)
+                          : 1.0f;
+  if (s_cs_fin_t > 0.0f) {
+    s_cs_fin_root_up = b->mpCLModel->getAnmMtx(0)[1][3] - s_cs_fin_base_y;
   }
   if (fc.checkPass(27.0f)) {
     b->resetFootEffect();
@@ -333,13 +334,13 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
 }
 
 // Where he is during it: TP Link's place, lowered (and moved) over the leap
-// (s_csFin)
+// (s_cs_fin)
 void zm_csduel_place(::daAlink_c* tp, cXyz* pos) {
   if (tp->mProcID != ::daAlink_c::PROC_GANON_FINISH) {
     return;
   }
-  pos->y += s_csFin[0] * s_csFinT - (1.0f - s_csFin[4]) * s_csFinRootUp;
-  s_csFinBaseY = pos->y;
-  pos->x += s_csFin[1] * s_csFinT * cM_ssin(tp->shape_angle.y);
-  pos->z += s_csFin[1] * s_csFinT * cM_scos(tp->shape_angle.y);
+  pos->y += s_cs_fin[0] * s_cs_fin_t - (1.0f - s_cs_fin[4]) * s_cs_fin_root_up;
+  s_cs_fin_base_y = pos->y;
+  pos->x += s_cs_fin[1] * s_cs_fin_t * cM_ssin(tp->shape_angle.y);
+  pos->z += s_cs_fin[1] * s_cs_fin_t * cM_scos(tp->shape_angle.y);
 }

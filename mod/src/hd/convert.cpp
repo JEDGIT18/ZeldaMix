@@ -31,18 +31,18 @@ namespace fs = std::filesystem;
 // v92: miniboss music's waves (WSYS 0x46, mboss_0.aw); v91: bottle liquid /
 // ice-arrow ice take TP's scene ambient (K3, set per frame); v90: toon
 // materials and eyes add TP's scene ambient from C2 (set per frame; channel
-// ambient black); v89 (v78-v88 tests): eye whites lit as his face skin (EyeMask
-// x the skin's toon tone: band x TP light x4, x1.2, eye normals from the face
-// skin under them; was unlit: glowed in the dark); v77 (v76 was a reverted
-// test): lit channels attenuate as TP Link's (GX_AF_SPOT, was none: too bright
-// in dim / twilight light); v75: no Boko Stick (models/boko.bmd dropped: TP's
-// Wooden Sword is TP's own al_SWB on WW Link, ww_wood.inc); v74: WWHD's Boko
-// Stick (Boko.bfres boko -> models/boko.bmd); v73: Hero's Charm off icon
-// (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti); v72:
-// telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling Hook
-// rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon =
-// Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69: ice
-// arrow ice bluer; v68: fire / ice aura flame alpha softened
+// ambient black); v89 (v78-v88 tests): eye whites lit as his face skin
+// (kEyeMask x the skin's toon tone: band x TP light x4, x1.2, eye normals from
+// the face skin under them; was unlit: glowed in the dark); v77 (v76 was a
+// reverted test): lit channels attenuate as TP Link's (GX_AF_SPOT, was none:
+// too bright in dim / twilight light); v75: no Boko Stick (models/boko.bmd
+// dropped: TP's Wooden Sword is TP's own al_SWB on WW Link, ww_wood.inc); v74:
+// WWHD's Boko Stick (Boko.bfres boko -> models/boko.bmd); v73: Hero's Charm off
+// icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti);
+// v72: telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling
+// Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon
+// = Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69:
+// ice arrow ice bluer; v68: fire / ice aura flame alpha softened
 // (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale +
 // highlight streak), magic arrow auras both sides; v66: ice arrow ice
 // (icerock*: unlit light blue / white, opaque); v65: magic arrow auras
@@ -61,7 +61,7 @@ namespace fs = std::filesystem;
 // aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes
 // (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava
 // fire from the stage particle files); v42: glass streaks at 1/4; v41: glass
-// colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2
+// colour in C2; v40: bottle glass + liquid (kGlass/kLiquid kinds, liquid konst2
 // -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 +
 // yj_* anims -> always/); v38: toon materials HD animates through tev_color1
 // add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture
@@ -366,7 +366,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   skin.data = j3d::encode_rgba8(sumo.tex_rgba, sumo.tex_w, sumo.tex_h);
   out.textures.push_back(skin);
   j3d::Material body;
-  body.kind = j3d::MatKind::Toon;
+  body.kind = j3d::MatKind::kToon;
   body.albedo = static_cast<int>(out.textures.size() - 1);
   body.ramp = ramp_tex();
   static const char* const kParts[][2] = {{"ear", "zm_sumo_body"},
@@ -524,7 +524,7 @@ Bytes build_model(const Sources& src, const std::string& name,
     const std::string a0 =
         mat.textures.empty() ? std::string() : mat.textures[0];
     if (starts_with(mat.name, "eye")) {
-      jm.kind = j3d::MatKind::EyeMask;
+      jm.kind = j3d::MatKind::kEyeMask;
       jm.albedo = tex(a0, true);
       jm.pupil = mat.textures.size() > 1 ? tex(mat.textures[1], false)
                                          : tex("hitomi", false);
@@ -534,12 +534,12 @@ Bytes build_model(const Sources& src, const std::string& name,
       out.textures[static_cast<size_t>(jm.pupil)].wrap_s =
           out.textures[static_cast<size_t>(jm.pupil)].wrap_t = 0;
     } else if (starts_with(mat.name, "mayu")) {
-      jm.kind = j3d::MatKind::BrowMask;
+      jm.kind = j3d::MatKind::kBrowMask;
       jm.albedo = tex(a0, true);
     } else if (name == "yazirushi_01") {
       // Z-target arrow (WW's Always yazirushi_01): flat, unlit, the material
       // color (yj_* bpk) itself
-      jm.kind = j3d::MatKind::Cursor;
+      jm.kind = j3d::MatKind::kCursor;
       jm.albedo = tex("", false);
       auto it = mat.params.find("mat_color0");
       for (size_t i = 0;
@@ -550,7 +550,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       // WW's bottle glass (HD: translucent, tev_color1 alpha 0.12, a streak
       // texture through texmtx0): white glass, the streaks as alpha (the
       // texture is opaque grey streaks)
-      jm.kind = j3d::MatKind::Glass;
+      jm.kind = j3d::MatKind::kGlass;
       const Decoded dd = decode(from, a0);
       Bytes px(dd.rgba.size());
       for (size_t i = 0; i + 3 < dd.rgba.size(); i += 4) {
@@ -579,7 +579,7 @@ Bytes build_model(const Sources& src, const std::string& name,
     } else if (mat.name == "BinLiquidMAT") {
       // a bottle's liquid: toon-shaded, its colour HD's konst2 (animated per
       // content: tbinliquid)
-      jm.kind = j3d::MatKind::Liquid;
+      jm.kind = j3d::MatKind::kLiquid;
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
       auto param = [&](const char* n, std::array<float, 4>& outv) {
@@ -597,7 +597,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       // the bottled fairy's wings: alpha-tested (HD render state 2)
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
-      jm.kind = j3d::MatKind::ToonCutout;
+      jm.kind = j3d::MatKind::kToonCutout;
     } else if (starts_with(mat.name, "icerock")) {
       // the ice an ice arrow leaves (WW gicer00 crystals / gicer01 floe): WW
       // lights it as an actor (setLightTevColorType, toon); HD toon-shades it
@@ -607,7 +607,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       // streak
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
-      jm.kind = j3d::MatKind::Toon;
+      jm.kind = j3d::MatKind::kToon;
       jm.ice_rock = true;
       jm.tev1 = {0.30f, 0.50f, 0.78f, 1.0f};
       jm.tev2 = {0.60f, 0.80f, 0.95f, 1.0f};
@@ -615,7 +615,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       // Glows, stab flashes, auras, wind: unlit translucent GameCube-style
       // effect material
       jm.albedo = tex(a0, false);
-      jm.kind = j3d::MatKind::Effect;
+      jm.kind = j3d::MatKind::kEffect;
       jm.glow = starts_with(mat.name, "lightSaver");
       // (the magic arrows' auras garwfi00 / garwfi01 / garwg00)
       jm.glitter = starts_with(mat.name, "glitter");
@@ -710,7 +710,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       // material opaque: no alpha test.
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
-      jm.kind = j3d::MatKind::Toon;
+      jm.kind = j3d::MatKind::kToon;
     }
     out.materials.push_back(jm);
     material_of.push_back(static_cast<int>(out.materials.size() - 1));
@@ -742,7 +742,7 @@ Bytes build_model(const Sources& src, const std::string& name,
 }
 
 // Link.arc models that are effects rather than equipment (sword glows, stab
-// flashes, auras, wind, glitter): drawn with the unlit Effect material.
+// flashes, auras, wind, glitter): drawn with the unlit kEffect material.
 bool is_effect_model(const std::string& name) {
   return name.rfind("y", 0) == 0 || name.rfind("cutf", 0) == 0 ||
          name.rfind("garw", 0) == 0 || name == "binho" ||
@@ -765,7 +765,7 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       if (tev) {
         t.color_id = prm.name.back() - '0';
       } else if (m.material == "BinLiquidMAT" && prm.name == "konst2") {
-        // the liquid's colour: C2 (MatKind::Liquid)
+        // the liquid's colour: C2 (MatKind::kLiquid)
         tev = true, t.color_id = 2;
       } else if (starts_with(m.material, "glitter") && prm.name == "konst2") {
         tev = true, t.color_id = 2;  // magic arrow aura fade: C2

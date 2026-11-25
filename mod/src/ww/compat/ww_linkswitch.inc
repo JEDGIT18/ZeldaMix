@@ -44,17 +44,18 @@ namespace zm {
 
 namespace {
 // the Collection screen's Switch Link was picked (swap at menu close)
-bool g_lsPending = false;
+bool g_ls_pending = false;
 // (the daAlink it was picked for: a file loaded since drops it)
-fpc_ProcID g_lsPendingFor = fpcM_ERROR_PROCESS_ID_e;
-fpc_ProcID g_lsLink = fpcM_ERROR_PROCESS_ID_e;  // the daAlink of the last frame
+fpc_ProcID g_ls_pending_for = fpcM_ERROR_PROCESS_ID_e;
+// the daAlink of the last frame
+fpc_ProcID g_ls_link = fpcM_ERROR_PROCESS_ID_e;
 // last frame: the swap is allowed (the menu greys the button otherwise)
-bool g_lsOk = false;
+bool g_ls_ok = false;
 // dev: his place traced the frames after a Collection preview
-int g_pvAfterTrace = 0;
-const char* g_lsWhyNot = "";  // (dev: why not)
-int g_lsReleaseIn = 0;  // TP Link mode: frames until the WW body is released
-int g_lsSwaps = 0;      // (dev: swaps so far, for the trace)
+int g_pv_after_trace = 0;
+const char* g_ls_why_not = "";  // (dev: why not)
+int g_ls_release_in = 0;  // TP Link mode: frames until the WW body is released
+int g_ls_swaps = 0;       // (dev: swaps so far, for the trace)
 
 // Returns the save file's Switch Link byte (unk29; bit 0 = TP Link).
 u8& ls_save_byte() {
@@ -191,12 +192,12 @@ void ls_to_tp(daAlink_c* a) {
     a->setSwordModel();
   }
   ls_save_byte() |= 1;
-  g_lsReleaseIn = 2;
+  g_ls_release_in = 2;
   ::zm::dev(
       "link switch: WW -> TP at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} (swap {})",
       a->current.pos.x, a->current.pos.y, a->current.pos.z,
       u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
-      ++g_lsSwaps);
+      ++g_ls_swaps);
 }
 
 // TP Link's items in flight (critic round 1: TP's boomerang flew on after a
@@ -246,7 +247,7 @@ void ls_to_ww(daAlink_c* a) {
   ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", proc_before,
             int(a->mProcID));
   ls_save_byte() &= u8(~1);
-  g_lsReleaseIn = 0;
+  g_ls_release_in = 0;
   if (ww_body_create(a) && g_body) {
     if (boots) {
       g_body->onNoResetFlg0(ww::daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
@@ -259,7 +260,7 @@ void ls_to_ww(daAlink_c* a) {
       "link switch: TP -> WW at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} body {} (swap {})",
       a->current.pos.x, a->current.pos.y, a->current.pos.z,
       u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
-      g_body ? "new" : "NONE", ++g_lsSwaps);
+      g_body ? "new" : "NONE", ++g_ls_swaps);
 }
 }  // namespace
 
@@ -268,24 +269,24 @@ bool link_tp_mode() { return (ls_save_byte() & 1) != 0; }
 
 // Returns whether a swap may happen, as of the end of Link's last execute (the
 // Collection screen greys its button otherwise).
-bool link_switch_allowed() { return g_lsOk; }
+bool link_switch_allowed() { return g_ls_ok; }
 // Returns whether Switch Link is picked (the swap waits for the menu to close).
-bool link_switch_pending() { return g_lsPending; }
+bool link_switch_pending() { return g_ls_pending; }
 // Picks or unpicks Switch Link, for the Link of the last frame.
 void link_switch_set_pending(bool on) {
-  if (on != g_lsPending) {
+  if (on != g_ls_pending) {
     ::zm::dev("link switch: {} ({})",
               on ? "picked, swap at menu close" : "unpicked",
               link_tp_mode() ? "TP Link now" : "WW Link now");
   }
-  g_lsPending = on;
-  g_lsPendingFor = g_lsLink;
+  g_ls_pending = on;
+  g_ls_pending_for = g_ls_link;
 }
 
 // dev (ZM_DEV_LINKSWITCH, pad script "switch"): as picking the button
 void link_switch_dev_request() {
-  ::zm::dev("lab: link switch asked ({})", g_lsOk ? "allowed" : g_lsWhyNot);
-  if (g_lsOk) {
+  ::zm::dev("lab: link switch asked ({})", g_ls_ok ? "allowed" : g_ls_why_not);
+  if (g_ls_ok) {
     link_switch_set_pending(true);
   }
 }
@@ -299,7 +300,7 @@ void link_switch_frame(daAlink_c* a) {
   // (the Collection screen's preview: the body as it stood, before he runs
   // again)
   link_preview_end();
-  g_lsLink = fopAcM_GetID(a);
+  g_ls_link = fopAcM_GetID(a);
   static int s_frames = 0;
   ++s_frames;
   if (s_frames == 1) {
@@ -336,20 +337,21 @@ void link_switch_frame(daAlink_c* a) {
       }
     }
   }
-  if (link_tp_mode() && g_lsReleaseIn > 0 && --g_lsReleaseIn == 0 && g_body) {
+  if (link_tp_mode() && g_ls_release_in > 0 && --g_ls_release_in == 0 &&
+      g_body) {
     ls_release_body();
   }
-  if (!g_lsPending) {
+  if (!g_ls_pending) {
     return;
   }
-  g_lsPending = false;
+  g_ls_pending = false;
   // (picked, then a save file was loaded / the scene changed: not this Link's)
-  if (g_lsPendingFor != g_lsLink) {
+  if (g_ls_pending_for != g_ls_link) {
     ::zm::dev("link switch: dropped (another Link since it was picked)");
     return;
   }
-  if (!g_lsOk) {
-    ::zm::dev("link switch: dropped ({})", g_lsWhyNot);
+  if (!g_ls_ok) {
+    ::zm::dev("link switch: dropped ({})", g_ls_why_not);
     return;
   }
   if (link_tp_mode()) {
@@ -363,12 +365,12 @@ void link_switch_frame(daAlink_c* a) {
 // shows, when it opens)
 void link_switch_after(daAlink_c* a, const char* why) {
   // dev: where he is the frames after the menu
-  if (g_pvAfterTrace > 0 && g_body != nullptr) {
+  if (g_pv_after_trace > 0 && g_body != nullptr) {
     ::zm::dev(
         "preview: after the menu, frame {}: at ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} proc {}",
-        4 - g_pvAfterTrace, g_body->current.pos.x, g_body->current.pos.y,
+        4 - g_pv_after_trace, g_body->current.pos.x, g_body->current.pos.y,
         g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
-    --g_pvAfterTrace;
+    --g_pv_after_trace;
   }
   const char* why_not = "";
   bool ok;
@@ -388,8 +390,8 @@ void link_switch_after(daAlink_c* a, const char* why) {
     }
   }
   // lab: the button greyed (its look)
-  static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;
-  if (s_grey) {
+  static const bool kDevLinkGreyOn = std::getenv("ZM_DEV_LINKGREY") != nullptr;
+  if (kDevLinkGreyOn) {
     ok = false, why_not = "lab: ZM_DEV_LINKGREY";
   }
   // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line
@@ -429,14 +431,14 @@ void link_switch_after(daAlink_c* a, const char* why) {
     }
     s_last = st;
   }
-  if (ok != g_lsOk || (!ok && std::strcmp(why_not, g_lsWhyNot) != 0)) {
+  if (ok != g_ls_ok || (!ok && std::strcmp(why_not, g_ls_why_not) != 0)) {
     static int s_n = 0;
     if (s_n++ < 400) {
       ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", why_not);
     }
   }
-  g_lsOk = ok;
-  g_lsWhyNot = why_not;
+  g_ls_ok = ok;
+  g_ls_why_not = why_not;
 }
 
 // ---- The Collection screen's preview of the active Link (user: WW Link = the
@@ -583,7 +585,7 @@ void link_preview_end() {
   b->mpYamuModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
   b->mpYamuModel->calc();
   b->setItemModel();
-  g_pvAfterTrace = 3;
+  g_pv_after_trace = 3;
   ::zm::dev(
       "preview: WW Link back as he stood at ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) speedF {:.1f}",
       g_body->current.pos.x, g_body->current.pos.y, g_body->current.pos.z,
@@ -672,9 +674,9 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
   // (dMenu_Collect3D_c::calcViewMtx: eye at 0,0,-1000), not the world camera's,
   // so they read over his fringe here too
   static const float kMenuEye[3] = {0.0f, 0.0f, -1000.0f};
-  g_faceLiftEye = kMenuEye;
+  g_face_lift_eye = kMenuEye;
   b->mpCLModel->calc();
-  g_faceLiftEye = nullptr;
+  g_face_lift_eye = nullptr;
   b->mpKatsuraModel->setBaseTRMtx(
       b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
   b->mpKatsuraModel->calc();
@@ -707,12 +709,12 @@ bool link_preview_draw(daAlink_c* a) {
   ww_wood_draw_list(extra, update, effect, &n);
   // TP's wooden shields instead of the Hero's (ww_tpshield.inc)
   ww_tpshield_draw_list(extra, update, effect, &n);
-  g_hdLink.set_light_type(12);
-  g_hdLink.draw_model(a, g_body->mpCLModel, false, true);
+  g_hd_link.set_light_type(12);
+  g_hd_link.draw_model(a, g_body->mpCLModel, false, true);
   for (int i = 0; i < n; ++i) {
-    g_hdLink.draw_model(a, extra[i], update[i], !effect[i]);
+    g_hd_link.draw_model(a, extra[i], update[i], !effect[i]);
   }
-  g_hdLink.set_light_type(10);
+  g_hd_link.set_light_type(10);
   return true;
 }
 

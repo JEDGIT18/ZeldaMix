@@ -67,14 +67,14 @@ void watch() {
 
 // Around the call to watch (WW Link's execute).
 void dev_stall_begin() {
-  static const bool enabled = [] {
+  static const bool kDevStallDumpOn = [] {
     g_dir = std::getenv("ZM_DEV_STALLDUMP");
     if (g_dir && *g_dir) {
       std::thread(watch).detach();
     }
     return g_dir && *g_dir;
   }();
-  if (enabled) {
+  if (kDevStallDumpOn) {
     g_since.store(now_ms());
   }
 }

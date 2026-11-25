@@ -51,10 +51,10 @@ struct HeapScope {
 
 // Returns his resource heap, made on first use; null while HD Link has no heap.
 JKRExpHeap* heap() {
-  if (!g_heap && g_hdLink.heap()) {
-    g_heap = JKRExpHeap::create(kHeapSize, g_hdLink.heap(), false);
+  if (!g_heap && g_hd_link.heap()) {
+    g_heap = JKRExpHeap::create(kHeapSize, g_hd_link.heap(), false);
     mods::log::info("WW Link resource heap: {} MB, HD Link heap {} KB free",
-                    kHeapSize >> 20, g_hdLink.heap()->getFreeSize() >> 10);
+                    kHeapSize >> 20, g_hd_link.heap()->getFreeSize() >> 10);
   }
   return g_heap;
 }
@@ -127,14 +127,14 @@ T* empty_anim() {
 // change and item; a file open on the game thread can block for seconds on this
 // PC (2.2 s inside NtCreateFile loading the bow model, stall dump 2026-10-14),
 // so reads come from memory once it is loaded, from disk before.
-std::atomic<int> g_animState{0};  // 0 not started, 1 loading, 2 loaded
-// Fills g_animFiles (ww_anim_preload); joined by ww_res_unload.
-std::thread g_animThread;
+std::atomic<int> g_anim_state{0};  // 0 not started, 1 loading, 2 loaded
+// Fills g_anim_files (ww_anim_preload); joined by ww_res_unload.
+std::thread g_anim_thread;
 // full path -> contents
-std::unordered_map<std::string, std::vector<u8>> g_animFiles;
+std::unordered_map<std::string, std::vector<u8>> g_anim_files;
 
 // The background read: every file under root's preloaded folders into
-// g_animFiles. Files that cannot be read are skipped.
+// g_anim_files. Files that cannot be read are skipped.
 void load_anim_files(std::string root) {
   namespace fs = std::filesystem;
   const fs::path base = fs::u8path(root);
@@ -159,24 +159,24 @@ void load_anim_files(std::string root) {
       data.resize(std::fread(data.data(), 1, data.size(), f));
       std::fclose(f);
       bytes += data.size();
-      g_animFiles[root + "/" +
-                  fs::relative(it->path(), base, ec).generic_string()] =
+      g_anim_files[root + "/" +
+                   fs::relative(it->path(), base, ec).generic_string()] =
           std::move(data);
     }
   }
   const double ms = std::chrono::duration<double, std::milli>(
                         std::chrono::steady_clock::now() - t0)
                         .count();
-  dev("WW anims in memory: {} files, {} KB in {:.0f} ms", g_animFiles.size(),
+  dev("WW anims in memory: {} files, {} KB in {:.0f} ms", g_anim_files.size(),
       bytes / 1024, ms);
 }
 
 // One of his animation files: from memory once loaded, else from disk (timed:
 // dev trace).
 bool anim_file(const std::string& path, std::vector<u8>& out) {
-  if (g_animState.load() == 2) {
-    const auto it = g_animFiles.find(path);
-    if (it != g_animFiles.end()) {
+  if (g_anim_state.load() == 2) {
+    const auto it = g_anim_files.find(path);
+    if (it != g_anim_files.end()) {
       out = it->second;
       return true;
     }
@@ -204,8 +204,8 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
 
 // Whether one of his files exists: in memory once loaded, else on disk.
 bool anim_file_exists(const std::string& path) {
-  if (g_animState.load() == 2) {
-    return g_animFiles.count(path) != 0;
+  if (g_anim_state.load() == 2) {
+    return g_anim_files.count(path) != 0;
   }
   if (std::FILE* f = std::fopen(path.c_str(), "rb")) {
     std::fclose(f);
@@ -258,9 +258,9 @@ void* ww_res_get(const char* arc, int idx) {
   } else if (e) {
     HeapScope scope(heap());
     const std::string type = e->type, name = e->name;
-    if (name == "cl" && g_hdLink.model_data()) {
+    if (name == "cl" && g_hd_link.model_data()) {
       // already set up for TP's renderer (see HdLink::load)
-      res = g_hdLink.model_data();
+      res = g_hd_link.model_data();
     } else if (type == "bdl" || type == "bmd") {
       if (u8* data = load("models/" + name + ".bmd")) {
         res = dRes_info_c::loaderBasicBmd('BMDR', data);
@@ -390,10 +390,10 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
 // every frame; once).
 void ww_anim_preload() {
   int expected = 0;
-  if (g_animState.compare_exchange_strong(expected, 1)) {
-    g_animThread = std::thread([root = hd_cache_dir()] {
+  if (g_anim_state.compare_exchange_strong(expected, 1)) {
+    g_anim_thread = std::thread([root = hd_cache_dir()] {
       load_anim_files(root);
-      g_animState.store(2);
+      g_anim_state.store(2);
     });
   }
 }
@@ -441,8 +441,8 @@ int ww_res_lkanm_bck(const char* name) {
 }
 
 void ww_res_unload() {
-  if (g_animThread.joinable()) {
-    g_animThread.join();
+  if (g_anim_thread.joinable()) {
+    g_anim_thread.join();
   }
   g_link.clear();
   g_bti.clear();

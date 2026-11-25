@@ -37,8 +37,8 @@ namespace zm {
 namespace {
 
 // tww dRes_INDEX_ALWAYS_BCK/BPK_YJ_*: the arrow's animations
-enum YjAnm { YJ_IN, YJ_OUT, YJ_SCALE, YJ_LOOP, YJ_DELETE, YJ_NUM };
-constexpr const char* kYjName[YJ_NUM] = {"yj_in", "yj_out", "yj_scale",
+enum YjAnm { kYjIn, kYjOut, kYjScale, kYjLoop, kYjDelete, kYjNum };
+constexpr const char* kYjName[kYjNum] = {"yj_in", "yj_out", "yj_scale",
                                          "yj_loop", "yj_delete"};
 
 // One arrow (tww dAttDraw_c): draw[0] = the target, draw[1] = the previous
@@ -56,8 +56,8 @@ struct Arrow {
 struct Cursor {
   bool tried = false, ready = false;
   J3DModelData* data = nullptr;
-  J3DAnmTransform* bck[YJ_NUM] = {};
-  J3DAnmColor* bpk[YJ_NUM] = {};
+  J3DAnmTransform* bck[kYjNum] = {};
+  J3DAnmColor* bpk[kYjNum] = {};
   Arrow arrow[2];
   // tww dAttention_c's own draw bookkeeping (field_0x028, mDrawLockonTargetID,
   // mDrawAttnPos): kept apart from TP's, whose fade-out lasts one frame (TP's
@@ -77,11 +77,11 @@ struct HeapScope {
 
 // Lab ZM_DEV_ARROWSCALE: the arrow's scale (default 1).
 f32 dev_scale() {
-  static const f32 s = [] {
+  static const f32 kArrowScale = [] {
     const char* v = std::getenv("ZM_DEV_ARROWSCALE");
     return v && *v ? static_cast<f32>(std::atof(v)) : 1.0f;
   }();
-  return s;
+  return kArrowScale;
 }
 
 // No height offset: Wind Waker HD draws the arrow exactly as GameCube does, its
@@ -94,11 +94,11 @@ f32 dev_scale() {
 // Bokoblin crest) as WWHD's meets its Bokoblin's horn tips.
 // ZM_DEV_ARROWLIFT=<units> raises it for side-by-side tuning.
 f32 dev_lift() {
-  static const f32 y = [] {
+  static const f32 kLift = [] {
     const char* v = std::getenv("ZM_DEV_ARROWLIFT");
     return v && *v ? static_cast<f32>(std::atof(v)) : 0.0f;
   }();
-  return y;
+  return kLift;
 }
 
 // Loads the WW arrow and its yj_* animations into the WW resources' heap, the
@@ -123,7 +123,7 @@ bool load() {
   if (!g_cur.data) {
     return false;
   }
-  for (int i = 0; i < YJ_NUM; ++i) {
+  for (int i = 0; i < kYjNum; ++i) {
     u8* b = ww_res_load(std::string("always/") + kYjName[i] + ".bck");
     u8* p = ww_res_load(std::string("always/") + kYjName[i] + ".bpk");
     g_cur.bck[i] =
@@ -177,24 +177,24 @@ bool play(int slot) {
 // (TP mAttnStatus = WW mLockOnState)
 void run_draw_proc(dAttention_c* att) {
   if (att->chkFlag(8)) {
-    set_anm(0, YJ_SCALE, J3DFrameCtrl::EMode_NONE);
+    set_anm(0, kYjScale, J3DFrameCtrl::EMode_NONE);
   } else if (att->chkFlag(0x10)) {
-    set_anm(0, YJ_DELETE, J3DFrameCtrl::EMode_NONE);
+    set_anm(0, kYjDelete, J3DFrameCtrl::EMode_NONE);
     if (g_cur.fade >= 0) {
       g_cur.fade = 1;
     }
   } else if (att->chkFlag(1)) {
-    set_anm(0, YJ_IN, J3DFrameCtrl::EMode_NONE);
+    set_anm(0, kYjIn, J3DFrameCtrl::EMode_NONE);
   } else if (att->chkFlag(2)) {
-    set_anm(0, YJ_IN, J3DFrameCtrl::EMode_NONE);
-    set_anm(1, YJ_OUT, J3DFrameCtrl::EMode_NONE);
+    set_anm(0, kYjIn, J3DFrameCtrl::EMode_NONE);
+    set_anm(1, kYjOut, J3DFrameCtrl::EMode_NONE);
   } else if (att->mLockonCount <= 0 && g_cur.fade == 0) {
-    set_anm(0, YJ_OUT, J3DFrameCtrl::EMode_NONE);
+    set_anm(0, kYjOut, J3DFrameCtrl::EMode_NONE);
     g_cur.fade = 1;
   }
   if (att->mAttnStatus == dAttention_c::EState_LOCK) {
     if (play(0)) {
-      set_anm(0, YJ_LOOP, J3DFrameCtrl::EMode_LOOP);
+      set_anm(0, kYjLoop, J3DFrameCtrl::EMode_LOOP);
     }
   } else if (play(0)) {
     g_cur.fade = -1;

@@ -16,7 +16,7 @@
 void zm_ironball_collision();  // below
 namespace {
 // the throw's pitch (TP Link's mBodyAngle.x: toward a Z-target)
-s16 s_ibPitch = 0;
+s16 s_ib_pitch = 0;
 // TP's own local frames on its item joints (setIronBallPos): grip on joint 15,
 // held ball on joint 10
 void zm_ib_local15(Mtx m) {
@@ -34,8 +34,8 @@ void zm_ib_local10(Mtx m) {
 // Where the chain leaves his grip and where the held ball's chain starts: dev
 // tuning lines IBGRIP=x,y,z,rx,ry,rz (on cl_RhandA) and IBHOLD=x,y,z,rx,ry,rz
 // (between his hands, his facing)
-f32 g_zmIbGrip[6] = {6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-f32 g_zmIbHold[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+f32 g_zm_ib_grip[6] = {6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+f32 g_zm_ib_hold[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
 bool zm_ironball_out() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -225,7 +225,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
   a->mBodyAngle = b->mBodyAngle;
   // (WW eases his own to 0)
   if (b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
-    a->mBodyAngle.x = s_ibPitch;
+    a->mBodyAngle.x = s_ib_pitch;
   }
   J3DModel* tp = a->mpLinkModel;
   J3DModel* ww = b->mpCLModel;
@@ -235,9 +235,9 @@ void zm_ironball_frame(daPy_lk_c* b) {
   // joint 15 = grip * inverse(TP's grip offset): TP's offset on it then gives
   // his grip
   mDoMtx_stack_c::copy(ww->getAnmMtx(CL_JNT_CL_RHANDA_e));
-  mDoMtx_stack_c::transM(g_zmIbGrip[0], g_zmIbGrip[1], g_zmIbGrip[2]);
-  mDoMtx_stack_c::XYZrotM(s16(g_zmIbGrip[3]), s16(g_zmIbGrip[4]),
-                          s16(g_zmIbGrip[5]));
+  mDoMtx_stack_c::transM(g_zm_ib_grip[0], g_zm_ib_grip[1], g_zm_ib_grip[2]);
+  mDoMtx_stack_c::XYZrotM(s16(g_zm_ib_grip[3]), s16(g_zm_ib_grip[4]),
+                          s16(g_zm_ib_grip[5]));
   // the throw's wind-up (TP states 3-4): TP Link lifts the ball over his head,
   // WW's throw arm swings lower (the ball hit the ground and was taken as
   // landed) - the grip above his head then
@@ -260,9 +260,9 @@ void zm_ironball_frame(daPy_lk_c* b) {
                          (lh[1][3] + rh[1][3]) * 0.5f,
                          (lh[2][3] + rh[2][3]) * 0.5f);
   mDoMtx_stack_c::YrotM(b->shape_angle.y);
-  mDoMtx_stack_c::transM(g_zmIbHold[0], g_zmIbHold[1], g_zmIbHold[2]);
-  mDoMtx_stack_c::XYZrotM(s16(g_zmIbHold[3]), s16(g_zmIbHold[4]),
-                          s16(g_zmIbHold[5]));
+  mDoMtx_stack_c::transM(g_zm_ib_hold[0], g_zm_ib_hold[1], g_zm_ib_hold[2]);
+  mDoMtx_stack_c::XYZrotM(s16(g_zm_ib_hold[3]), s16(g_zm_ib_hold[4]),
+                          s16(g_zm_ib_hold[5]));
   MTXCopy(mDoMtx_stack_c::get(), m);
   zm_ib_local10(local);
   MTXInverse(local, inv);
@@ -298,10 +298,10 @@ void zm_ironball_frame(daPy_lk_c* b) {
 // back, 8 caught.
 namespace {
 // Which of TP's procs runs on TP Link while procZmIronBall runs.
-enum ZmIbPhase { IB_SWING, IB_THROW, IB_RETURN };
-int s_ibPhase = IB_SWING;
+enum ZmIbPhase { kIbSwing, kIbThrow, kIbReturn };
+int s_ib_phase = kIbSwing;
 // TP's wind-up (under ANM_IRONBALL_ATTACK 0..21) before the whirl
-bool s_ibPreSwing = false;
+bool s_ib_pre_swing = false;
 
 // Plays WW pose `idx` on his upper body unless it plays already.
 void zm_ib_pose(daPy_lk_c* b, u16 idx) {
@@ -313,7 +313,7 @@ void zm_ib_pose(daPy_lk_c* b, u16 idx) {
 // Starts TP's pull-back (PROC_IRON_BALL_RETURN; state 8: the catch) with WW's
 // pull pose.
 void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
-  s_ibPhase = IB_RETURN;
+  s_ib_phase = kIbReturn;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_RETURN;
   if (a->mItemVar0.field_0x3018 == 8) {
     a->mProcVar2.field_0x300c = 1;
@@ -333,7 +333,7 @@ void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
 // Starts TP's throw (PROC_IRON_BALL_THROW, state 3) with WW's throw pose and
 // his voice.
 void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
-  s_ibPhase = IB_THROW;
+  s_ib_phase = kIbThrow;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_THROW;
   a->setSingleAnime(::daAlink_c::ANM_IRONBALL_ATTACK,
                     a->mpHIO->mItem.mIronBall.m.mPreThrowAnmSpeed, 22.0f, 30,
@@ -383,9 +383,9 @@ BOOL daPy_lk_c::procZmIronBall_init() {
   commonProcInit(daPyProc_ZM_IRONBALL_e);
   mNormalSpeed = 0.0f;
   current.angle.y = shape_angle.y;
-  s_ibPhase = IB_SWING;
-  s_ibPreSwing = true;
-  s_ibPitch = 0;
+  s_ib_phase = kIbSwing;
+  s_ib_pre_swing = true;
+  s_ib_pitch = 0;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_SUBJECT;
   // TP setIronBallReadyAnime without its TP Link voice (user: his own noises):
   // the wind-up animation timing, the hit sphere's power
@@ -423,7 +423,7 @@ BOOL daPy_lk_c::procZmIronBall() {
   daPy_frameCtrl_c* upper = &a->mUpperFrameCtrl[2];
   under->updateFrame();
   upper->updateFrame();
-  if (s_ibPhase == IB_SWING) {
+  if (s_ib_phase == kIbSwing) {
     // Z-targeting: he faces the target and the throw pitches at it (TP
     // procIronBallMove: setShapeAngleToAtnActor, setBodyAngleXReadyAnime /
     // getBodyAngleXAtnActor - target eye - 40 from his body, +-0x2000, eased);
@@ -432,7 +432,7 @@ BOOL daPy_lk_c::procZmIronBall() {
     if (target != nullptr) {
       shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
       // (whirling, his walk sets where he goes)
-      if (s_ibPreSwing) {
+      if (s_ib_pre_swing) {
         current.angle.y = shape_angle.y;
       }
       cXyz d = target->eyePos -
@@ -441,13 +441,13 @@ BOOL daPy_lk_c::procZmIronBall() {
       const s16 want = d.abs() < 1.0f ? s16(0)
                                       : cLib_minMaxLimit<s16>(d.atan2sY_XZ(),
                                                               -0x2000, 0x2000);
-      cLib_addCalcAngleS(&s_ibPitch, want, 4, 0x0C00, 0x0180);
+      cLib_addCalcAngleS(&s_ib_pitch, want, 4, 0x0C00, 0x0180);
     } else {
-      cLib_addCalcAngleS(&s_ibPitch, 0, 4, 0x0C00, 0x0180);
+      cLib_addCalcAngleS(&s_ib_pitch, 0, 4, 0x0C00, 0x0180);
     }
     // Z-targeting: he walks while it whirls (TP procIronBallMove: still during
     // the wind-up)
-    if (target != nullptr && !s_ibPreSwing) {
+    if (target != nullptr && !s_ib_pre_swing) {
       // (WW procAtnActorMove: every direction, faces the target)
       setSpeedAndAngleAtnActor();
       f32 morf = -1.0f;
@@ -462,7 +462,7 @@ BOOL daPy_lk_c::procZmIronBall() {
         offModeFlg(ModeFlg_00000001);
       }
       setBlendAtnMoveAnime(morf);
-    } else if (target == nullptr && !s_ibPreSwing) {
+    } else if (target == nullptr && !s_ib_pre_swing) {
       // not Z-targeting: he walks while it whirls too (user; TP stands still
       // aiming, procIronBallSubject), WW's heavy walk facing where he goes
       // (procMove), the throw that way
@@ -488,11 +488,11 @@ BOOL daPy_lk_c::procZmIronBall() {
     if (!itemButton()) {
       a->field_0x3020 = 1;
     }
-    if (s_ibPreSwing) {
+    if (s_ib_pre_swing) {
       if (a->field_0x3020 != 0 && under->checkPass(19.0f)) {
         zm_ib_throw_init(this, a);
       } else if (under->checkAnmEnd()) {
-        s_ibPreSwing = false;
+        s_ib_pre_swing = false;
         a->setUpperAnimeBaseSpeed(
             a->getMainBckData(::daAlink_c::ANM_IRONBALL_TURN)->m_upperID,
             a->mpHIO->mItem.mIronBall.m.mTurnAnmSpeed,
@@ -509,7 +509,7 @@ BOOL daPy_lk_c::procZmIronBall() {
         a->seStartOnlyReverb(::Z2SE_AL_IB_SWING);
       }
     }
-  } else if (s_ibPhase == IB_THROW) {
+  } else if (s_ib_phase == kIbThrow) {
     mNormalSpeed = 0.0f;
     // TP procIronBallThrow
     if (a->mItemVar0.field_0x3018 == 8) {

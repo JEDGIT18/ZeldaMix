@@ -25,7 +25,7 @@ class mDoExt_bckAnm;
 namespace zm {
 
 // HD Link's cl model and his animations, in a heap of their own, and how he is
-// lit by TP's lights. One instance: g_hdLink.
+// lit by TP's lights. One instance: g_hd_link.
 class HdLink {
  public:
   HdLink();
@@ -121,12 +121,12 @@ class HdLink {
 
 // The one HD Link: loaded by frame_update (state.cpp), drawn by the daAlink_c
 // draw hook (hooks.cpp).
-extern HdLink g_hdLink;
+extern HdLink g_hd_link;
 
 // The eye the face overlay lift moves his eyes/brows toward: nullptr = the
 // world camera's; the Collection preview sets its own camera's
 // (ww_linkswitch.inc) while it calculates his pose
-extern const float* g_faceLiftEye;
+extern const float* g_face_lift_eye;
 
 // TP's lantern light as it reaches WW Link (ww_lantern.inc sets it each frame
 // after TP's setLight): TP puts its light at the flame (TP Link holds it at his

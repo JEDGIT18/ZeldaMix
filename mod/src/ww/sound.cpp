@@ -100,7 +100,7 @@ struct SoundData {
   // by IBNK osc offset
   std::unordered_map<u32, std::unique_ptr<JASOscillator::Data>> oscs;
 };
-// Filled by the loader thread, used once g_loadState is 2 (bank_osc adds to
+// Filled by the loader thread, used once g_load_state is 2 (bank_osc adds to
 // `oscs` later, on the audio thread).
 SoundData g_data;
 
@@ -247,15 +247,15 @@ bool load_data_now() {
 // on a background thread, started when his body is created: loaded on the first
 // sound instead, it stalled that frame (his first sword draw). It touches no
 // game state. A sound asked for before it is done is skipped.
-std::atomic<int> g_loadState{0};  // 0 not started, 1 loading, 2 done
+std::atomic<int> g_load_state{0};  // 0 not started, 1 loading, 2 done
 
 // Starts the loader thread, the first time only.
 void start_loading() {
   int expected = 0;
-  if (g_loadState.compare_exchange_strong(expected, 1)) {
+  if (g_load_state.compare_exchange_strong(expected, 1)) {
     std::thread([] {
       load_data_now();
-      g_loadState.store(2);
+      g_load_state.store(2);
     }).detach();
   }
 }
@@ -263,7 +263,7 @@ void start_loading() {
 // Returns whether the sound data is loaded and usable; until then starts the
 // loading (if not started) and returns false.
 bool load_data() {
-  if (g_loadState.load() == 2) {
+  if (g_load_state.load() == 2) {
     return g_data.ok;
   }
   start_loading();
@@ -299,7 +299,7 @@ class WwWaveBank : public JASWaveBank {
   JASWaveArc* getWaveArc(u32) override { return nullptr; }
   u32 getArcCount() const override { return 0; }
 };
-WwWaveBank g_waveBank;
+WwWaveBank g_wave_bank;
 
 // The note being started (audio thread): its instrument, resolved by
 // resolve_inst.
@@ -318,7 +318,7 @@ NoteParams g_current;
 // TP's bank whose every instrument is g_current.
 class WwBank : public JASBank {
  public:
-  WwBank() { assignWaveBank(&g_waveBank); }
+  WwBank() { assignWaveBank(&g_wave_bank); }
   bool getInstParam(int, int, int, JASInstParam* p) const override {
     p->init();
     p->mVolume = g_current.volume;
@@ -341,8 +341,8 @@ WwBank g_bank;
 JASOscillator::Data* default_env() {
   static const JASOscillator::Point kRelease[2] = {{0x0001, 0x000A, 0x0000},
                                                    {0x000F, 0x0000, 0x0000}};
-  static JASOscillator::Data kEnv = {0, 1.0f, nullptr, kRelease, 1.0f, 0.0f};
-  return &kEnv;
+  static JASOscillator::Data s_env = {0, 1.0f, nullptr, kRelease, 1.0f, 0.0f};
+  return &s_env;
 }
 
 // An IBNK oscillator (tww BNKParser::TOsc): its tables are big-endian points,
@@ -628,12 +628,12 @@ struct Sound {
   } layers[16];
 };
 // TP's (Dusklight's) music volume, set by the game thread
-f32 g_musicVolume = 1.0f;
+f32 g_music_volume = 1.0f;
 
 // the game thread adds/stops sounds; TP's audio thread runs them
 std::recursive_mutex g_mutex;
 std::vector<std::unique_ptr<Sound>> g_sounds;
-u32 g_nextHandle = 1;
+u32 g_next_handle = 1;
 
 // Adds a track to sound `s`, starting at `pc`; it inherits bank / program,
 // bend range and volume mode from `parent` (null: the root).
@@ -843,7 +843,7 @@ f32 track_pan(const Track* t) {
 void apply_params(Sound* s, Track* t, JASChannel* ch) {
   ch->mParams.mVolume = s->info_vol * s->place_vol * s->anim_vol *
                         track_volume(t) *
-                        (s->music ? s->fade * g_musicVolume : 1.0f);
+                        (s->music ? s->fade * g_music_volume : 1.0f);
   ch->mParams.mPitch = s->info_pitch * s->anim_pitch * track_pitch(t);
   ch->mParams.mPan = std::clamp(
       s->place_pan + (s->anim_pan - 0.5f) + track_pan(t), 0.0f, 1.0f);
@@ -866,19 +866,19 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
     np.direct_release = t->direct_release;
   }
   static JASOscillator::Data s_adsr[256];
-  static JASOscillator::Point s_adsrPts[256][4];
-  static int s_adsrNext = 0;
+  static JASOscillator::Point s_adsr_pts[256][4];
+  static int s_adsr_next = 0;
   if (prog < 0xF0 && t->osc_route[0] != 0xF && t->has_adsr) {
     // the track's simple ADSR replaces the instrument's envelope (tww
     // TTrack::overwriteOsc); ring storage outlives the channel's attack (TP
     // keeps pointers to the data and its table)
-    const int i = s_adsrNext++ & 255;
+    const int i = s_adsr_next++ & 255;
     for (int p = 0; p < 4; ++p) {
-      s_adsrPts[i][p] = {t->adsr[p * 3], t->adsr[p * 3 + 1],
-                         t->adsr[p * 3 + 2]};
+      s_adsr_pts[i][p] = {t->adsr[p * 3], t->adsr[p * 3 + 1],
+                          t->adsr[p * 3 + 2]};
     }
     s_adsr[i] = *np.osc[0];
-    s_adsr[i].mTable = s_adsrPts[i];
+    s_adsr[i].mTable = s_adsr_pts[i];
     np.osc[0] = &s_adsr[i];
   }
   Note* n = nullptr;
@@ -1539,9 +1539,9 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     }
   }
   auto s = std::make_unique<Sound>();
-  s->handle = g_nextHandle++;
+  s->handle = g_next_handle++;
   if (!s->handle) {
-    s->handle = g_nextHandle++;
+    s->handle = g_next_handle++;
   }
   s->id = id;
   s->pos_ptr = pos;
@@ -1580,7 +1580,7 @@ u32 ww_music_start(int index, f32 fade_seconds) {
   std::lock_guard lock(g_mutex);
   ensure_running();
   auto s = std::make_unique<Sound>();
-  s->handle = g_nextHandle++;
+  s->handle = g_next_handle++;
   s->id = 0x80000000u | static_cast<u32>(index);
   s->music = true;
   s->prio = 0x407F;
@@ -1635,7 +1635,7 @@ void ww_music_stop(u32 handle, f32 fade_seconds) {
 }
 
 // Sets TP's music volume, applied to every WW music.
-void ww_music_volume(f32 volume) { g_musicVolume = volume; }
+void ww_music_volume(f32 volume) { g_music_volume = volume; }
 
 // A music's fade level set directly (0..1), e.g. to follow another music's
 // crossfade
@@ -1744,8 +1744,9 @@ void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
 // mDoAud_seStart
 void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb) {
   // dev: voice SEs not from voiceStart
-  static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-  if (s_trace && (ww_se & 0xFF00) == 0x1800) {
+  static const bool kDevVoiceTraceOn =
+      std::getenv("ZM_DEV_VOICETRACE") != nullptr;
+  if (kDevVoiceTraceOn && (ww_se & 0xFF00) == 0x1800) {
     ::zm::dev("voices: WW voice SE {:#x} started as a plain SE", ww_se);
   }
   ww_se_start(ww_se, pos, param, reverb);
@@ -1785,8 +1786,9 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
     const u32 se = ids[ww_rand() % static_cast<u32>(n)];
     g_voice = ww_se_start(se, pos, 0, reverb);
     // dev (ww/tp_voices.cpp proofs)
-    static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-    if (s_trace) {
+    static const bool kDevVoiceTraceOn =
+        std::getenv("ZM_DEV_VOICETRACE") != nullptr;
+    if (kDevVoiceTraceOn) {
       ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
     }
     return;

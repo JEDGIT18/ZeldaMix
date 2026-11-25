@@ -19,19 +19,19 @@
 // second switch, no event). ZM_DEV_SWICE=1 spawns an ice switch 350 in front
 // (switch 0x7D) and traces its hits and break.
 void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
-  static const int s_light = [] {
+  static const int kLight = [] {
     const char* v = std::getenv("ZM_DEV_SWLIGHT");
     return v ? std::atoi(v) : 0;
   }();
-  static const bool s_ice = [] {
+  static const bool kDevSwIceOn = [] {
     const char* v = std::getenv("ZM_DEV_SWICE");
     return v && *v == '1';
   }();
-  if (!s_light && !s_ice) {
+  if (!kLight && !kDevSwIceOn) {
     return;
   }
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
-  static fpc_ProcID s_iceId = fpcM_ERROR_PROCESS_ID_e;
+  static fpc_ProcID s_ice_id = fpcM_ERROR_PROCESS_ID_e;
   static int s_wait = 0;
   if (s_owner != fopAcM_GetID(alink)) {
     if (++s_wait < 45) {
@@ -40,7 +40,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
     s_wait = 0;
     s_owner = fopAcM_GetID(alink);
     const s16 yaw = alink->shape_angle.y;
-    if (s_light == 2) {
+    if (kLight == 2) {
       cXyz pos(alink->current.pos.x + 250.0f * cM_ssin(yaw),
                alink->current.pos.y,
                alink->current.pos.z + 250.0f * cM_scos(yaw));
@@ -52,20 +52,20 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
           "lab: light switch spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           int(id), pos.x, pos.y, pos.z);
     }
-    if (s_ice) {
+    if (kDevSwIceOn) {
       cXyz pos(alink->current.pos.x + 350.0f * cM_ssin(yaw),
                alink->current.pos.y,
                alink->current.pos.z + 350.0f * cM_scos(yaw));
       csXyz ang(0, s16(yaw + 0x8000), 0);
-      s_iceId = ::fopAcM_create(fpcNm_Obj_Lv5SwIce_e, 0xFFFFFF7Du, &pos,
-                                fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
+      s_ice_id = ::fopAcM_create(fpcNm_Obj_Lv5SwIce_e, 0xFFFFFF7Du, &pos,
+                                 fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
       ::zm::dev(
           "lab: ice switch spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-          int(s_iceId), pos.x, pos.y, pos.z);
+          int(s_ice_id), pos.x, pos.y, pos.z);
     }
     return;
   }
-  if (s_light) {
+  if (kLight) {
     static u32 s_state[8] = {};
     static int s_n;
     s_n = 0;
@@ -105,9 +105,9 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
         },
         nullptr);
   }
-  if (s_ice && s_iceId != fpcM_ERROR_PROCESS_ID_e) {
+  if (kDevSwIceOn && s_ice_id != fpcM_ERROR_PROCESS_ID_e) {
     daLv5SwIce_c* ice =
-        static_cast<daLv5SwIce_c*>(::fopAcM_SearchByID(s_iceId));
+        static_cast<daLv5SwIce_c*>(::fopAcM_SearchByID(s_ice_id));
     static int s_hits = -1;
     if (!ice) {
       if (s_hits != -2) {
@@ -126,19 +126,19 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
     }
     // dev: the ice's walls he touches (TP freezes on att0 8 + arg 0x60)
     for (int i = 0; i < 3; ++i) {
-      static int s_wallKey = -1;
+      static int s_wall_key = -1;
       if (b && b->mAcchCir[i].ChkWallHit() &&
           ::dComIfG_Bgsp().ChkPolySafe(b->mAcchCir[i])) {
         const int key = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcchCir[i]) << 8 |
                         ::dKy_pol_argument_get(&b->mAcchCir[i]);
-        if (key != s_wallKey) {
+        if (key != s_wall_key) {
           ::zm::dev("swice: wall {} att0 {} pol arg {:#x} proc {}", i, key >> 8,
                     key & 0xFF, int(b->mCurProc));
         }
-        s_wallKey = key;
+        s_wall_key = key;
       }
     }
-    static int s_ballLog = 0;
+    static int s_ball_log = 0;
     static float s_min = 1.0e9f, s_max = 0.0f, s_ymin = 1.0e9f,
                  s_ymax = -1.0e9f;
     if (alink->mItemVar0.field_0x3018 == 2) {
@@ -148,7 +148,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
       s_max = d > s_max ? d : s_max;
       s_ymin = y < s_ymin ? y : s_ymin;
       s_ymax = y > s_ymax ? y : s_ymax;
-      if (++s_ballLog % 30 == 0) {
+      if (++s_ball_log % 30 == 0) {
         ::zm::dev(
             "swice: whirling ball {:.0f}..{:.0f} across, {:.0f}..{:.0f} up from the ice (r120 h220), "
             "Link {:.0f} away, ball r {:.0f}",

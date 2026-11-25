@@ -245,9 +245,9 @@ void ww_mini_lab(::daAlink_c* alink) {
   }
   // (null or stale while TP's own Link plays: only his daAlink then)
   ww::daPy_lk_c* b = g_body;
-  static const bool s_tpLink = std::getenv("ZM_DEV_TPLINK") != nullptr;
+  static const bool kDevTpLinkOn = std::getenv("ZM_DEV_TPLINK") != nullptr;
   // (his wolf is TP's)
-  const bool ww = !s_tpLink && b != nullptr && !alink->checkWolf();
+  const bool ww = !kDevTpLinkOn && b != nullptr && !alink->checkWolf();
   ::fopAc_ac_c* me = ww && b != nullptr ? static_cast<::fopAc_ac_c*>(b)
                                         : static_cast<::fopAc_ac_c*>(alink);
   auto set_yaw = [&](s16 y) {
@@ -257,7 +257,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     }
   };
   static char s_pos[96] = {}, s_face[64] = {}, s_list[32] = {}, s_hp[48] = {},
-              s_steerDone[64] = {};
+              s_steer_done[64] = {};
   if (std::strcmp(g_cmd.pos, s_pos) != 0) {
     std::snprintf(s_pos, sizeof(s_pos), "%s", g_cmd.pos);
     cXyz p;
@@ -316,17 +316,17 @@ void ww_mini_lab(::daAlink_c* alink) {
       }
     }
   }
-  static int s_maxLife = 0;  // (stays: the driver scripts rewrite the file)
+  static int s_max_life = 0;  // (stays: the driver scripts rewrite the file)
   if (g_cmd.max_life > 0) {
-    s_maxLife = g_cmd.max_life;
+    s_max_life = g_cmd.max_life;
   }
-  if (s_maxLife > 0 &&
-      (::dComIfGs_getMaxLife() != s_maxLife * 5 ||
+  if (s_max_life > 0 &&
+      (::dComIfGs_getMaxLife() != s_max_life * 5 ||
        (::dComIfGs_getLife() > 0 && ::dComIfGs_getLife() <= 16))) {
-    ::zm::dev("minilab: {} hearts (life {} -> {})", s_maxLife,
-              int(::dComIfGs_getLife()), s_maxLife * 4);
-    ::dComIfGs_setMaxLife(u8(s_maxLife * 5));
-    ::dComIfGs_setLife(u16(s_maxLife * 4));
+    ::zm::dev("minilab: {} hearts (life {} -> {})", s_max_life,
+              int(::dComIfGs_getLife()), s_max_life * 4);
+    ::dComIfGs_setMaxLife(u8(s_max_life * 5));
+    ::dComIfGs_setLife(u16(s_max_life * 4));
   }
   static int s_tf = 0;
   if (g_cmd.trace_prof != 0 && (++s_tf % g_cmd.trace_every) == 0) {
@@ -345,7 +345,7 @@ void ww_mini_lab(::daAlink_c* alink) {
   // frame
   if (g_cmd.dt_dodge) {
     static int s_dodge = 0;  // frames of the sidestep left
-    static s16 s_dodgeYaw = 0;
+    static s16 s_dodge_yaw = 0;
     camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
     ::fopAc_ac_c* t = find_actor(::fpcNm_E_DT_e, -1, me->current.pos);
     if (t != nullptr && cam != nullptr &&
@@ -360,10 +360,10 @@ void ww_mini_lab(::daAlink_c* alink) {
                                 me->current.pos.z * me->current.pos.z);
         // away from the middle (it lands facing home, its body reaching toward
         // the middle: e_dt.cpp:1135), sideways when the wall is close
-        s_dodgeYaw = r > 1400.0f ? s16(out + 0x4000) : out;
+        s_dodge_yaw = r > 1400.0f ? s16(out + 0x4000) : out;
         ::zm::dev(
             "minilab: toad landing spot picked at ({:.0f}, {:.0f}) - run off (yaw {:#x}) from ({:.0f}, {:.0f})",
-            t->current.pos.x, t->current.pos.z, int(u16(s_dodgeYaw)),
+            t->current.pos.x, t->current.pos.z, int(u16(s_dodge_yaw)),
             me->current.pos.x, me->current.pos.z);
       }
       // (dev: its body spheres - what presses him - against his place)
@@ -380,7 +380,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       interface_of_controller_pad& pad0 = ::mDoCPd_c::getCpadInfo(PAD_1);
       if (s_dodge > 0) {
         --s_dodge;
-        yaw = s_dodgeYaw;
+        yaw = s_dodge_yaw;
       } else {  // (up there: he stands, so it picks his own spot - no lead)
         pad0.mMainStickPosX = pad0.mMainStickPosY = pad0.mMainStickValue = 0.0f;
         return;
@@ -398,7 +398,7 @@ void ww_mini_lab(::daAlink_c* alink) {
   }
   // the steering: the main stick a player would push, from TP's camera, toward
   // the target; A once at `roll`
-  if (g_cmd.steer[0] != 0 && std::strcmp(s_steerDone, g_cmd.steer) != 0) {
+  if (g_cmd.steer[0] != 0 && std::strcmp(s_steer_done, g_cmd.steer) != 0) {
     cXyz t;
     f32 near_d = 40.0f, roll = 0.0f;
     bool ok = false;
@@ -513,42 +513,42 @@ void ww_mini_lab(::daAlink_c* alink) {
       if (roll > 0.0f && d <= roll) {
         pad.mButtonFlags |= PAD_BUTTON_A;
         pad.mPressedButtonFlags |= PAD_BUTTON_A;
-        std::snprintf(s_steerDone, sizeof(s_steerDone), "%s", g_cmd.steer);
+        std::snprintf(s_steer_done, sizeof(s_steer_done), "%s", g_cmd.steer);
         ::zm::dev(
             "minilab: steer A (roll) at {:.0f} from ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}",
             d, t.x, t.y, t.z, me->speedF);
       } else if (roll <= 0.0f && d <= near_d) {
-        std::snprintf(s_steerDone, sizeof(s_steerDone), "%s", g_cmd.steer);
+        std::snprintf(s_steer_done, sizeof(s_steer_done), "%s", g_cmd.steer);
         ::zm::dev("minilab: steer arrived ({:.0f}, {:.0f}, {:.0f}) at {:.0f}",
                   t.x, t.y, t.z, d);
       }
-      if (std::strcmp(s_steerDone, g_cmd.steer) != 0 || roll > 0.0f) {
+      if (std::strcmp(s_steer_done, g_cmd.steer) != 0 || roll > 0.0f) {
         // blocked (a pillar between): no progress for 15 frames -> 79 deg to
         // the side for 35 frames, as a player goes round
-        static f32 s_bestD = 1.0e30f;
+        static f32 s_best_d = 1.0e30f;
         static int s_stuck = 0, s_round = 0, s_tries = 0;
         static char s_line[64] = {};
         // (a new target: start afresh)
         if (std::strcmp(s_line, g_cmd.steer) != 0) {
           std::snprintf(s_line, sizeof(s_line), "%s", g_cmd.steer);
-          s_bestD = 1.0e30f, s_stuck = s_round = s_tries = 0;
+          s_best_d = 1.0e30f, s_stuck = s_round = s_tries = 0;
         }
         // (only a walk that gets nowhere)
         if (b != nullptr && ww &&
             b->mCurProc != ww::daPy_lk_c::daPyProc_MOVE_e) {
           s_stuck = 0;
         }
-        if (d < s_bestD - 5.0f) {
-          s_bestD = d, s_stuck = 0;
+        if (d < s_best_d - 5.0f) {
+          s_best_d = d, s_stuck = 0;
         } else if (++s_stuck > 15 && s_round == 0) {
-          s_round = 35, s_stuck = 0, s_bestD = d, ++s_tries;
+          s_round = 35, s_stuck = 0, s_best_d = d, ++s_tries;
         }
         s16 side = 0;
         if (s_round > 0) {
           // (twice one way, then twice the other)
           side = (s_tries & 2) ? -0x3800 : 0x3800;
           if (--s_round == 0) {
-            s_bestD = 1.0e30f;
+            s_best_d = 1.0e30f;
           }
         }
         const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) + side -

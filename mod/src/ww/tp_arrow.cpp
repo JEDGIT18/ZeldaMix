@@ -27,7 +27,7 @@ DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);
 
 namespace zm {
 // ww_body.inc: his first-person bow view's eye and direction
-extern cXyz g_fpEye, g_fpDir;
+extern cXyz g_fp_eye, g_fp_dir;
 
 fopAc_ac_c* tp_arrow_create(const cXyz* pos, int room_no) {
   // normal arrow
@@ -52,25 +52,25 @@ struct HsShot {
 };
 // The arrows shot from that view, by process id, in a ring of 8: each is
 // aimed once (HORSEARROWAIM=1), and where it lands is traced.
-HsShot s_hsShots[8];
-int s_hsShotNext = 0;  // the slot the next one takes
+HsShot s_hs_shots[8];
+int s_hs_shot_next = 0;  // the slot the next one takes
 // After TP's arrow execute: a new arrow from that view recorded (and aimed),
 // a recorded one that stopped flying traced.
 void horse_fp_arrow(daArrow_c* a) {
   // (TP: 1 shot, 2 shot from its aim view)
   const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
   if (flying && ww::zm_horse_fp_shot()) {
-    for (HsShot& h : s_hsShots) {
+    for (HsShot& h : s_hs_shots) {
       if (h.id == fopAcM_GetID(a)) {
         return;
       }
     }
-    HsShot& h = s_hsShots[s_hsShotNext++ % 8];
+    HsShot& h = s_hs_shots[s_hs_shot_next++ % 8];
     h = HsShot{};
     h.id = fopAcM_GetID(a);
-    h.eye = g_fpEye;
-    h.dir = g_fpDir;
-    cXyz end = g_fpEye + g_fpDir * a->getFlyMax();
+    h.eye = g_fp_eye;
+    h.dir = g_fp_dir;
+    cXyz end = g_fp_eye + g_fp_dir * a->getFlyMax();
     dBgS_LinChk lin;
     lin.Set(&h.eye, &end, a);
     if (dComIfG_Bgsp().LineCross(&lin)) {
@@ -121,7 +121,7 @@ void horse_fp_arrow(daArrow_c* a) {
         ww::zm_horse_arrow_aim());
     return;
   }
-  for (HsShot& h : s_hsShots) {
+  for (HsShot& h : s_hs_shots) {
     if (h.id != fopAcM_GetID(a) || h.done || flying) {
       continue;
     }

@@ -28,8 +28,9 @@ void ww_lab_pushblock(::daAlink_c* alink) {
         "lab: push block spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
         int(id), param, pos.x, pos.y, pos.z);
   }
-  static const bool s_on = std::getenv("ZM_DEV_PUSHBLOCK") != nullptr;
-  if (!s_on) {
+  static const bool kDevPushBlockOn =
+      std::getenv("ZM_DEV_PUSHBLOCK") != nullptr;
+  if (!kDevPushBlockOn) {
     return;
   }
   static int s_r = -1;

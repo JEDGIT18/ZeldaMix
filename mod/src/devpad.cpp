@@ -61,10 +61,10 @@ struct PadEv {
 std::vector<PadEv> s_ev;
 int s_tick = -1;  // ticks since the script started (-1: none running)
 // The tick the script ends at ("end", else its last release).
-int s_endTick = 0;
+int s_end_tick = 0;
 // Last tick's buttons, L and R, for the pressed-this-tick flags.
-u32 s_prevHold = 0;
-bool s_prevL = false, s_prevR = false;
+u32 s_prev_hold = 0;
+bool s_prev_l = false, s_prev_r = false;
 // The script file's last seen stamp (mtime * 1000 + size; -2 missing, -1 not
 // looked at yet): a new stamp reloads and restarts the script.
 int64_t s_mtime = -1;
@@ -93,11 +93,11 @@ u32 button_mask(const char* k) {
   return 0;
 }
 
-// Reads the script at `path` into s_ev and s_endTick. Unknown lines are
+// Reads the script at `path` into s_ev and s_end_tick. Unknown lines are
 // skipped; a file that cannot be opened leaves an empty script.
 void load(const char* path) {
   s_ev.clear();
-  s_endTick = 0;
+  s_end_tick = 0;
   int explicit_end = -1;
   FILE* f = std::fopen(path, "r");
   if (f == nullptr) {
@@ -176,10 +176,10 @@ void load(const char* path) {
     if (e.end == INT_MAX) {
       e.end = explicit_end > 0 ? explicit_end : e.start + 30 * 60;
     }
-    s_endTick = std::max(s_endTick, e.end);
+    s_end_tick = std::max(s_end_tick, e.end);
   }
   if (explicit_end > 0) {
-    s_endTick = explicit_end;
+    s_end_tick = explicit_end;
   }
 }
 }  // namespace
@@ -187,14 +187,14 @@ void load(const char* path) {
 // lab (ww_boss_lab.inc STEER): a main stick it wants this frame - written into
 // the pad right after the pad read (and after a pad script), so every reader of
 // the pad sees it, TP's actors too (the Spinner reads the stick itself)
-float g_labStickX = 0.0f, g_labStickY = 0.0f;
-// Pad reads left that get g_labStickX / g_labStickY (counted down by each).
-int g_labStickFrames = 0;
+float g_lab_stick_x = 0.0f, g_lab_stick_y = 0.0f;
+// Pad reads left that get g_lab_stick_x / g_lab_stick_y (counted down by each).
+int g_lab_stick_frames = 0;
 // lab: buttons pressed (trigger + hold) for one frame at the pad read
 // (ww_boss_lab.inc)
-u32 g_labPress = 0;
+u32 g_lab_press = 0;
 // lab: buttons held this frame (pressed on the first frame of the hold)
-u32 g_labHold = 0;
+u32 g_lab_hold = 0;
 namespace {
 // Plays one tick of the pad script (ZM_DEV_PADSCRIPT): reloads the file when it
 // changed, then writes the tick's buttons and sticks over TP's pad 1.
@@ -204,35 +204,36 @@ void dev_pad_script_run();
 // on_pad_read (hooks.cpp), after TP's pad read
 void dev_pad_script() {
   dev_pad_script_run();
-  if (g_labStickFrames > 0) {
-    --g_labStickFrames;
+  if (g_lab_stick_frames > 0) {
+    --g_lab_stick_frames;
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
-    p.mMainStickPosX = g_labStickX;
-    p.mMainStickPosY = g_labStickY;
-    p.mMainStickValue = std::min(
-        1.0f, std::sqrt(g_labStickX * g_labStickX + g_labStickY * g_labStickY));
-    p.mMainStickAngle = static_cast<s16>((0x8000 / 3.1415926f) *
-                                         std::atan2(g_labStickX, -g_labStickY));
+    p.mMainStickPosX = g_lab_stick_x;
+    p.mMainStickPosY = g_lab_stick_y;
+    p.mMainStickValue =
+        std::min(1.0f, std::sqrt(g_lab_stick_x * g_lab_stick_x +
+                                 g_lab_stick_y * g_lab_stick_y));
+    p.mMainStickAngle = static_cast<s16>(
+        (0x8000 / 3.1415926f) * std::atan2(g_lab_stick_x, -g_lab_stick_y));
   }
-  if (g_labPress != 0) {
+  if (g_lab_press != 0) {
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
-    p.mButtonFlags |= g_labPress;
-    p.mPressedButtonFlags |= g_labPress;
-    g_labPress = 0;
+    p.mButtonFlags |= g_lab_press;
+    p.mPressedButtonFlags |= g_lab_press;
+    g_lab_press = 0;
   }
-  static u32 s_labHeld = 0;
-  if (g_labHold != 0 || s_labHeld != 0) {
+  static u32 s_lab_held = 0;
+  if (g_lab_hold != 0 || s_lab_held != 0) {
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
-    p.mButtonFlags |= g_labHold;
-    p.mPressedButtonFlags |= g_labHold & ~s_labHeld;
+    p.mButtonFlags |= g_lab_hold;
+    p.mPressedButtonFlags |= g_lab_hold & ~s_lab_held;
     // (the lock reads the trigger)
-    if (((g_labHold | s_labHeld) & PAD_TRIGGER_L) != 0) {
-      p.mHoldLockL = (g_labHold & PAD_TRIGGER_L) != 0;
-      p.mTrigLockL = p.mHoldLockL && (s_labHeld & PAD_TRIGGER_L) == 0;
+    if (((g_lab_hold | s_lab_held) & PAD_TRIGGER_L) != 0) {
+      p.mHoldLockL = (g_lab_hold & PAD_TRIGGER_L) != 0;
+      p.mTrigLockL = p.mHoldLockL && (s_lab_held & PAD_TRIGGER_L) == 0;
       p.mTriggerLeft = p.mHoldLockL ? 1.0f : 0.0f;
     }
-    s_labHeld = g_labHold;
-    g_labHold = 0;
+    s_lab_held = g_lab_hold;
+    g_lab_hold = 0;
   }
 }
 
@@ -253,16 +254,16 @@ void dev_pad_script_run() {
       s_mtime = m;
       load(s_path);
       s_tick = s_ev.empty() ? -1 : 0;
-      s_prevHold = 0;
-      s_prevL = s_prevR = false;
+      s_prev_hold = 0;
+      s_prev_l = s_prev_r = false;
       ::zm::dev("padscript: start ({} lines, {:.1f} s)", s_ev.size(),
-                s_endTick / 30.0f);
+                s_end_tick / 30.0f);
     }
   }
   if (s_tick < 0) {
     return;
   }
-  if (s_tick >= s_endTick) {
+  if (s_tick >= s_end_tick) {
     ::zm::dev("padscript: done");
     s_tick = -1;
     return;
@@ -283,7 +284,7 @@ void dev_pad_script_run() {
         continue;
       }
       // (TP's rodeo balance reads the raw stick: mStickAngle)
-      if (ww::g_zmPadRaw) {
+      if (ww::g_zm_pad_raw) {
         sx = ex, sy = ey;
         continue;
       }
@@ -318,8 +319,8 @@ void dev_pad_script_run() {
   }
   interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
   p.mButtonFlags = hold;
-  p.mPressedButtonFlags = hold & ~s_prevHold;
-  s_prevHold = hold;
+  p.mPressedButtonFlags = hold & ~s_prev_hold;
+  s_prev_hold = hold;
   p.mMainStickPosX = sx;
   p.mMainStickPosY = sy;
   p.mMainStickValue = std::min(1.0f, std::sqrt(sx * sx + sy * sy));
@@ -337,11 +338,11 @@ void dev_pad_script_run() {
   p.mTriggerLeft = l ? 1.0f : 0.0f;
   p.mTriggerRight = r ? 1.0f : 0.0f;
   p.mHoldLockL = l;
-  p.mTrigLockL = l && !s_prevL;
+  p.mTrigLockL = l && !s_prev_l;
   p.mHoldLockR = r;
-  p.mTrigLockR = r && !s_prevR;
-  s_prevL = l;
-  s_prevR = r;
+  p.mTrigLockR = r && !s_prev_r;
+  s_prev_l = l;
+  s_prev_r = r;
   ++s_tick;
 }
 

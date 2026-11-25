@@ -32,12 +32,12 @@ constexpr int kWwBattleTheme = 17;
 // JA_BGM_MBOSS (its sequence: the sound table's entry, 53)
 constexpr u32 kWwMbossTheme = 0x80000019;
 // The handles of the WW themes playing now (0: none).
-u32 g_battleMusic = 0;      // WW's battle theme
-u32 g_mbossMusic = 0;       // WW's miniboss theme
-bool g_swordUsing = false;  // his sword is out (tww bgmSetSwordUsing)
+u32 g_battle_music = 0;      // WW's battle theme
+u32 g_mboss_music = 0;       // WW's miniboss theme
+bool g_sword_using = false;  // his sword is out (tww bgmSetSwordUsing)
 // frames left of his spin attack's layer (tww bgmNowKaitengiri)
 int g_spin = 0;
-f32 g_battleLevel = 0.0f;  // WW battle theme's level while it crossfades in
+f32 g_battle_level = 0.0f;  // WW battle theme's level while it crossfades in
 // TP's miniboss fights (their sub-music; the actors start it: d_a_b_gg / b_tn /
 // e_th / e_dt / e_gob / e_mk / e_vt / e_rdb)
 bool mboss_bgm(u32 id) {
@@ -79,22 +79,22 @@ void mboss_layers(bool start) {
     --g_spin;
   }
   if (start || nearby != s_near) {
-    ww_music_layer(g_mbossMusic, kNearTrack, nearby ? 1.0f : 0.0f,
+    ww_music_layer(g_mboss_music, kNearTrack, nearby ? 1.0f : 0.0f,
                    start ? 0.0f : (nearby ? 10 : 30) * kFrame);
   }
   if (start || spin != s_spin) {
-    ww_music_layer(g_mbossMusic, kSpinTrack, spin ? 1.0f : 0.0f,
+    ww_music_layer(g_mboss_music, kSpinTrack, spin ? 1.0f : 0.0f,
                    start ? 0.0f : (spin ? 2 : 15) * kFrame);
   }
-  if (start || g_swordUsing != s_sword) {
-    ww_music_layer(g_mbossMusic, kSwordTrack, g_swordUsing ? 1.0f : 0.0f,
+  if (start || g_sword_using != s_sword) {
+    ww_music_layer(g_mboss_music, kSwordTrack, g_sword_using ? 1.0f : 0.0f,
                    start ? 0.0f : 5 * kFrame);
   }
-  if (start || nearby != s_near || spin != s_spin || g_swordUsing != s_sword) {
+  if (start || nearby != s_near || spin != s_spin || g_sword_using != s_sword) {
     ::zm::dev("WW miniboss music: layers near {} spin {} sword {}", nearby,
-              spin, g_swordUsing);
+              spin, g_sword_using);
   }
-  s_near = nearby, s_spin = spin, s_sword = g_swordUsing;
+  s_near = nearby, s_spin = spin, s_sword = g_sword_using;
 }
 }  // namespace
 
@@ -135,16 +135,16 @@ int tp_music_notes(JAISoundHandle* h) {
 // dev (ZM_DEV_MUSICMIX=1): what is heard, twice a second: the volumes as TP's
 // manager left them, and the notes sounding
 void music_mix_trace(Z2SeqMgr* seq) {
-  static const bool on = std::getenv("ZM_DEV_MUSICMIX") != nullptr;
+  static const bool kDevMusicMixOn = std::getenv("ZM_DEV_MUSICMIX") != nullptr;
   static int tick = 0;
-  if (!on || ++tick % 15 != 0) {
+  if (!kDevMusicMixOn || ++tick % 15 != 0) {
     return;
   }
   JAISoundHandle* sh = seq->getSubBgmHandle();
   JAISoundHandle* mh = seq->getMainBgmHandle();
   ::zm::dev(
       "music mix: ww battle {} mboss {} | TP sub {:#x} vol {:.2f} mute {} notes {} | TP main {:#x} vol {:.2f} notes {} | TP stream {:#x}",
-      g_battleMusic, g_mbossMusic, seq->getSubBgmID(),
+      g_battle_music, g_mboss_music, seq->getSubBgmID(),
       *sh ? (*sh)->getAuxiliary().params_.mVolume : -1.0f,
       *sh ? static_cast<int>((*sh)->status_.isMute()) : -1, tp_music_notes(sh),
       seq->getMainBgmID(), *mh ? (*mh)->getAuxiliary().params_.mVolume : -1.0f,
@@ -154,11 +154,11 @@ void music_mix_trace(Z2SeqMgr* seq) {
 
 // WW's own calls (mDoAud_bgmSetSwordUsing, mDoAud_bgmNowKaitengiri): his sword
 // out or not, and a spin attack (g_spin).
-void ww_bgm_sword_using(bool on) { g_swordUsing = on; }
+void ww_bgm_sword_using(bool on) { g_sword_using = on; }
 void ww_bgm_spin() { g_spin = 2; }
 
 // Returns the WW battle theme's handle (0: not playing).
-u32 ww_battle_music_handle() { return g_battleMusic; }
+u32 ww_battle_music_handle() { return g_battle_music; }
 
 // A sword hit landed: the battle theme answers with a phrase in its current
 // section (WW's JAIZelBasic::bgmHitSound, not decompiled in tww; behaviour from
@@ -169,7 +169,7 @@ u32 ww_battle_music_handle() { return g_battleMusic; }
 // publishes in its port 10.
 void ww_battle_music_hit(int hit_id) {
   // (the miniboss theme's phrase table works the same way)
-  const u32 music = g_mbossMusic ? g_mbossMusic : g_battleMusic;
+  const u32 music = g_mboss_music ? g_mboss_music : g_battle_music;
   if (!music) {
     return;
   }
@@ -216,23 +216,23 @@ void ww_battle_music_frame(bool ww_active) {
   // a miniboss fight: WW's theme for the whole of it (TP's scenes and the wolf
   // in it included), TP's track silent under it
   const bool mboss = mboss_bgm(sub) && !link_tp_mode();
-  if (mboss && !g_mbossMusic) {
-    g_mbossMusic = ww_bgm_start(kWwMbossTheme);
-    if (g_mbossMusic) {  // (0: the sound data still loads)
+  if (mboss && !g_mboss_music) {
+    g_mboss_music = ww_bgm_start(kWwMbossTheme);
+    if (g_mboss_music) {  // (0: the sound data still loads)
       ::zm::dev("WW miniboss music: on (TP {:#x}, handle {})", sub,
-                g_mbossMusic);
+                g_mboss_music);
       mboss_layers(true);
     }
-  } else if (!mboss && g_mbossMusic) {
-    ww_music_stop(g_mbossMusic, 1.5f);
-    g_mbossMusic = 0;
+  } else if (!mboss && g_mboss_music) {
+    ww_music_stop(g_mboss_music, 1.5f);
+    g_mboss_music = 0;
     ::zm::dev("WW miniboss music: off (TP sub music {:#x})", sub);
     // Switch Link in the fight: TP's own track is heard again
     if (mboss_bgm(sub)) {
       tp_music_mute(seq->getSubBgmHandle(), false);
     }
   }
-  if (mboss && g_mbossMusic) {
+  if (mboss && g_mboss_music) {
     mboss_layers(false);
     tp_music_mute(seq->getSubBgmHandle(), true);
   }
@@ -241,25 +241,25 @@ void ww_battle_music_frame(bool ww_active) {
   // stopBattleBgm: TP's battle music is fading out
   const bool ending = seq->mBattleSeqCount != 0;
   if (ww_active && tp_battle && !ending) {
-    if (!g_battleMusic) {
-      g_battleMusic = ww_music_start(kWwBattleTheme, 0.0f);
-      g_battleLevel = 0.0f;
+    if (!g_battle_music) {
+      g_battle_music = ww_music_start(kWwBattleTheme, 0.0f);
+      g_battle_level = 0.0f;
       ::zm::dev("WW battle music: on (TP battle BGM {:#x})", sub);
     }
     // a crossfade, as TP's: WW's theme comes in as the area music goes out (TP
     // fades its main BGM over ~2 s, speed-dependent: Z2SeqMgr::startBattleBgm);
     // before, WW's started at full volume and both played those 2 s (user,
     // Lakebed Temple)
-    if (g_battleLevel < 1.0f) {
-      g_battleLevel =
-          std::max(g_battleLevel, 1.0f - seq->mMainBgmMaster.intensity_);
-      ww_music_level(g_battleMusic, g_battleLevel);
+    if (g_battle_level < 1.0f) {
+      g_battle_level =
+          std::max(g_battle_level, 1.0f - seq->mMainBgmMaster.intensity_);
+      ww_music_level(g_battle_music, g_battle_level);
     }
-  } else if (g_battleMusic) {
+  } else if (g_battle_music) {
     ww_music_stop(
-        g_battleMusic,
+        g_battle_music,
         ending ? static_cast<f32>(seq->mBattleSeqCount) / 30.0f : 1.0f);
-    g_battleMusic = 0;
+    g_battle_music = 0;
     ::zm::dev("WW battle music: off ({})", ending      ? "battle over"
                                            : ww_active ? "TP battle music gone"
                                                        : "TP Link back");
@@ -268,7 +268,7 @@ void ww_battle_music_frame(bool ww_active) {
   // while WW Link plays
   if (tp_battle) {
     tp_music_mute(seq->getSubBgmHandle(),
-                  ww_active && (g_battleMusic || ending));
+                  ww_active && (g_battle_music || ending));
   }
 }
 

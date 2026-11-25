@@ -140,10 +140,11 @@ class Writer {
   }
   // J3D pads sections with the string "This is padding data to align".
   void align_j3d(size_t a) {
-    static const char pad[] = "This is padding data to align";
+    static const char kPadText[] = "This is padding data to align";
     size_t i = 0;
     while (buf_.size() % a) {
-      buf_.push_back(static_cast<uint8_t>(pad[i++ % (sizeof(pad) - 1)]));
+      buf_.push_back(
+          static_cast<uint8_t>(kPadText[i++ % (sizeof(kPadText) - 1)]));
     }
   }
   // These overwrite a big-endian value already written at offset `at` (to fill
