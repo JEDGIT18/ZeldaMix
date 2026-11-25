@@ -1,8 +1,25 @@
 #!/usr/bin/env python3
-"""Source-level adaptations of the vendored tww player code (mod/ww/tww) to Dusklight's (TP's)
-engine, where a compat definition in mod/src/ww/compat can't do it (member names of TP classes,
-forward declarations that would hide TP classes). Each rule is a regex with the reason; the script
-is idempotent and the result is committed, so `git log -p mod/ww/tww` shows every change.
+"""Patches the vendored Wind Waker player code in mod/ww/tww for TP's engine.
+
+Source-level adaptations of the vendored tww player code (mod/ww/tww) to
+Dusklight's (TP's) engine, where a compat definition in mod/src/ww/compat can't
+do it (member names of TP classes, forward declarations that would hide TP
+classes). Each rule is a regex with the reason; the script is idempotent and
+the result is committed, so `git log -p mod/ww/tww` shows every change.
+
+Each entry of RULES is a tuple (pattern, replacement, reason) or (pattern,
+replacement, reason, file name); a rule with a file name applies to that file
+only. The rules run in table order with re.M over every .cpp, .inc and .h file
+directly in mod/ww/tww/src and mod/ww/tww/include, except d_particle.*. Many
+rules match text that other rules wrote, some only on a later run: the order of
+the table matters, and a rebuild from the verbatim sources needs several runs.
+
+Usage:
+
+  python -I tools/ww_port_patch.py
+
+Arguments are ignored (`--check` too): every run writes the files it changes
+and prints "patched N files".
 """
 
 import os
@@ -15,7 +32,7 @@ ROOT = os.path.join(
     "tww",
 )
 
-RULES = [
+RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # TP's push/pull walls (turning switches, blocks; ww_sw_turn.inc): TP offers "Grab" within 51 of one even
     # when he isn't walking into it; WW's front-wall check gave up without a wall hit
     (
@@ -2859,7 +2876,14 @@ RULES = [
 ]
 
 
-def main():
+def main() -> None:
+    """Applies RULES to the vendored sources in place.
+
+    Reads every .cpp, .inc and .h file in ROOT/src, then ROOT/include (each
+    folder sorted by name, d_particle.* skipped), runs all rules over it in
+    order and writes it back only if its text changed, keeping its line
+    endings. Prints "patched N files" with the number of files written.
+    """
     total = 0
     for d in ("src", "include"):
         for fn in sorted(os.listdir(os.path.join(ROOT, d))):
