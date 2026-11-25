@@ -4,26 +4,6 @@
 // JAISound. The sound table is each animation's .bas data (big-endian, appended
 // to its .bck by ww/resources.cpp as WW's own files carry it).
 
-}  // namespace ww
-namespace zm {
-// ww/sound.cpp, the native WW sound layer. Sound handles are 0 for none.
-// Starts WW sound `id` at `pos`; returns its handle, 0 if none.
-u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
-void ww_se_stop(u32 handle);
-// Returns false once the sound of `handle` is gone or stopped.
-bool ww_se_alive(u32 handle);
-// Returns the WW sound id of `handle`, 0 if the handle is unknown.
-u32 ww_se_id(u32 handle);
-// Sets volume (0..1), pitch and pan (0..1) of a playing sound; < 0 keeps one.
-void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan);
-// Returns true when his sword and shield are both on his back (WW's footsteps
-// then rattle them).
-bool ww_audio_gear_on_back();
-// Returns true while he wears the Iron Boots (WW's heavy boots).
-bool ww_audio_heavy_boots();
-}  // namespace zm
-namespace ww {
-
 // Plays the sounds an animation's .bas data lists at their frames, the way
 // tww's JAIZelAnime does: the player calls initActorAnimSound when an
 // animation with sounds starts, setAnimSound every frame with its frame and

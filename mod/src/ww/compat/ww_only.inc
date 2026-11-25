@@ -26,11 +26,6 @@
 #define CPad_CHECK_TRIG_Y(p) (mDoCPd_c::getTrigY(p))
 #define CPad_CHECK_TRIG_Z(p) (mDoCPd_c::getTrigZ(p))
 #define CPad_CHECK_TRIG_L(p) (mDoCPd_c::getTrigL(p))
-}  // namespace ww
-namespace zm {
-bool dev_key_stick(float* x, float* y);  // lab only, devstick.cpp
-}  // namespace zm
-namespace ww {
 // The main stick's angle and value for WW's CPad_GET_STICK_* (or the lab's
 // key stick).
 inline s16 zm_stick_angle(u32 p) {

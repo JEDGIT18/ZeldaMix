@@ -65,20 +65,11 @@ DEFINE_HOOK_SYMBOL("daAlink_c::statusWindowDraw", void(daAlink_c*),
                    AlinkStatusDraw);
 DEFINE_HOOK_SYMBOL("daAlink_c::resetStatusWindow", void(daAlink_c*),
                    AlinkStatusReset);
+#include "hooks.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-// Switch Link's state: a swap is allowed now (Link stands on the ground); a
-// swap is picked for the menu's close, and picking / unpicking it; TP Link
-// plays this save file.
-bool link_switch_allowed();  // ww_linkswitch.inc
-bool link_switch_pending();
-void link_switch_set_pending(bool on);
-bool link_tp_mode();
-// ww_linkswitch.inc: WW Link in the preview
-bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle);
-bool link_preview_draw(daAlink_c* a);
-void link_preview_end();
-bool ww_link_shown();  // hooks.cpp
 
 namespace {
 // The button pane's tag (also its cursor pane's, mpSelPm[kX][kY]).

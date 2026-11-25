@@ -53,10 +53,7 @@
 // only reach talk text), so the label is swapped where the HUD asks for it.
 DEFINE_HOOK_SYMBOL("dMeter2Draw_c::getActionString",
                    char*(dMeter2Draw_c*, u8, u8, u8*), MeterGetActionString);
-
-namespace ww {
-bool zm_parry_chance_shown();  // ww_parry.inc
-}  // namespace ww
+#include "ww/player_tu.hpp"
 
 namespace zm {
 namespace {

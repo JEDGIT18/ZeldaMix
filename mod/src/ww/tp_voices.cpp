@@ -32,11 +32,11 @@ DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart",
                    bool(Z2SeMgr*, JAISoundID*, const Vec*, u32, s8, f32, f32,
                         f32, f32, u8),
                    SeMgrStart);
+#include "hooks.hpp"
+#include "ww/sound.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-bool ww_link_shown_for_voice(const char** tp_why, int* tp_proc0);  // hooks.cpp
-// ww/sound.cpp: his WW voice (as daPy_lk_c::voiceStart)
-void ww_voice(u32 ww_voice_id, const Vec* pos, s8 reverb);
 
 namespace {
 

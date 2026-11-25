@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "mods/api.h"
+
 class daAlink_c;
 struct cXyz;
 class J3DAnmTransform;
@@ -139,6 +141,8 @@ void lantern_light_set(bool on, const float* flame, const float* at);
 void dev_light_trace(daAlink_c* link, const ::cXyz& eye);
 // lab (ZM_DEV_HOUR=h): time of day set once (hd_link.cpp)
 void dev_lab_hour();
+
+ModResult install_hd_link_hooks(ModError* error);
 
 }  // namespace zm
 

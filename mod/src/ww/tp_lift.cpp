@@ -26,17 +26,15 @@
 
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_carry.cpp#daObjCarry_Execute",
                    int(daObjCarry_c*), CarryExecute);
+#include "hooks.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace ww {
 class daPy_lk_c;
-void zm_grab_after(daAlink_c* tp, daPy_lk_c* link);  // ww_grab.inc
-// ww_grab.inc: TP Link's hold point
-bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out);
 }  // namespace ww
 
 namespace zm {
-bool ww_link_active();     // hooks.cpp
-ww::daPy_lk_c* ww_body();  // ww_body.inc
 
 namespace {
 // A TP carry object WW Link holds: its collider where TP Link holds it

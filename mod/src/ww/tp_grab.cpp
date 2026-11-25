@@ -23,13 +23,12 @@ DEFINE_HOOK_SYMBOL("dBgS::RideCallBack",
                    void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
+#include "hooks.hpp"
+#include "ww/bridge.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
-// ww_body.inc
-bool ww_force_grab(fopAc_ac_c* actor, int ignore_event, int from_hookshot);
-// ww/bridge.cpp: WW body -> daAlink_c
-fopAc_ac_c* ww_tp_actor(const void* actor);
 
 namespace {
 // The Helmasaur helmet turns itself upside down while it is carried
@@ -161,9 +160,6 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
                             daPy_py_c::getAttentionOffsetY();
   }
 }
-
-// tp_lift.cpp: a held TP load's collider at TP Link's hold point
-ModResult install_lift_hooks(ModError* error);
 
 // Installs the lift hooks (tp_lift.cpp), then this file's hooks (called once by
 // install_hooks, hooks.cpp).

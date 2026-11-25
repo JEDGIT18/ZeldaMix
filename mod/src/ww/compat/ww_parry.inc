@@ -42,11 +42,6 @@
 // this of it, default the window's body_r + 10), ZM_DEV_PARRYCAMTRACE (below),
 // ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL / ZM_DEV_PARRYLABELS (tp_parry.cpp).
 
-namespace zm {
-// ww_lockon_camera.cpp: its parry framing (0 off, 1 the move, 2 easing back, 3
-// into TP's view)
-int ww_lockon_parry_mode();
-}  // namespace zm
 namespace ww {
 void zm_parry_cam_trace(daPy_lk_c* b, u8 start);  // (below)
 namespace {

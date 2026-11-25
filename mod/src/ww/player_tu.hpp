@@ -1,0 +1,340 @@
+// What WW Link's player translation unit (ww/player_tu.cpp: tww's player
+// and ZeldaMix's ww/compat/*.inc parts, most of them inside namespace ww)
+// exports to the rest of the mod, grouped by the .inc file that defines it.
+// Only TP types and forward declarations appear here, so a TP-side file can
+// include it without WW's headers.
+#ifndef ZELDAMIX_WW_PLAYER_TU_H_
+#define ZELDAMIX_WW_PLAYER_TU_H_
+
+#include "dolphin/mtx.h"
+#include "dolphin/types.h"
+#include "f_pc/f_pc_base.h"
+
+class daAlink_c;
+class fopAc_ac_c;
+class J3DModel;
+struct cXyz;
+
+namespace ww {
+class daPy_lk_c;
+}  // namespace ww
+namespace zm {
+// his state for WW's lock-on camera (defined in ww_body.inc and,
+// with the same layout, in ww_lockon_camera.cpp)
+struct WwLockonPlayer;
+}  // namespace zm
+
+namespace zm {
+
+// ww/compat/ww_body.inc
+// Returns true while his bow (or hookshot) aim view is on, with its eye, centre
+// and field of view in `*eye`, `*center`, `*fovy`, eased in from TP's `tp_*`.
+bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
+                   cXyz* eye, cXyz* center, f32* fovy);
+// His first-person bow view is on this frame.
+bool ww_bow_camera_active();
+// The camera while the Hero's Shade's gift is held up (ww_cs_shade.inc).
+bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy);
+// WW Link's body; null while there is none.
+ww::daPy_lk_c* ww_body();
+// The lab setup (ZM_DEV_* switches: sword, items, lab enemies, cutscene labs).
+// Called each frame Link is controllable.
+void ww_lab_setup(daAlink_c* alink);
+// Makes WW Link's body for this daAlink_c (a new one for a new daAlink_c).
+// False: no body (HD Link not loaded, or it failed to start; a failed start is
+// retried only for the next daAlink_c).
+bool ww_body_create(daAlink_c* alink);
+// Runs one frame of WW Link onto daAlink_c. False: hand Link to TP's own code
+// this frame.
+bool ww_body_execute(daAlink_c* alink);
+// Draws WW Link in TP Link's place while TP's code runs him (the puppet).
+// False: no body yet.
+bool ww_body_puppet(daAlink_c* alink);
+// After TP's code ran Link, the body takes TP Link's pose so WW Link resumes
+// from there.
+void ww_body_follow(daAlink_c* alink);
+// TP's setForceGrab for him (ww/tp_grab.cpp): he catches `actor`.
+bool ww_force_grab(fopAc_ac_c* actor, int ignore_event, int from_hookshot);
+// His boomerang's hit spark for a hit its gale's wind delivered
+// (ww/tp_boomerang.cpp): at `enemy`'s eye, facing away from the boomerang at
+// `from`.
+void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from);
+// Fills `out` with his state for WW's lock-on camera; false when that camera is
+// not his (aiming, events, ...).
+bool ww_lockon_player(WwLockonPlayer* out);
+// His bombs' WW look: whether a bomb is his (by ID, or by address only: safe
+// on any pointer); his model at TP's matrix with WW's fuse colour (frames_left:
+// TP's fuse count); WW's fuse effect; WW's explosion; the bomb gone (its WW
+// model and heap freed).
+bool ww_bomb_is_his(fopAc_ac_c* bomb);
+bool ww_bomb_is_his_ptr(const void* p);
+void ww_bomb_draw(fopAc_ac_c* bomb, f32 (*tp_base_mtx)[4] /* MtxP */,
+                  int frames_left);
+void ww_bomb_fuse(fopAc_ac_c* bomb);
+void ww_bomb_explode(fopAc_ac_c* bomb);
+void ww_bomb_forget(fopAc_ac_c* bomb);
+// WW Link's cl model; null while there is no body.
+J3DModel* ww_body_model();
+// Draws one of his HD item models, lit like his body (HD Link's toon lighting).
+void ww_draw_hd_item(J3DModel* model);
+// WW does not draw him now (first person, or TP's Hawkeye view).
+bool ww_body_hidden();
+// His Skull Hammer smash is winding up.
+bool ww_body_hammer_ready();
+// His hand (TP's item joint, the `right` one or the left) while he holds TP's
+// rod, into `out`.
+bool ww_rod_item_mtx(bool right, Mtx out);
+// His left hand while TP's hawk perches on it (TP's hawk procs), into `out`.
+bool ww_hawk_hand_mtx(Mtx out);
+bool ww_body_own_event();   // his own event (bottle use)
+bool ww_body_out_of_air();  // TP's air meter ran out (Iron Boots under water)
+// TP's electric shock runs on him (ww_elec.inc): his death waits for its end.
+bool ww_body_shock_holds_death();
+void ww_body_shock_watch(daAlink_c* link, bool ww_ran);
+void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
+// Draws his item actors and queues his WW effects (aiming dot, sword blur,
+// particles).
+void ww_body_draw_effects();
+// Fills `out` with up to `max` models to draw besides cl (hands, items,
+// effects) and returns their count. update[i]: recalculate the model's matrices
+// first; effect[i]: an unlit effect model.
+int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
+// In his first-person bow view, the names of cl's materials to draw (his
+// sleeves); null when not in that view.
+const char* ww_body_first_person_material();
+// As ww_body_draw_list, for his first-person bow or hookshot view (0 when he
+// holds neither).
+int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
+                                   int max);
+// Frees WW Link's body (only its memory: its scene state went with the old
+// scene).
+void ww_body_destroy();
+
+// ww/compat/ww_dekuleaf.inc
+// Lab: a new LEAFDROP line of the tuning file, applied to both Links.
+void leaf_lab(daAlink_c* link);
+
+// ww/compat/ww_goroncatch.inc
+// Lab (ZM_DEV_CATCHTRACE): traces thrown Gorons, each of Link's frames.
+void ww_goroncatch_dev();
+// TP's Goron / goat catch procs run Link now.
+bool ww_goroncatch_tp_runs(daAlink_c* link);
+
+// ww/compat/ww_linkswitch.inc
+// TP Link plays this save file (Switch Link).
+bool link_tp_mode();
+// Switch Link's state: a swap may happen now (Link stands on the ground, as of
+// his last execute; the Collection screen greys its button otherwise); a swap
+// is picked for the menu's close, and picking / unpicking it.
+bool link_switch_allowed();
+bool link_switch_pending();
+void link_switch_set_pending(bool on);
+// Asks for a Switch Link swap, as picking the Collection screen's button.
+void link_switch_dev_request();
+// At the top of Link's execute: the picked swap, once the menu is closed.
+void link_switch_frame(daAlink_c* link);
+// At the end of Link's execute: whether a swap may happen (what the menu shows
+// when it opens).
+void link_switch_after(daAlink_c* link, const char* why);
+// WW Link is posed in the Collection screen's preview now (not drawn in the
+// world meanwhile).
+bool link_preview_active();
+// The preview ends (the menu closed, or Link runs again): the body as it was.
+void link_preview_end();
+// TP's statusWindowExecute, each menu frame: true = WW Link posed for the
+// preview.
+bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle);
+// TP's statusWindowDraw: WW Link's models in the preview.
+bool link_preview_draw(daAlink_c* a);
+
+// ww/compat/ww_mini_lab.inc
+// Lab (ZM_DEV_MINIFILE, miniboss tests): the command file's lines on him, at
+// the top of Link's frame.
+void ww_mini_lab(daAlink_c* link);
+
+// ww/compat/ww_shadow.inc
+// TP's real-time shadow cast by his models: list / effect / n as drawn with him
+// (ww_body_draw_list); cl_drawn: cl was drawn this frame.
+void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
+                         int n, bool cl_drawn);
+
+// ww/compat/ww_tpshield.inc
+// Lab (ZM_DEV_SHIELD and the timed shield switches), every frame of either
+// Link.
+void ww_tpshield_lab(daAlink_c* link);
+// His draw list with TP's wooden shields in place of the Hero's Shield.
+void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
+// Around each of his models' draw: a burning wooden shield darkened as TP does;
+// true = changed (call again with `on` false after the draw).
+bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on);
+
+// ww/compat/ww_whistle.inc
+// TP's own code runs Link through the call grass and the hawk now.
+bool ww_whistle_tp_runs(daAlink_c* link);
+
+// ww/compat/ww_wood.inc
+// His draw list with TP's Wooden Sword (TP's al_SWB, toon-shaded) in place of
+// the Hero's Sword.
+void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
+// Lab (ZM_DEV_EQUIP=3): TP's Wooden Sword and Wooden Shield.
+void ww_wood_lab(daAlink_c* link);
+
+}  // namespace zm
+
+namespace ww {
+
+// ww/compat/ww_actors.inc
+// The share of TP's damage a hit by one of his items' TP processes does (its
+// hit_damage_scale); < 0 when `shell` is not his.
+f32 zm_shell_damage_scale(fopAc_ac_c* shell);
+// The gale of his boomerang's shell touched `touched` (may be null: then
+// nothing happens).
+void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);
+// TP's damage check of a wind hit on one of his locked targets: his boomerang's
+// attack power.
+bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);
+// His boomerang's TP process while it is out.
+fopAc_ac_c* zm_boomerang_shell();
+// TP's execute of a shell. False: not one of his (TP's code runs it).
+bool zm_shell_execute(fopAc_ac_c* shell);
+// TP's draw of a shell: draws its WW actor. False: not one of his (TP's code
+// draws it).
+bool zm_shell_draw(fopAc_ac_c* shell);
+// After TP's execute of each TP arrow: a magic arrow combo on Epona runs WW's
+// arrow with TP's.
+void zm_horse_arrow_after(fopAc_ac_c* tp);
+// Every frame, after Link: his magic arrows on Epona (a nocked one TP put away
+// goes; their effects run).
+void zm_horse_arrows_frame(bool puppet);
+// His arrows and their magic effects go now (for the Hero's Shade's events).
+int zm_drop_arrows_now();
+
+// ww/compat/ww_board.inc
+// As zm_sumo_tp_voice, while he rides TP's ice leaf: true = his WW voice played
+// instead of TP Link's.
+bool zm_board_tp_voice(u32 tp_voice);
+
+// ww/compat/ww_boss_lab.inc
+// Lab (ZM_DEV_BOSSFILE): the part of the boss lab's file that TP Link runs
+// without WW Link.
+void ww_lab_boss_tp(daAlink_c* a);
+
+// ww/compat/ww_cannon.inc
+// Queues TP's roll jump for WW Link (procZmRollJump).
+void zm_roll_jump_request(f32 h, f32 v, s16 angle);
+
+// ww/compat/ww_cs_duel.inc
+// Lab: the tuning file's previews (CSARC, CSDEMO, CSCAM) and the parry lab.
+void zm_csduel_lab(daAlink_c* a);
+
+// ww/compat/ww_cs_scripted.inc
+// Lab (ZM_DEV_CSAUTOA): TP event messages advance by themselves.
+void zm_cs_autoa();
+
+// ww/compat/ww_goroncatch.inc
+// Where WW Link holds a caught Goron, goat or cow. zm_gc_hold: where it is
+// drawn, from `tp_pos` (weight 0) to over his hands (1); false while not held
+// or before his hands are known. zm_gc_hold_w: that weight. zm_gc_hold_turn:
+// how far a held animal has turned with him in TP's throw. zm_gc_hold_spot:
+// over his hands, whatever the weight. The rest: dev trace and lab switches.
+s16 zm_gc_hold_turn(fopAc_ac_c* t);
+void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w);
+f32 zm_gc_hold_w(fopAc_ac_c* t);
+bool zm_gc_hold_spot(fopAc_ac_c* t, cXyz* out);
+bool zm_gc_goat_draw_on();
+int zm_gc_goat_fly_in();
+bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tp_pos, cXyz* out);
+
+// ww/compat/ww_grab.inc
+// Where TP Link holds a load while he carries it (for its collider), into
+// `out`.
+bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out);
+// After his frame: his grab reset flags mirrored onto TP Link `tp`, and the put
+// prompts objects asked for cleared.
+void zm_grab_after(daAlink_c* tp, daPy_lk_c* link);
+
+// ww/compat/ww_hookactor.inc
+// Sets the hook point's offset on actor `id` when his hookshot flies to or
+// hangs on it; false for any other actor.
+bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off);
+// TP's boss body hang from his Clawshot runs Link now.
+bool zm_bosshang_tp_runs(daAlink_c* link);
+
+// ww/compat/ww_horse.inc
+// TP's clawshot pull off Epona runs.
+bool zm_horse_pulled(daAlink_c* a);
+// Dev trace (HORSEDBG=2); `where` names the caller.
+void zm_horse_trace(const char* where);
+// On Epona: his hookshot's chain.
+void zm_horse_draw();
+// The WW arrow model drawn for TP arrow `tp`, shot from Epona.
+J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp);
+// True when `tp` (may be null) is TP's boomerang thrown from Epona (its whole
+// flight).
+bool zm_horse_boom_ours(fopAc_ac_c* tp);
+// After TP's boomerang's execute: his WW boomerang's flight pose and trail.
+void zm_horse_boom_execute(fopAc_ac_c* tp);
+// Before TP's draw of arrow or boomerang `tp`: TP Link's own on Epona drawn as
+// his WW one. Returns TP's model with its scale in `keep_scale`, or null when
+// TP's own is drawn.
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keep_scale);
+// As zm_sumo_tp_voice, on TP's Epona.
+bool zm_horse_tp_voice(u32 tp_voice);
+// TP Link on Epona throws or shoots TP's boomerang or arrows while he is drawn
+// (they are drawn as his WW ones).
+bool zm_horse_shot_mode();
+// Lab, each frame: the HORSE* tuning lines (HORSECAM: the camera on Epona's
+// rider).
+void zm_horse_lab(daAlink_c* a);
+// TP's arrow shot in his first-person bow view on Epona: true while that view
+// is on or just ended.
+bool zm_horse_fp_shot();
+int zm_horse_arrow_aim();  // dev: HORSEARROWAIM
+
+// ww/compat/ww_parry.inc
+// The parry chance shows this frame or the last.
+bool zm_parry_chance_shown();
+
+// ww/compat/ww_sand.inc
+// Lab (ZM_DEV_SANDTRACE): traces TP's sand / lava return.
+void zm_sand_trace(daAlink_c* a);
+
+// ww/compat/ww_spinner.inc
+// At the start of TP Link's every frame: TP's spinner ride status and its keep
+// made to agree.
+void zm_spinner_ride_guard(daAlink_c* a);
+
+// ww/compat/ww_sumo.inc
+// TP Link's sumo voice -> his own WW voice, while TP's code wrestles for him.
+// True: played (TP's is dropped).
+bool zm_sumo_tp_voice(u32 tp_voice);
+
+// ww/compat/ww_throwdmg.inc
+// Queues TP's throw for WW Link's large damage.
+void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
+                             int kind);
+
+// ww/compat/ww_tproll.inc
+// TP's own code is about to run TP Link: his proc back from WW's roll.
+void zm_tp_roll_restore(daAlink_c* a);
+// TP actors' guard question, for him.
+bool zm_tp_player_guard();
+// Whether WW Link swings the empty bottle now.
+bool zm_tp_bottle_swing();
+
+// ww/compat/ww_wolf.inc
+// TP's wolf shell shrunk away on his way back.
+extern bool g_zmWolfShellOff;
+// As zm_sumo_tp_voice, in TP's transformation.
+bool zm_wolf_tp_voice(u32 tp_voice);
+// Lab (WOLFDBG=2): traces TP Link's place and his load through TP's change.
+void zm_wolf_trace_tp(daAlink_c* a);
+// Runs orig (TP's handleQuickTransform) on TP Link with WW Link's state
+// mirrored.
+void zm_wolf_quick(daAlink_c* a, daPy_lk_c* b, void (*orig)(daAlink_c*));
+// After his frame: TP's forced change (the Palace of Twilight's mist).
+void zm_wolf_after_ww(daAlink_c* a, daPy_lk_c* b);
+
+}  // namespace ww
+
+#endif  // ZELDAMIX_WW_PLAYER_TU_H_

@@ -22,6 +22,7 @@
 
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/d_resorce.h"
+#include "ww/resources.hpp"
 
 namespace ww {
 #include "ww/compat/ww_res_tables.gen.hpp"

@@ -25,6 +25,7 @@
 #include "f_op/f_op_actor_mng.h"
 #include "SSystem/SComponent/c_lib.h"
 #include "SSystem/SComponent/c_math.h"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 namespace {

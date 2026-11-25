@@ -20,21 +20,11 @@
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "d/d_attention.h"
 #include "d/d_com_inf_game.h"
+#include "ww/sound.hpp"
+#include "ww/battle_music.hpp"
+#include "ww/player_tu.hpp"
 
 namespace zm {
-
-// WW music by its JaiSeq.bdt sequence; returns its handle (0: not started).
-u32 ww_music_start(int index, f32 fade_seconds);  // ww/sound.cpp
-u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
-bool link_tp_mode();          // TP Link chosen (Switch Link)
-// A music's fade level (0..1), set directly.
-void ww_music_level(u32 handle, f32 level);  // ww/sound.cpp
-void ww_music_stop(u32 handle, f32 fade_seconds);
-// ww/sound.cpp
-// The volume of one of a music's layers (a child track).
-void ww_music_layer(u32 handle, int child, f32 volume, f32 fade_seconds);
-// The volume all WW music plays at (here TP's music volume).
-void ww_music_volume(f32 volume);
 
 namespace {
 // JA_BGM_BATTLE_NORM's sequence (its sound table entry, offsetNo 17)
@@ -169,11 +159,6 @@ void ww_bgm_spin() { g_spin = 2; }
 
 // Returns the WW battle theme's handle (0: not playing).
 u32 ww_battle_music_handle() { return g_battleMusic; }
-
-// Writes a port of a sound's root track, as the game does.
-void ww_sound_write_port(u32 handle, int port, u16 value);  // ww/sound.cpp
-// Reads a port of one of the root track's children (0: absent).
-u16 ww_sound_read_child_port(u32 handle, int child, int port);
 
 // A sword hit landed: the battle theme answers with a phrase in its current
 // section (WW's JAIZelBasic::bgmHitSound, not decompiled in tww; behaviour from

@@ -17,7 +17,6 @@ namespace zm {
 void arrow_tint_on(int mode);  // ww/tp_magicarrows.cpp
 // ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
 void fire_arrow_probe(const cXyz& pos);
-int ww_ring_arrow(int btn);  // ww/tp_ring.cpp: kRingFireArrow.. or -1
 }  // namespace zm
 namespace ww {
 // WW's scene tint where an elemental arrow lands (`mode` as WW passes it);

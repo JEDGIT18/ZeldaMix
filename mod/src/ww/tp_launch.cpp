@@ -20,14 +20,11 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setRollJump", int(daAlink_c*, f32, f32, s16),
 // lab only
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**),
                    GraExecuteDev);
-
-namespace ww {
-// Queues TP's roll jump for WW Link (procZmRollJump).
-void zm_roll_jump_request(f32 h, f32 v, s16 angle);  // ww_cannon.inc
-}  // namespace ww
+#include "hooks.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
 
 namespace {
 // Replaces daAlink_c::setRollJump: TP's own runs first; while WW Link plays,

@@ -22,21 +22,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_draw", int(daArrow_c*),
                    ArrowDraw);
 // (TP's bow on Epona: the ring's bow combos)
 DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);
-
-namespace ww {
-// ww_actors.inc: false = not one of his
-bool zm_shell_execute(fopAc_ac_c* shell);
-bool zm_shell_draw(fopAc_ac_c* shell);
-// ww_horse.inc: TP Link's own on Epona, drawn as his WW one
-J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keep_scale);
-// ww_horse.inc: TP's arrow let go in his first-person bow view on Epona
-bool zm_horse_fp_shot();
-int zm_horse_arrow_aim();  // ww_horse.inc: (dev) HORSEARROWAIM
-// ww_horse.inc: his WW arrow model drawn for this TP arrow
-J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp);
-// ww_actors.inc: a magic arrow combo on Epona runs WW's arrow with TP's
-void zm_horse_arrow_after(fopAc_ac_c* tp);
-}  // namespace ww
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 // ww_body.inc: his first-person bow view's eye and direction

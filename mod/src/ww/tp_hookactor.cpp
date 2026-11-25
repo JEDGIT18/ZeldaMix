@@ -14,16 +14,11 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setHookshotCarryOffset",
                    bool(daAlink_c*, fpc_ProcID, const cXyz*),
                    AlinkSetHookshotCarryOffset);
-
-namespace ww {
-// ww_hookactor.inc
-// Sets the hook point's offset on actor `id` when his hookshot flies to or
-// hangs on it; false for any other actor.
-bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off);
-}  // namespace ww
+#include "hooks.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
 
 namespace {
 // Replaces daAlink_c::setHookshotCarryOffset: while WW Link plays, the offset

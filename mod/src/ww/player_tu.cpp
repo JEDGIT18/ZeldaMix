@@ -69,6 +69,15 @@ bool ww_fast_iron_boots_on();
 #include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
 #include "ww/zm_charm.hpp"  // the bosses' own fight counters (ww_mini_lab.inc)
 #include <sys/stat.h>
+#include "hooks.hpp"
+#include "ww/sound.hpp"
+#include "ww/bridge.hpp"
+#include "ww/resources.hpp"
+#include "ww/particle_tu.hpp"
+#include "ww/ww_lockon_camera.hpp"
+#include "ww/battle_music.hpp"
+#include "dev.hpp"
+#include "ww/zm_ww_ring.hpp"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind
@@ -85,9 +94,6 @@ bool ww_fast_iron_boots_on();
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace zm {
-// ww/resources.cpp (WW demo animations: ww_lkd.inc)
-u8* ww_res_load(const std::string& rel);
-JKRHeap* ww_res_heap();
 // link/hd_link.cpp (ww_lantern.inc)
 void lantern_light_set(bool on, const float* flame, const float* at);
 // link/hd_link.cpp (ZM_DEV_MATDUMP)

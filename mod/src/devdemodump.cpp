@@ -16,6 +16,7 @@
 #include <direct.h>
 #include <string>
 #include <vector>
+#include "dev.hpp"
 
 namespace zm {
 namespace {

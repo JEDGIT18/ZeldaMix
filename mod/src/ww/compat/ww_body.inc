@@ -257,15 +257,6 @@ inline bool ww_body_start(daPy_lk_c* b) {
 
 namespace zm {
 
-// bridge.cpp: TP's player and the WW body the bridge works with (null, null:
-// none).
-void ww_bridge_set(daAlink_c* alink, const void* ww_body);
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
-JKRHeap* ww_res_heap();                   // ww/resources.cpp: his resource heap
-// bridge.cpp: whether WW code asked to hand Link to TP this frame (its reason
-// in `*why`, if `why` is not null); the request is cleared.
-bool ww_take_handoff_request(const char** why);
-
 namespace {
 
 // The WW body (null: none yet, or released).
@@ -935,12 +926,6 @@ void ww_switch_hang_check(ww::daPy_lk_c* b);                 // below
 ww::daPy_lk_c* ww_body() { return g_body; }
 
 void ww_body_destroy();  // below
-// particle_tu.cpp: WW's particles (load once, each frame, draw, before the body
-// goes)
-bool ww_particles_init();
-void ww_particles_calc();
-void ww_particles_queue(cXyz sort_pos);
-void ww_particles_clear();
 
 // TP's sword type: with the Master / Light Sword TP Link's sword hits carry
 // AT_TYPE_MASTER_SWORD too (daAlink_c:: getSwordAtType, d_a_alink_cut.inc:71).
@@ -966,11 +951,6 @@ void ww_sword_at_type(ww::daPy_lk_c* b) {
               int(::dComIfGs_getSelectEquipSword()));
   }
 }
-
-void ww_enemy_hit_by_ww(fopAc_ac_c* enemy);  // bridge.cpp: post-hit window cap
-// bridge.cpp: the post-hit window caps, each WW Link frame
-void ww_enemy_hit_windows_frame();
-void ww_battle_music_hit(int hit_id);  // ww/battle_music.cpp
 
 // Wind Waker's hit marks for his attacks (tww dCcS::ProcAtTgHitmark). His
 // colliders carry WW hit-mark values (WW particle IDs: 0xD normal, 0xF big);
@@ -1063,13 +1043,6 @@ fpc_ProcID g_galeKeese = fpcM_ERROR_PROCESS_ID_e;
 // more of them (ZM_DEV_BOKOBLIN_N), not traced
 fpc_ProcID g_labExtra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
                             fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
-void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link);  // bridge.cpp
-void ww_dev_helmasaurs_passive();                           // bridge.cpp
-fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link);   // bridge.cpp
-int ww_dev_enemy_state(fpc_ProcID id, bool* tg_on);         // bridge.cpp
-void ww_dev_enemy_passive(fpc_ProcID id);                   // bridge.cpp
-void dev_stall_begin();                                     // devstall.cpp
-void dev_stall_end();                                       // devstall.cpp
 
 void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner);  // below
 
@@ -1976,9 +1949,6 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     }
   }
 }
-
-void ww_sound_preload();  // ww/sound.cpp
-void ww_anim_preload();   // ww/resources.cpp
 
 // Makes the WW body for `alink` if there is none yet (a new daAlink_c gets a
 // new body). Returns true at once when g_body is already set, without looking

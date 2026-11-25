@@ -45,13 +45,12 @@
 #include <string>
 
 DEFINE_HOOK_SYMBOL("dScope_c::draw", void(dScope_c*), ScopeDraw);
+#include "hooks.hpp"
+#include "ww/resources.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
-// hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
-bool ww_link_shown();
-bool link_tp_mode();                      // ww_linkswitch.inc
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 
 namespace {
 

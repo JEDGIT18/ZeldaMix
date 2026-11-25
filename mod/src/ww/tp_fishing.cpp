@@ -15,14 +15,11 @@ DEFINE_HOOK_SYMBOL("daAlink_c::getRightItemMatrix", MtxP(daAlink_c*),
                    AlinkGetRightItemMatrix);
 DEFINE_HOOK_SYMBOL("daAlink_c::getLeftItemMatrix", MtxP(daAlink_c*),
                    AlinkGetLeftItemMatrix);
+#include "hooks.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-// hooks.cpp (exact current-frame visibility: playing or event puppet)
-bool ww_link_shown_now();
-// ww_body.inc: his hand while he holds TP's rod
-bool ww_rod_item_mtx(bool right, Mtx out);
-// ww_body.inc: his hand while TP's hawk perches on it
-bool ww_hawk_hand_mtx(Mtx out);
 
 namespace {
 // His hands' matrices, handed to TP in place of its item joints.

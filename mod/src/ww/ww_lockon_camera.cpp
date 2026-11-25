@@ -25,6 +25,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include "ww/ww_lockon_camera.hpp"
+#include "ww/player_tu.hpp"
 
 namespace zm {
 // his state for the camera (ww_body.inc)
@@ -41,8 +43,6 @@ struct WwLockonPlayer {
   // his head top and feet (the parry framing keeps both in sight)
   cXyz head, feet;
 };
-// false: not his lock-on camera (aiming, events, ...)
-bool ww_lockon_player(WwLockonPlayer* out);
 
 namespace {
 // ---- tww d_cam_param.cpp (dCamMath) ----

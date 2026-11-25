@@ -21,10 +21,10 @@
 #include "f_op/f_op_actor_mng.h"
 #include "SSystem/SComponent/c_lib.h"
 #include "SSystem/SComponent/c_math.h"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-// His Skull Hammer smash is winding up.
-bool ww_body_hammer_ready();  // ww_body.inc
 namespace {
 // d_a_cstatue.cpp l_cylSrc as its ground-shock cylinder sets it (type
 // 0x2000000, atp 1, AtSe 21, no TG / CO), plus "stop no-continuous-hit" (GObjAt

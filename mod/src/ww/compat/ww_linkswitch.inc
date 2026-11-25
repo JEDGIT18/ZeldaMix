@@ -42,12 +42,6 @@
 // namespace zm itself.
 namespace zm {
 
-// hooks.cpp: WW Link's code ran Link this frame.
-bool ww_link_active();
-// hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event), this
-// frame or the last.
-bool ww_link_shown();
-
 namespace {
 // the Collection screen's Switch Link was picked (swap at menu close)
 bool g_lsPending = false;

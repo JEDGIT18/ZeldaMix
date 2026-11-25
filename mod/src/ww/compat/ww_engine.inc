@@ -99,26 +99,6 @@ JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter);
 
 }  // namespace ww
 namespace zm {
-// ww/sound.cpp: plays WW sound effect `ww_se` (mDoAud_seStart).
-void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb);
-// ww/sound.cpp: plays one of WW's lines for his voice type `ww_voice_id`
-// (sheets/ww_voices.json); a new line cuts the one playing.
-void ww_voice(u32 ww_voice_id, const Vec* pos, s8 reverb);
-// The handle of his last voice line (0: none yet).
-u32 ww_voice_handle();
-// Stops every playing WW sound with that ID, or tied to that position.
-void ww_se_stop_id(u32 id);
-void ww_se_stop_pos(const Vec* pos);
-// ww/battle_music.cpp: the miniboss theme's layers
-void ww_bgm_sword_using(bool on);
-// ww/battle_music.cpp: tells the battle music of his spin attack
-// (mDoAud_bgmNowKaitengiri).
-void ww_bgm_spin();
-// ww/sound.cpp: keeps his sword, shield and boots types (and their states)
-// for WW's sounds (mDoAud_setLink*Type).
-void ww_audio_link_sword(s32 type, s32 state);
-void ww_audio_link_shield(s32 type, s32 state);
-void ww_audio_link_boots(s32 type);
 // the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cpp; port rules after WW
 // Sets its gust colliders)
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
@@ -790,13 +770,6 @@ inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) {
 
 // ---- WW story flags: a WW-only store (they mean nothing in TP's save) ----
 #include "ww/compat/ww_event_flags.inc"
-}  // namespace ww
-namespace zm {
-// ww/bridge.cpp: WW's story flags in the WW-only store.
-bool ww_event_bit(u16 flag);
-void ww_set_event_bit(u16 flag, bool on);
-}  // namespace zm
-namespace ww {
 inline BOOL dComIfGs_isEventBit(u16 f) { return ::zm::ww_event_bit(f); }
 inline void dComIfGs_onEventBit(u16 f) { ::zm::ww_set_event_bit(f, true); }
 inline void dComIfGs_offEventBit(u16 f) { ::zm::ww_set_event_bit(f, false); }
@@ -809,17 +782,6 @@ inline BOOL dComIfGs_isTmpBit(u16 f) {
 // daAlink_c ----
 }  // namespace ww
 namespace zm {
-// WW body -> daAlink_c; any other actor unchanged
-fopAc_ac_c* ww_tp_actor(const void* actor);
-// TP's sword hit material for TP's equipped sword (Light Sword: light where
-// TP's is)
-u8 ww_tp_sword_mtrl();
-// TP hit-sound type -> WW's (sheets/hit_sounds.json)
-u8 ww_hit_se_from_tp(u8 tp_se);
-// his attack's WW hit-sound type -> TP's (same sheet)
-u8 ww_hit_se_to_tp(u8 ww_se);
-// TP attack class -> WW's (sheets/attack_classes.json)
-int ww_at_spl_from_tp(int tp_spl);
 // one of his HD item models, lit like his body (ww_body.inc)
 void ww_draw_hd_item(J3DModel* model);
 // one of his HD effect models, unlit (ww_body.inc)
@@ -830,13 +792,6 @@ void ww_draw_arrow_aura(J3DModel* model, int type);
 void ww_draw_ice_shard(J3DModel* model);
 // a point within dist of the camera's eye (ww_body.inc)
 bool ww_near_eye(const cXyz& p, f32 dist);
-// TP's player as WW code sees it: daAlink_c -> WW body
-fopAc_ac_c* ww_player(int idx);
-// TP's slide rule
-bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code);
-// TP's checkNoLandDamageSlidePolygon
-bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd);
-bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
 // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face
 // under TP's sand)
 extern bool g_faceLiftOff;
@@ -849,13 +804,6 @@ bool telescope_look(s16* shape_y, s16* body_x);
 void telescope_cam_x(s16* cam_x);
 // ww/tp_telescope.cpp: he is hidden for his telescope view (TP Hawkeye's cut)
 bool telescope_hides_link();
-// ww/tp_charm.cpp: the Hero's Charm owned and worn (WW dComIfGs_isCollect(4,
-// 1))
-bool heros_charm_worn();
-// its X / Y button pressed: toggles it (0), or -1 (not the charm)
-int heros_charm_button(u8 btn);
-// WW's mask on his head now (worn, WW Link, no TP demo actor: WW checkMaskDraw)
-bool heros_charm_mask_shown();
 // His boomerang is TP's Gale Boomerang process running WW's boomerang
 // (ww/tp_boomerang.cpp)
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int room_no);
@@ -923,9 +871,6 @@ inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
 // instead (::zm::ww_request_handoff).
 }  // namespace ww
 namespace zm {
-// ww/bridge.cpp: asks for Link to go back to TP; `why` goes with the
-// request.
-void ww_request_handoff(const char* why);
 extern f32 g_zmFanfareGap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
 }  // namespace zm
 namespace ww {
@@ -1194,12 +1139,6 @@ inline s32 fopAcM_SearchByID(fpc_ProcID id, fopAc_ac_c** out) {
 inline s32 fopAcM_delete(fopAc_ac_c* actor) {
   return zm_actor_delete(actor) ? 1 : ::fopAcM_delete(actor);
 }
-}  // namespace ww
-namespace zm {
-// ww/bridge.cpp: returns WW's message status: always 0 here.
-int ww_msg_status(const void* msg);
-}  // namespace zm
-namespace ww {
 // partner control switching (Medli/Makar): none in TP
 inline void dComIfGp_att_ChangeOwner() {}
 
@@ -1287,24 +1226,6 @@ inline fpc_ProcID fopAcM_create(A&&...) {
 
 // ---- resources: WW's "Link"/"LkAnm"/"Always" archives come from the HD
 // conversion (resources.cpp) ----
-}  // namespace ww
-namespace zm {
-// resources.cpp: returns resource `idx` of WW's "Link" archive from the HD
-// conversion (loaded once; null when missing); "Always" gives a white texture
-// (or the Grappling Hook's rope).
-void* ww_res_get(const char* arc, int idx);
-// a converted texture by name (bti/<name>.bti), ResTIMG
-void* ww_res_bti(const char* name);
-// Returns a token for WW's "LkAnm" archive: reads by index from it go to
-// ww_read_idx.
-JKRArchive* ww_anm_archive();
-// Reads his LkAnm resource `idx` into `buf`; returns the bytes read, 0 when
-// it is missing or larger than `buf_size`.
-u32 ww_read_idx(void* buf, u32 buf_size, u32 idx);
-JKRHeap* ww_res_heap();                  // his resource heap (resources.cpp)
-int ww_res_lkanm_bck(const char* name);  // dev: LkAnm bck index by name
-}  // namespace zm
-namespace ww {
 inline void* dComIfG_getObjectRes(const char* arc, int idx) {
   if (!std::strcmp(arc, "Link") || !std::strcmp(arc, "Always")) {
     return ::zm::ww_res_get(arc, idx);

@@ -30,22 +30,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Draw", int(e_gob_class*),
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*),
                    CowExecute);
 DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
-
-namespace ww {
-// ww_goroncatch.inc
-// Where WW Link holds a caught Goron, goat or cow. zm_gc_hold: where it is
-// drawn, from `tp_pos` (weight 0) to over his hands (1); false while not held
-// or before his hands are known. zm_gc_hold_w: that weight. zm_gc_hold_turn:
-// how far a held animal has turned with him in TP's throw. zm_gc_hold_spot:
-// over his hands, whatever the weight. The rest: dev trace and lab switches.
-bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tp_pos, cXyz* out);
-f32 zm_gc_hold_w(fopAc_ac_c* t);
-s16 zm_gc_hold_turn(fopAc_ac_c* t);
-void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w);
-bool zm_gc_hold_spot(fopAc_ac_c* t, cXyz* out);
-bool zm_gc_goat_draw_on();
-int zm_gc_goat_fly_in();
-}  // namespace ww
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 namespace {

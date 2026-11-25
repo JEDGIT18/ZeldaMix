@@ -35,21 +35,11 @@ DEFINE_HOOK_SYMBOL("daNbomb_c::procExplodeInit", BOOL(daNbomb_c*),
 DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound",
                    Z2SoundHandlePool*(Z2SoundObjSimple*, JAISoundID, u32, s8),
                    SoundObjLevel);
+#include "ww/sound.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-// His bombs' WW look: whether a bomb is his (by ID, or by address only: safe
-// on any pointer); his model at TP's matrix with WW's fuse colour (frames_left:
-// TP's fuse count); WW's fuse effect; WW's explosion; the bomb gone (its WW
-// model and heap freed).
-bool ww_bomb_is_his(fopAc_ac_c* bomb);   // ww_body.inc -> ww_bomb.inc
-bool ww_bomb_is_his_ptr(const void* p);  // ww_body.inc -> ww_bomb.inc
-// ww_body.inc -> ww_bomb.inc
-void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left);
-void ww_bomb_fuse(fopAc_ac_c* bomb);     // ww_body.inc -> ww_bomb.inc
-void ww_bomb_explode(fopAc_ac_c* bomb);  // ww_body.inc -> ww_bomb.inc
-void ww_bomb_forget(fopAc_ac_c* bomb);   // ww_body.inc -> ww_bomb.inc
-// Starts a WW sound effect at pos (WW's mDoAud_seStart).
-void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb);  // sound.cpp
 
 namespace {
 // tp_bomb_explode_ww: the bomb about to be made explodes with WW's look

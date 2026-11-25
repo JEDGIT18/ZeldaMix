@@ -13,15 +13,11 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkPlayerGuard", BOOL(const daAlink_c*),
                    AlinkCheckPlayerGuard);
 DEFINE_HOOK_SYMBOL("daAlink_c::checkEmptyBottleSwing", BOOL(const daAlink_c*),
                    AlinkCheckEmptyBottleSwing);
-
-namespace ww {
-bool zm_tp_player_guard();  // ww_tproll.inc
-// ww_tproll.inc: whether WW Link swings the empty bottle now.
-bool zm_tp_bottle_swing();
-}  // namespace ww
+#include "hooks.hpp"
+#include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
 
 namespace {
 // Hook of daAlink_c::checkPlayerGuard: while WW Link is active the answer is
