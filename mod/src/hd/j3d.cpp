@@ -391,7 +391,7 @@ uint16_t intern(std::vector<T>& arr, std::map<T, uint16_t>& map, const T& v) {
   if (arr.size() >= 0xFFFF) {
     throw FormatError("too many vertex attributes for 16-bit indices");
   }
-  const uint16_t i = uint16_t(arr.size());
+  const uint16_t i = static_cast<uint16_t>(arr.size());
   arr.push_back(v);
   map[v] = i;
   return i;
@@ -1376,7 +1376,7 @@ uint16_t pool(std::vector<T>& v, const T& x) {
     }
   }
   v.push_back(x);
-  return uint16_t(v.size() - 1);
+  return static_cast<uint16_t>(v.size() - 1);
 }
 
 template <class T, size_t N>
@@ -1387,7 +1387,7 @@ uint16_t pool_arr(std::vector<std::array<T, N>>& v, const std::array<T, N>& x) {
     }
   }
   v.push_back(x);
-  return uint16_t(v.size() - 1);
+  return static_cast<uint16_t>(v.size() - 1);
 }
 
 void write_mat3(Writer& w, const Model& m) {

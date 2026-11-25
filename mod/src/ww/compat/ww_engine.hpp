@@ -445,10 +445,11 @@ inline GXColor& zm_actor_k0() {
 
 // clang-format off
 #define ZM_PA_PARAMS                                                         \
-  u16 particleID, const cXyz* pos, const csXyz* angle = nullptr,                \
-  const cXyz* scale = nullptr, u8 alpha = 0xFF,                                 \
-  dPa_levelEcallBack* pCallBack = nullptr, s8 setupInfo = -1,                   \
-  const GXColor* pPrmColor = nullptr, const GXColor* pEnvColor = nullptr,          \
+  u16 particleID, const cXyz* pos, const csXyz* angle = nullptr,             \
+  const cXyz* scale = nullptr, u8 alpha = 0xFF,                              \
+  dPa_levelEcallBack* pCallBack = nullptr, s8 setupInfo = -1,                \
+  const GXColor* pPrmColor = nullptr,                                        \
+  const GXColor* pEnvColor = nullptr,                                        \
   const cXyz* pScale2D = nullptr
 #define ZM_PA_ARGS                                                           \
   particleID, pos, angle, scale, alpha, pCallBack, setupInfo, pPrmColor,     \
