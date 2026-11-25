@@ -96,8 +96,9 @@ CheckOptions:
   # Names shaped like the foreign API on purpose (guide "Exceptions to Naming
   # Rules"; docs/STYLE.md). Decomp style = a capital letter before the first
   # underscore (dComIfGp_, mDoExt_, fopAcM_, daPy_lk_c, JKR...), plus three
-  # WW free functions (isEsa ...).
-  readability-identifier-naming.FunctionIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|^is(Esa|Emono|DaizaItem)$'
+  # WW free functions (isEsa ...), and the five converter functions that
+  # sheets/assets.json names as text.
+  readability-identifier-naming.FunctionIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|^is(Esa|Emono|DaizaItem)$|^conv_(fmdl_to_bdl|fska_to_bck|ftex_to_bti|ftxp_to_btp)$|^convert_all$'
   readability-identifier-naming.ClassIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|.*_c$'
   readability-identifier-naming.StructIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|.*_c$|^[a-z0-9]+_class$|^cXyz$'
   readability-identifier-naming.TypedefIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|^uint$'
