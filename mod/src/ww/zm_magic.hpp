@@ -33,6 +33,7 @@ int magic_shown();
 // one save bit (tp_magic.cpp). hurricane_grant() is the call for whatever
 // teaches it (the Hero's Shade lessons later); lab ZM_DEV_HURRICANE=1.
 void hurricane_grant();
+// Returns whether the Hurricane Spin is learned (its save bit is set).
 bool hurricane_learned();
 }  // namespace zm
 
