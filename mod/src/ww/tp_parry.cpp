@@ -27,6 +27,7 @@
 #include "d/actor/d_a_e_mf.h"
 #include "d/actor/d_a_e_oc.h"
 #include "d/actor/d_a_e_rd.h"
+#include "d/actor/d_a_e_rdb.h"
 #include "d/actor/d_a_e_sf.h"
 #include "SSystem/SComponent/c_counter.h"
 #include "d/d_com_inf_game.h"
@@ -217,6 +218,18 @@ void aeralfos(const fopAc_ac_c* a, ParryWindow& w) {
     w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
+// King Bulblin on foot (d_a_e_rdb.cpp e_rdb_attack :282, ACTION_ATTACK 3; Gerudo camp and Hyrule Castle): mode 1 the axe
+// slam, hit frames 64-72 (:302): jump; mode 2 the sweep, 62-71 (:337): roll. None: his spin in Hyrule Castle (action 4, every
+// frame for 102 frames while he chases), his swing as he gets up (action 6; his body takes no blow in it, :497). The jump
+// keeps the Helm Splitter's type: he alone may not guard it (:987), and no kill comes of it (D119, user 2026-11-24).
+void king_bulblin(const fopAc_ac_c* a, ParryWindow& w) {
+    const e_rdb_class* e = reinterpret_cast<const e_rdb_class*>(a);
+    if (e->mAction != 3 || e->mpModelMorf == nullptr) return;
+    const f32 f = e->mpModelMorf->getFrame();
+    if (e->mMode == 1) open(w, JUMP, 64.0f, 72.0f, f, 500.0f, 230.0f, 150.0f, "King Bulblin slam");
+    else if (e->mMode == 2) open(w, ROLL, 62.0f, 71.0f, f, 500.0f, 230.0f, 130.0f, "King Bulblin sweep");
+}
+
 ParryWindow s_win;
 // Attacks whose hit landed on him (tp_parry_spend), one per enemy (critic r2: with one slot, a second attacker's hit
 // gave the first one its chance back): that attack offers none until its window closes, another attack starts (its
@@ -240,9 +253,16 @@ Spent* spent_of(fpc_ProcID id) {
 }  // namespace
 
 void tp_parry_clear_hits(const fopAc_ac_c* a) {
-    if (a == nullptr || fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) != fpcNm_B_GG_e) return;
-    daB_GG_c* e = static_cast<daB_GG_c*>(const_cast<fopAc_ac_c*>(a));
-    for (dCcD_Sph& sph : e->mCcSph) sph.ClrAtHit();
+    if (a == nullptr) return;
+    switch (fopAcM_GetName(const_cast<fopAc_ac_c*>(a))) {
+    case fpcNm_B_GG_e:
+        for (dCcD_Sph& sph : static_cast<daB_GG_c*>(const_cast<fopAc_ac_c*>(a))->mCcSph) sph.ClrAtHit();
+        break;
+    case fpcNm_E_RDB_e:  // (his swinging axe is a shield too: a cut that touched it as well as him did nothing, :720)
+        reinterpret_cast<e_rdb_class*>(const_cast<fopAc_ac_c*>(a))->field_0xe64.ClrTgHit();
+        break;
+    default: break;
+    }
 }
 
 void tp_parry_spend(const fopAc_ac_c* a) {
@@ -281,6 +301,7 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
     case fpcNm_B_TN_e: darknut(a, s_win); break;
     case fpcNm_B_GND_e: ganondorf(a, s_win); break;
     case fpcNm_B_GG_e: aeralfos(a, s_win); break;
+    case fpcNm_E_RDB_e: king_bulblin(a, s_win); break;
     default: break;
     }
     // (past its end: none - WW's enemies publish type 0 outside their attacks)
@@ -332,6 +353,15 @@ bool tp_parry_gnd_duel(const fopAc_ac_c* a) {
 }
 
 bool tp_parry_body(const fopAc_ac_c* a, cXyz* out) {
+    if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_E_RDB_e) {
+        // King Bulblin: his chest (the joint of damage sphere 1, d_a_e_rdb.cpp:1542); in his sweep his head is 2 m from it
+        const e_rdb_class* e = reinterpret_cast<const e_rdb_class*>(a);
+        J3DModel* m = e->mpModelMorf != nullptr ? e->mpModelMorf->getModel() : nullptr;
+        if (m == nullptr) return false;
+        MtxP mt = m->getAnmMtx(2);
+        out->set(mt[0][3], a->current.pos.y, mt[2][3]);
+        return true;
+    }
     if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) != fpcNm_B_GND_e) return false;
     b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
     J3DModel* m = g->mpModelMorf != nullptr ? g->mpModelMorf->getModel() : nullptr;
@@ -403,6 +433,20 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
                       h[1], d[1], h[2], d[2]);
         break;
     }
+    case fpcNm_E_RDB_e: {
+        const e_rdb_class* e = reinterpret_cast<const e_rdb_class*>(a);
+        const fopAc_ac_c* p = daPy_getPlayerActorClass();
+        f32 h[3], d[3];
+        for (int i = 0; i < 3; i++) {
+            const cXyz c = const_cast<e_rdb_class*>(e)->field_0x944[i].GetC();
+            h[i] = c.y - a->current.pos.y;
+            d[i] = p ? std::sqrt((c.x - p->current.pos.x) * (c.x - p->current.pos.x) + (c.z - p->current.pos.z) * (c.z - p->current.pos.z)) : 0.0f;
+        }
+        std::snprintf(s_buf, sizeof(s_buf), "rdb act %d mode %d f %.0f nohit %d guard %d downs %d hp %d head h %.0f d %.0f chest h %.0f d %.0f arm h %.0f d %.0f",
+                      int(e->mAction), int(e->mMode), e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f, int(e->field_0x6c0), int(e->field_0x6c6),
+                      int(e->field_0xfcc), int(a->health), h[0], d[0], h[1], d[1], h[2], d[2]);
+        break;
+    }
     case fpcNm_B_GG_e: {
         const daB_GG_c* e = static_cast<const daB_GG_c*>(a);
         const fopAc_ac_c* p = daPy_getPlayerActorClass();
@@ -449,6 +493,7 @@ const Foe kFoes[] = {
     {"sf", fpcNm_E_SF_e, 0xFFFFFF00},
     {"tn", fpcNm_B_TN_e, 0x000001FF},  // type 1 (Hyrule Castle's Darknut), no switch
     {"gg", fpcNm_B_GG_e, 0xFFFFFF00},  // Aeralfos
+    {"rdb", fpcNm_E_RDB_e, 0xFFFFFF00},  // King Bulblin on foot
 };
 
 fpc_ProcID s_foe = fpcM_ERROR_PROCESS_ID_e;

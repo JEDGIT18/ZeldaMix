@@ -25,7 +25,7 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* enemy);
 // An enemy's attack hit him: that attack of that enemy offers no more chance (until its window closes)
 void tp_parry_spend(const fopAc_ac_c* enemy);
 // in a parry move: none of the parried enemy's attack colliders knows of a hit (Aeralfos' sword = three spheres;
-// b_gg.cpp:3861 throws Link for any of them)
+// b_gg.cpp:3861 throws Link for any of them), and King Bulblin's axe blocks nothing
 void tp_parry_clear_hits(const fopAc_ac_c* enemy);
 // Lab (ww_lab_setup): ZM_DEV_PARRYFOE spawn, ZM_DEV_PARRYLABELS dump.
 void tp_parry_lab(const fopAc_ac_c* link);

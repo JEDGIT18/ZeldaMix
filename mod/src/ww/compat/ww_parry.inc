@@ -248,7 +248,7 @@ void zm_parry_track(daPy_lk_c* b) {
         } else {
             b->mNormalSpeed = 0.0f;
         }
-        if (s_parryTrace) ::zm::dev("parry track: jump cut anim {:.1f} it is {:.0f} away, speed {:.1f}", fc.getFrame(), d, b->mNormalSpeed);
+        if (s_parryTrace) ::zm::dev("parry track: jump cut anim {:.1f} it is {:.0f} away, speed {:.1f}, {:.0f} over its feet | {}", fc.getFrame(), d, b->mNormalSpeed, P.y - e->current.pos.y, ::zm::tp_parry_state(e));
         break;
     }
     default: break;
