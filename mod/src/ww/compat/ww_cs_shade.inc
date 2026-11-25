@@ -26,6 +26,7 @@
 //     finished to his facing, then WAITB
 //   flourish: 30 prm0 1 PROC_SWORD_UNEQUIP_SP -> POWUP (WW's Master Sword
 //   raise); prm0 0 -> WW's sheath + WAITS
+// Included in player_tu.cpp inside namespace ww.
 namespace {
 int s_shKey = -1;  // TP proc * 16 + its demo prm0 the phase was started for
 // after this phase's animation: this one (WAITB), or -1 hold / -2 the Hurricane
@@ -38,6 +39,7 @@ int s_shSpin = 0;
 bool s_shTwist = false;
 }  // namespace
 
+// Returns whether the stage is the Shade's arena (F_SP200).
 bool zm_shade_stage() {
   const char* st = ::dComIfGp_getStartStageName();
   return st != nullptr && std::strcmp(st, "F_SP200") == 0;
@@ -69,6 +71,7 @@ void zm_shade_sheath(daPy_lk_c* b) {
   b->setAnimeUnequip();
 }
 
+// Plays WW animation `anm` on the puppet and records it in `puppet_anm`.
 void zm_shade_play(daPy_lk_c* b, int& puppet_anm, int anm, f32 rate = 1.0f,
                    f32 start = 0.0f, s16 end = -1, f32 blend = 5.0f) {
   b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, start, end, blend);
@@ -107,6 +110,8 @@ bool zm_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) {
   *fovy = s_giftCam[3];
   return true;
 }
+// The gift's holdup on the puppet while TP shows the gift's line. Returns
+// false when no gift is shown (and ends the holdup that was).
 bool zm_shade_gift(daPy_lk_c* b, int& puppet_anm) {
   const int gift = ::zm::shade_gift_show();
   if (gift < 0) {
@@ -172,8 +177,10 @@ void zm_shade_puppet_after(daPy_lk_c* b) {
 // once through TP's skill procs.
 namespace {
 int s_demoItem = -1;  // the lesson's item shown, or -1
+// The demo's step (its animations, one after the other) and its frames so far.
 int s_demoStep = 0;
 int s_demoT = 0;
+// Returns whether TP proc `p` is one of the skill procs TP's demos run.
 bool skill_demo_proc(int p) {
   switch (p) {
     case ::daAlink_c::PROC_GUARD_ATTACK:
@@ -193,6 +200,8 @@ bool skill_demo_proc(int p) {
 }
 }  // namespace
 
+// Ends the item demo, if one runs: his item (and his bow's upper pose) put
+// away.
 void zm_shade_demo_end(daPy_lk_c* b) {
   if (s_demoItem < 0) {
     return;
@@ -205,6 +214,8 @@ void zm_shade_demo_end(daPy_lk_c* b) {
   s_demoItem = -1;
 }
 
+// The SKILL_GET demo on the puppet with the lesson's WW item, started by TP's
+// skill procs and played to its end. Returns false when it does not run.
 bool zm_shade_item_demo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   // (-1: lesson 7 / not WW lessons)
   const int item = ::zm::shade_lesson_item();
