@@ -7,6 +7,7 @@
 
 namespace hd {
 
+// A decoded BFLIM: RGBA8 pixels, row-major.
 struct BflimImage {
   uint32_t width = 0, height = 0;
   Bytes rgba;  // width * height * 4
