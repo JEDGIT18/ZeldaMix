@@ -16,6 +16,7 @@ namespace {
 
 constexpr float kPi = 3.14159265358979f;
 
+// Returns J3D's hash of a name-table string.
 uint16_t name_hash(const std::string& s) {
   uint16_t h = 0;
   for (unsigned char c : s) {
@@ -24,6 +25,7 @@ uint16_t name_hash(const std::string& s) {
   return h;
 }
 
+// Writes a J3D name table: count, (hash, offset) per name, then the strings.
 void write_names(Writer& w, const std::vector<std::string>& names) {
   const size_t start = w.pos();
   w.u16(static_cast<uint16_t>(names.size()));
@@ -40,6 +42,7 @@ void write_names(Writer& w, const std::vector<std::string>& names) {
   }
 }
 
+// Returns `rad` in J3D's s16 angle units (0x8000 = pi), wrapped into range.
 int16_t angle_s16(float rad) {
   float v = rad * 32768.0f / kPi;
   while (v > 32767.0f) {
@@ -51,6 +54,9 @@ int16_t angle_s16(float rad) {
   return static_cast<int16_t>(std::lround(v));
 }
 
+// A J3D section being written: the constructor writes its magic and a size
+// slot; end() pads it and fills the size in. rel() is an offset from the
+// section start, as the section's own offsets are stored.
 struct Section {
   Writer& w;
   size_t start;
@@ -272,7 +278,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
         v.nrm = mtx_apply_dir(inv, nrm);
         v.draw = draw_for_joint(j);
       } else {
-        // Weighted: envelope matrices are sum(w * jointWorld * invBind),
+        // Weighted: envelope matrices are sum(w * jointWorld * inv_bind),
         // vertices stay in model space.
         float sum = 0;
         for (auto& e : env) {
@@ -322,6 +328,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
 
 namespace {
 
+// Writes INF1: the counts and the scene graph of joints, materials and shapes.
 void write_inf1(Writer& w, const Model& m, uint32_t packet_count,
                 uint32_t vertex_count) {
   Section s(w, "INF1");
@@ -330,7 +337,8 @@ void write_inf1(Writer& w, const Model& m, uint32_t packet_count,
   w.u32(packet_count);
   w.u32(vertex_count);
   w.u32(0x18);
-  // hierarchy: shapes hang under the root joint, joints nest by parent
+  // hierarchy: shapes hang under their joint (Shape::joint), joints nest by
+  // parent
   auto node = [&](uint16_t type, uint16_t idx) {
     w.u16(type);
     w.u16(idx);
@@ -374,6 +382,8 @@ void write_inf1(Writer& w, const Model& m, uint32_t packet_count,
   s.end();
 }
 
+// The model's vertex attribute arrays (each value stored once) and every
+// shape's per-vertex indices into them (position, normal, colour, UV).
 struct VtxArrays {
   std::vector<std::array<float, 3>> pos, nrm;
   std::vector<std::array<uint8_t, 4>> clr;
@@ -382,6 +392,8 @@ struct VtxArrays {
   std::vector<std::vector<std::array<uint16_t, 4>>> idx;
 };
 
+// Returns the index of `v` in `arr`, appending it when new (`map` remembers
+// what is there). Throws FormatError when the array would pass 16-bit indices.
 template <class T>
 uint16_t intern(std::vector<T>& arr, std::map<T, uint16_t>& map, const T& v) {
   auto it = map.find(v);
@@ -397,6 +409,7 @@ uint16_t intern(std::vector<T>& arr, std::map<T, uint16_t>& map, const T& v) {
   return i;
 }
 
+// Collects the vertex attributes of every shape of `m` into shared arrays.
 VtxArrays build_arrays(const Model& m) {
   VtxArrays a;
   std::map<std::array<float, 3>, uint16_t> pm, nm;
@@ -414,6 +427,8 @@ VtxArrays build_arrays(const Model& m) {
   return a;
 }
 
+// Writes VTX1: the vertex formats and the position, normal, colour and UV
+// arrays.
 void write_vtx1(Writer& w, const VtxArrays& a) {
   Section s(w, "VTX1");
   const size_t fmt_off_pos = w.pos();
@@ -467,6 +482,8 @@ void write_vtx1(Writer& w, const VtxArrays& a) {
   s.end();
 }
 
+// Writes EVP1: each envelope's joints and weights, then every joint's inverse
+// bind matrix.
 void write_evp1(Writer& w, const Model& m) {
   Section s(w, "EVP1");
   w.u16(static_cast<uint16_t>(m.envelopes.size()));
@@ -505,6 +522,7 @@ void write_evp1(Writer& w, const Model& m) {
   s.end();
 }
 
+// Writes DRW1: per draw matrix, weighted or not and its joint or envelope.
 void write_drw1(Writer& w, const Model& m) {
   Section s(w, "DRW1");
   // The loader takes (count - envelope count) as the real entry count, so one
@@ -530,6 +548,8 @@ void write_drw1(Writer& w, const Model& m) {
   s.end();
 }
 
+// Writes JNT1: each joint's flags, SRT and bounds (`joint_bounds`: min xyz,
+// max xyz), then the remap table and the names.
 void write_jnt1(Writer& w, const Model& m,
                 const std::vector<std::array<float, 6>>& joint_bounds) {
   Section s(w, "JNT1");
@@ -621,6 +641,10 @@ std::vector<Packet> make_packets(const Shape& s) {
   return out;
 }
 
+// Writes SHP1: per shape its packets (draw matrices and a triangle display
+// list) and bounds; sets packet_count_out to the number of packets. A shape
+// whose vertices all use one draw matrix is written without per-vertex matrix
+// indices.
 void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
                 uint32_t& packet_count_out) {
   Section s(w, "SHP1");
@@ -785,6 +809,8 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
 
 // ---- MAT3 ----
 
+// MAT3 table entries, fields in file order. operator< lets pool() share equal
+// entries between materials.
 struct ColorChan {
   uint8_t enable, mat_src, lit_mask, diffuse_fn, attn_fn, amb_src;
   bool operator<(const ColorChan& o) const {
@@ -834,6 +860,8 @@ enum : uint8_t {
   CA_ZERO = 7,
 };
 
+// One material's whole GX setup, built by describe(); write_mat3 pools the
+// parts into MAT3's shared tables.
 struct MatDesc {
   uint8_t mode;  // 1 opaque, 4 translucent
   uint8_t cull;  // GX_CULL_*
@@ -889,6 +917,7 @@ TevStage stagex(std::array<uint8_t, 4> c, uint8_t op, uint8_t bias,
   return s;
 }
 
+// Returns the GX setup for `mat`, chosen by its kind and flags.
 MatDesc describe(const Material& mat) {
   MatDesc d;
   d.mode = 1;
@@ -1041,8 +1070,8 @@ MatDesc describe(const Material& mat) {
       // lit as his face skin (a Toon material) - unlit, the whites glowed in
       // the dark against his shaded face: the skin's own tone (toon band
       // lerp(K1, 1, ramp) x TP's lit colour x4, TP Link's attenuation, the face
-      // skin's normals: add_skinned_shapes) on white, x kEyeGain (K3 x2): eye /
-      // skin as in Ordon's daylight everywhere
+      // skin's normals: add_skinned_shapes) on white, x kEyeGainK3 (K3 x2): eye
+      // / skin as in Ordon's daylight everywhere
       d.chan_num = 2;
       d.chans = {{1, 0, 0xFD, 2, 1, 0},
                  {0, 0, 0, 0, 2, 0},
@@ -1368,6 +1397,8 @@ MatDesc describe(const Material& mat) {
   return d;
 }
 
+// These return the index of an entry equal to `x` in table `v`, appending `x`
+// when there is none (pool compares with operator<, pool_arr with ==).
 template <class T>
 uint16_t pool(std::vector<T>& v, const T& x) {
   for (size_t i = 0; i < v.size(); ++i) {
@@ -1390,6 +1421,8 @@ uint16_t pool_arr(std::vector<std::array<T, n>>& v, const std::array<T, n>& x) {
   return static_cast<uint16_t>(v.size() - 1);
 }
 
+// Writes MAT3: every material's init entry (indices into shared tables), the
+// material index table and names, then the tables.
 void write_mat3(Writer& w, const Model& m) {
   Section s(w, "MAT3");
   w.u16(static_cast<uint16_t>(m.materials.size()));
@@ -1722,6 +1755,7 @@ void write_mat3(Writer& w, const Model& m) {
   s.end();
 }
 
+// Writes TEX1: a BTI header per texture, the names, then the image data.
 void write_tex1(Writer& w, const Model& m) {
   Section s(w, "TEX1");
   w.u16(static_cast<uint16_t>(m.textures.size()));
@@ -1792,7 +1826,7 @@ Bytes write_bmd(const Model& m) {
 
   VtxArrays arrays = build_arrays(m);
 
-  // joint bounds (local, from the vertices bound to each joint)
+  // joint bounds: all zero (nothing fills them in)
   std::vector<std::array<float, 6>> bounds(m.joints.size(), {0, 0, 0, 0, 0, 0});
 
   // SHP1 decides the packet count INF1 records, so build it first into a
@@ -2040,6 +2074,8 @@ Bytes write_bck(const Anim& a) {
 
 namespace {
 
+// A J3D animation track: key count, first index in its value table, tangent
+// mode (always 0 here).
 struct KeyRef {
   uint16_t count, index, tangent;
 };
@@ -2077,6 +2113,8 @@ KeyRef color_keys(std::vector<int16_t>& tbl, const std::vector<float>& v) {
   return {static_cast<uint16_t>(n), idx, 0};
 }
 
+// Writes a J3D animation file header with `magic`; the caller fills the file
+// size in at offset 8 when done.
 void write_header(Writer& w, const char* magic) {
   w.str(magic);
   w.u32(0);
