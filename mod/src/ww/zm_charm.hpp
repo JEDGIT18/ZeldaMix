@@ -9,6 +9,7 @@ class fopAc_ac_c;
 
 namespace zm {
 
+// One boss fight's state as the boss bar shows it (filled by charm_boss_info).
 struct CharmBoss {
   f32 fill = 1.0f;  // 1 untouched .. 0 beaten
   // its intro / opening demo is over (WW shows the bar only then)
