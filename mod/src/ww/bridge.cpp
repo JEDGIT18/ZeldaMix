@@ -21,10 +21,14 @@ namespace {
 daAlink_c* g_alink = nullptr;        // TP's player while WW Link is active
 const void* g_wwBody = nullptr;      // the ww::daPy_lk_c instance
 std::bitset<0x10000> g_wwEventBits;  // WW story flags (never TP's save)
+// WW Link's code asked to hand Link to TP's code (ww_request_handoff), and
+// why; taken by ww_take_handoff_request.
 bool g_handoffRequested = false;
 const char* g_handoffWhy = "";
 }  // namespace
 
+// Sets the pair the WW body acts through: TP's player and the ww::daPy_lk_c
+// (both null when the body is gone).
 void ww_bridge_set(daAlink_c* alink, const void* ww_body) {
   g_alink = alink;
   g_wwBody = ww_body;
@@ -43,10 +47,13 @@ static s16* ww_enemy_hit_timer(fopAc_ac_c* a) {
   }
 }
 namespace {
+// An enemy WW Link hit: frames since the hit, and the sheet's cap on its hit
+// timer (ww_cap_frames). An unused slot has the error process ID.
 struct RecentHit {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
   int age = 0, cap = 0;
 };
+// The enemies he hit lately; when all 8 are taken, a new hit reuses the first.
 RecentHit g_recentHits[8];
 }  // namespace
 
@@ -310,6 +317,8 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
 }
 
 bool hurricane_learned();  // ww/tp_magic.cpp: the Hurricane Spin's save bit
+// WW story flags: kept here for the session, apart from the Hurricane Spin's,
+// which comes from its save bit.
 bool ww_event_bit(u16 flag) {
   // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)
   if (flag == 0x0B20 && hurricane_learned()) {
@@ -319,6 +328,9 @@ bool ww_event_bit(u16 flag) {
 }
 void ww_set_event_bit(u16 flag, bool on) { g_wwEventBits.set(flag, on); }
 
+// WW Link's code asks to hand Link to TP's code; the end of his frame
+// (ww_body_execute) takes the request with ww_take_handoff_request, which
+// returns it once and clears it.
 void ww_request_handoff(const char* why) {
   g_handoffRequested = true;
   g_handoffWhy = why;
@@ -333,6 +345,7 @@ bool ww_take_handoff_request(const char** why) {
   return r;
 }
 
+// Stub of WW's message status for WW's code: always 0.
 int ww_msg_status(const void*) { return 0; }
 
 }  // namespace zm

@@ -33,17 +33,22 @@ namespace {
 // WW Link's models besides cl, his item/effect animations and textures (about
 // 12 MB on disk for every model; he loads about half of them).
 constexpr u32 kHeapSize = 20 * 1024 * 1024;
+// His resource heap, a child of HD Link's heap; made by heap() on first use.
 JKRExpHeap* g_heap = nullptr;
 std::map<int, void*> g_link;         // Link.arc index -> loaded resource
 std::map<std::string, void*> g_bti;  // textures by name (ww_res_bti)
+// The files read into his heap (load).
 std::vector<u8*> g_files;
 
+// Makes a heap the current JKR heap for its scope, then puts the previous one
+// back.
 struct HeapScope {
   JKRHeap* prev;
   explicit HeapScope(JKRHeap* h) : prev(h->becomeCurrentHeap()) {}
   ~HeapScope() { prev->becomeCurrentHeap(); }
 };
 
+// Returns his resource heap, made on first use; null while HD Link has no heap.
 JKRExpHeap* heap() {
   if (!g_heap && g_hdLink.heap()) {
     g_heap = JKRExpHeap::create(kHeapSize, g_hdLink.heap(), false);
@@ -53,10 +58,12 @@ JKRExpHeap* heap() {
   return g_heap;
 }
 
-// Reads a converted file into the registry heap (J3D keeps pointing into it).
 // below: from memory once loaded
 bool anim_file(const std::string& path, std::vector<u8>& out);
 
+// Reads a converted file into the registry heap (J3D keeps pointing into it).
+// rel: the path under the HD cache; *size_out (may be null) gets its size.
+// Returns null if it is missing or does not fit.
 u8* load(const std::string& rel, size_t* size_out = nullptr) {
   std::vector<u8> file;
   if (!anim_file(hd_cache_dir() + "/" + rel, file)) {
@@ -75,6 +82,8 @@ u8* load(const std::string& rel, size_t* size_out = nullptr) {
   return buf;
 }
 
+// Returns the row of a generated resource table with tww index `idx`; null if
+// there is none.
 const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
   for (size_t i = 0; i < n; ++i) {
     if (table[i].idx == idx) {
@@ -111,9 +120,6 @@ T* empty_anim() {
   return mem ? new (mem) T() : nullptr;
 }
 
-// Converted HD material color animation for a WW name and type ("brk"/"bpk"):
-// HD names them
-// "<name>_<type>" when a model has several kinds, else "<name>".
 // His files (animations, sound timings, swing paths, material anims, item
 // models and textures: about 16 MB) are read into memory on a background thread
 // when his body is created. WW streamed them from disc on every animation
@@ -121,10 +127,13 @@ T* empty_anim() {
 // PC (2.2 s inside NtCreateFile loading the bow model, stall dump 2026-10-14),
 // so reads come from memory once it is loaded, from disk before.
 std::atomic<int> g_animState{0};  // 0 not started, 1 loading, 2 loaded
+// Fills g_animFiles (ww_anim_preload); joined by ww_res_unload.
 std::thread g_animThread;
 // full path -> contents
 std::unordered_map<std::string, std::vector<u8>> g_animFiles;
 
+// The background read: every file under root's preloaded folders into
+// g_animFiles. Files that cannot be read are skipped.
 void load_anim_files(std::string root) {
   namespace fs = std::filesystem;
   const fs::path base = fs::u8path(root);
@@ -192,6 +201,7 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
   return true;
 }
 
+// Whether one of his files exists: in memory once loaded, else on disk.
 bool anim_file_exists(const std::string& path) {
   if (g_animState.load() == 2) {
     return g_animFiles.count(path) != 0;
@@ -203,6 +213,9 @@ bool anim_file_exists(const std::string& path) {
   return false;
 }
 
+// Converted HD material color animation for a WW name and type ("brk"/"bpk"):
+// HD names them "<name>_<type>" when a model has several kinds, else "<name>".
+// Returns its path under the HD cache, or empty if neither file exists.
 std::string mat_anim_path(const std::string& name, const std::string& type) {
   for (const std::string& n : {name + "_" + type, name}) {
     const std::string rel = "mat_anims/" + n + "." + type;
@@ -215,6 +228,9 @@ std::string mat_anim_path(const std::string& name, const std::string& type) {
 
 }  // namespace
 
+// His "Link" and "Always" archive reads by tww index. "Always" gives his rope
+// texture or a white stand-in; a "Link" entry loads once from the converted
+// files (a null result, remembered, if it is not available).
 void* ww_res_get(const char* arc, int idx) {
   // BTI_ROPE: the Grappling Hook's rope (converter v71)
   if (!std::strcmp(arc, "Always") && idx == 0x7E) {
@@ -280,6 +296,8 @@ void* ww_res_get(const char* arc, int idx) {
   return res;
 }
 
+// A token that stands for WW's LkAnm archive (never read as an archive): his
+// JKRReadIdxResource calls with it go to ww_read_idx.
 JKRArchive* ww_anm_archive() {
   static char s_token;
   return reinterpret_cast<JKRArchive*>(&s_token);
