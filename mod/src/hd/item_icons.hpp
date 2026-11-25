@@ -6,22 +6,29 @@
 namespace hd {
 
 struct ItemIcon {
-    const char* name;  // written as icons/<name>.bti (48x48 CI8)
-    const char* szs;   // archive in permanent_2d_<lang>.pack
-    const char* tex;   // its timg/*.bflim
-    int msgFile;       // 1 message.msbt, 4 message4.msbt (permanent_2d pack)
-    // the message label whose text goes to icons/<name>.txt (the ring's info window)
-    const char* msg;
+  const char* name;  // written as icons/<name>.bti (48x48 CI8)
+  const char* szs;   // archive in permanent_2d_<lang>.pack
+  const char* tex;   // its timg/*.bflim
+  int msgFile;       // 1 message.msbt, 4 message4.msbt (permanent_2d pack)
+  // the message label whose text goes to icons/<name>.txt (the ring's info
+  // window)
+  const char* msg;
 };
 extern const ItemIcon kItemIcons[];
 extern const int kItemIconCount;
 
-// Writes icons/<name>.bti for every kItemIcons entry plus icons/ww_bow_<fire|ice|light>.bti (the bow combined
-// with that arrow), icons/ww_heros_charm_off.bti (the Hero's Charm not worn), and icons/<name>.txt (WWHD item text, cleaned). Throws FormatError when the dump has no 2D pack.
+// Writes icons/<name>.bti for every kItemIcons entry plus
+// icons/ww_bow_<fire|ice|light>.bti (the bow combined with that arrow),
+// icons/ww_heros_charm_off.bti (the Hero's Charm not worn), and
+// icons/<name>.txt (WWHD item text, cleaned). Throws FormatError when the dump
+// has no 2D pack.
 void convert_item_icons(const std::string& gameDir, const std::string& outDir);
-// tele/bar.bti, pointer.bti, circle.bti: WWHD's telescope view (ww/tp_telescope.cpp)
-void convert_telescope_hud(const std::string& gameDir, const std::string& outDir);
-// charm/skull.bti, jaw.bti, eye.bti: WWHD's boss bar skull (ww/tp_charm.cpp, the Hero's Charm boss bar)
+// tele/bar.bti, pointer.bti, circle.bti: WWHD's telescope view
+// (ww/tp_telescope.cpp)
+void convert_telescope_hud(const std::string& gameDir,
+                           const std::string& outDir);
+// charm/skull.bti, jaw.bti, eye.bti: WWHD's boss bar skull (ww/tp_charm.cpp,
+// the Hero's Charm boss bar)
 void convert_charm_hud(const std::string& gameDir, const std::string& outDir);
 
 }  // namespace hd

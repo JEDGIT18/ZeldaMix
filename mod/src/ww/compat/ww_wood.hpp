@@ -1,5 +1,6 @@
-// TP's Wooden Sword on WW Link (ww_wood.inc): what the vendored player code calls (port rules).
-// Included at the end of ww_engine.hpp, inside namespace ww.
+// TP's Wooden Sword on WW Link (ww_wood.inc): what the vendored player code
+// calls (port rules). Included at the end of ww_engine.hpp, inside namespace
+// ww.
 class daPy_lk_c;
 // TP's Wooden Sword is the sword he carries (dItemNo_WOOD_STICK_e)
 bool zm_wood_sword();
@@ -7,7 +8,8 @@ bool zm_wood_sword();
 void zm_wood_frame(daPy_lk_c* b);
 // TP's rule: the Wooden Sword's sword hit sounds are wood (dCcD_SE_WOOD)
 u8 zm_wood_se(u8 tpSe);
-// Wooden Sword: WW's parry-chance flash only, on the blade (then no other glint)
+// Wooden Sword: WW's parry-chance flash only, on the blade (then no other
+// glint)
 BOOL zm_wood_parry_flash(daPy_lk_c* b);
 // draw / put-away sound: WW's item take-out for the Wooden Sword (traced)
 u32 zm_wood_draw_se(u32 se);

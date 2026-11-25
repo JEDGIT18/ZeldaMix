@@ -1,67 +1,72 @@
-// The Wind Waker player (zeldaret/tww daPy_lk_c, vendored under mod/ww/tww) compiled into the mod
-// inside namespace ww, bound to Dusklight's (TP's) engine through compat/.
+// The Wind Waker player (zeldaret/tww daPy_lk_c, vendored under mod/ww/tww)
+// compiled into the mod inside namespace ww, bound to Dusklight's (TP's) engine
+// through compat/.
 
 #include <chrono>
 #include <sys/stat.h>
 
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
-#include "ww/zm_charm.hpp"  // (the boss lab's progress trace)
+#include "ww/zm_charm.hpp"               // (the boss lab's progress trace)
 #include "JSystem/JKernel/JKRExpHeap.h"  // TP's game heap, for hosted actors
 #include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: ww_bomb.inc)
-#include "d/actor/d_a_e_sm2.h"        // TP's chus (a yellow one fills the lantern: ww_bottle.inc)
+#include "d/actor/d_a_e_sm2.h"  // TP's chus (a yellow one fills the lantern: ww_bottle.inc)
 #include "d/actor/d_a_tag_ss_drink.h"  // TP's shop drinks (its oil fills the lantern)
-#include "d/d_insect.h"  // TP's worm let out of his bottle
-#include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
-#include "d/actor/d_a_mg_rod.h"  // TP's fishing rod actor (ww_rod.inc)
-#include "d/actor/d_a_spinner.h"  // TP's Spinner (ww_spinner.inc)
+#include "d/d_insect.h"                // TP's worm let out of his bottle
+#include "d/actor/d_a_tag_magne.h"    // TP's magnet surfaces (Iron Boots)
+#include "d/actor/d_a_mg_rod.h"       // TP's fishing rod actor (ww_rod.inc)
+#include "d/actor/d_a_spinner.h"      // TP's Spinner (ww_spinner.inc)
 #include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (ww_board.inc)
-#include "d/actor/d_a_horse.h"  // TP's Epona (ww_horse.inc)
-#include "d/actor/d_a_npc_kolin.h"  // Colin's no-ride talk (ww_horse.inc)
-#include "d/d_camera.h"  // the boss lab steering (ww_boss_lab.inc)
-#include "d/actor/d_a_b_ob.h"  // (the boss lab: Morpheel)
-#include "d/actor/d_a_b_ds.h"  // (the boss lab: Stallord)
-#include "d/actor/d_a_b_yo.h"  // (the boss lab: Blizzeta)
-#include "d/actor/d_a_e_hzelda.h"  // (the boss lab: Puppet Zelda)
-#include "d/actor/d_a_b_gnd.h"  // (the boss lab: Ganondorf)
-#include "d/actor/d_a_b_zant.h"  // (the boss lab: Zant)
-#include "d/actor/d_a_b_mgn.h"  // (the boss lab: Beast Ganon)
-#include "d/actor/d_a_b_gm.h"  // (the boss lab: Armogohma)
+#include "d/actor/d_a_horse.h"        // TP's Epona (ww_horse.inc)
+#include "d/actor/d_a_npc_kolin.h"    // Colin's no-ride talk (ww_horse.inc)
+#include "d/d_camera.h"               // the boss lab steering (ww_boss_lab.inc)
+#include "d/actor/d_a_b_ob.h"         // (the boss lab: Morpheel)
+#include "d/actor/d_a_b_ds.h"         // (the boss lab: Stallord)
+#include "d/actor/d_a_b_yo.h"         // (the boss lab: Blizzeta)
+#include "d/actor/d_a_e_hzelda.h"     // (the boss lab: Puppet Zelda)
+#include "d/actor/d_a_b_gnd.h"        // (the boss lab: Ganondorf)
+#include "d/actor/d_a_b_zant.h"       // (the boss lab: Zant)
+#include "d/actor/d_a_b_mgn.h"        // (the boss lab: Beast Ganon)
+#include "d/actor/d_a_b_gm.h"         // (the boss lab: Armogohma)
 #include "m_Do/m_Do_controller_pad.h"
-#include "d/actor/d_a_crod.h"  // TP's Dominion Rod light ball (ww_crod.inc)
+#include "d/actor/d_a_crod.h"     // TP's Dominion Rod light ball (ww_crod.inc)
 #include "d/actor/d_a_cstatue.h"  // its statues
-#include "d/actor/d_a_demo_item.h"  // the item he gets (ww_puppet.inc)
-#include "d/actor/d_a_tbox.h"  // the chest he opens (ww_puppet.inc)
+#include "d/actor/d_a_demo_item.h"    // the item he gets (ww_puppet.inc)
+#include "d/actor/d_a_tbox.h"         // the chest he opens (ww_puppet.inc)
 #include "d/actor/d_a_obj_swchain.h"  // TP's chain switches (ww_sw_swchain.inc)
 #include "d/actor/d_a_obj_yobikusa.h"  // TP's call grass (ww_whistle.inc)
-#include "d/actor/d_a_npc_tk.h"  // TP's hawk (ww_whistle.inc)
-#include "d/actor/d_a_e_gob.h"  // TP's Dangoro (ww_goroncatch.inc lab)
-#include "d/actor/d_a_obj_gra2.h"  // TP's trail Gorons (ww_goroncatch.inc)
-#include "d/actor/d_a_cow.h"  // TP's goats and cows (ww_goroncatch.inc)
-#include "d/d_com_inf_actor.h"  // (dComIfGoat_GetThrow)
+#include "d/actor/d_a_npc_tk.h"        // TP's hawk (ww_whistle.inc)
+#include "d/actor/d_a_e_gob.h"         // TP's Dangoro (ww_goroncatch.inc lab)
+#include "d/actor/d_a_obj_gra2.h"      // TP's trail Gorons (ww_goroncatch.inc)
+#include "d/actor/d_a_cow.h"       // TP's goats and cows (ww_goroncatch.inc)
+#include "d/d_com_inf_actor.h"     // (dComIfGoat_GetThrow)
 #include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
 #include "d/d_meter2_info.h"  // TP's clothes change as its menu does it (ww_body.inc lab)
 #include "d/actor/d_a_tag_mhint.h"  // TP's Midna hint tags (ww_midnacall.inc)
-#include "d/actor/d_a_midna.h"  // Midna's transform checks (ww_wolf.inc)
+#include "d/actor/d_a_midna.h"      // Midna's transform checks (ww_wolf.inc)
 #include "d/d_meter2.h"
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
 // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
-namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }
+namespace zm {
+bool ww_quick_transform_on();
+bool ww_fast_iron_boots_on();
+}  // namespace zm
 #include "d/actor/d_a_tag_Lv6Gate.h"  // TP's Master Sword pedestals (ww_cs_pedestal.inc)
 #include "d/actor/d_a_tag_kmsg.h"
 #include "d/actor/d_a_b_dr.h"
 #include "d/actor/d_a_e_ph.h"  // Peahats (dev trace)  // Argorok: TP's Clawshot hang on him (ww_hookactor.inc)
 #include "d/actor/d_a_grass.h"  // TP's grass (lab ZM_DEV_GRASS)
 #include "d/actor/d_grass.h"
-#include "d/d_camera.h"  // the miniboss lab steering (ww_mini_lab.inc)
+#include "d/d_camera.h"        // the miniboss lab steering (ww_mini_lab.inc)
 #include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
 #include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
 #include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
 #include "ww/zm_charm.hpp"  // the bosses' own fight counters (ww_mini_lab.inc)
 #include <sys/stat.h>
 
-// tww's version switches, for the USA release (GZLE01) that Wind Waker HD is based on. TP's
-// `VERSION` means something else; from here on this file is Wind Waker code only.
+// tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
+// based on. TP's `VERSION` means something else; from here on this file is Wind
+// Waker code only.
 #undef VERSION
 #define VERSION_DEMO 0
 #define VERSION_JPN 1
@@ -106,9 +111,9 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held);
 f32 zm_carry_speed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
 // ww_bomb.inc: his bomb is TP's
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);
-int zm_bomb_num(int btn);   // ww_bomb.inc
-void zm_bomb_use(int btn);  // ww_bomb.inc
-bool zm_bombs_full(int btn);  // ww_bomb.inc
+int zm_bomb_num(int btn);                 // ww_bomb.inc
+void zm_bomb_use(int btn);                // ww_bomb.inc
+bool zm_bombs_full(int btn);              // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 f32 zm_tp_bomb_damage();  // ww_bomb.inc: TP's bomb damage on him
 // ww_sw_swchain.inc: R takes a TP chain switch
@@ -130,20 +135,21 @@ bool zm_push_wall_near(daPy_lk_c* link);
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 // ww_freezefire.inc: TP's ice blows
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);
-bool zm_tp_ice_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc
+bool zm_tp_ice_hit(::dCcD_GObjInf* g);   // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 bool zm_tp_elec_hit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
-bool zm_elec_event(daPy_lk_c* link);  // ww_elec.inc
+bool zm_elec_event(daPy_lk_c* link);     // ww_elec.inc
 s16 zm_elec_start(daPy_lk_c* link, bool sword);  // ww_elec.inc
-int zm_elec_end(daPy_lk_c* link);  // ww_elec.inc
-void zm_elec_swim(daPy_lk_c* link);  // ww_elec.inc
+int zm_elec_end(daPy_lk_c* link);                // ww_elec.inc
+void zm_elec_swim(daPy_lk_c* link);              // ww_elec.inc
 // ww_ledge.inc: no ledge catch from a slide (TP)
 BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);
 // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
 bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
-#define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's
+#define l_at_cps_src \
+  l_boomerang_at_cps_src  // one translation unit with the player's
 #include "ww/tww/src/d_a_boomerang.cpp"  // his boomerang actor
 #undef l_at_cps_src
 #include "ww/compat/ww_arrow.hpp"  // what his arrows need from WW's engine, in TP's terms
@@ -151,11 +157,13 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/tww/include/d_a_arrow_iceeff.h"  // his magic arrows' WW effects (hosted: ww_actors.inc)
 #include "ww/tww/include/d_a_arrow_lighteff.h"
 #include "ww/tww/src/d_a_arrow_iceeff.cpp"
-#define CheckCreateHeap lighteff_CheckCreateHeap  // (the ice effect's has the same name, same TU)
+#define CheckCreateHeap \
+  lighteff_CheckCreateHeap  // (the ice effect's has the same name, same TU)
 #include "ww/tww/src/d_a_arrow_lighteff.cpp"
 #undef CheckCreateHeap
 #include "ww/compat/ww_hookshot.inc"  // his hookshot's chain draw (rebuilt)
-#define l_at_cps_src l_hookshot_at_cps_src  // one translation unit with the player's
+#define l_at_cps_src \
+  l_hookshot_at_cps_src  // one translation unit with the player's
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
 #include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
 #include "ww/compat/ww_hookactor.inc"  // TP's Clawshot on actors: Peahats, Argorok, pull switches
@@ -172,14 +180,14 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/compat/ww_bootswater.inc"  // TP's Iron Boots under water
 #include "ww/compat/ww_zoraswim.inc"  // TP's Zora Armor under water: dive, swim freely
 #include "ww/compat/ww_swimhook.inc"  // TP's Clawshot while swimming
-#include "ww/compat/ww_magne.inc"  // TP's Iron Boots on magnets
+#include "ww/compat/ww_magne.inc"     // TP's Iron Boots on magnets
 #include "ww/compat/ww_sling.inc"  // TP's Slingshot (TP model and seed, WW bow moves)
 #include "ww/compat/ww_rod.inc"  // TP's Fishing Rod (TP rod actor and rules, WW poses)
 #include "ww/compat/ww_spinner.inc"  // TP's Spinner (TP spinner actor and rules, WW stance)
-#include "ww/compat/ww_sand.inc"  // TP's quicksand
+#include "ww/compat/ww_sand.inc"      // TP's quicksand
 #include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
-#include "ww/compat/ww_crod.inc"  // TP's Dominion Rod
-#include "ww/compat/ww_sw_turn.inc"  // TP's turning switches (push/pull keep)
+#include "ww/compat/ww_crod.inc"      // TP's Dominion Rod
+#include "ww/compat/ww_sw_turn.inc"   // TP's turning switches (push/pull keep)
 #include "ww/compat/ww_sw_pushblock.inc"  // TP's push blocks (lab spawn/trace)
 #include "ww/compat/ww_climb.inc"  // ledges above WW's reach: a hop and climb
 #include "ww/compat/ww_knock.inc"  // knock-back from TP hits: TP's speed cap
@@ -187,10 +195,10 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/compat/ww_dkcaught.inc"  // TP's Deku Baba catch: drawn held at the waist
 #include "ww/compat/ww_ledge.inc"  // TP's ledge catch rule walking / sliding off an edge
 #include "ww/compat/ww_clothes.inc"  // his tunics for TP's armours (optional packs)
-#include "ww/compat/ww_sw_monkey.inc"  // TP's monkey chain (Obj_sw type 8)
+#include "ww/compat/ww_sw_monkey.inc"   // TP's monkey chain (Obj_sw type 8)
 #include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
 #include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
-#include "ww/compat/ww_elec.inc"  // TP's electric damage (WW's shock)
+#include "ww/compat/ww_elec.inc"        // TP's electric damage (WW's shock)
 #include "ww/compat/ww_swordskill.inc"  // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
 #include "ww/compat/ww_board.inc"  // TP's ice leaf snowboarding (TP rides, WW stance)
 #include "ww/compat/ww_tproll.inc"  // TP's roll rules for TP's actors (checkFrontRoll, rollPlayerCrash)

@@ -1,6 +1,7 @@
-// GameCube J3D readers for optional third-party skin packs made for Wind Waker on GameCube (tww's
-// Link.arc): RARC archives, BDL/BMD geometry resolved to the converter's SkinnedShape (model space,
-// joint weights) and BTI textures decoded to RGBA. No game dependencies (shared with tools/convert_cli).
+// GameCube J3D readers for optional third-party skin packs made for Wind Waker
+// on GameCube (tww's Link.arc): RARC archives, BDL/BMD geometry resolved to the
+// converter's SkinnedShape (model space, joint weights) and BTI textures
+// decoded to RGBA. No game dependencies (shared with tools/convert_cli).
 #pragma once
 
 #include "hd/bytes.hpp"
@@ -12,21 +13,24 @@
 
 namespace hd::gc {
 
-// Every file of a RARC archive (Yaz0 or plain) as (path, bytes); paths like "archive/bdl/cl.bdl".
+// Every file of a RARC archive (Yaz0 or plain) as (path, bytes); paths like
+// "archive/bdl/cl.bdl".
 std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive);
 
 struct Model {
-    std::vector<std::string> jointNames;
-    std::vector<Mtx34> bindWorld;            // per joint, bind pose (JNT1)
-    std::vector<std::string> materialNames;  // MAT3 names
-    // one per SHP1 shape; material = index into materialNames
-    std::vector<SkinnedShape> shapes;
+  std::vector<std::string> jointNames;
+  std::vector<Mtx34> bindWorld;            // per joint, bind pose (JNT1)
+  std::vector<std::string> materialNames;  // MAT3 names
+  // one per SHP1 shape; material = index into materialNames
+  std::vector<SkinnedShape> shapes;
 };
 
-// Geometry of a GameCube J3D model (bdl / bmd). Triangles in the converter's (BFRES) winding.
+// Geometry of a GameCube J3D model (bdl / bmd). Triangles in the converter's
+// (BFRES) winding.
 Model read_model(const Bytes& j3d);
 
-// A BTI texture (I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, C4, C8, CMPR) -> RGBA8, row-major.
+// A BTI texture (I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, C4, C8, CMPR) ->
+// RGBA8, row-major.
 void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba);
 
 }  // namespace hd::gc

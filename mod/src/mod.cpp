@@ -1,8 +1,8 @@
 // ZeldaMix: Wind Waker Link in Twilight Princess (Dusklight native mod).
 //
-// Entry point: config, hooks on daAlink_c, and the per-frame update that runs the first-launch
-// asset conversion. The Wind Waker side lives in ww/ (zeldaret/tww player code) and the HD asset
-// converter in hd/.
+// Entry point: config, hooks on daAlink_c, and the per-frame update that runs
+// the first-launch asset conversion. The Wind Waker side lives in ww/
+// (zeldaret/tww player code) and the HD asset converter in hd/.
 
 #include "mod.hpp"
 
@@ -20,14 +20,15 @@ namespace zm {
 ConfigVarHandle g_cvarGameDir = 0;
 
 std::string config_string(ConfigVarHandle var) {
-    size_t len = 0;
-    if (svc_config->get_string(mod_ctx, var, nullptr, 0, &len) != MOD_OK || len == 0) {
-        return {};
-    }
-    std::string s(len, '\0');
-    svc_config->get_string(mod_ctx, var, s.data(), s.size() + 1, &len);
-    s.resize(len);
-    return s;
+  size_t len = 0;
+  if (svc_config->get_string(mod_ctx, var, nullptr, 0, &len) != MOD_OK ||
+      len == 0) {
+    return {};
+  }
+  std::string s(len, '\0');
+  svc_config->get_string(mod_ctx, var, s.data(), s.size() + 1, &len);
+  s.resize(len);
+  return s;
 }
 
 }  // namespace zm
@@ -35,32 +36,32 @@ std::string config_string(ConfigVarHandle var) {
 extern "C" {
 
 MOD_EXPORT ModResult mod_initialize(ModError* error) {
-    ConfigVarDesc desc = CONFIG_VAR_DESC_INIT;
-    desc.name = "wwhdGameDir";
-    desc.type = CONFIG_VAR_STRING;
-    desc.default_string = "";
-    if (svc_config->register_var(mod_ctx, &desc, &zm::g_cvarGameDir) != MOD_OK) {
-        return mods::set_error(error, MOD_ERROR, "could not register wwhdGameDir");
-    }
+  ConfigVarDesc desc = CONFIG_VAR_DESC_INIT;
+  desc.name = "wwhdGameDir";
+  desc.type = CONFIG_VAR_STRING;
+  desc.default_string = "";
+  if (svc_config->register_var(mod_ctx, &desc, &zm::g_cvarGameDir) != MOD_OK) {
+    return mods::set_error(error, MOD_ERROR, "could not register wwhdGameDir");
+  }
 
-    if (ModResult r = zm::install_hooks(error); r != MOD_OK) {
-        return r;
-    }
-    zm::panel_register();
+  if (ModResult r = zm::install_hooks(error); r != MOD_OK) {
+    return r;
+  }
+  zm::panel_register();
 
-    mods::log::info("ZeldaMix loaded: {} sheet stages, WWHD folder '{}'",
-        std::size(zm::sheets::kStagesAll), zm::config_string(zm::g_cvarGameDir));
-    return MOD_OK;
+  mods::log::info("ZeldaMix loaded: {} sheet stages, WWHD folder '{}'",
+                  std::size(zm::sheets::kStagesAll),
+                  zm::config_string(zm::g_cvarGameDir));
+  return MOD_OK;
 }
 
 MOD_EXPORT ModResult mod_update(ModError* error) {
-    zm::frame_update();
-    return MOD_OK;
+  zm::frame_update();
+  return MOD_OK;
 }
 
 MOD_EXPORT ModResult mod_shutdown(ModError* error) {
-    zm::shutdown();
-    return MOD_OK;
+  zm::shutdown();
+  return MOD_OK;
 }
-
 }

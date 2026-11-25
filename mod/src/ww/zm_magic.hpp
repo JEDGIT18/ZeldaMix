@@ -1,26 +1,36 @@
 // WW Link's magic meter (magic stage; ww/tp_magic.cpp).
 //
-// State = TP's own, unused save fields (dSv_player_status_a_c, saved/loaded with the TP save as is):
-//   mMaxMagic (0 = no magic yet, 16, 32 with WW's upgrade), mMagic, mMagicFlag bit 0 ("magic use" flag).
+// State = TP's own, unused save fields (dSv_player_status_a_c, saved/loaded
+// with the TP save as is):
+//   mMaxMagic (0 = no magic yet, 16, 32 with WW's upgrade), mMagic,
+//   mMagicFlag bit 0 ("magic use" flag).
 // WW's code spends and fills magic the WW way, through TP's same-name calls:
-//   dComIfGs_getMagic() / dComIfGs_getMaxMagic()        read the save
-//   dComIfGp_setItemMagicCount(+-n)                       queue a change (WW: -1 Deku Leaf, -2 Hurricane Spin...)
-//   dComIfGp_setItemMaxMagicCount(+n)                     queue a max change
-// The queued counts are applied once a frame by the meter (WW's dMeter_magicMove rules), see tp_magic.cpp.
+//   dComIfGs_getMagic() / dComIfGs_getMaxMagic()  read the save
+//   dComIfGp_setItemMagicCount(+-n)               queue a change (WW: -1
+//                                                 Deku Leaf, -2 Hurricane
+//                                                 Spin...)
+//   dComIfGp_setItemMaxMagicCount(+n)             queue a max change
+// The queued counts are applied once a frame by the meter (WW's
+// dMeter_magicMove rules), see tp_magic.cpp.
 #pragma once
 
 namespace zm {
-// The first magic item gives magic (WW item_func_deku_leaf: max 16, full) - TP's own
-// dComIfGs_onGetMagicUseFlag does exactly that and sets its magic-use flag. No-op once given.
+// The first magic item gives magic (WW item_func_deku_leaf: max 16, full) -
+// TP's own dComIfGs_onGetMagicUseFlag does exactly that and sets its magic-use
+// flag. No-op once given.
 void magic_grant();
-// WW's magic upgrade (item_func_max_mp_up1: max +32, capped at 32 = double); grants first if needed.
+// WW's magic upgrade (item_func_max_mp_up1: max +32, capped at 32 = double);
+// grants first if needed.
 void magic_upgrade();
-// Magic has been given (max != 0): the meter shows, magic jars can drop (WW check_itemno).
+// Magic has been given (max != 0): the meter shows, magic jars can drop (WW
+// check_itemno).
 bool magic_granted();
-// The meter's shown value (WW mItemNowMagicCount: moves toward the save value while it fills/drains).
+// The meter's shown value (WW mItemNowMagicCount: moves toward the save value
+// while it fills/drains).
 int magic_shown();
-// The Hurricane Spin (WW event bit 0B20, read by WW's spin charge): learned = one save bit (tp_magic.cpp).
-// hurricane_grant() is the call for whatever teaches it (the Hero's Shade lessons later); lab ZM_DEV_HURRICANE=1.
+// The Hurricane Spin (WW event bit 0B20, read by WW's spin charge): learned =
+// one save bit (tp_magic.cpp). hurricane_grant() is the call for whatever
+// teaches it (the Hero's Shade lessons later); lab ZM_DEV_HURRICANE=1.
 void hurricane_grant();
 bool hurricane_learned();
 }  // namespace zm
