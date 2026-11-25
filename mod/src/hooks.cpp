@@ -40,6 +40,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "ww/player_tu.hpp"
 #include "ww/zm_ww_ring.hpp"
 #include "ww/zm_magic.hpp"
+#include "ww/zm_parry.hpp"
 
 namespace zm {
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
@@ -66,15 +67,13 @@ ModResult install_shade_lab_hooks(ModError* error);
 ModResult install_goroncatch_hooks(ModError* error);    // ww/tp_goroncatch.cpp
 ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
 ModResult install_guard_hooks(ModError* error);         // ww/tp_guard.cpp
-// ww/tp_parry.cpp: "Parry" on TP's A button
-ModResult install_parry_hooks(ModError* error);
-ModResult install_hook_actor_hooks(ModError* error);  // ww/tp_hookactor.cpp
-ModResult install_fishing_hooks(ModError* error);     // ww/tp_fishing.cpp
-ModResult install_fanfare_hooks(ModError* error);     // ww/tp_fanfare.cpp
-void ww_fanfare_frame();                              // ww/tp_fanfare.cpp
-ModResult install_bomb_hooks(ModError* error);        // ww/tp_bomb.cpp
-ModResult install_attention_hooks(ModError* error);   // ww/ww_attention.cpp
-ModResult install_sumo_hooks(ModError* error);        // ww/tp_sumo.cpp
+ModResult install_hook_actor_hooks(ModError* error);    // ww/tp_hookactor.cpp
+ModResult install_fishing_hooks(ModError* error);       // ww/tp_fishing.cpp
+ModResult install_fanfare_hooks(ModError* error);       // ww/tp_fanfare.cpp
+void ww_fanfare_frame();                                // ww/tp_fanfare.cpp
+ModResult install_bomb_hooks(ModError* error);          // ww/tp_bomb.cpp
+ModResult install_attention_hooks(ModError* error);     // ww/ww_attention.cpp
+ModResult install_sumo_hooks(ModError* error);          // ww/tp_sumo.cpp
 // ww/tp_collect.cpp (Switch Link button)
 ModResult install_collect_hooks(ModError* error);
 

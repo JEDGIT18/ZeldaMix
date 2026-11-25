@@ -7,6 +7,7 @@
 
 #include "dolphin/types.h"
 #include "SSystem/SComponent/c_xyz.h"
+#include "mods/api.h"
 
 class fopAc_ac_c;
 
@@ -57,6 +58,10 @@ bool tp_parry_body(const fopAc_ac_c* enemy, cXyz* out);
 s16 tp_parry_enemy_face(const fopAc_ac_c* enemy);  // enemy -> Link
 // Link -> enemy
 s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* enemy);
+
+// Installs the hooks that put "Parry" on TP's A button.
+ModResult install_parry_hooks(ModError* error);
+
 }  // namespace zm
 
 #endif  // ZELDAMIX_WW_ZM_PARRY_H_
