@@ -17,8 +17,11 @@
 // is mirrored on TP Link. A thrower's demo camera (the trail Goron's) starts an
 // event right after: his flight stays his (hooks.cpp handoff:
 // ww_body_own_event) until he is back up.
+// Included in player_tu.cpp after the player code, inside namespace ww.
 
 namespace {
+// The last setThrowDamage request (`req`: waiting for his next frame), its
+// values as named above, and the throw it started.
 struct ZmThrowDamage {
   bool req = false;
   s16 angle = 0;
@@ -31,9 +34,12 @@ struct ZmThrowDamage {
   bool flying = false;  // TP's flight flags mirrored on TP Link (ours to clear)
   cXyz from;            // (dev trace)
 };
+// The throw now (one at a time).
 ZmThrowDamage s_td;
 }  // namespace
 
+// TP's setThrowDamage for him (tp_throwdmg.cpp): keeps the request for
+// zm_throw_damage_pre and marks TP Link flying at once.
 void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
                              int kind) {
   s_td.req = true;
@@ -53,6 +59,8 @@ void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
   }
 }
 
+// Returns whether he is in the procs his throw started (the fall's or the
+// large damage's).
 static bool zm_throw_proc(const daPy_lk_c* b) {
   if (s_td.kind == 1) {
     return b->mCurProc == daPy_lk_c::daPyProc_FALL_e ||
@@ -82,6 +90,8 @@ bool zm_throw_own_event(daPy_lk_c* b) {
            b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getRate() < 0.01f);
 }
 
+// Turns TP's flight flags on TP Link (MODE_JUMP, FLG1_THROW_DAMAGE) on or off
+// when they change.
 static void zm_throw_flags(bool on) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || on == s_td.flying) {
