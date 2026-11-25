@@ -1,5 +1,6 @@
 // Wind Waker HD item icons for the WW item ring (see item_icons.cpp).
-#pragma once
+#ifndef ZELDAMIX_HD_ITEM_ICONS_H_
+#define ZELDAMIX_HD_ITEM_ICONS_H_
 
 #include <string>
 
@@ -32,3 +33,5 @@ void convert_telescope_hud(const std::string& gameDir,
 void convert_charm_hud(const std::string& gameDir, const std::string& outDir);
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_ITEM_ICONS_H_

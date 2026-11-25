@@ -1,7 +1,8 @@
 // Engine headers for the Wind Waker player code, included at global scope from
 // Dusklight (TP) before namespace ww opens, so tww's code binds to TP's engine.
 // Standard headers come first: the game headers redefine NULL.
-#pragma once
+#ifndef ZELDAMIX_WW_COMPAT_PRE_H_
+#define ZELDAMIX_WW_COMPAT_PRE_H_
 
 #include <algorithm>
 #include <cmath>
@@ -64,3 +65,5 @@
 #include "ww/zm_ww_ring.hpp"
 // the Hero's Shade lessons: his gift shown (ww_cs_shade.inc)
 #include "ww/zm_shade.hpp"
+
+#endif  // ZELDAMIX_WW_COMPAT_PRE_H_

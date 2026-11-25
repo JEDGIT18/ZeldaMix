@@ -1,6 +1,7 @@
 // First-launch conversion of HD Link from the player's Wind Waker HD dump into
 // J3D files that Twilight Princess's engine loads (see sheets/assets.json).
-#pragma once
+#ifndef ZELDAMIX_HD_CONVERT_H_
+#define ZELDAMIX_HD_CONVERT_H_
 
 #include "hd/bytes.hpp"
 
@@ -32,3 +33,5 @@ Bytes conv_fska_to_bck(const std::string& game_dir, const std::string& anim);
 Bytes conv_ftxp_to_btp(const std::string& game_dir, const std::string& anim);
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_CONVERT_H_

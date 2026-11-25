@@ -25,8 +25,8 @@
 
 namespace ww {
 // WW's JParticle and d_particle headers, among the rest
-#include "ww/compat/ww_only.hpp"
-#include "ww/compat/ww_engine.hpp"
+#include "ww/compat/ww_only.inc"
+#include "ww/compat/ww_engine.inc"
 
 // Each tww file has its own file-local `dummy` (string-pool padding); one
 // translation unit here.
@@ -92,7 +92,7 @@ namespace ww {
 #include "ww/compat/ww_particle_name_tables.inc"
 
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
-// ww_engine.hpp) ----
+// ww_engine.inc) ----
 namespace {
 dPa_control_c* g_particleControl = nullptr;
 JKRSolidHeap* g_particleHeap = nullptr;

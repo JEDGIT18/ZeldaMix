@@ -1,7 +1,8 @@
 // Skeleton math for the converter: bone matrices from BFRES SRT, and each
 // shape's vertices resolved to model space with their joint weights (what J3D's
 // envelopes need).
-#pragma once
+#ifndef ZELDAMIX_HD_SKIN_H_
+#define ZELDAMIX_HD_SKIN_H_
 
 #include "hd/bfres.hpp"
 
@@ -43,3 +44,5 @@ struct SkinnedShape {
 std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m);
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_SKIN_H_

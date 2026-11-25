@@ -3,9 +3,8 @@
 // entry says what it maps to in TP, or that the thing doesn't exist in Twilight
 // Princess (the Great Sea, the ship, the Wind Waker baton...), in which case it
 // reports "absent" and the player code takes its ordinary path.
-#pragma once
 
-#include "ww/compat/ww_particle_name.hpp"
+#include "ww/compat/ww_particle_name.inc"
 #include "ww/compat/ww_enums.gen.hpp"
 
 #define ARRAY_SSIZE(o) ((int)(sizeof(o) / sizeof(o[0])))
@@ -81,7 +80,7 @@ inline BOOL isDaizaItem(u8) { return FALSE; }  // pedestal items: none in TP
 // ---- particles: Wind Waker's own JParticle (JPA1) and particle control
 // (d_particle.h), vendored; built in particle_tu.cpp. WW Link's effects are
 // WW's own particles from the HD dump (common.jpc). ----
-#include "ww/compat/ww_jpa.hpp"
+#include "ww/compat/ww_jpa.inc"
 #include "ww/tww/include/d_particle.h"
 
 // ---- mirror shield light (WW d_bg_s_lin_chk.h / d_drawlist.h) ----
@@ -99,4 +98,4 @@ class dDlst_mirrorPacket : public J3DPacket {
 
 // ---- animation-driven sounds (WW JAIZelAnime): tww's own logic on the native
 // WW sound layer ----
-#include "ww/compat/ww_anime_sound.hpp"
+#include "ww/compat/ww_anime_sound.inc"

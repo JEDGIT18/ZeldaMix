@@ -10,14 +10,15 @@
 //  - What X / Y hold: zm::ww_ring_select(btn) = TP's
 //    dComIfGp_getSelectItem(btn), or kTpBowFire / Ice / Light when the bow is
 //    combined with that WW arrow on the button (TP's own Bow + Bomb Bag
-//    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine.hpp) maps
+//    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine.inc) maps
 //    that value through sheets/items.json to WW's item number: a row switches
 //    on when its status is no longer "planned" (until then the item does
 //    nothing on X / Y; a combined arrow fires the bow's normal arrows).
 //  - TP's own code sees a WW item on X / Y as an item it can't use
 //    (daAlink_c::checkNewItemChange: nothing), and the bow with a WW arrow as
 //    the plain bow (TP Link: normal arrows).
-#pragma once
+#ifndef ZELDAMIX_WW_ZM_WW_RING_H_
+#define ZELDAMIX_WW_ZM_WW_RING_H_
 
 #include <cstdint>
 
@@ -58,3 +59,5 @@ std::uint8_t ww_ring_select(int btn);  // see above (btn 0 = X, 1 = Y)
 int ww_ring_arrow(int btn);
 
 }  // namespace zm
+
+#endif  // ZELDAMIX_WW_ZM_WW_RING_H_

@@ -12,7 +12,7 @@ mod/src/gen/**
 mod/src/ww/compat/excluded/**
 
 # Copied from zeldaret/tww (CC0) as data tables: tww's layout.
-mod/src/ww/compat/ww_event_flags.hpp
+mod/src/ww/compat/ww_event_flags.inc
 mod/src/ww/compat/ww_jgeometry.hpp
-mod/src/ww/compat/ww_particle_name.hpp
+mod/src/ww/compat/ww_particle_name.inc
 mod/src/ww/compat/ww_particle_name_tables.inc

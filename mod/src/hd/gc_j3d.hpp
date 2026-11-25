@@ -2,7 +2,8 @@
 // on GameCube (tww's Link.arc): RARC archives, BDL/BMD geometry resolved to the
 // converter's SkinnedShape (model space, joint weights) and BTI textures
 // decoded to RGBA. No game dependencies (shared with tools/convert_cli).
-#pragma once
+#ifndef ZELDAMIX_HD_GC_J3D_H_
+#define ZELDAMIX_HD_GC_J3D_H_
 
 #include "hd/bytes.hpp"
 #include "hd/skin.hpp"
@@ -34,3 +35,5 @@ Model read_model(const Bytes& j3d);
 void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba);
 
 }  // namespace hd::gc
+
+#endif  // ZELDAMIX_HD_GC_J3D_H_

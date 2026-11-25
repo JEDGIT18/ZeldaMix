@@ -156,7 +156,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # WW's actor toon colours (lit K0, shade C0) tint his particles (grass,
     # water, fan wind); TP lights actors with GX lights and has none (its
     # TevColor/TevKColor are TEV add registers, ~0, which drew them black):
-    # ww_engine.hpp zm_actor_k0/c0, the daylight pair the toon smoke uses.
+    # ww_engine.inc zm_actor_k0/c0, the daylight pair the toon smoke uses.
     (
         r"tevStr\.mColorK0\b",
         "zm_actor_k0()",
@@ -806,7 +806,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # TP's other objects (signs and the like) are group 0x10 (TP's own sword and
     # arrow attacks set 0x1B: 0x2 | 0x8 | 0x10), so with WW's bits his sword,
     # arrows and boomerang never hit them (user: the sign took no sword or arrow
-    # hits, 2026-10-14). ww_engine.hpp ZM_TP_AT_VS_OTHER / ZM_TP_AT_GRP_ALL.
+    # hits, 2026-10-14). ww_engine.inc ZM_TP_AT_VS_OTHER / ZM_TP_AT_GRP_ALL.
     (
         r"(?<![:\w])cCcD_AtSPrm_VsOther_e\b",
         "ZM_TP_AT_VS_OTHER",
@@ -826,7 +826,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # His hookshot's chain: tww draws it from geometry, texture and a material
     # display list it extracts from the game binary; the link draw is rebuilt in
-    # ww_gx.hpp (zm_hookshot_chain_draw) with HD's chain texture (converter:
+    # ww_gx.inc (zm_hookshot_chain_draw) with HD's chain texture (converter:
     # ProgramTexture chainS3TC).
     (
         r"^(l_matDL__d_hookshot\(l_chainS3TCTEX\);)",
@@ -1347,7 +1347,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "static_cast<daArrow_c*>(zm_actor_of_owner(i_this))->_atHit( /* [zeldamix] owner is TP's arrow */",
         "arrow hit owner",
     ),
-    # Item aiming: the GameCube camera's stick turn (ww_engine.hpp
+    # Item aiming: the GameCube camera's stick turn (ww_engine.inc
     # zm_calc_subject_angle); TP's camera follows Link.
     (
         r"bVar1 = dCam_getBody\(\)->CalcSubjectAngle\(&local_16, &local_18\);",
@@ -1381,7 +1381,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # Boomerang trail and lock-on sight: their material/geometry display lists
     # are extracted from the game binary by tww (not in the source); rebuilt as
-    # GX calls (ww/compat/ww_gx.hpp).
+    # GX calls (ww/compat/ww_gx.inc).
     (
         r"GXCallDisplayList\(l_matDL, 0x80\);",
         "zm_boomerang_blur_material(); // [zeldamix] display list as GX calls",
@@ -1783,7 +1783,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "puppet last blow",
     ),
     # Damage floors and walls: TP's rule (polygon argument bits 0x60,
-    # ww_engine.hpp zm_tp_damage_poly), not WW's surface codes (TP's numbering
+    # ww_engine.inc zm_tp_damage_poly), not WW's surface codes (TP's numbering
     # made Link's house floor hurt him)
     (
         r"mAcch\.ChkGroundHit\(\) && \(\s*mCurrAttributeCode == dBgS_Attr_DAMAGE_e \|\|\s*mCurrAttributeCode == dBgS_Attr_ELECTRICITY_e\s*\)\)",
@@ -1800,7 +1800,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "if (zm_tp_damage_poly(*param_1)) { /* [zeldamix] TP's damage walls */\n            return dBgS_Attr_DAMAGE_e;",
         "tp damage wall",
     ),
-    # Lava and void floors: TP's rule (ww_engine.hpp zm_tp_lava_void_code: void
+    # Lava and void floors: TP's rule (ww_engine.inc zm_tp_lava_void_code: void
     # = polygon argument 0x80, lava = attribute 6); TP's attribute 8 is ice,
     # which WW read as void (Snowpeak's frozen floors)
     (
@@ -2563,7 +2563,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # side ww/tp_magicarrows.cpp; user picks) ---- WW's elemental AT types (1 <<
     # 18/19/20) are TP's electromagnet pull / Spinner / statue boss swing: his
     # magic arrows hit as TP arrows with TP's material (zm_arrow_mtrl,
-    # ww_arrow.hpp); fire and ice at power 3 (TP 30, twice TP's arrow as WW's 4
+    # ww_arrow.inc); fire and ice at power 3 (TP 30, twice TP's arrow as WW's 4
     # is twice WW's 2), light at TP's light arrow's 2 (TP's material kills:
     # cc_at_check)
     (

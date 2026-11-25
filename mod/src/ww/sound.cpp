@@ -1414,7 +1414,7 @@ struct LinkAudioState {
 
 void ww_sound_preload() { start_loading(); }
 
-// ---- game thread API (ww_engine.hpp / ww_anime_sound.hpp) ----
+// ---- game thread API (ww_engine.inc / ww_anime_sound.inc) ----
 
 // Starts WW sound `id` (JAI startSoundActor + the SE manager's port setup);
 // returns its handle, 0 if none. Sustained sounds (no 0xC00 bits) must be

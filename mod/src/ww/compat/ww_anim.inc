@@ -2,7 +2,6 @@
 // TP's versions lack the per-joint before/after callbacks and user area WW Link
 // uses to blend his upper and lower body and turn his head, and compute joints
 // via calc() rather than calc(jointNo). Included inside ww.
-#pragma once
 
 // TP's m_Do_ext.cpp keeps this file-static; same body (tww has the same
 // function).

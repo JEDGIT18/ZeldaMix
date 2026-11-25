@@ -1,6 +1,7 @@
 // Wii U layout textures (BFLIM, the HUD's timg/*.bflim): footer FLIM + imag,
 // GX2-tiled image.
-#pragma once
+#ifndef ZELDAMIX_HD_BFLIM_H_
+#define ZELDAMIX_HD_BFLIM_H_
 
 #include "hd/bytes.hpp"
 
@@ -17,3 +18,5 @@ struct BflimImage {
 BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride = 0);
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_BFLIM_H_

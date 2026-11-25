@@ -1,6 +1,7 @@
 // Byte helpers for Nintendo's big-endian file formats (read and write). No game
 // dependencies: shared by the mod and tools/convert_cli.
-#pragma once
+#ifndef ZELDAMIX_HD_BYTES_H_
+#define ZELDAMIX_HD_BYTES_H_
 
 #include <cstdint>
 #include <cstdio>
@@ -137,3 +138,5 @@ class Writer {
 };
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_BYTES_H_

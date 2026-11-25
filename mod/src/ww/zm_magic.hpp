@@ -12,7 +12,8 @@
 //   dComIfGp_setItemMaxMagicCount(+n)             queue a max change
 // The queued counts are applied once a frame by the meter (WW's
 // dMeter_magicMove rules), see tp_magic.cpp.
-#pragma once
+#ifndef ZELDAMIX_WW_ZM_MAGIC_H_
+#define ZELDAMIX_WW_ZM_MAGIC_H_
 
 namespace zm {
 // The first magic item gives magic (WW item_func_deku_leaf: max 16, full) -
@@ -34,3 +35,5 @@ int magic_shown();
 void hurricane_grant();
 bool hurricane_learned();
 }  // namespace zm
+
+#endif  // ZELDAMIX_WW_ZM_MAGIC_H_

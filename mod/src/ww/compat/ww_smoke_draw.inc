@@ -15,7 +15,7 @@
 
 // WW's actor toon colours (g_env_light.mActorC0/K0, the two ends of the toon
 // ramp): TP has none (its tevStr TevColor/TevKColor are ~0: the smoke drew
-// black), so ww_engine.hpp's daylight pair.
+// black), so ww_engine.inc's daylight pair.
 inline GXColorS10 ww_actor_c0() { return zm_actor_c0(); }
 inline GXColorS10 ww_actor_k0() {
   const GXColor& k = zm_actor_k0();

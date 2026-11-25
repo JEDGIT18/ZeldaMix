@@ -1,6 +1,7 @@
 // tww's 3x3 rotation types (JSystem/JGeometry.h, JSystem/TPosition3.h, CC0) that TP's JGeometry
 // doesn't have, added to TP's JGeometry at global scope for Wind Waker's particle draw code.
-#pragma once
+#ifndef ZELDAMIX_WW_COMPAT_WW_JGEOMETRY_H_
+#define ZELDAMIX_WW_COMPAT_WW_JGEOMETRY_H_
 
 #include "JSystem/JGeometry.h"
 #include "JSystem/TPosition3.h"
@@ -52,3 +53,5 @@ struct TRotation3<TMatrix33<T> > : public TMatrix33<T> {
 };
 
 }  // namespace JGeometry
+
+#endif  // ZELDAMIX_WW_COMPAT_WW_JGEOMETRY_H_
