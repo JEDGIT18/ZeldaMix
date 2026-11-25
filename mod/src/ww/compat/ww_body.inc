@@ -1977,8 +1977,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
   }
 }
 
-void ww_sound_preload();  // ww/sound.cpp
-void ww_anim_preload();   // ww/resources.cpp
+void ww_anim_preload();  // ww/resources.cpp
 
 // Makes the WW body for `alink` if there is none yet (a new daAlink_c gets a
 // new body). Returns true at once when g_body is already set, without looking

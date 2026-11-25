@@ -59,6 +59,7 @@ DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int),
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);
 DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
                    MsgItemIsOugi);
+#include "ww/sound.hpp"
 
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {
@@ -68,7 +69,6 @@ int zm_drop_arrows_now();
 namespace zm {
 bool link_tp_mode();                        // ww_linkswitch.inc
 bool leaf_gust_obj(const cCcD_GObjInf* o);  // ww/tp_dekuleaf.cpp
-u32 ww_bgm_start(u32 ja_id);                // ww/sound.cpp
 namespace {
 
 // Returns whether environment variable `n` is set.

@@ -11,6 +11,7 @@
 #include "ww/compat/pre.hpp"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "hooks.hpp"
+#include "ww/sound.hpp"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION

@@ -99,26 +99,11 @@ JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter);
 
 }  // namespace ww
 namespace zm {
-// ww/sound.cpp: plays WW sound effect `ww_se` (mDoAud_seStart).
-void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb);
-// ww/sound.cpp: plays one of WW's lines for his voice type `ww_voice_id`
-// (sheets/ww_voices.json); a new line cuts the one playing.
-void ww_voice(u32 ww_voice_id, const Vec* pos, s8 reverb);
-// The handle of his last voice line (0: none yet).
-u32 ww_voice_handle();
-// Stops every playing WW sound with that ID, or tied to that position.
-void ww_se_stop_id(u32 id);
-void ww_se_stop_pos(const Vec* pos);
 // ww/battle_music.cpp: the miniboss theme's layers
 void ww_bgm_sword_using(bool on);
 // ww/battle_music.cpp: tells the battle music of his spin attack
 // (mDoAud_bgmNowKaitengiri).
 void ww_bgm_spin();
-// ww/sound.cpp: keeps his sword, shield and boots types (and their states)
-// for WW's sounds (mDoAud_setLink*Type).
-void ww_audio_link_sword(s32 type, s32 state);
-void ww_audio_link_shield(s32 type, s32 state);
-void ww_audio_link_boots(s32 type);
 // the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cpp; port rules after WW
 // Sets its gust colliders)
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,

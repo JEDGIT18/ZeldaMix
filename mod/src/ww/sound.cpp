@@ -37,6 +37,7 @@
 #include "JSystem/JAudio2/JASOscillator.h"
 #include "d/d_com_inf_game.h"
 #include "gen/sheets.gen.hpp"
+#include "ww/sound.hpp"
 
 namespace zm {
 namespace {

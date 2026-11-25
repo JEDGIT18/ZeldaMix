@@ -70,6 +70,7 @@ bool ww_fast_iron_boots_on();
 #include "ww/zm_charm.hpp"  // the bosses' own fight counters (ww_mini_lab.inc)
 #include <sys/stat.h>
 #include "hooks.hpp"
+#include "ww/sound.hpp"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind

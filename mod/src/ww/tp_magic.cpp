@@ -98,6 +98,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Draw", int(daItem_c*),
                    ItemDraw);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute",
                    int(daItem_c*), ItemExecute);
+#include "ww/sound.hpp"
 
 namespace zm {
 // ww_linkswitch.inc: TP Link plays this file (Switch Link): no WW meter, no
@@ -114,8 +115,6 @@ void heros_charm_draw(dMeter2Draw_c* d);  // its WWHD enemy / boss bars
 JKRHeap* ww_res_heap();
 // ww_body.inc: his HD item models, toon lit
 void ww_draw_hd_item(J3DModel* model);
-// ww/sound.cpp
-u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
 
 namespace {
 constexpr int kMagicCap = 32;  // WW: max magic 16, 32 with the upgrade

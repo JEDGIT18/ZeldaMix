@@ -17,14 +17,9 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setGetSubBgm", void(daAlink_c*, int),
                    AlinkSetGetSubBgm);
 #include "hooks.hpp"
+#include "ww/sound.hpp"
 
 namespace zm {
-u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
-// ww/sound.cpp
-// Starts WW sound `id`; returns its handle, 0 if none.
-u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
-// A sound handle still playing.
-bool ww_sound_alive(u32 handle);  // ww/sound.cpp
 
 namespace {
 // WW's item-get fanfares (JA_BGM_ITEM_GET, JA_BGM_GET_HEART, JA_BGM_ITEM_GET_S)

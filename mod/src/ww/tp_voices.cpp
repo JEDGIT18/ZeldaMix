@@ -33,10 +33,9 @@ DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart",
                         f32, f32, u8),
                    SeMgrStart);
 #include "hooks.hpp"
+#include "ww/sound.hpp"
 
 namespace zm {
-// ww/sound.cpp: his WW voice (as daPy_lk_c::voiceStart)
-void ww_voice(u32 ww_voice_id, const Vec* pos, s8 reverb);
 
 namespace {
 
