@@ -184,7 +184,6 @@ ModResult install_fishing_hooks(ModError* error);     // ww/tp_fishing.cpp
 ModResult install_fanfare_hooks(ModError* error);     // ww/tp_fanfare.cpp
 void ww_fanfare_frame();                              // ww/tp_fanfare.cpp
 ModResult install_bomb_hooks(ModError* error);        // ww/tp_bomb.cpp
-ModResult install_hd_link_hooks(ModError* error);     // link/hd_link.cpp
 ModResult install_attention_hooks(ModError* error);   // ww/ww_attention.cpp
 ModResult install_sumo_hooks(ModError* error);        // ww/tp_sumo.cpp
 ModResult install_magic_hooks(ModError* error);       // ww/tp_magic.cpp
