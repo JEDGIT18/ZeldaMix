@@ -1,0 +1,119 @@
+---
+# ZeldaMix: clang-tidy as a READ-ONLY lint for the Google C++ style guide.
+# How to run it and the list of exceptions: docs/STYLE.md.
+#
+# NEVER run it with --fix or --fix-errors, and never feed --export-fixes
+# output to clang-apply-replacements. Its fix-its follow a declaration into
+# every file that uses it - the shared Dusklight checkout and the vendored tww
+# tree included - whatever HeaderFilterRegex says (that only limits what is
+# reported). Some of its fix-its are wrong (template instantiation offsets) and
+# it misses names in #define bodies. Renames are done from a reviewed table.
+#
+# Needs a compile database: an analysis-only configure (compiles nothing),
+#   cmake -S mod -B build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ...
+# then: clang-tidy -p build/tidy --quiet <file.cpp>
+Checks: >
+  -*,
+  google-build-explicit-make-pair,
+  google-build-namespaces,
+  google-build-using-namespace,
+  google-default-arguments,
+  google-explicit-constructor,
+  google-global-names-in-headers,
+  google-readability-braces-around-statements,
+  google-readability-casting,
+  google-readability-namespace-comments,
+  google-readability-todo,
+  google-runtime-int,
+  google-runtime-operator,
+  modernize-use-nullptr,
+  modernize-use-override,
+  readability-identifier-naming,
+  clang-diagnostic-exit-time-destructors,
+  clang-diagnostic-global-constructors
+# MSVC accepts narrowing in braced initialisers where clang stops with an
+# error (one place of ours, several in the vendored tree). The two warnings
+# map onto the guide's "Static and Global Variables".
+ExtraArgs:
+  - '-Wno-c++11-narrowing'
+  - '-Wexit-time-destructors'
+  - '-Wglobal-constructors'
+# Report only our own files: mod/src and tools/convert_cli, minus generated
+# files, the excluded tww player parts and the four files copied from tww.
+HeaderFilterRegex: '.*[\\/](mod[\\/]src|tools[\\/]convert_cli)[\\/].*'
+ExcludeHeaderFilterRegex: '.*([\\/]gen[\\/]|\.gen\.(hpp|h|inc)$|[\\/]compat[\\/]excluded[\\/]|[\\/]compat[\\/](ww_event_flags\.inc|ww_jgeometry\.hpp|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
+SystemHeaders: false
+WarningsAsErrors: ''
+CheckOptions:
+  # Google "Naming", as the names will be at the end of the style work:
+  # types and functions CamelCase; variables, parameters and struct members
+  # lower_case; class data members lower_case_ (approximated by access:
+  # private and protected); constants with static storage kCamelCase;
+  # enumerators kCamelCase; macros UPPER_CASE.
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.ConceptCase: CamelCase
+  readability-identifier-naming.TypeTemplateParameterCase: CamelCase
+  readability-identifier-naming.TemplateTemplateParameterCase: CamelCase
+  readability-identifier-naming.ValueTemplateParameterCase: aNy_CasE
+  readability-identifier-naming.FunctionCase: CamelCase
+  # Accessors may be snake_case (guide "Function Names"); the check cannot
+  # tell them from other methods.
+  readability-identifier-naming.MethodCase: CamelCase
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  # Namespace-scope and function-local statics: g_ / s_ + lower_case. The
+  # prefix itself is not checked (the option takes one prefix only).
+  readability-identifier-naming.GlobalVariableCase: lower_case
+  readability-identifier-naming.StaticVariableCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PrivateMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: '_'
+  readability-identifier-naming.ProtectedMemberCase: lower_case
+  readability-identifier-naming.ProtectedMemberSuffix: '_'
+  readability-identifier-naming.GlobalConstantCase: CamelCase
+  readability-identifier-naming.GlobalConstantPrefix: 'k'
+  readability-identifier-naming.GlobalConstantPointerCase: CamelCase
+  readability-identifier-naming.GlobalConstantPointerPrefix: 'k'
+  readability-identifier-naming.StaticConstantCase: CamelCase
+  readability-identifier-naming.StaticConstantPrefix: 'k'
+  readability-identifier-naming.ClassConstantCase: CamelCase
+  readability-identifier-naming.ClassConstantPrefix: 'k'
+  # Local constants: either style (guide "Constant Names").
+  readability-identifier-naming.LocalConstantCase: aNy_CasE
+  readability-identifier-naming.LocalConstantPointerCase: aNy_CasE
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.EnumConstantPrefix: 'k'
+  readability-identifier-naming.ScopedEnumConstantCase: CamelCase
+  readability-identifier-naming.ScopedEnumConstantPrefix: 'k'
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-identifier-naming.IgnoreMainLikeFunctions: true
+  # Names shaped like the foreign API on purpose (guide "Exceptions to Naming
+  # Rules"; docs/STYLE.md). Decomp style = a capital letter before the first
+  # underscore (dComIfGp_, mDoExt_, fopAcM_, daPy_lk_c, JKR...), plus three
+  # WW free functions (isEsa ...).
+  readability-identifier-naming.FunctionIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|^is(Esa|Emono|DaizaItem)$'
+  readability-identifier-naming.ClassIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|.*_c$'
+  readability-identifier-naming.StructIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|.*_c$|^[a-z0-9]+_class$|^cXyz$'
+  readability-identifier-naming.TypedefIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|^uint$'
+  # Our macros are UPPER_CASE; a macro with a lower-case letter stands in for
+  # a WW name (JKRReadIdxResource, l_at_cps_src, dKy_plight_set). Header
+  # guards end in _ (ZELDAMIX_HD_BYTES_H_), which UPPER_CASE does not allow.
+  readability-identifier-naming.MacroDefinitionIgnoredRegexp: '.*[a-z].*|^ZELDAMIX_[A-Z0-9_]+_H_$'
+  # GX SDK names copied as constants and enumerators, and WW's FLOAT_MAX.
+  readability-identifier-naming.GlobalConstantIgnoredRegexp: '^GX_[A-Z0-9_]+$|^FLOAT_MAX$'
+  readability-identifier-naming.EnumConstantIgnoredRegexp: '^(GX2_FMT|GX_TF|CC|CA)_[A-Z0-9]+$'
+  # Decomp members (mFoo, mpFoo, m6E15, unk_40A, field_0x6cc); and public data
+  # members of classes, which carry the class member's trailing _ (the check
+  # cannot tell a class from a struct: docs/STYLE.md "Classes with public data").
+  readability-identifier-naming.MemberIgnoredRegexp: '^mp?[A-Z][a-zA-Z0-9]*$|^m[0-9A-F]+$|^unk_[0-9A-Fa-f]+$|^field_0x[0-9a-fA-F]+$|^[a-z][a-z0-9_]*[a-z0-9]_$'
+  readability-identifier-naming.PrivateMemberIgnoredRegexp: '^mp?[A-Z][a-zA-Z0-9]*$'
+  # Decomp lowerCamel methods of the WW stand-in classes (setRatio,
+  # procZmPuppet). Our methods are CamelCase, accessors snake_case.
+  readability-identifier-naming.MethodIgnoredRegexp: '^[a-z]+[A-Z][a-zA-Z0-9]*$'
+...
