@@ -9,6 +9,8 @@ local cache from the player's own dump.
       [models|textures|anims|model <name>|anim <name>]
 """
 
+from __future__ import annotations
+
 import struct
 import sys
 

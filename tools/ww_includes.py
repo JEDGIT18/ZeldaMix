@@ -9,6 +9,8 @@ global scope before the namespace opens. Idempotent.
   ww_includes.py
 """
 
+from __future__ import annotations
+
 import os
 import re
 

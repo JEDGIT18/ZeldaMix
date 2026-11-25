@@ -17,6 +17,8 @@ sheets.py gen         write mod/src/gen/sheets.gen.hpp: one constexpr struct
                       per row
 """
 
+from __future__ import annotations
+
 import json
 import os
 import re

@@ -9,6 +9,8 @@ clang diagnostic log (ww-diag.log) of undeclared identifiers.
       (merges with identifiers already generated, so runs accumulate)
 """
 
+from __future__ import annotations
+
 import os
 import re
 import sys

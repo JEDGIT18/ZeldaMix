@@ -8,6 +8,8 @@ decoded; other formats are listed as skipped.
   bmd_textures.py <file.bmd> <out-dir>
 """
 
+from __future__ import annotations
+
 import os
 import struct
 import sys

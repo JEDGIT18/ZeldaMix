@@ -11,6 +11,8 @@ Layout (GameCube pad):  stick W/A/S/D, C-stick numpad 8/4/2/6, A=K, B=J, X=L,
 Y=I, Z=Q, L=U, R=O, Start=Enter, D-pad = arrow keys.
 """
 
+from __future__ import annotations
+
 import os
 import struct
 import sys

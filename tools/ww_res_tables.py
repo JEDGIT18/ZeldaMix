@@ -6,6 +6,8 @@ indices only); the tables say which converted file answers each WW resource
 index.
 """
 
+from __future__ import annotations
+
 import os
 import re
 

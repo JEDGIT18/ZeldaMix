@@ -14,6 +14,8 @@ tools/ww_includes.py. Idempotent; the result is committed, so
   ww_jpa_port.py
 """
 
+from __future__ import annotations
+
 import glob
 import os
 import re

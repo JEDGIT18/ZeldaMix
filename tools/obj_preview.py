@@ -7,6 +7,8 @@ views, side by side, to an 800x400 PNG.
   obj_preview.py <file.obj> <out.png>
 """
 
+from __future__ import annotations
+
 from collections.abc import Sequence
 import sys
 

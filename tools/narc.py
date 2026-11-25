@@ -13,6 +13,8 @@ outside the repository).
       extract one file (nested paths: pack::inner.szs::dir/file.bdl)
 """
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 import fnmatch
 import os

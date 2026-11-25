@@ -10,6 +10,8 @@ reaches these only through pointers that are always NULL in TP
 those branches compile unchanged.
 """
 
+from __future__ import annotations
+
 import os
 import re
 

@@ -9,6 +9,8 @@ the game.
   bmd_check.py <file.bmd>
 """
 
+from __future__ import annotations
+
 import struct
 import sys
 

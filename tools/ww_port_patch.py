@@ -22,6 +22,8 @@ Arguments are ignored (`--check` too): every run writes the files it changes
 and prints "patched N files".
 """
 
+from __future__ import annotations
+
 import os
 import re
 

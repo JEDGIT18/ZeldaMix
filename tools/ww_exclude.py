@@ -10,6 +10,8 @@ Waker baton, bait - don't exist there). Idempotent.
   ww_exclude.py
 """
 
+from __future__ import annotations
+
 import os
 import re
 
