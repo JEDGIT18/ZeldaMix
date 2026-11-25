@@ -21,10 +21,14 @@ namespace zm {
 bool ww_link_shown();         // hooks.cpp: WW Link drawn this frame or last
 u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
 // ww/sound.cpp
+// Starts WW sound `id`; returns its handle, 0 if none.
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
+// A sound handle still playing.
 bool ww_sound_alive(u32 handle);  // ww/sound.cpp
 
 namespace {
+// WW's item-get fanfares (JA_BGM_ITEM_GET, JA_BGM_GET_HEART, JA_BGM_ITEM_GET_S)
+// and its rupee jingle (JA_SE_ME_ITEM_GET_S).
 constexpr u32 kJaBgmItemGet = 0x80000002, kJaBgmGetHeart = 0x80000024,
               kJaBgmItemGetS = 0x80000025;
 constexpr u32 kJaSeMeItemGetS = 0x08F5;
@@ -35,9 +39,12 @@ bool g_waitTpEnd = false;
 // frames the area music stays quiet after TP's fanfare ended
 int g_gapLeft = 0;
 
+// The item of the last fanfare (dev trace).
 int g_pendingItem = 0;
 bool start_ww_fanfare(u32 sub);  // below
 
+// After TP's daAlink_c::setGetSubBgm: while WW Link is shown, WW's fanfare for
+// the one TP started.
 void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   const int item = mods::arg<int>(args, 1);
@@ -83,11 +90,11 @@ bool start_ww_fanfare(u32 sub) {
 }
 }  // namespace
 
-// Once per frame: TP's fanfare stays silent while WW's plays
 // FANGAP=seconds: extra quiet after TP's fanfare before the area music (user:
 // larger gap)
 f32 g_zmFanfareGap = 1.5f;
 
+// Once per frame: TP's fanfare stays silent while WW's plays
 void ww_fanfare_frame() {
   Z2AudioMgr* audio_g = Z2AudioMgr::getInterface();
   if (audio_g && (g_waitTpEnd || g_gapLeft > 0)) {
