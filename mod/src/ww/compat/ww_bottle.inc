@@ -505,7 +505,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
       cXyz at(top.x, top.y + 10.0f, top.z);
       gc.SetPos(&at);
       const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-      const f32 bottom = gy > -1e9f ? gy : current.pos.y;
+      const f32 bottom = gy > -1.0e9f ? gy : current.pos.y;
       if (top.y > bottom) {
         a->mAtCyl.SetAtType(::AT_TYPE_LANTERN_SWING);
         a->mAtCyl.SetAtSpl(::dCcG_At_Spl_UNK_0);

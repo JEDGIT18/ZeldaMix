@@ -189,7 +189,7 @@ void magic_arrows_frame() {
     }
   } else {
     cLib_addCalc(&g_tintRatio, 0.0f, 0.5f, 0.05f, 0.001f);
-    if (g_tintRatio < 1e-10f) {
+    if (g_tintRatio < 1.0e-10f) {
       g_tintRatio = 0.0f;
       g_tintFlag = 0;
     }

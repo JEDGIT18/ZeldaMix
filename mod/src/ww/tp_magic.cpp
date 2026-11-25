@@ -225,13 +225,13 @@ void update_shown(const dMeter2_c* meter) {
 // TP's oxygen gauge sits in TP's magic meter row: one row down while the WW
 // meter shows
 void oxygen_row() {
-  static float s_base = -1e9f;
+  static float s_base = -1.0e9f;
   static int s_shift = [] {
     int v[1] = {14};
     env_ints("ZM_DEV_O2ROW", v, 1);
     return v[0];
   }();
-  if (s_base < -1e8f) {
+  if (s_base < -1.0e8f) {
     s_base = g_drawHIO.mOxygenMeterPosY;
   }
   g_drawHIO.mOxygenMeterPosY =
@@ -467,7 +467,7 @@ void draw_meter(dMeter2Draw_c* d) {
   if (hearts > 20) {
     hearts = 20;
   }
-  float left = 1e9f, bottom = -1e9f;
+  float left = 1.0e9f, bottom = -1.0e9f;
   for (int i = 0; i < hearts; i++) {
     if (!d->mpLifeParts[i]) {
       continue;
@@ -477,7 +477,7 @@ void draw_meter(dMeter2Draw_c* d) {
     left = std::fmin(left, std::fmin(a.x, b.x));
     bottom = std::fmax(bottom, std::fmax(a.y, b.y));
   }
-  if (left > 1e8f || !d->mpLifeParts[0]) {
+  if (left > 1.0e8f || !d->mpLifeParts[0]) {
     return;
   }
   const Vec h0 = d->mpLifeParts[0]->getPanePtr()->getGlbVtx(0),

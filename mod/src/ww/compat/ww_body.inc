@@ -1810,7 +1810,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         cXyz top(pos.x, pos.y + 100.0f, pos.z);
         gc.SetPos(&top);
         const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-        if (gy > -1e9f) {
+        if (gy > -1.0e9f) {
           pos.y = gy;
         }
         if (::daGrass_c::getGrass()->newData(pos, room, u8(table), 0xFF, 0,

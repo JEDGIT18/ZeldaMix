@@ -426,11 +426,11 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
     cXyz p;
     mDoLib_project(&t->attention_info.position, &p);
     // (critic r1: behind the camera it projects far out)
-    if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) {
+    if (std::fabs(p.x) < 1.0e4f && std::fabs(p.y) < 1.0e4f) {
       s_last = p;
     }
   }
-  if (std::fabs(s_last.x) >= 1e4f || std::fabs(s_last.y) >= 1e4f) {
+  if (std::fabs(s_last.x) >= 1.0e4f || std::fabs(s_last.y) >= 1.0e4f) {
     return;
   }
   // WW fopMsgM_valueIncrease(10, n, 0)

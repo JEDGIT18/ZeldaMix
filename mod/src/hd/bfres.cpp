@@ -289,34 +289,34 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
         out[i] = half_to_float(be16(p + 2 * i));
       }
       break;
-    case 0x000: out[0] = p[0] / 255.f; break;
+    case 0x000: out[0] = p[0] / 255.0f; break;
     case 0x004:
-      out[0] = p[0] / 255.f;
-      out[1] = p[1] / 255.f;
+      out[0] = p[0] / 255.0f;
+      out[1] = p[1] / 255.0f;
       break;
     case 0x00A:
       for (int i = 0; i < 4; i++) {
-        out[i] = p[i] / 255.f;
+        out[i] = p[i] / 255.0f;
       }
       break;
     case 0x007:
-      out[0] = be16(p) / 65535.f;
-      out[1] = be16(p + 2) / 65535.f;
+      out[0] = be16(p) / 65535.0f;
+      out[1] = be16(p + 2) / 65535.0f;
       break;
-    case 0x200: out[0] = std::max(-1.f, int8_t(p[0]) / 127.f); break;
+    case 0x200: out[0] = std::max(-1.0f, int8_t(p[0]) / 127.0f); break;
     case 0x204:
       for (int i = 0; i < 2; i++) {
-        out[i] = std::max(-1.f, int8_t(p[i]) / 127.f);
+        out[i] = std::max(-1.0f, int8_t(p[i]) / 127.0f);
       }
       break;
     case 0x20A:
       for (int i = 0; i < 4; i++) {
-        out[i] = std::max(-1.f, int8_t(p[i]) / 127.f);
+        out[i] = std::max(-1.0f, int8_t(p[i]) / 127.0f);
       }
       break;
     case 0x207:
       for (int i = 0; i < 2; i++) {
-        out[i] = std::max(-1.f, bes16(p + 2 * i) / 32767.f);
+        out[i] = std::max(-1.0f, bes16(p + 2 * i) / 32767.0f);
       }
       break;
     case 0x20B: {
@@ -326,7 +326,7 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
         if (v & 0x200) {
           v -= 0x400;
         }
-        return std::max(-1.f, v / 511.f);
+        return std::max(-1.0f, v / 511.0f);
       };
       out[0] = s10(w);
       out[1] = s10(w >> 10);
@@ -520,7 +520,7 @@ Curve File::read_curve(size_t o) const {
   for (uint32_t i = 0; i < numKey; i++) {
     switch (c.frameType) {
       case 0: c.frames.push_back(v.f32(frames + 4 * i)); break;
-      case 1: c.frames.push_back(v.s16(frames + 2 * i) / 32.f); break;
+      case 1: c.frames.push_back(v.s16(frames + 2 * i) / 32.0f); break;
       case 2: c.frames.push_back(float(v.u8(frames + i))); break;
       default: throw FormatError("bad curve frame type");
     }
@@ -584,7 +584,7 @@ float Curve::eval(float frame) const {
     return offset + scale * k[0];
   }
   const float span = frames[i + 1] - frames[i];
-  const float t = span > 0 ? (frame - frames[i]) / span : 0.f;
+  const float t = span > 0 ? (frame - frames[i]) / span : 0.0f;
   float val;
   if (curveType == 0) {
     val = k[0] + t * (k[1] + t * (k[2] + t * k[3]));

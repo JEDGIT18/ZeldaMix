@@ -43,7 +43,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
       // him wherever he stands (TP's sc_move grab, minus the bottom monkey's
       // reach animation) - tests the hang without the jump
       static const bool s_auto = std::getenv("ZM_DEV_MONKEYCHAIN")[0] == '2';
-      static f32 s_lastD = 1e9f;
+      static f32 s_lastD = 1.0e9f;
       static bool s_caught = false;  // (once: then he jumps off and stays off)
       if (s_auto && !s_caught && c != nullptr && c->mDemoMode == 0 &&
           c->field_0x57a[2] == 0 && c->field_0x584 > 500.0f) {

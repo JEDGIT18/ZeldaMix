@@ -70,7 +70,7 @@ std::vector<std::string> name_table(const View& v, size_t off) {
 
 std::array<float, 3> normalize3(std::array<float, 3> a) {
   const float l = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
-  if (l > 1e-8f) {
+  if (l > 1.0e-8f) {
     for (float& x : a) {
       x /= l;
     }

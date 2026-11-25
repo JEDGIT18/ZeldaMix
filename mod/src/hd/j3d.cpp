@@ -42,11 +42,11 @@ void write_names(Writer& w, const std::vector<std::string>& names) {
 
 int16_t angle_s16(float rad) {
   float v = rad * 32768.0f / kPi;
-  while (v > 32767.f) {
-    v -= 65536.f;
+  while (v > 32767.0f) {
+    v -= 65536.0f;
   }
-  while (v < -32768.f) {
-    v += 65536.f;
+  while (v < -32768.0f) {
+    v += 65536.0f;
   }
   return int16_t(std::lround(v));
 }
@@ -195,7 +195,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
   auto draw_for_env = [&](std::vector<std::pair<uint16_t, float>> env) {
     std::sort(env.begin(), env.end());
     for (auto& e : env) {
-      e.second = std::round(e.second * 10000.f) / 10000.f;
+      e.second = std::round(e.second * 10000.0f) / 10000.0f;
     }
     auto it = envDraw.find(env);
     if (it != envDraw.end()) {
@@ -223,7 +223,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
   }
   auto face_normal_at = [&](const std::array<float, 3>& p,
                             const std::array<float, 3>& own) {
-    float best = 1e30f;
+    float best = 1.0e30f;
     std::array<float, 3> n = own;
     for (size_t i = 0; i < facePos.size(); i++) {
       const float dx = facePos[i][0] - p[0], dy = facePos[i][1] - p[1],
@@ -254,7 +254,8 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
       v.nrm = nrm;
       v.uv = s.uvs[i];
       for (int c = 0; c < 4; c++) {
-        v.clr[c] = uint8_t(std::clamp(s.colors[i][c], 0.f, 1.f) * 255.f + 0.5f);
+        v.clr[c] =
+            uint8_t(std::clamp(s.colors[i][c], 0.0f, 1.0f) * 255.0f + 0.5f);
       }
       if (env.size() == 1) {
         // Rigid: J3D loads the joint's matrix, so the vertex goes back into
@@ -640,7 +641,8 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
   uint16_t mtxInit = 0, drawInit = 0;
   for (size_t i = 0; i < m.shapes.size(); i++) {
     const auto& sh = m.shapes[i];
-    std::array<float, 3> lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
+    std::array<float, 3> lo{1.0e9f, 1.0e9f, 1.0e9f},
+        hi{-1.0e9f, -1.0e9f, -1.0e9f};
     for (const auto& v : sh.verts) {
       for (int k = 0; k < 3; k++) {
         lo[k] = std::min(lo[k], v.pos[k]);
@@ -978,7 +980,7 @@ MatDesc describe(const Material& mat) {
                     {0xFF, 0xFF, 0xFF}};
         d.k3 = {0, 0, 0, 0x7A};
         auto c8i = [](float x) {
-          return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f));
+          return int16_t(std::lround(std::clamp(x, 0.0f, 4.0f) * 255.0f));
         };
         d.c1 = {c8i(mat.tev1[0]), c8i(mat.tev1[1]), c8i(mat.tev1[2]), 255};
         d.c2 = {c8i(mat.tev2[0]), c8i(mat.tev2[1]), c8i(mat.tev2[2]), 255};
@@ -1082,7 +1084,7 @@ MatDesc describe(const Material& mat) {
       // C0, tex), alpha tex * material alpha, added onto the scene; the brk/bpk
       // animate C1 and the alpha.
       auto c8 = [](float x) {
-        return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f));
+        return int16_t(std::lround(std::clamp(x, 0.0f, 4.0f) * 255.0f));
       };
       d.mode = 4;
       d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
@@ -1197,7 +1199,7 @@ MatDesc describe(const Material& mat) {
               c8(mat.tev1[3])};
       for (int i = 0; i < 4; i++) {
         d.matColor[i] =
-            uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
+            uint8_t(std::lround(std::clamp(mat.mat0[i], 0.0f, 1.0f) * 255.0f));
       }
       // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
       d.blend = {1, 4, 5, 3};
@@ -1233,7 +1235,7 @@ MatDesc describe(const Material& mat) {
       // from TP's light), the colour C2 = HD's konst2 (its brk picks the
       // potion), + C1 = HD's tev_color1 (water's blue add)
       auto c8 = [](float x) {
-        return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f));
+        return int16_t(std::lround(std::clamp(x, 0.0f, 4.0f) * 255.0f));
       };
       d.chanNum = 2;
       d.chans = {{1, 0, 0xFD, 2, 1, 0},
@@ -1275,7 +1277,7 @@ MatDesc describe(const Material& mat) {
       // (HD's tev_color1 alpha) with its highlight streaks (texture alpha,
       // through HD's texture matrix) opaque
       auto c8 = [](float x) {
-        return int16_t(std::lround(std::clamp(x, 0.f, 4.f) * 255.f));
+        return int16_t(std::lround(std::clamp(x, 0.0f, 4.0f) * 255.0f));
       };
       d.mode = 4;
       d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
@@ -1316,7 +1318,7 @@ MatDesc describe(const Material& mat) {
       d.ksel = {{0x00, 0x00}};
       for (int i = 0; i < 4; i++) {
         d.matColor[i] =
-            uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
+            uint8_t(std::lround(std::clamp(mat.mat0[i], 0.0f, 1.0f) * 255.0f));
       }
       d.blend = {1, 4, 5, 3};     // BLEND, SRCALPHA, INVSRCALPHA
       d.zmode = {0, 3, 0, 0xFF};  // no depth test, no write
@@ -1621,7 +1623,7 @@ void write_mat3(Writer& w, const Model& m) {
       w.f32(m[3]);
       w.f32(m[4]);
       for (int k = 0; k < 16; k++) {
-        w.f32((k % 5) == 0 ? 1.f : 0.f);
+        w.f32((k % 5) == 0 ? 1.0f : 0.0f);
       }
     }
   }
@@ -1825,10 +1827,10 @@ Bytes write_bck(const Anim& a) {
     }
   }
   uint8_t shift = 0;
-  while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15) {
+  while (maxRot * 32768.0f / kPi / float(1 << shift) > 32000.0f && shift < 15) {
     shift++;
   }
-  const float rotScale = 32768.f / kPi / float(1 << shift);
+  const float rotScale = 32768.0f / kPi / float(1 << shift);
 
   std::vector<float> scales, trans;
   std::vector<int16_t> rots;
@@ -1889,7 +1891,7 @@ Bytes write_bck(const Anim& a) {
                    float tol) -> Ref {
     bool flat = true;
     for (float k : keys) {
-      flat &= std::fabs(k - keys.front()) < 1e-5f;
+      flat &= std::fabs(k - keys.front()) < 1.0e-5f;
     }
     if (flat || keys.size() == 1) {
       for (size_t i = 0; i < tbl.size(); i++) {
@@ -1936,8 +1938,10 @@ Bytes write_bck(const Anim& a) {
     const uint16_t idx = uint16_t(rots.size());
     for (const auto& k : kept) {
       rots.push_back(int16_t(k[0]));
-      rots.push_back(int16_t(std::lround(std::clamp(k[1], -32768.f, 32767.f))));
-      rots.push_back(int16_t(std::lround(std::clamp(k[2], -32768.f, 32767.f))));
+      rots.push_back(
+          int16_t(std::lround(std::clamp(k[1], -32768.0f, 32767.0f))));
+      rots.push_back(
+          int16_t(std::lround(std::clamp(k[2], -32768.0f, 32767.0f))));
     }
     if (rots.size() > 0xFFFF) {
       throw FormatError("BCK rotation table too large");
@@ -2015,7 +2019,7 @@ struct KeyRef {
 // (frame, value, tangent) per frame (these animations are a few frames long).
 KeyRef color_keys(std::vector<int16_t>& tbl, const std::vector<float>& v) {
   auto q = [](float x) {
-    return int16_t(std::lround(std::clamp(x, -1024.f, 1023.f)));
+    return int16_t(std::lround(std::clamp(x, -1024.0f, 1023.0f)));
   };
   bool flat = true;
   for (float x : v) {
@@ -2245,10 +2249,10 @@ Bytes write_btk(const TexSrtAnim& a) {
     }
   }
   uint8_t shift = 0;
-  while (maxRot * 32768.f / kPi / float(1 << shift) > 32000.f && shift < 15) {
+  while (maxRot * 32768.0f / kPi / float(1 << shift) > 32000.0f && shift < 15) {
     shift++;
   }
-  const float rotScale = 32768.f / kPi / float(1 << shift);
+  const float rotScale = 32768.0f / kPi / float(1 << shift);
 
   std::vector<float> scales, trans;
   std::vector<int16_t> rots;
@@ -2261,7 +2265,7 @@ Bytes write_btk(const TexSrtAnim& a) {
                    const std::vector<float>& v) -> KeyRef {
     bool flat = true;
     for (float x : v) {
-      flat &= std::fabs(x - v.front()) < 1e-5f;
+      flat &= std::fabs(x - v.front()) < 1.0e-5f;
     }
     if (flat || v.size() == 1) {
       for (size_t i = 0; i < tbl.size(); i++) {
@@ -2286,7 +2290,7 @@ Bytes write_btk(const TexSrtAnim& a) {
       v.push_back(r * rotScale);
     }
     auto q = [](float x) {
-      return int16_t(std::lround(std::clamp(x, -32768.f, 32767.f)));
+      return int16_t(std::lround(std::clamp(x, -32768.0f, 32767.0f)));
     };
     bool flat = true;
     for (float x : v) {

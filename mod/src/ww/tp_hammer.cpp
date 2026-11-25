@@ -203,7 +203,7 @@ void hammer_frame(daAlink_c* link) {
       const cXyz* c;
       fopAc_ac_c* best;
       f32 d;
-    } nr{c, nullptr, 1e9f};
+    } nr{c, nullptr, 1.0e9f};
     fopAcM_Search(
         [](void* p, void* data) -> void* {
           fopAc_ac_c* a = static_cast<fopAc_ac_c*>(p);

@@ -111,7 +111,7 @@ fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link) {
     const fopAc_ac_c* link;
     fopAc_ac_c* a;
     f32 d;
-  } best{link, nullptr, 1e9f};
+  } best{link, nullptr, 1.0e9f};
   fpcM_Search(
       [](void* p, void* data) -> void* {
         Best* b = static_cast<Best*>(data);

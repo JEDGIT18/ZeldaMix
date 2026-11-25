@@ -101,7 +101,7 @@ struct Cmd {
     char name[16] = {};
   } aims[4];
   int nAims = 0, aimStep = 20;
-  f32 aimLead = 0.0f, hookFire = 0.0f, hookMinY = -1e9f;
+  f32 aimLead = 0.0f, hookFire = 0.0f, hookMinY = -1.0e9f;
   bool aimOn = false;
   bool hookStat = false, hookLock = false, drBack = false;
   char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
@@ -172,7 +172,7 @@ struct Find {
 };
 ::fopAc_ac_c* find_actor(int prof, int n, const cXyz& from,
                          const char* name = nullptr) {
-  Find f{prof, n, 0, name, &from, 1e30f, nullptr};
+  Find f{prof, n, 0, name, &from, 1.0e30f, nullptr};
   ::fopAcIt_Judge(
       [](void* ac, void* d) -> void* {
         Find* f = (Find*)d;
@@ -561,7 +561,7 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
   ::fopAc_ac_c* cur =
       hang ? find_actor(::fpcNm_E_PH_e, -1, b->current.pos) : nullptr;
   ::fopAc_ac_c* best = nullptr;
-  f32 bestV = hang ? f32(std::abs(mine)) + 0x300 : 1e9f;
+  f32 bestV = hang ? f32(std::abs(mine)) + 0x300 : 1.0e9f;
   for (int i = 0; i < 24; i++) {
     ::fopAc_ac_c* a = find_actor(::fpcNm_E_PH_e, i, b->current.pos);
     if (a == nullptr) {

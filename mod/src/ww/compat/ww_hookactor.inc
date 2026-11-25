@@ -498,7 +498,7 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
       waist.z);
   gc.SetPos(&probe);
   const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
-  if (groundY > -1e9f && groundY > b->current.pos.y + footY) {
+  if (groundY > -1.0e9f && groundY > b->current.pos.y + footY) {
     ::zm::dev(
         "hook hang: ground {:.0f} over his feet {:.0f} (waist {:.0f}) - TP lets go (checkLandHookshotHang)",
         groundY, b->current.pos.y + footY, waist.y);

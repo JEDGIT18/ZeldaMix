@@ -20,10 +20,10 @@ void leaf_lab(::daAlink_c* alink) {
         "glide: equip {:#x} model {} joints {} base ({:.0f}, {:.0f}, {:.0f}) j0 ({:.0f}, {:.0f}, {:.0f}) scale {:.2f}",
         int(g_body->mEquipItem), (void*)m,
         m ? int(m->getModelData()->getJointNum()) : -1,
-        m ? m->getBaseTRMtx()[0][3] : 0.f, m ? m->getBaseTRMtx()[1][3] : 0.f,
-        m ? m->getBaseTRMtx()[2][3] : 0.f, m ? m->getAnmMtx(0)[0][3] : 0.f,
-        m ? m->getAnmMtx(0)[1][3] : 0.f, m ? m->getAnmMtx(0)[2][3] : 0.f,
-        m ? m->getAnmMtx(0)[0][0] : 0.f);
+        m ? m->getBaseTRMtx()[0][3] : 0.0f, m ? m->getBaseTRMtx()[1][3] : 0.0f,
+        m ? m->getBaseTRMtx()[2][3] : 0.0f, m ? m->getAnmMtx(0)[0][3] : 0.0f,
+        m ? m->getAnmMtx(0)[1][3] : 0.0f, m ? m->getAnmMtx(0)[2][3] : 0.0f,
+        m ? m->getAnmMtx(0)[0][0] : 0.0f);
   }
   std::FILE* f = std::fopen(s_file, "r");
   if (!f) {

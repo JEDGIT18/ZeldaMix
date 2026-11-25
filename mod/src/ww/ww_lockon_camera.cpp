@@ -59,11 +59,11 @@ f32 rationalBezierRatio(f32 x, f32 y) {
   const f64 disc = a * a - 4.0 * b * x;
   const f64 n = -a - (disc > 0.0 ? std::sqrt(disc) : 0.0);
   const f64 d = b * 2.0;
-  if (d > 1e-07 || d < -1e-07) {
+  if (d > 1.0e-07 || d < -1.0e-07) {
     const f64 t = n / d;
     const f64 t2 = t * t, u = 1.0 - t;
     const f64 den = t2 + (u * u + y * (2.0 * u * t));
-    if (den > 1e-07f) {
+    if (den > 1.0e-07f) {
       return f32(sign * (t2 / den));
     }
   }

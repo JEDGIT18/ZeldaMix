@@ -88,7 +88,7 @@ std::vector<Mtx34> bone_world_matrices(const bfres::Skeleton& s) {
 
 static std::array<float, 3> normalize(std::array<float, 3> v) {
   const float l = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-  if (l > 1e-8f) {
+  if (l > 1.0e-8f) {
     for (float& x : v) {
       x /= l;
     }
