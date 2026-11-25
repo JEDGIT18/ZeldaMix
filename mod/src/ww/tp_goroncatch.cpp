@@ -46,7 +46,7 @@ namespace zm {
 namespace {
 
 void shift_model(J3DModel* m, const cXyz& d) {
-  for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
+  for (u16 i = 0; i < m->getModelData()->getJointNum(); ++i) {
     MtxP j = m->getAnmMtx(i);
     j[0][3] += d.x;
     j[1][3] += d.y;
@@ -145,10 +145,10 @@ struct CowDraw {
 CowDraw s_cow;
 
 void rot_only(CMtxP m, Mtx out) {  // (its rotation, columns unit length)
-  for (int c = 0; c < 3; c++) {
+  for (int c = 0; c < 3; ++c) {
     const f32 l =
         std::sqrt(m[0][c] * m[0][c] + m[1][c] * m[1][c] + m[2][c] * m[2][c]);
-    for (int r = 0; r < 3; r++) {
+    for (int r = 0; r < 3; ++r) {
       out[r][c] = l > 0.0001f ? m[r][c] / l : m[r][c];
     }
   }
@@ -166,7 +166,7 @@ void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {
   C_QUATMtx(&qb, rb);
   C_QUATSlerp(&qa, &qb, &q, k);
   C_MTXQuat(out, &q);
-  for (int r = 0; r < 3; r++) {
+  for (int r = 0; r < 3; ++r) {
     out[r][3] = a[r][3] + (b[r][3] - a[r][3]) * k;
   }
 }
@@ -207,22 +207,24 @@ int on_cow_execute_impl(daCow_c* c) {
       const cXyz jp(j[0][3], j[1][3], j[2][3]);
       ::zm::dev(
           "catch trace: thrown goat exec {} frame {:.0f} pos rel yaw {:#x} dist {:.0f} root rel yaw {:#x} dist {:.0f} (Link shape {:#x})",
-          int(c->mExecute), c->mpMorf->getFrame(),
-          u16(s16(cLib_targetAngleY(&pl->current.pos, &c->current.pos) -
-                  pl->shape_angle.y)),
+          static_cast<int>(c->mExecute), c->mpMorf->getFrame(),
+          static_cast<u16>(static_cast<s16>(
+              cLib_targetAngleY(&pl->current.pos, &c->current.pos) -
+              pl->shape_angle.y)),
           c->current.pos.absXZ(pl->current.pos),
-          u16(s16(cLib_targetAngleY(&pl->current.pos, &jp) -
-                  pl->shape_angle.y)),
-          jp.absXZ(pl->current.pos), u16(pl->shape_angle.y));
+          static_cast<u16>(static_cast<s16>(
+              cLib_targetAngleY(&pl->current.pos, &jp) - pl->shape_angle.y)),
+          jp.absXZ(pl->current.pos), static_cast<u16>(pl->shape_angle.y));
     }
     // TP's release: its move from where it was caught, in its own frame
     if (c->mExecute == 1 && s_lastExec == 0) {
       cXyz d = c->current.pos - c->mTarget;
-      mDoMtx_stack_c::YrotS(s16(-c->shape_angle.y));
+      mDoMtx_stack_c::YrotS(static_cast<s16>(-c->shape_angle.y));
       mDoMtx_stack_c::multVecSR(&d, &d);
       ::zm::dev(
           "catch trace: thrown goat released, moved ({:.0f}, {:.0f}, {:.0f}) in its frame, action {} (shape {:#x})",
-          d.x, d.y, d.z, int(c->mAction), u16(c->shape_angle.y));
+          d.x, d.y, d.z, static_cast<int>(c->mAction),
+          static_cast<u16>(c->shape_angle.y));
     }
     s_lastExec = c->mExecute;
   }
@@ -230,7 +232,7 @@ int on_cow_execute_impl(daCow_c* c) {
     return r;
   }
   J3DModel* m = c->mpMorf->getModel();
-  const unsigned id = unsigned(fopAcM_GetID(c));
+  const unsigned id = static_cast<unsigned>(fopAcM_GetID(c));
   cXyz held;
   const bool holding = ww::zm_gc_hold(c, c->current.pos, &held);
   // dev: the old way (its base over his hands, eased back to TP's before the
@@ -239,8 +241,10 @@ int on_cow_execute_impl(daCow_c* c) {
     if (holding) {
       const f32 w = ww::zm_gc_hold_w(c);
       csXyz ang = c->mSavedAngle;
-      ang.x = s16(f32(ang.x) * (1.0f - w));
-      ang.y = s16(ang.y + int(f32(ww::zm_gc_hold_turn(c)) * w));
+      ang.x = static_cast<s16>(static_cast<f32>(ang.x) * (1.0f - w));
+      ang.y = static_cast<s16>(
+          ang.y +
+          static_cast<int>(static_cast<f32>(ww::zm_gc_hold_turn(c)) * w));
       const cXyz jointPos = c->mJointPos;
       const cXyz pos = c->current.pos;
       mDoMtx_stack_c::transS(held);
@@ -275,7 +279,7 @@ int on_cow_execute_impl(daCow_c* c) {
     ww::zm_gc_hold_spot(c, &held);
     csXyz ang = c->mSavedAngle;  // (level, turning with him)
     ang.x = 0;
-    ang.y = s16(ang.y + ww::zm_gc_hold_turn(c));
+    ang.y = static_cast<s16>(ang.y + ww::zm_gc_hold_turn(c));
     mDoMtx_stack_c::transS(held);
     mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
     mDoMtx_stack_c::ZXYrotM(ang);
@@ -291,8 +295,9 @@ int on_cow_execute_impl(daCow_c* c) {
              c->mExecute != daCow_c::Execute_0 &&
              s_cow.post + 1 < ww::zm_gc_goat_fly_in()) {
     // (TP flies it: from where he held it onto TP's flight, smoothly)
-    s_cow.post++;
-    f32 t = f32(s_cow.post + 1) / f32(ww::zm_gc_goat_fly_in());
+    ++s_cow.post;
+    f32 t = static_cast<f32>(s_cow.post + 1) /
+            static_cast<f32>(ww::zm_gc_goat_fly_in());
     t = t * t * (3.0f - 2.0f * t);
     k = 1.0f - t;
     mtx_blend(m->getAnmMtx(1), s_cow.lastHeld, k, D);

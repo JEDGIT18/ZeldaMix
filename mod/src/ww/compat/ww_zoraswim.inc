@@ -175,7 +175,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
   }
   const bool zoraSwim = held || s_zsTimer > 0;
   if (!held && s_zsTimer > 0) {
-    s_zsTimer--;
+    --s_zsTimer;
   }
   const bool stickOn = b->mStickDistance > 0.05f;
   if (zoraSwim) {
@@ -188,7 +188,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
     b->shape_angle.y = s_zsYaw;
     // pitch: the stick's up / down (TP setSwimMoveAnime)
     if (s_zsDiveLock > 0) {
-      s_zsDiveLock--;
+      --s_zsDiveLock;
       cLib_addCalcAngleS(&s_zsPitch, 0x2800, 5, 0x1000, 0x100);
     } else {
       const s16 target = stickOn ? s16(13653.0f * cM_scos(b->m34DC)) : 0;

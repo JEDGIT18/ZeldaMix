@@ -63,7 +63,7 @@ u32 s_prevHold = 0;
 bool s_prevL = false, s_prevR = false;
 long long s_mtime = -1;
 
-int to_tick(float sec) { return int(std::lround(sec * 30.0f)); }
+int to_tick(float sec) { return static_cast<int>(std::lround(sec * 30.0f)); }
 
 u32 button_mask(const char* k) {
   struct {
@@ -186,20 +186,20 @@ u32 g_labPress = 0;
 u32 g_labHold = 0;
 namespace {
 void dev_pad_script_run();
-}
+}  // namespace
 
 // on_pad_read (hooks.cpp), after TP's pad read
 void dev_pad_script() {
   dev_pad_script_run();
   if (g_labStickFrames > 0) {
-    g_labStickFrames--;
+    --g_labStickFrames;
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
     p.mMainStickPosX = g_labStickX;
     p.mMainStickPosY = g_labStickY;
     p.mMainStickValue = std::min(
         1.0f, std::sqrt(g_labStickX * g_labStickX + g_labStickY * g_labStickY));
-    p.mMainStickAngle =
-        s16((0x8000 / 3.1415926f) * std::atan2(g_labStickX, -g_labStickY));
+    p.mMainStickAngle = static_cast<s16>((0x8000 / 3.1415926f) *
+                                         std::atan2(g_labStickX, -g_labStickY));
   }
   if (g_labPress != 0) {
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
@@ -232,10 +232,10 @@ void dev_pad_script_run() {
   }
   if ((s_poll++ % 10) == 0) {
     struct _stat64 st;
-    const long long m =
-        _stat64(s_path, &st) == 0
-            ? (long long)st.st_mtime * 1000 + (long long)st.st_size
-            : -2;
+    const long long m = _stat64(s_path, &st) == 0
+                            ? static_cast<long long>(st.st_mtime) * 1000 +
+                                  static_cast<long long>(st.st_size)
+                            : -2;
     if (m != s_mtime) {
       s_mtime = m;
       load(s_path);
@@ -292,10 +292,12 @@ void dev_pad_script_run() {
       }
       camera_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
       const s16 d = ref != nullptr && cam != nullptr
-                        ? s16(ref->shape_angle.y - dCam_getControledAngleY(cam))
+                        ? static_cast<s16>(ref->shape_angle.y -
+                                           dCam_getControledAngleY(cam))
                         : 0;
       const float m = std::sqrt(ex * ex + ey * ey);
-      const s16 a = s16(s16((0x8000 / 3.1415926f) * std::atan2(ex, -ey)) + d);
+      const s16 a = static_cast<s16>(
+          static_cast<s16>((0x8000 / 3.1415926f) * std::atan2(ex, -ey)) + d);
       const float ar = a * (3.1415926f / 0x8000);
       sx = m * std::sin(ar);
       sy = -m * std::cos(ar);
@@ -308,11 +310,13 @@ void dev_pad_script_run() {
   p.mMainStickPosX = sx;
   p.mMainStickPosY = sy;
   p.mMainStickValue = std::min(1.0f, std::sqrt(sx * sx + sy * sy));
-  p.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(sx, -sy));
+  p.mMainStickAngle =
+      static_cast<s16>((0x8000 / 3.1415926f) * std::atan2(sx, -sy));
   p.mCStickPosX = cx;
   p.mCStickPosY = cy;
   p.mCStickValue = std::min(1.0f, std::sqrt(cx * cx + cy * cy));
-  p.mCStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(cx, -cy));
+  p.mCStickAngle =
+      static_cast<s16>((0x8000 / 3.1415926f) * std::atan2(cx, -cy));
   p.mAnalogA = (hold & PAD_BUTTON_A) ? 1.0f : 0.0f;
   p.mAnalogB = (hold & PAD_BUTTON_B) ? 1.0f : 0.0f;
   // L / R as TP's LRlockCheck reads them (held all the way)
@@ -325,7 +329,7 @@ void dev_pad_script_run() {
   p.mTrigLockR = r && !s_prevR;
   s_prevL = l;
   s_prevR = r;
-  s_tick++;
+  ++s_tick;
 }
 
 }  // namespace

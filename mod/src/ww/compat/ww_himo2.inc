@@ -136,7 +136,7 @@ void zm_grapple_steal(fopAc_ac_c* e) {
     ::zm::dev("grapple hit: {:#x} (stolen out)", u32(fopAcM_GetName(e)));
     return;
   }
-  s->left--;
+  --s->left;
   const fpc_ProcID item = ::fopAcM_createItemFromEnemyID(
       enemyId, &e->current.pos, -1, fopAcM_GetRoomNo(e), nullptr, nullptr,
       nullptr, nullptr);
@@ -195,7 +195,7 @@ void zm_grapple_lab() {
     // dist 0: probe for walls instead (16 rays at chest height: distance, TP
     // att0)
     if (s_dist <= 0.0f) {
-      for (int i = 0; i < 16; i++) {
+      for (int i = 0; i < 16; ++i) {
         const s16 y = s16(i * 0x1000);
         cXyz a = b->current.pos + cXyz(0.0f, 80.0f, 0.0f);
         cXyz e = a + cXyz(3000.0f * cM_ssin(y), 0.0f, 3000.0f * cM_scos(y));

@@ -286,7 +286,7 @@ void link_switch_frame(daAlink_c* a) {
   link_preview_end();
   g_lsLink = fopAcM_GetID(a);
   static int s_frames = 0;
-  s_frames++;
+  ++s_frames;
   if (s_frames == 1) {
     if (const char* m = std::getenv("ZM_DEV_LINKMODE")) {
       if (std::strcmp(m, "tp") == 0) {
@@ -306,10 +306,10 @@ void link_switch_frame(daAlink_c* a) {
         while (*p) {
           v.push_back(int(std::atof(p) * 30.0f));
           while (*p && *p != ',') {
-            p++;
+            ++p;
           }
           while (*p == ',') {
-            p++;
+            ++p;
           }
         }
       }
@@ -353,7 +353,7 @@ void link_switch_after(daAlink_c* a, const char* why) {
         "preview: after the menu, frame {}: at ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} proc {}",
         4 - g_pvAfterTrace, g_body->current.pos.x, g_body->current.pos.y,
         g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
-    g_pvAfterTrace--;
+    --g_pvAfterTrace;
   }
   const char* whyNot = "";
   bool ok;
@@ -609,10 +609,10 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
   b->m_pbCalc[L::PART_UNDER_e]->setRatio(0, 1.0f);
   b->m_pbCalc[L::PART_UNDER_e]->setRatio(1, 0.0f);
   b->mAnmRatioUnder[L::UNDER_MOVE0_e].setAnmTransform(g_pv.under);
-  b->mAnmRatioUnder[L::UNDER_MOVE1_e].setAnmTransform(NULL);
+  b->mAnmRatioUnder[L::UNDER_MOVE1_e].setAnmTransform(nullptr);
   b->mAnmRatioUpper[L::UPPER_MOVE0_e].setAnmTransform(g_pv.upper);
-  b->mAnmRatioUpper[L::UPPER_MOVE1_e].setAnmTransform(NULL);
-  b->mAnmRatioUpper[L::UPPER_MOVE2_e].setAnmTransform(NULL);
+  b->mAnmRatioUpper[L::UPPER_MOVE1_e].setAnmTransform(nullptr);
+  b->mAnmRatioUpper[L::UPPER_MOVE2_e].setAnmTransform(nullptr);
   b->m_old_fdata->offOldFrameFlg();
   g_pv.frame += 1.0f;  // (WW's wait at rate 1, looping)
   if (g_pv.frame >= g_pv.under->getFrameMax()) {
@@ -680,7 +680,7 @@ bool link_preview_draw(daAlink_c* a) {
   ww_tpshield_draw_list(extra, update, effect, &n);
   g_hdLink.set_light_type(12);
   g_hdLink.draw_model(a, g_body->mpCLModel, false, true);
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < n; ++i) {
     g_hdLink.draw_model(a, extra[i], update[i], !effect[i]);
   }
   g_hdLink.set_light_type(10);

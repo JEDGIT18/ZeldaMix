@@ -23,7 +23,7 @@ DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**),
 
 namespace ww {
 void zm_roll_jump_request(f32 h, f32 v, s16 angle);  // ww_cannon.inc
-}
+}  // namespace ww
 
 namespace zm {
 bool ww_link_active();  // hooks.cpp
@@ -39,7 +39,7 @@ void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
     // TP clears its end-reset flags at the end of its execute, which doesn't
     // run for WW Link: a stale ERFLG0_UNK_100 would launch TP Link at the next
     // hand-over
-    self->mEndResetFlg0 &= ~u32(daPy_py_c::ERFLG0_UNK_100);
+    self->mEndResetFlg0 &= ~static_cast<u32>(daPy_py_c::ERFLG0_UNK_100);
     ww::zm_roll_jump_request(h, v, angle);
   }
   if (retval) {

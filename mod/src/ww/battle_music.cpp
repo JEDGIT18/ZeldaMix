@@ -79,7 +79,7 @@ void mboss_layers(bool start) {
   }
   const bool spin = g_spin > 0;
   if (g_spin > 0) {
-    g_spin--;
+    --g_spin;
   }
   if (start || nearby != s_near) {
     ww_music_layer(g_mbossMusic, kNearTrack, nearby ? 1.0f : 0.0f,
@@ -113,7 +113,7 @@ void tp_music_mute(JAISoundHandle* h, bool mute) {
 }
 int tp_track_notes(JASTrack* t, int depth = 0) {
   int n = 0;
-  for (u32 i = 0; i < t->mChannelMgrCount && i < 4; i++) {
+  for (u32 i = 0; i < t->mChannelMgrCount && i < 4; ++i) {
     if (!t->mChannelMgrs[i]) {
       continue;
     }
@@ -121,7 +121,7 @@ int tp_track_notes(JASTrack* t, int depth = 0) {
       n += c != nullptr;
     }
   }
-  for (u32 i = 0; depth < 3 && i < 16; i++) {
+  for (u32 i = 0; depth < 3 && i < 16; ++i) {
     if (JASTrack* c = t->mChildren[i]) {
       n += tp_track_notes(c, depth + 1);
     }
@@ -146,7 +146,7 @@ void music_mix_trace(Z2SeqMgr* seq) {
       "music mix: ww battle {} mboss {} | TP sub {:#x} vol {:.2f} mute {} notes {} | TP main {:#x} vol {:.2f} notes {} | TP stream {:#x}",
       g_battleMusic, g_mbossMusic, seq->getSubBgmID(),
       *sh ? (*sh)->getAuxiliary().params_.mVolume : -1.0f,
-      *sh ? int((*sh)->status_.isMute()) : -1, tp_music_notes(sh),
+      *sh ? static_cast<int>((*sh)->status_.isMute()) : -1, tp_music_notes(sh),
       seq->getMainBgmID(), *mh ? (*mh)->getAuxiliary().params_.mVolume : -1.0f,
       tp_music_notes(mh), seq->getStreamBgmID());
 }
@@ -180,11 +180,11 @@ void ww_battle_music_hit(int hitId) {
   };
   u16 slot;
   switch (hitId) {
-    case 1: slot = u16(5 + rnd(2)); break;
+    case 1: slot = static_cast<u16>(5 + rnd(2)); break;
     case 2: slot = 9; break;
-    case 3: slot = u16(10 + rnd(2)); break;
-    case 4: slot = u16(7 + rnd(2)); break;
-    default: slot = u16(1 + rnd(4)); break;
+    case 3: slot = static_cast<u16>(10 + rnd(2)); break;
+    case 4: slot = static_cast<u16>(7 + rnd(2)); break;
+    default: slot = static_cast<u16>(1 + rnd(4)); break;
   }
   const u16 section = ww_sound_read_child_port(music, 1, 10);
   // section first: the root reads port 9 to start
@@ -256,8 +256,9 @@ void ww_battle_music_frame(bool wwActive) {
       ww_music_level(g_battleMusic, g_battleLevel);
     }
   } else if (g_battleMusic) {
-    ww_music_stop(g_battleMusic,
-                  ending ? f32(seq->mBattleSeqCount) / 30.0f : 1.0f);
+    ww_music_stop(
+        g_battleMusic,
+        ending ? static_cast<f32>(seq->mBattleSeqCount) / 30.0f : 1.0f);
     g_battleMusic = 0;
     ::zm::dev("WW battle music: off ({})", ending     ? "battle over"
                                            : wwActive ? "TP battle music gone"

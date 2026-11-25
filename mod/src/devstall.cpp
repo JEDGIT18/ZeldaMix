@@ -48,11 +48,11 @@ void watch() {
     if (f == INVALID_HANDLE_VALUE) {
       continue;
     }
-    const BOOL ok =
-        MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), f,
-                          MINIDUMP_TYPE(MiniDumpWithThreadInfo |
-                                        MiniDumpWithIndirectlyReferencedMemory),
-                          nullptr, nullptr, nullptr);
+    const BOOL ok = MiniDumpWriteDump(
+        GetCurrentProcess(), GetCurrentProcessId(), f,
+        static_cast<MINIDUMP_TYPE>(MiniDumpWithThreadInfo |
+                                   MiniDumpWithIndirectlyReferencedMemory),
+        nullptr, nullptr, nullptr);
     CloseHandle(f);
     dev_write("SLOW: stall dump " + path + (ok ? " written" : " FAILED"));
   }

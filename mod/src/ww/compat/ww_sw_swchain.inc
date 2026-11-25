@@ -53,7 +53,7 @@ void zm_swchain_release(::daAlink_c* a) {
     return;
   }
   s_chHeld = false;
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   if (a->mUpperAnmHeap[2].getIdx() == ::dRes_ID_ALANM_BCK_CHAIN_e) {
@@ -71,7 +71,7 @@ void zm_swchain_release(::daAlink_c* a) {
 // 120 across, 100 up/down from his position), where he could take it (on the
 // ground, not Z-targeting): its no. + 1, else 0
 int zm_swchain_near(daPy_lk_c* b, ::daAlink_c* a) {
-  if (a == NULL || s_chHeld || b->mpAttnActorLockOn != NULL ||
+  if (a == nullptr || s_chHeld || b->mpAttnActorLockOn != nullptr ||
       !b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) ||
       !b->mAcch.ChkGroundHit() || b->mEquipItem == daPy_lk_c::daPyItem_BOKO_e) {
     return 0;
@@ -88,8 +88,8 @@ int zm_swchain_near(daPy_lk_c* b, ::daAlink_c* a) {
 // prompt only (user): R's, as TP; A, which takes it too (user), shows nothing
 // of its own here (TP: decideDoStatus leaves A blank by a chain end).
 void zm_swchain_prompt(::daAlink_c* a) {
-  const u8 flag =
-      a != NULL ? a->checkChainEmphasys() : u8(::BUTTON_STATUS_FLAG_EMPHASIS);
+  const u8 flag = a != nullptr ? a->checkChainEmphasys()
+                               : u8(::BUTTON_STATUS_FLAG_EMPHASIS);
   ::dComIfGp_setRStatus(::BUTTON_STATUS_GRAB, flag);
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_NONE, 0);
 }
@@ -144,7 +144,7 @@ void zm_swchain_frame(daPy_lk_c* b) {
 
 BOOL daPy_lk_c::procZmChain_init(int no, bool byA) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return FALSE;
   }
   commonProcInit(daPyProc_ZM_CHAIN_e);
@@ -183,8 +183,8 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool byA) {
 
 BOOL daPy_lk_c::procZmChain() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  fopAc_ac_c* chain = a != NULL ? a->field_0x2844.getActor() : NULL;
-  if (a == NULL || chain == NULL || a->field_0x2fa3 == 0 || !s_chHeld) {
+  fopAc_ac_c* chain = a != nullptr ? a->field_0x2844.getActor() : nullptr;
+  if (a == nullptr || chain == nullptr || a->field_0x2fa3 == 0 || !s_chHeld) {
     zm_swchain_release(a);
     return checkNextMode(0);
   }
@@ -221,7 +221,7 @@ BOOL daPy_lk_c::procZmChain() {
   cLib_addCalcAngleS(&shape_angle.y, face, 2, 0x2000, 0x800);
   m3598 = 0.0f;
   if (s_chYank > 0) {
-    s_chYank--;
+    --s_chYank;
     mNormalSpeed = 0.0f;
     current.angle.y = shape_angle.y;
     // TP's frame of the yank (the chain only checked < 20 to start it)

@@ -23,10 +23,10 @@ bool dev_key_stick(float* x, float* y) {
   // length times it)
   static const float mag = [] {
     const char* v = std::getenv("ZM_DEV_KEYSTICKMAG");
-    return v ? float(std::atof(v)) : 1.0f;
+    return v ? static_cast<float>(std::atof(v)) : 1.0f;
   }();
-  *x = float(down('D')) - float(down('A'));
-  *y = float(down('W')) - float(down('S'));
+  *x = static_cast<float>(down('D')) - static_cast<float>(down('A'));
+  *y = static_cast<float>(down('W')) - static_cast<float>(down('S'));
   if (*x == 0.0f && *y == 0.0f) {
     return false;
   }

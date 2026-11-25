@@ -8,8 +8,8 @@ Mtx34 mtx_identity() { return {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}; }
 
 Mtx34 mtx_mul(const Mtx34& a, const Mtx34& b) {
   Mtx34 r{};
-  for (int i = 0; i < 3; i++) {
-    for (int j = 0; j < 4; j++) {
+  for (int i = 0; i < 3; ++i) {
+    for (int j = 0; j < 4; ++j) {
       float v = a[i * 4 + 0] * b[0 * 4 + j] + a[i * 4 + 1] * b[1 * 4 + j] +
                 a[i * 4 + 2] * b[2 * 4 + j];
       if (j == 3) {
@@ -38,7 +38,7 @@ Mtx34 mtx_inverse(const Mtx34& m) {
   r[8] = C * inv;
   r[9] = -(a * h - b * g) * inv;
   r[10] = (a * e - b * d) * inv;
-  for (int row = 0; row < 3; row++) {
+  for (int row = 0; row < 3; ++row) {
     r[row * 4 + 3] = -(r[row * 4 + 0] * m[3] + r[row * 4 + 1] * m[7] +
                        r[row * 4 + 2] * m[11]);
   }
@@ -77,18 +77,19 @@ std::array<float, 3> mtx_apply_dir(const Mtx34& m,
 
 std::vector<Mtx34> bone_world_matrices(const bfres::Skeleton& s) {
   std::vector<Mtx34> w(s.bones.size(), mtx_identity());
-  for (size_t i = 0; i < s.bones.size(); i++) {
+  for (size_t i = 0; i < s.bones.size(); ++i) {
     const auto& b = s.bones[i];
     const Mtx34 local =
         mtx_srt_euler_xyz(b.scale, {b.rot[0], b.rot[1], b.rot[2]}, b.trans);
-    w[i] = b.parent >= 0 ? mtx_mul(w[size_t(b.parent)], local) : local;
+    w[i] = b.parent >= 0 ? mtx_mul(w[static_cast<size_t>(b.parent)], local)
+                         : local;
   }
   return w;
 }
 
 static std::array<float, 3> normalize(std::array<float, 3> v) {
   const float l = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-  if (l > 1e-8f) {
+  if (l > 1.0e-8f) {
     for (float& x : v) {
       x /= l;
     }
@@ -116,7 +117,7 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
     if (!p0) {
       throw FormatError("shape " + sh.name + " has no positions");
     }
-    for (uint32_t vi = 0; vi < vb.count; vi++) {
+    for (uint32_t vi = 0; vi < vb.count; ++vi) {
       float p[4] = {0, 0, 0, 1}, n[4] = {0, 1, 0, 0}, c[4] = {1, 1, 1, 1},
             u[4] = {0, 0, 0, 0};
       float idx[4] = {0, 0, 0, 0}, wt[4] = {1, 0, 0, 0};
@@ -142,23 +143,24 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
       std::array<float, 3> pos{p[0], p[1], p[2]}, nrm{n[0], n[1], n[2]};
       if (sh.skinCount == 0) {
         // Vertices are in the space of the shape's bone.
-        joints[0] = int(sh.bone);
+        joints[0] = static_cast<int>(sh.bone);
         weights[0] = 1;
         pos = mtx_apply(world.at(sh.bone), pos);
         nrm = normalize(mtx_apply_dir(world.at(sh.bone), nrm));
       } else if (sh.skinCount == 1) {
         // Rigid skinning: the index picks a matrix; vertices are in that bone's
         // space.
-        const int bone = m2b.at(size_t(idx[0]));
+        const int bone = m2b.at(static_cast<size_t>(idx[0]));
         joints[0] = bone;
         weights[0] = 1;
-        pos = mtx_apply(world.at(size_t(bone)), pos);
-        nrm = normalize(mtx_apply_dir(world.at(size_t(bone)), nrm));
+        pos = mtx_apply(world.at(static_cast<size_t>(bone)), pos);
+        nrm =
+            normalize(mtx_apply_dir(world.at(static_cast<size_t>(bone)), nrm));
       } else {
         // Smooth skinning: vertices are already in model space.
         float sum = 0;
-        for (uint32_t k = 0; k < sh.skinCount && k < 4; k++) {
-          joints[k] = m2b.at(size_t(idx[k]));
+        for (uint32_t k = 0; k < sh.skinCount && k < 4; ++k) {
+          joints[k] = m2b.at(static_cast<size_t>(idx[k]));
           weights[k] = wt[k];
           sum += wt[k];
         }
@@ -182,7 +184,7 @@ std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m) {
           s.triangles.push_back(i + mesh.firstVertex);
         }
       } else if (mesh.primitive == 6) {
-        for (size_t i = 2; i < mesh.indices.size(); i++) {
+        for (size_t i = 2; i < mesh.indices.size(); ++i) {
           uint32_t a = mesh.indices[i - 2], b = mesh.indices[i - 1],
                    c = mesh.indices[i];
           if (a == b || b == c || a == c) {

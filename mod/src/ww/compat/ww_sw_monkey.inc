@@ -43,7 +43,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
       // him wherever he stands (TP's sc_move grab, minus the bottom monkey's
       // reach animation) - tests the hang without the jump
       static const bool s_auto = std::getenv("ZM_DEV_MONKEYCHAIN")[0] == '2';
-      static f32 s_lastD = 1e9f;
+      static f32 s_lastD = 1.0e9f;
       static bool s_caught = false;  // (once: then he jumps off and stays off)
       if (s_auto && !s_caught && c != nullptr && c->mDemoMode == 0 &&
           c->field_0x57a[2] == 0 && c->field_0x584 > 500.0f) {
@@ -56,7 +56,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
           obj_sc_s& m = c->field_0x5a8[7];
           m.mpModelMorf->setAnm(
               (J3DAnmTransform*)::dComIfG_getObjectRes("Npc_ksw", 13), 0, 2.0f,
-              1.0f, 0.0f, -1.0f, NULL);
+              1.0f, 0.0f, -1.0f, nullptr);
           m.field_0x3c = 13;
           c->field_0x580 = -0x1E9B;
           c->field_0x588 = 1400.0f;
@@ -91,7 +91,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
     sw->actor.eyePos = sw->actor.home.pos;
     sw->field_0x576 = 2;
     sw->field_0x57a[1] = 120;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; ++i) {
       sw->field_0x5a8[i].field_0x0 = 10;
       sw->field_0x5a8[i].field_0x28.x = -0x8000;
     }
@@ -214,7 +214,7 @@ bool zm_monkey_grip(cXyz* out) {
   if (!s_found) {
     s_found = true;
     int n = 0;
-    for (u16 j = 0; j < data->getJointNum(); j++) {
+    for (u16 j = 0; j < data->getJointNum(); ++j) {
       const char* nm = data->getJointName()->getName(j);
       if (nm != nullptr && n < 2) {
         std::string l(nm);

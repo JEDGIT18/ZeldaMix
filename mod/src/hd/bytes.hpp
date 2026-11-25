@@ -17,13 +17,15 @@ struct FormatError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-inline uint16_t be16(const uint8_t* p) { return uint16_t(p[0] << 8 | p[1]); }
-inline uint32_t be32(const uint8_t* p) {
-  return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 |
-         p[3];
+inline uint16_t be16(const uint8_t* p) {
+  return static_cast<uint16_t>(p[0] << 8 | p[1]);
 }
-inline int32_t bes32(const uint8_t* p) { return int32_t(be32(p)); }
-inline int16_t bes16(const uint8_t* p) { return int16_t(be16(p)); }
+inline uint32_t be32(const uint8_t* p) {
+  return static_cast<uint32_t>(p[0]) << 24 | static_cast<uint32_t>(p[1]) << 16 |
+         static_cast<uint32_t>(p[2]) << 8 | p[3];
+}
+inline int32_t bes32(const uint8_t* p) { return static_cast<int32_t>(be32(p)); }
+inline int16_t bes16(const uint8_t* p) { return static_cast<int16_t>(be16(p)); }
 inline float bef32(const uint8_t* p) {
   uint32_t u = be32(p);
   float f;
@@ -59,12 +61,12 @@ class View {
   // FRES-style self-relative offset stored at `off`; returns 0 for null.
   size_t rel(size_t off) const {
     int32_t v = s32(off);
-    return v == 0 ? 0 : size_t(int64_t(off) + v);
+    return v == 0 ? 0 : static_cast<size_t>(static_cast<int64_t>(off) + v);
   }
   std::string cstr(size_t off) const {
     std::string s;
     while (off < m_size && m_data[off] != 0) {
-      s.push_back(char(m_data[off++]));
+      s.push_back(static_cast<char>(m_data[off++]));
     }
     return s;
   }
@@ -89,16 +91,16 @@ class Writer {
   size_t pos() const { return buf.size(); }
   void u8(uint8_t v) { buf.push_back(v); }
   void u16(uint16_t v) {
-    buf.push_back(uint8_t(v >> 8));
-    buf.push_back(uint8_t(v));
+    buf.push_back(static_cast<uint8_t>(v >> 8));
+    buf.push_back(static_cast<uint8_t>(v));
   }
-  void s16(int16_t v) { u16(uint16_t(v)); }
+  void s16(int16_t v) { u16(static_cast<uint16_t>(v)); }
   void u32(uint32_t v) {
     for (int s = 24; s >= 0; s -= 8) {
-      buf.push_back(uint8_t(v >> s));
+      buf.push_back(static_cast<uint8_t>(v >> s));
     }
   }
-  void s32(int32_t v) { u32(uint32_t(v)); }
+  void s32(int32_t v) { u32(static_cast<uint32_t>(v)); }
   void f32(float f) {
     uint32_t u;
     std::memcpy(&u, &f, 4);
@@ -120,16 +122,16 @@ class Writer {
     static const char pad[] = "This is padding data to align";
     size_t i = 0;
     while (buf.size() % a) {
-      buf.push_back(uint8_t(pad[i++ % (sizeof(pad) - 1)]));
+      buf.push_back(static_cast<uint8_t>(pad[i++ % (sizeof(pad) - 1)]));
     }
   }
   void put16(size_t at, uint16_t v) {
-    buf[at] = uint8_t(v >> 8);
-    buf[at + 1] = uint8_t(v);
+    buf[at] = static_cast<uint8_t>(v >> 8);
+    buf[at + 1] = static_cast<uint8_t>(v);
   }
   void put32(size_t at, uint32_t v) {
-    for (int i = 0; i < 4; i++) {
-      buf[at + i] = uint8_t(v >> (24 - 8 * i));
+    for (int i = 0; i < 4; ++i) {
+      buf[at + i] = static_cast<uint8_t>(v >> (24 - 8 * i));
     }
   }
 };

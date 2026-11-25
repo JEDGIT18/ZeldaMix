@@ -203,7 +203,7 @@ void zm_hstory_upper_frac(daPy_lk_c* b, int bck, f32 frac, int from, int to,
 // (HORSEGETITEM's up), else up
 f32 zm_hstory_itemget_up(f32 up) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != NULL && a->checkHorseRide() && g_zmHsGetItem[1] > -1.0e8f
+  return a != nullptr && a->checkHorseRide() && g_zmHsGetItem[1] > -1.0e8f
              ? g_zmHsGetItem[1]
              : up;
 }
@@ -281,7 +281,7 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
     // critic r1. Eased out / in, never a step)
     ::daHorse_c* hz = ::dComIfGp_getHorseActor();
     const bool bucking =
-        hz != NULL && hz->speedF > 0.0f && a->mProcVar2.field_0x300c == 0;
+        hz != nullptr && hz->speedF > 0.0f && a->mProcVar2.field_0x300c == 0;
     const f32 side = !bucking ? 0.0f : hz->checkRodeoLeft() ? -0.5f : 0.5f;
     cLib_addCalc2(&s_hsRodeoSide, side, 0.25f, 0.05f);
     roll = std::clamp(s_hsRodeoSide + f32(a->mProcVar5.field_0x3012) / 10000.0f,
@@ -298,7 +298,7 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tpProc) {
     ::zm::dev(
         "horse rodeo{}: TP balance {} side {} f {:.1f} -> roll {:.1f} arm {:.1f} w {:.2f}",
         boar ? " (boar)" : "", int(a->mProcVar5.field_0x3012),
-        ::dComIfGp_getHorseActor() != NULL &&
+        ::dComIfGp_getHorseActor() != nullptr &&
                 ::dComIfGp_getHorseActor()->checkRodeoLeft()
             ? "left"
             : "right",
@@ -356,7 +356,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
   if (a->checkHorseSwordUpAnime()) {
     const int* m = ::daAlink_c::checkCowGame() ? g_zmHsWhoop : g_zmHsRaise;
     if (!s_on) {
-      s_hsStoryKey++;
+      ++s_hsStoryKey;
       ::zm::dev("horse: TP DASHHBSUP ({}) -> WW upper {:#x}",
                 ::daAlink_c::checkCowGame() ? "Whoop" : "sword up", m[0]);
     }
@@ -376,7 +376,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
   static bool s_key = false;
   if (tpProc == ::daAlink_c::PROC_HORSE_GET_KEY) {
     if (!s_key) {
-      s_keyN++;
+      ++s_keyN;
       ::zm::dev("horse: TP key catch -> WW upper {:#x} frames {}..{}",
                 g_zmHsKey[0], g_zmHsKey[1], g_zmHsKey[2]);
     }
@@ -450,11 +450,11 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
                         dRes_ID_ALANM_BCK_DAMHDS_e};
     int i = 0;
     while (i < 5 && kTp[i] != tpAnm) {
-      i++;
+      ++i;
     }
     if (i < 5) {
       if (s_damProc != tpProc) {
-        s_damKey++;
+        ++s_damKey;
         ::zm::dev("horse: TP small hit on her (upper {:#x}) -> WW upper {:#x}",
                   tpAnm, g_zmHsDam[i]);
       }
@@ -479,7 +479,7 @@ f32 zm_tp_void_drop() {
     return 3000.0f;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a != NULL && a->checkBoarSingleBattle()) {
+  if (a != nullptr && a->checkBoarSingleBattle()) {
     return 1000.0f;
   }
   return 2000.0f;
@@ -494,7 +494,7 @@ f32 zm_tp_void_drop() {
 extern cXyz g_zmPuppetLook;  // (ww_puppet.inc)
 extern bool g_zmPuppetLookOn;
 namespace {
-fopAc_ac_c* s_hsGanon = NULL;
+fopAc_ac_c* s_hsGanon = nullptr;
 int zm_hstory_find_ganon(void* p, void*) {
   fopAc_ac_c* ac = (fopAc_ac_c*)p;
   if (fopAcM_GetName(ac) != ::fpcNm_B_GND_e) {
@@ -506,15 +506,15 @@ int zm_hstory_find_ganon(void* p, void*) {
 bool s_hsLooking = false;
 }  // namespace
 void zm_hstory_look(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
-  fopAc_ac_c* t = NULL;
+  fopAc_ac_c* t = nullptr;
   if (tpProc == ::daAlink_c::PROC_HORSE_LOOK_DOWN) {
-    s_hsGanon = NULL;
-    ::fopAcIt_Executor((fopAcIt_ExecutorFunc)zm_hstory_find_ganon, NULL);
+    s_hsGanon = nullptr;
+    ::fopAcIt_Executor((fopAcIt_ExecutorFunc)zm_hstory_find_ganon, nullptr);
     t = s_hsGanon;
-  } else if (a->mTargetedActor != NULL) {
+  } else if (a->mTargetedActor != nullptr) {
     t = a->mTargetedActor;
   }
-  if (t != NULL) {
+  if (t != nullptr) {
     g_zmPuppetLook = t->eyePos;
     if (tpProc == ::daAlink_c::PROC_HORSE_LOOK_DOWN) {
       // (main, after D2: TP Link looks down and forward with his face in
@@ -563,14 +563,14 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
   if (jump) {
     s_hsJumpAfter = 24;
   } else if (s_hsJumpAfter > 0) {
-    s_hsJumpAfter--;
+    --s_hsJumpAfter;
   }
   // (TP Link leans from the take-off through the whole flight to the landing:
   // on for all of PROC_HORSE_JUMP, eased out during PROC_HORSE_LAND - critic
   // r1)
   ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
   const int tj = g_zmHsJnt[0];
-  const bool mare = h != NULL && fopAcM_GetName(h) == ::fpcNm_HORSE_e;
+  const bool mare = h != nullptr && fopAcM_GetName(h) == ::fpcNm_HORSE_e;
   // her saddle's pitch (+: nose down, as zm_horse_tilt tips him) over her
   // plain-riding mean
   const f32 pitch = mare ? zm_horse_tilt(a).x * (360.0f / 65536.0f) : 0.0f;
@@ -596,7 +596,7 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
   } else {
     cLib_addCalc2(&s_hsLandUpNow, 0.0f, 0.5f, 6.0f);
   }
-  if (!mare || a->mpLinkModel == NULL || tj < 0) {
+  if (!mare || a->mpLinkModel == nullptr || tj < 0) {
     return;
   }
   // (dev: his lean and TP Link's hips over her saddle through the jump)
@@ -644,7 +644,7 @@ bool zm_hstory_seat_proc(int p) {
 // the boar's saddle is a raised shell TP Link sits down in, legs hanging
 // outside it
 cXyz zm_hstory_boar_seat(::daAlink_c* a) {
-  if (a == NULL || !a->checkBoarRide()) {
+  if (a == nullptr || !a->checkBoarRide()) {
     return cXyz::Zero;
   }
   if (a->mProcID == ::daAlink_c::PROC_HORSE_GETOFF) {
@@ -699,7 +699,7 @@ f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY) {
     return hipY;
   }
   ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
-  if (h == NULL || fopAcM_GetName(h) != ::fpcNm_HORSE_e) {
+  if (h == nullptr || fopAcM_GetName(h) != ::fpcNm_HORSE_e) {
     return hipY;
   }
   return h->getSaddleMtx()[1][3] + s_hsSeatDy;
@@ -718,7 +718,7 @@ void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime,
                              int kind);
 bool zm_hstory_leave_large(daPy_lk_c* b) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tp == NULL || tp->mProcID != ::daAlink_c::PROC_LARGE_DAMAGE ||
+  if (tp == nullptr || tp->mProcID != ::daAlink_c::PROC_LARGE_DAMAGE ||
       b->mAcch.ChkGroundHit()) {
     return false;
   }
@@ -822,7 +822,7 @@ void zm_hstory_arm_remove(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>,
                                             zm_hstory_arm_cb<1>};
   const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
     if (j->getCallBack() == kCb[i]) {
       j->setCallBack(s_hsKeyCbPrev[i]);
@@ -833,7 +833,7 @@ void zm_hstory_arm_install(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>,
                                             zm_hstory_arm_cb<1>};
   const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
     if (j->getCallBack() != kCb[i]) {
       s_hsKeyCbPrev[i] = j->getCallBack();

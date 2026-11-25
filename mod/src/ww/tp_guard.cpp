@@ -25,7 +25,7 @@ bool ww_link_active();  // hooks.cpp
 namespace {
 void on_check_player_guard(ModContext*, void* args, void* retval, void*) {
   const daAlink_c* self = mods::arg<const daAlink_c*>(args, 0);
-  const BOOL r = ww_link_active() ? BOOL(ww::zm_tp_player_guard())
+  const BOOL r = ww_link_active() ? static_cast<BOOL>(ww::zm_tp_player_guard())
                                   : AlinkCheckPlayerGuard::g_orig(self);
   if (retval) {
     *static_cast<BOOL*>(retval) = r;
@@ -35,7 +35,7 @@ void on_check_player_guard(ModContext*, void* args, void* retval, void*) {
 // (the empty bottle's swing, WW Link's: Puppet Zelda's ball goes back from it)
 void on_check_bottle_swing(ModContext*, void* args, void* retval, void*) {
   const daAlink_c* self = mods::arg<const daAlink_c*>(args, 0);
-  const BOOL r = ww_link_active() ? BOOL(ww::zm_tp_bottle_swing())
+  const BOOL r = ww_link_active() ? static_cast<BOOL>(ww::zm_tp_bottle_swing())
                                   : AlinkCheckEmptyBottleSwing::g_orig(self);
   if (retval) {
     *static_cast<BOOL*>(retval) = r;

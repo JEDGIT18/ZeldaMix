@@ -49,7 +49,8 @@ bool tp_grab_shared(fopAc_ac_c* actor) {
   return actor != nullptr && fopAcM_GetName(actor) != fpcNm_E_MM_MT_e;
 }
 int tp_held_type(fopAc_ac_c* actor) {
-  return tp_carry_object(actor) ? ((daObjCarry_c*)actor)->getType() : -1;
+  return tp_carry_object(actor) ? (static_cast<daObjCarry_c*>(actor))->getType()
+                                : -1;
 }
 
 // dev: ZM_DEV_SOLS=1 in the Palace of Twilight main hall (D_MN08 room 0): both
@@ -61,9 +62,10 @@ int tp_held_type(fopAc_ac_c* actor) {
 int dev_sol_door_ok(void* a, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(a);
   if (fopAcM_GetName(ac) == fpcNm_Obj_Carry_e &&
-      ((daObjCarry_c*)ac)->prm_chk_type_lightball()) {
+      (static_cast<daObjCarry_c*>(ac))->prm_chk_type_lightball()) {
     fopAcM_OnStatus(ac, fopAcStts_UNK_0x2000000_e);
-    ::zm::dev("lab: Sol {} may go through doors", int(fopAcM_GetID(ac)));
+    ::zm::dev("lab: Sol {} may go through doors",
+              static_cast<int>(fopAcM_GetID(ac)));
   }
   return 0;
 }
@@ -86,14 +88,14 @@ void dev_spawn_sols(daAlink_c* alink) {
   // =4: Sol A where TP gives it (a Phantom Zant arena, D_MN08B room 51), no
   // progress bits
   if (s_on == 4) {
-    csXyz ang(0, 0, s16(daObjCarry_c::TYPE_BALL_S << 1));
+    csXyz ang(0, 0, static_cast<s16>(daObjCarry_c::TYPE_BALL_S << 1));
     cXyz pos = alink->current.pos;  // (in front of him: A lifts it)
     pos.x += 70.0f * cM_ssin(alink->shape_angle.y);
     pos.z += 70.0f * cM_scos(alink->shape_angle.y);
     const fpc_ProcID id =
         fopAcM_create(fpcNm_Obj_Carry_e, 0x00003FFF, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev("lab: Sol type 8 spawned (proc id {})", int(id));
+    ::zm::dev("lab: Sol type 8 spawned (proc id {})", static_cast<int>(id));
     return;
   }
   dComIfGs_onEventBit(dSv_event_flag_c::F_0311);
@@ -102,13 +104,15 @@ void dev_spawn_sols(daAlink_c* alink) {
     dComIfGs_onEventBit(dSv_event_flag_c::F_0562);
   }
   for (int type = daObjCarry_c::TYPE_BALL_S;
-       type <= daObjCarry_c::TYPE_BALL_S_2; type++) {
-    csXyz ang(0, 0, s16(type << 1));  // daObjCarry_c type: home.angle.z >> 1
+       type <= daObjCarry_c::TYPE_BALL_S_2; ++type) {
+    // daObjCarry_c type: home.angle.z >> 1
+    csXyz ang(0, 0, static_cast<s16>(type << 1));
     cXyz pos = alink->current.pos;
     const fpc_ProcID id =
         fopAcM_create(fpcNm_Obj_Carry_e, 0x00003FFF, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev("lab: Sol type {} spawned (proc id {})", type, int(id));
+    ::zm::dev("lab: Sol type {} spawned (proc id {})", type,
+              static_cast<int>(id));
   }
 }
 
@@ -128,8 +132,9 @@ int dev_door_sw_one(void* a, void*) {
       fopAcM_onSwitch(ac, bit);
     }
   }
-  ::zm::dev("lab: door {} switches {:#x} {:#x} on", int(fopAcM_GetID(ac)),
-            door_param2_c::getSwbit(ac), door_param2_c::getSwbit2(ac));
+  ::zm::dev("lab: door {} switches {:#x} {:#x} on",
+            static_cast<int>(fopAcM_GetID(ac)), door_param2_c::getSwbit(ac),
+            door_param2_c::getSwbit2(ac));
   return 0;
 }
 
@@ -154,7 +159,7 @@ void dev_door_sw(daAlink_c* alink) {
   // 2's locked shutter to room 1 is 0x23)
   const char* p = std::strchr(std::getenv("ZM_DEV_DOORSW"), ',');
   while (p != nullptr) {
-    const int bit = int(std::strtol(p + 1, nullptr, 0));
+    const int bit = static_cast<int>(std::strtol(p + 1, nullptr, 0));
     dComIfGs_onSwitch(bit, dComIfGp_roomControl_getStayNo());
     ::zm::dev("lab: switch {:#x} on", bit);
     p = std::strchr(p + 1, ',');
@@ -178,11 +183,12 @@ void dev_spawn_tag(daAlink_c* alink) {
   }
   scale.y = scale.z = scale.x;
   csXyz ang(0, 0, 0);
-  const fpc_ProcID id = fopAcM_create(
-      s16(prof), prm, &pos, fopAcM_GetRoomNo(alink), &ang, &scale, -1);
+  const fpc_ProcID id =
+      fopAcM_create(static_cast<s16>(prof), prm, &pos, fopAcM_GetRoomNo(alink),
+                    &ang, &scale, -1);
   ::zm::dev(
       "lab: switch area {:#x} param {:#010x} at ({:.0f}, {:.0f}, {:.0f}) scale {:.1f} (proc id {})",
-      prof, prm, pos.x, pos.y, pos.z, scale.x, int(id));
+      prof, prm, pos.x, pos.y, pos.z, scale.x, static_cast<int>(id));
 }
 
 // dev: ZM_DEV_NOMIST=1 - no Palace of Twilight dark mist (d_a_kytag12: its
@@ -223,7 +229,7 @@ int dev_trace_one(void* a, void* out) {
   std::string& s = t.full;
   const s16 name = fopAcM_GetName(ac);
   if (name == fpcNm_Obj_Carry_e) {
-    daObjCarry_c* c = (daObjCarry_c*)ac;
+    daObjCarry_c* c = static_cast<daObjCarry_c*>(ac);
     const int type = c->getType();
     if (type != daObjCarry_c::TYPE_BALL_S &&
         type != daObjCarry_c::TYPE_BALL_S_2 &&
@@ -231,10 +237,10 @@ int dev_trace_one(void* a, void* out) {
       return 0;
     }
     s += fmt::format(" ball{}#{} ({:.0f},{:.0f},{:.0f}){}", type,
-                     int(fopAcM_GetID(ac)), ac->current.pos.x,
+                     static_cast<int>(fopAcM_GetID(ac)), ac->current.pos.x,
                      ac->current.pos.y, ac->current.pos.z,
                      fopAcM_checkCarryNow(ac) ? " carried" : "");
-    t.key += fmt::format(" {}{}", int(fopAcM_GetID(ac)),
+    t.key += fmt::format(" {}{}", static_cast<int>(fopAcM_GetID(ac)),
                          fopAcM_checkCarryNow(ac) ? "c" : "");
   } else if (name == fpcNm_Obj_SwBallA_e || name == fpcNm_Obj_SwBallB_e ||
              name == fpcNm_SwBall_e || name == fpcNm_SwLBall_e ||
@@ -259,8 +265,9 @@ void dev_trace(daAlink_c* alink) {
   }
   DevTrace t;
   fopAcIt_Executor(dev_trace_one, &t);
-  t.full += fmt::format(" | grab id {}", int(alink->getGrabActorID()));
-  t.key += fmt::format("|{}", int(alink->getGrabActorID()));
+  t.full +=
+      fmt::format(" | grab id {}", static_cast<int>(alink->getGrabActorID()));
+  t.key += fmt::format("|{}", static_cast<int>(alink->getGrabActorID()));
   static std::string s_last;
   static int s_frames = 0;
   // on changes, and once a second
@@ -279,7 +286,7 @@ bool tp_switch_ball(fopAc_ac_c* actor) {
   if (!tp_carry_object(actor)) {
     return false;
   }
-  const int type = ((daObjCarry_c*)actor)->getType();
+  const int type = (static_cast<daObjCarry_c*>(actor))->getType();
   return type == daObjCarry_c::TYPE_BALL_S ||
          type == daObjCarry_c::TYPE_BALL_S_2 ||
          type == daObjCarry_c::TYPE_LV8_BALL;
@@ -297,7 +304,7 @@ bool tp_carry_slow(fopAc_ac_c* actor) {
   if (!tp_carry_object(actor)) {
     return false;
   }
-  const int type = ((daObjCarry_c*)actor)->getType();
+  const int type = (static_cast<daObjCarry_c*>(actor))->getType();
   return type == daObjCarry_c::TYPE_OOTSUBO ||
          type == daObjCarry_c::TYPE_AOTSUBO || type == daObjCarry_c::TYPE_TARU;
 }
@@ -324,8 +331,8 @@ fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld) {
   }
   s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // (the mirror sets it again for him)
   ::zm::dev("grab: WW Link takes {} (profile {:#x} type {}) from TP Link",
-            int(fopAcM_GetID(held)), int(fopAcM_GetName(held)),
-            tp_held_type(held));
+            static_cast<int>(fopAcM_GetID(held)),
+            static_cast<int>(fopAcM_GetName(held)), tp_held_type(held));
   return held;
 }
 
@@ -369,7 +376,7 @@ bool tp_force_put_pos(cXyz* pos) {
       !alink->checkEndResetFlg1(daPy_py_c::ERFLG1_UNK_2000)) {
     return false;
   }
-  alink->mEndResetFlg1 &= ~u32(daPy_py_c::ERFLG1_UNK_2000);
+  alink->mEndResetFlg1 &= ~static_cast<u32>(daPy_py_c::ERFLG1_UNK_2000);
   *pos = alink->mForcePutPos;
   return true;
 }
@@ -386,8 +393,8 @@ bool tp_grab_handover(fopAc_ac_c* wwHeld) {
   s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // TP Link's own now
   ::zm::dev(
       "grab: TP Link keeps {} (profile {:#x} type {}) through the handoff",
-      int(fopAcM_GetID(wwHeld)), int(fopAcM_GetName(wwHeld)),
-      tp_held_type(wwHeld));
+      static_cast<int>(fopAcM_GetID(wwHeld)),
+      static_cast<int>(fopAcM_GetName(wwHeld)), tp_held_type(wwHeld));
   return true;
 }
 

@@ -41,15 +41,16 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
       AlinkSetThrowDamage::g_orig(self, angle, h, v, damage, anyTime, kind);
   ::zm::dev(
       "setThrowDamage(angle {:#x}, H {:.1f}, V {:.1f}, damage {}, anyTime {}, kind {}) -> {} Link at ({:.0f}, {:.0f}, {:.0f})",
-      u16(angle), h, v, damage, anyTime, kind, ww_link_active() ? "WW" : "TP",
-      self->current.pos.x, self->current.pos.y, self->current.pos.z);
+      static_cast<u16>(angle), h, v, damage, anyTime, kind,
+      ww_link_active() ? "WW" : "TP", self->current.pos.x, self->current.pos.y,
+      self->current.pos.z);
   if (ww_link_active()) {
     // stale flags would throw TP Link at the next hand-over (TP clears them at
     // the end of its execute)
     self->mEndResetFlg0 &=
-        ~u32(daPy_py_c::ERFLG0_UNK_40 | daPy_py_c::ERFLG0_UNK_80 |
-             daPy_py_c::ERFLG0_UNK_40000000);
-    self->mEndResetFlg1 &= ~u32(daPy_py_c::ERFLG1_UNK_80);
+        ~static_cast<u32>(daPy_py_c::ERFLG0_UNK_40 | daPy_py_c::ERFLG0_UNK_80 |
+                          daPy_py_c::ERFLG0_UNK_40000000);
+    self->mEndResetFlg1 &= ~static_cast<u32>(daPy_py_c::ERFLG1_UNK_80);
     ww::zm_throw_damage_request(angle, h, v, damage, anyTime, kind);
   }
   if (retval) {

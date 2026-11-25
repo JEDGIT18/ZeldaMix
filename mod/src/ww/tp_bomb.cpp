@@ -61,7 +61,7 @@ constexpr u32 kWwSeBombFuse = 0x6100;
 void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
   Z2SoundObjSimple* obj = mods::arg<Z2SoundObjSimple*>(args, 0);
   const JAISoundID id = mods::arg<JAISoundID>(args, 1);
-  if (u32(id) == Z2SE_OBJ_BOMB_IGNITION) {
+  if (static_cast<u32>(id) == Z2SE_OBJ_BOMB_IGNITION) {
     daNbomb_c* bomb = reinterpret_cast<daNbomb_c*>(
         reinterpret_cast<char*>(obj) - offsetof(daNbomb_c, mSound));
     if (ww_bomb_is_his_ptr(bomb)) {
@@ -70,7 +70,8 @@ void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
       static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;
       if (s_traced != fopAcM_GetID(bomb)) {
         s_traced = fopAcM_GetID(bomb);
-        ::zm::dev("bomb: WW fuse sound for bomb {}", int(s_traced));
+        ::zm::dev("bomb: WW fuse sound for bomb {}",
+                  static_cast<int>(s_traced));
       }
       if (retval) {
         *static_cast<Z2SoundHandlePool**>(retval) = nullptr;

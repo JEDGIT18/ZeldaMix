@@ -91,10 +91,10 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
   int room = 24;
   auto add = [&](J3DModel* m) {
     if (m != nullptr && room > 0 && dComIfGd_addRealShadow(id, m)) {
-      room--;
+      --room;
     }
   };
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < n; ++i) {
     if (!effect[i]) {
       add(list[i]);  // glows, stab flash, aura: no shadow
     }

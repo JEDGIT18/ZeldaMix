@@ -123,7 +123,7 @@ void zm_csduel_lab(::daAlink_c* a) {
     s_csArcDone = true;
     ::zm::dev("csduel: archive {} loaded", s_csArc);
   }
-  if (s_csMode < 0 || a == NULL) {
+  if (s_csMode < 0 || a == nullptr) {
     return;
   }
   if (!s_csEvent) {
@@ -163,7 +163,7 @@ void zm_csduel_lab(::daAlink_c* a) {
 // demo prm0 (-1: any) give the WW animation, its rate, start frame and what is
 // in his hand (0 nothing, 1 his sword, 2 his boomerang). Single animations:
 // they hold their last frame.
-const ZmCsPose kCsDuelPoses[] = {
+constexpr ZmCsPose kCsDuelPoses[] = {
     // Ganondorf's sword push (d_a_b_gnd.cpp, changeDemoMode 89 with prm0 = TP's
     // stage; TP Link mashes A):
     // WW's block push/pull poses with the sword drawn
@@ -227,7 +227,7 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc,
 // The event puppet (ww_puppet.inc): TP Link's proc now as a WW pose (a CSPOSE
 // line first). False: not one of these.
 bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
-  for (int i = 0; i < s_csPoseN; i++) {
+  for (int i = 0; i < s_csPoseN; ++i) {
     const ZmCsPose& p = s_csPoses[i];
     if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
@@ -238,7 +238,7 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
   }
   int i = 0;
   for (const ZmCsPose& p : kCsDuelPoses) {
-    i++;
+    ++i;
     if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }

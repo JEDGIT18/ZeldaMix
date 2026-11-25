@@ -33,7 +33,7 @@ bool s_hangAim = false;  // aiming from the hang (first person)
 
 BOOL daPy_lk_c::procZmHookshotWall_init() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
-  if (mEquipItem != dItemNo_HOOKSHOT_e || hs == NULL) {
+  if (mEquipItem != dItemNo_HOOKSHOT_e || hs == nullptr) {
     return FALSE;
   }
   // a TP actor it holds (Peahat, Argorok, pull switch): TP's actor rules
@@ -45,14 +45,14 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
   // the one his hookshot is stuck in (its sphere), else one whose handle it
   // stuck to (the handle's own collision), else one within reach
   fopAc_ac_c* sw = ::fopAcM_SearchByID(hs->getCarryActorID());
-  if (sw == NULL || fopAcM_GetName(sw) != fpcNm_Obj_SwHang_e ||
+  if (sw == nullptr || fopAcM_GetName(sw) != fpcNm_Obj_SwHang_e ||
       ((::daObjSwHang_c*)sw)->getType() > 2) {
     sw = zm_switch_hang_at(hs->current.pos);
   }
-  if (sw == NULL) {
+  if (sw == nullptr) {
     sw = zm_switch_hang_near(current.pos, old.pos, 120.0f);
   }
-  if (sw != NULL) {
+  if (sw != nullptr) {
     return procZmSwitchHang_init(sw);
   }
   // the surface it stuck to (daHookshot_c::procShot: x = the polygon normal's
@@ -220,11 +220,11 @@ struct ZmSwSearch {
 void* zm_switch_hang_find(void* a, void* data) {
   fopAc_ac_c* ac = (fopAc_ac_c*)a;
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
-    return NULL;
+    return nullptr;
   }
   // types 3-4: TP's own Clawshot hang (City in the Sky)
   if (((::daObjSwHang_c*)ac)->getType() > 2) {
-    return NULL;
+    return nullptr;
   }
   const ZmSwSearch* q = (const ZmSwSearch*)data;
   const cXyz hang = ((::daObjSwHang_c*)ac)->getHangPos();
@@ -233,7 +233,7 @@ void* zm_switch_hang_find(void* a, void* data) {
             hi = std::max(q->now.y, q->last.y) + q->above;
   return (dx * dx + dz * dz < q->rxz * q->rxz && hang.y >= lo && hang.y <= hi)
              ? ac
-             : NULL;
+             : nullptr;
 }
 
 // A bar within his reach (feet now / last frame): hands from 60 up to TP Link's
@@ -255,17 +255,17 @@ fopAc_ac_c* zm_switch_hang_at(const cXyz& p) {
 void* zm_switch_hang_hookable(void* a, void*) {
   fopAc_ac_c* ac = (fopAc_ac_c*)a;
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
-    return NULL;
+    return nullptr;
   }
   ::daObjSwHang_c* sw = (::daObjSwHang_c*)ac;
   if (sw->getType() > 2) {
-    return NULL;
+    return nullptr;
   }
   // pull Link to it (WW's hookshot: Mode_Pull)
   fopAcM_OnStatus(sw, fopAcStts_UNK200000_e);
   sw->mCcSph.SetTgType(::AT_TYPE_HOOKSHOT);
   sw->mCcSph.SetTgSPrm(0x11);  // l_sph_src2's
-  return NULL;
+  return nullptr;
 }
 
 namespace {
@@ -365,7 +365,7 @@ BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
 
 BOOL daPy_lk_c::procZmSwitchHang() {
   ::daObjSwHang_c* swhang = (::daObjSwHang_c*)::fopAcM_SearchByID(s_swHang);
-  if (swhang == NULL) {
+  if (swhang == nullptr) {
     return procFall_init(1, 0.0f);
   }
   // his weight: TP's switch pulls down while this is set (every frame)
@@ -476,7 +476,7 @@ void zm_roof_chain_hold(daPy_lk_c* b) {
     return;
   }
   daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
-  if (hs == NULL || !hs->checkWait()) {
+  if (hs == nullptr || !hs->checkWait()) {
     return;
   }
   const cXyz d = s_roofHook - b->getHookshotRootPos();
@@ -775,7 +775,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
                     s_barRoofY - 10.0f,
                     current.pos.z + kBarAhead * cM_scos(shape_angle.y));
     // a hand-over-hand step (WW's rope climb, played once)
-    if (zm_monkey_bars_at(next, NULL)) {
+    if (zm_monkey_bars_at(next, nullptr)) {
       s_barMoving = true;
       setSingleMoveAnime(ANM_ROPECLIMB, m_HIO->mItem.mRope.m.field_0x30, 0.0f,
                          -1, 4.0f);
@@ -792,7 +792,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
         cM_fsin(M_PI * fc.getFrame() / len);
     cXyz next(current.pos.x + sp * cM_ssin(shape_angle.y), s_barRoofY - 10.0f,
               current.pos.z + sp * cM_scos(shape_angle.y));
-    if (sp > 0.0f && zm_monkey_bars_at(next, NULL)) {
+    if (sp > 0.0f && zm_monkey_bars_at(next, nullptr)) {
       // no wall in the way (his collision correction is off while he hangs)
       ::dBgS_LinChk lc;
       cXyz from(current.pos.x, current.pos.y + 50.0f, current.pos.z),

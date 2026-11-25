@@ -68,7 +68,7 @@ struct ZmWolfSeg {
   int anm = -1;
   f32 from = 0.0f, to = 0.0f, tpFrom = 0.0f, tpTo = 1.0f;
 };
-const int kZmWolfSegMax = 4;
+constexpr int kZmWolfSegMax = 4;
 // the user's picks (2026-10-29, proposals A): to the wolf WW's hard-landing
 // pain crouch held over TP frames 0-14, back the rise from it over TP frames
 // 2-18
@@ -110,11 +110,11 @@ int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
     v[n++] = x;
     s = e;
     while (*s == ',' || *s == ' ' || *s == ';') {
-      s++;
+      ++s;
     }
   }
   const int segs = n / 5;
-  for (int i = 0; i < segs; i++) {
+  for (int i = 0; i < segs; ++i) {
     out[i] = {int(v[i * 5]), v[i * 5 + 1], v[i * 5 + 2], v[i * 5 + 3],
               v[i * 5 + 4]};
   }
@@ -242,7 +242,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
   }
   int i = 0;
   while (i + 1 < n && s_wf.frame >= segs[i + 1].tpFrom) {
-    i++;
+    ++i;
   }
   const ZmWolfSeg& s = segs[i];
   if (s.anm < 0 || s.anm >= daPy_lk_c::ANM_TAKTCHISIN + 1) {
@@ -299,7 +299,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
 // frames 6 -> 16, as it grows), on the way back from TP's wolf into his head
 // (frames 4 -> 16, as it shrinks). WOLFSHELL=to0,to1,back0,back1 (lab tuning).
 void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
-  if (!s_wf.on || tp->mEquipItem != 0x106 || tp->mHeldItemModel == NULL ||
+  if (!s_wf.on || tp->mEquipItem != 0x106 || tp->mHeldItemModel == nullptr ||
       tp->mClothesChangeWaitTimer != 0) {
     return;
   }
@@ -326,8 +326,8 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   MtxP hj = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
   Mtx m;
   cMtx_copy(tj, m);
-  for (int r = 0; r < 3; r++) {
-    for (int c = 0; c < 3; c++) {
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
       m[r][c] *= sc;
     }
   }
@@ -430,19 +430,19 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
   static int s_after = 0;
   const bool in = a->mProcID == ::daAlink_c::PROC_METAMORPHOSE;
   // (TP frees it in its init)
-  if (a->mGrabItemAcKeep.getActor() != NULL) {
+  if (a->mGrabItemAcKeep.getActor() != nullptr) {
     s_wfLoad = fopAcM_GetID(a->mGrabItemAcKeep.getActor());
   }
   if (in) {
     s_after = 30;
   } else if (s_after > 0) {
-    s_after--;
+    --s_after;
   } else {
     return;
   }
   fopAc_ac_c* load = s_wfLoad != fpcM_ERROR_PROCESS_ID_e
                          ? (fopAc_ac_c*)::fopAcM_SearchByID(s_wfLoad)
-                         : NULL;
+                         : nullptr;
   ::zm::dev(
       "wolf: place TP ({:.0f}, {:.0f}, {:.0f}) proc {:#x} frame {:.0f} | load ({:.0f}, {:.0f}, {:.0f}) carry {}",
       a->current.pos.x, a->current.pos.y, a->current.pos.z, int(a->mProcID),

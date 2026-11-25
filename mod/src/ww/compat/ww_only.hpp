@@ -94,7 +94,7 @@ class dDlst_mirrorPacket : public J3DPacket {
  public:
   void init(ResTIMG*) {}
   void update(Mtx, u8, f32 = 0.0f) {}
-  virtual void draw() {}
+  void draw() override {}
 };
 
 // ---- animation-driven sounds (WW JAIZelAnime): tww's own logic on the native

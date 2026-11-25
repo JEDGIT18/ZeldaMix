@@ -498,7 +498,7 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
       waist.z);
   gc.SetPos(&probe);
   const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
-  if (groundY > -1e9f && groundY > b->current.pos.y + footY) {
+  if (groundY > -1.0e9f && groundY > b->current.pos.y + footY) {
     ::zm::dev(
         "hook hang: ground {:.0f} over his feet {:.0f} (waist {:.0f}) - TP lets go (checkLandHookshotHang)",
         groundY, b->current.pos.y + footY, waist.y);
@@ -511,7 +511,7 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
   ::dBgS_AcchCir cir[3];
   const f32 top = handY - 20.0f;
   const f32 h[3] = {top, 0.5f * (top + footY), footY};
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     cir[i].SetWall(h[i], 35.0f);
   }
   cXyz pos = b->current.pos, old = b->current.pos, sp = cXyz::Zero;
@@ -524,7 +524,7 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
   acch.CrrPos(::dComIfG_Bgsp());
   if (acch.ChkWallHit()) {
     int hit = 0;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       if (cir[i].ChkWallHit()) {
         hit |= 1 << i;
       }
@@ -642,7 +642,7 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
         known |= k == id;
       }
       if (!known) {
-        for (int i = 3; i > 0; i--) {
+        for (int i = 3; i > 0; --i) {
           s_ids[i] = s_ids[i - 1];
           s_anm[i] = s_anm[i - 1];
         }
@@ -650,7 +650,7 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
         s_anm[0] = -1;
       }
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; ++i) {
       fopAc_ac_c* ac = s_ids[i] != fpcM_ERROR_PROCESS_ID_e
                            ? ::fopAcM_SearchByID(s_ids[i])
                            : nullptr;
@@ -956,7 +956,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
           int(prm & 0xFF), int(::dComIfGs_isSwitch(prm & 0xFF, room)));
       return;
     }
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; ++i) {
       const s16 yaw = s16(link->shape_angle.y + kP[i].yawOff);
       cXyz pos(link->current.pos.x + kP[i].dist * cM_ssin(yaw),
                link->current.pos.y + kP[i].up,
@@ -1054,7 +1054,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
     if (ac == nullptr) {
       return;
     }
-    s_t++;
+    ++s_t;
     const s16 a = s16(s_t * (0x10000 / 360));
     ac->current.pos.x = s_centre.x + 300.0f * cM_ssin(a);
     ac->current.pos.z = s_centre.z + 300.0f * cM_scos(a);
@@ -1086,7 +1086,7 @@ int s_bhKey = -1;
 // ww_bootswater.inc
 namespace {
 bool zm_deep_water(daPy_lk_c* b);
-}
+}  // namespace
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
@@ -1226,7 +1226,7 @@ void zm_puppet_bosshang_place(daPy_lk_c* b, ::daAlink_c* tp) {
   // clinging (TP's WAIT_B): his crouch, shaken a little (main's pick)
   if (tp->field_0x3198 == 0x16B) {
     static int s_t = 0;
-    s_t++;
+    ++s_t;
     b->shape_angle.z += s16(0x300 * cM_ssin(s16(s_t * 0x1C00)));
     b->shape_angle.x += s16(0x180 * cM_ssin(s16(s_t * 0x2500)));
   }
@@ -1241,7 +1241,7 @@ bool zm_hook_roof_boots(daPy_lk_c* b) {
   if (zm_hook_actor_roof_no_let_go(b)) {
     return false;
   }
-  for (u8 btn = 0; btn < 2; btn++) {
+  for (u8 btn = 0; btn < 2; ++btn) {
     if (::dComIfGp_getSelectItem(btn) != ::dItemNo_HVY_BOOTS_e ||
         !(btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
       continue;
@@ -1340,7 +1340,7 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
   if (s_t == 0) {
     std::sscanf(s_on + 2, ",%f,%f", &s_end, &s_wild);
   }
-  s_t++;
+  ++s_t;
   // ZM_DEV_BHCAM=dist,height,angleDeg: the camera close on him (pose sheets;
   // angle 0 = in front of him)
   static f32 s_cam[3] = {0.0f, 0.0f, 0.0f};

@@ -81,13 +81,13 @@ void zm_hookshot_chain_link() {
   static const f32 kOut[5] = {1.0f, 0.0f, -1.0f, 0.0f, 1.0f};
   static const f32 kUp[5] = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f};
   static const f32 kRamp[5] = {0.5f, 0.2f, 0.5f, 0.9f, 0.5f};
-  for (int side = 0; side < 4; side++) {
+  for (int side = 0; side < 4; ++side) {
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 2 * (kChainLinkSegments + 1));
-    for (int i = 0; i <= kChainLinkSegments; i++) {
+    for (int i = 0; i <= kChainLinkSegments; ++i) {
       const s16 t = s16(i * 0x10000 / kChainLinkSegments);
       const f32 c = cM_scos(t), s = cM_ssin(t);
       const f32 u = f32(i) / kChainLinkSegments;
-      for (int k = side; k <= side + 1; k++) {
+      for (int k = side; k <= side + 1; ++k) {
         // out along the oval's own outward direction (its normal, as a unit
         // vector)
         f32 nx = s / b, nz = c / a;
@@ -125,7 +125,7 @@ void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY,
   cXyz chain_offset(7.0f * cM_scos(angX) * cM_ssin(angY), -7.0f * cM_ssin(angX),
                     7.0f * cM_scos(angX) * cM_scos(angY));
   s16 z = (g_Counter.mTimer << 0x0C) + ((g_Counter.mTimer >> 0x04) & 0xFFF);
-  for (int i = 0; i <= chain_count; i++) {
+  for (int i = 0; i <= chain_count; ++i) {
     mDoMtx_stack_c::transS(chain_pos);
     mDoMtx_stack_c::ZXYrotM(angX, angY, z);
     z += (((((g_Counter.mTimer + i) << 0x0C) +

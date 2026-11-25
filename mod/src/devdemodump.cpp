@@ -31,7 +31,8 @@ bool copy_file(const std::string& discPath, const std::string& out,
   const u32 chunk = 0x100000;
   for (u32 off = 0; off < len; off += chunk) {
     const u32 n = (len - off < chunk) ? (len - off) : chunk;
-    if (DVDReadPrio(&fi, buf.data() + off, s32(n), s32(off), 2) < 0) {
+    if (DVDReadPrio(&fi, buf.data() + off, static_cast<s32>(n),
+                    static_cast<s32>(off), 2) < 0) {
       DVDClose(&fi);
       return false;
     }
@@ -68,7 +69,7 @@ void copy_dir(const std::string& dir, const std::string& out, F want,
   }
   for (const std::string& n : names) {
     if (copy_file(dir + "/" + n, out + "/" + n, bytes)) {
-      files++;
+      ++files;
     }
   }
 }

@@ -560,17 +560,17 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
   // the lock it is heading for (WW setAimPos: the first live one from
   // mCurLockIdx)
   int current = -1;
-  for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
-    if (b->mLockActors[i] != NULL) {
+  for (int i = b->mCurLockIdx; i < b->mLockCnt; ++i) {
+    if (b->mLockActors[i] != nullptr) {
       current = i;
       break;
     }
   }
-  for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
+  for (int i = 0; i < BOOMERANG_LOCK_MAX; ++i) {
     if ((void*)b->mLockActors[i] == (void*)touched) {
       // its wind hit does his boomerang's damage
       s_boomWindLocked[i] = fopAcM_GetID(touched);
-      b->mLockActors[i] = NULL;
+      b->mLockActors[i] = nullptr;
       b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
       if (i == current && !b->mIsReturning) {
         // the full 10 frames, as TP (field_0x957 counts down; it circles the
@@ -621,12 +621,12 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
   };
   const int i = b->mLockCnt;
   b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
-  b->mLockActors[i] = NULL;
+  b->mLockActors[i] = nullptr;
   s_boomSpot[i] = true;
   s_boomSpotPos[i] = sight;
   b->mSightPacket.initFrame(i);
   mDoAud_seStart(se_flg[i]);
-  b->mLockCnt++;
+  ++b->mLockCnt;
   ::zm::dev("boomerang: R lock {} on the spot ({:.0f}, {:.0f}, {:.0f})", i,
             sight.x, sight.y, sight.z);
 }
@@ -644,7 +644,7 @@ bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross) {
     return false;
   }
   s_boomSpot[i] = false;
-  b->mCurLockIdx++;
+  ++b->mCurLockIdx;
   b->mJustHit = true;
   return true;
 }
@@ -656,7 +656,7 @@ bool zm_boomerang_mark_red(int i) {
 cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
   return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boomSpot[i])
              ? &s_boomSpotPos[i]
-             : NULL;
+             : nullptr;
 }
 
 bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
@@ -674,8 +674,8 @@ bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
   }
   // the next lock in WW's order: an actor (WW's own code aims at it) or one of
   // TP's spot locks
-  for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
-    if (b->mLockActors[i] != NULL) {
+  for (int i = b->mCurLockIdx; i < b->mLockCnt; ++i) {
+    if (b->mLockActors[i] != nullptr) {
       return false;
     }
     if (s_boomSpot[i]) {
@@ -770,7 +770,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     daBoomerang_c* b = (daBoomerang_c*)h->actor;
     // TP: field_0x957 counts down per frame
     if (s_boomHoldFrames > 0) {
-      s_boomHoldFrames--;
+      --s_boomHoldFrames;
     }
     // TP's speed while it holds (procMove: 40), its own otherwise; each throw
     // starts uncarried
@@ -872,7 +872,7 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
 // Once per frame after his body's execute: actors his code deleted (the
 // boomerang put away, the arrow on his bow when he lowers it).
 void zm_actors_execute() {
-  g_frame++;
+  ++g_frame;
   zm_grapple_lab();  // (dev: ZM_DEV_GRAPPLE, ww_himo2.inc)
   for (HostedActor& h : g_hosted) {
     if (h.actor && h.deleting && zm_ready_to_free(h)) {
@@ -1089,13 +1089,13 @@ int zm_drop_arrows_now() {
     if (h.actor &&
         (h.name == fpcNm_ARROW_ICEEFF_e || h.name == fpcNm_ARROW_LIGHTEFF_e)) {
       zm_actor_free(h, false);
-      n++;
+      ++n;
     }
   }
   for (HostedActor& h : g_hosted) {
     if (h.actor && h.name == fpcNm_ARROW_e && h.shell && !h.horse) {
       zm_actor_free(h, true);
-      n++;
+      ++n;
     }
   }
   return n;

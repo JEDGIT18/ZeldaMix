@@ -109,8 +109,8 @@ inline void zm_sight_ball_texobj(GXTexObj* obj) {
   alignas(32) static u8 s_ball[128 * 128];
   static bool s_made = false;
   if (!s_made) {
-    for (int y = 0; y < 128; y++) {
-      for (int x = 0; x < 128; x++) {
+    for (int y = 0; y < 128; ++y) {
+      for (int x = 0; x < 128; ++x) {
         const f32 dx = (x + 0.5f - 64.0f) / 64.0f,
                   dy = (y + 0.5f - 64.0f) / 64.0f;
         f32 v = 1.0f - std::sqrt(dx * dx + dy * dy);

@@ -25,7 +25,7 @@
 
 namespace ww {
 #include "ww/compat/ww_res_tables.gen.hpp"
-}
+}  // namespace ww
 
 namespace zm {
 namespace {
@@ -63,7 +63,7 @@ u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
     return nullptr;
   }
   const size_t n = file.size();
-  u8* buf = static_cast<u8*>(heap()->alloc(u32(n), 32));
+  u8* buf = static_cast<u8*>(heap()->alloc(static_cast<u32>(n), 32));
   if (!buf) {
     return nullptr;
   }
@@ -76,7 +76,7 @@ u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
 }
 
 const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
-  for (size_t i = 0; i < n; i++) {
+  for (size_t i = 0; i < n; ++i) {
     if (table[i].idx == idx) {
       return &table[i];
     }
@@ -138,7 +138,7 @@ void load_anim_files(std::string root) {
       if (!it->is_regular_file(ec)) {
         continue;
       }
-      std::vector<u8> data(size_t(it->file_size(ec)));
+      std::vector<u8> data(static_cast<size_t>(it->file_size(ec)));
       if (ec) {
         continue;
       }
@@ -179,7 +179,7 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
     return false;
   }
   std::fseek(f, 0, SEEK_END);
-  out.resize(size_t(std::ftell(f)));
+  out.resize(static_cast<size_t>(std::ftell(f)));
   std::fseek(f, 0, SEEK_SET);
   out.resize(std::fread(out.data(), 1, out.size(), f));
   std::fclose(f);
@@ -287,7 +287,8 @@ JKRArchive* ww_anm_archive() {
 
 // LkAnm reads by index into his animation buffers.
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
-  const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
+  const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM),
+                       static_cast<int>(idx));
   // sword swing path (sword blur)
   const bool isPos = e && std::strcmp(e->type, "pos") == 0;
   const bool isMat =
@@ -316,7 +317,7 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
   u32 got = 0;
   if (n <= bufSize) {
     std::memcpy(buf, file.data(), n);
-    got = u32(n);
+    got = static_cast<u32>(n);
   } else {
     mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name,
                      n, bufSize);
@@ -327,14 +328,14 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     // daPy_lk_c::setSeAnime); HD keeps them apart in LkAnm.
     auto* w = static_cast<u8*>(buf);
     auto put32 = [&](u32 at, u32 v) {
-      w[at] = u8(v >> 24), w[at + 1] = u8(v >> 16), w[at + 2] = u8(v >> 8),
-      w[at + 3] = u8(v);
+      w[at] = static_cast<u8>(v >> 24), w[at + 1] = static_cast<u8>(v >> 16),
+      w[at + 2] = static_cast<u8>(v >> 8), w[at + 3] = static_cast<u8>(v);
     };
     put32(0x1C, 0xFFFFFFFF);
     if (std::vector<u8> bas;
         anim_file(hd_cache_dir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
       const u32 at = (got + 0x1F) & ~0x1Fu;
-      const u32 n2 = u32(std::min<size_t>(bas.size(), 0x200));
+      const u32 n2 = static_cast<u32>(std::min<size_t>(bas.size(), 0x200));
       if (n2 >= 8 && at + n2 <= bufSize) {
         std::memset(w + got, 0, at - got);
         std::memcpy(w + at, bas.data(), n2);

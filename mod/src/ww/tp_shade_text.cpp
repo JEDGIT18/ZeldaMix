@@ -41,7 +41,7 @@ struct Line {
   const char* noBow = nullptr;
 };
 
-const Line
+constexpr Line
     kLines[] =
         {
             // LESSON 2: Deku Leaf (review: the Ending Blow, TP's text)
@@ -252,10 +252,10 @@ const Line
 void tag(std::vector<u8>& o, u8 group, u16 type,
          std::initializer_list<u8> args) {
   o.push_back(0x1A);
-  o.push_back(u8(5 + args.size()));
+  o.push_back(static_cast<u8>(5 + args.size()));
   o.push_back(group);
-  o.push_back(u8(type >> 8));
-  o.push_back(u8(type));
+  o.push_back(static_cast<u8>(type >> 8));
+  o.push_back(static_cast<u8>(type));
   for (u8 a : args) {
     o.push_back(a);
   }
@@ -282,7 +282,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
   // the choice's await)
   size_t end = origSize;
   while (end > 0 && orig[end - 1] == 0) {
-    end--;
+    --end;
   }
   size_t tailStart = end;
   for (size_t i = lead; i < end;) {
@@ -302,7 +302,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
       }
       i = j;
     } else {
-      i++;
+      ++i;
     }
   }
   // the text, wrapped (counted in shown characters; a button icon counts 2)
@@ -313,13 +313,13 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
   auto newline = [&] {
     col = 0;
     lastSpace = std::string::npos;
-    lines++;
+    ++lines;
   };
   for (const char* p = l.text; *p;) {
     if (*p == '|') {
       o.push_back('\n');
       newline();
-      p++;
+      ++p;
       continue;
     }
     if (*p == '{') {
@@ -368,7 +368,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
       } else {
         static const char* kItems[] = {"leaf", "hammer", "fire", "ice",
                                        "light"};
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 5; ++i) {
           if (k == kItems[i]) {
             b = shade_item_button(i);
             if (b < 0) {
@@ -387,24 +387,24 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
     if (*p == ' ') {
       lastSpace = o.size();
     }
-    o.push_back(u8(*p));
-    col++;
-    p++;
+    o.push_back(static_cast<u8>(*p));
+    ++col;
+    ++p;
     if (col > kWrap && lastSpace != std::string::npos) {
       o[lastSpace] = '\n';
       // (the characters after the break start the new line)
       size_t after = 0;
-      for (size_t i = lastSpace + 1; i < o.size(); i++) {
+      for (size_t i = lastSpace + 1; i < o.size(); ++i) {
         if (o[i] == 0x1A && i + 1 < o.size()) {
           i += o[i + 1] - 1;
           after += 2;
         } else {
-          after++;
+          ++after;
         }
       }
       col = after;
       lastSpace = std::string::npos;
-      lines++;
+      ++lines;
     }
   }
   if (lines > 4) {
@@ -449,7 +449,7 @@ void install_shade_text() {
     if (svc_message->override_message_fn(mod_ctx, kGroup, l.id,
                                          MESSAGE_LANGUAGE_ENGLISH, on_message,
                                          const_cast<Line*>(&l), &h) == MOD_OK) {
-      n++;
+      ++n;
     } else {
       zm::dev("shade text: could not override message {}", l.id);
     }

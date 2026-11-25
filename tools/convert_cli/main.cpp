@@ -99,7 +99,7 @@ int cmd_model(const std::string& path, const std::string& model,
   }
   for (const auto& mat : m.materials) {
     std::printf("material %-12s", mat.name.c_str());
-    for (size_t i = 0; i < mat.textures.size(); i++) {
+    for (size_t i = 0; i < mat.textures.size(); ++i) {
       std::printf(" %s=%s",
                   i < mat.samplers.size() ? mat.samplers[i].c_str() : "?",
                   mat.textures[i].c_str());
@@ -148,7 +148,7 @@ int cmd_params(const std::string& path, const std::string& model) {
   const auto m = f.model(model);
   for (const auto& mat : m.materials) {
     std::printf("%s  render %u\n", mat.name.c_str(), mat.renderFlags);
-    for (size_t i = 0; i < mat.textures.size(); i++) {
+    for (size_t i = 0; i < mat.textures.size(); ++i) {
       std::printf("  tex %s %s\n",
                   i < mat.samplers.size() ? mat.samplers[i].c_str() : "?",
                   mat.textures[i].c_str());
@@ -169,18 +169,20 @@ int cmd_skel(const std::string& path, const std::string& model) {
   const auto m = f.model(model);
   const auto& sk = m.skeleton;
   std::printf("bones %zu smooth %u rigid %u euler %d\n", sk.bones.size(),
-              sk.smoothCount, sk.rigidCount, int(sk.eulerRotation));
+              sk.smoothCount, sk.rigidCount,
+              static_cast<int>(sk.eulerRotation));
   for (const auto& b : sk.bones) {
     std::printf(
         "%2d %-16s parent %2d smooth %2d rigid %2d T(%.2f %.2f %.2f) R(%.3f %.3f %.3f %.3f) S(%.2f %.2f %.2f) flags %08X\n",
         b.index, b.name.c_str(), b.parent, b.smoothMtx, b.rigidMtx, b.trans[0],
         b.trans[1], b.trans[2], b.rot[0], b.rot[1], b.rot[2], b.rot[3],
-        b.scale[0], b.scale[1], b.scale[2], unsigned(b.flags));
+        b.scale[0], b.scale[1], b.scale[2], static_cast<unsigned>(b.flags));
   }
   for (const auto& sh : m.shapes) {
     std::printf("shape %-12s bone %u skin %u material %u\n", sh.name.c_str(),
-                unsigned(sh.bone), unsigned(sh.skinCount),
-                unsigned(sh.material));
+                static_cast<unsigned>(sh.bone),
+                static_cast<unsigned>(sh.skinCount),
+                static_cast<unsigned>(sh.material));
   }
   return 0;
 }
@@ -203,7 +205,7 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
           }
           for (const auto& c : p.curves) {
             std::printf(" curve@%02X:", c.targetOffset);
-            for (float fr = 0; fr <= float(a.frameCount);
+            for (float fr = 0; fr <= static_cast<float>(a.frameCount);
                  fr += (a.frameCount <= 20 ? 1 : 5)) {
               std::printf(" %.2f", c.eval(fr));
             }
@@ -219,7 +221,7 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
 int cmd_convert(const std::string& game, const std::string& outdir) {
   hd::ConvertReport rep =
       hd::convert_all(game, outdir, [](const std::string& msg, float p) {
-        std::printf("[%3d%%] %s\n", int(p * 100), msg.c_str());
+        std::printf("[%3d%%] %s\n", static_cast<int>(p * 100), msg.c_str());
       });
   std::printf("%s\n", rep.ok ? "conversion ok"
                              : ("conversion FAILED: " + rep.error).c_str());
@@ -260,8 +262,9 @@ int main(int argc, char** argv) {
       return cmd_convert(argv[2], argv[3]);
     }
     if (c == "bflim" && (argc == 4 || argc == 5)) {
-      return cmd_bflim(argv[2], argv[3],
-                       argc == 5 ? uint32_t(std::atoi(argv[4])) : 0);
+      return cmd_bflim(
+          argv[2], argv[3],
+          argc == 5 ? static_cast<uint32_t>(std::atoi(argv[4])) : 0);
     }
     if (c == "icons" && argc == 4) {
       return hd::convert_item_icons(argv[2], argv[3]), 0;

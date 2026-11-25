@@ -136,7 +136,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
 cXyz zm_parry_body(const ::fopAc_ac_c* e);  // (below)
 namespace {
 f32 zm_xz(const cXyz& a, const cXyz& b);
-}
+}  // namespace
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
   s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;
@@ -160,7 +160,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
                 b->current.pos.z + 0.5f * l * cM_scos(s_parryDir));
       cXyz to(from.x + (0.5f * l + 60.0f) * cM_ssin(y), from.y,
               from.z + (0.5f * l + 60.0f) * cM_scos(y));
-      b->mLinkLinChk.Set(&from, &to, NULL);
+      b->mLinkLinChk.Set(&from, &to, nullptr);
       return dComIfG_Bgsp()->LineCross(&b->mLinkLinChk) != FALSE;
     };
     const bool left = b->mDirection == daPy_lk_c::DIR_LEFT;
@@ -223,7 +223,7 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& E) {
           : int(std::ceil((f32(fc.getEnd()) - fc.getFrame()) / fc.getRate())) +
                 s_extra;
   s16 v = b->mProcVar2.m34D4;
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < n; ++i) {
     cLib_addCalcAngleS(&v, 0, hio.field_0x4, hio.field_0x0, hio.field_0x2);
   }
   // the turn still to come (signed as WW's)
@@ -233,7 +233,7 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& E) {
   const cXyz T(E.x + R * cM_ssin(s_parryDir), P.y,
                E.z + R * cM_scos(s_parryDir));
   const f32 dx = T.x - P.x, dz = T.z - P.z, L = std::sqrt(dx * dx + dz * dz);
-  s_parryTrackN++;
+  ++s_parryTrackN;
   if (s_parryTrace) {
     ::zm::dev(
         "parry track: roll {} anim {:.1f}/{} turn left {:.0f} deg in {} -> behind it {:.0f} away, it is {:.0f} away",
@@ -282,7 +282,7 @@ void zm_parry_track_jump(daPy_lk_c* b, const cXyz& E) {
   }
   const f32 old = b->mNormalSpeed;
   b->mNormalSpeed = d / f32(k);
-  s_parryTrackN++;
+  ++s_parryTrackN;
   if (s_parryTrace) {
     ::zm::dev(
         "parry track: jump {} it is {:.0f} away, top in {} frames: speed {:.1f} -> {:.1f}",
@@ -383,7 +383,7 @@ void zm_parry_roll_face(daPy_lk_c* b) {
 // (d_a_player_battle.inc setSpecialBattle(TRUE), called by every cut proc):
 // TP's Ganondorf duel (port rule)
 bool zm_parry_ganon(const daPy_lk_c* b) {
-  return b->mpAttnActorLockOn != NULL &&
+  return b->mpAttnActorLockOn != nullptr &&
          ::zm::tp_parry_gnd_duel(b->mpAttnActorLockOn);
 }
 
@@ -566,7 +566,7 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
       f32(b->shape_angle.y) * (180.0f / 32768.0f), jc0, jc2, jk0, jk2, toE,
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
   if (s_ct.on) {
-    s_ct.frame++;
+    ++s_ct.frame;
     // 1.5 s after the landing
     if (s_ct.land >= 0 && s_ct.frame - s_ct.land > 45) {
       zm_parry_cam_summary();
@@ -580,7 +580,7 @@ void zm_parry_guard(daPy_lk_c* b) {
   static int s_resultIn = -1;
   static fpc_ProcID s_resultId = fpcM_ERROR_PROCESS_ID_e;
   if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e) {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       const ::fopAc_ac_c* hit =
           b->mAtCps[i].ChkAtHit() ? b->mAtCps[i].GetAtHitAc() : nullptr;
       if (hit != nullptr && ::fopAcM_GetID(hit) == s_parryTarget &&
@@ -688,7 +688,7 @@ void zm_restart_lab(::daAlink_c* a) {
     return;
   }
   s_n = 0;
-  s_count--;
+  --s_count;
   // (the stage entered again as it was: same start point and layer)
   if (s_mode < 0) {
     ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(),

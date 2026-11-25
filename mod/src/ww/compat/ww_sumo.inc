@@ -46,7 +46,7 @@ struct ZmSumoPose {
   f32 from, to;
   const char* what;
 };
-const ZmSumoPose kSumoPoses[] = {
+constexpr ZmSumoPose kSumoPoses[] = {
     {::daAlink_c::ANM_SUMOU_MIAU, daPy_lk_c::ANM_CROUCH, 0.0f, 1.0f,
      "squat (miau)"},
     {::daAlink_c::ANM_SUMOU_HAKEYOI, daPy_lk_c::ANM_WAITPUSHPULL, 0.0f, 1.0f,
@@ -170,7 +170,7 @@ int zm_sumo_tp_anime(::daAlink_c* a) {
   for (const ZmSumoPose& p : kSumoPoses) {
     const ::daAlink_BckData* d =
         a->getMainBckData(::daAlink_c::daAlink_ANM(p.tp));
-    if (d != NULL && (d->m_underID & 0xFFF) == idx) {
+    if (d != nullptr && (d->m_underID & 0xFFF) == idx) {
       return p.tp;
     }
   }
@@ -184,11 +184,11 @@ int zm_sumo_tp_anime(::daAlink_c* a) {
 }
 
 bool zm_has_material(J3DModelData* md, const char* name) {
-  JUTNameTab* names = md ? md->getMaterialName() : NULL;
+  JUTNameTab* names = md ? md->getMaterialName() : nullptr;
   if (!names) {
     return false;
   }
-  for (u16 i = 0; i < md->getMaterialNum(); i++) {
+  for (u16 i = 0; i < md->getMaterialNum(); ++i) {
     if (std::strcmp(names->getName(i), name) == 0) {
       return true;
     }
@@ -201,7 +201,7 @@ bool zm_has_material(J3DModelData* md, const char* name) {
 // then
 bool zm_sumo_outfit() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != NULL && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_80000);
+  return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_80000);
 }
 
 // Every frame from zm_armour_tunic (ww_clothes.inc), after his clothes: in TP's
@@ -255,7 +255,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   // bout)
   zm_armour_tunic(b);
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  s_smShown = a != NULL && zm_sumo_proc(tpProc);
+  s_smShown = a != nullptr && zm_sumo_proc(tpProc);
   if (!s_smShown) {
     if (s_smTpAnm != -1) {
       b->m34F2 = 0;
@@ -303,7 +303,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const f32 end = f32(fc.getEnd());
   J3DAnmTransform* tpPack = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  const f32 tpLen = tpPack != NULL ? f32(tpPack->getFrameMax()) : 1.0f;
+  const f32 tpLen = tpPack != nullptr ? f32(tpPack->getFrameMax()) : 1.0f;
   f32 t = tpLen > 1.0f ? a->mUnderFrameCtrl[0].getFrame() / tpLen : 0.0f;
   if (!(t >= 0.0f)) {
     t = 0.0f;
@@ -331,7 +331,8 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 // - TP's sumo animations carry TP Link's body away from his position (thrown
 // out of the ring, shoved back)
 void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
-  if (tp == NULL || !zm_sumo_proc(tp->mProcID) || tp->mpLinkModel == NULL) {
+  if (tp == nullptr || !zm_sumo_proc(tp->mProcID) ||
+      tp->mpLinkModel == nullptr) {
     return;
   }
   // (not the stomp: TP's root sways over his standing leg there, and WW's stomp
@@ -361,7 +362,7 @@ void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
 // is dropped).
 bool zm_sumo_tp_voice(u32 tpVoice) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || s_smBody == nullptr ||
+  if (a == nullptr || s_smBody == nullptr ||
       !(a->getSumouMode() || zm_sumo_proc(a->mProcID))) {
     return false;
   }

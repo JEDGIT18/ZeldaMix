@@ -445,61 +445,63 @@ inline GXColor& zm_actor_k0() {
 
 // clang-format off
 #define ZM_PA_PARAMS                                                         \
-  u16 particleID, const cXyz* pos, const csXyz* angle = NULL,                \
-  const cXyz* scale = NULL, u8 alpha = 0xFF,                                 \
-  dPa_levelEcallBack* pCallBack = NULL, s8 setupInfo = -1,                   \
-  const GXColor* pPrmColor = NULL, const GXColor* pEnvColor = NULL,          \
-  const cXyz* pScale2D = NULL
+  u16 particleID, const cXyz* pos, const csXyz* angle = nullptr,             \
+  const cXyz* scale = nullptr, u8 alpha = 0xFF,                              \
+  dPa_levelEcallBack* pCallBack = nullptr, s8 setupInfo = -1,                \
+  const GXColor* pPrmColor = nullptr,                                        \
+  const GXColor* pEnvColor = nullptr,                                        \
+  const cXyz* pScale2D = nullptr
 #define ZM_PA_ARGS                                                           \
   particleID, pos, angle, scale, alpha, pCallBack, setupInfo, pPrmColor,     \
   pEnvColor, pScale2D
 // clang-format on
 inline JPABaseEmitter* dComIfGp_particle_set(ZM_PA_PARAMS) {
   dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particleID, pc ? pc->setNormal(ZM_PA_ARGS) : NULL);
+  return ww_particle_trace(particleID,
+                           pc ? pc->setNormal(ZM_PA_ARGS) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setP1(ZM_PA_PARAMS) {
   dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particleID, pc ? pc->setNormalP1(ZM_PA_ARGS) : NULL);
+  return ww_particle_trace(particleID,
+                           pc ? pc->setNormalP1(ZM_PA_ARGS) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setToon(ZM_PA_PARAMS) {
   dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particleID, pc ? pc->setToon(ZM_PA_ARGS) : NULL);
+  return ww_particle_trace(particleID, pc ? pc->setToon(ZM_PA_ARGS) : nullptr);
 }
 // tww dComIfGp_particle_setBombSmoke: the bomb's smoke clouds, WW's bomb-smoke
 // callback (d_particle.cpp)
-inline JPABaseEmitter* dComIfGp_particle_setBombSmoke(u16 particleID,
-                                                      const cXyz* pos,
-                                                      const csXyz* angle = NULL,
-                                                      const cXyz* scale = NULL,
-                                                      u8 alpha = 0xFF) {
+inline JPABaseEmitter* dComIfGp_particle_setBombSmoke(
+    u16 particleID, const cXyz* pos, const csXyz* angle = nullptr,
+    const cXyz* scale = nullptr, u8 alpha = 0xFF) {
   dPa_control_c* pc = ww_particle_control();
   return ww_particle_trace(
       particleID,
-      pc ? pc->setBombSmoke(particleID, pos, angle, scale, alpha) : NULL);
+      pc ? pc->setBombSmoke(particleID, pos, angle, scale, alpha) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setToonP1(ZM_PA_PARAMS) {
   dPa_control_c* pc = ww_particle_control();
-  return ww_particle_trace(particleID, pc ? pc->setToonP1(ZM_PA_ARGS) : NULL);
+  return ww_particle_trace(particleID,
+                           pc ? pc->setToonP1(ZM_PA_ARGS) : nullptr);
 }
 inline JPABaseEmitter* dComIfGp_particle_setProjection(ZM_PA_PARAMS) {
   dPa_control_c* pc = ww_particle_control();
   return ww_particle_trace(particleID,
-                           pc ? pc->setProjection(ZM_PA_ARGS) : NULL);
+                           pc ? pc->setProjection(ZM_PA_ARGS) : nullptr);
 }
 // no ship in TP
 inline JPABaseEmitter* dComIfGp_particle_setShipTail(ZM_PA_PARAMS) {
-  return NULL;
+  return nullptr;
 }
 #undef ZM_PA_PARAMS
 #undef ZM_PA_ARGS
 inline JPABaseEmitter* dComIfGp_particle_setSingleRipple(
-    u16 particleID, const cXyz* pos, const csXyz* angle = NULL,
-    const cXyz* scale = NULL, u8 alpha = 0xFF) {
+    u16 particleID, const cXyz* pos, const csXyz* angle = nullptr,
+    const cXyz* scale = nullptr, u8 alpha = 0xFF) {
   dPa_control_c* pc = ww_particle_control();
   return ww_particle_trace(
       particleID,
-      pc ? pc->setSingleRipple(particleID, pos, angle, scale, alpha) : NULL);
+      pc ? pc->setSingleRipple(particleID, pos, angle, scale, alpha) : nullptr);
 }
 inline void dComIfGp_particle_setStripes(u16 particleID, const cXyz* pos,
                                          const csXyz* angle, const cXyz* scale,
@@ -525,10 +527,10 @@ inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(
   dPa_control_c* pc = ww_particle_control();
   JPABaseEmitter* e =
       pc ? pc->setSimpleLand(code, pos, angle, s1, s2, s3, tevStr, id, flag)
-         : NULL;
+         : nullptr;
   ::zm::dev("WW ground puff: attribute {} -> particle {:#x}{}", code, *id,
             e ? "" : " (none)");
-  return e ? ww_particle_trace(u16(*id), e) : NULL;
+  return e ? ww_particle_trace(u16(*id), e) : nullptr;
 }
 inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) {
   dPa_control_c::forceDeleteEmitter(emitter);

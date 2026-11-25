@@ -268,7 +268,7 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
                               : nullptr;
     for (J3DModelData* d : {gale, ready}) {
       if (d != nullptr) {
-        for (u16 i = 0; i < d->getMaterialNum(); i++) {
+        for (u16 i = 0; i < d->getMaterialNum(); ++i) {
           d->getMaterialNodePointer(i)->getShape()->hide();
         }
       }
@@ -276,7 +276,7 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
     result = BoomerangDraw::g_orig(b);
     for (J3DModelData* d : {gale, ready}) {
       if (d != nullptr) {
-        for (u16 i = 0; i < d->getMaterialNum(); i++) {
+        for (u16 i = 0; i < d->getMaterialNum(); ++i) {
           d->getMaterialNodePointer(i)->getShape()->show();
         }
       }
@@ -327,9 +327,10 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     return;
   }
   const int full = info->mAttackPower;
-  const int dealt = std::max(1, int(f32(full) * scale + 0.5f));
-  info->mAttackPower = u16(dealt);
-  enemy->health = s16(before - dealt);
+  const int dealt =
+      std::max(1, static_cast<int>(static_cast<f32>(full) * scale + 0.5f));
+  info->mAttackPower = static_cast<u16>(dealt);
+  enemy->health = static_cast<s16>(before - dealt);
   // TP's full hit would have killed it
   if (enemy->health > 0 && info->mHitStatus == 2) {
     info->mHitStatus = 0;
@@ -339,8 +340,8 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     info->mHitStatus = 2;
   }
   ::zm::dev("WW item hit: {} health {} -> {} (TP {} x {:.2f})",
-            int(fopAcM_GetName(enemy)), int(before), int(enemy->health), full,
-            scale);
+            static_cast<int>(fopAcM_GetName(enemy)), static_cast<int>(before),
+            static_cast<int>(enemy->health), full, scale);
 }
 }  // namespace
 

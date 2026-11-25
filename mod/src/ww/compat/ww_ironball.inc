@@ -39,8 +39,8 @@ f32 g_zmIbHold[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
 bool zm_ironball_out() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != NULL && a->mEquipItem == ::dItemNo_IRONBALL_e &&
-         a->mHeldItemModel != NULL;
+  return a != nullptr && a->mEquipItem == ::dItemNo_IRONBALL_e &&
+         a->mHeldItemModel != nullptr;
 }
 
 namespace {
@@ -62,7 +62,7 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
     return -1;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
+  if (a == nullptr || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return FALSE;
   }
   if (zm_ironball_out()) {
@@ -120,7 +120,8 @@ bool zm_ironball_blocks(daPy_lk_c* b) {
 // slip.
 BOOL zm_ironball_guard(daPy_lk_c* b) {
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
-  const int spl = hit != NULL ? int(hit->GetAtSpl()) : 0;  // (TP's own class)
+  // (TP's own class)
+  const int spl = hit != nullptr ? int(hit->GetAtSpl()) : 0;
   ::zm::dev("ironball: the held ball blocked a blow (class {})", spl);
   if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) {
     return FALSE;
@@ -404,7 +405,7 @@ BOOL daPy_lk_c::procZmIronBall_init() {
 
 BOOL daPy_lk_c::procZmIronBall() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || !zm_ironball_out()) {
+  if (a == nullptr || !zm_ironball_out()) {
     return checkNextMode(0);
   }
   daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
@@ -416,8 +417,8 @@ BOOL daPy_lk_c::procZmIronBall() {
     // procIronBallMove: setShapeAngleToAtnActor, setBodyAngleXReadyAnime /
     // getBodyAngleXAtnActor - target eye - 40 from his body, +-0x2000, eased);
     // else the stick aims, turned like the Spinner's aim
-    fopAc_ac_c* target = checkAttentionLock() ? mpAttnActorLockOn : NULL;
-    if (target != NULL) {
+    fopAc_ac_c* target = checkAttentionLock() ? mpAttnActorLockOn : nullptr;
+    if (target != nullptr) {
       shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
       // (whirling, his walk sets where he goes)
       if (s_ibPreSwing) {
@@ -435,7 +436,7 @@ BOOL daPy_lk_c::procZmIronBall() {
     }
     // Z-targeting: he walks while it whirls (TP procIronBallMove: still during
     // the wind-up)
-    if (target != NULL && !s_ibPreSwing) {
+    if (target != nullptr && !s_ibPreSwing) {
       // (WW procAtnActorMove: every direction, faces the target)
       setSpeedAndAngleAtnActor();
       f32 morf = -1.0f;
@@ -450,7 +451,7 @@ BOOL daPy_lk_c::procZmIronBall() {
         offModeFlg(ModeFlg_00000001);
       }
       setBlendAtnMoveAnime(morf);
-    } else if (target == NULL && !s_ibPreSwing) {
+    } else if (target == nullptr && !s_ibPreSwing) {
       // not Z-targeting: he walks while it whirls too (user; TP stands still
       // aiming, procIronBallSubject), WW's heavy walk facing where he goes
       // (procMove), the throw that way
@@ -460,7 +461,7 @@ BOOL daPy_lk_c::procZmIronBall() {
     } else {
       mNormalSpeed = 0.0f;
       // the wind-up: the stick aims, turned like the Spinner's aim
-      if (target == NULL && mStickDistance > 0.05f) {
+      if (target == nullptr && mStickDistance > 0.05f) {
         const f32 x = mDoCPd_c::getStickX3D(PAD_1);
         shape_angle.y = s16(shape_angle.y - s16(600.0f * x * std::fabs(x)));
         current.angle.y = shape_angle.y;

@@ -30,7 +30,7 @@ int linktex_slot(J3DModelData* md) {
     return -1;
   }
   int slot = -1;
-  for (u16 i = 0; i < tex->getNum(); i++) {
+  for (u16 i = 0; i < tex->getNum(); ++i) {
     if (std::strcmp(names->getName(i), "linktexS3TC") == 0) {
       slot = i;
     }
@@ -57,7 +57,7 @@ void show_material(J3DModelData* md, const char* name, bool show) {
   if (!names) {
     return;
   }
-  for (u16 i = 0; i < md->getMaterialNum(); i++) {
+  for (u16 i = 0; i < md->getMaterialNum(); ++i) {
     if (std::strcmp(names->getName(i), name) != 0) {
       continue;
     }

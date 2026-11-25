@@ -60,7 +60,7 @@ struct VoiceRow {
 // (dProcDead_init_sub2 / dProcDead), 28 surprised (dProcSurprised), 32 ledge
 // climb (procHangClimb). TP callers (dusklight src/d/actor/d_a_alink*.inc /
 // d_a_alink.cpp) per line.
-const VoiceRow kVoices[] = {
+constexpr VoiceRow kVoices[] = {
     // sword
     // setSwordComboVoice (1st cuts), procHorseCutInit, throwBoomerang,
     // throwCopyRod, procCopyRodSwingInit, setGrabItemThrow (bombs)
@@ -308,7 +308,8 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   // right after it (ww_horse.inc zm_horse_flip_start) and voices it
   if (why != nullptr && std::strcmp(why, "horse") == 0 &&
       proc == daAlink_c::PROC_BACK_JUMP &&
-      (tp == u32(Z2SE_AL_V_BACKTEN) || tp == u32(Z2SE_AL_V_BACKTEN_FREE))) {
+      (tp == static_cast<u32>(Z2SE_AL_V_BACKTEN) ||
+       tp == static_cast<u32>(Z2SE_AL_V_BACKTEN_FREE))) {
     ::zm::dev(
         "voices: TP voice {:#x} {} muted (his WW backflip off her voices it)",
         tp, name);
@@ -330,8 +331,8 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   // underwater): map both to WW voice 23.
   if (proc == daAlink_c::PROC_DEAD) {
     const bool underwater =
-        tp == u32(Z2SE_AL_V_UNDER_WATER) ||
-        (tp == u32(Z2SE_AL_V_DIE) &&
+        tp == static_cast<u32>(Z2SE_AL_V_UNDER_WATER) ||
+        (tp == static_cast<u32>(Z2SE_AL_V_DIE) &&
          (a->checkNoResetFlg0(daPy_py_c::FLG0_WATER_IN_MOVE) ||
           !a->checkNoResetFlg0(daPy_py_c::FLG0_SWIM_UP) ||
           (dComIfGp_getOxygenShowFlag() && dComIfGp_getNowOxygen() == 0)));
@@ -347,9 +348,10 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
     trace_muted(tp, name, r == nullptr ? "no WW voice" : "table: muted", proc);
     return true;
   }
-  ::zm::ww_voice(u32(r->ww), pos, reverb);
+  ::zm::ww_voice(static_cast<u32>(r->ww), pos, reverb);
   ::zm::dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp,
-            name, int(r->ww), proc, why ? why : "outside Link's frames");
+            name, static_cast<int>(r->ww), proc,
+            why ? why : "outside Link's frames");
   return true;
 }
 
@@ -366,7 +368,7 @@ bool tp_voice_level_catch_all(daAlink_c* a, u32 tp) {
     s_seen.push_back(tp);
     ::zm::dev(
         "voices: TP looping voice {:#x} muted (no WW looping voice; TP proc {:#x})",
-        tp, int(a->mProcID));
+        tp, static_cast<int>(a->mProcID));
   }
   return true;
 }
@@ -376,8 +378,9 @@ namespace {
 // while he is shown
 bool on_se_start_impl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info,
                       s8 reverb, f32 pitch, f32 vol, f32 pan, f32 dolby, u8 u) {
-  const u32 v = id != nullptr ? u32(*id) : 0;
-  if (v >= u32(Z2SE_AL_V_ATTACK_S) && v <= u32(Z2SE_WL_V_TITLE_HOWL)) {
+  const u32 v = id != nullptr ? static_cast<u32>(*id) : 0;
+  if (v >= static_cast<u32>(Z2SE_AL_V_ATTACK_S) &&
+      v <= static_cast<u32>(Z2SE_WL_V_TITLE_HOWL)) {
     daAlink_c* a = daAlink_getAlinkActorClass();
     if (a != nullptr && tp_voice_catch_all(a, v, reverb, pos)) {
       return false;

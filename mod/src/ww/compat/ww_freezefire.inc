@@ -99,7 +99,7 @@ int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
   if (b->mStickDistance < 0.05f && std::fabs(b->mNormalSpeed) < 1.0f) {
     return 0;
   }
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     dBgS_AcchCir& c = b->mAcchCir[i];
     if (!c.ChkWallHit() || !zm_tp_damage_poly_any(c)) {
       continue;
@@ -133,7 +133,7 @@ void zm_freeze_shatter(daPy_lk_c* b) {
   // (sized for WW's big frozen enemies)
   static const cXyz thawScale(0.3f, 0.3f, 0.3f);
   dComIfGp_particle_set(dPa_name::ID_AK_JN_ICEHAHEN00, &pos);
-  ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_ICETHAW00, &pos, NULL,
+  ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_ICETHAW00, &pos, nullptr,
                               &thawScale);
   b->seStartMapInfo(JA_SE_CM_ICE_BREAK);
 }
@@ -144,7 +144,7 @@ void zm_freeze_smoke(daPy_lk_c* b) {
   static const u16 eff_joint[] = {CL_JNT_LARMB_JNT_e, CL_JNT_RARMB_JNT_e,
                                   CL_JNT_HATA_JNT_e, CL_JNT_NECK_JNT_e,
                                   CL_JNT_WAIST_JNT_e};
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 5; ++i) {
     cXyz pos;
     mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(eff_joint[i]), &pos);
     dComIfGp_particle_setP1(dPa_name::ID_IT_SN_LK_FREEZSMOKE00, &pos);
@@ -170,7 +170,7 @@ void zm_freeze_state(daPy_lk_c* b, bool on) {
 // Freeze)
 void zm_freeze_apply_tint() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   GXColorS10 want = {0, 0, 0, 0};
@@ -189,11 +189,11 @@ void zm_freeze_apply_tint() {
 
 // TP's ice blows (dCcD_MTRL_ICE)
 bool zm_tp_ice_hit(::dCcD_GObjInf* g) {
-  return g != NULL && g->GetAtMtrl() == ::dCcD_MTRL_ICE;
+  return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_ICE;
 }
 // TP's fire blows (dCcD_MTRL_FIRE): WW's flames (setDamageEmitter)
 bool zm_tp_fire_hit(::dCcD_GObjInf* g) {
-  return g != NULL && g->GetAtMtrl() == ::dCcD_MTRL_FIRE;
+  return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_FIRE;
 }
 
 // Frozen: TP's procDamage freeze, WW's look. dir: where the blow pushes him
@@ -242,7 +242,7 @@ BOOL daPy_lk_c::procZmFreeze() {
     // breaking out: the rest of his damage pose (WW stand-in for TP's escape)
     // for TP's escape time (procStEscape: ANM_FROZEN_FREE frame 7 -> 59 at 1.5
     // = 35 frames, free to act from frame 35 = 19)
-    mProcVar1.m34D2++;
+    ++mProcVar1.m34D2;
     const bool input =
         mStickDistance > 0.05f || (mItemTrigger & (BTN_A | BTN_B)) != 0;
     if (mProcVar1.m34D2 >= 35 || (mProcVar1.m34D2 >= 19 && input)) {
@@ -251,8 +251,8 @@ BOOL daPy_lk_c::procZmFreeze() {
     return TRUE;
   }
   // TP freezeTimerDamage
-  mProcVar0.m34D0--;
-  mProcVar1.m34D2++;
+  --mProcVar0.m34D0;
+  ++mProcVar1.m34D2;
   if (mProcVar1.m34D2 % 45 == 0) {
     setDamagePoint(-1.0f);
   }
@@ -391,7 +391,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ~Tint() { zm_freeze_apply_tint(); }
   } tint;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return false;
   }
   // (8: lava; quicksand is 4)
@@ -405,7 +405,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
                             b->m_HIO->mRestart.m.field_0x4);
       b->m32E4.makeEmitter(dPa_name::ID_AK_SN_HIDARUMAFIRE,
                            b->mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e),
-                           &b->current.pos, NULL);
+                           &b->current.pos, nullptr);
       b->voiceStart(4);
       b->seStartMapInfo(JA_SE_LK_FALL_MAGMA);
       puppetAnm = daPy_lk_c::ANM_LAVADAM;
@@ -467,7 +467,7 @@ void zm_freeze_water_check(daPy_lk_c* b) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || ::fopAcM_GetRoomNo(a) != 0) {
+  if (a == nullptr || ::fopAcM_GetRoomNo(a) != 0) {
     return;
   }
   a->current.pos = b->current.pos;

@@ -94,10 +94,10 @@ namespace ww {
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
 // ww_engine.hpp) ----
 namespace {
-dPa_control_c* g_particleControl = NULL;
-JKRSolidHeap* g_particleHeap = NULL;
+dPa_control_c* g_particleControl = nullptr;
+JKRSolidHeap* g_particleHeap = nullptr;
 // common.jpc: JPA keeps pointers into it, so it lives as long as the control
-u8* g_jpcData = NULL;
+u8* g_jpcData = nullptr;
 bool g_particleFailed = false;
 
 // Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does:
@@ -116,11 +116,11 @@ class ParticlePacket : public J3DPacket {
     // GameCube defaults WW's JParticle assumes but never sets: TP's materials
     // leave TEV swap tables/modes behind, which turns intensity textures into
     // one channel (red)
-    for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
+    for (int i = 0; i < GX_MAX_TEVSWAP; ++i) {
       GXSetTevSwapModeTable(GXTevSwapSel(i), GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
                             GX_CH_ALPHA);
     }
-    for (int i = 0; i < GX_MAX_TEVSTAGE; i++) {
+    for (int i = 0; i < GX_MAX_TEVSTAGE; ++i) {
       GXSetTevSwapMode(GXTevStageID(i), GX_TEV_SWAP0, GX_TEV_SWAP0);
     }
     g_particleControl->drawNormal(&info);
@@ -147,7 +147,7 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
       for (const char* p = e; *p;) {
         v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
         while (*p == ',' || *p == ' ') {
-          p++;
+          ++p;
         }
         if (v.size() > 32) {
           break;
@@ -159,7 +159,7 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
   if (emitter &&
       std::find(s_off.begin(), s_off.end(), particleID) != s_off.end()) {
     emitter->becomeInvalidEmitter();
-    return NULL;
+    return nullptr;
   }
   static std::vector<u16> s_seen;
   if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {
@@ -198,7 +198,10 @@ void hammer_whirl(void* emitter, MtxP mtx) {
 // Loads Wind Waker's common particles (charge sparks, spin swirl, hit
 // sparks...) once.
 bool ww_particles_init() {
-  using namespace ww;
+  using ww::g_jpcData;
+  using ww::g_particleControl;
+  using ww::g_particleFailed;
+  using ww::g_particleHeap;
   if (g_particleControl) {
     return true;
   }

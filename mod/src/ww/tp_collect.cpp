@@ -142,7 +142,7 @@ void copy_text(TEXT_SPAN dst, const char* src) {
 void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
                     f32 k) {
   keep->push_back({p, p->getAlpha()});
-  p->setAlpha(u8(p->getAlpha() * k));
+  p->setAlpha(static_cast<u8>(p->getAlpha() * k));
   for (JSUTreeIterator<J2DPane> it(p->getFirstChild()); it != p->getEndChild();
        ++it) {
     set_alpha_tree(it.getObject(), keep, k);
@@ -156,7 +156,7 @@ bool g_cursorAgain = false;
 
 class ZmRestore : public J2DPane {
  public:
-  ZmRestore(const JGeometry::TBox2<f32>& box)
+  explicit ZmRestore(const JGeometry::TBox2<f32>& box)
       : J2DPane(MULTI_CHAR('zm_swl_r'), box) {}
   void drawSelf(f32, f32, Mtx*) override;
   void drawSelf(f32, f32) override {}
@@ -217,7 +217,7 @@ class ZmButton : public J2DPane {
     }
     if (!link_switch_allowed()) {  // greyed: dimmed
       for (J2DPane* c : mMoved) {
-        set_alpha_tree(c, &mAlphas, f32(g_look.dim) / 255.0f);
+        set_alpha_tree(c, &mAlphas, static_cast<f32>(g_look.dim) / 255.0f);
       }
     }
     // narrow windows (taller than 4:3): TP's layout narrows there and its text
@@ -329,7 +329,7 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
   // its place in TP's cursor grid: TP's cursor and selection frame go to
   // mpSelPm[x][y] (TP's _delete frees it)
   if (g_button != nullptr && c->mpSelPm[kX][kY] == nullptr) {
-    c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, NULL);
+    c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, nullptr);
     // closed on it: opens on it again, as TP's own places (TP reset it to its
     // first)
     if (wasOnButton) {
@@ -403,7 +403,7 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   c->field_0x259 = ox;
   c->field_0x25a = oy;
   if (!tpMoved) {
-    Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, nullptr, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
   }
   c->cursorPosSet();
@@ -435,13 +435,13 @@ void on_set_item_name(ModContext*, void* args, void*, void*) {
 // greyed
 void press(dMenu_Collect2D_c* c) {
   if (!link_switch_allowed()) {
-    Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, NULL, 0, 0, 1.0f, 1.0f, -1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
     ::zm::dev("collect: Switch Link greyed (can't)");
     return;
   }
   link_switch_set_pending(!link_switch_pending());
-  mDoAud_seStart(Z2SE_SY_ITEM_SET_X, NULL, 0, 0);
+  mDoAud_seStart(Z2SE_SY_ITEM_SET_X, nullptr, 0, 0);
   dMeter2Info_set2DVibration();
   c->setItemNameString(c->mCursorX, c->mCursorY);
 }
@@ -494,7 +494,7 @@ void on_draw(ModContext*, void* args, void*, void*) {
         }
       }
       size_t lineStart = 0, lastSpace = std::string::npos;
-      for (size_t i = 0; i < text.size(); i++) {
+      for (size_t i = 0; i < text.size(); ++i) {
         if (text[i] == ' ') {
           lastSpace = i;
         }
@@ -567,7 +567,7 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
   if (burn != 0) {
     a->field_0x2fcb = burn;
     ::zm::dev("shield: menu closed, WW Link's shield burns on (timer {})",
-              int(burn));
+              static_cast<int>(burn));
   }
 }
 }  // namespace

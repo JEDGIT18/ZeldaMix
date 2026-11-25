@@ -41,7 +41,7 @@ void zm_sand_trace(::daAlink_c* a);  // (dev, below)
 // After his execute
 void zm_sand_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   // TP Link's field_0x3458 / 0x345c
@@ -174,7 +174,7 @@ constexpr f32 kWwSandSinkScale = 92.5f / 150.0f;
 void zm_sand_concat(daPy_lk_c* b) {
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass();
       s_sandDrown &&
-      (a == NULL || a->mProcID != ::daAlink_c::PROC_LAVA_RETURN)) {
+      (a == nullptr || a->mProcID != ::daAlink_c::PROC_LAVA_RETURN)) {
     zm_sand_drown_end(b);
   }
   if (s_sandTilt > 0.0f) {  // (swallowed on a slope: he drowns in its plane)
@@ -228,11 +228,12 @@ void zm_sand_legs(int jointNo, J3DTransformInfo* info) {
 // and the camera are
 void zm_sand_trace(::daAlink_c* a) {
   static int s_n = 0;
-  if (!s_sandTrace || a == NULL ||
+  if (!s_sandTrace || a == nullptr ||
       (a->mProcID != ::daAlink_c::PROC_LAVA_RETURN && s_sandSink > -1.0f)) {
     return;
   }
-  if (a->mProcID == ::daAlink_c::PROC_LAVA_RETURN && a->mpLinkModel != NULL) {
+  if (a->mProcID == ::daAlink_c::PROC_LAVA_RETURN &&
+      a->mpLinkModel != nullptr) {
     // each frame, over the sand (TP Link's pos): TP Link's head top, hands
     // (TP's joints 9 / 14), root
     const f32 y0 = a->current.pos.y, sn = cM_ssin(a->shape_angle.y),
@@ -300,7 +301,7 @@ struct ZmSandKey {
   // to the raised hand upright
   f32 lean;
 };
-const ZmSandKey kSandDrown[] = {
+constexpr ZmSandKey kSandDrown[] = {
     {0.0f, 0.0f, 0.0f, 0.0f, 0.0f},      {12.0f, 12.0f, -1.0f, 10.0f, 0.0f},
     {20.0f, 20.0f, -2.0f, 28.0f, 0.4f},  {24.0f, 23.0f, -4.0f, 36.0f, 0.65f},
     {28.0f, 26.0f, -8.0f, 42.0f, 0.9f},  {31.0f, 27.0f, -16.0f, 44.0f, 1.0f},
@@ -318,7 +319,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
   static f32 s_lift = 0.0f;
   static int s_n = 0;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || proc != ::daAlink_c::PROC_LAVA_RETURN ||
+  if (a == nullptr || proc != ::daAlink_c::PROC_LAVA_RETURN ||
       a->field_0x3198 != 4) {
     zm_sand_drown_end(b);
     return false;
@@ -335,7 +336,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     }
     // (his head joint over TP Link's pos as last drawn; SWIMDIE's is 2 under
     // its origin at frame 0)
-    const f32 head = b->mpCLModel != NULL
+    const f32 head = b->mpCLModel != nullptr
                          ? b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e)[1][3] -
                                a->current.pos.y
                          : 0.0f;
@@ -348,7 +349,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
   const ZmSandKey* k = kSandDrown;
   const ZmSandKey* const end = kSandDrown + std::size(kSandDrown) - 1;
   while (k + 1 < end && f >= k[1].tp) {
-    k++;
+    ++k;
   }
   const f32 t =
       cLib_minMaxLimit<f32>((f - k[0].tp) / (k[1].tp - k[0].tp), 0.0f, 1.0f);
@@ -362,7 +363,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
   f32 offset = k[0].offset + (k[1].offset - k[0].offset) * t +
                s_lift * std::max(0.0f, 1.0f - f / 12.0f);
   if (s_n < int(kSandMorf)) {  // with the pose's blend
-    s_n++;
+    ++s_n;
     offset = s_off0 + (offset - s_off0) * (f32(s_n) / kSandMorf);
   }
   s_sandSink = offset / kWwSandSinkScale;  // (zm_sand_concat draws it scaled)
@@ -381,7 +382,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     tr->setFrame(ww);
   }
   b->m3530 = b->m3532 = u16(ww);  // (its face)
-  if (s_sandTrace && b->mpCLModel != NULL) {
+  if (s_sandTrace && b->mpCLModel != nullptr) {
     const f32 sn = cM_ssin(b->shape_angle.y), cs = cM_scos(b->shape_angle.y);
     auto y = [&](int j, f32 along) {
       MtxP m = b->mpCLModel->getAnmMtx(j);

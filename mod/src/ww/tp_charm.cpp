@@ -223,16 +223,16 @@ void lab_drain() {
   if (s_on && g_boss != nullptr && s_v[2] > 0 && g_boss->health == 0 &&
       s_started != fopAcM_GetID(g_boss) && !dComIfGp_event_runCheck()) {
     s_started = fopAcM_GetID(g_boss);
-    g_boss->health = s16(s_v[2]);
+    g_boss->health = static_cast<s16>(s_v[2]);
     dev("lab: boss health set to {}", s_v[2]);
   }
-  if (!s_on || g_boss == nullptr || g_frame % u32(s_v[1]) != 0 ||
+  if (!s_on || g_boss == nullptr || g_frame % static_cast<u32>(s_v[1]) != 0 ||
       dComIfGp_event_runCheck()) {
     return;
   }
   if (g_boss->health > s_v[0]) {
-    g_boss->health -= s16(s_v[0]);
-    dev("lab: boss drained to {}", int(g_boss->health));
+    g_boss->health -= static_cast<s16>(s_v[0]);
+    dev("lab: boss drained to {}", static_cast<int>(g_boss->health));
   }
 }
 
@@ -266,19 +266,21 @@ void zako_frame(bool show) {
   if (t != nullptr) {
     const int max = max_health(t), hp = std::max<int>(0, t->health);
     if (fopAcM_GetID(t) != g_zako.id || hp != g_zako.hp || max != g_zako.max) {
-      dev("charm: enemy bar {:#x} (id {}) health {}/{}", int(fopAcM_GetName(t)),
-          int(fopAcM_GetID(t)), hp, max);
+      dev("charm: enemy bar {:#x} (id {}) health {}/{}",
+          static_cast<int>(fopAcM_GetName(t)),
+          static_cast<int>(fopAcM_GetID(t)), hp, max);
     }
     g_zako.id = fopAcM_GetID(t);
     g_zako.hp = hp;
     g_zako.max = max;
-    g_zako.ratio = std::clamp(f32(hp) / f32(max), 0.0f, 1.0f);
+    g_zako.ratio =
+        std::clamp(static_cast<f32>(hp) / static_cast<f32>(max), 0.0f, 1.0f);
     if (g_zako.fade < 10) {
-      g_zako.fade++;
+      ++g_zako.fade;
     }
   } else {
     if (g_zako.fade > 0) {
-      g_zako.fade--;
+      --g_zako.fade;
     }
     if (g_zako.fade == 0 && g_zako.id != fpcM_ERROR_PROCESS_ID_e) {
       dev("charm: enemy bar off");
@@ -307,44 +309,46 @@ void boss_frame(bool show) {
     if (fopAcM_GetID(g_boss) != s_tracedId || st != s_tracedState ||
         std::strcmp(s_traced, info.src) != 0) {
       dev("charm: boss {:#x} {} -> fill {:.2f} begun {} beaten {} arena {}",
-          int(fopAcM_GetName(g_boss)), info.src, info.fill, int(info.begun),
-          int(info.beaten), int(info.arena));
+          static_cast<int>(fopAcM_GetName(g_boss)), info.src, info.fill,
+          static_cast<int>(info.begun), static_cast<int>(info.beaten),
+          static_cast<int>(info.arena));
       s_tracedId = fopAcM_GetID(g_boss);
       s_tracedState = st;
       std::snprintf(s_traced, sizeof(s_traced), "%s", info.src);
     }
   }
   if (b != nullptr) {
-    const int max = 1000, hp = int(info.fill * 1000.0f + 0.5f);
+    const int max = 1000, hp = static_cast<int>(info.fill * 1000.0f + 0.5f);
     // a new fight: WW's intro again (WW: a new meter per stage)
     if (fopAcM_GetID(b) != s.id) {
       s = Boss();
       s.id = fopAcM_GetID(b);
-      s.skullEnd = int(cM_rndF(200.0f) + 300.0f);
-      s.eyeEnd = int(cM_rndF(18.0f) + 40.0f) * 2;
-      dev("charm: boss bar {:#x} (id {})", int(fopAcM_GetName(b)), int(s.id));
+      s.skullEnd = static_cast<int>(cM_rndF(200.0f) + 300.0f);
+      s.eyeEnd = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
+      dev("charm: boss bar {:#x} (id {})", static_cast<int>(fopAcM_GetName(b)),
+          static_cast<int>(s.id));
     }
     s.hp = hp;
     s.max = max;
     s.ratio = std::clamp(info.fill, 0.0f, 1.0f);
     if (s.intro < 30) {
-      s.intro++;
+      ++s.intro;
     }
     if (s.fade < 10) {
-      s.fade++;
+      ++s.fade;
     } else {  // WW dMeter_bossAnime: the skull's chatter, then its eyes
       if (++s.skull >= s.skullEnd) {
         s.skull = 0;
-        s.skullEnd = int(cM_rndF(200.0f) + 300.0f);
+        s.skullEnd = static_cast<int>(cM_rndF(200.0f) + 300.0f);
       }
       if (++s.eye == s.eyeEnd) {
         s.eye = 0;
-        s.eyeEnd = int(cM_rndF(18.0f) + 40.0f) * 2;
+        s.eyeEnd = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
         s.eyeOn = !s.eyeOn;
       }
     }
   } else if (s.fade > 0) {
-    s.fade--;
+    --s.fade;
   }
 }
 
@@ -362,8 +366,9 @@ void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr,
   if (x1 <= x0 || y1 <= y0 || a <= 0.0f) {
     return;
   }
-  const JUtility::TColor c(u8(r), u8(gr), u8(b),
-                           u8(std::clamp(a, 0.0f, 255.0f)));
+  const JUtility::TColor c(static_cast<u8>(r), static_cast<u8>(gr),
+                           static_cast<u8>(b),
+                           static_cast<u8>(std::clamp(a, 0.0f, 255.0f)));
   g->setColor(c, c, c, c);
   g->fillBox(JGeometry::TBox2<f32>(x0, y0, x1, y1));
 }
@@ -379,13 +384,13 @@ void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 halfH,
     return;
   }
   const f32 fill = std::min(len, full);
-  const f32 seg = full / f32(tiles * 2);
-  for (int i = 0; i < tiles * 2; i++) {
-    const f32 s0 = seg * f32(i);
+  const f32 seg = full / static_cast<f32>(tiles * 2);
+  for (int i = 0; i < tiles * 2; ++i) {
+    const f32 s0 = seg * static_cast<f32>(i);
     if (s0 >= fill) {
       break;
     }
-    const f32 s1 = std::min(fill, seg * f32(i + 1));
+    const f32 s1 = std::min(fill, seg * static_cast<f32>(i + 1));
     if (i & 1) {
       box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 225, 35, 33, a);
     } else {
@@ -406,10 +411,10 @@ f32 skull_lift(int frame) {
   if (frame <= 0 || frame >= 40) {
     return 0.0f;
   }
-  for (size_t i = 1; i < sizeof(kKeys) / sizeof(kKeys[0]); i++) {
-    if (f32(frame) <= kKeys[i].f) {
-      const f32 t =
-          (f32(frame) - kKeys[i - 1].f) / (kKeys[i].f - kKeys[i - 1].f);
+  for (size_t i = 1; i < sizeof(kKeys) / sizeof(kKeys[0]); ++i) {
+    if (static_cast<f32>(frame) <= kKeys[i].f) {
+      const f32 t = (static_cast<f32>(frame) - kKeys[i - 1].f) /
+                    (kKeys[i].f - kKeys[i - 1].f);
       return kKeys[i - 1].v + (kKeys[i].v - kKeys[i - 1].v) * t;
     }
   }
@@ -426,15 +431,16 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
     cXyz p;
     mDoLib_project(&t->attention_info.position, &p);
     // (critic r1: behind the camera it projects far out)
-    if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) {
+    if (std::fabs(p.x) < 1.0e4f && std::fabs(p.y) < 1.0e4f) {
       s_last = p;
     }
   }
-  if (std::fabs(s_last.x) >= 1e4f || std::fabs(s_last.y) >= 1e4f) {
+  if (std::fabs(s_last.x) >= 1.0e4f || std::fabs(s_last.y) >= 1.0e4f) {
     return;
   }
   // WW fopMsgM_valueIncrease(10, n, 0)
-  const f32 a = hud * (f32(g_zako.fade) / 10.0f) * (f32(g_zako.fade) / 10.0f);
+  const f32 a = hud * (static_cast<f32>(g_zako.fade) / 10.0f) *
+                (static_cast<f32>(g_zako.fade) / 10.0f);
   // WWHD (critic r1, _ref/wwhd_bow aim_locked): the frame's top-left corner at
   // the lock arrow's tip (the attention point, the arrow's model origin:
   // ww_attention.cpp); on the right half (WW's flip) its top-right corner there
@@ -442,8 +448,8 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
   const f32 cx = 0.5f * (left + right);
   const f32 x0 =
       (s_last.x > cx ? s_last.x - (110.5f - 8.0f) * s : s_last.x + 8.0f * s) +
-      f32(g_markDx) * s;
-  const f32 y = s_last.y + 9.9f * s + f32(g_markDy) * s;
+      static_cast<f32>(g_markDx) * s;
+  const f32 y = s_last.y + 9.9f * s + static_cast<f32>(g_markDy) * s;
   // EnemyHP_00: frame W_EnemyBaseHP_00 221 x 33 scaled 0.5 x 0.6 at -8, base
   // 101 x 12 at -3, bar 95 x 6 at 0 (left-centre)
   box(g, x0 - 8.0f * s, y - 9.9f * s, x0 + (-8.0f + 110.5f) * s, y + 9.9f * s,
@@ -535,19 +541,20 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     s_skull = picture("skull");
     s_jaw = picture("jaw");
     s_eye = picture("eye");
-    dev("charm: boss skull textures {} {} {}", (void*)s_skull, (void*)s_jaw,
-        (void*)s_eye);
+    dev("charm: boss skull textures {} {} {}", reinterpret_cast<void*>(s_skull),
+        reinterpret_cast<void*>(s_jaw), reinterpret_cast<void*>(s_eye));
   }
-  const f32 a = hud * (f32(b.fade) / 10.0f) * (f32(b.fade) / 10.0f);
+  const f32 a = hud * (static_cast<f32>(b.fade) / 10.0f) *
+                (static_cast<f32>(b.fade) / 10.0f);
   // WW intro: the meter rises from 80 (GC units: 120 layout units) below while
   // its bar is empty, then the bar fills
   f32 drop = 0.0f, scale = b.ratio;
   if (b.intro <= 10) {
-    const f32 v = f32(10 - b.intro) / 10.0f;
+    const f32 v = static_cast<f32>(10 - b.intro) / 10.0f;
     drop = v * v * 120.0f;
     scale = 0.0f;
   } else if (b.intro < 30) {
-    scale = b.ratio * f32(b.intro - 10) / 20.0f;
+    scale = b.ratio * static_cast<f32>(b.intro - 10) / 20.0f;
   }
   // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
   const f32 baseY = cy + 301.0f * sH;
@@ -577,7 +584,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
   // skull's space (glow, alpha); the chatter lifts the skull and drops the jaw
   const f32 lift = b.fade >= 10 ? skull_lift(b.skull) : 0.0f;
   const f32 ix = nx - 202.0f * s, iy = ny;
-  const u8 ia = u8(std::clamp(255.0f * a, 0.0f, 255.0f));
+  const u8 ia = static_cast<u8>(std::clamp(255.0f * a, 0.0f, 255.0f));
   const f32 skX = ix, skY = iy - (3.0f + lift) * s;
   if (s_jaw != nullptr) {
     s_jaw->setAlpha(ia);
@@ -593,11 +600,13 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
   // (LoopBossIcon_00_BossEye.bflan)
   f32 eyeA = 0.0f;
   if (b.fade >= 10 && b.eyeOn) {
-    eyeA = std::clamp(std::min(f32(b.eye) / 5.0f, f32(b.eyeEnd - b.eye) / 5.0f),
+    eyeA = std::clamp(std::min(static_cast<f32>(b.eye) / 5.0f,
+                               static_cast<f32>(b.eyeEnd - b.eye) / 5.0f),
                       0.0f, 1.0f);
   }
   if (s_eye != nullptr && eyeA > 0.0f) {
-    s_eye->setAlpha(u8(std::clamp(255.0f * a * eyeA, 0.0f, 255.0f)));
+    s_eye->setAlpha(
+        static_cast<u8>(std::clamp(255.0f * a * eyeA, 0.0f, 255.0f)));
     for (const f32 ex : {-10.1f, 10.0f}) {
       s_eye->draw(skX + (ex * 0.7f - 4.2f) * s, skY + (0.7f - 4.2f) * s,
                   8.4f * s, 8.4f * s, false, false, false);
@@ -624,7 +633,7 @@ int heros_charm_button(u8 btn) {
   if (on) {
     save_byte() |= kWornBit;
   } else {
-    save_byte() &= u8(~kWornBit);
+    save_byte() &= static_cast<u8>(~kWornBit);
   }
   ww_se_start(on ? kSeEquipOn : kSeEquipOff, nullptr, 0, 0);
   dev("charm: {} ({})", on ? "worn" : "taken off", btn == 0 ? "X" : "Y");
@@ -645,7 +654,7 @@ bool heros_charm_mask_shown() {
 }
 
 void heros_charm_frame() {
-  g_frame++;
+  ++g_frame;
   lab_worn();
   if (!ww_item_owned(kRingHerosCharm)) {
     g_seen.clear();

@@ -95,7 +95,7 @@ void zm_twgate_trace(::daAlink_c* tp) {
   ::dEvent_manager_c& em = ::dComIfGp_getEventManager();
   ::dEvDtEvent_c* ev =
       em.mCurrentEvId != -1 ? em.getEventData(em.mCurrentEvId) : nullptr;
-  for (int i = 0; ev != nullptr && i < ev->getNStaff(); i++) {
+  for (int i = 0; ev != nullptr && i < ev->getNStaff(); ++i) {
     ::dEvDtStaff_c* st = em.getBase().getStaffP(ev->getStaff(i));
     const int c = st->getCurrentCut();
     ::zm::dev("twilight gate: staff {} type {} cut {} '{}'", st->getName(),

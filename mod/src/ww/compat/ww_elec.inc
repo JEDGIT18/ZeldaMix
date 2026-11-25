@@ -29,7 +29,7 @@ fpc_ProcID s_elecOwner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink it runs for
 // the event that runs is the shock's: compulsory, in Link's name
 bool zm_elec_event_runs() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != NULL && ::dComIfGp_event_runCheck() &&
+  return a != nullptr && ::dComIfGp_event_runCheck() &&
          ::dComIfGp_getEvent()->getMode() == ::dEvt_mode_COMPULSORY_e &&
          ::dComIfGp_getEvent()->getPt1() == (fopAc_ac_c*)a;
 }
@@ -46,7 +46,7 @@ constexpr s16 kElecHold = 0x2D;  // TP procCoElecDamageInit: mProcVar0
 }  // namespace
 
 bool zm_tp_elec_hit(::dCcD_GObjInf* g) {
-  return g != NULL && g->GetAtMtrl() == ::dCcD_MTRL_ELECTRIC;
+  return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_ELECTRIC;
 }
 
 // its event, as TP orders it (port rule)
@@ -71,16 +71,17 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   s_elecSword = sword;
   s_elecLarge = false;
-  if (!sword && b->mCyl.ChkTgHit() && a != NULL) {
+  if (!sword && b->mCyl.ChkTgHit() && a != nullptr) {
     ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
     // (TP's own class number)
-    const int spl = g != NULL ? int(g->GetAtSpl()) : int(b->mStts.GetAtSpl());
+    const int spl =
+        g != nullptr ? int(g->GetAtSpl()) : int(b->mStts.GetAtSpl());
     s_elecLarge = a->checkLargeAttack(spl) || a->checkHugeAttack(spl);
     if (fopAc_ac_c* by = b->mCyl.GetTgHitAc()) {
       by->actor_status |= ::fopAcStts_STAFF_EXTRA_e;
     }
   }
-  s_elecCam = a != NULL &&
+  s_elecCam = a != nullptr &&
               !::dComIfGp_checkCameraAttentionStatus(a->field_0x317c, 2) &&
               !::dComIfGp_checkCameraAttentionStatus(a->field_0x317c, 0x20);
   if (s_elecCam) {
@@ -89,7 +90,7 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
   s_elecOn = true;
   s_elecThrown = false;
   s_elecRelease = 0;
-  s_elecOwner = a != NULL ? fopAcM_GetID(a) : fpcM_ERROR_PROCESS_ID_e;
+  s_elecOwner = a != nullptr ? fopAcM_GetID(a) : fpcM_ERROR_PROCESS_ID_e;
   // (WW's shock line 44 has no sound known: the one TP Link's shock voice plays
   // as, tp_voices.cpp)
   b->voiceStart(2);
@@ -205,7 +206,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
               b != nullptr ? int(b->mCurProc) : -1, int(wwRan), int(same));
   }
   if (s_elecRelease > 0) {
-    s_elecRelease--;
+    --s_elecRelease;
     if (zm_elec_event_runs()) {
       s_elecRelease = 0;
       s_elecEndAt = u32(g_Counter.mTimer);

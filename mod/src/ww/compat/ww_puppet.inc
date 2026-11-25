@@ -307,13 +307,14 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
   s_tp.param0 = tp->mDemo.getParam0();
   s_tp.frame = tp->mUnderFrameCtrl[0].getFrame();
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  s_tp.length = anm != NULL ? f32(anm->getFrameMax()) : 1.0f;
+  s_tp.length = anm != nullptr ? f32(anm->getFrameMax()) : 1.0f;
   // (TP: after the push, the rattle)
   s_tp.lockRattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;
   if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
     fopAc_ac_c* box = ::fopAcM_getEventPartner(tp);
-    s_tp.chest =
-        (box != NULL && fopAcM_GetName(box) == ::fpcNm_TBOX_e) ? box : nullptr;
+    s_tp.chest = (box != nullptr && fopAcM_GetName(box) == ::fpcNm_TBOX_e)
+                     ? box
+                     : nullptr;
     s_tp.chestShape =
         s_tp.chest != nullptr ? ((::daTbox_c*)box)->getShapeType() : 0;
   }
@@ -377,7 +378,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
       s_getOn = true;
       s_getFrom = tp->shape_angle.y;
       camera_class* cam = (camera_class*)::dComIfGp_getCamera(0);
-      s_getDelta = cam != NULL
+      s_getDelta = cam != nullptr
                        ? s16(tp->shape_angle.y - ::fopCamM_GetAngleY(cam))
                        : s16(0);
     }
@@ -430,7 +431,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
   // hand is
   if (s_tp.proc == ::daAlink_c::PROC_GET_ITEM) {
     fopAc_ac_c* item = ::fopAcM_getItemEventPartner(tp);
-    if (item != NULL && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
+    if (item != nullptr && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
       ::daDitem_c* di = (::daDitem_c*)item;
       MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
       // (WWHD: beside his raised hand, level with it, toward his head - his
@@ -458,7 +459,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
         daPy_matAnm_c::setMorfFrame(0);
         static f32 s_getEye = 0.0f;
         cLib_addCalc(&s_getEye, g_zmItemEyeUp, 0.5f, 0.08f, 0.02f);
-        for (int e = 0; e < 2; e++) {
+        for (int e = 0; e < 2; ++e) {
           b->m_tex_eye_scroll[e]->setNowOffsetY(s_getEye);
           b->m_tex_eye_scroll[e]->setNowOffsetX(0.0f);
         }
@@ -482,5 +483,5 @@ bool zm_puppet_look(daPy_lk_c* b, cXyz* out) {
 }
 
 bool zm_puppet_on(daPy_lk_c* b) {
-  return b != NULL && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e;
+  return b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e;
 }

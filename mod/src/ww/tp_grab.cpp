@@ -42,12 +42,14 @@ void settle_helmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
   if (fopAcM_GetName(actor) != fpcNm_E_MM_MT_e) {
     return;
   }
-  e_mm_mt_class* helmet = (e_mm_mt_class*)actor;
-  const s16 base = s16(link->shape_angle.y + 0x4000);
-  const s16 delta = s16(helmet->m_rotation.y - base);
-  const s16 carry = (delta > 0x4000 || delta < -0x4000) ? s16(-0x8000) : s16(0);
-  helmet->m_rotation.y = s16(base + carry);
-  helmet->m_rotation.z = s16(0x8000);
+  e_mm_mt_class* helmet = reinterpret_cast<e_mm_mt_class*>(actor);
+  const s16 base = static_cast<s16>(link->shape_angle.y + 0x4000);
+  const s16 delta = static_cast<s16>(helmet->m_rotation.y - base);
+  const s16 carry = (delta > 0x4000 || delta < -0x4000)
+                        ? static_cast<s16>(-0x8000)
+                        : static_cast<s16>(0);
+  helmet->m_rotation.y = static_cast<s16>(base + carry);
+  helmet->m_rotation.z = static_cast<s16>(0x8000);
   // caught from its pulled-off update (e_mm_mt_hagare), which then copies its
   // shape angles into m_rotation (daE_MM_MT_Execute action 1): those too
   actor->shape_angle.y = helmet->m_rotation.y;
@@ -147,7 +149,7 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
   AttOwnerPos::g_orig(self);
   if (ww_link_active() && self->mpPlayer != nullptr &&
       fopAcM_GetName(self->mpPlayer) == fpcNm_ALINK_e &&
-      !((daPy_py_c*)self->mpPlayer)->checkNowWolf()) {
+      !(static_cast<daPy_py_c*>(self->mpPlayer))->checkNowWolf()) {
     self->mOwnerAttnPos.y = self->mpPlayer->current.pos.y + 150.0f -
                             daPy_py_c::getAttentionOffsetY();
   }

@@ -105,7 +105,7 @@ void zm_ped_read() {
   }
   std::fclose(f);
   if (n > 0) {
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       s_pedRows[i] = rows[i];
     }
     s_pedRowN = n;
@@ -145,7 +145,7 @@ bool zm_pedestal_check(daPy_lk_c* b) {
       s_done = 1;
     }
   }
-  if (b->mpAttnEntryA == NULL || b->mpAttnActorA == NULL) {
+  if (b->mpAttnEntryA == nullptr || b->mpAttnActorA == nullptr) {
     return false;
   }
   if (b->mpAttnEntryA->mType != ::fopAc_attn_ETC_e) {
@@ -194,7 +194,7 @@ bool zm_shield_back(daPy_lk_c* b) {
 // not one of them.
 bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tp == NULL) {
+  if (tp == nullptr) {
     return false;
   }
   zm_ped_read();
@@ -213,7 +213,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // (TP: the hold after the stick)
     const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
     int row = -1;
-    for (int i = 0; i < s_pedRowN; i++) {
+    for (int i = 0; i < s_pedRowN; ++i) {
       if (s_pedRows[i].phase == phase && tpFrame >= s_pedRows[i].tpFrom) {
         row = i;
       }

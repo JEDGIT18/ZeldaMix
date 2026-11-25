@@ -119,7 +119,7 @@ void horse_fp_arrow(daArrow_c* a) {
       a->current.angle.y = d.atan2sX_Z();
       a->current.angle.x = d.atan2sY_XZ();
       a->shape_angle.y = a->current.angle.y;
-      a->shape_angle.x = s16(-a->current.angle.x);
+      a->shape_angle.x = static_cast<s16>(-a->current.angle.x);
     }
     const cXyz off = a->current.pos - h.eye;
     ::zm::dev(
@@ -180,8 +180,9 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
     // (TP asks every frame for both buttons; it acts on a press)
     if (a->mItemTrigger & (1 << btn)) {
       ::zm::dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}",
-                btn == 0 ? "X" : "Y", int(ww_ring_select(a->mSelectItemId)),
-                int(ww_ring_select(btn)), r);
+                btn == 0 ? "X" : "Y",
+                static_cast<int>(ww_ring_select(a->mSelectItemId)),
+                static_cast<int>(ww_ring_select(btn)), r);
     }
   }
   if (retval) {

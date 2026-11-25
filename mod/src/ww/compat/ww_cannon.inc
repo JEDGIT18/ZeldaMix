@@ -25,7 +25,7 @@ void ww_lab_story() {
   s_done = true;
   // eldin: Faron and Eldin twilights only (Death Mountain's Gorons)
   const bool eldin = std::strcmp(s_story, "eldin") == 0;
-  for (int lv = 0; lv < (eldin ? 2 : 3); lv++) {
+  for (int lv = 0; lv < (eldin ? 2 : 3); ++lv) {
     ::dComIfGs_onDarkClearLV(lv);
   }
   if (!eldin) {
@@ -137,14 +137,14 @@ void ww_lab_cannon(::daAlink_c* alink) {
 // procHookshotFly_init sets too). Port rule "hook bg carry" (d_a_hookshot.cpp).
 namespace {
 fpc_ProcID s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
-}
+}  // namespace
 
 void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
   if (!::dComIfG_Bgsp().ChkMoveBG_NoDABg(poly)) {
     return;
   }
   fopAc_ac_c* a = ::dComIfG_Bgsp().GetActorPointer(poly);
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);

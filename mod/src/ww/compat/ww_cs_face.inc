@@ -213,7 +213,7 @@ void zm_cs_face_off(daPy_lk_c* b) {
   if (!s_csFaceOn) {
     return;
   }
-  const bool sameBody = b != NULL && b == s_csFaceBody;
+  const bool sameBody = b != nullptr && b == s_csFaceBody;
   zm_cs_face_reset();
   if (sameBody) {
     b->resetPriTextureAnime();
@@ -229,7 +229,7 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     zm_cs_face_reset();
     s_csFaceBody = b;
   }
-  if (b == NULL || tp == NULL || zm_whistle_puppet_on() ||
+  if (b == nullptr || tp == nullptr || zm_whistle_puppet_on() ||
       zm_cs_face_skip_proc(tp->mProcID)) {
     zm_cs_face_off(b);
     return;
@@ -248,15 +248,15 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     ::zm::dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
               int(tp->mProcID), wwFace, syncSrc);
   }
-  if (syncSrc != 0 && b->mpAnmTexPatternData != NULL) {
+  if (syncSrc != 0 && b->mpAnmTexPatternData != nullptr) {
     const s16 wwBtpMax = b->mpAnmTexPatternData->getFrameMax();
     f32 t = 0.0f;
-    if (syncSrc == 2 && tp->mpFaceBtk != NULL &&
+    if (syncSrc == 2 && tp->mpFaceBtk != nullptr &&
         tp->mpFaceBtk->getFrameMax() > 1) {
       t = tp->mpFaceBtk->getFrame() / f32(tp->mpFaceBtk->getFrameMax());
-    } else if (tp->mpFaceBtp != NULL && tp->mpFaceBtp->getFrameMax() > 1) {
+    } else if (tp->mpFaceBtp != nullptr && tp->mpFaceBtp->getFrameMax() > 1) {
       t = tp->mpFaceBtp->getFrame() / f32(tp->mpFaceBtp->getFrameMax());
-    } else if (tp->mpFaceBtk != NULL && tp->mpFaceBtk->getFrameMax() > 1) {
+    } else if (tp->mpFaceBtk != nullptr && tp->mpFaceBtk->getFrameMax() > 1) {
       t = tp->mpFaceBtk->getFrame() / f32(tp->mpFaceBtk->getFrameMax());
     }
     if (!(t >= 0.0f)) {
@@ -267,7 +267,7 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     }
     const f32 btpF = wwBtpMax > 1 ? t * f32(wwBtpMax - 1) : 0.0f;
     b->m3530 = u16(btpF);
-    if (b->mpTexScrollResData != NULL) {
+    if (b->mpTexScrollResData != nullptr) {
       const s16 wwBtkMax = b->mpTexScrollResData->getFrameMax();
       b->m3532 = wwBtkMax > 1 ? u16(t * f32(wwBtkMax - 1)) : 0;
     }

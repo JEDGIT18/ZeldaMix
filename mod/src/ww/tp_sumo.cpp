@@ -46,8 +46,10 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   daAlink_c* a = daAlink_getAlinkActorClass();
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) && ww_link_shown() &&
-      (ww::zm_sumo_tp_voice(u32(*id)) || ww::zm_board_tp_voice(u32(*id)) ||
-       ww::zm_horse_tp_voice(u32(*id)) || ww::zm_wolf_tp_voice(u32(*id)))) {
+      (ww::zm_sumo_tp_voice(static_cast<u32>(*id)) ||
+       ww::zm_board_tp_voice(static_cast<u32>(*id)) ||
+       ww::zm_horse_tp_voice(static_cast<u32>(*id)) ||
+       ww::zm_wolf_tp_voice(static_cast<u32>(*id)))) {
     if (retval) {
       *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
     }
@@ -57,7 +59,7 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   // Link's - ww/tp_voices.cpp)
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
-      tp_voice_catch_all(a, u32(*id), reverb, &a->eyePos)) {
+      tp_voice_catch_all(a, static_cast<u32>(*id), reverb, &a->eyePos)) {
     if (retval) {
       *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
     }
@@ -76,7 +78,7 @@ void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
   daAlink_c* a = daAlink_getAlinkActorClass();
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
-      tp_voice_level_catch_all(a, u32(*id))) {
+      tp_voice_level_catch_all(a, static_cast<u32>(*id))) {
     if (retval) {
       *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
     }

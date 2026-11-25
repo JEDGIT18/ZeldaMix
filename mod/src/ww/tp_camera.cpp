@@ -81,14 +81,17 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
   if (s_trace && shown) {
     static int s_n = 0, s_off = 0, s_offTp = 0;
     const cSAngle tp = s_ctlOver ? s_ctlTp : cam->mControlledYaw;
-    const int d = std::abs(int(s16(view - cam->mControlledYaw))) * 180 / 32768;
-    const int dTp = std::abs(int(s16(view - tp))) * 180 / 32768;
-    s_n++;
+    const int d = std::abs(static_cast<int>(
+                      static_cast<s16>(view - cam->mControlledYaw))) *
+                  180 / 32768;
+    const int dTp =
+        std::abs(static_cast<int>(static_cast<s16>(view - tp))) * 180 / 32768;
+    ++s_n;
     if (!fake && d > 2) {
-      s_off++;
+      ++s_off;
     }
     if (dTp > 20) {
-      s_offTp++;
+      ++s_offTp;
     }
     if (s_n % 150 == 0) {
       ::zm::dev(
@@ -97,10 +100,12 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     }
     static int s_every = 0;
     if (dTp > 60 && ++s_every % 10 == 1) {
-      ::zm::dev("ctl: view yaw {} TP's {} the stick's {} fake {} {}",
-                int(s16(view)) * 180 / 32768, int(s16(tp)) * 180 / 32768,
-                int(s16(cam->mControlledYaw)) * 180 / 32768, fake ? 1 : 0,
-                s_fakeOurs ? "ours" : "");
+      ::zm::dev(
+          "ctl: view yaw {} TP's {} the stick's {} fake {} {}",
+          static_cast<int>(static_cast<s16>(view)) * 180 / 32768,
+          static_cast<int>(static_cast<s16>(tp)) * 180 / 32768,
+          static_cast<int>(static_cast<s16>(cam->mControlledYaw)) * 180 / 32768,
+          fake ? 1 : 0, s_fakeOurs ? "ours" : "");
     }
   }
   // (dev: where he really goes with the stick up, against the view)
@@ -110,9 +115,11 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     if (p != nullptr && p->speedF > 8.0f &&
         cam->mPadInfo.mMainStick.mLastValue > 0.8f && ++s_k % 8 == 1) {
       ::zm::dev("ctl: goes {} view {} apart {} (fake {} {}) parry mode {}",
-                int(p->current.angle.y) * 180 / 32768,
-                int(s16(view)) * 180 / 32768,
-                int(s16(cSAngle(p->current.angle.y) - view)) * 180 / 32768,
+                static_cast<int>(p->current.angle.y) * 180 / 32768,
+                static_cast<int>(static_cast<s16>(view)) * 180 / 32768,
+                static_cast<int>(
+                    static_cast<s16>(cSAngle(p->current.angle.y) - view)) *
+                    180 / 32768,
                 fake ? 1 : 0, s_fakeOurs ? "ours" : "", ww_lockon_parry_mode());
     }
   }
@@ -124,7 +131,8 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   dCamera_c* cam = mods::arg<dCamera_c*>(args, 0);
   camera_class* c = dComIfGp_getCamera(0);
   // the player's camera only
-  const bool mine = c && cam == &((camera_process_class*)c)->mCamera;
+  const bool mine =
+      c && cam == &(static_cast<camera_process_class*>(c))->mCamera;
   if (mine) {
     ctl_restore(cam);
   }
@@ -191,10 +199,10 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
 void on_camera_store(ModContext*, void* args, void*, void*) {
   camera_process_class* cam = mods::arg<camera_process_class*>(args, 0);
   CameraStore::g_orig(cam);
-  if (cam == (camera_process_class*)dComIfGp_getCamera(0)) {
-    ww_lockon_trace((camera_class*)cam);
+  if (cam == static_cast<camera_process_class*>(dComIfGp_getCamera(0))) {
+    ww_lockon_trace(static_cast<camera_class*>(cam));
   }
-  if (cam == (camera_process_class*)dComIfGp_getCamera(0) &&
+  if (cam == static_cast<camera_process_class*>(dComIfGp_getCamera(0)) &&
       ww_bow_camera_active()) {
     fopCamM_SetNear(cam, 16.0f);
   }

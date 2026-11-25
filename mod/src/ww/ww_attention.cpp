@@ -38,8 +38,8 @@ namespace {
 
 // tww dRes_INDEX_ALWAYS_BCK/BPK_YJ_*: the arrow's animations
 enum YjAnm { YJ_IN, YJ_OUT, YJ_SCALE, YJ_LOOP, YJ_DELETE, YJ_NUM };
-const char* const kYjName[YJ_NUM] = {"yj_in", "yj_out", "yj_scale", "yj_loop",
-                                     "yj_delete"};
+constexpr const char* kYjName[YJ_NUM] = {"yj_in", "yj_out", "yj_scale",
+                                         "yj_loop", "yj_delete"};
 
 // One arrow (tww dAttDraw_c): draw[0] = the target, draw[1] = the previous
 // target fading out on a switch.
@@ -76,7 +76,7 @@ struct HeapScope {
 f32 dev_scale() {
   static const f32 s = [] {
     const char* v = std::getenv("ZM_DEV_ARROWSCALE");
-    return v && *v ? f32(std::atof(v)) : 1.0f;
+    return v && *v ? static_cast<f32>(std::atof(v)) : 1.0f;
   }();
   return s;
 }
@@ -93,7 +93,7 @@ f32 dev_scale() {
 f32 dev_lift() {
   static const f32 y = [] {
     const char* v = std::getenv("ZM_DEV_ARROWLIFT");
-    return v && *v ? f32(std::atof(v)) : 0.0f;
+    return v && *v ? static_cast<f32>(std::atof(v)) : 0.0f;
   }();
   return y;
 }
@@ -117,12 +117,14 @@ bool load() {
   if (!g_cur.data) {
     return false;
   }
-  for (int i = 0; i < YJ_NUM; i++) {
+  for (int i = 0; i < YJ_NUM; ++i) {
     u8* b = ww_res_load(std::string("always/") + kYjName[i] + ".bck");
     u8* p = ww_res_load(std::string("always/") + kYjName[i] + ".bpk");
     g_cur.bck[i] =
-        b ? (J3DAnmTransform*)J3DAnmLoaderDataBase::load(b) : nullptr;
-    g_cur.bpk[i] = p ? (J3DAnmColor*)J3DAnmLoaderDataBase::load(p) : nullptr;
+        b ? static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(b))
+          : nullptr;
+    g_cur.bpk[i] =
+        p ? static_cast<J3DAnmColor*>(J3DAnmLoaderDataBase::load(p)) : nullptr;
     if (!g_cur.bck[i] || !g_cur.bpk[i]) {
       dev("Z-target arrow: {} missing", kYjName[i]);
       return false;

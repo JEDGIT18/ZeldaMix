@@ -65,7 +65,7 @@ void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
         break;
       }
     }
-    *slot = {fopAcM_GetID(enemy), 0, int(row->ww_cap_frames)};
+    *slot = {fopAcM_GetID(enemy), 0, static_cast<int>(row->ww_cap_frames)};
     return;
   }
 }
@@ -86,9 +86,9 @@ void ww_enemy_hit_windows_frame() {
     }
     const int allowed = h.cap - h.age > 0 ? h.cap - h.age : 0;
     if (*timer > allowed) {
-      *timer = s16(allowed);
+      *timer = static_cast<s16>(allowed);
     }
-    h.age++;
+    ++h.age;
   }
 }
 
@@ -111,7 +111,7 @@ fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link) {
     const fopAc_ac_c* link;
     fopAc_ac_c* a;
     f32 d;
-  } best{link, nullptr, 1e9f};
+  } best{link, nullptr, 1.0e9f};
   fpcM_Search(
       [](void* p, void* data) -> void* {
         Best* b = static_cast<Best*>(data);
@@ -142,18 +142,19 @@ void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
   e_mm_mt_class* m = reinterpret_cast<e_mm_mt_class*>(a);
   const bool hook = fopAcM_CheckStatus(a, fopAcStts_HOOK_CARRY_NOW_e) != 0;
   const bool carry = fopAcM_checkCarryNow(a) != 0;
-  const int key = m->m_action | (m->m_mode & 0xFF) << 4 | int(hook) << 12 |
-                  int(carry) << 13 | int(m->field_0x68A[0]) << 14;
+  const int key = m->m_action | (m->m_mode & 0xFF) << 4 |
+                  static_cast<int>(hook) << 12 | static_cast<int>(carry) << 13 |
+                  static_cast<int>(m->field_0x68A[0]) << 14;
   if (key == s_key && a->current.pos.abs(s_pos) < 30.0f) {
     return;
   }
   ::zm::dev(
       "helmet {}: action {} mode {} hook carry {} carry {} hooked {} | pos ({:.0f},{:.0f},{:.0f}) speed y "
       "{:.1f} F {:.1f} gnd {:.0f} | link dist {:.0f}",
-      int(id), m->m_action, m->m_mode, int(hook), int(carry),
-      int(m->field_0x68A[0]), a->current.pos.x, a->current.pos.y,
-      a->current.pos.z, a->speed.y, a->speedF, m->m_acch.GetGroundH(),
-      a->current.pos.abs(link->current.pos));
+      static_cast<int>(id), m->m_action, m->m_mode, static_cast<int>(hook),
+      static_cast<int>(carry), static_cast<int>(m->field_0x68A[0]),
+      a->current.pos.x, a->current.pos.y, a->current.pos.z, a->speed.y,
+      a->speedF, m->m_acch.GetGroundH(), a->current.pos.abs(link->current.pos));
   s_key = key;
   s_pos = a->current.pos;
 }
@@ -225,7 +226,7 @@ u8 ww_tp_sword_mtrl() {
 u8 ww_hit_se_from_tp(u8 tpSe) {
   for (const auto* row : sheets::kHit_soundsAll) {
     if (row->tp_se_enum == tpSe) {
-      return u8(row->ww_se);
+      return static_cast<u8>(row->ww_se);
     }
   }
   return 0;
@@ -236,8 +237,8 @@ u8 ww_hit_se_from_tp(u8 tpSe) {
 // are TP's numbers too, so unlisted values pass as they are)
 u8 ww_hit_se_to_tp(u8 wwSe) {
   for (const auto* row : sheets::kHit_soundsAll) {
-    if (u8(row->ww_se) == wwSe) {
-      return u8(row->tp_se_enum);
+    if (static_cast<u8>(row->ww_se) == wwSe) {
+      return static_cast<u8>(row->tp_se_enum);
     }
   }
   return wwSe;
@@ -247,8 +248,8 @@ u8 ww_hit_se_to_tp(u8 wwSe) {
 // (sheets/attack_classes.json)
 int ww_at_spl_from_tp(int tpSpl) {
   for (const auto* row : sheets::kAttack_classesAll) {
-    if (int(row->tp_spl) == tpSpl) {
-      return int(row->ww_spl);
+    if (static_cast<int>(row->tp_spl) == tpSpl) {
+      return static_cast<int>(row->ww_spl);
     }
   }
   return 0;
@@ -258,13 +259,14 @@ fopAc_ac_c* ww_tp_actor(const void* actor) {
   if (actor != nullptr && actor == g_wwBody && g_alink != nullptr) {
     return g_alink;
   }
-  return (fopAc_ac_c*)actor;
+  return const_cast<fopAc_ac_c*>(reinterpret_cast<const fopAc_ac_c*>(actor));
 }
 
 fopAc_ac_c* ww_player(int idx) {
   fopAc_ac_c* p = ::dComIfGp_getPlayer(idx);
   if (p != nullptr && p == g_alink && g_wwBody != nullptr) {
-    return (fopAc_ac_c*)g_wwBody;
+    return const_cast<fopAc_ac_c*>(
+        reinterpret_cast<const fopAc_ac_c*>(g_wwBody));
   }
   return p;
 }

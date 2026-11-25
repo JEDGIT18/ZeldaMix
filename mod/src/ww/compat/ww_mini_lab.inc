@@ -56,7 +56,7 @@ Cmd g_cmd;
     const cXyz* from;
     f32 best;
     ::fopAc_ac_c* a;
-  } f{prof, n, 0, &from, 1e30f, nullptr};
+  } f{prof, n, 0, &from, 1.0e30f, nullptr};
   ::fopAcIt_Judge(
       [](void* ac, void* d) -> void* {
         F* f = (F*)d;
@@ -203,7 +203,12 @@ void tn_trace(const cXyz& me) {
 }  // namespace minilab
 
 void ww_mini_lab(::daAlink_c* alink) {
-  using namespace minilab;
+  using minilab::find_actor;
+  using minilab::g_cmd;
+  using minilab::progress_trace;
+  using minilab::read_file;
+  using minilab::tn_trace;
+  using minilab::trace_actor;
   static const char* s_path = std::getenv("ZM_DEV_MINIFILE");
   if (s_path == nullptr || alink == nullptr) {
     return;
@@ -281,7 +286,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     std::snprintf(s_list, sizeof(s_list), "%s", g_cmd.list);
     int prof = 0;
     if (std::sscanf(g_cmd.list, "%x", &prof) == 1) {
-      for (int i = 0; i < 32; i++) {
+      for (int i = 0; i < 32; ++i) {
         ::fopAc_ac_c* a = find_actor(prof, i, me->current.pos);
         if (a == nullptr) {
           break;
@@ -315,7 +320,7 @@ void ww_mini_lab(::daAlink_c* alink) {
   }
   static int s_tf = 0;
   if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; ++i) {
       ::fopAc_ac_c* a = find_actor(g_cmd.traceProf, i, me->current.pos);
       if (a == nullptr) {
         break;
@@ -364,7 +369,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       }
       interface_of_controller_pad& pad0 = ::mDoCPd_c::getCpadInfo(PAD_1);
       if (s_dodge > 0) {
-        s_dodge--;
+        --s_dodge;
         yaw = s_dodgeYaw;
       } else {  // (up there: he stands, so it picks his own spot - no lead)
         pad0.mMainStickPosX = pad0.mMainStickPosY = pad0.mMainStickValue = 0.0f;
@@ -509,13 +514,13 @@ void ww_mini_lab(::daAlink_c* alink) {
       if (std::strcmp(s_steerDone, g_cmd.steer) != 0 || roll > 0.0f) {
         // blocked (a pillar between): no progress for 15 frames -> 79 deg to
         // the side for 35 frames, as a player goes round
-        static f32 s_bestD = 1e30f;
+        static f32 s_bestD = 1.0e30f;
         static int s_stuck = 0, s_round = 0, s_tries = 0;
         static char s_line[64] = {};
         // (a new target: start afresh)
         if (std::strcmp(s_line, g_cmd.steer) != 0) {
           std::snprintf(s_line, sizeof(s_line), "%s", g_cmd.steer);
-          s_bestD = 1e30f, s_stuck = s_round = s_tries = 0;
+          s_bestD = 1.0e30f, s_stuck = s_round = s_tries = 0;
         }
         // (only a walk that gets nowhere)
         if (b != nullptr && ww &&
@@ -525,14 +530,14 @@ void ww_mini_lab(::daAlink_c* alink) {
         if (d < s_bestD - 5.0f) {
           s_bestD = d, s_stuck = 0;
         } else if (++s_stuck > 15 && s_round == 0) {
-          s_round = 35, s_stuck = 0, s_bestD = d, s_tries++;
+          s_round = 35, s_stuck = 0, s_bestD = d, ++s_tries;
         }
         s16 side = 0;
         if (s_round > 0) {
           // (twice one way, then twice the other)
           side = (s_tries & 2) ? -0x3800 : 0x3800;
           if (--s_round == 0) {
-            s_bestD = 1e30f;
+            s_bestD = 1.0e30f;
           }
         }
         const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) + side -

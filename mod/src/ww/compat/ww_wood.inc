@@ -36,11 +36,11 @@
 namespace ww {
 namespace {
 // tww nsword_top (Hero's Sword, on SWAroot)
-const Vec kBladeTop = {45.0f, -31.0f, 0.0f};
+constexpr Vec kBladeTop = {45.0f, -31.0f, 0.0f};
 // TP l_swordTopLocalN (Ordon and Wooden Sword)
-const Vec kTpTop = {100.0f, 0.0f, 0.0f};
+constexpr Vec kTpTop = {100.0f, 0.0f, 0.0f};
 // |nsword_top| / 100: TP's Wooden Sword as long as the Hero's (his Ordon Sword)
-const f32 kSwordScale = 0.546f;
+constexpr f32 kSwordScale = 0.546f;
 // on his back: TP's cord material shown; the grip where the Hero's Sword hilt
 // sits (tww setItemModel: podA x transS(-11.25, 4.5, 0.45)), the blade down his
 // sheath line (the sheath podms runs along podA +x)
@@ -254,7 +254,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   }
   // his sword colliders' hits this frame, with their TP hit-sound type
   // (dCcD_SE_WOOD = 5)
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     if (b->mAtCps[i].ChkAtHit()) {
       ::fopAc_ac_c* hit = b->mAtCps[i].GetAtHitAc();
       ::zm::dev("wood: hit {} (profile {:#x}) se {} (TP dCcD_SE_WOOD = {})",
@@ -285,17 +285,17 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
   // without waiting for a TP enemy's parry chance (tp_parry.cpp / ww_parry.inc)
   static const bool s_devChance = std::getenv("ZM_DEV_WOODPARRY") != nullptr;
   const bool chance = s_devChance
-                          ? b->mpAttnActorLockOn != NULL
+                          ? b->mpAttnActorLockOn != nullptr
                           : (b->checkChanceMode() &&
                              dComIfGp_getDoStatus() == dActStts_PARRY_e);
   if (s_wood.placed && s_wood.inHand && !b->checkDemoSwordNoDraw(0) && chance &&
       b->m355C == 0) {
     static const GXColor g_prm1 = {0x80, 0xFF, 0x64, 0xFF};
     JPABaseEmitter* e = dComIfGp_particle_setP1(
-        dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, NULL, NULL, 0xFF,
-        NULL, -1, &g_prm1, &g_prm1, NULL);
+        dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, nullptr, nullptr,
+        0xFF, nullptr, -1, &g_prm1, &g_prm1, nullptr);
     dComIfGp_getVibration().StartShock(6, 1, cXyz(0.0f, 1.0f, 0.0f));
-    if (e != NULL) {
+    if (e != nullptr) {
       // on the blade, along it (WW puts it on the blade joint, blade along x -
       // as TP's model)
       ::mDoMtx_stack_c::copy(s_wood.mtx);
@@ -310,7 +310,7 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
         (const void*)e);
   }
   if (b->m355C > 0 && !b->checkChanceMode()) {
-    b->m355C--;
+    --b->m355C;
   }
   return TRUE;
 }
@@ -377,7 +377,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
   const bool inHand = ww::s_wood.inHand;
   int k = 0;
   bool added = false;
-  for (int i = 0; i < *n; i++) {
+  for (int i = 0; i < *n; ++i) {
     J3DModel* m = list[i];
     bool upd = update[i], fx = effect[i];
     if (m == b->mpSwordModel1 || m == b->mpSwordTipStabModel ||
@@ -404,7 +404,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
     list[k] = m;
     update[k] = upd;
     effect[k] = fx;
-    k++;
+    ++k;
   }
   *n = k;
 }

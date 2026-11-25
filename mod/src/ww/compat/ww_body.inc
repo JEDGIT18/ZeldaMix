@@ -166,7 +166,7 @@ void zm_fp_arm_pose(daPy_lk_c* b, int jointNo, J3DTransformInfo* info,
       info->mTranslate.z = -info->mTranslate.z;
     }
   }
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; ++i) {
     const bool left = jointNo == kArmL[i], right = jointNo == kArmR[i];
     if (!left && !right) {
       continue;
@@ -346,7 +346,7 @@ void foot_dust(daAlink_c* alink) {
   const f32 ground = b->mAcch.GetGroundH();
   cXyz pos[2];
   const cXyz* landed[2] = {nullptr, nullptr};
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     if (!b->mAcch.ChkGroundHit() || !b->checkResetFlg0(kFlag[i])) {
       continue;
     }
@@ -369,7 +369,7 @@ void guard_anim_rates() {
   J3DFrameCtrl* ctrls[] = {&b->mFrameCtrlUnder[0], &b->mFrameCtrlUnder[1],
                            &b->mFrameCtrlUpper[0], &b->mFrameCtrlUpper[1],
                            &b->mFrameCtrlUpper[2]};
-  for (int i = 0; i < int(std::size(ctrls)); i++) {
+  for (int i = 0; i < int(std::size(ctrls)); ++i) {
     J3DFrameCtrl* c = ctrls[i];
     const f32 rate = c->getRate(), frame = c->getFrame();
     if (std::isfinite(rate) && std::abs(rate) < 100.0f &&
@@ -541,7 +541,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
     s_eye += (eye_t - s_eye) * t;
     s_center += (center_t - s_center) * t;
     s_fovy += (50.0f - s_fovy) * t;
-    s_frame++;
+    ++s_frame;
   } else {
     s_eye = eye_t;
     s_center = center_t;
@@ -555,7 +555,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
         "bow camera: eye ({:.0f},{:.0f},{:.0f}) bow ({:.0f},{:.0f},{:.0f}) left hand ({:.0f},{:.0f},{:.0f}) dir ({:.2f},{:.2f},{:.2f})",
         s_eye.x, s_eye.y, s_eye.z, bm[0][3], bm[1][3], bm[2][3], lh[0][3],
         lh[1][3], lh[2][3], dir.x, dir.y, dir.z);
-    s_frame++;
+    ++s_frame;
   }
   *eye = s_eye;
   *center = s_center;
@@ -639,7 +639,7 @@ void fp_load_dev() {
   }
   s_done = true;
   const char* vars[2] = {"ZM_DEV_FPELBOW", "ZM_DEV_FPELBOWR"};
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     if (const char* v = std::getenv(vars[i])) {
       std::sscanf(v, "%f,%f,%f", &g_fpArms[i].elbow.x, &g_fpArms[i].elbow.y,
                   &g_fpArms[i].elbow.z);
@@ -846,8 +846,8 @@ int fp_cb(J3DJoint* node, int timing) {
   if (Arm == 0 && Part == 0 && g_fpHideString) {
     Mtx m;
     MTXCopy(J3DSys::mCurrentMtx, m);
-    for (int r = 0; r < 3; r++) {
-      for (int c = 0; c < 3; c++) {
+    for (int r = 0; r < 3; ++r) {
+      for (int c = 0; c < 3; ++c) {
         m[r][c] *= 0.001f;
       }
     }
@@ -879,10 +879,10 @@ void fp_arm_install(ww::daPy_lk_c* b) {
   static const J3DJointCallBack kCb[2][3] = {
       {fp_cb<0, 0>, fp_cb<0, 1>, fp_cb<0, 2>},
       {fp_cb<1, 0>, fp_cb<1, 1>, fp_cb<1, 2>}};
-  for (int arm = 0; arm < 2; arm++) {
+  for (int arm = 0; arm < 2; ++arm) {
     FpArm& a = g_fpArms[arm];
     const int jnt[3] = {a.upper, a.fore, a.hand};
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       J3DJoint* j = b->mpCLModelData->getJointNodePointer(jnt[i]);
       if (j->getCallBack() != kCb[arm][i]) {
         a.prev[i] = j->getCallBack();
@@ -941,7 +941,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
                           &b->mAtCyl};
   static bool s_wasHit[4] = {};
   bool spawned = false;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; ++i) {
     dCcD_GObjInf* o = objs[i];
     o->OnAtNoHitMark();
     const bool hit = o->ChkAtHit() && o->GetAtHitAc() != nullptr;
@@ -1246,7 +1246,7 @@ void ww_lab_setup(daAlink_c* alink) {
     }
     ::dComIfGs_setMaxLife(100);
     ::dComIfGs_setLife(80);
-    for (u8 c = 0; c < 4; c++) {
+    for (u8 c = 0; c < 4; ++c) {
       ::dComIfGs_onCollectCrystal(c);
     }
     ::dComIfGs_setWalletSize(GIANT_WALLET);
@@ -1272,14 +1272,15 @@ void ww_lab_setup(daAlink_c* alink) {
   const char* devItems = std::getenv("ZM_DEV_ITEM");
   int devItemButton = 0;
   auto devItem = [&](const char* name) {
-    if (devItems == NULL) {
+    if (devItems == nullptr) {
       return false;
     }
     if (std::strcmp(devItems, "all") == 0) {
       return true;
     }
     const size_t n = std::strlen(name);
-    for (const char* p = devItems; (p = std::strstr(p, name)) != NULL; p += n) {
+    for (const char* p = devItems; (p = std::strstr(p, name)) != nullptr;
+         p += n) {
       if ((p == devItems || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) {
         return true;
       }
@@ -1306,7 +1307,7 @@ void ww_lab_setup(daAlink_c* alink) {
               : devItemButton == 1 ? "on Y"
                                    : "on the item wheel",
               wwOnButton() ? " (kept for the WW item there)" : "");
-    devItemButton++;
+    ++devItemButton;
   };
   if (devItem("boomerang")) {
     ::dComIfGs_setItem(SLOT_0, ::dItemNo_BOOMERANG_e);
@@ -1332,11 +1333,11 @@ void ww_lab_setup(daAlink_c* alink) {
     if (const char* v = std::getenv("ZM_DEV_BOTTLES")) {
       unsigned a[4] = {0, 0, 0, 0};
       const int n = std::sscanf(v, "%x,%x,%x,%x", &a[0], &a[1], &a[2], &a[3]);
-      for (int i = 0; i < n; i++) {
+      for (int i = 0; i < n; ++i) {
         items[i] = u8(a[i]);
       }
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; ++i) {
       ::dComIfGs_setItem(SLOT_11 + i, items[i]);
     }
     devItemSelect(SLOT_11, "bottle");
@@ -1429,7 +1430,7 @@ void ww_lab_setup(daAlink_c* alink) {
               devItemButton == 0   ? "on X"
               : devItemButton == 1 ? "on Y"
                                    : "unassigned");
-    devItemButton++;
+    ++devItemButton;
   }
   // bombs / waterbombs / bomblings: a TP bomb bag of each (bags fill slots
   // 15-17 in order)
@@ -1478,7 +1479,7 @@ void ww_lab_setup(daAlink_c* alink) {
     const s16 yaw = alink->shape_angle.y;
     // 0 small, 1 large, 2 the big ornate (boss) chest, further back in the
     // middle
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < 3; ++k) {
       const f32 side = k == 0 ? 120.0f : (k == 1 ? -120.0f : 0.0f);
       const f32 ahead = k == 2 ? 480.0f : 250.0f;
       cXyz pos(
@@ -1570,7 +1571,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const char* nv = std::getenv("ZM_DEV_BOKOBLIN_N");
     const int n = std::clamp(nv ? std::atoi(nv) : 1, 1, 5);
     int extra = 0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       // 22.5 degrees apart
       const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x1000);
       cXyz pos(link->current.pos.x + 400.0f * cM_ssin(yaw), link->current.pos.y,
@@ -1593,7 +1594,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
   // (boomerang fetching: TP's items ride TP's thrown boomerang back to Link)
   if (const char* rv = std::getenv("ZM_DEV_RUPEES"); rv && std::atoi(rv) > 0) {
     const int n = std::clamp(std::atoi(rv), 1, 5);
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x1000);
       cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw),
                link->current.pos.y + 20.0f,
@@ -1663,7 +1664,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         {"golden beetle", fpcNm_Obj_Kuw_e, 0x00000000, 20.0f, 0},
     };
     const int n = int(std::size(kObjs));
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       // ~17 degrees apart
       const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x0C00);
       cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw),
@@ -1700,7 +1701,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     };
     const int room = fopAcM_GetRoomNo(link);
     const int n = int(std::size(kObjs));
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       // ~20 degrees apart
       const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x0E00);
       const f32 dist = kObjs[i].proc == fpcNm_Obj_Bombf_e ? 250.0f : 500.0f;
@@ -1742,7 +1743,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
   // its switch 0x7E / 0x7F)
   if (const char* tv = std::getenv("ZM_DEV_TORCH"); tv && *tv == '1') {
     const int room = fopAcM_GetRoomNo(link);
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; ++i) {
       const s16 yaw = s16(link->shape_angle.y + (i == 0 ? 0x1000 : -0x1000));
       cXyz pos(link->current.pos.x + 300.0f * cM_ssin(yaw), link->current.pos.y,
                link->current.pos.z + 300.0f * cM_scos(yaw));
@@ -1799,8 +1800,8 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const s16 yaw = link->shape_angle.y;
     const f32 fs = cM_ssin(yaw), fc = cM_scos(yaw);
     int made = 0;
-    for (int i = 0; i < n; i++) {
-      for (int j = 0; j < n; j++) {
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < n; ++j) {
         const f32 fwd = 100.0f + 45.0f * i, side = 45.0f * (j - (n - 1) * 0.5f);
         cXyz pos(link->current.pos.x + fwd * fs + side * fc,
                  link->current.pos.y,
@@ -1809,12 +1810,12 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         cXyz top(pos.x, pos.y + 100.0f, pos.z);
         gc.SetPos(&top);
         const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-        if (gy > -1e9f) {
+        if (gy > -1.0e9f) {
           pos.y = gy;
         }
         if (::daGrass_c::getGrass()->newData(pos, room, u8(table), 0xFF, 0,
                                              0) != nullptr) {
-          made++;
+          ++made;
         }
       }
     }
@@ -1852,7 +1853,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
                                 {420.0f, 650.0f, 0x0C00, 0},
                                 {750.0f, 650.0f, -0x0A00, 0}};
     const int n = wallCeil ? 3 : (passive ? 3 : 2);
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       const Target& t = wallCeil ? kWallCeil[i] : kTargets[i];
       const s16 yaw = s16(link->shape_angle.y + t.yawOff);
       cXyz pos(link->current.pos.x + t.dist * cM_ssin(yaw),
@@ -1919,7 +1920,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     };
     const int room = fopAcM_GetRoomNo(link);
     const int n = int(std::size(kObjs));
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       // ~20 degrees apart
       const s16 yaw = s16(link->shape_angle.y + (i - n / 2) * 0x0E00);
       cXyz pos(link->current.pos.x + 800.0f * cM_ssin(yaw), link->current.pos.y,
@@ -2033,9 +2034,9 @@ bool ww_body_execute(daAlink_c* alink) {
       s_counted = g_owner;
       s_frames = 0;
     }
-    s_frames++;
+    ++s_frames;
     if (s_traceFrames > 0) {  // dev: where he is the frames after
-      s_traceFrames--;
+      --s_traceFrames;
       ::zm::dev(
           "lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})",
           g_body->current.pos.x, g_body->current.pos.y, g_body->current.pos.z,
@@ -2075,7 +2076,7 @@ bool ww_body_execute(daAlink_c* alink) {
     s_carryFrames = g_body->checkGrabAnime() ? s_carryFrames + 1 : 0;
     if (const char* pv = std::getenv("ZM_DEV_POS2"); pv != nullptr) {
       const char* e = pv;
-      for (int k = 0; k < s_pos2Step && e != nullptr; k++) {
+      for (int k = 0; k < s_pos2Step && e != nullptr; ++k) {
         e = std::strchr(e, ';') ? std::strchr(e, ';') + 1 : nullptr;
       }
       const char* at = e ? std::strchr(e, '@') : nullptr;
@@ -2102,7 +2103,7 @@ bool ww_body_execute(daAlink_c* alink) {
         }
         ::zm::dev("lab: moved (POS2 #{}) to ({:.0f}, {:.0f}, {:.0f})",
                   s_pos2Step + 1, p.x, p.y, p.z);
-        s_pos2Step++;
+        ++s_pos2Step;
         s_pos2Last = s_frames;
       }
     }
@@ -2141,8 +2142,8 @@ bool ww_body_execute(daAlink_c* alink) {
             return nullptr;
           },
           &find);
-      for (int i = 0; i < find.n; i++) {  // nearest first
-        for (int j = i + 1; j < find.n; j++) {
+      for (int i = 0; i < find.n; ++i) {  // nearest first
+        for (int j = i + 1; j < find.n; ++j) {
           if (find.d[j] < find.d[i]) {
             std::swap(find.d[i], find.d[j]);
             std::swap(find.list[i], find.list[j]);
@@ -2285,7 +2286,7 @@ bool ww_body_execute(daAlink_c* alink) {
       for (const char* p = s_full; *p;) {
         v.push_back(int(std::strtol(p, const_cast<char**>(&p), 16)));
         while (*p == ',') {
-          p++;
+          ++p;
         }
       }
       return v;
@@ -2312,7 +2313,7 @@ bool ww_body_execute(daAlink_c* alink) {
     static std::vector<std::string> s_list = [] {
       std::vector<std::string> v;
       std::string cur;
-      for (const char* p = s_anims;; p++) {
+      for (const char* p = s_anims;; ++p) {
         if (*p == ',' || *p == 0) {
           if (!cur.empty()) {
             v.push_back(cur);
@@ -2386,7 +2387,7 @@ bool ww_body_execute(daAlink_c* alink) {
     if (!s_probed && std::sscanf(pv, "%f,%f,%f", &px, &pz, &top) == 3) {
       s_probed = true;
       for (int r = 100; r <= 700; r += 100) {
-        for (int k = 0; k < 16; k++) {
+        for (int k = 0; k < 16; ++k) {
           const s16 ang = s16(k * 0x1000);
           cXyz at(px + r * cM_ssin(ang), top, pz + r * cM_scos(ang));
           dBgS_ObjGndChk gc;
@@ -2422,8 +2423,8 @@ bool ww_body_execute(daAlink_c* alink) {
       s_pos.x += 80.0f * cM_ssin(s16(g_body->shape_angle.y + 0x4000));
       s_pos.z += 80.0f * cM_scos(s16(g_body->shape_angle.y + 0x4000));
       dComIfGp_particle_setToonP1(
-          0x201F /* ID_AK_JT_ROUNDATTACKSMOKE */, &s_pos, NULL, NULL, 0xFF,
-          &g_body->mSmokeEcallBack, -1, NULL, NULL, NULL);
+          0x201F /* ID_AK_JT_ROUNDATTACKSMOKE */, &s_pos, nullptr, nullptr,
+          0xFF, &g_body->mSmokeEcallBack, -1, nullptr, nullptr, nullptr);
     }
   }
   ww_particles_calc();
@@ -2975,7 +2976,7 @@ void ww_draw_arrow_aura(J3DModel* model, int type) {
                    : (type == 1 || type == 2) ? 0x5
                                               : 0;
   J3DModelData* md = model->getModelData();
-  for (u16 i = 0; i < md->getShapeNum(); i++) {
+  for (u16 i = 0; i < md->getShapeNum(); ++i) {
     if (hide & (1 << i)) {
       md->getShapeNodePointer(i)->hide();
     } else {
@@ -3230,7 +3231,7 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
       J3DModelData* d = (J3DModelData*)dRes_info_c::loaderBasicBmd('BMDR', bmd);
       mDoExt_setCurrentHeap(old);
       if (d) {
-        for (u16 i = 0; i < d->getMaterialNum(); i++) {
+        for (u16 i = 0; i < d->getMaterialNum(); ++i) {
           J3DMaterial* m = d->getMaterialNodePointer(i);
           J3DColorBlock* cb = m->getColorBlock();
           if (cb && cb->getCullMode() == GX_CULL_BACK) {
@@ -3347,7 +3348,7 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
     s_n = 0;
   }
   if (!masked || s_mode == 0) {
-    for (int i = 0; i < s_n; i++) {
+    for (int i = 0; i < s_n; ++i) {
       s_hidden[i]->show();
     }
     s_n = 0;
@@ -3426,7 +3427,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
     if (!s_done) {
       s_done = true;
       J3DModelData* d = b->mpHbootsModels[0]->getModelData();
-      for (u16 i = 0; i < d->getMaterialNum(); i++) {
+      for (u16 i = 0; i < d->getMaterialNum(); ++i) {
         J3DMaterial* m = d->getMaterialNodePointer(i);
         if (m->getColorBlock()) {
           m->getColorBlock()->setCullMode(u8(s_bootsCull == 0 ? GX_CULL_NONE
@@ -3453,7 +3454,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   }();
   (void)s_readMap;
   if (s_bootsMap[0] >= 0 && b->checkEquipHeavyBoots()) {
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < 3; ++k) {
       b->mpHbootsModels[0]->setAnmMtx(1 + k,
                                       b->mpCLModel->getAnmMtx(s_bootsMap[k]));
       b->mpHbootsModels[1]->setAnmMtx(
@@ -3501,7 +3502,7 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
       if (b->mpYaura00Btk) {
         b->mpYaura00Btk->setFrame(aura->getFrame());
       }
-      for (int i = 0; i < ARRAY_SSIZE(b->mMagicArmorAuraEntries); i++, aura++) {
+      for (int i = 0; i < ARRAY_SSIZE(b->mMagicArmorAuraEntries); ++i, ++aura) {
         add(aura->getModel(), true, true);
       }
     }

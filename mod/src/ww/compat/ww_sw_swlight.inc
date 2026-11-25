@@ -124,7 +124,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
                 int(ice->mHitcount), int(ice->mMode));
     }
     // dev: the ice's walls he touches (TP freezes on att0 8 + arg 0x60)
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       static int s_wallKey = -1;
       if (b && b->mAcchCir[i].ChkWallHit() &&
           ::dComIfG_Bgsp().ChkPolySafe(b->mAcchCir[i])) {
@@ -138,7 +138,8 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
       }
     }
     static int s_ballLog = 0;
-    static float s_min = 1e9f, s_max = 0.0f, s_ymin = 1e9f, s_ymax = -1e9f;
+    static float s_min = 1.0e9f, s_max = 0.0f, s_ymin = 1.0e9f,
+                 s_ymax = -1.0e9f;
     if (alink->mItemVar0.field_0x3018 == 2) {
       const cXyz& b = alink->mIronBallCenterPos;
       const float d = b.absXZ(ice->current.pos), y = b.y - ice->current.pos.y;
@@ -152,10 +153,10 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
             "Link {:.0f} away, ball r {:.0f}",
             s_min, s_max, s_ymin, s_ymax,
             alink->current.pos.absXZ(ice->current.pos), alink->mAtSph.GetR());
-        s_min = 1e9f;
+        s_min = 1.0e9f;
         s_max = 0.0f;
-        s_ymin = 1e9f;
-        s_ymax = -1e9f;
+        s_ymin = 1.0e9f;
+        s_ymax = -1.0e9f;
       }
     }
     if (int(ice->mHitcount) != s_hits) {
