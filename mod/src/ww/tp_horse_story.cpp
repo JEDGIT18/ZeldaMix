@@ -75,6 +75,7 @@
 #include "d/actor/d_a_npc.h"
 #include "f_op/f_op_actor_iter.h"
 #include "f_op/f_op_actor_mng.h"
+#include "ww/tp_hooks.hpp"
 
 namespace ww {
 

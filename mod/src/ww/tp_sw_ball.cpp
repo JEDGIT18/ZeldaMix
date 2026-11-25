@@ -28,6 +28,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_door_param2.h"
 #include "f_op/f_op_actor_mng.h"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 namespace {

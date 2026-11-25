@@ -20,6 +20,7 @@
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::isDelete", BOOL(daNpc_Kn_c*), KnIsDelete);
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::evtOrder", void(daNpc_Kn_c*), KnEvtOrder);
 #include "ww/zm_shade.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 namespace {

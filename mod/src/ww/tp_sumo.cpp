@@ -22,13 +22,9 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel",
                    CreatureVoiceLevel);
 #include "hooks.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-// ww/tp_voices.cpp: every other TP Link voice
-bool tp_voice_catch_all(daAlink_c* a, u32 tp_voice, s8 reverb, const Vec* pos);
-// ... and his looping ones
-bool tp_voice_level_catch_all(daAlink_c* a, u32 tp_voice);
-void install_voice_se_hook();  // ... and those started as plain SEs
 
 namespace {
 // Replaces Z2Creature::startCreatureVoice. TP Link's voices while WW Link is

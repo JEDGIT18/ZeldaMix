@@ -22,6 +22,7 @@
 #include "SSystem/SComponent/c_lib.h"
 #include "SSystem/SComponent/c_math.h"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 namespace {

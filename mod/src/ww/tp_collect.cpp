@@ -67,6 +67,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::resetStatusWindow", void(daAlink_c*),
                    AlinkStatusReset);
 #include "hooks.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

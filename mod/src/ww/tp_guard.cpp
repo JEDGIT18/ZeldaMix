@@ -15,6 +15,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkEmptyBottleSwing", BOOL(const daAlink_c*),
                    AlinkCheckEmptyBottleSwing);
 #include "hooks.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

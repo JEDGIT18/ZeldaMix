@@ -31,6 +31,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*),
                    CowExecute);
 DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 namespace {

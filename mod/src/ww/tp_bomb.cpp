@@ -37,6 +37,7 @@ DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound",
                    SoundObjLevel);
 #include "ww/sound.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

@@ -34,6 +34,7 @@ DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart",
                    SeMgrStart);
 #include "hooks.hpp"
 #include "ww/sound.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

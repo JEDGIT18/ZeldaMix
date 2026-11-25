@@ -20,6 +20,7 @@ DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*),
                    CameraStore);
 #include "ww/ww_lockon_camera.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

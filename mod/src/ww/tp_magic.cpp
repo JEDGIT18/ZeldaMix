@@ -102,11 +102,9 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute",
 #include "ww/resources.hpp"
 #include "ww/player_tu.hpp"
 #include "ww/zm_charm.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-// ww/tp_telescope.cpp: WW's telescope view (wipe, scope status)
-void telescope_frame();
-void telescope_draw();  // its WWHD frame, over TP's HUD
 
 namespace {
 constexpr int kMagicCap = 32;  // WW: max magic 16, 32 with the upgrade
@@ -810,8 +808,6 @@ int magic_shown() {
   return g_shown < 0.0f ? dComIfGs_getMagic()
                         : static_cast<int>(g_shown + 0.5f);
 }
-
-void install_telescope_hooks();  // ww/tp_telescope.cpp
 
 ModResult install_magic_hooks(ModError*) {
   install_telescope_hooks();

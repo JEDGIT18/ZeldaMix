@@ -18,6 +18,7 @@ DEFINE_HOOK(&daAlink_c::handleQuickTransform, AlinkQuickTransform);
 DEFINE_HOOK_SYMBOL("dusk::getSettings", dusk::UserSettings&(), DuskGetSettings);
 #include "hooks.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace ww {
 class daPy_lk_c;

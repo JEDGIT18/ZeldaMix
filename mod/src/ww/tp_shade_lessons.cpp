@@ -61,6 +61,7 @@ DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
                    MsgItemIsOugi);
 #include "ww/sound.hpp"
 #include "ww/zm_shade.hpp"
+#include "ww/tp_hooks.hpp"
 
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {
@@ -68,8 +69,7 @@ int zm_drop_arrows_now();
 }  // namespace ww
 
 namespace zm {
-bool link_tp_mode();                        // ww_linkswitch.inc
-bool leaf_gust_obj(const cCcD_GObjInf* o);  // ww/tp_dekuleaf.cpp
+bool link_tp_mode();  // ww_linkswitch.inc
 namespace {
 
 // Returns whether environment variable `n` is set.
@@ -1013,7 +1013,6 @@ int shade_lesson_item() {
 int shade_item_button(int item) { return item_button(item); }
 bool shade_bow_owned() { return bow_owned(); }
 bool shade_bow_lesson() { return arrow_lesson(g_lessonType); }
-void install_shade_text();  // ww/tp_shade_text.cpp
 
 // Installs the Shade's text (tp_shade_text.cpp) and lesson hooks, and the lab
 // bot's for ZM_DEV_SHADEBOT; a failed hook is only traced. Called by

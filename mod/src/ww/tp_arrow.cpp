@@ -23,6 +23,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_draw", int(daArrow_c*),
 // (TP's bow on Epona: the ring's bow combos)
 DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 // ww_body.inc: his first-person bow view's eye and direction

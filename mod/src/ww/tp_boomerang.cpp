@@ -29,6 +29,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw",
                    int(daBoomerang_c*), BoomerangDraw);
 DEFINE_HOOK(&daBoomerang_c::setEffect, BoomerangSetEffect);
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

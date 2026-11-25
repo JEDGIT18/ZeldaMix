@@ -98,9 +98,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkNewItemChange", int(daAlink_c*, u8),
                    AlinkNewItem);
 #include "ww/player_tu.hpp"
 #include "ww/zm_charm.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-void dekuleaf_lab();  // ww/tp_dekuleaf.cpp
 
 namespace {
 constexpr u8 kNone = dItemNo_NONE_e;  // TP's "no item" (and "no slot")

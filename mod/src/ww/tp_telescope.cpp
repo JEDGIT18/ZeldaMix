@@ -48,6 +48,7 @@ DEFINE_HOOK_SYMBOL("dScope_c::draw", void(dScope_c*), ScopeDraw);
 #include "hooks.hpp"
 #include "ww/resources.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

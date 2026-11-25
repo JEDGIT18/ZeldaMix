@@ -40,16 +40,8 @@
 #include "d/actor/d_a_horse.h"
 #include "dev.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
-namespace ww {
-// ww/tp_horse_story.cpp
-// The pilot of an "auto" line: adds its buttons to `hold` and puts its stick,
-// relative to Epona's heading, in hx / hy. False: no stick from it this frame.
-bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);
-// (ww/tp_horse_story.cpp: the pilot's stick this frame is the raw pad stick,
-// not heading-relative)
-extern bool g_zmPadRaw;
-}  // namespace ww
 namespace zm {
 namespace {
 // One line of the script, as a span of ticks.

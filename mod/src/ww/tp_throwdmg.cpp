@@ -19,6 +19,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setThrowDamage",
                    AlinkSetThrowDamage);
 #include "hooks.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

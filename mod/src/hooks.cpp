@@ -41,41 +41,9 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "ww/zm_ww_ring.hpp"
 #include "ww/zm_magic.hpp"
 #include "ww/zm_parry.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
-ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
-ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
-ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
-ModResult install_wolf_hooks(ModError* error);       // ww/tp_wolf.cpp
-// ww/tp_dekuleaf.cpp: the Deku Leaf gust as TP's winds
-ModResult install_dekuleaf_hooks(ModError* error);
-// ww/tp_wolf.cpp: after each of Link's frames
-void ww_wolf_frame(daAlink_c* a);
-// ww/tp_lift.cpp: his grab moments as TP Link's flags
-void ww_lift_frame(daAlink_c* a);
-// ww/tp_hammer.cpp: TP's statue ground shock timing (+ lab)
-void hammer_frame(daAlink_c* link);
-// ww/tp_magicarrows.cpp: fire arrows' torch probe, WW's arrow tint
-void magic_arrows_frame();
-void dev_carry_spawn(daAlink_c* link);  // ww/tp_lift.cpp (lab: ZM_DEV_CARRY)
-// ww/tp_lift.cpp: a TP carry object's type
-int tp_carry_type(fopAc_ac_c* actor);
-ModResult install_grab_hooks(ModError* error);    // ww/tp_grab.cpp
-ModResult install_launch_hooks(ModError* error);  // ww/tp_launch.cpp
-// ww/tp_shade_lab.cpp (lab only)
-ModResult install_shade_lab_hooks(ModError* error);
-ModResult install_goroncatch_hooks(ModError* error);    // ww/tp_goroncatch.cpp
-ModResult install_throw_damage_hooks(ModError* error);  // ww/tp_throwdmg.cpp
-ModResult install_guard_hooks(ModError* error);         // ww/tp_guard.cpp
-ModResult install_hook_actor_hooks(ModError* error);    // ww/tp_hookactor.cpp
-ModResult install_fishing_hooks(ModError* error);       // ww/tp_fishing.cpp
-ModResult install_fanfare_hooks(ModError* error);       // ww/tp_fanfare.cpp
-void ww_fanfare_frame();                                // ww/tp_fanfare.cpp
-ModResult install_bomb_hooks(ModError* error);          // ww/tp_bomb.cpp
-ModResult install_attention_hooks(ModError* error);     // ww/ww_attention.cpp
-ModResult install_sumo_hooks(ModError* error);          // ww/tp_sumo.cpp
-// ww/tp_collect.cpp (Switch Link button)
-ModResult install_collect_hooks(ModError* error);
 
 namespace {
 // dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,...

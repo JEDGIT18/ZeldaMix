@@ -28,6 +28,7 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_carry.cpp#daObjCarry_Execute",
                    int(daObjCarry_c*), CarryExecute);
 #include "hooks.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace ww {
 class daPy_lk_c;

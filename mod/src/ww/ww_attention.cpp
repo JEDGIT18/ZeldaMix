@@ -30,6 +30,7 @@ DEFINE_HOOK(&dAttention_c::Run, AttentionRun);
 DEFINE_HOOK(&dAttention_c::Draw, AttentionDraw);
 #include "hooks.hpp"
 #include "ww/resources.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 

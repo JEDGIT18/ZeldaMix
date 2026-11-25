@@ -26,6 +26,7 @@ DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
 #include "hooks.hpp"
 #include "ww/bridge.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/tp_hooks.hpp"
 
 namespace zm {
 
@@ -159,9 +160,6 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
                             daPy_py_c::getAttentionOffsetY();
   }
 }
-
-// tp_lift.cpp: a held TP load's collider at TP Link's hold point
-ModResult install_lift_hooks(ModError* error);
 
 // Installs the lift hooks (tp_lift.cpp), then this file's hooks (called once by
 // install_hooks, hooks.cpp).
