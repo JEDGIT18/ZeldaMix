@@ -720,7 +720,7 @@ void HdLink::DrawModel(daAlink_c* link, J3DModel* model, bool update, bool lit,
 }
 
 namespace {
-// His materials load the toon light into GX light 1 (draw_model); TP lights its
+// His materials load the toon light into GX light 1 (DrawModel); TP lights its
 // background and actors with that slot holding the scene's own light 1
 // (dKy_GlobalLight_set: a BG part's lamp, black without one). Left as his white
 // light, it washed out what TP drew after him (TP actors went pale, the ranch

@@ -60,7 +60,7 @@ class HdLink {
   // (daAlink_c::statusWindowDraw)
   void set_light_type(int type) { light_type_ = type; }
   // Draws a model built on this model data (WW Link's own body instance), lit
-  // like draw(). update: recalculate the model's matrices first (else draw the
+  // like Draw(). update: recalculate the model's matrices first (else draw the
   // ones already set). lit: TP's lighting setup (it also writes each material's
   // TEV color 0 / konst 0, so unlit effect models skip it). only_material: draw
   // only that material's shapes (first-person views that show only his sleeves)

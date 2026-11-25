@@ -768,7 +768,7 @@ bool Cond(Track* t, u8 c) {
 }
 
 // Per command 0xC0..0xFF: its argument count, and 2 bits per argument for its
-// size (0 u8, 1 u16, 2 24 bits, 3 a register); see args().
+// size (0 u8, 1 u16, 2 24 bits, 3 a register); see Args().
 constexpr u8 kArgs[64][2] = {
     {0, 0},    {2, 8},   {2, 8},    {1, 2}, {0, 0},    {0, 0}, {1, 0}, {1, 2},
     {0, 0},    {1, 1},   {0, 0},    {2, 0}, {2, 0xC},  {1, 0}, {1, 0}, {1, 3},
@@ -779,7 +779,7 @@ constexpr u8 kArgs[64][2] = {
     {1, 0},    {1, 0},   {3, 0x28}, {1, 0}, {1, 0},    {0, 0}, {0, 0}, {0, 0},
     {0, 0},    {0, 0},   {1, 1},    {0, 0}, {0, 0},    {1, 1}, {1, 1}, {0, 0}};
 // simpleadsr's mask is 0x155 in tww (five u16 args); u8 storage above keeps the
-// low byte, see args().
+// low byte, see Args().
 
 // Reads a sequence at its track's pc; `bad` once a read runs off its end.
 struct Reader {

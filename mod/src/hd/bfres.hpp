@@ -46,7 +46,7 @@ struct Attribute {
   std::string name;
   uint32_t buffer = 0;  // index into VertexBuffer::buffers
   uint32_t offset = 0;  // byte offset inside one vertex
-  uint32_t format = 0;  // GX2 attribute format (VertexBuffer::read)
+  uint32_t format = 0;  // GX2 attribute format (VertexBuffer::Read)
 };
 
 // An FVTX: the vertices one or more shapes draw.
@@ -120,7 +120,7 @@ struct Texture {
 
 // One animation curve (FSKA, FSHU or FTXP): the keys of one animated value.
 struct Curve {
-  // How frames and keys are stored in the file (read_curve), and the curve's
+  // How frames and keys are stored in the file (ReadCurve), and the curve's
   // kind (see `frames`).
   uint32_t frame_type = 0, key_type = 0, curve_type = 0;
   // into the bone's anim data block (0x04 sx .. 0x2C rw)

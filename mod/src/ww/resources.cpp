@@ -34,7 +34,7 @@ namespace {
 // WW Link's models besides cl, his item/effect animations and textures (about
 // 12 MB on disk for every model; he loads about half of them).
 constexpr u32 kHeapSize = 20 * 1024 * 1024;
-// His resource heap, a child of HD Link's heap; made by heap() on first use.
+// His resource heap, a child of HD Link's heap; made by Heap() on first use.
 JKRExpHeap* g_heap = nullptr;
 std::map<int, void*> g_link;         // Link.arc index -> loaded resource
 std::map<std::string, void*> g_bti;  // textures by name (WwResBti)
@@ -261,7 +261,7 @@ void* WwResGet(const char* arc, int idx) {
     HeapScope scope(Heap());
     const std::string type = e->type, name = e->name;
     if (name == "cl" && g_hd_link.model_data()) {
-      // already set up for TP's renderer (see HdLink::load)
+      // already set up for TP's renderer (see HdLink::Load)
       res = g_hd_link.model_data();
     } else if (type == "bdl" || type == "bmd") {
       if (u8* data = Load("models/" + name + ".bmd")) {

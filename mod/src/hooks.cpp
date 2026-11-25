@@ -939,7 +939,7 @@ struct WolfTint {
 
 // Replaces daAlink_c::draw. When WW Link ran or is the puppet: his body, the
 // models drawn with him, lantern, shadow and effects, lit by TP's lights
-// (HdLink::draw_model); else TP's own draw.
+// (HdLink::DrawModel); else TP's own draw.
 void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
   const auto t_draw = std::chrono::steady_clock::now();  // dev: slow frames
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);

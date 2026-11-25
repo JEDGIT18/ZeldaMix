@@ -108,7 +108,7 @@ struct Gust {
   fpc_ProcID burst_target[kBurstMax];
   bool ready = false;
 };
-// Made by gust() on first use, never freed.
+// Made by GustState() on first use, never freed.
 Gust* g_gust = nullptr;
 
 // Returns the gust's colliders, set up once Link exists; their owner is set to

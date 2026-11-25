@@ -1,4 +1,4 @@
-// Developer trace file (see zm::dev in mod.hpp). Truncated when the first line
+// Developer trace file (see zm::Dev in mod.hpp). Truncated when the first line
 // is written; every line is stamped with the seconds since the mod loaded and
 // flushed, so `tail -f` shows it live.
 

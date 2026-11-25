@@ -40,7 +40,7 @@ int ZmSlingPouchCb(J3DJoint* joint, int timing);
 namespace {
 
 // HD Link's toon material onto one of TP's: the same light channels, ramp
-// lookup and TEV stages (converter j3d.cpp describe() MatKind::kToon), TP's own
+// lookup and TEV stages (converter j3d.cpp Describe() MatKind::kToon), TP's own
 // texture as the albedo. TP materials loaded with room for only 2 TEV stages
 // (TP's usual flags: the rod) get a 2-stage form of it - TP's own first stage
 // (its colour), then times a ramp with the shadow level baked in

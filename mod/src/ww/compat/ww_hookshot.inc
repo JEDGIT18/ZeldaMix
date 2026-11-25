@@ -58,7 +58,7 @@ void ZmHookshotChainMaterial(GXTexObj* tex) {
   GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
   GXSetZCompLoc(GX_FALSE);
   GXSetCullMode(GX_CULL_NONE);
-  // shaded as his body is (hd_link.cpp draw_model): its dark side the room's
+  // shaded as his body is (hd_link.cpp DrawModel): its dark side the room's
   // ambient colour (TP's light setup for Link: tevStr AmbCol), its lit side his
   // white toon light
   GXColorS10 shade = zm_actor_c0();

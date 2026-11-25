@@ -72,7 +72,7 @@ f32 RationalBezierRatio(f32 x, f32 y) {
   }
   return 0.0f;
 }
-// tww's CustomRbRatio: rationalBezierRatio of x scaled by the square root of 2;
+// tww's customRBRatio: rationalBezierRatio of x scaled by the square root of 2;
 // 1 above 0.7071.
 f32 CustomRbRatio(f32 x, f32 y) {
   if (x > 0.70710678f) {

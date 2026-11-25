@@ -156,7 +156,7 @@ ZmButton* g_button = nullptr;  // (the open Collection screen's)
 bool g_cursor_again = false;
 
 // The button's last child: when it draws, Save's children have drawn under the
-// button and go back to Save (ZmButton::restore).
+// button and go back to Save (ZmButton::Restore).
 class ZmRestore : public J2DPane {
  public:
   explicit ZmRestore(const JGeometry::TBox2<f32>& box)

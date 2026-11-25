@@ -58,7 +58,7 @@ int16_t AngleS16(float rad) {
 }
 
 // A J3D section being written: the constructor writes its magic and a size
-// slot; end() pads it and fills the size in. rel() is an offset from the
+// slot; End() pads it and fills the size in. Rel() is an offset from the
 // section start, as the section's own offsets are stored.
 struct Section {
   Writer& w;
@@ -812,7 +812,7 @@ void WriteShp1(Writer& w, const Model& m, const VtxArrays& a,
 
 // ---- MAT3 ----
 
-// MAT3 table entries, fields in file order. operator< lets pool() share equal
+// MAT3 table entries, fields in file order. operator< lets Pool() share equal
 // entries between materials.
 struct ColorChan {
   uint8_t enable, mat_src, lit_mask, diffuse_fn, attn_fn, amb_src;
@@ -863,7 +863,7 @@ enum : uint8_t {
   CA_ZERO = 7,
 };
 
-// One material's whole GX setup, built by describe(); WriteMat3 pools the
+// One material's whole GX setup, built by Describe(); WriteMat3 pools the
 // parts into MAT3's shared tables.
 struct MatDesc {
   uint8_t mode;  // 1 opaque, 4 translucent

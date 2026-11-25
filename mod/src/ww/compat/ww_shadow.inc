@@ -8,7 +8,7 @@
 // numbers (tww drawShadow: centre = cl root joint, size m_HIO->mBasic
 // field_0x10 = 700 (TP Link 800), ground = hang ground while hanging). TP's
 // lighting decides the rest (light direction, density, darkness): link->tevStr,
-// which HdLink::draw_model has just set (settingTevStruct). Called from
+// which HdLink::DrawModel has just set (settingTevStruct). Called from
 // hooks.cpp after his models. list/effect/n = the models drawn with him
 // (WwBodyDrawList); cl_drawn = cl was drawn this frame (else its view
 // matrices are brought up to date here).
