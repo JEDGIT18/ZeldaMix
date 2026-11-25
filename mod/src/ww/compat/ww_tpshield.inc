@@ -1,6 +1,7 @@
 // TP's wooden shields on WW Link (decision D10, 2026-11-21: TP's own shield
 // model toon-lit, TP's burn rule). Included at the end of player_tu.cpp, after
 // ww_body.inc.
+// Included at file scope: the file opens namespace ww and namespace zm itself.
 //
 // TP (d_a_player.cpp / d_a_alink_swindow.inc): two wooden shields - the Ordon
 // Shield (dItemNo_WOOD_SHIELD_e 0x2A, "carving": archive CWShd, model al_shb)
@@ -54,11 +55,13 @@
 
 namespace ww {
 namespace {
+// Where a TP wooden shield's model is read from, and its name for the trace.
 struct TpShieldKind {
   const char* arc;
   const char* bmd;
   const char* name;
 };
+// By tpshield_kind(): 0 the Ordon Shield, 1 the Wooden Shield.
 constexpr TpShieldKind kTpShields[2] = {
     {"/res/Object/CWShd.arc", "al_shb.bmd", "Ordon Shield"},
     {"/res/Object/SWShd.arc", "al_shc.bmd", "Wooden Shield"},
@@ -74,34 +77,45 @@ constexpr TpShieldKind kTpShields[2] = {
 // round shield ~60 across, the Hero's ~45 tall / ~31 wide; checked over it in
 // the lab with ZM_DEV_SHIELDTUNE BOTH 1).
 struct TpShieldTune {
+  // tx ty tz rxDeg ryDeg rzDeg in his hand / on his back (HAND / BACK lines)
   f32 hand[6] = {15.8f, -7.7f, -9.2f, 0.0f, 0.0f, 0.0f};
   f32 back[6] = {15.8f, -7.7f, -9.2f, 0.0f, 0.0f, 0.0f};
   f32 scale = 0.8f;
-  bool both = false;
-  int burn = -1;
+  bool both = false;  // BOTH 1: the Hero's Shield drawn too
+  int burn = -1;      // BURN n of the last read, -1 for none
 };
+// The placement in use: the defaults above, or ZM_DEV_SHIELDTUNE's lines.
 TpShieldTune s_shdTune;
 
+// TP's wooden shield models on WW Link (by kind) and this frame's placement.
 struct TpShield {
+  // The resource heap the models were made in; a different heap means HD Link
+  // was reloaded and everything here starts over.
   JKRHeap* heap = nullptr;
   J3DModelData* data[2] = {};
   J3DModel* model[2] = {};
+  // Set while loading and left set if the load failed (no retry on this heap).
   bool missing[2] = {};
   int cur = -1;  // the TP shield placed this frame (0 Ordon, 1 Wooden), -1 none
   // ... in his hand (TP: its collision on; burning goes on)
   bool in_hand = false;
-  Mtx mtx;
+  Mtx mtx;                // its base matrix this frame (scaled)
   bool pre_fire = false;  // zm_tpshield_pre started the fire this frame (trace)
   // TP's STICK_ARROW_RESET set by us last frame (TP clears it in its execute)
   bool arrow_reset = false;
 };
+// The one set; zm::ww_tpshield_draw_list and zm::ww_tpshield_tint read it too.
 TpShield s_shd;
 
+// Returns the TP wooden shield equipped: 0 Ordon, 1 Wooden, -1 another or none.
 int tpshield_kind() {
   const u8 s = ::dComIfGs_getSelectEquipShield();
   return s == ::dItemNo_WOOD_SHIELD_e ? 0 : s == ::dItemNo_SHIELD_e ? 1 : -1;
 }
 
+// Reads ZM_DEV_SHIELDTUNE's HAND, BACK, SCALE, BOTH and BURN lines every 30
+// frames (no BACK line: BACK = HAND). A BURN n > 0 that differs from the last
+// read sets TP Link's burn timer to n.
 void tpshield_tune_read() {
   static const char* s_path = std::getenv("ZM_DEV_SHIELDTUNE");
   static int s_n = 0;
@@ -267,6 +281,9 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
   return s_shd.model[k];
 }
 
+// TP's stickArrowIncrement(`all`) on TP Link: 1 lets go of every arrow stuck
+// in the shield, 0 counts their timers down and lets go of those at 0. When TP
+// sets STICK_ARROW_RESET, zm_tpshield_frame clears it next frame.
 void tpshield_stick_arrows(::daAlink_c* a, int all) {
   int before = 0;
   for (int i = 0; i < 16; ++i) {
@@ -300,6 +317,8 @@ void tpshield_flames(::daAlink_c* a) {
   a->seStartOnlyReverbLevel(::Z2SE_AL_BURNING);
 }
 
+// The burn timer reached 0: TP's burn-out (see LOGIC above) on WW Link's TP
+// shield.
 void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
   static const u16 kName[2] = {::ID_ZI_J_LK_SH_BURN_C, ::ID_ZI_J_LK_SH_BURN_D};
   const u8 was = ::dComIfGs_getSelectEquipShield();
@@ -335,6 +354,8 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
       b->current.pos.y, b->current.pos.z);
 }
 
+// Puts a burning shield's fire out (TP clearWoodShieldBurnEffect); `why` goes
+// to the trace.
 void tpshield_put_out(::daAlink_c* a, const char* why) {
   if (a->field_0x2fcb == 0) {
     return;
@@ -723,6 +744,9 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
 }  // namespace ww
 
 namespace zm {
+// Lab: every frame of either Link, the shield lab tools above (ZM_DEV_SHIELD,
+// the timed ZM_DEV_SHIELDFIRE / SHIELDARROW / SHIELDSWAP, the SWAP tune line,
+// TP Link's shield model reload).
 void ww_tpshield_lab(daAlink_c* link) {
   ww::tpshield_lab(link);
   ww::tpshield_lab_timed(link);
