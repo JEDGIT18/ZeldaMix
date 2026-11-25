@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ZELDAMIX_MOD_H_
+#define ZELDAMIX_MOD_H_
 
 #include "mods/service.hpp"
 #include "mods/svc/config.h"
@@ -45,3 +46,5 @@ void dev(fmt::format_string<A...> f, A&&... a) {
 }
 
 }  // namespace zm
+
+#endif  // ZELDAMIX_MOD_H_

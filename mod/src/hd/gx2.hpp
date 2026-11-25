@@ -1,6 +1,7 @@
 // Wii U GX2 textures: untiling (R600-family address library math) and BCn
 // decoding.
-#pragma once
+#ifndef ZELDAMIX_HD_GX2_H_
+#define ZELDAMIX_HD_GX2_H_
 
 #include "hd/bytes.hpp"
 
@@ -43,3 +44,5 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
                        uint32_t h);
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_GX2_H_

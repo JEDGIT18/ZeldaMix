@@ -2,7 +2,8 @@
 // fopEn_enemy_c::setBtAttackData, initBt) worked out from TP's own enemy code
 // (tp_parry.cpp). Read by WW Link's battle code (d_a_player_battle.inc via
 // ww_engine.hpp ww_enemy_bt_*) and ww_parry.inc.
-#pragma once
+#ifndef ZELDAMIX_WW_ZM_PARRY_H_
+#define ZELDAMIX_WW_ZM_PARRY_H_
 
 #include "dolphin/types.h"
 #include "SSystem/SComponent/c_xyz.h"
@@ -55,3 +56,5 @@ s16 tp_parry_enemy_face(const fopAc_ac_c* enemy);  // enemy -> Link
 // Link -> enemy
 s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* enemy);
 }  // namespace zm
+
+#endif  // ZELDAMIX_WW_ZM_PARRY_H_

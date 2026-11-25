@@ -1,7 +1,8 @@
 // HD Wind Waker Link's model inside Twilight Princess: loads the converted J3D
 // files from the mod's data folder into a private JKR heap, poses them, and
 // draws them in daAlink_c's place.
-#pragma once
+#ifndef ZELDAMIX_LINK_HD_LINK_H_
+#define ZELDAMIX_LINK_HD_LINK_H_
 
 #include <cstdint>
 #include <map>
@@ -118,3 +119,5 @@ void dev_light_trace(daAlink_c* link, const ::cXyz& eye);
 void dev_lab_hour();
 
 }  // namespace zm
+
+#endif  // ZELDAMIX_LINK_HD_LINK_H_

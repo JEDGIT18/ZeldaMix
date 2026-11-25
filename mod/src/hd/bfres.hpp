@@ -1,7 +1,8 @@
 // Reader for Wii U BFRES (FRES version 3.x): models (skeleton, vertices,
 // shapes, materials), textures, skeletal animations and texture-pattern
 // animations. Only what the converter needs.
-#pragma once
+#ifndef ZELDAMIX_HD_BFRES_H_
+#define ZELDAMIX_HD_BFRES_H_
 
 #include "hd/bytes.hpp"
 #include "hd/gx2.hpp"
@@ -215,3 +216,5 @@ class File {
 };
 
 }  // namespace hd::bfres
+
+#endif  // ZELDAMIX_HD_BFRES_H_

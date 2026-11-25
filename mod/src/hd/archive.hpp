@@ -1,5 +1,6 @@
 // Yaz0 decompression and SARC archives (how Wind Waker HD stores its files).
-#pragma once
+#ifndef ZELDAMIX_HD_ARCHIVE_H_
+#define ZELDAMIX_HD_ARCHIVE_H_
 
 #include "hd/bytes.hpp"
 
@@ -28,3 +29,5 @@ Bytes read_file(const std::string& path);
 void write_file(const std::string& path, const Bytes& data);
 
 }  // namespace hd
+
+#endif  // ZELDAMIX_HD_ARCHIVE_H_

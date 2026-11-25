@@ -1,6 +1,7 @@
 // The Hero's Shade lessons for WW Link (ww/tp_shade_lessons.cpp) - what WW
 // Link's code (ww_cs_shade.inc) reads.
-#pragma once
+#ifndef ZELDAMIX_WW_ZM_SHADE_H_
+#define ZELDAMIX_WW_ZM_SHADE_H_
 
 namespace zm {
 
@@ -13,3 +14,5 @@ int shade_gift_show();
 int shade_lesson_item();
 
 }  // namespace zm
+
+#endif  // ZELDAMIX_WW_ZM_SHADE_H_

@@ -17,7 +17,8 @@
 //  - TP's own code sees a WW item on X / Y as an item it can't use
 //    (daAlink_c::checkNewItemChange: nothing), and the bow with a WW arrow as
 //    the plain bow (TP Link: normal arrows).
-#pragma once
+#ifndef ZELDAMIX_WW_ZM_WW_RING_H_
+#define ZELDAMIX_WW_ZM_WW_RING_H_
 
 #include <cstdint>
 
@@ -58,3 +59,5 @@ std::uint8_t ww_ring_select(int btn);  // see above (btn 0 = X, 1 = Y)
 int ww_ring_arrow(int btn);
 
 }  // namespace zm
+
+#endif  // ZELDAMIX_WW_ZM_WW_RING_H_

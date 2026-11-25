@@ -1,6 +1,7 @@
 // The Hero's Charm's boss bar: each TP boss fight's real progress
 // (ww/tp_charm_boss.cpp), read by ww/tp_charm.cpp.
-#pragma once
+#ifndef ZELDAMIX_WW_ZM_CHARM_H_
+#define ZELDAMIX_WW_ZM_CHARM_H_
 
 #include "dolphin/types.h"
 
@@ -23,3 +24,5 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o);
 void charm_boss_poke(fopAc_ac_c* a);  // lab: one more step of its TP counter
 
 }  // namespace zm
+
+#endif  // ZELDAMIX_WW_ZM_CHARM_H_
