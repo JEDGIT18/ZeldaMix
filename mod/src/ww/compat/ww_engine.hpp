@@ -82,6 +82,8 @@ void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);
 u32 ww_voice_handle();
 void ww_se_stop_id(u32 id);
 void ww_se_stop_pos(const Vec* pos);
+void ww_bgm_sword_using(bool on);  // ww/battle_music.cpp: the miniboss theme's layers
+void ww_bgm_spin();
 void ww_audio_link_sword(s32 type, s32 state);
 void ww_audio_link_shield(s32 type, s32 state);
 void ww_audio_link_boots(s32 type);
@@ -378,10 +380,10 @@ inline void mDoAud_setLinkShieldType(s32 type, s32 state) { ::zm::ww_audio_link_
 inline void mDoAud_setLinkSwordType(s32 type, s32 state) { ::zm::ww_audio_link_sword(type, state); }
 inline void mDoAud_setLinkBootsType(s32 type) { ::zm::ww_audio_link_boots(type); }
 template <class... A> inline void mDoAud_setLinkOnBoard(A&&...) {}
-template <class... A> inline void mDoAud_bgmSetSwordUsing(A&&...) {}
+inline void mDoAud_bgmSetSwordUsing(s32 on) { ::zm::ww_bgm_sword_using(on != 0); }  // ww/battle_music.cpp
 template <class... A> inline void mDoAud_taktModeMute(A&&...) {}
 template <class... A> inline void mDoAud_taktModeMuteOff(A&&...) {}
-template <class... A> inline void mDoAud_bgmNowKaitengiri(A&&...) {}
+inline void mDoAud_bgmNowKaitengiri() { ::zm::ww_bgm_spin(); }
 inline BOOL mDoAud_checkPlayingMainBgmFlag() { return FALSE; }
 inline int mDoAud_getLinkVoiceVowel(s32) { return 0; }
 // Wind Waker baton (tact): not in Twilight Princess.
