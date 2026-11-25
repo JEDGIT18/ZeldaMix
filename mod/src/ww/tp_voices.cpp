@@ -40,6 +40,7 @@ void ww_voice(u32 ww_voice_id, const Vec* pos, s8 reverb);
 
 namespace {
 
+// One TP Link voice id and what plays instead.
 struct VoiceRow {
   u32 tp;
   s8 ww;  // his WW voice; -1 muted (no WW voice fits)
@@ -258,6 +259,7 @@ constexpr VoiceRow kVoices[] = {
 // (procDkCaught, checkUpperItemAction), INSECT_LOOP (setBlendMoveAnime),
 // VS_GND_TUBA_A/B/C (procSwordPush): WW has no looping voice - all muted
 
+// Returns kVoices' row for TP voice `tp`, or null.
 const VoiceRow* find_row(u32 tp) {
   for (const VoiceRow& r : kVoices) {
     if (r.tp == tp) {
@@ -267,6 +269,7 @@ const VoiceRow* find_row(u32 tp) {
   return nullptr;
 }
 
+// Returns whether ZM_DEV_VOICETRACE (more voice traces) is set.
 bool trace_on() {
   static const bool s_on = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
   return s_on;
@@ -390,6 +393,7 @@ bool on_se_start_impl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info,
                             u);
 }
 
+// Hook of Z2SeMgr::seStart: on_se_start_impl with the hook's arguments.
 void on_se_start(ModContext*, void* args, void* retval, void*) {
   const bool r = on_se_start_impl(
       mods::arg<Z2SeMgr*>(args, 0), mods::arg<JAISoundID*>(args, 1),
