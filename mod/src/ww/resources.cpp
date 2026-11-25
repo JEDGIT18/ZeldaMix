@@ -25,7 +25,7 @@
 
 namespace ww {
 #include "ww/compat/ww_res_tables.gen.hpp"
-}
+}  // namespace ww
 
 namespace zm {
 namespace {

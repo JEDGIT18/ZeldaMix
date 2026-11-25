@@ -34,7 +34,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 // lab previews (ww_cs_duel.inc)
 namespace ww {
 void zm_csduel_lab(daAlink_c* a);
-}
+}  // namespace ww
 // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww {
 void zm_horse_lab(daAlink_c* a);
@@ -45,39 +45,39 @@ bool zm_horse_pulled(daAlink_c* a);
 // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
 namespace ww {
 void zm_cs_autoa();
-}
+}  // namespace ww
 // magic arrows on Epona (ww_actors.inc)
 namespace ww {
 void zm_horse_arrows_frame(bool puppet);
-}
+}  // namespace ww
 // TP's wolf shell shrunk away on his way back (ww_wolf.inc)
 namespace ww {
 extern bool g_zmWolfShellOff;
-}
+}  // namespace ww
 // dev WOLFDBG=2 (ww_wolf.inc)
 namespace ww {
 void zm_wolf_trace_tp(daAlink_c* a);
-}
+}  // namespace ww
 // dev ZM_DEV_SANDTRACE (ww_sand.inc)
 namespace ww {
 void zm_sand_trace(daAlink_c* a);
-}
+}  // namespace ww
 // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
 namespace ww {
 void ww_lab_boss_tp(daAlink_c* a);
-}
+}  // namespace ww
 // TP's boss body hang from his Clawshot (ww_hookactor.inc)
 namespace ww {
 bool zm_bosshang_tp_runs(daAlink_c* link);
-}
+}  // namespace ww
 // TP's spinner ride status vs its keep (ww_spinner.inc)
 namespace ww {
 void zm_spinner_ride_guard(daAlink_c* a);
-}
+}  // namespace ww
 // TP Link's proc back from WW's roll before TP runs him (ww_tproll.inc)
 namespace ww {
 void zm_tp_roll_restore(daAlink_c* a);
-}
+}  // namespace ww
 namespace zm {
 void dump_tp_link_materials(daAlink_c* link);
 // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc

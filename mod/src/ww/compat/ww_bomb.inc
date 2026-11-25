@@ -40,7 +40,7 @@ f32 zm_tp_bomb_damage() {
 
 namespace {
 int s_zmBombPutBtn = -1;  // a bombling to set down (from the next execute)
-}
+}  // namespace
 
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
@@ -288,7 +288,7 @@ void zm_bomb_forget(fopAc_ac_c* bomb) {
 // below field_0x70), then TP's bombling scuttles off on its own.
 namespace {
 int s_zmBombPutUse = -1;  // the button of the bombling being set down
-}
+}  // namespace
 
 // start of his execute (ww_grab.inc zm_grab_execute)
 void zm_bomb_put_start(daPy_lk_c* link) {

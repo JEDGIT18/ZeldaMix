@@ -56,7 +56,7 @@ DEFINE_HOOK_SYMBOL("dMeter2Draw_c::getActionString",
 
 namespace ww {
 bool zm_parry_chance_shown();  // ww_parry.inc
-}
+}  // namespace ww
 
 namespace zm {
 namespace {

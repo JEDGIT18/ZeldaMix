@@ -1086,7 +1086,7 @@ int s_bhKey = -1;
 // ww_bootswater.inc
 namespace {
 bool zm_deep_water(daPy_lk_c* b);
-}
+}  // namespace
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {

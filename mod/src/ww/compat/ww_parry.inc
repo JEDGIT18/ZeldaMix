@@ -136,7 +136,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
 cXyz zm_parry_body(const ::fopAc_ac_c* e);  // (below)
 namespace {
 f32 zm_xz(const cXyz& a, const cXyz& b);
-}
+}  // namespace
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
   s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;

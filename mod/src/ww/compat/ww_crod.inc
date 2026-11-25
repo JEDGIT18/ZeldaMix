@@ -451,7 +451,7 @@ BOOL daPy_lk_c::procZmCrodMove() {
 // getBaseAnimeFrame); his pose is WW's forward cut (user's pick)
 namespace {
 f32 s_crodHitFrom = 0.0f, s_crodHitTo = 0.0f, s_crodCancel = 0.0f;
-}
+}  // namespace
 
 BOOL daPy_lk_c::procZmCrodSwing_init() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();

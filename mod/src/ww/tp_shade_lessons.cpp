@@ -63,7 +63,7 @@ DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {
 int zm_drop_arrows_now();
-}
+}  // namespace ww
 
 namespace zm {
 bool link_tp_mode();

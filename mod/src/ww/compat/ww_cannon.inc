@@ -137,7 +137,7 @@ void ww_lab_cannon(::daAlink_c* alink) {
 // procHookshotFly_init sets too). Port rule "hook bg carry" (d_a_hookshot.cpp).
 namespace {
 fpc_ProcID s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
-}
+}  // namespace
 
 void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
   if (!::dComIfG_Bgsp().ChkMoveBG_NoDABg(poly)) {

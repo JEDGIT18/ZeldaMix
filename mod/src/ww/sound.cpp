@@ -1657,7 +1657,7 @@ void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb) {
 // (sheets/ww_voices.json); one voice at a time, a new line cuts the last.
 namespace {
 u32 g_voice = 0;
-}
+}  // namespace
 u32 ww_voice_handle() { return g_voice; }
 
 void ww_voice(u32 voice, const Vec* pos, s8 reverb) {

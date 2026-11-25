@@ -186,7 +186,7 @@ u32 g_labPress = 0;
 u32 g_labHold = 0;
 namespace {
 void dev_pad_script_run();
-}
+}  // namespace
 
 // on_pad_read (hooks.cpp), after TP's pad read
 void dev_pad_script() {

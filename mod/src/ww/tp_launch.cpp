@@ -23,7 +23,7 @@ DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**),
 
 namespace ww {
 void zm_roll_jump_request(f32 h, f32 v, s16 angle);  // ww_cannon.inc
-}
+}  // namespace ww
 
 namespace zm {
 bool ww_link_active();  // hooks.cpp
