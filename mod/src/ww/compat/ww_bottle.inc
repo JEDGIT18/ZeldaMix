@@ -220,7 +220,7 @@ void zm_bottle_insect_draw(daPy_lk_c* b) {
   }
   zm_lantern_dev_read();  // the live tuning file (INSECT)
   const f32* s_off =
-      s_zm_bottle_tp == ::dItemNo_WORM_e ? g_zm_insect_off : g_zmLarvaOff;
+      s_zm_bottle_tp == ::dItemNo_WORM_e ? g_zm_insect_off : kZmLarvaOff;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (s_zm_insect_anim) {
     a->simpleAnmPlay(a->mHookTipBck.getBckAnm());
@@ -384,9 +384,9 @@ BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
 // His drink, each frame: WW's drink poses, TP's healing as the bottle tips and
 // TP's after-drink amount, then the event's end.
 BOOL daPy_lk_c::procZmBottleDrink() {
-  static const GXColor red = {0xC8, 0x00, 0x00, 0xFF};
-  static const GXColor green = {0x00, 0xFA, 0x00, 0xFF};
-  static const GXColor blue = {0x00, 0x32, 0x96, 0xFF};
+  static const GXColor kRed = {0xC8, 0x00, 0x00, 0xFF};
+  static const GXColor kGreen = {0x00, 0xFA, 0x00, 0xFF};
+  static const GXColor kBlue = {0x00, 0x32, 0x96, 0xFF};
   J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
   const u16 anm = m_anm_heap_under[UNDER_MOVE0_e].mIdx;
   if (anm == dRes_INDEX_LKANM_BCK_BINDRINKPRE_e) {
@@ -404,9 +404,9 @@ BOOL daPy_lk_c::procZmBottleDrink() {
           m_HIO->mItem.mBottle.m.field_0xE, m_HIO->mItem.mBottle.m.field_0x6C);
       // WW's burp in the liquid's colour (not after milk or soup)
       const GXColor* col = s_zm_bottle_tint.a != 0 ? &s_zm_bottle_tint
-                           : mEquipItem == dItemNo_RED_POTION_e   ? &red
-                           : mEquipItem == dItemNo_GREEN_POTION_e ? &green
-                                                                  : &blue;
+                           : mEquipItem == dItemNo_RED_POTION_e   ? &kRed
+                           : mEquipItem == dItemNo_GREEN_POTION_e ? &kGreen
+                                                                  : &kBlue;
       if (mEquipItem != dItemNo_SOUP_BOTTLE_e &&
           mEquipItem != dItemNo_HALF_SOUP_BOTTLE_e &&
           s_zm_bottle_tp != ::dItemNo_MILK_BOTTLE_e &&
@@ -516,9 +516,9 @@ BOOL daPy_lk_c::procZmBottleOpen() {
     if (s_zm_bottle_tp == ::dItemNo_WATER_BOTTLE_e &&
         frame_ctrl.getFrame() >= 9.0f && frame_ctrl.getFrame() <= 30.0f) {
       ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-      static const Vec mouth = {14.0f, 0.0f, 0.0f};
+      static const Vec kMouth = {14.0f, 0.0f, 0.0f};
       cXyz top;
-      cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &mouth, &top);
+      cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &kMouth, &top);
       ::dBgS_ObjGndChk gc;
       cXyz at(top.x, top.y + 10.0f, top.z);
       gc.SetPos(&at);
@@ -564,8 +564,8 @@ BOOL daPy_lk_c::procZmBottleOpen() {
         // Insect_Release)
         if (::dInsect_c* worm =
                 (::dInsect_c*)::fopAcM_SearchByID(s_zm_worm_id)) {
-          static const Vec mouth = {14.0f, 0.0f, 0.0f};
-          cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &mouth,
+          static const Vec kMouth = {14.0f, 0.0f, 0.0f};
+          cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &kMouth,
                        &worm->current.pos);
           worm->old.pos = worm->current.pos;
           ::fopAcM_OnStatus(worm, 0x800);

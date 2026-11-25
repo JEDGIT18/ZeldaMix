@@ -328,13 +328,13 @@ void zm_bomb_arrow_draw(HostedActor& h) {
     return;
   }
   static f32 s_tip = 60.0f, s_scale = 0.1875f;  // user: 25% bigger than 0.15
-  static const bool s_read = [] {
+  static const bool kRead = [] {
     if (const char* v = std::getenv("ZM_DEV_BOMBARROW")) {
       std::sscanf(v, "%f,%f", &s_tip, &s_scale);
     }
     return true;
   }();
-  (void)s_read;
+  (void)kRead;
   zm_bomb_fx_scale(h.actor, s_scale);
   mDoMtx_stack_c::copy(a->mpModel->getBaseTRMtx());
   mDoMtx_stack_c::transM(0.0f, 0.0f, s_tip);
@@ -637,7 +637,7 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   if (!mDoCPd_c::getTrigR(0)) {
     return;
   }
-  static const u32 se_flg[BOOMERANG_LOCK_MAX] = {
+  static const u32 kSeFlg[BOOMERANG_LOCK_MAX] = {
       JA_SE_BOOM_LOCK_ON_1, JA_SE_BOOM_LOCK_ON_2, JA_SE_BOOM_LOCK_ON_3,
       JA_SE_BOOM_LOCK_ON_4, JA_SE_BOOM_LOCK_ON_5,
   };
@@ -647,7 +647,7 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   s_boom_spot[i] = true;
   s_boom_spot_pos[i] = sight;
   b->mSightPacket.initFrame(i);
-  mDoAud_seStart(se_flg[i]);
+  mDoAud_seStart(kSeFlg[i]);
   ++b->mLockCnt;
   ::zm::dev("boomerang: R lock {} on the spot ({:.0f}, {:.0f}, {:.0f})", i,
             sight.x, sight.y, sight.z);

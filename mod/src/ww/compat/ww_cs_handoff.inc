@@ -167,13 +167,13 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
       // WW's burp in the liquid's colour (ww_bottle.inc procZmBottleDrink)
       if (!s_ho_burp) {
         s_ho_burp = true;
-        static const GXColor red = {0xC8, 0x00, 0x00, 0xFF},
-                             green = {0x00, 0xFA, 0x00, 0xFF},
-                             blue = {0x00, 0x32, 0x96, 0xFF};
+        static const GXColor kRed = {0xC8, 0x00, 0x00, 0xFF},
+                             kGreen = {0x00, 0xFA, 0x00, 0xFF},
+                             kBlue = {0x00, 0x32, 0x96, 0xFF};
         const GXColor* col = s_zm_bottle_tint.a != 0 ? &s_zm_bottle_tint
-                             : b->mEquipItem == dItemNo_RED_POTION_e   ? &red
-                             : b->mEquipItem == dItemNo_GREEN_POTION_e ? &green
-                                                                       : &blue;
+                             : b->mEquipItem == dItemNo_RED_POTION_e   ? &kRed
+                             : b->mEquipItem == dItemNo_GREEN_POTION_e ? &kGreen
+                                                                       : &kBlue;
         if (b->mEquipItem != dItemNo_SOUP_BOTTLE_e &&
             b->mEquipItem != dItemNo_HALF_SOUP_BOTTLE_e &&
             a->mEquipItem != ::dItemNo_MILK_BOTTLE_e &&
@@ -263,11 +263,12 @@ bool zm_trade_talk(daPy_lk_c* b) {
         (xy->mType == ::fopAc_attn_TALK_e && b->mpAttnActorLockOn == actor))) {
     return false;
   }
-  static const u16 itemTalkType[2] = {6, 7};  // (TP: dEvt_type_SHOWITEM_X / _Y)
+  // (TP: dEvt_type_SHOWITEM_X / _Y)
+  static const u16 kItemTalkType[2] = {6, 7};
   for (int i = 0; i < 2; ++i) {
     if (::daPy_py_c::checkTradeItem(::dComIfGp_getSelectItem(i)) &&
         (i == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
-      ::fopAcM_orderTalkItemBtnEvent(itemTalkType[i], a, actor, 0, 0);
+      ::fopAcM_orderTalkItemBtnEvent(kItemTalkType[i], a, actor, 0, 0);
       ::zm::dev("handoff: trade item {:#x} on {} shown to {:#x}",
                 int(::dComIfGp_getSelectItem(i)), i == 0 ? "X" : "Y",
                 int(fopAcM_GetName(actor)));

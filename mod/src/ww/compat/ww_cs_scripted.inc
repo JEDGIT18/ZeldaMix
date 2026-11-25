@@ -44,7 +44,7 @@ void zm_cs_read() {
 // lab: ZM_DEV_CSAUTOA=frames - in TP's events a pressed A every that many
 // frames (messages go on by themselves, no input to the window)
 void zm_cs_autoa() {
-  static const int s_every = [] {
+  static const int kEvery = [] {
     const char* v = std::getenv("ZM_DEV_CSAUTOA");
     return v ? std::atoi(v) : 0;
   }();
@@ -52,8 +52,7 @@ void zm_cs_autoa() {
   // (both labs: TP Link's demo bck changes, for timing recordings)
   static int s_tp_idx = -1;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (s_every > 0 && a != nullptr &&
-      a->mProcID == ::daAlink_c::PROC_TOOL_DEMO) {
+  if (kEvery > 0 && a != nullptr && a->mProcID == ::daAlink_c::PROC_TOOL_DEMO) {
     const int idx = a->mUnderAnmHeap[0].getIdx();
     if (idx != s_tp_idx) {
       ::zm::dev(
@@ -67,7 +66,7 @@ void zm_cs_autoa() {
   } else {
     s_tp_idx = -1;
   }
-  if (s_every <= 0 || !::dComIfGp_event_runCheck() || (++s_n % s_every) != 0) {
+  if (kEvery <= 0 || !::dComIfGp_event_runCheck() || (++s_n % kEvery) != 0) {
     return;
   }
   interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);

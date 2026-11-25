@@ -121,13 +121,13 @@ void zm_fp_arm_pose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
                     Quaternion* quat) {
   // drowning in TP's sand: his legs stay under it (ww_sand.inc)
   zm_sand_legs(joint_no, info);
-  static const bool s_axisRead = [] {
+  static const bool kAxisRead = [] {
     if (const char* v = std::getenv("ZM_DEV_ARMMIR")) {
       g_arm_mir_axis = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : 2;
     }
     return true;
   }();
-  (void)s_axisRead;
+  (void)kAxisRead;
   // his torso too: WW's hookshot aim turns his chest to bring the left shoulder
   // forward; with only the arms swapped that twist pointed the right arm out
   // sideways (user). The torso joints are their own mirror partners (frames
@@ -504,13 +504,13 @@ bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
   // aiming from the hang). There his pivot is taken at its standing height
   // under the attention point (measured on the ground, ZM_DEV_HANGDU to tune).
   static f32 s_hang_du = 51.4f;
-  static const bool s_readDu = [] {
+  static const bool kReadDu = [] {
     if (const char* v = std::getenv("ZM_DEV_HANGDU")) {
       s_hang_du = f32(std::atof(v));
     }
     return true;
   }();
-  (void)s_readDu;
+  (void)kReadDu;
   const bool hang = b->mCurProc != ww::daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e &&
                     hook && !ww::zm_horse_hook_subject(b);
 
@@ -1059,11 +1059,11 @@ void ww_lab_setup(daAlink_c* alink) {
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
   // ZM_DEV_TPLINK=1 (TP's own code runs Link, for reference): the lab enemies
   // spawn in front of TP Link
-  static const bool s_tpLink = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  if (s_tpLink) {
+  if (kDevTpLinkOn) {
     ww_lab_enemy(alink, fopAcM_GetID(alink));
   }
   if (g_lab_enemy != fpcM_ERROR_PROCESS_ID_e) {
@@ -1076,15 +1076,15 @@ void ww_lab_setup(daAlink_c* alink) {
       // ZM_DEV_BOKOBLIN=2: a practice Bokoblin that never dies (health topped
       // up every frame); =3: the same, and it never looks for Link or attacks
       // (item tests); =4: passive, normal health (it can die)
-      static const char s_mode = [] {
+      static const char kMode = [] {
         const char* d = std::getenv("ZM_DEV_BOKOBLIN");
         return d ? *d : '0';
       }();
-      if ((s_mode == '2' || s_mode == '3') && e->health > 0 &&
+      if ((kMode == '2' || kMode == '3') && e->health > 0 &&
           e->health < 20000) {
         e->health = 30000;
       }
-      if (s_mode == '3' || s_mode == '4') {
+      if (kMode == '3' || kMode == '4') {
         ww_dev_enemy_passive(g_lab_enemy);
       }
       const cXyz d = e->current.pos - s_pos;
@@ -1102,7 +1102,7 @@ void ww_lab_setup(daAlink_c* alink) {
       s_gone = true;
       ::zm::dev("lab enemy: gone (defeated or deleted)");
     }
-    static const char s_modeX = [] {
+    static const char kModeX = [] {
       const char* d = std::getenv("ZM_DEV_BOKOBLIN");
       return d ? *d : '0';
     }();
@@ -1112,11 +1112,11 @@ void ww_lab_setup(daAlink_c* alink) {
       if (!e) {
         continue;
       }
-      if ((s_modeX == '2' || s_modeX == '3') && e->health > 0 &&
+      if ((kModeX == '2' || kModeX == '3') && e->health > 0 &&
           e->health < 20000) {
         e->health = 30000;
       }
-      if (s_modeX == '3' || s_modeX == '4') {
+      if (kModeX == '3' || kModeX == '4') {
         ww_dev_enemy_passive(id);
       }
     }
@@ -1124,8 +1124,9 @@ void ww_lab_setup(daAlink_c* alink) {
   // ZM_DEV_HELMASAUR (any value): the scene's Helmasaurs stay put and never
   // charge (passive, user: no hits during tests); the helmet nearest to him is
   // traced (hookshot pull, catch, throw)
-  static const bool s_helmTrace = std::getenv("ZM_DEV_HELMASAUR") != nullptr;
-  if (s_helmTrace) {
+  static const bool kDevHelmasaurOn =
+      std::getenv("ZM_DEV_HELMASAUR") != nullptr;
+  if (kDevHelmasaurOn) {
     ww_dev_helmasaurs_passive();
     static int s_helm_scan = 0;
     static fpc_ProcID s_helm = fpcM_ERROR_PROCESS_ID_e;
@@ -1176,8 +1177,9 @@ void ww_lab_setup(daAlink_c* alink) {
   // ZM_DEV_PARRYFOE / PARRYTRACE / PARRYLABELS (ww_parry.inc)
   ww::zm_parry_lab(alink, g_body);
   // dev: green, blue, red, casual every 4 s
-  if (static const bool s_cyc = std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr;
-      s_cyc) {
+  if (static const bool kClothesCycle =
+          std::getenv("ZM_DEV_CLOTHESCYCLE") != nullptr;
+      kClothesCycle) {
     static int s_f = 0;
     static const u8 kCycle[] = {
         u8(::dItemNo_WEAR_KOKIRI_e), u8(::dItemNo_WEAR_ZORA_e),
@@ -1194,11 +1196,11 @@ void ww_lab_setup(daAlink_c* alink) {
   ww::zm_magic_armor_frame(g_body);
   // ZM_DEV_NODEATH=1: Link's health stays full (practice against lab enemies
   // without dying)
-  static const bool s_noDeath = [] {
+  static const bool kDevNoDeathOn = [] {
     const char* d = std::getenv("ZM_DEV_NODEATH");
     return d && *d == '1';
   }();
-  if (s_noDeath && ::dComIfGs_getLife() < 12) {
+  if (kDevNoDeathOn && ::dComIfGs_getLife() < 12) {
     ::dComIfGs_setLife(12);
   }
   if (s_done == fopAcM_GetID(alink)) {
@@ -2269,8 +2271,8 @@ bool ww_body_execute(daAlink_c* alink) {
   ww::zm_whistle_trace(g_body);
   // dev: ZM_DEV_TAKT=1 puts WW's baton (Wind Waker) in his hand while he stands
   // (pose comparisons)
-  if (static const bool s_takt = std::getenv("ZM_DEV_TAKT") != nullptr;
-      s_takt && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e &&
+  if (static const bool kDevTaktOn = std::getenv("ZM_DEV_TAKT") != nullptr;
+      kDevTaktOn && g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e &&
       g_body->mEquipItem != ww::dItemNo_WIND_WAKER_e) {
     // (WW setTactModel, whose d_a_player_tact.inc is stubbed out here)
     g_body->deleteEquipItem(FALSE);
@@ -2372,13 +2374,13 @@ bool ww_body_execute(daAlink_c* alink) {
   }
   // dev: ZM_DEV_HOLDBOTTLE = a TP bottle item (hex) held in his hand while he
   // stands (its look up close)
-  static const int s_holdBottle = [] {
+  static const int kHoldBottle = [] {
     const char* v = std::getenv("ZM_DEV_HOLDBOTTLE");
     return v ? int(std::strtol(v, nullptr, 16)) : 0;
   }();
-  if (s_holdBottle && g_body->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e &&
+  if (kHoldBottle && g_body->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e &&
       g_body->mCurProc == ww::daPy_lk_c::daPyProc_WAIT_e) {
-    ww::zm_bottle_set(g_body, u16(s_holdBottle));
+    ww::zm_bottle_set(g_body, u16(kHoldBottle));
   }
   {  // dev: his water state (swimming)
     static int s_wtr = -1;
@@ -2428,8 +2430,9 @@ bool ww_body_execute(daAlink_c* alink) {
   ww::zm_actors_execute();
   // let down from a ceiling: the hookshot's chain up to the hook
   ww::zm_roof_chain_hold(g_body);
-  if (static const bool s_smoke = std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr;
-      s_smoke) {
+  if (static const bool kDevSmokeSpawnOn =
+          std::getenv("ZM_DEV_SMOKE_SPAWN") != nullptr;
+      kDevSmokeSpawnOn) {
     // dev: the spin's toon smoke every 15 frames, 80 units to his side (smoke
     // draw debugging)
     static int s_tick = 0;
@@ -2756,11 +2759,11 @@ bool ww_body_execute(daAlink_c* alink) {
 bool ww_body_puppet(daAlink_c* alink) {
   // (lab ZM_DEV_TPLINK=1, TP's own Link for references: TP Link drawn in events
   // too)
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  if (s_tpLab) {
+  if (kDevTpLinkOn) {
     return false;
   }
   // (a new scene's arrival event comes before he runs there: the old scene's
@@ -2876,9 +2879,9 @@ bool ww_lockon_player(WwLockonPlayer* out) {
   // dAttention_c::checkButton mask 0x36a02311.)
   //
   // dev: the old behaviour, for A/B
-  static const bool s_ropeLockcam =
+  static const bool kDevRopeLockCamOn =
       std::getenv("ZM_DEV_ROPELOCKCAM") != nullptr;
-  if (!s_ropeLockcam &&
+  if (!kDevRopeLockCamOn &&
       ww::dComIfGp_checkPlayerStatus0(0, ww::daPyStts0_UNK800000_e)) {
     return false;
   }
@@ -3095,9 +3098,9 @@ void ww_body_draw_effects() {
         hook);
   }
   // dev: render-state checks
-  static const bool s_noSight = std::getenv("ZM_DEV_NOSIGHT") != nullptr;
+  static const bool kDevNoSightOn = std::getenv("ZM_DEV_NOSIGHT") != nullptr;
   // his aiming dot (WW's draw())
-  if (b->mSightPacket.getDrawFlg() && !s_noSight) {
+  if (b->mSightPacket.getDrawFlg() && !kDevNoSightOn) {
     b->mSightPacket.setSight();
   }
   if (b->mSwBlur.field_0x014 > 0) {
@@ -3176,9 +3179,9 @@ void ww_held_tip_mtx(const cXyz& from, const cXyz& hook, Mtx out) {
 // a hookshot's barrel mouth in a hand (WW's hookshot_root: 22 along the hand's
 // x)
 cXyz ww_hook_mouth(ww::daPy_lk_c* b, int hand_jnt) {
-  static const Vec root = {22.0f, 0.0f, 0.0f};
+  static const Vec kRoot = {22.0f, 0.0f, 0.0f};
   cXyz rp;
-  cMtx_multVec(b->mpCLModel->getAnmMtx(hand_jnt), &root, &rp);
+  cMtx_multVec(b->mpCLModel->getAnmMtx(hand_jnt), &kRoot, &rp);
   return rp;
 }
 
@@ -3202,9 +3205,9 @@ void ww_hookshot_tip(ww::daPy_lk_c* b) {
   if (ww::g_zm_hook_right) {
     static Mtx s_tip;
     MtxP lh = b->mpCLModel->getAnmMtx(ww::CL_JNT_CL_LHANDA_e);
-    static const Vec root = {22.0f, 0.0f, 0.0f};
+    static const Vec kRoot = {22.0f, 0.0f, 0.0f};
     cXyz rp;
-    cMtx_multVec(lh, &root, &rp);
+    cMtx_multVec(lh, &kRoot, &rp);
     MTXCopy(lh, s_tip);
     s_tip[0][3] = rp.x;
     s_tip[1][3] = rp.y;
@@ -3287,7 +3290,7 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     }
   }
   static s16 s_rot[3] = {s16(0x8000), 0, 0};
-  static const bool s_read = [] {
+  static const bool kRead = [] {
     if (const char* v = std::getenv("ZM_DEV_HOOK2ROT")) {
       int x = 0, y = 0, z = 0;
       if (std::sscanf(v, "%i,%i,%i", &x, &y, &z) == 3) {
@@ -3296,20 +3299,20 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
     }
     return true;
   }();
-  (void)s_read;
+  (void)kRead;
   MtxP rh = b->mpCLModel->getAnmMtx(ww::CL_JNT_CL_RHANDA_e);
   mDoMtx_stack_c::copy(rh);
   mDoMtx_stack_c::XYZrotM(s_rot[0], s_rot[1], s_rot[2]);
   // a mirror image of the left one (user): one axis scaled by -1
   // (ZM_DEV_HOOK2MIR=x|y|z; dev)
   static int s_mir = 2;
-  static const bool s_readMir = [] {
+  static const bool kReadMir = [] {
     if (const char* v = std::getenv("ZM_DEV_HOOK2MIR")) {
       s_mir = v[0] == 'x' ? 0 : v[0] == 'y' ? 1 : v[0] == 'z' ? 2 : -1;
     }
     return true;
   }();
-  (void)s_readMir;
+  (void)kReadMir;
   if (s_mir >= 0) {
     mDoMtx_stack_c::scaleM(s_mir == 0 ? -1.0f : 1.0f, s_mir == 1 ? -1.0f : 1.0f,
                            s_mir == 2 ? -1.0f : 1.0f);
@@ -3321,7 +3324,7 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
   // the claw tip: at the barrel's mouth, turned as the barrel - or, firing from
   // the right, where the hookshot is (its matrix as the left one's, turned and
   // mirrored as this model's base)
-  static const Vec root = {22.0f, 0.0f, 0.0f};
+  static const Vec kRoot = {22.0f, 0.0f, 0.0f};
   Mtx tip;
   auto* hs = (ww::daHookshot_c*)b->mActorKeepEquip.getActor();
   cXyz hook;
@@ -3343,7 +3346,7 @@ J3DModel* ww_hook2_model(ww::daPy_lk_c* b) {
   } else {
     MTXCopy(base, tip);
     cXyz rp;
-    cMtx_multVec(rh, &root, &rp);
+    cMtx_multVec(rh, &kRoot, &rp);
     tip[0][3] = rp.x;
     tip[1][3] = rp.y;
     tip[2][3] = rp.z;
@@ -3361,7 +3364,7 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
   static J3DModelData* s_data = nullptr;
   static J3DShape* s_hidden[16];
   static int s_n = 0;
-  static const int s_mode = [] {
+  static const int kMode = [] {
     const char* v = std::getenv("ZM_DEV_MASKFACE");
     return v ? std::atoi(v) : 0;
   }();
@@ -3370,7 +3373,7 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
     s_data = d;
     s_n = 0;
   }
-  if (!masked || s_mode == 0) {
+  if (!masked || kMode == 0) {
     for (int i = 0; i < s_n; ++i) {
       s_hidden[i]->show();
     }
@@ -3378,7 +3381,7 @@ void zm_charm_face(ww::daPy_lk_c* b, bool masked) {
     return;
   }
   for (int jnt : {int(ww::CL_JNT_CL_EYE_e), int(ww::CL_JNT_CL_MAYU_e)}) {
-    if (jnt == ww::CL_JNT_CL_MAYU_e && s_mode < 2) {
+    if (jnt == ww::CL_JNT_CL_MAYU_e && kMode < 2) {
       continue;
     }
     for (J3DMaterial* m = d->getJointNodePointer(u16(jnt))->getMesh();
@@ -3447,11 +3450,11 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   }
   // dev: ZM_DEV_HBOOTSCULL = 0 none, 1 front, 2 back (the boots' material cull,
   // to check their winding)
-  static const int s_bootsCull = [] {
+  static const int kBootsCull = [] {
     const char* v = std::getenv("ZM_DEV_HBOOTSCULL");
     return v ? std::atoi(v) : -1;
   }();
-  if (s_bootsCull >= 0 && b->mpHbootsModels[0]) {
+  if (kBootsCull >= 0 && b->mpHbootsModels[0]) {
     static bool s_done = false;
     if (!s_done) {
       s_done = true;
@@ -3459,10 +3462,9 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
       for (u16 i = 0; i < d->getMaterialNum(); ++i) {
         J3DMaterial* m = d->getMaterialNodePointer(i);
         if (m->getColorBlock()) {
-          m->getColorBlock()->setCullMode(u8(s_bootsCull == 0 ? GX_CULL_NONE
-                                             : s_bootsCull == 1
-                                                 ? GX_CULL_FRONT
-                                                 : GX_CULL_BACK));
+          m->getColorBlock()->setCullMode(u8(kBootsCull == 0   ? GX_CULL_NONE
+                                             : kBootsCull == 1 ? GX_CULL_FRONT
+                                                               : GX_CULL_BACK));
         }
         if (m->getSharedDisplayListObj() != nullptr) {
           m->makeSharedDisplayList();
@@ -3474,14 +3476,14 @@ int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max) {
   // pieces A, B, C (WW setBootsModel: RLEGB, RTOE, RFOOT = 0x26,0x28,0x27; left
   // = right - 5), to check their rig
   static int s_boots_map[3] = {-1, -1, -1};
-  static const bool s_readMap = [] {
+  static const bool kReadMap = [] {
     if (const char* v = std::getenv("ZM_DEV_HBOOTSMAP")) {
       std::sscanf(v, "%i,%i,%i", &s_boots_map[0], &s_boots_map[1],
                   &s_boots_map[2]);
     }
     return true;
   }();
-  (void)s_readMap;
+  (void)kReadMap;
   if (s_boots_map[0] >= 0 && b->checkEquipHeavyBoots()) {
     for (int k = 0; k < 3; ++k) {
       b->mpHbootsModels[0]->setAnmMtx(1 + k,

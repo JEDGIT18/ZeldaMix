@@ -135,8 +135,8 @@ bool zm_pedestal_check(daPy_lk_c* b) {
   // lab: ZM_DEV_LBSW=1 - both Sols placed in the Palace of Twilight (switches
   // 0x3d + 0x3e of the lbsw pedestal's room): its REVIVE_MASTER_SWORD event
   // starts (D_MN08 room 0 layer 14)
-  if (static const bool s_lbsw = std::getenv("ZM_DEV_LBSW") != nullptr;
-      s_lbsw) {
+  if (static const bool kDevLbswOn = std::getenv("ZM_DEV_LBSW") != nullptr;
+      kDevLbswOn) {
     static int s_frames = 0, s_done = 0;
     if (!s_done && ++s_frames > 90) {
       if (fopAc_ac_c* sw =

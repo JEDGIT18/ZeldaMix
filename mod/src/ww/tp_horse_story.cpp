@@ -195,42 +195,43 @@ int find_ganon(void* p, void*) {
 
 // every frame (ww_horse.inc zm_horse_lab)
 void zm_hstory_tp_lab(::daAlink_c* a) {
-  static const int s_ganonHp = [] {
+  static const int kGanonHp = [] {
     const char* v = std::getenv("ZM_DEV_GANONHP");
     return v ? std::atoi(v) : -1;
   }();
   if (static bool s_hp_done = false;
-      s_ganonHp > 0 && !s_hp_done && a != nullptr && a->checkHorseRide() &&
+      kGanonHp > 0 && !s_hp_done && a != nullptr && a->checkHorseRide() &&
       std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
     s_ganon = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_ganon), nullptr);
-    if (s_ganon != nullptr && s_ganon->health > s_ganonHp) {
-      s_ganon->health = static_cast<s16>(s_ganonHp);
+    if (s_ganon != nullptr && s_ganon->health > kGanonHp) {
+      s_ganon->health = static_cast<s16>(kGanonHp);
       s_hp_done = true;
       ::zm::dev("lab GANONHP: Ganondorf's health {} (TP 24 on the horse)",
-                s_ganonHp);
+                kGanonHp);
     }
   }
-  static const int s_kbChase = [] {
+  static const int kKbChase = [] {
     const char* v = std::getenv("ZM_DEV_KBCHASE");
     return v ? std::atoi(v) : -1;
   }();
   if (static bool s_kb_done = false;
-      s_kbChase > 0 && !s_kb_done && a != nullptr &&
+      kKbChase > 0 && !s_kb_done && a != nullptr &&
       std::strcmp(dComIfGp_getStartStageName(), "F_SP102") == 0) {
     s_king = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_king), nullptr);
     if (s_king != nullptr && reinterpret_cast<e_wb_class*>(s_king)->leader ==
                                  1 /* LEADER_B_WAIT: the chase */) {
       reinterpret_cast<e_wb_class*>(s_king)->lap_num =
-          static_cast<s8>(8 - s_kbChase);
+          static_cast<s8>(8 - kKbChase);
       s_kb_done = true;
       ::zm::dev("lab KBCHASE: King Bulblin needs {} more hits (TP 8)",
-                s_kbChase);
+                kKbChase);
     }
   }
-  static const bool s_coachSafe = std::getenv("ZM_DEV_COACHSAFE") != nullptr;
-  if (s_coachSafe &&
+  static const bool kDevCoachSafeOn =
+      std::getenv("ZM_DEV_COACHSAFE") != nullptr;
+  if (kDevCoachSafeOn &&
       std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
     s_coach = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_coach), nullptr);
@@ -241,8 +242,9 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       }
     }
   }
-  static const bool s_coachGo = std::getenv("ZM_DEV_COACHGO") != nullptr;
-  if (s_coachGo && std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+  static const bool kDevCoachGoOn = std::getenv("ZM_DEV_COACHGO") != nullptr;
+  if (kDevCoachGoOn &&
+      std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
     s_coach = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_coach), nullptr);
     static int s_still = 0;
@@ -267,10 +269,12 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   }
   // (dev ZM_DEV_HSTORYDBG=1: the story traces below that walk the actor list
   // every frame; off by default)
-  static const bool s_dbg = std::getenv("ZM_DEV_HSTORYDBG") != nullptr;
+  static const bool kDevHstoryDbgOn =
+      std::getenv("ZM_DEV_HSTORYDBG") != nullptr;
   // (dev: the wagon's fire / damage as it changes)
   if (static int s_dmg = -1;
-      s_dbg && std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
+      kDevHstoryDbgOn &&
+      std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
     s_coach = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_coach), nullptr);
     if (daNpcCoach_c* c = static_cast<daNpcCoach_c*>(s_coach);
@@ -285,18 +289,18 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   // (lab ZM_DEV_GANONSLOW=v: Ganondorf's charge at Epona (ACTION_HRUN_P 4)
   // capped at speed v - time for Zelda's draw and aim; her shot, his stun and
   // the sword hits stay TP's)
-  static const f32 s_ganonSlow = [] {
+  static const f32 kGanonSlow = [] {
     const char* v = std::getenv("ZM_DEV_GANONSLOW");
     return v ? static_cast<f32>(std::atof(v)) : -1.0f;
   }();
-  if (s_ganonSlow > 0.0f &&
+  if (kGanonSlow > 0.0f &&
       std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
     s_ganon = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_ganon), nullptr);
     if (s_ganon != nullptr &&
         reinterpret_cast<b_gnd_class*>(s_ganon)->mActionMode == 4 &&
-        s_ganon->speedF > s_ganonSlow) {
-      s_ganon->speedF = s_ganonSlow;
+        s_ganon->speedF > kGanonSlow) {
+      s_ganon->speedF = kGanonSlow;
     }
   }
   // (lab ZM_DEV_GANONSTUN=1: the moment Zelda takes aim at a locked Ganondorf
@@ -305,8 +309,9 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   // move 7) - her draw / hold time skipped (a pad pilot rides into his charge
   // before her arrow leaves); the stun, the sword hits, his fall and the end
   // stay TP's)
-  static const bool s_ganonStun = std::getenv("ZM_DEV_GANONSTUN") != nullptr;
-  if (s_ganonStun &&
+  static const bool kDevGanonStunOn =
+      std::getenv("ZM_DEV_GANONSTUN") != nullptr;
+  if (kDevGanonStunOn &&
       std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
     s_ganon = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_ganon), nullptr);
@@ -327,7 +332,8 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   }
   // (dev: Ganondorf's health as it changes - TP's hits on him)
   if (static int s_hp = -999;
-      s_dbg && std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
+      kDevHstoryDbgOn &&
+      std::strcmp(dComIfGp_getStartStageName(), "D_MN09B") == 0) {
     s_ganon = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_ganon), nullptr);
     if (s_ganon != nullptr && s_ganon->health != s_hp) {
@@ -410,18 +416,18 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   // defeat (e_rdb: his 4th down -> mAction 7 mode 0, field_0xfcd 0, field_0x6c0
   // 1000) after sec seconds of it; TP's end events, the boar getting up and the
   // gate stay TP's)
-  static const int s_kbEnd = [] {
+  static const int kKbEnd = [] {
     const char* v = std::getenv("ZM_DEV_KBEND");
     return v ? static_cast<int>(std::atof(v) * 30.0f) : -1;
   }();
   const bool s_camp = std::strcmp(dComIfGp_getStartStageName(), "F_SP118") == 0;
   if (static int s_kb_t = 0;
-      s_kbEnd >= 0 && s_camp && a != nullptr && !dComIfGp_event_runCheck()) {
+      kKbEnd >= 0 && s_camp && a != nullptr && !dComIfGp_event_runCheck()) {
     s_kb_foot = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_kb_foot), nullptr);
     e_rdb_class* kb = reinterpret_cast<e_rdb_class*>(s_kb_foot);
     if (kb != nullptr && kb->mAction >= 1 && kb->mAction <= 6 &&
-        ++s_kb_t == s_kbEnd) {
+        ++s_kb_t == kKbEnd) {
       kb->mAction = 7;
       kb->mMode = 0;
       kb->field_0xfcd = 0;
@@ -432,19 +438,19 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   // (lab ZM_DEV_KB2END=sec, F_SP121: joust 2's end, TP's own - e_rd
   // ACTION_IKKI2_END (46) mode 0, as his 3rd arrow / bomb hit sets it; TP's
   // ikki2_end orders the key-catch demo from there)
-  static const int s_kb2End = [] {
+  static const int kKb2End = [] {
     const char* v = std::getenv("ZM_DEV_KB2END");
     return v ? static_cast<int>(std::atof(v) * 30.0f) : -1;
   }();
   if (static int s_kb_2t = 0;
-      s_kb2End >= 0 && a != nullptr && a->checkHorseRide() &&
+      kKb2End >= 0 && a != nullptr && a->checkHorseRide() &&
       !dComIfGp_event_runCheck() &&
       std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0) {
     s_kb2 = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_kb2), nullptr);
     e_rd_class* rd = reinterpret_cast<e_rd_class*>(s_kb2);
     if (rd != nullptr && rd->action == 45 /* ACTION_IKKI2_START */ &&
-        fopAcM_SearchByID(rd->boar_id) != nullptr && ++s_kb_2t == s_kb2End) {
+        fopAcM_SearchByID(rd->boar_id) != nullptr && ++s_kb_2t == kKb2End) {
       rd->action = 46;  // (ACTION_IKKI2_END)
       rd->mode = 0;
       ::zm::dev(
@@ -462,7 +468,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   }
   // (dev: the camp boar's action / ride mode / demo / lying flag as they
   // change, and King Bulblin's action / mode)
-  if (s_camp && s_dbg && a != nullptr) {  // (ZM_DEV_HSTORYDBG=1)
+  if (s_camp && kDevHstoryDbgOn && a != nullptr) {  // (ZM_DEV_HSTORYDBG=1)
     s_boar = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_boar), nullptr);
     s_kb_foot = nullptr;
@@ -492,12 +498,12 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   // startle hit (e_wb ACT_S_DAMAGE, as when it is struck under him) - it bolts
   // with him: TP's PROC_BOAR_RUN, Link holding on. Once.)
   if (static int s_boar_t = 0; a != nullptr && a->checkBoarRide()) {
-    static const int s_hitAt = [] {
+    static const int kHitAt = [] {
       const char* v = std::getenv("ZM_DEV_BOARHIT");
       return v ? static_cast<int>(std::atof(v) * 30.0f) : -1;
     }();
     e_wb_class* wb = reinterpret_cast<e_wb_class*>(a->mRideAcKeep.getActor());
-    if (s_hitAt >= 0 && wb != nullptr && ++s_boar_t == s_hitAt &&
+    if (kHitAt >= 0 && wb != nullptr && ++s_boar_t == kHitAt &&
         wb->action == ::ACT_PL_RIDE) {
       wb->old_action = wb->action;
       wb->action = ::ACT_S_DAMAGE;
@@ -545,16 +551,16 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       s_ranch = now;
     }
   }
-  static const int s_goatsIn = [] {
+  static const int kGoatsIn = [] {
     const char* v = std::getenv("ZM_DEV_GOATSIN");
     return v ? std::atoi(v) * 30 : -1;
   }();
-  if (s_goatsIn >= 0 && a != nullptr && daAlink_c::checkCowGame()) {
+  if (kGoatsIn >= 0 && a != nullptr && daAlink_c::checkCowGame()) {
     static int s_frames = 0, s_sent = 0;
     // (only while the herding runs: not in Fado's talks, nor before his start
     // talk ends)
     if (a->checkHorseRide() && !dComIfGp_event_runCheck() &&
-        ++s_frames > s_goatsIn && s_frames % 15 == 0) {
+        ++s_frames > kGoatsIn && s_frames % 15 == 0) {
       s_next = nullptr;
       fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_goat_out),
                        nullptr);
@@ -616,14 +622,14 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         // (to a spot 160 off its side - its left (TP boarLocalLeft x +200), or
         // ZM_DEV_BOARSIDE=-1 its right: TP gives "Get on" only 0x3000..0x6000
         // off its facing, e_wb action())
-        static const f32 s_side = [] {
+        static const f32 kSide = [] {
           const char* v = std::getenv("ZM_DEV_BOARSIDE");
           return v ? static_cast<f32>(std::atof(v)) : 1.0f;
         }();
         const s16 by = s_foe->shape_angle.y;
         const cXyz spot =
             s_foe->current.pos +
-            cXyz(cM_scos(by), 0.0f, -cM_ssin(by)) * (160.0f * s_side);
+            cXyz(cM_scos(by), 0.0f, -cM_ssin(by)) * (160.0f * kSide);
         const cXyz to_spot = spot - a->current.pos;
         const cXyz d = to_spot.absXZ() > 60.0f
                            ? to_spot
@@ -672,7 +678,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         return v;
       }();
       static size_t s_wp = 0;
-      static const bool s_dash = std::getenv("ZM_DEV_BOARDASH") != nullptr;
+      static const bool kDevBoarDashOn =
+          std::getenv("ZM_DEV_BOARDASH") != nullptr;
       hy = 1.0f;
       if (s_wp < s_path.size()) {
         const cXyz d = s_path[s_wp] - a->current.pos;
@@ -691,12 +698,13 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       // (A at a standstill is TP's Dismount: only once it runs)
       // (and only from path point ZM_DEV_BOARDASH on (its value), lined up on
       // the next point: a dash turns slowly)
-      static const int s_dashFrom = [] {
+      static const int kDashFrom = [] {
         const char* v = std::getenv("ZM_DEV_BOARDASH");
         return v ? std::atoi(v) : 0;
       }();
-      if (s_dash && (s_b % 50) == 0 && static_cast<int>(s_wp) >= s_dashFrom &&
-          std::fabs(hx) < 0.25f && a->mRideAcKeep.getActor() != nullptr &&
+      if (kDevBoarDashOn && (s_b % 50) == 0 &&
+          static_cast<int>(s_wp) >= kDashFrom && std::fabs(hx) < 0.25f &&
+          a->mRideAcKeep.getActor() != nullptr &&
           a->mRideAcKeep.getActor()->speedF > 8.0f) {
         hold |= PAD_BUTTON_A;
       }

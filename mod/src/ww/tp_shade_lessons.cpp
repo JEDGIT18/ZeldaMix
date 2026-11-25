@@ -201,11 +201,11 @@ void gift_on_message(u32 id);  // below
 // Shade's gifts (gift_on_message).
 void on_msg_set_index(ModContext*, void* args, void*, void*) {
   dMsgObject_c* mo = mods::arg<dMsgObject_c*>(args, 0);
-  static const bool s_dump = env_on("ZM_DEV_MSGDUMP");
-  if (s_dump) {
+  static const bool kDump = env_on("ZM_DEV_MSGDUMP");
+  if (kDump) {
     dump_group(mo);
   }
-  if (s_dump || env_on("ZM_DEV_SHADETRACE")) {
+  if (kDump || env_on("ZM_DEV_SHADETRACE")) {
     zm::dev("msg shown: id {} (asked {}) group {} (sword {:#x} shield {:#x})",
             mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
             static_cast<int>(dMsgObject_getGroupID()),
@@ -638,9 +638,9 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     // (lab trace: in his events, every second: his facing vs the player's
     // direction, the distance)
     static int s_tr = 0;
-    static const bool s_trace = env_on("ZM_DEV_SHADETRACE");
+    static const bool kTrace = env_on("ZM_DEV_SHADETRACE");
     daAlink_c* tl = daAlink_getAlinkActorClass();
-    if (s_trace && dComIfGp_event_runCheck() && tl != nullptr &&
+    if (kTrace && dComIfGp_event_runCheck() && tl != nullptr &&
         (++s_tr % 30) == 0) {
       zm::dev(
           "shade turn: his {:#06x} to player {:#06x} dist {:.0f} player ({:.0f},{:.0f}) spd {:.1f} motion {} step {}",
@@ -888,11 +888,11 @@ void gift_on_message(u32 id) {
 // to draw, let go to shoot; Hurricane: B held 2.7 s); his stagger: B, A (jump
 // attack). =2: the WRONG answer - sword only (B / A) in every step.
 void on_shade_pad_read(ModContext*, void*, void*, void*) {
-  static const int s_bot = [] {
+  static const int kBot = [] {
     const char* v = std::getenv("ZM_DEV_SHADEBOT");
     return v ? std::atoi(v) : 0;
   }();
-  if (s_bot == 0 || !ww_lessons() || g_lesson_kn == nullptr) {
+  if (kBot == 0 || !ww_lessons() || g_lesson_kn == nullptr) {
     return;
   }
   static int s_mode = -1, s_c = 0, s_n = 0;
@@ -916,12 +916,12 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
   if (dComIfGp_event_runCheck()) {
     hold = (s_n % 20) < 3 ? PAD_BUTTON_A : 0;
     s_c = 0;
-  } else if (s_bot == 2 && m == 19) {
+  } else if (kBot == 2 && m == 19) {
     // (a plain spin attack: released before the Hurricane's 47 frames)
     if (s_c % 60 < 25) {
       hold |= PAD_BUTTON_B;
     }
-  } else if (s_bot == 2 && m != 2) {
+  } else if (kBot == 2 && m != 2) {
     const int c = s_c % 30;
     press(PAD_BUTTON_B, 0, c);
     press(PAD_BUTTON_A, 15, c);

@@ -179,15 +179,15 @@ void magic_arrows_frame() {
   // a quarter (its materials light x 4)
   static const s16 kAmb[3][3] = {
       {0xBE, 0x78, 0x78}, {0x3C, 0x96, 0xE6}, {0x50, 0x50, 0x14}};
-  static const f32 s_scale =
+  static const f32 kScale =
       std::getenv("ZM_DEV_TINTSCALE")
           ? static_cast<f32>(std::atof(std::getenv("ZM_DEV_TINTSCALE")))
           : 0.25f;
   // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
   const s16* ww_amb = kAmb[((g_tint_flag >> 4) - 1) % 3];
-  const s16 amb[3] = {static_cast<s16>(ww_amb[0] * s_scale),
-                      static_cast<s16>(ww_amb[1] * s_scale),
-                      static_cast<s16>(ww_amb[2] * s_scale)};
+  const s16 amb[3] = {static_cast<s16>(ww_amb[0] * kScale),
+                      static_cast<s16>(ww_amb[1] * kScale),
+                      static_cast<s16>(ww_amb[2] * kScale)};
   if (g_tint_flag < 0x40) {
     cLib_addCalc(&g_tint_ratio, 1.0f, 0.5f, 0.1f, 0.001f);
     if (g_tint_ratio >= 1.0f) {

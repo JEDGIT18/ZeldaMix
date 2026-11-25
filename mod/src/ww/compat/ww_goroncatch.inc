@@ -65,8 +65,9 @@ int g_zm_gc_goat_fly_in = 8;
 // dev: ZM_DEV_CATCHTRACE=1 - per-frame traces of TP's catch (input, attention,
 // distances, camera, poses)
 bool zm_gc_trace() {
-  static const bool s_on = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
-  return s_on;
+  static const bool kDevCatchTraceOn =
+      std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
+  return kDevCatchTraceOn;
 }
 
 // True for TP Link's catch procs (Goron side move, goat game, the catch).
@@ -251,10 +252,10 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   zm_gc_lab_evbits();
   // lab: he starts in the Iron Boots
-  static const bool s_bootsOn = std::getenv("ZM_DEV_BOOTSON") != nullptr;
+  static const bool kDevBootsOn = std::getenv("ZM_DEV_BOOTSON") != nullptr;
   // Equip once per WW Link body (reset in ww_body_destroy) so taking boots off
   // with X is never overridden
-  if (s_bootsOn && s_boots_applied_body != b && !s_gc_started) {
+  if (kDevBootsOn && s_boots_applied_body != b && !s_gc_started) {
     s_boots_applied_body = b;
     if (!b->checkEquipHeavyBoots()) {
       b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
@@ -316,8 +317,8 @@ bool zm_goroncatch_check(daPy_lk_c* b) {
   // (UNK_145, which TP's code names, shows no text; the HUD's "Grab" is GRAB)
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_GRAB, 0);
   // (lab aid: A held counts as pressed)
-  static const bool s_hold = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
-  if (b->doTrigger() || (s_hold && b->doButton())) {
+  static const bool kDevGrabHoldOn = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
+  if (b->doTrigger() || (kDevGrabHoldOn && b->doButton())) {
     s_gc_latch = true;
   }
   if (!b->doButton()) {
@@ -999,8 +1000,8 @@ void* zm_gc_find_gob(void* a, void*) {
 // right as each of his fights, as TP's strong hit does (damage: ACTION_BALL),
 // so the catch can be tested without the sword fight
 void zm_gc_lab_gob() {
-  static const bool s_on = std::getenv("ZM_DEV_GOBBALL") != nullptr;
-  if (!s_on) {
+  static const bool kDevGobBallOn = std::getenv("ZM_DEV_GOBBALL") != nullptr;
+  if (!kDevGobBallOn) {
     return;
   }
   e_gob_class* g =
@@ -1182,26 +1183,27 @@ bool ww_goroncatch_tp_runs(daAlink_c* link) {
     }
   }
   // (references)
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  static const bool s_hold = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
-  if (s_hold && link->mProcID == daAlink_c::PROC_GORON_MOVE &&
+  static const bool kDevGrabHoldOn = std::getenv("ZM_DEV_GRABHOLD") != nullptr;
+  if (kDevGrabHoldOn && link->mProcID == daAlink_c::PROC_GORON_MOVE &&
       link->doButton()) {
     link->mProcVar3.field_0x300e = 1;
   }
   // (and TP's plain "Grab" - Dangoro, cows: TP keeps an A pressed on it while
   // held, FLG0_UNK_10000000) (the game shows TP's "Grab" as GRAB 0x15 - this
   // source's UNK_145 is 0x91: either)
-  if (s_hold && link->doButton() &&
+  if (kDevGrabHoldOn && link->doButton() &&
       (::dComIfGp_getDoStatus() == ::BUTTON_STATUS_UNK_145 ||
        ::dComIfGp_getDoStatus() == ::BUTTON_STATUS_GRAB)) {
     link->onNoResetFlg0(daPy_py_c::FLG0_UNK_10000000);
   }
   // lab: ZM_DEV_BOOTSON=1 - TP Link starts in the Iron Boots (the trail Goron's
   // talk comes first on load)
-  static bool s_boots_on = s_tpLab && std::getenv("ZM_DEV_BOOTSON") != nullptr;
+  static bool s_boots_on =
+      kDevTpLinkOn && std::getenv("ZM_DEV_BOOTSON") != nullptr;
   if (s_boots_on && link->mProcID == daAlink_c::PROC_WAIT &&
       !::dComIfGp_event_runCheck()) {
     s_boots_on = false;
@@ -1271,10 +1273,10 @@ bool ww_goroncatch_tp_runs(daAlink_c* link) {
       }
     }
   }
-  if (s_tpLab && link->mProcID == daAlink_c::PROC_WAIT) {
+  if (kDevTpLinkOn && link->mProcID == daAlink_c::PROC_WAIT) {
     ww::zm_gc_lab_evbits();
   }
-  if (s_tpLab) {
+  if (kDevTpLinkOn) {
     return false;  // (TP Link references: TP's own camera as is)
   }
   zm_gc_camera_restart();

@@ -12,11 +12,11 @@
 // Temple of Time tower (D_MN06 room 4, ZM_DEV_NEAR=0x2e7,150). ZM_DEV_SWHIT=2:
 // no spawn; the hits of the scene's own hit switches are traced.
 void ww_lab_swhit0(daAlink_c* alink) {
-  static const char s_mode = [] {
+  static const char kMode = [] {
     const char* v = std::getenv("ZM_DEV_SWHIT");
     return v ? *v : '0';
   }();
-  if (s_mode == '2') {
+  if (kMode == '2') {
     // (the timer stays at 8 while the switch waits for its event)
     static int s_quiet = 0;
     if (s_quiet > 0 && --s_quiet > 0) {
@@ -44,7 +44,7 @@ void ww_lab_swhit0(daAlink_c* alink) {
         nullptr);
     return;
   }
-  if (s_mode != '1') {
+  if (kMode != '1') {
     return;
   }
   static fpc_ProcID s_id = fpcM_ERROR_PROCESS_ID_e;

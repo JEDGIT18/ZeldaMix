@@ -500,8 +500,8 @@ void boss_lab_dunsw() {
 // boss's fight counters and how it sees him
 void zm_boss_lab_hang_trace(::daAlink_c* link) {
   using zm_bosslab::find_actor;
-  static const bool s_on = std::getenv("ZM_DEV_BOSSFILE") != nullptr;
-  if (!s_on) {
+  static const bool kDevBossFileOn = std::getenv("ZM_DEV_BOSSFILE") != nullptr;
+  if (!kDevBossFileOn) {
     return;
   }
   boss_progress_trace();
@@ -1071,8 +1071,8 @@ void ww_lab_boss(::daAlink_c* alink) {
       ::zm::dev("bosslab: Blizzeta last-phase hits set to {}", g_cmd.yo_last);
     }
   }
-  if (static const bool s_tpLab = std::getenv("ZM_DEV_TPLINK") != nullptr;
-      g_cmd.hits && !s_tpLab) {
+  if (static const bool kDevTpLinkOn = std::getenv("ZM_DEV_TPLINK") != nullptr;
+      g_cmd.hits && !kDevTpLinkOn) {
     // Ganondorf's sword guard (mDefSph, d_a_b_gnd.cpp:4304)
     if (::fopAc_ac_c* ga = find_actor(::fpcNm_B_GND_e, -1, b->current.pos)) {
       ::b_gnd_class* g = static_cast<::b_gnd_class*>(ga);
@@ -1280,11 +1280,11 @@ void ww_lab_boss(::daAlink_c* alink) {
               c.z + dir.z / l * -g_cmd.steer_front);
         // not into the room's wall (a round arena round the origin,
         // ZM_DEV_FLEER, default 1000): round it instead
-        static const f32 s_r = [] {
+        static const f32 kFleeDist = [] {
           const char* v = std::getenv("ZM_DEV_FLEER");
           return v ? f32(std::atof(v)) : 1000.0f;
         }();
-        if (std::sqrt(t.x * t.x + t.z * t.z) > s_r) {
+        if (std::sqrt(t.x * t.x + t.z * t.z) > kFleeDist) {
           const f32 px = b->current.pos.x, pz = b->current.pos.z;
           const f32 pl = std::max(1.0f, std::sqrt(px * px + pz * pz));
           f32 tx = -pz / pl, tz = px / pl;  // tangent at him
@@ -1295,9 +1295,9 @@ void ww_lab_boss(::daAlink_c* alink) {
           t.x = px + tx * -g_cmd.steer_front * 0.8f;
           t.z = pz + tz * -g_cmd.steer_front * 0.8f;
           const f32 tl = std::sqrt(t.x * t.x + t.z * t.z);
-          if (tl > s_r * 0.85f) {
-            t.x *= s_r * 0.85f / tl;
-            t.z *= s_r * 0.85f / tl;
+          if (tl > kFleeDist * 0.85f) {
+            t.x *= kFleeDist * 0.85f / tl;
+            t.z *= kFleeDist * 0.85f / tl;
           }
         }
       }

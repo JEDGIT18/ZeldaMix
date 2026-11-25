@@ -316,11 +316,12 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     return 0;
   }
   ::zm::dev_mat_dump(data, "gear as TP loads it");
-  static const bool s_off = std::getenv("ZM_DEV_GEARTOON") != nullptr &&
-                            std::getenv("ZM_DEV_GEARTOON")[0] == '0';
+  static const bool kDevGearToonOff =
+      std::getenv("ZM_DEV_GEARTOON") != nullptr &&
+      std::getenv("ZM_DEV_GEARTOON")[0] == '0';
   // dev ZM_DEV_GEARTOON=0: TP's own materials (the reference in the same pose
   // and light)
-  if (s_off) {
+  if (kDevGearToonOff) {
     return 0;
   }
   JKRHeap* old = mDoExt_setCurrentHeap(heap);

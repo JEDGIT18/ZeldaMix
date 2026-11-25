@@ -300,8 +300,9 @@ void zm_boots_water_frame(daPy_lk_c* b) {
   zm_lava_check(b);
   // dev: ZM_DEV_FALLTRACE=1 - his fall per frame while off the ground (gravity,
   // max fall, speed.y, water walk, heavy)
-  static const bool s_fallTrace = std::getenv("ZM_DEV_FALLTRACE") != nullptr;
-  if (s_fallTrace && !b->mAcch.ChkGroundHit()) {
+  static const bool kDevFallTraceOn =
+      std::getenv("ZM_DEV_FALLTRACE") != nullptr;
+  if (kDevFallTraceOn && !b->mAcch.ChkGroundHit()) {
     ::zm::dev(
         "fall: proc {} y {:.1f} speed.y {:.2f} gravity {:.2f} maxFall {:.2f} waterWalk {} heavy {}",
         int(b->mCurProc), b->current.pos.y, b->speed.y, b->gravity,

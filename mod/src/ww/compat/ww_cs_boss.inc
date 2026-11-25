@@ -205,12 +205,12 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // (D_MN05A, D_MN04A, D_MN01A, D_MN10A, D_MN11A, D_MN06A, D_MN07A, D_MN08A) it
 // orders that stage's BOSSCLEARxx event itself, as after the boss
 void zm_csboss_lab(::daAlink_c* a) {
-  static const bool s_on = [] {
+  static const bool kDevBossClearOn = [] {
     const char* v = std::getenv("ZM_DEV_BOSSCLEAR");
     return v && *v == '1';
   }();
   static int s_wait = 0;
-  if (!s_on || a == nullptr || s_wait < 0 || ++s_wait < 60) {
+  if (!kDevBossClearOn || a == nullptr || s_wait < 0 || ++s_wait < 60) {
     return;
   }
   s_wait = -1;

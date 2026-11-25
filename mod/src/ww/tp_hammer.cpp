@@ -203,8 +203,9 @@ void hammer_frame(daAlink_c* link) {
     return;
   }
   Shock& s = *g_shock;
-  static const bool s_trace = std::getenv("ZM_DEV_HITSETRACE") != nullptr;
-  if (s_trace && (s.frames > 0 || s.fresh)) {
+  static const bool kDevHitSeTraceOn =
+      std::getenv("ZM_DEV_HITSETRACE") != nullptr;
+  if (kDevHitSeTraceOn && (s.frames > 0 || s.fresh)) {
     fopAc_ac_c* ac = s.cyl.ChkAtHit() ? s.cyl.GetAtHitAc() : nullptr;
     const cXyz* c = &s.cyl.GetC();
     struct Near {

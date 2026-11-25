@@ -14,11 +14,11 @@
 // as TP's own create does when its switch is on (all eight monkeys rescued in a
 // real save): TP's sc_action "built" branch.
 void ww_lab_monkey(::daAlink_c* alink) {
-  static const bool s_on = [] {
+  static const bool kDevMonkeyChainOn = [] {
     const char* v = std::getenv("ZM_DEV_MONKEYCHAIN");
     return v && (*v == '1' || *v == '2');
   }();
-  if (!s_on) {
+  if (!kDevMonkeyChainOn) {
     return;
   }
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
@@ -43,10 +43,10 @@ void ww_lab_monkey(::daAlink_c* alink) {
       // ZM_DEV_MONKEYCHAIN=2: the chain catches him at its next swing toward
       // him wherever he stands (TP's sc_move grab, minus the bottom monkey's
       // reach animation) - tests the hang without the jump
-      static const bool s_auto = std::getenv("ZM_DEV_MONKEYCHAIN")[0] == '2';
+      static const bool kAuto = std::getenv("ZM_DEV_MONKEYCHAIN")[0] == '2';
       static f32 s_last_d = 1.0e9f;
       static bool s_caught = false;  // (once: then he jumps off and stays off)
-      if (s_auto && !s_caught && c != nullptr && c->mDemoMode == 0 &&
+      if (kAuto && !s_caught && c != nullptr && c->mDemoMode == 0 &&
           c->field_0x57a[2] == 0 && c->field_0x584 > 500.0f) {
         const f32 dd = c->actor.eyePos.abs(alink->current.pos);
         // nearest point of this swing just passed
@@ -282,9 +282,10 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
   *pos = tp_hands - turned;
   // dev (lab ZM_DEV_MONKEYCHAIN): where he hangs, every other frame
   // (_cache/objsw_test.sh times its A by it)
-  static const bool s_dev = std::getenv("ZM_DEV_MONKEYCHAIN") != nullptr;
+  static const bool kDevMonkeyChainOn =
+      std::getenv("ZM_DEV_MONKEYCHAIN") != nullptr;
   static int t = 0;
-  if (s_dev && (t++ % 2) == 0) {
+  if (kDevMonkeyChainOn && (t++ % 2) == 0) {
     ::zm::dev(
         "monkey hang: tp pos ({:.0f}, {:.0f}, {:.0f}) grip ({:.0f}, {:.0f}, {:.0f}) tilt {:#x} -> ww pos ({:.0f}, {:.0f}, {:.0f})",
         tp->current.pos.x, tp->current.pos.y, tp->current.pos.z, tp_hands.x,

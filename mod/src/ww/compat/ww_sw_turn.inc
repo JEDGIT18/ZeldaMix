@@ -56,7 +56,7 @@ inline void zm_pushpull_keep(daPy_lk_c* b) {
 // kept knocking him off the turn switch's handle in tests; chandelier rooms
 // 4/6: 0x1eb,0x1f1,0x20a)
 void ww_lab_swturn(::daAlink_c*) {
-  static const std::vector<int> s_foes = [] {
+  static const std::vector<int> kFoes = [] {
     std::vector<int> v;
     for (const char* p = std::getenv("ZM_DEV_NOFOE"); p && *p;) {
       char* end = nullptr;
@@ -70,7 +70,7 @@ void ww_lab_swturn(::daAlink_c*) {
     }
     return v;
   }();
-  if (s_foes.empty()) {
+  if (kFoes.empty()) {
     return;
   }
   ::fopAcIt_Judge(
@@ -83,5 +83,5 @@ void ww_lab_swturn(::daAlink_c*) {
         }
         return nullptr;
       },
-      (void*)&s_foes);
+      (void*)&kFoes);
 }

@@ -77,11 +77,11 @@ struct HeapScope {
 
 // Lab ZM_DEV_ARROWSCALE: the arrow's scale (default 1).
 f32 dev_scale() {
-  static const f32 s = [] {
+  static const f32 kArrowScale = [] {
     const char* v = std::getenv("ZM_DEV_ARROWSCALE");
     return v && *v ? static_cast<f32>(std::atof(v)) : 1.0f;
   }();
-  return s;
+  return kArrowScale;
 }
 
 // No height offset: Wind Waker HD draws the arrow exactly as GameCube does, its
@@ -94,11 +94,11 @@ f32 dev_scale() {
 // Bokoblin crest) as WWHD's meets its Bokoblin's horn tips.
 // ZM_DEV_ARROWLIFT=<units> raises it for side-by-side tuning.
 f32 dev_lift() {
-  static const f32 y = [] {
+  static const f32 kLift = [] {
     const char* v = std::getenv("ZM_DEV_ARROWLIFT");
     return v && *v ? static_cast<f32>(std::atof(v)) : 0.0f;
   }();
-  return y;
+  return kLift;
 }
 
 // Loads the WW arrow and its yj_* animations into the WW resources' heap, the

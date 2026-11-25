@@ -233,9 +233,9 @@ void zm_board_frame(daPy_lk_c* b) {
             lf->current.pos.z, lf->current.pos.abs(b->current.pos));
         // lab: ZM_DEV_ICELEAF=2 - once it lies there, he is put 100 in front of
         // it, facing it
-        static const bool s_near = std::getenv("ZM_DEV_ICELEAF") &&
-                                   std::getenv("ZM_DEV_ICELEAF")[0] >= '2';
-        if (s_near && s_mode == ::daObjIceLeaf_c::MODE_PLAYER_WAIT_e) {
+        static const bool kNear = std::getenv("ZM_DEV_ICELEAF") &&
+                                  std::getenv("ZM_DEV_ICELEAF")[0] >= '2';
+        if (kNear && s_mode == ::daObjIceLeaf_c::MODE_PLAYER_WAIT_e) {
           const s16 ang =
               s16(cLib_targetAngleY(&lf->current.pos, &b->current.pos));
           cXyz p(lf->current.pos.x + 100.0f * cM_ssin(ang),
@@ -262,9 +262,9 @@ void zm_board_frame(daPy_lk_c* b) {
   // lab: ZM_DEV_ICELEAF=3 - the leaf drops without the roll: TP's roll crash
   // flag once, 60 frames after he was put at ZM_DEV_ICELEAFPOS (within 250 of
   // the tree's leaf)
-  if (static const bool s_fake = std::getenv("ZM_DEV_ICELEAF") &&
-                                 std::getenv("ZM_DEV_ICELEAF")[0] == '3';
-      s_fake) {
+  if (static const bool kFake = std::getenv("ZM_DEV_ICELEAF") &&
+                                std::getenv("ZM_DEV_ICELEAF")[0] == '3';
+      kFake) {
     static int s_wait = 0;
     if (s_bd_lab_put && ++s_wait == 60) {
       a->onResetFlg0(::daPy_py_c::RFLG0_FRONT_ROLL_CRASH);

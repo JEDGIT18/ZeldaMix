@@ -407,8 +407,9 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
   } else if (z.mMovingTime != 0) {
     --z.mMovingTime;
   }
-  static const bool s_dev = std::getenv("ZM_DEV_SPINSOUND") != nullptr;
-  if (static int s_n = 0; s_dev && (s_n++ % 15) == 0) {  // dev
+  static const bool kDevSpinSoundOn =
+      std::getenv("ZM_DEV_SPINSOUND") != nullptr;
+  if (static int s_n = 0; kDevSpinSoundOn && (s_n++ % 15) == 0) {  // dev
     ::zm::dev("spinner sound: speed {} moving time {} reverb {}",
               int(z.mMoveSpeed), int(z.mMovingTime),
               int(a->mVoiceReverbIntensity));

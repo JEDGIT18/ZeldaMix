@@ -390,8 +390,8 @@ void link_switch_after(daAlink_c* a, const char* why) {
     }
   }
   // lab: the button greyed (its look)
-  static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;
-  if (s_grey) {
+  static const bool kDevLinkGreyOn = std::getenv("ZM_DEV_LINKGREY") != nullptr;
+  if (kDevLinkGreyOn) {
     ok = false, why_not = "lab: ZM_DEV_LINKGREY";
   }
   // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line

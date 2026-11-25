@@ -21,7 +21,7 @@ f32 s_sand_tilt = 0.0f;  // ... and tilted onto the sand's slope (0..1)
 cXyz s_sand_normal(0.0f, 1.0f, 0.0f);
 constexpr f32 kSandLeanBack = 23.0f, kSandLeanSide = 15.0f;  // degrees
 bool s_sand_drown = false;  // drowning in it (zm_puppet_sand)
-const bool s_sandTrace = std::getenv("ZM_DEV_SANDTRACE") != nullptr;  // dev
+const bool kDevSandTraceOn = std::getenv("ZM_DEV_SANDTRACE") != nullptr;  // dev
 }  // namespace
 
 // TP's sand return is over (restart, or his death after it): drawn on the
@@ -230,7 +230,7 @@ void zm_sand_legs(int joint_no, J3DTransformInfo* info) {
 // and the camera are
 void zm_sand_trace(::daAlink_c* a) {
   static int s_n = 0;
-  if (!s_sandTrace || a == nullptr ||
+  if (!kDevSandTraceOn || a == nullptr ||
       (a->mProcID != ::daAlink_c::PROC_LAVA_RETURN && s_sand_sink > -1.0f)) {
     return;
   }
@@ -389,7 +389,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
     tr->setFrame(ww);
   }
   b->m3530 = b->m3532 = u16(ww);  // (its face)
-  if (s_sandTrace && b->mpCLModel != nullptr) {
+  if (kDevSandTraceOn && b->mpCLModel != nullptr) {
     const f32 sn = cM_ssin(b->shape_angle.y), cs = cM_scos(b->shape_angle.y);
     auto y = [&](int j, f32 along) {
       MtxP m = b->mpCLModel->getAnmMtx(j);

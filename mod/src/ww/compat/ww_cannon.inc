@@ -76,9 +76,9 @@ void ww_lab_cannon(::daAlink_c* alink) {
   if (!s_on) {
     return;
   }
-  static const fpc_ProcID s_first = fopAcM_GetID(alink);
+  static const fpc_ProcID kFirst = fopAcM_GetID(alink);
   // (after the stage is entered again)
-  if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == s_first) {
+  if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == kFirst) {
     return;
   }
   static int s_wait = 0;

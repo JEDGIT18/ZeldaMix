@@ -198,13 +198,13 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   if (b == nullptr || b->model == nullptr) {
     return;
   }
-  static const f32 s_drop = [] {
+  static const f32 kDrop = [] {
     // dev: model origin vs TP's bomb centre
     const char* v = std::getenv("ZM_DEV_BOMB_DROP");
     return v ? f32(std::atof(v)) : 0.0f;
   }();
   mDoMtx_stack_c::copy(tp_base_mtx);
-  mDoMtx_stack_c::transM(0.0f, -s_drop, 0.0f);
+  mDoMtx_stack_c::transM(0.0f, -kDrop, 0.0f);
   b->model->setBaseTRMtx(mDoMtx_stack_c::get());
   J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk();
   if (brk != nullptr) {
@@ -220,10 +220,10 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   // the brk into this model's materials (WW: mDoExt_modelUpdateDL)
   b->model->calcMaterial();
   ::zm::ww_draw_hd_item(b->model);
-  // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's
+  // the fuse's tip (tww execute: kFuseOffset (0, 60, 5) through the bomb's
   // matrix)
-  static const cXyz fuse_offset(0.0f, 60.0f, 5.0f);
-  mDoMtx_stack_c::multVec(&fuse_offset, &b->fuse_pos);
+  static const cXyz kFuseOffset(0.0f, 60.0f, 5.0f);
+  mDoMtx_stack_c::multVec(&kFuseOffset, &b->fuse_pos);
 }
 
 // TP's fuse effect -> WW's (tww setFuseEffect: sparks + toon smoke at the

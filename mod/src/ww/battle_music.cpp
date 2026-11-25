@@ -135,9 +135,9 @@ int tp_music_notes(JAISoundHandle* h) {
 // dev (ZM_DEV_MUSICMIX=1): what is heard, twice a second: the volumes as TP's
 // manager left them, and the notes sounding
 void music_mix_trace(Z2SeqMgr* seq) {
-  static const bool on = std::getenv("ZM_DEV_MUSICMIX") != nullptr;
+  static const bool kDevMusicMixOn = std::getenv("ZM_DEV_MUSICMIX") != nullptr;
   static int tick = 0;
-  if (!on || ++tick % 15 != 0) {
+  if (!kDevMusicMixOn || ++tick % 15 != 0) {
     return;
   }
   JAISoundHandle* sh = seq->getSubBgmHandle();

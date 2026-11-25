@@ -446,10 +446,12 @@ void tpshield_lab_swap(::daAlink_c* link) {
 // statusWindowExecute: the lab does it, all in one go - TP Link's own execute
 // reads the model every frame)
 void tpshield_lab_load(::daAlink_c* link) {
-  static const bool s_on = std::getenv("ZM_DEV_SHIELD") != nullptr ||
-                           std::getenv("ZM_DEV_SHIELDTUNE") != nullptr ||
-                           std::getenv("ZM_DEV_SHIELDSWAP") != nullptr;
-  if (!s_on || link == nullptr || link->getShieldChangeWaitTimer() == 0) {
+  static const bool kDevShieldOn =
+      std::getenv("ZM_DEV_SHIELD") != nullptr ||
+      std::getenv("ZM_DEV_SHIELDTUNE") != nullptr ||
+      std::getenv("ZM_DEV_SHIELDSWAP") != nullptr;
+  if (!kDevShieldOn || link == nullptr ||
+      link->getShieldChangeWaitTimer() == 0) {
     return;
   }
   int n = 0;
@@ -629,9 +631,10 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
       m->setBaseTRMtx(s_shd.mtx);
       m->calc();
       s_shd.cur = k;
-      static const bool s_trace = std::getenv("ZM_DEV_SHIELDTRACE") != nullptr;
+      static const bool kDevShieldTraceOn =
+          std::getenv("ZM_DEV_SHIELDTRACE") != nullptr;
       static int s_n = 0;
-      if (s_trace && (s_n++ % 30) == 0) {
+      if (kDevShieldTraceOn && (s_n++ % 30) == 0) {
         ::zm::dev("shield: {} {} proc {} at ({:.0f},{:.0f},{:.0f}){}",
                   kTpShields[k].name, s_shd.in_hand ? "in hand" : "on back",
                   int(b->mCurProc), s_shd.mtx[0][3], s_shd.mtx[1][3],

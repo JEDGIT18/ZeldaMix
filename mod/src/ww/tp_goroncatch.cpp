@@ -83,8 +83,9 @@ void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
                           ww::zm_gc_hold_w(g));
   }
   // dev
-  static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
-  if (s_trace) {
+  static const bool kDevCatchTraceOn =
+      std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
+  if (kDevCatchTraceOn) {
     ::zm::dev(
         "catch trace: held Goron TP ({:.0f}, {:.0f}, {:.0f}) -> drawn ({:.0f}, {:.0f}, {:.0f})",
         tp.x, tp.y, tp.z, held.x, held.y, held.z);
@@ -190,9 +191,10 @@ void cow_draw_body(daCow_c* c, CMtxP draw_mtx) {
 int on_cow_execute_impl(daCow_c* c) {
   const int r = CowExecute::g_orig(c);
   // dev: where TP's throw puts it
-  static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
-  if (s_trace && c->mpMorf != nullptr && c->mCrazy == daCow_c::Crazy_Throw &&
-      c->mExecute <= 3) {
+  static const bool kDevCatchTraceOn =
+      std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
+  if (kDevCatchTraceOn && c->mpMorf != nullptr &&
+      c->mCrazy == daCow_c::Crazy_Throw && c->mExecute <= 3) {
     static u8 s_last_exec = 0xFF;
     static int s_n = 0;
     fopAc_ac_c* pl = daPy_getPlayerActorClass();

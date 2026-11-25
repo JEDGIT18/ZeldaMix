@@ -46,12 +46,13 @@ namespace {
 void on_carry_execute(ModContext*, void* args, void* retval, void*) {
   daObjCarry_c* c = mods::arg<daObjCarry_c*>(args, 0);
   const int r = CarryExecute::g_orig(c);
-  static const bool s_off = [] {
+  static const bool kDevCarryCcOn = [] {
     const char* v = std::getenv("ZM_DEV_CARRYCC");
     return v != nullptr && *v == '0';
   }();
   cXyz at;
-  if (!s_off && ww_link_active() && c->mMode == daObjCarry_c::MODE_CARRY &&
+  if (!kDevCarryCcOn && ww_link_active() &&
+      c->mMode == daObjCarry_c::MODE_CARRY &&
       ww::zm_carry_tp_hold(ww_body(), c, &at)) {
     c->mCyl.SetC(at);
   }
@@ -78,8 +79,8 @@ void ww_lift_frame(daAlink_c* a) {
   // dev (ZM_DEV_CARRY labs, TP Link and WW Link alike): where a thrown load
   // flies, lands and breaks - TP Link's grab (his mirrored) lets go with TP's
   // GRAB_THROW flag; its place every 3 frames for 3 s, and where it went
-  static const bool s_on = std::getenv("ZM_DEV_CARRY") != nullptr;
-  if (!s_on || a == nullptr) {
+  static const bool kDevCarryOn = std::getenv("ZM_DEV_CARRY") != nullptr;
+  if (!kDevCarryOn || a == nullptr) {
     return;
   }
   static fpc_ProcID s_held = fpcM_ERROR_PROCESS_ID_e,
@@ -233,8 +234,8 @@ static void dev_unsword(daAlink_c* link) {
 // lab: ZM_DEV_DOTRACE=1 - the A button's status and TP's lock state whenever
 // they change (TP Link and WW Link)
 static void dev_do_trace(daAlink_c* link) {
-  static const bool s_on = std::getenv("ZM_DEV_DOTRACE") != nullptr;
-  if (!s_on || link == nullptr) {
+  static const bool kDevDoTraceOn = std::getenv("ZM_DEV_DOTRACE") != nullptr;
+  if (!kDevDoTraceOn || link == nullptr) {
     return;
   }
   dAttention_c* att = dComIfGp_getAttention();
@@ -257,8 +258,8 @@ static void dev_do_trace(daAlink_c* link) {
 // Link's: ww_body.inc)
 static void dev_pos2_tp(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_POS2");
-  static const bool s_tp = std::getenv("ZM_DEV_TPLINK") != nullptr;
-  if (s_v == nullptr || !s_tp || link == nullptr ||
+  static const bool kDevTpLinkOn = std::getenv("ZM_DEV_TPLINK") != nullptr;
+  if (s_v == nullptr || !kDevTpLinkOn || link == nullptr ||
       std::strchr(s_v, '@') == nullptr) {
     return;
   }
@@ -312,8 +313,8 @@ static void dev_trace_actor(daAlink_c* link) {
 // lab: ZM_DEV_PROCPOS=1 - TP Link's proc changes with his position and speed
 // (slide distances for TP references)
 static void dev_proc_pos(daAlink_c* link) {
-  static const bool s_on = std::getenv("ZM_DEV_PROCPOS") != nullptr;
-  if (!s_on || link == nullptr) {
+  static const bool kDevProcPosOn = std::getenv("ZM_DEV_PROCPOS") != nullptr;
+  if (!kDevProcPosOn || link == nullptr) {
     return;
   }
   static int s_last = -1;

@@ -291,11 +291,11 @@ void HdLink::draw(daAlink_c* link) { draw_model(link, cl_); }
 // stages (raw GX fields), K selects, material / ambient colours - TP Link's
 // beside his (how TP Link's lighting reaches the screen)
 void dev_mat_dump(J3DModelData* data, const char* who) {
-  static const bool s_on = std::getenv("ZM_DEV_MATDUMP") != nullptr;
+  static const bool kDevMatDumpOn = std::getenv("ZM_DEV_MATDUMP") != nullptr;
   // (each model once per who: before / after a change)
   static std::vector<std::pair<J3DModelData*, char>> s_done;
   const std::pair<J3DModelData*, char> key(data, who[0]);
-  if (!s_on || data == nullptr ||
+  if (!kDevMatDumpOn || data == nullptr ||
       std::find(s_done.begin(), s_done.end(), key) != s_done.end()) {
     return;
   }
@@ -403,9 +403,10 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
 // (tevStr): each light's colour and its distance / attenuation at his eyes, the
 // ambient, the lantern's flame point
 void dev_light_trace(daAlink_c* link, const cXyz& eye_w) {
-  static const bool s_on = std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
+  static const bool kDevLightTraceOn =
+      std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
   static int s_n = 0;
-  if (!s_on || link == nullptr || (s_n++ % 30) != 0) {
+  if (!kDevLightTraceOn || link == nullptr || (s_n++ % 30) != 0) {
     return;
   }
   MtxP view = j3dSys.getViewMtx();

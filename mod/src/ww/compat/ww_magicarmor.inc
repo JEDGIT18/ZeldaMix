@@ -37,8 +37,9 @@ bool zm_armor_rupee_mode(const ::daAlink_c* a) {
 // left in NORMAL; Dusklight's other modes as TP decides)
 bool zm_magic_armor_glow() {
   // dev: always (look checks)
-  static const bool s_devGlow = std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
-  if (s_devGlow) {
+  static const bool kDevArmorGlowOn =
+      std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
+  if (kDevArmorGlowOn) {
     return true;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();

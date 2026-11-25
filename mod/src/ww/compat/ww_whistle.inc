@@ -427,8 +427,8 @@ void zm_whistle_trace(daPy_lk_c* b) {
     zm_whistle_face_off(b);
   }
   // (the trace: lab only)
-  static const bool s_dev = std::getenv("ZM_DEV_WHISTLE") != nullptr;
-  if (!s_dev) {
+  static const bool kDevWhistleOn = std::getenv("ZM_DEV_WHISTLE") != nullptr;
+  if (!kDevWhistleOn) {
     return;
   }
   static int s_proc = -1, s_hawk = -1, s_timer = 0x7fff;
@@ -501,11 +501,12 @@ namespace zm {
 // all of it is an event)
 bool ww_whistle_tp_runs(daAlink_c* link) {
   // (references)
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  return link != nullptr && !s_tpLab && ww::zm_whistle_tp_proc(link->mProcID);
+  return link != nullptr && !kDevTpLinkOn &&
+         ww::zm_whistle_tp_proc(link->mProcID);
 }
 }  // namespace zm
 namespace ww {

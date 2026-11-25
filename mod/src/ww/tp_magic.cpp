@@ -272,10 +272,10 @@ void lab_table_dump() {
 // card_to_memory.
 void lab_save() {
   static int s_at[1] = {0};
-  static const bool s_have = env_ints("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
+  static const bool kHave = env_ints("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
   static int s_state = 0;
   static u8 s_buf[QUEST_LOG_SIZE * 3];
-  if (!s_have || g_frame < static_cast<u32>(s_at[0]) || s_state >= 3) {
+  if (!kHave || g_frame < static_cast<u32>(s_at[0]) || s_state >= 3) {
     return;
   }
   if (s_state == 0) {
@@ -351,8 +351,8 @@ void lab_magic() {
     }
   }
   static int s_cost[2] = {0, 90};
-  static const bool s_haveCost = env_ints("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
-  if (s_haveCost && s_cost[1] > 0 && magic_granted() &&
+  static const bool kHaveCost = env_ints("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
+  if (kHaveCost && s_cost[1] > 0 && magic_granted() &&
       g_frame % static_cast<u32>(s_cost[1]) == 0) {
     dComIfGp_setItemMagicCount(static_cast<s16>(-s_cost[0]));
     zm::dev("lab: magic cost {}", s_cost[0]);
@@ -360,8 +360,8 @@ void lab_magic() {
   // ZM_DEV_MAGICUP=frames: WW's upgrade after that many frames (the meter
   // grows)
   static int s_up[1] = {0};
-  static const bool s_haveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
-  if (s_haveUp && g_frame == static_cast<u32>(s_up[0])) {
+  static const bool kHaveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
+  if (kHaveUp && g_frame == static_cast<u32>(s_up[0])) {
     magic_upgrade();
     zm::dev("lab: magic upgrade");
   }
@@ -369,8 +369,8 @@ void lab_magic() {
   // hearts/rupees, `dist` in front of him (still=1: not launched, so he can
   // walk into it)
   static int s_drop[3] = {0, 150, 0};
-  static const bool s_haveDrop = env_ints("ZM_DEV_JARDROP", s_drop, 3) > 0;
-  if (s_haveDrop && s_drop[0] > 0 && g_frame > 60 &&
+  static const bool kHaveDrop = env_ints("ZM_DEV_JARDROP", s_drop, 3) > 0;
+  if (kHaveDrop && s_drop[0] > 0 && g_frame > 60 &&
       g_frame % static_cast<u32>(s_drop[0]) == 0) {
     fopAc_ac_c* pl = daPy_getPlayerActorClass();
     const u8* t = static_cast<const u8*>(dComIfGp_getItemTable());
@@ -499,8 +499,8 @@ void draw_meter(dMeter2Draw_c* d) {
   }
   const float u = pitch / 39.7f;  // WWHD: heart pitch 39.7 bar units
   static int s_tune[2] = {0, 0};
-  static const int s_haveTune = env_ints("ZM_DEV_MAGICHUD", s_tune, 2);
-  (void)s_haveTune;
+  static const int kHaveTune = env_ints("ZM_DEV_MAGICHUD", s_tune, 2);
+  (void)kHaveTune;
   // TP's heart panes reach ~5 units left of / ~6.5 units below the heart drawn:
   // WWHD's frame starts under the first heart's left edge, 8 units under the
   // hearts (measured on a WWHD frame, 1280x720: heart pitch 28.6 px,
@@ -552,7 +552,7 @@ struct JarTune {
 };
 // Returns them, read once.
 const JarTune& jar_tune() {
-  static const JarTune t = [] {
+  static const JarTune kTune = [] {
     JarTune j;
     int v[3] = {j.share, j.extra, j.large};
     env_ints("ZM_DEV_JARS", v, 3);
@@ -561,7 +561,7 @@ const JarTune& jar_tune() {
     j.large = v[2];
     return j;
   }();
-  return t;
+  return kTune;
 }
 
 bool is_jar(int item) { return item == kSmallJar || item == kLargeJar; }

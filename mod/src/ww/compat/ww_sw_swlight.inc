@@ -19,15 +19,15 @@
 // second switch, no event). ZM_DEV_SWICE=1 spawns an ice switch 350 in front
 // (switch 0x7D) and traces its hits and break.
 void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
-  static const int s_light = [] {
+  static const int kLight = [] {
     const char* v = std::getenv("ZM_DEV_SWLIGHT");
     return v ? std::atoi(v) : 0;
   }();
-  static const bool s_ice = [] {
+  static const bool kDevSwIceOn = [] {
     const char* v = std::getenv("ZM_DEV_SWICE");
     return v && *v == '1';
   }();
-  if (!s_light && !s_ice) {
+  if (!kLight && !kDevSwIceOn) {
     return;
   }
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
@@ -40,7 +40,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
     s_wait = 0;
     s_owner = fopAcM_GetID(alink);
     const s16 yaw = alink->shape_angle.y;
-    if (s_light == 2) {
+    if (kLight == 2) {
       cXyz pos(alink->current.pos.x + 250.0f * cM_ssin(yaw),
                alink->current.pos.y,
                alink->current.pos.z + 250.0f * cM_scos(yaw));
@@ -52,7 +52,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
           "lab: light switch spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           int(id), pos.x, pos.y, pos.z);
     }
-    if (s_ice) {
+    if (kDevSwIceOn) {
       cXyz pos(alink->current.pos.x + 350.0f * cM_ssin(yaw),
                alink->current.pos.y,
                alink->current.pos.z + 350.0f * cM_scos(yaw));
@@ -65,7 +65,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
     }
     return;
   }
-  if (s_light) {
+  if (kLight) {
     static u32 s_state[8] = {};
     static int s_n;
     s_n = 0;
@@ -105,7 +105,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
         },
         nullptr);
   }
-  if (s_ice && s_ice_id != fpcM_ERROR_PROCESS_ID_e) {
+  if (kDevSwIceOn && s_ice_id != fpcM_ERROR_PROCESS_ID_e) {
     daLv5SwIce_c* ice =
         static_cast<daLv5SwIce_c*>(::fopAcM_SearchByID(s_ice_id));
     static int s_hits = -1;

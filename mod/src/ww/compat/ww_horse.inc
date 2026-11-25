@@ -197,12 +197,12 @@ f32 s_hs_flip_ground = 0.0f;  // the ground under TP Link as he starts it
 // her start: this one, TP's turn R+A, TP's enemy-near get off)
 void zm_horse_flip_start(::daAlink_c* a) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
   // (lab: TP's own Link - TP's backflip, no WW body)
-  if (b == nullptr || s_tpLab) {
+  if (b == nullptr || kDevTpLinkOn) {
     return;
   }
   // (TP keeps its sword drawn)
@@ -982,26 +982,27 @@ void zm_horse_spin_trail(daPy_lk_c* b, ::daAlink_c* tp) {
     if (!s_on) {
       // (WW's colours: normal sword green, Master Sword blue, the fully powered
       // one bright blue)
-      static const GXColor n_prm0 = {0x40, 0x60, 0x40, 0xFF},
-                           n_prm1 = {0xDC, 0xE6, 0xDC, 0xFF},
-                           n_env = {0xA0, 0xE6, 0xA0, 0xFF};
-      static const GXColor nm_prm0 = {0x40, 0x40, 0x60, 0xFF},
-                           nm_prm1 = {0xDC, 0xDC, 0xE6, 0xFF},
-                           nm_env = {0xA0, 0xA0, 0xE6, 0xFF};
-      static const GXColor fm_prm0 = {0x40, 0x40, 0xFF, 0xFF},
-                           fm_prm1 = {0xDC, 0xDC, 0xFF, 0xFF},
-                           fm_env = {0x78, 0x78, 0xFF, 0xFF};
-      const GXColor *prm0 = &nm_prm0, *prm1 = &nm_prm1, *env = &nm_env;
+      static const GXColor kNormalPrm0 = {0x40, 0x60, 0x40, 0xFF},
+                           kNormalPrm1 = {0xDC, 0xE6, 0xDC, 0xFF},
+                           kNormalEnv = {0xA0, 0xE6, 0xA0, 0xFF};
+      static const GXColor kMasterPrm0 = {0x40, 0x40, 0x60, 0xFF},
+                           kMasterPrm1 = {0xDC, 0xDC, 0xE6, 0xFF},
+                           kMasterEnv = {0xA0, 0xA0, 0xE6, 0xFF};
+      static const GXColor kFullPrm0 = {0x40, 0x40, 0xFF, 0xFF},
+                           kFullPrm1 = {0xDC, 0xDC, 0xFF, 0xFF},
+                           kFullEnv = {0x78, 0x78, 0xFF, 0xFF};
+      const GXColor *prm0 = &kMasterPrm0, *prm1 = &kMasterPrm1,
+                    *env = &kMasterEnv;
       f32 width = hio.field_0x3C;
       if (b->checkNormalSwordEquip()) {
-        prm0 = &n_prm0;
-        prm1 = &n_prm1;
-        env = &n_env;
+        prm0 = &kNormalPrm0;
+        prm1 = &kNormalPrm1;
+        env = &kNormalEnv;
         width = hio.field_0x38;
       } else if (b->checkFinalMasterSwordEquip()) {
-        prm0 = &fm_prm0;
-        prm1 = &fm_prm1;
-        env = &fm_env;
+        prm0 = &kFullPrm0;
+        prm1 = &kFullPrm1;
+        env = &kFullEnv;
       }
       const int room = fopAcM_GetRoomNo(b);
       JPABaseEmitter* e1 = dComIfGp_particle_setP1(
@@ -1072,9 +1073,9 @@ void zm_horse_hook_tip(daPy_lk_c* b, ::daAlink_c* tp) {
     return;
   }
   MtxP lh = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
-  static const Vec root = {22.0f, 0.0f, 0.0f};
+  static const Vec kRoot = {22.0f, 0.0f, 0.0f};
   cXyz mouth;
-  cMtx_multVec(lh, &root, &mouth);
+  cMtx_multVec(lh, &kRoot, &mouth);
   s_hs_mouth_off = mouth - b->current.pos;
   s_hs_mouth_ok = true;
   static Mtx s_tip;
@@ -2431,8 +2432,9 @@ void zm_horse_lab(::daAlink_c* a) {
   // lab: ZM_DEV_HORSEBOKO=1 - a hostile Bokoblin (TP E_OC, the lab's) 2 s after
   // he got on, 500 ahead of her and facing her, health kept up (TP: no "Get on"
   // with an enemy about, so it comes after): hits on her
-  if (static const bool s_boko = std::getenv("ZM_DEV_HORSEBOKO") != nullptr;
-      s_boko && horse != nullptr) {
+  if (static const bool kDevHorseBokoOn =
+          std::getenv("ZM_DEV_HORSEBOKO") != nullptr;
+      kDevHorseBokoOn && horse != nullptr) {
     static int s_ride_n = 0;
     static ::fpc_ProcID s_boko_id = ::fpcM_ERROR_PROCESS_ID_e;
     if (a->checkHorseRide() && ++s_ride_n == 60) {

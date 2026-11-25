@@ -373,11 +373,11 @@ const char* tp_handoff_reason(daAlink_c* link) {
   }
   // Lab only: TP Link in the same lab setup, for side-by-side comparisons (must
   // outrank "dead")
-  static const bool s_tpLink = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
-  if (s_tpLink) {
+  if (kDevTpLinkOn) {
     return "lab: TP Link";
   }
   // sheets/handoffs.json "dead": WW's death is part of its event/demo procs,
@@ -444,8 +444,8 @@ int dev_log_actor(void* a, void*) {
 
 // Logs every actor once, at Link's 90th execute (ZM_DEV_ACTORS).
 void dev_dump_actors() {
-  static const bool s_on = std::getenv("ZM_DEV_ACTORS") != nullptr;
-  if (!s_on || g_execute_frames != 90) {
+  static const bool kDevActorsOn = std::getenv("ZM_DEV_ACTORS") != nullptr;
+  if (!kDevActorsOn || g_execute_frames != 90) {
     return;
   }
   ::zm::dev("actors in {} (stay room {}):", dComIfGp_getStartStageName(),
@@ -459,19 +459,25 @@ void dev_dump_actors() {
 // vine walls instead (TP checkClimbCode: wall code 1, upright), 3 TP's monkey
 // bars (GetMonkeyBarsCode), 4 TP's magnet surfaces (GetMagnetCode).
 void dev_scan_hookshot_surfaces() {
-  static const bool s_on = std::getenv("ZM_DEV_HSSCAN") != nullptr;
-  static const bool s_vines = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '2';
-  static const bool s_bars = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '3';
+  static const bool kDevHsScanOn = std::getenv("ZM_DEV_HSSCAN") != nullptr;
+  static const bool kVines =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '2';
+  static const bool kBars =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '3';
   // TP's Iron Boots magnets
-  static const bool s_magnet = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '4';
+  static const bool kMagnet =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '4';
   // TP light snow (special code 5) slopes 27-50 deg
-  static const bool s_snow = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '5';
+  static const bool kSnow =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '5';
   // Obj_Onsen's hot spring water (bottle labs)
-  static const bool s_onsen = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '6';
+  static const bool kOnsen =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '6';
   // area exits (GetExitId), one line each
-  static const bool s_exit = s_on && std::getenv("ZM_DEV_HSSCAN")[0] == '7';
+  static const bool kExit =
+      kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '7';
   // rooms loaded (frame 120 was too early: empty)
-  if (!s_on || g_execute_frames != 300) {
+  if (!kDevHsScanOn || g_execute_frames != 300) {
     return;
   }
   dBgS& bg = dComIfG_Bgsp();
@@ -506,29 +512,29 @@ void dev_scan_hookshot_surfaces() {
       cBgS_PolyInfo pi;
       pi.SetActorInfo(i, elm.m_actor_ptr, fpcM_ERROR_PROCESS_ID_e);
       pi.SetPolyIndex(t);
-      if (s_vines) {
+      if (kVines) {
         if (base->GetWallCode(pi) != 1 ||
             std::fabs(base->GetTriPla(pi).mNormal.y) > 0.05f) {
           continue;
         }
-      } else if (s_bars) {
+      } else if (kBars) {
         if (!base->GetMonkeyBarsCode(pi)) {
           continue;
         }
-      } else if (s_magnet) {
+      } else if (kMagnet) {
         if (bg.GetMagnetCode(pi) == 0) {
           continue;
         }
-      } else if (s_onsen) {
+      } else if (kOnsen) {
         if (elm.m_actor_ptr == nullptr ||
             fopAcM_GetName(elm.m_actor_ptr) != fpcNm_Obj_Onsen_e) {
           continue;
         }
-      } else if (s_exit) {
+      } else if (kExit) {
         if (bg.GetExitId(pi) == 0x3F) {
           continue;
         }
-      } else if (s_snow) {
+      } else if (kSnow) {
         // TP getSlidePolygon: light snow slides above the climb angle (27), all
         // ground above 50
         const f32 ny = base->GetTriPla(pi).mNormal.y;
@@ -546,13 +552,13 @@ void dev_scan_hookshot_surfaces() {
       // ceiling / wall / floor
       const int kind =
           pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);
-      if (s_exit) {
+      if (kExit) {
         ::zm::dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                   (a.z + b.z + c.z) / 3.0f, static_cast<int>(bg.GetExitId(pi)));
       }
       // each light-snow slope triangle: centre, slope, area (lab spots)
-      if (s_snow) {
+      if (kSnow) {
         const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
         ::zm::dev(
             "snow slope tri ({:.0f}, {:.0f}, {:.0f}) {:.0f} deg area {:.0f}",
@@ -560,13 +566,13 @@ void dev_scan_hookshot_surfaces() {
             (a.z + b.z + c.z) / 3.0f, std::acos(pla.mNormal.y) * 57.2958f,
             area);
       }
-      if (s_onsen) {
+      if (kOnsen) {
         ::zm::dev("onsen tri ({:.0f}, {:.0f}, {:.0f}) n.y {:.2f} att0 {}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                   (a.z + b.z + c.z) / 3.0f, pla.mNormal.y, bg.GetPolyAtt0(pi));
       }
       // each magnetic triangle: its centre and normal (lab spots)
-      if (s_magnet) {
+      if (kMagnet) {
         ::zm::dev(
             "magnet tri ({:.0f}, {:.0f}, {:.0f}) n ({:.2f}, {:.2f}, {:.2f})",
             (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
@@ -601,7 +607,7 @@ void dev_scan_hookshot_surfaces() {
       cells[2], n_bg, n_tri, n_stick);
   for (int k = 0; k < n_cells; ++k) {
     // walls: many (vines)
-    if (s_cells[k].kind == 1 && !s_vines && !s_snow) {
+    if (s_cells[k].kind == 1 && !kVines && !kSnow) {
       continue;
     }
     ::zm::dev("hookshot surface {} cell ({}, {}, {}) {} tris",
@@ -655,10 +661,11 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
   // (lab ZM_DEV_HORSESETUP=1: the lab setup - sword, items - on a stage started
   // on Epona too, where WW never runs first)
-  static const bool s_horseSetup = std::getenv("ZM_DEV_HORSESETUP") != nullptr;
+  static const bool kDevHorseSetupOn =
+      std::getenv("ZM_DEV_HORSESETUP") != nullptr;
   // once Link is controllable
   if (!why || std::strncmp(why, "lab:", 4) == 0 ||
-      (s_horseSetup && std::strcmp(why, "horse") == 0)) {
+      (kDevHorseSetupOn && std::strcmp(why, "horse") == 0)) {
     ww_lab_setup(link);
   }
   JKRHeap* const heap_before = JKRHeap::getCurrentHeap();
@@ -693,11 +700,11 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     // after his room start
     static int s_tp_frames = 0;
     // (ZM_DEV_POSDELAY: later)
-    static const int s_tpPosAt =
+    static const int kTpPosAt =
         std::getenv("ZM_DEV_POSDELAY")
             ? 30 + std::atoi(std::getenv("ZM_DEV_POSDELAY"))
             : 60;
-    if (++s_tp_frames == s_tpPosAt) {
+    if (++s_tp_frames == kTpPosAt) {
       cXyz p;
       f32 yaw = -1.0f;
       if (const char* pv = std::getenv("ZM_DEV_POS");
@@ -942,12 +949,12 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
   ww_tpshield_lab(link);       // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
   ww::zm_horse_trace("draw");  // dev HORSEDBG=2 (ww_horse.inc)
   // dev: lighting checks (TP actors' colours while WW Link is drawn)
-  static const int s_envDev = std::getenv("ZM_DEV_ENVDRAW")
-                                  ? std::atoi(std::getenv("ZM_DEV_ENVDRAW"))
-                                  : 0;
+  static const int kEnvDev = std::getenv("ZM_DEV_ENVDRAW")
+                                 ? std::atoi(std::getenv("ZM_DEV_ENVDRAW"))
+                                 : 0;
   // 1: nothing drawn for him
-  if (g_ww_ran_this_frame && model && s_envDev == 1) {
-  } else if (g_ww_ran_this_frame && model && s_envDev == 4) {
+  if (g_ww_ran_this_frame && model && kEnvDev == 1) {
+  } else if (g_ww_ran_this_frame && model && kEnvDev == 4) {
     // 4: TP Link's own draw
     result = AlinkDraw::g_orig(link);
   } else if ((g_ww_ran_this_frame || g_ww_puppet) && model &&
@@ -990,7 +997,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     // so animation blends took half as long.
     if (!ww_body_hidden()) {
       // not in first person (WW's draw)
-      g_hd_link.draw_model(link, model, false, s_envDev != 2);
+      g_hd_link.draw_model(link, model, false, kEnvDev != 2);
     } else if (const char* sleeves = ww_body_first_person_material()) {
       // first-person bow: his sleeves only (HD)
       g_hd_link.draw_model(link, model, false, true, sleeves);
@@ -999,7 +1006,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
       // a burning wooden shield darkened (TP)
       const bool tint = ww_tpshield_tint(link, extra[i], true);
       g_hd_link.draw_model(link, extra[i], update[i],
-                           !effect[i] && s_envDev != 2);
+                           !effect[i] && kEnvDev != 2);
       if (tint) {
         ww_tpshield_tint(link, extra[i], false);
       }
@@ -1014,7 +1021,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
       ww::zm_horse_draw();
     }
     wolf_tint.shell();  // TP's wolf shell (AL_WF) as TP draws it
-    if (s_envDev != 3) {
+    if (kEnvDev != 3) {
       ww_body_draw_effects();  // 2: unlit, 3: no effects
     }
     const double ms = std::chrono::duration<double, std::milli>(

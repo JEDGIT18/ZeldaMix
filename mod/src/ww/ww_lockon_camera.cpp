@@ -788,7 +788,7 @@ void parryView(const WwLockonPlayer& pl, const fopAc_ac_c* target, f32 fovy,
 // re-press of L while easing into TP's view starts at the speed the view had.
 // ZM_DEV_LOCKEASE="vmax,acc,k" (vmax 0 = off).
 f32 s_start_vmax = 10.0f, s_start_acc = 1.5f, s_start_k = 0.15f;
-const bool s_startRead = [] {
+const bool kStartRead = [] {
   if (const char* v = std::getenv("ZM_DEV_LOCKEASE")) {
     std::sscanf(v, "%f,%f,%f", &s_start_vmax, &s_start_acc, &s_start_k);
   }
@@ -1124,8 +1124,9 @@ struct LockDbg {
 void ww_lockon_trace(const camera_class* c) {
   // ZM_DEV_SHAKETRACE=1: TP's screen shake on the view (dCamera_c mShake),
   // every frame it is not ~0
-  static const bool s_shake = std::getenv("ZM_DEV_SHAKETRACE") != nullptr;
-  if (s_shake && c != nullptr) {
+  static const bool kDevShakeTraceOn =
+      std::getenv("ZM_DEV_SHAKETRACE") != nullptr;
+  if (kDevShakeTraceOn && c != nullptr) {
     const cXyz& sh =
         (static_cast<const camera_process_class*>(c))->mCamera.mShake.mEyeShake;
     if (sh.abs() > 0.05f) {
@@ -1135,18 +1136,18 @@ void ww_lockon_trace(const camera_class* c) {
   }
   // ZM_DEV_CAMTRACE=2: every frame, locked or not (the frame before the L
   // press, the hand-back into TP's camera)
-  static const int s_on = [] {
+  static const int kDevCamTraceOn = [] {
     const char* v = std::getenv("ZM_DEV_CAMTRACE");
     return v ? std::max(1, std::atoi(v)) : 0;
   }();
-  if (!s_on || c == nullptr) {
+  if (!kDevCamTraceOn || c == nullptr) {
     return;
   }
   dAttention_c* attn = dComIfGp_getAttention();
   static int s_lock_f = 0;
   const bool lock = attn && attn->Lockon();
   s_lock_f = lock ? s_lock_f + 1 : 0;
-  if (!attn || (!lock && s_on < 2)) {
+  if (!attn || (!lock && kDevCamTraceOn < 2)) {
     return;
   }
   const fopAc_ac_c* pl = dComIfGp_getPlayer(0);
@@ -1773,7 +1774,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
   // the right stick: Wind Waker's manual camera (see s_user)
   {
     // dev: flip up/down
-    static const f32 s_invY = std::getenv("ZM_DEV_LOCKCAM_INVY") ? -1.0f : 1.0f;
+    static const f32 kInvY = std::getenv("ZM_DEV_LOCKCAM_INVY") ? -1.0f : 1.0f;
     const f32 sx = mDoCPd_c::getSubStickX(PAD_1),
               sy = mDoCPd_c::getSubStickY(PAD_1);
     // mManualStartCThreshold
@@ -1808,7 +1809,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
       cSAngle yaw = s_user_dir.U() + cSAngle(s_turn_speed * 0.92f * 8.0f);
       f32 lat = s_user_dir.V().Degree();
       if (std::fabs(sy) > 0.05f) {
-        lat += rationalBezierRatio(sy, 0.5f) * 4.0f * s_invY;
+        lat += rationalBezierRatio(sy, 0.5f) * 4.0f * kInvY;
       }
       lat = std::max(kLatLower + 10.0f, std::min(70.0f, lat));
       const f32 base_r =
@@ -1827,8 +1828,9 @@ bool ww_lockon_camera(dCamera_c* cam) {
   if (lineBG(s_view.center, s_view.eye, &cross)) {
     s_view.eye = wallFront(s_view.center, cross, s_view.eye);
   }
-  static const bool s_trace = std::getenv("ZM_DEV_LOCKCAMTRACE") != nullptr;
-  if (s_trace && (s_work.frames % 5) == 0) {
+  static const bool kDevLockCamTraceOn =
+      std::getenv("ZM_DEV_LOCKCAMTRACE") != nullptr;
+  if (kDevLockCamTraceOn && (s_work.frames % 5) == 0) {
     zm::dev(
         "lockcam f{} tgt {} hidden {} user {} yaw {:.0f} eyeU {:.0f} rel {:.0f} lon {:.0f} R {:.0f} c->p {:.0f}",
         s_work.frames, target ? 1 : 0, hidden ? 1 : 0, s_user ? 1 : 0,

@@ -207,11 +207,11 @@ uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
   (void)height;
 
   if (is_bank_swapped(tile_mode)) {
-    static const uint32_t order[] = {0, 1, 3, 2, 6, 7, 5, 4, 0, 0};
+    static const uint32_t kOrder[] = {0, 1, 3, 2, 6, 7, 5, 4, 0, 0};
     const uint32_t swap_width = bank_swapped_width(tile_mode, bpp, pitch);
     const uint32_t swap_index =
         swap_width ? macro_tile_pitch * mtx / swap_width : 0;
-    bank ^= order[swap_index & (kBanks - 1)];
+    bank ^= kOrder[swap_index & (kBanks - 1)];
   }
 
   const uint64_t group_mask = (1u << kGroupBits) - 1;

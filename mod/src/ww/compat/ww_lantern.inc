@@ -52,7 +52,7 @@ bool s_lantern_was_lit = false;
 // the worm (user: it poked out); ... z turn, x turn, y turn
 f32 g_zm_insect_off[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
 // the bee larva
-constexpr f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+constexpr f32 kZmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
 namespace {
 
 // Reads the dev placement values: the ZM_DEV_LANTERN_* variables once, and the

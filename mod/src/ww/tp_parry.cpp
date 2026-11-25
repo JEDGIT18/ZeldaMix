@@ -61,7 +61,7 @@ namespace {
 // game frames of warning before TP's first hit frame (WW's Bokoblin: 11)
 constexpr f32 kLead = 10.0f;
 // (WW's hop, type 3, isn't used: TP's tail spins carry the enemy through Link)
-constexpr u8 JUMP = 1, ROLL = 2;
+constexpr u8 kJump = 1, kRoll = 2;
 
 // One attack: TP's hit frames [hit_first, hit_last] on the attack animation,
 // played at `rate` (the lead is in game frames: 10 frames at the animation's
@@ -92,10 +92,10 @@ void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
   }
   const f32 f = e->mpMorf->getFrame();
   if (e->mOcState == 1) {
-    open(w, JUMP, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
+    open(w, kJump, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
          "Bokoblin attack_b (overhead club)");
   } else if (e->mOcState == 2) {
-    open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
+    open(w, kRoll, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
          "Bokoblin attack_c (side swing)");
   }
   w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
@@ -110,7 +110,7 @@ void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   if (e->action != 4 || e->mode != 2 || e->anm_p == nullptr) {
     return;
   }
-  open(w, JUMP, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f,
+  open(w, kJump, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f,
        "Bulblin club swing",
        const_cast<mDoExt_McaMorfSO*>(e->anm_p)->getPlaySpeed());
   w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
@@ -132,16 +132,16 @@ void lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
   }
   const f32 f = e->anm_p->getFrame();
   if (e->action == 4) {
-    open(w, ROLL, 22.0f, 28.0f, f, 400.0f, 180.0f, 125.0f,
+    open(w, kRoll, 22.0f, 28.0f, f, 400.0f, 180.0f, 125.0f,
          "Lizalfos sword (attack_0)");
   } else if (e->action == 5 && f < 19.0f) {
-    open(w, ROLL, 13.0f, 18.0f, f, 400.0f, 180.0f, 125.0f,
+    open(w, kRoll, 13.0f, 18.0f, f, 400.0f, 180.0f, 125.0f,
          "Lizalfos sword (attack)");
   } else if (e->action == 5) {
-    open(w, ROLL, 25.0f, 30.0f, f, 400.0f, 180.0f, 125.0f,
+    open(w, kRoll, 25.0f, 30.0f, f, 400.0f, 180.0f, 125.0f,
          "Lizalfos knife lunge (attack)");
   } else if (e->action == 6) {
-    open(w, JUMP, 33.0f, 41.0f, f, 400.0f, 180.0f, 125.0f,
+    open(w, kJump, 33.0f, 41.0f, f, 400.0f, 180.0f, 125.0f,
          "Lizalfos tail spin");
   }
 }
@@ -162,11 +162,11 @@ void dynalfos(const fopAc_ac_c* a, ParryWindow& w) {
     // (behind it at 95, not 125: this cut lands while it lunges on into the
     // axe, 25 a frame away from him; at 125 its body spheres were 126-141 off
     // and the cut missed 0 of 12 - lab trace q_mf, d_a_e_mf.cpp:2899-2923)
-    open(w, ROLL, 15.0f, 20.0f, f, 400.0f, 190.0f, 95.0f, "Dynalfos sword");
+    open(w, kRoll, 15.0f, 20.0f, f, 400.0f, 190.0f, 95.0f, "Dynalfos sword");
   } else if (e->mAction == 5) {
-    open(w, ROLL, 34.0f, 43.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos axe");
+    open(w, kRoll, 34.0f, 43.0f, f, 400.0f, 190.0f, 125.0f, "Dynalfos axe");
   } else if (e->mAction == 6) {
-    open(w, JUMP, 33.0f, 41.0f, f, 400.0f, 190.0f, 125.0f,
+    open(w, kJump, 33.0f, 41.0f, f, 400.0f, 190.0f, 125.0f,
          "Dynalfos tail spin");
   }
 }
@@ -181,10 +181,10 @@ void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
   }
   const f32 f = e->mpModelMorf->getFrame();
   if (e->mAction == 4) {
-    open(w, ROLL, 15.0f, 22.0f, f, 400.0f, 200.0f, 125.0f,
+    open(w, kRoll, 15.0f, 22.0f, f, 400.0f, 200.0f, 125.0f,
          "Stalfos swing (attack_0)");
   } else if (e->mAction == 5) {
-    open(w, JUMP, 81.0f, 86.0f, f, 400.0f, 200.0f, 125.0f,
+    open(w, kJump, 81.0f, 86.0f, f, 400.0f, 200.0f, 125.0f,
          "Stalfos big swing (attack)");
   }
   // (HEAD_JUMP knocks it apart in one parry: e_sf.cpp:978)
@@ -205,10 +205,10 @@ void darknut(const fopAc_ac_c* a, ParryWindow& w) {
   const int m2 = e->mActionMode2;
   if (e->mActionMode1 == daB_TN_c::ACT_ATTACKH) {
     if (m2 == 1) {
-      open(w, ROLL, 18.0f, 29.0f, f, 500.0f, 230.0f, 150.0f,
+      open(w, kRoll, 18.0f, 29.0f, f, 500.0f, 230.0f, 150.0f,
            "Darknut slash (armoured)");
     } else if (m2 == 2) {
-      open(w, JUMP, 22.0f, 30.0f, f, 500.0f, 230.0f, 150.0f,
+      open(w, kJump, 22.0f, 30.0f, f, 500.0f, 230.0f, 150.0f,
            "Darknut overhead (armoured)");
     }
   } else if (e->mActionMode1 == daB_TN_c::ACT_ATTACKL) {
@@ -216,9 +216,9 @@ void darknut(const fopAc_ac_c* a, ParryWindow& w) {
     // from 40 to 30 (d_a_b_tn.cpp:4681-4686) and the cut swung short at 150-166
     // off, 0 of 2 - lab f_tn)
     if (m2 == 1 || m2 == 101) {
-      open(w, ROLL, 7.0f, 14.0f, f, 500.0f, 230.0f, 110.0f, "Darknut thrust");
+      open(w, kRoll, 7.0f, 14.0f, f, 500.0f, 230.0f, 110.0f, "Darknut thrust");
     } else if (m2 == 2 || m2 == 102) {
-      open(w, ROLL, 13.0f, 38.0f, f, 500.0f, 230.0f, 110.0f,
+      open(w, kRoll, 13.0f, 38.0f, f, 500.0f, 230.0f, 110.0f,
            "Darknut double slash");
     }
   }
@@ -253,19 +253,19 @@ void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
   const f32 f = g->mpModelMorf->getFrame();
   switch (g->mMoveMode) {
     case 1:
-      open(w, ROLL, 20.0f, 28.0f, f, 500.0f, 230.0f, 125.0f,
+      open(w, kRoll, 20.0f, 28.0f, f, 500.0f, 230.0f, 125.0f,
            "Ganondorf slash (A)");
       break;
     case 3:
-      open(w, ROLL, 17.0f, 23.0f, f, 500.0f, 230.0f, 125.0f,
+      open(w, kRoll, 17.0f, 23.0f, f, 500.0f, 230.0f, 125.0f,
            "Ganondorf lunge (B)");
       break;
     case 9:
       if (f <= 25.0f) {
-        open(w, ROLL, 18.0f, 24.0f, f, 450.0f, 230.0f, 125.0f,
+        open(w, kRoll, 18.0f, 24.0f, f, 450.0f, 230.0f, 125.0f,
              "Ganondorf double slash, first (G)");
       } else {
-        open(w, ROLL, 33.0f, 40.0f, f, 450.0f, 230.0f, 125.0f,
+        open(w, kRoll, 33.0f, 40.0f, f, 450.0f, 230.0f, 125.0f,
              "Ganondorf double slash, second (G)");
       }
       break;
@@ -277,7 +277,7 @@ void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
       }
       [[fallthrough]];
     case 18:
-      open(w, ROLL, 10.0f, 20.0f, g->mMoveMode == 18 ? f : f - 14.0f, 500.0f,
+      open(w, kRoll, 10.0f, 20.0f, g->mMoveMode == 18 ? f : f - 14.0f, 500.0f,
            230.0f, 125.0f, "Ganondorf sweep (E)");
       break;
     default: break;
@@ -305,10 +305,10 @@ void aeralfos(const fopAc_ac_c* a, ParryWindow& w) {
   }
   const f32 f = e->mpModelMorf->getFrame();
   if (e->mAnm == 0x0F /* BCK_GGB_ATTACK_A */) {
-    open(w, JUMP, 20.0f, 36.0f, f, 400.0f, 200.0f, 125.0f,
+    open(w, kJump, 20.0f, 36.0f, f, 400.0f, 200.0f, 125.0f,
          "Aeralfos sword (attack_a)");
   } else if (e->mAnm == 0x10 /* BCK_GGB_ATTACK_B */) {
-    open(w, ROLL, 20.0f, 51.0f, f, 400.0f, 200.0f, 125.0f,
+    open(w, kRoll, 20.0f, 51.0f, f, 400.0f, 200.0f, 125.0f,
          "Aeralfos sword (attack_b)");
   }
   w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
@@ -328,9 +328,10 @@ void king_bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   }
   const f32 f = e->mpModelMorf->getFrame();
   if (e->mMode == 1) {
-    open(w, JUMP, 64.0f, 72.0f, f, 500.0f, 230.0f, 150.0f, "King Bulblin slam");
+    open(w, kJump, 64.0f, 72.0f, f, 500.0f, 230.0f, 150.0f,
+         "King Bulblin slam");
   } else if (e->mMode == 2) {
-    open(w, ROLL, 62.0f, 71.0f, f, 500.0f, 230.0f, 130.0f,
+    open(w, kRoll, 62.0f, 71.0f, f, 500.0f, 230.0f, 130.0f,
          "King Bulblin sweep");
   }
 }
@@ -772,8 +773,8 @@ void gnd_lab(b_gnd_class* g) {
 // (ahead, to his left, up), his speed, his damage timer, Link's distance and
 // angle off his front. Also runs gnd_lab.
 void gnd_scan(const fopAc_ac_c* link) {
-  static const bool s_on = std::getenv("ZM_DEV_GNDSCAN") != nullptr;
-  if (!s_on) {
+  static const bool kDevGndScanOn = std::getenv("ZM_DEV_GNDSCAN") != nullptr;
+  if (!kDevGndScanOn) {
     return;
   }
   const fopAc_ac_c* a = ::fopAcM_SearchByName(fpcNm_B_GND_e);
@@ -856,8 +857,8 @@ void gnd_scan(const fopAc_ac_c* link) {
 // ZM_DEV_GGSCAN=1 (Aeralfos): Link's life and its health as they change, and
 // every change of its action / mode / animation with the window it offers.
 void gg_scan(const fopAc_ac_c* link) {
-  static const bool s_on = std::getenv("ZM_DEV_GGSCAN") != nullptr;
-  if (!s_on || link == nullptr) {
+  static const bool kDevGgScanOn = std::getenv("ZM_DEV_GGSCAN") != nullptr;
+  if (!kDevGgScanOn || link == nullptr) {
     return;
   }
   const fopAc_ac_c* a = ::fopAcM_SearchByName(fpcNm_B_GG_e);
@@ -909,8 +910,9 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   ++s_frame;
   gnd_scan(link);
   gg_scan(link);
-  if (static const bool s_labels = std::getenv("ZM_DEV_PARRYLABELS") != nullptr;
-      s_labels && s_frame == 60) {
+  if (static const bool kDevParryLabelsOn =
+          std::getenv("ZM_DEV_PARRYLABELS") != nullptr;
+      kDevParryLabelsOn && s_frame == 60) {
     for (u32 i = 0; i < sizeof(kActionMsg) / sizeof(kActionMsg[0]); ++i) {
       if (kActionMsg[i] == 0) {
         continue;
@@ -984,12 +986,13 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   }
   // ZM_DEV_PARRYFOEFULL=1: its health back up after each drop (more tries per
   // run; the drop is traced first)
-  static const bool s_full = std::getenv("ZM_DEV_PARRYFOEFULL") != nullptr;
+  static const bool kDevParryFoeFullOn =
+      std::getenv("ZM_DEV_PARRYFOEFULL") != nullptr;
   static int s_max_health = 0;
   if (e->health > s_max_health) {
     s_max_health = e->health;
   }
-  if (s_full && e->health > 0 && e->health < s_max_health) {
+  if (kDevParryFoeFullOn && e->health > 0 && e->health < s_max_health) {
     const_cast<fopAc_ac_c*>(e)->health = static_cast<s16>(s_max_health);
     s_health = s_max_health;
     ::zm::dev("parry lab: foe health topped up to {}", s_max_health);

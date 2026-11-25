@@ -188,7 +188,7 @@ bool can_show() {
 // enemy bar moved dx, dy layout units
 bool g_mark = false;
 int g_mark_dx = 0, g_mark_dy = 0;
-const bool g_markRead = [] {
+const bool kMarkRead = [] {
   if (const char* e = std::getenv("ZM_DEV_CHARMMARK")) {
     g_mark = true;
     std::sscanf(e, "%d,%d", &g_mark_dx, &g_mark_dy);
@@ -198,8 +198,8 @@ const bool g_markRead = [] {
 
 // Returns whether ZM_DEV_CHARMTRACE is set.
 bool trace_on() {
-  static const bool s_on = std::getenv("ZM_DEV_CHARMTRACE") != nullptr;
-  return s_on;
+  static const bool kTraceOn = std::getenv("ZM_DEV_CHARMTRACE") != nullptr;
+  return kTraceOn;
 }
 
 // Lab ZM_DEV_CHARMWORN=1: the charm worn, once, when the player first exists.
@@ -222,7 +222,7 @@ void lab_worn() {
 // bomb stuns her)
 void lab_drain() {
   static int s_v[3] = {0, 60, 0};
-  static const bool s_on = [] {
+  static const bool kDevCharmDrainOn = [] {
     const char* e = std::getenv("ZM_DEV_CHARMDRAIN");
     if (e != nullptr) {
       std::sscanf(e, "%d,%d,%d", &s_v[0], &s_v[1], &s_v[2]);
@@ -230,14 +230,15 @@ void lab_drain() {
     return e != nullptr && s_v[1] > 0;
   }();
   static fpc_ProcID s_started = fpcM_ERROR_PROCESS_ID_e;
-  if (s_on && g_boss != nullptr && s_v[2] > 0 && g_boss->health == 0 &&
-      s_started != fopAcM_GetID(g_boss) && !dComIfGp_event_runCheck()) {
+  if (kDevCharmDrainOn && g_boss != nullptr && s_v[2] > 0 &&
+      g_boss->health == 0 && s_started != fopAcM_GetID(g_boss) &&
+      !dComIfGp_event_runCheck()) {
     s_started = fopAcM_GetID(g_boss);
     g_boss->health = static_cast<s16>(s_v[2]);
     dev("lab: boss health set to {}", s_v[2]);
   }
-  if (!s_on || g_boss == nullptr || g_frame % static_cast<u32>(s_v[1]) != 0 ||
-      dComIfGp_event_runCheck()) {
+  if (!kDevCharmDrainOn || g_boss == nullptr ||
+      g_frame % static_cast<u32>(s_v[1]) != 0 || dComIfGp_event_runCheck()) {
     return;
   }
   if (g_boss->health > s_v[0]) {
@@ -249,15 +250,15 @@ void lab_drain() {
 // ZM_DEV_CHARMPOKE=frames: every that many frames of a begun fight, one more
 // step of the boss's own counter (lab)
 void lab_poke() {
-  static const int s_every = std::getenv("ZM_DEV_CHARMPOKE")
-                                 ? std::atoi(std::getenv("ZM_DEV_CHARMPOKE"))
-                                 : 0;
+  static const int kEvery = std::getenv("ZM_DEV_CHARMPOKE")
+                                ? std::atoi(std::getenv("ZM_DEV_CHARMPOKE"))
+                                : 0;
   static int s_n = 0;
-  if (s_every <= 0 || g_boss == nullptr || !g_boss_info.begun ||
+  if (kEvery <= 0 || g_boss == nullptr || !g_boss_info.begun ||
       g_boss_info.beaten || dComIfGp_event_runCheck()) {
     return;
   }
-  if (++s_n % s_every == 0) {
+  if (++s_n % kEvery == 0) {
     charm_boss_poke(g_boss);
   }
 }

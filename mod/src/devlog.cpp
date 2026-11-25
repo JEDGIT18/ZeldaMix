@@ -20,7 +20,7 @@ bool g_tried = false;
 // Serialises dev_write across threads.
 std::mutex g_mutex;
 // When the mod loaded: each line's time stamp counts from it.
-const auto g_start = std::chrono::steady_clock::now();
+const auto kStartTime = std::chrono::steady_clock::now();
 
 // Returns dev.log, opening (and truncating) it on the first call; null if the
 // host gives no data folder or the file cannot be opened.
@@ -49,9 +49,9 @@ void dev_write(const std::string& line) {
   if (!f) {
     return;
   }
-  const double t =
-      std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start)
-          .count();
+  const double t = std::chrono::duration<double>(
+                       std::chrono::steady_clock::now() - kStartTime)
+                       .count();
   std::fprintf(f, "%9.3f %s\n", t, line.c_str());
   std::fflush(f);
 }

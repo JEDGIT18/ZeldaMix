@@ -67,12 +67,12 @@ int s_parry_health0 = 0;
 bool s_parry_contact = false;
 int s_parry_track_n = 0;  // frames of the move (trace)
 // The lab's ZM_DEV_PARRYTUNE values (see the file comment), read once into
-// s_tune.
+// kTune.
 struct ParryTune {
   f32 jump_short = 0.0f;
   f32 roll_reach = -1.0f;  // (< 0: body_r + 10)
 };
-const ParryTune s_tune = [] {
+const ParryTune kTune = [] {
   ParryTune t;
   if (const char* v = std::getenv("ZM_DEV_PARRYTUNE")) {
     std::sscanf(v, "%f,%f", &t.jump_short, &t.roll_reach);
@@ -119,13 +119,13 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   }
   // Lab: press A for the script, N frames after the chance can be taken (start
   // <= now)
-  static const int s_auto = [] {
+  static const int kAuto = [] {
     const char* v = std::getenv("ZM_DEV_PARRYAUTO");
     return v ? std::atoi(v) : -1;
   }();
   // (only attacks whose name has this)
   static const char* s_auto_row = std::getenv("ZM_DEV_PARRYAUTOROW");
-  if (s_auto >= 0 && w.now >= w.start + f32(s_auto) &&
+  if (kAuto >= 0 && w.now >= w.start + f32(kAuto) &&
       (s_auto_row == nullptr || std::strstr(w.what, s_auto_row) != nullptr)) {
     b->mItemTrigger |= daPy_lk_c::BTN_A;
     if (s_parry_trace) {
@@ -196,13 +196,13 @@ f32 zm_xz(const cXyz& a, const cXyz& b) {
 // Returns how close the roll cut keeps him to the enemy (ZM_DEV_PARRYTUNE,
 // else the window's body_r + 10).
 f32 zm_roll_reach() {
-  return s_tune.roll_reach >= 0.0f ? s_tune.roll_reach : s_parry_body_r + 10.0f;
+  return kTune.roll_reach >= 0.0f ? kTune.roll_reach : s_parry_body_r + 10.0f;
 }
 // over it (ZM_DEV_PARRYTUNE: short of its centre)
 cXyz zm_jump_aim(const cXyz& enemy_pos) {
   cXyz aim = enemy_pos;
-  aim.x -= s_tune.jump_short * cM_ssin(s_parry_dir);
-  aim.z -= s_tune.jump_short * cM_scos(s_parry_dir);
+  aim.x -= kTune.jump_short * cM_ssin(s_parry_dir);
+  aim.z -= kTune.jump_short * cM_scos(s_parry_dir);
   return aim;
 }
 
@@ -218,7 +218,7 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& enemy_pos) {
   // procBtRoll turns, then starts the cut once the animation has stopped (rate
   // 0): this call, the ones while the animation runs, and the one that sees it
   // stopped
-  static const int s_extra = [] {
+  static const int kExtra = [] {
     const char* v = std::getenv("ZM_DEV_PARRYROLLN");
     return v ? std::atoi(v) : 1;
   }();
@@ -226,7 +226,7 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& enemy_pos) {
       fc.getRate() < 0.01f
           ? 1
           : int(std::ceil((f32(fc.getEnd()) - fc.getFrame()) / fc.getRate())) +
-                s_extra;
+                kExtra;
   s16 v = b->mProcVar2.m34D4;
   for (int i = 0; i < n; ++i) {
     cLib_addCalcAngleS(&v, 0, hio.field_0x4, hio.field_0x0, hio.field_0x2);
@@ -496,11 +496,11 @@ void zm_parry_cam_summary() {
 // The camera trace (see zm_parry_guard): `start`, the move's type at the A
 // press, starts one; 0, before each execute, logs the frame.
 void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
-  static const int s_mode = [] {
+  static const int kMode = [] {
     const char* v = std::getenv("ZM_DEV_PARRYCAMTRACE");
     return v ? std::atoi(v) : 0;
   }();
-  if (s_mode == 0) {
+  if (kMode == 0) {
     return;
   }
   if (start != 0) {  // the A press (zm_parry_start: the move's type)
@@ -519,7 +519,7 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
   }
   ::dAttention_c* attn = ::dComIfGp_getAttention();
   const bool locked = attn != nullptr && attn->Lockon();
-  if (!s_ct.on && !(s_mode == 2 && locked)) {
+  if (!s_ct.on && !(kMode == 2 && locked)) {
     s_ct.has_yaw = false;
     return;
   }
@@ -728,16 +728,16 @@ void zm_restart_lab(::daAlink_c* a) {
 // The ZM_DEV_GNDDUEL lab (see above zm_restart_lab), after the restart lab.
 void zm_duel_lab(::daAlink_c* a) {
   zm_restart_lab(a);
-  static const bool s_on = std::getenv("ZM_DEV_GNDDUEL") != nullptr;
+  static const bool kDevGndDuelOn = std::getenv("ZM_DEV_GNDDUEL") != nullptr;
   static int s_wait = 0;
-  if (!s_on || a == nullptr || s_wait < 0 ||
+  if (!kDevGndDuelOn || a == nullptr || s_wait < 0 ||
       std::strcmp(::dComIfGp_getStartStageName(), "D_MN09B") != 0) {
     return;
   }
   // (frames before it; 1: 30)
-  static const int s_at =
+  static const int kWaitFrames =
       std::max(30, std::atoi(std::getenv("ZM_DEV_GNDDUEL")));
-  if (s_wait++ < s_at) {
+  if (s_wait++ < kWaitFrames) {
     return;
   }
   s_wait = -1;

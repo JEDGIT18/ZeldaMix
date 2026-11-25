@@ -462,13 +462,13 @@ bool zm_puppet_rod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 BOOL daPy_lk_c::procZmDevPose_init(int anm) {
   commonProcInit(daPyProc_ZM_DEV_POSE_e);
   mNormalSpeed = 0.0f;
-  static const f32 s_frame = [] {
+  static const f32 kFrame = [] {
     const char* v = std::getenv("ZM_DEV_ANIMFRAME");
     return v ? f32(std::atof(v)) : 6.0f;
   }();
   // (< 0: played)
-  setSingleMoveAnime(daPy_ANM(anm), s_frame < 0.0f ? 1.0f : 0.0f,
-                     s_frame < 0.0f ? 0.0f : s_frame, -1, 0.0f);
+  setSingleMoveAnime(daPy_ANM(anm), kFrame < 0.0f ? 1.0f : 0.0f,
+                     kFrame < 0.0f ? 0.0f : kFrame, -1, 0.0f);
   return TRUE;
 }
 

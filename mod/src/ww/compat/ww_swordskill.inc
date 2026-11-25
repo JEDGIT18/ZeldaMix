@@ -62,8 +62,8 @@ constexpr int kCutDownMissFrames = 70;
     return nullptr;
   }
   // lab: the Shade's lesson flag (no save flag)
-  static const bool s_dev = std::getenv("ZM_DEV_CUTDOWN") != nullptr;
-  if (s_dev) {
+  static const bool kDevCutDownOn = std::getenv("ZM_DEV_CUTDOWN") != nullptr;
+  if (kDevCutDownOn) {
     a->onNoResetFlg3(::daPy_py_c::FLG3_TRANING_CUT_DOWN);
   }
   if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e ||
@@ -405,7 +405,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
     return;
   }
   if (!s_spin_made) {
-    static const ::dCcD_SrcSph src = {
+    static const ::dCcD_SrcSph kSrc = {
         {
             {0,
              {{AT_TYPE_NORMAL_SWORD, 3,
@@ -418,7 +418,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
         },
         {{{0.0f, 0.0f, 0.0f}, 130.0f}},
     };
-    s_spin_sph.Set(src);
+    s_spin_sph.Set(kSrc);
     s_spin_sph.SetStts(&b->mStts);  // (owned by daAlink: TP finds the attacker)
     s_spin_made = true;
   }

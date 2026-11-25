@@ -399,17 +399,17 @@ BOOL daPy_lk_c::procZmSwitchHang() {
   // hands: l_hang_offset)
   // his hand joints are his wrists: raised so his hands close over the bar, and
   // back a little so his arms clear it (user)
-  static const f32 s_raise = [] {
+  static const f32 kRaise = [] {
     const char* v = std::getenv("ZM_DEV_SWHANG_RAISE");  // dev: tuning
     return v ? f32(std::atof(v)) : kSwHandRaise;
   }();
-  static const f32 s_back = [] {
+  static const f32 kBack = [] {
     const char* v = std::getenv("ZM_DEV_SWHANG_BACK");  // dev: tuning
     return v ? f32(std::atof(v)) : kSwHandBack;
   }();
-  const cXyz grip(swhang->current.pos.x - s_back * cM_ssin(shape_angle.y),
-                  swhang->getHangPos().y + s_raise,
-                  swhang->current.pos.z - s_back * cM_scos(shape_angle.y));
+  const cXyz grip(swhang->current.pos.x - kBack * cM_ssin(shape_angle.y),
+                  swhang->getHangPos().y + kRaise,
+                  swhang->current.pos.z - kBack * cM_scos(shape_angle.y));
   MtxP l = mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   MtxP r = mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
   const cXyz hand(0.5f * (l[0][3] + r[0][3]) - current.pos.x,
@@ -558,7 +558,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                        m_HIO->mItem.mRope.m.field_0x28);
   }
   // his hands under the hook point (the pose's hands as last calculated)
-  static const f32 s_drop = [] {
+  static const f32 kDrop = [] {
     const char* v = std::getenv("ZM_DEV_HSROOF_DROP");  // dev: tuning
     return v ? f32(std::atof(v)) : kRoofHandDrop;
   }();
@@ -568,7 +568,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                   0.5f * (l[1][3] + r[1][3]) - current.pos.y,
                   0.5f * (l[2][3] + r[2][3]) - current.pos.z);
   s_roof_hand += (hand - s_roof_hand) * 0.5f;
-  const cXyz grip(s_roof_hook.x, s_roof_hook.y - s_drop - s_roof_lower,
+  const cXyz grip(s_roof_hook.x, s_roof_hook.y - kDrop - s_roof_lower,
                   s_roof_hook.z);
   current.pos = grip - s_roof_hand;
   // and his head under the ceiling (user: in the ceiling - the rope poses hold
@@ -651,12 +651,11 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
             std::max(kRoofMinLower, s_roof_lower - kRoofRise * mStickDistance);
         seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
         seStartOnlyReverb(JA_SE_LK_HS_WIND_UP);
-      } else if (dir == DIR_BACKWARD &&
-                 s_roof_lower < kRoofMaxLength - s_drop) {
+      } else if (dir == DIR_BACKWARD && s_roof_lower < kRoofMaxLength - kDrop) {
         // let down: the chain paying out
         // (TP: x1.5 heavy)
         s_roof_lower =
-            std::min(kRoofMaxLength - s_drop,
+            std::min(kRoofMaxLength - kDrop,
                      s_roof_lower + kRoofDescend * mStickDistance *
                                         (checkEquipHeavyBoots() ? 1.5f : 1.0f));
         seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
@@ -960,8 +959,9 @@ void zm_hook_side_update(daPy_lk_c* b) {
   }
   s_last_proc = proc;
   // dev: always the right hand
-  static const bool s_forceRight = std::getenv("ZM_DEV_HOOKRIGHT") != nullptr;
-  if (s_forceRight && zm_hook_double(b)) {
+  static const bool kDevHookRightOn =
+      std::getenv("ZM_DEV_HOOKRIGHT") != nullptr;
+  if (kDevHookRightOn && zm_hook_double(b)) {
     g_zm_hook_right = true;
   }
 }

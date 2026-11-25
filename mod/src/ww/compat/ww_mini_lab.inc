@@ -245,9 +245,9 @@ void ww_mini_lab(::daAlink_c* alink) {
   }
   // (null or stale while TP's own Link plays: only his daAlink then)
   ww::daPy_lk_c* b = g_body;
-  static const bool s_tpLink = std::getenv("ZM_DEV_TPLINK") != nullptr;
+  static const bool kDevTpLinkOn = std::getenv("ZM_DEV_TPLINK") != nullptr;
   // (his wolf is TP's)
-  const bool ww = !s_tpLink && b != nullptr && !alink->checkWolf();
+  const bool ww = !kDevTpLinkOn && b != nullptr && !alink->checkWolf();
   ::fopAc_ac_c* me = ww && b != nullptr ? static_cast<::fopAc_ac_c*>(b)
                                         : static_cast<::fopAc_ac_c*>(alink);
   auto set_yaw = [&](s16 y) {

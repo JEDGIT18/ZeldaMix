@@ -323,11 +323,11 @@ BOOL daPy_lk_c::procZmChain() {
 // always active; its end ~100 ahead. =3: no spawn - the stage's own chains made
 // active (their second switch, set by an earlier puzzle in TP).
 void ww_lab_swchain(::daAlink_c* alink) {
-  static const int s_on = [] {
+  static const int kDevSwChainOn = [] {
     const char* v = std::getenv("ZM_DEV_SWCHAIN");
     return v ? std::atoi(v) : 0;
   }();
-  if (!s_on) {
+  if (!kDevSwChainOn) {
     return;
   }
   static fpc_ProcID s_done = fpcM_ERROR_PROCESS_ID_e;
@@ -347,7 +347,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
   s_done = fopAcM_GetID(alink);
   // 3: the stage's own chains made active (their second switch: an earlier
   // puzzle in TP)
-  if (s_on == 3) {
+  if (kDevSwChainOn == 3) {
     ::fopAcIt_Judge(
         [](void* ac, void*) -> void* {
           fopAc_ac_c* c = (fopAc_ac_c*)ac;
@@ -368,7 +368,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
     return;
   }
   // 2: to his right (side view)
-  const s16 yaw = s16(alink->shape_angle.y - (s_on == 2 ? 0x4000 : 0));
+  const s16 yaw = s16(alink->shape_angle.y - (kDevSwChainOn == 2 ? 0x4000 : 0));
   cXyz pos(alink->current.pos.x + 190.0f * cM_ssin(yaw), alink->current.pos.y,
            alink->current.pos.z + 190.0f * cM_scos(yaw));
   csXyz ang(s16(0xFF0A), s16(yaw + 0x8000), 0);

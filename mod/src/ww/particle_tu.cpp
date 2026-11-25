@@ -155,7 +155,7 @@ dPa_control_c* ww_particle_control() { return g_particle_control; }
 JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter) {
   // dev ZM_DEV_NOPTCL=id,id..: those particles are not shown (which emitter
   // draws what)
-  static const std::vector<u16> s_off = [] {
+  static const std::vector<u16> kHiddenIds = [] {
     std::vector<u16> v;
     if (const char* e = std::getenv("ZM_DEV_NOPTCL")) {
       for (const char* p = e; *p;) {
@@ -170,8 +170,8 @@ JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter) {
     }
     return v;
   }();
-  if (emitter &&
-      std::find(s_off.begin(), s_off.end(), particle_id) != s_off.end()) {
+  if (emitter && std::find(kHiddenIds.begin(), kHiddenIds.end(), particle_id) !=
+                     kHiddenIds.end()) {
     emitter->becomeInvalidEmitter();
     return nullptr;
   }
@@ -203,8 +203,8 @@ namespace zm {
 // it)
 void hammer_whirl(void* emitter, MtxP mtx) {
   auto* e = static_cast<ww::JPABaseEmitter*>(emitter);
-  static const bool s_show = std::getenv("ZM_DEV_HAMSENPU") != nullptr;
-  if (!s_show) {
+  static const bool kDevHamsenpuOn = std::getenv("ZM_DEV_HAMSENPU") != nullptr;
+  if (!kDevHamsenpuOn) {
     e->becomeInvalidEmitter();
     return;
   }

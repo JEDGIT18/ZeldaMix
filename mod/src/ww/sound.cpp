@@ -1744,8 +1744,9 @@ void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
 // mDoAud_seStart
 void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb) {
   // dev: voice SEs not from voiceStart
-  static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-  if (s_trace && (ww_se & 0xFF00) == 0x1800) {
+  static const bool kDevVoiceTraceOn =
+      std::getenv("ZM_DEV_VOICETRACE") != nullptr;
+  if (kDevVoiceTraceOn && (ww_se & 0xFF00) == 0x1800) {
     ::zm::dev("voices: WW voice SE {:#x} started as a plain SE", ww_se);
   }
   ww_se_start(ww_se, pos, param, reverb);
@@ -1785,8 +1786,9 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
     const u32 se = ids[ww_rand() % static_cast<u32>(n)];
     g_voice = ww_se_start(se, pos, 0, reverb);
     // dev (ww/tp_voices.cpp proofs)
-    static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-    if (s_trace) {
+    static const bool kDevVoiceTraceOn =
+        std::getenv("ZM_DEV_VOICETRACE") != nullptr;
+    if (kDevVoiceTraceOn) {
       ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
     }
     return;

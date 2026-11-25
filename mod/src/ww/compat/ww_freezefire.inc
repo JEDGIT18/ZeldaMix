@@ -138,22 +138,22 @@ void zm_freeze_shatter(daPy_lk_c* b) {
   cXyz pos;
   mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(CL_JNT_WAIST_JNT_e), &pos);
   // (sized for WW's big frozen enemies)
-  static const cXyz thawScale(0.3f, 0.3f, 0.3f);
+  static const cXyz kThawScale(0.3f, 0.3f, 0.3f);
   dComIfGp_particle_set(dPa_name::ID_AK_JN_ICEHAHEN00, &pos);
   ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_ICETHAW00, &pos, nullptr,
-                              &thawScale);
+                              &kThawScale);
   b->seStartMapInfo(JA_SE_CM_ICE_BREAK);
 }
 
 // WW dProcFreezeDamage_init_sub: white smoke on his arms, hat, neck and waist,
 // sparkles on the last two (stage particles: the converter's link_scene.jpc)
 void zm_freeze_smoke(daPy_lk_c* b) {
-  static const u16 eff_joint[] = {CL_JNT_LARMB_JNT_e, CL_JNT_RARMB_JNT_e,
+  static const u16 kEffJoint[] = {CL_JNT_LARMB_JNT_e, CL_JNT_RARMB_JNT_e,
                                   CL_JNT_HATA_JNT_e, CL_JNT_NECK_JNT_e,
                                   CL_JNT_WAIST_JNT_e};
   for (int i = 0; i < 5; ++i) {
     cXyz pos;
-    mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(eff_joint[i]), &pos);
+    mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(kEffJoint[i]), &pos);
     dComIfGp_particle_setP1(dPa_name::ID_IT_SN_LK_FREEZSMOKE00, &pos);
     if (i >= 3) {
       dComIfGp_particle_setP1(dPa_name::ID_IT_SN_LK_FREEZKIRA00, &pos);
@@ -380,13 +380,14 @@ void zm_freeze_frame(daPy_lk_c* b) {
   // dev ZM_DEV_FREEZE=1: frozen by an ice blow from the front every 12 s while
   // he stands (pose checks)
   // (=2: turned to face the camera first, a front view)
-  static const int s_dev = std::getenv("ZM_DEV_FREEZE")
-                               ? std::atoi(std::getenv("ZM_DEV_FREEZE"))
-                               : 0;
+  static const int kDevFreezeOn = std::getenv("ZM_DEV_FREEZE")
+                                      ? std::atoi(std::getenv("ZM_DEV_FREEZE"))
+                                      : 0;
   static int s_t = 0;
-  if (s_dev && b->mCurProc == daPy_lk_c::daPyProc_WAIT_e && ++s_t % 360 == 0) {
+  if (kDevFreezeOn && b->mCurProc == daPy_lk_c::daPyProc_WAIT_e &&
+      ++s_t % 360 == 0) {
     ::zm::dev("freeze: dev ice blow");
-    if (s_dev == 2) {
+    if (kDevFreezeOn == 2) {
       b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + 0x8000);
     }
     b->procZmFreeze_init(s16(b->shape_angle.y + 0x8000));
@@ -493,11 +494,11 @@ void zm_freeze_water_check(daPy_lk_c* b) {
 // Mines' lava jets: an AT capsule of fire, small blow, on 2 s / off 1 s) 200 in
 // front of him (no foe: it only burns)
 void ww_lab_freezefire(::daAlink_c* alink) {
-  static const bool s_jet = [] {
+  static const bool kDevFireJetOn = [] {
     const char* v = std::getenv("ZM_DEV_FIREJET");
     return v && *v == '1';
   }();
-  if (!s_jet) {
+  if (!kDevFireJetOn) {
     return;
   }
   static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;

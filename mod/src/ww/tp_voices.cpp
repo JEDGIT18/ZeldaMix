@@ -271,8 +271,8 @@ const VoiceRow* find_row(u32 tp) {
 
 // Returns whether ZM_DEV_VOICETRACE (more voice traces) is set.
 bool trace_on() {
-  static const bool s_on = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
-  return s_on;
+  static const bool kTraceOn = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
+  return kTraceOn;
 }
 
 // dev: a muted id, once each

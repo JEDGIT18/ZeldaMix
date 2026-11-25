@@ -72,8 +72,8 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     s_ctl_over = true;
     cam->mControlledYaw = fake ? s_fake_yaw : view;
   }
-  static const bool s_trace = std::getenv("ZM_DEV_CTLTRACE") != nullptr;
-  if (s_trace && shown) {
+  static const bool kDevCtlTraceOn = std::getenv("ZM_DEV_CTLTRACE") != nullptr;
+  if (kDevCtlTraceOn && shown) {
     static int s_n = 0, s_off = 0, s_off_tp = 0;
     const cSAngle tp = s_ctl_over ? s_ctl_tp : cam->mControlledYaw;
     const int d = std::abs(static_cast<int>(
@@ -104,7 +104,7 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     }
   }
   // (dev: where he really goes with the stick up, against the view)
-  if (s_trace) {
+  if (kDevCtlTraceOn) {
     static int s_k = 0;
     fopAc_ac_c* p = dComIfGp_getPlayer(0);
     if (p != nullptr && p->speedF > 8.0f &&
@@ -174,7 +174,7 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   // dev: ZM_DEV_CAMFOVY = "fovy[,down]": a narrow field of view for close looks
   // at him (item placement), the view lowered by `down`
   static f32 s_dev_fovy = 0.0f, s_dev_down = 0.0f;
-  static const bool s_devRead = [] {
+  static const bool kDevRead = [] {
     if (const char* v = std::getenv("ZM_DEV_CAMFOVY")) {
       // <cstdio> comes from mod.hpp: no standard-header block (exception 1).
       // NOLINTNEXTLINE(build/include_what_you_use)
@@ -182,7 +182,7 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
     }
     return true;
   }();
-  (void)s_devRead;
+  (void)kDevRead;
   if (s_dev_fovy > 0.0f) {
     cam->mFovy = s_dev_fovy;
     cam->mEye.y -= s_dev_down;

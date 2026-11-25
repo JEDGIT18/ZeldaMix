@@ -614,7 +614,7 @@ void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
 // unseen hands, over the puppet's head). Called before (after = false) and
 // after his WW frame in the puppet (ww_puppet.inc).
 void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
-  static const bool s_off = [] {
+  static const bool kDevPupCarryOn = [] {
     const char* v = std::getenv("ZM_DEV_PUPCARRY");
     return v && *v == '0';
   }();
@@ -622,7 +622,7 @@ void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
   // (every TP load TP Link keeps for him - LIFT critic r1: an NPC's talk while
   // he carried a pot drew him empty-handed under the pot floating at TP Link's
   // hands; not the Helmasaur helmet, whose carry is its own)
-  const bool carry = !s_off && held != nullptr &&
+  const bool carry = !kDevPupCarryOn && held != nullptr &&
                      fopAcM_GetName(held) != ::fpcNm_E_MM_MT_e &&
                      fopAcM_checkCarryNow(held);
   if (after) {

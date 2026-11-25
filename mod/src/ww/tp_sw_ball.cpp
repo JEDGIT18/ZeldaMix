@@ -75,15 +75,15 @@ int dev_sol_door_ok(void* a, void*) {
 // ZM_DEV_SOLS (above): the Sols on his 30th frame, the door status (=3) on his
 // 60th.
 void dev_spawn_sols(daAlink_c* alink) {
-  static const int s_on = [] {
+  static const int kDevSolsOn = [] {
     const char* v = std::getenv("ZM_DEV_SOLS");
     return v ? std::atoi(v) : 0;
   }();
   static int s_frames = 0;
-  if (s_on <= 0) {
+  if (kDevSolsOn <= 0) {
     return;
   }
-  if (++s_frames == 60 && s_on == 3) {
+  if (++s_frames == 60 && kDevSolsOn == 3) {
     fopAcIt_Executor(dev_sol_door_ok, nullptr);
   }
   if (s_frames != 30) {
@@ -91,7 +91,7 @@ void dev_spawn_sols(daAlink_c* alink) {
   }
   // =4: Sol A where TP gives it (a Phantom Zant arena, D_MN08B room 51), no
   // progress bits
-  if (s_on == 4) {
+  if (kDevSolsOn == 4) {
     csXyz ang(0, 0, static_cast<s16>(daObjCarry_c::TYPE_BALL_S << 1));
     cXyz pos = alink->current.pos;  // (in front of him: A lifts it)
     pos.x += 70.0f * cM_ssin(alink->shape_angle.y);
@@ -104,7 +104,7 @@ void dev_spawn_sols(daAlink_c* alink) {
   }
   dComIfGs_onEventBit(dSv_event_flag_c::F_0311);
   dComIfGs_onEventBit(dSv_event_flag_c::F_0312);
-  if (s_on == 2) {
+  if (kDevSolsOn == 2) {
     dComIfGs_onEventBit(dSv_event_flag_c::F_0562);
   }
   for (int type = daObjCarry_c::TYPE_BALL_S;
@@ -144,7 +144,7 @@ int dev_door_sw_one(void* a, void*) {
 
 // ZM_DEV_DOORSW (above), on his 20th frame in each stage.
 void dev_door_sw(daAlink_c* alink) {
-  static const bool s_on = [] {
+  static const bool kDevDoorSwOn = [] {
     const char* v = std::getenv("ZM_DEV_DOORSW");
     return v && *v == '1';
   }();
@@ -155,7 +155,7 @@ void dev_door_sw(daAlink_c* alink) {
     s_frames = 0;
   }
   s_link = fopAcM_GetID(alink);
-  if (!s_on || ++s_frames != 20) {
+  if (!kDevDoorSwOn || ++s_frames != 20) {
     return;
   }
   fopAcIt_Executor(dev_door_sw_one, nullptr);
@@ -215,14 +215,14 @@ int dev_delete_mist(void* a, void* hints) {
 
 // ZM_DEV_NOMIST (above), on his 20th frame.
 void dev_no_mist() {
-  static const int s_on = [] {
+  static const int kDevNoMistOn = [] {
     const char* v = std::getenv("ZM_DEV_NOMIST");
     return v ? std::atoi(v) : 0;
   }();
   static int s_frames = 0;
   static int s_hints = 0;
-  if (s_on > 0 && ++s_frames == 20) {
-    fopAcIt_Executor(dev_delete_mist, s_on >= 2 ? &s_hints : nullptr);
+  if (kDevNoMistOn > 0 && ++s_frames == 20) {
+    fopAcIt_Executor(dev_delete_mist, kDevNoMistOn >= 2 ? &s_hints : nullptr);
   }
 }
 
@@ -267,11 +267,11 @@ int dev_trace_one(void* a, void* out) {
 
 // Logs the ZM_DEV_SWBALL line (at most 600 lines a session).
 void dev_trace(daAlink_c* alink) {
-  static const bool s_on = [] {
+  static const bool kDevSwBallOn = [] {
     const char* v = std::getenv("ZM_DEV_SWBALL");
     return v && *v == '1';
   }();
-  if (!s_on) {
+  if (!kDevSwBallOn) {
     return;
   }
   DevTrace t;

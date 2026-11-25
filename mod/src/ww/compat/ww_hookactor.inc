@@ -636,11 +636,11 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
       zm_hook_actor_boss_lab_tick(a);
     }
   }
-  static const bool s_anmTrace = std::getenv("ZM_DEV_PEAHAT") != nullptr ||
-                                 std::getenv("ZM_DEV_HOOKTRACE") != nullptr;
+  static const bool kAnmTrace = std::getenv("ZM_DEV_PEAHAT") != nullptr ||
+                                std::getenv("ZM_DEV_HOOKTRACE") != nullptr;
   // dev (lab / trace switches): the Peahats' animation (TP: ANM_HANG_START 11 /
   // HANG_WAIT 12 / HANG_END 10 while he hangs on it)
-  if (s_anmTrace) {
+  if (kAnmTrace) {
     static int s_anm[4] = {-1, -1, -1, -1};
     static fpc_ProcID s_ids[4] = {
         fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
@@ -720,8 +720,8 @@ void zm_hook_actor_frame(daPy_lk_c* b, bool puppet) {
 // on) in front of him within 2500, led by its move; =2 also pull-kind actors
 // (0x80000: Aeralfos, Morpheel's eye)
 void zm_hook_actor_aim_lab(daPy_lk_c* b) {
-  static const bool s_on = std::getenv("ZM_DEV_AIMACT") != nullptr;
-  if (!s_on || b == nullptr) {
+  static const bool kDevAimActOn = std::getenv("ZM_DEV_AIMACT") != nullptr;
+  if (!kDevAimActOn || b == nullptr) {
     return;
   }
   const bool aiming =
@@ -747,9 +747,9 @@ void zm_hook_actor_aim_lab(daPy_lk_c* b) {
         fopAc_ac_c* ac = (fopAc_ac_c*)a;
         Q* q = (Q*)data;
         // =2: pull-kind actors (0x80000) too
-        static const bool s_pull = std::getenv("ZM_DEV_AIMACT")[0] == '2';
+        static const bool kPull = std::getenv("ZM_DEV_AIMACT")[0] == '2';
         if (!fopAcM_IsActor(ac) ||
-            !::fopAcM_CheckStatus(ac, s_pull ? 0x280000 : 0x200000) ||
+            !::fopAcM_CheckStatus(ac, kPull ? 0x280000 : 0x200000) ||
             fopAcM_GetID(ac) == s_ha_hang) {
           return nullptr;
         }
@@ -814,14 +814,14 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
   if (s_on == nullptr) {
     return;
   }
-  static const bool s_hang = s_on[0] == 'C' || s_on[0] == 'D';
-  static const bool s_del = s_on[0] == 'd' || s_on[0] == 'D';
-  static const int s_frames = [] {
+  static const bool kHang = s_on[0] == 'C' || s_on[0] == 'D';
+  static const bool kDel = s_on[0] == 'd' || s_on[0] == 'D';
+  static const int kFrames = [] {
     int n = (s_on[0] == 'C' || s_on[0] == 'D') ? 60 : 3;
     std::sscanf(s_on + 1, ",%d", &n);
     return n;
   }();
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
@@ -831,20 +831,20 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
     return;
   }
   fopAc_ac_c* ac = nullptr;
-  if (s_tpLab) {
-    if (!s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_FLY &&
+  if (kDevTpLinkOn) {
+    if (!kHang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_FLY &&
         link->mItemMode == 5) {
       ac = link->mHookTargetAcKeep.getActor();
     }
-    if (s_hang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT) {
+    if (kHang && link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT) {
       ac = link->mCargoCarryAcKeep.getActor();
     }
   } else if (daPy_lk_c* b = daPy_getPlayerLinkActorClass()) {
-    if (!s_hang && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e &&
+    if (!kHang && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e &&
         s_ha_fly != fpcM_ERROR_PROCESS_ID_e) {
       ac = ::fopAcM_SearchByID(s_ha_fly);
     }
-    if (s_hang && b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e &&
+    if (kHang && b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e &&
         s_ha_hang != fpcM_ERROR_PROCESS_ID_e) {
       ac = ::fopAcM_SearchByID(s_ha_hang);
     }
@@ -853,17 +853,18 @@ static void zm_hook_actor_drop_lab(::daAlink_c* link) {
     s_n = 0;
     return;
   }
-  if (++s_n < s_frames) {
+  if (++s_n < kFrames) {
     return;
   }
   s_done = true;
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  const cXyz at = s_tpLab || b == nullptr ? link->current.pos : b->current.pos;
+  const cXyz at =
+      kDevTpLinkOn || b == nullptr ? link->current.pos : b->current.pos;
   ::zm::dev(
       "lab drop: {} {} {} frames into his {} (Link at ({:.0f}, {:.0f}, {:.0f}))",
-      zm_hook_actor_name(ac), s_del ? "deleted" : "lets go of the Clawshot",
-      s_n, s_hang ? "hang" : "flight", at.x, at.y, at.z);
-  if (s_del) {
+      zm_hook_actor_name(ac), kDel ? "deleted" : "lets go of the Clawshot", s_n,
+      kHang ? "hang" : "flight", at.x, at.y, at.z);
+  if (kDel) {
     ::fopAcM_delete(ac);
   } else {
     ::fopAcM_cancelHookCarryNow(ac);
@@ -878,7 +879,7 @@ static void zm_hook_actor_warp_lab(::daAlink_c* link) {
   if (s_on == nullptr) {
     return;
   }
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
@@ -889,9 +890,9 @@ static void zm_hook_actor_warp_lab(::daAlink_c* link) {
   }
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   const bool hang =
-      s_tpLab ? link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT
-              : (b != nullptr &&
-                 b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e);
+      kDevTpLinkOn ? link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT
+                   : (b != nullptr &&
+                      b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e);
   if (!hang) {
     s_n = 0;
     return;
@@ -916,8 +917,8 @@ void zm_hook_actor_lab(::daAlink_c* link) {
   zm_hook_actor_boss_lab(link);
   zm_hook_actor_warp_lab(link);
   // dev: TP's HUD state
-  if (static const bool s_hudTr = std::getenv("ZM_DEV_HOOKTRACE") != nullptr;
-      s_hudTr) {
+  if (static const bool kHudTrace = std::getenv("ZM_DEV_HOOKTRACE") != nullptr;
+      kHudTrace) {
     static int s_t = 0;
     static u32 s_last = 0xFFFFFFFF;
     const ::dMeter2_c* meter = ::g_meter2_info.getMeterClass();
@@ -1009,15 +1010,15 @@ void zm_hook_actor_lab(::daAlink_c* link) {
     if (ac == nullptr) {
       return;
     }
-    static const bool s_tpLab = [] {
+    static const bool kDevTpLinkOn = [] {
       const char* v = std::getenv("ZM_DEV_TPLINK");
       return v && *v == '1';
     }();
-    static const f32 s_speed = [] {
+    static const f32 kSpeed = [] {
       const char* v = std::getenv("ZM_DEV_PHSPEED");
       return v ? f32(std::atof(v)) : 8.0f;
     }();
-    static const s16 s_dirOff = [] {
+    static const s16 kDirOff = [] {
       const char* v = std::getenv("ZM_DEV_PHDIR");
       return v ? s16(std::atof(v) * 182.044f) : s16(0);
     }();
@@ -1026,12 +1027,12 @@ void zm_hook_actor_lab(::daAlink_c* link) {
     static int s_on5 = 0, s_tr = 0;
     if (s_dir == 0x7FFF) {
       const cXyz d = s_centre - link->current.pos;
-      s_dir = s16(cM_atan2s(d.x, d.z) + s_dirOff);
+      s_dir = s16(cM_atan2s(d.x, d.z) + kDirOff);
     }
     const bool hung =
-        s_tpLab ? (link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT &&
-                   link->mCargoCarryAcKeep.getActor() == ac)
-                : s_ha_hang == s_ph[0];
+        kDevTpLinkOn ? (link->mProcID == ::daAlink_c::PROC_HOOKSHOT_ROOF_WAIT &&
+                        link->mCargoCarryAcKeep.getActor() == ac)
+                     : s_ha_hang == s_ph[0];
     if (!hung) {
       if (s_on5 > 0) {
         ::zm::dev("lab: Peahat 0 stops ({:.0f}, {:.0f}, {:.0f}) - he is off",
@@ -1044,18 +1045,19 @@ void zm_hook_actor_lab(::daAlink_c* link) {
       s_y = ac->current.pos.y;
       ::zm::dev(
           "lab: Peahat 0 flies on at {:.0f} a frame, direction {:#x}, from ({:.0f}, {:.0f}, {:.0f})",
-          s_speed, u16(s_dir), ac->current.pos.x, ac->current.pos.y,
+          kSpeed, u16(s_dir), ac->current.pos.x, ac->current.pos.y,
           ac->current.pos.z);
     }
     if (s_on5 < 30) {
       return;
     }
-    ac->current.pos.x += s_speed * cM_ssin(s_dir);
-    ac->current.pos.z += s_speed * cM_scos(s_dir);
+    ac->current.pos.x += kSpeed * cM_ssin(s_dir);
+    ac->current.pos.z += kSpeed * cM_scos(s_dir);
     ac->current.pos.y = s_y;
     if ((s_tr++ % 15) == 0) {
-      const cXyz lp = s_tpLab ? link->current.pos
-                              : daPy_getPlayerLinkActorClass()->current.pos;
+      const cXyz lp = kDevTpLinkOn
+                          ? link->current.pos
+                          : daPy_getPlayerLinkActorClass()->current.pos;
       ::zm::dev(
           "lab: Peahat 0 at ({:.0f}, {:.0f}, {:.0f}) Link at ({:.0f}, {:.0f}, {:.0f}) TP proc {:#x}",
           ac->current.pos.x, ac->current.pos.y, ac->current.pos.z, lp.x, lp.y,
@@ -1296,7 +1298,7 @@ void zm_hook_actor_boss_lab(::daAlink_c* link) {
   static int s_wait = 0, s_t = -1;
   static f32 s_end = 20.0f, s_wild = 0.0f;
   static bool s_dragon = s_on[0] == 'd';
-  static const bool s_tpLab = [] {
+  static const bool kDevTpLinkOn = [] {
     const char* v = std::getenv("ZM_DEV_TPLINK");
     return v && *v == '1';
   }();
@@ -1324,7 +1326,7 @@ void zm_hook_actor_boss_lab(::daAlink_c* link) {
         },
         &q);
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-    if (q.a == nullptr || (b == nullptr && !s_tpLab)) {
+    if (q.a == nullptr || (b == nullptr && !kDevTpLinkOn)) {
       if (s_wait % 150 == 0) {
         ::zm::dev("lab boss hang: no {} yet", s_dragon ? "B_DR" : "B_OB");
       }
@@ -1334,14 +1336,14 @@ void zm_hook_actor_boss_lab(::daAlink_c* link) {
     ::zm::dev("lab boss hang: {} at ({:.0f}, {:.0f}, {:.0f})",
               s_dragon ? "B_DR" : "B_OB", q.a->current.pos.x,
               q.a->current.pos.y, q.a->current.pos.z);
-    if (s_tpLab) {  // (TP Link references: TP's own proc, TP Link drawn)
+    if (kDevTpLinkOn) {  // (TP Link references: TP's own proc, TP Link drawn)
       link->procBossBodyHangInit(q.a);
     } else {
       zm_hook_actor_boss_hang(b, q.a);
     }
     return;
   }
-  if (s_tpLab) {
+  if (kDevTpLinkOn) {
     zm_hook_actor_boss_lab_tick(link);
   }
 }
@@ -1354,7 +1356,7 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
   }
   static int s_t = 0;
   static f32 s_end = 20.0f, s_wild = 0.0f;
-  static const bool s_dragon = s_on[0] == 'd';
+  static const bool kDragon = s_on[0] == 'd';
   if (s_t == 0) {
     std::sscanf(s_on + 2, ",%f,%f", &s_end, &s_wild);
   }
@@ -1362,12 +1364,12 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
   // ZM_DEV_BHCAM=dist,height,angleDeg: the camera close on him (pose sheets;
   // angle 0 = in front of him)
   static f32 s_cam[3] = {0.0f, 0.0f, 0.0f};
-  static const bool s_camOn = [] {
+  static const bool kDevBhCamOn = [] {
     const char* v = std::getenv("ZM_DEV_BHCAM");
     return v &&
            std::sscanf(v, "%f,%f,%f", &s_cam[0], &s_cam[1], &s_cam[2]) >= 2;
   }();
-  if (s_camOn) {
+  if (kDevBhCamOn) {
     if (camera_process_class* cam =
             ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0))) {
       const s16 y = s16(link->shape_angle.y + s16(s_cam[2] * 182.044f));
@@ -1388,7 +1390,7 @@ void zm_hook_actor_boss_lab_tick(::daAlink_c* link) {
   }
   if (s_t == int(s_end * 30.0f)) {
     ::zm::dev("lab boss hang: the boss throws him off");
-    if (s_dragon) {
+    if (kDragon) {
       link->cancelDragonHangBackJump();
     } else {
       link->cancelOctaIealHang();

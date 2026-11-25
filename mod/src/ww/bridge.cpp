@@ -221,8 +221,9 @@ u8 ww_tp_sword_mtrl() {
     return dCcD_MTRL_NONE;
   }
   // lab: as in the Palace of Twilight
-  static const bool s_labLight = std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;
-  if (s_labLight) {
+  static const bool kDevLightMtrlOn =
+      std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;
+  if (kDevLightMtrlOn) {
     return dCcD_MTRL_LIGHT;
   }
   g_alink->checkLightSwordMtrl();
@@ -291,9 +292,9 @@ bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code) {
   if (special_code == 1) {
     return true;
   }
-  static const f32 s_slideCos =
+  static const f32 kSlideCos =
       cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
-  return special_code != 2 && normal_y < s_slideCos;
+  return special_code != 2 && normal_y < kSlideCos;
 }
 
 // TP's daAlink_c::checkNoLandDamageSlidePolygon (d_a_alink_damage.inc:70-85):
@@ -309,9 +310,9 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
     }
     cM3dGPla poly;
     ::dComIfG_Bgsp().GetTriPla(gnd, &poly);
-    static const f32 s_slideCos =
+    static const f32 kSlideCos =
         cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
-    if (poly.mNormal.y < s_slideCos) {
+    if (poly.mNormal.y < kSlideCos) {
       return true;
     }
   }
