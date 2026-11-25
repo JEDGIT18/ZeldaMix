@@ -1,3 +1,7 @@
+// HdLink (hd_link.hpp): HD Link's model loaded, posed and drawn with TP's
+// lights, his face overlay lift, the lantern light, and the J3DMatPacket::draw
+// hook that gives TP its lights back after his materials. Dev light traces.
+//
 // Standard headers first: the game headers redefine NULL, which MSVC's <chrono>
 // does not survive.
 #include <algorithm>
@@ -37,6 +41,8 @@ namespace zm {
 HdLink g_hdLink;
 
 namespace {
+// What lantern_light_set gave last: on, TP's flame point, and the point his
+// materials take the lantern light from.
 struct {
   bool on = false;
   cXyz flame, at;
@@ -68,6 +74,8 @@ constexpr int kJntClEye = 0x13;
 constexpr int kJntClMayu = 0x15;
 constexpr f32 kFaceOverlayLift = 7.0f;
 
+// Makes a heap the current JKR heap for its scope, then puts the previous one
+// back.
 struct HeapScope {
   JKRHeap* prev;
   explicit HeapScope(JKRHeap* h) : prev(h->becomeCurrentHeap()) {}
@@ -76,6 +84,7 @@ struct HeapScope {
 
 }  // namespace
 
+// cl's eye and brow joint callback (defined below).
 static int face_overlay_lift_cb(J3DJoint* joint, int timing);
 
 HdLink::HdLink()
