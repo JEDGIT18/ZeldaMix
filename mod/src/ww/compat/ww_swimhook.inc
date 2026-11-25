@@ -67,7 +67,8 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
 BOOL daPy_lk_c::procZmSwimHook_init() {
     commonProcInit(daPyProc_ZM_SWIM_HOOK_e);
     gravity = 0.0f;
-    if (!checkAttentionLock()) mNormalSpeed = 0.0f;  // (procSwimHookshotSubjectInit)
+    // (procSwimHookshotSubjectInit)
+    if (!checkAttentionLock()) mNormalSpeed = 0.0f;
     current.angle.y = shape_angle.y;
     setSingleMoveAnime(ANM_SWIMWAIT, m_HIO->mSwim.m.field_0x40, 0.0f, -1, m_HIO->mSwim.m.field_0x44);
     setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
@@ -101,7 +102,8 @@ BOOL daPy_lk_c::procZmSwimHook() {
     } else {
         cLib_chaseF(&mNormalSpeed, 0.0f, m_HIO->mSwim.m.field_0x20);
     }
-    mProcVar2.m34D4 += (s16)((cM_rndF(0.3f) + 0.85f) * m_HIO->mSwim.m.field_0x2);  // (procSwimWait: his bob)
+    // (procSwimWait: his bob)
+    mProcVar2.m34D4 += (s16)((cM_rndF(0.3f) + 0.85f) * m_HIO->mSwim.m.field_0x2);
     m35C4 = cM_ssin(mProcVar2.m34D4) * m_HIO->mSwim.m.field_0x4C + m_HIO->mSwim.m.field_0x48;
     if (changeSwimOutProc()) return TRUE;
     if (!checkNoResetFlg0(daPyFlg0_UNK100)) {
@@ -130,8 +132,10 @@ BOOL daPy_lk_c::procZmSwimHook() {
     s_shStatus = true;
     if (!home) {
         if (!lock) dComIfGp_setPlayerStatus0(0, daPyStts0_UNK40000_e);
-        else if (zm_hookshot_chasing()) setBodyAngleXReadyAnime();  // (as on land: his body follows the shot's turn, TP checkChaseHookshot)
-        if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) hs->setReturn();  // (WW: the button again)
+        // (as on land: his body follows the shot's turn, TP checkChaseHookshot)
+        else if (zm_hookshot_chasing()) setBodyAngleXReadyAnime();
+        // (WW: the button again)
+        if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) hs->setReturn();
         return TRUE;
     }
     dComIfGp_clearPlayerStatus0(0, daPyStts0_UNK40000_e);
@@ -155,7 +159,8 @@ BOOL daPy_lk_c::procZmSwimHook() {
     if (!lock) {
         if (setBodyAngleToCamera()) setHookshotSight();
     } else {
-        setBodyAngleXReadyAnime();  // (procHookshotMove: his body toward the target)
+        // (procHookshotMove: his body toward the target)
+        setBodyAngleXReadyAnime();
     }
     // (checkNextActionHookshotReady: held, then let go = shot; not held he keeps aiming until A)
     if (m355C > 0) m355C--;

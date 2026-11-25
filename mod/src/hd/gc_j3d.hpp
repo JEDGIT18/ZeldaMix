@@ -19,7 +19,8 @@ struct Model {
     std::vector<std::string> jointNames;
     std::vector<Mtx34> bindWorld;            // per joint, bind pose (JNT1)
     std::vector<std::string> materialNames;  // MAT3 names
-    std::vector<SkinnedShape> shapes;        // one per SHP1 shape; material = index into materialNames
+    // one per SHP1 shape; material = index into materialNames
+    std::vector<SkinnedShape> shapes;
 };
 
 // Geometry of a GameCube J3D model (bdl / bmd). Triangles in the converter's (BFRES) winding.

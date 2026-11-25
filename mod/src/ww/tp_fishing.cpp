@@ -14,9 +14,12 @@ DEFINE_HOOK_SYMBOL("daAlink_c::getRightItemMatrix", MtxP(daAlink_c*), AlinkGetRi
 DEFINE_HOOK_SYMBOL("daAlink_c::getLeftItemMatrix", MtxP(daAlink_c*), AlinkGetLeftItemMatrix);
 
 namespace zm {
-bool ww_link_shown_now();                   // hooks.cpp (exact current-frame visibility: playing or event puppet)
-bool ww_rod_item_mtx(bool right, Mtx out);  // ww_body.inc: his hand while he holds TP's rod
-bool ww_hawk_hand_mtx(Mtx out);             // ww_body.inc: his hand while TP's hawk perches on it
+// hooks.cpp (exact current-frame visibility: playing or event puppet)
+bool ww_link_shown_now();
+// ww_body.inc: his hand while he holds TP's rod
+bool ww_rod_item_mtx(bool right, Mtx out);
+// ww_body.inc: his hand while TP's hawk perches on it
+bool ww_hawk_hand_mtx(Mtx out);
 
 namespace {
 Mtx s_right, s_left;

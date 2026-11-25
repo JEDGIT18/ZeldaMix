@@ -23,17 +23,20 @@
 // mirrored to TP Link, the "Get on" prompt and A (TP's procBoardRideInit, with WW's jump voice).
 
 namespace {
-bool s_bdShown = false;    // drawn on the board last frame (puppet on TP's board procs)
+// drawn on the board last frame (puppet on TP's board procs)
+bool s_bdShown = false;
 f32 s_bdBob = 0.0f;        // the stance bob's phase (as the Spinner's)
 f32 s_bdCrouch = 0.0f;     // 0 standing .. 1 crouched (TP's A crouch)
 int s_bdLand = 0;          // frames of TP's landing dip left (setBoardLandAnime)
 int s_bdLastProc = -1;     // TP Link's proc last frame
-bool s_bdBackJump = false;  // TP's ride ended in its back jump (not snow): WW's back flip takes over
+// TP's ride ended in its back jump (not snow): WW's back flip takes over
+bool s_bdBackJump = false;
 bool s_bdPuppetFrame = false;
 bool s_bdLabPut = false;   // lab: put at ZM_DEV_ICELEAFPOS
 int s_bdPuppetFrames = 0;  // lab (ZM_DEV_ICELEAFPOS): TP's event ran Link
 
-bool s_bdReswing = false;   // TP restarted its board cut this frame (its swing voice): WW swings again
+// TP restarted its board cut this frame (its swing voice): WW swings again
+bool s_bdReswing = false;
 bool s_bdStart = false;     // he got on this frame (zm_board_start)
 f32 s_bdStartSpeed = 0.0f; // TP's hop speed
 s16 s_bdStartYaw = 0;      // and its facing
@@ -75,7 +78,8 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
     a->field_0x33b0 = a->field_0x3588.y;
     a->field_0x34d4 = waitBase;
     a->field_0x280c.setData(leaf);
-    s_bdStartSpeed = a->mNormalSpeed;  // (zm_board_handoff: his ground, speed and pose go to TP Link after this)
+    // (zm_board_handoff: his ground, speed and pose go to TP Link after this)
+    s_bdStartSpeed = a->mNormalSpeed;
     s_bdStart = true;
     s_bdStartYaw = a->shape_angle.y;
     b->mNormalSpeed = 0.0f;
@@ -145,7 +149,8 @@ void zm_board_frame(daPy_lk_c* b) {
     // lab: ZM_DEV_ICELEAFPOS=x,y,z,yawDeg - put there once, after Yeto's summit scene (which places Link)
     if (static const char* s_pos = std::getenv("ZM_DEV_ICELEAFPOS"); s_pos) {
         static int s_n = 0;
-        static bool s_done = false;  // (after the scene: it starts as he arrives; a puppet frame = an event)
+        // (after the scene: it starts as he arrives; a puppet frame = an event)
+        static bool s_done = false;
         // (Yeto's scene: a long one - not the stage's arrival)
         if (s_bdPuppetFrame || s_bdPuppetFrames < 300) s_n = 0;
         s_bdPuppetFrame = false;
@@ -163,7 +168,8 @@ void zm_board_frame(daPy_lk_c* b) {
             ::zm::dev("lab: ice leaf spot ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
         }
     }
-    {  // dev: the ice leaf's mode as it changes (0 in the tree, 1 falling, 2 lying there, 3 ridden)
+    // dev: the ice leaf's mode as it changes (0 in the tree, 1 falling, 2 lying there, 3 ridden)
+    {
         static int s_mode = -1;
         if (::daObjIceLeaf_c* lf = (::daObjIceLeaf_c*)::fopAcM_SearchByName(::fpcNm_Obj_IceLeaf_e)) {
             if (int(lf->mMode) != s_mode) {
@@ -228,7 +234,8 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         }
     }
     b->m34C2 = 0;
-    if (tpProc == ::daAlink_c::PROC_BOARD_RIDE) {  // the hop onto it (as onto the Spinner)
+    // the hop onto it (as onto the Spinner)
+    if (tpProc == ::daAlink_c::PROC_BOARD_RIDE) {
         if (puppetAnm != daPy_lk_c::ANM_JMPST) {
             b->setSingleMoveAnime(daPy_lk_c::ANM_JMPST, 1.0f, 0.0f, -1, 3.0f);
             puppetAnm = daPy_lk_c::ANM_JMPST;
@@ -245,7 +252,8 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     } else if (!tpSword && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
         b->deleteEquipItem(FALSE);
     }
-    if (tpProc == ::daAlink_c::PROC_BOARD_CUT_TURN) {  // TP's spin on the board: WW's spin attack
+    // TP's spin on the board: WW's spin attack
+    if (tpProc == ::daAlink_c::PROC_BOARD_CUT_TURN) {
         if (puppetAnm != daPy_lk_c::ANM_CUTTURN) {
             b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
             b->setSingleMoveAnime(daPy_lk_c::ANM_CUTTURN, 1.0f, 0.0f, -1, 2.0f);
@@ -265,7 +273,8 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 4.0f);
     }
     if (puppetAnm != daPy_lk_c::ANM_ATNJLLAND) {
-        b->setSingleMoveAnime(daPy_lk_c::ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);  // the Spinner stance (user)
+        // the Spinner stance (user)
+        b->setSingleMoveAnime(daPy_lk_c::ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);
         puppetAnm = daPy_lk_c::ANM_ATNJLLAND;
         ::zm::dev("board: riding (WW stance)");
     }
@@ -281,7 +290,8 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     const f32 maxSpeed = a->mMaxSpeed > 1.0f ? a->mMaxSpeed : 1.0f;
     const f32 v = std::min(1.0f, std::fabs(a->mNormalSpeed) / maxSpeed);
     s_bdBob += 0.06f + 0.10f * v;
-    f32 f = 3.5f + 2.5f * std::sin(s_bdBob);  // (ATNJLLAND: 6 frames, crouched 1 .. up 6)
+    // (ATNJLLAND: 6 frames, crouched 1 .. up 6)
+    f32 f = 3.5f + 2.5f * std::sin(s_bdBob);
     if (air) f = 5.5f;
     f = f + (1.0f - f) * s_bdCrouch;
     if (s_bdLand > 0) {  // down to the crouch and back up over 10 frames

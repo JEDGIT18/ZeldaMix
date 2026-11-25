@@ -15,14 +15,17 @@
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setForceGrab", BOOL(daAlink_c*, fopAc_ac_c*, BOOL, BOOL), AlinkSetForceGrab);
 DEFINE_HOOK(&dAttCatch_c::request, AttCatchRequest);
-DEFINE_HOOK_SYMBOL("dBgS::RideCallBack", void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);  // const& as a pointer
+// const& as a pointer
+DEFINE_HOOK_SYMBOL("dBgS::RideCallBack", void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
 
 namespace zm {
 bool ww_link_active();                                                   // hooks.cpp
-bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot);  // ww_body.inc
-fopAc_ac_c* ww_tp_actor(const void* actor);  // ww/bridge.cpp: WW body -> daAlink_c
+// ww_body.inc
+bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot);
+// ww/bridge.cpp: WW body -> daAlink_c
+fopAc_ac_c* ww_tp_actor(const void* actor);
 
 namespace {
 // The Helmasaur helmet turns itself upside down while it is carried (e_mm_mt_carry: its rotation
@@ -119,7 +122,8 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
     }
 }
 
-ModResult install_lift_hooks(ModError* error);  // tp_lift.cpp: a held TP load's collider at TP Link's hold point
+// tp_lift.cpp: a held TP load's collider at TP Link's hold point
+ModResult install_lift_hooks(ModError* error);
 
 ModResult install_grab_hooks(ModError* error) {
     if (ModResult r = install_lift_hooks(error); r != MOD_OK) return r;

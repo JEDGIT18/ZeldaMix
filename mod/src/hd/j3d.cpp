@@ -557,7 +557,8 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a, uint32_t& packetC
     desc(11, 3);  // CLR0
     desc(13, 3);  // TEX0
     desc(0xFF, 0);
-    const uint16_t list1 = uint16_t(w.pos() - descStart);  // same list without PNMTXIDX
+    // same list without PNMTXIDX
+    const uint16_t list1 = uint16_t(w.pos() - descStart);
     desc(9, 3);
     desc(10, 3);
     desc(11, 3);
@@ -656,21 +657,26 @@ struct MatDesc {
     uint8_t mode;  // 1 opaque, 4 translucent
     uint8_t cull;  // GX_CULL_*
     uint8_t chanNum;
-    std::vector<ColorChan> chans;  // 4 entries (c0, a0, c1, a1) when chanNum 2, else 2
+    // 4 entries (c0, a0, c1, a1) when chanNum 2, else 2
+    std::vector<ColorChan> chans;
     std::vector<TexGen> texgens;
     std::vector<int> texNo;  // texture per tex map
     std::vector<TevOrder> orders;
     std::vector<TevStage> stages;
-    std::vector<std::array<uint8_t, 2>> ksel;  // per stage: kcolor sel, kalpha sel
+    // per stage: kcolor sel, kalpha sel
+    std::vector<std::array<uint8_t, 2>> ksel;
     std::array<int16_t, 4> c0{0, 0, 0, 0}, c1{255, 255, 255, 255}, c2{0, 0, 0, 0};
     std::array<uint8_t, 4> k0{0, 0, 0, 0}, k1{255, 255, 255, 255}, k2{0, 0, 0, 255}, k3{255, 255, 255, 255};
-    std::array<uint8_t, 8> alphaComp{7, 0, 0, 7, 0, 0xFF, 0xFF, 0xFF};  // always pass
+    // always pass
+    std::array<uint8_t, 8> alphaComp{7, 0, 0, 7, 0, 0xFF, 0xFF, 0xFF};
     std::array<uint8_t, 4> blend{0, 4, 5, 3};
     std::array<uint8_t, 4> zmode{1, 3, 1, 0xFF};
     uint8_t zCompLoc = 1;
-    std::vector<std::array<float, 6>> texMtxs;  // scaleU, scaleV, rot, transU, transV, maya (pupil scroll, effects)
+    // scaleU, scaleV, rot, transU, transV, maya (pupil scroll, effects)
+    std::vector<std::array<float, 6>> texMtxs;
     std::array<uint8_t, 4> matColor{255, 255, 255, 255};
-    std::array<uint8_t, 4> amb0{50, 50, 50, 255};  // channel 0 ambient (frozen: his diff flags don't reload it)
+    // channel 0 ambient (frozen: his diff flags don't reload it)
+    std::array<uint8_t, 4> amb0{50, 50, 50, 255};
 };
 
 // cscale: GX_CS_SCALE_1 = 0, SCALE_2 = 1, SCALE_4 = 2, DIVIDE_2 = 3
@@ -715,7 +721,8 @@ MatDesc describe(const Material& mat) {
         // each frame; it feeds SRTG, which looks up the toon ramp (Wind Waker's two-tone banding).
         d.chanNum = 2;
         d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
-        d.texgens = {{1, 4, 60}, {10, 20, 60}};  // coord0 = UV, coord1 = SRTG(COLOR1)
+        // coord0 = UV, coord1 = SRTG(COLOR1)
+        d.texgens = {{1, 4, 60}, {10, 20, 60}};
         d.texNo = {mat.albedo, mat.ramp};
         d.orders = {{1, 1, 4}, {0xFF, 0xFF, 4}, {0, 0, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {
@@ -734,17 +741,21 @@ MatDesc describe(const Material& mat) {
             stage({CC_KONST, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
         };
         d.ksel = {{0x0D, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}, {0x0C, 0x1C}};
-        d.k1 = {140, 140, 150, 255};  // shadow band level (tuned in game, sheets/character.json)
+        // shadow band level (tuned in game, sheets/character.json)
+        d.k1 = {140, 140, 150, 255};
         d.amb0 = {0, 0, 0, 255};
-        d.c2 = {0, 0, 0, 0x7A};  // TP's ambient for him goes here each frame (hd_link.cpp)
-        if (mat.addC1) {  // + C1: where HD's tev_color1 animation lands (the bomb's red fuse flash)
+        // TP's ambient for him goes here each frame (hd_link.cpp)
+        d.c2 = {0, 0, 0, 0x7A};
+        // + C1: where HD's tev_color1 animation lands (the bomb's red fuse flash)
+        if (mat.addC1) {
             d.orders.push_back({0xFF, 0xFF, 0xFF});
             d.stages.push_back(stage({CC_C1, CC_ZERO, CC_ZERO, CC_CPREV}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}));
             d.ksel.push_back({0x00, 0x00});
             d.c1 = {0, 0, 0, 255};
         }
         if (mat.kind == MatKind::ToonCutout) {
-            d.alphaComp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};  // GEQUAL 128 AND ALWAYS
+            // GEQUAL 128 AND ALWAYS
+            d.alphaComp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};
             d.zCompLoc = 0;
         }
         if (mat.iceRock) {
@@ -805,7 +816,8 @@ MatDesc describe(const Material& mat) {
         d.chanNum = 2;
         d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}, {1, 0, 0x02, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
         if (mat.ramp >= 0) {
-            d.texgens.push_back({10, 20, 60});  // coord2 = SRTG(COLOR1): the toon ramp, as the skin's
+            // coord2 = SRTG(COLOR1): the toon ramp, as the skin's
+            d.texgens.push_back({10, 20, 60});
             d.texNo.push_back(mat.ramp);
             d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF},
                         {2, 2, 0xFF},         // C1 = band = lerp(K1, 1, ramp)
@@ -845,8 +857,10 @@ MatDesc describe(const Material& mat) {
                 d.texgens = {{1, 4, 30}, {1, 4, 33}};
                 d.texNo = {mat.albedo, mat.albedo2};
                 d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
-                d.stages = {stage({mat.armorGlow == 1 ? CC_C1 : CC_ZERO, mat.armorGlow == 1 ? CC_KONST : CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),  // shell: violet to white crests (konst 1)
-                            stage({CC_ZERO, CC_CPREV, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, uint8_t(mat.armorGlow == 1 ? 1 : 2))};  // shell x2, aura x4
+                // shell: violet to white crests (konst 1)
+                d.stages = {stage({mat.armorGlow == 1 ? CC_C1 : CC_ZERO, mat.armorGlow == 1 ? CC_KONST : CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
+                            // shell x2, aura x4
+                            stage({CC_ZERO, CC_CPREV, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0, uint8_t(mat.armorGlow == 1 ? 1 : 2))};
                 d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
             } else {
                 // shell: blue-violet C2 to pink-violet C1 by its streak texture
@@ -878,7 +892,8 @@ MatDesc describe(const Material& mat) {
             }
         } else if (mat.albedo2 >= 0) {
             // two scrolled copies of the texture multiplied: the moving band (stab flash streak)
-            d.texgens = {{1, 4, 30}, {1, 4, 33}};  // UV through texture matrices 0 and 1
+            // UV through texture matrices 0 and 1
+            d.texgens = {{1, 4, 30}, {1, 4, 33}};
             d.texNo = {mat.albedo, mat.albedo2};
             d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
             d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO}),
@@ -901,18 +916,22 @@ MatDesc describe(const Material& mat) {
                 // added onto the scene. Matched against Wind Waker HD's full-power Master Sword by eye.
                 d.stages = {stage({CC_ZERO, CC_C1, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 1)};
             } else if (mat.iceRock) {
-                d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_KONST})};  // (konst alpha 1)
+                // (konst alpha 1)
+                d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_ZERO, CA_ZERO, CA_KONST})};
             } else {
                 d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO}, {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO})};
             }
             d.ksel = {{0x00, 0x00}};
         }
-        for (const auto& m : mat.texMtx) d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});  // HD: Maya SRT
+        // HD: Maya SRT
+        for (const auto& m : mat.texMtx) d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
         d.c0 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), c8(mat.tev0[3])};
         d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]), c8(mat.tev1[3])};
         for (int i = 0; i < 4; i++) d.matColor[i] = uint8_t(std::lround(std::clamp(mat.mat0[i], 0.f, 1.f) * 255.f));
-        d.blend = {1, 4, 5, 3};          // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
-        if (mat.glow) d.blend = {1, 4, 1, 3};  // glow shells add light: SRCALPHA, ONE
+        // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
+        d.blend = {1, 4, 5, 3};
+        // glow shells add light: SRCALPHA, ONE
+        if (mat.glow) d.blend = {1, 4, 1, 3};
         if (mat.glitter) {
             d.blend = {1, 4, 1, 3};
             // (the arrow aura adds light: SRCALPHA, ONE)
@@ -924,7 +943,8 @@ MatDesc describe(const Material& mat) {
         }
         d.zmode = {1, 3, 0, 0xFF};       // LEQUAL, no write
         d.zCompLoc = 1;
-        d.cull = 0;  // (the arrow aura: both sides; hidden while the camera is inside it - ww_draw_arrow_aura)
+        // (the arrow aura: both sides; hidden while the camera is inside it - ww_draw_arrow_aura)
+        d.cull = 0;
         if (mat.iceRock) {
             d.blend = {0, 1, 0, 3};  // opaque ice
             d.zmode = {1, 3, 1, 0xFF};
@@ -1183,7 +1203,8 @@ void write_mat3(Writer& w, const Model& m) {
         mark(13);
         for (const auto& m : texMtxP) {
             // J3DTexMtxInfo: type, info, pad, center, scale, rotation, pad, translate, effect matrix
-            w.u8(1); w.u8(m[5] != 0 ? 0x80 : 0); w.u16(0xFFFF);  // info 0x80: Maya texture SRT
+            // info 0x80: Maya texture SRT
+            w.u8(1); w.u8(m[5] != 0 ? 0x80 : 0); w.u16(0xFFFF);
             w.f32(0.5f); w.f32(0.5f); w.f32(0.5f);
             w.f32(m[0]); w.f32(m[1]);
             w.s16(angle_s16(m[2])); w.u16(0xFFFF);
@@ -1547,7 +1568,8 @@ Bytes write_brk(const ColorAnim& a) {
     for (int c = 0; c < 4; c++) w.u16(uint16_t(vals[c].size()));
     for (int c = 0; c < 4; c++) w.u16(0);
     const size_t offs = w.pos();
-    for (int i = 0; i < 14; i++) w.u32(0);  // tables, ids, names, CR CG CB CA, KR KG KB KA
+    // tables, ids, names, CR CG CB CA, KR KG KB KA
+    for (int i = 0; i < 14; i++) w.u32(0);
     w.align_j3d(4);
     w.put32(offs + 0x00, uint32_t(s.rel()));
     for (size_t i = 0; i < refs.size(); i++) {
@@ -1728,7 +1750,8 @@ Bytes write_btk(const TexSrtAnim& a) {
         return {uint16_t(v.size()), idx, 0};
     };
     const std::vector<float> one{1.0f}, zero{0.0f};
-    std::vector<std::array<KeyRef, 9>> refs;  // per track: U (s r t), V (s r t), W (s r t)
+    // per track: U (s r t), V (s r t), W (s r t)
+    std::vector<std::array<KeyRef, 9>> refs;
     for (const auto& t : a.tracks) {
         refs.push_back({add_f(scales, t.srt[0]), add_r(zero), add_f(trans, t.srt[3]),
                         add_f(scales, t.srt[1]), add_r(zero), add_f(trans, t.srt[4]),
@@ -1746,9 +1769,11 @@ Bytes write_btk(const TexSrtAnim& a) {
     w.u16(uint16_t(rots.size()));
     w.u16(uint16_t(trans.size()));
     const size_t offs = w.pos();  // 0x14
-    for (int i = 0; i < 8; i++) w.u32(0);    // table, matIDs, names, texMtxIDs, centers, S, R, T
+    // table, matIDs, names, texMtxIDs, centers, S, R, T
+    for (int i = 0; i < 8; i++) w.u32(0);
     for (int i = 0; i < 4; i++) w.u16(0);    // 0x34..0x3A
-    for (int i = 0; i < 8; i++) w.u32(0);    // 0x3C..0x58: post-texgen tables (none)
+    // 0x3C..0x58: post-texgen tables (none)
+    for (int i = 0; i < 8; i++) w.u32(0);
     w.u32(0);                                // 0x5C: calc type (basic)
     w.align_j3d(4);
     w.put32(offs + 0x00, uint32_t(s.rel()));

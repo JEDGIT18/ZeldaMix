@@ -11,22 +11,29 @@
 }  // namespace ww
 namespace zm {
 bool tp_switch_ball(fopAc_ac_c* actor);                // tp_sw_ball.cpp: a ball switch's ball
-fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld);     // what TP Link holds for him to take
+// what TP Link holds for him to take
+fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld);
 void tp_grab_mirror(fopAc_ac_c* wwHeld);               // TP Link's grab holds what he holds
-bool tp_grab_handover(fopAc_ac_c* wwHeld);             // TP Link keeps it through a handoff
-bool tp_force_put_pos(cXyz* pos);                      // a ball switch's pedestal to put its ball on
-bool tp_carry_slow(fopAc_ac_c* actor);                 // TP carries it slowly (checkGrabSlowMoveActor)
+// TP Link keeps it through a handoff
+bool tp_grab_handover(fopAc_ac_c* wwHeld);
+// a ball switch's pedestal to put its ball on
+bool tp_force_put_pos(cXyz* pos);
+// TP carries it slowly (checkGrabSlowMoveActor)
+bool tp_carry_slow(fopAc_ac_c* actor);
 bool tp_bomb_player_made(fopAc_ac_c* actor);           // one of Link's own TP bombs
 }  // namespace zm
 namespace ww {
 
 namespace {
-fpc_ProcID s_zmCatch = fpcM_ERROR_PROCESS_ID_e;  // caught this frame: his grab procs start next execute
+// caught this frame: his grab procs start next execute
+fpc_ProcID s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
 // His put-down reach (WW m35C8: how far past his hands he sets his load down; TP field_0x33e4). His lift measures its own
 // (tww procGrabUp_init: back where it stood). TP's setForceGrab gives 38 (d_a_alink_grab.inc:99)
 constexpr f32 kForceGrabReach = 38.0f;
-fpc_ProcID s_zmForced = fpcM_ERROR_PROCESS_ID_e;    // caught (TP's force grab): that reach once his lift of it is over
-fpc_ProcID s_zmHeld = fpcM_ERROR_PROCESS_ID_e;      // his load and its reach, last frame he held one
+// caught (TP's force grab): that reach once his lift of it is over
+fpc_ProcID s_zmForced = fpcM_ERROR_PROCESS_ID_e;
+// his load and its reach, last frame he held one
+fpc_ProcID s_zmHeld = fpcM_ERROR_PROCESS_ID_e;
 f32 s_zmHeldReach = 0.0f;
 }
 
@@ -62,7 +69,8 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent, int from
 void zm_grab_flags_clear();
 void zm_grab_pace(daPy_lk_c* link);
 void zm_grab_execute(daPy_lk_c* link) {
-    zm_grab_flags_clear();  // TP Link's grab reset flags of his last frame (zm_grab_after)
+    // TP Link's grab reset flags of his last frame (zm_grab_after)
+    zm_grab_flags_clear();
     zm_grab_pace(link);     // his lift / throw over TP Link's time (below)
     zm_bomb_put_start(link);  // a bombling to set down (ww_bomb.inc)
     // TP Link kept a carried TP object through an event (or TP's scene start gave it to him): his again
@@ -83,7 +91,8 @@ void zm_grab_execute(daPy_lk_c* link) {
         s_zmHeld = fopAcM_GetID(held);
         s_zmHeldReach = link->m35C8;
     }
-    ::zm::tp_grab_mirror(link->mActorKeepGrab.getActor());  // TP's objects ask TP Link's grab (getGrabActorID)
+    // TP's objects ask TP Link's grab (getGrabActorID)
+    ::zm::tp_grab_mirror(link->mActorKeepGrab.getActor());
     // TP's ball switches turn Link to their pedestal as he puts their ball down (TP procGrabPutInit /
     // procGrabPut: faces mForcePutPos, cLib_addCalcAngleS 2, 0x2000, 0x800 each frame of the put)
     {
@@ -134,7 +143,8 @@ void zm_grab_execute(daPy_lk_c* link) {
     const fpc_ProcID id = s_zmCatch;
     s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
     if (link->mActorKeepGrab.getID() != id || link->mActorKeepGrab.getActor() == NULL) return;
-    link->deleteEquipItem(FALSE);  // his hookshot goes away (TP's setForceGrab: deleteEquipItem)
+    // his hookshot goes away (TP's setForceGrab: deleteEquipItem)
+    link->deleteEquipItem(FALSE);
     link->procGrabUp_init();
 }
 
@@ -158,7 +168,8 @@ bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
     if (name == ::fpcNm_E_GOB_e || name == ::fpcNm_COW_e || (name == ::fpcNm_OBJ_GRA_e && ::daAlink_c::checkSpecialNpc(actor))) return false;
     if (tp->checkMagneBootsOn() || tp->checkInsectActorName(actor)) return false;
     if (name == ::fpcNm_Obj_SmallKey_e || name == ::fpcNm_Obj_Yobikusa_e || name == ::fpcNm_B_MGN_e) return false;
-    if (name == ::fpcNm_NI_e || name == ::fpcNm_NPC_TKJ2_e) return false;  // (TP's cucco glide: not his yet)
+    // (TP's cucco glide: not his yet)
+    if (name == ::fpcNm_NI_e || name == ::fpcNm_NPC_TKJ2_e) return false;
     if (::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_ITEM) || ::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_TYPE_8)) return false;
     // TP checkGrabLineCheck: from Link's attention point (TP's, 150 up) to the actor's, 10 higher - a wall between
     cXyz from(link->current.pos.x, link->current.pos.y + 150.0f, link->current.pos.z);
@@ -215,9 +226,11 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
         fopAcM_CheckStatus(held, fopAcStts_UNK2000000_e)) {
         st = ::BUTTON_STATUS_OPEN;
     } else {
-        f32 rate = 0.6f;  // TP getGrabThrowRate (heavy state: * mHeavySpeedMultiplier)
+        // TP getGrabThrowRate (heavy state: * mHeavySpeedMultiplier)
+        f32 rate = 0.6f;
         if (link->checkHeavyStateOn() && tp != NULL) rate *= tp->mHeavySpeedMultiplier;
-        const bool noThrow = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;  // TP checkGrabNotThrow
+        // TP checkGrabNotThrow
+        const bool noThrow = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;
         st = ((!link->checkAttentionLock() && link->mStickDistance <= rate) || noThrow) ? u8(::BUTTON_STATUS_PLACE)
                                                                                          : u8(::BUTTON_STATUS_THROW);
     }
@@ -338,7 +351,8 @@ void zm_grab_pace(daPy_lk_c* link) {
     const int proc = link->mCurProc;
     fopAc_ac_c* held = link->mActorKeepGrab.getActor();
     if (proc == daPy_lk_c::daPyProc_GRAB_THROW_e && held == NULL && s_proc == proc && s_base > 0.0f) {
-        if (fc.getRate() == s_rate) fc.setRate(s_base);  // let go: the rest of the throw at WW's speed
+        // let go: the rest of the throw at WW's speed
+        if (fc.getRate() == s_rate) fc.setRate(s_base);
         s_base = 0.0f;
         return;
     }
@@ -351,7 +365,8 @@ void zm_grab_pace(daPy_lk_c* link) {
     const f32 rate = fc.getRate();
     if (proc == s_proc && rate == s_rate) return;  // (ours, already slowed)
     s_proc = proc;
-    if (std::fabs(rate) < 0.02f) return;  // (an animation at its end: the proc moves on; WW's put plays backwards)
+    // (an animation at its end: the proc moves on; WW's put plays backwards)
+    if (std::fabs(rate) < 0.02f) return;
     const bool heavy = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_HEAVY) != 0;
     const bool big = !heavy && ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY(::fopAcM_CARRY_UNK_40 | ::fopAcM_CARRY_TYPE_1)) != 0;
     const bool side = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_SIDE) != 0;
@@ -360,7 +375,8 @@ void zm_grab_pace(daPy_lk_c* link) {
     case daPy_lk_c::daPyProc_GRAB_READY_e: k = (heavy || big) ? 12.0f / 16.0f : 5.0f / 6.0f; break;
     case daPy_lk_c::daPyProc_GRAB_UP_e: k = (heavy || big) ? 6.0f / 15.0f : 10.0f / 15.0f; break;
     case daPy_lk_c::daPyProc_GRAB_REBOUND_e: k = heavy ? 3.0f / 14.0f : 1.0f; break;
-    case daPy_lk_c::daPyProc_GRAB_PUT_e: k = 7.0f / 14.0f; break;  // (TP's put PROC_GRAB_PUT 14 frames, WW's 7)
+    // (TP's put PROC_GRAB_PUT 14 frames, WW's 7)
+    case daPy_lk_c::daPyProc_GRAB_PUT_e: k = 7.0f / 14.0f; break;
     default: k = heavy ? 10.0f / 17.0f : side ? 1.0f / 7.0f : 1.0f / 5.0f; break;
     }
     s_base = rate;
@@ -410,18 +426,21 @@ void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
     // under the pot floating at TP Link's hands; not the Helmasaur helmet, whose carry is its own)
     const bool carry = !s_off && held != NULL && fopAcM_GetName(held) != ::fpcNm_E_MM_MT_e && fopAcM_checkCarryNow(held);
     if (after) {
-        if (carry) link->mActorKeepGrab.clearData();  // (TP Link's to hold; WW Link takes it back after)
+        // (TP Link's to hold; WW Link takes it back after)
+        if (carry) link->mActorKeepGrab.clearData();
         return;
     }
     if (carry) {
         if (!link->checkGrabAnime()) {
             link->setActAnimeUpper(zm_grab_stts(held, 0x10000) ? dRes_INDEX_LKANM_BCK_GRABWAITB_e : dRes_INDEX_LKANM_BCK_GRABWAIT_e,
-                                   daPy_lk_c::UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);  // (heavy: WW's heavy carry pose)
+                                   // (heavy: WW's heavy carry pose)
+                                   daPy_lk_c::UPPER_MOVE2_e, 0.0f, 0.0f, -1, -1.0f);
             link->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 1.0f);
         }
         link->mActorKeepGrab.setData(held);
     } else if (link->mActorKeepGrab.getActor() == NULL && link->checkGrabAnime()) {
-        link->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);  // (TP Link let go of it in the event)
+        // (TP Link let go of it in the event)
+        link->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
     }
 }
 
@@ -462,7 +481,8 @@ bool zm_puppet_grab(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 void zm_grab_release(daPy_lk_c* link) {
     s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
     if (link != NULL && link->mActorKeepGrab.getActor() != NULL) {
-        if (::zm::tp_grab_handover(link->mActorKeepGrab.getActor())) {  // TP Link holds it on (a carried Sol)
+        // TP Link holds it on (a carried Sol)
+        if (::zm::tp_grab_handover(link->mActorKeepGrab.getActor())) {
             link->mActorKeepGrab.clearData();
             return;
         }

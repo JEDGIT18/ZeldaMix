@@ -17,7 +17,8 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setGetSubBgm", void(daAlink_c*, int), AlinkSetGet
 namespace zm {
 bool ww_link_shown();                                        // hooks.cpp: WW Link drawn this frame or last
 u32 ww_bgm_start(u32 jaId);                                  // ww/sound.cpp: WW music by its JA_BGM id
-u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);  // ww/sound.cpp
+// ww/sound.cpp
+u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
 bool ww_sound_alive(u32 handle);                             // ww/sound.cpp
 
 namespace {
@@ -25,8 +26,10 @@ constexpr u32 kJaBgmItemGet = 0x80000002, kJaBgmGetHeart = 0x80000024, kJaBgmIte
 constexpr u32 kJaSeMeItemGetS = 0x08F5;
 u32 g_fanfare = 0;      // WW's fanfare playing
 u32 g_tpFanfare = 0;    // the TP fanfare it stands in for (muted while it plays)
-bool g_waitTpEnd = false;  // WW's fanfare played: waiting for TP's (muted) to run out
-int g_gapLeft = 0;         // frames the area music stays quiet after TP's fanfare ended
+// WW's fanfare played: waiting for TP's (muted) to run out
+bool g_waitTpEnd = false;
+// frames the area music stays quiet after TP's fanfare ended
+int g_gapLeft = 0;
 
 int g_pendingItem = 0;
 bool start_ww_fanfare(u32 sub);  // below
@@ -62,14 +65,16 @@ bool start_ww_fanfare(u32 sub) {
     }
     g_tpFanfare = sub;
     g_fanfare = jingle ? ww_se_start(kJaSeMeItemGetS, nullptr, 0, 0) : ww_bgm_start(ww);
-    g_waitTpEnd = !jingle;  // (the gap after the music fanfares; the rupee jingle has none)
+    // (the gap after the music fanfares; the rupee jingle has none)
+    g_waitTpEnd = !jingle;
     ::zm::dev("item get fanfare: TP {:#x} -> WW {} {:#x} (item {})", sub, jingle ? "jingle" : "music", jingle ? kJaSeMeItemGetS : ww, g_pendingItem);
     return true;
 }
 }  // namespace
 
 // Once per frame: TP's fanfare stays silent while WW's plays
-f32 g_zmFanfareGap = 1.5f;  // FANGAP=seconds: extra quiet after TP's fanfare before the area music (user: larger gap)
+// FANGAP=seconds: extra quiet after TP's fanfare before the area music (user: larger gap)
+f32 g_zmFanfareGap = 1.5f;
 
 void ww_fanfare_frame() {
     Z2AudioMgr* audioG = Z2AudioMgr::getInterface();
@@ -96,7 +101,8 @@ void ww_fanfare_frame() {
     Z2AudioMgr* audio = Z2AudioMgr::getInterface();
     if (!audio) return;
     Z2SeqMgr* seq = audio;
-    if (seq->mFanfareHandle) seq->mFanfareHandle->getAuxiliary().moveVolume(0.0f, 0);  // (TP's still runs: its timing)
+    // (TP's still runs: its timing)
+    if (seq->mFanfareHandle) seq->mFanfareHandle->getAuxiliary().moveVolume(0.0f, 0);
 }
 
 ModResult install_fanfare_hooks(ModError* error) {

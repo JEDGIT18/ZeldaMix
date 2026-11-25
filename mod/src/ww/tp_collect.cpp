@@ -61,7 +61,8 @@ bool link_switch_allowed();  // ww_linkswitch.inc
 bool link_switch_pending();
 void link_switch_set_pending(bool on);
 bool link_tp_mode();
-bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle);  // ww_linkswitch.inc: WW Link in the preview
+// ww_linkswitch.inc: WW Link in the preview
+bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle);
 bool link_preview_draw(daAlink_c* a);
 void link_preview_end();
 bool ww_link_shown();  // hooks.cpp
@@ -69,12 +70,14 @@ bool ww_link_shown();  // hooks.cpp
 namespace {
 constexpr u64 kTag = MULTI_CHAR('zm_swl_n');
 constexpr int kX = 2, kY = 5;  // its place in TP's cursor grid (empty in TP)
-constexpr f32 kSpread = 43.0f;  // (TP: 258 between Save and Options, 161 wide: 172 apart leaves 11)
+// (TP: 258 between Save and Options, 161 wide: 172 apart leaves 11)
+constexpr f32 kSpread = 43.0f;
 
 struct Look {
     f32 spread = kSpread;
     int dim = 110;  // greyed: Save's look at alpha 110 (main's pick G1)
-    int picked = 1;  // picked look: 1 = gold label (main's pick P1), 0 = only its description says it
+    // picked look: 1 = gold label (main's pick P1), 0 = only its description says it
+    int picked = 1;
     std::string label = "Switch Link";
 };
 Look g_look;
@@ -115,7 +118,8 @@ void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep, f32 
 
 class ZmButton;
 ZmButton* g_button = nullptr;  // (the open Collection screen's)
-bool g_cursorAgain = false;    // TP's cursor frame to be put on the button again (its box placed)
+// TP's cursor frame to be put on the button again (its box placed)
+bool g_cursorAgain = false;
 
 class ZmRestore : public J2DPane {
 public:
@@ -154,7 +158,8 @@ public:
             mTexts.push_back({tb, std::string(s.buffer ? s.buffer : ""), tb->getCharColor(), tb->getGradColor()});
             copy_text(s, g_look.label.c_str());
             if (g_look.picked != 0 && link_switch_pending() && t != MULTI_CHAR('f_sav_2') && t != MULTI_CHAR('sav_2')) {
-                tb->setCharColor(JUtility::TColor(255, 230, 120, 255));  // gold while picked (shadow layer _2 kept)
+                // gold while picked (shadow layer _2 kept)
+                tb->setCharColor(JUtility::TColor(255, 230, 120, 255));
                 tb->setGradColor(JUtility::TColor(220, 170, 40, 255));
             }
         }
@@ -206,7 +211,8 @@ public:
     };
     std::vector<Text> mTexts;
     std::vector<std::pair<J2DPane*, u8>> mAlphas;
-    std::pair<J2DPane*, f32> mTextScale{nullptr, 1.0f};  // (the label's plate text narrowed: narrow windows)
+    // (the label's plate text narrowed: narrow windows)
+    std::pair<J2DPane*, f32> mTextScale{nullptr, 1.0f};
 };
 
 void ZmRestore::drawSelf(f32, f32, Mtx*) {
@@ -230,11 +236,14 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
         // centred between Save and Options, level with them: Save's own box (a J2D box is relative to its pane's
         // translation), at the middle of the two buttons' translations; then Save / Options move out
         const f32 ts = save->getTranslateX(), to = opt->getTranslateX();
-        const JGeometry::TBox2<f32> box = save->mBounds;  // (its own box; J2DPane::getBounds adds the translation)
-        ZmButton* b = JKR_NEW ZmButton(save, box);  // (TP's heap: deleted with TP's screen, its pane tree)
+        // (its own box; J2DPane::getBounds adds the translation)
+        const JGeometry::TBox2<f32> box = save->mBounds;
+        // (TP's heap: deleted with TP's screen, its pane tree)
+        ZmButton* b = JKR_NEW ZmButton(save, box);
         b->mRestore = JKR_NEW ZmRestore(box);
         b->appendChild(b->mRestore);
-        row->appendChild(b);  // (J2DPane::appendChild moves a new child by the parent's box origin: placed after)
+        // (J2DPane::appendChild moves a new child by the parent's box origin: placed after)
+        row->appendChild(b);
         b->mRestore->translate(0.0f, 0.0f);
         b->translate(0.5f * (ts + to), save->getTranslateY());
         save->translate(ts - g_look.spread, save->getTranslateY());
@@ -247,7 +256,8 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
     // its place in TP's cursor grid: TP's cursor and selection frame go to mpSelPm[x][y] (TP's _delete frees it)
     if (g_button != nullptr && c->mpSelPm[kX][kY] == nullptr) {
         c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, NULL);
-        if (wasOnButton) {  // closed on it: opens on it again, as TP's own places (TP reset it to its first)
+        // closed on it: opens on it again, as TP's own places (TP reset it to its first)
+        if (wasOnButton) {
             c->mCursorX = kX;
             c->mCursorY = kY;
             c->field_0x259 = kX;
@@ -276,7 +286,8 @@ void on_cursor_pos_set(ModContext*, void* args, void*, void*) {
 void on_cursor_move(ModContext*, void* args, void*, void*) {
     dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
     const u8 ox = c->mCursorX, oy = c->mCursorY;
-    const s16 xWait = c->mpStick->field_0x0e;  // (TP's left / right repeat timer: set when a left / right fires)
+    // (TP's left / right repeat timer: set when a left / right fires)
+    const s16 xWait = c->mpStick->field_0x0e;
     CollectCursorMove::g_orig(c);
     const s16 xWaitNow = c->mpStick->field_0x0e;
     const bool fired = xWaitNow > 0 && xWait <= 1 && (xWaitNow != xWait || xWait == 0);
@@ -287,9 +298,11 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
     if (ox == 0 && nx == 1) nx = kX;                 // Save -> right
     else if (ox == 1 && nx == 0) nx = kX;            // Options -> left
     else if (ox == kX && nx == 1) nx = 0;            // (TP's left from x 2 lands on 1)
-    else if (ox == kX && nx == kX && right) nx = 1;  // (TP's right from x 2 finds nothing)
+    // (TP's right from x 2 finds nothing)
+    else if (ox == kX && nx == kX && right) nx = 1;
     if (nx == c->mCursorX) return;
-    const bool tpMoved = c->mCursorX != ox;  // (then TP's cursorMove played its cursor sound already)
+    // (then TP's cursorMove played its cursor sound already)
+    const bool tpMoved = c->mCursorX != ox;
     ::zm::dev("collect: cursor row 5 -> {} (Switch Link order){}", nx, tpMoved ? "" : ", cursor sound");
     c->mCursorX = nx;
     c->field_0x259 = ox;
@@ -333,13 +346,15 @@ void on_wait_proc(ModContext*, void* args, void*, void*) {
     dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
     const bool mine = g_button != nullptr && on_button(c);
     const bool a = mine && dMw_A_TRIGGER();
-    CollectWaitProc::g_orig(c);  // (TP: nothing at (2, 5) on A; the cursor moves otherwise)
+    // (TP: nothing at (2, 5) on A; the cursor moves otherwise)
+    CollectWaitProc::g_orig(c);
     if (g_cursorAgain && g_button != nullptr && g_button->mBoxSet) {
         g_cursorAgain = false;
         if (on_button(c)) c->cursorPosSet();
     }
     if (a && on_button(c) && c->mProcess == 0) press(c);
-    if (g_button != nullptr && on_button(c)) c->setAButtonString(link_switch_allowed() ? 0x40C : 0);  // ("Confirm", as Save / Options)
+    // ("Confirm", as Save / Options)
+    if (g_button != nullptr && on_button(c)) c->setAButtonString(link_switch_allowed() ? 0x40C : 0);
 }
 
 // The description under the name (TP's f_text / i_text boxes; TP clears them when it has no message)
@@ -376,7 +391,8 @@ void on_draw(ModContext*, void* args, void*, void*) {
         }
     }
     CollectDraw::g_orig(c);
-    if (g_button != nullptr) g_button->restore();  // (TP's screen drew: Save's children back, in case the restorer didn't draw)
+    // (TP's screen drew: Save's children back, in case the restorer didn't draw)
+    if (g_button != nullptr) g_button->restore();
 }
 // The screen (and the button in its pane tree) goes with the menu
 void on_delete(ModContext*, void* args, void*, void*) {

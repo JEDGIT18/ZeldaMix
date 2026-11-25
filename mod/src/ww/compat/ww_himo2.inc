@@ -64,8 +64,10 @@ namespace {
 // fopAcM_createDisappear when it dies). Other TP enemies: nothing to steal (WW: stealItemLeft 0).
 int zm_steal_kind(fopAc_ac_c* e, u8* id) {
     const s16 name = fopAcM_GetName(e);
-    if (name == ::fpcNm_E_OC_e) { *id = 4; return 3; }  // Bokoblin (d_a_e_oc.cpp: 4 for E_OC)
-    if (name == ::fpcNm_E_RD_e) { *id = ::fopAcM_SearchByName(::fpcNm_NPC_COACH_e) != nullptr ? 51 : 11; return 3; }  // Bulblin
+    // Bokoblin (d_a_e_oc.cpp: 4 for E_OC)
+    if (name == ::fpcNm_E_OC_e) { *id = 4; return 3; }
+    // Bulblin
+    if (name == ::fpcNm_E_RD_e) { *id = ::fopAcM_SearchByName(::fpcNm_NPC_COACH_e) != nullptr ? 51 : 11; return 3; }
     if (name == ::fpcNm_E_AI_e) { *id = 0x1E; return 3; }  // Armos
     if (name == ::fpcNm_E_SF_e) { *id = 0x29; return 3; }  // Stalfos
     if (name == ::fpcNm_B_TN_e) { *id = 29; return 5; }    // Darknut
@@ -135,7 +137,8 @@ void zm_grapple_lab() {
         csXyz ang(0, s16(yaw + 0x8000), 0);
         const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &s_target, fopAcM_GetRoomNo(b), &ang, nullptr, -1);
         ::zm::dev("lab: grapple target (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", int(id), s_target.x, s_target.y, s_target.z);
-        if (s_dist <= 0.0f) {  // dist 0: probe for walls instead (16 rays at chest height: distance, TP att0)
+        // dist 0: probe for walls instead (16 rays at chest height: distance, TP att0)
+        if (s_dist <= 0.0f) {
             for (int i = 0; i < 16; i++) {
                 const s16 y = s16(i * 0x1000);
                 cXyz a = b->current.pos + cXyz(0.0f, 80.0f, 0.0f);
@@ -155,12 +158,14 @@ void zm_grapple_lab() {
         // steered by the camera's own sight line (camera eye -> centre: his dot), half the error per frame
         camera_process_class* cam = dComIfGp_getCamera(b->mCameraInfoIdx);
         const cXyz eye = *fopCamM_GetEye_p(cam);
-        const cXyz want = s_target - cXyz(0.0f, 20.0f, 0.0f) - eye;  // (the plate's underside)
+        // (the plate's underside)
+        const cXyz want = s_target - cXyz(0.0f, 20.0f, 0.0f) - eye;
         const cXyz have = *fopCamM_GetCenter_p(cam) - eye;
         const s16 dYaw = s16(cM_atan2s(want.x, want.z) - cM_atan2s(have.x, have.z));
         const s16 dPitch = s16(cM_atan2s(want.y, want.absXZ()) - cM_atan2s(have.y, have.absXZ()));
         b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + dYaw / 2);
-        b->mBodyAngle.x = s16(b->mBodyAngle.x - dPitch / 2);  // (WW: positive = looking down)
+        // (WW: positive = looking down)
+        b->mBodyAngle.x = s16(b->mBodyAngle.x - dPitch / 2);
         g_zmAimPitchSet = b->mBodyAngle.x;
     } else if (s_aim) {
         g_zmAimPitchSet = 0x7FFF;

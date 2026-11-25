@@ -12,7 +12,8 @@
 
 void zm_ironball_collision();  // below
 namespace {
-s16 s_ibPitch = 0;  // the throw's pitch (TP Link's mBodyAngle.x: toward a Z-target)
+// the throw's pitch (TP Link's mBodyAngle.x: toward a Z-target)
+s16 s_ibPitch = 0;
 // TP's own local frames on its item joints (setIronBallPos): grip on joint 15, held ball on joint 10
 void zm_ib_local15(Mtx m) {
     mDoMtx_stack_c::transS(-1.0f, -6.0f, -3.6f);
@@ -108,7 +109,8 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
             b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAITB_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
         }
         b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 1.0f);
-        b->mProcVar0.m34D0 = 16;  // (TP: until ANM_IRONBALL_DEF ends, 15 frames - the heavy slide is over sooner)
+        // (TP: until ANM_IRONBALL_DEF ends, 15 frames - the heavy slide is over sooner)
+        b->mProcVar0.m34D0 = 16;
     }
     return r;
 }
@@ -165,7 +167,8 @@ void zm_ironball_frame(daPy_lk_c* b) {
     a->shape_angle = b->shape_angle;
     a->current.angle = b->current.angle;
     a->mBodyAngle = b->mBodyAngle;
-    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e) a->mBodyAngle.x = s_ibPitch;  // (WW eases his own to 0)
+    // (WW eases his own to 0)
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e) a->mBodyAngle.x = s_ibPitch;
     J3DModel* tp = a->mpLinkModel;
     J3DModel* ww = b->mpCLModel;
     tp->setAnmMtx(9, ww->getAnmMtx(CL_JNT_CL_LHANDA_e));
@@ -225,7 +228,8 @@ void zm_ironball_frame(daPy_lk_c* b) {
 namespace {
 enum ZmIbPhase { IB_SWING, IB_THROW, IB_RETURN };
 int s_ibPhase = IB_SWING;
-bool s_ibPreSwing = false;  // TP's wind-up (under ANM_IRONBALL_ATTACK 0..21) before the whirl
+// TP's wind-up (under ANM_IRONBALL_ATTACK 0..21) before the whirl
+bool s_ibPreSwing = false;
 
 void zm_ib_pose(daPy_lk_c* b, u16 idx) {
     if (!b->checkUpperAnime(idx)) b->setActAnimeUpper(idx, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
@@ -255,7 +259,8 @@ void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
     a->mItemVar0.field_0x3018 = 3;
     a->field_0x3024 = 0;
     a->field_0x3026 = 0;
-    b->voiceStart(1);  // (user: his own voice - WW's heavy swing, as his hammer; TP: Z2SE_AL_V_THROW_IB)
+    // (user: his own voice - WW's heavy swing, as his hammer; TP: Z2SE_AL_V_THROW_IB)
+    b->voiceStart(1);
     a->seStartOnlyReverb(::Z2SE_AL_IB_THROW);
     a->mAtSph.SetAtAtp(3);
     b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
@@ -308,7 +313,8 @@ BOOL daPy_lk_c::procZmIronBall_init() {
     a->field_0x3020 = 0;
     a->field_0x3494 = 5.0f;
     a->mSearchBallScale = 0.0f;
-    voiceStart(0);  // his own effort voice for the wind-up (TP: Z2SE_AL_V_SWING_IB)
+    // his own effort voice for the wind-up (TP: Z2SE_AL_V_SWING_IB)
+    voiceStart(0);
     zm_ib_pose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
     ::zm::dev("ironball: swinging");
     return TRUE;
@@ -328,7 +334,8 @@ BOOL daPy_lk_c::procZmIronBall() {
         fopAc_ac_c* target = checkAttentionLock() ? mpAttnActorLockOn : NULL;
         if (target != NULL) {
             shape_angle.y = cLib_targetAngleY(&current.pos, &target->current.pos);
-            if (s_ibPreSwing) current.angle.y = shape_angle.y;  // (whirling, his walk sets where he goes)
+            // (whirling, his walk sets where he goes)
+            if (s_ibPreSwing) current.angle.y = shape_angle.y;
             cXyz d = target->eyePos - cXyz(current.pos.x, current.pos.y + 90.0f, current.pos.z);
             d.y -= 40.0f;
             const s16 want = d.abs() < 1.0f ? s16(0) : cLib_minMaxLimit<s16>(d.atan2sY_XZ(), -0x2000, 0x2000);
@@ -338,7 +345,8 @@ BOOL daPy_lk_c::procZmIronBall() {
         }
         // Z-targeting: he walks while it whirls (TP procIronBallMove: still during the wind-up)
         if (target != NULL && !s_ibPreSwing) {
-            setSpeedAndAngleAtnActor();  // (WW procAtnActorMove: every direction, faces the target)
+            // (WW procAtnActorMove: every direction, faces the target)
+            setSpeedAndAngleAtnActor();
             f32 morf = -1.0f;
             if (std::fabs(mNormalSpeed) < 0.001f) {
                 onModeFlg(ModeFlg_00000001);
@@ -372,7 +380,8 @@ BOOL daPy_lk_c::procZmIronBall() {
             zm_ib_return_init(this, a);
             return TRUE;
         }
-        if (!itemButton()) a->field_0x3020 = 1;  // let go: thrown at the next chance
+        // let go: thrown at the next chance
+        if (!itemButton()) a->field_0x3020 = 1;
         if (s_ibPreSwing) {
             if (a->field_0x3020 != 0 && under->checkPass(19.0f)) {
                 zm_ib_throw_init(this, a);

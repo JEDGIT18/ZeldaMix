@@ -166,7 +166,8 @@ void ww_dev_enemy_passive(fpc_ProcID id) {
 
 u8 ww_tp_sword_mtrl() {
     if (!g_alink) return dCcD_MTRL_NONE;
-    static const bool s_labLight = std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;  // lab: as in the Palace of Twilight
+    // lab: as in the Palace of Twilight
+    static const bool s_labLight = std::getenv("ZM_DEV_LIGHTMTRL") != nullptr;
     if (s_labLight) return dCcD_MTRL_LIGHT;
     g_alink->checkLightSwordMtrl();
     return g_alink->checkNoResetFlg3(daPy_py_c::FLG3_UNK_100000) ? dCcD_MTRL_LIGHT : dCcD_MTRL_NONE;
@@ -234,7 +235,8 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
 
 bool hurricane_learned();  // ww/tp_magic.cpp: the Hurricane Spin's save bit
 bool ww_event_bit(u16 flag) {
-    if (flag == 0x0B20 && hurricane_learned()) return true;  // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)
+    // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)
+    if (flag == 0x0B20 && hurricane_learned()) return true;
     return g_wwEventBits.test(flag);
 }
 void ww_set_event_bit(u16 flag, bool on) { g_wwEventBits.set(flag, on); }

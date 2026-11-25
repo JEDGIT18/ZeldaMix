@@ -14,14 +14,16 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 }  // namespace ww
 namespace zm {
 void arrow_tint_on(int mode);         // ww/tp_magicarrows.cpp
-void fire_arrow_probe(const cXyz& pos);  // ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
+// ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
+void fire_arrow_probe(const cXyz& pos);
 int ww_ring_arrow(int btn);           // ww/tp_ring.cpp: kRingFireArrow.. or -1
 }  // namespace zm
 namespace ww {
 inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
 // The type his next arrow is nocked with: the WW arrow combined with the bow on its TP button (the item ring's
 // combine; WW's own R swap is off: user pick). WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
-inline int g_zmArrowTypeOverride = -1;  // (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
+// (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
+inline int g_zmArrowTypeOverride = -1;
 inline u8 zm_arrow_keep_type() {
     if (g_zmArrowTypeOverride >= 0) return u8(g_zmArrowTypeOverride);
     daPy_lk_c* link = daPy_getPlayerLinkActorClass();
@@ -34,7 +36,8 @@ inline u8 zm_arrow_mtrl(int type) {
     return type == 1 ? u8(::dCcD_MTRL_FIRE) : type == 2 ? u8(::dCcD_MTRL_ICE) : type == 3 ? u8(::dCcD_MTRL_LIGHT)
                                                                                      : u8(::dCcD_MTRL_NONE);
 }
-fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos, int roomNo, csXyz* angle);  // ww_actors.inc
+// ww_actors.inc
+fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos, int roomNo, csXyz* angle);
 
 // WW's bow slot item says which arrows he owns (Hero's Bow, + Fire & Ice, + Light): TP has no magic
 // arrows, so the plain Hero's Bow until the magic items stage gives them.
@@ -56,7 +59,8 @@ struct JntHit_c {
     // Joint number, or WW's codes, which TP kept: -1 JntHitIdx_NONE_e (pass through), -3
     // JntHitIdx_DELETE_e (the arrow ends at the hit); TP adds -2, a shield joint.
     int searchJntHitPosAngleOffset(cXyz* hitPos, csXyz* angle, cXyz* offsetPos, csXyz* offsetAngle) {
-        if (!mCol) return JntHitIdx_DELETE_e;  // no joint data: TP's arrow ends at the hit (Bokoblins)
+        // no joint data: TP's arrow ends at the hit (Bokoblins)
+        if (!mCol) return JntHitIdx_DELETE_e;
         cXyz dir;
         const int r = mCol->getArrowOffsetPosAndAngle(hitPos, angle, offsetPos, &dir);
         if (r >= 0) {

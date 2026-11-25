@@ -17,15 +17,19 @@ void ww_lab_story() {
     static bool s_done = false;
     if (!s_story || s_done) return;
     s_done = true;
-    const bool eldin = std::strcmp(s_story, "eldin") == 0;  // eldin: Faron and Eldin twilights only (Death Mountain's Gorons)
+    // eldin: Faron and Eldin twilights only (Death Mountain's Gorons)
+    const bool eldin = std::strcmp(s_story, "eldin") == 0;
     for (int lv = 0; lv < (eldin ? 2 : 3); lv++) ::dComIfGs_onDarkClearLV(lv);
     if (!eldin) ::dComIfGs_onEventBit(0x0904);  // Lakebed Temple cleared
     if (std::strcmp(s_story, "skywarp") == 0 || std::strcmp(s_story, "skycannon") == 0) {
         ::dComIfGs_onEventBit(0x3120);  // Sky Cannon warped to Lake Hylia
-        ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x136]);  // Auru's note handed to Fyer (his type 3 at the cannon)
-        ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x190]);  // warped the Sky Cannon (Fyer's flag)
+        // Auru's note handed to Fyer (his type 3 at the cannon)
+        ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x136]);
+        // warped the Sky Cannon (Fyer's flag)
+        ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x190]);
     }
-    if (std::strcmp(s_story, "skycannon") == 0) ::dComIfGs_onEventBit(0x3B08);  // Sky Cannon repaired
+    // Sky Cannon repaired
+    if (std::strcmp(s_story, "skycannon") == 0) ::dComIfGs_onEventBit(0x3B08);
     const char* stage = ::dComIfGp_getStartStageName();
     ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(), ::dComIfGp_roomControl_getStayNo(), -1);
     ::zm::dev("lab story: {} - flags set, {} entered again", s_story, stage);
@@ -43,7 +47,8 @@ void ww_lab_cannon(::daAlink_c* alink) {
             const f32 up = d.y - 51.4f - 41.1f;  // (from about his eyes)
             b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
             b->mBodyAngle.x = s16(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
-            g_zmAimPitchSet = b->mBodyAngle.x;  // (zm_calc_subject_angle keeps its own pitch)
+            // (zm_calc_subject_angle keeps its own pitch)
+            g_zmAimPitchSet = b->mBodyAngle.x;
         } else {
             g_zmAimPitchSet = 0x7FFF;
         }
@@ -51,7 +56,8 @@ void ww_lab_cannon(::daAlink_c* alink) {
     static const char* s_on = std::getenv("ZM_DEV_CANNON");
     if (!s_on) return;
     static const fpc_ProcID s_first = fopAcM_GetID(alink);
-    if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == s_first) return;  // (after the stage is entered again)
+    // (after the stage is entered again)
+    if (std::getenv("ZM_DEV_STORY") && fopAcM_GetID(alink) == s_first) return;
     static int s_wait = 0;
     static bool s_done = false;
     // ZM_DEV_CANNON=fyer3|fyer4: put in front of Fyer of that type (3: at the warped cannon, talk = the
@@ -122,7 +128,8 @@ void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
     bool keep = false;
     fopAc_ac_c* carried = ::fopAcM_SearchByID(s_hookBgCarry);
     if (carried != nullptr && fopAcM_GetName(carried) == ::fpcNm_Obj_SCannon_e) {
-        keep = !puppet && b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e;  // (TP: until his fly ends)
+        // (TP: until his fly ends)
+        keep = !puppet && b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e;
     } else if (!puppet && b != nullptr) {
         daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
         keep = b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e || b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
@@ -163,7 +170,8 @@ struct ZmRollJump {
     s16 angle = 0;
     f32 base = 0.0f;      // TP field_0x3478: the launch's forward speed
     f32 add = 0.0f;       // TP field_0x347c: the stick's
-    bool falling = false; // in WW's fall after the launch: TP's fall speed (zm_roll_jump_pre)
+    // in WW's fall after the launch: TP's fall speed (zm_roll_jump_pre)
+    bool falling = false;
 };
 ZmRollJump s_rj;
 constexpr f32 kTpRollGravity = -3.4f;      // daAlinkHIO_autoJump_c0::m.mGravity
@@ -198,7 +206,8 @@ void zm_roll_jump_pre(daPy_lk_c* b) {
         a != nullptr && (a->mProcID == ::daAlink_c::PROC_ROLL_JUMP || a->mProcID == ::daAlink_c::PROC_GORON_RIDE_WAIT) &&
         b->mCurProc != daPy_lk_c::daPyProc_ZM_ROLL_JUMP_e && b->mCurProc != daPy_lk_c::daPyProc_ZM_GORON_RIDE_e)
         a->mProcID = ::daAlink_c::PROC_WAIT;
-    if (s_rj.falling) {  // TP procFall: cLib_chaseF(&mNormalSpeed, 0.0f, 0.1f) (WW's own fall keeps it)
+    // TP procFall: cLib_chaseF(&mNormalSpeed, 0.0f, 0.1f) (WW's own fall keeps it)
+    if (s_rj.falling) {
         if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e) cLib_chaseF(&b->mNormalSpeed, 0.0f, 0.1f);
         else s_rj.falling = false;
     }
@@ -239,7 +248,8 @@ BOOL daPy_lk_c::procZmGoronRide_init() {
 }
 
 BOOL daPy_lk_c::procZmGoronRide() {
-    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) a->mProcID = ::daAlink_c::PROC_GORON_RIDE_WAIT;  // TP's camera
+    // TP's camera
+    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) a->mProcID = ::daAlink_c::PROC_GORON_RIDE_WAIT;
     mNormalSpeed = 0.0f;
     speedF = 0.0f;
     if (zm_goron_under(this) == nullptr) return checkNextMode(0);
@@ -272,13 +282,15 @@ BOOL daPy_lk_c::procZmRollJump_init() {
 }
 
 BOOL daPy_lk_c::procZmRollJump() {
-    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) a->mProcID = ::daAlink_c::PROC_ROLL_JUMP;  // TP's camera
+    // TP's camera
+    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) a->mProcID = ::daAlink_c::PROC_ROLL_JUMP;
     gravity = kTpRollGravity;
     if (mAcch.ChkGroundHit()) {
         shape_angle.x = 0;
         return changeLandProc(m_HIO->mAutoJump.m.field_0x24);
     }
-    if (speed.y < 0.0f) {  // TP: the fall from the top (procFallInit(3): forward speed eases off 0.1 a frame)
+    // TP: the fall from the top (procFallInit(3): forward speed eases off 0.1 a frame)
+    if (speed.y < 0.0f) {
         shape_angle.x = 0;
         s_rj.falling = true;
         return procFall_init(0, 4.0f);

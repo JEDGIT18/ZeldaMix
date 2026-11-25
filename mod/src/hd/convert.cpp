@@ -24,7 +24,8 @@ namespace {
 namespace fs = std::filesystem;
 
 // Bump when the converter's output changes, so existing caches are rebuilt.
-constexpr int kConverterVersion = 92;  // v92: miniboss music's waves (WSYS 0x46, mboss_0.aw); v91: bottle liquid / ice-arrow ice take TP's scene ambient (K3, set per frame); v90: toon materials and eyes add TP's scene ambient from C2 (set per frame; channel ambient black); v89 (v78-v88 tests): eye whites lit as his face skin (EyeMask x the skin's toon tone: band x TP light x4, x1.2, eye normals from the face skin under them; was unlit: glowed in the dark); v77 (v76 was a reverted test): lit channels attenuate as TP Link's (GX_AF_SPOT, was none: too bright in dim / twilight light); v75: no Boko Stick (models/boko.bmd dropped: TP's Wooden Sword is TP's own al_SWB on WW Link, ww_wood.inc); v74: WWHD's Boko Stick (Boko.bfres boko -> models/boko.bmd); v73: Hero's Charm off icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti); v72: telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon = Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69: ice arrow ice bluer; v68: fire / ice aura flame alpha softened (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale + highlight streak), magic arrow auras both sides; v66: ice arrow ice (icerock*: unlit light blue / white, opaque); v65: magic arrow auras (glitter*: tex0 x C1 x C0, alpha tex0 x tex1 x konst2, added, outside only); v61: effect materials HD animates through tev_color1 fade by its alpha (Deku Leaf gust ball yuchw00); v58: Fire Arrow head tinted red / orange; v57: ring icons cropped to their content, bow + arrow = arrow layer only; v56: ring arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+// v92: miniboss music's waves (WSYS 0x46, mboss_0.aw); v91: bottle liquid / ice-arrow ice take TP's scene ambient (K3, set per frame); v90: toon materials and eyes add TP's scene ambient from C2 (set per frame; channel ambient black); v89 (v78-v88 tests): eye whites lit as his face skin (EyeMask x the skin's toon tone: band x TP light x4, x1.2, eye normals from the face skin under them; was unlit: glowed in the dark); v77 (v76 was a reverted test): lit channels attenuate as TP Link's (GX_AF_SPOT, was none: too bright in dim / twilight light); v75: no Boko Stick (models/boko.bmd dropped: TP's Wooden Sword is TP's own al_SWB on WW Link, ww_wood.inc); v74: WWHD's Boko Stick (Boko.bfres boko -> models/boko.bmd); v73: Hero's Charm off icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti); v72: telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon = Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69: ice arrow ice bluer; v68: fire / ice aura flame alpha softened (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale + highlight streak), magic arrow auras both sides; v66: ice arrow ice (icerock*: unlit light blue / white, opaque); v65: magic arrow auras (glitter*: tex0 x C1 x C0, alpha tex0 x tex1 x konst2, added, outside only); v61: effect materials HD animates through tev_color1 fade by its alpha (Deku Leaf gust ball yuchw00); v58: Fire Arrow head tinted red / orange; v57: ring icons cropped to their content, bow + arrow = arrow layer only; v56: ring arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti, item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53: WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) -> lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2; v50: shell violet to white crests; v49: shell streaks crossed (two texture matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic armour shell / aura armorGlow (full additive); v45: magic armour shell + aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire from the stage particle files); v42: glass streaks at 1/4; v41: glass colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_* anims -> always/); v38: toon materials HD animates through tev_color1 add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face masks, black brows, pupil on texmtx1
+constexpr int kConverterVersion = 92;
 
 // WW demo animations converted from LkD00 / LkD01 (name prefixes; bump kConverterVersion when adding one):
 // "21_cl_" = the Master Sword pull (Demo21, Hyrule Castle basement), WW Link's pose at TP's Master Sword
@@ -204,7 +205,8 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m, const SumoPack& su
         }
         return -1;
     };
-    uint32_t next = uint32_t(m.materials.size());  // material ids (BFRES-side) of the appended shapes
+    // material ids (BFRES-side) of the appended shapes
+    uint32_t next = uint32_t(m.materials.size());
     auto add_material = [&](const std::string& nm, j3d::Material jm) {
         jm.name = nm;
         out.materials.push_back(jm);
@@ -291,12 +293,14 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m, const SumoPack& su
             SkinnedShape c = s;
             c.name = part[1];
             c.material = id;
-            for (auto& js : c.joints) {  // the pack's joints -> HD cl's, by name (the same 42 joints)
+            // the pack's joints -> HD cl's, by name (the same 42 joints)
+            for (auto& js : c.joints) {
                 for (int& j : js) {
                     if (j >= 0) j = size_t(j) < g.jointNames.size() ? hd_joint(g.jointNames[size_t(j)]) : -1;
                 }
             }
-            for (size_t vi = 0; vi < c.joints.size(); vi++) {  // influences on joints HD lacks drop out
+            // influences on joints HD lacks drop out
+            for (size_t vi = 0; vi < c.joints.size(); vi++) {
                 float sum = 0.0f;
                 for (int k = 0; k < 4; k++) {
                     if (c.joints[vi][k] < 0) c.weights[vi][k] = 0.0f;
@@ -314,7 +318,8 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m, const SumoPack& su
 
 Bytes build_model(const Sources& src, const std::string& name, const Decoded& ramp,
     std::map<std::string, int>* texIndexOut = nullptr, const bfres::File* file = nullptr, const SumoPack* sumo = nullptr) {
-    const bfres::File& from = file ? *file : src.link;  // Link.bfres unless another archive's model
+    // Link.bfres unless another archive's model
+    const bfres::File& from = file ? *file : src.link;
     const bfres::Model m = from.model(name);
     j3d::Model out;
     const auto world = bone_world_matrices(m.skeleton);
@@ -392,7 +397,8 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             jm.kind = j3d::MatKind::EyeMask;
             jm.albedo = tex(a0, true);
             jm.pupil = mat.textures.size() > 1 ? tex(mat.textures[1], false) : tex("hitomi", false);
-            jm.ramp = ramp_tex();  // the eyes take his face skin's toon band (j3d describe)
+            // the eyes take his face skin's toon band (j3d describe)
+            jm.ramp = ramp_tex();
 
             out.textures[size_t(jm.pupil)].wrapS = out.textures[size_t(jm.pupil)].wrapT = 0;
         } else if (starts_with(mat.name, "mayu")) {
@@ -464,7 +470,8 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             jm.albedo = tex(a0, false);
             jm.kind = j3d::MatKind::Effect;
             jm.glow = starts_with(mat.name, "lightSaver");
-            jm.glitter = starts_with(mat.name, "glitter");  // (the magic arrows' auras garwfi00 / garwfi01 / garwg00)
+            // (the magic arrows' auras garwfi00 / garwfi01 / garwg00)
+            jm.glitter = starts_with(mat.name, "glitter");
             if (jm.glitter && a0 == "zel_aFcolor00") {
                 // the fire / ice aura's flame (rows: alpha 0 above, 255 below) - HD warps that hard edge into tongues
                 // through an indirect map not rebuilt here; unwarped it drew as a straight cut across the cone (critic r1):
@@ -506,7 +513,8 @@ Bytes build_model(const Sources& src, const std::string& name, const Decoded& ra
             param("tev_color1", jm.tev1);
             param("mat_color0", jm.mat0);
             param("tev_color2", jm.tev2);
-            if (jm.glitter) param("konst2", jm.tev2);  // (C2 = HD konst2: the aura's alpha, faded in by its brk)
+            // (C2 = HD konst2: the aura's alpha, faded in by its brk)
+            if (jm.glitter) param("konst2", jm.tev2);
             // texture matrices (HD param: mode, scaleU, scaleV, rotation, transU, transV)
             for (int k = 0; k < 2; k++) {
                 auto it = mat.params.find("texmtx" + std::to_string(k));
@@ -573,8 +581,10 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir, co
             t.material = m.material;
             bool tev = prm.name.rfind("tev_color", 0) == 0;
             if (tev) t.colorId = prm.name.back() - '0';
-            else if (m.material == "BinLiquidMAT" && prm.name == "konst2") tev = true, t.colorId = 2;  // the liquid's colour: C2 (MatKind::Liquid)
-            else if (starts_with(m.material, "glitter") && prm.name == "konst2") tev = true, t.colorId = 2;  // magic arrow aura fade: C2
+            // the liquid's colour: C2 (MatKind::Liquid)
+            else if (m.material == "BinLiquidMAT" && prm.name == "konst2") tev = true, t.colorId = 2;
+            // magic arrow aura fade: C2
+            else if (starts_with(m.material, "glitter") && prm.name == "konst2") tev = true, t.colorId = 2;
             else if (prm.name != "mat_color0") continue;
             for (int c = 0; c < 4; c++) {
                 float constant = 1.0f;
@@ -703,7 +713,8 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f, std::string& missing) 
             const uint32_t magic = v.u32(b), size = v.u32(b + 4);
             if (magic == 0x42535031 /* BSP1 */) {
                 const size_t d = b + 0xC;  // JPABaseShapeData
-                const bool scroll = (v.u32(d) & 0x1000000) != 0;  // texture scroll animation on
+                // texture scroll animation on
+                const bool scroll = (v.u32(d) & 0x1000000) != 0;
                 const bool rotates = scroll && v.f32(d + 0x50) != 0.0f;
                 tilesS = v.f32(d + 0x28) != 1.0f || rotates || (scroll && (v.f32(d + 0x40) != 0.0f || v.f32(d + 0x48) != 0.0f));
                 tilesT = v.f32(d + 0x2C) != 1.0f || rotates || (scroll && (v.f32(d + 0x44) != 0.0f || v.f32(d + 0x4C) != 0.0f));
@@ -843,7 +854,8 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
     const uint32_t seOff = bv.u32(0x20 + 8 * 5), seSize = bv.u32(0x24 + 8 * 5);
     if (size_t(seOff) + seSize > bdt.size()) throw FormatError("JaiSeq.bdt: bad sound-effect sequence entry");
     write_file((out / "se.bms").string(), Bytes(bdt.begin() + seOff, bdt.begin() + seOff + seSize));
-    write_file((out / "JaiSeq.bdt").string(), bdt);  // every sequence: WW's music (battle theme) too
+    // every sequence: WW's music (battle theme) too
+    write_file((out / "JaiSeq.bdt").string(), bdt);
     // wave systems by header ID (a wave ID's high half): resident music (0, the item-get fanfares), field
     // music (1, the battle theme), system SE,
     // Link's motion, his voice, footsteps,

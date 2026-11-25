@@ -32,15 +32,21 @@ Bytes bc1_to_cmpr(const Bytes& bc1Blocks, uint32_t w, uint32_t h);
 
 // ---- materials ----
 enum class MatKind {
-    Toon,        // albedo * TP lighting * toon ramp band, + C0, + K0 (HD render state: opaque)
-    Face,        // albedo * flat tone (material color set per frame), + C0, + K0: WW faces are lit flat
+    // albedo * TP lighting * toon ramp band, + C0, + K0 (HD render state: opaque)
+    Toon,
+    // albedo * flat tone (material color set per frame), + C0, + K0: WW faces are lit flat
+    Face,
     ToonCutout,  // Toon with alpha test on the albedo alpha
     EyeMask,     // HD eye: mask texture (R white, G outline) over a pupil texture
     BrowMask,    // HD brow: mask texture, dark color where set
-    Effect,      // unlit translucent effect (sword glow, stab flash, auras): lerp(C1, C0, tex), alpha tex*mat, additive
-    Cursor,      // unlit flat color = material color (bpk-animated), alpha blended, drawn over the scene (Z-target arrow)
-    Liquid,      // Toon, its colour C2 (HD konst2, brk-animated per bottle content) plus C1 (HD tev_color1 add)
-    Glass,       // unlit see-through glass: colour C2, alpha lerp(C1 alpha, 1, tex alpha) (the bottle)
+    // unlit translucent effect (sword glow, stab flash, auras): lerp(C1, C0, tex), alpha tex*mat, additive
+    Effect,
+    // unlit flat color = material color (bpk-animated), alpha blended, drawn over the scene (Z-target arrow)
+    Cursor,
+    // Toon, its colour C2 (HD konst2, brk-animated per bottle content) plus C1 (HD tev_color1 add)
+    Liquid,
+    // unlit see-through glass: colour C2, alpha lerp(C1 alpha, 1, tex alpha) (the bottle)
+    Glass,
 };
 
 struct Material {
@@ -50,15 +56,22 @@ struct Material {
     int ramp = -1;    // toon ramp texture
     int pupil = -1;   // EyeMask only
     bool cullBack = true;
-    std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};  // Effect: C0, C1, material color
+    // Effect: C0, C1, material color
+    std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};
     std::array<float, 4> tev2{1, 1, 1, 1};  // Liquid: C2 (its colour)
     int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
-    bool glow = false;  // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
-    uint8_t armorGlow = 0;  // Effect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex) x2, 2 aura C1 * tex x2
-    bool iceRock = false;  // Effect: ice arrow ice (gicer00 / gicer01 icerock*): opaque, light blue to white by tex, unlit
-    bool glitter = false;  // Effect: magic arrow aura (garw*: glitter*): tex0 through texmtx0, alpha tex * C2 alpha (HD konst2, its fade), added
-    bool addC1 = false;  // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts black
-    std::vector<std::array<float, 5>> texMtx;  // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV (Maya convention)
+    // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
+    bool glow = false;
+    // Effect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex) x2, 2 aura C1 * tex x2
+    uint8_t armorGlow = 0;
+    // Effect: ice arrow ice (gicer00 / gicer01 icerock*): opaque, light blue to white by tex, unlit
+    bool iceRock = false;
+    // Effect: magic arrow aura (garw*: glitter*): tex0 through texmtx0, alpha tex * C2 alpha (HD konst2, its fade), added
+    bool glitter = false;
+    // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts black
+    bool addC1 = false;
+    // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV (Maya convention)
+    std::vector<std::array<float, 5>> texMtx;
 };
 
 // ---- geometry ----
@@ -68,8 +81,10 @@ struct Joint {
     std::array<float, 3> scale{1, 1, 1};
     std::array<float, 3> rot{0, 0, 0};  // Euler XYZ radians
     std::array<float, 3> trans{0, 0, 0};
-    bool scaleCompensate = false;  // don't inherit the parent's scale (Maya segment scale compensate)
-    uint8_t billboard = 0;  // J3D shape matrix type for shapes on it: 1 billboard, 2 Y-axis billboard
+    // don't inherit the parent's scale (Maya segment scale compensate)
+    bool scaleCompensate = false;
+    // J3D shape matrix type for shapes on it: 1 billboard, 2 Y-axis billboard
+    uint8_t billboard = 0;
 };
 
 struct Vertex {
@@ -140,7 +155,8 @@ struct ColorAnim {
 struct TexSrtTrack {
     std::string material;
     int texMtx = 0;                              // material texture matrix slot
-    std::array<std::vector<float>, 5> srt;       // scaleU, scaleV, rotation (rad), transU, transV
+    // scaleU, scaleV, rotation (rad), transU, transV
+    std::array<std::vector<float>, 5> srt;
 };
 struct TexSrtAnim {
     int frameCount = 0;

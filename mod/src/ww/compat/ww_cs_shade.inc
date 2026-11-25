@@ -19,9 +19,12 @@
 //   flourish: 30 prm0 1 PROC_SWORD_UNEQUIP_SP -> POWUP (WW's Master Sword raise); prm0 0 -> WW's sheath + WAITS
 namespace {
 int s_shKey = -1;   // TP proc * 16 + its demo prm0 the phase was started for
-int s_shNext = -1;  // after this phase's animation: this one (WAITB), or -1 hold / -2 the Hurricane Spin
-int s_shSpin = 0;   // the Hurricane Spin: frames of full turn left (WW procCutRoll mProcVar0.m34D0); -1 finishing the turn
-bool s_shTwist = false;  // his body turned by m34EC (WW's spin turns his model, not his facing)
+// after this phase's animation: this one (WAITB), or -1 hold / -2 the Hurricane Spin
+int s_shNext = -1;
+// the Hurricane Spin: frames of full turn left (WW procCutRoll mProcVar0.m34D0); -1 finishing the turn
+int s_shSpin = 0;
+// his body turned by m34EC (WW's spin turns his model, not his facing)
+bool s_shTwist = false;
 }  // namespace
 
 bool zm_shade_stage() {
@@ -60,7 +63,8 @@ namespace {
 int s_giftOn = -1;    // the item being held up, or -1
 s16 s_giftYaw = 0;    // from him to the gift's camera
 cXyz s_giftPos;       // where he stands
-f32 s_giftCam[5] = {420.0f, 105.0f, 110.0f, 55.0f, 150.0f};  // dist, eye up, centre up, fovy, angle from his facing (degrees)
+// dist, eye up, centre up, fovy, angle from his facing (degrees)
+f32 s_giftCam[5] = {420.0f, 105.0f, 110.0f, 55.0f, 150.0f};
 }
 // (only while it is shown: a reset in the title card leaves s_giftOn set)
 bool zm_shade_gift_on() { return s_giftOn >= 0 && ::zm::shade_gift_show() >= 0 && zm_shade_stage(); }
@@ -89,7 +93,8 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
     if (s_giftOn != gift) {
         s_giftOn = gift;
         if (const char* v = std::getenv("ZM_DEV_GIFTCAM")) std::sscanf(v, "%f,%f,%f,%f,%f", &s_giftCam[0], &s_giftCam[1], &s_giftCam[2], &s_giftCam[3], &s_giftCam[4]);
-        s_giftYaw = s16(b->shape_angle.y + s16(s_giftCam[4] * 182.044f));  // (over his shoulder: the Shade stays in the picture)
+        // (over his shoulder: the Shade stays in the picture)
+        s_giftYaw = s16(b->shape_angle.y + s16(s_giftCam[4] * 182.044f));
         b->deleteEquipItem(FALSE);
         if (gift == ::zm::kRingDekuLeaf) {
             b->mEquipItem = dItemNo_DEKU_LEAF_e;
@@ -159,7 +164,8 @@ void zm_shade_demo_end(daPy_lk_c* b) {
 }
 
 bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
-    const int item = ::zm::shade_lesson_item();  // (-1: lesson 7 / not WW lessons)
+    // (-1: lesson 7 / not WW lessons)
+    const int item = ::zm::shade_lesson_item();
     // (TP's skill procs can be shorter than his show: it plays to its end over TP's next one, the flourish)
     const bool done = s_demoItem == ::zm::kRingDekuLeaf ? (s_demoStep >= 1 && s_demoT > 45)
                       : s_demoItem == ::zm::kRingSkullHammer ? s_demoStep >= 3
@@ -194,7 +200,8 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         ::zm::dev("shade: item demo (item {}) for TP proc {:#x}", item, tpProc);
     }
     s_demoT++;
-    if (item == ::zm::kRingSkullHammer && animEnd) {  // smash: wind-up, hit, recover, ready
+    // smash: wind-up, hit, recover, ready
+    if (item == ::zm::kRingSkullHammer && animEnd) {
         if (s_demoStep == 0) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBHIT);
         else if (s_demoStep == 1) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBEND);
         else if (s_demoStep == 2) zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);

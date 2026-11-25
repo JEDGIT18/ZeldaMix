@@ -12,12 +12,14 @@
 //  - X / Y with a TP trade item by one who takes it (TP orderTalk): TP's DEFAULT_TALK_XY event.
 // Included in player_tu.cpp after ww_bottle.inc, inside namespace ww.
 
-f32 g_zmPresentOff[3] = {6.0f, 4.0f, 0.0f};  // PRESENT=up,fwd,side: the shown item from his palm (tuning)
+// PRESENT=up,fwd,side: the shown item from his palm (tuning)
+f32 g_zmPresentOff[3] = {6.0f, 4.0f, 0.0f};
 
 namespace {
 bool s_hoBottle = false;           // his WW bottle out for TP's drink
 bool s_hoBurp = false;
-fpc_ProcID s_hoHidden = fpcM_ERROR_PROCESS_ID_e;  // TP's drink object not drawn while he drinks
+// TP's drink object not drawn while he drinks
+fpc_ProcID s_hoHidden = fpcM_ERROR_PROCESS_ID_e;
 
 // PRESENT=up,fwd,side line of the live tuning file (ZM_DEV_LANTERN_FILE), re-read every 30 frames
 void zm_handoff_dev_read() {
@@ -83,13 +85,15 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return false;
     if (proc == ::daAlink_c::PROC_TRADE_ITEM_OUT) {
-        if (a->field_0x3198 != 0) return false;  // (TP setTalkStartBack: he steps back first)
+        // (TP setTalkStartBack: he steps back first)
+        if (a->field_0x3198 != 0) return false;
         b->m34C2 = 0;
         const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
         J3DAnmTransform* tpAnm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
         const f32 tpLen = tpAnm != NULL ? f32(tpAnm->getFrameMax()) : 1.0f;
         if (zm_ho_tp_anime(a, {::daAlink_c::ANM_TRADE_ITEM_WAIT}) >= 0) {
-            zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONAWAIT, 0.0f, 0.0f, 1.0f, 3.0f);  // (WW dProcPresent)
+            // (WW dProcPresent)
+            zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONAWAIT, 0.0f, 0.0f, 1.0f, 3.0f);
         } else {
             zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONA, tpFrame, tpLen > 1.0f ? tpLen : 1.0f, 1.0f, 4.0f);
         }
@@ -97,7 +101,8 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
     }
     if (proc == ::daAlink_c::PROC_BOTTLE_DRINK) {
         b->m34C2 = 0;
-        if (!s_hoBottle) {  // TP's drink (TP setBottleModel: its mEquipItem) in WW's bottle
+        // TP's drink (TP setBottleModel: its mEquipItem) in WW's bottle
+        if (!s_hoBottle) {
             zm_bottle_set(b, u16(a->mEquipItem));
             s_hoBottle = true;
             s_hoBurp = false;
@@ -108,11 +113,13 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
         const f32 tpLen = tpAnm != NULL && tpAnm->getFrameMax() > 1 ? f32(tpAnm->getFrameMax()) : 1.0f;
         const int tp = zm_ho_tp_anime(a, {::daAlink_c::ANM_BOTTLE_DRINK_START, ::daAlink_c::ANM_BOTTLE_DRINK,
                                           ::daAlink_c::ANM_BOTTLE_DRINK_END, ::daAlink_c::ANM_BOTTLE_DRINK_NASTY});
-        if (tp == ::daAlink_c::ANM_BOTTLE_DRINK) {  // (TP: until the hearts are filled)
+        // (TP: until the hearts are filled)
+        if (tp == ::daAlink_c::ANM_BOTTLE_DRINK) {
             zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKING, 0.0f, 0.0f, b->m_HIO->mItem.mBottle.m.field_0x64, 0.0f);
         } else if (tp == ::daAlink_c::ANM_BOTTLE_DRINK_END || tp == ::daAlink_c::ANM_BOTTLE_DRINK_NASTY) {
             zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKAFTER, tpFrame, tpLen, 1.0f, b->m_HIO->mItem.mBottle.m.field_0x6C);
-            if (!s_hoBurp) {  // WW's burp in the liquid's colour (ww_bottle.inc procZmBottleDrink)
+            // WW's burp in the liquid's colour (ww_bottle.inc procZmBottleDrink)
+            if (!s_hoBurp) {
                 s_hoBurp = true;
                 static const GXColor red = {0xC8, 0x00, 0x00, 0xFF}, green = {0x00, 0xFA, 0x00, 0xFF}, blue = {0x00, 0x32, 0x96, 0xFF};
                 const GXColor* col = s_zmBottleTint.a != 0 ? &s_zmBottleTint
@@ -164,7 +171,8 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
             ::fopAcM_offDraw(obj);  // (his WW bottle is the one drawn: user pick)
             s_hoHidden = fopAcM_GetID(obj);
         }
-        if (tp->mProcVar3.field_0x300e != 0) {  // (TP: the drink ends - cutEnd next)
+        // (TP: the drink ends - cutEnd next)
+        if (tp->mProcVar3.field_0x300e != 0) {
             zm_ho_bottle_off(b);
             zm_ho_show_drink_obj();
         }
@@ -216,7 +224,8 @@ void zm_handoff_lab(::daAlink_c* alink) {
     }
     if (s_frames == 70) {
         if (const char* v = std::getenv("ZM_DEV_SSDRINK")) {
-            const u32 param = 0xFF0u | (u32(std::atoi(v)) & 0xF);  // (switch 0xFF: none; value 0)
+            // (switch 0xFF: none; value 0)
+            const u32 param = 0xFF0u | (u32(std::atoi(v)) & 0xF);
             const s16 yaw = alink->shape_angle.y;
             cXyz pos(alink->current.pos.x + 70.0f * cM_ssin(yaw), alink->current.pos.y + 20.0f, alink->current.pos.z + 70.0f * cM_scos(yaw));
             csXyz ang(1, s16(yaw + 0x8000), 0);  // (x: its flow node; facing him)

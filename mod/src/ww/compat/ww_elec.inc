@@ -11,12 +11,14 @@ namespace {
 bool s_elecCam = false;          // the camera stopped by it
 bool s_elecLarge = false;        // TP's large / huge attack class: thrown
 bool s_elecSword = false;        // his own blow on an electrified target
-bool s_elecUnder = false;        // swimming under the surface (the Zora Armor, rising)
+// swimming under the surface (the Zora Armor, rising)
+bool s_elecUnder = false;
 f32 s_elecY = 0.0f;              // ... his place's height before it
 u32 s_elecEndAt = 0xFFFF0000;    // frame it ended (its event may run one more)
 bool s_elecOn = false;           // it runs: its event and camera stop are his to end
 bool s_elecThrown = false;       // thrown by it, until he is up again
-int s_elecRelease = 0;           // cut short: frames its event is still ended in (it may only start in the next one)
+// cut short: frames its event is still ended in (it may only start in the next one)
+int s_elecRelease = 0;
 fpc_ProcID s_elecOwner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink it runs for
 
 // the event that runs is the shock's: compulsory, in Link's name
@@ -54,7 +56,8 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
     s_elecLarge = false;
     if (!sword && b->mCyl.ChkTgHit() && a != NULL) {
         ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
-        const int spl = g != NULL ? int(g->GetAtSpl()) : int(b->mStts.GetAtSpl());  // (TP's own class number)
+        // (TP's own class number)
+        const int spl = g != NULL ? int(g->GetAtSpl()) : int(b->mStts.GetAtSpl());
         s_elecLarge = a->checkLargeAttack(spl) || a->checkHugeAttack(spl);
         if (fopAc_ac_c* by = b->mCyl.GetTgHitAc()) by->actor_status |= ::fopAcStts_STAFF_EXTRA_e;
     }
@@ -65,7 +68,8 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
     s_elecThrown = false;
     s_elecRelease = 0;
     s_elecOwner = a != NULL ? fopAcM_GetID(a) : fpcM_ERROR_PROCESS_ID_e;
-    b->voiceStart(2);  // (WW's shock line 44 has no sound known: the one TP Link's shock voice plays as, tp_voices.cpp)
+    // (WW's shock line 44 has no sound known: the one TP Link's shock voice plays as, tp_voices.cpp)
+    b->voiceStart(2);
     ::zm::dev("elec: shocked{} ({}, {}) at ({:.0f}, {:.0f}, {:.0f})", sword ? " by his own blow" : "", s_elecLarge ? "large" : "small",
               b->mAcch.ChkGroundHit() ? "ground" : "air / water", b->current.pos.x, b->current.pos.y, b->current.pos.z);
     return kElecHold;
@@ -78,7 +82,8 @@ int zm_elec_end(daPy_lk_c* b) {
     s_elecCam = false;
     s_elecOn = false;
     s_elecEndAt = u32(g_Counter.mTimer);
-    if (s_elecSword) b->mProcVar3.m34D6 = 0;  // (TP: no blow's direction - back from where he faces)
+    // (TP: no blow's direction - back from where he faces)
+    if (s_elecSword) b->mProcVar3.m34D6 = 0;
     const bool swim = b->mProcVar2.m34D4 != 0;
     const bool thrown = s_elecLarge || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR);
     ::zm::dev("elec: over - {}", thrown ? "thrown" : swim ? "swims" : "stands");
@@ -88,7 +93,8 @@ int zm_elec_end(daPy_lk_c* b) {
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
         b->current.pos.y = s_elecY;
     }
-    if (swim) dComIfGp_setItemTimeCount(900);  // (WW's swim time, cleared by swimOutAfter: at 0 he drowns)
+    // (WW's swim time, cleared by swimOutAfter: at 0 he drowns)
+    if (swim) dComIfGp_setItemTimeCount(900);
     if (swim && b->procSwimWait_init(0)) return 2;
     return 1;
 }
@@ -131,7 +137,8 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
         if (same && s_elecCam) ::dCam_getBody()->Start();
         s_elecCam = false;
         s_elecRelease = same ? 3 : 0;
-        if (b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e) {  // (his body still in it when he is back: over, no throw)
+        // (his body still in it when he is back: over, no throw)
+        if (b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e) {
             b->mProcVar0.m34D0 = 0;
             s_elecLarge = false;
         }

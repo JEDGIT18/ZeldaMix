@@ -8,15 +8,19 @@
 // Included in player_tu.cpp after the player code, inside namespace ww.
 
 namespace {
-bool s_zmWaterIn = false;   // walking under water with the boots (TP: FLG0_WATER_IN_MOVE)
-int s_zmOxygenWait = 90;    // TP field_0x2fbe: frames before the meter shows / hides
+// walking under water with the boots (TP: FLG0_WATER_IN_MOVE)
+bool s_zmWaterIn = false;
+// TP field_0x2fbe: frames before the meter shows / hides
+int s_zmOxygenWait = 90;
 // Sinking where TP Link sinks in his swim procs (steered: setSpeedAndAngleSwim), until he lands: boots put on while
 // swimming (procSwimUp / Wait), into deep water from the air (checkSwimAction: MODE_JUMP -> procSwimWaitInit), handed
 // back from TP's swim procs (Morpheel's spit-out -> procSwimWaitInit). Walking off an underwater ledge is TP's land
 // fall (FLG0_WATER_IN_MOVE, procFall): not steered.
 bool s_zmSinkSteer = false;
-bool s_zmWaterFall = false;  // his max fall speed is the water's (restored to WW's when the water walk ends)
-u32 s_zmLastPre = 0;        // TP's frame counter at his last own frame (a gap: TP ran Link in between)
+// his max fall speed is the water's (restored to WW's when the water walk ends)
+bool s_zmWaterFall = false;
+// TP's frame counter at his last own frame (a gap: TP ran Link in between)
+u32 s_zmLastPre = 0;
 
 // deep enough that he would swim (WW changeSwimProc: water this far above his feet)
 bool zm_deep_water(daPy_lk_c* b) {
@@ -104,7 +108,8 @@ bool zm_boots_sink_land(daPy_lk_c* b) {
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the bottom (TP)
 bool zm_swimhook_no_swim(daPy_lk_c* b);  // ww_swimhook.inc
 BOOL zm_boots_no_swim(daPy_lk_c* b) {
-    if (zm_swimhook_no_swim(b)) return TRUE;  // (on his way from a Clawshot shot fired swimming)
+    // (on his way from a Clawshot shot fired swimming)
+    if (zm_swimhook_no_swim(b)) return TRUE;
     if (!zm_water_heavy(b) || !zm_deep_water(b)) return FALSE;
     if (!s_zmWaterIn) {
         s_zmWaterIn = true;
@@ -156,7 +161,8 @@ void zm_boots_water_pre(daPy_lk_c* b) {
         return;
     }
     const auto& sw = a->mpHIO->mSwim.m;
-    s_zmSinkLand = s_zmSinkSteer && b->mAcch.ChkGroundHit();  // (his proc lands him this frame)
+    // (his proc lands him this frame)
+    s_zmSinkLand = s_zmSinkSteer && b->mAcch.ChkGroundHit();
     if (b->mAcch.ChkGroundHit()) s_zmSinkSteer = false;
     // procs that keep their own gravity under water (TP setSpecialGravity(.., 0), not initGravity's water one):
     // large damage (procCoLargeDamageInit / WallInit: mDamLarge - a Water Bomb's blast floated WW Link ~1950 away
@@ -257,7 +263,8 @@ void zm_boots_water_frame(daPy_lk_c* b) {
                 b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
                 b->procFall_init(1, 0.0f);
                 ::zm::dev("boots: on while swimming - sinking (steered)");
-                heavy = true;  // this frame too (was read as boots off: user could not dive again)
+                // this frame too (was read as boots off: user could not dive again)
+                heavy = true;
                 break;
             }
         }
@@ -273,7 +280,8 @@ void zm_boots_water_frame(daPy_lk_c* b) {
             b->procSwimWait_init(FALSE);
             ::zm::dev("boots: off under water - floating up");
         }
-    } else if (s_zmWaterIn && !deep && b->mAcch.ChkGroundHit()) {  // walked out (not the first sinking frame)
+    } else if (s_zmWaterIn && !deep && b->mAcch.ChkGroundHit()) {
+        // walked out (not the first sinking frame)
         s_zmWaterIn = false;  // walked out
         b->onNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
         ::zm::dev("boots: out of the water");
@@ -283,7 +291,8 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     const bool under = (s_zmWaterIn || deep) && b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) && b->mWaterY > b->mHeadTopPos.y;
     zm_oxygen_frame(under);
     if (s_zmWaterIn) {
-        b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // not at the surface while he walks the bottom
+        // not at the surface while he walks the bottom
+        b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
         a->onNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
         a->offNoResetFlg0(::daPy_py_c::FLG0_SWIM_UP);
     } else {
@@ -323,7 +332,8 @@ void zm_boots_water_frame(daPy_lk_c* b) {
 // handed to TP's code, which does that, and he comes back after (as a void out)
 void zm_lava_check(daPy_lk_c* b) {
     if (!b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr)) return;
-    if (b->mWaterY < b->current.pos.y - 1.0f) return;  // the surface below his feet: not in it yet
+    // the surface below his feet: not in it yet
+    if (b->mWaterY < b->current.pos.y - 1.0f) return;
     const int att0 = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcch.m_wtr);
     const bool voidFlag = (::dKy_pol_argument_get(&b->mAcch.m_wtr) & 0x80) != 0;
     if (att0 != 6 && !voidFlag) return;

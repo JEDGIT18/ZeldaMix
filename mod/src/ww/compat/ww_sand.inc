@@ -10,7 +10,8 @@
 // TP's speeds: sink mpHIO mSandSinkSpeed (10 until -15), rise mSandSurfaceSpeed.
 
 namespace {
-f32 s_sandSink = 0.0f;  // his model's offset into the sand (TP mSinkShapeOffset)
+// his model's offset into the sand (TP mSinkShapeOffset)
+f32 s_sandSink = 0.0f;
 f32 s_sandFwd = 0.0f;   // ... and forward (zm_puppet_sand)
 f32 s_sandLean = 0.0f;  // ... and leaned (0..1)
 f32 s_sandTilt = 0.0f;  // ... and tilted onto the sand's slope (0..1)
@@ -36,7 +37,8 @@ void zm_sand_trace(::daAlink_c* a);  // (dev, below)
 void zm_sand_frame(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
-    const f32 deep = -120.0f, deeper = -200.0f;  // TP Link's field_0x3458 / 0x345c
+    // TP Link's field_0x3458 / 0x345c
+    const f32 deep = -120.0f, deeper = -200.0f;
     f32 target = 0.0f, rate = 10.0f;
     int kind = -1;
     const bool ground = b->mAcch.ChkGroundHit() && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd);
@@ -210,9 +212,11 @@ struct ZmSandKey {
     f32 tp;      // TP's drowning frame
     f32 ww;      // SWIMDIE frame
     f32 offset;  // his model over (under) TP Link's pos
-    f32 fwd;     // ... and forward: he leans far back as he drowns (head 48 behind), TP Link's head and last hand stay
-                 // within 30 of his pos - on the pit's slope that put WW Link's raised hand under the sand behind him
-    f32 lean;    // ... and leaned further back and over (kSandLean*): the line from his head to the raised hand upright
+    // ... and forward: he leans far back as he drowns (head 48 behind), TP Link's head and last hand stay
+    // within 30 of his pos - on the pit's slope that put WW Link's raised hand under the sand behind him
+    f32 fwd;
+    // ... and leaned further back and over (kSandLean*): the line from his head to the raised hand upright
+    f32 lean;
 };
 const ZmSandKey kSandDrown[] = {
     {0.0f, 0.0f, 0.0f, 0.0f, 0.0f},      {12.0f, 12.0f, -1.0f, 10.0f, 0.0f},  {20.0f, 20.0f, -2.0f, 28.0f, 0.4f},  {24.0f, 23.0f, -4.0f, 36.0f, 0.65f},
@@ -225,7 +229,8 @@ constexpr f32 kSandMorf = 3.0f;  // frames from his standing pose into SWIMDIE
 
 bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     static f32 s_off0 = 0.0f;     // his model's offset as he was swallowed
-    static f32 s_lift = 0.0f;     // SWIMDIE's first frame up to where his head was then, let go over 12 frames
+    // SWIMDIE's first frame up to where his head was then, let go over 12 frames
+    static f32 s_lift = 0.0f;
     static int s_n = 0;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL || proc != ::daAlink_c::PROC_LAVA_RETURN || a->field_0x3198 != 4) {
@@ -249,7 +254,8 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     const ZmSandKey* const end = kSandDrown + std::size(kSandDrown) - 1;
     while (k + 1 < end && f >= k[1].tp) k++;
     const f32 t = cLib_minMaxLimit<f32>((f - k[0].tp) / (k[1].tp - k[0].tp), 0.0f, 1.0f);
-    ::zm::g_faceLiftOff = f >= 26.0f;  // (his face under the sand: eyes and brows not lifted toward the camera through it)
+    // (his face under the sand: eyes and brows not lifted toward the camera through it)
+    ::zm::g_faceLiftOff = f >= 26.0f;
     s_sandTilt = std::min(1.0f, f / 12.0f);
     s_sandFwd = k[0].fwd + (k[1].fwd - k[0].fwd) * t;
     s_sandLean = k[0].lean + (k[1].lean - k[0].lean) * t;
@@ -261,7 +267,8 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
     }
     s_sandSink = offset / kWwSandSinkScale;  // (zm_sand_concat draws it scaled)
     b->m34C2 = 1;
-    b->onModeFlg(daPy_lk_c::ModeFlg_00008000);  // (no foot-to-ground correction of his model: footBgCheck moved it up to 8)
+    // (no foot-to-ground correction of his model: footBgCheck moved it up to 8)
+    b->onModeFlg(daPy_lk_c::ModeFlg_00008000);
     if (curAnm != daPy_lk_c::ANM_SWIMDIE) {
         b->setSingleMoveAnime(daPy_lk_c::ANM_SWIMDIE, 0.0f, 0.0f, -1, kSandMorf);
         curAnm = daPy_lk_c::ANM_SWIMDIE;

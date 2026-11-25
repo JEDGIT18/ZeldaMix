@@ -24,7 +24,8 @@ bool shade_ww_lessons();          // ww/tp_shade_lessons.cpp
 int shade_item_button(int item);  // (WwRingItem; 0 X, 1 Y, -1 none)
 bool shade_bow_owned();
 bool shade_bow_lesson();          // (the lesson running needs the bow: 4-7)
-enum { kTextLeaf, kTextHammer, kTextFire, kTextIce, kTextLight };  // (= WwRingItem 0..4)
+// (= WwRingItem 0..4)
+enum { kTextLeaf, kTextHammer, kTextFire, kTextIce, kTextLight };
 
 namespace {
 constexpr size_t kWrap = 33;
@@ -33,7 +34,8 @@ constexpr u16 kGroup = 6;
 struct Line {
     u16 id;
     const char* text;               // the WW line (nullptr: TP's own line)
-    const char* noBow = nullptr;    // the line when he has no bow (arrow lessons 4-7: he is sent back)
+    // the line when he has no bow (arrow lessons 4-7: he is sent back)
+    const char* noBow = nullptr;
 };
 
 const Line kLines[] = {
@@ -144,7 +146,8 @@ const Line kLines[] = {
     {6186, "Do you feel ready to earn another gift to steel yourself for the forthcoming battles against more powerful foes?"},
     {6208, "There are still {r}four{/r} gifts for you to earn."},
     {6209, "Do not neglect your daily training between now and the time you come to earn the next gift!"},
-    {6212, "At last, my gifts enter the realm of true secrecy. They are forgotten ways that do not leave our bloodline."},  // (4 rows at kWrap: the longer line ran onto a 5th row = a page of its own)
+    // (4 rows at kWrap: the longer line ran onto a 5th row = a page of its own)
+    {6212, "At last, my gifts enter the realm of true secrecy. They are forgotten ways that do not leave our bloodline."},
     {6213, "Among the gifts I shall be giving you are some that may even endanger you... Do you feel ready to receive them?"},
     {6237, "There are still {r}two{/r} gifts for you to earn..."},
     {6241, "This next is the greatest of the gifts I have given you to this point, and it may test the limits of your endurance..."},
@@ -166,7 +169,8 @@ void tag(std::vector<u8>& o, u8 group, u16 type, std::initializer_list<u8> args)
     o.push_back(u8(type));
     for (u8 a : args) o.push_back(a);
 }
-void button(std::vector<u8>& o, int b) { tag(o, 0, b == 0 ? 15 : b == 1 ? 16 : b, {}); }  // (15 X, 16 Y, else that tag)
+// (15 X, 16 Y, else that tag)
+void button(std::vector<u8>& o, int b) { tag(o, 0, b == 0 ? 15 : b == 1 ? 16 : b, {}); }
 
 // TP's control tags at the start and the end of the original (tag runs only)
 size_t lead_tags(const u8* t, size_t n) {
@@ -199,7 +203,8 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
     }
     // the text, wrapped (counted in shown characters; a button icon counts 2)
     size_t col = 0;
-    size_t lastSpace = std::string::npos;  // index in o of the last space on this line
+    // index in o of the last space on this line
+    size_t lastSpace = std::string::npos;
     size_t lines = 1;
     auto newline = [&] { col = 0; lastSpace = std::string::npos; lines++; };
     for (const char* p = l.text; *p;) {

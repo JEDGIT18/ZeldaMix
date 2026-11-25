@@ -44,6 +44,7 @@ void ww_item_grant(int item);
 void ww_item_take(int item);
 bool ww_ring_any_owned();
 std::uint8_t ww_ring_select(int btn);  // see above (btn 0 = X, 1 = Y)
-int ww_ring_arrow(int btn);            // the WW arrow combined with the bow on btn (kRingFireArrow..), or -1
+// the WW arrow combined with the bow on btn (kRingFireArrow..), or -1
+int ww_ring_arrow(int btn);
 
 }  // namespace zm

@@ -79,21 +79,29 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Draw", int(daItem_c*), I
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute", int(daItem_c*), ItemExecute);
 
 namespace zm {
-bool link_tp_mode();  // ww_linkswitch.inc: TP Link plays this file (Switch Link): no WW meter, no jars
+// ww_linkswitch.inc: TP Link plays this file (Switch Link): no WW meter, no jars
+bool link_tp_mode();
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
-void telescope_frame();  // ww/tp_telescope.cpp: WW's telescope view (wipe, scope status)
+// ww/tp_telescope.cpp: WW's telescope view (wipe, scope status)
+void telescope_frame();
 void telescope_draw();   // its WWHD frame, over TP's HUD
-void heros_charm_frame();                  // ww/tp_charm.cpp: the Hero's Charm (enemy health, its bars' fades)
+// ww/tp_charm.cpp: the Hero's Charm (enemy health, its bars' fades)
+void heros_charm_frame();
 void heros_charm_draw(dMeter2Draw_c* d);   // its WWHD enemy / boss bars
 JKRHeap* ww_res_heap();
-void ww_draw_hd_item(J3DModel* model);    // ww_body.inc: his HD item models, toon lit
-u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);  // ww/sound.cpp
+// ww_body.inc: his HD item models, toon lit
+void ww_draw_hd_item(J3DModel* model);
+// ww/sound.cpp
+u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
 
 namespace {
 constexpr int kMagicCap = 32;  // WW: max magic 16, 32 with the upgrade
-constexpr u8 kSmallJar = dItemNo_S_MAGIC_e, kLargeJar = dItemNo_L_MAGIC_e;  // TP numbers (WW 0x09 / 0x0A)
-constexpr u32 kSeGaugeInc = 0x087D, kSeGaugeDec = 0x087E, kSeGaugeDecFin = 0x0881;  // JA_SE_MP_GAUGE_*
-constexpr u32 kSeJarSmall = 0x0879, kSeJarLarge = 0x087A;                         // JA_SE_MAGIC_POT_GET_S/L
+// TP numbers (WW 0x09 / 0x0A)
+constexpr u8 kSmallJar = dItemNo_S_MAGIC_e, kLargeJar = dItemNo_L_MAGIC_e;
+// JA_SE_MP_GAUGE_*
+constexpr u32 kSeGaugeInc = 0x087D, kSeGaugeDec = 0x087E, kSeGaugeDecFin = 0x0881;
+// JA_SE_MAGIC_POT_GET_S/L
+constexpr u32 kSeJarSmall = 0x0879, kSeJarLarge = 0x087A;
 constexpr u32 kSeJarBound = 0x6A07;                                                // JA_SE_OBJ_M_POT_BOUND
 // WW's fill speed: 0x271 raw units a frame, one magic = 25 * (one 4-magic pane's width) raw / 4... on GC
 // about 1.25 magic a frame; the gauge sound every 2 steps
@@ -213,7 +221,8 @@ void lab_save() {
     } else if (s_state == 1) {
         const s32 st = mDoMemCd_LoadSync(s_buf, sizeof(s_buf), 0);
         if (st == 0) return;
-        if (st != 1) std::memset(s_buf, 0, sizeof(s_buf));  // no save file yet: a new one
+        // no save file yet: a new one
+        if (st != 1) std::memset(s_buf, 0, sizeof(s_buf));
         stage_stag_info_class* stag = dComIfGp_getStageStagInfo();
         if (stag) dComIfGs_putSave(dStage_stagInfo_GetSaveTbl(stag));
         dComIfGs_setMemoryToCard(s_buf, dComIfGs_getDataNum());
@@ -339,7 +348,8 @@ JUtility::TColor rgba(int r, int gr, int b, float a) {
 }
 
 void draw_meter(dMeter2Draw_c* d) {
-    if (link_tp_mode()) return;  // (TP Link: TP's HUD, no WW meter; his magic stays in the save)
+    // (TP Link: TP's HUD, no WW meter; his magic stays in the save)
+    if (link_tp_mode()) return;
     if (!magic_granted() || g_shownMax <= 0.0f || d->mpLifeParent == nullptr) return;
     const float hud = d->mpLifeParent->getAlphaRate();
     if (hud <= 0.0f) return;
@@ -365,9 +375,11 @@ void draw_meter(dMeter2Draw_c* d) {
     // TP's heart panes reach ~5 units left of / ~6.5 units below the heart drawn: WWHD's frame starts under
     // the first heart's left edge, 8 units under the hearts (measured on a WWHD frame, 1280x720: heart pitch
     // 28.6 px, frame 42.7..331.7 x 52..72, bar 57..65)
-    const float x0 = left + (15.0f + s_tune[0]) * u;           // bar left (frame left = 10 units before it)
+    // bar left (frame left = 10 units before it)
+    const float x0 = left + (15.0f + s_tune[0]) * u;
     const float cy = bottom + (1.5f + 14.6f + s_tune[1]) * u;  // frame centre
-    const float full = 380.0f * g_shownMax / 32.0f;           // bar length (190 at 16, 380 at 32)
+    // bar length (190 at 16, 380 at 32)
+    const float full = 380.0f * g_shownMax / 32.0f;
     const float fill = 380.0f * g_shown / 32.0f;
 
     J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
@@ -441,7 +453,8 @@ void on_table_roll(ModContext*, void* args, void* retval, void*) {
 void on_check_itemno(ModContext*, void* args, void* retval, void*) {
     const int item = mods::arg<int>(args, 0);
     u8 r;
-    if (is_jar(item) && !link_tp_mode()) r = magic_granted() ? u8(item) : u8(dItemNo_GREEN_RUPEE_e);  // (TP Link: TP's rule)
+    // (TP Link: TP's rule)
+    if (is_jar(item) && !link_tp_mode()) r = magic_granted() ? u8(item) : u8(dItemNo_GREEN_RUPEE_e);
     else r = CheckItemNo::g_orig(item);
     if (retval) *static_cast<u8*>(retval) = r;
 }
@@ -455,7 +468,8 @@ void on_item_get_next(ModContext*, void* args, void*, void*) {
     if (!fresh || !is_jar(it->m_itemNo)) return;
     it->procInitSimpleGetDemo();
     ww_se_start(it->m_itemNo == kLargeJar ? kSeJarLarge : kSeJarSmall, nullptr, 0, 0);
-    execItemGet(it->m_itemNo);  // TP item_func_S/L_MAGIC: magic count +4 / +8 (= WW's)
+    // TP item_func_S/L_MAGIC: magic count +4 / +8 (= WW's)
+    execItemGet(it->m_itemNo);
     zm::dev("magic jar picked up: {}", it->m_itemNo == kLargeJar ? "large +8" : "small +4");
 }
 
@@ -510,7 +524,8 @@ J3DModel* jar_model(daItem_c* it) {
     if (!free) return nullptr;
     if (!free->model || free->large != large) {
         HeapScope scope(heap);
-        free->model = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);  // his item models' diff flags
+        // his item models' diff flags
+        free->model = mDoExt_J3DModel__create(data, 0x80000, 0x37221222);
         if (!free->model) return nullptr;
     }
     free->id = id;
@@ -545,7 +560,8 @@ void on_item_execute(ModContext*, void* args, void* retval, void*) {
     if (retval) *static_cast<int*>(retval) = r;
     if (!is_jar(it->m_itemNo)) return;
     it->shape_angle.x = it->shape_angle.z = 0;
-    static f32 s_fall = 0.0f;  // (WW field_0x650: the last fall speed, for the bounce sound's strength)
+    // (WW field_0x650: the last fall speed, for the bounce sound's strength)
+    static f32 s_fall = 0.0f;
     if (it->mAcch.ChkGroundLanding()) {
         ww_se_start(kSeJarBound, &it->current.pos, u32(std::fmin(100.0f, std::fabs(s_fall) * 4.0f)), 0);
     }
@@ -556,12 +572,14 @@ void on_item_execute(ModContext*, void* args, void* retval, void*) {
 
 void magic_grant() {
     if (dComIfGs_getMaxMagic() != 0 && dComIfGs_isGetMagicUseFlag()) return;
-    dComIfGs_onGetMagicUseFlag();  // TP: flag on; max 0 -> max count +16, magic count +16 (WW's Deku Leaf)
+    // TP: flag on; max 0 -> max count +16, magic count +16 (WW's Deku Leaf)
+    dComIfGs_onGetMagicUseFlag();
 }
 
 void magic_upgrade() {
     magic_grant();
-    dComIfGp_setItemMaxMagicCount(kMagicCap);  // WW item_func_max_mp_up1: max only (capped at 32 when applied)
+    // WW item_func_max_mp_up1: max only (capped at 32 when applied)
+    dComIfGp_setItemMaxMagicCount(kMagicCap);
 }
 
 bool magic_granted() { return dComIfGs_getMaxMagic() != 0; }

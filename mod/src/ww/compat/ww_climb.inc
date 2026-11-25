@@ -31,8 +31,10 @@ f32 zm_step_max(daPy_lk_c* b) {
     if (b->m3724 == s_edge && b->m352C == s_wall) return s_max;
     s_edge = b->m3724;
     s_wall = b->m352C;
-    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();  // (TP's checks are Link's own: polygons he passes ignored)
-    const f32 nx = cM_ssin(b->m352C), nz = cM_scos(b->m352C);  // the wall's normal (toward him)
+    // (TP's checks are Link's own: polygons he passes ignored)
+    ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
+    // the wall's normal (toward him)
+    const f32 nx = cM_ssin(b->m352C), nz = cM_scos(b->m352C);
     // TP's ground code at the edge: its ground check 1.5 in from it, from the hang height down (d_a_alink.cpp:8857)
     ::dBgS_LinkGndChk gc;
     cXyz g(b->m3724.x - 1.5f * nx, b->current.pos.y + 250.01f, b->m3724.z - 1.5f * nz);
@@ -44,7 +46,8 @@ f32 zm_step_max(daPy_lk_c* b) {
         cXyz en(b->m3724.x - 36.5f * nx, st.y, b->m3724.z - 36.5f * nz);
         ::dBgS_LinkLinChk lc;
         lc.Set(&st, &en, tp);
-        if (::dComIfG_Bgsp().LineCross(&lc)) s_max = 0.0f;  // no room on top: TP takes no step
+        // no room on top: TP takes no step
+        if (::dComIfG_Bgsp().LineCross(&lc)) s_max = 0.0f;
     }
     return s_max;
 }

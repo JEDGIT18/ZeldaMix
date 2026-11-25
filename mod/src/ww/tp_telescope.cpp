@@ -40,27 +40,33 @@ DEFINE_HOOK_SYMBOL("dScope_c::draw", void(dScope_c*), ScopeDraw);
 
 namespace zm {
 bool ww_link_active();             // hooks.cpp
-bool ww_link_shown();              // hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
+// hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
+bool ww_link_shown();
 bool link_tp_mode();               // ww_linkswitch.inc
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 
 namespace {
 
-constexpr u32 kTelescopeLook = 0x200000;  // WW daPyStts0_TELESCOPE_LOOK_e = TP's Hawkeye status
+// WW daPyStts0_TELESCOPE_LOOK_e = TP's Hawkeye status
+constexpr u32 kTelescopeLook = 0x200000;
 constexpr u8 kScopeActive = 0x0B;         // WW fopMsgStts_SCOPE_ACTIVE_e
 
 // 0 closed, 1..10 opening (wipe 1..5, fade 6..10), 11 open, -1..-5 closing
 int g_step = 0;
-int g_hideTail = 0;           // frames after the view he stays hidden while TP's camera is still in his head
+// frames after the view he stays hidden while TP's camera is still in his head
+int g_hideTail = 0;
 bool g_scopeHooked = false;   // TP's dScope_c::draw hooked: the view draws there
-bool g_scopeDrew = false;     // ... and it drew this frame (TP makes its view a few frames after the status: until then
-                              // the view draws over TP's HUD, so the camera's way into his head isn't seen)
-s16 g_lookX = 0;              // the view's pitch by TP's rule (WW's execute eases his mBodyAngle.x back to 0 after the proc)
+// ... and it drew this frame (TP makes its view a few frames after the status: until then
+// the view draws over TP's HUD, so the camera's way into his head isn't seen)
+bool g_scopeDrew = false;
+// the view's pitch by TP's rule (WW's execute eases his mBodyAngle.x back to 0 after the proc)
+s16 g_lookX = 0;
 bool g_lookOn = false;        // (set while the view runs: g_lookX is live)
 
 // layout (Telescope_00.bflyt, 1280x720 units, y up, from the screen centre); tuning line TELEHUD=circle,barX,barScale
 struct Tune {
-    f32 circle = 330.0f;  // the round view's radius (the mask's quarter texture spans one radius)
+    // the round view's radius (the mask's quarter texture spans one radius)
+    f32 circle = 330.0f;
     f32 barX = -292.0f;   // N_Zoom_00 -241 + P_TelescopeBar_00 -51
     f32 barScale = 1.0f;
 } g_tune;
@@ -108,18 +114,21 @@ u8 telescope_scope_status() { return g_step == 11 ? kScopeActive : 0; }
 // gyro settings), TP's camera follows his camera angles. His WW angles in, TP's out. The pan sound as TP's execute plays it.
 bool telescope_look(s16* shapeY, s16* bodyX) {
     daAlink_c* a = daAlink_getAlinkActorClass();
-    if (a == nullptr || link_tp_mode() || !dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) return false;  // (in his execute)
+    // (in his execute)
+    if (a == nullptr || link_tp_mode() || !dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) return false;
     a->shape_angle.y = *shapeY;
     if (!g_lookOn) g_lookX = 0;  // (TP Link starts level: his body angle X)
     g_lookOn = true;
     a->mBodyAngle.x = g_lookX;
     a->field_0x310a = g_lookX;
     a->field_0x310c = *shapeY;
-    a->mStickValue = a->mMoveValue = mDoCPd_c::getStickValue(PAD_1);  // (TP setStickData)
+    // (TP setStickData)
+    a->mStickValue = a->mMoveValue = mDoCPd_c::getStickValue(PAD_1);
     a->mStickAngle = s16(mDoCPd_c::getStickAngle3D(PAD_1) - -0x8000);
     a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
     const s16 inY = *shapeY, inX = g_lookX;
-    const BOOL ok = a->setBodyAngleToCamera();  // (TP: only once its camera is in the view, attention 0x10)
+    // (TP: only once its camera is in the view, attention 0x10)
+    const BOOL ok = a->setBodyAngleToCamera();
     static int s_n = 0;
     if (std::getenv("ZM_DEV_TELETRACE") && s_n++ % 10 == 0) {
         dev("telescope look: ok {} stick {:.2f} ang {:#x} att {:#x} cam {} y {:#x}->{:#x} x {:#x}->{:#x}", int(ok), a->mMoveValue,
@@ -130,7 +139,8 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
     if (a->checkEndResetFlg2(daPy_py_c::ERFLG2_UNK_20) && (a->field_0x310e != a->field_0x310a || a->field_0x3110 != a->field_0x310c)) {
         mDoAud_seStartLevel(Z2SE_AL_HAWK_EYE_PAN, NULL, 0, 0);
     }
-    a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);  // (TP clears it at its execute's end, which doesn't run for him)
+    // (TP clears it at its execute's end, which doesn't run for him)
+    a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
     *shapeY = a->shape_angle.y;
     *bodyX = g_lookX = a->mBodyAngle.x;
     return true;
@@ -158,7 +168,8 @@ bool telescope_hides_link() {
 void telescope_draw_view();
 
 void telescope_draw() {
-    if (!g_scopeHooked || !g_scopeDrew) telescope_draw_view();  // (TP's view not up (yet): over TP's HUD)
+    // (TP's view not up (yet): over TP's HUD)
+    if (!g_scopeHooked || !g_scopeDrew) telescope_draw_view();
     g_scopeDrew = false;
 }
 
@@ -213,7 +224,8 @@ void telescope_draw_view() {
     const f32 right = mDoGph_gInf_c::getMaxXF(), bottom = mDoGph_gInf_c::getMaxYF();
     const f32 cx = FB_WIDTH_BASE / 2, cy = FB_HEIGHT_BASE / 2;
     const f32 halfW = std::min(cx - left, right - cx), halfH = std::min(cy - top, bottom - cy);
-    const f32 s = std::min(2.0f * halfH / 720.0f, halfW / 530.0f);  // layout unit -> screen
+    // layout unit -> screen
+    const f32 s = std::min(2.0f * halfH / 720.0f, halfW / 530.0f);
     // the open / close wipe: the round mask from 3x to 1x (5 frames), then the scope parts fade in (5 frames)
     f32 wipe = 1.0f, alpha = 1.0f;
     if (step > 0 && step <= 5) {
@@ -254,7 +266,8 @@ void telescope_draw_view() {
     const f32 zoom = std::clamp(dComIfGp_getCameraZoomScale(0), 1.0f, 9.0f);
     f32 px, py;
     pointer_at(zoom, &px, &py);
-    const f32 tipX = cx + (g_tune.barX + 51.0f + px) * s, tipY = cy - py * s;  // (N_Zoom_00 = bar centre + 51)
+    // (N_Zoom_00 = bar centre + 51)
+    const f32 tipX = cx + (g_tune.barX + 51.0f + px) * s, tipY = cy - py * s;
     if (s_pointer != nullptr) {
         s_pointer->setAlpha(a);
         s_pointer->draw(tipX - 154.0f * bs, tipY - 28.0f * bs, 154.0f * bs, 56.0f * bs, false, false, false);
@@ -270,7 +283,8 @@ namespace {
 // TP's view (dScope_c, TP's round mask) for TP Link; his WWHD view in its place while his telescope is up
 void on_scope_draw(ModContext*, void* args, void*, void*) {
     dScope_c* sc = mods::arg<dScope_c*>(args, 0);
-    if ((g_step != 0 || looking()) && !link_tp_mode()) {  // (his view, opening to closing: only for WW Link)
+    // (his view, opening to closing: only for WW Link)
+    if ((g_step != 0 || looking()) && !link_tp_mode()) {
         telescope_draw_view();
         g_scopeDrew = true;
         return;

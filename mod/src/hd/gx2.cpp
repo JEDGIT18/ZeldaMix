@@ -9,7 +9,8 @@ namespace hd {
 namespace {
 
 constexpr uint32_t kPipes = 2, kBanks = 4;
-constexpr uint32_t kPipeBits = 1, kBankBits = 2, kGroupBits = 8;  // 256-byte pipe interleave
+// 256-byte pipe interleave
+constexpr uint32_t kPipeBits = 1, kBankBits = 2, kGroupBits = 8;
 
 uint32_t bit(uint32_t v, int b) { return (v >> b) & 1; }
 
@@ -85,7 +86,8 @@ uint32_t bank_swapped_width(uint32_t tileMode, uint32_t bpp, uint32_t pitch) {
     (void)th;
     const uint32_t swapTiles = std::max<uint32_t>(1, (kSwapSize >> 1) / bpp);
     const uint32_t swapWidth = swapTiles * 8 * kBanks;
-    const uint32_t heightBytes = bytesPerTileSlice * (kPipes * 8 / factor) * kBanks * factor;  // unused detail
+    // unused detail
+    const uint32_t heightBytes = bytesPerTileSlice * (kPipes * 8 / factor) * kBanks * factor;
     (void)heightBytes;
     const uint32_t swapMax = kPipes * kBanks * kRowSize / (bytesPerTileSlice ? bytesPerTileSlice : 1);
     const uint32_t swapMin = kPipes * kSwapSize / (bytesPerTileSlice ? bytesPerTileSlice : 1);

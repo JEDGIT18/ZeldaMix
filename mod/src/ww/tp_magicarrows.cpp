@@ -145,7 +145,8 @@ void magic_arrows_frame() {
     // WW's targets (fire, ice, light) in WW's 0-255 ambient; TP's ambient runs at a quarter (its materials light x 4)
     static const s16 kAmb[3][3] = {{0xBE, 0x78, 0x78}, {0x3C, 0x96, 0xE6}, {0x50, 0x50, 0x14}};
     static const f32 s_scale = std::getenv("ZM_DEV_TINTSCALE") ? f32(std::atof(std::getenv("ZM_DEV_TINTSCALE"))) : 0.25f;
-    const s16* wwAmb = kAmb[((g_tintFlag >> 4) - 1) % 3];  // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
+    // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
+    const s16* wwAmb = kAmb[((g_tintFlag >> 4) - 1) % 3];
     const s16 amb[3] = {s16(wwAmb[0] * s_scale), s16(wwAmb[1] * s_scale), s16(wwAmb[2] * s_scale)};
     if (g_tintFlag < 0x40) {
         cLib_addCalc(&g_tintRatio, 1.0f, 0.5f, 0.1f, 0.001f);

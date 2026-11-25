@@ -45,7 +45,8 @@
 #include "d/actor/d_a_midna.h"  // Midna's transform checks (ww_wolf.inc)
 #include "d/d_meter2.h"
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
-namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
+// ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
+namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }
 #include "d/actor/d_a_tag_Lv6Gate.h"  // TP's Master Sword pedestals (ww_cs_pedestal.inc)
 #include "d/actor/d_a_tag_kmsg.h"
 #include "d/actor/d_a_b_dr.h"
@@ -73,10 +74,13 @@ namespace zm { bool ww_quick_transform_on(); bool ww_fast_iron_boots_on(); }  //
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace zm {
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp (WW demo animations: ww_lkd.inc)
+// ww/resources.cpp (WW demo animations: ww_lkd.inc)
+u8* ww_res_load(const std::string& rel);
 JKRHeap* ww_res_heap();
-void lantern_light_set(bool on, const float* flame, const float* at);  // link/hd_link.cpp (ww_lantern.inc)
-void dev_mat_dump(J3DModelData* data, const char* who);  // link/hd_link.cpp (ZM_DEV_MATDUMP)
+// link/hd_link.cpp (ww_lantern.inc)
+void lantern_light_set(bool on, const float* flame, const float* at);
+// link/hd_link.cpp (ZM_DEV_MATDUMP)
+void dev_mat_dump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {
 #include "ww/compat/ww_only.hpp"
@@ -87,29 +91,45 @@ namespace ww {
 #include "ww/tww/include/d_a_boomerang.h"  // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/include/d_a_arrow.h"  // WW's arrow (ww::daArrow_c), before the player uses it
 #include "ww/tww/include/d_a_hookshot.h"  // WW's hookshot (ww::daHookshot_c), before the player uses it
-bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor);  // ww_grab.inc: TP Link's lift rule
-BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask);  // ww_grab.inc: TP's carry classes as WW's status bits
-bool zm_grab_no_glove(fopAc_ac_c* actor);  // ww_grab.inc: TP Link lifts heavy loads without gloves
-BOOL zm_grab_special_heavy(daPy_lk_c* link);  // ww_grab.inc: TP's heavy load in WW's heavy carry pose
-BOOL zm_carry_next_action(daPy_lk_c* link);  // ww_grab.inc: TP's carry controls (Place / Throw)
-void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held);  // ww_grab.inc: TP's throw values
+// ww_grab.inc: TP Link's lift rule
+bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor);
+// ww_grab.inc: TP's carry classes as WW's status bits
+BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask);
+// ww_grab.inc: TP Link lifts heavy loads without gloves
+bool zm_grab_no_glove(fopAc_ac_c* actor);
+// ww_grab.inc: TP's heavy load in WW's heavy carry pose
+BOOL zm_grab_special_heavy(daPy_lk_c* link);
+// ww_grab.inc: TP's carry controls (Place / Throw)
+BOOL zm_carry_next_action(daPy_lk_c* link);
+// ww_grab.inc: TP's throw values
+void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held);
 f32 zm_carry_speed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
-fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);  // ww_bomb.inc: his bomb is TP's
+// ww_bomb.inc: his bomb is TP's
+fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);
 int zm_bomb_num(int btn);   // ww_bomb.inc
 void zm_bomb_use(int btn);  // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 f32 zm_tp_bomb_damage();  // ww_bomb.inc: TP's bomb damage on him
-bool zm_swchain_check(daPy_lk_c* link);  // ww_sw_swchain.inc: R takes a TP chain switch
-bool zm_whistle_check(daPy_lk_c* link);  // ww_whistle.inc: A picks a reed of TP's call grass
-bool zm_trade_talk(daPy_lk_c* link);  // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
-bool zm_goroncatch_check(daPy_lk_c* link);  // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
-bool zm_pedestal_check(daPy_lk_c* link);  // ww_cs_pedestal.inc: TP's "Strike" at the Master Sword pedestal
-bool zm_shield_back(daPy_lk_c* link);  // ww_cs_pedestal.inc: his shield on his back with his sword out (TP)
-bool zm_pedestal_strike();  // ww_cs_pedestal.inc: TP's "Strike" shown this frame (not WW's jump label)
-bool zm_push_wall_near(daPy_lk_c* link);  // ww_sw_turn.inc: TP's push/pull wall within reach
+// ww_sw_swchain.inc: R takes a TP chain switch
+bool zm_swchain_check(daPy_lk_c* link);
+// ww_whistle.inc: A picks a reed of TP's call grass
+bool zm_whistle_check(daPy_lk_c* link);
+// ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
+bool zm_trade_talk(daPy_lk_c* link);
+// ww_goroncatch.inc: TP's Goron side move / "Grab" catch
+bool zm_goroncatch_check(daPy_lk_c* link);
+// ww_cs_pedestal.inc: TP's "Strike" at the Master Sword pedestal
+bool zm_pedestal_check(daPy_lk_c* link);
+// ww_cs_pedestal.inc: his shield on his back with his sword out (TP)
+bool zm_shield_back(daPy_lk_c* link);
+// ww_cs_pedestal.inc: TP's "Strike" shown this frame (not WW's jump label)
+bool zm_pedestal_strike();
+// ww_sw_turn.inc: TP's push/pull wall within reach
+bool zm_push_wall_near(daPy_lk_c* link);
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
-BOOL zm_freeze_hit(daPy_lk_c* link, int spl);  // ww_freezefire.inc: TP's ice blows
+// ww_freezefire.inc: TP's ice blows
+BOOL zm_freeze_hit(daPy_lk_c* link, int spl);
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 bool zm_tp_elec_hit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
@@ -117,8 +137,10 @@ bool zm_elec_event(daPy_lk_c* link);  // ww_elec.inc
 s16 zm_elec_start(daPy_lk_c* link, bool sword);  // ww_elec.inc
 int zm_elec_end(daPy_lk_c* link);  // ww_elec.inc
 void zm_elec_swim(daPy_lk_c* link);  // ww_elec.inc
-BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);  // ww_ledge.inc: no ledge catch from a slide (TP)
-bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);  // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
+// ww_ledge.inc: no ledge catch from a slide (TP)
+BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);
+// ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
+bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 #define l_at_cps_src l_boomerang_at_cps_src  // one translation unit with the player's

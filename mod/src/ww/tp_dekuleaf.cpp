@@ -38,9 +38,12 @@ DEFINE_HOOK_SYMBOL("dCcS::SetAtTgGObjInf",
                    CcSetAtTg);
 
 namespace zm {
-bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);  // ww/tp_hammer.cpp
-bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);  // ww/tp_magicarrows.cpp
-bool shade_gust_target(s16 name);  // ww/tp_shade_lessons.cpp: the Hero's Shade and his magic ball (his lessons)
+// ww/tp_hammer.cpp
+bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
+// ww/tp_magicarrows.cpp
+bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
+// ww/tp_shade_lessons.cpp: the Hero's Shade and his magic ball (his lessons)
+bool shade_gust_target(s16 name);
 namespace {
 const dCcD_SrcCps kGaleCps = {
     {
@@ -98,7 +101,8 @@ Gust& gust() {
     if (g_gust == nullptr) g_gust = new Gust();  // (mod heap: not TP's)
     Gust& g = *g_gust;
     daAlink_c* link = daAlink_getAlinkActorClass();
-    if (link != nullptr) g.stts.Init(0xFF, 0xFF, link);  // TP: hits name the attacker by process id - Link's (each scene's)
+    // TP: hits name the attacker by process id - Link's (each scene's)
+    if (link != nullptr) g.stts.Init(0xFF, 0xFF, link);
     if (!g.ready && link != nullptr) {
         g.galeCps.Set(kGaleCps);
         g.tornadoCps.Set(kTornadoCps);
@@ -171,7 +175,8 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
             const s16 name = fopAcM_GetName(ac);
             bool ok = is_gale(at) ? gale_target(name) : tornado_target(name);
             const int slot = burst_slot(at);
-            if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burstTarget[slot]) ok = false;  // (its own pot / bomb only)
+            // (its own pot / bomb only)
+            if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burstTarget[slot]) ok = false;
             if (!ok) r = true;
         }
     }
@@ -315,7 +320,8 @@ void bomb_lab() {
     s_rest = moved < 0.5f ? s_rest + 1 : 0;
     if (s_rest < 30) return;
     s_spawned = true;
-    csXyz ang(0x4000, link->shape_angle.y, 0);  // (its column's +Y turned along his facing)
+    // (its column's +Y turned along his facing)
+    csXyz ang(0x4000, link->shape_angle.y, 0);
     cXyz scale(0.2f, 1.0f, 1.0f);
     cXyz pos = b->current.pos;
     const fpc_ProcID id = fopAcM_create(fpcNm_Obj_Tornado_e, 0xFF0000FF, &pos, fopAcM_GetRoomNo(link), &ang, &scale, -1);
@@ -351,7 +357,8 @@ void dekuleaf_lab() {
         s16 angleZ;
     };
     const Obj kObjs[] = {
-        {"lit torch", fpcNm_Obj_Lv1Cdl00_e, 0x0000017D,  // (switch type 1: lit while 0x7D is off)
+        // (switch type 1: lit while 0x7D is off)
+        {"lit torch", fpcNm_Obj_Lv1Cdl00_e, 0x0000017D,
          -110.0f, 230.0f, 0.0f, 0},
         {"propeller switch", fpcNm_Obj_Swpropeller_e, 0xFF00007E, 0.0f, -80.0f, 120.0f, 0},
         {"small pot", fpcNm_Obj_Carry_e, 0x00000000, 60.0f, 90.0f, 0.0f, 0 << 1},

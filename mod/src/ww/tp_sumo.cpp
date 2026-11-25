@@ -16,16 +16,20 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoice", Z2SoundHandlePool*(Z2Creatu
 DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel", Z2SoundHandlePool*(Z2Creature*, JAISoundID*, s8), CreatureVoiceLevel);
 
 namespace ww {
-bool zm_sumo_tp_voice(u32 tpVoice);  // ww_sumo.inc: true = his WW voice played instead
-bool zm_board_tp_voice(u32 tpVoice);  // ww_board.inc: the same while he rides TP's ice leaf
+// ww_sumo.inc: true = his WW voice played instead
+bool zm_sumo_tp_voice(u32 tpVoice);
+// ww_board.inc: the same while he rides TP's ice leaf
+bool zm_board_tp_voice(u32 tpVoice);
 bool zm_horse_tp_voice(u32 tpVoice);  // ww_horse.inc: and on TP's Epona
 bool zm_wolf_tp_voice(u32 tpVoice);   // ww_wolf.inc: and in TP's transformation
 }  // namespace ww
 
 namespace zm {
 bool ww_link_shown();  // hooks.cpp
-bool tp_voice_catch_all(daAlink_c* a, u32 tpVoice, s8 reverb, const Vec* pos);  // ww/tp_voices.cpp: every other TP Link voice
-bool tp_voice_level_catch_all(daAlink_c* a, u32 tpVoice);                       // ... and his looping ones
+// ww/tp_voices.cpp: every other TP Link voice
+bool tp_voice_catch_all(daAlink_c* a, u32 tpVoice, s8 reverb, const Vec* pos);
+// ... and his looping ones
+bool tp_voice_level_catch_all(daAlink_c* a, u32 tpVoice);
 void install_voice_se_hook();                                                   // ... and those started as plain SEs
 
 namespace {

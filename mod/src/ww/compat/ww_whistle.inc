@@ -37,9 +37,12 @@ f32 g_zmWhFrame[5] = {0.0f, 8.0f, 0.0f, 999.0f, 0.0f};
 f32 g_zmReedOff[6] = {0.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 // where the hawk perches: x, y, z from his left hand joint ("HAWKHAND" tuning line)
 f32 g_zmHawkHand[3] = {0.0f, 0.0f, 0.0f};
-bool s_whFaceOn = false;   // his face is the whistle's (WW pri texture anime, zm_whistle_face)
-bool s_whPuppet = false;  // the puppet stands in for TP's whistle / hawk procs this frame
-bool g_zmWhUpper = true;   // the hawk held in his boomerang's ready upper body (WHISTLEUPPER tuning line)
+// his face is the whistle's (WW pri texture anime, zm_whistle_face)
+bool s_whFaceOn = false;
+// the puppet stands in for TP's whistle / hawk procs this frame
+bool s_whPuppet = false;
+// the hawk held in his boomerang's ready upper body (WHISTLEUPPER tuning line)
+bool g_zmWhUpper = true;
 bool s_whUpper = false;    // that upper body is on
 
 void zm_whistle_upper_off(daPy_lk_c* b) {
@@ -122,13 +125,15 @@ bool zm_whistle_face_pick(daPy_lk_c* b, ::daAlink_c* a, int& idx, int& frame) {
     if (a->mProcID == ::daAlink_c::PROC_GRASS_WHISTLE_GET) {
         if (b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getEnd() < 2) return false;
         idx = 0x60;
-        frame = int(b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());  // (the pose follows TP's swing)
+        // (the pose follows TP's swing)
+        frame = int(b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
         return true;
     }
     if (a->mProcID != ::daAlink_c::PROC_GRASS_WHISTLE_WAIT) return false;
     const int timer = a->mProcVar0.field_0x3008;
     if (a->mProcVar5.field_0x3012 != 0 || timer < 0) return false;
-    f32 t = timer != 0 ? 1.0f : zm_tp_progress(a, a->mProcVar2.field_0x300c != 3) / 0.95f;  // (TP holds its raise a frame short of the end)
+    // (TP holds its raise a frame short of the end)
+    f32 t = timer != 0 ? 1.0f : zm_tp_progress(a, a->mProcVar2.field_0x300c != 3) / 0.95f;
     if (t > 1.0f) t = 1.0f;
     idx = t < 1.0f ? 0x85 : 0x86;
     frame = t < 1.0f ? 36 + int(t * 17.0f) : 0;
@@ -219,7 +224,8 @@ bool zm_puppet_whistle(daPy_lk_c* b, int proc, int& cur) {
     } else if (proc == ::daAlink_c::PROC_HAWK_CATCH) {
         zm_whistle_pose(b, cur, g_zmWhPose[2], 0.0f);
         zm_whistle_pose(b, cur, g_zmWhPose[2], zm_tp_progress(a, false) * f32(fc.getEnd()));
-    } else {  // PROC_HAWK_SUBJECT: holding the hawk up, aimed as TP Link (his body angles)
+    } else {
+        // PROC_HAWK_SUBJECT: holding the hawk up, aimed as TP Link (his body angles)
         zm_whistle_pose(b, cur, g_zmWhPose[3], g_zmWhFrame[3]);
         // the hawk up by his head, ready to send: his boomerang's ready upper body (WW procBoomerangSubject
         // BOOMWAIT; TP ANM_HAWK_WAIT holds it on the raised forearm) - "WHISTLEUPPER=0" for the full-body pose
@@ -228,7 +234,8 @@ bool zm_puppet_whistle(daPy_lk_c* b, int proc, int& cur) {
             b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 1.0f);
             s_whUpper = true;
         }
-        b->mBodyAngle.x = a->mBodyAngle.x;  // (TP: setBodyAngleToCamera; the hawk flies along them)
+        // (TP: setBodyAngleToCamera; the hawk flies along them)
+        b->mBodyAngle.x = a->mBodyAngle.x;
         b->mBodyAngle.y = a->mBodyAngle.y;
     }
     return true;
@@ -290,9 +297,11 @@ bool zm_whistle_hawk_mtx(daPy_lk_c* b, Mtx out) {
 void zm_whistle_trace(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
-    if (s_whUpper && b != NULL && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) zm_whistle_upper_off(b);  // (back to his own)
+    // (back to his own)
+    if (s_whUpper && b != NULL && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) zm_whistle_upper_off(b);
     if (s_whFaceOn && b != NULL && b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) zm_whistle_face_off(b);
-    static const bool s_dev = std::getenv("ZM_DEV_WHISTLE") != nullptr;  // (the trace: lab only)
+    // (the trace: lab only)
+    static const bool s_dev = std::getenv("ZM_DEV_WHISTLE") != nullptr;
     if (!s_dev) return;
     static int s_proc = -1, s_hawk = -1, s_timer = 0x7fff;
     const int p = a->mProcID;
@@ -341,7 +350,8 @@ void ww_lab_whistle(::daAlink_c* alink) {
 namespace zm {
 // hooks.cpp: TP's own code runs Link through the call grass and the hawk (not all of it is an event)
 bool ww_whistle_tp_runs(daAlink_c* link) {
-    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();  // (references)
+    // (references)
+    static const bool s_tpLab = [] { const char* v = std::getenv("ZM_DEV_TPLINK"); return v && *v == '1'; }();
     return link != nullptr && !s_tpLab && ww::zm_whistle_tp_proc(link->mProcID);
 }
 }  // namespace zm

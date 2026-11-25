@@ -25,16 +25,20 @@ u32 ww_bgm_start(u32 jaId);                      // ww/sound.cpp: WW music by it
 bool link_tp_mode();                             // TP Link chosen (Switch Link)
 void ww_music_level(u32 handle, f32 level);       // ww/sound.cpp
 void ww_music_stop(u32 handle, f32 fadeSeconds);
-void ww_music_layer(u32 handle, int child, f32 volume, f32 fadeSeconds);  // ww/sound.cpp
+// ww/sound.cpp
+void ww_music_layer(u32 handle, int child, f32 volume, f32 fadeSeconds);
 void ww_music_volume(f32 volume);
 
 namespace {
-constexpr int kWwBattleTheme = 17;  // JA_BGM_BATTLE_NORM's sequence (its sound table entry, offsetNo 17)
-constexpr u32 kWwMbossTheme = 0x80000019;  // JA_BGM_MBOSS (its sequence: the sound table's entry, 53)
+// JA_BGM_BATTLE_NORM's sequence (its sound table entry, offsetNo 17)
+constexpr int kWwBattleTheme = 17;
+// JA_BGM_MBOSS (its sequence: the sound table's entry, 53)
+constexpr u32 kWwMbossTheme = 0x80000019;
 u32 g_battleMusic = 0;
 u32 g_mbossMusic = 0;      // WW's miniboss theme
 bool g_swordUsing = false;  // his sword is out (tww bgmSetSwordUsing)
-int g_spin = 0;             // frames left of his spin attack's layer (tww bgmNowKaitengiri)
+// frames left of his spin attack's layer (tww bgmNowKaitengiri)
+int g_spin = 0;
 f32 g_battleLevel = 0.0f;  // WW battle theme's level while it crossfades in
 // TP's miniboss fights (their sub-music; the actors start it: d_a_b_gg / b_tn / e_th / e_dt / e_gob / e_mk / e_vt / e_rdb)
 bool mboss_bgm(u32 id) {
@@ -128,7 +132,8 @@ u16 ww_sound_read_child_port(u32 handle, int child, int port);
 // The theme's root track plays phrase table [(port 9 - 1) + (port 10 - 1) * 11]: port 9 = the hit's
 // phrase slot (random within its group), port 10 = the section its track 1 publishes in its port 10.
 void ww_battle_music_hit(int hitId) {
-    const u32 music = g_mbossMusic ? g_mbossMusic : g_battleMusic;  // (the miniboss theme's phrase table works the same way)
+    // (the miniboss theme's phrase table works the same way)
+    const u32 music = g_mbossMusic ? g_mbossMusic : g_battleMusic;
     if (!music) return;
     static u32 s_rand = 0x2A6D365Bu;
     auto rnd = [](u32 n) {
@@ -144,7 +149,8 @@ void ww_battle_music_hit(int hitId) {
     default: slot = u16(1 + rnd(4)); break;
     }
     const u16 section = ww_sound_read_child_port(music, 1, 10);
-    ww_sound_write_port(music, 10, section);  // section first: the root reads port 9 to start
+    // section first: the root reads port 9 to start
+    ww_sound_write_port(music, 10, section);
     ww_sound_write_port(music, 9, slot);
     ::zm::dev("WW battle music hit: id {} slot {} section {}", hitId, slot, section);
 }
@@ -176,7 +182,8 @@ void ww_battle_music_frame(bool wwActive) {
         ww_music_stop(g_mbossMusic, 1.5f);
         g_mbossMusic = 0;
         ::zm::dev("WW miniboss music: off (TP sub music {:#x})", sub);
-        if (mboss_bgm(sub)) {  // Switch Link in the fight: TP's own track is heard again
+        // Switch Link in the fight: TP's own track is heard again
+        if (mboss_bgm(sub)) {
             tp_music_mute(seq->getSubBgmHandle(), false);
         }
     }
@@ -185,7 +192,8 @@ void ww_battle_music_frame(bool wwActive) {
         tp_music_mute(seq->getSubBgmHandle(), true);
     }
     const bool tpBattle = sub == Z2BGM_BATTLE_NORMAL || sub == Z2BGM_BATTLE_TWILIGHT;
-    const bool ending = seq->mBattleSeqCount != 0;  // stopBattleBgm: TP's battle music is fading out
+    // stopBattleBgm: TP's battle music is fading out
+    const bool ending = seq->mBattleSeqCount != 0;
     if (wwActive && tpBattle && !ending) {
         if (!g_battleMusic) {
             g_battleMusic = ww_music_start(kWwBattleTheme, 0.0f);

@@ -28,7 +28,8 @@
 //   WOLFDBG=1           per-frame trace (TP phase, frame, colour, his animation and frame)
 //   WOLFFORCE=n         a new n requests TP's forced change once, as d_a_kytag12's mist does (onForceWolfChange)
 
-f32 g_zmWolfShell[4] = {6.0f, 16.0f, 4.0f, 16.0f};  // WOLFSHELL (zm_wolf_puppet_after)
+// WOLFSHELL (zm_wolf_puppet_after)
+f32 g_zmWolfShell[4] = {6.0f, 16.0f, 4.0f, 16.0f};
 // WOLFSHELLHIDE=from,to,head: on the way back TP's shell shrinks away over TP frames from -> to (TP's stays inside
 // TP Link's big head and back, barely seen; on his small head it showed as a grey block until the proc's end) and
 // is scaled to 'head' x while on his head
@@ -57,7 +58,8 @@ int s_wfBackN = 1;
 ZmWolfSeg s_wfToDef[kZmWolfSegMax], s_wfBackDef[kZmWolfSegMax];
 int s_wfToDefN = 0, s_wfBackDefN = 0;
 f32 s_wfMorf = 3.0f;
-int s_wfForce = 0, s_wfForceDone = 0;  // WOLFFORCE=n: TP's forced change requested once per new n (lab)
+// WOLFFORCE=n: TP's forced change requested once per new n (lab)
+int s_wfForce = 0, s_wfForceDone = 0;
 int s_wfDbg = 0;
 
 // TP Link's transformation this frame (zm_puppet_wolf_tp, before his frame)
@@ -192,7 +194,8 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
     f32 t = span > 0.0f ? (s_wf.frame - s.tpFrom) / span : 1.0f;
     t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     const f32 end = f32(fc.getEnd());
-    const f32 from = crouchStart ? g_zmWolfCrouch[0] : (s.from < 0.0f ? end - 1.0f : s.from), to = s.to < 0.0f ? end - 1.0f : s.to;  // (< 0: its last frame)
+    // (< 0: its last frame)
+    const f32 from = crouchStart ? g_zmWolfCrouch[0] : (s.from < 0.0f ? end - 1.0f : s.from), to = s.to < 0.0f ? end - 1.0f : s.to;
     f32 f = from + (to - from) * t;
     if (!(f >= 0.0f)) f = 0.0f;
     if (f > end - 0.01f) f = end - 0.01f;
@@ -318,7 +321,8 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
     if (s_wfDbg < 2) return;
     static int s_after = 0;
     const bool in = a->mProcID == ::daAlink_c::PROC_METAMORPHOSE;
-    if (a->mGrabItemAcKeep.getActor() != NULL) s_wfLoad = fopAcM_GetID(a->mGrabItemAcKeep.getActor());  // (TP frees it in its init)
+    // (TP frees it in its init)
+    if (a->mGrabItemAcKeep.getActor() != NULL) s_wfLoad = fopAcM_GetID(a->mGrabItemAcKeep.getActor());
     if (in) {
         s_after = 30;
     } else if (s_after > 0) {
@@ -344,7 +348,8 @@ void zm_wolf_started(daPy_lk_c* b, const char* why) {
         const s16 y = b->shape_angle.y;
         const f32 lx = g_zmWolfLoad[0], lz = g_zmWolfLoad[2];
         load->current.pos.set(b->current.pos.x + lx * cM_scos(y) + lz * cM_ssin(y),
-                              g_zmWolfLoad[1] < 0.0f ? load->current.pos.y : b->current.pos.y + g_zmWolfLoad[1],  // (< 0: his hands' height)
+                              // (< 0: his hands' height)
+                              g_zmWolfLoad[1] < 0.0f ? load->current.pos.y : b->current.pos.y + g_zmWolfLoad[1],
                               b->current.pos.z - lx * cM_ssin(y) + lz * cM_scos(y));
         load->old.pos = load->current.pos;
     }
@@ -402,7 +407,8 @@ void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
     a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
     if (b->mAcch.ChkGroundHit() && !zm_wolf_fly(b) && !a->checkMagneBootsOn()) {
         zm_wolf_mirror(a, b);
-        a->onEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);  // (procCoMetamorphoseInit reads it: D_MN08)
+        // (procCoMetamorphoseInit reads it: D_MN08)
+        a->onEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
         if (a->procCoMetamorphoseInit() && a->mProcID == ::daAlink_c::PROC_METAMORPHOSE) zm_wolf_started(b, "forced (TP mist)");
         a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
     }

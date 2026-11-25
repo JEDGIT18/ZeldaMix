@@ -15,7 +15,8 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setThrowDamage", bool(daAlink_c*, s16, f32, f32, int, int, int), AlinkSetThrowDamage);
 
 namespace ww {
-void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime, int kind);  // ww_throwdmg.inc
+// ww_throwdmg.inc
+void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime, int kind);
 }
 
 namespace zm {
@@ -30,7 +31,8 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
     const int damage = mods::arg<int>(args, 4);
     const int anyTime = mods::arg<int>(args, 5);
     const int kind = mods::arg<int>(args, 6);
-    bool r = AlinkSetThrowDamage::g_orig(self, angle, h, v, damage, anyTime, kind);  // (stores them, ends sumo)
+    // (stores them, ends sumo)
+    bool r = AlinkSetThrowDamage::g_orig(self, angle, h, v, damage, anyTime, kind);
     ::zm::dev("setThrowDamage(angle {:#x}, H {:.1f}, V {:.1f}, damage {}, anyTime {}, kind {}) -> {} Link at ({:.0f}, {:.0f}, {:.0f})",
         u16(angle), h, v, damage, anyTime, kind, ww_link_active() ? "WW" : "TP", self->current.pos.x, self->current.pos.y,
         self->current.pos.z);

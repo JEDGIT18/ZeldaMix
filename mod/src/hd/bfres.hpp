@@ -20,7 +20,8 @@ struct Bone {
     int rigidMtx = -1;
     uint32_t flags = 0;
     std::array<float, 3> scale{1, 1, 1};
-    std::array<float, 4> rot{0, 0, 0, 1};  // Euler XYZ radians (w unused) or quaternion
+    // Euler XYZ radians (w unused) or quaternion
+    std::array<float, 4> rot{0, 0, 0, 1};
     std::array<float, 3> trans{0, 0, 0};
 };
 
@@ -30,7 +31,8 @@ struct Skeleton {
     std::vector<Bone> bones;
     std::vector<uint16_t> matrixToBone;  // smooth matrices first, then rigid
     uint32_t smoothCount = 0, rigidCount = 0;
-    std::vector<std::array<float, 12>> invModelMatrices;  // 3x4 row-major, per smooth matrix
+    // 3x4 row-major, per smooth matrix
+    std::vector<std::array<float, 12>> invModelMatrices;
 };
 
 struct Attribute {
@@ -76,9 +78,12 @@ struct Material {
     std::string name;
     std::vector<std::string> textures;  // texture names, in sampler order
     std::vector<std::string> samplers;  // sampler names (e.g. "_a0")
-    std::vector<std::array<uint32_t, 3>> samplerRegs;  // GX2 sampler words (clamp modes)
-    std::map<std::string, std::vector<float>> params;  // static float shader params (tev_color0, mat_color0...)
-    uint32_t renderFlags = 1;  // render state mode (low 2 bits): 1 opaque, 2 alpha mask, 3 custom (translucent effects)
+    // GX2 sampler words (clamp modes)
+    std::vector<std::array<uint32_t, 3>> samplerRegs;
+    // static float shader params (tev_color0, mat_color0...)
+    std::map<std::string, std::vector<float>> params;
+    // render state mode (low 2 bits): 1 opaque, 2 alpha mask, 3 custom (translucent effects)
+    uint32_t renderFlags = 1;
 };
 
 struct Model {
@@ -96,12 +101,15 @@ struct Texture {
 
 struct Curve {
     uint32_t frameType = 0, keyType = 0, curveType = 0;
-    uint32_t targetOffset = 0;  // into the bone's anim data block (0x04 sx .. 0x2C rw)
+    // into the bone's anim data block (0x04 sx .. 0x2C rw)
+    uint32_t targetOffset = 0;
     float startFrame = 0, endFrame = 0, scale = 1, offset = 0;
-    int32_t offsetInt = 0;  // integer curves (curveType >= 4): the offset field as an int
+    // integer curves (curveType >= 4): the offset field as an int
+    int32_t offsetInt = 0;
     // curveType: 0 cubic, 1 linear, 2 baked float, 4 step int, 5 baked int, 6 step bool, 7 baked bool
     std::vector<float> frames;
-    std::vector<std::array<float, 4>> keys;  // coefficients per key (count depends on curveType)
+    // coefficients per key (count depends on curveType)
+    std::vector<std::array<float, 4>> keys;
     float eval(float frame) const;
 };
 

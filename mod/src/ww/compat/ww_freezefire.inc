@@ -90,7 +90,8 @@ int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
 void zm_frozen_look(daPy_lk_c* b, bool on) {
     s_frozenLook = on;
     s_frozenProc = on ? b->mCurProc : -1;
-    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {  // TP's objects (Midna) read TP Link's
+    // TP's objects (Midna) read TP Link's
+    if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
         if (on) a->onNoResetFlg1(::daPy_py_c::FLG1_FREEZE_DAMAGE);
         else a->offNoResetFlg1(::daPy_py_c::FLG1_FREEZE_DAMAGE);
     }
@@ -100,7 +101,8 @@ void zm_frozen_look(daPy_lk_c* b, bool on) {
 void zm_freeze_shatter(daPy_lk_c* b) {
     cXyz pos;
     mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(CL_JNT_WAIST_JNT_e), &pos);
-    static const cXyz thawScale(0.3f, 0.3f, 0.3f);  // (sized for WW's big frozen enemies)
+    // (sized for WW's big frozen enemies)
+    static const cXyz thawScale(0.3f, 0.3f, 0.3f);
     dComIfGp_particle_set(dPa_name::ID_AK_JN_ICEHAHEN00, &pos);
     ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_ICETHAW00, &pos, NULL, &thawScale);
     b->seStartMapInfo(JA_SE_CM_ICE_BREAK);
@@ -170,7 +172,8 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
     mNormalSpeed = 0.0f;
     speedF = 0.0f;
     mProcVar0.m34D0 = kFreezeTimer;  // TP mIceFreezeTimer
-    mProcVar1.m34D2 = 0;             // TP field_0x300a: frames frozen (a quarter heart every 45)
+    // TP field_0x300a: frames frozen (a quarter heart every 45)
+    mProcVar1.m34D2 = 0;
     mProcVar6.m3570 = 0;             // 0 freezing, 1 frozen (held), 2 breaking out
     s_prevStick = m34DC;
     zm_frozen_look(this, true);
@@ -213,7 +216,8 @@ BOOL daPy_lk_c::procZmFreeze() {
         zm_freeze_shatter(this);
         fc.setRate(m_HIO->mDam.mDamage.m.field_0x14);
         mProcVar6.m3570 = 2;
-        mDamageWaitTimer = 0;  // (TP: its invincibility ran out while he was frozen)
+        // (TP: its invincibility ran out while he was frozen)
+        mDamageWaitTimer = 0;
         ::zm::dev("freeze: broke free after {} frames", int(mProcVar1.m34D2));
         mProcVar1.m34D2 = 0;
     }
@@ -236,7 +240,8 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
     if (++s_iceWait < kFreezeTime) return FALSE;
     s_iceWait = 0;
     b->changePlayer(b);
-    g_zmIceDamage = true;  // TP: checkPolyDamage 0x80 -> the Zora Armor's weakness
+    // TP: checkPolyDamage 0x80 -> the Zora Armor's weakness
+    g_zmIceDamage = true;
     b->setDamagePoint(-1.0f);
     g_zmIceDamage = false;
     ::zm::dev("freeze: on TP's freezing ice ({}) {} frames", kind == 1 ? "floor" : (kind == 2 ? "wall" : "wall, blown back"), int(kFreezeTime));
@@ -257,7 +262,8 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
 BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
     // TP: huge / large blows (and in the air) blow him back frozen; small ones freeze him where he is
     if (spl == 7 || spl == 2 || spl == 10 || b->checkPlayerFly() || spl == 6 || spl == 1 || spl == 9) {
-        zm_frozen_look(b, true);  // WW's large damage follows (the proc changes: s_frozenProc is set in the frame)
+        // WW's large damage follows (the proc changes: s_frozenProc is set in the frame)
+        zm_frozen_look(b, true);
         s_frozenProc = -2;
         b->seStartMapInfo(JA_SE_LK_FREEZE);
         zm_freeze_smoke(b);
@@ -272,7 +278,8 @@ BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
 // After his execute: the frozen look ends with its proc; the tint TP's draw would add (TevColor)
 void zm_freeze_frame(daPy_lk_c* b) {
     zm_freeze_tint_tune();
-    if (s_frozenProc == -2) s_frozenProc = b->mCurProc;  // the large damage the ice blow started
+    // the large damage the ice blow started
+    if (s_frozenProc == -2) s_frozenProc = b->mCurProc;
     if (s_frozenLook && s_frozenProc >= 0 && b->mCurProc != s_frozenProc) zm_frozen_look(b, false);
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_FREEZE_e && b->checkNoResetFlg1(daPy_lk_c::daPyFlg1_FREEZE_STATE)) zm_freeze_state(b, false);
     zm_freeze_apply_tint();
@@ -290,10 +297,12 @@ void zm_freeze_frame(daPy_lk_c* b) {
 // TP's events as WW Link (procZmPuppet): lava (procCoLavaReturn) - WW's lava pose, thrown up on fire; the
 // freezing water at Snowpeak's top (procCoSwimFreezeReturn) - frozen as he swims. False: neither.
 bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
-    struct Tint { ~Tint() { zm_freeze_apply_tint(); } } tint;  // (each event frame, after what follows)
+    // (each event frame, after what follows)
+    struct Tint { ~Tint() { zm_freeze_apply_tint(); } } tint;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return false;
-    if (tpProc == ::daAlink_c::PROC_LAVA_RETURN && a->field_0x3198 == 8) {  // (8: lava; quicksand is 4)
+    // (8: lava; quicksand is 4)
+    if (tpProc == ::daAlink_c::PROC_LAVA_RETURN && a->field_0x3198 == 8) {
         b->m34C2 = 0;
         if (puppetAnm != daPy_lk_c::ANM_LAVADAM) {
             // WW dProcLavaDamage_init (+ _sub): its pose, fire (HIDARUMAFIRE: link_scene.jpc), voice and sound
@@ -312,7 +321,8 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             b->setSingleMoveAnime(daPy_lk_c::ANM_SWIMWAIT, 0.0f, 0.0f, -1, 5.0f);
             puppetAnm = daPy_lk_c::ANM_SWIMWAIT;
             zm_frozen_look(b, true);
-            s_frozenProc = -3;  // until the event ends (zm_freeze_frame doesn't run in events)
+            // until the event ends (zm_freeze_frame doesn't run in events)
+            s_frozenProc = -3;
             b->seStartMapInfo(JA_SE_LK_FREEZE);
             zm_freeze_smoke(b);
             ::zm::dev("event: WW frozen in TP's freezing water");
@@ -366,7 +376,8 @@ void ww_lab_freezefire(::daAlink_c* alink) {
     if (!s_jet) return;
     static fpc_ProcID s_owner = fpcM_ERROR_PROCESS_ID_e;
     static int s_wait = 0;
-    if (s_owner == fopAcM_GetID(alink) || ++s_wait < 45) return;  // (after a ZM_DEV_POS move, frame 30)
+    // (after a ZM_DEV_POS move, frame 30)
+    if (s_owner == fopAcM_GetID(alink) || ++s_wait < 45) return;
     s_wait = 0;
     s_owner = fopAcM_GetID(alink);
     const s16 yaw = alink->shape_angle.y;

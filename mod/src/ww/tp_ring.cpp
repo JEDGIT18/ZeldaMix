@@ -65,7 +65,8 @@
 #include "ww/zm_ww_ring.hpp"
 
 DEFINE_HOOK(&dSv_player_item_c::getItem, RingGetItem);
-DEFINE_HOOK_SYMBOL("dComIfGs_getLineUpItem", u8(int), RingLineUp);  // (dSv_player_item_c::getLineUpItem did not resolve)
+// (dSv_player_item_c::getLineUpItem did not resolve)
+DEFINE_HOOK_SYMBOL("dComIfGs_getLineUpItem", u8(int), RingLineUp);
 DEFINE_HOOK(&dMw_c::ring_move_proc, RingMoveProc);
 DEFINE_HOOK(&dMw_c::dMw_ring_create, RingCreate);
 DEFINE_HOOK(&dMw_c::dMw_ring_delete, RingDelete);
@@ -118,7 +119,8 @@ void set_last_page(int page) {
 }
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
 int g_lastArrow[2] = {-2, -2};
-int g_lastCharm = -1;  // the Hero's Charm worn last frame (its X / Y icon changes with it)
+// the Hero's Charm worn last frame (its X / Y icon changes with it)
+int g_lastCharm = -1;
 
 bool is_ring_slot(int slot) { return slot >= kRingSlot0 && slot < kRingSlot0 + kRingCount; }
 int ring_item_of_number(int itemNo) {
@@ -259,7 +261,8 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
 
 void on_ring_create(ModContext*, void* args, void*, void*) {
     // reopens on the last page used; TP's page when no WW item is owned or TP Link plays (Switch Link)
-    g_page = can_show_ww() ? last_page() : 0;  // (the bit stays: WW Link gets his page back)
+    // (the bit stays: WW Link gets his page back)
+    g_page = can_show_ww() ? last_page() : 0;
     g_flip = 0;
     RingCreate::g_orig(mods::arg<dMw_c*>(args, 0), mods::arg<u8>(args, 1));
 }
@@ -280,7 +283,8 @@ void copy_text(TEXT_SPAN dst, const char* src) {
 void on_name(ModContext*, void* args, void*, void*) {
     dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
     const u32 id = mods::arg<u32>(args, 1);
-    const int ri = int(id) - 0x165 - kTpRingItem0;  // TP: name message = item + 0x165
+    // TP: name message = item + 0x165
+    const int ri = int(id) - 0x165 - kTpRingItem0;
     if (ri < 0 || ri >= kRingCount) {
         RingName::g_orig(r, id);
         return;
@@ -502,7 +506,8 @@ void dump_panes(J2DPane* p, int depth) {
 // beside it. Offsets are in the ring layout's units (608 x 448); live tuning line ZHINT=row,pillX,pillY,zX,zY.
 struct HintTune {
     f32 row = 74.0f;                     // below "Rotate" (rows are 37 apart)
-    f32 pillX = -109.0f, pillY = 200.0f;  // Y pill (in "Set item") -> the stick icon's column on the new row
+    // Y pill (in "Set item") -> the stick icon's column on the new row
+    f32 pillX = -109.0f, pillY = 200.0f;
     f32 zX = -21.0f, zY = 72.5f;         // "Rotate" text -> centred on the pill
 };
 HintTune g_hint;
@@ -566,7 +571,8 @@ void draw_row(J2DScreen* sc, J2DGrafContext* g, f32 dx, f32 dy, const char* text
 }
 
 void draw_hint(dMenu_Ring_c* r) {
-    if (g_page == 0 && !can_show_ww()) return;  // (drawn through a flip too: it fades with the ring's panes)
+    // (drawn through a flip too: it fades with the ring's panes)
+    if (g_page == 0 && !can_show_ww()) return;
     read_hint_tune();
     J2DScreen* sc = r->mpScreen;
     J2DPane* pill = sc->search(MULTI_CHAR('y_btn_n'));
@@ -654,7 +660,8 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
 void on_item_color(ModContext*, void* args, void*, void*) {
     const u8 item = mods::arg<u8>(args, 0);
     J2DPicture* p1 = mods::arg<J2DPicture*>(args, 1);
-    if (item >= kTpBowFire && item <= kTpBowLight) {  // TP's bow colours, the arrow layer as it is
+    // TP's bow colours, the arrow layer as it is
+    if (item >= kTpBowFire && item <= kTpBowLight) {
         SetItemColor::g_orig(u8(dItemNo_BOW_e), p1, nullptr, nullptr, nullptr);
         for (int k = 2; k <= 4; k++)
             if (J2DPicture* p = mods::arg<J2DPicture*>(args, k))
@@ -678,14 +685,16 @@ HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
     for (int i = 0; i < 2; i++) {
         const int a = ww_ring_arrow(i);
         if (a != g_lastArrow[i]) {
-            if (g_lastArrow[i] != -2) m->mItemStatus[2 * i] = 0xFE;  // TP redraws the button (its item "changed")
+            // TP redraws the button (its item "changed")
+            if (g_lastArrow[i] != -2) m->mItemStatus[2 * i] = 0xFE;
             g_lastArrow[i] = a;
         }
     }
     const int charm = heros_charm_worn() ? 1 : 0;
     if (charm != g_lastCharm) {
         for (int i = 0; i < 2 && g_lastCharm >= 0; i++) {
-            if (dComIfGp_getSelectItem(i) == kTpHerosCharm) m->mItemStatus[2 * i] = 0xFE;  // its icon: worn / not worn
+            // its icon: worn / not worn
+            if (dComIfGp_getSelectItem(i) == kTpHerosCharm) m->mItemStatus[2 * i] = 0xFE;
         }
         g_lastCharm = charm;
     }
@@ -703,7 +712,8 @@ void on_meter_draw_xy(ModContext*, void* args, void*, void*) {
     const int n = dMeter2Info_readItemTexture(u8(kTpBowFire + (a - kRingFireArrow)), d->mpItemXYTex[no][cur][0],
                                               static_cast<J2DPicture*>(d->mpItemXY[no]->getPanePtr()), d->mpItemXYTex[no][cur][1],
                                               d->mpItemXYPane[no], NULL, NULL, NULL, NULL, -1);
-    if (n > 1) d->mpItemXYPane[no]->show();  // (TP: its second layer shows when the icon has one)
+    // (TP: its second layer shows when the icon has one)
+    if (n > 1) d->mpItemXYPane[no]->show();
 }
 
 // ---- TP Link mode (Switch Link): X / Y holding a WW item read as empty - TP's HUD shows nothing there and TP
@@ -781,7 +791,8 @@ void ww_item_grant(int item) {
 void ww_item_take(int item) {
     if (item < 0 || item >= kRingCount) return;
     dComIfGs_offItemFirstBit(u8(kTpRingItem0 + item));
-    for (int b = 0; b < 2; b++) {  // off X / Y too (TP's setSelectItem clears a button whose item is gone)
+    // off X / Y too (TP's setSelectItem clears a button whose item is gone)
+    for (int b = 0; b < 2; b++) {
         if (dComIfGs_getSelectItemIndex(b) == kRingSlot0 + item || dComIfGs_getMixItemIndex(b) == kRingSlot0 + item) {
             dComIfGs_setMixItemIndex(b, kNone);
             dComIfGp_setSelectItem(b);

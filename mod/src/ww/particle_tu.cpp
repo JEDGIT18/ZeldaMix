@@ -91,7 +91,8 @@ namespace ww {
 namespace {
 dPa_control_c* g_particleControl = NULL;
 JKRSolidHeap* g_particleHeap = NULL;
-u8* g_jpcData = NULL;  // common.jpc: JPA keeps pointers into it, so it lives as long as the control
+// common.jpc: JPA keeps pointers into it, so it lives as long as the control
+u8* g_jpcData = NULL;
 bool g_particleFailed = false;
 
 // Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does: after the translucent list.

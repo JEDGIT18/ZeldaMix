@@ -75,7 +75,8 @@ const ZmSumoPose kSumoPoses[] = {
 // fall): the stomp, played at WW's own pace so it lands on TP's (its frame 127), and the loss - thrown off backwards as WW
 // throws him (procLargeDamage: DAMFF tipped back, then flat on his back, DAMFFUP from its frame 7). False: in proportion.
 constexpr f32 kShikoLand = 127.0f, kLoseLand = 37.0f;
-f32 s_smLie = 0.0f;    // the loss: 0 standing .. 1 on his back (his place follows TP's root joint: zm_puppet_sumo_place)
+// the loss: 0 standing .. 1 on his back (his place follows TP's root joint: zm_puppet_sumo_place)
+f32 s_smLie = 0.0f;
 bool s_smLanded = false;
 bool zm_sumo_own(int tpAnm, f32 f, int* ww, f32* frame, s16* tip) {
     *tip = 0;
@@ -163,7 +164,8 @@ void zm_sumo_look(daPy_lk_c* b) {
     const bool on = zm_sumo_outfit();
     static int s_was = -1;
     if (on) {
-        b->onNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);  // (his hair: the draw list's katsura)
+        // (his hair: the draw list's katsura)
+        b->onNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
         show_material(md, "ear_3_", false);  // his hat
         show_material(md, "ear_8_", false);  // his belt buckle
     }
@@ -180,7 +182,8 @@ void zm_sumo_look(daPy_lk_c* b) {
 // False: TP Link isn't wrestling.
 bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     s_smBody = b;
-    zm_armour_tunic(b);  // (his clothes run in his own frames only: TP's events dress him for the bout)
+    // (his clothes run in his own frames only: TP's events dress him for the bout)
+    zm_armour_tunic(b);
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     s_smShown = a != NULL && zm_sumo_proc(tpProc);
     if (!s_smShown) {
@@ -206,7 +209,8 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     b->m34F2 = tip;  // (WW's throw tips him back: joint 0)
     if (puppetAnm != ww || (tpAnm != s_smTpAnm && own < 0.0f)) {
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), 0.0f, 0.0f, -1, 4.0f);
-        if (oldTip != 0) b->setOldRootQuaternion(oldTip, 0, 0);  // (the blend starts tipped, as in WW's procLargeDamageUp_init)
+        // (the blend starts tipped, as in WW's procLargeDamageUp_init)
+        if (oldTip != 0) b->setOldRootQuaternion(oldTip, 0, 0);
         puppetAnm = ww;
         ::zm::dev("sumo: TP {:#x} f {:.0f} -> WW {:#x} ({}), TP proc {:#x} mode {:#x}", tpAnm, a->mUnderFrameCtrl[0].getFrame(), ww, pose->what, tpProc, int(a->mMode));
     }
@@ -253,7 +257,8 @@ bool zm_sumo_tp_voice(u32 tpVoice) {
     int v;
     switch (tpVoice) {
     case ::Z2SE_AL_V_SUMO_HARITE_ATK: v = 0; break;   // slap: his attack shout
-    case ::Z2SE_AL_V_SUMO_TUCKLE_ATK: v = 1; break;   // tackle: his big swing shout
+    // tackle: his big swing shout
+    case ::Z2SE_AL_V_SUMO_TUCKLE_ATK: v = 1; break;
     case ::Z2SE_AL_V_SUMO_PUSH_LAST: v = 1; break;    // the winning shove
     case ::Z2SE_AL_V_SUMO_PUSH: v = 19; break;        // pushing: his push / pull effort
     case ::Z2SE_AL_V_SUMO_HOLD_BACK: v = 19; break;
@@ -261,7 +266,8 @@ bool zm_sumo_tp_voice(u32 tpVoice) {
     case ::Z2SE_AL_V_SUMO_HARITE_DMG: v = 2; break;   // slapped: his damage cry
     case ::Z2SE_AL_V_SUMO_HOLDED: v = 2; break;       // caught by a tackle
     case ::Z2SE_AL_V_SUMO_PUSHED_BACK: v = 2; break;
-    case ::Z2SE_AL_V_SUMO_FALL_LOSE: v = 3; break;    // thrown out: his big damage cry
+    // thrown out: his big damage cry
+    case ::Z2SE_AL_V_SUMO_FALL_LOSE: v = 3; break;
     default: return false;
     }
     s_smBody->voiceStart(u32(v));

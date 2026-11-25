@@ -10,7 +10,8 @@ struct ItemIcon {
     const char* szs;   // archive in permanent_2d_<lang>.pack
     const char* tex;   // its timg/*.bflim
     int msgFile;       // 1 message.msbt, 4 message4.msbt (permanent_2d pack)
-    const char* msg;   // the message label whose text goes to icons/<name>.txt (the ring's info window)
+    // the message label whose text goes to icons/<name>.txt (the ring's info window)
+    const char* msg;
 };
 extern const ItemIcon kItemIcons[];
 extern const int kItemIconCount;

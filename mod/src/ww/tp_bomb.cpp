@@ -30,16 +30,20 @@ DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound", Z2SoundHandlePool*(Z2Sou
 namespace zm {
 bool ww_bomb_is_his(fopAc_ac_c* bomb);                              // ww_body.inc -> ww_bomb.inc
 bool ww_bomb_is_his_ptr(const void* p);                             // ww_body.inc -> ww_bomb.inc
-void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft);  // ww_body.inc -> ww_bomb.inc
+// ww_body.inc -> ww_bomb.inc
+void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft);
 void ww_bomb_fuse(fopAc_ac_c* bomb);                                // ww_body.inc -> ww_bomb.inc
 void ww_bomb_explode(fopAc_ac_c* bomb);                             // ww_body.inc -> ww_bomb.inc
 void ww_bomb_forget(fopAc_ac_c* bomb);                              // ww_body.inc -> ww_bomb.inc
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);      // sound.cpp
 
 namespace {
-bool s_nextExplodeIsHis = false;  // tp_bomb_explode_ww: the bomb about to be made explodes with WW's look
-constexpr u32 kWwSeBombExplode = 0x6901;  // JA_SE_OBJ_BOMB_EXPLODE (tww procExplode_init)
-constexpr u32 kWwSeBombFuse = 0x6100;     // JA_SE_OBJ_BOMB_IGNITION (tww execute, every frame it burns)
+// tp_bomb_explode_ww: the bomb about to be made explodes with WW's look
+bool s_nextExplodeIsHis = false;
+// JA_SE_OBJ_BOMB_EXPLODE (tww procExplode_init)
+constexpr u32 kWwSeBombExplode = 0x6901;
+// JA_SE_OBJ_BOMB_IGNITION (tww execute, every frame it burns)
+constexpr u32 kWwSeBombFuse = 0x6100;
 
 // TP's bomb starts its fuse sound every frame it burns (daNbomb_c::execute: mSound.startLevelSound(
 // Z2SE_OBJ_BOMB_IGNITION)); for his bombs WW's fuse sounds instead, started every frame as tww does.
@@ -51,7 +55,8 @@ void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
         daNbomb_c* bomb = reinterpret_cast<daNbomb_c*>(reinterpret_cast<char*>(obj) - offsetof(daNbomb_c, mSound));
         if (ww_bomb_is_his_ptr(bomb)) {
             ww_sound(kWwSeBombFuse, &bomb->current.pos, 0, mods::arg<s8>(args, 3));
-            static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;  // dev: once per bomb
+            // dev: once per bomb
+            static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;
             if (s_traced != fopAcM_GetID(bomb)) {
                 s_traced = fopAcM_GetID(bomb);
                 ::zm::dev("bomb: WW fuse sound for bomb {}", int(s_traced));
@@ -72,7 +77,8 @@ void on_draw(ModContext*, void* args, void* retval, void*) {
         return;
     }
     if (retval) *static_cast<int*>(retval) = 1;
-    if (fopAcM_GetParam(bomb) == daNbomb_c::PRM_NORMAL_BOMB_EXPLODE) return;  // as TP: gone when it blows
+    // as TP: gone when it blows
+    if (fopAcM_GetParam(bomb) == daNbomb_c::PRM_NORMAL_BOMB_EXPLODE) return;
     ww_bomb_draw(bomb, bomb->mpModel->getBaseTRMtx(), bomb->mExTime);
     // TP's shadow under it (daNbomb_c::draw)
     if (bomb->mAcch.GetGroundH() != -G_CM3D_F_INF && !fopAcM_checkCarryNow(bomb)) {
@@ -149,7 +155,8 @@ BOOL explode_init_ww(daNbomb_c* bomb) {
     dComIfG_Ccsp()->Set(&bomb->mCcSph);
     dComIfG_Ccsp()->SetMass(&bomb->mCcSph, 1);
 
-    ww_sound(kWwSeBombExplode, &bomb->current.pos, 0, bomb->mSoundReverb);  // WW's (was Z2SE_OBJ_BOMB_EXPLODE)
+    // WW's (was Z2SE_OBJ_BOMB_EXPLODE)
+    ww_sound(kWwSeBombExplode, &bomb->current.pos, 0, bomb->mSoundReverb);
 
     fopAcM_cancelCarryNow(bomb);
     fopAcM_cancelHookCarryNow(bomb);

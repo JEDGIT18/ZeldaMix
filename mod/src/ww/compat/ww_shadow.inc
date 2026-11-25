@@ -71,8 +71,10 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect, i
                      : equip != fpcM_ERROR_PROCESS_ID_e ? ww::fopAcM_SearchByID(equip) : nullptr;
     if (held != nullptr) add(held->model);
     // TP's own items with him, by TP's rules
-    if (link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) add(link->mpKanteraModel);  // lantern
-    if (ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {  // Ball and Chain
+    // lantern
+    if (link->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1)) add(link->mpKanteraModel);
+    // Ball and Chain
+    if (ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
         if (link->mItemVar0.field_0x3018 == 0 || link->mItemVar0.field_0x3018 == 8) {
             add(link->mHeldItemModel);
         } else if (fopAcM_gc_c::gndCheck(&link->mIronBallBgChkPos)) {

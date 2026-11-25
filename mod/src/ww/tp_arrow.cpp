@@ -17,23 +17,31 @@
 // The process methods (static, called through TP's method table)
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_execute", int(daArrow_c*), ArrowExecute);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_arrow.cpp#daArrow_draw", int(daArrow_c*), ArrowDraw);
-DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);  // (TP's bow on Epona: the ring's bow combos)
+// (TP's bow on Epona: the ring's bow combos)
+DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);
 
 namespace ww {
-bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not one of his
+// ww_actors.inc: false = not one of his
+bool zm_shell_execute(fopAc_ac_c* shell);
 bool zm_shell_draw(fopAc_ac_c* shell);
-J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
-bool zm_horse_fp_shot();   // ww_horse.inc: TP's arrow let go in his first-person bow view on Epona
+// ww_horse.inc: TP Link's own on Epona, drawn as his WW one
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);
+// ww_horse.inc: TP's arrow let go in his first-person bow view on Epona
+bool zm_horse_fp_shot();
 int zm_horse_arrow_aim();  // ww_horse.inc: (dev) HORSEARROWAIM
-J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp);  // ww_horse.inc: his WW arrow model drawn for this TP arrow
-void zm_horse_arrow_after(fopAc_ac_c* tp);  // ww_actors.inc: a magic arrow combo on Epona runs WW's arrow with TP's
+// ww_horse.inc: his WW arrow model drawn for this TP arrow
+J3DModel* zm_horse_arrow_of(fopAc_ac_c* tp);
+// ww_actors.inc: a magic arrow combo on Epona runs WW's arrow with TP's
+void zm_horse_arrow_after(fopAc_ac_c* tp);
 }  // namespace ww
 
 namespace zm {
-extern cXyz g_fpEye, g_fpDir;  // ww_body.inc: his first-person bow view's eye and direction
+// ww_body.inc: his first-person bow view's eye and direction
+extern cXyz g_fpEye, g_fpDir;
 
 fopAc_ac_c* tp_arrow_create(const cXyz* pos, int roomNo) {
-    return fopAcM_fastCreate(fpcNm_ARROW_e, 0, pos, roomNo, nullptr, nullptr, -1, nullptr, nullptr);  // normal arrow
+    // normal arrow
+    return fopAcM_fastCreate(fpcNm_ARROW_e, 0, pos, roomNo, nullptr, nullptr, -1, nullptr, nullptr);
 }
 
 void tp_arrow_delete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
@@ -52,7 +60,8 @@ struct HsShot {
 HsShot s_hsShots[8];
 int s_hsShotNext = 0;
 void horse_fp_arrow(daArrow_c* a) {
-    const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;  // (TP: 1 shot, 2 shot from its aim view)
+    // (TP: 1 shot, 2 shot from its aim view)
+    const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
     if (flying && ww::zm_horse_fp_shot()) {
         for (HsShot& h : s_hsShots)
             if (h.id == fopAcM_GetID(a)) return;
@@ -69,7 +78,8 @@ void horse_fp_arrow(daArrow_c* a) {
         const f32 v = a->field_0x99c;
         const f32 c = cM_scos(a->current.angle.x);
         const cXyz oldDir(c * cM_ssin(a->current.angle.y), cM_ssin(a->current.angle.x), c * cM_scos(a->current.angle.y));
-        const cXyz push = a->speed - oldDir * v;  // (Epona's run: TP adds her speed)
+        // (Epona's run: TP adds her speed)
+        const cXyz push = a->speed - oldDir * v;
         // (it leaves from his nocked WW arrow, where the view shows it - its model's place in his hand last drawn:
         // the nock end; WW's arrow on foot starts there too)
         if (J3DModel* m = ww::zm_horse_arrow_of(a); m != nullptr && ww::zm_horse_arrow_aim() == 1) {
@@ -137,7 +147,8 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
         a->mEquipItem = dItemNo_NONE_e;
         r = AlinkNewItemChange::g_orig(a, btn);
         a->mEquipItem = keep;
-        if (a->mItemTrigger & (1 << btn)) {  // (TP asks every frame for both buttons; it acts on a press)
+        // (TP asks every frame for both buttons; it acts on a press)
+        if (a->mItemTrigger & (1 << btn)) {
             ::zm::dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}", btn == 0 ? "X" : "Y",
                 int(ww_ring_select(a->mSelectItemId)), int(ww_ring_select(btn)), r);
         }

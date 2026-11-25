@@ -451,7 +451,8 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
                         o[3] = uint8_t((b >> 4) * 17);
                         break;
                     }
-                    case 3: o[3] = v.u8(p + 2 * size_t(i)); o[0] = o[1] = o[2] = v.u8(p + 2 * size_t(i) + 1); break;  // IA8
+                    // IA8
+                    case 3: o[3] = v.u8(p + 2 * size_t(i)); o[0] = o[1] = o[2] = v.u8(p + 2 * size_t(i) + 1); break;
                     case 4: rgb565(v.u16(p + 2 * size_t(i)), o); break;
                     case 5: rgb5a3(v.u16(p + 2 * size_t(i)), o); break;
                     case 8: {  // C4
@@ -467,7 +468,8 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
                     if (x < w && y < h) std::memcpy(&rgba[(size_t(y) * w + x) * 4], o, 4);
                 }
             }
-            const size_t bpp4 = (fmt == 0 || fmt == 8) ? 1 : (fmt == 1 || fmt == 2 || fmt == 9) ? 2 : 4;  // 4-bit units
+            // 4-bit units
+            const size_t bpp4 = (fmt == 0 || fmt == 8) ? 1 : (fmt == 1 || fmt == 2 || fmt == 9) ? 2 : 4;
             p += size_t(bw) * size_t(bh) * bpp4 / 2;
         }
     }

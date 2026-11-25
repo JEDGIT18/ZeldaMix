@@ -31,7 +31,8 @@ bool dev_key_stick(float* x, float* y);  // lab only, devstick.cpp
 namespace ww {
 inline s16 zm_stick_angle(u32 p) {
     float x, y;
-    if (::zm::dev_key_stick(&x, &y)) return s16((0x8000 / 3.1415926f) * atan2f(x, -y));  // as JUTGamePad
+    // as JUTGamePad
+    if (::zm::dev_key_stick(&x, &y)) return s16((0x8000 / 3.1415926f) * atan2f(x, -y));
     return mDoCPd_c::getStickAngle(p);
 }
 inline f32 zm_stick_value(u32 p) {
@@ -48,7 +49,8 @@ inline bool mDoCPd_R_LOCK_TRIGGER(u32 p) { return mDoCPd_c::getTrigLockR(p); }
 #include "ww/compat/ww_absent.gen.hpp"
 
 inline daShip_c* dComIfGp_getShipActor() { return nullptr; }       // no ship in TP
-inline fopAc_ac_c* dComIfGp_getCb1Player() { return nullptr; }    // Medli/Makar partner: none
+// Medli/Makar partner: none
+inline fopAc_ac_c* dComIfGp_getCb1Player() { return nullptr; }
 inline BOOL daSea_ChkArea(f32, f32) { return FALSE; }              // no Great Sea
 inline f32 daSea_calcWave(f32, f32) { return 0.0f; }
 // WW's water colours (the sea's background colours BG1 C0/K0: tww d_kankyo.cpp dKy_get_seacolor) tint

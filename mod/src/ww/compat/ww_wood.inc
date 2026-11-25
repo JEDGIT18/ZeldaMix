@@ -22,9 +22,12 @@
 
 namespace ww {
 namespace {
-const Vec kBladeTop = {45.0f, -31.0f, 0.0f};  // tww nsword_top (Hero's Sword, on SWAroot)
-const Vec kTpTop = {100.0f, 0.0f, 0.0f};      // TP l_swordTopLocalN (Ordon and Wooden Sword)
-const f32 kSwordScale = 0.546f;               // |nsword_top| / 100: TP's Wooden Sword as long as the Hero's (his Ordon Sword)
+// tww nsword_top (Hero's Sword, on SWAroot)
+const Vec kBladeTop = {45.0f, -31.0f, 0.0f};
+// TP l_swordTopLocalN (Ordon and Wooden Sword)
+const Vec kTpTop = {100.0f, 0.0f, 0.0f};
+// |nsword_top| / 100: TP's Wooden Sword as long as the Hero's (his Ordon Sword)
+const f32 kSwordScale = 0.546f;
 // on his back: TP's cord material shown; the grip where the Hero's Sword hilt sits (tww setItemModel: podA x
 // transS(-11.25, 4.5, 0.45)), the blade down his sheath line (the sheath podms runs along podA +x)
 f32 s_back[6] = {-11.25f, 4.5f, 0.45f, 0.0f, 0.0f, 0.0f};
@@ -69,14 +72,16 @@ J3DModel* wood_model(daPy_lk_c* b) {
     u32 got = 0;
     if (bmd != nullptr) {
         if (JKRArchive* arc = JKRArchive::mount(kArc, JKRArchive::MOUNT_DVD, heap, JKRArchive::MOUNT_DIRECTION_HEAD)) {
-            got = arc->readResource(bmd, kSize, u32(0), "al_SWB.bmd");  // (by name anywhere in the archive, as TP's getRes)
+            // (by name anywhere in the archive, as TP's getRes)
+            got = arc->readResource(bmd, kSize, u32(0), "al_SWB.bmd");
             arc->unmount();
         }
     }
     if (got != 0) s_wood.data = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
     if (s_wood.data != nullptr) {
         const int n = zm_toon_model_data(b, s_wood.data, heap, zm_gear_band(true));
-        s_wood.model = ::mDoExt_J3DModel__create(s_wood.data, 0x80000, 0x37221226);  // his item models' diff flags, + 4: TP's ambient each frame
+        // his item models' diff flags, + 4: TP's ambient each frame
+        s_wood.model = ::mDoExt_J3DModel__create(s_wood.data, 0x80000, 0x37221226);
         ::zm::dev("wood: TP's Wooden Sword (al_SWB from {}, {} bytes), {} of {} materials toon-shaded", kArc, got, n,
             int(s_wood.data->getMaterialNum()));
     } else {
@@ -145,7 +150,8 @@ void zm_wood_frame(daPy_lk_c* b) {
         ::mDoMtx_stack_c::ZrotM(s_bladeAngle);
         // lab, live: a line WOODHAND=tx,ty,tz,rxDeg,ryDeg,rzDeg,sx,syz in the tuning file (ZM_DEV_LANTERN_FILE), re-read every
         // 10 frames: along the blade, across, ..., the scale of its length / thickness
-        static f32 s_hand[8] = {2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.6f};  // (user, 2026-11-24: his fist on the wrapped handle)
+        // (user, 2026-11-24: his fist on the wrapped handle)
+        static f32 s_hand[8] = {2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.6f};
         static int s_handTick = 0;
         static const char* s_handFile = std::getenv("ZM_DEV_LANTERN_FILE");
         if (s_handFile != nullptr && (s_handTick++ % 10) == 0) {
@@ -179,7 +185,8 @@ void zm_wood_frame(daPy_lk_c* b) {
     sword->setBaseTRMtx(s_wood.mtx);
     sword->calc();
     s_wood.placed = true;
-    if (s_wood.inHand) ::mDoMtx_multVec(s_wood.mtx, &kTpTop, &b->mSwordTopPos);  // TP: the held model's tip
+    // TP: the held model's tip
+    if (s_wood.inHand) ::mDoMtx_multVec(s_wood.mtx, &kTpTop, &b->mSwordTopPos);
     if (wood_trace()) {
         static int s_n = 0;
         if ((s_n++ % 30) == 0) {

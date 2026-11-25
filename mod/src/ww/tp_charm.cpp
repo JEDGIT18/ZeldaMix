@@ -62,16 +62,19 @@
 
 namespace zm {
 bool link_tp_mode();                      // ww_linkswitch.inc
-bool ww_link_shown();                     // hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
+// hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
+bool ww_link_shown();
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
-u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);  // ww/sound.cpp
+// ww/sound.cpp
+u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
 bool heros_charm_worn();
 bool heros_charm_mask_shown();
 
 namespace {
 
 constexpr u8 kWornBit = 8;                              // unk29 bit 3
-constexpr u32 kSeEquipOn = 0x08B7, kSeEquipOff = 0x08B8;  // JA_SE_ITEM_EQUIP_ON / OFF (WW d_menu_collect.cpp)
+// JA_SE_ITEM_EQUIP_ON / OFF (WW d_menu_collect.cpp)
+constexpr u32 kSeEquipOn = 0x08B7, kSeEquipOff = 0x08B8;
 
 // the boss bar's fights and how far each really is: ww/tp_charm_boss.cpp (per-boss TP progress sources, critic r1)
 int boss_rank(s16 name) { return charm_boss_rank(name); }
@@ -85,7 +88,8 @@ struct Seen {
 };
 std::unordered_map<fpc_ProcID, Seen> g_seen;
 u32 g_frame = 0;
-fopAc_ac_c* g_boss = nullptr;  // this frame's boss (tp_charm_boss.cpp), found by the scan
+// this frame's boss (tp_charm_boss.cpp), found by the scan
+fopAc_ac_c* g_boss = nullptr;
 int g_bossRank = 99;
 CharmBoss g_bossInfo;          // its progress / state
 
@@ -116,7 +120,8 @@ int max_health(const fopAc_ac_c* a) {
 // ---- the bars' state (WW's counters: sub_meter_class mUserArea fields) ----
 struct Zako {
     int fade = 0;                                      // WW field_0x0560.mUserArea: 0..10
-    fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;           // the target shown (kept while it fades out)
+    // the target shown (kept while it fades out)
+    fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
     f32 ratio = 1.0f;                                  // health / max
     int hp = -1, max = -1;                             // (traces)
 } g_zako;
@@ -126,8 +131,10 @@ struct Boss {
     int intro = 0;   // WW field_0x0448[0]: 0..30 (rise 10, fill 20)
     int fade = 0;    // WW field_0x0448[1]: 0..10
     f32 ratio = 1.0f;
-    int skull = 0, skullEnd = 400;  // WW field_0x03d8 / 0x0410: chatter counter, next chatter (300..500)
-    int eye = 0, eyeEnd = 96;       // WW field_0x0368 / 0x03a0: eye phase counter, its length ((40..58) x 2)
+    // WW field_0x03d8 / 0x0410: chatter counter, next chatter (300..500)
+    int skull = 0, skullEnd = 400;
+    // WW field_0x0368 / 0x03a0: eye phase counter, its length ((40..58) x 2)
+    int eye = 0, eyeEnd = 96;
     bool eyeOn = false;             // WW bossEyeFlag
     int hp = -1, max = -1;
 } g_bossBar;
@@ -242,7 +249,8 @@ void boss_frame(bool show) {
     }
     if (b != nullptr) {
         const int max = 1000, hp = int(info.fill * 1000.0f + 0.5f);
-        if (fopAcM_GetID(b) != s.id) {  // a new fight: WW's intro again (WW: a new meter per stage)
+        // a new fight: WW's intro again (WW: a new meter per stage)
+        if (fopAcM_GetID(b) != s.id) {
             s = Boss();
             s.id = fopAcM_GetID(b);
             s.skullEnd = int(cM_rndF(200.0f) + 300.0f);
@@ -324,10 +332,12 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
     if (t != nullptr) {
         cXyz p;
         mDoLib_project(&t->attention_info.position, &p);
-        if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) s_last = p;  // (critic r1: behind the camera it projects far out)
+        // (critic r1: behind the camera it projects far out)
+        if (std::fabs(p.x) < 1e4f && std::fabs(p.y) < 1e4f) s_last = p;
     }
     if (std::fabs(s_last.x) >= 1e4f || std::fabs(s_last.y) >= 1e4f) return;
-    const f32 a = hud * (f32(g_zako.fade) / 10.0f) * (f32(g_zako.fade) / 10.0f);  // WW fopMsgM_valueIncrease(10, n, 0)
+    // WW fopMsgM_valueIncrease(10, n, 0)
+    const f32 a = hud * (f32(g_zako.fade) / 10.0f) * (f32(g_zako.fade) / 10.0f);
     // WWHD (critic r1, _ref/wwhd_bow aim_locked): the frame's top-left corner at the lock arrow's tip (the attention point,
     // the arrow's model origin: ww_attention.cpp); on the right half (WW's flip) its top-right corner there
     const f32 barW = 95.0f * s;
@@ -377,7 +387,8 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
         moved = false;
         const f32 lift = y1 - newBottom;
         for (int i = 0; i < n; ++i) {
-            if (boxes[i][1] <= y0 - lift || boxes[i][0] >= y1 - lift) continue;  // (clear of it)
+            // (clear of it)
+            if (boxes[i][1] <= y0 - lift || boxes[i][0] >= y1 - lift) continue;
             if (boxes[i][0] - 4.0f * s < newBottom) newBottom = boxes[i][0] - 4.0f * s, moved = true;
         }
     }
@@ -410,7 +421,8 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     } else if (b.intro < 30) {
         scale = b.ratio * f32(b.intro - 10) / 20.0f;
     }
-    const f32 baseY = cy + 301.0f * sH;  // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
+    // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
+    const f32 baseY = cy + 301.0f * sH;
     // its whole extent (the skull at -219.5 .. the frame's end at 220, 18.2 up / down) against TP's bottom HUD row
     static f32 s_lift = 0.0f;
     const f32 hudLift = boss_bar_lift(g_drawMeter, cx - 219.5f * s, cx + 220.0f * s, baseY - 18.2f * s, baseY + 18.2f * s, s, narrow);
@@ -423,7 +435,8 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     box(g, nx - 176.0f * s, ny - 11.55f * s, nx + 220.0f * s, ny + 11.55f * s, 36, 0, 0, 160.0f * a);
     box(g, nx - 171.0f * s, ny - 7.0f * s, nx + 215.0f * s, ny + 7.0f * s, 0, 0, 0, 245.0f * a);
     const f32 full = 380.0f * s;
-    bar(g, nx - 168.0f * s, ny, full, full * scale, 4.0f * s, 4, 255.0f * a);  // (WWHD: fixed stripes, right-cropped)
+    // (WWHD: fixed stripes, right-cropped)
+    bar(g, nx - 168.0f * s, ny, full, full * scale, 4.0f * s, 4, 255.0f * a);
     // the skull L_LoopBossIcon_00 at -202: skull 50 x 42 at (0, 3), jaw 50 x 12 at (0, -14), both scaled 0.7; eyes 12 x 12
     // at (-10.1 / 10, -1) in the skull's space (glow, alpha); the chatter lifts the skull and drops the jaw
     const f32 lift = b.fade >= 10 ? skull_lift(b.skull) : 0.0f;
@@ -503,7 +516,8 @@ void heros_charm_frame() {
 void heros_charm_draw(dMeter2Draw_c* d) {
     if (g_zako.fade <= 0 && g_bossBar.fade <= 0) return;
     if (d == nullptr || d->mpLifeParent == nullptr) return;
-    const f32 hud = d->mpLifeParent->getAlphaRate();  // (TP's HUD: hidden in menus etc., as the magic meter)
+    // (TP's HUD: hidden in menus etc., as the magic meter)
+    const f32 hud = d->mpLifeParent->getAlphaRate();
     if (hud <= 0.0f) return;
     J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
     if (g == nullptr) return;
@@ -514,7 +528,8 @@ void heros_charm_draw(dMeter2Draw_c* d) {
     const f32 right = mDoGph_gInf_c::getMaxXF(), bottom = mDoGph_gInf_c::getMaxYF();
     const f32 sH = (bottom - top) / 720.0f;
     const f32 halfW = 0.5f * (right - left);
-    const f32 s = std::min(sH, halfW / 375.0f);  // (16:9: the bar's 450 units are 35 % of the width; kept in narrow windows)
+    // (16:9: the bar's 450 units are 35 % of the width; kept in narrow windows)
+    const f32 s = std::min(sH, halfW / 375.0f);
     draw_zako(g, left, right, s, hud);
     g_drawMeter = d;
     draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, sH, hud);

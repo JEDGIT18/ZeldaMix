@@ -14,7 +14,8 @@
 #include <cstdlib>
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setRollJump", int(daAlink_c*, f32, f32, s16), AlinkSetRollJump);
-DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**), GraExecuteDev);  // lab only
+// lab only
+DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**), GraExecuteDev);
 
 namespace ww {
 void zm_roll_jump_request(f32 h, f32 v, s16 angle);  // ww_cannon.inc

@@ -25,14 +25,21 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw", int(daBoome
 DEFINE_HOOK(&daBoomerang_c::setEffect, BoomerangSetEffect);
 
 namespace ww {
-bool zm_shell_execute(fopAc_ac_c* shell);  // ww_actors.inc: false = not his boomerang
+// ww_actors.inc: false = not his boomerang
+bool zm_shell_execute(fopAc_ac_c* shell);
 bool zm_shell_draw(fopAc_ac_c* shell);
-J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);  // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
-bool zm_horse_shot_mode();  // ww_horse.inc: TP Link on Epona throwing TP's boomerang, he drawn
-void zm_horse_boom_execute(fopAc_ac_c* tp);  // ww_horse.inc: his WW boomerang's flight pose and trail
-bool zm_horse_boom_ours(fopAc_ac_c* tp);  // ww_horse.inc: TP's boomerang thrown from Epona (its whole flight)
-void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);  // ww_actors.inc
-bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);  // ww_actors.inc
+// ww_horse.inc: TP Link's own on Epona, drawn as his WW one
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);
+// ww_horse.inc: TP Link on Epona throwing TP's boomerang, he drawn
+bool zm_horse_shot_mode();
+// ww_horse.inc: his WW boomerang's flight pose and trail
+void zm_horse_boom_execute(fopAc_ac_c* tp);
+// ww_horse.inc: TP's boomerang thrown from Epona (its whole flight)
+bool zm_horse_boom_ours(fopAc_ac_c* tp);
+// ww_actors.inc
+void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);
+// ww_actors.inc
+bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);
 fopAc_ac_c* zm_boomerang_shell();                                     // ww_actors.inc
 f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 }  // namespace ww
@@ -102,7 +109,8 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
     // which would tilt the whirlwind
     const s16 roll = b->shape_angle.z;
     b->shape_angle.z = 0;
-    b->m_modelRotY -= 0x1F00;  // TP's setRotAngle spin (its sparkles hang off the spinning blade); WW plays the fly sound
+    // TP's setRotAngle spin (its sparkles hang off the spinning blade); WW plays the fly sound
+    b->m_modelRotY -= 0x1F00;
     b->setMoveMatrix();
     b->shape_angle.z = roll;
     // TP's setEffect without its ground effects (user: no dust ring under the boomerang): the
@@ -193,7 +201,8 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
     } else if (b->m_acch.GetGroundH() > center.y) {
         center.y = b->m_acch.GetGroundH();
     }
-    b->m_windAtCyl.SetC(cXyz(b->current.pos.x, center.y, b->current.pos.z));  // (TP's wind: its rules stay)
+    // (TP's wind: its rules stay)
+    b->m_windAtCyl.SetC(cXyz(b->current.pos.x, center.y, b->current.pos.z));
     b->m_windAtCyl.SetH(std::max(b->current.pos.y - center.y, 0.01f));
     if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) e->stopDrawParticle();
 }
@@ -238,7 +247,8 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     fopAc_ac_c* attacker = CcAtCheck::g_orig(enemy, info);
     if (windShell) {
         windShell->m_windAtCyl.SetAtAtp(0);
-        ww_boomerang_hit_mark(enemy, windShell->current.pos);  // the boomerang's hit spark
+        // the boomerang's hit spark
+        ww_boomerang_hit_mark(enemy, windShell->current.pos);
     }
     if (retval) *static_cast<fopAc_ac_c**>(retval) = attacker;
     if (!enemy || !attacker || info->mAttackPower == 0) return;
@@ -248,7 +258,8 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     const int dealt = std::max(1, int(f32(full) * scale + 0.5f));
     info->mAttackPower = u16(dealt);
     enemy->health = s16(before - dealt);
-    if (enemy->health > 0 && info->mHitStatus == 2) info->mHitStatus = 0;  // TP's full hit would have killed it
+    // TP's full hit would have killed it
+    if (enemy->health > 0 && info->mHitStatus == 2) info->mHitStatus = 0;
     if (enemy->health <= 0) {
         enemy->health = 0;
         info->mHitStatus = 2;
@@ -266,7 +277,8 @@ ModResult install_boomerang_hooks(ModError* error) {
         return mods::set_error(error, MOD_ERROR, "could not hook daBoomerang_Draw");
     }
     if (mods::hook::replace<BoomerangSetEffect>(on_boomerang_set_effect) != MOD_OK) {
-        ::zm::dev("could not hook daBoomerang_c::setEffect (Epona: TP's ground effects stay)");  // not fatal
+        // not fatal
+        ::zm::dev("could not hook daBoomerang_c::setEffect (Epona: TP's ground effects stay)");
     }
     if (mods::hook::replace<CcAtCheck>(on_cc_at_check) != MOD_OK) {
         return mods::set_error(error, MOD_ERROR, "could not hook cc_at_check");

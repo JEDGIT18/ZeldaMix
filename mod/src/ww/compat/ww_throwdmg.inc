@@ -82,7 +82,8 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
     if (s_td.req) {
         s_td.req = false;
         const bool sameProc = s_td.kind == 1 ? b->mCurProc == daPy_lk_c::daPyProc_FALL_e
-                                             : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;  // (TP: commonProcInitNotSameProc)
+                                             // (TP: commonProcInitNotSameProc)
+                                             : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;
         if (sameProc || (!s_td.anyTime && ::dComIfGp_event_runCheck())) {
             ::zm::dev("throw damage: ignored ({})", sameProc ? "already thrown" : "event running");
             zm_throw_flags(s_td.active && zm_throw_proc(b) && !b->mAcch.ChkGroundHit());
@@ -92,7 +93,8 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
             if (s_td.kind == 1) {
                 b->procFall_init(0, 4.0f);  // (TP procFallInit(4))
             } else {
-                b->procLargeDamage_init(-10, 1, 0, 0);  // WW: direction from current.angle.y against his facing
+                // WW: direction from current.angle.y against his facing
+                b->procLargeDamage_init(-10, 1, 0, 0);
                 b->seStartOnlyReverb(JA_SE_LK_DAMAGE_LARGE);
                 b->gravity = ::daAlinkHIO_damLarge_c0::m.mGravity;
             }
@@ -104,7 +106,8 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
             b->mAcch.ClrGroundHit();
             ::dComIfGp_getVibration().StartShock(6, 0x1F, ::cXyz(0.0f, 1.0f, 0.0f));
             const int lifeBefore = ::dComIfGs_getLife();
-            zm_damage_point(b, -f32(s_td.damage));  // TP setDamagePointNormal(damage): TP's damage path
+            // TP setDamagePointNormal(damage): TP's damage path
+            zm_damage_point(b, -f32(s_td.damage));
             s_td.active = true;
             zm_throw_flags(true);
             ::zm::dev("throw damage: kind {} angle {:#x} H {:.1f} V {:.1f} damage {} (life {} -> {}) from ({:.0f}, {:.0f}, {:.0f}) proc {:#x}",

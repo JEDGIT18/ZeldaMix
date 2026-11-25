@@ -27,7 +27,8 @@
 
 namespace zm {
 namespace {
-fpc_ProcID s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // what TP Link's grab holds for WW Link
+// what TP Link's grab holds for WW Link
+fpc_ProcID s_mirrored = fpcM_ERROR_PROCESS_ID_e;
 
 // TP's carry objects (pots, balls...): the actors whose carry TP's objects check through TP Link's grab
 bool tp_carry_object(fopAc_ac_c* actor) {
@@ -62,7 +63,8 @@ void dev_spawn_sols(daAlink_c* alink) {
     if (s_on <= 0) return;
     if (++s_frames == 60 && s_on == 3) fopAcIt_Executor(dev_sol_door_ok, nullptr);
     if (s_frames != 30) return;
-    if (s_on == 4) {  // =4: Sol A where TP gives it (a Phantom Zant arena, D_MN08B room 51), no progress bits
+    // =4: Sol A where TP gives it (a Phantom Zant arena, D_MN08B room 51), no progress bits
+    if (s_on == 4) {
         csXyz ang(0, 0, s16(daObjCarry_c::TYPE_BALL_S << 1));
         cXyz pos = alink->current.pos;  // (in front of him: A lifts it)
         pos.x += 70.0f * cM_ssin(alink->shape_angle.y);
@@ -98,7 +100,8 @@ int dev_door_sw_one(void* a, void*) {
 void dev_door_sw(daAlink_c* alink) {
     static const bool s_on = [] { const char* v = std::getenv("ZM_DEV_DOORSW"); return v && *v == '1'; }();
     static int s_frames = 0;
-    static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;  // (each stage: a new TP Link)
+    // (each stage: a new TP Link)
+    static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;
     if (s_link != fopAcM_GetID(alink)) s_frames = 0;
     s_link = fopAcM_GetID(alink);
     if (!s_on || ++s_frames != 20) return;
@@ -185,7 +188,8 @@ void dev_trace(daAlink_c* alink) {
     t.key += fmt::format("|{}", int(alink->getGrabActorID()));
     static std::string s_last;
     static int s_frames = 0;
-    if (t.key != s_last || ++s_frames % 60 == 0) {  // on changes, and once a second
+    // on changes, and once a second
+    if (t.key != s_last || ++s_frames % 60 == 0) {
         s_last = t.key;
         static int s_lines = 0;
         if (s_lines++ < 600) ::zm::dev("swball:{}", t.full);

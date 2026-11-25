@@ -18,7 +18,8 @@ namespace zm {
 void dev_write(const std::string& line);  // devlog.cpp
 
 namespace {
-std::atomic<long long> g_since{0};  // steady-clock ms when the watched call began, 0 = not in one
+// steady-clock ms when the watched call began, 0 = not in one
+std::atomic<long long> g_since{0};
 std::atomic<int> g_dumps{0};
 const char* g_dir = nullptr;
 

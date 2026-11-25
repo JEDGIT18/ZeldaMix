@@ -26,7 +26,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*), CowExecu
 DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
 
 namespace ww {
-bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);  // ww_goroncatch.inc
+// ww_goroncatch.inc
+bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);
 f32 zm_gc_hold_w(fopAc_ac_c* t);
 s16 zm_gc_hold_turn(fopAc_ac_c* t);
 void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w);
@@ -79,7 +80,8 @@ void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
         MtxP j = g->mpModelMorf->getModel()->getAnmMtx(0);
         ww::zm_gc_trace_drawn(g, cXyz(j[0][3], j[1][3], j[2][3]), ww::zm_gc_hold_w(g));
     }
-    static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev
+    // dev
+    static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
     if (s_trace) {
         ::zm::dev("catch trace: held Goron TP ({:.0f}, {:.0f}, {:.0f}) -> drawn ({:.0f}, {:.0f}, {:.0f})", tp.x, tp.y, tp.z, held.x, held.y, held.z);
     }
@@ -116,7 +118,8 @@ struct CowDraw {
     Mtx bodyOnBase;
     Mtx lastHeld;      // its body as last drawn held
     bool held = false;
-    bool hadCull = false;  // fopAcStts_CULL_e cleared while cow_draw_body shifts baseTRMtx
+    // fopAcStts_CULL_e cleared while cow_draw_body shifts baseTRMtx
+    bool hadCull = false;
     int post = -1;     // TP flight frames since the release (-1: none)
 };
 CowDraw s_cow;
@@ -130,7 +133,8 @@ void rot_only(CMtxP m, Mtx out) {  // (its rotation, columns unit length)
     out[1][3] = m[1][3];
     out[2][3] = m[2][3];
 }
-void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {  // rotation slerp, position lerp
+// rotation slerp, position lerp
+void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {
     Mtx ra, rb;
     rot_only(a, ra);
     rot_only(b, rb);
@@ -165,7 +169,8 @@ void cow_draw_body(daCow_c* c, CMtxP D) {
 
 int on_cow_execute_impl(daCow_c* c) {
     const int r = CowExecute::g_orig(c);
-    static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;  // dev: where TP's throw puts it
+    // dev: where TP's throw puts it
+    static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
     if (s_trace && c->mpMorf != nullptr && c->mCrazy == daCow_c::Crazy_Throw && c->mExecute <= 3) {
         static u8 s_lastExec = 0xFF;
         static int s_n = 0;
@@ -178,7 +183,8 @@ int on_cow_execute_impl(daCow_c* c) {
                       c->current.pos.absXZ(pl->current.pos), u16(s16(cLib_targetAngleY(&pl->current.pos, &jp) - pl->shape_angle.y)),
                       jp.absXZ(pl->current.pos), u16(pl->shape_angle.y));
         }
-        if (c->mExecute == 1 && s_lastExec == 0) {  // TP's release: its move from where it was caught, in its own frame
+        // TP's release: its move from where it was caught, in its own frame
+        if (c->mExecute == 1 && s_lastExec == 0) {
             cXyz d = c->current.pos - c->mTarget;
             mDoMtx_stack_c::YrotS(s16(-c->shape_angle.y));
             mDoMtx_stack_c::multVecSR(&d, &d);
@@ -192,7 +198,8 @@ int on_cow_execute_impl(daCow_c* c) {
     const unsigned id = unsigned(fopAcM_GetID(c));
     cXyz held;
     const bool holding = ww::zm_gc_hold(c, c->current.pos, &held);
-    if (!ww::zm_gc_goat_draw_on()) {  // dev: the old way (its base over his hands, eased back to TP's before the release)
+    // dev: the old way (its base over his hands, eased back to TP's before the release)
+    if (!ww::zm_gc_goat_draw_on()) {
         if (holding) {
             const f32 w = ww::zm_gc_hold_w(c);
             csXyz ang = c->mSavedAngle;
@@ -212,10 +219,12 @@ int on_cow_execute_impl(daCow_c* c) {
         ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), holding ? ww::zm_gc_hold_w(c) : 0.0f);
         return r;
     }
-    f32 k = 0.0f;  // (held: how far up; after the release: how far still from TP's flight)
+    // (held: how far up; after the release: how far still from TP's flight)
+    f32 k = 0.0f;
     Mtx D;
     if (holding) {
-        if (!s_cow.cap || s_cow.id != id) {  // (the lift starts: its body against TP's base for it)
+        // (the lift starts: its body against TP's base for it)
+        if (!s_cow.cap || s_cow.id != id) {
             s_cow.id = id;
             s_cow.cap = true;
             Mtx base, inv;
@@ -242,7 +251,8 @@ int on_cow_execute_impl(daCow_c* c) {
         s_cow.post = -1;
     } else if (s_cow.held && s_cow.id == id && c->mCrazy == daCow_c::Crazy_Throw && c->mExecute != daCow_c::Execute_0 &&
                s_cow.post + 1 < ww::zm_gc_goat_fly_in()) {
-        s_cow.post++;  // (TP flies it: from where he held it onto TP's flight, smoothly)
+        // (TP flies it: from where he held it onto TP's flight, smoothly)
+        s_cow.post++;
         f32 t = f32(s_cow.post + 1) / f32(ww::zm_gc_goat_fly_in());
         t = t * t * (3.0f - 2.0f * t);
         k = 1.0f - t;

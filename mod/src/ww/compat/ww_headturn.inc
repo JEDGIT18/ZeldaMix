@@ -6,7 +6,8 @@
 // 0x80) aims at the same point, with TP's sideways limit (zm_neck_max_h). Item gets keep their own look.
 
 namespace {
-bool s_zmHeadTalk = false;  // he looks at TP's look target (mode flag 0x80 ours)
+// he looks at TP's look target (mode flag 0x80 ours)
+bool s_zmHeadTalk = false;
 }  // namespace
 
 // Before his frame in TP's event (zm_puppet_frame: g_zmPuppetLook is what setNeckAngle aims at)
@@ -47,7 +48,8 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
     static int s_frames = 0, s_line = 0;
     static bool s_envDone = false;
     bool order = false;
-    static int s_talkLine = 0, s_talkAngle = 0;  // TALKTO=profile,n[,angle]: a talk with the nearest of that profile
+    // TALKTO=profile,n[,angle]: a talk with the nearest of that profile
+    static int s_talkLine = 0, s_talkAngle = 0;
     int talkTo = 0;
     ++s_frames;
     if (s_env != nullptr && !s_envDone && s_frames >= int(std::atof(s_env) * 30.0f)) {
@@ -96,7 +98,8 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
             cXyz p(find.best->current.pos.x + 120.0f * cM_ssin(ang), find.best->current.pos.y + 20.0f,
                    find.best->current.pos.z + 120.0f * cM_scos(ang));
             alink->current.pos = alink->old.pos = p;
-            alink->shape_angle.y = alink->current.angle.y = s16(ang + 0x8000);  // (TP Link lab)
+            // (TP Link lab)
+            alink->shape_angle.y = alink->current.angle.y = s16(ang + 0x8000);
             if (body != nullptr) {
                 body->current.pos = body->old.pos = p;
                 body->mAcch.m_gnd.ClearPi();

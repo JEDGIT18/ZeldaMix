@@ -67,10 +67,12 @@ struct TpShield {
     J3DModel* model[2] = {};
     bool missing[2] = {};
     int cur = -1;         // the TP shield placed this frame (0 Ordon, 1 Wooden), -1 none
-    bool inHand = false;  // ... in his hand (TP: its collision on; burning goes on)
+    // ... in his hand (TP: its collision on; burning goes on)
+    bool inHand = false;
     Mtx mtx;
     bool preFire = false;    // zm_tpshield_pre started the fire this frame (trace)
-    bool arrowReset = false;  // TP's STICK_ARROW_RESET set by us last frame (TP clears it in its execute)
+    // TP's STICK_ARROW_RESET set by us last frame (TP clears it in its execute)
+    bool arrowReset = false;
 };
 TpShield s_shd;
 
@@ -121,7 +123,8 @@ void tpshield_tune_read() {
         if (burn > 0) {
             if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
                 a->field_0x2fcb = u8(burn);
-                s_shd.preFire = true;  // (not TP's own code: the trace below must not say so)
+                // (not TP's own code: the trace below must not say so)
+                s_shd.preFire = true;
                 ::zm::dev("shield tune: burn timer set to {}", burn);
             }
         }
@@ -185,9 +188,11 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
     if (got != 0) s_shd.data[k] = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
     if (s_shd.data[k] != nullptr) {
         if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "TP's");
-        const int n = zm_toon_model_data(b, s_shd.data[k], heap, zm_gear_band(true));  // (ZM_DEV_GEARBAND=1,1: TP's own tone)
+        // (ZM_DEV_GEARBAND=1,1: TP's own tone)
+        const int n = zm_toon_model_data(b, s_shd.data[k], heap, zm_gear_band(true));
         if (std::getenv("ZM_DEV_SHIELDTRACE")) tpshield_dump(s_shd.data[k], "toon");
-        s_shd.model[k] = ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221226);  // his item models' diff flags, + 4: TP's ambient each frame
+        // his item models' diff flags, + 4: TP's ambient each frame
+        s_shd.model[k] = ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221226);
         ::zm::dev("shield: TP's {} ({} from {}, {} bytes), {} of {} materials toon-shaded", kind.name, kind.bmd, kind.arc, got, n,
                   int(s_shd.data[k]->getMaterialNum()));
     } else {
@@ -237,7 +242,8 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
     }
     a->field_0x2fcb = 1;
     a->clearWoodShieldBurnEffect();
-    ::dMeter2Info_setFloatingMessage(2047, 90, false);  // "Your shield burned up..."
+    // "Your shield burned up..."
+    ::dMeter2Info_setFloatingMessage(2047, 90, false);
     bool sw = false;
     if (::dStage_stagInfo_GetSaveTbl(::dComIfGp_getStage()->getStagInfo()) == ::dStage_SaveTbl_LV2 &&
         !::dComIfGs_isItemFirstBit(::dItemNo_HYLIA_SHIELD_e)) {
@@ -310,7 +316,8 @@ void tpshield_lab_load(::daAlink_c* link) {
     int n = 0;
     while (n < 2000 && !link->loadShieldModelDVD()) {
         n++;
-        const auto t0 = std::chrono::steady_clock::now();  // (the archive loads on its own thread)
+        // (the archive loads on its own thread)
+        const auto t0 = std::chrono::steady_clock::now();
         while (std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(1)) {}
     }
     ::zm::dev("lab: TP Link's shield model reloaded ({} tries, timer {})", n, int(link->getShieldChangeWaitTimer()));
@@ -341,7 +348,8 @@ void tpshield_lab_timed(::daAlink_c* link) {
         const bool now = secs >= 0.0f ? s_frames == int(secs * 30.0f) : (!s_spawned && s_held == int(-secs * 30.0f));
         if (now) {
             s_spawned = true;
-            const bool ww = ::zm::g_body != nullptr && ::zm::ww_link_active();  // (WW Link: his own facing and place)
+            // (WW Link: his own facing and place)
+            const bool ww = ::zm::g_body != nullptr && ::zm::ww_link_active();
             const s16 yaw = ww ? ::zm::g_body->shape_angle.y : link->shape_angle.y;
             const cXyz at = ww ? ::zm::g_body->current.pos : link->current.pos;
             cXyz pos(at.x + dist * cM_ssin(yaw), at.y - 20.0f, at.z + dist * cM_scos(yaw));
@@ -443,7 +451,8 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     }
     if (preview) return;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) return;  // TP's own execute runs his burn rule
+    // TP's own execute runs his burn rule
+    if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) return;
     if (s_shd.arrowReset) {
         a->offResetFlg0(::daPy_py_c::RFLG0_STICK_ARROW_RESET);
         s_shd.arrowReset = false;
@@ -451,7 +460,8 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     const bool wood = s_shd.cur >= 0;
     // TP Link's shield = his TP shield: TP's arrows stuck in it and its flames follow it
     if (wood && a->mShieldModel != nullptr) a->mShieldModel->setBaseTRMtx(s_shd.mtx);
-    {  // trace: arrows stuck in it (TP setArrowShieldActor) and a timer TP's own code started (a fire arrow)
+    // trace: arrows stuck in it (TP setArrowShieldActor) and a timer TP's own code started (a fire arrow)
+    {
         static u8 s_lastTimer = 0;
         static int s_lastArrows = 0;
         int arrows = 0;
@@ -494,7 +504,8 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     // TP setGuardSe: wood (0x29, no rebound) only for checkWoodShieldEquipNotIronBall and not while the Magic Armor takes
     // the blow; otherwise TP's metal guard (0x28, rebound) - WW's own metal clang stays
-    if (a == nullptr || b->mEquipItem == dItemNo_SKULL_HAMMER_e) return false;  // (his Skull Hammer blocks: WW's clang)
+    // (his Skull Hammer blocks: WW's clang)
+    if (a == nullptr || b->mEquipItem == dItemNo_SKULL_HAMMER_e) return false;
     if (!a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) {
         if (zm_tpshield_wood()) {
             ::zm::dev("shield: guard sound metal (TP: ball and chain {}, magic armor {}), WW's clang", int(a->checkIronBallEquip()),
@@ -527,14 +538,16 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n) 
     if (tp == nullptr) return;
     for (int i = 0; i < *n; i++) {
         if (list[i] != b->mpEquippedShieldModel) continue;
-        if (ww::s_shdTune.both && *n < 24) {  // dev: the Hero's Shield too (placement checks)
+        // dev: the Hero's Shield too (placement checks)
+        if (ww::s_shdTune.both && *n < 24) {
             list[*n] = list[i];
             update[*n] = update[i];
             effect[*n] = effect[i];
             (*n)++;
         }
         list[i] = tp;
-        update[i] = false;  // placed and calculated in his frame (zm_tpshield_frame)
+        // placed and calculated in his frame (zm_tpshield_frame)
+        update[i] = false;
         effect[i] = false;
         break;
     }

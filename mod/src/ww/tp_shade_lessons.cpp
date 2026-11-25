@@ -46,10 +46,12 @@ ZM_KN_TEST(teach07_superTurnAttackWait)
 ZM_KN_TEST(teach07_superTurnAttackWaitDivide)
 #undef ZM_KN_TEST
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int), KnSecondEncount);
-DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);  // lab: ZM_DEV_SHADEBOT
+// lab: ZM_DEV_SHADEBOT
+DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);
 DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*), MsgItemIsOugi);
 
-namespace ww { int zm_drop_arrows_now(); }  // ww_actors.inc: his arrows and their effects, now
+// ww_actors.inc: his arrows and their effects, now
+namespace ww { int zm_drop_arrows_now(); }
 
 namespace zm {
 bool link_tp_mode();
@@ -204,7 +206,8 @@ bool skill_cut(u8 c) {
     case daPy_py_c::CUT_TYPE_LARGE_JUMP:
     case daPy_py_c::CUT_TYPE_LARGE_JUMP_FINISH:
         return true;
-    default:  // (the Great Spin's LARGE_TURN is WW's Hurricane Spin's own: kept; the Ending Blow's DOWN too)
+    // (the Great Spin's LARGE_TURN is WW's Hurricane Spin's own: kept; the Ending Blow's DOWN too)
+    default:
         return false;
     }
 }
@@ -259,8 +262,10 @@ int on_bullet_col_chk(daObjKnBullet_c* b) {
 
 // ---- gifts: the Shade's "My Nth skill is... X!" line gives the item ----
 struct Gift {
-    u16 msg;     // the line (group 6) that names the new skill: the item is his from here (on its button)
-    u16 banner;  // the title card after it (his event camera shows Link there): WW holdup + item-get fanfare
+    // the line (group 6) that names the new skill: the item is his from here (on its button)
+    u16 msg;
+    // the title card after it (his event camera shows Link there): WW holdup + item-get fanfare
+    u16 banner;
     int type;    // the Shade (TP type)
     int item;    // WwRingItem, or -1 = Hurricane Spin
 };
@@ -335,10 +340,13 @@ void refill(bool arrows) {
         zm::dev("shade: arrows up to 10");
     }
 }
-bool arrow_lesson(int type) { return type >= 3; }  // (lessons 4-7 test or review an arrow)
+// (lessons 4-7 test or review an arrow)
+bool arrow_lesson(int type) { return type >= 3; }
 
-constexpr int kFireWindow = 60;  // extra frames for the Fire Arrow after the gust stagger (WW mode)
-int g_giftShow = -1;  // the item he holds up (shade_gift_show), until the next line shows
+// extra frames for the Fire Arrow after the gust stagger (WW mode)
+constexpr int kFireWindow = 60;
+// the item he holds up (shade_gift_show), until the next line shows
+int g_giftShow = -1;
 int g_lessonType = -1;  // the lesson Shade's TP type (not a divide)
 daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
 
@@ -372,7 +380,8 @@ void step_items(int mode, int out[2]) {
     switch (mode) {
     case 5: case 7: out[0] = kRingDekuLeaf; break;           // shield bash / the ball
     case 8: out[0] = kRingSkullHammer; break;                // back slice
-    case 9: out[0] = kRingDekuLeaf; out[1] = kRingFireArrow; break;  // shield bash, then the helm splitter
+    // shield bash, then the helm splitter
+    case 9: out[0] = kRingDekuLeaf; out[1] = kRingFireArrow; break;
     case 12: out[0] = kRingIceArrow; break;                  // mortal draw
     case 13: out[0] = kRingLightArrow; break;                // jump strike
     default: break;                                          // (2 Ending Blow, 19 Great Spin: the sword)
@@ -525,7 +534,8 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
         s_gear = false;
         dComIfGs_setSelectEquipSword(dItemNo_SWORD_e);
         dComIfGs_setSelectEquipShield(dItemNo_SHIELD_e);
-        dComIfGs_onItemFirstBit(dItemNo_SWORD_e);  // (his flow asks whether he owns a shield)
+        // (his flow asks whether he owns a shield)
+        dComIfGs_onItemFirstBit(dItemNo_SWORD_e);
         dComIfGs_onItemFirstBit(dItemNo_SHIELD_e);
         // (lesson 2 reviews the Ending Blow: WW Link's needs lesson 1's flag, F_0339 - one bit)
         const int g = std::atoi(std::getenv("ZM_DEV_SHADEGEAR"));
@@ -585,7 +595,8 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
             }
             r = 0;
         } else {
-            s_sent = nullptr;  // (a later Shade at the same address must be sent back too)
+            // (a later Shade at the same address must be sent back too)
+            s_sent = nullptr;
         }
     }
     if (retval) *static_cast<int*>(retval) = r;
@@ -594,7 +605,8 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
 void gift_on_message(u32 id) {
     if (!ww_lessons()) return;
     static u32 s_last = 0;
-    if (id == s_last) return;  // (one gift per showing: TP sets the same message again for its selection text)
+    // (one gift per showing: TP sets the same message again for its selection text)
+    if (id == s_last) return;
     s_last = id;
     if (g_giftShow >= 0) zm::dev("shade: gift shown until line {}", id);
     g_giftShow = -1;
@@ -629,7 +641,8 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
         hold = (s_n % 20) < 3 ? PAD_BUTTON_A : 0;
         s_c = 0;
     } else if (s_bot == 2 && m == 19) {
-        if (s_c % 60 < 25) hold |= PAD_BUTTON_B;  // (a plain spin attack: released before the Hurricane's 47 frames)
+        // (a plain spin attack: released before the Hurricane's 47 frames)
+        if (s_c % 60 < 25) hold |= PAD_BUTTON_B;
     } else if (s_bot == 2 && m != 2) {
         const int c = s_c % 30;
         press(PAD_BUTTON_B, 0, c);
@@ -637,10 +650,12 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
     } else {
         switch (m) {
         case 2: press(PAD_BUTTON_A, 0, s_c % 25); break;
-        case 3: press(PAD_BUTTON_A, 0, s_c % 12); break;  // (stunned: the Ending Blow)
+        // (stunned: the Ending Blow)
+        case 3: press(PAD_BUTTON_A, 0, s_c % 12); break;
         case 5: case 7: case 9: { const int c = s_c % (m == 7 ? 25 : 40); press(btn(kRingDekuLeaf), 0, c); press(btn(kRingDekuLeaf), 12, c); break; }
         case 6: { const int c = s_c % 30; press(PAD_BUTTON_B, 0, c); press(PAD_BUTTON_A, 8, c); break; }
-        case 11: if (s_c % 45 < 30) hold |= btn(kRingFireArrow); break;  // (any blow finishes: another arrow)
+        // (any blow finishes: another arrow)
+        case 11: if (s_c % 45 < 30) hold |= btn(kRingFireArrow); break;
         case 8: { const int c = s_c % 50; press(btn(kRingSkullHammer), 0, c); press(btn(kRingSkullHammer), 15, c); break; }
         case 10: case 12: case 13: {
             const int item = m == 10 ? kRingFireArrow : m == 12 ? kRingIceArrow : kRingLightArrow;
@@ -668,7 +683,8 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
 
 bool shade_ww_lessons() { return ww_lessons(); }
 int shade_gift_show() {
-    if (!dComIfGp_event_runCheck()) g_giftShow = -1;  // (his event is gone: a reset, a skip)
+    // (his event is gone: a reset, a skip)
+    if (!dComIfGp_event_runCheck()) g_giftShow = -1;
     return ww_lessons() ? g_giftShow : -1;
 }
 int shade_lesson_item() {

@@ -136,7 +136,8 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
         for (int i = 0; i < int(bs.size()); i++) {
             if (bs[i].e - bs[i].b < 2) continue;
             for (int ch = 0; ch < 4; ch++) {
-                const int r = range(bs[i], ch) * (ch == 3 ? 2 : 1);  // alpha edges matter on the frame
+                // alpha edges matter on the frame
+                const int r = range(bs[i], ch) * (ch == 3 ? 2 : 1);
                 if (r > bestR) best = i, bestCh = ch, bestR = r;
             }
         }
@@ -292,9 +293,11 @@ Img arrow_from(const Bytes& pack, const std::string& inner) {
         const float t = std::clamp((bl - std::max(r, g) - 12) / 25.0f, 0.0f, 1.0f);
         b.rgba[p + 3] = uint8_t(a * (1.0f - t));
         const int mx = std::max(r, std::max(g, bl)), mn = std::min(r, std::min(g, bl));
-        if (fire && mx - mn < 40) {  // grey (the head and its outline), not the gold tail
+        // grey (the head and its outline), not the gold tail
+        if (fire && mx - mn < 40) {
             const float l = mx / 255.0f;
-            const float k = std::clamp((l - 0.08f) / 0.75f, 0.0f, 1.0f);  // keep the black outline dark
+            // keep the black outline dark
+            const float k = std::clamp((l - 0.08f) / 0.75f, 0.0f, 1.0f);
             b.rgba[p] = uint8_t(std::min(255.0f, 110.0f + k * 145.0f));
             b.rgba[p + 1] = uint8_t(std::min(255.0f, 15.0f + k * k * 140.0f));
             b.rgba[p + 2] = uint8_t(std::min(255.0f, 5.0f + k * k * 50.0f));
@@ -379,7 +382,8 @@ std::string clean_text(const std::u16string& m) {
             s += "...";
             continue;
         }
-        if (c < 0x100) s += char(uint8_t(c));  // (1 = a button; Latin-1 = TP's Western font)
+        // (1 = a button; Latin-1 = TP's Western font)
+        if (c < 0x100) s += char(uint8_t(c));
     }
     std::vector<std::string> keep;  // sentences
     size_t st = 0;

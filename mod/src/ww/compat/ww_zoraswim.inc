@@ -18,10 +18,12 @@
 namespace {
 s16 s_zsPitch = 0;      // TP field_0x3080: + is nose down
 int s_zsTimer = 0;      // TP field_0x3000: Zora swim frames left after A is let go
-int s_zsDiveLock = 0;   // TP field_0x3010 == 1: the dive's pitch, held while ANM_SWIM_ZORA_START plays
+// TP field_0x3010 == 1: the dive's pitch, held while ANM_SWIM_ZORA_START plays
+int s_zsDiveLock = 0;
 f32 s_zsSpeed = 0.0f;   // his speed along the pitch
 f32 s_zsMax = 0.0f;     // TP mMaxSpeed while Zora-swimming
-s16 s_zsYaw = 0;        // his heading at the end of the last Zora-swim frame (WW's swim turned it since)
+// his heading at the end of the last Zora-swim frame (WW's swim turned it since)
+s16 s_zsYaw = 0;
 bool s_zsTilted = false; // his body is tilted (shape_angle.x)
 
 // His body tilted to the swim's pitch (user: show which way he swims; TP turns its root joint,
@@ -76,7 +78,8 @@ BOOL zm_zora_dive(daPy_lk_c* b) {
     if (b->mWaterY - b->mAcch.GetGroundH() <= sw->mStartHeight) return FALSE;
     ::dComIfGp_setDoStatus(::BUTTON_STATUS_DIVE, 0);
     if (!b->doTrigger()) return FALSE;
-    b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);  // under the surface: WW's swim procs call changeSwimUpProc
+    // under the surface: WW's swim procs call changeSwimUpProc
+    b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
     b->speed.y = sw->mMaxFallSpeed;
     s_zsPitch = 0x2800;
     s_zsDiveLock = 30;
@@ -88,7 +91,8 @@ BOOL zm_zora_dive(daPy_lk_c* b) {
     return FALSE;
 }
 
-bool zm_swimhook_on(daPy_lk_c* b);     // ww_swimhook.inc: aiming the Clawshot while swimming
+// ww_swimhook.inc: aiming the Clawshot while swimming
+bool zm_swimhook_on(daPy_lk_c* b);
 void zm_swimhook_frame(daPy_lk_c* b);
 
 // Into the water from the air (WW changeSwimProc): TP's entry speed (checkSwimAction, d_a_alink_swim.inc:422-431): 0.75 of
@@ -113,7 +117,8 @@ int zm_zora_swim_up(daPy_lk_c* b) {
         return -1;
     }
     const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
-    const bool hookAim = zm_swimhook_on(b);  // (A is Back / its own there: he only hovers or rises)
+    // (A is Back / its own there: he only hovers or rises)
+    const bool hookAim = zm_swimhook_on(b);
     if (hookAim) s_zsTimer = 0;
     if (!hookAim) ::dComIfGp_setDoStatus(::BUTTON_STATUS_SWIM, 0);
     const bool held = !hookAim && b->doButton() != 0;
@@ -128,7 +133,8 @@ int zm_zora_swim_up(daPy_lk_c* b) {
             s_zsMax = sw->mUnderwaterMaxSpeed;
             s_zsYaw = b->shape_angle.y;
         }
-        b->shape_angle.y = s_zsYaw;  // WW's swim turned him toward the stick (camera relative) this frame
+        // WW's swim turned him toward the stick (camera relative) this frame
+        b->shape_angle.y = s_zsYaw;
         // pitch: the stick's up / down (TP setSwimMoveAnime)
         if (s_zsDiveLock > 0) {
             s_zsDiveLock--;

@@ -13,11 +13,14 @@
 
 namespace {
 bool s_lanternSwingAt = false;  // in the swing's hit frames this frame
-s16 s_lanternHandRot[3] = {0, 0x4000, 0};  // its ring across his fist (side to side, user)
+// its ring across his fist (side to side, user)
+s16 s_lanternHandRot[3] = {0, 0x4000, 0};
 cXyz s_lanternHandOff(1.0f, 0.0f, 0.0f);  // the middle of his fist
 s16 s_lanternHipRot[3] = {0, 0x4000, 0};
-cXyz s_lanternHipOff(1.0f, 6.0f, 18.0f);  // forward, up, left of his waist: his left hip at the belt
-f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;  // WW bottle swing frames the flame burns things in
+// forward, up, left of his waist: his left hip at the belt
+cXyz s_lanternHipOff(1.0f, 6.0f, 18.0f);
+// WW bottle swing frames the flame burns things in
+f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;
 // TP's lantern is sized for TP Link: smaller in WW Link's hand (user: 25% smaller). Its flame, glow and
 // light keep TP's strength; the flame point (TP: a fixed 17 below the handle pivot,
 // kandelaarModelCallBack) is scaled with the model so it stays inside it.
@@ -28,13 +31,16 @@ f32 s_lanternScale = 0.75f;
 // for his body only, 2 = moved for the world too (LANTERNLIGHT=mode,up,forward,left tuning line)
 int s_lanternLightMode = 1;
 f32 s_lanternLightOff[3] = {30.0f, 11.0f, 11.0f};
-cXyz s_lanternRawFlame;     // TP's own flame point (its pendulum's state), before the scale
+// TP's own flame point (its pendulum's state), before the scale
+cXyz s_lanternRawFlame;
 bool s_lanternWasLit = false;
 }  // namespace
 // TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint, scale, z turn - live
 // through the tuning file's INSECT line (ZM_DEV_LANTERN_FILE)
-f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};  // the worm (user: it poked out); ... z turn, x turn, y turn
-const f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};  // the bee larva
+// the worm (user: it poked out); ... z turn, x turn, y turn
+f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
+// the bee larva
+const f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
 namespace {
 
 void zm_lantern_dev_read() {
@@ -54,18 +60,22 @@ void zm_lantern_dev_read() {
         else if (!std::strcmp(name, "LANTERNLIGHT")) {
             std::sscanf(v, "%i,%f,%f,%f", &s_lanternLightMode, &s_lanternLightOff[0], &s_lanternLightOff[1], &s_lanternLightOff[2]);
         }
-        else if (!std::strcmp(name, "SLING")) {  // the slingshot in his bow hand (ww_sling.inc)
+        // the slingshot in his bow hand (ww_sling.inc)
+        else if (!std::strcmp(name, "SLING")) {
             f32* m = g_zmSlingMount;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6]);
         } else if (!std::strcmp(name, "SLINGPULL")) {
             g_zmSlingPull = f32(std::atof(v));
-        } else if (!std::strcmp(name, "ROD")) {  // TP's rod on his right hand (ww_rod.inc)
+        } else if (!std::strcmp(name, "ROD")) {
+            // TP's rod on his right hand (ww_rod.inc)
             f32* m = g_zmRodMount;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
-        } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {  // ww_ironball.inc
+        } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {
+            // ww_ironball.inc
             f32* m = name[2] == 'G' ? g_zmIbGrip : g_zmIbHold;
             std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4], &m[5]);
-        } else if (!std::strcmp(name, "FANGAP")) {  // quiet after the item-get fanfare (ww/tp_fanfare.cpp)
+        } else if (!std::strcmp(name, "FANGAP")) {
+            // quiet after the item-get fanfare (ww/tp_fanfare.cpp)
             ::zm::g_zmFanfareGap = f32(std::atof(v));
         } else if (!std::strcmp(name, "CHESTDIST")) {
             std::sscanf(v, "%f,%f", &g_zmChestDist[0], &g_zmChestDist[1]);
@@ -75,7 +85,8 @@ void zm_lantern_dev_read() {
             g_zmTalkEyeUp = f32(std::atof(v));
         } else if (!std::strcmp(name, "EYEUP")) {
             g_zmItemEyeUp = f32(std::atof(v));
-        } else if (!std::strcmp(name, "ITEMGET")) {  // the gotten item over his hand (ww_puppet.inc)
+        } else if (!std::strcmp(name, "ITEMGET")) {
+            // the gotten item over his hand (ww_puppet.inc)
             std::sscanf(v, "%f,%f", &g_zmItemGetUp, &g_zmItemGetIn);
         } else if (!std::strcmp(name, "CROD")) {  // the baton's tip (ww_crod.inc)
             std::sscanf(v, "%f,%f,%f", &g_zmCrodTip[0], &g_zmCrodTip[1], &g_zmCrodTip[2]);
@@ -128,12 +139,15 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
         return FALSE;
     }
     if (zm_lantern_in_hand(b)) {
-        if (BOOL r = zm_lantern_scoop(b)) return r;  // at an oil pot / the shop's oil / a yellow chu (ww_bottle.inc)
+        // at an oil pot / the shop's oil / a yellow chu (ww_bottle.inc)
+        if (BOOL r = zm_lantern_scoop(b)) return r;
         return b->procZmLanternSwing_init();
     }
-    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);  // what he held goes away; the lantern comes to his hand
+    // what he held goes away; the lantern comes to his hand
+    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
     if (!zm_lantern_lit()) {
-        a->setKandelaarModel();  // TP: out and lit (flame where his hand is, glow from nothing)
+        // TP: out and lit (flame where his hand is, glow from nothing)
+        a->setKandelaarModel();
         b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
         ::zm::dev("lantern: out (oil {} of {})", int(::dComIfGs_getOil()), int(::dComIfGs_getMaxOil()));
     }
@@ -177,7 +191,8 @@ void zm_item_unset_check(daPy_lk_c* b) {
         return;
     }
     // his own item in hand
-    const u16 held = b->mEquipItem;  // his items are < 0x100; none (0x100), the sword (0x103) ... aren't on buttons
+    // his items are < 0x100; none (0x100), the sword (0x103) ... aren't on buttons
+    const u16 held = b->mEquipItem;
     if (held >= daPy_lk_c::daPyItem_NONE_e) return;
     for (int btn = 0; btn < 2; btn++) {
         if (dComIfGp_getSelectItem(btn) == held) return;
@@ -243,7 +258,8 @@ bool zm_lantern_push_out(daPy_lk_c* b, cXyz* c) {
         {CL_JNT_RLEGB_JNT_e, CL_JNT_RFOOT_JNT_e, 8.0f},
     };
     static f32 s_scale = [] {
-        const char* v = std::getenv("ZM_DEV_LANTERN_BODY");  // dev: capsule radii scale
+        // dev: capsule radii scale
+        const char* v = std::getenv("ZM_DEV_LANTERN_BODY");
         return v ? f32(std::atof(v)) : 1.0f;
     }();
     bool moved = false;
@@ -300,7 +316,8 @@ void zm_lantern_frame(daPy_lk_c* b) {
         cXyz at;
         if (hand) {
             cMtx_multVec(j, &off, &at);
-        } else {  // at his hip: (forward, up, left) of his waist in his own frame (TP: on his left hip)
+        } else {
+            // at his hip: (forward, up, left) of his waist in his own frame (TP: on his left hip)
             const cXyz fw(cM_ssin(b->shape_angle.y), 0.0f, cM_scos(b->shape_angle.y));
             const cXyz lf(fw.z, 0.0f, -fw.x);
             at.set(j[0][3] + fw.x * off.x + lf.x * off.z, j[1][3] + off.y, j[2][3] + fw.z * off.x + lf.z * off.z);
@@ -320,7 +337,8 @@ void zm_lantern_frame(daPy_lk_c* b) {
         const cXyz p(pivot[0][3], pivot[1][3], pivot[2][3]);
         a->mKandelaarFlamePos = p + (s_lanternRawFlame - p) * s_lanternScale;
         cXyz c = a->mKandelaarFlamePos;
-        if (s_lanternScale > 0.01f && zm_lantern_push_out(b, &c)) {  // kept out of his body
+        // kept out of his body
+        if (s_lanternScale > 0.01f && zm_lantern_push_out(b, &c)) {
             a->mKandelaarFlamePos = c;
             s_lanternRawFlame = p + (c - p) * (1.0f / s_lanternScale);
         }

@@ -23,7 +23,8 @@ namespace zm {
 namespace minilab {
 struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, hp[48] = {}, steer[64] = {};
-    bool dtDodge = false;  // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a player's dodge)
+    // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a player's dodge)
+    bool dtDodge = false;
     int traceProf = 0, traceEvery = 15, rollEvery = 0, maxLife = 0;
 };
 Cmd g_cmd;
@@ -39,7 +40,8 @@ Cmd g_cmd;
         F* f = (F*)d;
         ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
         if (a == nullptr || !fopAcM_IsActor(a) || fopAcM_GetName(a) != f->prof) return nullptr;
-        if (f->prof == ::fpcNm_E_PZ_e) {  // (Phantom Zant himself, not his portals, points and shots)
+        // (Phantom Zant himself, not his portals, points and shots)
+        if (f->prof == ::fpcNm_E_PZ_e) {
             CharmBoss info;
             if (!charm_boss_info(a, &info)) return nullptr;
         }
@@ -137,7 +139,8 @@ void ww_mini_lab(::daAlink_c* alink) {
     tn_trace(alink->current.pos);
     static int s_poll = 0;
     static long long s_mtime = -1;
-    if ((s_poll++ % 3) == 0) {  // (every 3 frames: the driver scripts react through it)
+    // (every 3 frames: the driver scripts react through it)
+    if ((s_poll++ % 3) == 0) {
         struct _stat64 st;
         const long long m = _stat64(s_path, &st) == 0 ? (long long)st.st_mtime * 1000 + (long long)st.st_size : -2;
         if (m != s_mtime) {
@@ -147,9 +150,11 @@ void ww_mini_lab(::daAlink_c* alink) {
                       g_cmd.list, g_cmd.hp, g_cmd.traceProf);
         }
     }
-    ww::daPy_lk_c* b = g_body;  // (null or stale while TP's own Link plays: only his daAlink then)
+    // (null or stale while TP's own Link plays: only his daAlink then)
+    ww::daPy_lk_c* b = g_body;
     static const bool s_tpLink = std::getenv("ZM_DEV_TPLINK") != nullptr;
-    const bool ww = !s_tpLink && b != nullptr && !alink->checkWolf();  // (his wolf is TP's)
+    // (his wolf is TP's)
+    const bool ww = !s_tpLink && b != nullptr && !alink->checkWolf();
     ::fopAc_ac_c* me = ww && b != nullptr ? static_cast<::fopAc_ac_c*>(b) : static_cast<::fopAc_ac_c*>(alink);
     auto set_yaw = [&](s16 y) {
         alink->shape_angle.y = alink->current.angle.y = y;
@@ -225,7 +230,8 @@ void ww_mini_lab(::daAlink_c* alink) {
         ::fopAc_ac_c* t = find_actor(::fpcNm_E_DT_e, -1, me->current.pos);
         if (t != nullptr && cam != nullptr && static_cast<::daE_DT_c*>(t)->mAction == 4) {
             const int mode = static_cast<::daE_DT_c*>(t)->mMode;
-            const s16 out = cM_atan2s(me->current.pos.x, me->current.pos.z);  // (from the middle to him)
+            // (from the middle to him)
+            const s16 out = cM_atan2s(me->current.pos.x, me->current.pos.z);
             s16 yaw;
             if (mode == 4 && s_dodge == 0) {
                 s_dodge = 45;
@@ -236,7 +242,8 @@ void ww_mini_lab(::daAlink_c* alink) {
                 ::zm::dev("minilab: toad landing spot picked at ({:.0f}, {:.0f}) - run off (yaw {:#x}) from ({:.0f}, {:.0f})", t->current.pos.x,
                           t->current.pos.z, int(u16(s_dodgeYaw)), me->current.pos.x, me->current.pos.z);
             }
-            if (mode >= 5) {  // (dev: its body spheres - what presses him - against his place)
+            // (dev: its body spheres - what presses him - against his place)
+            if (mode >= 5) {
                 ::daE_DT_c* dt = static_cast<::daE_DT_c*>(t);
                 const cXyz& c0 = *dt->mBodyCcSph[0].GetCP();
                 const cXyz& c1 = *dt->mBodyCcSph[1].GetCP();
@@ -274,10 +281,12 @@ void ww_mini_lab(::daAlink_c* alink) {
                 ::fopAc_ac_c* p = reinterpret_cast<::e_mk_class*>(a)->hasira;
                 if (p != nullptr) t = p->current.pos, ok = true;
             }
-        } else if (std::strncmp(g_cmd.steer, "dttongue", 8) == 0) {  // the Deku Toad's tongue (its weak point while down)
+        } else if (std::strncmp(g_cmd.steer, "dttongue", 8) == 0) {
+            // the Deku Toad's tongue (its weak point while down)
             std::sscanf(g_cmd.steer + 8, ",%f,%f", &nearD, &roll);
             if (::fopAc_ac_c* a = find_actor(::fpcNm_E_DT_e, -1, me->current.pos)) {
-                t = a->eyePos, ok = true;  // (down: its eye point is the tongue tip, e_dt.cpp:2272 mEyePosMode 1)
+                // (down: its eye point is the tongue tip, e_dt.cpp:2272 mEyePosMode 1)
+                t = a->eyePos, ok = true;
                 // its body between him and the tongue (he came down behind it): round it, 750 out on his side
                 const cXyz& c = a->current.pos;
                 const f32 bx = c.x - me->current.pos.x, bz = c.z - me->current.pos.z, bd = std::sqrt(bx * bx + bz * bz);
@@ -315,7 +324,8 @@ void ww_mini_lab(::daAlink_c* alink) {
             }
         } else if (g_cmd.steer[0] == '@') {
             if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &nearD, &roll) >= 1)
-                if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;  // (attack: its attention point)
+                // (attack: its attention point)
+                if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;
         } else {
             ok = std::sscanf(g_cmd.steer, "%f,%f,%f,%f,%f", &t.x, &t.y, &t.z, &nearD, &roll) >= 3;
         }
@@ -323,14 +333,18 @@ void ww_mini_lab(::daAlink_c* alink) {
         if (ok && cam != nullptr) {
             const f32 dx = t.x - me->current.pos.x, dz = t.z - me->current.pos.z, d = std::sqrt(dx * dx + dz * dz);
             interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
-            static int s_stick = 0;  // (a combo goes on where he stands though the target flinches out of `near`)
-            if (roll < 0.0f && (d <= nearD || (s_stick > 0 && d <= nearD + 160.0f))) {  // attack: face it, stick at rest, B every 12 frames (a player's slashes)
+            // (a combo goes on where he stands though the target flinches out of `near`)
+            static int s_stick = 0;
+            // attack: face it, stick at rest, B every 12 frames (a player's slashes)
+            if (roll < 0.0f && (d <= nearD || (s_stick > 0 && d <= nearD + 160.0f))) {
                 static int s_bf = 0;
                 s_stick = d <= nearD ? 30 : s_stick - 1;
                 const bool cutting = ww && b != nullptr && b->mCurProc >= ww::daPy_lk_c::daPyProc_CUT_A_e && b->mCurProc <= ww::daPy_lk_c::daPyProc_CUT_EB_e;
-                if (!cutting) set_yaw(cM_atan2s(dx, dz));  // (WW turns his combo himself)
+                // (WW turns his combo himself)
+                if (!cutting) set_yaw(cM_atan2s(dx, dz));
                 pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
-                const int every = roll <= -2.0f ? int(-roll) : 12;  // (roll -N: B every N frames - fast enough to chain WW's combo)
+                // (roll -N: B every N frames - fast enough to chain WW's combo)
+                const int every = roll <= -2.0f ? int(-roll) : 12;
                 if ((s_bf++ % every) == 0) {
                     pad.mButtonFlags |= PAD_BUTTON_B;
                     pad.mPressedButtonFlags |= PAD_BUTTON_B;
@@ -352,16 +366,19 @@ void ww_mini_lab(::daAlink_c* alink) {
                 static f32 s_bestD = 1e30f;
                 static int s_stuck = 0, s_round = 0, s_tries = 0;
                 static char s_line[64] = {};
-                if (std::strcmp(s_line, g_cmd.steer) != 0) {  // (a new target: start afresh)
+                // (a new target: start afresh)
+                if (std::strcmp(s_line, g_cmd.steer) != 0) {
                     std::snprintf(s_line, sizeof(s_line), "%s", g_cmd.steer);
                     s_bestD = 1e30f, s_stuck = s_round = s_tries = 0;
                 }
-                if (b != nullptr && ww && b->mCurProc != ww::daPy_lk_c::daPyProc_MOVE_e) s_stuck = 0;  // (only a walk that gets nowhere)
+                // (only a walk that gets nowhere)
+                if (b != nullptr && ww && b->mCurProc != ww::daPy_lk_c::daPyProc_MOVE_e) s_stuck = 0;
                 if (d < s_bestD - 5.0f) s_bestD = d, s_stuck = 0;
                 else if (++s_stuck > 15 && s_round == 0) s_round = 35, s_stuck = 0, s_bestD = d, s_tries++;
                 s16 side = 0;
                 if (s_round > 0) {
-                    side = (s_tries & 2) ? -0x3800 : 0x3800;  // (twice one way, then twice the other)
+                    // (twice one way, then twice the other)
+                    side = (s_tries & 2) ? -0x3800 : 0x3800;
                     if (--s_round == 0) s_bestD = 1e30f;
                 }
                 const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) + side - ::dCam_getControledAngleY(cam)));

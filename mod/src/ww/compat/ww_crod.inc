@@ -8,8 +8,10 @@
 f32 g_zmCrodTip[3] = {38.0f, 7.5f, 12.5f};
 
 namespace {
-J3DModel* s_crodBaton = nullptr;  // WW's baton (Link archive takt), made once in the archive heap
-const Vec kCrodLocalBall = {81.0f, -12.5f, -12.0f};  // TP d_a_crod.cpp l_localRodPos
+// WW's baton (Link archive takt), made once in the archive heap
+J3DModel* s_crodBaton = nullptr;
+// TP d_a_crod.cpp l_localRodPos
+const Vec kCrodLocalBall = {81.0f, -12.5f, -12.0f};
 
 // TP's rod placed so its ball point is the baton's tip (his hand's orientation)
 void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
@@ -148,7 +150,8 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
         return b->checkAttentionLock() ? b->procZmCrodMove_init() : b->procZmCrodSubject_init();
     }
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(TRUE);
-    if (s_crodBaton == nullptr) {  // (WW setTactModel's model; its d_a_player_tact.inc is stubbed out here)
+    // (WW setTactModel's model; its d_a_player_tact.inc is stubbed out here)
+    if (s_crodBaton == nullptr) {
         JKRHeap* oldHeap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
         b->initModel(&s_crodBaton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
         mDoExt_setCurrentHeap(oldHeap);
@@ -157,7 +160,8 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
     a->current.pos = b->current.pos;
     a->shape_angle = b->shape_angle;
     a->mEquipItem = ::dItemNo_COPY_ROD_e;
-    a->setCopyRodModel();  // TP setItemModel: its rod (hit capsule, colour brk) on TP Link
+    // TP setItemModel: its rod (hit capsule, colour brk) on TP Link
+    a->setCopyRodModel();
     zm_crod_place(b, a);
     // TP setItemActor: its light ball
     fopAc_ac_c* ball = ::fopAcM_fastCreate(::fpcNm_CROD_e, 0, &a->current.pos, -1, NULL, NULL, -1, NULL, NULL);
@@ -195,7 +199,8 @@ bool zm_crod_put_away(daPy_lk_c* b) {
 void zm_crod_frame(daPy_lk_c* b) {
     if (!zm_crod_out()) return;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {  // another of his items came out: the rod goes
+    // another of his items came out: the rod goes
+    if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
         a->deleteEquipItem(FALSE, FALSE);
         ::zm::dev("dominion rod: put away for his item {:#x}", int(b->mEquipItem));
         return;

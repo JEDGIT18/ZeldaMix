@@ -36,14 +36,16 @@ const dCcD_SrcCyl kShockCyl = {
     },
     {{{0.0f, 0.0f, 0.0f}, 240.0f, 200.0f}},
 };
-constexpr int kShockFrames = 13;  // TP: the statue's swing frames 17..29 at rate 1
+// TP: the statue's swing frames 17..29 at rate 1
+constexpr int kShockFrames = 13;
 
 struct Shock {
     dCcD_Stts stts;
     dCcD_Cyl cyl;
     bool ready = false;
     int frames = 0;     // frames left set
-    bool fresh = false;  // set by hammer_shock this frame (his execute): hammer_frame doesn't grow it yet
+    // set by hammer_shock this frame (his execute): hammer_frame doesn't grow it yet
+    bool fresh = false;
     fpc_ProcID hit[16];  // the targets this shock hit
     int nHit = 0;
 };
@@ -76,7 +78,8 @@ void hammer_shock(const cXyz& ground) {
     if (link == nullptr) return;
     if (g_shock == nullptr) g_shock = new Shock();  // (mod heap)
     Shock& s = *g_shock;
-    s.stts.Init(0xFF, 0xFF, link);  // TP: hits name the attacker by process id - Link's (each scene's)
+    // TP: hits name the attacker by process id - Link's (each scene's)
+    s.stts.Init(0xFF, 0xFF, link);
     if (!s.ready) {
         s.cyl.Set(kShockCyl);
         s.cyl.SetStts(&s.stts);

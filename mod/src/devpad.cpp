@@ -33,8 +33,10 @@
 #include "d/actor/d_a_horse.h"
 
 namespace ww {
-bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);  // ww/tp_horse_story.cpp
-extern bool g_zmPadRaw;  // (ww/tp_horse_story.cpp: the pilot's stick this frame is the raw pad stick, not heading-relative)
+// ww/tp_horse_story.cpp
+bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);
+// (ww/tp_horse_story.cpp: the pilot's stick this frame is the raw pad stick, not heading-relative)
+extern bool g_zmPadRaw;
 }
 namespace zm {
 void link_switch_dev_request();  // ww_linkswitch.inc
@@ -85,7 +87,8 @@ void load(const char* path) {
         }
         PadEv e{to_tick(t), 0, 0, 0, 0.0f, 0.0f, key};
         const char* dur = a1;
-        if (std::strcmp(key, "auto") == 0) {  // (a reactive pilot: its name in key, its time in a2)
+        // (a reactive pilot: its name in key, its time in a2)
+        if (std::strcmp(key, "auto") == 0) {
             e.kind = 5;
             e.key = a1;
             float ms = 100.0f;
@@ -108,7 +111,8 @@ void load(const char* path) {
             e.mask = button_mask(key);
             if (e.mask == 0) continue;
         }
-        if (std::strcmp(dur, "up") == 0) {  // the last open "down" of this key ends here
+        // the last open "down" of this key ends here
+        if (std::strcmp(dur, "up") == 0) {
             for (auto it = s_ev.rbegin(); it != s_ev.rend(); ++it)
                 if (it->key == e.key && it->end == INT_MAX) {
                     it->end = e.start;
@@ -127,7 +131,8 @@ void load(const char* path) {
     }
     std::fclose(f);
     for (auto& e : s_ev) {
-        if (e.end == INT_MAX) e.end = explicitEnd > 0 ? explicitEnd : e.start + 30 * 60;  // (unclosed: to the end)
+        // (unclosed: to the end)
+        if (e.end == INT_MAX) e.end = explicitEnd > 0 ? explicitEnd : e.start + 30 * 60;
         s_endTick = std::max(s_endTick, e.end);
     }
     if (explicitEnd > 0) s_endTick = explicitEnd;
@@ -138,8 +143,10 @@ void load(const char* path) {
 // after a pad script), so every reader of the pad sees it, TP's actors too (the Spinner reads the stick itself)
 float g_labStickX = 0.0f, g_labStickY = 0.0f;
 int g_labStickFrames = 0;
-u32 g_labPress = 0;  // lab: buttons pressed (trigger + hold) for one frame at the pad read (ww_boss_lab.inc)
-u32 g_labHold = 0;   // lab: buttons held this frame (pressed on the first frame of the hold)
+// lab: buttons pressed (trigger + hold) for one frame at the pad read (ww_boss_lab.inc)
+u32 g_labPress = 0;
+// lab: buttons held this frame (pressed on the first frame of the hold)
+u32 g_labHold = 0;
 namespace {
 void dev_pad_script_run();
 }
@@ -166,7 +173,8 @@ void dev_pad_script() {
         interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
         p.mButtonFlags |= g_labHold;
         p.mPressedButtonFlags |= g_labHold & ~s_labHeld;
-        if (((g_labHold | s_labHeld) & PAD_TRIGGER_L) != 0) {  // (the lock reads the trigger)
+        // (the lock reads the trigger)
+        if (((g_labHold | s_labHeld) & PAD_TRIGGER_L) != 0) {
             p.mHoldLockL = (g_labHold & PAD_TRIGGER_L) != 0;
             p.mTrigLockL = p.mHoldLockL && (s_labHeld & PAD_TRIGGER_L) == 0;
             p.mTriggerLeft = p.mHoldLockL ? 1.0f : 0.0f;
@@ -210,7 +218,8 @@ void dev_pad_script_run() {
         float ex = e.x, ey = e.y;
         if (e.kind == 5) {  // (the pilot: heading-relative stick, buttons added)
             if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) continue;
-            if (ww::g_zmPadRaw) {  // (TP's rodeo balance reads the raw stick: mStickAngle)
+            // (TP's rodeo balance reads the raw stick: mStickAngle)
+            if (ww::g_zmPadRaw) {
                 sx = ex, sy = ey;
                 continue;
             }

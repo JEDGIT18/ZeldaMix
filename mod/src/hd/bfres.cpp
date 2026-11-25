@@ -279,8 +279,10 @@ Model File::model(const std::string& name) const {
             mesh.firstVertex = v.u32(me + 0x18);
             for (uint32_t k = 0; k < count; k++) {
                 switch (idxFmt) {
-                case 4: mesh.indices.push_back(v.u16(data + 2 * k)); break;   // U16 big-endian
-                case 9: mesh.indices.push_back(v.u32(data + 4 * k)); break;   // U32 big-endian
+                // U16 big-endian
+                case 4: mesh.indices.push_back(v.u16(data + 2 * k)); break;
+                // U32 big-endian
+                case 9: mesh.indices.push_back(v.u32(data + 4 * k)); break;
                 case 0: { const uint8_t* q = v.at(data + 2 * k, 2); mesh.indices.push_back(q[0] | q[1] << 8); break; }
                 case 1: { const uint8_t* q = v.at(data + 4 * k, 4); mesh.indices.push_back(q[0] | q[1] << 8 | q[2] << 16 | uint32_t(q[3]) << 24); break; }
                 default: throw FormatError("unsupported index format " + std::to_string(idxFmt));

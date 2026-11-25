@@ -53,7 +53,8 @@ JKRExpHeap* heap() {
 }
 
 // Reads a converted file into the registry heap (J3D keeps pointing into it).
-bool anim_file(const std::string& path, std::vector<u8>& out);  // below: from memory once loaded
+// below: from memory once loaded
+bool anim_file(const std::string& path, std::vector<u8>& out);
 
 u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
     std::vector<u8> file;
@@ -108,7 +109,8 @@ T* empty_anim() {
 // reads come from memory once it is loaded, from disk before.
 std::atomic<int> g_animState{0};  // 0 not started, 1 loading, 2 loaded
 std::thread g_animThread;
-std::unordered_map<std::string, std::vector<u8>> g_animFiles;  // full path -> contents
+// full path -> contents
+std::unordered_map<std::string, std::vector<u8>> g_animFiles;
 
 void load_anim_files(std::string root) {
     namespace fs = std::filesystem;
@@ -177,7 +179,8 @@ std::string mat_anim_path(const std::string& name, const std::string& type) {
 }  // namespace
 
 void* ww_res_get(const char* arc, int idx) {
-    if (!std::strcmp(arc, "Always") && idx == 0x7E) {  // BTI_ROPE: the Grappling Hook's rope (converter v71)
+    // BTI_ROPE: the Grappling Hook's rope (converter v71)
+    if (!std::strcmp(arc, "Always") && idx == 0x7E) {
         static void* s_rope = nullptr;
         if (!s_rope && heap()) {
             HeapScope scope(heap());
@@ -196,7 +199,8 @@ void* ww_res_get(const char* arc, int idx) {
         HeapScope scope(heap());
         const std::string type = e->type, name = e->name;
         if (name == "cl" && g_hdLink.model_data()) {
-            res = g_hdLink.model_data();  // already set up for TP's renderer (see HdLink::load)
+            // already set up for TP's renderer (see HdLink::load)
+            res = g_hdLink.model_data();
         } else if (type == "bdl" || type == "bmd") {
             if (u8* data = load("models/" + name + ".bmd")) res = dRes_info_c::loaderBasicBmd('BMDR', data);
         } else if (type == "bck") {
@@ -230,7 +234,8 @@ JKRArchive* ww_anm_archive() {
 // LkAnm reads by index into his animation buffers.
 u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM), int(idx));
-    const bool isPos = e && std::strcmp(e->type, "pos") == 0;  // sword swing path (sword blur)
+    // sword swing path (sword blur)
+    const bool isPos = e && std::strcmp(e->type, "pos") == 0;
     const bool isMat = e && (std::strcmp(e->type, "brk") == 0 || std::strcmp(e->type, "bpk") == 0 ||
                              std::strcmp(e->type, "btk") == 0 || std::strcmp(e->type, "btp") == 0);
     const std::string matPath = isMat ? mat_anim_path(e->name, e->type) : std::string();
@@ -270,7 +275,8 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
                 std::memset(w + got, 0, at - got);
                 std::memcpy(w + at, bas.data(), n2);
                 put32(0x1C, at);
-                put32(0x08, at + n2);  // file size: setSeAnime copies size - offset bytes
+                // file size: setSeAnime copies size - offset bytes
+                put32(0x08, at + n2);
                 got = at + n2;
             } else {
                 dev("anim '{}': sound timings don't fit ({} + {} > {})", e->name, at, n2, bufSize);

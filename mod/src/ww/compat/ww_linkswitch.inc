@@ -32,11 +32,15 @@ bool ww_link_active();
 bool ww_link_shown();
 
 namespace {
-bool g_lsPending = false;     // the Collection screen's Switch Link was picked (swap at menu close)
-fpc_ProcID g_lsPendingFor = fpcM_ERROR_PROCESS_ID_e;  // (the daAlink it was picked for: a file loaded since drops it)
+// the Collection screen's Switch Link was picked (swap at menu close)
+bool g_lsPending = false;
+// (the daAlink it was picked for: a file loaded since drops it)
+fpc_ProcID g_lsPendingFor = fpcM_ERROR_PROCESS_ID_e;
 fpc_ProcID g_lsLink = fpcM_ERROR_PROCESS_ID_e;        // the daAlink of the last frame
-bool g_lsOk = false;          // last frame: the swap is allowed (the menu greys the button otherwise)
-int g_pvAfterTrace = 0;       // dev: his place traced the frames after a Collection preview
+// last frame: the swap is allowed (the menu greys the button otherwise)
+bool g_lsOk = false;
+// dev: his place traced the frames after a Collection preview
+int g_pvAfterTrace = 0;
 const char* g_lsWhyNot = "";  // (dev: why not)
 int g_lsReleaseIn = 0;        // TP Link mode: frames until the WW body is released
 int g_lsSwaps = 0;
@@ -55,7 +59,8 @@ bool ls_tp_busy(daAlink_c* a, const char** why, bool procs) {
         return *why = "riding", true;
     if (a->mGrabItemAcKeep.getActor() != nullptr || (procs && a->checkGrabAnime()) ||
         (proc >= daAlink_c::PROC_GRAB_READY && proc <= daAlink_c::PROC_GRAB_STAND))
-        return *why = "carrying", true;  // (TP mode: TP's own grab; WW mode: the mirror of his)
+        // (TP mode: TP's own grab; WW mode: the mirror of his)
+        return *why = "carrying", true;
     if ((proc >= daAlink_c::PROC_GOAT_MOVE && proc <= daAlink_c::PROC_GORON_MOVE) || proc == daAlink_c::PROC_GOAT_STOP_READY)
         return *why = "holding a goat / Goron", true;
     return false;
@@ -111,7 +116,8 @@ void ls_to_tp(daAlink_c* a) {
     const bool sword = b && b->mEquipItem == ww::daPy_lk_c::daPyItem_SWORD_e;
     const bool boots = b && b->checkEquipHeavyBoots();
     // (the body mirrored his pose on TP Link at the end of his last frame)
-    a->offNoResetFlg0(daPy_py_c::FLG0_EQUIP_HVY_BOOTS);  // (mirrored: TP's own boots on below)
+    // (mirrored: TP's own boots on below)
+    a->offNoResetFlg0(daPy_py_c::FLG0_EQUIP_HVY_BOOTS);
     ls_tp_quiet(a);
     if (boots) a->setHeavyBoots(1);
     if (sword) a->setSwordModel();
@@ -139,16 +145,19 @@ void ls_tp_items_gone(daAlink_c* a) {
         return nullptr;
     }, nullptr);
     a->offNoResetFlg3(daPy_py_c::FLG3_COPY_ROD_THROW_AFTER);
-    dComIfGp_clearPlayerStatus0(0, 0x400000);  // (TP: boomerang flying; itemEquip clears it the same way)
+    // (TP: boomerang flying; itemEquip clears it the same way)
+    dComIfGp_clearPlayerStatus0(0, 0x400000);
 }
 
 void ls_to_ww(daAlink_c* a) {
-    if (g_body) ls_release_body();  // (not yet released: it hasn't run since the last swap)
+    // (not yet released: it hasn't run since the last swap)
+    if (g_body) ls_release_body();
     const int procBefore = int(a->mProcID);
     ls_tp_items_gone(a);
     const bool sword = a->mEquipItem == 0x103;
     const bool boots = a->checkEquipHeavyBoots();
-    if (boots) a->setHeavyBoots(0);  // (TP's own boots off; WW's on below, mirrored back on TP Link)
+    // (TP's own boots off; WW's on below, mirrored back on TP Link)
+    if (boots) a->setHeavyBoots(0);
     ls_tp_quiet(a);
     ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", procBefore, int(a->mProcID));
     ls_save_byte() &= u8(~1);
@@ -184,7 +193,8 @@ void link_switch_dev_request() {
 // menus pause actors: Link's execute runs again only after it closes)
 void link_preview_end();
 void link_switch_frame(daAlink_c* a) {
-    link_preview_end();  // (the Collection screen's preview: the body as it stood, before he runs again)
+    // (the Collection screen's preview: the body as it stood, before he runs again)
+    link_preview_end();
     g_lsLink = fopAcM_GetID(a);
     static int s_frames = 0;
     s_frames++;
@@ -195,7 +205,8 @@ void link_switch_frame(daAlink_c* a) {
             ::zm::dev("lab: link mode {}", link_tp_mode() ? "TP" : "WW");
         }
     }
-    {  // dev: ZM_DEV_LINKSWITCH=sec,sec,... (game seconds) asks for a swap, as the menu button does
+    // dev: ZM_DEV_LINKSWITCH=sec,sec,... (game seconds) asks for a swap, as the menu button does
+    {
         static std::vector<int> s_at = [] {
             std::vector<int> v;
             if (const char* p = std::getenv("ZM_DEV_LINKSWITCH")) {
@@ -214,7 +225,8 @@ void link_switch_frame(daAlink_c* a) {
     if (link_tp_mode() && g_lsReleaseIn > 0 && --g_lsReleaseIn == 0 && g_body) ls_release_body();
     if (!g_lsPending) return;
     g_lsPending = false;
-    if (g_lsPendingFor != g_lsLink) {  // (picked, then a save file was loaded / the scene changed: not this Link's)
+    // (picked, then a save file was loaded / the scene changed: not this Link's)
+    if (g_lsPendingFor != g_lsLink) {
         ::zm::dev("link switch: dropped (another Link since it was picked)");
         return;
     }
@@ -228,7 +240,8 @@ void link_switch_frame(daAlink_c* a) {
 
 // End of Link's execute (hooks.cpp): whether the swap may happen (what the menu shows, when it opens)
 void link_switch_after(daAlink_c* a, const char* why) {
-    if (g_pvAfterTrace > 0 && g_body != nullptr) {  // dev: where he is the frames after the menu
+    // dev: where he is the frames after the menu
+    if (g_pvAfterTrace > 0 && g_body != nullptr) {
         ::zm::dev("preview: after the menu, frame {}: at ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} proc {}", 4 - g_pvAfterTrace, g_body->current.pos.x,
                   g_body->current.pos.y, g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
         g_pvAfterTrace--;
@@ -244,9 +257,11 @@ void link_switch_after(daAlink_c* a, const char* why) {
         ok = ww_link_active() && g_body != nullptr && !ls_tp_busy(a, &whyNot, false) && ls_ww_on_ground(g_body, &whyNot);
         if (!ok && !*whyNot) whyNot = why ? why : "not run by WW";
     }
-    static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;  // lab: the button greyed (its look)
+    // lab: the button greyed (its look)
+    static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;
     if (s_grey) ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
-    if (link_tp_mode()) {  // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line changes)
+    // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line changes)
+    if (link_tp_mode()) {
         static const char* s_tune = std::getenv("ZM_DEV_LANTERN_FILE");
         static int s_tick = 0;
         static std::string s_last;
@@ -302,7 +317,8 @@ constexpr f32 kPvScale = 1.0f;
 struct Preview {
     bool active = false;
     std::vector<u8> body;     // the body before (whole)
-    std::vector<u8> oldData;  // its old-frame blend: the object, then its transforms and quaternions
+    // its old-frame blend: the object, then its transforms and quaternions
+    std::vector<u8> oldData;
     bool swordAdded = false;
     J3DAnmTransform* under = nullptr;
     J3DAnmTransform* upper = nullptr;
@@ -363,7 +379,8 @@ void link_preview_end() {
     if (!g_pv.active) return;
     g_pv.active = false;
     if (!g_body) return;
-    if (g_pv.swordAdded) g_body->deleteEquipItem(FALSE);  // (the preview's sword: its model freed)
+    // (the preview's sword: its model freed)
+    if (g_pv.swordAdded) g_body->deleteEquipItem(FALSE);
     pv_load_old(g_body->m_old_fdata);
     std::memcpy((void*)g_body, g_pv.body.data(), g_pv.body.size());
     // his model's joints back in the world too, as his last frame left them (critic round 2: the preview's
@@ -437,7 +454,8 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     b->m34EC = 0;
     b->mBodyAngle.set(0, 0, 0);
     b->scale.set(g_pv.scale, g_pv.scale, g_pv.scale);
-    ww::zm_armour_tunic(b);  // his tunic for the clothes picked in this menu (ww_clothes.inc)
+    // his tunic for the clothes picked in this menu (ww_clothes.inc)
+    ww::zm_armour_tunic(b);
     // as the end of WW's execute
     b->setWorldMatrix();
     b->mpCLModelData->getJointNodePointer(ww::CL_JNT_LINK_ROOT_e)->setMtxCalc(b->m_pbCalc[L::PART_UNDER_e]);
@@ -454,14 +472,18 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     b->mpYamuModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
     b->mpYamuModel->calc();
     b->setItemModel();
-    ww::zm_wood_frame(b);  // TP's Wooden Sword in his hand / on his back (ww_wood.inc)
-    ww::zm_tpshield_frame(b, true);  // TP's wooden shields: placed (ww_tpshield.inc)
+    // TP's Wooden Sword in his hand / on his back (ww_wood.inc)
+    ww::zm_wood_frame(b);
+    // TP's wooden shields: placed (ww_tpshield.inc)
+    ww::zm_tpshield_frame(b, true);
     (void)a;
     return true;
 }
 
-void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's Wooden Sword (ww_wood.inc)
-void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);  // TP's wooden shields (ww_tpshield.inc)
+// TP's Wooden Sword (ww_wood.inc)
+void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
+// TP's wooden shields (ww_tpshield.inc)
+void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
 
 // TP's statusWindowDraw: WW Link's models in the preview (as hooks.cpp draws him, TP's preview light)
 bool link_preview_draw(daAlink_c* a) {
@@ -469,8 +491,10 @@ bool link_preview_draw(daAlink_c* a) {
     J3DModel* extra[24];
     bool update[24], effect[24];
     int n = ww_body_draw_list(extra, update, effect, 24);
-    ww_wood_draw_list(extra, update, effect, &n);  // TP's Wooden Sword instead of the Hero's (ww_wood.inc)
-    ww_tpshield_draw_list(extra, update, effect, &n);  // TP's wooden shields instead of the Hero's (ww_tpshield.inc)
+    // TP's Wooden Sword instead of the Hero's (ww_wood.inc)
+    ww_wood_draw_list(extra, update, effect, &n);
+    // TP's wooden shields instead of the Hero's (ww_tpshield.inc)
+    ww_tpshield_draw_list(extra, update, effect, &n);
     g_hdLink.set_light_type(12);
     g_hdLink.draw_model(a, g_body->mpCLModel, false, true);
     for (int i = 0; i < n; i++) g_hdLink.draw_model(a, extra[i], update[i], !effect[i]);

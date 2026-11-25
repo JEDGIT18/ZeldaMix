@@ -410,7 +410,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     ::daAlink_c* a = daAlink_getAlinkActorClass();
     daHorse_c* h = dComIfGp_getHorseActor();
     const bool chase = std::strcmp(name, "chase") == 0;
-    if (std::strcmp(name, "talk") == 0) {  // ("auto talk": A only while an event / talk runs - no stick)
+    // ("auto talk": A only while an event / talk runs - no stick)
+    if (std::strcmp(name, "talk") == 0) {
         static int s_tk = 0;
         hx = hy = 0.0f;
         if (dComIfGp_event_runCheck() && (++s_tk % 20) == 0) hold |= PAD_BUTTON_A;
@@ -502,13 +503,15 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
             if ((s_r % 30) == 0) ::zm::dev("auto rodeo: let go (lab), balance {}", int(a->mProcVar5.field_0x3012));
         } else if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN) {
             hold |= PAD_TRIGGER_R;
-            hx = h->checkRodeoLeft() ? 1.0f : -1.0f;  // (TP reads the raw pad stick here - mStickAngle - whatever the camera)
+            // (TP reads the raw pad stick here - mStickAngle - whatever the camera)
+            hx = h->checkRodeoLeft() ? 1.0f : -1.0f;
             g_zmPadRaw = true;
             hy = 0.01f;
             if ((s_r % 30) == 0) ::zm::dev("auto rodeo: her side {} balance {} points {}", h->checkRodeoLeft() ? "left" : "right",
                                            int(a->mProcVar5.field_0x3012), int(h->getRodeoPointCnt()));
         }
-        if (!a->checkHorseRide() && !dComIfGp_event_runCheck()) {  // (on foot: run at her - hstick is relative to Link then)
+        // (on foot: run at her - hstick is relative to Link then)
+        if (!a->checkHorseRide() && !dComIfGp_event_runCheck()) {
             const cXyz d = h->current.pos - a->current.pos;
             const s16 ly = a->shape_angle.y;
             const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly), l = d.x * cM_scos(ly) - d.z * cM_ssin(ly);
@@ -545,7 +548,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
         hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f, 1.0f);
         const cXyz toH = h->current.pos - s_ganon->current.pos;
-        static f32 s_gp[2] = {6000.0f, 12288.0f};  // (lab ZM_DEV_GANONPILOT=dodgeDist,dodgeAngle)
+        // (lab ZM_DEV_GANONPILOT=dodgeDist,dodgeAngle)
+        static f32 s_gp[2] = {6000.0f, 12288.0f};
         if (static bool s_rd = false; !s_rd) {
             s_rd = true;
             if (const char* v = std::getenv("ZM_DEV_GANONPILOT")) std::sscanf(v, "%f,%f", &s_gp[0], &s_gp[1]);
@@ -554,10 +558,12 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         const cXyz dgf = s_ganon->current.pos - h->current.pos;
         const bool front = std::abs(s16(cM_atan2s(dgf.x, dgf.z) - y)) < 0x2AAA;
         const bool charging = !piyo && front && toH.absXZ() < s_gp[0] && std::abs(s16(cM_atan2s(toH.x, toH.z) - gy)) < s_gp[1];
-        static f32 s_dodge = 0.0f;  // (the side picked once per charge: away from him, kept)
+        // (the side picked once per charge: away from him, kept)
+        static f32 s_dodge = 0.0f;
         if (charging) {
             if (s_dodge == 0.0f) {
-                const f32 gleft = -toH.x * cM_scos(y) + toH.z * cM_ssin(y);  // (him to her left: +)
+                // (him to her left: +)
+                const f32 gleft = -toH.x * cM_scos(y) + toH.z * cM_ssin(y);
                 s_dodge = gleft > 0.0f ? -1.0f : 1.0f;
             }
             hx = s_dodge;
@@ -585,7 +591,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         } else {
             s_piyoT = 0;
         }
-        if (piyo && s_piyoT >= 36 && toHs.absXZ() < 1200.0f) hy = 0.6f;  // (beside him at his pace)
+        // (beside him at his pace)
+        if (piyo && s_piyoT >= 36 && toHs.absXZ() < 1200.0f) hy = 0.6f;
         if (piyo && toHs.absXZ() < 650.0f && (s_g % 10) == 0) {
             hold |= PAD_BUTTON_B;
             ::zm::dev("auto ganon: B beside him at {:.0f} (Ganondorf speed {:.1f}, Epona {:.1f})", toHs.absXZ(), s_ganon->speedF, h->speedF);
@@ -603,7 +610,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         hy = 0.0f;
         if (s_coach == nullptr) return true;
         const s16 cy = s_coach->shape_angle.y, y = h->shape_angle.y;
-        cXyz aim = s_coach->current.pos - cXyz(cM_ssin(cy), 0.0f, cM_scos(cy)) * 700.0f;  // (behind it)
+        // (behind it)
+        cXyz aim = s_coach->current.pos - cXyz(cM_ssin(cy), 0.0f, cM_scos(cy)) * 700.0f;
         // (a boar rider within 2500 and the wagon not burning: after him, to his right side - TP: the riders must go)
         s_foe = nullptr;
         {
@@ -637,7 +645,8 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         // (TP's hint: "lock on with L and use your Gale Boomerang": L held, Y tapped while locked)
         if (static_cast<daNpcCoach_c*>(s_coach)->field_0x24c0 > 0 && cfwd > 200.0f && cfwd < 1400.0f && (s_e % 90) < 40) {
             hold |= PAD_TRIGGER_L;
-            if ((s_e % 90) >= 15 && (s_e % 90) < 22) hold |= PAD_BUTTON_X;  // (lab: ZM_DEV_ITEM=boomerang puts it on X)
+            // (lab: ZM_DEV_ITEM=boomerang puts it on X)
+            if ((s_e % 90) >= 15 && (s_e % 90) < 22) hold |= PAD_BUTTON_X;
             if ((s_e % 90) == 0) ::zm::dev("auto escort: boomerang at the burning wagon ({:.0f} ahead)", cfwd);
         }
         // (a talk - Midna's hints - goes on with A; off Epona, A by her side gets back on)
@@ -658,9 +667,11 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     const f32 left = d.x * cM_scos(y) - d.z * cM_ssin(y);
     static int s_t = 0;
     s_t++;
-    if (chase) {  // ("auto chase": after King Bulblin - steered to ride beside him, his right side; spurred; B beside him)
+    // ("auto chase": after King Bulblin - steered to ride beside him, his right side; spurred; B beside him)
+    if (chase) {
         const s16 ky = s_king->shape_angle.y;
-        const cXyz aim = s_king->current.pos + cXyz(-cM_scos(ky), 0.0f, cM_ssin(ky)) * 260.0f;  // (his right)
+        // (his right)
+        const cXyz aim = s_king->current.pos + cXyz(-cM_scos(ky), 0.0f, cM_ssin(ky)) * 260.0f;
         const cXyz da = aim - h->current.pos;
         const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y), aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
         const f32 ang = std::atan2(aleft, std::max(1.0f, afwd));

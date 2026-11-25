@@ -28,13 +28,16 @@
 // big hit mark. No sword collider (TP's blow has none: the enemy reads the hit flag).
 
 namespace {
-fpc_ProcID s_cdTarget = fpcM_ERROR_PROCESS_ID_e;  // TP field_0x280c: the enemy jumped at
-int s_cdPhase = 0;     // 0 air, 1 landed (stab), 2 miss, 3 Ganondorf (stands while his end runs)
+// TP field_0x280c: the enemy jumped at
+fpc_ProcID s_cdTarget = fpcM_ERROR_PROCESS_ID_e;
+// 0 air, 1 landed (stab), 2 miss, 3 Ganondorf (stands while his end runs)
+int s_cdPhase = 0;
 bool s_cdHit = false;  // TP mProcVar3.field_0x300e
 int s_cdStop = 0;      // TP mProcVar0.field_0x3008
 int s_cdMiss = 0;      // frames left of the miss
 
-constexpr int kCutDownMissFrames = 70;  // TP mCutDown.mMissAnm.mCancelFrame (frames at rate 1)
+// TP mCutDown.mMissAnm.mCancelFrame (frames at rate 1)
+constexpr int kCutDownMissFrames = 70;
 
 ::fopEn_enemy_c* zm_cut_down_target_actor() {
     ::fopAc_ac_c* t = ::fopAcM_SearchByID(s_cdTarget);
@@ -46,7 +49,8 @@ constexpr int kCutDownMissFrames = 70;  // TP mCutDown.mMissAnm.mCancelFrame (fr
 ::fopEn_enemy_c* zm_cut_down_enemy(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return NULL;
-    static const bool s_dev = std::getenv("ZM_DEV_CUTDOWN") != NULL;  // lab: the Shade's lesson flag (no save flag)
+    // lab: the Shade's lesson flag (no save flag)
+    static const bool s_dev = std::getenv("ZM_DEV_CUTDOWN") != NULL;
     if (s_dev) a->onNoResetFlg3(::daPy_py_c::FLG3_TRANING_CUT_DOWN);
     if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e || !b->checkAttentionLock()) return NULL;
     ::dAttention_c* att = ::dComIfGp_getAttention();
@@ -129,9 +133,12 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
         p.z -= cM_scos(shape_angle.y) * 95.0f;
         f32 dist = current.pos.absXZ(p);
         if (dist > 800.0f) dist = 800.0f;
-        speed.y = ::daAlinkHIO_cutDown_c0::m.mRecoverSpeedH;  // (TP's name; the jump's speed up: 40)
-        gravity = ::daAlinkHIO_autoJump_c0::m.mGravity;       // TP Link's gravity in the air
-        if (checkHeavyStateOn()) speed.y *= 1.5f;             // TP checkHeavyStateOn(TRUE, TRUE)
+        // (TP's name; the jump's speed up: 40)
+        speed.y = ::daAlinkHIO_cutDown_c0::m.mRecoverSpeedH;
+        // TP Link's gravity in the air
+        gravity = ::daAlinkHIO_autoJump_c0::m.mGravity;
+        // TP checkHeavyStateOn(TRUE, TRUE)
+        if (checkHeavyStateOn()) speed.y *= 1.5f;
         // TP: the forward speed that reaches the landing point (its own ballistic formula)
         const f32 v = speed.y + gravity;
         const f32 ig = 1.0f / gravity;
@@ -184,7 +191,8 @@ BOOL daPy_lk_c::procZmCutDown() {
                 const csXyz ang(0x4000, shape_angle.y, 0);
                 ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_CRITICALHITFLASH, &hp);
                 cXyz sc(2.0f, 2.0f, 2.0f);
-                ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, &hp, &ang, &sc);  // WW's big hit mark (TP: mark 3)
+                // WW's big hit mark (TP: mark 3)
+                ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_OK, &hp, &ang, &sc);
                 if (a != NULL) a->mZ2Link.startCollisionSE(::Z2SE_HIT_SWORD_STAB, 0x20);
                 ::dComIfGp_getVibration().StartShock(4, 31, cXyz(0.0f, 1.0f, 0.0f));
                 s_cdStop = ::daAlinkHIO_cutDown_c0::m.mSuccessStopTime;
@@ -246,7 +254,8 @@ bool zm_puppet_cut_down(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 namespace {
 ::dCcD_Sph s_spinSph;
 bool s_spinMade = false;
-bool s_spinOn = false;   // the sphere hits this swing (TP field_0x2fd0 / RFLG0_UNK_2)
+// the sphere hits this swing (TP field_0x2fd0 / RFLG0_UNK_2)
+bool s_spinOn = false;
 bool s_spinWasHit = false;
 f32 s_spinR = 130.0f;    // TP field_0x347c
 }  // namespace
@@ -320,7 +329,8 @@ void zm_spin_sphere(daPy_lk_c* b) {
     s_spinSph.SetAtSpl(dCcG_At_Spl(b->mAtCyl.GetAtSpl()));
     s_spinSph.SetAtSe(b->mAtCyl.GetAtSe());
     s_spinSph.OnAtNoHitMark();
-    const bool light = a->checkNoResetFlg3(::daPy_py_c::FLG3_UNK_100000);  // TP: the Light Sword
+    // TP: the Light Sword
+    const bool light = a->checkNoResetFlg3(::daPy_py_c::FLG3_UNK_100000);
     // the Hurricane Spin hits as TP's Great Spin (user pick): its reach too (procCutTurnInit: mLargeAttackRadius / Accel)
     const bool large = b->mCurProc == daPy_lk_c::daPyProc_CUT_ROLL_e;
     const f32 maxR = large ? ::daAlinkHIO_cutTurn_c0::m.mLargeAttackRadius

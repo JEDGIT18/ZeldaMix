@@ -26,7 +26,8 @@ int s_csPoseN = 0;
 int s_csMode = -1, s_csPrm0 = 0, s_csPrm1 = 0;        // wanted (CSDEMO)
 int s_csOnMode = -1, s_csOnPrm0 = -1, s_csOnPrm1 = -1;  // given to TP Link
 bool s_csEvent = false;
-int s_csKey = -1;  // the pose the puppet plays (CSPOSE line or kCsDuelPoses row)
+// the pose the puppet plays (CSPOSE line or kCsDuelPoses row)
+int s_csKey = -1;
 f32 s_csCam[3] = {0.0f, 0.0f, 0.0f};  // CSCAM
 char s_csArc[16] = {};                 // CSARC
 request_of_phase_process_class s_csArcPhase = {};
@@ -41,14 +42,16 @@ bool s_csArcDone = false;
 // blade's tip at TP's (just under TP Link's feet).
 // CSFIN=end lowering,forward,startFrame,rate,heightScale (lab tuning) replaces these.
 f32 s_csFin[5] = {-125.0f, 0.0f, 27.0f, 1.71f, 0.6f};
-f32 s_csFinRootUp = 0.0f;  // his body's height in the animation (last frame: root joint over his position)
+// his body's height in the animation (last frame: root joint over his position)
+f32 s_csFinRootUp = 0.0f;
 f32 s_csFinBaseY = 0.0f;   // (his position's height last frame)
 f32 s_csFinT = 0.0f;  // its progress (0 at the start frame, 1 at the stab)
 
 void zm_csduel_read() {
     static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
     static int s_tick = 0;
-    if (s_file == nullptr || (s_tick++ % 2) != 0) return;  // (every other frame: recordings line up with the lines)
+    // (every other frame: recordings line up with the lines)
+    if (s_file == nullptr || (s_tick++ % 2) != 0) return;
     FILE* f = std::fopen(s_file, "r");
     if (f == nullptr) return;
     char line[160];
@@ -124,11 +127,16 @@ void zm_csduel_lab(::daAlink_c* a) {
 const ZmCsPose kCsDuelPoses[] = {
     // Ganondorf's sword push (d_a_b_gnd.cpp, changeDemoMode 89 with prm0 = TP's stage; TP Link mashes A):
     // WW's block push/pull poses with the sword drawn
-    {::daAlink_c::PROC_SWORD_PUSH, 0, daPy_lk_c::ANM_WAITPUSHPULL, 1.0f, 0.0f, 1},  // even: braced
-    {::daAlink_c::PROC_SWORD_PUSH, 1, daPy_lk_c::ANM_WALKPULL, 0.6f, 0.0f, 1},      // losing: pushed back
-    {::daAlink_c::PROC_SWORD_PUSH, 2, daPy_lk_c::ANM_WALKPUSH, 0.6f, 0.0f, 1},      // winning: pushing
-    {::daAlink_c::PROC_SWORD_PUSH, 3, daPy_lk_c::ANM_CUTR, 1.0f, 0.0f, 1},          // he wins: forward slash
-    {::daAlink_c::PROC_SWORD_PUSH, 4, daPy_lk_c::ANM_DAMB, 1.0f, 0.0f, 1},          // he loses: knocked back
+    // even: braced
+    {::daAlink_c::PROC_SWORD_PUSH, 0, daPy_lk_c::ANM_WAITPUSHPULL, 1.0f, 0.0f, 1},
+    // losing: pushed back
+    {::daAlink_c::PROC_SWORD_PUSH, 1, daPy_lk_c::ANM_WALKPULL, 0.6f, 0.0f, 1},
+    // winning: pushing
+    {::daAlink_c::PROC_SWORD_PUSH, 2, daPy_lk_c::ANM_WALKPUSH, 0.6f, 0.0f, 1},
+    // he wins: forward slash
+    {::daAlink_c::PROC_SWORD_PUSH, 3, daPy_lk_c::ANM_CUTR, 1.0f, 0.0f, 1},
+    // he loses: knocked back
+    {::daAlink_c::PROC_SWORD_PUSH, 4, daPy_lk_c::ANM_DAMB, 1.0f, 0.0f, 1},
     // Phantom Zant's scripted cut (d_a_e_pz.cpp, mode 0x24 prm0 0x16 -> TP's finishing stab): WW's lunge stab
     {::daAlink_c::PROC_CUT_FINISH, 0x16, daPy_lk_c::ANM_CUTF, 1.0f, 0.0f, 1},
     // Ook drops the Gale Boomerang (d_a_e_mk.cpp, mode 28 -> procDemoBoomerangCatch, which equips it): WW's

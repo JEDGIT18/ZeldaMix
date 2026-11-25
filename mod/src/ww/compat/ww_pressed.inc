@@ -13,7 +13,8 @@
 // Before his execute (ww_body.inc)
 void zm_pressed_pre(daPy_lk_c* b) {
     static bool s_on = false;     // he lies under TP's press
-    static bool s_other = false;  // the flag came while he lay from another blow (TP: no press; gone with that proc)
+    // the flag came while he lay from another blow (TP: no press; gone with that proc)
+    static bool s_other = false;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return;
     const bool flag = a->checkNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);
@@ -21,13 +22,17 @@ void zm_pressed_pre(daPy_lk_c* b) {
     const bool down = up && b->mProcVar6.m3570 == -4;
     if (s_on) {
         if (flag && down) {
-            if (b->mProcVar0.m34D0 < 2) b->mProcVar0.m34D0 = 2;  // (TP: down while the flag is on - no stick escape)
-            b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);  // (and back on his back if the stick started the get-up)
+            // (TP: down while the flag is on - no stick escape)
+            if (b->mProcVar0.m34D0 < 2) b->mProcVar0.m34D0 = 2;
+            // (and back on his back if the stick started the get-up)
+            b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
             b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setFrame(7.0f);
             return;
         }
-        if (down && b->mProcVar0.m34D0 > 1) b->mProcVar0.m34D0 = 1;  // (up from the next frame, WW's get-up)
-        if (flag) a->offNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);  // (another proc took him: TP's commonProcInit)
+        // (up from the next frame, WW's get-up)
+        if (down && b->mProcVar0.m34D0 > 1) b->mProcVar0.m34D0 = 1;
+        // (another proc took him: TP's commonProcInit)
+        if (flag) a->offNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);
         s_on = false;
         ::zm::dev("pressed: released (TP flag {}, proc {:#x}), WW gets up", int(flag), int(b->mCurProc));
         return;
@@ -46,11 +51,13 @@ void zm_pressed_pre(daPy_lk_c* b) {
         return;
     }
     if (!b->procLargeDamageUp_init(-4, 0, 0, 0)) return;
-    b->current.pos = a->field_0x3744;  // (TP: only the place; the wall check runs from where he stood)
+    // (TP: only the place; the wall check runs from where he stood)
+    b->current.pos = a->field_0x3744;
     b->shape_angle.y = b->current.angle.y = a->field_0x3104;
     b->speedF = 0.0f;
     b->speed.y = 0.0f;
-    b->mDamageWaitTimer = b->m_HIO->mDam.m.field_0x0;  // (TP: setPlayerDamage starts the invincibility; WW's time)
+    // (TP: setPlayerDamage starts the invincibility; WW's time)
+    b->mDamageWaitTimer = b->m_HIO->mDam.m.field_0x0;
     b->voiceStart(3);  // TP's DAMAGE_COMIC line (tp_voices.cpp)
     b->seStartOnlyReverb(JA_SE_LK_DAMAGE_LARGE);
     s_on = true;

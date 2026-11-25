@@ -27,7 +27,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_carry.cpp#daObjCarry_Execute", int(daObj
 namespace ww {
 class daPy_lk_c;
 void zm_grab_after(daAlink_c* tp, daPy_lk_c* link);  // ww_grab.inc
-bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out);  // ww_grab.inc: TP Link's hold point
+// ww_grab.inc: TP Link's hold point
+bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out);
 }  // namespace ww
 
 namespace zm {
@@ -87,7 +88,8 @@ void ww_lift_frame(daAlink_c* a) {
                       "out, cyl r {:.0f} h {:.0f}",
                       int(s_watch), int(fopAcM_checkCarryNow(w) != 0), q.x, q.y, q.z, q.w, int(u16(w->shape_angle.x)),
                       int(u16(w->shape_angle.z)), a->getBaseAnimeFrameRate(), d.y, d.absXZ(), cyl.GetR(), cyl.GetH());
-            if (!ww_link_active() && fopAcM_checkCarryNow(w)) {  // (TP Link's body: his 3 TG cylinders, from his feet)
+            // (TP Link's body: his 3 TG cylinders, from his feet)
+            if (!ww_link_active() && fopAcM_checkCarryNow(w)) {
                 for (int i = 0; i < 3; i++) {
                     const cXyz c = a->mTgCyls[i].GetC() - a->current.pos;
                     const f32 ahead = c.x * cM_ssin(a->shape_angle.y) + c.z * cM_scos(a->shape_angle.y);
@@ -234,7 +236,8 @@ void dev_carry_spawn(daAlink_c* link) {
     static const char* s_v = std::getenv("ZM_DEV_CARRY");
     if (s_v == nullptr || link == nullptr) return;
     fopAcM_Search(dev_cannon_watch, nullptr);
-    static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;  // (each stage: a new TP Link)
+    // (each stage: a new TP Link)
+    static fpc_ProcID s_link = fpcM_ERROR_PROCESS_ID_e;
     static int s_frames = 0;
     if (s_link != fopAcM_GetID(link)) s_frames = 0;
     s_link = fopAcM_GetID(link);
@@ -260,19 +263,26 @@ void dev_carry_spawn(daAlink_c* link) {
         {"stone", fpcNm_Obj_Stone_e, 0xFFFFFF00, 0},
         {"bigstone", fpcNm_Obj_Stone_e, 0xFFFFFF01, 0},
         {"bombf", fpcNm_Obj_Bombf_e, 0x00000000, 0},
-        {"cstatue", fpcNm_CSTATUE_e, 0xFFFFF1FF, 0},  // (the Temple of Time's small statues)
-        {"boko", fpcNm_E_OC_e, 0xFFFF00FF, 0},        // a Bokoblin that attacks (hit while carrying: boko@250)
-        {"dekubaba", fpcNm_E_DB_e, 0xD4F1FFFF, 0},     // a Deku Baba (Forest Temple room 10's param): knock-back tests
-        {"kago", fpcNm_OBJ_KAGO_e, 0x00000000, 0},     // Uli's cradle (type 0 = the liftable story one; argument 0)
-        {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},    // a Lizalfos (guard-slip tests: large blows)
-        {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},    // a Baba Serpent (catch tests, like the Deku Baba's)
+        // (the Temple of Time's small statues)
+        {"cstatue", fpcNm_CSTATUE_e, 0xFFFFF1FF, 0},
+        // a Bokoblin that attacks (hit while carrying: boko@250)
+        {"boko", fpcNm_E_OC_e, 0xFFFF00FF, 0},
+        // a Deku Baba (Forest Temple room 10's param): knock-back tests
+        {"dekubaba", fpcNm_E_DB_e, 0xD4F1FFFF, 0},
+        // Uli's cradle (type 0 = the liftable story one; argument 0)
+        {"kago", fpcNm_OBJ_KAGO_e, 0x00000000, 0},
+        // a Lizalfos (guard-slip tests: large blows)
+        {"lizalfos", fpcNm_E_DD_e, 0xFFFFFFFF, 0},
+        // a Baba Serpent (catch tests, like the Deku Baba's)
+        {"hebibaba", fpcNm_E_HB_e, 0xFFFFFFFF, 0},
     };
     f32 dist = 80.0f;
     if (const char* c = std::strchr(s_v, ':')) dist = f32(std::atof(c + 1));
     int i = 0;
     for (const char* p = s_v; *p != '\0' && *p != ':'; i++) {
         const char* end = p + std::strcspn(p, ",:");
-        const char* at = std::find(p, end, '@');  // kind@frame: made that many frames after his start (default 100)
+        // kind@frame: made that many frames after his start (default 100)
+        const char* at = std::find(p, end, '@');
         const int when = at != end ? std::atoi(at + 1) : 100;
         for (const Kind& k : kKinds) {
             if (when != s_frames) break;
@@ -281,7 +291,8 @@ void dev_carry_spawn(daAlink_c* link) {
             const s16 yaw = s16(link->shape_angle.y + (i == 0 ? 0 : ((i + 1) / 2) * ((i & 1) ? 0x1400 : -0x1400)));
             cXyz pos(link->current.pos.x + d * cM_ssin(yaw), link->current.pos.y, link->current.pos.z + d * cM_scos(yaw));
             csXyz ang(0, s16(yaw + 0x8000), k.angleZ);
-            const int arg = k.proc == fpcNm_OBJ_KAGO_e ? 0 : -1;  // (Obj_Kago reads its type from the argument too)
+            // (Obj_Kago reads its type from the argument too)
+            const int arg = k.proc == fpcNm_OBJ_KAGO_e ? 0 : -1;
             const fpc_ProcID id = fopAcM_create(k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, arg);
             ::zm::dev("lab: carry {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})", k.name, int(id), pos.x, pos.y, pos.z);
         }

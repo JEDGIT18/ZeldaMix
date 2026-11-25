@@ -43,7 +43,8 @@ struct Arrow {
     mDoExt_bckAnm bck;
     mDoExt_bpkAnm bpk;
     bool bckMade = false;
-    bool colored = false;  // tww mpAnmClr != NULL: draw[1] draws only while its animation runs
+    // tww mpAnmClr != NULL: draw[1] draws only while its animation runs
+    bool colored = false;
 };
 
 struct Cursor {
@@ -195,14 +196,16 @@ void ww_draw(dAttention_c* att) {
         att->field_0x328 = 0;
     }
     for (dAttDraw_c& d : att->draw) {
-        if (d.field_0x173 == 2) d.field_0x173 = 3;  // TP's one-frame alpha in/out: done
+        // TP's one-frame alpha in/out: done
+        if (d.field_0x173 == 2) d.field_0x173 = 3;
     }
     if (dComIfGp_event_runCheck()) return;
     Mtx invView;
     cMtx_inverse(dComIfGd_getViewRotMtx(), invView);
     if (target) {
         const fpc_ProcID id = fopAcM_GetID(target);
-        if (id != g_cur.lastDrawn) g_cur.arrow[0].model->forgetMtx();  // no slide between targets
+        // no slide between targets
+        if (id != g_cur.lastDrawn) g_cur.arrow[0].model->forgetMtx();
         g_cur.lastDrawn = id;
         draw_arrow(0, target->attention_info.position, invView);
         if (att->mLockonCount >= 2 && g_cur.arrow[1].colored) {
@@ -220,7 +223,8 @@ void ww_draw(dAttention_c* att) {
 
 void on_attention_run(ModContext*, void* args, void* retval, void*) {
     dAttention_c* att = mods::arg<dAttention_c*>(args, 0);
-    const bool blocked = att->mAttnBlockTimer != 0;  // Run returns before its runDrawProc
+    // Run returns before its runDrawProc
+    const bool blocked = att->mAttnBlockTimer != 0;
     const int result = AttentionRun::g_orig(att);
     if (!blocked && ww_link_active() && load()) run_draw_proc(att);
     if (retval) *static_cast<int*>(retval) = result;

@@ -73,11 +73,14 @@ struct SoundData {
     std::vector<u8> bdt;                  // every WW sequence (JaiSeq.bdt): music
     std::map<u32, std::vector<u8>> aw;    // wave archive bytes by wave-system ID
     u32 table = 0;                        // sound table (aaf chunk 1)
-    std::unordered_map<u32, u32> ibnk;    // instrument bank offset by virtual bank ID
-    std::unordered_map<u32, u16> slotOf;  // wave ID (system << 16 | wave) -> wave slot
+    // instrument bank offset by virtual bank ID
+    std::unordered_map<u32, u32> ibnk;
+    // wave ID (system << 16 | wave) -> wave slot
+    std::unordered_map<u32, u16> slotOf;
     std::vector<Wave> waves;
     u32 dispatch[16] = {};                // per category: `call table T [port 4]` table offset
-    std::unordered_map<u32, std::unique_ptr<JASOscillator::Data>> oscs;  // by IBNK osc offset
+    // by IBNK osc offset
+    std::unordered_map<u32, std::unique_ptr<JASOscillator::Data>> oscs;
 };
 SoundData g_data;
 
@@ -242,7 +245,8 @@ struct NoteParams {
     JASOscillator::Data* osc[2] = {};
     u8 oscCount = 0;
     u16 directRelease = 0;
-    bool drum = false;  // a drum kit's note: at its wave's own pitch, whatever its key
+    // a drum kit's note: at its wave's own pitch, whatever its key
+    bool drum = false;
 };
 NoteParams g_current;
 
@@ -446,7 +450,8 @@ struct Track {
     Sound* sound = nullptr;
     Track* parent = nullptr;
     Track* children[16] = {};
-    int rootChild = -1;  // the root track's child number (the game's layer fades: Sound::layerVol)
+    // the root track's child number (the game's layer fades: Sound::layerVol)
+    int rootChild = -1;
     bool alive = true;
     u32 pc = 0;
     u32 stack[8] = {};
@@ -493,9 +498,11 @@ struct Sound {
         f32 cur = 1.0f, target = 1.0f, rate = 0.0f;
     } layers[16];
 };
-f32 g_musicVolume = 1.0f;  // TP's (Dusklight's) music volume, set by the game thread
+// TP's (Dusklight's) music volume, set by the game thread
+f32 g_musicVolume = 1.0f;
 
-std::recursive_mutex g_mutex;  // the game thread adds/stops sounds; TP's audio thread runs them
+// the game thread adds/stops sounds; TP's audio thread runs them
+std::recursive_mutex g_mutex;
 std::vector<std::unique_ptr<Sound>> g_sounds;
 u32 g_nextHandle = 1;
 
@@ -786,7 +793,8 @@ bool command(Reader& r, u8 op, u32 extra) {
     case 0xD2:
         if (Track* c = t->children[(a[0] >> 4) & 0xF]) c->ports[a[0] & 0xF] = u16(a[1]);
         break;
-    case 0xD8:  // simpleadsr: attack, decay, (time), sustain, release (tww sAdsTable)
+    // simpleadsr: attack, decay, (time), sustain, release (tww sAdsTable)
+    case 0xD8:
         t->hasAdsr = true;
         {
             static const s16 kAds[12] = {0, 0, 0x7FFF, 0, 0, 0x7FFF, 0, 0, 0, 0xE, 0, 0};
@@ -810,10 +818,12 @@ bool command(Reader& r, u8 op, u32 extra) {
     case 0xFB:                      // printf: skip the string and its register list
         while (r.b() != 0 && !r.bad) {}
         break;
-    case 0xFD: t->sound->tempo = f32(a[0]); break;     // tempo and timebase: the sequence clock
+    // tempo and timebase: the sequence clock
+    case 0xFD: t->sound->tempo = f32(a[0]); break;
     case 0xFE: t->sound->timebase = f32(a[0]); break;
     case 0xFF: t->alive = false; return true;  // finish
-    default: break;  // mixer/filter/vibrato/tempo/interrupt settings: no effect here
+    // mixer/filter/vibrato/tempo/interrupt settings: no effect here
+    default: break;
     }
     return false;
 }
@@ -1137,7 +1147,8 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     const u8* tbl = d.aaf.data() + d.table;
     if (idx >= rd16(tbl + 6 + cat * 4)) return 0;
     const u8* info = tbl + 0x50 + 16 * (rd16(tbl + 8 + cat * 4) + idx);
-    const u32 offset = (tbl[0] & 1) ? rd16(info + 6) : idx;  // sound table format bit 0: explicit offsets
+    // sound table format bit 0: explicit offsets
+    const u32 offset = (tbl[0] & 1) ? rd16(info + 6) : idx;
     const u32 at = d.dispatch[cat] + offset * 3;
     if (at + 3 > d.seq.size()) return 0;
     std::lock_guard lock(g_mutex);
@@ -1152,7 +1163,8 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
             }
         }
     }
-    {  // four voices per category (the SE sequence's voice tracks): the oldest gives way
+    // four voices per category (the SE sequence's voice tracks): the oldest gives way
+    {
         int n = 0;
         Sound* oldest = nullptr;
         for (auto& s : g_sounds) {
@@ -1324,7 +1336,8 @@ void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
 
 // mDoAud_seStart
 void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb) {
-    static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;  // dev: voice SEs not from voiceStart
+    // dev: voice SEs not from voiceStart
+    static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
     if (s_trace && (wwSe & 0xFF00) == 0x1800) ::zm::dev("voices: WW voice SE {:#x} started as a plain SE", wwSe);
     ww_se_start(wwSe, pos, param, reverb);
 }
@@ -1350,7 +1363,8 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
         if (g_voice) ww_se_stop(g_voice);
         const u32 se = ids[ww_rand() % u32(n)];
         g_voice = ww_se_start(se, pos, 0, reverb);
-        static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;  // dev (ww/tp_voices.cpp proofs)
+        // dev (ww/tp_voices.cpp proofs)
+        static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
         if (s_trace) ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
         return;
     }

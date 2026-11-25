@@ -12,7 +12,8 @@ void ww_lab_pushblock(::daAlink_c* alink) {
         s_spawned = true;
         cXyz pos(alink->current.pos.x + 200.0f * cM_ssin(alink->shape_angle.y), alink->current.pos.y,
             alink->current.pos.z + 200.0f * cM_scos(alink->shape_angle.y));
-        csXyz ang(0, alink->shape_angle.y, -1);  // angle z = no path (0xFF), no second switch
+        // angle z = no path (0xFF), no second switch
+        csXyz ang(0, alink->shape_angle.y, -1);
         const u32 param = 0x0000FFFFu | (u32(std::atoi(v) & 0xF) << 24);
         const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_Movebox_e, param, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
         ::zm::dev("lab: push block spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})", int(id), param, pos.x, pos.y, pos.z);

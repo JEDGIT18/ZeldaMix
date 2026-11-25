@@ -7,12 +7,14 @@
 // over TP's roll-out. Lab tuning line DKLIFT=waist[,ease] (ZM_DEV_LANTERN_FILE).
 namespace {
 f32 s_dkLift = 0.0f;
-f32 s_dkWaist = 40.0f;  // the mouth this far over his feet: chest, arms and head out above the jaws (tuned by eye, DKLIFT)
+// the mouth this far over his feet: chest, arms and head out above the jaws (tuned by eye, DKLIFT)
+f32 s_dkWaist = 40.0f;
 f32 s_dkEase = 0.2f;    // share of the way per frame
 }  // namespace
 
 void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
-    if (const char* f = std::getenv("ZM_DEV_LANTERN_FILE"); f != nullptr) {  // (lab tuning)
+    // (lab tuning)
+    if (const char* f = std::getenv("ZM_DEV_LANTERN_FILE"); f != nullptr) {
         static int s_tick = 0;
         if ((s_tick++ % 30) == 0) {
             if (FILE* fp = std::fopen(f, "r")) {
@@ -29,13 +31,15 @@ void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
             target = std::max(0.0f, (dk->eyePos.y - tp->current.pos.y) - s_dkWaist);
         }
     }
-    if (target == 0.0f && s_dkLift == 0.0f) return;  // (not his: other puppets' m3608 - a swim bob - untouched)
+    // (not his: other puppets' m3608 - a swim bob - untouched)
+    if (target == 0.0f && s_dkLift == 0.0f) return;
     const f32 before = s_dkLift;
     s_dkLift += (target - s_dkLift) * s_dkEase;
     if (std::abs(s_dkLift) < 0.05f) s_dkLift = 0.0f;
     b->m3608 = s_dkLift;
     static f32 s_lastTarget = -1.0f;
-    if (std::abs(target - s_lastTarget) > 2.0f || (before != 0.0f && s_dkLift == 0.0f)) {  // dev: the lift's target / its end
+    // dev: the lift's target / its end
+    if (std::abs(target - s_lastTarget) > 2.0f || (before != 0.0f && s_dkLift == 0.0f)) {
         ::zm::dev("dkcaught: drawn {:.0f} up, target {:.0f} (mouth {:.0f} over his feet, TP proc {:#x})", s_dkLift, target,
                   target > 0.0f ? target + s_dkWaist : 0.0f, int(tp->mProcID));
         s_lastTarget = target;

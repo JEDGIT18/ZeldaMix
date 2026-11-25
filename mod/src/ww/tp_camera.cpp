@@ -17,12 +17,17 @@ DEFINE_HOOK(&dCamera_c::Run, CameraRun);
 DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*), CameraStore);
 
 namespace zm {
-bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);  // ww_body.inc
-bool ww_bow_camera_active();  // ww_body.inc: his first-person bow view this frame
-bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy);  // the Shade's gift held up (ww_cs_shade.inc)
-bool ww_lockon_camera(dCamera_c* cam);  // ww_lockon_camera.cpp: WW's Z-targeting camera
+// ww_body.inc
+bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);
+// ww_body.inc: his first-person bow view this frame
+bool ww_bow_camera_active();
+// the Shade's gift held up (ww_cs_shade.inc)
+bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy);
+// ww_lockon_camera.cpp: WW's Z-targeting camera
+bool ww_lockon_camera(dCamera_c* cam);
 int ww_lockon_parry_mode();             // ww_lockon_camera.cpp
-void ww_lockon_trace(const camera_class* c);  // ww_lockon_camera.cpp: lab ZM_DEV_CAMTRACE
+// ww_lockon_camera.cpp: lab ZM_DEV_CAMTRACE
+void ww_lockon_trace(const camera_class* c);
 
 namespace {
 // ---- the stick's reference while WW's view is on screen ----
@@ -49,11 +54,13 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     const bool fake = cam->mFakeAngleSys.field_0x0 != 0;
     if (!fake) {
         s_fakeOurs = false;
-    } else if (!s_fakeWas && shown) {  // it starts with WW's view on screen: the view as it was then
+    } else if (!s_fakeWas && shown) {
+        // it starts with WW's view on screen: the view as it was then
         s_fakeOurs = true;
         s_fakeYaw = s_prevView;
     }
-    const bool ours = fake ? s_fakeOurs : shown;  // (a held stick's yaw stays to its end, also into TP's own view)
+    // (a held stick's yaw stays to its end, also into TP's own view)
+    const bool ours = fake ? s_fakeOurs : shown;
     if (ours) {
         s_ctlTp = cam->mControlledYaw;
         s_ctlOver = true;
@@ -75,7 +82,8 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
             ::zm::dev("ctl: view yaw {} TP's {} the stick's {} fake {} {}", int(s16(view)) * 180 / 32768, int(s16(tp)) * 180 / 32768,
                       int(s16(cam->mControlledYaw)) * 180 / 32768, fake ? 1 : 0, s_fakeOurs ? "ours" : "");
     }
-    if (s_trace) {  // (dev: where he really goes with the stick up, against the view)
+    // (dev: where he really goes with the stick up, against the view)
+    if (s_trace) {
         static int s_k = 0;
         fopAc_ac_c* p = dComIfGp_getPlayer(0);
         if (p != nullptr && p->speedF > 8.0f && cam->mPadInfo.mMainStick.mLastValue > 0.8f && ++s_k % 8 == 1)
@@ -89,7 +97,8 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
 void on_camera_run(ModContext*, void* args, void* retval, void*) {
     dCamera_c* cam = mods::arg<dCamera_c*>(args, 0);
     camera_class* c = dComIfGp_getCamera(0);
-    const bool mine = c && cam == &((camera_process_class*)c)->mCamera;  // the player's camera only
+    // the player's camera only
+    const bool mine = c && cam == &((camera_process_class*)c)->mCamera;
     if (mine) ctl_restore(cam);
     static cXyz s_tpEye, s_tpCenter;  // TP's own view under the Shade's gift
     static f32 s_tpFovy = 0.0f;
@@ -118,7 +127,8 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
         cam->mCenter = center;
         cam->mFovy = fovy;
     } else {
-        ctl_follow_view(cam, ww_lockon_camera(cam));  // Z-targeting: Wind Waker's GameCube lock-on camera
+        // Z-targeting: Wind Waker's GameCube lock-on camera
+        ctl_follow_view(cam, ww_lockon_camera(cam));
     }
     // dev: ZM_DEV_CAMFOVY = "fovy[,down]": a narrow field of view for close looks at him (item
     // placement), the view lowered by `down`

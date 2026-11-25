@@ -61,7 +61,8 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) 
     // the particle's alpha as JPA's colour registers compute it (prm alpha x alpha-out)
     const u8 a = u8(p->mAlphaOut * JPA_U8_THRE(p->mPrmColor.a, cb->mPrmColor.a));
     static const f32 kCorner[4][2] = {{-1.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, -1.0f}, {-1.0f, -1.0f}};
-    constexpr f32 kBulge = 0.8f;  // how far corner normals lean out from facing the camera
+    // how far corner normals lean out from facing the camera
+    constexpr f32 kBulge = 0.8f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (int i = 0; i < 4; i++) {
         const f32 cx = kCorner[i][0], cy = kCorner[i][1];
@@ -73,6 +74,8 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) 
         GXTexCoord2f32(cb->mTexCoordPt[i].x, cb->mTexCoordPt[i].y);
     }
     GXEnd();
-    ::dKy_setLight_again();  // TP's lights back: its background keeps light 0 from the scene's load
-    ptcl->setInvisibleParticleFlag();  // JPA's own billboard draw (after this callback) skips it
+    // TP's lights back: its background keeps light 0 from the scene's load
+    ::dKy_setLight_again();
+    // JPA's own billboard draw (after this callback) skips it
+    ptcl->setInvisibleParticleFlag();
 }

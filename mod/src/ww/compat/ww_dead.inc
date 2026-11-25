@@ -102,7 +102,8 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     zm_dead_clear_face(b);
     const int anm = swim ? int(daPy_lk_c::ANM_SWIMDIE) : int(daPy_lk_c::ANM_DIELONG);
-    b->m34C2 = swim ? 0 : 1;  // ground/boots: root stays on TP's body XZ (zm_puppet_dead_place)
+    // ground/boots: root stays on TP's body XZ (zm_puppet_dead_place)
+    b->m34C2 = swim ? 0 : 1;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     if (puppetAnm != anm) {
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);

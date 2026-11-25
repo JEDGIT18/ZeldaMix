@@ -54,8 +54,10 @@ bool zm_parry_chance_shown();  // ww_parry.inc
 namespace zm {
 namespace {
 
-constexpr f32 kLead = 10.0f;  // game frames of warning before TP's first hit frame (WW's Bokoblin: 11)
-constexpr u8 JUMP = 1, ROLL = 2;  // (WW's hop, type 3, isn't used: TP's tail spins carry the enemy through Link)
+// game frames of warning before TP's first hit frame (WW's Bokoblin: 11)
+constexpr f32 kLead = 10.0f;
+// (WW's hop, type 3, isn't used: TP's tail spins carry the enemy through Link)
+constexpr u8 JUMP = 1, ROLL = 2;
 
 // One attack: TP's hit frames [hitFirst, hitLast] on the attack animation, played at `rate` (the lead is in game
 // frames: 10 frames at the animation's speed - the Bulblin swings at 1.1)
@@ -143,7 +145,8 @@ void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
     const f32 f = e->mpModelMorf->getFrame();
     if (e->mAction == 4) open(w, ROLL, 15.0f, 22.0f, f, 400.0f, 200.0f, 125.0f, "Stalfos swing (attack_0)");
     else if (e->mAction == 5) open(w, JUMP, 81.0f, 86.0f, f, 400.0f, 200.0f, 125.0f, "Stalfos big swing (attack)");
-    w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;  // (HEAD_JUMP knocks it apart in one parry: e_sf.cpp:978)
+    // (HEAD_JUMP knocks it apart in one parry: e_sf.cpp:978)
+    w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Darknut (d_a_b_tn.cpp): armoured ACT_ATTACKH (executeAttackH :2413): mode 1 atack_a sword on 18-29 (:2470),
@@ -188,7 +191,8 @@ void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
         if (f <= 25.0f) open(w, ROLL, 18.0f, 24.0f, f, 450.0f, 230.0f, 125.0f, "Ganondorf double slash, first (G)");
         else open(w, ROLL, 33.0f, 40.0f, f, 450.0f, 230.0f, 125.0f, "Ganondorf double slash, second (G)");
         break;
-    case 17:  // (its last frames, the kick's hit frames 2-12 over: the sweep's warning starts here)
+    // (its last frames, the kick's hit frames 2-12 over: the sweep's warning starts here)
+    case 17:
         if (f <= 12.0f) break;
         [[fallthrough]];
     case 18: open(w, ROLL, 10.0f, 20.0f, g->mMoveMode == 18 ? f : f - 14.0f, 500.0f, 230.0f, 125.0f, "Ganondorf sweep (E)"); break;
@@ -258,7 +262,8 @@ void tp_parry_clear_hits(const fopAc_ac_c* a) {
     case fpcNm_B_GG_e:
         for (dCcD_Sph& sph : static_cast<daB_GG_c*>(const_cast<fopAc_ac_c*>(a))->mCcSph) sph.ClrAtHit();
         break;
-    case fpcNm_E_RDB_e:  // (his swinging axe is a shield too: a cut that touched it as well as him did nothing, :720)
+    // (his swinging axe is a shield too: a cut that touched it as well as him did nothing, :720)
+    case fpcNm_E_RDB_e:
         reinterpret_cast<e_rdb_class*>(const_cast<fopAc_ac_c*>(a))->field_0xe64.ClrTgHit();
         break;
     default: break;
@@ -273,7 +278,8 @@ void tp_parry_spend(const fopAc_ac_c* a) {
     // (before its chance shows: a blow of another part of the attack - Ganondorf's kick before his sweep; an attack's own
     // blows come 10 frames after its chance opens)
     if (w.type == 0 || w.now < w.start - 1.5f) return;
-    if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_B_GND_e && static_cast<const b_gnd_class*>(a)->mMoveMode == 17) return;  // (the kick's last hit frame is seen a frame later)
+    // (the kick's last hit frame is seen a frame later)
+    if (fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_B_GND_e && static_cast<const b_gnd_class*>(a)->mMoveMode == 17) return;
     Spent* slot = &s_spent[0];
     for (Spent& sp : s_spent) {
         if (sp.id == fpcM_ERROR_PROCESS_ID_e) {
@@ -366,7 +372,8 @@ bool tp_parry_body(const fopAc_ac_c* a, cXyz* out) {
     b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
     J3DModel* m = g->mpModelMorf != nullptr ? g->mpModelMorf->getModel() : nullptr;
     if (m == nullptr) return false;
-    MtxP mt = m->getAnmMtx(1);  // (his hips: the joint of his body collider mCoCyl and of damage sphere 2, :4385-4400)
+    // (his hips: the joint of his body collider mCoCyl and of damage sphere 2, :4385-4400)
+    MtxP mt = m->getAnmMtx(1);
     out->set(mt[0][3], a->current.pos.y, mt[2][3]);
     return true;
 }
@@ -419,7 +426,8 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
         const fopAc_ac_c* p = daPy_getPlayerActorClass();
         f32 h[3] = {}, d[3] = {};
         for (int i = 0; i < 3; i++) {
-            cXyz c = a->eyePos;  // (his damage spheres: eyes, joints 2 and 1, :4362-4385 - moved away while his timer runs)
+            // (his damage spheres: eyes, joints 2 and 1, :4362-4385 - moved away while his timer runs)
+            cXyz c = a->eyePos;
             if (i > 0 && g->mpModelMorf != nullptr) {
                 MtxP mt = g->mpModelMorf->getModel()->getAnmMtx(3 - i);
                 c.set(mt[0][3], mt[1][3], mt[2][3]);
@@ -491,7 +499,8 @@ const Foe kFoes[] = {
     {"dn", fpcNm_E_DN_e, 0xFFFFFF00},
     {"mf", fpcNm_E_MF_e, 0xFFFFFF00},
     {"sf", fpcNm_E_SF_e, 0xFFFFFF00},
-    {"tn", fpcNm_B_TN_e, 0x000001FF},  // type 1 (Hyrule Castle's Darknut), no switch
+    // type 1 (Hyrule Castle's Darknut), no switch
+    {"tn", fpcNm_B_TN_e, 0x000001FF},
     {"gg", fpcNm_B_GG_e, 0xFFFFFF00},  // Aeralfos
     {"rdb", fpcNm_E_RDB_e, 0xFFFFFF00},  // King Bulblin on foot
 };
@@ -541,7 +550,8 @@ void gnd_scan(const fopAc_ac_c* link) {
     b_gnd_class* g = const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
     if (g->mDrawHorse || g->mpModelMorf == nullptr) return;
     gnd_lab(g);
-    {  // his life (quarter hearts) as it changes, where he is and what Ganondorf does
+    // his life (quarter hearts) as it changes, where he is and what Ganondorf does
+    {
         static int s_life = -1;
         const int life = int(dComIfGs_getLife());
         if (life != s_life) {

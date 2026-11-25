@@ -12,7 +12,8 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setHookshotCarryOffset", bool(daAlink_c*, fpc_ProcID, const cXyz*), AlinkSetHookshotCarryOffset);
 
 namespace ww {
-bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off);  // ww_hookactor.inc
+// ww_hookactor.inc
+bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off);
 }
 
 namespace zm {

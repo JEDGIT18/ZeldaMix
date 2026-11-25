@@ -16,7 +16,8 @@ DEFINE_HOOK_SYMBOL("dusk::getSettings", dusk::UserSettings&(), DuskGetSettings);
 
 namespace ww {
 class daPy_lk_c;
-void zm_wolf_quick(daAlink_c* a, daPy_lk_c* b, void (*orig)(daAlink_c*));  // ww_wolf.inc
+// ww_wolf.inc
+void zm_wolf_quick(daAlink_c* a, daPy_lk_c* b, void (*orig)(daAlink_c*));
 void zm_wolf_after_ww(daAlink_c* a, daPy_lk_c* b);                          // ww_wolf.inc
 }  // namespace ww
 
@@ -26,7 +27,8 @@ bool ww_link_active();
 ww::daPy_lk_c* ww_body();  // ww_body.inc
 
 namespace {
-bool s_wwRan = false;  // WW Link ran Link last frame (the combos run before Link's execute)
+// WW Link ran Link last frame (the combos run before Link's execute)
+bool s_wwRan = false;
 
 void orig_quick(daAlink_c* a) { AlinkQuickTransform::g_orig(a); }
 

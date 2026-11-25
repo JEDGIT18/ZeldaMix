@@ -25,7 +25,8 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
     const bool fly = b->checkModeFlg(kFly) != 0;
     const bool swim = b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) != 0;
     const bool ground = b->mAcch.ChkGroundHit() != 0;
-    const bool magne = a->checkMagneBootsOn() != 0;  // (mirrored from his boots, ww_magne.inc)
+    // (mirrored from his boots, ww_magne.inc)
+    const bool magne = a->checkMagneBootsOn() != 0;
     // notTalk
     const bool safe = ground && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) && ::dBgS_CheckBGroundPoly(b->mAcch.m_gnd);
     if (a->mMidnaTalkDelayTimer != 0 || (magne && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) || (!fly && !safe)) {

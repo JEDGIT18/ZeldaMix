@@ -10,8 +10,10 @@
 // Shaded between the scene's light colours (GameCube's TEV registers 0/1).
 
 namespace {
-constexpr f32 kChainLinkLen = 9.0f;      // along the chain (links 7 apart, so neighbours overlap)
-constexpr f32 kChainLinkHalfW = 2.6f;    // the link's half width across the chain (outer edge)
+// along the chain (links 7 apart, so neighbours overlap)
+constexpr f32 kChainLinkLen = 9.0f;
+// the link's half width across the chain (outer edge)
+constexpr f32 kChainLinkHalfW = 2.6f;
 constexpr f32 kChainLinkTube = 1.0f;     // the tube's radius
 constexpr int kChainLinkSegments = 12;   // around the oval
 
@@ -36,7 +38,8 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetAlphaCompare(GX_GREATER, 0x40, GX_AOP_AND, GX_ALWAYS, 0);  // cut-out links, drawn opaque
+    // cut-out links, drawn opaque
+    GXSetAlphaCompare(GX_GREATER, 0x40, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_SET);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetZCompLoc(GX_FALSE);
@@ -46,7 +49,8 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
     GXColorS10 shade = zm_actor_c0();
     if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0)) shade = tp->tevStr.AmbCol;
     GXSetTevColorS10(GX_TEVREG0, shade);
-    GXSetTevColor(GX_TEVREG1, GXColor{0xD0, 0xD0, 0xD0, 0xFF});  // light grey (HD's chain is no white)
+    // light grey (HD's chain is no white)
+    GXSetTevColor(GX_TEVREG1, GXColor{0xD0, 0xD0, 0xD0, 0xFF});
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -54,9 +58,11 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 }
 
-void zm_hookshot_chain_link() {  // one link, along +z from its origin, its oval in the x-z plane
+// one link, along +z from its origin, its oval in the x-z plane
+void zm_hookshot_chain_link() {
     const f32 r = kChainLinkTube;
-    const f32 a = 0.5f * kChainLinkLen - r, b = kChainLinkHalfW - r;  // the tube's centre line
+    // the tube's centre line
+    const f32 a = 0.5f * kChainLinkLen - r, b = kChainLinkHalfW - r;
     // the cross-section's four corners (out along the oval / up) and where each sits on the ramp
     static const f32 kOut[5] = {1.0f, 0.0f, -1.0f, 0.0f, 1.0f};
     static const f32 kUp[5] = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f};

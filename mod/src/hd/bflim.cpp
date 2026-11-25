@@ -8,7 +8,8 @@ namespace {
 // BFLIM format byte -> GX2 surface format (only what the HUD textures use so far)
 uint32_t gx2_format_of(uint8_t f) {
     switch (f) {
-    case 9: case 20: return GX2_FMT_RGBA8;  // 20 = RGBA8 sRGB (item icons): same bytes, kept as stored
+    // 20 = RGBA8 sRGB (item icons): same bytes, kept as stored
+    case 9: case 20: return GX2_FMT_RGBA8;
     case 12: case 21: return GX2_FMT_BC1;
     case 13: case 22: return GX2_FMT_BC2;
     case 14: case 23: return GX2_FMT_BC3;

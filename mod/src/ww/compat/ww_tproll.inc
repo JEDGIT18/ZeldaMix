@@ -22,27 +22,33 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
     const u32 tpFlg = ::daPy_py_c::FLG0_UNK_8 | ::daPy_py_c::FLG0_UNK_10;
     if (!a->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg))) return;
     a->offNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg));
-    if (b->mCurProc != daPy_lk_c::daPyProc_FRONT_ROLL_e) return;  // (TP: only its roll proc reads them; cleared on change)
+    // (TP: only its roll proc reads them; cleared on change)
+    if (b->mCurProc != daPy_lk_c::daPyProc_FRONT_ROLL_e) return;
     b->onFrollCrashFlg(a->mRollCrashFlg);
     ::zm::dev("tp roll: crash asked by a TP actor (sound {:#x}) at ({:.0f}, {:.0f}, {:.0f})", int(a->mRollCrashFlg), b->current.pos.x,
               b->current.pos.y, b->current.pos.z);
 }
 
 namespace {
-int s_zmRollKeep = -1;  // TP Link's proc before WW's roll / jump cut / charge walk (-1: not set by us)
+// TP Link's proc before WW's roll / jump cut / charge walk (-1: not set by us)
+int s_zmRollKeep = -1;
 int s_zmRollSet = -1;   // and the one set
 s16 s_zmRollKeep3198 = 0;
 bool s_zmGuard = false;  // he guarded at the end of his frame (tp_guard.cpp)
 bool s_zmBottleSwing = false;  // he swings the empty bottle (tp_guard.cpp)
-fpc_ProcID s_zmRollOwner = fpcM_ERROR_PROCESS_ID_e;  // and whose it was (a new scene's daAlink keeps its own proc)
+// and whose it was (a new scene's daAlink keeps its own proc)
+fpc_ProcID s_zmRollOwner = fpcM_ERROR_PROCESS_ID_e;
 
 // The TP proc TP's actors test for in this WW proc (daAlink_c: checkFrontRoll, checkCutJumpMode, checkCutCharge)
 int zm_tp_proc_for(const daPy_lk_c* b) {
     switch (b->mCurProc) {
     case daPy_lk_c::daPyProc_FRONT_ROLL_e: return ::daAlink_c::PROC_FRONT_ROLL;
-    case daPy_lk_c::daPyProc_JUMP_CUT_e: return ::daAlink_c::PROC_CUT_JUMP;            // (Darknut, d_a_b_tn.cpp:4143)
-    case daPy_lk_c::daPyProc_ELEC_DAMAGE_e: return ::daAlink_c::PROC_ELEC_DAMAGE;      // (checkElecDamage: Bari, Puppet Zelda)
-    case daPy_lk_c::daPyProc_CUT_TURN_MOVE_e: return ::daAlink_c::PROC_CUT_TURN_MOVE;  // (Darknut 3291; butterflies)
+    // (Darknut, d_a_b_tn.cpp:4143)
+    case daPy_lk_c::daPyProc_JUMP_CUT_e: return ::daAlink_c::PROC_CUT_JUMP;
+    // (checkElecDamage: Bari, Puppet Zelda)
+    case daPy_lk_c::daPyProc_ELEC_DAMAGE_e: return ::daAlink_c::PROC_ELEC_DAMAGE;
+    // (Darknut 3291; butterflies)
+    case daPy_lk_c::daPyProc_CUT_TURN_MOVE_e: return ::daAlink_c::PROC_CUT_TURN_MOVE;
     }
     return -1;
 }
@@ -63,7 +69,8 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
         if (s_zmRollKeep >= 0 && a->mProcID != want) {
             a->mProcID = want;
             s_zmRollSet = want;
-            if (want == ::daAlink_c::PROC_CUT_JUMP) a->field_0x3198 = 2;  // (TP procCutJumpInit; checkCutJumpCancelTurn: != 2)
+            // (TP procCutJumpInit; checkCutJumpCancelTurn: != 2)
+            if (want == ::daAlink_c::PROC_CUT_JUMP) a->field_0x3198 = 2;
         }
     } else {
         zm_tp_roll_restore(a);

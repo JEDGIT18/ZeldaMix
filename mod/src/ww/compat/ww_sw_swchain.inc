@@ -15,17 +15,23 @@
 // WW Link has no chain grab: a proc of his own does TP's part with WW poses. Placeholders (no WW chain
 // poses exist; not asked): WW's block push/pull poses - WAITPUSHPULL holding, WALKPULL walking back
 // (and the yank, faster, in place), WALKPUSH walking toward it.
-constexpr f32 kChainMaxSpeed = 13.0f;   // TP: mMaxSpeed while holding a chain (checkAttentionState)
+// TP: mMaxSpeed while holding a chain (checkAttentionState)
+constexpr f32 kChainMaxSpeed = 13.0f;
 constexpr f32 kChainAccel = 2.0f;
 constexpr f32 kChainDecel = 3.0f;
-constexpr f32 kChainPullRef = 8.0f;     // his speed at WW's own pull-anim rate (placeholder pose)
-constexpr f32 kChainTpPullLen = 24.0f;  // TP ANM_CHAIN_PULL length (the chain reads frames of it)
-constexpr f32 kChainTpPullRate = 0.7f;  // TP ANM_CHAIN_PULL rate on chain switches (checkChainBlockPushPull)
-constexpr int kChainYankFrames = 31;    // TP ANM_CHAIN_PULL_FYRUS (the yank) length
+// his speed at WW's own pull-anim rate (placeholder pose)
+constexpr f32 kChainPullRef = 8.0f;
+// TP ANM_CHAIN_PULL length (the chain reads frames of it)
+constexpr f32 kChainTpPullLen = 24.0f;
+// TP ANM_CHAIN_PULL rate on chain switches (checkChainBlockPushPull)
+constexpr f32 kChainTpPullRate = 0.7f;
+// TP ANM_CHAIN_PULL_FYRUS (the yank) length
+constexpr int kChainYankFrames = 31;
 
 namespace {
 bool s_chHeld = false;
-u16 s_chOldUpper = 0xFFFF;   // TP Link's upper animation id before (restored on letting go)
+// TP Link's upper animation id before (restored on letting go)
+u16 s_chOldUpper = 0xFFFF;
 int s_chYank = 0;            // frames left of the yank
 bool s_chStrain = false;     // TP's pull-end: taut at full length
 bool s_chByA = false;        // taken with A (held while A is), else R (TP)
@@ -53,7 +59,8 @@ int zm_swchain_near(daPy_lk_c* b, ::daAlink_c* a) {
         !b->mAcch.ChkGroundHit() || b->mEquipItem == daPy_lk_c::daPyItem_BOKO_e) {
         return 0;
     }
-    a->current.pos = b->current.pos;  // (TP measures from his position; his frame copies it again later)
+    // (TP measures from his position; his frame copies it again later)
+    a->current.pos = b->current.pos;
     return a->searchFmChainPos();
 }
 
@@ -88,7 +95,8 @@ void zm_swchain_frame(daPy_lk_c* b) {
             zm_swchain_release(::daAlink_getAlinkActorClass());
             if (b->mCurProc == daPy_lk_c::daPyProc_ZM_CHAIN_e) b->procWait_init();
         } else {
-            zm_swchain_prompt(::daAlink_getAlinkActorClass());  // TP's hold: R keeps it
+            // TP's hold: R keeps it
+            zm_swchain_prompt(::daAlink_getAlinkActorClass());
         }
         return;
     }
@@ -103,7 +111,8 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool byA) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     if (a == NULL) return FALSE;
     commonProcInit(daPyProc_ZM_CHAIN_e);
-    if (mEquipItem != daPyItem_NONE_e) deleteEquipItem(FALSE);  // TP puts his item away first
+    // TP puts his item away first
+    if (mEquipItem != daPyItem_NONE_e) deleteEquipItem(FALSE);
     if (checkEquipAnime()) resetActAnimeUpper(UPPER_MOVE2_e, -1.0f);
     mNormalSpeed = 0.0f;
     speedF = 0.0f;
@@ -141,7 +150,8 @@ BOOL daPy_lk_c::procZmChain() {
     }
     // what the chain did to TP Link since his last frame
     if (a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL) && s_chYank == 0) {
-        s_chYank = kChainYankFrames;  // TP procFmChainStrongPull: the yank, standing
+        // TP procFmChainStrongPull: the yank, standing
+        s_chYank = kChainYankFrames;
         setSingleMoveAnime(ANM_WALKPULL, 2.0f * m_HIO->mPushpull.m.field_0x10, 0.0f, -1, 3.0f);
         s_chAnm = ANM_WALKPULL;
         voiceStart(19);  // (WW's push/pull strain voice)
@@ -244,7 +254,8 @@ void ww_lab_swchain(::daAlink_c* alink) {
     }
     if (++s_wait < 20) return;
     s_done = fopAcM_GetID(alink);
-    if (s_on == 3) {  // 3: the stage's own chains made active (their second switch: an earlier puzzle in TP)
+    // 3: the stage's own chains made active (their second switch: an earlier puzzle in TP)
+    if (s_on == 3) {
         ::fopAcIt_Judge([](void* ac, void*) -> void* {
             fopAc_ac_c* c = (fopAc_ac_c*)ac;
             if (fopAcM_GetName(c) != ::fpcNm_Obj_SwChain_e) return nullptr;
@@ -256,7 +267,8 @@ void ww_lab_swchain(::daAlink_c* alink) {
         }, nullptr);
         return;
     }
-    const s16 yaw = s16(alink->shape_angle.y - (s_on == 2 ? 0x4000 : 0));  // 2: to his right (side view)
+    // 2: to his right (side view)
+    const s16 yaw = s16(alink->shape_angle.y - (s_on == 2 ? 0x4000 : 0));
     cXyz pos(alink->current.pos.x + 190.0f * cM_ssin(yaw), alink->current.pos.y, alink->current.pos.z + 190.0f * cM_scos(yaw));
     csXyz ang(s16(0xFF0A), s16(yaw + 0x8000), 0);
     const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_SwChain_e, 0x00020A7C, &pos, fopAcM_GetRoomNo(alink), &ang, nullptr, -1);

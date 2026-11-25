@@ -36,7 +36,8 @@ int s_zmBombPutBtn = -1;  // a bombling to set down (from the next execute)
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
     MtxP r = link->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
-    cXyz pos(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]), 0.5f * (l[2][3] + r[2][3]));  // TP: his hands
+    // TP: his hands
+    cXyz pos(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]), 0.5f * (l[2][3] + r[2][3]));
     const u8 tpItem = ::dComIfGp_getSelectItem(btn);
     if (tpItem == ::dItemNo_POKE_BOMB_e) {
         // a bombling: TP's own, set down on the ground (below: procZmBombPut). It can't be held: TP's
@@ -65,7 +66,8 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
 namespace {
 struct ZmBomb {
     fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
-    const void* actor = nullptr;  // TP's bomb (compared, never read through: ww/tp_bomb.cpp sound hook)
+    // TP's bomb (compared, never read through: ww/tp_bomb.cpp sound hook)
+    const void* actor = nullptr;
     JKRSolidHeap* heap = nullptr;
     J3DModel* model = nullptr;
     JPABaseEmitter* sparks = nullptr;
@@ -141,7 +143,8 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
     ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
     if (b == nullptr || b->model == nullptr) return;
     static const f32 s_drop = [] {
-        const char* v = std::getenv("ZM_DEV_BOMB_DROP");  // dev: model origin vs TP's bomb centre
+        // dev: model origin vs TP's bomb centre
+        const char* v = std::getenv("ZM_DEV_BOMB_DROP");
         return v ? f32(std::atof(v)) : 0.0f;
     }();
     mDoMtx_stack_c::copy(tpBaseMtx);
@@ -155,7 +158,8 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
         else if (frame >= end) frame = end - 0.001f;
         brk->setFrame(frame);
     }
-    b->model->calcMaterial();  // the brk into this model's materials (WW: mDoExt_modelUpdateDL)
+    // the brk into this model's materials (WW: mDoExt_modelUpdateDL)
+    b->model->calcMaterial();
     ::zm::ww_draw_hd_item(b->model);
     // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's matrix)
     static const cXyz fuse_offset(0.0f, 60.0f, 5.0f);
@@ -214,7 +218,8 @@ namespace {
 int s_zmBombPutUse = -1;  // the button of the bombling being set down
 }
 
-void zm_bomb_put_start(daPy_lk_c* link) {  // start of his execute (ww_grab.inc zm_grab_execute)
+// start of his execute (ww_grab.inc zm_grab_execute)
+void zm_bomb_put_start(daPy_lk_c* link) {
     if (s_zmBombPutBtn < 0) return;
     const int btn = s_zmBombPutBtn;
     s_zmBombPutBtn = -1;
@@ -243,13 +248,15 @@ BOOL daPy_lk_c::procZmBombPut() {
         cXyz pos(0.5f * (l[0][3] + r[0][3]), current.pos.y, 0.5f * (l[2][3] + r[2][3]));
         fopAc_ac_c* insect = ::dBomb_c::createInsectBombPlayer(&pos);
         if (insect != NULL) {
-            ::daAlink_getAlinkActorClass()->field_0x2fcf++;  // TP: field_0x2fcf++ (live bomblings)
+            // TP: field_0x2fcf++ (live bomblings)
+            ::daAlink_getAlinkActorClass()->field_0x2fcf++;
             zm_bomb_use(s_zmBombPutUse);
         }
         ::zm::dev("bomb: TP bombling set down for button {} -> {}", s_zmBombPutUse, insect != NULL ? int(fopAcM_GetID(insect)) : -1);
         s_zmBombPutUse = -1;
     }
     if (done) return checkNextMode(0);
-    checkNextMode(1);  // low enough: free to act again (WW: cancel below field_0x70)
+    // low enough: free to act again (WW: cancel below field_0x70)
+    checkNextMode(1);
     return TRUE;
 }

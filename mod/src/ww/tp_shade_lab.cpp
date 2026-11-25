@@ -33,12 +33,14 @@ void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
 void on_kn_evt_order(ModContext*, void* args, void*, void*) {
     daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
     static const int s_evt = env_int("ZM_DEV_KNEVT");
-    static int s_calls = 0;  // his first 200 orders dropped: Link free first (the lab gives him sword and shield then)
+    // his first 200 orders dropped: Link free first (the lab gives him sword and shield then)
+    static int s_calls = 0;
     if (s_evt > 0 && s_calls < 200) {
         s_calls++;
         return;
     }
-    static int s_tries = 0;  // then his next 30 orders are that event (one is enough once nothing else runs)
+    // then his next 30 orders are that event (one is enough once nothing else runs)
+    static int s_tries = 0;
     if (s_evt > 0 && s_tries < 30) {
         if (s_tries++ == 0) zm::dev("lab: Shade type {} orders event {}", int(kn->mType), s_evt);
         kn->mEvtNo = u16(s_evt);
@@ -47,7 +49,8 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
-ModResult install_shade_lesson_hooks(ModError* error);  // ww/tp_shade_lessons.cpp
+// ww/tp_shade_lessons.cpp
+ModResult install_shade_lesson_hooks(ModError* error);
 
 ModResult install_shade_lab_hooks(ModError* error) {
     if (ModResult r = install_shade_lesson_hooks(error); r != MOD_OK) return r;

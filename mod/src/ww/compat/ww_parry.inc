@@ -32,21 +32,27 @@
 // ZM_DEV_PARRYLABELS (tp_parry.cpp).
 
 namespace zm {
-int ww_lockon_parry_mode();  // ww_lockon_camera.cpp: its parry framing (0 off, 1 the move, 2 easing back, 3 into TP's view)
+// ww_lockon_camera.cpp: its parry framing (0 off, 1 the move, 2 easing back, 3 into TP's view)
+int ww_lockon_parry_mode();
 }
 namespace ww {
 void zm_parry_cam_trace(daPy_lk_c* b, u8 start);  // (below)
 namespace {
 u32 s_parryShownAt = 0xFFFFFFF0u;  // g_Counter frame of the last chance shown
 bool s_parryTrace = std::getenv("ZM_DEV_PARRYTRACE") != nullptr;
-u8 s_parryJumpCut = 0;  // the TP cut type this jump parry reports (0: the sheet's)
-fpc_ProcID s_parryTarget = fpcM_ERROR_PROCESS_ID_e;  // the enemy this parry dodges
-s16 s_parryDir = 0;         // Link -> it at the A press: "behind it" is further along this (a spinning enemy's facing
-                            // means nothing, and TP's enemies turn to face him as he goes round)
-f32 s_parryBodyR = 125.0f;  // the window's bodyR at the A press: how far behind it the roll ends
+// the TP cut type this jump parry reports (0: the sheet's)
+u8 s_parryJumpCut = 0;
+// the enemy this parry dodges
+fpc_ProcID s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
+// Link -> it at the A press: "behind it" is further along this (a spinning enemy's facing
+// means nothing, and TP's enemies turn to face him as he goes round)
+s16 s_parryDir = 0;
+// the window's bodyR at the A press: how far behind it the roll ends
+f32 s_parryBodyR = 125.0f;
 const char* s_parryWhat = "";
 int s_parryHealth0 = 0;
-bool s_parryContact = false;  // the cut's sword touched the parried enemy (any of its colliders: body, shield, armour)
+// the cut's sword touched the parried enemy (any of its colliders: body, shield, armour)
+bool s_parryContact = false;
 int s_parryTrackN = 0;        // frames of the move (trace)
 struct ParryTune {
     f32 jumpShort = 0.0f;
@@ -88,7 +94,8 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     }
     // Lab: press A for the script, N frames after the chance can be taken (start <= now)
     static const int s_auto = [] { const char* v = std::getenv("ZM_DEV_PARRYAUTO"); return v ? std::atoi(v) : -1; }();
-    static const char* s_autoRow = std::getenv("ZM_DEV_PARRYAUTOROW");  // (only attacks whose name has this)
+    // (only attacks whose name has this)
+    static const char* s_autoRow = std::getenv("ZM_DEV_PARRYAUTOROW");
     if (s_auto >= 0 && w.now >= w.start + f32(s_auto) && (s_autoRow == nullptr || std::strstr(w.what, s_autoRow) != nullptr)) {
         b->mItemTrigger |= daPy_lk_c::BTN_A;
         if (s_parryTrace) ::zm::dev("parry: lab A pressed at frame {:.1f}", w.now);
@@ -139,7 +146,8 @@ const ::fopAc_ac_c* zm_parry_enemy() {
 }
 f32 zm_xz(const cXyz& a, const cXyz& b) { return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z)); }
 f32 zm_roll_reach() { return s_tune.rollReach >= 0.0f ? s_tune.rollReach : s_parryBodyR + 10.0f; }
-cXyz zm_jump_aim(const cXyz& E) {  // over it (ZM_DEV_PARRYTUNE: short of its centre)
+// over it (ZM_DEV_PARRYTUNE: short of its centre)
+cXyz zm_jump_aim(const cXyz& E) {
     cXyz aim = E;
     aim.x -= s_tune.jumpShort * cM_ssin(s_parryDir);
     aim.z -= s_tune.jumpShort * cM_scos(s_parryDir);
@@ -159,7 +167,8 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& E) {
     const int n = fc.getRate() < 0.01f ? 1 : int(std::ceil((f32(fc.getEnd()) - fc.getFrame()) / fc.getRate())) + s_extra;
     s16 v = b->mProcVar2.m34D4;
     for (int i = 0; i < n; i++) cLib_addCalcAngleS(&v, 0, hio.field_0x4, hio.field_0x0, hio.field_0x2);
-    const int phi = int(b->mProcVar2.m34D4) - int(v);  // the turn still to come (signed as WW's)
+    // the turn still to come (signed as WW's)
+    const int phi = int(b->mProcVar2.m34D4) - int(v);
     const cXyz P = b->current.pos;
     const f32 R = s_parryBodyR;
     const cXyz T(E.x + R * cM_ssin(s_parryDir), P.y, E.z + R * cM_scos(s_parryDir));
@@ -169,7 +178,8 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& E) {
         ::zm::dev("parry track: roll {} anim {:.1f}/{} turn left {:.0f} deg in {} -> behind it {:.0f} away, it is {:.0f} away",
                   s_parryTrackN, fc.getFrame(), int(fc.getEnd()), f32(phi) * (180.0f / 32768.0f), n, L, zm_xz(P, E));
     }
-    if (std::abs(phi) < 0x80 || L < 1.0f) return;  // (its last step: the cut keeps him in reach)
+    // (its last step: the cut keeps him in reach)
+    if (std::abs(phi) < 0x80 || L < 1.0f) return;
     const f32 half = f32(std::abs(phi)) * (3.14159265f / 32768.0f) * 0.5f;
     const f32 r = L / (2.0f * std::sin(half));
     const f32 h = r * std::cos(half);
@@ -189,7 +199,8 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& E) {
 // BtJump: WW gives him the speed to be over the enemy at the top of the jump (where the cut starts: speed.y under
 // -gravity), from where it was at the A press. Here, each frame, the rest of the way to where it is now.
 void zm_parry_track_jump(daPy_lk_c* b, const cXyz& E) {
-    if (b->mProcVar6.m3570 != 1) return;  // (still on the ground: WW's take-off frame)
+    // (still on the ground: WW's take-off frame)
+    if (b->mProcVar6.m3570 != 1) return;
     const f32 g = -b->gravity;
     if (g <= 0.0f || b->speed.y < g) return;  // the cut starts this frame
     const int k = int((b->speed.y - g) / g) + 1;  // moves before it
@@ -224,11 +235,13 @@ void zm_parry_track(daPy_lk_c* b) {
     case daPy_lk_c::daPyProc_BT_ROLL_e: zm_parry_track_roll(b, E); break;
     case daPy_lk_c::daPyProc_BT_JUMP_e: zm_parry_track_jump(b, E); break;
     case daPy_lk_c::daPyProc_BT_ROLL_CUT_e: {
-        b->m370C = E;  // WW turns him toward m370C through the cut (it was the roll's centre)
+        // WW turns him toward m370C through the cut (it was the roll's centre)
+        b->m370C = E;
         // its swing (WW's first cut animation): in reach of it
         const f32 d = zm_xz(P, E), want = zm_roll_reach();
         if (b->mProcVar2.m34D4 == 0 && d > want) {
-            const f32 step = std::min(d - want, 45.0f) / d;  // (faster than a lunge carries it away: 25 a frame)
+            // (faster than a lunge carries it away: 25 a frame)
+            const f32 step = std::min(d - want, 45.0f) / d;
             b->current.pos.x += (E.x - P.x) * step;
             b->current.pos.z += (E.z - P.z) * step;
         }
@@ -283,7 +296,8 @@ void zm_parry_cut_aim(daPy_lk_c* b) {
     if (b->mCurProc == daPy_lk_c::daPyProc_BT_ROLL_CUT_e) {
         b->m370C = E;
         b->shape_angle.y = to;
-        b->current.angle.y = s16(to + b->mProcVar6.m3570 * 0x4000);  // (WW: sideways, the way he rolled)
+        // (WW: sideways, the way he rolled)
+        b->current.angle.y = s16(to + b->mProcVar6.m3570 * 0x4000);
     } else if (d > 30.0f) {
         b->shape_angle.y = b->current.angle.y = to;
     }
@@ -411,7 +425,8 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
               b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame());
     if (s_ct.on) {
         s_ct.frame++;
-        if (s_ct.land >= 0 && s_ct.frame - s_ct.land > 45) zm_parry_cam_summary();  // 1.5 s after the landing
+        // 1.5 s after the landing
+        if (s_ct.land >= 0 && s_ct.frame - s_ct.land > 45) zm_parry_cam_summary();
     }
 }
 
@@ -494,7 +509,8 @@ void zm_restart_lab(::daAlink_c* a) {
     if (s_count <= 0 || s_n++ < s_frames) return;
     s_n = 0;
     s_count--;
-    if (s_mode < 0) {  // (the stage entered again as it was: same start point and layer)
+    // (the stage entered again as it was: same start point and layer)
+    if (s_mode < 0) {
         ::dComIfGp_setNextStage(::dComIfGp_getStartStageName(), ::dComIfGp_getStartStagePoint(), ::dComIfGp_roomControl_getStayNo(),
                                 s8(::dComIfG_play_c::getLayerNo(0)));
     } else {
@@ -508,7 +524,8 @@ void zm_duel_lab(::daAlink_c* a) {
     static const bool s_on = std::getenv("ZM_DEV_GNDDUEL") != nullptr;
     static int s_wait = 0;
     if (!s_on || a == nullptr || s_wait < 0 || std::strcmp(::dComIfGp_getStartStageName(), "D_MN09B") != 0) return;
-    static const int s_at = std::max(30, std::atoi(std::getenv("ZM_DEV_GNDDUEL")));  // (frames before it; 1: 30)
+    // (frames before it; 1: 30)
+    static const int s_at = std::max(30, std::atoi(std::getenv("ZM_DEV_GNDDUEL")));
     if (s_wait++ < s_at) return;
     s_wait = -1;
     if (::dComIfGs_isSaveDunSwitch(1)) return;

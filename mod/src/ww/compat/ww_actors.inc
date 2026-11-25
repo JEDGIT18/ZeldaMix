@@ -26,7 +26,8 @@ struct HostedActor {
     bool horse = false;
     bool horseFlying = false;
 };
-HostedActor g_hosted[20];  // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most), magic arrow effects
+// his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most), magic arrow effects
+HostedActor g_hosted[20];
 // TP processes whose WW actor is gone: kept from running TP's own item code until TP deletes them
 fpc_ProcID g_deadShells[8] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
@@ -56,7 +57,8 @@ template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 par
     if (!mem) return nullptr;
     std::memset(mem, 0, sizeof(T));
     T* a = new (mem) T();
-    fopAcM_OnCondition(a, fopAcCnd_INIT_e);  // constructed: the actor's create() skips fopAcM_ct
+    // constructed: the actor's create() skips fopAcM_ct
+    fopAcM_OnCondition(a, fopAcCnd_INIT_e);
     base_process_class* proc = (base_process_class*)a;
     // WW Link keeps this ID; TP's actors find the shell by it. Without a TP process (his hookshot:
     // TP's Clawshot is part of TP Link), an ID TP's process IDs never reach
@@ -68,7 +70,8 @@ template <class T> fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 par
     a->current.roomNo = player->current.roomNo;
     a->home = a->old = a->current;
     a->shape_angle = player->shape_angle;
-    if (angle != nullptr) a->current.angle = a->shape_angle = *angle;  // (fopAcM_createChild's)
+    // (fopAcM_createChild's)
+    if (angle != nullptr) a->current.angle = a->shape_angle = *angle;
     a->home = a->old = a->current;
     a->parentActorID = parent;  // (WW's effect actors read their arrow at create)
     a->scale.set(1.0f, 1.0f, 1.0f);
@@ -232,7 +235,8 @@ void zm_bomb_arrow_step(HostedActor& h) {
     }
     if (h.deleting || !flying || --h.bombTimer <= 0) {
         zm_bomb_arrow_explode(h, a->current.pos);
-        if (!h.deleting) ::ww::fopAcM_delete(a);  // TP: the arrow goes with its bomb
+        // TP: the arrow goes with its bomb
+        if (!h.deleting) ::ww::fopAcM_delete(a);
         return;
     }
     zm_bomb_fuse(a);
@@ -312,7 +316,8 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
         }
         return nullptr;
     }
-    if (name != fpcNm_BOOMERANG_e && name != fpcNm_ARROW_e) return nullptr;  // not a WW item actor yet
+    // not a WW item actor yet
+    if (name != fpcNm_BOOMERANG_e && name != fpcNm_ARROW_e) return nullptr;
     for (HostedActor& h : g_hosted) {
         if (h.actor) continue;
         // TP's item process first, as TP Link creates it (daAlink_c::setItemActor, makeArrow)
@@ -426,14 +431,16 @@ fpc_ProcID s_boomWindLocked[BOOMERANG_LOCK_MAX] = {fpcM_ERROR_PROCESS_ID_e, fpcM
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
 int s_boomHoldFrames = 0;
 cXyz s_boomHoldPos;
-bool s_boomHoldStay = false;  // a reached target's hold: the full 10 frames (TP), not ended on arrival
+// a reached target's hold: the full 10 frames (TP), not ended on arrival
+bool s_boomHoldStay = false;
 }  // namespace
 
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
     HostedActor* h = zm_slot_of_shell(shell);
     if (!h || h->name != fpcNm_BOOMERANG_e || !touched) return;
     daBoomerang_c* b = (daBoomerang_c*)h->actor;
-    int current = -1;  // the lock it is heading for (WW setAimPos: the first live one from mCurLockIdx)
+    // the lock it is heading for (WW setAimPos: the first live one from mCurLockIdx)
+    int current = -1;
     for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
         if (b->mLockActors[i] != NULL) {
             current = i;
@@ -442,7 +449,8 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
     }
     for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
         if ((void*)b->mLockActors[i] == (void*)touched) {
-            s_boomWindLocked[i] = fopAcM_GetID(touched);  // its wind hit does his boomerang's damage
+            // its wind hit does his boomerang's damage
+            s_boomWindLocked[i] = fopAcM_GetID(touched);
             b->mLockActors[i] = NULL;
             b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
             if (i == current && !b->mIsReturning) {
@@ -469,7 +477,8 @@ cXyz s_boomSpotPos[BOOMERANG_LOCK_MAX];
 
 void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
     if (b->mLockCnt == 0) {
-        for (bool& s : s_boomSpot) s = false;  // WW cleared its locks (resetLockActor)
+        // WW cleared its locks (resetLockActor)
+        for (bool& s : s_boomSpot) s = false;
     }
     if (!sightBg || b->mLockCnt >= BOOMERANG_LOCK_MAX) return;
     // TP's R prompt while the dot is on something R can lock (daAlink_c::setBoomerangSight:
@@ -510,7 +519,8 @@ cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
 
 bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
     if (s_boomHoldFrames > 0 && !b->mIsReturning) {
-        if (!s_boomHoldStay && b->current.pos.abs(s_boomHoldPos) < b->speedF) {  // there: on to the next lock (WW's own order)
+        // there: on to the next lock (WW's own order)
+        if (!s_boomHoldStay && b->current.pos.abs(s_boomHoldPos) < b->speedF) {
             s_boomHoldFrames = 0;
         } else {
             *target = s_boomHoldPos;
@@ -562,7 +572,8 @@ void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos) {
     for (HostedActor& x : g_hosted) {
         if (x.actor == b) h = &x;
     }
-    if (b->mCurLockIdx > 0 && b->mCurLockIdx <= BOOMERANG_LOCK_MAX) s_boomSpot[b->mCurLockIdx - 1] = false;  // a spot reached: done
+    // a spot reached: done
+    if (b->mCurLockIdx > 0 && b->mCurLockIdx <= BOOMERANG_LOCK_MAX) s_boomSpot[b->mCurLockIdx - 1] = false;
     if (h == nullptr || h->shell == nullptr || !::zm::tp_boomerang_carrying(h->shell)) return;
     s_boomHoldFrames = 10;
     s_boomHoldPos = pos;
@@ -578,12 +589,16 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         if (zm_ready_to_free(*h)) zm_actor_free(*h, true);
         return true;
     }
-    if (h->horse && !h->horseFlying) return false;  // nocked on Epona: TP's arrow runs (zm_horse_arrow_after)
-    if (!::zm::ww_link_active() && !h->horse) return true;  // TP runs Link (handoff): his item waits for him
+    // nocked on Epona: TP's arrow runs (zm_horse_arrow_after)
+    if (h->horse && !h->horseFlying) return false;
+    // TP runs Link (handoff): his item waits for him
+    if (!::zm::ww_link_active() && !h->horse) return true;
     if (h->name == fpcNm_BOOMERANG_e) {
         daBoomerang_c* b = (daBoomerang_c*)h->actor;
-        if (s_boomHoldFrames > 0) s_boomHoldFrames--;  // TP: field_0x957 counts down per frame
-        {  // TP's speed while it holds (procMove: 40), its own otherwise; each throw starts uncarried
+        // TP: field_0x957 counts down per frame
+        if (s_boomHoldFrames > 0) s_boomHoldFrames--;
+        // TP's speed while it holds (procMove: 40), its own otherwise; each throw starts uncarried
+        {
             static bool s_wasHold = false;
             static f32 s_speed = 60.0f;
             static u32 s_lastMode = daBoomerang_c::Mode_Wait;
@@ -606,7 +621,8 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         // What fopAc_Execute does before every TP actor's execute: his boomerang's collider runs from
         // its old position to its current one; a stale old position made it a line back to the throw.
         b->old = b->current;
-        if (b->mCps.ChkAtHit()) {  // dev: last frame's hit (lock line while aiming, the boomerang in flight)
+        // dev: last frame's hit (lock line while aiming, the boomerang in flight)
+        if (b->mCps.ChkAtHit()) {
             static fopAc_ac_c* s_last = nullptr;
             fopAc_ac_c* hit = b->mCps.GetAtHitAc();
             if (hit != s_last) {
@@ -619,14 +635,16 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
         zm_boomerang_trace(b);
     } else if (h->name == fpcNm_ARROW_e) {
         daArrow_c* a = (daArrow_c*)h->actor;
-        a->old = a->current;  // as fopAc_Execute does (his capsule runs old -> current)
+        // as fopAc_Execute does (his capsule runs old -> current)
+        a->old = a->current;
         daArrowExecute(a);
         if (!h->deleting) zm_arrow_trace(*h);
         if (h->bombArrow) zm_bomb_arrow_step(*h);
     }
     if (!h->deleting) {
         zm_shell_follow(*h);
-        if (h->name == fpcNm_BOOMERANG_e && !h->deleting) ::zm::tp_boomerang_gale(shell);  // TP's gale while it flies
+        // TP's gale while it flies
+        if (h->name == fpcNm_BOOMERANG_e && !h->deleting) ::zm::tp_boomerang_gale(shell);
     }
     if (h->deleting) zm_ready_to_free(*h);  // freed on a later frame
     return true;
@@ -640,7 +658,8 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
         daBoomerang_Draw((daBoomerang_c*)h->actor);
         ::zm::tp_boomerang_gale_draw(shell);  // TP's whirlwind around it
     } else if (h->name == fpcNm_ARROW_e) {
-        if (h->horse && !h->horseFlying) {  // nocked on Epona: in his hand as drawn now (TP's arrow ran before his pose)
+        // nocked on Epona: in his hand as drawn now (TP's arrow ran before his pose)
+        if (h->horse && !h->horseFlying) {
             daArrow_c* wa = (daArrow_c*)h->actor;
             wa->setKeepMatrix();
             cMtx_copy(wa->mpModel->getBaseTRMtx(), wa->field_0x6b4);
@@ -659,7 +678,8 @@ void zm_actors_execute() {
     for (HostedActor& h : g_hosted) {
         if (h.actor && h.deleting && zm_ready_to_free(h)) zm_actor_free(h, true);
     }
-    for (HostedActor& h : g_hosted) {  // his actors without a TP process (the hookshot) run here
+    // his actors without a TP process (the hookshot) run here
+    for (HostedActor& h : g_hosted) {
         if (!h.actor || h.shell || h.deleting) continue;
         if (h.name == fpcNm_HOOKSHOT_e) {
             h.actor->old = h.actor->current;  // as fopAc_Execute
@@ -728,7 +748,8 @@ void zm_horse_arrow_drop(HostedActor& h) {
     if (a->heap) mDoExt_destroySolidHeap(a->heap);
     a->~daArrow_c();
     JKRHeap::free(h.mem, mDoExt_getGameHeap());
-    g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);  // (TP's arrow, going: not run as one of his)
+    // (TP's arrow, going: not run as one of his)
+    g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);
     ::zm::dev("horse magic arrow: TP put its arrow away, his WW one goes");
     h = {};
 }
@@ -749,7 +770,8 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
             if (a == nullptr) return;
             daArrow_c* arrow = (daArrow_c*)a;
             arrow->mStts.Init(10, 0xFF, tp);
-            arrow->mAtCps.SetAtSe(::dCcD_SE_23);  // (TP's arrow hit sound and mark, as zm_actor_create)
+            // (TP's arrow hit sound and mark, as zm_actor_create)
+            arrow->mAtCps.SetAtSe(::dCcD_SE_23);
             arrow->mAtCps.SetAtHitMark(1);
             slot.horse = true;
             ::zm::dev("horse magic arrow: WW type {} made with TP arrow {:#x}", int(arrow->mArrowType), u32(fopAcM_GetID(tp)));
@@ -761,7 +783,8 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
     daArrow_c* a = (daArrow_c*)h->actor;
     a->old = a->current;
     if (fopAcM_GetParam(tp) == 0) {
-        daArrowExecute(a);  // nocked: in his left hand (setKeepMatrix), its aura made (setLightEffect)
+        // nocked: in his left hand (setKeepMatrix), its aura made (setLightEffect)
+        daArrowExecute(a);
         return;
     }
     // TP let it go this frame (TP's arrow: param 1, or 2 from the aim view)

@@ -233,7 +233,8 @@ void HdLink::draw(daAlink_c* link) { draw_model(link, mCl); }
 // material / ambient colours - TP Link's beside his (how TP Link's lighting reaches the screen)
 void dev_mat_dump(J3DModelData* data, const char* who) {
     static const bool s_on = std::getenv("ZM_DEV_MATDUMP") != nullptr;
-    static std::vector<std::pair<J3DModelData*, char>> s_done;  // (each model once per who: before / after a change)
+    // (each model once per who: before / after a change)
+    static std::vector<std::pair<J3DModelData*, char>> s_done;
     const std::pair<J3DModelData*, char> key(data, who[0]);
     if (!s_on || data == nullptr || std::find(s_done.begin(), s_done.end(), key) != s_done.end()) return;
     s_done.push_back(key);
@@ -362,8 +363,10 @@ void dev_lab_hour() {
 // of 2..7 after their attenuation; the direction eased over a few frames (world space) so the band doesn't jump
 // when another light becomes the strongest.
 static f32 kToonKeyMin = [] {
-    const char* v = std::getenv("ZM_DEV_TOONKEYMIN");  // dev: 0 = always the strongest light
-    return v ? f32(std::atof(v)) : 0.02f;               // (light 0's luminance at him, 0..1: about 5 / 255)
+    // dev: 0 = always the strongest light
+    const char* v = std::getenv("ZM_DEV_TOONKEYMIN");
+    // (light 0's luminance at him, 0..1: about 5 / 255)
+    return v ? f32(std::atof(v)) : 0.02f;
 }();
 void HdLink::aim_toon_light(daAlink_c* link) {
     MtxP view = j3dSys.getViewMtx();
@@ -448,14 +451,16 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
             J3DGXColorS10* c2 = tb ? tb->getTevColor(2) : nullptr;
             if (c2 != nullptr && c2->a == 0x7A) tb->setTevColor(2, amb);
             J3DGXColor* k3 = tb ? tb->getTevKColor(3) : nullptr;
-            if (k3 != nullptr && k3->a == 0x7A) {  // bottle liquid, ice-arrow ice: TP's ambient in K3
+            // bottle liquid, ice-arrow ice: TP's ambient in K3
+            if (k3 != nullptr && k3->a == 0x7A) {
                 J3DGXColor a;
                 a.r = u8(amb.r), a.g = u8(amb.g), a.b = u8(amb.b), a.a = 0x7A;
                 tb->setTevKColor(3, &a);
             }
         }
         aim_toon_light(link);
-        if (data == mClData && onlyMaterial == nullptr) {  // his body (WW's own instance of cl)
+        // his body (WW's own instance of cl)
+        if (data == mClData && onlyMaterial == nullptr) {
             MtxP e = model->getAnmMtx(kJntClEye);
             dev_light_trace(link, cXyz(e[0][3], e[1][3], e[2][3]));
         }

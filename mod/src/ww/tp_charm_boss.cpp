@@ -112,14 +112,16 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         int dead = 0;
         if (b->mAction == 4) {  // ACTION_END
             units = 4.0f;
-        } else if (b->mAction == 0) {  // ACTION_STAY: the tentacles' phase (each b_bh: health 1, a bomb takes it)
+        } else if (b->mAction == 0) {
+            // ACTION_STAY: the tentacles' phase (each b_bh: health 1, a bomb takes it)
             for (fpc_ProcID id : b->mTentacleIDs) {
                 const fopAc_ac_c* t = fopAcM_SearchByID(id);
                 if (t == nullptr || t->health <= 0) dead++;
             }
             units = f32(dead);
         } else {
-            f32 round = 0.0f;  // a stun round in progress (ACTION_DAMAGE, mMode < 20): its 50 health going
+            // a stun round in progress (ACTION_DAMAGE, mMode < 20): its 50 health going
+            f32 round = 0.0f;
             if (b->mAction == 3 && b->mMode < 20) round = f32(50 - std::max<int>(0, a->health)) / 50.0f;
             // d_a_b_bq.cpp:473,646-654: a 4-hit combo with health > 0 increments mDamageBackCount to 3 without
             // entering ACTION_END; cap completed rounds at 1 while alive so the extra round does not clamp to 0.00
@@ -135,7 +137,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     }
     case fpcNm_E_FM_e: {
         e_fm_class* b = static_cast<e_fm_class*>(a);
-        const bool down = b->mAction == 9 || b->mAction == 10;  // ACTION_DOWN / A_DOWN: health 50 per down
+        // ACTION_DOWN / A_DOWN: health 50 per down
+        const bool down = b->mAction == 9 || b->mAction == 10;
         const f32 p = down ? (f32(b->mDownCnt - 1) + f32(50 - std::max<int>(0, a->health)) / 50.0f) / 3.0f
                            : f32(std::min<int>(b->mDownCnt, 3)) / 3.0f;
         o->fill = 1.0f - clamp01(p);
@@ -148,7 +151,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         b_ob_class* b = static_cast<b_ob_class*>(a);
         f32 p;
         if (b->mAction < 100) {
-            p = 0.5f * f32(30 - std::max<int>(0, a->health)) / 30.0f;  // the core (health 30)
+            // the core (health 30)
+            p = 0.5f * f32(30 - std::max<int>(0, a->health)) / 30.0f;
         } else {
             const f32 hits = b->mHangHitCount < 4 ? f32(b->mHangHitCount) / 4.0f : 0.0f;
             p = 0.5f + 0.5f * std::min(f32(b->mHangFinishCount) + hits, 3.0f) / 3.0f;
@@ -209,7 +213,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
     }
     case fpcNm_B_ZANT_e: {
         daB_ZANT_c* b = static_cast<daB_ZANT_c*>(a);
-        static const int kRoom[7] = {50, 53, 54, 55, 56, 57, 60};  // b_zant.cpp:177 warp_next_room
+        // b_zant.cpp:177 warp_next_room
+        static const int kRoom[7] = {50, 53, 54, 55, 56, 57, 60};
         const int ph = std::min<int>(b->mFightPhase, 6);
         f32 pf;  // this room's part left
         if (ph == 6) pf = std::min(f32(std::max<int>(0, a->health)), f32(3 - b->mFightCycle) * 200.0f) / 600.0f;
@@ -228,7 +233,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
             fill = 0.5f + 0.5f * hp_of(a, a->field_0x560 > 0 ? f32(a->field_0x560) : 24.0f);
         } else {
             int downs = b->field_0x1e0c;
-            if (b->mActionMode == 21 && b->mMoveMode == 0 && downs < 3) downs++;  // (a down this frame: health already 100)
+            // (a down this frame: health already 100)
+            if (b->mActionMode == 21 && b->mMoveMode == 0 && downs < 3) downs++;
             f32 sw;
             if (b->mActionMode == 22) sw = 0.0f;
             else if (downs >= 3) sw = b->mActionMode == 21 ? 0.0f : hp_of(a, 300.0f);
@@ -252,8 +258,10 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         return true;
     }
     case fpcNm_E_MK_e: {
-        e_mk_class* b = reinterpret_cast<e_mk_class*>(a);  // (its actor is its first member)
-        if (b->action == 35) return false;  // ACT_R04_DEMO: the scripted copy in room 4, no fight
+        // (its actor is its first member)
+        e_mk_class* b = reinterpret_cast<e_mk_class*>(a);
+        // ACT_R04_DEMO: the scripted copy in room 4, no fight
+        if (b->action == 35) return false;
         o->fill = hp_of(a, a->field_0x560 > 0 ? f32(a->field_0x560) : 200.0f);
         o->begun = b->action < 20 && b->demoMode != 1;
         o->beaten = b->action == 30;
@@ -265,7 +273,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         o->fill = 1.0f - f32(std::clamp<int>(b->field_0x6d8, 0, 3)) / 3.0f;
         o->begun = b->mAction >= 2 && b->mAction <= 9;
         o->beaten = b->mAction == 10;
-        o->arena = pl != nullptr && pl->current.pos.y >= 100.0f;  // (e_gob.cpp:1387: off the arena below 100)
+        // (e_gob.cpp:1387: off the arena below 100)
+        o->arena = pl != nullptr && pl->current.pos.y >= 100.0f;
         std::snprintf(o->src, sizeof(o->src), "act %d falls %d", int(b->mAction), int(b->field_0x6d8));
         return true;
     }
@@ -274,7 +283,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         o->fill = std::min(hp_of(a, a->field_0x560 > 0 ? f32(a->field_0x560) : 400.0f), f32(3 - std::min<int>(b->mHitCounter, 3)) / 3.0f);
         o->begun = b->mAction != 10;
         o->beaten = b->mAction == 9 || b->mDead != 0;
-        o->arena = pl != nullptr && pl->current.pos.y >= -800.0f && pl->current.pos.z <= 3000.0f;  // (e_dt.cpp:2530)
+        // (e_dt.cpp:2530)
+        o->arena = pl != nullptr && pl->current.pos.y >= -800.0f && pl->current.pos.z <= 3000.0f;
         std::snprintf(o->src, sizeof(o->src), "act %d strong hits %d hp %d/%d", b->mAction, int(b->mHitCounter), int(a->health),
                       int(a->field_0x560));
         return true;
@@ -329,7 +339,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         return true;
     }
     case fpcNm_E_RDB_e: {
-        e_rdb_class* b = reinterpret_cast<e_rdb_class*>(a);  // (its actor is its first member)
+        // (its actor is its first member)
+        e_rdb_class* b = reinterpret_cast<e_rdb_class*>(a);
         const bool castle = std::strcmp(dComIfGp_getStartStageName(), "D_MN09") == 0;
         o->fill = std::min(hp_of(a, a->field_0x560 > 0 ? f32(a->field_0x560) : (castle ? 900.0f : 600.0f)),
                            1.0f - clamp01(f32(b->field_0xfcc) / (castle ? 7.0f : 5.0f)));
@@ -345,7 +356,8 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         o->fill = b->mAction == 9 ? 0.0f : 1.0f - clamp01((f32(std::min(b->field_0x6ec, 3)) + bites) / 4.0f);
         o->begun = b->mAction != 10 && b->mAction != 11 && b->mAction != 12;
         o->beaten = b->mAction == 9;
-        o->arena = pl != nullptr && b->field_0x69c.absXZ(pl->current.pos) < 3000.0f;  // (e_ymb.cpp:487)
+        // (e_ymb.cpp:487)
+        o->arena = pl != nullptr && b->field_0x69c.absXZ(pl->current.pos) < 3000.0f;
         std::snprintf(o->src, sizeof(o->src), "act %d rounds %d bites %d", b->mAction, b->field_0x6ec, b->field_0x6f0);
         return true;
     }

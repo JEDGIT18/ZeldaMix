@@ -12,9 +12,11 @@
 // (katsura, ww_body.inc's draw list) - WW's daPyFlg1_CASUAL_CLOTHES.
 
 namespace {
-J3DTexture* s_tunicTex = nullptr;      // cl's texture table the state below belongs to
+// cl's texture table the state below belongs to
+J3DTexture* s_tunicTex = nullptr;
 const ResTIMG* s_tunicOn = nullptr;    // the tunic in it now (nullptr: green)
-std::vector<u8> s_greenTunic;          // his green tunic: header + image, BTI-style (imageOffset 0x20)
+// his green tunic: header + image, BTI-style (imageOffset 0x20)
+std::vector<u8> s_greenTunic;
 
 // cl's linktexS3TC slot (the last one, as WW takes)
 int linktex_slot(J3DModelData* md) {
@@ -54,7 +56,8 @@ void show_material(J3DModelData* md, const char* name, bool show) {
 }
 }  // namespace
 
-void zm_sumo_look(daPy_lk_c* b);  // ww_sumo.inc: the sumo body in TP's sumo outfit
+// ww_sumo.inc: the sumo body in TP's sumo outfit
+void zm_sumo_look(daPy_lk_c* b);
 
 void zm_armour_tunic(daPy_lk_c* b) {
     if (!b || !b->mpCLModelData) return;

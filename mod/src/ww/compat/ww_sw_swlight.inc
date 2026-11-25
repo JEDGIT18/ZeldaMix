@@ -87,7 +87,8 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
             ::zm::dev("swice: hit by type {:#x} atp {} (chips left {}, mode {})", g ? u32(g->GetAtType()) : 0u,
                 g ? int(g->GetAtAtp()) : -1, int(ice->mHitcount), int(ice->mMode));
         }
-        for (int i = 0; i < 3; i++) {  // dev: the ice's walls he touches (TP freezes on att0 8 + arg 0x60)
+        // dev: the ice's walls he touches (TP freezes on att0 8 + arg 0x60)
+        for (int i = 0; i < 3; i++) {
             static int s_wallKey = -1;
             if (b && b->mAcchCir[i].ChkWallHit() && ::dComIfG_Bgsp().ChkPolySafe(b->mAcchCir[i])) {
                 const int key = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcchCir[i]) << 8 | ::dKy_pol_argument_get(&b->mAcchCir[i]);

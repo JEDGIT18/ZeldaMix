@@ -17,7 +17,8 @@
 namespace {
 int s_csbProc = -1;  // the TP proc this branch played last
 int s_csbStep = 0;   // the win: 0 cheer, 1 sheathed and smiling
-int s_csbFrames = 0; // frames into it (the cheer's length is known once its animation is in)
+// frames into it (the cheer's length is known once its animation is in)
+int s_csbFrames = 0;
 }  // namespace
 
 // His sword in his hand by his own draw (unless it is there, coming, or he has none)
@@ -57,7 +58,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         int anm = daPy_lk_c::ANM_ATNRS;
         f32 rate = b->m_HIO->mAtnMove.m.field_0x24;
         const f32 v = b->mNormalSpeed;
-        if (tpProc == ::daAlink_c::PROC_ATN_ACTOR_MOVE && v >= 0.6f) {  // TP's side step: by his move direction
+        // TP's side step: by his move direction
+        if (tpProc == ::daAlink_c::PROC_ATN_ACTOR_MOVE && v >= 0.6f) {
             const f32 side = cM_ssin(s16(tp->current.angle.y - tp->shape_angle.y));
             anm = side > 0.0f ? daPy_lk_c::ANM_ATNWLS : daPy_lk_c::ANM_ATNWRS;
             rate = cLib_minMaxLimit(v / 6.0f, 0.3f, 2.0f);
@@ -84,7 +86,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         }
         J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
         if (puppetAnm == daPy_lk_c::ANM_SURPRISED && ++s_csbFrames > 10 && fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
-            const u16 t0 = b->m3530, t1 = b->m3532;  // (dProcSurprised: the face keeps its frame)
+            // (dProcSurprised: the face keeps its frame)
+            const u16 t0 = b->m3530, t1 = b->m3532;
             b->setSingleMoveAnime(daPy_lk_c::ANM_SURPRISEDWAIT, 1.0f, 0.0f, -1, 3.0f);
             b->m3530 = t0;
             b->m3532 = t1;
@@ -97,7 +100,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         if (fresh) {
             s_csbStep = 0;
             s_csbFrames = 0;
-            b->setSingleMoveAnime(daPy_lk_c::ANM_GLAD, 1.0f, 0.0f, -1, 5.0f);  // (dProcDance_init)
+            // (dProcDance_init)
+            b->setSingleMoveAnime(daPy_lk_c::ANM_GLAD, 1.0f, 0.0f, -1, 5.0f);
             puppetAnm = daPy_lk_c::ANM_GLAD;
             ::zm::dev("boss demo: TP flourish (demo {} prm0 {}) -> WW cheer (glad)", int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
         }
@@ -106,7 +110,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
             (puppetAnm != daPy_lk_c::ANM_GLAD || s_csbFrames > 120 || (fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f))) {
             s_csbStep = 1;
             zm_csb_put_away(b);
-            b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);  // (dProcSmile_init)
+            // (dProcSmile_init)
+            b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
             b->setTextureAnime(143, 0);
             puppetAnm = daPy_lk_c::ANM_WAITS;
             ::zm::dev("boss demo: WW cheer done (TP frame {:.0f}) -> sheath + smile", tp->mUnderFrameCtrl[0].getFrame());
@@ -128,7 +133,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         // the sword away here (the boss clear's own mode 12 does)
         b->m34C2 = 0;
         if (fresh) {
-            b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);  // (dProcLookUp_init)
+            // (dProcLookUp_init)
+            b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);
             puppetAnm = daPy_lk_c::ANM_LOOKUP;
             ::zm::dev("boss demo: TP look up (demo {} prm0 {}) -> WW lookup", int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
         }
@@ -138,8 +144,10 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         b->m34C2 = 0;
         if (fresh) {
             zm_csb_put_away(b);
-            if (puppetAnm != daPy_lk_c::ANM_LOOKUP)  // (the boss clear's one frame of PROC_LOOK_UP started it)
-                b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);  // (dProcLookUp_init)
+            // (the boss clear's one frame of PROC_LOOK_UP started it)
+            if (puppetAnm != daPy_lk_c::ANM_LOOKUP)
+                // (dProcLookUp_init)
+                b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);
             puppetAnm = daPy_lk_c::ANM_LOOKUP;
             ::zm::dev("boss demo: TP look up to the heart -> WW lookup");
         }

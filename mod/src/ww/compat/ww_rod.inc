@@ -12,12 +12,15 @@
 // which TP Link answers with procFishingCast. That state stays on daAlink and is driven from here.
 
 namespace {
-bool s_rodUseStart = false;  // his rod button pressed this frame (TP: checkItemAction with the rod)
+// his rod button pressed this frame (TP: checkItemAction with the rod)
+bool s_rodUseStart = false;
 int s_rodNoActor = 0;         // frames the asked-for rod actor hasn't shown up
 int s_castPhase = 0;          // his cast swing: 0 holding out, 1 wind-up, 2 throw
 int s_castFrame = 0;          // frames into the swing (TP: the cast animation's frame)
-bool s_castStopped = false;   // the rod stopped TP's cast animation since his last swing
-u8 s_rodItem = 0xFF;          // the rod item he holds (an event run by TP Link may put it away)
+// the rod stopped TP's cast animation since his last swing
+bool s_castStopped = false;
+// the rod item he holds (an event run by TP Link may put it away)
+u8 s_rodItem = 0xFF;
 char s_castWhy[96] = "";      // dev: the rod's cancel checks last frame
 }  // namespace
 
@@ -73,7 +76,8 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
     a->current.pos = b->current.pos;
     a->shape_angle = b->shape_angle;
     zm_rod_toon(b);
-    a->setGroundFishingRodActor();  // TP: the rod actor at his hand, TP's rod hand state
+    // TP: the rod actor at his hand, TP's rod hand state
+    a->setGroundFishingRodActor();
     b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
     b->mReadyItemBtn = btn;
     ::zm::dev("rod: out (item {:#x}, actor id {:#x})", int(item), u32(a->mItemAcKeep.getID()));
@@ -98,7 +102,8 @@ bool zm_rod_put_away(daPy_lk_c* b) {
 
 // Where TP's rod sits on his right hand (TP: its right-hand item joint): dev tuning file line
 // ROD=x,y,z,rx,ry,rz (offset along cl_RhandA, then turn)
-f32 g_zmRodMount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};  // in his fist, upright (user: perfect)
+// in his fist, upright (user: perfect)
+f32 g_zmRodMount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};
 
 // TP's item joints for TP code while he holds the rod (daAlink getRight/LeftItemMatrix, hooked):
 // his hands
@@ -161,7 +166,8 @@ void zm_rod_frame(daPy_lk_c* b) {
     }
     if (zm_rod_out()) s_rodItem = a->mEquipItem;
     if (!zm_rod_out()) {
-        if (s_rodItem != 0xFF && ::dComIfGp_event_runCheck()) return;  // held for after the event
+        // held for after the event
+        if (s_rodItem != 0xFF && ::dComIfGp_event_runCheck()) return;
         if (s_rodItem != 0xFF || ::daAlink_c::checkFishingRodItem(a->mEquipItem)) {
             s_rodItem = 0xFF;
             a->mEquipItem = ::dItemNo_NONE_e;
@@ -179,7 +185,8 @@ void zm_rod_frame(daPy_lk_c* b) {
     a->mBodyAngle.y = 0;
     // held as he carries a Boko stick (user: TP Link holds the rod upright at his chest): standing,
     // walking and running versions as TP swaps WALKFISHR / DASHFISHR by speed
-    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_FISH_CAST_e) return;  // the cast proc poses him
+    // the cast proc poses him
+    if (b->mCurProc == daPy_lk_c::daPyProc_ZM_FISH_CAST_e) return;
     // the rod asks for the cast (startFishingCastWait): TP Link answers with procFishingCast
     if (a->checkNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT) && b->mAcch.ChkGroundHit()) {
         b->procZmFishCast_init();
@@ -233,7 +240,8 @@ BOOL daPy_lk_c::procZmFishCast() {
         return checkNextMode(0);
     }
     a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
-    if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {  // dev: the rod's cancel checks (uki_standby)
+    // dev: the rod's cancel checks (uki_standby)
+    if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {
         ::dBgS_LinChk lin;
         lin.SetRope();
         cXyz from = a->current.pos, to = rod->rod_tip_pos;
@@ -245,7 +253,8 @@ BOOL daPy_lk_c::procZmFishCast() {
             ::dComIfGp_event_runCheck() ? 1 : 0, ::dComIfG_Bgsp().LineCross(&lin) ? 1 : 0,
             (rod->is_hook_in_water == 0 && a->current.pos.y - rod->actor.current.pos.y > 350.0f) ? 1 : 0, int(rod->field_0x102e));
     }
-    if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {  // dev: what the rod sees while he waits
+    // dev: what the rod sees while he waits
+    if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {
         static int s_t = 0;
         if ((s_t++ % 6) == 0) {
             // uki_rod_bg_check: BG between TP Link's chest (pos + 100) and the rod tip (+30) ends the wait
@@ -294,7 +303,8 @@ BOOL daPy_lk_c::procZmFishCast() {
         if (s_castPhase == 1 && s_castFrame >= 12) {  // wound up: throw
             s_castPhase = 2;
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
-        } else if (s_castPhase == 2 && fc.getRate() < 0.01f) {  // thrown: holding it out
+        } else if (s_castPhase == 2 && fc.getRate() < 0.01f) {
+            // thrown: holding it out
             s_castPhase = 0;
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_SALVRWAIT_e, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
         }
@@ -344,7 +354,8 @@ BOOL daPy_lk_c::procZmDevPose_init(int anm) {
     commonProcInit(daPyProc_ZM_DEV_POSE_e);
     mNormalSpeed = 0.0f;
     static const f32 s_frame = [] { const char* v = std::getenv("ZM_DEV_ANIMFRAME"); return v ? f32(std::atof(v)) : 6.0f; }();
-    setSingleMoveAnime(daPy_ANM(anm), s_frame < 0.0f ? 1.0f : 0.0f, s_frame < 0.0f ? 0.0f : s_frame, -1, 0.0f);  // (< 0: played)
+    // (< 0: played)
+    setSingleMoveAnime(daPy_ANM(anm), s_frame < 0.0f ? 1.0f : 0.0f, s_frame < 0.0f ? 0.0f : s_frame, -1, 0.0f);
     return TRUE;
 }
 

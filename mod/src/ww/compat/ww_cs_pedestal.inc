@@ -32,7 +32,8 @@ int s_pedRowN = 0;
 int s_pedPull = daPy_lk_c::ANM_POWUP;  // PEDPULL=wwAnmHex[,rate]
 f32 s_pedPullRate = 1.0f;
 const void* s_pedAnm = nullptr;  // the WW demo animation on his body
-bool s_pedShieldBack = false;  // TP's onShieldBackBone through the pedestal event
+// TP's onShieldBackBone through the pedestal event
+bool s_pedShieldBack = false;
 int s_pedProc = -1;
 u32 s_pedStrikeAt = 0xFFFFFFFF;  // the frame TP's "Strike" was shown
 bool s_pedUpper = false;  // his upper body on actiontaktrup (the rod revive)
@@ -163,7 +164,8 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (tpProc == ::daAlink_c::PROC_MASTER_SWORD_STICK) {
         zm_ped_sword(b);
         b->m34C2 = 0;
-        const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;  // (TP: the hold after the stick)
+        // (TP: the hold after the stick)
+        const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
         int row = -1;
         for (int i = 0; i < s_pedRowN; i++) {
             if (s_pedRows[i].phase == phase && tpFrame >= s_pedRows[i].tpFrom) row = i;
@@ -199,7 +201,8 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         }
         return true;
     }
-    if (tpProc == ::daAlink_c::PROC_COPY_ROD_REVIVE) {  // prm0 0: the Dominion Rod (the baton, actiontaktrup)
+    // prm0 0: the Dominion Rod (the baton, actiontaktrup)
+    if (tpProc == ::daAlink_c::PROC_COPY_ROD_REVIVE) {
         if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) b->deleteEquipItem(FALSE);
         if (s_crodBaton == nullptr) {
             JKRHeap* oldHeap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());

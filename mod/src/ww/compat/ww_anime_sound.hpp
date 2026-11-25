@@ -69,7 +69,8 @@ public:
             if (s.sound && !::zm::ww_se_alive(s.sound)) s.sound = 0;
         }
         const bool fwd = mDataCounterInc == 1;
-        if (fwd ? mCurrentTime > currentFrame : mCurrentTime < currentFrame) {  // looped
+        // looped
+        if (fwd ? mCurrentTime > currentFrame : mCurrentTime < currentFrame) {
             while (mDataCounter >= 0 && mDataCounter < entries &&
                    (fwd ? startFrame(mDataCounter) <= mCurrentTime + speed : startFrame(mDataCounter) >= mCurrentTime - speed)) {
                 play(speed);
@@ -170,7 +171,8 @@ private:
             default: break;
             }
         }
-        if (sound && (id & 0xC00)) ::zm::ww_se_stop(sound);  // a sustained one is refreshed instead
+        // a sustained one is refreshed instead
+        if (sound && (id & 0xC00)) ::zm::ww_se_stop(sound);
         sound = ::zm::ww_se_start(id, mPos, mMapInfo, mReverb);
     }
 

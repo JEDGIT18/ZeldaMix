@@ -12,7 +12,8 @@
 
 namespace {
 int s_armorDrainWait = 0;   // TP field_0x2fc3
-int s_armorOn = -1;         // TP field_0x2fd7: the armor powered (1) / out of rupees (0), -1 unknown
+// TP field_0x2fd7: the armor powered (1) / out of rupees (0), -1 unknown
+int s_armorOn = -1;
 
 // Dusklight's setting is NORMAL (rupees drain): TP's own checkMagicArmorHeavy says so with no rupees -
 // asked with the count at 0 for a moment (the setting's header is not in the mod's reach)
@@ -29,7 +30,8 @@ bool zm_armor_rupee_mode(const ::daAlink_c* a) {
 // its magic armour = dragon shield look) without WW's magic drain or its damage block - TP's
 // checkMagicArmorNoDamage (worn, rupees left in NORMAL; Dusklight's other modes as TP decides)
 bool zm_magic_armor_glow() {
-    static const bool s_devGlow = std::getenv("ZM_DEV_ARMORGLOW") != nullptr;  // dev: always (look checks)
+    // dev: always (look checks)
+    static const bool s_devGlow = std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
     if (s_devGlow) return true;
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     return a != nullptr && a->checkMagicArmorNoDamage();
@@ -41,7 +43,8 @@ bool zm_magic_armor_heavy() {
     return a != nullptr && a->checkMagicArmorHeavy();
 }
 
-bool g_zmIceDamage = false;  // the damage being dealt is TP's freezing ice (ww_freezefire.inc)
+// the damage being dealt is TP's freezing ice (ww_freezefire.inc)
+bool g_zmIceDamage = false;
 
 // setDamagePoint (port rule): damage through TP Link's setDamagePoint (TP's multipliers and Magic Armor).
 // TP's i_checkZoraMag (the Zora Armor's weakness, x10 in damageMagnification): fire / ice blows

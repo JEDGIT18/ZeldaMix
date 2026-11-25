@@ -42,7 +42,8 @@
 // The aim is what a player's stick would do (the action itself is his own: his item, TP's reactions); it only spares
 // pad scripts the aiming by trial.
 }  // namespace ww
-namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; extern u32 g_labPress, g_labHold; }  // devpad.cpp
+// devpad.cpp
+namespace zm { extern float g_labStickX, g_labStickY; extern int g_labStickFrames; extern u32 g_labPress, g_labHold; }
 namespace ww {
 namespace zm_bosslab {
 struct Cmd {
@@ -60,11 +61,13 @@ struct Cmd {
     char pos[96] = {}, face[64] = {}, list[32] = {}, trace[48] = {};
     int traceProf = 0, traceEvery = 15;
     bool fmChain = false;
-    char hp[48] = {};  // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
+    // HP=@prof,n,value: set that actor's health (lab: skip a phase's health, never its action)
+    char hp[48] = {};
     bool morphP2 = false;
     int dsSpine = -1;
     bool dsHit = false;
-    int dsHeadHp = -1;  // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
+    // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier sword rounds)
+    int dsHeadHp = -1;
     int hzCut = 0;   // HZCUT=dist
     bool hits = false;  // HITS
     bool hzItem = false;  // HZITEM
@@ -75,20 +78,26 @@ struct Cmd {
     f32 fightDist = 0.0f;
     u32 fightMask = 0, fightItem = 0;
     int fightMode = -1;  // FIGHTMODE=n (Zant): only while his mode is n
-    int dsJump = 0;  // DSJUMP=dist: on a rail, A (the spinner's jump) once Stallord's head is within dist of him and ahead / inward  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
+    // DSJUMP=dist: on a rail, A (the spinner's jump) once Stallord's head is within dist of him and ahead / inward  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the third break is proven)
+    int dsJump = 0;
     int yoModel = -1;
-    int ibHit = -1;   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
-    int gmHits = -1;  // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
-    int yoLast = -1;  // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
+    // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is in state s
+    int ibHit = -1;
+    // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
+    int gmHits = -1;
+    // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag, b_ob.cpp:1006)
+    int yoLast = -1;
     int boots = -1;
-    bool ball = false;  // BALL: the Ball and Chain kept out (his item button pressed whenever it is put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
+    // BALL: the Ball and Chain kept out (his item button pressed whenever it is put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they are)
+    bool ball = false;
     // STEER: walk him (the pad's main stick, as a player would) to a point / actor / TP chain end, stop within `near`
     int steer = 0;  // 0 off, 1 point, 2 actor, 3 chain end
     cXyz steerPos;
     int steerProf = 0, steerN = -1;
     f32 steerNear = 40.0f;
     int steerGrab = 0;
-    f32 steerFront = 0.0f;  // actor: come round to its eye's side first (eye + (eye - body) * this), then to the eye  // chain: keep following; once TP's chain prompt shows, R pressed and held this many frames
+    // actor: come round to its eye's side first (eye + (eye - body) * this), then to the eye  // chain: keep following; once TP's chain prompt shows, R pressed and held this many frames
+    f32 steerFront = 0.0f;
     char steerLine[64] = {};
 };
 Cmd g_cmd;
@@ -207,7 +216,8 @@ void read_file(const char* path) {
             c.obHang = true;
         } else if (std::strncmp(line, "SPAWN=", 6) == 0) {
             std::snprintf(c.spawn, sizeof(c.spawn), "%s", line + 6);
-        } else if (std::strncmp(line, "SWITCH=", 7) == 0) {  // SWITCH=hex: TP's room switch on
+        } else if (std::strncmp(line, "SWITCH=", 7) == 0) {
+            // SWITCH=hex: TP's room switch on
             const int sw = int(std::strtol(line + 7, nullptr, 16));
             if (!::dComIfGs_isSwitch(sw, ::dComIfGp_roomControl_getStayNo())) {
                 ::dComIfGs_onSwitch(sw, ::dComIfGp_roomControl_getStayNo());
@@ -239,7 +249,8 @@ void read_file(const char* path) {
             c.bowFire = f32(std::atof(line + 8));
         } else if (std::strncmp(line, "HITS", 4) == 0) {
             c.hits = true;
-        } else if (std::strncmp(line, "SWORD=", 6) == 0) {  // SWORD=hex: TP's equipped sword (dItemNo), as its menu sets it
+        } else if (std::strncmp(line, "SWORD=", 6) == 0) {
+            // SWORD=hex: TP's equipped sword (dItemNo), as its menu sets it
             const int it = int(std::strtol(line + 6, nullptr, 16));
             if (::dComIfGs_getSelectEquipSword() != it) {
                 ::dComIfGs_setSelectEquipSword(u8(it));
@@ -278,7 +289,8 @@ void boss_progress_trace() {
         if (a == nullptr || !fopAcM_IsActor(a) || ::zm::charm_boss_rank(fopAcM_GetName(a)) < 0) return nullptr;
         ::zm::CharmBoss info;
         if (!::zm::charm_boss_info(a, &info)) return nullptr;
-        if (std::strstr(info.src, "arg0 20") != nullptr || std::strstr(info.src, "arg0 10") != nullptr) return nullptr;  // (Argorok's armour pieces, fire)
+        // (Argorok's armour pieces, fire)
+        if (std::strstr(info.src, "arg0 20") != nullptr || std::strstr(info.src, "arg0 10") != nullptr) return nullptr;
         const u32 id = fopAcM_GetID(a);
         const int st = (info.begun ? 1 : 0) | (info.beaten ? 2 : 0) | (info.arena ? 4 : 0);
         Seen* slot = nullptr;
@@ -321,7 +333,8 @@ void boss_lab_dunsw() {
         }
         ::dComIfGs_onZoneSwitch(zsw, room);
         for (const char* c = std::strchr(s_zone, ','); c != nullptr; c = std::strchr(c + 1, ',')) ::dComIfGs_onZoneSwitch(std::atoi(c + 1), room);
-        if (std::getenv("ZM_DEV_ZONESTAY")) {  // (only set: Argorok's arena loses it on a new entry but keeps it in TP's void out)
+        // (only set: Argorok's arena loses it on a new entry but keeps it in TP's void out)
+        if (std::getenv("ZM_DEV_ZONESTAY")) {
             ::zm::dev("bosslab: zone switch {} of room {} on", zsw, room);
             return;
         }
@@ -496,12 +509,14 @@ void boss_lab_fight(const cXyz& from, int proc) {
         }
         if (a != nullptr && fopAcM_GetName(a) == ::fpcNm_B_MGN_e) act = static_cast<::daB_MGN_c*>(a)->mActionMode;
         if (a != nullptr && cam != nullptr && (g_cmd.fightMask == 0 || (act >= 0 && act < 32 && (g_cmd.fightMask >> act & 1) != 0))) {
-            const cXyz& tp = fopAcM_GetName(a) == ::fpcNm_B_MGN_e ? static_cast<::daB_MGN_c*>(a)->field_0x20f4[0].GetC() : a->current.pos;  // (Beast Ganon: his belly)
+            // (Beast Ganon: his belly)
+            const cXyz& tp = fopAcM_GetName(a) == ::fpcNm_B_MGN_e ? static_cast<::daB_MGN_c*>(a)->field_0x20f4[0].GetC() : a->current.pos;
             const f32 dx = tp.x - from.x, dz = tp.z - from.z, d = std::sqrt(dx * dx + dz * dz);
             static int s_fw = 0;
             bool runUp = true;
             if (s_fw > 0) s_fw--;
-            if (d > g_cmd.fightDist || g_cmd.fightItem == 2) {  // (item 2: rolls into it - the stick kept, A within dist)
+            // (item 2: rolls into it - the stick kept, A within dist)
+            if (d > g_cmd.fightDist || g_cmd.fightItem == 2) {
                 // (rolls: backs off from its foot first, the run-up a player takes for TP's crash speed)
                 static bool s_back = false;
                 static cXyz s_last;
@@ -744,7 +759,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         }
     }
     if (static const bool s_tpLab = std::getenv("ZM_DEV_TPLINK") != nullptr; g_cmd.hits && !s_tpLab) {
-        if (::fopAc_ac_c* ga = find_actor(::fpcNm_B_GND_e, -1, b->current.pos)) {  // Ganondorf's sword guard (mDefSph, d_a_b_gnd.cpp:4304)
+        // Ganondorf's sword guard (mDefSph, d_a_b_gnd.cpp:4304)
+        if (::fopAc_ac_c* ga = find_actor(::fpcNm_B_GND_e, -1, b->current.pos)) {
             ::b_gnd_class* g = static_cast<::b_gnd_class*>(ga);
             static bool s_def = false;
             const bool def = g->mDefSph.ChkTgHit();
@@ -792,7 +808,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         }
     }
     static int s_fc = 0;
-    if (g_cmd.fmChain && (s_fc++ % 30) == 0) {  // TP's chain ends near Link (Fyrus's legs, chain switches): setFmChainPos fills them
+    // TP's chain ends near Link (Fyrus's legs, chain switches): setFmChainPos fills them
+    if (g_cmd.fmChain && (s_fc++ % 30) == 0) {
         ::zm::dev("bosslab: chain ends ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) ({:.0f}, {:.0f}, {:.0f}) held {}",
                   alink->field_0x354c[0].x, alink->field_0x354c[0].y, alink->field_0x354c[0].z, alink->field_0x354c[1].x,
                   alink->field_0x354c[1].y, alink->field_0x354c[1].z, alink->field_0x354c[2].x, alink->field_0x354c[2].y,
@@ -829,13 +846,15 @@ void ww_lab_boss(::daAlink_c* alink) {
     }
     // the steering (lab: the stick a player would push, from TP's camera, toward the target)
     static char s_steerDone[64] = {};
-    static int s_grabLeft = -1;  // R held for the chain grab: frames left (-1 none yet)
+    // R held for the chain grab: frames left (-1 none yet)
+    static int s_grabLeft = -1;
     static char s_grabLine[64] = {};
     if (std::strcmp(s_grabLine, g_cmd.steerLine) != 0) {
         std::snprintf(s_grabLine, sizeof(s_grabLine), "%s", g_cmd.steerLine);
         s_grabLeft = -1;
     }
-    if (g_cmd.steer == 3 && g_cmd.steerGrab > 0) {  // TP's chain grab: R when the prompt shows, then held
+    // TP's chain grab: R when the prompt shows, then held
+    if (g_cmd.steer == 3 && g_cmd.steerGrab > 0) {
         interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
         if (s_grabLeft < 0 && b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e && zm_swchain_near(b, alink) != 0) {
             s_grabLeft = g_cmd.steerGrab;
@@ -845,7 +864,8 @@ void ww_lab_boss(::daAlink_c* alink) {
         }
         static bool s_wasHeld = false;
         if (s_grabLeft > 0 && s_wasHeld && b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e) {
-            s_grabLeft = 0;  // (the chain is out of his hands: R let go, as a player would)
+            // (the chain is out of his hands: R let go, as a player would)
+            s_grabLeft = 0;
             ::zm::dev("bosslab: chain hold over - R let go");
         }
         s_wasHeld = s_grabLeft > 0 && b->mCurProc == daPy_lk_c::daPyProc_ZM_CHAIN_e;
@@ -873,11 +893,14 @@ void ww_lab_boss(::daAlink_c* alink) {
         if (g_cmd.steer == 2) {
             ::fopAc_ac_c* a = find_actor(g_cmd.steerProf, g_cmd.steerN, b->current.pos);
             ok = a != nullptr;
-            if (ok) t = g_cmd.steerFront < 0.0f ? a->current.pos : a->eyePos;  // (eye: its attention point, a boss's weak spot)
-            if (ok && g_cmd.steerFront <= -2.0f) {  // front <= -2: away from it, to that distance on the line from it to him
+            // (eye: its attention point, a boss's weak spot)
+            if (ok) t = g_cmd.steerFront < 0.0f ? a->current.pos : a->eyePos;
+            // front <= -2: away from it, to that distance on the line from it to him
+            if (ok && g_cmd.steerFront <= -2.0f) {
                 const cXyz& c = a->current.pos;
                 cXyz dir(b->current.pos.x - c.x, 0.0f, b->current.pos.z - c.z);
-                if (dir.abs() < 100.0f) dir.set(b->current.pos.x, 0.0f, b->current.pos.z);  // right under it: away from the room's middle
+                // right under it: away from the room's middle
+                if (dir.abs() < 100.0f) dir.set(b->current.pos.x, 0.0f, b->current.pos.z);
                 if (dir.abs() < 100.0f) dir.set(1.0f, 0.0f, 0.0f);
                 const f32 l = std::max(1.0f, dir.abs());
                 t.set(c.x + dir.x / l * -g_cmd.steerFront, b->current.pos.y, c.z + dir.z / l * -g_cmd.steerFront);
@@ -894,7 +917,8 @@ void ww_lab_boss(::daAlink_c* alink) {
                     if (tl > s_r * 0.85f) { t.x *= s_r * 0.85f / tl; t.z *= s_r * 0.85f / tl; }
                 }
             }
-            if (ok && g_cmd.steerFront > 0.0f && !s_frontDone) {  // round its body to the eye's side first
+            // round its body to the eye's side first
+            if (ok && g_cmd.steerFront > 0.0f && !s_frontDone) {
                 cXyz dir(t.x - a->current.pos.x, 0.0f, t.z - a->current.pos.z);
                 const f32 l = dir.abs();
                 if (l > 1.0f) {
@@ -938,7 +962,8 @@ void ww_lab_boss(::daAlink_c* alink) {
                 pad.mMainStickPosY = -m * cM_scos(a);
                 pad.mMainStickValue = m;
                 pad.mMainStickAngle = s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
-                ::zm::g_labStickX = pad.mMainStickPosX;  // (and from the next pad read on: TP's actors read the pad too)
+                // (and from the next pad read on: TP's actors read the pad too)
+                ::zm::g_labStickX = pad.mMainStickPosX;
                 ::zm::g_labStickY = pad.mMainStickPosY;
                 ::zm::g_labStickFrames = 2;
                 static int s_st = 0;
@@ -1049,7 +1074,8 @@ void ww_lab_boss(::daAlink_c* alink) {
             // Armogohma: her eye's collider itself (mCoreSph, joint 0x15; her attention point is elsewhere)
             if (fopAcM_GetName(a) == ::fpcNm_B_GM_e) {
                 const cXyz* c = static_cast<::b_gm_class*>(a)->mCoreSph.GetCP();
-                if (c != nullptr && c->y < 10000.0f) t = *c;  // (closed / hit: TP moves it 20000 up)
+                // (closed / hit: TP moves it 20000 up)
+                if (c != nullptr && c->y < 10000.0f) t = *c;
             }
             if (g_cmd.aimLead > 0.0f) {
                 static u32 s_leadId = 0, s_leadF = 0;

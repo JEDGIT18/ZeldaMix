@@ -27,7 +27,8 @@ DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart", bool(Z2SeMgr*, JAISoundID*, const Vec*, u
 
 namespace zm {
 bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0);  // hooks.cpp
-void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);  // ww/sound.cpp: his WW voice (as daPy_lk_c::voiceStart)
+// ww/sound.cpp: his WW voice (as daPy_lk_c::voiceStart)
+void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);
 
 namespace {
 
@@ -48,98 +49,150 @@ struct VoiceRow {
 // TP callers (dusklight src/d/actor/d_a_alink*.inc / d_a_alink.cpp) per line.
 const VoiceRow kVoices[] = {
     // sword
-    {Z2SE_AL_V_ATTACK_S, 0, "ATTACK_S"},            // setSwordComboVoice (1st cuts), procHorseCutInit, throwBoomerang,
-    {Z2SE_AL_V_ATTACK_S_FREE, 0, "ATTACK_S_FREE"},  //   throwCopyRod, procCopyRodSwingInit, setGrabItemThrow (bombs)
+    // setSwordComboVoice (1st cuts), procHorseCutInit, throwBoomerang,
+    {Z2SE_AL_V_ATTACK_S, 0, "ATTACK_S"},
+    //   throwCopyRod, procCopyRodSwingInit, setGrabItemThrow (bombs)
+    {Z2SE_AL_V_ATTACK_S_FREE, 0, "ATTACK_S_FREE"},
     {Z2SE_AL_V_ATTACK_M, 0, "ATTACK_M"},            // setSwordComboVoice (middle cuts)
-    {Z2SE_AL_V_ATTACK_M_FREE, 0, "ATTACK_M_FREE"},  //   (and TATE_OSHI with no enemy about)
-    {Z2SE_AL_V_ATTACK_L, 1, "ATTACK_L"},            // setSwordComboVoice (the combo's last cut)
+    //   (and TATE_OSHI with no enemy about)
+    {Z2SE_AL_V_ATTACK_M_FREE, 0, "ATTACK_M_FREE"},
+    // setSwordComboVoice (the combo's last cut)
+    {Z2SE_AL_V_ATTACK_L, 1, "ATTACK_L"},
     {Z2SE_AL_V_ATTACK_L_FREE, 1, "ATTACK_L_FREE"},
     {Z2SE_AL_V_ATTACK_RUN, 0, "ATTACK_RUN"},            // setCutDash (dash cut)
     {Z2SE_AL_V_ATTACK_RUN_FREE, 0, "ATTACK_RUN_FREE"},
-    {Z2SE_AL_V_KAITEN, 1, "KAITEN"},            // procCutTurnInit, procHorseCutTurnInit, procBoardCutTurnInit (spin)
+    // procCutTurnInit, procHorseCutTurnInit, procBoardCutTurnInit (spin)
+    {Z2SE_AL_V_KAITEN, 1, "KAITEN"},
     {Z2SE_AL_V_KAITEN_FREE, 1, "KAITEN_FREE"},
     {Z2SE_AL_V_KAITENGIRI_L, 1, "KAITENGIRI_L"},  // procCutTurnInit (great spin)
-    {Z2SE_AL_V_TAME, -1, "TAME"},                 // setSwordChargeVoiceSe, procBoardWait (charge full: WW's charge is silent)
+    // setSwordChargeVoiceSe, procBoardWait (charge full: WW's charge is silent)
+    {Z2SE_AL_V_TAME, -1, "TAME"},
     {Z2SE_AL_V_TATE_OSHI, 0, "TATE_OSHI"},        // procGuardAttackInit (shield attack)
     {Z2SE_AL_V_IAIGIRI, 1, "IAIGIRI"},            // procCutFinishInit (finishing cut)
-    {Z2SE_AL_V_SOTOMO_ATK, 1, "SOTOMO_ATK"},      // procCutFinishJumpUpInit (back slice cut)
-    {Z2SE_AL_V_SOTOMO_ROLL, 7, "SOTOMO_ROLL"},    // procSideRollInit, procTurnMoveInit (back slice roll)
-    {Z2SE_AL_V_KABUTO_JUMP, 6, "KABUTO_JUMP"},    // procCutHeadInit (helm splitter leap)
+    // procCutFinishJumpUpInit (back slice cut)
+    {Z2SE_AL_V_SOTOMO_ATK, 1, "SOTOMO_ATK"},
+    // procSideRollInit, procTurnMoveInit (back slice roll)
+    {Z2SE_AL_V_SOTOMO_ROLL, 7, "SOTOMO_ROLL"},
+    // procCutHeadInit (helm splitter leap)
+    {Z2SE_AL_V_KABUTO_JUMP, 6, "KABUTO_JUMP"},
     {Z2SE_AL_V_KABUTO_ATK, 1, "KABUTO_ATK"},      // procCutHead (its cut)
-    {Z2SE_AL_V_JUMP_ATTACK_L_1, 6, "JUMP_ATTACK_L_1"},  // procCutLargeJumpInit (great jump attack leap)
-    {Z2SE_AL_V_JUMP_ATTACK_L_2, 1, "JUMP_ATTACK_L_2"},  // procCutLargeJump (its cut)
-    {Z2SE_AL_V_TODOME_JUMP, 1, "TODOME_JUMP"},    // procCutDownInit (ending blow; ww_swordskill.inc plays 1 too)
-    {Z2SE_AL_V_TODOME_RETURN, 7, "TODOME_RETURN"},  // procBackJumpInit (backflip after the ending blow)
-    {Z2SE_AL_V_OUGI_KAMAE, -1, "OUGI_KAMAE"},     // procSwordReady (hidden skill stance)
+    // procCutLargeJumpInit (great jump attack leap)
+    {Z2SE_AL_V_JUMP_ATTACK_L_1, 6, "JUMP_ATTACK_L_1"},
+    // procCutLargeJump (its cut)
+    {Z2SE_AL_V_JUMP_ATTACK_L_2, 1, "JUMP_ATTACK_L_2"},
+    // procCutDownInit (ending blow; ww_swordskill.inc plays 1 too)
+    {Z2SE_AL_V_TODOME_JUMP, 1, "TODOME_JUMP"},
+    // procBackJumpInit (backflip after the ending blow)
+    {Z2SE_AL_V_TODOME_RETURN, 7, "TODOME_RETURN"},
+    // procSwordReady (hidden skill stance)
+    {Z2SE_AL_V_OUGI_KAMAE, -1, "OUGI_KAMAE"},
     {Z2SE_AL_V_GUARD_BROKEN, 2, "GUARD_BROKEN"},  // procGuardBreakInit
     // moves
-    {Z2SE_AL_V_BACKTEN, 7, "BACKTEN"},            // procFrontRollInit, procBackJumpInit (backflip), JUMP_S with an enemy
-    {Z2SE_AL_V_BACKTEN_FREE, 7, "BACKTEN_FREE"},  //   about (startLinkVoice); off Epona: muted, below
-    {Z2SE_AL_V_JUMP_S, 5, "JUMP_S"},              // procSideStepInit, procSmallJumpInit, procSmallJump, procBoardRideInit,
-                                                  //   procSpinnerReadyInit
-    {Z2SE_AL_V_JUMP_L, 6, "JUMP_L"},              // procAutoJumpInit, procHookshotFlyInit, procHorseJumpInit
-    {Z2SE_AL_V_GORONJUMP, 6, "GORONJUMP"},        // procRollJumpInit (Goron launch; his own procZmRollJump replaces it)
-    {Z2SE_AL_V_JUMP_HANG, 10, "JUMP_HANG"},       // procHangStartInit, procHangLeverDown, procClimbUpStartInit
+    // procFrontRollInit, procBackJumpInit (backflip), JUMP_S with an enemy
+    {Z2SE_AL_V_BACKTEN, 7, "BACKTEN"},
+    //   about (startLinkVoice); off Epona: muted, below
+    {Z2SE_AL_V_BACKTEN_FREE, 7, "BACKTEN_FREE"},
+    // procSideStepInit, procSmallJumpInit, procSmallJump, procBoardRideInit,
+    //   procSpinnerReadyInit
+    {Z2SE_AL_V_JUMP_S, 5, "JUMP_S"},
+    // procAutoJumpInit, procHookshotFlyInit, procHorseJumpInit
+    {Z2SE_AL_V_JUMP_L, 6, "JUMP_L"},
+    // procRollJumpInit (Goron launch; his own procZmRollJump replaces it)
+    {Z2SE_AL_V_GORONJUMP, 6, "GORONJUMP"},
+    // procHangStartInit, procHangLeverDown, procClimbUpStartInit
+    {Z2SE_AL_V_JUMP_HANG, 10, "JUMP_HANG"},
     {Z2SE_AL_V_GRAB, 10, "GRAB"},                 // procHangWallCatchInit (catching a ledge)
-    {Z2SE_AL_V_FOOT_MISS, 11, "FOOT_MISS"},       // procHangStartInit, procHangFallStartInit, procClimbUp/DownStartInit;
-                                                  //   Z2LinkMgr startLinkSound (jump while FALL plays)
-    {Z2SE_AL_V_CLIMB, 32, "CLIMB"},               // procHangClimbInit, procHookshotFly (climbing up a ledge)
-    {Z2SE_AL_V_CLIMB_WALL, -1, "CLIMB_WALL"},     // procClimbMoveUpDownInit, procClimbMoveSideInit (ivy / ladder: WW silent)
+    // procHangStartInit, procHangFallStartInit, procClimbUp/DownStartInit;
+    //   Z2LinkMgr startLinkSound (jump while FALL plays)
+    {Z2SE_AL_V_FOOT_MISS, 11, "FOOT_MISS"},
+    // procHangClimbInit, procHookshotFly (climbing up a ledge)
+    {Z2SE_AL_V_CLIMB, 32, "CLIMB"},
+    // procClimbMoveUpDownInit, procClimbMoveSideInit (ivy / ladder: WW silent)
+    {Z2SE_AL_V_CLIMB_WALL, -1, "CLIMB_WALL"},
     {Z2SE_AL_V_FALL, 12, "FALL"},                 // setFallVoice, procCoLargeDamage
-    {Z2SE_AL_V_LANDING_FAIL, 13, "LANDING_FAIL"},      // procLandDamageInit; Z2LinkMgr (body fall while FALL plays)
-    {Z2SE_AL_V_LANDING_FAIL_2, 13, "LANDING_FAIL_2"},  // procLargeDamageUp (getting up), procHorseComeback
-    {Z2SE_AL_V_ZENTEN_FAIL, 8, "ZENTEN_FAIL"},         // procFrontRollCrashInit (roll into a wall)
-    {Z2SE_AL_V_ZENTEN_FAIL_2, 9, "ZENTEN_FAIL_2"},     // procFrontRollCrash, checkUpperItemAction, procDkCaught (shaking off)
+    // procLandDamageInit; Z2LinkMgr (body fall while FALL plays)
+    {Z2SE_AL_V_LANDING_FAIL, 13, "LANDING_FAIL"},
+    // procLargeDamageUp (getting up), procHorseComeback
+    {Z2SE_AL_V_LANDING_FAIL_2, 13, "LANDING_FAIL_2"},
+    // procFrontRollCrashInit (roll into a wall)
+    {Z2SE_AL_V_ZENTEN_FAIL, 8, "ZENTEN_FAIL"},
+    // procFrontRollCrash, checkUpperItemAction, procDkCaught (shaking off)
+    {Z2SE_AL_V_ZENTEN_FAIL_2, 9, "ZENTEN_FAIL_2"},
     {Z2SE_AL_V_DIVING, -1, "DIVING"},                  // procSwimDiveInit (WW: no diving)
-    {Z2SE_AL_V_JUMP_DIVING, 6, "JUMP_DIVING"},         // procDiveJumpInit (dive jump into water)
-    {Z2SE_AL_V_UNDER_WATER, -1, "UNDER_WATER"},        // every voice in water (startLinkVoice)
+    // procDiveJumpInit (dive jump into water)
+    {Z2SE_AL_V_JUMP_DIVING, 6, "JUMP_DIVING"},
+    // every voice in water (startLinkVoice)
+    {Z2SE_AL_V_UNDER_WATER, -1, "UNDER_WATER"},
     {Z2SE_AL_V_D_MHOP, 5, "D_MHOP"},                   // procLookAroundTurn (event hop)
     // lift, throw, push
     {Z2SE_AL_V_LIFTUP_S, 15, "LIFTUP_S"},      // procGrabUpInit (light load)
-    {Z2SE_AL_V_LIFTUP_L, 16, "LIFTUP_L"},      // procGrabUpInit (heavy load), procGoatCatch (goat / Goron lifted)
+    // procGrabUpInit (heavy load), procGoatCatch (goat / Goron lifted)
+    {Z2SE_AL_V_LIFTUP_L, 16, "LIFTUP_L"},
     {Z2SE_AL_V_THROW_S, 17, "THROW_S"},        // setGrabItemThrow (light load)
     {Z2SE_AL_V_THROW_L, 18, "THROW_L"},        // setGrabItemThrow (heavy load)
-    {Z2SE_AL_V_THROW_GORON, 18, "THROW_GORON"},  // procGoatCatch (goat / Goron thrown)
-    {Z2SE_AL_V_PUSH_ROCK, 19, "PUSH_ROCK"},    // procDoorOpen, procCoPushMove, procPullMove, procGoatCatchInit
+    // procGoatCatch (goat / Goron thrown)
+    {Z2SE_AL_V_THROW_GORON, 18, "THROW_GORON"},
+    // procDoorOpen, procCoPushMove, procPullMove, procGoatCatchInit
+    {Z2SE_AL_V_PUSH_ROCK, 19, "PUSH_ROCK"},
     {Z2SE_AL_V_PULL_CHAIN_FM, 19, "PULL_CHAIN_FM"},  // (no TP caller)
-    {Z2SE_AL_V_MAGNET_CAUGHT, 2, "MAGNET_CAUGHT"},   // procFmChainStrongPullInit, procMagneBootsFlyInit (ww_magne.inc: 2)
-    {Z2SE_AL_V_SWING_IB, 0, "SWING_IB"},       // setIronBallReadyAnime (ww_ironball.inc: 0)
+    // procFmChainStrongPullInit, procMagneBootsFlyInit (ww_magne.inc: 2)
+    {Z2SE_AL_V_MAGNET_CAUGHT, 2, "MAGNET_CAUGHT"},
+    // setIronBallReadyAnime (ww_ironball.inc: 0)
+    {Z2SE_AL_V_SWING_IB, 0, "SWING_IB"},
     {Z2SE_AL_V_THROW_IB, 1, "THROW_IB"},       // procIronBallThrowInit
     {Z2SE_AL_V_MSTR_SW_STICK, 0, "MSTR_SW_STICK"},      // procMasterSwordStickInit
-    {Z2SE_AL_V_MSTR_SW_PULLOUT, 16, "MSTR_SW_PULLOUT"},  // procMasterSwordPullInit
+    // procMasterSwordPullInit
+    {Z2SE_AL_V_MSTR_SW_PULLOUT, 16, "MSTR_SW_PULLOUT"},
     // items
-    {Z2SE_AL_V_SWING_BOTTLE, 7, "SWING_BOTTLE"},  // procBottleSwingInit, initKandelaarSwing, procGrassWhistleGetInit
-    {Z2SE_AL_V_DRINK, -1, "DRINK"},               // commonBottleDrink (WW's drink lines 39 / 40 have no sound)
+    // procBottleSwingInit, initKandelaarSwing, procGrassWhistleGetInit
+    {Z2SE_AL_V_SWING_BOTTLE, 7, "SWING_BOTTLE"},
+    // commonBottleDrink (WW's drink lines 39 / 40 have no sound)
+    {Z2SE_AL_V_DRINK, -1, "DRINK"},
     {Z2SE_AL_V_DRINK_2, -1, "DRINK_2"},
     {Z2SE_AL_V_DRINK_DAMAGE, 2, "DRINK_DAMAGE"},  // commonBottleDrink (bad soup)
-    {Z2SE_AL_V_TIRED_S, 20, "TIRED_S"},           // setTiredVoice (life > 2: as WW's WAITB breath)
+    // setTiredVoice (life > 2: as WW's WAITB breath)
+    {Z2SE_AL_V_TIRED_S, 20, "TIRED_S"},
     {Z2SE_AL_V_TIRED_L, 21, "TIRED_L"},           // setTiredVoice (life <= 2)
     // damage, death
-    {Z2SE_AL_V_DAMAGE_S, 2, "DAMAGE_S"},          // setDashDamage, checkDamageAction, procDamageInit, procCoPolyDamageInit,
-                                                  //   procHorseDamageInit
-    {Z2SE_AL_V_DAMAGE_L, 3, "DAMAGE_L"},          // procCoLargeDamageInit (thrown out of a catch: muted, below)
-    {Z2SE_AL_V_DAMAGE_FREEZE, 2, "DAMAGE_FREEZE"},  // procDamageInit, procCoLargeDamageInit, procCoSwimFreezeReturnInit
-    {Z2SE_AL_V_DAMAGE_ELEC, 2, "DAMAGE_ELEC"},      // procCoElecDamageInit (WW's shock line 44 has no sound)
+    // setDashDamage, checkDamageAction, procDamageInit, procCoPolyDamageInit,
+    //   procHorseDamageInit
+    {Z2SE_AL_V_DAMAGE_S, 2, "DAMAGE_S"},
+    // procCoLargeDamageInit (thrown out of a catch: muted, below)
+    {Z2SE_AL_V_DAMAGE_L, 3, "DAMAGE_L"},
+    // procDamageInit, procCoLargeDamageInit, procCoSwimFreezeReturnInit
+    {Z2SE_AL_V_DAMAGE_FREEZE, 2, "DAMAGE_FREEZE"},
+    // procCoElecDamageInit (WW's shock line 44 has no sound)
+    {Z2SE_AL_V_DAMAGE_ELEC, 2, "DAMAGE_ELEC"},
     {Z2SE_AL_V_DAMAGE_COMIC, 3, "DAMAGE_COMIC"},    // procLargeDamageUpInit
-    {Z2SE_AL_V_DAMAGE_ON_HORSE, 3, "DAMAGE_ON_HORSE"},  // procHorseHangInit (ww_horse.inc maps it on her)
+    // procHorseHangInit (ww_horse.inc maps it on her)
+    {Z2SE_AL_V_DAMAGE_ON_HORSE, 3, "DAMAGE_ON_HORSE"},
     {Z2SE_AL_V_CLING_HORSE, 32, "CLING_HORSE"},         // procHorseHang
-    {Z2SE_AL_V_RUSH_HORSE, 0, "RUSH_HORSE"},            // setSyncHorse, procHorseRide (spur)
-    {Z2SE_AL_V_FALL_MAGMA, -1, "FALL_MAGMA"},          // procCoLavaReturnInit (lava: his puppet's WW lava voice 4 plays,
-                                                       //   ww_freezefire.inc)
-    {Z2SE_AL_V_FALL_QUICKSAND, 4, "FALL_QUICKSAND"},   // procCoLavaReturnInit (quicksand: WW's lava burn line)
-    {Z2SE_AL_V_DIE, 22, "DIE"},                        // procCoDeadInit, procCoFogDeadInit, procCoFogDead
+    // setSyncHorse, procHorseRide (spur)
+    {Z2SE_AL_V_RUSH_HORSE, 0, "RUSH_HORSE"},
+    // procCoLavaReturnInit (lava: his puppet's WW lava voice 4 plays,
+    //   ww_freezefire.inc)
+    {Z2SE_AL_V_FALL_MAGMA, -1, "FALL_MAGMA"},
+    // procCoLavaReturnInit (quicksand: WW's lava burn line)
+    {Z2SE_AL_V_FALL_QUICKSAND, 4, "FALL_QUICKSAND"},
+    // procCoDeadInit, procCoFogDeadInit, procCoFogDead
+    {Z2SE_AL_V_DIE, 22, "DIE"},
     {Z2SE_AL_V_DIE_SHORT, 23, "DIE_SHORT"},            // procCoDeadInit
-    {Z2SE_AL_V_TW_PULL, 3, "TW_PULL"},                 // procCoTwGateInit (dragged into the twilight)
+    // procCoTwGateInit (dragged into the twilight)
+    {Z2SE_AL_V_TW_PULL, 3, "TW_PULL"},
     // events
-    {Z2SE_AL_V_APPEARANCE, 28, "APPEARANCE"},  // procBossAtnWaitInit (a boss appears)
+    // procBossAtnWaitInit (a boss appears)
+    {Z2SE_AL_V_APPEARANCE, 28, "APPEARANCE"},
     {Z2SE_AL_V_TERRORED, 28, "TERRORED"},      // setScreamWaitAnime
     {Z2SE_AL_V_D_ODOROKU, 28, "D_ODOROKU"},    // (event surprise)
     {Z2SE_AL_V_ENTRANCE, -1, "ENTRANCE"},      // procCoLookAround
-    {Z2SE_AL_V_RELAX_A, -1, "RELAX_A"},        // procServiceWait (idle: WW's idle lines 38 / 47 / 48 have no sound)
+    // procServiceWait (idle: WW's idle lines 38 / 47 / 48 have no sound)
+    {Z2SE_AL_V_RELAX_A, -1, "RELAX_A"},
     {Z2SE_AL_V_RELAX_B, -1, "RELAX_B"},
     {Z2SE_AL_V_RELAX_C, -1, "RELAX_C"},
-    {Z2SE_AL_V_TRANSFORM, -1, "TRANSFORM"},    // procCoMetamorphoseInit (ww_wolf.inc maps it in the transformation)
-    {Z2SE_AL_V_VS_GND_TUBA_WIN, 1, "VS_GND_TUBA_WIN"},    // setSwordPushAnime (Ganondorf's sword push won)
+    // procCoMetamorphoseInit (ww_wolf.inc maps it in the transformation)
+    {Z2SE_AL_V_TRANSFORM, -1, "TRANSFORM"},
+    // setSwordPushAnime (Ganondorf's sword push won)
+    {Z2SE_AL_V_VS_GND_TUBA_WIN, 1, "VS_GND_TUBA_WIN"},
     {Z2SE_AL_V_VS_GND_TUBA_LOSE, 3, "VS_GND_TUBA_LOSE"},  //   (lost)
     // sumo (ww_sumo.inc maps them in a bout: the same here)
     {Z2SE_AL_V_SUMO_HARITE_ATK, 0, "SUMO_HARITE_ATK"},
@@ -175,8 +228,9 @@ const VoiceRow kVoices[] = {
     {Z2SE_AL_V_D36_LOOSE_BALANCE, 11, "D36_LOOSE_BALANCE"},
     {Z2SE_AL_V_D36_HANG_HORSE, 32, "D36_HANG_HORSE"},
     {Z2SE_AL_V_D22_PULLOUT, 16, "D22_PULLOUT"},
-    {Z2SE_AL_V_CANON_JUMP, 0, "CANON_JUMP"},  // Fyer's cannon, the Sky Cannon fire (a plain SE: the seStart hook below);
-                                              //   WW's launch-out yell (procVomitJump_init, as his Goron launch)
+    // Fyer's cannon, the Sky Cannon fire (a plain SE: the seStart hook below);
+    //   WW's launch-out yell (procVomitJump_init, as his Goron launch)
+    {Z2SE_AL_V_CANON_JUMP, 0, "CANON_JUMP"},
     // every other TP Link line (the other D* demo lines: smiles, nods, looks back, laughs, worries; GET_SWL, TAMING,
     // D_ASHIMOTO, D_UNAZUKU) and the wolf's Z2SE_WL_V_*: muted
 };
