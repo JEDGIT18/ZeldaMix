@@ -38,6 +38,7 @@ class HdLink {
 
   // Plays one of his animations by its Wind Waker name ("waits", "walk",
   // "dash", ...).
+  // False if he is not loaded or it does not load; `morf` is not used.
   bool play(const std::string& anim, float rate, bool loop, float morf);
   // Stage-1 driver until tww's player code runs him: picks wait/walk/run from
   // TP Link's speed.

@@ -310,6 +310,7 @@ bool on_button(dMenu_Collect2D_c* c) {
   return c->mCursorX == kX && c->mCursorY == kY;
 }
 
+// The button's selection scale (defined below).
 void scale_button(dMenu_Collect2D_c* c);
 
 // Before TP's screenSet makes its cursor panes: the button, Save / Options
