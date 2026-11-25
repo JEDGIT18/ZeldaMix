@@ -1,0 +1,19 @@
+# Files clang-format must leave alone (clang-format 18+ reads this file).
+# Patterns are relative to this folder; "*" stops at "/", "**" crosses it.
+
+# Vendored zeldaret/tww: third-party code in its own style; only the port
+# tools (tools/ww_*.py) edit it.
+mod/ww/tww/**
+
+# Generated: change the generator, never the output.
+mod/src/gen/**
+**/*.gen.hpp
+
+# tww's player parts the build leaves out (kept for reference).
+mod/src/ww/compat/excluded/**
+
+# Copied from zeldaret/tww (CC0) as data tables: tww's layout.
+mod/src/ww/compat/ww_event_flags.hpp
+mod/src/ww/compat/ww_jgeometry.hpp
+mod/src/ww/compat/ww_particle_name.hpp
+mod/src/ww/compat/ww_particle_name_tables.inc
