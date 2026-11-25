@@ -56,7 +56,7 @@ bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
 // ww/tp_shade_lessons.cpp: the Hero's Shade and his magic ball (his lessons)
 bool shade_gust_target(s16 name);
 namespace {
-const dCcD_SrcCps kGaleCps = {
+constexpr dCcD_SrcCps kGaleCps = {
     {
         {0, {{AT_TYPE_BOOMERANG, 0, 0x1B}, {0, 0}, 0}},
         {dCcD_SE_NONE, 0, 0, dCcD_MTRL_WIND, {2}},
@@ -65,7 +65,7 @@ const dCcD_SrcCps kGaleCps = {
     },
     {{{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, 70.0f}},
 };
-const dCcD_SrcCps kTornadoCps = {
+constexpr dCcD_SrcCps kTornadoCps = {
     {
         {0, {{AT_TYPE_LANTERN_SWING, 0, 0x11}, {0, 0}, 0}},
         {dCcD_SE_NONE, 0, 0, dCcD_MTRL_WIND, {2}},
@@ -74,7 +74,7 @@ const dCcD_SrcCps kTornadoCps = {
     },
     {{{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, 70.0f}},
 };
-const dCcD_SrcSph kGaleSph = {
+constexpr dCcD_SrcSph kGaleSph = {
     {
         {0, {{AT_TYPE_BOOMERANG, 0, 0x1B}, {0, 0}, 0}},
         {dCcD_SE_NONE, 0, 0, dCcD_MTRL_WIND, {2}},
@@ -83,7 +83,7 @@ const dCcD_SrcSph kGaleSph = {
     },
     {{{0.0f, 0.0f, 0.0f}, 100.0f}},
 };
-const dCcD_SrcSph kTornadoSph = {
+constexpr dCcD_SrcSph kTornadoSph = {
     {
         {0, {{AT_TYPE_LANTERN_SWING, 0, 0x11}, {0, 0}, 0}},
         {dCcD_SE_NONE, 0, 0, dCcD_MTRL_WIND, {2}},

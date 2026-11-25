@@ -31,7 +31,7 @@ namespace {
 // the Lantern's flame as TP sets it (d_a_alink_kandelaar.inc
 // initKandelaarSwing: LANTERN_SWING, atp 0, FIRE), with "stop
 // no-continuous-hit" (it is Link's process id, d_cc_s.cpp:217)
-const dCcD_SrcSph kFireProbe = {
+constexpr dCcD_SrcSph kFireProbe = {
     {
         {0x0, {{AT_TYPE_LANTERN_SWING, 0x0, 0x1B}, {0x0, 0x0}, 0x0}},
         {dCcD_SE_NONE, 0x0, 0x0, dCcD_MTRL_FIRE, 0x4},

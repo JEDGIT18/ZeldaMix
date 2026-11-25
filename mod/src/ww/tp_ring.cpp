@@ -109,7 +109,7 @@ struct RingItemInfo {
   const char* name;  // Wind Waker's name for it (ring label)
   const char* icon;  // icons/<icon>.bti
 };
-const RingItemInfo kInfo[kRingCount] = {
+constexpr RingItemInfo kInfo[kRingCount] = {
     {"deku_leaf", "Deku Leaf", "ww_deku_leaf"},
     {"skull_hammer", "Skull Hammer", "ww_skull_hammer"},
     {"fire_arrow", "Fire Arrows", "ww_fire_arrow"},
@@ -119,7 +119,8 @@ const RingItemInfo kInfo[kRingCount] = {
     {"grappling_hook", "Grappling Hook", "ww_grappling_hook"},
     {"heros_charm", "Hero's Charm", "ww_heros_charm"},
 };
-const char* const kBowIcon[3] = {"ww_bow_fire", "ww_bow_ice", "ww_bow_light"};
+constexpr const char* kBowIcon[3] = {"ww_bow_fire", "ww_bow_ice",
+                                     "ww_bow_light"};
 
 int g_page = 0;  // 0 TP's items, 1 the WW items (while a ring is up)
 // the page the ring reopens on (user picks 2026-10-30: last page used, kept
@@ -546,7 +547,7 @@ void on_mix(ModContext*, void* args, void*, void*) {
 // its two messages in the window's draw when the message id changes; for a WW
 // item the texts are written there instead (its icon draws layer glyphs are
 // reset: none in ours).
-const char* const kDesc[kRingCount] = {
+constexpr const char* kDesc[kRingCount] = {
     "A leaf from the Great Deku Tree.\nSwing it to blow a gust of wind,\nor open it in midair to float.",
     "A mighty hammer that can break\nthings and pound obstacles into\nthe ground.",
     "Arrows imbued with fire.",

@@ -68,7 +68,7 @@ struct ZmWolfSeg {
   int anm = -1;
   f32 from = 0.0f, to = 0.0f, tpFrom = 0.0f, tpTo = 1.0f;
 };
-const int kZmWolfSegMax = 4;
+constexpr int kZmWolfSegMax = 4;
 // the user's picks (2026-10-29, proposals A): to the wolf WW's hard-landing
 // pain crouch held over TP frames 0-14, back the rise from it over TP frames
 // 2-18

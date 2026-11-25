@@ -42,7 +42,7 @@ struct ZmBottleLook {
 };
 // TP's contents (d_a_alink_bottle.inc setBottleModel's colour frames) as WW's
 // bottle items
-const ZmBottleLook kZmBottleLooks[] = {
+constexpr ZmBottleLook kZmBottleLooks[] = {
     {::dItemNo_EMPTY_BOTTLE_e, dItemNo_EMPTY_BOTTLE_e, {0, 0, 0, 0}},
     {::dItemNo_RED_BOTTLE_e, dItemNo_RED_POTION_e, {0, 0, 0, 0}},
     {::dItemNo_RED_BOTTLE_2_e, dItemNo_RED_POTION_e, {0, 0, 0, 0}},

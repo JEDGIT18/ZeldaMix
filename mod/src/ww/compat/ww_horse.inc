@@ -2525,8 +2525,8 @@ void zm_horse_lab(::daAlink_c* a) {
 bool s_hsJntOn[4] = {false, false, false, false};
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};
-const int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e,
-                       CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
+constexpr int kHsJnt[4] = {CL_JNT_LSHOULDER_JNT_e, CL_JNT_RSHOULDER_JNT_e,
+                           CL_JNT_STOMACH_JNT_e, CL_JNT_NECK_JNT_e};
 f32 zm_horse_jnt_deg(int i) {
   return i == 0 && s_hsRodeoW > 0.01f ? -s_hsRodeoArm
          : i < 2                      ? g_zmHsArmDrop

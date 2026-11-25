@@ -49,7 +49,7 @@ bool s_lanternWasLit = false;
 // the worm (user: it poked out); ... z turn, x turn, y turn
 f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
 // the bee larva
-const f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+constexpr f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
 namespace {
 
 void zm_lantern_dev_read() {

@@ -301,7 +301,7 @@ struct ZmSandKey {
   // to the raised hand upright
   f32 lean;
 };
-const ZmSandKey kSandDrown[] = {
+constexpr ZmSandKey kSandDrown[] = {
     {0.0f, 0.0f, 0.0f, 0.0f, 0.0f},      {12.0f, 12.0f, -1.0f, 10.0f, 0.0f},
     {20.0f, 20.0f, -2.0f, 28.0f, 0.4f},  {24.0f, 23.0f, -4.0f, 36.0f, 0.65f},
     {28.0f, 26.0f, -8.0f, 42.0f, 0.9f},  {31.0f, 27.0f, -16.0f, 44.0f, 1.0f},

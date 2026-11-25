@@ -116,7 +116,7 @@ bool stay_room_is(int room) {
 }
 const fopAc_ac_c* player() { return daPy_getPlayerActorClass(); }
 
-const s16 kBosses[] = {
+constexpr s16 kBosses[] = {
     fpcNm_B_BQ_e, fpcNm_E_FM_e,  fpcNm_B_OB_e,   fpcNm_B_DS_e,  fpcNm_B_YO_e,
     fpcNm_B_GM_e, fpcNm_B_DR_e,  fpcNm_B_ZANT_e, fpcNm_B_GND_e, fpcNm_B_MGN_e,
     fpcNm_E_MK_e, fpcNm_E_GOB_e, fpcNm_E_DT_e,   fpcNm_E_VT_e,  fpcNm_E_TH_e,

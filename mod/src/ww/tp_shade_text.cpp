@@ -41,7 +41,7 @@ struct Line {
   const char* noBow = nullptr;
 };
 
-const Line
+constexpr Line
     kLines[] =
         {
             // LESSON 2: Deku Leaf (review: the Ending Blow, TP's text)

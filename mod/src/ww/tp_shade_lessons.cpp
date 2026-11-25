@@ -208,9 +208,9 @@ enum ShadeItem {
   kItemIce,
   kItemLight
 };
-const char* const kItemName[] = {"Deku Leaf gust", "Skull Hammer", "Fire Arrow",
-                                 "Ice Arrow", "Light Arrow"};
-const u8 kItemCut[] = {
+constexpr const char* kItemName[] = {"Deku Leaf gust", "Skull Hammer",
+                                     "Fire Arrow", "Ice Arrow", "Light Arrow"};
+constexpr u8 kItemCut[] = {
     daPy_py_c::CUT_TYPE_GUARD_ATTACK,   // Shield Attack
     daPy_py_c::CUT_TYPE_TWIRL,          // Back Slice
     daPy_py_c::CUT_TYPE_HEAD_JUMP,      // Helm Splitter
@@ -337,7 +337,7 @@ struct Gift {
   int type;  // the Shade (TP type)
   int item;  // WwRingItem, or -1 = Hurricane Spin
 };
-const Gift kGifts[] = {
+constexpr Gift kGifts[] = {
     {6165, 6126, 1, kRingDekuLeaf},   {6194, 6195, 2, kRingSkullHammer},
     {6250, 6251, 3, kRingFireArrow},  {6221, 6222, 4, kRingIceArrow},
     {6280, 6281, 5, kRingLightArrow}, {6311, 6312, 6, -1},
@@ -348,7 +348,7 @@ struct LessonFlag {
   u16 flag;
   int item;
 };
-const LessonFlag kLessonFlags[] = {
+constexpr LessonFlag kLessonFlags[] = {
     {dSv_event_flag_c::F_0338, kRingDekuLeaf},
     {dSv_event_flag_c::F_0340, kRingSkullHammer},
     {dSv_event_flag_c::F_0341, kRingFireArrow},

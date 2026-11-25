@@ -163,7 +163,7 @@ void zm_csduel_lab(::daAlink_c* a) {
 // demo prm0 (-1: any) give the WW animation, its rate, start frame and what is
 // in his hand (0 nothing, 1 his sword, 2 his boomerang). Single animations:
 // they hold their last frame.
-const ZmCsPose kCsDuelPoses[] = {
+constexpr ZmCsPose kCsDuelPoses[] = {
     // Ganondorf's sword push (d_a_b_gnd.cpp, changeDemoMode 89 with prm0 = TP's
     // stage; TP Link mashes A):
     // WW's block push/pull poses with the sword drawn

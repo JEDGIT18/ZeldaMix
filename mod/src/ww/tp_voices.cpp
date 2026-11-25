@@ -60,7 +60,7 @@ struct VoiceRow {
 // (dProcDead_init_sub2 / dProcDead), 28 surprised (dProcSurprised), 32 ledge
 // climb (procHangClimb). TP callers (dusklight src/d/actor/d_a_alink*.inc /
 // d_a_alink.cpp) per line.
-const VoiceRow kVoices[] = {
+constexpr VoiceRow kVoices[] = {
     // sword
     // setSwordComboVoice (1st cuts), procHorseCutInit, throwBoomerang,
     // throwCopyRod, procCopyRodSwingInit, setGrabItemThrow (bombs)

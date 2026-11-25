@@ -36,11 +36,11 @@
 namespace ww {
 namespace {
 // tww nsword_top (Hero's Sword, on SWAroot)
-const Vec kBladeTop = {45.0f, -31.0f, 0.0f};
+constexpr Vec kBladeTop = {45.0f, -31.0f, 0.0f};
 // TP l_swordTopLocalN (Ordon and Wooden Sword)
-const Vec kTpTop = {100.0f, 0.0f, 0.0f};
+constexpr Vec kTpTop = {100.0f, 0.0f, 0.0f};
 // |nsword_top| / 100: TP's Wooden Sword as long as the Hero's (his Ordon Sword)
-const f32 kSwordScale = 0.546f;
+constexpr f32 kSwordScale = 0.546f;
 // on his back: TP's cord material shown; the grip where the Hero's Sword hilt
 // sits (tww setItemModel: podA x transS(-11.25, 4.5, 0.45)), the blade down his
 // sheath line (the sheath podms runs along podA +x)

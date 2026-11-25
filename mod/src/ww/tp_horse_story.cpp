@@ -81,7 +81,7 @@ namespace ww {
 namespace {
 // TP's barn mouth (d_a_cow.cpp pen_pos / pen_dir: the goats run in along
 // pen_dir)
-const cXyz kPenPos(-10200.0f, 15000.0f, -20246.0f);
+constexpr cXyz kPenPos(-10200.0f, 15000.0f, -20246.0f);
 constexpr s16 kPenDir = -0x4000;
 
 // a goat inside the barn already (d_a_cow.cpp checkCowInOwn: over 250 in along

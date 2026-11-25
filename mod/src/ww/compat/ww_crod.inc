@@ -13,7 +13,7 @@ namespace {
 // WW's baton (Link archive takt), made once in the archive heap
 J3DModel* s_crodBaton = nullptr;
 // TP d_a_crod.cpp l_localRodPos
-const Vec kCrodLocalBall = {81.0f, -12.5f, -12.0f};
+constexpr Vec kCrodLocalBall = {81.0f, -12.5f, -12.0f};
 
 // TP's rod placed so its ball point is the baton's tip (his hand's orientation)
 void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {

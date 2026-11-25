@@ -46,7 +46,7 @@ struct ZmSumoPose {
   f32 from, to;
   const char* what;
 };
-const ZmSumoPose kSumoPoses[] = {
+constexpr ZmSumoPose kSumoPoses[] = {
     {::daAlink_c::ANM_SUMOU_MIAU, daPy_lk_c::ANM_CROUCH, 0.0f, 1.0f,
      "squat (miau)"},
     {::daAlink_c::ANM_SUMOU_HAKEYOI, daPy_lk_c::ANM_WAITPUSHPULL, 0.0f, 1.0f,

@@ -675,7 +675,7 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
 namespace {
 // TP's A-button texts (d_meter2_draw.cpp getActionString i_action_num: button
 // status -> message id)
-const u32 kActionMsg[] = {
+constexpr u32 kActionMsg[] = {
     0,    1001, 1002, 1003, 1004, 1005, 1006, 1007, 1387, 1009, 1010, 1011,
     1012, 1013, 1014, 1015, 1033, 1016, 1017, 1018, 1019, 1020, 1045, 1022,
     1026, 1027, 1028, 1029, 1030, 1024, 1031, 1025, 1023, 1045, 1036, 1032,
@@ -694,7 +694,7 @@ struct Foe {
   s16 name;
   u32 param;
 };
-const Foe kFoes[] = {
+constexpr Foe kFoes[] = {
     {"oc", fpcNm_E_OC_e, 0xFFFF00FF},  // as ZM_DEV_BOKOBLIN
     {"rd", fpcNm_E_RD_e, 0xFFFF01FF},  // (weapon 1 = club; 0 never attacks)
     {"dn", fpcNm_E_DN_e, 0xFFFFFF00},

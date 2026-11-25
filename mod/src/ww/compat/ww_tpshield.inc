@@ -59,7 +59,7 @@ struct TpShieldKind {
   const char* bmd;
   const char* name;
 };
-const TpShieldKind kTpShields[2] = {
+constexpr TpShieldKind kTpShields[2] = {
     {"/res/Object/CWShd.arc", "al_shb.bmd", "Ordon Shield"},
     {"/res/Object/SWShd.arc", "al_shc.bmd", "Wooden Shield"},
 };

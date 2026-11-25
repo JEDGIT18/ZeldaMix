@@ -32,7 +32,7 @@ namespace {
 // (dCcS::ChkAtTgHitAfterCross, targets with GObjTg SPrm 2: Armos...) refuse the
 // shock for as long as it touched it. TP's own rule for the shock (one hit per
 // such target while it stays touching) is kept by hammer_shock_blocks().
-const dCcD_SrcCyl kShockCyl = {
+constexpr dCcD_SrcCyl kShockCyl = {
     {
         {0x0, {{0x2000000, 0x1, 0x12}, {0x0, 0x0}, 0x0}},
         {21, 0x0, 0x0, 0x0, 0x4},

@@ -38,8 +38,8 @@ namespace {
 
 // tww dRes_INDEX_ALWAYS_BCK/BPK_YJ_*: the arrow's animations
 enum YjAnm { YJ_IN, YJ_OUT, YJ_SCALE, YJ_LOOP, YJ_DELETE, YJ_NUM };
-const char* const kYjName[YJ_NUM] = {"yj_in", "yj_out", "yj_scale", "yj_loop",
-                                     "yj_delete"};
+constexpr const char* kYjName[YJ_NUM] = {"yj_in", "yj_out", "yj_scale",
+                                         "yj_loop", "yj_delete"};
 
 // One arrow (tww dAttDraw_c): draw[0] = the target, draw[1] = the previous
 // target fading out on a switch.
