@@ -242,6 +242,7 @@ struct NoteParams {
     JASOscillator::Data* osc[2] = {};
     u8 oscCount = 0;
     u16 directRelease = 0;
+    bool drum = false;  // a drum kit's note: at its wave's own pitch, whatever its key
 };
 NoteParams g_current;
 
@@ -258,6 +259,7 @@ public:
         p->mOscillators = const_cast<JASOscillator::Data**>(g_current.osc);
         p->mOscillatorCount = g_current.oscCount;
         p->mDirectRelease = g_current.directRelease;
+        p->mDontSetKey = g_current.drum ? 1 : 0;
         return true;
     }
     u32 getType() const override { return 0x5A4D5757; }  // 'ZMWW'
@@ -301,8 +303,65 @@ f32 effect_y(const u8* e, bool sense, int key, int vel) {
 }
 
 // Virtual bank + program + key + velocity -> wave and instrument parameters (tww TBasicInst::getParam).
+// A wave of a velocity region (tww TVmap): its slot, volume and pitch into np. vm = the region, at a (the aaf).
+bool use_vmap(const u8* vm, NoteParams& np, u32 vbank, int prog, int key) {
+    const auto s = g_data.slotOf.find(rd32(vm + 4));
+    if (s == g_data.slotOf.end()) {
+        ::zm::dev("WW sound: wave {:#x} not loaded (bank {:#x} prog {} key {})", rd32(vm + 4), vbank, prog, key);
+        return false;
+    }
+    np.slot = s->second;
+    np.volume *= rdf(vm + 8);
+    np.pitch *= rdf(vm + 0xC);
+    return true;
+}
+
+// Drum kits (tww BNKParser: programs 0xE4-0xEF, the bank header's perc offsets at 0x3B4; TDrumSet::getParam): per key a
+// wave at its own pitch, with PER2 its pan and release.
+bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np, u32 bank) {
+    const u8* a = g_data.aaf.data();
+    const u32 percRel = rd32(a + bank + 0x3B4 + 4 * (prog - 0xE4));
+    if (!percRel || key < 0 || key >= 0x80) return false;
+    const u8* perc = a + bank + percRel;
+    const u32 mapRel = rd32(perc + 0x88 + 4 * key);
+    if (!mapRel) return false;
+    const u8* pm = a + bank + mapRel;
+    np.volume = rdf(pm);
+    np.pitch = rdf(pm + 4);
+    np.pan = 0.5f;
+    np.oscCount = 0;
+    np.drum = true;
+    np.directRelease = 1000;
+    if (rd32(perc) == 0x50455232) {  // 'PER2'
+        np.pan = f32(s8(perc[0x288 + key])) / 127.0f;
+        np.directRelease = u16((perc[0x308 + 2 * key] << 8) | perc[0x309 + 2 * key]);
+    }
+    for (int j = 0; j < 2; j++) {
+        const u32 e = rd32(pm + 8 + 4 * j);
+        if (!e) continue;
+        const u8* ep = a + bank + e;
+        const f32 y = effect_y(ep, false, key, vel);
+        switch (ep[0]) {
+        case 0: np.volume *= y; break;
+        case 1: np.pitch *= y; break;
+        case 2: np.pan += y - 0.5f; break;
+        default: break;
+        }
+    }
+    const u32 vcount = rd32(pm + 0x10);
+    for (u32 v = 0; v < vcount; v++) {
+        const u8* vm = a + bank + rd32(pm + 0x14 + 4 * v);
+        if (vel > vm[0]) continue;
+        if (!use_vmap(vm, np, vbank, prog, key)) return false;
+        np.osc[np.oscCount++] = default_env();
+        return true;
+    }
+    return false;
+}
+
 bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
     const auto b = g_data.ibnk.find(vbank);
+    if (b != g_data.ibnk.end() && prog >= 0xE4 && prog < 0xF0) return resolve_drum(vbank, prog, key, vel, np, b->second);
     if (b == g_data.ibnk.end() || prog >= 0x80) return false;
     const u8* a = g_data.aaf.data();
     const u32 bank = b->second;
@@ -336,14 +395,7 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
         for (u32 v = 0; v < vcount; v++) {
             const u8* vm = a + bank + rd32(km + 8 + 4 * v);
             if (vel > vm[0]) continue;
-            const auto s = g_data.slotOf.find(rd32(vm + 4));
-            if (s == g_data.slotOf.end()) {
-                ::zm::dev("WW sound: wave {:#x} not loaded (bank {:#x} prog {} key {})", rd32(vm + 4), vbank, prog, key);
-                return false;
-            }
-            np.slot = s->second;
-            np.volume *= rdf(vm + 8);
-            np.pitch *= rdf(vm + 0xC);
+            if (!use_vmap(vm, np, vbank, prog, key)) return false;
             if (np.oscCount == 0) np.osc[np.oscCount++] = default_env();
             return true;
         }
@@ -394,6 +446,7 @@ struct Track {
     Sound* sound = nullptr;
     Track* parent = nullptr;
     Track* children[16] = {};
+    int rootChild = -1;  // the root track's child number (the game's layer fades: Sound::layerVol)
     bool alive = true;
     u32 pc = 0;
     u32 stack[8] = {};
@@ -435,6 +488,10 @@ struct Sound {
     // music: TP's music volume and a fade (per second toward fadeTarget; stops at 0 when fading out)
     bool music = false, stopAfterFade = false;
     f32 fade = 1.0f, fadeTarget = 1.0f, fadeRate = 0.0f;
+    // the game's own volume of each of the root's child tracks (tww JAISound::setTrackVolume), and its fade
+    struct Layer {
+        f32 cur = 1.0f, target = 1.0f, rate = 0.0f;
+    } layers[16];
 };
 f32 g_musicVolume = 1.0f;  // TP's (Dusklight's) music volume, set by the game thread
 
@@ -573,7 +630,10 @@ void tick_params(Track* t) {
 
 f32 track_volume(const Track* t) {
     f32 v = 1.0f;
-    for (; t; t = t->parent) v *= t->volumeMode == 0 ? t->vol.cur * t->vol.cur : t->vol.cur;
+    for (; t; t = t->parent) {
+        v *= t->volumeMode == 0 ? t->vol.cur * t->vol.cur : t->vol.cur;
+        if (t->rootChild >= 0) v *= t->sound->layers[t->rootChild].cur;
+    }
     return v;
 }
 f32 track_pitch(const Track* t) {
@@ -603,7 +663,7 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
         ::zm::dev("WW sound {:#x}: no instrument for bank {:#x} prog {} key {} vel {}", t->sound->id, vbank, prog, key, vel);
         return nullptr;
     }
-    np.directRelease = t->directRelease;
+    if (!np.drum || t->directRelease != 0) np.directRelease = t->directRelease;
     static JASOscillator::Data s_adsr[256];
     static JASOscillator::Point s_adsrPts[256][4];
     static int s_adsrNext = 0;
@@ -692,6 +752,7 @@ bool command(Reader& r, u8 op, u32 extra) {
         const int i = a[0] & 0xF;
         close_track(t->children[i]);
         t->children[i] = new_track(t->sound, t, a[1]);
+        if (!t->parent) t->children[i]->rootChild = i;
         break;
     }
     case 0xC2:  // opentrackbros
@@ -699,6 +760,7 @@ bool command(Reader& r, u8 op, u32 extra) {
             const int i = a[0] & 0xF;
             close_track(t->parent->children[i]);
             t->parent->children[i] = new_track(t->sound, t->parent, a[1]);
+            if (!t->parent->parent) t->parent->children[i]->rootChild = i;
         }
         break;
     case 0xC9:  // loop start
@@ -982,6 +1044,9 @@ void audio_update(JASPortArgs*) {
             const f32 step = s->fadeRate * dt;
             s->fade = s->fade < s->fadeTarget ? std::min(s->fade + step, s->fadeTarget) : std::max(s->fade - step, s->fadeTarget);
         }
+        for (Sound::Layer& l : s->layers) {
+            if (l.cur != l.target) l.cur = l.cur < l.target ? std::min(l.cur + l.rate * dt, l.target) : std::max(l.cur - l.rate * dt, l.target);
+        }
         if (s->stopAfterFade && s->fade <= 0.0f) s->stop = true;
         if (s->stop) {
             stop_sound(s);
@@ -1184,6 +1249,20 @@ void ww_music_level(u32 handle, f32 level) {
     if (Sound* s = find_handle(handle); s && !s->stopAfterFade) {
         s->fade = s->fadeTarget = std::clamp(level, 0.0f, 1.0f);
         s->fadeRate = 0.0f;
+    }
+}
+
+// The game's volume of one of a music's layers (a child track of its root), faded there (tww setTrackVolume).
+void ww_music_layer(u32 handle, int child, f32 volume, f32 fadeSeconds) {
+    std::lock_guard lock(g_mutex);
+    if (Sound* s = find_handle(handle)) {
+        Sound::Layer& l = s->layers[child & 0xF];
+        l.target = volume;
+        if (fadeSeconds > 0.0f) {
+            l.rate = std::abs(volume - l.cur) / fadeSeconds;
+        } else {
+            l.cur = volume;
+        }
     }
 }
 
