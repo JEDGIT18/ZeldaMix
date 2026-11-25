@@ -26,7 +26,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
-#include <filesystem>
+#include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 #include <map>
 #include <string>
 #include <utility>

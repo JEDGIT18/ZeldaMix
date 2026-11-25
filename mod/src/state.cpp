@@ -7,7 +7,7 @@
 #include "link/hd_link.hpp"
 
 #include <atomic>
-#include <filesystem>
+#include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 #include <mutex>
 #include <string>
 #include <thread>

@@ -2,7 +2,7 @@
 #include "hd/archive.hpp"
 
 #include <cstdio>
-#include <filesystem>
+#include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 #include <string>
 #include <vector>
 
