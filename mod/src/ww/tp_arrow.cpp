@@ -148,7 +148,8 @@ void horse_fp_arrow(daArrow_c* a) {
 }
 
 // Replaces daArrow_execute: an arrow process that is one of his runs WW's
-// arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes above.
+// arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes
+// (horse_fp_arrow, zm_horse_arrow_after).
 void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
