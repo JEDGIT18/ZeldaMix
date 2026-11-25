@@ -155,12 +155,12 @@ void zm_fp_arm_pose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
 // TP's Double Clawshot (ww_hookhang.inc): the hand the next shot leaves from -
 // TP alternates hands at each hang (field_0x3020); his left hand is WW's own
 // hookshot hand
-inline bool g_zmHookRight = false;
+inline bool g_zm_hook_right = false;
 bool zm_hook_double(daPy_lk_c* b);  // the Double Clawshot on his ready button
 // Returns the joint the next hookshot shot leaves from: cl_RhandA or
 // cl_LhandA.
 inline int zm_hook_hand_jnt() {
-  return g_zmHookRight ? 0x0C /* cl_RhandA */ : 0x08 /* cl_LhandA */;
+  return g_zm_hook_right ? 0x0C /* cl_RhandA */ : 0x08 /* cl_LhandA */;
 }
 // both hands grip a hookshot
 void zm_double_hands(daPy_lk_c* b, u8* l_hand, u8* r_hand);
@@ -189,7 +189,7 @@ bool zm_magic_armor_glow();
 // setDamagePoint.
 void zm_damage_point(daPy_lk_c* b, f32 amount);
 // Set while the damage dealt is TP's freezing ice (ww_freezefire.inc).
-extern bool g_zmIceDamage;
+extern bool g_zm_ice_damage;
 // Returns whether the hit is a TP ice / fire blow (its AT material); false for
 // null.
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);
@@ -211,12 +211,12 @@ void zm_zora_tilt_guard(daPy_lk_c* b);
 // Guard TP Link's Z2Creature::framework against running twice in the same game
 // frame (e.g. Spinner over quicksand, magnet boots in water).
 inline void zm_z2link_framework_once(::daAlink_c* a, u32 map_info) {
-  static u32 s_lastFrame = 0xFFFFFFFFu;
+  static u32 s_last_frame = 0xFFFFFFFFu;
   const u32 now = u32(::g_Counter.mTimer);
-  if (s_lastFrame == now) {
+  if (s_last_frame == now) {
     return;
   }
-  s_lastFrame = now;
+  s_last_frame = now;
   a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
   a->mZ2Link.Z2Creature::framework(map_info, a->mVoiceReverbIntensity);
 }
@@ -298,9 +298,9 @@ BOOL zm_sling_shoot(daPy_lk_c* b);
 // another bow combo's button pressed (-1: not that case)
 int zm_bow_button(daPy_lk_c* b, u8 btn);
 // dev tuning (ZM_DEV_LANTERN_FILE SLING / SLINGSHOT)
-extern f32 g_zmSlingMount[7];
-extern f32 g_zmSlingShot[3];
-extern f32 g_zmSlingPull;
+extern f32 g_zm_sling_mount[7];
+extern f32 g_zm_sling_shot[3];
+extern f32 g_zm_sling_pull;
 // TP's Fishing Rod (ww_rod.inc)
 bool zm_rod_out();  // TP's rod in his hand (its actor alive)
 // TP's lantern or rod in his hand: Put away offered
@@ -308,7 +308,7 @@ bool zm_tp_item_in_hand(daPy_lk_c* b);
 // its button pressed (-1: not the rod)
 int zm_rod_button(daPy_lk_c* b, u8 btn);
 bool zm_rod_put_away(daPy_lk_c* b);  // Put away: the rod first
-extern f32 g_zmRodMount[6];          // dev tuning (ROD line)
+extern f32 g_zm_rod_mount[6];        // dev tuning (ROD line)
 // TP's Spinner (ww_spinner.inc)
 // its button pressed (-1: not the Spinner)
 int zm_spinner_button(daPy_lk_c* b, u8 btn);
@@ -355,7 +355,8 @@ bool zm_ironball_blocks(daPy_lk_c* b);
 BOOL zm_ironball_guard(daPy_lk_c* b);  // ... and took a blow
 // after his execute: TP's ball from his hands
 void zm_ironball_frame(daPy_lk_c* b);
-extern f32 g_zmIbGrip[6], g_zmIbHold[6];  // dev tuning (IBGRIP / IBHOLD lines)
+// dev tuning (IBGRIP / IBHOLD lines)
+extern f32 g_zm_ib_grip[6], g_zm_ib_hold[6];
 // TP's Dominion Rod (ww_crod.inc)
 // Returns whether TP Link holds the Dominion Rod for him (its model made).
 bool zm_crod_out();
@@ -376,7 +377,7 @@ bool zm_crod_throw(daPy_lk_c* b);
 // after his execute: TP's rod and ball at his baton
 void zm_crod_frame(daPy_lk_c* b);
 J3DModel* zm_crod_model(daPy_lk_c* b);  // his baton, drawn with him
-extern f32 g_zmCrodTip[3];              // dev tuning (CROD line)
+extern f32 g_zm_crod_tip[3];            // dev tuning (CROD line)
 // WW Link in TP's events (ww_puppet.inc)
 // after TP Link's execute
 void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed);
@@ -394,10 +395,10 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body);
 // (ww_midnacall.inc) TP's Z: Midna call (WW orderTalk)
 bool zm_midna_ztalk(daPy_lk_c* b);
 void zm_midna_tick(::daAlink_c* a);  // (ww_midnacall.inc) every frame he runs
-extern f32 g_zmChestDist[2];         // dev tuning (CHESTDIST line)
+extern f32 g_zm_chest_dist[2];       // dev tuning (CHESTDIST line)
 // dev tuning (EYEUP line)
-extern f32 g_zmItemEyeUp, g_zmTalkEyeUp, g_zmTalkPitch;
-extern f32 g_zmItemGetUp, g_zmItemGetIn;  // dev tuning (ITEMGET line)
+extern f32 g_zm_item_eye_up, g_zm_talk_eye_up, g_zm_talk_pitch;
+extern f32 g_zm_item_get_up, g_zm_item_get_in;  // dev tuning (ITEMGET line)
 // TP's damage polygons (thorns, electric floors...): TP marks them with the
 // polygon's light-argument bits 0x60 (daAlink_c::checkPolyDamage:
 // dKy_pol_argument_get & 0x60), not WW's surface codes 9 / 0x16 (TP's attribute
@@ -794,7 +795,7 @@ void ww_draw_ice_shard(J3DModel* model);
 bool ww_near_eye(const cXyz& p, f32 dist);
 // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face
 // under TP's sand)
-extern bool g_faceLiftOff;
+extern bool g_face_lift_off;
 // ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is
 // open
 u8 telescope_scope_status();
@@ -871,7 +872,7 @@ inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
 // instead (::zm::ww_request_handoff).
 }  // namespace ww
 namespace zm {
-extern f32 g_zmFanfareGap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
+extern f32 g_zm_fanfare_gap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
 }  // namespace zm
 namespace ww {
 template <class... A>
@@ -979,7 +980,7 @@ inline f32 zm_stick_y(u32 p) {
   return ::zm::dev_key_stick(&x, &y) ? y : mDoCPd_c::getStickY(p);
 }
 // dev ZM_DEV_AIMAT (ww_cannon.inc): body pitch to aim at, 0x7FFF = none
-inline s16 g_zmAimPitchSet = 0x7FFF;
+inline s16 g_zm_aim_pitch_set = 0x7FFF;
 // Turns the aim as the GameCube camera does (above): `out_y` and `out_x` get
 // his aim's yaw and pitch. Always TRUE.
 template <class P>
@@ -987,16 +988,16 @@ inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
   constexpr f32 kPitchMax = 70.0f, kRate = 0.04f, kYaw = 90.0f, kCurve = 1.0f;
   // CalcSubjectAngle's m388: -1..1 of the pitch range
   static f32 s_pitch = 0.0f;
-  static u32 s_lastFrame = 0;
+  static u32 s_last_frame = 0;
   // aim starts
-  if (g_Counter.mCounter0 - s_lastFrame > 2) {
+  if (g_Counter.mCounter0 - s_last_frame > 2) {
     s_pitch = f32(p->mBodyAngle.x) / cM_deg2s(kPitchMax);
   }
-  if (g_zmAimPitchSet != 0x7FFF) {
+  if (g_zm_aim_pitch_set != 0x7FFF) {
     s_pitch =
-        std::clamp(f32(g_zmAimPitchSet) / cM_deg2s(kPitchMax), -1.0f, 1.0f);
+        std::clamp(f32(g_zm_aim_pitch_set) / cM_deg2s(kPitchMax), -1.0f, 1.0f);
   }
-  s_lastFrame = g_Counter.mCounter0;
+  s_last_frame = g_Counter.mCounter0;
   auto clamp_stick = [](f32 v) {
     return v > 0.7f ? 1.0f : v < -0.7f ? -1.0f : v / 0.7f;
   };

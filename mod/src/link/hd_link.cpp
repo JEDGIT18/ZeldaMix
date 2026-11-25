@@ -40,7 +40,7 @@ DEFINE_HOOK_SYMBOL("J3DMatPacket::draw", void(J3DMatPacket*), MatPacketDraw);
 
 namespace zm {
 
-HdLink g_hdLink;
+HdLink g_hd_link;
 
 namespace {
 // What lantern_light_set gave last: on, TP's flame point, and the point his
@@ -48,16 +48,16 @@ namespace {
 struct {
   bool on = false;
   cXyz flame, at;
-} g_lanternLight;
+} g_lantern_light;
 }  // namespace
 
 void lantern_light_set(bool on, const float* flame, const float* at) {
-  g_lanternLight.on = on;
+  g_lantern_light.on = on;
   if (flame) {
-    g_lanternLight.flame.set(flame[0], flame[1], flame[2]);
+    g_lantern_light.flame.set(flame[0], flame[1], flame[2]);
   }
   if (at) {
-    g_lanternLight.at.set(at[0], at[1], at[2]);
+    g_lantern_light.at.set(at[0], at[1], at[2]);
   }
 }
 
@@ -258,20 +258,21 @@ void HdLink::calc(daAlink_c* link) {
 // so they read over the hair fringe, as Wind Waker draws them, while the world
 // still occludes them normally. Runs as a J3D joint callback, so it applies
 // whenever J3D recomputes the joint matrices (WW's calc in execute).
-const float* g_faceLiftEye = nullptr;
-bool g_faceLiftOff = false;  // (ww_sand.inc: his face under TP's sand)
+const float* g_face_lift_eye = nullptr;
+bool g_face_lift_off = false;  // (ww_sand.inc: his face under TP's sand)
 static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
-  if (timing != 0 || g_faceLiftOff) {
+  if (timing != 0 || g_face_lift_off) {
     return 1;
   }
   camera_class* cam = static_cast<camera_class*>(dComIfGp_getCamera(0));
-  if (!cam && !g_faceLiftEye) {
+  if (!cam && !g_face_lift_eye) {
     return 1;
   }
   MtxP m = j3dSys.getModel()->getAnmMtx(joint->getJntNo());
   const cXyz eye =
-      g_faceLiftEye ? cXyz(g_faceLiftEye[0], g_faceLiftEye[1], g_faceLiftEye[2])
-                    : cam->view.lookat.eye;
+      g_face_lift_eye
+          ? cXyz(g_face_lift_eye[0], g_face_lift_eye[1], g_face_lift_eye[2])
+          : cam->view.lookat.eye;
   cXyz d(eye.x - m[0][3], eye.y - m[1][3], eye.z - m[2][3]);
   const f32 len = d.abs();
   if (len < 1.0f) {
@@ -451,7 +452,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eye_w) {
       if (cn > 0.0f) {
         c *= 1.0f / cn;
       }
-      cXyz a = g_lanternLight.at - link->current.pos;
+      cXyz a = g_lantern_light.at - link->current.pos;
       a.y = 0.0f;
       s += fmt::format(" | yaw {:#x} cam.fw {:.2f} light.cam {:.1f}",
                        static_cast<u16>(link->shape_angle.y),
@@ -493,7 +494,7 @@ void dev_lab_hour() {
 // of 2..7). Where light 0 doesn't light him, it comes from the strongest
 // of 2..7 after their attenuation; the direction eased over a few frames (world
 // space) so the band doesn't jump when another light becomes the strongest.
-static f32 kToonKeyMin = [] {
+static f32 s_toon_key_min = [] {
   // dev: 0 = always the strongest light
   const char* v = std::getenv("ZM_DEV_TOONKEYMIN");
   // (light 0's luminance at him, 0..1: about 5 / 255)
@@ -534,7 +535,7 @@ void HdLink::aim_toon_light(daAlink_c* link) {
   // of 2..7
   const J3DLightInfo* best = link->tevStr.mLightObj.getLightInfo();
   f32 best_s = strength(*best);
-  if (best_s < kToonKeyMin) {
+  if (best_s < s_toon_key_min) {
     for (int k = 0; k < 6; ++k) {
       const f32 sk = strength(*own_lights_[k].getLightInfo());
       if (sk > best_s) {
@@ -583,14 +584,14 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     g_env_light.settingTevStruct(light_type_, &link->current.pos,
                                  &link->tevStr);
     // TP's lantern light (env light slot 0, dKy_WolfEyeLight_set) lights him
-    // from where TP Link carries it (g_lanternLight); the world keeps it at the
-    // flame
+    // from where TP Link carries it (g_lantern_light); the world keeps it at
+    // the flame
     BOSS_LIGHT& lantern = g_env_light.field_0x0c18[0];
     const cXyz lantern_was = lantern.mPos;
-    const bool move_lantern = g_lanternLight.on && lantern.field_0x26 == 1 &&
-                              lantern.mPos.abs(g_lanternLight.flame) < 0.5f;
+    const bool move_lantern = g_lantern_light.on && lantern.field_0x26 == 1 &&
+                              lantern.mPos.abs(g_lantern_light.flame) < 0.5f;
     if (move_lantern) {
-      lantern.mPos = g_lanternLight.at;
+      lantern.mPos = g_lantern_light.at;
     }
     g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
     if (move_lantern) {
@@ -731,9 +732,9 @@ void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
   // his materials: TP's lights 2..7 as set for him (his packets' display lists
   // load lights 0 and 1 only)
   if (m && m->getColorBlock() &&
-      m->getColorBlock()->getLight(2) == g_hdLink.own_light(0)) {
+      m->getColorBlock()->getLight(2) == g_hd_link.own_light(0)) {
     for (int k = 0; k < 6; ++k) {
-      const J3DLightInfo& l = *g_hdLink.own_light(k)->getLightInfo();
+      const J3DLightInfo& l = *g_hd_link.own_light(k)->getLightInfo();
       GXLightObj o;
       GXInitLightPos(&o, l.mLightPosition.x, l.mLightPosition.y,
                      l.mLightPosition.z);
@@ -750,7 +751,7 @@ void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
   }
   MatPacketDraw::g_orig(pkt);
   if (m && m->getColorBlock() &&
-      m->getColorBlock()->getLight(1) == g_hdLink.toon_light()) {
+      m->getColorBlock()->getLight(1) == g_hd_link.toon_light()) {
     ::dKy_setLight_again();
   }
 }

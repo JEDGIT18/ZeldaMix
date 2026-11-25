@@ -17,14 +17,14 @@
 // stick (steering) and A (jump) itself.
 
 namespace {
-int s_spinPhase = 0;  // 0 hopping on, 1 riding
+int s_spin_phase = 0;  // 0 hopping on, 1 riding
 // Hop frames left before he may land on it; below -30 he lands anyway.
-int s_spinTimer = 0;
-bool s_spinMoving = false;  // launched
-bool s_spinTrig = false;    // his Spinner button pressed this frame
-f32 s_spinPhaseBob = 0.0f;  // the ride bob's phase
+int s_spin_timer = 0;
+bool s_spin_moving = false;   // launched
+bool s_spin_trig = false;     // his Spinner button pressed this frame
+f32 s_spin_phase_bob = 0.0f;  // the ride bob's phase
 // TP mProcVar5.field_0x3012: the spinner has turned a spinner switch
-bool s_spinTagRot = false;
+bool s_spin_tag_rot = false;
 }  // namespace
 
 // Returns the actor in TP Link's ride keep as TP's spinner, or null (no TP Link
@@ -76,7 +76,7 @@ int zm_spinner_button(daPy_lk_c* b, u8 btn) {
     return -1;
   }
   if (zm_spinner_riding(b)) {
-    s_spinTrig = true;
+    s_spin_trig = true;
     return FALSE;
   }
   if (!b->mAcch.ChkGroundHit() || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
@@ -106,7 +106,7 @@ void zm_spinner_leave(daPy_lk_c* b, const char* why) {
       a->mProcID = ::daAlink_c::PROC_WAIT;
     }
   }
-  s_spinPhase = 0;
+  s_spin_phase = 0;
   ::zm::dev("spinner: off ({})", why);
 }
 }  // namespace
@@ -145,9 +145,9 @@ BOOL daPy_lk_c::procZmSpinner_init() {
   deleteEquipItem(TRUE);
   a->mRideAcKeep.setData(sp);
   a->mProcID = ::daAlink_c::PROC_SPINNER_READY;
-  s_spinPhase = 0;
-  s_spinTimer = 8;
-  s_spinMoving = false;
+  s_spin_phase = 0;
+  s_spin_timer = 8;
+  s_spin_moving = false;
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
   speed.y = 26.0f;  // TP's hop up onto it
@@ -166,8 +166,8 @@ BOOL daPy_lk_c::procZmSpinner_init() {
 BOOL daPy_lk_c::procZmSpinner() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   daSpinner_c* sp = zm_spinner_actor();
-  const bool trig = s_spinTrig;
-  s_spinTrig = false;
+  const bool trig = s_spin_trig;
+  s_spin_trig = false;
   if (a == nullptr || sp == nullptr || sp->getDeleteFlg()) {
     zm_spinner_leave(this, "spinner gone");
     return procFall_init(1, 0.0f);
@@ -175,13 +175,13 @@ BOOL daPy_lk_c::procZmSpinner() {
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
   // TP procSpinnerReady: over it until he comes down onto it
-  if (s_spinPhase == 0) {
+  if (s_spin_phase == 0) {
     current.pos.x = sp->current.pos.x;
     current.pos.z = sp->current.pos.z;
-    --s_spinTimer;
-    if ((s_spinTimer < 0 && current.pos.y <= sp->getModelMtx()[1][3]) ||
-        s_spinTimer < -30) {
-      s_spinPhase = 1;
+    --s_spin_timer;
+    if ((s_spin_timer < 0 && current.pos.y <= sp->getModelMtx()[1][3]) ||
+        s_spin_timer < -30) {
+      s_spin_phase = 1;
       current.pos.y = sp->getModelMtx()[1][3];
       speed.y = 0.0f;
       a->mProcID = ::daAlink_c::PROC_SPINNER_WAIT;
@@ -189,7 +189,7 @@ BOOL daPy_lk_c::procZmSpinner() {
       // (PROC_SPINNER_WAIT's mode 0x2500: see below)
       a->onModeFlg(::daAlink_c::MODE_RIDING);
       a->mProcVar2.field_0x300c = 0;
-      s_spinTagRot = false;
+      s_spin_tag_rot = false;
       // TP Link's sound frame hasn't run while WW Link walked: its last
       // position and idle count are stale (a 255 speed on the first frame;
       // after a cutscene TP's 180 idle count faded the ride loop out at once)
@@ -240,9 +240,9 @@ BOOL daPy_lk_c::procZmSpinner() {
     speed.y = 20.0f;
     return procFall_init(1, 0.0f);
   }
-  if (!s_spinMoving) {
+  if (!s_spin_moving) {
     if (!itemButton()) {  // let go: off it goes
-      s_spinMoving = true;
+      s_spin_moving = true;
       a->mProcVar2.field_0x300c = 1;
       sp->setMove(a->getSpinnerRideSpeedF(), a->getSpinnerRideMoveTime());
       ::zm::dev("spinner: launched");
@@ -308,12 +308,12 @@ BOOL daPy_lk_c::procZmSpinner() {
       s_blend = 0.0f;
     }
     if (sp->checkSpinnerTagIntoIncRot()) {
-      s_spinTagRot = true;
+      s_spin_tag_rot = true;
       do_st = ::BUTTON_STATUS_SPIN;
       ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_CONTINUATION);
     } else if (sp->checkSpinnerTagInto()) {
       do_st = ::BUTTON_STATUS_SPIN;
-      ::dComIfGp_setDoStatus(do_st, s_spinTagRot
+      ::dComIfGp_setDoStatus(do_st, s_spin_tag_rot
                                         ? ::BUTTON_STATUS_FLAG_CONTINUATION
                                         : ::BUTTON_STATUS_FLAG_NONE);
     } else if (sp->checkPathMoveNow() == nullptr) {
@@ -323,9 +323,9 @@ BOOL daPy_lk_c::procZmSpinner() {
       do_st = ::BUTTON_STATUS_UNK_101;
       ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_NONE);
     }
-    if (static int s_lastDo = -1; do_st != s_lastDo) {  // dev
+    if (static int s_last_do = -1; do_st != s_last_do) {  // dev
       ::zm::dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(do_st));
-      s_lastDo = do_st;
+      s_last_do = do_st;
     }
     current.angle.y = sp->current.angle.y;
   }
@@ -338,8 +338,8 @@ BOOL daPy_lk_c::procZmSpinner() {
         0.06f +
         0.10f * std::min(1.0f, std::fabs(sp->speedF) /
                                    std::max(1.0f, a->getSpinnerRideSpeedF()));
-    s_spinPhaseBob += rate;
-    const f32 f = 3.5f + 2.5f * std::sin(s_spinPhaseBob);
+    s_spin_phase_bob += rate;
+    const f32 f = 3.5f + 2.5f * std::sin(s_spin_phase_bob);
     mFrameCtrlUnder[UNDER_MOVE0_e].setFrame(f);
     mFrameCtrlUpper[UPPER_MOVE0_e].setFrame(f);
     if (J3DAnmTransform* t = mAnmRatioUnder[UNDER_MOVE0_e].getAnmTransform()) {
@@ -356,7 +356,7 @@ BOOL daPy_lk_c::procZmSpinner() {
 // rides slopes (TP setSpinnerSyncPos: his angles = the spinner's tilt, then his
 // own facing)
 void zm_spinner_concat(daPy_lk_c* b) {
-  if (!zm_spinner_riding(b) || s_spinPhase != 1) {
+  if (!zm_spinner_riding(b) || s_spin_phase != 1) {
     return;
   }
   daSpinner_c* sp = zm_spinner_actor();
@@ -378,7 +378,7 @@ void zm_spinner_concat(daPy_lk_c* b) {
   mDoMtx_stack_c::concat(tilt);
   // balancing (user: less rigid): a slight sway side to side, half the bob's
   // pace
-  mDoMtx_stack_c::ZrotM(s16(600.0f * std::sin(s_spinPhaseBob * 0.5f)));
+  mDoMtx_stack_c::ZrotM(s16(600.0f * std::sin(s_spin_phase_bob * 0.5f)));
 }
 
 // TP Link's sound frame for the ride (his execute calls mZ2Link.framework each
@@ -418,7 +418,7 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
 // After his execute: on the spinner (TP setSpinnerSyncPos: its model's
 // position, tilted with it)
 void zm_spinner_hold(daPy_lk_c* b) {
-  if (!zm_spinner_riding(b) || s_spinPhase != 1) {
+  if (!zm_spinner_riding(b) || s_spin_phase != 1) {
     return;
   }
   daSpinner_c* sp = zm_spinner_actor();
@@ -428,7 +428,7 @@ void zm_spinner_hold(daPy_lk_c* b) {
   mDoMtx_multVecZero(sp->getModelMtx(), &b->current.pos);
   b->old.pos = b->current.pos;
   b->speed.y = 0.0f;
-  if (!s_spinMoving) {
+  if (!s_spin_moving) {
     // facing his aim until launched; then the spinner's heading (TP shape_angle
     // kept from the aim)
   }

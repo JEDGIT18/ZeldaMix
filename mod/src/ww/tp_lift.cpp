@@ -97,11 +97,11 @@ void ww_lift_frame(daAlink_c* a) {
   // (an Obj_Carry he holds or held: its tilt - TP's quaternion - and TP Link's
   // base anim rate, every 10 frames)
   static fpc_ProcID s_watch = fpcM_ERROR_PROCESS_ID_e;
-  static int s_watchFrames = 0;
+  static int s_watch_frames = 0;
   if (a->mGrabItemAcKeep.getID() != fpcM_ERROR_PROCESS_ID_e) {
     s_watch = a->mGrabItemAcKeep.getID();
   }
-  if (s_watch != fpcM_ERROR_PROCESS_ID_e && ++s_watchFrames % 10 == 0) {
+  if (s_watch != fpcM_ERROR_PROCESS_ID_e && ++s_watch_frames % 10 == 0) {
     fopAc_ac_c* w = fopAcM_SearchByID(s_watch);
     if (w != nullptr && fopAcM_GetName(w) == fpcNm_Obj_Carry_e) {
       const Quaternion& q = (static_cast<daObjCarry_c*>(w))->field_0xd3c;

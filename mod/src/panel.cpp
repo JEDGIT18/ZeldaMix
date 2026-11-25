@@ -14,7 +14,7 @@ ModResult build_panel(ModContext* ctx, UiElementHandle pane, void*, ModError*) {
   dir.kind = UI_CONTROL_FILE_PICKER;
   dir.label = "Wind Waker HD folder (code, content, meta)";
   dir.binding = UI_BINDING_CONFIG_VAR;
-  dir.config_var = g_cvarGameDir;
+  dir.config_var = g_cvar_game_dir;
   dir.directory_mode = true;
   dir.tooltip =
       "Your own Wind Waker HD dump (Wii U, USA or Europe, version 0). Link's model and animations are read from it.";

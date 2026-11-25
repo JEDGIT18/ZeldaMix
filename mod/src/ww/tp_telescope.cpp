@@ -61,16 +61,17 @@ constexpr u8 kScopeActive = 0x0B;  // WW fopMsgStts_SCOPE_ACTIVE_e
 // 0 closed, 1..10 opening (wipe 1..5, fade 6..10), 11 open, -1..-5 closing
 int g_step = 0;
 // frames after the view he stays hidden while TP's camera is still in his head
-int g_hideTail = 0;
-bool g_scopeHooked = false;  // TP's dScope_c::draw hooked: the view draws there
+int g_hide_tail = 0;
+// TP's dScope_c::draw hooked: the view draws there
+bool g_scope_hooked = false;
 // ... and it drew this frame (TP makes its view a few frames after the status:
 // until then the view draws over TP's HUD, so the camera's way into his head
 // isn't seen)
-bool g_scopeDrew = false;
+bool g_scope_drew = false;
 // the view's pitch by TP's rule (WW's execute eases his mBodyAngle.x back to 0
 // after the proc)
-s16 g_lookX = 0;
-bool g_lookOn = false;  // (set while the view runs: g_lookX is live)
+s16 g_look_x = 0;
+bool g_look_on = false;  // (set while the view runs: g_look_x is live)
 
 // layout (Telescope_00.bflyt, 1280x720 units, y up, from the screen centre);
 // tuning line TELEHUD=circle,bar_x,bar_scale
@@ -150,18 +151,18 @@ bool telescope_look(s16* shape_y, s16* body_x) {
     return false;
   }
   a->shape_angle.y = *shape_y;
-  if (!g_lookOn) {
-    g_lookX = 0;  // (TP Link starts level: his body angle X)
+  if (!g_look_on) {
+    g_look_x = 0;  // (TP Link starts level: his body angle X)
   }
-  g_lookOn = true;
-  a->mBodyAngle.x = g_lookX;
-  a->field_0x310a = g_lookX;
+  g_look_on = true;
+  a->mBodyAngle.x = g_look_x;
+  a->field_0x310a = g_look_x;
   a->field_0x310c = *shape_y;
   // (TP setStickData)
   a->mStickValue = a->mMoveValue = mDoCPd_c::getStickValue(PAD_1);
   a->mStickAngle = static_cast<s16>(mDoCPd_c::getStickAngle3D(PAD_1) - -0x8000);
   a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
-  const s16 in_y = *shape_y, in_x = g_lookX;
+  const s16 in_y = *shape_y, in_x = g_look_x;
   // (TP: only once its camera is in the view, attention 0x10)
   const BOOL ok = a->setBodyAngleToCamera();
   static int s_n = 0;
@@ -187,15 +188,15 @@ bool telescope_look(s16* shape_y, s16* body_x) {
   // (TP clears it at its execute's end, which doesn't run for him)
   a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
   *shape_y = a->shape_angle.y;
-  *body_x = g_lookX = a->mBodyAngle.x;
+  *body_x = g_look_x = a->mBodyAngle.x;
   return true;
 }
 
 // TP's camera reads Link's camera angles (daAlink_c::getCameraAngleX); while
 // the view runs, its pitch is the view's
 void telescope_cam_x(s16* cam_x) {
-  if (g_lookOn && dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
-    *cam_x = g_lookX;
+  if (g_look_on && dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
+    *cam_x = g_look_x;
   }
 }
 
@@ -210,7 +211,7 @@ bool telescope_hides_link() {
   if (looking() || g_step < 0) {
     return true;  // (the view, and its closing wipe)
   }
-  if (g_hideTail <= 0) {
+  if (g_hide_tail <= 0) {
     return false;
   }
   const daAlink_c* a = daAlink_getAlinkActorClass();
@@ -232,10 +233,10 @@ void telescope_draw_view();
 // After TP's HUD: the view, unless TP's scope drew it this frame.
 void telescope_draw() {
   // (TP's view not up (yet): over TP's HUD)
-  if (!g_scopeHooked || !g_scopeDrew) {
+  if (!g_scope_hooked || !g_scope_drew) {
     telescope_draw_view();
   }
-  g_scopeDrew = false;
+  g_scope_drew = false;
 }
 
 // Once a frame (TP's meter execute): steps the open / close wipe and the time
@@ -244,12 +245,12 @@ void telescope_frame() {
   read_tune();
   const bool on = looking();
   if (on) {
-    g_hideTail = 30;
-  } else if (g_hideTail > 0) {
-    --g_hideTail;
+    g_hide_tail = 30;
+  } else if (g_hide_tail > 0) {
+    --g_hide_tail;
   }
   if (!on) {
-    g_lookOn = false;
+    g_look_on = false;
   }
   if (on) {
     if (g_step < 0) {
@@ -269,7 +270,7 @@ void telescope_frame() {
   // over the cutscene (TP drops its scope too)
   if (!on && g_step != 0 && dComIfGp_event_runCheck()) {
     g_step = 0;
-    g_hideTail = 0;
+    g_hide_tail = 0;
     dev("telescope: view cut (event)");
   } else if (g_step < 0) {
     g_step = g_step <= -5 ? 0 : g_step - 1;
@@ -386,7 +387,7 @@ void on_scope_draw(ModContext*, void* args, void*, void*) {
   // (his view, opening to closing: only for WW Link)
   if ((g_step != 0 || looking()) && !link_tp_mode()) {
     telescope_draw_view();
-    g_scopeDrew = true;
+    g_scope_drew = true;
     return;
   }
   // (critic r2) unless TP Link plays (Switch Link), TP's scope is only ever his
@@ -401,8 +402,8 @@ void on_scope_draw(ModContext*, void* args, void*, void*) {
 
 // Hooks dScope_c::draw; without it the view always draws over TP's HUD.
 void install_telescope_hooks() {
-  g_scopeHooked = mods::hook::replace<ScopeDraw>(on_scope_draw) == MOD_OK;
-  if (!g_scopeHooked) {
+  g_scope_hooked = mods::hook::replace<ScopeDraw>(on_scope_draw) == MOD_OK;
+  if (!g_scope_hooked) {
     dev("telescope: could not hook dScope_c::draw");
   }
 }

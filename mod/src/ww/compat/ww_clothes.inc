@@ -18,10 +18,10 @@
 
 namespace {
 // cl's texture table the state below belongs to
-J3DTexture* s_tunicTex = nullptr;
-const ResTIMG* s_tunicOn = nullptr;  // the tunic in it now (nullptr: green)
+J3DTexture* s_tunic_tex = nullptr;
+const ResTIMG* s_tunic_on = nullptr;  // the tunic in it now (nullptr: green)
 // his green tunic: header + image, BTI-style (imageOffset 0x20)
-std::vector<u8> s_greenTunic;
+std::vector<u8> s_green_tunic;
 
 // cl's linktexS3TC slot (the last one, as WW takes)
 int linktex_slot(J3DModelData* md) {
@@ -40,17 +40,17 @@ int linktex_slot(J3DModelData* md) {
 }
 
 // Copies texture `no` of `tex` (his green tunic, before any swap) into
-// s_greenTunic, so it can be put back through setResTIMG later.
+// s_green_tunic, so it can be put back through setResTIMG later.
 void keep_green(J3DTexture* tex, u16 no) {
   const ResTIMG* res = tex->getResTIMG(no);
   const u32 size = GXGetTexBufferSize(res->width, res->height, res->format,
                                       res->mipmapCount > 1, res->mipmapCount);
-  s_greenTunic.assign(sizeof(ResTIMG) + size, 0);
-  ResTIMG* copy = reinterpret_cast<ResTIMG*>(s_greenTunic.data());
+  s_green_tunic.assign(sizeof(ResTIMG) + size, 0);
+  ResTIMG* copy = reinterpret_cast<ResTIMG*>(s_green_tunic.data());
   *copy = *res;
   copy->imageOffset = sizeof(ResTIMG);
   copy->paletteOffset = 0;
-  std::memcpy(s_greenTunic.data() + sizeof(ResTIMG), tex->getImgDataPtr(no),
+  std::memcpy(s_green_tunic.data() + sizeof(ResTIMG), tex->getImgDataPtr(no),
               size);
 }
 
@@ -100,10 +100,10 @@ void zm_armour_tunic(daPy_lk_c* b) {
   if (!tex || no < 0) {
     return;
   }
-  if (tex != s_tunicTex) {  // a new body: green, as loaded
-    s_tunicTex = tex;
-    s_tunicOn = nullptr;
-    s_greenTunic.clear();
+  if (tex != s_tunic_tex) {  // a new body: green, as loaded
+    s_tunic_tex = tex;
+    s_tunic_on = nullptr;
+    s_green_tunic.clear();
   }
   const u8 clothes = ::dComIfGs_getSelectEquipClothes();
   // TP's Ordon clothes: WW's casual clothes (no hat, his hair, the casual
@@ -125,16 +125,16 @@ void zm_armour_tunic(daPy_lk_c* b) {
   } else if (clothes == ::dItemNo_ARMOR_e) {
     want = s_magic;
   }
-  if (want == s_tunicOn) {
+  if (want == s_tunic_on) {
     return;
   }
-  if (s_greenTunic.empty()) {
+  if (s_green_tunic.empty()) {
     keep_green(tex, u16(no));
   }
   tex->setResTIMG(
       u16(no),
-      want ? *want : *reinterpret_cast<const ResTIMG*>(s_greenTunic.data()));
-  s_tunicOn = want;
+      want ? *want : *reinterpret_cast<const ResTIMG*>(s_green_tunic.data()));
+  s_tunic_on = want;
   ::zm::dev("tunic: {}", want == s_casual  ? "casual (Ordon clothes)"
                          : want == s_zora  ? "blue (Zora Armor)"
                          : want == s_magic ? "red (Magic Armor)"

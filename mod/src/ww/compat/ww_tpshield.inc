@@ -85,7 +85,7 @@ struct TpShieldTune {
   int burn = -1;      // BURN n of the last read, -1 for none
 };
 // The placement in use: the defaults above, or ZM_DEV_SHIELDTUNE's lines.
-TpShieldTune s_shdTune;
+TpShieldTune s_shd_tune;
 
 // TP's wooden shield models on WW Link (by kind) and this frame's placement.
 struct TpShield {
@@ -128,7 +128,7 @@ void tpshield_tune_read() {
   }
   char line[160];
   bool back_set = false;
-  TpShieldTune t = s_shdTune;
+  TpShieldTune t = s_shd_tune;
   t.burn = -1;
   while (std::fgets(line, sizeof(line), f)) {
     f32 v[6];
@@ -151,13 +151,13 @@ void tpshield_tune_read() {
   if (!back_set) {
     std::memcpy(t.back, t.hand, sizeof(t.hand));
   }
-  static int s_lastBurn = -1;
+  static int s_last_burn = -1;
   const bool changed =
-      std::memcmp(t.hand, s_shdTune.hand, sizeof(t.hand)) != 0 ||
-      std::memcmp(t.back, s_shdTune.back, sizeof(t.back)) != 0 ||
-      t.scale != s_shdTune.scale || t.both != s_shdTune.both;
+      std::memcmp(t.hand, s_shd_tune.hand, sizeof(t.hand)) != 0 ||
+      std::memcmp(t.back, s_shd_tune.back, sizeof(t.back)) != 0 ||
+      t.scale != s_shd_tune.scale || t.both != s_shd_tune.both;
   const int burn = t.burn;
-  s_shdTune = t;
+  s_shd_tune = t;
   if (changed) {
     ::zm::dev(
         "shield tune: hand {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} back {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} scale {:.3f} both {}",
@@ -165,8 +165,8 @@ void tpshield_tune_read() {
         t.back[0], t.back[1], t.back[2], t.back[3], t.back[4], t.back[5],
         t.scale, int(t.both));
   }
-  if (burn != s_lastBurn) {
-    s_lastBurn = burn;
+  if (burn != s_last_burn) {
+    s_last_burn = burn;
     if (burn > 0) {
       if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
         a->field_0x2fcb = u8(burn);
@@ -305,8 +305,8 @@ void tpshield_stick_arrows(::daAlink_c* a, int all) {
 // shield (sized with it)
 void tpshield_flames(::daAlink_c* a) {
   static const u16 kName[2] = {::ID_ZI_J_LK_SH_BURN_A, ::ID_ZI_J_LK_SH_BURN_B};
-  const JGeometry::TVec3<f32> sc(s_shdTune.scale, s_shdTune.scale,
-                                 s_shdTune.scale);
+  const JGeometry::TVec3<f32> sc(s_shd_tune.scale, s_shd_tune.scale,
+                                 s_shd_tune.scale);
   for (int i = 0; i < 2; ++i) {
     if (::JPABaseEmitter* e = a->setEmitter(&a->field_0x3260[i], kName[i],
                                             &a->current.pos, nullptr)) {
@@ -324,8 +324,8 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
   const u8 was = ::dComIfGs_getSelectEquipShield();
   ::dMeter2Info_setShield(::dItemNo_NONE_e, true);
   tpshield_stick_arrows(a, 1);
-  const JGeometry::TVec3<f32> sc(s_shdTune.scale, s_shdTune.scale,
-                                 s_shdTune.scale);
+  const JGeometry::TVec3<f32> sc(s_shd_tune.scale, s_shd_tune.scale,
+                                 s_shd_tune.scale);
   for (int i = 0; i < 2; ++i) {
     if (::JPABaseEmitter* e =
             ::dComIfGp_particle_setColor(kName[i], &a->current.pos, &a->tevStr,
@@ -617,14 +617,14 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
       const MtxP base = b->mpEquippedShieldModel->getBaseTRMtx();
       const MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
       s_shd.in_hand = std::memcmp(base, hand, sizeof(Mtx)) == 0;
-      const f32* t = s_shd.in_hand ? s_shdTune.hand : s_shdTune.back;
+      const f32* t = s_shd.in_hand ? s_shd_tune.hand : s_shd_tune.back;
       ::mDoMtx_stack_c::copy(
           b->mpEquippedShieldModel->getAnmMtx(SHA_JNT_SHAROOT_JNT_e));
       ::mDoMtx_stack_c::transM(t[0], t[1], t[2]);
       ::mDoMtx_stack_c::XYZrotM(s16(cM_deg2s(t[3])), s16(cM_deg2s(t[4])),
                                 s16(cM_deg2s(t[5])));
-      ::mDoMtx_stack_c::scaleM(s_shdTune.scale, s_shdTune.scale,
-                               s_shdTune.scale);
+      ::mDoMtx_stack_c::scaleM(s_shd_tune.scale, s_shd_tune.scale,
+                               s_shd_tune.scale);
       MTXCopy(::mDoMtx_stack_c::get(), s_shd.mtx);
       m->setBaseTRMtx(s_shd.mtx);
       m->calc();
@@ -660,22 +660,22 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
   // trace: arrows stuck in it (TP setArrowShieldActor) and a timer TP's own
   // code started (a fire arrow)
   {
-    static u8 s_lastTimer = 0;
-    static int s_lastArrows = 0;
+    static u8 s_last_timer = 0;
+    static int s_last_arrows = 0;
     int arrows = 0;
     for (int i = 0; i < 16; ++i) {
       arrows += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
     }
-    if (arrows != s_lastArrows) {
+    if (arrows != s_last_arrows) {
       ::zm::dev("shield: {} arrows stuck in it (TP's list)", arrows);
     }
-    if (s_lastTimer == 0 && a->field_0x2fcb != 0 && !s_shd.pre_fire) {
+    if (s_last_timer == 0 && a->field_0x2fcb != 0 && !s_shd.pre_fire) {
       ::zm::dev(
           "shield: caught fire through TP's own code (timer {}, {} arrows stuck in it: setArrowShieldActor, a fire arrow)",
           int(a->field_0x2fcb), arrows);
     }
-    s_lastArrows = arrows;
-    s_lastTimer = a->field_0x2fcb;
+    s_last_arrows = arrows;
+    s_last_timer = a->field_0x2fcb;
     s_shd.pre_fire = false;
   }
   // TP's execute: the burn countdown (wood, in his hand, above water)
@@ -774,7 +774,7 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect,
       continue;
     }
     // dev: the Hero's Shield too (placement checks)
-    if (ww::s_shdTune.both && *n < 24) {
+    if (ww::s_shd_tune.both && *n < 24) {
       list[*n] = list[i];
       update[*n] = update[i];
       effect[*n] = effect[i];

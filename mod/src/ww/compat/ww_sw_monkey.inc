@@ -44,13 +44,13 @@ void ww_lab_monkey(::daAlink_c* alink) {
       // him wherever he stands (TP's sc_move grab, minus the bottom monkey's
       // reach animation) - tests the hang without the jump
       static const bool s_auto = std::getenv("ZM_DEV_MONKEYCHAIN")[0] == '2';
-      static f32 s_lastD = 1.0e9f;
+      static f32 s_last_d = 1.0e9f;
       static bool s_caught = false;  // (once: then he jumps off and stays off)
       if (s_auto && !s_caught && c != nullptr && c->mDemoMode == 0 &&
           c->field_0x57a[2] == 0 && c->field_0x584 > 500.0f) {
         const f32 dd = c->actor.eyePos.abs(alink->current.pos);
         // nearest point of this swing just passed
-        if (dd > s_lastD && dd < 1200.0f) {
+        if (dd > s_last_d && dd < 1200.0f) {
           c->mDemoMode = 1;
           // (TP's anm_init(&sc[7], 13, 2, 0, 1): the bottom monkey's
           // catch-and-hold; without it it kept clapping in its idle)
@@ -66,7 +66,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
           ::zm::dev("lab: monkey chain catches him (end {:.0f} away)", dd);
           s_caught = true;
         }
-        s_lastD = dd;
+        s_last_d = dd;
       }
     }
     return;
@@ -110,11 +110,11 @@ void ww_lab_monkey(::daAlink_c* alink) {
 // as TP tilts TP Link.
 //
 // MONKEY=anm,frame,tilt (ZM_DEV_MONKEY_FILE tuning)
-int g_zmMonkeyAnm = daPy_lk_c::ANM_ROPECATCH;
-f32 g_zmMonkeyFrame = -1.0f;  // (-1: the last frame)
-f32 g_zmMonkeyTilt = 1.0f;    // (scales TP Link's tilt)
+int g_zm_monkey_anm = daPy_lk_c::ANM_ROPECATCH;
+f32 g_zm_monkey_frame = -1.0f;  // (-1: the last frame)
+f32 g_zm_monkey_tilt = 1.0f;    // (scales TP Link's tilt)
 // GRIP=x,y,z: world offset of his hands from the monkey's (tuning)
-cXyz g_zmMonkeyGrip(0.0f, 0.0f, 0.0f);
+cXyz g_zm_monkey_grip(0.0f, 0.0f, 0.0f);
 
 // Reads the MONKEY= and GRIP= lines of the ZM_DEV_MONKEY_FILE tuning file into
 // the globals above, on every 30th call.
@@ -131,12 +131,12 @@ void zm_monkey_tune() {
       f32 fr, t;
       f32 gx, gy, gz;
       if (std::sscanf(line, "GRIP=%f,%f,%f", &gx, &gy, &gz) == 3) {
-        g_zmMonkeyGrip.set(gx, gy, gz);
+        g_zm_monkey_grip.set(gx, gy, gz);
       }
       if (std::sscanf(line, "MONKEY=%i,%f,%f", &a, &fr, &t) == 3) {
-        g_zmMonkeyAnm = a;
-        g_zmMonkeyFrame = fr;
-        g_zmMonkeyTilt = t;
+        g_zm_monkey_anm = a;
+        g_zm_monkey_frame = fr;
+        g_zm_monkey_tilt = t;
       }
     }
     std::fclose(f);
@@ -144,12 +144,12 @@ void zm_monkey_tune() {
 }
 
 // this event hung him from the chain (TP's jump off follows in the same event)
-bool g_zmMonkeyHung = false;
+bool g_zm_monkey_hung = false;
 
 // procZmPuppet: his hang pose while TP Link hangs from the monkey. False: not
 // hanging.
 bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
-  bool& s_hung = g_zmMonkeyHung;
+  bool& s_hung = g_zm_monkey_hung;
   if (tp_proc == ::daAlink_c::PROC_AUTO_JUMP && s_hung) {
     // A: TP's jump off (demo 24 -> procAutoJumpInit) - WW's jump
     // (procAutoJump_init's jmpst)
@@ -170,17 +170,17 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   zm_monkey_tune();
   b->m34C2 = 0;
-  if (puppet_anm != g_zmMonkeyAnm) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(g_zmMonkeyAnm), 0.0f, 0.0f, -1,
+  if (puppet_anm != g_zm_monkey_anm) {
+    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(g_zm_monkey_anm), 0.0f, 0.0f, -1,
                           5.0f);
-    puppet_anm = g_zmMonkeyAnm;
-    ::zm::dev("event: WW monkey hang (anm {:#x})", g_zmMonkeyAnm);
+    puppet_anm = g_zm_monkey_anm;
+    ::zm::dev("event: WW monkey hang (anm {:#x})", g_zm_monkey_anm);
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const f32 end = f32(fc.getEnd());
-  fc.setFrame(g_zmMonkeyFrame < 0.0f || g_zmMonkeyFrame > end - 1.0f
+  fc.setFrame(g_zm_monkey_frame < 0.0f || g_zm_monkey_frame > end - 1.0f
                   ? end - 1.0f
-                  : g_zmMonkeyFrame);
+                  : g_zm_monkey_frame);
   fc.setRate(0.0f);
   return true;
 }
@@ -237,9 +237,9 @@ bool zm_monkey_grip(cXyz* out) {
   }
   MtxP a = model->getAnmMtx(u16(s_hand[0]));
   MtxP b = model->getAnmMtx(u16(s_hand[s_hand[1] >= 0 ? 1 : 0]));
-  out->set((a[0][3] + b[0][3]) * 0.5f + g_zmMonkeyGrip.x,
-           (a[1][3] + b[1][3]) * 0.5f + g_zmMonkeyGrip.y,
-           (a[2][3] + b[2][3]) * 0.5f + g_zmMonkeyGrip.z);
+  out->set((a[0][3] + b[0][3]) * 0.5f + g_zm_monkey_grip.x,
+           (a[1][3] + b[1][3]) * 0.5f + g_zm_monkey_grip.y,
+           (a[2][3] + b[2][3]) * 0.5f + g_zm_monkey_grip.z);
   return true;
 }
 
@@ -256,7 +256,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
     return;
   }
   s_tilted = true;
-  const s16 tilt = s16(f32(tp->shape_angle.x) * g_zmMonkeyTilt);
+  const s16 tilt = s16(f32(tp->shape_angle.x) * g_zm_monkey_tilt);
   b->shape_angle.x = tilt;
   // his hands in his model's frame (last frame's pose: the hang is held still)
   MtxP base = b->mpCLModel->getBaseTRMtx();
@@ -307,7 +307,7 @@ void zm_puppet_leave(daPy_lk_c* b) {
     return;
   }
   // (a later event's TP auto jump - a void out's - is no jump off the chain)
-  g_zmMonkeyHung = false;
+  g_zm_monkey_hung = false;
   b->shape_angle.x = b->current.angle.x = 0;
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (b->mAcch.ChkGroundHit() || tp == nullptr) {

@@ -18,14 +18,14 @@
 // Included in player_tu.cpp after ww_bottle.inc, inside namespace ww.
 
 // PRESENT=up,fwd,side: the shown item from his palm (tuning)
-f32 g_zmPresentOff[3] = {6.0f, 4.0f, 0.0f};
+f32 g_zm_present_off[3] = {6.0f, 4.0f, 0.0f};
 
 namespace {
-bool s_hoBottle = false;  // his WW bottle out for TP's drink
+bool s_ho_bottle = false;  // his WW bottle out for TP's drink
 // The drink's burp is done (once per drink, when TP's drink end begins).
-bool s_hoBurp = false;
+bool s_ho_burp = false;
 // TP's drink object not drawn while he drinks
-fpc_ProcID s_hoHidden = fpcM_ERROR_PROCESS_ID_e;
+fpc_ProcID s_ho_hidden = fpcM_ERROR_PROCESS_ID_e;
 
 // PRESENT=up,fwd,side line of the live tuning file (ZM_DEV_LANTERN_FILE),
 // re-read every 30 frames
@@ -42,8 +42,8 @@ void zm_handoff_dev_read() {
   char line[160];
   while (std::fgets(line, sizeof(line), f)) {
     if (!std::strncmp(line, "PRESENT=", 8)) {
-      std::sscanf(line + 8, "%f,%f,%f", &g_zmPresentOff[0], &g_zmPresentOff[1],
-                  &g_zmPresentOff[2]);
+      std::sscanf(line + 8, "%f,%f,%f", &g_zm_present_off[0],
+                  &g_zm_present_off[1], &g_zm_present_off[2]);
     }
   }
   std::fclose(f);
@@ -89,25 +89,25 @@ void zm_ho_pose(daPy_lk_c* b, int& cur, int anm, f32 tp_frame, f32 tp_len,
 
 // Puts away his WW bottle if one is out for TP's drink.
 void zm_ho_bottle_off(daPy_lk_c* b) {
-  if (!s_hoBottle) {
+  if (!s_ho_bottle) {
     return;
   }
-  s_hoBottle = false;
+  s_ho_bottle = false;
   b->deleteEquipItem(FALSE);
   b->mpBottleContentsModel = nullptr;
   b->mpBottleCapModel = nullptr;
   ::zm::dev("handoff: WW bottle put away");
 }
 
-// Draws TP's drink object again if it was hidden (s_hoHidden).
+// Draws TP's drink object again if it was hidden (s_ho_hidden).
 void zm_ho_show_drink_obj() {
-  if (s_hoHidden == fpcM_ERROR_PROCESS_ID_e) {
+  if (s_ho_hidden == fpcM_ERROR_PROCESS_ID_e) {
     return;
   }
-  if (fopAc_ac_c* o = ::fopAcM_SearchByID(s_hoHidden)) {
+  if (fopAc_ac_c* o = ::fopAcM_SearchByID(s_ho_hidden)) {
     ::fopAcM_onDraw(o);
   }
-  s_hoHidden = fpcM_ERROR_PROCESS_ID_e;
+  s_ho_hidden = fpcM_ERROR_PROCESS_ID_e;
 }
 }  // namespace
 
@@ -141,10 +141,10 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
   if (proc == ::daAlink_c::PROC_BOTTLE_DRINK) {
     b->m34C2 = 0;
     // TP's drink (TP setBottleModel: its mEquipItem) in WW's bottle
-    if (!s_hoBottle) {
+    if (!s_ho_bottle) {
       zm_bottle_set(b, u16(a->mEquipItem));
-      s_hoBottle = true;
-      s_hoBurp = false;
+      s_ho_bottle = true;
+      s_ho_burp = false;
       ::zm::dev("handoff: WW bottle for TP's drink {:#x}", int(a->mEquipItem));
     }
     const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
@@ -165,12 +165,12 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
       zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKAFTER, tp_frame, tp_len, 1.0f,
                  b->m_HIO->mItem.mBottle.m.field_0x6C);
       // WW's burp in the liquid's colour (ww_bottle.inc procZmBottleDrink)
-      if (!s_hoBurp) {
-        s_hoBurp = true;
+      if (!s_ho_burp) {
+        s_ho_burp = true;
         static const GXColor red = {0xC8, 0x00, 0x00, 0xFF},
                              green = {0x00, 0xFA, 0x00, 0xFF},
                              blue = {0x00, 0x32, 0x96, 0xFF};
-        const GXColor* col = s_zmBottleTint.a != 0 ? &s_zmBottleTint
+        const GXColor* col = s_zm_bottle_tint.a != 0 ? &s_zm_bottle_tint
                              : b->mEquipItem == dItemNo_RED_POTION_e   ? &red
                              : b->mEquipItem == dItemNo_GREEN_POTION_e ? &green
                                                                        : &blue;
@@ -208,9 +208,9 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
       ::daDitem_c* di = (::daDitem_c*)item;
       MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
       const s16 fy = b->shape_angle.y;
-      const f32 fwd = g_zmPresentOff[1], side = g_zmPresentOff[2];
+      const f32 fwd = g_zm_present_off[1], side = g_zm_present_off[2];
       cXyz at(hand[0][3] + fwd * cM_ssin(fy) + side * cM_scos(fy),
-              hand[1][3] + g_zmPresentOff[0],
+              hand[1][3] + g_zm_present_off[0],
               hand[2][3] + fwd * cM_scos(fy) - side * cM_ssin(fy));
       di->field_0x93d |= 0x8;
       di->setOffsetPos(at);
@@ -227,9 +227,9 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   if (tp->mProcID == ::daAlink_c::PROC_BOTTLE_DRINK) {
     fopAc_ac_c* obj = ::fopAcM_getTalkEventPartner(tp);
     if (obj != nullptr && fopAcM_GetName(obj) == ::fpcNm_OBJ_SSDRINK_e &&
-        s_hoHidden == fpcM_ERROR_PROCESS_ID_e) {
+        s_ho_hidden == fpcM_ERROR_PROCESS_ID_e) {
       ::fopAcM_offDraw(obj);  // (his WW bottle is the one drawn: user pick)
-      s_hoHidden = fopAcM_GetID(obj);
+      s_ho_hidden = fopAcM_GetID(obj);
     }
     // (TP: the drink ends - cutEnd next)
     if (tp->mProcVar3.field_0x300e != 0) {

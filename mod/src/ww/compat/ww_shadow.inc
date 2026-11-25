@@ -56,9 +56,9 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
     if (id != 0) {
       dComIfGd_addRealShadow(id, b->mpCLModel);
     }
-    static u32 s_horseLast = ~0u;  // dev: trace changes
-    if ((id != 0) != (s_horseLast != 0) || s_horseLast == ~0u) {
-      s_horseLast = id;
+    static u32 s_horse_last = ~0u;  // dev: trace changes
+    if ((id != 0) != (s_horse_last != 0) || s_horse_last == ~0u) {
+      s_horse_last = id;
       ::zm::dev("shadow: on Epona, {}",
                 id != 0 ? "in her shadow" : "she has none");
     }

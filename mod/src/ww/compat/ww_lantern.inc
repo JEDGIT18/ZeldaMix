@@ -16,41 +16,41 @@
 // (TP allUnequip).
 
 namespace {
-bool s_lanternSwingAt = false;  // in the swing's hit frames this frame
+bool s_lantern_swing_at = false;  // in the swing's hit frames this frame
 // its ring across his fist (side to side, user)
-s16 s_lanternHandRot[3] = {0, 0x4000, 0};
-cXyz s_lanternHandOff(1.0f, 0.0f, 0.0f);  // the middle of his fist
+s16 s_lantern_hand_rot[3] = {0, 0x4000, 0};
+cXyz s_lantern_hand_off(1.0f, 0.0f, 0.0f);  // the middle of his fist
 // Its turn at his hip.
-s16 s_lanternHipRot[3] = {0, 0x4000, 0};
+s16 s_lantern_hip_rot[3] = {0, 0x4000, 0};
 // forward, up, left of his waist: his left hip at the belt
-cXyz s_lanternHipOff(1.0f, 6.0f, 18.0f);
+cXyz s_lantern_hip_off(1.0f, 6.0f, 18.0f);
 // WW bottle swing frames the flame burns things in
-f32 s_lanternSwingFrom = 1.0f, s_lanternSwingTo = 8.0f;
+f32 s_lantern_swing_from = 1.0f, s_lantern_swing_to = 8.0f;
 // TP's lantern is sized for TP Link: smaller in WW Link's hand (user: 25%
 // smaller). Its flame, glow and light keep TP's strength; the flame point (TP:
 // a fixed 17 below the handle pivot, kandelaarModelCallBack) is scaled with the
 // model so it stays inside it.
-f32 s_lanternScale = 0.75f;
+f32 s_lantern_scale = 0.75f;
 // TP's lantern light on his body (::zm::g_lanternLight): from the flame moved
 // up / forward / to his left in his own frame, where TP Link's flame is on TP
 // Link's body (TP: 95 up, 46 forward, 36 left of his feet; eyes at 158 - x0.51
 // for WW Link's eyes at 81: 49, 24, 18; his own flame hangs at about 19, 13,
 // 7). mode 0 = at the flame, 1 = moved for his body only, 2 = moved for the
 // world too (LANTERNLIGHT=mode,up,forward,left tuning line)
-int s_lanternLightMode = 1;
+int s_lantern_light_mode = 1;
 // The light's move: up, forward, left (the LANTERNLIGHT line's last values).
-f32 s_lanternLightOff[3] = {30.0f, 11.0f, 11.0f};
+f32 s_lantern_light_off[3] = {30.0f, 11.0f, 11.0f};
 // TP's own flame point (its pendulum's state), before the scale
-cXyz s_lanternRawFlame;
-// It was lit at the last zm_lantern_frame (s_lanternRawFlame is valid).
-bool s_lanternWasLit = false;
+cXyz s_lantern_raw_flame;
+// It was lit at the last zm_lantern_frame (s_lantern_raw_flame is valid).
+bool s_lantern_was_lit = false;
 }  // namespace
 // TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint,
 // scale, z turn - live through the tuning file's INSECT line
 // (ZM_DEV_LANTERN_FILE)
 //
 // the worm (user: it poked out); ... z turn, x turn, y turn
-f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
+f32 g_zm_insect_off[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
 // the bee larva
 constexpr f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
 namespace {
@@ -70,57 +70,59 @@ void zm_lantern_dev_read() {
   };
   auto apply = [&](const char* name, const char* v) {
     if (!std::strcmp(name, "HAND")) {
-      read(v, s_lanternHandOff, s_lanternHandRot);
+      read(v, s_lantern_hand_off, s_lantern_hand_rot);
     } else if (!std::strcmp(name, "HIP")) {
-      read(v, s_lanternHipOff, s_lanternHipRot);
+      read(v, s_lantern_hip_off, s_lantern_hip_rot);
     } else if (!std::strcmp(name, "SWING")) {
-      std::sscanf(v, "%f,%f", &s_lanternSwingFrom, &s_lanternSwingTo);
+      std::sscanf(v, "%f,%f", &s_lantern_swing_from, &s_lantern_swing_to);
     } else if (!std::strcmp(name, "SCALE")) {
-      s_lanternScale = f32(std::atof(v));
+      s_lantern_scale = f32(std::atof(v));
     } else if (!std::strcmp(name, "LANTERNLIGHT")) {
-      std::sscanf(v, "%i,%f,%f,%f", &s_lanternLightMode, &s_lanternLightOff[0],
-                  &s_lanternLightOff[1], &s_lanternLightOff[2]);
+      std::sscanf(v, "%i,%f,%f,%f", &s_lantern_light_mode,
+                  &s_lantern_light_off[0], &s_lantern_light_off[1],
+                  &s_lantern_light_off[2]);
     } else if (!std::strcmp(name, "SLING")) {
       // the slingshot in his bow hand (ww_sling.inc)
-      f32* m = g_zmSlingMount;
+      f32* m = g_zm_sling_mount;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5], &m[6]);
     } else if (!std::strcmp(name, "SLINGPULL")) {
-      g_zmSlingPull = f32(std::atof(v));
+      g_zm_sling_pull = f32(std::atof(v));
     } else if (!std::strcmp(name, "ROD")) {
       // TP's rod on his right hand (ww_rod.inc)
-      f32* m = g_zmRodMount;
+      f32* m = g_zm_rod_mount;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5]);
     } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {
       // ww_ironball.inc
-      f32* m = name[2] == 'G' ? g_zmIbGrip : g_zmIbHold;
+      f32* m = name[2] == 'G' ? g_zm_ib_grip : g_zm_ib_hold;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5]);
     } else if (!std::strcmp(name, "FANGAP")) {
       // quiet after the item-get fanfare (ww/tp_fanfare.cpp)
-      ::zm::g_zmFanfareGap = f32(std::atof(v));
+      ::zm::g_zm_fanfare_gap = f32(std::atof(v));
     } else if (!std::strcmp(name, "CHESTDIST")) {
-      std::sscanf(v, "%f,%f", &g_zmChestDist[0], &g_zmChestDist[1]);
+      std::sscanf(v, "%f,%f", &g_zm_chest_dist[0], &g_zm_chest_dist[1]);
     } else if (!std::strcmp(name, "TALKPITCH")) {
-      g_zmTalkPitch = f32(std::atof(v));
+      g_zm_talk_pitch = f32(std::atof(v));
     } else if (!std::strcmp(name, "TALKEYE")) {
-      g_zmTalkEyeUp = f32(std::atof(v));
+      g_zm_talk_eye_up = f32(std::atof(v));
     } else if (!std::strcmp(name, "EYEUP")) {
-      g_zmItemEyeUp = f32(std::atof(v));
+      g_zm_item_eye_up = f32(std::atof(v));
     } else if (!std::strcmp(name, "ITEMGET")) {
       // the gotten item over his hand (ww_puppet.inc)
-      std::sscanf(v, "%f,%f", &g_zmItemGetUp, &g_zmItemGetIn);
+      std::sscanf(v, "%f,%f", &g_zm_item_get_up, &g_zm_item_get_in);
     } else if (!std::strcmp(name, "CROD")) {  // the baton's tip (ww_crod.inc)
-      std::sscanf(v, "%f,%f,%f", &g_zmCrodTip[0], &g_zmCrodTip[1],
-                  &g_zmCrodTip[2]);
+      std::sscanf(v, "%f,%f,%f", &g_zm_crod_tip[0], &g_zm_crod_tip[1],
+                  &g_zm_crod_tip[2]);
     } else if (!std::strcmp(name, "SLINGSHOT")) {
-      std::sscanf(v, "%f,%f,%f", &g_zmSlingShot[0], &g_zmSlingShot[1],
-                  &g_zmSlingShot[2]);
+      std::sscanf(v, "%f,%f,%f", &g_zm_sling_shot[0], &g_zm_sling_shot[1],
+                  &g_zm_sling_shot[2]);
     } else if (!std::strcmp(name, "INSECT")) {
-      std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &g_zmInsectOff[0],
-                  &g_zmInsectOff[1], &g_zmInsectOff[2], &g_zmInsectOff[3],
-                  &g_zmInsectOff[4], &g_zmInsectOff[5], &g_zmInsectOff[6]);
+      std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &g_zm_insect_off[0],
+                  &g_zm_insect_off[1], &g_zm_insect_off[2], &g_zm_insect_off[3],
+                  &g_zm_insect_off[4], &g_zm_insect_off[5],
+                  &g_zm_insect_off[6]);
     }
   };
   static bool s_env = false;
@@ -313,9 +315,10 @@ BOOL daPy_lk_c::procZmLanternSwing_init() {
 BOOL daPy_lk_c::procZmLanternSwing() {
   zm_lantern_dev_read();
   const f32 frame = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();
-  s_lanternSwingAt = frame >= s_lanternSwingFrom && frame <= s_lanternSwingTo;
+  s_lantern_swing_at =
+      frame >= s_lantern_swing_from && frame <= s_lantern_swing_to;
   if (mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {
-    s_lanternSwingAt = false;
+    s_lantern_swing_at = false;
     return checkNextMode(0);
   }
   return TRUE;
@@ -382,7 +385,7 @@ void zm_lantern_frame(daPy_lk_c* b) {
   zm_lantern_dev_read();
   const bool swinging = b->mCurProc == daPy_lk_c::daPyProc_ZM_LANTERN_SWING_e;
   if (!swinging) {
-    s_lanternSwingAt = false;
+    s_lantern_swing_at = false;
   }
   if (zm_lantern_lit()) {
     // under water it goes out (TP checkWaterInKandelaar: water 65 above his
@@ -403,8 +406,8 @@ void zm_lantern_frame(daPy_lk_c* b) {
     // his hand, user); TP's pendulum swings it below
     const MtxP j =
         b->mpCLModel->getAnmMtx(hand ? CL_JNT_CL_LHANDA_e : CL_JNT_WAIST_JNT_e);
-    const cXyz& off = hand ? s_lanternHandOff : s_lanternHipOff;
-    const s16* rot = hand ? s_lanternHandRot : s_lanternHipRot;
+    const cXyz& off = hand ? s_lantern_hand_off : s_lantern_hip_off;
+    const s16* rot = hand ? s_lantern_hand_rot : s_lantern_hip_rot;
     cXyz at;
     if (hand) {
       cMtx_multVec(j, &off, &at);
@@ -419,32 +422,32 @@ void zm_lantern_frame(daPy_lk_c* b) {
     mDoMtx_stack_c::transS(at);
     mDoMtx_stack_c::YrotM(b->shape_angle.y);
     mDoMtx_stack_c::XYZrotM(rot[0], rot[1], rot[2]);
-    mDoMtx_stack_c::scaleM(s_lanternScale, s_lanternScale, s_lanternScale);
+    mDoMtx_stack_c::scaleM(s_lantern_scale, s_lantern_scale, s_lantern_scale);
     a->mpKanteraModel->setBaseTRMtx(mDoMtx_stack_c::get());
     // TP's pendulum works on its own flame point (it read setKandelaarModel's
     // start when lit)
-    if (s_lanternWasLit) {
-      a->mKandelaarFlamePos = s_lanternRawFlame;
+    if (s_lantern_was_lit) {
+      a->mKandelaarFlamePos = s_lantern_raw_flame;
     }
     a->modelCalc(a->mpKanteraModel);  // TP's pendulum: mKandelaarFlamePos
-    s_lanternRawFlame = a->mKandelaarFlamePos;
-    s_lanternWasLit = true;
+    s_lantern_raw_flame = a->mKandelaarFlamePos;
+    s_lantern_was_lit = true;
     // the flame point as far below the swinging joint as the smaller model's
     // flame
     const MtxP pivot = a->mpKanteraModel->getAnmMtx(1);
     const cXyz p(pivot[0][3], pivot[1][3], pivot[2][3]);
-    a->mKandelaarFlamePos = p + (s_lanternRawFlame - p) * s_lanternScale;
+    a->mKandelaarFlamePos = p + (s_lantern_raw_flame - p) * s_lantern_scale;
     cXyz c = a->mKandelaarFlamePos;
     // kept out of his body
-    if (s_lanternScale > 0.01f && zm_lantern_push_out(b, &c)) {
+    if (s_lantern_scale > 0.01f && zm_lantern_push_out(b, &c)) {
       a->mKandelaarFlamePos = c;
-      s_lanternRawFlame = p + (c - p) * (1.0f / s_lanternScale);
+      s_lantern_raw_flame = p + (c - p) * (1.0f / s_lantern_scale);
     }
     mDoMtx_stack_c::transS(a->mKandelaarFlamePos);
     a->mpKanteraGlowModel->setBaseTRMtx(mDoMtx_stack_c::get());
     a->modelCalc(a->mpKanteraGlowModel);
     // the swing's fire sphere (TP setCollision: oil left, in the hit frames)
-    if (s_lanternSwingAt && ::dComIfGs_getOil() != 0) {
+    if (s_lantern_swing_at && ::dComIfGs_getOil() != 0) {
       if (a->mAtSph.ChkAtSet()) {
         a->mAtSph.MoveCAt(a->mKandelaarFlamePos);
       } else {
@@ -458,7 +461,7 @@ void zm_lantern_frame(daPy_lk_c* b) {
     }
   }
   if (!zm_lantern_lit()) {
-    s_lanternWasLit = false;
+    s_lantern_was_lit = false;
   }
   // TP's flame, oil burn, sounds and the light he carries; swinging, TP's swing
   // flame (it checks its own swing proc)
@@ -472,9 +475,9 @@ void zm_lantern_frame(daPy_lk_c* b) {
   const cXyz fw(cM_ssin(b->shape_angle.y), 0.0f, cM_scos(b->shape_angle.y));
   const cXyz lf(fw.z, 0.0f, -fw.x);
   const cXyz at(
-      flame.x + fw.x * s_lanternLightOff[1] + lf.x * s_lanternLightOff[2],
-      flame.y + s_lanternLightOff[0],
-      flame.z + fw.z * s_lanternLightOff[1] + lf.z * s_lanternLightOff[2]);
+      flame.x + fw.x * s_lantern_light_off[1] + lf.x * s_lantern_light_off[2],
+      flame.y + s_lantern_light_off[0],
+      flame.z + fw.z * s_lantern_light_off[1] + lf.z * s_lantern_light_off[2]);
   // TP's mZ2Link.framework doesn't run while WW Link does
   // (Z2LinkMgr.cpp:130-132): update reverb and mKantera's 3D position each
   // frame so setLight()'s Z2SE_AL_KANTERA_BURNING loop follows the lantern.
@@ -486,7 +489,7 @@ void zm_lantern_frame(daPy_lk_c* b) {
                              : 0;
     a->mZ2Link.getKantera().framework(map_info, a->mVoiceReverbIntensity);
   }
-  if (s_lanternLightMode == 2) {
+  if (s_lantern_light_mode == 2) {
     a->mKandelaarFlamePos = at;
   }
   a->setLight();
@@ -494,6 +497,6 @@ void zm_lantern_frame(daPy_lk_c* b) {
   a->mProcID = proc;
   const f32 light_at[3] = {at.x, at.y, at.z},
             light_flame[3] = {flame.x, flame.y, flame.z};
-  ::zm::lantern_light_set(s_lanternLightMode == 1 && zm_lantern_lit(),
+  ::zm::lantern_light_set(s_lantern_light_mode == 1 && zm_lantern_lit(),
                           light_flame, light_at);
 }

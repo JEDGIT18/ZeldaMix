@@ -165,17 +165,17 @@ struct ZmHeldChain : J3DPacket {
   void draw() override { zm_hookshot_chain_line(start, ang_x, ang_y, count); }
 };
 // The one held chain, set by zm_held_chain_entry on each frame it shows.
-ZmHeldChain g_heldChain;
+ZmHeldChain g_held_chain;
 }  // namespace
 
 void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
   const cXyz d = to - from;
-  g_heldChain.start = from;
-  g_heldChain.ang_x = cM_atan2s(-d.y, d.absXZ());
-  g_heldChain.ang_y = cM_atan2s(d.x, d.z);
-  g_heldChain.count = int(d.abs() / 7.0f);
-  if (g_heldChain.count < 1) {
+  g_held_chain.start = from;
+  g_held_chain.ang_x = cM_atan2s(-d.y, d.absXZ());
+  g_held_chain.ang_y = cM_atan2s(d.x, d.z);
+  g_held_chain.count = int(d.abs() / 7.0f);
+  if (g_held_chain.count < 1) {
     return;
   }
-  dComIfGd_getOpaListP1()->entryImm(&g_heldChain, 0);
+  dComIfGd_getOpaListP1()->entryImm(&g_held_chain, 0);
 }

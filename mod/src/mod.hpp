@@ -27,7 +27,7 @@ namespace zm {
 
 // The config setting "wwhdGameDir": the player's Wind Waker HD folder, set in
 // the mod's panel. Registered by mod_initialize.
-extern ConfigVarHandle g_cvarGameDir;
+extern ConfigVarHandle g_cvar_game_dir;
 // Returns the string value of a config setting; empty if unset or unreadable.
 std::string config_string(ConfigVarHandle var);
 

@@ -36,19 +36,19 @@ namespace {
 // (mFakeAngleSys, "USO": the yaw at the time it starts); that yaw is the view
 // on screen's too. TP's own value is put back before its next Run, so its
 // camera is untouched.
-bool s_ctlOver = false;   // mControlledYaw is ours this frame
-cSAngle s_ctlTp;          // ... and TP's own
-bool s_fakeWas = false;   // TP's fake angle was on last frame
-bool s_fakeOurs = false;  // its yaw is the view on screen's
-cSAngle s_fakeYaw;        // ... the view's yaw when the fake angle started
-cSAngle s_prevView;       // the view's yaw (eye -> centre) last frame
+bool s_ctl_over = false;   // mControlledYaw is ours this frame
+cSAngle s_ctl_tp;          // ... and TP's own
+bool s_fake_was = false;   // TP's fake angle was on last frame
+bool s_fake_ours = false;  // its yaw is the view on screen's
+cSAngle s_fake_yaw;        // ... the view's yaw when the fake angle started
+cSAngle s_prev_view;       // the view's yaw (eye -> centre) last frame
 
 // Puts TP's own mControlledYaw back, before TP's Run uses it.
 void ctl_restore(dCamera_c* cam) {
-  if (s_ctlOver) {
-    cam->mControlledYaw = s_ctlTp;
+  if (s_ctl_over) {
+    cam->mControlledYaw = s_ctl_tp;
   }
-  s_ctlOver = false;
+  s_ctl_over = false;
 }
 
 // After TP's Run: points TP's mControlledYaw at the view on screen while
@@ -59,23 +59,23 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
       cM_atan2s(cam->mCenter.x - cam->mEye.x, cam->mCenter.z - cam->mEye.z));
   const bool fake = cam->mFakeAngleSys.field_0x0 != 0;
   if (!fake) {
-    s_fakeOurs = false;
-  } else if (!s_fakeWas && shown) {
+    s_fake_ours = false;
+  } else if (!s_fake_was && shown) {
     // it starts with WW's view on screen: the view as it was then
-    s_fakeOurs = true;
-    s_fakeYaw = s_prevView;
+    s_fake_ours = true;
+    s_fake_yaw = s_prev_view;
   }
   // (a held stick's yaw stays to its end, also into TP's own view)
-  const bool ours = fake ? s_fakeOurs : shown;
+  const bool ours = fake ? s_fake_ours : shown;
   if (ours) {
-    s_ctlTp = cam->mControlledYaw;
-    s_ctlOver = true;
-    cam->mControlledYaw = fake ? s_fakeYaw : view;
+    s_ctl_tp = cam->mControlledYaw;
+    s_ctl_over = true;
+    cam->mControlledYaw = fake ? s_fake_yaw : view;
   }
   static const bool s_trace = std::getenv("ZM_DEV_CTLTRACE") != nullptr;
   if (s_trace && shown) {
-    static int s_n = 0, s_off = 0, s_offTp = 0;
-    const cSAngle tp = s_ctlOver ? s_ctlTp : cam->mControlledYaw;
+    static int s_n = 0, s_off = 0, s_off_tp = 0;
+    const cSAngle tp = s_ctl_over ? s_ctl_tp : cam->mControlledYaw;
     const int d = std::abs(static_cast<int>(
                       static_cast<s16>(view - cam->mControlledYaw))) *
                   180 / 32768;
@@ -86,12 +86,12 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
       ++s_off;
     }
     if (d_tp > 20) {
-      ++s_offTp;
+      ++s_off_tp;
     }
     if (s_n % 150 == 0) {
       ::zm::dev(
           "ctl: {} frames: the stick {} off the view (no held stick), TP's own more than 20 degrees off in {}",
-          s_n, s_off, s_offTp);
+          s_n, s_off, s_off_tp);
     }
     static int s_every = 0;
     if (d_tp > 60 && ++s_every % 10 == 1) {
@@ -100,7 +100,7 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
           static_cast<int>(static_cast<s16>(view)) * 180 / 32768,
           static_cast<int>(static_cast<s16>(tp)) * 180 / 32768,
           static_cast<int>(static_cast<s16>(cam->mControlledYaw)) * 180 / 32768,
-          fake ? 1 : 0, s_fakeOurs ? "ours" : "");
+          fake ? 1 : 0, s_fake_ours ? "ours" : "");
     }
   }
   // (dev: where he really goes with the stick up, against the view)
@@ -115,11 +115,12 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
                 static_cast<int>(
                     static_cast<s16>(cSAngle(p->current.angle.y) - view)) *
                     180 / 32768,
-                fake ? 1 : 0, s_fakeOurs ? "ours" : "", ww_lockon_parry_mode());
+                fake ? 1 : 0, s_fake_ours ? "ours" : "",
+                ww_lockon_parry_mode());
     }
   }
-  s_fakeWas = fake;
-  s_prevView = view;
+  s_fake_was = fake;
+  s_prev_view = view;
 }
 
 // Hook of dCamera_c::Run. For the player's camera, after TP's Run: WW's bow
@@ -134,13 +135,13 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   if (mine) {
     ctl_restore(cam);
   }
-  static cXyz s_tpEye, s_tpCenter;  // TP's own view under the Shade's gift
-  static f32 s_tpFovy = 0.0f;
+  static cXyz s_tp_eye, s_tp_center;  // TP's own view under the Shade's gift
+  static f32 s_tp_fovy = 0.0f;
   static bool s_gift = false;
   if (mine && s_gift) {
-    cam->mEye = s_tpEye;
-    cam->mCenter = s_tpCenter;
-    cam->mFovy = s_tpFovy;
+    cam->mEye = s_tp_eye;
+    cam->mCenter = s_tp_center;
+    cam->mFovy = s_tp_fovy;
     s_gift = false;
   }
   const bool result = CameraRun::g_orig(cam);
@@ -159,9 +160,9 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   if (bow || ww_shade_gift_camera(&eye, &center, &fovy)) {
     if (!bow) {
       s_gift = true;
-      s_tpEye = cam->mEye;
-      s_tpCenter = cam->mCenter;
-      s_tpFovy = cam->mFovy;
+      s_tp_eye = cam->mEye;
+      s_tp_center = cam->mCenter;
+      s_tp_fovy = cam->mFovy;
     }
     cam->mEye = eye;
     cam->mCenter = center;
@@ -172,20 +173,20 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   }
   // dev: ZM_DEV_CAMFOVY = "fovy[,down]": a narrow field of view for close looks
   // at him (item placement), the view lowered by `down`
-  static f32 s_devFovy = 0.0f, s_devDown = 0.0f;
+  static f32 s_dev_fovy = 0.0f, s_dev_down = 0.0f;
   static const bool s_devRead = [] {
     if (const char* v = std::getenv("ZM_DEV_CAMFOVY")) {
       // <cstdio> comes from mod.hpp: no standard-header block (exception 1).
       // NOLINTNEXTLINE(build/include_what_you_use)
-      std::sscanf(v, "%f,%f", &s_devFovy, &s_devDown);
+      std::sscanf(v, "%f,%f", &s_dev_fovy, &s_dev_down);
     }
     return true;
   }();
   (void)s_devRead;
-  if (s_devFovy > 0.0f) {
-    cam->mFovy = s_devFovy;
-    cam->mEye.y -= s_devDown;
-    cam->mCenter.y -= s_devDown;
+  if (s_dev_fovy > 0.0f) {
+    cam->mFovy = s_dev_fovy;
+    cam->mEye.y -= s_dev_down;
+    cam->mCenter.y -= s_dev_down;
   }
 }
 

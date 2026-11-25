@@ -13,11 +13,11 @@
 
 namespace {
 // A TP face is shown on WW Link through his pri texture animation.
-bool s_csFaceOn = false;
+bool s_cs_face_on = false;
 // The WW face (daPyFace_*) shown (-1: none).
-int s_csFaceIdx = -1;
+int s_cs_face_idx = -1;
 // The body the state above belongs to.
-daPy_lk_c* s_csFaceBody = nullptr;
+daPy_lk_c* s_cs_face_body = nullptr;
 
 // Procs whose WW animation or puppet handler already owns WW Link's face (do
 // not clobber with TP's face BTP/BTK). Includes boss win GLAD/smile
@@ -210,19 +210,19 @@ bool zm_cs_face_pick(::daAlink_c* tp, int& ww_face, int& sync_src) {
 
 // Forgets the face state without touching the body (his body is gone or new).
 void zm_cs_face_reset() {
-  s_csFaceOn = false;
-  s_csFaceIdx = -1;
-  s_csFaceBody = nullptr;
+  s_cs_face_on = false;
+  s_cs_face_idx = -1;
+  s_cs_face_body = nullptr;
 }
 
 // Ends a mirrored TP face, if one is on: the pri face is reset on `b` when it
 // is the body that got it. Called by ww_body_execute before WW's execute, and
 // from the puppet frame when no TP face applies.
 void zm_cs_face_off(daPy_lk_c* b) {
-  if (!s_csFaceOn) {
+  if (!s_cs_face_on) {
     return;
   }
-  const bool same_body = b != nullptr && b == s_csFaceBody;
+  const bool same_body = b != nullptr && b == s_cs_face_body;
   zm_cs_face_reset();
   if (same_body) {
     b->resetPriTextureAnime();
@@ -234,9 +234,9 @@ void zm_cs_face_off(daPy_lk_c* b) {
 // zm_whistle_puppet_after): mirror TP Link's cutscene / sumo face expression
 // onto WW Link.
 void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
-  if (b != s_csFaceBody) {
+  if (b != s_cs_face_body) {
     zm_cs_face_reset();
-    s_csFaceBody = b;
+    s_cs_face_body = b;
   }
   if (b == nullptr || tp == nullptr || zm_whistle_puppet_on() ||
       zm_cs_face_skip_proc(tp->mProcID)) {
@@ -249,11 +249,11 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     zm_cs_face_off(b);
     return;
   }
-  if (!s_csFaceOn || ww_face != s_csFaceIdx) {
+  if (!s_cs_face_on || ww_face != s_cs_face_idx) {
     b->setPriTextureAnime(u16(ww_face), 0);
-    s_csFaceOn = true;
-    s_csFaceIdx = ww_face;
-    s_csFaceBody = b;
+    s_cs_face_on = true;
+    s_cs_face_idx = ww_face;
+    s_cs_face_body = b;
     ::zm::dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
               int(tp->mProcID), ww_face, sync_src);
   }

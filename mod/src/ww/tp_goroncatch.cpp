@@ -193,11 +193,11 @@ int on_cow_execute_impl(daCow_c* c) {
   static const bool s_trace = std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
   if (s_trace && c->mpMorf != nullptr && c->mCrazy == daCow_c::Crazy_Throw &&
       c->mExecute <= 3) {
-    static u8 s_lastExec = 0xFF;
+    static u8 s_last_exec = 0xFF;
     static int s_n = 0;
     fopAc_ac_c* pl = daPy_getPlayerActorClass();
     if (pl != nullptr && c->current.pos.absXZ(pl->current.pos) < 800.0f &&
-        (c->mExecute != s_lastExec || (s_n++ % 3) == 0)) {
+        (c->mExecute != s_last_exec || (s_n++ % 3) == 0)) {
       MtxP j = c->mpMorf->getModel()->getAnmMtx(0);
       const cXyz jp(j[0][3], j[1][3], j[2][3]);
       ::zm::dev(
@@ -212,7 +212,7 @@ int on_cow_execute_impl(daCow_c* c) {
           jp.absXZ(pl->current.pos), static_cast<u16>(pl->shape_angle.y));
     }
     // TP's release: its move from where it was caught, in its own frame
-    if (c->mExecute == 1 && s_lastExec == 0) {
+    if (c->mExecute == 1 && s_last_exec == 0) {
       cXyz d = c->current.pos - c->mTarget;
       mDoMtx_stack_c::YrotS(static_cast<s16>(-c->shape_angle.y));
       mDoMtx_stack_c::multVecSR(&d, &d);
@@ -221,7 +221,7 @@ int on_cow_execute_impl(daCow_c* c) {
           d.x, d.y, d.z, static_cast<int>(c->mAction),
           static_cast<u16>(c->shape_angle.y));
     }
-    s_lastExec = c->mExecute;
+    s_last_exec = c->mExecute;
   }
   if (c->mpMorf == nullptr) {
     return r;

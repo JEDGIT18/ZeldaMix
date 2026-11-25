@@ -43,7 +43,7 @@ namespace zm {
 
 namespace {
 // tp_bomb_explode_ww: the bomb about to be made explodes with WW's look
-bool s_nextExplodeIsHis = false;
+bool s_next_explode_is_his = false;
 // JA_SE_OBJ_BOMB_EXPLODE (tww procExplode_init)
 constexpr u32 kWwSeBombExplode = 0x6901;
 // JA_SE_OBJ_BOMB_IGNITION (tww execute, every frame it burns)
@@ -207,7 +207,7 @@ void on_explode_init(ModContext*, void* args, void* retval, void*) {
   const bool water = bomb->checkStateFlg0(daNbomb_c::FLG0_UNDERWATER) ||
                      fopAcM_GetParam(bomb) == daNbomb_c::PRM_WATER_BOMB_EXPLODE;
   BOOL r;
-  if ((ww_bomb_is_his(bomb) || s_nextExplodeIsHis) && !water) {
+  if ((ww_bomb_is_his(bomb) || s_next_explode_is_his) && !water) {
     r = explode_init_ww(bomb);
   } else {
     ww_bomb_forget(bomb);  // underwater: TP's explosion and look (his fuse out)
@@ -224,9 +224,9 @@ void on_explode_init(ModContext*, void* args, void* retval, void*) {
 // sound
 void tp_bomb_explode_ww(const cXyz& pos) {
   cXyz p = pos;
-  s_nextExplodeIsHis = true;
+  s_next_explode_is_his = true;
   dBomb_c::createNormalBombExplode(&p);
-  s_nextExplodeIsHis = false;
+  s_next_explode_is_his = false;
 }
 
 ModResult install_bomb_hooks(ModError* error) {

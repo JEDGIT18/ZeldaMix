@@ -375,10 +375,10 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
       } else if (k == "Y") {
         b = 1;
       } else {
-        static const char* kItems[] = {"leaf", "hammer", "fire", "ice",
-                                       "light"};
+        static const char* s_items[] = {"leaf", "hammer", "fire", "ice",
+                                        "light"};
         for (int i = 0; i < 5; ++i) {
-          if (k == kItems[i]) {
+          if (k == s_items[i]) {
             b = shade_item_button(i);
             if (b < 0) {
               b = 1;

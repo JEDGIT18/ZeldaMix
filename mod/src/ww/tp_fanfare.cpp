@@ -28,15 +28,15 @@ namespace {
 constexpr u32 kJaBgmItemGet = 0x80000002, kJaBgmGetHeart = 0x80000024,
               kJaBgmItemGetS = 0x80000025;
 constexpr u32 kJaSeMeItemGetS = 0x08F5;
-u32 g_fanfare = 0;    // WW's fanfare playing
-u32 g_tpFanfare = 0;  // the TP fanfare it stands in for (muted while it plays)
+u32 g_fanfare = 0;     // WW's fanfare playing
+u32 g_tp_fanfare = 0;  // the TP fanfare it stands in for (muted while it plays)
 // WW's fanfare played: waiting for TP's (muted) to run out
-bool g_waitTpEnd = false;
+bool g_wait_tp_end = false;
 // frames the area music stays quiet after TP's fanfare ended
-int g_gapLeft = 0;
+int g_gap_left = 0;
 
 // The item of the last fanfare (dev trace).
-int g_pendingItem = 0;
+int g_pending_item = 0;
 bool start_ww_fanfare(u32 sub);  // below
 
 // After TP's daAlink_c::setGetSubBgm: while WW Link is shown, WW's fanfare for
@@ -55,7 +55,7 @@ void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
     return;
   }
   Z2SeqMgr* seq = audio;
-  g_pendingItem = item;
+  g_pending_item = item;
   start_ww_fanfare(static_cast<u32>(seq->mFanfareID));
 }
 
@@ -74,39 +74,39 @@ bool start_ww_fanfare(u32 sub) {
     case Z2BGM_ITEM_GET_POU: ww = kJaBgmItemGetS; break;
     default: return false;
   }
-  g_tpFanfare = sub;
+  g_tp_fanfare = sub;
   g_fanfare =
       jingle ? ww_se_start(kJaSeMeItemGetS, nullptr, 0, 0) : ww_bgm_start(ww);
   // (the gap after the music fanfares; the rupee jingle has none)
-  g_waitTpEnd = !jingle;
+  g_wait_tp_end = !jingle;
   ::zm::dev("item get fanfare: TP {:#x} -> WW {} {:#x} (item {})", sub,
             jingle ? "jingle" : "music", jingle ? kJaSeMeItemGetS : ww,
-            g_pendingItem);
+            g_pending_item);
   return true;
 }
 }  // namespace
 
 // FANGAP=seconds: extra quiet after TP's fanfare before the area music (user:
 // larger gap)
-f32 g_zmFanfareGap = 1.5f;
+f32 g_zm_fanfare_gap = 1.5f;
 
 // Once per frame: TP's fanfare stays silent while WW's plays
 void ww_fanfare_frame() {
   Z2AudioMgr* audio_g = Z2AudioMgr::getInterface();
-  if (audio_g && (g_waitTpEnd || g_gapLeft > 0)) {
+  if (audio_g && (g_wait_tp_end || g_gap_left > 0)) {
     Z2SeqMgr* seq = audio_g;
     JAISoundHandle* main = seq->getMainBgmHandle();
-    if (g_waitTpEnd && !seq->mFanfareHandle && g_fanfare == 0) {
-      g_waitTpEnd = false;
-      g_gapLeft = static_cast<int>(g_zmFanfareGap * 30.0f);
+    if (g_wait_tp_end && !seq->mFanfareHandle && g_fanfare == 0) {
+      g_wait_tp_end = false;
+      g_gap_left = static_cast<int>(g_zm_fanfare_gap * 30.0f);
       ::zm::dev("item get fanfare: TP's over, area music quiet {:.1f} s more",
-                g_zmFanfareGap);
+                g_zm_fanfare_gap);
     }
-    if (g_gapLeft > 0) {
+    if (g_gap_left > 0) {
       if (main && *main) {
         (*main)->getAuxiliary().moveVolume(0.0f, 0);
       }
-      if (--g_gapLeft == 0 && main && *main) {
+      if (--g_gap_left == 0 && main && *main) {
         (*main)->getAuxiliary().moveVolume(1.0f, 30);
       }
     }

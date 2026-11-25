@@ -21,20 +21,20 @@
 
 namespace {
 // ANM_DIELONG's dust (frame 129) was started in this death.
-bool s_deadDropFx = false;
-// WW's dead face (0x0063) is set for the horseback death, on s_deadFaceBody.
-bool s_deadFaceOn = false;
-daPy_lk_c* s_deadFaceBody = nullptr;
+bool s_dead_drop_fx = false;
+// WW's dead face (0x0063) is set for the horseback death, on s_dead_face_body.
+bool s_dead_face_on = false;
+daPy_lk_c* s_dead_face_body = nullptr;
 
 // Ends the horseback dead face if it is on. The face animation is reset only
 // when `b` (may be null) is the body it was set on.
 void zm_dead_clear_face(daPy_lk_c* b) {
-  if (!s_deadFaceOn) {
+  if (!s_dead_face_on) {
     return;
   }
-  const bool same_body = b != nullptr && b == s_deadFaceBody;
-  s_deadFaceOn = false;
-  s_deadFaceBody = nullptr;
+  const bool same_body = b != nullptr && b == s_dead_face_body;
+  s_dead_face_on = false;
+  s_dead_face_body = nullptr;
   if (same_body) {
     b->resetPriTextureAnime();
   }
@@ -44,9 +44,9 @@ void zm_dead_clear_face(daPy_lk_c* b) {
 // Forgets the death state, including the body pointer, without touching the
 // body; called by ww_body_destroy.
 void zm_dead_reset() {
-  s_deadDropFx = false;
-  s_deadFaceOn = false;
-  s_deadFaceBody = nullptr;
+  s_dead_drop_fx = false;
+  s_dead_face_on = false;
+  s_dead_face_body = nullptr;
 }
 
 // True during TP's 1-3 swim-death entry ticks (PROC_FALL / PROC_SWIM_WAIT /
@@ -105,12 +105,12 @@ void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
 bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (tp_proc != ::daAlink_c::PROC_DEAD) {
-    s_deadDropFx = false;
+    s_dead_drop_fx = false;
     zm_dead_clear_face(b);
     return false;
   }
   if (tp == nullptr || tp->checkNoResetFlg2(::daPy_py_c::FLG2_FORCE_GAMEOVER)) {
-    s_deadDropFx = false;
+    s_dead_drop_fx = false;
     zm_dead_clear_face(b);
     return false;
   }
@@ -126,10 +126,10 @@ bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
       b->setSingleMoveAnime(daPy_lk_c::ANM_LIEFORWARD, 0.0f, 0.0f, -1, 18.0f);
       b->setPriTextureAnime(0x0063, 0);
-      s_deadFaceOn = true;
-      s_deadFaceBody = b;
+      s_dead_face_on = true;
+      s_dead_face_body = b;
       puppet_anm = daPy_lk_c::ANM_LIEFORWARD;
-      s_deadDropFx = false;
+      s_dead_drop_fx = false;
       ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} (horse forward slump)",
                 int(daPy_lk_c::ANM_LIEFORWARD));
     }
@@ -152,7 +152,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (puppet_anm != anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
     puppet_anm = anm;
-    s_deadDropFx = false;
+    s_dead_drop_fx = false;
     ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} ({})", anm,
               swim ? "swim" : "ground");
   }
@@ -182,10 +182,10 @@ bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   b->m3530 = b->m3532 = u16(f);
   // WW dProcDead: dust when Link hits the ground at frame 129 of ANM_DIELONG
   if (anm == daPy_lk_c::ANM_DIELONG) {
-    if (!s_deadDropFx && f >= 129.0f) {
-      s_deadDropFx = true;
+    if (!s_dead_drop_fx && f >= 129.0f) {
+      s_dead_drop_fx = true;
       b->setFootEffectPosType(6);
-    } else if (s_deadDropFx) {
+    } else if (s_dead_drop_fx) {
       b->resetFootEffect();
     }
   }
@@ -197,7 +197,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // 0xFFFF) resets m3530/m3532 to UPPER_MOVE2_e (0) on Epona's horseback death
 // (ANM_LIEFORWARD + dead face 0x0063); pin it to closed eyes + dead mouth.
 void zm_dead_puppet_after(daPy_lk_c* b) {
-  if (!s_deadFaceOn || b == nullptr || b != s_deadFaceBody) {
+  if (!s_dead_face_on || b == nullptr || b != s_dead_face_body) {
     return;
   }
   b->setPriTextureAnime(0x0063, 0);

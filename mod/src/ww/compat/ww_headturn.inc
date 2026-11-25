@@ -12,10 +12,10 @@
 
 namespace {
 // he looks at TP's look target (mode flag 0x80 ours)
-bool s_zmHeadTalk = false;
+bool s_zm_head_talk = false;
 }  // namespace
 
-// Before his frame in TP's event (zm_puppet_frame: g_zmPuppetLook is what
+// Before his frame in TP's event (zm_puppet_frame: g_zm_puppet_look is what
 // setNeckAngle aims at)
 void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
   cXyz at;
@@ -36,14 +36,14 @@ void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
     }
   }
   if (on) {
-    g_zmPuppetLook = at;
-    g_zmPuppetLookOn = true;
+    g_zm_puppet_look = at;
+    g_zm_puppet_look_on = true;
     b->onModeFlg(daPy_lk_c::ModeFlg_00000080);
-  } else if (s_zmHeadTalk) {
-    g_zmPuppetLookOn = false;
+  } else if (s_zm_head_talk) {
+    g_zm_puppet_look_on = false;
     b->offModeFlg(daPy_lk_c::ModeFlg_00000080);
   }
-  s_zmHeadTalk = on;
+  s_zm_head_talk = on;
 }
 
 // Lab (ww_lab_setup, every frame): TP's Midna call (daAlink_c Z:
@@ -56,15 +56,15 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   static const char* s_env = std::getenv("ZM_DEV_MIDNACALL");
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_frames = 0, s_line = 0;
-  static bool s_envDone = false;
+  static bool s_env_done = false;
   bool order = false;
   // TALKTO=profile,n[,angle]: a talk with the nearest of that profile
-  static int s_talkLine = 0, s_talkAngle = 0;
+  static int s_talk_line = 0, s_talk_angle = 0;
   int talk_to = 0;
   ++s_frames;
-  if (s_env != nullptr && !s_envDone &&
+  if (s_env != nullptr && !s_env_done &&
       s_frames >= int(std::atof(s_env) * 30.0f)) {
-    s_envDone = true;
+    s_env_done = true;
     order = true;
   }
   if (s_file != nullptr && (s_frames % 30) == 0) {
@@ -80,12 +80,12 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
         } else if (!std::strncmp(line, "TALKTO=", 7)) {
           int prof = 0, n = 0, angle = 0;
           if (std::sscanf(line + 7, "%i,%i,%i", &prof, &n, &angle) >= 2 &&
-              n != s_talkLine) {
-            s_talkAngle = angle;
-            if (s_talkLine != 0 || n != 0) {
+              n != s_talk_line) {
+            s_talk_angle = angle;
+            if (s_talk_line != 0 || n != 0) {
               talk_to = prof;
             }
-            s_talkLine = n;
+            s_talk_line = n;
           }
         }
       }
@@ -95,15 +95,15 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   // TALKTO: put in front of the nearest one of that profile (120 out along its
   // facing, turned by the line's angle: 90 = at its left side), then the talk a
   // few frames later
-  static fpc_ProcID s_talkId = fpcM_ERROR_PROCESS_ID_e;
-  static int s_talkWait = 0;
-  static int s_pendTalk = 0;  // (kept until no event runs)
+  static fpc_ProcID s_talk_id = fpcM_ERROR_PROCESS_ID_e;
+  static int s_talk_wait = 0;
+  static int s_pend_talk = 0;  // (kept until no event runs)
   if (talk_to != 0) {
-    s_pendTalk = talk_to;
+    s_pend_talk = talk_to;
   }
-  talk_to = ::dComIfGp_event_runCheck() ? 0 : s_pendTalk;
+  talk_to = ::dComIfGp_event_runCheck() ? 0 : s_pend_talk;
   if (talk_to != 0) {
-    s_pendTalk = 0;
+    s_pend_talk = 0;
     struct Find {
       s16 name;
       cXyz from;
@@ -124,7 +124,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
         &find);
     if (find.best != nullptr) {
       const s16 ang =
-          s16(find.best->shape_angle.y + s16(s_talkAngle * 182.044f));
+          s16(find.best->shape_angle.y + s16(s_talk_angle * 182.044f));
       cXyz p(find.best->current.pos.x + 120.0f * cM_ssin(ang),
              find.best->current.pos.y + 20.0f,
              find.best->current.pos.z + 120.0f * cM_scos(ang));
@@ -138,19 +138,19 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
         body->mAcch.m_ground_h = -G_CM3D_F_INF;
         body->shape_angle.y = body->current.angle.y = s16(ang + 0x8000);
       }
-      s_talkId = fopAcM_GetID(find.best);
-      s_talkWait = 20;
+      s_talk_id = fopAcM_GetID(find.best);
+      s_talk_wait = 20;
     }
     ::zm::dev("headturn lab: put by {:#x} ({}), angle {}", talk_to,
-              find.best != nullptr ? 1 : 0, s_talkAngle);
+              find.best != nullptr ? 1 : 0, s_talk_angle);
   }
-  if (s_talkId != fpcM_ERROR_PROCESS_ID_e && --s_talkWait <= 0 &&
+  if (s_talk_id != fpcM_ERROR_PROCESS_ID_e && --s_talk_wait <= 0 &&
       !::dComIfGp_event_runCheck()) {
-    fopAc_ac_c* npc = ::fopAcM_SearchByID(s_talkId);
+    fopAc_ac_c* npc = ::fopAcM_SearchByID(s_talk_id);
     const s32 r =
         npc != nullptr ? ::fopAcM_orderTalkEvent(alink, npc, 0, 0) : -1;
     ::zm::dev("headturn lab: talk to it -> {}", int(r));
-    s_talkId = fpcM_ERROR_PROCESS_ID_e;
+    s_talk_id = fpcM_ERROR_PROCESS_ID_e;
   }
   if (!order || ::dComIfGp_event_runCheck()) {
     return;
@@ -165,7 +165,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
 // setNeckAngle (port rule): his sideways look limit - TP's (mBasic
 // mHeadMaxTurnHorizontal) while he looks at his talk partner, WW's otherwise
 s16 zm_neck_max_h(daPy_lk_c* b, s16 ww) {
-  return (s_zmHeadTalk && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e)
+  return (s_zm_head_talk && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e)
              ? s16(::daAlinkHIO_basic_c0::m.mHeadMaxTurnHorizontal)
              : ww;
 }

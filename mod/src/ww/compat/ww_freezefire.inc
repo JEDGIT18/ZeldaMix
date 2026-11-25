@@ -48,20 +48,20 @@ namespace {
 constexpr s16 kFreezeTime = 10;      // daAlinkHIO_damage_c0::m.mFreezeTime
 constexpr s16 kFreezeTimer = 90;     // procDamageInit: mIceFreezeTimer
 constexpr f32 kFreezeHoldFrame = 7;  // procDamageInit: frame_ctrl->setEnd(7)
-s16 s_iceWait = 0;                   // TP mIceDamageWaitTimer
+s16 s_ice_wait = 0;                  // TP mIceDamageWaitTimer
 // His stick's direction last frozen frame (a turn over 0x1000 counts).
-s16 s_prevStick = 0;
-bool s_frozenLook = false;  // drawn frozen (TP FLG1_FREEZE_DAMAGE)
+s16 s_prev_stick = 0;
+bool s_frozen_look = false;  // drawn frozen (TP FLG1_FREEZE_DAMAGE)
 // -1 none; -2 the proc that follows an ice blow (taken in zm_freeze_frame); -3
 // TP's freezing water event (until a puppet frame outside it).
-int s_frozenProc = -1;  // ... while this proc runs
+int s_frozen_proc = -1;  // ... while this proc runs
 // The tint last written to TP Link's TevColor (zm_freeze_apply_tint).
 GXColorS10 s_tint = {0, 0, 0, 0};
 // WW's ice look as TP's TevColor (signed, added after his lighting: less red,
 // more blue - icy)
-s16 g_zmFreezeTint[3] = {-10, 60, 150};  // dev ZM_DEV_FREEZETINT=r,g,b
+s16 g_zm_freeze_tint[3] = {-10, 60, 150};  // dev ZM_DEV_FREEZETINT=r,g,b
 
-// Reads ZM_DEV_FREEZETINT=r,g,b into g_zmFreezeTint, on the first call only.
+// Reads ZM_DEV_FREEZETINT=r,g,b into g_zm_freeze_tint, on the first call only.
 void zm_freeze_tint_tune() {
   static bool s_done = false;
   if (s_done) {
@@ -71,9 +71,9 @@ void zm_freeze_tint_tune() {
   if (const char* t = std::getenv("ZM_DEV_FREEZETINT")) {
     int r, g, bl;
     if (std::sscanf(t, "%d,%d,%d", &r, &g, &bl) == 3) {
-      g_zmFreezeTint[0] = s16(r);
-      g_zmFreezeTint[1] = s16(g);
-      g_zmFreezeTint[2] = s16(bl);
+      g_zm_freeze_tint[0] = s16(r);
+      g_zm_freeze_tint[1] = s16(g);
+      g_zm_freeze_tint[2] = s16(bl);
     }
   }
 }
@@ -121,8 +121,8 @@ int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
 // Turns his frozen look (the ice tint) on or off; on, it ends when the proc he
 // is in now ends (zm_freeze_frame). TP Link's FLG1_FREEZE_DAMAGE follows it.
 void zm_frozen_look(daPy_lk_c* b, bool on) {
-  s_frozenLook = on;
-  s_frozenProc = on ? b->mCurProc : -1;
+  s_frozen_look = on;
+  s_frozen_proc = on ? b->mCurProc : -1;
   // TP's objects (Midna) read TP Link's
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     if (on) {
@@ -182,13 +182,13 @@ void zm_freeze_apply_tint() {
     return;
   }
   GXColorS10 want = {0, 0, 0, 0};
-  if (s_frozenLook) {
-    want = {g_zmFreezeTint[0], g_zmFreezeTint[1], g_zmFreezeTint[2], 0};
-  } else if (s_iceWait > 0) {
-    const f32 t = f32(s_iceWait) / f32(kFreezeTime);
-    want = {s16(g_zmFreezeTint[0] * t * 0.5f),
-            s16(g_zmFreezeTint[1] * t * 0.5f),
-            s16(g_zmFreezeTint[2] * t * 0.5f), 0};
+  if (s_frozen_look) {
+    want = {g_zm_freeze_tint[0], g_zm_freeze_tint[1], g_zm_freeze_tint[2], 0};
+  } else if (s_ice_wait > 0) {
+    const f32 t = f32(s_ice_wait) / f32(kFreezeTime);
+    want = {s16(g_zm_freeze_tint[0] * t * 0.5f),
+            s16(g_zm_freeze_tint[1] * t * 0.5f),
+            s16(g_zm_freeze_tint[2] * t * 0.5f), 0};
   }
   a->tevStr.TevColor = want;
   s_tint = want;
@@ -232,7 +232,7 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
   // TP field_0x300a: frames frozen (a quarter heart every 45)
   mProcVar1.m34D2 = 0;
   mProcVar6.m3570 = 0;  // 0 freezing, 1 frozen (held), 2 breaking out
-  s_prevStick = m34DC;
+  s_prev_stick = m34DC;
   zm_frozen_look(this, true);
   voiceStart(2);  // (TP: its freeze voice; WW's damage voice)
   seStartMapInfo(JA_SE_LK_FREEZE);
@@ -270,10 +270,10 @@ BOOL daPy_lk_c::procZmFreeze() {
   if (mItemTrigger & (BTN_A | BTN_B)) {
     mProcVar0.m34D0 -= 2;
   }
-  if (mStickDistance > 0.05f && std::abs(s16(m34DC - s_prevStick)) > 0x1000) {
+  if (mStickDistance > 0.05f && std::abs(s16(m34DC - s_prev_stick)) > 0x1000) {
     mProcVar0.m34D0 -= 2;
   }
-  s_prevStick = m34DC;
+  s_prev_stick = m34DC;
   if (mProcVar0.m34D0 < 0) {
     mProcVar0.m34D0 = 0;
   }
@@ -304,24 +304,24 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
       b->checkModeFlg(daPy_lk_c::ModeFlg_DAMAGE) || b->mDamageWaitTimer > 0 ||
       b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) ||
       b->checkModeFlg(daPy_lk_c::ModeFlg_HANG)) {
-    s_iceWait = 0;  // TP: invincible (mDamageTimer) - the count starts again
+    s_ice_wait = 0;  // TP: invincible (mDamageTimer) - the count starts again
     return FALSE;
   }
   s16 angle = 0;
   const int kind = zm_freeze_poly(b, &angle);
   if (kind == 0) {
-    s_iceWait = s_iceWait > 3 ? s16(s_iceWait - 3) : s16(0);
+    s_ice_wait = s_ice_wait > 3 ? s16(s_ice_wait - 3) : s16(0);
     return FALSE;
   }
-  if (++s_iceWait < kFreezeTime) {
+  if (++s_ice_wait < kFreezeTime) {
     return FALSE;
   }
-  s_iceWait = 0;
+  s_ice_wait = 0;
   b->changePlayer(b);
   // TP: checkPolyDamage 0x80 -> the Zora Armor's weakness
-  g_zmIceDamage = true;
+  g_zm_ice_damage = true;
   b->setDamagePoint(-1.0f);
-  g_zmIceDamage = false;
+  g_zm_ice_damage = false;
   ::zm::dev("freeze: on TP's freezing ice ({}) {} frames",
             kind == 1 ? "floor" : (kind == 2 ? "wall" : "wall, blown back"),
             int(kFreezeTime));
@@ -347,10 +347,10 @@ BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
   // freeze him where he is
   if (spl == 7 || spl == 2 || spl == 10 || b->checkPlayerFly() || spl == 6 ||
       spl == 1 || spl == 9) {
-    // WW's large damage follows (the proc changes: s_frozenProc is set in the
+    // WW's large damage follows (the proc changes: s_frozen_proc is set in the
     // frame)
     zm_frozen_look(b, true);
-    s_frozenProc = -2;
+    s_frozen_proc = -2;
     b->seStartMapInfo(JA_SE_LK_FREEZE);
     zm_freeze_smoke(b);
     ::zm::dev("freeze: ice blow (class {}) - blown back frozen", spl);
@@ -366,10 +366,10 @@ BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
 void zm_freeze_frame(daPy_lk_c* b) {
   zm_freeze_tint_tune();
   // the large damage the ice blow started
-  if (s_frozenProc == -2) {
-    s_frozenProc = b->mCurProc;
+  if (s_frozen_proc == -2) {
+    s_frozen_proc = b->mCurProc;
   }
-  if (s_frozenLook && s_frozenProc >= 0 && b->mCurProc != s_frozenProc) {
+  if (s_frozen_look && s_frozen_proc >= 0 && b->mCurProc != s_frozen_proc) {
     zm_frozen_look(b, false);
   }
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_FREEZE_e &&
@@ -431,7 +431,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       puppet_anm = daPy_lk_c::ANM_SWIMWAIT;
       zm_frozen_look(b, true);
       // until the event ends (zm_freeze_frame doesn't run in events)
-      s_frozenProc = -3;
+      s_frozen_proc = -3;
       b->seStartMapInfo(JA_SE_LK_FREEZE);
       zm_freeze_smoke(b);
       ::zm::dev("event: WW frozen in TP's freezing water");
@@ -439,7 +439,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
     return true;
   }
-  if (s_frozenProc == -3) {
+  if (s_frozen_proc == -3) {
     zm_frozen_look(b, false);
   }
   return false;

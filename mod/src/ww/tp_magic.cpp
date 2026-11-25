@@ -121,9 +121,9 @@ constexpr u32 kSeJarBound = 0x6A07;  // JA_SE_OBJ_M_POT_BOUND
 // every 2 steps
 constexpr float kFillRate = 1.25f;
 
-float g_shown = -1.0f;     // the meter's shown value (magic)
-float g_shownMax = -1.0f;  // the meter's shown length (magic): grows 1 a frame
-int g_step = 0;            // fill/drain steps (gauge sound every 2nd)
+float g_shown = -1.0f;      // the meter's shown value (magic)
+float g_shown_max = -1.0f;  // the meter's shown length (magic): grows 1 a frame
+int g_step = 0;             // fill/drain steps (gauge sound every 2nd)
 // The meter the shown values belong to (a new one, at a stage load, restarts
 // them).
 const dMeter2_c* g_meter = nullptr;
@@ -191,12 +191,12 @@ void update_shown(const dMeter2_c* meter) {
   if (meter != g_meter || g_shown < 0.0f) {
     g_meter = meter;
     g_shown = magic;
-    g_shownMax = max;
+    g_shown_max = max;
   }
-  if (g_shownMax < max) {
-    g_shownMax = std::fmin(max, g_shownMax + 1.0f);
-  } else if (g_shownMax > max) {
-    g_shownMax = std::fmax(max, g_shownMax - 1.0f);
+  if (g_shown_max < max) {
+    g_shown_max = std::fmin(max, g_shown_max + 1.0f);
+  } else if (g_shown_max > max) {
+    g_shown_max = std::fmax(max, g_shown_max - 1.0f);
   }
   if (g_shown < magic) {
     g_shown = std::fmin(magic, g_shown + kFillRate);
@@ -316,9 +316,9 @@ void lab_save() {
 void lab_magic() {
   lab_table_dump();
   // ZM_DEV_HURRICANE=1: the Hurricane Spin learned (its save bit) once in play
-  static bool s_hurDone = false;
-  if (!s_hurDone && daPy_getPlayerActorClass() != nullptr) {
-    s_hurDone = true;
+  static bool s_hur_done = false;
+  if (!s_hur_done && daPy_getPlayerActorClass() != nullptr) {
+    s_hur_done = true;
     if (const char* h = std::getenv("ZM_DEV_HURRICANE");
         h != nullptr && *h == '1') {
       hurricane_grant();
@@ -463,7 +463,7 @@ void draw_meter(dMeter2Draw_c* d) {
   if (link_tp_mode()) {
     return;
   }
-  if (!magic_granted() || g_shownMax <= 0.0f || d->mpLifeParent == nullptr) {
+  if (!magic_granted() || g_shown_max <= 0.0f || d->mpLifeParent == nullptr) {
     return;
   }
   const float hud = d->mpLifeParent->getAlphaRate();
@@ -510,7 +510,7 @@ void draw_meter(dMeter2Draw_c* d) {
   const float x0 = left + (15.0f + s_tune[0]) * u;
   const float cy = bottom + (1.5f + 14.6f + s_tune[1]) * u;  // frame centre
   // bar length (190 at 16, 380 at 32)
-  const float full = 380.0f * g_shownMax / 32.0f;
+  const float full = 380.0f * g_shown_max / 32.0f;
   const float fill = 380.0f * g_shown / 32.0f;
 
   J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
@@ -646,10 +646,10 @@ struct JarModel {
 // its size.
 JarModel g_jars[16];
 // The small and large jar models' data, loaded on first use.
-J3DModelData* g_jarData[2] = {nullptr, nullptr};
+J3DModelData* g_jar_data[2] = {nullptr, nullptr};
 // The heap they were loaded on (his resource heap: a new one drops them).
-JKRHeap* g_jarHeap = nullptr;
-bool g_jarMissing = false;  // the converted jar models are missing: none drawn
+JKRHeap* g_jar_heap = nullptr;
+bool g_jar_missing = false;  // the converted jar models are missing: none drawn
 
 // Makes `h` the current heap while it lives.
 struct HeapScope {
@@ -663,23 +663,23 @@ struct HeapScope {
 // in use).
 J3DModel* jar_model(daItem_c* it) {
   JKRHeap* heap = ww_res_heap();
-  if (!heap || g_jarMissing) {
+  if (!heap || g_jar_missing) {
     return nullptr;
   }
-  if (heap != g_jarHeap) {  // HD Link (re)loaded: his heap is new
-    g_jarHeap = heap;
-    g_jarData[0] = g_jarData[1] = nullptr;
+  if (heap != g_jar_heap) {  // HD Link (re)loaded: his heap is new
+    g_jar_heap = heap;
+    g_jar_data[0] = g_jar_data[1] = nullptr;
     for (JarModel& j : g_jars) {
       j = JarModel();
     }
   }
   const bool large = it->m_itemNo == kLargeJar;
-  J3DModelData*& data = g_jarData[large ? 1 : 0];
+  J3DModelData*& data = g_jar_data[large ? 1 : 0];
   if (!data) {
     u8* bmd = ww_res_load(large ? "always/mpodb.bmd" : "always/mpoda.bmd");
     if (!bmd) {
       zm::dev("magic jar: always/mpoda.bmd / mpodb.bmd missing (reconvert)");
-      g_jarMissing = true;
+      g_jar_missing = true;
       return nullptr;
     }
     HeapScope scope(heap);

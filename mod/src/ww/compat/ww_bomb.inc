@@ -40,7 +40,7 @@ f32 zm_tp_bomb_damage() {
 }
 
 namespace {
-int s_zmBombPutBtn = -1;  // a bombling to set down (from the next execute)
+int s_zm_bomb_put_btn = -1;  // a bombling to set down (from the next execute)
 }  // namespace
 
 // Makes TP's player bomb of the item on button `btn` between his hands, with
@@ -59,7 +59,7 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     // can't be held: TP's bombling looks for the floor within 100 below it as
     // it is made (daNbomb_c::create) and blows up without one - made at his
     // raised hands it went off at once.
-    s_zmBombPutBtn = btn;
+    s_zm_bomb_put_btn = btn;
     return nullptr;
   }
   fopAc_ac_c* bomb = tp_item == ::dItemNo_WATER_BOMB_e
@@ -101,11 +101,11 @@ struct ZmBomb {
   f32 fx_scale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
 };
 // The bombs with his WW look (zm_bomb_register takes a free entry).
-ZmBomb s_zmBombs[4];
+ZmBomb s_zm_bombs[4];
 
 // Returns the entry of TP bomb process `id`, or null.
 ZmBomb* zm_bomb_of(fpc_ProcID id) {
-  for (ZmBomb& b : s_zmBombs) {
+  for (ZmBomb& b : s_zm_bombs) {
     if (b.id == id && id != fpcM_ERROR_PROCESS_ID_e) {
       return &b;
     }
@@ -129,7 +129,7 @@ void zm_bomb_stop_fuse(ZmBomb& b) {
 // own, with WW's fuse colour. With no free entry or no model it keeps TP's.
 void zm_bomb_register(fopAc_ac_c* bomb) {
   ZmBomb* slot = nullptr;
-  for (ZmBomb& b : s_zmBombs) {
+  for (ZmBomb& b : s_zm_bombs) {
     if (b.id == fpcM_ERROR_PROCESS_ID_e) {
       slot = &b;
       break;
@@ -183,7 +183,7 @@ bool zm_bomb_is_his(fopAc_ac_c* bomb) {
 // by address only: whether a pointer is one of his live bombs (safe on any
 // pointer)
 bool zm_bomb_is_his_ptr(const void* p) {
-  for (const ZmBomb& b : s_zmBombs) {
+  for (const ZmBomb& b : s_zm_bombs) {
     if (b.actor == p && p != nullptr && b.id != fpcM_ERROR_PROCESS_ID_e) {
       return true;
     }
@@ -303,17 +303,17 @@ void zm_bomb_forget(fopAc_ac_c* bomb) {
 // WW's put-down lets go of what it holds: the animation stopped, or cancelled
 // below field_0x70), then TP's bombling scuttles off on its own.
 namespace {
-int s_zmBombPutUse = -1;  // the button of the bombling being set down
+int s_zm_bomb_put_use = -1;  // the button of the bombling being set down
 }  // namespace
 
 // Starts setting down the bombling zm_tp_bomb_create asked for, if any.
 // start of his execute (ww_grab.inc zm_grab_execute)
 void zm_bomb_put_start(daPy_lk_c* link) {
-  if (s_zmBombPutBtn < 0) {
+  if (s_zm_bomb_put_btn < 0) {
     return;
   }
-  const int btn = s_zmBombPutBtn;
-  s_zmBombPutBtn = -1;
+  const int btn = s_zm_bomb_put_btn;
+  s_zm_bomb_put_btn = -1;
   link->procZmBombPut_init(btn);
 }
 
@@ -327,7 +327,7 @@ BOOL daPy_lk_c::procZmBombPut_init(int btn) {
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
   current.angle.y = shape_angle.y;
-  s_zmBombPutUse = btn;
+  s_zm_bomb_put_use = btn;
   return TRUE;
 }
 
@@ -340,7 +340,7 @@ BOOL daPy_lk_c::procZmBombPut() {
   if (!done && !cancel) {
     return TRUE;
   }
-  if (s_zmBombPutUse >= 0) {
+  if (s_zm_bomb_put_use >= 0) {
     // on the ground under his hands (TP: at his feet)
     MtxP l = mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
     MtxP r = mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
@@ -350,11 +350,12 @@ BOOL daPy_lk_c::procZmBombPut() {
     if (insect != nullptr) {
       // TP: field_0x2fcf++ (live bomblings)
       ++::daAlink_getAlinkActorClass()->field_0x2fcf;
-      zm_bomb_use(s_zmBombPutUse);
+      zm_bomb_use(s_zm_bomb_put_use);
     }
-    ::zm::dev("bomb: TP bombling set down for button {} -> {}", s_zmBombPutUse,
+    ::zm::dev("bomb: TP bombling set down for button {} -> {}",
+              s_zm_bomb_put_use,
               insect != nullptr ? int(fopAcM_GetID(insect)) : -1);
-    s_zmBombPutUse = -1;
+    s_zm_bomb_put_use = -1;
   }
   if (done) {
     return checkNextMode(0);

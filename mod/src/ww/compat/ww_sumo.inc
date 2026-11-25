@@ -29,9 +29,9 @@
 // hidden, his casual hair) and, as TP, no sword or shield.
 
 namespace {
-bool s_smShown = false;         // drawn on TP's sumo procs last frame
-int s_smTpAnm = -1;             // the TP sumo animation shown (ANM_SUMOU_*)
-daPy_lk_c* s_smBody = nullptr;  // his body (for his voice)
+bool s_sm_shown = false;         // drawn on TP's sumo procs last frame
+int s_sm_tp_anm = -1;            // the TP sumo animation shown (ANM_SUMOU_*)
+daPy_lk_c* s_sm_body = nullptr;  // his body (for his voice)
 
 // Returns true for TP's sumo procs (PROC_SUMOU_READY to PROC_SUMOU_SHIKO).
 bool zm_sumo_proc(int p) {
@@ -122,9 +122,9 @@ constexpr ZmSumoPose kSumoPoses[] = {
 constexpr f32 kShikoLand = 127.0f, kLoseLand = 37.0f;
 // the loss: 0 standing .. 1 on his back (his place follows TP's root joint:
 // zm_puppet_sumo_place)
-f32 s_smLie = 0.0f;
+f32 s_sm_lie = 0.0f;
 // The loss: he lies on the floor (his height then the floor's).
-bool s_smLanded = false;
+bool s_sm_landed = false;
 // For the poses not in proportion (the stomp, the loss, knocked down): sets
 // `ww`, `frame` and `tip` (his tilt back) for TP's animation `tp_anm` at TP's
 // frame `f` and returns true. Returns false for the others, with `tip` 0.
@@ -146,23 +146,23 @@ bool zm_sumo_own(int tp_anm, f32 f, int* ww, f32* frame, s16* tip) {
     case ::daAlink_c::ANM_SUMOU_LOSE_GORON:
       if (f < kLoseLand) {
         // (eased: a slap throws him from TP's frame 24 on at once)
-        cLib_chaseF(&s_smLie,
+        cLib_chaseF(&s_sm_lie,
                     std::clamp((f - 14.0f) / (kLoseLand - 14.0f), 0.0f, 1.0f),
                     0.1f);
-        s_smLanded = false;
+        s_sm_landed = false;
         *ww = daPy_lk_c::ANM_DAMFF;
         *frame = 0.0f;
-        *tip = s16(-16383.0f * s_smLie);
+        *tip = s16(-16383.0f * s_sm_lie);
       } else {
-        s_smLie = 1.0f;
-        s_smLanded = true;
+        s_sm_lie = 1.0f;
+        s_sm_landed = true;
         *ww = daPy_lk_c::ANM_DAMFFUP;
         *frame = std::min(f - kLoseLand, 7.0f);
       }
       return true;
     case ::daAlink_c::ANM_SUMOU_KNOCKED_DOWN:
-      s_smLie = 1.0f;
-      s_smLanded = true;
+      s_sm_lie = 1.0f;
+      s_sm_landed = true;
       *ww = daPy_lk_c::ANM_DAMFFUP;
       *frame = 7.0f;
       return true;
@@ -257,17 +257,17 @@ void zm_sumo_look(daPy_lk_c* b) {
 // puppet frame (TP's events change them for the bout). False: TP Link isn't
 // wrestling.
 bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
-  s_smBody = b;
+  s_sm_body = b;
   // (his clothes run in his own frames only: TP's events dress him for the
   // bout)
   zm_armour_tunic(b);
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  s_smShown = a != nullptr && zm_sumo_proc(tp_proc);
-  if (!s_smShown) {
-    if (s_smTpAnm != -1) {
+  s_sm_shown = a != nullptr && zm_sumo_proc(tp_proc);
+  if (!s_sm_shown) {
+    if (s_sm_tp_anm != -1) {
       b->m34F2 = 0;
     }
-    s_smTpAnm = -1;
+    s_sm_tp_anm = -1;
     return false;
   }
   const int tp_anm = zm_sumo_tp_anime(a);
@@ -283,9 +283,9 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   b->m34C2 = 1;
   if (tp_anm != ::daAlink_c::ANM_SUMOU_LOSE &&
       tp_anm != ::daAlink_c::ANM_SUMOU_LOSE_GORON) {
-    s_smLie = 0.0f;
+    s_sm_lie = 0.0f;
   }
-  s_smLanded = tp_anm == ::daAlink_c::ANM_SUMOU_GET_UP;
+  s_sm_landed = tp_anm == ::daAlink_c::ANM_SUMOU_GET_UP;
   int ww = pose->ww;
   f32 own = -1.0f;
   s16 tip = 0;
@@ -294,7 +294,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   const s16 old_tip = b->m34F2;
   b->m34F2 = tip;  // (WW's throw tips him back: joint 0)
-  if (puppet_anm != ww || (tp_anm != s_smTpAnm && own < 0.0f)) {
+  if (puppet_anm != ww || (tp_anm != s_sm_tp_anm && own < 0.0f)) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), 0.0f, 0.0f, -1, 4.0f);
     // (the blend starts tipped, as in WW's procLargeDamageUp_init)
     if (old_tip != 0) {
@@ -306,7 +306,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
         tp_anm, a->mUnderFrameCtrl[0].getFrame(), ww, pose->what, tp_proc,
         int(a->mMode));
   }
-  s_smTpAnm = tp_anm;
+  s_sm_tp_anm = tp_anm;
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const f32 end = f32(fc.getEnd());
   J3DAnmTransform* tp_pack = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
@@ -344,8 +344,8 @@ void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
   }
   // (not the stomp: TP's root sways over his standing leg there, and WW's stomp
   // stands on both - he slid)
-  if (s_smTpAnm == ::daAlink_c::ANM_SUMOU_SHIKO ||
-      s_smTpAnm == ::daAlink_c::ANM_SUMOU_SHIKO_WAIT) {
+  if (s_sm_tp_anm == ::daAlink_c::ANM_SUMOU_SHIKO ||
+      s_sm_tp_anm == ::daAlink_c::ANM_SUMOU_SHIKO_WAIT) {
     return;
   }
   MtxP root = tp->mpLinkModel->getAnmMtx(0);
@@ -354,13 +354,13 @@ void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
   // thrown off: TP's root is 102 over his feet standing, 20 lying (TP's
   // position itself jumps up 70 at the start of the throw:
   // d_a_alink_sumou.inc:818); on the floor, the floor's
-  if (s_smLanded) {
+  if (s_sm_landed) {
     if (const f32 g = tp->mLinkAcch.GetGroundH(); g > -1.0e8f) {
       pos->y = g;
     }
-  } else if (s_smTpAnm == ::daAlink_c::ANM_SUMOU_LOSE ||
-             s_smTpAnm == ::daAlink_c::ANM_SUMOU_LOSE_GORON) {
-    pos->y = root[1][3] - 102.0f + 82.0f * s_smLie;
+  } else if (s_sm_tp_anm == ::daAlink_c::ANM_SUMOU_LOSE ||
+             s_sm_tp_anm == ::daAlink_c::ANM_SUMOU_LOSE_GORON) {
+    pos->y = root[1][3] - 102.0f + 82.0f * s_sm_lie;
   }
 }
 
@@ -369,7 +369,7 @@ void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
 // is dropped).
 bool zm_sumo_tp_voice(u32 tp_voice) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || s_smBody == nullptr ||
+  if (a == nullptr || s_sm_body == nullptr ||
       !(a->getSumouMode() || zm_sumo_proc(a->mProcID))) {
     return false;
   }
@@ -392,7 +392,7 @@ bool zm_sumo_tp_voice(u32 tp_voice) {
     case ::Z2SE_AL_V_SUMO_FALL_LOSE: v = 3; break;
     default: return false;
   }
-  s_smBody->voiceStart(u32(v));
+  s_sm_body->voiceStart(u32(v));
   ::zm::dev("sumo: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }

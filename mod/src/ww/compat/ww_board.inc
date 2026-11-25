@@ -30,24 +30,24 @@
 
 namespace {
 // drawn on the board last frame (puppet on TP's board procs)
-bool s_bdShown = false;
-f32 s_bdBob = 0.0f;     // the stance bob's phase (as the Spinner's)
-f32 s_bdCrouch = 0.0f;  // 0 standing .. 1 crouched (TP's A crouch)
-int s_bdLand = 0;       // frames of TP's landing dip left (setBoardLandAnime)
-int s_bdLastProc = -1;  // TP Link's proc last frame
+bool s_bd_shown = false;
+f32 s_bd_bob = 0.0f;      // the stance bob's phase (as the Spinner's)
+f32 s_bd_crouch = 0.0f;   // 0 standing .. 1 crouched (TP's A crouch)
+int s_bd_land = 0;        // frames of TP's landing dip left (setBoardLandAnime)
+int s_bd_last_proc = -1;  // TP Link's proc last frame
 // TP's ride ended in its back jump (not snow): WW's back flip takes over
-bool s_bdBackJump = false;
+bool s_bd_back_jump = false;
 // Set by each puppet frame (zm_puppet_board), cleared by zm_board_frame: the
 // ZM_DEV_ICELEAFPOS lab restarts its count while TP's event runs Link.
-bool s_bdPuppetFrame = false;
-bool s_bdLabPut = false;   // lab: put at ZM_DEV_ICELEAFPOS
-int s_bdPuppetFrames = 0;  // lab (ZM_DEV_ICELEAFPOS): TP's event ran Link
+bool s_bd_puppet_frame = false;
+bool s_bd_lab_put = false;   // lab: put at ZM_DEV_ICELEAFPOS
+int s_bd_puppet_frames = 0;  // lab (ZM_DEV_ICELEAFPOS): TP's event ran Link
 
 // TP restarted its board cut this frame (its swing voice): WW swings again
-bool s_bdReswing = false;
-bool s_bdStart = false;     // he got on this frame (zm_board_start)
-f32 s_bdStartSpeed = 0.0f;  // TP's hop speed
-s16 s_bdStartYaw = 0;       // and its facing
+bool s_bd_reswing = false;
+bool s_bd_start = false;      // he got on this frame (zm_board_start)
+f32 s_bd_start_speed = 0.0f;  // TP's hop speed
+s16 s_bd_start_yaw = 0;       // and its facing
 
 // Returns whether `p` is one of TP Link's board procs (PROC_BOARD_RIDE to
 // PROC_BOARD_CUT_TURN).
@@ -101,9 +101,9 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   a->field_0x34d4 = wait_base;
   a->field_0x280c.setData(leaf);
   // (zm_board_handoff: his ground, speed and pose go to TP Link after this)
-  s_bdStartSpeed = a->mNormalSpeed;
-  s_bdStart = true;
-  s_bdStartYaw = a->shape_angle.y;
+  s_bd_start_speed = a->mNormalSpeed;
+  s_bd_start = true;
+  s_bd_start_yaw = a->shape_angle.y;
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
   ::zm::ww_request_handoff("board");  // TP's code runs the hop this frame
@@ -120,15 +120,15 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
 // before procBoardRide looks) - with his ground and speed it put him on the
 // leaf with no hop
 void zm_board_handoff(::daAlink_c* a) {
-  if (!s_bdStart) {
+  if (!s_bd_start) {
     return;
   }
-  s_bdStart = false;
+  s_bd_start = false;
   a->mLinkAcch.ClrGroundHit();
-  a->mNormalSpeed = s_bdStartSpeed;
-  a->speed.y = 24.0f;                      // (TP procBoardRideInit's hop)
-  a->shape_angle.set(0, s_bdStartYaw, 0);  // (its facing: toward the leaf)
-  a->current.angle.y = s_bdStartYaw;
+  a->mNormalSpeed = s_bd_start_speed;
+  a->speed.y = 24.0f;                        // (TP procBoardRideInit's hop)
+  a->shape_angle.set(0, s_bd_start_yaw, 0);  // (its facing: toward the leaf)
+  a->current.angle.y = s_bd_start_yaw;
   a->onModeFlg(2);  // (PROC_BOARD_RIDE: mode 0x22, in the air)
 }
 
@@ -160,21 +160,21 @@ bool zm_board_check(daPy_lk_c* b) {
 // (procBackJump) from there; his tilt off. (TP's back jump frame has no puppet
 // frame: TP Link's ride is over then, so its proc is read here)
 void zm_board_pre(daPy_lk_c* b) {
-  if (!s_bdShown) {
+  if (!s_bd_shown) {
     return;
   }
-  s_bdShown = false;
+  s_bd_shown = false;
   b->shape_angle.x = b->current.angle.x = 0;
   b->shape_angle.z = b->current.angle.z = 0;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a != nullptr &&
-      (s_bdBackJump || a->mProcID == ::daAlink_c::PROC_BACK_JUMP) &&
+      (s_bd_back_jump || a->mProcID == ::daAlink_c::PROC_BACK_JUMP) &&
       b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     b->shape_angle.y = a->shape_angle.y;
     b->procBackJump_init();
     ::zm::dev("board: off the leaf - WW back flip (TP back jump)");
   }
-  s_bdBackJump = false;
+  s_bd_back_jump = false;
 }
 
 // After his execute (ww_body.inc): TP Link's roll crash flag from his (TP
@@ -200,16 +200,16 @@ void zm_board_frame(daPy_lk_c* b) {
     // (after the scene: it starts as he arrives; a puppet frame = an event)
     static bool s_done = false;
     // (Yeto's scene: a long one - not the stage's arrival)
-    if (s_bdPuppetFrame || s_bdPuppetFrames < 300) {
+    if (s_bd_puppet_frame || s_bd_puppet_frames < 300) {
       s_n = 0;
     }
-    s_bdPuppetFrame = false;
+    s_bd_puppet_frame = false;
     cXyz p;
     f32 yaw = 0.0f;
     if (!s_done && ++s_n == 45 &&
         std::sscanf(s_pos, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) == 4) {
       s_done = true;
-      s_bdLabPut = true;
+      s_bd_lab_put = true;
       b->current.pos = b->old.pos = p;
       a->current.pos = a->old.pos = p;
       b->mAcch.m_gnd.ClearPi();
@@ -266,7 +266,7 @@ void zm_board_frame(daPy_lk_c* b) {
                                  std::getenv("ZM_DEV_ICELEAF")[0] == '3';
       s_fake) {
     static int s_wait = 0;
-    if (s_bdLabPut && ++s_wait == 60) {
+    if (s_bd_lab_put && ++s_wait == 60) {
       a->onResetFlg0(::daPy_py_c::RFLG0_FRONT_ROLL_CRASH);
       ::zm::dev("lab: roll crash flag set (ice leaf drop)");
     }
@@ -280,17 +280,17 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (a == nullptr) {
     return false;
   }
-  const int last = s_bdLastProc;
-  s_bdLastProc = tp_proc;
-  s_bdPuppetFrame = true;
-  ++s_bdPuppetFrames;
+  const int last = s_bd_last_proc;
+  s_bd_last_proc = tp_proc;
+  s_bd_puppet_frame = true;
+  ++s_bd_puppet_frames;
   if (tp_proc == ::daAlink_c::PROC_BACK_JUMP && zm_board_proc(last)) {
-    s_bdBackJump = true;
+    s_bd_back_jump = true;
   }
   if (!zm_board_proc(tp_proc)) {
     return false;
   }
-  s_bdShown = true;
+  s_bd_shown = true;
   // lab: ZM_DEV_BOARDPOS=x,y,z,yawDeg - once on the leaf, TP Link (the leaf
   // rides on him) put there once: a spot down the course (the bottom: getting
   // off)
@@ -338,8 +338,8 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     return true;
   }
   if (tp_proc == ::daAlink_c::PROC_BOARD_CUT &&
-      (last != ::daAlink_c::PROC_BOARD_CUT || s_bdReswing)) {
-    s_bdReswing = false;
+      (last != ::daAlink_c::PROC_BOARD_CUT || s_bd_reswing)) {
+    s_bd_reswing = false;
     // TP's board swing (setCutDash: its upper body, left / right by combo):
     // WW's swing on his upper body, the stance below
     const bool left = a->mCutType == ::daPy_py_c::CUT_TYPE_DASH_LEFT_BOARD;
@@ -364,25 +364,25 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
        last == ::daAlink_c::PROC_BOARD_TURN ||
        last == ::daAlink_c::PROC_BOARD_CUT_TURN) &&
       tp_proc == ::daAlink_c::PROC_BOARD_WAIT) {
-    s_bdLand = 10;
+    s_bd_land = 10;
   }
   // TP's A crouch (procBoardWait mProcVar5 1 until A is let go: the jump)
   const bool crouch =
       tp_proc == ::daAlink_c::PROC_BOARD_WAIT && a->mProcVar5.field_0x3012 != 0;
-  cLib_addCalc(&s_bdCrouch, crouch ? 1.0f : 0.0f, 0.4f, 0.15f, 0.01f);
+  cLib_addCalc(&s_bd_crouch, crouch ? 1.0f : 0.0f, 0.4f, 0.15f, 0.01f);
   const f32 max_speed = a->mMaxSpeed > 1.0f ? a->mMaxSpeed : 1.0f;
   const f32 v = std::min(1.0f, std::fabs(a->mNormalSpeed) / max_speed);
-  s_bdBob += 0.06f + 0.10f * v;
+  s_bd_bob += 0.06f + 0.10f * v;
   // (ATNJLLAND: 6 frames, crouched 1 .. up 6)
-  f32 f = 3.5f + 2.5f * std::sin(s_bdBob);
+  f32 f = 3.5f + 2.5f * std::sin(s_bd_bob);
   if (air) {
     f = 5.5f;
   }
-  f = f + (1.0f - f) * s_bdCrouch;
-  if (s_bdLand > 0) {  // down to the crouch and back up over 10 frames
-    const f32 t = f32(s_bdLand) / 10.0f;
+  f = f + (1.0f - f) * s_bd_crouch;
+  if (s_bd_land > 0) {  // down to the crouch and back up over 10 frames
+    const f32 t = f32(s_bd_land) / 10.0f;
     f = f + (1.0f - f) * std::sin(t * 3.1415926f);
-    --s_bdLand;
+    --s_bd_land;
   }
   b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
   b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setFrame(f);
@@ -403,7 +403,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // and the lean into turns)
 void zm_board_concat(daPy_lk_c* b) {
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e ||
-      !zm_board_proc(s_bdLastProc)) {
+      !zm_board_proc(s_bd_last_proc)) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -455,7 +455,7 @@ bool zm_board_tp_voice(u32 tp_voice) {
   // (mashing B: TP restarts its cut inside PROC_BOARD_CUT and voices each swing
   // - his swing restarts with it)
   if (a->mProcID == ::daAlink_c::PROC_BOARD_CUT && v <= 1) {
-    s_bdReswing = true;
+    s_bd_reswing = true;
   }
   b->voiceStart(u32(v));
   ::zm::dev("board: TP voice {:#x} -> WW voice {}", tp_voice, v);

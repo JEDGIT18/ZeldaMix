@@ -347,13 +347,13 @@ struct Spent {
   // The attack (its window's `what`) and its frame when last seen.
   const char* what = nullptr;
   f32 now = 0.0f;
-  // When it was spent (s_spentStamp): the lowest is the oldest.
+  // When it was spent (s_spent_stamp): the lowest is the oldest.
   u32 stamp = 0;
   u32 until = 0;  // g_Counter frame its window is over by
 };
 Spent s_spent[8];
 // The last stamp given.
-u32 s_spentStamp = 0;
+u32 s_spent_stamp = 0;
 // Returns the spent attack of enemy `id`; null if it has none.
 Spent* spent_of(fpc_ProcID id) {
   for (Spent& sp : s_spent) {
@@ -416,7 +416,7 @@ void tp_parry_spend(const fopAc_ac_c* a) {
       slot = &sp;
     }
   }
-  *slot = Spent{id, w.what, w.now, ++s_spentStamp,
+  *slot = Spent{id, w.what, w.now, ++s_spent_stamp,
                 static_cast<u32>(g_Counter.mCounter0) +
                     static_cast<u32>(w.end - w.now) + 5};
   int n = 0;
@@ -924,14 +924,14 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   }
   // ZM_DEV_PARRYFOE=oc|rd|dn|mf|sf|tn[:param hex][,2]: one TP enemy 450 ahead,
   // 3 s in (traced each attack); ,2: two
-  static const char* s_foeDev = std::getenv("ZM_DEV_PARRYFOE");
-  if (s_foeDev == nullptr) {
+  static const char* s_foe_dev = std::getenv("ZM_DEV_PARRYFOE");
+  if (s_foe_dev == nullptr) {
     return;
   }
   if (s_frame == 90) {
     char key[8] = {};
-    std::sscanf(s_foeDev, "%7[a-z]", key);
-    const char* colon = std::strchr(s_foeDev, ':');
+    std::sscanf(s_foe_dev, "%7[a-z]", key);
+    const char* colon = std::strchr(s_foe_dev, ':');
     for (const Foe& f : kFoes) {
       if (std::strcmp(f.key, key) != 0) {
         continue;
@@ -951,7 +951,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
           pos.y, pos.z);
       // ",2" after it: a second one beside it (two attackers: tp_parry_spend
       // per enemy)
-      if (std::strstr(s_foeDev, ",2") != nullptr) {
+      if (std::strstr(s_foe_dev, ",2") != nullptr) {
         cXyz pos2(pos.x + 220.0f * cM_scos(yaw), pos.y,
                   pos.z - 220.0f * cM_ssin(yaw));
         const fpc_ProcID id2 = ::fopAcM_create(
@@ -985,14 +985,14 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   // ZM_DEV_PARRYFOEFULL=1: its health back up after each drop (more tries per
   // run; the drop is traced first)
   static const bool s_full = std::getenv("ZM_DEV_PARRYFOEFULL") != nullptr;
-  static int s_maxHealth = 0;
-  if (e->health > s_maxHealth) {
-    s_maxHealth = e->health;
+  static int s_max_health = 0;
+  if (e->health > s_max_health) {
+    s_max_health = e->health;
   }
-  if (s_full && e->health > 0 && e->health < s_maxHealth) {
-    const_cast<fopAc_ac_c*>(e)->health = static_cast<s16>(s_maxHealth);
-    s_health = s_maxHealth;
-    ::zm::dev("parry lab: foe health topped up to {}", s_maxHealth);
+  if (s_full && e->health > 0 && e->health < s_max_health) {
+    const_cast<fopAc_ac_c*>(e)->health = static_cast<s16>(s_max_health);
+    s_health = s_max_health;
+    ::zm::dev("parry lab: foe health topped up to {}", s_max_health);
   }
   const ParryWindow& w = tp_parry_window(e);
   const bool open = w.type != 0 && w.now >= w.start - 1.5f;

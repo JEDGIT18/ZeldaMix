@@ -145,9 +145,9 @@ void set_last_page(int page) {
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
 // The WW arrow on X / Y at the last HUD move (ww_ring_arrow; -2: not read
 // yet), to have TP redraw a button when it changes.
-int g_lastArrow[2] = {-2, -2};
+int g_last_arrow[2] = {-2, -2};
 // the Hero's Charm worn last frame (its X / Y icon changes with it)
-int g_lastCharm = -1;
+int g_last_charm = -1;
 
 bool is_ring_slot(int slot) {
   return slot >= kRingSlot0 && slot < kRingSlot0 + kRingCount;
@@ -934,23 +934,23 @@ HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
   dekuleaf_lab();  // (ww/tp_dekuleaf.cpp: ZM_DEV_LEAFGALLERY)
   for (int i = 0; i < 2; ++i) {
     const int a = ww_ring_arrow(i);
-    if (a != g_lastArrow[i]) {
+    if (a != g_last_arrow[i]) {
       // TP redraws the button (its item "changed")
-      if (g_lastArrow[i] != -2) {
+      if (g_last_arrow[i] != -2) {
         m->mItemStatus[2 * i] = 0xFE;
       }
-      g_lastArrow[i] = a;
+      g_last_arrow[i] = a;
     }
   }
   const int charm = heros_charm_worn() ? 1 : 0;
-  if (charm != g_lastCharm) {
-    for (int i = 0; i < 2 && g_lastCharm >= 0; ++i) {
+  if (charm != g_last_charm) {
+    for (int i = 0; i < 2 && g_last_charm >= 0; ++i) {
       // its icon: worn / not worn
       if (dComIfGp_getSelectItem(i) == kTpHerosCharm) {
         m->mItemStatus[2 * i] = 0xFE;
       }
     }
-    g_lastCharm = charm;
+    g_last_charm = charm;
   }
   return HOOK_CONTINUE;
 }

@@ -31,16 +31,16 @@ namespace ww {
 
 namespace {
 // caught this frame: his grab procs start next execute
-fpc_ProcID s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
+fpc_ProcID s_zm_catch = fpcM_ERROR_PROCESS_ID_e;
 // His put-down reach (WW m35C8: how far past his hands he sets his load down;
 // TP field_0x33e4). His lift measures its own (tww procGrabUp_init: back where
 // it stood). TP's setForceGrab gives 38 (d_a_alink_grab.inc:99)
 constexpr f32 kForceGrabReach = 38.0f;
 // caught (TP's force grab): that reach once his lift of it is over
-fpc_ProcID s_zmForced = fpcM_ERROR_PROCESS_ID_e;
+fpc_ProcID s_zm_forced = fpcM_ERROR_PROCESS_ID_e;
 // his load and its reach, last frame he held one
-fpc_ProcID s_zmHeld = fpcM_ERROR_PROCESS_ID_e;
-f32 s_zmHeldReach = 0.0f;
+fpc_ProcID s_zm_held = fpcM_ERROR_PROCESS_ID_e;
+f32 s_zm_held_reach = 0.0f;
 }  // namespace
 
 // TP's setForceGrab(actor, i_ignoreEvent, i_fromHookshot) rules
@@ -72,8 +72,8 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
   // from its next frame)
   fopAcM_setCarryNow(actor, TRUE);
   link->mActorKeepGrab.setData(actor);
-  s_zmCatch = fopAcM_GetID(actor);
-  s_zmForced = s_zmCatch;
+  s_zm_catch = fopAcM_GetID(actor);
+  s_zm_forced = s_zm_catch;
   ::zm::dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
             int(fopAcM_GetID(actor)), hookshot_ready ? "his hookshot" : "TP");
   return TRUE;
@@ -102,22 +102,22 @@ void zm_grab_execute(daPy_lk_c* link) {
     // 85); one TP gave TP Link by its force grab (a Sol in his hands at a
     // scene's start, d_a_alink.cpp:5107): TP's 38 - his new body's was 0
     link->m35C8 =
-        fopAcM_GetID(held) == s_zmHeld ? s_zmHeldReach : kForceGrabReach;
+        fopAcM_GetID(held) == s_zm_held ? s_zm_held_reach : kForceGrabReach;
     ::zm::dev("grab: put reach {:.0f} ({})", link->m35C8,
-              fopAcM_GetID(held) == s_zmHeld ? "its own" : "TP's force grab");
+              fopAcM_GetID(held) == s_zm_held ? "its own" : "TP's force grab");
   }
   if (fopAc_ac_c* held = link->mActorKeepGrab.getActor()) {
-    if (fopAcM_GetID(held) == s_zmForced &&
+    if (fopAcM_GetID(held) == s_zm_forced &&
         link->mCurProc != daPy_lk_c::daPyProc_GRAB_UP_e &&
-        s_zmCatch == fpcM_ERROR_PROCESS_ID_e) {
-      s_zmForced = fpcM_ERROR_PROCESS_ID_e;
+        s_zm_catch == fpcM_ERROR_PROCESS_ID_e) {
+      s_zm_forced = fpcM_ERROR_PROCESS_ID_e;
       ::zm::dev(
           "grab: caught load's put reach {:.0f} -> {:.0f} (TP setForceGrab)",
           link->m35C8, kForceGrabReach);
       link->m35C8 = kForceGrabReach;
     }
-    s_zmHeld = fopAcM_GetID(held);
-    s_zmHeldReach = link->m35C8;
+    s_zm_held = fopAcM_GetID(held);
+    s_zm_held_reach = link->m35C8;
   }
   // TP's objects ask TP Link's grab (getGrabActorID)
   ::zm::tp_grab_mirror(link->mActorKeepGrab.getActor());
@@ -126,43 +126,44 @@ void zm_grab_execute(daPy_lk_c* link) {
   // 2, 0x2000, 0x800 each frame of the put)
   {
     static bool s_asked = false, s_turn = false;
-    static cXyz s_askedPos;
-    static s16 s_turnAngle = 0;
-    static int s_lastProc = -1;
+    static cXyz s_asked_pos;
+    static s16 s_turn_angle = 0;
+    static int s_last_proc = -1;
     cXyz pos;
     const bool asked = ::zm::tp_force_put_pos(&pos);
     if (link->mCurProc == daPy_lk_c::daPyProc_GRAB_PUT_e) {
-      if (s_lastProc != daPy_lk_c::daPyProc_GRAB_PUT_e) {
+      if (s_last_proc != daPy_lk_c::daPyProc_GRAB_PUT_e) {
         s_turn = asked || s_asked;
         if (s_turn) {
-          s_turnAngle =
-              cLib_targetAngleY(&link->current.pos, asked ? &pos : &s_askedPos);
+          s_turn_angle = cLib_targetAngleY(&link->current.pos,
+                                           asked ? &pos : &s_asked_pos);
         }
       }
       if (s_turn) {
-        cLib_addCalcAngleS(&link->shape_angle.y, s_turnAngle, 2, 0x2000, 0x800);
+        cLib_addCalcAngleS(&link->shape_angle.y, s_turn_angle, 2, 0x2000,
+                           0x800);
         link->current.angle.y = link->shape_angle.y;
       }
     }
     s_asked = asked;
     if (asked) {
-      s_askedPos = pos;
+      s_asked_pos = pos;
     }
-    s_lastProc = link->mCurProc;
+    s_last_proc = link->mCurProc;
   }
   // dev: ZM_DEV_BALLPOS=x,y,z[,yawDeg][;x,y,z[,yawDeg]...] - each time he lifts
   // a ball switch's ball, he is put at the next spot with it (ball switch labs:
   // carry from the ball's spot to a far pedestal) (and again in each new room
   // he carries it into: carry-through-door labs)
-  static fpc_ProcID s_zmBallLifted = fpcM_ERROR_PROCESS_ID_e;
-  static int s_zmBallRoom = -1;
+  static fpc_ProcID s_zm_ball_lifted = fpcM_ERROR_PROCESS_ID_e;
+  static int s_zm_ball_room = -1;
   if (const char* pv = std::getenv("ZM_DEV_BALLPOS");
       pv && link->mCurProc == daPy_lk_c::daPyProc_GRAB_WAIT_e &&
       ::zm::tp_switch_ball(link->mActorKeepGrab.getActor()) &&
-      (link->mActorKeepGrab.getID() != s_zmBallLifted ||
-       ::dComIfGp_roomControl_getStayNo() != s_zmBallRoom)) {
-    s_zmBallLifted = link->mActorKeepGrab.getID();
-    s_zmBallRoom = ::dComIfGp_roomControl_getStayNo();
+      (link->mActorKeepGrab.getID() != s_zm_ball_lifted ||
+       ::dComIfGp_roomControl_getStayNo() != s_zm_ball_room)) {
+    s_zm_ball_lifted = link->mActorKeepGrab.getID();
+    s_zm_ball_room = ::dComIfGp_roomControl_getStayNo();
     static int s_spot = 0;
     for (int i = 0; i < s_spot && pv != nullptr; ++i) {
       pv = std::strchr(pv, ';') ? std::strchr(pv, ';') + 1 : nullptr;
@@ -182,11 +183,11 @@ void zm_grab_execute(daPy_lk_c* link) {
                 p.x, p.y, p.z);
     }
   }
-  if (s_zmCatch == fpcM_ERROR_PROCESS_ID_e) {
+  if (s_zm_catch == fpcM_ERROR_PROCESS_ID_e) {
     return;
   }
-  const fpc_ProcID id = s_zmCatch;
-  s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
+  const fpc_ProcID id = s_zm_catch;
+  s_zm_catch = fpcM_ERROR_PROCESS_ID_e;
   if (link->mActorKeepGrab.getID() != id ||
       link->mActorKeepGrab.getActor() == nullptr) {
     return;
@@ -694,7 +695,7 @@ bool zm_puppet_grab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // TP takes Link over (events, handoffs): WW's grab code stops, so he lets go of
 // what he holds.
 void zm_grab_release(daPy_lk_c* link) {
-  s_zmCatch = fpcM_ERROR_PROCESS_ID_e;
+  s_zm_catch = fpcM_ERROR_PROCESS_ID_e;
   if (link != nullptr && link->mActorKeepGrab.getActor() != nullptr) {
     // TP Link holds it on (a carried Sol)
     if (::zm::tp_grab_handover(link->mActorKeepGrab.getActor())) {

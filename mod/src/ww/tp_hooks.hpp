@@ -77,7 +77,7 @@ void dekuleaf_lab();
 ModResult install_dekuleaf_hooks(ModError* error);
 
 // ww/tp_fanfare.cpp
-extern f32 g_zmFanfareGap;  // the FANGAP tuning line
+extern f32 g_zm_fanfare_gap;  // the FANGAP tuning line
 void ww_fanfare_frame();
 ModResult install_fanfare_hooks(ModError* error);
 
@@ -200,7 +200,7 @@ namespace ww {
 // Lab helpers on TP's actors (Epona's story parts), every frame.
 void zm_hstory_tp_lab(::daAlink_c* a);
 // The pilot's stick this frame is the raw pad stick, not heading-relative.
-extern bool g_zmPadRaw;
+extern bool g_zm_pad_raw;
 // The pilot of an "auto" line: adds its buttons to `hold` and puts its stick,
 // relative to Epona's heading, in hx / hy. False: no stick from it this frame.
 bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);

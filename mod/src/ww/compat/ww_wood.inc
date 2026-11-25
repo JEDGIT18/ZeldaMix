@@ -206,10 +206,10 @@ void zm_wood_frame(daPy_lk_c* b) {
     //
     // (user, 2026-11-24: his fist on the wrapped handle)
     static f32 s_hand[8] = {2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.6f};
-    static int s_handTick = 0;
-    static const char* s_handFile = std::getenv("ZM_DEV_LANTERN_FILE");
-    if (s_handFile != nullptr && (s_handTick++ % 10) == 0) {
-      if (FILE* f = std::fopen(s_handFile, "r")) {
+    static int s_hand_tick = 0;
+    static const char* s_hand_file = std::getenv("ZM_DEV_LANTERN_FILE");
+    if (s_hand_file != nullptr && (s_hand_tick++ % 10) == 0) {
+      if (FILE* f = std::fopen(s_hand_file, "r")) {
         char line[160];
         while (std::fgets(line, sizeof(line), f)) {
           if (!std::strncmp(line, "WOODHAND=", 9)) {

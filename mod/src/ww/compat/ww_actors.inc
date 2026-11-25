@@ -40,12 +40,12 @@ struct HostedActor {
 HostedActor g_hosted[20];
 // TP processes whose WW actor is gone: kept from running TP's own item code
 // until TP deletes them
-fpc_ProcID g_deadShells[8] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
-                              fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
-                              fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
-                              fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
-// The next entry of g_deadShells to write (a ring: the oldest is overwritten).
-int g_deadShellNext = 0;
+fpc_ProcID g_dead_shells[8] = {
+    fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+    fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+    fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
+// The next entry of g_dead_shells to write (a ring: the oldest is overwritten).
+int g_dead_shell_next = 0;
 u32 g_frame = 1;  // counts zm_actors_execute calls (once per frame)
 
 // A deleted actor is freed on a later frame, as TP's own deletes are
@@ -124,9 +124,9 @@ HostedActor* zm_slot_of_shell(fopAc_ac_c* shell) {
 }
 
 // Returns whether `shell` is a TP process whose WW actor is gone
-// (g_deadShells).
+// (g_dead_shells).
 bool zm_dead_shell(fopAc_ac_c* shell) {
-  for (fpc_ProcID id : g_deadShells) {
+  for (fpc_ProcID id : g_dead_shells) {
     if (id != fpcM_ERROR_PROCESS_ID_e && id == fopAcM_GetID(shell)) {
       return true;
     }
@@ -135,7 +135,7 @@ bool zm_dead_shell(fopAc_ac_c* shell) {
 }
 
 // Deletes the WW actor in `h`, frees its memory and empties the slot; its
-// shell, if any, joins g_deadShells.
+// shell, if any, joins g_dead_shells.
 // tp_alive: TP's scene is still there (not a scene change), so the shell is
 // deleted now as well.
 void zm_actor_free(HostedActor& h, bool tp_alive) {
@@ -181,7 +181,7 @@ void zm_actor_free(HostedActor& h, bool tp_alive) {
   }
   JKRHeap::free(h.mem, mDoExt_getGameHeap());
   if (h.shell) {
-    g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);
+    g_dead_shells[g_dead_shell_next++ % 8] = fopAcM_GetID(h.shell);
     if (tp_alive) {
       if (h.name == fpcNm_BOOMERANG_e) {
         ::zm::tp_boomerang_delete(h.shell);
@@ -254,11 +254,11 @@ void zm_arrow_trace(HostedActor& h) {  // dev: shots and where they end
 }
 
 void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
-  static u32 s_lastMode = daBoomerang_c::Mode_Wait;
+  static u32 s_last_mode = daBoomerang_c::Mode_Wait;
   const u32 mode = fopAcM_GetParam(b);
-  const bool thrown = s_lastMode == daBoomerang_c::Mode_Wait &&
+  const bool thrown = s_last_mode == daBoomerang_c::Mode_Wait &&
                       mode == daBoomerang_c::Mode_Throw;
-  s_lastMode = mode;
+  s_last_mode = mode;
   if (thrown) {
     daPy_lk_c* p = daPy_getPlayerLinkActorClass();
     ::zm::dev(
@@ -489,7 +489,7 @@ bool zm_actor_dead_id(fpc_ProcID id) {
       return true;
     }
   }
-  for (fpc_ProcID d : g_deadShells) {
+  for (fpc_ProcID d : g_dead_shells) {
     if (d == id) {
       return true;
     }
@@ -560,15 +560,15 @@ namespace {
 // took his boomerang's damage away (user: it did none). The wind's hit on one
 // of his locked targets carries his boomerang's damage instead, once per throw
 // (tp_boomerang.cpp).
-fpc_ProcID s_boomWindLocked[BOOMERANG_LOCK_MAX] = {
+fpc_ProcID s_boom_wind_locked[BOOMERANG_LOCK_MAX] = {
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
 // TP's hold at a target (field_0x957, m_moveTargetPos): frames left, 0 when
 // none, and the point it flies to meanwhile.
-int s_boomHoldFrames = 0;
-cXyz s_boomHoldPos;
+int s_boom_hold_frames = 0;
+cXyz s_boom_hold_pos;
 // a reached target's hold: the full 10 frames (TP), not ended on arrival
-bool s_boomHoldStay = false;
+bool s_boom_hold_stay = false;
 }  // namespace
 
 // Called when the gale of his boomerang's shell touches `touched` (may be
@@ -591,20 +591,20 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
   for (int i = 0; i < BOOMERANG_LOCK_MAX; ++i) {
     if ((void*)b->mLockActors[i] == (void*)touched) {
       // its wind hit does his boomerang's damage
-      s_boomWindLocked[i] = fopAcM_GetID(touched);
+      s_boom_wind_locked[i] = fopAcM_GetID(touched);
       b->mLockActors[i] = nullptr;
       b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
       if (i == current && !b->mIsReturning) {
         // the full 10 frames, as TP (field_0x957 counts down; it circles the
         // spot at speed 40): ended on arrival, its capsule never swept the
         // enemy and the boomerang did no damage
-        s_boomHoldFrames = 10;
-        s_boomHoldPos = touched->eyePos;
-        s_boomHoldStay = true;
+        s_boom_hold_frames = 10;
+        s_boom_hold_pos = touched->eyePos;
+        s_boom_hold_stay = true;
         ::zm::dev(
             "boomerang: gale caught its target (proc name {}), on through ({:.0f}, {:.0f}, {:.0f})",
-            int(fopAcM_GetName(touched)), s_boomHoldPos.x, s_boomHoldPos.y,
-            s_boomHoldPos.z);
+            int(fopAcM_GetName(touched)), s_boom_hold_pos.x, s_boom_hold_pos.y,
+            s_boom_hold_pos.z);
       }
     }
   }
@@ -616,14 +616,14 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
 // m_lockActorsPositions, field_0x718); WW's list has actors only, so a spot
 // lock is an empty slot with its position kept here.
 namespace {
-bool s_boomSpot[BOOMERANG_LOCK_MAX] = {};
-cXyz s_boomSpotPos[BOOMERANG_LOCK_MAX];
+bool s_boom_spot[BOOMERANG_LOCK_MAX] = {};
+cXyz s_boom_spot_pos[BOOMERANG_LOCK_MAX];
 }  // namespace
 
 void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   if (b->mLockCnt == 0) {
     // WW cleared its locks (resetLockActor)
-    for (bool& s : s_boomSpot) {
+    for (bool& s : s_boom_spot) {
       s = false;
     }
   }
@@ -644,8 +644,8 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   const int i = b->mLockCnt;
   b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
   b->mLockActors[i] = nullptr;
-  s_boomSpot[i] = true;
-  s_boomSpotPos[i] = sight;
+  s_boom_spot[i] = true;
+  s_boom_spot_pos[i] = sight;
   b->mSightPacket.initFrame(i);
   mDoAud_seStart(se_flg[i]);
   ++b->mLockCnt;
@@ -661,33 +661,33 @@ bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross) {
     return false;
   }
   const int i = b->mCurLockIdx;
-  if (i < 0 || i >= b->mLockCnt - 1 || !s_boomSpot[i] ||
-      s_boomSpotPos[i].abs2(cross) >= 2500.0f) {
+  if (i < 0 || i >= b->mLockCnt - 1 || !s_boom_spot[i] ||
+      s_boom_spot_pos[i].abs2(cross) >= 2500.0f) {
     return false;
   }
-  s_boomSpot[i] = false;
+  s_boom_spot[i] = false;
   ++b->mCurLockIdx;
   b->mJustHit = true;
   return true;
 }
 
 bool zm_boomerang_mark_red(int i) {
-  return i >= 0 && i < BOOMERANG_LOCK_MAX && s_boomSpot[i];
+  return i >= 0 && i < BOOMERANG_LOCK_MAX && s_boom_spot[i];
 }
 
 cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
-  return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boomSpot[i])
-             ? &s_boomSpotPos[i]
+  return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boom_spot[i])
+             ? &s_boom_spot_pos[i]
              : nullptr;
 }
 
 bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
-  if (s_boomHoldFrames > 0 && !b->mIsReturning) {
+  if (s_boom_hold_frames > 0 && !b->mIsReturning) {
     // there: on to the next lock (WW's own order)
-    if (!s_boomHoldStay && b->current.pos.abs(s_boomHoldPos) < b->speedF) {
-      s_boomHoldFrames = 0;
+    if (!s_boom_hold_stay && b->current.pos.abs(s_boom_hold_pos) < b->speedF) {
+      s_boom_hold_frames = 0;
     } else {
-      *target = s_boomHoldPos;
+      *target = s_boom_hold_pos;
       return true;
     }
   }
@@ -700,9 +700,9 @@ bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
     if (b->mLockActors[i] != nullptr) {
       return false;
     }
-    if (s_boomSpot[i]) {
+    if (s_boom_spot[i]) {
       b->mCurLockIdx = i;
-      *target = s_boomSpotPos[i];
+      *target = s_boom_spot_pos[i];
       return true;
     }
   }
@@ -710,7 +710,7 @@ bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
 }
 
 bool zm_boomerang_holding(daBoomerang_c* b) {
-  return s_boomHoldFrames > 0 && !b->mIsReturning;
+  return s_boom_hold_frames > 0 && !b->mIsReturning;
 }
 
 // TP's damage check of a wind hit on one of his locked targets (once): his
@@ -720,7 +720,7 @@ bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp) {
   if (!h || h->name != fpcNm_BOOMERANG_e || !enemy) {
     return false;
   }
-  for (fpc_ProcID& id : s_boomWindLocked) {
+  for (fpc_ProcID& id : s_boom_wind_locked) {
     if (id == fopAcM_GetID(enemy)) {
       id = fpcM_ERROR_PROCESS_ID_e;
       *atp = ((daBoomerang_c*)h->actor)->mCps.GetAtAtp();
@@ -753,15 +753,15 @@ void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos) {
   }
   // a spot reached: done
   if (b->mCurLockIdx > 0 && b->mCurLockIdx <= BOOMERANG_LOCK_MAX) {
-    s_boomSpot[b->mCurLockIdx - 1] = false;
+    s_boom_spot[b->mCurLockIdx - 1] = false;
   }
   if (h == nullptr || h->shell == nullptr ||
       !::zm::tp_boomerang_carrying(h->shell)) {
     return;
   }
-  s_boomHoldFrames = 10;
-  s_boomHoldPos = pos;
-  s_boomHoldStay = true;
+  s_boom_hold_frames = 10;
+  s_boom_hold_pos = pos;
+  s_boom_hold_stay = true;
   ::zm::dev(
       "boomerang: carrying, holds 10 frames at its target ({:.0f}, {:.0f}, {:.0f})",
       pos.x, pos.y, pos.z);
@@ -791,35 +791,35 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
   if (h->name == fpcNm_BOOMERANG_e) {
     daBoomerang_c* b = (daBoomerang_c*)h->actor;
     // TP: field_0x957 counts down per frame
-    if (s_boomHoldFrames > 0) {
-      --s_boomHoldFrames;
+    if (s_boom_hold_frames > 0) {
+      --s_boom_hold_frames;
     }
     // TP's speed while it holds (procMove: 40), its own otherwise; each throw
     // starts uncarried
     {
-      static bool s_wasHold = false;
+      static bool s_was_hold = false;
       static f32 s_speed = 60.0f;
-      static u32 s_lastMode = daBoomerang_c::Mode_Wait;
+      static u32 s_last_mode = daBoomerang_c::Mode_Wait;
       const u32 mode = fopAcM_GetParam(b);
-      if (s_lastMode == daBoomerang_c::Mode_Wait &&
+      if (s_last_mode == daBoomerang_c::Mode_Wait &&
           mode != daBoomerang_c::Mode_Wait) {
         ::zm::tp_boomerang_carry_reset(h->shell);
-        s_boomHoldFrames = 0;
-        for (fpc_ProcID& id : s_boomWindLocked) {
+        s_boom_hold_frames = 0;
+        for (fpc_ProcID& id : s_boom_wind_locked) {
           id = fpcM_ERROR_PROCESS_ID_e;
         }
       }
-      s_lastMode = mode;
-      const bool hold = s_boomHoldFrames > 0 && !b->mIsReturning;
-      if (hold && !s_wasHold) {
+      s_last_mode = mode;
+      const bool hold = s_boom_hold_frames > 0 && !b->mIsReturning;
+      if (hold && !s_was_hold) {
         s_speed = b->speedF;
       }
       if (hold) {
         b->speedF = 40.0f;
-      } else if (s_wasHold) {
+      } else if (s_was_hold) {
         b->speedF = s_speed;
       }
-      s_wasHold = hold;
+      s_was_hold = hold;
     }
     // What fopAc_Execute does before every TP actor's execute: his boomerang's
     // collider runs from its old position to its current one; a stale old
@@ -1009,7 +1009,7 @@ void zm_horse_arrow_drop(HostedActor& h) {
   a->~daArrow_c();
   JKRHeap::free(h.mem, mDoExt_getGameHeap());
   // (TP's arrow, going: not run as one of his)
-  g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);
+  g_dead_shells[g_dead_shell_next++ % 8] = fopAcM_GetID(h.shell);
   ::zm::dev("horse magic arrow: TP put its arrow away, his WW one goes");
   h = {};
 }
@@ -1030,10 +1030,10 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
       if (slot.actor) {
         continue;
       }
-      g_zmArrowTypeOverride = type;
+      g_zm_arrow_type_override = type;
       fopAc_ac_c* a =
           zm_actor_new<daArrow_c>(slot, fpcNm_ARROW_e, 0, &tp->current.pos, tp);
-      g_zmArrowTypeOverride = -1;
+      g_zm_arrow_type_override = -1;
       if (a == nullptr) {
         return;
       }
