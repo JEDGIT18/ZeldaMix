@@ -65,7 +65,7 @@ void OnSetForceGrab(ModContext*, void* args, void* retval, void*) {
   const BOOL from_hookshot = mods::arg<BOOL>(args, 3);
   BOOL result;
   if (WwLinkActive()) {
-    result = ww_force_grab(actor, ignore_event, from_hookshot) ? TRUE : FALSE;
+    result = WwForceGrab(actor, ignore_event, from_hookshot) ? TRUE : FALSE;
     if (result) {
       SettleHelmet(actor, link);
     }

@@ -38,10 +38,10 @@ void OnCreatureVoice(ModContext*, void* args, void* retval, void*) {
   daAlink_c* a = daAlink_getAlinkActorClass();
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) && WwLinkShown() &&
-      (ww::zm_sumo_tp_voice(static_cast<u32>(*id)) ||
-       ww::zm_board_tp_voice(static_cast<u32>(*id)) ||
-       ww::zm_horse_tp_voice(static_cast<u32>(*id)) ||
-       ww::zm_wolf_tp_voice(static_cast<u32>(*id)))) {
+      (ww::ZmSumoTpVoice(static_cast<u32>(*id)) ||
+       ww::ZmBoardTpVoice(static_cast<u32>(*id)) ||
+       ww::ZmHorseTpVoice(static_cast<u32>(*id)) ||
+       ww::ZmWolfTpVoice(static_cast<u32>(*id)))) {
     if (retval) {
       *static_cast<Z2SoundHandlePool**>(retval) = nullptr;
     }

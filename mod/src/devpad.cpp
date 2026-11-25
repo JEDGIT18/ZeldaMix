@@ -275,7 +275,7 @@ void DevPadScriptRun() {
       continue;
     }
     if (e.kind == 4) {
-      link_switch_dev_request();
+      LinkSwitchDevRequest();
       continue;
     }
     float ex = e.x, ey = e.y;

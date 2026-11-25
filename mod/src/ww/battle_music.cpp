@@ -215,7 +215,7 @@ void WwBattleMusicFrame(bool ww_active) {
   }
   // a miniboss fight: WW's theme for the whole of it (TP's scenes and the wolf
   // in it included), TP's track silent under it
-  const bool mboss = MbossBgm(sub) && !link_tp_mode();
+  const bool mboss = MbossBgm(sub) && !LinkTpMode();
   if (mboss && !g_mboss_music) {
     g_mboss_music = WwBgmStart(kWwMbossTheme);
     if (g_mboss_music) {  // (0: the sound data still loads)

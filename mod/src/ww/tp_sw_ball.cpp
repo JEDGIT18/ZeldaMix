@@ -392,7 +392,7 @@ bool TpForcePutPos(cXyz* pos) {
   return true;
 }
 
-// TP takes Link over (ww_grab.inc zm_grab_release) while he holds a TP carry
+// TP takes Link over (ww_grab.inc ZmGrabRelease) while he holds a TP carry
 // object: TP Link's grab (mirrored) keeps it - true = WW Link just lets go of
 // his hold, the actor stays carried.
 bool TpGrabHandover(fopAc_ac_c* ww_held) {

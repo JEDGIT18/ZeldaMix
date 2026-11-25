@@ -16,7 +16,7 @@ J3DModel* s_crod_baton = nullptr;
 constexpr Vec kCrodLocalBall = {81.0f, -12.5f, -12.0f};
 
 // TP's rod placed so its ball point is the baton's tip (his hand's orientation)
-void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmCrodPlace(daPy_lk_c* b, ::daAlink_c* a) {
   MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   mDoMtx_stack_c::copy(hand);
   mDoMtx_stack_c::transM(g_zm_crod_tip[0] - kCrodLocalBall.x,
@@ -40,7 +40,7 @@ bool s_crod_probe = false;  // the probe is set
 bool s_crod_lock = false;   // it touches something the rod takes
 // Sets the sight probe on TP Link's first rod capsule while he aims with the
 // rod's power and its ball, and takes it off after.
-void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmCrodProbe(daPy_lk_c* b, ::daAlink_c* a) {
   const bool on = b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e &&
                   a->checkCopyRodTopUse() &&
                   a->mItemAcKeep.getActor() != nullptr;
@@ -97,10 +97,10 @@ void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
 }
 
 // Sets TP Link's rod capsule each frame: the sight probe while he aims, else
-// the swing capsule along his baton (see the note above zm_crod_probe) in
+// the swing capsule along his baton (see the note above ZmCrodProbe) in
 // the swing's hit frames.
-void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
-  zm_crod_probe(b, a);
+void ZmCrodUpdateAt(daPy_lk_c* b, ::daAlink_c* a) {
+  ZmCrodProbe(b, a);
   if (s_crod_probe) {
     return;
   }
@@ -142,7 +142,7 @@ void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
 // Another item comes out: the TP item TP Link holds for him goes the TP way
 // (deleteEquipItem: its model and its actor - the Dominion Rod's light ball
 // stayed floating when the Ball and Chain came out, user)
-void zm_tp_item_clear(::daAlink_c* a, u8 keep) {
+void ZmTpItemClear(::daAlink_c* a, u8 keep) {
   if (a == nullptr || a->mEquipItem == ::dItemNo_NONE_e ||
       a->mEquipItem == keep) {
     return;
@@ -157,8 +157,8 @@ bool zm_crod_out() {
          a->mHeldItemModel != nullptr;
 }
 
-// his draw list (ww_body_draw_list): the baton while the rod is out
-J3DModel* zm_crod_model(daPy_lk_c* b) {
+// his draw list (WwBodyDrawList): the baton while the rod is out
+J3DModel* ZmCrodModel(daPy_lk_c* b) {
   (void)b;
   return zm_crod_out() ? s_crod_baton : nullptr;
 }
@@ -200,13 +200,13 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
     b->initModel(&s_crod_baton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
     mDoExt_setCurrentHeap(old_heap);
   }
-  zm_tp_item_clear(a, ::dItemNo_COPY_ROD_e);
+  ZmTpItemClear(a, ::dItemNo_COPY_ROD_e);
   a->current.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
   a->mEquipItem = ::dItemNo_COPY_ROD_e;
   // TP setItemModel: its rod (hit capsule, colour brk) on TP Link
   a->setCopyRodModel();
-  zm_crod_place(b, a);
+  ZmCrodPlace(b, a);
   // TP setItemActor: its light ball
   fopAc_ac_c* ball =
       ::fopAcM_fastCreate(::fpcNm_CROD_e, 0, &a->current.pos, -1, nullptr,
@@ -239,7 +239,7 @@ bool zm_crod_do_status(daPy_lk_c* b) {
 
 // A "Put away" (via zm_lantern_put_away): the rod and its ball go (TP
 // deleteEquipItem)
-bool zm_crod_put_away(daPy_lk_c* b) {
+bool ZmCrodPutAway(daPy_lk_c* b) {
   (void)b;
   if (!zm_crod_out()) {
     return false;
@@ -251,7 +251,7 @@ bool zm_crod_put_away(daPy_lk_c* b) {
 
 // After his execute: TP Link's state follows his, the baton in his hand, TP's
 // rod at its tip
-void zm_crod_frame(daPy_lk_c* b) {
+void ZmCrodFrame(daPy_lk_c* b) {
   if (!zm_crod_out()) {
     return;
   }
@@ -271,8 +271,8 @@ void zm_crod_frame(daPy_lk_c* b) {
     s_crod_baton->setBaseTRMtx(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
     s_crod_baton->calc();
   }
-  zm_crod_place(b, a);
-  zm_crod_update_at(b, a);
+  ZmCrodPlace(b, a);
+  ZmCrodUpdateAt(b, a);
   // the statue copies TP Link's speed and its animation's own movement
   // (daCstatue_c::setAnime): his
   a->speed = b->speed;

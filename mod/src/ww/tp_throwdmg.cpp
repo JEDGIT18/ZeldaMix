@@ -49,7 +49,7 @@ void OnSetThrowDamage(ModContext*, void* args, void* retval, void*) {
         ~static_cast<u32>(daPy_py_c::ERFLG0_UNK_40 | daPy_py_c::ERFLG0_UNK_80 |
                           daPy_py_c::ERFLG0_UNK_40000000);
     self->mEndResetFlg1 &= ~static_cast<u32>(daPy_py_c::ERFLG1_UNK_80);
-    ww::zm_throw_damage_request(angle, h, v, damage, any_time, kind);
+    ww::ZmThrowDamageRequest(angle, h, v, damage, any_time, kind);
   }
   if (retval) {
     *static_cast<bool*>(retval) = r;

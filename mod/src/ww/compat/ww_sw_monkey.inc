@@ -13,7 +13,7 @@
 // ZM_DEV_MONKEYCHAIN=1 (Forest Temple D_MN05 room 12): the chain already built,
 // as TP's own create does when its switch is on (all eight monkeys rescued in a
 // real save): TP's sc_action "built" branch.
-void ww_lab_monkey(::daAlink_c* alink) {
+void WwLabMonkey(::daAlink_c* alink) {
   static const bool kDevMonkeyChainOn = [] {
     const char* v = std::getenv("ZM_DEV_MONKEYCHAIN");
     return v && (*v == '1' || *v == '2');
@@ -118,7 +118,7 @@ cXyz g_zm_monkey_grip(0.0f, 0.0f, 0.0f);
 
 // Reads the MONKEY= and GRIP= lines of the ZM_DEV_MONKEY_FILE tuning file into
 // the globals above, on every 30th call.
-void zm_monkey_tune() {
+void ZmMonkeyTune() {
   static const char* s_file = std::getenv("ZM_DEV_MONKEY_FILE");
   static int s_tick = 0;
   if (s_file == nullptr || (s_tick++ % 30) != 0) {
@@ -148,7 +148,7 @@ bool g_zm_monkey_hung = false;
 
 // procZmPuppet: his hang pose while TP Link hangs from the monkey. False: not
 // hanging.
-bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetMonkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   bool& s_hung = g_zm_monkey_hung;
   if (tp_proc == ::daAlink_c::PROC_AUTO_JUMP && s_hung) {
     // A: TP's jump off (demo 24 -> procAutoJumpInit) - WW's jump
@@ -168,7 +168,7 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (!s_hung) {
     return false;
   }
-  zm_monkey_tune();
+  ZmMonkeyTune();
   b->m34C2 = 0;
   if (puppet_anm != g_zm_monkey_anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(g_zm_monkey_anm), 0.0f, 0.0f, -1,
@@ -188,7 +188,7 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // The bottom monkey's grip: the midpoint of its hand joints (its model as its
 // execute posed it this frame: Obj_sw runs before Link - list 4 before 5).
 // False: no chain.
-bool zm_monkey_grip(cXyz* out) {
+bool ZmMonkeyGrip(cXyz* out) {
   static fpc_ProcID s_id = fpcM_ERROR_PROCESS_ID_e;
   obj_sw_class* sw = (obj_sw_class*)::fopAcM_SearchByID(s_id);
   if (sw == nullptr) {
@@ -243,10 +243,10 @@ bool zm_monkey_grip(cXyz* out) {
   return true;
 }
 
-// zm_puppet_frame: where he is drawn while TP Link hangs from the monkey - his
+// ZmPuppetFrame: where he is drawn while TP Link hangs from the monkey - his
 // hands (wrists' midpoint, as posed last frame) in the monkey's, his body
 // tilted as TP Link's (shape_angle.x: TP's swing / 2).
-void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
+void ZmPuppetMonkeyPlace(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
   static bool s_tilted = false;
   if (tp->mProcID != ::daAlink_c::PROC_MONKEY_MOVE) {
     if (s_tilted) {
@@ -276,7 +276,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
   cXyz tp_hands = (tp->mLeftHandPos + tp->mRightHandPos) * 0.5f;
   cXyz grip;
   // (TP Link's own sit at the chain's end, ~20 below its hands)
-  if (zm_monkey_grip(&grip)) {
+  if (ZmMonkeyGrip(&grip)) {
     tp_hands = grip;
   }
   *pos = tp_hands - turned;
@@ -299,7 +299,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
 // potential events (the monkey chain) give him none, and its jump off ends in
 // the air - he stayed the stand-in, frozen. He goes on from TP Link's last
 // move: waiting on the ground, else falling with TP Link's speed.
-void zm_puppet_leave(daPy_lk_c* b) {
+void ZmPuppetLeave(daPy_lk_c* b) {
   // (WW's last blow on Ganondorf: ww_cs_duel.inc)
   if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
     b->procWait_init();
@@ -317,7 +317,7 @@ void zm_puppet_leave(daPy_lk_c* b) {
     return;
   }
   // (knocked off Epona: WW large damage at TP's knock, ww_horse_story.inc)
-  if (zm_hstory_leave_large(b)) {
+  if (ZmHstoryLeaveLarge(b)) {
     return;
   }
   b->current.angle.y = tp->current.angle.y;

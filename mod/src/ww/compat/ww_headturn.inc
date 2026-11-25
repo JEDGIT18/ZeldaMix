@@ -15,14 +15,14 @@ namespace {
 bool s_zm_head_talk = false;
 }  // namespace
 
-// Before his frame in TP's event (zm_puppet_frame: g_zm_puppet_look is what
+// Before his frame in TP's event (ZmPuppetFrame: g_zm_puppet_look is what
 // setNeckAngle aims at)
-void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
+void ZmHeadturnTalk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
   cXyz at;
   bool on = false;
   fopAc_ac_c* partner = ::fopAcM_getTalkEventPartner(tp);
   if (partner != nullptr && proc != ::daAlink_c::PROC_GET_ITEM &&
-      !zm_shade_gift_on() && tp->checkNoResetFlg1(::daPy_py_c::FLG1_UNK_4)) {
+      !ZmShadeGiftOn() && tp->checkNoResetFlg1(::daPy_py_c::FLG1_UNK_4)) {
     on = true;
     fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
     const cXyz& a = tp->mMidnaAtnPos;
@@ -46,13 +46,13 @@ void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
   s_zm_head_talk = on;
 }
 
-// Lab (ww_lab_setup, every frame): TP's Midna call (daAlink_c Z:
+// Lab (WwLabSetup, every frame): TP's Midna call (daAlink_c Z:
 // fopAcM_orderTalkEvent(Link, Midna)) on order - ZM_DEV_MIDNACALL=s seconds
 // after he runs, or a changed MIDNACALL=n line of the live tuning file
 // (ZM_DEV_LANTERN_FILE). Midna must be with him (riding). A changed
 // TALKTO=profile,n[,angle] line puts him 120 in front of the nearest actor of
 // that profile (turned by angle degrees around it) and orders a talk.
-void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
+void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
   static const char* s_env = std::getenv("ZM_DEV_MIDNACALL");
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_frames = 0, s_line = 0;

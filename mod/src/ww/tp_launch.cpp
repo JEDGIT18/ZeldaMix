@@ -40,7 +40,7 @@ void OnSetRollJump(ModContext*, void* args, void* retval, void*) {
     // run for WW Link: a stale ERFLG0_UNK_100 would launch TP Link at the next
     // hand-over
     self->mEndResetFlg0 &= ~static_cast<u32>(daPy_py_c::ERFLG0_UNK_100);
-    ww::zm_roll_jump_request(h, v, angle);
+    ww::ZmRollJumpRequest(h, v, angle);
   }
   if (retval) {
     *static_cast<int*>(retval) = r;

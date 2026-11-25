@@ -24,7 +24,7 @@ inline GXColorS10 ww_actor_k0() {
 
 // TP Link's tevStr: the light TP shades him with (his toon body uses its
 // direction too).
-inline ::dKy_tevstr_c* ww_actor_tevstr() {
+inline ::dKy_tevstr_c* WwActorTevstr() {
   static ::dKy_tevstr_c s_none = {};
   ::fopAc_ac_c* player = ::dComIfGp_getPlayer(0);
   return player ? &player->tevStr : &s_none;
@@ -50,7 +50,7 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
 
   // light 0: TP's light on Link (the one his toon body is shaded by), in view
   // space as GX lights are
-  const ::J3DLightInfo* li = ww_actor_tevstr()->mLightObj.getLightInfo();
+  const ::J3DLightInfo* li = WwActorTevstr()->mLightObj.getLightInfo();
   Vec light_pos = {li->mLightPosition.x, li->mLightPosition.y,
                    li->mLightPosition.z};
   MTXMultVec(cb->mDrawMtxPtr, &light_pos, &light_pos);

@@ -37,13 +37,13 @@ bool s_zs_tilted = false;  // his body is tilted (shape_angle.x)
 // His body tilted to the swim's pitch (user: show which way he swims; TP turns
 // its root joint, setOldRootQuaternion): WW's setWorldMatrix turns his model by
 // shape_angle.x after his heading
-void zm_zora_tilt(daPy_lk_c* b, s16 target) {
+void ZmZoraTilt(daPy_lk_c* b, s16 target) {
   cLib_addCalcAngleS(&b->shape_angle.x, target, 4, 0x800, 0x80);
   s_zs_tilted = b->shape_angle.x != 0;
 }
 
 // Returns TP Link's swim values (its HIO swim block).
-const ::daAlinkHIO_swim_c1* zm_tp_swim(::daAlink_c* a) {
+const ::daAlinkHIO_swim_c1* ZmTpSwim(::daAlink_c* a) {
   return &a->mpHIO->mSwim.m;
 }
 
@@ -65,8 +65,7 @@ u32 s_zs_floor_at = 0;  // frame of the last swim under the surface
 
 // Keeps him at least s_zs_floor over the bed by the rule above; called each
 // frame he swims under the surface. `zora_swim`: he is Zora-swimming.
-void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
-                   bool zora_swim) {
+void ZmZoraFloor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw, bool zora_swim) {
   const u32 now = u32(g_Counter.mTimer);
   if (now - s_zs_floor_at > 1) {
     s_zs_floor = kZsFloorWw;
@@ -90,11 +89,11 @@ void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
 }
 
 // Returns whether TP's Zora Armor swim applies: TP Link has the Zora Armor's
-// ability and he is not heavy in the water (zm_water_heavy). `*out` receives
+// ability and he is not heavy in the water (ZmWaterHeavy). `*out` receives
 // TP Link then, and is left as it was otherwise.
-bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
+bool ZmZoraFree(daPy_lk_c* b, ::daAlink_c** out) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || !a->checkZoraWearAbility() || zm_water_heavy(b)) {
+  if (a == nullptr || !a->checkZoraWearAbility() || ZmWaterHeavy(b)) {
     return false;
   }
   *out = a;
@@ -105,10 +104,10 @@ bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
 // At the surface, in WW's swim wait / move: A = Dive
 BOOL zm_zora_dive(daPy_lk_c* b) {
   ::daAlink_c* a;
-  if (!zm_zora_free(b, &a)) {
+  if (!ZmZoraFree(b, &a)) {
     return FALSE;
   }
-  const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
+  const ::daAlinkHIO_swim_c1* sw = ZmTpSwim(a);
   // water deep enough to swim in, from its bed (at the surface his feet are
   // level with it)
   if (b->mWaterY - b->mAcch.GetGroundH() <= sw->mStartHeight) {
@@ -132,8 +131,8 @@ BOOL zm_zora_dive(daPy_lk_c* b) {
 }
 
 // ww_swimhook.inc: aiming the Clawshot while swimming
-bool zm_swimhook_on(daPy_lk_c* b);
-void zm_swimhook_frame(daPy_lk_c* b);
+bool ZmSwimhookOn(daPy_lk_c* b);
+void ZmSwimhookFrame(daPy_lk_c* b);
 
 // Into the water from the air (WW changeSwimProc): TP's entry speed
 // (checkSwimAction, d_a_alink_swim.inc:422-431): 0.75 of the fall, no faster
@@ -144,12 +143,12 @@ void zm_swimhook_frame(daPy_lk_c* b);
 // Link comes straight up.
 void zm_zora_water_entry(daPy_lk_c* b) {
   ::daAlink_c* a;
-  if (!zm_zora_free(b, &a)) {
+  if (!ZmZoraFree(b, &a)) {
     return;
   }
   const f32 was = b->speed.y;
   b->speed.y = std::min(0.0f, std::max(0.75f * b->mOldSpeed.y,
-                                       zm_tp_swim(a)->mStandingMaxFallSpeed));
+                                       ZmTpSwim(a)->mStandingMaxFallSpeed));
   ::zm::Dev(
       "zora: into the water from the air, speed {:.1f} (WW {:.1f}, fall {:.1f})",
       b->speed.y, was, b->mOldSpeed.y);
@@ -159,17 +158,17 @@ void zm_zora_water_entry(daPy_lk_c* b) {
 // own), else its result
 int zm_zora_swim_up(daPy_lk_c* b) {
   ::daAlink_c* a;
-  if (!zm_zora_free(b, &a)) {
+  if (!ZmZoraFree(b, &a)) {
     s_zs_timer = s_zs_dive_lock = 0;
     s_zs_pitch = 0;
     if (s_zs_tilted) {
-      zm_zora_tilt(b, 0);
+      ZmZoraTilt(b, 0);
     }
     return -1;
   }
-  const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
+  const ::daAlinkHIO_swim_c1* sw = ZmTpSwim(a);
   // (A is Back / its own there: he only hovers or rises)
-  const bool hook_aim = zm_swimhook_on(b);
+  const bool hook_aim = ZmSwimhookOn(b);
   if (hook_aim) {
     s_zs_timer = 0;
   }
@@ -258,7 +257,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
       b->speed.y = sw->mMaxFloatUpSpeed;
     }
   }
-  zm_zora_tilt(b, zora_swim ? s_zs_pitch : 0);
+  ZmZoraTilt(b, zora_swim ? s_zs_pitch : 0);
   // TP checkSwimUpAction: rising near the surface, he surfaces
   if (b->speed.y >= 0.0f &&
       b->mWaterY - b->current.pos.y < sw->mFloatUpHeight) {
@@ -268,14 +267,14 @@ int zm_zora_swim_up(daPy_lk_c* b) {
     s_zs_tilted = false;
     return b->procSwimUp_init(TRUE);
   }
-  zm_zora_floor(b, sw, zora_swim);  // (TP: after that check)
+  ZmZoraFloor(b, sw, zora_swim);  // (TP: after that check)
   return FALSE;
 }
 
 // After his frame: upright again once he is no longer swimming under the
 // surface (out on the shore, at the surface, a cutscene)
-void zm_zora_tilt_guard(daPy_lk_c* b) {
-  zm_swimhook_frame(b);
+void ZmZoraTiltGuard(daPy_lk_c* b) {
+  ZmSwimhookFrame(b);
   if (!s_zs_tilted) {
     return;
   }

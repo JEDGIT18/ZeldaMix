@@ -39,7 +39,7 @@ bool zm_push_wall_near(daPy_lk_c* b) {
 
 // Mirror TP Link's push-pull keep flag onto him before his execute (same bit
 // 0x800 in both games).
-inline void zm_pushpull_keep(daPy_lk_c* b) {
+inline void ZmPushpullKeep(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
@@ -55,7 +55,7 @@ inline void zm_pushpull_keep(daPy_lk_c* b) {
 // profiles are removed (Arbiter's Grounds room 15's flying skull, E_bu 0x1eb,
 // kept knocking him off the turn switch's handle in tests; chandelier rooms
 // 4/6: 0x1eb,0x1f1,0x20a)
-void ww_lab_swturn(::daAlink_c*) {
+void WwLabSwturn(::daAlink_c*) {
   static const std::vector<int> kFoes = [] {
     std::vector<int> v;
     for (const char* p = std::getenv("ZM_DEV_NOFOE"); p && *p;) {

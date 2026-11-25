@@ -18,7 +18,7 @@
 // also spawns one 250 in front of Link (switch 0x7E, default 5 s light, no
 // second switch, no event). ZM_DEV_SWICE=1 spawns an ice switch 350 in front
 // (switch 0x7D) and traces its hits and break.
-void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
+void WwLabSwlight(daAlink_c* alink, daPy_lk_c* b) {
   static const int kLight = [] {
     const char* v = std::getenv("ZM_DEV_SWLIGHT");
     return v ? std::atoi(v) : 0;

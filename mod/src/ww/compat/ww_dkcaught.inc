@@ -18,7 +18,7 @@ f32 s_dk_waist = 40.0f;
 f32 s_dk_ease = 0.2f;  // share of the way per frame
 }  // namespace
 
-void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
+void ZmPuppetDkcaughtPlace(daPy_lk_c* b, ::daAlink_c* tp) {
   // (lab tuning)
   if (const char* f = std::getenv("ZM_DEV_LANTERN_FILE"); f != nullptr) {
     static int s_tick = 0;

@@ -106,7 +106,7 @@ void ReadTune() {
 
 // Returns whether WW Link plays and looks through his telescope (the status).
 bool Looking() {
-  return WwLinkActive() && !link_tp_mode() &&
+  return WwLinkActive() && !LinkTpMode() &&
          dComIfGp_checkPlayerStatus0(0, kTelescopeLook);
 }
 
@@ -146,7 +146,7 @@ u8 TelescopeScopeStatus() { return g_step == 11 ? kScopeActive : 0; }
 bool TelescopeLook(s16* shape_y, s16* body_x) {
   daAlink_c* a = daAlink_getAlinkActorClass();
   // (in his execute)
-  if (a == nullptr || link_tp_mode() ||
+  if (a == nullptr || LinkTpMode() ||
       !dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
     return false;
   }
@@ -205,7 +205,7 @@ void TelescopeCamX(s16* cam_x) {
 // camera has left his head afterwards (critic r1: his head / eyes filled the
 // view)
 bool TelescopeHidesLink() {
-  if (!WwLinkActive() || link_tp_mode()) {
+  if (!WwLinkActive() || LinkTpMode()) {
     return false;
   }
   if (Looking() || g_step < 0) {
@@ -385,7 +385,7 @@ namespace {
 void OnScopeDraw(ModContext*, void* args, void*, void*) {
   dScope_c* sc = mods::arg<dScope_c*>(args, 0);
   // (his view, opening to closing: only for WW Link)
-  if ((g_step != 0 || Looking()) && !link_tp_mode()) {
+  if ((g_step != 0 || Looking()) && !LinkTpMode()) {
     TelescopeDrawView();
     g_scope_drew = true;
     return;
@@ -393,7 +393,7 @@ void OnScopeDraw(ModContext*, void* args, void*, void*) {
   // (critic r2) unless TP Link plays (Switch Link), TP's scope is only ever his
   // telescope's: not its own closing wipe after ours (it drew its round mask
   // over an event's first frames, before TP's event shows WW Link)
-  if (!link_tp_mode()) {
+  if (!LinkTpMode()) {
     return;
   }
   ScopeDraw::g_orig(sc);

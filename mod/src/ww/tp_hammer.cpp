@@ -144,7 +144,7 @@ void HammerLab(daAlink_c* link) {
     return;
   }
   if (std::strstr(e, ",late") != nullptr) {
-    if (++s_frames < 90 || !ww_body_hammer_ready()) {
+    if (++s_frames < 90 || !WwBodyHammerReady()) {
       return;
     }
     s_frames = -1;

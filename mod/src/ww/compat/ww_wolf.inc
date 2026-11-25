@@ -45,7 +45,7 @@
 //   WOLFFORCE=n         a new n requests TP's forced change once, as
 //                       d_a_kytag12's mist does (onForceWolfChange)
 
-// WOLFSHELL (zm_wolf_puppet_after)
+// WOLFSHELL (ZmWolfPuppetAfter)
 f32 g_zm_wolf_shell[4] = {6.0f, 16.0f, 4.0f, 16.0f};
 // WOLFSHELLHIDE=from,to,head: on the way back TP's shell shrinks away over TP
 // frames from -> to (TP's stays inside TP Link's big head and back, barely
@@ -89,10 +89,10 @@ f32 s_wf_morf = 3.0f;  // WOLFMORF: blend frames between segments
 // WOLFFORCE=n: TP's forced change requested once per new n (lab)
 int s_wf_force = 0, s_wf_force_done = 0;
 // WOLFDBG: 1 the per-frame trace, 2 also TP Link's place and load
-// (zm_wolf_trace_tp).
+// (ZmWolfTraceTp).
 int s_wf_dbg = 0;
 
-// TP Link's transformation this frame (zm_puppet_wolf_tp, before his frame)
+// TP Link's transformation this frame (ZmPuppetWolfTp, before his frame)
 struct ZmWolfTp {
   bool on = false;    // PROC_METAMORPHOSE, TP Link human (the wolf is TP's own)
   bool back = false;  // after the swap: wolf -> Link
@@ -105,7 +105,7 @@ ZmWolfTp s_wf;
 
 // Reads up to kZmWolfSegMax segments of five numbers (hex with 0x, else
 // decimal) from `s` into `out`; returns how many were complete.
-int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
+int ZmWolfParse(const char* s, ZmWolfSeg* out) {
   f32 v[kZmWolfSegMax * 5];
   int n = 0;
   while (*s && n < kZmWolfSegMax * 5) {
@@ -133,7 +133,7 @@ int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
 // Reads the WOLF* lines of the tuning file every 30 frames. WOLFTO, WOLFBACK,
 // WOLFMORF and WOLFDBG go back to their defaults when their line is gone; the
 // others keep their last values.
-void zm_wolf_dev_read() {
+void ZmWolfDevRead() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
   if (s_file == nullptr || (s_tick++ % 30) != 0) {
@@ -155,7 +155,7 @@ void zm_wolf_dev_read() {
   s_wf_dbg = 0;
   while (std::fgets(line, sizeof(line), f)) {
     if (std::strncmp(line, "WOLFTO=", 7) == 0) {
-      const int n = zm_wolf_parse(line + 7, s_wf_to);
+      const int n = ZmWolfParse(line + 7, s_wf_to);
       if (n > 0) {
         s_wf_to_n = n;
         to = true;
@@ -163,7 +163,7 @@ void zm_wolf_dev_read() {
       continue;
     }
     if (std::strncmp(line, "WOLFBACK=", 9) == 0) {
-      const int n = zm_wolf_parse(line + 9, s_wf_back);
+      const int n = ZmWolfParse(line + 9, s_wf_back);
       if (n > 0) {
         s_wf_back_n = n;
         back = true;
@@ -211,8 +211,8 @@ void zm_wolf_dev_read() {
 
 // Each puppet frame before his WW frame (ww_puppet.inc): what TP's
 // transformation does now
-void zm_puppet_wolf_tp(::daAlink_c* tp) {
-  zm_wolf_dev_read();
+void ZmPuppetWolfTp(::daAlink_c* tp) {
+  ZmWolfDevRead();
   const bool on =
       tp->mProcID == ::daAlink_c::PROC_METAMORPHOSE && !tp->checkWolf();
   if (on && !s_wf.on) {
@@ -243,7 +243,7 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
 
 // His pose in TP's transformation (procZmPuppet). False: not transforming (or
 // TP waits: his wait stance).
-bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& cur_anm) {
+bool ZmPuppetWolf(daPy_lk_c* b, int proc, int& cur_anm) {
   if (!s_wf.on || proc != ::daAlink_c::PROC_METAMORPHOSE || s_wf.done) {
     return false;
   }
@@ -311,7 +311,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& cur_anm) {
 // while it is small: on the way to the wolf from his head out to TP's wolf (TP
 // frames 6 -> 16, as it grows), on the way back from TP's wolf into his head
 // (frames 4 -> 16, as it shrinks). WOLFSHELL=to0,to1,back0,back1 (lab tuning).
-void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
+void ZmWolfPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
   if (!s_wf.on || tp->mEquipItem != 0x106 || tp->mHeldItemModel == nullptr ||
       tp->mClothesChangeWaitTimer != 0) {
     return;
@@ -361,7 +361,7 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
 // own instead - TP's transform groan (Z2SE_AL_V_TRANSFORM,
 // procCoMetamorphoseInit) -> WW's large damage cry (voice 3, as his
 // knock-backs); others muted and traced. True: handled (TP's not played).
-bool zm_wolf_tp_voice(u32 tp_voice) {
+bool ZmWolfTpVoice(u32 tp_voice) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   if (!s_wf.on || b == nullptr ||
       b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
@@ -380,7 +380,7 @@ bool zm_wolf_tp_voice(u32 tp_voice) {
 // aims, grab wait - d_a_alink.cpp's proc table) as WW's; and his R crouch /
 // crouch guard: R is half of the R+Y combo, TP Link's R guard plays in his wait
 // / move procs
-bool zm_wolf_free_proc(daPy_lk_c* b) {
+bool ZmWolfFreeProc(daPy_lk_c* b) {
   switch (b->mCurProc) {
     case daPy_lk_c::daPyProc_WAIT_e:
     case daPy_lk_c::daPyProc_FREE_WAIT_e:
@@ -410,7 +410,7 @@ bool zm_wolf_free_proc(daPy_lk_c* b) {
 
 // TP's "flying" modes (MODE_PLAYER_FLY: jump, climb, hang, ladder, rope, swim)
 // as WW's
-bool zm_wolf_fly(daPy_lk_c* b) {
+bool ZmWolfFly(daPy_lk_c* b) {
   const u32 kFly = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_HANG |
                    daPy_lk_c::ModeFlg_CLIMB | daPy_lk_c::ModeFlg_LADDER |
                    daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_SWIM;
@@ -419,7 +419,7 @@ bool zm_wolf_fly(daPy_lk_c* b) {
 
 // TP Link's state that TP's transform checks and init read, from his (before
 // calling TP)
-void zm_wolf_mirror(::daAlink_c* a, daPy_lk_c* b) {
+void ZmWolfMirror(::daAlink_c* a, daPy_lk_c* b) {
   a->current.pos = a->old.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
   a->current.angle = b->current.angle;
@@ -431,12 +431,12 @@ void zm_wolf_mirror(::daAlink_c* a, daPy_lk_c* b) {
 }
 
 // The load he carried at the change (its proc id), for the trace below; set
-// there and by zm_wolf_started.
+// there and by ZmWolfStarted.
 fpc_ProcID s_wf_load = fpcM_ERROR_PROCESS_ID_e;
 // dev WOLFDBG=2: TP Link's place and the load he carried, every frame of TP's
 // change and a second after (WW and TP labs; hooks.cpp after TP's execute)
-void zm_wolf_trace_tp(::daAlink_c* a) {
-  zm_wolf_dev_read();
+void ZmWolfTraceTp(::daAlink_c* a) {
+  ZmWolfDevRead();
   if (s_wf_dbg < 2) {
     return;
   }
@@ -466,7 +466,7 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
 
 // TP's change started from his frame: his item away (TP: deleteEquipItem), TP
 // takes over next frame
-void zm_wolf_started(daPy_lk_c* b, const char* why) {
+void ZmWolfStarted(daPy_lk_c* b, const char* why) {
   if (fopAc_ac_c* load = b->mActorKeepGrab.getActor()) {
     // TP lets go of what TP Link carries where TP Link's hands hold it
     // (freeGrabItem: TP's carry is over his head, traced (3, 181, 1) from his
@@ -500,16 +500,16 @@ void zm_wolf_started(daPy_lk_c* b, const char* why) {
 // mirrored (as TP's Midna call: ww_midnacall.inc): TP Link's mode flags = TP's
 // "flying" (2) from his, TP's free-proc flag 4 from his proc. orig = TP's
 // handleQuickTransform.
-void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
-  zm_wolf_mirror(a, b);
+void ZmWolfQuick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
+  ZmWolfMirror(a, b);
   const u32 keep_mode = a->mModeFlg;
-  const bool fly = zm_wolf_fly(b), free = zm_wolf_free_proc(b);
+  const bool fly = ZmWolfFly(b), free = ZmWolfFreeProc(b);
   a->mModeFlg = (fly ? 2u : 0u) | (free ? 4u : 0u);
   const int proc0 = a->mProcID;
   orig(a);
   if (a->mProcID == ::daAlink_c::PROC_METAMORPHOSE &&
       proc0 != ::daAlink_c::PROC_METAMORPHOSE) {
-    zm_wolf_started(b, "Quick Transform (R+Y)");
+    ZmWolfStarted(b, "Quick Transform (R+Y)");
   } else {
     a->mModeFlg = keep_mode;
     // (TP's checks, for the trace)
@@ -535,8 +535,8 @@ void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
 // checkGroundSpecialMode starts the change on the ground, not flying, no magnet
 // boots). TP clears end-reset flags at its execute's end, which doesn't run for
 // him.
-void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
-  zm_wolf_dev_read();  // (lab tuning lines: read while he plays too)
+void ZmWolfAfterWw(::daAlink_c* a, daPy_lk_c* b) {
+  ZmWolfDevRead();  // (lab tuning lines: read while he plays too)
   // TP Link's R guard plays in his wait / move procs, whose orderTalk lights
   // Midna's Z (orderZTalk); his R is WW's crouch, which orders no talk: TP's Z
   // rules there too (Quick Transform wants the Z button lit, as TP's) Likewise
@@ -558,13 +558,13 @@ void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
     return;
   }
   a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
-  if (b->mAcch.ChkGroundHit() && !zm_wolf_fly(b) && !a->checkMagneBootsOn()) {
-    zm_wolf_mirror(a, b);
+  if (b->mAcch.ChkGroundHit() && !ZmWolfFly(b) && !a->checkMagneBootsOn()) {
+    ZmWolfMirror(a, b);
     // (procCoMetamorphoseInit reads it: D_MN08)
     a->onEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
     if (a->procCoMetamorphoseInit() &&
         a->mProcID == ::daAlink_c::PROC_METAMORPHOSE) {
-      zm_wolf_started(b, "forced (TP mist)");
+      ZmWolfStarted(b, "forced (TP mist)");
     }
     a->mEndResetFlg0 &= ~u32(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE);
   }

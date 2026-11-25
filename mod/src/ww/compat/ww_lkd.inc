@@ -7,7 +7,7 @@
 
 // A WW demo animation by name (converted from LkD00 / LkD01: lkd/<name>.bck),
 // loaded once into his resource heap. nullptr: not converted.
-J3DAnmTransform* zm_lkd_anim(const char* name) {
+J3DAnmTransform* ZmLkdAnim(const char* name) {
   struct Entry {
     char name[40];
     J3DAnmTransform* anm;
@@ -35,7 +35,7 @@ J3DAnmTransform* zm_lkd_anim(const char* name) {
 
 // His body on a WW demo animation, as WW's dProcTool sets one (both halves, no
 // blend partner)
-void zm_cs_set_lkd(daPy_lk_c* b, J3DAnmTransform* anm, f32 rate, f32 from) {
+void ZmCsSetLkd(daPy_lk_c* b, J3DAnmTransform* anm, f32 rate, f32 from) {
   b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(0, 1.0f);
   b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(1, 0.0f);
   b->m_pbCalc[daPy_lk_c::PART_UNDER_e]->setRatio(0, 1.0f);

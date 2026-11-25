@@ -1,5 +1,5 @@
 // A caught Goron drawn over WW Link's hands (ww/compat/ww_goroncatch.inc
-// zm_gc_hold): TP places it at TP Link's hands - the trail Goron in
+// ZmGcHold): TP places it at TP Link's hands - the trail Goron in
 // daObj_GrA_c::calcCatchPos (drawn moved in its setMtx), Dangoro in its execute
 // (glab) - and there it stays for everything else (its collision, TP's throw
 // camera, the magnet arena's tilt); only its model is drawn where WW Link holds
@@ -56,11 +56,11 @@ void ShiftModel(J3DModel* m, const cXyz& d) {
 void OnGraSetMtx(ModContext*, void* args, void*, void*) {
   daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
   cXyz held;
-  if (g->mpModelMorf == nullptr || !ww::zm_gc_hold(g, g->current.pos, &held)) {
+  if (g->mpModelMorf == nullptr || !ww::ZmGcHold(g, g->current.pos, &held)) {
     GraSetMtx::g_orig(g, mods::arg<int>(args, 1));
     if (g->mpModelMorf != nullptr) {
       MtxP j = g->mpModelMorf->getModel()->getAnmMtx(0);
-      ww::zm_gc_trace_drawn(g, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
+      ww::ZmGcTraceDrawn(g, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
     }
     return;
   }
@@ -79,8 +79,7 @@ void OnGraSetMtx(ModContext*, void* args, void*, void*) {
   }
   {
     MtxP j = g->mpModelMorf->getModel()->getAnmMtx(0);
-    ww::zm_gc_trace_drawn(g, cXyz(j[0][3], j[1][3], j[2][3]),
-                          ww::zm_gc_hold_w(g));
+    ww::ZmGcTraceDrawn(g, cXyz(j[0][3], j[1][3], j[2][3]), ww::ZmGcHoldW(g));
   }
   // dev
   static const bool kDevCatchTraceOn =
@@ -100,7 +99,7 @@ void OnGraThrowDemo(ModContext*, void* args, void*, void*) {
   daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
   GraThrowDemo::g_orig(g);
   cXyz held;
-  if (g->getDemoMode() == 0 || !ww::zm_gc_hold(g, g->current.pos, &held)) {
+  if (g->getDemoMode() == 0 || !ww::ZmGcHold(g, g->current.pos, &held)) {
     return;
   }
   camera_process_class* cam = dComIfGp_getCamera(dComIfGp_getPlayerCameraID(0));
@@ -187,7 +186,7 @@ void CowDrawBody(daCow_c* c, CMtxP draw_mtx) {
 
 // After daCow_Execute: where its body is drawn, as above (held: blended from
 // TP's pose up onto his hands; just released: blended back onto TP's flight
-// over zm_gc_goat_fly_in frames). Returns TP's result.
+// over ZmGcGoatFlyIn frames). Returns TP's result.
 int OnCowExecuteImpl(daCow_c* c) {
   const int r = CowExecute::g_orig(c);
   // dev: where TP's throw puts it
@@ -231,17 +230,16 @@ int OnCowExecuteImpl(daCow_c* c) {
   J3DModel* m = c->mpMorf->getModel();
   const unsigned id = static_cast<unsigned>(fopAcM_GetID(c));
   cXyz held;
-  const bool holding = ww::zm_gc_hold(c, c->current.pos, &held);
+  const bool holding = ww::ZmGcHold(c, c->current.pos, &held);
   // dev: the old way (its base over his hands, eased back to TP's before the
   // release)
-  if (!ww::zm_gc_goat_draw_on()) {
+  if (!ww::ZmGcGoatDrawOn()) {
     if (holding) {
-      const f32 w = ww::zm_gc_hold_w(c);
+      const f32 w = ww::ZmGcHoldW(c);
       csXyz ang = c->mSavedAngle;
       ang.x = static_cast<s16>(static_cast<f32>(ang.x) * (1.0f - w));
       ang.y = static_cast<s16>(
-          ang.y +
-          static_cast<int>(static_cast<f32>(ww::zm_gc_hold_turn(c)) * w));
+          ang.y + static_cast<int>(static_cast<f32>(ww::ZmGcHoldTurn(c)) * w));
       const cXyz joint_pos = c->mJointPos;
       const cXyz pos = c->current.pos;
       mDoMtx_stack_c::transS(held);
@@ -253,8 +251,8 @@ int OnCowExecuteImpl(daCow_c* c) {
       c->current.pos = pos;
     }
     MtxP j = m->getAnmMtx(1);
-    ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]),
-                          holding ? ww::zm_gc_hold_w(c) : 0.0f);
+    ww::ZmGcTraceDrawn(c, cXyz(j[0][3], j[1][3], j[2][3]),
+                       holding ? ww::ZmGcHoldW(c) : 0.0f);
     return r;
   }
   // (held: how far up; after the release: how far still from TP's flight)
@@ -273,16 +271,16 @@ int OnCowExecuteImpl(daCow_c* c) {
       MTXInverse(base, inv);
       MTXConcat(inv, m->getAnmMtx(1), s_cow.body_on_base);
     }
-    ww::zm_gc_hold_spot(c, &held);
+    ww::ZmGcHoldSpot(c, &held);
     csXyz ang = c->mSavedAngle;  // (level, turning with him)
     ang.x = 0;
-    ang.y = static_cast<s16>(ang.y + ww::zm_gc_hold_turn(c));
+    ang.y = static_cast<s16>(ang.y + ww::ZmGcHoldTurn(c));
     mDoMtx_stack_c::transS(held);
     mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
     mDoMtx_stack_c::ZXYrotM(ang);
     Mtx hold;
     MTXConcat(mDoMtx_stack_c::get(), s_cow.body_on_base, hold);
-    k = ww::zm_gc_hold_w(c);
+    k = ww::ZmGcHoldW(c);
     MtxBlend(m->getAnmMtx(1), hold, k, draw_mtx);
     MTXCopy(draw_mtx, s_cow.last_held);
     s_cow.held = true;
@@ -290,11 +288,11 @@ int OnCowExecuteImpl(daCow_c* c) {
   } else if (s_cow.held && s_cow.id == id &&
              c->mCrazy == daCow_c::Crazy_Throw &&
              c->mExecute != daCow_c::Execute_0 &&
-             s_cow.post + 1 < ww::zm_gc_goat_fly_in()) {
+             s_cow.post + 1 < ww::ZmGcGoatFlyIn()) {
     // (TP flies it: from where he held it onto TP's flight, smoothly)
     ++s_cow.post;
     f32 t = static_cast<f32>(s_cow.post + 1) /
-            static_cast<f32>(ww::zm_gc_goat_fly_in());
+            static_cast<f32>(ww::ZmGcGoatFlyIn());
     t = t * t * (3.0f - 2.0f * t);
     k = 1.0f - t;
     MtxBlend(m->getAnmMtx(1), s_cow.last_held, k, draw_mtx);
@@ -309,7 +307,7 @@ int OnCowExecuteImpl(daCow_c* c) {
       s_cow.post = -1;
     }
     MtxP j = m->getAnmMtx(1);
-    ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
+    ww::ZmGcTraceDrawn(c, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
     return r;
   }
   // CowDrawBody sets baseTRMtx = draw_mtx * joint_inv, which shifts the
@@ -323,7 +321,7 @@ int OnCowExecuteImpl(daCow_c* c) {
   }
   CowDrawBody(c, draw_mtx);
   MtxP j = m->getAnmMtx(1);
-  ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), k);
+  ww::ZmGcTraceDrawn(c, cXyz(j[0][3], j[1][3], j[2][3]), k);
   return r;
 }
 // Replaces daCow_Execute (OnCowExecuteImpl).
@@ -343,7 +341,7 @@ int OnGobExecute(ModContext*, void* args, void* retval, void*) {
   e_gob_class* e = mods::arg<e_gob_class*>(args, 0);
   const int r = GobExecute::g_orig(e);
   cXyz held;
-  if (ww::zm_gc_hold(e, e->current.pos, &held) && e->mpModelMorf != nullptr) {
+  if (ww::ZmGcHold(e, e->current.pos, &held) && e->mpModelMorf != nullptr) {
     const cXyz d = held - e->current.pos;
     ShiftModel(e->mpModelMorf->getModel(), d);
   }
@@ -365,7 +363,7 @@ void OnGobExecuteHook(ModContext* c, void* args, void* retval, void* u) {
 void OnGraDraw(ModContext*, void* args, void* retval, void*) {
   daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
   cXyz held;
-  const bool moved = ww::zm_gc_hold(g, g->current.pos, &held);
+  const bool moved = ww::ZmGcHold(g, g->current.pos, &held);
   const cXyz tp = g->current.pos;
   if (moved) {
     g->current.pos.x = held.x;
@@ -384,7 +382,7 @@ void OnGraDraw(ModContext*, void* args, void* retval, void*) {
 void OnGobDraw(ModContext*, void* args, void* retval, void*) {
   e_gob_class* e = mods::arg<e_gob_class*>(args, 0);
   cXyz held;
-  const bool moved = ww::zm_gc_hold(e, e->current.pos, &held);
+  const bool moved = ww::ZmGcHold(e, e->current.pos, &held);
   const cXyz tp = e->current.pos;
   if (moved) {
     e->current.pos.x = held.x;
@@ -403,7 +401,7 @@ void OnGobDraw(ModContext*, void* args, void* retval, void*) {
 void OnCowDraw(ModContext*, void* args, void* retval, void*) {
   daCow_c* c = mods::arg<daCow_c*>(args, 0);
   cXyz held;
-  const bool moved = ww::zm_gc_hold(c, c->current.pos, &held);
+  const bool moved = ww::ZmGcHold(c, c->current.pos, &held);
   const cXyz tp = c->current.pos;
   if (moved) {
     c->current.pos.x = held.x;

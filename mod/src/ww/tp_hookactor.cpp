@@ -29,7 +29,7 @@ void OnSetHookshotCarryOffset(ModContext*, void* args, void* retval, void*) {
   const cXyz* off = mods::arg<const cXyz*>(args, 2);
   bool r;
   if (WwLinkActive() && off != nullptr) {
-    r = ww::zm_hook_actor_set_offset(id, *off);
+    r = ww::ZmHookActorSetOffset(id, *off);
   } else {
     r = AlinkSetHookshotCarryOffset::g_orig(self, id, off);
   }

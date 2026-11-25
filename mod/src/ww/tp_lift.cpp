@@ -38,7 +38,7 @@ namespace zm {
 
 namespace {
 // A TP carry object WW Link holds: its collider where TP Link holds it
-// (ww_grab.inc zm_carry_tp_hold - a Deku Baba's bite hit his lower pot instead
+// (ww_grab.inc ZmCarryTpHold - a Deku Baba's bite hit his lower pot instead
 // of him: no catch). After its execute set the collider (d_a_obj_carry.cpp
 // execute: mCyl.SetC(current.pos), dComIfG_Ccsp()->Set) and before TP's
 // collision pass runs over it. (lab: ZM_DEV_CARRYCC=0 leaves it at his hands -
@@ -53,7 +53,7 @@ void OnCarryExecute(ModContext*, void* args, void* retval, void*) {
   cXyz at;
   if (!kDevCarryCcOn && WwLinkActive() &&
       c->mMode == daObjCarry_c::MODE_CARRY &&
-      ww::zm_carry_tp_hold(ww_body(), c, &at)) {
+      ww::ZmCarryTpHold(ww_body(), c, &at)) {
     c->mCyl.SetC(at);
   }
   if (retval) {
@@ -74,7 +74,7 @@ ModResult InstallLiftHooks(ModError* error) {
 // flags
 void WwLiftFrame(daAlink_c* a) {
   if (WwLinkActive() && ww_body() != nullptr) {
-    ww::zm_grab_after(a, ww_body());
+    ww::ZmGrabAfter(a, ww_body());
   }
   // dev (ZM_DEV_CARRY labs, TP Link and WW Link alike): where a thrown load
   // flies, lands and breaks - TP Link's grab (his mirrored) lets go with TP's

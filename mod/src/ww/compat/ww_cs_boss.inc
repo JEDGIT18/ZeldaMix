@@ -32,7 +32,7 @@ int s_csb_frames = 0;
 
 // His sword in his hand by his own draw (unless it is there, coming, or he has
 // none)
-void zm_csb_draw(daPy_lk_c* b) {
+void ZmCsbDraw(daPy_lk_c* b) {
   if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || b->checkEquipAnime() ||
       !b->checkSwordEquip()) {
     return;
@@ -42,7 +42,7 @@ void zm_csb_draw(daPy_lk_c* b) {
 }
 
 // What he holds put away by his own put-away (sword: REST, items: TAKE)
-void zm_csb_put_away(daPy_lk_c* b) {
+void ZmCsbPutAway(daPy_lk_c* b) {
   if (b->mEquipItem == daPy_lk_c::daPyItem_NONE_e || b->checkEquipAnime()) {
     return;
   }
@@ -51,12 +51,12 @@ void zm_csb_put_away(daPy_lk_c* b) {
 }
 
 // The event puppet (ww_puppet.inc): false = not one of these procs
-bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (tp == nullptr) {
     return false;
   }
-  // dev: ZM_DEV_EQUIP=1 gives the lab sword once Link is up (ww_lab_setup) - a
+  // dev: ZM_DEV_EQUIP=1 gives the lab sword once Link is up (WwLabSetup) - a
   // boss intro at the lab's room load comes before that: the sword now, as a
   // save has it
   static bool s_dev_sword = [] {
@@ -81,7 +81,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           "boss demo: TP attention stance (demo {} prm1 {}) -> WW draw + atnrs",
           int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam1()));
     }
-    zm_csb_draw(b);
+    ZmCsbDraw(b);
     b->m34C2 = 0;
     int anm = daPy_lk_c::ANM_ATNRS;
     f32 rate = b->m_HIO->mAtnMove.m.field_0x24;
@@ -108,7 +108,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     // only when TP's is
     b->m34C2 = 0;
     if (tp->mEquipItem == 0x103) {
-      zm_csb_draw(b);
+      ZmCsbDraw(b);
     }
     if (fresh) {
       s_csb_frames = 0;
@@ -146,7 +146,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
         (puppet_anm != daPy_lk_c::ANM_GLAD || s_csb_frames > 120 ||
          (fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f))) {
       s_csb_step = 1;
-      zm_csb_put_away(b);
+      ZmCsbPutAway(b);
       // (dProcSmile_init)
       b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
       b->setTextureAnime(143, 0);
@@ -161,9 +161,9 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       const int p1 = tp->mDemo.getParam1();
       ::zm::Dev("boss demo: TP unequip prm1 {}", p1);
       if (p1 == 0) {
-        zm_csb_put_away(b);
+        ZmCsbPutAway(b);
       } else if (p1 == 1) {
-        zm_csb_draw(b);
+        ZmCsbDraw(b);
       }
     }
     return false;  // (his wait / walk by TP's speed)
@@ -186,7 +186,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (tp_proc == ::daAlink_c::PROC_LOOK_UP_TO_GET_ITEM) {
     b->m34C2 = 0;
     if (fresh) {
-      zm_csb_put_away(b);
+      ZmCsbPutAway(b);
       // (the boss clear's one frame of PROC_LOOK_UP started it)
       // (dProcLookUp_init)
       if (puppet_anm != daPy_lk_c::ANM_LOOKUP) {
@@ -204,7 +204,7 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // 27, switch 0xFF = shown) 300 in front of Link once he is up; in a boss stage
 // (D_MN05A, D_MN04A, D_MN01A, D_MN10A, D_MN11A, D_MN06A, D_MN07A, D_MN08A) it
 // orders that stage's BOSSCLEARxx event itself, as after the boss
-void zm_csboss_lab(::daAlink_c* a) {
+void ZmCsbossLab(::daAlink_c* a) {
   static const bool kDevBossClearOn = [] {
     const char* v = std::getenv("ZM_DEV_BOSSCLEAR");
     return v && *v == '1';

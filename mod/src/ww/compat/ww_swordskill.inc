@@ -48,7 +48,7 @@ int s_cd_miss = 0;      // frames left of the miss
 constexpr int kCutDownMissFrames = 70;
 
 // The enemy he jumped at, or nullptr once it is gone.
-::fopEn_enemy_c* zm_cut_down_target_actor() {
+::fopEn_enemy_c* ZmCutDownTargetActor() {
   ::fopAc_ac_c* t = ::fopAcM_SearchByID(s_cd_target);
   return t != nullptr ? (::fopEn_enemy_c*)t : nullptr;
 }
@@ -56,7 +56,7 @@ constexpr int kCutDownMissFrames = 70;
 
 // TP daAlink_c::checkDownAttackState for WW Link (human, sword out, locked on).
 // The enemy, else NULL.
-::fopEn_enemy_c* zm_cut_down_enemy(daPy_lk_c* b) {
+::fopEn_enemy_c* ZmCutDownEnemy(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return nullptr;
@@ -96,7 +96,7 @@ constexpr int kCutDownMissFrames = 70;
 // emphasised). True: shown.
 bool zm_cut_down_do_status(daPy_lk_c* b) {
   static bool s_shown = false;  // dev trace
-  if (b->checkPlayerGuard() || zm_cut_down_enemy(b) == nullptr) {
+  if (b->checkPlayerGuard() || ZmCutDownEnemy(b) == nullptr) {
     s_shown = false;
     return false;
   }
@@ -114,7 +114,7 @@ bool zm_cut_down_trigger(daPy_lk_c* b) {
   if (::dComIfGp_getDoStatus() != ::BUTTON_STATUS_FINISH) {
     return false;
   }
-  ::fopEn_enemy_c* e = zm_cut_down_enemy(b);
+  ::fopEn_enemy_c* e = ZmCutDownEnemy(b);
   if (e == nullptr) {
     return false;
   }
@@ -125,7 +125,7 @@ bool zm_cut_down_trigger(daPy_lk_c* b) {
 // the combo's finisher): TP's actors read it (the Shade's lesson: a 4th hit
 // knocks him down; Ganondorf: 3 hits and a finisher floor him; Darknut). WW's
 // own count (mCutCount: 1-3, 4 = cutea / cuteb) while a sword swing runs.
-u8 zm_tp_cut_count(daPy_lk_c* b, u8 tp_cut_type) {
+u8 ZmTpCutCount(daPy_lk_c* b, u8 tp_cut_type) {
   if (tp_cut_type == ::daPy_py_c::CUT_TYPE_NONE ||
       tp_cut_type == ::daPy_py_c::CUT_TYPE_DOWN) {
     return 0;
@@ -240,7 +240,7 @@ BOOL daPy_lk_c::procZmCutDown() {
         setFootEffectPosType(3);
         onResetFlg0(daPyRFlg0_RIGHT_FOOT_ON_GROUND);
         onResetFlg0(daPyRFlg0_LEFT_FOOT_ON_GROUND);
-        ::fopEn_enemy_c* e = zm_cut_down_target_actor();
+        ::fopEn_enemy_c* e = ZmCutDownTargetActor();
         // TP's sword tip test: where TP Link's stab ends - 95 ahead of where he
         // lands (procCutDownInit lands him 95 short of the down point; WW's
         // chop doesn't reach down there)
@@ -306,7 +306,7 @@ BOOL daPy_lk_c::procZmCutDown() {
 // TP's events as WW Link (procZmPuppet): Ganondorf's end (procGanonFinish: TP's
 // sword thrust into him, held) - WW's jump attack landing, held at its end.
 // False: not that.
-bool zm_puppet_cut_down(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetCutDown(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (tp_proc != ::daAlink_c::PROC_GANON_FINISH) {
     return false;
   }
@@ -352,8 +352,8 @@ void zm_spin_sphere_off() {
 }
 
 // The WW mark of one of his hits (o = his collider, mark = the WW mark it has;
-// ww_hit_marks, his spin's TP sphere below): drawn, the mark it became returned
-int zm_hit_mark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
+// WwHitMarks, his spin's TP sphere below): drawn, the mark it became returned
+int ZmHitMark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
   cXyz* pos = o->GetAtHitPosP();
   // TP draws no hit mark on targets that ask for none (dCcS::ProcAtTgHitmark,
   // d_cc_s.cpp:477-491): the no-hit-mark TG bit (TP's hawk grass...), and a
@@ -424,7 +424,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
   }
   // his spin's own attack values (type, power, material, class, sound; WW's hit
   // marks: ww_spin_hit_mark) (type: TP's own, daAlink_c::initCutTurnAt - the
-  // cylinder's is set after his execute, one frame late here: ww_sword_at_type)
+  // cylinder's is set after his execute, one frame late here: WwSwordAtType)
   s_spin_sph.SetAtType(a->getSwordAtType());
   s_spin_sph.SetAtAtp(b->mAtCyl.GetAtAtp());
   s_spin_sph.SetAtMtrl(b->mAtCyl.GetAtMtrl());
@@ -459,7 +459,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
         s_spin_sph.ChkAtHit() && s_spin_sph.GetAtHitAc() != nullptr;
     if (hit && !s_spin_was_hit && !b->mAtCyl.ChkAtHit()) {
       cXyz* p = s_spin_sph.GetAtHitPosP();
-      const int mark = zm_hit_mark(&s_spin_sph, dCcG_AtHitMark_Big_e, nullptr);
+      const int mark = ZmHitMark(&s_spin_sph, dCcG_AtHitMark_Big_e, nullptr);
       ::zm::Dev(
           "spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f} type {:#x} mark {:#x} shield {}",
           p->x, p->y, p->z, s_spin_r, u32(s_spin_sph.GetAtType()), mark,

@@ -22,7 +22,7 @@ int s_armor_on = -1;
 // Dusklight's setting is NORMAL (rupees drain): TP's own checkMagicArmorHeavy
 // says so with no rupees - asked with the count at 0 for a moment (the
 // setting's header is not in the mod's reach)
-bool zm_armor_rupee_mode(const ::daAlink_c* a) {
+bool ZmArmorRupeeMode(const ::daAlink_c* a) {
   const u16 rupees = ::dComIfGs_getRupee();
   ::dComIfGs_setRupee(0);
   const bool normal = a->checkMagicArmorHeavy();
@@ -75,10 +75,10 @@ void zm_damage_point(daPy_lk_c* b, f32 amount) {
 }
 
 // Each frame he plays (ww_body.inc): TP execute's Magic Armor block
-void zm_magic_armor_frame(daPy_lk_c* b) {
+void ZmMagicArmorFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || !a->checkMagicArmorWearAbility() ||
-      !zm_armor_rupee_mode(a)) {
+      !ZmArmorRupeeMode(a)) {
     s_armor_on = -1;
     return;
   }

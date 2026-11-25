@@ -100,9 +100,9 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
   return true;
 }
 
-// Every frame he runs (ww_body_execute): TP's setDemoData counts the delay down
+// Every frame he runs (WwBodyExecute): TP's setDemoData counts the delay down
 // while events may start
-void zm_midna_tick(::daAlink_c* a) {
+void ZmMidnaTick(::daAlink_c* a) {
   if (a->mMidnaTalkDelayTimer != 0 && ::dComIfGp_getEvent()->isOrderOK()) {
     --a->mMidnaTalkDelayTimer;
   }

@@ -37,14 +37,14 @@ bool zm_rod_out() {
 }
 
 // the rod actor itself, once made
-fopAc_ac_c* zm_rod_actor() {
+fopAc_ac_c* ZmRodActor() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return zm_rod_out() ? a->mItemAcKeep.getActor() : nullptr;
 }
 
 // Bobber rod (MG_ROD_KIND_UKI) actively hooking or showing off a catch (never
 // Hena's lure rod)
-bool zm_rod_is_uki_catching(const ::dmg_rod_class* rod) {
+bool ZmRodIsUkiCatching(const ::dmg_rod_class* rod) {
   return rod != nullptr && rod->kind == ::MG_ROD_KIND_UKI &&
          (rod->action == ::ACTION_UKI_HIT || rod->action == ::ACTION_UKI_CATCH);
 }
@@ -60,15 +60,15 @@ bool zm_tp_item_in_hand(daPy_lk_c* b) {
 // actor builds the float rod from them) shaded like his HD models (user:
 // toon-lit), once; TP's archive keeps them all game, so the copies go in its
 // heap. The line, float, hook and bait stay TP's.
-void zm_rod_toon(daPy_lk_c* b) {
+void ZmRodToon(daPy_lk_c* b) {
   static J3DModelData* s_done[3] = {};
   for (int i = 0; i < 3; ++i) {
     J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 40 + i);
     if (d == nullptr || d == s_done[i]) {
       continue;
     }
-    const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap(),
-                                     zm_gear_band(false));
+    const int n =
+        ZmToonModelData(b, d, ::mDoExt_getArchiveHeap(), ZmGearBand(false));
     ::zm::Dev("rod: TP rod part {} toon-shaded ({} of {} materials)", 40 + i, n,
               d->getMaterialNum());
     s_done[i] = d;
@@ -94,12 +94,12 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
   if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
     b->deleteEquipItem(TRUE);
   }
-  zm_tp_item_clear(a, item);
+  ZmTpItemClear(a, item);
   a->mEquipItem = item;
   a->mItemAcKeep.clearData();
   a->current.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
-  zm_rod_toon(b);
+  ZmRodToon(b);
   // TP: the rod actor at his hand, TP's rod hand state
   a->setGroundFishingRodActor();
   b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
@@ -110,12 +110,12 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
 }
 
 // A "Put away" (port rule via zm_lantern_put_away): the rod goes first
-bool zm_rod_put_away(daPy_lk_c* b) {
+bool ZmRodPutAway(daPy_lk_c* b) {
   if (!zm_rod_out()) {
     return false;
   }
   if (::dComIfGp_event_runCheck() ||
-      zm_rod_is_uki_catching((::dmg_rod_class*)zm_rod_actor())) {
+      ZmRodIsUkiCatching((::dmg_rod_class*)ZmRodActor())) {
     return false;
   }
   s_rod_item = 0xFF;
@@ -140,7 +140,7 @@ f32 g_zm_rod_mount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};
 
 // TP's item joints for TP code while he holds the rod (daAlink
 // getRight/LeftItemMatrix, hooked): his hands
-bool zm_rod_item_mtx(daPy_lk_c* b, bool right, Mtx out) {
+bool ZmRodItemMtx(daPy_lk_c* b, bool right, Mtx out) {
   if (!zm_rod_out()) {
     return false;
   }
@@ -157,7 +157,7 @@ bool zm_rod_item_mtx(daPy_lk_c* b, bool right, Mtx out) {
 }
 
 // After his execute: TP's rod state from his body and buttons
-void zm_rod_frame(daPy_lk_c* b) {
+void ZmRodFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const bool use_start = s_rod_use_start;
   s_rod_use_start = false;
@@ -279,7 +279,7 @@ void zm_rod_frame(daPy_lk_c* b) {
 // (salvrwait); TP Link's frame is reported as 0 except while he swings.
 namespace {
 // Starts his cast swing with the wind-up.
-void zm_cast_swing_start(daPy_lk_c* b) {
+void ZmCastSwingStart(daPy_lk_c* b) {
   s_cast_phase = 1;
   s_cast_frame = 0;
   b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e,
@@ -298,7 +298,7 @@ BOOL daPy_lk_c::procZmFishCast_init() {
   a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
   a->mProcVar3.field_0x300e = 0;  // TP: the cast animation runs from the start
   s_cast_stopped = false;
-  zm_cast_swing_start(this);
+  ZmCastSwingStart(this);
   ::zm::Dev("rod: cast wait");
   return TRUE;
 }
@@ -320,7 +320,7 @@ BOOL daPy_lk_c::procZmFishCast() {
   }
   a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
   // dev: the rod's cancel checks (uki_standby)
-  if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {
+  if (dmg_rod_class* rod = (dmg_rod_class*)ZmRodActor()) {
     ::dBgS_LinChk lin;
     lin.SetRope();
     cXyz from = a->current.pos, to = rod->rod_tip_pos;
@@ -341,7 +341,7 @@ BOOL daPy_lk_c::procZmFishCast() {
                   int(rod->field_0x102e));
   }
   // dev: what the rod sees while he waits
-  if (dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor()) {
+  if (dmg_rod_class* rod = (dmg_rod_class*)ZmRodActor()) {
     static int s_t = 0;
     if ((s_t++ % 6) == 0) {
       // uki_rod_bg_check: BG between TP Link's chest (pos + 100) and the rod
@@ -393,7 +393,7 @@ BOOL daPy_lk_c::procZmFishCast() {
   }
   if (s_cast_phase == 0 && a->mProcVar3.field_0x300e == 0 && s_cast_stopped) {
     s_cast_stopped = false;
-    zm_cast_swing_start(this);
+    ZmCastSwingStart(this);
   }
   if (s_cast_phase != 0) {
     ++s_cast_frame;
@@ -411,8 +411,8 @@ BOOL daPy_lk_c::procZmFishCast() {
   } else {
     // a fish on the line, hauled up (the rod's hit / catch; TP lifts the rod
     // overhead: user's pick holdup), else held out
-    dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
-    const bool pulling = zm_rod_is_uki_catching(rod);
+    dmg_rod_class* rod = (dmg_rod_class*)ZmRodActor();
+    const bool pulling = ZmRodIsUkiCatching(rod);
     const u16 pose = pulling ? dRes_INDEX_LKANM_BCK_HOLDUP_e
                              : dRes_INDEX_LKANM_BCK_SALVRWAIT_e;
     if (!checkUpperAnime(pose)) {
@@ -429,11 +429,11 @@ BOOL daPy_lk_c::procZmFishCast() {
 // TP's fish-caught event (d_a_mg_rod.cpp ACTION_UKI_CATCH: potential event ->
 // ww_puppet.inc): hold the fishing rod up in WW Link's hand while showing off
 // the catch (R19). False: not catching a fish.
-bool zm_puppet_rod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetRod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   (void)tp_proc;
   static bool s_on = false;
-  dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
-  if (!zm_rod_is_uki_catching(rod)) {
+  dmg_rod_class* rod = (dmg_rod_class*)ZmRodActor();
+  if (!ZmRodIsUkiCatching(rod)) {
     if (s_on) {
       s_on = false;
       if (!zm_rod_out()) {

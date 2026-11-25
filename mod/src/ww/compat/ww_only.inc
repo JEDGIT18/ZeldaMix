@@ -28,7 +28,7 @@
 #define CPad_CHECK_TRIG_L(p) (mDoCPd_c::getTrigL(p))
 // The main stick's angle and value for WW's CPad_GET_STICK_* (or the lab's
 // key stick).
-inline s16 zm_stick_angle(u32 p) {
+inline s16 ZmStickAngle(u32 p) {
   float x, y;
   // as JUTGamePad
   if (::zm::DevKeyStick(&x, &y)) {
@@ -36,15 +36,15 @@ inline s16 zm_stick_angle(u32 p) {
   }
   return mDoCPd_c::getStickAngle(p);
 }
-inline f32 zm_stick_value(u32 p) {
+inline f32 ZmStickValue(u32 p) {
   float x, y;
   if (::zm::DevKeyStick(&x, &y)) {
     return std::sqrt(x * x + y * y);
   }
   return mDoCPd_c::getStickValue(p);
 }
-#define CPad_GET_STICK_ANGLE(p) (zm_stick_angle(p))
-#define CPad_GET_STICK_VALUE(p) (zm_stick_value(p))
+#define CPad_GET_STICK_ANGLE(p) (ZmStickAngle(p))
+#define CPad_GET_STICK_VALUE(p) (ZmStickValue(p))
 // WW's R lock (held / pressed): TP's lock R.
 inline bool mDoCPd_R_LOCK_BUTTON(u32 p) { return mDoCPd_c::getHoldLockR(p); }
 inline bool mDoCPd_R_LOCK_TRIGGER(u32 p) { return mDoCPd_c::getTrigLockR(p); }

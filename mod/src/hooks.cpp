@@ -207,7 +207,7 @@ bool TpBoard(daAlink_c* link) {
 bool TpHorse(daAlink_c* link) {
   // (and TP's clawshot pull off her)
   return link->checkHorseRide() || link->checkBoarRide() ||
-         ww::zm_horse_pulled(link) ||
+         ww::ZmHorsePulled(link) ||
          (link->mProcID >= daAlink_c::PROC_HORSE_RIDE &&
           link->mProcID <= daAlink_c::PROC_BOAR_RUN);
 }
@@ -320,7 +320,7 @@ bool TpDkCaught(daAlink_c* link) {
 // sheets/handoffs.json: when TP's own code runs Link.
 const char* TpHandoffReason(daAlink_c* link) {
   // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
-  if (link_tp_mode()) {
+  if (LinkTpMode()) {
     return "TP Link";
   }
   if (link->checkWolf()) {
@@ -349,14 +349,14 @@ const char* TpHandoffReason(daAlink_c* link) {
     return "scripted";
   }
   // his own (bottles) stay his
-  if (dComIfGp_event_runCheck() && !ww_body_own_event()) {
+  if (dComIfGp_event_runCheck() && !WwBodyOwnEvent()) {
     return "event";
   }
   if (TpBoard(link)) {
     return "board";
   }
   // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
-  if (ww_whistle_tp_runs(link)) {
+  if (WwWhistleTpRuns(link)) {
     return "whistle";
   }
   if (TpSumo(link)) {
@@ -364,11 +364,11 @@ const char* TpHandoffReason(daAlink_c* link) {
   }
   // TP's boss body hang (Morpheel, Argorok's back): TP runs it, WW Link drawn
   // (ww_hookactor.inc)
-  if (ww::zm_bosshang_tp_runs(link)) {
+  if (ww::ZmBosshangTpRuns(link)) {
     return "bosshang";
   }
   // TP's Goron / goat catch: TP runs it, WW Link drawn (ww_goroncatch.inc)
-  if (ww_goroncatch_tp_runs(link)) {
+  if (WwGoroncatchTpRuns(link)) {
     return "goroncatch";
   }
   // Lab only: TP Link in the same lab setup, for side-by-side comparisons (must
@@ -385,22 +385,22 @@ const char* TpHandoffReason(daAlink_c* link) {
   // which WW Link is back)
   //
   // (TP: after the shock)
-  if ((dComIfGs_getLife() == 0 || ww_body_out_of_air()) &&
-      ww_body_shock_holds_death()) {
+  if ((dComIfGs_getLife() == 0 || WwBodyOutOfAir()) &&
+      WwBodyShockHoldsDeath()) {
     return nullptr;
   }
   if (dComIfGs_getLife() == 0) {
     return "dead";
   }
   // drowned: TP's death (checkDeadHP: air meter empty)
-  if (ww_body_out_of_air()) {
+  if (WwBodyOutOfAir()) {
     return "dead";
   }
   return nullptr;
 }
 
 // TP's code runs Link for this reason and WW Link is drawn in his place (the
-// puppet: ww_body_puppet): TP's events, transformation, call grass / hawk,
+// puppet: WwBodyPuppet): TP's events, transformation, call grass / hawk,
 // sumo, Goron / goat catch, Epona, ice leaf, and the frame TP's transformation
 // turns the wolf back into Link. (Read again after TP's execute: the wolf and
 // ice leaf tests follow its frame.) Never in Switch Link's TP mode (TP Link
@@ -624,7 +624,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   // (a spinner gone with TP's ride status still set crashed
   // setPlayerPosAndAngle)
-  ww::zm_spinner_ride_guard(link);
+  ww::ZmSpinnerRideGuard(link);
   // dev: whole frames that took long (anything between two of Link's executes)
   {
     static auto s_last = std::chrono::steady_clock::now();
@@ -645,18 +645,18 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   DevDemoDump();
   DevDumpActors();
   DevCarrySpawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cpp)
-  ww_goroncatch_dev();
+  WwGoroncatchDev();
   DevScanHookshotSurfaces();
   int result = 1;
   g_ww_ran_this_frame = false;
   g_ww_puppet = false;
-  ww::zm_csduel_lab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
-  ww::zm_horse_lab(link);   // lab: HORSE* tuning lines (ww_horse.inc)
-  leaf_lab(link);           // lab: LEAFDROP tuning line (ww_dekuleaf.inc)
-  ww_mini_lab(link);        // lab: ZM_DEV_MINIFILE (ww_mini_lab.inc)
-  ww::zm_cs_autoa();        // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
+  ww::ZmCsduelLab(link);  // lab: CSDEMO tuning line (ww_cs_duel.inc)
+  ww::ZmHorseLab(link);   // lab: HORSE* tuning lines (ww_horse.inc)
+  LeafLab(link);          // lab: LEAFDROP tuning line (ww_dekuleaf.inc)
+  WwMiniLab(link);        // lab: ZM_DEV_MINIFILE (ww_mini_lab.inc)
+  ww::ZmCsAutoa();        // lab: ZM_DEV_CSAUTOA (ww_cs_scripted.inc)
   // Switch Link picked in the Collection screen: swap now the menu is closed
-  link_switch_frame(link);
+  LinkSwitchFrame(link);
   const char* why =
       HdLinkReady() ? TpHandoffReason(link) : "hd files not ready";
   // (lab ZM_DEV_HORSESETUP=1: the lab setup - sword, items - on a stage started
@@ -666,13 +666,13 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   // once Link is controllable
   if (!why || std::strncmp(why, "lab:", 4) == 0 ||
       (kDevHorseSetupOn && std::strcmp(why, "horse") == 0)) {
-    ww_lab_setup(link);
+    WwLabSetup(link);
   }
   JKRHeap* const heap_before = JKRHeap::getCurrentHeap();
   g_link_exec = 1;
-  const bool ww_ran = !why && ww_body_create(link) && ww_body_execute(link);
+  const bool ww_ran = !why && WwBodyCreate(link) && WwBodyExecute(link);
   g_link_exec = 0;
-  ww_body_shock_watch(link, ww_ran);
+  WwBodyShockWatch(link, ww_ran);
   if (ww_ran) {
     g_ww_ran_this_frame = true;
     // TP's clothes change (collection menu setClothesChange) reloads TP Link's
@@ -745,7 +745,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   }
   if (!g_ww_ran_this_frame) {
     // (TP runs him: no PROC_FRONT_ROLL left from WW's roll, ww_tproll.inc)
-    ww::zm_tp_roll_restore(link);
+    ww::ZmTpRollRestore(link);
     // dev: ZM_DEV_KEYSTICK for TP's own Link too (lab: TP Link) - the same
     // scripted stick WW Link gets, written into TP's pad 1 stick, for 1:1
     // comparisons
@@ -792,12 +792,12 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
     }
     if (why && std::strcmp(why, "lab: TP Link") == 0) {
       DevTpAnim(link);
-      ww::ww_lab_boss_tp(link);  // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
+      ww::WwLabBossTp(link);  // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
     }
-    ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
-    ww::zm_wolf_trace_tp(link);    // dev WOLFDBG=2 (ww_wolf.inc)
-    ww::zm_sand_trace(link);       // dev ZM_DEV_SANDTRACE (ww_sand.inc)
-    ww_body_follow(link);
+    ww::ZmHorseTrace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
+    ww::ZmWolfTraceTp(link);     // dev WOLFDBG=2 (ww_wolf.inc)
+    ww::ZmSandTrace(link);       // dev ZM_DEV_SANDTRACE (ww_sand.inc)
+    WwBodyFollow(link);
     // TP's events as WW Link (user): drawn in TP Link's place with his own
     // animations and TP's sumo bouts (ww_sumo.inc), TP's call grass and hawk
     // (ww_whistle.inc) and on TP's ice leaf (from the frame he gets on:
@@ -808,7 +808,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
     // critic)
     if (TpReasonDrawsWw(link, why) ||
         (!why && g_ww_shown_last && TpHorse(link))) {
-      g_ww_puppet = ww_body_puppet(link);
+      g_ww_puppet = WwBodyPuppet(link);
       // on TP's Epona his WW effects run (his spin trail, his charge effect:
       // ww_horse.inc) - WW's particles are calculated after his own frames
       // only, which TP's riding replaces; the same in TP's events (a WW hit
@@ -851,10 +851,10 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   HammerFrame(link);
   MagicArrowsFrame();  // (ww/tp_magicarrows.cpp)
   // (ww_actors.inc: his magic arrows on Epona, their effects)
-  ww::zm_horse_arrows_frame(g_ww_puppet && !g_ww_ran_this_frame);
+  ww::ZmHorseArrowsFrame(g_ww_puppet && !g_ww_ran_this_frame);
   // (the Collection screen's Switch Link: greyed unless he stands on the
   // ground)
-  link_switch_after(link, why);
+  LinkSwitchAfter(link, why);
   // WW's battle theme while WW Link fights
   WwBattleMusicFrame(g_ww_ran_this_frame);
   WwFanfareFrame();  // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
@@ -944,10 +944,10 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
   const auto t_draw = std::chrono::steady_clock::now();  // dev: slow frames
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   int result = 1;
-  J3DModel* model = ww_body_model();
-  ww_wood_lab(link);           // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
-  ww_tpshield_lab(link);       // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
-  ww::zm_horse_trace("draw");  // dev HORSEDBG=2 (ww_horse.inc)
+  J3DModel* model = WwBodyModel();
+  WwWoodLab(link);           // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
+  WwTpshieldLab(link);       // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
+  ww::ZmHorseTrace("draw");  // dev HORSEDBG=2 (ww_horse.inc)
   // dev: lighting checks (TP actors' colours while WW Link is drawn)
   static const int kEnvDev = std::getenv("ZM_DEV_ENVDRAW")
                                  ? std::atoi(std::getenv("ZM_DEV_ENVDRAW"))
@@ -958,7 +958,7 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
     // 4: TP Link's own draw
     result = AlinkDraw::g_orig(link);
   } else if ((g_ww_ran_this_frame || g_ww_puppet) && model &&
-             link_preview_active()) {
+             LinkPreviewActive()) {
     // the Collection screen poses his body for its preview (ww_linkswitch.inc):
     // not in the world meanwhile
   } else if (g_ww_ran_this_frame && model && WwLockonHidesLink()) {
@@ -978,16 +978,16 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
     J3DModel* extra[24];
     bool update[24], effect[24];
     // first: it sets which hand shapes cl shows
-    int n = ww_body_hidden()
-                ? ww_body_draw_list_first_person(extra, update, effect, 24)
-                : ww_body_draw_list(extra, update, effect, 24);
+    int n = WwBodyHidden()
+                ? WwBodyDrawListFirstPerson(extra, update, effect, 24)
+                : WwBodyDrawList(extra, update, effect, 24);
     // TP's Wooden Sword: TP's al_SWB toon-shaded (ww_wood.inc)
-    if (!ww_body_hidden()) {
-      ww_wood_draw_list(extra, update, effect, &n);
+    if (!WwBodyHidden()) {
+      WwWoodDrawList(extra, update, effect, &n);
     }
     // TP's wooden shields (ww_tpshield.inc)
-    if (!ww_body_hidden()) {
-      ww_tpshield_draw_list(extra, update, effect, &n);
+    if (!WwBodyHidden()) {
+      WwTpshieldDrawList(extra, update, effect, &n);
     }
     // TP's transformation colours him as TP Link (ww_wolf.inc): black on the
     // way to the wolf, white back
@@ -995,34 +995,33 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
     // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the
     // pose. A second calc here ran WW's old-frame morf counter twice a frame,
     // so animation blends took half as long.
-    if (!ww_body_hidden()) {
+    if (!WwBodyHidden()) {
       // not in first person (WW's draw)
       g_hd_link.draw_model(link, model, false, kEnvDev != 2);
-    } else if (const char* sleeves = ww_body_first_person_material()) {
+    } else if (const char* sleeves = WwBodyFirstPersonMaterial()) {
       // first-person bow: his sleeves only (HD)
       g_hd_link.draw_model(link, model, false, true, sleeves);
     }
     for (int i = 0; i < n; ++i) {
       // a burning wooden shield darkened (TP)
-      const bool tint = ww_tpshield_tint(link, extra[i], true);
+      const bool tint = WwTpshieldTint(link, extra[i], true);
       g_hd_link.draw_model(link, extra[i], update[i],
                            !effect[i] && kEnvDev != 2);
       if (tint) {
-        ww_tpshield_tint(link, extra[i], false);
+        WwTpshieldTint(link, extra[i], false);
       }
     }
-    ww_lantern_draw(link);
+    WwLanternDraw(link);
     // TP's real-time shadow
-    ww_body_draw_shadow(
-        link, extra, effect, n,
-        !ww_body_hidden() || ww_body_first_person_material() != nullptr);
+    WwBodyDrawShadow(link, extra, effect, n,
+                     !WwBodyHidden() || WwBodyFirstPersonMaterial() != nullptr);
     // (on Epona: his hookshot's chain, ww_horse.inc)
     if (g_ww_puppet) {
-      ww::zm_horse_draw();
+      ww::ZmHorseDraw();
     }
     wolf_tint.shell();  // TP's wolf shell (AL_WF) as TP draws it
     if (kEnvDev != 3) {
-      ww_body_draw_effects();  // 2: unlit, 3: no effects
+      WwBodyDrawEffects();  // 2: unlit, 3: no effects
     }
     const double ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - t_draw)
@@ -1070,7 +1069,7 @@ bool WwLinkShownForVoice(const char** tp_why, int* tp_proc0) {
             : g_link_exec == 1 ? "his frame"
                                : nullptr;
   *tp_proc0 = g_link_exec == 2 ? g_tp_exec_proc : -1;
-  if (link_tp_mode()) {
+  if (LinkTpMode()) {
     return false;
   }
   if (g_link_exec == 1) {

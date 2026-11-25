@@ -59,7 +59,7 @@ void OnLevelSoundHook(ModContext*, void* args, void* retval, void*) {
   if (static_cast<u32>(id) == Z2SE_OBJ_BOMB_IGNITION) {
     daNbomb_c* bomb = reinterpret_cast<daNbomb_c*>(
         reinterpret_cast<char*>(obj) - offsetof(daNbomb_c, mSound));
-    if (ww_bomb_is_his_ptr(bomb)) {
+    if (WwBombIsHisPtr(bomb)) {
       WwSound(kWwSeBombFuse, &bomb->current.pos, 0, mods::arg<s8>(args, 3));
       // dev: once per bomb
       static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;
@@ -85,7 +85,7 @@ void OnLevelSoundHook(ModContext*, void* args, void* retval, void*) {
 // TP's own draw.
 void OnDraw(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
-  if (!ww_bomb_is_his(bomb)) {
+  if (!WwBombIsHis(bomb)) {
     const int r = NbombDraw::g_orig(bomb);
     if (retval) {
       *static_cast<int*>(retval) = r;
@@ -99,7 +99,7 @@ void OnDraw(ModContext*, void* args, void* retval, void*) {
   if (fopAcM_GetParam(bomb) == daNbomb_c::PRM_NORMAL_BOMB_EXPLODE) {
     return;
   }
-  ww_bomb_draw(bomb, bomb->mpModel->getBaseTRMtx(), bomb->mExTime);
+  WwBombDraw(bomb, bomb->mpModel->getBaseTRMtx(), bomb->mExTime);
   // TP's shadow under it (daNbomb_c::draw)
   if (bomb->mAcch.GetGroundH() != -G_CM3D_F_INF &&
       !fopAcM_checkCarryNow(bomb)) {
@@ -116,7 +116,7 @@ void OnDraw(ModContext*, void* args, void* retval, void*) {
 // TP deletes it.
 void OnDelete(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
-  ww_bomb_forget(bomb);
+  WwBombForget(bomb);
   const int r = NbombDelete::g_orig(bomb);
   if (retval) {
     *static_cast<int*>(retval) = r;
@@ -126,8 +126,8 @@ void OnDelete(ModContext*, void* args, void* retval, void*) {
 // Replaces daNbomb_c::setEffect: WW's fuse effect for his bombs out of water.
 void OnSetEffect(ModContext*, void* args, void*, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
-  if (ww_bomb_is_his(bomb) && !bomb->checkWaterBomb()) {
-    ww_bomb_fuse(bomb);
+  if (WwBombIsHis(bomb) && !bomb->checkWaterBomb()) {
+    WwBombFuse(bomb);
   } else {
     NbombSetEffect::g_orig(bomb);
   }
@@ -145,7 +145,7 @@ BOOL ExplodeInitWw(daNbomb_c* bomb) {
   bomb->field_0xbe4 = cXyz::Zero;
   g_env_light.settingTevStruct(0, &bomb->current.pos, &bomb->tevStr);
 
-  ww_bomb_explode(bomb);  // WW's explosion (was TP's normalNameID particles)
+  WwBombExplode(bomb);  // WW's explosion (was TP's normalNameID particles)
 
   bomb->mLightInfluence.mPosition = bomb->current.pos;
   bomb->mLightInfluence.mPosition.y += 100.0f;
@@ -207,10 +207,10 @@ void OnExplodeInit(ModContext*, void* args, void* retval, void*) {
   const bool water = bomb->checkStateFlg0(daNbomb_c::FLG0_UNDERWATER) ||
                      fopAcM_GetParam(bomb) == daNbomb_c::PRM_WATER_BOMB_EXPLODE;
   BOOL r;
-  if ((ww_bomb_is_his(bomb) || s_next_explode_is_his) && !water) {
+  if ((WwBombIsHis(bomb) || s_next_explode_is_his) && !water) {
     r = ExplodeInitWw(bomb);
   } else {
-    ww_bomb_forget(bomb);  // underwater: TP's explosion and look (his fuse out)
+    WwBombForget(bomb);  // underwater: TP's explosion and look (his fuse out)
     r = NbombExplodeInit::g_orig(bomb);
   }
   if (retval) {

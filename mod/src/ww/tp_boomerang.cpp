@@ -77,11 +77,11 @@ bool TpBoomerangSync(fopAc_ac_c* shell, u32 mode, bool returning) {
 namespace {
 // The wind cylinder's hit callback: TP's own (daBoomerang_moveLineCallback:
 // drops a touched actor from TP's lock list), then the same for WW's lock list
-// (ww_actors.inc zm_boomerang_wind_touch).
+// (ww_actors.inc ZmBoomerangWindTouch).
 void WindHitCallback(fopAc_ac_c* shell, dCcD_GObjInf*, fopAc_ac_c* touched,
                      dCcD_GObjInf*) {
   static_cast<daBoomerang_c*>(shell)->moveLineCallback(touched);
-  ww::zm_boomerang_wind_touch(shell, touched);
+  ww::ZmBoomerangWindTouch(shell, touched);
 }
 }  // namespace
 
@@ -177,14 +177,14 @@ void TpBoomerangDelete(fopAc_ac_c* shell) {
 }
 
 namespace {
-// Hook of daBoomerang_Execute: his boomerang runs WW's code (zm_shell_execute);
+// Hook of daBoomerang_Execute: his boomerang runs WW's code (ZmShellExecute);
 // any other runs TP's, then (on Epona) his WW boomerang's flight follows it.
 void OnBoomerangExecute(ModContext*, void* args, void* retval, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_execute(b)) {
+  if (!ww::ZmShellExecute(b)) {
     result = BoomerangExecute::g_orig(b);
-    ww::zm_horse_boom_execute(b);  // (on Epona: his WW boomerang's flight)
+    ww::ZmHorseBoomExecute(b);  // (on Epona: his WW boomerang's flight)
   }
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -199,12 +199,12 @@ void OnBoomerangExecute(ModContext*, void* args, void* retval, void*) {
 // and wind collider stay.
 void OnBoomerangSetEffect(ModContext*, void* args, void*, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
-  if (!ww::zm_horse_boom_ours(b) || fopAcM_GetParam(b) == 0) {
+  if (!ww::ZmHorseBoomOurs(b) || fopAcM_GetParam(b) == 0) {
     BoomerangSetEffect::g_orig(b);
     // held ready on her: TP's ready swirl (0x740 traced on the held boomerang,
     // TP Link's aim bit) is not his - no gale look anywhere (user), WW's red
     // dot instead (ww_horse.inc)
-    if (fopAcM_GetParam(b) == 0 && ww::zm_horse_boom_ours(b)) {
+    if (fopAcM_GetParam(b) == 0 && ww::ZmHorseBoomOurs(b)) {
       if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) {
         e->stopDrawParticle();
       }
@@ -240,14 +240,14 @@ void OnBoomerangSetEffect(ModContext*, void* args, void*, void*) {
 }
 
 // Hook of daBoomerang_Draw: his boomerang is drawn by WW's code
-// (zm_shell_draw). Any other draws as TP's; while zm_horse_shot_hide hides TP
+// (ZmShellDraw). Any other draws as TP's; while ZmHorseShotHide hides TP
 // Link's own one on Epona, its whirlwind and ready swirl models are hidden too.
 void OnBoomerangDraw(ModContext*, void* args, void* retval, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_draw(b)) {
+  if (!ww::ZmShellDraw(b)) {
     cXyz keep;
-    J3DModel* hidden = ww::zm_horse_shot_hide(b, &keep);
+    J3DModel* hidden = ww::ZmHorseShotHide(b, &keep);
     // TP's whirlwind and its held-ready swirl model (mp_setboomEfModel, drawn
     // while TP Link aims it) hidden
     J3DModelData* gale = hidden != nullptr && b->mp_shippuModel != nullptr
@@ -291,11 +291,11 @@ void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
   // the gale's wind on one of his locked targets: his boomerang's damage
   // (ww_actors.inc)
   daBoomerang_c* wind_shell = nullptr;
-  if (fopAc_ac_c* shell = ww::zm_boomerang_shell();
+  if (fopAc_ac_c* shell = ww::ZmBoomerangShell();
       shell && info &&
       info->mpCollider == &static_cast<daBoomerang_c*>(shell)->m_windAtCyl) {
     u8 atp = 0;
-    if (ww::zm_boomerang_wind_damage(shell, enemy, &atp) && atp != 0) {
+    if (ww::ZmBoomerangWindDamage(shell, enemy, &atp) && atp != 0) {
       wind_shell = static_cast<daBoomerang_c*>(shell);
       wind_shell->m_windAtCyl.SetAtAtp(atp);
     }
@@ -304,7 +304,7 @@ void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
   if (wind_shell) {
     wind_shell->m_windAtCyl.SetAtAtp(0);
     // the boomerang's hit spark
-    ww_boomerang_hit_mark(enemy, wind_shell->current.pos);
+    WwBoomerangHitMark(enemy, wind_shell->current.pos);
   }
   if (retval) {
     *static_cast<fopAc_ac_c**>(retval) = attacker;
@@ -312,7 +312,7 @@ void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
   if (!enemy || !attacker || info->mAttackPower == 0) {
     return;
   }
-  const f32 scale = ww::zm_shell_damage_scale(attacker);
+  const f32 scale = ww::ZmShellDamageScale(attacker);
   if (scale < 0.0f) {
     return;
   }

@@ -4,7 +4,7 @@
 // (dCamera_c::Run: its mEye/mCenter/mFovy) and before TP stores it for
 // rendering (camera_execute: store, record for interpolation, view_setup), so
 // all of that stays TP's. Bow aim: WW's subject camera with its bow style SX01
-// (ww/compat/ww_body.inc ww_bow_camera).
+// (ww/compat/ww_body.inc WwBowCamera).
 
 #include "mod.hpp"  // before the game headers: they break fmt otherwise
 #include "ww/compat/pre.hpp"
@@ -155,8 +155,8 @@ void OnCameraRun(ModContext*, void* args, void* retval, void*) {
   // TP's store() takes the view from the camera's own eye/centre/fovy
   // (dCamera_c::Eye/Center/Fovy)
   const bool bow =
-      ww_bow_camera(cam->mEye, cam->mCenter, cam->mFovy, &eye, &center, &fovy);
-  if (bow || ww_shade_gift_camera(&eye, &center, &fovy)) {
+      WwBowCamera(cam->mEye, cam->mCenter, cam->mFovy, &eye, &center, &fovy);
+  if (bow || WwShadeGiftCamera(&eye, &center, &fovy)) {
     if (!bow) {
       s_gift = true;
       s_tp_eye = cam->mEye;
@@ -203,7 +203,7 @@ void OnCameraStore(ModContext*, void* args, void*, void*) {
     WwLockonTrace(static_cast<camera_class*>(cam));
   }
   if (cam == static_cast<camera_process_class*>(dComIfGp_getCamera(0)) &&
-      ww_bow_camera_active()) {
+      WwBowCameraActive()) {
     fopCamM_SetNear(cam, 16.0f);
   }
 }

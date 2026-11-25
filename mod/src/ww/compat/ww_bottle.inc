@@ -78,7 +78,7 @@ constexpr ZmBottleLook kZmBottleLooks[] = {
 
 // Returns the look of TP content `tp`; one not in the table looks like the
 // empty bottle.
-const ZmBottleLook* zm_bottle_look(u16 tp) {
+const ZmBottleLook* ZmBottleLookFor(u16 tp) {
   for (const ZmBottleLook& l : kZmBottleLooks) {
     if (l.tp == tp) {
       return &l;
@@ -90,7 +90,7 @@ const ZmBottleLook* zm_bottle_look(u16 tp) {
 
 // Returns whether TP item `tp` is a bottle: empty, or a content TP drinks,
 // pours as oil or opens.
-bool zm_bottle_tp_item(u16 tp) {
+bool ZmBottleTpItem(u16 tp) {
   return tp == ::dItemNo_EMPTY_BOTTLE_e ||
          ::daPy_py_c::checkDrinkBottleItem(tp) ||
          ::daPy_py_c::checkOilBottleItem(tp) ||
@@ -100,8 +100,8 @@ bool zm_bottle_tp_item(u16 tp) {
 // WW's setBottleModel (d_a_player_bottle.inc) for a TP content: WW's bottle,
 // its liquid / fairy, its cap while full; a TP-only liquid is WW's liquid in
 // its own colour (WW's colour animation off)
-void zm_bottle_set(daPy_lk_c* b, u16 tp) {
-  const ZmBottleLook* look = zm_bottle_look(tp);
+void ZmBottleSet(daPy_lk_c* b, u16 tp) {
+  const ZmBottleLook* look = ZmBottleLookFor(tp);
   s_zm_bottle_tp = tp;
   s_zm_bottle_tint = look->tint;
   const u16 ww = look->ww;
@@ -209,7 +209,7 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
 // modelDraw): at the bottle's origin (his hand: WW places the bottle's contents
 // there), its size for WW's smaller bottle turned to hang down into it (tuning
 // file INSECT=x,y,z,scale,rotZ to place by eye)
-void zm_bottle_insect_draw(daPy_lk_c* b) {
+void ZmBottleInsectDraw(daPy_lk_c* b) {
   if (s_zm_insect == nullptr || b->mpEquipItemModel == nullptr ||
       !b->checkBottleItem(b->mEquipItem)) {
     return;
@@ -218,7 +218,7 @@ void zm_bottle_insect_draw(daPy_lk_c* b) {
       s_zm_bottle_tp != ::dItemNo_WORM_e) {
     return;
   }
-  zm_lantern_dev_read();  // the live tuning file (INSECT)
+  ZmLanternDevRead();  // the live tuning file (INSECT)
   const f32* s_off =
       s_zm_bottle_tp == ::dItemNo_WORM_e ? g_zm_insect_off : kZmLarvaOff;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -237,11 +237,11 @@ void zm_bottle_insect_draw(daPy_lk_c* b) {
 }
 
 // The bottle after use: TP's rules (milk leaves half; the rest empties)
-void zm_bottle_used(daPy_lk_c* b) {
+void ZmBottleUsed(daPy_lk_c* b) {
   if (s_zm_bottle_tp == ::dItemNo_MILK_BOTTLE_e) {
     ::dComIfGs_setEquipBottleItemIn(s_zm_bottle_btn,
                                     ::dItemNo_HALF_MILK_BOTTLE_e);
-    zm_bottle_set(b, ::dItemNo_HALF_MILK_BOTTLE_e);
+    ZmBottleSet(b, ::dItemNo_HALF_MILK_BOTTLE_e);
   } else {
     ::dComIfGs_setEquipBottleItemEmpty(s_zm_bottle_btn);
     b->mpBottleContentsModel = nullptr;
@@ -254,7 +254,7 @@ void zm_bottle_used(daPy_lk_c* b) {
 // lantern oil (with the lantern on a button) / empty bottle swing.
 int zm_bottle_button(daPy_lk_c* b, u8 btn) {
   const u16 tp = ::dComIfGp_getSelectItem(btn);
-  if (!zm_bottle_tp_item(tp)) {
+  if (!ZmBottleTpItem(tp)) {
     return -1;
   }
   if (!b->mAcch.ChkGroundHit() || b->checkPlayerFly()) {
@@ -285,7 +285,7 @@ int zm_bottle_button(daPy_lk_c* b, u8 btn) {
 
 namespace {
 // Starts TP's bottle event camera (0x12) with its "Type" (s_zm_bottle_cam).
-void zm_bottle_event_camera(int type) {
+void ZmBottleEventCamera(int type) {
   s_zm_bottle_cam = type;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // TP's form
@@ -294,7 +294,7 @@ void zm_bottle_event_camera(int type) {
 }
 
 // Ends his bottle event: TP's event camera, the event and his demo mode.
-void zm_bottle_event_end(daPy_lk_c* b) {
+void ZmBottleEventEnd(daPy_lk_c* b) {
   ::dCam_getBody()->EndEventCamera(
       fopAcM_GetID(::daAlink_getAlinkActorClass()));
   dComIfGp_event_reset();
@@ -303,7 +303,7 @@ void zm_bottle_event_end(daPy_lk_c* b) {
 
 // TP's drink (commonBottleDrink): what it heals as the bottle tips, and after
 // it (the soups and purple / black chu: random, may hurt)
-void zm_bottle_drink_effect(u16 tp, int btn) {
+void ZmBottleDrinkEffect(u16 tp, int btn) {
   s_zm_bottle_heal = 0;
   if (tp == ::dItemNo_UGLY_SOUP_e || tp == ::dItemNo_CHUCHU_BLACK_e ||
       tp == ::dItemNo_CHUCHU_PURPLE_e) {
@@ -372,9 +372,9 @@ BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
                      m_HIO->mItem.mBottle.m.field_0xC,
                      m_HIO->mItem.mBottle.m.field_0x60);
   keepItemData();
-  zm_bottle_set(this, ::dComIfGp_getSelectItem(btn));
+  ZmBottleSet(this, ::dComIfGp_getSelectItem(btn));
   dComIfGp_setPlayerStatus1(0, daPyStts1_UNK2000_e);
-  zm_bottle_event_camera(1);
+  ZmBottleEventCamera(1);
   s_zm_bottle_done = false;
   ::zm::Dev("bottle: drink TP item {:#x} (button {})", int(s_zm_bottle_tp),
             btn);
@@ -393,7 +393,7 @@ BOOL daPy_lk_c::procZmBottleDrink() {
     if (frame_ctrl.getRate() < 0.01f) {
       setSingleMoveAnime(ANM_BINDRINKING, m_HIO->mItem.mBottle.m.field_0x64,
                          0.0f, -1, 0.0f);
-      zm_bottle_drink_effect(s_zm_bottle_tp, s_zm_bottle_btn);
+      ZmBottleDrinkEffect(s_zm_bottle_tp, s_zm_bottle_btn);
     } else if (frame_ctrl.checkPass(65.0f)) {
       voiceStart(39);
     }
@@ -421,12 +421,12 @@ BOOL daPy_lk_c::procZmBottleDrink() {
         // TP: their sword power
         ::daAlink_getAlinkActorClass()->mSwordUpTimer = 510;
       }
-      zm_bottle_used(this);
+      ZmBottleUsed(this);
     } else if (frame_ctrl.checkPass(10.0f)) {
       voiceStart(39);
     }
   } else if (frame_ctrl.getRate() < 0.01f) {
-    zm_bottle_event_end(this);
+    ZmBottleEventEnd(this);
   } else {
     if (frame_ctrl.checkPass(8.0f)) {
       voiceStart(40);
@@ -462,9 +462,9 @@ BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
                      m_HIO->mItem.mBottle.m.field_0x6,
                      m_HIO->mItem.mBottle.m.field_0x40);
   keepItemData();
-  zm_bottle_set(this, ::dComIfGp_getSelectItem(btn));
+  ZmBottleSet(this, ::dComIfGp_getSelectItem(btn));
   dComIfGp_setPlayerStatus1(0, daPyStts1_UNK4000_e);
-  zm_bottle_event_camera(s_zm_bottle_tp == ::dItemNo_FAIRY_e ? 3 : 2);
+  ZmBottleEventCamera(s_zm_bottle_tp == ::dItemNo_FAIRY_e ? 3 : 2);
   s_zm_bottle_done = false;
   // TP (procBottleOpenInit): the worm is made as the bottle opens (NPC_WORM
   // type 2, kept until let go), moved to the bottle's mouth and released as it
@@ -506,7 +506,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
   }
   if (frame_ctrl.getRate() < 0.01f) {
     m32E4.end();
-    zm_bottle_event_end(this);
+    ZmBottleEventEnd(this);
     return TRUE;
   }
   if (!s_zm_bottle_done) {
@@ -606,7 +606,7 @@ bool s_zm_scoop_chu = false;
 // oil, a yellow chu - the lantern is dipped in (TP: the bottle swing with the
 // lantern, its scoop; WW: the low bottle swing) and filled. Called from the
 // lantern's button with the lantern in his hand; FALSE = not at oil.
-BOOL zm_lantern_scoop(daPy_lk_c* b) {
+BOOL ZmLanternScoop(daPy_lk_c* b) {
   fopAc_ac_c* t = ::dComIfGp_att_getCatghTarget();
   if (t == nullptr) {
     return FALSE;
@@ -625,13 +625,13 @@ BOOL zm_lantern_scoop(daPy_lk_c* b) {
 }
 
 // Starts the swing: `btn` is the empty bottle's button, or -1 for the lantern
-// dipped into oil (zm_lantern_scoop).
+// dipped into oil (ZmLanternScoop).
 BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
   commonProcInit(daPyProc_ZM_BOTTLE_SWING_e);
   current.angle.y = shape_angle.y;
   mNormalSpeed = 0.0f;
   s_zm_catch_target = ::dComIfGp_att_getCatghTarget();
-  // the lantern into oil (zm_lantern_scoop): it stays in his hand, its light
+  // the lantern into oil (ZmLanternScoop): it stays in his hand, its light
   // out
   if (btn < 0) {
     ::daAlink_getAlinkActorClass()->onNoResetFlg2(
@@ -649,7 +649,7 @@ BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
   } else {
     s_zm_scoop_lantern = false;
     deleteEquipItem(FALSE);
-    zm_bottle_set(this, ::dItemNo_EMPTY_BOTTLE_e);
+    ZmBottleSet(this, ::dItemNo_EMPTY_BOTTLE_e);
     s_zm_bottle_btn = btn;
   }
   bool low;
@@ -685,7 +685,7 @@ BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
 
 // TP procBottleSwing: no water from lava (water material 6) or material 11
 // (field_0x2fbc = the water polygon's att0)
-static bool zm_bottle_water_ok(daPy_lk_c* b) {
+static bool ZmBottleWaterOk(daPy_lk_c* b) {
   if (!::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr)) {
     return true;
   }
@@ -737,7 +737,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
                    item == ::dItemNo_LV3_SOUP_e) {
           ::mDoAud_seStart(::Z2SE_AL_SCOOP_SOUP, nullptr, 0, 0);
         }
-        zm_bottle_set(this, item);
+        ZmBottleSet(this, item);
         mDemo.setSpecialDemoType();
         ::zm::Dev("bottle: caught TP item {:#x}", int(item));
       }
@@ -749,8 +749,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
       } else if (::dComIfGp_getSelectItem(s_zm_bottle_btn) ==
                      ::dItemNo_EMPTY_BOTTLE_e &&
                  (::dComIfGp_att_getCatghTarget() != nullptr ||
-                  (mWaterY > current.pos.y + 10.0f &&
-                   zm_bottle_water_ok(this)))) {
+                  (mWaterY > current.pos.y + 10.0f && ZmBottleWaterOk(this)))) {
         ::fopAcM_orderCatchEvent(a, ::dComIfGp_att_getCatghTarget(), 0, 0);
       }
     }
@@ -793,7 +792,7 @@ BOOL daPy_lk_c::procZmBottleGet_init() {
     a->setGetSubBgm(msg_item);
   }
   s_zm_get_msg = msg_item + 0x65;  // TP: the item's get message (field_0x32cc)
-  zm_bottle_event_camera(s_zm_scoop_lantern ? 12 : 0);
+  ZmBottleEventCamera(s_zm_scoop_lantern ? 12 : 0);
   return TRUE;
 }
 
@@ -809,7 +808,7 @@ BOOL daPy_lk_c::procZmBottleGet() {
     } else {
       deleteEquipItem(FALSE);
     }
-    zm_bottle_event_end(this);
+    ZmBottleEventEnd(this);
     return checkNextMode(0);
   }
   if (s_zm_scoop_lantern) {
@@ -827,13 +826,13 @@ BOOL daPy_lk_c::procZmBottleGet() {
 // TP's checkEmptyBottleSwing (daAlink_c: PROC_BOTTLE_SWING with the empty
 // bottle in his hand), asked by TP's actors: Puppet Zelda's ball
 // (d_a_e_hzelda.cpp:1036, sent back by it), Coro (d_a_npc_kkri.cpp:1020)
-bool zm_empty_bottle_swing(const daPy_lk_c* b) {
+bool ZmEmptyBottleSwing(const daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_SWING_e &&
          !s_zm_scoop_lantern && !s_zm_caught;
 }
 
 // His own events (bottle use): his, not TP Link's to run (hooks.cpp handoff)
-bool zm_own_event(daPy_lk_c* b) {
+bool ZmOwnEvent(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e ||
          b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_OPEN_e ||
          b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_SWING_e ||

@@ -18,7 +18,7 @@
 // Included in player_tu.cpp inside namespace ww.
 
 // Before his execute (ww_body.inc)
-void zm_pressed_pre(daPy_lk_c* b) {
+void ZmPressedPre(daPy_lk_c* b) {
   static bool s_on = false;  // he lies under TP's press
   // the flag came while he lay from another blow (TP: no press; gone with that
   // proc)

@@ -232,7 +232,7 @@ void OxygenRow() {
   }
   g_drawHIO.mOxygenMeterPosY =
       s_base +
-      (MagicGranted() && !link_tp_mode() ? static_cast<float>(s_shift) : 0.0f);
+      (MagicGranted() && !LinkTpMode() ? static_cast<float>(s_shift) : 0.0f);
 }
 
 // ZM_DEV_MAGICTABLE=1: which of TP's drop tables (res/ItemTable/item_table.bin)
@@ -460,7 +460,7 @@ JUtility::TColor Rgba(int r, int gr, int b, float a) {
 // alpha, once magic is given; never for TP Link.
 void DrawMeter(dMeter2Draw_c* d) {
   // (TP Link: TP's HUD, no WW meter; his magic stays in the save)
-  if (link_tp_mode()) {
+  if (LinkTpMode()) {
     return;
   }
   if (!MagicGranted() || g_shown_max <= 0.0f || d->mpLifeParent == nullptr) {
@@ -570,7 +570,7 @@ bool IsJar(int item) { return item == kSmallJar || item == kLargeJar; }
 void OnTableRoll(ModContext*, void* args, void* retval, void*) {
   const u8 table = mods::arg<u8>(args, 0);
   u8 item = ItemNoFromTable::g_orig(table);
-  if (link_tp_mode()) {  // TP Link: TP's tables as they are
+  if (LinkTpMode()) {  // TP Link: TP's tables as they are
     if (retval) {
       *static_cast<u8*>(retval) = item;
     }
@@ -604,7 +604,7 @@ void OnCheckItemno(ModContext*, void* args, void* retval, void*) {
   const int item = mods::arg<int>(args, 0);
   u8 r;
   // (TP Link: TP's rule)
-  if (IsJar(item) && !link_tp_mode()) {
+  if (IsJar(item) && !LinkTpMode()) {
     r = MagicGranted() ? static_cast<u8>(item)
                        : static_cast<u8>(dItemNo_GREEN_RUPEE_e);
   } else {

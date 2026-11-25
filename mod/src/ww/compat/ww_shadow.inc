@@ -10,14 +10,14 @@
 // lighting decides the rest (light direction, density, darkness): link->tevStr,
 // which HdLink::draw_model has just set (settingTevStruct). Called from
 // hooks.cpp after his models. list/effect/n = the models drawn with him
-// (ww_body_draw_list); cl_drawn = cl was drawn this frame (else its view
+// (WwBodyDrawList); cl_drawn = cl was drawn this frame (else its view
 // matrices are brought up to date here).
 // Included in player_tu.cpp at global scope, after ww_body.inc; it opens
 // namespace zm itself.
 namespace zm {
 // Casts his shadow for this frame, or none where TP Link casts none.
-void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
-                         int n, bool cl_drawn) {
+void WwBodyDrawShadow(daAlink_c* link, J3DModel** list, const bool* effect,
+                      int n, bool cl_drawn) {
   ww::daPy_lk_c* b = g_body;
   if (!b || !b->mpCLModel) {
     return;

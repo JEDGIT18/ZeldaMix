@@ -307,7 +307,7 @@ void OnLineUp(ModContext*, void* args, void* retval, void*) {
 
 // ---- the flip ----
 // Returns whether the WW page may show: WW Link plays and owns a WW item.
-bool CanShowWw() { return !link_tp_mode() && WwRingAnyOwned(); }
+bool CanShowWw() { return !LinkTpMode() && WwRingAnyOwned(); }
 
 // Builds ring `r` again in place for `page` (TP's own constructor and
 // _create), and remembers that page.
@@ -985,7 +985,7 @@ void OnMeterDrawXy(ModContext*, void* args, void*, void*) {
 // HUD shows nothing there and TP Link can't use it (critic r1: his HUD showed
 // the Telescope); the save keeps it for WW Link ----
 void OnGetSelectItem(ModContext*, void*, void* retval, void*) {
-  if (retval == nullptr || !link_tp_mode()) {
+  if (retval == nullptr || !LinkTpMode()) {
     return;
   }
   u8& r = *static_cast<u8*>(retval);
@@ -1103,7 +1103,7 @@ bool WwRingAnyOwned() {
   return false;
 }
 int WwRingArrow(int btn) {
-  return (btn == 0 || btn == 1) && !link_tp_mode() ? ComboArrow(btn) : -1;
+  return (btn == 0 || btn == 1) && !LinkTpMode() ? ComboArrow(btn) : -1;
 }
 u8 WwRingSelect(int btn) {
   const int a = WwRingArrow(btn);

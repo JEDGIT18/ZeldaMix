@@ -1161,7 +1161,7 @@ void WwLockonTrace(const camera_class* c) {
   // (its last projection)
   cXyz head, feet;
   WwLockonPlayer me;
-  if (ww_lockon_player(&me)) {
+  if (WwReadLockonPlayer(&me)) {
     head = me.head;
     feet = me.feet;
   } else if (pl) {
@@ -1248,9 +1248,9 @@ bool WwLockonCamera(dCamera_c* cam) {
   }
   WwLockonPlayer pl;
   dAttention_c* attn = dComIfGp_getAttention();
-  if (!attn || !attn->Lockon() || !ww_lockon_player(&pl)) {
+  if (!attn || !attn->Lockon() || !WwReadLockonPlayer(&pl)) {
     WwLockonPlayer me;
-    const bool has_me = ww_lockon_player(&me);
+    const bool has_me = WwReadLockonPlayer(&me);
     if (s_active) {
       s_blend_out = kBlendOutFrames;
       // into TP's view with the follow (critic r2: the blend started from rest,

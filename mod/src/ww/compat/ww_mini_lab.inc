@@ -55,7 +55,7 @@ Cmd g_cmd;
 
 // Returns the `n`-th actor of profile `prof` (`n` < 0: the one nearest to
 // `from`), or null. For Phantom Zant only he counts.
-::fopAc_ac_c* find_actor(int prof, int n, const cXyz& from) {
+::fopAc_ac_c* FindActor(int prof, int n, const cXyz& from) {
   struct F {
     int prof, n, i;
     const cXyz* from;
@@ -92,7 +92,7 @@ Cmd g_cmd;
 }
 
 // Traces actor `a` (not null) under the label `what`.
-void trace_actor(const char* what, ::fopAc_ac_c* a) {
+void TraceActor(const char* what, ::fopAc_ac_c* a) {
   ::zm::Dev(
       "minilab: {} {:#x} id {} at ({:.0f}, {:.0f}, {:.0f}) angle {:#x} health {} room {}",
       what, int(fopAcM_GetName(a)), int(fopAcM_GetID(a)), a->current.pos.x,
@@ -102,7 +102,7 @@ void trace_actor(const char* what, ::fopAc_ac_c* a) {
 
 // Reads the command file into g_cmd; a line not in the file gets Cmd's
 // default. g_cmd stays as it was if the file cannot be opened.
-void read_file(const char* path) {
+void ReadLabFile(const char* path) {
   FILE* f = std::fopen(path, "r");
   if (f == nullptr) {
     return;
@@ -140,7 +140,7 @@ void read_file(const char* path) {
 
 // each TP boss / miniboss in the scene: its own fight counters
 // (ww/tp_charm_boss.cpp), traced on every change
-void progress_trace() {
+void ProgressTrace() {
   struct Seen {
     u32 id;
     char src[96];
@@ -188,9 +188,9 @@ void progress_trace() {
 
 // the Darknut's action pair (its answers to Link's moves,
 // d_a_b_tn.cpp:3180-3300), on change
-void tn_trace(const cXyz& me) {
+void TnTrace(const cXyz& me) {
   static int s_last = -1;
-  ::fopAc_ac_c* a = find_actor(::fpcNm_B_TN_e, -1, me);
+  ::fopAc_ac_c* a = FindActor(::fpcNm_B_TN_e, -1, me);
   if (a == nullptr) {
     return;
   }
@@ -213,19 +213,19 @@ void tn_trace(const cXyz& me) {
 // At the top of Link's frame: the traces, then the command file's lines on him
 // (WW Link, or TP's own Link `alink` when TP plays). Does nothing without
 // ZM_DEV_MINIFILE.
-void ww_mini_lab(::daAlink_c* alink) {
-  using minilab::find_actor;
+void WwMiniLab(::daAlink_c* alink) {
+  using minilab::FindActor;
   using minilab::g_cmd;
-  using minilab::progress_trace;
-  using minilab::read_file;
-  using minilab::tn_trace;
-  using minilab::trace_actor;
+  using minilab::ProgressTrace;
+  using minilab::ReadLabFile;
+  using minilab::TnTrace;
+  using minilab::TraceActor;
   static const char* s_path = std::getenv("ZM_DEV_MINIFILE");
   if (s_path == nullptr || alink == nullptr) {
     return;
   }
-  progress_trace();
-  tn_trace(alink->current.pos);
+  ProgressTrace();
+  TnTrace(alink->current.pos);
   static int s_poll = 0;
   static int64_t s_mtime = -1;
   // (every 3 frames: the driver scripts react through it)
@@ -236,7 +236,7 @@ void ww_mini_lab(::daAlink_c* alink) {
                           : -2;
     if (m != s_mtime) {
       s_mtime = m;
-      read_file(s_path);
+      ReadLabFile(s_path);
       ::zm::Dev(
           "minilab: file read (pos '{}' face '{}' steer '{}' list '{}' hp '{}' trace {:#x})",
           g_cmd.pos, g_cmd.face, g_cmd.steer, g_cmd.list, g_cmd.hp,
@@ -281,7 +281,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     bool ok = false;
     if (g_cmd.face[0] == '@' &&
         std::sscanf(g_cmd.face + 1, "%x,%d", &prof, &n) >= 1) {
-      if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+      if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
         fp = a->current.pos, ok = true;
       }
     } else {
@@ -297,11 +297,11 @@ void ww_mini_lab(::daAlink_c* alink) {
     int prof = 0;
     if (std::sscanf(g_cmd.list, "%x", &prof) == 1) {
       for (int i = 0; i < 32; ++i) {
-        ::fopAc_ac_c* a = find_actor(prof, i, me->current.pos);
+        ::fopAc_ac_c* a = FindActor(prof, i, me->current.pos);
         if (a == nullptr) {
           break;
         }
-        trace_actor("list", a);
+        TraceActor("list", a);
       }
     }
   }
@@ -310,9 +310,9 @@ void ww_mini_lab(::daAlink_c* alink) {
     int prof = 0, n = -1, v = 0;
     if (g_cmd.hp[0] == '@' &&
         std::sscanf(g_cmd.hp + 1, "%x,%d,%d", &prof, &n, &v) == 3) {
-      if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+      if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
         a->health = s16(v);
-        trace_actor("health set", a);
+        TraceActor("health set", a);
       }
     }
   }
@@ -331,11 +331,11 @@ void ww_mini_lab(::daAlink_c* alink) {
   static int s_tf = 0;
   if (g_cmd.trace_prof != 0 && (++s_tf % g_cmd.trace_every) == 0) {
     for (int i = 0; i < 8; ++i) {
-      ::fopAc_ac_c* a = find_actor(g_cmd.trace_prof, i, me->current.pos);
+      ::fopAc_ac_c* a = FindActor(g_cmd.trace_prof, i, me->current.pos);
       if (a == nullptr) {
         break;
       }
-      trace_actor("trace", a);
+      TraceActor("trace", a);
     }
   }
   // DTDODGE: while the Deku Toad is up in its jump (e_dt.cpp:1041 executeJump
@@ -347,7 +347,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     static int s_dodge = 0;  // frames of the sidestep left
     static s16 s_dodge_yaw = 0;
     camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
-    ::fopAc_ac_c* t = find_actor(::fpcNm_E_DT_e, -1, me->current.pos);
+    ::fopAc_ac_c* t = FindActor(::fpcNm_E_DT_e, -1, me->current.pos);
     if (t != nullptr && cam != nullptr &&
         static_cast<::daE_DT_c*>(t)->mAction == 4) {
       const int mode = static_cast<::daE_DT_c*>(t)->mMode;
@@ -405,7 +405,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     int prof = 0, n = -1;
     if (std::strncmp(g_cmd.steer, "mkpillar", 8) == 0) {
       std::sscanf(g_cmd.steer + 8, ",%f,%f", &near_d, &roll);
-      if (::fopAc_ac_c* a = find_actor(::fpcNm_E_MK_e, -1, me->current.pos)) {
+      if (::fopAc_ac_c* a = FindActor(::fpcNm_E_MK_e, -1, me->current.pos)) {
         ::fopAc_ac_c* p = reinterpret_cast<::e_mk_class*>(a)->hasira;
         if (p != nullptr) {
           t = p->current.pos, ok = true;
@@ -414,7 +414,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     } else if (std::strncmp(g_cmd.steer, "dttongue", 8) == 0) {
       // the Deku Toad's tongue (its weak point while down)
       std::sscanf(g_cmd.steer + 8, ",%f,%f", &near_d, &roll);
-      if (::fopAc_ac_c* a = find_actor(::fpcNm_E_DT_e, -1, me->current.pos)) {
+      if (::fopAc_ac_c* a = FindActor(::fpcNm_E_DT_e, -1, me->current.pos)) {
         // (down: its eye point is the tongue tip, e_dt.cpp:2272 mEyePosMode 1)
         t = a->eyePos, ok = true;
         // its body between him and the tongue (he came down behind it): round
@@ -436,7 +436,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     } else if (std::strncmp(g_cmd.steer, "away@", 5) == 0) {
       f32 keep = 600.0f;
       std::sscanf(g_cmd.steer + 5, "%x,%d,%f", &prof, &n, &keep);
-      if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+      if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
         const f32 ax = me->current.pos.x - a->current.pos.x,
                   az = me->current.pos.z - a->current.pos.z;
         const f32 ad = std::sqrt(ax * ax + az * az);
@@ -451,7 +451,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       f32 back = 150.0f, every = 5.0f;
       std::sscanf(g_cmd.steer + 7, "%x,%d,%f,%f,%f", &prof, &n, &back, &near_d,
                   &every);
-      if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+      if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
         const s16 ya = a->shape_angle.y;
         const s16 at = s16(cM_atan2s(me->current.pos.x - a->current.pos.x,
                                      me->current.pos.z - a->current.pos.z) -
@@ -472,7 +472,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       // (attack: its attention point)
       if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &near_d,
                       &roll) >= 1) {
-        if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
+        if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
           t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;
         }
       }

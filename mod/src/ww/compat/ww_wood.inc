@@ -1,6 +1,6 @@
 // TP's Wooden Sword (dItemNo_WOOD_STICK_e) on WW Link: TP's own model (al_SWB,
 // in TP Link's clothes archive - d_a_alink_wolf.inc loads it from mArcName)
-// shaded like his HD gear (the Slingshot's way: zm_toon_model_data). Included
+// shaded like his HD gear (the Slingshot's way: ZmToonModelData). Included
 // at the end of player_tu.cpp, after ww_body.inc. User picks 2026-11-03:
 //  - LOGIC stays TP's sword: WW's sword moves run (sheets/equipment.json: WW
 //    Hero's Sword code), TP's attack power.
@@ -25,7 +25,7 @@
 //    green parry-chance flash stays (a gameplay cue), on the blade; no other
 //    blade glow. TP's Wooden Sword icon stays on B (TP's HUD).
 // Port rules (tools/ww_port_patch.py, "Wooden Sword"); draw:
-// zm::ww_wood_draw_list (hooks.cpp, and the Collection screen's preview,
+// zm::WwWoodDrawList (hooks.cpp, and the Collection screen's preview,
 // ww_linkswitch.inc). Lab: ZM_DEV_EQUIP=3 (Wooden Sword + Wooden Shield),
 // ZM_DEV_WOODTRACE=1 (place / tip trace), ZM_DEV_WOODPARRY=1 (the flash
 // whenever locked on, without waiting for an enemy's parry chance:
@@ -62,11 +62,11 @@ struct Wood {
   // The sword's base matrix this frame (hand or back, scaled).
   Mtx mtx;
 };
-// The one Wooden Sword; zm::ww_wood_draw_list reads it too.
+// The one Wooden Sword; zm::WwWoodDrawList reads it too.
 Wood s_wood;
 
 // Returns true when ZM_DEV_WOODTRACE is set (the place / tip trace).
-bool wood_trace() {
+bool WoodTrace() {
   static const bool kDevWoodTraceOn =
       std::getenv("ZM_DEV_WOODTRACE") != nullptr;
   return kDevWoodTraceOn;
@@ -75,7 +75,7 @@ bool wood_trace() {
 // TP's Wooden Sword model data (TP Link's clothes archive: al_SWB.bmd, loaded
 // with TP's 'BMWR' flags as TP does, which leave its materials room for the
 // toon recipe's stages), shaded like his HD models; once into his resource heap
-J3DModel* wood_model(daPy_lk_c* b) {
+J3DModel* WoodModel(daPy_lk_c* b) {
   JKRHeap* heap = ::zm::WwResHeap();
   if (!heap) {
     return nullptr;
@@ -111,7 +111,7 @@ J3DModel* wood_model(daPy_lk_c* b) {
     s_wood.data = (J3DModelData*)::dRes_info_c::loaderBasicBmd('BMWR', bmd);
   }
   if (s_wood.data != nullptr) {
-    const int n = zm_toon_model_data(b, s_wood.data, heap, zm_gear_band(true));
+    const int n = ZmToonModelData(b, s_wood.data, heap, ZmGearBand(true));
     // his item models' diff flags, + 4: TP's ambient each frame
     s_wood.model = ::mDoExt_J3DModel__create(s_wood.data, 0x80000, 0x37221226);
     ::zm::Dev(
@@ -129,8 +129,8 @@ J3DModel* wood_model(daPy_lk_c* b) {
 
 // cl's sheath (podA): hidden every frame while the Wooden Sword is equipped
 // (TP: no sheath for it) - also after his model data is reloaded or something
-// else shows the mesh (sumo's show_material); shown again once when it is not
-void wood_sheath(daPy_lk_c* b, bool hide) {
+// else shows the mesh (sumo's ShowMaterial); shown again once when it is not
+void WoodSheath(daPy_lk_c* b, bool hide) {
   J3DModelData* d = b->mpCLModel ? b->mpCLModel->getModelData() : nullptr;
   if (!d) {
     return;
@@ -175,12 +175,12 @@ u8 zm_wood_se(u8 tp_se) {
 // TP's sword in his hand or on his back, and his reach to its tip
 void zm_wood_frame(daPy_lk_c* b) {
   const bool wood = zm_wood_sword();
-  wood_sheath(b, wood);
+  WoodSheath(b, wood);
   s_wood.placed = false;
   if (!wood || b->mpCLModel == nullptr) {
     return;
   }
-  J3DModel* sword = wood_model(b);
+  J3DModel* sword = WoodModel(b);
   if (!sword) {
     return;
   }
@@ -253,7 +253,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   if (s_wood.in_hand) {
     ::mDoMtx_multVec(s_wood.mtx, &kTpTop, &b->mSwordTopPos);
   }
-  if (wood_trace()) {
+  if (WoodTrace()) {
     static int s_n = 0;
     if ((s_n++ % 30) == 0) {
       ::zm::Dev("wood: proc {} {} tip ({:.0f},{:.0f},{:.0f})", int(b->mCurProc),
@@ -372,12 +372,12 @@ void zm_wood_charged(daPy_lk_c* b) {
 }  // namespace ww
 
 namespace zm {
-// His draw list (hooks.cpp after ww_body_draw_list; the Collection screen's
+// His draw list (hooks.cpp after WwBodyDrawList; the Collection screen's
 // preview): with the Wooden Sword, TP's sword instead of the Hero's Sword - in
 // his hand (blade swa; hilt swgripa dropped) or on his back (hilt swgripa); no
 // Hero's glow, stab flash or sheath. Without TP's model (not loaded) the Hero's
 // Sword stays.
-void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
+void WwWoodDrawList(J3DModel** list, bool* update, bool* effect, int* n) {
   ww::daPy_lk_c* b = g_body;
   if (b == nullptr || !ww::zm_wood_sword() || !ww::s_wood.placed ||
       ww::s_wood.model == nullptr) {
@@ -421,7 +421,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
 
 // Lab: ZM_DEV_EQUIP=3 - TP's Wooden Sword and Wooden Shield, once per Link, TP
 // Link's models too (his draw hook)
-void ww_wood_lab(daAlink_c* link) {
+void WwWoodLab(daAlink_c* link) {
   static const bool kDevEquipOn = [] {
     const char* v = std::getenv("ZM_DEV_EQUIP");
     return v && *v == '3';

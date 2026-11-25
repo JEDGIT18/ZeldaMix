@@ -175,7 +175,7 @@ struct Boss {
 // Returns whether the bars may show this frame (worn, WW Link shown, no TP
 // event, not the wolf).
 bool CanShow() {
-  if (!HerosCharmWorn() || link_tp_mode() || !WwLinkShown()) {
+  if (!HerosCharmWorn() || LinkTpMode() || !WwLinkShown()) {
     return false;
   }
   if (dComIfGp_event_runCheck()) {
@@ -651,7 +651,7 @@ bool HerosCharmWorn() {
 // Button `btn` (0 X, 1 Y) pressed: when it holds the charm, toggles it worn
 // with WW's equip sound and returns 0; otherwise returns -1.
 int HerosCharmButton(u8 btn) {
-  if (btn > 1 || link_tp_mode() || WwRingSelect(btn) != kTpHerosCharm ||
+  if (btn > 1 || LinkTpMode() || WwRingSelect(btn) != kTpHerosCharm ||
       !WwItemOwned(kRingHerosCharm)) {
     return -1;
   }
@@ -668,7 +668,7 @@ int HerosCharmButton(u8 btn) {
 
 // Returns whether WW's mask shows on his head now (ww_body.inc's draw list).
 bool HerosCharmMaskShown() {
-  if (!HerosCharmWorn() || link_tp_mode()) {
+  if (!HerosCharmWorn() || LinkTpMode()) {
     return false;
   }
   daPy_py_c* pl = daPy_getPlayerActorClass();

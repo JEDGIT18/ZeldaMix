@@ -14,19 +14,19 @@
 namespace {
 // his model's offset into the sand (TP mSinkShapeOffset)
 f32 s_sand_sink = 0.0f;
-f32 s_sand_fwd = 0.0f;   // ... and forward (zm_puppet_sand)
+f32 s_sand_fwd = 0.0f;   // ... and forward (ZmPuppetSand)
 f32 s_sand_lean = 0.0f;  // ... and leaned (0..1)
 f32 s_sand_tilt = 0.0f;  // ... and tilted onto the sand's slope (0..1)
 // The sand's slope where he was swallowed (its plane's normal).
 cXyz s_sand_normal(0.0f, 1.0f, 0.0f);
 constexpr f32 kSandLeanBack = 23.0f, kSandLeanSide = 15.0f;  // degrees
-bool s_sand_drown = false;  // drowning in it (zm_puppet_sand)
+bool s_sand_drown = false;  // drowning in it (ZmPuppetSand)
 const bool kDevSandTraceOn = std::getenv("ZM_DEV_SANDTRACE") != nullptr;  // dev
 }  // namespace
 
 // TP's sand return is over (restart, or his death after it): drawn on the
 // ground again
-void zm_sand_drown_end(daPy_lk_c* b) {
+void ZmSandDrownEnd(daPy_lk_c* b) {
   if (!s_sand_drown) {
     return;
   }
@@ -36,11 +36,11 @@ void zm_sand_drown_end(daPy_lk_c* b) {
   b->offModeFlg(daPy_lk_c::ModeFlg_00008000);
 }
 
-f32 zm_sand_sink() { return s_sand_sink; }
-void zm_sand_trace(::daAlink_c* a);  // (dev, below)
+f32 ZmSandSink() { return s_sand_sink; }
+void ZmSandTrace(::daAlink_c* a);  // (dev, below)
 
 // After his execute
-void zm_sand_frame(daPy_lk_c* b) {
+void ZmSandFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
@@ -97,7 +97,7 @@ void zm_sand_frame(daPy_lk_c* b) {
     // depth.
     a->current.pos = b->current.pos;
     const u32 map_info = ground ? ::dKy_pol_sound_get(&b->mAcch.m_gnd) : 0;
-    zm_z2link_framework_once(a, map_info);
+    ZmZ2LinkFrameworkOnce(a, map_info);
     if (s_sand_sink < -15.0f) {
       const int depth = cLib_minMaxLimit<int>(
           int((128.0f * ((s_sand_sink + 15.0f) / (deep + 15.0f))) - 1.0f), -1,
@@ -124,7 +124,7 @@ void zm_sand_frame(daPy_lk_c* b) {
     b->mNormalSpeed = cap;
   }
   a->mSinkShapeOffset = s_sand_sink;  // TP's objects and camera read TP Link's
-  zm_sand_trace(a);                   // (dev ZM_DEV_SANDTRACE)
+  ZmSandTrace(a);                     // (dev ZM_DEV_SANDTRACE)
   // swallowed (TP checkRestartRoom: on kind 2 ground): start TP's sand pitfall
   // directly so TP's compulsory event runs on the very next frame (avoids stray
   // WW frames / position jump when walking onto kind-2 sand via
@@ -144,7 +144,7 @@ void zm_sand_frame(daPy_lk_c* b) {
     a->mLinkAcch.m_ground_h = b->mAcch.GetGroundH();
     a->mSinkShapeOffset = s_sand_sink;
     if (a->procCoLavaReturnInit(TRUE)) {
-      // ww_body.inc copies g_body->mNormalSpeed onto alink after zm_sand_frame:
+      // ww_body.inc copies g_body->mNormalSpeed onto alink after ZmSandFrame:
       // zero WW Link's speed too so procCoLavaReturn() doesn't inherit walking
       // momentum and march down the pit
       b->mNormalSpeed = 0.0f;
@@ -172,11 +172,11 @@ void zm_sand_frame(daPy_lk_c* b) {
 // proportion to his height (92.5 / 150); TP's rules and timing (s_sand_sink,
 // mSinkShapeOffset) stay TP's.
 constexpr f32 kWwSandSinkScale = 92.5f / 150.0f;
-void zm_sand_concat(daPy_lk_c* b) {
+void ZmSandConcat(daPy_lk_c* b) {
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass();
       s_sand_drown &&
       (a == nullptr || a->mProcID != ::daAlink_c::PROC_LAVA_RETURN)) {
-    zm_sand_drown_end(b);
+    ZmSandDrownEnd(b);
   }
   if (s_sand_tilt > 0.0f) {  // (swallowed on a slope: he drowns in its plane)
     Quaternion q;
@@ -211,7 +211,7 @@ void zm_sand_concat(daPy_lk_c* b) {
 // draws his knees up in front of him and he leans back - where the sand falls
 // away in front (the pit's rim) knees or feet came out of it: gone as he leans
 // back (they are under the sand by then everywhere else).
-void zm_sand_legs(int joint_no, J3DTransformInfo* info) {
+void ZmSandLegs(int joint_no, J3DTransformInfo* info) {
   if (!(s_sand_lean > 0.0f)) {
     return;
   }
@@ -228,7 +228,7 @@ void zm_sand_legs(int joint_no, J3DTransformInfo* info) {
 // dev (ZM_DEV_SANDTRACE=1, WW Link and lab TP Link alike): each 5th frame of
 // TP's sand / lava return (PROC_LAVA_RETURN and its sand form) - where TP Link
 // and the camera are
-void zm_sand_trace(::daAlink_c* a) {
+void ZmSandTrace(::daAlink_c* a) {
   static int s_n = 0;
   if (!kDevSandTraceOn || a == nullptr ||
       (a->mProcID != ::daAlink_c::PROC_LAVA_RETURN && s_sand_sink > -1.0f)) {
@@ -320,7 +320,7 @@ constexpr f32 kSandMorf = 3.0f;  // frames from his standing pose into SWIMDIE
 // The event puppet (ww_puppet.inc) while TP's sand pitfall drowns TP Link
 // (PROC_LAVA_RETURN, field_0x3198 4): WW's drowning at TP's pace. Returns
 // false otherwise, and ends a drowning that was.
-bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
+bool ZmPuppetSand(daPy_lk_c* b, int proc, int& cur_anm) {
   static f32 s_off0 = 0.0f;  // his model's offset as he was swallowed
   // SWIMDIE's first frame up to where his head was then, let go over 12 frames
   static f32 s_lift = 0.0f;
@@ -328,7 +328,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || proc != ::daAlink_c::PROC_LAVA_RETURN ||
       a->field_0x3198 != 4) {
-    zm_sand_drown_end(b);
+    ZmSandDrownEnd(b);
     return false;
   }
   if (!s_sand_drown) {
@@ -373,7 +373,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
     ++s_n;
     offset = s_off0 + (offset - s_off0) * (f32(s_n) / kSandMorf);
   }
-  s_sand_sink = offset / kWwSandSinkScale;  // (zm_sand_concat draws it scaled)
+  s_sand_sink = offset / kWwSandSinkScale;  // (ZmSandConcat draws it scaled)
   b->m34C2 = 1;
   // (no foot-to-ground correction of his model: footBgCheck moved it up to 8)
   b->onModeFlg(daPy_lk_c::ModeFlg_00008000);

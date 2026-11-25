@@ -23,7 +23,7 @@
 // The puppet (ww_puppet.inc procZmPuppet) on TP's PROC_TW_GATE and on the
 // PROC_LARGE_DAMAGE_UP right after it: WW's pose for TP's, `cur_anm` updated.
 // False: neither.
-bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
+bool ZmPuppetTwgate(daPy_lk_c* b, int proc, int& cur_anm) {
   static bool s_gate = false;  // (TP's get-up right after the gate's pull)
   if (proc == ::daAlink_c::PROC_LARGE_DAMAGE_UP && s_gate) {
     ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
@@ -68,7 +68,7 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
 
 // dev trace (each 10th frame of TP's pull-in): TP's animation frame / end /
 // rate and whether it has ended
-void zm_twgate_trace(::daAlink_c* tp) {
+void ZmTwgateTrace(::daAlink_c* tp) {
   if (tp->mProcID != ::daAlink_c::PROC_TW_GATE) {
     return;
   }

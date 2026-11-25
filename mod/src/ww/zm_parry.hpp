@@ -39,7 +39,7 @@ void TpParrySpend(const fopAc_ac_c* enemy);
 // (Aeralfos' sword = three spheres; b_gg.cpp:3861 throws Link for any of them),
 // and King Bulblin's axe blocks nothing
 void TpParryClearHits(const fopAc_ac_c* enemy);
-// Lab (ww_lab_setup): ZM_DEV_PARRYFOE spawn, ZM_DEV_PARRYLABELS dump.
+// Lab (WwLabSetup): ZM_DEV_PARRYFOE spawn, ZM_DEV_PARRYLABELS dump.
 void TpParryLab(const fopAc_ac_c* link);
 // lab trace: the enemy's own attack / guard state
 const char* TpParryState(const fopAc_ac_c* enemy);
@@ -53,7 +53,7 @@ cXyz tp_parry_enemy_pos(const fopAc_ac_c* enemy);
 bool TpParryGndDuel(const fopAc_ac_c* enemy);
 // Where its body is when that isn't over its feet (Ganondorf's attacks: his
 // animation carries him up to 2.5 m from his position); false: the middle of
-// its feet and eyes (ww_parry.inc zm_parry_body)
+// its feet and eyes (ww_parry.inc ZmParryBody)
 bool TpParryBody(const fopAc_ac_c* enemy, cXyz* out);
 s16 tp_parry_enemy_face(const fopAc_ac_c* enemy);  // enemy -> Link
 // Link -> enemy

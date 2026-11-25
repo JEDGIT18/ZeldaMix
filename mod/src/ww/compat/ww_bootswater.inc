@@ -28,13 +28,13 @@ u32 s_zm_last_pre = 0;
 
 // deep enough that he would swim (WW changeSwimProc: water this far above his
 // feet)
-bool zm_deep_water(daPy_lk_c* b) {
+bool ZmDeepWater(daPy_lk_c* b) {
   return b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) &&
          b->mWaterY - b->current.pos.y > b->m_HIO->mSwim.m.field_0x24;
 }
 
 // TP's checkOxygenTimer, his head under water = the timer runs
-void zm_oxygen_frame(bool under) {
+void ZmOxygenFrame(bool under) {
   // TP sets 600 when a game starts (d_com_inf_game.cpp); a stage loaded
   // directly (the lab) has 0
   if (::dComIfGp_getMaxOxygen() <= 0) {
@@ -84,14 +84,14 @@ void zm_oxygen_frame(bool under) {
 }
 }  // namespace
 
-void zm_lava_check(daPy_lk_c* b);  // below
+void ZmLavaCheck(daPy_lk_c* b);  // below
 
 // TP's hot spring (d_a_alink.cpp:18672, TP Link's execute - not run for WW
 // Link): standing in Obj_Onsen's water deeper than 40 over his feet, or
 // swimming in it, outside events: a quarter heart every mHotspringRecoverTime
 // frames (TP Link's own timer kept). WW Link got none in the Kakariko spring
 // (2026-11-22).
-void zm_hot_spring_heal(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmHotSpringHeal(daPy_lk_c* b, ::daAlink_c* a) {
   const bool in =
       !::dComIfGp_event_runCheck() &&
       b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) &&
@@ -113,13 +113,13 @@ void zm_hot_spring_heal(daPy_lk_c* b, ::daAlink_c* a) {
 
 // TP checkBootsOrArmorHeavy: the boots, or the Magic Armor out of rupees
 // (ww_magicarmor.inc)
-bool zm_water_heavy(daPy_lk_c* b) {
+bool ZmWaterHeavy(daPy_lk_c* b) {
   return b->checkEquipHeavyBoots() || zm_magic_armor_heavy();
 }
 
 // Returns whether he walks the bottom with something heavy on (boots, or the
 // Magic Armor out of rupees).
-bool zm_boots_water(daPy_lk_c* b) { return s_zm_water_in && zm_water_heavy(b); }
+bool zm_boots_water(daPy_lk_c* b) { return s_zm_water_in && ZmWaterHeavy(b); }
 
 // TP's swim sink (the Iron Boots put on swimming, into the water from the air,
 // spat out): checkSwimUpAction's heavy branch (d_a_alink_swim.inc:539-547)
@@ -128,7 +128,7 @@ bool zm_boots_water(daPy_lk_c* b) { return s_zm_water_in && zm_water_heavy(b); }
 // hard landing and one or two hits' damage. (A fall off a ledge while walking
 // the bottom is TP's land fall - PROC_FALL, checkLandAction d_a_alink.cpp:10733
 // - with its fall damage: WW's own.)
-// Set by zm_boots_water_pre on the frame a steered sink lands; read once.
+// Set by ZmBootsWaterPre on the frame a steered sink lands; read once.
 bool s_zm_sink_land = false;
 bool zm_boots_sink_land(daPy_lk_c* b) {
   if (!s_zm_sink_land) {
@@ -145,13 +145,13 @@ bool zm_boots_sink_land(daPy_lk_c* b) {
 
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the
 // bottom (TP)
-bool zm_swimhook_no_swim(daPy_lk_c* b);  // ww_swimhook.inc
+bool ZmSwimhookNoSwim(daPy_lk_c* b);  // ww_swimhook.inc
 BOOL zm_boots_no_swim(daPy_lk_c* b) {
   // (on his way from a Clawshot shot fired swimming)
-  if (zm_swimhook_no_swim(b)) {
+  if (ZmSwimhookNoSwim(b)) {
     return TRUE;
   }
-  if (!zm_water_heavy(b) || !zm_deep_water(b)) {
+  if (!ZmWaterHeavy(b) || !ZmDeepWater(b)) {
     return FALSE;
   }
   if (!s_zm_water_in) {
@@ -192,14 +192,14 @@ BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn) {
 
 // Before his execute: TP's water gravity and fall speed while he walks the
 // bottom
-void zm_boots_water_pre(daPy_lk_c* b) {
+void ZmBootsWaterPre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // handed back from TP's swim procs (TP ran Link the frames before:
-  // zm_puppet_leave made it a fall): TP's swim sink goes on
+  // ZmPuppetLeave made it a fall): TP's swim sink goes on
   const u32 now = u32(::g_Counter.mTimer);
   const bool back = s_zm_last_pre != 0 && now - s_zm_last_pre > 1;
   s_zm_last_pre = now;
-  if (a != nullptr && back && zm_water_heavy(b) && zm_deep_water(b) &&
+  if (a != nullptr && back && ZmWaterHeavy(b) && ZmDeepWater(b) &&
       !b->mAcch.ChkGroundHit() &&
       ((a->mProcID >= ::daAlink_c::PROC_SWIM_UP &&
         a->mProcID <= ::daAlink_c::PROC_SWIM_DAMAGE) ||
@@ -292,12 +292,12 @@ void zm_boots_water_pre(daPy_lk_c* b) {
 
 // After his execute: in / out of the water, boots off (float up), boots put on
 // while swimming (sink), the air meter, TP Link's water flags for TP's code
-void zm_boots_water_frame(daPy_lk_c* b) {
+void ZmBootsWaterFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
   }
-  zm_lava_check(b);
+  ZmLavaCheck(b);
   // dev: ZM_DEV_FALLTRACE=1 - his fall per frame while off the ground (gravity,
   // max fall, speed.y, water walk, heavy)
   static const bool kDevFallTraceOn =
@@ -308,9 +308,9 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         int(b->mCurProc), b->current.pos.y, b->speed.y, b->gravity,
         b->maxFallSpeed, int(zm_boots_water(b)), int(b->checkHeavyStateOn()));
   }
-  zm_hot_spring_heal(b, a);
-  bool heavy = zm_water_heavy(b);
-  const bool deep = zm_deep_water(b);
+  ZmHotSpringHeal(b, a);
+  bool heavy = ZmWaterHeavy(b);
+  const bool deep = ZmDeepWater(b);
   static int s_trace = 0;  // dev: the water around him, once a second
   if ((s_trace++ % 60) == 0 &&
       (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zm_water_in)) {
@@ -332,7 +332,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e &&
           (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
-        heavy = zm_water_heavy(b);
+        heavy = ZmWaterHeavy(b);
         ::zm::Dev("boots: button while sinking - off");
         break;
       }
@@ -391,7 +391,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
   const bool under = (s_zm_water_in || deep) &&
                      b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) &&
                      b->mWaterY > b->mHeadTopPos.y;
-  zm_oxygen_frame(under);
+  ZmOxygenFrame(under);
   if (s_zm_water_in) {
     // not at the surface while he walks the bottom
     b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
@@ -430,7 +430,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
                             ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
                                ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
                                : 0;
-      zm_z2link_framework_once(a, map_info);
+      ZmZ2LinkFrameworkOnce(a, map_info);
       if (::JAISoundHandle* h = a->mZ2Link.startLinkSoundLevel(
               ::Z2SE_AL_UNDERWATER_BUBBLE, 0, -1);
           h != nullptr && *h) {
@@ -445,7 +445,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
 // and swam in it (user: lava doesn't work); TP Link burns and is put back on
 // land (daAlink checkSwimAction... procCoLavaReturn / startRestartRoom): handed
 // to TP's code, which does that, and he comes back after (as a void out)
-void zm_lava_check(daPy_lk_c* b) {
+void ZmLavaCheck(daPy_lk_c* b) {
   if (!b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) ||
       !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr)) {
     return;
@@ -482,7 +482,7 @@ void zm_lava_check(daPy_lk_c* b) {
 
 // TP's death when out of air (daAlink_c::checkDeadHP: meter shown and empty) -
 // hooks.cpp hands off
-bool zm_out_of_air() {
+bool ZmOutOfAir() {
   return ::dComIfGp_getOxygenShowFlag() && ::dComIfGp_getNowOxygen() == 0 &&
          ::dComIfGp_getOxygen() == 0;
 }

@@ -53,10 +53,9 @@ void TraceRod(daAlink_c* link) {
 void OnGetRight(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   TraceRod(link);
-  MtxP m =
-      (WwLinkShownNow() && IsUkiRod(link) && ww_rod_item_mtx(true, s_right))
-          ? s_right
-          : AlinkGetRightItemMatrix::g_orig(link);
+  MtxP m = (WwLinkShownNow() && IsUkiRod(link) && WwRodItemMtx(true, s_right))
+               ? s_right
+               : AlinkGetRightItemMatrix::g_orig(link);
   if (retval) {
     *static_cast<MtxP*>(retval) = m;
   }
@@ -67,8 +66,8 @@ void OnGetRight(ModContext*, void* args, void* retval, void*) {
 void OnGetLeft(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   MtxP m =
-      ((WwLinkShownNow() && IsUkiRod(link) && ww_rod_item_mtx(false, s_left)) ||
-       ww_hawk_hand_mtx(s_left))
+      ((WwLinkShownNow() && IsUkiRod(link) && WwRodItemMtx(false, s_left)) ||
+       WwHawkHandMtx(s_left))
           ? s_left
           : AlinkGetLeftItemMatrix::g_orig(link);
   if (retval) {

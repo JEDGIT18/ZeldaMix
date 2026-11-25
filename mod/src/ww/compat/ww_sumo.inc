@@ -34,7 +34,7 @@ int s_sm_tp_anm = -1;            // the TP sumo animation shown (ANM_SUMOU_*)
 daPy_lk_c* s_sm_body = nullptr;  // his body (for his voice)
 
 // Returns true for TP's sumo procs (PROC_SUMOU_READY to PROC_SUMOU_SHIKO).
-bool zm_sumo_proc(int p) {
+bool ZmSumoProc(int p) {
   return p >= ::daAlink_c::PROC_SUMOU_READY &&
          p <= ::daAlink_c::PROC_SUMOU_SHIKO;
 }
@@ -121,14 +121,14 @@ constexpr ZmSumoPose kSumoPoses[] = {
 // his back, DAMFFUP from its frame 7). False: in proportion.
 constexpr f32 kShikoLand = 127.0f, kLoseLand = 37.0f;
 // the loss: 0 standing .. 1 on his back (his place follows TP's root joint:
-// zm_puppet_sumo_place)
+// ZmPuppetSumoPlace)
 f32 s_sm_lie = 0.0f;
 // The loss: he lies on the floor (his height then the floor's).
 bool s_sm_landed = false;
 // For the poses not in proportion (the stomp, the loss, knocked down): sets
 // `ww`, `frame` and `tip` (his tilt back) for TP's animation `tp_anm` at TP's
 // frame `f` and returns true. Returns false for the others, with `tip` 0.
-bool zm_sumo_own(int tp_anm, f32 f, int* ww, f32* frame, s16* tip) {
+bool ZmSumoOwn(int tp_anm, f32 f, int* ww, f32* frame, s16* tip) {
   *tip = 0;
   switch (tp_anm) {
     case ::daAlink_c::ANM_SUMOU_SHIKO:
@@ -171,7 +171,7 @@ bool zm_sumo_own(int tp_anm, f32 f, int* ww, f32* frame, s16* tip) {
 }
 
 // TP Link's sumo animation now (his under animation's resource), or -1
-int zm_sumo_tp_anime(::daAlink_c* a) {
+int ZmSumoTpAnime(::daAlink_c* a) {
   const u16 idx = a->mUnderAnmHeap[0].getIdx();
   for (const ZmSumoPose& p : kSumoPoses) {
     const ::daAlink_BckData* d =
@@ -190,7 +190,7 @@ int zm_sumo_tp_anime(::daAlink_c* a) {
 }
 
 // Returns true when `md` (may be null) has a material named `name`.
-bool zm_has_material(J3DModelData* md, const char* name) {
+bool ZmHasMaterial(J3DModelData* md, const char* name) {
   JUTNameTab* names = md ? md->getMaterialName() : nullptr;
   if (!names) {
     return false;
@@ -206,22 +206,22 @@ bool zm_has_material(J3DModelData* md, const char* name) {
 
 // TP Link wears TP's sumo outfit (Bo's matches): TP draws no sword or shield
 // then
-bool zm_sumo_outfit() {
+bool ZmSumoOutfit() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_80000);
 }
 
-// Every frame from zm_armour_tunic (ww_clothes.inc), after his clothes: in TP's
+// Every frame from ZmArmourTunic (ww_clothes.inc), after his clothes: in TP's
 // sumo outfit, with the sumo pack converted into cl, his bare body (zm_sumo_*)
 // instead of HD's tunic body, sleeves, legs and back strap; no hat or buckle,
 // his casual hair (katsura). Without the pack his own clothes stay.
-void zm_sumo_look(daPy_lk_c* b) {
+void ZmSumoLook(daPy_lk_c* b) {
   J3DModelData* md = b->mpCLModelData;
   static J3DModelData* s_md = nullptr;
   static bool s_pack = false;
   if (md != s_md) {
     s_md = md;
-    s_pack = zm_has_material(md, "zm_sumo_body");
+    s_pack = ZmHasMaterial(md, "zm_sumo_body");
     ::zm::Dev("sumo: body pack {}",
               s_pack ? "in cl (zm_sumo_*)"
                      : "not installed (his own clothes in sumo)");
@@ -229,20 +229,20 @@ void zm_sumo_look(daPy_lk_c* b) {
   if (!s_pack) {
     return;
   }
-  const bool on = zm_sumo_outfit();
+  const bool on = ZmSumoOutfit();
   static int s_was = -1;
   if (on) {
     // (his hair: the draw list's katsura)
     b->onNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
-    show_material(md, "ear_3_", false);  // his hat
-    show_material(md, "ear_8_", false);  // his belt buckle
+    ShowMaterial(md, "ear_3_", false);  // his hat
+    ShowMaterial(md, "ear_8_", false);  // his belt buckle
   }
   for (const char* hd : {"ear", "sleeve", "ear_4_", "podA"}) {
-    show_material(md, hd, !on);
+    ShowMaterial(md, hd, !on);
   }
   for (const char* sm :
        {"zm_sumo_ears", "zm_sumo_body", "zm_sumo_arms", "zm_sumo_legs"}) {
-    show_material(md, sm, on);
+    ShowMaterial(md, sm, on);
   }
   if (int(on) != s_was) {
     s_was = int(on);
@@ -256,13 +256,13 @@ void zm_sumo_look(daPy_lk_c* b) {
 // TP's sumo animation at TP's frame. Also keeps his clothes right on every
 // puppet frame (TP's events change them for the bout). False: TP Link isn't
 // wrestling.
-bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetSumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   s_sm_body = b;
   // (his clothes run in his own frames only: TP's events dress him for the
   // bout)
-  zm_armour_tunic(b);
+  ZmArmourTunic(b);
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  s_sm_shown = a != nullptr && zm_sumo_proc(tp_proc);
+  s_sm_shown = a != nullptr && ZmSumoProc(tp_proc);
   if (!s_sm_shown) {
     if (s_sm_tp_anm != -1) {
       b->m34F2 = 0;
@@ -270,7 +270,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     s_sm_tp_anm = -1;
     return false;
   }
-  const int tp_anm = zm_sumo_tp_anime(a);
+  const int tp_anm = ZmSumoTpAnime(a);
   const ZmSumoPose* pose = &kSumoPoses[2];  // (unknown: the stance)
   for (const ZmSumoPose& p : kSumoPoses) {
     if (p.tp == tp_anm) {
@@ -289,7 +289,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   int ww = pose->ww;
   f32 own = -1.0f;
   s16 tip = 0;
-  if (!zm_sumo_own(tp_anm, a->mUnderFrameCtrl[0].getFrame(), &ww, &own, &tip)) {
+  if (!ZmSumoOwn(tp_anm, a->mUnderFrameCtrl[0].getFrame(), &ww, &own, &tip)) {
     own = -1.0f;
   }
   const s16 old_tip = b->m34F2;
@@ -334,12 +334,11 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   return true;
 }
 
-// zm_puppet_frame: on TP's sumo procs his place is TP Link's body (root joint)
+// ZmPuppetFrame: on TP's sumo procs his place is TP Link's body (root joint)
 // - TP's sumo animations carry TP Link's body away from his position (thrown
 // out of the ring, shoved back)
-void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
-  if (tp == nullptr || !zm_sumo_proc(tp->mProcID) ||
-      tp->mpLinkModel == nullptr) {
+void ZmPuppetSumoPlace(::daAlink_c* tp, cXyz* pos) {
+  if (tp == nullptr || !ZmSumoProc(tp->mProcID) || tp->mpLinkModel == nullptr) {
     return;
   }
   // (not the stomp: TP's root sways over his standing leg there, and WW's stomp
@@ -367,10 +366,10 @@ void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
 // ww/tp_sumo.cpp: TP Link's sumo voice -> his own WW voice
 // (sheets/ww_voices.json), while TP's code wrestles for him. True: played (TP's
 // is dropped).
-bool zm_sumo_tp_voice(u32 tp_voice) {
+bool ZmSumoTpVoice(u32 tp_voice) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || s_sm_body == nullptr ||
-      !(a->getSumouMode() || zm_sumo_proc(a->mProcID))) {
+      !(a->getSumouMode() || ZmSumoProc(a->mProcID))) {
     return false;
   }
   int v;

@@ -10,24 +10,23 @@
 // hangs (grates, ceiling targets): next step.
 
 // below
-fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz);
-bool zm_switch_hang_let_go(bool on_ground);          // below
-fopAc_ac_c* zm_switch_hang_at(const cXyz& p);        // below
-bool zm_monkey_bars_at(const cXyz& p, f32* roof_y);  // below
-int zm_hook_actor_arrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
+fopAc_ac_c* ZmSwitchHangNear(const cXyz& now, const cXyz& last, f32 rxz);
+bool ZmSwitchHangLetGo(bool on_ground);           // below
+fopAc_ac_c* ZmSwitchHangAt(const cXyz& p);        // below
+bool ZmMonkeyBarsAt(const cXyz& p, f32* roof_y);  // below
+int ZmHookActorArrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
 // ww_hookactor.inc: his ceiling hang on a TP actor, each frame; true when he
 // left it (proc changed).
-bool zm_hook_actor_roof_frame(daPy_lk_c* b);
+bool ZmHookActorRoofFrame(daPy_lk_c* b);
 // ww_hookactor.inc: TP's limits on Argorok: no aim or chain play, no Let go
 // with the boots on.
-bool zm_hook_actor_roof_no_aim();
-bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
+bool ZmHookActorRoofNoAim();
+bool ZmHookActorRoofNoLetGo(daPy_lk_c* b);
 // ww_hookactor.inc: TP's Iron Boots on the ceiling hang; true when the boots
 // changed this frame.
-bool zm_hook_roof_boots(daPy_lk_c* b);
+bool ZmHookRoofBoots(daPy_lk_c* b);
 // ww_hookactor.inc: TP's wall / ground leave
-bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs,
-                              const cXyz& last_pos);
+bool ZmHookRoofLeaveCheck(daPy_lk_c* b, daHookshot_c* hs, const cXyz& last_pos);
 
 namespace {
 // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -47,7 +46,7 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
   }
   // a TP actor it holds (Peahat, Argorok, pull switch): TP's actor rules
   // (ww_hookactor.inc)
-  if (const int r = zm_hook_actor_arrival(this); r != 0) {
+  if (const int r = ZmHookActorArrival(this); r != 0) {
     return r > 0;
   }
   // pulled to a TP hang bar: grab it (user: straight away, not the wall hang) -
@@ -56,10 +55,10 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
   fopAc_ac_c* sw = ::fopAcM_SearchByID(hs->getCarryActorID());
   if (sw == nullptr || fopAcM_GetName(sw) != fpcNm_Obj_SwHang_e ||
       ((::daObjSwHang_c*)sw)->getType() > 2) {
-    sw = zm_switch_hang_at(hs->current.pos);
+    sw = ZmSwitchHangAt(hs->current.pos);
   }
   if (sw == nullptr) {
-    sw = zm_switch_hang_near(current.pos, old.pos, 120.0f);
+    sw = ZmSwitchHangNear(current.pos, old.pos, 120.0f);
   }
   if (sw != nullptr) {
     return procZmSwitchHang_init(sw);
@@ -112,7 +111,7 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
 // aiming from a hang ends (the shot came home, or he leaves the hang): WW's
 // procHookshotMove drops the hookshot hold pose once the hookshot is home and
 // the button is up (resetActAnimeUpper UPPER_MOVE2)
-void zm_hang_aim_end(daPy_lk_c* b) {
+void ZmHangAimEnd(daPy_lk_c* b) {
   if (s_hang_aim) {
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
   }
@@ -141,7 +140,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
   gravity = 0.0f;
   // WW's procHookshotSubject: on again below only while aiming
   mSightPacket.offDrawFlg();
-  // an event he plays no part in (zm_hook_hang_own_event): hold on, no input
+  // an event he plays no part in (ZmHookHangOwnEvent): hold on, no input
   if (::dComIfGp_event_runCheck()) {
     return TRUE;
   }
@@ -194,7 +193,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
       voiceStart(41);
     } else if (s_hang_aim) {
       // home and not aiming: the hold pose goes (procHookshotMove)
-      zm_hang_aim_end(this);
+      ZmHangAimEnd(this);
     }
   } else if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) {
     hs->setReturn();  // as WW: the item button again pulls it back
@@ -208,7 +207,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
 // setRoofHangSwitch: every frame at the handle's hang point, setHangPlayer).
 // User choice (2026-10-14): WW's ledge-hang pose (ANM_HANGING), A lets go.
 // Entered from his body's update when he touches one in mid-air (ww_body.inc
-// ww_switch_hang_check). WW Link is shorter than TP Link and jumps lower, so
+// WwSwitchHangCheck). WW Link is shorter than TP Link and jumps lower, so
 // TP's bars (placed for TP Link's reach) pass over his head (user). Two fixes
 // (user: both): he grabs within TP Link's reach (TP hangs him with his position
 // 214 below the bar: setRoofHangSwitch), and his hookshot grabs bars too (their
@@ -222,7 +221,7 @@ constexpr f32 kSwHandRaise = 8.0f;
 // and back from the bar's middle (his arms clear of it; user)
 constexpr f32 kSwHandBack = 8.0f;
 
-// What zm_switch_hang_find looks for: a hang point within `rxz` across, from
+// What ZmSwitchHangFind looks for: a hang point within `rxz` across, from
 // `below` under the lower of his two heights to `above` over the higher.
 struct ZmSwSearch {
   // his position this frame and last (he falls up to ~100 a frame)
@@ -232,7 +231,7 @@ struct ZmSwSearch {
 
 // fopAcM_Search callback: returns `a` when it is a jump-grab hang bar (types
 // 0-2) whose hang point fits `data` (a ZmSwSearch), else null.
-void* zm_switch_hang_find(void* a, void* data) {
+void* ZmSwitchHangFind(void* a, void* data) {
   fopAc_ac_c* ac = (fopAc_ac_c*)a;
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
     return nullptr;
@@ -253,21 +252,21 @@ void* zm_switch_hang_find(void* a, void* data) {
 
 // A bar within his reach (feet now / last frame): hands from 60 up to TP Link's
 // 214 (+40)
-fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz) {
+fopAc_ac_c* ZmSwitchHangNear(const cXyz& now, const cXyz& last, f32 rxz) {
   ZmSwSearch q = {now, last, rxz, 60.0f, kSwReachTp + 40.0f};
-  return (fopAc_ac_c*)::fopAcM_Search(zm_switch_hang_find, &q);
+  return (fopAc_ac_c*)::fopAcM_Search(ZmSwitchHangFind, &q);
 }
 
 // A bar whose handle is at this point (his hookshot's tip): the crossbar around
 // its hang point and the shaft above it
-fopAc_ac_c* zm_switch_hang_at(const cXyz& p) {
+fopAc_ac_c* ZmSwitchHangAt(const cXyz& p) {
   ZmSwSearch q = {p, p, 150.0f, -300.0f, 60.0f};
-  return (fopAc_ac_c*)::fopAcM_Search(zm_switch_hang_find, &q);
+  return (fopAc_ac_c*)::fopAcM_Search(ZmSwitchHangFind, &q);
 }
 
 // Bars take his hookshot while he is WW Link (every frame: TP's sphere setup is
 // redone in its execute)
-void* zm_switch_hang_hookable(void* a, void*) {
+void* ZmSwitchHangHookable(void* a, void*) {
   fopAc_ac_c* ac = (fopAc_ac_c*)a;
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
     return nullptr;
@@ -296,7 +295,7 @@ int s_sw_trace = 0;  // dev
 // After his body's execute: back to where the hang holds him (WW's move and
 // collision run after the proc, and the handle's own collision around his hands
 // pushed him off the bar - user: position wrong)
-void zm_switch_hang_hold(daPy_lk_c* b) {
+void ZmSwitchHangHold(daPy_lk_c* b) {
   // TP's camera takes its Clawshot ceiling-hang style from TP's player status 1
   // 0x10000 (d_camera.cpp: CAM_TYPE_HOOK_ROOF; set by procHookshotRoofWaitInit)
   // - else it framed him from inside the ceiling
@@ -343,7 +342,7 @@ void zm_switch_hang_hold(daPy_lk_c* b) {
 
 // Returns true from his letting go of a bar until he is on the ground
 // (`on_ground` clears it): no grabbing a bar again meanwhile.
-bool zm_switch_hang_let_go(bool on_ground) {
+bool ZmSwitchHangLetGo(bool on_ground) {
   if (on_ground) {
     s_sw_let_go = false;
   }
@@ -445,8 +444,8 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 // Clawshot's length (daAlinkHIO_hookshot_c0: mMaxLength 2000,
 // mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lets go when his feet
 // reach the floor (checkLandHookshotHang, every frame: ww_hookactor.inc
-// zm_hook_roof_leave_check). While he is let down, the hookshot's tip stays at
-// the hook with its chain to his hand (zm_roof_chain_hold); letting go there
+// ZmHookRoofLeaveCheck). While he is let down, the hookshot's tip stays at
+// the hook with its chain to his hand (ZmRoofChainHold); letting go there
 // reels it back in, as WW's hookshot returns.
 //
 // his hands below the hook point (the hookshot in his hands)
@@ -474,7 +473,7 @@ int s_roof_frame = 0;
 
 // Let go of the ceiling: a chain let out reels back in from the hook (WW's
 // return: procReturn winds it 9 links a frame), then he falls
-BOOL zm_roof_let_go(daPy_lk_c* b, daHookshot_c* hs) {
+BOOL ZmRoofLetGo(daPy_lk_c* b, daHookshot_c* hs) {
   if (s_roof_lower > 0.5f && hs->checkWait()) {
     hs->current.pos = s_roof_hook;
     hs->mChainCnt = int((s_roof_hook - b->getHookshotRootPos()).abs() / 7.0f);
@@ -490,13 +489,13 @@ BOOL zm_roof_let_go(daPy_lk_c* b, daHookshot_c* hs) {
 // hand): while he hangs let down, its tip at the hook and the chain from his
 // hand to it (as tww's execute places a shot hookshot: shape angles along the
 // chain, tip matrix at its position, a link every 7)
-void zm_roof_chain_hold(daPy_lk_c* b) {
+void ZmRoofChainHold(daPy_lk_c* b) {
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e ||
       s_roof_lower <= 0.5f || s_hang_aim) {
     return;
   }
-  // the Double Clawshot: the other claw holds (zm_hang_held_hook)
-  if (zm_hook_double(b)) {
+  // the Double Clawshot: the other claw holds (ZmHangHeldHook)
+  if (ZmHookDouble(b)) {
     return;
   }
   daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
@@ -547,7 +546,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     return TRUE;
   }
   // on a TP actor: its hook point, TP's leave rules
-  if (zm_hook_actor_roof_frame(this)) {
+  if (ZmHookActorRoofFrame(this)) {
     return TRUE;
   }
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
@@ -598,7 +597,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   // units)
   m3688 = current.pos;
   m35F0 = m35F4 = current.pos.y;
-  if (++s_roof_frame > 2 && zm_hook_roof_leave_check(this, hs, last_pos)) {
+  if (++s_roof_frame > 2 && ZmHookRoofLeaveCheck(this, hs, last_pos)) {
     s_sw_target = current.pos;
     return TRUE;
   }
@@ -606,7 +605,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   gravity = 0.0f;
   // WW's procHookshotSubject: on again below only while aiming
   mSightPacket.offDrawFlg();
-  // an event he plays no part in (zm_hook_hang_own_event): hold on, no input
+  // an event he plays no part in (ZmHookHangOwnEvent): hold on, no input
   if (::dComIfGp_event_runCheck()) {
     return TRUE;
   }
@@ -628,16 +627,16 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   }
   if (hs->checkWait()) {
     // TP: on Argorok with the boots on
-    const bool no_let_go = zm_hook_actor_roof_no_let_go(this);
+    const bool no_let_go = ZmHookActorRoofNoLetGo(this);
     if (!s_hang_aim && !no_let_go) {
       dComIfGp_setDoStatus(dActStts_LET_GO_e);
     }
     if (!s_hang_aim && !no_let_go && doTrigger()) {
-      return zm_roof_let_go(this, hs);
+      return ZmRoofLetGo(this, hs);
     }
     // TP's hookshotRoofTurn
     if (!s_hang_aim && s_roof_caught && mStickDistance > 0.05f &&
-        !zm_hook_actor_roof_no_aim()) {
+        !ZmHookActorRoofNoAim()) {
       const int dir = getDirectionFromAngle(m34DC);
       if (dir == DIR_LEFT) {
         shape_angle.y += s16(kRoofTurn * mStickDistance * mStickDistance);
@@ -660,13 +659,13 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
                                         (checkEquipHeavyBoots() ? 1.5f : 1.0f));
         seStartOnlyReverb(JA_SE_LK_HS_CHAIN);
         // (his feet on the floor: he lands - TP checkLandHookshotHang, every
-        // frame: zm_hook_roof_leave_check)
+        // frame: ZmHookRoofLeaveCheck)
       }
     }
     // TP: the Iron Boots on / off while hanging (checkLandHookshotHang)
-    if (!s_hang_aim && zm_hook_roof_boots(this)) {
+    if (!s_hang_aim && ZmHookRoofBoots(this)) {
     } else if (itemButton() && mEquipItem == getReadyItem() &&
-               !zm_hook_actor_roof_no_aim()) {
+               !ZmHookActorRoofNoAim()) {
       // aim, as procHookshotSubject (TP: not on Argorok)
       if (!s_hang_aim) {
         s_hang_aim = true;
@@ -690,7 +689,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
       voiceStart(41);
     } else if (s_hang_aim) {
       // home and not aiming: the hold pose goes (procHookshotMove)
-      zm_hang_aim_end(this);
+      ZmHangAimEnd(this);
     }
   } else if (hs->checkShot() && itemTrigger() && mEquipItem == getReadyItem()) {
     hs->setReturn();  // as WW: the item button again pulls it back
@@ -730,7 +729,7 @@ bool s_bar_moving = false;  // a ROPECLIMB step is playing
 
 // The monkey-bars ceiling above a point (TP commonRoofHangProc: within 50
 // above, its code set)
-bool zm_monkey_bars_at(const cXyz& p, f32* roof_y) {
+bool ZmMonkeyBarsAt(const cXyz& p, f32* roof_y) {
   ::dBgS_LinkRoofChk rc;
   rc.SetPos(p);
   const f32 y = ::dComIfG_Bgsp().RoofChk(&rc);
@@ -779,7 +778,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
   // still under monkey bars (TP: checked 10 under his reach each frame)
   cXyz above(current.pos.x, s_bar_roof_y - 10.0f, current.pos.z);
   f32 roof_y;
-  if (!zm_monkey_bars_at(above, &roof_y)) {
+  if (!ZmMonkeyBarsAt(above, &roof_y)) {
     ::zm::Dev("monkey bars: off the bars at ({:.0f}, {:.0f}, {:.0f})",
               current.pos.x, current.pos.y, current.pos.z);
     return procFall_init(1, 0.0f);
@@ -806,7 +805,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
                     s_bar_roof_y - 10.0f,
                     current.pos.z + kBarAhead * cM_scos(shape_angle.y));
     // a hand-over-hand step (WW's rope climb, played once)
-    if (zm_monkey_bars_at(next, nullptr)) {
+    if (ZmMonkeyBarsAt(next, nullptr)) {
       s_bar_moving = true;
       setSingleMoveAnime(ANM_ROPECLIMB, m_HIO->mItem.mRope.m.field_0x30, 0.0f,
                          -1, 4.0f);
@@ -823,7 +822,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
         cM_fsin(M_PI * fc.getFrame() / len);
     cXyz next(current.pos.x + sp * cM_ssin(shape_angle.y), s_bar_roof_y - 10.0f,
               current.pos.z + sp * cM_scos(shape_angle.y));
-    if (sp > 0.0f && zm_monkey_bars_at(next, nullptr)) {
+    if (sp > 0.0f && ZmMonkeyBarsAt(next, nullptr)) {
       // no wall in the way (his collision correction is off while he hangs)
       ::dBgS_LinChk lc;
       cXyz from(current.pos.x, current.pos.y + 50.0f, current.pos.z),
@@ -857,7 +856,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
 // (procRoofHangStartInit / commonRoofHangProc); his own sits higher (placed by
 // his head), so TP's Link is given TP's (after his pose is copied to it each
 // frame)
-void zm_monkey_bars_tp_pos(fopAc_ac_c* alink, daPy_lk_c* b) {
+void ZmMonkeyBarsTpPos(fopAc_ac_c* alink, daPy_lk_c* b) {
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_ROOF_HANG_e) {
     return;
   }
@@ -882,7 +881,7 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
   cXyz out(b->current.pos.x - cM_ssin(yaw) * 95.0f, roof_y - 30.0f,
            b->current.pos.z - cM_scos(yaw) * 95.0f);
   f32 bar_y;
-  if (!zm_monkey_bars_at(out, &bar_y)) {
+  if (!ZmMonkeyBarsAt(out, &bar_y)) {
     return false;
   }
   b->shape_angle.y = s16(yaw + 0x8000);
@@ -898,7 +897,7 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
 // from a hang the next shot leaves the other hand. His left hand is WW's own
 // hookshot hand; shots from the right use WW's hookshot pose mirrored onto the
 // right arm (ww_body.inc zm_fp_arm_pose).
-bool zm_hook_double(daPy_lk_c* b) {
+bool ZmHookDouble(daPy_lk_c* b) {
   return b->mEquipItem == dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
          ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;
 }
@@ -908,8 +907,8 @@ bool zm_hook_double(daPy_lk_c* b) {
 // while the other aims and shoots); the hookshot actor is the firing one, home
 // in the other hand. The holding hand is the one the next shot doesn't leave
 // from.
-bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook) {
-  if (!zm_hook_double(b)) {
+bool ZmHangHeldHook(daPy_lk_c* b, cXyz* hook) {
+  if (!ZmHookDouble(b)) {
     return false;
   }
   if (b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e) {
@@ -929,7 +928,7 @@ void zm_double_hands(daPy_lk_c* b, u8* l_hand, u8* r_hand) {
   if (zm_lantern_in_hand(b)) {
     *l_hand = HANDS_JNT_CL_LHANDC_e;
   }
-  if (!zm_hook_double(b)) {
+  if (!ZmHookDouble(b)) {
     return;
   }
   const bool aiming = b->checkHookshotReadyAnime();
@@ -944,13 +943,13 @@ void zm_double_hands(daPy_lk_c* b, u8* l_hand, u8* r_hand) {
 
 // After his execute: arriving at a hang from a flight hands the next shot to
 // the other hand; anything but flying or hanging puts it back in the left
-void zm_hook_side_update(daPy_lk_c* b) {
+void ZmHookSideUpdate(daPy_lk_c* b) {
   static int s_last_proc = -1;
   const int proc = b->mCurProc;
   const bool hang = proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_WALL_e ||
                     proc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e;
   const bool fly = proc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e;
-  if (!zm_hook_double(b) || (!hang && !fly)) {
+  if (!ZmHookDouble(b) || (!hang && !fly)) {
     g_zm_hook_right = false;
   } else if (hang && s_last_proc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
     g_zm_hook_right = !g_zm_hook_right;
@@ -961,7 +960,7 @@ void zm_hook_side_update(daPy_lk_c* b) {
   // dev: always the right hand
   static const bool kDevHookRightOn =
       std::getenv("ZM_DEV_HOOKRIGHT") != nullptr;
-  if (kDevHookRightOn && zm_hook_double(b)) {
+  if (kDevHookRightOn && ZmHookDouble(b)) {
     g_zm_hook_right = true;
   }
 }

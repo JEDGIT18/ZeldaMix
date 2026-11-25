@@ -39,7 +39,7 @@ void TpArrowDelete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
 
 namespace {
 // TP's arrow let go on Epona in his first-person bow view (WW's on-foot bow
-// camera, ww_body.inc ww_bow_camera): TP shoots it from TP Link's bow
+// camera, ww_body.inc WwBowCamera): TP shoots it from TP Link's bow
 // (checkBowCameraArrowPosP: TP's camera sits on that line), parallel to his
 // view but from TP Link's higher place - it flew above the view's centre
 // (user). As WW's arrow on foot, it is aimed at the view's point instead: the
@@ -59,7 +59,7 @@ int s_hs_shot_next = 0;  // the slot the next one takes
 void HorseFpArrow(daArrow_c* a) {
   // (TP: 1 shot, 2 shot from its aim view)
   const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
-  if (flying && ww::zm_horse_fp_shot()) {
+  if (flying && ww::ZmHorseFpShot()) {
     for (HsShot& h : s_hs_shots) {
       if (h.id == fopAcM_GetID(a)) {
         return;
@@ -87,8 +87,8 @@ void HorseFpArrow(daArrow_c* a) {
     // (it leaves from his nocked WW arrow, where the view shows it - its
     // model's place in his hand last drawn: the nock end; WW's arrow on foot
     // starts there too)
-    if (J3DModel* m = ww::zm_horse_arrow_of(a);
-        m != nullptr && ww::zm_horse_arrow_aim() == 1) {
+    if (J3DModel* m = ww::ZmHorseArrowOf(a);
+        m != nullptr && ww::ZmHorseArrowAim() == 1) {
       MtxP k = m->getBaseTRMtx();
       const cXyz nock(k[0][3], k[1][3], k[2][3]);
       if ((nock - a->current.pos).abs() < 150.0f) {
@@ -97,7 +97,7 @@ void HorseFpArrow(daArrow_c* a) {
       }
     }
     cXyz d = end - a->current.pos;
-    if (ww::zm_horse_arrow_aim() == 1 && d.abs() > 1.0f) {
+    if (ww::ZmHorseArrowAim() == 1 && d.abs() > 1.0f) {
       d.normalizeZP();
       // (drawn on its release frame one length (WW's 65) out along its way:
       // just past his held arrow's head, leaving the bow - from the nock itself
@@ -118,7 +118,7 @@ void HorseFpArrow(daArrow_c* a) {
         a->current.pos.x, a->current.pos.y, a->current.pos.z,
         (off - h.dir * off.inprod(h.dir)).abs(),
         (off - h.dir * off.inprod(h.dir)).y, (end - h.eye).abs(),
-        ww::zm_horse_arrow_aim());
+        ww::ZmHorseArrowAim());
     return;
   }
   for (HsShot& h : s_hs_shots) {
@@ -136,14 +136,14 @@ void HorseFpArrow(daArrow_c* a) {
 
 // Replaces daArrow_execute: an arrow process that is one of his runs WW's
 // arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes
-// (HorseFpArrow, zm_horse_arrow_after).
+// (HorseFpArrow, ZmHorseArrowAfter).
 void OnArrowExecute(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_execute(a)) {
+  if (!ww::ZmShellExecute(a)) {
     result = ArrowExecute::g_orig(a);
     HorseFpArrow(a);
-    ww::zm_horse_arrow_after(a);
+    ww::ZmHorseArrowAfter(a);
   }
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -186,13 +186,13 @@ void OnNewItemChange(ModContext*, void* args, void* retval, void*) {
 
 // Replaces daArrow_draw: his arrows are drawn by WW's arrow. Any other runs
 // TP's draw; on Epona, where his WW arrow model is drawn for it
-// (zm_horse_shot_hide), TP's model is scaled to 0 for it, then put back.
+// (ZmHorseShotHide), TP's model is scaled to 0 for it, then put back.
 void OnArrowDraw(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_draw(a)) {
+  if (!ww::ZmShellDraw(a)) {
     cXyz keep;
-    J3DModel* hidden = ww::zm_horse_shot_hide(a, &keep);
+    J3DModel* hidden = ww::ZmHorseShotHide(a, &keep);
     result = ArrowDraw::g_orig(a);
     if (hidden) {
       hidden->setBaseScale(keep);

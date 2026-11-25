@@ -65,11 +65,11 @@ DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
 
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {
-int zm_drop_arrows_now();
+int ZmDropArrowsNow();
 }  // namespace ww
 
 namespace zm {
-bool link_tp_mode();  // ww_linkswitch.inc
+bool LinkTpMode();  // ww_linkswitch.inc
 namespace {
 
 // Returns whether environment variable `n` is set.
@@ -223,7 +223,7 @@ bool ShadeStage() {
 }
 // Returns whether the lessons are WW Link's: the Shade's stage, not Switch
 // Link's TP mode.
-bool WwLessons() { return ShadeStage() && !link_tp_mode(); }
+bool WwLessons() { return ShadeStage() && !LinkTpMode(); }
 
 // The WW item standing for each TP hidden skill, as TP's lesson checks it (TP
 // Link's cut type)
@@ -628,7 +628,7 @@ void OnKnExecutePost(ModContext*, void* args, void*, void*) {
     static bool s_ev_prev = false;
     const bool ev_now = dComIfGp_event_runCheck();
     if (WwLessons() && ev_now && !s_ev_prev && pl != nullptr) {
-      const int n = ww::zm_drop_arrows_now();
+      const int n = ww::ZmDropArrowsNow();
       if (n > 0) {
         zm::Dev("shade: his event began: {} WW arrow / arrow effect(s) removed",
                 n);
@@ -811,7 +811,7 @@ void OnBulletColChkReplace(ModContext*, void* args, void* retval, void*) {
 // mode, the lessons' catch-up.
 void OnMeterExecutePost(ModContext*, void*, void*, void*) {
   static int s_n = 0;
-  if (++s_n % 30 != 0 || link_tp_mode()) {
+  if (++s_n % 30 != 0 || LinkTpMode()) {
     return;
   }
   CatchUp();

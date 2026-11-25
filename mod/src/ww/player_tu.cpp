@@ -130,8 +130,8 @@ int zm_bomb_num(int btn);     // ww_bomb.inc
 void zm_bomb_use(int btn);    // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 // ww_bomb.inc: at the start of his execute, starts a queued bomb put-down.
-void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
-f32 zm_tp_bomb_damage();  // ww_bomb.inc: TP's bomb damage on him
+void ZmBombPutStart(daPy_lk_c* link);  // ww_bomb.inc
+f32 zm_tp_bomb_damage();               // ww_bomb.inc: TP's bomb damage on him
 // ww_sw_swchain.inc: R takes a TP chain switch
 bool zm_swchain_check(daPy_lk_c* link);
 // ww_whistle.inc: A picks a reed of TP's call grass

@@ -21,7 +21,7 @@ constexpr f32 kChainLinkTube = 1.0f;    // the tube's radius
 constexpr int kChainLinkSegments = 12;  // around the oval
 
 // Sets `obj` up with HD's chain texture. Returns false when it is not loaded.
-bool zm_hookshot_chain_texobj(GXTexObj* obj) {
+bool ZmHookshotChainTexobj(GXTexObj* obj) {
   ResTIMG* img = static_cast<ResTIMG*>(::zm::WwResBti("chain"));
   if (!img) {
     return false;
@@ -37,7 +37,7 @@ bool zm_hookshot_chain_texobj(GXTexObj* obj) {
 // Sets GX up for the links: `tex` as the ramp between the shade and lit
 // colours, cut out, both sides, the position and texture coordinate given
 // directly.
-void zm_hookshot_chain_material(GXTexObj* tex) {
+void ZmHookshotChainMaterial(GXTexObj* tex) {
   GXLoadTexObj(tex, GX_TEXMAP0);
   GXSetNumChans(0);
   GXSetNumTexGens(1);
@@ -76,7 +76,7 @@ void zm_hookshot_chain_material(GXTexObj* tex) {
 }
 
 // one link, along +z from its origin, its oval in the x-z plane
-void zm_hookshot_chain_link() {
+void ZmHookshotChainLink() {
   const f32 r = kChainLinkTube;
   // the tube's centre line
   const f32 a = 0.5f * kChainLinkLen - r, b = kChainLinkHalfW - r;
@@ -110,19 +110,19 @@ void zm_hookshot_chain_link() {
 
 // tww's daHookshot_shape::draw with the rebuilt link (placement and spin as tww
 // computes them): links 7 apart from `start` along the shape angles
-void zm_hookshot_chain_line(const cXyz& start, s16 ang_x, s16 ang_y,
-                            int chain_count) {
+void ZmHookshotChainLine(const cXyz& start, s16 ang_x, s16 ang_y,
+                         int chain_count) {
   if (chain_count < 1) {
     return;
   }
   GXTexObj tex;
-  if (!zm_hookshot_chain_texobj(&tex)) {
+  if (!ZmHookshotChainTexobj(&tex)) {
     return;
   }
   j3dSys.reinitGX();
   GXSetNumIndStages(0);
   dKy_GxFog_set();
-  zm_hookshot_chain_material(&tex);
+  ZmHookshotChainMaterial(&tex);
   GXSetCurrentMtx(0);
 
   cXyz chain_pos = start;
@@ -139,7 +139,7 @@ void zm_hookshot_chain_line(const cXyz& start, s16 ang_x, s16 ang_y,
          0x3000;
     mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
     GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
-    zm_hookshot_chain_link();
+    ZmHookshotChainLink();
     chain_pos += chain_offset;
   }
   J3DShape::resetVcdVatCache();
@@ -148,9 +148,9 @@ void zm_hookshot_chain_line(const cXyz& start, s16 ang_x, s16 ang_y,
 // daHookshot_shape::draw (port rule): draws his hookshot's chain from his
 // hookshot root along the hookshot's angles.
 void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
-  zm_hookshot_chain_line(daPy_getPlayerLinkActorClass()->getHookshotRootPos(),
-                         hookshot->shape_angle.x, hookshot->shape_angle.y,
-                         hookshot->getChainCnt());
+  ZmHookshotChainLine(daPy_getPlayerLinkActorClass()->getHookshotRootPos(),
+                      hookshot->shape_angle.x, hookshot->shape_angle.y,
+                      hookshot->getChainCnt());
 }
 
 // TP's Double Clawshot: the clawshot he hangs by keeps its chain to the hook
@@ -162,13 +162,13 @@ struct ZmHeldChain : J3DPacket {
   cXyz start;
   s16 ang_x = 0, ang_y = 0;
   int count = 0;
-  void draw() override { zm_hookshot_chain_line(start, ang_x, ang_y, count); }
+  void draw() override { ZmHookshotChainLine(start, ang_x, ang_y, count); }
 };
-// The one held chain, set by zm_held_chain_entry on each frame it shows.
+// The one held chain, set by ZmHeldChainEntry on each frame it shows.
 ZmHeldChain g_held_chain;
 }  // namespace
 
-void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
+void ZmHeldChainEntry(const cXyz& from, const cXyz& to) {
   const cXyz d = to - from;
   g_held_chain.start = from;
   g_held_chain.ang_x = cM_atan2s(-d.y, d.absXZ());

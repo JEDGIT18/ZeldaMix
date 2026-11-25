@@ -478,7 +478,7 @@ void OnGetActionString(ModContext*, void* args, void* retval, void*) {
   const u8 type = mods::arg<u8>(args, 2);
   u8* draw_type = mods::arg<u8*>(args, 3);
   char* r = MeterGetActionString::g_orig(self, action, type, draw_type);
-  if (action == BUTTON_STATUS_CHANCE && ww::zm_parry_chance_shown()) {
+  if (action == BUTTON_STATUS_CHANCE && ww::ZmParryChanceShown()) {
     static char s_parry[32];
     std::snprintf(s_parry, sizeof(s_parry), "Parry");
     r = s_parry;

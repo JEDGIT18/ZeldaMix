@@ -331,7 +331,7 @@ bool WwEventBit(u16 flag) {
 void WwSetEventBit(u16 flag, bool on) { g_ww_event_bits.set(flag, on); }
 
 // WW Link's code asks to hand Link to TP's code; the end of his frame
-// (ww_body_execute) takes the request with WwTakeHandoffRequest, which
+// (WwBodyExecute) takes the request with WwTakeHandoffRequest, which
 // returns it once and clears it.
 void WwRequestHandoff(const char* why) {
   g_handoff_requested = true;

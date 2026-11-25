@@ -11,7 +11,7 @@
 // crystal at chest height; every hit is traced with the attack type. Real ones:
 // Temple of Time tower (D_MN06 room 4, ZM_DEV_NEAR=0x2e7,150). ZM_DEV_SWHIT=2:
 // no spawn; the hits of the scene's own hit switches are traced.
-void ww_lab_swhit0(daAlink_c* alink) {
+void WwLabSwhit0(daAlink_c* alink) {
   static const char kMode = [] {
     const char* v = std::getenv("ZM_DEV_SWHIT");
     return v ? *v : '0';

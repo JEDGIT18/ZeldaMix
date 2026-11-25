@@ -214,14 +214,14 @@ class ZmButton : public J2DPane {
       texts_.push_back({tb, std::string(s.buffer ? s.buffer : ""),
                         tb->getCharColor(), tb->getGradColor()});
       CopyText(s, g_look.label.c_str());
-      if (g_look.picked != 0 && link_switch_pending() &&
+      if (g_look.picked != 0 && LinkSwitchPending() &&
           t != MULTI_CHAR('f_sav_2') && t != MULTI_CHAR('sav_2')) {
         // gold while picked (shadow layer _2 kept)
         tb->setCharColor(JUtility::TColor(255, 230, 120, 255));
         tb->setGradColor(JUtility::TColor(220, 170, 40, 255));
       }
     }
-    if (!link_switch_allowed()) {  // greyed: dimmed
+    if (!LinkSwitchAllowed()) {  // greyed: dimmed
       for (J2DPane* c : moved_) {
         SetAlphaTree(c, &alphas_, static_cast<f32>(g_look.dim) / 255.0f);
       }
@@ -337,7 +337,7 @@ void OnScreenSet(ModContext*, void* args, void*, void*) {
     ::zm::Dev(
         "collect: Switch Link button at {:.0f} (Save {:.0f}, Options {:.0f}), {}",
         0.5f * (ts + to), ts - g_look.spread, to + g_look.spread,
-        link_switch_allowed() ? "allowed" : "greyed");
+        LinkSwitchAllowed() ? "allowed" : "greyed");
     g_button = b;
   }
   CollectScreenSet::g_orig(c);
@@ -451,13 +451,13 @@ void OnSetItemName(ModContext*, void* args, void*, void*) {
 // A on the button: picked / unpicked when allowed, TP's "can't" sound when
 // greyed
 void Press(dMenu_Collect2D_c* c) {
-  if (!link_switch_allowed()) {
+  if (!LinkSwitchAllowed()) {
     Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
     ::zm::Dev("collect: Switch Link greyed (can't)");
     return;
   }
-  link_switch_set_pending(!link_switch_pending());
+  LinkSwitchSetPending(!LinkSwitchPending());
   mDoAud_seStart(Z2SE_SY_ITEM_SET_X, nullptr, 0, 0);
   dMeter2Info_set2DVibration();
   c->setItemNameString(c->mCursorX, c->mCursorY);
@@ -482,7 +482,7 @@ void OnWaitProc(ModContext*, void* args, void*, void*) {
   }
   // ("Confirm", as Save / Options)
   if (g_button != nullptr && OnButton(c)) {
-    c->setAButtonString(link_switch_allowed() ? 0x40C : 0);
+    c->setAButtonString(LinkSwitchAllowed() ? 0x40C : 0);
   }
 }
 
@@ -492,16 +492,16 @@ void OnDraw(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   if (g_button != nullptr && OnButton(c) && c->mProcess == 0) {
     const char* desc;
-    if (!link_switch_allowed()) {
+    if (!LinkSwitchAllowed()) {
       desc = "You can switch Link only while\nstanding on the ground.";
-    } else if (link_switch_pending()) {
+    } else if (LinkSwitchPending()) {
       desc =
-          link_tp_mode()
+          LinkTpMode()
               ? "Link will switch to Wind Waker Link\nwhen you close this menu."
               : "Link will switch to Twilight Princess Link\nwhen you close this menu.";
     } else {
-      desc = link_tp_mode() ? "Play as Wind Waker Link."
-                            : "Play as Twilight Princess Link.";
+      desc = LinkTpMode() ? "Play as Wind Waker Link."
+                          : "Play as Twilight Princess Link.";
     }
     // narrow windows (see ZmButton): TP's text box narrows, its text doesn't -
     // shorter lines there
@@ -558,13 +558,13 @@ void OnStatusExecute(ModContext*, void* args, void*, void*) {
   const cXyz* pos = mods::arg<const cXyz*>(args, 1);
   const s16 angle = mods::arg<s16>(args, 2);
   AlinkStatusExecute::g_orig(a, pos, angle);
-  link_preview_execute(a, pos, angle);
+  LinkPreviewExecute(a, pos, angle);
 }
 
 // TP's preview draw, unless WW Link is drawn in it.
 void OnStatusDraw(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
-  if (!link_preview_draw(a)) {
+  if (!LinkPreviewDraw(a)) {
     AlinkStatusDraw::g_orig(a);
   }
 }
@@ -572,15 +572,14 @@ void OnStatusDraw(ModContext*, void* args, void*, void*) {
 // The preview ends (TP's resetStatusWindow): WW Link's body back as it was.
 void OnStatusReset(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
-  link_preview_end();
+  LinkPreviewEnd();
   // TP's reset places the hidden TP Link's gear (setItemMatrix(0)): his sword
   // is not drawn, so his shield goes on his back, which puts a burning wooden
   // shield out and hides its flames (clearWoodShieldBurnEffect). While WW Link
   // plays, his own shield decides (ww_tpshield.inc, his next frame): no burn
   // timer for TP's reset to see, then back as it was
-  const u8 burn = (!link_tp_mode() && WwLinkShown() && !a->checkWolf())
-                      ? a->field_0x2fcb
-                      : 0;
+  const u8 burn =
+      (!LinkTpMode() && WwLinkShown() && !a->checkWolf()) ? a->field_0x2fcb : 0;
   if (burn != 0) {
     a->field_0x2fcb = 0;
   }

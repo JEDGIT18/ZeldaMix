@@ -193,7 +193,7 @@ int FindGanon(void* p, void*) {
 }
 }  // namespace
 
-// every frame (ww_horse.inc zm_horse_lab)
+// every frame (ww_horse.inc ZmHorseLab)
 void ZmHstoryTpLab(::daAlink_c* a) {
   static const int kGanonHp = [] {
     const char* v = std::getenv("ZM_DEV_GANONHP");

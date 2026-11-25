@@ -19,7 +19,7 @@ int s_ct_evt_n = -1, s_ct_evt_done = -1;
 
 // Reads the CSEVT line of the tuning file on every 15th call into s_ct_evt and
 // s_ct_evt_n.
-void zm_cs_read() {
+void ZmCsRead() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
   if (s_file == nullptr || (s_tick++ % 15) != 0) {
@@ -43,7 +43,7 @@ void zm_cs_read() {
 
 // lab: ZM_DEV_CSAUTOA=frames - in TP's events a pressed A every that many
 // frames (messages go on by themselves, no input to the window)
-void zm_cs_autoa() {
+void ZmCsAutoa() {
   static const int kEvery = [] {
     const char* v = std::getenv("ZM_DEV_CSAUTOA");
     return v ? std::atoi(v) : 0;
@@ -74,10 +74,10 @@ void zm_cs_autoa() {
   pad.mButtonFlags |= PAD_BUTTON_A;
 }
 
-// lab (ww_lab_setup, Link controllable): ZM_DEV_PLAYEVT=name starts TP's event
+// lab (WwLabSetup, Link controllable): ZM_DEV_PLAYEVT=name starts TP's event
 // a second in; CSEVT replays
-void zm_cs_lab(::daAlink_c* alink) {
-  zm_cs_read();
+void ZmCsLab(::daAlink_c* alink) {
+  ZmCsRead();
   static const char* s_env = std::getenv("ZM_DEV_PLAYEVT");
   static int s_wait = 0;
   static bool s_env_done = false;

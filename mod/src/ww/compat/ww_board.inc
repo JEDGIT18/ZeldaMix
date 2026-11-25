@@ -37,7 +37,7 @@ int s_bd_land = 0;        // frames of TP's landing dip left (setBoardLandAnime)
 int s_bd_last_proc = -1;  // TP Link's proc last frame
 // TP's ride ended in its back jump (not snow): WW's back flip takes over
 bool s_bd_back_jump = false;
-// Set by each puppet frame (zm_puppet_board), cleared by zm_board_frame: the
+// Set by each puppet frame (ZmPuppetBoard), cleared by ZmBoardFrame: the
 // ZM_DEV_ICELEAFPOS lab restarts its count while TP's event runs Link.
 bool s_bd_puppet_frame = false;
 bool s_bd_lab_put = false;   // lab: put at ZM_DEV_ICELEAFPOS
@@ -45,13 +45,13 @@ int s_bd_puppet_frames = 0;  // lab (ZM_DEV_ICELEAFPOS): TP's event ran Link
 
 // TP restarted its board cut this frame (its swing voice): WW swings again
 bool s_bd_reswing = false;
-bool s_bd_start = false;      // he got on this frame (zm_board_start)
+bool s_bd_start = false;      // he got on this frame (ZmBoardStart)
 f32 s_bd_start_speed = 0.0f;  // TP's hop speed
 s16 s_bd_start_yaw = 0;       // and its facing
 
 // Returns whether `p` is one of TP Link's board procs (PROC_BOARD_RIDE to
 // PROC_BOARD_CUT_TURN).
-bool zm_board_proc(int p) {
+bool ZmBoardProc(int p) {
   return p >= ::daAlink_c::PROC_BOARD_RIDE &&
          p <= ::daAlink_c::PROC_BOARD_CUT_TURN;
 }
@@ -60,7 +60,7 @@ bool zm_board_proc(int p) {
 // TP's procBoardRideInit (d_a_alink_iceleaf.inc) on TP Link, from his position:
 // TP's own hop onto the leaf (TP Link's jump voice inlined there - WW's
 // instead). TP's code rides from the next frame.
-BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
+BOOL ZmBoardStart(daPy_lk_c* b, fopAc_ac_c* leaf) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || leaf == nullptr) {
     return FALSE;
@@ -100,7 +100,7 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   a->field_0x33b0 = a->field_0x3588.y;
   a->field_0x34d4 = wait_base;
   a->field_0x280c.setData(leaf);
-  // (zm_board_handoff: his ground, speed and pose go to TP Link after this)
+  // (ZmBoardHandoff: his ground, speed and pose go to TP Link after this)
   s_bd_start_speed = a->mNormalSpeed;
   s_bd_start = true;
   s_bd_start_yaw = a->shape_angle.y;
@@ -113,13 +113,13 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   return TRUE;
 }
 
-// ww_body.inc, after his ground, speed and pose went to TP Link (copy_pose), as
+// ww_body.inc, after his ground, speed and pose went to TP Link (CopyPose), as
 // he hands over: TP's hop (procBoardRideInit: speed.y 24, the speed and facing
 // to the leaf, off the ground) put back. TP's execute runs procBoardRide this
 // same frame, before its own ground check (TP: the hop's speed.y lifts him off
 // before procBoardRide looks) - with his ground and speed it put him on the
 // leaf with no hop
-void zm_board_handoff(::daAlink_c* a) {
+void ZmBoardHandoff(::daAlink_c* a) {
   if (!s_bd_start) {
     return;
   }
@@ -151,15 +151,15 @@ bool zm_board_check(daPy_lk_c* b) {
   if (!b->doTrigger()) {
     return false;
   }
-  return zm_board_start(b, b->mpAttnActorA) != FALSE;
+  return ZmBoardStart(b, b->mpAttnActorA) != FALSE;
 }
 
-// Before his execute (ww_body.inc, ahead of zm_puppet_leave): back from TP's
+// Before his execute (ww_body.inc, ahead of ZmPuppetLeave): back from TP's
 // board. TP's ride ended on ground that isn't snow with TP's back jump
 // (boardCommon: procBackJumpInit, the leaf breaks): WW's back flip
 // (procBackJump) from there; his tilt off. (TP's back jump frame has no puppet
 // frame: TP Link's ride is over then, so its proc is read here)
-void zm_board_pre(daPy_lk_c* b) {
+void ZmBoardPre(daPy_lk_c* b) {
   if (!s_bd_shown) {
     return;
   }
@@ -180,7 +180,7 @@ void zm_board_pre(daPy_lk_c* b) {
 // After his execute (ww_body.inc): TP Link's roll crash flag from his (TP
 // objects - the ice leaf's tree, and many others - read
 // daPy_py_c::checkFrontRollCrash; TP's execute sets it for one frame)
-void zm_board_frame(daPy_lk_c* b) {
+void ZmBoardFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
@@ -275,7 +275,7 @@ void zm_board_frame(daPy_lk_c* b) {
 
 // The puppet (ww_puppet.inc procZmPuppet) on TP's board procs: his Spinner
 // stance on the leaf. False: TP Link isn't on the board.
-bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetBoard(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return false;
@@ -284,10 +284,10 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   s_bd_last_proc = tp_proc;
   s_bd_puppet_frame = true;
   ++s_bd_puppet_frames;
-  if (tp_proc == ::daAlink_c::PROC_BACK_JUMP && zm_board_proc(last)) {
+  if (tp_proc == ::daAlink_c::PROC_BACK_JUMP && ZmBoardProc(last)) {
     s_bd_back_jump = true;
   }
-  if (!zm_board_proc(tp_proc)) {
+  if (!ZmBoardProc(tp_proc)) {
     return false;
   }
   s_bd_shown = true;
@@ -401,9 +401,9 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // setWorldMatrix (via zm_magne_concat): drawn as TP draws TP Link on the leaf
 // (setMatrix: 13 up while riding, TP Link's shape_angle x / z - the slope pitch
 // and the lean into turns)
-void zm_board_concat(daPy_lk_c* b) {
+void ZmBoardConcat(daPy_lk_c* b) {
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e ||
-      !zm_board_proc(s_bd_last_proc)) {
+      !ZmBoardProc(s_bd_last_proc)) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -423,10 +423,10 @@ void zm_board_concat(daPy_lk_c* b) {
 // Link's own voice plays instead (user: he had TP Link's voice on board
 // swings). WW numbers as his own sword/jump/damage: 0 cut, 1 big swing / spin,
 // 7 jump, 2 small damage, 3 big damage.
-bool zm_board_tp_voice(u32 tp_voice) {
+bool ZmBoardTpVoice(u32 tp_voice) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  if (a == nullptr || b == nullptr || !zm_board_proc(a->mProcID)) {
+  if (a == nullptr || b == nullptr || !ZmBoardProc(a->mProcID)) {
     return false;
   }
   int v;

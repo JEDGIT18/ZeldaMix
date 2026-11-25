@@ -2,7 +2,7 @@
 // Obj_IceBlock: Snowpeak courtyard) run on WW's own push/pull procs: R "Grab"
 // at the block (TP's button and prompt, ww_sw_turn.inc zm_push_wall_near), then
 // push / pull with the stick through TP's dBgS::PushPullCallBack. The blocks
-// set TP's push-pull keep flag while they slide; zm_pushpull_keep mirrors it so
+// set TP's push-pull keep flag while they slide; ZmPushpullKeep mirrors it so
 // he follows the block like TP Link.
 // Included in player_tu.cpp inside namespace ww.
 
@@ -10,8 +10,8 @@
 // near him that moves
 // ZM_DEV_MOVEBOX=type: a TP push/pull block (Obj_Movebox; 0 wood 1.5m, 1 stone
 // 1.5m, 6 grave; no path or switch) 200 in front of Link, squared to his facing
-// Called from ww_lab_setup.
-void ww_lab_pushblock(::daAlink_c* alink) {
+// Called from WwLabSetup.
+void WwLabPushblock(::daAlink_c* alink) {
   static bool s_spawned = false;
   if (const char* v = std::getenv("ZM_DEV_MOVEBOX"); v && !s_spawned) {
     s_spawned = true;

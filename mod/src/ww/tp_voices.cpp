@@ -308,7 +308,7 @@ bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   const int proc = a->mProcID;
   // TP's backflip off Epona (R+A: setHorseGetOff -> procBackJumpInit, in TP's
   // frame on her): his WW backflip (procBackJump_init, voice 7) takes over
-  // right after it (ww_horse.inc zm_horse_flip_start) and voices it
+  // right after it (ww_horse.inc ZmHorseFlipStart) and voices it
   if (why != nullptr && std::strcmp(why, "horse") == 0 &&
       proc == daAlink_c::PROC_BACK_JUMP &&
       (tp == static_cast<u32>(Z2SE_AL_V_BACKTEN) ||
@@ -320,7 +320,7 @@ bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   }
   // thrown out of a Goron / goat catch (TP's procCoLargeDamageInit in a catch
   // proc's frame): his WW large damage takes it right after (ww_goroncatch.inc
-  // zm_goroncatch_after -> procLargeDamage_init, voice 3)
+  // ZmGoroncatchAfter -> procLargeDamage_init, voice 3)
   if ((proc0 == daAlink_c::PROC_GORON_MOVE ||
        proc0 == daAlink_c::PROC_GOAT_CATCH ||
        proc0 == daAlink_c::PROC_GOAT_MOVE) &&
