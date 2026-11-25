@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Adapts the vendored tww particle runtime (mod/ww/tww/{include,src}/JParticle, JPA1) and
-d_particle to Dusklight (TP) on PC, inside namespace ww. Run after tools/ww_includes.py. Idempotent;
-the result is committed, so `git log -p mod/ww/tww` shows every change.
+"""Adapts the vendored tww particle runtime (JPA1) to Dusklight (TP) on PC.
 
-1. Endianness: the *Data structs overlay .jpc file bytes, which stay big-endian. Their multi-byte
-   fields become Dusklight's BE(T) (helpers/endian.h), the way Dusklight adapts TP's own JParticle.
+The runtime is mod/ww/tww/{include,src}/JParticle and d_particle; it is
+adapted to Dusklight (TP) on PC, inside namespace ww. Run after
+tools/ww_includes.py. Idempotent; the result is committed, so
+`git log -p mod/ww/tww` shows every change.
+
+1. Endianness: the *Data structs overlay .jpc file bytes, which stay
+   big-endian. Their multi-byte fields become Dusklight's BE(T)
+   (helpers/endian.h), the way Dusklight adapts TP's own JParticle.
 2. Source rules: each (file glob, regex, replacement, reason).
+
+  ww_jpa_port.py
 """
 
 import glob
@@ -20,6 +26,10 @@ ROOT = os.path.join(
 )
 JPA_H = os.path.join("include", "JParticle")
 
+# The tables below keep their long regex and replacement literals whole
+# (pyguide 3.2: a formatter cannot shorten them).
+# pylint: disable=line-too-long
+
 # ---- 1. big-endian file-data structs ----
 BE_STRUCTS = {
     "JPABaseShape.h": "JPABaseShapeData",
@@ -32,10 +42,25 @@ BE_STRUCTS = {
 FIELD = re.compile(
     r"^(\s*/\* 0x[0-9A-Fa-f]+ \*/\s*)(u16|s16|u32|s32|f32)(\s+\w+(\[\w+\])?;.*)$"
 )
+# pylint: enable=line-too-long
 
 
-def be_struct(text, struct):
-    out, inside = [], False
+def be_struct(text: str, struct: str) -> str:
+    """Makes the multi-byte fields of one file-data struct big-endian.
+
+    Inside `struct <struct> {` up to the first line starting with "}", every
+    commented-offset u16/s16/u32/s32/f32 field becomes BE(T), TVec3<f32|s16>
+    becomes TVec3<BE(T)> and Mtx23 becomes BE(Mtx23). Line endings are kept.
+
+    Args:
+      text: The header's text (read with newline="").
+      struct: The struct's name.
+
+    Returns:
+      The changed text.
+    """
+    out = []
+    inside = False
     for line in text.splitlines(keepends=True):
         body = line.rstrip("\r\n")
         eol = line[len(body) :]
@@ -44,9 +69,13 @@ def be_struct(text, struct):
         elif inside and body.startswith("}"):
             inside = False
         elif inside:
-            m = FIELD.match(body)
-            if m:
-                body = "%sBE(%s)%s" % (m.group(1), m.group(2), m.group(3))
+            match = FIELD.match(body)
+            if match:
+                body = "%sBE(%s)%s" % (
+                    match.group(1),
+                    match.group(2),
+                    match.group(3),
+                )
             body = re.sub(
                 r"JGeometry::TVec3<(f32|s16)>",
                 r"JGeometry::TVec3<BE(\1)>",
@@ -56,6 +85,8 @@ def be_struct(text, struct):
         out.append(body + eol)
     return "".join(out)
 
+
+# Rule literals kept whole, so pylint: disable=line-too-long
 
 # ---- 2. source rules ----
 BE = "// [zeldamix] big-endian file data"
@@ -329,53 +360,74 @@ BLOCKS = [
         "particle-spawned J3D models (WW pots/shards, WW's J3D API): not used by WW Link",
     ),
 ]
+# pylint: enable=line-too-long
 
 
-def apply_blocks(path, text):
+def apply_blocks(path: str, text: str) -> str:
+    """Wraps the BLOCKS of one file in `#if 0 ... #endif`.
+
+    A block whose label is already in the text is left alone. The added lines
+    use CRLF if the text has any CRLF, else LF.
+
+    Args:
+      path: The file's path (picks its BLOCKS entries).
+      text: The file's text (read with newline="").
+
+    Returns:
+      The changed text.
+
+    Raises:
+      ValueError: A block's start or end line is not in the text.
+    """
     for rel, start, end, label in BLOCKS:
         if (
             os.path.normpath(os.path.join(ROOT, rel)) != os.path.normpath(path)
             or ("[zeldamix] " + label) in text
         ):
             continue
-        nl = "\r\n" if "\r\n" in text else "\n"
-        a, b = text.index(start), text.index(end)
-        text = (
-            text[:a]
-            + "#if 0 // [zeldamix] "
-            + label
-            + nl
-            + text[a:b]
-            + "#endif // [zeldamix]"
-            + nl
-            + nl
-            + text[b:]
+        eol = "\r\n" if "\r\n" in text else "\n"
+        start_at, end_at = text.index(start), text.index(end)
+        text = "%s#if 0 // [zeldamix] %s%s%s#endif // [zeldamix]%s%s%s" % (
+            text[:start_at],
+            label,
+            eol,
+            text[start_at:end_at],
+            eol,
+            eol,
+            text[end_at:],
         )
     return text
 
 
-def main():
+def main() -> None:
+    """Applies BE_STRUCTS, RULES and BLOCKS in place; prints the file count."""
     changed = set()
-    for fn, struct in BE_STRUCTS.items():
-        path = os.path.join(ROOT, JPA_H, fn)
-        text = open(path, encoding="utf-8", newline="").read()
+    for filename, struct in BE_STRUCTS.items():
+        path = os.path.join(ROOT, JPA_H, filename)
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
         new = be_struct(text, struct)
         if new != text:
-            open(path, "w", encoding="utf-8", newline="").write(new)
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
             changed.add(path)
-    for pattern, rx, rep, _why in RULES:
-        for path in glob.glob(os.path.join(ROOT, pattern)):
-            text = open(path, encoding="utf-8", newline="").read()
-            new = re.sub(rx, rep, text, flags=re.M)
+    for file_glob, regex, replacement, _ in RULES:
+        for path in glob.glob(os.path.join(ROOT, file_glob)):
+            with open(path, encoding="utf-8", newline="") as f:
+                text = f.read()
+            new = re.sub(regex, replacement, text, flags=re.M)
             if new != text:
-                open(path, "w", encoding="utf-8", newline="").write(new)
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(new)
                 changed.add(path)
     for rel in sorted({b[0] for b in BLOCKS}):
         path = os.path.join(ROOT, rel)
-        text = open(path, encoding="utf-8", newline="").read()
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
         new = apply_blocks(path, text)
         if new != text:
-            open(path, "w", encoding="utf-8", newline="").write(new)
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
             changed.add(path)
     print("patched %d files" % len(changed))
 
