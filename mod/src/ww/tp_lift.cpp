@@ -185,16 +185,8 @@ int tp_carry_type(fopAc_ac_c* actor) {
              : -1;
 }
 
-// dev: ZM_DEV_CARRY=kind[@frame][,kind...][:dist] - TP objects Link can lift,
-// made in front of him once per stage, 100 frames (or `frame`) after his start
-// (after ZM_DEV_POS), for TP Link and WW Link alike (lab: TP vs WW). The first
-// one stands `dist` (80) ahead, A lifts it; the others in an arc further out.
-// Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru, dokuro,
-// bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone /
-// bigstone (Obj_Stone small / big), bombf (a Bomb Flower), cstatue (a small
-// Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying),
-// dekubaba (a Deku Baba), kago (Uli's cradle). lab (ZM_DEV_CARRY): the Snowpeak
-// cannons' state (ball loaded, bomb started, event command) when it changes
+// lab (ZM_DEV_CARRY): the Snowpeak cannons' state (ball loaded, bomb started,
+// event command) when it changes
 static void* dev_cannon_watch(void* a, void*) {
   if (fopAcM_GetName(reinterpret_cast<fopAc_ac_c*>(a)) != fpcNm_Obj_Ytaihou_e) {
     return nullptr;
@@ -336,6 +328,17 @@ static void dev_proc_pos(daAlink_c* link) {
             link->current.pos.y, link->current.pos.z, link->mNormalSpeed);
 }
 
+// dev: ZM_DEV_CARRY=kind[@frame][,kind...][:dist] - TP objects Link can lift,
+// made in front of him once per stage, 100 frames (or `frame`) after his start
+// (after ZM_DEV_POS), for TP Link and WW Link alike (lab: TP vs WW). The first
+// one stands `dist` (80) ahead, A lifts it; the others in an arc further out.
+// Kinds: Obj_Carry types (tsubo, ootsubo, kibako, ironball, taru, dokuro,
+// bokkuri, tsubo2, aotsubo, tsubos, tsubob; type << 1 in home.angle.z), stone /
+// bigstone (Obj_Stone small / big), bombf (a Bomb Flower), cstatue (a small
+// Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying),
+// dekubaba (a Deku Baba), kago (Uli's cradle).
+// Also lizalfos and hebibaba (kKinds below). Runs from the daAlink_c execute
+// hook (hooks.cpp), and runs the other lab tools above first.
 void dev_carry_spawn(daAlink_c* link) {
   dev_unsword(link);
   dev_proc_pos(link);
