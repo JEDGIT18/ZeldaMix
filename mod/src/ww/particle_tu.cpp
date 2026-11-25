@@ -15,6 +15,7 @@
 #include "ww/bridge.hpp"
 #include "ww/resources.hpp"
 #include "ww/particle_tu.hpp"
+#include "ww/battle_music.hpp"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION

@@ -99,11 +99,6 @@ JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter);
 
 }  // namespace ww
 namespace zm {
-// ww/battle_music.cpp: the miniboss theme's layers
-void ww_bgm_sword_using(bool on);
-// ww/battle_music.cpp: tells the battle music of his spin attack
-// (mDoAud_bgmNowKaitengiri).
-void ww_bgm_spin();
 // the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cpp; port rules after WW
 // Sets its gust colliders)
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,

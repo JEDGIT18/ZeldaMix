@@ -21,6 +21,7 @@
 #include "d/d_attention.h"
 #include "d/d_com_inf_game.h"
 #include "ww/sound.hpp"
+#include "ww/battle_music.hpp"
 
 namespace zm {
 

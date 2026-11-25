@@ -952,8 +952,6 @@ void ww_sword_at_type(ww::daPy_lk_c* b) {
   }
 }
 
-void ww_battle_music_hit(int hit_id);  // ww/battle_music.cpp
-
 // Wind Waker's hit marks for his attacks (tww dCcS::ProcAtTgHitmark). His
 // colliders carry WW hit-mark values (WW particle IDs: 0xD normal, 0xF big);
 // TP's collision system reads them as TP hit-mark types, so TP's own mark is

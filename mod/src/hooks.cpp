@@ -35,6 +35,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "hooks.hpp"
 #include "ww/particle_tu.hpp"
 #include "ww/ww_lockon_camera.hpp"
+#include "ww/battle_music.hpp"
 
 // lab previews (ww_cs_duel.inc)
 namespace ww {
@@ -150,8 +151,6 @@ void ww_tpshield_lab(daAlink_c* link);  // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
 void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
 // a burning wooden shield darkened (ww_tpshield.inc)
 bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on);
-// WW's battle theme, once a frame; ww_active: WW Link ran this frame.
-void ww_battle_music_frame(bool ww_active);          // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
