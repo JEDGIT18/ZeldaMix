@@ -8,18 +8,63 @@ player's real profile.
 Layout (GameCube pad):  stick W/A/S/D, C-stick numpad 8/4/2/6, A=K, B=J, X=L, Y=I, Z=Q,
 L=U, R=O, Start=Enter, D-pad = arrow keys.
 """
+
 import os
 import struct
 import sys
 
 # SDL3 scancodes
-SC = {"A": 4, "D": 7, "E": 8, "I": 12, "J": 13, "K": 14, "L": 15, "O": 18, "Q": 20, "S": 22, "U": 24,
-      "W": 26, "ENTER": 40, "RIGHT": 79, "LEFT": 80, "DOWN": 81, "UP": 82, "KP2": 90, "KP4": 92, "KP6": 94, "KP8": 96}
+SC = {
+    "A": 4,
+    "D": 7,
+    "E": 8,
+    "I": 12,
+    "J": 13,
+    "K": 14,
+    "L": 15,
+    "O": 18,
+    "Q": 20,
+    "S": 22,
+    "U": 24,
+    "W": 26,
+    "ENTER": 40,
+    "RIGHT": 79,
+    "LEFT": 80,
+    "DOWN": 81,
+    "UP": 82,
+    "KP2": 90,
+    "KP4": 92,
+    "KP6": 94,
+    "KP8": 96,
+}
 
 # Order and identifiers must match aurora's g_defaultKeys / g_defaultKeyAxis.
-BUTTONS = [("K", 0x0100), ("J", 0x0200), ("L", 0x0400), ("I", 0x0800), ("ENTER", 0x1000), ("Q", 0x0010),
-           ("U", 0x0040), ("O", 0x0020), ("UP", 0x0008), ("DOWN", 0x0004), ("LEFT", 0x0001), ("RIGHT", 0x0002)]
-AXES = [("D", 0), ("A", 1), ("W", 2), ("S", 3), ("KP6", 4), ("KP4", 5), ("KP8", 6), ("KP2", 7), ("U", 8), ("O", 9)]
+BUTTONS = [
+    ("K", 0x0100),
+    ("J", 0x0200),
+    ("L", 0x0400),
+    ("I", 0x0800),
+    ("ENTER", 0x1000),
+    ("Q", 0x0010),
+    ("U", 0x0040),
+    ("O", 0x0020),
+    ("UP", 0x0008),
+    ("DOWN", 0x0004),
+    ("LEFT", 0x0001),
+    ("RIGHT", 0x0002),
+]
+AXES = [
+    ("D", 0),
+    ("A", 1),
+    ("W", 2),
+    ("S", 3),
+    ("KP6", 4),
+    ("KP4", 5),
+    ("KP8", 6),
+    ("KP2", 7),
+    ("U", 8),
+    ("O", 9),
+]
 INVALID = -1
 
 

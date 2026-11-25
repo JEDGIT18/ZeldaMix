@@ -5,13 +5,27 @@ local cache from the player's own dump.
 
   bfres_inspect.py <file.bfres> [models|textures|anims|model <name>|anim <name>]
 """
+
 import struct
 import sys
 
-GROUP_NAMES = ["FMDL", "FTEX", "FSKA", "FSHU", "FSHU2", "FTXP", "FVIS", "FVIS2", "FSHA", "FSCN", "Embedded"]
+GROUP_NAMES = [
+    "FMDL",
+    "FTEX",
+    "FSKA",
+    "FSHU",
+    "FSHU2",
+    "FTXP",
+    "FVIS",
+    "FVIS2",
+    "FSHA",
+    "FSCN",
+    "Embedded",
+]
 
 
 class Bfres:
+
     def __init__(self, data):
         self.d = data
         assert data[:4] == b"FRES"
@@ -40,7 +54,7 @@ class Bfres:
         if not p:
             return ""
         n = struct.unpack_from(">I", self.d, p - 4)[0]
-        return self.d[p:p + n].decode("ascii", "replace")
+        return self.d[p : p + n].decode("ascii", "replace")
 
     def dict_entries(self, off):
         """Index group (patricia dict): yields (name, data_abs_offset)."""
@@ -60,15 +74,35 @@ class Bfres:
         return self.dict_entries(off)
 
 
-ATTR_FMT = {0x00: "unorm8", 0x04: "unorm8_8", 0x07: "unorm16_16", 0x0A: "unorm8x4", 0x100: "u8", 0x104: "u8x2",
-            0x10A: "u8x4", 0x200: "snorm8", 0x204: "snorm8x2", 0x20A: "snorm8x4", 0x20B: "snorm10_10_10_2",
-            0x207: "snorm16x2", 0x20A + 0: "snorm8x4", 0x80D: "float16x2", 0x80F: "float16x4", 0x806: "float32",
-            0x808: "float32x2", 0x811: "float32x3", 0x813: "float32x4", 0x30A: "s8x4", 0x309: "s16x2", 0x105: "u16"}
+ATTR_FMT = {
+    0x00: "unorm8",
+    0x04: "unorm8_8",
+    0x07: "unorm16_16",
+    0x0A: "unorm8x4",
+    0x100: "u8",
+    0x104: "u8x2",
+    0x10A: "u8x4",
+    0x200: "snorm8",
+    0x204: "snorm8x2",
+    0x20A: "snorm8x4",
+    0x20B: "snorm10_10_10_2",
+    0x207: "snorm16x2",
+    0x20A + 0: "snorm8x4",
+    0x80D: "float16x2",
+    0x80F: "float16x4",
+    0x806: "float32",
+    0x808: "float32x2",
+    0x811: "float32x3",
+    0x813: "float32x4",
+    0x30A: "s8x4",
+    0x309: "s16x2",
+    0x105: "u16",
+}
 
 
 def inspect_model(b, name, off):
     d = b.d
-    assert d[off:off + 4] == b"FMDL", d[off:off + 4]
+    assert d[off : off + 4] == b"FMDL", d[off : off + 4]
     fskl = b.rel(off + 0x0C)
     fvtx_arr = b.rel(off + 0x10)
     fshp_dict = b.rel(off + 0x14)
@@ -76,7 +110,10 @@ def inspect_model(b, name, off):
     nvtx = b.u16(off + 0x20)
     nshp = b.u16(off + 0x22)
     nmat = b.u16(off + 0x24)
-    print("FMDL %s: %d vertex buffers, %d shapes, %d materials" % (name, nvtx, nshp, nmat))
+    print(
+        "FMDL %s: %d vertex buffers, %d shapes, %d materials"
+        % (name, nvtx, nshp, nmat)
+    )
     # Skeleton
     flags = b.u32(fskl + 4)
     nbones = b.u16(fskl + 8)
@@ -92,9 +129,20 @@ def inspect_model(b, name, off):
         sc = struct.unpack_from(">3f", d, bo + 0x14)
         rot = struct.unpack_from(">4f", d, bo + 0x20)
         tr = struct.unpack_from(">3f", d, bo + 0x30)
-        print("    bone %2d %-14s parent=%3d smooth=%3d rigid=%3d flags=%08X S=%s R=%s T=%s" % (
-            idx, bn, parent, sm, rm, bflags, tuple(round(x, 3) for x in sc), tuple(round(x, 3) for x in rot),
-            tuple(round(x, 2) for x in tr)))
+        print(
+            "    bone %2d %-14s parent=%3d smooth=%3d rigid=%3d flags=%08X S=%s R=%s T=%s"
+            % (
+                idx,
+                bn,
+                parent,
+                sm,
+                rm,
+                bflags,
+                tuple(round(x, 3) for x in sc),
+                tuple(round(x, 3) for x in rot),
+                tuple(round(x, 2) for x in tr),
+            )
+        )
     for mn, mo in b.dict_entries(fmat_dict):
         ntex = d[mo + 0x13] if False else None
         print("  FMAT %s" % mn)
@@ -104,10 +152,13 @@ def inspect_model(b, name, off):
         vtx_idx = b.u16(so + 0x12)
         skin = d[so + 0x0D] if False else None
         vtx_skin = d[so + 0x0C]
-        print("  FSHP %-28s mat=%d bone=%d vtx=%d skinCount=%d" % (sn, mat_idx, bone_idx, vtx_idx, vtx_skin))
+        print(
+            "  FSHP %-28s mat=%d bone=%d vtx=%d skinCount=%d"
+            % (sn, mat_idx, bone_idx, vtx_idx, vtx_skin)
+        )
     for i in range(nvtx):
         vo = fvtx_arr + i * 0x20
-        assert d[vo:vo + 4] == b"FVTX"
+        assert d[vo : vo + 4] == b"FVTX"
         nattr = d[vo + 4]
         nbuf = d[vo + 5]
         nverts = b.u32(vo + 0x08)
@@ -120,8 +171,13 @@ def inspect_model(b, name, off):
             buf = d[ao + 4]
             boff = b.u16(ao + 6)
             fmt = b.u32(ao + 8)
-            attrs.append("%s(b%d+%d,%s)" % (an, buf, boff, ATTR_FMT.get(fmt, hex(fmt))))
-        print("  FVTX %d: %d verts skin=%d %s" % (i, nverts, skin, " ".join(attrs)))
+            attrs.append(
+                "%s(b%d+%d,%s)" % (an, buf, boff, ATTR_FMT.get(fmt, hex(fmt)))
+            )
+        print(
+            "  FVTX %d: %d verts skin=%d %s"
+            % (i, nverts, skin, " ".join(attrs))
+        )
 
 
 def main():
@@ -132,7 +188,10 @@ def main():
     if what == "summary":
         for i, (off, cnt) in enumerate(b.groups):
             if cnt:
-                print("%-8s %d" % (GROUP_NAMES[i] if i < len(GROUP_NAMES) else i, cnt))
+                print(
+                    "%-8s %d"
+                    % (GROUP_NAMES[i] if i < len(GROUP_NAMES) else i, cnt)
+                )
     elif what == "models":
         for n, o in b.group(0):
             print(n)
@@ -144,7 +203,11 @@ def main():
             print("%-28s %4dx%-4d fmt=%03X" % (n, w, h, fmt))
     elif what == "anims":
         for n, o in b.group(2):
-            frames = b.u32(o + 0x14) if False else struct.unpack_from(">H", b.d, o + 0x12)[0]
+            frames = (
+                b.u32(o + 0x14)
+                if False
+                else struct.unpack_from(">H", b.d, o + 0x12)[0]
+            )
             print(n)
     elif what == "model":
         for n, o in b.group(0):

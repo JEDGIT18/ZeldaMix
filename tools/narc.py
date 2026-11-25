@@ -7,6 +7,7 @@ where it is told to (a cache outside the repository).
   narc.py find <dir> <pattern>           search every pack and .szs under <dir> for names matching <pattern>
   narc.py get <file> <inner/path> <out>  extract one file (nested paths: pack::inner.szs::dir/file.bdl)
 """
+
 import fnmatch
 import os
 import struct
@@ -41,7 +42,7 @@ def yaz0_decompress(data):
                     n += 2
                 s = dst - dist
                 if dist >= n:
-                    out[dst:dst + n] = out[s:s + n]
+                    out[dst : dst + n] = out[s : s + n]
                     dst += n
                 else:
                     for _ in range(n):
@@ -58,45 +59,57 @@ def sarc_entries(data):
     data_off = struct.unpack_from(e + "I", data, 0x0C)[0]
     hdr = struct.unpack_from(e + "H", data, 4)[0]
     sfat = hdr
-    assert data[sfat:sfat + 4] == b"SFAT", "bad SFAT"
+    assert data[sfat : sfat + 4] == b"SFAT", "bad SFAT"
     count = struct.unpack_from(e + "H", data, sfat + 6)[0]
     nodes = sfat + 0x0C
     sfnt = nodes + count * 16
-    assert data[sfnt:sfnt + 4] == b"SFNT", "bad SFNT"
+    assert data[sfnt : sfnt + 4] == b"SFNT", "bad SFNT"
     names = sfnt + 8
     for i in range(count):
-        _hash, attr, start, end = struct.unpack_from(e + "IIII", data, nodes + i * 16)
+        _hash, attr, start, end = struct.unpack_from(
+            e + "IIII", data, nodes + i * 16
+        )
         if attr >> 24:
             off = names + (attr & 0xFFFF) * 4
-            name = data[off:data.index(b"\0", off)].decode("utf-8", "replace")
+            name = data[off : data.index(b"\0", off)].decode("utf-8", "replace")
         else:
             name = "%08X" % _hash
-        yield name, data[data_off + start:data_off + end]
+        yield name, data[data_off + start : data_off + end]
 
 
 def rarc_entries(data):
     """Yields (path, bytes) for each file in a RARC archive."""
     info = 0x20
-    num_nodes, node_off, num_ent, ent_off, _str_size, str_off = struct.unpack_from(">IIIIII", data, info)
+    num_nodes, node_off, num_ent, ent_off, _str_size, str_off = (
+        struct.unpack_from(">IIIIII", data, info)
+    )
     data_base = struct.unpack_from(">I", data, 0x0C)[0] + 0x20
     node_off += info
     ent_off += info
     str_off += info
 
     def name_at(o):
-        return data[str_off + o:data.index(b"\0", str_off + o)].decode("shift_jis", "replace")
+        return data[str_off + o : data.index(b"\0", str_off + o)].decode(
+            "shift_jis", "replace"
+        )
 
     def walk(node_idx, prefix):
-        _t, name_o, _h, n, first = struct.unpack_from(">IIHHI", data, node_off + node_idx * 0x10)
+        _t, name_o, _h, n, first = struct.unpack_from(
+            ">IIHHI", data, node_off + node_idx * 0x10
+        )
         for i in range(first, first + n):
-            _id, _hh, flags, _pad, nm, doff, dsize = struct.unpack_from(">HHBBHII", data, ent_off + i * 0x14)
+            _id, _hh, flags, _pad, nm, doff, dsize = struct.unpack_from(
+                ">HHBBHII", data, ent_off + i * 0x14
+            )
             nm_s = name_at(nm)
             if flags & 0x02:
                 if nm_s in (".", ".."):
                     continue
                 yield from walk(doff, prefix + nm_s + "/")
             else:
-                yield prefix + nm_s, data[data_base + doff:data_base + doff + dsize]
+                yield prefix + nm_s, data[
+                    data_base + doff : data_base + doff + dsize
+                ]
 
     _t, root_name, _h, _n, _f = struct.unpack_from(">IIHHI", data, node_off)
     yield from walk(0, name_at(root_name) + "/")
@@ -123,7 +136,11 @@ def resolve(path_spec):
     for inner in parts[1:]:
         found = None
         for name, b in entries(blob):
-            if name == inner or name.endswith("/" + inner) or name.split("/", 1)[-1] == inner:
+            if (
+                name == inner
+                or name.endswith("/" + inner)
+                or name.split("/", 1)[-1] == inner
+            ):
                 found = b
                 break
         if found is None:
@@ -151,7 +168,9 @@ def cmd_find(root, pattern):
                 with open(p, "rb") as f:
                     blob = f.read()
                 for name, b in entries(blob):
-                    if fnmatch.fnmatch(name.lower(), pat) or fnmatch.fnmatch(os.path.basename(name).lower(), pat):
+                    if fnmatch.fnmatch(name.lower(), pat) or fnmatch.fnmatch(
+                        os.path.basename(name).lower(), pat
+                    ):
                         print("%s:%s  (%d bytes)" % (p, name, len(b)))
             except Exception as ex:  # unreadable or not an archive
                 print("skip %s: %s" % (p, ex), file=sys.stderr)
@@ -162,7 +181,9 @@ def refuse_repo_path(path):
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     full = os.path.abspath(path)
     if os.path.commonpath([repo, full]) == repo:
-        sys.exit("refusing to write game files inside the repository: %s" % full)
+        sys.exit(
+            "refusing to write game files inside the repository: %s" % full
+        )
 
 
 def cmd_get(spec, out):
@@ -193,5 +214,9 @@ if __name__ == "__main__":
     if not a:
         print(__doc__)
         sys.exit(1)
-    {"ls": lambda: cmd_ls(a[1]), "find": lambda: cmd_find(a[1], a[2]),
-     "get": lambda: cmd_get(a[1], a[2]), "unpack": lambda: cmd_unpack(a[1], a[2])}[a[0]]()
+    {
+        "ls": lambda: cmd_ls(a[1]),
+        "find": lambda: cmd_find(a[1], a[2]),
+        "get": lambda: cmd_get(a[1], a[2]),
+        "unpack": lambda: cmd_unpack(a[1], a[2]),
+    }[a[0]]()

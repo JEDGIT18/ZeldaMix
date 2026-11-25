@@ -3,26 +3,41 @@
 namespace ww: player-internal headers point at the vendored copies; every engine header is turned
 into a comment, because mod/src/ww/compat/pre.hpp includes Dusklight's (TP's) versions at global
 scope before the namespace opens. Idempotent."""
+
 import os
 import re
 
-ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mod", "ww", "tww")
+ROOT = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "mod",
+    "ww",
+    "tww",
+)
 INC = re.compile(r'^(\s*)#include\s+"([^"]+)"(.*)$')
 
 
 def rewrite(path):
     out = []
     changed = False
-    for line in open(path, encoding="utf-8", newline="").read().splitlines(keepends=True):
+    for line in (
+        open(path, encoding="utf-8", newline="")
+        .read()
+        .splitlines(keepends=True)
+    ):
         m = INC.match(line.rstrip("\r\n"))
         if not m:
             # a header commented out as an engine header before its WW actor was vendored (himo2 / himo3)
-            c = re.match(r'^(\s*)// \[zeldamix\] engine header, pre-included from TP: "(d/actor/d_a_(?:himo2|himo3)\.h)"(.*)$',
-                         line.rstrip("\r\n"))
+            c = re.match(
+                r'^(\s*)// \[zeldamix\] engine header, pre-included from TP: "(d/actor/d_a_(?:himo2|himo3)\.h)"(.*)$',
+                line.rstrip("\r\n"),
+            )
             if c:
                 indent, inc, rest = c.groups()
                 eol = "\r\n" if line.endswith("\r\n") else "\n"
-                out.append('%s#include "ww/tww/include/%s"%s%s' % (indent, os.path.basename(inc), rest, eol))
+                out.append(
+                    '%s#include "ww/tww/include/%s"%s%s'
+                    % (indent, os.path.basename(inc), rest, eol)
+                )
                 changed = True
                 continue
             out.append(line)
@@ -33,18 +48,28 @@ def rewrite(path):
         if inc.startswith("ww/"):
             out.append(line)
             continue
-        if re.match(r"d/actor/d_a_(player.*|boomerang|arrow|arrow_iceeff|arrow_lighteff|hookshot|himo2|himo3)\.(h|inc)$", inc):
+        if re.match(
+            r"d/actor/d_a_(player.*|boomerang|arrow|arrow_iceeff|arrow_lighteff|hookshot|himo2|himo3)\.(h|inc)$",
+            inc,
+        ):
             sub = "src" if inc.endswith(".inc") else "include"
             new = '%s#include "ww/tww/%s/%s"%s' % (indent, sub, base, rest)
         elif inc.startswith("res/Object/"):
             new = '%s#include "ww/tww/include/%s"%s' % (indent, base, rest)
         elif inc.startswith("JSystem/JParticle/"):
             # Wind Waker's own particle runtime (JPA1), vendored: TP's JParticle is JPA2
-            new = '%s#include "ww/tww/include/JParticle/%s"%s' % (indent, base, rest)
+            new = '%s#include "ww/tww/include/JParticle/%s"%s' % (
+                indent,
+                base,
+                rest,
+            )
         elif inc == "d/d_particle.h":
             new = '%s#include "ww/tww/include/d_particle.h"%s' % (indent, rest)
         else:
-            new = '%s// [zeldamix] engine header, pre-included from TP: "%s"' % (indent, inc)
+            new = (
+                '%s// [zeldamix] engine header, pre-included from TP: "%s"'
+                % (indent, inc)
+            )
         out.append(new + eol)
         changed = True
     if changed:
@@ -60,20 +85,39 @@ def rename_guard(path):
     if not m:
         return False
     g = m.group(1)
-    text = re.sub(r"^(#ifndef|#define) %s\b" % g, r"\1 WW_%s" % g, text, count=2, flags=re.M)
+    text = re.sub(
+        r"^(#ifndef|#define) %s\b" % g,
+        r"\1 WW_%s" % g,
+        text,
+        count=2,
+        flags=re.M,
+    )
     open(path, "w", encoding="utf-8", newline="").write(text)
     return True
 
 
 n = 0
-for d in ("src", "include", os.path.join("src", "JParticle"), os.path.join("include", "JParticle")):
+for d in (
+    "src",
+    "include",
+    os.path.join("src", "JParticle"),
+    os.path.join("include", "JParticle"),
+):
     for fn in sorted(os.listdir(os.path.join(ROOT, d))):
-        if fn.endswith((".cpp", ".inc", ".h")) and rewrite(os.path.join(ROOT, d, fn)):
+        if fn.endswith((".cpp", ".inc", ".h")) and rewrite(
+            os.path.join(ROOT, d, fn)
+        ):
             n += 1
 g = 0
-for path in [os.path.join(ROOT, "include", "JParticle", f) for f in os.listdir(os.path.join(ROOT, "include", "JParticle"))] + [
-        os.path.join(ROOT, "include", "d_particle.h"), os.path.join(ROOT, "include", "d_a_boomerang.h"),
-        os.path.join(ROOT, "include", "d_a_arrow.h"), os.path.join(ROOT, "include", "d_a_hookshot.h")]:
+for path in [
+    os.path.join(ROOT, "include", "JParticle", f)
+    for f in os.listdir(os.path.join(ROOT, "include", "JParticle"))
+] + [
+    os.path.join(ROOT, "include", "d_particle.h"),
+    os.path.join(ROOT, "include", "d_a_boomerang.h"),
+    os.path.join(ROOT, "include", "d_a_arrow.h"),
+    os.path.join(ROOT, "include", "d_a_hookshot.h"),
+]:
     if path.endswith(".h") and rename_guard(path):
         g += 1
 print("rewrote includes in %d files, renamed %d include guards" % (n, g))
