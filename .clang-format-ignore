@@ -1,9 +1,8 @@
 # Files clang-format must leave alone (clang-format 18+ reads this file).
 # Patterns are relative to this folder; "*" stops at "/", "**" crosses it.
-
-# Vendored zeldaret/tww: third-party code in its own style; only the port
-# tools (tools/ww_*.py) edit it.
-mod/ww/tww/**
+# Note: through stdin (editors) clang-format returns NOTHING for an ignored
+# file. The vendored tww tree is therefore not listed here: mod/ww has a
+# .clang-format with DisableFormat: true, which returns its files unchanged.
 
 # Generated: change the generator, never the output.
 mod/src/gen/**
