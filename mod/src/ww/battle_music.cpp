@@ -7,10 +7,12 @@
 // (their _D01 / _D02 tracks, timed to the scenes).
 
 #include <algorithm>
+#include <cstdlib>
 
 #include "mod.hpp"  // before the game headers (fmt)
 
 #include "JSystem/JAudio2/JAISeqMgr.h"
+#include "JSystem/JAudio2/JAISeq.h"
 #include "JSystem/JAudio2/JAISound.h"
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "d/d_attention.h"
@@ -77,6 +79,41 @@ void mboss_layers(bool start) {
 }
 }  // namespace
 
+namespace {
+// One of TP's tracks silenced: its own mute flag (its notes stop, it runs on). Not its volume: TP's music manager sets that
+// again every frame after the actors (Z2SeqMgr::processBgmFramework), so a volume of 0 set here was never heard - TP's
+// battle and miniboss music played under WW's (user, 2026-11-24).
+void tp_music_mute(JAISoundHandle* h, bool mute) {
+    if (h && *h) (*h)->status_.field_0x0.flags.mute = mute ? 1 : 0;
+}
+int tp_track_notes(JASTrack* t, int depth = 0) {
+    int n = 0;
+    for (u32 i = 0; i < t->mChannelMgrCount && i < 4; i++) {
+        if (!t->mChannelMgrs[i]) continue;
+        for (JASChannel* c : t->mChannelMgrs[i]->mChannels) n += c != nullptr;
+    }
+    for (u32 i = 0; depth < 3 && i < 16; i++) {
+        if (JASTrack* c = t->mChildren[i]) n += tp_track_notes(c, depth + 1);
+    }
+    return n;
+}
+int tp_music_notes(JAISoundHandle* h) {
+    JAISeq* q = h && *h ? (*h)->asSeq() : nullptr;
+    return q ? tp_track_notes(&q->inner_.outputTrack) : -1;
+}
+// dev (ZM_DEV_MUSICMIX=1): what is heard, twice a second: the volumes as TP's manager left them, and the notes sounding
+void music_mix_trace(Z2SeqMgr* seq) {
+    static const bool on = std::getenv("ZM_DEV_MUSICMIX") != nullptr;
+    static int tick = 0;
+    if (!on || ++tick % 15 != 0) return;
+    JAISoundHandle* sh = seq->getSubBgmHandle();
+    JAISoundHandle* mh = seq->getMainBgmHandle();
+    ::zm::dev("music mix: ww battle {} mboss {} | TP sub {:#x} vol {:.2f} mute {} notes {} | TP main {:#x} vol {:.2f} notes {} | TP stream {:#x}", g_battleMusic,
+        g_mbossMusic, seq->getSubBgmID(), *sh ? (*sh)->getAuxiliary().params_.mVolume : -1.0f, *sh ? int((*sh)->status_.isMute()) : -1, tp_music_notes(sh),
+        seq->getMainBgmID(), *mh ? (*mh)->getAuxiliary().params_.mVolume : -1.0f, tp_music_notes(mh), seq->getStreamBgmID());
+}
+}  // namespace
+
 void ww_bgm_sword_using(bool on) { g_swordUsing = on; }
 void ww_bgm_spin() { g_spin = 2; }
 
@@ -120,6 +157,7 @@ void ww_battle_music_frame(bool wwActive) {
     Z2SeqMgr* seq = audio;
     ww_music_volume(audio->mSoundMgr.getSeqMgr()->getParams()->params_.mVolume);
 
+    music_mix_trace(seq);
     const u32 sub = seq->getSubBgmID();
     static u32 s_sub = 0xFFFFFFFF, s_main = 0xFFFFFFFF;
     if (const u32 mainId = seq->getMainBgmID(); sub != s_sub || mainId != s_main) {
@@ -139,12 +177,12 @@ void ww_battle_music_frame(bool wwActive) {
         g_mbossMusic = 0;
         ::zm::dev("WW miniboss music: off (TP sub music {:#x})", sub);
         if (mboss_bgm(sub)) {  // Switch Link in the fight: TP's own track is heard again
-            if (JAISoundHandle* h = seq->getSubBgmHandle(); h && *h) (*h)->getAuxiliary().moveVolume(1.0f, 30);
+            tp_music_mute(seq->getSubBgmHandle(), false);
         }
     }
     if (mboss && g_mbossMusic) {
         mboss_layers(false);
-        if (JAISoundHandle* h = seq->getSubBgmHandle(); h && *h) (*h)->getAuxiliary().moveVolume(0.0f, 0);
+        tp_music_mute(seq->getSubBgmHandle(), true);
     }
     const bool tpBattle = sub == Z2BGM_BATTLE_NORMAL || sub == Z2BGM_BATTLE_TWILIGHT;
     const bool ending = seq->mBattleSeqCount != 0;  // stopBattleBgm: TP's battle music is fading out
@@ -167,20 +205,7 @@ void ww_battle_music_frame(bool wwActive) {
         ::zm::dev("WW battle music: off ({})", ending ? "battle over" : wwActive ? "TP battle music gone" : "TP Link back");
     }
     // TP's battle music stays silent under WW's (TP's own fade-out included) while WW Link plays
-    if (wwActive && tpBattle) {
-        if (JAISoundHandle* h = seq->getSubBgmHandle(); h && *h) (*h)->getAuxiliary().moveVolume(0.0f, 0);
-    }
-    if (g_battleMusic) {  // dev: what TP plays alongside WW's battle theme (user heard both, Lakebed)
-        static int s_tick = 0;
-        if (++s_tick % 30 == 0) {
-            JAISoundHandle* sh = seq->getSubBgmHandle();
-            JAISoundHandle* mh = seq->getMainBgmHandle();
-            ::zm::dev("battle mix: ww level {:.2f} | sub {:#x} aux {:.2f} fader {:.2f} | main {:#x} aux {:.2f} fader {:.2f} master {:.2f}", g_battleLevel, sub,
-                (sh && *sh) ? (*sh)->getAuxiliary().params_.mVolume : -1.0f, (sh && *sh) ? (*sh)->getFader()->value_ : -1.0f,
-                seq->getMainBgmID(), (mh && *mh) ? (*mh)->getAuxiliary().params_.mVolume : -1.0f,
-                (mh && *mh) ? (*mh)->getFader()->value_ : -1.0f, seq->mMainBgmMaster.intensity_);
-        }
-    }
+    if (tpBattle) tp_music_mute(seq->getSubBgmHandle(), wwActive && (g_battleMusic || ending));
 }
 
 }  // namespace zm
