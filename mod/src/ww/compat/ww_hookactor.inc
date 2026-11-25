@@ -42,6 +42,7 @@ fpc_ProcID s_haHang = fpcM_ERROR_PROCESS_ID_e;  // the one he hangs on
 fpc_ProcID s_haDrop = fpcM_ERROR_PROCESS_ID_e;
 cXyz s_haLocal;   // the hook point in the actor's frame
 s16 s_haYaw = 0;  // the actor's yaw last frame (TP mProcVar0.field_0x3008)
+// Dev: his frames on a hang actor, for its trace (a line every 30).
 int s_haTrace = 0;
 bool s_bossHang = false;  // TP's boss body hang runs (from his Clawshot flight)
 // it began under water: TP Link's water flags to set before TP's first frame
@@ -58,6 +59,7 @@ cXyz zm_hook_actor_point(fopAc_ac_c* ac) {
   return p;
 }
 
+// Returns the TP process name of `ac` for traces; "?" for null or none.
 static const char* zm_hook_actor_name(fopAc_ac_c* ac) {
   const char* n = ac ? ::fopAcM_getProcNameString(ac) : nullptr;
   return n ? n : "?";
@@ -71,6 +73,8 @@ static const char* zm_hook_actor_name(fopAc_ac_c* ac) {
 // stuck in its armoured body instead of only its eye, and TP's fight (which
 // waits for the eye's hit) never went on.
 namespace {
+// The nearest thing his shot touched in `frame`: the actor, the hit point,
+// its distance from his hookshot root, whether that part is shielded.
 struct HsHit {
   u32 frame = 0;
   fopAc_ac_c* ac = nullptr;
@@ -80,6 +84,9 @@ struct HsHit {
 } s_hsHit;
 }  // namespace
 
+// The hit callback of his shot's capsule (port rule in d_a_hookshot.cpp):
+// keeps the nearest actor it touched this frame, skipping parts TP's
+// Clawshot goes through.
 void zm_hookshot_shot_hit(fopAc_ac_c* at_ac, dCcD_GObjInf* at, fopAc_ac_c* tg,
                           dCcD_GObjInf* tg_inf) {
   if (zm_hookshot_of_owner(at_ac) == nullptr || tg == nullptr ||
@@ -134,6 +141,7 @@ fpc_ProcID s_hsChase = fpcM_ERROR_PROCESS_ID_e;  // TP field_0x2804
 bool s_hsChaseSet = false;                       // asked since the shot left
 }  // namespace
 
+// Called as the shot leaves: no chase target yet.
 void zm_hookshot_chase_start() {
   s_hsChase = fpcM_ERROR_PROCESS_ID_e;
   s_hsChaseSet = false;
@@ -230,6 +238,8 @@ void zm_hook_actor_arrive(daHookshot_c* hs) {
       hs->getCarryActorID() == s_haFly ? s_haFly : fpcM_ERROR_PROCESS_ID_e;
 }
 
+// Returns whether his hookshot holds a hang-kind actor (from its hit to the
+// flight's end).
 bool zm_hook_actor_flying() { return s_haFly != fpcM_ERROR_PROCESS_ID_e; }
 
 // The flight's end in TP's order, before WW's own (port rule at the top of
@@ -332,6 +342,7 @@ bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off) {
   return true;
 }
 
+// Returns whether the actor he hangs on is Argorok (B_DR).
 static bool zm_hook_actor_on_dragon() {
   fopAc_ac_c* ac = ::fopAcM_SearchByID(s_haHang);
   return ac != nullptr && fopAcM_GetName(ac) == ::fpcNm_B_DR_e;
@@ -897,6 +908,8 @@ static void zm_hook_actor_warp_lab(::daAlink_c* link) {
                 : "a ceiling / TP");
 }
 
+// Runs the Clawshot labs each frame (boss hang, warp, drop, ZM_DEV_PEAHAT's
+// Peahats or pull switch) and the dev HUD trace.
 void zm_hook_actor_lab(::daAlink_c* link) {
   zm_hook_actor_boss_lab(link);
   zm_hook_actor_warp_lab(link);
@@ -1080,6 +1093,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
 // shake; Morpheel spitting him out (PROC_OCTAIEAL_SPIT): WW's knocked-back
 // pose.
 namespace {
+// The pose the boss hang puppet plays (its key; -1: none yet).
 int s_bhKey = -1;
 }  // namespace
 
@@ -1087,6 +1101,8 @@ int s_bhKey = -1;
 namespace {
 bool zm_deep_water(daPy_lk_c* b);
 }  // namespace
+// Starts TP's boss body hang on `ac`: his hookshot put away, TP Link where he
+// is; TP runs it from here (zm_bosshang_tp_runs). Without TP Link: a fall.
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
