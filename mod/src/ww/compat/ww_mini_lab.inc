@@ -203,7 +203,12 @@ void tn_trace(const cXyz& me) {
 }  // namespace minilab
 
 void ww_mini_lab(::daAlink_c* alink) {
-  using namespace minilab;
+  using minilab::find_actor;
+  using minilab::g_cmd;
+  using minilab::progress_trace;
+  using minilab::read_file;
+  using minilab::tn_trace;
+  using minilab::trace_actor;
   static const char* s_path = std::getenv("ZM_DEV_MINIFILE");
   if (s_path == nullptr || alink == nullptr) {
     return;

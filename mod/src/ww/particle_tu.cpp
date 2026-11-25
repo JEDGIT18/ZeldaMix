@@ -198,7 +198,10 @@ void hammer_whirl(void* emitter, MtxP mtx) {
 // Loads Wind Waker's common particles (charge sparks, spin swirl, hit
 // sparks...) once.
 bool ww_particles_init() {
-  using namespace ww;
+  using ww::g_jpcData;
+  using ww::g_particleControl;
+  using ww::g_particleFailed;
+  using ww::g_particleHeap;
   if (g_particleControl) {
     return true;
   }

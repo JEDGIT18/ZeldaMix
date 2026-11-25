@@ -487,7 +487,7 @@ void boss_lab_dunsw() {
 // dev: TP's boss hang (TP's code runs Link: ww_lab_boss isn't called) - the
 // boss's fight counters and how it sees him
 void zm_boss_lab_hang_trace(::daAlink_c* link) {
-  using namespace zm_bosslab;
+  using zm_bosslab::find_actor;
   static const bool s_on = std::getenv("ZM_DEV_BOSSFILE") != nullptr;
   if (!s_on) {
     return;
@@ -531,7 +531,7 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
 
 // DRBACK: what a player would shoot at in Argorok's second phase
 ::fopAc_ac_c* boss_lab_drback(daPy_lk_c* b, bool* boss) {
-  using namespace zm_bosslab;
+  using zm_bosslab::find_actor;
   *boss = false;
   ::daB_DR_c* dr = nullptr;
   for (int i = 0; i < 60; ++i) {
@@ -597,7 +597,8 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
 }
 
 void boss_lab_poll(const char* s_path) {
-  using namespace zm_bosslab;
+  using zm_bosslab::g_cmd;
+  using zm_bosslab::read_file;
   static int s_poll = 0;
   static long long s_mtime = -1;
   if ((s_poll++ % 10) == 0) {
@@ -620,7 +621,9 @@ void boss_lab_poll(const char* s_path) {
 // SPAWN / HP / MOVEACT / the actor trace: the same for WW Link and TP Link's
 // lab (`from`, yaw: the Link shown)
 void boss_lab_actors(::daAlink_c* alink, const cXyz& from, s16 yaw) {
-  using namespace zm_bosslab;
+  using zm_bosslab::find_actor;
+  using zm_bosslab::g_cmd;
+  using zm_bosslab::trace_actor;
   static char s_spawnLast[64] = {}, s_lastHp[48] = {};
   if (g_cmd.spawn[0] != 0 && std::strcmp(g_cmd.spawn, s_spawnLast) != 0) {
     std::snprintf(s_spawnLast, sizeof(s_spawnLast), "%s", g_cmd.spawn);
@@ -686,7 +689,8 @@ void boss_lab_actors(::daAlink_c* alink, const cXyz& from, s16 yaw) {
 
 // FIGHT, for WW Link and TP Link's lab
 void boss_lab_fight(const cXyz& from, int proc) {
-  using namespace zm_bosslab;
+  using zm_bosslab::find_actor;
+  using zm_bosslab::g_cmd;
   // FIGHT: what a player does to an enemy on the ground - up to it with the
   // stick, then the sword (his own cuts, its own hits)
   if (g_cmd.fightProf != 0) {
@@ -781,7 +785,8 @@ void boss_lab_fight(const cXyz& from, int proc) {
 
 // TP Link's lab (ZM_DEV_TPLINK): the part of the file that doesn't need WW Link
 void ww_lab_boss_tp(::daAlink_c* alink) {
-  using namespace zm_bosslab;
+  using zm_bosslab::g_cmd;
+  using zm_bosslab::g_lastPos;
   boss_lab_dunsw();
   static const char* s_path = std::getenv("ZM_DEV_BOSSFILE");
   if (s_path == nullptr) {
@@ -815,7 +820,13 @@ void ww_lab_boss_tp(::daAlink_c* alink) {
 }
 
 void ww_lab_boss(::daAlink_c* alink) {
-  using namespace zm_bosslab;
+  using zm_bosslab::Cmd;
+  using zm_bosslab::find_actor;
+  using zm_bosslab::g_cmd;
+  using zm_bosslab::g_lastFace;
+  using zm_bosslab::g_lastList;
+  using zm_bosslab::g_lastPos;
+  using zm_bosslab::trace_actor;
   boss_lab_dunsw();
   static const char* s_path = std::getenv("ZM_DEV_BOSSFILE");
   if (s_path == nullptr) {
