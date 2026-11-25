@@ -15,9 +15,15 @@ bool zm_switch_hang_let_go(bool on_ground);          // below
 fopAc_ac_c* zm_switch_hang_at(const cXyz& p);        // below
 bool zm_monkey_bars_at(const cXyz& p, f32* roof_y);  // below
 int zm_hook_actor_arrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
+// ww_hookactor.inc: his ceiling hang on a TP actor, each frame; true when he
+// left it (proc changed).
 bool zm_hook_actor_roof_frame(daPy_lk_c* b);
+// ww_hookactor.inc: TP's limits on Argorok: no aim or chain play, no Let go
+// with the boots on.
 bool zm_hook_actor_roof_no_aim();
 bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
+// ww_hookactor.inc: TP's Iron Boots on the ceiling hang; true when the boots
+// changed this frame.
 bool zm_hook_roof_boots(daPy_lk_c* b);
 // ww_hookactor.inc: TP's wall / ground leave
 bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs,
@@ -31,6 +37,9 @@ f32 s_hookY = 0.0f;      // the hook point's height
 bool s_hangAim = false;  // aiming from the hang (first person)
 }  // namespace
 
+// Where his hookshot flight ends in mid-air (port rule in procHookshotFly):
+// hands TP actors, hang bars, monkey bars and ceilings to their own hangs,
+// else hangs on the wall. FALSE: no hang here, he falls as in WW.
 BOOL daPy_lk_c::procZmHookshotWall_init() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
   if (mEquipItem != dItemNo_HOOKSHOT_e || hs == nullptr) {
@@ -115,6 +124,8 @@ void zm_hang_aim_end(daPy_lk_c* b) {
   b->mBodyAngle.y = 0;
 }
 
+// The wall hang, each frame: his hands held at the hook; A lets go, the item
+// button aims and fires, a shot that sticks flies him on.
 BOOL daPy_lk_c::procZmHookshotWall() {
   if (!checkItemModeActorPointer()) {
     return TRUE;
@@ -211,12 +222,16 @@ constexpr f32 kSwHandRaise = 8.0f;
 // and back from the bar's middle (his arms clear of it; user)
 constexpr f32 kSwHandBack = 8.0f;
 
+// What zm_switch_hang_find looks for: a hang point within `rxz` across, from
+// `below` under the lower of his two heights to `above` over the higher.
 struct ZmSwSearch {
   // his position this frame and last (he falls up to ~100 a frame)
   cXyz now, last;
   f32 rxz, below, above;
 };
 
+// fopAcM_Search callback: returns `a` when it is a jump-grab hang bar (types
+// 0-2) whose hang point fits `data` (a ZmSwSearch), else null.
 void* zm_switch_hang_find(void* a, void* data) {
   fopAc_ac_c* ac = (fopAc_ac_c*)a;
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
@@ -269,6 +284,7 @@ void* zm_switch_hang_hookable(void* a, void*) {
 }
 
 namespace {
+// The hang bar he holds (its proc id).
 fpc_ProcID s_swHang = fpcM_ERROR_PROCESS_ID_e;
 cXyz s_swHand;  // his hands' midpoint from his position, settled each frame
 bool s_swLetGo = false;  // let go: no grabbing again until he lands
@@ -325,6 +341,8 @@ void zm_switch_hang_hold(daPy_lk_c* b) {
   b->speed = cXyz::Zero;
 }
 
+// Returns true from his letting go of a bar until he is on the ground
+// (`on_ground` clears it): no grabbing a bar again meanwhile.
 bool zm_switch_hang_let_go(bool on_ground) {
   if (on_ground) {
     s_swLetGo = false;
@@ -332,6 +350,8 @@ bool zm_switch_hang_let_go(bool on_ground) {
   return s_swLetGo;
 }
 
+// Starts his hang from the bar `sw` (not null; jumped at or reached by his
+// hookshot), facing along its handle.
 BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
   commonProcInit(daPyProc_ZM_SWITCH_HANG_e);
   // TP puts his item away to hang (procRoofSwitchHangInit)
@@ -363,6 +383,8 @@ BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
   return TRUE;
 }
 
+// The bar hang, each frame: his weight on the switch, his hands held on the
+// bar; A lets go. He falls if the bar is gone.
 BOOL daPy_lk_c::procZmSwitchHang() {
   ::daObjSwHang_c* swhang = (::daObjSwHang_c*)::fopAcM_SearchByID(s_swHang);
   if (swhang == nullptr) {
@@ -429,6 +451,8 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 //
 // his hands below the hook point (the hookshot in his hands)
 constexpr f32 kRoofHandDrop = 40.0f;
+// TP's turn, wind-up and let-down a frame at full stick, and the chain's
+// length.
 constexpr f32 kRoofTurn = 1024.0f;
 constexpr f32 kRoofRise = 5.0f;
 constexpr f32 kRoofDescend = 13.0f;
@@ -490,6 +514,8 @@ void zm_roof_chain_hold(daPy_lk_c* b) {
   MTXCopy(mDoMtx_stack_c::get(), hs->mMtx);
 }
 
+// Starts the ceiling hang under the hook (WW's ROPECATCH, then ROPEWAIT), on a
+// short chain.
 BOOL daPy_lk_c::procZmHookshotRoof_init() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
   commonProcInit(daPyProc_ZM_HOOKSHOT_ROOF_e);
@@ -514,6 +540,8 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
   return TRUE;
 }
 
+// The ceiling hang, each frame: held under the hook; the stick turns him,
+// winds him up or lets him down; A lets go, the item button aims and fires.
 BOOL daPy_lk_c::procZmHookshotRoof() {
   if (!checkItemModeActorPointer()) {
     return TRUE;
@@ -715,6 +743,7 @@ bool zm_monkey_bars_at(const cXyz& p, f32* roof_y) {
   return false;
 }
 
+// Starts the monkey-bar hang at `roof` (x, z, and the bars' height there).
 BOOL daPy_lk_c::procZmRoofHang_init(const cXyz& roof) {
   commonProcInit(daPyProc_ZM_ROOF_HANG_e);
   deleteEquipItem(FALSE);  // TP puts his item away (procRoofHangStartInit)
@@ -739,6 +768,8 @@ BOOL daPy_lk_c::procZmRoofHang_init(const cXyz& roof) {
   return TRUE;
 }
 
+// The monkey-bar hang, each frame: A drops; with the stick he turns and climbs
+// hand over hand while bars lie ahead; he falls where the bars end.
 BOOL daPy_lk_c::procZmRoofHang() {
   dComIfGp_setDoStatus(dActStts_DROP_e);
   if (doTrigger()) {
