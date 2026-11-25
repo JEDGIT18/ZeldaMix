@@ -8,11 +8,17 @@
 //   ZM_DEV_CSAUTOA=n     a pressed A every n frames during events (messages go
 //                        on by themselves) and a "cs: TP demo bck" trace of TP
 //                        Link's demo animations (timings for recordings)
+// Included in player_tu.cpp inside namespace ww, after ww_cs_boss.inc.
 namespace {
+// The event the lab orders (empty: none).
 char s_ctEvt[48] = {};
+// The order number of the CSEVT line (s_ctEvtN) and the last one ordered
+// (s_ctEvtDone); the event is ordered again when they differ.
 int s_ctEvtN = -1, s_ctEvtDone = -1;
 }  // namespace
 
+// Reads the CSEVT line of the tuning file on every 15th call into s_ctEvt and
+// s_ctEvtN.
 void zm_cs_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
