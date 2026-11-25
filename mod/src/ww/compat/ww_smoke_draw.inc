@@ -30,6 +30,10 @@ inline ::dKy_tevstr_c* ww_actor_tevstr() {
   return player ? &player->tevStr : &s_none;
 }
 
+// Draws one smoke particle as the lit quad described at the top of this file;
+// it is the body of dPa_smokePcallBack::draw. Does nothing when JPA's draw
+// clip board or its draw matrix is missing. Marks the particle invisible so
+// JPA's own billboard draw skips it.
 inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
                                    JPABaseParticle* ptcl) {
   (void)emtr;
