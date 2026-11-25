@@ -101,14 +101,12 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute",
 #include "ww/sound.hpp"
 #include "ww/resources.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/zm_charm.hpp"
 
 namespace zm {
 // ww/tp_telescope.cpp: WW's telescope view (wipe, scope status)
 void telescope_frame();
 void telescope_draw();  // its WWHD frame, over TP's HUD
-// ww/tp_charm.cpp: the Hero's Charm (enemy health, its bars' fades)
-void heros_charm_frame();
-void heros_charm_draw(dMeter2Draw_c* d);  // its WWHD enemy / boss bars
 
 namespace {
 constexpr int kMagicCap = 32;  // WW: max magic 16, 32 with the upgrade

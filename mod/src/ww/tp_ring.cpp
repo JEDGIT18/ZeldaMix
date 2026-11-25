@@ -97,10 +97,10 @@ DEFINE_HOOK(&dMeter2Draw_c::drawButtonXY, MeterDrawXY);
 DEFINE_HOOK_SYMBOL("daAlink_c::checkNewItemChange", int(daAlink_c*, u8),
                    AlinkNewItem);
 #include "ww/player_tu.hpp"
+#include "ww/zm_charm.hpp"
 
 namespace zm {
-void dekuleaf_lab();      // ww/tp_dekuleaf.cpp
-bool heros_charm_worn();  // ww/tp_charm.cpp
+void dekuleaf_lab();  // ww/tp_dekuleaf.cpp
 
 namespace {
 constexpr u8 kNone = dItemNo_NONE_e;  // TP's "no item" (and "no slot")

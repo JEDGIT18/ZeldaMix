@@ -804,13 +804,6 @@ bool telescope_look(s16* shape_y, s16* body_x);
 void telescope_cam_x(s16* cam_x);
 // ww/tp_telescope.cpp: he is hidden for his telescope view (TP Hawkeye's cut)
 bool telescope_hides_link();
-// ww/tp_charm.cpp: the Hero's Charm owned and worn (WW dComIfGs_isCollect(4,
-// 1))
-bool heros_charm_worn();
-// its X / Y button pressed: toggles it (0), or -1 (not the charm)
-int heros_charm_button(u8 btn);
-// WW's mask on his head now (worn, WW Link, no TP demo actor: WW checkMaskDraw)
-bool heros_charm_mask_shown();
 // His boomerang is TP's Gale Boomerang process running WW's boomerang
 // (ww/tp_boomerang.cpp)
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int room_no);

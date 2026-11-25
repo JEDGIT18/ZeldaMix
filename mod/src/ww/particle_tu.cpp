@@ -17,6 +17,7 @@
 #include "ww/particle_tu.hpp"
 #include "ww/battle_music.hpp"
 #include "dev.hpp"
+#include "ww/zm_charm.hpp"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION
