@@ -15,13 +15,13 @@
 namespace zm {
 namespace {
 
-// State of the HD conversion. Idle: not started (or to be retried after a
+// State of the HD conversion. kIdle: not started (or to be retried after a
 // failure, once the folder changes).
 enum class Conv { kIdle, kRunning, kDone, kFailed };
 
 // The conversion thread; joined by frame_update when it ends, or by shutdown.
 std::thread g_thread;
-// The conversion's state. The conversion thread writes Done or Failed when it
+// The conversion's state. The conversion thread writes kDone or kFailed when it
 // ends; the game thread writes the other changes (start_conversion,
 // frame_update) and reads it each frame.
 std::atomic<Conv> g_conv{Conv::kIdle};
@@ -63,7 +63,7 @@ std::string cache_dir() {
 }
 
 // Starts the conversion of the WWHD files in `game_dir` into the cache on
-// g_thread; it sets g_conv to Done or Failed when it ends.
+// g_thread; it sets g_conv to kDone or kFailed when it ends.
 void start_conversion(const std::string& game_dir) {
   g_requested_game_dir = game_dir;
   g_conv = Conv::kRunning;

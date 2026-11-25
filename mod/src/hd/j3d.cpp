@@ -230,7 +230,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
   std::vector<std::array<float, 3>> face_pos, face_nrm;
   for (const auto& s : shapes) {
     const Material& m = model.materials.at(material_of.at(s.material));
-    if (m.name == "face") {  // (his face skin: a Toon material)
+    if (m.name == "face") {  // (his face skin: a kToon material)
       face_pos.insert(face_pos.end(), s.positions.begin(), s.positions.end());
       face_nrm.insert(face_nrm.end(), s.normals.begin(), s.normals.end());
     }
@@ -1070,7 +1070,7 @@ MatDesc describe(const Material& mat) {
                 {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}),
       };
       d.ksel = {{0x00, 0x00}, {0x00, 0x00}, {0x00, 0x00}};
-      // lit as his face skin (a Toon material) - unlit, the whites glowed in
+      // lit as his face skin (a kToon material) - unlit, the whites glowed in
       // the dark against his shaded face: the skin's own tone (toon band
       // lerp(K1, 1, ramp) x TP's lit colour x4, TP Link's attenuation, the face
       // skin's normals: add_skinned_shapes) on white, x kEyeGainK3 (K3 x2): eye
@@ -1087,9 +1087,9 @@ MatDesc describe(const Material& mat) {
         d.orders = {
             {1, 1, 0xFF},       {0, 0, 0xFF},
             {0, 0, 0xFF},       {2, 2, 0xFF},  // C1 = band = lerp(K1, 1, ramp)
-            {0xFF, 0xFF, 4},      // C2 = lit + TP's ambient (as the skin: Toon)
-            {0xFF, 0xFF, 0xFF},   // C1 = band x C2 x4
-            {0xFF, 0xFF, 0xFF},   // eye x C1
+            {0xFF, 0xFF, 4},     // C2 = lit + TP's ambient (as the skin: kToon)
+            {0xFF, 0xFF, 0xFF},  // C1 = band x C2 x4
+            {0xFF, 0xFF, 0xFF},  // eye x C1
             {0xFF, 0xFF, 0xFF}};  // x K3 x2
         d.stages.push_back(stage({CC_KONST, CC_ONE, CC_TEXC, CC_ZERO},
                                  {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 2, 0,

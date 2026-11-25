@@ -61,7 +61,7 @@ namespace fs = std::filesystem;
 // aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes
 // (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava
 // fire from the stage particle files); v42: glass streaks at 1/4; v41: glass
-// colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2
+// colour in C2; v40: bottle glass + liquid (kGlass/kLiquid kinds, liquid konst2
 // -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 +
 // yj_* anims -> always/); v38: toon materials HD animates through tev_color1
 // add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture
@@ -742,7 +742,7 @@ Bytes build_model(const Sources& src, const std::string& name,
 }
 
 // Link.arc models that are effects rather than equipment (sword glows, stab
-// flashes, auras, wind, glitter): drawn with the unlit Effect material.
+// flashes, auras, wind, glitter): drawn with the unlit kEffect material.
 bool is_effect_model(const std::string& name) {
   return name.rfind("y", 0) == 0 || name.rfind("cutf", 0) == 0 ||
          name.rfind("garw", 0) == 0 || name == "binho" ||
@@ -765,7 +765,7 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       if (tev) {
         t.color_id = prm.name.back() - '0';
       } else if (m.material == "BinLiquidMAT" && prm.name == "konst2") {
-        // the liquid's colour: C2 (MatKind::Liquid)
+        // the liquid's colour: C2 (MatKind::kLiquid)
         tev = true, t.color_id = 2;
       } else if (starts_with(m.material, "glitter") && prm.name == "konst2") {
         tev = true, t.color_id = 2;  // magic arrow aura fade: C2

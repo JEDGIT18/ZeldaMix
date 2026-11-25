@@ -31,7 +31,7 @@ f32 s_lantern_swing_from = 1.0f, s_lantern_swing_to = 8.0f;
 // a fixed 17 below the handle pivot, kandelaarModelCallBack) is scaled with the
 // model so it stays inside it.
 f32 s_lantern_scale = 0.75f;
-// TP's lantern light on his body (::zm::g_lanternLight): from the flame moved
+// TP's lantern light on his body (::zm::g_lantern_light): from the flame moved
 // up / forward / to his left in his own frame, where TP Link's flame is on TP
 // Link's body (TP: 95 up, 46 forward, 36 left of his feet; eyes at 158 - x0.51
 // for WW Link's eyes at 81: 49, 24, 18; his own flame hangs at about 19, 13,

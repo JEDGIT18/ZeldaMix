@@ -55,7 +55,7 @@ enum class MatKind {
   // albedo * flat tone (material color set per frame), + C0, + K0: WW faces are
   // lit flat
   kFace,
-  kToonCutout,  // Toon with alpha test on the albedo alpha
+  kToonCutout,  // kToon with alpha test on the albedo alpha
   kEyeMask,   // HD eye: mask texture (R white, G outline) over a pupil texture
   kBrowMask,  // HD brow: mask texture, dark color where set
   // unlit translucent effect (sword glow, stab flash, auras): lerp(C1, C0,
@@ -64,7 +64,7 @@ enum class MatKind {
   // unlit flat color = material color (bpk-animated), alpha blended, drawn over
   // the scene (Z-target arrow)
   kCursor,
-  // Toon, its colour C2 (HD konst2, brk-animated per bottle content) plus C1
+  // kToon, its colour C2 (HD konst2, brk-animated per bottle content) plus C1
   // (HD tev_color1 add)
   kLiquid,
   // unlit see-through glass: colour C2, alpha lerp(C1 alpha, 1, tex alpha) (the
@@ -81,25 +81,27 @@ struct Material {
   int ramp = -1;    // toon ramp texture
   int pupil = -1;   // kEyeMask only
   bool cull_back = true;
-  // Effect: C0, C1, material color
+  // kEffect: C0, C1, material color
   std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};
-  std::array<float, 4> tev2{1, 1, 1, 1};  // Liquid: C2 (its colour)
-  int albedo2 = -1;  // Effect: second texture (sampled through tex matrix 1)
-  // Effect: additive glow shell, color = C1 * tex * 2 (sword light: lightSaver)
+  std::array<float, 4> tev2{1, 1, 1, 1};  // kLiquid: C2 (its colour)
+  int albedo2 = -1;  // kEffect: second texture (sampled through tex matrix 1)
+  // kEffect: additive glow shell, color = C1 * tex * 2 (sword light:
+  // lightSaver)
   bool glow = false;
-  // Effect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex) x2,
-  // 2 aura C1 * tex x2
+  // kEffect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex)
+  // x2, 2 aura C1 * tex x2
   uint8_t armor_glow = 0;
-  // Effect: ice arrow ice (gicer00 / gicer01 icerock*): opaque, light blue to
+  // kEffect: ice arrow ice (gicer00 / gicer01 icerock*): opaque, light blue to
   // white by tex, unlit
   bool ice_rock = false;
-  // Effect: magic arrow aura (garw*: glitter*): tex0 through texmtx0, alpha tex
+  // kEffect: magic arrow aura (garw*: glitter*): tex0 through texmtx0, alpha
+  // tex
   // * C2 alpha (HD konst2, its fade), added
   bool glitter = false;
-  // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts
-  // black
+  // kToon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1
+  // starts black
   bool add_c1 = false;
-  // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV
+  // kEffect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV
   // (Maya convention)
   std::vector<std::array<float, 5>> tex_mtx;
 };

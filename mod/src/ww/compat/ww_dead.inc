@@ -17,7 +17,7 @@
 //     through.
 // Voices: TP procCoDeadInit calls voiceStart(Z2SE_AL_V_DIE / _SHORT, or
 // UNDER_WATER in water), which ww/tp_voices.cpp maps to WW voices 22 / 23
-// whenever g_tpExecDrawsWw is true (no double voice).
+// whenever g_tp_exec_draws_ww is true (no double voice).
 
 namespace {
 // ANM_DIELONG's dust (frame 129) was started in this death.
