@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include "ww/ww_lockon_camera.hpp"
 #include "ww/player_tu.hpp"

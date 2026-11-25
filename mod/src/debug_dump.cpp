@@ -23,6 +23,8 @@ void dump_tp_link_materials(daAlink_c* link) {
     J3DColorBlock* cb = m->getColorBlock();
     J3DTevBlock* tb = m->getTevBlock();
     const u8 chans = cb->getColorChanNum();
+    // <string> comes from mod.hpp: no standard-header block (exception 1).
+    // NOLINTNEXTLINE(build/include_what_you_use)
     std::string line =
         fmt::format("TP mat {} '{}' chans {} :", static_cast<int>(i),
                     md->getMaterialName()->getName(i), static_cast<int>(chans));

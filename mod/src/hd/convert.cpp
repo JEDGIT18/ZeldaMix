@@ -18,6 +18,9 @@
 #include <filesystem>
 #include <set>
 #include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace hd {
 namespace {

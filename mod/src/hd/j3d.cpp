@@ -9,7 +9,10 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <string>
 #include <tuple>
+#include <utility>
+#include <vector>
 
 namespace hd::j3d {
 namespace {

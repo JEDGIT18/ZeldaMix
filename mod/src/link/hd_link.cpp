@@ -11,6 +11,8 @@
 #include <cstring>
 #include <filesystem>
 
+#include <string>
+#include <utility>
 #include <vector>
 #include "link/hd_link.hpp"
 

@@ -2,6 +2,8 @@
 #include "hd/skin.hpp"
 
 #include <cmath>
+#include <utility>
+#include <vector>
 
 namespace hd {
 

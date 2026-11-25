@@ -7,6 +7,9 @@
 #include <cmath>
 #include <cstring>
 #include <map>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace hd::gc {
 
