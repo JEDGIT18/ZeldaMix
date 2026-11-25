@@ -17,14 +17,14 @@ namespace {
 
 // State of the HD conversion. Idle: not started (or to be retried after a
 // failure, once the folder changes).
-enum class Conv { Idle, Running, Done, Failed };
+enum class Conv { kIdle, kRunning, kDone, kFailed };
 
 // The conversion thread; joined by frame_update when it ends, or by shutdown.
 std::thread g_thread;
 // The conversion's state. The conversion thread writes Done or Failed when it
 // ends; the game thread writes the other changes (start_conversion,
 // frame_update) and reads it each frame.
-std::atomic<Conv> g_conv{Conv::Idle};
+std::atomic<Conv> g_conv{Conv::kIdle};
 // Guards g_msg and g_error, which the conversion thread writes.
 std::mutex g_msg_mutex;
 // The conversion's latest progress message.
@@ -66,7 +66,7 @@ std::string cache_dir() {
 // g_thread; it sets g_conv to Done or Failed when it ends.
 void start_conversion(const std::string& game_dir) {
   g_requested_game_dir = game_dir;
-  g_conv = Conv::Running;
+  g_conv = Conv::kRunning;
   toast(
       "ZeldaMix",
       "Preparing Wind Waker Link from your Wind Waker HD files (first launch only)...");
@@ -80,7 +80,7 @@ void start_conversion(const std::string& game_dir) {
       std::lock_guard<std::mutex> l(g_msg_mutex);
       g_error = rep.error;
     }
-    g_conv = rep.ok ? Conv::Done : Conv::Failed;
+    g_conv = rep.ok ? Conv::kDone : Conv::kFailed;
   });
 }
 
@@ -94,9 +94,9 @@ void frame_update() {
     return;
   }
 
-  if (g_conv == Conv::Idle) {
+  if (g_conv == Conv::kIdle) {
     if (hd::cache_is_current(out)) {
-      g_conv = Conv::Done;
+      g_conv = Conv::kDone;
     } else {
       const std::string game_dir = config_string(g_cvar_game_dir);
       if (!game_dir.empty() && game_dir != g_requested_game_dir) {
@@ -104,9 +104,10 @@ void frame_update() {
       }
     }
   }
-  if ((g_conv == Conv::Done || g_conv == Conv::Failed) && g_thread.joinable()) {
+  if ((g_conv == Conv::kDone || g_conv == Conv::kFailed) &&
+      g_thread.joinable()) {
     g_thread.join();
-    if (g_conv == Conv::Done) {
+    if (g_conv == Conv::kDone) {
       toast("ZeldaMix", "Wind Waker Link is ready.");
     } else {
       mods::log::error("HD conversion failed: {}", g_error);
@@ -114,13 +115,13 @@ void frame_update() {
             "warning");
     }
   }
-  if (g_conv == Conv::Failed) {
+  if (g_conv == Conv::kFailed) {
     // try again if the player changes the folder
     if (config_string(g_cvar_game_dir) != g_requested_game_dir) {
-      g_conv = Conv::Idle;
+      g_conv = Conv::kIdle;
     }
   }
-  if (g_conv == Conv::Done && !g_hd_link.loaded() && !g_load_tried) {
+  if (g_conv == Conv::kDone && !g_hd_link.loaded() && !g_load_tried) {
     g_load_tried = true;
     std::string err;
     if (!g_hd_link.load(out, err)) {

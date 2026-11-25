@@ -298,8 +298,8 @@ void zm_ironball_frame(daPy_lk_c* b) {
 // back, 8 caught.
 namespace {
 // Which of TP's procs runs on TP Link while procZmIronBall runs.
-enum ZmIbPhase { IB_SWING, IB_THROW, IB_RETURN };
-int s_ib_phase = IB_SWING;
+enum ZmIbPhase { kIbSwing, kIbThrow, kIbReturn };
+int s_ib_phase = kIbSwing;
 // TP's wind-up (under ANM_IRONBALL_ATTACK 0..21) before the whirl
 bool s_ib_pre_swing = false;
 
@@ -313,7 +313,7 @@ void zm_ib_pose(daPy_lk_c* b, u16 idx) {
 // Starts TP's pull-back (PROC_IRON_BALL_RETURN; state 8: the catch) with WW's
 // pull pose.
 void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
-  s_ib_phase = IB_RETURN;
+  s_ib_phase = kIbReturn;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_RETURN;
   if (a->mItemVar0.field_0x3018 == 8) {
     a->mProcVar2.field_0x300c = 1;
@@ -333,7 +333,7 @@ void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
 // Starts TP's throw (PROC_IRON_BALL_THROW, state 3) with WW's throw pose and
 // his voice.
 void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
-  s_ib_phase = IB_THROW;
+  s_ib_phase = kIbThrow;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_THROW;
   a->setSingleAnime(::daAlink_c::ANM_IRONBALL_ATTACK,
                     a->mpHIO->mItem.mIronBall.m.mPreThrowAnmSpeed, 22.0f, 30,
@@ -383,7 +383,7 @@ BOOL daPy_lk_c::procZmIronBall_init() {
   commonProcInit(daPyProc_ZM_IRONBALL_e);
   mNormalSpeed = 0.0f;
   current.angle.y = shape_angle.y;
-  s_ib_phase = IB_SWING;
+  s_ib_phase = kIbSwing;
   s_ib_pre_swing = true;
   s_ib_pitch = 0;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_SUBJECT;
@@ -423,7 +423,7 @@ BOOL daPy_lk_c::procZmIronBall() {
   daPy_frameCtrl_c* upper = &a->mUpperFrameCtrl[2];
   under->updateFrame();
   upper->updateFrame();
-  if (s_ib_phase == IB_SWING) {
+  if (s_ib_phase == kIbSwing) {
     // Z-targeting: he faces the target and the throw pitches at it (TP
     // procIronBallMove: setShapeAngleToAtnActor, setBodyAngleXReadyAnime /
     // getBodyAngleXAtnActor - target eye - 40 from his body, +-0x2000, eased);
@@ -509,7 +509,7 @@ BOOL daPy_lk_c::procZmIronBall() {
         a->seStartOnlyReverb(::Z2SE_AL_IB_SWING);
       }
     }
-  } else if (s_ib_phase == IB_THROW) {
+  } else if (s_ib_phase == kIbThrow) {
     mNormalSpeed = 0.0f;
     // TP procIronBallThrow
     if (a->mItemVar0.field_0x3018 == 8) {

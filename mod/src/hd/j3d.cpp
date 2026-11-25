@@ -223,7 +223,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
     return d;
   };
 
-  // The eyes (EyeMask) are lit as his face skin (describe): HD's eye normals
+  // The eyes (kEyeMask) are lit as his face skin (describe): HD's eye normals
   // don't follow the face (Wind Waker draws the eyes unlit; they lit the eyes
   // twice as much as the skin around them), so each eye vertex takes the normal
   // of the nearest face-skin vertex under it
@@ -253,7 +253,7 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
     Shape out;
     out.name = s.name;
     out.material = material_of.at(s.material);
-    const bool eye = model.materials.at(out.material).kind == MatKind::EyeMask;
+    const bool eye = model.materials.at(out.material).kind == MatKind::kEyeMask;
     out.joint = static_cast<int>(s.bone);
     for (size_t i = 0; i < s.positions.size(); ++i) {
       std::vector<std::pair<uint16_t, float>> env;
@@ -931,8 +931,8 @@ MatDesc describe(const Material& mat) {
   d.chans = {{1, 0, 0x01, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
   d.z_comp_loc = 1;
   switch (mat.kind) {
-    case MatKind::Toon:
-    case MatKind::ToonCutout:
+    case MatKind::kToon:
+    case MatKind::kToonCutout:
       // Channel 0: TP's own lighting (ambient + its lights), the overall tone,
       // as on TP Link. Its attenuation is TP Link's (GX_AF_SPOT: each light's
       // angle and distance falloff; his materials' channel 0, ZM_DEV_MATDUMP):
@@ -993,7 +993,7 @@ MatDesc describe(const Material& mat) {
         d.ksel.push_back({0x00, 0x00});
         d.c1 = {0, 0, 0, 255};
       }
-      if (mat.kind == MatKind::ToonCutout) {
+      if (mat.kind == MatKind::kToonCutout) {
         // GEQUAL 128 AND ALWAYS
         d.alpha_comp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};
         d.z_comp_loc = 0;
@@ -1032,7 +1032,7 @@ MatDesc describe(const Material& mat) {
         d.cull = 2;
       }
       break;
-    case MatKind::Face:
+    case MatKind::kFace:
       // Face and mouth: lit by TP's lights exactly like the body (so skin
       // matches the ears and hands), but without the toon shadow band; Wind
       // Waker keeps faces free of shadow bands.
@@ -1049,7 +1049,7 @@ MatDesc describe(const Material& mat) {
       };
       d.ksel = {{0x00, 0x00}, {0x0C, 0x1C}};
       break;
-    case MatKind::EyeMask:
+    case MatKind::kEyeMask:
       // map 0 = mask (I: outline, A: eye shape), map 1 = pupil (alpha), pupil
       // through tex matrix 1 as in HD (the eye-direction btks animate texmtx1;
       // slot 0 stays an unused identity)
@@ -1121,7 +1121,7 @@ MatDesc describe(const Material& mat) {
       // the eye joint toward the camera instead.
       d.zmode = {1, 3, 1, 0xFF};
       break;
-    case MatKind::Effect: {
+    case MatKind::kEffect: {
       // GameCube-style effect: unlit (channel = material color), color lerp(C1,
       // C0, tex), alpha tex * material alpha, added onto the scene; the brk/bpk
       // animate C1 and the alpha.
@@ -1277,7 +1277,7 @@ MatDesc describe(const Material& mat) {
       }
       break;
     }
-    case MatKind::Liquid: {
+    case MatKind::kLiquid: {
       // A bottle's liquid (HD BinLiquidMAT): shaded like the body (toon band
       // from TP's light), the colour C2 = HD's konst2 (its brk picks the
       // potion), + C1 = HD's tev_color1 (water's blue add)
@@ -1320,7 +1320,7 @@ MatDesc describe(const Material& mat) {
       d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]), 255};
       break;
     }
-    case MatKind::Glass: {
+    case MatKind::kGlass: {
       // The bottle (HD Bottle_MAT, translucent): colour C0, mostly see-through
       // (HD's tev_color1 alpha) with its highlight streaks (texture alpha,
       // through HD's texture matrix) opaque
@@ -1355,7 +1355,7 @@ MatDesc describe(const Material& mat) {
       d.cull = 2;                 // its back faces would double the glass
       break;
     }
-    case MatKind::Cursor:
+    case MatKind::kCursor:
       // WW's Z-target arrow (yazirushi_01): channel = material color register
       // (its bpk animates it: orange in, red locked, fades out), no lighting,
       // alpha blended, always on top (no depth test)
@@ -1375,7 +1375,7 @@ MatDesc describe(const Material& mat) {
       d.zmode = {0, 3, 0, 0xFF};  // no depth test, no write
       d.cull = 0;
       break;
-    case MatKind::BrowMask:
+    case MatKind::kBrowMask:
       d.texgens = {{1, 4, 60}};
       d.tex_no = {mat.albedo};
       d.orders = {{0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
@@ -1394,7 +1394,7 @@ MatDesc describe(const Material& mat) {
       d.alpha_comp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
       d.z_comp_loc = 0;
       d.cull = 0;
-      d.zmode = {1, 3, 1, 0xFF};  // see EyeMask
+      d.zmode = {1, 3, 1, 0xFF};  // see kEyeMask
       break;
   }
   return d;

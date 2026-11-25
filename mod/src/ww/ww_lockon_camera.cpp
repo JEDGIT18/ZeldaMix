@@ -113,49 +113,48 @@ constexpr f32 kLL01[30] = {-99999.99f, -99999.99f, -99999.99f, 0.4f,   0.2f,
                            55.0f,      52.5f,      54.5f,      48.0f,  62.0f};
 // Indices into kLL01 (Pn: the style's parameter n).
 enum {
-  P3 = 3,
-  P4 = 4,
-  LOCK_CH_MIN = 8,
-  LOCK_CH_MAX = 9,
-  P10 = 10,
-  P11 = 11,
-  P12 = 12,
-  P13 = 13,
-  P14 = 14,
-  P20 = 20,
-  P21 = 21,
-  LOCK_LAT_MIN = 18,
-  LOCK_LAT_MAX = 19,
-  LOCK_LON_MIN = 23,
-  LOCK_LON_MAX = 24,
-  LOCK_FOVY_MIN = 28,
-  LOCK_FOVY_MAX = 29
+  kP3 = 3,
+  kP4 = 4,
+  kLockChMin = 8,
+  kLockChMax = 9,
+  kP10 = 10,
+  kP11 = 11,
+  kP12 = 12,
+  kP13 = 13,
+  kP14 = 14,
+  kP20 = 20,
+  kP21 = 21,
+  kLockLatMin = 18,
+  kLockLatMax = 19,
+  kLockLonMin = 23,
+  kLockLonMax = 24,
+  kLockFovyMin = 28,
+  kLockFovyMax = 29
 };
 // LL01's lock-on longitude, latitude, field of view and centre height at t,
 // from its MIN value (t = 0) to its MAX (t = 1).
 cSAngle lockonLongitude(f32 t) {
-  cSAngle r(kLL01[LOCK_LON_MIN]);
-  r += (cSAngle(kLL01[LOCK_LON_MAX]) - r) * t;
+  cSAngle r(kLL01[kLockLonMin]);
+  r += (cSAngle(kLL01[kLockLonMax]) - r) * t;
   return r;
 }
 cSAngle lockonLatitude(f32 t) {
-  cSAngle r(kLL01[LOCK_LAT_MIN]);
-  r += (cSAngle(kLL01[LOCK_LAT_MAX]) - r) * t;
+  cSAngle r(kLL01[kLockLatMin]);
+  r += (cSAngle(kLL01[kLockLatMax]) - r) * t;
   return r;
 }
 f32 lockonFovy(f32 t) {
-  return kLL01[LOCK_FOVY_MIN] +
-         t * (kLL01[LOCK_FOVY_MAX] - kLL01[LOCK_FOVY_MIN]);
+  return kLL01[kLockFovyMin] + t * (kLL01[kLockFovyMax] - kLL01[kLockFovyMin]);
 }
 f32 lockonCenterHeight(f32 t) {
-  return kLL01[LOCK_CH_MIN] + t * (kLL01[LOCK_CH_MAX] - kLL01[LOCK_CH_MIN]);
+  return kLL01[kLockChMin] + t * (kLL01[kLockChMax] - kLL01[kLockChMin]);
 }
-// Where distance r lies about LL01's P10: 0 at P10, -1 at P11 or nearer, 1 at
-// P12 or farther, linear between.
+// Where distance r lies about LL01's kP10: 0 at kP10, -1 at kP11 or nearer, 1
+// at kP12 or farther, linear between.
 f32 radiusRatio(f32 r) {
-  const f32 c = kLL01[P10];
+  const f32 c = kLL01[kP10];
   if (r < c) {
-    const f32 d = c - r, span = c - kLL01[P11];
+    const f32 d = c - r, span = c - kLL01[kP11];
     if (d >= span) {
       return -1.0f;
     }
@@ -163,7 +162,7 @@ f32 radiusRatio(f32 r) {
       return -d / span;
     }
   } else if (r > c) {
-    const f32 d = r - c, span = kLL01[P12] - c;
+    const f32 d = r - c, span = kLL01[kP12] - c;
     if (d >= span) {
       return 1.0f;
     }
@@ -173,10 +172,10 @@ f32 radiusRatio(f32 r) {
   }
   return 0.0f;
 }
-// within [P14, P13] + extra: true; else clamped, false
+// within [kP14, kP13] + extra: true; else clamped, false
 bool defaultRadius(f32* r, f32 extra = 0.0f) {
-  const f32 lo = std::min(kLL01[P13], kLL01[P14]) + extra,
-            hi = std::max(kLL01[P13], kLL01[P14]) + extra;
+  const f32 lo = std::min(kLL01[kP13], kLL01[kP14]) + extra,
+            hi = std::max(kLL01[kP13], kLL01[kP14]) + extra;
   if (*r > hi) {
     *r = hi;
     return false;
@@ -324,8 +323,8 @@ constexpr int kParryEaseMin = 30;   // frames easing back, at least (1 s)
 constexpr int kParryEaseMax = 150;  // ... at most
 // The parry framing: off, his move, easing back into the lock-on view, easing
 // into TP's view (the lock ended).
-enum { PCAM_OFF = 0, PCAM_MOVE = 1, PCAM_EASE = 2, PCAM_EASE_TP = 3 };
-int s_pmode = PCAM_OFF;
+enum { kPcamOff = 0, kPcamMove = 1, kPcamEase = 2, kPcamEaseTp = 3 };
+int s_pmode = kPcamOff;
 // Frames in the move or the ease.
 int s_pframes = 0;
 cSAngle s_pyaw;       // the yaw it holds (centre -> eye), from the A press
@@ -1257,7 +1256,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
       // into TP's view with the follow (critic r2: the blend started from rest,
       // then reached 19 deg/frame)
       s_fol_out = false;
-      if (has_me && !kCamOld && s_pmode == PCAM_OFF && s_start_vmax > 0.0f) {
+      if (has_me && !kCamOld && s_pmode == kPcamOff && s_start_vmax > 0.0f) {
         followStart(s_last_center, cSGlobe(s_last_eye - s_last_center),
                     s_last_fovy, me.attn_pos, s_shown_yaw_step);
         s_fol_out = true;
@@ -1272,8 +1271,8 @@ bool ww_lockon_camera(dCamera_c* cam) {
       s_lr_cap = 10.0f;
     }
     // the lock ended in or after a parry: into TP's view the same way
-    if (s_active && s_pmode != PCAM_OFF) {
-      if (s_pmode == PCAM_MOVE) {
+    if (s_active && s_pmode != kPcamOff) {
+      if (s_pmode == kPcamMove) {
         s_ec = s_pcenter;
         s_ec_v =
             // (the move's own centre speed carries on into the ease)
@@ -1282,7 +1281,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
         s_ed.Val(s_p_r, s_plat, s_pyaw);
         s_yaw_vel = 0.0f;
       }
-      s_pmode = PCAM_EASE_TP;
+      s_pmode = kPcamEaseTp;
       s_pframes = 0;
     }
     s_active = false;
@@ -1313,12 +1312,12 @@ bool ww_lockon_camera(dCamera_c* cam) {
     s_tight_k = 0.0f;
     s_tight_clear_n = 0;
     s_out.on = false;
-    if (s_pmode == PCAM_EASE_TP) {
+    if (s_pmode == kPcamEaseTp) {
       s_blend_out = 0;
       if (easeView(cam->mCenter, cSGlobe(cam->mEye - cam->mCenter), s_pframes++,
                    has_me ? &me : nullptr, s_last_fovy) ||
           s_pframes > kParryEaseMax) {
-        s_pmode = PCAM_OFF;
+        s_pmode = kPcamOff;
         s_lift = 0.0f;
       }
       s_last_center = s_ec;
@@ -1370,7 +1369,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
     // camera round him (user). Start behind him at the style's distance
     // instead.
     if ((s_view.eye - pl.attn_pos).abs() < 120.0f) {
-      const f32 r = (kLL01[P13] + kLL01[P14]) * 0.5f;
+      const f32 r = (kLL01[kP13] + kLL01[kP14]) * 0.5f;
       s_view.center = pl.attn_pos;
       s_view.dir.Val(r, lockonLatitude(1.0f), cSAngle(cSAngle(pl.yaw).Inv()));
       s_view.eye = s_view.center + s_view.dir.Xyz();
@@ -1393,12 +1392,12 @@ bool ww_lockon_camera(dCamera_c* cam) {
   // shown view as it is
   //
   // (locked on again while easing into TP's view)
-  if (s_pmode == PCAM_EASE_TP) {
-    s_pmode = PCAM_EASE;
+  if (s_pmode == kPcamEaseTp) {
+    s_pmode = kPcamEase;
   }
-  if (kParryCamOn && pl.parry && s_pmode != PCAM_MOVE) {
+  if (kParryCamOn && pl.parry && s_pmode != kPcamMove) {
     // (unblocked by walls)
-    const cSGlobe shown(s_pmode == PCAM_OFF ? (s_fol.on ? s_fol.d : s_view.dir)
+    const cSGlobe shown(s_pmode == kPcamOff ? (s_fol.on ? s_fol.d : s_view.dir)
                                             : s_ed);
     s_pframes = 0;
     s_pyaw = shown.U();
@@ -1410,16 +1409,16 @@ bool ww_lockon_camera(dCamera_c* cam) {
     // a parry within a frame of L looked from the world's origin and lost him
     // for 6 frames (CAMERA 2026-11-22, main_oc.log)
     s_pcenter = kCamOld               ? s_last_center
-                : s_pmode == PCAM_OFF ? (s_fol.on ? s_fol.c : s_view.center)
+                : s_pmode == kPcamOff ? (s_fol.on ? s_fol.c : s_view.center)
                                       : s_ec;
     // (the lock-on view's lift carries on)
-    if (s_pmode == PCAM_OFF) {
+    if (s_pmode == kPcamOff) {
       s_lift = s_lock_lift;
     }
     s_fol.on = false;  // (the parry's view takes over from the shown one)
-    s_pmode = PCAM_MOVE;
-  } else if (s_pmode == PCAM_MOVE && !pl.parry) {
-    s_pmode = PCAM_EASE;
+    s_pmode = kPcamMove;
+  } else if (s_pmode == kPcamMove && !pl.parry) {
+    s_pmode = kPcamEase;
     s_pframes = 0;
     s_ec = s_pcenter;
     // (the move's own centre speed carries on into the ease)
@@ -1428,14 +1427,14 @@ bool ww_lockon_camera(dCamera_c* cam) {
     s_ed.Val(s_p_r, s_plat, s_pyaw);
     s_yaw_vel = 0.0f;
   }
-  const f32 p4 = kLL01[P4], p3 = kLL01[P3];
+  const f32 p4 = kLL01[kP4], p3 = kLL01[kP3];
   fopAc_ac_c* target = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
   // another target (L again with several in reach): the lock-on view re-aims at
   // once (WW restarts its mode there - the attention flags this port leaves
   // out): eased the same way from the view on screen
   //
   // (also a target lost / found while locked)
-  if (target != s_last_target && !s_fol.on && s_pmode == PCAM_OFF && !s_user) {
+  if (target != s_last_target && !s_fol.on && s_pmode == kPcamOff && !s_user) {
     followStart(s_view.center, s_view.dir, s_view.fovy, pl.attn_pos,
                 s_shown_yaw_step);
   }
@@ -1619,23 +1618,24 @@ bool ww_lockon_camera(dCamera_c* cam) {
         turn = 0.15f;
       } else {
         const f32 t = static_cast<f32>(s_work.frames) / static_cast<f32>(kM0B0);
-        const f32 w = kLL01[P21] * customRBRatio(-(static_cast<f32>(lag.Val()) /
-                                                   static_cast<f32>(lon.Val())),
-                                                 kCurveWeight);
+        const f32 w =
+            kLL01[kP21] * customRBRatio(-(static_cast<f32>(lag.Val()) /
+                                          static_cast<f32>(lon.Val())),
+                                        kCurveWeight);
         turn = w + (1.0f - t) * (kM0B4 - w);
       }
     } else if (rel.Val() < lon.Val()) {
-      turn = kLL01[P21] * customRBRatio(-(static_cast<f32>(lag.Val()) /
-                                          static_cast<f32>(lon.Val())),
-                                        kCurveWeight);
+      turn = kLL01[kP21] * customRBRatio(-(static_cast<f32>(lag.Val()) /
+                                           static_cast<f32>(lon.Val())),
+                                         kCurveWeight);
     } else {
       cSAngle lim(45.0f);
       if (lon > cSAngle(135.0f)) {
         lim = cSAngle::_180 - lon;
       }
-      turn = kLL01[P20] * rationalBezierRatio(static_cast<f32>(lag.Val()) /
-                                                  static_cast<f32>(lim.Val()),
-                                              kCurveWeight);
+      turn = kLL01[kP20] * rationalBezierRatio(static_cast<f32>(lag.Val()) /
+                                                   static_cast<f32>(lim.Val()),
+                                               kCurveWeight);
       if (h_dist < 100.0f) {
         turn *= rationalBezierRatio(h_dist / 100.0f, 1.0f);
       }
@@ -1813,7 +1813,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
       }
       lat = std::max(kLatLower + 10.0f, std::min(70.0f, lat));
       const f32 base_r =
-          std::max(kLL01[P14], std::min(kLL01[P13], s_user_dir.R()));
+          std::max(kLL01[kP14], std::min(kLL01[kP13], s_user_dir.R()));
       s_user_dir.Val(base_r, cSAngle(lat), yaw);
       s_view.eye = s_view.center + s_user_dir.Xyz();
       s_view.dir = s_user_dir;
@@ -1841,7 +1841,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
 
   // his parry (see s_pmode): the lock-on view above keeps running from the
   // shown view, its work never reset
-  if (s_pmode == PCAM_MOVE) {
+  if (s_pmode == kPcamMove) {
     const fopAc_ac_c* foe =
         attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
     cXyz c, e;
@@ -1850,7 +1850,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
     s_view.dir.Val(s_p_r, s_plat, s_pyaw);
     s_view.eye = e;
     ++s_pframes;
-  } else if (s_pmode == PCAM_EASE) {
+  } else if (s_pmode == kPcamEase) {
     const bool done =
         easeView(s_view.center, s_view.dir, s_pframes++, &pl, s_view.fovy) ||
         s_pframes > kParryEaseMax;
@@ -1858,28 +1858,28 @@ bool ww_lockon_camera(dCamera_c* cam) {
     s_view.dir = s_ed;
     s_view.eye = wallEye(s_ec, s_ed);
     if (done) {
-      s_pmode = PCAM_OFF;
+      s_pmode = kPcamOff;
       s_lift = 0.0f;
     }
   }
   // (the right stick's camera carries on from it)
-  if (s_pmode != PCAM_OFF && s_user) {
+  if (s_pmode != kPcamOff && s_user) {
     s_user_dir = s_view.dir;
   }
 
   cXyz shown_c = s_view.center, shown_e = s_view.eye;
   cSGlobe shown_d = s_view.dir;
   f32 shown_f = s_view.fovy;
-  if (s_fol.on && s_pmode == PCAM_OFF && !s_user) {
+  if (s_fol.on && s_pmode == kPcamOff && !s_user) {
     followStep(s_view.center, s_view.dir, s_view.fovy, pl, &shown_c, &shown_e,
                &shown_d, &shown_f);
   } else {
     s_fol.on = false;
   }
   if (!kCamOld) {
-    edgeBias(pl, shown_f, s_pmode == PCAM_OFF && !s_user && !s_last_resort,
+    edgeBias(pl, shown_f, s_pmode == kPcamOff && !s_user && !s_last_resort,
              &shown_c, &shown_e);
-    if (s_pmode == PCAM_OFF) {
+    if (s_pmode == kPcamOff) {
       // (see s_lock_lift)
       shown_e = lockWallEye(shown_c, shown_d, pl.feet, pl.head, &s_room);
       f32 free_r = shown_d.R();  // (the eye's distance with no wall in the way)

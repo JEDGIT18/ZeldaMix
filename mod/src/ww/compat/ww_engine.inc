@@ -9,7 +9,7 @@
 
 // ---- collision world. WW: dComIfG_Bgsp() returns a pointer and a few queries
 // have other shapes; this adapter gives the WW signatures over TP's dBgS. ----
-class dBgS_ww {
+class WwBgs {
  public:
   ::dBgS& bg() const { return ::dComIfG_Bgsp(); }
   bool LineCross(cBgS_LinChk* c) { return bg().LineCross(c); }
@@ -85,8 +85,8 @@ class dBgS_ww {
   }
 };
 // WW's dComIfG_Bgsp(): a pointer to the one adapter.
-inline dBgS_ww* dComIfG_Bgsp() {
-  static dBgS_ww s_bgs;
+inline WwBgs* dComIfG_Bgsp() {
+  static WwBgs s_bgs;
   return &s_bgs;
 }
 
@@ -1014,7 +1014,7 @@ inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
 }
 inline fopAc_ac_c* dComIfGp_getAgb() { return nullptr; }  // Tingle Tuner: none
 // WW's detect checks (quake, light, attention): nothing detected here.
-struct ww_detect_c {
+struct WwDetect {
   template <class... A>
   BOOL chk_quake(A&&...) {
     return FALSE;
@@ -1028,8 +1028,8 @@ struct ww_detect_c {
     return FALSE;
   }
 };
-inline ww_detect_c& dComIfGp_getDetect() {
-  static ww_detect_c d;
+inline WwDetect& dComIfGp_getDetect() {
+  static WwDetect d;
   return d;
 }
 // More WW-only calls: no-ops, or nothing made or found.
@@ -1087,7 +1087,7 @@ struct mDoExt_onCupOffAupPacket {
   void entryOpa() {}
 };
 // WW's ripple callback type (an empty stand-in).
-struct ww_ripple_cb_c {};
+struct WwRippleCb {};
 // The other eye packet.
 struct mDoExt_offCupOnAupPacket {
   void entryOpa() {}
