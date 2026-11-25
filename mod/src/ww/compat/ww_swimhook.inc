@@ -63,7 +63,7 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
   // empty-handed)
   if (b->mEquipItem == dItemNo_HOOKSHOT_e) {
     daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
-    if (hs == NULL || hs->checkWait()) {
+    if (hs == nullptr || hs->checkWait()) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
       b->deleteEquipItem(FALSE);
     }
@@ -83,7 +83,7 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
     b->mEquipItem = dItemNo_HOOKSHOT_e;
     b->makeItemType();
     if (b->mEquipItem != dItemNo_HOOKSHOT_e ||
-        b->mActorKeepEquip.getActor() == NULL) {
+        b->mActorKeepEquip.getActor() == nullptr) {
       return FALSE;
     }
     return b->procZmSwimHook_init();
@@ -123,7 +123,7 @@ BOOL daPy_lk_c::procZmSwimHook_init() {
 BOOL daPy_lk_c::procZmSwimHook() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
   mSightPacket.offDrawFlg();
-  if (mEquipItem != dItemNo_HOOKSHOT_e || hs == NULL) {
+  if (mEquipItem != dItemNo_HOOKSHOT_e || hs == nullptr) {
     zm_swimhook_end(this, "Clawshot gone");
     return TRUE;
   }
@@ -159,7 +159,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
   // (TP procSwimDamageInit: at the surface a hit leaves him swimming as he is;
   // under water it takes him out of the aim)
   if (!checkNoResetFlg0(daPyFlg0_UNK100) && mCyl.ChkTgHit() &&
-      mCyl.GetTgHitObj() != NULL && mCyl.GetTgHitObj()->GetAtAtp() > 0) {
+      mCyl.GetTgHitObj() != nullptr && mCyl.GetTgHitObj()->GetAtAtp() > 0) {
     zm_swimhook_end(this, "hit under water");
     return TRUE;
   }
@@ -186,7 +186,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
     return TRUE;
   }
   dComIfGp_clearPlayerStatus0(0, daPyStts0_UNK40000_e);
-  const bool zora = ::daAlink_getAlinkActorClass() != NULL &&
+  const bool zora = ::daAlink_getAlinkActorClass() != nullptr &&
                     ::daAlink_getAlinkActorClass()->checkZoraWearAbility();
   if (lock && zora) {  // (setSpeedAndAngleSwim: Dive / Swim on A)
     ::dComIfGp_setDoStatus(checkNoResetFlg0(daPyFlg0_UNK100)

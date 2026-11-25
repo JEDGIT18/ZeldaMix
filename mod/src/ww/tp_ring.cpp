@@ -319,8 +319,8 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
     }
     g_flip = 1;
     r->mRingOrigin = 0xFF;  // fade only (TP's B close: 0xFF too)
-    Z2GetAudioMgr()->seStart(Z2SE_ITEM_RING_OUT, NULL, 0, 0, 1.0f, 1.0f, -1.0f,
-                             -1.0f, 0);
+    Z2GetAudioMgr()->seStart(Z2SE_ITEM_RING_OUT, nullptr, 0, 0, 1.0f, 1.0f,
+                             -1.0f, -1.0f, 0);
     ::zm::dev("ring: flip to {}", g_page == 1 ? "TP" : "WW");
   }
   if (g_flip == 1) {
@@ -424,7 +424,7 @@ void on_set_item(ModContext*, void* args, void*, void*) {
   // Fire / Ice / Light Arrows go on the bow only (R combine, user pick
   // 2026-10-30): X / Y on them = TP's "can't"
   if (const int hri = hovered_ring_item(r); hri >= 0 && is_arrow_item(hri)) {
-    Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, NULL, 0, 0, 1.0f, 1.0f, -1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
     ::zm::dev("ring: {} can't go on X / Y alone (combine with the bow: R)",
               kInfo[hri].name);
@@ -504,7 +504,7 @@ void on_mix(ModContext*, void* args, void*, void*) {
      sel1 = dComIfGs_getSelectItemIndex(1);
   bool done = false;
   if (bow_free_on(0)) {
-    Z2GetAudioMgr()->seStart(Z2SE_SY_ITEM_COMBINE_ON, NULL, 0, 0, 1.0f, 1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SY_ITEM_COMBINE_ON, nullptr, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
     sel0 = slot;
     r->field_0x6b8[0] = SLOT_4;
@@ -517,7 +517,7 @@ void on_mix(ModContext*, void* args, void*, void*) {
     }
     done = true;
   } else if (bow_free_on(1)) {
-    Z2GetAudioMgr()->seStart(Z2SE_SY_ITEM_COMBINE_ON, NULL, 0, 0, 1.0f, 1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SY_ITEM_COMBINE_ON, nullptr, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
     sel1 = slot;
     r->field_0x6b8[1] = SLOT_4;
@@ -919,8 +919,8 @@ void on_meter_draw_xy(ModContext*, void* args, void*, void*) {
   const int n = dMeter2Info_readItemTexture(
       u8(kTpBowFire + (a - kRingFireArrow)), d->mpItemXYTex[no][cur][0],
       static_cast<J2DPicture*>(d->mpItemXY[no]->getPanePtr()),
-      d->mpItemXYTex[no][cur][1], d->mpItemXYPane[no], NULL, NULL, NULL, NULL,
-      -1);
+      d->mpItemXYTex[no][cur][1], d->mpItemXYPane[no], nullptr, nullptr,
+      nullptr, nullptr, -1);
   // (TP: its second layer shows when the icon has one)
   if (n > 1) {
     d->mpItemXYPane[no]->show();

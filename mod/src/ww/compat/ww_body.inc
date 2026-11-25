@@ -1272,14 +1272,15 @@ void ww_lab_setup(daAlink_c* alink) {
   const char* devItems = std::getenv("ZM_DEV_ITEM");
   int devItemButton = 0;
   auto devItem = [&](const char* name) {
-    if (devItems == NULL) {
+    if (devItems == nullptr) {
       return false;
     }
     if (std::strcmp(devItems, "all") == 0) {
       return true;
     }
     const size_t n = std::strlen(name);
-    for (const char* p = devItems; (p = std::strstr(p, name)) != NULL; p += n) {
+    for (const char* p = devItems; (p = std::strstr(p, name)) != nullptr;
+         p += n) {
       if ((p == devItems || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) {
         return true;
       }
@@ -2422,8 +2423,8 @@ bool ww_body_execute(daAlink_c* alink) {
       s_pos.x += 80.0f * cM_ssin(s16(g_body->shape_angle.y + 0x4000));
       s_pos.z += 80.0f * cM_scos(s16(g_body->shape_angle.y + 0x4000));
       dComIfGp_particle_setToonP1(
-          0x201F /* ID_AK_JT_ROUNDATTACKSMOKE */, &s_pos, NULL, NULL, 0xFF,
-          &g_body->mSmokeEcallBack, -1, NULL, NULL, NULL);
+          0x201F /* ID_AK_JT_ROUNDATTACKSMOKE */, &s_pos, nullptr, nullptr,
+          0xFF, &g_body->mSmokeEcallBack, -1, nullptr, nullptr, nullptr);
     }
   }
   ww_particles_calc();

@@ -40,7 +40,7 @@ bool s_shTwist = false;
 
 bool zm_shade_stage() {
   const char* st = ::dComIfGp_getStartStageName();
-  return st != NULL && std::strcmp(st, "F_SP200") == 0;
+  return st != nullptr && std::strcmp(st, "F_SP200") == 0;
 }
 
 // His sword (and shield) in his hands at once, as TP's are
@@ -155,7 +155,7 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
 // draws the bow in the right)
 void zm_shade_puppet_after(daPy_lk_c* b) {
   if (s_giftOn < 0 || !b->checkBowItem(b->mEquipItem) ||
-      b->mpEquipItemModel == NULL) {
+      b->mpEquipItemModel == nullptr) {
     return;
   }
   MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);

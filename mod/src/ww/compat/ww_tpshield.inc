@@ -292,7 +292,7 @@ void tpshield_flames(::daAlink_c* a) {
                                  s_shdTune.scale);
   for (int i = 0; i < 2; i++) {
     if (::JPABaseEmitter* e = a->setEmitter(&a->field_0x3260[i], kName[i],
-                                            &a->current.pos, NULL)) {
+                                            &a->current.pos, nullptr)) {
       e->setGlobalRTMatrix(s_shd.mtx);
       e->setGlobalScale(sc);
     }
@@ -308,8 +308,9 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
   const JGeometry::TVec3<f32> sc(s_shdTune.scale, s_shdTune.scale,
                                  s_shdTune.scale);
   for (int i = 0; i < 2; i++) {
-    if (::JPABaseEmitter* e = ::dComIfGp_particle_setColor(
-            kName[i], &a->current.pos, &a->tevStr, NULL, NULL, 0.0f, -1)) {
+    if (::JPABaseEmitter* e =
+            ::dComIfGp_particle_setColor(kName[i], &a->current.pos, &a->tevStr,
+                                         nullptr, nullptr, 0.0f, -1)) {
       e->setGlobalRTMatrix(s_shd.mtx);
       e->setGlobalScale(sc);
     }
@@ -563,7 +564,7 @@ void zm_tpshield_pre(daPy_lk_c* b) {
     return;
   }
   ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
-  const int mtrl = g != NULL ? int(g->GetAtMtrl()) : int(::dCcD_MTRL_NONE);
+  const int mtrl = g != nullptr ? int(g->GetAtMtrl()) : int(::dCcD_MTRL_NONE);
   const fopAc_ac_c* at = b->mCyl.GetTgHitAc();
   ::zm::dev(
       "shield: blow on his shield from profile {:#x} material {} (fire {}) | wood {} timer {} in hand {} magic armor {}",
@@ -710,7 +711,7 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
     return false;
   }
   ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
-  const u32 se = (g != NULL && g->GetAtType() == ::AT_TYPE_BOMB)
+  const u32 se = (g != nullptr && g->GetAtType() == ::AT_TYPE_BOMB)
                      ? u32(::Z2SE_HIT_METAL_WEAPON)
                      : b->mCyl.GetTgHitObjHitSeID(FALSE);
   a->mZ2Link.startCollisionSE(se, 0x29);

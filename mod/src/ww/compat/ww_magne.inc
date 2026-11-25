@@ -37,7 +37,7 @@ void zm_magne_off(daPy_lk_c* b, const char* why) {
   s_zmMagne = false;
   s_zmMagnePolySet = false;
   s_zmEdge = false;
-  if (a != NULL) {
+  if (a != nullptr) {
     a->offNoResetFlg0(::daPy_py_c::FLG0_MAGNE_BOOTS_ON);
     a->mZ2Link.setMagnetized(false);
     // off a wall or ceiling: a step out from it, the way up again (TP
@@ -89,7 +89,7 @@ s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
     s_zmStickMode = 0;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (!s_zmMagne || a == NULL ||
+  if (!s_zmMagne || a == nullptr ||
       b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     s_zmStickMode = 1;
     return angle;
@@ -144,7 +144,7 @@ bool zm_magne_boots_button(daPy_lk_c* b, u16 itemNo) {
     return false;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || cBgW_CheckBGround(a->mMagneBootsTopVec.y)) {
+  if (a == nullptr || cBgW_CheckBGround(a->mMagneBootsTopVec.y)) {
     return false;
   }
   b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
@@ -156,9 +156,9 @@ bool zm_magne_boots_button(daPy_lk_c* b, u16 itemNo) {
 void zm_magne_neck(daPy_lk_c* b) {
   zm_horse_body(b);  // (ww_horse.inc: TP's aim twist on Epona)
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  const bool offFloor =
-      (s_zmMagne && a != NULL && !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
-      b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
+  const bool offFloor = (s_zmMagne && a != nullptr &&
+                         !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
+                        b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
   if (!offFloor) {
     return;
   }
@@ -181,7 +181,7 @@ void zm_magne_check(daPy_lk_c* b) {
     s_zmEdge = false;
     return;
   }
-  if (a == NULL || s_zmMagne || !b->checkEquipHeavyBoots() ||
+  if (a == nullptr || s_zmMagne || !b->checkEquipHeavyBoots() ||
       !b->mAcch.ChkGroundHit()) {
     return;
   }
@@ -218,7 +218,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     return FALSE;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return FALSE;
   }
   if (!b->checkEquipHeavyBoots()) {
@@ -384,13 +384,13 @@ void zm_magne_pull(daPy_lk_c* b) {
     return;
   }
   dCcD_GObjInf* at = b->mCyl.GetTgHitGObj();
-  if (at == NULL || !at->ChkAtType(::AT_TYPE_40000)) {
+  if (at == nullptr || !at->ChkAtType(::AT_TYPE_40000)) {
     return;
   }
   fopAc_ac_c* mag = b->mCyl.GetTgHitAc();
   b->mCyl.ClrTgHit();  // the pull, not a blow
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || mag == NULL || !b->checkEquipHeavyBoots() ||
+  if (a == nullptr || mag == nullptr || !b->checkEquipHeavyBoots() ||
       b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) {
     return;
   }
@@ -447,7 +447,7 @@ BOOL daPy_lk_c::procZmMagneFly_init() {
 // landing)
 BOOL daPy_lk_c::procZmMagneFly() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || !checkEquipHeavyBoots() ||
+  if (a == nullptr || !checkEquipHeavyBoots() ||
       !::dComIfG_Bgsp().ChkPolySafe(s_zmFlyPoly)) {
     return procFall_init(1, 5.0f);
   }

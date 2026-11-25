@@ -561,7 +561,7 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
   // mCurLockIdx)
   int current = -1;
   for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
-    if (b->mLockActors[i] != NULL) {
+    if (b->mLockActors[i] != nullptr) {
       current = i;
       break;
     }
@@ -570,7 +570,7 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
     if ((void*)b->mLockActors[i] == (void*)touched) {
       // its wind hit does his boomerang's damage
       s_boomWindLocked[i] = fopAcM_GetID(touched);
-      b->mLockActors[i] = NULL;
+      b->mLockActors[i] = nullptr;
       b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
       if (i == current && !b->mIsReturning) {
         // the full 10 frames, as TP (field_0x957 counts down; it circles the
@@ -621,7 +621,7 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
   };
   const int i = b->mLockCnt;
   b->mLockActorIDs[i] = fpcM_ERROR_PROCESS_ID_e;
-  b->mLockActors[i] = NULL;
+  b->mLockActors[i] = nullptr;
   s_boomSpot[i] = true;
   s_boomSpotPos[i] = sight;
   b->mSightPacket.initFrame(i);
@@ -656,7 +656,7 @@ bool zm_boomerang_mark_red(int i) {
 cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
   return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boomSpot[i])
              ? &s_boomSpotPos[i]
-             : NULL;
+             : nullptr;
 }
 
 bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
@@ -675,7 +675,7 @@ bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
   // the next lock in WW's order: an actor (WW's own code aims at it) or one of
   // TP's spot locks
   for (int i = b->mCurLockIdx; i < b->mLockCnt; i++) {
-    if (b->mLockActors[i] != NULL) {
+    if (b->mLockActors[i] != nullptr) {
       return false;
     }
     if (s_boomSpot[i]) {

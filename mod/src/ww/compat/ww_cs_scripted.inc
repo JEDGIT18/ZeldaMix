@@ -46,7 +46,8 @@ void zm_cs_autoa() {
   // (both labs: TP Link's demo bck changes, for timing recordings)
   static int s_tpIdx = -1;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (s_every > 0 && a != NULL && a->mProcID == ::daAlink_c::PROC_TOOL_DEMO) {
+  if (s_every > 0 && a != nullptr &&
+      a->mProcID == ::daAlink_c::PROC_TOOL_DEMO) {
     const int idx = a->mUnderAnmHeap[0].getIdx();
     if (idx != s_tpIdx) {
       ::zm::dev(

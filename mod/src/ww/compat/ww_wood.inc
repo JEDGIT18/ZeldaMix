@@ -285,17 +285,17 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
   // without waiting for a TP enemy's parry chance (tp_parry.cpp / ww_parry.inc)
   static const bool s_devChance = std::getenv("ZM_DEV_WOODPARRY") != nullptr;
   const bool chance = s_devChance
-                          ? b->mpAttnActorLockOn != NULL
+                          ? b->mpAttnActorLockOn != nullptr
                           : (b->checkChanceMode() &&
                              dComIfGp_getDoStatus() == dActStts_PARRY_e);
   if (s_wood.placed && s_wood.inHand && !b->checkDemoSwordNoDraw(0) && chance &&
       b->m355C == 0) {
     static const GXColor g_prm1 = {0x80, 0xFF, 0x64, 0xFF};
     JPABaseEmitter* e = dComIfGp_particle_setP1(
-        dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, NULL, NULL, 0xFF,
-        NULL, -1, &g_prm1, &g_prm1, NULL);
+        dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, nullptr, nullptr,
+        0xFF, nullptr, -1, &g_prm1, &g_prm1, nullptr);
     dComIfGp_getVibration().StartShock(6, 1, cXyz(0.0f, 1.0f, 0.0f));
-    if (e != NULL) {
+    if (e != nullptr) {
       // on the blade, along it (WW puts it on the blade joint, blade along x -
       // as TP's model)
       ::mDoMtx_stack_c::copy(s_wood.mtx);

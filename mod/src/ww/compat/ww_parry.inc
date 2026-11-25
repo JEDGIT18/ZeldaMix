@@ -160,7 +160,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
                 b->current.pos.z + 0.5f * l * cM_scos(s_parryDir));
       cXyz to(from.x + (0.5f * l + 60.0f) * cM_ssin(y), from.y,
               from.z + (0.5f * l + 60.0f) * cM_scos(y));
-      b->mLinkLinChk.Set(&from, &to, NULL);
+      b->mLinkLinChk.Set(&from, &to, nullptr);
       return dComIfG_Bgsp()->LineCross(&b->mLinkLinChk) != FALSE;
     };
     const bool left = b->mDirection == daPy_lk_c::DIR_LEFT;
@@ -383,7 +383,7 @@ void zm_parry_roll_face(daPy_lk_c* b) {
 // (d_a_player_battle.inc setSpecialBattle(TRUE), called by every cut proc):
 // TP's Ganondorf duel (port rule)
 bool zm_parry_ganon(const daPy_lk_c* b) {
-  return b->mpAttnActorLockOn != NULL &&
+  return b->mpAttnActorLockOn != nullptr &&
          ::zm::tp_parry_gnd_duel(b->mpAttnActorLockOn);
 }
 

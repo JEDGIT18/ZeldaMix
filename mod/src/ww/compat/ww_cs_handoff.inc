@@ -54,7 +54,7 @@ int zm_ho_tp_anime(::daAlink_c* a, std::initializer_list<int> anms) {
   for (int anm : anms) {
     const ::daAlink_BckData* d =
         a->getMainBckData(::daAlink_c::daAlink_ANM(anm));
-    if (d != NULL && (d->m_underID & 0xFFF) == idx) {
+    if (d != nullptr && (d->m_underID & 0xFFF) == idx) {
       return anm;
     }
   }
@@ -92,8 +92,8 @@ void zm_ho_bottle_off(daPy_lk_c* b) {
   }
   s_hoBottle = false;
   b->deleteEquipItem(FALSE);
-  b->mpBottleContentsModel = NULL;
-  b->mpBottleCapModel = NULL;
+  b->mpBottleContentsModel = nullptr;
+  b->mpBottleCapModel = nullptr;
   ::zm::dev("handoff: WW bottle put away");
 }
 
@@ -113,7 +113,7 @@ void zm_ho_show_drink_obj() {
 // the partner: his walk).
 bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return false;
   }
   if (proc == ::daAlink_c::PROC_TRADE_ITEM_OUT) {
@@ -124,7 +124,7 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
     b->m34C2 = 0;
     const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* tpAnm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    const f32 tpLen = tpAnm != NULL ? f32(tpAnm->getFrameMax()) : 1.0f;
+    const f32 tpLen = tpAnm != nullptr ? f32(tpAnm->getFrameMax()) : 1.0f;
     if (zm_ho_tp_anime(a, {::daAlink_c::ANM_TRADE_ITEM_WAIT}) >= 0) {
       // (WW dProcPresent)
       zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONAWAIT, 0.0f, 0.0f, 1.0f,
@@ -146,7 +146,7 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
     }
     const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* tpAnm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    const f32 tpLen = tpAnm != NULL && tpAnm->getFrameMax() > 1
+    const f32 tpLen = tpAnm != nullptr && tpAnm->getFrameMax() > 1
                           ? f32(tpAnm->getFrameMax())
                           : 1.0f;
     const int tp = zm_ho_tp_anime(
@@ -178,7 +178,7 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
           b->m33A8.makeEmitterColor(dPa_name::ID_IT_JN_LK_GEPPU00,
                                     b->mpCLModel->getAnmMtx(CL_JNT_CHIN_JNT_e),
                                     &b->current.pos, &b->shape_angle, col,
-                                    NULL);
+                                    nullptr);
         }
       }
     } else if (tp < 0 && cur == daPy_lk_c::ANM_BINDRINKAFTER) {
@@ -199,7 +199,7 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   zm_handoff_dev_read();
   if (tp->mProcID == ::daAlink_c::PROC_TRADE_ITEM_OUT) {
     fopAc_ac_c* item = ::fopAcM_getItemEventPartner(tp);
-    if (item != NULL && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
+    if (item != nullptr && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
       // (TP: daDitem set_pos puts it at TP Link's chest; arg flag 0x8 holds it
       // at mOffsetPos)
       ::daDitem_c* di = (::daDitem_c*)item;
@@ -223,7 +223,7 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   }
   if (tp->mProcID == ::daAlink_c::PROC_BOTTLE_DRINK) {
     fopAc_ac_c* obj = ::fopAcM_getTalkEventPartner(tp);
-    if (obj != NULL && fopAcM_GetName(obj) == ::fpcNm_OBJ_SSDRINK_e &&
+    if (obj != nullptr && fopAcM_GetName(obj) == ::fpcNm_OBJ_SSDRINK_e &&
         s_hoHidden == fpcM_ERROR_PROCESS_ID_e) {
       ::fopAcM_offDraw(obj);  // (his WW bottle is the one drawn: user pick)
       s_hoHidden = fopAcM_GetID(obj);
@@ -245,17 +245,17 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
 // with the one who takes it. Called from WW's orderTalk after his A talk.
 bool zm_trade_talk(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || a->checkWolf()) {
+  if (a == nullptr || a->checkWolf()) {
     return false;
   }
   ::dAttList_c* xy = ::dComIfGp_getAttention()->getActionBtnXY();
-  if (xy == NULL) {
+  if (xy == nullptr) {
     return false;
   }
   fopAc_ac_c* actor = xy->getActor();
   // (TP checkRequestTalkActor: one to speak to, or one to talk to that he has
   // locked on)
-  if (actor == NULL ||
+  if (actor == nullptr ||
       !(xy->mType == ::fopAc_attn_SPEAK_e ||
         (xy->mType == ::fopAc_attn_TALK_e && b->mpAttnActorLockOn == actor))) {
     return false;

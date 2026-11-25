@@ -19,7 +19,7 @@ void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
   cXyz at;
   bool on = false;
   fopAc_ac_c* partner = ::fopAcM_getTalkEventPartner(tp);
-  if (partner != NULL && proc != ::daAlink_c::PROC_GET_ITEM &&
+  if (partner != nullptr && proc != ::daAlink_c::PROC_GET_ITEM &&
       !zm_shade_gift_on() && tp->checkNoResetFlg1(::daPy_py_c::FLG1_UNK_4)) {
     on = true;
     fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
@@ -27,7 +27,7 @@ void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
     if (!tp->checkMidnaAtnPos()) {
       at = partner->eyePos;  // (TP keeps no point for a few: their eyes)
     } else if (a.x == tp->eyePos.x && a.y == tp->eyePos.y &&
-               a.z == tp->eyePos.z && midna != NULL) {
+               a.z == tp->eyePos.z && midna != nullptr) {
       at = midna->eyePos;  // Midna
     } else {
       at = a;
@@ -155,9 +155,9 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   }
   fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
   const s32 r =
-      midna != NULL ? ::fopAcM_orderTalkEvent(alink, midna, 0, 0) : -1;
+      midna != nullptr ? ::fopAcM_orderTalkEvent(alink, midna, 0, 0) : -1;
   ::zm::dev("headturn lab: Midna call -> {} (Midna {})", int(r),
-            midna != NULL ? 1 : 0);
+            midna != nullptr ? 1 : 0);
 }
 
 // setNeckAngle (port rule): his sideways look limit - TP's (mBasic

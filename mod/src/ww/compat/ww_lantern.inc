@@ -151,7 +151,7 @@ void zm_lantern_dev_read() {
 
 bool zm_lantern_lit() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != NULL && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1);
+  return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1);
 }
 
 bool zm_lantern_in_hand(daPy_lk_c* b) {
@@ -168,7 +168,7 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
     return -1;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return FALSE;
   }
   if (b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e ||
@@ -368,7 +368,7 @@ bool zm_lantern_push_out(daPy_lk_c* b, cXyz* c) {
 void zm_lantern_frame(daPy_lk_c* b) {
   ::zm::lantern_light_set(false, nullptr, nullptr);
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || a->mpKanteraModel == NULL) {
+  if (a == nullptr || a->mpKanteraModel == nullptr) {
     return;
   }
   zm_lantern_dev_read();

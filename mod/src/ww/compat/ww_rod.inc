@@ -32,20 +32,20 @@ char s_castWhy[96] = "";  // dev: the rod's cancel checks last frame
 // it: its id counts)
 bool zm_rod_out() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != NULL && ::daAlink_c::checkFishingRodItem(a->mEquipItem) &&
+  return a != nullptr && ::daAlink_c::checkFishingRodItem(a->mEquipItem) &&
          a->mItemAcKeep.getID() != ::fpcM_ERROR_PROCESS_ID_e;
 }
 
 // the rod actor itself, once made
 fopAc_ac_c* zm_rod_actor() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return zm_rod_out() ? a->mItemAcKeep.getActor() : NULL;
+  return zm_rod_out() ? a->mItemAcKeep.getActor() : nullptr;
 }
 
 // Bobber rod (MG_ROD_KIND_UKI) actively hooking or showing off a catch (never
 // Hena's lure rod)
 bool zm_rod_is_uki_catching(const ::dmg_rod_class* rod) {
-  return rod != NULL && rod->kind == ::MG_ROD_KIND_UKI &&
+  return rod != nullptr && rod->kind == ::MG_ROD_KIND_UKI &&
          (rod->action == ::ACTION_UKI_HIT || rod->action == ::ACTION_UKI_CATCH);
 }
 
@@ -64,7 +64,7 @@ void zm_rod_toon(daPy_lk_c* b) {
   static J3DModelData* s_done[3] = {};
   for (int i = 0; i < 3; i++) {
     J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 40 + i);
-    if (d == NULL || d == s_done[i]) {
+    if (d == nullptr || d == s_done[i]) {
       continue;
     }
     const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap(),
@@ -84,7 +84,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
     return -1;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
+  if (a == nullptr || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return FALSE;
   }
   if (zm_rod_out()) {
@@ -160,7 +160,7 @@ void zm_rod_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const bool useStart = s_rodUseStart;
   s_rodUseStart = false;
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   {  // dev: rod state changes
@@ -206,7 +206,7 @@ void zm_rod_frame(daPy_lk_c* b) {
     }
   }
   // (its create request waits in TP's queue a frame or more first: 2 s grace)
-  if (zm_rod_out() && a->mItemAcKeep.getActor() == NULL) {
+  if (zm_rod_out() && a->mItemAcKeep.getActor() == nullptr) {
     if (++s_rodNoActor > 60) {
       ::zm::dev("rod: its actor never came (id {:#x})",
                 u32(a->mItemAcKeep.getID()));
@@ -302,9 +302,9 @@ BOOL daPy_lk_c::procZmFishCast_init() {
 BOOL daPy_lk_c::procZmFishCast() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   mNormalSpeed = 0.0f;
-  if (a == NULL || !zm_rod_out() ||
+  if (a == nullptr || !zm_rod_out() ||
       !a->checkNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT)) {
-    if (a != NULL && a->mProcID == ::daAlink_c::PROC_FISHING_CAST) {
+    if (a != nullptr && a->mProcID == ::daAlink_c::PROC_FISHING_CAST) {
       a->mProcID = ::daAlink_c::PROC_WAIT;
     }
     s_castPhase = 0;

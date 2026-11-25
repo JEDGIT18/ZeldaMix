@@ -25,7 +25,7 @@
 // talk")
 bool zm_midna_ztalk(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return false;
   }
   // TP's "flying" modes (MODE_PLAYER_FLY: jump, climb, hang, ladder, rope,
@@ -50,7 +50,7 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
   const int proc = int(b->mCurProc);
   const int room = b->current.roomNo;
   if ((!swim && !magne && (!ground || fly)) ||
-      b->mActorKeepThrow.getActor() != NULL ||
+      b->mActorKeepThrow.getActor() != nullptr ||
       ::dComIfGp_checkPlayerStatus0(0, 0x8000000) ||
       proc == daPy_lk_c::daPyProc_CRAWL_AUTO_MOVE_e ||
       proc == daPy_lk_c::daPyProc_CRAWL_END_e || a->checkHorseZelda() ||
@@ -66,7 +66,7 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
     return false;
   }
   fopAc_ac_c* zhint = ::dComIfGp_att_getZHint();
-  if (zhint != NULL) {
+  if (zhint != nullptr) {
     a->setMidnaTalkStatus(::BUTTON_STATUS_CHECK);
   }
   ::dMeter2Info_onUseButton(::METER2_USEBUTTON_Z);
@@ -77,7 +77,7 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
   if (!a->midnaTalkTrigger()) {
     return false;
   }
-  if (zhint != NULL) {
+  if (zhint != nullptr) {
     if (fopAcM_GetName(zhint) == ::fpcNm_Tag_Mhint_e &&
         ((::daTagMhint_c*)zhint)->checkEventID()) {
       ::fopAcM_orderOtherEventId(zhint, ((::daTagMhint_c*)zhint)->getEventID(),
@@ -87,14 +87,15 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
       ::fopAcM_orderTalkEvent(a, zhint, 0, 0);
     }
   } else {
-    if (a->mMidnaMsg != NULL) {
-      ::dComIfGp_setMesgCameraInfoActor(a->mMidnaMsg, NULL, NULL, NULL, NULL,
-                                        NULL, NULL, NULL, NULL, NULL);
+    if (a->mMidnaMsg != nullptr) {
+      ::dComIfGp_setMesgCameraInfoActor(a->mMidnaMsg, nullptr, nullptr, nullptr,
+                                        nullptr, nullptr, nullptr, nullptr,
+                                        nullptr, nullptr);
     }
     ::fopAcM_orderTalkEvent(a, (fopAc_ac_c*)::daPy_py_c::getMidnaActor(), 0, 0);
   }
   a->field_0x35a0 = a->field_0x3594;
-  ::zm::dev("midna call: Z ({})", zhint != NULL ? "hint" : "Midna");
+  ::zm::dev("midna call: Z ({})", zhint != nullptr ? "hint" : "Midna");
   return true;
 }
 

@@ -609,10 +609,10 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
   b->m_pbCalc[L::PART_UNDER_e]->setRatio(0, 1.0f);
   b->m_pbCalc[L::PART_UNDER_e]->setRatio(1, 0.0f);
   b->mAnmRatioUnder[L::UNDER_MOVE0_e].setAnmTransform(g_pv.under);
-  b->mAnmRatioUnder[L::UNDER_MOVE1_e].setAnmTransform(NULL);
+  b->mAnmRatioUnder[L::UNDER_MOVE1_e].setAnmTransform(nullptr);
   b->mAnmRatioUpper[L::UPPER_MOVE0_e].setAnmTransform(g_pv.upper);
-  b->mAnmRatioUpper[L::UPPER_MOVE1_e].setAnmTransform(NULL);
-  b->mAnmRatioUpper[L::UPPER_MOVE2_e].setAnmTransform(NULL);
+  b->mAnmRatioUpper[L::UPPER_MOVE1_e].setAnmTransform(nullptr);
+  b->mAnmRatioUpper[L::UPPER_MOVE2_e].setAnmTransform(nullptr);
   b->m_old_fdata->offOldFrameFlg();
   g_pv.frame += 1.0f;  // (WW's wait at rate 1, looping)
   if (g_pv.frame >= g_pv.under->getFrameMax()) {

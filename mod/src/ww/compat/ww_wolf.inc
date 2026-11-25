@@ -299,7 +299,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
 // frames 6 -> 16, as it grows), on the way back from TP's wolf into his head
 // (frames 4 -> 16, as it shrinks). WOLFSHELL=to0,to1,back0,back1 (lab tuning).
 void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
-  if (!s_wf.on || tp->mEquipItem != 0x106 || tp->mHeldItemModel == NULL ||
+  if (!s_wf.on || tp->mEquipItem != 0x106 || tp->mHeldItemModel == nullptr ||
       tp->mClothesChangeWaitTimer != 0) {
     return;
   }
@@ -430,7 +430,7 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
   static int s_after = 0;
   const bool in = a->mProcID == ::daAlink_c::PROC_METAMORPHOSE;
   // (TP frees it in its init)
-  if (a->mGrabItemAcKeep.getActor() != NULL) {
+  if (a->mGrabItemAcKeep.getActor() != nullptr) {
     s_wfLoad = fopAcM_GetID(a->mGrabItemAcKeep.getActor());
   }
   if (in) {
@@ -442,7 +442,7 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
   }
   fopAc_ac_c* load = s_wfLoad != fpcM_ERROR_PROCESS_ID_e
                          ? (fopAc_ac_c*)::fopAcM_SearchByID(s_wfLoad)
-                         : NULL;
+                         : nullptr;
   ::zm::dev(
       "wolf: place TP ({:.0f}, {:.0f}, {:.0f}) proc {:#x} frame {:.0f} | load ({:.0f}, {:.0f}, {:.0f}) carry {}",
       a->current.pos.x, a->current.pos.y, a->current.pos.z, int(a->mProcID),

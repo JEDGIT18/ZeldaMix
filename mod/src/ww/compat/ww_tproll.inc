@@ -27,7 +27,7 @@ bool zm_empty_bottle_swing(const daPy_lk_c* b);  // ww_bottle.inc
 // -> WW's
 void zm_tp_roll_pre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   const u32 tpFlg = ::daPy_py_c::FLG0_UNK_8 | ::daPy_py_c::FLG0_UNK_10;
@@ -78,7 +78,7 @@ int zm_tp_proc_for(const daPy_lk_c* b) {
 // rolls (jump cut, charge walk), and goes back to what it was after
 void zm_tp_roll_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   const int want = zm_tp_proc_for(b);
@@ -131,7 +131,7 @@ void zm_tp_roll_restore(::daAlink_c* a) {
   if (s_zmRollKeep < 0) {
     return;
   }
-  if (a != NULL && fopAcM_GetID(a) == s_zmRollOwner &&
+  if (a != nullptr && fopAcM_GetID(a) == s_zmRollOwner &&
       a->mProcID == s_zmRollSet) {
     ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zmRollSet,
               s_zmRollKeep);
@@ -141,9 +141,9 @@ void zm_tp_roll_restore(::daAlink_c* a) {
     }
   } else {
     ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
-              s_zmRollKeep, a != NULL ? int(a->mProcID) : -1,
-              a != NULL && fopAcM_GetID(a) == s_zmRollOwner ? "same daAlink"
-                                                            : "new daAlink");
+              s_zmRollKeep, a != nullptr ? int(a->mProcID) : -1,
+              a != nullptr && fopAcM_GetID(a) == s_zmRollOwner ? "same daAlink"
+                                                               : "new daAlink");
   }
   s_zmRollKeep = s_zmRollSet = -1;
 }

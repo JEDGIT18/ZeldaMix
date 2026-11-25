@@ -94,10 +94,10 @@ namespace ww {
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
 // ww_engine.hpp) ----
 namespace {
-dPa_control_c* g_particleControl = NULL;
-JKRSolidHeap* g_particleHeap = NULL;
+dPa_control_c* g_particleControl = nullptr;
+JKRSolidHeap* g_particleHeap = nullptr;
 // common.jpc: JPA keeps pointers into it, so it lives as long as the control
-u8* g_jpcData = NULL;
+u8* g_jpcData = nullptr;
 bool g_particleFailed = false;
 
 // Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does:
@@ -159,7 +159,7 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
   if (emitter &&
       std::find(s_off.begin(), s_off.end(), particleID) != s_off.end()) {
     emitter->becomeInvalidEmitter();
-    return NULL;
+    return nullptr;
   }
   static std::vector<u16> s_seen;
   if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {

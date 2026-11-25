@@ -40,8 +40,8 @@ void zm_cs_set_lkd(daPy_lk_c* b, J3DAnmTransform* anm, f32 rate, f32 from) {
   b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(1, 0.0f);
   b->m_pbCalc[daPy_lk_c::PART_UNDER_e]->setRatio(0, 1.0f);
   b->m_pbCalc[daPy_lk_c::PART_UNDER_e]->setRatio(1, 0.0f);
-  b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE1_e].setAnmTransform(NULL);
-  b->mAnmRatioUpper[daPy_lk_c::UPPER_MOVE1_e].setAnmTransform(NULL);
+  b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE1_e].setAnmTransform(nullptr);
+  b->mAnmRatioUpper[daPy_lk_c::UPPER_MOVE1_e].setAnmTransform(nullptr);
   b->setFrameCtrl(&b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e],
                   anm->getAttribute(), 0, anm->getFrameMax(), rate, from);
   anm->setFrame(from);

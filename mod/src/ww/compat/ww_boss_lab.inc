@@ -978,8 +978,8 @@ void ww_lab_boss(::daAlink_c* alink) {
     if (s_jumpWait > 0) {
       s_jumpWait--;
     }
-    if (sp != nullptr && sp->checkPathMoveNow() != NULL && !sp->getJumpFlg() &&
-        s_jumpWait == 0) {
+    if (sp != nullptr && sp->checkPathMoveNow() != nullptr &&
+        !sp->getJumpFlg() && s_jumpWait == 0) {
       for (int i = 0; i < 4; i++) {
         ::fopAc_ac_c* h = find_actor(::fpcNm_B_DS_e, i, b->current.pos);
         if (h == nullptr) {

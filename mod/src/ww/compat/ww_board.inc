@@ -58,7 +58,7 @@ bool zm_board_proc(int p) {
 // instead). TP's code rides from the next frame.
 BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || leaf == NULL) {
+  if (a == nullptr || leaf == nullptr) {
     return FALSE;
   }
   // TP puts every item away but a drawn sword (mEquipItem 0x103); his sword
@@ -132,8 +132,8 @@ void zm_board_handoff(::daAlink_c* a) {
 // the leaf (TP setDoStatus: attention type ETC on an Obj_IceLeaf ->
 // BUTTON_STATUS_GET_ON), A gets on. True: he got on.
 bool zm_board_check(daPy_lk_c* b) {
-  if (b->mpAttnEntryA == NULL || b->mpAttnActorA == NULL ||
-      b->mpAttnActorLockOn != NULL) {
+  if (b->mpAttnEntryA == nullptr || b->mpAttnActorA == nullptr ||
+      b->mpAttnActorLockOn != nullptr) {
     return false;
   }
   if (b->mpAttnEntryA->mType != ::fopAc_attn_ETC_e ||
@@ -163,7 +163,7 @@ void zm_board_pre(daPy_lk_c* b) {
   b->shape_angle.x = b->current.angle.x = 0;
   b->shape_angle.z = b->current.angle.z = 0;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a != NULL &&
+  if (a != nullptr &&
       (s_bdBackJump || a->mProcID == ::daAlink_c::PROC_BACK_JUMP) &&
       b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     b->shape_angle.y = a->shape_angle.y;
@@ -178,7 +178,7 @@ void zm_board_pre(daPy_lk_c* b) {
 // daPy_py_c::checkFrontRollCrash; TP's execute sets it for one frame)
 void zm_board_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   // lab: ZM_DEV_ICELEAF=1 - Yeto's first meeting on the summit done (event bit
@@ -273,7 +273,7 @@ void zm_board_frame(daPy_lk_c* b) {
 // stance on the leaf. False: TP Link isn't on the board.
 bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return false;
   }
   const int last = s_bdLastProc;
@@ -403,7 +403,7 @@ void zm_board_concat(daPy_lk_c* b) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   if (a->checkBoardRide()) {
@@ -422,7 +422,7 @@ void zm_board_concat(daPy_lk_c* b) {
 bool zm_board_tp_voice(u32 tpVoice) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-  if (a == NULL || b == nullptr || !zm_board_proc(a->mProcID)) {
+  if (a == nullptr || b == nullptr || !zm_board_proc(a->mProcID)) {
     return false;
   }
   int v;

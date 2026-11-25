@@ -123,7 +123,7 @@ void zm_csduel_lab(::daAlink_c* a) {
     s_csArcDone = true;
     ::zm::dev("csduel: archive {} loaded", s_csArc);
   }
-  if (s_csMode < 0 || a == NULL) {
+  if (s_csMode < 0 || a == nullptr) {
     return;
   }
   if (!s_csEvent) {

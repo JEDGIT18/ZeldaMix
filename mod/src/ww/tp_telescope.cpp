@@ -174,7 +174,7 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
   if (a->checkEndResetFlg2(daPy_py_c::ERFLG2_UNK_20) &&
       (a->field_0x310e != a->field_0x310a ||
        a->field_0x3110 != a->field_0x310c)) {
-    mDoAud_seStartLevel(Z2SE_AL_HAWK_EYE_PAN, NULL, 0, 0);
+    mDoAud_seStartLevel(Z2SE_AL_HAWK_EYE_PAN, nullptr, 0, 0);
   }
   // (TP clears it at its execute's end, which doesn't run for him)
   a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);

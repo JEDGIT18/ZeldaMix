@@ -56,7 +56,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
           obj_sc_s& m = c->field_0x5a8[7];
           m.mpModelMorf->setAnm(
               (J3DAnmTransform*)::dComIfG_getObjectRes("Npc_ksw", 13), 0, 2.0f,
-              1.0f, 0.0f, -1.0f, NULL);
+              1.0f, 0.0f, -1.0f, nullptr);
           m.field_0x3c = 13;
           c->field_0x580 = -0x1E9B;
           c->field_0x588 = 1400.0f;

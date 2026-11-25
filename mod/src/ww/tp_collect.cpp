@@ -329,7 +329,7 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
   // its place in TP's cursor grid: TP's cursor and selection frame go to
   // mpSelPm[x][y] (TP's _delete frees it)
   if (g_button != nullptr && c->mpSelPm[kX][kY] == nullptr) {
-    c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, NULL);
+    c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, nullptr);
     // closed on it: opens on it again, as TP's own places (TP reset it to its
     // first)
     if (wasOnButton) {
@@ -403,7 +403,7 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   c->field_0x259 = ox;
   c->field_0x25a = oy;
   if (!tpMoved) {
-    Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, NULL, 0, 0, 1.0f, 1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, nullptr, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
   }
   c->cursorPosSet();
@@ -435,13 +435,13 @@ void on_set_item_name(ModContext*, void* args, void*, void*) {
 // greyed
 void press(dMenu_Collect2D_c* c) {
   if (!link_switch_allowed()) {
-    Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, NULL, 0, 0, 1.0f, 1.0f, -1.0f,
+    Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
     ::zm::dev("collect: Switch Link greyed (can't)");
     return;
   }
   link_switch_set_pending(!link_switch_pending());
-  mDoAud_seStart(Z2SE_SY_ITEM_SET_X, NULL, 0, 0);
+  mDoAud_seStart(Z2SE_SY_ITEM_SET_X, nullptr, 0, 0);
   dMeter2Info_set2DVibration();
   c->setItemNameString(c->mCursorX, c->mCursorY);
 }

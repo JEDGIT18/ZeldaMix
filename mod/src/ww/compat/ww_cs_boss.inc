@@ -52,7 +52,7 @@ void zm_csb_put_away(daPy_lk_c* b) {
 // The event puppet (ww_puppet.inc): false = not one of these procs
 bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tp == NULL) {
+  if (tp == nullptr) {
     return false;
   }
   // dev: ZM_DEV_EQUIP=1 gives the lab sword once Link is up (ww_lab_setup) - a
@@ -209,7 +209,7 @@ void zm_csboss_lab(::daAlink_c* a) {
     return v && *v == '1';
   }();
   static int s_wait = 0;
-  if (!s_on || a == NULL || s_wait < 0 || ++s_wait < 60) {
+  if (!s_on || a == nullptr || s_wait < 0 || ++s_wait < 60) {
     return;
   }
   s_wait = -1;

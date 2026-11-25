@@ -658,7 +658,7 @@ bool zm_sling_loaded(daPy_lk_c* b) { return zm_sling_on(b) && s_slingLoaded; }
 // WW's draw sound for the bow (port rule): TP's slingshot sound
 void zm_bow_draw_se(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (zm_sling_on(b) && a != NULL) {
+  if (zm_sling_on(b) && a != nullptr) {
     a->seStartOnlyReverb(Z2SE_AL_PACHINKO_DRAW);
   } else {
     b->seStartOnlyReverb(JA_SE_LK_DRAW_BOW);
@@ -672,7 +672,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     return FALSE;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return TRUE;
   }
   a->seStartOnlyReverb(Z2SE_AL_PACHINKO_SHOT);
@@ -697,7 +697,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     a->mEquipItem = equip;
     a->mBodyAngle = bodyAngle;
     a->shape_angle = shape;
-    if (seed != NULL) {
+    if (seed != nullptr) {
       ::dComIfGp_setItemPachinkoNumCount(-1);
     }
     ::zm::dev(

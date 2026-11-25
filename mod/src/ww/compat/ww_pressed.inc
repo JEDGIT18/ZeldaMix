@@ -23,7 +23,7 @@ void zm_pressed_pre(daPy_lk_c* b) {
   // proc)
   static bool s_other = false;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   const bool flag = a->checkNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);

@@ -145,7 +145,7 @@ bool zm_pedestal_check(daPy_lk_c* b) {
       s_done = 1;
     }
   }
-  if (b->mpAttnEntryA == NULL || b->mpAttnActorA == NULL) {
+  if (b->mpAttnEntryA == nullptr || b->mpAttnActorA == nullptr) {
     return false;
   }
   if (b->mpAttnEntryA->mType != ::fopAc_attn_ETC_e) {
@@ -194,7 +194,7 @@ bool zm_shield_back(daPy_lk_c* b) {
 // not one of them.
 bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tp == NULL) {
+  if (tp == nullptr) {
     return false;
   }
   zm_ped_read();

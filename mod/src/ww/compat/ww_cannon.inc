@@ -144,7 +144,7 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
     return;
   }
   fopAc_ac_c* a = ::dComIfG_Bgsp().GetActorPointer(poly);
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);

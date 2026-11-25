@@ -55,12 +55,12 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     // it is made (daNbomb_c::create) and blows up without one - made at his
     // raised hands it went off at once.
     s_zmBombPutBtn = btn;
-    return NULL;
+    return nullptr;
   }
   fopAc_ac_c* bomb = tpItem == ::dItemNo_WATER_BOMB_e
                          ? ::dBomb_c::createWaterBombPlayer(&pos)
                          : ::dBomb_c::createNormalBombPlayer(&pos);
-  if (bomb != NULL) {
+  if (bomb != nullptr) {
     ::daAlink_getAlinkActorClass()->mActiveBombNum++;  // TP: mActiveBombNum++
     // his WW look (below) on normal bombs; Water Bombs stay TP's own (user:
     // Wind Waker has none)
@@ -70,7 +70,7 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   }
   ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
             tpItem == ::dItemNo_WATER_BOMB_e ? "water" : "normal", int(tpItem),
-            btn, bomb != NULL ? int(fopAcM_GetID(bomb)) : -1);
+            btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
   return bomb;
 }
 
@@ -192,7 +192,7 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
   mDoMtx_stack_c::transM(0.0f, -s_drop, 0.0f);
   b->model->setBaseTRMtx(mDoMtx_stack_c::get());
   J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk();
-  if (brk != NULL) {
+  if (brk != nullptr) {
     const s16 end = brk->getFrameMax();
     f32 frame = f32(end - framesLeft + 2);
     if (frame < 0.0f) {
@@ -224,7 +224,7 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
   }
   if (b->smoke == nullptr) {
     b->smoke = dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BM_SMOKE,
-                                           &b->fusePos, NULL, NULL, 0xDC);
+                                           &b->fusePos, nullptr, nullptr, 0xDC);
   }
   if (b->fxScale != 1.0f) {
     const JGeometry::TVec3<f32> s(b->fxScale, b->fxScale, b->fxScale);
@@ -254,7 +254,7 @@ void zm_bomb_explode(fopAc_ac_c* bomb) {
   }
   camera_process_class* cam = dComIfGp_getCamera(0);
   csXyz rot(0, 0, 0);
-  if (cam != NULL) {
+  if (cam != nullptr) {
     rot.x = -fopCamM_GetAngleX(cam);
     rot.y = fopCamM_GetAngleY(cam) + 0x8000;
   }
@@ -326,13 +326,13 @@ BOOL daPy_lk_c::procZmBombPut() {
     cXyz pos(0.5f * (l[0][3] + r[0][3]), current.pos.y,
              0.5f * (l[2][3] + r[2][3]));
     fopAc_ac_c* insect = ::dBomb_c::createInsectBombPlayer(&pos);
-    if (insect != NULL) {
+    if (insect != nullptr) {
       // TP: field_0x2fcf++ (live bomblings)
       ::daAlink_getAlinkActorClass()->field_0x2fcf++;
       zm_bomb_use(s_zmBombPutUse);
     }
     ::zm::dev("bomb: TP bombling set down for button {} -> {}", s_zmBombPutUse,
-              insect != NULL ? int(fopAcM_GetID(insect)) : -1);
+              insect != nullptr ? int(fopAcM_GetID(insect)) : -1);
     s_zmBombPutUse = -1;
   }
   if (done) {

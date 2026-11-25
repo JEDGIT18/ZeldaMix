@@ -98,7 +98,7 @@ void zm_hot_spring_heal(daPy_lk_c* b, ::daAlink_c* a) {
       (b->mWaterY > b->current.pos.y + 40.0f ||
        b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) &&
       ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_wtr) &&
-      ::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_wtr) != NULL &&
+      ::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_wtr) != nullptr &&
       fopAcM_GetName(::dComIfG_Bgsp().GetActorPointer(b->mAcch.m_wtr)) ==
           ::fpcNm_Obj_Onsen_e;
   if (!in) {
@@ -163,7 +163,7 @@ BOOL zm_boots_no_swim(daPy_lk_c* b) {
     if (air) {
       ::daAlink_c* a = ::daAlink_getAlinkActorClass();
       b->mNormalSpeed *= 0.75f;
-      if (a != NULL) {
+      if (a != nullptr) {
         b->mNormalSpeed = std::min(b->mNormalSpeed,
                                    a->mpHIO->mSwim.m.mUnderwaterFallMaxSpeed);
       }
@@ -196,7 +196,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
   const u32 now = u32(::g_Counter.mTimer);
   const bool back = s_zmLastPre != 0 && now - s_zmLastPre > 1;
   s_zmLastPre = now;
-  if (a != NULL && back && zm_water_heavy(b) && zm_deep_water(b) &&
+  if (a != nullptr && back && zm_water_heavy(b) && zm_deep_water(b) &&
       !b->mAcch.ChkGroundHit() &&
       ((a->mProcID >= ::daAlink_c::PROC_SWIM_UP &&
         a->mProcID <= ::daAlink_c::PROC_SWIM_DAMAGE) ||
@@ -207,7 +207,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
         "boots: back from TP's swim proc {:#x} - TP's swim sink (steered)",
         int(a->mProcID));
   }
-  if (!zm_boots_water(b) || a == NULL) {
+  if (!zm_boots_water(b) || a == nullptr) {
     s_zmSinkSteer = false;
     // out of the water walk (walked out, boots off, handed over): WW's own fall
     // speed again. WW keeps maxFallSpeed (commonProcInit doesn't reset it): the
@@ -291,7 +291,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
 // while swimming (sink), the air meter, TP Link's water flags for TP's code
 void zm_boots_water_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   zm_lava_check(b);
@@ -417,7 +417,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     // singletons aren't shared with mods)
     ::Z2AudioMgr* audio = ::Z2AudioMgr::getInterface();
     const f32 ratio =
-        audio != NULL
+        audio != nullptr
             ? static_cast<::Z2StatusMgr*>(audio)->getCameraInWaterDepthRatio()
             : 0.0f;
     if (ratio > 0.0f) {
@@ -429,7 +429,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
       zm_z2link_framework_once(a, mapInfo);
       if (::JAISoundHandle* h = a->mZ2Link.startLinkSoundLevel(
               ::Z2SE_AL_UNDERWATER_BUBBLE, 0, -1);
-          h != NULL && *h) {
+          h != nullptr && *h) {
         (*h)->getAuxiliary().moveVolume(ratio, 0);
       }
     }

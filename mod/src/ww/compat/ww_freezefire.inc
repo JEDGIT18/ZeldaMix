@@ -133,7 +133,7 @@ void zm_freeze_shatter(daPy_lk_c* b) {
   // (sized for WW's big frozen enemies)
   static const cXyz thawScale(0.3f, 0.3f, 0.3f);
   dComIfGp_particle_set(dPa_name::ID_AK_JN_ICEHAHEN00, &pos);
-  ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_ICETHAW00, &pos, NULL,
+  ::ww::dComIfGp_particle_set(dPa_name::ID_AK_JN_ICETHAW00, &pos, nullptr,
                               &thawScale);
   b->seStartMapInfo(JA_SE_CM_ICE_BREAK);
 }
@@ -170,7 +170,7 @@ void zm_freeze_state(daPy_lk_c* b, bool on) {
 // Freeze)
 void zm_freeze_apply_tint() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return;
   }
   GXColorS10 want = {0, 0, 0, 0};
@@ -189,11 +189,11 @@ void zm_freeze_apply_tint() {
 
 // TP's ice blows (dCcD_MTRL_ICE)
 bool zm_tp_ice_hit(::dCcD_GObjInf* g) {
-  return g != NULL && g->GetAtMtrl() == ::dCcD_MTRL_ICE;
+  return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_ICE;
 }
 // TP's fire blows (dCcD_MTRL_FIRE): WW's flames (setDamageEmitter)
 bool zm_tp_fire_hit(::dCcD_GObjInf* g) {
-  return g != NULL && g->GetAtMtrl() == ::dCcD_MTRL_FIRE;
+  return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_FIRE;
 }
 
 // Frozen: TP's procDamage freeze, WW's look. dir: where the blow pushes him
@@ -391,7 +391,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ~Tint() { zm_freeze_apply_tint(); }
   } tint;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL) {
+  if (a == nullptr) {
     return false;
   }
   // (8: lava; quicksand is 4)
@@ -405,7 +405,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
                             b->m_HIO->mRestart.m.field_0x4);
       b->m32E4.makeEmitter(dPa_name::ID_AK_SN_HIDARUMAFIRE,
                            b->mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e),
-                           &b->current.pos, NULL);
+                           &b->current.pos, nullptr);
       b->voiceStart(4);
       b->seStartMapInfo(JA_SE_LK_FALL_MAGMA);
       puppetAnm = daPy_lk_c::ANM_LAVADAM;
@@ -467,7 +467,7 @@ void zm_freeze_water_check(daPy_lk_c* b) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == NULL || ::fopAcM_GetRoomNo(a) != 0) {
+  if (a == nullptr || ::fopAcM_GetRoomNo(a) != 0) {
     return;
   }
   a->current.pos = b->current.pos;
