@@ -1,8 +1,25 @@
 #!/usr/bin/env python3
-"""Source-level adaptations of the vendored tww player code (mod/ww/tww) to Dusklight's (TP's)
-engine, where a compat definition in mod/src/ww/compat can't do it (member names of TP classes,
-forward declarations that would hide TP classes). Each rule is a regex with the reason; the script
-is idempotent and the result is committed, so `git log -p mod/ww/tww` shows every change.
+"""Patches the vendored Wind Waker player code in mod/ww/tww for TP's engine.
+
+Source-level adaptations of the vendored tww player code (mod/ww/tww) to
+Dusklight's (TP's) engine, where a compat definition in mod/src/ww/compat can't
+do it (member names of TP classes, forward declarations that would hide TP
+classes). Each rule is a regex with the reason; the script is idempotent and
+the result is committed, so `git log -p mod/ww/tww` shows every change.
+
+Each entry of RULES is a tuple (pattern, replacement, reason) or (pattern,
+replacement, reason, file name); a rule with a file name applies to that file
+only. The rules run in table order with re.M over every .cpp, .inc and .h file
+directly in mod/ww/tww/src and mod/ww/tww/include, except d_particle.*. Many
+rules match text that other rules wrote, some only on a later run: the order of
+the table matters, and a rebuild from the verbatim sources needs several runs.
+
+Usage:
+
+  python -I tools/ww_port_patch.py
+
+Arguments are ignored (`--check` too): every run writes the files it changes
+and prints "patched N files".
 """
 
 import os
@@ -15,7 +32,10 @@ ROOT = os.path.join(
     "tww",
 )
 
-RULES = [
+# Each rule's literals stay on one line: pyink cannot split them (pyguide 3.2,
+# line 1282), and re-wrapping a rule's text by hand could change what it does.
+# pylint: disable=line-too-long
+RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # TP's push/pull walls (turning switches, blocks; ww_sw_turn.inc): TP offers "Grab" within 51 of one even
     # when he isn't walking into it; WW's front-wall check gave up without a wall hit
     (
@@ -2857,26 +2877,38 @@ RULES = [
         "d_a_player_main.cpp",
     ),
 ]
+# pylint: enable=line-too-long
 
 
-def main():
+def main() -> None:
+    """Applies RULES to the vendored sources in place.
+
+    Reads every .cpp, .inc and .h file in ROOT/src, then ROOT/include (each
+    folder sorted by name, d_particle.* skipped), runs all rules over it in
+    order and writes it back only if its text changed, keeping its line
+    endings. Prints "patched N files" with the number of files written.
+    """
     total = 0
-    for d in ("src", "include"):
-        for fn in sorted(os.listdir(os.path.join(ROOT, d))):
-            if not fn.endswith((".cpp", ".inc", ".h")):
+    for subdir in ("src", "include"):
+        for file_name in sorted(os.listdir(os.path.join(ROOT, subdir))):
+            if not file_name.endswith((".cpp", ".inc", ".h")):
                 continue
-            if fn.startswith("d_particle."):
-                continue  # WW's own particle manager: runs on WW's JParticle (tools/ww_jpa_port.py)
-            path = os.path.join(ROOT, d, fn)
-            text = open(path, encoding="utf-8", newline="").read()
-            new = text
+            if file_name.startswith("d_particle."):
+                # WW's own particle manager: runs on WW's JParticle
+                # (tools/ww_jpa_port.py).
+                continue
+            path = os.path.join(ROOT, subdir, file_name)
+            with open(path, encoding="utf-8", newline="") as f:
+                text = f.read()
+            new_text = text
             for rule in RULES:
-                pat, rep = rule[0], rule[1]
-                if len(rule) > 3 and rule[3] != fn:
+                pattern, replacement = rule[0], rule[1]
+                if len(rule) > 3 and rule[3] != file_name:
                     continue  # (a rule for one file only)
-                new = re.sub(pat, rep, new, flags=re.M)
-            if new != text:
-                open(path, "w", encoding="utf-8", newline="").write(new)
+                new_text = re.sub(pattern, replacement, new_text, flags=re.M)
+            if new_text != text:
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(new_text)
                 total += 1
     print("patched %d files" % total)
 
