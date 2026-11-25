@@ -23,6 +23,7 @@ namespace {
 // the model in his hand is the slingshot (set at each setBowModel)
 bool s_sling = false;
 bool s_slingLoaded = false;  // a seed in the pouch (makeArrow: TP seeds left)
+// TP's slingshot model, toon-shaded (zm_sling_data; nullptr: not loaded).
 J3DModelData* s_slingData = nullptr;
 J3DAnmTransform* s_slingBck[3] = {};  // PWAIT, PRELORD, PSHOOT
 // the resource heap they were loaded into (reload if it changed)
@@ -34,6 +35,7 @@ J3DAnmTransform* s_slingCurTp = nullptr;  // the band animation playing
 f32 s_slingPull = 0.0f;  // how far the band is drawn (0 rest .. 1 held)
 bool s_slingFp = false;  // seen in first person
 }  // namespace
+// The pouch's joint callback, defined with g_zmSlingPull below.
 int zm_sling_pouch_cb(J3DJoint* joint, int timing);
 namespace {
 
@@ -41,7 +43,8 @@ namespace {
 // lookup and TEV stages (converter j3d.cpp describe() MatKind::Toon), TP's own
 // texture as the albedo. TP materials loaded with room for only 2 TEV stages
 // (TP's usual flags: the rod) get a 2-stage form of it - TP's own first stage
-// (its colour), then times a ramp with the shadow level baked in (bakedTexNo).
+// (its colour), then times a ramp with the shadow level baked in
+// (baked_tex_no).
 // false = left as TP's. How a TP model is toon-shaded (zm_toon_model_data). Its
 // light is TP's (Lambert, TP's x4), so HD's band (0.55 in the shadow half) on
 // top of it drew TP's dark gear at half TP's brightness: lo / hi = the band's
@@ -68,10 +71,17 @@ ZmToonGear zm_gear_band(bool tp_tone) {
   }
   return g;
 }
+// True when `st` is TP's usual lit stage (the colour inputs below), read from
+// the stage's raw bytes.
 bool zm_tp_lit_stage(const J3DTevStage* st) {
   const u8* r = reinterpret_cast<const u8*>(st);
   return r[2] == 0xE8 && r[3] == 0xA2;  // A K0, B texture, C lit colour, D C0
 }
+// Gives TP material `m` HD Link's toon recipe from his material `ref`, as
+// described above ZmToonGear. `ramp_tex_no` and `baked_tex_no` are the toon
+// ramp and the baked ramp in the texture table of m's model. Returns false
+// when m is left as TP's. The caller sets j3dSys's texture table to m's
+// model's first: m's display list is rebuilt.
 bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
                       u16 baked_tex_no, const ZmToonGear& gear) {
   J3DTevBlock* tev = m->getTevBlock();
@@ -553,6 +563,9 @@ J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
   return tp;
 }
 
+// Returns the item animation's frame for WW's `frame`: unchanged for the bow;
+// for the slingshot scaled to TP's band animation (PRELORD's end while he
+// holds it drawn), noting how far the band is drawn (s_slingPull).
 f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
   if (!zm_sling_on(b)) {
     return frame;
@@ -588,6 +601,8 @@ void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
 // along joint 0's +y; it goes this much further (SLINGPULL=units in the tuning
 // file), in step with the draw.
 f32 g_zmSlingPull = 40.0f;
+// The pouch joint's callback (set in zm_sling_set_model): moves the pouch that
+// far back while he is seen in first person; it does nothing otherwise.
 int zm_sling_pouch_cb(J3DJoint* joint, int timing) {
   if (timing != 0 || !s_slingFp || s_slingPull <= 0.0f) {
     return 1;
@@ -610,6 +625,9 @@ f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 0.9f};
 // (SLINGSHOT=x,y,z)
 f32 g_zmSlingShot[3] = {-1.6f, 18.7f, 0.0f};
 
+// Places his bow or slingshot model at `hand`, his bow hand's matrix: the
+// slingshot at g_zmSlingMount, upright along his aim while he aims. Also notes
+// whether he is seen in first person (s_slingFp).
 void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
   if (!zm_sling_on(b)) {
     b->mpEquipItemModel->setBaseTRMtx(hand);
@@ -653,6 +671,7 @@ BOOL zm_sling_make(daPy_lk_c* b) {
   return TRUE;
 }
 
+// True when the slingshot is in his hand with a seed in the pouch.
 bool zm_sling_loaded(daPy_lk_c* b) { return zm_sling_on(b) && s_slingLoaded; }
 
 // WW's draw sound for the bow (port rule): TP's slingshot sound

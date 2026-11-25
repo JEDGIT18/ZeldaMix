@@ -1,6 +1,7 @@
 // TP's call grass (Obj_Yobikusa: hawk grass "Obj_Tbi", horse grass "Obj_Uma")
 // as WW Link (story: Ordon's hawk fetches the cradle from the monkey). Included
-// in player_tu.cpp inside namespace ww, before ww_puppet.inc.
+// in player_tu.cpp inside namespace ww, before ww_puppet.inc. It leaves
+// namespace ww at its end for one function in namespace zm.
 //
 // TP (d_a_obj_yobikusa.cpp, d_a_alink_whistle.inc, d_a_npc_tk.cpp):
 //  - the grass offers carrying (attention CARRY, distance 42); TP Link's
@@ -57,6 +58,7 @@ bool s_whPuppet = false;
 bool g_zmWhUpper = true;
 bool s_whUpper = false;  // that upper body is on
 
+// Takes his hawk-holding upper body off `b`, if it is on.
 void zm_whistle_upper_off(daPy_lk_c* b) {
   if (!s_whUpper) {
     return;
@@ -65,6 +67,7 @@ void zm_whistle_upper_off(daPy_lk_c* b) {
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
 }
 
+// True for TP Link's call grass, hawk and horse call procs.
 bool zm_whistle_tp_proc(int p) {
   return p == ::daAlink_c::PROC_GRASS_WHISTLE_GET ||
          p == ::daAlink_c::PROC_GRASS_WHISTLE_WAIT ||
@@ -188,6 +191,7 @@ bool zm_whistle_face_pick(daPy_lk_c* b, ::daAlink_c* a, int& idx, int& frame) {
   return true;
 }
 
+// Ends his whistle face on `b`, if it is on.
 void zm_whistle_face_off(daPy_lk_c* b) {
   if (!s_whFaceOn) {
     return;
@@ -335,8 +339,11 @@ bool zm_puppet_whistle(daPy_lk_c* b, int proc, int& cur) {
 // his frame (ww_puppet.inc)
 namespace {
 u8 s_whStatus[0x4A];  // dComIfG_item_info_class mRStatus .. mNunZSetFlag
+// s_whStatus holds this frame's prompts (TP Link is on one of those procs).
 bool s_whStatusSaved = false;
 }  // namespace
+// Before his puppet frame: keeps the prompts while TP Link (may be null) is on
+// a call grass / hawk / horse call proc.
 void zm_whistle_puppet_before(::daAlink_c* tp) {
   s_whStatusSaved = tp != nullptr && zm_whistle_tp_proc(tp->mProcID);
   if (s_whStatusSaved) {

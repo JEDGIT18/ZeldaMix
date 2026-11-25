@@ -37,13 +37,18 @@ struct ZmPedRow {
   char lkd[40];
   f32 ww_from, scale;
 };
+// The stick table in use (zm_ped_defaults or the PEDSTICK lines) and its row
+// count.
 ZmPedRow s_pedRows[8] = {};
 int s_pedRowN = 0;
-int s_pedPull = daPy_lk_c::ANM_POWUP;  // PEDPULL=wwAnmHex[,rate]
+int s_pedPull = daPy_lk_c::ANM_POWUP;  // PEDPULL=ww_anm_hex[,rate]
+// The rate WW's pull animation plays at (PEDPULL).
 f32 s_pedPullRate = 1.0f;
 const void* s_pedAnm = nullptr;  // the WW demo animation on his body
 // TP's onShieldBackBone through the pedestal event
 bool s_pedShieldBack = false;
+// TP Link's proc at the last puppet frame (-1: none yet); a new one restarts
+// the WW animation.
 int s_pedProc = -1;
 u32 s_pedStrikeAt = 0xFFFFFFFF;  // the frame TP's "Strike" was shown
 bool s_pedUpper = false;  // his upper body on actiontaktrup (the rod revive)
@@ -72,8 +77,8 @@ void zm_ped_defaults() {
   }
 }
 
-// PEDSTICK=phase,tpFrom,lkdName,wwFrom,scale (all lines: the table) /
-// PEDPULL=wwAnmHex,rate (live tuning file)
+// PEDSTICK=phase,tp_from,lkd,ww_from,scale (all lines: the table) /
+// PEDPULL=ww_anm_hex,rate (live tuning file)
 void zm_ped_read() {
   zm_ped_defaults();
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");

@@ -5,7 +5,13 @@
 // is put there (in the air for glide tests: the drop starts after the lab is
 // up, unlike ZM_DEV_POS which moves him once at frame 30). LEAFDROP=up,N: N
 // units straight up from where he stands.
+//
+// Included in player_tu.cpp at file scope, after namespace ww is closed; it
+// opens namespace zm itself.
 namespace zm {
+// Reads the tuning file (ZM_DEV_LANTERN_FILE) on every 15th call and applies a
+// new LEAFDROP line to both WW Link and `alink`. With ZM_DEV_GLIDETRACE set it
+// also traces his held item's model while he glides.
 void leaf_lab(::daAlink_c* alink) {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_n = 0;

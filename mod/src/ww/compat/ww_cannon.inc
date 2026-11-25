@@ -2,7 +2,8 @@
 // Cannon). TP runs them as events (d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp):
 // TP Link is placed in or hidden inside the cannon (onPlayerNoDraw), the cannon
 // fires and the event changes the scene. WW Link is TP's event puppet
-// (ww_puppet.inc) there.
+// (ww_puppet.inc) there. Included in player_tu.cpp inside namespace ww, after
+// ww_puppet.inc.
 
 // Lab: ZM_DEV_CANNON=desert|rakka - Fyer's cannon fires (TP: his message flow
 // sets one-zone switch 6 to the desert, 5 to the lake's top, after he is paid;
@@ -49,6 +50,8 @@ void ww_lab_story() {
   ::zm::dev("lab story: {} - flags set, {} entered again", s_story, stage);
 }
 
+// Lab, once a frame from ww_lab_setup: ZM_DEV_STORY and ZM_DEV_CANNON (above),
+// and ZM_DEV_AIMAT (below). Nothing runs without them.
 void ww_lab_cannon(::daAlink_c* alink) {
   ww_lab_story();
   // ZM_DEV_AIMAT=x,y,z: while he aims his hookshot it points there (Sky Cannon
@@ -136,9 +139,13 @@ void ww_lab_cannon(::daAlink_c* alink) {
 // fires on it: hook-carried while status1 0x10 (the fly, which WW's
 // procHookshotFly_init sets too). Port rule "hook bg carry" (d_a_hookshot.cpp).
 namespace {
+// The moving BG actor his hookshot made hook-carried (fpcM_ERROR_PROCESS_ID_e:
+// none).
 fpc_ProcID s_hookBgCarry = fpcM_ERROR_PROCESS_ID_e;
 }  // namespace
 
+// His hookshot stuck in `poly`: the moving BG actor it belongs to is
+// hook-carried (nothing for other BG).
 void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
   if (!::dComIfG_Bgsp().ChkMoveBG_NoDABg(poly)) {
     return;
@@ -172,6 +179,9 @@ bool zm_cannon_hook_fly(daPy_lk_c* b) {
   return a != nullptr && fopAcM_GetName(a) == ::fpcNm_Obj_SCannon_e;
 }
 
+// After his execute (`puppet` false) and in each TP event frame he stands in
+// for (`puppet` true): the hook carry ends once his hookshot no longer holds
+// him (the Sky Cannon: once his fly ends); in a TP event it ends at once.
 void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
   if (s_hookBgCarry == fpcM_ERROR_PROCESS_ID_e) {
     return;
@@ -238,6 +248,7 @@ struct ZmRollJump {
   // in WW's fall after the launch: TP's fall speed (zm_roll_jump_pre)
   bool falling = false;
 };
+// His launch: its request, then its flight.
 ZmRollJump s_rj;
 constexpr f32 kTpRollGravity = -3.4f;   // daAlinkHIO_autoJump_c0::m.mGravity
 constexpr s16 kTpRollSpin = 12287;      // mSpinJumpRotateSpeed
@@ -245,6 +256,9 @@ constexpr f32 kTpRollAddSpeed = 10.0f;  // mSpinJumpAddSpeed
 constexpr f32 kTpRollAccel = 1.0f;      // mSpinJumpAccel
 }  // namespace
 
+// TP's setRollJump while he plays (tp_launch.cpp): the launch's forward and up
+// speeds and its facing, started at his next zm_roll_jump_pre if he stands on
+// the ground then (else dropped).
 void zm_roll_jump_request(f32 h, f32 v, s16 angle) {
   s_rj.req = true;
   s_rj.h = h;
@@ -340,6 +354,7 @@ BOOL daPy_lk_c::procZmGoronRide_init() {
   return TRUE;
 }
 
+// Each frame on the Goron: the stick only turns him; off it, his next mode.
 BOOL daPy_lk_c::procZmGoronRide() {
   // TP's camera
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
@@ -368,6 +383,8 @@ BOOL daPy_lk_c::procZmGoronRide() {
   return TRUE;
 }
 
+// Starts the launch zm_roll_jump_request asked for: WW's bud launch spin on
+// TP's speeds and gravity.
 BOOL daPy_lk_c::procZmRollJump_init() {
   commonProcInit(daPyProc_ZM_ROLL_JUMP_e);
   setSingleMoveAnime(ANM_VOMITJMP, 1.0f, 0.0f, -1, 3.0f);
@@ -384,6 +401,8 @@ BOOL daPy_lk_c::procZmRollJump_init() {
   return TRUE;
 }
 
+// Each frame of the launch: the somersault while rising, the stick's forward
+// speed added; landing, or WW's fall once he comes down.
 BOOL daPy_lk_c::procZmRollJump() {
   // TP's camera
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
