@@ -11,10 +11,15 @@
 // active.
 
 namespace {
+// One hosted WW actor: the tww object, its memory on TP's game heap and the TP
+// process it runs in. A slot with a null `actor` is free.
 struct HostedActor {
   fopAc_ac_c* actor = nullptr;
+  // The allocation (for the Grappling Hook the himo2_class, `actor` inside).
   void* mem = nullptr;
-  s16 name = 0;
+  s16 name = 0;  // Its WW process name (fpcNm_BOOMERANG_e ...).
+  // To go (his code or TP deleted it): freed on a later frame
+  // (zm_ready_to_free).
   bool deleting = false;
   fopAc_ac_c* shell = nullptr;  // the TP process it runs in
   u32 traced = 0;               // dev: last traced state
@@ -39,6 +44,7 @@ fpc_ProcID g_deadShells[8] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
                               fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
                               fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
                               fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
+// The next entry of g_deadShells to write (a ring: the oldest is overwritten).
 int g_deadShellNext = 0;
 u32 g_frame = 1;  // counts zm_actors_execute calls (once per frame)
 
@@ -61,6 +67,10 @@ inline cPhs_State zm_create(daHookshot_c* a) { return a->create(); }
 inline cPhs_State zm_create(daArrow_Iceeff_c* a) { return a->_create(); }
 inline cPhs_State zm_create(daArrow_Lighteff_c* a) { return a->_create(); }
 
+// Creates a WW actor of type T into `slot`, on TP's game heap, at `pos` in the
+// player's room and facing his way (or `angle`, when given). `shell` is the TP
+// process it runs in (the actor takes its ID) or null; `parent` becomes its
+// parentActorID. Returns null when the allocation or the actor's create fails.
 template <class T>
 fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos,
                          fopAc_ac_c* shell,
@@ -103,6 +113,7 @@ fopAc_ac_c* zm_actor_new(HostedActor& slot, s16 name, u32 param, cXyz* pos,
   return a;
 }
 
+// Returns the slot whose WW actor runs in TP process `shell`, or null.
 HostedActor* zm_slot_of_shell(fopAc_ac_c* shell) {
   for (HostedActor& h : g_hosted) {
     if (h.actor && h.shell == shell) {
@@ -112,6 +123,8 @@ HostedActor* zm_slot_of_shell(fopAc_ac_c* shell) {
   return nullptr;
 }
 
+// Returns whether `shell` is a TP process whose WW actor is gone
+// (g_deadShells).
 bool zm_dead_shell(fopAc_ac_c* shell) {
   for (fpc_ProcID id : g_deadShells) {
     if (id != fpcM_ERROR_PROCESS_ID_e && id == fopAcM_GetID(shell)) {
@@ -121,6 +134,8 @@ bool zm_dead_shell(fopAc_ac_c* shell) {
   return false;
 }
 
+// Deletes the WW actor in `h`, frees its memory and empties the slot; its
+// shell, if any, joins g_deadShells.
 // tp_alive: TP's scene is still there (not a scene change), so the shell is
 // deleted now as well.
 void zm_actor_free(HostedActor& h, bool tp_alive) {
@@ -272,6 +287,9 @@ void zm_bomb_arrow_explode(HostedActor& h, const cXyz& pos) {
             pos.z);
 }
 
+// Runs a bomb arrow's bomb after the arrow's execute: on the bow its fuse
+// burns (lowered: no bomb used); once shot, one bomb is used, and it explodes
+// when the arrow stops or goes, or when TP's flight time runs out.
 void zm_bomb_arrow_step(HostedActor& h) {
   daArrow_c* a = (daArrow_c*)h.actor;
   const bool flying = a->mCurrProcFunc == &daArrow_c::procMove;
@@ -545,12 +563,16 @@ namespace {
 fpc_ProcID s_boomWindLocked[BOOMERANG_LOCK_MAX] = {
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
+// TP's hold at a target (field_0x957, m_moveTargetPos): frames left, 0 when
+// none, and the point it flies to meanwhile.
 int s_boomHoldFrames = 0;
 cXyz s_boomHoldPos;
 // a reached target's hold: the full 10 frames (TP), not ended on arrival
 bool s_boomHoldStay = false;
 }  // namespace
 
+// Called when the gale of his boomerang's shell touches `touched` (may be
+// null: then nothing happens); see the note above.
 void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
   HostedActor* h = zm_slot_of_shell(shell);
   if (!h || h->name != fpcNm_BOOMERANG_e || !touched) {
@@ -842,6 +864,8 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
   return true;
 }
 
+// TP's draw of a shell: draws its WW actor. False: not one of his (TP's code
+// draws it); true also when nothing is drawn (actor gone, TP runs Link).
 bool zm_shell_draw(fopAc_ac_c* shell) {
   HostedActor* h = zm_slot_of_shell(shell);
   if (!h) {
@@ -957,6 +981,9 @@ fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
 // hits. Too little magic for it at the nock: TP's plain arrow, as on foot.
 bool zm_horse_shot_mode();  // ww_horse.inc
 namespace {
+// Returns the WW arrow type (1 fire, 2 ice, 3 light) of his ring combo for TP
+// arrow `tp` held on Epona's bow, or 0 for a plain arrow (not the horse bow,
+// not the held arrow, or too little magic).
 int zm_horse_combo_type(fopAc_ac_c* tp) {
   ::daAlink_c* link = ::daAlink_getAlinkActorClass();
   if (link == nullptr || !zm_horse_shot_mode() ||

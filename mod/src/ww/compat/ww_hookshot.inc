@@ -20,6 +20,7 @@ constexpr f32 kChainLinkHalfW = 2.6f;
 constexpr f32 kChainLinkTube = 1.0f;    // the tube's radius
 constexpr int kChainLinkSegments = 12;  // around the oval
 
+// Sets `obj` up with HD's chain texture. Returns false when it is not loaded.
 bool zm_hookshot_chain_texobj(GXTexObj* obj) {
   ResTIMG* img = static_cast<ResTIMG*>(::zm::ww_res_bti("chain"));
   if (!img) {
@@ -33,6 +34,9 @@ bool zm_hookshot_chain_texobj(GXTexObj* obj) {
   return true;
 }
 
+// Sets GX up for the links: `tex` as the ramp between the shade and lit
+// colours, cut out, both sides, the position and texture coordinate given
+// directly.
 void zm_hookshot_chain_material(GXTexObj* tex) {
   GXLoadTexObj(tex, GX_TEXMAP0);
   GXSetNumChans(0);
@@ -141,6 +145,8 @@ void zm_hookshot_chain_line(const cXyz& start, s16 ang_x, s16 ang_y,
   J3DShape::resetVcdVatCache();
 }
 
+// daHookshot_shape::draw (port rule): draws his hookshot's chain from his
+// hookshot root along the hookshot's angles.
 void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
   zm_hookshot_chain_line(daPy_getPlayerLinkActorClass()->getHookshotRootPos(),
                          hookshot->shape_angle.x, hookshot->shape_angle.y,
@@ -151,12 +157,14 @@ void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
 // while the other one aims and flies (TP draws both chains; WW has one
 // hookshot, which is the firing one here)
 namespace {
+// That chain as a draw packet: `count` links from `start` along the angles.
 struct ZmHeldChain : J3DPacket {
   cXyz start;
   s16 ang_x = 0, ang_y = 0;
   int count = 0;
   void draw() override { zm_hookshot_chain_line(start, ang_x, ang_y, count); }
 };
+// The one held chain, set by zm_held_chain_entry on each frame it shows.
 ZmHeldChain g_heldChain;
 }  // namespace
 

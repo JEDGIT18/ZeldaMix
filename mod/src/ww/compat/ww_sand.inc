@@ -17,6 +17,7 @@ f32 s_sandSink = 0.0f;
 f32 s_sandFwd = 0.0f;   // ... and forward (zm_puppet_sand)
 f32 s_sandLean = 0.0f;  // ... and leaned (0..1)
 f32 s_sandTilt = 0.0f;  // ... and tilted onto the sand's slope (0..1)
+// The sand's slope where he was swallowed (its plane's normal).
 cXyz s_sandNormal(0.0f, 1.0f, 0.0f);
 constexpr f32 kSandLeanBack = 23.0f, kSandLeanSide = 15.0f;  // degrees
 bool s_sandDrown = false;  // drowning in it (zm_puppet_sand)
@@ -289,6 +290,7 @@ void zm_sand_trace(::daAlink_c* a) {
 // go under at TP's times. Drawing only: TP Link's pos, the event, its length,
 // life and camera are TP's.
 namespace {
+// One key of his drowning, by TP's frame (kSandDrown, interpolated).
 struct ZmSandKey {
   f32 tp;      // TP's drowning frame
   f32 ww;      // SWIMDIE frame
@@ -301,6 +303,7 @@ struct ZmSandKey {
   // to the raised hand upright
   f32 lean;
 };
+// The keys, in TP's frame order.
 constexpr ZmSandKey kSandDrown[] = {
     {0.0f, 0.0f, 0.0f, 0.0f, 0.0f},      {12.0f, 12.0f, -1.0f, 10.0f, 0.0f},
     {20.0f, 20.0f, -2.0f, 28.0f, 0.4f},  {24.0f, 23.0f, -4.0f, 36.0f, 0.65f},
@@ -313,6 +316,9 @@ constexpr ZmSandKey kSandDrown[] = {
 constexpr f32 kSandMorf = 3.0f;  // frames from his standing pose into SWIMDIE
 }  // namespace
 
+// The event puppet (ww_puppet.inc) while TP's sand pitfall drowns TP Link
+// (PROC_LAVA_RETURN, field_0x3198 4): WW's drowning at TP's pace. Returns
+// false otherwise, and ends a drowning that was.
 bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
   static f32 s_off0 = 0.0f;  // his model's offset as he was swallowed
   // SWIMDIE's first frame up to where his head was then, let go over 12 frames

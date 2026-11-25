@@ -1,3 +1,5 @@
+// The Grappling Hook's TP side: its stand-in target, its steals, a lab and a
+// trace. First the debug-menu stand-ins made for d_a_himo2.cpp end.
 #undef mDoHIO_createChild  // (ww_himo2_pre.inc)
 #undef mDoHIO_deleteChild
 
@@ -10,6 +12,7 @@ namespace {
 // (0x00FF0000: no preset rope length - procRopeReady_init takes WW's ground
 // rule for the hang height; type 0: an ordinary post) and its name (WW's Kui).
 alignas(16) u8 g_zmKuiMem[sizeof(fopAc_ac_c)];
+// Returns the stand-in Kui, made on first use.
 fopAc_ac_c* zm_kui() {
   static fopAc_ac_c* s_kui = [] {
     std::memset(g_zmKuiMem, 0, sizeof(g_zmKuiMem));
@@ -107,13 +110,17 @@ int zm_steal_kind(fopAc_ac_c* e, u8* id) {
   }  // Darknut
   return 0;
 }
+// An enemy his hook struck (by process ID) and the items it has left.
 struct ZmStolen {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
   u8 left = 0;
 };
+// The enemies struck so far, a ring: the next entry overwrites the oldest.
 ZmStolen g_zmStolen[32];
 int g_zmStolenNext = 0;
 
+// Takes one item from enemy `e`'s TP drop table, while it has any left to
+// steal.
 void zm_grapple_steal(fopAc_ac_c* e) {
   u8 enemy_id = 0;
   const int count = zm_steal_kind(e, &enemy_id);

@@ -117,6 +117,8 @@ bool zm_water_heavy(daPy_lk_c* b) {
   return b->checkEquipHeavyBoots() || zm_magic_armor_heavy();
 }
 
+// Returns whether he walks the bottom with something heavy on (boots, or the
+// Magic Armor out of rupees).
 bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && zm_water_heavy(b); }
 
 // TP's swim sink (the Iron Boots put on swimming, into the water from the air,
@@ -126,6 +128,7 @@ bool zm_boots_water(daPy_lk_c* b) { return s_zmWaterIn && zm_water_heavy(b); }
 // hard landing and one or two hits' damage. (A fall off a ledge while walking
 // the bottom is TP's land fall - PROC_FALL, checkLandAction d_a_alink.cpp:10733
 // - with its fall damage: WW's own.)
+// Set by zm_boots_water_pre on the frame a steered sink lands; read once.
 bool s_zmSinkLand = false;
 bool zm_boots_sink_land(daPy_lk_c* b) {
   if (!s_zmSinkLand) {
