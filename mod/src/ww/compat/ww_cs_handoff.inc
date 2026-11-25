@@ -22,6 +22,7 @@ f32 g_zmPresentOff[3] = {6.0f, 4.0f, 0.0f};
 
 namespace {
 bool s_hoBottle = false;  // his WW bottle out for TP's drink
+// The drink's burp is done (once per drink, when TP's drink end begins).
 bool s_hoBurp = false;
 // TP's drink object not drawn while he drinks
 fpc_ProcID s_hoHidden = fpcM_ERROR_PROCESS_ID_e;
@@ -86,6 +87,7 @@ void zm_ho_pose(daPy_lk_c* b, int& cur, int anm, f32 tp_frame, f32 tp_len,
   }
 }
 
+// Puts away his WW bottle if one is out for TP's drink.
 void zm_ho_bottle_off(daPy_lk_c* b) {
   if (!s_hoBottle) {
     return;
@@ -97,6 +99,7 @@ void zm_ho_bottle_off(daPy_lk_c* b) {
   ::zm::dev("handoff: WW bottle put away");
 }
 
+// Draws TP's drink object again if it was hidden (s_hoHidden).
 void zm_ho_show_drink_obj() {
   if (s_hoHidden == fpcM_ERROR_PROCESS_ID_e) {
     return;
