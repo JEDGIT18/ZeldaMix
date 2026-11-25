@@ -51,7 +51,7 @@ void on_quick_transform(ModContext*, void* args, void*, void*) {
 // zm_carry_next_action - kept for lab checks)
 bool ww_quick_transform_on() {
   using Fn = dusk::UserSettings& (*)();
-  static Fn s_fn = (Fn)DuskGetSettings::resolved_target();
+  static Fn s_fn = reinterpret_cast<Fn>(DuskGetSettings::resolved_target());
   return s_fn != nullptr && s_fn().game.enableQuickTransform.getValue();
 }
 
@@ -59,7 +59,7 @@ bool ww_quick_transform_on() {
 // ww_bootswater.inc)
 bool ww_fast_iron_boots_on() {
   using Fn = dusk::UserSettings& (*)();
-  static Fn s_fn = (Fn)DuskGetSettings::resolved_target();
+  static Fn s_fn = reinterpret_cast<Fn>(DuskGetSettings::resolved_target());
   return s_fn != nullptr && s_fn().game.enableFastIronBoots.getValue();
 }
 

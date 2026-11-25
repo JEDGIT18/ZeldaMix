@@ -115,8 +115,8 @@ void pointer_at(f32 zoom, f32* x, f32* y) {
   static const f32 kY[9] = {-208.0f, -165.0f, -112.0f, -55.0f, 0.0f,
                             66.0f,   127.0f,  182.0f,  232.0f};
   const f32 t = std::clamp(zoom, 1.0f, 9.0f) - 1.0f;
-  const int i = std::min(int(t), 7);
-  const f32 u = t - f32(i);
+  const int i = std::min(static_cast<int>(t), 7);
+  const f32 u = t - static_cast<f32>(i);
   *x = kX[i] + (kX[i + 1] - kX[i]) * u;
   *y = kY[i] + (kY[i + 1] - kY[i]) * u;
 }
@@ -155,7 +155,7 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
   a->field_0x310c = *shapeY;
   // (TP setStickData)
   a->mStickValue = a->mMoveValue = mDoCPd_c::getStickValue(PAD_1);
-  a->mStickAngle = s16(mDoCPd_c::getStickAngle3D(PAD_1) - -0x8000);
+  a->mStickAngle = static_cast<s16>(mDoCPd_c::getStickAngle3D(PAD_1) - -0x8000);
   a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
   const s16 inY = *shapeY, inX = g_lookX;
   // (TP: only once its camera is in the view, attention 0x10)
@@ -163,10 +163,14 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
   static int s_n = 0;
   if (std::getenv("ZM_DEV_TELETRACE") && s_n++ % 10 == 0) {
     dev("telescope look: ok {} stick {:.2f} ang {:#x} att {:#x} cam {} y {:#x}->{:#x} x {:#x}->{:#x}",
-        int(ok), a->mMoveValue, int(u16(a->mStickAngle)),
-        unsigned(dComIfGp_getCameraAttentionStatus(0)), int(a->field_0x317c),
-        int(u16(inY)), int(u16(a->shape_angle.y)), int(u16(inX)),
-        int(u16(a->mBodyAngle.x)));
+        static_cast<int>(ok), a->mMoveValue,
+        static_cast<int>(static_cast<u16>(a->mStickAngle)),
+        static_cast<unsigned>(dComIfGp_getCameraAttentionStatus(0)),
+        static_cast<int>(a->field_0x317c),
+        static_cast<int>(static_cast<u16>(inY)),
+        static_cast<int>(static_cast<u16>(a->shape_angle.y)),
+        static_cast<int>(static_cast<u16>(inX)),
+        static_cast<int>(static_cast<u16>(a->mBodyAngle.x)));
   }
   if (!ok) {
     return false;
@@ -279,8 +283,8 @@ void telescope_draw_view() {
     s_circle = picture("circle");
     s_bar = picture("bar");
     s_pointer = picture("pointer");
-    dev("telescope: view textures {} {} {}", (void*)s_circle, (void*)s_bar,
-        (void*)s_pointer);
+    dev("telescope: view textures {} {} {}", reinterpret_cast<void*>(s_circle),
+        reinterpret_cast<void*>(s_bar), reinterpret_cast<void*>(s_pointer));
   }
   J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
   if (g == nullptr) {
@@ -304,12 +308,12 @@ void telescope_draw_view() {
   // scope parts fade in (5 frames)
   f32 wipe = 1.0f, alpha = 1.0f;
   if (step > 0 && step <= 5) {
-    wipe = 3.0f - 2.0f * f32(step) / 5.0f;
+    wipe = 3.0f - 2.0f * static_cast<f32>(step) / 5.0f;
     alpha = 0.0f;
   } else if (step > 5 && step < 11) {
-    alpha = f32(step - 5) / 5.0f;
+    alpha = static_cast<f32>(step - 5) / 5.0f;
   } else if (step < 0) {
-    const f32 t = f32(-step) / 5.0f;
+    const f32 t = static_cast<f32>(-step) / 5.0f;
     wipe = 1.0f + 2.0f * t;
     alpha = 1.0f - t;
   }
@@ -335,7 +339,7 @@ void telescope_draw_view() {
   if (alpha <= 0.0f) {
     return;
   }
-  const u8 a = u8(255.0f * std::clamp(alpha, 0.0f, 1.0f));
+  const u8 a = static_cast<u8>(255.0f * std::clamp(alpha, 0.0f, 1.0f));
   // the wooden zoom arc (P_TelescopeBar_00 170 x 510, centred) and its pointer
   // (P_Scale_00 154 x 56, right edge on the arc) at the camera's zoom, with
   // "xN" (T_NumScale_00, 101.8 left of the pointer's tip)
@@ -360,7 +364,8 @@ void telescope_draw_view() {
     J2DPrint p(font, JUtility::TColor(255, 255, 255, a),
                JUtility::TColor(255, 255, 255, a));
     p.setFontSize(22.0f * bs, 22.0f * bs);
-    p.print(tipX - 125.0f * bs, tipY + 9.0f * bs, a, "x%d", int(zoom + 0.5f));
+    p.print(tipX - 125.0f * bs, tipY + 9.0f * bs, a, "x%d",
+            static_cast<int>(zoom + 0.5f));
   }
 }
 

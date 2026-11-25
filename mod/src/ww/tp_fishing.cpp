@@ -30,7 +30,7 @@ Mtx s_right, s_left;
 bool is_uki_rod(daAlink_c* link) {
   fopAc_ac_c* a = link->mItemAcKeep.getActor();
   return a != nullptr && fopAcM_GetName(a) == fpcNm_MG_ROD_e &&
-         ((dmg_rod_class*)a)->kind == MG_ROD_KIND_UKI;
+         (reinterpret_cast<dmg_rod_class*>(a))->kind == MG_ROD_KIND_UKI;
 }
 
 // dev: the rod's action as it changes, whoever plays (the rod asks for the
@@ -42,7 +42,7 @@ void trace_rod(daAlink_c* link) {
   if (a == nullptr || fopAcM_GetName(a) != fpcNm_MG_ROD_e) {
     return;
   }
-  const int action = ((dmg_rod_class*)a)->action;
+  const int action = (reinterpret_cast<dmg_rod_class*>(a))->action;
   if (action != s_last) {
     zm::dev("rod action {} -> {}", s_last, action);
   }

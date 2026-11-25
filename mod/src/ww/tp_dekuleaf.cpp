@@ -236,7 +236,7 @@ void trace_hits(Gust& g) {
       fopAc_ac_c* ac = o->GetAtHitAc();
       ::zm::dev("leaf gust: {} {} hit {:#x}", is_gale(o) ? "gale" : "tornado",
                 (o == &g.galeSph || burst_slot(o) >= 0) ? "burst" : "gust",
-                ac ? int(fopAcM_GetName(ac)) : -1);
+                ac ? static_cast<int>(fopAcM_GetName(ac)) : -1);
     }
   };
   one(&g.galeCps);
@@ -252,7 +252,7 @@ void trace_hits(Gust& g) {
 f32 tornado_push() {
   f32 v = 30.0f;
   if (const char* t = std::getenv("ZM_DEV_LEAFPUSH")) {
-    v = f32(std::atof(t));
+    v = static_cast<f32>(std::atof(t));
   }
   return v;
 }
@@ -339,7 +339,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     dComIfG_Ccsp()->Set(&s);
     if (s_trace) {
       ::zm::dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
-                int(fopAcM_GetName(ac)), away.x, away.y, away.z);
+                static_cast<int>(fopAcM_GetName(ac)), away.x, away.y, away.z);
     }
   }
 }
@@ -402,7 +402,7 @@ void bomb_lab() {
                                       fopAcM_GetRoomNo(link), &ang, &scale, -1);
   ::zm::dev(
       "lab: flat TP wind column (proc id {}) from the bomb at ({:.0f}, {:.0f}, {:.0f})",
-      int(id), pos.x, pos.y, pos.z);
+      static_cast<int>(id), pos.x, pos.y, pos.z);
 }
 }  // namespace
 
@@ -421,7 +421,7 @@ void dekuleaf_lab() {
   // switch 0xFF + switch type 15 = always on) that far in front of him (the
   // glide / walk into TP's wind)
   if (const char* t = std::getenv("ZM_DEV_LEAFTORNADO")) {
-    const f32 d = f32(std::atof(t));
+    const f32 d = static_cast<f32>(std::atof(t));
     cXyz pos(link->current.pos.x + d * cM_ssin(link->shape_angle.y),
              link->current.pos.y,
              link->current.pos.z + d * cM_scos(link->shape_angle.y));
@@ -430,7 +430,7 @@ void dekuleaf_lab() {
         fopAcM_create(fpcNm_Obj_Tornado2_e, 0x000F10FF, &pos,
                       fopAcM_GetRoomNo(link), &ang, nullptr, -1);
     ::zm::dev("lab: wind column (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-              int(id), pos.x, pos.y, pos.z);
+              static_cast<int>(id), pos.x, pos.y, pos.z);
   }
   const char* e = std::getenv("ZM_DEV_LEAFGALLERY");
   if (e == nullptr || *e != '1') {
@@ -438,7 +438,7 @@ void dekuleaf_lab() {
   }
   float dist = 330.0f;
   if (const char* c = std::strchr(e, ',')) {
-    dist = float(std::atof(c + 1));
+    dist = static_cast<float>(std::atof(c + 1));
   }
   struct Obj {
     const char* what;
@@ -466,11 +466,11 @@ void dekuleaf_lab() {
     cXyz pos(link->current.pos.x + f * sn + o.side * cs,
              link->current.pos.y + o.up,
              link->current.pos.z + f * cs - o.side * sn);
-    csXyz ang(0, s16(yaw + 0x8000), o.angleZ);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), o.angleZ);
     const fpc_ProcID id =
         fopAcM_create(o.proc, o.param, &pos, room, &ang, nullptr, -1);
     ::zm::dev("lab: leaf gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-              o.what, int(id), pos.x, pos.y, pos.z);
+              o.what, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
 
@@ -496,9 +496,10 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
   ::zm::dev(
       "his hit ({}): type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}",
       atAc == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
-      at->GetAtType(), int(at->GetAtAtp()), int(se),
-      u32(dCcD_GObjInf::getHitSeID(se, 0)), int(at->GetAtMtrl()),
-      tgAc ? int(fopAcM_GetName(tgAc)) : -1);
+      at->GetAtType(), static_cast<int>(at->GetAtAtp()), static_cast<int>(se),
+      static_cast<u32>(dCcD_GObjInf::getHitSeID(se, 0)),
+      static_cast<int>(at->GetAtMtrl()),
+      tgAc ? static_cast<int>(fopAcM_GetName(tgAc)) : -1);
   return HOOK_CONTINUE;
 }
 }  // namespace
@@ -514,10 +515,10 @@ ModResult install_dekuleaf_hooks(ModError* error) {
   }
   if (std::getenv("ZM_DEV_HITSETRACE") != nullptr) {
     ::zm::dev("lab: TP hit sounds by type: 4 {:#x}, 5 {:#x}, 6 {:#x}, 9 {:#x}",
-              u32(dCcD_GObjInf::getHitSeID(4, 0)),
-              u32(dCcD_GObjInf::getHitSeID(5, 0)),
-              u32(dCcD_GObjInf::getHitSeID(6, 0)),
-              u32(dCcD_GObjInf::getHitSeID(9, 0)));
+              static_cast<u32>(dCcD_GObjInf::getHitSeID(4, 0)),
+              static_cast<u32>(dCcD_GObjInf::getHitSeID(5, 0)),
+              static_cast<u32>(dCcD_GObjInf::getHitSeID(6, 0)),
+              static_cast<u32>(dCcD_GObjInf::getHitSeID(9, 0)));
   }
   return MOD_OK;
 }

@@ -72,7 +72,8 @@ bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
   if (g_shock == nullptr || at != &g_shock->cyl) {
     return false;
   }
-  dCcD_GObjInf* t = (dCcD_GObjInf*)tg;
+  dCcD_GObjInf* t =
+      const_cast<dCcD_GObjInf*>(static_cast<const dCcD_GObjInf*>(tg));
   if (!t->ChkTgNoConHit()) {
     return false;
   }
@@ -165,7 +166,7 @@ void hammer_lab(daAlink_c* link) {
   };
   f32 dist = 160.0f;
   if (const char* c = std::strchr(e, ',')) {
-    dist = f32(std::atof(c + 1));
+    dist = static_cast<f32>(std::atof(c + 1));
   }
   for (const Kind& k : kKinds) {
     const size_t n = std::strlen(k.name);
@@ -176,11 +177,11 @@ void hammer_lab(daAlink_c* link) {
     cXyz pos(link->current.pos.x + dist * cM_ssin(yaw),
              link->current.pos.y + k.up,
              link->current.pos.z + dist * cM_scos(yaw));
-    csXyz ang(0, s16(yaw + 0x8000), 0);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
     const fpc_ProcID id = fopAcM_create(
         k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
     ::zm::dev("lab: hammer gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-              k.name, int(id), pos.x, pos.y, pos.z);
+              k.name, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
 }  // namespace
@@ -220,10 +221,10 @@ void hammer_frame(daAlink_c* link) {
         &nr);
     ::zm::dev(
         "hammer shock: frame {} set {} R {:.0f} at ({:.0f}, {:.0f}, {:.0f}) hit {} {:#x} | nearest foe {:#x} xz {:.0f} y {:.0f}",
-        kShockFrames - s.frames, int(s.cyl.ChkAtSet() != 0), s.cyl.GetR(), c->x,
-        c->y, c->z, int(s.cyl.ChkAtHit() != 0),
-        ac ? int(fopAcM_GetName(ac)) : -1,
-        nr.best ? int(fopAcM_GetName(nr.best)) : -1, nr.d,
+        kShockFrames - s.frames, static_cast<int>(s.cyl.ChkAtSet() != 0),
+        s.cyl.GetR(), c->x, c->y, c->z, static_cast<int>(s.cyl.ChkAtHit() != 0),
+        ac ? static_cast<int>(fopAcM_GetName(ac)) : -1,
+        nr.best ? static_cast<int>(fopAcM_GetName(nr.best)) : -1, nr.d,
         nr.best ? nr.best->current.pos.y : 0.0f);
   }
   if (s.fresh) {

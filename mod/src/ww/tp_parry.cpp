@@ -414,14 +414,15 @@ void tp_parry_spend(const fopAc_ac_c* a) {
     }
   }
   *slot = Spent{id, w.what, w.now, ++s_spentStamp,
-                u32(g_Counter.mCounter0) + u32(w.end - w.now) + 5};
+                static_cast<u32>(g_Counter.mCounter0) +
+                    static_cast<u32>(w.end - w.now) + 5};
   int n = 0;
   for (const Spent& sp : s_spent) {
     n += sp.id != fpcM_ERROR_PROCESS_ID_e;
   }
   ::zm::dev(
       "parry: {} ({}) hit him at frame {:.1f}: no chance for the rest of that attack ({} enem{} spent)",
-      w.what, int(id), w.now, n, n == 1 ? "y" : "ies");
+      w.what, static_cast<int>(id), w.now, n, n == 1 ? "y" : "ies");
 }
 
 const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
@@ -452,7 +453,8 @@ const ParryWindow& tp_parry_window(const fopAc_ac_c* a) {
   if (Spent* sp = spent_of(fopAcM_GetID(const_cast<fopAc_ac_c*>(a)))) {
     if (s_win.type == 0 || s_win.what != sp->what ||
         s_win.now < sp->now - 0.5f ||
-        s32(u32(g_Counter.mCounter0) - sp->until) > 0) {
+        static_cast<s32>(static_cast<u32>(g_Counter.mCounter0) - sp->until) >
+            0) {
       *sp = Spent{};  // (that attack is over)
     } else {
       sp->now = s_win.now;
@@ -570,10 +572,10 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       std::snprintf(
           s_buf, sizeof(s_buf),
           "mf act %d ph %d f %.0f nohit %d guard %d sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
-          int(e->mAction), int(e->field_0x5b4),
+          static_cast<int>(e->mAction), static_cast<int>(e->field_0x5b4),
           e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f,
-          int(e->field_0x6c8), int(e->field_0x6d1), h[0], d[0], h[1], d[1],
-          h[2], d[2]);
+          static_cast<int>(e->field_0x6c8), static_cast<int>(e->field_0x6d1),
+          h[0], d[0], h[1], d[1], h[2], d[2]);
       break;
     }
     case fpcNm_E_DN_e: {
@@ -591,9 +593,10 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       std::snprintf(
           s_buf, sizeof(s_buf),
           "dn act %d mode %d f %.0f nohit %d guard %d sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
-          int(e->action), int(e->mode), e->anm_p ? e->anm_p->getFrame() : -1.0f,
-          int(e->invulnerability_timer), int(e->guard_flag), h[0], d[0], h[1],
-          d[1], h[2], d[2]);
+          static_cast<int>(e->action), static_cast<int>(e->mode),
+          e->anm_p ? e->anm_p->getFrame() : -1.0f,
+          static_cast<int>(e->invulnerability_timer),
+          static_cast<int>(e->guard_flag), h[0], d[0], h[1], d[1], h[2], d[2]);
       break;
     }
     case fpcNm_B_GND_e: {
@@ -618,11 +621,12 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       std::snprintf(
           s_buf, sizeof(s_buf),
           "gnd act %d mode %d f %.0f nohit %d hp %d hits %d faces %.0f sph h/d %.0f/%.0f %.0f/%.0f %.0f/%.0f",
-          int(g->mActionMode), int(g->mMoveMode),
+          static_cast<int>(g->mActionMode), static_cast<int>(g->mMoveMode),
           g->mpModelMorf ? g->mpModelMorf->getFrame() : -1.0f,
-          int(g->mDamageInvulnerabilityTimer), int(a->health),
-          int(g->field_0x1e0a),
-          p ? f32(s16(a->shape_angle.y - p->shape_angle.y)) *
+          static_cast<int>(g->mDamageInvulnerabilityTimer),
+          static_cast<int>(a->health), static_cast<int>(g->field_0x1e0a),
+          p ? static_cast<f32>(
+                  static_cast<s16>(a->shape_angle.y - p->shape_angle.y)) *
                   (180.0f / 32768.0f)
             : 0.0f,
           h[0], d[0], h[1], d[1], h[2], d[2]);
@@ -643,10 +647,11 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       std::snprintf(
           s_buf, sizeof(s_buf),
           "rdb act %d mode %d f %.0f nohit %d guard %d downs %d hp %d head h %.0f d %.0f chest h %.0f d %.0f arm h %.0f d %.0f",
-          int(e->mAction), int(e->mMode),
+          static_cast<int>(e->mAction), static_cast<int>(e->mMode),
           e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f,
-          int(e->field_0x6c0), int(e->field_0x6c6), int(e->field_0xfcc),
-          int(a->health), h[0], d[0], h[1], d[1], h[2], d[2]);
+          static_cast<int>(e->field_0x6c0), static_cast<int>(e->field_0x6c6),
+          static_cast<int>(e->field_0xfcc), static_cast<int>(a->health), h[0],
+          d[0], h[1], d[1], h[2], d[2]);
       break;
     }
     case fpcNm_B_GG_e: {
@@ -660,11 +665,13 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       std::snprintf(
           s_buf, sizeof(s_buf),
           "gg act %d sub %d mode %d anm %#x f %.0f nohit %d hp %d met %d shld %d d %.0f dy %.0f",
-          int(e->mAction), int(e->mSubAction), int(e->mMode), e->mAnm,
+          static_cast<int>(e->mAction), static_cast<int>(e->mSubAction),
+          static_cast<int>(e->mMode), e->mAnm,
           e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f,
-          int(e->field_0x5cc), int(a->health), int(e->field_0x5b1),
-          int(const_cast<daB_GG_c*>(e)->mCcCyl.ChkTgShield() != 0), shd,
-          p ? a->current.pos.y - p->current.pos.y : 0.0f);
+          static_cast<int>(e->field_0x5cc), static_cast<int>(a->health),
+          static_cast<int>(e->field_0x5b1),
+          static_cast<int>(const_cast<daB_GG_c*>(e)->mCcCyl.ChkTgShield() != 0),
+          shd, p ? a->current.pos.y - p->current.pos.y : 0.0f);
       break;
     }
     default: break;
@@ -747,9 +754,9 @@ void gnd_lab(b_gnd_class* g) {
     s_at = s_atk;
   }
   g->mActionMode = 11;
-  g->mMoveMode = s16(std::atoi(s_at));
-  ::zm::dev("gnd lab: attack mode {} at dist {:.0f}", int(g->mMoveMode),
-            g->mPlayerDistXZ);
+  g->mMoveMode = static_cast<s16>(std::atoi(s_at));
+  ::zm::dev("gnd lab: attack mode {} at dist {:.0f}",
+            static_cast<int>(g->mMoveMode), g->mPlayerDistXZ);
   while (*s_at != 0 && *s_at != ',') {
     ++s_at;
   }
@@ -776,27 +783,30 @@ void gnd_scan(const fopAc_ac_c* link) {
   // does
   {
     static int s_life = -1;
-    const int life = int(dComIfGs_getLife());
+    const int life = static_cast<int>(dComIfGs_getLife());
     if (life != s_life) {
       ::zm::dev(
           "gndscan: Link's life {} -> {} at ({:.0f}, {:.0f}, {:.0f}) while act {} mode {} f {:.0f}",
           s_life, life, link->current.pos.x, link->current.pos.y,
-          link->current.pos.z, int(g->mActionMode), int(g->mMoveMode),
-          g->mpModelMorf->getFrame());
+          link->current.pos.z, static_cast<int>(g->mActionMode),
+          static_cast<int>(g->mMoveMode), g->mpModelMorf->getFrame());
       s_life = life;
     }
   }
   static int s_key = -1;
-  const int key = (int(g->mActionMode) << 16) |
-                  ((int(g->mMoveMode) & 0xFF) << 8) | (g->mAnmID & 0xFF);
+  const int key = (static_cast<int>(g->mActionMode) << 16) |
+                  ((static_cast<int>(g->mMoveMode) & 0xFF) << 8) |
+                  (g->mAnmID & 0xFF);
   const f32 f = g->mpModelMorf->getFrame();
   if (key != s_key) {
     ::zm::dev(
         "gndscan: act {} mode {} anm {:#x} ({:.0f} frames) dist {:.0f} hp {} timer {} hits {} downs {} demo {}",
-        int(g->mActionMode), int(g->mMoveMode), g->mAnmID,
-        g->mpModelMorf->getEndFrame(), g->mPlayerDistXZ, int(a->health),
-        int(g->mDamageInvulnerabilityTimer), int(g->field_0x1e0a),
-        int(g->field_0x1e0c), int(g->mDemoCamMode));
+        static_cast<int>(g->mActionMode), static_cast<int>(g->mMoveMode),
+        g->mAnmID, g->mpModelMorf->getEndFrame(), g->mPlayerDistXZ,
+        static_cast<int>(a->health),
+        static_cast<int>(g->mDamageInvulnerabilityTimer),
+        static_cast<int>(g->field_0x1e0a), static_cast<int>(g->field_0x1e0c),
+        static_cast<int>(g->mDemoCamMode));
     s_key = key;
   }
   if (g->mActionMode != 11) {
@@ -830,11 +840,12 @@ void gnd_scan(const fopAc_ac_c* link) {
   ::zm::dev(
       "gndatk: mode {} anm {:#x} f {:.1f} at {} ({:.0f},{:.0f},{:.0f}) r {:.0f} hilt ({:.0f},{:.0f},{:.0f}) tip ({:.0f},{:.0f},{:.0f}) spd {:.0f} timer {} "
       "dist {:.0f} side {:.0f} hit {}",
-      int(g->mMoveMode), g->mAnmID, f, on ? "ON" : "off", af, al, au,
-      g->mAtSph.GetR(), bf, bl, bu, tf, tl, tu, a->speedF,
-      int(g->mDamageInvulnerabilityTimer), g->mPlayerDistXZ,
-      f32(s16(g->mPlayerAngleY - a->shape_angle.y)) * (180.0f / 32768.0f),
-      int(g->mAtSph.ChkAtHit() != 0));
+      static_cast<int>(g->mMoveMode), g->mAnmID, f, on ? "ON" : "off", af, al,
+      au, g->mAtSph.GetR(), bf, bl, bu, tf, tl, tu, a->speedF,
+      static_cast<int>(g->mDamageInvulnerabilityTimer), g->mPlayerDistXZ,
+      static_cast<f32>(static_cast<s16>(g->mPlayerAngleY - a->shape_angle.y)) *
+          (180.0f / 32768.0f),
+      static_cast<int>(g->mAtSph.ChkAtHit() != 0));
 }
 void gg_scan(const fopAc_ac_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_GGSCAN") != nullptr;
@@ -847,22 +858,26 @@ void gg_scan(const fopAc_ac_c* link) {
   }
   const daB_GG_c* e = static_cast<const daB_GG_c*>(a);
   static int s_hp = -1, s_life = -1, s_key = -1;
-  const int life = int(dComIfGs_getLife());
+  const int life = static_cast<int>(dComIfGs_getLife());
   if (life != s_life) {
     ::zm::dev(
         "ggscan: Link life {} -> {} while act {} sub {} mode {} anm {:#x} f {:.0f}",
-        s_life, life, int(e->mAction), int(e->mSubAction), int(e->mMode),
-        e->mAnm, e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f);
+        s_life, life, static_cast<int>(e->mAction),
+        static_cast<int>(e->mSubAction), static_cast<int>(e->mMode), e->mAnm,
+        e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f);
     s_life = life;
   }
   if (a->health != s_hp) {
     ::zm::dev("ggscan: B_GG hp {} -> {} met {} act {} sub {} mode {} anm {:#x}",
-              s_hp, int(a->health), int(e->field_0x5b1), int(e->mAction),
-              int(e->mSubAction), int(e->mMode), e->mAnm);
+              s_hp, static_cast<int>(a->health),
+              static_cast<int>(e->field_0x5b1), static_cast<int>(e->mAction),
+              static_cast<int>(e->mSubAction), static_cast<int>(e->mMode),
+              e->mAnm);
     s_hp = a->health;
   }
-  const int key = (int(e->mAction) << 24) | (int(e->mSubAction) << 16) |
-                  (int(e->mMode) << 8) | (e->mAnm & 0xFF);
+  const int key = (static_cast<int>(e->mAction) << 24) |
+                  (static_cast<int>(e->mSubAction) << 16) |
+                  (static_cast<int>(e->mMode) << 8) | (e->mAnm & 0xFF);
   if (key != s_key) {
     const ParryWindow& w = tp_parry_window(a);
     const f32 dx = a->current.pos.x - link->current.pos.x,
@@ -870,10 +885,12 @@ void gg_scan(const fopAc_ac_c* link) {
     const f32 dy = a->current.pos.y - link->current.pos.y;
     ::zm::dev(
         "ggscan: act {} sub {} mode {} anm {:#x} f {:.0f} hp {} met {} dist {:.0f} dy {:.0f} win_type {} A {:#x}",
-        int(e->mAction), int(e->mSubAction), int(e->mMode), e->mAnm,
-        e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f, int(a->health),
-        int(e->field_0x5b1), std::sqrt(dx * dx + dz * dz), dy, int(w.type),
-        int(::dComIfGp_getDoStatus()));
+        static_cast<int>(e->mAction), static_cast<int>(e->mSubAction),
+        static_cast<int>(e->mMode), e->mAnm,
+        e->mpModelMorf ? e->mpModelMorf->getFrame() : -1.0f,
+        static_cast<int>(a->health), static_cast<int>(e->field_0x5b1),
+        std::sqrt(dx * dx + dz * dz), dy, static_cast<int>(w.type),
+        static_cast<int>(::dComIfGp_getDoStatus()));
     s_key = key;
   }
 }
@@ -912,16 +929,18 @@ void tp_parry_lab(const fopAc_ac_c* link) {
         continue;
       }
       const u32 param =
-          colon ? u32(std::strtoul(colon + 1, nullptr, 16)) : f.param;
+          colon ? static_cast<u32>(std::strtoul(colon + 1, nullptr, 16))
+                : f.param;
       const s16 yaw = link->shape_angle.y;
       cXyz pos(link->current.pos.x + 450.0f * cM_ssin(yaw), link->current.pos.y,
                link->current.pos.z + 450.0f * cM_scos(yaw));
-      csXyz ang(0, s16(yaw + 0x8000), 0);
+      csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
       s_foe = ::fopAcM_create(f.name, param, &pos, fopAcM_GetRoomNo(link), &ang,
                               nullptr, -1);
       ::zm::dev(
           "parry lab: spawned {} (profile {:#x} param {:#x}) proc {} at ({:.0f},{:.0f},{:.0f})",
-          key, int(f.name), param, int(s_foe), pos.x, pos.y, pos.z);
+          key, static_cast<int>(f.name), param, static_cast<int>(s_foe), pos.x,
+          pos.y, pos.z);
       // ",2" after it: a second one beside it (two attackers: tp_parry_spend
       // per enemy)
       if (std::strstr(s_foeDev, ",2") != nullptr) {
@@ -931,7 +950,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
             f.name, param, &pos2, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
         ::zm::dev(
             "parry lab: spawned a second {} proc {} at ({:.0f},{:.0f},{:.0f})",
-            key, int(id2), pos2.x, pos2.y, pos2.z);
+            key, static_cast<int>(id2), pos2.x, pos2.y, pos2.z);
       }
     }
   }
@@ -951,7 +970,8 @@ void tp_parry_lab(const fopAc_ac_c* link) {
     return;
   }
   if (e->health != s_health) {
-    ::zm::dev("parry lab: foe health {} -> {}", s_health, int(e->health));
+    ::zm::dev("parry lab: foe health {} -> {}", s_health,
+              static_cast<int>(e->health));
     s_health = e->health;
   }
   // ZM_DEV_PARRYFOEFULL=1: its health back up after each drop (more tries per
@@ -962,7 +982,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
     s_maxHealth = e->health;
   }
   if (s_full && e->health > 0 && e->health < s_maxHealth) {
-    const_cast<fopAc_ac_c*>(e)->health = s16(s_maxHealth);
+    const_cast<fopAc_ac_c*>(e)->health = static_cast<s16>(s_maxHealth);
     s_health = s_maxHealth;
     ::zm::dev("parry lab: foe health topped up to {}", s_maxHealth);
   }
@@ -973,9 +993,10 @@ void tp_parry_lab(const fopAc_ac_c* link) {
               dz = e->current.pos.z - link->current.pos.z;
     ::zm::dev(
         "parry lab: {} window {} type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} (reach {:.0f}) A shows {:#x}",
-        w.what[0] ? w.what : "attack", open ? "OPEN" : "closed", int(w.type),
-        w.now, w.start, w.end, std::sqrt(dx * dx + dz * dz), w.maxDis,
-        int(::dComIfGp_getDoStatus()));
+        w.what[0] ? w.what : "attack", open ? "OPEN" : "closed",
+        static_cast<int>(w.type), w.now, w.start, w.end,
+        std::sqrt(dx * dx + dz * dz), w.maxDis,
+        static_cast<int>(::dComIfGp_getDoStatus()));
     s_open = open;
   }
 }

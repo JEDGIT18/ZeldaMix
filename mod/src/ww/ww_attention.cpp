@@ -76,7 +76,7 @@ struct HeapScope {
 f32 dev_scale() {
   static const f32 s = [] {
     const char* v = std::getenv("ZM_DEV_ARROWSCALE");
-    return v && *v ? f32(std::atof(v)) : 1.0f;
+    return v && *v ? static_cast<f32>(std::atof(v)) : 1.0f;
   }();
   return s;
 }
@@ -93,7 +93,7 @@ f32 dev_scale() {
 f32 dev_lift() {
   static const f32 y = [] {
     const char* v = std::getenv("ZM_DEV_ARROWLIFT");
-    return v && *v ? f32(std::atof(v)) : 0.0f;
+    return v && *v ? static_cast<f32>(std::atof(v)) : 0.0f;
   }();
   return y;
 }
@@ -121,8 +121,10 @@ bool load() {
     u8* b = ww_res_load(std::string("always/") + kYjName[i] + ".bck");
     u8* p = ww_res_load(std::string("always/") + kYjName[i] + ".bpk");
     g_cur.bck[i] =
-        b ? (J3DAnmTransform*)J3DAnmLoaderDataBase::load(b) : nullptr;
-    g_cur.bpk[i] = p ? (J3DAnmColor*)J3DAnmLoaderDataBase::load(p) : nullptr;
+        b ? static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(b))
+          : nullptr;
+    g_cur.bpk[i] =
+        p ? static_cast<J3DAnmColor*>(J3DAnmLoaderDataBase::load(p)) : nullptr;
     if (!g_cur.bck[i] || !g_cur.bpk[i]) {
       dev("Z-target arrow: {} missing", kYjName[i]);
       return false;

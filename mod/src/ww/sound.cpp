@@ -44,10 +44,13 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 u32 rd32(const u8* p) {
-  return u32(p[0]) << 24 | u32(p[1]) << 16 | u32(p[2]) << 8 | p[3];
+  return static_cast<u32>(p[0]) << 24 | static_cast<u32>(p[1]) << 16 |
+         static_cast<u32>(p[2]) << 8 | p[3];
 }
-u16 rd16(const u8* p) { return u16(p[0] << 8 | p[1]); }
-u32 rd24(const u8* p) { return u32(p[0]) << 16 | u32(p[1]) << 8 | p[2]; }
+u16 rd16(const u8* p) { return static_cast<u16>(p[0] << 8 | p[1]); }
+u32 rd24(const u8* p) {
+  return static_cast<u32>(p[0]) << 16 | static_cast<u32>(p[1]) << 8 | p[2];
+}
 f32 rdf(const u8* p) {
   const u32 b = rd32(p);
   f32 f;
@@ -59,12 +62,15 @@ f32 rdf(const u8* p) {
 // variations follow WW's.
 u32 ww_rand() {
   static u32 s0 = 0x1000, s1 = 0x5555;
-  const u32 r = s1 * u32(-0x6789ABCE) + 1 + u32(s32(s0 * 0x13579BDEu) >> 4);
+  const u32 r = s1 * static_cast<u32>(-0x6789ABCE) + 1 +
+                static_cast<u32>(static_cast<s32>(s0 * 0x13579BDEu) >> 4);
   s0 = s1;
   s1 = r;
   return r;
 }
-f32 ww_rand01() { return f32(ww_rand() >> 8) / f32(1 << 24); }
+f32 ww_rand01() {
+  return static_cast<f32>(ww_rand() >> 8) / static_cast<f32>(1 << 24);
+}
 
 // ---- WW sound data ----
 
@@ -99,7 +105,7 @@ std::vector<u8> read_all(const std::string& path) {
   std::fseek(f, 0, SEEK_END);
   const long n = std::ftell(f);
   std::fseek(f, 0, SEEK_SET);
-  b.resize(size_t(n > 0 ? n : 0));
+  b.resize(static_cast<size_t>(n > 0 ? n : 0));
   if (!b.empty() && std::fread(b.data(), 1, b.size(), f) != b.size()) {
     b.clear();
   }
@@ -194,7 +200,7 @@ bool load_data_now() {
       for (u32 w = 0; w < count; ++w) {
         const u8* wv = a + off + rd32(a + arc + 0x74 + 4 * w);
         const u32 start = rd32(wv + 8), length = rd32(wv + 0xC);
-        if (size_t(start) + length > stored.size()) {
+        if (static_cast<size_t>(start) + length > stored.size()) {
           continue;
         }
         Wave wave;
@@ -202,16 +208,16 @@ bool load_data_now() {
         wave.info.mBaseKey = wv[2];
         wave.info.mSampleRate = rdf(wv + 4);
         wave.info.mOffsetStart = 0;
-        wave.info.mOffsetLength = int(length);
+        wave.info.mOffsetLength = static_cast<int>(length);
         wave.info.mLoopFlag = rd32(wv + 0x10) ? 0xFF : 0;
         wave.info.mLoopStartSample = rd32(wv + 0x14);
-        wave.info.mLoopEndSample = int(rd32(wv + 0x18));
-        wave.info.mSampleCount = int(rd32(wv + 0x1C));
-        wave.info.mpLast = s16(rd16(wv + 0x20));
-        wave.info.mpPenult = s16(rd16(wv + 0x22));
+        wave.info.mLoopEndSample = static_cast<int>(rd32(wv + 0x18));
+        wave.info.mSampleCount = static_cast<int>(rd32(wv + 0x1C));
+        wave.info.mpLast = static_cast<s16>(rd16(wv + 0x20));
+        wave.info.mpPenult = static_cast<s16>(rd16(wv + 0x22));
         wave.samples = stored.data() + start;
         const u16 waveId = rd16(a + off + rd32(a + ctrl + 8 + 4 * w) + 2);
-        d.slotOf[id << 16 | waveId] = u16(d.waves.size());
+        d.slotOf[id << 16 | waveId] = static_cast<u16>(d.waves.size());
         d.waves.push_back(wave);
       }
     }
@@ -352,12 +358,14 @@ f32 effect_y(const u8* e, bool sense, int key, int vel) {
   const f32 lo = rdf(e + 4), hi = rdf(e + 8);
   const int v = trig == 1 ? vel : trig == 2 ? key : 0;
   if (center == 0x7F || center == 0) {
-    return lo + f32(v) * (hi - lo) / 127.0f;
+    return lo + static_cast<f32>(v) * (hi - lo) / 127.0f;
   }
   if (v < center) {
-    return lo + (1.0f - lo) * (f32(v) / f32(center));
+    return lo + (1.0f - lo) * (static_cast<f32>(v) / static_cast<f32>(center));
   }
-  return (hi - 1.0f) * (f32(v - center) / f32(0x7F - center)) + 1.0f;
+  return (hi - 1.0f) *
+             (static_cast<f32>(v - center) / static_cast<f32>(0x7F - center)) +
+         1.0f;
 }
 
 // Virtual bank + program + key + velocity -> wave and instrument parameters
@@ -399,9 +407,9 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
   np.drum = true;
   np.directRelease = 1000;
   if (rd32(perc) == 0x50455232) {  // 'PER2'
-    np.pan = f32(s8(perc[0x288 + key])) / 127.0f;
+    np.pan = static_cast<f32>(static_cast<s8>(perc[0x288 + key])) / 127.0f;
     np.directRelease =
-        u16((perc[0x308 + 2 * key] << 8) | perc[0x309 + 2 * key]);
+        static_cast<u16>((perc[0x308 + 2 * key] << 8) | perc[0x309 + 2 * key]);
   }
   for (int j = 0; j < 2; ++j) {
     const u32 e = rd32(pm + 8 + 4 * j);
@@ -522,7 +530,7 @@ struct Param {
       cur = target;
       left = 0;
     } else {
-      step = (target - cur) / f32(time);
+      step = (target - cur) / static_cast<f32>(time);
       left = time;
     }
   }
@@ -650,18 +658,20 @@ u16 read_reg(Track* t, u8 r) {
   switch (r) {
     case 0x20: return t->regs[6] >> 8;
     case 0x21: return t->regs[6] & 0xFF;
-    case 0x22: return u16((t->regs[0] & 0xFF) << 8 | (t->regs[1] & 0xFF));
+    case 0x22:
+      return static_cast<u16>((t->regs[0] & 0xFF) << 8 | (t->regs[1] & 0xFF));
     case 0x2C: {
       u16 m = 0;
       for (int i = 15; i >= 0; --i) {
-        m = u16(m << 1 | (t->children[i] && t->children[i]->alive ? 1 : 0));
+        m = static_cast<u16>(m << 1 |
+                             (t->children[i] && t->children[i]->alive ? 1 : 0));
       }
       return m;
     }
     case 0x2D: {
       u16 m = 0;
       for (int i = 7; i >= 0; --i) {
-        m = u16(m << 1 | (note_live(t, t->notes[i]) ? 0 : 1));
+        m = static_cast<u16>(m << 1 | (note_live(t, t->notes[i]) ? 0 : 1));
       }
       return m;
     }
@@ -671,7 +681,7 @@ u16 read_reg(Track* t, u8 r) {
 }
 u32 read_reg32(Track* t, u8 r) {
   if (r == 0x23) {
-    return u32(t->regs[4]) << 16 | t->regs[5];
+    return static_cast<u32>(t->regs[4]) << 16 | t->regs[5];
   }
   return read_reg(t, r);
 }
@@ -683,7 +693,7 @@ void write_reg(Track* t, u8 r, u16 v) {
     case 1:
     case 2:
       v &= 0xFF;
-      f = u16(s16(s8(v)));
+      f = static_cast<u16>(static_cast<s16>(static_cast<s8>(v)));
       break;
     case 0x20:
     case 0x21: return;
@@ -740,7 +750,7 @@ struct Reader {
   }
   u16 h() {
     const u16 hi = b();
-    return u16(hi << 8 | b());
+    return static_cast<u16>(hi << 8 | b());
   }
   u32 t24() {
     const u32 hi = h();
@@ -767,7 +777,7 @@ f32 track_volume(const Track* t) {
 f32 track_pitch(const Track* t) {
   f32 p = 1.0f;
   for (; t; t = t->parent) {
-    p *= std::exp2(t->pitch.cur * f32(t->regs[7]) / 12.0f);
+    p *= std::exp2(t->pitch.cur * static_cast<f32>(t->regs[7]) / 12.0f);
   }
   return p;
 }
@@ -921,7 +931,7 @@ bool command(Reader& r, u8 op, u32 extra) {
       break;
     case 0xC9:  // loop start
       if (t->lp < 8) {
-        t->loops[t->lp++] = {t->pc, u16(a[0])};
+        t->loops[t->lp++] = {t->pc, static_cast<u16>(a[0])};
       }
       break;
     case 0xCA:  // loop end
@@ -935,23 +945,23 @@ bool command(Reader& r, u8 op, u32 extra) {
       }
       break;
     // readport
-    case 0xCB: write_reg(t, u8(a[1]), t->ports[a[0] & 0xF]); break;
+    case 0xCB: write_reg(t, static_cast<u8>(a[1]), t->ports[a[0] & 0xF]); break;
     // writeport
-    case 0xCC: t->ports[a[0] & 0xF] = u16(a[1]); break;
+    case 0xCC: t->ports[a[0] & 0xF] = static_cast<u16>(a[1]); break;
     // check port import/export
     case 0xCD:
     case 0xCE: t->flag = 0; break;
     // wait
     case 0xCF:
-    case 0xEA: t->wait = s32(a[0]); return a[0] != 0;
+    case 0xEA: t->wait = static_cast<s32>(a[0]); return a[0] != 0;
     case 0xD1:
       if (t->parent) {
-        t->parent->ports[a[0] & 0xF] = u16(a[1]);
+        t->parent->ports[a[0] & 0xF] = static_cast<u16>(a[1]);
       }
       break;
     case 0xD2:
       if (Track* c = t->children[(a[0] >> 4) & 0xF]) {
-        c->ports[a[0] & 0xF] = u16(a[1]);
+        c->ports[a[0] & 0xF] = static_cast<u16>(a[1]);
       }
       break;
     // simpleadsr: attack, decay, (time), sustain, release (tww sAdsTable)
@@ -962,28 +972,30 @@ bool command(Reader& r, u8 op, u32 extra) {
                                      0, 0, 0,      0xE, 0, 0};
         std::memcpy(t->adsr, kAds, sizeof(kAds));
       }
-      t->adsr[1] = s16(a[0]);
-      t->adsr[4] = s16(a[1]);
-      t->adsr[7] = s16(a[2]);
-      t->adsr[8] = s16(a[3]);
-      t->directRelease = u16(a[4]);
+      t->adsr[1] = static_cast<s16>(a[0]);
+      t->adsr[4] = static_cast<s16>(a[1]);
+      t->adsr[7] = static_cast<s16>(a[2]);
+      t->adsr[8] = static_cast<s16>(a[3]);
+      t->directRelease = static_cast<u16>(a[4]);
       break;
-    case 0xD9: t->transpose = s8(a[0]); break;
+    case 0xD9: t->transpose = static_cast<s8>(a[0]); break;
     case 0xDA:  // closetrack
       close_track(t->children[a[0] & 0xF]);
       t->children[a[0] & 0xF] = nullptr;
       break;
     case 0xE7: t->flag = 0xFFFF; break;  // synccpu (no CPU callback)
-    case 0xF0: t->oscRoute[(a[0] >> 4) & 1] = u8(a[0] & 0xF); break;
-    case 0xF3: t->volumeMode = u8(a[0]); break;
+    case 0xF0:
+      t->oscRoute[(a[0] >> 4) & 1] = static_cast<u8>(a[0] & 0xF);
+      break;
+    case 0xF3: t->volumeMode = static_cast<u8>(a[0]); break;
     case 0xFA: t->flag = 0; break;  // checkwave
     case 0xFB:  // printf: skip the string and its register list
       while (r.b() != 0 && !r.bad) {
       }
       break;
     // tempo and timebase: the sequence clock
-    case 0xFD: t->sound->tempo = f32(a[0]); break;
-    case 0xFE: t->sound->timebase = f32(a[0]); break;
+    case 0xFD: t->sound->tempo = static_cast<f32>(a[0]); break;
+    case 0xFE: t->sound->timebase = static_cast<f32>(a[0]); break;
     // finish
     case 0xFF: t->alive = false; return true;
     // mixer/filter/vibrato/tempo/interrupt settings: no effect here
@@ -1015,56 +1027,63 @@ void reg_op(Reader& r, u8 p) {
   }
   s16 s0 = 0;
   switch (i1) {
-    case 0: s0 = s16(read_reg(t, r.b())); break;
-    case 4: s0 = s16(r.b()); break;
-    case 12: s0 = s16(r.h()); break;
+    case 0: s0 = static_cast<s16>(read_reg(t, r.b())); break;
+    case 4: s0 = static_cast<s16>(r.b()); break;
+    case 12: s0 = static_cast<s16>(r.h()); break;
     case 8: {
       const u8 x = r.b();
-      s0 = s16((x & 0x80) ? x << 8 : (x << 8 | x << 1));
+      s0 = static_cast<s16>((x & 0x80) ? x << 8 : (x << 8 | x << 1));
       break;
     }
     default: s0 = -1; break;
   }
-  const s16 s1 = s16(read_reg(t, dst));
+  const s16 s1 = static_cast<s16>(read_reg(t, dst));
   switch (i2) {
     case 0: break;
     case 1:
       if (i1 == 4) {
-        s0 = s16(s8(s0));
+        s0 = static_cast<s16>(static_cast<s8>(s0));
       }
-      s0 = s16(s0 + s1);
+      s0 = static_cast<s16>(s0 + s1);
       break;
     case 2: {
-      const u32 m = u32(s32(s1) * s32(s0));
-      write_reg(t, 4, u16(m >> 16));
-      write_reg(t, 5, u16(m));
+      const u32 m =
+          static_cast<u32>(static_cast<s32>(s1) * static_cast<s32>(s0));
+      write_reg(t, 4, static_cast<u16>(m >> 16));
+      write_reg(t, 5, static_cast<u16>(m));
       return;
     }
-    case 3: t->flag = u16(s1 - s0); return;
-    case 11: s0 = s16(s1 - s0); break;
+    case 3: t->flag = static_cast<u16>(s1 - s0); return;
+    case 11: s0 = static_cast<s16>(s1 - s0); break;
     case 0x10:
     case 0x20:
       if (i1 == 4) {
-        s0 = s16(s8(s0));
+        s0 = static_cast<s16>(static_cast<s8>(s0));
       }
-      s0 = s16(s0 < 0 ? (i2 == 0x10 ? u16(s1) >> -s0 : s1 >> -s0)
-                      : (i2 == 0x10 ? u16(s1) << s0 : s1 << s0));
+      s0 = static_cast<s16>(
+          s0 < 0 ? (i2 == 0x10 ? static_cast<u16>(s1) >> -s0 : s1 >> -s0)
+                 : (i2 == 0x10 ? static_cast<u16>(s1) << s0 : s1 << s0));
       break;
-    case 0x30: s0 = s16(s0 & s1); break;
-    case 0x40: s0 = s16(s0 | s1); break;
-    case 0x50: s0 = s16(s0 ^ s1); break;
-    case 0x60: s0 = s16(-s1); break;
-    case 0x90: s0 = s16(u16(s0) ? ww_rand() % u16(s0) : 0); break;
+    case 0x30: s0 = static_cast<s16>(s0 & s1); break;
+    case 0x40: s0 = static_cast<s16>(s0 | s1); break;
+    case 0x50: s0 = static_cast<s16>(s0 ^ s1); break;
+    case 0x60: s0 = static_cast<s16>(-s1); break;
+    case 0x90:
+      s0 = static_cast<s16>(
+          static_cast<u16>(s0) ? ww_rand() % static_cast<u16>(s0) : 0);
+      break;
     default: break;
   }
   if (dst == 0x21) {
-    t->regs[6] = u16((t->regs[6] & 0xFF00) | (u16(s0) & 0xFF));
-    t->flag = u16(s0);
+    t->regs[6] =
+        static_cast<u16>((t->regs[6] & 0xFF00) | (static_cast<u16>(s0) & 0xFF));
+    t->flag = static_cast<u16>(s0);
   } else if (dst == 0x20) {
-    t->regs[6] = u16((t->regs[6] & 0xFF) | (u16(s0) << 8));
-    t->flag = u16(s0);
+    t->regs[6] =
+        static_cast<u16>((t->regs[6] & 0xFF) | (static_cast<u16>(s0) << 8));
+    t->flag = static_cast<u16>(s0);
   } else {
-    write_reg(t, dst, u16(s0));
+    write_reg(t, dst, static_cast<u16>(s0));
   }
 }
 
@@ -1075,17 +1094,17 @@ void run(Track* t) {
     const u8 op = r.b();
     if (op < 0x80) {  // note on (tww cmdNoteOn)
       const u8 fl = r.b();
-      u8 key = (fl & 0x80) ? u8(read_reg(t, op)) : op;
-      key = u8(key + t->transpose);
+      u8 key = (fl & 0x80) ? static_cast<u8>(read_reg(t, op)) : op;
+      key = static_cast<u8>(key + t->transpose);
       u8 vel = r.b();
       if (vel & 0x80) {
-        vel = u8(read_reg(t, vel & 0x7F));
+        vel = static_cast<u8>(read_reg(t, vel & 0x7F));
       }
       int nid = fl & 7;
       if (nid == 0) {
         u8 gate = r.b();
         if (gate & 0x80) {
-          gate = u8(read_reg(t, gate & 0x7F));
+          gate = static_cast<u8>(read_reg(t, gate & 0x7F));
         }
         const int n = (fl >> 3) & 3;
         u32 len = 0;
@@ -1093,7 +1112,7 @@ void run(Track* t) {
           len = len << 8 | r.b();
         }
         if (n == 1 && (len & 0x80)) {
-          len = read_reg(t, u8(len & 0x7F));
+          len = read_reg(t, static_cast<u8>(len & 0x7F));
         }
         Note* note = note_on(t, 0, key, vel);
         if (len == 0) {  // plays to the wave's end; the track waits for it
@@ -1102,13 +1121,13 @@ void run(Track* t) {
           return;
         }
         if (note) {
-          note->releaseIn = s32(len * gate / 100);
+          note->releaseIn = static_cast<s32>(len * gate / 100);
         }
-        t->wait = s32(len);
+        t->wait = static_cast<s32>(len);
         return;
       }
       if ((fl >> 3) & 3) {
-        nid = read_reg(t, u8(nid - 1)) & 7;
+        nid = read_reg(t, static_cast<u8>(nid - 1)) & 7;
       }
       if ((fl >> 5) & 1) {
         r.b();  // skip samples (register)
@@ -1127,7 +1146,8 @@ void run(Track* t) {
       u8 o = op;
       if (op == 0xF9) {
         const u8 x = r.b();
-        o = u8(0x80 + (read_reg(t, x & 7) & 7) + ((x & 0x80) ? 8 : 0));
+        o = static_cast<u8>(0x80 + (read_reg(t, x & 7) & 7) +
+                            ((x & 0x80) ? 8 : 0));
       }
       u32 rel = 0;
       if (o & 8) {
@@ -1136,7 +1156,7 @@ void run(Track* t) {
           rel = (rel - 98) * 20;
         }
       }
-      release_note(t, o & 7, u16(rel));
+      release_note(t, o & 7, static_cast<u16>(rel));
       continue;
     }
     switch (op & 0xF0) {
@@ -1145,14 +1165,14 @@ void run(Track* t) {
         const u8 target = r.b();
         s16 data = 0;
         switch (p & 0xC) {
-          case 0: data = s16(read_reg(t, r.b())); break;
-          case 4: data = s16(r.b()); break;
+          case 0: data = static_cast<s16>(read_reg(t, r.b())); break;
+          case 4: data = static_cast<s16>(r.b()); break;
           case 8: {
             const u8 x = r.b();
-            data = s16((x & 0x80) ? x << 8 : (x << 8 | x << 1));
+            data = static_cast<s16>((x & 0x80) ? x << 8 : (x << 8 | x << 1));
             break;
           }
-          default: data = s16(r.h()); break;
+          default: data = static_cast<s16>(r.h()); break;
         }
         int time = 0;
         switch (p & 3) {
@@ -1161,7 +1181,7 @@ void run(Track* t) {
           case 3: time = r.h(); break;
           default: break;
         }
-        const f32 v = f32(data) / f32(0x7FFF);
+        const f32 v = static_cast<f32>(data) / static_cast<f32>(0x7FFF);
         if (target == 0) {
           t->vol.set(v, time);
         }
@@ -1178,13 +1198,14 @@ void run(Track* t) {
         const int useReg = (op >> 3) & 1, n = op & 7;
         u8 cmd = r.b();
         if (useReg) {
-          cmd = u8(read_reg(t, cmd));
+          cmd = static_cast<u8>(read_reg(t, cmd));
         }
         u32 extra = 0;
         if (!useReg || n) {
           u8 c = r.b();
           u32 bits = 3;
-          for (int i = 0; i < n + 1; ++i, c = u8(c << 1), bits <<= 2) {
+          for (int i = 0; i < n + 1;
+               ++i, c = static_cast<u8>(c << 1), bits <<= 2) {
             if (c & 0x80) {
               extra |= bits;
             }
@@ -1299,7 +1320,8 @@ void audio_update(JASPortArgs*) {
       continue;
     }
     s->tickAcc += dt * s->tempo * s->timebase / 60.0f;
-    for (int ticks = std::min(int(s->tickAcc), 32); ticks > 0; --ticks) {
+    for (int ticks = std::min(static_cast<int>(s->tickAcc), 32); ticks > 0;
+         --ticks) {
       tick_track(s->tracks.front().get());
       for (Note& n : g_notes) {
         if (n.ch && n.owner && n.owner->sound == s && n.releaseIn >= 0 &&
@@ -1308,7 +1330,7 @@ void audio_update(JASPortArgs*) {
         }
       }
     }
-    s->tickAcc -= f32(int(s->tickAcc));
+    s->tickAcc -= static_cast<f32>(static_cast<int>(s->tickAcc));
   }
   for (Note& n : g_notes) {
     if (n.ch && n.owner) {
@@ -1456,16 +1478,16 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
   s->posPtr = pos;
   s->level = level;
   s->refreshed = Clock::now();
-  s->infoVol = f32(info[0xC]) / 127.0f;
+  s->infoVol = static_cast<f32>(info[0xC]) / 127.0f;
   s->infoPitch = rdf(info + 8);
-  s->prio = u16(0x4000 | std::min<u32>(info[4], 0x7F));
+  s->prio = static_cast<u16>(0x4000 | std::min<u32>(info[4], 0x7F));
   place(pos, s->placeVol, s->placePan);
   s->seq = d.seq.data();
   s->seqSize = d.seq.size();
   Track* root = new_track(s.get(), nullptr, rd24(&d.seq[at]));
-  root->ports[4] = u16(offset);
-  root->ports[6] = u16(mapinfo);
-  root->ports[9] = u16(s16(reverb));
+  root->ports[4] = static_cast<u16>(offset);
+  root->ports[6] = static_cast<u16>(mapinfo);
+  root->ports[9] = static_cast<u16>(static_cast<s16>(reverb));
   const u32 h = s->handle;
   g_sounds.push_back(std::move(s));
   return h;
@@ -1478,19 +1500,19 @@ u32 ww_music_start(int index, f32 fadeSeconds) {
     return 0;
   }
   const SoundData& d = g_data;
-  if (d.bdt.size() < 0x28 + 8 * size_t(index)) {
+  if (d.bdt.size() < 0x28 + 8 * static_cast<size_t>(index)) {
     return 0;
   }
   const u32 off = rd32(&d.bdt[0x20 + 8 * index]),
             size = rd32(&d.bdt[0x24 + 8 * index]);
-  if (size_t(off) + size > d.bdt.size() || size == 0) {
+  if (static_cast<size_t>(off) + size > d.bdt.size() || size == 0) {
     return 0;
   }
   std::lock_guard lock(g_mutex);
   ensure_running();
   auto s = std::make_unique<Sound>();
   s->handle = g_nextHandle++;
-  s->id = 0x80000000u | u32(index);
+  s->id = 0x80000000u | static_cast<u32>(index);
   s->music = true;
   s->prio = 0x407F;
   s->seq = d.bdt.data() + off;
@@ -1523,7 +1545,7 @@ u32 ww_bgm_start(u32 jaId) {
   if (seq == 0xFFFF) {
     return 0;
   }
-  return ww_music_start(int(seq), 0.0f);
+  return ww_music_start(static_cast<int>(seq), 0.0f);
 }
 
 // a sound still playing
@@ -1662,7 +1684,7 @@ u32 ww_voice_handle() { return g_voice; }
 
 void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
   for (const auto* row : sheets::kWw_voicesAll) {
-    if (u32(row->voice) != voice) {
+    if (static_cast<u32>(row->voice) != voice) {
       continue;
     }
     u32 ids[8];
@@ -1673,7 +1695,7 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
       if (end == p) {
         break;
       }
-      ids[n++] = u32(v);
+      ids[n++] = static_cast<u32>(v);
       p = end;
     }
     if (n == 0) {
@@ -1682,7 +1704,7 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
     if (g_voice) {
       ww_se_stop(g_voice);
     }
-    const u32 se = ids[ww_rand() % u32(n)];
+    const u32 se = ids[ww_rand() % static_cast<u32>(n)];
     g_voice = ww_se_start(se, pos, 0, reverb);
     // dev (ww/tp_voices.cpp proofs)
     static const bool s_trace = std::getenv("ZM_DEV_VOICETRACE") != nullptr;

@@ -135,7 +135,7 @@ void set_last_page(int page) {
   if (page) {
     page_save_byte() |= 2;
   } else {
-    page_save_byte() &= u8(~2);
+    page_save_byte() &= static_cast<u8>(~2);
   }
 }
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
@@ -171,7 +171,7 @@ const std::vector<u8>& icon(const char* name) {
     const long n = std::ftell(f);
     std::fseek(f, 0, SEEK_SET);
     if (n > 0 && n <= 0xC00) {
-      d.resize(size_t(n));
+      d.resize(static_cast<size_t>(n));
       if (std::fread(d.data(), 1, d.size(), f) != d.size()) {
         d.clear();
       }
@@ -256,7 +256,7 @@ void on_get_item(ModContext*, void* args, void* retval, void*) {
   u8 r;
   if (is_ring_slot(slot)) {
     const int ri = slot - kRingSlot0;
-    r = ww_item_owned(ri) ? u8(kTpRingItem0 + ri) : kNone;
+    r = ww_item_owned(ri) ? static_cast<u8>(kTpRingItem0 + ri) : kNone;
   } else if (combo && slot >= 0 && slot < MAX_ITEM_SLOTS &&
              combo_touches(slot)) {
     r = s->mItems[slot];
@@ -278,7 +278,7 @@ void on_line_up(ModContext*, void* args, void* retval, void*) {
         continue;
       }
       if (n++ == i) {
-        r = u8(kRingSlot0 + k);
+        r = static_cast<u8>(kRingSlot0 + k);
         break;
       }
     }
@@ -303,7 +303,7 @@ void rebuild(dMenu_Ring_c* r, int page) {
   new (r) dMenu_Ring_c(heap, stick, cstick, 0xFF);
   r->_create();
   ::zm::dev("ring: page {} ({} items)", page == 1 ? "WW" : "TP",
-            int(r->mItemsTotal));
+            static_cast<int>(r->mItemsTotal));
 }
 
 void on_ring_move(ModContext*, void* args, void*, void*) {
@@ -367,7 +367,7 @@ void on_name(ModContext*, void* args, void*, void*) {
   dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
   const u32 id = mods::arg<u32>(args, 1);
   // TP: name message = item + 0x165
-  const int ri = int(id) - 0x165 - kTpRingItem0;
+  const int ri = static_cast<int>(id) - 0x165 - kTpRingItem0;
   if (ri < 0 || ri >= kRingCount) {
     RingName::g_orig(r, id);
     return;
@@ -483,8 +483,9 @@ void on_set_item(ModContext*, void* args, void*, void*) {
   r->field_0x6cd = kNone;
   r->setJumpItem(true);
   ::zm::dev("ring: set {} -> X {:#x}/{:#x} Y {:#x}/{:#x}",
-            r->field_0x6b3 == 0 ? "X" : "Y", int(uVar1), int(mix0), int(uVar2),
-            int(mix1));
+            r->field_0x6b3 == 0 ? "X" : "Y", static_cast<int>(uVar1),
+            static_cast<int>(mix0), static_cast<int>(uVar2),
+            static_cast<int>(mix1));
 }
 
 // TP's setMixItem, its bomb branch for a WW arrow (the "combo off" branch, R on
@@ -598,7 +599,8 @@ HookAction on_explain_draw(ModContext*, void* args, void*, void*) {
     copy_text(tb->getStringPtr(), t.c_str());  // (TP's own buffer)
     if (tb->getStringAllocByte() < t.size() + 1) {
       ::zm::dev("ring: info text cut ({} of {} bytes)",
-                int(tb->getStringAllocByte()), int(t.size()));
+                static_cast<int>(tb->getStringAllocByte()),
+                static_cast<int>(t.size()));
     }
   }
   ::zm::dev("ring: info for {}", kInfo[ri].name);
@@ -613,7 +615,7 @@ void dump_panes(J2DPane* p, int depth) {
   const u64 tag = p->mInfoTag;
   char t[9] = {};
   for (int i = 0; i < 8; ++i) {
-    t[i] = char((tag >> (56 - 8 * i)) & 0xFF);
+    t[i] = static_cast<char>((tag >> (56 - 8 * i)) & 0xFF);
   }
   for (char& c : t) {
     if (c == 0) {
@@ -634,9 +636,9 @@ void dump_panes(J2DPane* p, int depth) {
   }
   ::zm::dev(
       "ring pane {:>{}}{} kind {:#x} vis {} pos ({:.0f}, {:.0f}) size ({:.0f}, {:.0f}) a {}{}",
-      "", depth * 2, t, int(p->getTypeID()), int(p->isVisible()),
-      p->getTranslateX(), p->getTranslateY(), p->getWidth(), p->getHeight(),
-      int(p->getAlpha()), extra);
+      "", depth * 2, t, static_cast<int>(p->getTypeID()),
+      static_cast<int>(p->isVisible()), p->getTranslateX(), p->getTranslateY(),
+      p->getWidth(), p->getHeight(), static_cast<int>(p->getAlpha()), extra);
   for (JSUTreeIterator<J2DPane> it(p->getFirstChild()); it != p->getEndChild();
        ++it) {
     dump_panes(it.getObject(), depth + 1);
@@ -804,7 +806,7 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
     // TP's bow (its own layers), then the arrow layer in the next buffer, as
     // TP's Bomb Arrows add the bomb
     n = ReadItemTex::g_orig(
-        u8(dItemNo_BOW_e), buf1, pic1, mods::arg<void*>(args, 3),
+        static_cast<u8>(dItemNo_BOW_e), buf1, pic1, mods::arg<void*>(args, 3),
         mods::arg<J2DPicture*>(args, 4), mods::arg<void*>(args, 5),
         mods::arg<J2DPicture*>(args, 6), mods::arg<void*>(args, 7),
         mods::arg<J2DPicture*>(args, 8), mods::arg<int>(args, 9));
@@ -835,8 +837,9 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
   } else {
     // (no converted icon: a combined arrow shows the bow, a WW item TP's icon
     // of its number)
-    const u8 fallback =
-        name != nullptr && item >= kTpBowFire ? u8(dItemNo_BOW_e) : item;
+    const u8 fallback = name != nullptr && item >= kTpBowFire
+                            ? static_cast<u8>(dItemNo_BOW_e)
+                            : item;
     n = ReadItemTex::g_orig(
         fallback, buf1, pic1, mods::arg<void*>(args, 3),
         mods::arg<J2DPicture*>(args, 4), mods::arg<void*>(args, 5),
@@ -853,7 +856,8 @@ void on_item_color(ModContext*, void* args, void*, void*) {
   J2DPicture* p1 = mods::arg<J2DPicture*>(args, 1);
   // TP's bow colours, the arrow layer as it is
   if (item >= kTpBowFire && item <= kTpBowLight) {
-    SetItemColor::g_orig(u8(dItemNo_BOW_e), p1, nullptr, nullptr, nullptr);
+    SetItemColor::g_orig(static_cast<u8>(dItemNo_BOW_e), p1, nullptr, nullptr,
+                         nullptr);
     for (int k = 2; k <= 4; ++k) {
       if (J2DPicture* p = mods::arg<J2DPicture*>(args, k)) {
         p->setBlackWhite(JUtility::TColor(0, 0, 0, 0),
@@ -918,7 +922,8 @@ void on_meter_draw_xy(ModContext*, void* args, void*, void*) {
   }
   const int cur = d->field_0x76c[no];
   const int n = dMeter2Info_readItemTexture(
-      u8(kTpBowFire + (a - kRingFireArrow)), d->mpItemXYTex[no][cur][0],
+      static_cast<u8>(kTpBowFire + (a - kRingFireArrow)),
+      d->mpItemXYTex[no][cur][0],
       static_cast<J2DPicture*>(d->mpItemXY[no]->getPanePtr()),
       d->mpItemXYTex[no][cur][1], d->mpItemXYPane[no], nullptr, nullptr,
       nullptr, nullptr, -1);
@@ -1000,8 +1005,8 @@ void lab_items_xy() {
       // needs TP's bow, ZM_DEV_ITEM=bow)
       const bool arrow =
           i == kRingFireArrow || i == kRingIceArrow || i == kRingLightArrow;
-      dComIfGs_setMixItemIndex(b, arrow ? u8(SLOT_4) : kNone);
-      dComIfGs_setSelectItemIndex(b, u8(kRingSlot0 + i));
+      dComIfGs_setMixItemIndex(b, arrow ? static_cast<u8>(SLOT_4) : kNone);
+      dComIfGs_setSelectItemIndex(b, static_cast<u8>(kRingSlot0 + i));
       dComIfGp_setSelectItem(b);
       ::zm::dev("lab: {} on {}", kInfo[i].name, b == 0 ? "X" : "Y");
     }
@@ -1013,13 +1018,13 @@ void lab_items_xy() {
 // ---- API (zm_ww_ring.hpp) ----
 bool ww_item_owned(int item) {
   return item >= 0 && item < kRingCount &&
-         dComIfGs_isItemFirstBit(u8(kTpRingItem0 + item)) != 0;
+         dComIfGs_isItemFirstBit(static_cast<u8>(kTpRingItem0 + item)) != 0;
 }
 void ww_item_grant(int item) {
   if (item < 0 || item >= kRingCount) {
     return;
   }
-  dComIfGs_onItemFirstBit(u8(kTpRingItem0 + item));
+  dComIfGs_onItemFirstBit(static_cast<u8>(kTpRingItem0 + item));
   // WW's item_func_deku_leaf: the Deku Leaf brings the magic meter (16) if he
   // has none yet
   if (item == kRingDekuLeaf && !magic_granted()) {
@@ -1030,7 +1035,7 @@ void ww_item_take(int item) {
   if (item < 0 || item >= kRingCount) {
     return;
   }
-  dComIfGs_offItemFirstBit(u8(kTpRingItem0 + item));
+  dComIfGs_offItemFirstBit(static_cast<u8>(kTpRingItem0 + item));
   // off X / Y too (TP's setSelectItem clears a button whose item is gone)
   for (int b = 0; b < 2; ++b) {
     if (dComIfGs_getSelectItemIndex(b) == kRingSlot0 + item ||
@@ -1054,7 +1059,7 @@ int ww_ring_arrow(int btn) {
 u8 ww_ring_select(int btn) {
   const int a = ww_ring_arrow(btn);
   if (a >= 0) {
-    return u8(kTpBowFire + (a - kRingFireArrow));
+    return static_cast<u8>(kTpBowFire + (a - kRingFireArrow));
   }
   return dComIfGp_getSelectItem(btn);
 }
@@ -1096,7 +1101,7 @@ ModResult install_ring_hooks(ModError* error) {
   };
   for (auto& r : res) {
     if (r.r != MOD_OK) {
-      ::zm::dev("ring: could not hook {} ({})", r.name, int(r.r));
+      ::zm::dev("ring: could not hook {} ({})", r.name, static_cast<int>(r.r));
     }
   }
   return MOD_OK;

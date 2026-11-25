@@ -252,10 +252,10 @@ constexpr Line
 void tag(std::vector<u8>& o, u8 group, u16 type,
          std::initializer_list<u8> args) {
   o.push_back(0x1A);
-  o.push_back(u8(5 + args.size()));
+  o.push_back(static_cast<u8>(5 + args.size()));
   o.push_back(group);
-  o.push_back(u8(type >> 8));
-  o.push_back(u8(type));
+  o.push_back(static_cast<u8>(type >> 8));
+  o.push_back(static_cast<u8>(type));
   for (u8 a : args) {
     o.push_back(a);
   }
@@ -387,7 +387,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
     if (*p == ' ') {
       lastSpace = o.size();
     }
-    o.push_back(u8(*p));
+    o.push_back(static_cast<u8>(*p));
     ++col;
     ++p;
     if (col > kWrap && lastSpace != std::string::npos) {

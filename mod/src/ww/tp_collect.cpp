@@ -142,7 +142,7 @@ void copy_text(TEXT_SPAN dst, const char* src) {
 void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
                     f32 k) {
   keep->push_back({p, p->getAlpha()});
-  p->setAlpha(u8(p->getAlpha() * k));
+  p->setAlpha(static_cast<u8>(p->getAlpha() * k));
   for (JSUTreeIterator<J2DPane> it(p->getFirstChild()); it != p->getEndChild();
        ++it) {
     set_alpha_tree(it.getObject(), keep, k);
@@ -217,7 +217,7 @@ class ZmButton : public J2DPane {
     }
     if (!link_switch_allowed()) {  // greyed: dimmed
       for (J2DPane* c : mMoved) {
-        set_alpha_tree(c, &mAlphas, f32(g_look.dim) / 255.0f);
+        set_alpha_tree(c, &mAlphas, static_cast<f32>(g_look.dim) / 255.0f);
       }
     }
     // narrow windows (taller than 4:3): TP's layout narrows there and its text
@@ -567,7 +567,7 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
   if (burn != 0) {
     a->field_0x2fcb = burn;
     ::zm::dev("shield: menu closed, WW Link's shield burns on (timer {})",
-              int(burn));
+              static_cast<int>(burn));
   }
 }
 }  // namespace

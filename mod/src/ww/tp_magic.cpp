@@ -170,7 +170,7 @@ void apply_counts() {
     if (max < 0) {
       max = 0;
     }
-    dComIfGs_setMaxMagic(u8(max));
+    dComIfGs_setMaxMagic(static_cast<u8>(max));
     info.mItemMaxMagicCount = 0;
   }
   if (info.mItemMagicCount != 0) {
@@ -179,7 +179,7 @@ void apply_counts() {
       if (magic < 0) {
         magic = 0;
       }
-      dComIfGs_setMagic(u8(magic));
+      dComIfGs_setMagic(static_cast<u8>(magic));
     }
     info.mItemMagicCount = 0;
   }
@@ -206,7 +206,8 @@ void update_shown(const dMeter2_c* meter) {
   if (g_shown < magic) {
     g_shown = std::fmin(magic, g_shown + kFillRate);
     if ((++g_step & 1) == 0) {
-      ww_se_start(kSeGaugeInc, nullptr, u32(g_shown / (2.0f * kFillRate)), 0);
+      ww_se_start(kSeGaugeInc, nullptr,
+                  static_cast<u32>(g_shown / (2.0f * kFillRate)), 0);
     }
   } else if (g_shown > magic) {
     g_shown = std::fmax(magic, g_shown - kFillRate);
@@ -219,7 +220,7 @@ void update_shown(const dMeter2_c* meter) {
   } else {
     g_step = 0;
   }
-  item_info().mItemNowMagicCount = s16(g_shown + 0.5f);
+  item_info().mItemNowMagicCount = static_cast<s16>(g_shown + 0.5f);
 }
 
 // TP's oxygen gauge sits in TP's magic meter row: one row down while the WW
@@ -235,7 +236,8 @@ void oxygen_row() {
     s_base = g_drawHIO.mOxygenMeterPosY;
   }
   g_drawHIO.mOxygenMeterPosY =
-      s_base + (magic_granted() && !link_tp_mode() ? float(s_shift) : 0.0f);
+      s_base +
+      (magic_granted() && !link_tp_mode() ? static_cast<float>(s_shift) : 0.0f);
 }
 
 // ZM_DEV_MAGICTABLE=1: which of TP's drop tables (res/ItemTable/item_table.bin)
@@ -278,7 +280,7 @@ void lab_save() {
   static const bool s_have = env_ints("ZM_DEV_MAGICSAVE", s_at, 1) > 0;
   static int s_state = 0;
   static u8 s_buf[QUEST_LOG_SIZE * 3];
-  if (!s_have || g_frame < u32(s_at[0]) || s_state >= 3) {
+  if (!s_have || g_frame < static_cast<u32>(s_at[0]) || s_state >= 3) {
     return;
   }
   if (s_state == 0) {
@@ -301,8 +303,9 @@ void lab_save() {
     mDoMemCdRWm_SetCheckSumGameData(s_buf, dComIfGs_getDataNum());
     g_mDoMemCd_control.save(s_buf, sizeof(s_buf), 0);
     zm::dev("lab: saving slot {} (card load {}) with magic {}/{}",
-            int(dComIfGs_getDataNum()) + 1, st, int(dComIfGs_getMagic()),
-            int(dComIfGs_getMaxMagic()));
+            static_cast<int>(dComIfGs_getDataNum()) + 1, st,
+            static_cast<int>(dComIfGs_getMagic()),
+            static_cast<int>(dComIfGs_getMaxMagic()));
     s_state = 2;
   } else if (s_state == 2) {
     const s32 r = mDoMemCd_SaveSync();
@@ -343,24 +346,26 @@ void lab_magic() {
       if (now < 0) {
         now = dComIfGs_getMaxMagic();  // lab: full unless told
       }
-      dComIfGs_setMagic(
-          u8(now > dComIfGs_getMaxMagic() ? dComIfGs_getMaxMagic() : now));
-      zm::dev("lab: magic {}/{} (flag {})", int(dComIfGs_getMagic()),
-              int(dComIfGs_getMaxMagic()), int(dComIfGs_isGetMagicUseFlag()));
+      dComIfGs_setMagic(static_cast<u8>(
+          now > dComIfGs_getMaxMagic() ? dComIfGs_getMaxMagic() : now));
+      zm::dev("lab: magic {}/{} (flag {})",
+              static_cast<int>(dComIfGs_getMagic()),
+              static_cast<int>(dComIfGs_getMaxMagic()),
+              static_cast<int>(dComIfGs_isGetMagicUseFlag()));
     }
   }
   static int s_cost[2] = {0, 90};
   static const bool s_haveCost = env_ints("ZM_DEV_MAGICCOST", s_cost, 2) > 0;
   if (s_haveCost && s_cost[1] > 0 && magic_granted() &&
-      g_frame % u32(s_cost[1]) == 0) {
-    dComIfGp_setItemMagicCount(s16(-s_cost[0]));
+      g_frame % static_cast<u32>(s_cost[1]) == 0) {
+    dComIfGp_setItemMagicCount(static_cast<s16>(-s_cost[0]));
     zm::dev("lab: magic cost {}", s_cost[0]);
   }
   // ZM_DEV_MAGICUP=frames: WW's upgrade after that many frames (the meter
   // grows)
   static int s_up[1] = {0};
   static const bool s_haveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
-  if (s_haveUp && g_frame == u32(s_up[0])) {
+  if (s_haveUp && g_frame == static_cast<u32>(s_up[0])) {
     magic_upgrade();
     zm::dev("lab: magic upgrade");
   }
@@ -370,7 +375,7 @@ void lab_magic() {
   static int s_drop[3] = {0, 150, 0};
   static const bool s_haveDrop = env_ints("ZM_DEV_JARDROP", s_drop, 3) > 0;
   if (s_haveDrop && s_drop[0] > 0 && g_frame > 60 &&
-      g_frame % u32(s_drop[0]) == 0) {
+      g_frame % static_cast<u32>(s_drop[0]) == 0) {
     fopAc_ac_c* pl = daPy_getPlayerActorClass();
     const u8* t = static_cast<const u8*>(dComIfGp_getItemTable());
     if (pl && t) {
@@ -441,10 +446,11 @@ void box(J2DGrafContext* g, float x0, float y0, float x1, float y1,
 }
 
 JUtility::TColor rgba(int r, int gr, int b, float a) {
-  return JUtility::TColor(u8(r), u8(gr), u8(b),
-                          u8(a < 0     ? 0
-                             : a > 255 ? 255
-                                       : a));
+  return JUtility::TColor(static_cast<u8>(r), static_cast<u8>(gr),
+                          static_cast<u8>(b),
+                          static_cast<u8>(a < 0     ? 0
+                                          : a > 255 ? 255
+                                                    : a));
 }
 
 void draw_meter(dMeter2Draw_c* d) {
@@ -569,9 +575,11 @@ void on_table_roll(ModContext*, void* args, void* retval, void*) {
   if (swappable && max != 0 && magic < max) {
     const JarTune& t = jar_tune();
     const int chance = t.share + (magic < max / 2 ? t.extra : 0);
-    if (cM_rndF(100.0f) < float(chance)) {
-      const u8 jar = cM_rndF(100.0f) < float(t.large) ? kLargeJar : kSmallJar;
-      zm::dev("magic jar: table {} {} -> {}", int(table), int(item),
+    if (cM_rndF(100.0f) < static_cast<float>(chance)) {
+      const u8 jar =
+          cM_rndF(100.0f) < static_cast<float>(t.large) ? kLargeJar : kSmallJar;
+      zm::dev("magic jar: table {} {} -> {}", static_cast<int>(table),
+              static_cast<int>(item),
               jar == kLargeJar ? "large jar" : "small jar");
       item = jar;
     }
@@ -588,7 +596,8 @@ void on_check_itemno(ModContext*, void* args, void* retval, void*) {
   u8 r;
   // (TP Link: TP's rule)
   if (is_jar(item) && !link_tp_mode()) {
-    r = magic_granted() ? u8(item) : u8(dItemNo_GREEN_RUPEE_e);
+    r = magic_granted() ? static_cast<u8>(item)
+                        : static_cast<u8>(dItemNo_GREEN_RUPEE_e);
   } else {
     r = CheckItemNo::g_orig(item);
   }
@@ -735,7 +744,8 @@ void on_item_execute(ModContext*, void* args, void* retval, void*) {
   static f32 s_fall = 0.0f;
   if (it->mAcch.ChkGroundLanding()) {
     ww_se_start(kSeJarBound, &it->current.pos,
-                u32(std::fmin(100.0f, std::fabs(s_fall) * 4.0f)), 0);
+                static_cast<u32>(std::fmin(100.0f, std::fabs(s_fall) * 4.0f)),
+                0);
   }
   if (it->speed.y != 0.0f) {
     s_fall = it->speed.y;
@@ -776,7 +786,8 @@ void hurricane_grant() { hurricane_byte() |= 4; }
 bool hurricane_learned() { return (hurricane_byte() & 4) != 0; }
 
 int magic_shown() {
-  return g_shown < 0.0f ? dComIfGs_getMagic() : int(g_shown + 0.5f);
+  return g_shown < 0.0f ? dComIfGs_getMagic()
+                        : static_cast<int>(g_shown + 0.5f);
 }
 
 void install_telescope_hooks();  // ww/tp_telescope.cpp

@@ -30,7 +30,8 @@ int env_int(const char* name) {
 void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
   const BOOL r = kn->mType == env_int("ZM_DEV_KNTYPE") ? FALSE : TRUE;
-  zm::dev("lab: Shade type {} {}", int(kn->mType), r ? "removed" : "kept");
+  zm::dev("lab: Shade type {} {}", static_cast<int>(kn->mType),
+          r ? "removed" : "kept");
   if (retval) {
     *static_cast<BOOL*>(retval) = r;
   }
@@ -51,9 +52,10 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
   static int s_tries = 0;
   if (s_evt > 0 && s_tries < 30) {
     if (s_tries++ == 0) {
-      zm::dev("lab: Shade type {} orders event {}", int(kn->mType), s_evt);
+      zm::dev("lab: Shade type {} orders event {}", static_cast<int>(kn->mType),
+              s_evt);
     }
-    kn->mEvtNo = u16(s_evt);
+    kn->mEvtNo = static_cast<u16>(s_evt);
   }
   KnEvtOrder::g_orig(kn);
 }

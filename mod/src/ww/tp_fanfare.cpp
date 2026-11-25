@@ -53,7 +53,7 @@ void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
   }
   Z2SeqMgr* seq = audio;
   g_pendingItem = item;
-  start_ww_fanfare(u32(seq->mFanfareID));
+  start_ww_fanfare(static_cast<u32>(seq->mFanfareID));
 }
 
 // TP's fanfare once it has started -> WW's (false: not an item fanfare)
@@ -95,7 +95,7 @@ void ww_fanfare_frame() {
     JAISoundHandle* main = seq->getMainBgmHandle();
     if (g_waitTpEnd && !seq->mFanfareHandle && g_fanfare == 0) {
       g_waitTpEnd = false;
-      g_gapLeft = int(g_zmFanfareGap * 30.0f);
+      g_gapLeft = static_cast<int>(g_zmFanfareGap * 30.0f);
       ::zm::dev("item get fanfare: TP's over, area music quiet {:.1f} s more",
                 g_zmFanfareGap);
     }

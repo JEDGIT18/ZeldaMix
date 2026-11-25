@@ -136,7 +136,7 @@ void arrow_lab() {
   };
   f32 dist = 500.0f;
   if (const char* c = std::strchr(e, ',')) {
-    dist = f32(std::atof(c + 1));
+    dist = static_cast<f32>(std::atof(c + 1));
   }
   for (const Kind& k : kKinds) {
     const size_t n = std::strlen(k.name);
@@ -146,11 +146,11 @@ void arrow_lab() {
     const s16 yaw = link->shape_angle.y;
     cXyz pos(link->current.pos.x + dist * cM_ssin(yaw), link->current.pos.y,
              link->current.pos.z + dist * cM_scos(yaw));
-    csXyz ang(0, s16(yaw + 0x8000), k.angleZ);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), k.angleZ);
     const fpc_ProcID id = fopAcM_create(
         k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
     ::zm::dev("lab: arrow gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
-              k.name, int(id), pos.x, pos.y, pos.z);
+              k.name, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
 }  // namespace
@@ -176,12 +176,13 @@ void magic_arrows_frame() {
       {0xBE, 0x78, 0x78}, {0x3C, 0x96, 0xE6}, {0x50, 0x50, 0x14}};
   static const f32 s_scale =
       std::getenv("ZM_DEV_TINTSCALE")
-          ? f32(std::atof(std::getenv("ZM_DEV_TINTSCALE")))
+          ? static_cast<f32>(std::atof(std::getenv("ZM_DEV_TINTSCALE")))
           : 0.25f;
   // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
   const s16* wwAmb = kAmb[((g_tintFlag >> 4) - 1) % 3];
-  const s16 amb[3] = {s16(wwAmb[0] * s_scale), s16(wwAmb[1] * s_scale),
-                      s16(wwAmb[2] * s_scale)};
+  const s16 amb[3] = {static_cast<s16>(wwAmb[0] * s_scale),
+                      static_cast<s16>(wwAmb[1] * s_scale),
+                      static_cast<s16>(wwAmb[2] * s_scale)};
   if (g_tintFlag < 0x40) {
     cLib_addCalc(&g_tintRatio, 1.0f, 0.5f, 0.1f, 0.001f);
     if (g_tintRatio >= 1.0f) {
@@ -195,15 +196,18 @@ void magic_arrows_frame() {
     }
   }
   dScnKy_env_light_c& env = g_env_light;
-  dKy_actor_addcol_amb_set(s16(amb[0] - env.actor_amb_col.r),
-                           s16(amb[1] - env.actor_amb_col.g),
-                           s16(amb[2] - env.actor_amb_col.b), g_tintRatio);
-  dKy_bg_addcol_amb_set(s16(amb[0] - env.bg_amb_col[0].r),
-                        s16(amb[1] - env.bg_amb_col[0].g),
-                        s16(amb[2] - env.bg_amb_col[0].b), g_tintRatio);
-  dKy_bg1_addcol_amb_set(s16(amb[0] - env.bg_amb_col[1].r),
-                         s16(amb[1] - env.bg_amb_col[1].g),
-                         s16(amb[2] - env.bg_amb_col[1].b), g_tintRatio);
+  dKy_actor_addcol_amb_set(static_cast<s16>(amb[0] - env.actor_amb_col.r),
+                           static_cast<s16>(amb[1] - env.actor_amb_col.g),
+                           static_cast<s16>(amb[2] - env.actor_amb_col.b),
+                           g_tintRatio);
+  dKy_bg_addcol_amb_set(static_cast<s16>(amb[0] - env.bg_amb_col[0].r),
+                        static_cast<s16>(amb[1] - env.bg_amb_col[0].g),
+                        static_cast<s16>(amb[2] - env.bg_amb_col[0].b),
+                        g_tintRatio);
+  dKy_bg1_addcol_amb_set(static_cast<s16>(amb[0] - env.bg_amb_col[1].r),
+                         static_cast<s16>(amb[1] - env.bg_amb_col[1].g),
+                         static_cast<s16>(amb[2] - env.bg_amb_col[1].b),
+                         g_tintRatio);
 }
 
 }  // namespace zm
