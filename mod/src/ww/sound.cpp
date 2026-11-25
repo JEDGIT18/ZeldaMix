@@ -550,7 +550,7 @@ void NoteCallback(u32 type, JASChannel*, JASDsp::TChannel*, void* data) {
 struct Param {
   f32 cur = 0.0f, step = 0.0f;
   s32 left = 0;
-  void set(f32 target, int time) {
+  void Set(f32 target, int time) {
     if (time <= 0) {
       cur = target;
       left = 0;
@@ -559,7 +559,7 @@ struct Param {
       left = time;
     }
   }
-  void tick() {
+  void Tick() {
     if (left > 0) {
       cur += step;
       --left;
@@ -787,28 +787,28 @@ struct Reader {
   const u8* s;
   size_t size;
   bool bad = false;
-  u8 b() {
+  u8 ReadU8() {
     if (t->pc >= size) {
       bad = true;
       return 0xFF;
     }
     return s[t->pc++];
   }
-  u16 h() {
-    const u16 hi = b();
-    return static_cast<u16>(hi << 8 | b());
+  u16 ReadU16() {
+    const u16 hi = ReadU8();
+    return static_cast<u16>(hi << 8 | ReadU8());
   }
-  u32 t24() {
-    const u32 hi = h();
-    return hi << 8 | b();
+  u32 ReadU24() {
+    const u32 hi = ReadU16();
+    return hi << 8 | ReadU8();
   }
 };
 
 // Moves the track's volume, pitch and pan one tick.
 void TickParams(Track* t) {
-  t->vol.tick();
-  t->pitch.tick();
-  t->pan.tick();
+  t->vol.Tick();
+  t->pitch.Tick();
+  t->pan.Tick();
 }
 
 // A track's volume, pitch and pan with its parents' (volume: also the game's
@@ -914,10 +914,10 @@ void Args(Reader& r, u8 op, u32 extra, u32* out) {
   u32 mask = (op == 0xD8 ? 0x155u : kArgs[op - 0xC0][1]) | extra;
   for (int i = 0; i < count; ++i, mask >>= 2) {
     switch (mask & 3) {
-      case 0: out[i] = r.b(); break;
-      case 1: out[i] = r.h(); break;
-      case 2: out[i] = r.t24(); break;
-      default: out[i] = ReadReg32(r.t, r.b()); break;
+      case 0: out[i] = r.ReadU8(); break;
+      case 1: out[i] = r.ReadU16(); break;
+      case 2: out[i] = r.ReadU24(); break;
+      default: out[i] = ReadReg32(r.t, r.ReadU8()); break;
     }
   }
 }
@@ -927,18 +927,18 @@ void Args(Reader& r, u8 op, u32 extra, u32* out) {
 bool Command(Reader& r, u8 op, u32 extra) {
   Track* t = r.t;
   if (op == 0xC4 || op == 0xC8) {  // call / jmp
-    const u8 fl = r.b();
+    const u8 fl = r.ReadU8();
     u32 dest;
     if (fl & 0x80) {
-      const u8 c = r.b();
+      const u8 c = r.ReadU8();
       dest = ReadReg32(t, c);
       if (fl & 0x40) {
-        const u32 offs = (fl & 0x20) ? ReadReg(t, r.b()) : r.t24();
+        const u32 offs = (fl & 0x20) ? ReadReg(t, r.ReadU8()) : r.ReadU24();
         const u32 at = offs + (dest & 0xFFFF) * 3;
         dest = at + 3 <= r.size ? Rd24(&r.s[at]) : 0xFFFFFF;
       }
     } else {
-      dest = r.t24();
+      dest = r.ReadU24();
     }
     if (Cond(t, fl)) {
       if (op == 0xC4) {
@@ -952,7 +952,7 @@ bool Command(Reader& r, u8 op, u32 extra) {
     return false;
   }
   if (op == 0xC6) {  // ret
-    if (Cond(t, r.b())) {
+    if (Cond(t, r.ReadU8())) {
       if (t->sp == 0) {
         return t->alive = false, true;
       }
@@ -1043,7 +1043,7 @@ bool Command(Reader& r, u8 op, u32 extra) {
     case 0xF3: t->volume_mode = static_cast<u8>(a[0]); break;
     case 0xFA: t->flag = 0; break;  // checkwave
     case 0xFB:  // printf: skip the string and its register list
-      while (r.b() != 0 && !r.bad) {
+      while (r.ReadU8() != 0 && !r.bad) {
       }
       break;
     // tempo and timebase: the sequence clock
@@ -1066,10 +1066,10 @@ void RegOp(Reader& r, u8 p) {
   if (p == 11) {
     i1 = 0, i2 = 11;
   } else if (p == 10) {
-    const u8 c = r.b();
+    const u8 c = r.ReadU8();
     i1 = c & 0xC, i2 = 10;
   } else if (p == 9) {
-    const u8 c = r.b();
+    const u8 c = r.ReadU8();
     i1 = c & 0xC, i2 = c & 0xF0;
     if (i1 == 8) {
       i1 = 16;
@@ -1077,17 +1077,17 @@ void RegOp(Reader& r, u8 p) {
   } else {
     i1 = p & 0xC, i2 = p & 3;
   }
-  const u8 dst = r.b();
+  const u8 dst = r.ReadU8();
   if (i2 == 10) {
-    r.b();  // table register (loadTbl): unused by the sound effects
+    r.ReadU8();  // table register (loadTbl): unused by the sound effects
   }
   s16 s0 = 0;
   switch (i1) {
-    case 0: s0 = static_cast<s16>(ReadReg(t, r.b())); break;
-    case 4: s0 = static_cast<s16>(r.b()); break;
-    case 12: s0 = static_cast<s16>(r.h()); break;
+    case 0: s0 = static_cast<s16>(ReadReg(t, r.ReadU8())); break;
+    case 4: s0 = static_cast<s16>(r.ReadU8()); break;
+    case 12: s0 = static_cast<s16>(r.ReadU16()); break;
     case 8: {
-      const u8 x = r.b();
+      const u8 x = r.ReadU8();
       s0 = static_cast<s16>((x & 0x80) ? x << 8 : (x << 8 | x << 1));
       break;
     }
@@ -1147,25 +1147,25 @@ void RegOp(Reader& r, u8 p) {
 void RunTrack(Track* t) {
   Reader r{t, t->sound->seq, t->sound->seq_size};
   for (int guard = 0; guard < 4096 && t->alive && !r.bad; ++guard) {
-    const u8 op = r.b();
+    const u8 op = r.ReadU8();
     if (op < 0x80) {  // note on (tww cmdNoteOn)
-      const u8 fl = r.b();
+      const u8 fl = r.ReadU8();
       u8 key = (fl & 0x80) ? static_cast<u8>(ReadReg(t, op)) : op;
       key = static_cast<u8>(key + t->transpose);
-      u8 vel = r.b();
+      u8 vel = r.ReadU8();
       if (vel & 0x80) {
         vel = static_cast<u8>(ReadReg(t, vel & 0x7F));
       }
       int nid = fl & 7;
       if (nid == 0) {
-        u8 gate = r.b();
+        u8 gate = r.ReadU8();
         if (gate & 0x80) {
           gate = static_cast<u8>(ReadReg(t, gate & 0x7F));
         }
         const int n = (fl >> 3) & 3;
         u32 len = 0;
         for (int i = 0; i < n; ++i) {
-          len = len << 8 | r.b();
+          len = len << 8 | r.ReadU8();
         }
         if (n == 1 && (len & 0x80)) {
           len = ReadReg(t, static_cast<u8>(len & 0x7F));
@@ -1186,13 +1186,13 @@ void RunTrack(Track* t) {
         nid = ReadReg(t, static_cast<u8>(nid - 1)) & 7;
       }
       if ((fl >> 5) & 1) {
-        r.b();  // skip samples (register)
+        r.ReadU8();  // skip samples (register)
       }
       NoteOn(t, nid, key, vel);
       continue;
     }
     if ((op & 0xF0) == 0x80 && !(op & 7)) {  // wait
-      t->wait = op == 0x80 ? r.b() : r.h();
+      t->wait = op == 0x80 ? r.ReadU8() : r.ReadU16();
       if (t->wait) {
         return;
       }
@@ -1201,13 +1201,13 @@ void RunTrack(Track* t) {
     if ((op & 0xF0) == 0x80 || op == 0xF9) {  // note off
       u8 o = op;
       if (op == 0xF9) {
-        const u8 x = r.b();
+        const u8 x = r.ReadU8();
         o = static_cast<u8>(0x80 + (ReadReg(t, x & 7) & 7) +
                             ((x & 0x80) ? 8 : 0));
       }
       u32 rel = 0;
       if (o & 8) {
-        rel = r.b();
+        rel = r.ReadU8();
         if (rel > 100) {
           rel = (rel - 98) * 20;
         }
@@ -1218,47 +1218,47 @@ void RunTrack(Track* t) {
     switch (op & 0xF0) {
       case 0x90: {  // setparam (tww cmdSetParam)
         const u8 p = op & 0xF;
-        const u8 target = r.b();
+        const u8 target = r.ReadU8();
         s16 data = 0;
         switch (p & 0xC) {
-          case 0: data = static_cast<s16>(ReadReg(t, r.b())); break;
-          case 4: data = static_cast<s16>(r.b()); break;
+          case 0: data = static_cast<s16>(ReadReg(t, r.ReadU8())); break;
+          case 4: data = static_cast<s16>(r.ReadU8()); break;
           case 8: {
-            const u8 x = r.b();
+            const u8 x = r.ReadU8();
             data = static_cast<s16>((x & 0x80) ? x << 8 : (x << 8 | x << 1));
             break;
           }
-          default: data = static_cast<s16>(r.h()); break;
+          default: data = static_cast<s16>(r.ReadU16()); break;
         }
         int time = 0;
         switch (p & 3) {
-          case 1: time = ReadReg(t, r.b()); break;
-          case 2: time = r.b(); break;
-          case 3: time = r.h(); break;
+          case 1: time = ReadReg(t, r.ReadU8()); break;
+          case 2: time = r.ReadU8(); break;
+          case 3: time = r.ReadU16(); break;
           default: break;
         }
         const f32 v = static_cast<f32>(data) / static_cast<f32>(0x7FFF);
         if (target == 0) {
-          t->vol.set(v, time);
+          t->vol.Set(v, time);
         }
         if (target == 1) {
-          t->pitch.set(v, time);
+          t->pitch.Set(v, time);
         }
         if (target == 3) {
-          t->pan.set(v, time);
+          t->pan.Set(v, time);
         }
         continue;
       }
       case 0xA0: RegOp(r, op & 0xF); continue;
       case 0xB0: {  // command with register arguments (tww RegCmd_Process)
         const int use_reg = (op >> 3) & 1, n = op & 7;
-        u8 cmd = r.b();
+        u8 cmd = r.ReadU8();
         if (use_reg) {
           cmd = static_cast<u8>(ReadReg(t, cmd));
         }
         u32 extra = 0;
         if (!use_reg || n) {
-          u8 c = r.b();
+          u8 c = r.ReadU8();
           u32 bits = 3;
           for (int i = 0; i < n + 1;
                ++i, c = static_cast<u8>(c << 1), bits <<= 2) {

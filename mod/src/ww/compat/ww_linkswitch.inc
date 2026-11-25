@@ -709,9 +709,9 @@ bool LinkPreviewDraw(daAlink_c* a) {
   // TP's wooden shields instead of the Hero's (ww_tpshield.inc)
   WwTpshieldDrawList(extra, update, effect, &n);
   g_hd_link.set_light_type(12);
-  g_hd_link.draw_model(a, g_body->mpCLModel, false, true);
+  g_hd_link.DrawModel(a, g_body->mpCLModel, false, true);
   for (int i = 0; i < n; ++i) {
-    g_hd_link.draw_model(a, extra[i], update[i], !effect[i]);
+    g_hd_link.DrawModel(a, extra[i], update[i], !effect[i]);
   }
   g_hd_link.set_light_type(10);
   return true;

@@ -916,7 +916,7 @@ struct WolfTint {
       }
     }
   }
-  void shell() {
+  void Shell() {
     if (!on || link->mEquipItem != 0x106 || link->mHeldItemModel == nullptr ||
         ww::g_zm_wolf_shell_off) {
       return;
@@ -997,16 +997,16 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
     // so animation blends took half as long.
     if (!WwBodyHidden()) {
       // not in first person (WW's draw)
-      g_hd_link.draw_model(link, model, false, kEnvDev != 2);
+      g_hd_link.DrawModel(link, model, false, kEnvDev != 2);
     } else if (const char* sleeves = WwBodyFirstPersonMaterial()) {
       // first-person bow: his sleeves only (HD)
-      g_hd_link.draw_model(link, model, false, true, sleeves);
+      g_hd_link.DrawModel(link, model, false, true, sleeves);
     }
     for (int i = 0; i < n; ++i) {
       // a burning wooden shield darkened (TP)
       const bool tint = WwTpshieldTint(link, extra[i], true);
-      g_hd_link.draw_model(link, extra[i], update[i],
-                           !effect[i] && kEnvDev != 2);
+      g_hd_link.DrawModel(link, extra[i], update[i],
+                          !effect[i] && kEnvDev != 2);
       if (tint) {
         WwTpshieldTint(link, extra[i], false);
       }
@@ -1019,7 +1019,7 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
     if (g_ww_puppet) {
       ww::ZmHorseDraw();
     }
-    wolf_tint.shell();  // TP's wolf shell (AL_WF) as TP draws it
+    wolf_tint.Shell();  // TP's wolf shell (AL_WF) as TP draws it
     if (kEnvDev != 3) {
       WwBodyDrawEffects();  // 2: unlit, 3: no effects
     }

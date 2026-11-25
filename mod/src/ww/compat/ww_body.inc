@@ -2927,7 +2927,7 @@ void ww_draw_hd_item(J3DModel* model) {
   }
   // then drawn as his body's models are (entry only, as WW's entryDL)
   model->calc();
-  g_hd_link.draw_model(link, model, false);
+  g_hd_link.DrawModel(link, model, false);
 }
 // (his magic arrows' WW effect models: their brk / btk set)
 void WwDrawHdEffect(J3DModel* model) {
@@ -2936,7 +2936,7 @@ void WwDrawHdEffect(J3DModel* model) {
     return;
   }
   model->calc();
-  g_hd_link.draw_model(link, model, false, false);
+  g_hd_link.DrawModel(link, model, false, false);
 }
 // A point within dist of the camera's eye (his first-person view: an effect
 // there would fill it)

@@ -273,7 +273,7 @@ uint32_t Gx2Bpp(uint32_t fmt) {
     case 0x22:
     case 0x23: return 128;
     default:
-      throw FormatError("unsupported GX2 surface format 0x" + View::hex(fmt));
+      throw FormatError("unsupported GX2 surface format 0x" + View::Hex(fmt));
   }
 }
 

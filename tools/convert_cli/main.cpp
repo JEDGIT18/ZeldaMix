@@ -51,7 +51,7 @@ namespace {
 int CmdTextures(const std::string& path, const std::string& outdir) {
   hd::bfres::File f(hd::ReadWholeFile(path));
   std::filesystem::create_directories(outdir);
-  for (const auto& name : f.texture_names()) {
+  for (const auto& name : f.TextureNames()) {
     try {
       auto t = f.texture(name);
       const auto& s = t.surface;
@@ -124,7 +124,7 @@ int CmdModel(const std::string& path, const std::string& model,
 // Prints every skeletal animation: frames, loop, rotation mode, bones, curves.
 int CmdAnims(const std::string& path) {
   hd::bfres::File f(hd::ReadWholeFile(path));
-  for (const auto& n : f.skeletal_anim_names()) {
+  for (const auto& n : f.SkeletalAnimNames()) {
     auto a = f.skeletal_anim(n);
     size_t curves = 0;
     for (const auto& b : a.bones) {
@@ -151,7 +151,7 @@ int CmdAnim(const std::string& path, const std::string& name) {
         b.base_scale[2], b.base_rot[0], b.base_rot[1], b.base_rot[2],
         b.base_trans[0], b.base_trans[1], b.base_trans[2], b.curves.size());
     for (const auto& c : b.curves) {
-      std::printf(" [%02X@0:%.2f]", c.target_offset, c.eval(0));
+      std::printf(" [%02X@0:%.2f]", c.target_offset, c.Eval(0));
     }
     std::printf("\n");
   }
@@ -212,7 +212,7 @@ int CmdSkel(const std::string& path, const std::string& model) {
 int CmdMatanims(const std::string& path, const std::string& filter) {
   hd::bfres::File f(hd::ReadWholeFile(path));
   for (int group : {4, 5}) {
-    for (const auto& n : f.shader_param_anim_names(group)) {
+    for (const auto& n : f.ShaderParamAnimNames(group)) {
       if (n.find(filter) == std::string::npos) {
         continue;
       }
@@ -229,7 +229,7 @@ int CmdMatanims(const std::string& path, const std::string& filter) {
             std::printf(" curve@%02X:", c.target_offset);
             for (float fr = 0; fr <= static_cast<float>(a.frame_count);
                  fr += (a.frame_count <= 20 ? 1 : 5)) {
-              std::printf(" %.2f", c.eval(fr));
+              std::printf(" %.2f", c.Eval(fr));
             }
           }
           std::printf("\n");

@@ -126,21 +126,21 @@ std::vector<SkinnedShape> SkinBindPose(const bfres::Model& m) {
       float p[4] = {0, 0, 0, 1}, n[4] = {0, 1, 0, 0}, c[4] = {1, 1, 1, 1},
             u[4] = {0, 0, 0, 0};
       float idx[4] = {0, 0, 0, 0}, wt[4] = {1, 0, 0, 0};
-      vb.read(*p0, vi, p);
+      vb.Read(*p0, vi, p);
       if (n0) {
-        vb.read(*n0, vi, n);
+        vb.Read(*n0, vi, n);
       }
       if (c0) {
-        vb.read(*c0, vi, c);
+        vb.Read(*c0, vi, c);
       }
       if (u0) {
-        vb.read(*u0, vi, u);
+        vb.Read(*u0, vi, u);
       }
       if (i0) {
-        vb.read(*i0, vi, idx);
+        vb.Read(*i0, vi, idx);
       }
       if (w0) {
-        vb.read(*w0, vi, wt);
+        vb.Read(*w0, vi, wt);
       }
 
       std::array<int, 4> joints{-1, -1, -1, -1};

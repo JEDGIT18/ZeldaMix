@@ -436,7 +436,7 @@ struct Msbt {
   size_t txt = 0;      // offset of the TXT2 block's data; 0 when there is none
   uint32_t count = 0;  // messages in TXT2
   // These read a value at `o` in the file's byte order.
-  uint32_t u32(size_t o) const {
+  uint32_t U32(size_t o) const {
     return be ? (static_cast<uint32_t>(d[o]) << 24 |
                  static_cast<uint32_t>(d[o + 1]) << 16 |
                  static_cast<uint32_t>(d[o + 2]) << 8 | d[o + 3])
@@ -444,7 +444,7 @@ struct Msbt {
                  static_cast<uint32_t>(d[o + 2]) << 16 |
                  static_cast<uint32_t>(d[o + 1]) << 8 | d[o]);
   }
-  uint16_t u16(size_t o) const {
+  uint16_t U16(size_t o) const {
     return be ? static_cast<uint16_t>(d[o] << 8 | d[o + 1])
               : static_cast<uint16_t>(d[o + 1] << 8 | d[o]);
   }
@@ -453,26 +453,26 @@ struct Msbt {
       throw FormatError("msbt: bad header");
     }
     be = d[8] == 0xFE;
-    const int n = u16(0x0E);
+    const int n = U16(0x0E);
     size_t off = 0x20;
     for (int i = 0; i < n && off + 0x10 <= d.size(); ++i) {
-      const uint32_t sz = u32(off + 4);
+      const uint32_t sz = U32(off + 4);
       const size_t body = off + 0x10;
       if (std::memcmp(&d[off], "LBL1", 4) == 0) {
-        const uint32_t slots = u32(body);
+        const uint32_t slots = U32(body);
         for (uint32_t k = 0; k < slots; ++k) {
-          const uint32_t nl = u32(body + 4 + 8 * k), lo = u32(body + 8 + 8 * k);
+          const uint32_t nl = U32(body + 4 + 8 * k), lo = U32(body + 8 + 8 * k);
           size_t p = body + lo;
           for (uint32_t m = 0; m < nl; ++m) {
             const int len = d[p];
             labels[std::string(reinterpret_cast<const char*>(&d[p + 1]), len)] =
-                u32(p + 1 + len);
+                U32(p + 1 + len);
             p += 5 + len;
           }
         }
       } else if (std::memcmp(&d[off], "TXT2", 4) == 0) {
         txt = body;
-        count = u32(body);
+        count = U32(body);
       }
       off = (body + sz + 15) & ~static_cast<size_t>(15);
     }
@@ -484,15 +484,15 @@ struct Msbt {
     if (it == labels.end() || txt == 0 || it->second >= count) {
       return {};
     }
-    size_t p = txt + u32(txt + 4 + 4 * it->second);
+    size_t p = txt + U32(txt + 4 + 4 * it->second);
     std::u16string out;
     while (p + 1 < d.size()) {
-      const uint16_t c = u16(p);
+      const uint16_t c = U16(p);
       if (c == 0) {
         break;
       }
       if (c == 0x0E) {
-        const uint16_t grp = u16(p + 2), len = u16(p + 6);
+        const uint16_t grp = U16(p + 2), len = U16(p + 6);
         if (grp == 3) {
           out.push_back(static_cast<char16_t>(1));
         }

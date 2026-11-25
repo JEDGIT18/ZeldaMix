@@ -175,7 +175,7 @@ class ZmButton : public J2DPane {
   // Save's children under this pane while it draws, with this button's label
   // and look
   void drawSelf(f32, f32, Mtx*) override {
-    restore();  // (a draw that never reached the restorer)
+    Restore();  // (a draw that never reached the restorer)
     if (src_ == nullptr || restore_ == nullptr) {
       return;
     }
@@ -244,7 +244,7 @@ class ZmButton : public J2DPane {
   }
   void drawSelf(f32, f32) override {}
   // Save's children back home (ZmRestore, the last child, after they drew)
-  void restore() {
+  void Restore() {
     if (!grafted_) {
       return;
     }
@@ -293,7 +293,7 @@ class ZmButton : public J2DPane {
 
 void ZmRestore::drawSelf(f32, f32, Mtx*) {
   if (ZmButton* b = static_cast<ZmButton*>(getParentPane())) {
-    b->restore();
+    b->Restore();
   }
 }
 
@@ -535,14 +535,14 @@ void OnDraw(ModContext*, void* args, void*, void*) {
   CollectDraw::g_orig(c);
   // (TP's screen drew: Save's children back, in case the restorer didn't draw)
   if (g_button != nullptr) {
-    g_button->restore();
+    g_button->Restore();
   }
 }
 // The screen (and the button in its pane tree) goes with the menu
 void OnDelete(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   if (g_button != nullptr) {
-    g_button->restore();
+    g_button->Restore();
   }
   g_button = nullptr;
   CollectDelete::g_orig(c);

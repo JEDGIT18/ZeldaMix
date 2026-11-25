@@ -96,7 +96,7 @@ HdLink::HdLink()
 HdLink::~HdLink() = default;
 J3DLightObj* HdLink::own_light(int k) const { return &own_lights_[k]; }
 
-uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
+uint8_t* HdLink::LoadFile(const std::string& path, size_t& size) {
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (!f) {
     return nullptr;
@@ -116,8 +116,8 @@ uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
   return buf;
 }
 
-bool HdLink::load(const std::string& dir, std::string& error) {
-  unload();
+bool HdLink::Load(const std::string& dir, std::string& error) {
+  Unload();
   dir_ = dir;
   heap_ = JKRExpHeap::create(kHeapSize, mDoExt_getGameHeap(), false);
   if (!heap_) {
@@ -126,10 +126,10 @@ bool HdLink::load(const std::string& dir, std::string& error) {
   }
   HeapScope scope(heap_);
   size_t size = 0;
-  uint8_t* bmd = load_file(dir + "/models/cl.bmd", size);
+  uint8_t* bmd = LoadFile(dir + "/models/cl.bmd", size);
   if (!bmd) {
     error = "missing " + dir + "/models/cl.bmd";
-    unload();
+    Unload();
     return false;
   }
   // Same path as TP's own 'BMDR' models: load, material anims, light mask,
@@ -137,7 +137,7 @@ bool HdLink::load(const std::string& dir, std::string& error) {
   cl_data_ = dRes_info_c::loaderBasicBmd('BMDR', bmd);
   if (!cl_data_) {
     error = "TP's J3D loader rejected cl.bmd";
-    unload();
+    Unload();
     return false;
   }
   // differed DL flags: TP's usual 0x11000084 (TEV regs, fog, ambient, lights) +
@@ -145,7 +145,7 @@ bool HdLink::load(const std::string& dir, std::string& error) {
   cl_ = mDoExt_J3DModel__create(cl_data_, 0x80000, 0x11000085);
   if (!cl_) {
     error = "could not create the HD Link model";
-    unload();
+    Unload();
     return false;
   }
   cl_data_->getJointNodePointer(kJntClEye)->setCallBack(FaceOverlayLiftCb);
@@ -170,7 +170,7 @@ bool HdLink::load(const std::string& dir, std::string& error) {
   return true;
 }
 
-void HdLink::unload() {
+void HdLink::Unload() {
   anims_.clear();
   cur_anim_.clear();
   cl_ = nullptr;
@@ -182,7 +182,7 @@ void HdLink::unload() {
   }
 }
 
-J3DAnmTransform* HdLink::anim(const std::string& name) {
+J3DAnmTransform* HdLink::Anim(const std::string& name) {
   auto it = anims_.find(name);
   if (it != anims_.end()) {
     return it->second;
@@ -192,7 +192,7 @@ J3DAnmTransform* HdLink::anim(const std::string& name) {
   }
   HeapScope scope(heap_);
   size_t size = 0;
-  uint8_t* bck = load_file(dir_ + "/anims/" + name + ".bck", size);
+  uint8_t* bck = LoadFile(dir_ + "/anims/" + name + ".bck", size);
   J3DAnmTransform* a =
       bck ? static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(bck))
           : nullptr;
@@ -203,7 +203,7 @@ J3DAnmTransform* HdLink::anim(const std::string& name) {
   return a;
 }
 
-bool HdLink::play(const std::string& name, float rate, bool loop, float morf) {
+bool HdLink::Play(const std::string& name, float rate, bool loop, float morf) {
   (void)morf;
   if (!cl_) {
     return false;
@@ -212,7 +212,7 @@ bool HdLink::play(const std::string& name, float rate, bool loop, float morf) {
     bck_->setPlaySpeed(rate);
     return true;
   }
-  J3DAnmTransform* a = anim(name);
+  J3DAnmTransform* a = Anim(name);
   if (!a) {
     return false;
   }
@@ -226,20 +226,20 @@ bool HdLink::play(const std::string& name, float rate, bool loop, float morf) {
   return true;
 }
 
-void HdLink::choose_anim_from(daAlink_c* link) {
+void HdLink::ChooseAnimFrom(daAlink_c* link) {
   const float speed = std::fabs(link->speedF);
   if (link->speed.y < -8.0f && !link->mLinkAcch.ChkGroundHit()) {
-    play("fall", 1.0f, true, 5.0f);
+    Play("fall", 1.0f, true, 5.0f);
   } else if (speed < 1.0f) {
-    play("waits", 1.0f, true, 5.0f);
+    Play("waits", 1.0f, true, 5.0f);
   } else if (speed < 9.0f) {
-    play("walk", std::max(0.5f, speed / 5.0f), true, 5.0f);
+    Play("walk", std::max(0.5f, speed / 5.0f), true, 5.0f);
   } else {
-    play("dash", std::max(0.8f, speed / 17.0f), true, 5.0f);
+    Play("dash", std::max(0.8f, speed / 17.0f), true, 5.0f);
   }
 }
 
-void HdLink::calc(daAlink_c* link) {
+void HdLink::Calc(daAlink_c* link) {
   if (!cl_) {
     return;
   }
@@ -285,7 +285,7 @@ static int FaceOverlayLiftCb(J3DJoint* joint, int timing) {
   return 1;
 }
 
-void HdLink::draw(daAlink_c* link) { draw_model(link, cl_); }
+void HdLink::Draw(daAlink_c* link) { DrawModel(link, cl_); }
 
 // dev (ZM_DEV_MATDUMP=1): each model's materials once - colour channels, TEV
 // stages (raw GX fields), K selects, material / ambient colours - TP Link's
@@ -501,7 +501,7 @@ static f32 s_toon_key_min = [] {
   // (light 0's luminance at him, 0..1: about 5 / 255)
   return v ? static_cast<f32>(std::atof(v)) : 0.02f;
 }();
-void HdLink::aim_toon_light(daAlink_c* link) {
+void HdLink::AimToonLight(daAlink_c* link) {
   MtxP view = j3dSys.getViewMtx();
   if (view == nullptr) {
     return;
@@ -570,8 +570,8 @@ void HdLink::aim_toon_light(daAlink_c* link) {
   toon_aimed_ = true;
 }
 
-void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
-                        const char* only_material) {
+void HdLink::DrawModel(daAlink_c* link, J3DModel* model, bool update, bool lit,
+                       const char* only_material) {
   if (!model) {
     return;
   }
@@ -638,7 +638,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
         tb->setTevKColor(3, &a);
       }
     }
-    aim_toon_light(link);
+    AimToonLight(link);
     // his body (WW's own instance of cl)
     if (data == cl_data_ && only_material == nullptr) {
       MtxP e = model->getAnmMtx(kJntClEye);
@@ -647,7 +647,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
   }
 
   // Light 1: a unit-strength light from the strongest of TP's lights on him
-  // (aim_toon_light), for the toon ramp lookup (channel 1).
+  // (AimToonLight), for the toon ramp lookup (channel 1).
   J3DLightInfo& toon = *toon_light_->getLightInfo();
   toon = *link->tevStr.mLightObj.getLightInfo();
   toon.mColor = GXColor{255, 255, 255, 255};

@@ -124,7 +124,7 @@ void FrameUpdate() {
   if (g_conv == Conv::kDone && !g_hd_link.loaded() && !g_load_tried) {
     g_load_tried = true;
     std::string err;
-    if (!g_hd_link.load(out, err)) {
+    if (!g_hd_link.Load(out, err)) {
       mods::log::error("HD Link failed to load: {}", err);
       Toast("ZeldaMix", "Wind Waker Link could not be loaded: " + err,
             "warning");
@@ -145,7 +145,7 @@ void Shutdown() {
   }
   WwBodyDestroy();
   WwResUnload();
-  g_hd_link.unload();
+  g_hd_link.Unload();
 }
 
 }  // namespace zm
