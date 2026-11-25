@@ -1,3 +1,4 @@
+// GameCube RARC, J3D model and BTI readers: see gc_j3d.hpp.
 #include "hd/gc_j3d.hpp"
 
 #include "hd/archive.hpp"
@@ -59,6 +60,7 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
 
 namespace {
 
+// Returns the strings of the J3D name table at `off`.
 std::vector<std::string> name_table(const View& v, size_t off) {
   std::vector<std::string> out;
   const uint16_t n = v.u16(off);
@@ -69,6 +71,7 @@ std::vector<std::string> name_table(const View& v, size_t off) {
   return out;
 }
 
+// Returns `a` scaled to length 1; a near-zero vector is returned as it is.
 std::array<float, 3> normalize3(std::array<float, 3> a) {
   const float l = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
   if (l > 1.0e-8f) {
@@ -457,6 +460,7 @@ Model read_model(const Bytes& j3d) {
 
 namespace {
 
+// These expand a GX colour (RGB565, RGB5A3) into RGBA8 at `o`.
 void rgb565(uint16_t c, uint8_t* o) {
   o[0] = static_cast<uint8_t>(((c >> 11) & 31) * 255 / 31);
   o[1] = static_cast<uint8_t>(((c >> 5) & 63) * 255 / 63);
@@ -478,6 +482,8 @@ void rgb5a3(uint16_t c, uint8_t* o) {
   }
 }
 
+// Expands palette entry `c` into RGBA8 at `o`. `fmt` is the BTI palette
+// format: 0 IA8, 1 RGB565, anything else RGB5A3.
 void palette_color(uint8_t fmt, uint16_t c, uint8_t* o) {
   if (fmt == 0) {  // IA8: alpha, intensity
     o[0] = o[1] = o[2] = static_cast<uint8_t>(c & 0xFF);
