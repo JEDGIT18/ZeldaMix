@@ -77,6 +77,7 @@ bool ww_fast_iron_boots_on();
 #include "ww/ww_lockon_camera.hpp"
 #include "ww/battle_music.hpp"
 #include "dev.hpp"
+#include "ww/zm_ww_ring.hpp"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind

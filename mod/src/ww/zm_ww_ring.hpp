@@ -22,6 +22,8 @@
 
 #include <cstdint>
 
+#include "mods/api.h"
+
 namespace zm {
 
 // The ring's items; item n has TP number kTpRingItem0 + n and slot
@@ -64,6 +66,9 @@ bool ww_ring_any_owned();
 std::uint8_t ww_ring_select(int btn);  // see above (btn 0 = X, 1 = Y)
 // the WW arrow combined with the bow on btn (kRingFireArrow..), or -1
 int ww_ring_arrow(int btn);
+
+// Installs the hooks of the WW item ring.
+ModResult install_ring_hooks(ModError* error);
 
 }  // namespace zm
 

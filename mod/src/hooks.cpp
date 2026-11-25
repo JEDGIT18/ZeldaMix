@@ -38,14 +38,13 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "ww/battle_music.hpp"
 #include "dev.hpp"
 #include "ww/player_tu.hpp"
+#include "ww/zm_ww_ring.hpp"
 
 namespace zm {
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
 ModResult install_wolf_hooks(ModError* error);       // ww/tp_wolf.cpp
-// ww/tp_ring.cpp: the WW item ring
-ModResult install_ring_hooks(ModError* error);
 // ww/tp_dekuleaf.cpp: the Deku Leaf gust as TP's winds
 ModResult install_dekuleaf_hooks(ModError* error);
 // ww/tp_wolf.cpp: after each of Link's frames
