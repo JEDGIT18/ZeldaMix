@@ -1,7 +1,7 @@
 // Wind Waker's animation blend tables (tww m_Do_ext.cpp) on top of TP's J3D.
 // TP's versions lack the per-joint before/after callbacks and user area WW Link
 // uses to blend his upper and lower body and turn his head, and compute joints
-// via calc() rather than calc(jointNo). Included inside ww.
+// via calc() rather than calc(jointNo). Included in player_tu.cpp inside ww.
 
 // TP's m_Do_ext.cpp keeps this file-static; same body (tww has the same
 // function).
@@ -37,6 +37,7 @@ inline void mDoExt_setJ3DData(Mtx mtx, const J3DTransformInfo* info, u16 jnt) {
   J3DSys::mParentS.z = info->mScale.z;
 }
 
+// TP's blend table with the per-animation accessors under tww's names.
 struct mDoExt_MtxCalcAnmBlendTbl : public ::mDoExt_MtxCalcAnmBlendTbl {
   mDoExt_MtxCalcAnmBlendTbl(int num, mDoExt_AnmRatioPack* anm_ratio)
       : ::mDoExt_MtxCalcAnmBlendTbl(num, anm_ratio) {}
@@ -46,6 +47,9 @@ struct mDoExt_MtxCalcAnmBlendTbl : public ::mDoExt_MtxCalcAnmBlendTbl {
   }
 };
 
+// tww's blend table with the blend from the old frame (mOldFrame) and the
+// callbacks his code runs on each joint before and after its matrix is set;
+// they get `mUserArea`, the joint number, its transform and its rotation.
 struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
   typedef int (*CalcCallback)(uintptr_t, u16, J3DTransformInfo*, Quaternion*);
 
