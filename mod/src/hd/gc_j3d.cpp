@@ -419,22 +419,25 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
   };
   int bw = 8, bh = 4;
   switch (fmt) {
+    // I4, C4, CMPR
     case 0:
     case 8:
     case 0xE:
       bw = 8;
       bh = 8;
-      break;  // I4, C4, CMPR
+      break;
+    // I8, IA4, C8
     case 1:
     case 2:
     case 9:
       bw = 8;
       bh = 4;
-      break;  // I8, IA4, C8
+      break;
+    // IA8, RGB565, RGB5A3, RGBA8, C14X2
     default:
       bw = 4;
       bh = 4;
-      break;  // IA8, RGB565, RGB5A3, RGBA8, C14X2
+      break;
   }
   size_t p = img;
   for (uint32_t by = 0; by < h; by += uint32_t(bh)) {
@@ -495,9 +498,8 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
                   uint8_t(((i & 1) ? (b & 15) : (b >> 4)) * 17);
               break;
             }
-            case 1:
-              o[0] = o[1] = o[2] = o[3] = v.u8(p + size_t(i));
-              break;   // I8
+            // I8
+            case 1: o[0] = o[1] = o[2] = o[3] = v.u8(p + size_t(i)); break;
             case 2: {  // IA4
               const uint8_t b = v.u8(p + size_t(i));
               o[0] = o[1] = o[2] = uint8_t((b & 15) * 17);

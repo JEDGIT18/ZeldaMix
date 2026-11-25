@@ -428,8 +428,9 @@ void draw_meter(dMeter2Draw_c* d) {
   // TP's heart panes reach ~5 units left of / ~6.5 units below the heart drawn:
   // WWHD's frame starts under the first heart's left edge, 8 units under the
   // hearts (measured on a WWHD frame, 1280x720: heart pitch 28.6 px,
-  // frame 42.7..331.7 x 52..72, bar 57..65) bar left (frame left = 10 units
-  // before it)
+  // frame 42.7..331.7 x 52..72, bar 57..65)
+  //
+  // bar left (frame left = 10 units before it)
   const float x0 = left + (15.0f + s_tune[0]) * u;
   const float cy = bottom + (1.5f + 14.6f + s_tune[1]) * u;  // frame centre
   // bar length (190 at 16, 380 at 32)

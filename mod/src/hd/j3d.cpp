@@ -1041,7 +1041,9 @@ MatDesc describe(const Material& mat) {
         }
       } else if (mat.albedo2 >= 0) {
         // two scrolled copies of the texture multiplied: the moving band (stab
-        // flash streak) UV through texture matrices 0 and 1
+        // flash streak)
+        //
+        // UV through texture matrices 0 and 1
         d.texgens = {{1, 4, 30}, {1, 4, 33}};
         d.texNo = {mat.albedo, mat.albedo2};
         d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
@@ -1427,7 +1429,9 @@ void write_mat3(Writer& w, const Model& m) {
     mark(13);
     for (const auto& m : texMtxP) {
       // J3DTexMtxInfo: type, info, pad, center, scale, rotation, pad,
-      // translate, effect matrix info 0x80: Maya texture SRT
+      // translate, effect matrix
+      //
+      // info 0x80: Maya texture SRT
       w.u8(1);
       w.u8(m[5] != 0 ? 0x80 : 0);
       w.u16(0xFFFF);

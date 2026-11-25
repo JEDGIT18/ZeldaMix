@@ -182,8 +182,9 @@ BOOL daPy_lk_c::procZmHookshotWall() {
 // (user: both): he grabs within TP Link's reach (TP hangs him with his position
 // 214 below the bar: setRoofHangSwitch), and his hookshot grabs bars too (their
 // sphere set up as TP's Clawshot hang switches' are, types 3/4: l_sph_src2,
-// hookshot target + pull-Link status). TP Link: his position below the bar
-// while hanging
+// hookshot target + pull-Link status).
+//
+// TP Link: his position below the bar while hanging
 constexpr f32 kSwReachTp = 214.0f;
 // his wrists above TP's hang point (his hands over the bar; user)
 constexpr f32 kSwHandRaise = 8.0f;
@@ -392,8 +393,9 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 // reach the floor (checkLandHookshotHang, every frame: ww_hookactor.inc
 // zm_hook_roof_leave_check). While he is let down, the hookshot's tip stays at
 // the hook with its chain to his hand (zm_roof_chain_hold); letting go there
-// reels it back in, as WW's hookshot returns. his hands below the hook point
-// (the hookshot in his hands)
+// reels it back in, as WW's hookshot returns.
+//
+// his hands below the hook point (the hookshot in his hands)
 constexpr f32 kRoofHandDrop = 40.0f;
 constexpr f32 kRoofTurn = 1024.0f;
 constexpr f32 kRoofRise = 5.0f;
@@ -502,7 +504,9 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   current.pos = grip - s_roofHand;
   // and his head under the ceiling (user: in the ceiling - the rope poses hold
   // his hands at his chest): the top of his head (as last calculated) 10 below
-  // the hook point above his position, last frame
+  // the hook point
+  //
+  // above his position, last frame
   const f32 headUp = mHeadTopPos.y - (s_swTarget.y);
   if (s_roofCaught || mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() > 2.0f) {
     current.pos.y =

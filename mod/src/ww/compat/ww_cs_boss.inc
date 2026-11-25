@@ -179,8 +179,8 @@ bool zm_puppet_csboss(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (fresh) {
       zm_csb_put_away(b);
       // (the boss clear's one frame of PROC_LOOK_UP started it)
+      // (dProcLookUp_init)
       if (puppetAnm != daPy_lk_c::ANM_LOOKUP)
-        // (dProcLookUp_init)
         b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);
       puppetAnm = daPy_lk_c::ANM_LOOKUP;
       ::zm::dev("boss demo: TP look up to the heart -> WW lookup");

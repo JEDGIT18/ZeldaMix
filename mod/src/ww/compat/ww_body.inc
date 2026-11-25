@@ -222,7 +222,8 @@ inline bool ww_body_start(daPy_lk_c* b) {
 
 }  // namespace ww
 
-#include "gen/sheet_cut_types.gen.hpp"  // his sword moves as TP cut types (sheets/cut_types.json)
+// his sword moves as TP cut types (sheets/cut_types.json)
+#include "gen/sheet_cut_types.gen.hpp"
 
 namespace zm {
 
@@ -366,8 +367,9 @@ void guard_anim_rates() {
 // (subjectCamera: xyzRotateX(camRel, angX) then xyzRotateY, so the offset turns
 // with his pitch too), eye = 40 behind the centre along the aim, field of view
 // 50; eased in from TP's view over 10 frames (subjectCamera's start: centre +=
-// (target - centre) / framesLeft). ww_bow_camera ran this frame
-// (ww/tp_camera.cpp: its near plane)
+// (target - centre) / framesLeft).
+//
+// ww_bow_camera ran this frame (ww/tp_camera.cpp: its near plane)
 bool g_bowCameraActive = false;
 cXyz g_fpEye, g_fpDir(0.0f, 0.0f, 1.0f);  // its eye and view direction
 
@@ -944,13 +946,15 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
 
 // Lab only (scripts set ZM_DEV_*): the lab boots into a stage on an empty save.
 // Runs once per daAlink, whether WW Link's or TP's own code runs him
-// (ZM_DEV_TPLINK=1 compares with TP Link). lab enemy (ZM_DEV_BOKOBLIN), traced
+// (ZM_DEV_TPLINK=1 compares with TP Link).
+//
+// lab enemy (ZM_DEV_BOKOBLIN), traced
 fpc_ProcID g_labEnemy = fpcM_ERROR_PROCESS_ID_e;
 // the gale gallery's Keese (ZM_DEV_GALE), traced
 fpc_ProcID g_galeKeese = fpcM_ERROR_PROCESS_ID_e;
-fpc_ProcID g_labExtra[4] = {
-    fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
-    fpcM_ERROR_PROCESS_ID_e};  // more of them (ZM_DEV_BOKOBLIN_N), not traced
+// more of them (ZM_DEV_BOKOBLIN_N), not traced
+fpc_ProcID g_labExtra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
+                            fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
 void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link);  // bridge.cpp
 void ww_dev_helmasaurs_passive();                           // bridge.cpp
 fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link);   // bridge.cpp
@@ -1879,11 +1883,12 @@ bool ww_body_execute(daAlink_c* alink) {
   ww_bridge_set(alink, g_body);
   // What fopAc_Execute does for every TP actor before its execute: the
   // collision correction and the wall/line checks trace from old to current, so
-  // a stale old position lets him through walls. ZM_DEV_POS=x,y,z[,yawDeg]: put
-  // him there once his body runs (dungeon labs: past doors he can't open yet -
-  // WW Link doesn't start TP's door/talk/chest events), after TP's room start
-  // has placed him (ZM_DEV_POSDELAY=frames: later than 30, e.g. for a recording
-  // to be running first)
+  // a stale old position lets him through walls.
+  //
+  // ZM_DEV_POS=x,y,z[,yawDeg]: put him there once his body runs (dungeon labs:
+  // past doors he can't open yet - WW Link doesn't start TP's door/talk/chest
+  // events), after TP's room start has placed him (ZM_DEV_POSDELAY=frames:
+  // later than 30, e.g. for a recording to be running first)
   {
     auto zm_dev_pos_delay = [](int def) {
       static const char* d = std::getenv("ZM_DEV_POSDELAY");
@@ -2684,7 +2689,9 @@ bool ww_lockon_player(WwLockonPlayer* out) {
   // picks before any lock-on: L doesn't turn it into the lock-on camera (with L
   // held from the aim into the swing, the lock-on view chased him 600+ away and
   // circled round). (TP's attention ignores L under that status too:
-  // dAttention_c::checkButton mask 0x36a02311.) dev: the old behaviour, for A/B
+  // dAttention_c::checkButton mask 0x36a02311.)
+  //
+  // dev: the old behaviour, for A/B
   static const bool s_ropeLockcam =
       std::getenv("ZM_DEV_ROPELOCKCAM") != nullptr;
   if (!s_ropeLockcam &&
@@ -2830,9 +2837,10 @@ cXyz ww_hook_mouth(ww::daPy_lk_c* b, int handJnt);  // below
 // Link's draw does (modelDraw: TP's lighting from his tevStr, which his body's
 // draw just set; mirror entry), first person too (TP: no-draw flag =
 // material/diff only) His own events (bottle use, ww_bottle.inc): his to run,
-// not handed to TP Link (hooks.cpp) (his bottles, a throw getting up, his
-// hookshot fly into the Sky Cannon: ww_cannon.inc; his Clawshot hang:
-// ww_hookactor.inc; his shock: ww_elec.inc)
+// not handed to TP Link (hooks.cpp)
+//
+// (his bottles, a throw getting up, his hookshot fly into the Sky Cannon:
+// ww_cannon.inc; his Clawshot hang: ww_hookactor.inc; his shock: ww_elec.inc)
 bool ww_body_own_event() {
   return g_body &&
          (ww::zm_own_event(g_body) || ww::zm_throw_own_event(g_body) ||

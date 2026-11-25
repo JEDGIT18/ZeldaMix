@@ -349,9 +349,8 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
     nx = kX;  // Options -> left
   else if (ox == kX && nx == 1)
     nx = 0;  // (TP's left from x 2 lands on 1)
-  // (TP's right from x 2 finds nothing)
   else if (ox == kX && nx == kX && right)
-    nx = 1;
+    nx = 1;  // (TP's right from x 2 finds nothing)
   if (nx == c->mCursorX) return;
   // (then TP's cursorMove played its cursor sound already)
   const bool tpMoved = c->mCursorX != ox;

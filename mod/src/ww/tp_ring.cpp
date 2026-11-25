@@ -303,7 +303,9 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
 
 void on_ring_create(ModContext*, void* args, void*, void*) {
   // reopens on the last page used; TP's page when no WW item is owned or TP
-  // Link plays (Switch Link) (the bit stays: WW Link gets his page back)
+  // Link plays (Switch Link)
+  //
+  // (the bit stays: WW Link gets his page back)
   g_page = can_show_ww() ? last_page() : 0;
   g_flip = 0;
   RingCreate::g_orig(mods::arg<dMw_c*>(args, 0), mods::arg<u8>(args, 1));

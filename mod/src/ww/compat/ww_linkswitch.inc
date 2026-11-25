@@ -74,11 +74,11 @@ bool ls_tp_busy(daAlink_c* a, const char** why, bool procs) {
       a->mRideAcKeep.getActor() != nullptr ||
       (proc >= daAlink_c::PROC_HORSE_RIDE && proc <= daAlink_c::PROC_BOAR_RUN))
     return *why = "riding", true;
+  // (TP mode: TP's own grab; WW mode: the mirror of his)
   if (a->mGrabItemAcKeep.getActor() != nullptr ||
       (procs && a->checkGrabAnime()) ||
       (proc >= daAlink_c::PROC_GRAB_READY &&
        proc <= daAlink_c::PROC_GRAB_STAND))
-    // (TP mode: TP's own grab; WW mode: the mirror of his)
     return *why = "carrying", true;
   if ((proc >= daAlink_c::PROC_GOAT_MOVE &&
        proc <= daAlink_c::PROC_GORON_MOVE) ||

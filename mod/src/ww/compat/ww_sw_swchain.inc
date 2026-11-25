@@ -21,8 +21,9 @@
 // WW Link has no chain grab: a proc of his own does TP's part with WW poses.
 // Placeholders (no WW chain poses exist; not asked): WW's block push/pull poses
 // - WAITPUSHPULL holding, WALKPULL walking back (and the yank, faster, in
-// place), WALKPUSH walking toward it. TP: mMaxSpeed while holding a chain
-// (checkAttentionState)
+// place), WALKPUSH walking toward it.
+//
+// TP: mMaxSpeed while holding a chain (checkAttentionState)
 constexpr f32 kChainMaxSpeed = 13.0f;
 constexpr f32 kChainAccel = 2.0f;
 constexpr f32 kChainDecel = 3.0f;

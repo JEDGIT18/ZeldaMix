@@ -689,13 +689,12 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       j3d::ColorTrack t;
       t.material = m.material;
       bool tev = prm.name.rfind("tev_color", 0) == 0;
-      if (tev) t.colorId = prm.name.back() - '0';
-      // the liquid's colour: C2 (MatKind::Liquid)
+      if (tev)
+        t.colorId = prm.name.back() - '0';
       else if (m.material == "BinLiquidMAT" && prm.name == "konst2")
-        tev = true, t.colorId = 2;
-      // magic arrow aura fade: C2
+        tev = true, t.colorId = 2;  // the liquid's colour: C2 (MatKind::Liquid)
       else if (starts_with(m.material, "glitter") && prm.name == "konst2")
-        tev = true, t.colorId = 2;
+        tev = true, t.colorId = 2;  // magic arrow aura fade: C2
       else if (prm.name != "mat_color0")
         continue;
       for (int c = 0; c < 4; c++) {

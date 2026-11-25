@@ -42,8 +42,9 @@ f32 zm_hstory_rodeo_lift() {
 int g_zmHsWhoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
 // (an LKANM bck index: the ANM_ITEMGET enum (0x90) here played bck 0x90 =
-// GRABNG, his hands pulled to his chest - critic r1) HORSEKEY=bck,from,to (main
-// D81: C, WW's receiving gesture)
+// GRABNG, his hands pulled to his chest - critic r1)
+//
+// HORSEKEY=bck,from,to (main D81: C, WW's receiving gesture)
 int g_zmHsKey[3] = {dRes_INDEX_LKANM_BCK_ITEMGET_e, 0, -1};
 // HORSEKEYARM=on,headDeg,fwdDeg,upDeg: in TP's key catch his left arm flung out
 // (TP f5..10
@@ -51,6 +52,7 @@ f32 g_zmHsKeyArm[4] = {1.0f, 25.0f, 30.0f, 10.0f};
 // out, held to f14, in by f20) toward his left, fwdDeg forward of it and upDeg
 // up, elbow straight (TP Link's open hand out for the key's light); head down
 // to his hands from TP f30..36 (main D81)
+//
 // (now: the arm's weight 0..1 (zm_hstory_arm_cb), the head deg
 // (zm_horse_jnt_cb))
 f32 s_hsKeyArm = 0.0f, s_hsKeyElbow = 0.0f, s_hsKeyHead = 0.0f;
@@ -92,6 +94,7 @@ int g_zmHsBoarMount[3] = {daPy_lk_c::ANM_LIEFORWARD, 17, 40};
 // clambers over its shell, legs hanging, till his hands take the reins at f46)
 // WW anim anm spread over TP's frames f0..f1 (LIEFORWARD: draped over the shell
 // as TP Link, main D75; 0: off)
+//
 // HORSEBOARSEAT=x,y,z: his hips on a boar from TP Link's (zm_hstory_boar_seat;
 // -25: down in its shell saddle, main D67)
 cXyz g_zmHsBoarSeat(0.0f, -25.0f, 0.0f);
@@ -660,7 +663,9 @@ f32 zm_hstory_seat_y(::daAlink_c* a, f32 hipY) {
 // angle and speeds, TP's gravity and deceleration (ww_throwdmg.inc, as TP's own
 // throw damage) - not a plain fall keeping TP's speed with WW's gravity: that
 // flew him ~5x as far off a joust bridge and 3-4 s to the void restart (TP
-// Link: ~1 s). True: handed back here. (ww_throwdmg.inc)
+// Link: ~1 s). True: handed back here.
+//
+// (ww_throwdmg.inc)
 void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime,
                              int kind);
 bool zm_hstory_leave_large(daPy_lk_c* b) {
@@ -682,8 +687,9 @@ bool zm_hstory_leave_large(daPy_lk_c* b) {
 // fwdDeg forward of it, upDeg up - and his forearm (LARMB) straightened along
 // it, both by s_hsKeyArm's weight (TP f5..10 out, held to f14, in by f20): TP
 // Link's arm flung out, hand open, for the key's light. Joint callbacks at his
-// model's calc (children follow). (his upper arm's direction after the aim: the
-// forearm straightened along it)
+// model's calc (children follow).
+//
+// (his upper arm's direction after the aim: the forearm straightened along it)
 cXyz s_hsKeyArmDir(0.0f, 1.0f, 0.0f);
 ::J3DJointCallBack s_hsKeyCbPrev[2] = {nullptr, nullptr};
 // the world direction of a joint's bone: its child's offset turned by the

@@ -100,7 +100,9 @@ void ww_lab_monkey(::daAlink_c* alink) {
 // the swing). WW Link: his rope hang (WW's grappling-hook catch pose, both
 // hands up together on the rope), his hands in the monkey's (its hand_L /
 // hand_R joints, which close together in its catch-and-hold animation), tilted
-// as TP tilts TP Link. MONKEY=anm,frame,tilt (ZM_DEV_MONKEY_FILE tuning)
+// as TP tilts TP Link.
+//
+// MONKEY=anm,frame,tilt (ZM_DEV_MONKEY_FILE tuning)
 int g_zmMonkeyAnm = daPy_lk_c::ANM_ROPECATCH;
 f32 g_zmMonkeyFrame = -1.0f;  // (-1: the last frame)
 f32 g_zmMonkeyTilt = 1.0f;

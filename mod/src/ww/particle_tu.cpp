@@ -24,7 +24,8 @@
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace ww {
-#include "ww/compat/ww_only.hpp"  // WW's JParticle and d_particle headers, among the rest
+// WW's JParticle and d_particle headers, among the rest
+#include "ww/compat/ww_only.hpp"
 #include "ww/compat/ww_engine.hpp"
 
 // Each tww file has its own file-local `dummy` (string-pool padding); one
@@ -83,7 +84,8 @@ namespace ww {
 #define dummy dummy_JPADraw
 #include "ww/tww/src/JParticle/JPADraw.cpp"
 #undef dummy
-#include "ww/compat/ww_smoke_draw.inc"  // dPa_smokePcallBack::draw, which tww never decompiled
+// dPa_smokePcallBack::draw, which tww never decompiled
+#include "ww/compat/ww_smoke_draw.inc"
 #define dummy dummy_d_particle
 #include "ww/tww/src/d_particle.cpp"
 #undef dummy

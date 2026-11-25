@@ -457,11 +457,11 @@ void catch_up() {
 void step_items(int mode, int out[2]) {
   out[0] = out[1] = -1;
   switch (mode) {
+    // shield bash / the ball
     case 5:
-    case 7: out[0] = kRingDekuLeaf; break;  // shield bash / the ball
-    case 8:
-      out[0] = kRingSkullHammer;
-      break;  // back slice
+    case 7: out[0] = kRingDekuLeaf; break;
+    // back slice
+    case 8: out[0] = kRingSkullHammer; break;
     // shield bash, then the helm splitter
     case 9:
       out[0] = kRingDekuLeaf;

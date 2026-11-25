@@ -845,14 +845,16 @@ bool command(Reader& r, u8 op, u32 extra) {
         }
       }
       break;
-    case 0xCB: write_reg(t, u8(a[1]), t->ports[a[0] & 0xF]); break;  // readport
-    case 0xCC: t->ports[a[0] & 0xF] = u16(a[1]); break;  // writeport
+    // readport
+    case 0xCB: write_reg(t, u8(a[1]), t->ports[a[0] & 0xF]); break;
+    // writeport
+    case 0xCC: t->ports[a[0] & 0xF] = u16(a[1]); break;
+    // check port import/export
     case 0xCD:
-    case 0xCE: t->flag = 0; break;  // check port import/export
+    case 0xCE: t->flag = 0; break;
+    // wait
     case 0xCF:
-    case 0xEA:  // wait
-      t->wait = s32(a[0]);
-      return a[0] != 0;
+    case 0xEA: t->wait = s32(a[0]); return a[0] != 0;
     case 0xD1:
       if (t->parent) t->parent->ports[a[0] & 0xF] = u16(a[1]);
       break;
@@ -890,9 +892,8 @@ bool command(Reader& r, u8 op, u32 extra) {
     // tempo and timebase: the sequence clock
     case 0xFD: t->sound->tempo = f32(a[0]); break;
     case 0xFE: t->sound->timebase = f32(a[0]); break;
-    case 0xFF:
-      t->alive = false;
-      return true;  // finish
+    // finish
+    case 0xFF: t->alive = false; return true;
     // mixer/filter/vibrato/tempo/interrupt settings: no effect here
     default: break;
   }

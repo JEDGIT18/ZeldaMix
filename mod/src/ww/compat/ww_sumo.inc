@@ -333,15 +333,14 @@ bool zm_sumo_tp_voice(u32 tpVoice) {
     return false;
   int v;
   switch (tpVoice) {
-    case ::Z2SE_AL_V_SUMO_HARITE_ATK:
-      v = 0;
-      break;  // slap: his attack shout
+    // slap: his attack shout
+    case ::Z2SE_AL_V_SUMO_HARITE_ATK: v = 0; break;
     // tackle: his big swing shout
     case ::Z2SE_AL_V_SUMO_TUCKLE_ATK: v = 1; break;
-    case ::Z2SE_AL_V_SUMO_PUSH_LAST: v = 1; break;  // the winning shove
-    case ::Z2SE_AL_V_SUMO_PUSH:
-      v = 19;
-      break;  // pushing: his push / pull effort
+    // the winning shove
+    case ::Z2SE_AL_V_SUMO_PUSH_LAST: v = 1; break;
+    // pushing: his push / pull effort
+    case ::Z2SE_AL_V_SUMO_PUSH: v = 19; break;
     case ::Z2SE_AL_V_SUMO_HOLD_BACK: v = 19; break;
     case ::Z2SE_AL_V_SUMO_SHIKO: v = 0; break;       // the stomp
     case ::Z2SE_AL_V_SUMO_HARITE_DMG: v = 2; break;  // slapped: his damage cry

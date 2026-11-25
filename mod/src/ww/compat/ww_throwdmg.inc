@@ -94,9 +94,9 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
   if (b == nullptr) return;
   if (s_td.req) {
     s_td.req = false;
+    // (TP: commonProcInitNotSameProc)
     const bool sameProc =
         s_td.kind == 1 ? b->mCurProc == daPy_lk_c::daPyProc_FALL_e
-                       // (TP: commonProcInitNotSameProc)
                        : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;
     if (sameProc || (!s_td.anyTime && ::dComIfGp_event_runCheck())) {
       ::zm::dev("throw damage: ignored ({})",

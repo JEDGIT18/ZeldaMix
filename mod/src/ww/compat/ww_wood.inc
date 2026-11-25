@@ -183,8 +183,9 @@ void zm_wood_frame(daPy_lk_c* b) {
     ::mDoMtx_stack_c::ZrotM(s_bladeAngle);
     // lab, live: a line WOODHAND=tx,ty,tz,rxDeg,ryDeg,rzDeg,sx,syz in the
     // tuning file (ZM_DEV_LANTERN_FILE), re-read every 10 frames: along the
-    // blade, across, ..., the scale of its length / thickness (user,
-    // 2026-11-24: his fist on the wrapped handle)
+    // blade, across, ..., the scale of its length / thickness
+    //
+    // (user, 2026-11-24: his fist on the wrapped handle)
     static f32 s_hand[8] = {2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.6f};
     static int s_handTick = 0;
     static const char* s_handFile = std::getenv("ZM_DEV_LANTERN_FILE");

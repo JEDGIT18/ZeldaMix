@@ -120,8 +120,9 @@ bool zm_rod_put_away(daPy_lk_c* b) {
 }
 
 // Where TP's rod sits on his right hand (TP: its right-hand item joint): dev
-// tuning file line ROD=x,y,z,rx,ry,rz (offset along cl_RhandA, then turn) in
-// his fist, upright (user: perfect)
+// tuning file line ROD=x,y,z,rx,ry,rz (offset along cl_RhandA, then turn)
+//
+// in his fist, upright (user: perfect)
 f32 g_zmRodMount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};
 
 // TP's item joints for TP code while he holds the rod (daAlink
@@ -219,7 +220,9 @@ void zm_rod_frame(daPy_lk_c* b) {
   a->mBodyAngle.y = 0;
   // held as he carries a Boko stick (user: TP Link holds the rod upright at his
   // chest): standing, walking and running versions as TP swaps WALKFISHR /
-  // DASHFISHR by speed the cast proc poses him
+  // DASHFISHR by speed
+  //
+  // the cast proc poses him
   if (b->mCurProc == daPy_lk_c::daPyProc_ZM_FISH_CAST_e) return;
   // the rod asks for the cast (startFishingCastWait): TP Link answers with
   // procFishingCast

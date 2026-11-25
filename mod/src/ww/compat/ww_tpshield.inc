@@ -632,7 +632,9 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
   // TP setGuardSe: wood (0x29, no rebound) only for
   // checkWoodShieldEquipNotIronBall and not while the Magic Armor takes the
   // blow; otherwise TP's metal guard (0x28, rebound) - WW's own metal clang
-  // stays (his Skull Hammer blocks: WW's clang)
+  // stays
+  //
+  // (his Skull Hammer blocks: WW's clang)
   if (a == nullptr || b->mEquipItem == dItemNo_SKULL_HAMMER_e) return false;
   if (!a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) {
     if (zm_tpshield_wood()) {

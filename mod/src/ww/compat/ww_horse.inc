@@ -44,6 +44,7 @@ namespace {
 //                              index; none: 0)
 //   HORSEYAW=deg               his pose turned
 //   HORSECAM=dist,height,deg   lab camera on her rider (angle from her front)
+//
 // (ANM_WALKPULL round 12: the user's pick, 5.png; played to and fro: HORSEPLAY)
 int g_zmHsPose[2] = {0x80, 12};
 // HORSEUPPER=bck,frame: his arms at the reins (user: lower, at TP Link's hands)
@@ -65,6 +66,7 @@ f32 g_zmHsArrowCam[2] = {0.0f, 0.0f};
 // (user pick B:
 int g_zmHsSwordUp[2] = {0x126, 0};
 // WW's sword idle WAITS, the sword down at his side as TP's; 0: the reins)
+//
 // HORSESHOOTF=n: his release n frames into TP's ASHOOT (TP's arms let go there)
 int g_zmHsShootDelay = 3;
 // HORSECAMFOOT=1: HORSECAM on Link on foot too (lab references)
@@ -697,8 +699,9 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     // TP's root turns from her facing to face her side as TP Link slides off
     // backwards; his WW side hop goes off facing away from her: the same turn
     // the other way round (her facing at the start - it was turned 180 at once
-    // while TP still sat: critic) (her facing: TP lets go of her before the
-    // landing)
+    // while TP still sat: critic)
+    //
+    // (her facing: TP lets go of her before the landing)
     static s16 s_offHorseYaw = 0;
     if (horse != NULL) s_offHorseYaw = horse->shape_angle.y;
     *yaw = s16(2 * s_offHorseYaw - *yaw);
@@ -1165,8 +1168,9 @@ f32 zm_horse_play_frame(::daAlink_c* a) {
 // WW ARROWSHOOT); boomerang BOOMWAIT / BOOMTHROW / BOOMCATCH -> WW's. His bow
 // is his own WW model (WW's own bow placement and string from mEquipItem); the
 // boomerang and arrows are TP's actors drawn as his (zm_horse_shot_hide). 0: no
-// item out (his bow put away). 1 nock, 2 drawn, 3 shot, 11 boomerang ready, 12
-// throw, 13 catch
+// item out (his bow put away).
+//
+// 1 nock, 2 drawn, 3 shot, 11 boomerang ready, 12 throw, 13 catch
 int s_hsItemState = 0;
 int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
   int st = 0;
@@ -1535,9 +1539,8 @@ bool zm_horse_tp_voice(u32 tpVoice) {
     case ::Z2SE_AL_V_JUMP_L: v = 6; break;
     case ::Z2SE_AL_V_CLING_HORSE: v = 32; break;
     case ::Z2SE_AL_V_DIE:
-    case ::Z2SE_AL_V_DIE_SHORT:
-      // (death voices handled by tp_voice_catch_all -> WW 22 / 23)
-      return false;
+    // (death voices handled by tp_voice_catch_all -> WW 22 / 23)
+    case ::Z2SE_AL_V_DIE_SHORT: return false;
     default:
       ::zm::dev("horse: TP voice {:#x} muted (no WW voice)", tpVoice);
       return true;
@@ -2295,7 +2298,9 @@ void zm_horse_lab(::daAlink_c* a) {
 // the reins (user: fists at TP Link's rein hands; the sword arm - his left,
 // WW's sword hand - free in TP's sword procs), his body forward out of
 // WALKPULL's lean back and his head down to her path (user: he looked at the
-// sky) (set each frame by zm_horse_concat)
+// sky)
+//
+// (set each frame by zm_horse_concat)
 bool s_hsJntOn[4] = {false, false, false, false};
 s16 s_hsArmYaw = 0;
 ::J3DJointCallBack s_hsJntPrev[4] = {nullptr, nullptr, nullptr, nullptr};

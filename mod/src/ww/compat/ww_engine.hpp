@@ -1245,5 +1245,6 @@ void zm_parry_cut_aim(daPy_lk_c* b);
 void zm_parry_roll_face(daPy_lk_c* b);
 // ww_parry.inc: locked on to Ganondorf in his duel (port rule)
 bool zm_parry_ganon(const daPy_lk_c* b);
-#include "ww/compat/ww_wood.hpp"  // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
+// TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
+#include "ww/compat/ww_wood.hpp"
 #include "ww/compat/ww_tpshield.hpp"  // TP's wooden shields (ww_tpshield.inc)

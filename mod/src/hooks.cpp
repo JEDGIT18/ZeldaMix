@@ -453,7 +453,9 @@ const char* tp_handoff_reason(daAlink_c* link) {
   if (s_tpLink) return "lab: TP Link";
   // sheets/handoffs.json "dead": WW's death is part of its event/demo procs,
   // which hand off to TP; TP runs death and game over (or a fairy revive, after
-  // which WW Link is back) (TP: after the shock)
+  // which WW Link is back)
+  //
+  // (TP: after the shock)
   if ((dComIfGs_getLife() == 0 || ww_body_out_of_air()) &&
       ww_body_shock_holds_death())
     return nullptr;
@@ -973,9 +975,9 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     // his hands, sword, shield, item ... and the magic armour aura (6) + shell
     J3DModel* extra[24];
     bool update[24], effect[24];
+    // first: it sets which hand shapes cl shows
     int n = ww_body_hidden()
                 ? ww_body_draw_list_first_person(extra, update, effect, 24)
-                // first: it sets which hand shapes cl shows
                 : ww_body_draw_list(extra, update, effect, 24);
     // TP's Wooden Sword: TP's al_SWB toon-shaded (ww_wood.inc)
     if (!ww_body_hidden()) ww_wood_draw_list(extra, update, effect, &n);

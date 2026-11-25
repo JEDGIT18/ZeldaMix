@@ -1240,7 +1240,9 @@ bool ww_lockon_camera(dCamera_c* cam) {
     s_turnSpeed = 0.0f;
   }
   // his parry: from the A press (WW sets status0 UNK2 in the move's init), the
-  // shown view as it is (locked on again while easing into TP's view)
+  // shown view as it is
+  //
+  // (locked on again while easing into TP's view)
   if (s_pmode == PCAM_EASE_TP) s_pmode = PCAM_EASE;
   if (kParryCamOn && pl.parry && s_pmode != PCAM_MOVE) {
     // (unblocked by walls)
@@ -1275,8 +1277,9 @@ bool ww_lockon_camera(dCamera_c* cam) {
   fopAc_ac_c* target = attn->LockonTruth() ? attn->LockonTarget(0) : nullptr;
   // another target (L again with several in reach): the lock-on view re-aims at
   // once (WW restarts its mode there - the attention flags this port leaves
-  // out): eased the same way from the view on screen (also a target lost /
-  // found while locked)
+  // out): eased the same way from the view on screen
+  //
+  // (also a target lost / found while locked)
   if (target != s_lastTarget && !s_fol.on && s_pmode == PCAM_OFF && !s_user) {
     followStart(s_view.center, s_view.dir, s_view.fovy, pl.attnPos,
                 s_shownYawStep);

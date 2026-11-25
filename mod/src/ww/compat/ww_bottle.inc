@@ -317,8 +317,8 @@ void zm_bottle_drink_effect(u16 tp, int btn) {
     heal = 32;
   else if (tp == ::dItemNo_MILK_BOTTLE_e || tp == ::dItemNo_HALF_MILK_BOTTLE_e)
     heal = 12;
-  // blue / green / hot spring / rare chu / Great Fairy's Tears
   else
+    // blue / green / hot spring / rare chu / Great Fairy's Tears
     heal = ::dComIfGs_getMaxLifeGauge();
   ::dComIfGp_setItemLifeCount(f32(heal), 0);
 }

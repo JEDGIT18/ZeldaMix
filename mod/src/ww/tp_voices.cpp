@@ -63,11 +63,11 @@ struct VoiceRow {
 const VoiceRow kVoices[] = {
     // sword
     // setSwordComboVoice (1st cuts), procHorseCutInit, throwBoomerang,
+    // throwCopyRod, procCopyRodSwingInit, setGrabItemThrow (bombs)
     {Z2SE_AL_V_ATTACK_S, 0, "ATTACK_S"},
-    //   throwCopyRod, procCopyRodSwingInit, setGrabItemThrow (bombs)
     {Z2SE_AL_V_ATTACK_S_FREE, 0, "ATTACK_S_FREE"},
-    {Z2SE_AL_V_ATTACK_M, 0, "ATTACK_M"},  // setSwordComboVoice (middle cuts)
-    //   (and TATE_OSHI with no enemy about)
+    // setSwordComboVoice (middle cuts) (and TATE_OSHI with no enemy about)
+    {Z2SE_AL_V_ATTACK_M, 0, "ATTACK_M"},
     {Z2SE_AL_V_ATTACK_M_FREE, 0, "ATTACK_M_FREE"},
     // setSwordComboVoice (the combo's last cut)
     {Z2SE_AL_V_ATTACK_L, 1, "ATTACK_L"},
@@ -104,8 +104,8 @@ const VoiceRow kVoices[] = {
     {Z2SE_AL_V_GUARD_BROKEN, 2, "GUARD_BROKEN"},  // procGuardBreakInit
     // moves
     // procFrontRollInit, procBackJumpInit (backflip), JUMP_S with an enemy
+    // about (startLinkVoice); off Epona: muted, below
     {Z2SE_AL_V_BACKTEN, 7, "BACKTEN"},
-    //   about (startLinkVoice); off Epona: muted, below
     {Z2SE_AL_V_BACKTEN_FREE, 7, "BACKTEN_FREE"},
     // procSideStepInit, procSmallJumpInit, procSmallJump, procBoardRideInit,
     //   procSpinnerReadyInit

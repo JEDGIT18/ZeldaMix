@@ -44,8 +44,9 @@ bool s_lanternWasLit = false;
 }  // namespace
 // TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint,
 // scale, z turn - live through the tuning file's INSECT line
-// (ZM_DEV_LANTERN_FILE) the worm (user: it poked out); ... z turn, x turn, y
-// turn
+// (ZM_DEV_LANTERN_FILE)
+//
+// the worm (user: it poked out); ... z turn, x turn, y turn
 f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
 // the bee larva
 const f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
@@ -74,9 +75,8 @@ void zm_lantern_dev_read() {
     else if (!std::strcmp(name, "LANTERNLIGHT")) {
       std::sscanf(v, "%i,%f,%f,%f", &s_lanternLightMode, &s_lanternLightOff[0],
                   &s_lanternLightOff[1], &s_lanternLightOff[2]);
-    }
-    // the slingshot in his bow hand (ww_sling.inc)
-    else if (!std::strcmp(name, "SLING")) {
+    } else if (!std::strcmp(name, "SLING")) {
+      // the slingshot in his bow hand (ww_sling.inc)
       f32* m = g_zmSlingMount;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5], &m[6]);

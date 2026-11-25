@@ -8,8 +8,9 @@
 #include "ww/compat/pre.hpp"
 
 #include "d/actor/d_a_alink.h"
-#include "d/actor/d_a_e_oc.h"     // Bokoblin: hit window, dev state
-#include "d/actor/d_a_e_mm_mt.h"  // Helmasaur helmet: dev state (ZM_DEV_HELMASAUR)
+#include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
+// Helmasaur helmet: dev state (ZM_DEV_HELMASAUR)
+#include "d/actor/d_a_e_mm_mt.h"
 #include "gen/sheet_enemy_hit_windows.gen.hpp"
 #include "gen/sheet_hit_sounds.gen.hpp"
 #include "gen/sheets.gen.hpp"

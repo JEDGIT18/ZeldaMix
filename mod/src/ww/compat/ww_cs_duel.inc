@@ -153,6 +153,7 @@ const ZmCsPose kCsDuelPoses[] = {
     // Ganondorf's sword push (d_a_b_gnd.cpp, changeDemoMode 89 with prm0 = TP's
     // stage; TP Link mashes A):
     // WW's block push/pull poses with the sword drawn
+    //
     // even: braced
     {::daAlink_c::PROC_SWORD_PUSH, 0, daPy_lk_c::ANM_WAITPUSHPULL, 1.0f, 0.0f,
      1},

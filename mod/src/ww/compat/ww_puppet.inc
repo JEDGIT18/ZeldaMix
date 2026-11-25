@@ -235,8 +235,8 @@ BOOL daPy_lk_c::procZmPuppet() {
       !zm_puppet_pedestal(this, s_tp.proc, s_puppetAnm) &&
       // TP's boss demos (ww_cs_boss.inc)
       !zm_puppet_csboss(this, s_tp.proc, s_puppetAnm) &&
-      !zm_puppet_sumo(this, s_tp.proc,
-                      s_puppetAnm) &&  // TP's sumo (ww_sumo.inc)
+      // TP's sumo (ww_sumo.inc)
+      !zm_puppet_sumo(this, s_tp.proc, s_puppetAnm) &&
       // TP's Goron / goat catch (ww_goroncatch.inc)
       !zm_puppet_goroncatch(this, s_tp.proc, s_puppetAnm) &&
       // TP's ice leaf (ww_board.inc)
@@ -258,9 +258,11 @@ BOOL daPy_lk_c::procZmPuppet() {
       // TP's item show / shop drink (ww_cs_handoff.inc)
       !zm_puppet_handoff(this, s_tp.proc, s_puppetAnm) &&
       // TP's event puts his load down (ww_grab.inc)
-      !zm_puppet_grab(this, s_tp.proc, s_puppetAnm) && !zm_puppet_door(this) &&
-      !zm_puppet_chest(this) && !zm_puppet_get_item(this) &&
-      !zm_puppet_look_around(this) && !zm_puppet_talk(this) &&
+      !zm_puppet_grab(this, s_tp.proc, s_puppetAnm) &&
+      // TP's doors, chests, item gets, look-arounds and talks (this file)
+      !zm_puppet_door(this) && !zm_puppet_chest(this) &&
+      !zm_puppet_get_item(this) && !zm_puppet_look_around(this) &&
+      !zm_puppet_talk(this) &&
       !zm_puppet_monkey(this, s_tp.proc, s_puppetAnm) &&  // (ww_sw_monkey.inc)
       // Ganondorf's end (ww_swordskill.inc)
       !zm_puppet_cut_down(this, s_tp.proc, s_puppetAnm)) {

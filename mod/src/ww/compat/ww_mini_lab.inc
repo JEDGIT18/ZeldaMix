@@ -408,9 +408,9 @@ void ww_mini_lab(::daAlink_c* alink) {
         }
       }
     } else if (g_cmd.steer[0] == '@') {
+      // (attack: its attention point)
       if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &nearD,
                       &roll) >= 1)
-        // (attack: its attention point)
         if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos))
           t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;
     } else {

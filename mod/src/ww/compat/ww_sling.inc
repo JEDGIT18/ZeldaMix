@@ -563,8 +563,9 @@ int zm_sling_pouch_cb(J3DJoint* joint, int timing) {
 }
 
 // Where the slingshot sits in his bow hand: dev ZM_DEV_LANTERN_FILE line
-// SLING=x,y,z,rx,ry,rz,scale in his fist (cl_RhandA is the wrist), fork up, 10%
-// under TP size (user)
+// SLING=x,y,z,rx,ry,rz,scale
+//
+// in his fist (cl_RhandA is the wrist), fork up, 10% under TP size (user)
 f32 g_zmSlingMount[7] = {6.0f, 0.0f, 0.0f, -32768.0f, 0.0f, 0.0f, 0.9f};
 // the seed leaves from the fork's middle (TP: its pouch joint at rest, joint
 // 0's (18.7, 1.6, 0) turned up by joint 0) - before the model's scale
