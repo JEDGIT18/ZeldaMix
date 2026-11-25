@@ -7,6 +7,8 @@
 // (setNeckAngle: head joint turn m3564 + eye scroll, mode flag 0x80) aims at
 // the same point, with TP's sideways limit (zm_neck_max_h). Item gets keep
 // their own look.
+// Included last in player_tu.cpp's namespace ww; ww_midnacall.inc is included
+// at its end.
 
 namespace {
 // he looks at TP's look target (mode flag 0x80 ours)
