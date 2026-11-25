@@ -667,7 +667,10 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
 }  // namespace
 
 bool shade_ww_lessons() { return ww_lessons(); }
-int shade_gift_show() { return ww_lessons() ? g_giftShow : -1; }
+int shade_gift_show() {
+    if (!dComIfGp_event_runCheck()) g_giftShow = -1;  // (his event is gone: a reset, a skip)
+    return ww_lessons() ? g_giftShow : -1;
+}
 int shade_lesson_item() {
     if (!ww_lessons()) return -1;
     for (const Gift& g : kGifts)

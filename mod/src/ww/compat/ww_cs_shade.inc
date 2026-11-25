@@ -62,11 +62,13 @@ s16 s_giftYaw = 0;    // from him to the gift's camera
 cXyz s_giftPos;       // where he stands
 f32 s_giftCam[5] = {420.0f, 105.0f, 110.0f, 55.0f, 150.0f};  // dist, eye up, centre up, fovy, angle from his facing (degrees)
 }
-bool zm_shade_gift_on() { return s_giftOn >= 0; }
+// (only while it is shown: a reset in the title card leaves s_giftOn set)
+bool zm_shade_gift_on() { return s_giftOn >= 0 && ::zm::shade_gift_show() >= 0 && zm_shade_stage(); }
 // The gift's view (user, 2026-11-24: WW's item get): a still camera in front of him until the title card is over - TP's
-// own event camera circles the two, so he was seen from the side and from behind. TP's camera goes on underneath.
+// own event camera circles the two, so he was seen from the side and from behind. TP's camera goes on underneath
+// (tp_camera.cpp gives it its own view back before its next frame).
 bool zm_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) {
-    if (s_giftOn < 0) return false;
+    if (!zm_shade_gift_on()) return false;
     *center = s_giftPos;
     center->y += s_giftCam[2];
     eye->set(s_giftPos.x + s_giftCam[0] * cM_ssin(s_giftYaw), s_giftPos.y + s_giftCam[1], s_giftPos.z + s_giftCam[0] * cM_scos(s_giftYaw));

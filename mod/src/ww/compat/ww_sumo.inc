@@ -107,7 +107,8 @@ bool zm_sumo_own(int tpAnm, f32 f, int* ww, f32* frame, s16* tip) {
     case ::daAlink_c::ANM_SUMOU_LOSE:
     case ::daAlink_c::ANM_SUMOU_LOSE_GORON:
         if (f < kLoseLand) {
-            s_smLie = std::clamp((f - 14.0f) / (kLoseLand - 14.0f), 0.0f, 1.0f);
+            // (eased: a slap throws him from TP's frame 24 on at once)
+            cLib_chaseF(&s_smLie, std::clamp((f - 14.0f) / (kLoseLand - 14.0f), 0.0f, 1.0f), 0.1f);
             s_smLanded = false;
             *ww = daPy_lk_c::ANM_DAMFF;
             *frame = 0.0f;
@@ -209,15 +210,17 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // TP's procs place TP Link's body (its root joint, below): his root stays on that place (root mode 1,
     // as through doors), so WW's root motion doesn't move him a second time
     b->m34C2 = 1;
-    s_smLie = 0.0f;
+    if (tpAnm != ::daAlink_c::ANM_SUMOU_LOSE && tpAnm != ::daAlink_c::ANM_SUMOU_LOSE_GORON) s_smLie = 0.0f;
     s_smLanded = tpAnm == ::daAlink_c::ANM_SUMOU_GET_UP;
     int ww = pose->ww;
     f32 own = -1.0f;
     s16 tip = 0;
     if (!zm_sumo_own(tpAnm, a->mUnderFrameCtrl[0].getFrame(), &ww, &own, &tip)) own = -1.0f;
+    const s16 oldTip = b->m34F2;
     b->m34F2 = tip;  // (WW's throw tips him back: joint 0)
     if (puppetAnm != ww || (tpAnm != s_smTpAnm && own < 0.0f)) {
         b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), 0.0f, 0.0f, -1, 4.0f);
+        if (oldTip != 0) b->setOldRootQuaternion(oldTip, 0, 0);  // (the blend starts tipped, as in WW's procLargeDamageUp_init)
         puppetAnm = ww;
         ::zm::dev("sumo: TP {:#x} f {:.0f} -> WW {:#x} ({}), TP proc {:#x} mode {:#x}", tpAnm, a->mUnderFrameCtrl[0].getFrame(), ww, pose->what, tpProc, int(a->mMode));
     }
