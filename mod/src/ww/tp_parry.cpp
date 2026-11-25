@@ -294,7 +294,7 @@ void ganondorf(const fopAc_ac_c* a, ParryWindow& w) {
 //   at frame 37 (:2712).
 // None: BCK_GGB_ATTACK_C (0x11, shield bash on frame 0-10), ACTION_FLY air
 // dives, ACTION_F_A fly-by. Height guard: WW's setSpecialBattle checks 2D XZ
-// distance only, so require |dy| <= 150. jumpCut = CUT_TYPE_FINISH_VERTICAL so
+// distance only, so require |dy| <= 150. jump_cut = CUT_TYPE_FINISH_VERTICAL so
 // helmeted TYPE_L7_MBOSS does not restore health = prev_hp on HEAD_JUMP
 // (:3967).
 void aeralfos(const fopAc_ac_c* a, ParryWindow& w) {
@@ -338,6 +338,7 @@ void king_bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   }
 }
 
+// The window tp_parry_window returns (made again on each call).
 ParryWindow s_win;
 // Attacks whose hit landed on him (tp_parry_spend), one per enemy (critic r2:
 // with one slot, a second attacker's hit gave the first one its chance back):
@@ -346,13 +347,17 @@ ParryWindow s_win;
 // over (an enemy nobody asked about meanwhile). Oldest overwritten when full.
 struct Spent {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
+  // The attack (its window's `what`) and its frame when last seen.
   const char* what = nullptr;
   f32 now = 0.0f;
+  // When it was spent (s_spentStamp): the lowest is the oldest.
   u32 stamp = 0;
   u32 until = 0;  // g_Counter frame its window is over by
 };
 Spent s_spent[8];
+// The last stamp given.
 u32 s_spentStamp = 0;
+// Returns the spent attack of enemy `id`; null if it has none.
 Spent* spent_of(fpc_ProcID id) {
   for (Spent& sp : s_spent) {
     if (sp.id == id) {
@@ -697,6 +702,7 @@ constexpr u32 kActionMsg[] = {
     1144, 982,  983,  1143, 1160, 1319, 1314, 1399, 1008,
 };
 
+// A lab enemy: its ZM_DEV_PARRYFOE key, profile and default parameters.
 struct Foe {
   const char* key;
   s16 name;
@@ -714,13 +720,10 @@ constexpr Foe kFoes[] = {
     {"rdb", fpcNm_E_RDB_e, 0xFFFFFF00},  // King Bulblin on foot
 };
 
+// The first lab enemy spawned (ZM_DEV_PARRYFOE); its windows are traced.
 fpc_ProcID s_foe = fpcM_ERROR_PROCESS_ID_e;
 
-// ZM_DEV_GNDSCAN=1 (Ganondorf's duel, b_gnd.cpp): every change of his action /
-// mode / animation, and during ACTION_ATTACK (11) each frame: the animation
-// frame, whether his attack sphere is on, where it and his blade are from him
-// (ahead, to his left, up), his speed, his damage timer, Link's distance and
-// angle off his front ZM_DEV_GNDATK=2,15,...: in his wait (ACTION_WAIT mode 2,
+// ZM_DEV_GNDATK=2,15,...: in his wait (ACTION_WAIT mode 2,
 // 30 frames in) he starts these attack modes in turn (TP's own numbers: 0 A, 2
 // B, 4 D, 6 F, 8 G, 10 C, 15 E) instead of his own pick. ZM_DEV_GNDPOS=x,z: put
 // back there whenever he waits more than 60 away from it (the ring's edge).
@@ -766,6 +769,11 @@ void gnd_lab(b_gnd_class* g) {
   }
 }
 
+// ZM_DEV_GNDSCAN=1 (Ganondorf's duel, b_gnd.cpp): every change of his action /
+// mode / animation, and during ACTION_ATTACK (11) each frame: the animation
+// frame, whether his attack sphere is on, where it and his blade are from him
+// (ahead, to his left, up), his speed, his damage timer, Link's distance and
+// angle off his front. Also runs gnd_lab.
 void gnd_scan(const fopAc_ac_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_GNDSCAN") != nullptr;
   if (!s_on) {
@@ -848,6 +856,8 @@ void gnd_scan(const fopAc_ac_c* link) {
           (180.0f / 32768.0f),
       static_cast<int>(g->mAtSph.ChkAtHit() != 0));
 }
+// ZM_DEV_GGSCAN=1 (Aeralfos): Link's life and its health as they change, and
+// every change of its action / mode / animation with the window it offers.
 void gg_scan(const fopAc_ac_c* link) {
   static const bool s_on = std::getenv("ZM_DEV_GGSCAN") != nullptr;
   if (!s_on || link == nullptr) {

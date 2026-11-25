@@ -46,6 +46,8 @@ bool ww_lockon_player(WwLockonPlayer* out);
 
 namespace {
 // ---- tww d_cam_param.cpp (dCamMath) ----
+// tww's rationalBezierRatio: |x| eased along a rational Bezier curve of weight
+// y, with the sign of x.
 f32 rationalBezierRatio(f32 x, f32 y) {
   f64 sign;
   if (x >= 0.0f) {
@@ -69,6 +71,8 @@ f32 rationalBezierRatio(f32 x, f32 y) {
   }
   return 0.0f;
 }
+// tww's customRBRatio: rationalBezierRatio of x scaled by the square root of 2;
+// 1 above 0.7071.
 f32 customRBRatio(f32 x, f32 y) {
   if (x > 0.70710678f) {
     return x < 0.0f ? -1.0f : 1.0f;
@@ -106,6 +110,7 @@ constexpr f32 kLL01[30] = {-99999.99f, -99999.99f, -99999.99f, 0.4f,   0.2f,
                            0.0f,       -60.0f,     60.0f,      20.0f,  -5.0f,
                            0.04f,      0.02f,      -99999.99f, 75.0f,  20.0f,
                            55.0f,      52.5f,      54.5f,      48.0f,  62.0f};
+// Indices into kLL01 (Pn: the style's parameter n).
 enum {
   P3 = 3,
   P4 = 4,
@@ -125,6 +130,8 @@ enum {
   LOCK_FOVY_MIN = 28,
   LOCK_FOVY_MAX = 29
 };
+// LL01's lock-on longitude, latitude, field of view and centre height at t,
+// from its MIN value (t = 0) to its MAX (t = 1).
 cSAngle lockonLongitude(f32 t) {
   cSAngle r(kLL01[LOCK_LON_MIN]);
   r += (cSAngle(kLL01[LOCK_LON_MAX]) - r) * t;
@@ -142,6 +149,8 @@ f32 lockonFovy(f32 t) {
 f32 lockonCenterHeight(f32 t) {
   return kLL01[LOCK_CH_MIN] + t * (kLL01[LOCK_CH_MAX] - kLL01[LOCK_CH_MIN]);
 }
+// Where distance r lies about LL01's P10: 0 at P10, -1 at P11 or nearer, 1 at
+// P12 or farther, linear between.
 f32 radiusRatio(f32 r) {
   const f32 c = kLL01[P10];
   if (r < c) {
@@ -208,6 +217,8 @@ bool pointInSight(const cXyz& p, const cXyz& eye, const cXyz& center,
   return y < t && x < t * (16.0f / 9.0f);
 }
 
+// Whether the camera's line check a -> b hits the background; *cross (may be
+// null) gets the hit point.
 bool lineBG(const cXyz& a, const cXyz& b, cXyz* cross = nullptr) {
   dBgS_CamLinChk chk;
   chk.Set(&a, &b, nullptr);
@@ -255,6 +266,7 @@ struct Work {
 };
 View s_view;
 Work s_work;
+// This camera has the view (from the frame the lock starts until it ends).
 bool s_active = false;
 // The right stick while locked on: Wind Waker's manual camera (mode 12). tww
 // d_camera.cpp nextMode: the C-stick past mManualStartCThreshold (0.3,
@@ -272,9 +284,12 @@ bool s_active = false;
 // its own view underneath, which popped in at once); entering manual, the
 // centre eases from the lock-on centre to Link.
 constexpr int kBlendOutFrames = 20;
+// Frames left of the ease out into TP's view.
 int s_blendOut = 0;
+// The view on screen last frame (this camera's or TP's).
 cXyz s_lastEye, s_lastCenter;
 f32 s_lastFovy = 55.0f;
+// The manual camera's centre, eased toward the lock-on's base.
 cXyz s_manualCenter;
 bool s_user = false;     // manual (this Z)
 cSGlobe s_userDir;       // centre -> eye in manual
@@ -306,13 +321,17 @@ constexpr f32 kParryCenterStep = 6.0f;  // units a frame (CAMERA, critic E1)
 constexpr f32 kParryRelStep = 20.0f;
 constexpr int kParryEaseMin = 30;   // frames easing back, at least (1 s)
 constexpr int kParryEaseMax = 150;  // ... at most
+// The parry framing: off, his move, easing back into the lock-on view, easing
+// into TP's view (the lock ended).
 enum { PCAM_OFF = 0, PCAM_MOVE = 1, PCAM_EASE = 2, PCAM_EASE_TP = 3 };
 int s_pmode = PCAM_OFF;
+// Frames in the move or the ease.
 int s_pframes = 0;
 cSAngle s_pyaw;      // the yaw it holds (centre -> eye), from the A press
 cSAngle s_plat;      // its latitude
 f32 s_pR = 450.0f;   // its distance
 f32 s_pR0 = 450.0f;  // ... at the A press
+// The parry view's centre.
 cXyz s_pcenter;
 
 // p on screen (-1..1 each way) for this eye / centre / fovy: TP's view is fovy
@@ -345,6 +364,7 @@ bool viewNdc(const cXyz& p, const cXyz& eye, const cXyz& center, f32 fovy,
   *ny = (d.x * up.x + d.y * up.y + d.z * up.z) / (z * t);
   return true;
 }
+// p is inside `lim` of the frame each way (viewNdc).
 bool inFrame(const cXyz& p, const cXyz& eye, const cXyz& center, f32 fovy,
              f32 lim) {
   f32 x, y;
@@ -377,12 +397,15 @@ f32 s_lockLift = 0.0f;
 // them through). Each hidden frame is traced ("lockcam: hide").
 constexpr f32 kHideIn = 45.0f, kHideOut = 80.0f, kShowFar = 160.0f;
 constexpr int kShowAfter = 10, kHideMax = 15;
+// The game frame (g_Counter) he was last hidden in (ww_lockon_hides_link).
 int s_hideFrame = -10;
+// He is hidden now.
 bool s_hiding = false;
 int s_hideN = 0;   // frames of this hide
 int s_clearN = 0;  // frames the eye has been beyond kHideOut
 // false after a capped hide, until the eye has been clear kShowAfter frames
 bool s_hideArmed = true;
+// Ends any hide and arms the next (the lock and its hand-back are over).
 void hideReset() {
   s_hiding = false;
   s_hideN = 0;
@@ -395,7 +418,9 @@ void hideReset() {
 // eases back once some lift gives kTightOut for kTightClear frames.
 constexpr f32 kTightIn = 90.0f, kTightOut = 110.0f;
 constexpr int kTightClear = 15, kTightInFrames = 8, kTightOutFrames = 12;
+// The view goes to TP's camera's (the room is too tight).
 bool s_tight = false;
+// Frames some lift has given kTightOut.
 int s_tightClearN = 0;
 f32 s_tightK = 0.0f;  // 0 = this camera's view, 1 = TP's
 f32 s_room = 0.0f;  // the lift scan's best eye distance from his body (traced)
@@ -404,10 +429,13 @@ f32 s_room = 0.0f;  // the lift scan's best eye distance from his body (traced)
 // kOutVmax).
 constexpr f32 kOutV0 = 4.0f, kOutAcc = 3.0f, kOutVmax = 30.0f;
 struct OutLim {
+  // The eye is on its limited way out.
   bool on = false;
   f32 r = 0.0f;  // the eye's distance from the centre last frame
+  // How much farther out it may go this frame.
   f32 v = kOutV0;
 } s_out;
+// Returns the distance from p to the segment a - b (defined below).
 f32 segDist(const cXyz& p, const cXyz& a, const cXyz& b);
 // The lock-on's wall eye: its lift goes to the lowest of 0, 6 ... 60 degrees
 // whose eye (in front of whatever still blocks) is about as far from his body
@@ -422,6 +450,7 @@ f32 segDist(const cXyz& p, const cXyz& a, const cXyz& b);
 // candidate's distance from his body.
 constexpr int kLiftRiseHold = 10;
 int s_liftSinceLower = 99;  // frames since the lift started lowering
+// The lift lowered last frame.
 bool s_liftLowering = false;
 cXyz lockWallEye(const cXyz& c, const cSGlobe& d, const cXyz& feet,
                  const cXyz& head, f32* room) {
@@ -551,6 +580,8 @@ f32 segDist(const cXyz& p, const cXyz& a, const cXyz& b) {
   t = std::max(0.0f, std::min(1.0f, t));
   return (p - (a + ab * t)).abs();
 }
+// The parry views' eye for centre c and unblocked direction d, lifted over
+// walls as s_lift says (`lift` is kept between frames).
 cXyz wallEye(const cXyz& c, const cSGlobe& d, f32& lift = s_lift) {
   auto eye_at = [&](f32 lift) {
     cSGlobe dl;
@@ -783,12 +814,16 @@ struct Follow {
   cXyz last_pl;    // his attention point last frame (the centre moves with him)
   cSAngle alg_u;   // the lock-on view's yaw last frame (its own speed)
 } s_fol;
+// The lock-on target last frame (a new one starts the follow again).
 const fopAc_ac_c* s_lastTarget = nullptr;
 bool s_folOut = false;  // the follow is easing into TP's view (the lock ended)
 // the shown view's last yaw step (the follow starts at that speed)
 f32 s_shownYawStep = 0.0f;
 f32 s_shownYawPrev = 0.0f;
 
+// Starts the follow from the view on screen (centre c, direction d, fovy), his
+// attention point pl and a yaw speed vel. Does nothing while it is off
+// (s_startVmax 0).
 void followStart(const cXyz& c, const cSGlobe& d, f32 fovy, const cXyz& pl,
                  f32 vel) {
   if (s_startVmax <= 0.0f) {
@@ -815,6 +850,7 @@ f32 screenAspect() {
   }
   return 1.33f;
 }
+// p is inside `lim` of the real screen each way (aspect: its width / height).
 bool inScreen(const cXyz& p, const cXyz& eye, const cXyz& center, f32 fovy,
               f32 lim, f32 aspect) {
   f32 x, y;
@@ -1061,8 +1097,9 @@ void hideCheck(const cXyz& e, const cXyz& c, const WwLockonPlayer& pl,
   }
 }
 }  // namespace
+// The parry framing's state (PCAM_*). (ZM_DEV_PARRYCAMTRACE, ww_parry.inc)
 int ww_lockon_parry_mode() { return s_pmode; }
-// (hooks.cpp: his draw; see kHideIn)  // (ZM_DEV_PARRYCAMTRACE, ww_parry.inc)
+// (hooks.cpp: his draw; see kHideIn)
 bool ww_lockon_hides_link() {
   return s_hideFrame == static_cast<int>(g_Counter.mCounter0);
 }
@@ -1073,6 +1110,7 @@ bool ww_lockon_hides_link() {
 // hidden / side / parry mode) - for frame-to-frame smoothness, not just where
 // it ends up.
 namespace {
+// This camera's state for the trace, from the frames it ran (frame: g_Counter).
 struct LockDbg {
   int frame = -1;
   bool hidden = false;

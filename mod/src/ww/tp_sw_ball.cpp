@@ -48,6 +48,7 @@ bool tp_carry_object(fopAc_ac_c* actor) {
 bool tp_grab_shared(fopAc_ac_c* actor) {
   return actor != nullptr && fopAcM_GetName(actor) != fpcNm_E_MM_MT_e;
 }
+// Returns a TP carry object's type (daObjCarry_c); -1 for any other actor.
 int tp_held_type(fopAc_ac_c* actor) {
   return tp_carry_object(actor) ? (static_cast<daObjCarry_c*>(actor))->getType()
                                 : -1;
@@ -70,6 +71,8 @@ int dev_sol_door_ok(void* a, void*) {
   return 0;
 }
 
+// ZM_DEV_SOLS (above): the Sols on his 30th frame, the door status (=3) on his
+// 60th.
 void dev_spawn_sols(daAlink_c* alink) {
   static const int s_on = [] {
     const char* v = std::getenv("ZM_DEV_SOLS");
@@ -138,6 +141,7 @@ int dev_door_sw_one(void* a, void*) {
   return 0;
 }
 
+// ZM_DEV_DOORSW (above), on his 20th frame in each stage.
 void dev_door_sw(daAlink_c* alink) {
   static const bool s_on = [] {
     const char* v = std::getenv("ZM_DEV_DOORSW");
@@ -205,6 +209,7 @@ int dev_delete_mist(void* a, void* hints) {
   return 0;
 }
 
+// ZM_DEV_NOMIST (above), on his 20th frame.
 void dev_no_mist() {
   static const int s_on = [] {
     const char* v = std::getenv("ZM_DEV_NOMIST");
@@ -223,6 +228,7 @@ struct DevTrace {
   std::string full, key;  // key: without positions (logged when it changes)
 };
 
+// Appends one ball's or ball switch's state to the DevTrace in `out`.
 int dev_trace_one(void* a, void* out) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(a);
   DevTrace& t = *static_cast<DevTrace*>(out);
@@ -255,6 +261,7 @@ int dev_trace_one(void* a, void* out) {
   return 0;
 }
 
+// Logs the ZM_DEV_SWBALL line (at most 600 lines a session).
 void dev_trace(daAlink_c* alink) {
   static const bool s_on = [] {
     const char* v = std::getenv("ZM_DEV_SWBALL");

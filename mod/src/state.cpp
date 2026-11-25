@@ -14,17 +14,28 @@
 namespace zm {
 namespace {
 
+// State of the HD conversion. Idle: not started (or to be retried after a
+// failure, once the folder changes).
 enum class Conv { Idle, Running, Done, Failed };
 
+// The conversion thread; joined by frame_update when it ends, or by shutdown.
 std::thread g_thread;
+// Written by the conversion thread when it ends, read each frame.
 std::atomic<Conv> g_conv{Conv::Idle};
+// Guards g_msg and g_error, which the conversion thread writes.
 std::mutex g_msgMutex;
+// The conversion's latest progress message.
 std::string g_msg;
+// Why the conversion failed (empty if it did not).
 std::string g_error;
+// The HD cache folder, set by cache_dir() on first use.
 std::string g_cacheDir;
+// The WWHD folder the last conversion was started from.
 std::string g_requestedGameDir;
+// HD Link's load was tried (it is not retried after a failure).
 bool g_loadTried = false;
 
+// Shows a Dusklight toast for 6 s. `type` is the toast's type (null: plain).
 void toast(const std::string& title, const std::string& body,
            const char* type = nullptr) {
   UiToastDesc t = UI_TOAST_DESC_INIT;
@@ -35,6 +46,8 @@ void toast(const std::string& title, const std::string& body,
   svc_ui->push_toast(mod_ctx, &t);
 }
 
+// Returns <mod data dir>/wwhd_link, or empty while the host gives no data
+// folder.
 std::string cache_dir() {
   if (g_cacheDir.empty()) {
     const char* data = nullptr;
@@ -45,6 +58,8 @@ std::string cache_dir() {
   return g_cacheDir;
 }
 
+// Starts the conversion of the WWHD files in `game_dir` into the cache on
+// g_thread; it sets g_conv to Done or Failed when it ends.
 void start_conversion(const std::string& game_dir) {
   g_requestedGameDir = game_dir;
   g_conv = Conv::Running;
@@ -114,7 +129,9 @@ void frame_update() {
 
 bool hd_link_ready() { return g_hdLink.loaded(); }
 
+// Frees WW Link's body (ww_body.inc).
 void ww_body_destroy();
+// Frees WW Link's resources (ww/resources.cpp).
 void ww_res_unload();
 
 void shutdown() {

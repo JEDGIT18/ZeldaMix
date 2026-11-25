@@ -21,15 +21,20 @@ void dev_write(const std::string& line);  // devlog.cpp
 namespace {
 // steady-clock ms when the watched call began, 0 = not in one
 std::atomic<long long> g_since{0};
+// Dumps written so far (at most 3 per session).
 std::atomic<int> g_dumps{0};
+// ZM_DEV_STALLDUMP's directory; null or empty = the watchdog is off.
 const char* g_dir = nullptr;
 
+// Returns the steady clock in milliseconds.
 long long now_ms() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
 }
 
+// The watchdog thread's loop (never returns): every 50 ms, a minidump if the
+// watched call has run 400 ms or more; one per call, at most 3 in all.
 void watch() {
   long long dumped_for = 0;
   for (;;) {

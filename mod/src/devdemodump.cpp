@@ -20,6 +20,8 @@
 namespace zm {
 namespace {
 
+// Copies one disc file to `out` and adds its length to `bytes`. Returns false
+// if the disc file cannot be opened or read, or `out` cannot be created.
 bool copy_file(const std::string& disc_path, const std::string& out,
                size_t& bytes) {
   DVDFileInfo fi;

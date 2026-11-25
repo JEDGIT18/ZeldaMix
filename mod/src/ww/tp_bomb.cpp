@@ -37,6 +37,10 @@ DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound",
                    SoundObjLevel);
 
 namespace zm {
+// His bombs' WW look: whether a bomb is his (by ID, or by address only: safe
+// on any pointer); his model at TP's matrix with WW's fuse colour (frames_left:
+// TP's fuse count); WW's fuse effect; WW's explosion; the bomb gone (its WW
+// model and heap freed).
 bool ww_bomb_is_his(fopAc_ac_c* bomb);   // ww_body.inc -> ww_bomb.inc
 bool ww_bomb_is_his_ptr(const void* p);  // ww_body.inc -> ww_bomb.inc
 // ww_body.inc -> ww_bomb.inc
@@ -44,6 +48,7 @@ void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left);
 void ww_bomb_fuse(fopAc_ac_c* bomb);     // ww_body.inc -> ww_bomb.inc
 void ww_bomb_explode(fopAc_ac_c* bomb);  // ww_body.inc -> ww_bomb.inc
 void ww_bomb_forget(fopAc_ac_c* bomb);   // ww_body.inc -> ww_bomb.inc
+// Starts a WW sound effect at pos (WW's mDoAud_seStart).
 void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb);  // sound.cpp
 
 namespace {
@@ -86,6 +91,8 @@ void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces daNbomb_Draw: his bombs draw WW's model and TP's shadow, others
+// TP's own draw.
 void on_draw(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   if (!ww_bomb_is_his(bomb)) {
@@ -115,6 +122,8 @@ void on_draw(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces daNbomb_Delete: the bomb is forgotten (its WW model freed) before
+// TP deletes it.
 void on_delete(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   ww_bomb_forget(bomb);
@@ -124,6 +133,7 @@ void on_delete(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces daNbomb_c::setEffect: WW's fuse effect for his bombs out of water.
 void on_set_effect(ModContext*, void* args, void*, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   if (ww_bomb_is_his(bomb) && !bomb->checkWaterBomb()) {
@@ -200,6 +210,8 @@ BOOL explode_init_ww(daNbomb_c* bomb) {
   return true;
 }
 
+// Replaces daNbomb_c::procExplodeInit: his bombs (and his bomb arrow's) explode
+// with WW's look above water; underwater, TP's own explosion.
 void on_explode_init(ModContext*, void* args, void* retval, void*) {
   daNbomb_c* bomb = mods::arg<daNbomb_c*>(args, 0);
   const bool water = bomb->checkStateFlg0(daNbomb_c::FLG0_UNDERWATER) ||

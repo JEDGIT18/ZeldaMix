@@ -41,30 +41,45 @@
 
 namespace ww {
 // ww/tp_horse_story.cpp
+// The pilot of an "auto" line: adds its buttons to `hold` and puts its stick,
+// relative to Epona's heading, in hx / hy. False: no stick from it this frame.
 bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);
 // (ww/tp_horse_story.cpp: the pilot's stick this frame is the raw pad stick,
 // not heading-relative)
 extern bool g_zmPadRaw;
 }  // namespace ww
 namespace zm {
+// Asks for a Switch Link swap, as picking the Collection screen's button.
 void link_switch_dev_request();  // ww_linkswitch.inc
 namespace {
+// One line of the script, as a span of ticks.
 struct PadEv {
   int start, end;  // sim ticks from the script's start, [start, end)
-  int kind;        // 0 button, 1 stick, 2 C stick, 3 heading stick
+  // 0 button, 1 stick, 2 C stick, 3 heading stick (4 switch, 5 pilot)
+  int kind;
+  // The button's PAD_* mask (kind 0).
   u32 mask;
+  // The stick position (kinds 1 to 3).
   float x, y;
+  // The line's key word; for a pilot (kind 5) its name.
   std::string key;
 };
+// The loaded script's events, in file order.
 std::vector<PadEv> s_ev;
 int s_tick = -1;  // ticks since the script started (-1: none running)
+// The tick the script ends at ("end", else its last release).
 int s_endTick = 0;
+// Last tick's buttons, L and R, for the pressed-this-tick flags.
 u32 s_prevHold = 0;
 bool s_prevL = false, s_prevR = false;
+// The script file's last seen stamp (mtime * 1000 + size; -2 missing, -1 not
+// looked at yet): a new stamp reloads and restarts the script.
 long long s_mtime = -1;
 
+// Returns seconds as sim ticks (30 per second).
 int to_tick(float sec) { return static_cast<int>(std::lround(sec * 30.0f)); }
 
+// Returns the PAD_* mask of a script button name; 0 if it is not one.
 u32 button_mask(const char* k) {
   struct {
     const char* n;
@@ -85,6 +100,8 @@ u32 button_mask(const char* k) {
   return 0;
 }
 
+// Reads the script at `path` into s_ev and s_endTick. Unknown lines are
+// skipped; a file that cannot be opened leaves an empty script.
 void load(const char* path) {
   s_ev.clear();
   s_endTick = 0;
@@ -178,6 +195,7 @@ void load(const char* path) {
 // the pad right after the pad read (and after a pad script), so every reader of
 // the pad sees it, TP's actors too (the Spinner reads the stick itself)
 float g_labStickX = 0.0f, g_labStickY = 0.0f;
+// Pad reads left that get g_labStickX / g_labStickY (counted down by each).
 int g_labStickFrames = 0;
 // lab: buttons pressed (trigger + hold) for one frame at the pad read
 // (ww_boss_lab.inc)
@@ -185,6 +203,8 @@ u32 g_labPress = 0;
 // lab: buttons held this frame (pressed on the first frame of the hold)
 u32 g_labHold = 0;
 namespace {
+// Plays one tick of the pad script (ZM_DEV_PADSCRIPT): reloads the file when it
+// changed, then writes the tick's buttons and sticks over TP's pad 1.
 void dev_pad_script_run();
 }  // namespace
 

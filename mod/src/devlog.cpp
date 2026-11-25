@@ -1,6 +1,6 @@
 // Developer trace file (see zm::dev in mod.hpp). Truncated when the mod loads;
-// every line is stamped with the game frame and flushed, so `tail -f` shows it
-// live.
+// every line is stamped with the seconds since the mod loaded and flushed, so
+// `tail -f` shows it live.
 
 #include <chrono>
 #include <cstdio>
@@ -13,11 +13,17 @@
 namespace zm {
 namespace {
 
+// dev.log, opened on the first line written; null until then or if it failed.
 std::FILE* g_file = nullptr;
+// The open was tried (a failed open is not retried).
 bool g_tried = false;
+// Serialises dev_write across threads.
 std::mutex g_mutex;
+// When the mod loaded: each line's time stamp counts from it.
 const auto g_start = std::chrono::steady_clock::now();
 
+// Returns dev.log, opening (and truncating) it on the first call; null if the
+// host gives no data folder or the file cannot be opened.
 std::FILE* file() {
   if (g_file || g_tried) {
     return g_file;
