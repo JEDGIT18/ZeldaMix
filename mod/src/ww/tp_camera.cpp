@@ -89,13 +89,13 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
       ++s_off_tp;
     }
     if (s_n % 150 == 0) {
-      ::zm::dev(
+      ::zm::Dev(
           "ctl: {} frames: the stick {} off the view (no held stick), TP's own more than 20 degrees off in {}",
           s_n, s_off, s_off_tp);
     }
     static int s_every = 0;
     if (d_tp > 60 && ++s_every % 10 == 1) {
-      ::zm::dev(
+      ::zm::Dev(
           "ctl: view yaw {} TP's {} the stick's {} fake {} {}",
           static_cast<int>(static_cast<s16>(view)) * 180 / 32768,
           static_cast<int>(static_cast<s16>(tp)) * 180 / 32768,
@@ -109,7 +109,7 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     fopAc_ac_c* p = dComIfGp_getPlayer(0);
     if (p != nullptr && p->speedF > 8.0f &&
         cam->mPadInfo.mMainStick.mLastValue > 0.8f && ++s_k % 8 == 1) {
-      ::zm::dev("ctl: goes {} view {} apart {} (fake {} {}) parry mode {}",
+      ::zm::Dev("ctl: goes {} view {} apart {} (fake {} {}) parry mode {}",
                 static_cast<int>(p->current.angle.y) * 180 / 32768,
                 static_cast<int>(static_cast<s16>(view)) * 180 / 32768,
                 static_cast<int>(
@@ -210,7 +210,7 @@ void on_camera_store(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
-// Hooks dCamera_c::Run and the camera's store (called once by install_hooks,
+// Hooks dCamera_c::Run and the camera's store (called once by InstallHooks,
 // hooks.cpp).
 ModResult install_camera_hooks(ModError* error) {
   if (mods::hook::replace<CameraRun>(on_camera_run) != MOD_OK) {

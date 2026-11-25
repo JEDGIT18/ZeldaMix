@@ -159,7 +159,7 @@ void tpshield_tune_read() {
   const int burn = t.burn;
   s_shd_tune = t;
   if (changed) {
-    ::zm::dev(
+    ::zm::Dev(
         "shield tune: hand {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} back {:.2f} {:.2f} {:.2f} {:.0f} {:.0f} {:.0f} scale {:.3f} both {}",
         t.hand[0], t.hand[1], t.hand[2], t.hand[3], t.hand[4], t.hand[5],
         t.back[0], t.back[1], t.back[2], t.back[3], t.back[4], t.back[5],
@@ -172,7 +172,7 @@ void tpshield_tune_read() {
         a->field_0x2fcb = u8(burn);
         // (not TP's own code: the trace below must not say so)
         s_shd.pre_fire = true;
-        ::zm::dev("shield tune: burn timer set to {}", burn);
+        ::zm::Dev("shield tune: burn timer set to {}", burn);
       }
     }
   }
@@ -188,7 +188,7 @@ void tpshield_dump(J3DModelData* d, const char* what) {
     J3DColorChan* c0 = cb->getColorChan(0);
     const J3DGXColor* mc = cb->getMatColor(0);
     const J3DGXColor* ac = cb->getAmbColor(0);
-    ::zm::dev(
+    ::zm::Dev(
         "shield mat {} {}: chans {} c0 en {} mat {} amb {} lights {:#x} | mat {} {} {} amb {} {} {} | stages {} tex {} {}",
         what, i, int(cb->getColorChanNum()), c0 ? int(c0->getEnable()) : -1,
         c0 ? int(c0->getMatSrc()) : -1, c0 ? int(c0->getAmbSrc()) : -1,
@@ -199,7 +199,7 @@ void tpshield_dump(J3DModelData* d, const char* what) {
     for (u32 st = 0; st < tev->getTevStageNum(); ++st) {
       const u8* r = (const u8*)tev->getTevStage(st);
       const J3DTevOrder* o = tev->getTevOrder(st);
-      ::zm::dev(
+      ::zm::Dev(
           "shield mat {} {} stage {}: {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} {:02x} order {} {} {} ksel {} {}",
           what, i, st, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7],
           o ? int(o->mTexCoord) : -1, o ? int(o->getTexMap()) : -1,
@@ -209,7 +209,7 @@ void tpshield_dump(J3DModelData* d, const char* what) {
     for (u32 r = 0; r < 4; ++r) {
       const J3DGXColorS10* c = tev->getTevColor(r);
       const J3DGXColor* kc = tev->getTevKColor(r);
-      ::zm::dev("shield mat {} {} C{} {} {} {} {} K{} {} {} {} {}", what, i, r,
+      ::zm::Dev("shield mat {} {} C{} {} {} {} {} K{} {} {} {} {}", what, i, r,
                 c ? int(c->r) : -1, c ? int(c->g) : -1, c ? int(c->b) : -1,
                 c ? int(c->a) : -1, r, kc ? int(kc->r) : -1,
                 kc ? int(kc->g) : -1, kc ? int(kc->b) : -1,
@@ -267,12 +267,12 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
     // his item models' diff flags, + 4: TP's ambient each frame
     s_shd.model[k] =
         ::mDoExt_J3DModel__create(s_shd.data[k], 0x80000, 0x37221226);
-    ::zm::dev(
+    ::zm::Dev(
         "shield: TP's {} ({} from {}, {} bytes), {} of {} materials toon-shaded",
         kind.name, kind.bmd, kind.arc, got, n,
         int(s_shd.data[k]->getMaterialNum()));
   } else {
-    ::zm::dev(
+    ::zm::Dev(
         "shield: {} not read from {} ({} bytes) - the Hero's Shield stays",
         kind.bmd, kind.arc, got);
   }
@@ -296,7 +296,7 @@ void tpshield_stick_arrows(::daAlink_c* a, int all) {
     for (int i = 0; i < 16; ++i) {
       after += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
     }
-    ::zm::dev("shield: {} arrows stuck in it let go ({})", before - after,
+    ::zm::Dev("shield: {} arrows stuck in it let go ({})", before - after,
               all ? "all: shield gone / not wood" : "on his back");
   }
 }
@@ -346,7 +346,7 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
     sw = true;
   }
   a->seStartOnlyReverb(::Z2SE_AL_WOOD_SHIELD_BURN);
-  ::zm::dev(
+  ::zm::Dev(
       "shield: burned up (TP) - {:#x} -> equip {:#x}, item bit {:#x} {}, message 2047, Z2SE_AL_WOOD_SHIELD_BURN{} | proc {} at ({:.0f},{:.0f},{:.0f})",
       int(was), int(::dComIfGs_getSelectEquipShield()), int(was),
       ::dComIfGs_isItemFirstBit(was) ? "still on" : "off",
@@ -360,7 +360,7 @@ void tpshield_put_out(::daAlink_c* a, const char* why) {
   if (a->field_0x2fcb == 0) {
     return;
   }
-  ::zm::dev("shield: fire out ({}) at timer {}", why, int(a->field_0x2fcb));
+  ::zm::Dev("shield: fire out ({}) at timer {}", why, int(a->field_0x2fcb));
   a->clearWoodShieldBurnEffect();
 }
 
@@ -388,7 +388,7 @@ bool tpshield_lab_equip(::daAlink_c* link, const char* name) {
   }
   ::dMeter2Info_setShield(item, false);
   link->setShieldChange();
-  ::zm::dev("lab: shield {} ({:#x}) equipped as the Collection screen does",
+  ::zm::Dev("lab: shield {} ({:#x}) equipped as the Collection screen does",
             name, int(item));
   return true;
 }
@@ -463,7 +463,7 @@ void tpshield_lab_load(::daAlink_c* link) {
            std::chrono::milliseconds(1)) {
     }
   }
-  ::zm::dev("lab: TP Link's shield model reloaded ({} tries, timer {})", n,
+  ::zm::Dev("lab: TP Link's shield model reloaded ({} tries, timer {})", n,
             int(link->getShieldChangeWaitTimer()));
 }
 
@@ -504,7 +504,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
     if (now) {
       s_spawned = true;
       // (WW Link: his own facing and place)
-      const bool ww = ::zm::g_body != nullptr && ::zm::ww_link_active();
+      const bool ww = ::zm::g_body != nullptr && ::zm::WwLinkActive();
       const s16 yaw = ww ? ::zm::g_body->shape_angle.y : link->shape_angle.y;
       const cXyz at = ww ? ::zm::g_body->current.pos : link->current.pos;
       cXyz pos(at.x + dist * cM_ssin(yaw), at.y - 20.0f,
@@ -514,7 +514,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
       const fpc_ProcID id =
           ::fopAcM_create(fpcNm_Obj_FirePillar_e, 0xFFFFFFFFu, &pos,
                           ::fopAcM_GetRoomNo(link), &ang, &scale, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: shield fire column (proc id {}) at ({:.0f}, {:.0f}, {:.0f}), {:.0f} in front",
           int(id), pos.x, pos.y, pos.z, dist);
     }
@@ -531,7 +531,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
                  : 0;
     if (!s_done && s_held == int(f32(std::atof(s_arrow)) * 30.0f)) {
       s_done = true;
-      const bool ww = ::zm::g_body != nullptr && ::zm::ww_link_active();
+      const bool ww = ::zm::g_body != nullptr && ::zm::WwLinkActive();
       const s16 yaw = ww ? ::zm::g_body->shape_angle.y : link->shape_angle.y;
       const cXyz at = ww ? ::zm::g_body->current.pos : link->current.pos;
       cXyz pos(at.x + 450.0f * cM_ssin(yaw), at.y + 35.0f,
@@ -540,7 +540,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
       const fpc_ProcID id =
           ::fopAcM_create(fpcNm_E_ARROW_e, 1u, &pos, ::fopAcM_GetRoomNo(link),
                           &ang, nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: TP fire arrow (E_ARROW type fire, proc id {}) shot at Link from ({:.0f}, {:.0f}, {:.0f})",
           int(id), pos.x, pos.y, pos.z);
     }
@@ -580,7 +580,7 @@ void zm_tpshield_pre(daPy_lk_c* b) {
   if (!b->checkShieldEquip() &&
       b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e) {
     b->procCrouch_init();
-    ::zm::dev(
+    ::zm::Dev(
         "shield: none in his crouch guard (burned up / taken off) - guard dropped as TP, R crouch (proc {})",
         int(b->mCurProc));
   }
@@ -590,7 +590,7 @@ void zm_tpshield_pre(daPy_lk_c* b) {
   ::dCcD_GObjInf* g = b->mCyl.GetTgHitGObj();
   const int mtrl = g != nullptr ? int(g->GetAtMtrl()) : int(::dCcD_MTRL_NONE);
   const fopAc_ac_c* at = b->mCyl.GetTgHitAc();
-  ::zm::dev(
+  ::zm::Dev(
       "shield: blow on his shield from profile {:#x} material {} (fire {}) | wood {} timer {} in hand {} magic armor {}",
       at ? int(fopAcM_GetName(const_cast<fopAc_ac_c*>(at))) : -1, mtrl,
       int(::dCcD_MTRL_FIRE), int(zm_tpshield_wood()), int(a->field_0x2fcb),
@@ -600,7 +600,7 @@ void zm_tpshield_pre(daPy_lk_c* b) {
     a->field_0x2fcb = 120;
     s_shd.pre_fire = true;
     a->seStartOnlyReverb(::Z2SE_AL_BURN_START);
-    ::zm::dev(
+    ::zm::Dev(
         "shield: caught fire (TP) - timer 120, Z2SE_AL_BURN_START | proc {} at ({:.0f},{:.0f},{:.0f})",
         int(b->mCurProc), b->current.pos.x, b->current.pos.y, b->current.pos.z);
   }
@@ -635,7 +635,7 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
           std::getenv("ZM_DEV_SHIELDTRACE") != nullptr;
       static int s_n = 0;
       if (kDevShieldTraceOn && (s_n++ % 30) == 0) {
-        ::zm::dev("shield: {} {} proc {} at ({:.0f},{:.0f},{:.0f}){}",
+        ::zm::Dev("shield: {} {} proc {} at ({:.0f},{:.0f},{:.0f}){}",
                   kTpShields[k].name, s_shd.in_hand ? "in hand" : "on back",
                   int(b->mCurProc), s_shd.mtx[0][3], s_shd.mtx[1][3],
                   s_shd.mtx[2][3], preview ? " (preview)" : "");
@@ -670,10 +670,10 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
       arrows += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
     }
     if (arrows != s_last_arrows) {
-      ::zm::dev("shield: {} arrows stuck in it (TP's list)", arrows);
+      ::zm::Dev("shield: {} arrows stuck in it (TP's list)", arrows);
     }
     if (s_last_timer == 0 && a->field_0x2fcb != 0 && !s_shd.pre_fire) {
-      ::zm::dev(
+      ::zm::Dev(
           "shield: caught fire through TP's own code (timer {}, {} arrows stuck in it: setArrowShieldActor, a fire arrow)",
           int(a->field_0x2fcb), arrows);
     }
@@ -729,7 +729,7 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
   }
   if (!a->checkWoodShieldEquipNotIronBall() || a->checkMagicArmorNoDamage()) {
     if (zm_tpshield_wood()) {
-      ::zm::dev(
+      ::zm::Dev(
           "shield: guard sound metal (TP: ball and chain {}, magic armor {}), WW's clang",
           int(a->checkIronBallEquip()), int(a->checkMagicArmorNoDamage()));
     }
@@ -740,7 +740,7 @@ bool zm_tpshield_guard(daPy_lk_c* b) {
                      ? u32(::Z2SE_HIT_METAL_WEAPON)
                      : b->mCyl.GetTgHitObjHitSeID(FALSE);
   a->mZ2Link.startCollisionSE(se, 0x29);
-  ::zm::dev(
+  ::zm::Dev(
       "shield: guard sound TP wood (hit se {:#x}, TP hit type {}, material 0x29) instead of WW's clang",
       se, int(b->mCyl.GetTgHitObjSe()));
   return true;

@@ -48,7 +48,7 @@ struct Img {
 };
 
 // Converts a decoded BFLIM to a premultiplied Img.
-Img from_rgba(const BflimImage& b) {
+Img FromRgba(const BflimImage& b) {
   Img i;
   i.w = static_cast<int>(b.width);
   i.h = static_cast<int>(b.height);
@@ -65,7 +65,7 @@ Img from_rgba(const BflimImage& b) {
 
 // area-average resample of a source rectangle into a dw x dh image
 // (premultiplied: no dark fringes)
-Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
+Img Resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
              int dh) {
   Img d;
   d.w = dw;
@@ -111,14 +111,14 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
 }
 
 // fit a whole image (keeping its aspect) centred in a size x size square
-Img fit(const Img& s, int size) {
+Img Fit(const Img& s, int size) {
   const float side = static_cast<float>(std::max(s.w, s.h));
-  return resample(s, (s.w - side) * 0.5f, (s.h - side) * 0.5f, side, side, size,
+  return Resample(s, (s.w - side) * 0.5f, (s.h - side) * 0.5f, side, side, size,
                   size);
 }
 
 // "over" composite of `top` placed at (ox, oy) on `base` (premultiplied)
-void over(Img& base, const Img& top, int ox, int oy) {
+void Over(Img& base, const Img& top, int ox, int oy) {
   for (int y = 0; y < top.h; ++y) {
     for (int x = 0; x < top.w; ++x) {
       const int bx = ox + x, by = oy + y;
@@ -137,7 +137,7 @@ void over(Img& base, const Img& top, int ox, int oy) {
 // ---- GameCube RGB5A3 + CI8 ----
 // Encodes 8-bit RGBA as RGB5A3: 5:5:5 when alpha is 0xF0 or more (opaque),
 // else 3:4:4:4.
-uint16_t rgb5a3(int r, int g, int b, int a) {
+uint16_t Rgb5A3(int r, int g, int b, int a) {
   if (a >= 0xF0) {
     return static_cast<uint16_t>(0x8000 | ((r >> 3) << 10) | ((g >> 3) << 5) |
                                  (b >> 3));
@@ -146,7 +146,7 @@ uint16_t rgb5a3(int r, int g, int b, int a) {
                                ((g >> 4) << 4) | (b >> 4));
 }
 // Decodes RGB5A3 back to 8-bit RGBA.
-std::array<int, 4> rgb5a3_rgba(uint16_t v) {
+std::array<int, 4> Rgb5A3Rgba(uint16_t v) {
   if (v & 0x8000) {
     auto e5 = [](int c) { return (c << 3) | (c >> 2); };
     return {e5((v >> 10) & 31), e5((v >> 5) & 31), e5(v & 31), 255};
@@ -165,7 +165,7 @@ struct Px {
 
 // median cut over the icon's colours (straight RGBA), 255 boxes + index 0 =
 // fully transparent
-std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
+std::vector<std::array<int, 4>> MedianCut(std::vector<Px> cols, int boxes) {
   struct Box {
     size_t b, e;
   };
@@ -237,7 +237,7 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
 // 16); the palette holds the image's own RGB5A3 colours when there are at most
 // 255, else a median cut. The width must be a multiple of 8 and the height of
 // 4.
-Bytes write_ci8(const Img& img) {
+Bytes WriteCi8(const Img& img) {
   const int w = img.w, h = img.h;
   std::vector<std::array<int, 4>> straight(static_cast<size_t>(w) * h);
   std::map<uint16_t, int> uniq;
@@ -255,7 +255,7 @@ Bytes write_ci8(const Img& img) {
       }
       straight[static_cast<size_t>(y) * w + x] = c;
       if (c[3] >= 16) {
-        ++uniq[rgb5a3(c[0], c[1], c[2], c[3])];
+        ++uniq[Rgb5A3(c[0], c[1], c[2], c[3])];
       }
     }
   }
@@ -267,17 +267,17 @@ Bytes write_ci8(const Img& img) {
   } else {
     std::vector<Px> cols;
     for (auto& kv : uniq) {
-      const auto c = rgb5a3_rgba(kv.first);
+      const auto c = Rgb5A3Rgba(kv.first);
       cols.push_back({{c[0], c[1], c[2], c[3]}, kv.second});
     }
-    for (const auto& c : median_cut(cols, 255)) {
-      pal.push_back(rgb5a3(c[0], c[1], c[2], c[3]));
+    for (const auto& c : MedianCut(cols, 255)) {
+      pal.push_back(Rgb5A3(c[0], c[1], c[2], c[3]));
     }
   }
   pal.resize(256, 0x0000);
   std::vector<std::array<int, 4>> pal_c(256);
   for (int i = 0; i < 256; ++i) {
-    pal_c[i] = rgb5a3_rgba(pal[i]);
+    pal_c[i] = Rgb5A3Rgba(pal[i]);
   }
   auto nearest = [&](const std::array<int, 4>& c) {
     if (c[3] < 16) {
@@ -341,17 +341,17 @@ Bytes write_ci8(const Img& img) {
 
 // Reads the dump's permanent_2d_UsEnglish.pack, else the first other
 // permanent_2d_*.pack. Throws FormatError when there is none.
-Bytes find_pack(const std::string& game_dir) {
+Bytes FindPack(const std::string& game_dir) {
   const fs::path dir = fs::path(game_dir) / "content" / "Common" / "Pack";
   const fs::path en = dir / "permanent_2d_UsEnglish.pack";
   if (fs::exists(en)) {
-    return read_file(en.string());
+    return ReadWholeFile(en.string());
   }
   std::error_code ec;
   for (const auto& e : fs::directory_iterator(dir, ec)) {
     const std::string n = e.path().filename().string();
     if (n.rfind("permanent_2d_", 0) == 0 && e.path().extension() == ".pack") {
-      return read_file(e.path().string());
+      return ReadWholeFile(e.path().string());
     }
   }
   throw FormatError("no permanent_2d pack in " + dir.string());
@@ -360,7 +360,7 @@ Bytes find_pack(const std::string& game_dir) {
 // an image cropped to what it draws (1 px kept around it): WWHD's icons have a
 // wide empty margin, so fitted into TP's 48 x 48 they came out smaller than
 // TP's own icons (critic r1)
-Img crop(const Img& img) {
+Img Crop(const Img& img) {
   int x0 = img.w, y0 = img.h, x1 = -1, y1 = -1;
   for (int y = 0; y < img.h; ++y) {
     for (int x = 0; x < img.w; ++x) {
@@ -374,14 +374,14 @@ Img crop(const Img& img) {
     return img;
   }
   const int w = x1 - x0 + 3, h = y1 - y0 + 3;
-  return resample(img, static_cast<float>(x0 - 1), static_cast<float>(y0 - 1),
+  return Resample(img, static_cast<float>(x0 - 1), static_cast<float>(y0 - 1),
                   static_cast<float>(w), static_cast<float>(h), w, h);
 }
 
 // Decodes BFLIM `inner` of archive `szs` in the 2D pack, cropped.
-Img bflim_from(const Bytes& pack, const std::string& szs,
-               const std::string& inner) {
-  return crop(from_rgba(bflim_decode(sarc_get(sarc_get(pack, szs), inner))));
+Img BflimFrom(const Bytes& pack, const std::string& szs,
+              const std::string& inner) {
+  return Crop(FromRgba(BflimDecode(SarcGet(SarcGet(pack, szs), inner))));
 }
 
 // WWHD's arrow tiles (Arrow_00) are the arrowhead on a translucent lavender
@@ -389,8 +389,8 @@ Img bflim_from(const Bytes& pack, const std::string& szs,
 // icons (user pick 2026-10-30): the tile (alpha < 240) goes, and opaque pixels
 // are faded by how much of the tile's lavender they hold (blue above red and
 // green), then the arrow is cropped to its own bounds.
-Img arrow_from(const Bytes& pack, const std::string& inner) {
-  BflimImage b = bflim_decode(sarc_get(sarc_get(pack, "Arrow_00.szs"), inner));
+Img ArrowFrom(const Bytes& pack, const std::string& inner) {
+  BflimImage b = BflimDecode(SarcGet(SarcGet(pack, "Arrow_00.szs"), inner));
   // WWHD's Fire Arrow head is dark grey (its flames are an effect): on TP's bow
   // it read as nothing, so its grey parts take a fire ramp by their brightness,
   // dark red to orange (user pick 2026-10-30); the gold tail stays
@@ -418,7 +418,7 @@ Img arrow_from(const Bytes& pack, const std::string& inner) {
           static_cast<uint8_t>(std::min(255.0f, 5.0f + k * k * 50.0f));
     }
   }
-  return crop(from_rgba(b));
+  return Crop(FromRgba(b));
 }
 
 // ---- WWHD's own item text (message*.msbt, UTF-16 + control tags): the
@@ -513,7 +513,7 @@ struct Msbt {
 // Returns message `m` as the info window's text (see the section comment
 // above Msbt): Latin-1, only the sentences that pass the filter, lines wrapped
 // at 34 characters.
-std::string clean_text(const std::u16string& m) {
+std::string CleanText(const std::u16string& m) {
   std::string s;  // one line
   for (char16_t c : m) {
     if (c == u'\n') {
@@ -614,32 +614,29 @@ const ItemIcon kItemIcons[] = {
 const int kItemIconCount =
     static_cast<int>(sizeof(kItemIcons) / sizeof(kItemIcons[0]));
 
-void convert_item_icons(const std::string& game_dir,
-                        const std::string& out_dir) {
-  const Bytes pack = find_pack(game_dir);
+void ConvertItemIcons(const std::string& game_dir, const std::string& out_dir) {
+  const Bytes pack = FindPack(game_dir);
   const fs::path out = fs::path(out_dir) / "icons";
   constexpr int kSize = 48;
   for (const ItemIcon& ic : kItemIcons) {
     const bool arrow = std::strcmp(ic.szs, "Arrow_00.szs") == 0;
     const Img src =
-        arrow ? arrow_from(pack, ic.tex) : bflim_from(pack, ic.szs, ic.tex);
-    write_file((out / (std::string(ic.name) + ".bti")).string(),
-               write_ci8(fit(src, kSize)));
+        arrow ? ArrowFrom(pack, ic.tex) : BflimFrom(pack, ic.szs, ic.tex);
+    WriteWholeFile((out / (std::string(ic.name) + ".bti")).string(),
+                   WriteCi8(Fit(src, kSize)));
   }
   // the info window's text (ww/tp_ring.cpp writes its own short lines when a
   // file is missing)
   try {
-    const Msbt m1(sarc_get(sarc_get(pack, "message_msbt.szs"), "message.msbt"));
-    const Msbt m4(
-        sarc_get(sarc_get(pack, "message4_msbt.szs"), "message4.msbt"));
+    const Msbt m1(SarcGet(SarcGet(pack, "message_msbt.szs"), "message.msbt"));
+    const Msbt m4(SarcGet(SarcGet(pack, "message4_msbt.szs"), "message4.msbt"));
     for (const ItemIcon& ic : kItemIcons) {
-      const std::string t =
-          clean_text((ic.msg_file == 4 ? m4 : m1).get(ic.msg));
+      const std::string t = CleanText((ic.msg_file == 4 ? m4 : m1).get(ic.msg));
       if (t.empty()) {
         continue;
       }
-      write_file((out / (std::string(ic.name) + ".txt")).string(),
-                 Bytes(t.begin(), t.end()));
+      WriteWholeFile((out / (std::string(ic.name) + ".txt")).string(),
+                     Bytes(t.begin(), t.end()));
     }
   } catch (const std::exception&) {
   }
@@ -654,27 +651,26 @@ void convert_item_icons(const std::string& game_dir,
     Img layer;
     layer.w = layer.h = kSize;
     layer.px.assign(static_cast<size_t>(kSize) * kSize * 4, 0.0f);
-    over(layer, fit(arrow_from(pack, tex), 24), 14, 20);
-    write_file((out / ("ww_bow_" + std::string(a) + ".bti")).string(),
-               write_ci8(layer));
+    Over(layer, Fit(ArrowFrom(pack, tex), 24), 14, 20);
+    WriteWholeFile((out / ("ww_bow_" + std::string(a) + ".bti")).string(),
+                   WriteCi8(layer));
   }
   // the Hero's Charm not worn (user pick 2026-11-02: the button shows the gold
   // mask worn, the black-eyed one off): the Collection screen's own "off" face,
   // CollectIconMask_01
-  write_file((out / "ww_heros_charm_off.bti").string(),
-             write_ci8(fit(bflim_from(pack, "BtnCollectIconMask_00.szs",
-                                      "timg/CollectIconMask_01^l.bflim"),
-                           kSize)));
+  WriteWholeFile((out / "ww_heros_charm_off.bti").string(),
+                 WriteCi8(Fit(BflimFrom(pack, "BtnCollectIconMask_00.szs",
+                                        "timg/CollectIconMask_01^l.bflim"),
+                              kSize)));
 }
 
 // Wind Waker HD's boss bar skull (permanent_2d LoopBossIcon_00.szs, the part
 // L_LoopBossIcon_00 of BossHP_00): its skull, jaw and eye glow as RGBA8
 // textures for ww/tp_charm.cpp (charm/*.bti; the bars themselves are plain
 // colours)
-void convert_charm_hud(const std::string& game_dir,
-                       const std::string& out_dir) {
-  const Bytes pack = find_pack(game_dir);
-  const Bytes szs = sarc_get(pack, "LoopBossIcon_00.szs");
+void ConvertCharmHud(const std::string& game_dir, const std::string& out_dir) {
+  const Bytes pack = FindPack(game_dir);
+  const Bytes szs = SarcGet(pack, "LoopBossIcon_00.szs");
   const fs::path out = fs::path(out_dir) / "charm";
   const struct {
     const char* name;
@@ -683,7 +679,7 @@ void convert_charm_hud(const std::string& game_dir,
               {"jaw", "timg/MapBossIcon_01^q.bflim"},
               {"eye", "timg/MapBossEye_00^t.bflim"}};
   for (const auto& t : kTex) {
-    const BflimImage b = bflim_decode(sarc_get(szs, t.tex));
+    const BflimImage b = BflimDecode(SarcGet(szs, t.tex));
     j3d::Texture tx;
     tx.name = t.name;
     tx.format = j3d::GX_TF_RGBA8;
@@ -691,9 +687,9 @@ void convert_charm_hud(const std::string& game_dir,
     tx.height = static_cast<uint16_t>(b.height);
     tx.wrap_s = tx.wrap_t = 0;
     tx.alpha = true;
-    tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
-    write_file((out / (std::string(t.name) + ".bti")).string(),
-               j3d::write_bti(tx));
+    tx.data = j3d::EncodeRgba8(b.rgba, b.width, b.height);
+    WriteWholeFile((out / (std::string(t.name) + ".bti")).string(),
+                   j3d::WriteBti(tx));
   }
 }
 
@@ -702,10 +698,10 @@ void convert_charm_hud(const std::string& game_dir,
 // mask, as RGBA8 textures for ww/tp_telescope.cpp (tele/*.bti). The mask is a
 // luminance texture the layout's window material maps white -> opaque black:
 // written black with alpha = luminance.
-void convert_telescope_hud(const std::string& game_dir,
-                           const std::string& out_dir) {
-  const Bytes pack = find_pack(game_dir);
-  const Bytes szs = sarc_get(pack, "Telescope_00.szs");
+void ConvertTelescopeHud(const std::string& game_dir,
+                         const std::string& out_dir) {
+  const Bytes pack = FindPack(game_dir);
+  const Bytes szs = SarcGet(pack, "Telescope_00.szs");
   const fs::path out = fs::path(out_dir) / "tele";
   const struct {
     const char* name;
@@ -715,7 +711,7 @@ void convert_telescope_hud(const std::string& game_dir,
               {"pointer", "timg/ZoomScale_00^q.bflim", false},
               {"circle", "timg/ZoomCircle_00^s.bflim", true}};
   for (const auto& t : kTex) {
-    BflimImage b = bflim_decode(sarc_get(szs, t.tex));
+    BflimImage b = BflimDecode(SarcGet(szs, t.tex));
     if (t.mask) {
       for (size_t p = 0; p + 3 < b.rgba.size(); p += 4) {
         b.rgba[p + 3] = b.rgba[p];
@@ -729,9 +725,9 @@ void convert_telescope_hud(const std::string& game_dir,
     tx.height = static_cast<uint16_t>(b.height);
     tx.wrap_s = tx.wrap_t = 0;
     tx.alpha = true;
-    tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
-    write_file((out / (std::string(t.name) + ".bti")).string(),
-               j3d::write_bti(tx));
+    tx.data = j3d::EncodeRgba8(b.rgba, b.width, b.height);
+    WriteWholeFile((out / (std::string(t.name) + ".bti")).string(),
+                   j3d::WriteBti(tx));
   }
 }
 

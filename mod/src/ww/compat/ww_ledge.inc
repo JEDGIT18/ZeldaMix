@@ -16,7 +16,7 @@ BOOL zm_tp_hang_catch(daPy_lk_c* b, f32 drop) {
     case daPy_lk_c::daPyProc_SLIDE_BACK_e:
     case daPy_lk_c::daPyProc_SLIDE_FRONT_LAND_e:
     case daPy_lk_c::daPyProc_SLIDE_BACK_LAND_e:
-      ::zm::dev(
+      ::zm::Dev(
           "ledge: slid off an edge (proc {:#x}, drop {:.0f}): falls, no catch (TP)",
           int(b->mCurProc), drop);
       return FALSE;

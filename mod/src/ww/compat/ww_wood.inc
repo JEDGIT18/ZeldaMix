@@ -114,11 +114,11 @@ J3DModel* wood_model(daPy_lk_c* b) {
     const int n = zm_toon_model_data(b, s_wood.data, heap, zm_gear_band(true));
     // his item models' diff flags, + 4: TP's ambient each frame
     s_wood.model = ::mDoExt_J3DModel__create(s_wood.data, 0x80000, 0x37221226);
-    ::zm::dev(
+    ::zm::Dev(
         "wood: TP's Wooden Sword (al_SWB from {}, {} bytes), {} of {} materials toon-shaded",
         kArc, got, n, int(s_wood.data->getMaterialNum()));
   } else {
-    ::zm::dev(
+    ::zm::Dev(
         "wood: al_SWB.bmd not read from {} ({} bytes) - the Hero's Sword stays",
         kArc, got);
   }
@@ -256,7 +256,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   if (wood_trace()) {
     static int s_n = 0;
     if ((s_n++ % 30) == 0) {
-      ::zm::dev("wood: proc {} {} tip ({:.0f},{:.0f},{:.0f})", int(b->mCurProc),
+      ::zm::Dev("wood: proc {} {} tip ({:.0f},{:.0f},{:.0f})", int(b->mCurProc),
                 s_wood.in_hand ? "in hand" : "on back", b->mSwordTopPos.x,
                 b->mSwordTopPos.y, b->mSwordTopPos.z);
     }
@@ -266,7 +266,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   for (int i = 0; i < 3; ++i) {
     if (b->mAtCps[i].ChkAtHit()) {
       ::fopAc_ac_c* hit = b->mAtCps[i].GetAtHitAc();
-      ::zm::dev("wood: hit {} (profile {:#x}) se {} (TP dCcD_SE_WOOD = {})",
+      ::zm::Dev("wood: hit {} (profile {:#x}) se {} (TP dCcD_SE_WOOD = {})",
                 (const void*)hit, hit ? int(::fopAcM_GetName(hit)) : -1,
                 int(b->mAtCps[i].GetAtSe()), int(::dCcD_SE_WOOD));
       break;
@@ -274,7 +274,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   }
   if (b->mAtCyl.ChkAtHit()) {  // (spins)
     ::fopAc_ac_c* hit = b->mAtCyl.GetAtHitAc();
-    ::zm::dev(
+    ::zm::Dev(
         "wood: spin hit {} (profile {:#x}) proc {} se {} (TP dCcD_SE_WOOD = {})",
         (const void*)hit, hit ? int(::fopAcM_GetName(hit)) : -1,
         int(b->mCurProc), int(b->mAtCyl.GetAtSe()), int(::dCcD_SE_WOOD));
@@ -315,7 +315,7 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
       e->setGlobalRTMatrix(::mDoMtx_stack_c::get());
       b->m355C = 0x1e;
     }
-    ::zm::dev(
+    ::zm::Dev(
         "wood: parry-chance flash on the blade (LIGHTSAVER01 green, emitter {})",
         (const void*)e);
   }
@@ -331,7 +331,7 @@ u32 zm_wood_draw_se(u32 se) {
   if (!zm_wood_sword()) {
     return se;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "wood: {} sound {:#x} (WW JA_SE_LK_ITEM_TAKEOUT) instead of {:#x} (WW metal {})",
       se == u32(JA_SE_LK_SW_PULLOUT_S) ? "draw" : "put-away",
       u32(JA_SE_LK_ITEM_TAKEOUT), se,
@@ -347,7 +347,7 @@ bool zm_wood_wall_hit(daPy_lk_c* b) {
   if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
     return false;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "wood: wall hit at ({:.0f},{:.0f},{:.0f}) - sound {:#x} (WW JA_SE_LK_W_WEP_HIT, wood weapon), no sparks / chips",
       b->mLinkLinChk.GetCrossP()->x, b->mLinkLinChk.GetCrossP()->y,
       b->mLinkLinChk.GetCrossP()->z, u32(JA_SE_LK_W_WEP_HIT));
@@ -365,7 +365,7 @@ void zm_wood_charged(daPy_lk_c* b) {
   if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
     a->seStartOnlyReverb(::Z2SE_WOLF_POWER_COME);
   }
-  ::zm::dev(
+  ::zm::Dev(
       "wood: spin charged - TP sound Z2SE_WOLF_POWER_COME ({:#x}) instead of WW's sword charge hum",
       u32(::Z2SE_WOLF_POWER_COME));
 }
@@ -441,6 +441,6 @@ void ww_wood_lab(daAlink_c* link) {
   ::dComIfGs_setSelectEquipSword(::dItemNo_WOOD_STICK_e);
   ::dComIfGs_setSelectEquipShield(::dItemNo_WOOD_SHIELD_e);
   link->setSelectEquipItem(FALSE);
-  dev("lab: equipped TP Wooden Sword and Wooden Shield");
+  Dev("lab: equipped TP Wooden Sword and Wooden Shield");
 }
 }  // namespace zm

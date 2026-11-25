@@ -101,7 +101,7 @@ bool zm_cut_down_do_status(daPy_lk_c* b) {
     return false;
   }
   if (!s_shown) {
-    ::zm::dev("cut down: Finish on A");
+    ::zm::Dev("cut down: Finish on A");
   }
   s_shown = true;
   ::dComIfGp_setDoStatus(::BUTTON_STATUS_FINISH, ::BUTTON_STATUS_FLAG_EMPHASIS);
@@ -154,7 +154,7 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
     speed.y = 0.0f;
     offModeFlg(ModeFlg_MIDAIR);
     voiceStart(1);
-    ::zm::dev("cut down: Ganondorf - his end event");
+    ::zm::Dev("cut down: Ganondorf - his end event");
   } else {
     s_cd_phase = 0;
     cXyz p;
@@ -207,7 +207,7 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
       fc.setRate(len / t);
     }
     voiceStart(1);  // WW's jump-attack voice (TP: Z2SE_AL_V_TODOME_JUMP)
-    ::zm::dev(
+    ::zm::Dev(
         "cut down: jump at enemy {} dist {:.0f} air {:.1f} frames speed {:.1f}",
         int(s_cd_target), dist, t, mNormalSpeed);
   }
@@ -268,7 +268,7 @@ BOOL daPy_lk_c::procZmCutDown() {
           }
           s_cd_stop = ::daAlinkHIO_cutDown_c0::m.mFailStopTime;
         }
-        ::zm::dev(
+        ::zm::Dev(
             "cut down: landed {} tip ({:.0f},{:.0f}) down ({:.0f},{:.0f})",
             s_cd_hit ? "HIT" : "miss", tip.x, tip.z,
             e != nullptr ? e->getDownPos().x : 0.0f,
@@ -283,7 +283,7 @@ BOOL daPy_lk_c::procZmCutDown() {
         if (s_cd_stop > 0) {
           --s_cd_stop;
         } else if (s_cd_hit) {
-          ::zm::dev("cut down: back flip");
+          ::zm::Dev("cut down: back flip");
           return procBackJump_init();  // TP procBackJumpInit(1)
         } else {
           s_cd_phase =
@@ -296,7 +296,7 @@ BOOL daPy_lk_c::procZmCutDown() {
     default:
       mNormalSpeed = 0.0f;
       if (--s_cd_miss <= 0) {
-        ::zm::dev("cut down: missed, recovered");
+        ::zm::Dev("cut down: missed, recovered");
         checkNextMode(0);
       }
       return TRUE;
@@ -317,7 +317,7 @@ bool zm_puppet_cut_down(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                           b->m_HIO->mCut.mCutJump.m.field_0x3C,
                           b->m_HIO->mCut.mCutJump.m.field_0x2, 3.0f);
     puppet_anm = daPy_lk_c::ANM_JATTACKLAND;
-    ::zm::dev("event: WW Link's Ending Blow on Ganondorf");
+    ::zm::Dev("event: WW Link's Ending Blow on Ganondorf");
   }
   return true;
 }
@@ -450,7 +450,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
     s_spin_sph.ResetAtHit();
     s_spin_sph.OnAtSetBit();
     s_spin_sph.StartCAt(c);
-    ::zm::dev("spin: TP sphere on, type {:#x} (proc {})",
+    ::zm::Dev("spin: TP sphere on, type {:#x} (proc {})",
               u32(s_spin_sph.GetAtType()), int(b->mCurProc));
   } else {
     // the last frame's hit: WW's big hit mark (TP's own mark is off, as for his
@@ -460,7 +460,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
     if (hit && !s_spin_was_hit && !b->mAtCyl.ChkAtHit()) {
       cXyz* p = s_spin_sph.GetAtHitPosP();
       const int mark = zm_hit_mark(&s_spin_sph, dCcG_AtHitMark_Big_e, nullptr);
-      ::zm::dev(
+      ::zm::Dev(
           "spin: TP sphere hit at ({:.0f},{:.0f},{:.0f}) r {:.0f} type {:#x} mark {:#x} shield {}",
           p->x, p->y, p->z, s_spin_r, u32(s_spin_sph.GetAtType()), mark,
           int(s_spin_sph.ChkAtShieldHit() != 0));

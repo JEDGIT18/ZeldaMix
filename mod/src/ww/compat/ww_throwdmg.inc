@@ -120,7 +120,7 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
         s_td.kind == 1 ? b->mCurProc == daPy_lk_c::daPyProc_FALL_e
                        : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;
     if (same_proc || (!s_td.any_time && ::dComIfGp_event_runCheck())) {
-      ::zm::dev("throw damage: ignored ({})",
+      ::zm::Dev("throw damage: ignored ({})",
                 same_proc ? "already thrown" : "event running");
       zm_throw_flags(s_td.active && zm_throw_proc(b) &&
                      !b->mAcch.ChkGroundHit());
@@ -151,7 +151,7 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
       zm_damage_point(b, -f32(s_td.damage));
       s_td.active = true;
       zm_throw_flags(true);
-      ::zm::dev(
+      ::zm::Dev(
           "throw damage: kind {} angle {:#x} H {:.1f} V {:.1f} damage {} (life {} -> {}) from ({:.0f}, {:.0f}, {:.0f}) proc {:#x}",
           s_td.kind, u16(s_td.angle), s_td.h, s_td.v, s_td.damage, life_before,
           int(::dComIfGs_getLife()), b->current.pos.x, b->current.pos.y,
@@ -165,7 +165,7 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
   if (!zm_throw_proc(b)) {
     s_td.active = false;
     zm_throw_flags(false);
-    ::zm::dev(
+    ::zm::Dev(
         "throw damage: done, proc {:#x} at ({:.0f}, {:.0f}, {:.0f}), {:.0f} from the hit",
         int(b->mCurProc), b->current.pos.x, b->current.pos.y, b->current.pos.z,
         (b->current.pos - s_td.from).absXZ());
@@ -182,7 +182,7 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
                 ::daAlinkHIO_damLarge_c0::m.mDeceleration);
   }
   if (!air && s_td.flying) {
-    ::zm::dev(
+    ::zm::Dev(
         "throw damage: landed at ({:.0f}, {:.0f}, {:.0f}), {:.0f} from the hit, proc {:#x}",
         b->current.pos.x, b->current.pos.y, b->current.pos.z,
         (b->current.pos - s_td.from).absXZ(), int(b->mCurProc));

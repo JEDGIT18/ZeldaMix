@@ -23,17 +23,17 @@ struct FormatError : std::runtime_error {
 
 // Big-endian reads at `p`, which need not be aligned. No bounds check: View's
 // accessors do that.
-inline uint16_t be16(const uint8_t* p) {
+inline uint16_t Be16(const uint8_t* p) {
   return static_cast<uint16_t>(p[0] << 8 | p[1]);
 }
-inline uint32_t be32(const uint8_t* p) {
+inline uint32_t Be32(const uint8_t* p) {
   return static_cast<uint32_t>(p[0]) << 24 | static_cast<uint32_t>(p[1]) << 16 |
          static_cast<uint32_t>(p[2]) << 8 | p[3];
 }
-inline int32_t bes32(const uint8_t* p) { return static_cast<int32_t>(be32(p)); }
-inline int16_t bes16(const uint8_t* p) { return static_cast<int16_t>(be16(p)); }
-inline float bef32(const uint8_t* p) {
-  uint32_t u = be32(p);
+inline int32_t Bes32(const uint8_t* p) { return static_cast<int32_t>(Be32(p)); }
+inline int16_t Bes16(const uint8_t* p) { return static_cast<int16_t>(Be16(p)); }
+inline float Bef32(const uint8_t* p) {
+  uint32_t u = Be32(p);
   float f;
   std::memcpy(&f, &u, 4);
   return f;
@@ -58,11 +58,11 @@ class View {
   }
   // Big-endian values at `off`; they throw as at() does.
   uint8_t u8(size_t off) const { return *at(off); }
-  uint16_t u16(size_t off) const { return be16(at(off, 2)); }
-  int16_t s16(size_t off) const { return bes16(at(off, 2)); }
-  uint32_t u32(size_t off) const { return be32(at(off, 4)); }
-  int32_t s32(size_t off) const { return bes32(at(off, 4)); }
-  float f32(size_t off) const { return bef32(at(off, 4)); }
+  uint16_t u16(size_t off) const { return Be16(at(off, 2)); }
+  int16_t s16(size_t off) const { return Bes16(at(off, 2)); }
+  uint32_t u32(size_t off) const { return Be32(at(off, 4)); }
+  int32_t s32(size_t off) const { return Bes32(at(off, 4)); }
+  float f32(size_t off) const { return Bef32(at(off, 4)); }
   // True when the bytes at `off` are the characters of `m` (without its NUL);
   // false, not an exception, when they run past the end.
   bool magic(size_t off, const char* m) const {

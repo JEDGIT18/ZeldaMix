@@ -108,7 +108,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
   if (cap == 0 || cb_type != 'CLON' || tg_type == 'TGNL' ||
       cb->getColorChanNum() > 1 || tp_stages + 1 > cap || tp_tex_gens + 1 > 4 ||
       used_tex + 1 > cap) {
-    ::zm::dev(
+    ::zm::Dev(
         "toon: material left as TP's (blocks tev {:#x} colour {:#x} texgen {:#x}, {} stages {} texgens)",
         tev_type, cb_type, tg_type, tp_stages, tp_tex_gens);
     return false;
@@ -315,7 +315,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
   if (ref == nullptr || tex == nullptr) {
     return 0;
   }
-  ::zm::dev_mat_dump(data, "gear as TP loads it");
+  ::zm::DevMatDump(data, "gear as TP loads it");
   static const bool kDevGearToonOff =
       std::getenv("ZM_DEV_GEARTOON") != nullptr &&
       std::getenv("ZM_DEV_GEARTOON")[0] == '0';
@@ -480,7 +480,7 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
     J3DAnmTransformKey* shoot = (J3DAnmTransformKey*)s_sling_bck[2];
     J3DTransformInfo rest;
     shoot->calcTransform(f32(shoot->getFrameMax()), 0, &rest);
-    ::zm::dev("slingshot: root held at rot ({},{},{}) t ({:.1f},{:.1f},{:.1f})",
+    ::zm::Dev("slingshot: root held at rot ({},{},{}) t ({:.1f},{:.1f},{:.1f})",
               int(rest.mRotation.x), int(rest.mRotation.y),
               int(rest.mRotation.z), f32(rest.mTranslate.x),
               f32(rest.mTranslate.y), f32(rest.mTranslate.z));
@@ -492,7 +492,7 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
   }
   if (data != nullptr) {
     const int n = zm_toon_model_data(b, data, heap, zm_gear_band(true));
-    ::zm::dev("slingshot: TP model, {} of {} materials toon-shaded, {} joints",
+    ::zm::Dev("slingshot: TP model, {} of {} materials toon-shaded, {} joints",
               n, data->getMaterialNum(), data->getJointNum());
   }
   mDoExt_setCurrentHeap(old);
@@ -721,7 +721,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     if (seed != nullptr) {
       ::dComIfGp_setItemPachinkoNumCount(-1);
     }
-    ::zm::dev(
+    ::zm::Dev(
         "slingshot: seed {} from ({:.0f},{:.0f},{:.0f}) aim x {} y {}, {} seeds left",
         seed ? "shot" : "NOT made", pos.x, pos.y, pos.z, int(b->mBodyAngle.x),
         int(s16(b->shape_angle.y + b->mBodyAngle.y)),
@@ -759,7 +759,7 @@ int zm_bow_button(daPy_lk_c* b, u8 btn) {
   }
   const bool aiming = b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e ||
                       b->mCurProc == daPy_lk_c::daPyProc_BOW_MOVE_e;
-  ::zm::dev("bow: {} pressed, item {:#x} -> {:#x}{}", btn == 0 ? "X" : "Y",
+  ::zm::Dev("bow: {} pressed, item {:#x} -> {:#x}{}", btn == 0 ? "X" : "Y",
             int(in_hand), int(other), aiming ? ", leaves the aim" : "");
   b->mReadyItemBtn = btn;
   b->setAnimeEquipItem();

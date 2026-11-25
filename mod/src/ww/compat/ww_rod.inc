@@ -69,7 +69,7 @@ void zm_rod_toon(daPy_lk_c* b) {
     }
     const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap(),
                                      zm_gear_band(false));
-    ::zm::dev("rod: TP rod part {} toon-shaded ({} of {} materials)", 40 + i, n,
+    ::zm::Dev("rod: TP rod part {} toon-shaded ({} of {} materials)", 40 + i, n,
               d->getMaterialNum());
     s_done[i] = d;
   }
@@ -104,7 +104,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
   a->setGroundFishingRodActor();
   b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
   b->mReadyItemBtn = btn;
-  ::zm::dev("rod: out (item {:#x}, actor id {:#x})", int(item),
+  ::zm::Dev("rod: out (item {:#x}, actor id {:#x})", int(item),
             u32(a->mItemAcKeep.getID()));
   return FALSE;
 }
@@ -128,7 +128,7 @@ bool zm_rod_put_away(daPy_lk_c* b) {
   a->offNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT);
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
   b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-  ::zm::dev("rod: put away");
+  ::zm::Dev("rod: put away");
   return true;
 }
 
@@ -171,7 +171,7 @@ void zm_rod_frame(daPy_lk_c* b) {
         (a->mItemAcKeep.getID() == ::fpcM_ERROR_PROCESS_ID_e ? 0u : 0x100u) |
         (a->mItemAcKeep.getActor() ? 1u : 0u);
     if (st != s_last) {
-      ::zm::dev("rod state: TP equip {:#x} id {:#x} actor {} upper anim {:#x}",
+      ::zm::Dev("rod state: TP equip {:#x} id {:#x} actor {} upper anim {:#x}",
                 int(a->mEquipItem), u32(a->mItemAcKeep.getID()),
                 a->mItemAcKeep.getActor() ? "yes" : "no",
                 int(b->m_anm_heap_upper[daPy_lk_c::UPPER_MOVE2_e].mIdx));
@@ -194,7 +194,7 @@ void zm_rod_frame(daPy_lk_c* b) {
     a->current.pos = b->current.pos;
     a->shape_angle = b->shape_angle;
     a->setGroundFishingRodActor();
-    ::zm::dev("rod: back in his hand after the event");
+    ::zm::Dev("rod: back in his hand after the event");
   }
   // the rod went away by itself (or was never made)
   // TP Link's actor keeps look their actor up in TP's execute
@@ -209,7 +209,7 @@ void zm_rod_frame(daPy_lk_c* b) {
   // (its create request waits in TP's queue a frame or more first: 2 s grace)
   if (zm_rod_out() && a->mItemAcKeep.getActor() == nullptr) {
     if (++s_rod_no_actor > 60) {
-      ::zm::dev("rod: its actor never came (id {:#x})",
+      ::zm::Dev("rod: its actor never came (id {:#x})",
                 u32(a->mItemAcKeep.getID()));
       a->mItemAcKeep.clearData();
     }
@@ -228,7 +228,7 @@ void zm_rod_frame(daPy_lk_c* b) {
       s_rod_item = 0xFF;
       a->mEquipItem = ::dItemNo_NONE_e;
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-      ::zm::dev("rod: gone");
+      ::zm::Dev("rod: gone");
     }
     return;
   }
@@ -284,7 +284,7 @@ void zm_cast_swing_start(daPy_lk_c* b) {
   s_cast_frame = 0;
   b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e,
                       daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
-  ::zm::dev("rod: cast swing");
+  ::zm::Dev("rod: cast swing");
 }
 }  // namespace
 
@@ -299,7 +299,7 @@ BOOL daPy_lk_c::procZmFishCast_init() {
   a->mProcVar3.field_0x300e = 0;  // TP: the cast animation runs from the start
   s_cast_stopped = false;
   zm_cast_swing_start(this);
-  ::zm::dev("rod: cast wait");
+  ::zm::Dev("rod: cast wait");
   return TRUE;
 }
 
@@ -315,7 +315,7 @@ BOOL daPy_lk_c::procZmFishCast() {
       a->mProcID = ::daAlink_c::PROC_WAIT;
     }
     s_cast_phase = 0;
-    ::zm::dev("rod: cast wait over (last frame: {})", s_cast_why);
+    ::zm::Dev("rod: cast wait over (last frame: {})", s_cast_why);
     return checkNextMode(0);
   }
   a->mProcID = ::daAlink_c::PROC_FISHING_CAST;
@@ -353,7 +353,7 @@ BOOL daPy_lk_c::procZmFishCast() {
       to.y += 30.0f;
       lin.Set(&from, &to, &rod->actor);
       const bool bg = ::dComIfG_Bgsp().LineCross(&lin);
-      ::zm::dev(
+      ::zm::Dev(
           "rod wait: action {} cam {} bg {} stts 100000 {} t0 {} hook in water {} co hit {} 102e {} hook ({:.0f},{:.0f},{:.0f}) tip ({:.0f},{:.0f},{:.0f})",
           int(rod->action), int(rod->play_cam_mode), bg ? 1 : 0,
           ::dComIfGp_checkPlayerStatus0(0, 0x100000) ? 1 : 0,
@@ -383,7 +383,7 @@ BOOL daPy_lk_c::procZmFishCast() {
                           ? ::dItemNo_JEWEL_ROD_e
                           : ::dItemNo_FISHING_ROD_1_e;
     }
-    ::zm::dev("rod: a fish bit");
+    ::zm::Dev("rod: a fish bit");
   }
   // the swing whenever the rod lets TP's cast animation run
   // (the rod starts it again as its camera settles and stops it once back at
@@ -418,7 +418,7 @@ BOOL daPy_lk_c::procZmFishCast() {
     if (!checkUpperAnime(pose)) {
       setActAnimeUpper(pose, UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
       if (pulling) {
-        ::zm::dev("rod: pulling a fish in");
+        ::zm::Dev("rod: pulling a fish in");
       }
     }
   }
@@ -447,7 +447,7 @@ bool zm_puppet_rod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (puppet_anm != daPy_lk_c::ANM_WAITS) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
     puppet_anm = daPy_lk_c::ANM_WAITS;
-    ::zm::dev("event: WW fish-caught holdup (rod action {})", int(rod->action));
+    ::zm::Dev("event: WW fish-caught holdup (rod action {})", int(rod->action));
   }
   if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_HOLDUP_e)) {
     b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_HOLDUP_e, daPy_lk_c::UPPER_MOVE2_e,

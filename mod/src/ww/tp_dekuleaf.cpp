@@ -244,7 +244,7 @@ void trace_hits(Gust& g) {
   auto one = [&](dCcD_GObjInf* o) {
     if (o->ChkAtHit()) {
       fopAc_ac_c* ac = o->GetAtHitAc();
-      ::zm::dev("leaf gust: {} {} hit {:#x}", is_gale(o) ? "gale" : "tornado",
+      ::zm::Dev("leaf gust: {} {} hit {:#x}", is_gale(o) ? "gale" : "tornado",
                 (o == &g.gale_sph || burst_slot(o) >= 0) ? "burst" : "gust",
                 ac ? static_cast<int>(fopAcM_GetName(ac)) : -1);
     }
@@ -279,7 +279,7 @@ void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
   static const bool kDevGustTraceOn =
       std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   if (kDevGustTraceOn) {
-    ::zm::dev(
+    ::zm::Dev(
         "leaf gust: capsule ({:.0f}, {:.0f}, {:.0f}) -> ({:.0f}, {:.0f}, {:.0f}) r {:.0f} push {:.1f}",
         start.x, start.y, start.z, end.x, end.y, end.z, radius, push.abs());
   }
@@ -356,7 +356,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     s.SetAtVec(away);
     dComIfG_Ccsp()->Set(&s);
     if (kDevGustTraceOn) {
-      ::zm::dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
+      ::zm::Dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
                 static_cast<int>(fopAcM_GetName(ac)), away.x, away.y, away.z);
     }
   }
@@ -399,7 +399,7 @@ void bomb_lab() {
   }
   const f32 moved = b->current.pos.abs(s_last);
   if (kDevBombTraceOn && moved > 0.5f) {
-    ::zm::dev(
+    ::zm::Dev(
         "bomb trace: ({:.0f}, {:.0f}, {:.0f}) step {:.1f} speedF {:.1f} speed.y {:.1f}",
         b->current.pos.x, b->current.pos.y, b->current.pos.z, moved, b->speedF,
         b->speed.y);
@@ -421,7 +421,7 @@ void bomb_lab() {
   cXyz pos = b->current.pos;
   const fpc_ProcID id = fopAcM_create(fpcNm_Obj_Tornado_e, 0xFF0000FF, &pos,
                                       fopAcM_GetRoomNo(link), &ang, &scale, -1);
-  ::zm::dev(
+  ::zm::Dev(
       "lab: flat TP wind column (proc id {}) from the bomb at ({:.0f}, {:.0f}, {:.0f})",
       static_cast<int>(id), pos.x, pos.y, pos.z);
 }
@@ -452,7 +452,7 @@ void dekuleaf_lab() {
     const fpc_ProcID id =
         fopAcM_create(fpcNm_Obj_Tornado2_e, 0x000F10FF, &pos,
                       fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev("lab: wind column (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: wind column (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               static_cast<int>(id), pos.x, pos.y, pos.z);
   }
   const char* e = std::getenv("ZM_DEV_LEAFGALLERY");
@@ -492,7 +492,7 @@ void dekuleaf_lab() {
     csXyz ang(0, static_cast<s16>(yaw + 0x8000), o.angle_z);
     const fpc_ProcID id =
         fopAcM_create(o.proc, o.param, &pos, room, &ang, nullptr, -1);
-    ::zm::dev("lab: leaf gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: leaf gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               o.what, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
@@ -518,7 +518,7 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
   }
   fopAc_ac_c* tg_ac = tg_stts != nullptr ? tg_stts->GetAc() : nullptr;
   const u8 se = at->GetAtSe();
-  ::zm::dev(
+  ::zm::Dev(
       "his hit ({}): type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}",
       at_ac == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
       at->GetAtType(), static_cast<int>(at->GetAtAtp()), static_cast<int>(se),
@@ -530,19 +530,19 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
 }  // namespace
 
 // Hooks TP's AT / TG pair test (on_no_hit) and, for ZM_DEV_HITSETRACE, the hit
-// trace; a failed hook is only traced. Called once by install_hooks
+// trace; a failed hook is only traced. Called once by InstallHooks
 // (hooks.cpp).
 ModResult install_dekuleaf_hooks(ModError* error) {
   (void)error;
   if (mods::hook::replace<CcNoHitAtTg>(on_no_hit) != MOD_OK) {
-    ::zm::dev("deku leaf: could not hook dCcS::ChkNoHitGAtTg");
+    ::zm::Dev("deku leaf: could not hook dCcS::ChkNoHitGAtTg");
   }
   if (std::getenv("ZM_DEV_HITSETRACE") != nullptr &&
       mods::hook::add_pre<CcSetAtTg>(on_set_at_tg) != MOD_OK) {
-    ::zm::dev("lab: could not hook dCcS::SetAtTgGObjInf");
+    ::zm::Dev("lab: could not hook dCcS::SetAtTgGObjInf");
   }
   if (std::getenv("ZM_DEV_HITSETRACE") != nullptr) {
-    ::zm::dev("lab: TP hit sounds by type: 4 {:#x}, 5 {:#x}, 6 {:#x}, 9 {:#x}",
+    ::zm::Dev("lab: TP hit sounds by type: 4 {:#x}, 5 {:#x}, 6 {:#x}, 9 {:#x}",
               static_cast<u32>(dCcD_GObjInf::getHitSeID(4, 0)),
               static_cast<u32>(dCcD_GObjInf::getHitSeID(5, 0)),
               static_cast<u32>(dCcD_GObjInf::getHitSeID(6, 0)),

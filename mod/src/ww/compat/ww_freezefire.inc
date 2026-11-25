@@ -238,7 +238,7 @@ BOOL daPy_lk_c::procZmFreeze_init(s16 dir) {
   seStartMapInfo(JA_SE_LK_FREEZE);
   zm_freeze_smoke(this);
   offNoResetFlg0(daPyFlg0_UNK2);
-  ::zm::dev("freeze: frozen (anm {:#x}, pushed toward {:#x} rel {:#x})",
+  ::zm::Dev("freeze: frozen (anm {:#x}, pushed toward {:#x} rel {:#x})",
             int(anm), int(u16(dir)), int(u16(rel)));
   return TRUE;
 }
@@ -291,7 +291,7 @@ BOOL daPy_lk_c::procZmFreeze() {
     mProcVar6.m3570 = 2;
     // (TP: its invincibility ran out while he was frozen)
     mDamageWaitTimer = 0;
-    ::zm::dev("freeze: broke free after {} frames", int(mProcVar1.m34D2));
+    ::zm::Dev("freeze: broke free after {} frames", int(mProcVar1.m34D2));
     mProcVar1.m34D2 = 0;
   }
   return TRUE;
@@ -322,7 +322,7 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
   g_zm_ice_damage = true;
   b->setDamagePoint(-1.0f);
   g_zm_ice_damage = false;
-  ::zm::dev("freeze: on TP's freezing ice ({}) {} frames",
+  ::zm::Dev("freeze: on TP's freezing ice ({}) {} frames",
             kind == 1 ? "floor" : (kind == 2 ? "wall" : "wall, blown back"),
             int(kFreezeTime));
   if (kind == 3 || (kind == 2 && !b->mAcch.ChkGroundHit())) {
@@ -353,11 +353,11 @@ BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
     s_frozen_proc = -2;
     b->seStartMapInfo(JA_SE_LK_FREEZE);
     zm_freeze_smoke(b);
-    ::zm::dev("freeze: ice blow (class {}) - blown back frozen", spl);
+    ::zm::Dev("freeze: ice blow (class {}) - blown back frozen", spl);
     return FALSE;
   }
   cXyz* v = b->getDamageVec(&b->mCyl);
-  ::zm::dev("freeze: ice blow (class {})", spl);
+  ::zm::Dev("freeze: ice blow (class {})", spl);
   return b->procZmFreeze_init(cM_atan2s(v->x, v->z));
 }
 
@@ -386,7 +386,7 @@ void zm_freeze_frame(daPy_lk_c* b) {
   static int s_t = 0;
   if (kDevFreezeOn && b->mCurProc == daPy_lk_c::daPyProc_WAIT_e &&
       ++s_t % 360 == 0) {
-    ::zm::dev("freeze: dev ice blow");
+    ::zm::Dev("freeze: dev ice blow");
     if (kDevFreezeOn == 2) {
       b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + 0x8000);
     }
@@ -421,7 +421,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->voiceStart(4);
       b->seStartMapInfo(JA_SE_LK_FALL_MAGMA);
       puppet_anm = daPy_lk_c::ANM_LAVADAM;
-      ::zm::dev("event: WW lava burn");
+      ::zm::Dev("event: WW lava burn");
     }
     return true;
   }
@@ -435,7 +435,7 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       s_frozen_proc = -3;
       b->seStartMapInfo(JA_SE_LK_FREEZE);
       zm_freeze_smoke(b);
-      ::zm::dev("event: WW frozen in TP's freezing water");
+      ::zm::Dev("event: WW frozen in TP's freezing water");
     }
     b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
     return true;
@@ -486,7 +486,7 @@ void zm_freeze_water_check(daPy_lk_c* b) {
   a->shape_angle.y = b->shape_angle.y;
   a->mWaterY = b->mWaterY;
   if (a->procCoSwimFreezeReturnInit()) {
-    ::zm::dev("freeze: Snowpeak's freezing water - TP's freeze return");
+    ::zm::Dev("freeze: Snowpeak's freezing water - TP's freeze return");
   }
 }
 
@@ -518,6 +518,6 @@ void ww_lab_freezefire(::daAlink_c* alink) {
   const fpc_ProcID id =
       ::fopAcM_create(fpcNm_Obj_FirePillar_e, 0xFFFFFFFFu, &pos,
                       ::fopAcM_GetRoomNo(alink), &ang, &scale, -1);
-  ::zm::dev("lab: fire column spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+  ::zm::Dev("lab: fire column spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
             int(id), pos.x, pos.y, pos.z);
 }

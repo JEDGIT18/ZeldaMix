@@ -66,7 +66,7 @@ int dev_sol_door_ok(void* a, void*) {
   if (fopAcM_GetName(ac) == fpcNm_Obj_Carry_e &&
       (static_cast<daObjCarry_c*>(ac))->prm_chk_type_lightball()) {
     fopAcM_OnStatus(ac, fopAcStts_UNK_0x2000000_e);
-    ::zm::dev("lab: Sol {} may go through doors",
+    ::zm::Dev("lab: Sol {} may go through doors",
               static_cast<int>(fopAcM_GetID(ac)));
   }
   return 0;
@@ -99,7 +99,7 @@ void dev_spawn_sols(daAlink_c* alink) {
     const fpc_ProcID id =
         fopAcM_create(fpcNm_Obj_Carry_e, 0x00003FFF, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev("lab: Sol type 8 spawned (proc id {})", static_cast<int>(id));
+    ::zm::Dev("lab: Sol type 8 spawned (proc id {})", static_cast<int>(id));
     return;
   }
   dComIfGs_onEventBit(dSv_event_flag_c::F_0311);
@@ -115,7 +115,7 @@ void dev_spawn_sols(daAlink_c* alink) {
     const fpc_ProcID id =
         fopAcM_create(fpcNm_Obj_Carry_e, 0x00003FFF, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev("lab: Sol type {} spawned (proc id {})", type,
+    ::zm::Dev("lab: Sol type {} spawned (proc id {})", type,
               static_cast<int>(id));
   }
 }
@@ -136,7 +136,7 @@ int dev_door_sw_one(void* a, void*) {
       fopAcM_onSwitch(ac, bit);
     }
   }
-  ::zm::dev("lab: door {} switches {:#x} {:#x} on",
+  ::zm::Dev("lab: door {} switches {:#x} {:#x} on",
             static_cast<int>(fopAcM_GetID(ac)), door_param2_c::getSwbit(ac),
             door_param2_c::getSwbit2(ac));
   return 0;
@@ -166,7 +166,7 @@ void dev_door_sw(daAlink_c* alink) {
   while (p != nullptr) {
     const int bit = static_cast<int>(std::strtol(p + 1, nullptr, 0));
     dComIfGs_onSwitch(bit, dComIfGp_roomControl_getStayNo());
-    ::zm::dev("lab: switch {:#x} on", bit);
+    ::zm::Dev("lab: switch {:#x} on", bit);
     p = std::strchr(p + 1, ',');
   }
 }
@@ -194,7 +194,7 @@ void dev_spawn_tag(daAlink_c* alink) {
   const fpc_ProcID id =
       fopAcM_create(static_cast<s16>(prof), prm, &pos, fopAcM_GetRoomNo(alink),
                     &ang, &scale, -1);
-  ::zm::dev(
+  ::zm::Dev(
       "lab: switch area {:#x} param {:#010x} at ({:.0f}, {:.0f}, {:.0f}) scale {:.1f} (proc id {})",
       prof, prm, pos.x, pos.y, pos.z, scale.x, static_cast<int>(id));
 }
@@ -208,7 +208,7 @@ int dev_delete_mist(void* a, void* hints) {
   if (fopAcM_GetName(ac) == fpcNm_KYTAG12_e ||
       (hints != nullptr && fopAcM_GetName(ac) == fpcNm_Tag_Mhint_e)) {
     fopAcM_delete(ac);
-    ::zm::dev("lab: {} removed", fopAcM_getProcNameString(ac));
+    ::zm::Dev("lab: {} removed", fopAcM_getProcNameString(ac));
   }
   return 0;
 }
@@ -286,7 +286,7 @@ void dev_trace(daAlink_c* alink) {
     s_last = t.key;
     static int s_lines = 0;
     if (s_lines++ < 600) {
-      ::zm::dev("swball:{}", t.full);
+      ::zm::Dev("swball:{}", t.full);
     }
   }
 }
@@ -341,7 +341,7 @@ fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* ww_held) {
     return nullptr;
   }
   s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // (the mirror sets it again for him)
-  ::zm::dev("grab: WW Link takes {} (profile {:#x} type {}) from TP Link",
+  ::zm::Dev("grab: WW Link takes {} (profile {:#x} type {}) from TP Link",
             static_cast<int>(fopAcM_GetID(held)),
             static_cast<int>(fopAcM_GetName(held)), tp_held_type(held));
   return held;
@@ -402,7 +402,7 @@ bool tp_grab_handover(fopAc_ac_c* ww_held) {
     return false;
   }
   s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // TP Link's own now
-  ::zm::dev(
+  ::zm::Dev(
       "grab: TP Link keeps {} (profile {:#x} type {}) through the handoff",
       static_cast<int>(fopAcM_GetID(ww_held)),
       static_cast<int>(fopAcM_GetName(ww_held)), tp_held_type(ww_held));

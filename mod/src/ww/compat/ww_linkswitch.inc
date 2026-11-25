@@ -159,7 +159,7 @@ void ls_release_body() {
     }
   }
   ww_body_destroy();
-  ::zm::dev("link switch: WW body released");
+  ::zm::Dev("link switch: WW body released");
 }
 
 // TP Link quiet on the ground: nothing in hand, his wait (TP's commonProcInit
@@ -193,7 +193,7 @@ void ls_to_tp(daAlink_c* a) {
   }
   ls_save_byte() |= 1;
   g_ls_release_in = 2;
-  ::zm::dev(
+  ::zm::Dev(
       "link switch: WW -> TP at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} (swap {})",
       a->current.pos.x, a->current.pos.y, a->current.pos.z,
       u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
@@ -209,7 +209,7 @@ void ls_tp_items_gone(daAlink_c* a) {
   if (fopAc_ac_c* boom = a->getThrowBoomerangAcKeep()->getActor()) {
     fopAcM_delete(boom);
     a->getThrowBoomerangAcKeep()->clearData();
-    ::zm::dev("link switch: TP's boomerang in flight deleted");
+    ::zm::Dev("link switch: TP's boomerang in flight deleted");
   }
   fopAcIt_Judge(
       [](void* ac, void*) -> void* {
@@ -217,7 +217,7 @@ void ls_tp_items_gone(daAlink_c* a) {
         if (fopAcM_GetName(x) == fpcNm_ARROW_e &&
             (x->speedF != 0.0f || x->speed.abs2() > 0.0f)) {
           fopAcM_delete(x);
-          ::zm::dev("link switch: TP's arrow in flight deleted");
+          ::zm::Dev("link switch: TP's arrow in flight deleted");
         }
         return nullptr;
       },
@@ -244,7 +244,7 @@ void ls_to_ww(daAlink_c* a) {
     a->setHeavyBoots(0);
   }
   ls_tp_quiet(a);
-  ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", proc_before,
+  ::zm::Dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", proc_before,
             int(a->mProcID));
   ls_save_byte() &= u8(~1);
   g_ls_release_in = 0;
@@ -256,7 +256,7 @@ void ls_to_ww(daAlink_c* a) {
       g_body->setSwordModel(TRUE);
     }
   }
-  ::zm::dev(
+  ::zm::Dev(
       "link switch: TP -> WW at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x} life {} sword {} boots {} body {} (swap {})",
       a->current.pos.x, a->current.pos.y, a->current.pos.z,
       u16(a->shape_angle.y), int(dComIfGs_getLife()), int(sword), int(boots),
@@ -275,7 +275,7 @@ bool link_switch_pending() { return g_ls_pending; }
 // Picks or unpicks Switch Link, for the Link of the last frame.
 void link_switch_set_pending(bool on) {
   if (on != g_ls_pending) {
-    ::zm::dev("link switch: {} ({})",
+    ::zm::Dev("link switch: {} ({})",
               on ? "picked, swap at menu close" : "unpicked",
               link_tp_mode() ? "TP Link now" : "WW Link now");
   }
@@ -285,7 +285,7 @@ void link_switch_set_pending(bool on) {
 
 // dev (ZM_DEV_LINKSWITCH, pad script "switch"): as picking the button
 void link_switch_dev_request() {
-  ::zm::dev("lab: link switch asked ({})", g_ls_ok ? "allowed" : g_ls_why_not);
+  ::zm::Dev("lab: link switch asked ({})", g_ls_ok ? "allowed" : g_ls_why_not);
   if (g_ls_ok) {
     link_switch_set_pending(true);
   }
@@ -310,7 +310,7 @@ void link_switch_frame(daAlink_c* a) {
       } else {
         ls_save_byte() &= u8(~1);
       }
-      ::zm::dev("lab: link mode {}", link_tp_mode() ? "TP" : "WW");
+      ::zm::Dev("lab: link mode {}", link_tp_mode() ? "TP" : "WW");
     }
   }
   // dev: ZM_DEV_LINKSWITCH=sec,sec,... (game seconds) asks for a swap, as the
@@ -347,11 +347,11 @@ void link_switch_frame(daAlink_c* a) {
   g_ls_pending = false;
   // (picked, then a save file was loaded / the scene changed: not this Link's)
   if (g_ls_pending_for != g_ls_link) {
-    ::zm::dev("link switch: dropped (another Link since it was picked)");
+    ::zm::Dev("link switch: dropped (another Link since it was picked)");
     return;
   }
   if (!g_ls_ok) {
-    ::zm::dev("link switch: dropped ({})", g_ls_why_not);
+    ::zm::Dev("link switch: dropped ({})", g_ls_why_not);
     return;
   }
   if (link_tp_mode()) {
@@ -366,7 +366,7 @@ void link_switch_frame(daAlink_c* a) {
 void link_switch_after(daAlink_c* a, const char* why) {
   // dev: where he is the frames after the menu
   if (g_pv_after_trace > 0 && g_body != nullptr) {
-    ::zm::dev(
+    ::zm::Dev(
         "preview: after the menu, frame {}: at ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} proc {}",
         4 - g_pv_after_trace, g_body->current.pos.x, g_body->current.pos.y,
         g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
@@ -383,7 +383,7 @@ void link_switch_after(daAlink_c* a, const char* why) {
       why_not = why ? why : "?";
     }
   } else {
-    ok = ww_link_active() && g_body != nullptr &&
+    ok = WwLinkActive() && g_body != nullptr &&
          !ls_tp_busy(a, &why_not, false) && ls_ww_on_ground(g_body, &why_not);
     if (!ok && !*why_not) {
       why_not = why ? why : "not run by WW";
@@ -412,7 +412,7 @@ void link_switch_after(daAlink_c* a, const char* why) {
             s_last = line;
             a->current.pos = a->old.pos = p;
             a->shape_angle.y = a->current.angle.y = s16(yaw * 182.044f);
-            ::zm::dev(
+            ::zm::Dev(
                 "lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}",
                 p.x, p.y, p.z, yaw);
           }
@@ -426,7 +426,7 @@ void link_switch_after(daAlink_c* a, const char* why) {
     const int st =
         int(a->checkEquipHeavyBoots() != 0) << 16 | int(a->mEquipItem);
     if (st != s_last) {
-      ::zm::dev("link switch: TP Link boots {} item {:#x} proc {:#x}", st >> 16,
+      ::zm::Dev("link switch: TP Link boots {} item {:#x} proc {:#x}", st >> 16,
                 st & 0xFFFF, int(a->mProcID));
     }
     s_last = st;
@@ -434,7 +434,7 @@ void link_switch_after(daAlink_c* a, const char* why) {
   if (ok != g_ls_ok || (!ok && std::strcmp(why_not, g_ls_why_not) != 0)) {
     static int s_n = 0;
     if (s_n++ < 400) {
-      ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", why_not);
+      ::zm::Dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", why_not);
     }
   }
   g_ls_ok = ok;
@@ -586,7 +586,7 @@ void link_preview_end() {
   b->mpYamuModel->calc();
   b->setItemModel();
   g_pv_after_trace = 3;
-  ::zm::dev(
+  ::zm::Dev(
       "preview: WW Link back as he stood at ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) speedF {:.1f}",
       g_body->current.pos.x, g_body->current.pos.y, g_body->current.pos.z,
       g_body->old.pos.x, g_body->old.pos.z, g_body->speedF);
@@ -596,7 +596,7 @@ void link_preview_end() {
 // preview
 bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
   ww::daPy_lk_c* b = g_body;
-  if (link_tp_mode() || b == nullptr || !ww_link_shown()) {
+  if (link_tp_mode() || b == nullptr || !WwLinkShown()) {
     return false;
   }
   if (!g_pv.active) {
@@ -628,7 +628,7 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
       b->setSwordModel(TRUE);
       g_pv.sword_added = true;
     }
-    ::zm::dev(
+    ::zm::Dev(
         "preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x}) from ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} TP Link ({:.0f}, {:.0f})",
         g_pv.scale, g_pv.dy, g_pv.sword, int(b->mEquipItem), g_pv.pos.x,
         g_pv.pos.y, g_pv.pos.z, b->speedF, a->current.pos.x, a->current.pos.z);

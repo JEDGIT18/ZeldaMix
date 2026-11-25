@@ -66,7 +66,7 @@ bool ww_fast_iron_boots_on() {
 // After each of Link's frames (hooks.cpp): who ran him, and TP's forced change
 // on his frames
 void ww_wolf_frame(daAlink_c* a) {
-  s_ww_ran = ww_link_active();
+  s_ww_ran = WwLinkActive();
   if (s_ww_ran && ww_body() != nullptr) {
     ww::zm_wolf_after_ww(a, ww_body());
   }

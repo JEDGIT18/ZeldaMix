@@ -121,12 +121,12 @@ void dump_group(dMsgObject_c* mo) {
   const u8* dat = reinterpret_cast<const u8*>(info) + info->header.size;
   const u32 dat_size =
       *(const_cast<BE(u32)*>(reinterpret_cast<const BE(u32)*>(dat + 4)));
-  zm::dev("msgdump: group {} entries {}",
+  zm::Dev("msgdump: group {} entries {}",
           static_cast<int>(dMsgObject_getGroupID()), n);
   for (u32 i = 0; i < n; ++i) {
     const auto& e = info->entries[i];
     const u8* t = dat + 8 + static_cast<u32>(e.string_offset);
-    zm::dev("msgdump: id {} label {} box {} | {}",
+    zm::Dev("msgdump: id {} label {} box {} | {}",
             static_cast<u32>(e.message_id), static_cast<u32>(e.event_label_id),
             static_cast<int>(e.box_kind), msg_text(t, dat + dat_size));
   }
@@ -150,7 +150,7 @@ void dump_group(dMsgObject_c* mo) {
       const u8* nodes = sec + 0x10;
       const BE(u16)* edges =
           reinterpret_cast<const BE(u16)*>(nodes + n_nodes * 8);
-      zm::dev("flowdump: nodes {} edges {}", n_nodes, n_edges);
+      zm::Dev("flowdump: nodes {} edges {}", n_nodes, n_edges);
       for (u32 i = 0; i < n_nodes; ++i) {
         const u8* nd = nodes + i * 8;
         const u16 a = (static_cast<u16>(nd[2]) << 8) | nd[3],
@@ -159,20 +159,20 @@ void dump_group(dMsgObject_c* mo) {
         if (nd[0] == 1) {
           const u32 id =
               a < n ? static_cast<u32>(info->entries[a].message_id) : 0;
-          zm::dev("flowdump: node {} msg entry {} (id {}) next {} sub {} x {}",
+          zm::Dev("flowdump: node {} msg entry {} (id {}) next {} sub {} x {}",
                   i, a, id, b, nd[1], c);
         } else if (nd[0] == 2) {
           std::string res;
           for (int k = 0; k < nd[1]; ++k) {
             res += fmt::format(" {}", static_cast<u16>(edges[c + k]));
           }
-          zm::dev("flowdump: node {} branch query {} param {} results{}", i, a,
+          zm::Dev("flowdump: node {} branch query {} param {} results{}", i, a,
                   b, res);
         } else if (nd[0] == 3) {
-          zm::dev("flowdump: node {} event {} next {} params {} {} {} {}", i,
+          zm::Dev("flowdump: node {} event {} next {} params {} {} {} {}", i,
                   nd[1], a, nd[4], nd[5], nd[6], nd[7]);
         } else {
-          zm::dev("flowdump: node {} type {} {} {} {} {}", i, nd[0], nd[1], a,
+          zm::Dev("flowdump: node {} type {} {} {} {} {}", i, nd[0], nd[1], a,
                   b, c);
         }
       }
@@ -188,7 +188,7 @@ void dump_group(dMsgObject_c* mo) {
                         (static_cast<u32>(e[1]) << 16) |
                         (static_cast<u32>(e[2]) << 8) | e[3];
         const u16 node = (static_cast<u16>(e[4]) << 8) | e[5];
-        zm::dev("flowdump: flow {:#x} starts at node {}", lab, node);
+        zm::Dev("flowdump: flow {:#x} starts at node {}", lab, node);
       }
     }
     off += size;
@@ -206,7 +206,7 @@ void on_msg_set_index(ModContext*, void* args, void*, void*) {
     dump_group(mo);
   }
   if (kDump || env_on("ZM_DEV_SHADETRACE")) {
-    zm::dev("msg shown: id {} (asked {}) group {} (sword {:#x} shield {:#x})",
+    zm::Dev("msg shown: id {} (asked {}) group {} (sword {:#x} shield {:#x})",
             mo->getMessageIDLocal(), mods::arg<u32>(args, 1),
             static_cast<int>(dMsgObject_getGroupID()),
             static_cast<int>(dComIfGs_getSelectEquipSword()),
@@ -318,7 +318,7 @@ int run_test(const char* what, daNpc_Kn_c* kn, void* p) {
   const int r = Hook::g_orig(kn, p);
   link->mCutType = own;
   if (kn->mCylCc.ChkTgHit() || kn->mEvtNo != evt0 || kn->mActionMode != mode0) {
-    zm::dev(
+    zm::Dev(
         "shade test {} (type {} mode {}): hit {} cut {:#x} (his own {:#x}) -> event {} mode {}",
         what, static_cast<int>(kn->mType), static_cast<int>(mode0),
         item >= 0 ? kItemName[item]
@@ -350,7 +350,7 @@ int on_bullet_col_chk(daObjKnBullet_c* b) {
         b->mActionMode = 2;
         b->mTimer = 150;  // (l_DATA.lifetime)
         b->mCcSph.ClrTgHit();
-        zm::dev("shade: the gust sent his magic ball back");
+        zm::Dev("shade: the gust sent his magic ball back");
       }
     }
   }
@@ -463,7 +463,7 @@ int put_on_button(int item, int keep = -1) {
   }
   dComIfGs_setSelectItemIndex(b, static_cast<u8>(kRingSlot0 + item));
   dComIfGp_setSelectItem(b);
-  zm::dev("shade: WW item {} put on {}", item, b == 0 ? "X" : "Y");
+  zm::Dev("shade: WW item {} put on {}", item, b == 0 ? "X" : "Y");
   return b;
 }
 
@@ -473,11 +473,11 @@ void refill(bool arrows) {
   if (dComIfGs_getMaxMagic() != 0 &&
       dComIfGs_getMagic() != dComIfGs_getMaxMagic()) {
     dComIfGs_setMagic(dComIfGs_getMaxMagic());
-    zm::dev("shade: magic filled {}", static_cast<int>(dComIfGs_getMaxMagic()));
+    zm::Dev("shade: magic filled {}", static_cast<int>(dComIfGs_getMaxMagic()));
   }
   if (arrows && bow_owned() && dComIfGs_getArrowNum() < 10) {
     dComIfGs_setArrowNum(10);
-    zm::dev("shade: arrows up to 10");
+    zm::Dev("shade: arrows up to 10");
   }
 }
 // (lessons 4-7 test or review an arrow)
@@ -503,7 +503,7 @@ void give(const Gift& g) {
   static const int kTestMode[] = {-1, 5, 8, 9, 12, 13, 19};
   place_step_items(kTestMode[g.type]);
   refill(arrow_lesson(g.type));
-  zm::dev(
+  zm::Dev(
       "shade: lesson {} gives {}{} (on {})", g.type + 1,
       g.item < 0 ? "the Hurricane Spin" : "WW item " + std::to_string(g.item),
       had ? " (already owned)" : "",
@@ -518,7 +518,7 @@ void catch_up() {
   for (const LessonFlag& f : kLessonFlags) {
     if (dComIfGs_isEventBit(f.flag) && !owned(f.item)) {
       grant(f.item);
-      zm::dev("shade: catch-up: lesson flag {:#x} set -> {}", f.flag,
+      zm::Dev("shade: catch-up: lesson flag {:#x} set -> {}", f.flag,
               f.item < 0 ? std::string("Hurricane Spin")
                          : "WW item " + std::to_string(f.item));
     }
@@ -566,7 +566,7 @@ void place_step_items(int mode) {
 void test_start(daNpc_Kn_c* kn) {
   refill(arrow_lesson(kn->mType));
   place_step_items(kn->mActionMode);
-  zm::dev("shade: test run starts (type {} mode {})",
+  zm::Dev("shade: test run starts (type {} mode {})",
           static_cast<int>(kn->mType), static_cast<int>(kn->mActionMode));
 }
 
@@ -610,7 +610,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
           cXyz to = kn->current.pos + d * 150.0f;
           to.y = pl->current.pos.y;
           pl->current.pos = pl->old.pos = to;
-          zm::dev(
+          zm::Dev(
               "shade: event {} starts with the player {:.0f} from him: moved out to 150",
               name, dist);
         }
@@ -630,7 +630,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     if (ww_lessons() && ev_now && !s_ev_prev && pl != nullptr) {
       const int n = ww::zm_drop_arrows_now();
       if (n > 0) {
-        zm::dev("shade: his event began: {} WW arrow / arrow effect(s) removed",
+        zm::Dev("shade: his event began: {} WW arrow / arrow effect(s) removed",
                 n);
       }
     }
@@ -642,7 +642,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     daAlink_c* tl = daAlink_getAlinkActorClass();
     if (kTrace && dComIfGp_event_runCheck() && tl != nullptr &&
         (++s_tr % 30) == 0) {
-      zm::dev(
+      zm::Dev(
           "shade turn: his {:#06x} to player {:#06x} dist {:.0f} player ({:.0f},{:.0f}) spd {:.1f} motion {} step {}",
           static_cast<u16>(kn->mCurAngle.y),
           static_cast<u16>(fopAcM_searchPlayerAngleY(kn)),
@@ -656,7 +656,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
       const bool on = dComIfGs_isEventBit(kLessonFlags[kn->mType - 1].flag);
       if (static_cast<int>(on) != s_flag_seen) {
         s_flag_seen = on;
-        zm::dev("shade: lesson {} flag {:#x} {}", kn->mType + 1,
+        zm::Dev("shade: lesson {} flag {:#x} {}", kn->mType + 1,
                 kLessonFlags[kn->mType - 1].flag, on ? "SET" : "not set");
       }
     }
@@ -680,7 +680,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
       s_fire = 0;
     } else if (++s_fire == 2) {
       kn->field_0xdec += kFireWindow;
-      zm::dev("shade: Fire Arrow window {} frames left (TP's 90 + {})",
+      zm::Dev("shade: Fire Arrow window {} frames left (TP's 90 + {})",
               kn->field_0xdec, kFireWindow);
     }
     if (!ev) {
@@ -694,7 +694,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
   const int key = kn->mActionMode * 256 + (kn->field_0xe2c ? 1 : 0);
   if (s_last[slot][div] != key + 1) {
     s_last[slot][div] = key + 1;
-    zm::dev(
+    zm::Dev(
         "shade: type {} divide {} action mode {} hidden {} flow {:#x} event '{}'",
         static_cast<int>(kn->mType), div, static_cast<int>(kn->mActionMode),
         static_cast<int>(kn->field_0xe2c), kn->mFlowNodeNo,
@@ -729,7 +729,7 @@ bool on_msg_item_is_ougi_impl(dMsgScrnItem_c* m) {
         return false;
       }
       m->mItemIndex = no;
-      zm::dev("shade: box 9 ({}) shows the WW item's icon ({:#x})", id, no);
+      zm::Dev("shade: box 9 ({}) shows the WW item's icon ({:#x})", id, no);
       return true;
     }
   }
@@ -771,7 +771,7 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
       dComIfGs_setArrowMax(30);
       dComIfGs_setArrowNum(30);
     }
-    zm::dev("lab: TP sword and shield worn before the Shade's encounter");
+    zm::Dev("lab: TP sword and shield worn before the Shade's encounter");
   }
   static const char* s_mode = std::getenv("ZM_DEV_KNMODE");
   if (s_mode == nullptr) {
@@ -790,7 +790,7 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
     kn->parentActorID = fpcM_ERROR_PROCESS_ID_e;
     kn->field_0xe2c = 0;
     kn->mActionMode = static_cast<s8>(std::atoi(s_mode));
-    zm::dev("lab: Shade type {} starts in action mode {}",
+    zm::Dev("lab: Shade type {} starts in action mode {}",
             static_cast<int>(kn->mType), static_cast<int>(kn->mActionMode));
   }
   return HOOK_CONTINUE;
@@ -833,7 +833,7 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
     if (prm != nullptr && *prm == 10) {
       if (s_sent != kn) {
         s_sent = kn;
-        zm::dev("shade: lesson {} without a bow: back to the field",
+        zm::Dev("shade: lesson {} without a bow: back to the field",
                 kn->mType + 1);
         kn->setSceneChange(0);
       }
@@ -862,7 +862,7 @@ void gift_on_message(u32 id) {
   }
   s_last = id;
   if (g_gift_show >= 0) {
-    zm::dev("shade: gift shown until line {}", id);
+    zm::Dev("shade: gift shown until line {}", id);
   }
   g_gift_show = -1;
   for (const Gift& g : kGifts) {
@@ -875,7 +875,7 @@ void gift_on_message(u32 id) {
     if (g.banner == id && g.item >= 0 && owned(g.item)) {
       g_gift_show = g.item;
       ww_bgm_start(0x80000002);  // WW's item-get fanfare (JA_BGM_ITEM_GET)
-      zm::dev("shade: gift held up at the title card {} (WW item-get fanfare)",
+      zm::Dev("shade: gift held up at the title card {} (WW item-get fanfare)",
               id);
     }
   }
@@ -1062,12 +1062,12 @@ ModResult install_shade_lesson_hooks(ModError*) {
   };
   for (const H& h : hooks) {
     if (h.r != MOD_OK) {
-      zm::dev("shade: could not hook {}", h.name);
+      zm::Dev("shade: could not hook {}", h.name);
     }
   }
   if (env_on("ZM_DEV_SHADEBOT") &&
       mods::hook::add_post<ShadePadRead>(on_shade_pad_read) != MOD_OK) {
-    zm::dev("shade: could not hook mDoCPd_c::read (lab bot)");
+    zm::Dev("shade: could not hook mDoCPd_c::read (lab bot)");
   }
   return MOD_OK;
 }

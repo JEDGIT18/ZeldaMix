@@ -45,7 +45,7 @@ void on_set_get_sub_bgm(ModContext*, void* args, void*, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   const int item = mods::arg<int>(args, 1);
   AlinkSetGetSubBgm::g_orig(link, item);
-  if (!ww_link_shown()) {
+  if (!WwLinkShown()) {
     return;
   }
   // (TP's item fanfares go to its fanfare slot: Z2SeqMgr::subBgmStart sets
@@ -79,7 +79,7 @@ bool start_ww_fanfare(u32 sub) {
       jingle ? ww_se_start(kJaSeMeItemGetS, nullptr, 0, 0) : ww_bgm_start(ww);
   // (the gap after the music fanfares; the rupee jingle has none)
   g_wait_tp_end = !jingle;
-  ::zm::dev("item get fanfare: TP {:#x} -> WW {} {:#x} (item {})", sub,
+  ::zm::Dev("item get fanfare: TP {:#x} -> WW {} {:#x} (item {})", sub,
             jingle ? "jingle" : "music", jingle ? kJaSeMeItemGetS : ww,
             g_pending_item);
   return true;
@@ -99,7 +99,7 @@ void ww_fanfare_frame() {
     if (g_wait_tp_end && !seq->mFanfareHandle && g_fanfare == 0) {
       g_wait_tp_end = false;
       g_gap_left = static_cast<int>(g_zm_fanfare_gap * 30.0f);
-      ::zm::dev("item get fanfare: TP's over, area music quiet {:.1f} s more",
+      ::zm::Dev("item get fanfare: TP's over, area music quiet {:.1f} s more",
                 g_zm_fanfare_gap);
     }
     if (g_gap_left > 0) {

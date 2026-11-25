@@ -51,7 +51,7 @@ void on_carry_execute(ModContext*, void* args, void* retval, void*) {
     return v != nullptr && *v == '0';
   }();
   cXyz at;
-  if (!kDevCarryCcOn && ww_link_active() &&
+  if (!kDevCarryCcOn && WwLinkActive() &&
       c->mMode == daObjCarry_c::MODE_CARRY &&
       ww::zm_carry_tp_hold(ww_body(), c, &at)) {
     c->mCyl.SetC(at);
@@ -73,7 +73,7 @@ ModResult install_lift_hooks(ModError* error) {
 // After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset
 // flags
 void ww_lift_frame(daAlink_c* a) {
-  if (ww_link_active() && ww_body() != nullptr) {
+  if (WwLinkActive() && ww_body() != nullptr) {
     ww::zm_grab_after(a, ww_body());
   }
   // dev (ZM_DEV_CARRY labs, TP Link and WW Link alike): where a thrown load
@@ -91,8 +91,8 @@ void ww_lift_frame(daAlink_c* a) {
       s_held != fpcM_ERROR_PROCESS_ID_e) {
     s_thrown = s_held;
     s_frames = 0;
-    ::zm::dev("carry: thrown {} by {} Link at ({:.0f}, {:.0f}, {:.0f})",
-              static_cast<int>(s_thrown), ww_link_active() ? "WW" : "TP",
+    ::zm::Dev("carry: thrown {} by {} Link at ({:.0f}, {:.0f}, {:.0f})",
+              static_cast<int>(s_thrown), WwLinkActive() ? "WW" : "TP",
               a->current.pos.x, a->current.pos.y, a->current.pos.z);
   }
   // (an Obj_Carry he holds or held: its tilt - TP's quaternion - and TP Link's
@@ -108,7 +108,7 @@ void ww_lift_frame(daAlink_c* a) {
       const Quaternion& q = (static_cast<daObjCarry_c*>(w))->field_0xd3c;
       const cXyz d = w->current.pos - a->current.pos;
       const dCcD_Cyl& cyl = (static_cast<daObjCarry_c*>(w))->mCyl;
-      ::zm::dev(
+      ::zm::Dev(
           "carry: watch {} carried {} quat ({:.2f}, {:.2f}, {:.2f}, {:.2f}) angle ({:#x}, {:#x}) TP rate {:.2f} | at {:.0f} up {:.0f} "
           "out, cyl r {:.0f} h {:.0f}",
           static_cast<int>(s_watch),
@@ -117,12 +117,12 @@ void ww_lift_frame(daAlink_c* a) {
           static_cast<int>(static_cast<u16>(w->shape_angle.z)),
           a->getBaseAnimeFrameRate(), d.y, d.absXZ(), cyl.GetR(), cyl.GetH());
       // (TP Link's body: his 3 TG cylinders, from his feet)
-      if (!ww_link_active() && fopAcM_checkCarryNow(w)) {
+      if (!WwLinkActive() && fopAcM_checkCarryNow(w)) {
         for (int i = 0; i < 3; ++i) {
           const cXyz c = a->mTgCyls[i].GetC() - a->current.pos;
           const f32 ahead =
               c.x * cM_ssin(a->shape_angle.y) + c.z * cM_scos(a->shape_angle.y);
-          ::zm::dev(
+          ::zm::Dev(
               "carry: TP Link body cyl {} from {:.0f} to {:.0f} up, {:.0f} ahead, r {:.0f}",
               i, c.y, c.y + a->mTgCyls[i].GetH(), ahead, a->mTgCyls[i].GetR());
         }
@@ -144,7 +144,7 @@ void ww_lift_frame(daAlink_c* a) {
         fopAc_ac_c* hit = dCc_GetAc(s.GetAtHitObj()->GetAc());
         const cXyz d =
             s.GetC() - (reinterpret_cast<fopAc_ac_c*>(l))->current.pos;
-        ::zm::dev(
+        ::zm::Dev(
             "carry: Deku Baba {} bite hit {} ({}) | sphere {:.0f} up {:.0f} out r {:.0f}",
             static_cast<int>(fopAcM_GetID(e)),
             hit ? fopAcM_getProcNameString(hit) : "-",
@@ -158,7 +158,7 @@ void ww_lift_frame(daAlink_c* a) {
   }
   fopAc_ac_c* t = fopAcM_SearchByID(s_thrown);
   if (t == nullptr) {
-    ::zm::dev(
+    ::zm::Dev(
         "carry: thrown load gone (broke) at ({:.0f}, {:.0f}, {:.0f}) frame {}",
         s_last.x, s_last.y, s_last.z, s_frames);
     s_thrown = fpcM_ERROR_PROCESS_ID_e;
@@ -166,7 +166,7 @@ void ww_lift_frame(daAlink_c* a) {
   }
   s_last = t->current.pos;
   if (s_frames % 3 == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "carry: thrown load frame {} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}/{:.1f}",
         s_frames, t->current.pos.x, t->current.pos.y, t->current.pos.z,
         t->speedF, t->speed.y);
@@ -203,7 +203,7 @@ static void* dev_cannon_watch(void* a, void*) {
     s_ids[i] = fopAcM_GetID(c);
     if (s_last[i] != key) {
       s_last[i] = key;
-      ::zm::dev("cannon {}: ball {} start {} event cmd {}",
+      ::zm::Dev("cannon {}: ball {} start {} event cmd {}",
                 static_cast<int>(fopAcM_GetID(c)), c->mIronBallId != -1 ? 1 : 0,
                 static_cast<int>(c->mStartBomb),
                 static_cast<int>(c->eventInfo.mCommand));
@@ -226,7 +226,7 @@ static void dev_unsword(daAlink_c* link) {
     return;
   }
   ::dMeter2Info_setSword(0xff, 0);
-  ::zm::dev(
+  ::zm::Dev(
       "lab: sword taken (dMeter2Info_setSword 0xff) - equip sword now {:#x}",
       static_cast<int>(::dComIfGs_getSelectEquipSword()));
 }
@@ -249,7 +249,7 @@ static void dev_do_trace(daAlink_c* link) {
     return;
   }
   s_last = key;
-  ::zm::dev("do: A status {:#x} lock {} target {} equip {:#x}", st, lock,
+  ::zm::Dev("do: A status {:#x} lock {} target {} equip {:#x}", st, lock,
             tgt ? fopAcM_getProcNameString(tgt) : "-",
             static_cast<int>(link->mEquipItem));
 }
@@ -277,7 +277,7 @@ static void dev_pos2_tp(daAlink_c* link) {
     link->shape_angle.y = link->current.angle.y =
         static_cast<s16>(yaw * 182.044f);
   }
-  ::zm::dev("lab: TP Link moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
+  ::zm::Dev("lab: TP Link moved (POS2) to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
             p.z);
 }
 
@@ -303,7 +303,7 @@ static void dev_trace_actor(daAlink_c* link) {
   if (a == nullptr) {
     return;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "trace actor {:#x}: ({:.0f}, {:.0f}, {:.0f}) | Link ({:.0f}, {:.0f}, {:.0f}) dist {:.0f}",
       static_cast<int>(s_prof), a->current.pos.x, a->current.pos.y,
       a->current.pos.z, link->current.pos.x, link->current.pos.y,
@@ -322,7 +322,7 @@ static void dev_proc_pos(daAlink_c* link) {
     return;
   }
   s_last = link->mProcID;
-  ::zm::dev("procpos: TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}",
+  ::zm::Dev("procpos: TP proc {:#x} at ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}",
             static_cast<int>(link->mProcID), link->current.pos.x,
             link->current.pos.y, link->current.pos.z, link->mNormalSpeed);
 }
@@ -422,7 +422,7 @@ void dev_carry_spawn(daAlink_c* link) {
       const int arg = k.proc == fpcNm_OBJ_KAGO_e ? 0 : -1;
       const fpc_ProcID id = fopAcM_create(
           k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, arg);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: carry {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           k.name, static_cast<int>(id), pos.x, pos.y, pos.z);
     }

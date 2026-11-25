@@ -558,22 +558,22 @@ void charm_boss_poke(fopAc_ac_c* a) {
         if (fopAc_ac_c* t = fopAcM_SearchByID(id);
             t != nullptr && t->health > 0) {
           t->health = 0;
-          dev("lab: Diababa tentacle {} health 0", static_cast<int>(id));
+          Dev("lab: Diababa tentacle {} health 0", static_cast<int>(id));
           return;
         }
       }
-      dev("lab: Diababa: no live tentacle");
+      Dev("lab: Diababa: no live tentacle");
       return;
     }
     case fpcNm_E_GOB_e: {
       e_gob_class* b = static_cast<e_gob_class*>(a);
       ++b->field_0x6d8;
-      dev("lab: Dangoro falls {}", static_cast<int>(b->field_0x6d8));
+      Dev("lab: Dangoro falls {}", static_cast<int>(b->field_0x6d8));
       return;
     }
     default:
       a->health = static_cast<s16>(std::max<int>(0, a->health - 100));
-      dev("lab: boss health {}", static_cast<int>(a->health));
+      Dev("lab: boss health {}", static_cast<int>(a->health));
       return;
   }
 }

@@ -31,14 +31,14 @@
 inline s16 zm_stick_angle(u32 p) {
   float x, y;
   // as JUTGamePad
-  if (::zm::dev_key_stick(&x, &y)) {
+  if (::zm::DevKeyStick(&x, &y)) {
     return s16((0x8000 / 3.1415926f) * atan2f(x, -y));
   }
   return mDoCPd_c::getStickAngle(p);
 }
 inline f32 zm_stick_value(u32 p) {
   float x, y;
-  if (::zm::dev_key_stick(&x, &y)) {
+  if (::zm::DevKeyStick(&x, &y)) {
     return std::sqrt(x * x + y * y);
   }
   return mDoCPd_c::getStickValue(p);

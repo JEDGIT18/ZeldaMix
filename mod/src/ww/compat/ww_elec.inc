@@ -94,7 +94,7 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
   // (WW's shock line 44 has no sound known: the one TP Link's shock voice plays
   // as, tp_voices.cpp)
   b->voiceStart(2);
-  ::zm::dev("elec: shocked{} ({}, {}) at ({:.0f}, {:.0f}, {:.0f})",
+  ::zm::Dev("elec: shocked{} ({}, {}) at ({:.0f}, {:.0f}, {:.0f})",
             sword ? " by his own blow" : "", s_elec_large ? "large" : "small",
             b->mAcch.ChkGroundHit() ? "ground" : "air / water",
             b->current.pos.x, b->current.pos.y, b->current.pos.z);
@@ -120,7 +120,7 @@ int zm_elec_end(daPy_lk_c* b) {
   const bool swim = b->mProcVar2.m34D4 != 0;
   const bool thrown =
       s_elec_large || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR);
-  ::zm::dev("elec: over - {}", thrown ? "thrown" : swim ? "swims" : "stands");
+  ::zm::Dev("elec: over - {}", thrown ? "thrown" : swim ? "swims" : "stands");
   s_elec_thrown = thrown;
   if (thrown) {
     return 0;
@@ -185,7 +185,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
       ::dComIfGs_checkBottle(::dItemNo_FAIRY_e)) {
     a->makeFairy(&b->current.pos, 0);
     ::dComIfGs_setBottleItemIn(::dItemNo_FAIRY_e, ::dItemNo_EMPTY_BOTTLE_e);
-    ::zm::dev("elec: TP's fairy");
+    ::zm::Dev("elec: TP's fairy");
   }
   if (s_elec_on && !(ww_ran && b != nullptr &&
                      b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e &&
@@ -203,7 +203,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
       b->mProcVar0.m34D0 = 0;
       s_elec_large = false;
     }
-    ::zm::dev("elec: cut short (proc {}, WW ran {}, same Link {})",
+    ::zm::Dev("elec: cut short (proc {}, WW ran {}, same Link {})",
               b != nullptr ? int(b->mCurProc) : -1, int(ww_ran), int(same));
   }
   if (s_elec_release > 0) {
@@ -212,7 +212,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
       s_elec_release = 0;
       s_elec_end_at = u32(g_Counter.mTimer);
       ::dComIfGp_event_reset();
-      ::zm::dev("elec: its event ended");
+      ::zm::Dev("elec: its event ended");
     }
   }
 }

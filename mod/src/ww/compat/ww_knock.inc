@@ -53,7 +53,7 @@ void zm_guard_slip_tp(daPy_lk_c* b) {
   b->m35A0 = 1.0f;  // (cLib_addCalc scale 1: the whole way...)
   b->m35A4 = step;  // (...but at most TP's step a frame...)
   b->m35A8 = step;  // (...and at least it: TP's linear cLib_chaseF)
-  ::zm::dev(
+  ::zm::Dev(
       "guard slip: TP class speed {:.1f} (spl {}, {}), slow-down {:.2f} a frame",
       speed, spl, magnet ? "magnet" : (heavy ? "heavy" : "normal"), step);
 }
@@ -61,7 +61,7 @@ void zm_guard_slip_tp(daPy_lk_c* b) {
 void zm_knock_cap(daPy_lk_c* b) {
   const f32 cap = ::daAlinkHIO_move_c0::m.mMaxSpeed;
   if (b->mNormalSpeed > cap) {
-    ::zm::dev("knock: speed {:.1f} capped at TP's {:.0f} (proc {})",
+    ::zm::Dev("knock: speed {:.1f} capped at TP's {:.0f} (proc {})",
               b->mNormalSpeed, cap, int(b->mCurProc));
     b->mNormalSpeed = cap;
   }

@@ -50,7 +50,7 @@ namespace {
 void zm_ironball_toon(daPy_lk_c* b, ::daAlink_c* a) {
   J3DModelData* d = a->mHeldItemModel->getModelData();
   const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap());
-  ::zm::dev("ironball: TP ball toon-shaded ({} of {} materials)", n,
+  ::zm::Dev("ironball: TP ball toon-shaded ({} of {} materials)", n,
             d->getMaterialNum());
 }
 }  // namespace
@@ -85,7 +85,7 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
   zm_ironball_toon(b, a);
   b->mReadyItemBtn = btn;
   b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-  ::zm::dev("ironball: out");
+  ::zm::Dev("ironball: out");
   return FALSE;
 }
 
@@ -96,7 +96,7 @@ bool zm_ironball_put_away(daPy_lk_c* b) {
   }
   ::daAlink_getAlinkActorClass()->deleteEquipItem(TRUE, FALSE);
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-  ::zm::dev("ironball: put away");
+  ::zm::Dev("ironball: put away");
   return true;
 }
 
@@ -122,7 +122,7 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
   // (TP's own class)
   const int spl = hit != nullptr ? int(hit->GetAtSpl()) : 0;
-  ::zm::dev("ironball: the held ball blocked a blow (class {})", spl);
+  ::zm::Dev("ironball: the held ball blocked a blow (class {})", spl);
   if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) {
     return FALSE;
   }
@@ -131,7 +131,7 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
   if (breaks) {
     ::daAlink_getAlinkActorClass()->deleteEquipItem(FALSE, FALSE);
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-    ::zm::dev("ironball: put away (guard broken)");
+    ::zm::Dev("ironball: put away (guard broken)");
   } else {
     if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e)) {
       b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAITB_e,
@@ -168,7 +168,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_MOVE ||
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_THROW ||
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_RETURN) {
-      ::zm::dev(
+      ::zm::Dev(
           "ironball: out of the ball's proc in state {} - TP proc {:#x} -> wait",
           int(a->mItemVar0.field_0x3018), int(a->mProcID));
       a->mProcID = ::daAlink_c::PROC_WAIT;
@@ -204,7 +204,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     if (st == 1 || st == 2 || st == 3 || (held && no_hold_proc)) {
       a->deleteEquipItem(TRUE, FALSE);
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-      ::zm::dev(
+      ::zm::Dev(
           "ironball: put away (state {}, WW proc {:#x}, TP checkIronBallDelete)",
           st, int(b->mCurProc));
       return;
@@ -214,7 +214,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     // d_a_alink_ironball.inc:43-53) - else no press swung it again
     if (st == 8) {
       a->mItemVar0.field_0x3018 = 0;
-      ::zm::dev(
+      ::zm::Dev(
           "ironball: caught ball settled out of the catch (state 8 -> 0, TP setIronBallWaitUpperAnime)");
     }
   }
@@ -272,7 +272,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
   const int proc0 = a->mProcID;
   a->setIronBallPos();
   if (a->mItemVar0.field_0x3018 != st0) {  // dev
-    ::zm::dev(
+    ::zm::Dev(
         "ironball state {} -> {} (TP proc {:#x}, ball y {:.0f} feet {:.0f}, chain links {}, at hit {})",
         st0, int(a->mItemVar0.field_0x3018), proc0, a->mIronBallBgChkPos.y,
         a->current.pos.y, int(a->mItemMode), a->mAtSph.ChkAtHit() ? 1 : 0);
@@ -326,7 +326,7 @@ void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
     a->mProcVar2.field_0x300c = 0;
   }
   zm_ib_pose(b, dRes_INDEX_LKANM_BCK_WALKPULL_e);
-  ::zm::dev("ironball: pulling back (state {})",
+  ::zm::Dev("ironball: pulling back (state {})",
             int(a->mItemVar0.field_0x3018));
 }
 
@@ -349,7 +349,7 @@ void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
   a->mAtSph.SetAtAtp(3);
   b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e,
                       daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
-  ::zm::dev("ironball: thrown");
+  ::zm::Dev("ironball: thrown");
 }
 
 // TP setCollision's Ball and Chain part: its hit sphere while it swings or
@@ -407,7 +407,7 @@ BOOL daPy_lk_c::procZmIronBall_init() {
   // his own effort voice for the wind-up (TP: Z2SE_AL_V_SWING_IB)
   voiceStart(0);
   zm_ib_pose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
-  ::zm::dev("ironball: swinging");
+  ::zm::Dev("ironball: swinging");
   return TRUE;
 }
 
@@ -551,7 +551,7 @@ BOOL daPy_lk_c::procZmIronBall() {
                     a->mpHIO->mItem.mIronBall.m.mCatchAnm.mCancelFrame)) {
       a->mItemVar0.field_0x3018 = 0;
       a->mProcID = ::daAlink_c::PROC_WAIT;
-      ::zm::dev("ironball: caught");
+      ::zm::Dev("ironball: caught");
       resetActAnimeUpper(UPPER_MOVE2_e, 5.0f);
       return checkNextMode(0);
     }

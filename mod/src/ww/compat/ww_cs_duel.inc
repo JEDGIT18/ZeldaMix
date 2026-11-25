@@ -133,7 +133,7 @@ void zm_csduel_lab(::daAlink_c* a) {
       return;
     }
     s_cs_arc_done = true;
-    ::zm::dev("csduel: archive {} loaded", s_cs_arc);
+    ::zm::Dev("csduel: archive {} loaded", s_cs_arc);
   }
   if (s_cs_mode < 0 || a == nullptr) {
     return;
@@ -146,7 +146,7 @@ void zm_csduel_lab(::daAlink_c* a) {
     }
     s_cs_event = true;
     a->changeOriginalDemo();
-    ::zm::dev("csduel: TP Link in an event of his own");
+    ::zm::Dev("csduel: TP Link in an event of his own");
   }
   if (s_cs_mode != s_cs_on_mode || s_cs_prm0 != s_cs_on_prm0 ||
       s_cs_prm1 != s_cs_on_prm1) {
@@ -154,7 +154,7 @@ void zm_csduel_lab(::daAlink_c* a) {
     s_cs_on_prm0 = s_cs_prm0;
     s_cs_on_prm1 = s_cs_prm1;
     a->changeDemoMode(u32(s_cs_mode), s_cs_prm0, s_cs_prm1, 0);
-    ::zm::dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_cs_mode,
+    ::zm::Dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_cs_mode,
               s_cs_prm0, s_cs_prm1);
   }
   if (s_cs_cam[0] > 0.0f) {
@@ -232,7 +232,7 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
     }
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(p.ww), p.rate, p.from, -1, 5.0f);
     puppet_anm = p.ww;
-    ::zm::dev("csduel: WW pose {:#x} for TP proc {:#x} prm0 {} (item {})", p.ww,
+    ::zm::Dev("csduel: WW pose {:#x} for TP proc {:#x} prm0 {} (item {})", p.ww,
               tp_proc, prm0, p.item);
   }
   b->m34C2 = 0;
@@ -313,7 +313,7 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
     // frame 27)
     b->seStartOnlyReverb(s_cs_fin[2] >= 27.0f ? JA_SE_LK_V_GN_LAST_ATTACK
                                               : JA_SE_LK_V_TURN_INTO_GN);
-    ::zm::dev("csduel: WW's last blow on Ganondorf ({} frames)",
+    ::zm::Dev("csduel: WW's last blow on Ganondorf ({} frames)",
               int(fc.getEnd()));
   }
   // (tww dProcLastCombo: sword and shield at the body's frame; the stab's voice

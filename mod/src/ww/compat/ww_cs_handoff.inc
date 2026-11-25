@@ -71,7 +71,7 @@ void zm_ho_pose(daPy_lk_c* b, int& cur, int anm, f32 tp_frame, f32 tp_len,
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), tp_len > 0.0f ? 0.0f : rate,
                           0.0f, -1, morf);
     cur = anm;
-    ::zm::dev("handoff: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
+    ::zm::Dev("handoff: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
   }
   if (tp_len > 0.0f) {
     const f32 end = f32(fc.getEnd());
@@ -96,7 +96,7 @@ void zm_ho_bottle_off(daPy_lk_c* b) {
   b->deleteEquipItem(FALSE);
   b->mpBottleContentsModel = nullptr;
   b->mpBottleCapModel = nullptr;
-  ::zm::dev("handoff: WW bottle put away");
+  ::zm::Dev("handoff: WW bottle put away");
 }
 
 // Draws TP's drink object again if it was hidden (s_ho_hidden).
@@ -145,7 +145,7 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
       zm_bottle_set(b, u16(a->mEquipItem));
       s_ho_bottle = true;
       s_ho_burp = false;
-      ::zm::dev("handoff: WW bottle for TP's drink {:#x}", int(a->mEquipItem));
+      ::zm::Dev("handoff: WW bottle for TP's drink {:#x}", int(a->mEquipItem));
     }
     const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
     J3DAnmTransform* tp_anm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
@@ -218,7 +218,7 @@ void zm_handoff_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
       static fpc_ProcID s_logged = fpcM_ERROR_PROCESS_ID_e;
       if (s_logged != fopAcM_GetID(item)) {
         s_logged = fopAcM_GetID(item);
-        ::zm::dev(
+        ::zm::Dev(
             "handoff: TP present item {:#x} on his palm at ({:.0f},{:.0f},{:.0f})",
             int(di->m_itemNo), at.x, at.y, at.z);
       }
@@ -269,7 +269,7 @@ bool zm_trade_talk(daPy_lk_c* b) {
     if (::daPy_py_c::checkTradeItem(::dComIfGp_getSelectItem(i)) &&
         (i == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
       ::fopAcM_orderTalkItemBtnEvent(kItemTalkType[i], a, actor, 0, 0);
-      ::zm::dev("handoff: trade item {:#x} on {} shown to {:#x}",
+      ::zm::Dev("handoff: trade item {:#x} on {} shown to {:#x}",
                 int(::dComIfGp_getSelectItem(i)), i == 0 ? "X" : "Y",
                 int(fopAcM_GetName(actor)));
       return true;
@@ -292,7 +292,7 @@ void zm_handoff_lab(::daAlink_c* alink) {
       ::dComIfGs_setItem(SLOT_21, item);
       ::dComIfGs_setSelectItemIndex(SELECT_ITEM_X, SLOT_21);
       ::dComIfGp_setSelectItem(SELECT_ITEM_X);
-      ::zm::dev("lab: trade item {:#x} on X", int(item));
+      ::zm::Dev("lab: trade item {:#x} on X", int(item));
     }
   }
   if (s_frames == 70) {
@@ -307,7 +307,7 @@ void zm_handoff_lab(::daAlink_c* alink) {
       const fpc_ProcID id =
           ::fopAcM_create(::fpcNm_OBJ_SSDRINK_e, param, &pos,
                           fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-      ::zm::dev("lab: TP shop drink type {} at ({:.0f},{:.0f},{:.0f}) id {}",
+      ::zm::Dev("lab: TP shop drink type {} at ({:.0f},{:.0f},{:.0f}) id {}",
                 std::atoi(v), pos.x, pos.y, pos.z, int(id));
     }
   }

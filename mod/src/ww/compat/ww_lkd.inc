@@ -25,7 +25,7 @@ J3DAnmTransform* zm_lkd_anim(const char* name) {
     anm = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(data);
     old->becomeCurrentHeap();
   }
-  ::zm::dev("cs: WW demo animation {} {}", name, anm ? "loaded" : "MISSING");
+  ::zm::Dev("cs: WW demo animation {} {}", name, anm ? "loaded" : "MISSING");
   if (s_n < 16) {
     std::snprintf(s_cache[s_n].name, sizeof(s_cache[0].name), "%s", name);
     s_cache[s_n++].anm = anm;

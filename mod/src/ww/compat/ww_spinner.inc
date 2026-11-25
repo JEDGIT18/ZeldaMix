@@ -65,7 +65,7 @@ void zm_spinner_ride_guard(::daAlink_c* a) {
       a->mProcID == ::daAlink_c::PROC_SPINNER_READY) {
     a->mProcID = ::daAlink_c::PROC_WAIT;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "spinner: gone while TP's ride status said spinner - ride status cleared (TP ride-off)");
 }
 
@@ -107,7 +107,7 @@ void zm_spinner_leave(daPy_lk_c* b, const char* why) {
     }
   }
   s_spin_phase = 0;
-  ::zm::dev("spinner: off ({})", why);
+  ::zm::Dev("spinner: off ({})", why);
 }
 }  // namespace
 
@@ -124,11 +124,11 @@ BOOL daPy_lk_c::procZmSpinner_init() {
     static J3DModelData* s_done = nullptr;
     J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 0x21);
     if (d == nullptr) {
-      ::zm::dev("spinner: TP model not found (Alink 0x21)");
+      ::zm::Dev("spinner: TP model not found (Alink 0x21)");
     }
     if (d != nullptr && d != s_done) {
       const int n = zm_toon_model_data(this, d, ::mDoExt_getArchiveHeap());
-      ::zm::dev("spinner: TP model toon-shaded ({} of {} materials)", n,
+      ::zm::Dev("spinner: TP model toon-shaded ({} of {} materials)", n,
                 d->getMaterialNum());
       s_done = d;
     }
@@ -156,7 +156,7 @@ BOOL daPy_lk_c::procZmSpinner_init() {
   // (this room's, for the start sound)
   a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
   a->seStartOnlyReverb(::Z2SE_AL_SPINNER_START);
-  ::zm::dev("spinner: out, hopping on");
+  ::zm::Dev("spinner: out, hopping on");
   return TRUE;
 }
 
@@ -199,7 +199,7 @@ BOOL daPy_lk_c::procZmSpinner() {
       a->mZ2Link.mMovingTime = 0;
       // held at frame 6, as the user picked it (pose grid)
       setSingleMoveAnime(ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);
-      ::zm::dev("spinner: riding");
+      ::zm::Dev("spinner: riding");
     }
     return TRUE;
   }
@@ -208,7 +208,7 @@ BOOL daPy_lk_c::procZmSpinner() {
   if (sp->mSpinnerTag >= 3) {
     static int s_t = 0;
     if ((s_t++ % 15) == 0) {
-      ::zm::dev("spinner spin: speed {} dir {}", int(sp->field_0xa82),
+      ::zm::Dev("spinner spin: speed {} dir {}", int(sp->field_0xa82),
                 int(sp->field_0xa76));
     }
   }
@@ -218,7 +218,7 @@ BOOL daPy_lk_c::procZmSpinner() {
                    (sp->checkPathMoveNow() != nullptr ? 0x10 : 0) |
                    (sp->getJumpFlg() ? 0x20 : 0);
     if (st != s_last) {
-      ::zm::dev(
+      ::zm::Dev(
           "spinner state: tag {} rail {} jump {} at ({:.0f},{:.0f},{:.0f})",
           int(sp->mSpinnerTag), sp->checkPathMoveNow() ? 1 : 0,
           sp->getJumpFlg() ? 1 : 0, sp->current.pos.x, sp->current.pos.y,
@@ -245,7 +245,7 @@ BOOL daPy_lk_c::procZmSpinner() {
       s_spin_moving = true;
       a->mProcVar2.field_0x300c = 1;
       sp->setMove(a->getSpinnerRideSpeedF(), a->getSpinnerRideMoveTime());
-      ::zm::dev("spinner: launched");
+      ::zm::Dev("spinner: launched");
     } else if (mStickDistance > 0.05f) {
       // aiming: the stick turns him (TP: 384 * v^2 a frame)
       const f32 x = mDoCPd_c::getStickX3D(PAD_1);
@@ -295,7 +295,7 @@ BOOL daPy_lk_c::procZmSpinner() {
         s_wait = false;
         s_blend = ::daAlinkHIO_board_c0::m.mFastPushInterpolation - 1.0f;
         ::fopAcM_seStartCurrent(sp, ::Z2SE_OBJ_SPNR_SW_PUSH, 0);
-        ::zm::dev("spinner: switch push sound (TP Z2SE_OBJ_SPNR_SW_PUSH)");
+        ::zm::Dev("spinner: switch push sound (TP Z2SE_OBJ_SPNR_SW_PUSH)");
       }
     } else if (sp->checkSpinnerTagInto()) {
       if ((s_kick && s_blend <= 0.0f) || (!s_kick && !s_wait)) {
@@ -324,7 +324,7 @@ BOOL daPy_lk_c::procZmSpinner() {
       ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_NONE);
     }
     if (static int s_last_do = -1; do_st != s_last_do) {  // dev
-      ::zm::dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(do_st));
+      ::zm::Dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(do_st));
       s_last_do = do_st;
     }
     current.angle.y = sp->current.angle.y;
@@ -410,7 +410,7 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
   static const bool kDevSpinSoundOn =
       std::getenv("ZM_DEV_SPINSOUND") != nullptr;
   if (static int s_n = 0; kDevSpinSoundOn && (s_n++ % 15) == 0) {  // dev
-    ::zm::dev("spinner sound: speed {} moving time {} reverb {}",
+    ::zm::Dev("spinner sound: speed {} moving time {} reverb {}",
               int(z.mMoveSpeed), int(z.mMovingTime),
               int(a->mVoiceReverbIntensity));
   }

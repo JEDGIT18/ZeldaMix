@@ -10,7 +10,7 @@
 
 namespace zm {
 
-bool dev_key_stick(float* x, float* y) {
+bool DevKeyStick(float* x, float* y) {
   static const bool kDevKeyStickOn = [] {
     const char* v = std::getenv("ZM_DEV_KEYSTICK");
     return v && *v == '1';

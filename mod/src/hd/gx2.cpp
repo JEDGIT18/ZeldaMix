@@ -13,11 +13,11 @@ constexpr uint32_t kPipes = 2, kBanks = 4;
 // 256-byte pipe interleave
 constexpr uint32_t kPipeBits = 1, kBankBits = 2, kGroupBits = 8;
 
-uint32_t bit(uint32_t v, int b) { return (v >> b) & 1; }
+uint32_t Bit(uint32_t v, int b) { return (v >> b) & 1; }
 
 // Returns how many slices a micro tile of this tile mode spans (1 for the thin
 // modes).
-uint32_t thickness(uint32_t tile_mode) {
+uint32_t Thickness(uint32_t tile_mode) {
   switch (tile_mode) {
     case 3:
     case 7:
@@ -32,58 +32,58 @@ uint32_t thickness(uint32_t tile_mode) {
 
 // Returns the index of element (x, y, slice z) inside its 8x8 micro tile: the
 // coordinate bits interleaved in the order addrlib uses for `bpp`.
-uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
-                                  uint32_t bpp, uint32_t tile_mode) {
+uint32_t PixelIndexInMicrotile(uint32_t x, uint32_t y, uint32_t z, uint32_t bpp,
+                               uint32_t tile_mode) {
   uint32_t b0, b1, b2, b3, b4, b5, b6 = 0, b7 = 0, b8 = 0;
   switch (bpp) {
     case 8:
-      b0 = bit(x, 0);
-      b1 = bit(x, 1);
-      b2 = bit(x, 2);
-      b3 = bit(y, 1);
-      b4 = bit(y, 0);
-      b5 = bit(y, 2);
+      b0 = Bit(x, 0);
+      b1 = Bit(x, 1);
+      b2 = Bit(x, 2);
+      b3 = Bit(y, 1);
+      b4 = Bit(y, 0);
+      b5 = Bit(y, 2);
       break;
     case 16:
-      b0 = bit(x, 0);
-      b1 = bit(x, 1);
-      b2 = bit(x, 2);
-      b3 = bit(y, 0);
-      b4 = bit(y, 1);
-      b5 = bit(y, 2);
+      b0 = Bit(x, 0);
+      b1 = Bit(x, 1);
+      b2 = Bit(x, 2);
+      b3 = Bit(y, 0);
+      b4 = Bit(y, 1);
+      b5 = Bit(y, 2);
       break;
     case 64:
-      b0 = bit(x, 0);
-      b1 = bit(y, 0);
-      b2 = bit(x, 1);
-      b3 = bit(x, 2);
-      b4 = bit(y, 1);
-      b5 = bit(y, 2);
+      b0 = Bit(x, 0);
+      b1 = Bit(y, 0);
+      b2 = Bit(x, 1);
+      b3 = Bit(x, 2);
+      b4 = Bit(y, 1);
+      b5 = Bit(y, 2);
       break;
     case 128:
-      b0 = bit(y, 0);
-      b1 = bit(x, 0);
-      b2 = bit(x, 1);
-      b3 = bit(x, 2);
-      b4 = bit(y, 1);
-      b5 = bit(y, 2);
+      b0 = Bit(y, 0);
+      b1 = Bit(x, 0);
+      b2 = Bit(x, 1);
+      b3 = Bit(x, 2);
+      b4 = Bit(y, 1);
+      b5 = Bit(y, 2);
       break;
     default:  // 32, 96 and others
-      b0 = bit(x, 0);
-      b1 = bit(x, 1);
-      b2 = bit(y, 0);
-      b3 = bit(x, 2);
-      b4 = bit(y, 1);
-      b5 = bit(y, 2);
+      b0 = Bit(x, 0);
+      b1 = Bit(x, 1);
+      b2 = Bit(y, 0);
+      b3 = Bit(x, 2);
+      b4 = Bit(y, 1);
+      b5 = Bit(y, 2);
       break;
   }
-  const uint32_t th = thickness(tile_mode);
+  const uint32_t th = Thickness(tile_mode);
   if (th > 1) {
-    b6 = bit(z, 0);
-    b7 = bit(z, 1);
+    b6 = Bit(z, 0);
+    b7 = Bit(z, 1);
   }
   if (th == 8) {
-    b8 = bit(z, 2);
+    b8 = Bit(z, 2);
   }
   return b8 << 8 | b7 << 7 | b6 << 6 | b5 << 5 | b4 << 4 | b3 << 3 | b2 << 2 |
          b1 << 1 | b0;
@@ -91,26 +91,26 @@ uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
 
 // These return the pipe and the bank of element (x, y) before swizzle and
 // rotation are applied.
-uint32_t pipe_wo_rotation(uint32_t x, uint32_t y) {
-  return bit(y, 3) ^ bit(x, 3);
+uint32_t PipeWoRotation(uint32_t x, uint32_t y) {
+  return Bit(y, 3) ^ Bit(x, 3);
 }
 
-uint32_t bank_wo_rotation(uint32_t x, uint32_t y) {
+uint32_t BankWoRotation(uint32_t x, uint32_t y) {
   const uint32_t ty = y / kPipes;
-  const uint32_t b0 = bit(ty, 4) ^ bit(x, 3);
-  const uint32_t b1 = bit(ty, 3) ^ bit(x, 4);
+  const uint32_t b0 = Bit(ty, 4) ^ Bit(x, 3);
+  const uint32_t b1 = Bit(ty, 3) ^ Bit(x, 4);
   return b0 | b1 << 1;
 }
 
 // True for the bank-swapped macro tile modes.
-bool is_bank_swapped(uint32_t tile_mode) {
+bool IsBankSwapped(uint32_t tile_mode) {
   return tile_mode == 8 || tile_mode == 9 || tile_mode == 10 ||
          tile_mode == 11 || tile_mode == 14 || tile_mode == 15;
 }
 
-// Returns the per-slice pipe/bank rotation of a tile mode (addr_macro_tiled
+// Returns the per-slice pipe/bank rotation of a tile mode (AddrMacroTiled
 // reads slice 0 only, where it adds nothing).
-uint32_t rotation(uint32_t tile_mode) {
+uint32_t Rotation(uint32_t tile_mode) {
   switch (tile_mode) {
     case 4:
     case 5:
@@ -130,8 +130,8 @@ uint32_t rotation(uint32_t tile_mode) {
 
 // Returns the width in elements after which a bank-swapped mode swaps banks;
 // 0 for the other modes.
-uint32_t bank_swapped_width(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
-  if (!is_bank_swapped(tile_mode)) {
+uint32_t BankSwappedWidth(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
+  if (!IsBankSwapped(tile_mode)) {
     return 0;
   }
   constexpr uint32_t kSwapSize = 256, kRowSize = 2048, kSplitSize = 2048;
@@ -139,7 +139,7 @@ uint32_t bank_swapped_width(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
   const uint32_t samples_per_tile = kSplitSize / bytes_per_sample;
   const uint32_t slices_per_tile =
       std::max<uint32_t>(1, 1 / (samples_per_tile ? samples_per_tile : 1));
-  const uint32_t th = thickness(tile_mode);
+  const uint32_t th = Thickness(tile_mode);
   const uint32_t bytes_per_tile_slice = bytes_per_sample / slices_per_tile;
   uint32_t factor = (tile_mode == 9 || tile_mode == 14) ? 2
                     : (tile_mode == 10)                 ? 4
@@ -165,22 +165,21 @@ uint32_t bank_swapped_width(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
 
 // Returns the byte offset of element (x, y) of slice 0 in a macro-tiled
 // surface. `height` is not used.
-uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
-                          uint32_t height, uint32_t tile_mode,
-                          uint32_t pipe_swizzle, uint32_t bank_swizzle) {
-  const uint32_t th = thickness(tile_mode);
+uint64_t AddrMacroTiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
+                        uint32_t height, uint32_t tile_mode,
+                        uint32_t pipe_swizzle, uint32_t bank_swizzle) {
+  const uint32_t th = Thickness(tile_mode);
   const uint32_t micro_tile_bits = bpp * th * 64;
   const uint32_t micro_tile_bytes = micro_tile_bits >> 3;
   (void)micro_tile_bytes;
-  const uint32_t pixel_index =
-      pixel_index_in_microtile(x, y, 0, bpp, tile_mode);
+  const uint32_t pixel_index = PixelIndexInMicrotile(x, y, 0, bpp, tile_mode);
   const uint64_t elem_offset = (static_cast<uint64_t>(bpp) * pixel_index) >> 3;
 
-  uint32_t pipe = pipe_wo_rotation(x, y);
-  uint32_t bank = bank_wo_rotation(x, y);
+  uint32_t pipe = PipeWoRotation(x, y);
+  uint32_t bank = BankWoRotation(x, y);
   uint32_t bank_pipe = pipe + kPipes * bank;
   const uint32_t swizzle = pipe_swizzle + kPipes * bank_swizzle;
-  bank_pipe ^= (swizzle + 0 * rotation(tile_mode));
+  bank_pipe ^= (swizzle + 0 * Rotation(tile_mode));
   bank_pipe %= kPipes * kBanks;
   pipe = bank_pipe % kPipes;
   bank = bank_pipe / kPipes;
@@ -206,9 +205,9 @@ uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
       macro_tile_bytes;
   (void)height;
 
-  if (is_bank_swapped(tile_mode)) {
+  if (IsBankSwapped(tile_mode)) {
     static const uint32_t kOrder[] = {0, 1, 3, 2, 6, 7, 5, 4, 0, 0};
-    const uint32_t swap_width = bank_swapped_width(tile_mode, bpp, pitch);
+    const uint32_t swap_width = BankSwappedWidth(tile_mode, bpp, pitch);
     const uint32_t swap_index =
         swap_width ? macro_tile_pitch * mtx / swap_width : 0;
     bank ^= kOrder[swap_index & (kBanks - 1)];
@@ -225,22 +224,21 @@ uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
 
 // Returns the byte offset of element (x, y) of slice 0 in a micro-tiled
 // surface.
-uint64_t addr_micro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
-                          uint32_t tile_mode) {
-  const uint32_t th = thickness(tile_mode);
+uint64_t AddrMicroTiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
+                        uint32_t tile_mode) {
+  const uint32_t th = Thickness(tile_mode);
   const uint64_t micro_tile_bytes = (64ull * th * bpp + 7) / 8;
   const uint64_t micro_tile_offset =
       micro_tile_bytes *
       ((x >> 3) + static_cast<uint64_t>(y >> 3) * (pitch >> 3));
-  const uint32_t pixel_index =
-      pixel_index_in_microtile(x, y, 0, bpp, tile_mode);
+  const uint32_t pixel_index = PixelIndexInMicrotile(x, y, 0, bpp, tile_mode);
   return micro_tile_offset + ((static_cast<uint64_t>(bpp) * pixel_index) >> 3);
 }
 
 }  // namespace
 
-uint32_t gx2_bpp(uint32_t fmt) {
-  switch (gx2_base_format(fmt)) {
+uint32_t Gx2Bpp(uint32_t fmt) {
+  switch (Gx2BaseFormat(fmt)) {
     case 0x31:
     case 0x34: return 64;
     case 0x32:
@@ -279,11 +277,11 @@ uint32_t gx2_bpp(uint32_t fmt) {
   }
 }
 
-Bytes gx2_untile(const Gx2Surface& s) {
-  const bool bc = gx2_is_bcn(s.format);
+Bytes Gx2Untile(const Gx2Surface& s) {
+  const bool bc = Gx2IsBcn(s.format);
   const uint32_t w = bc ? (s.width + 3) / 4 : s.width;
   const uint32_t h = bc ? (s.height + 3) / 4 : s.height;
-  const uint32_t bpp = gx2_bpp(s.format);
+  const uint32_t bpp = Gx2Bpp(s.format);
   const uint32_t bytes = bpp / 8;
   const uint32_t pipe_swizzle = (s.swizzle >> 8) & 1;
   const uint32_t bank_swizzle = (s.swizzle >> 9) & 3;
@@ -296,10 +294,10 @@ Bytes gx2_untile(const Gx2Surface& s) {
         case 0:
         case 1: a = (static_cast<uint64_t>(y) * s.pitch + x) * bytes; break;
         case 2:
-        case 3: a = addr_micro_tiled(x, y, bpp, s.pitch, tile_mode); break;
+        case 3: a = AddrMicroTiled(x, y, bpp, s.pitch, tile_mode); break;
         default:
-          a = addr_macro_tiled(x, y, bpp, s.pitch, h, tile_mode, pipe_swizzle,
-                               bank_swizzle);
+          a = AddrMacroTiled(x, y, bpp, s.pitch, h, tile_mode, pipe_swizzle,
+                             bank_swizzle);
           break;
       }
       if (a + bytes > s.image_size) {
@@ -315,17 +313,17 @@ Bytes gx2_untile(const Gx2Surface& s) {
 namespace {
 
 // Expands an RGB565 colour into o[0..2]; o[3] is left alone.
-void rgb565(uint16_t c, uint8_t* o) {
+void Rgb565(uint16_t c, uint8_t* o) {
   o[0] = static_cast<uint8_t>(((c >> 11) & 31) * 255 / 31);
   o[1] = static_cast<uint8_t>(((c >> 5) & 63) * 255 / 63);
   o[2] = static_cast<uint8_t>((c & 31) * 255 / 31);
 }
 
 // BCn blocks are little-endian.
-inline uint16_t le16(const uint8_t* p) {
+inline uint16_t Le16(const uint8_t* p) {
   return static_cast<uint16_t>(p[0] | p[1] << 8);
 }
-inline uint32_t le32(const uint8_t* p) {
+inline uint32_t Le32(const uint8_t* p) {
   return static_cast<uint32_t>(p[0] | p[1] << 8 | p[2] << 16 |
                                static_cast<uint32_t>(p[3]) << 24);
 }
@@ -333,11 +331,11 @@ inline uint32_t le32(const uint8_t* p) {
 // Decodes one BC1 colour block (8 bytes) into 16 RGBA texels. With
 // `allow_alpha` false (the colour half of BC2 / BC3) it always uses the
 // four-colour mode.
-void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allow_alpha) {
-  uint16_t c0 = le16(b), c1 = le16(b + 2);
+void DecodeBc1Color(const uint8_t* b, uint8_t out[16][4], bool allow_alpha) {
+  uint16_t c0 = Le16(b), c1 = Le16(b + 2);
   uint8_t pal[4][4];
-  rgb565(c0, pal[0]);
-  rgb565(c1, pal[1]);
+  Rgb565(c0, pal[0]);
+  Rgb565(c1, pal[1]);
   pal[0][3] = pal[1][3] = 255;
   if (c0 > c1 || !allow_alpha) {
     for (int i = 0; i < 3; ++i) {
@@ -353,14 +351,14 @@ void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allow_alpha) {
     pal[2][3] = 255;
     pal[3][3] = 0;
   }
-  uint32_t idx = le32(b + 4);
+  uint32_t idx = Le32(b + 4);
   for (int i = 0; i < 16; ++i) {
     std::memcpy(out[i], pal[(idx >> (2 * i)) & 3], 4);
   }
 }
 
 // Decodes one BC4 block (8 bytes) into 16 values of one channel.
-void decode_bc4_channel(const uint8_t* b, uint8_t out[16]) {
+void DecodeBc4Channel(const uint8_t* b, uint8_t out[16]) {
   uint8_t a0 = b[0], a1 = b[1];
   uint8_t pal[8];
   pal[0] = a0;
@@ -387,10 +385,10 @@ void decode_bc4_channel(const uint8_t* b, uint8_t out[16]) {
 
 }  // namespace
 
-Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
-                       uint32_t h) {
+Bytes BcnDecodeRgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
+                     uint32_t h) {
   const uint32_t bw = (w + 3) / 4, bh = (h + 3) / 4;
-  const uint32_t base = gx2_base_format(fmt);
+  const uint32_t base = Gx2BaseFormat(fmt);
   const uint32_t block_bytes = (base == 0x31 || base == 0x34) ? 8 : 16;
   if (blocks.size() < static_cast<size_t>(bw) * bh * block_bytes) {
     throw FormatError("BCn data too small");
@@ -402,9 +400,9 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
       const uint8_t* b =
           &blocks[(static_cast<size_t>(by) * bw + bx) * block_bytes];
       switch (base) {
-        case 0x31: decode_bc1_color(b, px, true); break;
+        case 0x31: DecodeBc1Color(b, px, true); break;
         case 0x32: {
-          decode_bc1_color(b + 8, px, false);
+          DecodeBc1Color(b + 8, px, false);
           for (int i = 0; i < 16; ++i) {
             uint8_t a4 = (b[i / 2] >> ((i & 1) * 4)) & 15;
             px[i][3] = static_cast<uint8_t>(a4 * 17);
@@ -413,8 +411,8 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
         }
         case 0x33: {
           uint8_t a[16];
-          decode_bc4_channel(b, a);
-          decode_bc1_color(b + 8, px, false);
+          DecodeBc4Channel(b, a);
+          DecodeBc1Color(b + 8, px, false);
           for (int i = 0; i < 16; ++i) {
             px[i][3] = a[i];
           }
@@ -422,7 +420,7 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
         }
         case 0x34: {
           uint8_t r[16];
-          decode_bc4_channel(b, r);
+          DecodeBc4Channel(b, r);
           for (int i = 0; i < 16; ++i) {
             px[i][0] = px[i][1] = px[i][2] = r[i];
             px[i][3] = 255;
@@ -431,8 +429,8 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
         }
         case 0x35: {
           uint8_t r[16], g[16];
-          decode_bc4_channel(b, r);
-          decode_bc4_channel(b + 8, g);
+          DecodeBc4Channel(b, r);
+          DecodeBc4Channel(b + 8, g);
           for (int i = 0; i < 16; ++i) {
             px[i][0] = r[i];
             px[i][1] = g[i];

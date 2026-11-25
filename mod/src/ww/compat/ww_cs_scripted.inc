@@ -1,5 +1,5 @@
 // TP's scripted (JStudio) cutscenes - user (2026-10-22): TP Link plays them
-// himself, his own model, animations and items (hooks.cpp tp_handoff_reason
+// himself, his own model, animations and items (hooks.cpp TpHandoffReason
 // "scripted"). Lab tools for them (nothing runs without ZM_DEV_PLAYEVT /
 // ZM_DEV_CSAUTOA / the live tuning file ZM_DEV_LANTERN_FILE):
 //   ZM_DEV_PLAYEVT=name  orders TP's event 'name' (room / stage event list) a
@@ -55,7 +55,7 @@ void zm_cs_autoa() {
   if (kEvery > 0 && a != nullptr && a->mProcID == ::daAlink_c::PROC_TOOL_DEMO) {
     const int idx = a->mUnderAnmHeap[0].getIdx();
     if (idx != s_tp_idx) {
-      ::zm::dev(
+      ::zm::Dev(
           "cs: TP demo bck {:#x} sword {} swordDraw {} blade {} shield {} hidden {}",
           idx, a->mEquipItem == 0x103 ? 1 : 0, a->checkSwordDraw() ? 1 : 0,
           a->checkNoResetFlg3(::daPy_py_c::FLG3_UNK_80000000) ? 0 : 1,
@@ -93,7 +93,7 @@ void zm_cs_lab(::daAlink_c* alink) {
   const s16 idx =
       ::dComIfGp_getEventManager().getEventIdx(alink, s_ct_evt, 0xFF);
   const s32 r = ::fopAcM_orderOtherEvent(alink, s_ct_evt, 0xFFFF, 1, 0);
-  ::zm::dev("cs lab: order event {} (idx {}) -> {}", s_ct_evt, int(idx),
+  ::zm::Dev("cs lab: order event {} (idx {}) -> {}", s_ct_evt, int(idx),
             int(r));
   s_ct_evt_done = s_ct_evt_n;
   s_wait = 0;

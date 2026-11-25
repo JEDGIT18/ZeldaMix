@@ -63,7 +63,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
       (link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
        link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e);
   if (!hookshot_ready || link->mActorKeepGrab.getActor() != nullptr) {
-    ::zm::dev("grab: TP force grab of {} refused (equip {:#x} proc {:#x})",
+    ::zm::Dev("grab: TP force grab of {} refused (equip {:#x} proc {:#x})",
               int(fopAcM_GetName(actor)), int(link->mEquipItem),
               int(link->mCurProc));
     return FALSE;
@@ -74,7 +74,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
   link->mActorKeepGrab.setData(actor);
   s_zm_catch = fopAcM_GetID(actor);
   s_zm_forced = s_zm_catch;
-  ::zm::dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
+  ::zm::Dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
             int(fopAcM_GetID(actor)), hookshot_ready ? "his hookshot" : "TP");
   return TRUE;
 }
@@ -103,7 +103,7 @@ void zm_grab_execute(daPy_lk_c* link) {
     // scene's start, d_a_alink.cpp:5107): TP's 38 - his new body's was 0
     link->m35C8 =
         fopAcM_GetID(held) == s_zm_held ? s_zm_held_reach : kForceGrabReach;
-    ::zm::dev("grab: put reach {:.0f} ({})", link->m35C8,
+    ::zm::Dev("grab: put reach {:.0f} ({})", link->m35C8,
               fopAcM_GetID(held) == s_zm_held ? "its own" : "TP's force grab");
   }
   if (fopAc_ac_c* held = link->mActorKeepGrab.getActor()) {
@@ -111,7 +111,7 @@ void zm_grab_execute(daPy_lk_c* link) {
         link->mCurProc != daPy_lk_c::daPyProc_GRAB_UP_e &&
         s_zm_catch == fpcM_ERROR_PROCESS_ID_e) {
       s_zm_forced = fpcM_ERROR_PROCESS_ID_e;
-      ::zm::dev(
+      ::zm::Dev(
           "grab: caught load's put reach {:.0f} -> {:.0f} (TP setForceGrab)",
           link->m35C8, kForceGrabReach);
       link->m35C8 = kForceGrabReach;
@@ -179,7 +179,7 @@ void zm_grab_execute(daPy_lk_c* link) {
       }
       link->mAcch.m_gnd.ClearPi();
       link->mAcch.ClrGroundHit();
-      ::zm::dev("lab: carried ball moved with him to ({:.0f}, {:.0f}, {:.0f})",
+      ::zm::Dev("lab: carried ball moved with him to ({:.0f}, {:.0f}, {:.0f})",
                 p.x, p.y, p.z);
     }
   }
@@ -429,7 +429,7 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
     const cXyz cross = ::fopAcM_lc_c::getCross();
     to.set(cross.x - 30.0f * cM_ssin(link->shape_angle.y), to.y,
            cross.z - 30.0f * cM_scos(link->shape_angle.y));
-    ::zm::dev(
+    ::zm::Dev(
         "grab: TP throw set-off stopped at a wall ({:.0f}, {:.0f}, {:.0f})",
         cross.x, cross.y, cross.z);
   }
@@ -439,7 +439,7 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
     held->current.angle.y = held->shape_angle.y = d.atan2sX_Z();
   }
   tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_THROW);
-  ::zm::dev("grab: TP throw of {} (speed {:.1f}/{:.1f}, pitch {:#x}{})",
+  ::zm::Dev("grab: TP throw of {} (speed {:.1f}/{:.1f}, pitch {:#x}{})",
             int(fopAcM_GetName(held)), held->speedF, held->speed.y,
             int(u16(pitch)), target != nullptr ? ", Z target" : "");
 }
@@ -475,7 +475,7 @@ bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
   if (s_traced != fopAcM_GetID(held)) {
     s_traced = fopAcM_GetID(held);
     const cXyz c = link->mCyl.GetC() - link->current.pos;
-    ::zm::dev(
+    ::zm::Dev(
         "grab: {} collider at TP Link's hold point ({:.0f} up, {:.0f} ahead; his hands {:.0f} up; his body from {:.0f} to "
         "{:.0f} up, {:.0f} ahead, r {:.0f})",
         int(fopAcM_GetName(held)), kUp, kAhead,
@@ -554,7 +554,7 @@ void zm_grab_pace(daPy_lk_c* link) {
   s_base = rate;
   s_rate = rate * k;
   fc.setRate(s_rate);
-  ::zm::dev("grab: TP pace proc {:#x} rate {:.2f} -> {:.2f}", proc, rate,
+  ::zm::Dev("grab: TP pace proc {:#x} rate {:.2f} -> {:.2f}", proc, rate,
             s_rate);
 }
 
@@ -597,7 +597,7 @@ void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
       (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_PUT_START) ? 4 : 0);
   if (now != 0 && now != s_last) {
     fopAc_ac_c* held = link->mActorKeepGrab.getActor();
-    ::zm::dev("grab: TP flags{}{}{} for {} at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("grab: TP flags{}{}{} for {} at ({:.0f}, {:.0f}, {:.0f})",
               (now & 1) ? " up-start" : "", (now & 2) ? " up-end" : "",
               (now & 4) ? " put-start" : "",
               held ? int(fopAcM_GetName(held)) : -1, link->current.pos.x,
@@ -665,7 +665,7 @@ bool zm_puppet_grab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           b->m_HIO->mGrab.m.field_0x6C, b->m_HIO->mGrab.m.field_0xC,
           b->m_HIO->mGrab.m.field_0x74);
       puppet_anm = kPut;
-      ::zm::dev("event: WW Link puts his load down (TP's put)");
+      ::zm::Dev("event: WW Link puts his load down (TP's put)");
     }
     // his whole body from the put (WW's grab wait standing: upper ratio 0) -
     // with the carry upper body on top his arms stayed over his head and the
@@ -702,7 +702,7 @@ void zm_grab_release(daPy_lk_c* link) {
       link->mActorKeepGrab.clearData();
       return;
     }
-    ::zm::dev("grab: let go of {} (TP runs Link)",
+    ::zm::Dev("grab: let go of {} (TP runs Link)",
               int(fopAcM_GetName(link->mActorKeepGrab.getActor())));
     link->freeGrabItem();
   }

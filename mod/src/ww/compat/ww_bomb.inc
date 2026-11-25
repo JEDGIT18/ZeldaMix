@@ -73,7 +73,7 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
       zm_bomb_register(bomb);
     }
   }
-  ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
+  ::zm::Dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
             tp_item == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
             int(tp_item), btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
   return bomb;
@@ -279,7 +279,7 @@ void zm_bomb_explode(fopAc_ac_c* bomb) {
   dComIfGp_particle_setBombSmoke(dPa_name::ID_IT_JT_BMEX_SMOKE01, &pos);
   dComIfGp_particle_setBombSmoke(dPa_name::ID_IT_JT_BMEX_SMOKE02, &pos);
   dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BMEX_HAHEN, &pos);
-  ::zm::dev("bomb: WW explosion at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
+  ::zm::Dev("bomb: WW explosion at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
             pos.z);
 }
 
@@ -352,7 +352,7 @@ BOOL daPy_lk_c::procZmBombPut() {
       ++::daAlink_getAlinkActorClass()->field_0x2fcf;
       zm_bomb_use(s_zm_bomb_put_use);
     }
-    ::zm::dev("bomb: TP bombling set down for button {} -> {}",
+    ::zm::Dev("bomb: TP bombling set down for button {} -> {}",
               s_zm_bomb_put_use,
               insect != nullptr ? int(fopAcM_GetID(insect)) : -1);
     s_zm_bomb_put_use = -1;

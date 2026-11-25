@@ -6,13 +6,13 @@
 namespace zm {
 
 // WW Link's code ran Link this frame.
-bool ww_link_active();
+bool WwLinkActive();
 // WW Link is the one shown (playing, or drawn in TP's event), this
 // frame or the last.
-bool ww_link_shown();
+bool WwLinkShown();
 // Exact current-frame visibility: playing or event puppet.
-bool ww_link_shown_now();
-bool ww_link_shown_for_voice(const char** tp_why, int* tp_proc0);
+bool WwLinkShownNow();
+bool WwLinkShownForVoice(const char** tp_why, int* tp_proc0);
 
 }  // namespace zm
 

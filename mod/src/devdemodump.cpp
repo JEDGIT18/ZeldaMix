@@ -23,8 +23,8 @@ namespace {
 
 // Copies one disc file to `out` and adds its length to `bytes`. Returns false
 // if the disc file cannot be opened or read, or `out` cannot be created.
-bool copy_file(const std::string& disc_path, const std::string& out,
-               size_t& bytes) {
+bool CopyDiscFile(const std::string& disc_path, const std::string& out,
+                  size_t& bytes) {
   DVDFileInfo fi;
   if (!DVDOpen(disc_path.c_str(), &fi)) {
     return false;
@@ -53,8 +53,8 @@ bool copy_file(const std::string& disc_path, const std::string& out,
 
 // Files of one disc directory whose names pass `want` (not recursive).
 template <class F>
-void copy_dir(const std::string& dir, const std::string& out, F want,
-              int& files, size_t& bytes) {
+void CopyDir(const std::string& dir, const std::string& out, F want, int& files,
+             size_t& bytes) {
   DVDDir d;
   if (!DVDOpenDir(dir.c_str(), &d)) {
     return;
@@ -71,7 +71,7 @@ void copy_dir(const std::string& dir, const std::string& out, F want,
     _mkdir(out.c_str());
   }
   for (const std::string& n : names) {
-    if (copy_file(dir + "/" + n, out + "/" + n, bytes)) {
+    if (CopyDiscFile(dir + "/" + n, out + "/" + n, bytes)) {
       ++files;
     }
   }
@@ -79,7 +79,7 @@ void copy_dir(const std::string& dir, const std::string& out, F want,
 
 }  // namespace
 
-void dev_demo_dump() {
+void DevDemoDump() {
   static bool done = false;
   if (done) {
     return;
@@ -94,7 +94,7 @@ void dev_demo_dump() {
   _mkdir((out + "/Stage").c_str());
   int files = 0;
   size_t bytes = 0;
-  copy_dir(
+  CopyDir(
       "/res/Object", out + "/Object", [](const char*) { return true; }, files,
       bytes);
   DVDDir d;
@@ -109,14 +109,14 @@ void dev_demo_dump() {
     DVDCloseDir(&d);
   }
   for (const std::string& s : stages) {
-    copy_dir(
+    CopyDir(
         "/res/Stage/" + s, out + "/Stage/" + s,
         [](const char* n) {
           return n[0] == 'R' || n[0] == 'r' || n[0] == 'S' || n[0] == 's';
         },
         files, bytes);
   }
-  dev("DEMODUMP: {} files, {} MB, {} stages -> {}", files, bytes >> 20,
+  Dev("DEMODUMP: {} files, {} MB, {} stages -> {}", files, bytes >> 20,
       stages.size(), root);
 }
 

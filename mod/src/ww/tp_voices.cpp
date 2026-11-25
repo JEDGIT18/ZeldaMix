@@ -285,7 +285,7 @@ void trace_muted(u32 tp, const char* name, const char* why, int tp_proc) {
   if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end()) {
     s_seen.push_back(tp);
   }
-  ::zm::dev("voices: TP voice {:#x} {} muted ({}; TP proc {:#x})", tp,
+  ::zm::Dev("voices: TP voice {:#x} {} muted ({}; TP proc {:#x})", tp,
             name ? name : "?", why, tp_proc);
 }
 
@@ -297,9 +297,9 @@ void trace_muted(u32 tp, const char* name, const char* why, int tp_proc) {
 bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   const char* why = nullptr;
   int proc0 = -1;
-  if (!ww_link_shown_for_voice(&why, &proc0)) {
+  if (!WwLinkShownForVoice(&why, &proc0)) {
     if (trace_on()) {
-      ::zm::dev("voices: TP voice {:#x} plays as TP's (WW Link not shown)", tp);
+      ::zm::Dev("voices: TP voice {:#x} plays as TP's (WW Link not shown)", tp);
     }
     return false;
   }
@@ -313,7 +313,7 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
       proc == daAlink_c::PROC_BACK_JUMP &&
       (tp == static_cast<u32>(Z2SE_AL_V_BACKTEN) ||
        tp == static_cast<u32>(Z2SE_AL_V_BACKTEN_FREE))) {
-    ::zm::dev(
+    ::zm::Dev(
         "voices: TP voice {:#x} {} muted (his WW backflip off her voices it)",
         tp, name);
     return true;
@@ -325,7 +325,7 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
        proc0 == daAlink_c::PROC_GOAT_CATCH ||
        proc0 == daAlink_c::PROC_GOAT_MOVE) &&
       proc == daAlink_c::PROC_LARGE_DAMAGE) {
-    ::zm::dev("voices: TP voice {:#x} {} muted (his WW large damage voices it)",
+    ::zm::Dev("voices: TP voice {:#x} {} muted (his WW large damage voices it)",
               tp, name);
     return true;
   }
@@ -341,7 +341,7 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
           (dComIfGp_getOxygenShowFlag() && dComIfGp_getNowOxygen() == 0)));
     if (underwater) {
       ::zm::ww_voice(23, pos, reverb);
-      ::zm::dev(
+      ::zm::Dev(
           "voices: TP voice {:#x} {} -> WW voice 23 (underwater death, TP proc {:#x}, {})",
           tp, name ? name : "?", proc, why ? why : "outside Link's frames");
       return true;
@@ -352,7 +352,7 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
     return true;
   }
   ::zm::ww_voice(static_cast<u32>(r->ww), pos, reverb);
-  ::zm::dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp,
+  ::zm::Dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp,
             name, static_cast<int>(r->ww), proc,
             why ? why : "outside Link's frames");
   return true;
@@ -363,13 +363,13 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
 bool tp_voice_level_catch_all(daAlink_c* a, u32 tp) {
   const char* why = nullptr;
   int proc0 = -1;
-  if (!ww_link_shown_for_voice(&why, &proc0)) {
+  if (!WwLinkShownForVoice(&why, &proc0)) {
     return false;
   }
   static std::vector<u32> s_seen;
   if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end()) {
     s_seen.push_back(tp);
-    ::zm::dev(
+    ::zm::Dev(
         "voices: TP looping voice {:#x} muted (no WW looping voice; TP proc {:#x})",
         tp, static_cast<int>(a->mProcID));
   }

@@ -59,7 +59,7 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
     static u32 s_horse_last = ~0u;  // dev: trace changes
     if ((id != 0) != (s_horse_last != 0) || s_horse_last == ~0u) {
       s_horse_last = id;
-      ::zm::dev("shadow: on Epona, {}",
+      ::zm::Dev("shadow: on Epona, {}",
                 id != 0 ? "in her shadow" : "she has none");
     }
   } else {
@@ -83,7 +83,7 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
     const int st = (id != 0 ? 1 : 0) | (in_water << 1);
     if (st != s_last) {
       s_last = st;
-      ::zm::dev("shadow: {} water {} (water y {:.0f} ground {:.0f})",
+      ::zm::Dev("shadow: {} water {} (water y {:.0f} ground {:.0f})",
                 id != 0 ? "set" : "none", int(in_water), b->mWaterY, ground_y);
     }
   }

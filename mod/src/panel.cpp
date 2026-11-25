@@ -8,7 +8,7 @@ namespace {
 
 // Builds the panel's contents (Dusklight's build callback): one folder picker
 // bound to the wwhdGameDir setting.
-ModResult build_panel(ModContext* ctx, UiElementHandle pane, void*, ModError*) {
+ModResult BuildPanel(ModContext* ctx, UiElementHandle pane, void*, ModError*) {
   svc_ui->pane_add_section(ctx, pane, "Wind Waker HD");
   UiControlDesc dir = UI_CONTROL_DESC_INIT;
   dir.kind = UI_CONTROL_FILE_PICKER;
@@ -24,9 +24,9 @@ ModResult build_panel(ModContext* ctx, UiElementHandle pane, void*, ModError*) {
 
 }  // namespace
 
-void panel_register() {
+void PanelRegister() {
   UiModsPanelDesc desc = UI_MODS_PANEL_DESC_INIT;
-  desc.build = build_panel;
+  desc.build = BuildPanel;
   svc_ui->register_mods_panel(mod_ctx, &desc);
 }
 

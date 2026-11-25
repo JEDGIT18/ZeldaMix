@@ -113,7 +113,7 @@ void horse_fp_arrow(daArrow_c* a) {
       a->shape_angle.x = static_cast<s16>(-a->current.angle.x);
     }
     const cXyz off = a->current.pos - h.eye;
-    ::zm::dev(
+    ::zm::Dev(
         "horse arrow: shot from ({:.0f},{:.0f},{:.0f}) {:.1f} off the view line ({:.1f} above), view point {:.0f} away, aimed {}",
         a->current.pos.x, a->current.pos.y, a->current.pos.z,
         (off - h.dir * off.inprod(h.dir)).abs(),
@@ -128,7 +128,7 @@ void horse_fp_arrow(daArrow_c* a) {
     h.done = true;
     const cXyz off = a->current.pos - h.eye;
     const cXyz perp = off - h.dir * off.inprod(h.dir);
-    ::zm::dev(
+    ::zm::Dev(
         "horse arrow: landed {:.1f} off the view line ({:.1f} above it), {:.0f} from the view point",
         perp.abs(), perp.y, (a->current.pos - h.aim).abs());
   }
@@ -173,7 +173,7 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
     a->mEquipItem = keep;
     // (TP asks every frame for both buttons; it acts on a press)
     if (a->mItemTrigger & (1 << btn)) {
-      ::zm::dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}",
+      ::zm::Dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}",
                 btn == 0 ? "X" : "Y",
                 static_cast<int>(ww_ring_select(a->mSelectItemId)),
                 static_cast<int>(ww_ring_select(btn)), r);

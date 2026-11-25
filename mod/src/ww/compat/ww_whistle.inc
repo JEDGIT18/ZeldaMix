@@ -126,7 +126,7 @@ void zm_whistle_pose(daPy_lk_c* b, int& cur, int anm, f32 frame) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), frame < 0.0f ? 1.0f : 0.0f,
                           frame < 0.0f ? 0.0f : frame, -1, 4.0f);
     cur = anm;
-    ::zm::dev("whistle: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
+    ::zm::Dev("whistle: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
   }
   if (frame >= 0.0f) {
     // (anims with an upper-body part run it on its own frame control: both held
@@ -198,7 +198,7 @@ void zm_whistle_face_off(daPy_lk_c* b) {
   }
   s_wh_face_on = false;
   b->resetPriTextureAnime();
-  ::zm::dev("whistle face: off");
+  ::zm::Dev("whistle face: off");
 }
 
 // after his frame: the face picked for TP's phase over the one his pose set
@@ -216,7 +216,7 @@ void zm_whistle_face(daPy_lk_c* b, ::daAlink_c* a) {
   b->m3532 = u16(idx == 0x86 ? 0 : fr);
   s_wh_face_on = true;
   if (idx != s_idx) {
-    ::zm::dev("whistle face: WW tex {:#x} (TP proc {:#x} timer {})", idx,
+    ::zm::Dev("whistle face: WW tex {:#x} (TP proc {:#x} timer {})", idx,
               int(a->mProcID), int(a->mProcVar0.field_0x3008));
   }
   s_idx = idx;
@@ -266,7 +266,7 @@ bool zm_whistle_check(daPy_lk_c* b) {
   a->procGrassWhistleGetInit();
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
-  ::zm::dev(
+  ::zm::Dev(
       "whistle: picks a reed of call grass type {} (path {:#x}) at ({:.0f}, {:.0f}, {:.0f}), TP proc {:#x}",
       ((::daObjYobikusa_c*)b->mpAttnActorA)->getType(),
       int(((::daObjYobikusa_c*)b->mpAttnActorA)->getPathID()),
@@ -439,7 +439,7 @@ void zm_whistle_trace(daPy_lk_c* b) {
   const int hm = hawk != nullptr ? hawk->mActionType : -1;
   if ((zm_whistle_tp_proc(p) && p != s_proc) || hm != s_hawk ||
       (timer != s_timer && (timer == 0 || timer == 1 || timer == -1))) {
-    ::zm::dev(
+    ::zm::Dev(
         "whistle trace: TP proc {:#x} timer {} | hawk action {} at ({:.0f}, {:.0f}, {:.0f}) carry {:#x} | event {}",
         p, timer, hm, hawk ? hawk->current.pos.x : 0.0f,
         hawk ? hawk->current.pos.y : 0.0f, hawk ? hawk->current.pos.z : 0.0f,
@@ -469,7 +469,7 @@ void ww_lab_whistle(::daAlink_c* alink) {
         const s16 nm = fopAcM_GetName(ac);
         if (nm == ::fpcNm_Obj_Yobikusa_e || nm == ::fpcNm_NPC_TK_e ||
             nm == ::fpcNm_OBJ_KAGO_e) {
-          ::zm::dev(
+          ::zm::Dev(
               "lab whistle: {} (profile {:#x}) arg {} param {:#010x} room {} at ({:.0f}, {:.0f}, {:.0f}) angle {:#x}",
               nm == ::fpcNm_Obj_Yobikusa_e
                   ? "call grass"
@@ -489,7 +489,7 @@ void ww_lab_whistle(::daAlink_c* alink) {
     const fpc_ProcID id = ::fopAcM_create(::fpcNm_Obj_Yobikusa_e, 0x000000FF,
                                           &pos, fopAcM_GetRoomNo(alink), &ang,
                                           nullptr, s_on[1] == 'a' ? 0 : 1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab whistle: {} grass created (id {}) at ({:.0f}, {:.0f}, {:.0f})",
         s_on, int(id), pos.x, pos.y, pos.z);
   }

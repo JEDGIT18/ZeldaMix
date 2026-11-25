@@ -42,7 +42,7 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
     return;
   }
   b->onFrollCrashFlg(a->mRollCrashFlg);
-  ::zm::dev(
+  ::zm::Dev(
       "tp roll: crash asked by a TP actor (sound {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
       int(a->mRollCrashFlg), b->current.pos.x, b->current.pos.y,
       b->current.pos.z);
@@ -136,14 +136,14 @@ void zm_tp_roll_restore(::daAlink_c* a) {
   }
   if (a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner &&
       a->mProcID == s_zm_roll_set) {
-    ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zm_roll_set,
+    ::zm::Dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zm_roll_set,
               s_zm_roll_keep);
     a->mProcID = s_zm_roll_keep;
     if (s_zm_roll_set == ::daAlink_c::PROC_CUT_JUMP) {
       a->field_0x3198 = s_zm_roll_keep3198;
     }
   } else {
-    ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
+    ::zm::Dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
               s_zm_roll_keep, a != nullptr ? int(a->mProcID) : -1,
               a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner
                   ? "same daAlink"

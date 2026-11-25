@@ -15,8 +15,8 @@ namespace hd::gc {
 
 // ---------------- RARC ----------------
 
-std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
-  const Bytes data = maybe_yaz0(archive);
+std::vector<std::pair<std::string, Bytes>> RarcFiles(const Bytes& archive) {
+  const Bytes data = MaybeYaz0(archive);
   const View v(data);
   if (!v.magic(0, "RARC")) {
     throw FormatError("not a RARC archive");
@@ -64,7 +64,7 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
 namespace {
 
 // Returns the strings of the J3D name table at `off`.
-std::vector<std::string> name_table(const View& v, size_t off) {
+std::vector<std::string> NameTable(const View& v, size_t off) {
   std::vector<std::string> out;
   const uint16_t n = v.u16(off);
   for (uint16_t i = 0; i < n; ++i) {
@@ -75,7 +75,7 @@ std::vector<std::string> name_table(const View& v, size_t off) {
 }
 
 // Returns `a` scaled to length 1; a near-zero vector is returned as it is.
-std::array<float, 3> normalize3(std::array<float, 3> a) {
+std::array<float, 3> Normalize3(std::array<float, 3> a) {
   const float l = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
   if (l > 1.0e-8f) {
     for (float& x : a) {
@@ -87,7 +87,7 @@ std::array<float, 3> normalize3(std::array<float, 3> a) {
 
 }  // namespace
 
-Model read_model(const Bytes& j3d) {
+Model ReadModel(const Bytes& j3d) {
   const View v(j3d);
   if (!v.magic(0, "J3D2")) {
     throw FormatError("not a J3D model");
@@ -115,7 +115,7 @@ Model read_model(const Bytes& j3d) {
   const uint16_t nj = v.u16(jo + 8);
   const size_t jdata = jo + v.u32(jo + 0xC);
   const size_t jremap = jo + v.u32(jo + 0x10);
-  m.joint_names = name_table(v, jo + v.u32(jo + 0x14));
+  m.joint_names = NameTable(v, jo + v.u32(jo + 0x14));
   std::vector<int> parent(nj, -1);
   const size_t io = chunk["INF1"];
   std::vector<std::pair<uint16_t, uint16_t>> hier;
@@ -154,9 +154,9 @@ Model read_model(const Bytes& j3d) {
                                  v.s16(j + 0x14) * k};
     const std::array<float, 3> t{v.f32(j + 0x18), v.f32(j + 0x1C),
                                  v.f32(j + 0x20)};
-    local[i] = mtx_srt_euler_xyz(s, r, t);
+    local[i] = MtxSrtEulerXyz(s, r, t);
   }
-  m.bind_world.assign(nj, mtx_identity());
+  m.bind_world.assign(nj, MtxIdentity());
   std::vector<int> done(nj, 0);
   auto world_of = [&](auto&& self, int i, int depth) -> Mtx34 {
     if (done[static_cast<size_t>(i)] || depth > 64) {
@@ -164,9 +164,8 @@ Model read_model(const Bytes& j3d) {
     }
     const int p = parent[static_cast<size_t>(i)];
     m.bind_world[static_cast<size_t>(i)] =
-        p >= 0
-            ? mtx_mul(self(self, p, depth + 1), local[static_cast<size_t>(i)])
-            : local[static_cast<size_t>(i)];
+        p >= 0 ? MtxMul(self(self, p, depth + 1), local[static_cast<size_t>(i)])
+               : local[static_cast<size_t>(i)];
     done[static_cast<size_t>(i)] = 1;
     return m.bind_world[static_cast<size_t>(i)];
   };
@@ -293,7 +292,7 @@ Model read_model(const Bytes& j3d) {
   // materials: MAT3 names; which material each shape draws with: INF1 (0x11
   // material, 0x12 shape)
   const size_t mo = chunk["MAT3"];
-  m.material_names = name_table(v, mo + v.u32(mo + 0x14));
+  m.material_names = NameTable(v, mo + v.u32(mo + 0x14));
   std::map<uint16_t, int> shape_mat;
   {
     int cur = -1;
@@ -400,8 +399,8 @@ Model read_model(const Bytes& j3d) {
           std::array<float, 4> vtx_weights{0, 0, 0, 0};
           if (js.size() == 1) {  // rigid: the joint's space -> model space
             const Mtx34& w = m.bind_world.at(static_cast<size_t>(js[0].first));
-            vtx_pos = mtx_apply(w, vtx_pos);
-            vtx_nrm = mtx_apply_dir(w, vtx_nrm);
+            vtx_pos = MtxApply(w, vtx_pos);
+            vtx_nrm = MtxApplyDir(w, vtx_nrm);
             vtx_joints[0] = js[0].first;
             vtx_weights[0] = 1.0f;
           } else {  // weighted: model space already; up to 4 influences
@@ -416,7 +415,7 @@ Model read_model(const Bytes& j3d) {
             }
           }
           out.positions.push_back(vtx_pos);
-          out.normals.push_back(normalize3(vtx_nrm));
+          out.normals.push_back(Normalize3(vtx_nrm));
           out.colors.push_back({col[0], col[1], col[2], col[3]});
           out.uvs.push_back({uv[0], uv[1]});
           out.joints.push_back(vtx_joints);
@@ -464,14 +463,14 @@ Model read_model(const Bytes& j3d) {
 namespace {
 
 // These expand a GX colour (RGB565, RGB5A3) into RGBA8 at `o`.
-void rgb565(uint16_t c, uint8_t* o) {
+void Rgb565(uint16_t c, uint8_t* o) {
   o[0] = static_cast<uint8_t>(((c >> 11) & 31) * 255 / 31);
   o[1] = static_cast<uint8_t>(((c >> 5) & 63) * 255 / 63);
   o[2] = static_cast<uint8_t>((c & 31) * 255 / 31);
   o[3] = 255;
 }
 
-void rgb5a3(uint16_t c, uint8_t* o) {
+void Rgb5A3(uint16_t c, uint8_t* o) {
   if (c & 0x8000) {
     o[0] = static_cast<uint8_t>(((c >> 10) & 31) * 255 / 31);
     o[1] = static_cast<uint8_t>(((c >> 5) & 31) * 255 / 31);
@@ -487,20 +486,20 @@ void rgb5a3(uint16_t c, uint8_t* o) {
 
 // Expands palette entry `c` into RGBA8 at `o`. `fmt` is the BTI palette
 // format: 0 IA8, 1 RGB565, anything else RGB5A3.
-void palette_color(uint8_t fmt, uint16_t c, uint8_t* o) {
+void PaletteColor(uint8_t fmt, uint16_t c, uint8_t* o) {
   if (fmt == 0) {  // IA8: alpha, intensity
     o[0] = o[1] = o[2] = static_cast<uint8_t>(c & 0xFF);
     o[3] = static_cast<uint8_t>(c >> 8);
   } else if (fmt == 1) {
-    rgb565(c, o);
+    Rgb565(c, o);
   } else {
-    rgb5a3(c, o);
+    Rgb5A3(c, o);
   }
 }
 
 }  // namespace
 
-void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
+void DecodeBti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
   const View v(bti);
   const uint8_t fmt = v.u8(0);
   w = v.u16(2);
@@ -514,7 +513,7 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
     if (i >= pal_count) {
       i = 0;
     }
-    palette_color(pal_fmt, v.u16(pal_off + 2 * static_cast<size_t>(i)), o);
+    PaletteColor(pal_fmt, v.u16(pal_off + 2 * static_cast<size_t>(i)), o);
   };
   int bw = 8, bh = 4;
   switch (fmt) {
@@ -565,8 +564,8 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
           const uint32_t bits = v.u32(p + 4);
           p += 8;
           uint8_t c[4][4];
-          rgb565(c0, c[0]);
-          rgb565(c1, c[1]);
+          Rgb565(c0, c[0]);
+          Rgb565(c1, c[1]);
           for (int k = 0; k < 3; ++k) {
             if (c0 > c1) {
               c[2][k] = static_cast<uint8_t>((2 * c[0][k] + c[1][k]) / 3);
@@ -617,8 +616,8 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
               o[3] = v.u8(p + 2 * static_cast<size_t>(i));
               o[0] = o[1] = o[2] = v.u8(p + 2 * static_cast<size_t>(i) + 1);
               break;
-            case 4: rgb565(v.u16(p + 2 * static_cast<size_t>(i)), o); break;
-            case 5: rgb5a3(v.u16(p + 2 * static_cast<size_t>(i)), o); break;
+            case 4: Rgb565(v.u16(p + 2 * static_cast<size_t>(i)), o); break;
+            case 5: Rgb5A3(v.u16(p + 2 * static_cast<size_t>(i)), o); break;
             case 8: {  // C4
               const uint8_t b = v.u8(p + static_cast<size_t>(i / 2));
               pal((i & 1) ? (b & 15) : (b >> 4), o);

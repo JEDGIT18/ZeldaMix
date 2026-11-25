@@ -417,7 +417,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
     }
   }
   if (lines > 4) {
-    zm::dev("shade text: message {} has {} lines", l.id, lines);
+    zm::Dev("shade text: message {} has {} lines", l.id, lines);
   }
   o.insert(o.end(), orig + tail_start, orig + end);
   o.push_back(0);
@@ -453,7 +453,7 @@ bool on_message(ModContext*, const MessageOverrideContext* m,
 // Registers the override of every line in kLines (failures go to dev.log).
 void install_shade_text() {
   if (svc_message == nullptr) {
-    zm::dev("shade text: no message service");
+    zm::Dev("shade text: no message service");
     return;
   }
   int n = 0;
@@ -464,9 +464,9 @@ void install_shade_text() {
                                          const_cast<Line*>(&l), &h) == MOD_OK) {
       ++n;
     } else {
-      zm::dev("shade text: could not override message {}", l.id);
+      zm::Dev("shade text: could not override message {}", l.id);
     }
   }
-  zm::dev("shade text: {} lines ready", n);
+  zm::Dev("shade text: {} lines ready", n);
 }
 }  // namespace zm

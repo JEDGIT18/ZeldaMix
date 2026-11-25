@@ -18,7 +18,7 @@ namespace hd::bfres {
 namespace {
 
 // Converts an IEEE 754 half-precision value to float.
-float half_to_float(uint16_t h) {
+float HalfToFloat(uint16_t h) {
   const uint32_t s = (h >> 15) & 1, e = (h >> 10) & 31, m = h & 1023;
   float v;
   if (e == 0) {
@@ -73,7 +73,7 @@ size_t File::find(int g, const std::string& name) const {
                     std::to_string(g));
 }
 
-static std::vector<std::string> names_of(const std::vector<std::string>& in) {
+static std::vector<std::string> NamesOf(const std::vector<std::string>& in) {
   return in;
 }
 
@@ -82,7 +82,7 @@ std::vector<std::string> File::model_names() const {
   for (const auto& e : dict(group(0))) {
     n.push_back(e.name);
   }
-  return names_of(n);
+  return NamesOf(n);
 }
 std::vector<std::string> File::texture_names() const {
   std::vector<std::string> n;
@@ -269,7 +269,7 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
     throw FormatError("vertex attribute read past buffer");
   }
   const uint8_t* p = b.data + off;
-  auto f = [&](int i) { return bef32(p + 4 * i); };
+  auto f = [&](int i) { return Bef32(p + 4 * i); };
   switch (a.format) {
     case 0x806: out[0] = f(0); break;
     case 0x80D:
@@ -287,12 +287,12 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
       }
       break;
     case 0x808:
-      out[0] = half_to_float(be16(p));
-      out[1] = half_to_float(be16(p + 2));
+      out[0] = HalfToFloat(Be16(p));
+      out[1] = HalfToFloat(Be16(p + 2));
       break;
     case 0x80F:
       for (int i = 0; i < 4; ++i) {
-        out[i] = half_to_float(be16(p + 2 * i));
+        out[i] = HalfToFloat(Be16(p + 2 * i));
       }
       break;
     case 0x000: out[0] = p[0] / 255.0f; break;
@@ -306,8 +306,8 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
       }
       break;
     case 0x007:
-      out[0] = be16(p) / 65535.0f;
-      out[1] = be16(p + 2) / 65535.0f;
+      out[0] = Be16(p) / 65535.0f;
+      out[1] = Be16(p + 2) / 65535.0f;
       break;
     case 0x200:
       out[0] = std::max(-1.0f, static_cast<int8_t>(p[0]) / 127.0f);
@@ -324,11 +324,11 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
       break;
     case 0x207:
       for (int i = 0; i < 2; ++i) {
-        out[i] = std::max(-1.0f, bes16(p + 2 * i) / 32767.0f);
+        out[i] = std::max(-1.0f, Bes16(p + 2 * i) / 32767.0f);
       }
       break;
     case 0x20B: {
-      const uint32_t w = be32(p);
+      const uint32_t w = Be32(p);
       auto s10 = [](uint32_t x) {
         int v = static_cast<int>(x & 0x3FF);
         if (v & 0x200) {
@@ -351,25 +351,25 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
         out[i] = p[i];
       }
       break;
-    case 0x102: out[0] = be16(p); break;
+    case 0x102: out[0] = Be16(p); break;
     case 0x107:
-      out[0] = be16(p);
-      out[1] = be16(p + 2);
+      out[0] = Be16(p);
+      out[1] = Be16(p + 2);
       break;
-    case 0x105: out[0] = static_cast<float>(be32(p)); break;
+    case 0x105: out[0] = static_cast<float>(Be32(p)); break;
     case 0x10C:
       for (int i = 0; i < 2; ++i) {
-        out[i] = static_cast<float>(be32(p + 4 * i));
+        out[i] = static_cast<float>(Be32(p + 4 * i));
       }
       break;
     case 0x110:
       for (int i = 0; i < 3; ++i) {
-        out[i] = static_cast<float>(be32(p + 4 * i));
+        out[i] = static_cast<float>(Be32(p + 4 * i));
       }
       break;
     case 0x112:
       for (int i = 0; i < 4; ++i) {
-        out[i] = static_cast<float>(be32(p + 4 * i));
+        out[i] = static_cast<float>(Be32(p + 4 * i));
       }
       break;
     default:

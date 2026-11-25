@@ -119,7 +119,7 @@ class HdLink {
   int light_type_ = 10;
 };
 
-// The one HD Link: loaded by frame_update (state.cpp), drawn by the daAlink_c
+// The one HD Link: loaded by FrameUpdate (state.cpp), drawn by the daAlink_c
 // draw hook (hooks.cpp).
 extern HdLink g_hd_link;
 
@@ -134,15 +134,15 @@ extern const float* g_face_lift_eye;
 // face, so his materials take the light from "at" (the flame moved to where TP
 // Link's is on his body) while the world keeps it at the flame. on = lit this
 // frame; flame = where TP's light is (TP's env light slot 0)
-void lantern_light_set(bool on, const float* flame, const float* at);
+void LanternLightSet(bool on, const float* flame, const float* at);
 
 // dev (ZM_DEV_LIGHTTRACE=1): TP's lights on Link (his tevStr) measured at eye
 // (world), every 30 calls
-void dev_light_trace(daAlink_c* link, const ::cXyz& eye);
+void DevLightTrace(daAlink_c* link, const ::cXyz& eye);
 // lab (ZM_DEV_HOUR=h): time of day set once (hd_link.cpp)
-void dev_lab_hour();
+void DevLabHour();
 
-ModResult install_hd_link_hooks(ModError* error);
+ModResult InstallHdLinkHooks(ModError* error);
 
 }  // namespace zm
 

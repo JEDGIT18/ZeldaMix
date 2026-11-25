@@ -94,7 +94,7 @@ void zm_magic_armor_frame(daPy_lk_c* b) {
   if (s_armor_on >= 0 && on != s_armor_on) {
     ::mDoAud_seStart(on ? ::Z2SE_AL_M_ARMER_RECOVER : ::Z2SE_AL_M_ARMER_TURNOFF,
                      nullptr, 0, 0);
-    ::zm::dev("magic armor: {}",
+    ::zm::Dev("magic armor: {}",
               on ? "back on (rupees)" : "out of rupees - heavy");
   }
   s_armor_on = on;

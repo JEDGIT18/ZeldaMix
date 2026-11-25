@@ -222,7 +222,7 @@ void zm_sumo_look(daPy_lk_c* b) {
   if (md != s_md) {
     s_md = md;
     s_pack = zm_has_material(md, "zm_sumo_body");
-    ::zm::dev("sumo: body pack {}",
+    ::zm::Dev("sumo: body pack {}",
               s_pack ? "in cl (zm_sumo_*)"
                      : "not installed (his own clothes in sumo)");
   }
@@ -246,7 +246,7 @@ void zm_sumo_look(daPy_lk_c* b) {
   }
   if (int(on) != s_was) {
     s_was = int(on);
-    ::zm::dev("sumo: {}",
+    ::zm::Dev("sumo: {}",
               on ? "TP's sumo outfit - bare body (Vacation Link pack)"
                  : "own clothes");
   }
@@ -301,7 +301,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->setOldRootQuaternion(old_tip, 0, 0);
     }
     puppet_anm = ww;
-    ::zm::dev(
+    ::zm::Dev(
         "sumo: TP {:#x} f {:.0f} -> WW {:#x} ({}), TP proc {:#x} mode {:#x}",
         tp_anm, a->mUnderFrameCtrl[0].getFrame(), ww, pose->what, tp_proc,
         int(a->mMode));
@@ -393,6 +393,6 @@ bool zm_sumo_tp_voice(u32 tp_voice) {
     default: return false;
   }
   s_sm_body->voiceStart(u32(v));
-  ::zm::dev("sumo: TP voice {:#x} -> WW voice {}", tp_voice, v);
+  ::zm::Dev("sumo: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }

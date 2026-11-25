@@ -92,9 +92,9 @@ bool ww_fast_iron_boots_on();
 
 namespace zm {
 // link/hd_link.cpp (ww_lantern.inc)
-void lantern_light_set(bool on, const float* flame, const float* at);
+void LanternLightSet(bool on, const float* flame, const float* at);
 // link/hd_link.cpp (ZM_DEV_MATDUMP)
-void dev_mat_dump(J3DModelData* data, const char* who);
+void DevMatDump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {
 #include "ww/compat/ww_only.inc"

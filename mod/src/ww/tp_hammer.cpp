@@ -127,7 +127,7 @@ void hammer_shock(const cXyz& ground) {
   dComIfG_Ccsp()->Set(&s.cyl);
   s.frames = kShockFrames - 1;
   s.fresh = true;
-  ::zm::dev("hammer: ground shock at ({:.0f}, {:.0f}, {:.0f})", ground.x,
+  ::zm::Dev("hammer: ground shock at ({:.0f}, {:.0f}, {:.0f})", ground.x,
             ground.y, ground.z);
 }
 
@@ -187,7 +187,7 @@ void hammer_lab(daAlink_c* link) {
     csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
     const fpc_ProcID id = fopAcM_create(
         k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev("lab: hammer gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: hammer gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               k.name, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
@@ -227,7 +227,7 @@ void hammer_frame(daAlink_c* link) {
           return nullptr;
         },
         &nr);
-    ::zm::dev(
+    ::zm::Dev(
         "hammer shock: frame {} set {} R {:.0f} at ({:.0f}, {:.0f}, {:.0f}) hit {} {:#x} | nearest foe {:#x} xz {:.0f} y {:.0f}",
         kShockFrames - s.frames, static_cast<int>(s.cyl.ChkAtSet() != 0),
         s.cyl.GetR(), c->x, c->y, c->z, static_cast<int>(s.cyl.ChkAtHit() != 0),

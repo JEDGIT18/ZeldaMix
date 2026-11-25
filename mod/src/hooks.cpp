@@ -27,7 +27,7 @@
 #include "m_Do/m_Do_ext.h"
 
 // TP Link's execute and draw, replaced so that WW Link runs and is drawn in his
-// place (on_alink_execute_replace, on_alink_draw_replace).
+// place (OnAlinkExecuteReplace, OnAlinkDrawReplace).
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 // dev: ZM_DEV_KEYSTICK for TP actors
@@ -51,7 +51,7 @@ namespace {
 // full-body daAlink_ANM id (played in TP's rod swing proc, which ends only at
 // the anim's end), u = upper-body AlAnm bck id (FRAME "end" = last); each
 // frozen 3 s, logged as "dev tp anim: ENTRY"
-void dev_tp_anim(daAlink_c* link) {
+void DevTpAnim(daAlink_c* link) {
   static const char* s_spec = std::getenv("ZM_DEV_TPANIM");
   if (!s_spec || link->mEquipItem != dItemNo_COPY_ROD_e ||
       link->mHeldItemModel == nullptr) {
@@ -103,7 +103,7 @@ void dev_tp_anim(daAlink_c* link) {
   if (--s_left <= 0) {
     s_cur = &s_list[s_i++ % s_list.size()];
     s_left = 90;
-    ::zm::dev("dev tp anim: {}", s_cur->text);
+    ::zm::Dev("dev tp anim: {}", s_cur->text);
     if (s_cur->full) {
       link->procCopyRodSwingInit();
       link->setSingleAnimeBase(static_cast<daAlink_c::daAlink_ANM>(s_cur->id));
@@ -160,9 +160,9 @@ bool g_key_stick_tp = false;
 // dev: ZM_DEV_KEYSTICK written into TP's pad 1 stick. Also right after the pad
 // read (PadRead), for TP actors that read the pad before Link runs (Epona: list
 // 4, Link list 5).
-void dev_key_stick_pad() {
+void DevKeyStickPad() {
   float kx, ky;
-  if (!::zm::dev_key_stick(&kx, &ky)) {
+  if (!::zm::DevKeyStick(&kx, &ky)) {
     return;
   }
   interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
@@ -176,18 +176,18 @@ void dev_key_stick_pad() {
 // Hooked mDoCPd_c::read (lab only: installed for ZM_DEV_KEYSTICK or
 // ZM_DEV_PADSCRIPT): after TP's pad read, the lab's stick and pad script are
 // written into pad 1, so TP's actors that read the pad before Link see them.
-void on_pad_read(ModContext*, void*, void*, void*) {
+void OnPadRead(ModContext*, void*, void*, void*) {
   PadRead::g_orig();
   if (g_key_stick_tp) {
-    dev_key_stick_pad();
+    DevKeyStickPad();
   }
-  ::zm::dev_pad_script();  // (lab: a scripted pad, no focus needed)
+  ::zm::DevPadScript();  // (lab: a scripted pad, no focus needed)
 }
 
 // TP's sumo: from the wrestler's setSumouReady (SMODE_SUMO_READY) to the bout's
 // end (cancelSumouMode); TP's procs wrestle, WW Link is drawn in TP Link's
 // place (ww_sumo.inc)
-bool tp_sumo(daAlink_c* link) {
+bool TpSumo(daAlink_c* link) {
   return link->getSumouMode() ||
          (link->mProcID >= daAlink_c::PROC_SUMOU_READY &&
           link->mProcID <= daAlink_c::PROC_SUMOU_SHIKO);
@@ -195,7 +195,7 @@ bool tp_sumo(daAlink_c* link) {
 
 // TP's ice leaf: TP's board procs ride it, WW Link is drawn on it
 // (ww_board.inc); TP puts Link back on it after a crash (checkBoardRestart)
-bool tp_board(daAlink_c* link) {
+bool TpBoard(daAlink_c* link) {
   return link->checkBoardRide() || link->checkBoardRestart() ||
          (link->mProcID >= daAlink_c::PROC_BOARD_RIDE &&
           link->mProcID <= daAlink_c::PROC_BOARD_CUT_TURN);
@@ -204,7 +204,7 @@ bool tp_board(daAlink_c* link) {
 // TP's Epona (and a boar): TP's horse procs ride, WW Link is drawn on her
 // (ww_horse.inc), from TP's mount to the end of its get off (TP's rideGetOff
 // comes before the get-off animation ends)
-bool tp_horse(daAlink_c* link) {
+bool TpHorse(daAlink_c* link) {
   // (and TP's clawshot pull off her)
   return link->checkHorseRide() || link->checkBoarRide() ||
          ww::zm_horse_pulled(link) ||
@@ -217,7 +217,7 @@ bool tp_horse(daAlink_c* link) {
 // custom TOOL_DEMO acting or LOOK_AROUND). Exact (stage, event) pairs only —
 // these stay on WW Link's puppet ("event") instead of handing off to TP Link
 // ("scripted").
-bool is_ww_overview_event() {
+bool IsWwOverviewEvent() {
   struct OverviewEvent {
     const char* stage;
     const char* event;
@@ -261,8 +261,8 @@ bool is_ww_overview_event() {
 // modes). User (2026-10-22): TP Link plays them himself, his own model,
 // animations and items, for their feel; WW Link is back as soon as no demo
 // actor drives him (the rest of the event: the puppet).
-bool tp_scripted(daAlink_c* link) {
-  if (is_ww_overview_event()) {
+bool TpScripted(daAlink_c* link) {
+  if (IsWwOverviewEvent()) {
     return false;
   }
   return link->mDemo.getDemoType() == daPy_demo_c::DEMO_TYPE_TOOL_e &&
@@ -274,7 +274,7 @@ bool tp_scripted(daAlink_c* link) {
 // get-in (procCanoeRideInit / procCanoeJumpRideInit: event, stage start) to the
 // end of TP's get-off (procCanoeGetOffInit leaves the canoe procs); WW Link is
 // back when he stands free.
-bool tp_canoe(daAlink_c* link) {
+bool TpCanoe(daAlink_c* link) {
   // TP's get-off jump: TP Link drawn until he lands (critic r2: WW took over
   // mid-air, no speed)
   static bool s_out = false;
@@ -300,7 +300,7 @@ bool tp_canoe(daAlink_c* link) {
 // state: he was knocked back and the flag never cleared (the Baba stayed
 // latched in mode 5, other Babas stopped biting). TP runs it from the flag to
 // the end of the roll out; WW Link drawn as the puppet.
-bool tp_dk_caught(daAlink_c* link) {
+bool TpDkCaught(daAlink_c* link) {
   static bool s_on = false;
   // (the same TP family: E_HB and E_YD catch with setDkCaught too; E_DB's
   // second bite and E_YH set FLG0_DK_CAUGHT2, which TP's checkDamageAction
@@ -318,7 +318,7 @@ bool tp_dk_caught(daAlink_c* link) {
 }
 
 // sheets/handoffs.json: when TP's own code runs Link.
-const char* tp_handoff_reason(daAlink_c* link) {
+const char* TpHandoffReason(daAlink_c* link) {
   // Switch Link: this file plays TP Link, vanilla TP (ww_linkswitch.inc)
   if (link_tp_mode()) {
     return "TP Link";
@@ -333,33 +333,33 @@ const char* tp_handoff_reason(daAlink_c* link) {
       link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) {
     return "transform";
   }
-  if (tp_horse(link)) {
+  if (TpHorse(link)) {
     return "horse";
   }
   // TP Link in TP's canoe (not a WW puppet: WW has no canoe)
-  if (tp_canoe(link)) {
+  if (TpCanoe(link)) {
     return "canoe";
   }
   // TP's Deku Baba catch: TP runs it, WW Link drawn
-  if (tp_dk_caught(link)) {
+  if (TpDkCaught(link)) {
     return "dkcaught";
   }
   // TP Link in TP's JStudio cutscenes
-  if (dComIfGp_event_runCheck() && tp_scripted(link)) {
+  if (dComIfGp_event_runCheck() && TpScripted(link)) {
     return "scripted";
   }
   // his own (bottles) stay his
   if (dComIfGp_event_runCheck() && !ww_body_own_event()) {
     return "event";
   }
-  if (tp_board(link)) {
+  if (TpBoard(link)) {
     return "board";
   }
   // TP's call grass and hawk: TP runs them, WW Link drawn (ww_whistle.inc)
   if (ww_whistle_tp_runs(link)) {
     return "whistle";
   }
-  if (tp_sumo(link)) {
+  if (TpSumo(link)) {
     return "sumo";
   }
   // TP's boss body hang (Morpheel, Argorok's back): TP runs it, WW Link drawn
@@ -405,7 +405,7 @@ const char* tp_handoff_reason(daAlink_c* link) {
 // turns the wolf back into Link. (Read again after TP's execute: the wolf and
 // ice leaf tests follow its frame.) Never in Switch Link's TP mode (TP Link
 // rides the ice leaf himself there).
-bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
+bool TpReasonDrawsWw(daAlink_c* link, const char* why) {
   if (why && std::strcmp(why, "TP Link") == 0) {
     return false;
   }
@@ -421,18 +421,18 @@ bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
            std::strcmp(why, "bosshang") == 0 ||
            std::strcmp(why, "dkcaught") == 0 ||
            (!link->checkWolf() && std::strcmp(why, "dead") == 0))) ||
-         (tp_board(link) && !(why && std::strncmp(why, "lab:", 4) == 0));
+         (TpBoard(link) && !(why && std::strncmp(why, "lab:", 4) == 0));
 }
 
 // dev (ZM_DEV_ACTORS=1): every actor in the scene, 3 s after Link starts
 // (stage, room, name, profile, params, position), to find the puzzle objects a
 // lab test needs in a real stage.
-int dev_log_actor(void* a, void*) {
+int DevLogActor(void* a, void*) {
   const fopAc_ac_c* ac = static_cast<const fopAc_ac_c*>(a);
   const char* name = fopAcM_getProcNameString(ac);
   // (Obj_Carry: pot, box, barrel... type)
   const int carry = tp_carry_type(const_cast<fopAc_ac_c*>(ac));
-  ::zm::dev(
+  ::zm::Dev(
       "actor: room {} {} (profile {:#x}) param {:#010x} at ({:.0f}, {:.0f}, {:.0f}){}",
       static_cast<int>(fopAcM_GetRoomNo(ac)), name ? name : "?",
       static_cast<int>(fopAcM_GetName(const_cast<fopAc_ac_c*>(ac))),
@@ -443,14 +443,14 @@ int dev_log_actor(void* a, void*) {
 }
 
 // Logs every actor once, at Link's 90th execute (ZM_DEV_ACTORS).
-void dev_dump_actors() {
+void DevDumpActors() {
   static const bool kDevActorsOn = std::getenv("ZM_DEV_ACTORS") != nullptr;
   if (!kDevActorsOn || g_execute_frames != 90) {
     return;
   }
-  ::zm::dev("actors in {} (stay room {}):", dComIfGp_getStartStageName(),
+  ::zm::Dev("actors in {} (stay room {}):", dComIfGp_getStartStageName(),
             static_cast<int>(dComIfGp_roomControl_getStayNo()));
-  fopAcIt_Executor(dev_log_actor, nullptr);
+  fopAcIt_Executor(DevLogActor, nullptr);
 }
 
 // dev: ZM_DEV_HSSCAN=1 - the loaded rooms' clawshot surfaces (TP's targets are
@@ -458,7 +458,7 @@ void dev_dump_actors() {
 // wall / floor), one line per 200-unit cell. ZM_DEV_HSSCAN=2 lists climbable
 // vine walls instead (TP checkClimbCode: wall code 1, upright), 3 TP's monkey
 // bars (GetMonkeyBarsCode), 4 TP's magnet surfaces (GetMagnetCode).
-void dev_scan_hookshot_surfaces() {
+void DevScanHookshotSurfaces() {
   static const bool kDevHsScanOn = std::getenv("ZM_DEV_HSSCAN") != nullptr;
   static const bool kVines =
       kDevHsScanOn && std::getenv("ZM_DEV_HSSCAN")[0] == '2';
@@ -553,27 +553,27 @@ void dev_scan_hookshot_surfaces() {
       const int kind =
           pla.mNormal.y < -0.5f ? 0 : (pla.mNormal.y > 0.5f ? 2 : 1);
       if (kExit) {
-        ::zm::dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}",
+        ::zm::Dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                   (a.z + b.z + c.z) / 3.0f, static_cast<int>(bg.GetExitId(pi)));
       }
       // each light-snow slope triangle: centre, slope, area (lab spots)
       if (kSnow) {
         const f32 area = 0.5f * ((b - a).outprod(c - a)).abs();
-        ::zm::dev(
+        ::zm::Dev(
             "snow slope tri ({:.0f}, {:.0f}, {:.0f}) {:.0f} deg area {:.0f}",
             (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
             (a.z + b.z + c.z) / 3.0f, std::acos(pla.mNormal.y) * 57.2958f,
             area);
       }
       if (kOnsen) {
-        ::zm::dev("onsen tri ({:.0f}, {:.0f}, {:.0f}) n.y {:.2f} att0 {}",
+        ::zm::Dev("onsen tri ({:.0f}, {:.0f}, {:.0f}) n.y {:.2f} att0 {}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
                   (a.z + b.z + c.z) / 3.0f, pla.mNormal.y, bg.GetPolyAtt0(pi));
       }
       // each magnetic triangle: its centre and normal (lab spots)
       if (kMagnet) {
-        ::zm::dev(
+        ::zm::Dev(
             "magnet tri ({:.0f}, {:.0f}, {:.0f}) n ({:.2f}, {:.2f}, {:.2f})",
             (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
             (a.z + b.z + c.z) / 3.0f, pla.mNormal.x, pla.mNormal.y,
@@ -600,7 +600,7 @@ void dev_scan_hookshot_surfaces() {
     }
   }
   static const char* const kKind[3] = {"CEILING", "wall", "floor"};
-  ::zm::dev(
+  ::zm::Dev(
       "hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
       dComIfGp_getStartStageName(),
       static_cast<int>(dComIfGp_roomControl_getStayNo()), cells[0], cells[1],
@@ -610,17 +610,17 @@ void dev_scan_hookshot_surfaces() {
     if (s_cells[k].kind == 1 && !kVines && !kSnow) {
       continue;
     }
-    ::zm::dev("hookshot surface {} cell ({}, {}, {}) {} tris",
+    ::zm::Dev("hookshot surface {} cell ({}, {}, {}) {} tris",
               kKind[s_cells[k].kind], s_cells[k].x, s_cells[k].y, s_cells[k].z,
               s_cells[k].n);
   }
 }
 
 // Replaces daAlink_c::execute. Picks who runs Link this frame: WW Link's code,
-// or TP's own execute for a hand-off reason (tp_handoff_reason), with WW Link
+// or TP's own execute for a hand-off reason (TpHandoffReason), with WW Link
 // drawn as the puppet for some reasons. Then the per-frame work of his items,
 // music and the dev aids.
-void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
+void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   // (a spinner gone with TP's ride status still set crashed
   // setPlayerPosAndAngle)
@@ -632,7 +632,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     const double ms =
         std::chrono::duration<double, std::milli>(now - s_last).count();
     if (ms > 50.0 && g_execute_frames > 0) {
-      ::zm::dev("SLOW: frame {:.0f} ms", ms);
+      ::zm::Dev("SLOW: frame {:.0f} ms", ms);
     }
     s_last = now;
   }
@@ -641,12 +641,12 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         "daAlink_c::execute reached: Link at ({:.1f}, {:.1f}, {:.1f})",
         link->current.pos.x, link->current.pos.y, link->current.pos.z);
   }
-  dump_tp_link_materials(link);
-  dev_demo_dump();
-  dev_dump_actors();
+  DumpTpLinkMaterials(link);
+  DevDemoDump();
+  DevDumpActors();
   dev_carry_spawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cpp)
   ww_goroncatch_dev();
-  dev_scan_hookshot_surfaces();
+  DevScanHookshotSurfaces();
   int result = 1;
   g_ww_ran_this_frame = false;
   g_ww_puppet = false;
@@ -658,7 +658,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
   // Switch Link picked in the Collection screen: swap now the menu is closed
   link_switch_frame(link);
   const char* why =
-      hd_link_ready() ? tp_handoff_reason(link) : "hd files not ready";
+      HdLinkReady() ? TpHandoffReason(link) : "hd files not ready";
   // (lab ZM_DEV_HORSESETUP=1: the lab setup - sword, items - on a stage started
   // on Epona too, where WW never runs first)
   static const bool kDevHorseSetupOn =
@@ -714,7 +714,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
           link->shape_angle.y = link->current.angle.y =
               static_cast<s16>(yaw * 182.044f);
         }
-        ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
+        ::zm::Dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
                   p.z);
       }
       // a stage loaded directly skips TP's new-game init: max air 0 drowned TP
@@ -739,7 +739,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
                             : static_cast<u8>(::dItemNo_WEAR_KOKIRI_e);
         ::dMeter2Info_setCloth(item, false);
         link->setClothesChange(0);
-        ::zm::dev("lab: TP Link wears {} ({:#x})", c, item);
+        ::zm::Dev("lab: TP Link wears {} ({:#x})", c, item);
       }
     }
   }
@@ -757,7 +757,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
          // (and the hawk aim, sumo, ice leaf, Epona)
          std::strcmp(why, "goroncatch") == 0 || std::strcmp(why, "horse") == 0);
     if (g_key_stick_tp) {
-      dev_key_stick_pad();
+      DevKeyStickPad();
     }
     // On Epona TP's item aim views (bow, boomerang) pitch the other way round
     // from his aim on foot (WW's: stick up looks up); user: the same as on
@@ -783,7 +783,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     // quicksand, void out, exits - TP's frame continues from his, he was the
     // one shown: ww_request_handoff)
     g_tp_exec_draws_ww =
-        tp_reason_draws_ww(link, why) || (!why && g_ww_shown_last);
+        TpReasonDrawsWw(link, why) || (!why && g_ww_shown_last);
     result = AlinkExecute::g_orig(link);
     g_link_exec = 0;
     g_tp_exec_why = nullptr;
@@ -791,7 +791,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       pad = pad_keep;
     }
     if (why && std::strcmp(why, "lab: TP Link") == 0) {
-      dev_tp_anim(link);
+      DevTpAnim(link);
       ww::ww_lab_boss_tp(link);  // dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
     }
     ww::zm_horse_trace("tpexec");  // dev HORSEDBG=2 (ww_horse.inc)
@@ -806,8 +806,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     // frame he hands himself to TP getting on Epona - no reason yet, TP's ride
     // init ran in his frame: one frame of TP Link at her side was drawn there -
     // critic)
-    if (tp_reason_draws_ww(link, why) ||
-        (!why && g_ww_shown_last && tp_horse(link))) {
+    if (TpReasonDrawsWw(link, why) ||
+        (!why && g_ww_shown_last && TpHorse(link))) {
       g_ww_puppet = ww_body_puppet(link);
       // on TP's Epona his WW effects run (his spin trail, his charge effect:
       // ww_horse.inc) - WW's particles are calculated after his own frames
@@ -827,7 +827,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       s_turns =
           (link->mProcID == s_tp_proc_before && s_since <= 2) ? s_turns + 1 : 0;
       if (s_turns < 4) {
-        ::zm::dev("TP Link proc {:#x} -> {:#x} ({}){}", s_tp_proc,
+        ::zm::Dev("TP Link proc {:#x} -> {:#x} ({}){}", s_tp_proc,
                   static_cast<int>(link->mProcID), why ? why : "",
                   s_turns == 3 ? " - and so on, taking turns" : "");
       }
@@ -839,7 +839,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
   const char* mode = g_ww_ran_this_frame ? "WW Link" : (why ? why : "handoff");
   if (std::strcmp(mode, g_last_mode) != 0) {
     mods::log::info("Link is run by: {}", mode);
-    ::zm::dev("Link is run by: {}", mode);
+    ::zm::Dev("Link is run by: {}", mode);
     g_last_mode = mode;
   }
   // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cpp)
@@ -869,7 +869,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
 // draw shows only WL_CHANGE then (or nothing: PROC_METAMORPHOSE_ONLY); and the
 // wolf from the frame the swap ends in (TP's execute turned him into the wolf
 // after the hand-off chose the puppet: one frame of WW Link in colour)
-bool tp_transform_swap(daAlink_c* link) {
+bool TpTransformSwap(daAlink_c* link) {
   return (link->mProcID == daAlink_c::PROC_METAMORPHOSE ||
           link->mProcID == daAlink_c::PROC_METAMORPHOSE_ONLY) &&
          (link->mClothesChangeWaitTimer != 0 || link->checkWolf());
@@ -940,7 +940,7 @@ struct WolfTint {
 // Replaces daAlink_c::draw. When WW Link ran or is the puppet: his body, the
 // models drawn with him, lantern, shadow and effects, lit by TP's lights
 // (HdLink::draw_model); else TP's own draw.
-void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
+void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
   const auto t_draw = std::chrono::steady_clock::now();  // dev: slow frames
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   int result = 1;
@@ -968,7 +968,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
              link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
     // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky
     // Cannon): WW Link too
-  } else if (g_ww_puppet && model && tp_transform_swap(link)) {
+  } else if (g_ww_puppet && model && TpTransformSwap(link)) {
     // TP's transformation swaps Link's archives (mClothesChangeWaitTimer): TP
     // draws only its change model (WL_CHANGE, black or white), then its wolf -
     // TP's own draw (ww_wolf.inc)
@@ -1028,13 +1028,13 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
                           std::chrono::steady_clock::now() - t_draw)
                           .count();
     if (ms > 15.0) {
-      ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
+      ::zm::Dev("SLOW: WW draw {:.1f} ms", ms);
     }
   } else {
     result = AlinkDraw::g_orig(link);
     // dev: TP Link's lights (ZM_DEV_LIGHTTRACE)
-    dev_light_trace(link, link->eyePos);
-    dev_lab_hour();  // lab: ZM_DEV_HOUR
+    DevLightTrace(link, link->eyePos);
+    DevLabHour();  // lab: ZM_DEV_HOUR
   }
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -1044,17 +1044,17 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 // WW Link's code ran Link this frame (his item actors run only then).
-bool ww_link_active() { return g_ww_ran_this_frame; }
+bool WwLinkActive() { return g_ww_ran_this_frame; }
 
 // WW Link is the one shown (playing, or drawn in TP's event) - this frame or
 // the last, for calls from inside TP's own Link code
-bool ww_link_shown() {
+bool WwLinkShown() {
   return g_ww_ran_this_frame || g_ww_puppet || g_ww_shown_last;
 }
 
 // Exact current-frame visibility (no 1-frame g_ww_shown_last lag when handing
 // off to TP-only modes)
-bool ww_link_shown_now() {
+bool WwLinkShownNow() {
   return g_link_exec == 2 ? g_tp_exec_draws_ww
                           : (g_ww_ran_this_frame || g_ww_puppet);
 }
@@ -1063,8 +1063,8 @@ bool ww_link_shown_now() {
 // voice starts - in his own frame yes, in TP's execute if WW Link is drawn for
 // it this frame or he handed over to it in his own frame (*tp_why: its hand-off
 // reason, *tp_proc0: TP Link's proc as it began, else -1), else
-// ww_link_shown(). Never in Switch Link's TP mode.
-bool ww_link_shown_for_voice(const char** tp_why, int* tp_proc0) {
+// WwLinkShown(). Never in Switch Link's TP mode.
+bool WwLinkShownForVoice(const char** tp_why, int* tp_proc0) {
   *tp_why = g_link_exec == 2
                 ? (g_tp_exec_why ? g_tp_exec_why : "TP after his hand-over")
             : g_link_exec == 1 ? "his frame"
@@ -1079,20 +1079,20 @@ bool ww_link_shown_for_voice(const char** tp_why, int* tp_proc0) {
   if (g_link_exec == 2) {
     return g_tp_exec_draws_ww;
   }
-  return ww_link_shown();
+  return WwLinkShown();
 }
 
-ModResult install_hooks(ModError* error) {
-  if (mods::hook::replace<AlinkExecute>(on_alink_execute_replace) != MOD_OK) {
+ModResult InstallHooks(ModError* error) {
+  if (mods::hook::replace<AlinkExecute>(OnAlinkExecuteReplace) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::execute");
   }
-  if (mods::hook::replace<AlinkDraw>(on_alink_draw_replace) != MOD_OK) {
+  if (mods::hook::replace<AlinkDraw>(OnAlinkDrawReplace) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook daAlink_c::draw");
   }
   if ((std::getenv("ZM_DEV_KEYSTICK") || std::getenv("ZM_DEV_PADSCRIPT")) &&
-      mods::hook::replace<PadRead>(on_pad_read) != MOD_OK) {
-    ::zm::dev("lab: could not hook mDoCPd_c::read");
+      mods::hook::replace<PadRead>(OnPadRead) != MOD_OK) {
+    ::zm::Dev("lab: could not hook mDoCPd_c::read");
   }
   if (ModResult r = install_boomerang_hooks(error); r != MOD_OK) {
     return r;
@@ -1100,7 +1100,7 @@ ModResult install_hooks(ModError* error) {
   if (ModResult r = install_arrow_hooks(error); r != MOD_OK) {
     return r;
   }
-  if (ModResult r = install_hd_link_hooks(error); r != MOD_OK) {
+  if (ModResult r = InstallHdLinkHooks(error); r != MOD_OK) {
     return r;
   }
   if (ModResult r = install_grab_hooks(error); r != MOD_OK) {

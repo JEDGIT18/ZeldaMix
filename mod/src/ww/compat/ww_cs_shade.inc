@@ -119,7 +119,7 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppet_anm) {
       s_gift_on = -1;
       b->deleteEquipItem(FALSE);
       s_sh_key = -1;
-      ::zm::dev("shade: gift holdup over");
+      ::zm::Dev("shade: gift holdup over");
     }
     return false;
   }
@@ -143,7 +143,7 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppet_anm) {
       b->setBowModel();
     }
     zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
-    ::zm::dev("shade: gift holdup (item {}, WW equip {:#x})", gift,
+    ::zm::Dev("shade: gift holdup (item {}, WW equip {:#x})", gift,
               int(b->mEquipItem));
   }
   s_gift_pos = b->current.pos;
@@ -210,7 +210,7 @@ void zm_shade_demo_end(daPy_lk_c* b) {
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
   }
   b->deleteEquipItem(FALSE);
-  ::zm::dev("shade: item demo over (item {})", s_demo_item);
+  ::zm::Dev("shade: item demo over (item {})", s_demo_item);
   s_demo_item = -1;
 }
 
@@ -254,7 +254,7 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->setBowReadyAnime();
       zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_ATNRS);
     }
-    ::zm::dev("shade: item demo (item {}) for TP proc {:#x}", item, tp_proc);
+    ::zm::Dev("shade: item demo (item {}) for TP proc {:#x}", item, tp_proc);
   }
   ++s_demo_t;
   // smash: wind-up, hit, recover, ready
@@ -428,7 +428,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
   }
   if (fresh) {
     s_sh_key = key;
-    ::zm::dev("shade: TP proc {:#x} prm0 {} -> WW anm {:#x} (sword {})",
+    ::zm::Dev("shade: TP proc {:#x} prm0 {} -> WW anm {:#x} (sword {})",
               tp_proc, prm0, puppet_anm,
               b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e ? "in hand"
                                                            : "not in hand");
@@ -457,7 +457,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
         b->m34EC = 0;
         s_sh_next = -1;
         zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_WAITB);
-        ::zm::dev("shade: Hurricane Spin over");
+        ::zm::Dev("shade: Hurricane Spin over");
       }
     } else if (puppet_anm != s_sh_next) {
       zm_shade_play(b, puppet_anm, s_sh_next);

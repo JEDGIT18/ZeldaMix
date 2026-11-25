@@ -49,7 +49,7 @@ static void zm_swimhook_status_off(daPy_lk_c* b) {
 
 // the Clawshot put away, swimming again (or still)
 static void zm_swimhook_end(daPy_lk_c* b, const char* why) {
-  ::zm::dev("swim clawshot: over ({})", why);
+  ::zm::Dev("swim clawshot: over ({})", why);
   zm_swimhook_status_off(b);
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
   b->deleteEquipItem(FALSE);
@@ -118,7 +118,7 @@ BOOL daPy_lk_c::procZmSwimHook_init() {
   m355C = 10;  // (checkNextHookshotMode: taken out, then the button counts)
   m355E = 0;
   seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-  ::zm::dev("swim clawshot: aim ({}, lock {}, water {:.0f} over him)",
+  ::zm::Dev("swim clawshot: aim ({}, lock {}, water {:.0f} over him)",
             checkNoResetFlg0(daPyFlg0_UNK100) ? "surface" : "under water",
             int(checkAttentionLock() != 0), mWaterY - current.pos.y);
   return TRUE;
@@ -172,7 +172,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
   if (hs->checkPull()) {
     zm_swimhook_status_off(this);
     s_sh_fly = true;
-    ::zm::dev("swim clawshot: pulled from ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("swim clawshot: pulled from ({:.0f}, {:.0f}, {:.0f})",
               current.pos.x, current.pos.y, current.pos.z);
     return procHookshotFly_init();
   }
@@ -236,7 +236,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
     mNormalSpeed = 0.0f;
     seStartOnlyReverb(JA_SE_LK_HS_SHOOT);
     voiceStart(41);
-    ::zm::dev("swim clawshot: shot (body {:#x}, yaw {:#x}, lock {})",
+    ::zm::Dev("swim clawshot: shot (body {:#x}, yaw {:#x}, lock {})",
               u16(mBodyAngle.x), u16(shape_angle.y), int(lock));
   }
   return TRUE;
@@ -261,7 +261,7 @@ bool zm_swimhook_no_swim(daPy_lk_c* b) {
     b->speed.y = 0.0f;
     b->shape_angle.x = 0;
     b->procSwimWait_init(FALSE);
-    ::zm::dev("swim clawshot: flight over under water - swims");
+    ::zm::Dev("swim clawshot: flight over under water - swims");
     return true;
   }
   return false;

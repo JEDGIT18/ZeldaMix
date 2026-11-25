@@ -138,7 +138,7 @@ bool zm_boots_sink_land(daPy_lk_c* b) {
   if (!zm_boots_water(b)) {
     return false;
   }
-  ::zm::dev("boots: sink over - plain landing (TP), {:.0f} fallen",
+  ::zm::Dev("boots: sink over - plain landing (TP), {:.0f} fallen",
             b->m35F0 - b->current.pos.y);
   return true;
 }
@@ -172,7 +172,7 @@ BOOL zm_boots_no_swim(daPy_lk_c* b) {
       }
       s_zm_sink_steer = true;
     }
-    ::zm::dev("boots: under water (water {:.0f} above his feet){}",
+    ::zm::Dev("boots: under water (water {:.0f} above his feet){}",
               b->mWaterY - b->current.pos.y,
               air ? " - from the air: TP's swim sink (steered)" : "");
   }
@@ -206,7 +206,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
        a->mProcID == ::daAlink_c::PROC_OCTAIEAL_SPIT)) {
     s_zm_water_in = true;
     s_zm_sink_steer = true;
-    ::zm::dev(
+    ::zm::Dev(
         "boots: back from TP's swim proc {:#x} - TP's swim sink (steered)",
         int(a->mProcID));
   }
@@ -218,7 +218,7 @@ void zm_boots_water_pre(daPy_lk_c* b) {
     if (s_zm_water_fall) {
       s_zm_water_fall = false;
       b->maxFallSpeed = b->m_HIO->mAutoJump.m.field_0x10;
-      ::zm::dev("boots: out of the water walk - max fall speed {:.1f} (WW's)",
+      ::zm::Dev("boots: out of the water walk - max fall speed {:.1f} (WW's)",
                 b->maxFallSpeed);
     }
     return;
@@ -303,7 +303,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
   static const bool kDevFallTraceOn =
       std::getenv("ZM_DEV_FALLTRACE") != nullptr;
   if (kDevFallTraceOn && !b->mAcch.ChkGroundHit()) {
-    ::zm::dev(
+    ::zm::Dev(
         "fall: proc {} y {:.1f} speed.y {:.2f} gravity {:.2f} maxFall {:.2f} waterWalk {} heavy {}",
         int(b->mCurProc), b->current.pos.y, b->speed.y, b->gravity,
         b->maxFallSpeed, int(zm_boots_water(b)), int(b->checkHeavyStateOn()));
@@ -314,7 +314,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
   static int s_trace = 0;  // dev: the water around him, once a second
   if ((s_trace++ % 60) == 0 &&
       (b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK80) || s_zm_water_in)) {
-    ::zm::dev(
+    ::zm::Dev(
         "boots: water {:.0f} feet {:.0f} head {:.0f} in {} heavy {} under {} air {}/{} proc {} steer {} speed {:.1f}",
         b->mWaterY, b->current.pos.y, b->mHeadTopPos.y, int(s_zm_water_in),
         int(heavy), int(b->mWaterY > b->mHeadTopPos.y),
@@ -333,7 +333,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
           (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
         heavy = zm_water_heavy(b);
-        ::zm::dev("boots: button while sinking - off");
+        ::zm::Dev("boots: button while sinking - off");
         break;
       }
     }
@@ -347,7 +347,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     s_zm_water_in = true;
     s_zm_sink_steer = true;
     b->procFall_init(1, 0.0f);
-    ::zm::dev("boots: swimming with the boots on - sinking (steered)");
+    ::zm::Dev("boots: swimming with the boots on - sinking (steered)");
   } else if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !heavy) {
     for (u8 btn = 0; btn < 2; ++btn) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e &&
@@ -359,7 +359,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
         s_zm_sink_steer = true;
         b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
         b->procFall_init(1, 0.0f);
-        ::zm::dev("boots: on while swimming - sinking (steered)");
+        ::zm::Dev("boots: on while swimming - sinking (steered)");
         // this frame too (was read as boots off: user could not dive again)
         heavy = true;
         break;
@@ -377,13 +377,13 @@ void zm_boots_water_frame(daPy_lk_c* b) {
       // instead (user: slowly, not at once)
       b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
       b->procSwimWait_init(FALSE);
-      ::zm::dev("boots: off under water - floating up");
+      ::zm::Dev("boots: off under water - floating up");
     }
   } else if (s_zm_water_in && !deep && b->mAcch.ChkGroundHit()) {
     // walked out (not the first sinking frame)
     s_zm_water_in = false;  // walked out
     b->onNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
-    ::zm::dev("boots: out of the water");
+    ::zm::Dev("boots: out of the water");
   }
   // his head under the surface (TP: FLG0_SWIM_UP off and the water over him) -
   // also rising without the boots (TP: the timer runs until he reaches the
@@ -465,7 +465,7 @@ void zm_lava_check(daPy_lk_c* b) {
   if (att0 != 6 && !(b->current.pos.y < b->mWaterY - 1.0f)) {
     return;
   }
-  ::zm::dev("lava: into it (material {}, void {}) - TP's lava", att0,
+  ::zm::Dev("lava: into it (material {}, void {}) - TP's lava", att0,
             int(void_flag));
   if (att0 == 6) {
     if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {

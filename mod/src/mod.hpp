@@ -29,42 +29,42 @@ namespace zm {
 // the mod's panel. Registered by mod_initialize.
 extern ConfigVarHandle g_cvar_game_dir;
 // Returns the string value of a config setting; empty if unset or unreadable.
-std::string config_string(ConfigVarHandle var);
+std::string ConfigString(ConfigVarHandle var);
 
 // hooks.cpp
 // Installs every hook of the mod. On failure returns the error, with `error`
 // filled in, and the mod does not load.
-ModResult install_hooks(ModError* error);
+ModResult InstallHooks(ModError* error);
 
 // panel.cpp
 // Adds the mod's panel (the WWHD folder picker) to Dusklight's Mods menu.
-void panel_register();
+void PanelRegister();
 
 // state.cpp: per-frame work (asset conversion progress, mode switching) and
 // teardown.
 // Runs once per frame (mod_update): starts the HD conversion when the folder is
 // set and the cache is not current, reports its end, then loads HD Link.
-void frame_update();
+void FrameUpdate();
 // Waits for a running conversion, then frees WW Link's body, his resources and
 // HD Link (mod_shutdown).
-void shutdown();
+void Shutdown();
 // Returns the converted HD cache folder (<mod data dir>/wwhd_link); empty if
 // the host gives no data folder.
-std::string hd_cache_dir();
+std::string HdCacheDir();
 // Returns whether HD Link's model is loaded. Until then TP's own code runs
 // Link.
-bool hd_link_ready();
+bool HdLinkReady();
 
 // devlog.cpp: developer trace written straight to <mod data dir>/dev.log, one
 // flushed line each, so it can be read while the game runs (the game's own log
 // is buffered and lags by minutes).
 // Writes one line to dev.log, stamped with the seconds since the mod loaded.
 // Safe from any thread; does nothing if the file cannot be opened.
-void dev_write(const std::string& line);
-// Formats like fmt::format and writes the result with dev_write.
+void DevWrite(const std::string& line);
+// Formats like fmt::format and writes the result with DevWrite.
 template <class... A>
-void dev(fmt::format_string<A...> f, A&&... a) {
-  dev_write(fmt::format(f, std::forward<A>(a)...));
+void Dev(fmt::format_string<A...> f, A&&... a) {
+  DevWrite(fmt::format(f, std::forward<A>(a)...));
 }
 
 }  // namespace zm

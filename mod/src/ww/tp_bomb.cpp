@@ -65,7 +65,7 @@ void on_level_sound_hook(ModContext*, void* args, void* retval, void*) {
       static fpc_ProcID s_traced = fpcM_ERROR_PROCESS_ID_e;
       if (s_traced != fopAcM_GetID(bomb)) {
         s_traced = fopAcM_GetID(bomb);
-        ::zm::dev("bomb: WW fuse sound for bomb {}",
+        ::zm::Dev("bomb: WW fuse sound for bomb {}",
                   static_cast<int>(s_traced));
       }
       if (retval) {

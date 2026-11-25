@@ -216,7 +216,7 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
   const bool on =
       tp->mProcID == ::daAlink_c::PROC_METAMORPHOSE && !tp->checkWolf();
   if (on && !s_wf.on) {
-    ::zm::dev(
+    ::zm::Dev(
         "wolf: TP transformation with WW Link ({}, demo mode {}, param0 {})",
         tp->mProcVar5.field_0x3012 ? "back to Link" : "to the wolf",
         int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
@@ -233,7 +233,7 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
   s_wf.frame = tp->mUnderFrameCtrl[0].getFrame();
   if (s_wf_dbg) {
     J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    ::zm::dev("wolf: TP {} frame {:.1f}/{} colour {} timer {} done {}",
+    ::zm::Dev("wolf: TP {} frame {:.1f}/{} colour {} timer {} done {}",
               s_wf.back ? "back" : "to", s_wf.frame,
               anm ? int(anm->getFrameMax()) : -1,
               int(tp->mProcVar3.field_0x300e), int(tp->mClothesChangeWaitTimer),
@@ -276,7 +276,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& cur_anm) {
         -1, morf);
     cur_anm = s.anm;
     s_wf.seg = key;
-    ::zm::dev(
+    ::zm::Dev(
         "wolf: WW pose {:#x} frames {:.0f}-{:.0f} (of {}) over TP {} frames {:.0f}-{:.0f}",
         s.anm, s.from, s.to, int(fc.getEnd()), s_wf.back ? "back" : "to",
         s.tp_from, s.tp_to);
@@ -299,7 +299,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& cur_anm) {
   fc.setFrame(f);
   fc.setRate(0.0f);
   if (s_wf_dbg) {
-    ::zm::dev("wolf: WW {:#x} frame {:.1f}", s.anm, f);
+    ::zm::Dev("wolf: WW {:#x} frame {:.1f}", s.anm, f);
   }
   return true;
 }
@@ -350,7 +350,7 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   tp->mHeldItemModel->setBaseTRMtx(m);
   tp->mHeldItemModel->calc();
   if (s_wf_dbg) {
-    ::zm::dev(
+    ::zm::Dev(
         "wolf: shell on his head {:.2f} size {:.2f} (TP joint 4 ({:.0f}, {:.0f}, {:.0f}), his head ({:.0f}, {:.0f}, {:.0f}))",
         w, sc, tj[0][3], tj[1][3], tj[2][3], hj[0][3], hj[1][3], hj[2][3]);
   }
@@ -369,9 +369,9 @@ bool zm_wolf_tp_voice(u32 tp_voice) {
   }
   if (tp_voice == u32(::Z2SE_AL_V_TRANSFORM)) {
     b->voiceStart(3u);
-    ::zm::dev("wolf: TP voice {:#x} -> WW voice 3", tp_voice);
+    ::zm::Dev("wolf: TP voice {:#x} -> WW voice 3", tp_voice);
   } else {
-    ::zm::dev("wolf: TP voice {:#x} muted (no WW voice)", tp_voice);
+    ::zm::Dev("wolf: TP voice {:#x} muted (no WW voice)", tp_voice);
   }
   return true;
 }
@@ -456,7 +456,7 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
   fopAc_ac_c* load = s_wf_load != fpcM_ERROR_PROCESS_ID_e
                          ? (fopAc_ac_c*)::fopAcM_SearchByID(s_wf_load)
                          : nullptr;
-  ::zm::dev(
+  ::zm::Dev(
       "wolf: place TP ({:.0f}, {:.0f}, {:.0f}) proc {:#x} frame {:.0f} | load ({:.0f}, {:.0f}, {:.0f}) carry {}",
       a->current.pos.x, a->current.pos.y, a->current.pos.z, int(a->mProcID),
       a->mUnderFrameCtrl[0].getFrame(), load ? load->current.pos.x : 0.0f,
@@ -491,7 +491,7 @@ void zm_wolf_started(daPy_lk_c* b, const char* why) {
   s_wf.from_crouch = b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e ||
                      b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e;
   b->deleteEquipItem(FALSE);
-  ::zm::dev("wolf: {} - TP's transformation starts (WW proc {:#x})", why,
+  ::zm::Dev("wolf: {} - TP's transformation starts (WW proc {:#x})", why,
             int(b->mCurProc));
 }
 
@@ -516,7 +516,7 @@ void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
     ::dMeter2_c* meter = ::g_meter2_info.getMeterClass();
     ::dMeter2Draw_c* md = meter != nullptr ? meter->getMeterDrawPtr() : nullptr;
     ::daMidna_c* midna = (::daMidna_c*)::daPy_py_c::getMidnaActor();
-    ::zm::dev(
+    ::zm::Dev(
         "wolf: Quick Transform refused by TP's rules (WW proc {:#x}, fly {}, free {}, ground {}, midna ride {}, M_077 {}, event {}, Z alpha {:.2f}, swim up {}, "
         "midna base {}, midna enable {}, magne {}, equip {:#x})",
         int(b->mCurProc), int(fly), int(free), int(b->mAcch.ChkGroundHit()),
@@ -552,7 +552,7 @@ void zm_wolf_after_ww(::daAlink_c* a, daPy_lk_c* b) {
   if (s_wf_force != s_wf_force_done) {  // (lab: what d_a_kytag12's mist does)
     s_wf_force_done = s_wf_force;
     a->onForceWolfChange();
-    ::zm::dev("wolf: lab WOLFFORCE - TP's forced change requested");
+    ::zm::Dev("wolf: lab WOLFFORCE - TP's forced change requested");
   }
   if (!a->checkEndResetFlg0(::daPy_py_c::ERFLG0_FORCE_WOLF_CHANGE)) {
     return;

@@ -68,7 +68,7 @@ bool zm_puppet_door(daPy_lk_c* b) {
   if (anm != s_puppet_anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
     s_puppet_anm = anm;
-    ::zm::dev("event: WW door opening ({}, TP param {:#x})",
+    ::zm::Dev("event: WW door opening ({}, TP param {:#x})",
               anm == daPy_lk_c::ANM_DOOROPENBLINK ? "blink" : "alink",
               s_tp.param0);
   }
@@ -108,7 +108,7 @@ bool zm_puppet_chest(daPy_lk_c* b) {
     if (anm != s_puppet_anm) {
       b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 1.0f, 0.0f, -1, 3.0f);
       s_puppet_anm = anm;
-      ::zm::dev(
+      ::zm::Dev(
           "event: WW chest opening, WW timing (TP param {:#x}, chest shape {})",
           s_tp.param0, s_tp.chest_shape);
     }
@@ -118,7 +118,7 @@ bool zm_puppet_chest(daPy_lk_c* b) {
   if (anm != s_puppet_anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
     s_puppet_anm = anm;
-    ::zm::dev("event: WW chest opening (TP param {:#x}, chest shape {})",
+    ::zm::Dev("event: WW chest opening (TP param {:#x}, chest shape {})",
               s_tp.param0, s_tp.chest_shape);
   }
   const f32 end = f32(fc.getEnd());
@@ -145,7 +145,7 @@ bool zm_puppet_talk(daPy_lk_c* b) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_TALKA, b->m_HIO->mTurn.m.field_0x14,
                           0.0f, -1, b->m_HIO->mTurn.m.field_0x18);
     s_puppet_anm = daPy_lk_c::ANM_TALKA;
-    ::zm::dev("event: WW talk stance");
+    ::zm::Dev("event: WW talk stance");
   }
   return true;
 }
@@ -160,7 +160,7 @@ bool zm_puppet_get_item(daPy_lk_c* b) {
   if (s_puppet_anm != daPy_lk_c::ANM_ITEMGET) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
     s_puppet_anm = daPy_lk_c::ANM_ITEMGET;
-    ::zm::dev("event: WW item get holdup");
+    ::zm::Dev("event: WW item get holdup");
   }
   return true;
 }
@@ -185,7 +185,7 @@ bool zm_puppet_look_around(daPy_lk_c* b) {
   if (s_puppet_anm != anm) {
     b->setSingleMoveAnime(anm, 1.0f, 0.0f, -1, 5.0f);
     s_puppet_anm = anm;
-    ::zm::dev("event: WW looks {}",
+    ::zm::Dev("event: WW looks {}",
               anm == daPy_lk_c::ANM_LOOKUP ? "up" : "startled");
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
@@ -251,7 +251,7 @@ BOOL daPy_lk_c::procZmPuppet_init() {
   s_puppet_anm = -1;
   resetActAnimeUpper(UPPER_MOVE2_e, -1.0f);
   zm_puppet_anime(this, 0.0f);
-  ::zm::dev("event: WW Link drawn for TP Link");
+  ::zm::Dev("event: WW Link drawn for TP Link");
   return TRUE;
 }
 

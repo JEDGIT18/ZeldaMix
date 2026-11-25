@@ -385,7 +385,7 @@ void guard_anim_rates() {
         std::isfinite(frame) && std::abs(frame) < 100000.0f) {
       continue;
     }
-    ::zm::dev(
+    ::zm::Dev(
         "BAD ANIM RATE ctrl {} rate {} frame {} end {} | proc {} dir {} m34C3 {} normalSpeed {} maxNormal {} stick {} speedF {}",
         i, rate, frame, c->getEnd(), int(b->mCurProc), int(b->mDirection),
         int(b->m34C3), b->mNormalSpeed, b->mMaxNormalSpeed, b->mStickDistance,
@@ -436,7 +436,7 @@ bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
   // (and TP's bow aim on Epona, TP Link aiming: ww_horse.inc - the same view on
   // foot or on her)
   const bool horse = b && ww::zm_horse_bow_subject(b);
-  if (!b || (!ww_link_active() && !horse) ||
+  if (!b || (!WwLinkActive() && !horse) ||
       (b->mCurProc != ww::daPy_lk_c::daPyProc_BOW_SUBJECT_e && !hook &&
        !horse)) {
     s_frame = 0;
@@ -531,7 +531,7 @@ bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
   const cXyz eye_t(center_t.x - dir.x * 40.0f, center_t.y - dir.y * 40.0f,
                    center_t.z - dir.z * 40.0f);
   if (s_frame == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "bow camera: attention ({:.0f},{:.0f},{:.0f}) eye ({:.0f},{:.0f},{:.0f}) feet ({:.0f},{:.0f},{:.0f}) tp eye ({:.0f},{:.0f},{:.0f}) fovy {:.0f} pivot under attention {:.1f}{}",
         att.x, att.y, att.z, b->eyePos.x, b->eyePos.y, b->eyePos.z,
         b->current.pos.x, b->current.pos.y, b->current.pos.z, tp_eye.x,
@@ -563,7 +563,7 @@ bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
   if (s_frame == 10 && b->mpEquipItemModel) {
     MtxP bm = b->mpEquipItemModel->getBaseTRMtx();
     MtxP lh = b->getLeftHandMatrix();
-    ::zm::dev(
+    ::zm::Dev(
         "bow camera: eye ({:.0f},{:.0f},{:.0f}) bow ({:.0f},{:.0f},{:.0f}) left hand ({:.0f},{:.0f},{:.0f}) dir ({:.2f},{:.2f},{:.2f})",
         s_eye.x, s_eye.y, s_eye.z, bm[0][3], bm[1][3], bm[2][3], lh[0][3],
         lh[1][3], lh[2][3], dir.x, dir.y, dir.z);
@@ -862,7 +862,7 @@ int fp_cb(J3DJoint* node, int timing) {
     static int s_last = -1;  // dev: arm mode changes
     const int mode = g_fp_hide_string ? 2 : (g_fp_on ? 1 : 0);
     if (mode != s_last) {
-      ::zm::dev("fp arms: mode {} (0 off, 1 placed, 2 string arm hidden)",
+      ::zm::Dev("fp arms: mode {} (0 off, 1 placed, 2 string arm hidden)",
                 mode);
     }
     s_last = mode;
@@ -947,7 +947,7 @@ void ww_sword_at_type(ww::daPy_lk_c* b) {
   static u32 s_type = 0;  // (trace: each change)
   if (type != s_type) {
     s_type = type;
-    ::zm::dev("sword hit type {:#x} (TP equip {:#x})", type,
+    ::zm::Dev("sword hit type {:#x} (TP equip {:#x})", type,
               int(::dComIfGs_getSelectEquipSword()));
   }
 }
@@ -999,7 +999,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
       cM3d_CalcVecZAngle(vec, &angle);
       // (ww_swordskill.inc)
       const int mark = ww::zm_hit_mark(o, o->GetAtHitMark(), &angle);
-      ::zm::dev(
+      ::zm::Dev(
           "WW hit mark {:#x} at ({:.0f},{:.0f},{:.0f}) atp {} proc {} cut {} normal sword {}",
           mark, pos->x, pos->y, pos->z, int(o->GetAtAtp()), int(b->mCurProc),
           int(b->mCutType), int(b->checkNormalSwordEquip()));
@@ -1024,7 +1024,7 @@ void ww_hit_marks(ww::daPy_lk_c* b) {
     cM3d_CalcVecZAngle(vec, &angle);
     ww::dComIfGp_particle_set(ww::dPa_name::ID_AK_JN_NG, pos, &angle);
     ::dKy_SordFlush_set(*pos, 0);
-    ::zm::dev(
+    ::zm::Dev(
         "WW guard mark at ({:.0f},{:.0f},{:.0f}) hit sound TP {} -> WW {}",
         pos->x, pos->y, pos->z, int(b->mCyl.GetTgHitObjSe()),
         int(::zm::ww_hit_se_from_tp(b->mCyl.GetTgHitObjSe())));
@@ -1089,7 +1089,7 @@ void ww_lab_setup(daAlink_c* alink) {
       }
       const cXyz d = e->current.pos - s_pos;
       if (e->health != s_health || d.abs() > 15.0f) {
-        ::zm::dev(
+        ::zm::Dev(
             "lab enemy: health {} at ({:.0f},{:.0f},{:.0f}) moved {:.0f} speedF {:.1f} | link {} health {}",
             int(e->health), e->current.pos.x, e->current.pos.y,
             e->current.pos.z, d.abs(), e->speedF,
@@ -1100,7 +1100,7 @@ void ww_lab_setup(daAlink_c* alink) {
       }
     } else if (!s_gone) {
       s_gone = true;
-      ::zm::dev("lab enemy: gone (defeated or deleted)");
+      ::zm::Dev("lab enemy: gone (defeated or deleted)");
     }
     static const char kModeX = [] {
       const char* d = std::getenv("ZM_DEV_BOKOBLIN");
@@ -1141,7 +1141,7 @@ void ww_lab_setup(daAlink_c* alink) {
     static int s_sw = -1;
     const int on = ::dComIfGs_isSwitch(0x7E, fopAcM_GetRoomNo(alink)) ? 1 : 0;
     if (s_sw >= 0 && on != s_sw) {
-      ::zm::dev("lab: switch 0x7E {}", on ? "on" : "off");
+      ::zm::Dev("lab: switch 0x7E {}", on ? "on" : "off");
     }
     s_sw = on;
   }
@@ -1149,7 +1149,7 @@ void ww_lab_setup(daAlink_c* alink) {
     static int s_rupee = -1;
     const int r = ::dComIfGs_getRupee();
     if (s_rupee >= 0 && r != s_rupee) {
-      ::zm::dev("lab: rupees {} -> {}", s_rupee, r);
+      ::zm::Dev("lab: rupees {} -> {}", s_rupee, r);
     }
     s_rupee = r;
   }
@@ -1157,7 +1157,7 @@ void ww_lab_setup(daAlink_c* alink) {
     static int s_life = -1;
     const int l = ::dComIfGs_getLife();
     if (s_life >= 0 && l != s_life) {
-      ::zm::dev("lab: life {} -> {}", s_life, l);
+      ::zm::Dev("lab: life {} -> {}", s_life, l);
     }
     s_life = l;
   }
@@ -1186,7 +1186,7 @@ void ww_lab_setup(daAlink_c* alink) {
         u8(::dItemNo_ARMOR_e), u8(::dItemNo_WEAR_CASUAL_e)};
     if (++s_f % 120 == 0) {
       ::dComIfGs_setSelectEquipClothes(kCycle[(s_f / 120) % 4]);
-      ::zm::dev("lab: clothes {:#x}", kCycle[(s_f / 120) % 4]);
+      ::zm::Dev("lab: clothes {:#x}", kCycle[(s_f / 120) % 4]);
     }
   }
   ww::zm_armour_tunic(g_body);  // his tunic for TP's armours (ww_clothes.inc)
@@ -1211,7 +1211,7 @@ void ww_lab_setup(daAlink_c* alink) {
   // death and handoff checks)
   if (const char* dev = std::getenv("ZM_DEV_LIFE"); dev && std::atoi(dev) > 0) {
     ::dComIfGs_setLife(u16(std::atoi(dev)));
-    ::zm::dev("lab: life set to {}", std::atoi(dev));
+    ::zm::Dev("lab: life set to {}", std::atoi(dev));
   }
   // A sword and shield (sheets/equipment.json maps them for WW Link). 1 = Ordon
   // Sword and Shield (WW Hero's Sword/Shield), 2 = Light Sword and Hylian
@@ -1220,11 +1220,11 @@ void ww_lab_setup(daAlink_c* alink) {
   if (const char* dev = std::getenv("ZM_DEV_EQUIP"); dev && *dev == '1') {
     ::dComIfGs_setSelectEquipSword(::dItemNo_SWORD_e);
     ::dComIfGs_setSelectEquipShield(::dItemNo_SHIELD_e);
-    ::zm::dev("lab: equipped TP sword and shield");
+    ::zm::Dev("lab: equipped TP sword and shield");
   } else if (dev && *dev == '2') {
     ::dComIfGs_setSelectEquipSword(::dItemNo_LIGHT_SWORD_e);
     ::dComIfGs_setSelectEquipShield(::dItemNo_HYLIA_SHIELD_e);
-    ::zm::dev("lab: equipped TP Light Sword and Hylian Shield");
+    ::zm::Dev("lab: equipped TP Light Sword and Hylian Shield");
   }
   // TP's clothes as its collection menu changes them (d_menu_collect
   // changeClothe): the save and TP Link's model (setClothesChange; hooks.cpp
@@ -1244,7 +1244,7 @@ void ww_lab_setup(daAlink_c* alink) {
          : std::strcmp(c, "magic") == 0  ? u8(::dItemNo_ARMOR_e)
          : std::strcmp(c, "casual") == 0 ? u8(::dItemNo_WEAR_CASUAL_e)
                                          : u8(::dItemNo_WEAR_KOKIRI_e));
-    ::zm::dev("lab: TP clothes {}", c);
+    ::zm::Dev("lab: TP clothes {}", c);
   }
   // ZM_DEV_COLLECTION=1: everything TP's Collection screen shows
   // (d_menu_collect.cpp) owned - swords, shields, clothes (item first bits), 20
@@ -1276,12 +1276,12 @@ void ww_lab_setup(daAlink_c* alink) {
       wear(::dItemNo_WEAR_KOKIRI_e);
     }
     ::dComIfGs_addFishNum(0);
-    ::zm::dev("lab: collection screen filled");
+    ::zm::Dev("lab: collection screen filled");
   }
   // dev: start with this many rupees (Magic Armor tests)
   if (const char* r = std::getenv("ZM_DEV_RUPEECOUNT")) {
     ::dComIfGs_setRupee(u16(std::atoi(r)));
-    ::zm::dev("lab: rupees {}", std::atoi(r));
+    ::zm::Dev("lab: rupees {}", std::atoi(r));
   }
   // ZM_DEV_ITEM=boomerang|hookshot|bow, a comma list of them, or "all": those
   // TP items owned; the first goes on X, the second on Y, the rest wait on TP's
@@ -1319,7 +1319,7 @@ void ww_lab_setup(daAlink_c* alink) {
       ::dComIfGs_setSelectItemIndex(btn, slot);
       ::dComIfGp_setSelectItem(btn);
     }
-    ::zm::dev("lab: {} {}{}", what,
+    ::zm::Dev("lab: {} {}{}", what,
               dev_item_button == 0   ? "on X"
               : dev_item_button == 1 ? "on Y"
                                      : "on the item wheel",
@@ -1334,7 +1334,7 @@ void ww_lab_setup(daAlink_c* alink) {
   // dungeon labs)
   if (const char* kv = std::getenv("ZM_DEV_KEYS"); kv && std::atoi(kv) > 0) {
     ::dComIfGs_setKeyNum(u8(std::atoi(kv)));
-    ::zm::dev("lab: {} small keys", std::atoi(kv));
+    ::zm::Dev("lab: {} small keys", std::atoi(kv));
   }
   // hookshot: TP's Clawshot (its inventory slot 9, d_save.cpp)
   if (dev_item("hookshot")) {
@@ -1443,7 +1443,7 @@ void ww_lab_setup(daAlink_c* alink) {
       ::dComIfGs_setMixItemIndex(btn, SLOT_15);
       ::dComIfGp_setSelectItem(btn);
     }
-    ::zm::dev("lab: Bomb Arrows (bow + 30 bombs) {}",
+    ::zm::Dev("lab: Bomb Arrows (bow + 30 bombs) {}",
               dev_item_button == 0   ? "on X"
               : dev_item_button == 1 ? "on Y"
                                      : "unassigned");
@@ -1483,7 +1483,7 @@ void ww_lab_setup(daAlink_c* alink) {
       const fpc_ProcID id =
           ::fopAcM_create(fpcNm_E_WS_e, 0x0000FF01, &pos,
                           fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: Walltula spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           int(id), x, y, z);
     }
@@ -1521,7 +1521,7 @@ void ww_lab_setup(daAlink_c* alink) {
       const fpc_ProcID id =
           ::fopAcM_create(fpcNm_TBOX_e, param, &pos, fopAcM_GetRoomNo(alink),
                           &ang, nullptr, -1);
-      ::zm::dev("lab: {} chest spawned (proc id {}, param {:#x})",
+      ::zm::Dev("lab: {} chest spawned (proc id {}, param {:#x})",
                 k == 0 ? "small" : (k == 1 ? "large" : "big"), int(id), param);
     }
   }
@@ -1539,7 +1539,7 @@ void ww_lab_setup(daAlink_c* alink) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_CSTATUE_e, param, &pos, fopAcM_GetRoomNo(alink),
                         &ang, nullptr, -1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: Dominion Rod statue spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
         int(id), param, pos.x, pos.y, pos.z);
   }
@@ -1553,7 +1553,7 @@ void ww_lab_setup(daAlink_c* alink) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_NPC_KAKASHI_e, 0xFFFFFF02, &pos,
                         fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: training dummy spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
         int(id), pos.x, pos.y, pos.z);
   }
@@ -1602,7 +1602,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       } else {
         g_lab_extra[extra++] = id;
       }
-      ::zm::dev(
+      ::zm::Dev(
           "lab: Bokoblin spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f}) yaw {:#x}",
           int(id), pos.x, pos.y, pos.z, u16(yaw));
     }
@@ -1619,7 +1619,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       ::fopAcM_createItem(&pos, ::dItemNo_GREEN_RUPEE_e, -1,
                           fopAcM_GetRoomNo(link), nullptr, nullptr, 0);
     }
-    ::zm::dev("lab: {} rupees spawned", n);
+    ::zm::Dev("lab: {} rupees spawned", n);
   }
   // ZM_DEV_PROPELLER=1: TP's Forest Temple propeller switch (Obj_Swpropeller:
   // switch bit 0x7E, type 0 = turned by the boomerang, model K_prop00) 500
@@ -1632,7 +1632,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_Obj_Swpropeller_e, 0xFF00007E, &pos,
                         fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev("lab: propeller switch spawned (proc id {})", int(id));
+    ::zm::Dev("lab: propeller switch spawned (proc id {})", int(id));
   }
   // ZM_DEV_HELMASAUR=1: TP's Helmasaur (E_MM, Lakebed Temple; param 0xFFFF as
   // room 1's) 400 units in front of him; passive, as all Helmasaurs with the
@@ -1645,7 +1645,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_E_MM_e, 0x0000FFFF, &pos, fopAcM_GetRoomNo(link),
                         &ang, nullptr, -1);
-    ::zm::dev("lab: Helmasaur spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: Helmasaur spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               int(id), pos.x, pos.y, pos.z);
   }
   // ZM_DEV_GALE=1: a gallery of TP's Gale Boomerang reactors in an arc 600
@@ -1693,7 +1693,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       if (kObjs[i].proc == fpcNm_E_BA_e) {
         g_gale_keese = id;
       }
-      ::zm::dev(
+      ::zm::Dev(
           "lab: gale gallery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           kObjs[i].what, int(id), pos.x, pos.y, pos.z);
     }
@@ -1727,7 +1727,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       csXyz ang(0, s16(yaw + 0x8000), 0);
       const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos,
                                             room, &ang, nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: bomb gallery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           kObjs[i].what, int(id), pos.x, pos.y, pos.z);
     }
@@ -1741,7 +1741,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_Obj_Yousei_e, 0xFF, &pos, fopAcM_GetRoomNo(link),
                         nullptr, nullptr, -1);
-    ::zm::dev("lab: fairy spawned (proc id {})", int(id));
+    ::zm::Dev("lab: fairy spawned (proc id {})", int(id));
   }
   // ZM_DEV_OILPOT=1: TP's oil pot (Coro's, Obj_Oiltubo: it asks to be caught as
   // lantern oil) 200 ahead
@@ -1753,7 +1753,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_OBJ_OILTUBO_e, 0, &pos, fopAcM_GetRoomNo(link),
                         &ang, nullptr, -1);
-    ::zm::dev("lab: oil pot spawned (proc id {})", int(id));
+    ::zm::Dev("lab: oil pot spawned (proc id {})", int(id));
   }
   // ZM_DEV_TORCH=1: two unlit TP torches 300 ahead, left and right, for the
   // lantern (Obj_fw, switch type 0: lit by a lantern swing's fire, which sets
@@ -1767,7 +1767,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       csXyz ang(0, s16(yaw + 0x8000), 0);
       const fpc_ProcID id = ::fopAcM_create(
           fpcNm_Obj_Lv1Cdl00_e, 0xFFFF007E + i, &pos, room, &ang, nullptr, -1);
-      ::zm::dev("lab: torch spawned (proc id {}) switch {:#x} on {}", int(id),
+      ::zm::Dev("lab: torch spawned (proc id {}) switch {:#x} on {}", int(id),
                 0x7E + i, int(::dComIfGs_isSwitch(0x7E + i, room)));
     }
   }
@@ -1782,7 +1782,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const fpc_ProcID id =
         ::fopAcM_create(fpcNm_Tag_KtOnFire_e, 0xFFFF00FF, &pos,
                         fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: lantern fire spot (Tag_KtOnFire) spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
         int(id), pos.x, pos.y, pos.z);
   }
@@ -1802,7 +1802,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const fpc_ProcID id = ::fopAcM_create(fpcNm_TAG_SSDRINK_e,
                                           0x7C0u | (u32(std::atoi(sv)) & 0xF),
                                           &pos, room, &ang, nullptr, -1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: shop drink tag type {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
         std::atoi(sv), int(id), pos.x, pos.y, pos.z);
   }
@@ -1836,7 +1836,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
         }
       }
     }
-    ::zm::dev("lab: {} TP grass bunches ahead (table {})", made, table);
+    ::zm::Dev("lab: {} TP grass bunches ahead (table {})", made, table);
   }
   // ZM_DEV_CLAWSHOT=1: TP's clawshot targets in front of him (with
   // ZM_DEV_ITEM=hookshot): two hookshot targets (Obj_HsTarget, the Lakebed/City
@@ -1879,7 +1879,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       csXyz ang(t.tilt, s16(yaw + 0x8000), 0);
       const fpc_ProcID id = ::fopAcM_create(fpcNm_Obj_HsTarget_e, 0xFFFFFFF0,
                                             &pos, room, &ang, nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: clawshot target spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           int(id), pos.x, pos.y, pos.z);
     }
@@ -1912,7 +1912,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       csXyz ang(0, s16(yaw + 0x8000), 0);
       const fpc_ProcID id =
           ::fopAcM_create(f.proc, f.param, &pos, room, &ang, nullptr, -1);
-      ::zm::dev("lab: clawshot {} spawned (proc id {})", f.what, int(id));
+      ::zm::Dev("lab: clawshot {} spawned (proc id {})", f.what, int(id));
     }
   }
   // ZM_DEV_ARCHERY=1: TP's arrow targets in an arc 800 units in front of him
@@ -1945,7 +1945,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       csXyz ang(0, s16(yaw + 0x8000), 0);
       const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos,
                                             room, &ang, nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: archery {} spawned (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           kObjs[i].what, int(id), pos.x, pos.y, pos.z);
     }
@@ -2018,7 +2018,7 @@ bool ww_body_create(daAlink_c* alink) {
                         .count();
   mods::log::info("WW Link body ready at ({:.1f}, {:.1f}, {:.1f})",
                   b->current.pos.x, b->current.pos.y, b->current.pos.z);
-  ::zm::dev("WW Link body ready in {:.0f} ms at ({:.1f}, {:.1f}, {:.1f})", ms,
+  ::zm::Dev("WW Link body ready in {:.0f} ms at ({:.1f}, {:.1f}, {:.1f})", ms,
             b->current.pos.x, b->current.pos.y, b->current.pos.z);
   return true;
 }
@@ -2054,7 +2054,7 @@ bool ww_body_execute(daAlink_c* alink) {
     ++s_frames;
     if (s_trace_frames > 0) {  // dev: where he is the frames after
       --s_trace_frames;
-      ::zm::dev(
+      ::zm::Dev(
           "lab: after move: body ({:.0f}, {:.0f}, {:.0f}) old ({:.0f}, {:.0f}) tp link ({:.0f}, {:.0f})",
           g_body->current.pos.x, g_body->current.pos.y, g_body->current.pos.z,
           g_body->old.pos.x, g_body->old.pos.z, alink->current.pos.x,
@@ -2079,7 +2079,7 @@ bool ww_body_execute(daAlink_c* alink) {
         if (yaw >= 0.0f) {
           g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
         }
-        ::zm::dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+        ::zm::Dev("lab: moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
         s_trace_frames = 6;
       }
     }
@@ -2118,7 +2118,7 @@ bool ww_body_execute(daAlink_c* alink) {
         if (yaw >= 0.0f) {
           g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
         }
-        ::zm::dev("lab: moved (POS2 #{}) to ({:.0f}, {:.0f}, {:.0f})",
+        ::zm::Dev("lab: moved (POS2 #{}) to ({:.0f}, {:.0f}, {:.0f})",
                   s_pos2_step + 1, p.x, p.y, p.z);
         ++s_pos2_step;
         s_pos2_last = s_frames;
@@ -2186,13 +2186,13 @@ bool ww_body_execute(daAlink_c* alink) {
         g_body->mAcch.ClrGroundHit();
         g_body->mAcch.m_ground_h = -G_CM3D_F_INF;
         g_body->shape_angle.y = g_body->current.angle.y = s16(ang + 0x8000);
-        ::zm::dev(
+        ::zm::Dev(
             "lab: put in front of profile {:#x} at ({:.0f}, {:.0f}, {:.0f}) facing {:#x}",
             int(find.name), find_out.best->current.pos.x,
             find_out.best->current.pos.y, find_out.best->current.pos.z,
             u16(ang));
       } else {
-        ::zm::dev("lab: no actor of profile {:#x}", int(find.name));
+        ::zm::Dev("lab: no actor of profile {:#x}", int(find.name));
       }
     }
   }
@@ -2204,7 +2204,7 @@ bool ww_body_execute(daAlink_c* alink) {
   if (g_body->mCyl.ChkTgHit()) {
     // dev: what hits his body, and whether his shield took it (shield stage)
     const ::fopAc_ac_c* a = g_body->mCyl.GetTgHitAc();
-    ::zm::dev(
+    ::zm::Dev(
         "WW Link body hit by {} proc {} guard {} shield {} front {} | shield hit {} atp {} life {}",
         a ? int(fopAcM_GetProfName(a)) : -1, int(g_body->mCurProc),
         int(g_body->checkPlayerGuard()), int(g_body->mCyl.ChkTgShield()),
@@ -2217,7 +2217,7 @@ bool ww_body_execute(daAlink_c* alink) {
   const auto t_exec = std::chrono::steady_clock::now();  // dev: slow frames
   // caught by TP's force grab (hookshot catch): over his head
   ww::zm_grab_execute(g_body);
-  dev_stall_begin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
+  DevStallBegin();  // dev: ZM_DEV_STALLDUMP dumps long stalls (devstall.cpp)
   ww::zm_board_pre(g_body);    // back from TP's ice leaf (ww_board.inc)
   ww::zm_tp_roll_pre(g_body);  // a TP actor made his roll crash (ww_tproll.inc)
   // TP's event over: no longer its stand-in (ww_sw_monkey.inc)
@@ -2239,7 +2239,7 @@ bool ww_body_execute(daAlink_c* alink) {
   ww::zm_sword_taken(g_body);
   g_body->execute();
   ww_sword_at_type(g_body);  // TP's Master Sword hit type
-  dev_stall_end();
+  DevStallEnd();
   // hanging from a TP hang switch: held at the bar
   ww::zm_switch_hang_hold(g_body);
   ww::zm_hook_side_update(g_body);  // the Double Clawshot's firing hand
@@ -2287,7 +2287,7 @@ bool ww_body_execute(daAlink_c* alink) {
     if (td && g_body->mpEquipItemBrk && std::getenv("ZM_DEV_TAKTNOBRK")) {
       td->removeTevRegAnimator(g_body->mpEquipItemBrk);
     }
-    ::zm::dev("dev: baton in hand (model {} mats {} joints {} brk {})",
+    ::zm::Dev("dev: baton in hand (model {} mats {} joints {} brk {})",
               (const void*)g_body->mpEquipItemModel,
               td ? int(td->getMaterialNum()) : -1,
               td ? int(td->getJointNum()) : -1,
@@ -2316,7 +2316,7 @@ bool ww_body_execute(daAlink_c* alink) {
       s_cur = s_ids[s_i++ % s_ids.size()];
       s_left = 90;
       s_idx = 0xFFFF;
-      ::zm::dev("dev full anim: {:#x}", s_cur);
+      ::zm::Dev("dev full anim: {:#x}", s_cur);
     }
     if (s_cur >= 0 && s_idx == 0xFFFF) {
       g_body->procZmDevPose_init(s_cur);
@@ -2357,10 +2357,10 @@ bool ww_body_execute(daAlink_c* alink) {
         const f32 len =
             g_body->mFrameCtrlUpper[ww::daPy_lk_c::UPPER_MOVE2_e].getEnd();
         s_left = std::max(90, int(len * 2.0f));
-        ::zm::dev("dev anim: {} ({} frames)", name, int(len));
+        ::zm::Dev("dev anim: {} ({} frames)", name, int(len));
       } else {
         s_left = 1;
-        ::zm::dev("dev anim: {} not found", name);
+        ::zm::Dev("dev anim: {} not found", name);
       }
     }
   }
@@ -2391,7 +2391,7 @@ bool ww_body_execute(daAlink_c* alink) {
     static int s_tick = 0;
     if (wtr != s_wtr || (wtr != 0 && (s_tick++ % 30) == 0)) {
       s_wtr = wtr;
-      ::zm::dev(
+      ::zm::Dev(
           "water: hit {} in {} flag80 {} water y {:.0f} pos y {:.0f} ground {:.0f} ground code {} proc {} no-control {}",
           wtr & 1, (wtr >> 1) & 1, (wtr >> 2) & 1, g_body->mWaterY,
           g_body->current.pos.y, g_body->mAcch.GetGroundH(), int(g_body->m3580),
@@ -2412,7 +2412,7 @@ bool ww_body_execute(daAlink_c* alink) {
           gc.SetPos(&at);
           const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
           if (gy > top - 900.0f) {
-            ::zm::dev("probe: ({:.0f}, {:.0f}) floor {:.0f}", at.x, at.z, gy);
+            ::zm::Dev("probe: ({:.0f}, {:.0f}) floor {:.0f}", at.x, at.z, gy);
           }
         }
       }
@@ -2423,7 +2423,7 @@ bool ww_body_execute(daAlink_c* alink) {
                              std::chrono::steady_clock::now() - t_exec)
                              .count();
   if (exec_ms > 15.0) {
-    ::zm::dev("SLOW: WW execute {:.1f} ms proc {}", exec_ms,
+    ::zm::Dev("SLOW: WW execute {:.1f} ms proc {}", exec_ms,
               int(g_body->mCurProc));
   }
   // his item actors (boomerang), after him as TP runs actors
@@ -2463,7 +2463,7 @@ bool ww_body_execute(daAlink_c* alink) {
     if (state != s_state && (at || s_state >> 8 & 0xFF)) {
       const cXyz* tip = &g_body->mSwordTopPos;
       const ::fopAc_ac_c* e = ::fopAcM_SearchByID(g_lab_enemy);
-      ::zm::dev(
+      ::zm::Dev(
           "swing: proc {} at {:#x} | enemy action {} hurtbox {} dist {:.0f}",
           int(g_body->mCurProc), at, act, tg ? "on" : "OFF",
           e ? (e->current.pos - *tip).abs() : -1.0f);
@@ -2484,7 +2484,7 @@ bool ww_body_execute(daAlink_c* alink) {
       const s16 mode =
           *reinterpret_cast<const s16*>(reinterpret_cast<const u8*>(k) + 0x674);
       if ((k->current.pos - s_last).abs() > 60.0f || ++s_tick % 15 == 0) {
-        ::zm::dev(
+        ::zm::Dev(
             "keese: action {} mode {} pos ({:.0f}, {:.0f}, {:.0f}) speed ({:.0f}, {:.0f}, {:.0f}) | boomerang {} param {} pos ({:.0f}, {:.0f}, {:.0f})",
             int(action), int(mode), k->current.pos.x, k->current.pos.y,
             k->current.pos.z, k->speed.x, k->speed.y, k->speed.z,
@@ -2510,7 +2510,7 @@ bool ww_body_execute(daAlink_c* alink) {
                g_body->current.pos.z + 60.0f * cM_scos(g_body->shape_angle.y));
       gc.SetPos(&top);
       const f32 gy = ::dComIfG_Bgsp().GroundCross(&gc);
-      ::zm::dev(
+      ::zm::Dev(
           "wall: type {} code {} ledge top {:.0f} above him proc {} item {}",
           int(g_body->mFrontWallType), wc, gy - g_body->current.pos.y,
           int(g_body->mCurProc), int(g_body->mEquipItem));
@@ -2532,7 +2532,7 @@ bool ww_body_execute(daAlink_c* alink) {
             << 4 |
         hs << 2 | pp << 1 | lock;
     if (key != s_last_key) {
-      ::zm::dev(
+      ::zm::Dev(
           "hook sight: hit actor {} hsStick {} pushPull {} lock {}",
           hit_ac ? int(fopAcM_GetName(const_cast<fopAc_ac_c*>(hit_ac))) : -1,
           hs, pp, lock);
@@ -2544,7 +2544,7 @@ bool ww_body_execute(daAlink_c* alink) {
     // dev: which moves he goes through (slopes / ledges)
     // (pos + facing in degrees: a ZM_DEV_POS lab spot is read off where he
     // stops)
-    ::zm::dev(
+    ::zm::Dev(
         "WW Link proc {} -> {} at y {:.1f} wall type {} speedF {:.1f} pos {:.0f},{:.0f},{:.0f},{:.0f}",
         s_last_proc, int(g_body->mCurProc), g_body->current.pos.y,
         int(g_body->mFrontWallType), g_body->speedF, g_body->current.pos.x,
@@ -2556,7 +2556,7 @@ bool ww_body_execute(daAlink_c* alink) {
   if (int(g_body->m34C4) != s_last_cut) {
     // dev: sword combo count (WW adds 2 when hit 2 or 3 connects) and which AT
     // collider hit
-    ::zm::dev("WW Link cut count {} -> {} proc {} at hit {}{}{}", s_last_cut,
+    ::zm::Dev("WW Link cut count {} -> {} proc {} at hit {}{}{}", s_last_cut,
               int(g_body->m34C4), int(g_body->mCurProc),
               int(g_body->mAtCps[0].ChkAtHit() != 0),
               int(g_body->mAtCps[1].ChkAtHit() != 0),
@@ -2659,7 +2659,7 @@ bool ww_body_execute(daAlink_c* alink) {
       alink->onResetFlg0(daPy_py_c::RFLG0_CLIMB_END_HANG);
       alink->onModeFlg(daAlink_c::MODE_CLIMB);
       s_climb_end = true;
-      ::zm::dev(
+      ::zm::Dev(
           "climb top-out: TP climb end hang mirrored at ({:.0f}, {:.0f}, {:.0f})",
           g_body->current.pos.x, g_body->current.pos.y, g_body->current.pos.z);
     }
@@ -2694,7 +2694,7 @@ bool ww_body_execute(daAlink_c* alink) {
       }
       if ((exit_id != 0x3F || alink->mExitID != 0x3F) &&
           alink->checkSceneChange(exit_id)) {
-        ::zm::dev("scene change: exit {:#x} (area {:#x}) from room {}", exit_id,
+        ::zm::Dev("scene change: exit {:#x} (area {:#x}) from room {}", exit_id,
                   int(alink->mExitID), int(fopAcM_GetRoomNo(alink)));
       }
       if (air) {
@@ -2734,7 +2734,7 @@ bool ww_body_execute(daAlink_c* alink) {
         g_body->mCurProc != ww::daPy_lk_c::daPyProc_SCOPE_e &&
         g_body->mEquipItem == ww::dItemNo_TELESCOPE_e) {
       g_body->deleteEquipItem(FALSE);
-      ::zm::dev("telescope: put away after the view (proc {})",
+      ::zm::Dev("telescope: put away after the view (proc {})",
                 int(g_body->mCurProc));
     }
     s_last_proc = g_body->mCurProc;
@@ -2744,7 +2744,7 @@ bool ww_body_execute(daAlink_c* alink) {
   const char* why = nullptr;
   if (ww_take_handoff_request(&why)) {
     mods::log::info("WW Link hands over to TP: {}", why ? why : "");
-    ::zm::dev(
+    ::zm::Dev(
         "WW Link hands over to TP: {} (proc {} ground code {} water y {:.0f} pos y {:.0f})",
         why ? why : "", int(g_body->mCurProc), int(g_body->m3580),
         g_body->mWaterY, g_body->current.pos.y);
@@ -2780,7 +2780,7 @@ bool ww_body_puppet(daAlink_c* alink) {
   if (ww::zm_dead_swim_entry(alink)) {
     if (int(alink->mProcID) != s_dead_entry_proc) {
       s_dead_entry_proc = int(alink->mProcID);
-      ::zm::dev(
+      ::zm::Dev(
           "dead: hold WW swim pose across TP entry proc {:#x} (y {:.1f} < water {:.1f})",
           s_dead_entry_proc, alink->current.pos.y, alink->mWaterY);
     }
@@ -2863,7 +2863,7 @@ struct WwLockonPlayer {
 };
 bool ww_lockon_player(WwLockonPlayer* out) {
   ww::daPy_lk_c* b = g_body;
-  if (!b || !ww_link_active() || ::dComIfGp_event_runCheck() ||
+  if (!b || !WwLinkActive() || ::dComIfGp_event_runCheck() ||
       ww_bow_camera_active()) {
     return false;
   }

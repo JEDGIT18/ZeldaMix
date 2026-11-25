@@ -123,7 +123,7 @@ void read_look() {
     if (n >= 4) {
       g_look.label = label;
     }
-    ::zm::dev("collect: LSBTN spread {} dim {} picked {} label '{}'",
+    ::zm::Dev("collect: LSBTN spread {} dim {} picked {} label '{}'",
               g_look.spread, g_look.dim, g_look.picked, g_look.label);
   }
   std::fclose(f);
@@ -194,7 +194,7 @@ class ZmButton : public J2DPane {
       mBounds.addPos(JGeometry::TVec2<f32>(dx, dy));
       restore_->mBounds = mBounds;
       g_cursor_again = true;
-      ::zm::dev("collect: Switch Link box moved ({:+.0f}, {:+.0f})", dx, dy);
+      ::zm::Dev("collect: Switch Link box moved ({:+.0f}, {:+.0f})", dx, dy);
     }
     for (JSUTreeIterator<J2DPane> it(src_->getFirstChild());
          it != src_->getEndChild(); ++it) {
@@ -334,7 +334,7 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
     b->translate(0.5f * (ts + to), save->getTranslateY());
     save->translate(ts - g_look.spread, save->getTranslateY());
     opt->translate(to + g_look.spread, opt->getTranslateY());
-    ::zm::dev(
+    ::zm::Dev(
         "collect: Switch Link button at {:.0f} (Save {:.0f}, Options {:.0f}), {}",
         0.5f * (ts + to), ts - g_look.spread, to + g_look.spread,
         link_switch_allowed() ? "allowed" : "greyed");
@@ -390,7 +390,7 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   const bool fired =
       x_wait_now > 0 && x_wait <= 1 && (x_wait_now != x_wait || x_wait == 0);
   if (c->mCursorX != ox || c->mCursorY != oy) {
-    ::zm::dev("collect: cursor ({}, {}) -> ({}, {})", ox, oy, c->mCursorX,
+    ::zm::Dev("collect: cursor ({}, {}) -> ({}, {})", ox, oy, c->mCursorX,
               c->mCursorY);
   }
   if (g_button == nullptr || oy != kY || c->mCursorY != kY) {
@@ -413,7 +413,7 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   }
   // (then TP's cursorMove played its cursor sound already)
   const bool tp_moved = c->mCursorX != ox;
-  ::zm::dev("collect: cursor row 5 -> {} (Switch Link order){}", nx,
+  ::zm::Dev("collect: cursor row 5 -> {} (Switch Link order){}", nx,
             tp_moved ? "" : ", cursor sound");
   c->mCursorX = nx;
   c->field_0x259 = ox;
@@ -455,7 +455,7 @@ void press(dMenu_Collect2D_c* c) {
   if (!link_switch_allowed()) {
     Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
-    ::zm::dev("collect: Switch Link greyed (can't)");
+    ::zm::Dev("collect: Switch Link greyed (can't)");
     return;
   }
   link_switch_set_pending(!link_switch_pending());
@@ -579,7 +579,7 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
   // shield out and hides its flames (clearWoodShieldBurnEffect). While WW Link
   // plays, his own shield decides (ww_tpshield.inc, his next frame): no burn
   // timer for TP's reset to see, then back as it was
-  const u8 burn = (!link_tp_mode() && ww_link_shown() && !a->checkWolf())
+  const u8 burn = (!link_tp_mode() && WwLinkShown() && !a->checkWolf())
                       ? a->field_0x2fcb
                       : 0;
   if (burn != 0) {
@@ -588,7 +588,7 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
   AlinkStatusReset::g_orig(a);
   if (burn != 0) {
     a->field_0x2fcb = burn;
-    ::zm::dev("shield: menu closed, WW Link's shield burns on (timer {})",
+    ::zm::Dev("shield: menu closed, WW Link's shield burns on (timer {})",
               static_cast<int>(burn));
   }
 }
@@ -620,7 +620,7 @@ ModResult install_collect_hooks(ModError* error) {
   };
   for (auto& r : res) {
     if (r.r != MOD_OK) {
-      ::zm::dev("collect: could not hook dMenu_Collect2D_c::{}", r.name);
+      ::zm::Dev("collect: could not hook dMenu_Collect2D_c::{}", r.name);
     }
   }
   return MOD_OK;

@@ -93,7 +93,7 @@ Cmd g_cmd;
 
 // Traces actor `a` (not null) under the label `what`.
 void trace_actor(const char* what, ::fopAc_ac_c* a) {
-  ::zm::dev(
+  ::zm::Dev(
       "minilab: {} {:#x} id {} at ({:.0f}, {:.0f}, {:.0f}) angle {:#x} health {} room {}",
       what, int(fopAcM_GetName(a)), int(fopAcM_GetID(a)), a->current.pos.x,
       a->current.pos.y, a->current.pos.z, int(u16(a->shape_angle.y)),
@@ -173,7 +173,7 @@ void progress_trace() {
           slot = &s_seen[0];
         }
         if (slot->id != id || std::strcmp(slot->src, info.src) != 0) {
-          ::zm::dev(
+          ::zm::Dev(
               "mini: {:#x} id {} {} fill {:.2f} begun {} beaten {} at ({:.0f}, {:.0f}, {:.0f})",
               int(fopAcM_GetName(a)), id, info.src, info.fill, int(info.begun),
               int(info.beaten), a->current.pos.x, a->current.pos.y,
@@ -201,7 +201,7 @@ void tn_trace(const cXyz& me) {
   }
   s_last = key;
   ::daAlink_c* al = ::daAlink_getAlinkActorClass();
-  ::zm::dev(
+  ::zm::Dev(
       "tn: act {} sub {} (Link at {:.0f}, his proc {:#x}, cut type {}, cut count {}, roll {}, jump {}, charge {}, guard {})",
       b->mActionMode1, b->mActionMode2, (a->current.pos - me).abs(),
       int(al->mProcID), int(al->getCutType()), int(al->getCutCount()),
@@ -237,7 +237,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     if (m != s_mtime) {
       s_mtime = m;
       read_file(s_path);
-      ::zm::dev(
+      ::zm::Dev(
           "minilab: file read (pos '{}' face '{}' steer '{}' list '{}' hp '{}' trace {:#x})",
           g_cmd.pos, g_cmd.face, g_cmd.steer, g_cmd.list, g_cmd.hp,
           g_cmd.trace_prof);
@@ -270,7 +270,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       if (yaw >= 0.0f) {
         set_yaw(s16(yaw * 182.044f));
       }
-      ::zm::dev("minilab: moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}", p.x,
+      ::zm::Dev("minilab: moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}", p.x,
                 p.y, p.z, yaw);
     }
   }
@@ -289,7 +289,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     }
     if (ok) {
       set_yaw(cM_atan2s(fp.x - me->current.pos.x, fp.z - me->current.pos.z));
-      ::zm::dev("minilab: faced ({:.0f}, {:.0f}, {:.0f})", fp.x, fp.y, fp.z);
+      ::zm::Dev("minilab: faced ({:.0f}, {:.0f}, {:.0f})", fp.x, fp.y, fp.z);
     }
   }
   if (std::strcmp(g_cmd.list, s_list) != 0) {
@@ -323,7 +323,7 @@ void ww_mini_lab(::daAlink_c* alink) {
   if (s_max_life > 0 &&
       (::dComIfGs_getMaxLife() != s_max_life * 5 ||
        (::dComIfGs_getLife() > 0 && ::dComIfGs_getLife() <= 16))) {
-    ::zm::dev("minilab: {} hearts (life {} -> {})", s_max_life,
+    ::zm::Dev("minilab: {} hearts (life {} -> {})", s_max_life,
               int(::dComIfGs_getLife()), s_max_life * 4);
     ::dComIfGs_setMaxLife(u8(s_max_life * 5));
     ::dComIfGs_setLife(u16(s_max_life * 4));
@@ -361,7 +361,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         // away from the middle (it lands facing home, its body reaching toward
         // the middle: e_dt.cpp:1135), sideways when the wall is close
         s_dodge_yaw = r > 1400.0f ? s16(out + 0x4000) : out;
-        ::zm::dev(
+        ::zm::Dev(
             "minilab: toad landing spot picked at ({:.0f}, {:.0f}) - run off (yaw {:#x}) from ({:.0f}, {:.0f})",
             t->current.pos.x, t->current.pos.z, int(u16(s_dodge_yaw)),
             me->current.pos.x, me->current.pos.z);
@@ -371,7 +371,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         ::daE_DT_c* dt = static_cast<::daE_DT_c*>(t);
         const cXyz& c0 = *dt->mBodyCcSph[0].GetCP();
         const cXyz& c1 = *dt->mBodyCcSph[1].GetCP();
-        ::zm::dev(
+        ::zm::Dev(
             "minilab: toad mode {} y {:.0f} sph0 ({:.0f}, {:.0f}, {:.0f}) r {:.0f} sph1 ({:.0f}, {:.0f}, {:.0f}) r {:.0f} | him ({:.0f}, {:.0f}, {:.0f})",
             mode, t->current.pos.y, c0.x, c0.y, c0.z, dt->mBodyCcSph[0].GetR(),
             c1.x, c1.y, c1.z, dt->mBodyCcSph[1].GetR(), me->current.pos.x,
@@ -506,7 +506,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         if ((s_bf++ % every) == 0) {
           pad.mButtonFlags |= PAD_BUTTON_B;
           pad.mPressedButtonFlags |= PAD_BUTTON_B;
-          ::zm::dev("minilab: attack B at {:.0f}", d);
+          ::zm::Dev("minilab: attack B at {:.0f}", d);
         }
         return;
       }
@@ -514,12 +514,12 @@ void ww_mini_lab(::daAlink_c* alink) {
         pad.mButtonFlags |= PAD_BUTTON_A;
         pad.mPressedButtonFlags |= PAD_BUTTON_A;
         std::snprintf(s_steer_done, sizeof(s_steer_done), "%s", g_cmd.steer);
-        ::zm::dev(
+        ::zm::Dev(
             "minilab: steer A (roll) at {:.0f} from ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}",
             d, t.x, t.y, t.z, me->speedF);
       } else if (roll <= 0.0f && d <= near_d) {
         std::snprintf(s_steer_done, sizeof(s_steer_done), "%s", g_cmd.steer);
-        ::zm::dev("minilab: steer arrived ({:.0f}, {:.0f}, {:.0f}) at {:.0f}",
+        ::zm::Dev("minilab: steer arrived ({:.0f}, {:.0f}, {:.0f}) at {:.0f}",
                   t.x, t.y, t.z, d);
       }
       if (std::strcmp(s_steer_done, g_cmd.steer) != 0 || roll > 0.0f) {
@@ -566,7 +566,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         }
         static int s_st = 0;
         if ((s_st++ % 30) == 0) {
-          ::zm::dev(
+          ::zm::Dev(
               "minilab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} from ({:.0f}, {:.0f}) side {:#x}",
               t.x, t.y, t.z, d, me->current.pos.x, me->current.pos.z,
               int(u16(side)));

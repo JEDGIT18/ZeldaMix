@@ -24,7 +24,7 @@ void ww_lab_pushblock(::daAlink_c* alink) {
     const fpc_ProcID id =
         ::fopAcM_create(::fpcNm_Obj_Movebox_e, param, &pos,
                         fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: push block spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
         int(id), param, pos.x, pos.y, pos.z);
   }
@@ -36,7 +36,7 @@ void ww_lab_pushblock(::daAlink_c* alink) {
   static int s_r = -1;
   const int r = ::dComIfGp_getRStatus();
   if (r != s_r) {
-    ::zm::dev("pushblock: R status {:#x} -> {:#x}", s_r, r);
+    ::zm::Dev("pushblock: R status {:#x} -> {:#x}", s_r, r);
   }
   s_r = r;
   struct Blk {
@@ -75,13 +75,13 @@ void ww_lab_pushblock(::daAlink_c* alink) {
             return nullptr;
           }
           *slot = {::fopAcM_GetID(a), a->current.pos};
-          ::zm::dev("pushblock: block {:#x} at ({:.0f}, {:.0f}, {:.0f})",
+          ::zm::Dev("pushblock: block {:#x} at ({:.0f}, {:.0f}, {:.0f})",
                     int(name), a->current.pos.x, a->current.pos.y,
                     a->current.pos.z);
           return nullptr;
         }
         if (slot->pos.abs(a->current.pos) >= 10.0f) {
-          ::zm::dev("pushblock: block {:#x} moved to ({:.0f}, {:.0f}, {:.0f})",
+          ::zm::Dev("pushblock: block {:#x} moved to ({:.0f}, {:.0f}, {:.0f})",
                     int(name), a->current.pos.x, a->current.pos.y,
                     a->current.pos.z);
           slot->pos = a->current.pos;

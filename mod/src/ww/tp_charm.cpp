@@ -175,7 +175,7 @@ struct Boss {
 // Returns whether the bars may show this frame (worn, WW Link shown, no TP
 // event, not the wolf).
 bool can_show() {
-  if (!heros_charm_worn() || link_tp_mode() || !ww_link_shown()) {
+  if (!heros_charm_worn() || link_tp_mode() || !WwLinkShown()) {
     return false;
   }
   if (dComIfGp_event_runCheck()) {
@@ -212,7 +212,7 @@ void lab_worn() {
   if (const char* v = std::getenv("ZM_DEV_CHARMWORN");
       v != nullptr && *v == '1') {
     save_byte() |= kWornBit;
-    dev("lab: Hero's Charm worn (owned {})", ww_item_owned(kRingHerosCharm));
+    Dev("lab: Hero's Charm worn (owned {})", ww_item_owned(kRingHerosCharm));
   }
 }
 
@@ -235,7 +235,7 @@ void lab_drain() {
       !dComIfGp_event_runCheck()) {
     s_started = fopAcM_GetID(g_boss);
     g_boss->health = static_cast<s16>(s_v[2]);
-    dev("lab: boss health set to {}", s_v[2]);
+    Dev("lab: boss health set to {}", s_v[2]);
   }
   if (!kDevCharmDrainOn || g_boss == nullptr ||
       g_frame % static_cast<u32>(s_v[1]) != 0 || dComIfGp_event_runCheck()) {
@@ -243,7 +243,7 @@ void lab_drain() {
   }
   if (g_boss->health > s_v[0]) {
     g_boss->health -= static_cast<s16>(s_v[0]);
-    dev("lab: boss drained to {}", static_cast<int>(g_boss->health));
+    Dev("lab: boss drained to {}", static_cast<int>(g_boss->health));
   }
 }
 
@@ -279,7 +279,7 @@ void zako_frame(bool show) {
   if (t != nullptr) {
     const int max = max_health(t), hp = std::max<int>(0, t->health);
     if (fopAcM_GetID(t) != g_zako.id || hp != g_zako.hp || max != g_zako.max) {
-      dev("charm: enemy bar {:#x} (id {}) health {}/{}",
+      Dev("charm: enemy bar {:#x} (id {}) health {}/{}",
           static_cast<int>(fopAcM_GetName(t)),
           static_cast<int>(fopAcM_GetID(t)), hp, max);
     }
@@ -296,7 +296,7 @@ void zako_frame(bool show) {
       --g_zako.fade;
     }
     if (g_zako.fade == 0 && g_zako.id != fpcM_ERROR_PROCESS_ID_e) {
-      dev("charm: enemy bar off");
+      Dev("charm: enemy bar off");
       g_zako.id = fpcM_ERROR_PROCESS_ID_e;
       g_zako.hp = g_zako.max = -1;
     }
@@ -322,7 +322,7 @@ void boss_frame(bool show) {
         (info.begun ? 1 : 0) | (info.beaten ? 2 : 0) | (info.arena ? 4 : 0);
     if (fopAcM_GetID(g_boss) != s_traced_id || st != s_traced_state ||
         std::strcmp(s_traced, info.src) != 0) {
-      dev("charm: boss {:#x} {} -> fill {:.2f} begun {} beaten {} arena {}",
+      Dev("charm: boss {:#x} {} -> fill {:.2f} begun {} beaten {} arena {}",
           static_cast<int>(fopAcM_GetName(g_boss)), info.src, info.fill,
           static_cast<int>(info.begun), static_cast<int>(info.beaten),
           static_cast<int>(info.arena));
@@ -339,7 +339,7 @@ void boss_frame(bool show) {
       s.id = fopAcM_GetID(b);
       s.skull_end = static_cast<int>(cM_rndF(200.0f) + 300.0f);
       s.eye_end = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
-      dev("charm: boss bar {:#x} (id {})", static_cast<int>(fopAcM_GetName(b)),
+      Dev("charm: boss bar {:#x} (id {})", static_cast<int>(fopAcM_GetName(b)),
           static_cast<int>(s.id));
     }
     s.hp = hp;
@@ -482,7 +482,7 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
         255, 255, 255, 255.0f);
   }
   if (trace_on() && g_frame % 30 == 0) {
-    dev("charm: enemy bar at ({:.0f}, {:.0f}) point ({:.0f}, {:.0f}) ortho {:.0f}..{:.0f} alpha {:.2f} fill {:.2f}",
+    Dev("charm: enemy bar at ({:.0f}, {:.0f}) point ({:.0f}, {:.0f}) ortho {:.0f}..{:.0f} alpha {:.2f} fill {:.2f}",
         x0, y, s_last.x, s_last.y, left, right, a, g_zako.ratio);
   }
 }
@@ -516,7 +516,7 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
     const f32 px0 = std::fmin(a.x, b.x), px1 = std::fmax(a.x, b.x),
               py0 = std::fmin(a.y, b.y), py1 = std::fmax(a.y, b.y);
     if (trace_on() && g_frame % 90 == 0) {
-      dev("charm: HUD pane {} box ({:.0f},{:.0f})..({:.0f},{:.0f}) vs boss bar ({:.0f},{:.0f})..({:.0f},{:.0f})",
+      Dev("charm: HUD pane {} box ({:.0f},{:.0f})..({:.0f},{:.0f}) vs boss bar ({:.0f},{:.0f})..({:.0f},{:.0f})",
           m == d->mpButtonCrossParent ? "cross"
           : m == d->mpTextI           ? "ITEMS"
           : m == d->mpTextM           ? "MAP"
@@ -564,7 +564,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
     s_skull = picture("skull");
     s_jaw = picture("jaw");
     s_eye = picture("eye");
-    dev("charm: boss skull textures {} {} {}", reinterpret_cast<void*>(s_skull),
+    Dev("charm: boss skull textures {} {} {}", reinterpret_cast<void*>(s_skull),
         reinterpret_cast<void*>(s_jaw), reinterpret_cast<void*>(s_eye));
   }
   const f32 a = hud * (static_cast<f32>(b.fade) / 10.0f) *
@@ -588,7 +588,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
       boss_bar_lift(g_draw_meter, cx - 219.5f * s, cx + 220.0f * s,
                     base_y - 18.2f * s, base_y + 18.2f * s, s, narrow);
   if (std::fabs(hud_lift - s_lift) > 0.5f) {
-    dev("charm: boss bar raised {:.0f} over TP's bottom HUD (scale {:.3f})",
+    Dev("charm: boss bar raised {:.0f} over TP's bottom HUD (scale {:.3f})",
         hud_lift, s);
     s_lift = hud_lift;
   }
@@ -636,7 +636,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
     }
   }
   if (trace_on() && g_frame % 30 == 0) {
-    dev("charm: boss bar alpha {:.2f} fill {:.2f} intro {}", a, scale, b.intro);
+    Dev("charm: boss bar alpha {:.2f} fill {:.2f} intro {}", a, scale, b.intro);
   }
 }
 
@@ -662,7 +662,7 @@ int heros_charm_button(u8 btn) {
     save_byte() &= static_cast<u8>(~kWornBit);
   }
   ww_se_start(on ? kSeEquipOn : kSeEquipOff, nullptr, 0, 0);
-  dev("charm: {} ({})", on ? "worn" : "taken off", btn == 0 ? "X" : "Y");
+  Dev("charm: {} ({})", on ? "worn" : "taken off", btn == 0 ? "X" : "Y");
   return 0;  // (FALSE: no proc, as WW's own non-proc items)
 }
 
@@ -709,7 +709,7 @@ void heros_charm_frame() {
   static bool s_last_worn = false;
   if (heros_charm_worn() != s_last_worn) {
     s_last_worn = !s_last_worn;
-    dev("charm: {} (mask {})", s_last_worn ? "on" : "off",
+    Dev("charm: {} (mask {})", s_last_worn ? "on" : "off",
         heros_charm_mask_shown());
   }
 }
@@ -747,7 +747,7 @@ void heros_charm_draw(dMeter2Draw_c* d) {
   g_draw_meter = d;
   draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, scale_h, hud);
   if (trace_on() && g_frame % 90 == 0) {
-    dev("charm: screen {:.0f}..{:.0f} x {:.0f}..{:.0f} scale {:.3f} (height {:.3f})",
+    Dev("charm: screen {:.0f}..{:.0f} x {:.0f}..{:.0f} scale {:.3f} (height {:.3f})",
         left, right, top, bottom, s, scale_h);
   }
 }

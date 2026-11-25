@@ -104,7 +104,7 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
   setSingleMoveAnime(ANM_LADDERRTOL, 0.0f, 0.0f, -1, 5.0f);
   s_hang_aim = false;
   m355E = 0;
-  ::zm::dev("hookshot hang: wall at ({:.0f}, {:.0f}, {:.0f})", current.pos.x,
+  ::zm::Dev("hookshot hang: wall at ({:.0f}, {:.0f}, {:.0f})", current.pos.x,
             current.pos.y, current.pos.z);
   return TRUE;
 }
@@ -150,7 +150,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
   if (int(fopAcM_GetParam(hs)) != s_shot_mode) {
     s_shot_mode = int(fopAcM_GetParam(hs));
     const cXyz mv = hs->getMoveVec(), rp = getHookshotRootPos();
-    ::zm::dev(
+    ::zm::Dev(
         "hang shot: mode {} at ({:.0f},{:.0f},{:.0f}) move ({:.1f},{:.1f},{:.1f}) root ({:.0f},{:.0f},{:.0f}) yaw {:#x} body {:#x},{:#x}",
         int(fopAcM_GetParam(hs)), hs->current.pos.x, hs->current.pos.y,
         hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y, rp.z,
@@ -331,7 +331,7 @@ void zm_switch_hang_hold(daPy_lk_c* b) {
     return;
   }
   if ((s_sw_trace++ % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "switch hang: after move ({:.0f}, {:.0f}, {:.0f}) held at ({:.0f}, {:.0f}, {:.0f})",
         b->current.pos.x, b->current.pos.y, b->current.pos.z, s_sw_target.x,
         s_sw_target.y, s_sw_target.z);
@@ -375,7 +375,7 @@ BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
   s_sw_hand.set(0.0f, 0.0f, 0.0f);
   s_sw_target = current.pos;
   s_sw_trace = 0;
-  ::zm::dev("switch hang: grabbed (proc id {}, {})", int(s_sw_hang),
+  ::zm::Dev("switch hang: grabbed (proc id {}, {})", int(s_sw_hang),
             (mCurProc == daPyProc_ZM_HOOKSHOT_WALL_e ||
              mCurProc == daPyProc_HOOKSHOT_FLY_e)
                 ? "hookshot"
@@ -419,7 +419,7 @@ BOOL daPy_lk_c::procZmSwitchHang() {
   current.pos = grip - s_sw_hand;
   s_sw_target = current.pos;
   if ((s_sw_trace % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "switch hang: grip ({:.0f}, {:.0f}, {:.0f}) left hand y {:.0f} right hand y {:.0f} hands ({:.0f}, {:.0f}, {:.0f})",
         grip.x, grip.y, grip.z, l[1][3], r[1][3], 0.5f * (l[0][3] + r[0][3]),
         0.5f * (l[1][3] + r[1][3]), 0.5f * (l[2][3] + r[2][3]));
@@ -535,7 +535,7 @@ BOOL daPy_lk_c::procZmHookshotRoof_init() {
   s_hang_aim = false;
   m355E = 0;
   s_sw_target = current.pos;
-  ::zm::dev("hookshot hang: ceiling at ({:.0f}, {:.0f}, {:.0f})", s_roof_hook.x,
+  ::zm::Dev("hookshot hang: ceiling at ({:.0f}, {:.0f}, {:.0f})", s_roof_hook.x,
             s_roof_hook.y, s_roof_hook.z);
   return TRUE;
 }
@@ -583,7 +583,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   }
   static int s_roof_trace = 0;
   if ((s_roof_trace++ % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f} let down {:.0f} yaw {:#x}",
         s_roof_hook.y, current.pos.y, s_roof_hand.y, head_up, s_roof_lower,
         u16(shape_angle.y));
@@ -615,7 +615,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   if (int(fopAcM_GetParam(hs)) != s_shot_mode) {
     s_shot_mode = int(fopAcM_GetParam(hs));
     const cXyz mv = hs->getMoveVec(), rp = getHookshotRootPos();
-    ::zm::dev(
+    ::zm::Dev(
         "hang shot: mode {} at ({:.0f},{:.0f},{:.0f}) move ({:.1f},{:.1f},{:.1f}) root ({:.0f},{:.0f},{:.0f}) yaw {:#x} body {:#x},{:#x}",
         int(fopAcM_GetParam(hs)), hs->current.pos.x, hs->current.pos.y,
         hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y, rp.z,
@@ -763,7 +763,7 @@ BOOL daPy_lk_c::procZmRoofHang_init(const cXyz& roof) {
   current.pos.y = s_bar_roof_y - kBarHeadGap - s_bar_head_up;
   s_sw_target = current.pos;
   s_bar_moving = false;
-  ::zm::dev("monkey bars: on at ({:.0f}, {:.0f}, {:.0f})", roof.x, roof.y,
+  ::zm::Dev("monkey bars: on at ({:.0f}, {:.0f}, {:.0f})", roof.x, roof.y,
             roof.z);
   return TRUE;
 }
@@ -780,7 +780,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
   cXyz above(current.pos.x, s_bar_roof_y - 10.0f, current.pos.z);
   f32 roof_y;
   if (!zm_monkey_bars_at(above, &roof_y)) {
-    ::zm::dev("monkey bars: off the bars at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("monkey bars: off the bars at ({:.0f}, {:.0f}, {:.0f})",
               current.pos.x, current.pos.y, current.pos.z);
     return procFall_init(1, 0.0f);
   }
@@ -844,7 +844,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
   gravity = 0.0f;
   static int s_trace = 0;
   if ((s_trace++ % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "monkey bars: pos ({:.0f}, {:.0f}, {:.0f}) roof {:.0f} head up {:.0f} moving {} yaw {:#x}",
         current.pos.x, current.pos.y, current.pos.z, s_bar_roof_y,
         s_bar_head_up, int(s_bar_moving), u16(shape_angle.y));
@@ -887,7 +887,7 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
   }
   b->shape_angle.y = s16(yaw + 0x8000);
   b->current.angle.y = b->shape_angle.y;
-  ::zm::dev("monkey bars: from the vine wall (roof {:.0f})", bar_y);
+  ::zm::Dev("monkey bars: from the vine wall (roof {:.0f})", bar_y);
   return b->procZmRoofHang_init(cXyz(out.x, bar_y, out.z)) != FALSE;
 }
 
@@ -954,7 +954,7 @@ void zm_hook_side_update(daPy_lk_c* b) {
     g_zm_hook_right = false;
   } else if (hang && s_last_proc == daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
     g_zm_hook_right = !g_zm_hook_right;
-    ::zm::dev("double clawshot: next shot from the {} hand",
+    ::zm::Dev("double clawshot: next shot from the {} hand",
               g_zm_hook_right ? "right" : "left");
   }
   s_last_proc = proc;

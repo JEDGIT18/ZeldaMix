@@ -106,7 +106,7 @@ void read_tune() {
 
 // Returns whether WW Link plays and looks through his telescope (the status).
 bool looking() {
-  return ww_link_active() && !link_tp_mode() &&
+  return WwLinkActive() && !link_tp_mode() &&
          dComIfGp_checkPlayerStatus0(0, kTelescopeLook);
 }
 
@@ -167,7 +167,7 @@ bool telescope_look(s16* shape_y, s16* body_x) {
   const BOOL ok = a->setBodyAngleToCamera();
   static int s_n = 0;
   if (std::getenv("ZM_DEV_TELETRACE") && s_n++ % 10 == 0) {
-    dev("telescope look: ok {} stick {:.2f} ang {:#x} att {:#x} cam {} y {:#x}->{:#x} x {:#x}->{:#x}",
+    Dev("telescope look: ok {} stick {:.2f} ang {:#x} att {:#x} cam {} y {:#x}->{:#x} x {:#x}->{:#x}",
         static_cast<int>(ok), a->mMoveValue,
         static_cast<int>(static_cast<u16>(a->mStickAngle)),
         static_cast<unsigned>(dComIfGp_getCameraAttentionStatus(0)),
@@ -205,7 +205,7 @@ void telescope_cam_x(s16* cam_x) {
 // camera has left his head afterwards (critic r1: his head / eyes filled the
 // view)
 bool telescope_hides_link() {
-  if (!ww_link_active() || link_tp_mode()) {
+  if (!WwLinkActive() || link_tp_mode()) {
     return false;
   }
   if (looking() || g_step < 0) {
@@ -258,20 +258,20 @@ void telescope_frame() {
     }
     if (g_step < 11) {
       if (g_step == 0) {
-        dev("telescope: view opens");
+        Dev("telescope: view opens");
       }
       ++g_step;
     }
   } else if (g_step > 0) {
     g_step = -1;
-    dev("telescope: view closes");
+    Dev("telescope: view closes");
   }
   // (critic r2) an event takes Link: the view goes at once, no closing wipe
   // over the cutscene (TP drops its scope too)
   if (!on && g_step != 0 && dComIfGp_event_runCheck()) {
     g_step = 0;
     g_hide_tail = 0;
-    dev("telescope: view cut (event)");
+    Dev("telescope: view cut (event)");
   } else if (g_step < 0) {
     g_step = g_step <= -5 ? 0 : g_step - 1;
   }
@@ -293,7 +293,7 @@ void telescope_draw_view() {
     s_circle = picture("circle");
     s_bar = picture("bar");
     s_pointer = picture("pointer");
-    dev("telescope: view textures {} {} {}", reinterpret_cast<void*>(s_circle),
+    Dev("telescope: view textures {} {} {}", reinterpret_cast<void*>(s_circle),
         reinterpret_cast<void*>(s_bar), reinterpret_cast<void*>(s_pointer));
   }
   J2DGrafContext* g = dComIfGp_getCurrentGrafPort();
@@ -404,7 +404,7 @@ void on_scope_draw(ModContext*, void* args, void*, void*) {
 void install_telescope_hooks() {
   g_scope_hooked = mods::hook::replace<ScopeDraw>(on_scope_draw) == MOD_OK;
   if (!g_scope_hooked) {
-    dev("telescope: could not hook dScope_c::draw");
+    Dev("telescope: could not hook dScope_c::draw");
   }
 }
 

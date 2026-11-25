@@ -130,7 +130,7 @@ void zm_sand_frame(daPy_lk_c* b) {
   // WW frames / position jump when walking onto kind-2 sand via
   // ww_request_handoff)
   if (ground && kind == 2) {
-    ::zm::dev("sand: swallowed (sunk {:.0f}) - TP's sand return", s_sand_sink);
+    ::zm::Dev("sand: swallowed (sunk {:.0f}) - TP's sand return", s_sand_sink);
     a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;
     a->shape_angle.y = a->current.angle.y = b->shape_angle.y;
     a->speed = cXyz::Zero;
@@ -157,7 +157,7 @@ void zm_sand_frame(daPy_lk_c* b) {
   }
   static int s_t = 0;
   if (kind >= 0 && (s_t++ % 30) == 0) {
-    ::zm::dev("sand: kind {} sunk {:.0f} target {:.0f} speed {:.1f}", kind,
+    ::zm::Dev("sand: kind {} sunk {:.0f} target {:.0f} speed {:.1f}", kind,
               s_sand_sink, target, b->mNormalSpeed);
   }
 }
@@ -246,7 +246,7 @@ void zm_sand_trace(::daAlink_c* a) {
     cXyz l, r;
     mDoMtx_multVecZero(a->mpLinkModel->getAnmMtx(9), &l);
     mDoMtx_multVecZero(a->mpLinkModel->getAnmMtx(14), &r);
-    ::zm::dev(
+    ::zm::Dev(
         "sand heights: TP frame {:.1f} head {:.0f} L {:.0f} R {:.0f} root {:.0f} | forward head {:.0f} L {:.0f} R {:.0f}",
         a->mUnderFrameCtrl[0].getFrame(), a->mHeadTopPos.y - y0, l.y - y0,
         r.y - y0, a->mpLinkModel->getAnmMtx(0)[1][3] - y0, fwd(a->mHeadTopPos),
@@ -258,14 +258,14 @@ void zm_sand_trace(::daAlink_c* a) {
   camera_class* c = ::dComIfGp_getCamera(0);
   const cXyz ce = c ? c->view.lookat.center : cXyz::Zero,
              ey = c ? c->view.lookat.eye : cXyz::Zero;
-  ::zm::dev(
+  ::zm::Dev(
       "sand trace: proc {:#x} pos y {:.0f} sink {:.0f} attn y {:.0f} eyePos y {:.0f} subjEye y {:.0f} headTop y {:.0f} | cam centre y {:.0f} eye y {:.0f} dist {:.0f}",
       int(a->mProcID), a->current.pos.y, a->mSinkShapeOffset,
       a->attention_info.position.y, a->eyePos.y, a->getSubjectEyePos()->y,
       a->mHeadTopPos.y, ce.y, ey.y, (ce - ey).abs());
   if (c != nullptr) {
     ::dCamera_c& dc = ((::camera_process_class*)c)->mCamera;
-    ::zm::dev(
+    ::zm::Dev(
         "sand trace: camera type {} mode {} state {} mapType {} | eye ({:.0f},{:.0f},{:.0f}) centre ({:.0f},{:.0f},{:.0f}) | puppet anim root y {:.0f}",
         int(dc.mCurType), int(dc.mCurMode), int(dc.mCurState),
         int(dc.mMapToolType), dc.mEye.x, dc.mEye.y, dc.mEye.z, dc.mCenter.x,
@@ -348,7 +348,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
                                a->current.pos.y
                          : 0.0f;
     s_lift = cLib_minMaxLimit<f32>(head + 2.0f, 0.0f, 90.0f);
-    ::zm::dev(
+    ::zm::Dev(
         "sand: swallowed (sunk {:.0f}, his head {:.0f} over the sand) - WW drowning SWIMDIE at TP's pace",
         s_sand_sink, head);
   }
@@ -408,7 +408,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
                  ? fopAcM_gc_c::getGroundY() - a->current.pos.y
                  : -999.0f;
     };
-    ::zm::dev(
+    ::zm::Dev(
         "sand WW: TP frame {:.1f} SWIMDIE {:.1f} offset {:.0f} | last pose head {:.0f} L tip {:.0f} R tip {:.0f} | forward head {:.0f} L {:.0f} R {:.0f} | sand under head {:.0f} L {:.0f} R {:.0f}",
         f, ww, offset, y(CL_JNT_HEAD_JNT_e, 22.0f) + 24.0f,
         y(CL_JNT_CL_LHANDA_e, 14.0f), y(CL_JNT_CL_RHANDA_e, 14.0f),

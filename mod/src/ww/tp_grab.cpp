@@ -64,7 +64,7 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
   const BOOL ignore_event = mods::arg<BOOL>(args, 2);
   const BOOL from_hookshot = mods::arg<BOOL>(args, 3);
   BOOL result;
-  if (ww_link_active()) {
+  if (WwLinkActive()) {
     result = ww_force_grab(actor, ignore_event, from_hookshot) ? TRUE : FALSE;
     if (result) {
       settle_helmet(actor, link);
@@ -88,7 +88,7 @@ void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
 int on_att_catch_request(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz,
                          f32 up, f32 down, s16 angle, int prio) {
   fopAc_ac_c* player = dComIfGp_getPlayer(0);
-  if (!ww_link_active() || player == nullptr) {
+  if (!WwLinkActive() || player == nullptr) {
     return AttCatchRequest::g_orig(self, req, item, horiz, up, down, angle,
                                    prio);
   }
@@ -121,7 +121,7 @@ void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
   dBgS* bgs = mods::arg<dBgS*>(args, 0);
   cBgS_PolyInfo* poly = mods::arg<cBgS_PolyInfo*>(args, 1);
   fopAc_ac_c* rider = mods::arg<fopAc_ac_c*>(args, 2);
-  fopAc_ac_c* who = ww_link_active() ? ww_tp_actor(rider) : rider;
+  fopAc_ac_c* who = WwLinkActive() ? ww_tp_actor(rider) : rider;
   BgsRideCallBack::g_orig(bgs, poly, who);
 }
 
@@ -139,7 +139,7 @@ void on_bgs_ride_callback(ModContext*, void* args, void*, void*) {
 void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
   daNpc_Kakashi_c* self = mods::arg<daNpc_Kakashi_c*>(args, 0);
   KakashiSetCollision::g_orig(self);
-  if (!ww_link_active()) {
+  if (!WwLinkActive()) {
     return;
   }
   cXyz base = self->current.pos;
@@ -153,7 +153,7 @@ void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
 void on_att_owner_pos(ModContext*, void* args, void*, void*) {
   dAttention_c* self = mods::arg<dAttention_c*>(args, 0);
   AttOwnerPos::g_orig(self);
-  if (ww_link_active() && self->mpPlayer != nullptr &&
+  if (WwLinkActive() && self->mpPlayer != nullptr &&
       fopAcM_GetName(self->mpPlayer) == fpcNm_ALINK_e &&
       !(static_cast<daPy_py_c*>(self->mpPlayer))->checkNowWolf()) {
     self->mOwnerAttnPos.y = self->mpPlayer->current.pos.y + 150.0f -
@@ -162,7 +162,7 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
 }
 
 // Installs the lift hooks (tp_lift.cpp), then this file's hooks (called once by
-// install_hooks, hooks.cpp).
+// InstallHooks, hooks.cpp).
 ModResult install_grab_hooks(ModError* error) {
   if (ModResult r = install_lift_hooks(error); r != MOD_OK) {
     return r;

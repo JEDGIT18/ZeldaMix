@@ -67,7 +67,7 @@ void zm_swchain_release(::daAlink_c* a) {
   a->field_0x342c = a->field_0x3430 = 0.0f;
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
                            ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
-  ::zm::dev("swchain: let go");
+  ::zm::Dev("swchain: let go");
 }
 
 // A chain's end within TP Link's reach (TP decideDoStatus: searchFmChainPos -
@@ -182,7 +182,7 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   s_ch_yank = 0;
   s_ch_strain = false;
   s_ch_trace = 0;
-  ::zm::dev("swchain: grabbed chain {} with {} (actor {})", no,
+  ::zm::Dev("swchain: grabbed chain {} with {} (actor {})", no,
             by_a ? "A" : "R", (const void*)a->field_0x2844.getActor());
   return TRUE;
 }
@@ -212,7 +212,7 @@ BOOL daPy_lk_c::procZmChain() {
                        -1, 3.0f);
     s_ch_anm = ANM_WALKPULL;
     voiceStart(19);  // (WW's push/pull strain voice)
-    ::zm::dev("swchain: force pull");
+    ::zm::Dev("swchain: force pull");
   }
   s_ch_strain = a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_PULL_END) != 0;
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
@@ -308,7 +308,7 @@ BOOL daPy_lk_c::procZmChain() {
                                      ? fc.getFrame() / end * kChainTpPullLen
                                      : 0.0f);
   if ((s_ch_trace++ % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "swchain: hold speed {:.1f} taut {} strain {} face {:#x} move {:#x} hand {:.0f},{:.0f},{:.0f}",
         mNormalSpeed, int(taut), int(s_ch_strain), u16(shape_angle.y),
         u16(current.angle.y), mRightHandPos.x, mRightHandPos.y,
@@ -336,7 +336,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
     static int s_sw = -1;
     const int sw = ::dComIfGs_isSwitch(0x7C, fopAcM_GetRoomNo(alink)) ? 1 : 0;
     if (sw != s_sw) {
-      ::zm::dev("lab swchain: switch 0x7C {}", sw);
+      ::zm::Dev("lab swchain: switch 0x7C {}", sw);
     }
     s_sw = sw;
     return;
@@ -358,7 +358,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
           if (sw2 != 0xFF) {
             ::fopAcM_onSwitch(c, sw2);
           }
-          ::zm::dev(
+          ::zm::Dev(
               "lab swchain: chain at ({:.0f}, {:.0f}, {:.0f}) switch 2 {:#x} on, its switch {:#x}",
               c->home.pos.x, c->home.pos.y, c->home.pos.z, int(sw2),
               int(((::daObjSwChain_c*)c)->getSwbit()));
@@ -375,6 +375,6 @@ void ww_lab_swchain(::daAlink_c* alink) {
   const fpc_ProcID id =
       ::fopAcM_create(::fpcNm_Obj_SwChain_e, 0x00020A7C, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-  ::zm::dev("lab swchain: spawned {} at ({:.0f}, {:.0f}, {:.0f})", int(id),
+  ::zm::Dev("lab swchain: spawned {} at ({:.0f}, {:.0f}, {:.0f})", int(id),
             pos.x, pos.y, pos.z);
 }

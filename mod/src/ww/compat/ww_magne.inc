@@ -57,7 +57,7 @@ void zm_magne_off(daPy_lk_c* b, const char* why) {
     mDoMtx_identity(a->mMagneBootMtx);
     mDoMtx_identity(a->mMagneBootInvMtx);
   }
-  ::zm::dev("magnet: off ({})", why);
+  ::zm::Dev("magnet: off ({})", why);
 }
 
 // TP autoGroundHit's second try: the magnet line moved back by his step (where
@@ -208,7 +208,7 @@ void zm_magne_check(daPy_lk_c* b) {
   // first frame)
   s_zm_magne_poly.SetPolyInfo(b->mAcch.m_gnd);
   s_zm_magne_poly_set = true;
-  ::zm::dev("magnet: on at ({:.0f}, {:.0f}, {:.0f})", b->current.pos.x,
+  ::zm::Dev("magnet: on at ({:.0f}, {:.0f}, {:.0f})", b->current.pos.x,
             b->current.pos.y, b->current.pos.z);
 }
 
@@ -305,7 +305,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
       if (a->commonLineCheck(&s2, &e2) &&
           ::daTagMagne_c::checkMagnetCode(a->mLinkLinChk)) {
         s_zm_edge = false;
-        ::zm::dev("magnet: edge - magnet ahead again (heading {:#x})",
+        ::zm::Dev("magnet: edge - magnet ahead again (heading {:#x})",
                   u16(b->current.angle.y));
       } else {
         b->mNormalSpeed = 0.0f;
@@ -329,7 +329,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     a->mZ2Link.startLinkSoundLevel(::Z2SE_AL_MAGNETIZED, 0, -1);
     static int s_trace = 0;  // dev
     if ((s_trace++ % 30) == 0) {
-      ::zm::dev(
+      ::zm::Dev(
           "magnet: pos ({:.0f}, {:.0f}, {:.0f}) up ({:.2f}, {:.2f}, {:.2f})",
           b->current.pos.x, b->current.pos.y, b->current.pos.z, top.x, top.y,
           top.z);
@@ -342,7 +342,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     // field_0x3798 = old.pos after a moving magnet carried it (MoveBgCrrPos),
     // here from0.
     if (!s_zm_edge) {
-      ::zm::dev(
+      ::zm::Dev(
           "magnet: edge - stopped at ({:.0f}, {:.0f}, {:.0f}) heading {:#x}",
           from0.x, from0.y, from0.z, u16(b->current.angle.y));
     }
@@ -364,7 +364,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
   } else {
     // dev: what the line found
     const bool any = ::dComIfG_Bgsp().LineCross(&a->mMagneLineChk);
-    ::zm::dev(
+    ::zm::Dev(
         "magnet: line ({:.0f},{:.0f},{:.0f}) -> ({:.0f},{:.0f},{:.0f}) up ({:.2f},{:.2f},{:.2f}) start ({:.0f},{:.0f},{:.0f}) hit {} proc {}",
         s.x, s.y, s.z, e.x, e.y, e.z, top.x, top.y, top.z, start.x, start.y,
         start.z, int(any), int(b->mCurProc));
@@ -445,7 +445,7 @@ BOOL daPy_lk_c::procZmMagneFly_init() {
   }
   s_zm_fly_speed = 0.0f;
   voiceStart(2);
-  ::zm::dev("magnet: pulled up to ({:.0f}, {:.0f}, {:.0f})", s_zm_fly_target.x,
+  ::zm::Dev("magnet: pulled up to ({:.0f}, {:.0f}, {:.0f})", s_zm_fly_target.x,
             s_zm_fly_target.y, s_zm_fly_target.z);
   return TRUE;
 }
@@ -480,7 +480,7 @@ BOOL daPy_lk_c::procZmMagneFly() {
     shape_angle.y = a->shape_angle.y;
     current.angle.y = shape_angle.y;
     mAcch.SetGroundHit();
-    ::zm::dev("magnet: stuck to it (up {:.2f}, {:.2f}, {:.2f})",
+    ::zm::Dev("magnet: stuck to it (up {:.2f}, {:.2f}, {:.2f})",
               a->mMagneBootsTopVec.x, a->mMagneBootsTopVec.y,
               a->mMagneBootsTopVec.z);
     return procLandDamage_init(0);

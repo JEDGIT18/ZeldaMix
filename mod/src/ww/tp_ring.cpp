@@ -174,7 +174,7 @@ const std::vector<u8>& icon(const char* name) {
   }
   std::vector<u8> d;
   if (std::FILE* f = std::fopen(
-          (hd_cache_dir() + "/icons/" + name + ".bti").c_str(), "rb")) {
+          (HdCacheDir() + "/icons/" + name + ".bti").c_str(), "rb")) {
     std::fseek(f, 0, SEEK_END);
     const long n = std::ftell(f);  // NOLINT(runtime/int): std::ftell's type
     std::fseek(f, 0, SEEK_SET);
@@ -187,7 +187,7 @@ const std::vector<u8>& icon(const char* name) {
     std::fclose(f);
   }
   if (d.empty()) {
-    ::zm::dev("ring: icon {} missing (HD cache icons/)", name);
+    ::zm::Dev("ring: icon {} missing (HD cache icons/)", name);
   }
   s_cache.push_back({name, std::move(d)});
   return s_cache.back().second;
@@ -320,7 +320,7 @@ void rebuild(dMenu_Ring_c* r, int page) {
   set_last_page(page);
   new (r) dMenu_Ring_c(heap, stick, cstick, 0xFF);
   r->_create();
-  ::zm::dev("ring: page {} ({} items)", page == 1 ? "WW" : "TP",
+  ::zm::Dev("ring: page {} ({} items)", page == 1 ? "WW" : "TP",
             static_cast<int>(r->mItemsTotal));
 }
 
@@ -342,7 +342,7 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
     r->mRingOrigin = 0xFF;  // fade only (TP's B close: 0xFF too)
     Z2GetAudioMgr()->seStart(Z2SE_ITEM_RING_OUT, nullptr, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
-    ::zm::dev("ring: flip to {}", g_page == 1 ? "TP" : "WW");
+    ::zm::Dev("ring: flip to {}", g_page == 1 ? "TP" : "WW");
   }
   if (g_flip == 1) {
     if (r->isClose()) {
@@ -454,7 +454,7 @@ void on_set_item(ModContext*, void* args, void*, void*) {
   if (const int hri = hovered_ring_item(r); hri >= 0 && is_arrow_item(hri)) {
     Z2GetAudioMgr()->seStart(Z2SE_SYS_ERROR, nullptr, 0, 0, 1.0f, 1.0f, -1.0f,
                              -1.0f, 0);
-    ::zm::dev("ring: {} can't go on X / Y alone (combine with the bow: R)",
+    ::zm::Dev("ring: {} can't go on X / Y alone (combine with the bow: R)",
               kInfo[hri].name);
     return;
   }
@@ -509,7 +509,7 @@ void on_set_item(ModContext*, void* args, void*, void*) {
   r->field_0x6b8[3] = kNone;
   r->field_0x6cd = kNone;
   r->setJumpItem(true);
-  ::zm::dev("ring: set {} -> X {:#x}/{:#x} Y {:#x}/{:#x}",
+  ::zm::Dev("ring: set {} -> X {:#x}/{:#x} Y {:#x}/{:#x}",
             r->field_0x6b3 == 0 ? "X" : "Y", static_cast<int>(u_var1),
             static_cast<int>(mix0), static_cast<int>(u_var2),
             static_cast<int>(mix1));
@@ -563,7 +563,7 @@ void on_mix(ModContext*, void* args, void*, void*) {
     r->field_0x6b4[0] = sel0;
     r->field_0x6b4[1] = sel1;
     r->setJumpItem(false);
-    ::zm::dev("ring: {} combined with the bow on {}", kInfo[ri].name,
+    ::zm::Dev("ring: {} combined with the bow on {}", kInfo[ri].name,
               r->field_0x6b3 == 0 ? "X" : "Y");
   }
 }
@@ -593,7 +593,7 @@ const std::string& desc_text(int ri) {
   if (!s_read[ri]) {
     s_read[ri] = true;
     if (std::FILE* f = std::fopen(
-            (hd_cache_dir() + "/icons/" + kInfo[ri].icon + ".txt").c_str(),
+            (HdCacheDir() + "/icons/" + kInfo[ri].icon + ".txt").c_str(),
             "rb")) {
       char buf[1024];
       const size_t n = std::fread(buf, 1, sizeof(buf) - 1, f);
@@ -629,12 +629,12 @@ HookAction on_explain_draw(ModContext*, void* args, void*, void*) {
     const std::string& t = desc_text(ri);
     copy_text(tb->getStringPtr(), t.c_str());  // (TP's own buffer)
     if (tb->getStringAllocByte() < t.size() + 1) {
-      ::zm::dev("ring: info text cut ({} of {} bytes)",
+      ::zm::Dev("ring: info text cut ({} of {} bytes)",
                 static_cast<int>(tb->getStringAllocByte()),
                 static_cast<int>(t.size()));
     }
   }
-  ::zm::dev("ring: info for {}", kInfo[ri].name);
+  ::zm::Dev("ring: info for {}", kInfo[ri].name);
   return HOOK_CONTINUE;
 }
 
@@ -666,7 +666,7 @@ void dump_panes(J2DPane* p, int depth) {
     TEXT_SPAN sp = static_cast<J2DTextBox*>(p)->getStringPtr();
     extra = std::string(" text '") + (sp.buffer ? sp.buffer : "") + "'";
   }
-  ::zm::dev(
+  ::zm::Dev(
       "ring pane {:>{}}{} kind {:#x} vis {} pos ({:.0f}, {:.0f}) size ({:.0f}, {:.0f}) a {}{}",
       "", depth * 2, t, static_cast<int>(p->getTypeID()),
       static_cast<int>(p->isVisible()), p->getTranslateX(), p->getTranslateY(),
@@ -821,13 +821,13 @@ void on_ring_draw(ModContext*, void* args, void*, void*) {
   static bool s_dumped = false;
   if (!s_dumped && std::getenv("ZM_DEV_RINGPANES")) {
     s_dumped = true;
-    ::zm::dev("ring panes: message screen");
+    ::zm::Dev("ring panes: message screen");
     dump_panes(r->mpScreen->search(MULTI_CHAR('n_all')), 0);
-    ::zm::dev("ring panes: center screen");
+    ::zm::Dev("ring panes: center screen");
     dump_panes(r->mpCenterScreen->search(MULTI_CHAR('center_n')), 0);
     if (dMeter2_c* m = dMeter2Info_getMeterClass();
         m && m->mpMeterDraw && m->mpMeterDraw->mpScreen) {
-      ::zm::dev("ring panes: HUD Z button");
+      ::zm::Dev("ring panes: HUD Z button");
       dump_panes(m->mpMeterDraw->mpScreen->search(MULTI_CHAR('zbtn_n')), 0);
       dump_panes(m->mpMeterDraw->mpScreen->search(MULTI_CHAR('z_text_n')), 0);
     }
@@ -1031,7 +1031,7 @@ void lab_items() {
       got += std::string(got.empty() ? "" : ", ") + kInfo[i].name;
     }
   }
-  ::zm::dev("lab: WW items {}", got);
+  ::zm::Dev("lab: WW items {}", got);
 }
 
 // ZM_DEV_WWITEMS_X / _Y=name: that item on X / Y (item tests without the ring),
@@ -1057,7 +1057,7 @@ void lab_items_xy() {
       dComIfGs_setMixItemIndex(b, arrow ? static_cast<u8>(SLOT_4) : kNone);
       dComIfGs_setSelectItemIndex(b, static_cast<u8>(kRingSlot0 + i));
       dComIfGp_setSelectItem(b);
-      ::zm::dev("lab: {} on {}", kInfo[i].name, b == 0 ? "X" : "Y");
+      ::zm::Dev("lab: {} on {}", kInfo[i].name, b == 0 ? "X" : "Y");
     }
   }
 }
@@ -1150,7 +1150,7 @@ ModResult install_ring_hooks(ModError* error) {
   };
   for (auto& r : res) {
     if (r.r != MOD_OK) {
-      ::zm::dev("ring: could not hook {} ({})", r.name, static_cast<int>(r.r));
+      ::zm::Dev("ring: could not hook {} ({})", r.name, static_cast<int>(r.r));
     }
   }
   return MOD_OK;

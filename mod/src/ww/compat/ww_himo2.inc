@@ -125,7 +125,7 @@ void zm_grapple_steal(fopAc_ac_c* e) {
   u8 enemy_id = 0;
   const int count = zm_steal_kind(e, &enemy_id);
   if (count == 0) {
-    ::zm::dev("grapple hit: {:#x} (nothing to steal)", u32(fopAcM_GetName(e)));
+    ::zm::Dev("grapple hit: {:#x} (nothing to steal)", u32(fopAcM_GetName(e)));
     return;
   }
   ZmStolen* s = nullptr;
@@ -140,14 +140,14 @@ void zm_grapple_steal(fopAc_ac_c* e) {
     s->left = u8(count);
   }
   if (s->left == 0) {
-    ::zm::dev("grapple hit: {:#x} (stolen out)", u32(fopAcM_GetName(e)));
+    ::zm::Dev("grapple hit: {:#x} (stolen out)", u32(fopAcM_GetName(e)));
     return;
   }
   --s->left;
   const fpc_ProcID item = ::fopAcM_createItemFromEnemyID(
       enemy_id, &e->current.pos, -1, fopAcM_GetRoomNo(e), nullptr, nullptr,
       nullptr, nullptr);
-  ::zm::dev("grapple steal: {:#x} enemy id {} -> item proc {:#x}, {} left",
+  ::zm::Dev("grapple steal: {:#x} enemy id {} -> item proc {:#x}, {} left",
             u32(fopAcM_GetName(e)), int(enemy_id), u32(item), int(s->left));
 }
 }  // namespace
@@ -197,7 +197,7 @@ void zm_grapple_lab() {
     const fpc_ProcID id =
         ::fopAcM_create(::fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &s_target,
                         fopAcM_GetRoomNo(b), &ang, nullptr, -1);
-    ::zm::dev("lab: grapple target (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: grapple target (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               int(id), s_target.x, s_target.y, s_target.z);
     // dist 0: probe for walls instead (16 rays at chest height: distance, TP
     // att0)
@@ -210,7 +210,7 @@ void zm_grapple_lab() {
         s_lin.Set(&a, &e, ::daAlink_getAlinkActorClass());
         if (::dComIfG_Bgsp().LineCross(&s_lin)) {
           const cXyz c = s_lin.GetCross();
-          ::zm::dev(
+          ::zm::Dev(
               "lab: probe yaw {:#06x}: BG {:.0f} at ({:.0f}, {:.0f}, {:.0f}) TP att0 {}",
               u16(y), (c - a).abs(), c.x, c.y, c.z,
               ::dComIfG_Bgsp().GetPolyAtt0(s_lin));
@@ -256,7 +256,7 @@ void zm_himo2_trace(himo2_class* h) {
   if (!zm_acch_one_poly(h->m2574, &poly)) {
     att0 = ::dComIfG_Bgsp().GetPolyAtt0(poly);
   }
-  ::zm::dev(
+  ::zm::Dev(
       "grapple hook state {} -> {} at {:.0f} from his hand (target {:.0f} away) | at hit {:#x} | acch wall {} roof {} ground {} (TP att0 {})",
       int(s_last), int(h->m02DC), d.abs(), (h->m2524 - h->m02EC[0]).abs(),
       hit ? u32(fopAcM_GetName(hit)) : 0u, int(h->m2574.ChkWallHit()),
@@ -267,11 +267,11 @@ void zm_himo2_trace(himo2_class* h) {
     static ::dBgS_ObjLinChk s_lin;
     s_lin.Set(&a, &b, ::daAlink_getAlinkActorClass());
     if (::dComIfG_Bgsp().LineCross(&s_lin)) {
-      ::zm::dev("grapple hook thrown: BG {:.0f} ahead (TP att0 {})",
+      ::zm::Dev("grapple hook thrown: BG {:.0f} ahead (TP att0 {})",
                 (s_lin.GetCross() - a).abs(),
                 ::dComIfG_Bgsp().GetPolyAtt0(s_lin));
     } else {
-      ::zm::dev("grapple hook thrown: no BG within 3000");
+      ::zm::Dev("grapple hook thrown: no BG within 3000");
     }
   }
   s_last = h->m02DC;

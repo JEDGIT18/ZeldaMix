@@ -34,7 +34,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
         const cXyz h = alink->getLeftHandPos();
         cXyz d = c->actor.eyePos - h;
         d.y *= 0.4f;
-        ::zm::dev(
+        ::zm::Dev(
             "monkey: demo {} amp {:.0f} end ({:.0f}, {:.0f}, {:.0f}) hand ({:.0f}, {:.0f}, {:.0f}) d {:.0f} link ({:.0f}, {:.0f}, {:.0f})",
             int(c->mDemoMode), c->field_0x588, c->actor.eyePos.x,
             c->actor.eyePos.y, c->actor.eyePos.z, h.x, h.y, h.z, d.abs(),
@@ -63,7 +63,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
           c->field_0x588 = 1400.0f;
           c->field_0x594 = 0;
           c->field_0x590 = 0.0f;
-          ::zm::dev("lab: monkey chain catches him (end {:.0f} away)", dd);
+          ::zm::Dev("lab: monkey chain catches him (end {:.0f} away)", dd);
           s_caught = true;
         }
         s_last_d = dd;
@@ -97,7 +97,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
       sw->field_0x5a8[i].field_0x28.x = -0x8000;
     }
   }
-  ::zm::dev("lab: monkey chain built (pos {:.0f}, {:.0f}, {:.0f} yaw {:#x})",
+  ::zm::Dev("lab: monkey chain built (pos {:.0f}, {:.0f}, {:.0f} yaw {:#x})",
             sw->actor.current.pos.x, sw->actor.current.pos.y,
             sw->actor.current.pos.z, u16(sw->actor.current.angle.y));
 }
@@ -160,7 +160,7 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           b->m_HIO->mAutoJump.m.field_0x2C, b->m_HIO->mAutoJump.m.field_0x2,
           b->m_HIO->mAutoJump.m.field_0x30);
       puppet_anm = daPy_lk_c::ANM_JMPST;
-      ::zm::dev("event: WW jump off the monkey chain");
+      ::zm::Dev("event: WW jump off the monkey chain");
     }
     return true;
   }
@@ -174,7 +174,7 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(g_zm_monkey_anm), 0.0f, 0.0f, -1,
                           5.0f);
     puppet_anm = g_zm_monkey_anm;
-    ::zm::dev("event: WW monkey hang (anm {:#x})", g_zm_monkey_anm);
+    ::zm::Dev("event: WW monkey hang (anm {:#x})", g_zm_monkey_anm);
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const f32 end = f32(fc.getEnd());
@@ -229,7 +229,7 @@ bool zm_monkey_grip(cXyz* out) {
         }
       }
     }
-    ::zm::dev("monkey chain: grip joints {} {} (hand_L / hand_R)", s_hand[0],
+    ::zm::Dev("monkey chain: grip joints {} {} (hand_L / hand_R)", s_hand[0],
               s_hand[1]);
   }
   if (s_hand[0] < 0) {
@@ -286,7 +286,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
       std::getenv("ZM_DEV_MONKEYCHAIN") != nullptr;
   static int t = 0;
   if (kDevMonkeyChainOn && (t++ % 2) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "monkey hang: tp pos ({:.0f}, {:.0f}, {:.0f}) grip ({:.0f}, {:.0f}, {:.0f}) tilt {:#x} -> ww pos ({:.0f}, {:.0f}, {:.0f})",
         tp->current.pos.x, tp->current.pos.y, tp->current.pos.z, tp_hands.x,
         tp_hands.y, tp_hands.z, u16(tilt), pos->x, pos->y, pos->z);
@@ -313,7 +313,7 @@ void zm_puppet_leave(daPy_lk_c* b) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (b->mAcch.ChkGroundHit() || tp == nullptr) {
     b->procWait_init();
-    ::zm::dev("event over: WW Link waits");
+    ::zm::Dev("event over: WW Link waits");
     return;
   }
   // (knocked off Epona: WW large damage at TP's knock, ww_horse_story.inc)
@@ -324,7 +324,7 @@ void zm_puppet_leave(daPy_lk_c* b) {
   b->procFall_init(0, 5.0f);
   b->mNormalSpeed = tp->speedF;
   b->speed.y = tp->speed.y;
-  ::zm::dev("event over: WW Link falls (speed {:.1f}, {:.1f})", tp->speedF,
+  ::zm::Dev("event over: WW Link falls (speed {:.1f}, {:.1f})", tp->speedF,
             tp->speed.y);
 }
 
@@ -352,7 +352,7 @@ bool zm_tp_void_out() {
   // that event)
   const int r = a->startRestartRoom(5, 0xC9, 4, TRUE);
   const bool dead = a->mProcID == ::daAlink_c::PROC_DEAD;
-  ::zm::dev("void out: TP restart room {} ({}){}",
+  ::zm::Dev("void out: TP restart room {} ({}){}",
             int(::dComIfGs_getRestartRoomNo()), r,
             dead ? " - dead (game over)" : "");
   return !dead;

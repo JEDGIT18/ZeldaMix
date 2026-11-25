@@ -157,7 +157,7 @@ void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
   if (key == s_key && a->current.pos.abs(s_pos) < 30.0f) {
     return;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "helmet {}: action {} mode {} hook carry {} carry {} hooked {} | pos ({:.0f},{:.0f},{:.0f}) speed y "
       "{:.1f} F {:.1f} gnd {:.0f} | link dist {:.0f}",
       static_cast<int>(id), m->m_action, m->m_mode, static_cast<int>(hook),

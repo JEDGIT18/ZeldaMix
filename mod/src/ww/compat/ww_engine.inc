@@ -556,7 +556,7 @@ inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(
   JPABaseEmitter* e =
       pc ? pc->setSimpleLand(code, pos, angle, s1, s2, s3, tev_str, id, flag)
          : nullptr;
-  ::zm::dev("WW ground puff: attribute {} -> particle {:#x}{}", code, *id,
+  ::zm::Dev("WW ground puff: attribute {} -> particle {:#x}{}", code, *id,
             e ? "" : " (none)");
   return e ? ww_particle_trace(u16(*id), e) : nullptr;
 }
@@ -973,11 +973,11 @@ inline u8 dComIfGp_getButtonActionMode() {
 // Returns the main stick for the aim (or the dev key stick).
 inline f32 zm_stick_x(u32 p) {
   float x, y;
-  return ::zm::dev_key_stick(&x, &y) ? x : mDoCPd_c::getStickX(p);
+  return ::zm::DevKeyStick(&x, &y) ? x : mDoCPd_c::getStickX(p);
 }
 inline f32 zm_stick_y(u32 p) {
   float x, y;
-  return ::zm::dev_key_stick(&x, &y) ? y : mDoCPd_c::getStickY(p);
+  return ::zm::DevKeyStick(&x, &y) ? y : mDoCPd_c::getStickY(p);
 }
 // dev ZM_DEV_AIMAT (ww_cannon.inc): body pitch to aim at, 0x7FFF = none
 inline s16 g_zm_aim_pitch_set = 0x7FFF;

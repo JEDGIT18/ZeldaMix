@@ -1085,13 +1085,13 @@ void hideCheck(const cXyz& e, const cXyz& c, const WwLockonPlayer& pl,
     // (capped: drawn until the eye has been clear again)
     s_hiding = false;
     s_hide_armed = false;
-    ::zm::dev("lockcam: hide capped at {} frames, eye {:.0f} from his body",
+    ::zm::Dev("lockcam: hide capped at {} frames, eye {:.0f} from his body",
               kHideMax, eye_near);
   }
   if (s_hiding) {
     ++s_hide_n;
     s_hide_frame = static_cast<int>(g_Counter.mCounter0);
-    ::zm::dev(
+    ::zm::Dev(
         "lockcam: hide him, eye {:.0f} from his body (lift {:.0f} deg, distance {:.0f})",
         eye_near, s_lock_lift, (e - c).abs());
   }
@@ -1129,7 +1129,7 @@ void ww_lockon_trace(const camera_class* c) {
     const cXyz& sh =
         (static_cast<const camera_process_class*>(c))->mCamera.mShake.mEyeShake;
     if (sh.abs() > 0.05f) {
-      ::zm::dev("shaketrace: eye shake ({:.2f},{:.2f},{:.2f}) size {:.2f}",
+      ::zm::Dev("shaketrace: eye shake ({:.2f},{:.2f},{:.2f}) size {:.2f}",
                 sh.x, sh.y, sh.z, sh.abs());
     }
   }
@@ -1200,7 +1200,7 @@ void ww_lockon_trace(const camera_class* c) {
   f32 hx, hy, fx, fy;
   ndc(head, &hx, &hy);
   ndc(feet, &fx, &fy);
-  ::zm::dev(
+  ::zm::Dev(
       "camtrace: eye ({:.1f},{:.1f},{:.1f}) ctr ({:.1f},{:.1f},{:.1f}) yaw {:.2f} fovy {:.1f} pl ({:.1f},{:.1f},{:.1f}) tg ({:.1f},{:.1f},{:.1f}) "
       "ww {} hid {} side {} pm {} | baseY {:.1f} off R {:.1f} V {:.2f} U {:.2f} reach {:.1f} tgtV {:.2f} gnd {} cush {:.2f} "
       "| hd {:.2f},{:.2f} ft {:.2f},{:.2f} lock {} lf {} L {} asp {:.2f} bo {} fo {} bias {:.0f} lr {} hide {} lift {:.1f} room {:.0f} tk {:.2f}",
@@ -1831,7 +1831,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
   static const bool kDevLockCamTraceOn =
       std::getenv("ZM_DEV_LOCKCAMTRACE") != nullptr;
   if (kDevLockCamTraceOn && (s_work.frames % 5) == 0) {
-    zm::dev(
+    zm::Dev(
         "lockcam f{} tgt {} hidden {} user {} yaw {:.0f} eyeU {:.0f} rel {:.0f} lon {:.0f} R {:.0f} c->p {:.0f}",
         s_work.frames, target ? 1 : 0, hidden ? 1 : 0, s_user ? 1 : 0,
         cSAngle(pl.yaw).Degree(), s_view.dir.U().Degree(), rel.Degree(),

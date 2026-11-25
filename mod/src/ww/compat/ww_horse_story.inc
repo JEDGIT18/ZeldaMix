@@ -182,7 +182,7 @@ void zm_hstory_lab(::daAlink_c* a) {
     if (::daHorse_c* h = ::dComIfGp_getHorseActor(); h != nullptr) {
       h->setHorsePosAndAngle(&g_zm_hs_go_pos, s16(g_zm_hs_go_deg * 182.044f));
       h->speedF = 0.0f;
-      ::zm::dev(
+      ::zm::Dev(
           "lab HORSEGO: Epona put at ({:.0f}, {:.0f}, {:.0f}) facing {:.0f} deg",
           g_zm_hs_go_pos.x, g_zm_hs_go_pos.y, g_zm_hs_go_pos.z, g_zm_hs_go_deg);
     }
@@ -251,7 +251,7 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tp_proc) {
   }
   static int s_last_proc = -1;
   if (tp_proc == ::daAlink_c::PROC_HORSE_RIDE && s_last_proc != tp_proc) {
-    ::zm::dev("horse mount: rodeo cling w {:.2f} lift {:.1f}", s_hs_rodeo_w,
+    ::zm::Dev("horse mount: rodeo cling w {:.2f} lift {:.1f}", s_hs_rodeo_w,
               zm_hstory_rodeo_lift());
   }
   s_last_proc = tp_proc;
@@ -302,7 +302,7 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tp_proc) {
   cLib_addCalc2(&s_hs_rodeo_roll, roll * s_hs_rodeo_w, 0.3f, 3.0f);
   cLib_addCalc2(&s_hs_rodeo_arm, arm * s_hs_rodeo_w, 0.5f, 20.0f);
   if (on && (g_Counter.mTimer % 15) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "horse rodeo{}: TP balance {} side {} f {:.1f} -> roll {:.1f} arm {:.1f} w {:.2f}",
         boar ? " (boar)" : "", int(a->mProcVar5.field_0x3012),
         ::dComIfGp_getHorseActor() != nullptr &&
@@ -318,7 +318,7 @@ void zm_hstory_rodeo_frame(::daAlink_c* a, int tp_proc) {
 // +60 over her: critic r1)
 void zm_hstory_rodeo_clear() {
   if (s_hs_rodeo_w > 0.0f) {
-    ::zm::dev("horse rodeo: cling cleared off her (w {:.2f})", s_hs_rodeo_w);
+    ::zm::Dev("horse rodeo: cling cleared off her (w {:.2f})", s_hs_rodeo_w);
   }
   s_hs_rodeo_w = s_hs_rodeo_roll = s_hs_rodeo_arm = s_hs_rodeo_side = 0.0f;
   s_hs_rodeo_after = 999;
@@ -369,7 +369,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
     const int* m = ::daAlink_c::checkCowGame() ? g_zm_hs_whoop : g_zm_hs_raise;
     if (!s_on) {
       ++s_hs_story_key;
-      ::zm::dev("horse: TP DASHHBSUP ({}) -> WW upper {:#x}",
+      ::zm::Dev("horse: TP DASHHBSUP ({}) -> WW upper {:#x}",
                 ::daAlink_c::checkCowGame() ? "Whoop" : "sword up", m[0]);
     }
     s_on = true;
@@ -389,7 +389,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
   if (tp_proc == ::daAlink_c::PROC_HORSE_GET_KEY) {
     if (!s_key) {
       ++s_key_n;
-      ::zm::dev("horse: TP key catch -> WW upper {:#x} frames {}..{}",
+      ::zm::Dev("horse: TP key catch -> WW upper {:#x} frames {}..{}",
                 g_zm_hs_key[0], g_zm_hs_key[1], g_zm_hs_key[2]);
     }
     s_key = true;
@@ -437,7 +437,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
     if (s_get_f < 0.0f) {
       s_get_f =
           cont ? b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE2_e].getFrame() : 0.0f;
-      ::zm::dev("horse: TP item get on her -> WW upper itemget from f {:.0f}",
+      ::zm::Dev("horse: TP item get on her -> WW upper itemget from f {:.0f}",
                 s_get_f);
     } else {
       s_get_f += 1.0f;
@@ -468,7 +468,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
     if (i < 5) {
       if (s_dam_proc != tp_proc) {
         ++s_dam_key;
-        ::zm::dev("horse: TP small hit on her (upper {:#x}) -> WW upper {:#x}",
+        ::zm::Dev("horse: TP small hit on her (upper {:#x}) -> WW upper {:#x}",
                   tp_anm, g_zm_hs_dam[i]);
       }
       s_dam_proc = tp_proc;
@@ -555,7 +555,7 @@ void zm_hstory_look(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
     g_zm_puppet_look_on = true;
     b->onModeFlg(daPy_lk_c::ModeFlg_00000080);
     if (!s_hs_looking) {
-      ::zm::dev("horse: his head looks at {} (TP proc {:#x})",
+      ::zm::Dev("horse: his head looks at {} (TP proc {:#x})",
                 fopAcM_getProcNameString(t), tp_proc);
     }
     s_hs_looking = true;
@@ -621,7 +621,7 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tp_proc) {
   }
   // (dev: his lean and TP Link's hips over her saddle through the jump)
   if (jump || s_hs_jump_after > 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "hjump TP proc {:#x} f {:.0f} lean {:.1f} up {:.1f} (her pitch {:.1f} base {:.1f}) tpHipDy {:.1f} seatDy {:.1f}",
         tp_proc, a->mUnderFrameCtrl[0].getFrame(), s_hs_jump_lean_now,
         s_hs_land_up_now, pitch, s_hs_pitch_base,
@@ -746,7 +746,7 @@ bool zm_hstory_leave_large(daPy_lk_c* b) {
   }
   zm_throw_damage_request(tp->current.angle.y, tp->speedF, tp->speed.y, 0, 1,
                           0);
-  ::zm::dev(
+  ::zm::Dev(
       "event over: WW Link knocked off (TP large damage: angle {:#x} speed {:.1f}, {:.1f})",
       u16(tp->current.angle.y), tp->speedF, tp->speed.y);
   return true;

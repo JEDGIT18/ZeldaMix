@@ -227,7 +227,7 @@ void zm_cs_face_off(daPy_lk_c* b) {
   if (same_body) {
     b->resetPriTextureAnime();
   }
-  ::zm::dev("csface: off");
+  ::zm::Dev("csface: off");
 }
 
 // After his puppet frame (ww_puppet.inc zm_puppet_frame, right after
@@ -254,7 +254,7 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     s_cs_face_on = true;
     s_cs_face_idx = ww_face;
     s_cs_face_body = b;
-    ::zm::dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
+    ::zm::Dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
               int(tp->mProcID), ww_face, sync_src);
   }
   if (sync_src != 0 && b->mpAnmTexPatternData != nullptr) {

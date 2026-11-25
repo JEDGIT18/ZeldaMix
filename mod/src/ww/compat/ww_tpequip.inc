@@ -13,6 +13,6 @@ void zm_sword_taken(daPy_lk_c* b) {
     return;
   }
   b->deleteEquipItem(FALSE);
-  ::zm::dev(
+  ::zm::Dev(
       "sword: TP has no sword equipped - taken from his hand (TP checkSwordGet rule)");
 }

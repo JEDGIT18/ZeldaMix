@@ -143,9 +143,9 @@ bool zm_pedestal_check(daPy_lk_c* b) {
               (fopAc_ac_c*)::fopAcM_SearchByName(::fpcNm_Obj_SwBallC_e)) {
         ::fopAcM_onSwitch(sw, 0x3d);
         ::fopAcM_onSwitch(sw, 0x3e);
-        ::zm::dev("lab: lbsw switches 0x3d + 0x3e on (Light Sword revive)");
+        ::zm::Dev("lab: lbsw switches 0x3d + 0x3e on (Light Sword revive)");
       } else {
-        ::zm::dev("lab: no lbsw pedestal here");
+        ::zm::Dev("lab: no lbsw pedestal here");
       }
       s_done = 1;
     }
@@ -178,7 +178,7 @@ bool zm_pedestal_check(daPy_lk_c* b) {
   }
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
-  ::zm::dev("pedestal: Strike - {} stabMasterSword",
+  ::zm::Dev("pedestal: Strike - {} stabMasterSword",
             gate ? "Tag_Lv6Gate" : "Tag_KMsg type 3");
   return true;
 }
@@ -236,7 +236,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       s_ped_anm = anm;
       zm_cs_set_lkd(b, anm, 0.0f, 0.0f);
       puppet_anm = -2;
-      ::zm::dev("pedestal: TP stick phase {} frame {:.0f} -> WW {} ({} frames)",
+      ::zm::Dev("pedestal: TP stick phase {} frame {:.0f} -> WW {} ({} frames)",
                 phase, tp_frame, r.lkd, int(anm->getFrameMax()));
     }
     const f32 end = f32(anm->getFrameMax());
@@ -265,7 +265,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                                 : 1.0f,
                             0.0f, -1, 5.0f);
       puppet_anm = anm;
-      ::zm::dev("pedestal: TP {} -> WW {:#x}",
+      ::zm::Dev("pedestal: TP {} -> WW {:#x}",
                 tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                     ? "pull"
                     : "Light Sword revive",
@@ -290,7 +290,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                           daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
       puppet_anm = daPy_lk_c::ANM_WAITS;
       s_ped_upper = true;
-      ::zm::dev("pedestal: TP rod revive -> WW baton actiontaktrup");
+      ::zm::Dev("pedestal: TP rod revive -> WW baton actiontaktrup");
     }
     return true;
   }

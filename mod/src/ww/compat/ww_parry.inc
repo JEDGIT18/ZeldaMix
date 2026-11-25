@@ -110,7 +110,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   if (fresh) {
     mDoAud_seStart(JA_SE_SP_ATTACK_ON);  // WW's chance sound (d_meter.cpp:2234)
     if (s_parry_trace) {
-      ::zm::dev(
+      ::zm::Dev(
           "parry: chance ON vs {} ({}) type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} reach {:.0f} | A label {:#x}, SE {:#x}",
           w.what, int(::fopAcM_GetID(enemy)), int(w.type), w.now, w.start,
           w.end, ::fopAcM_searchActorDistanceXZ(b, enemy), w.max_dis,
@@ -129,7 +129,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
       (s_auto_row == nullptr || std::strstr(w.what, s_auto_row) != nullptr)) {
     b->mItemTrigger |= daPy_lk_c::BTN_A;
     if (s_parry_trace) {
-      ::zm::dev("parry: lab A pressed at frame {:.1f}", w.now);
+      ::zm::Dev("parry: lab A pressed at frame {:.1f}", w.now);
     }
   }
 }
@@ -168,12 +168,12 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
     const bool left = b->mDirection == daPy_lk_c::DIR_LEFT;
     if (blocked(left) && !blocked(!left)) {
       b->mDirection = left ? daPy_lk_c::DIR_RIGHT : daPy_lk_c::DIR_LEFT;
-      ::zm::dev("parry: a wall on his {} side, rolls round the other",
+      ::zm::Dev("parry: a wall on his {} side, rolls round the other",
                 left ? "left" : "right");
     }
   }
   zm_parry_cam_trace(b, w.type);
-  ::zm::dev(
+  ::zm::Dev(
       "parry: A -> {} vs {} ({}) frame {:.1f} [{:.0f},{:.0f}) height {:.0f} bodyR {:.0f} from proc {}",
       w.type == 1   ? "jump over (BtJump)"
       : w.type == 2 ? "roll around (BtRoll)"
@@ -241,7 +241,7 @@ void zm_parry_track_roll(daPy_lk_c* b, const cXyz& enemy_pos) {
             dist = std::sqrt(dx * dx + dz * dz);
   ++s_parry_track_n;
   if (s_parry_trace) {
-    ::zm::dev(
+    ::zm::Dev(
         "parry track: roll {} anim {:.1f}/{} turn left {:.0f} deg in {} -> behind it {:.0f} away, it is {:.0f} away",
         s_parry_track_n, fc.getFrame(), int(fc.getEnd()),
         f32(phi) * (180.0f / 32768.0f), n, dist, zm_xz(link_pos, enemy_pos));
@@ -291,7 +291,7 @@ void zm_parry_track_jump(daPy_lk_c* b, const cXyz& enemy_pos) {
   b->mNormalSpeed = d / f32(k);
   ++s_parry_track_n;
   if (s_parry_trace) {
-    ::zm::dev(
+    ::zm::Dev(
         "parry track: jump {} it is {:.0f} away, top in {} frames: speed {:.1f} -> {:.1f}",
         s_parry_track_n, d, k, old, b->mNormalSpeed);
   }
@@ -337,7 +337,7 @@ void zm_parry_track(daPy_lk_c* b) {
         b->current.pos.z += (enemy_pos.z - link_pos.z) * step;
       }
       if (s_parry_trace) {
-        ::zm::dev("parry track: roll cut {:.0f} from it -> {:.0f} | {}", d,
+        ::zm::Dev("parry track: roll cut {:.0f} from it -> {:.0f} | {}", d,
                   zm_xz(b->current.pos, enemy_pos), ::zm::tp_parry_state(e));
       }
       break;
@@ -361,7 +361,7 @@ void zm_parry_track(daPy_lk_c* b) {
         b->mNormalSpeed = 0.0f;
       }
       if (s_parry_trace) {
-        ::zm::dev(
+        ::zm::Dev(
             "parry track: jump cut anim {:.1f} it is {:.0f} away, speed {:.1f}, {:.0f} over its feet | {}",
             fc.getFrame(), d, b->mNormalSpeed, link_pos.y - e->current.pos.y,
             ::zm::tp_parry_state(e));
@@ -417,7 +417,7 @@ void zm_parry_cut_aim(daPy_lk_c* b) {
     b->shape_angle.y = b->current.angle.y = to;
   }
   if (s_parry_trace) {
-    ::zm::dev(
+    ::zm::Dev(
         "parry cut: {} starts {:.0f} from {} (roll reach {:.0f}), facing off by {:.0f} deg -> faces it, {:.0f} over its feet | {}",
         b->mCurProc == daPy_lk_c::daPyProc_BT_ROLL_CUT_e ? "roll cut"
                                                          : "jump cut",
@@ -480,7 +480,7 @@ bool zm_ndc(const ::view_class* v, const cXyz& p, f32* x, f32* y) {
 }
 // Logs the summary of the traced move and ends its trace.
 void zm_parry_cam_summary() {
-  ::zm::dev(
+  ::zm::Dev(
       "parrycam: SUMMARY {} vs {}: {} frames ({} to the landing), worst margin {:.2f} at frame {}, peak yaw change "
       "{:.1f} deg/frame ({:.0f} deg/s) at frame {} -> {}",
       s_ct.move == 1   ? "jump"
@@ -578,7 +578,7 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
     to_e = f32(cLib_targetAngleY(&b->current.pos, &enemy_pos)) *
            (180.0f / 32768.0f);
   }
-  ::zm::dev(
+  ::zm::Dev(
       "parrycam: {} {} proc {:#x} head ({:.2f},{:.2f}) feet ({:.2f},{:.2f}) margin {:.2f} yaw {:.1f} d {:.1f} cam {} lock {} | "
       "face {:.1f} ctrj {:.1f},{:.1f} chestj {:.1f},{:.1f} toE {:.1f} anim {:.1f}",
       s_ct.on ? (moving ? "move" : "after") : "lock", s_ct.on ? s_ct.frame : 0,
@@ -608,7 +608,7 @@ void zm_parry_guard(daPy_lk_c* b) {
           !s_parry_contact) {
         s_parry_contact = true;
         if (s_parry_trace) {
-          ::zm::dev("parry: cut touched {} ({}) in proc {:#x}", s_parry_what,
+          ::zm::Dev("parry: cut touched {} ({}) in proc {:#x}", s_parry_what,
                     int(s_parry_target), int(b->mCurProc));
         }
       }
@@ -621,7 +621,7 @@ void zm_parry_guard(daPy_lk_c* b) {
   }
   if (s_result_in >= 0 && s_result_in-- == 0 && s_parry_trace) {
     const ::fopAc_ac_c* e = ::fopAcM_SearchByID(s_result_id);
-    ::zm::dev("parry result: vs {} ({}): contact {}, health {} -> {}",
+    ::zm::Dev("parry result: vs {} ({}): contact {}, health {} -> {}",
               s_parry_what, int(s_result_id), s_parry_contact ? "YES" : "no",
               s_parry_health0, e != nullptr ? int(e->health) : -1);
   }
@@ -640,7 +640,7 @@ void zm_parry_guard(daPy_lk_c* b) {
   if (s_parry_target != fpcM_ERROR_PROCESS_ID_e &&
       ::fopAcM_GetID(a) == s_parry_target) {
     ::dCcD_GObjInf* at = b->mCyl.GetTgHitGObj();
-    ::zm::dev(
+    ::zm::Dev(
         "parry: hit by the parried enemy ({}) ignored in proc {:#x} (atp {}), its attack collider told no hit",
         int(s_parry_target), int(b->mCurProc),
         int(at != nullptr ? at->GetAtAtp() : -1));
@@ -668,7 +668,7 @@ void zm_parry_lab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
   static bool s_on = false;
   const bool on = u32(g_Counter.mCounter0) - s_parry_shown_at <= 1;
   if (s_on && !on) {
-    ::zm::dev("parry: chance off");
+    ::zm::Dev("parry: chance off");
   }
   s_on = on;
   static int s_proc = -1;
@@ -678,7 +678,7 @@ void zm_parry_lab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
         p <= daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_LAND_e) ||
        (s_proc >= daPy_lk_c::daPyProc_BT_JUMP_e &&
         s_proc <= daPy_lk_c::daPyProc_BT_VERTICAL_JUMP_LAND_e))) {
-    ::zm::dev(
+    ::zm::Dev(
         "parry: proc {:#x} -> {:#x} pos ({:.0f},{:.0f},{:.0f}) at atp {} type {:#x} hit {}",
         s_proc, p, b->current.pos.x, b->current.pos.y, b->current.pos.z,
         int(b->mAtCps[0].GetAtAtp()), u32(b->mAtCps[0].GetAtType()),
@@ -721,7 +721,7 @@ void zm_restart_lab(::daAlink_c* a) {
                              ::dComIfGs_getRestartRoomNo(), s_mode, 0xC9, 0),
                          0, 0);
   }
-  ::zm::dev("restart lab: TP's room restart, start mode {} ({} left)", s_mode,
+  ::zm::Dev("restart lab: TP's room restart, start mode {} ({} left)", s_mode,
             s_count);
 }
 
@@ -748,6 +748,6 @@ void zm_duel_lab(::daAlink_c* a) {
   ::dStage_restartRoom(
       ::daPy_py_c::setParamData(::dComIfGs_getRestartRoomNo(), 0, 0xC9, 0), 0,
       0);
-  ::zm::dev("gndduel: dungeon switch 1 on, TP's room restart");
+  ::zm::Dev("gndduel: dungeon switch 1 on, TP's room restart");
 }
 }  // namespace ww

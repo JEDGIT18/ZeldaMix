@@ -207,7 +207,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
     if (s_ganon != nullptr && s_ganon->health > kGanonHp) {
       s_ganon->health = static_cast<s16>(kGanonHp);
       s_hp_done = true;
-      ::zm::dev("lab GANONHP: Ganondorf's health {} (TP 24 on the horse)",
+      ::zm::Dev("lab GANONHP: Ganondorf's health {} (TP 24 on the horse)",
                 kGanonHp);
     }
   }
@@ -225,7 +225,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       reinterpret_cast<e_wb_class*>(s_king)->lap_num =
           static_cast<s8>(8 - kKbChase);
       s_kb_done = true;
-      ::zm::dev("lab KBCHASE: King Bulblin needs {} more hits (TP 8)",
+      ::zm::Dev("lab KBCHASE: King Bulblin needs {} more hits (TP 8)",
                 kKbChase);
     }
   }
@@ -260,7 +260,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       if (s_still > 120 && c->mChPath.getArg2() == 0 &&
           !dComIfGs_isSaveDunSwitch(c->mChPath.getArg3())) {
         dComIfGs_onSaveDunSwitch(c->mChPath.getArg3());
-        ::zm::dev(
+        ::zm::Dev(
             "lab COACHGO: wagon waited at its path point on switch {:#x}: set",
             static_cast<int>(c->mChPath.getArg3()));
         s_still = 0;
@@ -280,7 +280,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
     if (daNpcCoach_c* c = static_cast<daNpcCoach_c*>(s_coach);
         c != nullptr && (c->mTotalDmgRecv / 10) != s_dmg) {
       s_dmg = c->mTotalDmgRecv / 10;
-      ::zm::dev(
+      ::zm::Dev(
           "story: wagon damage {} / {} (fire arrows stuck {}), at ({:.0f}, {:.0f})",
           c->mTotalDmgRecv, c->attr().damage_durability, c->field_0x24c0,
           c->current.pos.x, c->current.pos.z);
@@ -324,7 +324,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       if (g->mActionMode == 4 && !g->checkPiyo()) {
         g->mActionMode = 3;
         g->mMoveMode = 7;
-        ::zm::dev(
+        ::zm::Dev(
             "lab GANONSTUN: Zelda took aim: Ganondorf in TP's light-arrow hit (HRUN_A move 7)");
       }
     }
@@ -337,7 +337,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
     s_ganon = nullptr;
     fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(find_ganon), nullptr);
     if (s_ganon != nullptr && s_ganon->health != s_hp) {
-      ::zm::dev("story: Ganondorf health {} -> {}", s_hp,
+      ::zm::Dev("story: Ganondorf health {} -> {}", s_hp,
                 static_cast<int>(s_ganon->health));
       s_hp = s_ganon->health;
     }
@@ -351,7 +351,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       const int lock = dComIfGp_getAttention()->LockonTruth() ? 1 : 0;
       if (g->mActionMode != s_am || g->mMoveMode != s_mm || bow != s_bow ||
           lock != s_lock) {
-        ::zm::dev(
+        ::zm::Dev(
             "story: Ganondorf action {} move {} stunned {} | Zelda bow {} | lock {}",
             static_cast<int>(g->mActionMode), static_cast<int>(g->mMoveMode),
             g->checkPiyo() ? 1 : 0, bow, lock);
@@ -372,7 +372,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
           ++p;
         }
       }
-      ::zm::dev("lab: TP temporary event flags {} on", v);
+      ::zm::Dev("lab: TP temporary event flags {} on", v);
     }
   }
   // (lab ZM_DEV_SWITCH=room,hex: one stage switch on, once - what a story event
@@ -385,7 +385,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
     if (const char* v = std::getenv("ZM_DEV_SWITCH");
         v && std::sscanf(v, "%d,%x", &room, &sw) == 2) {
       dComIfGs_onSwitch(static_cast<int>(sw), room);
-      ::zm::dev("lab: switch {:#x} room {} on", sw, room);
+      ::zm::Dev("lab: switch {:#x} room {} on", sw, room);
     }
     // (lab ZM_DEV_EVOFF=hex[,hex]: those save event bits off for this session,
     // then the stage entered again so its actors follow - e.g. 0x601 M_023
@@ -409,7 +409,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       ::dComIfGp_setNextStage(
           ::dComIfGp_getStartStageName(), ::dComIfGs_getStartPoint(),
           ::dComIfGp_roomControl_getStayNo(), ::dComIfGp_getStartStageLayer());
-      ::zm::dev("lab: event bits {} off, stage entered again", v);
+      ::zm::Dev("lab: event bits {} off, stage entered again", v);
     }
   }
   // (lab ZM_DEV_KBEND=sec, F_SP118: King Bulblin's fight on foot - TP's own
@@ -432,7 +432,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       kb->mMode = 0;
       kb->field_0xfcd = 0;
       kb->field_0x6c0 = 1000;
-      ::zm::dev("lab KBEND: King Bulblin defeated (TP e_rdb end, mAction 7)");
+      ::zm::Dev("lab KBEND: King Bulblin defeated (TP e_rdb end, mAction 7)");
     }
   }
   // (lab ZM_DEV_KB2END=sec, F_SP121: joust 2's end, TP's own - e_rd
@@ -453,7 +453,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         fopAcM_SearchByID(rd->boar_id) != nullptr && ++s_kb2_t == kKb2End) {
       rd->action = 46;  // (ACTION_IKKI2_END)
       rd->mode = 0;
-      ::zm::dev(
+      ::zm::Dev(
           "lab KB2END: King Bulblin's joust 2 ended (TP e_rd ACTION_IKKI2_END)");
     }
   }
@@ -463,7 +463,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       a != nullptr &&
       (a->mProcID == ::daAlink_c::PROC_HORSE_GET_KEY) != (s_gk == 1)) {
     s_gk = a->mProcID == ::daAlink_c::PROC_HORSE_GET_KEY ? 1 : 0;
-    ::zm::dev("story: TP key catch on Epona {}",
+    ::zm::Dev("story: TP key catch on Epona {}",
               s_gk ? "starts (PROC_HORSE_GET_KEY)" : "over");
   }
   // (dev: the camp boar's action / ride mode / demo / lying flag as they
@@ -485,7 +485,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
                         kb ? static_cast<int>(kb->mMode) : -1};
     if (std::memcmp(now, s_l, sizeof(now)) != 0) {
       std::memcpy(s_l, now, sizeof(now));
-      ::zm::dev(
+      ::zm::Dev(
           "story camp: boar action {:#x} ride_mode {} demo {} lying {} riders {} at ({:.0f}, {:.0f}, {:.0f}) | King Bulblin action {} mode {} | Link ({:.0f}, {:.0f}, {:.0f})",
           now[0], now[1], now[2], now[3], now[4],
           wb ? wb->enemy.current.pos.x : 0.0f,
@@ -508,7 +508,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       wb->old_action = wb->action;
       wb->action = ::ACT_S_DAMAGE;
       wb->ride_mode = 0;
-      ::zm::dev("lab BOARHIT: the boar under TP Link startled (ACT_S_DAMAGE)");
+      ::zm::Dev("lab BOARHIT: the boar under TP Link startled (ACT_S_DAMAGE)");
     }
   }
   // (dev: TP Link's DASHHBSUP upper animation on her - the Whoop / sword up -
@@ -516,7 +516,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   if (static bool s_up = false; a != nullptr && a->checkHorseRide() &&
                                 a->checkHorseSwordUpAnime() != s_up) {
     s_up = !s_up;
-    ::zm::dev("tp: DASHHBSUP {} (TP equip {:#x})", s_up ? "on" : "off",
+    ::zm::Dev("tp: DASHHBSUP {} (TP equip {:#x})", s_up ? "on" : "off",
               static_cast<int>(a->mEquipItem));
   }
   // (dev: TP's King Bulblin / escort story bits as they change - e_wb / e_rd:
@@ -530,7 +530,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
                  : 0u;
     }
     if (now != s_kb) {
-      ::zm::dev(
+      ::zm::Dev(
           "story: King Bulblin bits saveBitLabels 85..90 = {:06b} (bit 0 = 85)",
           now);
       s_kb = now;
@@ -546,7 +546,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       now |= daNpcT_chkTmpBit(i) ? 1u << (i - 175) : 0u;
     }
     if (now != s_ranch) {
-      ::zm::dev("story: ranch tmp flags T_0175..T_0182 = {:08b} (bit 0 = 175)",
+      ::zm::Dev("story: ranch tmp flags T_0175..T_0182 = {:08b} (bit 0 = 175)",
                 now);
       s_ranch = now;
     }
@@ -573,7 +573,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         s_next->current.angle.y = s_next->shape_angle.y = kPenDir;
         s_next->mSavedAngle.y = kPenDir;
         s_next->setProcess(&daCow_c::action_enter, 0);
-        ::zm::dev("lab GOATSIN: goat {} sent into the barn (count {} / {})",
+        ::zm::Dev("lab GOATSIN: goat {} sent into the barn (count {} / {})",
                   ++s_sent, static_cast<int>(dMeter2Info_getNowCount()),
                   static_cast<int>(dMeter2Info_getMaxCount()));
       }
@@ -644,7 +644,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
               cLib_targetAngleY(&s_foe->attention_info.position,
                                 &a->current.pos) -
               s_foe->shape_angle.y));
-          ::zm::dev(
+          ::zm::Dev(
               "auto boar: on foot, boar {:.0f} away, side {:#x} (TP Get on 0x3000..0x6000), its ETC flag {}, do status {:#x}",
               (s_foe->current.pos - a->current.pos).absXZ(), off,
               (s_foe->attention_info.flags & fopAc_AttnFlag_ETC_e) ? 1 : 0,
@@ -684,7 +684,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       if (s_wp < s_path.size()) {
         const cXyz d = s_path[s_wp] - a->current.pos;
         if (d.absXZ() < 400.0f) {
-          ::zm::dev("auto boar: point {} reached at ({:.0f}, {:.0f})", s_wp,
+          ::zm::Dev("auto boar: point {} reached at ({:.0f}, {:.0f})", s_wp,
                     a->current.pos.x, a->current.pos.z);
           ++s_wp;
         } else {
@@ -709,7 +709,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         hold |= PAD_BUTTON_A;
       }
       if ((s_b % 30) == 0) {
-        ::zm::dev(
+        ::zm::Dev(
             "auto boar: riding, TP proc {:#x} at ({:.0f}, {:.0f}) speed {:.1f}",
             static_cast<int>(a->mProcID), a->current.pos.x, a->current.pos.z,
             a->mRideAcKeep.getActor() ? a->mRideAcKeep.getActor()->speedF
@@ -740,7 +740,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     }
     if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN && s_let_go) {
       if ((s_r % 30) == 0) {
-        ::zm::dev("auto rodeo: let go (lab), balance {}",
+        ::zm::Dev("auto rodeo: let go (lab), balance {}",
                   static_cast<int>(a->mProcVar5.field_0x3012));
       }
     } else if (a->mProcID == ::daAlink_c::PROC_HORSE_RUN) {
@@ -750,7 +750,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       g_zm_pad_raw = true;
       hy = 0.01f;
       if ((s_r % 30) == 0) {
-        ::zm::dev("auto rodeo: her side {} balance {} points {}",
+        ::zm::Dev("auto rodeo: her side {} balance {} points {}",
                   h->checkRodeoLeft() ? "left" : "right",
                   static_cast<int>(a->mProcVar5.field_0x3012),
                   static_cast<int>(h->getRodeoPointCnt()));
@@ -765,7 +765,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       hx = std::clamp(-std::atan2(l, std::max(1.0f, f)) * 1.5f, -1.0f, 1.0f);
       hy = 1.0f;
       if ((s_r % 30) == 0) {
-        ::zm::dev("auto rodeo: on foot, Epona {:.0f} away, do status {:#x}",
+        ::zm::Dev("auto rodeo: on foot, Epona {:.0f} away, do status {:#x}",
                   d.absXZ(), static_cast<int>(dComIfGp_getDoStatus()));
       }
     }
@@ -882,7 +882,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     }
     if (piyo && to_hs.absXZ() < 650.0f && (s_g % 10) == 0) {
       hold |= PAD_BUTTON_B;
-      ::zm::dev(
+      ::zm::Dev(
           "auto ganon: B beside him at {:.0f} (Ganondorf speed {:.1f}, Epona {:.1f})",
           to_hs.absXZ(), s_ganon->speedF, h->speedF);
     }
@@ -890,7 +890,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       hold |= PAD_BUTTON_A;
     }
     if ((s_g % 30) == 0 || (charging && (s_g % 5) == 0)) {
-      ::zm::dev(
+      ::zm::Dev(
           "auto ganon: {:.0f} ahead {:.0f} left, stunned {}, charging {}, health {}",
           afwd, aleft, piyo ? 1 : 0, charging ? 1 : 0,
           static_cast<int>(s_ganon->health));
@@ -960,7 +960,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         hold |= PAD_BUTTON_X;
       }
       if ((s_e % 90) == 0) {
-        ::zm::dev("auto escort: boomerang at the burning wagon ({:.0f} ahead)",
+        ::zm::Dev("auto escort: boomerang at the burning wagon ({:.0f} ahead)",
                   cfwd);
       }
     }
@@ -971,7 +971,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       hold |= PAD_BUTTON_A;
     }
     if ((s_e % 60) == 0) {
-      ::zm::dev(
+      ::zm::Dev(
           "auto escort: wagon {:.0f} ahead {:.0f} left of the spot; foe {:.0f}",
           afwd, aleft, s_foe ? s_foe_d : -1.0f);
     }
@@ -1014,7 +1014,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       hold |= PAD_BUTTON_B;
     }
     if ((s_t % 30) == 0) {
-      ::zm::dev(
+      ::zm::Dev(
           "auto chase: King Bulblin {:.0f} ahead, {:.0f} left; Epona at ({:.0f}, {:.0f}) speed {:.1f}",
           fwd, left, h->current.pos.x, h->current.pos.z, h->speedF);
     }
@@ -1055,7 +1055,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     hold |= PAD_BUTTON_B;
   }
   if ((s_t % 30) == 0 || (fwd > -400.0f && fwd < 3000.0f && (s_t % 3) == 0)) {
-    ::zm::dev(
+    ::zm::Dev(
         "auto joust: King Bulblin {:.0f} ahead, {:.0f} left; Epona x {:.0f} speed {:.1f} yaw {:#x}; stick {:.1f}{}",
         fwd, left, h->current.pos.x, h->speedF,
         static_cast<u16>(h->shape_angle.y), hx,

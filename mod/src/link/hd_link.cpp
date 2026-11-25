@@ -43,7 +43,7 @@ namespace zm {
 HdLink g_hd_link;
 
 namespace {
-// What lantern_light_set gave last: on, TP's flame point, and the point his
+// What LanternLightSet gave last: on, TP's flame point, and the point his
 // materials take the lantern light from.
 struct {
   bool on = false;
@@ -51,7 +51,7 @@ struct {
 } g_lantern_light;
 }  // namespace
 
-void lantern_light_set(bool on, const float* flame, const float* at) {
+void LanternLightSet(bool on, const float* flame, const float* at) {
   g_lantern_light.on = on;
   if (flame) {
     g_lantern_light.flame.set(flame[0], flame[1], flame[2]);
@@ -87,7 +87,7 @@ struct HeapScope {
 }  // namespace
 
 // cl's eye and brow joint callback (defined below).
-static int face_overlay_lift_cb(J3DJoint* joint, int timing);
+static int FaceOverlayLiftCb(J3DJoint* joint, int timing);
 
 HdLink::HdLink()
     : bck_(std::make_unique<mDoExt_bckAnm>()),
@@ -148,8 +148,8 @@ bool HdLink::load(const std::string& dir, std::string& error) {
     unload();
     return false;
   }
-  cl_data_->getJointNodePointer(kJntClEye)->setCallBack(face_overlay_lift_cb);
-  cl_data_->getJointNodePointer(kJntClMayu)->setCallBack(face_overlay_lift_cb);
+  cl_data_->getJointNodePointer(kJntClEye)->setCallBack(FaceOverlayLiftCb);
+  cl_data_->getJointNodePointer(kJntClMayu)->setCallBack(FaceOverlayLiftCb);
   // Wind Waker's extra eye/brow variants (eye*damA/B, mayu*damA/B) serve its
   // EFB-alpha trick; with the joint lift only the base variant draws.
   for (u16 i = 0; i < cl_data_->getMaterialNum(); ++i) {
@@ -260,7 +260,7 @@ void HdLink::calc(daAlink_c* link) {
 // whenever J3D recomputes the joint matrices (WW's calc in execute).
 const float* g_face_lift_eye = nullptr;
 bool g_face_lift_off = false;  // (ww_sand.inc: his face under TP's sand)
-static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
+static int FaceOverlayLiftCb(J3DJoint* joint, int timing) {
   if (timing != 0 || g_face_lift_off) {
     return 1;
   }
@@ -290,7 +290,7 @@ void HdLink::draw(daAlink_c* link) { draw_model(link, cl_); }
 // dev (ZM_DEV_MATDUMP=1): each model's materials once - colour channels, TEV
 // stages (raw GX fields), K selects, material / ambient colours - TP Link's
 // beside his (how TP Link's lighting reaches the screen)
-void dev_mat_dump(J3DModelData* data, const char* who) {
+void DevMatDump(J3DModelData* data, const char* who) {
   static const bool kDevMatDumpOn = std::getenv("ZM_DEV_MATDUMP") != nullptr;
   // (each model once per who: before / after a change)
   static std::vector<std::pair<J3DModelData*, char>> s_done;
@@ -319,7 +319,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     }
     J3DGXColor* mc = cb ? cb->getMatColor(0) : nullptr;
     J3DGXColor* ac = cb ? cb->getAmbColor(0) : nullptr;
-    ::zm::dev(
+    ::zm::Dev(
         "matdump {} {} '{}': chans {}{} mat {} {} {} amb {} {} {}", who, i,
         name ? name : "?", cb ? static_cast<int>(cb->getColorChanNum()) : -1,
         chans, mc ? static_cast<int>(mc->r) : -1,
@@ -341,7 +341,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
                             static_cast<int>(kc->a));
       }
     }
-    ::zm::dev("matdump {} {}   regs{}", who, i, regs);
+    ::zm::Dev("matdump {} {}   regs{}", who, i, regs);
     std::string tex;
     J3DTexGenBlock* tg = m->getTexGenBlock();
     for (u32 c = 0; tg && c < tg->getTexGenNum() && tg->getTexCoord(c); ++c) {
@@ -383,12 +383,12 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
         }
       }
     }
-    ::zm::dev("matdump {} {}   tex{}", who, i, tex);
+    ::zm::Dev("matdump {} {}   tex{}", who, i, tex);
     for (u32 s = 0; tb && s < tb->getTevStageNum(); ++s) {
       J3DTevStage* st = tb->getTevStage(s);
       J3DTevOrder* o = tb->getTevOrder(s);
       const u8* r = reinterpret_cast<const u8*>(st);
-      ::zm::dev(
+      ::zm::Dev(
           "matdump {} {}   stage {}: colorAB {:#04x} CD {:#04x} op {:#04x} | alphaAB {:#04x} op {:#04x} | ksel {:#04x} | order tex {} map {} chan {}",
           who, i, s, r[2], r[3], r[1], r[6], r[5],
           static_cast<int>(tb->getTevKColorSel(s)),
@@ -402,7 +402,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
 // dev (ZM_DEV_LIGHTTRACE=1): every 30 draws of his body, TP's lights on him
 // (tevStr): each light's colour and its distance / attenuation at his eyes, the
 // ambient, the lantern's flame point
-void dev_light_trace(daAlink_c* link, const cXyz& eye_w) {
+void DevLightTrace(daAlink_c* link, const cXyz& eye_w) {
   static const bool kDevLightTraceOn =
       std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
   static int s_n = 0;
@@ -467,7 +467,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eye_w) {
         t.field_0x32c.x, t.field_0x32c.y, t.field_0x32c.z, t.mLightPosWorld.x,
         t.mLightPosWorld.y, t.mLightPosWorld.z, t.field_0x344);
   }
-  ::zm::dev(
+  ::zm::Dev(
       "lighttrace type {} amb {},{},{} kcol {},{},{} C0 {},{},{} lit {} flame {:.0f},{:.0f},{:.0f} eye {:.0f},{:.0f},{:.0f}:{}",
       static_cast<int>(t.Type), t.AmbCol.r, t.AmbCol.g, t.AmbCol.b,
       t.TevKColor.r, t.TevKColor.g, t.TevKColor.b, t.TevColor.r, t.TevColor.g,
@@ -479,7 +479,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eye_w) {
 // lab (ZM_DEV_HOUR=h): the time of day set to h o'clock once, as Link is first
 // drawn (lighting checks: noon, dusk, night in the same spot); TP Link's lab
 // too
-void dev_lab_hour() {
+void DevLabHour() {
   static const char* s_hour = std::getenv("ZM_DEV_HOUR");
   static bool s_done = false;
   if (s_hour == nullptr || s_done) {
@@ -487,7 +487,7 @@ void dev_lab_hour() {
   }
   s_done = true;
   dComIfGs_setTime(static_cast<f32>(std::atof(s_hour)) * 15.0f);
-  ::zm::dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
+  ::zm::Dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
 }
 
 // The toon band's light (GX light 1): it took light 0's direction, and light 0
@@ -576,12 +576,12 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     return;
   }
   J3DModelData* data = model->getModelData();
-  dev_mat_dump(data, "WW");
+  DevMatDump(data, "WW");
   if (link && link->mpLinkModel) {
-    dev_mat_dump(link->mpLinkModel->getModelData(), "TP");
+    DevMatDump(link->mpLinkModel->getModelData(), "TP");
   }
   if (lit) {
-    dev_lab_hour();
+    DevLabHour();
     g_env_light.settingTevStruct(light_type_, &link->current.pos,
                                  &link->tevStr);
     // TP's lantern light (env light slot 0, dKy_WolfEyeLight_set) lights him
@@ -604,7 +604,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // TP's background had loaded (dKy_GlobalLight_set: TP's BG light set, not
     // TP Link's; lights set for him never reached him). His materials take a
     // copy of TP's lights as set for him now; each of his material packets
-    // loads them before it draws (on_mat_packet_draw).
+    // loads them before it draws (OnMatPacketDraw).
     for (int k = 0; k < 6; ++k) {
       *own_lights_[k].getLightInfo() = *link->tevStr.mLights[k].getLightInfo();
     }
@@ -642,7 +642,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // his body (WW's own instance of cl)
     if (data == cl_data_ && only_material == nullptr) {
       MtxP e = model->getAnmMtx(kJntClEye);
-      dev_light_trace(link, cXyz(e[0][3], e[1][3], e[2][3]));
+      DevLightTrace(link, cXyz(e[0][3], e[1][3], e[2][3]));
     }
   }
 
@@ -667,7 +667,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
   // GX light 1 is TP's background "active light" (a BG part's lamp, black when
   // there is none), loaded once for the scene (dKy_GlobalLight_set) and never
   // per material: what his materials load there stays for everything TP draws
-  // after them, so on_mat_packet_draw puts TP's back.
+  // after them, so OnMatPacketDraw puts TP's back.
   for (u16 i = 0; i < data->getMaterialNum(); ++i) {
     J3DMaterial* m = data->getMaterialNodePointer(i);
     m->setLight(1, toon_light_.get());
@@ -727,7 +727,7 @@ namespace {
 // house's doorway glowed white; normal under TP Link). After each of his
 // materials, TP's lights are loaded back, as TP itself does around its own
 // special draws (dMdl_c::draw: dKy_setLight_again).
-void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
+void OnMatPacketDraw(ModContext*, void* args, void*, void*) {
   J3DMatPacket* pkt = mods::arg<J3DMatPacket*>(args, 0);
   J3DMaterial* m = pkt->getMaterial();
   // his materials: TP's lights 2..7 as set for him (his packets' display lists
@@ -758,8 +758,8 @@ void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
-ModResult install_hd_link_hooks(ModError* error) {
-  if (mods::hook::replace<MatPacketDraw>(on_mat_packet_draw) != MOD_OK) {
+ModResult InstallHdLinkHooks(ModError* error) {
+  if (mods::hook::replace<MatPacketDraw>(OnMatPacketDraw) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook J3DMatPacket::draw");
   }

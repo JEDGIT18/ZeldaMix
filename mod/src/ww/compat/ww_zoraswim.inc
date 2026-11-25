@@ -127,7 +127,7 @@ BOOL zm_zora_dive(daPy_lk_c* b) {
   s_zs_speed = b->mNormalSpeed;
   s_zs_max = sw->mUnderwaterMaxSpeed;
   s_zs_yaw = b->shape_angle.y;
-  ::zm::dev("zora: dive");
+  ::zm::Dev("zora: dive");
   return FALSE;
 }
 
@@ -150,7 +150,7 @@ void zm_zora_water_entry(daPy_lk_c* b) {
   const f32 was = b->speed.y;
   b->speed.y = std::min(0.0f, std::max(0.75f * b->mOldSpeed.y,
                                        zm_tp_swim(a)->mStandingMaxFallSpeed));
-  ::zm::dev(
+  ::zm::Dev(
       "zora: into the water from the air, speed {:.1f} (WW {:.1f}, fall {:.1f})",
       b->speed.y, was, b->mOldSpeed.y);
 }

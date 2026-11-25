@@ -22,7 +22,7 @@ void leaf_lab(::daAlink_c* alink) {
   if (std::getenv("ZM_DEV_GLIDETRACE") &&
       g_body->mCurProc == ww::daPy_lk_c::daPyProc_FAN_GLIDE_e) {
     J3DModel* m = g_body->mpEquipItemModel;
-    ::zm::dev(
+    ::zm::Dev(
         "glide: equip {:#x} model {} joints {} base ({:.0f}, {:.0f}, {:.0f}) j0 ({:.0f}, {:.0f}, {:.0f}) scale {:.2f}",
         int(g_body->mEquipItem), (void*)m,
         m ? int(m->getModelData()->getJointNum()) : -1,
@@ -61,7 +61,7 @@ void leaf_lab(::daAlink_c* alink) {
     if (yaw >= 0.0f) {
       g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
     }
-    ::zm::dev("lab: leaf drop at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+    ::zm::Dev("lab: leaf drop at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     break;
   }
   std::fclose(f);

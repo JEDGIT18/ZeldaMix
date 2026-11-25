@@ -107,7 +107,7 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
   ::zm::ww_request_handoff("board");  // TP's code runs the hop this frame
-  ::zm::dev(
+  ::zm::Dev(
       "board: get on the ice leaf at ({:.0f}, {:.0f}, {:.0f}), {:.0f} away",
       leaf->current.pos.x, leaf->current.pos.y, leaf->current.pos.z, d.absXZ());
   return TRUE;
@@ -172,7 +172,7 @@ void zm_board_pre(daPy_lk_c* b) {
       b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     b->shape_angle.y = a->shape_angle.y;
     b->procBackJump_init();
-    ::zm::dev("board: off the leaf - WW back flip (TP back jump)");
+    ::zm::Dev("board: off the leaf - WW back flip (TP back jump)");
   }
   s_bd_back_jump = false;
 }
@@ -191,7 +191,7 @@ void zm_board_frame(daPy_lk_c* b) {
   if (static bool s_lab = std::getenv("ZM_DEV_ICELEAF") != nullptr; s_lab) {
     s_lab = false;
     ::dComIfGs_onEventBit(::dSv_event_flag_c::saveBitLabels[0x134]);
-    ::zm::dev("lab: event bit F_0308 on (ice leaf drops)");
+    ::zm::Dev("lab: event bit F_0308 on (ice leaf drops)");
   }
   // lab: ZM_DEV_ICELEAFPOS=x,y,z,yawDeg - put there once, after Yeto's summit
   // scene (which places Link)
@@ -216,7 +216,7 @@ void zm_board_frame(daPy_lk_c* b) {
       b->mAcch.ClrGroundHit();
       b->mAcch.m_ground_h = -G_CM3D_F_INF;
       b->shape_angle.y = b->current.angle.y = s16(yaw * 182.044f);
-      ::zm::dev("lab: ice leaf spot ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+      ::zm::Dev("lab: ice leaf spot ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     }
   }
   // dev: the ice leaf's mode as it changes (0 in the tree, 1 falling, 2 lying
@@ -227,7 +227,7 @@ void zm_board_frame(daPy_lk_c* b) {
             (::daObjIceLeaf_c*)::fopAcM_SearchByName(::fpcNm_Obj_IceLeaf_e)) {
       if (int(lf->mMode) != s_mode) {
         s_mode = lf->mMode;
-        ::zm::dev(
+        ::zm::Dev(
             "board: ice leaf mode {} action {} at ({:.0f}, {:.0f}, {:.0f}), Link {:.0f} away",
             s_mode, int(lf->mAction), lf->current.pos.x, lf->current.pos.y,
             lf->current.pos.z, lf->current.pos.abs(b->current.pos));
@@ -247,14 +247,14 @@ void zm_board_frame(daPy_lk_c* b) {
           b->mAcch.ClrGroundHit();
           b->mAcch.m_ground_h = -G_CM3D_F_INF;
           b->shape_angle.y = b->current.angle.y = s16(ang + 0x8000);
-          ::zm::dev("lab: put by the ice leaf");
+          ::zm::Dev("lab: put by the ice leaf");
         }
       }
     }
   }
   if (b->checkResetFlg0(daPy_lk_c::daPyRFlg0_FRONT_ROLL_CRASH)) {
     a->onResetFlg0(::daPy_py_c::RFLG0_FRONT_ROLL_CRASH);
-    ::zm::dev("roll crash at ({:.0f}, {:.0f}, {:.0f})", b->current.pos.x,
+    ::zm::Dev("roll crash at ({:.0f}, {:.0f}, {:.0f})", b->current.pos.x,
               b->current.pos.y, b->current.pos.z);
   } else {
     a->offResetFlg0(::daPy_py_c::RFLG0_FRONT_ROLL_CRASH);
@@ -268,7 +268,7 @@ void zm_board_frame(daPy_lk_c* b) {
     static int s_wait = 0;
     if (s_bd_lab_put && ++s_wait == 60) {
       a->onResetFlg0(::daPy_py_c::RFLG0_FRONT_ROLL_CRASH);
-      ::zm::dev("lab: roll crash flag set (ice leaf drop)");
+      ::zm::Dev("lab: roll crash flag set (ice leaf drop)");
     }
   }
 }
@@ -303,7 +303,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
         std::sscanf(s_bp, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) == 4) {
       a->current.pos = a->old.pos = p;
       a->shape_angle.y = a->current.angle.y = s16(yaw * 182.044f);
-      ::zm::dev("lab: board put at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+      ::zm::Dev("lab: board put at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     }
   }
   b->m34C2 = 0;
@@ -323,7 +323,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->deleteEquipItem(FALSE);
     }
     b->setSwordModel(TRUE);
-    ::zm::dev("board: sword out");
+    ::zm::Dev("board: sword out");
   } else if (!tp_sword && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
     b->deleteEquipItem(FALSE);
   }
@@ -333,7 +333,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
       b->setSingleMoveAnime(daPy_lk_c::ANM_CUTTURN, 1.0f, 0.0f, -1, 2.0f);
       puppet_anm = daPy_lk_c::ANM_CUTTURN;
-      ::zm::dev("board: spin attack");
+      ::zm::Dev("board: spin attack");
     }
     return true;
   }
@@ -346,7 +346,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     b->setActAnimeUpper(
         left ? dRes_INDEX_LKANM_BCK_CUTL_e : dRes_INDEX_LKANM_BCK_CUTR_e,
         daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 2.0f);
-    ::zm::dev("board: swing {}", left ? "left" : "right");
+    ::zm::Dev("board: swing {}", left ? "left" : "right");
   } else if (tp_proc != ::daAlink_c::PROC_BOARD_CUT &&
              last == ::daAlink_c::PROC_BOARD_CUT) {
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 4.0f);
@@ -355,7 +355,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     // the Spinner stance (user)
     b->setSingleMoveAnime(daPy_lk_c::ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);
     puppet_anm = daPy_lk_c::ANM_ATNJLLAND;
-    ::zm::dev("board: riding (WW stance)");
+    ::zm::Dev("board: riding (WW stance)");
   }
   // TP's landing (setBoardLandAnime: JUMP / TURN / CUT_TURN back on the snow):
   // a dip
@@ -458,6 +458,6 @@ bool zm_board_tp_voice(u32 tp_voice) {
     s_bd_reswing = true;
   }
   b->voiceStart(u32(v));
-  ::zm::dev("board: TP voice {:#x} -> WW voice {}", tp_voice, v);
+  ::zm::Dev("board: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }

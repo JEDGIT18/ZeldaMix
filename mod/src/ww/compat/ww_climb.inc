@@ -78,7 +78,7 @@ void zm_vjump_init(daPy_lk_c* b) {
   s_vj_extra = std::max(0.0f, (b->m3724.y - b->current.pos.y) -
                                   b->m_HIO->mWallCatch.m.field_0x18);
   if (s_vj_extra > 0.0f) {
-    ::zm::dev("climb: ledge {:.0f} up, hop {:.0f}",
+    ::zm::Dev("climb: ledge {:.0f} up, hop {:.0f}",
               b->m3724.y - b->current.pos.y, s_vj_extra);
   }
 }

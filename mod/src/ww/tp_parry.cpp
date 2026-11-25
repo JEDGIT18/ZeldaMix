@@ -424,7 +424,7 @@ void tp_parry_spend(const fopAc_ac_c* a) {
   for (const Spent& sp : s_spent) {
     n += sp.id != fpcM_ERROR_PROCESS_ID_e;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "parry: {} ({}) hit him at frame {:.1f}: no chance for the rest of that attack ({} enem{} spent)",
       w.what, static_cast<int>(id), w.now, n, n == 1 ? "y" : "ies");
 }
@@ -739,7 +739,7 @@ void gnd_lab(b_gnd_class* g) {
       g->current.pos.x = g->old.pos.x = x;
       g->current.pos.z = g->old.pos.z = z;
       g->current.angle.y = g->shape_angle.y = g->mPlayerAngleY;
-      ::zm::dev("gnd lab: put at ({:.0f}, {:.0f})", x, z);
+      ::zm::Dev("gnd lab: put at ({:.0f}, {:.0f})", x, z);
     }
   }
   if (s_atk == nullptr) {
@@ -757,7 +757,7 @@ void gnd_lab(b_gnd_class* g) {
   }
   g->mActionMode = 11;
   g->mMoveMode = static_cast<s16>(std::atoi(s_at));
-  ::zm::dev("gnd lab: attack mode {} at dist {:.0f}",
+  ::zm::Dev("gnd lab: attack mode {} at dist {:.0f}",
             static_cast<int>(g->mMoveMode), g->mPlayerDistXZ);
   while (*s_at != 0 && *s_at != ',') {
     ++s_at;
@@ -792,7 +792,7 @@ void gnd_scan(const fopAc_ac_c* link) {
     static int s_life = -1;
     const int life = static_cast<int>(dComIfGs_getLife());
     if (life != s_life) {
-      ::zm::dev(
+      ::zm::Dev(
           "gndscan: Link's life {} -> {} at ({:.0f}, {:.0f}, {:.0f}) while act {} mode {} f {:.0f}",
           s_life, life, link->current.pos.x, link->current.pos.y,
           link->current.pos.z, static_cast<int>(g->mActionMode),
@@ -806,7 +806,7 @@ void gnd_scan(const fopAc_ac_c* link) {
                   (g->mAnmID & 0xFF);
   const f32 f = g->mpModelMorf->getFrame();
   if (key != s_key) {
-    ::zm::dev(
+    ::zm::Dev(
         "gndscan: act {} mode {} anm {:#x} ({:.0f} frames) dist {:.0f} hp {} timer {} hits {} downs {} demo {}",
         static_cast<int>(g->mActionMode), static_cast<int>(g->mMoveMode),
         g->mAnmID, g->mpModelMorf->getEndFrame(), g->mPlayerDistXZ,
@@ -844,7 +844,7 @@ void gnd_scan(const fopAc_ac_c* link) {
     rel(base, &bf, &bl, &bu);
     rel(tip, &tf, &tl, &tu);
   }
-  ::zm::dev(
+  ::zm::Dev(
       "gndatk: mode {} anm {:#x} f {:.1f} at {} ({:.0f},{:.0f},{:.0f}) r {:.0f} hilt ({:.0f},{:.0f},{:.0f}) tip ({:.0f},{:.0f},{:.0f}) spd {:.0f} timer {} "
       "dist {:.0f} side {:.0f} hit {}",
       static_cast<int>(g->mMoveMode), g->mAnmID, f, on ? "ON" : "off", af, al,
@@ -869,7 +869,7 @@ void gg_scan(const fopAc_ac_c* link) {
   static int s_hp = -1, s_life = -1, s_key = -1;
   const int life = static_cast<int>(dComIfGs_getLife());
   if (life != s_life) {
-    ::zm::dev(
+    ::zm::Dev(
         "ggscan: Link life {} -> {} while act {} sub {} mode {} anm {:#x} f {:.0f}",
         s_life, life, static_cast<int>(e->mAction),
         static_cast<int>(e->mSubAction), static_cast<int>(e->mMode), e->mAnm,
@@ -877,7 +877,7 @@ void gg_scan(const fopAc_ac_c* link) {
     s_life = life;
   }
   if (a->health != s_hp) {
-    ::zm::dev("ggscan: B_GG hp {} -> {} met {} act {} sub {} mode {} anm {:#x}",
+    ::zm::Dev("ggscan: B_GG hp {} -> {} met {} act {} sub {} mode {} anm {:#x}",
               s_hp, static_cast<int>(a->health),
               static_cast<int>(e->field_0x5b1), static_cast<int>(e->mAction),
               static_cast<int>(e->mSubAction), static_cast<int>(e->mMode),
@@ -892,7 +892,7 @@ void gg_scan(const fopAc_ac_c* link) {
     const f32 dx = a->current.pos.x - link->current.pos.x,
               dz = a->current.pos.z - link->current.pos.z;
     const f32 dy = a->current.pos.y - link->current.pos.y;
-    ::zm::dev(
+    ::zm::Dev(
         "ggscan: act {} sub {} mode {} anm {:#x} f {:.0f} hp {} met {} dist {:.0f} dy {:.0f} win_type {} A {:#x}",
         static_cast<int>(e->mAction), static_cast<int>(e->mSubAction),
         static_cast<int>(e->mMode), e->mAnm,
@@ -920,7 +920,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
       char buf[64] = {};
       JMSMesgEntry_c entry;
       ::dMeter2Info_getStringKana(kActionMsg[i], buf, &entry);
-      ::zm::dev("parry: TP A label {:#04x} msg {} = \"{}\"", i, kActionMsg[i],
+      ::zm::Dev("parry: TP A label {:#04x} msg {} = \"{}\"", i, kActionMsg[i],
                 buf);
     }
   }
@@ -947,7 +947,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
       csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
       s_foe = ::fopAcM_create(f.name, param, &pos, fopAcM_GetRoomNo(link), &ang,
                               nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "parry lab: spawned {} (profile {:#x} param {:#x}) proc {} at ({:.0f},{:.0f},{:.0f})",
           key, static_cast<int>(f.name), param, static_cast<int>(s_foe), pos.x,
           pos.y, pos.z);
@@ -958,7 +958,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
                   pos.z - 220.0f * cM_ssin(yaw));
         const fpc_ProcID id2 = ::fopAcM_create(
             f.name, param, &pos2, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-        ::zm::dev(
+        ::zm::Dev(
             "parry lab: spawned a second {} proc {} at ({:.0f},{:.0f},{:.0f})",
             key, static_cast<int>(id2), pos2.x, pos2.y, pos2.z);
       }
@@ -974,13 +974,13 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   static int s_health = -1;
   if (e == nullptr) {
     if (s_health != -2) {
-      ::zm::dev("parry lab: foe gone");
+      ::zm::Dev("parry lab: foe gone");
     }
     s_health = -2;
     return;
   }
   if (e->health != s_health) {
-    ::zm::dev("parry lab: foe health {} -> {}", s_health,
+    ::zm::Dev("parry lab: foe health {} -> {}", s_health,
               static_cast<int>(e->health));
     s_health = e->health;
   }
@@ -995,14 +995,14 @@ void tp_parry_lab(const fopAc_ac_c* link) {
   if (kDevParryFoeFullOn && e->health > 0 && e->health < s_max_health) {
     const_cast<fopAc_ac_c*>(e)->health = static_cast<s16>(s_max_health);
     s_health = s_max_health;
-    ::zm::dev("parry lab: foe health topped up to {}", s_max_health);
+    ::zm::Dev("parry lab: foe health topped up to {}", s_max_health);
   }
   const ParryWindow& w = tp_parry_window(e);
   const bool open = w.type != 0 && w.now >= w.start - 1.5f;
   if (open != s_open) {
     const f32 dx = e->current.pos.x - link->current.pos.x,
               dz = e->current.pos.z - link->current.pos.z;
-    ::zm::dev(
+    ::zm::Dev(
         "parry lab: {} window {} type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} (reach {:.0f}) A shows {:#x}",
         w.what[0] ? w.what : "attack", open ? "OPEN" : "closed",
         static_cast<int>(w.type), w.now, w.start, w.end,

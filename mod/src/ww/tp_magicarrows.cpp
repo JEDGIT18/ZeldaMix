@@ -89,7 +89,7 @@ void fire_arrow_probe(const cXyz& pos) {
   p.sph.SetC(pos);
   p.sph.OnAtSetBit();
   p.frames = 1;
-  ::zm::dev("fire arrow: torch probe at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
+  ::zm::Dev("fire arrow: torch probe at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
             pos.z);
 }
 
@@ -154,7 +154,7 @@ void arrow_lab() {
     csXyz ang(0, static_cast<s16>(yaw + 0x8000), k.angle_z);
     const fpc_ProcID id = fopAcM_create(
         k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev("lab: arrow gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: arrow gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               k.name, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }

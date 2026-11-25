@@ -3,7 +3,7 @@
 // Armor = rs9f's "Blue Tunic", Magic Armor = Fangal_Airbag's "Link with red
 // clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). The two
 // tunics are never bundled: the user's own downloads, converted from <mod
-// data>/packs/<zora|magic> (hd/convert.cpp tunic_pack) to
+// data>/packs/<zora|magic> (hd/convert.cpp TunicPack) to
 // bti/linktex_<armour>.bti; without one he keeps his green tunic in that
 // armour. WW swaps his casual clothes the same way: the linktexS3TC entry in
 // cl's texture table. (WW's own mpCurrLinktex stays null here: it skips the
@@ -135,7 +135,7 @@ void zm_armour_tunic(daPy_lk_c* b) {
       u16(no),
       want ? *want : *reinterpret_cast<const ResTIMG*>(s_green_tunic.data()));
   s_tunic_on = want;
-  ::zm::dev("tunic: {}", want == s_casual  ? "casual (Ordon clothes)"
+  ::zm::Dev("tunic: {}", want == s_casual  ? "casual (Ordon clothes)"
                          : want == s_zora  ? "blue (Zora Armor)"
                          : want == s_magic ? "red (Magic Armor)"
                                            : "green");

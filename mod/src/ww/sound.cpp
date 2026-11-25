@@ -1,6 +1,6 @@
 // Wind Waker Link's sounds, played natively through TP's audio engine (JAudio2)
 // from Wind Waker HD's own sound data (copied into the HD cache by
-// hd/convert.cpp copy_ww_audio): WW's sound table and instrument banks
+// hd/convert.cpp CopyWwAudio): WW's sound table and instrument banks
 // (JaiInit.aaf), its sound-effect sequence (se.bms) and wave archives (*.aw).
 //
 // Each WW sound effect is a small program in the sound-effect sequence. This
@@ -164,7 +164,7 @@ bool load_data_now() {
     return d.ok;
   }
   d.tried = true;
-  const std::string dir = hd_cache_dir() + "/sound/";
+  const std::string dir = HdCacheDir() + "/sound/";
   d.aaf = read_all(dir + "JaiInit.aaf");
   d.seq = read_all(dir + "se.bms");
   d.bdt = read_all(dir + "JaiSeq.bdt");
@@ -236,7 +236,7 @@ bool load_data_now() {
   }
   find_dispatch(d);
   d.ok = d.table != 0 && !d.waves.empty() && d.dispatch[2] != 0;
-  ::zm::dev(
+  ::zm::Dev(
       "WW sounds: {} waves in {} archives, {} banks, dispatch cat1 {:#x} cat2 {:#x} cat3 {:#x} -> {}",
       d.waves.size(), d.aw.size(), d.ibnk.size(), d.dispatch[1], d.dispatch[2],
       d.dispatch[3], d.ok ? "ok" : "FAILED");
@@ -392,7 +392,7 @@ f32 effect_y(const u8* e, bool sense, int key, int vel) {
 bool use_vmap(const u8* vm, NoteParams& np, u32 vbank, int prog, int key) {
   const auto s = g_data.slot_of.find(rd32(vm + 4));
   if (s == g_data.slot_of.end()) {
-    ::zm::dev("WW sound: wave {:#x} not loaded (bank {:#x} prog {} key {})",
+    ::zm::Dev("WW sound: wave {:#x} not loaded (bank {:#x} prog {} key {})",
               rd32(vm + 4), vbank, prog, key);
     return false;
   }
@@ -857,7 +857,7 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
   const int prog = t->regs[6] & 0xFF;
   NoteParams np;
   if (prog < 0xF0 && !resolve_inst(vbank, prog, key, vel, np)) {
-    ::zm::dev(
+    ::zm::Dev(
         "WW sound {:#x}: no instrument for bank {:#x} prog {} key {} vel {}",
         t->sound->id, vbank, prog, key, vel);
     return nullptr;
@@ -1281,7 +1281,7 @@ void run(Track* t) {
   }
   if (r.bad || t->alive) {
     if (r.bad) {
-      ::zm::dev("WW sound {:#x}: track ran off the sequence", t->sound->id);
+      ::zm::Dev("WW sound {:#x}: track ran off the sequence", t->sound->id);
     }
     t->alive = false;
   }
@@ -1592,7 +1592,7 @@ u32 ww_music_start(int index, f32 fade_seconds) {
   new_track(s.get(), nullptr, 0);
   const u32 h = s->handle;
   g_sounds.push_back(std::move(s));
-  ::zm::dev("WW music {} started ({} bytes)", index, size);
+  ::zm::Dev("WW music {} started ({} bytes)", index, size);
   return h;
 }
 
@@ -1747,7 +1747,7 @@ void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb) {
   static const bool kDevVoiceTraceOn =
       std::getenv("ZM_DEV_VOICETRACE") != nullptr;
   if (kDevVoiceTraceOn && (ww_se & 0xFF00) == 0x1800) {
-    ::zm::dev("voices: WW voice SE {:#x} started as a plain SE", ww_se);
+    ::zm::Dev("voices: WW voice SE {:#x} started as a plain SE", ww_se);
   }
   ww_se_start(ww_se, pos, param, reverb);
 }
@@ -1789,7 +1789,7 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
     static const bool kDevVoiceTraceOn =
         std::getenv("ZM_DEV_VOICETRACE") != nullptr;
     if (kDevVoiceTraceOn) {
-      ::zm::dev("voices: WW voice {} plays {:#x}", voice, se);
+      ::zm::Dev("voices: WW voice {} plays {:#x}", voice, se);
     }
     return;
   }
@@ -1797,7 +1797,7 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
   if (std::find(s_unmapped.begin(), s_unmapped.end(), voice) ==
       s_unmapped.end()) {
     s_unmapped.push_back(voice);
-    ::zm::dev("WW voice {} has no sound (sheets/ww_voices.json)", voice);
+    ::zm::Dev("WW voice {} has no sound (sheets/ww_voices.json)", voice);
   }
 }
 

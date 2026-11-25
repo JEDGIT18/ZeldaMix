@@ -257,12 +257,12 @@ void lab_table_dump() {
     }
     if (s || l) {
       ++with_magic;
-      zm::dev(
+      zm::Dev(
           "table {}: small magic x{} large magic x{} ({:02x} {:02x} {:02x} {:02x} ...)",
           i, s, l, row[0], row[1], row[2], row[3]);
     }
   }
-  zm::dev("tables: {} of {} hold magic", with_magic, n);
+  zm::Dev("tables: {} of {} hold magic", with_magic, n);
 }
 
 // ZM_DEV_MAGICSAVE=frames: writes the game to its memory card slot that many
@@ -297,7 +297,7 @@ void lab_save() {
     dComIfGs_setMemoryToCard(s_buf, dComIfGs_getDataNum());
     mDoMemCdRWm_SetCheckSumGameData(s_buf, dComIfGs_getDataNum());
     g_mDoMemCd_control.save(s_buf, sizeof(s_buf), 0);
-    zm::dev("lab: saving slot {} (card load {}) with magic {}/{}",
+    zm::Dev("lab: saving slot {} (card load {}) with magic {}/{}",
             static_cast<int>(dComIfGs_getDataNum()) + 1, st,
             static_cast<int>(dComIfGs_getMagic()),
             static_cast<int>(dComIfGs_getMaxMagic()));
@@ -307,7 +307,7 @@ void lab_save() {
     if (r == 0) {
       return;
     }
-    zm::dev("lab: save {}", r == 1 ? "written" : "FAILED");
+    zm::Dev("lab: save {}", r == 1 ? "written" : "FAILED");
     s_state = 3;
   }
 }
@@ -322,7 +322,7 @@ void lab_magic() {
     if (const char* h = std::getenv("ZM_DEV_HURRICANE");
         h != nullptr && *h == '1') {
       hurricane_grant();
-      zm::dev("lab: Hurricane Spin learned");
+      zm::Dev("lab: Hurricane Spin learned");
     }
   }
   static bool s_done = false;
@@ -344,7 +344,7 @@ void lab_magic() {
       }
       dComIfGs_setMagic(static_cast<u8>(
           now > dComIfGs_getMaxMagic() ? dComIfGs_getMaxMagic() : now));
-      zm::dev("lab: magic {}/{} (flag {})",
+      zm::Dev("lab: magic {}/{} (flag {})",
               static_cast<int>(dComIfGs_getMagic()),
               static_cast<int>(dComIfGs_getMaxMagic()),
               static_cast<int>(dComIfGs_isGetMagicUseFlag()));
@@ -355,7 +355,7 @@ void lab_magic() {
   if (kHaveCost && s_cost[1] > 0 && magic_granted() &&
       g_frame % static_cast<u32>(s_cost[1]) == 0) {
     dComIfGp_setItemMagicCount(static_cast<s16>(-s_cost[0]));
-    zm::dev("lab: magic cost {}", s_cost[0]);
+    zm::Dev("lab: magic cost {}", s_cost[0]);
   }
   // ZM_DEV_MAGICUP=frames: WW's upgrade after that many frames (the meter
   // grows)
@@ -363,7 +363,7 @@ void lab_magic() {
   static const bool kHaveUp = env_ints("ZM_DEV_MAGICUP", s_up, 1) > 0;
   if (kHaveUp && g_frame == static_cast<u32>(s_up[0])) {
     magic_upgrade();
-    zm::dev("lab: magic upgrade");
+    zm::Dev("lab: magic upgrade");
   }
   // ZM_DEV_JARDROP=frames[,dist[,still]]: a drop from a TP table that rolls
   // hearts/rupees, `dist` in front of him (still=1: not launched, so he can
@@ -391,7 +391,7 @@ void lab_magic() {
         pos.x += cM_ssin(pl->shape_angle.y) * s_drop[1];
         pos.z += cM_scos(pl->shape_angle.y) * s_drop[1];
         pos.y += 50.0f;
-        zm::dev("lab: table {} drop", table);
+        zm::Dev("lab: table {} drop", table);
         f32 zero = 0.0f, up = 0.0f;
         fopAcM_createItemFromTable(
             &pos, table, -1, fopAcM_GetRoomNo(pl), nullptr, 0, nullptr,
@@ -408,7 +408,7 @@ void trace_changes() {
   const int magic = dComIfGs_getMagic(), max = dComIfGs_getMaxMagic();
   if (magic != s_magic || max != s_max) {
     if (max != 0 || s_max > 0) {
-      zm::dev("magic: {}/{}", magic, max);
+      zm::Dev("magic: {}/{}", magic, max);
     }
     s_magic = magic;
     s_max = max;
@@ -587,7 +587,7 @@ void on_table_roll(ModContext*, void* args, void* retval, void*) {
     if (cM_rndF(100.0f) < static_cast<float>(chance)) {
       const u8 jar =
           cM_rndF(100.0f) < static_cast<float>(t.large) ? kLargeJar : kSmallJar;
-      zm::dev("magic jar: table {} {} -> {}", static_cast<int>(table),
+      zm::Dev("magic jar: table {} {} -> {}", static_cast<int>(table),
               static_cast<int>(item),
               jar == kLargeJar ? "large jar" : "small jar");
       item = jar;
@@ -631,7 +631,7 @@ void on_item_get_next(ModContext*, void* args, void*, void*) {
               0);
   // TP item_func_S/L_MAGIC: magic count +4 / +8 (= WW's)
   execItemGet(it->m_itemNo);
-  zm::dev("magic jar picked up: {}",
+  zm::Dev("magic jar picked up: {}",
           it->m_itemNo == kLargeJar ? "large +8" : "small +4");
 }
 
@@ -678,7 +678,7 @@ J3DModel* jar_model(daItem_c* it) {
   if (!data) {
     u8* bmd = ww_res_load(large ? "always/mpodb.bmd" : "always/mpoda.bmd");
     if (!bmd) {
-      zm::dev("magic jar: always/mpoda.bmd / mpodb.bmd missing (reconvert)");
+      zm::Dev("magic jar: always/mpoda.bmd / mpodb.bmd missing (reconvert)");
       g_jar_missing = true;
       return nullptr;
     }
@@ -812,25 +812,25 @@ int magic_shown() {
 ModResult install_magic_hooks(ModError*) {
   install_telescope_hooks();
   if (mods::hook::replace<Meter2Execute>(on_meter2_execute) != MOD_OK) {
-    zm::dev("magic: could not hook dMeter2_Execute");
+    zm::Dev("magic: could not hook dMeter2_Execute");
   }
   if (mods::hook::replace<Meter2DrawDraw>(on_meter2_draw) != MOD_OK) {
-    zm::dev("magic: could not hook dMeter2Draw_c::draw");
+    zm::Dev("magic: could not hook dMeter2Draw_c::draw");
   }
   if (mods::hook::replace<ItemNoFromTable>(on_table_roll) != MOD_OK) {
-    zm::dev("magic: could not hook fopAcM_getItemNoFromTableNo");
+    zm::Dev("magic: could not hook fopAcM_getItemNoFromTableNo");
   }
   if (mods::hook::replace<CheckItemNo>(on_check_itemno) != MOD_OK) {
-    zm::dev("magic: could not hook check_itemno");
+    zm::Dev("magic: could not hook check_itemno");
   }
   if (mods::hook::replace<ItemGetNext>(on_item_get_next) != MOD_OK) {
-    zm::dev("magic: could not hook daItem_c::itemGetNextExecute");
+    zm::Dev("magic: could not hook daItem_c::itemGetNextExecute");
   }
   if (mods::hook::replace<ItemDraw>(on_item_draw) != MOD_OK) {
-    zm::dev("magic: could not hook daItem_Draw");
+    zm::Dev("magic: could not hook daItem_Draw");
   }
   if (mods::hook::replace<ItemExecute>(on_item_execute) != MOD_OK) {
-    zm::dev("magic: could not hook daItem_Execute");
+    zm::Dev("magic: could not hook daItem_Execute");
   }
   return MOD_OK;
 }

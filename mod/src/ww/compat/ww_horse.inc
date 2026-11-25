@@ -166,7 +166,7 @@ bool zm_horse_proc(int p) {
 // TP's Clawshot pulling him off her (critic: TP's rules - on a hookable spot
 // TP's procHorseHookshot* flies TP Link off Epona: PROC_HOOKSHOT_FLY 0xc6, then
 // its wall / ceiling hang 0xc7..0xcb): TP's code keeps running him through
-// those procs (hooks.cpp tp_horse: the "horse" hand-off), he drawn in WW's own
+// those procs (hooks.cpp TpHorse: the "horse" hand-off), he drawn in WW's own
 // hookshot flight and hang poses with his claw and chain at TP's; WW's code
 // takes him back once TP is in a plain proc again, his hookshot put away first
 // (WW's hookshot without its WW actor crashed WW's next item check). Worked out
@@ -234,7 +234,7 @@ void zm_horse_flip_start(::daAlink_c* a) {
   b->m3688.y = s_hs_flip_ground + b->m_HIO->mBackJump.m.field_0x1C + 1.0f;
   // (TP's back jump's 5 frames of it: TP's proc no longer runs)
   a->offModeFlg(0x2000);
-  ::zm::dev(
+  ::zm::Dev(
       "horse: WW backflip off her from ({:.0f},{:.0f},{:.0f}) facing {:#x}",
       b->current.pos.x, b->current.pos.y, b->current.pos.z,
       int(u16(b->shape_angle.y)));
@@ -256,7 +256,7 @@ void zm_horse_flip_log(::daAlink_c* a) {
     s_watch = true;
     s_h_pos = h->current.pos;
     s_h_yaw = h->shape_angle.y;
-    ::zm::dev(
+    ::zm::Dev(
         "flipland start: her ({:.0f},{:.0f},{:.0f}) yaw {:#x} spd {:.1f} | TP ({:.0f},{:.0f},{:.0f})",
         s_h_pos.x, s_h_pos.y, s_h_pos.z, int(u16(s_h_yaw)), h->speedF,
         a->current.pos.x, a->current.pos.y, a->current.pos.z);
@@ -270,7 +270,7 @@ void zm_horse_flip_log(::daAlink_c* a) {
       (a->mProcID == ::daAlink_c::PROC_BACK_JUMP_LAND ||
        a->mProcID == ::daAlink_c::PROC_LAND)) {
     const cXyz l = local(a->current.pos);
-    ::zm::dev(
+    ::zm::Dev(
         "flipland TP: side {:.0f} back {:.0f} (ahead {:.0f}) yaw off {:#x}",
         l.x, -l.z, l.z, int(u16(s16(a->shape_angle.y - s_h_yaw))));
   }
@@ -278,7 +278,7 @@ void zm_horse_flip_log(::daAlink_c* a) {
   if (daPy_lk_c* b = daPy_getPlayerLinkActorClass();
       b != nullptr && s_watch && g_zm_hs_dbg == 8) {
     const cXyz l = local(b->current.pos);
-    ::zm::dev(
+    ::zm::Dev(
         "flipfly WW proc {} side {:.1f} back {:.1f} y {:.1f} | speed ({:.1f},{:.1f},{:.1f}) spF {:.1f} ang {:#x} m34C2 {} ccmove ({:.1f},{:.1f})",
         int(b->mCurProc), l.x, -l.z, b->current.pos.y, b->speed.x, b->speed.y,
         b->speed.z, b->speedF, int(u16(b->current.angle.y)), int(b->m34C2),
@@ -289,7 +289,7 @@ void zm_horse_flip_log(::daAlink_c* a) {
         (b->mCurProc == daPy_lk_c::daPyProc_BACK_JUMP_LAND_e ||
          b->mCurProc == daPy_lk_c::daPyProc_LAND_e)) {
       const cXyz l = local(b->current.pos);
-      ::zm::dev(
+      ::zm::Dev(
           "flipland WW: side {:.0f} back {:.0f} (ahead {:.0f}) yaw off {:#x}",
           l.x, -l.z, l.z, int(u16(s16(b->shape_angle.y - s_h_yaw))));
       s_watch = false;
@@ -316,7 +316,7 @@ void zm_horse_pull_frame(::daAlink_c* a) {
       a->checkHorseRide() || a->checkBoarRide() || zm_horse_proc(a->mProcID);
   if (zm_horse_pull_proc(a->mProcID)) {
     if (s_hs_on_her && !s_hs_pull) {
-      ::zm::dev("horse: TP's clawshot pulls him off her (TP proc {:#x})",
+      ::zm::Dev("horse: TP's clawshot pulls him off her (TP proc {:#x})",
                 int(a->mProcID));
     }
     s_hs_pull = s_hs_pull || s_hs_on_her;
@@ -339,7 +339,7 @@ void zm_horse_pull_frame(::daAlink_c* a) {
       b->deleteEquipItem(FALSE);
       b->mSightPacket.offDrawFlg();
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
-      ::zm::dev("horse: hand-back - his item put away (TP proc {:#x})",
+      ::zm::Dev("horse: hand-back - his item put away (TP proc {:#x})",
                 int(a->mProcID));
     }
     // and TP Link's clawshot, put away by TP's own code (deleteEquipItem): his
@@ -348,7 +348,7 @@ void zm_horse_pull_frame(::daAlink_c* a) {
     if (a->mEquipItem == ::dItemNo_HOOKSHOT_e ||
         a->mEquipItem == ::dItemNo_W_HOOKSHOT_e) {
       a->deleteEquipItem(FALSE, FALSE);
-      ::zm::dev("horse: hand-back - TP Link's clawshot put away");
+      ::zm::Dev("horse: hand-back - TP Link's clawshot put away");
     }
   }
   s_hs_on_her = on;
@@ -593,7 +593,7 @@ void* zm_horse_search_kolin(void* ac, void*) {
 }
 }  // namespace
 
-// hooks.cpp tp_horse: TP's clawshot pull off her runs (TP's code keeps him)
+// hooks.cpp TpHorse: TP's clawshot pull off her runs (TP's code keeps him)
 bool zm_horse_pulled(::daAlink_c* a) { return zm_hs_pulled(a); }
 
 // The A press on "Get on" (TP checkNextActionFromButton BUTTON_STATUS_GET_ON
@@ -606,7 +606,7 @@ BOOL zm_horse_start(daPy_lk_c* b, fopAc_ac_c* horse) {
   }
   if (::daAlink_c::checkStageName("F_SP103") &&
       ::fopAcIt_Judge((fopAcIt_JudgeFunc)zm_horse_search_kolin, nullptr)) {
-    ::zm::dev("horse: get on - Colin's no-ride talk (TP procWaitInit)");
+    ::zm::Dev("horse: get on - Colin's no-ride talk (TP procWaitInit)");
     return TRUE;  // (TP: procWaitInit; Colin's event runs)
   }
   // TP puts every item away (procHorseRideInit: deleteEquipItem)
@@ -641,14 +641,14 @@ BOOL zm_horse_start(daPy_lk_c* b, fopAc_ac_c* horse) {
     MtxP w = b->mpCLModel->getAnmMtx(u16(g_zm_hs_jnt[1]));
     s_hs_mount_drop = std::max(0.0f, (a->current.pos.y - b->current.pos.y) -
                                          (w[1][3] - b->current.pos.y));
-    ::zm::dev("horse: get on - TP hips {:.0f} over his feet, his {:.0f}",
+    ::zm::Dev("horse: get on - TP hips {:.0f} over his feet, his {:.0f}",
               a->current.pos.y - b->current.pos.y, w[1][3] - b->current.pos.y);
   }
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
   s_hs_hip_ok = false;
   ::zm::ww_request_handoff("horse");
-  ::zm::dev("horse: get on ({}) at ({:.0f}, {:.0f}, {:.0f}), TP mount side {}",
+  ::zm::Dev("horse: get on ({}) at ({:.0f}, {:.0f}, {:.0f}), TP mount side {}",
             fopAcM_GetName(horse) == ::fpcNm_HORSE_e ? "Epona" : "boar",
             horse->current.pos.x, horse->current.pos.y, horse->current.pos.z,
             int(a->field_0x2fc0));
@@ -676,7 +676,7 @@ void zm_horse_handoff(::daAlink_c* a) {
 bool zm_horse_check(daPy_lk_c* b) {
   // (dev HORSEDBG=9: what his attention holds, for a missing "Get on")
   if (g_zm_hs_dbg == 9 && (g_Counter.mTimer % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "hgeton: attn {} type {} lock {} ground {} | WW pos ({:.0f}, {:.0f}, {:.0f})",
         b->mpAttnActorA != nullptr ? fopAcM_getProcNameString(b->mpAttnActorA)
                                    : "-",
@@ -709,7 +709,7 @@ bool zm_horse_check(daPy_lk_c* b) {
   const BOOL clear = a->checkReinRideBgCheck();
   a->current.pos = keep;
   if (g_zm_hs_dbg == 9 && (g_Counter.mTimer % 30) == 0) {
-    ::zm::dev("hgeton: {} by its side, TP wall check clear {}",
+    ::zm::Dev("hgeton: {} by its side, TP wall check clear {}",
               fopAcM_getProcNameString(b->mpAttnActorA), int(clear));
   }
   if (!clear) {
@@ -779,7 +779,7 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
            s_hs_mouth_off;
     if (g_zm_hs_dbg == 7 && (g_Counter.mTimer % 10) == 0) {
       daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-      ::zm::dev(
+      ::zm::Dev(
           "hhook hang: place ({:.0f},{:.0f},{:.0f}) mouthOff ({:.0f},{:.0f},{:.0f}) hidden {} proc {}",
           pos->x, pos->y, pos->z, s_hs_mouth_off.x, s_hs_mouth_off.y,
           s_hs_mouth_off.z, b ? int(b->checkPlayerNoDraw()) : -1,
@@ -876,7 +876,7 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
         cXyz(g_zm_hs_hip[0], g_zm_hs_hip[1], g_zm_hs_hip[2]) - s_hs_hand_local);
     pos->set(hands.x + off_h.x, hands.y + off_h.y, hands.z + off_h.z);
     if (g_zm_hs_dbg == 2) {
-      ::zm::dev(
+      ::zm::Dev(
           "htrace place hands ({:.0f},{:.1f},{:.0f}) -> pos ({:.0f},{:.1f},{:.0f})",
           hands.x, hands.y, hands.z, pos->x, pos->y, pos->z);
     }
@@ -900,7 +900,7 @@ void zm_puppet_horse_place(::daAlink_c* tp, cXyz* pos, s16* yaw) {
     pos->y -= s_hs_mount_drop * (1.0f - t);
   }
   if (g_zm_hs_dbg == 2) {
-    ::zm::dev("htrace place pos ({:.0f},{:.1f},{:.0f}) hipLocal y {:.1f}",
+    ::zm::Dev("htrace place pos ({:.0f},{:.1f},{:.0f}) hipLocal y {:.1f}",
               pos->x, pos->y, pos->z, s_hs_hip_local.y);
   }
 }
@@ -922,7 +922,7 @@ void zm_horse_trace(const char* where) {
     MtxP t0 = tp->mpLinkModel->getAnmMtx(0),
          th2 = tp->mpLinkModel->getAnmMtx(2),
          tb = tp->mpLinkModel->getBaseTRMtx();
-    ::zm::dev(
+    ::zm::Dev(
         "htrace {} proc {:#x} f {:.1f} | TP pos y {:.1f} 3478 {:.1f} 2b98 {:.1f} 2b9c {:.1f} old y {:.1f} | base y {:.1f} j0 ({:.0f},{:.1f},{:.0f}) hip ({:.0f},{:.1f},{:.0f}) j2 y {:.1f}",
         where, int(tp->mProcID), tp->mUnderFrameCtrl[0].getFrame(),
         tp->current.pos.y, tp->field_0x3478, tp->field_0x2b98, tp->field_0x2b9c,
@@ -934,7 +934,7 @@ void zm_horse_trace(const char* where) {
   MtxP w = b->mpCLModel->getAnmMtx(u16(g_zm_hs_jnt[1]));
   MtxP r = b->mpCLModel->getAnmMtx(0);
   MtxP hd = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
-  ::zm::dev(
+  ::zm::Dev(
       "htrace {} proc {:#x} f {:.1f} | TP pos y {:.1f} hip ({:.0f},{:.1f},{:.0f}) | WW pos ({:.0f},{:.1f},{:.0f}) base y {:.1f} root y {:.1f} "
       "waist ({:.0f},{:.1f},{:.0f}) head y {:.1f} | proc {} f {:.2f} m34C2 {} m35C4 {:.1f} m3608 {:.1f}",
       where, int(tp->mProcID), tp->mUnderFrameCtrl[0].getFrame(),
@@ -1022,7 +1022,7 @@ void zm_horse_spin_trail(daPy_lk_c* b, ::daAlink_c* tp) {
       s_on = true;
       s_last = b->m36C4;
       pts[0] = s_last;
-      ::zm::dev("horse: WW spin trail on (upper frame {:.1f})", f);
+      ::zm::Dev("horse: WW spin trail on (upper frame {:.1f})", f);
       return;
     }
     // 10 points from last frame's sword to this one, swept round his body joint
@@ -1117,7 +1117,7 @@ void zm_horse_hook_tip(daPy_lk_c* b, ::daAlink_c* tp) {
       }
       const cXyz at = top;
       dComIfGp_particle_setP1(dPa_name::ID_AK_JN_NG, &at, &ang);
-      ::zm::dev(
+      ::zm::Dev(
           "horse: claw bounced - WW spark at ({:.0f},{:.0f},{:.0f}) reach {:.0f}",
           at.x, at.y, at.z, reach);
     }
@@ -1127,13 +1127,13 @@ void zm_horse_hook_tip(daPy_lk_c* b, ::daAlink_c* tp) {
   if (g_zm_hs_dbg == 7) {
     static int s_lm = -1;
     if (mode != s_lm || mode != 0) {
-      ::zm::dev(
+      ::zm::Dev(
           "hhook TP pos ({:.0f},{:.0f},{:.0f}) WW pos ({:.0f},{:.0f},{:.0f}) yaw {:#x}",
           tp->current.pos.x, tp->current.pos.y, tp->current.pos.z,
           b->current.pos.x, b->current.pos.y, b->current.pos.z,
           int(u16(tp->shape_angle.y)));
     }
-    ::zm::dev(
+    ::zm::Dev(
         "hhook mode {} proc {:#x} top ({:.0f},{:.0f},{:.0f}) mouth ({:.0f},{:.0f},{:.0f}) dist {:.0f} chain {}",
         mode, int(tp->mProcID), top.x, top.y, top.z, mouth.x, mouth.y, mouth.z,
         (top - mouth).abs(), int(s_hs_hook_chain));
@@ -1197,7 +1197,7 @@ void zm_puppet_horse_after(daPy_lk_c* b, ::daAlink_c* tp) {
                tr = loc(tp->mpLinkModel->getAnmMtx(14));
     const cXyz wl = loc(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e)),
                wr = loc(b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e));
-    ::zm::dev(
+    ::zm::Dev(
         "horse: hands TP L ({:.0f},{:.0f},{:.0f}) R ({:.0f},{:.0f},{:.0f}) | WW L ({:.0f},{:.0f},{:.0f}) R ({:.0f},{:.0f},{:.0f}) pose {:.1f}",
         tl.x, tl.y, tl.z, tr.x, tr.y, tr.z, wl.x, wl.y, wl.z, wr.x, wr.y, wr.z,
         s_hs_play);
@@ -1221,7 +1221,7 @@ void zm_horse_pose(daPy_lk_c* b, int& cur, int anm, f32 frame, f32 frac = -1.0f,
                           frame < 0.0f && frac < 0.0f ? 1.0f : 0.0f,
                           frame < 0.0f ? 0.0f : frame, -1, morf);
     cur = anm;
-    ::zm::dev("horse: WW pose {:#x} (blend {:.0f})", anm, morf);
+    ::zm::Dev("horse: WW pose {:#x} (blend {:.0f})", anm, morf);
   }
   if (frame >= 0.0f || frac >= 0.0f) {
     J3DFrameCtrl* ctrls[2] = {&b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e],
@@ -1273,7 +1273,7 @@ void zm_horse_upper(daPy_lk_c* b, int bck, f32 frame = -1.0f, f32 rate = 0.0f,
     }
     s_hs_upper = bck;
     s_hs_upper_key = key;
-    ::zm::dev("horse: WW upper {:#x} (key {})", bck, key);
+    ::zm::Dev("horse: WW upper {:#x} (key {})", bck, key);
   }
   if (s_hs_upper > 0 && rate == 0.0f) {
     J3DFrameCtrl& c = b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE2_e];
@@ -1373,7 +1373,7 @@ int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
     }
     b->setHookshotModel();
     b->mEquipItem = dItemNo_HOOKSHOT_e;
-    ::zm::dev("horse: WW hookshot out");
+    ::zm::Dev("horse: WW hookshot out");
   } else if (!tp_hook && b->mEquipItem == dItemNo_HOOKSHOT_e) {
     b->deleteEquipItem(FALSE);
   }
@@ -1387,12 +1387,12 @@ int zm_horse_item(daPy_lk_c* b, ::daAlink_c* a) {
     }
     b->setBowModel();
     b->mEquipItem = dItemNo_BOW_e;
-    ::zm::dev("horse: WW bow out");
+    ::zm::Dev("horse: WW bow out");
   } else if (!bow && b->mEquipItem == dItemNo_BOW_e) {
     b->deleteEquipItem(FALSE);
   }
   if (st != s_hs_item_state) {
-    ::zm::dev("horse: item state {} -> {}", s_hs_item_state, st);
+    ::zm::Dev("horse: item state {} -> {}", s_hs_item_state, st);
     const daPy_HIO_c* hio = b->m_HIO;
     switch (st) {
       case 1: b->setBowReloadAnime(); break;
@@ -1576,7 +1576,7 @@ void zm_horse_boom_execute(fopAc_ac_c* tp) {
     if (::daAlink_c* a = ::daAlink_getAlinkActorClass();
         a != nullptr && a->mEquipItem == ::dItemNo_BOOMERANG_e) {
       a->deleteEquipItem(FALSE, FALSE);
-      ::zm::dev("horse: TP boomerang caught after getting off - put away");
+      ::zm::Dev("horse: TP boomerang caught after getting off - put away");
     }
     s_hs_boom_id = ::fpcM_ERROR_PROCESS_ID_e;
     return;
@@ -1746,7 +1746,7 @@ bool zm_horse_tp_voice(u32 tp_voice) {
       // (the knock off her: his own WW large damage follows - tp_throwdmg.cpp
       // -> procLargeDamage_init, which voices it (WW voice 3) - once)
       if (knock_off) {
-        ::zm::dev("horse: TP voice {:#x} muted (his WW large damage voices it)",
+        ::zm::Dev("horse: TP voice {:#x} muted (his WW large damage voices it)",
                   tp_voice);
         return true;
       }
@@ -1759,7 +1759,7 @@ bool zm_horse_tp_voice(u32 tp_voice) {
     // (death voices handled by tp_voice_catch_all -> WW 22 / 23)
     case ::Z2SE_AL_V_DIE_SHORT: return false;
     default:
-      ::zm::dev("horse: TP voice {:#x} muted (no WW voice)", tp_voice);
+      ::zm::Dev("horse: TP voice {:#x} muted (no WW voice)", tp_voice);
       return true;
   }
   // TP's setSyncHorse calls voiceStart(Z2SE_AL_V_RUSH_HORSE) on doTrigger()
@@ -1778,14 +1778,14 @@ bool zm_horse_tp_voice(u32 tp_voice) {
   if (tp_voice == ::Z2SE_AL_V_RUSH_HORSE && s_last_tp_voice == tp_voice &&
       ((s_last_voice_handle != 0 && ::zm::ww_se_alive(s_last_voice_handle)) ||
        (now - s_last_voice_frame) <= 2)) {
-    ::zm::dev("horse: TP voice {:#x} skipped (already playing)", tp_voice);
+    ::zm::Dev("horse: TP voice {:#x} skipped (already playing)", tp_voice);
     return true;
   }
   b->voiceStart(u32(v));
   s_last_tp_voice = tp_voice;
   s_last_voice_handle = ::zm::ww_voice_handle();
   s_last_voice_frame = now;
-  ::zm::dev("horse: TP voice {:#x} -> WW voice {}", tp_voice, v);
+  ::zm::Dev("horse: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }
 
@@ -1810,7 +1810,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     }
     zm_horse_upper(b, dRes_INDEX_LKANM_BCK_HOOKSHOTWAIT_e, 0.0f);
     if (tp_proc != s_hs_last_proc) {
-      ::zm::dev("horse: TP proc {:#x} (clawshot pull off her)", tp_proc);
+      ::zm::Dev("horse: TP proc {:#x} (clawshot pull off her)", tp_proc);
       s_hs_last_proc = tp_proc;
     }
     return true;
@@ -1827,7 +1827,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   if (tp_proc != s_hs_last_proc) {
     J3DAnmTransform* tp_a = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    ::zm::dev("horse: TP proc {:#x} (anim under {:#x}, {} frames, side {})",
+    ::zm::Dev("horse: TP proc {:#x} (anim under {:#x}, {} frames, side {})",
               tp_proc, int(a->mUnderAnmHeap[0].getIdx()),
               tp_a != nullptr ? int(tp_a->getFrameMax()) : -1,
               int(a->field_0x2fc0));
@@ -1963,7 +1963,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       a->mEquipItem != ::dItemNo_NONE_e && a->mEquipItem != 0x103;
   if ((item != 0 || tp_item) && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
     b->deleteEquipItem(FALSE);
-    ::zm::dev("horse: sword away for TP item {:#x}", int(a->mEquipItem));
+    ::zm::Dev("horse: sword away for TP item {:#x}", int(a->mEquipItem));
   }
   if (item != 0) {
   } else if (tp_sword && !tp_item &&
@@ -1972,7 +1972,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->deleteEquipItem(FALSE);
     }
     b->setSwordModel(TRUE);
-    ::zm::dev("horse: sword out");
+    ::zm::Dev("horse: sword out");
   } else if (!tp_sword && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
     b->deleteEquipItem(FALSE);
   }
@@ -2065,7 +2065,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
         b->m32F0.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER01,
                              b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e),
                              &b->current.pos, sc);
-        ::zm::dev("horse: WW spin charge effect");
+        ::zm::Dev("horse: WW spin charge effect");
       }
     }
   } else if (s_hs_charge) {
@@ -2173,7 +2173,7 @@ void zm_horse_lab(::daAlink_c* a) {
   if (a == nullptr) {
     return;
   }
-  zm_horse_pull_frame(a);  // (TP's clawshot pull off her: hooks.cpp tp_horse)
+  zm_horse_pull_frame(a);  // (TP's clawshot pull off her: hooks.cpp TpHorse)
   // (lab helpers for the horseback story parts: ww/tp_horse_story.cpp)
   zm_hstory_tp_lab(a);
   zm_hstory_lab(a);  // (and HORSEGO: ww_horse_story.inc)
@@ -2190,7 +2190,7 @@ void zm_horse_lab(::daAlink_c* a) {
       h->current.pos = h->old.pos = p;
       h->shape_angle.y = h->current.angle.y = y;
       h->speedF = 0.0f;
-      ::zm::dev("lab: horse put again at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
+      ::zm::Dev("lab: horse put again at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
                 p.z);
     }
   }
@@ -2204,7 +2204,7 @@ void zm_horse_lab(::daAlink_c* a) {
                    on(a->field_0x3224) << 2 | on(a->field_0x3204[0]) << 3 |
                    on(a->field_0x3204[1]) << 4;
     if (st != s_last) {
-      ::zm::dev(
+      ::zm::Dev(
           "hfx TP proc {:#x} f {:.1f} emitters kirariA {} B {} C {} spinA {} B {} swordBtk {:.1f}",
           int(a->mProcID), a->mUnderFrameCtrl[0].getFrame(), st & 1,
           (st >> 1) & 1, (st >> 2) & 1, (st >> 3) & 1, (st >> 4) & 1,
@@ -2238,7 +2238,7 @@ void zm_horse_lab(::daAlink_c* a) {
     }
     static int s_pf = 0;
     if (hs != nullptr && (s_pf++ % 5) == 0) {
-      ::zm::dev(
+      ::zm::Dev(
           "hpath TP proc {:#x} Link ({:.0f},{:.0f},{:.0f}) horse ({:.0f},{:.0f},{:.0f}) y {:#x} spd {:.1f}",
           int(a->mProcID), a->current.pos.x, a->current.pos.y, a->current.pos.z,
           hs->current.pos.x, hs->current.pos.y, hs->current.pos.z,
@@ -2251,7 +2251,7 @@ void zm_horse_lab(::daAlink_c* a) {
       }
       if (!known) {
         fopAc_ac_c* it = ::fopAcM_SearchByID(now.ids[i]);
-        ::zm::dev(
+        ::zm::Dev(
             "hitem new {} param {:#x} at ({:.0f},{:.0f},{:.0f}) | Link ({:.0f},{:.0f},{:.0f}) horse ({:.0f},{:.0f},{:.0f})",
             int(now.ids[i]), it ? fopAcM_GetParam(it) : 0u,
             it ? it->current.pos.x : 0.0f, it ? it->current.pos.y : 0.0f,
@@ -2268,7 +2268,7 @@ void zm_horse_lab(::daAlink_c* a) {
               const cXyz& at = ((Near*)d)->at;
               const f32 dist = (o->current.pos - at).abs();
               if (dist < 400.0f) {
-                ::zm::dev("hitem   near {} name {:#x} dist {:.0f} parent {}",
+                ::zm::Dev("hitem   near {} name {:#x} dist {:.0f} parent {}",
                           int(::fopAcM_GetID(o)), int(fopAcM_GetName(o)), dist,
                           int(::fopAcM_GetLinkId(o)));
               }
@@ -2283,7 +2283,7 @@ void zm_horse_lab(::daAlink_c* a) {
         still |= s_items[j] == now.ids[i];
       }
       if (!still) {
-        ::zm::dev("hitem gone {} | Link ({:.0f},{:.0f},{:.0f}) rupees {}",
+        ::zm::Dev("hitem gone {} | Link ({:.0f},{:.0f},{:.0f}) rupees {}",
                   int(s_items[j]), a->current.pos.x, a->current.pos.y,
                   a->current.pos.z, int(::dComIfGs_getRupee()));
       }
@@ -2301,7 +2301,7 @@ void zm_horse_lab(::daAlink_c* a) {
         (int(b->mEquipItem) != s_ww_eq || int(a->mEquipItem) != s_tp_eq ||
          int(b->mKeepItem) != s_keep || int(b->mAnimeEquipItem) != s_anime)) {
       s_anime = int(b->mAnimeEquipItem);
-      ::zm::dev(
+      ::zm::Dev(
           "hdbg equip WW {:#x} -> {:#x} keep {:#x} anime {:#x} equipAnm {} rest {} TP {:#x} -> {:#x} (TP proc {:#x}, WW proc {})",
           s_ww_eq, int(b->mEquipItem), int(b->mKeepItem),
           int(b->mAnimeEquipItem), int(b->checkEquipAnime()),
@@ -2316,7 +2316,7 @@ void zm_horse_lab(::daAlink_c* a) {
       a->mProcID == ::daAlink_c::PROC_HORSE_RIDE &&
       a->mUnderFrameCtrl[0].getFrame() < 3.0f) {
     daPy_lk_c* b = daPy_getPlayerLinkActorClass();
-    ::zm::dev(
+    ::zm::Dev(
         "htrace pre f {:.1f} TP pos y {:.1f} old y {:.1f} 3478 {:.1f} | WW y {:.1f}",
         a->mUnderFrameCtrl[0].getFrame(), a->current.pos.y, a->old.pos.y,
         a->field_0x3478, b != nullptr ? b->current.pos.y : -9999.0f);
@@ -2337,7 +2337,7 @@ void zm_horse_lab(::daAlink_c* a) {
     static int s_h_proc = -1;
     if (hk != nullptr && hk->m_procID != s_h_proc) {
       s_h_proc = hk->m_procID;
-      ::zm::dev("lab: horse proc {}", s_h_proc);
+      ::zm::Dev("lab: horse proc {}", s_h_proc);
     }
     // (held only until he first gets on: after a get off she stays where he
     // left her - user: she teleported back)
@@ -2365,9 +2365,9 @@ void zm_horse_lab(::daAlink_c* a) {
         h->shape_angle.y = h->current.angle.y = y;
         s_p = p;
         s_y = y;
-        ::zm::dev("lab: horse put at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+        ::zm::Dev("lab: horse put at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
       } else {
-        ::zm::dev("lab: no horse in this stage");
+        ::zm::Dev("lab: no horse in this stage");
       }
     }
   }
@@ -2405,7 +2405,7 @@ void zm_horse_lab(::daAlink_c* a) {
       for (int i = std::atoi(s_rng); i > 0; --i) {
         (void)::cM_rnd();
       }
-      ::zm::dev("lab: {} random draws", std::atoi(s_rng));
+      ::zm::Dev("lab: {} random draws", std::atoi(s_rng));
     }
   }
   // lab: ZM_DEV_HORSETARGET=dist - TP's clawshot target (Obj_HsTarget, stood
@@ -2424,7 +2424,7 @@ void zm_horse_lab(::daAlink_c* a) {
       const ::fpc_ProcID id =
           ::fopAcM_create(::fpcNm_Obj_HsTarget_e, 0xFFFFFFF0, &pos,
                           fopAcM_GetRoomNo(a), &ang, nullptr, -1);
-      ::zm::dev(
+      ::zm::Dev(
           "lab: clawshot target ahead of her (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           int(id), pos.x, pos.y, pos.z);
     }
@@ -2445,7 +2445,7 @@ void zm_horse_lab(::daAlink_c* a) {
       s_boko_id = ::fopAcM_create(::fpcNm_E_OC_e, 0xFFFF00FF, &pos,
                                   fopAcM_GetRoomNo(a), &ang, nullptr, -1);
 
-      ::zm::dev(
+      ::zm::Dev(
           "lab: Bokoblin after getting on (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
           int(s_boko_id), pos.x, pos.y, pos.z);
     }
@@ -2464,7 +2464,7 @@ void zm_horse_lab(::daAlink_c* a) {
       static int s_f = 0;
       const u8* raw = (const u8*)e;
       const cXyz* sub = a->getSubjectEyePos();
-      ::zm::dev(
+      ::zm::Dev(
           "bk {} | boko ({:.1f},{:.1f},{:.1f}) y {:#x} spd {:.2f} act {} st {} t {} {} {} | TP proc {:#x} f {:.1f} pos ({:.1f},{:.1f},{:.1f}) eye ({:.1f},{:.1f},{:.1f}) "
           "attn ({:.1f},{:.1f},{:.1f}) head ({:.1f},{:.1f},{:.1f}) sub ({:.1f},{:.1f},{:.1f}) | horse ({:.1f},{:.1f},{:.1f}) | lock {} | dmgT {} m8 {} tg {}{}{}",
           s_f++, e->current.pos.x, e->current.pos.y, e->current.pos.z,

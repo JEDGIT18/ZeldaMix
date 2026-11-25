@@ -37,7 +37,7 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   const s8 reverb = mods::arg<s8>(args, 2);
   daAlink_c* a = daAlink_getAlinkActorClass();
   if (a != nullptr && id != nullptr &&
-      c == static_cast<Z2Creature*>(&a->mZ2Link) && ww_link_shown() &&
+      c == static_cast<Z2Creature*>(&a->mZ2Link) && WwLinkShown() &&
       (ww::zm_sumo_tp_voice(static_cast<u32>(*id)) ||
        ww::zm_board_tp_voice(static_cast<u32>(*id)) ||
        ww::zm_horse_tp_voice(static_cast<u32>(*id)) ||

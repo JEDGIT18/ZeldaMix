@@ -115,7 +115,7 @@ bool load() {
   g_cur.tried = true;
   u8* bmd = ww_res_load("always/yazirushi_01.bmd");
   if (!bmd) {
-    dev("Z-target arrow: always/yazirushi_01.bmd missing (reconvert)");
+    Dev("Z-target arrow: always/yazirushi_01.bmd missing (reconvert)");
     return false;
   }
   HeapScope scope(heap);
@@ -132,7 +132,7 @@ bool load() {
     g_cur.bpk[i] =
         p ? static_cast<J3DAnmColor*>(J3DAnmLoaderDataBase::load(p)) : nullptr;
     if (!g_cur.bck[i] || !g_cur.bpk[i]) {
-      dev("Z-target arrow: {} missing", kYjName[i]);
+      Dev("Z-target arrow: {} missing", kYjName[i]);
       return false;
     }
   }
@@ -145,7 +145,7 @@ bool load() {
     }
   }
   g_cur.ready = true;
-  dev("Z-target arrow: WW yazirushi_01 loaded ({} materials, {} joints)",
+  Dev("Z-target arrow: WW yazirushi_01 loaded ({} materials, {} joints)",
       g_cur.data->getMaterialNum(), g_cur.data->getJointNum());
   return true;
 }
@@ -278,7 +278,7 @@ void on_attention_run(ModContext*, void* args, void* retval, void*) {
   // Run returns before its runDrawProc
   const bool blocked = att->mAttnBlockTimer != 0;
   const int result = AttentionRun::g_orig(att);
-  if (!blocked && ww_link_active() && load()) {
+  if (!blocked && WwLinkActive() && load()) {
     run_draw_proc(att);
   }
   if (retval) {
@@ -290,7 +290,7 @@ void on_attention_run(ModContext*, void* args, void* retval, void*) {
 // is active and the arrow is loaded.
 void on_attention_draw(ModContext*, void* args, void*, void*) {
   dAttention_c* att = mods::arg<dAttention_c*>(args, 0);
-  if (!ww_link_active() || !load()) {
+  if (!WwLinkActive() || !load()) {
     AttentionDraw::g_orig(att);
     return;
   }
@@ -304,7 +304,7 @@ void on_attention_draw(ModContext*, void* args, void*, void*) {
 
 }  // namespace
 
-// Hooks dAttention_c::Run and Draw (called once by install_hooks, hooks.cpp).
+// Hooks dAttention_c::Run and Draw (called once by InstallHooks, hooks.cpp).
 ModResult install_attention_hooks(ModError* error) {
   if (mods::hook::replace<AttentionRun>(on_attention_run) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

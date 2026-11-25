@@ -130,7 +130,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       s_dead_face_body = b;
       puppet_anm = daPy_lk_c::ANM_LIEFORWARD;
       s_dead_drop_fx = false;
-      ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} (horse forward slump)",
+      ::zm::Dev("dead: TP PROC_DEAD -> WW {:#x} (horse forward slump)",
                 int(daPy_lk_c::ANM_LIEFORWARD));
     }
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
@@ -153,7 +153,7 @@ bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
     puppet_anm = anm;
     s_dead_drop_fx = false;
-    ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} ({})", anm,
+    ::zm::Dev("dead: TP PROC_DEAD -> WW {:#x} ({})", anm,
               swim ? "swim" : "ground");
   }
   const f32 end = f32(fc.getEnd());

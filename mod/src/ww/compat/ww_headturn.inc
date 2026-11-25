@@ -141,7 +141,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
       s_talk_id = fopAcM_GetID(find.best);
       s_talk_wait = 20;
     }
-    ::zm::dev("headturn lab: put by {:#x} ({}), angle {}", talk_to,
+    ::zm::Dev("headturn lab: put by {:#x} ({}), angle {}", talk_to,
               find.best != nullptr ? 1 : 0, s_talk_angle);
   }
   if (s_talk_id != fpcM_ERROR_PROCESS_ID_e && --s_talk_wait <= 0 &&
@@ -149,7 +149,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
     fopAc_ac_c* npc = ::fopAcM_SearchByID(s_talk_id);
     const s32 r =
         npc != nullptr ? ::fopAcM_orderTalkEvent(alink, npc, 0, 0) : -1;
-    ::zm::dev("headturn lab: talk to it -> {}", int(r));
+    ::zm::Dev("headturn lab: talk to it -> {}", int(r));
     s_talk_id = fpcM_ERROR_PROCESS_ID_e;
   }
   if (!order || ::dComIfGp_event_runCheck()) {
@@ -158,7 +158,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
   const s32 r =
       midna != nullptr ? ::fopAcM_orderTalkEvent(alink, midna, 0, 0) : -1;
-  ::zm::dev("headturn lab: Midna call -> {} (Midna {})", int(r),
+  ::zm::Dev("headturn lab: Midna call -> {} (Midna {})", int(r),
             midna != nullptr ? 1 : 0);
 }
 

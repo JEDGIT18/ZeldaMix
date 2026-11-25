@@ -96,7 +96,7 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
     ::fopAcM_orderTalkEvent(a, (fopAc_ac_c*)::daPy_py_c::getMidnaActor(), 0, 0);
   }
   a->field_0x35a0 = a->field_0x3594;
-  ::zm::dev("midna call: Z ({})", zhint != nullptr ? "hint" : "Midna");
+  ::zm::Dev("midna call: Z ({})", zhint != nullptr ? "hint" : "Midna");
   return true;
 }
 

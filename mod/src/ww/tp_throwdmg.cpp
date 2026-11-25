@@ -37,12 +37,12 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
   // (stores them, ends sumo)
   bool r =
       AlinkSetThrowDamage::g_orig(self, angle, h, v, damage, any_time, kind);
-  ::zm::dev(
+  ::zm::Dev(
       "setThrowDamage(angle {:#x}, H {:.1f}, V {:.1f}, damage {}, anyTime {}, kind {}) -> {} Link at ({:.0f}, {:.0f}, {:.0f})",
       static_cast<u16>(angle), h, v, damage, any_time, kind,
-      ww_link_active() ? "WW" : "TP", self->current.pos.x, self->current.pos.y,
+      WwLinkActive() ? "WW" : "TP", self->current.pos.x, self->current.pos.y,
       self->current.pos.z);
-  if (ww_link_active()) {
+  if (WwLinkActive()) {
     // stale flags would throw TP Link at the next hand-over (TP clears them at
     // the end of its execute)
     self->mEndResetFlg0 &=

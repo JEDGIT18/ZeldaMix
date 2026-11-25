@@ -190,7 +190,7 @@ void zm_actor_free(HostedActor& h, bool tp_alive) {
       }
     }
   }
-  ::zm::dev("WW actor {} deleted", int(h.name));
+  ::zm::Dev("WW actor {} deleted", int(h.name));
   h = {};
 }
 
@@ -207,7 +207,7 @@ void zm_shell_follow(HostedActor& h) {
   if (h.name == fpcNm_BOOMERANG_e) {
     daBoomerang_c* b = (daBoomerang_c*)a;
     if (::zm::tp_boomerang_sync(s, fopAcM_GetParam(b), b->mIsReturning)) {
-      ::zm::dev("boomerang: TP asked it to go");
+      ::zm::Dev("boomerang: TP asked it to go");
       h.deleting = true;
     }
   } else if (h.name == fpcNm_ARROW_e) {
@@ -232,7 +232,7 @@ void zm_arrow_trace(HostedActor& h) {  // dev: shots and where they end
     return;
   }
   if (mode == 1) {
-    ::zm::dev(
+    ::zm::Dev(
         "arrow shot: from ({:.0f},{:.0f},{:.0f}) speed ({:.0f},{:.0f},{:.0f})",
         a->current.pos.x, a->current.pos.y, a->current.pos.z, a->speed.x,
         a->speed.y, a->speed.z);
@@ -240,15 +240,15 @@ void zm_arrow_trace(HostedActor& h) {  // dev: shots and where they end
     fopAc_ac_c* hit = a->mCurrProcFunc == &daArrow_c::procStop_Actor
                           ? ::fopAcM_SearchByID(a->mHitActorProcID)
                           : nullptr;
-    ::zm::dev("arrow stuck in {} at ({:.0f},{:.0f},{:.0f}) ground attribute {}",
+    ::zm::Dev("arrow stuck in {} at ({:.0f},{:.0f},{:.0f}) ground attribute {}",
               hit ? int(fopAcM_GetName(hit)) : -1, a->current.pos.x,
               a->current.pos.y, a->current.pos.z,
               hit ? -1 : dComIfG_Bgsp()->GetAttributeCode(a->mLinChk));
   } else if (mode == 3) {
-    ::zm::dev("arrow bounced off ground attribute {}",
+    ::zm::Dev("arrow bounced off ground attribute {}",
               dComIfG_Bgsp()->GetAttributeCode(a->mLinChk));
   } else if (mode == 4) {
-    ::zm::dev("arrow in water");
+    ::zm::Dev("arrow in water");
   }
   h.traced = mode;
 }
@@ -261,7 +261,7 @@ void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
   s_last_mode = mode;
   if (thrown) {
     daPy_lk_c* p = daPy_getPlayerLinkActorClass();
-    ::zm::dev(
+    ::zm::Dev(
         "boomerang thrown: from ({:.0f},{:.0f},{:.0f}) target ({:.0f},{:.0f},{:.0f}) locks {} | link yaw {:#x} body x {} y {} | hit sound type {} (TP sound {:#x})",
         b->current.pos.x, b->current.pos.y, b->current.pos.z, b->mTargetPos.x,
         b->mTargetPos.y, b->mTargetPos.z, int(b->mLockCnt),
@@ -283,7 +283,7 @@ void zm_bomb_arrow_explode(HostedActor& h, const cXyz& pos) {
   h.bomb_arrow = false;
   zm_bomb_forget(h.actor);
   ::zm::tp_bomb_explode_ww(pos);
-  ::zm::dev("bomb arrow: explodes at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
+  ::zm::Dev("bomb arrow: explodes at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
             pos.z);
 }
 
@@ -297,7 +297,7 @@ void zm_bomb_arrow_step(HostedActor& h) {
     h.bomb_flying = true;
     h.bomb_timer = ::daAlink_getAlinkActorClass()->getBombArrowFlyExplodeTime();
     ::dComIfGp_addSelectItemNum(h.bomb_btn, -1);
-    ::zm::dev("bomb arrow: shot (explodes in {} frames)", h.bomb_timer);
+    ::zm::Dev("bomb arrow: shot (explodes in {} frames)", h.bomb_timer);
   }
   if (!h.bomb_flying) {
     if (h.deleting) {  // lowered on the bow: no shot, no bomb used
@@ -360,7 +360,7 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
         return nullptr;
       }
       ((daHookshot_c*)a)->mStts.Init(10, 0xFF, daAlink_getAlinkActorClass());
-      ::zm::dev("WW actor {} created (no TP process, id {:#x})", int(name),
+      ::zm::Dev("WW actor {} created (no TP process, id {:#x})", int(name),
                 u32(fopAcM_GetID(a)));
       return a;
     }
@@ -403,7 +403,7 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
       r->m2050.SetAtType(::AT_TYPE_HOOKSHOT);
       r->m2050.SetAtAtp(0);
       r->m2050.SetAtSe(::dCcD_SE_HOOKSHOT_STICK);
-      ::zm::dev("WW actor {} created (Grappling Hook, no TP process, id {:#x})",
+      ::zm::Dev("WW actor {} created (Grappling Hook, no TP process, id {:#x})",
                 int(name), u32(fopAcM_GetID(a)));
       return a;
     }
@@ -464,7 +464,7 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
       }
     }
     zm_shell_follow(h);
-    ::zm::dev("WW actor {} created in TP process {:#x}", int(name),
+    ::zm::Dev("WW actor {} created in TP process {:#x}", int(name),
               u32(fopAcM_GetID(a)));
     return a;
   }
@@ -601,7 +601,7 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched) {
         s_boom_hold_frames = 10;
         s_boom_hold_pos = touched->eyePos;
         s_boom_hold_stay = true;
-        ::zm::dev(
+        ::zm::Dev(
             "boomerang: gale caught its target (proc name {}), on through ({:.0f}, {:.0f}, {:.0f})",
             int(fopAcM_GetName(touched)), s_boom_hold_pos.x, s_boom_hold_pos.y,
             s_boom_hold_pos.z);
@@ -649,7 +649,7 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   b->mSightPacket.initFrame(i);
   mDoAud_seStart(kSeFlg[i]);
   ++b->mLockCnt;
-  ::zm::dev("boomerang: R lock {} on the spot ({:.0f}, {:.0f}, {:.0f})", i,
+  ::zm::Dev("boomerang: R lock {} on the spot ({:.0f}, {:.0f}, {:.0f})", i,
             sight.x, sight.y, sight.z);
 }
 
@@ -762,7 +762,7 @@ void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos) {
   s_boom_hold_frames = 10;
   s_boom_hold_pos = pos;
   s_boom_hold_stay = true;
-  ::zm::dev(
+  ::zm::Dev(
       "boomerang: carrying, holds 10 frames at its target ({:.0f}, {:.0f}, {:.0f})",
       pos.x, pos.y, pos.z);
 }
@@ -785,7 +785,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     return false;
   }
   // TP runs Link (handoff): his item waits for him
-  if (!::zm::ww_link_active() && !h->horse) {
+  if (!::zm::WwLinkActive() && !h->horse) {
     return true;
   }
   if (h->name == fpcNm_BOOMERANG_e) {
@@ -830,7 +830,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
       static fopAc_ac_c* s_last = nullptr;
       fopAc_ac_c* hit = b->mCps.GetAtHitAc();
       if (hit != s_last) {
-        ::zm::dev("boomerang {} hit: proc name {} | locks {}",
+        ::zm::Dev("boomerang {} hit: proc name {} | locks {}",
                   fopAcM_GetParam(b) == daBoomerang_c::Mode_Wait ? "lock line"
                                                                  : "flight",
                   hit ? int(fopAcM_GetName(hit)) : -1, int(b->mLockCnt));
@@ -871,7 +871,7 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
   if (!h) {
     return zm_dead_shell(shell);
   }
-  if (h->deleting || (!::zm::ww_link_active() && !h->horse)) {
+  if (h->deleting || (!::zm::WwLinkActive() && !h->horse)) {
     return true;
   }
   if (h->name == fpcNm_BOOMERANG_e) {
@@ -962,7 +962,7 @@ fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
     if (!a) {
       return fpcM_ERROR_PROCESS_ID_e;
     }
-    ::zm::dev("WW actor {} created (no TP process, id {:#x}, parent {:#x})",
+    ::zm::Dev("WW actor {} created (no TP process, id {:#x}, parent {:#x})",
               int(name), u32(fopAcM_GetID(a)), u32(parent));
     return fopAcM_GetID(a);
   }
@@ -1010,7 +1010,7 @@ void zm_horse_arrow_drop(HostedActor& h) {
   JKRHeap::free(h.mem, mDoExt_getGameHeap());
   // (TP's arrow, going: not run as one of his)
   g_dead_shells[g_dead_shell_next++ % 8] = fopAcM_GetID(h.shell);
-  ::zm::dev("horse magic arrow: TP put its arrow away, his WW one goes");
+  ::zm::Dev("horse magic arrow: TP put its arrow away, his WW one goes");
   h = {};
 }
 }  // namespace
@@ -1043,7 +1043,7 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
       arrow->mAtCps.SetAtSe(::dCcD_SE_23);
       arrow->mAtCps.SetAtHitMark(1);
       slot.horse = true;
-      ::zm::dev("horse magic arrow: WW type {} made with TP arrow {:#x}",
+      ::zm::Dev("horse magic arrow: WW type {} made with TP arrow {:#x}",
                 int(arrow->mArrowType), u32(fopAcM_GetID(tp)));
       return;
     }
@@ -1071,7 +1071,7 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
   a->speed = tp->speed;
   h->horse_flying = true;
   zm_shell_follow(*h);
-  ::zm::dev(
+  ::zm::Dev(
       "horse magic arrow: shot type {} from ({:.0f}, {:.0f}, {:.0f}) speed {:.0f}",
       int(a->mArrowType), a->current.pos.x, a->current.pos.y, a->current.pos.z,
       a->speed.abs());

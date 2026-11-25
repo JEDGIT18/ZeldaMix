@@ -329,13 +329,13 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     enemy->health = 0;
     info->mHitStatus = 2;
   }
-  ::zm::dev("WW item hit: {} health {} -> {} (TP {} x {:.2f})",
+  ::zm::Dev("WW item hit: {} health {} -> {} (TP {} x {:.2f})",
             static_cast<int>(fopAcM_GetName(enemy)), static_cast<int>(before),
             static_cast<int>(enemy->health), full, scale);
 }
 }  // namespace
 
-// Hooks TP's boomerang process and cc_at_check (called once by install_hooks,
+// Hooks TP's boomerang process and cc_at_check (called once by InstallHooks,
 // hooks.cpp); the setEffect hook alone may fail (only traced).
 ModResult install_boomerang_hooks(ModError* error) {
   if (mods::hook::replace<BoomerangExecute>(on_boomerang_execute) != MOD_OK) {
@@ -348,7 +348,7 @@ ModResult install_boomerang_hooks(ModError* error) {
   if (mods::hook::replace<BoomerangSetEffect>(on_boomerang_set_effect) !=
       MOD_OK) {
     // not fatal
-    ::zm::dev(
+    ::zm::Dev(
         "could not hook daBoomerang_c::setEffect (Epona: TP's ground effects stay)");
   }
   if (mods::hook::replace<CcAtCheck>(on_cc_at_check) != MOD_OK) {

@@ -67,7 +67,7 @@ bool anim_file(const std::string& path, std::vector<u8>& out);
 // Returns null if it is missing or does not fit.
 u8* load(const std::string& rel, size_t* size_out = nullptr) {
   std::vector<u8> file;
-  if (!anim_file(hd_cache_dir() + "/" + rel, file)) {
+  if (!anim_file(HdCacheDir() + "/" + rel, file)) {
     return nullptr;
   }
   const size_t n = file.size();
@@ -167,7 +167,7 @@ void load_anim_files(std::string root) {
   const double ms = std::chrono::duration<double, std::milli>(
                         std::chrono::steady_clock::now() - t0)
                         .count();
-  dev("WW anims in memory: {} files, {} KB in {:.0f} ms", g_anim_files.size(),
+  Dev("WW anims in memory: {} files, {} KB in {:.0f} ms", g_anim_files.size(),
       bytes / 1024, ms);
 }
 
@@ -197,7 +197,7 @@ bool anim_file(const std::string& path, std::vector<u8>& out) {
                         std::chrono::steady_clock::now() - t0)
                         .count();
   if (ms > 20.0) {
-    dev("SLOW: anim file read {:.0f} ms ({})", ms, path);
+    Dev("SLOW: anim file read {:.0f} ms ({})", ms, path);
   }
   return true;
 }
@@ -220,7 +220,7 @@ bool anim_file_exists(const std::string& path) {
 std::string mat_anim_path(const std::string& name, const std::string& type) {
   for (const std::string& n : {name + "_" + type, name}) {
     const std::string rel = "mat_anims/" + n + "." + type;
-    if (anim_file_exists(hd_cache_dir() + "/" + rel)) {
+    if (anim_file_exists(HdCacheDir() + "/" + rel)) {
       return rel;
     }
   }
@@ -318,18 +318,18 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
       is_mat ? mat_anim_path(e->name, e->type) : std::string();
   if (!e || (!is_pos && !(is_mat && !mat_path.empty()) &&
              std::strcmp(e->type, "bck") != 0)) {
-    dev("anim read idx {:#x}: {} not loaded", idx,
+    Dev("anim read idx {:#x}: {} not loaded", idx,
         e ? e->type : "unknown index");
     return 0;
   }
   const std::string path =
-      is_pos   ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
-      : is_mat ? hd_cache_dir() + "/" + mat_path
-               : hd_cache_dir() + "/anims/" + e->name + ".bck";
+      is_pos   ? HdCacheDir() + "/lkanm_ext/" + e->name + ".pos"
+      : is_mat ? HdCacheDir() + "/" + mat_path
+               : HdCacheDir() + "/anims/" + e->name + ".bck";
   std::vector<u8> file;
   if (!anim_file(path, file)) {
     mods::log::warn("WW Link animation '{}' missing", e->name);
-    dev("anim read idx {:#x} '{}': MISSING", idx, e->name);
+    Dev("anim read idx {:#x} '{}': MISSING", idx, e->name);
     return 0;
   }
   const size_t n = file.size();
@@ -352,7 +352,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
     };
     put32(0x1C, 0xFFFFFFFF);
     if (std::vector<u8> bas;
-        anim_file(hd_cache_dir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
+        anim_file(HdCacheDir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
       const u32 at = (got + 0x1F) & ~0x1Fu;
       const u32 n2 = static_cast<u32>(std::min<size_t>(bas.size(), 0x200));
       if (n2 >= 8 && at + n2 <= buf_size) {
@@ -363,7 +363,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
         put32(0x08, at + n2);
         got = at + n2;
       } else {
-        dev("anim '{}': sound timings don't fit ({} + {} > {})", e->name, at,
+        Dev("anim '{}': sound timings don't fit ({} + {} > {})", e->name, at,
             n2, buf_size);
       }
     }
@@ -380,7 +380,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
   if ((std::strcmp(e->type, "btp") && std::strcmp(e->type, "btk")) || !got) {
     // (face btp/btk reads come with every expression change and glance: only
     // failures)
-    dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n,
+    Dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n,
         buf_size, got ? "ok" : "TOO BIG");
   }
   return got;
@@ -391,7 +391,7 @@ u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
 void ww_anim_preload() {
   int expected = 0;
   if (g_anim_state.compare_exchange_strong(expected, 1)) {
-    g_anim_thread = std::thread([root = hd_cache_dir()] {
+    g_anim_thread = std::thread([root = HdCacheDir()] {
       load_anim_files(root);
       g_anim_state.store(2);
     });

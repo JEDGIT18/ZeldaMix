@@ -18,7 +18,7 @@ enum Gx2Format : uint32_t {
   GX2_FMT_RGBA8 = 0x1A,
 };
 
-// A GX2 texture surface as stored in a BFRES (FTEX) or BFLIM: what gx2_untile
+// A GX2 texture surface as stored in a BFRES (FTEX) or BFLIM: what Gx2Untile
 // needs to read mip 0.
 struct Gx2Surface {
   uint32_t width = 0, height = 0;
@@ -28,7 +28,7 @@ struct Gx2Surface {
   // Bit 8: pipe swizzle; bits 9-10: bank swizzle.
   uint32_t swizzle = 0;
   uint32_t pitch = 0;      // in elements (blocks for BCn)
-  uint32_t alignment = 0;  // as stored; gx2_untile does not use it
+  uint32_t alignment = 0;  // as stored; Gx2Untile does not use it
   uint32_t image_size = 0;
   // The tiled image, not owned: it points into the file the surface was read
   // from.
@@ -36,26 +36,25 @@ struct Gx2Surface {
 };
 
 // Returns the format without its sRGB / signed bits.
-inline uint32_t gx2_base_format(uint32_t fmt) { return fmt & 0x3F; }
+inline uint32_t Gx2BaseFormat(uint32_t fmt) { return fmt & 0x3F; }
 // True for BC1 to BC5.
-inline bool gx2_is_bcn(uint32_t fmt) {
-  uint32_t b = gx2_base_format(fmt);
+inline bool Gx2IsBcn(uint32_t fmt) {
+  uint32_t b = Gx2BaseFormat(fmt);
   return b >= 0x31 && b <= 0x35;
 }
 // Bits per element (block for BCn). Throws FormatError for a format it does
 // not know.
-uint32_t gx2_bpp(uint32_t fmt);
+uint32_t Gx2Bpp(uint32_t fmt);
 
 // Untiles mip 0 into a linear array of elements (blocks for BCn), row-major,
 // width_in_elements * height_in_elements * bpp/8 bytes. Throws FormatError
 // when an element's address falls past image_size.
-Bytes gx2_untile(const Gx2Surface& s);
+Bytes Gx2Untile(const Gx2Surface& s);
 
 // Decodes a linear BCn image (block rows) into RGBA8 (w*h*4). BC4 gives grey
 // with alpha 255, BC5 R and G with blue 0 and alpha 255. Throws FormatError
 // for a format that is not BCn or data too small for w x h.
-Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
-                       uint32_t h);
+Bytes BcnDecodeRgba8(const Bytes& blocks, uint32_t fmt, uint32_t w, uint32_t h);
 
 }  // namespace hd
 

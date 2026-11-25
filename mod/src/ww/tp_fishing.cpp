@@ -43,7 +43,7 @@ void trace_rod(daAlink_c* link) {
   }
   const int action = (reinterpret_cast<dmg_rod_class*>(a))->action;
   if (action != s_last) {
-    zm::dev("rod action {} -> {}", s_last, action);
+    zm::Dev("rod action {} -> {}", s_last, action);
   }
   s_last = action;
 }
@@ -53,10 +53,10 @@ void trace_rod(daAlink_c* link) {
 void on_get_right(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   trace_rod(link);
-  MtxP m = (ww_link_shown_now() && is_uki_rod(link) &&
-            ww_rod_item_mtx(true, s_right))
-               ? s_right
-               : AlinkGetRightItemMatrix::g_orig(link);
+  MtxP m =
+      (WwLinkShownNow() && is_uki_rod(link) && ww_rod_item_mtx(true, s_right))
+          ? s_right
+          : AlinkGetRightItemMatrix::g_orig(link);
   if (retval) {
     *static_cast<MtxP*>(retval) = m;
   }
@@ -66,7 +66,7 @@ void on_get_right(ModContext*, void* args, void* retval, void*) {
 // holding the rod, or while TP's hawk perches on it; TP's joint otherwise.
 void on_get_left(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
-  MtxP m = ((ww_link_shown_now() && is_uki_rod(link) &&
+  MtxP m = ((WwLinkShownNow() && is_uki_rod(link) &&
              ww_rod_item_mtx(false, s_left)) ||
             ww_hawk_hand_mtx(s_left))
                ? s_left
@@ -77,7 +77,7 @@ void on_get_left(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-// Hooks TP Link's item joint matrices (called once by install_hooks,
+// Hooks TP Link's item joint matrices (called once by InstallHooks,
 // hooks.cpp).
 ModResult install_fishing_hooks(ModError* error) {
   if (mods::hook::replace<AlinkGetRightItemMatrix>(on_get_right) != MOD_OK) {

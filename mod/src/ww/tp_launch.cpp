@@ -35,7 +35,7 @@ void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
   const f32 v = mods::arg<f32>(args, 2);
   const s16 angle = mods::arg<s16>(args, 3);
   int r = AlinkSetRollJump::g_orig(self, h, v, angle);
-  if (ww_link_active()) {
+  if (WwLinkActive()) {
     // TP clears its end-reset flags at the end of its execute, which doesn't
     // run for WW Link: a stale ERFLG0_UNK_100 would launch TP Link at the next
     // hand-over
@@ -62,7 +62,7 @@ void on_gra_execute_dev(ModContext*, void* args, void* retval, void*) {
     g->field_0x2030 = 0;
     g->speedF = 0.0f;
     if (g->modeChangeCheck()) {
-      zm::dev("lab: Goron curled up at ({:.0f}, {:.0f}, {:.0f})",
+      zm::Dev("lab: Goron curled up at ({:.0f}, {:.0f}, {:.0f})",
               g->current.pos.x, g->current.pos.y, g->current.pos.z);
     }
   }

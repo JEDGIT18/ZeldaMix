@@ -47,7 +47,7 @@ void ww_lab_story() {
   const char* stage = ::dComIfGp_getStartStageName();
   ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(),
                           ::dComIfGp_roomControl_getStayNo(), -1);
-  ::zm::dev("lab story: {} - flags set, {} entered again", s_story, stage);
+  ::zm::Dev("lab story: {} - flags set, {} entered again", s_story, stage);
 }
 
 // Lab, once a frame from ww_lab_setup: ZM_DEV_STORY and ZM_DEV_CANNON (above),
@@ -115,18 +115,18 @@ void ww_lab_cannon(::daAlink_c* alink) {
       b->current.pos = b->old.pos = p;
       alink->current.pos = alink->old.pos = p;
       b->shape_angle.y = b->current.angle.y = s16(ang + 0x8000);
-      ::zm::dev(
+      ::zm::Dev(
           "lab cannon: in front of Fyer type {} at ({:.0f}, {:.0f}, {:.0f})",
           f.type, f.a->current.pos.x, f.a->current.pos.y, f.a->current.pos.z);
     } else {
-      ::zm::dev("lab cannon: no Fyer of type {}", f.type);
+      ::zm::Dev("lab cannon: no Fyer of type {}", f.type);
     }
     return;
   }
   if (std::strcmp(s_on, "desert") == 0 || std::strcmp(s_on, "rakka") == 0) {
     const int sw = s_on[0] == 'd' ? 6 : 5;
     ::dComIfGs_onOneZoneSwitch(sw, -1);
-    ::zm::dev("lab cannon: one-zone switch {} on (Fyer's cannon to the {})", sw,
+    ::zm::Dev("lab cannon: one-zone switch {} on (Fyer's cannon to the {})", sw,
               s_on);
   }
 }
@@ -156,7 +156,7 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
   }
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   s_hook_bg_carry = fopAcM_GetID(a);
-  ::zm::dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
+  ::zm::Dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
             int(fopAcM_GetName(a)));
 }
 
@@ -205,7 +205,7 @@ void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
   if (fopAc_ac_c* a = ::fopAcM_SearchByID(s_hook_bg_carry)) {
     ::fopAcM_OffStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   }
-  ::zm::dev("hookshot: lets go of the moving BG ({})",
+  ::zm::Dev("hookshot: lets go of the moving BG ({})",
             puppet ? "TP event" : "hookshot done");
   s_hook_bg_carry = fpcM_ERROR_PROCESS_ID_e;
 }
@@ -219,7 +219,7 @@ void zm_cannon_event_trace(::daAlink_c* tp) {
   const int hidden =
       tp->checkNoResetFlg0(::daPy_py_c::FLG0_PLAYER_NO_DRAW) ? 1 : 0;
   if ((name && s_last != name) || hidden != s_hidden) {
-    ::zm::dev(
+    ::zm::Dev(
         "event run: {} | TP Link hidden {} proc {:#x} pos ({:.0f}, {:.0f}, {:.0f})",
         name ? name : "?", hidden, int(tp->mProcID), tp->current.pos.x,
         tp->current.pos.y, tp->current.pos.z);
@@ -349,7 +349,7 @@ BOOL daPy_lk_c::procZmGoronRide_init() {
   current.angle.y = shape_angle.y;
   setBlendMoveAnime(m_HIO->mBasic.m.field_0xC);
   mProcVar6.m3570 = 0;  // turning anim on
-  ::zm::dev("goron ride: on the stone Goron at ({:.0f}, {:.0f}, {:.0f})",
+  ::zm::Dev("goron ride: on the stone Goron at ({:.0f}, {:.0f}, {:.0f})",
             g->current.pos.x, g->current.pos.y, g->current.pos.z);
   return TRUE;
 }
@@ -397,7 +397,7 @@ BOOL daPy_lk_c::procZmRollJump_init() {
   mAcch.ClrGroundHit();
   shape_angle.x = 1;
   voiceStart(0);  // (WW procVomitJump_init)
-  ::zm::dev("roll jump: Goron launch H {:.1f} V {:.1f}", s_rj.h, s_rj.v);
+  ::zm::Dev("roll jump: Goron launch H {:.1f} V {:.1f}", s_rj.h, s_rj.v);
   return TRUE;
 }
 

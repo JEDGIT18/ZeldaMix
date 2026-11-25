@@ -86,7 +86,7 @@ void on_gra_set_mtx(ModContext*, void* args, void*, void*) {
   static const bool kDevCatchTraceOn =
       std::getenv("ZM_DEV_CATCHTRACE") != nullptr;
   if (kDevCatchTraceOn) {
-    ::zm::dev(
+    ::zm::Dev(
         "catch trace: held Goron TP ({:.0f}, {:.0f}, {:.0f}) -> drawn ({:.0f}, {:.0f}, {:.0f})",
         tp.x, tp.y, tp.z, held.x, held.y, held.z);
   }
@@ -202,7 +202,7 @@ int on_cow_execute_impl(daCow_c* c) {
         (c->mExecute != s_last_exec || (s_n++ % 3) == 0)) {
       MtxP j = c->mpMorf->getModel()->getAnmMtx(0);
       const cXyz jp(j[0][3], j[1][3], j[2][3]);
-      ::zm::dev(
+      ::zm::Dev(
           "catch trace: thrown goat exec {} frame {:.0f} pos rel yaw {:#x} dist {:.0f} root rel yaw {:#x} dist {:.0f} (Link shape {:#x})",
           static_cast<int>(c->mExecute), c->mpMorf->getFrame(),
           static_cast<u16>(static_cast<s16>(
@@ -218,7 +218,7 @@ int on_cow_execute_impl(daCow_c* c) {
       cXyz d = c->current.pos - c->mTarget;
       mDoMtx_stack_c::YrotS(static_cast<s16>(-c->shape_angle.y));
       mDoMtx_stack_c::multVecSR(&d, &d);
-      ::zm::dev(
+      ::zm::Dev(
           "catch trace: thrown goat released, moved ({:.0f}, {:.0f}, {:.0f}) in its frame, action {} (shape {:#x})",
           d.x, d.y, d.z, static_cast<int>(c->mAction),
           static_cast<u16>(c->shape_angle.y));

@@ -190,7 +190,7 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
           a->loadAramBmd(::dRes_ID_ALANM_BMD_O_GD_HK_e, 0x1000), 0);
     }
     mDoExt_setCurrentHeap(prev);
-    ::zm::dev("bottle: TP {} model {}",
+    ::zm::Dev("bottle: TP {} model {}",
               tp == ::dItemNo_WORM_e ? "worm" : "bee larva",
               s_zm_insect != nullptr ? "made" : "MISSING");
   }
@@ -270,7 +270,7 @@ int zm_bottle_button(daPy_lk_c* b, u8 btn) {
     ::dComIfGp_setItemOilCount(::dComIfGs_getMaxOil());
     ::dComIfGs_setEquipBottleItemEmpty(btn);
     ::mDoAud_seStart(::Z2SE_AL_SCOOP_OIL, nullptr, 0, 0);
-    ::zm::dev("bottle: oil poured into the lantern (oil {} of {})",
+    ::zm::Dev("bottle: oil poured into the lantern (oil {} of {})",
               int(::dComIfGs_getOil()), int(::dComIfGs_getMaxOil()));
     return FALSE;
   }
@@ -376,7 +376,7 @@ BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
   dComIfGp_setPlayerStatus1(0, daPyStts1_UNK2000_e);
   zm_bottle_event_camera(1);
   s_zm_bottle_done = false;
-  ::zm::dev("bottle: drink TP item {:#x} (button {})", int(s_zm_bottle_tp),
+  ::zm::Dev("bottle: drink TP item {:#x} (button {})", int(s_zm_bottle_tp),
             btn);
   return TRUE;
 }
@@ -475,7 +475,7 @@ BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
     s_zm_worm_id = ::fopAcM_create(::fpcNm_NPC_WORM_e, 2, &current.pos,
                                    fopAcM_GetRoomNo(a), nullptr, nullptr, -1);
   }
-  ::zm::dev("bottle: open TP item {:#x} (button {})", int(s_zm_bottle_tp), btn);
+  ::zm::Dev("bottle: open TP item {:#x} (button {})", int(s_zm_bottle_tp), btn);
   return TRUE;
 }
 
@@ -571,10 +571,10 @@ BOOL daPy_lk_c::procZmBottleOpen() {
           ::fopAcM_OnStatus(worm, 0x800);
           worm->Insect_Release();
         } else {
-          ::zm::dev("bottle: TP worm {} not made", int(s_zm_worm_id));
+          ::zm::Dev("bottle: TP worm {} not made", int(s_zm_worm_id));
         }
       }
-      ::zm::dev("bottle: {} out", fairy ? "fairy"
+      ::zm::Dev("bottle: {} out", fairy ? "fairy"
                                   : s_zm_bottle_tp == ::dItemNo_WORM_e
                                       ? "worm"
                                       : "water");
@@ -676,7 +676,7 @@ BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
   }
   voiceStart(7);
   s_zm_caught = false;
-  ::zm::dev("bottle: swing ({}, target {})", low ? "low" : "side",
+  ::zm::Dev("bottle: swing ({}, target {})", low ? "low" : "side",
             s_zm_catch_target != nullptr
                 ? int(fopAcM_GetName(s_zm_catch_target))
                 : -1);
@@ -712,7 +712,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
         if (s_zm_scoop_lantern) {
           s_zm_caught = true;
           mDemo.setSpecialDemoType();
-          ::zm::dev("bottle: lantern scooped oil");
+          ::zm::Dev("bottle: lantern scooped oil");
           return TRUE;
         }
         // TP: water from a hot spring (its water is Obj_Onsen's) is hot spring
@@ -739,7 +739,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
         }
         zm_bottle_set(this, item);
         mDemo.setSpecialDemoType();
-        ::zm::dev("bottle: caught TP item {:#x}", int(item));
+        ::zm::Dev("bottle: caught TP item {:#x}", int(item));
       }
     } else if (frame >= 1.0f && frame <= 4.0f) {
       if (s_zm_scoop_lantern) {

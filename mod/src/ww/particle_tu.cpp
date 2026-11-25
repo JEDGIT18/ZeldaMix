@@ -178,7 +178,7 @@ JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter) {
   static std::vector<u16> s_seen;
   if (std::find(s_seen.begin(), s_seen.end(), particle_id) == s_seen.end()) {
     s_seen.push_back(particle_id);
-    ::zm::dev("WW particle {:#06x} first spawn: {}", particle_id,
+    ::zm::Dev("WW particle {:#06x} first spawn: {}", particle_id,
               emitter ? "ok" : "no emitter");
   }
   return emitter;
@@ -228,7 +228,7 @@ bool ww_particles_init() {
   // <string> comes from mod.hpp: adding it to the top block reorders the
   // object's string literals.
   // NOLINTNEXTLINE(build/include_what_you_use)
-  const std::string path = hd_cache_dir() + "/particle/common.jpc";
+  const std::string path = HdCacheDir() + "/particle/common.jpc";
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (!f) {
     mods::log::warn("WW particles: {} missing", path);
@@ -257,7 +257,7 @@ bool ww_particles_init() {
   // link_scene.jpc) as WW's scene particles, resident (WW Link loads no stage
   // particle files here)
   if (std::FILE* sf = std::fopen(
-          (hd_cache_dir() + "/particle/link_scene.jpc").c_str(), "rb")) {
+          (HdCacheDir() + "/particle/link_scene.jpc").c_str(), "rb")) {
     std::fseek(sf, 0, SEEK_END);
     // NOLINTNEXTLINE(runtime/int): std::ftell's type
     const long ssize = std::ftell(sf);
@@ -266,7 +266,7 @@ bool ww_particles_init() {
         ssize > 0 ? static_cast<u8*>(game->alloc(u32(ssize), 0x20)) : nullptr;
     if (sdata && std::fread(sdata, 1, size_t(ssize), sf) == size_t(ssize)) {
       g_particle_control->createRoomScene(sdata);
-      ::zm::dev("WW particles: link_scene.jpc {} bytes", ssize);
+      ::zm::Dev("WW particles: link_scene.jpc {} bytes", ssize);
     } else if (sdata) {
       game->free(sdata);
     }
@@ -278,7 +278,7 @@ bool ww_particles_init() {
   mods::log::info(
       "WW particles: common.jpc loaded ({} KB), heap {} KB free", size >> 10,
       g_particle_heap ? g_particle_heap->getTotalFreeSize() >> 10 : 0);
-  ::zm::dev("WW particles ready: common.jpc {} KB", size >> 10);
+  ::zm::Dev("WW particles ready: common.jpc {} KB", size >> 10);
   return true;
 }
 
@@ -294,7 +294,7 @@ void ww_particles_calc() {
   if (ww::JPAEmitterManager* m = ww::dPa_control_c::getEmitterManager()) {
     const u32 n = m->getEmitterNumber();
     if (n != s_last_emitters) {
-      ::zm::dev("WW particles: {} emitters, {} particles", n,
+      ::zm::Dev("WW particles: {} emitters, {} particles", n,
                 m->getParticleNumber());
       s_last_emitters = n;
     }
