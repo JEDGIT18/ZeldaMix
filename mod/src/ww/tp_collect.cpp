@@ -67,6 +67,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::resetStatusWindow", void(daAlink_c*),
                    AlinkStatusReset);
 
 namespace zm {
+// Switch Link's state: a swap is allowed now (Link stands on the ground); a
+// swap is picked for the menu's close, and picking / unpicking it; TP Link
+// plays this save file.
 bool link_switch_allowed();  // ww_linkswitch.inc
 bool link_switch_pending();
 void link_switch_set_pending(bool on);
@@ -78,11 +81,13 @@ void link_preview_end();
 bool ww_link_shown();  // hooks.cpp
 
 namespace {
+// The button pane's tag (also its cursor pane's, mpSelPm[kX][kY]).
 constexpr u64 kTag = MULTI_CHAR('zm_swl_n');
 constexpr int kX = 2, kY = 5;  // its place in TP's cursor grid (empty in TP)
 // (TP: 258 between Save and Options, 161 wide: 172 apart leaves 11)
 constexpr f32 kSpread = 43.0f;
 
+// The button's look: the LSBTN line's values, in its order.
 struct Look {
   f32 spread = kSpread;
   int dim = 110;  // greyed: Save's look at alpha 110 (main's pick G1)
@@ -91,6 +96,7 @@ struct Look {
   int picked = 1;
   std::string label = "Switch Link";
 };
+// The look in use (defaults, or the tuning file's line).
 Look g_look;
 
 // dev: the live tuning file's LSBTN line (re-read when a menu opens)
@@ -131,6 +137,7 @@ void read_look() {
   std::fclose(f);
 }
 
+// Copies src into a text box's buffer, cut to fit.
 void copy_text(TEXT_SPAN dst, const char* src) {
   if (dst.buffer == nullptr || dst.size == 0) {
     return;
@@ -139,6 +146,8 @@ void copy_text(TEXT_SPAN dst, const char* src) {
   dst.buffer[dst.size - 1] = 0;
 }
 
+// Multiplies the alpha of p and every pane under it by k; each old alpha is
+// appended to `keep`, to be put back.
 void set_alpha_tree(J2DPane* p, std::vector<std::pair<J2DPane*, u8>>* keep,
                     f32 k) {
   keep->push_back({p, p->getAlpha()});
@@ -154,6 +163,8 @@ ZmButton* g_button = nullptr;  // (the open Collection screen's)
 // TP's cursor frame to be put on the button again (its box placed)
 bool g_cursorAgain = false;
 
+// The button's last child: when it draws, Save's children have drawn under the
+// button and go back to Save (ZmButton::restore).
 class ZmRestore : public J2DPane {
  public:
   explicit ZmRestore(const JGeometry::TBox2<f32>& box)
@@ -162,6 +173,9 @@ class ZmRestore : public J2DPane {
   void drawSelf(f32, f32) override {}
 };
 
+// The Switch Link button: a pane in TP's button row that draws Save's children
+// with its own label and look (see the file comment). Made in TP's heap by
+// on_screen_set; deleted with TP's screen.
 class ZmButton : public J2DPane {
  public:
   ZmButton(J2DPane* src, const JGeometry::TBox2<f32>& box)
@@ -263,17 +277,23 @@ class ZmButton : public J2DPane {
     moved_.clear();
     grafted_ = false;
   }
+  // TP's Save button, whose children it borrows.
   J2DPane* src_;
+  // Its box was moved to where its drawing is (first drawSelf).
   bool box_set_ = false;
   ZmRestore* restore_ = nullptr;
+  // Save's children are under this pane now.
   bool grafted_ = false;
+  // Save's children, in their order, while they are under this pane.
   std::vector<J2DPane*> moved_;
+  // A Save label given this button's text: what to put back.
   struct Text {
     J2DTextBox* tb;
     std::string text;
     JUtility::TColor c0, c1;
   };
   std::vector<Text> texts_;
+  // Alphas changed to dim it (greyed), to be put back.
   std::vector<std::pair<J2DPane*, u8>> alphas_;
   // (the label's plate text narrowed: narrow windows)
   std::pair<J2DPane*, f32> text_scale_{nullptr, 1.0f};
@@ -285,6 +305,7 @@ void ZmRestore::drawSelf(f32, f32, Mtx*) {
   }
 }
 
+// Whether TP's cursor is on the button's grid place.
 bool on_button(dMenu_Collect2D_c* c) {
   return c->mCursorX == kX && c->mCursorY == kY;
 }
@@ -357,6 +378,7 @@ void scale_button(dMenu_Collect2D_c* c) {
   g_button->scale(k, k);
 }
 
+// After TP's cursorPosSet: the button's selection scale as well.
 void on_cursor_pos_set(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   CollectCursorPosSet::g_orig(c);
@@ -411,6 +433,7 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   c->setItemNameString(c->mCursorX, c->mCursorY);
 }
 
+// Writes s into the screen's item name text boxes.
 void name_text(dMenu_Collect2D_c* c, const char* s) {
   for (u64 t :
        {MULTI_CHAR('item_n00'), MULTI_CHAR('item_n01'), MULTI_CHAR('item_n02'),
@@ -422,6 +445,7 @@ void name_text(dMenu_Collect2D_c* c, const char* s) {
   }
 }
 
+// After TP's setItemNameString: on the button's place, its label is the name.
 void on_set_item_name(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   const u8 x = mods::arg<u8>(args, 1), y = mods::arg<u8>(args, 2);
@@ -447,6 +471,8 @@ void press(dMenu_Collect2D_c* c) {
   c->setItemNameString(c->mCursorX, c->mCursorY);
 }
 
+// Around TP's wait_proc (the menu's idle frames): A on the button presses it,
+// TP's cursor frame goes onto it once its box is placed, and its A label.
 void on_wait_proc(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   const bool mine = g_button != nullptr && on_button(c);
@@ -543,6 +569,7 @@ void on_status_execute(ModContext*, void* args, void*, void*) {
   link_preview_execute(a, pos, angle);
 }
 
+// TP's preview draw, unless WW Link is drawn in it.
 void on_status_draw(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   if (!link_preview_draw(a)) {
@@ -550,6 +577,7 @@ void on_status_draw(ModContext*, void* args, void*, void*) {
   }
 }
 
+// The preview ends (TP's resetStatusWindow): WW Link's body back as it was.
 void on_status_reset(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   link_preview_end();
@@ -573,6 +601,8 @@ void on_status_reset(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
+// Installs the Collection screen hooks. Always MOD_OK: a hook that fails is
+// only logged to dev.log, and the mod loads without it.
 ModResult install_collect_hooks(ModError* error) {
   (void)error;
   struct {
