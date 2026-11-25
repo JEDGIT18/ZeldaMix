@@ -446,13 +446,13 @@ inline GXColor& zm_actor_k0() {
 #define ZM_PA_PARAMS                                                         \
   u16 particle_id, const cXyz* pos, const csXyz* angle = nullptr,             \
   const cXyz* scale = nullptr, u8 alpha = 0xFF,                              \
-  dPa_levelEcallBack* p_call_back = nullptr, s8 setup_info = -1,                \
-  const GXColor* p_prm_color = nullptr,                                        \
-  const GXColor* p_env_color = nullptr,                                        \
+  dPa_levelEcallBack* p_call_back = nullptr, s8 setup_info = -1,             \
+  const GXColor* p_prm_color = nullptr,                                      \
+  const GXColor* p_env_color = nullptr,                                      \
   const cXyz* p_scale_2d = nullptr
 #define ZM_PA_ARGS                                                           \
-  particle_id, pos, angle, scale, alpha, p_call_back, setup_info, p_prm_color,     \
-  p_env_color, p_scale_2d
+  particle_id, pos, angle, scale, alpha, p_call_back, setup_info,            \
+  p_prm_color, p_env_color, p_scale_2d
 // clang-format on
 inline JPABaseEmitter* dComIfGp_particle_set(ZM_PA_PARAMS) {
   dPa_control_c* pc = ww_particle_control();
