@@ -197,6 +197,7 @@ bool zm_own_event(daPy_lk_c* b);
 // the lantern dipped into oil (TP: its bottle swing)
 BOOL zm_lantern_scoop(daPy_lk_c* b);
 // TP's Magic Armor (ww_magicarmor.inc)
+// Returns whether the Magic Armor weighs him down (worn, out of rupees).
 bool zm_magic_armor_heavy();
 // ww_lantern.inc: items taken off X / Y go
 void zm_item_unset_check(daPy_lk_c* b);
@@ -216,6 +217,8 @@ bool zm_tp_fire_hit(::dCcD_GObjInf* g);
 // Runs TP's Magic Armor rupee drain and its sounds, each frame he plays.
 void zm_magic_armor_frame(daPy_lk_c* b);
 // TP's Zora Armor under water (ww_zoraswim.inc)
+// At the surface in WW's swim wait / move: offers A = Dive with the Zora
+// Armor and dives on A. Always returns FALSE.
 BOOL zm_zora_dive(daPy_lk_c* b);
 void zm_zora_water_entry(daPy_lk_c* b);  // ww_zoraswim.inc
 // From WW's changeSwimUpProc: runs TP's free swim under the surface. Returns
@@ -242,6 +245,7 @@ BOOL zm_boots_no_swim(daPy_lk_c* b);
 // the Iron Boots' sink touches the bottom (ww_bootswater.inc)
 bool zm_boots_sink_land(daPy_lk_c* b);
 // TP's Clawshot while swimming (ww_swimhook.inc)
+// From WW's swim wait / move: TRUE when the Clawshot aim starts.
 BOOL zm_swimhook_start(daPy_lk_c* b);
 // only TP's water items under water
 BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);
@@ -250,6 +254,7 @@ void zm_boots_water_pre(daPy_lk_c* b);  // before his execute: water gravity
 void zm_boots_water_frame(daPy_lk_c* b);
 bool zm_out_of_air();  // TP: drowned
 // TP's Iron Boots on magnets (ww_magne.inc)
+// Returns whether he is on a magnet (the Iron Boots holding him to it).
 bool zm_magne_on();
 // on a magnet or pulled to one: no flat ground
 bool zm_magne_hold(daPy_lk_c* b);
@@ -357,6 +362,7 @@ f32 zm_tp_void_drop();
 // (ww_horse_story.inc)
 bool zm_hstory_leave_large(daPy_lk_c* b);
 // TP's Ball and Chain (ww_ironball.inc)
+// Returns whether TP Link holds the Ball and Chain for him (its model made).
 bool zm_ironball_out();
 // his swing/throw pose mirrored (the ball in his right hand)
 bool zm_ironball_mirror(daPy_lk_c* b);
