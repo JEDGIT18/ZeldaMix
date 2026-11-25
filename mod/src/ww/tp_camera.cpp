@@ -175,6 +175,8 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
   static f32 s_devFovy = 0.0f, s_devDown = 0.0f;
   static const bool s_devRead = [] {
     if (const char* v = std::getenv("ZM_DEV_CAMFOVY")) {
+      // <cstdio> comes from mod.hpp: no standard-header block (exception 1).
+      // NOLINTNEXTLINE(build/include_what_you_use)
       std::sscanf(v, "%f,%f", &s_devFovy, &s_devDown);
     }
     return true;

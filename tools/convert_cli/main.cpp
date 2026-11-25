@@ -34,7 +34,7 @@
 
 #include <algorithm>
 #include <cstdio>
-#include <filesystem>
+#include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 #include <string>
 
 // png.cpp: writes an RGBA8 image as a PNG file; false when it cannot be opened.

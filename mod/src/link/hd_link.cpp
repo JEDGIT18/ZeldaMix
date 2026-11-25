@@ -9,8 +9,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <filesystem>
+#include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 
+#include <string>
+#include <utility>
 #include <vector>
 #include "link/hd_link.hpp"
 

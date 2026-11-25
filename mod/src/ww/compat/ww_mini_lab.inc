@@ -227,14 +227,13 @@ void ww_mini_lab(::daAlink_c* alink) {
   progress_trace();
   tn_trace(alink->current.pos);
   static int s_poll = 0;
-  static long long s_mtime = -1;
+  static int64_t s_mtime = -1;
   // (every 3 frames: the driver scripts react through it)
   if ((s_poll++ % 3) == 0) {
     struct _stat64 st;
-    const long long m =
-        _stat64(s_path, &st) == 0
-            ? (long long)st.st_mtime * 1000 + (long long)st.st_size
-            : -2;
+    const int64_t m = _stat64(s_path, &st) == 0
+                          ? (int64_t)st.st_mtime * 1000 + (int64_t)st.st_size
+                          : -2;
     if (m != s_mtime) {
       s_mtime = m;
       read_file(s_path);

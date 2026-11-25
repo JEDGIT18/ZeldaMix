@@ -7,8 +7,9 @@
 #include "link/hd_link.hpp"
 
 #include <atomic>
-#include <filesystem>
+#include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 #include <mutex>
+#include <string>
 #include <thread>
 
 namespace zm {
@@ -27,13 +28,13 @@ std::atomic<Conv> g_conv{Conv::Idle};
 // Guards g_msg and g_error, which the conversion thread writes.
 std::mutex g_msgMutex;
 // The conversion's latest progress message.
-std::string g_msg;
+std::string g_msg;  // NOLINT(runtime/string): STYLE.md exception 4
 // Why the conversion failed (empty if it did not).
-std::string g_error;
+std::string g_error;  // NOLINT(runtime/string): STYLE.md exception 4
 // The HD cache folder, set by cache_dir() on first use.
-std::string g_cacheDir;
+std::string g_cacheDir;  // NOLINT(runtime/string): STYLE.md exception 4
 // The WWHD folder the last conversion was started from.
-std::string g_requestedGameDir;
+std::string g_requestedGameDir;  // NOLINT(runtime/string): STYLE.md exception 4
 // HD Link's load was tried (it is not retried after a failure).
 bool g_loadTried = false;
 

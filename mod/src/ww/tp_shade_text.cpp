@@ -43,6 +43,9 @@ struct Line {
   const char* no_bow = nullptr;
 };
 
+// clang-format sets the table's opening brace on a line of its own (the long
+// dialog lines are whole literals, STYLE.md exception 2).
+// NOLINTBEGIN(whitespace/braces)
 constexpr Line
     kLines[] =
         {
@@ -250,6 +253,7 @@ constexpr Line
             {6331,
              "But the gift I am about to give you calls for a shield at your side..."},
 };
+// NOLINTEND
 
 // Appends one TP message control tag: 0x1A, its length, group, type, args.
 void tag(std::vector<u8>& o, u8 group, u16 type,

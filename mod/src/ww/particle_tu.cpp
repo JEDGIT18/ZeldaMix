@@ -225,6 +225,9 @@ bool ww_particles_init() {
     return false;
   }
   g_particleFailed = true;  // until it succeeds: one attempt
+  // <string> comes from mod.hpp: adding it to the top block reorders the
+  // object's string literals.
+  // NOLINTNEXTLINE(build/include_what_you_use)
   const std::string path = hd_cache_dir() + "/particle/common.jpc";
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (!f) {
@@ -232,7 +235,7 @@ bool ww_particles_init() {
     return false;
   }
   std::fseek(f, 0, SEEK_END);
-  const long size = std::ftell(f);
+  const long size = std::ftell(f);  // NOLINT(runtime/int): std::ftell's type
   std::fseek(f, 0, SEEK_SET);
   JKRHeap* game = ::mDoExt_getGameHeap();
   g_jpcData = static_cast<u8*>(game->alloc(u32(size), 0x20));
@@ -255,6 +258,7 @@ bool ww_particles_init() {
   if (std::FILE* sf = std::fopen(
           (hd_cache_dir() + "/particle/link_scene.jpc").c_str(), "rb")) {
     std::fseek(sf, 0, SEEK_END);
+    // NOLINTNEXTLINE(runtime/int): std::ftell's type
     const long ssize = std::ftell(sf);
     std::fseek(sf, 0, SEEK_SET);
     u8* sdata =
@@ -265,6 +269,9 @@ bool ww_particles_init() {
     } else if (sdata) {
       game->free(sdata);
     }
+    // <cstdio> comes from mod.hpp: adding it to the top block reorders the
+    // object's linker directives.
+    // NOLINTNEXTLINE(build/include_what_you_use)
     std::fclose(sf);
   }
   mods::log::info(

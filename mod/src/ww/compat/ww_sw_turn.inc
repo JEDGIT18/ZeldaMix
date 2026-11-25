@@ -60,6 +60,7 @@ void ww_lab_swturn(::daAlink_c*) {
     std::vector<int> v;
     for (const char* p = std::getenv("ZM_DEV_NOFOE"); p && *p;) {
       char* end = nullptr;
+      // NOLINTNEXTLINE(runtime/int): std::strtol's type
       const long f = std::strtol(p, &end, 0);
       if (end == p) {
         break;

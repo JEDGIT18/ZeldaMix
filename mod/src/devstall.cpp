@@ -5,6 +5,7 @@
 // of game headers.
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -20,14 +21,14 @@ void dev_write(const std::string& line);  // devlog.cpp
 
 namespace {
 // steady-clock ms when the watched call began, 0 = not in one
-std::atomic<long long> g_since{0};
+std::atomic<int64_t> g_since{0};
 // Dumps written so far (at most 3 per session).
 std::atomic<int> g_dumps{0};
 // ZM_DEV_STALLDUMP's directory; null or empty = the watchdog is off.
 const char* g_dir = nullptr;
 
 // Returns the steady clock in milliseconds.
-long long now_ms() {
+int64_t now_ms() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
@@ -36,10 +37,10 @@ long long now_ms() {
 // The watchdog thread's loop (never returns): every 50 ms, a minidump if the
 // watched call has run 400 ms or more; one per call, at most 3 in all.
 void watch() {
-  long long dumped_for = 0;
+  int64_t dumped_for = 0;
   for (;;) {
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    const long long since = g_since.load();
+    const int64_t since = g_since.load();
     if (since == 0 || since == dumped_for || now_ms() - since < 400 ||
         g_dumps.load() >= 3) {
       continue;

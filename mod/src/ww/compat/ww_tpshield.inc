@@ -437,6 +437,7 @@ void tpshield_lab_swap(::daAlink_c* link) {
   std::fclose(f);
   if (name[0] != 0 && std::strcmp(name, s_last) != 0 &&
       tpshield_lab_equip(link, name)) {
+    // NOLINTNEXTLINE(runtime/printf): name (%15[a-z]) fits s_last[16]
     std::strcpy(s_last, name);
   }
 }

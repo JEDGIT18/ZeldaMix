@@ -25,6 +25,8 @@ std::string config_string(ConfigVarHandle var) {
       len == 0) {
     return {};
   }
+  // <string> comes from mod.hpp: no standard-header block (exception 1).
+  // NOLINTNEXTLINE(build/include_what_you_use)
   std::string s(len, '\0');
   svc_config->get_string(mod_ctx, var, s.data(), s.size() + 1, &len);
   s.resize(len);

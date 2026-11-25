@@ -7,6 +7,7 @@
 #include "hd/bfres.hpp"
 
 #include <array>
+#include <string>
 #include <vector>
 
 namespace hd {

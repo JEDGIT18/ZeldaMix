@@ -23,6 +23,7 @@
 //   t=9.0 end                the script's end (else its last release)
 #include <climits>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -66,7 +67,7 @@ u32 s_prevHold = 0;
 bool s_prevL = false, s_prevR = false;
 // The script file's last seen stamp (mtime * 1000 + size; -2 missing, -1 not
 // looked at yet): a new stamp reloads and restarts the script.
-long long s_mtime = -1;
+int64_t s_mtime = -1;
 
 // Returns seconds as sim ticks (30 per second).
 int to_tick(float sec) { return static_cast<int>(std::lround(sec * 30.0f)); }
@@ -244,10 +245,10 @@ void dev_pad_script_run() {
   }
   if ((s_poll++ % 10) == 0) {
     struct _stat64 st;
-    const long long m = _stat64(s_path, &st) == 0
-                            ? static_cast<long long>(st.st_mtime) * 1000 +
-                                  static_cast<long long>(st.st_size)
-                            : -2;
+    const int64_t m = _stat64(s_path, &st) == 0
+                          ? static_cast<int64_t>(st.st_mtime) * 1000 +
+                                static_cast<int64_t>(st.st_size)
+                          : -2;
     if (m != s_mtime) {
       s_mtime = m;
       load(s_path);
