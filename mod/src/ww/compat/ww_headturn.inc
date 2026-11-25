@@ -14,7 +14,7 @@ void zm_headturn_talk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
     cXyz at;
     bool on = false;
     fopAc_ac_c* partner = ::fopAcM_getTalkEventPartner(tp);
-    if (partner != NULL && proc != ::daAlink_c::PROC_GET_ITEM && tp->checkNoResetFlg1(::daPy_py_c::FLG1_UNK_4)) {
+    if (partner != NULL && proc != ::daAlink_c::PROC_GET_ITEM && !zm_shade_gift_on() && tp->checkNoResetFlg1(::daPy_py_c::FLG1_UNK_4)) {
         on = true;
         fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
         const cXyz& a = tp->mMidnaAtnPos;

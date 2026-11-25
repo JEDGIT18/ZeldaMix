@@ -430,6 +430,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
 }
 
 bool ww_bow_camera_active() { return g_bowCameraActive; }
+bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) { return ww::zm_shade_gift_camera(eye, center, fovy); }  // ww_cs_shade.inc
 
 // First-person bow, drawn: his arms placed for the camera as Wind Waker HD shows them (user: break
 // the model, stretch the arms). Each arm goes from the shoulder to an elbow held low at the edge of
@@ -877,8 +878,10 @@ void ww_lab_setup(daAlink_c* alink) {
     // TP's clothes as its collection menu changes them (d_menu_collect changeClothe): the save and TP
     // Link's model (setClothesChange; hooks.cpp runs his loadModelDVD) - WW Link follows the save
     auto wear = [&](u8 item) { ::dMeter2Info_setCloth(item, false); alink->setClothesChange(0); };
-    // ZM_DEV_CLOTHES=zora|magic|kokiri|casual: TP's clothes (ww_clothes.inc)
-    if (const char* c = std::getenv("ZM_DEV_CLOTHES")) {
+    // ZM_DEV_CLOTHES=zora|magic|kokiri|casual: TP's clothes (ww_clothes.inc); anything else is ignored ("sumo" put him in
+    // the Hero's Clothes while TP still had its sumo outfit on, and TP crashed on the missing model)
+    const char* c = std::getenv("ZM_DEV_CLOTHES");
+    if (c != nullptr && (!std::strcmp(c, "zora") || !std::strcmp(c, "magic") || !std::strcmp(c, "kokiri") || !std::strcmp(c, "casual"))) {
         wear(std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
                                          : std::strcmp(c, "magic") == 0 ? u8(::dItemNo_ARMOR_e)
                                          : std::strcmp(c, "casual") == 0 ? u8(::dItemNo_WEAR_CASUAL_e) : u8(::dItemNo_WEAR_KOKIRI_e));

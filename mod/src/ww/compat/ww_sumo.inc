@@ -66,10 +66,56 @@ const ZmSumoPose kSumoPoses[] = {
     {::daAlink_c::ANM_SUMOU_LOSE, daPy_lk_c::ANM_DAMFB, 0.0f, 1.0f, "lose: thrown back"},
     {::daAlink_c::ANM_SUMOU_LOSE_GORON, daPy_lk_c::ANM_DAMFB, 0.0f, 1.0f, "lose: thrown back (Goron)"},
     {::daAlink_c::ANM_SUMOU_KNOCKED_DOWN, daPy_lk_c::ANM_DAMFB, 1.0f, 1.0f, "down"},
-    {::daAlink_c::ANM_SUMOU_GET_UP, daPy_lk_c::ANM_DAMFBUP, 0.0f, 1.0f, "gets up"},
+    {::daAlink_c::ANM_SUMOU_GET_UP, daPy_lk_c::ANM_DAMFFUP, 7.0f / 37.0f, 1.0f, "gets up"},
     {::daAlink_c::ANM_SUMOU_SHIKO, daPy_lk_c::ANM_SETBOOTS, 0.0f, 1.0f, "stomp (shiko)"},
     {::daAlink_c::ANM_SUMOU_SHIKO_WAIT, daPy_lk_c::ANM_WAITPUSHPULL, 0.0f, 1.0f, "after the stomp"},
 };
+
+// Poses that do not follow TP's frame in proportion (user, 2026-11-24: he floated through the stomp and hung upright in the
+// fall): the stomp, played at WW's own pace so it lands on TP's (its frame 127), and the loss - thrown off backwards as WW
+// throws him (procLargeDamage: DAMFF tipped back, then flat on his back, DAMFFUP from its frame 7). False: in proportion.
+constexpr f32 kShikoLand = 127.0f, kLoseLand = 37.0f;
+f32 s_smLie = 0.0f;    // the loss: 0 standing .. 1 on his back (his place follows TP's root joint: zm_puppet_sumo_place)
+bool s_smLanded = false;
+bool zm_sumo_own(int tpAnm, f32 f, int* ww, f32* frame, s16* tip) {
+    *tip = 0;
+    switch (tpAnm) {
+    case ::daAlink_c::ANM_SUMOU_SHIKO:
+        // (user's pick, 2026-11-25: heavy steps, then WW's power-up brace, its arms up on TP's stomp)
+        if (f < kShikoLand - 45.0f) {
+            *ww = daPy_lk_c::ANM_WALKHBOOTS;
+            *frame = std::fmod(f, 33.0f);
+        } else {
+            *ww = daPy_lk_c::ANM_POWUP;
+            *frame = f - (kShikoLand - 45.0f);
+        }
+        return true;
+    case ::daAlink_c::ANM_SUMOU_LOSE:
+    case ::daAlink_c::ANM_SUMOU_LOSE_GORON:
+        if (f < kLoseLand) {
+            // (eased: a slap throws him from TP's frame 24 on at once)
+            cLib_chaseF(&s_smLie, std::clamp((f - 14.0f) / (kLoseLand - 14.0f), 0.0f, 1.0f), 0.1f);
+            s_smLanded = false;
+            *ww = daPy_lk_c::ANM_DAMFF;
+            *frame = 0.0f;
+            *tip = s16(-16383.0f * s_smLie);
+        } else {
+            s_smLie = 1.0f;
+            s_smLanded = true;
+            *ww = daPy_lk_c::ANM_DAMFFUP;
+            *frame = std::min(f - kLoseLand, 7.0f);
+        }
+        return true;
+    case ::daAlink_c::ANM_SUMOU_KNOCKED_DOWN:
+        s_smLie = 1.0f;
+        s_smLanded = true;
+        *ww = daPy_lk_c::ANM_DAMFFUP;
+        *frame = 7.0f;
+        return true;
+    default:
+        return false;
+    }
+}
 
 // TP Link's sumo animation now (his under animation's resource), or -1
 int zm_sumo_tp_anime(::daAlink_c* a) {
@@ -138,6 +184,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     s_smShown = a != NULL && zm_sumo_proc(tpProc);
     if (!s_smShown) {
+        if (s_smTpAnm != -1) b->m34F2 = 0;
         s_smTpAnm = -1;
         return false;
     }
@@ -149,10 +196,19 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // TP's procs place TP Link's body (its root joint, below): his root stays on that place (root mode 1,
     // as through doors), so WW's root motion doesn't move him a second time
     b->m34C2 = 1;
-    if (puppetAnm != pose->ww || tpAnm != s_smTpAnm) {
-        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(pose->ww), 0.0f, 0.0f, -1, 4.0f);
-        puppetAnm = pose->ww;
-        ::zm::dev("sumo: TP {:#x} -> WW {:#x} ({}), TP proc {:#x} mode {:#x}", tpAnm, pose->ww, pose->what, tpProc, int(a->mMode));
+    if (tpAnm != ::daAlink_c::ANM_SUMOU_LOSE && tpAnm != ::daAlink_c::ANM_SUMOU_LOSE_GORON) s_smLie = 0.0f;
+    s_smLanded = tpAnm == ::daAlink_c::ANM_SUMOU_GET_UP;
+    int ww = pose->ww;
+    f32 own = -1.0f;
+    s16 tip = 0;
+    if (!zm_sumo_own(tpAnm, a->mUnderFrameCtrl[0].getFrame(), &ww, &own, &tip)) own = -1.0f;
+    const s16 oldTip = b->m34F2;
+    b->m34F2 = tip;  // (WW's throw tips him back: joint 0)
+    if (puppetAnm != ww || (tpAnm != s_smTpAnm && own < 0.0f)) {
+        b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), 0.0f, 0.0f, -1, 4.0f);
+        if (oldTip != 0) b->setOldRootQuaternion(oldTip, 0, 0);  // (the blend starts tipped, as in WW's procLargeDamageUp_init)
+        puppetAnm = ww;
+        ::zm::dev("sumo: TP {:#x} f {:.0f} -> WW {:#x} ({}), TP proc {:#x} mode {:#x}", tpAnm, a->mUnderFrameCtrl[0].getFrame(), ww, pose->what, tpProc, int(a->mMode));
     }
     s_smTpAnm = tpAnm;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
@@ -162,7 +218,7 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     f32 t = tpLen > 1.0f ? a->mUnderFrameCtrl[0].getFrame() / tpLen : 0.0f;
     if (!(t >= 0.0f)) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
-    f32 f = (pose->from + (pose->to - pose->from) * t) * end;
+    f32 f = own >= 0.0f ? own : (pose->from + (pose->to - pose->from) * t) * end;
     if (f > end - 1.0f) f = end - 1.0f;
     if (!(f >= 0.0f)) f = 0.0f;
     fc.setRate(0.0f);
@@ -175,9 +231,18 @@ bool zm_puppet_sumo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 // carry TP Link's body away from his position (thrown out of the ring, shoved back)
 void zm_puppet_sumo_place(::daAlink_c* tp, cXyz* pos) {
     if (tp == NULL || !zm_sumo_proc(tp->mProcID) || tp->mpLinkModel == NULL) return;
+    // (not the stomp: TP's root sways over his standing leg there, and WW's stomp stands on both - he slid)
+    if (s_smTpAnm == ::daAlink_c::ANM_SUMOU_SHIKO || s_smTpAnm == ::daAlink_c::ANM_SUMOU_SHIKO_WAIT) return;
     MtxP root = tp->mpLinkModel->getAnmMtx(0);
     pos->x = root[0][3];
     pos->z = root[2][3];
+    // thrown off: TP's root is 102 over his feet standing, 20 lying (TP's position itself jumps up 70 at the start of the
+    // throw: d_a_alink_sumou.inc:818); on the floor, the floor's
+    if (s_smLanded) {
+        if (const f32 g = tp->mLinkAcch.GetGroundH(); g > -1.0e8f) pos->y = g;
+    } else if (s_smTpAnm == ::daAlink_c::ANM_SUMOU_LOSE || s_smTpAnm == ::daAlink_c::ANM_SUMOU_LOSE_GORON) {
+        pos->y = root[1][3] - 102.0f + 82.0f * s_smLie;
+    }
 }
 
 // ww/tp_sumo.cpp: TP Link's sumo voice -> his own WW voice (sheets/ww_voices.json), while TP's code

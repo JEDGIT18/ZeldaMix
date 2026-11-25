@@ -246,7 +246,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
     // facing from where he stood to the camera's angle, then he holds it; TP's camera frames his front)
     static s16 s_getFrom = 0, s_getDelta = 0;
     static bool s_getOn = false;
-    if (s_puppetAnm == daPy_lk_c::ANM_ITEMGET && s_tp.proc == ::daAlink_c::PROC_GET_ITEM) {
+    if (s_puppetAnm == daPy_lk_c::ANM_ITEMGET && (s_tp.proc == ::daAlink_c::PROC_GET_ITEM || zm_shade_gift_on())) {
         const f32 f = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].getFrame();
         if (!s_getOn || f < 10.0f) {
             s_getOn = true;

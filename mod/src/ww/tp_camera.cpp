@@ -19,6 +19,7 @@ DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*), Came
 namespace zm {
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);  // ww_body.inc
 bool ww_bow_camera_active();  // ww_body.inc: his first-person bow view this frame
+bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy);  // the Shade's gift held up (ww_cs_shade.inc)
 bool ww_lockon_camera(dCamera_c* cam);  // ww_lockon_camera.cpp: WW's Z-targeting camera
 int ww_lockon_parry_mode();             // ww_lockon_camera.cpp
 void ww_lockon_trace(const camera_class* c);  // ww_lockon_camera.cpp: lab ZM_DEV_CAMTRACE
@@ -90,13 +91,29 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
     camera_class* c = dComIfGp_getCamera(0);
     const bool mine = c && cam == &((camera_process_class*)c)->mCamera;  // the player's camera only
     if (mine) ctl_restore(cam);
+    static cXyz s_tpEye, s_tpCenter;  // TP's own view under the Shade's gift
+    static f32 s_tpFovy = 0.0f;
+    static bool s_gift = false;
+    if (mine && s_gift) {
+        cam->mEye = s_tpEye;
+        cam->mCenter = s_tpCenter;
+        cam->mFovy = s_tpFovy;
+        s_gift = false;
+    }
     const bool result = CameraRun::g_orig(cam);
     if (retval) *static_cast<bool*>(retval) = result;
     if (!mine) return;
     cXyz eye, center;
     f32 fovy;
     // TP's store() takes the view from the camera's own eye/centre/fovy (dCamera_c::Eye/Center/Fovy)
-    if (ww_bow_camera(cam->mEye, cam->mCenter, cam->mFovy, &eye, &center, &fovy)) {
+    const bool bow = ww_bow_camera(cam->mEye, cam->mCenter, cam->mFovy, &eye, &center, &fovy);
+    if (bow || ww_shade_gift_camera(&eye, &center, &fovy)) {
+        if (!bow) {
+            s_gift = true;
+            s_tpEye = cam->mEye;
+            s_tpCenter = cam->mCenter;
+            s_tpFovy = cam->mFovy;
+        }
         cam->mEye = eye;
         cam->mCenter = center;
         cam->mFovy = fovy;

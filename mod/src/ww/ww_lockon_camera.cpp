@@ -113,8 +113,8 @@ f32 radiusRatio(f32 r) {
     }
     return 0.0f;
 }
-bool defaultRadius(f32* r) {  // within [P14, P13]: true; else clamped, false
-    const f32 lo = std::min(kLL01[P13], kLL01[P14]), hi = std::max(kLL01[P13], kLL01[P14]);
+bool defaultRadius(f32* r, f32 extra = 0.0f) {  // within [P14, P13] + extra: true; else clamped, false
+    const f32 lo = std::min(kLL01[P13], kLL01[P14]) + extra, hi = std::max(kLL01[P13], kLL01[P14]) + extra;
     if (*r > hi) { *r = hi; return false; }
     if (*r < lo) { *r = lo; return false; }
     return true;
@@ -1216,6 +1216,21 @@ bool ww_lockon_camera(dCamera_c* cam) {
         eyeU += want * turn;
     }
 
+    // Elevated/flying target framing (D117): strictly gated on both s_work.offset.V() > 12 deg AND
+    // target height > 350 units above Link's feet so tall ground bosses (e.g. Ganondorf duel, dy <= 318),
+    // ground enemies, indoor/cave/corridor fights, and normal combat are bit-for-bit unchanged (tElev == 0).
+    f32 tElev = 0.0f;
+    f32 offVDeg = 0.0f;
+    if (target && !hidden) {
+        offVDeg = s_work.offset.V().Degree();
+        const f32 dy = target->attention_info.position.y - pl.feet.y;
+        if (offVDeg > 12.0f && dy > 350.0f) {
+            const f32 tAng = std::min(1.0f, (offVDeg - 12.0f) / 33.0f);
+            const f32 tH = std::min(1.0f, (dy - 350.0f) / 200.0f);
+            tElev = tAng * tH;
+        }
+    }
+
     if (pl.charging) {
         if (s_work.chargeT <= kChargeTimer) {
             const f32 b = rationalBezierRatio(f32(s_work.chargeT) / f32(kChargeTimer), kChargeBRatio);
@@ -1233,20 +1248,28 @@ bool ww_lockon_camera(dCamera_c* cam) {
         if (!pl.onGround) {
             eyeV += (lastEye.V() - eyeV) * cStickKeep * std::fabs(s_view.dir.V().Cos());
         } else {
-            eyeV += (lockonLatitude(ratio) - eyeV) * kM028;
+            cSAngle baseLat = lockonLatitude(ratio);
+            if (tElev > 0.0f) {
+                const f32 align = cSAngle(s_work.offset.U() - s_view.dir.U()).Cos();  // ~ -1 when behind Link
+                const f32 elevLat = offVDeg * align;  // negative -> camera pitches UP (matches TP d_camera.cpp:5221-5227)
+                const f32 w = 0.65f * tElev;
+                // Clamp >= -18 deg so eye.y stays safely above the floor (avoids lockWallEye floor-lift bounce).
+                baseLat = cSAngle(std::max(-18.0f, baseLat.Degree() * (1.0f - w) + elevLat * w));
+            }
+            eyeV += (baseLat - eyeV) * kM028;
         }
         const s16 lo = cAngle::d2s(kLatLower), hi = cAngle::d2s(kLatUpper);
         if (eyeV.Val() > hi) eyeV = cSAngle(hi);
         if (eyeV.Val() < lo) eyeV = cSAngle(lo);
     }
 
-    // radius: eased back into the style's default range (LL01: 420-480)
+    // radius: eased back into the style's default range (LL01: 420-480, +60*tElev for high flying targets)
     f32 radius = lastR;
     if (hidden) {
         radius = lastR + (280.0f - lastR) * 0.05f;
     } else {
         f32 r = lastEye.R();
-        if (!defaultRadius(&r)) radius = lastR + (r - lastR) * 0.05f;
+        if (!defaultRadius(&r, tElev > 0.0f ? 60.0f * tElev : 0.0f)) radius = lastR + (r - lastR) * 0.05f;
     }
 
     {  // (see s_lastResort) yaw / latitude / distance: tracked always, limited while s_recLim
@@ -1320,7 +1343,8 @@ bool ww_lockon_camera(dCamera_c* cam) {
             s_view.dir = s_userDir;
         }
     }
-    s_view.fovy += (lockonFovy(ratio) - s_view.fovy) * kM028;
+    const f32 wantFovy = lockonFovy(ratio) + (tElev > 0.0f ? 10.0f * tElev : 0.0f);
+    s_view.fovy += (wantFovy - s_view.fovy) * kM028;
     // walls between the centre and the eye: the eye in front of them (WW's camera BG check after its
     // algorithm)
     cXyz cross;
