@@ -257,7 +257,8 @@ constexpr f32 kTpRollAccel = 1.0f;      // mSpinJumpAccel
 }  // namespace
 
 // TP's setRollJump while he plays (tp_launch.cpp): the launch's forward and up
-// speeds and its facing, started at his next zm_roll_jump_pre.
+// speeds and its facing, started at his next zm_roll_jump_pre if he stands on
+// the ground then (else dropped).
 void zm_roll_jump_request(f32 h, f32 v, s16 angle) {
   s_rj.req = true;
   s_rj.h = h;
