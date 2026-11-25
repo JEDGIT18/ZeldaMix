@@ -20,20 +20,27 @@
 #include "mods/svc/message.h"
 #include "d/d_com_inf_game.h"
 
+// Dusklight's message service, svc_message (null when the host has none).
 IMPORT_SERVICE(MessageService, svc_message);
 
 namespace zm {
-bool shade_ww_lessons();          // ww/tp_shade_lessons.cpp
+// WW Link has the Shade's lessons now (F_SP200, not Switch Link's TP mode).
+bool shade_ww_lessons();  // ww/tp_shade_lessons.cpp
+// The button an item is on.
 int shade_item_button(int item);  // (WwRingItem; 0 X, 1 Y, -1 none)
+// TP's bow is in its item slot.
 bool shade_bow_owned();
 bool shade_bow_lesson();  // (the lesson running needs the bow: 4-7)
 // (= WwRingItem 0..4)
 enum { kTextLeaf, kTextHammer, kTextFire, kTextIce, kTextLight };
 
 namespace {
+// Characters on a line before it wraps.
 constexpr size_t kWrap = 33;
+// TP's message group of the Shade's lines.
 constexpr u16 kGroup = 6;
 
+// One message replaced: its id in kGroup and its WW text.
 struct Line {
   u16 id;
   const char* text;  // the WW line (nullptr: TP's own line)
@@ -249,6 +256,7 @@ constexpr Line
              "But the gift I am about to give you calls for a shield at your side..."},
 };
 
+// Appends one TP message control tag: 0x1A, its length, group, type, args.
 void tag(std::vector<u8>& o, u8 group, u16 type,
          std::initializer_list<u8> args) {
   o.push_back(0x1A);
@@ -274,6 +282,8 @@ size_t lead_tags(const u8* t, size_t n) {
   return i;
 }
 
+// Returns the new message: l.text with its markup turned into TP's tags and
+// wrapped, between the original's leading and trailing control tags.
 std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
   std::vector<u8> o;
   const size_t lead = lead_tags(orig, orig_size);
@@ -415,8 +425,11 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
   return o;
 }
 
+// The messages built, by id: the text handed to Dusklight lives here.
 std::map<u16, std::vector<u8>> g_built;
 
+// Dusklight's override callback for one line (user: its Line). Returns false
+// to show TP's own text.
 bool on_message(ModContext*, const MessageOverrideContext* m,
                 MessageTextData* out, void* user) {
   const Line& l = *static_cast<const Line*>(user);
@@ -438,6 +451,7 @@ bool on_message(ModContext*, const MessageOverrideContext* m,
 }
 }  // namespace
 
+// Registers the override of every line in kLines (failures go to dev.log).
 void install_shade_text() {
   if (svc_message == nullptr) {
     zm::dev("shade text: no message service");
