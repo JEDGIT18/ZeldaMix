@@ -48,7 +48,9 @@ bool tp_boomerang_carrying(fopAc_ac_c* shell);
 void tp_boomerang_carry_reset(fopAc_ac_c* shell);
 // TP's gale while it flies (after the shell follows).
 void tp_boomerang_gale(fopAc_ac_c* shell);
-void tp_boomerang_gale_draw(fopAc_ac_c* shell);  // TP's whirlwind model
+// Sets up the lighting of TP's whirlwind model, as TP's draw does, without
+// drawing it (its effects take their colors from it).
+void tp_boomerang_gale_draw(fopAc_ac_c* shell);
 // Deletes TP's process when his boomerang is gone.
 void tp_boomerang_delete(fopAc_ac_c* shell);
 ModResult install_boomerang_hooks(ModError* error);

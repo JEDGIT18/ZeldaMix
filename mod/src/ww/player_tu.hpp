@@ -1,8 +1,8 @@
 // What WW Link's player translation unit (ww/player_tu.cpp: tww's player
-// and ZeldaMix's ww/compat/*.inc parts, compiled inside namespace ww) exports
-// to the rest of the mod, grouped by the .inc file that defines it. Only TP
-// types and forward declarations appear here, so a TP-side file can include it
-// without WW's headers.
+// and ZeldaMix's ww/compat/*.inc parts, most of them inside namespace ww)
+// exports to the rest of the mod, grouped by the .inc file that defines it.
+// Only TP types and forward declarations appear here, so a TP-side file can
+// include it without WW's headers.
 #ifndef ZELDAMIX_WW_PLAYER_TU_H_
 #define ZELDAMIX_WW_PLAYER_TU_H_
 

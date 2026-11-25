@@ -1,7 +1,7 @@
 // The dev and lab tools (devpad.cpp, devstick.cpp, devstall.cpp,
 // debug_dump.cpp, devdemodump.cpp): pad scripts, the keyboard stick, the stall
-// watcher and the dumps. Lab only: each acts only when its ZM_DEV_* switch is
-// set.
+// watcher and the dumps. Each acts only when its ZM_DEV_* switch is set,
+// except dump_tp_link_materials, which hooks.cpp calls once a session.
 #ifndef ZELDAMIX_DEV_H_
 #define ZELDAMIX_DEV_H_
 
@@ -13,7 +13,7 @@ namespace zm {
 
 // Lab (ww_boss_lab.inc STEER): a main stick wanted this frame, written into the
 // pad after the pad read for the next g_labStickFrames reads; and buttons
-// pressed (trigger + hold) for one frame at the pad read.
+// at the pad read: g_labPress pressed for one frame, g_labHold held while set.
 extern float g_labStickX, g_labStickY;
 extern int g_labStickFrames;
 extern u32 g_labPress, g_labHold;
