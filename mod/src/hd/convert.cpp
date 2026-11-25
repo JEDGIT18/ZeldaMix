@@ -118,8 +118,8 @@ Decoded decode(const bfres::File& f, const std::string& name) {
 j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
   j3d::Texture t;
   t.name = name;
-  t.width = uint16_t(d.w);
-  t.height = uint16_t(d.h);
+  t.width = static_cast<uint16_t>(d.w);
+  t.height = static_cast<uint16_t>(d.h);
   if (gx2_base_format(d.fmt) == GX2_FMT_BC1) {
     t.format = j3d::GX_TF_CMPR;
     t.data = j3d::bc1_to_cmpr(d.linear, d.w, d.h);
@@ -159,13 +159,13 @@ j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
   Bytes px(d.rgba.size());
   for (size_t i = 0; i + 3 < d.rgba.size(); i += 4) {
     const uint8_t r = d.rgba[i], g = d.rgba[i + 1];
-    px[i] = uint8_t(g > r ? g - r : 0);
+    px[i] = static_cast<uint8_t>(g > r ? g - r : 0);
     px[i + 1] = g;
   }
   j3d::Texture t;
   t.name = name;
-  t.width = uint16_t(d.w);
-  t.height = uint16_t(d.h);
+  t.width = static_cast<uint16_t>(d.w);
+  t.height = static_cast<uint16_t>(d.h);
   t.format = j3d::GX_TF_IA4;
   t.alpha = true;
   t.wrapS = t.wrapT = 0;
@@ -176,21 +176,21 @@ j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
 // The HD toon ramp (1024x32, BC4) -> 256x4 I8, sampled by the lit color (SRTG).
 j3d::Texture to_gx_ramp(const Decoded& d) {
   const uint32_t W = 256, H = 4;
-  Bytes px(size_t(W) * H * 4);
+  Bytes px(static_cast<size_t>(W) * H * 4);
   const uint32_t row = d.h / 2;
   for (uint32_t x = 0; x < W; ++x) {
     const uint32_t sx = std::min(d.w - 1, (x * d.w + d.w / (2 * W)) / W);
-    const uint8_t v = d.rgba[(size_t(row) * d.w + sx) * 4];
+    const uint8_t v = d.rgba[(static_cast<size_t>(row) * d.w + sx) * 4];
     for (uint32_t y = 0; y < H; ++y) {
-      uint8_t* p = &px[(size_t(y) * W + x) * 4];
+      uint8_t* p = &px[(static_cast<size_t>(y) * W + x) * 4];
       p[0] = p[1] = p[2] = v;
       p[3] = 255;
     }
   }
   j3d::Texture t;
   t.name = "toon";
-  t.width = uint16_t(W);
-  t.height = uint16_t(H);
+  t.width = static_cast<uint16_t>(W);
+  t.height = static_cast<uint16_t>(H);
   t.format = j3d::GX_TF_I8;
   t.wrapS = t.wrapT = 0;
   t.data = j3d::encode_i8(px, W, H, 0);
@@ -218,17 +218,18 @@ std::vector<std::pair<std::string, std::string>> face_pattern_textures(
     const bfres::TexPatternAnim& a) {
   std::vector<std::pair<std::string, std::string>> out;  // (material, texture)
   auto add = [&](const std::string& mat, int idx) {
-    if (idx >= 0 && size_t(idx) < a.textureNames.size()) {
-      out.push_back({mat, a.textureNames[size_t(idx)]});
+    if (idx >= 0 && static_cast<size_t>(idx) < a.textureNames.size()) {
+      out.push_back({mat, a.textureNames[static_cast<size_t>(idx)]});
     }
   };
   for (const auto& m : a.materials) {
     for (const auto& p : m.patterns) {
       add(m.material, p.baseIndex);
-      if (p.curveIndex >= 0 && size_t(p.curveIndex) < m.curves.size()) {
-        const auto& c = m.curves[size_t(p.curveIndex)];
+      if (p.curveIndex >= 0 &&
+          static_cast<size_t>(p.curveIndex) < m.curves.size()) {
+        const auto& c = m.curves[static_cast<size_t>(p.curveIndex)];
         for (const auto& k : c.keys) {
-          add(m.material, c.offsetInt + int(k[0]));
+          add(m.material, c.offsetInt + static_cast<int>(k[0]));
         }
       }
     }
@@ -261,17 +262,17 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   auto hd_joint = [&](const std::string& n) {
     for (size_t i = 0; i < m.skeleton.bones.size(); ++i) {
       if (m.skeleton.bones[i].name == n) {
-        return int(i);
+        return static_cast<int>(i);
       }
     }
     return -1;
   };
   // material ids (BFRES-side) of the appended shapes
-  uint32_t next = uint32_t(m.materials.size());
+  uint32_t next = static_cast<uint32_t>(m.materials.size());
   auto add_material = [&](const std::string& nm, j3d::Material jm) {
     jm.name = nm;
     out.materials.push_back(jm);
-    materialOf.push_back(int(out.materials.size() - 1));
+    materialOf.push_back(static_cast<int>(out.materials.size() - 1));
     return next++;
   };
   // his own ears: the triangles of HD "ear" carried by the head and below it
@@ -279,14 +280,14 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   int earBf = -1;
   for (size_t i = 0; i < m.materials.size(); ++i) {
     if (m.materials[i].name == "ear") {
-      earBf = int(i);
+      earBf = static_cast<int>(i);
     }
   }
   const int head = hd_joint("head_jnt");
   if (earBf >= 0 && head >= 0) {
     auto under_head = [&](int j) {
       for (int k = j, n = 0; k >= 0 && n < 64;
-           k = m.skeleton.bones[size_t(k)].parent, ++n) {
+           k = m.skeleton.bones[static_cast<size_t>(k)].parent, ++n) {
         if (k == head) {
           return true;
         }
@@ -300,7 +301,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     const size_t count = shapes.size();
     for (size_t si = 0; si < count; ++si) {
       const SkinnedShape& s = shapes[si];
-      if (int(s.material) != earBf) {
+      if (static_cast<int>(s.material) != earBf) {
         continue;
       }
       auto head_weight = [&](uint32_t vi) {
@@ -318,7 +319,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
         if (it != remap.end()) {
           return it->second;
         }
-        const uint32_t n = uint32_t(ears.positions.size());
+        const uint32_t n = static_cast<uint32_t>(ears.positions.size());
         ears.positions.push_back(s.positions[vi]);
         ears.normals.push_back(s.normals[vi]);
         ears.colors.push_back(s.colors[vi]);
@@ -340,21 +341,22 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     }
     if (!ears.triangles.empty()) {
       ears.material = add_material(
-          "zm_sumo_ears", out.materials[size_t(materialOf[size_t(earBf)])]);
+          "zm_sumo_ears", out.materials[static_cast<size_t>(
+                              materialOf[static_cast<size_t>(earBf)])]);
       shapes.push_back(std::move(ears));
     }
   }
   // the pack's bare body: its casual texture, toon-shaded like the rest of him
   j3d::Texture skin;
   skin.name = "zm_sumo_skin";
-  skin.width = uint16_t(sumo.texW);
-  skin.height = uint16_t(sumo.texH);
+  skin.width = static_cast<uint16_t>(sumo.texW);
+  skin.height = static_cast<uint16_t>(sumo.texH);
   skin.format = j3d::GX_TF_RGBA8;
   skin.data = j3d::encode_rgba8(sumo.texRgba, sumo.texW, sumo.texH);
   out.textures.push_back(skin);
   j3d::Material body;
   body.kind = j3d::MatKind::Toon;
-  body.albedo = int(out.textures.size() - 1);
+  body.albedo = static_cast<int>(out.textures.size() - 1);
   body.ramp = ramp_tex();
   static const char* const kParts[][2] = {{"ear", "zm_sumo_body"},
                                           {"sleeve", "zm_sumo_arms"},
@@ -364,7 +366,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     int gm = -1;
     for (size_t i = 0; i < g.materialNames.size(); ++i) {
       if (g.materialNames[i] == part[0]) {
-        gm = int(i);
+        gm = static_cast<int>(i);
       }
     }
     if (gm < 0) {
@@ -372,7 +374,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     }
     const uint32_t id = add_material(part[1], body);
     for (const SkinnedShape& s : g.shapes) {
-      if (int(s.material) != gm) {
+      if (static_cast<int>(s.material) != gm) {
         continue;
       }
       SkinnedShape c = s;
@@ -382,8 +384,8 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
       for (auto& js : c.joints) {
         for (int& j : js) {
           if (j >= 0) {
-            j = size_t(j) < g.jointNames.size()
-                    ? hd_joint(g.jointNames[size_t(j)])
+            j = static_cast<size_t>(j) < g.jointNames.size()
+                    ? hd_joint(g.jointNames[static_cast<size_t>(j)])
                     : -1;
           }
         }
@@ -463,13 +465,13 @@ Bytes build_model(const Sources& src, const std::string& name,
       t.format = j3d::GX_TF_RGBA8;
       t.data = j3d::encode_rgba8(w.rgba, 4, 4);
       out.textures.push_back(t);
-      texIndex[key] = int(out.textures.size() - 1);
-      return int(out.textures.size() - 1);
+      texIndex[key] = static_cast<int>(out.textures.size() - 1);
+      return static_cast<int>(out.textures.size() - 1);
     }
     const Decoded d = decode(from, texName);
     out.textures.push_back(mask ? to_gx_mask(texName, d)
                                 : to_gx_albedo(texName, d));
-    const int i = int(out.textures.size() - 1);
+    const int i = static_cast<int>(out.textures.size() - 1);
     texIndex[key] = i;
     return i;
   };
@@ -477,7 +479,7 @@ Bytes build_model(const Sources& src, const std::string& name,
   auto ramp_tex = [&] {
     if (rampIndex < 0) {
       out.textures.push_back(to_gx_ramp(ramp));
-      rampIndex = int(out.textures.size() - 1);
+      rampIndex = static_cast<int>(out.textures.size() - 1);
     }
     return rampIndex;
   };
@@ -512,8 +514,8 @@ Bytes build_model(const Sources& src, const std::string& name,
       // the eyes take his face skin's toon band (j3d describe)
       jm.ramp = ramp_tex();
 
-      out.textures[size_t(jm.pupil)].wrapS =
-          out.textures[size_t(jm.pupil)].wrapT = 0;
+      out.textures[static_cast<size_t>(jm.pupil)].wrapS =
+          out.textures[static_cast<size_t>(jm.pupil)].wrapT = 0;
     } else if (starts_with(mat.name, "mayu")) {
       jm.kind = j3d::MatKind::BrowMask;
       jm.albedo = tex(a0, true);
@@ -540,13 +542,13 @@ Bytes build_model(const Sources& src, const std::string& name,
       }
       j3d::Texture t;
       t.name = a0 + "_glass";
-      t.width = uint16_t(dd.w);
-      t.height = uint16_t(dd.h);
+      t.width = static_cast<uint16_t>(dd.w);
+      t.height = static_cast<uint16_t>(dd.h);
       t.format = j3d::GX_TF_IA8;
       t.alpha = true;
       t.data = j3d::encode_ia8(px, dd.w, dd.h, 0, 1);
       out.textures.push_back(t);
-      jm.albedo = int(out.textures.size() - 1);
+      jm.albedo = static_cast<int>(out.textures.size() - 1);
       jm.tev0 = {0.85f, 0.92f, 1.0f, 1.0f};  // a faint cool white
       auto it = mat.params.find("tev_color1");
       if (it != mat.params.end() && it->second.size() > 3) {
@@ -607,27 +609,30 @@ Bytes build_model(const Sources& src, const std::string& name,
         // its alpha blurred along the rows into a soft ramp
         const Decoded dd = decode(from, a0);
         Bytes px = dd.rgba;
-        const int w = int(dd.w), h = int(dd.h), r = std::max(1, h / 5);
+        const int w = static_cast<int>(dd.w), h = static_cast<int>(dd.h),
+                  r = std::max(1, h / 5);
         for (int x = 0; x < w; ++x) {
           for (int y = 0; y < h; ++y) {
             int sum = 0, n = 0;
             for (int k = -r; k <= r; ++k) {
               const int yy = std::clamp(y + k, 0, h - 1);
-              sum += dd.rgba[(size_t(yy) * w + x) * 4 + 3];
+              sum += dd.rgba[(static_cast<size_t>(yy) * w + x) * 4 + 3];
               ++n;
             }
-            px[(size_t(y) * w + x) * 4 + 3] = uint8_t(sum / n);
+            px[(static_cast<size_t>(y) * w + x) * 4 + 3] =
+                static_cast<uint8_t>(sum / n);
           }
         }
         j3d::Texture t;
         t.name = a0 + "_soft";
-        t.width = uint16_t(w);
-        t.height = uint16_t(h);
+        t.width = static_cast<uint16_t>(w);
+        t.height = static_cast<uint16_t>(h);
         t.format = j3d::GX_TF_RGBA8;
         t.alpha = true;
-        t.data = j3d::encode_rgba8(px, uint32_t(w), uint32_t(h));
+        t.data = j3d::encode_rgba8(px, static_cast<uint32_t>(w),
+                                   static_cast<uint32_t>(h));
         out.textures.push_back(t);
-        jm.albedo = int(out.textures.size() - 1);
+        jm.albedo = static_cast<int>(out.textures.size() - 1);
       }
       // the magic armour (WWHD, recorded 2026-10-17 ITest62 + Y): a bright
       // violet shell (ymgcs00 bubble_soto_tx: blue-violet C2 to pink-violet C1
@@ -676,8 +681,9 @@ Bytes build_model(const Sources& src, const std::string& name,
         if (ti < 0) {
           continue;
         }
-        out.textures[size_t(ti)].wrapS = gx_wrap(mat.samplerRegs[k][0] & 7);
-        out.textures[size_t(ti)].wrapT =
+        out.textures[static_cast<size_t>(ti)].wrapS =
+            gx_wrap(mat.samplerRegs[k][0] & 7);
+        out.textures[static_cast<size_t>(ti)].wrapT =
             gx_wrap((mat.samplerRegs[k][0] >> 3) & 7);
       }
     } else {
@@ -690,7 +696,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       jm.kind = j3d::MatKind::Toon;
     }
     out.materials.push_back(jm);
-    materialOf.push_back(int(out.materials.size() - 1));
+    materialOf.push_back(static_cast<int>(out.materials.size() - 1));
   }
   if (name == "cl") {
     // Every eye/brow/mouth pattern WW's face animations (LkAnm texture patterns
@@ -751,19 +757,20 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       for (int c = 0; c < 4; ++c) {
         float constant = 1.0f;
         for (const auto& k : prm.constants) {
-          if (k.first == uint32_t(c * 4)) {
+          if (k.first == static_cast<uint32_t>(c * 4)) {
             constant = k.second;
           }
         }
         const bfres::Curve* curve = nullptr;
         for (const auto& cv : prm.curves) {
-          if (cv.targetOffset == uint32_t(c * 4)) {
+          if (cv.targetOffset == static_cast<uint32_t>(c * 4)) {
             curve = &cv;
           }
         }
         for (int fr = 0; fr <= brk.frameCount; ++fr) {
-          t.rgba[c].push_back(255.0f *
-                              (curve ? curve->eval(float(fr)) : constant));
+          t.rgba[c].push_back(
+              255.0f *
+              (curve ? curve->eval(static_cast<float>(fr)) : constant));
         }
       }
       (tev ? brk : bpk).tracks.push_back(std::move(t));
@@ -805,7 +812,7 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
           tr = ba->baseTrans;
         }
         for (const auto& c : ba->curves) {
-          const float v = c.eval(float(f));
+          const float v = c.eval(static_cast<float>(f));
           switch (c.targetOffset) {
             case 0x04: s[0] = v; break;
             case 0x08: s[1] = v; break;
@@ -856,23 +863,27 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
     for (size_t k = 0; k < m.patterns.size(); ++k) {
       const auto& p = m.patterns[k];
       auto index_of = [&](int texIdx) -> uint16_t {
-        if (texIdx < 0 || size_t(texIdx) >= ta.textureNames.size()) {
+        if (texIdx < 0 ||
+            static_cast<size_t>(texIdx) >= ta.textureNames.size()) {
           return 0;
         }
-        auto it = clTex.find(
-            face_tex_key(m.material, ta.textureNames[size_t(texIdx)]));
-        return it == clTex.end() ? 0 : uint16_t(it->second);
+        auto it = clTex.find(face_tex_key(
+            m.material, ta.textureNames[static_cast<size_t>(texIdx)]));
+        return it == clTex.end() ? 0 : static_cast<uint16_t>(it->second);
       };
       j3d::TexPatternTrack t;
       t.material = m.material;
       // HD albedo sampler "_aN" = GameCube texture slot N
-      t.texMap = (!p.sampler.empty() && std::isdigit(uint8_t(p.sampler.back())))
+      t.texMap = (!p.sampler.empty() &&
+                  std::isdigit(static_cast<uint8_t>(p.sampler.back())))
                      ? p.sampler.back() - '0'
-                     : int(k);
-      if (p.curveIndex >= 0 && size_t(p.curveIndex) < m.curves.size()) {
-        const auto& c = m.curves[size_t(p.curveIndex)];
+                     : static_cast<int>(k);
+      if (p.curveIndex >= 0 &&
+          static_cast<size_t>(p.curveIndex) < m.curves.size()) {
+        const auto& c = m.curves[static_cast<size_t>(p.curveIndex)];
         for (int fr = 0; fr < btp.frameCount; ++fr) {
-          t.texture.push_back(index_of(int(c.eval(float(fr)))));
+          t.texture.push_back(
+              index_of(static_cast<int>(c.eval(static_cast<float>(fr)))));
         }
       } else {
         t.texture.push_back(index_of(p.baseIndex));
@@ -946,7 +957,7 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
   Writer w;
   w.bytes(jpc.data(), off);  // header and emitter blocks, unchanged
   for (uint16_t t = 0; t < textureCount; ++t) {
-    const size_t stub = off + size_t(t) * 0x20;
+    const size_t stub = off + static_cast<size_t>(t) * 0x20;
     if (v.u32(stub) != 0x54455831 /* TEX1 */) {
       throw FormatError("particle file: bad texture block");
     }
@@ -973,11 +984,11 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
     blk.bytes(jpc.data() + stub + 0xC, 0x14);
     blk.bytes(bti.data(), bti.size());
     blk.align(0x20);
-    const uint32_t size = uint32_t(blk.buf.size());
-    blk.buf[4] = uint8_t(size >> 24);
-    blk.buf[5] = uint8_t(size >> 16);
-    blk.buf[6] = uint8_t(size >> 8);
-    blk.buf[7] = uint8_t(size);
+    const uint32_t size = static_cast<uint32_t>(blk.buf.size());
+    blk.buf[4] = static_cast<uint8_t>(size >> 24);
+    blk.buf[5] = static_cast<uint8_t>(size >> 16);
+    blk.buf[6] = static_cast<uint8_t>(size >> 8);
+    blk.buf[7] = static_cast<uint8_t>(size);
     w.bytes(blk.buf.data(), blk.buf.size());
   }
   return std::move(w.buf);
@@ -1047,7 +1058,7 @@ Bytes link_scene_jpc(const bfres::File& f) {
             if (src >= textureCount) {
               continue;
             }
-            const size_t stub = texBase + size_t(src) * 0x20;
+            const size_t stub = texBase + static_cast<size_t>(src) * 0x20;
             if (v.u32(stub) != 0x54455831 /* TEX1 */) {
               throw FormatError(name + ": bad texture block");
             }
@@ -1063,8 +1074,8 @@ Bytes link_scene_jpc(const bfres::File& f) {
                                     jpc.begin() + stub + 0x20);
             }
             const size_t at = (b - bo) + 0xC + 2 * t;
-            blk[at] = uint8_t(ni >> 8);
-            blk[at + 1] = uint8_t(ni);
+            blk[at] = static_cast<uint8_t>(ni >> 8);
+            blk[at + 1] = static_cast<uint8_t>(ni);
           }
         }
         b += size;
@@ -1077,10 +1088,10 @@ Bytes link_scene_jpc(const bfres::File& f) {
   }
   Writer w;
   w.bytes(header.data(), header.size());
-  w.buf[8] = uint8_t(blocks.size() >> 8);
-  w.buf[9] = uint8_t(blocks.size());
-  w.buf[0xA] = uint8_t(texStubs.size() >> 8);
-  w.buf[0xB] = uint8_t(texStubs.size());
+  w.buf[8] = static_cast<uint8_t>(blocks.size() >> 8);
+  w.buf[9] = static_cast<uint8_t>(blocks.size());
+  w.buf[0xA] = static_cast<uint8_t>(texStubs.size() >> 8);
+  w.buf[0xB] = static_cast<uint8_t>(texStubs.size());
   for (const Bytes& b : blocks) {
     w.bytes(b.data(), b.size());
   }
@@ -1101,7 +1112,7 @@ void copy_ww_audio(const std::string& jaudioDir, const fs::path& out) {
   const Bytes bdt = read_file(jaudioDir + "/Seqs/JaiSeq.bdt");
   const View bv(bdt);
   const uint32_t seOff = bv.u32(0x20 + 8 * 5), seSize = bv.u32(0x24 + 8 * 5);
-  if (size_t(seOff) + seSize > bdt.size()) {
+  if (static_cast<size_t>(seOff) + seSize > bdt.size()) {
     throw FormatError("JaiSeq.bdt: bad sound-effect sequence entry");
   }
   write_file((out / "se.bms").string(),
@@ -1277,7 +1288,8 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
     }
     for (size_t i = 0; i < models.size(); ++i) {
       progress("Converting model " + models[i],
-               0.02f + 0.18f * float(i) / float(models.size()));
+               0.02f + 0.18f * static_cast<float>(i) /
+                           static_cast<float>(models.size()));
       try {
         write_file(
             (out / "models" / (models[i] + ".bmd")).string(),
@@ -1439,7 +1451,8 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
       if (i % 16 == 0) {
         progress("Converting animations (" + std::to_string(i) + "/" +
                      std::to_string(anims.size()) + ")",
-                 0.2f + 0.8f * float(i) / float(anims.size()));
+                 0.2f + 0.8f * static_cast<float>(i) /
+                            static_cast<float>(anims.size()));
       }
       const auto a = src.lkanm.skeletal_anim(anims[i]);
       const bfres::Model* target = &cl;
@@ -1510,7 +1523,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
             t.texMtx = prm.name.back() - '0';
             static const float kDefault[5] = {1, 1, 0, 0, 0};
             for (int c = 0; c < 5; ++c) {
-              const uint32_t target = uint32_t((c + 1) * 4);
+              const uint32_t target = static_cast<uint32_t>((c + 1) * 4);
               float constant = kDefault[c];
               for (const auto& k : prm.constants) {
                 if (k.first == target) {
@@ -1524,7 +1537,8 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                 }
               }
               for (int fr = 0; fr <= btk.frameCount; ++fr) {
-                t.srt[c].push_back(curve ? curve->eval(float(fr)) : constant);
+                t.srt[c].push_back(curve ? curve->eval(static_cast<float>(fr))
+                                         : constant);
               }
             }
             btk.tracks.push_back(std::move(t));

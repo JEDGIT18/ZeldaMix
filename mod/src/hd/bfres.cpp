@@ -16,11 +16,11 @@ float half_to_float(uint16_t h) {
   const uint32_t s = (h >> 15) & 1, e = (h >> 10) & 31, m = h & 1023;
   float v;
   if (e == 0) {
-    v = std::ldexp(float(m), -24);
+    v = std::ldexp(static_cast<float>(m), -24);
   } else if (e == 31) {
     v = m ? NAN : INFINITY;
   } else {
-    v = std::ldexp(float(m | 1024), int(e) - 25);
+    v = std::ldexp(static_cast<float>(m | 1024), static_cast<int>(e) - 25);
   }
   return s ? -v : v;
 }
@@ -258,7 +258,7 @@ const Attribute* VertexBuffer::find(const std::string& name) const {
 
 void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
   const Buf& b = buffers.at(a.buffer);
-  const size_t off = size_t(vi) * b.stride + a.offset;
+  const size_t off = static_cast<size_t>(vi) * b.stride + a.offset;
   if (off + 4 > b.size) {
     throw FormatError("vertex attribute read past buffer");
   }
@@ -303,15 +303,17 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
       out[0] = be16(p) / 65535.0f;
       out[1] = be16(p + 2) / 65535.0f;
       break;
-    case 0x200: out[0] = std::max(-1.0f, int8_t(p[0]) / 127.0f); break;
+    case 0x200:
+      out[0] = std::max(-1.0f, static_cast<int8_t>(p[0]) / 127.0f);
+      break;
     case 0x204:
       for (int i = 0; i < 2; ++i) {
-        out[i] = std::max(-1.0f, int8_t(p[i]) / 127.0f);
+        out[i] = std::max(-1.0f, static_cast<int8_t>(p[i]) / 127.0f);
       }
       break;
     case 0x20A:
       for (int i = 0; i < 4; ++i) {
-        out[i] = std::max(-1.0f, int8_t(p[i]) / 127.0f);
+        out[i] = std::max(-1.0f, static_cast<int8_t>(p[i]) / 127.0f);
       }
       break;
     case 0x207:
@@ -322,7 +324,7 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
     case 0x20B: {
       const uint32_t w = be32(p);
       auto s10 = [](uint32_t x) {
-        int v = int(x & 0x3FF);
+        int v = static_cast<int>(x & 0x3FF);
         if (v & 0x200) {
           v -= 0x400;
         }
@@ -348,20 +350,20 @@ void VertexBuffer::read(const Attribute& a, uint32_t vi, float out[4]) const {
       out[0] = be16(p);
       out[1] = be16(p + 2);
       break;
-    case 0x105: out[0] = float(be32(p)); break;
+    case 0x105: out[0] = static_cast<float>(be32(p)); break;
     case 0x10C:
       for (int i = 0; i < 2; ++i) {
-        out[i] = float(be32(p + 4 * i));
+        out[i] = static_cast<float>(be32(p + 4 * i));
       }
       break;
     case 0x110:
       for (int i = 0; i < 3; ++i) {
-        out[i] = float(be32(p + 4 * i));
+        out[i] = static_cast<float>(be32(p + 4 * i));
       }
       break;
     case 0x112:
       for (int i = 0; i < 4; ++i) {
-        out[i] = float(be32(p + 4 * i));
+        out[i] = static_cast<float>(be32(p + 4 * i));
       }
       break;
     default:
@@ -421,7 +423,7 @@ Model File::model(const std::string& name) const {
           case 1: {
             const uint8_t* q = v.at(data + 4 * k, 4);
             mesh.indices.push_back(q[0] | q[1] << 8 | q[2] << 16 |
-                                   uint32_t(q[3]) << 24);
+                                   static_cast<uint32_t>(q[3]) << 24);
             break;
           }
           default:
@@ -521,7 +523,7 @@ Curve File::read_curve(size_t o) const {
     switch (c.frameType) {
       case 0: c.frames.push_back(v.f32(frames + 4 * i)); break;
       case 1: c.frames.push_back(v.s16(frames + 2 * i) / 32.0f); break;
-      case 2: c.frames.push_back(float(v.u8(frames + i))); break;
+      case 2: c.frames.push_back(static_cast<float>(v.u8(frames + i))); break;
       default: throw FormatError("bad curve frame type");
     }
   }
@@ -537,11 +539,13 @@ Curve File::read_curve(size_t o) const {
       const uint32_t idx = i * per + j;
       switch (c.keyType) {
         case 0:
-          k[j] = c.curveType >= 4 ? float(v.s32(keys + 4 * idx))
+          k[j] = c.curveType >= 4 ? static_cast<float>(v.s32(keys + 4 * idx))
                                   : v.f32(keys + 4 * idx);
           break;
-        case 1: k[j] = float(v.s16(keys + 2 * idx)); break;
-        case 2: k[j] = float(int8_t(v.u8(keys + idx))); break;
+        case 1: k[j] = static_cast<float>(v.s16(keys + 2 * idx)); break;
+        case 2:
+          k[j] = static_cast<float>(static_cast<int8_t>(v.u8(keys + idx)));
+          break;
         default: throw FormatError("bad curve key type");
       }
     }
@@ -555,13 +559,13 @@ float Curve::eval(float frame) const {
     // integer / bool curves (texture pattern indices): stepped, int offset, no
     // scale
     if (frames.empty()) {
-      return float(offsetInt);
+      return static_cast<float>(offsetInt);
     }
     size_t i = 0;
     while (i + 1 < frames.size() && frames[i + 1] <= frame) {
       ++i;
     }
-    return float(offsetInt) + keys[i][0];
+    return static_cast<float>(offsetInt) + keys[i][0];
   }
   if (frames.empty()) {
     return offset;
@@ -671,7 +675,7 @@ TexPatternAnim File::tex_pattern_anim(const std::string& name) const {
                  base = v.rel(ma + 0x18);
     for (uint32_t k = 0; pats && k < numPat; ++k) {
       TexPatternAnim::MatAnim::Pattern p;
-      p.curveIndex = int8_t(v.u8(pats + k * 8));
+      p.curveIndex = static_cast<int8_t>(v.u8(pats + k * 8));
       p.sampler = name_at(pats + k * 8 + 4);
       p.baseIndex = base ? v.u16(base + 2 * k) : 0;
       mat.patterns.push_back(p);

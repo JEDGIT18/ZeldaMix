@@ -46,7 +46,7 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
   s.imageSize = be32(im + 0x10);
   s.format = gx2_format_of(fmt);
   s.tileMode = tileSwizzle & 0x1F;
-  s.swizzle = uint32_t(tileSwizzle >> 5) << 8;
+  s.swizzle = static_cast<uint32_t>(tileSwizzle >> 5) << 8;
   if (s.imageSize > file.size()) {
     throw FormatError("BFLIM: image size past file");
   }
@@ -81,10 +81,10 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
       }
     }
   } else {
-    out.rgba.assign(size_t(s.width) * s.height * 4, 0);
+    out.rgba.assign(static_cast<size_t>(s.width) * s.height * 4, 0);
     for (uint32_t y = 0; y < s.height; ++y) {
-      std::memcpy(&out.rgba[size_t(y) * s.width * 4], &lin[size_t(y) * wE * 4],
-                  s.width * 4);
+      std::memcpy(&out.rgba[static_cast<size_t>(y) * s.width * 4],
+                  &lin[static_cast<size_t>(y) * wE * 4], s.width * 4);
     }
   }
   return out;

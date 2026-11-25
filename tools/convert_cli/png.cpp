@@ -29,13 +29,13 @@ uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
 
 void be32(std::vector<uint8_t>& o, uint32_t v) {
   for (int s = 24; s >= 0; s -= 8) {
-    o.push_back(uint8_t(v >> s));
+    o.push_back(static_cast<uint8_t>(v >> s));
   }
 }
 
 void chunk(std::vector<uint8_t>& out, const char* type,
            const std::vector<uint8_t>& data) {
-  be32(out, uint32_t(data.size()));
+  be32(out, static_cast<uint32_t>(data.size()));
   std::vector<uint8_t> td(type, type + 4);
   td.insert(td.end(), data.begin(), data.end());
   out.insert(out.end(), td.begin(), td.end());
@@ -47,11 +47,11 @@ void chunk(std::vector<uint8_t>& out, const char* type,
 bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
                     uint32_t h) {
   std::vector<uint8_t> raw;
-  raw.reserve(size_t(h) * (w * 4 + 1));
+  raw.reserve(static_cast<size_t>(h) * (w * 4 + 1));
   for (uint32_t y = 0; y < h; ++y) {
     raw.push_back(0);
-    raw.insert(raw.end(), rgba + size_t(y) * w * 4,
-               rgba + size_t(y + 1) * w * 4);
+    raw.insert(raw.end(), rgba + static_cast<size_t>(y) * w * 4,
+               rgba + static_cast<size_t>(y + 1) * w * 4);
   }
   std::vector<uint8_t> z{0x78, 0x01};
   size_t pos = 0;
@@ -59,10 +59,10 @@ bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
     size_t n = std::min<size_t>(65535, raw.size() - pos);
     bool last = pos + n >= raw.size();
     z.push_back(last ? 1 : 0);
-    z.push_back(uint8_t(n));
-    z.push_back(uint8_t(n >> 8));
-    z.push_back(uint8_t(~n));
-    z.push_back(uint8_t(~n >> 8));
+    z.push_back(static_cast<uint8_t>(n));
+    z.push_back(static_cast<uint8_t>(n >> 8));
+    z.push_back(static_cast<uint8_t>(~n));
+    z.push_back(static_cast<uint8_t>(~n >> 8));
     z.insert(z.end(), raw.begin() + pos, raw.begin() + pos + n);
     pos += n;
     if (last) {

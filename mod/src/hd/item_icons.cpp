@@ -39,16 +39,18 @@ namespace {
 struct Img {
   int w = 0, h = 0;
   std::vector<float> px;  // premultiplied RGBA 0..1
-  float* at(int x, int y) { return &px[(size_t(y) * w + x) * 4]; }
-  const float* at(int x, int y) const { return &px[(size_t(y) * w + x) * 4]; }
+  float* at(int x, int y) { return &px[(static_cast<size_t>(y) * w + x) * 4]; }
+  const float* at(int x, int y) const {
+    return &px[(static_cast<size_t>(y) * w + x) * 4];
+  }
 };
 
 Img from_rgba(const BflimImage& b) {
   Img i;
-  i.w = int(b.width);
-  i.h = int(b.height);
-  i.px.resize(size_t(i.w) * i.h * 4);
-  for (size_t p = 0; p < size_t(i.w) * i.h; ++p) {
+  i.w = static_cast<int>(b.width);
+  i.h = static_cast<int>(b.height);
+  i.px.resize(static_cast<size_t>(i.w) * i.h * 4);
+  for (size_t p = 0; p < static_cast<size_t>(i.w) * i.h; ++p) {
     const float a = b.rgba[p * 4 + 3] / 255.0f;
     for (int c = 0; c < 3; ++c) {
       i.px[p * 4 + c] = b.rgba[p * 4 + c] / 255.0f * a;
@@ -65,24 +67,27 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
   Img d;
   d.w = dw;
   d.h = dh;
-  d.px.assign(size_t(dw) * dh * 4, 0.0f);
+  d.px.assign(static_cast<size_t>(dw) * dh * 4, 0.0f);
   const float fx = sw / dw, fy = sh / dh;
   for (int y = 0; y < dh; ++y) {
     for (int x = 0; x < dw; ++x) {
       const float x0 = sx0 + x * fx, x1 = x0 + fx, y0 = sy0 + y * fy,
                   y1 = y0 + fy;
       float acc[4] = {0, 0, 0, 0}, wsum = 0;
-      for (int yy = int(std::floor(y0)); yy < int(std::ceil(y1)); ++yy) {
+      for (int yy = static_cast<int>(std::floor(y0));
+           yy < static_cast<int>(std::ceil(y1)); ++yy) {
         if (yy < 0 || yy >= s.h) {
           continue;
         }
-        const float wy = std::min(y1, float(yy + 1)) - std::max(y0, float(yy));
-        for (int xx = int(std::floor(x0)); xx < int(std::ceil(x1)); ++xx) {
+        const float wy = std::min(y1, static_cast<float>(yy + 1)) -
+                         std::max(y0, static_cast<float>(yy));
+        for (int xx = static_cast<int>(std::floor(x0));
+             xx < static_cast<int>(std::ceil(x1)); ++xx) {
           if (xx < 0 || xx >= s.w) {
             continue;
           }
-          const float wgt =
-              wy * (std::min(x1, float(xx + 1)) - std::max(x0, float(xx)));
+          const float wgt = wy * (std::min(x1, static_cast<float>(xx + 1)) -
+                                  std::max(x0, static_cast<float>(xx)));
           const float* p = s.at(xx, yy);
           for (int c = 0; c < 4; ++c) {
             acc[c] += p[c] * wgt;
@@ -104,7 +109,7 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
 
 // fit a whole image (keeping its aspect) centred in a size x size square
 Img fit(const Img& s, int size) {
-  const float side = float(std::max(s.w, s.h));
+  const float side = static_cast<float>(std::max(s.w, s.h));
   return resample(s, (s.w - side) * 0.5f, (s.h - side) * 0.5f, side, side, size,
                   size);
 }
@@ -129,10 +134,11 @@ void over(Img& base, const Img& top, int ox, int oy) {
 // ---- GameCube RGB5A3 + CI8 ----
 uint16_t rgb5a3(int r, int g, int b, int a) {
   if (a >= 0xF0) {
-    return uint16_t(0x8000 | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+    return static_cast<uint16_t>(0x8000 | ((r >> 3) << 10) | ((g >> 3) << 5) |
+                                 (b >> 3));
   }
-  return uint16_t(((a >> 5) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) |
-                  (b >> 4));
+  return static_cast<uint16_t>(((a >> 5) << 12) | ((r >> 4) << 8) |
+                               ((g >> 4) << 4) | (b >> 4));
 }
 std::array<int, 4> rgb5a3_rgba(uint16_t v) {
   if (v & 0x8000) {
@@ -164,9 +170,9 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
     }
     return hi - lo;
   };
-  while (int(bs.size()) < boxes) {
+  while (static_cast<int>(bs.size()) < boxes) {
     int best = -1, bestCh = 0, bestR = 0;
-    for (int i = 0; i < int(bs.size()); ++i) {
+    for (int i = 0; i < static_cast<int>(bs.size()); ++i) {
       if (bs[i].e - bs[i].b < 2) {
         continue;
       }
@@ -205,22 +211,23 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
     size_t n = 0;
     for (size_t i = bx.b; i < bx.e; ++i) {
       for (int ch = 0; ch < 4; ++ch) {
-        s[ch] += double(cols[i].c[ch]) * cols[i].n;
+        s[ch] += static_cast<double>(cols[i].c[ch]) * cols[i].n;
       }
       n += cols[i].n;
     }
     if (n == 0) {
       continue;
     }
-    pal.push_back({int(s[0] / n + 0.5), int(s[1] / n + 0.5),
-                   int(s[2] / n + 0.5), int(s[3] / n + 0.5)});
+    pal.push_back(
+        {static_cast<int>(s[0] / n + 0.5), static_cast<int>(s[1] / n + 0.5),
+         static_cast<int>(s[2] / n + 0.5), static_cast<int>(s[3] / n + 0.5)});
   }
   return pal;
 }
 
 Bytes write_ci8(const Img& img) {
   const int w = img.w, h = img.h;
-  std::vector<std::array<int, 4>> straight(size_t(w) * h);
+  std::vector<std::array<int, 4>> straight(static_cast<size_t>(w) * h);
   std::map<uint16_t, int> uniq;
   for (int y = 0; y < h; ++y) {
     for (int x = 0; x < w; ++x) {
@@ -229,11 +236,12 @@ Bytes write_ci8(const Img& img) {
       std::array<int, 4> c{0, 0, 0, 0};
       if (a > 0.0f) {
         for (int k = 0; k < 3; ++k) {
-          c[k] = int(std::clamp(p[k] / a, 0.0f, 1.0f) * 255.0f + 0.5f);
+          c[k] = static_cast<int>(std::clamp(p[k] / a, 0.0f, 1.0f) * 255.0f +
+                                  0.5f);
         }
-        c[3] = int(a * 255.0f + 0.5f);
+        c[3] = static_cast<int>(a * 255.0f + 0.5f);
       }
-      straight[size_t(y) * w + x] = c;
+      straight[static_cast<size_t>(y) * w + x] = c;
       if (c[3] >= 16) {
         ++uniq[rgb5a3(c[0], c[1], c[2], c[3])];
       }
@@ -277,20 +285,20 @@ Bytes write_ci8(const Img& img) {
     }
     return best;
   };
-  Bytes out(0x20 + 0x200 + size_t(w) * h, 0);
+  Bytes out(0x20 + 0x200 + static_cast<size_t>(w) * h, 0);
   auto be16 = [&](size_t o, uint16_t v) {
-    out[o] = uint8_t(v >> 8);
-    out[o + 1] = uint8_t(v);
+    out[o] = static_cast<uint8_t>(v >> 8);
+    out[o + 1] = static_cast<uint8_t>(v);
   };
   auto be32 = [&](size_t o, uint32_t v) {
     for (int k = 0; k < 4; ++k) {
-      out[o + k] = uint8_t(v >> (24 - 8 * k));
+      out[o + k] = static_cast<uint8_t>(v >> (24 - 8 * k));
     }
   };
   out[0x00] = 9;  // GX_TF_C8
   out[0x01] = 2;  // translucent
-  be16(0x02, uint16_t(w));
-  be16(0x04, uint16_t(h));
+  be16(0x02, static_cast<uint16_t>(w));
+  be16(0x04, static_cast<uint16_t>(h));
   out[0x06] = 0;  // clamp
   out[0x07] = 0;
   out[0x08] = 1;  // index texture
@@ -302,7 +310,7 @@ Bytes write_ci8(const Img& img) {
   out[0x18] = 1;  // mipmap count
   be32(0x1C, 0x220);
   for (int i = 0; i < 256; ++i) {
-    be16(0x20 + 2 * size_t(i), pal[i]);
+    be16(0x20 + 2 * static_cast<size_t>(i), pal[i]);
   }
   // C8 texels: 8x4 tiles, row-major tiles, row-major texels inside
   size_t o = 0x220;
@@ -310,7 +318,8 @@ Bytes write_ci8(const Img& img) {
     for (int tx = 0; tx < w; tx += 8) {
       for (int y = ty; y < ty + 4; ++y) {
         for (int x = tx; x < tx + 8; ++x) {
-          out[o++] = uint8_t(nearest(straight[size_t(y) * w + x]));
+          out[o++] = static_cast<uint8_t>(
+              nearest(straight[static_cast<size_t>(y) * w + x]));
         }
       }
     }
@@ -351,7 +360,8 @@ Img crop(const Img& img) {
     return img;
   }
   const int w = x1 - x0 + 3, h = y1 - y0 + 3;
-  return resample(img, float(x0 - 1), float(y0 - 1), float(w), float(h), w, h);
+  return resample(img, static_cast<float>(x0 - 1), static_cast<float>(y0 - 1),
+                  static_cast<float>(w), static_cast<float>(h), w, h);
 }
 
 Img bflim_from(const Bytes& pack, const std::string& szs,
@@ -378,7 +388,7 @@ Img arrow_from(const Bytes& pack, const std::string& inner) {
       continue;
     }
     const float t = std::clamp((bl - std::max(r, g) - 12) / 25.0f, 0.0f, 1.0f);
-    b.rgba[p + 3] = uint8_t(a * (1.0f - t));
+    b.rgba[p + 3] = static_cast<uint8_t>(a * (1.0f - t));
     const int mx = std::max(r, std::max(g, bl)),
               mn = std::min(r, std::min(g, bl));
     // grey (the head and its outline), not the gold tail
@@ -386,9 +396,11 @@ Img arrow_from(const Bytes& pack, const std::string& inner) {
       const float l = mx / 255.0f;
       // keep the black outline dark
       const float k = std::clamp((l - 0.08f) / 0.75f, 0.0f, 1.0f);
-      b.rgba[p] = uint8_t(std::min(255.0f, 110.0f + k * 145.0f));
-      b.rgba[p + 1] = uint8_t(std::min(255.0f, 15.0f + k * k * 140.0f));
-      b.rgba[p + 2] = uint8_t(std::min(255.0f, 5.0f + k * k * 50.0f));
+      b.rgba[p] = static_cast<uint8_t>(std::min(255.0f, 110.0f + k * 145.0f));
+      b.rgba[p + 1] =
+          static_cast<uint8_t>(std::min(255.0f, 15.0f + k * k * 140.0f));
+      b.rgba[p + 2] =
+          static_cast<uint8_t>(std::min(255.0f, 5.0f + k * k * 50.0f));
     }
   }
   return crop(from_rgba(b));
@@ -406,13 +418,16 @@ struct Msbt {
   size_t txt = 0;
   uint32_t count = 0;
   uint32_t u32(size_t o) const {
-    return be ? (uint32_t(d[o]) << 24 | uint32_t(d[o + 1]) << 16 |
-                 uint32_t(d[o + 2]) << 8 | d[o + 3])
-              : (uint32_t(d[o + 3]) << 24 | uint32_t(d[o + 2]) << 16 |
-                 uint32_t(d[o + 1]) << 8 | d[o]);
+    return be ? (static_cast<uint32_t>(d[o]) << 24 |
+                 static_cast<uint32_t>(d[o + 1]) << 16 |
+                 static_cast<uint32_t>(d[o + 2]) << 8 | d[o + 3])
+              : (static_cast<uint32_t>(d[o + 3]) << 24 |
+                 static_cast<uint32_t>(d[o + 2]) << 16 |
+                 static_cast<uint32_t>(d[o + 1]) << 8 | d[o]);
   }
   uint16_t u16(size_t o) const {
-    return be ? uint16_t(d[o] << 8 | d[o + 1]) : uint16_t(d[o + 1] << 8 | d[o]);
+    return be ? static_cast<uint16_t>(d[o] << 8 | d[o + 1])
+              : static_cast<uint16_t>(d[o + 1] << 8 | d[o]);
   }
   explicit Msbt(Bytes b) : d(std::move(b)) {
     if (d.size() < 0x20 || std::memcmp(d.data(), "MsgStdBn", 8) != 0) {
@@ -440,7 +455,7 @@ struct Msbt {
         txt = body;
         count = u32(body);
       }
-      off = (body + sz + 15) & ~size_t(15);
+      off = (body + sz + 15) & ~static_cast<size_t>(15);
     }
   }
   // the message as text: a button tag (group 3) -> 1, other control tags
@@ -460,7 +475,7 @@ struct Msbt {
       if (c == 0x0E) {
         const uint16_t grp = u16(p + 2), len = u16(p + 6);
         if (grp == 3) {
-          out.push_back(char16_t(1));
+          out.push_back(static_cast<char16_t>(1));
         }
         p += 8 + len;
         continue;
@@ -469,7 +484,7 @@ struct Msbt {
         p += 6;
         continue;
       }
-      out.push_back(char16_t(c));
+      out.push_back(static_cast<char16_t>(c));
       p += 2;
     }
     return out;
@@ -494,7 +509,7 @@ std::string clean_text(const std::u16string& m) {
     }
     // (1 = a button; Latin-1 = TP's Western font)
     if (c < 0x100) {
-      s += char(uint8_t(c));
+      s += static_cast<char>(static_cast<uint8_t>(c));
     }
   }
   std::vector<std::string> keep;  // sentences
@@ -517,7 +532,7 @@ std::string clean_text(const std::u16string& m) {
     if (sent.size() < 3) {
       continue;
     }
-    bool drop = sent.find(char(1)) != std::string::npos;
+    bool drop = sent.find(static_cast<char>(1)) != std::string::npos;
     for (const char* bad :
          {"You got", "You received", "GamePad", "Items screen", "Touch",
           "Do it now", "Set it to"}) {
@@ -574,7 +589,8 @@ const ItemIcon kItemIcons[] = {
     {"ww_heros_charm", "BtnCollectIconMask_00.szs",
      "timg/CollectIconMask_00^l.bflim", 1, "00168"},
 };
-const int kItemIconCount = int(sizeof(kItemIcons) / sizeof(kItemIcons[0]));
+const int kItemIconCount =
+    static_cast<int>(sizeof(kItemIcons) / sizeof(kItemIcons[0]));
 
 void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
   const Bytes pack = find_pack(gameDir);
@@ -608,11 +624,12 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
   // 2026-10-30): a 48 x 48 layer, the arrow in its lower middle (clear of the X
   // / Y letter at the left and the arrow count at the lower right)
   for (const char* a : {"fire", "ice", "light"}) {
-    std::string tex = std::string("timg/") + char(std::toupper(a[0])) +
-                      (a + 1) + "Arrow_00^l.bflim";
+    std::string tex = std::string("timg/") +
+                      static_cast<char>(std::toupper(a[0])) + (a + 1) +
+                      "Arrow_00^l.bflim";
     Img layer;
     layer.w = layer.h = kSize;
-    layer.px.assign(size_t(kSize) * kSize * 4, 0.0f);
+    layer.px.assign(static_cast<size_t>(kSize) * kSize * 4, 0.0f);
     over(layer, fit(arrow_from(pack, tex), 24), 14, 20);
     write_file((out / ("ww_bow_" + std::string(a) + ".bti")).string(),
                write_ci8(layer));
@@ -645,8 +662,8 @@ void convert_charm_hud(const std::string& gameDir, const std::string& outDir) {
     j3d::Texture tx;
     tx.name = t.name;
     tx.format = j3d::GX_TF_RGBA8;
-    tx.width = uint16_t(b.width);
-    tx.height = uint16_t(b.height);
+    tx.width = static_cast<uint16_t>(b.width);
+    tx.height = static_cast<uint16_t>(b.height);
     tx.wrapS = tx.wrapT = 0;
     tx.alpha = true;
     tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
@@ -683,8 +700,8 @@ void convert_telescope_hud(const std::string& gameDir,
     j3d::Texture tx;
     tx.name = t.name;
     tx.format = j3d::GX_TF_RGBA8;
-    tx.width = uint16_t(b.width);
-    tx.height = uint16_t(b.height);
+    tx.width = static_cast<uint16_t>(b.width);
+    tx.height = static_cast<uint16_t>(b.height);
     tx.wrapS = tx.wrapT = 0;
     tx.alpha = true;
     tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);

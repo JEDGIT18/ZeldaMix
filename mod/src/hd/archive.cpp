@@ -35,7 +35,7 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
           if (src >= size) {
             throw FormatError("truncated Yaz0 data");
           }
-          n = size_t(data[src++]) + 0x12;
+          n = static_cast<size_t>(data[src++]) + 0x12;
         } else {
           n += 2;
         }
@@ -68,15 +68,17 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
     if (o + 2 > sarc.size()) {
       throw FormatError("SARC read past end");
     }
-    return big ? be16(&sarc[o]) : uint16_t(sarc[o] | sarc[o + 1] << 8);
+    return big ? be16(&sarc[o])
+               : static_cast<uint16_t>(sarc[o] | sarc[o + 1] << 8);
   };
   auto r32 = [&](size_t o) -> uint32_t {
     if (o + 4 > sarc.size()) {
       throw FormatError("SARC read past end");
     }
     return big ? be32(&sarc[o])
-               : uint32_t(sarc[o] | sarc[o + 1] << 8 | sarc[o + 2] << 16 |
-                          uint32_t(sarc[o + 3]) << 24);
+               : static_cast<uint32_t>(
+                     sarc[o] | sarc[o + 1] << 8 | sarc[o + 2] << 16 |
+                     static_cast<uint32_t>(sarc[o + 3]) << 24);
   };
   const size_t hdr = r16(4);
   const size_t dataOff = r32(0x0C);
@@ -101,13 +103,13 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
     if (attr >> 24) {
       size_t o = names + (attr & 0xFFFF) * 4;
       while (o < sarc.size() && sarc[o]) {
-        name.push_back(char(sarc[o++]));
+        name.push_back(static_cast<char>(sarc[o++]));
       }
     }
     if (dataOff + end > sarc.size() || end < start) {
       throw FormatError("SARC: bad file range");
     }
-    out.push_back({name, dataOff + start, size_t(end - start)});
+    out.push_back({name, dataOff + start, static_cast<size_t>(end - start)});
   }
   return out;
 }
@@ -130,7 +132,7 @@ Bytes read_file(const std::string& path) {
   std::fseek(f, 0, SEEK_END);
   long n = std::ftell(f);
   std::fseek(f, 0, SEEK_SET);
-  Bytes b(size_t(n > 0 ? n : 0));
+  Bytes b(static_cast<size_t>(n > 0 ? n : 0));
   size_t got = b.empty() ? 0 : std::fread(b.data(), 1, b.size(), f);
   std::fclose(f);
   if (got != b.size()) {

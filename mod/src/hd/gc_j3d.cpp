@@ -21,21 +21,21 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
   const size_t nodeOff = info + v.u32(info + 4);
   const size_t entOff = info + v.u32(info + 0xC);
   const size_t strOff = info + v.u32(info + 0x14);
-  const size_t dataBase = 0x20 + size_t(v.u32(0x0C));
+  const size_t dataBase = 0x20 + static_cast<size_t>(v.u32(0x0C));
   std::vector<std::pair<std::string, Bytes>> out;
   std::vector<int> stack;  // nodes being walked (a guard against loops)
   auto walk = [&](auto&& self, uint32_t node,
                   const std::string& prefix) -> void {
-    if (stack.size() > 32 ||
-        std::find(stack.begin(), stack.end(), int(node)) != stack.end()) {
+    if (stack.size() > 32 || std::find(stack.begin(), stack.end(),
+                                       static_cast<int>(node)) != stack.end()) {
       return;
     }
-    stack.push_back(int(node));
-    const size_t n = nodeOff + size_t(node) * 0x10;
+    stack.push_back(static_cast<int>(node));
+    const size_t n = nodeOff + static_cast<size_t>(node) * 0x10;
     const uint16_t count = v.u16(n + 0xA);
     const uint32_t first = v.u32(n + 0xC);
     for (uint32_t i = first; i < first + count; ++i) {
-      const size_t e = entOff + size_t(i) * 0x14;
+      const size_t e = entOff + static_cast<size_t>(i) * 0x14;
       const uint8_t flags = v.u8(e + 4);
       const std::string name = v.cstr(strOff + v.u16(e + 6));
       const uint32_t off = v.u32(e + 8), size = v.u32(e + 0xC);
@@ -63,7 +63,8 @@ std::vector<std::string> name_table(const View& v, size_t off) {
   std::vector<std::string> out;
   const uint16_t n = v.u16(off);
   for (uint16_t i = 0; i < n; ++i) {
-    out.push_back(v.cstr(off + v.u16(off + 4 + size_t(i) * 4 + 2)));
+    out.push_back(
+        v.cstr(off + v.u16(off + 4 + static_cast<size_t>(i) * 4 + 2)));
   }
   return out;
 }
@@ -138,7 +139,9 @@ Model read_model(const Bytes& j3d) {
   }
   std::vector<Mtx34> local(nj);
   for (uint16_t i = 0; i < nj; ++i) {
-    const size_t j = jdata + size_t(v.u16(jremap + 2 * size_t(i))) * 0x40;
+    const size_t j =
+        jdata +
+        static_cast<size_t>(v.u16(jremap + 2 * static_cast<size_t>(i))) * 0x40;
     const std::array<float, 3> s{v.f32(j + 4), v.f32(j + 8), v.f32(j + 0xC)};
     const float k = 3.14159265358979f / 32768.0f;
     const std::array<float, 3> r{v.s16(j + 0x10) * k, v.s16(j + 0x12) * k,
@@ -150,15 +153,16 @@ Model read_model(const Bytes& j3d) {
   m.bindWorld.assign(nj, mtx_identity());
   std::vector<int> done(nj, 0);
   auto world_of = [&](auto&& self, int i, int depth) -> Mtx34 {
-    if (done[size_t(i)] || depth > 64) {
-      return m.bindWorld[size_t(i)];
+    if (done[static_cast<size_t>(i)] || depth > 64) {
+      return m.bindWorld[static_cast<size_t>(i)];
     }
-    const int p = parent[size_t(i)];
-    m.bindWorld[size_t(i)] =
-        p >= 0 ? mtx_mul(self(self, p, depth + 1), local[size_t(i)])
-               : local[size_t(i)];
-    done[size_t(i)] = 1;
-    return m.bindWorld[size_t(i)];
+    const int p = parent[static_cast<size_t>(i)];
+    m.bindWorld[static_cast<size_t>(i)] =
+        p >= 0
+            ? mtx_mul(self(self, p, depth + 1), local[static_cast<size_t>(i)])
+            : local[static_cast<size_t>(i)];
+    done[static_cast<size_t>(i)] = 1;
+    return m.bindWorld[static_cast<size_t>(i)];
   };
   for (int i = 0; i < nj; ++i) {
     world_of(world_of, i, 0);
@@ -176,22 +180,22 @@ Model read_model(const Bytes& j3d) {
   for (uint16_t i = 0, k = 0; i < nev; ++i) {
     const uint8_t c = v.u8(evCnt + i);
     for (uint8_t q = 0; q < c; ++q, ++k) {
-      envs[i].push_back(
-          {v.u16(evIdx + 2 * size_t(k)), v.f32(evW + 4 * size_t(k))});
+      envs[i].push_back({v.u16(evIdx + 2 * static_cast<size_t>(k)),
+                         v.f32(evW + 4 * static_cast<size_t>(k))});
     }
   }
   auto draw_joints = [&](uint16_t d) -> std::vector<std::pair<int, float>> {
     if (d >= ndr) {
       throw FormatError("J3D draw matrix out of range");
     }
-    const uint16_t idx = v.u16(drI + 2 * size_t(d));
+    const uint16_t idx = v.u16(drI + 2 * static_cast<size_t>(d));
     if (v.u8(drW + d)) {
       if (idx >= nev) {
         throw FormatError("J3D envelope out of range");
       }
       return envs[idx];
     }
-    return {{int(idx), 1.0f}};
+    return {{static_cast<int>(idx), 1.0f}};
   };
 
   // vertex arrays: VTX1
@@ -199,7 +203,7 @@ Model read_model(const Bytes& j3d) {
   const size_t fmtOff = vo + v.u32(vo + 8);
   uint32_t arr[13];
   for (int i = 0; i < 13; ++i) {
-    arr[i] = v.u32(vo + 0xC + 4 * size_t(i));
+    arr[i] = v.u32(vo + 0xC + 4 * static_cast<size_t>(i));
   }
   struct Fmt {
     uint32_t cnt = 0, type = 0;
@@ -228,7 +232,7 @@ Model read_model(const Bytes& j3d) {
       return 4;
     }
     if (attr >= 0xD && attr <= 0x14) {
-      return 5 + int(attr - 0xD);
+      return 5 + static_cast<int>(attr - 0xD);
     }
     return -1;
   };
@@ -240,18 +244,23 @@ Model read_model(const Bytes& j3d) {
     }
     const size_t base = vo + arr[s];
     const size_t sz = f.type == 4 ? 4 : (f.type >= 2 ? 2 : 1);
-    float scale = 1.0f / float(1u << f.frac);
+    float scale = 1.0f / static_cast<float>(1u << f.frac);
     if (attr == 0xA) {
       scale =
           f.type == 1 ? 1.0f / 64.0f : (f.type == 3 ? 1.0f / 16384.0f : scale);
     }
     for (int c = 0; c < comps; ++c) {
-      const size_t o = base + (size_t(index) * size_t(comps) + size_t(c)) * sz;
+      const size_t o =
+          base + (static_cast<size_t>(index) * static_cast<size_t>(comps) +
+                  static_cast<size_t>(c)) *
+                     sz;
       switch (f.type) {
-        case 0: out[c] = float(v.u8(o)) * scale; break;
-        case 1: out[c] = float(int8_t(v.u8(o))) * scale; break;
-        case 2: out[c] = float(v.u16(o)) * scale; break;
-        case 3: out[c] = float(v.s16(o)) * scale; break;
+        case 0: out[c] = static_cast<float>(v.u8(o)) * scale; break;
+        case 1:
+          out[c] = static_cast<float>(static_cast<int8_t>(v.u8(o))) * scale;
+          break;
+        case 2: out[c] = static_cast<float>(v.u16(o)) * scale; break;
+        case 3: out[c] = static_cast<float>(v.s16(o)) * scale; break;
         default: out[c] = v.f32(o); break;
       }
     }
@@ -262,11 +271,15 @@ Model read_model(const Bytes& j3d) {
     out[0] = out[1] = out[2] = out[3] = 1.0f;
     if (f.type == 5) {
       for (int c = 0; c < 4; ++c) {
-        out[c] = v.u8(base + size_t(index) * 4 + size_t(c)) / 255.0f;
+        out[c] = v.u8(base + static_cast<size_t>(index) * 4 +
+                      static_cast<size_t>(c)) /
+                 255.0f;
       }
     } else if (f.type == 2) {
       for (int c = 0; c < 3; ++c) {
-        out[c] = v.u8(base + size_t(index) * 3 + size_t(c)) / 255.0f;
+        out[c] = v.u8(base + static_cast<size_t>(index) * 3 +
+                      static_cast<size_t>(c)) /
+                 255.0f;
       }
     }
   };
@@ -294,7 +307,7 @@ Model read_model(const Bytes& j3d) {
                sMtxT = so + v.u32(so + 0x1C), sDl = so + v.u32(so + 0x20),
                sMtxI = so + v.u32(so + 0x24), sDrawI = so + v.u32(so + 0x28);
   for (uint16_t s = 0; s < ns; ++s) {
-    const size_t e = sInit + size_t(s) * 0x28;
+    const size_t e = sInit + static_cast<size_t>(s) * 0x28;
     const uint16_t groups = v.u16(e + 2), descOff = v.u16(e + 4),
                    mtxIdx = v.u16(e + 6), drawIdx = v.u16(e + 8);
     std::vector<std::pair<uint32_t, uint32_t>> desc;
@@ -307,22 +320,23 @@ Model read_model(const Bytes& j3d) {
     }
     SkinnedShape out;
     out.name = "gc_shape" + std::to_string(s);
-    out.material = uint32_t(std::max(0, shapeMat.count(s) ? shapeMat[s] : 0));
+    out.material =
+        static_cast<uint32_t>(std::max(0, shapeMat.count(s) ? shapeMat[s] : 0));
     uint16_t cur[10] = {};
     for (uint16_t g = 0; g < groups; ++g) {
-      const size_t mi = sMtxI + (size_t(mtxIdx) + g) * 8;
+      const size_t mi = sMtxI + (static_cast<size_t>(mtxIdx) + g) * 8;
       const uint16_t use = v.u16(mi), mcount = v.u16(mi + 2);
       const uint32_t first = v.u32(mi + 4);
       if (mcount == 0) {
         cur[0] = use;
       }
       for (uint16_t c = 0; c < mcount && c < 10; ++c) {
-        const uint16_t d = v.u16(sMtxT + 2 * (size_t(first) + c));
+        const uint16_t d = v.u16(sMtxT + 2 * (static_cast<size_t>(first) + c));
         if (d != 0xFFFF) {
           cur[c] = d;
         }
       }
-      const size_t di = sDrawI + (size_t(drawIdx) + g) * 8;
+      const size_t di = sDrawI + (static_cast<size_t>(drawIdx) + g) * 8;
       const uint32_t size = v.u32(di), off = v.u32(di + 4);
       size_t p = sDl + off;
       const size_t end = p + size;
@@ -375,7 +389,7 @@ Model read_model(const Bytes& j3d) {
           std::array<int, 4> J{-1, -1, -1, -1};
           std::array<float, 4> W{0, 0, 0, 0};
           if (js.size() == 1) {  // rigid: the joint's space -> model space
-            const Mtx34& w = m.bindWorld.at(size_t(js[0].first));
+            const Mtx34& w = m.bindWorld.at(static_cast<size_t>(js[0].first));
             P = mtx_apply(w, P);
             N = mtx_apply_dir(w, N);
             J[0] = js[0].first;
@@ -397,7 +411,7 @@ Model read_model(const Bytes& j3d) {
           out.uvs.push_back({uv[0], uv[1]});
           out.joints.push_back(J);
           out.weights.push_back(W);
-          ids.push_back(uint32_t(out.positions.size() - 1));
+          ids.push_back(static_cast<uint32_t>(out.positions.size() - 1));
         }
         // GX winding -> the converter's (BFRES) winding: the BMD writer turns
         // it back
@@ -427,7 +441,7 @@ Model read_model(const Bytes& j3d) {
       }
     }
     if (!out.joints.empty()) {
-      out.bone = uint32_t(std::max(0, out.joints[0][0]));
+      out.bone = static_cast<uint32_t>(std::max(0, out.joints[0][0]));
     }
     out.skinCount = 4;
     m.shapes.push_back(std::move(out));
@@ -440,30 +454,30 @@ Model read_model(const Bytes& j3d) {
 namespace {
 
 void rgb565(uint16_t c, uint8_t* o) {
-  o[0] = uint8_t(((c >> 11) & 31) * 255 / 31);
-  o[1] = uint8_t(((c >> 5) & 63) * 255 / 63);
-  o[2] = uint8_t((c & 31) * 255 / 31);
+  o[0] = static_cast<uint8_t>(((c >> 11) & 31) * 255 / 31);
+  o[1] = static_cast<uint8_t>(((c >> 5) & 63) * 255 / 63);
+  o[2] = static_cast<uint8_t>((c & 31) * 255 / 31);
   o[3] = 255;
 }
 
 void rgb5a3(uint16_t c, uint8_t* o) {
   if (c & 0x8000) {
-    o[0] = uint8_t(((c >> 10) & 31) * 255 / 31);
-    o[1] = uint8_t(((c >> 5) & 31) * 255 / 31);
-    o[2] = uint8_t((c & 31) * 255 / 31);
+    o[0] = static_cast<uint8_t>(((c >> 10) & 31) * 255 / 31);
+    o[1] = static_cast<uint8_t>(((c >> 5) & 31) * 255 / 31);
+    o[2] = static_cast<uint8_t>((c & 31) * 255 / 31);
     o[3] = 255;
   } else {
-    o[0] = uint8_t(((c >> 8) & 15) * 17);
-    o[1] = uint8_t(((c >> 4) & 15) * 17);
-    o[2] = uint8_t((c & 15) * 17);
-    o[3] = uint8_t(((c >> 12) & 7) * 255 / 7);
+    o[0] = static_cast<uint8_t>(((c >> 8) & 15) * 17);
+    o[1] = static_cast<uint8_t>(((c >> 4) & 15) * 17);
+    o[2] = static_cast<uint8_t>((c & 15) * 17);
+    o[3] = static_cast<uint8_t>(((c >> 12) & 7) * 255 / 7);
   }
 }
 
 void palette_color(uint8_t fmt, uint16_t c, uint8_t* o) {
   if (fmt == 0) {  // IA8: alpha, intensity
-    o[0] = o[1] = o[2] = uint8_t(c & 0xFF);
-    o[3] = uint8_t(c >> 8);
+    o[0] = o[1] = o[2] = static_cast<uint8_t>(c & 0xFF);
+    o[3] = static_cast<uint8_t>(c >> 8);
   } else if (fmt == 1) {
     rgb565(c, o);
   } else {
@@ -482,12 +496,12 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
   const uint16_t palCount = v.u16(0xA);
   const size_t palOff = v.u32(0xC);
   const size_t img = v.u32(0x1C);
-  rgba.assign(size_t(w) * h * 4, 0);
+  rgba.assign(static_cast<size_t>(w) * h * 4, 0);
   auto pal = [&](uint32_t i, uint8_t* o) {
     if (i >= palCount) {
       i = 0;
     }
-    palette_color(palFmt, v.u16(palOff + 2 * size_t(i)), o);
+    palette_color(palFmt, v.u16(palOff + 2 * static_cast<size_t>(i)), o);
   };
   int bw = 8, bh = 4;
   switch (fmt) {
@@ -512,21 +526,22 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
       break;
   }
   size_t p = img;
-  for (uint32_t by = 0; by < h; by += uint32_t(bh)) {
-    for (uint32_t bx = 0; bx < w; bx += uint32_t(bw)) {
+  for (uint32_t by = 0; by < h; by += static_cast<uint32_t>(bh)) {
+    for (uint32_t bx = 0; bx < w; bx += static_cast<uint32_t>(bw)) {
       if (fmt == 6) {  // RGBA8: AR plane then GB plane
         uint8_t px[16][4];
         for (int i = 0; i < 16; ++i) {
-          px[i][3] = v.u8(p + 2 * size_t(i));
-          px[i][0] = v.u8(p + 2 * size_t(i) + 1);
-          px[i][1] = v.u8(p + 32 + 2 * size_t(i));
-          px[i][2] = v.u8(p + 32 + 2 * size_t(i) + 1);
+          px[i][3] = v.u8(p + 2 * static_cast<size_t>(i));
+          px[i][0] = v.u8(p + 2 * static_cast<size_t>(i) + 1);
+          px[i][1] = v.u8(p + 32 + 2 * static_cast<size_t>(i));
+          px[i][2] = v.u8(p + 32 + 2 * static_cast<size_t>(i) + 1);
         }
         p += 64;
         for (int i = 0; i < 16; ++i) {
-          const uint32_t x = bx + uint32_t(i % 4), y = by + uint32_t(i / 4);
+          const uint32_t x = bx + static_cast<uint32_t>(i % 4),
+                         y = by + static_cast<uint32_t>(i / 4);
           if (x < w && y < h) {
-            std::memcpy(&rgba[(size_t(y) * w + x) * 4], px[i], 4);
+            std::memcpy(&rgba[(static_cast<size_t>(y) * w + x) * 4], px[i], 4);
           }
         }
         continue;
@@ -541,21 +556,23 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
           rgb565(c1, c[1]);
           for (int k = 0; k < 3; ++k) {
             if (c0 > c1) {
-              c[2][k] = uint8_t((2 * c[0][k] + c[1][k]) / 3);
-              c[3][k] = uint8_t((c[0][k] + 2 * c[1][k]) / 3);
+              c[2][k] = static_cast<uint8_t>((2 * c[0][k] + c[1][k]) / 3);
+              c[3][k] = static_cast<uint8_t>((c[0][k] + 2 * c[1][k]) / 3);
             } else {
-              c[2][k] = uint8_t((c[0][k] + c[1][k]) / 2);
+              c[2][k] = static_cast<uint8_t>((c[0][k] + c[1][k]) / 2);
               c[3][k] = 0;
             }
           }
           c[2][3] = 255;
           c[3][3] = c0 > c1 ? 255 : 0;
           for (int i = 0; i < 16; ++i) {
-            const uint32_t x = bx + uint32_t((sb & 1) * 4 + i % 4),
-                           y = by + uint32_t((sb >> 1) * 4 + i / 4);
-            const int sel = int((bits >> (30 - 2 * i)) & 3);
+            const uint32_t x = bx + static_cast<uint32_t>((sb & 1) * 4 + i % 4),
+                           y = by +
+                               static_cast<uint32_t>((sb >> 1) * 4 + i / 4);
+            const int sel = static_cast<int>((bits >> (30 - 2 * i)) & 3);
             if (x < w && y < h) {
-              std::memcpy(&rgba[(size_t(y) * w + x) * 4], c[sel], 4);
+              std::memcpy(&rgba[(static_cast<size_t>(y) * w + x) * 4], c[sel],
+                          4);
             }
           }
         }
@@ -567,40 +584,47 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
           const int i = ty * bw + tx;
           switch (fmt) {
             case 0: {  // I4
-              const uint8_t b = v.u8(p + size_t(i / 2));
+              const uint8_t b = v.u8(p + static_cast<size_t>(i / 2));
               o[0] = o[1] = o[2] = o[3] =
-                  uint8_t(((i & 1) ? (b & 15) : (b >> 4)) * 17);
+                  static_cast<uint8_t>(((i & 1) ? (b & 15) : (b >> 4)) * 17);
               break;
             }
             // I8
-            case 1: o[0] = o[1] = o[2] = o[3] = v.u8(p + size_t(i)); break;
+            case 1:
+              o[0] = o[1] = o[2] = o[3] = v.u8(p + static_cast<size_t>(i));
+              break;
             case 2: {  // IA4
-              const uint8_t b = v.u8(p + size_t(i));
-              o[0] = o[1] = o[2] = uint8_t((b & 15) * 17);
-              o[3] = uint8_t((b >> 4) * 17);
+              const uint8_t b = v.u8(p + static_cast<size_t>(i));
+              o[0] = o[1] = o[2] = static_cast<uint8_t>((b & 15) * 17);
+              o[3] = static_cast<uint8_t>((b >> 4) * 17);
               break;
             }
             // IA8
             case 3:
-              o[3] = v.u8(p + 2 * size_t(i));
-              o[0] = o[1] = o[2] = v.u8(p + 2 * size_t(i) + 1);
+              o[3] = v.u8(p + 2 * static_cast<size_t>(i));
+              o[0] = o[1] = o[2] = v.u8(p + 2 * static_cast<size_t>(i) + 1);
               break;
-            case 4: rgb565(v.u16(p + 2 * size_t(i)), o); break;
-            case 5: rgb5a3(v.u16(p + 2 * size_t(i)), o); break;
+            case 4: rgb565(v.u16(p + 2 * static_cast<size_t>(i)), o); break;
+            case 5: rgb5a3(v.u16(p + 2 * static_cast<size_t>(i)), o); break;
             case 8: {  // C4
-              const uint8_t b = v.u8(p + size_t(i / 2));
+              const uint8_t b = v.u8(p + static_cast<size_t>(i / 2));
               pal((i & 1) ? (b & 15) : (b >> 4), o);
               break;
             }
-            case 9: pal(v.u8(p + size_t(i)), o); break;                 // C8
-            case 10: pal(v.u16(p + 2 * size_t(i)) & 0x3FFF, o); break;  // C14X2
+            // C8
+            case 9: pal(v.u8(p + static_cast<size_t>(i)), o); break;
+            // C14X2
+            case 10:
+              pal(v.u16(p + 2 * static_cast<size_t>(i)) & 0x3FFF, o);
+              break;
             default:
               throw FormatError("unsupported GameCube texture format " +
                                 std::to_string(fmt));
           }
-          const uint32_t x = bx + uint32_t(tx), y = by + uint32_t(ty);
+          const uint32_t x = bx + static_cast<uint32_t>(tx),
+                         y = by + static_cast<uint32_t>(ty);
           if (x < w && y < h) {
-            std::memcpy(&rgba[(size_t(y) * w + x) * 4], o, 4);
+            std::memcpy(&rgba[(static_cast<size_t>(y) * w + x) * 4], o, 4);
           }
         }
       }
@@ -608,7 +632,7 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
       const size_t bpp4 = (fmt == 0 || fmt == 8)               ? 1
                           : (fmt == 1 || fmt == 2 || fmt == 9) ? 2
                                                                : 4;
-      p += size_t(bw) * size_t(bh) * bpp4 / 2;
+      p += static_cast<size_t>(bw) * static_cast<size_t>(bh) * bpp4 / 2;
     }
   }
 }
