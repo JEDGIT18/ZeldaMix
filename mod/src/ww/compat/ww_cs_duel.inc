@@ -27,21 +27,28 @@
 //                          leap height scale
 //   CSCAM=dist,height,angleDeg the event camera close on him (angle from his
 //   front; 0 = facing him)
+// Included in player_tu.cpp inside namespace ww.
 namespace {
+// One TP proc -> WW pose row (a CSPOSE line or a kCsDuelPoses row): TP's proc
+// and demo prm0 (-1: any), the WW animation, its rate and start frame, and
+// what is in his hand (0 nothing, 1 his sword, 2 his boomerang).
 struct ZmCsPose {
   int proc, prm0, ww;
   f32 rate, from;
   int item;
 };
+// The CSPOSE lines of the tuning file (zm_csduel_read).
 ZmCsPose s_csPoses[16];
 int s_csPoseN = 0;
 int s_csMode = -1, s_csPrm0 = 0, s_csPrm1 = 0;          // wanted (CSDEMO)
 int s_csOnMode = -1, s_csOnPrm0 = -1, s_csOnPrm1 = -1;  // given to TP Link
+// TP Link is in the event of his own (CSDEMO).
 bool s_csEvent = false;
 // the pose the puppet plays (CSPOSE line or kCsDuelPoses row)
 int s_csKey = -1;
 f32 s_csCam[3] = {0.0f, 0.0f, 0.0f};  // CSCAM
 char s_csArc[16] = {};                // CSARC
+// The load of the CSARC archive, and whether it is done.
 request_of_phase_process_class s_csArcPhase = {};
 bool s_csArcDone = false;
 }  // namespace
@@ -62,6 +69,8 @@ f32 s_csFinRootUp = 0.0f;
 f32 s_csFinBaseY = 0.0f;  // (his position's height last frame)
 f32 s_csFinT = 0.0f;      // its progress (0 at the start frame, 1 at the stab)
 
+// Reads the CS lines of the live tuning file, every other frame. Without a
+// CSDEMO line the lab demo is off.
 void zm_csduel_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
@@ -112,6 +121,8 @@ void zm_csduel_read() {
 
 // Each frame before TP or WW runs Link (hooks.cpp)
 void zm_duel_lab(::daAlink_c* a);  // ww_parry.inc
+// Runs the lab previews of the tuning file (CSARC, CSDEMO, CSCAM) and the
+// parry lab (zm_duel_lab).
 void zm_csduel_lab(::daAlink_c* a) {
   zm_duel_lab(a);
   zm_csduel_read();
@@ -201,6 +212,9 @@ constexpr ZmCsPose kCsDuelPoses[] = {
      0},
 };
 
+// Puts pose `p` on the puppet when `key` (the row it came from) or the
+// puppet's animation changed: the item in his hand, then the WW animation.
+// Always returns true.
 bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
                      int prm0, int& puppet_anm) {
   if (key != s_csKey || puppet_anm != p.ww) {
