@@ -1,3 +1,4 @@
+// Yaz0, SARC and whole-file reading and writing: see archive.hpp.
 #include "hd/archive.hpp"
 
 #include <cstdio>
