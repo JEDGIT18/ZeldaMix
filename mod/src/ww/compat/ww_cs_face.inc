@@ -12,8 +12,11 @@
 // finish, wolf transform) untouched.
 
 namespace {
+// A TP face is shown on WW Link through his pri texture animation.
 bool s_csFaceOn = false;
+// The WW face (daPyFace_*) shown (-1: none).
 int s_csFaceIdx = -1;
+// The body the state above belongs to.
 daPy_lk_c* s_csFaceBody = nullptr;
 
 // Procs whose WW animation or puppet handler already owns WW Link's face (do
@@ -50,6 +53,8 @@ bool zm_cs_face_skip_proc(int proc) {
          proc == ::daAlink_c::PROC_HORSE_HOOKSHOT_MOVE;
 }
 
+// Picks the WW face (daPyFace_*) for TP Link's face BTP / BTK now into
+// `ww_face`; false: no mapping (TP's neutral faces and unmapped ones).
 // sync_src: 0 = free-running WW face, 1 = sync to TP mpFaceBtp, 2 = sync to TP
 // mpFaceBtk
 bool zm_cs_face_pick(::daAlink_c* tp, int& ww_face, int& sync_src) {
@@ -203,12 +208,16 @@ bool zm_cs_face_pick(::daAlink_c* tp, int& ww_face, int& sync_src) {
 }
 }  // namespace
 
+// Forgets the face state without touching the body (his body is gone or new).
 void zm_cs_face_reset() {
   s_csFaceOn = false;
   s_csFaceIdx = -1;
   s_csFaceBody = nullptr;
 }
 
+// Ends a mirrored TP face, if one is on: the pri face is reset on `b` when it
+// is the body that got it. Called by ww_body_execute before WW's execute, and
+// from the puppet frame when no TP face applies.
 void zm_cs_face_off(daPy_lk_c* b) {
   if (!s_csFaceOn) {
     return;
