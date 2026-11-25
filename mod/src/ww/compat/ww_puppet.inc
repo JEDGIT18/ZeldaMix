@@ -118,6 +118,24 @@ bool zm_puppet_get_item(daPy_lk_c* b) {
     return true;
 }
 
+// TP's look around at a new place (procCoLookAround: the overview tours) -> WW's look up (dProcLookUp: lookup, held at its
+// end); TP's startled one (param 1, ANM_ODOROKU) -> WW's surprise. False: not looking around.
+bool zm_puppet_look_around(daPy_lk_c* b) {
+    if (s_tp.proc != ::daAlink_c::PROC_LOOK_AROUND) return false;
+    ::daAlink_c* a = ::daAlink_getAlinkActorClass();
+    if (a == nullptr || a->mDemo.getDemoType() != ::daPy_demo_c::DEMO_TYPE_TOOL_e) return false;  // (JStudio: the tours only)
+    const daPy_lk_c::daPy_ANM anm = a->mProcVar3.field_0x300e == 0 ? daPy_lk_c::ANM_SURPRISED : daPy_lk_c::ANM_LOOKUP;
+    b->m34C2 = 0;
+    if (s_puppetAnm != anm) {
+        b->setSingleMoveAnime(anm, 1.0f, 0.0f, -1, 5.0f);
+        s_puppetAnm = anm;
+        ::zm::dev("event: WW looks {}", anm == daPy_lk_c::ANM_LOOKUP ? "up" : "startled");
+    }
+    J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
+    if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) fc.setRate(0.0f);
+    return true;
+}
+
 // TP Link's ground speed -> his animation and its rate (WW's walk and dash at their own pace: walk
 // rate 1 at ~8 per frame, dash 1 at ~17)
 void zm_puppet_anime(daPy_lk_c* b, f32 v) {
@@ -184,7 +202,7 @@ BOOL daPy_lk_c::procZmPuppet() {
         !zm_puppet_rod(this, s_tp.proc, s_puppetAnm) &&  // TP's fish-caught scene: holds rod up (ww_rod.inc)
         !zm_puppet_handoff(this, s_tp.proc, s_puppetAnm) &&  // TP's item show / shop drink (ww_cs_handoff.inc)
         !zm_puppet_grab(this, s_tp.proc, s_puppetAnm) &&  // TP's event puts his load down (ww_grab.inc)
-        !zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_talk(this) &&
+        !zm_puppet_door(this) && !zm_puppet_chest(this) && !zm_puppet_get_item(this) && !zm_puppet_look_around(this) && !zm_puppet_talk(this) &&
         !zm_puppet_monkey(this, s_tp.proc, s_puppetAnm) &&  // (ww_sw_monkey.inc)
         !zm_puppet_cut_down(this, s_tp.proc, s_puppetAnm)) {  // Ganondorf's end (ww_swordskill.inc)
         m34C2 = 0;
