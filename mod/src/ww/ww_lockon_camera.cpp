@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include "ww/ww_lockon_camera.hpp"
 
 namespace zm {
 // his state for the camera (ww_body.inc)

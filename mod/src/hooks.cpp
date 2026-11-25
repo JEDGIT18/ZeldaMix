@@ -34,6 +34,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "hooks.hpp"
 #include "ww/particle_tu.hpp"
+#include "ww/ww_lockon_camera.hpp"
 
 // lab previews (ww_cs_duel.inc)
 namespace ww {
@@ -130,8 +131,6 @@ bool ww_goroncatch_tp_runs(daAlink_c* link);
 void ww_goroncatch_dev();
 // ww_body.inc: WW does not draw him now (first person, or TP's Hawkeye view).
 bool ww_body_hidden();
-// The lock-on camera's eye is inside him: he is not drawn.
-bool ww_lockon_hides_link();  // ww_lockon_camera.cpp
 // ww_body.inc: in his first-person bow view, the names of cl's materials to
 // draw (his sleeves); null when not in that view.
 const char* ww_body_first_person_material();

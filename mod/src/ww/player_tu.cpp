@@ -74,6 +74,7 @@ bool ww_fast_iron_boots_on();
 #include "ww/bridge.hpp"
 #include "ww/resources.hpp"
 #include "ww/particle_tu.hpp"
+#include "ww/ww_lockon_camera.hpp"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind
