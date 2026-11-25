@@ -285,7 +285,7 @@ void zm_wood_frame(daPy_lk_c* b) {
 // glint (TP: none for the Wooden Sword), but WW's green parry-chance flash
 // stays - a gameplay cue - on the blade. tww: in the parry chance
 // (checkChanceMode) with A = Parry, once per 30 frames (m355C): LIGHTSAVER01 in
-// kGreenPrm1 green and a rumble.
+// g_prm1 green and a rumble.
 BOOL zm_wood_parry_flash(daPy_lk_c* b) {
   if (!zm_wood_sword() || b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
     return FALSE;

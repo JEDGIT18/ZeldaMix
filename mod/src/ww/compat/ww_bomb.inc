@@ -220,7 +220,7 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   // the brk into this model's materials (WW: mDoExt_modelUpdateDL)
   b->model->calcMaterial();
   ::zm::ww_draw_hd_item(b->model);
-  // the fuse's tip (tww execute: kFuseOffset (0, 60, 5) through the bomb's
+  // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's
   // matrix)
   static const cXyz kFuseOffset(0.0f, 60.0f, 5.0f);
   mDoMtx_stack_c::multVec(&kFuseOffset, &b->fuse_pos);
