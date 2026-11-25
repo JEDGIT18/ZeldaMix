@@ -203,8 +203,8 @@ RULES = [
         r"{ out.set(mpData->m\1.x, mpData->m\1.y, mpData->m\1.z); };  " + BE,
         "field vectors",
     ),
-    # Engine types: a forward declaration inside namespace ww would declare an empty ww:: twin of
-    # TP's class (pre-included at global scope).
+    # Engine types: a forward declaration inside namespace ww would declare an
+    # empty ww:: twin of TP's class (pre-included at global scope).
     (
         JPA_H + "/*.h",
         r"^(class|struct) (JKRHeap|JKRSolidHeap|ResTIMG|J3DModelData|JUTTexture);(?=\r?$)",
@@ -237,14 +237,16 @@ RULES = [
         "::ww::ww_dist2(ptcl->mGlobalPosition, data->mPos) /* [zeldamix] TP TVec3 */",
         "TP JGeometry",
     ),
-    # GameCube transform-unit flush hint: nothing to do on PC, and the host doesn't export GXSetMisc
+    # GameCube transform-unit flush hint: nothing to do on PC, and the host
+    # doesn't export GXSetMisc
     (
         "src/JParticle/*.cpp",
         r"^(\s*)GXSetMisc\(GX_MT_XF_FLUSH, (\d+)\);",
         r"\1// [zeldamix] GXSetMisc(GX_MT_XF_FLUSH, \2): GameCube-only hint",
         "GX hint",
     ),
-    # Heap allocation: TP's JKRHeap operator new takes a heap token on PC (JKR_NEW_ARGS)
+    # Heap allocation: TP's JKRHeap operator new takes a heap token on PC
+    # (JKR_NEW_ARGS)
     (
         "src/JParticle/*.cpp",
         r"\bnew\((\w+), 0\) ([\w:]+\**)\[([^\]]+)\]",
@@ -263,15 +265,17 @@ RULES = [
         r"JKR_NEW_ARGS(\1, 0) ",
         "TP JKR new",
     ),
-    # TP's JGeometry::TVec3 derives from the global Vec, so argument-dependent lookup also finds TP's
-    # JParticle math (global JPAGet*/JPASet*): call WW's explicitly.
+    # TP's JGeometry::TVec3 derives from the global Vec, so argument-dependent
+    # lookup also finds TP's JParticle math (global JPAGet*/JPASet*): call WW's
+    # explicitly.
     (
         "src/JParticle/*.cpp",
         r"^(\s+)(?<!::ww::)(JPA(?:Get|Set)\w*)\(",
         r"\1::ww::\2(",
         "ADL finds TP's JPA math",
     ),
-    # explicit specializations defined in a header: inline, or every translation unit defines them
+    # explicit specializations defined in a header: inline, or every translation
+    # unit defines them
     (
         JPA_H + "/JPAEmitter.h",
         r"^(template<>\r?\n)void (JPACallBackBase2?<)",
@@ -297,7 +301,8 @@ RULES = [
         r"\1->TevKColor",
         "TP dKy_tevstr_c names",
     ),
-    # WW's actor toon colours (g_env_light.mActorC0/K0): TP has no counterpart (ww_smoke_draw.inc)
+    # WW's actor toon colours (g_env_light.mActorC0/K0): TP has no counterpart
+    # (ww_smoke_draw.inc)
     (
         "src/d_particle.cpp",
         r"g_env_light\.mActorC0\.",
@@ -328,17 +333,20 @@ RULES = [
         r"\1// [zeldamix] no particle models",
         "no particle models",
     ),
-    # tww hasn't decompiled dPa_smokePcallBack::draw (the per-particle draw of WW's toon-lit smoke:
-    # position + normal + color + texcoord, in the vertex format smokeEcallBack sets up). Without it
-    # JPA's own particle draw writes position + texcoord into that format and the GX stream desyncs
-    # (crash). ZeldaMix's own version: ww_smoke_particle_draw (mod/src/ww/compat/ww_smoke_draw.inc).
+    # tww hasn't decompiled dPa_smokePcallBack::draw (the per-particle draw of
+    # WW's toon-lit smoke: position + normal + color + texcoord, in the vertex
+    # format smokeEcallBack sets up). Without it JPA's own particle draw writes
+    # position + texcoord into that format and the GX stream desyncs (crash).
+    # ZeldaMix's own version: ww_smoke_particle_draw
+    # (mod/src/ww/compat/ww_smoke_draw.inc).
     (
         "src/d_particle.cpp",
         r"(void dPa_smokePcallBack::draw\(JPABaseEmitter\* emtr, JPABaseParticle\* ptcl\) \{\r?\n)(\s*)/\* Nonmatching \*/",
         r"\1\2ww_smoke_particle_draw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc",
         "smoke particle draw",
     ),
-    # TP's system heap has only a few KB free: WW's particle heap comes from TP's game heap instead
+    # TP's system heap has only a few KB free: WW's particle heap comes from
+    # TP's game heap instead
     (
         "src/d_particle.cpp",
         r"mHeap = mDoExt_createSolidHeapFromSystem\(0x16e800, 0\);",
@@ -353,7 +361,8 @@ RULES = [
     ),
 ]
 
-# Blocks compiled out: (file, line the block starts at, line it ends before, label)
+# Blocks compiled out: (file, line the block starts at, line it ends before,
+# label)
 BLOCKS = [
     (
         "src/d_particle.cpp",

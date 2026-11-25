@@ -26,7 +26,8 @@ EXCLUDED = {
     "d_a_player_tact.inc": "the Wind Waker baton (not in TP)",
     "d_a_player_food.inc": "All-Purpose Bait / Hyoi Pear (not in TP)",
     "d_a_player_bottle.inc": "bottles: TP's own bottle code runs Link for these (handoff)",
-    # Deferred to later stages (sheets/stages.json): compiled in when their stage starts.
+    # Deferred to later stages (sheets/stages.json): compiled in when their
+    # stage starts.
     "d_a_player_dproc.inc": "deferred: event/demo procs (events hand off to TP; stage handoff)",
     "d_a_player_vomit.inc": "deferred: being swallowed (Jabun/Big Octo) - not in TP",
 }
