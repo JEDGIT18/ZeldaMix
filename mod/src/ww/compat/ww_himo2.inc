@@ -1,8 +1,8 @@
-#undef mDoHIO_createChild  // (ww_himo2.hpp)
+#undef mDoHIO_createChild  // (ww_himo2_pre.inc)
 #undef mDoHIO_deleteChild
 
 // His Grappling Hook in TP's world (after tww d_a_himo2.cpp in player_tu.cpp,
-// inside namespace ww). See ww_himo2.hpp for the user's picks.
+// inside namespace ww). See ww_himo2_pre.inc for the user's picks.
 
 namespace {
 // The stand-in Kui WW's hook wraps (search_target's result, himo2's m217C): one

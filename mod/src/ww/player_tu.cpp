@@ -93,12 +93,12 @@ void lantern_light_set(bool on, const float* flame, const float* at);
 void dev_mat_dump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {
-#include "ww/compat/ww_only.hpp"
-#include "ww/compat/ww_engine.hpp"
-#include "ww/compat/ww_anim.hpp"
-#include "ww/compat/ww_face.hpp"
+#include "ww/compat/ww_only.inc"
+#include "ww/compat/ww_engine.inc"
+#include "ww/compat/ww_anim.inc"
+#include "ww/compat/ww_face.inc"
 // GF calls and rebuilt display lists (his aim sight, his item actors)
-#include "ww/compat/ww_gx.hpp"
+#include "ww/compat/ww_gx.inc"
 // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/include/d_a_boomerang.h"
 // WW's arrow (ww::daArrow_c), before the player uses it
@@ -162,7 +162,7 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/tww/src/d_a_boomerang.cpp"  // his boomerang actor
 #undef l_at_cps_src
 // what his arrows need from WW's engine, in TP's terms
-#include "ww/compat/ww_arrow.hpp"
+#include "ww/compat/ww_arrow.inc"
 #include "ww/tww/src/d_a_arrow.cpp"  // his arrows
 // his magic arrows' WW effects (hosted: ww_actors.inc)
 #include "ww/tww/include/d_a_arrow_iceeff.h"
@@ -181,7 +181,7 @@ bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
 #include "ww/compat/ww_hookactor.inc"
 #undef l_at_cps_src
 // his Grappling Hook in TP (stand-ins, TP target search)
-#include "ww/compat/ww_himo2.hpp"
+#include "ww/compat/ww_himo2_pre.inc"
 // his Grappling Hook (hosted: ww_actors.inc)
 #include "ww/tww/src/d_a_himo2.cpp"
 #include "ww/compat/ww_himo2.inc"

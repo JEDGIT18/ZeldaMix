@@ -10,7 +10,7 @@
 //  - What X / Y hold: zm::ww_ring_select(btn) = TP's
 //    dComIfGp_getSelectItem(btn), or kTpBowFire / Ice / Light when the bow is
 //    combined with that WW arrow on the button (TP's own Bow + Bomb Bag
-//    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine.hpp) maps
+//    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine.inc) maps
 //    that value through sheets/items.json to WW's item number: a row switches
 //    on when its status is no longer "planned" (until then the item does
 //    nothing on X / Y; a combined arrow fires the bow's normal arrows).

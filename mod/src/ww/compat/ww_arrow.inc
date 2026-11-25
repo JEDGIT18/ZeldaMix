@@ -1,7 +1,6 @@
 // WW Link's arrows (tww d_a_arrow.cpp, inside namespace ww): what the arrow
 // needs from WW's engine, in TP's terms. Included in player_tu.cpp before the
 // arrow's code.
-#pragma once
 
 constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 

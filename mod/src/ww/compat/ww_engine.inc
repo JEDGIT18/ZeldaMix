@@ -3,7 +3,6 @@
 // Particles and sounds route through the mod's effects/sounds tables
 // (sheets/effects.json, sheets/sounds.json): WW IDs are mapped to TP's own
 // effects and sounds there; an unmapped ID plays nothing.
-#pragma once
 
 // ---- collision world. WW: dComIfG_Bgsp() returns a pointer and a few queries
 // have other shapes; this adapter gives the WW signatures over TP's dBgS. ----
@@ -730,7 +729,7 @@ inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) {
 }
 
 // ---- WW story flags: a WW-only store (they mean nothing in TP's save) ----
-#include "ww/compat/ww_event_flags.hpp"
+#include "ww/compat/ww_event_flags.inc"
 }  // namespace ww
 namespace zm {
 bool ww_event_bit(u16 flag);
@@ -1288,5 +1287,6 @@ void zm_parry_roll_face(daPy_lk_c* b);
 // ww_parry.inc: locked on to Ganondorf in his duel (port rule)
 bool zm_parry_ganon(const daPy_lk_c* b);
 // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
-#include "ww/compat/ww_wood.hpp"
-#include "ww/compat/ww_tpshield.hpp"  // TP's wooden shields (ww_tpshield.inc)
+#include "ww/compat/ww_wood_decls.inc"
+// TP's wooden shields (ww_tpshield.inc)
+#include "ww/compat/ww_tpshield_decls.inc"

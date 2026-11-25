@@ -1,7 +1,7 @@
 // WW's parry against TP's enemies: the attack windows WW's enemies publish (tww
 // fopEn_enemy_c::setBtAttackData, initBt) worked out from TP's own enemy code
 // (tp_parry.cpp). Read by WW Link's battle code (d_a_player_battle.inc via
-// ww_engine.hpp ww_enemy_bt_*) and ww_parry.inc.
+// ww_engine.inc ww_enemy_bt_*) and ww_parry.inc.
 #ifndef ZELDAMIX_WW_ZM_PARRY_H_
 #define ZELDAMIX_WW_ZM_PARRY_H_
 
