@@ -77,31 +77,17 @@ const ZmSumoPose kSumoPoses[] = {
 constexpr f32 kShikoLand = 127.0f, kLoseLand = 37.0f;
 f32 s_smLie = 0.0f;    // the loss: 0 standing .. 1 on his back (his place follows TP's root joint: zm_puppet_sumo_place)
 bool s_smLanded = false;
-int zm_sumo_pick() {
-    static const int s_pick = [] { const char* v = std::getenv("ZM_DEV_SUMOPICK"); return v ? std::atoi(v) : 1; }();
-    return s_pick;
-}
 bool zm_sumo_own(int tpAnm, f32 f, int* ww, f32* frame, s16* tip) {
     *tip = 0;
     switch (tpAnm) {
     case ::daAlink_c::ANM_SUMOU_SHIKO:
-        if (zm_sumo_pick() == 2) {  // heavy steps, a brace, the stance
-            if (f < 82.0f) {
-                *ww = daPy_lk_c::ANM_WALKHBOOTS;
-                *frame = std::fmod(f, 33.0f);
-            } else {
-                *ww = daPy_lk_c::ANM_POWUP;
-                *frame = f - 82.0f;
-            }
-        } else {  // the stance, then the Iron Boots' stomp (crouch 5, in the air 9, landed 14)
-            const f32 from = kShikoLand - 16.0f;
-            if (f < from) {
-                *ww = daPy_lk_c::ANM_WAITPUSHPULL;
-                *frame = std::fmod(f, 21.0f);
-            } else {
-                *ww = daPy_lk_c::ANM_SETBOOTS;
-                *frame = f < kShikoLand ? (f - from) * (14.0f / 16.0f) : 14.0f;
-            }
+        // (user's pick, 2026-11-25: heavy steps, then WW's power-up brace, its arms up on TP's stomp)
+        if (f < kShikoLand - 45.0f) {
+            *ww = daPy_lk_c::ANM_WALKHBOOTS;
+            *frame = std::fmod(f, 33.0f);
+        } else {
+            *ww = daPy_lk_c::ANM_POWUP;
+            *frame = f - (kShikoLand - 45.0f);
         }
         return true;
     case ::daAlink_c::ANM_SUMOU_LOSE:
