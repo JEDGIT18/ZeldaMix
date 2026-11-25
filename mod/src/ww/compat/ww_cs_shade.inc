@@ -57,7 +57,21 @@ void zm_shade_play(daPy_lk_c* b, int& puppetAnm, int anm, f32 rate = 1.0f, f32 s
 // played once and held) with the item in his raised left hand - the Deku Leaf and the Skull Hammer are WW's own
 // left-hand items; for an arrow gift his bow, moved to the left hand after his frame (zm_shade_puppet_after)
 namespace {
-int s_giftOn = -1;  // the item being held up, or -1
+int s_giftOn = -1;    // the item being held up, or -1
+s16 s_giftYaw = 0;    // from him to the gift's camera
+cXyz s_giftPos;       // where he stands
+f32 s_giftCam[5] = {420.0f, 105.0f, 110.0f, 55.0f, 150.0f};  // dist, eye up, centre up, fovy, angle from his facing (degrees)
+}
+bool zm_shade_gift_on() { return s_giftOn >= 0; }
+// The gift's view (user, 2026-11-24: WW's item get): a still camera in front of him until the title card is over - TP's
+// own event camera circles the two, so he was seen from the side and from behind. TP's camera goes on underneath.
+bool zm_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) {
+    if (s_giftOn < 0) return false;
+    *center = s_giftPos;
+    center->y += s_giftCam[2];
+    eye->set(s_giftPos.x + s_giftCam[0] * cM_ssin(s_giftYaw), s_giftPos.y + s_giftCam[1], s_giftPos.z + s_giftCam[0] * cM_scos(s_giftYaw));
+    *fovy = s_giftCam[3];
+    return true;
 }
 bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
     const int gift = ::zm::shade_gift_show();
@@ -72,6 +86,8 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
     }
     if (s_giftOn != gift) {
         s_giftOn = gift;
+        if (const char* v = std::getenv("ZM_DEV_GIFTCAM")) std::sscanf(v, "%f,%f,%f,%f,%f", &s_giftCam[0], &s_giftCam[1], &s_giftCam[2], &s_giftCam[3], &s_giftCam[4]);
+        s_giftYaw = s16(b->shape_angle.y + s16(s_giftCam[4] * 182.044f));  // (over his shoulder: the Shade stays in the picture)
         b->deleteEquipItem(FALSE);
         if (gift == ::zm::kRingDekuLeaf) {
             b->mEquipItem = dItemNo_DEKU_LEAF_e;
@@ -86,6 +102,7 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
         zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
         ::zm::dev("shade: gift holdup (item {}, WW equip {:#x})", gift, int(b->mEquipItem));
     }
+    s_giftPos = b->current.pos;
     // (itemget held at its end)
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) fc.setRate(0.0f);
@@ -93,11 +110,12 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
     return true;
 }
 
-// After his frame: an arrow gift's bow in his raised left hand (WW draws the bow in the right)
+// After his frame: an arrow gift's bow upright over his raised left hand (WW draws the bow in the right)
 void zm_shade_puppet_after(daPy_lk_c* b) {
     if (s_giftOn < 0 || !b->checkBowItem(b->mEquipItem) || b->mpEquipItemModel == NULL) return;
-    mDoMtx_stack_c::transS(0.0f, 0.0f, 0.0f);
-    mDoMtx_stack_c::revConcat(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
+    MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
+    mDoMtx_stack_c::transS(hand[0][3], hand[1][3] + 35.0f, hand[2][3]);
+    mDoMtx_stack_c::YrotM(b->shape_angle.y);
     b->mpEquipItemModel->setBaseTRMtx(mDoMtx_stack_c::get());
     b->mpEquipItemModel->calc();
 }

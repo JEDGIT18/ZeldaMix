@@ -430,6 +430,7 @@ bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* ey
 }
 
 bool ww_bow_camera_active() { return g_bowCameraActive; }
+bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) { return ww::zm_shade_gift_camera(eye, center, fovy); }  // ww_cs_shade.inc
 
 // First-person bow, drawn: his arms placed for the camera as Wind Waker HD shows them (user: break
 // the model, stretch the arms). Each arm goes from the shoulder to an elbow held low at the edge of

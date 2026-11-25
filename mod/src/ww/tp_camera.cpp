@@ -19,6 +19,7 @@ DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*), Came
 namespace zm {
 bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy, cXyz* eye, cXyz* center, f32* fovy);  // ww_body.inc
 bool ww_bow_camera_active();  // ww_body.inc: his first-person bow view this frame
+bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy);  // the Shade's gift held up (ww_cs_shade.inc)
 bool ww_lockon_camera(dCamera_c* cam);  // ww_lockon_camera.cpp: WW's Z-targeting camera
 int ww_lockon_parry_mode();             // ww_lockon_camera.cpp
 void ww_lockon_trace(const camera_class* c);  // ww_lockon_camera.cpp: lab ZM_DEV_CAMTRACE
@@ -96,7 +97,7 @@ void on_camera_run(ModContext*, void* args, void* retval, void*) {
     cXyz eye, center;
     f32 fovy;
     // TP's store() takes the view from the camera's own eye/centre/fovy (dCamera_c::Eye/Center/Fovy)
-    if (ww_bow_camera(cam->mEye, cam->mCenter, cam->mFovy, &eye, &center, &fovy)) {
+    if (ww_bow_camera(cam->mEye, cam->mCenter, cam->mFovy, &eye, &center, &fovy) || ww_shade_gift_camera(&eye, &center, &fovy)) {
         cam->mEye = eye;
         cam->mCenter = center;
         cam->mFovy = fovy;
