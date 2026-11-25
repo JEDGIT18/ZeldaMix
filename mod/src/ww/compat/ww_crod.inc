@@ -24,7 +24,65 @@ void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
 // TP setSwordPos + setAtCollision (d_a_alink.cpp:5890, 6386-6395): active swing capsule along his
 // swinging baton (hand grip to g_zmCrodTip; a->mHeldItemModel is offset back so its ball sits at
 // g_zmCrodTip)
+// Aiming in first person with the rod's power: TP's sight probe (d_a_alink.cpp:6396 setAtCollision, initLockAt, setCopyRodSight)
+// - a thin capsule along his aim, as far as the ball can go; on a statue the sight locks and the ball goes the whole way, else
+// 500 short (checkUpperItemActionCopyRod). It was missing: a statue past the short reach could not be hit (user, Darknut's room)
+bool s_crodProbe = false;  // the probe is set
+bool s_crodLock = false;   // it touches something the rod takes
+void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
+    const bool on = b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e && a->checkCopyRodTopUse() && a->mItemAcKeep.getActor() != NULL;
+    if (!on) {
+        if (s_crodProbe) {  // (TP cancelLockAt)
+            s_crodProbe = false;
+            a->mAtCps[0].OffAtSPrmBit(0x20);
+            a->mAtCps[0].OffAtNoHitMark();
+            a->mAtCps[0].OnAtNoConHit();
+            a->mAtCps[0].ResetAtHit();
+            a->mCcStts.SetAtApid(fpcM_ERROR_PROCESS_ID_e);
+        }
+        return;
+    }
+    if (!s_crodProbe) {  // (TP setCopyRodModel, setCopyRodReadyAnime)
+        s_crodProbe = true;
+        s_crodLock = false;
+        a->mAtCps[0].SetAtSpl(::dCcG_At_Spl_UNK_0);
+        a->mAtCps[0].SetAtAtp(0);
+        a->mAtCps[0].SetAtSe(::dCcD_SE_COPYROD);
+        a->mAtCps[0].SetAtHitMark(1);
+        a->mAtCps[0].OnAtSetBit();
+        a->mAtCps[0].SetAtHitCallback(NULL);
+        a->mAtCps[0].SetAtMtrl(::dCcD_MTRL_NONE);
+        a->mAtCps[0].SetR(20.0f);
+        a->mAtCps[0].SetAtType(0x1000000);
+        a->mAtCps[0].OnAtSPrmBit(0x20);
+        a->mAtCps[0].OnAtNoHitMark();
+        a->mAtCps[0].OffAtNoConHit();
+        a->mAtCps[0].ResetAtHit();
+    } else {
+        const bool hit = a->mAtCps[0].ChkAtHit();  // (the last frame's probe)
+        if (hit != s_crodLock) {
+            fopAc_ac_c* ac = hit ? a->mAtCps[0].GetAtHitAc() : nullptr;
+            ::zm::dev("dominion rod: sight {} (actor {:#x})", hit ? "locked" : "free", ac != nullptr ? int(fopAcM_GetName(ac)) : -1);
+        }
+        s_crodLock = hit;
+    }
+    MtxP waist = b->mpCLModel->getAnmMtx(CL_JNT_WAIST_JNT_e);
+    cXyz start, end, way;
+    const cXyz top(0.0f, ::daCrod_c::getFlyInitY(), 0.0f);  // (TP rodTopOffset)
+    mDoMtx_stack_c::transS(waist[0][3], waist[1][3], waist[2][3]);
+    mDoMtx_stack_c::ZXYrotM(b->mBodyAngle.x, s16(b->shape_angle.y + b->mBodyAngle.y), 0);
+    mDoMtx_stack_c::multVec(&top, &start);
+    const cXyz reach(0.0f, 0.0f, a->getCopyRodBallDisMax() + ::daCrod_c::getFlyInitZ());
+    mDoMtx_stack_c::multVecSR(&reach, &way);
+    end = start + way;
+    a->mAtCps[0].SetStartEnd(start, end);
+    a->mAtCps[0].SetAtVec(way);
+    ::dComIfG_Ccsp()->Set(&a->mAtCps[0]);
+}
+
 void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
+    zm_crod_probe(b, a);
+    if (s_crodProbe) return;
     MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
     cXyz rodStart, rodEnd;
     mDoMtx_multVecZero(hand, &rodStart);
@@ -192,9 +250,9 @@ bool zm_crod_throw(daPy_lk_c* b) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     ::daCrod_c* ball = (::daCrod_c*)a->mItemAcKeep.getActor();
     if (ball == NULL) return true;
-    // TP checkUpperItemActionCopyRod: its reach, 500 short unless its sight is on something (here: Z-target)
+    // TP checkUpperItemActionCopyRod: its reach, 500 short unless its sight is on something (the probe, or Z-target)
     a->mSearchBallScale = a->getCopyRodBallDisMax();
-    if (b->mpAttnActorLockOn == NULL) a->mSearchBallScale -= 500.0f;
+    if (b->mpAttnActorLockOn == NULL && !(s_crodProbe && s_crodLock)) a->mSearchBallScale -= 500.0f;
     a->mBodyAngle = b->mBodyAngle;
     a->shape_angle = b->shape_angle;
     if (a->checkCopyRodTopUse()) {
@@ -242,6 +300,11 @@ BOOL daPy_lk_c::procZmCrodSubject() {
             checkSightLine(a->getCopyRodBallDisMax(), &sight);
             mSightPacket.setPos(&sight);
             mSightPacket.onDrawFlg();
+            if (s_crodProbe && s_crodLock) {
+                mSightPacket.onLockFlg();
+            } else {
+                mSightPacket.offLockFlg();
+            }
         }
     } else {
         mSightPacket.offDrawFlg();
