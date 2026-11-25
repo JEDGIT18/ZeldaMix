@@ -36,6 +36,7 @@ namespace fs = std::filesystem;
 namespace hd {
 namespace {
 
+// An image being prepared for an icon, in float colour.
 struct Img {
   int w = 0, h = 0;
   std::vector<float> px;  // premultiplied RGBA 0..1
@@ -45,6 +46,7 @@ struct Img {
   }
 };
 
+// Converts a decoded BFLIM to a premultiplied Img.
 Img from_rgba(const BflimImage& b) {
   Img i;
   i.w = static_cast<int>(b.width);
@@ -132,6 +134,8 @@ void over(Img& base, const Img& top, int ox, int oy) {
 }
 
 // ---- GameCube RGB5A3 + CI8 ----
+// Encodes 8-bit RGBA as RGB5A3: 5:5:5 when alpha is 0xF0 or more (opaque),
+// else 3:4:4:4.
 uint16_t rgb5a3(int r, int g, int b, int a) {
   if (a >= 0xF0) {
     return static_cast<uint16_t>(0x8000 | ((r >> 3) << 10) | ((g >> 3) << 5) |
@@ -140,6 +144,7 @@ uint16_t rgb5a3(int r, int g, int b, int a) {
   return static_cast<uint16_t>(((a >> 5) << 12) | ((r >> 4) << 8) |
                                ((g >> 4) << 4) | (b >> 4));
 }
+// Decodes RGB5A3 back to 8-bit RGBA.
 std::array<int, 4> rgb5a3_rgba(uint16_t v) {
   if (v & 0x8000) {
     auto e5 = [](int c) { return (c << 3) | (c >> 2); };
@@ -151,6 +156,7 @@ std::array<int, 4> rgb5a3_rgba(uint16_t v) {
           (a << 5) | (a << 2) | (a >> 1)};
 }
 
+// One distinct colour (straight RGBA) and how many pixels have it.
 struct Px {
   int c[4];
   int n;
@@ -225,6 +231,11 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
   return pal;
 }
 
+// Returns `img` as a CI8 BTI: a 0x20-byte header, a 256-entry RGB5A3 palette,
+// then the texels in 8x4 tiles. Index 0 is transparent (pixels under alpha
+// 16); the palette holds the image's own RGB5A3 colours when there are at most
+// 255, else a median cut. The width must be a multiple of 8 and the height of
+// 4.
 Bytes write_ci8(const Img& img) {
   const int w = img.w, h = img.h;
   std::vector<std::array<int, 4>> straight(static_cast<size_t>(w) * h);
@@ -327,6 +338,8 @@ Bytes write_ci8(const Img& img) {
   return out;
 }
 
+// Reads the dump's permanent_2d_UsEnglish.pack, else the first other
+// permanent_2d_*.pack. Throws FormatError when there is none.
 Bytes find_pack(const std::string& game_dir) {
   const fs::path dir = fs::path(game_dir) / "content" / "Common" / "Pack";
   const fs::path en = dir / "permanent_2d_UsEnglish.pack";
@@ -364,6 +377,7 @@ Img crop(const Img& img) {
                   static_cast<float>(w), static_cast<float>(h), w, h);
 }
 
+// Decodes BFLIM `inner` of archive `szs` in the 2D pack, cropped.
 Img bflim_from(const Bytes& pack, const std::string& szs,
                const std::string& inner) {
   return crop(from_rgba(bflim_decode(sarc_get(sarc_get(pack, szs), inner))));
@@ -411,12 +425,16 @@ Img arrow_from(const Bytes& pack, const std::string& inner) {
 // any sentence that shows a button (tag group 3) or talks about the GamePad /
 // Items screen, rewrapped for TP's info window, in TP's single-byte (Latin-1)
 // font encoding ----
+//
+// A message file (MSBT): its labels and its TXT2 block. The constructor throws
+// FormatError when the header is not MsgStdBn.
 struct Msbt {
   Bytes d;
-  bool be = true;
-  std::map<std::string, uint32_t> labels;
-  size_t txt = 0;
-  uint32_t count = 0;
+  bool be = true;  // byte order, from the header's byte-order mark
+  std::map<std::string, uint32_t> labels;  // label -> message index
+  size_t txt = 0;      // offset of the TXT2 block's data; 0 when there is none
+  uint32_t count = 0;  // messages in TXT2
+  // These read a value at `o` in the file's byte order.
   uint32_t u32(size_t o) const {
     return be ? (static_cast<uint32_t>(d[o]) << 24 |
                  static_cast<uint32_t>(d[o + 1]) << 16 |
@@ -491,6 +509,9 @@ struct Msbt {
   }
 };
 
+// Returns message `m` as the info window's text (see the section comment
+// above Msbt): Latin-1, only the sentences that pass the filter, lines wrapped
+// at 34 characters.
 std::string clean_text(const std::u16string& m) {
   std::string s;  // one line
   for (char16_t c : m) {

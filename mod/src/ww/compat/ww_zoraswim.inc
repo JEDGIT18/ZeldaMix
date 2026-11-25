@@ -42,6 +42,7 @@ void zm_zora_tilt(daPy_lk_c* b, s16 target) {
   s_zsTilted = b->shape_angle.x != 0;
 }
 
+// Returns TP Link's swim values (its HIO swim block).
 const ::daAlinkHIO_swim_c1* zm_tp_swim(::daAlink_c* a) {
   return &a->mpHIO->mSwim.m;
 }
@@ -58,9 +59,12 @@ const ::daAlinkHIO_swim_c1* zm_tp_swim(::daAlink_c* a) {
 // out of it. Zora-swimming: WW's 84.9 instead of TP's 65 (his body hangs lower
 // than TP Link's, stretched out).
 constexpr f32 kZsFloorWw = 84.9f;
+// The floor height over the bed in use now (eased from kZsFloorWw to TP's).
 f32 s_zsFloor = kZsFloorWw;
 u32 s_zsFloorAt = 0;  // frame of the last swim under the surface
 
+// Keeps him at least s_zsFloor over the bed by the rule above; called each
+// frame he swims under the surface. `zora_swim`: he is Zora-swimming.
 void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
                    bool zora_swim) {
   const u32 now = u32(g_Counter.mTimer);
@@ -85,6 +89,9 @@ void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
   }
 }
 
+// Returns whether TP's Zora Armor swim applies: TP Link has the Zora Armor's
+// ability and he is not heavy in the water (zm_water_heavy). `*out` receives
+// TP Link then, and is left as it was otherwise.
 bool zm_zora_free(daPy_lk_c* b, ::daAlink_c** out) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || !a->checkZoraWearAbility() || zm_water_heavy(b)) {

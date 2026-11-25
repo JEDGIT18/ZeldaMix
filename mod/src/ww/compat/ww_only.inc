@@ -3,6 +3,8 @@
 // entry says what it maps to in TP, or that the thing doesn't exist in Twilight
 // Princess (the Great Sea, the ship, the Wind Waker baton...), in which case it
 // reports "absent" and the player code takes its ordinary path.
+// Included first in player_tu.cpp and particle_tu.cpp; it closes and reopens
+// namespace ww for a declaration in namespace zm.
 
 #include "ww/compat/ww_particle_name.inc"
 #include "ww/compat/ww_enums.gen.hpp"
@@ -29,6 +31,8 @@ namespace zm {
 bool dev_key_stick(float* x, float* y);  // lab only, devstick.cpp
 }  // namespace zm
 namespace ww {
+// The main stick's angle and value for WW's CPad_GET_STICK_* (or the lab's
+// key stick).
 inline s16 zm_stick_angle(u32 p) {
   float x, y;
   // as JUTGamePad
@@ -46,6 +50,7 @@ inline f32 zm_stick_value(u32 p) {
 }
 #define CPad_GET_STICK_ANGLE(p) (zm_stick_angle(p))
 #define CPad_GET_STICK_VALUE(p) (zm_stick_value(p))
+// WW's R lock (held / pressed): TP's lock R.
 inline bool mDoCPd_R_LOCK_BUTTON(u32 p) { return mDoCPd_c::getHoldLockR(p); }
 inline bool mDoCPd_R_LOCK_TRIGGER(u32 p) { return mDoCPd_c::getTrigLockR(p); }
 
@@ -56,7 +61,7 @@ inline daShip_c* dComIfGp_getShipActor() { return nullptr; }  // no ship in TP
 // Medli/Makar partner: none
 inline fopAc_ac_c* dComIfGp_getCb1Player() { return nullptr; }
 inline BOOL daSea_ChkArea(f32, f32) { return FALSE; }  // no Great Sea
-inline f32 daSea_calcWave(f32, f32) { return 0.0f; }
+inline f32 daSea_calcWave(f32, f32) { return 0.0f; }   // no sea waves
 // WW's water colours (the sea's background colours BG1 C0/K0: tww d_kankyo.cpp
 // dKy_get_seacolor) tint his splashes and water effects. TP has no such pair;
 // left unset, the splashes took whatever was on the stack (arrows in water
@@ -89,6 +94,7 @@ class dBgS_MirLightLinChk : public dBgS_LinChk {
   dBgS_MirLightLinChk() { OnAll(); }
 };
 
+// The light's draw packet: draws nothing here.
 class dDlst_mirrorPacket : public J3DPacket {
  public:
   void init(ResTIMG*) {}

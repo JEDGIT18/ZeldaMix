@@ -6,19 +6,13 @@
 // fairy revive, restart). LOOK = WW: WW Link (the event puppet) plays WW's own
 // death animations (tww dProcDead_init):
 //   - ground / Iron Boots drowning (TP ANM_DIE) -> WW ANM_DIELONG (m34C2=1, XZ
-//     aligned to TP root joint
-//                                                  so WW Link stays centered in
-//                                                  camera 9 + dust at f129)
+//     aligned to TP root joint so WW Link stays centered in camera 9 + dust at
+//     f129)
 //   - water / swimming (TP ANM_SWIM_DIE) -> WW ANM_SWIMDIE (during underwater
-//     entry ticks
-//                                                  PROC_FALL / PROC_SWIM_WAIT
-//                                                  before PROC_DEAD, WW Link
-//                                                  keeps his last WW swim
-//                                                  pose/position untouched)
+//     entry ticks PROC_FALL / PROC_SWIM_WAIT before PROC_DEAD, WW Link keeps
+//     his last WW swim pose/position untouched)
 //   - horse / boar (TP ANM_HORSE_DIE) -> WW ANM_LIEFORWARD (blended forward
-//     slump over Epona's
-//                                                  mane with horse seat/facing
-//                                                  + WW dead face 0x63)
+//     slump over Epona's mane with horse seat/facing + WW dead face 0x63)
 //   - FLG2_FORCE_GAMEOVER -> TP plays ANM_WAIT; return false so WW falls
 //     through.
 // Voices: TP procCoDeadInit calls voiceStart(Z2SE_AL_V_DIE / _SHORT, or
@@ -26,10 +20,14 @@
 // whenever g_tpExecDrawsWw is true (no double voice).
 
 namespace {
+// ANM_DIELONG's dust (frame 129) was started in this death.
 bool s_deadDropFx = false;
+// WW's dead face (0x0063) is set for the horseback death, on s_deadFaceBody.
 bool s_deadFaceOn = false;
 daPy_lk_c* s_deadFaceBody = nullptr;
 
+// Ends the horseback dead face if it is on. The face animation is reset only
+// when `b` (may be null) is the body it was set on.
 void zm_dead_clear_face(daPy_lk_c* b) {
   if (!s_deadFaceOn) {
     return;
@@ -43,6 +41,8 @@ void zm_dead_clear_face(daPy_lk_c* b) {
 }
 }  // namespace
 
+// Forgets the death state, including the body pointer, without touching the
+// body; called by ww_body_destroy.
 void zm_dead_reset() {
   s_deadDropFx = false;
   s_deadFaceOn = false;

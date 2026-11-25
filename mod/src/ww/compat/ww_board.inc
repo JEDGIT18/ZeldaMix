@@ -37,6 +37,8 @@ int s_bdLand = 0;       // frames of TP's landing dip left (setBoardLandAnime)
 int s_bdLastProc = -1;  // TP Link's proc last frame
 // TP's ride ended in its back jump (not snow): WW's back flip takes over
 bool s_bdBackJump = false;
+// Set by each puppet frame (zm_puppet_board), cleared by zm_board_frame: the
+// ZM_DEV_ICELEAFPOS lab restarts its count while TP's event runs Link.
 bool s_bdPuppetFrame = false;
 bool s_bdLabPut = false;   // lab: put at ZM_DEV_ICELEAFPOS
 int s_bdPuppetFrames = 0;  // lab (ZM_DEV_ICELEAFPOS): TP's event ran Link
@@ -47,6 +49,8 @@ bool s_bdStart = false;     // he got on this frame (zm_board_start)
 f32 s_bdStartSpeed = 0.0f;  // TP's hop speed
 s16 s_bdStartYaw = 0;       // and its facing
 
+// Returns whether `p` is one of TP Link's board procs (PROC_BOARD_RIDE to
+// PROC_BOARD_CUT_TURN).
 bool zm_board_proc(int p) {
   return p >= ::daAlink_c::PROC_BOARD_RIDE &&
          p <= ::daAlink_c::PROC_BOARD_CUT_TURN;

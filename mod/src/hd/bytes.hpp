@@ -12,12 +12,17 @@
 
 namespace hd {
 
+// A whole file, or a part of one, in memory.
 using Bytes = std::vector<uint8_t>;
 
+// Thrown by every reader and writer here when the data is malformed or of a
+// kind they do not handle; what() says what was wrong.
 struct FormatError : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
+// Big-endian reads at `p`, which need not be aligned. No bounds check: View's
+// accessors do that.
 inline uint16_t be16(const uint8_t* p) {
   return static_cast<uint16_t>(p[0] << 8 | p[1]);
 }
@@ -43,18 +48,23 @@ class View {
 
   size_t size() const { return size_; }
   const uint8_t* data() const { return data_; }
+  // Returns a pointer to the `n` bytes at `off`. Throws FormatError when they
+  // are not all inside the data.
   const uint8_t* at(size_t off, size_t n = 1) const {
     if (off + n > size_ || off + n < off) {
       throw FormatError("read past end of data at 0x" + hex(off));
     }
     return data_ + off;
   }
+  // Big-endian values at `off`; they throw as at() does.
   uint8_t u8(size_t off) const { return *at(off); }
   uint16_t u16(size_t off) const { return be16(at(off, 2)); }
   int16_t s16(size_t off) const { return bes16(at(off, 2)); }
   uint32_t u32(size_t off) const { return be32(at(off, 4)); }
   int32_t s32(size_t off) const { return bes32(at(off, 4)); }
   float f32(size_t off) const { return bef32(at(off, 4)); }
+  // True when the bytes at `off` are the characters of `m` (without its NUL);
+  // false, not an exception, when they run past the end.
   bool magic(size_t off, const char* m) const {
     size_t n = std::strlen(m);
     return off + n <= size_ && std::memcmp(data_ + off, m, n) == 0;
@@ -64,6 +74,8 @@ class View {
     int32_t v = s32(off);
     return v == 0 ? 0 : static_cast<size_t>(static_cast<int64_t>(off) + v);
   }
+  // Returns the NUL-terminated string at `off`, cut short at the end of the
+  // data.
   std::string cstr(size_t off) const {
     std::string s;
     while (off < size_ && data_[off] != 0) {
@@ -71,8 +83,10 @@ class View {
     }
     return s;
   }
+  // Returns a view of the `n` bytes at `off` (offsets in it start at 0).
   View sub(size_t off, size_t n) const { return View(at(off, n), n); }
 
+  // Returns `v` in upper-case hex digits, without a prefix (for messages).
   static std::string hex(size_t v) {
     char buf[32];
     std::snprintf(buf, sizeof(buf), "%zX", v);
@@ -87,9 +101,12 @@ class View {
 // Append-only big-endian writer with patchable offsets.
 class Writer {
  public:
+  // Everything written so far; callers read it or move it out when done.
   Bytes buf_;
 
+  // Returns the offset the next value is written at.
   size_t pos() const { return buf_.size(); }
+  // These append one big-endian value.
   void u8(uint8_t v) { buf_.push_back(v); }
   void u16(uint16_t v) {
     buf_.push_back(static_cast<uint8_t>(v >> 8));
@@ -107,12 +124,15 @@ class Writer {
     std::memcpy(&u, &f, 4);
     u32(u);
   }
+  // Appends `n` raw bytes from `p`.
   void bytes(const void* p, size_t n) {
     auto* b = static_cast<const uint8_t*>(p);
     buf_.insert(buf_.end(), b, b + n);
   }
+  // Appends the characters of `s` without its NUL.
   void str(const char* s) { bytes(s, std::strlen(s)); }
   void zeros(size_t n) { buf_.insert(buf_.end(), n, 0); }
+  // Appends `fill` bytes until the size is a multiple of `a`.
   void align(size_t a, uint8_t fill = 0) {
     while (buf_.size() % a) {
       buf_.push_back(fill);
@@ -126,6 +146,8 @@ class Writer {
       buf_.push_back(static_cast<uint8_t>(pad[i++ % (sizeof(pad) - 1)]));
     }
   }
+  // These overwrite a big-endian value already written at offset `at` (to fill
+  // in an offset or size once it is known).
   void put16(size_t at, uint16_t v) {
     buf_[at] = static_cast<uint8_t>(v >> 8);
     buf_[at + 1] = static_cast<uint8_t>(v);

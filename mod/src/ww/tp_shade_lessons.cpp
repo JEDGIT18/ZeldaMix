@@ -66,15 +66,18 @@ int zm_drop_arrows_now();
 }  // namespace ww
 
 namespace zm {
-bool link_tp_mode();
+bool link_tp_mode();                        // ww_linkswitch.inc
 bool leaf_gust_obj(const cCcD_GObjInf* o);  // ww/tp_dekuleaf.cpp
 u32 ww_bgm_start(u32 ja_id);                // ww/sound.cpp
 namespace {
 
+// Returns whether environment variable `n` is set.
 bool env_on(const char* n) { return std::getenv(n) != nullptr; }
 
 // ---- lab: message dump (ZM_DEV_MSGDUMP=1): every message of the loaded group
 // once, then each shown one ----
+// Returns a message's text in [p, end) as one trace line (control codes as
+// {hex}).
 std::string msg_text(const u8* p, const u8* end) {
   std::string s;
   while (p < end && *p != 0) {
@@ -101,6 +104,8 @@ std::string msg_text(const u8* p, const u8* end) {
   return s;
 }
 
+// Traces the loaded message group's messages and flow (FLW1 nodes, FLI1
+// labels), once per group data.
 void dump_group(dMsgObject_c* mo) {
   static void* s_done = nullptr;
   void* dt = mo->getMsgDtPtrLocal();
@@ -191,6 +196,8 @@ void dump_group(dMsgObject_c* mo) {
 
 void gift_on_message(u32 id);  // below
 
+// Hook (post) of dMsgObject_c::setMessageIndex: the lab dump and trace, and the
+// Shade's gifts (gift_on_message).
 void on_msg_set_index(ModContext*, void* args, void*, void*) {
   dMsgObject_c* mo = mods::arg<dMsgObject_c*>(args, 0);
   static const bool s_dump = env_on("ZM_DEV_MSGDUMP");
@@ -208,10 +215,13 @@ void on_msg_set_index(ModContext*, void* args, void*, void*) {
 }
 
 // ---- the lessons ----
+// Returns whether the stage is the Hero's Shade's (F_SP200).
 bool shade_stage() {
   const char* st = ::dComIfGp_getStartStageName();
   return st != nullptr && std::strcmp(st, "F_SP200") == 0;
 }
+// Returns whether the lessons are WW Link's: the Shade's stage, not Switch
+// Link's TP mode.
 bool ww_lessons() { return shade_stage() && !link_tp_mode(); }
 
 // The WW item standing for each TP hidden skill, as TP's lesson checks it (TP
@@ -266,6 +276,8 @@ int hit_item(dCcD_GObjInf& tg) {
   return kItemNone;
 }
 
+// Returns whether `c` is a TP hidden-skill cut type that run_test blocks when
+// WW's own moves report it.
 bool skill_cut(u8 c) {
   switch (c) {
     case daPy_py_c::CUT_TYPE_GUARD_ATTACK:
@@ -355,6 +367,7 @@ struct Gift {
   int type;  // the Shade (TP type)
   int item;  // WwRingItem, or -1 = Hurricane Spin
 };
+// Lessons 2-7, in order.
 constexpr Gift kGifts[] = {
     {6165, 6126, 1, kRingDekuLeaf},   {6194, 6195, 2, kRingSkullHammer},
     {6250, 6251, 3, kRingFireArrow},  {6221, 6222, 4, kRingIceArrow},
@@ -375,12 +388,15 @@ constexpr LessonFlag kLessonFlags[] = {
     {dSv_event_flag_c::F_0344, -1},
 };
 
+// Returns whether TP's bow is in its item slot.
 bool bow_owned() { return dComIfGs_getItem(SLOT_4, false) == dItemNo_BOW_e; }
+// Returns whether ring item `item` is one of the magic arrows.
 bool is_arrow(int item) {
   return item == kRingFireArrow || item == kRingIceArrow ||
          item == kRingLightArrow;
 }
 
+// Gives ring item `item`, or the Hurricane Spin for -1.
 void grant(int item) {
   if (item < 0) {
     hurricane_grant();
@@ -388,6 +404,8 @@ void grant(int item) {
     ww_item_grant(item);
   }
 }
+// Returns whether ring item `item` is owned, or for -1 the Hurricane Spin
+// learned.
 bool owned(int item) {
   return item < 0 ? hurricane_learned() : ww_item_owned(item);
 }
@@ -410,6 +428,7 @@ int item_button(int item) {
   }
   return -1;
 }
+// Returns whether button `b` (0 X, 1 Y) holds the bow, alone or combined.
 bool bow_button(int b) {
   return dComIfGs_getSelectItemIndex(b) == SLOT_4 ||
          dComIfGs_getMixItemIndex(b) == SLOT_4;
@@ -447,6 +466,8 @@ int put_on_button(int item, int keep = -1) {
   return b;
 }
 
+// Fills his magic (once he has magic) and, for `arrows` with the bow owned,
+// his arrows up to 10.
 void refill(bool arrows) {
   if (dComIfGs_getMaxMagic() != 0 &&
       dComIfGs_getMagic() != dComIfGs_getMaxMagic()) {
@@ -470,6 +491,8 @@ daNpc_Kn_c* g_lessonKn = nullptr;  // (lab bot)
 
 void place_step_items(int mode);  // below
 
+// Gives a gift's item and puts it on a button, with the lesson's test items,
+// and refills.
 void give(const Gift& g) {
   const bool had = owned(g.item);
   grant(g.item);
@@ -520,6 +543,8 @@ void step_items(int mode, int out[2]) {
     default: break;  // (2 Ending Blow, 19 Great Spin: the sword)
   }
 }
+// Returns whether TP action mode `mode` is a test step (step_items' modes, the
+// Ending Blow's 2 and the Great Spin's 19).
 bool test_mode(int mode) {
   return mode == 2 || mode == 5 || mode == 7 || mode == 8 || mode == 9 ||
          mode == 12 || mode == 13 || mode == 19;
@@ -536,6 +561,7 @@ void place_step_items(int mode) {
     put_on_button(items[1], b0);
   }
 }
+// The above for Shade `kn`'s lesson and current action mode.
 void test_start(daNpc_Kn_c* kn) {
   refill(arrow_lesson(kn->mType));
   place_step_items(kn->mActionMode);
@@ -544,6 +570,9 @@ void test_start(daNpc_Kn_c* kn) {
 }
 
 // ---- traces: the Shade's lesson state ----
+// Hook (post) of daNpc_Kn_c::Execute. For the lesson Shade (not a divide): the
+// WW-mode fixes below (the player's distance at his events, his arrows, test
+// starts, the Fire Arrow's window); traces of every Shade's state.
 void on_kn_execute_post(ModContext*, void* args, void*, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
   if (kn->mDivideNo == 0 || kn->mDivideNo > 2) {
@@ -705,6 +734,7 @@ bool on_msg_item_is_ougi_impl(dMsgScrnItem_c* m) {
   }
   return MsgItemIsOugi::g_orig(m);
 }
+// Hook of dMsgScrnItem_c::isOugiID: on_msg_item_is_ougi_impl.
 void on_msg_item_is_ougi(ModContext*, void* args, void* retval, void*) {
   const bool r = on_msg_item_is_ougi_impl(mods::arg<dMsgScrnItem_c*>(args, 0));
   if (retval) {
@@ -765,6 +795,8 @@ HookAction on_kn_execute_pre(ModContext*, void* args, void*, void*) {
   return HOOK_CONTINUE;
 }
 
+// Hook of daObjKnBullet_c::col_chk: the gust's send-back (on_bullet_col_chk),
+// then TP's own.
 void on_bullet_col_chk_replace(ModContext*, void* args, void* retval, void*) {
   daObjKnBullet_c* b = mods::arg<daObjKnBullet_c*>(args, 0);
   on_bullet_col_chk(b);
@@ -774,6 +806,8 @@ void on_bullet_col_chk_replace(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Hook (post) of dMeter2_Execute: every 30 calls, outside Switch Link's TP
+// mode, the lessons' catch-up.
 void on_meter_execute_post(ModContext*, void*, void*, void*) {
   static int s_n = 0;
   if (++s_n % 30 != 0 || link_tp_mode()) {
@@ -785,7 +819,9 @@ void on_meter_execute_post(ModContext*, void*, void*, void*) {
 // No bow at a lesson that needs one (4-7): after his "I do" talk (its "Very
 // well..." line says so, tp_shade_text.cpp) TP's own "I do not" scene change
 // sends him back to the field
-bool g_noBowBack = false;
+bool g_noBowBack = false;  // (not read)
+// Hook of daNpc_Kn_c::ECut_secondEncount: the above, at the cut's step with
+// prm 10.
 void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
   const int idx = mods::arg<int>(args, 1);
@@ -811,6 +847,8 @@ void on_second_encount_replace(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Message `id` shows: gives the gift its line names, and holds the item up at
+// its title card with WW's item-get fanfare.
 void gift_on_message(u32 id) {
   if (!ww_lessons()) {
     return;
@@ -951,6 +989,7 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
 
 }  // namespace
 
+// ---- for tp_shade_text.cpp and ww_cs_shade.inc: the lesson state above ----
 bool shade_ww_lessons() { return ww_lessons(); }
 int shade_gift_show() {
   // (his event is gone: a reset, a skip)
@@ -975,6 +1014,9 @@ bool shade_bow_owned() { return bow_owned(); }
 bool shade_bow_lesson() { return arrow_lesson(g_lessonType); }
 void install_shade_text();  // ww/tp_shade_text.cpp
 
+// Installs the Shade's text (tp_shade_text.cpp) and lesson hooks, and the lab
+// bot's for ZM_DEV_SHADEBOT; a failed hook is only traced. Called by
+// install_shade_lab_hooks (tp_shade_lab.cpp).
 ModResult install_shade_lesson_hooks(ModError*) {
   install_shade_text();
   struct H {

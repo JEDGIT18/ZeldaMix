@@ -1,7 +1,8 @@
 // Lab tools for the miniboss fight tests (agent MINI; lab only: nothing here
 // runs without ZM_DEV_MINIFILE). Called at the top of Link's frame (hooks.cpp),
-// for WW Link and for TP's own Link (ZM_DEV_TPLINK) alike.
-// ZM_DEV_MINIFILE=<file>: a command file re-read whenever it changes (every 10
+// for WW Link and for TP's own Link (ZM_DEV_TPLINK) alike. Included at the end
+// of player_tu.cpp, at file scope (the file opens namespace zm itself).
+// ZM_DEV_MINIFILE=<file>: a command file re-read whenever it changes (every 3
 // frames); its lines:
 //   POS=x,y,z[,yawDeg]        put him there (once per change of the line; TP
 //                             Link too)
@@ -41,6 +42,7 @@
 // roll-crash flags.
 namespace zm {
 namespace minilab {
+// The command file's lines: the text after each key, the numbers read.
 struct Cmd {
   char pos[96] = {}, face[64] = {}, list[32] = {}, hp[48] = {}, steer[64] = {};
   // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a
@@ -48,8 +50,11 @@ struct Cmd {
   bool dt_dodge = false;
   int trace_prof = 0, trace_every = 15, roll_every = 0, max_life = 0;
 };
+// The command file as last read.
 Cmd g_cmd;
 
+// Returns the `n`-th actor of profile `prof` (`n` < 0: the one nearest to
+// `from`), or null. For Phantom Zant only he counts.
 ::fopAc_ac_c* find_actor(int prof, int n, const cXyz& from) {
   struct F {
     int prof, n, i;
@@ -86,6 +91,7 @@ Cmd g_cmd;
   return f.a;
 }
 
+// Traces actor `a` (not null) under the label `what`.
 void trace_actor(const char* what, ::fopAc_ac_c* a) {
   ::zm::dev(
       "minilab: {} {:#x} id {} at ({:.0f}, {:.0f}, {:.0f}) angle {:#x} health {} room {}",
@@ -94,6 +100,8 @@ void trace_actor(const char* what, ::fopAc_ac_c* a) {
       int(a->health), int(fopAcM_GetRoomNo(a)));
 }
 
+// Reads the command file into g_cmd; a line not in the file gets Cmd's
+// default. g_cmd stays as it was if the file cannot be opened.
 void read_file(const char* path) {
   FILE* f = std::fopen(path, "r");
   if (f == nullptr) {
@@ -202,6 +210,9 @@ void tn_trace(const cXyz& me) {
 }
 }  // namespace minilab
 
+// At the top of Link's frame: the traces, then the command file's lines on him
+// (WW Link, or TP's own Link `alink` when TP plays). Does nothing without
+// ZM_DEV_MINIFILE.
 void ww_mini_lab(::daAlink_c* alink) {
   using minilab::find_actor;
   using minilab::g_cmd;

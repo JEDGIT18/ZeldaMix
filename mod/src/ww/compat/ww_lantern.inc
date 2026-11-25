@@ -20,6 +20,7 @@ bool s_lanternSwingAt = false;  // in the swing's hit frames this frame
 // its ring across his fist (side to side, user)
 s16 s_lanternHandRot[3] = {0, 0x4000, 0};
 cXyz s_lanternHandOff(1.0f, 0.0f, 0.0f);  // the middle of his fist
+// Its turn at his hip.
 s16 s_lanternHipRot[3] = {0, 0x4000, 0};
 // forward, up, left of his waist: his left hip at the belt
 cXyz s_lanternHipOff(1.0f, 6.0f, 18.0f);
@@ -37,9 +38,11 @@ f32 s_lanternScale = 0.75f;
 // 7). mode 0 = at the flame, 1 = moved for his body only, 2 = moved for the
 // world too (LANTERNLIGHT=mode,up,forward,left tuning line)
 int s_lanternLightMode = 1;
+// The light's move: up, forward, left (the LANTERNLIGHT line's last values).
 f32 s_lanternLightOff[3] = {30.0f, 11.0f, 11.0f};
 // TP's own flame point (its pendulum's state), before the scale
 cXyz s_lanternRawFlame;
+// It was lit at the last zm_lantern_frame (s_lanternRawFlame is valid).
 bool s_lanternWasLit = false;
 }  // namespace
 // TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint,
@@ -52,6 +55,8 @@ f32 g_zmInsectOff[7] = {15.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f};
 constexpr f32 g_zmLarvaOff[7] = {12.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
 namespace {
 
+// Reads the dev placement values: the ZM_DEV_LANTERN_* variables once, and the
+// tuning file's lines (other items' too) on every 30th call.
 void zm_lantern_dev_read() {
   // dev: "x,y,z,rx,ry,rz" (offset from the joint, then turn) to place it by
   // eye; ZM_DEV_LANTERN_FILE = a file of NAME=value lines (HAND, HIP, SWING,
@@ -149,6 +154,7 @@ void zm_lantern_dev_read() {
 }
 }  // namespace
 
+// True when TP Link's lantern is out and lit (false without TP Link).
 bool zm_lantern_lit() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1);
@@ -302,6 +308,8 @@ BOOL daPy_lk_c::procZmLanternSwing_init() {
   return TRUE;
 }
 
+// The swing's frames: marks the frames the flame burns things in; once the
+// swing animation has stopped, his next mode.
 BOOL daPy_lk_c::procZmLanternSwing() {
   zm_lantern_dev_read();
   const f32 frame = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();

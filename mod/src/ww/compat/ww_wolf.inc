@@ -1,6 +1,7 @@
 // TP's transformation into Wolf Link and back, with WW Link drawn in TP Link's
 // place (user 2026-10-29: the wolf stays TP's wolf, model and play; only the
-// change itself is ours). LOOK = WW, LOGIC = TP.
+// change itself is ours). LOOK = WW, LOGIC = TP. Included in player_tu.cpp
+// inside namespace ww.
 //
 // TP (d_a_alink.cpp procCoMetamorphoseInit / procCoMetamorphose,
 // PROC_METAMORPHOSE 0x14d):
@@ -32,10 +33,10 @@
 //    on his state: TP's own rules, TP's own init.
 //
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
-//   WOLFTO=anm,from,to,tpFrom,tpTo[,anm,from,to,tpFrom,tpTo ...]
-//                       his pose on the way to the wolf: from TP frame tpFrom
+//   WOLFTO=anm,from,to,tp_from,tp_to[,anm,from,to,tp_from,tp_to ...]
+//                       his pose on the way to the wolf: from TP frame tp_from
 //                       that WW animation (hex or decimal) moves from frame
-//                       'from' to 'to' (either < 0: its end) by TP frame tpTo
+//                       'from' to 'to' (either < 0: its end) by TP frame tp_to
 //                       (held there)
 //   WOLFBACK=...        the same on the way back (TP's human frames)
 //   WOLFMORF=n          blend frames between segments (default 3)
@@ -64,25 +65,31 @@ f32 g_zmWolfCrouch[2] = {6.0f, 5.0f};
 f32 g_zmWolfLoad[3] = {3.0f, -1.0f, 1.0f};
 
 namespace {
+// One pose segment of a WOLFTO / WOLFBACK line: WW animation `anm` from frame
+// `from` to `to` (< 0: its end) over TP frames `tp_from` to `tp_to`.
 struct ZmWolfSeg {
   int anm = -1;
   f32 from = 0.0f, to = 0.0f, tp_from = 0.0f, tp_to = 1.0f;
 };
-constexpr int kZmWolfSegMax = 4;
+constexpr int kZmWolfSegMax = 4;  // segments a line may give
 // the user's picks (2026-10-29, proposals A): to the wolf WW's hard-landing
 // pain crouch held over TP frames 0-14, back the rise from it over TP frames
 // 2-18
 ZmWolfSeg s_wfTo[kZmWolfSegMax] = {
     {daPy_lk_c::ANM_LANDDAMA, 0.0f, -1.0f, 0.0f, 14.0f}};
-int s_wfToN = 1;
+int s_wfToN = 1;  // segments in use
 ZmWolfSeg s_wfBack[kZmWolfSegMax] = {
     {daPy_lk_c::ANM_LANDDAMAST, 0.0f, -1.0f, 2.0f, 18.0f}};
-int s_wfBackN = 1;
+int s_wfBackN = 1;  // segments in use
+// The built-in segments, kept at the first tuning read to put back when a line
+// goes; their counts are 0 until then.
 ZmWolfSeg s_wfToDef[kZmWolfSegMax], s_wfBackDef[kZmWolfSegMax];
 int s_wfToDefN = 0, s_wfBackDefN = 0;
-f32 s_wfMorf = 3.0f;
+f32 s_wfMorf = 3.0f;  // WOLFMORF: blend frames between segments
 // WOLFFORCE=n: TP's forced change requested once per new n (lab)
 int s_wfForce = 0, s_wfForceDone = 0;
+// WOLFDBG: 1 the per-frame trace, 2 also TP Link's place and load
+// (zm_wolf_trace_tp).
 int s_wfDbg = 0;
 
 // TP Link's transformation this frame (zm_puppet_wolf_tp, before his frame)
@@ -90,12 +97,14 @@ struct ZmWolfTp {
   bool on = false;    // PROC_METAMORPHOSE, TP Link human (the wolf is TP's own)
   bool back = false;  // after the swap: wolf -> Link
   bool done = false;  // TP waits for the event's end
-  f32 frame = 0.0f;
-  int seg = -1;              // the segment he plays
+  f32 frame = 0.0f;   // TP Link's animation frame
+  int seg = -1;       // the segment he plays
   bool from_crouch = false;  // started from his R crouch (Quick Transform)
 };
 ZmWolfTp s_wf;
 
+// Reads up to kZmWolfSegMax segments of five numbers (hex with 0x, else
+// decimal) from `s` into `out`; returns how many were complete.
 int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
   f32 v[kZmWolfSegMax * 5];
   int n = 0;
@@ -121,6 +130,9 @@ int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
   return segs;
 }
 
+// Reads the WOLF* lines of the tuning file every 30 frames. WOLFTO, WOLFBACK,
+// WOLFMORF and WOLFDBG go back to their defaults when their line is gone; the
+// others keep their last values.
 void zm_wolf_dev_read() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
@@ -417,11 +429,11 @@ void zm_wolf_mirror(::daAlink_c* a, daPy_lk_c* b) {
   }
 }
 
-// TP's change started from his frame: his item away (TP: deleteEquipItem), TP
-// takes over next frame dev WOLFDBG=2: TP Link's place and the load he carried,
-// every frame of TP's change and a second after (WW and TP labs; hooks.cpp
-// after TP's execute)
+// The load he carried at the change (its proc id), for the trace below; set
+// there and by zm_wolf_started.
 fpc_ProcID s_wfLoad = fpcM_ERROR_PROCESS_ID_e;
+// dev WOLFDBG=2: TP Link's place and the load he carried, every frame of TP's
+// change and a second after (WW and TP labs; hooks.cpp after TP's execute)
 void zm_wolf_trace_tp(::daAlink_c* a) {
   zm_wolf_dev_read();
   if (s_wfDbg < 2) {
@@ -451,6 +463,8 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
       load ? int(fopAcM_checkCarryNow(load) != 0) : -1);
 }
 
+// TP's change started from his frame: his item away (TP: deleteEquipItem), TP
+// takes over next frame
 void zm_wolf_started(daPy_lk_c* b, const char* why) {
   if (fopAc_ac_c* load = b->mActorKeepGrab.getActor()) {
     // TP lets go of what TP Link carries where TP Link's hands hold it

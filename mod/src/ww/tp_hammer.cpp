@@ -23,6 +23,7 @@
 #include "SSystem/SComponent/c_math.h"
 
 namespace zm {
+// His Skull Hammer smash is winding up.
 bool ww_body_hammer_ready();  // ww_body.inc
 namespace {
 // d_a_cstatue.cpp l_cylSrc as its ground-shock cylinder sets it (type
@@ -44,9 +45,12 @@ constexpr dCcD_SrcCyl kShockCyl = {
 // TP: the statue's swing frames 17..29 at rate 1
 constexpr int kShockFrames = 13;
 
+// The shock: one cylinder with Link as its owner, set up on the first smash
+// and re-armed by each one.
 struct Shock {
   dCcD_Stts stts;
   dCcD_Cyl cyl;
+  // cyl is set up (kShockCyl, hit callback).
   bool ready = false;
   int frames = 0;  // frames left set
   // set by hammer_shock this frame (his execute): hammer_frame doesn't grow it
@@ -55,8 +59,10 @@ struct Shock {
   fpc_ProcID hit[16];  // the targets this shock hit
   int n_hit = 0;
 };
+// Made on the first smash (never freed); null until then.
 Shock* g_shock = nullptr;
 
+// The shock's AT hit callback: notes each target hit (up to 16).
 void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac,
                   dCcD_GObjInf*) {
   if (g_shock == nullptr || tg_ac == nullptr || g_shock->n_hit >= 16) {

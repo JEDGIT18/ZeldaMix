@@ -8,7 +8,9 @@
 // eyePos, set from the head joint every frame, so it follows the Baba's sway),
 // eased in over the first frames of the catch and out over TP's roll-out. Lab
 // tuning line DKLIFT=waist[,ease] (ZM_DEV_LANTERN_FILE).
+// Included in player_tu.cpp inside namespace ww.
 namespace {
+// The lift drawn now (his m3608), eased toward its target every frame.
 f32 s_dkLift = 0.0f;
 // the mouth this far over his feet: chest, arms and head out above the jaws
 // (tuned by eye, DKLIFT)

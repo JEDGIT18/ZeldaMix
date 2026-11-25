@@ -103,12 +103,14 @@ void dekuleaf_lab();      // ww/tp_dekuleaf.cpp
 bool heros_charm_worn();  // ww/tp_charm.cpp
 
 namespace {
-constexpr u8 kNone = dItemNo_NONE_e;
+constexpr u8 kNone = dItemNo_NONE_e;  // TP's "no item" (and "no slot")
+// A WW ring item's names and icon.
 struct RingItemInfo {
   const char* id;    // lab name
   const char* name;  // Wind Waker's name for it (ring label)
   const char* icon;  // icons/<icon>.bti
 };
+// The WW ring items, in WwRingItem order (zm_ww_ring.hpp).
 constexpr RingItemInfo kInfo[kRingCount] = {
     {"deku_leaf", "Deku Leaf", "ww_deku_leaf"},
     {"skull_hammer", "Skull Hammer", "ww_skull_hammer"},
@@ -119,6 +121,7 @@ constexpr RingItemInfo kInfo[kRingCount] = {
     {"grappling_hook", "Grappling Hook", "ww_grappling_hook"},
     {"heros_charm", "Hero's Charm", "ww_heros_charm"},
 };
+// The icons of the bow combined with Fire / Ice / Light Arrows (kTpBowFire..).
 constexpr const char* kBowIcon[3] = {"ww_bow_fire", "ww_bow_ice",
                                      "ww_bow_light"};
 
@@ -139,6 +142,8 @@ void set_last_page(int page) {
   }
 }
 int g_flip = 0;  // 0 none, 1 fading out, 2 fading in
+// The WW arrow on X / Y at the last HUD move (ww_ring_arrow; -2: not read
+// yet), to have TP redraw a button when it changes.
 int g_lastArrow[2] = {-2, -2};
 // the Hero's Charm worn last frame (its X / Y icon changes with it)
 int g_lastCharm = -1;
@@ -146,6 +151,7 @@ int g_lastCharm = -1;
 bool is_ring_slot(int slot) {
   return slot >= kRingSlot0 && slot < kRingSlot0 + kRingCount;
 }
+// Returns the ring item whose TP number is `item_no`, or -1.
 int ring_item_of_number(int item_no) {
   return item_no >= kTpRingItem0 && item_no < kTpRingItem0 + kRingCount
              ? item_no - kTpRingItem0
@@ -157,6 +163,7 @@ bool is_arrow_item(int ring_item) {
 
 // ---- icons (read once from the HD cache into plain memory; copied into TP's
 // 0xC00 icon buffers) ----
+// Returns icons/<name>.bti's bytes; empty when missing or over 0xC00 bytes.
 const std::vector<u8>& icon(const char* name) {
   static std::vector<std::pair<std::string, std::vector<u8>>> s_cache;
   for (auto& e : s_cache) {
@@ -184,6 +191,8 @@ const std::vector<u8>& icon(const char* name) {
   s_cache.push_back({name, std::move(d)});
   return s_cache.back().second;
 }
+// Returns the WW icon for TP item number `item_no` (a ring item, or the bow
+// combined with a WW arrow), or null for every other item.
 const char* icon_name_of(int item_no) {
   const int ri = ring_item_of_number(item_no);
   // the Hero's Charm: WWHD's gold mask while worn, its black-eyed one when not
@@ -249,6 +258,9 @@ bool combo_touches(int slot) {
 }
 
 // ---- save: TP's getItem / getLineUpItem ----
+// Replaces dSv_player_item_c::getItem: a WW slot answers with its item's TP
+// number (none when not owned); a TP slot read for a combine with a WW arrow
+// answers with its own item.
 void on_get_item(ModContext*, void* args, void* retval, void*) {
   const dSv_player_item_c* s = mods::arg<const dSv_player_item_c*>(args, 0);
   const int slot = mods::arg<int>(args, 1);
@@ -268,6 +280,8 @@ void on_get_item(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces dComIfGs_getLineUpItem: on the WW page, the owned WW items' slots
+// in ring order.
 void on_line_up(ModContext*, void* args, void* retval, void*) {
   const int i = mods::arg<int>(args, 0);
   u8 r = kNone;
@@ -291,8 +305,11 @@ void on_line_up(ModContext*, void* args, void* retval, void*) {
 }
 
 // ---- the flip ----
+// Returns whether the WW page may show: WW Link plays and owns a WW item.
 bool can_show_ww() { return !link_tp_mode() && ww_ring_any_owned(); }
 
+// Builds ring `r` again in place for `page` (TP's own constructor and
+// _create), and remembers that page.
 void rebuild(dMenu_Ring_c* r, int page) {
   JKRExpHeap* heap = r->mpHeap;
   STControl* stick = r->mpStick;
@@ -306,6 +323,8 @@ void rebuild(dMenu_Ring_c* r, int page) {
             static_cast<int>(r->mItemsTotal));
 }
 
+// Replaces dMw_c::ring_move_proc: Z on a waiting ring starts a flip (fade out,
+// rebuild, fade in); TP's own move proc does not run until it is over.
 void on_ring_move(ModContext*, void* args, void*, void*) {
   dMw_c* mw = mods::arg<dMw_c*>(args, 0);
   dMenu_Ring_c* r = mw->mpMenuRing;
@@ -336,6 +355,7 @@ void on_ring_move(ModContext*, void* args, void*, void*) {
   }
 }
 
+// Replaces dMw_c::dMw_ring_create: picks the page first.
 void on_ring_create(ModContext*, void* args, void*, void*) {
   // reopens on the last page used; TP's page when no WW item is owned or TP
   // Link plays (Switch Link)
@@ -345,6 +365,7 @@ void on_ring_create(ModContext*, void* args, void*, void*) {
   g_flip = 0;
   RingCreate::g_orig(mods::arg<dMw_c*>(args, 0), mods::arg<u8>(args, 1));
 }
+// Replaces dMw_c::dMw_ring_delete: TP's page again while no ring is up.
 void on_ring_delete(ModContext*, void* args, void* retval, void*) {
   g_page = 0;
   g_flip = 0;
@@ -355,6 +376,7 @@ void on_ring_delete(ModContext*, void* args, void* retval, void*) {
 }
 
 // ---- names, combine, explanation ----
+// Copies `src` into TP's text buffer `dst`, cut to fit.
 void copy_text(TEXT_SPAN dst, const char* src) {
   if (dst.buffer == nullptr || dst.size == 0) {
     return;
@@ -363,6 +385,8 @@ void copy_text(TEXT_SPAN dst, const char* src) {
   dst.buffer[dst.size - 1] = 0;
 }
 
+// Replaces dMenu_Ring_c::setNameString: a WW item's name is written into the
+// ring's name text boxes (TP's message for that number is other text).
 void on_name(ModContext*, void* args, void*, void*) {
   dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
   const u32 id = mods::arg<u32>(args, 1);
@@ -387,18 +411,20 @@ void on_name(ModContext*, void* args, void*, void*) {
   r->mNameStringID = id;
 }
 
-// TP's isMixItemOn (the "Combo" hint over R) with the WW arrows as combinable
-// as bombs
+// Returns whether button `btn` holds the bow alone, or the bow as its combine.
 bool bow_free_on(int btn) {
   return (dComIfGs_getSelectItemIndex(btn) == SLOT_4 &&
           dComIfGs_getMixItemIndex(btn) == kNone) ||
          dComIfGs_getMixItemIndex(btn) == SLOT_4;
 }
+// Returns the WW ring item under the ring's cursor, or -1.
 int hovered_ring_item(dMenu_Ring_c* r) {
   const u8 slot = r->mItemSlots[r->mCurrentSlot];
   return is_ring_slot(slot) ? slot - kRingSlot0 : -1;
 }
 
+// TP's isMixItemOn (the "Combo" hint over R) with the WW arrows as combinable
+// as bombs
 void on_mix_on(ModContext*, void* args, void* retval, void*) {
   dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
   bool on = RingMixOn::g_orig(r);
@@ -558,6 +584,8 @@ constexpr const char* kDesc[kRingCount] = {
     "Latch on to things and swing\nacross gaps.",
     "A trinket that shows the life\nforce of your foes.",
 };
+// Returns ring item `ri`'s info text: icons/<icon>.txt, read once, or else
+// its kDesc line.
 const std::string& desc_text(int ri) {
   static std::string s_text[kRingCount];
   static bool s_read[kRingCount] = {};
@@ -578,6 +606,8 @@ const std::string& desc_text(int ri) {
   return s_text[ri];
 }
 
+// Before dMenu_ItemExplain_c::draw: for a WW item, when TP would fetch its
+// messages, the name and text are written instead.
 HookAction on_explain_draw(ModContext*, void* args, void*, void*) {
   dMenu_ItemExplain_c* e = mods::arg<dMenu_ItemExplain_c*>(args, 0);
   const int ri = ring_item_of_number(e->field_0xe1);
@@ -608,6 +638,7 @@ HookAction on_explain_draw(ModContext*, void* args, void*, void*) {
 }
 
 // ---- the flip hint, drawn with the ring ----
+// dev (ZM_DEV_RINGPANES): logs pane `p` and its children, indented by `depth`.
 void dump_panes(J2DPane* p, int depth) {
   if (!p) {
     return;
@@ -650,15 +681,16 @@ void dump_panes(J2DPane* p, int depth) {
 // button pill without its Y (the Z button: GameCube's Z is a grey pill too in
 // TP's style), the "Rotate" row's five text layers saying "Z" on the pill and
 // the label beside it. Offsets are in the ring layout's units (608 x 448); live
-// tuning line ZHINT=row,pill_x,pill_y,zX,zY.
+// tuning line ZHINT=row,pill_x,pill_y,z_x,z_y.
 struct HintTune {
   f32 row = 74.0f;  // below "Rotate" (rows are 37 apart)
   // Y pill (in "Set item") -> the stick icon's column on the new row
   f32 pill_x = -109.0f, pill_y = 200.0f;
   f32 z_x = -21.0f, z_y = 72.5f;  // "Rotate" text -> centred on the pill
 };
-HintTune g_hint;
+HintTune g_hint;  // the values in use (the tuning line's, once read)
 
+// Reads ZHINT from the live tuning file (ZM_DEV_LANTERN_FILE) every 30th call.
 void read_hint_tune() {
   static int s_n = 0;
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
@@ -678,11 +710,15 @@ void read_hint_tune() {
   }
 }
 
+// A pane's place and visibility before the hint moved or hid it.
 struct PaneKeep {
   J2DPane* p;
   f32 x, y;
   bool vis;
 };
+// move_pane moves pane `p` by (dx, dy), hide_pane hides it (a null `p`:
+// nothing), each keeping its old state in `keep`; restore puts every kept pane
+// back, last first.
 void move_pane(std::vector<PaneKeep>& keep, J2DPane* p, f32 dx, f32 dy) {
   keep.push_back({p, p->getTranslateX(), p->getTranslateY(), p->isVisible()});
   p->translate(p->getTranslateX() + dx, p->getTranslateY() + dy);
@@ -739,6 +775,7 @@ void draw_row(J2DScreen* sc, J2DGrafContext* g, f32 dx, f32 dy,
   }
 }
 
+// Draws the Z hint (see HintTune) whenever the WW page is up or can show.
 void draw_hint(dMenu_Ring_c* r) {
   // (drawn through a flip too: it fades with the ring's panes)
   if (g_page == 0 && !can_show_ww()) {
@@ -771,6 +808,8 @@ void draw_hint(dMenu_Ring_c* r) {
            g_page == 0 ? "Wind Waker items" : "Twilight items");
 }
 
+// Replaces dMenu_Ring_c::_draw: the hint drawn after the ring's screens (and
+// the ZM_DEV_RINGPANES dump, once).
 void on_ring_draw(ModContext*, void* args, void*, void*) {
   dMenu_Ring_c* r = mods::arg<dMenu_Ring_c*>(args, 0);
   const bool screens = r->mDrawFlag == 0;
@@ -796,6 +835,9 @@ void on_ring_draw(ModContext*, void* args, void*, void*) {
 }
 
 // ---- icons: TP's item texture reader ----
+// Replaces dMeter2Info_readItemTexture: a WW item gets its WWHD icon; the bow
+// with a WW arrow gets TP's bow layers plus the arrow's. Returns the layers
+// read, as TP's does.
 void on_read_tex(ModContext*, void* args, void* retval, void*) {
   const u8 item = mods::arg<u8>(args, 0);
   void* buf1 = mods::arg<void*>(args, 1);
@@ -851,6 +893,7 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces dMeter2Info_setItemColor: WW icons are drawn in their own colours.
 void on_item_color(ModContext*, void* args, void*, void*) {
   const u8 item = mods::arg<u8>(args, 0);
   J2DPicture* p1 = mods::arg<J2DPicture*>(args, 1);
@@ -882,6 +925,8 @@ void on_item_color(ModContext*, void* args, void*, void*) {
 // icon ----
 void lab_items();
 
+// Before dMeter2_c::moveButtonXY: the item labs, then TP made to redraw X / Y
+// when its WW arrow or the Hero's Charm's worn state changed.
 HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
   dMeter2_c* m = mods::arg<dMeter2_c*>(args, 0);
   lab_items();
@@ -909,6 +954,8 @@ HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
   return HOOK_CONTINUE;
 }
 
+// After dMeter2Draw_c::drawButtonXY: the bow on X / Y with a WW arrow gets the
+// bow + arrow icon.
 void on_meter_draw_xy(ModContext*, void* args, void*, void*) {
   dMeter2Draw_c* d = mods::arg<dMeter2Draw_c*>(args, 0);
   const int no = mods::arg<int>(args, 1);
@@ -962,6 +1009,7 @@ HookAction on_alink_new_item(ModContext*, void* args, void* retval, void*) {
 // ---- lab ----
 void lab_items_xy();
 
+// ZM_DEV_WWITEMS: the listed WW items given once, 10 frames in (file comment).
 void lab_items() {
   lab_items_xy();
   static int s_frames = 0;

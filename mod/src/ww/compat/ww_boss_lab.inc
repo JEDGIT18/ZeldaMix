@@ -83,6 +83,9 @@
 //                           (default 15) frames
 // The aim is what a player's stick would do (the action itself is his own: his
 // item, TP's reactions); it only spares pad scripts the aiming by trial.
+//
+// Included in player_tu.cpp inside namespace ww, after ww_cannon.inc; it leaves
+// namespace ww briefly for declarations in namespace zm.
 }  // namespace ww
 // devpad.cpp
 namespace zm {
@@ -92,7 +95,11 @@ extern u32 g_labPress, g_labHold;
 }  // namespace zm
 namespace ww {
 namespace zm_bosslab {
+// The command file's settings (its lines: the top of this file); read_file
+// fills a new one each time the file changes.
 struct Cmd {
+  // One AIM target: a point, or the n-th actor (-1: the nearest) of profile
+  // `prof` or process name `name` (`act` set), aimed dy above its eye.
   struct Aim {
     bool act = false;
     cXyz pos;
@@ -110,8 +117,14 @@ struct Cmd {
   // HP=@prof,n,value: set that actor's health (lab: skip a phase's health,
   // never its action)
   char hp[48] = {};
+  // MORPHP2: Morpheel's core beaten (its health 0 + TP's own end flag,
+  // b_ob.cpp:1006)
   bool morph_p2 = false;
+  // DSSPINE=n: Stallord's spine already broken n times (lab: skip earlier
+  // spine hits)
   int ds_spine = -1;
+  // DSHIT: a spine break's effect without the hit (lab: to phase 2 when the
+  // third break is proven)
   bool ds_hit = false;
   // DSHEADHP=n: Stallord's head (phase 2) health set once (lab: skip earlier
   // sword rounds)
@@ -127,9 +140,10 @@ struct Cmd {
   u32 fight_mask = 0, fight_item = 0;
   int fight_mode = -1;  // FIGHTMODE=n (Zant): only while his mode is n
   // DSJUMP=dist: on a rail, A (the spinner's jump) once Stallord's head is
-  // within dist of him and ahead / inward  // DSHIT: a spine break's effect
-  // without the hit (lab: to phase 2 when the third break is proven)
+  // within dist of him and ahead / inward
   int ds_jump = 0;
+  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip earlier ball
+  // hits)
   int yo_model = -1;
   // IBHIT=s: a lab hit (WW's large damage) the first time the Ball and Chain is
   // in state s
@@ -137,15 +151,13 @@ struct Cmd {
   // GMHITS=n: Armogohma already hit n times by a statue (mHitCount; lab skip)
   int gm_hits = -1;
   // YOLAST=n: Blizzeta's last phase already hit n times (mLastPhaseDamage; lab
-  // skip)  // YOMODEL=n: Blizzeta already hit n times (mModelNo; lab: skip
-  // earlier ball hits)  // DSSPINE=n: Stallord's spine already broken n times
-  // (lab: skip earlier spine hits)  // MORPHP2: Morpheel's core beaten (its
-  // health 0 + TP's own end flag, b_ob.cpp:1006)
+  // skip)
   int yo_last = -1;
+  // BOOTS=1|0: Iron Boots wanted on / off (his item button pressed until they
+  // are)
   int boots = -1;
   // BALL: the Ball and Chain kept out (his item button pressed whenever it is
-  // put away)  // BOOTS=1|0: Iron Boots wanted on / off (his item button
-  // pressed until they are)
+  // put away)
   bool ball = false;
   // STEER: walk him (the pad's main stick, as a player would) to a point /
   // actor / TP chain end, stop within `near`
@@ -153,16 +165,20 @@ struct Cmd {
   cXyz steer_pos;
   int steer_prof = 0, steer_n = -1;
   f32 steer_near = 40.0f;
+  // chain: keep following; once TP's chain prompt shows, R pressed and held
+  // this many frames
   int steer_grab = 0;
   // actor: come round to its eye's side first (eye + (eye - body) * this), then
-  // to the eye  // chain: keep following; once TP's chain prompt shows, R
-  // pressed and held this many frames
+  // to the eye
   f32 steer_front = 0.0f;
   char steer_line[64] = {};
 };
+// The settings in use.
 Cmd g_cmd;
+// The POS / FACE / LIST lines last applied (each acts once per change).
 char g_lastPos[96] = {}, g_lastFace[64] = {}, g_lastList[32] = {};
 
+// find_actor's search state, for its fopAcIt_Judge callback.
 struct Find {
   int prof, n, i;
   const char* name;
@@ -170,6 +186,8 @@ struct Find {
   f32 best;
   ::fopAc_ac_c* a;
 };
+// Returns the n-th actor of profile `prof` (of process name `name` when that is
+// not null), or the one nearest to `from` when n < 0; nullptr if there is none.
 ::fopAc_ac_c* find_actor(int prof, int n, const cXyz& from,
                          const char* name = nullptr) {
   Find f{prof, n, 0, name, &from, 1.0e30f, nullptr};
@@ -202,6 +220,8 @@ struct Find {
   return f.a;
 }
 
+// Reads the command file `path` into g_cmd (nothing changes when it cannot be
+// opened). GNDSCAN, SWITCH and SWORD lines act at once.
 void read_file(const char* path) {
   FILE* f = std::fopen(path, "r");
   if (f == nullptr) {
@@ -366,6 +386,7 @@ void read_file(const char* path) {
   g_cmd = c;
 }
 
+// Traces actor `a` (place, eye, health, room) under the label `what`.
 void trace_actor(const char* what, ::fopAc_ac_c* a) {
   ::zm::dev(
       "bosslab: {} {:#x} id {} at ({:.0f}, {:.0f}, {:.0f}) eye ({:.0f}, {:.0f}, {:.0f}) health {} room {}",
@@ -596,6 +617,8 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
   return best;
 }
 
+// On every 10th call: reads the command file at `s_path` again when its time or
+// size changed.
 void boss_lab_poll(const char* s_path) {
   using zm_bosslab::g_cmd;
   using zm_bosslab::read_file;
@@ -819,6 +842,9 @@ void ww_lab_boss_tp(::daAlink_c* alink) {
   }
 }
 
+// Lab, once a frame from ww_lab_setup while WW Link runs: the command file
+// (ZM_DEV_BOSSFILE) applied to him, `alink` and the scene; also ZM_DEV_DUNSW /
+// ZM_DEV_ZONESW.
 void ww_lab_boss(::daAlink_c* alink) {
   using zm_bosslab::Cmd;
   using zm_bosslab::find_actor;

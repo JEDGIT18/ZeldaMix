@@ -39,6 +39,10 @@ bool tp_voice_level_catch_all(daAlink_c* a, u32 tp_voice);
 void install_voice_se_hook();  // ... and those started as plain SEs
 
 namespace {
+// Replaces Z2Creature::startCreatureVoice. TP Link's voices while WW Link is
+// shown: his WW voice in TP's sumo, on the ice leaf, on Epona and in TP's
+// transformation, else the catch-all (ww/tp_voices.cpp); any other voice as TP
+// starts it.
 void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   Z2Creature* c = mods::arg<Z2Creature*>(args, 0);
   JAISoundID* id = mods::arg<JAISoundID*>(args, 1);
@@ -71,6 +75,8 @@ void on_creature_voice(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces Z2Creature::startCreatureVoiceLevel: TP Link's looping voices go
+// to the catch-all (ww/tp_voices.cpp) first.
 void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
   Z2Creature* c = mods::arg<Z2Creature*>(args, 0);
   JAISoundID* id = mods::arg<JAISoundID*>(args, 1);
@@ -91,6 +97,8 @@ void on_creature_voice_level(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
+// Installs the voice hooks (and tp_voices.cpp's SE hook). Always MOD_OK: a
+// hook that fails is logged, and TP Link's own voices play there.
 ModResult install_sumo_hooks(ModError* error) {
   (void)error;
   // (optional: without it TP Link's own sumo voices play)

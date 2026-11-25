@@ -38,6 +38,8 @@ void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
 // short reach could not be hit (user, Darknut's room)
 bool s_crodProbe = false;  // the probe is set
 bool s_crodLock = false;   // it touches something the rod takes
+// Sets the sight probe on TP Link's first rod capsule while he aims with the
+// rod's power and its ball, and takes it off after.
 void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
   const bool on = b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e &&
                   a->checkCopyRodTopUse() &&
@@ -94,6 +96,9 @@ void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
   ::dComIfG_Ccsp()->Set(&a->mAtCps[0]);
 }
 
+// Sets TP Link's rod capsule each frame: the sight probe while he aims, else
+// the swing capsule along his baton (see the note above zm_crod_probe) in
+// the swing's hit frames.
 void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
   zm_crod_probe(b, a);
   if (s_crodProbe) {
@@ -369,6 +374,8 @@ BOOL daPy_lk_c::procZmCrodSubject_init() {
   return true;
 }
 
+// Each frame of the aim without Z: the sight and its lock mark. Ends when the
+// rod or its ball is gone.
 BOOL daPy_lk_c::procZmCrodSubject() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (!zm_crod_out() || a->mItemAcKeep.getActor() == nullptr) {
@@ -399,6 +406,7 @@ BOOL daPy_lk_c::procZmCrodSubject() {
   return true;
 }
 
+// Starts the Z-locked aim: strafing with WW's boomerang ready pose.
 BOOL daPy_lk_c::procZmCrodMove_init() {
   if (mCurProc == daPyProc_ZM_CROD_MOVE_e) {
     return false;
@@ -418,6 +426,7 @@ BOOL daPy_lk_c::procZmCrodMove_init() {
   return true;
 }
 
+// Each frame of the Z-locked aim. Ends when the rod or its ball is gone.
 BOOL daPy_lk_c::procZmCrodMove() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (!zm_crod_out() || a->mItemAcKeep.getActor() == nullptr) {
@@ -450,9 +459,13 @@ BOOL daPy_lk_c::procZmCrodMove() {
 // TP's swing frame - checkCopyRodSwingModeInit for one frame,
 // getBaseAnimeFrame); his pose is WW's forward cut (user's pick)
 namespace {
+// The swing's hit frames (from, up to) and its cancel frame on TP's swing
+// animation, set by procZmCrodSwing_init for the statue's size.
 f32 s_crodHitFrom = 0.0f, s_crodHitTo = 0.0f, s_crodCancel = 0.0f;
 }  // namespace
 
+// Starts the swing: WW's forward cut, TP Link in PROC_COPY_ROD_SWING with
+// TP's swing animation for the statue's size, TP's rod capsule.
 BOOL daPy_lk_c::procZmCrodSwing_init() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   commonProcInit(daPyProc_ZM_CROD_SWING_e);
@@ -500,6 +513,8 @@ BOOL daPy_lk_c::procZmCrodSwing_init() {
   return true;
 }
 
+// Each frame of the swing, on TP's animation frame: the hit window (a shield
+// hit recoils, TP's), then the cancel frame and the end.
 BOOL daPy_lk_c::procZmCrodSwing() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (!zm_crod_out()) {

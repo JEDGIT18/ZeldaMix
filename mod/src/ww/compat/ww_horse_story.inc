@@ -47,12 +47,10 @@ int g_zmHsRaise[3] = {0x8F, 0, -1};   // (GLAD)
 // HORSEKEY=bck,from,to (main D81: C, WW's receiving gesture)
 int g_zmHsKey[3] = {dRes_INDEX_LKANM_BCK_ITEMGET_e, 0, -1};
 // HORSEKEYARM=on,headDeg,fwdDeg,upDeg: in TP's key catch his left arm flung out
-// (TP f5..10
+// (TP f5..10 out, held to f14, in by f20) toward his left, fwdDeg forward of it
+// and upDeg up, elbow straight (TP Link's open hand out for the key's light);
+// head down to his hands from TP f30..36 (main D81)
 f32 g_zmHsKeyArm[4] = {1.0f, 25.0f, 30.0f, 10.0f};
-// out, held to f14, in by f20) toward his left, fwdDeg forward of it and upDeg
-// up, elbow straight (TP Link's open hand out for the key's light); head down
-// to his hands from TP f30..36 (main D81)
-//
 // (now: the arm's weight 0..1 (zm_hstory_arm_cb), the head deg
 // (zm_horse_jnt_cb))
 f32 s_hsKeyArm = 0.0f, s_hsKeyElbow = 0.0f, s_hsKeyHead = 0.0f;
@@ -80,6 +78,8 @@ f32 g_zmHsLookDown[2] = {0.0f, 30.0f};
 int g_zmHsDam[5] = {0x65, 0x62, 0x6E, 0x6F, 0x61};
 // a WW upper-body move of his own on her: his arms not dropped to the reins
 bool s_hsUpperFree = false;
+// Counts his Whoops / sword raises: zm_horse_upper's key, so each new one
+// starts his upper animation again.
 int s_hsStoryKey = 0;
 // HORSEGETITEM=frame,up: his itemget on her in TP's item get held at frame (<
 // 0: played to its end, as on foot); the item up from his hand (-1e9: ITEMGET's
@@ -89,20 +89,20 @@ f32 g_zmHsGetItem[2] = {-1.0f, -1.0e9f};
 // (HORSEBOARMOUNT's 4th value: the blend into the seated pose, frames)
 int g_zmHsBoarMountMorf = 24;
 // HORSEBOARMOUNT=anm,f0,f1: on a boar's mount (TP ANM_HORSE_RIDE_L/R, ~59
-// frames: TP Link
+// frames: TP Link clambers over its shell, legs hanging, till his hands take
+// the reins at f46) WW anim anm spread over TP's frames f0..f1 (LIEFORWARD:
+// draped over the shell as TP Link, main D75; 0: off)
 int g_zmHsBoarMount[3] = {daPy_lk_c::ANM_LIEFORWARD, 17, 40};
-// clambers over its shell, legs hanging, till his hands take the reins at f46)
-// WW anim anm spread over TP's frames f0..f1 (LIEFORWARD: draped over the shell
-// as TP Link, main D75; 0: off)
-//
 // HORSEBOARSEAT=x,y,z: his hips on a boar from TP Link's (zm_hstory_boar_seat;
 // -25: down in its shell saddle, main D67)
 cXyz g_zmHsBoarSeat(0.0f, -25.0f, 0.0f);
 // HORSEGO=n,x,y,z,deg: (lab) Epona with him on her put there, once per new n
 int g_zmHsGo[2] = {0, 0};
+// HORSEGO's place and facing (deg).
 cXyz g_zmHsGoPos;
 f32 g_zmHsGoDeg = 0.0f;
 
+// Reads one tuning file line into the values above. True: it was one of them.
 bool zm_hstory_tune(const char* line) {
   if (std::sscanf(line, "HORSEGO=%d,%f,%f,%f,%f", &g_zmHsGo[0], &g_zmHsGoPos.x,
                   &g_zmHsGoPos.y, &g_zmHsGoPos.z, &g_zmHsGoDeg) >= 5) {
@@ -317,6 +317,8 @@ void zm_hstory_rodeo_clear() {
   s_hsRodeoAfter = 999;
 }
 f32 zm_hstory_rodeo_roll() { return s_hsRodeoRoll; }
+// The whole-body poses described above zm_hstory_rodeo_frame: the rodeo cling
+// and TP's comeback. True: his pose is set here.
 bool zm_hstory_pose(daPy_lk_c* b, ::daAlink_c* a, int tp_proc,
                     int& puppet_anm) {
   if (tp_proc == ::daAlink_c::PROC_HORSE_RUN ||
@@ -342,6 +344,8 @@ bool zm_hstory_sword_hidden(::daAlink_c* a, int tp_proc) {
   return tp_proc == ::daAlink_c::PROC_HORSE_COMEBACK &&
          a->mUnderFrameCtrl[0].getFrame() < 75.0f;
 }
+// The blend frames into his riding pose: HORSEBACK's in TP's comeback, the
+// rodeo's blend just after its cling, else 4.
 f32 zm_hstory_pose_morf(int tp_proc) {
   if (tp_proc == ::daAlink_c::PROC_HORSE_COMEBACK) {
     return f32(g_zmHsBack[3]);
@@ -495,7 +499,10 @@ f32 zm_tp_void_drop() {
 extern cXyz g_zmPuppetLook;  // (ww_puppet.inc)
 extern bool g_zmPuppetLookOn;
 namespace {
+// Ganondorf, as zm_hstory_find_ganon found him (nullptr: not found).
 fopAc_ac_c* s_hsGanon = nullptr;
+// fopAcIt_Executor callback: keeps Ganondorf (B_GND) in s_hsGanon; returns 1
+// for him, else 0.
 int zm_hstory_find_ganon(void* p, void*) {
   fopAc_ac_c* ac = (fopAc_ac_c*)p;
   if (fopAcM_GetName(ac) != ::fpcNm_B_GND_e) {
@@ -504,6 +511,7 @@ int zm_hstory_find_ganon(void* p, void*) {
   s_hsGanon = ac;
   return 1;
 }
+// His head is turned by zm_hstory_look (let go once there is no target).
 bool s_hsLooking = false;
 }  // namespace
 void zm_hstory_look(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
@@ -559,6 +567,8 @@ void zm_hstory_look(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
 bool zm_hstory_jump_proc(int p) {
   return p == ::daAlink_c::PROC_HORSE_JUMP || p == ::daAlink_c::PROC_HORSE_LAND;
 }
+// Each riding frame: his lean over TP's jump and how far it may tip at the
+// landing; while he plainly rides, his seat height and her mean pitch measured.
 void zm_hstory_jump_frame(::daAlink_c* a, int tp_proc) {
   const bool jump = zm_hstory_jump_proc(tp_proc);
   if (jump) {
@@ -741,6 +751,8 @@ bool zm_hstory_leave_large(daPy_lk_c* b) {
 //
 // (his upper arm's direction after the aim: the forearm straightened along it)
 cXyz s_hsKeyArmDir(0.0f, 1.0f, 0.0f);
+// The arm joints' callbacks before ours: called first, and put back by
+// zm_hstory_arm_remove.
 ::J3DJointCallBack s_hsKeyCbPrev[2] = {nullptr, nullptr};
 // the world direction of a joint's bone: its child's offset turned by the
 // joint's matrix
@@ -785,6 +797,7 @@ cXyz zm_hstory_aim_joint(int jnt, const cXyz& d, const cXyz& t, f32 w) {
   MTXMultVecSR(r, &d, &nd);
   return nd;
 }
+// The callback on LARMA (`i` 0) or LARMB (`i` 1).
 template <int i>
 int zm_hstory_arm_cb(::J3DJoint* node, int timing) {
   if (s_hsKeyCbPrev[i]) {
@@ -830,6 +843,8 @@ void zm_hstory_arm_remove(daPy_lk_c* b) {
     }
   }
 }
+// Puts the key catch's arm callbacks on his model's LARMA / LARMB, keeping the
+// ones there before; never twice.
 void zm_hstory_arm_install(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>,
                                             zm_hstory_arm_cb<1>};

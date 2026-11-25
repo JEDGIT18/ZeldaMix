@@ -14,6 +14,7 @@ void zm_bomb_register(fopAc_ac_c* bomb);  // below: his WW look
 // The bombs of the item on that button (TP keeps a count per selected item: its
 // bomb bag)
 int zm_bomb_num(int btn) { return ::dComIfGp_getSelectItemNum(btn); }
+// Uses one bomb of the item on that button.
 void zm_bomb_use(int btn) { ::dComIfGp_addSelectItemNum(btn, -1); }
 // His bombs alive: TP Link's counts (TP's bomb takes itself off them when it
 // goes: decrementBombCnt / decrementInsectBombCnt) - at most 3 bombs at once as
@@ -42,6 +43,10 @@ namespace {
 int s_zmBombPutBtn = -1;  // a bombling to set down (from the next execute)
 }  // namespace
 
+// Makes TP's player bomb of the item on button `btn` between his hands, with
+// his WW look unless it is a Water Bomb, and counts it on TP Link. Returns
+// null when TP made none, and for a bombling, which his next execute sets
+// down instead (zm_bomb_put_start).
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   MtxP r = link->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
@@ -82,6 +87,8 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
 // explosion), WW's fuse sparks and smoke (tww setFuseEffect) at its fuse, and
 // WW's explosion (tww eff_explode_normal).
 namespace {
+// One TP bomb drawn with his WW look: its model and its fuse effects. A free
+// entry has the id fpcM_ERROR_PROCESS_ID_e.
 struct ZmBomb {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
   // TP's bomb (compared, never read through: ww/tp_bomb.cpp sound hook)
@@ -93,8 +100,10 @@ struct ZmBomb {
   cXyz fuse_pos;
   f32 fx_scale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
 };
+// The bombs with his WW look (zm_bomb_register takes a free entry).
 ZmBomb s_zmBombs[4];
 
+// Returns the entry of TP bomb process `id`, or null.
 ZmBomb* zm_bomb_of(fpc_ProcID id) {
   for (ZmBomb& b : s_zmBombs) {
     if (b.id == id && id != fpcM_ERROR_PROCESS_ID_e) {
@@ -104,6 +113,7 @@ ZmBomb* zm_bomb_of(fpc_ProcID id) {
   return nullptr;
 }
 
+// Ends the fuse's sparks and smoke.
 void zm_bomb_stop_fuse(ZmBomb& b) {
   if (b.sparks) {
     b.sparks->becomeInvalidEmitter();
@@ -115,6 +125,8 @@ void zm_bomb_stop_fuse(ZmBomb& b) {
 }
 }  // namespace
 
+// Gives TP bomb `bomb` his WW look: a WW HD bomb model, in a solid heap of its
+// own, with WW's fuse colour. With no free entry or no model it keeps TP's.
 void zm_bomb_register(fopAc_ac_c* bomb) {
   ZmBomb* slot = nullptr;
   for (ZmBomb& b : s_zmBombs) {
@@ -156,12 +168,15 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
   slot->fuse_pos = bomb->current.pos;
 }
 
+// Sets the size of `bomb`'s fuse effects (a bomb arrow's small bomb). Not one
+// of his: nothing.
 void zm_bomb_fx_scale(fopAc_ac_c* bomb, f32 s) {
   if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) {
     b->fx_scale = s;
   }
 }
 
+// Returns whether TP bomb `bomb` is drawn with his WW look.
 bool zm_bomb_is_his(fopAc_ac_c* bomb) {
   return zm_bomb_of(fopAcM_GetID(bomb)) != nullptr;
 }
@@ -291,6 +306,7 @@ namespace {
 int s_zmBombPutUse = -1;  // the button of the bombling being set down
 }  // namespace
 
+// Starts setting down the bombling zm_tp_bomb_create asked for, if any.
 // start of his execute (ww_grab.inc zm_grab_execute)
 void zm_bomb_put_start(daPy_lk_c* link) {
   if (s_zmBombPutBtn < 0) {
@@ -301,6 +317,8 @@ void zm_bomb_put_start(daPy_lk_c* link) {
   link->procZmBombPut_init(btn);
 }
 
+// Starts setting the bombling of button `btn` down: WW's put-down (ANM_GRABUP
+// with the grab HIO values), standing still.
 BOOL daPy_lk_c::procZmBombPut_init(int btn) {
   commonProcInit(daPyProc_ZM_BOMB_PUT_e);
   setSingleMoveAnime(ANM_GRABUP, m_HIO->mGrab.m.field_0x68,
@@ -313,6 +331,8 @@ BOOL daPy_lk_c::procZmBombPut_init(int btn) {
   return TRUE;
 }
 
+// Once his hands are down (the animation done, or below field_0x70): makes
+// TP's bombling there and uses one bomb; then on to his next action.
 BOOL daPy_lk_c::procZmBombPut() {
   const bool done = mFrameCtrlUnder[UNDER_MOVE0_e].getRate() > -0.01f;
   const bool cancel = !done && mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() <

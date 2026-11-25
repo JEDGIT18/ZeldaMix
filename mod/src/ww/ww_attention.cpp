@@ -32,6 +32,7 @@ DEFINE_HOOK(&dAttention_c::Draw, AttentionDraw);
 namespace zm {
 bool ww_link_active();                    // hooks.cpp
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
+// ww/resources.cpp: the WW resources' heap (null until HD Link is loaded)
 JKRHeap* ww_res_heap();
 
 namespace {
@@ -52,6 +53,7 @@ struct Arrow {
   bool colored = false;
 };
 
+// The WW arrow: its model data, animations, two arrows and draw state.
 struct Cursor {
   bool tried = false, ready = false;
   J3DModelData* data = nullptr;
@@ -61,18 +63,20 @@ struct Cursor {
   // tww dAttention_c's own draw bookkeeping (field_0x028, mDrawLockonTargetID,
   // mDrawAttnPos): kept apart from TP's, whose fade-out lasts one frame (TP's
   // yj_out would be cut short)
-  int fade = -1;
+  int fade = -1;  // -1 off, 0 on a target, 1 fading out
   fpc_ProcID draw_id = fpcM_ERROR_PROCESS_ID_e;
   cXyz draw_pos{0, 0, 0};
   fpc_ProcID last_drawn = fpcM_ERROR_PROCESS_ID_e;
 } g_cur;
 
+// Makes `h` the current heap (for J3D's allocations) until the scope ends.
 struct HeapScope {
   JKRHeap* prev;
   explicit HeapScope(JKRHeap* h) : prev(h->becomeCurrentHeap()) {}
   ~HeapScope() { prev->becomeCurrentHeap(); }
 };
 
+// Lab ZM_DEV_ARROWSCALE: the arrow's scale (default 1).
 f32 dev_scale() {
   static const f32 s = [] {
     const char* v = std::getenv("ZM_DEV_ARROWSCALE");
@@ -98,6 +102,9 @@ f32 dev_lift() {
   return y;
 }
 
+// Loads the WW arrow and its yj_* animations into the WW resources' heap, the
+// first time that heap exists; returns whether they are ready (a failed load
+// is not tried again).
 bool load() {
   if (g_cur.tried) {
     return g_cur.ready;
@@ -265,6 +272,8 @@ void ww_draw(dAttention_c* att) {
   }
 }
 
+// Hook of dAttention_c::Run: TP's Run, then WW's draw proc while WW Link is
+// active.
 void on_attention_run(ModContext*, void* args, void* retval, void*) {
   dAttention_c* att = mods::arg<dAttention_c*>(args, 0);
   // Run returns before its runDrawProc
@@ -278,6 +287,8 @@ void on_attention_run(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Hook of dAttention_c::Draw: the WW arrow instead of TP's cursor while WW Link
+// is active and the arrow is loaded.
 void on_attention_draw(ModContext*, void* args, void*, void*) {
   dAttention_c* att = mods::arg<dAttention_c*>(args, 0);
   if (!ww_link_active() || !load()) {
@@ -294,6 +305,7 @@ void on_attention_draw(ModContext*, void* args, void*, void*) {
 
 }  // namespace
 
+// Hooks dAttention_c::Run and Draw (called once by install_hooks, hooks.cpp).
 ModResult install_attention_hooks(ModError* error) {
   if (mods::hook::replace<AttentionRun>(on_attention_run) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

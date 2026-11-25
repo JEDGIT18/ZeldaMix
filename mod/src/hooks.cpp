@@ -26,6 +26,8 @@
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_ext.h"
 
+// TP Link's execute and draw, replaced so that WW Link runs and is drawn in his
+// place (on_alink_execute_replace, on_alink_draw_replace).
 DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 // dev: ZM_DEV_KEYSTICK for TP actors
@@ -38,8 +40,11 @@ void zm_csduel_lab(daAlink_c* a);
 // lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
 namespace ww {
 void zm_horse_lab(daAlink_c* a);
+// Dev trace (HORSEDBG=2); `where` names the caller.
 void zm_horse_trace(const char* where);
+// On Epona: his hookshot's chain.
 void zm_horse_draw();
+// TP's clawshot pull off Epona runs.
 bool zm_horse_pulled(daAlink_c* a);
 }  // namespace ww
 // lab: TP event messages advance by themselves (ww_cs_scripted.inc)
@@ -79,19 +84,36 @@ namespace ww {
 void zm_tp_roll_restore(daAlink_c* a);
 }  // namespace ww
 namespace zm {
+// debug_dump.cpp: TP Link's first materials to the game log, once a session.
 void dump_tp_link_materials(daAlink_c* link);
 // dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc
 // (devdemodump.cpp)
 void dev_demo_dump();
+// ww_body.inc: makes WW Link's body for this daAlink_c (a new one for a new
+// daAlink_c). False: no body (HD Link not loaded, or it failed to start; a
+// failed start is retried only for the next daAlink_c).
 bool ww_body_create(daAlink_c* alink);
+// ww_body.inc: runs one frame of WW Link onto daAlink_c. False: hand Link to
+// TP's own code this frame.
 bool ww_body_execute(daAlink_c* alink);
+// ww_body.inc: after TP's code ran Link, the body takes TP Link's pose so WW
+// Link resumes from there.
 void ww_body_follow(daAlink_c* alink);
+// ww_body.inc: WW Link drawn in TP Link's place while TP's code runs him (the
+// puppet). False: no body yet.
 bool ww_body_puppet(daAlink_c* alink);
 void ww_particles_calc();  // particle_tu.cpp: WW particles, once a frame
+// ww_body.inc: WW Link's cl model; null while there is no body.
 J3DModel* ww_body_model();
+// ww_body.inc: fills `out` with up to `max` models to draw besides cl (hands,
+// items, effects) and returns their count. update[i]: recalculate the model's
+// matrices first; effect[i]: an unlit effect model.
 int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
+// ww_body.inc: as ww_body_draw_list, for his first-person bow or hookshot view.
 int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
                                    int max);
+// ww_body.inc: draws his item actors and queues his WW effects (aiming dot,
+// sword blur, particles).
 void ww_body_draw_effects();
 void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
 bool ww_body_own_event();               // his own event (bottle use)
@@ -105,12 +127,20 @@ bool ww_whistle_tp_runs(daAlink_c* link);
 bool ww_goroncatch_tp_runs(daAlink_c* link);
 // dev: thrown Gorons (ww_goroncatch.inc, ZM_DEV_CATCHTRACE)
 void ww_goroncatch_dev();
+// ww_body.inc: WW does not draw him now (first person, or TP's Hawkeye view).
 bool ww_body_hidden();
+// The lock-on camera's eye is inside him: he is not drawn.
 bool ww_lockon_hides_link();  // ww_lockon_camera.cpp
+// ww_body.inc: in his first-person bow view, the names of cl's materials to
+// draw (his sleeves); null when not in that view.
 const char* ww_body_first_person_material();
 // ww_shadow.inc
+// TP's real-time shadow cast by his models: list / effect / n as drawn with him
+// (ww_body_draw_list); cl_drawn: cl was drawn this frame.
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
                          int n, bool cl_drawn);
+// ww_body.inc: the lab setup (ZM_DEV_* switches: sword, items, lab enemies,
+// cutscene labs). Called each frame Link is controllable.
 void ww_lab_setup(daAlink_c* alink);
 void ww_wood_lab(daAlink_c* link);  // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
 // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
@@ -120,6 +150,7 @@ void ww_tpshield_lab(daAlink_c* link);  // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
 void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
 // a burning wooden shield darkened (ww_tpshield.inc)
 bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on);
+// WW's battle theme, once a frame; ww_active: WW Link ran this frame.
 void ww_battle_music_frame(bool ww_active);          // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
@@ -161,6 +192,7 @@ ModResult install_magic_hooks(ModError* error);       // ww/tp_magic.cpp
 // ww/tp_collect.cpp (Switch Link button)
 ModResult install_collect_hooks(ModError* error);
 
+// Lab (ZM_DEV_KEYSTICK=1): the WASD stick in x / y. False: off, or no key held.
 bool dev_key_stick(float* x, float* y);  // devstick.cpp
 void dev_pad_script();                   // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
 // ww_linkswitch.inc: TP Link plays this save file (Switch Link)
@@ -265,6 +297,8 @@ void dev_tp_anim(daAlink_c* link) {
   }
 }
 
+// Calls of Link's execute since the mod loaded (the dev scans wait for a
+// count).
 int g_executeFrames = 0;
 // WW Link's code ran Link (else TP's did: handoff)
 bool g_wwRanThisFrame = false;
@@ -278,6 +312,8 @@ int g_linkExec = 0;
 const char* g_tpExecWhy = nullptr;
 int g_tpExecProc = -1;  // TP Link's proc as TP's execute began
 bool g_tpExecDrawsWw = false;
+// Who ran Link last frame, as logged ("WW Link" or the hand-off reason): a
+// change is logged once.
 const char* g_lastMode = "";
 // dev: TP's code ran Link last frame, so ZM_DEV_KEYSTICK feeds TP's pad 1
 bool g_keyStickTp = false;
@@ -298,6 +334,9 @@ void dev_key_stick_pad() {
       static_cast<s16>((0x8000 / 3.1415926f) * std::atan2(kx, -ky));
 }
 
+// Hooked mDoCPd_c::read (lab only: installed for ZM_DEV_KEYSTICK or
+// ZM_DEV_PADSCRIPT): after TP's pad read, the lab's stick and pad script are
+// written into pad 1, so TP's actors that read the pad before Link see them.
 void on_pad_read(ModContext*, void*, void*, void*) {
   PadRead::g_orig();
   if (g_keyStickTp) {
@@ -564,6 +603,7 @@ int dev_log_actor(void* a, void*) {
   return 0;
 }
 
+// Logs every actor once, at Link's 90th execute (ZM_DEV_ACTORS).
 void dev_dump_actors() {
   static const bool s_on = std::getenv("ZM_DEV_ACTORS") != nullptr;
   if (!s_on || g_executeFrames != 90) {
@@ -731,6 +771,10 @@ void dev_scan_hookshot_surfaces() {
   }
 }
 
+// Replaces daAlink_c::execute. Picks who runs Link this frame: WW Link's code,
+// or TP's own execute for a hand-off reason (tp_handoff_reason), with WW Link
+// drawn as the puppet for some reasons. Then the per-frame work of his items,
+// music and the dev aids.
 void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   // (a spinner gone with TP's ride status still set crashed
@@ -1046,6 +1090,9 @@ struct WolfTint {
   }
 };
 
+// Replaces daAlink_c::draw. When WW Link ran or is the puppet: his body, the
+// models drawn with him, lantern, shadow and effects, lit by TP's lights
+// (HdLink::draw_model); else TP's own draw.
 void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
   const auto t_draw = std::chrono::steady_clock::now();  // dev: slow frames
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);

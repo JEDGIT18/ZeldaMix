@@ -33,6 +33,7 @@ bool s_smShown = false;         // drawn on TP's sumo procs last frame
 int s_smTpAnm = -1;             // the TP sumo animation shown (ANM_SUMOU_*)
 daPy_lk_c* s_smBody = nullptr;  // his body (for his voice)
 
+// Returns true for TP's sumo procs (PROC_SUMOU_READY to PROC_SUMOU_SHIKO).
 bool zm_sumo_proc(int p) {
   return p >= ::daAlink_c::PROC_SUMOU_READY &&
          p <= ::daAlink_c::PROC_SUMOU_SHIKO;
@@ -46,6 +47,7 @@ struct ZmSumoPose {
   f32 from, to;
   const char* what;
 };
+// The table; a TP animation not in it shows row 2, the stance.
 constexpr ZmSumoPose kSumoPoses[] = {
     {::daAlink_c::ANM_SUMOU_MIAU, daPy_lk_c::ANM_CROUCH, 0.0f, 1.0f,
      "squat (miau)"},
@@ -121,7 +123,11 @@ constexpr f32 kShikoLand = 127.0f, kLoseLand = 37.0f;
 // the loss: 0 standing .. 1 on his back (his place follows TP's root joint:
 // zm_puppet_sumo_place)
 f32 s_smLie = 0.0f;
+// The loss: he lies on the floor (his height then the floor's).
 bool s_smLanded = false;
+// For the poses not in proportion (the stomp, the loss, knocked down): sets
+// `ww`, `frame` and `tip` (his tilt back) for TP's animation `tp_anm` at TP's
+// frame `f` and returns true. Returns false for the others, with `tip` 0.
 bool zm_sumo_own(int tp_anm, f32 f, int* ww, f32* frame, s16* tip) {
   *tip = 0;
   switch (tp_anm) {
@@ -183,6 +189,7 @@ int zm_sumo_tp_anime(::daAlink_c* a) {
   return -1;
 }
 
+// Returns true when `md` (may be null) has a material named `name`.
 bool zm_has_material(J3DModelData* md, const char* name) {
   JUTNameTab* names = md ? md->getMaterialName() : nullptr;
   if (!names) {

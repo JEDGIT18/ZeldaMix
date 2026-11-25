@@ -6,6 +6,8 @@
 namespace zm {
 namespace {
 
+// Builds the panel's contents (Dusklight's build callback): one folder picker
+// bound to the wwhdGameDir setting.
 ModResult build_panel(ModContext* ctx, UiElementHandle pane, void*, ModError*) {
   svc_ui->pane_add_section(ctx, pane, "Wind Waker HD");
   UiControlDesc dir = UI_CONTROL_DESC_INIT;

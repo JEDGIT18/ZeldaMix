@@ -110,6 +110,7 @@ void telescope_draw();  // its WWHD frame, over TP's HUD
 // ww/tp_charm.cpp: the Hero's Charm (enemy health, its bars' fades)
 void heros_charm_frame();
 void heros_charm_draw(dMeter2Draw_c* d);  // its WWHD enemy / boss bars
+// ww/resources.cpp: his resource heap (the jar models are built on it).
 JKRHeap* ww_res_heap();
 // ww_body.inc: his HD item models, toon lit
 void ww_draw_hd_item(J3DModel* model);
@@ -134,9 +135,13 @@ constexpr float kFillRate = 1.25f;
 float g_shown = -1.0f;     // the meter's shown value (magic)
 float g_shownMax = -1.0f;  // the meter's shown length (magic): grows 1 a frame
 int g_step = 0;            // fill/drain steps (gauge sound every 2nd)
+// The meter the shown values belong to (a new one, at a stage load, restarts
+// them).
 const dMeter2_c* g_meter = nullptr;
-u32 g_frame = 0;
+u32 g_frame = 0;  // frames of TP's meter execute (lab timing, jar slots)
 
+// Reads up to `n` comma-separated numbers of environment variable `name` into
+// `v` (the rest of `v` stays as it was); returns how many (0: not set).
 int env_ints(const char* name, int* v, int n) {
   const char* e = std::getenv(name);
   if (!e) {
@@ -155,6 +160,7 @@ int env_ints(const char* name, int* v, int n) {
   return got;
 }
 
+// TP's item info, where WW's code queues its magic counts.
 dComIfG_item_info_class& item_info() {
   return g_dComIfG_gameInfo.play.mItemInfo;
 }
@@ -317,6 +323,7 @@ void lab_save() {
   }
 }
 
+// The magic lab switches (file comment and below), once a frame.
 void lab_magic() {
   lab_table_dump();
   // ZM_DEV_HURRICANE=1: the Hurricane Spin learned (its save bit) once in play
@@ -406,6 +413,7 @@ void lab_magic() {
   lab_save();
 }
 
+// dev: the save's magic and max whenever they change (once there is magic).
 void trace_changes() {
   static int s_magic = -1, s_max = -1;
   const int magic = dComIfGs_getMagic(), max = dComIfGs_getMaxMagic();
@@ -418,6 +426,9 @@ void trace_changes() {
   }
 }
 
+// Replaces dMeter2_Execute (TP's meter, once a frame): after TP's own, the
+// telescope and Hero's Charm frames, then the queued magic counts applied and
+// the shown meter moved.
 void on_meter2_execute(ModContext*, void* args, void* retval, void*) {
   dMeter2_c* meter = mods::arg<dMeter2_c*>(args, 0);
   const int r = Meter2Execute::g_orig(meter);
@@ -436,6 +447,8 @@ void on_meter2_execute(ModContext*, void* args, void* retval, void*) {
 
 // ---- HUD ----
 
+// Fills the box (x0, y0)..(x1, y1), `top` colour at its top blending to
+// `bottom`; nothing when it is empty.
 void box(J2DGrafContext* g, float x0, float y0, float x1, float y1,
          JUtility::TColor top, JUtility::TColor bottom) {
   if (x1 <= x0 || y1 <= y0) {
@@ -445,6 +458,7 @@ void box(J2DGrafContext* g, float x0, float y0, float x1, float y1,
   g->fillBox(JGeometry::TBox2<f32>(x0, y0, x1, y1));
 }
 
+// A colour with alpha `a` clamped to 0..255.
 JUtility::TColor rgba(int r, int gr, int b, float a) {
   return JUtility::TColor(static_cast<u8>(r), static_cast<u8>(gr),
                           static_cast<u8>(b),
@@ -453,6 +467,8 @@ JUtility::TColor rgba(int r, int gr, int b, float a) {
                                                     : a));
 }
 
+// Draws WW's magic meter under TP's hearts (file comment: HUD), at TP's HUD
+// alpha, once magic is given; never for TP Link.
 void draw_meter(dMeter2Draw_c* d) {
   // (TP Link: TP's HUD, no WW meter; his magic stays in the save)
   if (link_tp_mode()) {
@@ -529,6 +545,8 @@ void draw_meter(dMeter2Draw_c* d) {
   }
 }
 
+// Replaces dMeter2Draw_c::draw: after TP's HUD, the magic meter, the Hero's
+// Charm bars and, when TP's scope did not draw it, the telescope view.
 void on_meter2_draw(ModContext*, void* args, void*, void*) {
   dMeter2Draw_c* d = mods::arg<dMeter2Draw_c*>(args, 0);
   Meter2DrawDraw::g_orig(d);
@@ -539,9 +557,11 @@ void on_meter2_draw(ModContext*, void* args, void*, void*) {
 
 // ---- jars ----
 
+// The jar drop chances in % (lab ZM_DEV_JARS, file comment).
 struct JarTune {
   int share = 20, extra = 30, large = 25;
 };
+// Returns them, read once.
 const JarTune& jar_tune() {
   static const JarTune t = [] {
     JarTune j;
@@ -633,17 +653,25 @@ struct JarModel {
   u32 last_frame = 0;
   bool large = false;
 };
+// The instances; one not drawn for over 2 frames is taken for another jar of
+// its size.
 JarModel g_jars[16];
+// The small and large jar models' data, loaded on first use.
 J3DModelData* g_jarData[2] = {nullptr, nullptr};
+// The heap they were loaded on (his resource heap: a new one drops them).
 JKRHeap* g_jarHeap = nullptr;
-bool g_jarMissing = false;
+bool g_jarMissing = false;  // the converted jar models are missing: none drawn
 
+// Makes `h` the current heap while it lives.
 struct HeapScope {
   JKRHeap* prev;
   explicit HeapScope(JKRHeap* h) : prev(h->becomeCurrentHeap()) {}
   ~HeapScope() { prev->becomeCurrentHeap(); }
 };
 
+// Returns the WW HD jar model instance for jar `it`, made on first use; null
+// when none can be had (no heap, models missing or not built, every instance
+// in use).
 J3DModel* jar_model(daItem_c* it) {
   JKRHeap* heap = ww_res_heap();
   if (!heap || g_jarMissing) {
@@ -700,6 +728,8 @@ J3DModel* jar_model(daItem_c* it) {
   return free->model;
 }
 
+// Replaces daItem_Draw: a jar is drawn with WW HD's jar model, any other item
+// by TP's draw.
 void on_item_draw(ModContext*, void* args, void* retval, void*) {
   daItem_c* it = mods::arg<daItem_c*>(args, 0);
   if (!is_jar(it->m_itemNo)) {

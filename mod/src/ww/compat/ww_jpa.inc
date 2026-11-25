@@ -1,6 +1,8 @@
 // Engine pieces Wind Waker's particle runtime (JPA1) uses that Dusklight (TP)
 // doesn't have, for inclusion inside namespace ww before the vendored JParticle
 // sources.
+// Included by ww_only.inc, so it is part of both player_tu.cpp and
+// particle_tu.cpp.
 
 // JSystem/JUtility/JUTDataHeader.h (tww, CC0). Overlays .jpc file data:
 // big-endian.

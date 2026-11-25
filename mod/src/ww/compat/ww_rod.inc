@@ -277,6 +277,7 @@ void zm_rod_frame(daPy_lk_c* b) {
 // (ropethrowwait) then its throw (ropethrow), then held out over the water
 // (salvrwait); TP Link's frame is reported as 0 except while he swings.
 namespace {
+// Starts his cast swing with the wind-up.
 void zm_cast_swing_start(daPy_lk_c* b) {
   s_castPhase = 1;
   s_castFrame = 0;
@@ -286,6 +287,8 @@ void zm_cast_swing_start(daPy_lk_c* b) {
 }
 }  // namespace
 
+// Starts the cast wait: TP Link's proc set to PROC_FISHING_CAST, the swing
+// begun.
 BOOL daPy_lk_c::procZmFishCast_init() {
   commonProcInit(daPyProc_ZM_FISH_CAST_e);
   mNormalSpeed = 0.0f;
@@ -299,6 +302,9 @@ BOOL daPy_lk_c::procZmFishCast_init() {
   return TRUE;
 }
 
+// The cast wait, each frame: turns with the stick, swings when the rod lets
+// TP's cast animation run, reports the swing's frame to the rod; over when
+// the rod's cast wait ends.
 BOOL daPy_lk_c::procZmFishCast() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   mNormalSpeed = 0.0f;
@@ -465,6 +471,7 @@ BOOL daPy_lk_c::procZmDevPose_init(int anm) {
   return TRUE;
 }
 
+// The held pose, each frame: he stands still; ZM_DEV_ANIMYAW sets his facing.
 BOOL daPy_lk_c::procZmDevPose() {
   mNormalSpeed = 0.0f;
   // ZM_DEV_ANIMYAW=deg: faces the camera turned by deg (front / side views of

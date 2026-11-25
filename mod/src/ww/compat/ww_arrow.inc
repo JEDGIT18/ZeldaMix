@@ -20,13 +20,19 @@ void fire_arrow_probe(const cXyz& pos);
 int ww_ring_arrow(int btn);  // ww/tp_ring.cpp: kRingFireArrow.. or -1
 }  // namespace zm
 namespace ww {
+// WW's scene tint where an elemental arrow lands (`mode` as WW passes it);
+// the position is not used.
 inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
 // The type his next arrow is nocked with: the WW arrow combined with the bow on
 // its TP button (the item ring's combine; WW's own R swap is off: user pick).
 // WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
 //
 // (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
+// g_zmArrowTypeOverride holds that type while ww_actors.inc makes the arrow,
+// -1 otherwise.
 inline int g_zmArrowTypeOverride = -1;
+// Returns the type for an arrow being made (daArrow_c's m_keep_type): the
+// override when set, else the arrow combined with the bow on his ready button.
 inline u8 zm_arrow_keep_type() {
   if (g_zmArrowTypeOverride >= 0) {
     return u8(g_zmArrowTypeOverride);
@@ -73,6 +79,7 @@ struct daPz_c : fopAc_ac_c {
 // ZXYrot(x, y) * +Z, x = atan2(-y, xz): cXyz::atan2sY_XZ), so WW's
 // setStopActorMatrix places the arrow unchanged.
 struct JntHit_c {
+  // The actor's TP joint collision; null when it has none.
   ::dJntCol_c* mCol = nullptr;
   J3DModel* getModel() { return mCol->mModel; }
   // Joint number, or WW's codes, which TP kept: -1 JntHitIdx_NONE_e (pass

@@ -297,17 +297,21 @@ void zm_ironball_frame(daPy_lk_c* b) {
 // whirling, 3 thrown (pre), 4 throw anim, 5 flying, 6 rebounding, 7 coming
 // back, 8 caught.
 namespace {
+// Which of TP's procs runs on TP Link while procZmIronBall runs.
 enum ZmIbPhase { IB_SWING, IB_THROW, IB_RETURN };
 int s_ibPhase = IB_SWING;
 // TP's wind-up (under ANM_IRONBALL_ATTACK 0..21) before the whirl
 bool s_ibPreSwing = false;
 
+// Plays WW pose `idx` on his upper body unless it plays already.
 void zm_ib_pose(daPy_lk_c* b, u16 idx) {
   if (!b->checkUpperAnime(idx)) {
     b->setActAnimeUpper(idx, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
   }
 }
 
+// Starts TP's pull-back (PROC_IRON_BALL_RETURN; state 8: the catch) with WW's
+// pull pose.
 void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
   s_ibPhase = IB_RETURN;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_RETURN;
@@ -326,6 +330,8 @@ void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
             int(a->mItemVar0.field_0x3018));
 }
 
+// Starts TP's throw (PROC_IRON_BALL_THROW, state 3) with WW's throw pose and
+// his voice.
 void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
   s_ibPhase = IB_THROW;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_THROW;
@@ -370,6 +376,8 @@ void zm_ib_collision(::daAlink_c* a) {
 }
 }  // namespace
 
+// Starts the swing: TP's wind-up on TP Link (PROC_IRON_BALL_SUBJECT) with
+// WW's swing pose.
 BOOL daPy_lk_c::procZmIronBall_init() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   commonProcInit(daPyProc_ZM_IRONBALL_e);
@@ -403,6 +411,9 @@ BOOL daPy_lk_c::procZmIronBall_init() {
   return TRUE;
 }
 
+// Each frame: advances TP Link's animation counters and runs the phase. While
+// it whirls he aims and walks, A puts it down and letting go throws it; then
+// TP's throw and pull-back, until it is caught.
 BOOL daPy_lk_c::procZmIronBall() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || !zm_ironball_out()) {

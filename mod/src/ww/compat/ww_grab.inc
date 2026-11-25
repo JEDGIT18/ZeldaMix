@@ -10,6 +10,8 @@
 // (procGrabThrow), R puts it down - and TP's actor sees what TP Link's grab
 // would give it (carry-now status, its position set at his hands every frame by
 // WW's setGrabItemPos).
+// Included in player_tu.cpp after ww_himo2.inc; it leaves namespace ww briefly
+// for declarations in namespace zm.
 
 }  // namespace ww
 namespace zm {
@@ -567,6 +569,9 @@ void zm_grab_flags_clear() {
         ::daPy_py_c::RFLG0_GRAB_PUT_START | ::daPy_py_c::RFLG0_GRAB_THROW));
   }
 }
+// After his frame: his grab reset flags mirrored onto TP Link `tp`, and the put
+// prompts objects asked for cleared (they ask again each frame). Does nothing
+// when `tp` or `link` is null.
 void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
   if (tp == nullptr || link == nullptr) {
     return;

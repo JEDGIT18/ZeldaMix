@@ -47,6 +47,7 @@ int s_cdMiss = 0;      // frames left of the miss
 // TP mCutDown.mMissAnm.mCancelFrame (frames at rate 1)
 constexpr int kCutDownMissFrames = 70;
 
+// The enemy he jumped at, or nullptr once it is gone.
 ::fopEn_enemy_c* zm_cut_down_target_actor() {
   ::fopAc_ac_c* t = ::fopAcM_SearchByID(s_cdTarget);
   return t != nullptr ? (::fopEn_enemy_c*)t : nullptr;
@@ -133,6 +134,9 @@ u8 zm_tp_cut_count(daPy_lk_c* b, u8 tp_cut_type) {
   return u8(n > 4 ? 4 : n);
 }
 
+// Starts the Ending Blow on `enemy` (nullptr: a jump to 100 ahead of him):
+// TP's leap with WW's jump attack look; at Ganondorf he only stands, for his
+// end event.
 BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
   ::fopEn_enemy_c* e = (::fopEn_enemy_c*)enemy;
   commonProcInit(daPyProc_ZM_CUT_DOWN_e);
@@ -212,6 +216,9 @@ BOOL daPy_lk_c::procZmCutDown_init(::fopAc_ac_c* enemy) {
   return TRUE;
 }
 
+// Each frame of the Ending Blow: in the air until he lands, then the stab (TP's
+// hit test), held for TP's stop time, then the back flip after a hit or the
+// miss's hold.
 BOOL daPy_lk_c::procZmCutDown() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
@@ -324,10 +331,12 @@ bool zm_puppet_cut_down(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // 80 up, d_a_npc_kakashi.cpp) - were never touched. The spin now also carries
 // TP's sphere (WW's cylinder lies inside it), same attack values.
 namespace {
+// TP's sphere carried by his spin; set up once (s_spinMade).
 ::dCcD_Sph s_spinSph;
 bool s_spinMade = false;
 // the sphere hits this swing (TP field_0x2fd0 / RFLG0_UNK_2)
 bool s_spinOn = false;
+// The sphere's hit was already seen last frame (a hit's mark is drawn once).
 bool s_spinWasHit = false;
 f32 s_spinR = 130.0f;  // TP field_0x347c
 }  // namespace

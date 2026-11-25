@@ -94,10 +94,13 @@ namespace ww {
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
 // ww_engine.inc) ----
 namespace {
+// Made by zm::ww_particles_init; null before.
 dPa_control_c* g_particleControl = nullptr;
+// The control's heap, made by its first ww_particle_heap() call.
 JKRSolidHeap* g_particleHeap = nullptr;
 // common.jpc: JPA keeps pointers into it, so it lives as long as the control
 u8* g_jpcData = nullptr;
+// Loading failed: ww_particles_init does not try again.
 bool g_particleFailed = false;
 
 // Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does:
@@ -131,9 +134,12 @@ class ParticlePacket : public J3DPacket {
     j3dSys.reinitGX();
   }
 };
+// Queued once a frame by zm::ww_particles_queue.
 ParticlePacket g_particlePacket;
 }  // namespace
 
+// Returns the particle control (dComIfGp_particle_* in ww_engine.inc), or null
+// before ww_particles_init made it.
 dPa_control_c* ww_particle_control() { return g_particleControl; }
 
 // dev: each WW particle ID's first spawn (which moves use which effects, and
@@ -170,6 +176,8 @@ JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter) {
   return emitter;
 }
 
+// Returns the heap WW's particle control allocates from (its constructor in
+// d_particle.cpp asks), made from TP's game heap on the first call.
 JKRSolidHeap* ww_particle_heap() {
   // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle
   // pools are bigger

@@ -7,9 +7,12 @@
 
 namespace {
 
+// CRC-32 lookup table, built by the first crc32 call (crc_init says it is).
 uint32_t crc_table[256];
 bool crc_init = false;
 
+// Runs CRC-32 over `n` bytes from state `c`; callers xor the result with
+// 0xFFFFFFFF to finish it.
 uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
   if (!crc_init) {
     for (uint32_t i = 0; i < 256; ++i) {
@@ -27,12 +30,14 @@ uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
   return c;
 }
 
+// Appends `v` big-endian.
 void be32(std::vector<uint8_t>& o, uint32_t v) {
   for (int s = 24; s >= 0; s -= 8) {
     o.push_back(static_cast<uint8_t>(v >> s));
   }
 }
 
+// Appends a PNG chunk: length, type, data, CRC of type and data.
 void chunk(std::vector<uint8_t>& out, const char* type,
            const std::vector<uint8_t>& data) {
   be32(out, static_cast<uint32_t>(data.size()));
@@ -44,6 +49,8 @@ void chunk(std::vector<uint8_t>& out, const char* type,
 
 }  // namespace
 
+// Writes `rgba` (w x h pixels, 4 bytes each, row-major) to `path` as an 8-bit
+// RGBA PNG. Returns false when the file cannot be opened.
 bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
                     uint32_t h) {
   std::vector<uint8_t> raw;

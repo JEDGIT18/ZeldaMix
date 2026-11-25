@@ -6,16 +6,28 @@
 
 }  // namespace ww
 namespace zm {
+// ww/sound.cpp, the native WW sound layer. Sound handles are 0 for none.
+// Starts WW sound `id` at `pos`; returns its handle, 0 if none.
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
 void ww_se_stop(u32 handle);
+// Returns false once the sound of `handle` is gone or stopped.
 bool ww_se_alive(u32 handle);
+// Returns the WW sound id of `handle`, 0 if the handle is unknown.
 u32 ww_se_id(u32 handle);
+// Sets volume (0..1), pitch and pan (0..1) of a playing sound; < 0 keeps one.
 void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan);
+// Returns true when his sword and shield are both on his back (WW's footsteps
+// then rattle them).
 bool ww_audio_gear_on_back();
+// Returns true while he wears the Iron Boots (WW's heavy boots).
 bool ww_audio_heavy_boots();
 }  // namespace zm
 namespace ww {
 
+// Plays the sounds an animation's .bas data lists at their frames, the way
+// tww's JAIZelAnime does: the player calls initActorAnimSound when an
+// animation with sounds starts, setAnimSound every frame with its frame and
+// speed, and stop to end them.
 class JAIZelAnime {
  public:
   // tww JAIAnimeSound::initActorAnimSound
@@ -147,6 +159,7 @@ class JAIZelAnime {
     mCurrentTime = position;
   }
 
+  // Stops every sound the slots still hold.
   void stop() {
     for (Slot& s : mSlots) {
       if (s.sound) {
@@ -156,10 +169,13 @@ class JAIZelAnime {
   }
 
  private:
+  // One of the 8 sound slots (tww JAIAnimeSound__Slot).
   struct Slot {
+    // 0 free; 1 started from `entry` of the current data; 2 a sound that is
+    // not sustained (id with 0xC00 bits) kept from the data before.
     u8 playing = 0;
-    u32 sound = 0;
-    u32 entry = 0;
+    u32 sound = 0;  // handle, 0 for none
+    u32 entry = 0;  // index of its entry in the .bas data
   };
 
   // JAIAnimeSoundData / JAIAnimeFrameSoundData, read big-endian
@@ -275,8 +291,9 @@ class JAIZelAnime {
     ::zm::ww_se_set(sound, u8(v) / 127.0f, p, -1.0f);
   }
 
+  // tww JAIAnimeSound's slots and play state, named after tww's fields.
   Slot mSlots[8];
-  const u8* mpData = nullptr;
+  const u8* mpData = nullptr;  // the .bas data, null when none
   s32 mDataCounterInc = 1;
   s32 mDataCounterLimit = 0;
   s32 mDataCounter = 0;

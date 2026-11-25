@@ -13,10 +13,11 @@
 // inside namespace ww.
 
 namespace {
+// The magnet holds WW Link (not set in puppet frames: TP's own magnet then).
 bool s_zmMagne = false;
 // the magnetic polygon he stands on (a crane's magnet moves him with it)
 cBgS_PolyInfo s_zmMagnePoly;
-bool s_zmMagnePolySet = false;
+bool s_zmMagnePolySet = false;  // s_zmMagnePoly holds a polygon
 // TP's strip edge (autoGroundHit FLG1_UNK_20000000 / field_0x3092): on a wall
 // or ceiling his step left the magnet -> he is put back where he stood and
 // stopped; walking on toward the edge is capped (setNormalSpeedF), until the
@@ -25,6 +26,8 @@ bool s_zmEdge = false;
 // his heading when he was stopped (TP field_0x3092 = this + 0x8000)
 s16 s_zmEdgeAngle = 0;
 
+// Copies WW Link's position and facing into TP Link before TP's magnet math
+// runs on him.
 void zm_magne_sync_in(daPy_lk_c* b, ::daAlink_c* a) {
   a->current.pos = b->current.pos;
   a->old.pos = b->old.pos;
@@ -32,6 +35,8 @@ void zm_magne_sync_in(daPy_lk_c* b, ::daAlink_c* a) {
   a->current.angle = b->current.angle;
 }
 
+// Lets go of the magnet and clears TP Link's magnet state; `why` goes to the
+// trace.
 void zm_magne_off(daPy_lk_c* b, const char* why) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   s_zmMagne = false;
@@ -76,7 +81,7 @@ u8 s_zmStickMode = 0;  // TP field_0x2fb9
 // the stick at his last setStickData (TP checkInputOnR: last frame's
 // mMoveValue)
 f32 s_zmPrevStick = 0;
-u32 s_zmPrevStickFrame = 0;
+u32 s_zmPrevStickFrame = 0;  // g_Counter's timer at that call
 }  // namespace
 s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
   // TP: !checkInputOnR() - last frame's stick; a frame without this call
@@ -374,6 +379,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
 // (user: knocked back, never rising). Before his execute: the hit taken as the
 // pull (no damage), and if it reaches a magnet, the flight.
 namespace {
+// The flight's end on the magnet, its polygon and his speed toward it.
 cXyz s_zmFlyTarget;
 cBgS_PolyInfo s_zmFlyPoly;
 f32 s_zmFlySpeed = 0.0f;
@@ -424,6 +430,7 @@ void zm_magne_pull(daPy_lk_c* b) {
   b->procZmMagneFly_init();
 }
 
+// Starts his flight up to the magnet zm_magne_pull found (s_zmFlyTarget).
 BOOL daPy_lk_c::procZmMagneFly_init() {
   commonProcInit(daPyProc_ZM_MAGNE_FLY_e);
   gravity = 0.0f;

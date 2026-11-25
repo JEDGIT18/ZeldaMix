@@ -46,12 +46,15 @@ void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);
 // ww_actors.inc
 bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);
 fopAc_ac_c* zm_boomerang_shell();  // ww_actors.inc
+// ww_actors.inc: the item's hit_damage_scale; < 0 when `shell` is not his
 f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 }  // namespace ww
 
 namespace zm {
 void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from);  // ww_body.inc
 
+// Creates TP's Gale Boomerang process at `pos` in room `room_no` (param 0:
+// held); returns it, or null.
 fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int room_no) {
   return fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, pos, room_no, nullptr, nullptr,
                            -1, nullptr, nullptr);
@@ -113,6 +116,8 @@ void tp_boomerang_carry_reset(fopAc_ac_c* shell) {
   static_cast<daBoomerang_c*>(shell)->offStateFlg0(daBoomerang_c::WIND_CATCH);
 }
 
+// One frame of TP's gale on his boomerang (see above), called after WW's
+// boomerang ran (ww_actors.inc). Held (param 0): only its whirlwind is reset.
 void tp_boomerang_gale(fopAc_ac_c* shell) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
   if (fopAcM_GetParam(b) == 0) {
@@ -192,6 +197,8 @@ void tp_boomerang_delete(fopAc_ac_c* shell) {
 }
 
 namespace {
+// Hook of daBoomerang_Execute: his boomerang runs WW's code (zm_shell_execute);
+// any other runs TP's, then (on Epona) his WW boomerang's flight follows it.
 void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
   int result = 1;
@@ -252,6 +259,9 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
   }
 }
 
+// Hook of daBoomerang_Draw: his boomerang is drawn by WW's code
+// (zm_shell_draw). Any other draws as TP's; while zm_horse_shot_hide hides TP
+// Link's own one on Epona, its whirlwind and ready swirl models are hidden too.
 void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
   int result = 1;
@@ -345,6 +355,8 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
+// Hooks TP's boomerang process and cc_at_check (called once by install_hooks,
+// hooks.cpp); the setEffect hook alone may fail (only traced).
 ModResult install_boomerang_hooks(ModError* error) {
   if (mods::hook::replace<BoomerangExecute>(on_boomerang_execute) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

@@ -82,6 +82,8 @@ struct Tune {
   f32 bar_scale = 1.0f;
 } g_tune;
 
+// Reads TELEHUD from the live tuning file (ZM_DEV_LANTERN_FILE) every 30th
+// call.
 void read_tune() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_n = 0;
@@ -102,6 +104,7 @@ void read_tune() {
   std::fclose(f);
 }
 
+// Returns whether WW Link plays and looks through his telescope (the status).
 bool looking() {
   return ww_link_active() && !link_tp_mode() &&
          dComIfGp_checkPlayerStatus0(0, kTelescopeLook);
@@ -121,6 +124,8 @@ void pointer_at(f32 zoom, f32* x, f32* y) {
   *y = kY[i] + (kY[i + 1] - kY[i]) * u;
 }
 
+// Returns a picture of the converted WWHD texture tele/<name>.bti (never
+// freed), or null when it is missing.
 J2DPicture* picture(const char* name) {
   u8* res = ww_res_load(std::string("tele/") + name + ".bti");
   if (res == nullptr) {
@@ -221,8 +226,11 @@ bool telescope_hides_link() {
          cam->view.lookat.eye.abs(a->field_0x34e0) < 150.0f;
 }
 
+// Draws the view: the round mask with its wipe, then the zoom arc, its pointer
+// and "xN" as they fade in.
 void telescope_draw_view();
 
+// After TP's HUD: the view, unless TP's scope drew it this frame.
 void telescope_draw() {
   // (TP's view not up (yet): over TP's HUD)
   if (!g_scopeHooked || !g_scopeDrew) {
@@ -231,6 +239,8 @@ void telescope_draw() {
   g_scopeDrew = false;
 }
 
+// Once a frame (TP's meter execute): steps the open / close wipe and the time
+// he stays hidden after the view.
 void telescope_frame() {
   read_tune();
   const bool on = looking();
@@ -390,6 +400,7 @@ void on_scope_draw(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
+// Hooks dScope_c::draw; without it the view always draws over TP's HUD.
 void install_telescope_hooks() {
   g_scopeHooked = mods::hook::replace<ScopeDraw>(on_scope_draw) == MOD_OK;
   if (!g_scopeHooked) {

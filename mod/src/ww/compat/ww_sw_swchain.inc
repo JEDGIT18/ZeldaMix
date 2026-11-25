@@ -22,9 +22,11 @@
 // Placeholders (no WW chain poses exist; not asked): WW's block push/pull poses
 // - WAITPUSHPULL holding, WALKPULL walking back (and the yank, faster, in
 // place), WALKPUSH walking toward it.
+// Included in player_tu.cpp inside namespace ww, after the player code.
 //
 // TP: mMaxSpeed while holding a chain (checkAttentionState)
 constexpr f32 kChainMaxSpeed = 13.0f;
+// His speed change a frame while he holds it: speeding up, slowing down.
 constexpr f32 kChainAccel = 2.0f;
 constexpr f32 kChainDecel = 3.0f;
 // his speed at WW's own pull-anim rate (placeholder pose)
@@ -37,6 +39,7 @@ constexpr f32 kChainTpPullRate = 0.7f;
 constexpr int kChainYankFrames = 31;
 
 namespace {
+// He holds a chain (and TP Link's chain hold is set).
 bool s_chHeld = false;
 // TP Link's upper animation id before (restored on letting go)
 u16 s_chOldUpper = 0xFFFF;
@@ -142,6 +145,9 @@ void zm_swchain_frame(daPy_lk_c* b) {
   }
 }
 
+// Takes chain `no` (its number + 1, as zm_swchain_near gives it), with A when
+// `by_a`, else R: WW's hold pose, and TP Link gets TP's chain hold. FALSE
+// without TP Link.
 BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
@@ -181,6 +187,9 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   return TRUE;
 }
 
+// Each frame of the hold: lets go when the button is released (not during the
+// yank) or the chain is gone; else applies what the chain did to TP Link,
+// moves him by the stick (TP's top speed) and picks his pose.
 BOOL daPy_lk_c::procZmChain() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   fopAc_ac_c* chain = a != nullptr ? a->field_0x2844.getActor() : nullptr;

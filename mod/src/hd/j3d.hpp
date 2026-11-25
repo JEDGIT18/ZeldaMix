@@ -14,6 +14,7 @@
 namespace hd::j3d {
 
 // ---- textures (GX formats) ----
+// The GX texture formats the writers emit (GX_TF_* values).
 enum TexFormat : uint8_t {
   GX_TF_I8 = 1,
   GX_TF_IA4 = 2,
@@ -23,6 +24,7 @@ enum TexFormat : uint8_t {
   GX_TF_CMPR = 0xE
 };
 
+// A texture for a model's TEX1 or a standalone BTI.
 struct Texture {
   std::string name;
   TexFormat format = GX_TF_RGBA8;
@@ -32,6 +34,9 @@ struct Texture {
   Bytes data;  // already in GX tiled layout
 };
 
+// These encode a row-major RGBA8 image (w x h x 4 bytes) in GX's tiled layout:
+// RGBA8; I8 from byte `channel` of each pixel; IA8 / IA4 from the given
+// intensity and alpha bytes. Tiles past the image's edge are padded with 0.
 Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h);
 Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
 Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h,
@@ -42,6 +47,8 @@ Bytes encode_ia4(const Bytes& rgba, uint32_t w, uint32_t h,
 Bytes bc1_to_cmpr(const Bytes& bc1_blocks, uint32_t w, uint32_t h);
 
 // ---- materials ----
+// Which GX setup (lighting channels, TEV stages, blending) the BMD writer
+// gives a material.
 enum class MatKind {
   // albedo * TP lighting * toon ramp band, + C0, + K0 (HD render state: opaque)
   Toon,
@@ -65,6 +72,8 @@ enum class MatKind {
   Glass,
 };
 
+// A material as the BMD writer takes it. Texture fields index Model::textures;
+// -1 means none.
 struct Material {
   std::string name;
   MatKind kind = MatKind::Toon;
@@ -96,9 +105,11 @@ struct Material {
 };
 
 // ---- geometry ----
+// A joint in bind pose, relative to its parent. Joint 0 must be the root;
+// every other joint needs a parent.
 struct Joint {
   std::string name;
-  int parent = -1;
+  int parent = -1;  // joint index; -1 for the root
   std::array<float, 3> scale{1, 1, 1};
   std::array<float, 3> rot{0, 0, 0};  // Euler XYZ radians
   std::array<float, 3> trans{0, 0, 0};
@@ -108,6 +119,7 @@ struct Joint {
   uint8_t billboard = 0;
 };
 
+// One vertex of a Shape.
 struct Vertex {
   std::array<float, 3> pos;  // already in the space its draw matrix expects
   std::array<float, 3> nrm;
@@ -116,22 +128,27 @@ struct Vertex {
   uint16_t draw;  // DRW1 index
 };
 
+// A mesh: its vertices and triangles.
 struct Shape {
   std::string name;
-  int material = 0;
+  int material = 0;  // index into Model::materials
   int joint = 0;  // hierarchy parent (tww reaches meshes through their joints)
   std::vector<Vertex> verts;
-  std::vector<uint32_t> tris;
+  std::vector<uint32_t> tris;  // indices into verts, three per triangle
 };
 
+// Everything write_bmd writes. add_skinned_shapes fills draws, envelopes and
+// shapes.
 struct Model {
   std::vector<Joint> joints;
   std::vector<Mtx34> inv_bind;  // per joint (inverse of bind-pose world matrix)
+  // A DRW1 entry: one joint's matrix, or a weighted envelope.
   struct Draw {
     bool weighted;
     uint16_t index;  // joint (unweighted) or envelope (weighted)
   };
   std::vector<Draw> draws;
+  // Per envelope: (joint, weight) pairs.
   std::vector<std::vector<std::pair<uint16_t, float>>> envelopes;
   std::vector<Shape> shapes;
   std::vector<Material> materials;
@@ -145,6 +162,9 @@ void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
                         const std::vector<int>& material_of,
                         const std::vector<Mtx34>& bind_world);
 
+// Returns `m` as a J3D2bmd3 file (INF1, VTX1, EVP1, DRW1, JNT1, SHP1, MAT3,
+// TEX1). Throws FormatError when it has no joints or more distinct vertex
+// attribute values than 16-bit indices reach.
 Bytes write_bmd(const Model& m);
 
 // Standalone BTI (ResTIMG header + image data), as TP's resource code hands to
@@ -152,12 +172,14 @@ Bytes write_bmd(const Model& m);
 Bytes write_bti(const Texture& t);
 
 // ---- animations ----
+// One joint's animation, sampled every frame.
 struct JointTrack {
-  // Keys per frame (frameCount + 1 values), for S/R/T x/y/z. Rotation in
+  // Keys per frame (frame_count + 1 values), for S/R/T x/y/z. Rotation in
   // radians.
   std::array<std::vector<float>, 3> scale, rot, trans;
 };
 
+// A skeletal animation for write_bck.
 struct Anim {
   int frame_count = 0;
   bool loop = false;
@@ -169,7 +191,8 @@ struct Anim {
 struct ColorTrack {
   std::string material;
   int color_id = 0;  // brk: TEV color register (tev_colorN -> N)
-  std::array<std::vector<float>, 4> rgba;  // per frame (frameCount + 1 samples)
+  // per frame (frame_count + 1 samples)
+  std::array<std::vector<float>, 4> rgba;
 };
 struct ColorAnim {
   int frame_count = 0;
@@ -200,11 +223,16 @@ struct TexPatternAnim {
   bool loop = false;
   std::vector<TexPatternTrack> tracks;
 };
+// These return the animation as a J3D file: btp, btk, brk (TEV color
+// registers) or bpk (material color).
 Bytes write_btp(const TexPatternAnim& a);
 Bytes write_btk(const TexSrtAnim& a);
 Bytes write_brk(const ColorAnim& a);
 Bytes write_bpk(const ColorAnim& a);
 
+// Returns `a` as a J3D1bck1 file, its keys thinned out where J3D's Hermite
+// interpolation still reproduces every frame closely. Throws FormatError when a
+// key table outgrows 16-bit indices.
 Bytes write_bck(const Anim& a);
 
 }  // namespace hd::j3d

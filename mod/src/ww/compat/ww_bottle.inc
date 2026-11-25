@@ -17,6 +17,7 @@ u16 s_zmBottleTp = 0;   // the TP content in his hand (TP item number)
 int s_zmBottleBtn = 0;  // its button (TP: mSelectItemId)
 // TP's after-drink amount (soups, purple / black chu: may hurt)
 int s_zmBottleHeal = 0;
+// The opened bottle's content is out (procZmBottleOpen).
 bool s_zmBottleDone = false;
 // TP's event camera "Type" (1 drink, 2 open, 3 fairy, 0 get)
 int s_zmBottleCam = 0;
@@ -26,15 +27,17 @@ GXColor s_zmBottleTint = {0, 0, 0, 0};  // a = 0: WW's own liquid colour
 // the item heap, so a tinted liquid after a potion read freed keys and drew
 // black (user) - taken off before tinting
 J3DAnmTevRegKey* s_zmLiquidBrk = nullptr;
-J3DModelData* s_zmLiquidData = nullptr;
+J3DModelData* s_zmLiquidData = nullptr;  // (the model data it is entered on)
 // TP's bee larva / worm in the bottle (user): TP Link's own models
 // (d_a_alink_bottle.inc setBottleModel: O_GD_HK, O_GD_WORM + its wriggle), made
 // in TP Link's item heap, drawn by TP's draw (ww_bottle_draw)
 J3DModel* s_zmInsect = nullptr;
+// The worm's wriggle is set up on TP Link's mHookTipBck.
 bool s_zmInsectAnim = false;
 // TP's worm let out (made as the bottle opens)
 fpc_ProcID s_zmWormId = fpcM_ERROR_PROCESS_ID_e;
 
+// One TP bottle content and how WW's bottle shows it.
 struct ZmBottleLook {
   u16 tp;
   u16 ww;        // WW bottle item that looks like it
@@ -73,6 +76,8 @@ constexpr ZmBottleLook kZmBottleLooks[] = {
     {::dItemNo_WORM_e, dItemNo_EMPTY_BOTTLE_e, {0, 0, 0, 0}},
 };
 
+// Returns the look of TP content `tp`; one not in the table looks like the
+// empty bottle.
 const ZmBottleLook* zm_bottle_look(u16 tp) {
   for (const ZmBottleLook& l : kZmBottleLooks) {
     if (l.tp == tp) {
@@ -83,6 +88,8 @@ const ZmBottleLook* zm_bottle_look(u16 tp) {
 }
 }  // namespace
 
+// Returns whether TP item `tp` is a bottle: empty, or a content TP drinks,
+// pours as oil or opens.
 bool zm_bottle_tp_item(u16 tp) {
   return tp == ::dItemNo_EMPTY_BOTTLE_e ||
          ::daPy_py_c::checkDrinkBottleItem(tp) ||
@@ -198,7 +205,6 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
   mDoExt_setCurrentHeap(old_heap);
 }
 
-// The bottle after use: TP's rules (milk leaves half; the rest empties)
 // TP's larva / worm drawn in his bottle (from TP Link's draw hook, as TP:
 // modelDraw): at the bottle's origin (his hand: WW places the bottle's contents
 // there), its size for WW's smaller bottle turned to hang down into it (tuning
@@ -230,6 +236,7 @@ void zm_bottle_insect_draw(daPy_lk_c* b) {
   a->modelDraw(s_zmInsect, b->checkPlayerNoDraw() ? 1 : 0);
 }
 
+// The bottle after use: TP's rules (milk leaves half; the rest empties)
 void zm_bottle_used(daPy_lk_c* b) {
   if (s_zmBottleTp == ::dItemNo_MILK_BOTTLE_e) {
     ::dComIfGs_setEquipBottleItemIn(s_zmBottleBtn,
@@ -277,6 +284,7 @@ int zm_bottle_button(daPy_lk_c* b, u8 btn) {
 }
 
 namespace {
+// Starts TP's bottle event camera (0x12) with its "Type" (s_zmBottleCam).
 void zm_bottle_event_camera(int type) {
   s_zmBottleCam = type;
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -285,6 +293,7 @@ void zm_bottle_event_camera(int type) {
                                      &s_zmBottleCam, nullptr);
 }
 
+// Ends his bottle event: TP's event camera, the event and his demo mode.
 void zm_bottle_event_end(daPy_lk_c* b) {
   ::dCam_getBody()->EndEventCamera(
       fopAcM_GetID(::daAlink_getAlinkActorClass()));
@@ -348,6 +357,9 @@ void zm_bottle_drink_effect(u16 tp, int btn) {
 }
 }  // namespace
 
+// Starts his drink of the TP content on button `btn` in his own event: WW's
+// drink pose, the content in WW's bottle, TP's event camera. FALSE: the event
+// could not start.
 BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
   if (!dComIfGp_event_compulsory(this)) {
     return FALSE;
@@ -368,6 +380,8 @@ BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
   return TRUE;
 }
 
+// His drink, each frame: WW's drink poses, TP's healing as the bottle tips and
+// TP's after-drink amount, then the event's end.
 BOOL daPy_lk_c::procZmBottleDrink() {
   static const GXColor red = {0xC8, 0x00, 0x00, 0xFF};
   static const GXColor green = {0x00, 0xFA, 0x00, 0xFF};
@@ -463,6 +477,8 @@ BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
   return TRUE;
 }
 
+// The open, each frame: the cap off, then the content out (TP's rules above),
+// then the event's end.
 BOOL daPy_lk_c::procZmBottleOpen() {
   J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
   const bool fairy = s_zmBottleTp == ::dItemNo_FAIRY_e;
@@ -572,9 +588,10 @@ BOOL daPy_lk_c::procZmBottleOpen() {
 // attention: the target's, water by default) and TP's get follows
 // (procBottleGet).
 namespace {
+// TP's catch target as the swing began (null: none - water, if any).
 fopAc_ac_c* s_zmCatchTarget = nullptr;
-bool s_zmCaught = false;
-u32 s_zmGetMsg = 0;
+bool s_zmCaught = false;  // (TP's catch event gave the content)
+u32 s_zmGetMsg = 0;       // (TP's get message procZmBottleGet waits for)
 // the lantern dipped into oil (TP procBottleSwingInit with the lantern)
 bool s_zmScoopLantern = false;
 // ... into a yellow chu (TP: param_1, its get message)
@@ -603,6 +620,8 @@ BOOL zm_lantern_scoop(daPy_lk_c* b) {
   return b->procZmBottleSwing_init(-1);
 }
 
+// Starts the swing: `btn` is the empty bottle's button, or -1 for the lantern
+// dipped into oil (zm_lantern_scoop).
 BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
   commonProcInit(daPyProc_ZM_BOTTLE_SWING_e);
   current.angle.y = shape_angle.y;
@@ -669,6 +688,8 @@ static bool zm_bottle_water_ok(daPy_lk_c* b) {
   return att0 != 11 && att0 != 6;
 }
 
+// The swing, each frame: TP's catch event asked in its first frames, the
+// caught content into the bottle; at its end TP's get, or back to his moves.
 BOOL daPy_lk_c::procZmBottleSwing() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
@@ -770,6 +791,8 @@ BOOL daPy_lk_c::procZmBottleGet_init() {
   return TRUE;
 }
 
+// The get, each frame: the cap on and TP's tune (not for the lantern); it ends
+// once the pose has ended and TP's get message is closed.
 BOOL daPy_lk_c::procZmBottleGet() {
   J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();

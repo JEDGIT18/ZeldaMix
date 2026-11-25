@@ -3,7 +3,7 @@
 // material/geometry display lists that tww extracts from the game binary (not
 // in the source). Dusklight has neither, so the GF calls map to their GX
 // equivalents and the display lists are rebuilt as GX calls (ww_port_patch.py
-// rules).
+// rules). Included in player_tu.cpp before tww's player code.
 
 #include "ww/tww/include/Link.h"  // Link resource indices
 
@@ -11,6 +11,8 @@
 #define ALIGN_DECL(a, decl) alignas(a) decl
 #endif
 
+// tww's GF calls as their GX equivalents. GFLoadPosMtxImm also makes the
+// loaded matrix the current one.
 inline void GFSetTevColor(GXTevRegID reg, GXColor color) {
   GXSetTevColor(reg, color);
 }
@@ -100,6 +102,7 @@ inline void zm_boomerang_sight_material() {
   zm_sight_material();
   GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
 }
+// A lock mark's quad: the same as the aiming dot's.
 inline void zm_boomerang_sight_quad() { zm_sight_quad(); }
 
 // His aiming dot's texture: WW's "Always" archive I4 ball128b (a soft round

@@ -1,5 +1,6 @@
 // WW's parry against TP's enemies (main's picks 2026-11-21). Included in
-// player_tu.cpp after the player code.
+// player_tu.cpp after the player code. At global scope: it opens namespaces zm
+// and ww itself.
 //
 // WW's own code does the parry: d_a_player_battle.inc setSpecialBattle shows
 // the chance (dActStts_PARRY_e) while he is locked on to an enemy whose window
@@ -36,9 +37,9 @@
 // "parry result" = did the cut touch the parried enemy, its health),
 // ZM_DEV_PARRYAUTO=N (A pressed N frames after the chance can be taken -
 // scripted proof only; ZM_DEV_PARRYAUTOROW=text: only attacks whose name has
-// it), ZM_DEV_PARRYTUNE="jumpShort,rollReach" (the jump comes down this far
+// it), ZM_DEV_PARRYTUNE="jump_short,roll_reach" (the jump comes down this far
 // short of the enemy's centre, default 0 = WW's; the roll cut keeps him within
-// this of it, default the window's bodyR + 10), ZM_DEV_PARRYCAMTRACE (below),
+// this of it, default the window's body_r + 10), ZM_DEV_PARRYCAMTRACE (below),
 // ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL / ZM_DEV_PARRYLABELS (tp_parry.cpp).
 
 namespace zm {
@@ -50,6 +51,7 @@ namespace ww {
 void zm_parry_cam_trace(daPy_lk_c* b, u8 start);  // (below)
 namespace {
 u32 s_parryShownAt = 0xFFFFFFF0u;  // g_Counter frame of the last chance shown
+// Dev: the parry trace is on (ZM_DEV_PARRYTRACE).
 bool s_parryTrace = std::getenv("ZM_DEV_PARRYTRACE") != nullptr;
 // the TP cut type this jump parry reports (0: the sheet's)
 u8 s_parryJumpCut = 0;
@@ -59,17 +61,21 @@ fpc_ProcID s_parryTarget = fpcM_ERROR_PROCESS_ID_e;
 // enemy's facing means nothing, and TP's enemies turn to face him as he goes
 // round)
 s16 s_parryDir = 0;
-// the window's bodyR at the A press: how far behind it the roll ends
+// the window's body_r at the A press: how far behind it the roll ends
 f32 s_parryBodyR = 125.0f;
+// The parried attack's name and the enemy's health at the A press (for the
+// trace's result).
 const char* s_parryWhat = "";
 int s_parryHealth0 = 0;
 // the cut's sword touched the parried enemy (any of its colliders: body,
 // shield, armour)
 bool s_parryContact = false;
 int s_parryTrackN = 0;  // frames of the move (trace)
+// The lab's ZM_DEV_PARRYTUNE values (see the file comment), read once into
+// s_tune.
 struct ParryTune {
   f32 jump_short = 0.0f;
-  f32 roll_reach = -1.0f;  // (< 0: bodyR + 10)
+  f32 roll_reach = -1.0f;  // (< 0: body_r + 10)
 };
 const ParryTune s_tune = [] {
   ParryTune t;
@@ -135,6 +141,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
 
 cXyz zm_parry_body(const ::fopAc_ac_c* e);  // (below)
 namespace {
+// Returns the distance from `a` to `b` across the ground (x and z); below.
 f32 zm_xz(const cXyz& a, const cXyz& b);
 }  // namespace
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
@@ -182,6 +189,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
 }
 
 namespace {
+// Returns the enemy this parry dodges; null when none or gone.
 const ::fopAc_ac_c* zm_parry_enemy() {
   return s_parryTarget != fpcM_ERROR_PROCESS_ID_e
              ? ::fopAcM_SearchByID(s_parryTarget)
@@ -190,6 +198,8 @@ const ::fopAc_ac_c* zm_parry_enemy() {
 f32 zm_xz(const cXyz& a, const cXyz& b) {
   return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
 }
+// Returns how close the roll cut keeps him to the enemy (ZM_DEV_PARRYTUNE,
+// else the window's body_r + 10).
 f32 zm_roll_reach() {
   return s_tune.roll_reach >= 0.0f ? s_tune.roll_reach : s_parryBodyR + 10.0f;
 }
@@ -204,7 +214,7 @@ cXyz zm_jump_aim(const cXyz& enemy_pos) {
 // BtRoll: WW turns him m34D6 += (the drop of m34D4) about a centre m35A0 away,
 // each frame until the roll animation ends (then the cut). Here, before WW's
 // step, the circle is laid through where he is and the point behind the enemy
-// NOW (bodyR past it, along Link -> it at the A press), so that the turn still
+// NOW (body_r past it, along Link -> it at the A press), so that the turn still
 // to come - WW's own steps of m34D4, counted over the frames its animation has
 // left - ends there.
 void zm_parry_track_roll(daPy_lk_c* b, const cXyz& enemy_pos) {
@@ -442,6 +452,8 @@ void zm_parry_cut_type(::daAlink_c* alink, daPy_lk_c* b) {
 // lock-on strafe check). Read before his execute: the last drawn view with his
 // position of that frame.
 namespace {
+// The camera trace of one parry move: its frames, the landing's frame, the
+// worst margin and the peak yaw change and their frames, the move.
 struct CamTrace {
   bool on = false;
   int frame = 0, land = -1;
@@ -454,7 +466,10 @@ struct CamTrace {
   const char* what = "";
   u8 move = 0;
 };
+// The trace now (`on`: a move is traced).
 CamTrace s_ct;
+// Projects `p` with view `v`: `x` and `y` get its place on the screen (-1..1
+// at its edges). Returns false when `p` is behind the eye.
 bool zm_ndc(const ::view_class* v, const cXyz& p, f32* x, f32* y) {
   const auto& m = v->projViewMtx;
   const f32 cx = m[0][0] * p.x + m[0][1] * p.y + m[0][2] * p.z + m[0][3];
@@ -467,6 +482,7 @@ bool zm_ndc(const ::view_class* v, const cXyz& p, f32* x, f32* y) {
   *y = cy / w;
   return true;
 }
+// Logs the summary of the traced move and ends its trace.
 void zm_parry_cam_summary() {
   ::zm::dev(
       "parrycam: SUMMARY {} vs {}: {} frames ({} to the landing), worst margin {:.2f} at frame {}, peak yaw change "
@@ -481,6 +497,8 @@ void zm_parry_cam_summary() {
 }
 }  // namespace
 
+// The camera trace (see zm_parry_guard): `start`, the move's type at the A
+// press, starts one; 0, before each execute, logs the frame.
 void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
   static const int s_mode = [] {
     const char* v = std::getenv("ZM_DEV_PARRYCAMTRACE");
@@ -711,6 +729,7 @@ void zm_restart_lab(::daAlink_c* a) {
             s_count);
 }
 
+// The ZM_DEV_GNDDUEL lab (see above zm_restart_lab), after the restart lab.
 void zm_duel_lab(::daAlink_c* a) {
   zm_restart_lab(a);
   static const bool s_on = std::getenv("ZM_DEV_GNDDUEL") != nullptr;

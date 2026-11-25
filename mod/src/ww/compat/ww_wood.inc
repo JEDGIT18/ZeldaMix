@@ -32,6 +32,7 @@
 // ww_parry.inc), ZM_DEV_WOODBACK="tx,ty,tz,rxDeg,ryDeg,rzDeg" (its place on his
 // back, cl_podA frame). Always traced: the draw / put-away sound, wall hits,
 // sword hits with their TP hit-sound type, the parry flash, the charged sound.
+// Included at file scope: the file opens namespace ww and namespace zm itself.
 
 namespace ww {
 namespace {
@@ -46,18 +47,25 @@ constexpr f32 kSwordScale = 0.546f;
 // sheath line (the sheath podms runs along podA +x)
 f32 s_back[6] = {-11.25f, 4.5f, 0.45f, 0.0f, 0.0f, 0.0f};
 
+// TP's Wooden Sword model on WW Link and where it was placed this frame.
 struct Wood {
+  // The resource heap the model was made in; a different heap means HD Link
+  // was reloaded and the model is made again.
   JKRHeap* heap = nullptr;
   J3DModelData* data = nullptr;
   J3DModel* model = nullptr;
+  // Set while loading and left set if the load failed (no retry on this heap).
   bool missing = false;
   bool placed = false;  // placed this frame (drawn instead of the Hero's Sword)
   bool in_hand = false;
   J3DModelData* pod_data = nullptr;  // cl whose sheath (podA) we hid
+  // The sword's base matrix this frame (hand or back, scaled).
   Mtx mtx;
 };
+// The one Wooden Sword; zm::ww_wood_draw_list reads it too.
 Wood s_wood;
 
+// Returns true when ZM_DEV_WOODTRACE is set (the place / tip trace).
 bool wood_trace() {
   static const bool s = std::getenv("ZM_DEV_WOODTRACE") != nullptr;
   return s;
