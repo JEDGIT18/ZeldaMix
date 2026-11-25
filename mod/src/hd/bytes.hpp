@@ -38,16 +38,16 @@ inline float bef32(const uint8_t* p) {
 class View {
  public:
   View() = default;
-  View(const uint8_t* data, size_t size) : m_data(data), m_size(size) {}
-  explicit View(const Bytes& b) : m_data(b.data()), m_size(b.size()) {}
+  View(const uint8_t* data, size_t size) : data_(data), size_(size) {}
+  explicit View(const Bytes& b) : data_(b.data()), size_(b.size()) {}
 
-  size_t size() const { return m_size; }
-  const uint8_t* data() const { return m_data; }
+  size_t size() const { return size_; }
+  const uint8_t* data() const { return data_; }
   const uint8_t* at(size_t off, size_t n = 1) const {
-    if (off + n > m_size || off + n < off) {
+    if (off + n > size_ || off + n < off) {
       throw FormatError("read past end of data at 0x" + hex(off));
     }
-    return m_data + off;
+    return data_ + off;
   }
   uint8_t u8(size_t off) const { return *at(off); }
   uint16_t u16(size_t off) const { return be16(at(off, 2)); }
@@ -57,7 +57,7 @@ class View {
   float f32(size_t off) const { return bef32(at(off, 4)); }
   bool magic(size_t off, const char* m) const {
     size_t n = std::strlen(m);
-    return off + n <= m_size && std::memcmp(m_data + off, m, n) == 0;
+    return off + n <= size_ && std::memcmp(data_ + off, m, n) == 0;
   }
   // FRES-style self-relative offset stored at `off`; returns 0 for null.
   size_t rel(size_t off) const {
@@ -66,8 +66,8 @@ class View {
   }
   std::string cstr(size_t off) const {
     std::string s;
-    while (off < m_size && m_data[off] != 0) {
-      s.push_back(static_cast<char>(m_data[off++]));
+    while (off < size_ && data_[off] != 0) {
+      s.push_back(static_cast<char>(data_[off++]));
     }
     return s;
   }
@@ -80,25 +80,25 @@ class View {
   }
 
  private:
-  const uint8_t* m_data = nullptr;
-  size_t m_size = 0;
+  const uint8_t* data_ = nullptr;
+  size_t size_ = 0;
 };
 
 // Append-only big-endian writer with patchable offsets.
 class Writer {
  public:
-  Bytes buf;
+  Bytes buf_;
 
-  size_t pos() const { return buf.size(); }
-  void u8(uint8_t v) { buf.push_back(v); }
+  size_t pos() const { return buf_.size(); }
+  void u8(uint8_t v) { buf_.push_back(v); }
   void u16(uint16_t v) {
-    buf.push_back(static_cast<uint8_t>(v >> 8));
-    buf.push_back(static_cast<uint8_t>(v));
+    buf_.push_back(static_cast<uint8_t>(v >> 8));
+    buf_.push_back(static_cast<uint8_t>(v));
   }
   void s16(int16_t v) { u16(static_cast<uint16_t>(v)); }
   void u32(uint32_t v) {
     for (int s = 24; s >= 0; s -= 8) {
-      buf.push_back(static_cast<uint8_t>(v >> s));
+      buf_.push_back(static_cast<uint8_t>(v >> s));
     }
   }
   void s32(int32_t v) { u32(static_cast<uint32_t>(v)); }
@@ -109,30 +109,30 @@ class Writer {
   }
   void bytes(const void* p, size_t n) {
     auto* b = static_cast<const uint8_t*>(p);
-    buf.insert(buf.end(), b, b + n);
+    buf_.insert(buf_.end(), b, b + n);
   }
   void str(const char* s) { bytes(s, std::strlen(s)); }
-  void zeros(size_t n) { buf.insert(buf.end(), n, 0); }
+  void zeros(size_t n) { buf_.insert(buf_.end(), n, 0); }
   void align(size_t a, uint8_t fill = 0) {
-    while (buf.size() % a) {
-      buf.push_back(fill);
+    while (buf_.size() % a) {
+      buf_.push_back(fill);
     }
   }
   // J3D pads sections with the string "This is padding data to align".
   void align_j3d(size_t a) {
     static const char pad[] = "This is padding data to align";
     size_t i = 0;
-    while (buf.size() % a) {
-      buf.push_back(static_cast<uint8_t>(pad[i++ % (sizeof(pad) - 1)]));
+    while (buf_.size() % a) {
+      buf_.push_back(static_cast<uint8_t>(pad[i++ % (sizeof(pad) - 1)]));
     }
   }
   void put16(size_t at, uint16_t v) {
-    buf[at] = static_cast<uint8_t>(v >> 8);
-    buf[at + 1] = static_cast<uint8_t>(v);
+    buf_[at] = static_cast<uint8_t>(v >> 8);
+    buf_[at + 1] = static_cast<uint8_t>(v);
   }
   void put32(size_t at, uint32_t v) {
     for (int i = 0; i < 4; ++i) {
-      buf[at + i] = static_cast<uint8_t>(v >> (24 - 8 * i));
+      buf_[at + i] = static_cast<uint8_t>(v >> (24 - 8 * i));
     }
   }
 };

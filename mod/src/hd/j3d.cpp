@@ -712,7 +712,7 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
   desc(11, 3);
   desc(13, 3);
   desc(0xFF, 0);
-  const size_t init_start = s.start + be32(&w.buf[offs + 0]);
+  const size_t init_start = s.start + be32(&w.buf_[offs + 0]);
   for (size_t i = 0; i < m.shapes.size(); ++i) {
     w.put16(init_start + i * 0x28 + 4, multi[i] ? 0 : list1);
   }
@@ -1770,7 +1770,7 @@ void write_tex1(Writer& w, const Model& m) {
     hw.u8(0);
     hw.u16(0);
     hw.u32(static_cast<uint32_t>(data_off));
-    std::memcpy(&w.buf[h], hw.buf.data(), 0x20);
+    std::memcpy(&w.buf_[h], hw.buf_.data(), 0x20);
   }
   s.end();
 }
@@ -1806,11 +1806,11 @@ Bytes write_bmd(const Model& m) {
   write_evp1(w, m);
   write_drw1(w, m);
   write_jnt1(w, m, bounds);
-  w.bytes(shp.buf.data(), shp.buf.size());
+  w.bytes(shp.buf_.data(), shp.buf_.size());
   write_mat3(w, m);
   write_tex1(w, m);
-  w.put32(8, static_cast<uint32_t>(w.buf.size()));
-  return std::move(w.buf);
+  w.put32(8, static_cast<uint32_t>(w.buf_.size()));
+  return std::move(w.buf_);
 }
 
 Bytes write_bti(const Texture& t) {
@@ -1838,7 +1838,7 @@ Bytes write_bti(const Texture& t) {
   w.u16(0);
   w.u32(0x20);  // image right after the header
   w.bytes(t.data.data(), t.data.size());
-  return std::move(w.buf);
+  return std::move(w.buf_);
 }
 
 // ---------------- BCK ----------------
@@ -2034,8 +2034,8 @@ Bytes write_bck(const Anim& a) {
     w.f32(f);
   }
   s.end();
-  w.put32(8, static_cast<uint32_t>(w.buf.size()));
-  return std::move(w.buf);
+  w.put32(8, static_cast<uint32_t>(w.buf_.size()));
+  return std::move(w.buf_);
 }
 
 namespace {
@@ -2152,8 +2152,8 @@ Bytes write_brk(const ColorAnim& a) {
   }
   w.align_j3d(32);
   s.end();
-  w.put32(8, static_cast<uint32_t>(w.buf.size()));
-  return std::move(w.buf);
+  w.put32(8, static_cast<uint32_t>(w.buf_.size()));
+  return std::move(w.buf_);
 }
 
 Bytes write_bpk(const ColorAnim& a) {
@@ -2212,8 +2212,8 @@ Bytes write_bpk(const ColorAnim& a) {
   }
   w.align_j3d(32);
   s.end();
-  w.put32(8, static_cast<uint32_t>(w.buf.size()));
-  return std::move(w.buf);
+  w.put32(8, static_cast<uint32_t>(w.buf_.size()));
+  return std::move(w.buf_);
 }
 
 // J3D1btp1 / TPT1 (J3DAnmTexPatternFullData): table of (frame count, value
@@ -2266,8 +2266,8 @@ Bytes write_btp(const TexPatternAnim& a) {
   write_names(w, names);
   w.align_j3d(32);
   s.end();
-  w.put32(8, static_cast<uint32_t>(w.buf.size()));
-  return std::move(w.buf);
+  w.put32(8, static_cast<uint32_t>(w.buf_.size()));
+  return std::move(w.buf_);
 }
 
 Bytes write_btk(const TexSrtAnim& a) {
@@ -2428,8 +2428,8 @@ Bytes write_btk(const TexSrtAnim& a) {
   }
   w.align_j3d(32);
   s.end();
-  w.put32(8, static_cast<uint32_t>(w.buf.size()));
-  return std::move(w.buf);
+  w.put32(8, static_cast<uint32_t>(w.buf_.size()));
+  return std::move(w.buf_);
 }
 
 }  // namespace hd::j3d

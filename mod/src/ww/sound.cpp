@@ -261,13 +261,13 @@ bool load_data() {
 
 class WwWaveHandle : public JASWaveHandle {
  public:
-  const Wave* wave = nullptr;
+  const Wave* wave_ = nullptr;
   const JASWaveInfo* getWaveInfo() const override {
-    return wave ? &wave->info : nullptr;
+    return wave_ ? &wave_->info : nullptr;
   }
   intptr_t getWavePtr() const override { return 0; }
   void const* getAramBaseAddress() const override {
-    return wave ? wave->samples : nullptr;
+    return wave_ ? wave_->samples : nullptr;
   }
 };
 std::vector<WwWaveHandle> g_handles;
@@ -1373,7 +1373,7 @@ void ensure_running() {
   g_installed = true;
   g_handles.resize(g_data.waves.size());
   for (size_t i = 0; i < g_data.waves.size(); ++i) {
-    g_handles[i].wave = &g_data.waves[i];
+    g_handles[i].wave_ = &g_data.waves[i];
   }
   g_update.cmd.setPortCmd(audio_update, &g_update);
   g_install.cmd.setPortCmd(install_on_audio_thread, &g_install);

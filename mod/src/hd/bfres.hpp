@@ -211,8 +211,8 @@ class File {
   VertexBuffer read_vertex_buffer(size_t off) const;
   Curve read_curve(size_t off) const;
 
-  Bytes m_bytes;
-  View v;
+  Bytes bytes_;
+  View v_;
 };
 
 }  // namespace hd::bfres

@@ -165,37 +165,37 @@ class ZmRestore : public J2DPane {
 class ZmButton : public J2DPane {
  public:
   ZmButton(J2DPane* src, const JGeometry::TBox2<f32>& box)
-      : J2DPane(kTag, box), mSrc(src) {}
+      : J2DPane(kTag, box), src_(src) {}
   // Save's children under this pane while it draws, with this button's label
   // and look
   void drawSelf(f32, f32, Mtx*) override {
     restore();  // (a draw that never reached the restorer)
-    if (mSrc == nullptr || mRestore == nullptr) {
+    if (src_ == nullptr || restore_ == nullptr) {
       return;
     }
-    if (!mBoxSet) {
+    if (!box_set_) {
       // its box (TP's cursor frame, the clip) where its drawing is: Save's
       // global box moved as far as this pane's translation is from Save's (J2D
       // draws the children from the translations; the box came out offset by
       // the layout's set-up); from the second frame on (the menu fades in)
-      mBoxSet = true;
-      const auto& sg = mSrc->getGlbBounds();
+      box_set_ = true;
+      const auto& sg = src_->getGlbBounds();
       const auto& mg = getGlbBounds();
       const f32 dx =
-                    sg.i.x + (getTranslateX() - mSrc->getTranslateX()) - mg.i.x,
+                    sg.i.x + (getTranslateX() - src_->getTranslateX()) - mg.i.x,
                 dy =
-                    sg.i.y + (getTranslateY() - mSrc->getTranslateY()) - mg.i.y;
+                    sg.i.y + (getTranslateY() - src_->getTranslateY()) - mg.i.y;
       mBounds.addPos(JGeometry::TVec2<f32>(dx, dy));
-      mRestore->mBounds = mBounds;
+      restore_->mBounds = mBounds;
       g_cursorAgain = true;
       ::zm::dev("collect: Switch Link box moved ({:+.0f}, {:+.0f})", dx, dy);
     }
-    for (JSUTreeIterator<J2DPane> it(mSrc->getFirstChild());
-         it != mSrc->getEndChild(); ++it) {
-      mMoved.push_back(it.getObject());
+    for (JSUTreeIterator<J2DPane> it(src_->getFirstChild());
+         it != src_->getEndChild(); ++it) {
+      moved_.push_back(it.getObject());
     }
-    for (J2DPane* c : mMoved) {
-      insertChild(mRestore, c);
+    for (J2DPane* c : moved_) {
+      insertChild(restore_, c);
     }
     for (u64 t :
          {MULTI_CHAR('f_sav_0'), MULTI_CHAR('f_sav_1'), MULTI_CHAR('f_sav_2'),
@@ -205,7 +205,7 @@ class ZmButton : public J2DPane {
         continue;
       }
       TEXT_SPAN s = tb->getStringPtr();
-      mTexts.push_back({tb, std::string(s.buffer ? s.buffer : ""),
+      texts_.push_back({tb, std::string(s.buffer ? s.buffer : ""),
                         tb->getCharColor(), tb->getGradColor()});
       copy_text(s, g_look.label.c_str());
       if (g_look.picked != 0 && link_switch_pending() &&
@@ -216,8 +216,8 @@ class ZmButton : public J2DPane {
       }
     }
     if (!link_switch_allowed()) {  // greyed: dimmed
-      for (J2DPane* c : mMoved) {
-        set_alpha_tree(c, &mAlphas, static_cast<f32>(g_look.dim) / 255.0f);
+      for (J2DPane* c : moved_) {
+        set_alpha_tree(c, &alphas_, static_cast<f32>(g_look.dim) / 255.0f);
       }
     }
     // narrow windows (taller than 4:3): TP's layout narrows there and its text
@@ -226,56 +226,57 @@ class ZmButton : public J2DPane {
     // the plates once their room is short (3/4 of the squeeze, from 4:3 down)
     const f32 squeeze = mDoGph_gInf_c::getAspect() / (4.0f / 3.0f);
     if (squeeze < 0.75f) {
-      for (J2DPane* c : mMoved) {
+      for (J2DPane* c : moved_) {
         if (c->mInfoTag != MULTI_CHAR('sa_tex_n')) {
           continue;
         }
-        mTextScale = {c, c->getScaleX()};
+        text_scale_ = {c, c->getScaleX()};
         c->scale(c->getScaleX() * squeeze / 0.75f, c->getScaleY());
       }
     }
-    mGrafted = true;
+    grafted_ = true;
   }
   void drawSelf(f32, f32) override {}
   // Save's children back home (ZmRestore, the last child, after they drew)
   void restore() {
-    if (!mGrafted) {
+    if (!grafted_) {
       return;
     }
-    for (auto& a : mAlphas) {
+    for (auto& a : alphas_) {
       a.first->setAlpha(a.second);
     }
-    if (mTextScale.first != nullptr) {
-      mTextScale.first->scale(mTextScale.second, mTextScale.first->getScaleY());
-      mTextScale = {nullptr, 1.0f};
+    if (text_scale_.first != nullptr) {
+      text_scale_.first->scale(text_scale_.second,
+                               text_scale_.first->getScaleY());
+      text_scale_ = {nullptr, 1.0f};
     }
-    for (auto& t : mTexts) {
+    for (auto& t : texts_) {
       copy_text(t.tb->getStringPtr(), t.text.c_str());
       t.tb->setCharColor(t.c0);
       t.tb->setGradColor(t.c1);
     }
-    for (J2DPane* c : mMoved) {
-      mSrc->appendChild(c);
+    for (J2DPane* c : moved_) {
+      src_->appendChild(c);
     }
-    mAlphas.clear();
-    mTexts.clear();
-    mMoved.clear();
-    mGrafted = false;
+    alphas_.clear();
+    texts_.clear();
+    moved_.clear();
+    grafted_ = false;
   }
-  J2DPane* mSrc;
-  bool mBoxSet = false;
-  ZmRestore* mRestore = nullptr;
-  bool mGrafted = false;
-  std::vector<J2DPane*> mMoved;
+  J2DPane* src_;
+  bool box_set_ = false;
+  ZmRestore* restore_ = nullptr;
+  bool grafted_ = false;
+  std::vector<J2DPane*> moved_;
   struct Text {
     J2DTextBox* tb;
     std::string text;
     JUtility::TColor c0, c1;
   };
-  std::vector<Text> mTexts;
-  std::vector<std::pair<J2DPane*, u8>> mAlphas;
+  std::vector<Text> texts_;
+  std::vector<std::pair<J2DPane*, u8>> alphas_;
   // (the label's plate text narrowed: narrow windows)
-  std::pair<J2DPane*, f32> mTextScale{nullptr, 1.0f};
+  std::pair<J2DPane*, f32> text_scale_{nullptr, 1.0f};
 };
 
 void ZmRestore::drawSelf(f32, f32, Mtx*) {
@@ -310,12 +311,12 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
     const JGeometry::TBox2<f32> box = save->mBounds;
     // (TP's heap: deleted with TP's screen, its pane tree)
     ZmButton* b = JKR_NEW ZmButton(save, box);
-    b->mRestore = JKR_NEW ZmRestore(box);
-    b->appendChild(b->mRestore);
+    b->restore_ = JKR_NEW ZmRestore(box);
+    b->appendChild(b->restore_);
     // (J2DPane::appendChild moves a new child by the parent's box origin:
     // placed after)
     row->appendChild(b);
-    b->mRestore->translate(0.0f, 0.0f);
+    b->restore_->translate(0.0f, 0.0f);
     b->translate(0.5f * (ts + to), save->getTranslateY());
     save->translate(ts - g_look.spread, save->getTranslateY());
     opt->translate(to + g_look.spread, opt->getTranslateY());
@@ -452,7 +453,7 @@ void on_wait_proc(ModContext*, void* args, void*, void*) {
   const bool a = mine && dMw_A_TRIGGER();
   // (TP: nothing at (2, 5) on A; the cursor moves otherwise)
   CollectWaitProc::g_orig(c);
-  if (g_cursorAgain && g_button != nullptr && g_button->mBoxSet) {
+  if (g_cursorAgain && g_button != nullptr && g_button->box_set_) {
     g_cursorAgain = false;
     if (on_button(c)) {
       c->cursorPosSet();

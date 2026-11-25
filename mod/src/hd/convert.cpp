@@ -986,14 +986,14 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
     blk.bytes(jpc.data() + stub + 0xC, 0x14);
     blk.bytes(bti.data(), bti.size());
     blk.align(0x20);
-    const uint32_t size = static_cast<uint32_t>(blk.buf.size());
-    blk.buf[4] = static_cast<uint8_t>(size >> 24);
-    blk.buf[5] = static_cast<uint8_t>(size >> 16);
-    blk.buf[6] = static_cast<uint8_t>(size >> 8);
-    blk.buf[7] = static_cast<uint8_t>(size);
-    w.bytes(blk.buf.data(), blk.buf.size());
+    const uint32_t size = static_cast<uint32_t>(blk.buf_.size());
+    blk.buf_[4] = static_cast<uint8_t>(size >> 24);
+    blk.buf_[5] = static_cast<uint8_t>(size >> 16);
+    blk.buf_[6] = static_cast<uint8_t>(size >> 8);
+    blk.buf_[7] = static_cast<uint8_t>(size);
+    w.bytes(blk.buf_.data(), blk.buf_.size());
   }
-  return std::move(w.buf);
+  return std::move(w.buf_);
 }
 
 // The stage particles WW Link uses himself (ww/particle_tu.cpp loads them as
@@ -1090,17 +1090,17 @@ Bytes link_scene_jpc(const bfres::File& f) {
   }
   Writer w;
   w.bytes(header.data(), header.size());
-  w.buf[8] = static_cast<uint8_t>(blocks.size() >> 8);
-  w.buf[9] = static_cast<uint8_t>(blocks.size());
-  w.buf[0xA] = static_cast<uint8_t>(tex_stubs.size() >> 8);
-  w.buf[0xB] = static_cast<uint8_t>(tex_stubs.size());
+  w.buf_[8] = static_cast<uint8_t>(blocks.size() >> 8);
+  w.buf_[9] = static_cast<uint8_t>(blocks.size());
+  w.buf_[0xA] = static_cast<uint8_t>(tex_stubs.size() >> 8);
+  w.buf_[0xB] = static_cast<uint8_t>(tex_stubs.size());
   for (const Bytes& b : blocks) {
     w.bytes(b.data(), b.size());
   }
   for (const Bytes& t : tex_stubs) {
     w.bytes(t.data(), t.size());
   }
-  return std::move(w.buf);
+  return std::move(w.buf_);
 }
 
 // Wind Waker's own sound data (JAudio v1, kept as-is in WWHD's
@@ -1247,7 +1247,7 @@ void write_manifest(const fs::path& out, const std::string& game_dir) {
       "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) +
       "\nsource=" + game_dir + "\n" + tunic_tag(out);
   w.str(text.c_str());
-  write_file((out / "manifest.txt").string(), w.buf);
+  write_file((out / "manifest.txt").string(), w.buf_);
 }
 
 }  // namespace
@@ -1306,7 +1306,7 @@ ConvertReport convert_all(const std::string& game_dir,
     if (!failed.empty()) {
       Writer fw;
       fw.str(failed.c_str());
-      write_file((out / "models_failed.txt").string(), fw.buf);
+      write_file((out / "models_failed.txt").string(), fw.buf_);
     }
     // Link.arc textures the player code reads directly (sword blur, lock-on
     // mark, casual clothes)
@@ -1354,7 +1354,7 @@ ConvertReport convert_all(const std::string& game_dir,
     } catch (const std::exception& e) {
       Writer ew;
       ew.str(e.what());
-      write_file((out / "always" / "failed.txt").string(), ew.buf);
+      write_file((out / "always" / "failed.txt").string(), ew.buf_);
     }
     // Wind Waker's magic jars (tww d_item_data: Always BDL mpoda small / mpodb
     // large), dropped for WW Link's magic (ww/tp_magic.cpp)
@@ -1367,7 +1367,7 @@ ConvertReport convert_all(const std::string& game_dir,
         ew.str(e.what());
         write_file(
             (out / "always" / (std::string(jar) + "_failed.txt")).string(),
-            ew.buf);
+            ew.buf_);
       }
     }
     // Wind Waker HD's item icons for the WW item ring (ww/tp_ring.cpp):
@@ -1379,7 +1379,7 @@ ConvertReport convert_all(const std::string& game_dir,
     } catch (const std::exception& e) {
       Writer ew;
       ew.str(e.what());
-      write_file((out / "icons" / "failed.txt").string(), ew.buf);
+      write_file((out / "icons" / "failed.txt").string(), ew.buf_);
     }
     // Textures HD moved out of the game code into ProgramTexture.szs (GameCube
     // kept them in the DOL): the hookshot's chain (tww d_a_hookshot.cpp
@@ -1499,7 +1499,7 @@ ConvertReport convert_all(const std::string& game_dir,
     } catch (const std::exception& e) {
       Writer ew;
       ew.str(e.what());
-      write_file((out / "lkd" / "failed.txt").string(), ew.buf);
+      write_file((out / "lkd" / "failed.txt").string(), ew.buf_);
     }
     // Material color animations (HD shader param anims, GameCube registers as
     // params): tev_colorN -> brk (TEV color register N), mat_color0 -> bpk
@@ -1578,7 +1578,7 @@ ConvertReport convert_all(const std::string& game_dir,
     } catch (const std::exception& e) {
       Writer ew;
       ew.str(e.what());
-      write_file((out / "sound" / "failed.txt").string(), ew.buf);
+      write_file((out / "sound" / "failed.txt").string(), ew.buf_);
     }
     // Wind Waker's common particles (charge sparks, spin swirl, hit sparks,
     // dust): common.jpc
@@ -1597,12 +1597,12 @@ ConvertReport convert_all(const std::string& game_dir,
       if (!missing.empty()) {
         Writer mw;
         mw.str(("textures not found:\n" + missing).c_str());
-        write_file((out / "particle" / "missing.txt").string(), mw.buf);
+        write_file((out / "particle" / "missing.txt").string(), mw.buf_);
       }
     } catch (const std::exception& e) {
       Writer ew;
       ew.str(e.what());
-      write_file((out / "particle" / "failed.txt").string(), ew.buf);
+      write_file((out / "particle" / "failed.txt").string(), ew.buf_);
     }
     write_manifest(out, game_dir);
     progress("Done", 1.0f);
