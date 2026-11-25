@@ -28,30 +28,9 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Execute",
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw",
                    int(daBoomerang_c*), BoomerangDraw);
 DEFINE_HOOK(&daBoomerang_c::setEffect, BoomerangSetEffect);
-
-namespace ww {
-// ww_actors.inc: false = not his boomerang
-bool zm_shell_execute(fopAc_ac_c* shell);
-bool zm_shell_draw(fopAc_ac_c* shell);
-// ww_horse.inc: TP Link's own on Epona, drawn as his WW one
-J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keep_scale);
-// ww_horse.inc: TP Link on Epona throwing TP's boomerang, he drawn
-bool zm_horse_shot_mode();
-// ww_horse.inc: his WW boomerang's flight pose and trail
-void zm_horse_boom_execute(fopAc_ac_c* tp);
-// ww_horse.inc: TP's boomerang thrown from Epona (its whole flight)
-bool zm_horse_boom_ours(fopAc_ac_c* tp);
-// ww_actors.inc
-void zm_boomerang_wind_touch(fopAc_ac_c* shell, fopAc_ac_c* touched);
-// ww_actors.inc
-bool zm_boomerang_wind_damage(fopAc_ac_c* shell, fopAc_ac_c* enemy, u8* atp);
-fopAc_ac_c* zm_boomerang_shell();  // ww_actors.inc
-// ww_actors.inc: the item's hit_damage_scale; < 0 when `shell` is not his
-f32 zm_shell_damage_scale(fopAc_ac_c* shell);
-}  // namespace ww
+#include "ww/player_tu.hpp"
 
 namespace zm {
-void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from);  // ww_body.inc
 
 // Creates TP's Gale Boomerang process at `pos` in room `room_no` (param 0:
 // held); returns it, or null.

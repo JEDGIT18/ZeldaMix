@@ -19,15 +19,9 @@ DEFINE_HOOK(&dCamera_c::Run, CameraRun);
 DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*),
                    CameraStore);
 #include "ww/ww_lockon_camera.hpp"
+#include "ww/player_tu.hpp"
 
 namespace zm {
-// ww_body.inc
-bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
-                   cXyz* eye, cXyz* center, f32* fovy);
-// ww_body.inc: his first-person bow view this frame
-bool ww_bow_camera_active();
-// the Shade's gift held up (ww_cs_shade.inc)
-bool ww_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy);
 
 namespace {
 // ---- the stick's reference while WW's view is on screen ----

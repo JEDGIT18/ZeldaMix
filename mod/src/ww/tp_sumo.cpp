@@ -21,15 +21,7 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel",
                    Z2SoundHandlePool*(Z2Creature*, JAISoundID*, s8),
                    CreatureVoiceLevel);
 #include "hooks.hpp"
-
-namespace ww {
-// ww_sumo.inc: true = his WW voice played instead
-bool zm_sumo_tp_voice(u32 tp_voice);
-// ww_board.inc: the same while he rides TP's ice leaf
-bool zm_board_tp_voice(u32 tp_voice);
-bool zm_horse_tp_voice(u32 tp_voice);  // ww_horse.inc: and on TP's Epona
-bool zm_wolf_tp_voice(u32 tp_voice);  // ww_wolf.inc: and in TP's transformation
-}  // namespace ww
+#include "ww/player_tu.hpp"
 
 namespace zm {
 // ww/tp_voices.cpp: every other TP Link voice

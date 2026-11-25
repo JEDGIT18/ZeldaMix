@@ -81,9 +81,9 @@
 #include "hooks.hpp"
 #include "ww/sound.hpp"
 #include "ww/resources.hpp"
+#include "ww/player_tu.hpp"
 
 namespace zm {
-bool link_tp_mode();  // ww_linkswitch.inc
 // Defined below (API).
 bool heros_charm_worn();
 bool heros_charm_mask_shown();

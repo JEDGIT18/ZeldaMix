@@ -17,20 +17,13 @@ DEFINE_HOOK(&daAlink_c::handleQuickTransform, AlinkQuickTransform);
 // manifest)
 DEFINE_HOOK_SYMBOL("dusk::getSettings", dusk::UserSettings&(), DuskGetSettings);
 #include "hooks.hpp"
+#include "ww/player_tu.hpp"
 
 namespace ww {
 class daPy_lk_c;
-// ww_wolf.inc
-// Runs orig (TP's handleQuickTransform) on TP Link with WW Link's state
-// mirrored.
-void zm_wolf_quick(daAlink_c* a, daPy_lk_c* b, void (*orig)(daAlink_c*));
-// After his frame: TP's forced change (the Palace of Twilight's mist).
-void zm_wolf_after_ww(daAlink_c* a, daPy_lk_c* b);  // ww_wolf.inc
 }  // namespace ww
 
 namespace zm {
-// WW Link's body; null while there is none.
-ww::daPy_lk_c* ww_body();  // ww_body.inc
 
 namespace {
 // WW Link ran Link last frame (the combos run before Link's execute)

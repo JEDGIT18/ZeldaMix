@@ -39,6 +39,7 @@
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_horse.h"
 #include "dev.hpp"
+#include "ww/player_tu.hpp"
 
 namespace ww {
 // ww/tp_horse_story.cpp
@@ -50,8 +51,6 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy);
 extern bool g_zmPadRaw;
 }  // namespace ww
 namespace zm {
-// Asks for a Switch Link swap, as picking the Collection screen's button.
-void link_switch_dev_request();  // ww_linkswitch.inc
 namespace {
 // One line of the script, as a span of ticks.
 struct PadEv {

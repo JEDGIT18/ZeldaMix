@@ -22,10 +22,9 @@
 #include "d/d_com_inf_game.h"
 #include "ww/sound.hpp"
 #include "ww/battle_music.hpp"
+#include "ww/player_tu.hpp"
 
 namespace zm {
-
-bool link_tp_mode();  // TP Link chosen (Switch Link)
 
 namespace {
 // JA_BGM_BATTLE_NORM's sequence (its sound table entry, offsetNo 17)

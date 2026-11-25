@@ -37,116 +37,9 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "ww/ww_lockon_camera.hpp"
 #include "ww/battle_music.hpp"
 #include "dev.hpp"
+#include "ww/player_tu.hpp"
 
-// lab previews (ww_cs_duel.inc)
-namespace ww {
-void zm_csduel_lab(daAlink_c* a);
-}  // namespace ww
-// lab: HORSE* tuning lines, camera on Epona (ww_horse.inc)
-namespace ww {
-void zm_horse_lab(daAlink_c* a);
-// Dev trace (HORSEDBG=2); `where` names the caller.
-void zm_horse_trace(const char* where);
-// On Epona: his hookshot's chain.
-void zm_horse_draw();
-// TP's clawshot pull off Epona runs.
-bool zm_horse_pulled(daAlink_c* a);
-}  // namespace ww
-// lab: TP event messages advance by themselves (ww_cs_scripted.inc)
-namespace ww {
-void zm_cs_autoa();
-}  // namespace ww
-// magic arrows on Epona (ww_actors.inc)
-namespace ww {
-void zm_horse_arrows_frame(bool puppet);
-}  // namespace ww
-// TP's wolf shell shrunk away on his way back (ww_wolf.inc)
-namespace ww {
-extern bool g_zmWolfShellOff;
-}  // namespace ww
-// dev WOLFDBG=2 (ww_wolf.inc)
-namespace ww {
-void zm_wolf_trace_tp(daAlink_c* a);
-}  // namespace ww
-// dev ZM_DEV_SANDTRACE (ww_sand.inc)
-namespace ww {
-void zm_sand_trace(daAlink_c* a);
-}  // namespace ww
-// dev ZM_DEV_BOSSFILE (ww_boss_lab.inc)
-namespace ww {
-void ww_lab_boss_tp(daAlink_c* a);
-}  // namespace ww
-// TP's boss body hang from his Clawshot (ww_hookactor.inc)
-namespace ww {
-bool zm_bosshang_tp_runs(daAlink_c* link);
-}  // namespace ww
-// TP's spinner ride status vs its keep (ww_spinner.inc)
-namespace ww {
-void zm_spinner_ride_guard(daAlink_c* a);
-}  // namespace ww
-// TP Link's proc back from WW's roll before TP runs him (ww_tproll.inc)
-namespace ww {
-void zm_tp_roll_restore(daAlink_c* a);
-}  // namespace ww
 namespace zm {
-// ww_body.inc: makes WW Link's body for this daAlink_c (a new one for a new
-// daAlink_c). False: no body (HD Link not loaded, or it failed to start; a
-// failed start is retried only for the next daAlink_c).
-bool ww_body_create(daAlink_c* alink);
-// ww_body.inc: runs one frame of WW Link onto daAlink_c. False: hand Link to
-// TP's own code this frame.
-bool ww_body_execute(daAlink_c* alink);
-// ww_body.inc: after TP's code ran Link, the body takes TP Link's pose so WW
-// Link resumes from there.
-void ww_body_follow(daAlink_c* alink);
-// ww_body.inc: WW Link drawn in TP Link's place while TP's code runs him (the
-// puppet). False: no body yet.
-bool ww_body_puppet(daAlink_c* alink);
-// ww_body.inc: WW Link's cl model; null while there is no body.
-J3DModel* ww_body_model();
-// ww_body.inc: fills `out` with up to `max` models to draw besides cl (hands,
-// items, effects) and returns their count. update[i]: recalculate the model's
-// matrices first; effect[i]: an unlit effect model.
-int ww_body_draw_list(J3DModel** out, bool* update, bool* effect, int max);
-// ww_body.inc: as ww_body_draw_list, for his first-person bow or hookshot view.
-int ww_body_draw_list_first_person(J3DModel** out, bool* update, bool* effect,
-                                   int max);
-// ww_body.inc: draws his item actors and queues his WW effects (aiming dot,
-// sword blur, particles).
-void ww_body_draw_effects();
-void ww_lantern_draw(daAlink_c* link);  // TP's Lantern in his hand / at his hip
-bool ww_body_own_event();               // his own event (bottle use)
-bool ww_body_out_of_air();  // TP's air meter ran out (Iron Boots under water)
-// TP's electric shock runs on him (ww_elec.inc)
-bool ww_body_shock_holds_death();
-void ww_body_shock_watch(daAlink_c* link, bool ww_ran);
-// TP's call grass and hawk procs (ww_whistle.inc)
-bool ww_whistle_tp_runs(daAlink_c* link);
-// TP's Goron / goat catch procs (ww_goroncatch.inc)
-bool ww_goroncatch_tp_runs(daAlink_c* link);
-// dev: thrown Gorons (ww_goroncatch.inc, ZM_DEV_CATCHTRACE)
-void ww_goroncatch_dev();
-// ww_body.inc: WW does not draw him now (first person, or TP's Hawkeye view).
-bool ww_body_hidden();
-// ww_body.inc: in his first-person bow view, the names of cl's materials to
-// draw (his sleeves); null when not in that view.
-const char* ww_body_first_person_material();
-// ww_shadow.inc
-// TP's real-time shadow cast by his models: list / effect / n as drawn with him
-// (ww_body_draw_list); cl_drawn: cl was drawn this frame.
-void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
-                         int n, bool cl_drawn);
-// ww_body.inc: the lab setup (ZM_DEV_* switches: sword, items, lab enemies,
-// cutscene labs). Called each frame Link is controllable.
-void ww_lab_setup(daAlink_c* alink);
-void ww_wood_lab(daAlink_c* link);  // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
-// TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
-void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
-void ww_tpshield_lab(daAlink_c* link);  // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
-// TP's wooden shields (ww_tpshield.inc)
-void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
-// a burning wooden shield darkened (ww_tpshield.inc)
-bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on);
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
@@ -186,17 +79,6 @@ ModResult install_magic_hooks(ModError* error);       // ww/tp_magic.cpp
 // ww/tp_collect.cpp (Switch Link button)
 ModResult install_collect_hooks(ModError* error);
 
-// ww_linkswitch.inc: TP Link plays this save file (Switch Link)
-bool link_tp_mode();
-void leaf_lab(daAlink_c* link);  // ww_dekuleaf.inc: lab LEAFDROP line
-// ww_mini_lab.inc: lab ZM_DEV_MINIFILE (miniboss tests)
-void ww_mini_lab(daAlink_c* link);
-// ww_linkswitch.inc: the picked swap, at the top of Link's execute
-void link_switch_frame(daAlink_c* link);
-// ww_linkswitch.inc: whether a swap is allowed now
-void link_switch_after(daAlink_c* link, const char* why);
-// ww_linkswitch.inc: WW Link posed in the Collection screen's preview
-bool link_preview_active();
 namespace {
 // dev (TP Link lab, ZM_DEV_TPLINK=1): ZM_DEV_TPANIM=f:HEX@FRAME,u:HEX@FRAME,...
 // poses TP Link for pose comparisons while his Dominion Rod is out - f =
