@@ -43,6 +43,7 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
+// Big-endian reads of WW's data (u32, u16, 24 bits, f32).
 u32 rd32(const u8* p) {
   return static_cast<u32>(p[0]) << 24 | static_cast<u32>(p[1]) << 16 |
          static_cast<u32>(p[2]) << 8 | p[3];
@@ -68,20 +69,23 @@ u32 ww_rand() {
   s1 = r;
   return r;
 }
+// A ww_rand value in [0, 1).
 f32 ww_rand01() {
   return static_cast<f32>(ww_rand() >> 8) / static_cast<f32>(1 << 24);
 }
 
 // ---- WW sound data ----
 
+// One WW wave: TP's wave info for it and its samples (in SoundData::aw).
 struct Wave {
   JASWaveInfo info;
   const u8* samples = nullptr;
 };
 
+// WW's sound data as load_data_now reads it from the HD cache.
 struct SoundData {
   bool tried = false, ok = false;
-  std::vector<u8> aaf, seq;
+  std::vector<u8> aaf, seq;           // JaiInit.aaf, se.bms
   std::vector<u8> bdt;                // every WW sequence (JaiSeq.bdt): music
   std::map<u32, std::vector<u8>> aw;  // wave archive bytes by wave-system ID
   u32 table = 0;                      // sound table (aaf chunk 1)
@@ -89,13 +93,16 @@ struct SoundData {
   std::unordered_map<u32, u32> ibnk;
   // wave ID (system << 16 | wave) -> wave slot
   std::unordered_map<u32, u16> slot_of;
-  std::vector<Wave> waves;
+  std::vector<Wave> waves;  // by wave slot
   u32 dispatch[16] = {};  // per category: `call table T [port 4]` table offset
   // by IBNK osc offset
   std::unordered_map<u32, std::unique_ptr<JASOscillator::Data>> oscs;
 };
+// Filled by the loader thread, used once g_loadState is 2 (bank_osc adds to
+// `oscs` later, on the audio thread).
 SoundData g_data;
 
+// Returns a file's bytes; empty if it is missing or cannot be read.
 std::vector<u8> read_all(const std::string& path) {
   std::vector<u8> b;
   std::FILE* f = std::fopen(path.c_str(), "rb");
@@ -147,6 +154,8 @@ void find_dispatch(SoundData& d) {
   }
 }
 
+// Reads and indexes WW's sound data, once: banks, wave archives and their
+// waves, the dispatch tables. Returns whether it is usable.
 bool load_data_now() {
   SoundData& d = g_data;
   if (d.tried) {
@@ -238,6 +247,7 @@ bool load_data_now() {
 // game state. A sound asked for before it is done is skipped.
 std::atomic<int> g_loadState{0};  // 0 not started, 1 loading, 2 done
 
+// Starts the loader thread, the first time only.
 void start_loading() {
   int expected = 0;
   if (g_loadState.compare_exchange_strong(expected, 1)) {
@@ -248,6 +258,8 @@ void start_loading() {
   }
 }
 
+// Returns whether the sound data is loaded and usable; until then starts the
+// loading (if not started) and returns false.
 bool load_data() {
   if (g_loadState.load() == 2) {
     return g_data.ok;
@@ -259,6 +271,7 @@ bool load_data() {
 // ---- TP side: WW's waves as a wave bank, WW's resolved instruments as a bank
 // ----
 
+// One WW wave as TP's wave handle: TP's channel plays its samples from memory.
 class WwWaveHandle : public JASWaveHandle {
  public:
   const Wave* wave_ = nullptr;
@@ -270,8 +283,10 @@ class WwWaveHandle : public JASWaveHandle {
     return wave_ ? wave_->samples : nullptr;
   }
 };
+// One per WW wave, by wave slot (made by ensure_running).
 std::vector<WwWaveHandle> g_handles;
 
+// TP's wave bank over g_handles (wave id = wave slot).
 class WwWaveBank : public JASWaveBank {
  public:
   WwWaveBank() : JASWaveBank(0xF0) {}
@@ -295,8 +310,10 @@ struct NoteParams {
   // a drum kit's note: at its wave's own pitch, whatever its key
   bool drum = false;
 };
+// Set by note_on just before JASBank::noteOn, which reads it through g_bank.
 NoteParams g_current;
 
+// TP's bank whose every instrument is g_current.
 class WwBank : public JASBank {
  public:
   WwBank() { assignWaveBank(&g_waveBank); }
@@ -368,9 +385,8 @@ f32 effect_y(const u8* e, bool sense, int key, int vel) {
          1.0f;
 }
 
-// Virtual bank + program + key + velocity -> wave and instrument parameters
-// (tww TBasicInst::getParam). A wave of a velocity region (tww TVmap): its
-// slot, volume and pitch into np. vm = the region, at a (the aaf).
+// A wave of a velocity region (tww TVmap): its slot, volume and pitch into np.
+// vm = the region, at a (the aaf).
 bool use_vmap(const u8* vm, NoteParams& np, u32 vbank, int prog, int key) {
   const auto s = g_data.slot_of.find(rd32(vm + 4));
   if (s == g_data.slot_of.end()) {
@@ -440,6 +456,8 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
   return false;
 }
 
+// Virtual bank + program + key + velocity -> wave and instrument parameters
+// (tww TBasicInst::getParam).
 bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
   const auto b = g_data.ibnk.find(vbank);
   if (b != g_data.ibnk.end() && prog >= 0xE4 && prog < 0xF0) {
@@ -508,20 +526,25 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
 struct Track;
 struct Sound;
 
+// A note of a track: TP's channel playing it (null once the channel stopped)
+// and the track that owns it (null: free).
 struct Note {
   JASChannel* ch = nullptr;
   Track* owner = nullptr;
   int slot = 0;
   s32 release_in = -1;  // ticks until release, -1 none
 };
+// Every sound's notes; a note with no channel and no owner is free.
 Note g_notes[192];
 
+// TP's channel callback: the note's channel is gone once it stops.
 void note_callback(u32 type, JASChannel*, JASDsp::TChannel*, void* data) {
   if (type == JASChannel::CB_STOP) {
     static_cast<Note*>(data)->ch = nullptr;
   }
 }
 
+// A track's volume, pitch or pan: moves to a target over `time` ticks.
 struct Param {
   f32 cur = 0.0f, step = 0.0f;
   s32 left = 0;
@@ -542,6 +565,8 @@ struct Param {
   }
 };
 
+// One sequence track (JAudio v1's track): program counter, call stack, loops,
+// registers, ports, wait, parameters, child tracks and notes.
 struct Track {
   Sound* sound = nullptr;
   Track* parent = nullptr;
@@ -559,8 +584,8 @@ struct Track {
   int lp = 0;
   u16 regs[64] = {};
   u16 ports[16] = {};
-  u16 flag = 0;
-  s32 wait = 0;
+  u16 flag = 0;  // what conditions test (register writes and some commands)
+  s32 wait = 0;  // ticks; -1 until wait_note ends
   Note* wait_note = nullptr;
   s8 transpose = 0;
   Param vol, pitch, pan;
@@ -572,9 +597,12 @@ struct Track {
   Note* notes[8] = {};
 };
 
+// One playing WW sound effect or music: its tracks (the first is the root) and
+// its volume, pitch and pan layers.
 struct Sound {
   u32 handle = 0, id = 0;
-  const Vec* pos_ptr = nullptr;
+  const Vec* pos_ptr = nullptr;  // where it plays (null: no position)
+  // level: sustained (stops once not refreshed); stop: stopping
   bool level = false, stop = false, voice = false;
   Clock::time_point refreshed;
   f32 info_vol = 1.0f, info_pitch = 1.0f;
@@ -605,6 +633,8 @@ std::recursive_mutex g_mutex;
 std::vector<std::unique_ptr<Sound>> g_sounds;
 u32 g_nextHandle = 1;
 
+// Adds a track to sound `s`, starting at `pc`; it inherits bank / program,
+// bend range and volume mode from `parent` (null: the root).
 Track* new_track(Sound* s, Track* parent, u32 pc) {
   s->tracks.push_back(std::make_unique<Track>());
   Track* t = s->tracks.back().get();
@@ -622,10 +652,13 @@ Track* new_track(Sound* s, Track* parent, u32 pc) {
   return t;
 }
 
+// Returns whether `n` is a note of `t` whose channel still plays.
 bool note_live(const Track* t, const Note* n) {
   return n && n->owner == t && n->ch;
 }
 
+// Releases the note in `t`'s note slot `slot` (release time `rel`) and frees
+// the slot.
 void release_note(Track* t, int slot, u16 rel) {
   Note* n = t->notes[slot];
   if (note_live(t, n)) {
@@ -637,6 +670,7 @@ void release_note(Track* t, int slot, u16 rel) {
   t->notes[slot] = nullptr;
 }
 
+// Stops `t` (may be null) and its child tracks, releasing their notes.
 void close_track(Track* t) {
   if (!t) {
     return;
@@ -651,6 +685,9 @@ void close_track(Track* t) {
   }
 }
 
+// Reads register `r`: 0x40 and up are the ports; 0x20-0x30 are views (bank,
+// program, registers 0 / 1 paired, child tracks running, free note slots, the
+// loop count).
 u16 read_reg(Track* t, u8 r) {
   if (r >= 0x40) {
     return t->ports[(r - 0x40) & 0xF];
@@ -679,6 +716,7 @@ u16 read_reg(Track* t, u8 r) {
     default: return r < 64 ? t->regs[r] : 0;
   }
 }
+// read_reg, with 0x23 = registers 4 and 5 as one 32-bit value.
 u32 read_reg32(Track* t, u8 r) {
   if (r == 0x23) {
     return static_cast<u32>(t->regs[4]) << 16 | t->regs[5];
@@ -686,6 +724,8 @@ u32 read_reg32(Track* t, u8 r) {
   return read_reg(t, r);
 }
 
+// Writes register `r` and sets the flag: registers 0-2 hold a byte (the flag
+// sign-extends it), 0x22 writes 0 and 1, 0x20 / 0x21 are read only here.
 void write_reg(Track* t, u8 r, u16 v) {
   u16 f = v;
   switch (r) {
@@ -711,6 +751,7 @@ void write_reg(Track* t, u8 r, u16 v) {
   t->flag = f;
 }
 
+// Returns whether condition `c` (its low 4 bits) holds for the track's flag.
 bool cond(Track* t, u8 c) {
   const u16 v = t->flag;
   switch (c & 0xF) {
@@ -724,6 +765,8 @@ bool cond(Track* t, u8 c) {
   }
 }
 
+// Per command 0xC0..0xFF: its argument count, and 2 bits per argument for its
+// size (0 u8, 1 u16, 2 24 bits, 3 a register); see args().
 constexpr u8 kArgs[64][2] = {
     {0, 0},    {2, 8},   {2, 8},    {1, 2}, {0, 0},    {0, 0}, {1, 0}, {1, 2},
     {0, 0},    {1, 1},   {0, 0},    {2, 0}, {2, 0xC},  {1, 0}, {1, 0}, {1, 3},
@@ -736,6 +779,7 @@ constexpr u8 kArgs[64][2] = {
 // simpleadsr's mask is 0x155 in tww (five u16 args); u8 storage above keeps the
 // low byte, see args().
 
+// Reads a sequence at its track's pc; `bad` once a read runs off its end.
 struct Reader {
   Track* t;
   const u8* s;
@@ -758,12 +802,15 @@ struct Reader {
   }
 };
 
+// Moves the track's volume, pitch and pan one tick.
 void tick_params(Track* t) {
   t->vol.tick();
   t->pitch.tick();
   t->pan.tick();
 }
 
+// A track's volume, pitch and pan with its parents' (volume: also the game's
+// layer volume of the root's child it descends from).
 f32 track_volume(const Track* t) {
   f32 v = 1.0f;
   for (; t; t = t->parent) {
@@ -789,6 +836,8 @@ f32 track_pan(const Track* t) {
   return p;
 }
 
+// Sets a channel's volume, pitch and pan from its sound's levels and its
+// track's.
 void apply_params(Sound* s, Track* t, JASChannel* ch) {
   ch->mParams.mVolume = s->info_vol * s->place_vol * s->anim_vol *
                         track_volume(t) *
@@ -856,6 +905,8 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
   return n;
 }
 
+// Reads command `op`'s arguments into `out` (kArgs; `extra` turns arguments
+// into register reads).
 void args(Reader& r, u8 op, u32 extra, u32* out) {
   const u8 count = kArgs[op - 0xC0][0];
   u32 mask = (op == 0xD8 ? 0x155u : kArgs[op - 0xC0][1]) | extra;
@@ -1004,6 +1055,9 @@ bool command(Reader& r, u8 op, u32 extra) {
   return false;
 }
 
+// A register operation (0xA0..0xAF, `p` its low nibble) on a destination
+// register: load, add, subtract, multiply, compare, shift, logic, negate,
+// random.
 void reg_op(Reader& r, u8 p) {
   Track* t = r.t;
   int i1, i2;
@@ -1231,6 +1285,8 @@ void run(Track* t) {
   }
 }
 
+// One tick of `t` (may be null) and its children: parameters, its wait, and
+// run once the wait is over.
 void tick_track(Track* t) {
   if (!t) {
     return;
@@ -1254,6 +1310,7 @@ void tick_track(Track* t) {
   }
 }
 
+// Returns whether `t` or a child track still runs or has a note playing.
 bool track_busy(const Track* t) {
   if (t->alive) {
     return true;
@@ -1271,6 +1328,7 @@ bool track_busy(const Track* t) {
   return false;
 }
 
+// Stops all of a sound's tracks and releases their notes.
 void stop_sound(Sound* s) {
   for (auto& t : s->tracks) {
     t->alive = false;
@@ -1283,7 +1341,7 @@ void stop_sound(Sound* s) {
 // TP's audio thread (port command, every DSP update): each sound advances by
 // its own sequence clock (tempo x timebase / 60 ticks a second: the SE sequence
 // 96, the battle theme 300).
-Clock::time_point g_last;
+Clock::time_point g_last;  // the last update (zero: none yet)
 
 void audio_update(JASPortArgs*) {
   std::lock_guard lock(g_mutex);
@@ -1356,16 +1414,22 @@ void audio_update(JASPortArgs*) {
   });
 }
 
+// A port command for TP's audio thread.
 struct UpdateCmd : JASPortArgs {
   JASPortCmd cmd{{&cmd}, nullptr, nullptr};
 };
+// g_update runs audio_update on every DSP update; g_install, run once on the
+// audio thread, adds it there.
 UpdateCmd g_update, g_install;
-bool g_installed = false;
+bool g_installed = false;  // ensure_running ran
 
+// Runs once on the audio thread: g_update joins TP's standing command list.
 void install_on_audio_thread(JASPortArgs*) {
   JASPortCmd::sCommandListStay.append(&g_update.cmd);
 }
 
+// The first time: makes the wave handles and starts audio_update on TP's audio
+// thread. Called with g_mutex held, once the data is loaded.
 void ensure_running() {
   if (g_installed) {
     return;
@@ -1396,6 +1460,7 @@ void place(const Vec* pos, f32& volume, f32& pan) {
   pan = std::clamp(0.5f + 0.5f * p.x / std::max(dist, 1.0f), 0.0f, 1.0f);
 }
 
+// Returns the sound with handle `h`, or null. Called with g_mutex held.
 Sound* find_handle(u32 h) {
   for (auto& s : g_sounds) {
     if (s->handle == h) {
@@ -1412,6 +1477,8 @@ struct LinkAudioState {
 
 }  // namespace
 
+// Starts loading the sound data in the background (when his body is created,
+// ww_body.inc).
 void ww_sound_preload() { start_loading(); }
 
 // ---- game thread API (ww_engine.inc / ww_anime_sound.inc) ----
@@ -1555,6 +1622,7 @@ bool ww_sound_alive(u32 handle) {
   return s != nullptr && !s->stop;
 }
 
+// Fades a music out over fade_seconds (0: at once), then stops it.
 void ww_music_stop(u32 handle, f32 fade_seconds) {
   std::lock_guard lock(g_mutex);
   if (Sound* s = find_handle(handle)) {
@@ -1564,6 +1632,7 @@ void ww_music_stop(u32 handle, f32 fade_seconds) {
   }
 }
 
+// Sets TP's music volume, applied to every WW music.
 void ww_music_volume(f32 volume) { g_musicVolume = volume; }
 
 // A music's fade level set directly (0..1), e.g. to follow another music's
@@ -1611,6 +1680,7 @@ u16 ww_sound_read_child_port(u32 handle, int child, int port) {
   return c ? c->ports[port & 0xF] : 0;
 }
 
+// Stops one sound (its notes are released on the audio thread).
 void ww_se_stop(u32 handle) {
   std::lock_guard lock(g_mutex);
   if (Sound* s = find_handle(handle)) {
@@ -1618,6 +1688,7 @@ void ww_se_stop(u32 handle) {
   }
 }
 
+// Stops every sound of WW sound id `id` (mDoAud_seStop).
 void ww_se_stop_id(u32 id) {
   std::lock_guard lock(g_mutex);
   for (auto& s : g_sounds) {
@@ -1627,6 +1698,7 @@ void ww_se_stop_id(u32 id) {
   }
 }
 
+// Stops every sound started at position `pos` (mDoAud_seDeleteObject).
 void ww_se_stop_pos(const Vec* pos) {
   std::lock_guard lock(g_mutex);
   for (auto& s : g_sounds) {
@@ -1636,12 +1708,14 @@ void ww_se_stop_pos(const Vec* pos) {
   }
 }
 
+// Returns whether a sound is still playing (not stopping).
 bool ww_se_alive(u32 handle) {
   std::lock_guard lock(g_mutex);
   const Sound* s = find_handle(handle);
   return s && !s->stop;
 }
 
+// Returns a sound's WW sound id, 0 once it is gone.
 u32 ww_se_id(u32 handle) {
   std::lock_guard lock(g_mutex);
   const Sound* s = find_handle(handle);
@@ -1678,8 +1752,9 @@ void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb) {
 // mDoAud_linkVoiceStart: voice type -> one of WW's JA_SE_LK_V_* variants
 // (sheets/ww_voices.json); one voice at a time, a new line cuts the last.
 namespace {
-u32 g_voice = 0;
+u32 g_voice = 0;  // the last voice's handle (0: none)
 }  // namespace
+// Returns the last voice's handle (it may have ended).
 u32 ww_voice_handle() { return g_voice; }
 
 void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
@@ -1721,6 +1796,7 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
   }
 }
 
+// mDoAud_setLinkSwordType / ShieldType / BootsType: his gear, for g_link.
 void ww_audio_link_sword(s32 type, s32 state) {
   g_link.sword = type, g_link.sword_state = state;
 }
@@ -1734,6 +1810,7 @@ bool ww_audio_gear_on_back() {
   return g_link.sword != 0 && g_link.sword_state == 2 && g_link.shield != 0 &&
          g_link.shield_state == 2;
 }
+// Returns whether his boots type (mDoAud_setLinkBootsType) is 1.
 bool ww_audio_heavy_boots() { return g_link.boots == 1; }
 
 }  // namespace zm

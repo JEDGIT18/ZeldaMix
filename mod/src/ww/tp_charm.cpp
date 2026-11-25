@@ -86,6 +86,7 @@ bool ww_link_shown();
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 // ww/sound.cpp
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
+// Defined below (API).
 bool heros_charm_worn();
 bool heros_charm_mask_shown();
 
@@ -99,6 +100,7 @@ constexpr u32 kSeEquipOn = 0x08B7, kSeEquipOff = 0x08B8;
 // (per-boss TP progress sources, critic r1)
 int boss_rank(s16 name) { return charm_boss_rank(name); }
 
+// Returns the save byte that holds the worn bit (unk29; see the file comment).
 u8& save_byte() {
   return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29;
 }
@@ -106,15 +108,18 @@ u8& save_byte() {
 // ---- max health: the highest seen per enemy ----
 struct Seen {
   s16 max = 0;
-  u32 frame = 0;
+  u32 frame = 0;  // the g_frame it was last seen
 };
+// Per enemy, by process id; an enemy the frame's scan misses is dropped.
 std::unordered_map<fpc_ProcID, Seen> g_seen;
-u32 g_frame = 0;
+u32 g_frame = 0;  // heros_charm_frame's count
 // this frame's boss (tp_charm_boss.cpp), found by the scan
 fopAc_ac_c* g_boss = nullptr;
-int g_bossRank = 99;
+int g_bossRank = 99;   // its place in the boss list (99: none)
 CharmBoss g_bossInfo;  // its progress / state
 
+// fopAcIt_Judge callback: an enemy's highest health, and the frame's boss
+// (the first in the boss list).
 void* scan_actor(void* p, void*) {
   fopAc_ac_c* a = static_cast<fopAc_ac_c*>(p);
   if (a == nullptr || !fopAcM_IsActor(a) || a->group != fopAc_ENEMY_e) {
@@ -139,12 +144,14 @@ void* scan_actor(void* p, void*) {
   return nullptr;
 }
 
+// Returns the highest health seen for `a`, 0 if it was never seen.
 int max_health(const fopAc_ac_c* a) {
   const auto it = g_seen.find(fopAcM_GetID(a));
   return it == g_seen.end() ? 0 : it->second.max;
 }
 
 // ---- the bars' state (WW's counters: sub_meter_class mUserArea fields) ----
+// The enemy bar (WW dMeter_zakoEnemyMove).
 struct Zako {
   int fade = 0;  // WW field_0x0560.mUserArea: 0..10
   // the target shown (kept while it fades out)
@@ -153,6 +160,7 @@ struct Zako {
   int hp = -1, max = -1;  // (traces)
 } g_zako;
 
+// The boss bar (WW dMeter_bossEnemyMove); hp / max are traces only.
 struct Boss {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
   int intro = 0;  // WW field_0x0448[0]: 0..30 (rise 10, fill 20)
@@ -166,6 +174,8 @@ struct Boss {
   int hp = -1, max = -1;
 } g_bossBar;
 
+// Returns whether the bars may show this frame (worn, WW Link shown, no TP
+// event, not the wolf).
 bool can_show() {
   if (!heros_charm_worn() || link_tp_mode() || !ww_link_shown()) {
     return false;
@@ -188,11 +198,13 @@ const bool g_markRead = [] {
   return true;
 }();
 
+// Returns whether ZM_DEV_CHARMTRACE is set.
 bool trace_on() {
   static const bool s_on = std::getenv("ZM_DEV_CHARMTRACE") != nullptr;
   return s_on;
 }
 
+// Lab ZM_DEV_CHARMWORN=1: the charm worn, once, when the player first exists.
 void lab_worn() {
   static bool s_done = false;
   if (s_done || daPy_getPlayerActorClass() == nullptr) {
@@ -252,6 +264,8 @@ void lab_poke() {
   }
 }
 
+// Once a frame: the enemy bar follows the Z-locked enemy (when `show`) and
+// fades in or out.
 void zako_frame(bool show) {
   dAttention_c* att = dComIfGp_getAttention();
   fopAc_ac_c* t = nullptr;
@@ -290,6 +304,7 @@ void zako_frame(bool show) {
   }
 }
 
+// Once a frame: the boss bar's fill, intro, fade, skull chatter and eye phases.
 void boss_frame(bool show) {
   // WW (dMeter_enemyMove): only once the boss's intro demo is over, not after
   // it is beaten; and only while Link is in its fight area (critic r1:
@@ -353,6 +368,8 @@ void boss_frame(bool show) {
 }
 
 // ---- drawing ----
+// Returns a new picture of charm/<name>.bti (WW resources), or null if it is
+// missing.
 J2DPicture* picture(const char* name) {
   u8* res = ww_res_load(std::string("charm/") + name + ".bti");
   if (res == nullptr) {
@@ -361,6 +378,7 @@ J2DPicture* picture(const char* name) {
   return new J2DPicture(reinterpret_cast<const ResTIMG*>(res));
 }
 
+// Fills (x0, y0)..(x1, y1) in colour (r, gr, b) at alpha `a` (0..255).
 void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr,
          int b, f32 a) {
   if (x1 <= x0 || y1 <= y0 || a <= 0.0f) {
@@ -421,6 +439,9 @@ f32 skull_lift(int frame) {
   return 0.0f;
 }
 
+// Draws the enemy bar beside the target's projected attention point (its last
+// good point while it fades); `s` = screen units per layout unit, `hud` = TP's
+// HUD alpha.
 void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
   if (g_zako.fade <= 0 || g_zako.id == fpcM_ERROR_PROCESS_ID_e) {
     return;
@@ -524,8 +545,11 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
   }
   return y1 - new_bottom;
 }
+// TP's meter draw of this frame (set by heros_charm_draw, read by draw_boss).
 const dMeter2Draw_c* g_drawMeter = nullptr;
 
+// Draws the boss bar at the bottom centre ((cx, cy): the screen's centre),
+// raised over TP's bottom HUD row when `s` is below scale_h (narrow window).
 void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
   const bool narrow = s < scale_h * 0.999f;
   const Boss& b = g_bossBar;
@@ -620,10 +644,13 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
 }  // namespace
 
 // ---- API ----
+// Worn: the save's worn bit, and the charm owned.
 bool heros_charm_worn() {
   return (save_byte() & kWornBit) != 0 && ww_item_owned(kRingHerosCharm);
 }
 
+// Button `btn` (0 X, 1 Y) pressed: when it holds the charm, toggles it worn
+// with WW's equip sound and returns 0; otherwise returns -1.
 int heros_charm_button(u8 btn) {
   if (btn > 1 || link_tp_mode() || ww_ring_select(btn) != kTpHerosCharm ||
       !ww_item_owned(kRingHerosCharm)) {
@@ -640,6 +667,7 @@ int heros_charm_button(u8 btn) {
   return 0;  // (FALSE: no proc, as WW's own non-proc items)
 }
 
+// Returns whether WW's mask shows on his head now (ww_body.inc's draw list).
 bool heros_charm_mask_shown() {
   if (!heros_charm_worn() || link_tp_mode()) {
     return false;
@@ -653,6 +681,9 @@ bool heros_charm_mask_shown() {
          dDemo_c::getActor(pl->demoActorID) == nullptr;
 }
 
+// Once a frame, from the magic meter (tp_magic.cpp): enemies' health, the
+// room's boss, both bars' state. Charm not owned: the health seen and both
+// bars are cleared.
 void heros_charm_frame() {
   ++g_frame;
   lab_worn();
@@ -684,6 +715,8 @@ void heros_charm_frame() {
   }
 }
 
+// Draws both bars over TP's HUD (from the magic meter's draw, tp_magic.cpp);
+// `d` is TP's meter draw, nothing is drawn without it.
 void heros_charm_draw(dMeter2Draw_c* d) {
   if (g_zako.fade <= 0 && g_bossBar.fade <= 0) {
     return;

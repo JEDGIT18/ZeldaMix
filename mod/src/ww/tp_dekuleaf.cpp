@@ -56,6 +56,8 @@ bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
 // ww/tp_shade_lessons.cpp: the Hero's Shade and his magic ball (his lessons)
 bool shade_gust_target(s16 name);
 namespace {
+// The TP collider sources of the two winds (see the file comment), as a
+// capsule (the gust) and a sphere (the burst); shapes are set every frame.
 constexpr dCcD_SrcCps kGaleCps = {
     {
         {0, {{AT_TYPE_BOOMERANG, 0, 0x1B}, {0, 0}, 0}},
@@ -101,15 +103,20 @@ constexpr dCcD_SrcSph kTornadoSph = {
 // only it.
 constexpr int kBurstMax = 8;
 
+// The gust's TP colliders.
 struct Gust {
   dCcD_Stts stts;
   dCcD_Cps gale_cps, tornado_cps;
   dCcD_Sph gale_sph, tornado_sph[kBurstMax];
+  // the pot / bomb each burst sphere may reach (fpcM_ERROR_PROCESS_ID_e: none)
   fpc_ProcID burst_target[kBurstMax];
   bool ready = false;
 };
+// Made by gust() on first use, never freed.
 Gust* g_gust = nullptr;
 
+// Returns the gust's colliders, set up once Link exists; their owner is set to
+// this scene's Link on every call.
 Gust& gust() {
   if (g_gust == nullptr) {
     g_gust = new Gust();  // (mod heap: not TP's)
@@ -141,6 +148,7 @@ Gust& gust() {
   return g;
 }
 
+// Returns whether `o` is one of the GALE colliders.
 bool is_gale(const cCcD_GObjInf* o) {
   return g_gust != nullptr &&
          (o == &g_gust->gale_cps || o == &g_gust->gale_sph);
@@ -157,10 +165,13 @@ int burst_slot(const cCcD_GObjInf* o) {
   }
   return -1;
 }
+// Returns whether `o` is one of the TORNADO colliders.
 bool is_tornado(const cCcD_GObjInf* o) {
   return g_gust != nullptr && (o == &g_gust->tornado_cps || burst_slot(o) >= 0);
 }
 
+// The TP actors the GALE wind reaches (the file comment's list, and the Hero's
+// Shade in his lessons).
 bool gale_target(s16 name) {
   switch (name) {
     case fpcNm_Obj_Swpropeller_e:
@@ -179,6 +190,7 @@ bool gale_target(s16 name) {
     default: return shade_gust_target(name);
   }
 }
+// The TP actors the TORNADO wind reaches: pots and bombs.
 bool tornado_target(s16 name) {
   return name == fpcNm_Obj_Carry_e || name == fpcNm_NBOMB_e;
 }
@@ -225,8 +237,8 @@ bool leaf_gust_obj(const cCcD_GObjInf* o) {
   return is_gale(o) || is_tornado(o);
 }
 
-// Called by WW's code (port rules after its gust capsule / burst sphere are
-// Set) with their shape
+// Lab ZM_DEV_GUSTTRACE=1: traces the hits TP's collision recorded on the gust's
+// colliders.
 void trace_hits(Gust& g) {
   static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   if (!s_trace) {
@@ -258,6 +270,8 @@ f32 tornado_push() {
   return v;
 }
 
+// Called by WW's code (port rules after its gust capsule / burst sphere are
+// Set) with their shape
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
                   const cXyz& push) {
   Gust& g = gust();
@@ -286,6 +300,8 @@ void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
   dComIfG_Ccsp()->SetMass(&g.gale_cps, 1);
 }
 namespace {
+// burst_search's data (fopAcM_Search): up to kBurstMax pots / bombs within
+// `reach` of `center`.
 struct BurstSearch {
   cXyz center;
   f32 reach;
@@ -303,6 +319,8 @@ void* burst_search(void* p, void* data) {
 }
 }  // namespace
 
+// The burst sphere's part, as fan_wind_cps: TP's gale sphere at its shape, and
+// a tornado sphere for each pot / bomb near it.
 void fan_wind_sph(const cXyz& center, f32 radius) {
   Gust& g = gust();
   if (!g.ready) {
@@ -354,6 +372,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
 // ~280 over ~1500 units). Base distance ZM_DEV_LEAFGALLERY=1,dist (default
 // 330).
 namespace {
+// fopAcM_Search callback: a TP bomb (NBOMB).
 void* find_bomb(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   return fopAcM_GetName(ac) == fpcNm_NBOMB_e ? ac : nullptr;
@@ -407,6 +426,8 @@ void bomb_lab() {
 }
 }  // namespace
 
+// The leaf's lab switches (bomb_lab, ZM_DEV_LEAFTORNADO, ZM_DEV_LEAFGALLERY
+// above); called by tp_ring.cpp's X / Y meter hook, spawning once 90 calls in.
 void dekuleaf_lab() {
   bomb_lab();
   static int s_frames = 0;
@@ -476,6 +497,8 @@ void dekuleaf_lab() {
 }
 
 namespace {
+// Hook (pre) of dCcS::SetAtTgGObjInf, lab ZM_DEV_HITSETRACE: traces each hit
+// of Link's attacks and his boomerang's.
 HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
   const bool set_tg = mods::arg<bool>(args, 2);
   dCcD_GObjInf* at =
@@ -505,6 +528,9 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
+// Hooks TP's AT / TG pair test (on_no_hit) and, for ZM_DEV_HITSETRACE, the hit
+// trace; a failed hook is only traced. Called once by install_hooks
+// (hooks.cpp).
 ModResult install_dekuleaf_hooks(ModError* error) {
   (void)error;
   if (mods::hook::replace<CcNoHitAtTg>(on_no_hit) != MOD_OK) {

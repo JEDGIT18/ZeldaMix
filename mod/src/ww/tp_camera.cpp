@@ -49,9 +49,10 @@ bool s_ctlOver = false;   // mControlledYaw is ours this frame
 cSAngle s_ctlTp;          // ... and TP's own
 bool s_fakeWas = false;   // TP's fake angle was on last frame
 bool s_fakeOurs = false;  // its yaw is the view on screen's
-cSAngle s_fakeYaw;
-cSAngle s_prevView;  // the view's yaw (eye -> centre) last frame
+cSAngle s_fakeYaw;        // ... the view's yaw when the fake angle started
+cSAngle s_prevView;       // the view's yaw (eye -> centre) last frame
 
+// Puts TP's own mControlledYaw back, before TP's Run uses it.
 void ctl_restore(dCamera_c* cam) {
   if (s_ctlOver) {
     cam->mControlledYaw = s_ctlTp;
@@ -59,6 +60,9 @@ void ctl_restore(dCamera_c* cam) {
   s_ctlOver = false;
 }
 
+// After TP's Run: points TP's mControlledYaw at the view on screen while
+// `shown` (WW's lock-on view is on screen this frame), or while a fake angle
+// that started then lasts. ctl_restore undoes it before the next Run.
 void ctl_follow_view(dCamera_c* cam, bool shown) {
   const cSAngle view(
       cM_atan2s(cam->mCenter.x - cam->mEye.x, cam->mCenter.z - cam->mEye.z));
@@ -127,6 +131,9 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
   s_prevView = view;
 }
 
+// Hook of dCamera_c::Run. For the player's camera, after TP's Run: WW's bow
+// view or the Shade's gift view replaces TP's (TP's own view is put back before
+// the next Run after a gift view), otherwise WW's lock-on camera may.
 void on_camera_run(ModContext*, void* args, void* retval, void*) {
   dCamera_c* cam = mods::arg<dCamera_c*>(args, 0);
   camera_class* c = dComIfGp_getCamera(0);
@@ -209,6 +216,8 @@ void on_camera_store(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
+// Hooks dCamera_c::Run and the camera's store (called once by install_hooks,
+// hooks.cpp).
 ModResult install_camera_hooks(ModError* error) {
   if (mods::hook::replace<CameraRun>(on_camera_run) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook dCamera_c::Run");
