@@ -1043,8 +1043,6 @@ fpc_ProcID g_galeKeese = fpcM_ERROR_PROCESS_ID_e;
 // more of them (ZM_DEV_BOKOBLIN_N), not traced
 fpc_ProcID g_labExtra[4] = {fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
                             fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
-void dev_stall_begin();  // devstall.cpp
-void dev_stall_end();    // devstall.cpp
 
 void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner);  // below
 

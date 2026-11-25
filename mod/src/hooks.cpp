@@ -36,6 +36,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "ww/particle_tu.hpp"
 #include "ww/ww_lockon_camera.hpp"
 #include "ww/battle_music.hpp"
+#include "dev.hpp"
 
 // lab previews (ww_cs_duel.inc)
 namespace ww {
@@ -88,11 +89,6 @@ namespace ww {
 void zm_tp_roll_restore(daAlink_c* a);
 }  // namespace ww
 namespace zm {
-// debug_dump.cpp: TP Link's first materials to the game log, once a session.
-void dump_tp_link_materials(daAlink_c* link);
-// dev: ZM_DEV_DEMODUMP=<dir> copies TP object + stage archives off the disc
-// (devdemodump.cpp)
-void dev_demo_dump();
 // ww_body.inc: makes WW Link's body for this daAlink_c (a new one for a new
 // daAlink_c). False: no body (HD Link not loaded, or it failed to start; a
 // failed start is retried only for the next daAlink_c).
@@ -190,9 +186,6 @@ ModResult install_magic_hooks(ModError* error);       // ww/tp_magic.cpp
 // ww/tp_collect.cpp (Switch Link button)
 ModResult install_collect_hooks(ModError* error);
 
-// Lab (ZM_DEV_KEYSTICK=1): the WASD stick in x / y. False: off, or no key held.
-bool dev_key_stick(float* x, float* y);  // devstick.cpp
-void dev_pad_script();                   // devpad.cpp (lab: ZM_DEV_PADSCRIPT)
 // ww_linkswitch.inc: TP Link plays this save file (Switch Link)
 bool link_tp_mode();
 void leaf_lab(daAlink_c* link);  // ww_dekuleaf.inc: lab LEAFDROP line

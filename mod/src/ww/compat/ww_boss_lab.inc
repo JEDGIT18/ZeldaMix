@@ -84,16 +84,7 @@
 // The aim is what a player's stick would do (the action itself is his own: his
 // item, TP's reactions); it only spares pad scripts the aiming by trial.
 //
-// Included in player_tu.cpp inside namespace ww, after ww_cannon.inc; it leaves
-// namespace ww briefly for declarations in namespace zm.
-}  // namespace ww
-// devpad.cpp
-namespace zm {
-extern float g_labStickX, g_labStickY;
-extern int g_labStickFrames;
-extern u32 g_labPress, g_labHold;
-}  // namespace zm
-namespace ww {
+// Included in player_tu.cpp inside namespace ww, after ww_cannon.inc.
 namespace zm_bosslab {
 // The command file's settings (its lines: the top of this file); read_file
 // fills a new one each time the file changes.

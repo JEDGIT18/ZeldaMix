@@ -38,6 +38,7 @@
 #include "d/d_camera.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_horse.h"
+#include "dev.hpp"
 
 namespace ww {
 // ww/tp_horse_story.cpp
