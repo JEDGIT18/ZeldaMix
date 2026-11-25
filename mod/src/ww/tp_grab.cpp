@@ -57,6 +57,8 @@ void settle_helmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
   helmet->m_carryAngleSpeed = 0x2000;
 }
 
+// Hook of daAlink_c::setForceGrab: while WW Link is active his WW grab takes
+// the actor (see the file comment); TP's own otherwise.
 void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   fopAc_ac_c* actor = mods::arg<fopAc_ac_c*>(args, 1);
@@ -99,6 +101,7 @@ int on_att_catch_request(dAttCatch_c* self, fopAc_ac_c* req, u8 item, f32 horiz,
   return r;
 }
 
+// Hook of dAttCatch_c::request: on_att_catch_request with the hook's arguments.
 void on_att_catch_request_hook(ModContext*, void* args, void* retval, void*) {
   const int r = on_att_catch_request(
       mods::arg<dAttCatch_c*>(args, 0), mods::arg<fopAc_ac_c*>(args, 1),
@@ -145,6 +148,9 @@ void on_kakashi_set_collision(ModContext*, void* args, void*, void*) {
   self->mCcCyl.SetH(self->mCylH + 80.0f);
 }
 
+// Hook of dAttention_c::setOwnerAttentionPos: while WW Link (not the wolf) is
+// active, the owner's point is at TP Link's height (the first part of the
+// comment above on_kakashi_set_collision).
 void on_att_owner_pos(ModContext*, void* args, void*, void*) {
   dAttention_c* self = mods::arg<dAttention_c*>(args, 0);
   AttOwnerPos::g_orig(self);
@@ -159,6 +165,8 @@ void on_att_owner_pos(ModContext*, void* args, void*, void*) {
 // tp_lift.cpp: a held TP load's collider at TP Link's hold point
 ModResult install_lift_hooks(ModError* error);
 
+// Installs the lift hooks (tp_lift.cpp), then this file's hooks (called once by
+// install_hooks, hooks.cpp).
 ModResult install_grab_hooks(ModError* error) {
   if (ModResult r = install_lift_hooks(error); r != MOD_OK) {
     return r;
