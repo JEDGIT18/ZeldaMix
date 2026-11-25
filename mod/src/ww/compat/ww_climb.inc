@@ -6,6 +6,7 @@
 // procVerticalJump -> procHangStart) with a real hop for the height above 170,
 // so he catches the ledge where WW's animations expect it (procHangStart puts
 // him at the ledge top; VJMP / VJMPCHA cover 170 of rise).
+// Included in player_tu.cpp inside namespace ww, after tww's player code.
 
 namespace {
 f32 s_vjBaseY = 0.0f;  // where the hop started
@@ -70,6 +71,8 @@ f32 zm_step_max(daPy_lk_c* b) {
   return s_max;
 }
 
+// End of procVerticalJump_init (port rule): keeps where the hop starts and how
+// far the ledge is above WW's jump-and-hang reach (0 when within it).
 void zm_vjump_init(daPy_lk_c* b) {
   s_vjBaseY = b->current.pos.y;
   s_vjExtra = std::max(0.0f, (b->m3724.y - b->current.pos.y) -
