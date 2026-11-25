@@ -4,11 +4,13 @@
 // push / pull with the stick through TP's dBgS::PushPullCallBack. The blocks
 // set TP's push-pull keep flag while they slide; zm_pushpull_keep mirrors it so
 // he follows the block like TP Link.
+// Included in player_tu.cpp inside namespace ww.
 
 // dev: ZM_DEV_PUSHBLOCK=1 - lab trace: R prompt changes and every TP push block
-// near him that moves ZM_DEV_MOVEBOX=type: a TP push/pull block (Obj_Movebox; 0
-// wood 1.5m, 1 stone 1.5m, 6 grave; no path or switch) 200 in front of Link,
-// squared to his facing
+// near him that moves
+// ZM_DEV_MOVEBOX=type: a TP push/pull block (Obj_Movebox; 0 wood 1.5m, 1 stone
+// 1.5m, 6 grave; no path or switch) 200 in front of Link, squared to his facing
+// Called from ww_lab_setup.
 void ww_lab_pushblock(::daAlink_c* alink) {
   static bool s_spawned = false;
   if (const char* v = std::getenv("ZM_DEV_MOVEBOX"); v && !s_spawned) {
