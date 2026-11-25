@@ -20,7 +20,9 @@ enum class Conv { Idle, Running, Done, Failed };
 
 // The conversion thread; joined by frame_update when it ends, or by shutdown.
 std::thread g_thread;
-// Written by the conversion thread when it ends, read each frame.
+// The conversion's state. The conversion thread writes Done or Failed when it
+// ends; the game thread writes the other changes (start_conversion,
+// frame_update) and reads it each frame.
 std::atomic<Conv> g_conv{Conv::Idle};
 // Guards g_msg and g_error, which the conversion thread writes.
 std::mutex g_msgMutex;

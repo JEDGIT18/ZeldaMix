@@ -81,9 +81,10 @@ void show_material(J3DModelData* md, const char* name, bool show) {
 // ww_sumo.inc: the sumo body in TP's sumo outfit
 void zm_sumo_look(daPy_lk_c* b);
 
-// Once a frame while he runs (ww_lab_setup) and after a Link switch: shows the
-// clothes of TP's equipped clothes item on `b` (may be null: nothing happens);
-// the tunic texture is swapped only when the wanted one changes.
+// Once a frame while he runs (ww_lab_setup), in the Collection screen's
+// preview (ww_linkswitch.inc) and while the sumo puppet is drawn (ww_sumo.inc):
+// shows the clothes of TP's equipped clothes item on `b` (may be null: nothing
+// happens); the tunic texture is swapped only when the wanted one changes.
 void zm_armour_tunic(daPy_lk_c* b) {
   if (!b || !b->mpCLModelData) {
     return;

@@ -1981,7 +1981,8 @@ void ww_sound_preload();  // ww/sound.cpp
 void ww_anim_preload();   // ww/resources.cpp
 
 // Makes the WW body for `alink` if there is none yet (a new daAlink_c gets a
-// new body) and returns true when g_body is set; false: no body this frame.
+// new body). Returns true at once when g_body is already set, without looking
+// at g_bodyFailed; false when making it failed or cannot start this frame.
 bool ww_body_create(daAlink_c* alink) {
   // his sounds load in the background (first use stalled a frame)
   ww_sound_preload();

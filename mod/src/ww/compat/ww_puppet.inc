@@ -8,7 +8,8 @@
 // zm_puppet_* parts procZmPuppet calls.
 
 cXyz g_zmPuppetLook;  // what he looks at in TP's event (zm_puppet_look)
-// He looks at g_zmPuppetLook (set by ww_headturn.inc for talks).
+// He looks at g_zmPuppetLook (set by ww_headturn.inc for talks and by
+// ww_horse_story.inc for the look on horseback).
 bool g_zmPuppetLookOn = false;
 // ITEMGET=up[,in]: the item he gets: over his hand, toward his head (tuning)
 f32 g_zmItemGetUp = 20.0f;

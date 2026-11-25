@@ -1,6 +1,6 @@
-// Developer trace file (see zm::dev in mod.hpp). Truncated when the mod loads;
-// every line is stamped with the seconds since the mod loaded and flushed, so
-// `tail -f` shows it live.
+// Developer trace file (see zm::dev in mod.hpp). Truncated when the first line
+// is written; every line is stamped with the seconds since the mod loaded and
+// flushed, so `tail -f` shows it live.
 
 #include <chrono>
 #include <cstdio>
