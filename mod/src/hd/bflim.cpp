@@ -27,7 +27,7 @@ uint32_t gx2_format_of(uint8_t f) {
 }
 }  // namespace
 
-BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
+BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override) {
   if (file.size() < 0x28) {
     throw FormatError("BFLIM: too small");
   }
@@ -42,29 +42,29 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
   s.height = be16(im + 0x0A);
   s.alignment = be16(im + 0x0C);
   const uint8_t fmt = im[0x0E];
-  const uint8_t tileSwizzle = im[0x0F];
-  s.imageSize = be32(im + 0x10);
+  const uint8_t tile_swizzle = im[0x0F];
+  s.image_size = be32(im + 0x10);
   s.format = gx2_format_of(fmt);
-  s.tileMode = tileSwizzle & 0x1F;
-  s.swizzle = static_cast<uint32_t>(tileSwizzle >> 5) << 8;
-  if (s.imageSize > file.size()) {
+  s.tile_mode = tile_swizzle & 0x1F;
+  s.swizzle = static_cast<uint32_t>(tile_swizzle >> 5) << 8;
+  if (s.image_size > file.size()) {
     throw FormatError("BFLIM: image size past file");
   }
   s.image = file.data();
   const bool bc = gx2_is_bcn(s.format);
-  const uint32_t wE = bc ? (s.width + 3) / 4 : s.width;
-  const uint32_t hE = bc ? (s.height + 3) / 4 : s.height;
+  const uint32_t w_e = bc ? (s.width + 3) / 4 : s.width;
+  const uint32_t h_e = bc ? (s.height + 3) / 4 : s.height;
   const uint32_t bytes = gx2_bpp(s.format) / 8;
-  if (pitchOverride) {
-    s.pitch = pitchOverride;
+  if (pitch_override) {
+    s.pitch = pitch_override;
   } else {
     // rows padded to the tile height (micro tile 8, 2D macro tile 16 rows),
     // pitch from the image size
-    const uint32_t tileH = s.tileMode >= 4 ? 16 : (s.tileMode >= 2 ? 8 : 1);
-    const uint32_t hA = (hE + tileH - 1) / tileH * tileH;
-    s.pitch = s.imageSize / (bytes * hA);
-    if (s.pitch < wE) {
-      s.pitch = wE;
+    const uint32_t tile_h = s.tile_mode >= 4 ? 16 : (s.tile_mode >= 2 ? 8 : 1);
+    const uint32_t h_a = (h_e + tile_h - 1) / tile_h * tile_h;
+    s.pitch = s.image_size / (bytes * h_a);
+    if (s.pitch < w_e) {
+      s.pitch = w_e;
     }
   }
   const Bytes lin = gx2_untile(s);
@@ -84,7 +84,7 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
     out.rgba.assign(static_cast<size_t>(s.width) * s.height * 4, 0);
     for (uint32_t y = 0; y < s.height; ++y) {
       std::memcpy(&out.rgba[static_cast<size_t>(y) * s.width * 4],
-                  &lin[static_cast<size_t>(y) * wE * 4], s.width * 4);
+                  &lin[static_cast<size_t>(y) * w_e * 4], s.width * 4);
     }
   }
   return out;

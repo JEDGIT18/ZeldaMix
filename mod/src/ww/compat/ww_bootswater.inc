@@ -272,15 +272,15 @@ void zm_boots_water_pre(daPy_lk_c* b) {
       cLib_addCalcAngleS(&b->current.angle.y, b->shape_angle.y, 2, 0x2000,
                          0x1000);
     }
-    const f32 maxSp = sw.mUnderwaterFallMaxSpeed * stick * stick;
+    const f32 max_sp = sw.mUnderwaterFallMaxSpeed * stick * stick;
     const f32 decel = sw.mForwardMaxSpeed < b->mNormalSpeed
                           ? sw.mDashDeceleration
                           : sw.mDeceleration;
-    if (maxSp < b->mNormalSpeed || maxSp == 0.0f) {
-      cLib_chaseF(&b->mNormalSpeed, maxSp,
-                  std::min(decel, b->mNormalSpeed - maxSp));
+    if (max_sp < b->mNormalSpeed || max_sp == 0.0f) {
+      cLib_chaseF(&b->mNormalSpeed, max_sp,
+                  std::min(decel, b->mNormalSpeed - max_sp));
     } else if (add != 0.0f) {
-      b->mNormalSpeed = std::min(maxSp, b->mNormalSpeed + add);
+      b->mNormalSpeed = std::min(max_sp, b->mNormalSpeed + add);
     } else {
       cLib_chaseF(&b->mNormalSpeed, 0.0f, decel);
     }
@@ -405,14 +405,14 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     }
   }
   // TP's mZ2Link.framework doesn't run while WW Link does (Z2LinkMgr.cpp:128,
-  // 142-150): sync inWater and drive the underwater bubbles loop when the
+  // 142-150): sync in_water and drive the underwater bubbles loop when the
   // camera is submerged (Iron Boots bottom-walk or Zora Armor underwater swim;
   // scaled by camera underwater depth ratio).
-  const bool inWater =
+  const bool in_water =
       s_zmWaterIn || (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) &&
                       !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100));
-  a->mZ2Link.setInWater(inWater);
-  if (inWater) {
+  a->mZ2Link.setInWater(in_water);
+  if (in_water) {
     // TP's audio manager through its exported pointer (JASGlobalInstance
     // singletons aren't shared with mods)
     ::Z2AudioMgr* audio = ::Z2AudioMgr::getInterface();
@@ -422,11 +422,11 @@ void zm_boots_water_frame(daPy_lk_c* b) {
             : 0.0f;
     if (ratio > 0.0f) {
       a->current.pos = b->current.pos;
-      const u32 mapInfo = (b->mAcch.ChkGroundHit() &&
-                           ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
-                              ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
-                              : 0;
-      zm_z2link_framework_once(a, mapInfo);
+      const u32 map_info = (b->mAcch.ChkGroundHit() &&
+                            ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
+                               ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
+                               : 0;
+      zm_z2link_framework_once(a, map_info);
       if (::JAISoundHandle* h = a->mZ2Link.startLinkSoundLevel(
               ::Z2SE_AL_UNDERWATER_BUBBLE, 0, -1);
           h != nullptr && *h) {
@@ -451,8 +451,8 @@ void zm_lava_check(daPy_lk_c* b) {
     return;
   }
   const int att0 = ::dComIfG_Bgsp().GetPolyAtt0(b->mAcch.m_wtr);
-  const bool voidFlag = (::dKy_pol_argument_get(&b->mAcch.m_wtr) & 0x80) != 0;
-  if (att0 != 6 && !voidFlag) {
+  const bool void_flag = (::dKy_pol_argument_get(&b->mAcch.m_wtr) & 0x80) != 0;
+  if (att0 != 6 && !void_flag) {
     return;
   }
   // TP's void water needs him under the surface (checkWaterPolygonUnder: pos.y
@@ -462,7 +462,7 @@ void zm_lava_check(daPy_lk_c* b) {
     return;
   }
   ::zm::dev("lava: into it (material {}, void {}) - TP's lava", att0,
-            int(voidFlag));
+            int(void_flag));
   if (att0 == 6) {
     if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
       a->current.pos = a->old.pos = a->field_0x3834 = b->current.pos;

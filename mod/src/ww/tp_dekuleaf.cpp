@@ -103,9 +103,9 @@ constexpr int kBurstMax = 8;
 
 struct Gust {
   dCcD_Stts stts;
-  dCcD_Cps galeCps, tornadoCps;
-  dCcD_Sph galeSph, tornadoSph[kBurstMax];
-  fpc_ProcID burstTarget[kBurstMax];
+  dCcD_Cps gale_cps, tornado_cps;
+  dCcD_Sph gale_sph, tornado_sph[kBurstMax];
+  fpc_ProcID burst_target[kBurstMax];
   bool ready = false;
 };
 Gust* g_gust = nullptr;
@@ -121,20 +121,20 @@ Gust& gust() {
     g.stts.Init(0xFF, 0xFF, link);
   }
   if (!g.ready && link != nullptr) {
-    g.galeCps.Set(kGaleCps);
-    g.tornadoCps.Set(kTornadoCps);
-    g.galeSph.Set(kGaleSph);
-    for (dCcD_GObjInf* o : {static_cast<dCcD_GObjInf*>(&g.galeCps),
-                            static_cast<dCcD_GObjInf*>(&g.tornadoCps),
-                            static_cast<dCcD_GObjInf*>(&g.galeSph)}) {
+    g.gale_cps.Set(kGaleCps);
+    g.tornado_cps.Set(kTornadoCps);
+    g.gale_sph.Set(kGaleSph);
+    for (dCcD_GObjInf* o : {static_cast<dCcD_GObjInf*>(&g.gale_cps),
+                            static_cast<dCcD_GObjInf*>(&g.tornado_cps),
+                            static_cast<dCcD_GObjInf*>(&g.gale_sph)}) {
       o->SetStts(&g.stts);
       o->OnAtNoHitMark();
     }
     for (int i = 0; i < kBurstMax; ++i) {
-      g.tornadoSph[i].Set(kTornadoSph);
-      g.tornadoSph[i].SetStts(&g.stts);
-      g.tornadoSph[i].OnAtNoHitMark();
-      g.burstTarget[i] = fpcM_ERROR_PROCESS_ID_e;
+      g.tornado_sph[i].Set(kTornadoSph);
+      g.tornado_sph[i].SetStts(&g.stts);
+      g.tornado_sph[i].OnAtNoHitMark();
+      g.burst_target[i] = fpcM_ERROR_PROCESS_ID_e;
     }
     g.ready = true;
   }
@@ -142,7 +142,8 @@ Gust& gust() {
 }
 
 bool is_gale(const cCcD_GObjInf* o) {
-  return g_gust != nullptr && (o == &g_gust->galeCps || o == &g_gust->galeSph);
+  return g_gust != nullptr &&
+         (o == &g_gust->gale_cps || o == &g_gust->gale_sph);
 }
 // burst sphere slot of o, or -1
 int burst_slot(const cCcD_GObjInf* o) {
@@ -150,14 +151,14 @@ int burst_slot(const cCcD_GObjInf* o) {
     return -1;
   }
   for (int i = 0; i < kBurstMax; ++i) {
-    if (o == &g_gust->tornadoSph[i]) {
+    if (o == &g_gust->tornado_sph[i]) {
       return i;
     }
   }
   return -1;
 }
 bool is_tornado(const cCcD_GObjInf* o) {
-  return g_gust != nullptr && (o == &g_gust->tornadoCps || burst_slot(o) >= 0);
+  return g_gust != nullptr && (o == &g_gust->tornado_cps || burst_slot(o) >= 0);
 }
 
 bool gale_target(s16 name) {
@@ -204,7 +205,7 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
       bool ok = is_gale(at) ? gale_target(name) : tornado_target(name);
       const int slot = burst_slot(at);
       // (its own pot / bomb only)
-      if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burstTarget[slot]) {
+      if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burst_target[slot]) {
         ok = false;
       }
       if (!ok) {
@@ -235,14 +236,14 @@ void trace_hits(Gust& g) {
     if (o->ChkAtHit()) {
       fopAc_ac_c* ac = o->GetAtHitAc();
       ::zm::dev("leaf gust: {} {} hit {:#x}", is_gale(o) ? "gale" : "tornado",
-                (o == &g.galeSph || burst_slot(o) >= 0) ? "burst" : "gust",
+                (o == &g.gale_sph || burst_slot(o) >= 0) ? "burst" : "gust",
                 ac ? static_cast<int>(fopAcM_GetName(ac)) : -1);
     }
   };
-  one(&g.galeCps);
-  one(&g.tornadoCps);
-  one(&g.galeSph);
-  for (dCcD_Sph& s : g.tornadoSph) {
+  one(&g.gale_cps);
+  one(&g.tornado_cps);
+  one(&g.gale_sph);
+  for (dCcD_Sph& s : g.tornado_sph) {
     one(&s);
   }
 }
@@ -276,13 +277,13 @@ void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
     vec.normalize();
     vec *= tornado_push();
   }
-  for (dCcD_Cps* c : {&g.galeCps, &g.tornadoCps}) {
+  for (dCcD_Cps* c : {&g.gale_cps, &g.tornado_cps}) {
     c->SetStartEnd(start, end);
     c->SetR(radius);
     c->SetAtVec(vec);
     dComIfG_Ccsp()->Set(c);
   }
-  dComIfG_Ccsp()->SetMass(&g.galeCps, 1);
+  dComIfG_Ccsp()->SetMass(&g.gale_cps, 1);
 }
 namespace {
 struct BurstSearch {
@@ -308,10 +309,10 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     return;
   }
   trace_hits(g);
-  g.galeSph.SetC(center);
-  g.galeSph.SetR(radius);
-  dComIfG_Ccsp()->Set(&g.galeSph);
-  dComIfG_Ccsp()->SetMass(&g.galeSph, 1);
+  g.gale_sph.SetC(center);
+  g.gale_sph.SetR(radius);
+  dComIfG_Ccsp()->Set(&g.gale_sph);
+  dComIfG_Ccsp()->SetMass(&g.gale_sph, 1);
   // TP's tornado wind, one sphere per pot / bomb near it, each pushing its own
   // away from the centre (TP's collision test still decides whether it is
   // inside; reach + 150 covers their colliders)
@@ -319,9 +320,9 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
   fopAcM_Search(burst_search, &b);
   static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   for (int i = 0; i < kBurstMax; ++i) {
-    dCcD_Sph& s = g.tornadoSph[i];
+    dCcD_Sph& s = g.tornado_sph[i];
     if (i >= b.n) {
-      g.burstTarget[i] = fpcM_ERROR_PROCESS_ID_e;
+      g.burst_target[i] = fpcM_ERROR_PROCESS_ID_e;
       s.ResetAtHit();
       continue;
     }
@@ -332,7 +333,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
     }
     away.normalize();
     away *= tornado_push();
-    g.burstTarget[i] = fopAcM_GetID(ac);
+    g.burst_target[i] = fopAcM_GetID(ac);
     s.SetC(center);
     s.SetR(radius);
     s.SetAtVec(away);
@@ -445,7 +446,7 @@ void dekuleaf_lab() {
     s16 proc;
     u32 param;
     f32 side, fwd, up;
-    s16 angleZ;
+    s16 angle_z;
   };
   const Obj kObjs[] = {
       // (switch type 1: lit while 0x7D is off)
@@ -466,7 +467,7 @@ void dekuleaf_lab() {
     cXyz pos(link->current.pos.x + f * sn + o.side * cs,
              link->current.pos.y + o.up,
              link->current.pos.z + f * cs - o.side * sn);
-    csXyz ang(0, static_cast<s16>(yaw + 0x8000), o.angleZ);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), o.angle_z);
     const fpc_ProcID id =
         fopAcM_create(o.proc, o.param, &pos, room, &ang, nullptr, -1);
     ::zm::dev("lab: leaf gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
@@ -476,30 +477,30 @@ void dekuleaf_lab() {
 
 namespace {
 HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
-  const bool setTg = mods::arg<bool>(args, 2);
+  const bool set_tg = mods::arg<bool>(args, 2);
   dCcD_GObjInf* at =
       static_cast<dCcD_GObjInf*>(mods::arg<cCcD_GObjInf*>(args, 5));
-  cCcD_Stts* atStts = mods::arg<cCcD_Stts*>(args, 7);
-  cCcD_Stts* tgStts = mods::arg<cCcD_Stts*>(args, 8);
-  fopAc_ac_c* atAc = atStts != nullptr ? atStts->GetAc() : nullptr;
-  if (!setTg || at == nullptr || atAc == nullptr) {
+  cCcD_Stts* at_stts = mods::arg<cCcD_Stts*>(args, 7);
+  cCcD_Stts* tg_stts = mods::arg<cCcD_Stts*>(args, 8);
+  fopAc_ac_c* at_ac = at_stts != nullptr ? at_stts->GetAc() : nullptr;
+  if (!set_tg || at == nullptr || at_ac == nullptr) {
     return HOOK_CONTINUE;
   }
   // (Link's own colliders, and his thrown boomerang's: its colliders belong to
   // TP's boomerang process)
-  if (atAc != daAlink_getAlinkActorClass() &&
-      fopAcM_GetName(atAc) != fpcNm_BOOMERANG_e) {
+  if (at_ac != daAlink_getAlinkActorClass() &&
+      fopAcM_GetName(at_ac) != fpcNm_BOOMERANG_e) {
     return HOOK_CONTINUE;
   }
-  fopAc_ac_c* tgAc = tgStts != nullptr ? tgStts->GetAc() : nullptr;
+  fopAc_ac_c* tg_ac = tg_stts != nullptr ? tg_stts->GetAc() : nullptr;
   const u8 se = at->GetAtSe();
   ::zm::dev(
       "his hit ({}): type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}",
-      atAc == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
+      at_ac == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
       at->GetAtType(), static_cast<int>(at->GetAtAtp()), static_cast<int>(se),
       static_cast<u32>(dCcD_GObjInf::getHitSeID(se, 0)),
       static_cast<int>(at->GetAtMtrl()),
-      tgAc ? static_cast<int>(fopAcM_GetName(tgAc)) : -1);
+      tg_ac ? static_cast<int>(fopAcM_GetName(tg_ac)) : -1);
   return HOOK_CONTINUE;
 }
 }  // namespace

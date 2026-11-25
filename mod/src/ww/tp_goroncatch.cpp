@@ -33,7 +33,7 @@ DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
 
 namespace ww {
 // ww_goroncatch.inc
-bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tpPos, cXyz* out);
+bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tp_pos, cXyz* out);
 f32 zm_gc_hold_w(fopAc_ac_c* t);
 s16 zm_gc_hold_turn(fopAc_ac_c* t);
 void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w);
@@ -135,11 +135,11 @@ void on_gra_throw_demo(ModContext*, void* args, void*, void*) {
 struct CowDraw {
   unsigned id = 0;
   bool cap = false;  // its body against its base, taken as the lift starts
-  Mtx bodyOnBase;
-  Mtx lastHeld;  // its body as last drawn held
+  Mtx body_on_base;
+  Mtx last_held;  // its body as last drawn held
   bool held = false;
   // fopAcStts_CULL_e cleared while cow_draw_body shifts baseTRMtx
-  bool hadCull = false;
+  bool had_cull = false;
   int post = -1;  // TP flight frames since the release (-1: none)
 };
 CowDraw s_cow;
@@ -172,19 +172,19 @@ void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {
 }
 // its joints calculated again so its body is drawn at D (its joint 0 left to
 // the animation: TP's flight placement of it is in D)
-void cow_draw_body(daCow_c* c, CMtxP D) {
+void cow_draw_body(daCow_c* c, CMtxP draw_mtx) {
   const u8 ji = c->mJointIndex;
   const cXyz jp = c->mJointPos;
   const cXyz pos = c->current.pos;
   c->mJointIndex = 0;
   J3DModel* m = c->mpMorf->getModel();
-  Mtx id, L, Linv, base;
+  Mtx id, joint_mtx, joint_inv, base;
   MTXIdentity(id);
   m->setBaseTRMtx(id);
   c->mpMorf->modelCalc();
-  MTXCopy(m->getAnmMtx(1), L);
-  MTXInverse(L, Linv);
-  MTXConcat(D, Linv, base);
+  MTXCopy(m->getAnmMtx(1), joint_mtx);
+  MTXInverse(joint_mtx, joint_inv);
+  MTXConcat(draw_mtx, joint_inv, base);
   m->setBaseTRMtx(base);
   c->mpMorf->modelCalc();
   c->mJointIndex = ji;
@@ -245,14 +245,14 @@ int on_cow_execute_impl(daCow_c* c) {
       ang.y = static_cast<s16>(
           ang.y +
           static_cast<int>(static_cast<f32>(ww::zm_gc_hold_turn(c)) * w));
-      const cXyz jointPos = c->mJointPos;
+      const cXyz joint_pos = c->mJointPos;
       const cXyz pos = c->current.pos;
       mDoMtx_stack_c::transS(held);
       mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
       mDoMtx_stack_c::ZXYrotM(ang);
       m->setBaseTRMtx(mDoMtx_stack_c::get());
       c->mpMorf->modelCalc();
-      c->mJointPos = jointPos;
+      c->mJointPos = joint_pos;
       c->current.pos = pos;
     }
     MtxP j = m->getAnmMtx(1);
@@ -262,7 +262,7 @@ int on_cow_execute_impl(daCow_c* c) {
   }
   // (held: how far up; after the release: how far still from TP's flight)
   f32 k = 0.0f;
-  Mtx D;
+  Mtx draw_mtx;
   if (holding) {
     // (the lift starts: its body against TP's base for it)
     if (!s_cow.cap || s_cow.id != id) {
@@ -274,7 +274,7 @@ int on_cow_execute_impl(daCow_c* c) {
       mDoMtx_stack_c::ZXYrotM(c->mSavedAngle);
       MTXCopy(mDoMtx_stack_c::get(), base);
       MTXInverse(base, inv);
-      MTXConcat(inv, m->getAnmMtx(1), s_cow.bodyOnBase);
+      MTXConcat(inv, m->getAnmMtx(1), s_cow.body_on_base);
     }
     ww::zm_gc_hold_spot(c, &held);
     csXyz ang = c->mSavedAngle;  // (level, turning with him)
@@ -284,10 +284,10 @@ int on_cow_execute_impl(daCow_c* c) {
     mDoMtx_stack_c::ZXYrotM(c->mGroundTransform);
     mDoMtx_stack_c::ZXYrotM(ang);
     Mtx hold;
-    MTXConcat(mDoMtx_stack_c::get(), s_cow.bodyOnBase, hold);
+    MTXConcat(mDoMtx_stack_c::get(), s_cow.body_on_base, hold);
     k = ww::zm_gc_hold_w(c);
-    mtx_blend(m->getAnmMtx(1), hold, k, D);
-    MTXCopy(D, s_cow.lastHeld);
+    mtx_blend(m->getAnmMtx(1), hold, k, draw_mtx);
+    MTXCopy(draw_mtx, s_cow.last_held);
     s_cow.held = true;
     s_cow.post = -1;
   } else if (s_cow.held && s_cow.id == id &&
@@ -300,12 +300,12 @@ int on_cow_execute_impl(daCow_c* c) {
             static_cast<f32>(ww::zm_gc_goat_fly_in());
     t = t * t * (3.0f - 2.0f * t);
     k = 1.0f - t;
-    mtx_blend(m->getAnmMtx(1), s_cow.lastHeld, k, D);
+    mtx_blend(m->getAnmMtx(1), s_cow.last_held, k, draw_mtx);
   } else {
     if (s_cow.id == id) {
-      if (s_cow.hadCull) {
+      if (s_cow.had_cull) {
         fopAcM_OnStatus(c, fopAcStts_CULL_e);
-        s_cow.hadCull = false;
+        s_cow.had_cull = false;
       }
       s_cow.held = false;
       s_cow.cap = false;
@@ -321,9 +321,9 @@ int on_cow_execute_impl(daCow_c* c) {
   // the held/blending cow (TP does the same in executeCrazyWait).
   if (fopAcM_CheckStatus(c, fopAcStts_CULL_e)) {
     fopAcM_OffStatus(c, fopAcStts_CULL_e);
-    s_cow.hadCull = true;
+    s_cow.had_cull = true;
   }
-  cow_draw_body(c, D);
+  cow_draw_body(c, draw_mtx);
   MtxP j = m->getAnmMtx(1);
   ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), k);
   return r;

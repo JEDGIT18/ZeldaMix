@@ -40,11 +40,11 @@ namespace zm {
 bool ww_bomb_is_his(fopAc_ac_c* bomb);   // ww_body.inc -> ww_bomb.inc
 bool ww_bomb_is_his_ptr(const void* p);  // ww_body.inc -> ww_bomb.inc
 // ww_body.inc -> ww_bomb.inc
-void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft);
+void ww_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left);
 void ww_bomb_fuse(fopAc_ac_c* bomb);     // ww_body.inc -> ww_bomb.inc
 void ww_bomb_explode(fopAc_ac_c* bomb);  // ww_body.inc -> ww_bomb.inc
 void ww_bomb_forget(fopAc_ac_c* bomb);   // ww_body.inc -> ww_bomb.inc
-void ww_sound(u32 wwSe, const Vec* pos, u32 param, s8 reverb);  // sound.cpp
+void ww_sound(u32 ww_se, const Vec* pos, u32 param, s8 reverb);  // sound.cpp
 
 namespace {
 // tp_bomb_explode_ww: the bomb about to be made explodes with WW's look

@@ -62,19 +62,20 @@ f32 s_zsFloor = kZsFloorWw;
 u32 s_zsFloorAt = 0;  // frame of the last swim under the surface
 
 void zm_zora_floor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw,
-                   bool zoraSwim) {
+                   bool zora_swim) {
   const u32 now = u32(g_Counter.mTimer);
   if (now - s_zsFloorAt > 1) {
     s_zsFloor = kZsFloorWw;
   }
   s_zsFloorAt = now;
-  if (zoraSwim) {
+  if (zora_swim) {
     s_zsFloor = kZsFloorWw;
   } else {
     cLib_addCalc(&s_zsFloor, sw->mStartHeight, 0.5f, 15.0f, 1.0f);
   }
   const f32 g = b->mAcch.GetGroundH();
-  if (g == -G_CM3D_F_INF || (!zoraSwim && b->mWaterY - g <= sw->mStartHeight) ||
+  if (g == -G_CM3D_F_INF ||
+      (!zora_swim && b->mWaterY - g <= sw->mStartHeight) ||
       b->current.pos.y - s_zsFloor >= g) {
     return;
   }
@@ -161,25 +162,25 @@ int zm_zora_swim_up(daPy_lk_c* b) {
   }
   const ::daAlinkHIO_swim_c1* sw = zm_tp_swim(a);
   // (A is Back / its own there: he only hovers or rises)
-  const bool hookAim = zm_swimhook_on(b);
-  if (hookAim) {
+  const bool hook_aim = zm_swimhook_on(b);
+  if (hook_aim) {
     s_zsTimer = 0;
   }
-  if (!hookAim) {
+  if (!hook_aim) {
     ::dComIfGp_setDoStatus(::BUTTON_STATUS_SWIM, 0);
   }
-  const bool held = !hookAim && b->doButton() != 0;
-  const bool wasSwimming = s_zsTimer > 0;
+  const bool held = !hook_aim && b->doButton() != 0;
+  const bool was_swimming = s_zsTimer > 0;
   if (held) {
     s_zsTimer = 30;
   }
-  const bool zoraSwim = held || s_zsTimer > 0;
+  const bool zora_swim = held || s_zsTimer > 0;
   if (!held && s_zsTimer > 0) {
     --s_zsTimer;
   }
-  const bool stickOn = b->mStickDistance > 0.05f;
-  if (zoraSwim) {
-    if (!wasSwimming) {  // starting: from his speed and heading now
+  const bool stick_on = b->mStickDistance > 0.05f;
+  if (zora_swim) {
+    if (!was_swimming) {  // starting: from his speed and heading now
       s_zsSpeed = b->mNormalSpeed;
       s_zsMax = sw->mUnderwaterMaxSpeed;
       s_zsYaw = b->shape_angle.y;
@@ -191,12 +192,12 @@ int zm_zora_swim_up(daPy_lk_c* b) {
       --s_zsDiveLock;
       cLib_addCalcAngleS(&s_zsPitch, 0x2800, 5, 0x1000, 0x100);
     } else {
-      const s16 target = stickOn ? s16(13653.0f * cM_scos(b->m34DC)) : 0;
+      const s16 target = stick_on ? s16(13653.0f * cM_scos(b->m34DC)) : 0;
       cLib_addCalcAngleS(&s_zsPitch, target, 5, 0x200, 0x80);
     }
     // turn: the stick's left / right (TP setSpeedAndAngleSwim, Zora swim)
     const s16 before = b->shape_angle.y;
-    if (stickOn) {
+    if (stick_on) {
       cLib_addCalcAngleS(&b->shape_angle.y,
                          s16(b->shape_angle.y + 16384.0f * cM_ssin(b->m34DC)),
                          sw->mUnderwaterTurnRate, sw->mUnderwaterMaxTurn,
@@ -249,7 +250,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
       b->speed.y = sw->mMaxFloatUpSpeed;
     }
   }
-  zm_zora_tilt(b, zoraSwim ? s_zsPitch : 0);
+  zm_zora_tilt(b, zora_swim ? s_zsPitch : 0);
   // TP checkSwimUpAction: rising near the surface, he surfaces
   if (b->speed.y >= 0.0f &&
       b->mWaterY - b->current.pos.y < sw->mFloatUpHeight) {
@@ -259,7 +260,7 @@ int zm_zora_swim_up(daPy_lk_c* b) {
     s_zsTilted = false;
     return b->procSwimUp_init(TRUE);
   }
-  zm_zora_floor(b, sw, zoraSwim);  // (TP: after that check)
+  zm_zora_floor(b, sw, zora_swim);  // (TP: after that check)
   return FALSE;
 }
 

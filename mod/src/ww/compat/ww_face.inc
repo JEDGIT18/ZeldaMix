@@ -7,8 +7,8 @@
 // HD's cl orders its materials differently from GameCube's cl.bdl (seven "ear"
 // materials first), so WW's material numbers for eyeL/eyeR and mouth become
 // name checks.
-inline bool ww_cl_mat_is(J3DModelData* data, u16 matID, const char* prefix) {
-  const char* name = data->getMaterialName()->getName(matID);
+inline bool ww_cl_mat_is(J3DModelData* data, u16 mat_id, const char* prefix) {
+  const char* name = data->getMaterialName()->getName(mat_id);
   return name && std::strncmp(name, prefix, std::strlen(prefix)) == 0;
 }
 
@@ -22,14 +22,15 @@ inline void ww_set_tex_mtx_animator(J3DModelData* data,
     return;
   }
   for (u16 no = 0; no < btk->getUpdateMaterialNum(); ++no) {
-    const u16 matID = btk->getUpdateMaterialID(no);
-    const u8 texMtxID = btk->getUpdateTexMtxID(no);
-    if (matID == 0xFFFF || texMtxID == 0xFF) {
+    const u16 mat_id = btk->getUpdateMaterialID(no);
+    const u8 tex_mtx_id = btk->getUpdateTexMtxID(no);
+    if (mat_id == 0xFFFF || tex_mtx_id == 0xFF) {
       continue;
     }
-    J3DMaterialAnm* anm = data->getMaterialNodePointer(matID)->getMaterialAnm();
+    J3DMaterialAnm* anm =
+        data->getMaterialNodePointer(mat_id)->getMaterialAnm();
     if (anm) {
-      anm->setTexMtxAnm(texMtxID, &anms[no]);
+      anm->setTexMtxAnm(tex_mtx_id, &anms[no]);
     }
   }
 }
@@ -45,20 +46,20 @@ void ww_face_frame(Body* b) {
     return;
   }
   for (u16 i = 0; i < btp->getUpdateMaterialNum(); ++i) {
-    const u16 matID = btp->getUpdateMaterialID(i);
-    if (matID == 0xFFFF) {
+    const u16 mat_id = btp->getUpdateMaterialID(i);
+    if (mat_id == 0xFFFF) {
       continue;
     }
-    const u8 texNo = btp->getAnmTable()[i].mTexNo;
+    const u8 tex_no = btp->getAnmTable()[i].mTexNo;
     if (J3DMaterialAnm* anm =
-            data->getMaterialNodePointer(matID)->getMaterialAnm()) {
-      anm->setTexNoAnm(texNo, &b->m_texNoAnms[i]);
+            data->getMaterialNodePointer(mat_id)->getMaterialAnm()) {
+      anm->setTexNoAnm(tex_no, &b->m_texNoAnms[i]);
     }
-    if (!ww_cl_mat_is(data, matID, "mouth")) {
+    if (!ww_cl_mat_is(data, mat_id, "mouth")) {
       // eyes and brows: their first EFB-alpha variant (damA) too, as WW does
       if (J3DMaterialAnm* anm =
-              data->getMaterialNodePointer(matID + 1)->getMaterialAnm()) {
-        anm->setTexNoAnm(texNo, &b->m_texNoAnms[i]);
+              data->getMaterialNodePointer(mat_id + 1)->getMaterialAnm()) {
+        anm->setTexNoAnm(tex_no, &b->m_texNoAnms[i]);
       }
     }
   }

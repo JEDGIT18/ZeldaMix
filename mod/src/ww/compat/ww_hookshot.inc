@@ -106,7 +106,7 @@ void zm_hookshot_chain_link() {
 
 // tww's daHookshot_shape::draw with the rebuilt link (placement and spin as tww
 // computes them): links 7 apart from `start` along the shape angles
-void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY,
+void zm_hookshot_chain_line(const cXyz& start, s16 ang_x, s16 ang_y,
                             int chain_count) {
   if (chain_count < 1) {
     return;
@@ -122,12 +122,13 @@ void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY,
   GXSetCurrentMtx(0);
 
   cXyz chain_pos = start;
-  cXyz chain_offset(7.0f * cM_scos(angX) * cM_ssin(angY), -7.0f * cM_ssin(angX),
-                    7.0f * cM_scos(angX) * cM_scos(angY));
+  cXyz chain_offset(7.0f * cM_scos(ang_x) * cM_ssin(ang_y),
+                    -7.0f * cM_ssin(ang_x),
+                    7.0f * cM_scos(ang_x) * cM_scos(ang_y));
   s16 z = (g_Counter.mTimer << 0x0C) + ((g_Counter.mTimer >> 0x04) & 0xFFF);
   for (int i = 0; i <= chain_count; ++i) {
     mDoMtx_stack_c::transS(chain_pos);
-    mDoMtx_stack_c::ZXYrotM(angX, angY, z);
+    mDoMtx_stack_c::ZXYrotM(ang_x, ang_y, z);
     z += (((((g_Counter.mTimer + i) << 0x0C) +
             (g_Counter.mTimer >> ((i & 0xF) + 1) & 0xFFF))) &
           0x1FFF) +
@@ -152,9 +153,9 @@ void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
 namespace {
 struct ZmHeldChain : J3DPacket {
   cXyz start;
-  s16 angX = 0, angY = 0;
+  s16 ang_x = 0, ang_y = 0;
   int count = 0;
-  void draw() override { zm_hookshot_chain_line(start, angX, angY, count); }
+  void draw() override { zm_hookshot_chain_line(start, ang_x, ang_y, count); }
 };
 ZmHeldChain g_heldChain;
 }  // namespace
@@ -162,8 +163,8 @@ ZmHeldChain g_heldChain;
 void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
   const cXyz d = to - from;
   g_heldChain.start = from;
-  g_heldChain.angX = cM_atan2s(-d.y, d.absXZ());
-  g_heldChain.angY = cM_atan2s(d.x, d.z);
+  g_heldChain.ang_x = cM_atan2s(-d.y, d.absXZ());
+  g_heldChain.ang_y = cM_atan2s(d.x, d.z);
   g_heldChain.count = int(d.abs() / 7.0f);
   if (g_heldChain.count < 1) {
     return;

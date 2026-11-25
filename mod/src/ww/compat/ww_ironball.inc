@@ -189,19 +189,19 @@ void zm_ironball_frame(daPy_lk_c* b) {
     // with a Link cut or of the original type, apart from the modes it names
     // (:757-761).
     const bool held = st == 0 || st == 8;
-    const u32 noHold = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_DAMAGE |
-                       daPy_lk_c::ModeFlg_WHIDE | daPy_lk_c::ModeFlg_HANG |
-                       daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB |
-                       daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER |
-                       daPy_lk_c::ModeFlg_CRAWL | daPy_lk_c::ModeFlg_IN_SHIP |
-                       daPy_lk_c::ModeFlg_SUBJECT;
+    const u32 no_hold = daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_DAMAGE |
+                        daPy_lk_c::ModeFlg_WHIDE | daPy_lk_c::ModeFlg_HANG |
+                        daPy_lk_c::ModeFlg_ROPE | daPy_lk_c::ModeFlg_CLIMB |
+                        daPy_lk_c::ModeFlg_SWIM | daPy_lk_c::ModeFlg_LADDER |
+                        daPy_lk_c::ModeFlg_CRAWL | daPy_lk_c::ModeFlg_IN_SHIP |
+                        daPy_lk_c::ModeFlg_SUBJECT;
     // (nor in the slip of a blow it blocked: TP's procGuardSlip keeps its hold
     // anime)
-    const bool noHoldProc = b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e &&
-                            b->mCurProc != daPy_lk_c::daPyProc_GUARD_SLIP_e &&
-                            (!b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) ||
-                             b->checkModeFlg(noHold));
-    if (st == 1 || st == 2 || st == 3 || (held && noHoldProc)) {
+    const bool no_hold_proc = b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e &&
+                              b->mCurProc != daPy_lk_c::daPyProc_GUARD_SLIP_e &&
+                              (!b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) ||
+                               b->checkModeFlg(no_hold));
+    if (st == 1 || st == 2 || st == 3 || (held && no_hold_proc)) {
       a->deleteEquipItem(TRUE, FALSE);
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
       ::zm::dev(
@@ -507,9 +507,9 @@ BOOL daPy_lk_c::procZmIronBall() {
       if (a->mItemVar0.field_0x3018 == 4 && under->checkPass(6.0f)) {
         a->mItemVar0.field_0x3018 = 5;
         mDoMtx_stack_c::ZXYrotS(a->mBodyAngle.x, a->shape_angle.y, 0);
-        Vec throwVec = {0.0f, a->mpHIO->mItem.mIronBall.m.mThrowSpeedY,
-                        a->mpHIO->mItem.mIronBall.m.mThrowSpeedZ};
-        mDoMtx_stack_c::multVec(&throwVec, a->field_0x3848);
+        Vec throw_vec = {0.0f, a->mpHIO->mItem.mIronBall.m.mThrowSpeedY,
+                         a->mpHIO->mItem.mIronBall.m.mThrowSpeedZ};
+        mDoMtx_stack_c::multVec(&throw_vec, a->field_0x3848);
         a->field_0x3022 = 0;
       }
       if (under->checkAnmEnd()) {

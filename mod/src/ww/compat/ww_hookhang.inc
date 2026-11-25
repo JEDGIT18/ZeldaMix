@@ -11,9 +11,9 @@
 
 // below
 fopAc_ac_c* zm_switch_hang_near(const cXyz& now, const cXyz& last, f32 rxz);
-bool zm_switch_hang_let_go(bool onGround);          // below
-fopAc_ac_c* zm_switch_hang_at(const cXyz& p);       // below
-bool zm_monkey_bars_at(const cXyz& p, f32* roofY);  // below
+bool zm_switch_hang_let_go(bool on_ground);          // below
+fopAc_ac_c* zm_switch_hang_at(const cXyz& p);        // below
+bool zm_monkey_bars_at(const cXyz& p, f32* roof_y);  // below
 int zm_hook_actor_arrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
 bool zm_hook_actor_roof_frame(daPy_lk_c* b);
 bool zm_hook_actor_roof_no_aim();
@@ -21,7 +21,7 @@ bool zm_hook_actor_roof_no_let_go(daPy_lk_c* b);
 bool zm_hook_roof_boots(daPy_lk_c* b);
 // ww_hookactor.inc: TP's wall / ground leave
 bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs,
-                              const cXyz& lastPos);
+                              const cXyz& last_pos);
 
 namespace {
 // where he hangs (WW's arrival point, lowered until his hands are at the hook)
@@ -69,10 +69,10 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
                hs->current.pos.z);
     ::dBgS_LinkRoofChk rc;
     rc.SetPos(below);
-    const f32 roofY = ::dComIfG_Bgsp().RoofChk(&rc);
-    if (roofY <= hs->current.pos.y + 5.0f &&
+    const f32 roof_y = ::dComIfG_Bgsp().RoofChk(&rc);
+    if (roof_y <= hs->current.pos.y + 5.0f &&
         ::dComIfG_Bgsp().GetMonkeyBarsCode(rc)) {
-      return procZmRoofHang_init(cXyz(below.x, roofY, below.z));
+      return procZmRoofHang_init(cXyz(below.x, roof_y, below.z));
     }
     return procZmHookshotRoof_init();
   }
@@ -122,9 +122,9 @@ BOOL daPy_lk_c::procZmHookshotWall() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
   // his hands at the hook point (user: his feet were there): the pose's hands,
   // as last calculated, brought to the hook's height
-  const f32 handY = 0.5f * (mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e)[1][3] +
-                            mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e)[1][3]);
-  s_hangPos.y += 0.5f * (s_hookY - handY);
+  const f32 hand_y = 0.5f * (mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e)[1][3] +
+                             mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e)[1][3]);
+  s_hangPos.y += 0.5f * (s_hookY - hand_y);
   current.pos = s_hangPos;
   speed = cXyz::Zero;
   gravity = 0.0f;
@@ -325,8 +325,8 @@ void zm_switch_hang_hold(daPy_lk_c* b) {
   b->speed = cXyz::Zero;
 }
 
-bool zm_switch_hang_let_go(bool onGround) {
-  if (onGround) {
+bool zm_switch_hang_let_go(bool on_ground) {
+  if (on_ground) {
     s_swLetGo = false;
   }
   return s_swLetGo;
@@ -548,21 +548,21 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   // the hook point
   //
   // above his position, last frame
-  const f32 headUp = mHeadTopPos.y - (s_swTarget.y);
+  const f32 head_up = mHeadTopPos.y - (s_swTarget.y);
   if (s_roofCaught || mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() > 2.0f) {
     current.pos.y =
-        std::min(current.pos.y, s_roofHook.y - 10.0f - headUp - s_roofLower);
+        std::min(current.pos.y, s_roofHook.y - 10.0f - head_up - s_roofLower);
   }
   static int s_roofTrace = 0;
   if ((s_roofTrace++ % 30) == 0) {
     ::zm::dev(
         "hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f} let down {:.0f} yaw {:#x}",
-        s_roofHook.y, current.pos.y, s_roofHand.y, headUp, s_roofLower,
+        s_roofHook.y, current.pos.y, s_roofHand.y, head_up, s_roofLower,
         u16(shape_angle.y));
   }
   // TP's wall and ground leave (commonHookshotRoofWait /
   // checkLandHookshotHang), from his second frame on
-  const cXyz lastPos = s_swTarget;
+  const cXyz last_pos = s_swTarget;
   s_swTarget = current.pos;
   // TP (commonHookshotRoofWait: setJumpMode every frame): a fall from here
   // counts from here, not from where he caught on (let down on the chain,
@@ -570,7 +570,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   // units)
   m3688 = current.pos;
   m35F0 = m35F4 = current.pos.y;
-  if (++s_roofFrame > 2 && zm_hook_roof_leave_check(this, hs, lastPos)) {
+  if (++s_roofFrame > 2 && zm_hook_roof_leave_check(this, hs, last_pos)) {
     s_swTarget = current.pos;
     return TRUE;
   }
@@ -600,11 +600,11 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   }
   if (hs->checkWait()) {
     // TP: on Argorok with the boots on
-    const bool noLetGo = zm_hook_actor_roof_no_let_go(this);
-    if (!s_hangAim && !noLetGo) {
+    const bool no_let_go = zm_hook_actor_roof_no_let_go(this);
+    if (!s_hangAim && !no_let_go) {
       dComIfGp_setDoStatus(dActStts_LET_GO_e);
     }
-    if (!s_hangAim && !noLetGo && doTrigger()) {
+    if (!s_hangAim && !no_let_go && doTrigger()) {
       return zm_roof_let_go(this, hs);
     }
     // TP's hookshotRoofTurn
@@ -702,13 +702,13 @@ bool s_barMoving = false;  // a ROPECLIMB step is playing
 
 // The monkey-bars ceiling above a point (TP commonRoofHangProc: within 50
 // above, its code set)
-bool zm_monkey_bars_at(const cXyz& p, f32* roofY) {
+bool zm_monkey_bars_at(const cXyz& p, f32* roof_y) {
   ::dBgS_LinkRoofChk rc;
   rc.SetPos(p);
   const f32 y = ::dComIfG_Bgsp().RoofChk(&rc);
   if (y < p.y + 50.0f && ::dComIfG_Bgsp().GetMonkeyBarsCode(rc)) {
-    if (roofY) {
-      *roofY = y;
+    if (roof_y) {
+      *roof_y = y;
     }
     return true;
   }
@@ -747,13 +747,13 @@ BOOL daPy_lk_c::procZmRoofHang() {
   }
   // still under monkey bars (TP: checked 10 under his reach each frame)
   cXyz above(current.pos.x, s_barRoofY - 10.0f, current.pos.z);
-  f32 roofY;
-  if (!zm_monkey_bars_at(above, &roofY)) {
+  f32 roof_y;
+  if (!zm_monkey_bars_at(above, &roof_y)) {
     ::zm::dev("monkey bars: off the bars at ({:.0f}, {:.0f}, {:.0f})",
               current.pos.x, current.pos.y, current.pos.z);
     return procFall_init(1, 0.0f);
   }
-  s_barRoofY = roofY;
+  s_barRoofY = roof_y;
   s_barHeadUp += (mHeadTopPos.y - s_swTarget.y - s_barHeadUp) * 0.3f;
   const bool stick = mStickDistance > 0.2f;
   // turn toward the stick (TP: cLib_addCalcAngleS toward the move angle)
@@ -844,20 +844,20 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
          b->current.pos.z - cM_scos(yaw) * 15.0f);
   ::dBgS_LinkRoofChk rc;
   rc.SetPos(p);
-  const f32 roofY = ::dComIfG_Bgsp().RoofChk(&rc);
-  if (!(roofY < p.y + 110.0f && ::dComIfG_Bgsp().GetMonkeyBarsCode(rc))) {
+  const f32 roof_y = ::dComIfG_Bgsp().RoofChk(&rc);
+  if (!(roof_y < p.y + 110.0f && ::dComIfG_Bgsp().GetMonkeyBarsCode(rc))) {
     return false;
   }
-  cXyz out(b->current.pos.x - cM_ssin(yaw) * 95.0f, roofY - 30.0f,
+  cXyz out(b->current.pos.x - cM_ssin(yaw) * 95.0f, roof_y - 30.0f,
            b->current.pos.z - cM_scos(yaw) * 95.0f);
-  f32 barY;
-  if (!zm_monkey_bars_at(out, &barY)) {
+  f32 bar_y;
+  if (!zm_monkey_bars_at(out, &bar_y)) {
     return false;
   }
   b->shape_angle.y = s16(yaw + 0x8000);
   b->current.angle.y = b->shape_angle.y;
-  ::zm::dev("monkey bars: from the vine wall (roof {:.0f})", barY);
-  return b->procZmRoofHang_init(cXyz(out.x, barY, out.z)) != FALSE;
+  ::zm::dev("monkey bars: from the vine wall (roof {:.0f})", bar_y);
+  return b->procZmRoofHang_init(cXyz(out.x, bar_y, out.z)) != FALSE;
 }
 
 // ---- TP's Double Clawshot (user: two WW hookshots, alternating hands with
@@ -893,21 +893,21 @@ bool zm_hang_held_hook(daPy_lk_c* b, cXyz* hook) {
 }
 
 // Both hands grip a hookshot; the aiming hand takes WW's aiming grip (D)
-void zm_double_hands(daPy_lk_c* b, u8* lHand, u8* rHand) {
+void zm_double_hands(daPy_lk_c* b, u8* l_hand, u8* r_hand) {
   // TP's Lantern: its handle in his grip
   if (zm_lantern_in_hand(b)) {
-    *lHand = HANDS_JNT_CL_LHANDC_e;
+    *l_hand = HANDS_JNT_CL_LHANDC_e;
   }
   if (!zm_hook_double(b)) {
     return;
   }
   const bool aiming = b->checkHookshotReadyAnime();
   if (g_zmHookRight) {
-    *lHand = HANDS_JNT_CL_LHANDC_e;
-    *rHand = aiming ? HANDS_JNT_CL_RHANDD_e : HANDS_JNT_CL_RHANDC_e;
+    *l_hand = HANDS_JNT_CL_LHANDC_e;
+    *r_hand = aiming ? HANDS_JNT_CL_RHANDD_e : HANDS_JNT_CL_RHANDC_e;
   } else {
-    *lHand = aiming ? HANDS_JNT_CL_LHANDD_e : HANDS_JNT_CL_LHANDC_e;
-    *rHand = HANDS_JNT_CL_RHANDC_e;
+    *l_hand = aiming ? HANDS_JNT_CL_LHANDD_e : HANDS_JNT_CL_LHANDC_e;
+    *r_hand = HANDS_JNT_CL_RHANDC_e;
   }
 }
 

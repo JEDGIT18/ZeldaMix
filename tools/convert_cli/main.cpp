@@ -55,7 +55,7 @@ int cmd_textures(const std::string& path, const std::string& outdir) {
       write_png_rgba(outdir + "/" + name + ".png", rgba.data(), s.width,
                      s.height);
       std::printf("%-24s %4ux%-4u fmt=%03X tile=%u swz=%X pitch=%u\n",
-                  name.c_str(), s.width, s.height, s.format, s.tileMode,
+                  name.c_str(), s.width, s.height, s.format, s.tile_mode,
                   s.swizzle, s.pitch);
     } catch (const std::exception& e) {
       std::printf("%-24s ERROR %s\n", name.c_str(), e.what());
@@ -86,13 +86,13 @@ int cmd_model(const std::string& path, const std::string& model,
     base += sh.positions.size();
     std::printf("%-28s mat=%-12s verts=%zu tris=%zu skin=%u\n", sh.name.c_str(),
                 m.materials[sh.material].name.c_str(), sh.positions.size(),
-                sh.triangles.size() / 3, sh.skinCount);
+                sh.triangles.size() / 3, sh.skin_count);
   }
   std::fclose(o);
   // vertex attributes (_p0 position, _n0 normal, _u0 uv, _c0 colour, ...)
   for (const auto& vsh : m.shapes) {
     std::printf("attrs %-20s", vsh.name.c_str());
-    for (const auto& at : m.vertexBuffers[vsh.vertexBuffer].attrs) {
+    for (const auto& at : m.vertex_buffers[vsh.vertex_buffer].attrs) {
       std::printf(" %s", at.name.c_str());
     }
     std::printf("\n");
@@ -118,7 +118,7 @@ int cmd_anims(const std::string& path) {
       curves += b.curves.size();
     }
     std::printf("%-20s frames=%4d loop=%d euler=%d bones=%zu curves=%zu\n",
-                n.c_str(), a.frameCount, a.loop, a.eulerRotation,
+                n.c_str(), a.frame_count, a.loop, a.euler_rotation,
                 a.bones.size(), curves);
   }
   return 0;
@@ -128,15 +128,15 @@ int cmd_anim(const std::string& path, const std::string& name) {
   hd::bfres::File f(hd::read_file(path));
   auto a = f.skeletal_anim(name);
   std::printf("%s frames=%d loop=%d euler=%d flags=%08X\n", name.c_str(),
-              a.frameCount, a.loop, a.eulerRotation, a.flags);
+              a.frame_count, a.loop, a.euler_rotation, a.flags);
   for (const auto& b : a.bones) {
     std::printf(
         "  %-14s flags=%08X baseS=(%.2f %.2f %.2f) baseR=(%.3f %.3f %.3f) baseT=(%.2f %.2f %.2f) curves=%zu",
-        b.name.c_str(), b.flags, b.baseScale[0], b.baseScale[1], b.baseScale[2],
-        b.baseRot[0], b.baseRot[1], b.baseRot[2], b.baseTrans[0],
-        b.baseTrans[1], b.baseTrans[2], b.curves.size());
+        b.name.c_str(), b.flags, b.base_scale[0], b.base_scale[1],
+        b.base_scale[2], b.base_rot[0], b.base_rot[1], b.base_rot[2],
+        b.base_trans[0], b.base_trans[1], b.base_trans[2], b.curves.size());
     for (const auto& c : b.curves) {
-      std::printf(" [%02X@0:%.2f]", c.targetOffset, c.eval(0));
+      std::printf(" [%02X@0:%.2f]", c.target_offset, c.eval(0));
     }
     std::printf("\n");
   }
@@ -147,7 +147,7 @@ int cmd_params(const std::string& path, const std::string& model) {
   hd::bfres::File f(hd::read_file(path));
   const auto m = f.model(model);
   for (const auto& mat : m.materials) {
-    std::printf("%s  render %u\n", mat.name.c_str(), mat.renderFlags);
+    std::printf("%s  render %u\n", mat.name.c_str(), mat.render_flags);
     for (size_t i = 0; i < mat.textures.size(); ++i) {
       std::printf("  tex %s %s\n",
                   i < mat.samplers.size() ? mat.samplers[i].c_str() : "?",
@@ -169,19 +169,20 @@ int cmd_skel(const std::string& path, const std::string& model) {
   const auto m = f.model(model);
   const auto& sk = m.skeleton;
   std::printf("bones %zu smooth %u rigid %u euler %d\n", sk.bones.size(),
-              sk.smoothCount, sk.rigidCount,
-              static_cast<int>(sk.eulerRotation));
+              sk.smooth_count, sk.rigid_count,
+              static_cast<int>(sk.euler_rotation));
   for (const auto& b : sk.bones) {
     std::printf(
         "%2d %-16s parent %2d smooth %2d rigid %2d T(%.2f %.2f %.2f) R(%.3f %.3f %.3f %.3f) S(%.2f %.2f %.2f) flags %08X\n",
-        b.index, b.name.c_str(), b.parent, b.smoothMtx, b.rigidMtx, b.trans[0],
-        b.trans[1], b.trans[2], b.rot[0], b.rot[1], b.rot[2], b.rot[3],
-        b.scale[0], b.scale[1], b.scale[2], static_cast<unsigned>(b.flags));
+        b.index, b.name.c_str(), b.parent, b.smooth_mtx, b.rigid_mtx,
+        b.trans[0], b.trans[1], b.trans[2], b.rot[0], b.rot[1], b.rot[2],
+        b.rot[3], b.scale[0], b.scale[1], b.scale[2],
+        static_cast<unsigned>(b.flags));
   }
   for (const auto& sh : m.shapes) {
     std::printf("shape %-12s bone %u skin %u material %u\n", sh.name.c_str(),
                 static_cast<unsigned>(sh.bone),
-                static_cast<unsigned>(sh.skinCount),
+                static_cast<unsigned>(sh.skin_count),
                 static_cast<unsigned>(sh.material));
   }
   return 0;
@@ -196,7 +197,7 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
       }
       const auto a = f.shader_param_anim(n, group);
       std::printf("%s group=%d frames=%d loop=%d\n", n.c_str(), group,
-                  a.frameCount, a.loop);
+                  a.frame_count, a.loop);
       for (const auto& m : a.materials) {
         for (const auto& p : m.params) {
           std::printf("  %-12s %-12s", m.material.c_str(), p.name.c_str());
@@ -204,9 +205,9 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
             std::printf(" const@%02X=%.3f", off, v);
           }
           for (const auto& c : p.curves) {
-            std::printf(" curve@%02X:", c.targetOffset);
-            for (float fr = 0; fr <= static_cast<float>(a.frameCount);
-                 fr += (a.frameCount <= 20 ? 1 : 5)) {
+            std::printf(" curve@%02X:", c.target_offset);
+            for (float fr = 0; fr <= static_cast<float>(a.frame_count);
+                 fr += (a.frame_count <= 20 ? 1 : 5)) {
               std::printf(" %.2f", c.eval(fr));
             }
           }

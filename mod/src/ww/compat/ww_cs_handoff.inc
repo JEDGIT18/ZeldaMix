@@ -61,20 +61,20 @@ int zm_ho_tp_anime(::daAlink_c* a, std::initializer_list<int> anms) {
   return -1;
 }
 
-// his pose: WW anim held at TP's frame scaled to its length (tpLen > 0), or
+// his pose: WW anim held at TP's frame scaled to its length (tp_len > 0), or
 // played at `rate`
-void zm_ho_pose(daPy_lk_c* b, int& cur, int anm, f32 tpFrame, f32 tpLen,
+void zm_ho_pose(daPy_lk_c* b, int& cur, int anm, f32 tp_frame, f32 tp_len,
                 f32 rate, f32 morf) {
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   if (anm != cur) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), tpLen > 0.0f ? 0.0f : rate,
+    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), tp_len > 0.0f ? 0.0f : rate,
                           0.0f, -1, morf);
     cur = anm;
     ::zm::dev("handoff: WW pose {:#x} ({} frames)", anm, int(fc.getEnd()));
   }
-  if (tpLen > 0.0f) {
+  if (tp_len > 0.0f) {
     const f32 end = f32(fc.getEnd());
-    f32 f = tpFrame * end / tpLen;
+    f32 f = tp_frame * end / tp_len;
     if (!(f >= 0.0f)) {
       f = 0.0f;
     }
@@ -122,16 +122,16 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
       return false;
     }
     b->m34C2 = 0;
-    const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
-    J3DAnmTransform* tpAnm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    const f32 tpLen = tpAnm != nullptr ? f32(tpAnm->getFrameMax()) : 1.0f;
+    const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
+    J3DAnmTransform* tp_anm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
+    const f32 tp_len = tp_anm != nullptr ? f32(tp_anm->getFrameMax()) : 1.0f;
     if (zm_ho_tp_anime(a, {::daAlink_c::ANM_TRADE_ITEM_WAIT}) >= 0) {
       // (WW dProcPresent)
       zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONAWAIT, 0.0f, 0.0f, 1.0f,
                  3.0f);
     } else {
-      zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONA, tpFrame,
-                 tpLen > 1.0f ? tpLen : 1.0f, 1.0f, 4.0f);
+      zm_ho_pose(b, cur, daPy_lk_c::ANM_PRESENTATIONA, tp_frame,
+                 tp_len > 1.0f ? tp_len : 1.0f, 1.0f, 4.0f);
     }
     return true;
   }
@@ -144,11 +144,11 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
       s_hoBurp = false;
       ::zm::dev("handoff: WW bottle for TP's drink {:#x}", int(a->mEquipItem));
     }
-    const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
-    J3DAnmTransform* tpAnm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    const f32 tpLen = tpAnm != nullptr && tpAnm->getFrameMax() > 1
-                          ? f32(tpAnm->getFrameMax())
-                          : 1.0f;
+    const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
+    J3DAnmTransform* tp_anm = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
+    const f32 tp_len = tp_anm != nullptr && tp_anm->getFrameMax() > 1
+                           ? f32(tp_anm->getFrameMax())
+                           : 1.0f;
     const int tp = zm_ho_tp_anime(
         a, {::daAlink_c::ANM_BOTTLE_DRINK_START, ::daAlink_c::ANM_BOTTLE_DRINK,
             ::daAlink_c::ANM_BOTTLE_DRINK_END,
@@ -159,7 +159,7 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
                  b->m_HIO->mItem.mBottle.m.field_0x64, 0.0f);
     } else if (tp == ::daAlink_c::ANM_BOTTLE_DRINK_END ||
                tp == ::daAlink_c::ANM_BOTTLE_DRINK_NASTY) {
-      zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKAFTER, tpFrame, tpLen, 1.0f,
+      zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKAFTER, tp_frame, tp_len, 1.0f,
                  b->m_HIO->mItem.mBottle.m.field_0x6C);
       // WW's burp in the liquid's colour (ww_bottle.inc procZmBottleDrink)
       if (!s_hoBurp) {
@@ -184,7 +184,7 @@ bool zm_puppet_handoff(daPy_lk_c* b, int proc, int& cur) {
     } else if (tp < 0 && cur == daPy_lk_c::ANM_BINDRINKAFTER) {
       // (TP's last frame after its drink end: he stays at the end of his)
     } else {
-      zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKPRE, tpFrame, tpLen, 1.0f,
+      zm_ho_pose(b, cur, daPy_lk_c::ANM_BINDRINKPRE, tp_frame, tp_len, 1.0f,
                  b->m_HIO->mItem.mBottle.m.field_0x60);
     }
     return true;

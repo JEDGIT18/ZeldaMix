@@ -146,13 +146,13 @@ int g_lastCharm = -1;
 bool is_ring_slot(int slot) {
   return slot >= kRingSlot0 && slot < kRingSlot0 + kRingCount;
 }
-int ring_item_of_number(int itemNo) {
-  return itemNo >= kTpRingItem0 && itemNo < kTpRingItem0 + kRingCount
-             ? itemNo - kTpRingItem0
+int ring_item_of_number(int item_no) {
+  return item_no >= kTpRingItem0 && item_no < kTpRingItem0 + kRingCount
+             ? item_no - kTpRingItem0
              : -1;
 }
-bool is_arrow_item(int ringItem) {
-  return ringItem >= kRingFireArrow && ringItem <= kRingLightArrow;
+bool is_arrow_item(int ring_item) {
+  return ring_item >= kRingFireArrow && ring_item <= kRingLightArrow;
 }
 
 // ---- icons (read once from the HD cache into plain memory; copied into TP's
@@ -184,8 +184,8 @@ const std::vector<u8>& icon(const char* name) {
   s_cache.push_back({name, std::move(d)});
   return s_cache.back().second;
 }
-const char* icon_name_of(int itemNo) {
-  const int ri = ring_item_of_number(itemNo);
+const char* icon_name_of(int item_no) {
+  const int ri = ring_item_of_number(item_no);
   // the Hero's Charm: WWHD's gold mask while worn, its black-eyed one when not
   // (user pick 2026-11-02; ww/tp_charm.cpp)
   if (ri == kRingHerosCharm && !heros_charm_worn()) {
@@ -194,8 +194,8 @@ const char* icon_name_of(int itemNo) {
   if (ri >= 0) {
     return kInfo[ri].icon;
   }
-  if (itemNo >= kTpBowFire && itemNo <= kTpBowLight) {
-    return kBowIcon[itemNo - kTpBowFire];
+  if (item_no >= kTpBowFire && item_no <= kTpBowLight) {
+    return kBowIcon[item_no - kTpBowFire];
   }
   return nullptr;
 }
@@ -431,11 +431,11 @@ void on_set_item(ModContext*, void* args, void*, void*) {
               kInfo[hri].name);
     return;
   }
-  u8 uVar1 = dComIfGs_getSelectItemIndex(0);
-  u8 uVar2 = dComIfGs_getSelectItemIndex(1);
-  const u8 uVar3 =
+  u8 u_var1 = dComIfGs_getSelectItemIndex(0);
+  u8 u_var2 = dComIfGs_getSelectItemIndex(1);
+  const u8 u_var3 =
       r->field_0x6ac != kNone ? r->mItemSlots[r->field_0x6ac] : kNone;
-  const u8 uVar4 =
+  const u8 u_var4 =
       r->field_0x6ad != kNone ? r->mItemSlots[r->field_0x6ad] : kNone;
   u8 mix0 = dComIfGs_getMixItemIndex(0);
   u8 mix1 = dComIfGs_getMixItemIndex(1);
@@ -445,37 +445,37 @@ void on_set_item(ModContext*, void* args, void*, void*) {
   r->checkExplainForce();
   const u8 cur = r->mItemSlots[r->mCurrentSlot];
   if (r->field_0x6b3 == 0) {
-    uVar1 = dComIfGs_getSelectItemIndex(1);
-    if (cur == uVar1) {
-      uVar2 = dComIfGs_getSelectItemIndex(0);
+    u_var1 = dComIfGs_getSelectItemIndex(1);
+    if (cur == u_var1) {
+      u_var2 = dComIfGs_getSelectItemIndex(0);
       mix1 = dComIfGs_getMixItemIndex(0);
-      r->mYButtonSlot = uVar2 == kNone ? kNone : r->mXButtonSlot;
+      r->mYButtonSlot = u_var2 == kNone ? kNone : r->mXButtonSlot;
     } else if (dComIfGs_getMixItemIndex(1) == cur) {
-      uVar2 = dComIfGs_getSelectItemIndex(0);
+      u_var2 = dComIfGs_getSelectItemIndex(0);
       mix1 = kNone;
-      r->mYButtonSlot = uVar2 == kNone ? kNone : r->mXButtonSlot;
+      r->mYButtonSlot = u_var2 == kNone ? kNone : r->mXButtonSlot;
     }
     r->mXButtonSlot = r->mCurrentSlot;
-    uVar1 = cur;
+    u_var1 = cur;
     mix0 = kNone;
   } else if (r->field_0x6b3 == 1) {
     if (cur == dComIfGs_getSelectItemIndex(0)) {
-      uVar1 = dComIfGs_getSelectItemIndex(1);
+      u_var1 = dComIfGs_getSelectItemIndex(1);
       mix0 = dComIfGs_getMixItemIndex(1);
-      r->mXButtonSlot = uVar1 == kNone ? kNone : r->mYButtonSlot;
+      r->mXButtonSlot = u_var1 == kNone ? kNone : r->mYButtonSlot;
     } else if (dComIfGs_getMixItemIndex(0) == cur) {
-      uVar1 = dComIfGs_getSelectItemIndex(1);
+      u_var1 = dComIfGs_getSelectItemIndex(1);
       mix0 = kNone;
-      r->mXButtonSlot = uVar1 == kNone ? kNone : r->mYButtonSlot;
+      r->mXButtonSlot = u_var1 == kNone ? kNone : r->mYButtonSlot;
     }
     r->mYButtonSlot = r->mCurrentSlot;
-    uVar2 = cur;
+    u_var2 = cur;
     mix1 = kNone;
   }
-  r->field_0x6b4[0] = uVar1;
-  r->field_0x6b4[1] = uVar2;
-  r->field_0x6b4[2] = uVar3;
-  r->field_0x6b4[3] = uVar4;
+  r->field_0x6b4[0] = u_var1;
+  r->field_0x6b4[1] = u_var2;
+  r->field_0x6b4[2] = u_var3;
+  r->field_0x6b4[3] = u_var4;
   r->field_0x6b8[0] = mix0;
   r->field_0x6b8[1] = mix1;
   r->field_0x6b8[2] = kNone;
@@ -483,8 +483,8 @@ void on_set_item(ModContext*, void* args, void*, void*) {
   r->field_0x6cd = kNone;
   r->setJumpItem(true);
   ::zm::dev("ring: set {} -> X {:#x}/{:#x} Y {:#x}/{:#x}",
-            r->field_0x6b3 == 0 ? "X" : "Y", static_cast<int>(uVar1),
-            static_cast<int>(mix0), static_cast<int>(uVar2),
+            r->field_0x6b3 == 0 ? "X" : "Y", static_cast<int>(u_var1),
+            static_cast<int>(mix0), static_cast<int>(u_var2),
             static_cast<int>(mix1));
 }
 
@@ -650,12 +650,12 @@ void dump_panes(J2DPane* p, int depth) {
 // button pill without its Y (the Z button: GameCube's Z is a grey pill too in
 // TP's style), the "Rotate" row's five text layers saying "Z" on the pill and
 // the label beside it. Offsets are in the ring layout's units (608 x 448); live
-// tuning line ZHINT=row,pillX,pillY,zX,zY.
+// tuning line ZHINT=row,pill_x,pill_y,zX,zY.
 struct HintTune {
   f32 row = 74.0f;  // below "Rotate" (rows are 37 apart)
   // Y pill (in "Set item") -> the stick icon's column on the new row
-  f32 pillX = -109.0f, pillY = 200.0f;
-  f32 zX = -21.0f, zY = 72.5f;  // "Rotate" text -> centred on the pill
+  f32 pill_x = -109.0f, pill_y = 200.0f;
+  f32 z_x = -21.0f, z_y = 72.5f;  // "Rotate" text -> centred on the pill
 };
 HintTune g_hint;
 
@@ -669,8 +669,8 @@ void read_hint_tune() {
     char line[200];
     while (std::fgets(line, sizeof(line), f)) {
       HintTune t;
-      if (std::sscanf(line, "ZHINT=%f,%f,%f,%f,%f", &t.row, &t.pillX, &t.pillY,
-                      &t.zX, &t.zY) == 5) {
+      if (std::sscanf(line, "ZHINT=%f,%f,%f,%f,%f", &t.row, &t.pill_x,
+                      &t.pill_y, &t.z_x, &t.z_y) == 5) {
         g_hint = t;
       }
     }
@@ -754,7 +754,7 @@ void draw_hint(dMenu_Ring_c* r) {
   g->setup2D();
   std::vector<PaneKeep> keep;
   hide_pane(keep, sc->search(MULTI_CHAR('ybtn_t')));  // its "Y"
-  move_pane(keep, pill, g_hint.pillX, g_hint.pillY);
+  move_pane(keep, pill, g_hint.pill_x, g_hint.pill_y);
   pill->show();  // (TP hides the X / Y pills for the wolf)
   for (u64 t :
        {MULTI_CHAR('ybtn_b'), MULTI_CHAR('ybtn'), MULTI_CHAR('y_btn_l')}) {
@@ -766,7 +766,7 @@ void draw_hint(dMenu_Ring_c* r) {
   }
   pill->draw(0.0f, 0.0f, g, false, true);
   restore(keep);
-  draw_row(sc, g, g_hint.zX, g_hint.zY, "Z");
+  draw_row(sc, g, g_hint.z_x, g_hint.z_y, "Z");
   draw_row(sc, g, 0.0f, g_hint.row,
            g_page == 0 ? "Wind Waker items" : "Twilight items");
 }

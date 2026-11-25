@@ -31,15 +31,15 @@ long long now_ms() {
 }
 
 void watch() {
-  long long dumpedFor = 0;
+  long long dumped_for = 0;
   for (;;) {
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     const long long since = g_since.load();
-    if (since == 0 || since == dumpedFor || now_ms() - since < 400 ||
+    if (since == 0 || since == dumped_for || now_ms() - since < 400 ||
         g_dumps.load() >= 3) {
       continue;
     }
-    dumpedFor = since;
+    dumped_for = since;
     const int n = g_dumps.fetch_add(1);
     const std::string path =
         std::string(g_dir) + "/stall_" + std::to_string(n) + ".dmp";

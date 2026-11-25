@@ -57,29 +57,29 @@ void zm_sand_frame(daPy_lk_c* b) {
         (b->checkEquipHeavyBoots() || s_sandSink < 1.0f + deep)) {
       kind = 2;
     }
-    const f32 sinkSpeed = a->mpHIO->mBasic.m.mSandSinkSpeed,
-              surfSpeed = a->mpHIO->mBasic.m.mSandSurfaceSpeed;
+    const f32 sink_speed = a->mpHIO->mBasic.m.mSandSinkSpeed,
+              surf_speed = a->mpHIO->mBasic.m.mSandSurfaceSpeed;
     const f32 speed = std::fabs(b->mNormalSpeed);
     if (kind == 4) {
       target = -25.0f;
-      rate = s_sandSink > -15.0f ? 10.0f : sinkSpeed;
+      rate = s_sandSink > -15.0f ? 10.0f : sink_speed;
     } else if (kind == 2) {
       target = deeper;
       rate = 6.0f;
     } else if (kind == 3) {
       target = deep;
-      rate = s_sandSink > -15.0f ? 10.0f : sinkSpeed;
+      rate = s_sandSink > -15.0f ? 10.0f : sink_speed;
     } else if (kind == 1) {
       if (speed < 2.0f) {
         target = deep;
-        rate = s_sandSink > -15.0f ? 10.0f : sinkSpeed;
+        rate = s_sandSink > -15.0f ? 10.0f : sink_speed;
       } else {
         target = -15.0f;
-        rate = surfSpeed;
+        rate = surf_speed;
       }
     } else if (!(speed < 2.0f) || !(s_sandSink < -15.0f)) {
       target = -15.0f;
-      rate = s_sandSink < -15.0f ? surfSpeed : sinkSpeed;
+      rate = s_sandSink < -15.0f ? surf_speed : sink_speed;
     } else {
       rate = 0.0f;  // standing, already in: stays
       target = s_sandSink;
@@ -95,8 +95,8 @@ void zm_sand_frame(daPy_lk_c* b) {
     // sink depth so the sand loop follows him and modulates pitch / volume by
     // depth.
     a->current.pos = b->current.pos;
-    const u32 mapInfo = ground ? ::dKy_pol_sound_get(&b->mAcch.m_gnd) : 0;
-    zm_z2link_framework_once(a, mapInfo);
+    const u32 map_info = ground ? ::dKy_pol_sound_get(&b->mAcch.m_gnd) : 0;
+    zm_z2link_framework_once(a, map_info);
     if (s_sandSink < -15.0f) {
       const int depth = cLib_minMaxLimit<int>(
           int((128.0f * ((s_sandSink + 15.0f) / (deep + 15.0f))) - 1.0f), -1,
@@ -209,12 +209,12 @@ void zm_sand_concat(daPy_lk_c* b) {
 // draws his knees up in front of him and he leans back - where the sand falls
 // away in front (the pit's rim) knees or feet came out of it: gone as he leans
 // back (they are under the sand by then everywhere else).
-void zm_sand_legs(int jointNo, J3DTransformInfo* info) {
+void zm_sand_legs(int joint_no, J3DTransformInfo* info) {
   if (!(s_sandLean > 0.0f)) {
     return;
   }
-  if ((jointNo < CL_JNT_LLEGA_JNT_e || jointNo > CL_JNT_LTOE_JNT_e) &&
-      (jointNo < CL_JNT_RLEGA_JNT_e || jointNo > CL_JNT_RTOE_JNT_e)) {
+  if ((joint_no < CL_JNT_LLEGA_JNT_e || joint_no > CL_JNT_LTOE_JNT_e) &&
+      (joint_no < CL_JNT_RLEGA_JNT_e || joint_no > CL_JNT_RTOE_JNT_e)) {
     return;
   }
   const f32 k = 1.0f - 0.97f * std::min(1.0f, s_sandLean * 2.5f);
@@ -313,7 +313,7 @@ constexpr ZmSandKey kSandDrown[] = {
 constexpr f32 kSandMorf = 3.0f;  // frames from his standing pose into SWIMDIE
 }  // namespace
 
-bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
+bool zm_puppet_sand(daPy_lk_c* b, int proc, int& cur_anm) {
   static f32 s_off0 = 0.0f;  // his model's offset as he was swallowed
   // SWIMDIE's first frame up to where his head was then, let go over 12 frames
   static f32 s_lift = 0.0f;
@@ -370,9 +370,9 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
   b->m34C2 = 1;
   // (no foot-to-ground correction of his model: footBgCheck moved it up to 8)
   b->onModeFlg(daPy_lk_c::ModeFlg_00008000);
-  if (curAnm != daPy_lk_c::ANM_SWIMDIE) {
+  if (cur_anm != daPy_lk_c::ANM_SWIMDIE) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_SWIMDIE, 0.0f, 0.0f, -1, kSandMorf);
-    curAnm = daPy_lk_c::ANM_SWIMDIE;
+    cur_anm = daPy_lk_c::ANM_SWIMDIE;
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   fc.setRate(0.0f);

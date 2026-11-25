@@ -69,7 +69,7 @@ u32 button_mask(const char* k) {
   struct {
     const char* n;
     u32 m;
-  } kMap[] = {
+  } button_table[] = {
       {"A", PAD_BUTTON_A},       {"B", PAD_BUTTON_B},
       {"X", PAD_BUTTON_X},       {"Y", PAD_BUTTON_Y},
       {"Z", PAD_TRIGGER_Z},      {"L", PAD_TRIGGER_L},
@@ -77,7 +77,7 @@ u32 button_mask(const char* k) {
       {"UP", PAD_BUTTON_UP},     {"DOWN", PAD_BUTTON_DOWN},
       {"LEFT", PAD_BUTTON_LEFT}, {"RIGHT", PAD_BUTTON_RIGHT},
   };
-  for (auto& e : kMap) {
+  for (auto& e : button_table) {
     if (std::strcmp(e.n, k) == 0) {
       return e.m;
     }
@@ -88,7 +88,7 @@ u32 button_mask(const char* k) {
 void load(const char* path) {
   s_ev.clear();
   s_endTick = 0;
-  int explicitEnd = -1;
+  int explicit_end = -1;
   FILE* f = std::fopen(path, "r");
   if (f == nullptr) {
     return;
@@ -105,7 +105,7 @@ void load(const char* path) {
       continue;
     }
     if (std::strcmp(key, "end") == 0) {
-      explicitEnd = to_tick(t);
+      explicit_end = to_tick(t);
       continue;
     }
     PadEv e{to_tick(t), 0, 0, 0, 0.0f, 0.0f, key};
@@ -164,12 +164,12 @@ void load(const char* path) {
   for (auto& e : s_ev) {
     // (unclosed: to the end)
     if (e.end == INT_MAX) {
-      e.end = explicitEnd > 0 ? explicitEnd : e.start + 30 * 60;
+      e.end = explicit_end > 0 ? explicit_end : e.start + 30 * 60;
     }
     s_endTick = std::max(s_endTick, e.end);
   }
-  if (explicitEnd > 0) {
-    s_endTick = explicitEnd;
+  if (explicit_end > 0) {
+    s_endTick = explicit_end;
   }
 }
 }  // namespace

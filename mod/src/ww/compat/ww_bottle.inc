@@ -101,7 +101,7 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
   b->mEquipItem = ww;
   b->mpBottleContentsModel = nullptr;
   b->mpBottleCapModel = nullptr;
-  JKRHeap* oldHeap = b->setItemHeap();
+  JKRHeap* old_heap = b->setItemHeap();
   J3DModelData* data = b->initModel(
       &b->mpEquipItemModel, dRes_INDEX_LINK_BDL_BOTTLEEMP_e, 0x37221222);
   u8* buffer = new u8[0x400];
@@ -195,7 +195,7 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
       b->m355E = 1;
     }
   }
-  mDoExt_setCurrentHeap(oldHeap);
+  mDoExt_setCurrentHeap(old_heap);
 }
 
 // The bottle after use: TP's rules (milk leaves half; the rest empties)
@@ -372,14 +372,14 @@ BOOL daPy_lk_c::procZmBottleDrink() {
   static const GXColor red = {0xC8, 0x00, 0x00, 0xFF};
   static const GXColor green = {0x00, 0xFA, 0x00, 0xFF};
   static const GXColor blue = {0x00, 0x32, 0x96, 0xFF};
-  J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+  J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
   const u16 anm = m_anm_heap_under[UNDER_MOVE0_e].mIdx;
   if (anm == dRes_INDEX_LKANM_BCK_BINDRINKPRE_e) {
-    if (frameCtrl.getRate() < 0.01f) {
+    if (frame_ctrl.getRate() < 0.01f) {
       setSingleMoveAnime(ANM_BINDRINKING, m_HIO->mItem.mBottle.m.field_0x64,
                          0.0f, -1, 0.0f);
       zm_bottle_drink_effect(s_zmBottleTp, s_zmBottleBtn);
-    } else if (frameCtrl.checkPass(65.0f)) {
+    } else if (frame_ctrl.checkPass(65.0f)) {
       voiceStart(39);
     }
   } else if (anm == dRes_INDEX_LKANM_BCK_BINDRINKING_e) {
@@ -407,21 +407,21 @@ BOOL daPy_lk_c::procZmBottleDrink() {
         ::daAlink_getAlinkActorClass()->mSwordUpTimer = 510;
       }
       zm_bottle_used(this);
-    } else if (frameCtrl.checkPass(10.0f)) {
+    } else if (frame_ctrl.checkPass(10.0f)) {
       voiceStart(39);
     }
-  } else if (frameCtrl.getRate() < 0.01f) {
+  } else if (frame_ctrl.getRate() < 0.01f) {
     zm_bottle_event_end(this);
   } else {
-    if (frameCtrl.checkPass(8.0f)) {
+    if (frame_ctrl.checkPass(8.0f)) {
       voiceStart(40);
     }
     // TP's after-drink amount (frame 21 heals; 17 hurts, never below one
     // heart's quarter)
-    if (s_zmBottleHeal > 0 && frameCtrl.checkPass(12.0f)) {
+    if (s_zmBottleHeal > 0 && frame_ctrl.checkPass(12.0f)) {
       ::dComIfGp_setItemLifeCount(f32(s_zmBottleHeal), 0);
       s_zmBottleHeal = 0;
-    } else if (s_zmBottleHeal < 0 && frameCtrl.checkPass(12.0f)) {
+    } else if (s_zmBottleHeal < 0 && frame_ctrl.checkPass(12.0f)) {
       ::mDoAud_seStart(::Z2SE_AL_DAMAGE_SMALL, nullptr, 0, 0);
       const int life = ::dComIfGs_getLife();
       ::dComIfGp_setItemLifeCount(
@@ -464,11 +464,11 @@ BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
 }
 
 BOOL daPy_lk_c::procZmBottleOpen() {
-  J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+  J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
   const bool fairy = s_zmBottleTp == ::dItemNo_FAIRY_e;
   if (m_anm_heap_under[UNDER_MOVE0_e].mIdx ==
       dRes_INDEX_LKANM_BCK_BINOPENPRE_e) {
-    if (frameCtrl.getRate() < 0.01f) {
+    if (frame_ctrl.getRate() < 0.01f) {
       if (fairy) {
         setSingleMoveAnime(ANM_BINOPENB, 1.0f,
                            m_HIO->mItem.mBottle.m.field_0x50,
@@ -480,13 +480,13 @@ BOOL daPy_lk_c::procZmBottleOpen() {
                            m_HIO->mItem.mBottle.m.field_0x8,
                            m_HIO->mItem.mBottle.m.field_0x48);
       }
-    } else if (frameCtrl.checkPass(32.0f)) {
+    } else if (frame_ctrl.checkPass(32.0f)) {
       m355E = 0;  // the cap off
       mRightHandIdx = HANDS_JNT_CL_RHANDC_e;
     }
     return TRUE;
   }
-  if (frameCtrl.getRate() < 0.01f) {
+  if (frame_ctrl.getRate() < 0.01f) {
     m32E4.end();
     zm_bottle_event_end(this);
     return TRUE;
@@ -496,7 +496,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
     // mAtCyl from the bottle's mouth down to the ground, water material; TP: in
     // its pour's frames 16-31)
     if (s_zmBottleTp == ::dItemNo_WATER_BOTTLE_e &&
-        frameCtrl.getFrame() >= 9.0f && frameCtrl.getFrame() <= 30.0f) {
+        frame_ctrl.getFrame() >= 9.0f && frame_ctrl.getFrame() <= 30.0f) {
       ::daAlink_c* a = ::daAlink_getAlinkActorClass();
       static const Vec mouth = {14.0f, 0.0f, 0.0f};
       cXyz top;
@@ -522,7 +522,8 @@ BOOL daPy_lk_c::procZmBottleOpen() {
         ::dComIfG_Ccsp()->Set(&a->mAtCyl);
       }
     }
-    if (s_zmBottleTp == ::dItemNo_WATER_BOTTLE_e && frameCtrl.checkPass(9.0f)) {
+    if (s_zmBottleTp == ::dItemNo_WATER_BOTTLE_e &&
+        frame_ctrl.checkPass(9.0f)) {
       seStartOnlyReverb(JA_SE_LK_SPRINKLE_WATER);
       m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00,
                              mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e),
@@ -530,7 +531,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
     }
     const f32 at = fairy ? m_HIO->mItem.mBottle.m.field_0x58
                          : m_HIO->mItem.mBottle.m.field_0x4C;
-    if (frameCtrl.getFrame() >= at) {
+    if (frame_ctrl.getFrame() >= at) {
       s_zmBottleDone = true;
       mpBottleContentsModel = nullptr;
       s_zmInsect = nullptr;  // the worm out (TP: mpHookTipModel = NULL)
@@ -558,7 +559,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
                                   : s_zmBottleTp == ::dItemNo_WORM_e ? "worm"
                                                                      : "water");
     }
-  } else if (frameCtrl.getFrame() > 40.0f) {
+  } else if (frame_ctrl.getFrame() > 40.0f) {
     m32E4.end();
   }
   return TRUE;
@@ -670,8 +671,8 @@ static bool zm_bottle_water_ok(daPy_lk_c* b) {
 
 BOOL daPy_lk_c::procZmBottleSwing() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
-  const f32 frame = frameCtrl.getFrame();
+  J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+  const f32 frame = frame_ctrl.getFrame();
   if (!s_zmCaught) {
     if (a->eventInfo.checkCommandCatch()) {
       ::dComIfGp_setPlayerStatus1(0, 0x4000000);
@@ -727,7 +728,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
       }
     }
   }
-  if (frameCtrl.getRate() < 0.01f) {
+  if (frame_ctrl.getRate() < 0.01f) {
     if (s_zmCaught) {
       return procZmBottleGet_init();
     }
@@ -757,22 +758,22 @@ BOOL daPy_lk_c::procZmBottleGet_init() {
   ::dComIfGp_setPlayerStatus1(0, 0x4001000);
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   a->mMsgClassID = fpcM_ERROR_PROCESS_ID_e;
-  int msgItem = s_zmBottleTp;
+  int msg_item = s_zmBottleTp;
   // TP procBottleGetInit with the lantern: filled, its own message and tune
   if (s_zmScoopLantern) {
     ::dComIfGp_setItemOilCount(::dComIfGs_getMaxOil());
-    msgItem = s_zmScoopChu ? ::dItemNo_CHUCHU_YELLOW2_e : ::dItemNo_OIL2_e;
-    a->setGetSubBgm(msgItem);
+    msg_item = s_zmScoopChu ? ::dItemNo_CHUCHU_YELLOW2_e : ::dItemNo_OIL2_e;
+    a->setGetSubBgm(msg_item);
   }
-  s_zmGetMsg = msgItem + 0x65;  // TP: the item's get message (field_0x32cc)
+  s_zmGetMsg = msg_item + 0x65;  // TP: the item's get message (field_0x32cc)
   zm_bottle_event_camera(s_zmScoopLantern ? 12 : 0);
   return TRUE;
 }
 
 BOOL daPy_lk_c::procZmBottleGet() {
-  J3DFrameCtrl& frameCtrl = mFrameCtrlUnder[UNDER_MOVE0_e];
+  J3DFrameCtrl& frame_ctrl = mFrameCtrlUnder[UNDER_MOVE0_e];
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (frameCtrl.getRate() < 0.01f && a->checkEndMessage(s_zmGetMsg)) {
+  if (frame_ctrl.getRate() < 0.01f && a->checkEndMessage(s_zmGetMsg)) {
     if (s_zmScoopLantern) {
       a->offNoResetFlg2(::daPy_py_c::FLG2_KANDELAAR_LIGHT_OFF);
       s_zmScoopLantern = false;
@@ -785,10 +786,10 @@ BOOL daPy_lk_c::procZmBottleGet() {
   if (s_zmScoopLantern) {
     return TRUE;
   }
-  if (frameCtrl.getFrame() >= 9.0f) {
+  if (frame_ctrl.getFrame() >= 9.0f) {
     m355E = 1;  // the cap on
   }
-  if (frameCtrl.checkPass(39.0f)) {
+  if (frame_ctrl.checkPass(39.0f)) {
     a->setGetSubBgm(s_zmBottleTp);
   }
   return TRUE;

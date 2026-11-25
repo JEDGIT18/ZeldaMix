@@ -91,10 +91,10 @@ BOOL zm_board_start(daPy_lk_c* b, fopAc_ac_c* leaf) {
   a->shape_angle.y = d.atan2sX_Z();
   a->mNormalSpeed = 0.020833334f * (-a->gravity * d.absXZ());
   a->current.angle.y = a->shape_angle.y;
-  const cXyz waitBase(1.24279f, 102.00054f, 5.0f);  // (TP l_waitBaseAnime)
-  a->field_0x3588 = waitBase;
+  const cXyz wait_base(1.24279f, 102.00054f, 5.0f);  // (TP l_waitBaseAnime)
+  a->field_0x3588 = wait_base;
   a->field_0x33b0 = a->field_0x3588.y;
-  a->field_0x34d4 = waitBase;
+  a->field_0x34d4 = wait_base;
   a->field_0x280c.setData(leaf);
   // (zm_board_handoff: his ground, speed and pose go to TP Link after this)
   s_bdStartSpeed = a->mNormalSpeed;
@@ -271,19 +271,19 @@ void zm_board_frame(daPy_lk_c* b) {
 
 // The puppet (ww_puppet.inc procZmPuppet) on TP's board procs: his Spinner
 // stance on the leaf. False: TP Link isn't on the board.
-bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_puppet_board(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return false;
   }
   const int last = s_bdLastProc;
-  s_bdLastProc = tpProc;
+  s_bdLastProc = tp_proc;
   s_bdPuppetFrame = true;
   ++s_bdPuppetFrames;
-  if (tpProc == ::daAlink_c::PROC_BACK_JUMP && zm_board_proc(last)) {
+  if (tp_proc == ::daAlink_c::PROC_BACK_JUMP && zm_board_proc(last)) {
     s_bdBackJump = true;
   }
-  if (!zm_board_proc(tpProc)) {
+  if (!zm_board_proc(tp_proc)) {
     return false;
   }
   s_bdShown = true;
@@ -291,7 +291,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   // rides on him) put there once: a spot down the course (the bottom: getting
   // off)
   if (static const char* s_bp = std::getenv("ZM_DEV_BOARDPOS");
-      s_bp && tpProc == ::daAlink_c::PROC_BOARD_WAIT) {
+      s_bp && tp_proc == ::daAlink_c::PROC_BOARD_WAIT) {
     static int s_n = 0;
     cXyz p;
     f32 yaw = 0.0f;
@@ -304,36 +304,36 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   }
   b->m34C2 = 0;
   // the hop onto it (as onto the Spinner)
-  if (tpProc == ::daAlink_c::PROC_BOARD_RIDE) {
-    if (puppetAnm != daPy_lk_c::ANM_JMPST) {
+  if (tp_proc == ::daAlink_c::PROC_BOARD_RIDE) {
+    if (puppet_anm != daPy_lk_c::ANM_JMPST) {
       b->setSingleMoveAnime(daPy_lk_c::ANM_JMPST, 1.0f, 0.0f, -1, 3.0f);
-      puppetAnm = daPy_lk_c::ANM_JMPST;
+      puppet_anm = daPy_lk_c::ANM_JMPST;
     }
     return true;
   }
   // TP's sword on the board (B draws it, B again swings: procBoardCut; held B:
   // procBoardCutTurn) - his sword in his hand while TP Link's is out
-  const bool tpSword = a->mEquipItem == 0x103;
-  if (tpSword && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
+  const bool tp_sword = a->mEquipItem == 0x103;
+  if (tp_sword && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
       b->deleteEquipItem(FALSE);
     }
     b->setSwordModel(TRUE);
     ::zm::dev("board: sword out");
-  } else if (!tpSword && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
+  } else if (!tp_sword && b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e) {
     b->deleteEquipItem(FALSE);
   }
   // TP's spin on the board: WW's spin attack
-  if (tpProc == ::daAlink_c::PROC_BOARD_CUT_TURN) {
-    if (puppetAnm != daPy_lk_c::ANM_CUTTURN) {
+  if (tp_proc == ::daAlink_c::PROC_BOARD_CUT_TURN) {
+    if (puppet_anm != daPy_lk_c::ANM_CUTTURN) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
       b->setSingleMoveAnime(daPy_lk_c::ANM_CUTTURN, 1.0f, 0.0f, -1, 2.0f);
-      puppetAnm = daPy_lk_c::ANM_CUTTURN;
+      puppet_anm = daPy_lk_c::ANM_CUTTURN;
       ::zm::dev("board: spin attack");
     }
     return true;
   }
-  if (tpProc == ::daAlink_c::PROC_BOARD_CUT &&
+  if (tp_proc == ::daAlink_c::PROC_BOARD_CUT &&
       (last != ::daAlink_c::PROC_BOARD_CUT || s_bdReswing)) {
     s_bdReswing = false;
     // TP's board swing (setCutDash: its upper body, left / right by combo):
@@ -343,14 +343,14 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
         left ? dRes_INDEX_LKANM_BCK_CUTL_e : dRes_INDEX_LKANM_BCK_CUTR_e,
         daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 2.0f);
     ::zm::dev("board: swing {}", left ? "left" : "right");
-  } else if (tpProc != ::daAlink_c::PROC_BOARD_CUT &&
+  } else if (tp_proc != ::daAlink_c::PROC_BOARD_CUT &&
              last == ::daAlink_c::PROC_BOARD_CUT) {
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 4.0f);
   }
-  if (puppetAnm != daPy_lk_c::ANM_ATNJLLAND) {
+  if (puppet_anm != daPy_lk_c::ANM_ATNJLLAND) {
     // the Spinner stance (user)
     b->setSingleMoveAnime(daPy_lk_c::ANM_ATNJLLAND, 0.0f, 6.0f, -1, 4.0f);
-    puppetAnm = daPy_lk_c::ANM_ATNJLLAND;
+    puppet_anm = daPy_lk_c::ANM_ATNJLLAND;
     ::zm::dev("board: riding (WW stance)");
   }
   // TP's landing (setBoardLandAnime: JUMP / TURN / CUT_TURN back on the snow):
@@ -359,15 +359,15 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   if ((last == ::daAlink_c::PROC_BOARD_JUMP ||
        last == ::daAlink_c::PROC_BOARD_TURN ||
        last == ::daAlink_c::PROC_BOARD_CUT_TURN) &&
-      tpProc == ::daAlink_c::PROC_BOARD_WAIT) {
+      tp_proc == ::daAlink_c::PROC_BOARD_WAIT) {
     s_bdLand = 10;
   }
   // TP's A crouch (procBoardWait mProcVar5 1 until A is let go: the jump)
   const bool crouch =
-      tpProc == ::daAlink_c::PROC_BOARD_WAIT && a->mProcVar5.field_0x3012 != 0;
+      tp_proc == ::daAlink_c::PROC_BOARD_WAIT && a->mProcVar5.field_0x3012 != 0;
   cLib_addCalc(&s_bdCrouch, crouch ? 1.0f : 0.0f, 0.4f, 0.15f, 0.01f);
-  const f32 maxSpeed = a->mMaxSpeed > 1.0f ? a->mMaxSpeed : 1.0f;
-  const f32 v = std::min(1.0f, std::fabs(a->mNormalSpeed) / maxSpeed);
+  const f32 max_speed = a->mMaxSpeed > 1.0f ? a->mMaxSpeed : 1.0f;
+  const f32 v = std::min(1.0f, std::fabs(a->mNormalSpeed) / max_speed);
   s_bdBob += 0.06f + 0.10f * v;
   // (ATNJLLAND: 6 frames, crouched 1 .. up 6)
   f32 f = 3.5f + 2.5f * std::sin(s_bdBob);
@@ -419,14 +419,14 @@ void zm_board_concat(daPy_lk_c* b) {
 // Link's own voice plays instead (user: he had TP Link's voice on board
 // swings). WW numbers as his own sword/jump/damage: 0 cut, 1 big swing / spin,
 // 7 jump, 2 small damage, 3 big damage.
-bool zm_board_tp_voice(u32 tpVoice) {
+bool zm_board_tp_voice(u32 tp_voice) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   if (a == nullptr || b == nullptr || !zm_board_proc(a->mProcID)) {
     return false;
   }
   int v;
-  switch (tpVoice) {
+  switch (tp_voice) {
     case ::Z2SE_AL_V_ATTACK_S:
     case ::Z2SE_AL_V_ATTACK_S_FREE:
     case ::Z2SE_AL_V_ATTACK_M:
@@ -454,6 +454,6 @@ bool zm_board_tp_voice(u32 tpVoice) {
     s_bdReswing = true;
   }
   b->voiceStart(u32(v));
-  ::zm::dev("board: TP voice {:#x} -> WW voice {}", tpVoice, v);
+  ::zm::dev("board: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }

@@ -34,9 +34,9 @@ DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart",
                    SeMgrStart);
 
 namespace zm {
-bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0);  // hooks.cpp
+bool ww_link_shown_for_voice(const char** tp_why, int* tp_proc0);  // hooks.cpp
 // ww/sound.cpp: his WW voice (as daPy_lk_c::voiceStart)
-void ww_voice(u32 wwVoice, const Vec* pos, s8 reverb);
+void ww_voice(u32 ww_voice_id, const Vec* pos, s8 reverb);
 
 namespace {
 
@@ -273,7 +273,7 @@ bool trace_on() {
 }
 
 // dev: a muted id, once each
-void trace_muted(u32 tp, const char* name, const char* why, int tpProc) {
+void trace_muted(u32 tp, const char* name, const char* why, int tp_proc) {
   static std::vector<u32> s_seen;
   if (!trace_on() &&
       std::find(s_seen.begin(), s_seen.end(), tp) != s_seen.end()) {
@@ -283,7 +283,7 @@ void trace_muted(u32 tp, const char* name, const char* why, int tpProc) {
     s_seen.push_back(tp);
   }
   ::zm::dev("voices: TP voice {:#x} {} muted ({}; TP proc {:#x})", tp,
-            name ? name : "?", why, tpProc);
+            name ? name : "?", why, tp_proc);
 }
 
 }  // namespace

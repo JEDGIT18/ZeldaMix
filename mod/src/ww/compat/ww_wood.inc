@@ -52,8 +52,8 @@ struct Wood {
   J3DModel* model = nullptr;
   bool missing = false;
   bool placed = false;  // placed this frame (drawn instead of the Hero's Sword)
-  bool inHand = false;
-  J3DModelData* podData = nullptr;  // cl whose sheath (podA) we hid
+  bool in_hand = false;
+  J3DModelData* pod_data = nullptr;  // cl whose sheath (podA) we hid
   Mtx mtx;
 };
 Wood s_wood;
@@ -126,8 +126,8 @@ void wood_sheath(daPy_lk_c* b, bool hide) {
   if (!d) {
     return;
   }
-  if (!hide && s_wood.podData != d) {
-    s_wood.podData = nullptr;
+  if (!hide && s_wood.pod_data != d) {
+    s_wood.pod_data = nullptr;
     return;
   }
   for (J3DMaterial* m = d->getJointNodePointer(CL_JNT_CL_PODA_e)->getMesh();
@@ -140,7 +140,7 @@ void wood_sheath(daPy_lk_c* b, bool hide) {
       }
     }
   }
-  s_wood.podData = hide ? d : nullptr;
+  s_wood.pod_data = hide ? d : nullptr;
 }
 }  // namespace
 
@@ -148,17 +148,17 @@ bool zm_wood_sword() {
   return ::dComIfGs_getSelectEquipSword() == ::dItemNo_WOOD_STICK_e;
 }
 
-u8 zm_wood_se(u8 tpSe) {
+u8 zm_wood_se(u8 tp_se) {
   // TP setSwordAtParam / setCylAtParam: checkWoodSwordEquip() and a sword hit
   // sound -> dCcD_SE_WOOD
   daPy_lk_c* b = ::zm::g_body;
   if (zm_wood_sword() && b != nullptr &&
       b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e &&
-      (tpSe == ::dCcD_SE_SWORD_STAB || tpSe == ::dCcD_SE_SWORD ||
-       tpSe == ::dCcD_SE_SWORD_RUN)) {
+      (tp_se == ::dCcD_SE_SWORD_STAB || tp_se == ::dCcD_SE_SWORD ||
+       tp_se == ::dCcD_SE_SWORD_RUN)) {
     return ::dCcD_SE_WOOD;
   }
-  return tpSe;
+  return tp_se;
 }
 
 // After his item models are placed (tww d_a_player_main.cpp, right after
@@ -183,9 +183,9 @@ void zm_wood_frame(daPy_lk_c* b) {
     return true;
   }();
   (void)s_readBack;
-  s_wood.inHand = b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e &&
-                  b->mpEquipItemModel != nullptr;
-  if (s_wood.inHand) {
+  s_wood.in_hand = b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e &&
+                   b->mpEquipItemModel != nullptr;
+  if (s_wood.in_hand) {
     // on the Hero's blade line: SWAroot (moved by WW's sword animations), the
     // blade along nsword_top
     static const s16 s_bladeAngle = s16(cM_atan2s(kBladeTop.y, kBladeTop.x));
@@ -231,7 +231,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   // / offSwordModel)
   if (s_wood.data->getMaterialNum() > 1) {
     J3DShape* cord = s_wood.data->getMaterialNodePointer(1)->getShape();
-    if (s_wood.inHand) {
+    if (s_wood.in_hand) {
       cord->hide();
     } else {
       cord->show();
@@ -241,14 +241,14 @@ void zm_wood_frame(daPy_lk_c* b) {
   sword->calc();
   s_wood.placed = true;
   // TP: the held model's tip
-  if (s_wood.inHand) {
+  if (s_wood.in_hand) {
     ::mDoMtx_multVec(s_wood.mtx, &kTpTop, &b->mSwordTopPos);
   }
   if (wood_trace()) {
     static int s_n = 0;
     if ((s_n++ % 30) == 0) {
       ::zm::dev("wood: proc {} {} tip ({:.0f},{:.0f},{:.0f})", int(b->mCurProc),
-                s_wood.inHand ? "in hand" : "on back", b->mSwordTopPos.x,
+                s_wood.in_hand ? "in hand" : "on back", b->mSwordTopPos.x,
                 b->mSwordTopPos.y, b->mSwordTopPos.z);
     }
   }
@@ -288,8 +288,8 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
                           ? b->mpAttnActorLockOn != nullptr
                           : (b->checkChanceMode() &&
                              dComIfGp_getDoStatus() == dActStts_PARRY_e);
-  if (s_wood.placed && s_wood.inHand && !b->checkDemoSwordNoDraw(0) && chance &&
-      b->m355C == 0) {
+  if (s_wood.placed && s_wood.in_hand && !b->checkDemoSwordNoDraw(0) &&
+      chance && b->m355C == 0) {
     static const GXColor g_prm1 = {0x80, 0xFF, 0x64, 0xFF};
     JPABaseEmitter* e = dComIfGp_particle_setP1(
         dPa_name::ID_AK_JN_LIGHTSAVER01, &b->current.pos, nullptr, nullptr,
@@ -374,7 +374,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
     return;
   }
   J3DModel* sword = ww::s_wood.model;
-  const bool inHand = ww::s_wood.inHand;
+  const bool in_hand = ww::s_wood.in_hand;
   int k = 0;
   bool added = false;
   for (int i = 0; i < *n; ++i) {
@@ -384,11 +384,11 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
         m == b->mpPodmsModel) {
       continue;
     }
-    if (inHand && m == b->mpEquipItemModel &&
+    if (in_hand && m == b->mpEquipItemModel &&
         b->mEquipItem == ww::daPy_lk_c::daPyItem_SWORD_e) {
       m = sword;
     } else if (m == b->mpEquippedSwordModel) {
-      if (inHand) {
+      if (in_hand) {
         continue;  // (the Hero's hilt in his hand)
       }
       m = sword;

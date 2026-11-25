@@ -34,10 +34,10 @@ void zm_dead_clear_face(daPy_lk_c* b) {
   if (!s_deadFaceOn) {
     return;
   }
-  const bool sameBody = b != nullptr && b == s_deadFaceBody;
+  const bool same_body = b != nullptr && b == s_deadFaceBody;
   s_deadFaceOn = false;
   s_deadFaceBody = nullptr;
-  if (sameBody) {
+  if (same_body) {
     b->resetPriTextureAnime();
   }
 }
@@ -62,11 +62,11 @@ bool zm_dead_swim_entry(::daAlink_c* tp) {
       tp->checkNoResetFlg2(::daPy_py_c::FLG2_FORCE_GAMEOVER)) {
     return false;
   }
-  const int tpProc = tp->mProcID;
-  if (tpProc != ::daAlink_c::PROC_FALL &&
-      tpProc != ::daAlink_c::PROC_SWIM_WAIT &&
-      tpProc != ::daAlink_c::PROC_SWIM_UP &&
-      tpProc != ::daAlink_c::PROC_SWIM_MOVE) {
+  const int tp_proc = tp->mProcID;
+  if (tp_proc != ::daAlink_c::PROC_FALL &&
+      tp_proc != ::daAlink_c::PROC_SWIM_WAIT &&
+      tp_proc != ::daAlink_c::PROC_SWIM_UP &&
+      tp_proc != ::daAlink_c::PROC_SWIM_MOVE) {
     return false;
   }
   if (!tp->checkNoResetFlg0(::daPy_py_c::FLG0_UNK_80) ||
@@ -102,9 +102,9 @@ void zm_puppet_dead_place(::daAlink_c* tp, cXyz* pos) {
 // The puppet (ww_puppet.inc procZmPuppet) on TP's PROC_DEAD: runs before
 // zm_puppet_horse so horseback death also plays WW's forward slump on Epona.
 // False: not dying (or forced gameover idle).
-bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_puppet_dead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
-  if (tpProc != ::daAlink_c::PROC_DEAD) {
+  if (tp_proc != ::daAlink_c::PROC_DEAD) {
     s_deadDropFx = false;
     zm_dead_clear_face(b);
     return false;
@@ -122,13 +122,13 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // ANM_LIEFORWARD, same slumped pose as PROC_HORSE_COMEBACK) with WW's dead
     // face.
     b->m34C2 = 1;
-    if (puppetAnm != daPy_lk_c::ANM_LIEFORWARD) {
+    if (puppet_anm != daPy_lk_c::ANM_LIEFORWARD) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);
       b->setSingleMoveAnime(daPy_lk_c::ANM_LIEFORWARD, 0.0f, 0.0f, -1, 18.0f);
       b->setPriTextureAnime(0x0063, 0);
       s_deadFaceOn = true;
       s_deadFaceBody = b;
-      puppetAnm = daPy_lk_c::ANM_LIEFORWARD;
+      puppet_anm = daPy_lk_c::ANM_LIEFORWARD;
       s_deadDropFx = false;
       ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} (horse forward slump)",
                 int(daPy_lk_c::ANM_LIEFORWARD));
@@ -149,17 +149,17 @@ bool zm_puppet_dead(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   // ground/boots: root stays on TP's body XZ (zm_puppet_dead_place)
   b->m34C2 = swim ? 0 : 1;
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  if (puppetAnm != anm) {
+  if (puppet_anm != anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
-    puppetAnm = anm;
+    puppet_anm = anm;
     s_deadDropFx = false;
     ::zm::dev("dead: TP PROC_DEAD -> WW {:#x} ({})", anm,
               swim ? "swim" : "ground");
   }
   const f32 end = f32(fc.getEnd());
-  J3DAnmTransform* tpPack = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  const f32 tpLen = tpPack != nullptr ? f32(tpPack->getFrameMax()) : 1.0f;
-  f32 t = tpLen > 1.0f ? tp->mUnderFrameCtrl[0].getFrame() / tpLen : 1.0f;
+  J3DAnmTransform* tp_pack = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
+  const f32 tp_len = tp_pack != nullptr ? f32(tp_pack->getFrameMax()) : 1.0f;
+  f32 t = tp_len > 1.0f ? tp->mUnderFrameCtrl[0].getFrame() / tp_len : 1.0f;
   if (!(t >= 0.0f)) {
     t = 0.0f;
   }
@@ -201,12 +201,12 @@ void zm_dead_puppet_after(daPy_lk_c* b) {
     return;
   }
   b->setPriTextureAnime(0x0063, 0);
-  const u16 btpMax = b->mpAnmTexPatternData != nullptr
-                         ? u16(b->mpAnmTexPatternData->getFrameMax())
-                         : 0;
-  const u16 btkMax = b->mpTexScrollResData != nullptr
-                         ? u16(b->mpTexScrollResData->getFrameMax())
-                         : 0;
-  b->m3530 = btpMax > 1 ? std::min<u16>(132, u16(btpMax - 1)) : 0;
-  b->m3532 = btkMax > 1 ? std::min<u16>(132, u16(btkMax - 1)) : 0;
+  const u16 btp_max = b->mpAnmTexPatternData != nullptr
+                          ? u16(b->mpAnmTexPatternData->getFrameMax())
+                          : 0;
+  const u16 btk_max = b->mpTexScrollResData != nullptr
+                          ? u16(b->mpTexScrollResData->getFrameMax())
+                          : 0;
+  b->m3530 = btp_max > 1 ? std::min<u16>(132, u16(btp_max - 1)) : 0;
+  b->m3532 = btk_max > 1 ? std::min<u16>(132, u16(btk_max - 1)) : 0;
 }

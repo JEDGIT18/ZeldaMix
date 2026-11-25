@@ -28,14 +28,14 @@
 //    and actiontaktrup.
 
 namespace {
-// One phase of TP's stick: from TP's frame 'tpFrom' (phase 0: the stick, 1: the
-// hold after it) WW Link shows the WW demo animation 'lkd' at frame wwFrom +
-// (TP frame - tpFrom) * scale (scale 0: held)
+// One phase of TP's stick: from TP's frame 'tp_from' (phase 0: the stick, 1:
+// the hold after it) WW Link shows the WW demo animation 'lkd' at frame ww_from
+// + (TP frame - tp_from) * scale (scale 0: held)
 struct ZmPedRow {
   int phase;
-  f32 tpFrom;
+  f32 tp_from;
   char lkd[40];
-  f32 wwFrom, scale;
+  f32 ww_from, scale;
 };
 ZmPedRow s_pedRows[8] = {};
 int s_pedRowN = 0;
@@ -92,7 +92,7 @@ void zm_ped_read() {
     ZmPedRow r{};
     char nm[40] = {};
     if (n < 8 && std::sscanf(line, "PEDSTICK=%d,%f,%39[^,],%f,%f", &r.phase,
-                             &r.tpFrom, nm, &r.wwFrom, &r.scale) == 5) {
+                             &r.tp_from, nm, &r.ww_from, &r.scale) == 5) {
       std::snprintf(r.lkd, sizeof(r.lkd), "%s", nm);
       rows[n++] = r;
     }
@@ -192,29 +192,29 @@ bool zm_shield_back(daPy_lk_c* b) {
 
 // The event puppet (ww_puppet.inc): TP's stick / pull / revive procs. False:
 // not one of them.
-bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (tp == nullptr) {
     return false;
   }
   zm_ped_read();
-  const bool fresh = tpProc != s_pedProc;
-  s_pedProc = tpProc;
-  if (tpProc == ::daAlink_c::PROC_MASTER_SWORD_STICK ||
-      tpProc == ::daAlink_c::PROC_MASTER_SWORD_PULL) {
+  const bool fresh = tp_proc != s_pedProc;
+  s_pedProc = tp_proc;
+  if (tp_proc == ::daAlink_c::PROC_MASTER_SWORD_STICK ||
+      tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL) {
     s_pedShieldBack = true;
-  } else if (tpProc != ::daAlink_c::PROC_UNEQUIP) {
+  } else if (tp_proc != ::daAlink_c::PROC_UNEQUIP) {
     s_pedShieldBack = false;
   }
-  const f32 tpFrame = tp->mUnderFrameCtrl[0].getFrame();
-  if (tpProc == ::daAlink_c::PROC_MASTER_SWORD_STICK) {
+  const f32 tp_frame = tp->mUnderFrameCtrl[0].getFrame();
+  if (tp_proc == ::daAlink_c::PROC_MASTER_SWORD_STICK) {
     zm_ped_sword(b);
     b->m34C2 = 0;
     // (TP: the hold after the stick)
     const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
     int row = -1;
     for (int i = 0; i < s_pedRowN; ++i) {
-      if (s_pedRows[i].phase == phase && tpFrame >= s_pedRows[i].tpFrom) {
+      if (s_pedRows[i].phase == phase && tp_frame >= s_pedRows[i].tp_from) {
         row = i;
       }
     }
@@ -226,16 +226,16 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (anm == nullptr) {
       return true;
     }
-    if (anm != s_pedAnm || puppetAnm != -2) {
+    if (anm != s_pedAnm || puppet_anm != -2) {
       s_pedAnm = anm;
       zm_cs_set_lkd(b, anm, 0.0f, 0.0f);
-      puppetAnm = -2;
+      puppet_anm = -2;
       ::zm::dev("pedestal: TP stick phase {} frame {:.0f} -> WW {} ({} frames)",
-                phase, tpFrame, r.lkd, int(anm->getFrameMax()));
+                phase, tp_frame, r.lkd, int(anm->getFrameMax()));
     }
     const f32 end = f32(anm->getFrameMax());
-    f32 f = (r.wwFrom < 0.0f ? end - 1.0f : r.wwFrom) +
-            (tpFrame - r.tpFrom) * r.scale;
+    f32 f = (r.ww_from < 0.0f ? end - 1.0f : r.ww_from) +
+            (tp_frame - r.tp_from) * r.scale;
     f = cLib_minMaxLimit(f, 0.0f, end - 1.0f);
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     fc.setRate(0.0f);
@@ -244,22 +244,22 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     return true;
   }
   s_pedAnm = nullptr;
-  if (tpProc == ::daAlink_c::PROC_MASTER_SWORD_PULL ||
-      (tpProc == ::daAlink_c::PROC_COPY_ROD_REVIVE &&
+  if (tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL ||
+      (tp_proc == ::daAlink_c::PROC_COPY_ROD_REVIVE &&
        tp->mDemo.getParam0() != 0)) {
     zm_ped_sword(b);
     b->m34C2 = 0;
-    const int anm = tpProc == ::daAlink_c::PROC_MASTER_SWORD_PULL
+    const int anm = tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                         ? s_pedPull
                         : int(daPy_lk_c::ANM_POWUP);
-    if (fresh || puppetAnm != anm) {
+    if (fresh || puppet_anm != anm) {
       b->setSingleMoveAnime(
           daPy_lk_c::daPy_ANM(anm),
-          tpProc == ::daAlink_c::PROC_MASTER_SWORD_PULL ? s_pedPullRate : 1.0f,
+          tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL ? s_pedPullRate : 1.0f,
           0.0f, -1, 5.0f);
-      puppetAnm = anm;
+      puppet_anm = anm;
       ::zm::dev("pedestal: TP {} -> WW {:#x}",
-                tpProc == ::daAlink_c::PROC_MASTER_SWORD_PULL
+                tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                     ? "pull"
                     : "Light Sword revive",
                 anm);
@@ -267,21 +267,21 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     return true;
   }
   // prm0 0: the Dominion Rod (the baton, actiontaktrup)
-  if (tpProc == ::daAlink_c::PROC_COPY_ROD_REVIVE) {
+  if (tp_proc == ::daAlink_c::PROC_COPY_ROD_REVIVE) {
     if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
       b->deleteEquipItem(FALSE);
     }
     if (s_crodBaton == nullptr) {
-      JKRHeap* oldHeap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
+      JKRHeap* old_heap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
       b->initModel(&s_crodBaton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
-      mDoExt_setCurrentHeap(oldHeap);
+      mDoExt_setCurrentHeap(old_heap);
     }
     b->m34C2 = 0;
-    if (fresh || puppetAnm != daPy_lk_c::ANM_WAITS) {
+    if (fresh || puppet_anm != daPy_lk_c::ANM_WAITS) {
       b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
       b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ACTIONTAKTRUP_e,
                           daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
-      puppetAnm = daPy_lk_c::ANM_WAITS;
+      puppet_anm = daPy_lk_c::ANM_WAITS;
       s_pedUpper = true;
       ::zm::dev("pedestal: TP rod revive -> WW baton actiontaktrup");
     }

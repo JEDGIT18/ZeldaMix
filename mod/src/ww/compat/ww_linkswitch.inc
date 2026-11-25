@@ -224,7 +224,7 @@ void ls_to_ww(daAlink_c* a) {
   if (g_body) {
     ls_release_body();
   }
-  const int procBefore = int(a->mProcID);
+  const int proc_before = int(a->mProcID);
   ls_tp_items_gone(a);
   const bool sword = a->mEquipItem == 0x103;
   const bool boots = a->checkEquipHeavyBoots();
@@ -233,7 +233,7 @@ void ls_to_ww(daAlink_c* a) {
     a->setHeavyBoots(0);
   }
   ls_tp_quiet(a);
-  ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", procBefore,
+  ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", proc_before,
             int(a->mProcID));
   ls_save_byte() &= u8(~1);
   g_lsReleaseIn = 0;
@@ -355,27 +355,27 @@ void link_switch_after(daAlink_c* a, const char* why) {
         g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
     --g_pvAfterTrace;
   }
-  const char* whyNot = "";
+  const char* why_not = "";
   bool ok;
   if (::dComIfGp_event_runCheck()) {
-    ok = false, whyNot = "event";
+    ok = false, why_not = "event";
   } else if (link_tp_mode()) {
     ok = why != nullptr && std::strcmp(why, "TP Link") == 0 &&
-         ls_tp_on_ground(a, &whyNot);
-    if (!ok && !*whyNot) {
-      whyNot = why ? why : "?";
+         ls_tp_on_ground(a, &why_not);
+    if (!ok && !*why_not) {
+      why_not = why ? why : "?";
     }
   } else {
     ok = ww_link_active() && g_body != nullptr &&
-         !ls_tp_busy(a, &whyNot, false) && ls_ww_on_ground(g_body, &whyNot);
-    if (!ok && !*whyNot) {
-      whyNot = why ? why : "not run by WW";
+         !ls_tp_busy(a, &why_not, false) && ls_ww_on_ground(g_body, &why_not);
+    if (!ok && !*why_not) {
+      why_not = why ? why : "not run by WW";
     }
   }
   // lab: the button greyed (its look)
   static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;
   if (s_grey) {
-    ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
+    ok = false, why_not = "lab: ZM_DEV_LINKGREY";
   }
   // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line
   // changes)
@@ -414,14 +414,14 @@ void link_switch_after(daAlink_c* a, const char* why) {
     }
     s_last = st;
   }
-  if (ok != g_lsOk || (!ok && std::strcmp(whyNot, g_lsWhyNot) != 0)) {
+  if (ok != g_lsOk || (!ok && std::strcmp(why_not, g_lsWhyNot) != 0)) {
     static int s_n = 0;
     if (s_n++ < 400) {
-      ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", whyNot);
+      ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", why_not);
     }
   }
   g_lsOk = ok;
-  g_lsWhyNot = whyNot;
+  g_lsWhyNot = why_not;
 }
 
 // ---- The Collection screen's preview of the active Link (user: WW Link = the
@@ -451,8 +451,8 @@ struct Preview {
   bool active = false;
   std::vector<u8> body;  // the body before (whole)
   // its old-frame blend: the object, then its transforms and quaternions
-  std::vector<u8> oldData;
-  bool swordAdded = false;
+  std::vector<u8> old_data;
+  bool sword_added = false;
   J3DAnmTransform* under = nullptr;
   J3DAnmTransform* upper = nullptr;
   f32 frame = 0.0f;
@@ -492,9 +492,9 @@ constexpr size_t kPvJnts = ww::CL_NUM_JNTS_e;
 
 template <class OD>
 void pv_save_old(OD* od) {
-  g_pv.oldData.resize(
+  g_pv.old_data.resize(
       sizeof(OD) + kPvJnts * (sizeof(J3DTransformInfo) + sizeof(Quaternion)));
-  u8* w = g_pv.oldData.data();
+  u8* w = g_pv.old_data.data();
   std::memcpy(w, (const void*)od, sizeof(OD));
   std::memcpy(w + sizeof(OD), od->getOldFrameTransInfo(0),
               kPvJnts * sizeof(J3DTransformInfo));
@@ -504,7 +504,7 @@ void pv_save_old(OD* od) {
 
 template <class OD>
 void pv_load_old(OD* od) {
-  const u8* r = g_pv.oldData.data();
+  const u8* r = g_pv.old_data.data();
   std::memcpy(od->getOldFrameTransInfo(0), r + sizeof(OD),
               kPvJnts * sizeof(J3DTransformInfo));
   std::memcpy(od->getOldFrameQuaternion(0),
@@ -529,7 +529,7 @@ void link_preview_end() {
     return;
   }
   // (the preview's sword: its model freed)
-  if (g_pv.swordAdded) {
+  if (g_pv.sword_added) {
     g_body->deleteEquipItem(FALSE);
   }
   pv_load_old(g_body->m_old_fdata);
@@ -585,7 +585,7 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     pv_save_old(b->m_old_fdata);
     g_pv.active = true;
     g_pv.frame = 0.0f;
-    g_pv.swordAdded = false;
+    g_pv.sword_added = false;
     // on Epona / a boar (he is TP's puppet there): the riding rules go by his
     // proc - his seated lean, her tilt, his shield on his back (ww_horse.inc) -
     // and TP's preview shows Link standing, his shield on his arm
@@ -595,7 +595,7 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     if (g_pv.sword && b->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e &&
         b->checkSwordEquip()) {
       b->setSwordModel(TRUE);
-      g_pv.swordAdded = true;
+      g_pv.sword_added = true;
     }
     ::zm::dev(
         "preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x}) from ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} TP Link ({:.0f}, {:.0f})",

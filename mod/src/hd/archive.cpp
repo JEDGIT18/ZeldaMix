@@ -9,15 +9,15 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
   if (size < 16 || std::memcmp(data, "Yaz0", 4) != 0) {
     throw FormatError("not Yaz0 data");
   }
-  const uint32_t outSize = be32(data + 4);
-  Bytes out(outSize);
+  const uint32_t out_size = be32(data + 4);
+  Bytes out(out_size);
   size_t src = 16, dst = 0;
-  while (dst < outSize) {
+  while (dst < out_size) {
     if (src >= size) {
       throw FormatError("truncated Yaz0 data");
     }
     const uint8_t code = data[src++];
-    for (int bit = 0; bit < 8 && dst < outSize; ++bit) {
+    for (int bit = 0; bit < 8 && dst < out_size; ++bit) {
       if (code & (0x80 >> bit)) {
         if (src >= size) {
           throw FormatError("truncated Yaz0 data");
@@ -43,7 +43,7 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
           throw FormatError("bad Yaz0 back-reference");
         }
         size_t s = dst - dist;
-        for (size_t i = 0; i < n && dst < outSize; ++i) {
+        for (size_t i = 0; i < n && dst < out_size; ++i) {
           out[dst++] = out[s++];
         }
       }
@@ -81,7 +81,7 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
                      static_cast<uint32_t>(sarc[o + 3]) << 24);
   };
   const size_t hdr = r16(4);
-  const size_t dataOff = r32(0x0C);
+  const size_t data_off = r32(0x0C);
   const size_t sfat = hdr;
   if (std::memcmp(&sarc[sfat], "SFAT", 4) != 0) {
     throw FormatError("SARC: missing SFAT");
@@ -106,10 +106,10 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
         name.push_back(static_cast<char>(sarc[o++]));
       }
     }
-    if (dataOff + end > sarc.size() || end < start) {
+    if (data_off + end > sarc.size() || end < start) {
       throw FormatError("SARC: bad file range");
     }
-    out.push_back({name, dataOff + start, static_cast<size_t>(end - start)});
+    out.push_back({name, data_off + start, static_cast<size_t>(end - start)});
   }
   return out;
 }

@@ -20,7 +20,7 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setThrowDamage",
 
 namespace ww {
 // ww_throwdmg.inc
-void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime,
+void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
                              int kind);
 }  // namespace ww
 
@@ -34,14 +34,14 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
   const f32 h = mods::arg<f32>(args, 2);
   const f32 v = mods::arg<f32>(args, 3);
   const int damage = mods::arg<int>(args, 4);
-  const int anyTime = mods::arg<int>(args, 5);
+  const int any_time = mods::arg<int>(args, 5);
   const int kind = mods::arg<int>(args, 6);
   // (stores them, ends sumo)
   bool r =
-      AlinkSetThrowDamage::g_orig(self, angle, h, v, damage, anyTime, kind);
+      AlinkSetThrowDamage::g_orig(self, angle, h, v, damage, any_time, kind);
   ::zm::dev(
       "setThrowDamage(angle {:#x}, H {:.1f}, V {:.1f}, damage {}, anyTime {}, kind {}) -> {} Link at ({:.0f}, {:.0f}, {:.0f})",
-      static_cast<u16>(angle), h, v, damage, anyTime, kind,
+      static_cast<u16>(angle), h, v, damage, any_time, kind,
       ww_link_active() ? "WW" : "TP", self->current.pos.x, self->current.pos.y,
       self->current.pos.z);
   if (ww_link_active()) {
@@ -51,7 +51,7 @@ void on_set_throw_damage(ModContext*, void* args, void* retval, void*) {
         ~static_cast<u32>(daPy_py_c::ERFLG0_UNK_40 | daPy_py_c::ERFLG0_UNK_80 |
                           daPy_py_c::ERFLG0_UNK_40000000);
     self->mEndResetFlg1 &= ~static_cast<u32>(daPy_py_c::ERFLG1_UNK_80);
-    ww::zm_throw_damage_request(angle, h, v, damage, anyTime, kind);
+    ww::zm_throw_damage_request(angle, h, v, damage, any_time, kind);
   }
   if (retval) {
     *static_cast<bool*>(retval) = r;

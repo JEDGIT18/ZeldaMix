@@ -15,8 +15,8 @@ constexpr uint32_t kPipeBits = 1, kBankBits = 2, kGroupBits = 8;
 
 uint32_t bit(uint32_t v, int b) { return (v >> b) & 1; }
 
-uint32_t thickness(uint32_t tileMode) {
-  switch (tileMode) {
+uint32_t thickness(uint32_t tile_mode) {
+  switch (tile_mode) {
     case 3:
     case 7:
     case 11:
@@ -29,7 +29,7 @@ uint32_t thickness(uint32_t tileMode) {
 }
 
 uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
-                                  uint32_t bpp, uint32_t tileMode) {
+                                  uint32_t bpp, uint32_t tile_mode) {
   uint32_t b0, b1, b2, b3, b4, b5, b6 = 0, b7 = 0, b8 = 0;
   switch (bpp) {
     case 8:
@@ -73,7 +73,7 @@ uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
       b5 = bit(y, 2);
       break;
   }
-  const uint32_t th = thickness(tileMode);
+  const uint32_t th = thickness(tile_mode);
   if (th > 1) {
     b6 = bit(z, 0);
     b7 = bit(z, 1);
@@ -96,13 +96,13 @@ uint32_t bank_wo_rotation(uint32_t x, uint32_t y) {
   return b0 | b1 << 1;
 }
 
-bool is_bank_swapped(uint32_t tileMode) {
-  return tileMode == 8 || tileMode == 9 || tileMode == 10 || tileMode == 11 ||
-         tileMode == 14 || tileMode == 15;
+bool is_bank_swapped(uint32_t tile_mode) {
+  return tile_mode == 8 || tile_mode == 9 || tile_mode == 10 ||
+         tile_mode == 11 || tile_mode == 14 || tile_mode == 15;
 }
 
-uint32_t rotation(uint32_t tileMode) {
-  switch (tileMode) {
+uint32_t rotation(uint32_t tile_mode) {
+  switch (tile_mode) {
     case 4:
     case 5:
     case 6:
@@ -119,33 +119,33 @@ uint32_t rotation(uint32_t tileMode) {
   }
 }
 
-uint32_t bank_swapped_width(uint32_t tileMode, uint32_t bpp, uint32_t pitch) {
-  if (!is_bank_swapped(tileMode)) {
+uint32_t bank_swapped_width(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
+  if (!is_bank_swapped(tile_mode)) {
     return 0;
   }
   constexpr uint32_t kSwapSize = 256, kRowSize = 2048, kSplitSize = 2048;
-  const uint32_t bytesPerSample = 8 * bpp;
-  const uint32_t samplesPerTile = kSplitSize / bytesPerSample;
-  const uint32_t slicesPerTile =
-      std::max<uint32_t>(1, 1 / (samplesPerTile ? samplesPerTile : 1));
-  const uint32_t th = thickness(tileMode);
-  const uint32_t bytesPerTileSlice = bytesPerSample / slicesPerTile;
-  uint32_t factor = (tileMode == 9 || tileMode == 14) ? 2
-                    : (tileMode == 10)                ? 4
-                                                      : 1;
+  const uint32_t bytes_per_sample = 8 * bpp;
+  const uint32_t samples_per_tile = kSplitSize / bytes_per_sample;
+  const uint32_t slices_per_tile =
+      std::max<uint32_t>(1, 1 / (samples_per_tile ? samples_per_tile : 1));
+  const uint32_t th = thickness(tile_mode);
+  const uint32_t bytes_per_tile_slice = bytes_per_sample / slices_per_tile;
+  uint32_t factor = (tile_mode == 9 || tile_mode == 14) ? 2
+                    : (tile_mode == 10)                 ? 4
+                                                        : 1;
   (void)th;
-  const uint32_t swapTiles = std::max<uint32_t>(1, (kSwapSize >> 1) / bpp);
-  const uint32_t swapWidth = swapTiles * 8 * kBanks;
+  const uint32_t swap_tiles = std::max<uint32_t>(1, (kSwapSize >> 1) / bpp);
+  const uint32_t swap_width = swap_tiles * 8 * kBanks;
   // unused detail
-  const uint32_t heightBytes =
-      bytesPerTileSlice * (kPipes * 8 / factor) * kBanks * factor;
-  (void)heightBytes;
-  const uint32_t swapMax =
-      kPipes * kBanks * kRowSize / (bytesPerTileSlice ? bytesPerTileSlice : 1);
-  const uint32_t swapMin =
-      kPipes * kSwapSize / (bytesPerTileSlice ? bytesPerTileSlice : 1);
-  uint32_t w = std::min(swapWidth, swapMax);
-  w = std::max(w, swapMin);
+  const uint32_t height_bytes =
+      bytes_per_tile_slice * (kPipes * 8 / factor) * kBanks * factor;
+  (void)height_bytes;
+  const uint32_t swap_max = kPipes * kBanks * kRowSize /
+                            (bytes_per_tile_slice ? bytes_per_tile_slice : 1);
+  const uint32_t swap_min =
+      kPipes * kSwapSize / (bytes_per_tile_slice ? bytes_per_tile_slice : 1);
+  uint32_t w = std::min(swap_width, swap_max);
+  w = std::max(w, swap_min);
   while (w >= 2 * pitch && w > 1) {
     w >>= 1;
   }
@@ -153,69 +153,73 @@ uint32_t bank_swapped_width(uint32_t tileMode, uint32_t bpp, uint32_t pitch) {
 }
 
 uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
-                          uint32_t height, uint32_t tileMode,
-                          uint32_t pipeSwizzle, uint32_t bankSwizzle) {
-  const uint32_t th = thickness(tileMode);
-  const uint32_t microTileBits = bpp * th * 64;
-  const uint32_t microTileBytes = microTileBits >> 3;
-  (void)microTileBytes;
-  const uint32_t pixelIndex = pixel_index_in_microtile(x, y, 0, bpp, tileMode);
-  const uint64_t elemOffset = (static_cast<uint64_t>(bpp) * pixelIndex) >> 3;
+                          uint32_t height, uint32_t tile_mode,
+                          uint32_t pipe_swizzle, uint32_t bank_swizzle) {
+  const uint32_t th = thickness(tile_mode);
+  const uint32_t micro_tile_bits = bpp * th * 64;
+  const uint32_t micro_tile_bytes = micro_tile_bits >> 3;
+  (void)micro_tile_bytes;
+  const uint32_t pixel_index =
+      pixel_index_in_microtile(x, y, 0, bpp, tile_mode);
+  const uint64_t elem_offset = (static_cast<uint64_t>(bpp) * pixel_index) >> 3;
 
   uint32_t pipe = pipe_wo_rotation(x, y);
   uint32_t bank = bank_wo_rotation(x, y);
-  uint32_t bankPipe = pipe + kPipes * bank;
-  const uint32_t swizzle = pipeSwizzle + kPipes * bankSwizzle;
-  bankPipe ^= (swizzle + 0 * rotation(tileMode));
-  bankPipe %= kPipes * kBanks;
-  pipe = bankPipe % kPipes;
-  bank = bankPipe / kPipes;
+  uint32_t bank_pipe = pipe + kPipes * bank;
+  const uint32_t swizzle = pipe_swizzle + kPipes * bank_swizzle;
+  bank_pipe ^= (swizzle + 0 * rotation(tile_mode));
+  bank_pipe %= kPipes * kBanks;
+  pipe = bank_pipe % kPipes;
+  bank = bank_pipe / kPipes;
 
-  uint32_t macroTilePitch = 8 * kBanks;
-  uint32_t macroTileHeight = 8 * kPipes;
-  if (tileMode == 5 || tileMode == 9) {
-    macroTilePitch >>= 1;
-    macroTileHeight <<= 1;
-  } else if (tileMode == 6 || tileMode == 10) {
-    macroTilePitch >>= 2;
-    macroTileHeight <<= 2;
+  uint32_t macro_tile_pitch = 8 * kBanks;
+  uint32_t macro_tile_height = 8 * kPipes;
+  if (tile_mode == 5 || tile_mode == 9) {
+    macro_tile_pitch >>= 1;
+    macro_tile_height <<= 1;
+  } else if (tile_mode == 6 || tile_mode == 10) {
+    macro_tile_pitch >>= 2;
+    macro_tile_height <<= 2;
   }
-  const uint32_t macroTilesPerRow = pitch / macroTilePitch;
-  const uint64_t macroTileBytes =
-      (static_cast<uint64_t>(th) * bpp * macroTileHeight * macroTilePitch + 7) /
+  const uint32_t macro_tiles_per_row = pitch / macro_tile_pitch;
+  const uint64_t macro_tile_bytes =
+      (static_cast<uint64_t>(th) * bpp * macro_tile_height * macro_tile_pitch +
+       7) /
       8;
-  const uint32_t mtx = x / macroTilePitch, mty = y / macroTileHeight;
-  const uint64_t macroTileOffset =
+  const uint32_t mtx = x / macro_tile_pitch, mty = y / macro_tile_height;
+  const uint64_t macro_tile_offset =
       (static_cast<uint64_t>(mtx) +
-       static_cast<uint64_t>(macroTilesPerRow) * mty) *
-      macroTileBytes;
+       static_cast<uint64_t>(macro_tiles_per_row) * mty) *
+      macro_tile_bytes;
   (void)height;
 
-  if (is_bank_swapped(tileMode)) {
+  if (is_bank_swapped(tile_mode)) {
     static const uint32_t order[] = {0, 1, 3, 2, 6, 7, 5, 4, 0, 0};
-    const uint32_t swapWidth = bank_swapped_width(tileMode, bpp, pitch);
-    const uint32_t swapIndex = swapWidth ? macroTilePitch * mtx / swapWidth : 0;
-    bank ^= order[swapIndex & (kBanks - 1)];
+    const uint32_t swap_width = bank_swapped_width(tile_mode, bpp, pitch);
+    const uint32_t swap_index =
+        swap_width ? macro_tile_pitch * mtx / swap_width : 0;
+    bank ^= order[swap_index & (kBanks - 1)];
   }
 
-  const uint64_t groupMask = (1u << kGroupBits) - 1;
-  const uint32_t swizzleBits = kBankBits + kPipeBits;
-  const uint64_t total = elemOffset + (macroTileOffset >> swizzleBits);
-  const uint64_t high = (total & ~groupMask) << swizzleBits;
-  const uint64_t low = total & groupMask;
+  const uint64_t group_mask = (1u << kGroupBits) - 1;
+  const uint32_t swizzle_bits = kBankBits + kPipeBits;
+  const uint64_t total = elem_offset + (macro_tile_offset >> swizzle_bits);
+  const uint64_t high = (total & ~group_mask) << swizzle_bits;
+  const uint64_t low = total & group_mask;
   return static_cast<uint64_t>(bank) << (kPipeBits + kGroupBits) |
          static_cast<uint64_t>(pipe) << kGroupBits | low | high;
 }
 
 uint64_t addr_micro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
-                          uint32_t tileMode) {
-  const uint32_t th = thickness(tileMode);
-  const uint64_t microTileBytes = (64ull * th * bpp + 7) / 8;
-  const uint64_t microTileOffset =
-      microTileBytes *
+                          uint32_t tile_mode) {
+  const uint32_t th = thickness(tile_mode);
+  const uint64_t micro_tile_bytes = (64ull * th * bpp + 7) / 8;
+  const uint64_t micro_tile_offset =
+      micro_tile_bytes *
       ((x >> 3) + static_cast<uint64_t>(y >> 3) * (pitch >> 3));
-  const uint32_t pixelIndex = pixel_index_in_microtile(x, y, 0, bpp, tileMode);
-  return microTileOffset + ((static_cast<uint64_t>(bpp) * pixelIndex) >> 3);
+  const uint32_t pixel_index =
+      pixel_index_in_microtile(x, y, 0, bpp, tile_mode);
+  return micro_tile_offset + ((static_cast<uint64_t>(bpp) * pixel_index) >> 3);
 }
 
 }  // namespace
@@ -266,24 +270,24 @@ Bytes gx2_untile(const Gx2Surface& s) {
   const uint32_t h = bc ? (s.height + 3) / 4 : s.height;
   const uint32_t bpp = gx2_bpp(s.format);
   const uint32_t bytes = bpp / 8;
-  const uint32_t pipeSwizzle = (s.swizzle >> 8) & 1;
-  const uint32_t bankSwizzle = (s.swizzle >> 9) & 3;
-  const uint32_t tileMode = s.tileMode;
+  const uint32_t pipe_swizzle = (s.swizzle >> 8) & 1;
+  const uint32_t bank_swizzle = (s.swizzle >> 9) & 3;
+  const uint32_t tile_mode = s.tile_mode;
   Bytes out(static_cast<size_t>(w) * h * bytes);
   for (uint32_t y = 0; y < h; ++y) {
     for (uint32_t x = 0; x < w; ++x) {
       uint64_t a;
-      switch (tileMode) {
+      switch (tile_mode) {
         case 0:
         case 1: a = (static_cast<uint64_t>(y) * s.pitch + x) * bytes; break;
         case 2:
-        case 3: a = addr_micro_tiled(x, y, bpp, s.pitch, tileMode); break;
+        case 3: a = addr_micro_tiled(x, y, bpp, s.pitch, tile_mode); break;
         default:
-          a = addr_macro_tiled(x, y, bpp, s.pitch, h, tileMode, pipeSwizzle,
-                               bankSwizzle);
+          a = addr_macro_tiled(x, y, bpp, s.pitch, h, tile_mode, pipe_swizzle,
+                               bank_swizzle);
           break;
       }
-      if (a + bytes > s.imageSize) {
+      if (a + bytes > s.image_size) {
         throw FormatError("GX2 untile: address past image end");
       }
       std::memcpy(&out[(static_cast<size_t>(y) * w + x) * bytes], s.image + a,
@@ -310,13 +314,13 @@ inline uint32_t le32(const uint8_t* p) {
                                static_cast<uint32_t>(p[3]) << 24);
 }
 
-void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allowAlpha) {
+void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allow_alpha) {
   uint16_t c0 = le16(b), c1 = le16(b + 2);
   uint8_t pal[4][4];
   rgb565(c0, pal[0]);
   rgb565(c1, pal[1]);
   pal[0][3] = pal[1][3] = 255;
-  if (c0 > c1 || !allowAlpha) {
+  if (c0 > c1 || !allow_alpha) {
     for (int i = 0; i < 3; ++i) {
       pal[2][i] = static_cast<uint8_t>((2 * pal[0][i] + pal[1][i]) / 3);
       pal[3][i] = static_cast<uint8_t>((pal[0][i] + 2 * pal[1][i]) / 3);
@@ -367,8 +371,8 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
                        uint32_t h) {
   const uint32_t bw = (w + 3) / 4, bh = (h + 3) / 4;
   const uint32_t base = gx2_base_format(fmt);
-  const uint32_t blockBytes = (base == 0x31 || base == 0x34) ? 8 : 16;
-  if (blocks.size() < static_cast<size_t>(bw) * bh * blockBytes) {
+  const uint32_t block_bytes = (base == 0x31 || base == 0x34) ? 8 : 16;
+  if (blocks.size() < static_cast<size_t>(bw) * bh * block_bytes) {
     throw FormatError("BCn data too small");
   }
   Bytes out(static_cast<size_t>(w) * h * 4);
@@ -376,7 +380,7 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
   for (uint32_t by = 0; by < bh; ++by) {
     for (uint32_t bx = 0; bx < bw; ++bx) {
       const uint8_t* b =
-          &blocks[(static_cast<size_t>(by) * bw + bx) * blockBytes];
+          &blocks[(static_cast<size_t>(by) * bw + bx) * block_bytes];
       switch (base) {
         case 0x31: decode_bc1_color(b, px, true); break;
         case 0x32: {

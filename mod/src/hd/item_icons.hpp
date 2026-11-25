@@ -10,7 +10,7 @@ struct ItemIcon {
   const char* name;  // written as icons/<name>.bti (48x48 CI8)
   const char* szs;   // archive in permanent_2d_<lang>.pack
   const char* tex;   // its timg/*.bflim
-  int msgFile;       // 1 message.msbt, 4 message4.msbt (permanent_2d pack)
+  int msg_file;      // 1 message.msbt, 4 message4.msbt (permanent_2d pack)
   // the message label whose text goes to icons/<name>.txt (the ring's info
   // window)
   const char* msg;
@@ -23,14 +23,15 @@ extern const int kItemIconCount;
 // icons/ww_heros_charm_off.bti (the Hero's Charm not worn), and
 // icons/<name>.txt (WWHD item text, cleaned). Throws FormatError when the dump
 // has no 2D pack.
-void convert_item_icons(const std::string& gameDir, const std::string& outDir);
+void convert_item_icons(const std::string& game_dir,
+                        const std::string& out_dir);
 // tele/bar.bti, pointer.bti, circle.bti: WWHD's telescope view
 // (ww/tp_telescope.cpp)
-void convert_telescope_hud(const std::string& gameDir,
-                           const std::string& outDir);
+void convert_telescope_hud(const std::string& game_dir,
+                           const std::string& out_dir);
 // charm/skull.bti, jaw.bti, eye.bti: WWHD's boss bar skull (ww/tp_charm.cpp,
 // the Hero's Charm boss bar)
-void convert_charm_hud(const std::string& gameDir, const std::string& outDir);
+void convert_charm_hud(const std::string& game_dir, const std::string& out_dir);
 
 }  // namespace hd
 

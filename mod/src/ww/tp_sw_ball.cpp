@@ -319,9 +319,9 @@ bool tp_bomb_player_made(fopAc_ac_c* actor) {
 // Start of his frame, before the mirror: an actor TP Link holds that WW Link
 // didn't give him (TP kept it through an event, or TP's scene start put it in
 // his hands): WW Link takes it.
-fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld) {
+fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* ww_held) {
   daAlink_c* alink = daAlink_getAlinkActorClass();
-  if (alink == nullptr || wwHeld != nullptr) {
+  if (alink == nullptr || ww_held != nullptr) {
     return nullptr;
   }
   fopAc_ac_c* held = alink->mGrabItemAcKeep.getActor();
@@ -339,7 +339,7 @@ fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld) {
 // Each of his frames: TP Link's grab holds what he holds (TP carry objects),
 // with TP's carry upper body (TP's execute frees a held actor without it:
 // daAlink_c::checkGrabAnime).
-void tp_grab_mirror(fopAc_ac_c* wwHeld) {
+void tp_grab_mirror(fopAc_ac_c* ww_held) {
   daAlink_c* alink = daAlink_getAlinkActorClass();
   if (alink == nullptr) {
     return;
@@ -349,10 +349,10 @@ void tp_grab_mirror(fopAc_ac_c* wwHeld) {
   dev_spawn_tag(alink);
   dev_door_sw(alink);
   const fpc_ProcID id =
-      tp_grab_shared(wwHeld) ? fopAcM_GetID(wwHeld) : fpcM_ERROR_PROCESS_ID_e;
+      tp_grab_shared(ww_held) ? fopAcM_GetID(ww_held) : fpcM_ERROR_PROCESS_ID_e;
   if (id != s_mirrored) {
     if (id != fpcM_ERROR_PROCESS_ID_e) {
-      alink->mGrabItemAcKeep.setData(wwHeld);
+      alink->mGrabItemAcKeep.setData(ww_held);
       alink->field_0x33e4 = 38.0f;  // TP's put reach (setForceGrab)
       alink->setGrabUpperAnime(0.0f);
     } else if (alink->mGrabItemAcKeep.getID() == s_mirrored) {
@@ -384,17 +384,17 @@ bool tp_force_put_pos(cXyz* pos) {
 // TP takes Link over (ww_grab.inc zm_grab_release) while he holds a TP carry
 // object: TP Link's grab (mirrored) keeps it - true = WW Link just lets go of
 // his hold, the actor stays carried.
-bool tp_grab_handover(fopAc_ac_c* wwHeld) {
+bool tp_grab_handover(fopAc_ac_c* ww_held) {
   daAlink_c* alink = daAlink_getAlinkActorClass();
-  if (alink == nullptr || !tp_grab_shared(wwHeld) ||
-      alink->mGrabItemAcKeep.getActor() != wwHeld) {
+  if (alink == nullptr || !tp_grab_shared(ww_held) ||
+      alink->mGrabItemAcKeep.getActor() != ww_held) {
     return false;
   }
   s_mirrored = fpcM_ERROR_PROCESS_ID_e;  // TP Link's own now
   ::zm::dev(
       "grab: TP Link keeps {} (profile {:#x} type {}) through the handoff",
-      static_cast<int>(fopAcM_GetID(wwHeld)),
-      static_cast<int>(fopAcM_GetName(wwHeld)), tp_held_type(wwHeld));
+      static_cast<int>(fopAcM_GetID(ww_held)),
+      static_cast<int>(fopAcM_GetName(ww_held)), tp_held_type(ww_held));
   return true;
 }
 

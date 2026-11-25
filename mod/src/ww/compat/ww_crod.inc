@@ -100,22 +100,22 @@ void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
     return;
   }
   MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
-  cXyz rodStart, rodEnd;
-  mDoMtx_multVecZero(hand, &rodStart);
-  mDoMtx_multVec(hand, (const Vec*)g_zmCrodTip, &rodEnd);
-  a->field_0x3720 = rodEnd;
+  cXyz rod_start, rod_end;
+  mDoMtx_multVecZero(hand, &rod_start);
+  mDoMtx_multVec(hand, (const Vec*)g_zmCrodTip, &rod_end);
+  a->field_0x3720 = rod_end;
   if (b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SWING_e &&
       a->mProcVar3.field_0x300e != 0) {
     if (a->mAtCps[0].ChkAtHit()) {
-      fopAc_ac_c* hitAc = a->mAtCps[0].GetAtHitAc();
+      fopAc_ac_c* hit_ac = a->mAtCps[0].GetAtHitAc();
       ::zm::dev("dominion rod: swing hit actor {:#x} (shield {})",
-                hitAc ? int(fopAcM_GetName(hitAc)) : -1,
+                hit_ac ? int(fopAcM_GetName(hit_ac)) : -1,
                 a->mAtCps[0].ChkAtShieldHit() ? 1 : 0);
     }
-    a->mAtCps[0].SetStartEnd(rodStart, rodEnd);
-    cXyz atVec(5.0f * cM_ssin(b->shape_angle.y), 0.0f,
-               5.0f * cM_scos(b->shape_angle.y));
-    a->mAtCps[0].SetAtVec(atVec);
+    a->mAtCps[0].SetStartEnd(rod_start, rod_end);
+    cXyz at_vec(5.0f * cM_ssin(b->shape_angle.y), 0.0f,
+                5.0f * cM_scos(b->shape_angle.y));
+    a->mAtCps[0].SetAtVec(at_vec);
     ::dComIfG_Ccsp()->Set(&a->mAtCps[0]);
   } else {
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_CROD_SWING_e &&
@@ -124,9 +124,9 @@ void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
       a->mProcVar3.field_0x300e = 0;
     }
     if (a->mAtCps[0].ChkAtHit()) {
-      fopAc_ac_c* hitAc = a->mAtCps[0].GetAtHitAc();
+      fopAc_ac_c* hit_ac = a->mAtCps[0].GetAtHitAc();
       ::zm::dev("dominion rod: swing hit actor {:#x} (shield {})",
-                hitAc ? int(fopAcM_GetName(hitAc)) : -1,
+                hit_ac ? int(fopAcM_GetName(hit_ac)) : -1,
                 a->mAtCps[0].ChkAtShieldHit() ? 1 : 0);
     }
     a->mAtCps[0].ResetAtHit();
@@ -191,9 +191,9 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
   }
   // (WW setTactModel's model; its d_a_player_tact.inc is stubbed out here)
   if (s_crodBaton == nullptr) {
-    JKRHeap* oldHeap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
+    JKRHeap* old_heap = mDoExt_setCurrentHeap(::mDoExt_getArchiveHeap());
     b->initModel(&s_crodBaton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
-    mDoExt_setCurrentHeap(oldHeap);
+    mDoExt_setCurrentHeap(old_heap);
   }
   zm_tp_item_clear(a, ::dItemNo_COPY_ROD_e);
   a->current.pos = b->current.pos;

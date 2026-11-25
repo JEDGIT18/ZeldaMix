@@ -48,8 +48,8 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   // TP: his hands
   cXyz pos(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]),
            0.5f * (l[2][3] + r[2][3]));
-  const u8 tpItem = ::dComIfGp_getSelectItem(btn);
-  if (tpItem == ::dItemNo_POKE_BOMB_e) {
+  const u8 tp_item = ::dComIfGp_getSelectItem(btn);
+  if (tp_item == ::dItemNo_POKE_BOMB_e) {
     // a bombling: TP's own, set down on the ground (below: procZmBombPut). It
     // can't be held: TP's bombling looks for the floor within 100 below it as
     // it is made (daNbomb_c::create) and blows up without one - made at his
@@ -57,20 +57,20 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     s_zmBombPutBtn = btn;
     return nullptr;
   }
-  fopAc_ac_c* bomb = tpItem == ::dItemNo_WATER_BOMB_e
+  fopAc_ac_c* bomb = tp_item == ::dItemNo_WATER_BOMB_e
                          ? ::dBomb_c::createWaterBombPlayer(&pos)
                          : ::dBomb_c::createNormalBombPlayer(&pos);
   if (bomb != nullptr) {
     ++::daAlink_getAlinkActorClass()->mActiveBombNum;  // TP: mActiveBombNum++
     // his WW look (below) on normal bombs; Water Bombs stay TP's own (user:
     // Wind Waker has none)
-    if (tpItem != ::dItemNo_WATER_BOMB_e) {
+    if (tp_item != ::dItemNo_WATER_BOMB_e) {
       zm_bomb_register(bomb);
     }
   }
   ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
-            tpItem == ::dItemNo_WATER_BOMB_e ? "water" : "normal", int(tpItem),
-            btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
+            tp_item == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
+            int(tp_item), btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
   return bomb;
 }
 
@@ -90,8 +90,8 @@ struct ZmBomb {
   J3DModel* model = nullptr;
   JPABaseEmitter* sparks = nullptr;
   JPABaseEmitter* smoke = nullptr;
-  cXyz fusePos;
-  f32 fxScale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
+  cXyz fuse_pos;
+  f32 fx_scale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
 };
 ZmBomb s_zmBombs[4];
 
@@ -153,12 +153,12 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
   slot->heap = heap;
   slot->model = model;
   slot->sparks = slot->smoke = nullptr;
-  slot->fusePos = bomb->current.pos;
+  slot->fuse_pos = bomb->current.pos;
 }
 
 void zm_bomb_fx_scale(fopAc_ac_c* bomb, f32 s) {
   if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) {
-    b->fxScale = s;
+    b->fx_scale = s;
   }
 }
 
@@ -178,7 +178,7 @@ bool zm_bomb_is_his_ptr(const void* p) {
 
 // His bomb's model in TP's bomb's place, WW's fuse colour: tww draw_norm (brk
 // frame = end - rest + 2; TP's fuse counts the same way, frames left)
-void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
+void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
   if (b == nullptr || b->model == nullptr) {
     return;
@@ -188,13 +188,13 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
     const char* v = std::getenv("ZM_DEV_BOMB_DROP");
     return v ? f32(std::atof(v)) : 0.0f;
   }();
-  mDoMtx_stack_c::copy(tpBaseMtx);
+  mDoMtx_stack_c::copy(tp_base_mtx);
   mDoMtx_stack_c::transM(0.0f, -s_drop, 0.0f);
   b->model->setBaseTRMtx(mDoMtx_stack_c::get());
   J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk();
   if (brk != nullptr) {
     const s16 end = brk->getFrameMax();
-    f32 frame = f32(end - framesLeft + 2);
+    f32 frame = f32(end - frames_left + 2);
     if (frame < 0.0f) {
       frame = 0.0f;
     } else if (frame >= end) {
@@ -208,7 +208,7 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
   // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's
   // matrix)
   static const cXyz fuse_offset(0.0f, 60.0f, 5.0f);
-  mDoMtx_stack_c::multVec(&fuse_offset, &b->fusePos);
+  mDoMtx_stack_c::multVec(&fuse_offset, &b->fuse_pos);
 }
 
 // TP's fuse effect -> WW's (tww setFuseEffect: sparks + toon smoke at the
@@ -220,14 +220,14 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
   }
   if (b->sparks == nullptr) {
     b->sparks =
-        dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BM_HIBANA, &b->fusePos);
+        dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BM_HIBANA, &b->fuse_pos);
   }
   if (b->smoke == nullptr) {
-    b->smoke = dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BM_SMOKE,
-                                           &b->fusePos, nullptr, nullptr, 0xDC);
+    b->smoke = dComIfGp_particle_setToonP1(
+        dPa_name::ID_IT_JT_BM_SMOKE, &b->fuse_pos, nullptr, nullptr, 0xDC);
   }
-  if (b->fxScale != 1.0f) {
-    const JGeometry::TVec3<f32> s(b->fxScale, b->fxScale, b->fxScale);
+  if (b->fx_scale != 1.0f) {
+    const JGeometry::TVec3<f32> s(b->fx_scale, b->fx_scale, b->fx_scale);
     if (b->sparks) {
       b->sparks->setGlobalScale(s);
     }
@@ -236,10 +236,11 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
     }
   }
   if (b->sparks) {
-    b->sparks->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
+    b->sparks->setGlobalTranslation(b->fuse_pos.x, b->fuse_pos.y,
+                                    b->fuse_pos.z);
   }
   if (b->smoke) {
-    b->smoke->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
+    b->smoke->setGlobalTranslation(b->fuse_pos.x, b->fuse_pos.y, b->fuse_pos.z);
   }
 }
 

@@ -50,13 +50,13 @@ inline u8 zm_arrow_mtrl(int type) {
 }
 // ww_actors.inc
 fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
-                              int roomNo, csXyz* angle);
+                              int room_no, csXyz* angle);
 
 // WW's bow slot item says which arrows he owns (Hero's Bow, + Fire & Ice, +
 // Light): TP has no magic arrows, so the plain Hero's Bow until the magic items
 // stage gives them.
-inline u8 dComIfGs_getItem(int wwSlot) {
-  return wwSlot == dInvSlot_BOW_e ? u8(dItemNo_BOW_e) : u8(dItemNo_NONE_e);
+inline u8 dComIfGs_getItem(int ww_slot) {
+  return ww_slot == dInvSlot_BOW_e ? u8(dItemNo_BOW_e) : u8(dItemNo_NONE_e);
 }
 
 // Princess Zelda's light arrows (Ganondorf fight) only: she never shoots WW
@@ -78,17 +78,17 @@ struct JntHit_c {
   // Joint number, or WW's codes, which TP kept: -1 JntHitIdx_NONE_e (pass
   // through), -3 JntHitIdx_DELETE_e (the arrow ends at the hit); TP adds -2, a
   // shield joint.
-  int searchJntHitPosAngleOffset(cXyz* hitPos, csXyz* angle, cXyz* offsetPos,
-                                 csXyz* offsetAngle) {
+  int searchJntHitPosAngleOffset(cXyz* hit_pos, csXyz* angle, cXyz* offset_pos,
+                                 csXyz* offset_angle) {
     // no joint data: TP's arrow ends at the hit (Bokoblins)
     if (!mCol) {
       return JntHitIdx_DELETE_e;
     }
     cXyz dir;
     const int r =
-        mCol->getArrowOffsetPosAndAngle(hitPos, angle, offsetPos, &dir);
+        mCol->getArrowOffsetPosAndAngle(hit_pos, angle, offset_pos, &dir);
     if (r >= 0) {
-      offsetAngle->set(dir.atan2sY_XZ(), dir.atan2sX_Z(), 0);
+      offset_angle->set(dir.atan2sY_XZ(), dir.atan2sX_Z(), 0);
     }
     return r;
   }

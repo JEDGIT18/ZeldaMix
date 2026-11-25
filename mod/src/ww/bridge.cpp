@@ -25,9 +25,9 @@ bool g_handoffRequested = false;
 const char* g_handoffWhy = "";
 }  // namespace
 
-void ww_bridge_set(daAlink_c* alink, const void* wwBody) {
+void ww_bridge_set(daAlink_c* alink, const void* ww_body) {
   g_alink = alink;
-  g_wwBody = wwBody;
+  g_wwBody = ww_body;
 }
 
 // TP Link's sword hit material: daAlink_c::checkLightSwordMtrl turns the Light
@@ -94,13 +94,13 @@ void ww_enemy_hit_windows_frame() {
 
 // dev: the lab Bokoblin's action and whether its hurtboxes are on (-1 when it
 // isn't one)
-int ww_dev_enemy_state(fpc_ProcID id, bool* tgOn) {
+int ww_dev_enemy_state(fpc_ProcID id, bool* tg_on) {
   fopAc_ac_c* a = fopAcM_SearchByID(id);
   if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) {
     return -1;
   }
   daE_OC_c* e = static_cast<daE_OC_c*>(a);
-  *tgOn = e->mSphs_cc[0].ChkTgSet() || e->mSphs_cc[1].ChkTgSet();
+  *tg_on = e->mSphs_cc[0].ChkTgSet() || e->mSphs_cc[1].ChkTgSet();
   return e->getActionMode();
 }
 
@@ -223,9 +223,9 @@ u8 ww_tp_sword_mtrl() {
 
 // A TP attack's hit-sound type in WW's numbering, for WW Link's guard clang
 // (sheets/hit_sounds.json)
-u8 ww_hit_se_from_tp(u8 tpSe) {
+u8 ww_hit_se_from_tp(u8 tp_se) {
   for (const auto* row : sheets::kHit_soundsAll) {
-    if (row->tp_se_enum == tpSe) {
+    if (row->tp_se_enum == tp_se) {
       return static_cast<u8>(row->ww_se);
     }
   }
@@ -235,20 +235,20 @@ u8 ww_hit_se_from_tp(u8 tpSe) {
 // His own attack's hit-sound type (WW's numbering) in TP's, for the TP target's
 // hit sound (the same sheet read the other way; WW 0, 1, 7 arrow and 8 hookshot
 // are TP's numbers too, so unlisted values pass as they are)
-u8 ww_hit_se_to_tp(u8 wwSe) {
+u8 ww_hit_se_to_tp(u8 ww_se) {
   for (const auto* row : sheets::kHit_soundsAll) {
-    if (static_cast<u8>(row->ww_se) == wwSe) {
+    if (static_cast<u8>(row->ww_se) == ww_se) {
       return static_cast<u8>(row->tp_se_enum);
     }
   }
-  return wwSe;
+  return ww_se;
 }
 
 // A TP attack's class (AT spl) in WW's numbering for his damage code
 // (sheets/attack_classes.json)
-int ww_at_spl_from_tp(int tpSpl) {
+int ww_at_spl_from_tp(int tp_spl) {
   for (const auto* row : sheets::kAttack_classesAll) {
-    if (static_cast<int>(row->tp_spl) == tpSpl) {
+    if (static_cast<int>(row->tp_spl) == tp_spl) {
       return static_cast<int>(row->ww_spl);
     }
   }
@@ -275,16 +275,16 @@ fopAc_ac_c* ww_player(int idx) {
 // marked slide (special code 1), or steeper than TP's slide angle (50 degrees)
 // unless marked no-slide (code 2); never on ground code 8 or special code 6.
 // Wind Waker only slides on code 1, so WW Link climbed TP's steep banks.
-bool ww_tp_slide_ground(f32 normalY, int groundCode, int specialCode) {
-  if (groundCode == 8 || specialCode == 6) {
+bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code) {
+  if (ground_code == 8 || special_code == 6) {
     return false;
   }
-  if (specialCode == 1) {
+  if (special_code == 1) {
     return true;
   }
   static const f32 s_slideCos =
       cM_scos(cM_deg2s(daAlinkHIO_slide_c0::m.mSlideAngle));
-  return specialCode != 2 && normalY < s_slideCos;
+  return special_code != 2 && normal_y < s_slideCos;
 }
 
 // TP's daAlink_c::checkNoLandDamageSlidePolygon (d_a_alink_damage.inc:70-85):

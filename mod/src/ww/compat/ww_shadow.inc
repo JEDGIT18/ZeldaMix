@@ -14,7 +14,7 @@
 // matrices are brought up to date here).
 namespace zm {
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
-                         int n, bool clDrawn) {
+                         int n, bool cl_drawn) {
   ww::daPy_lk_c* b = g_body;
   if (!b || !b->mpCLModel) {
     return;
@@ -39,7 +39,7 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
   }
   // first person: cl isn't drawn, so its draw matrices are last drawn frame's
   // (TP keeps the shadow there)
-  if (!clDrawn) {
+  if (!cl_drawn) {
     b->mpCLModel->viewCalc();
   }
 
@@ -62,25 +62,26 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
   } else {
     MtxP root = b->mpCLModel->getAnmMtx(ww::CL_JNT_LINK_ROOT_e);
     cXyz center(root[0][3], root[1][3], root[2][3]);
-    const f32 groundY = b->checkModeFlg(ww::daPy_lk_c::ModeFlg_HANG)
-                            ? b->mHangGroundH
-                            : b->mAcch.GetGroundH();
+    const f32 ground_y = b->checkModeFlg(ww::daPy_lk_c::ModeFlg_HANG)
+                             ? b->mHangGroundH
+                             : b->mAcch.GetGroundH();
     // TP: over water the shadow fades with the depth (setReal: 1 - 0.003 *
     // height above the ground) (TP: mWaterY > ground; his water check's hit,
     // not WW's flag 0x80, which TP water leaves off)
-    const s8 inWater = (b->mAcch.ChkWaterHit() && b->mWaterY > groundY) ? 1 : 0;
+    const s8 in_water =
+        (b->mAcch.ChkWaterHit() && b->mWaterY > ground_y) ? 1 : 0;
     const f32 size = b->m_HIO->mBasic.m.field_0x10;
-    s_id = ::dComIfGd_setShadow(s_id, inWater, b->mpCLModel, &center, size,
-                                0.0f, b->current.pos.y, groundY, b->mAcch.m_gnd,
-                                &link->tevStr, 0, 1.0f,
+    s_id = ::dComIfGd_setShadow(s_id, in_water, b->mpCLModel, &center, size,
+                                0.0f, b->current.pos.y, ground_y,
+                                b->mAcch.m_gnd, &link->tevStr, 0, 1.0f,
                                 dDlst_shadowControl_c::getSimpleTex());
     id = s_id;
     static int s_last = -1;  // dev: trace changes (shadow set, over water)
-    const int st = (id != 0 ? 1 : 0) | (inWater << 1);
+    const int st = (id != 0 ? 1 : 0) | (in_water << 1);
     if (st != s_last) {
       s_last = st;
       ::zm::dev("shadow: {} water {} (water y {:.0f} ground {:.0f})",
-                id != 0 ? "set" : "none", int(inWater), b->mWaterY, groundY);
+                id != 0 ? "set" : "none", int(in_water), b->mWaterY, ground_y);
     }
   }
   if (id == 0) {

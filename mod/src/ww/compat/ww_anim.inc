@@ -38,8 +38,8 @@ inline void mDoExt_setJ3DData(Mtx mtx, const J3DTransformInfo* info, u16 jnt) {
 }
 
 struct mDoExt_MtxCalcAnmBlendTbl : public ::mDoExt_MtxCalcAnmBlendTbl {
-  mDoExt_MtxCalcAnmBlendTbl(int num, mDoExt_AnmRatioPack* anmRatio)
-      : ::mDoExt_MtxCalcAnmBlendTbl(num, anmRatio) {}
+  mDoExt_MtxCalcAnmBlendTbl(int num, mDoExt_AnmRatioPack* anm_ratio)
+      : ::mDoExt_MtxCalcAnmBlendTbl(num, anm_ratio) {}
   void setRatio(int i, f32 ratio) { mAnmRatio[i].setRatio(ratio); }
   J3DAnmTransform* getAnmTransform(int i) {
     return mAnmRatio[i].getAnmTransform();
@@ -49,11 +49,11 @@ struct mDoExt_MtxCalcAnmBlendTbl : public ::mDoExt_MtxCalcAnmBlendTbl {
 struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
   typedef int (*CalcCallback)(uintptr_t, u16, J3DTransformInfo*, Quaternion*);
 
-  mDoExt_MtxCalcAnmBlendTblOld(mDoExt_MtxCalcOldFrame* oldFrame, int num,
-                               mDoExt_AnmRatioPack* anmRatio)
-      : mDoExt_MtxCalcAnmBlendTbl(num, anmRatio),
+  mDoExt_MtxCalcAnmBlendTblOld(mDoExt_MtxCalcOldFrame* old_frame, int num,
+                               mDoExt_AnmRatioPack* anm_ratio)
+      : mDoExt_MtxCalcAnmBlendTbl(num, anm_ratio),
         mUserArea(0),
-        mOldFrame(oldFrame),
+        mOldFrame(old_frame),
         mBeforeCallback(nullptr),
         mAfterCallback(nullptr) {}
 
@@ -95,24 +95,24 @@ struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
       info1.mScale.z = info1.mScale.z * inv + info2.mScale.z * ratio;
     }
     J3DModel* model = j3dSys.getModel();
-    J3DTransformInfo* oldTransInfo = mOldFrame->getOldFrameTransInfo(jnt_no);
-    Quaternion* oldQuat = mOldFrame->getOldFrameQuaternion(jnt_no);
+    J3DTransformInfo* old_trans_info = mOldFrame->getOldFrameTransInfo(jnt_no);
+    Quaternion* old_quat = mOldFrame->getOldFrameQuaternion(jnt_no);
     if (mOldFrame->getOldFrameFlg()) {
       if (mOldFrame->getOldFrameRate() > 0.0f &&
           mOldFrame->getOldFrameStartJoint() <= jnt_no &&
           mOldFrame->getOldFrameEndJoint() > jnt_no) {
         const f32 old = mOldFrame->getOldFrameRate();
         const f32 cur = 1.0f - old;
-        JMAQuatLerp(oldQuat, &quat1, cur, &quat3);
+        JMAQuatLerp(old_quat, &quat1, cur, &quat3);
         info1.mTranslate.x =
-            info1.mTranslate.x * cur + oldTransInfo->mTranslate.x * old;
+            info1.mTranslate.x * cur + old_trans_info->mTranslate.x * old;
         info1.mTranslate.y =
-            info1.mTranslate.y * cur + oldTransInfo->mTranslate.y * old;
+            info1.mTranslate.y * cur + old_trans_info->mTranslate.y * old;
         info1.mTranslate.z =
-            info1.mTranslate.z * cur + oldTransInfo->mTranslate.z * old;
-        info1.mScale.x = info1.mScale.x * cur + oldTransInfo->mScale.x * old;
-        info1.mScale.y = info1.mScale.y * cur + oldTransInfo->mScale.y * old;
-        info1.mScale.z = info1.mScale.z * cur + oldTransInfo->mScale.z * old;
+            info1.mTranslate.z * cur + old_trans_info->mTranslate.z * old;
+        info1.mScale.x = info1.mScale.x * cur + old_trans_info->mScale.x * old;
+        info1.mScale.y = info1.mScale.y * cur + old_trans_info->mScale.y * old;
+        info1.mScale.z = info1.mScale.z * cur + old_trans_info->mScale.z * old;
       }
     } else if (jnt_no == model->getModelData()->getJointNum() - 1) {
       mOldFrame->onOldFrameFlg();
@@ -126,8 +126,8 @@ struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
     if (mAfterCallback) {
       mAfterCallback(mUserArea, jnt_no, &info1, &quat3);
     }
-    *oldQuat = quat3;
-    *oldTransInfo = info1;
+    *old_quat = quat3;
+    *old_trans_info = info1;
     if (jnt_no == model->getModelData()->getJointNum() - 1) {
       mOldFrame->decOldFrameMorfCounter();
     }

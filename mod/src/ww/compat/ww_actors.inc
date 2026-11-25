@@ -18,17 +18,17 @@ struct HostedActor {
   bool deleting = false;
   fopAc_ac_c* shell = nullptr;  // the TP process it runs in
   u32 traced = 0;               // dev: last traced state
-  u32 deleteFrame = 0;  // frame its deletion was seen (freed on a later frame)
+  u32 delete_frame = 0;  // frame its deletion was seen (freed on a later frame)
   // a bomb arrow (TP's Bomb Arrow item: bow + bombs): the button, in flight,
   // frames to the explosion
-  bool bombArrow = false;
-  int bombBtn = 0;
-  bool bombFlying = false;
-  int bombTimer = 0;
+  bool bomb_arrow = false;
+  int bomb_btn = 0;
+  bool bomb_flying = false;
+  int bomb_timer = 0;
   // a magic arrow on Epona (zm_horse_arrow_after): TP's horse bow holds and
   // shoots its TP arrow, WW's runs with it
   bool horse = false;
-  bool horseFlying = false;
+  bool horse_flying = false;
 };
 // his boomerang, the arrow on his bow, arrows in flight and stuck (5 at most),
 // magic arrow effects
@@ -48,10 +48,10 @@ u32 g_frame = 1;  // counts zm_actors_execute calls (once per frame)
 // dScnPly_Draw), and freeing it before that crashed TP's collision (a stuck
 // arrow picked up: its pickup sphere set, then the arrow deleted, 2026-10-14).
 bool zm_ready_to_free(HostedActor& h) {
-  if (h.deleteFrame == 0) {
-    h.deleteFrame = g_frame;
+  if (h.delete_frame == 0) {
+    h.delete_frame = g_frame;
   }
-  return g_frame > h.deleteFrame;
+  return g_frame > h.delete_frame;
 }
 
 // tww names the boomerang's create() and the arrow's _create()
@@ -121,9 +121,9 @@ bool zm_dead_shell(fopAc_ac_c* shell) {
   return false;
 }
 
-// tpAlive: TP's scene is still there (not a scene change), so the shell is
+// tp_alive: TP's scene is still there (not a scene change), so the shell is
 // deleted now as well.
-void zm_actor_free(HostedActor& h, bool tpAlive) {
+void zm_actor_free(HostedActor& h, bool tp_alive) {
   if (h.name == fpcNm_BOOMERANG_e) {
     daBoomerang_c* b = (daBoomerang_c*)h.actor;
     daBoomerang_Delete(b);
@@ -167,7 +167,7 @@ void zm_actor_free(HostedActor& h, bool tpAlive) {
   JKRHeap::free(h.mem, mDoExt_getGameHeap());
   if (h.shell) {
     g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);
-    if (tpAlive) {
+    if (tp_alive) {
       if (h.name == fpcNm_BOOMERANG_e) {
         ::zm::tp_boomerang_delete(h.shell);
       } else {
@@ -265,7 +265,7 @@ void zm_boomerang_trace(daBoomerang_c* b) {  // dev: the throw
 // explosion is TP's (setBombArrowExplode: createNormalBombExplode) with WW's
 // look and sound (tp_bomb.cpp).
 void zm_bomb_arrow_explode(HostedActor& h, const cXyz& pos) {
-  h.bombArrow = false;
+  h.bomb_arrow = false;
   zm_bomb_forget(h.actor);
   ::zm::tp_bomb_explode_ww(pos);
   ::zm::dev("bomb arrow: explodes at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
@@ -275,22 +275,22 @@ void zm_bomb_arrow_explode(HostedActor& h, const cXyz& pos) {
 void zm_bomb_arrow_step(HostedActor& h) {
   daArrow_c* a = (daArrow_c*)h.actor;
   const bool flying = a->mCurrProcFunc == &daArrow_c::procMove;
-  if (flying && !h.bombFlying) {  // off the bow: TP uses the bomb now
-    h.bombFlying = true;
-    h.bombTimer = ::daAlink_getAlinkActorClass()->getBombArrowFlyExplodeTime();
-    ::dComIfGp_addSelectItemNum(h.bombBtn, -1);
-    ::zm::dev("bomb arrow: shot (explodes in {} frames)", h.bombTimer);
+  if (flying && !h.bomb_flying) {  // off the bow: TP uses the bomb now
+    h.bomb_flying = true;
+    h.bomb_timer = ::daAlink_getAlinkActorClass()->getBombArrowFlyExplodeTime();
+    ::dComIfGp_addSelectItemNum(h.bomb_btn, -1);
+    ::zm::dev("bomb arrow: shot (explodes in {} frames)", h.bomb_timer);
   }
-  if (!h.bombFlying) {
+  if (!h.bomb_flying) {
     if (h.deleting) {  // lowered on the bow: no shot, no bomb used
-      h.bombArrow = false;
+      h.bomb_arrow = false;
       zm_bomb_forget(a);
     } else {
       zm_bomb_fuse(a);
     }
     return;
   }
-  if (h.deleting || !flying || --h.bombTimer <= 0) {
+  if (h.deleting || !flying || --h.bomb_timer <= 0) {
     zm_bomb_arrow_explode(h, a->current.pos);
     // TP: the arrow goes with its bomb
     if (!h.deleting) {
@@ -324,7 +324,7 @@ void zm_bomb_arrow_draw(HostedActor& h) {
   mDoMtx_stack_c::scaleM(s_scale, s_scale, s_scale);
   Mtx m;
   MTXCopy(mDoMtx_stack_c::get(), m);
-  zm_bomb_draw(h.actor, m, h.bombFlying ? h.bombTimer : 0x7FFF);
+  zm_bomb_draw(h.actor, m, h.bomb_flying ? h.bomb_timer : 0x7FFF);
 }
 
 fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
@@ -437,12 +437,12 @@ fopAc_ac_c* zm_actor_create(s16 name, u32 param, cXyz* pos) {
       const int btn = daPy_getPlayerLinkActorClass()->mReadyItemBtn;
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_BOMB_ARROW_e &&
           ::dComIfGp_getSelectItemNum(btn) > 0) {
-        h.bombArrow = true;
-        h.bombBtn = btn;
-        h.bombFlying = false;
+        h.bomb_arrow = true;
+        h.bomb_btn = btn;
+        h.bomb_flying = false;
         zm_bomb_register(a);
       } else {
-        h.bombArrow = false;
+        h.bomb_arrow = false;
       }
     }
     zm_shell_follow(h);
@@ -598,14 +598,14 @@ bool s_boomSpot[BOOMERANG_LOCK_MAX] = {};
 cXyz s_boomSpotPos[BOOMERANG_LOCK_MAX];
 }  // namespace
 
-void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
+void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   if (b->mLockCnt == 0) {
     // WW cleared its locks (resetLockActor)
     for (bool& s : s_boomSpot) {
       s = false;
     }
   }
-  if (!sightBg || b->mLockCnt >= BOOMERANG_LOCK_MAX) {
+  if (!sight_bg || b->mLockCnt >= BOOMERANG_LOCK_MAX) {
     return;
   }
   // TP's R prompt while the dot is on something R can lock
@@ -759,7 +759,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     return true;
   }
   // nocked on Epona: TP's arrow runs (zm_horse_arrow_after)
-  if (h->horse && !h->horseFlying) {
+  if (h->horse && !h->horse_flying) {
     return false;
   }
   // TP runs Link (handoff): his item waits for him
@@ -825,7 +825,7 @@ bool zm_shell_execute(fopAc_ac_c* shell) {
     if (!h->deleting) {
       zm_arrow_trace(*h);
     }
-    if (h->bombArrow) {
+    if (h->bomb_arrow) {
       zm_bomb_arrow_step(*h);
     }
   }
@@ -856,13 +856,13 @@ bool zm_shell_draw(fopAc_ac_c* shell) {
   } else if (h->name == fpcNm_ARROW_e) {
     // nocked on Epona: in his hand as drawn now (TP's arrow ran before his
     // pose)
-    if (h->horse && !h->horseFlying) {
+    if (h->horse && !h->horse_flying) {
       daArrow_c* wa = (daArrow_c*)h->actor;
       wa->setKeepMatrix();
       cMtx_copy(wa->mpModel->getBaseTRMtx(), wa->field_0x6b4);
     }
     daArrowDraw(h->actor);
-    if (h->bombArrow) {
+    if (h->bomb_arrow) {
       zm_bomb_arrow_draw(*h);
     }
   }
@@ -1022,7 +1022,7 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
     }
     return;
   }
-  if (!h->horse || h->horseFlying || h->deleting) {
+  if (!h->horse || h->horse_flying || h->deleting) {
     return;
   }
   daArrow_c* a = (daArrow_c*)h->actor;
@@ -1042,7 +1042,7 @@ void zm_horse_arrow_after(fopAc_ac_c* tp) {
   fopAcM_SetParam(a, 1);
   a->arrowShooting();
   a->speed = tp->speed;
-  h->horseFlying = true;
+  h->horse_flying = true;
   zm_shell_follow(*h);
   ::zm::dev(
       "horse magic arrow: shot type {} from ({:.0f}, {:.0f}, {:.0f}) speed {:.0f}",
@@ -1062,7 +1062,7 @@ void zm_horse_arrows_frame(bool puppet) {
     if (h.name == fpcNm_ARROW_ICEEFF_e || h.name == fpcNm_ARROW_LIGHTEFF_e) {
       effects = true;
     }
-    if (!h.horse || h.horseFlying || h.deleting) {
+    if (!h.horse || h.horse_flying || h.deleting) {
       continue;
     }
     ::daAlink_c* link = ::daAlink_getAlinkActorClass();

@@ -253,7 +253,7 @@ void lab_table_dump() {
     return;
   }
   const int n = t[0x0B];
-  int withMagic = 0;
+  int with_magic = 0;
   for (int i = 0; i < n; ++i) {
     const u8* row = t + 0x10 + i * 16;
     int s = 0, l = 0;
@@ -261,13 +261,13 @@ void lab_table_dump() {
       s += row[k] == 8, l += row[k] == 9;
     }
     if (s || l) {
-      ++withMagic;
+      ++with_magic;
       zm::dev(
           "table {}: small magic x{} large magic x{} ({:02x} {:02x} {:02x} {:02x} ...)",
           i, s, l, row[0], row[1], row[2], row[3]);
     }
   }
-  zm::dev("tables: {} of {} hold magic", withMagic, n);
+  zm::dev("tables: {} of {} hold magic", with_magic, n);
 }
 
 // ZM_DEV_MAGICSAVE=frames: writes the game to its memory card slot that many
@@ -630,7 +630,7 @@ void on_item_get_next(ModContext*, void* args, void*, void*) {
 struct JarModel {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
   J3DModel* model = nullptr;
-  u32 lastFrame = 0;
+  u32 last_frame = 0;
   bool large = false;
 };
 JarModel g_jars[16];
@@ -675,11 +675,11 @@ J3DModel* jar_model(daItem_c* it) {
   JarModel* free = nullptr;
   for (JarModel& j : g_jars) {
     if (j.id == id && j.large == large && j.model) {
-      j.lastFrame = g_frame;
+      j.last_frame = g_frame;
       return j.model;
     }
     if (!free && (j.id == fpcM_ERROR_PROCESS_ID_e ||
-                  (g_frame - j.lastFrame > 2 && j.large == large))) {
+                  (g_frame - j.last_frame > 2 && j.large == large))) {
       free = &j;
     }
   }
@@ -696,7 +696,7 @@ J3DModel* jar_model(daItem_c* it) {
   }
   free->id = id;
   free->large = large;
-  free->lastFrame = g_frame;
+  free->last_frame = g_frame;
   return free->model;
 }
 

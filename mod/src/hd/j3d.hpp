@@ -27,7 +27,7 @@ struct Texture {
   std::string name;
   TexFormat format = GX_TF_RGBA8;
   uint16_t width = 0, height = 0;
-  uint8_t wrapS = 1, wrapT = 1;  // 0 clamp, 1 repeat, 2 mirror
+  uint8_t wrap_s = 1, wrap_t = 1;  // 0 clamp, 1 repeat, 2 mirror
   bool alpha = false;
   Bytes data;  // already in GX tiled layout
 };
@@ -35,11 +35,11 @@ struct Texture {
 Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h);
 Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
 Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h,
-                 int intensityChannel, int alphaChannel);
+                 int intensity_channel, int alpha_channel);
 Bytes encode_ia4(const Bytes& rgba, uint32_t w, uint32_t h,
-                 int intensityChannel, int alphaChannel);
+                 int intensity_channel, int alpha_channel);
 // Lossless BC1 -> CMPR repack (blocks in row-major BC order).
-Bytes bc1_to_cmpr(const Bytes& bc1Blocks, uint32_t w, uint32_t h);
+Bytes bc1_to_cmpr(const Bytes& bc1_blocks, uint32_t w, uint32_t h);
 
 // ---- materials ----
 enum class MatKind {
@@ -71,7 +71,7 @@ struct Material {
   int albedo = -1;  // texture index in the model
   int ramp = -1;    // toon ramp texture
   int pupil = -1;   // EyeMask only
-  bool cullBack = true;
+  bool cull_back = true;
   // Effect: C0, C1, material color
   std::array<float, 4> tev0{1, 1, 1, 1}, tev1{1, 1, 1, 1}, mat0{1, 1, 1, 1};
   std::array<float, 4> tev2{1, 1, 1, 1};  // Liquid: C2 (its colour)
@@ -80,19 +80,19 @@ struct Material {
   bool glow = false;
   // Effect: magic armour, added at full strength: 1 shell lerp(C2, C1, tex) x2,
   // 2 aura C1 * tex x2
-  uint8_t armorGlow = 0;
+  uint8_t armor_glow = 0;
   // Effect: ice arrow ice (gicer00 / gicer01 icerock*): opaque, light blue to
   // white by tex, unlit
-  bool iceRock = false;
+  bool ice_rock = false;
   // Effect: magic arrow aura (garw*: glitter*): tex0 through texmtx0, alpha tex
   // * C2 alpha (HD konst2, its fade), added
   bool glitter = false;
   // Toon: + C1 (HD animates tev_color1 there: the bomb's fuse flash), C1 starts
   // black
-  bool addC1 = false;
+  bool add_c1 = false;
   // Effect: per texture matrix scaleU, scaleV, rotation (rad), transU, transV
   // (Maya convention)
-  std::vector<std::array<float, 5>> texMtx;
+  std::vector<std::array<float, 5>> tex_mtx;
 };
 
 // ---- geometry ----
@@ -103,7 +103,7 @@ struct Joint {
   std::array<float, 3> rot{0, 0, 0};  // Euler XYZ radians
   std::array<float, 3> trans{0, 0, 0};
   // don't inherit the parent's scale (Maya segment scale compensate)
-  bool scaleCompensate = false;
+  bool scale_compensate = false;
   // J3D shape matrix type for shapes on it: 1 billboard, 2 Y-axis billboard
   uint8_t billboard = 0;
 };
@@ -126,7 +126,7 @@ struct Shape {
 
 struct Model {
   std::vector<Joint> joints;
-  std::vector<Mtx34> invBind;  // per joint (inverse of bind-pose world matrix)
+  std::vector<Mtx34> inv_bind;  // per joint (inverse of bind-pose world matrix)
   struct Draw {
     bool weighted;
     uint16_t index;  // joint (unweighted) or envelope (weighted)
@@ -139,11 +139,11 @@ struct Model {
 };
 
 // Builds draws/envelopes and converts vertices to the spaces J3D expects from
-// skinned shapes. materialOf maps a BFRES material index to an index into
+// skinned shapes. material_of maps a BFRES material index to an index into
 // model.materials.
 void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
-                        const std::vector<int>& materialOf,
-                        const std::vector<Mtx34>& bindWorld);
+                        const std::vector<int>& material_of,
+                        const std::vector<Mtx34>& bind_world);
 
 Bytes write_bmd(const Model& m);
 
@@ -159,7 +159,7 @@ struct JointTrack {
 };
 
 struct Anim {
-  int frameCount = 0;
+  int frame_count = 0;
   bool loop = false;
   std::vector<JointTrack> joints;  // one per model joint, in joint order
 };
@@ -168,23 +168,23 @@ struct Anim {
 // color), one value per frame per component in 0..255 units.
 struct ColorTrack {
   std::string material;
-  int colorId = 0;  // brk: TEV color register (tev_colorN -> N)
+  int color_id = 0;  // brk: TEV color register (tev_colorN -> N)
   std::array<std::vector<float>, 4> rgba;  // per frame (frameCount + 1 samples)
 };
 struct ColorAnim {
-  int frameCount = 0;
+  int frame_count = 0;
   bool loop = false;
   std::vector<ColorTrack> tracks;
 };
 // Texture SRT animations (J3D btk): per animated texture matrix, per frame.
 struct TexSrtTrack {
   std::string material;
-  int texMtx = 0;  // material texture matrix slot
+  int tex_mtx = 0;  // material texture matrix slot
   // scaleU, scaleV, rotation (rad), transU, transV
   std::array<std::vector<float>, 5> srt;
 };
 struct TexSrtAnim {
-  int frameCount = 0;
+  int frame_count = 0;
   bool loop = false;
   std::vector<TexSrtTrack> tracks;
 };
@@ -192,11 +192,11 @@ struct TexSrtAnim {
 // TEX1 texture index per frame (one value = constant).
 struct TexPatternTrack {
   std::string material;
-  int texMap = 0;                 // material texture slot (texNo index)
+  int tex_map = 0;                // material texture slot (texNo index)
   std::vector<uint16_t> texture;  // TEX1 index per frame
 };
 struct TexPatternAnim {
-  int frameCount = 0;
+  int frame_count = 0;
   bool loop = false;
   std::vector<TexPatternTrack> tracks;
 };

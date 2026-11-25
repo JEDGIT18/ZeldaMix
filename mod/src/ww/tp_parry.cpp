@@ -66,18 +66,19 @@ constexpr f32 kLead = 10.0f;
 // (WW's hop, type 3, isn't used: TP's tail spins carry the enemy through Link)
 constexpr u8 JUMP = 1, ROLL = 2;
 
-// One attack: TP's hit frames [hitFirst, hitLast] on the attack animation,
+// One attack: TP's hit frames [hit_first, hit_last] on the attack animation,
 // played at `rate` (the lead is in game frames: 10 frames at the animation's
 // speed - the Bulblin swings at 1.1)
-void open(ParryWindow& w, u8 type, f32 hitFirst, f32 hitLast, f32 now,
-          f32 reach, f32 height, f32 bodyR, const char* what, f32 rate = 1.0f) {
+void open(ParryWindow& w, u8 type, f32 hit_first, f32 hit_last, f32 now,
+          f32 reach, f32 height, f32 body_r, const char* what,
+          f32 rate = 1.0f) {
   w.type = type;
-  w.start = hitFirst - kLead * (rate > 1.0f ? rate : 1.0f);
-  w.end = hitLast + 1.0f;
+  w.start = hit_first - kLead * (rate > 1.0f ? rate : 1.0f);
+  w.end = hit_last + 1.0f;
   w.now = now;
-  w.maxDis = reach;
+  w.max_dis = reach;
   w.height = height;
-  w.bodyR = bodyR;
+  w.body_r = body_r;
   w.what = what;
 }
 
@@ -100,7 +101,7 @@ void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
     open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
          "Bokoblin attack_c (side swing)");
   }
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Bulblin on foot (d_a_e_rd.cpp e_rd_fight, 1446-1548): ACTION_FIGHT (4); mode
@@ -115,7 +116,7 @@ void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   open(w, JUMP, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f,
        "Bulblin club swing",
        const_cast<mDoExt_McaMorfSO*>(e->anm_p)->getPlaySpeed());
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Lizalfos (d_a_e_dn.cpp): ACTION_ATTACK_0 (4, e_dn_attack_0 :1466): sword
@@ -190,7 +191,7 @@ void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
          "Stalfos big swing (attack)");
   }
   // (HEAD_JUMP knocks it apart in one parry: e_sf.cpp:978)
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Darknut (d_a_b_tn.cpp): armoured ACT_ATTACKH (executeAttackH :2413): mode 1
@@ -313,7 +314,7 @@ void aeralfos(const fopAc_ac_c* a, ParryWindow& w) {
     open(w, ROLL, 20.0f, 51.0f, f, 400.0f, 200.0f, 125.0f,
          "Aeralfos sword (attack_b)");
   }
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // King Bulblin on foot (d_a_e_rdb.cpp e_rdb_attack :282, ACTION_ATTACK 3;
@@ -472,8 +473,8 @@ void on_get_action_string(ModContext*, void* args, void* retval, void*) {
   dMeter2Draw_c* self = mods::arg<dMeter2Draw_c*>(args, 0);
   const u8 action = mods::arg<u8>(args, 1);
   const u8 type = mods::arg<u8>(args, 2);
-  u8* drawType = mods::arg<u8*>(args, 3);
-  char* r = MeterGetActionString::g_orig(self, action, type, drawType);
+  u8* draw_type = mods::arg<u8*>(args, 3);
+  char* r = MeterGetActionString::g_orig(self, action, type, draw_type);
   if (action == BUTTON_STATUS_CHANCE && ww::zm_parry_chance_shown()) {
     static char s_parry[32];
     std::snprintf(s_parry, sizeof(s_parry), "Parry");
@@ -995,7 +996,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
         "parry lab: {} window {} type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} (reach {:.0f}) A shows {:#x}",
         w.what[0] ? w.what : "attack", open ? "OPEN" : "closed",
         static_cast<int>(w.type), w.now, w.start, w.end,
-        std::sqrt(dx * dx + dz * dz), w.maxDis,
+        std::sqrt(dx * dx + dz * dz), w.max_dis,
         static_cast<int>(::dComIfGp_getDoStatus()));
     s_open = open;
   }

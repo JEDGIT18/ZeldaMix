@@ -159,10 +159,10 @@ struct Boss {
   int fade = 0;   // WW field_0x0448[1]: 0..10
   f32 ratio = 1.0f;
   // WW field_0x03d8 / 0x0410: chatter counter, next chatter (300..500)
-  int skull = 0, skullEnd = 400;
+  int skull = 0, skull_end = 400;
   // WW field_0x0368 / 0x03a0: eye phase counter, its length ((40..58) x 2)
-  int eye = 0, eyeEnd = 96;
-  bool eyeOn = false;  // WW bossEyeFlag
+  int eye = 0, eye_end = 96;
+  bool eye_on = false;  // WW bossEyeFlag
   int hp = -1, max = -1;
 } g_bossBar;
 
@@ -323,8 +323,8 @@ void boss_frame(bool show) {
     if (fopAcM_GetID(b) != s.id) {
       s = Boss();
       s.id = fopAcM_GetID(b);
-      s.skullEnd = static_cast<int>(cM_rndF(200.0f) + 300.0f);
-      s.eyeEnd = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
+      s.skull_end = static_cast<int>(cM_rndF(200.0f) + 300.0f);
+      s.eye_end = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
       dev("charm: boss bar {:#x} (id {})", static_cast<int>(fopAcM_GetName(b)),
           static_cast<int>(s.id));
     }
@@ -337,14 +337,14 @@ void boss_frame(bool show) {
     if (s.fade < 10) {
       ++s.fade;
     } else {  // WW dMeter_bossAnime: the skull's chatter, then its eyes
-      if (++s.skull >= s.skullEnd) {
+      if (++s.skull >= s.skull_end) {
         s.skull = 0;
-        s.skullEnd = static_cast<int>(cM_rndF(200.0f) + 300.0f);
+        s.skull_end = static_cast<int>(cM_rndF(200.0f) + 300.0f);
       }
-      if (++s.eye == s.eyeEnd) {
+      if (++s.eye == s.eye_end) {
         s.eye = 0;
-        s.eyeEnd = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
-        s.eyeOn = !s.eyeOn;
+        s.eye_end = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
+        s.eye_on = !s.eye_on;
       }
     }
   } else if (s.fade > 0) {
@@ -378,7 +378,7 @@ void box(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr,
 // keeps the stripes fixed-width (1/2 bar EnemyHP_00, 1/8 bar BossHP_00) and
 // crops at the right edge via Magic_01 alpha mask as HP drops
 // (EnemyHP_00_BossHP.bflan / BossHP_00_BossHP.bflan, matching tp_magic.cpp)
-void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 halfH,
+void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 half_h,
          int tiles, f32 a) {
   if (full <= 0.0f || len <= 0.0f) {
     return;
@@ -392,9 +392,9 @@ void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 halfH,
     }
     const f32 s1 = std::min(fill, seg * static_cast<f32>(i + 1));
     if (i & 1) {
-      box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 225, 35, 33, a);
+      box(g, x0 + s0, cy - half_h, x0 + s1, cy + half_h, 225, 35, 33, a);
     } else {
-      box(g, x0 + s0, cy - halfH, x0 + s1, cy + halfH, 248, 36, 33, a);
+      box(g, x0 + s0, cy - half_h, x0 + s1, cy + half_h, 248, 36, 33, a);
     }
   }
 }
@@ -444,7 +444,7 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
   // WWHD (critic r1, _ref/wwhd_bow aim_locked): the frame's top-left corner at
   // the lock arrow's tip (the attention point, the arrow's model origin:
   // ww_attention.cpp); on the right half (WW's flip) its top-right corner there
-  const f32 barW = 95.0f * s;
+  const f32 bar_w = 95.0f * s;
   const f32 cx = 0.5f * (left + right);
   const f32 x0 =
       (s_last.x > cx ? s_last.x - (110.5f - 8.0f) * s : s_last.x + 8.0f * s) +
@@ -456,7 +456,7 @@ void draw_zako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
       36, 0, 0, 160.0f * a);
   box(g, x0 - 3.0f * s, y - 6.0f * s, x0 + 98.0f * s, y + 6.0f * s, 0, 0, 0,
       245.0f * a);
-  bar(g, x0, y, barW, barW * g_zako.ratio, 3.0f * s, 1, 255.0f * a);
+  bar(g, x0, y, bar_w, bar_w * g_zako.ratio, 3.0f * s, 1, 255.0f * a);
   if (g_mark) {  // dev ZM_DEV_CHARMMARK: the projected point
     box(g, s_last.x - 2.0f, s_last.y - 2.0f, s_last.x + 2.0f, s_last.y + 2.0f,
         255, 255, 255, 255.0f);
@@ -477,7 +477,7 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
   if (d == nullptr) {
     return 0.0f;
   }
-  f32 newBottom = y1;
+  f32 new_bottom = y1;
   f32 boxes[6][2];  // (top, bottom of the HUD panes in its width)
   int n = 0;
   // (the rupee / key parent's box spans the key counter's empty room too: the
@@ -511,23 +511,23 @@ f32 boss_bar_lift(const dMeter2Draw_c* d, f32 x0, f32 x1, f32 y0, f32 y1, f32 s,
   // ITEMS label above it (critic fa5dcf9 check)
   for (bool moved = true; moved;) {
     moved = false;
-    const f32 lift = y1 - newBottom;
+    const f32 lift = y1 - new_bottom;
     for (int i = 0; i < n; ++i) {
       // (clear of it)
       if (boxes[i][1] <= y0 - lift || boxes[i][0] >= y1 - lift) {
         continue;
       }
-      if (boxes[i][0] - 4.0f * s < newBottom) {
-        newBottom = boxes[i][0] - 4.0f * s, moved = true;
+      if (boxes[i][0] - 4.0f * s < new_bottom) {
+        new_bottom = boxes[i][0] - 4.0f * s, moved = true;
       }
     }
   }
-  return y1 - newBottom;
+  return y1 - new_bottom;
 }
 const dMeter2Draw_c* g_drawMeter = nullptr;
 
-void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
-  const bool narrow = s < sH * 0.999f;
+void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
+  const bool narrow = s < scale_h * 0.999f;
   const Boss& b = g_bossBar;
   if (b.fade <= 0 || b.id == fpcM_ERROR_PROCESS_ID_e) {
     return;
@@ -557,19 +557,19 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
     scale = b.ratio * static_cast<f32>(b.intro - 10) / 20.0f;
   }
   // N_All_00 at L_BossHP_00 (0, -301): placed by the screen height
-  const f32 baseY = cy + 301.0f * sH;
+  const f32 base_y = cy + 301.0f * scale_h;
   // its whole extent (the skull at -219.5 .. the frame's end at 220, 18.2 up /
   // down) against TP's bottom HUD row
   static f32 s_lift = 0.0f;
-  const f32 hudLift =
+  const f32 hud_lift =
       boss_bar_lift(g_drawMeter, cx - 219.5f * s, cx + 220.0f * s,
-                    baseY - 18.2f * s, baseY + 18.2f * s, s, narrow);
-  if (std::fabs(hudLift - s_lift) > 0.5f) {
+                    base_y - 18.2f * s, base_y + 18.2f * s, s, narrow);
+  if (std::fabs(hud_lift - s_lift) > 0.5f) {
     dev("charm: boss bar raised {:.0f} over TP's bottom HUD (scale {:.3f})",
-        hudLift, s);
-    s_lift = hudLift;
+        hud_lift, s);
+    s_lift = hud_lift;
   }
-  const f32 nx = cx, ny = baseY - hudLift + drop * s;
+  const f32 nx = cx, ny = base_y - hud_lift + drop * s;
   // BossHP_00: frame 396 x 33 scaled 1 x 0.7 at -176, base 386 x 14 at -171,
   // bar 380 x 8 at -168 (left-centre), 4 tiles
   box(g, nx - 176.0f * s, ny - 11.55f * s, nx + 220.0f * s, ny + 11.55f * s, 36,
@@ -585,7 +585,7 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
   const f32 lift = b.fade >= 10 ? skull_lift(b.skull) : 0.0f;
   const f32 ix = nx - 202.0f * s, iy = ny;
   const u8 ia = static_cast<u8>(std::clamp(255.0f * a, 0.0f, 255.0f));
-  const f32 skX = ix, skY = iy - (3.0f + lift) * s;
+  const f32 sk_x = ix, sk_y = iy - (3.0f + lift) * s;
   if (s_jaw != nullptr) {
     s_jaw->setAlpha(ia);
     s_jaw->draw(ix - 17.5f * s, iy + (14.0f + lift) * s - 4.2f * s, 35.0f * s,
@@ -593,22 +593,22 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 sH, f32 hud) {
   }
   if (s_skull != nullptr) {
     s_skull->setAlpha(ia);
-    s_skull->draw(skX - 17.5f * s, skY - 14.7f * s, 35.0f * s, 29.4f * s, false,
-                  false, false);
+    s_skull->draw(sk_x - 17.5f * s, sk_y - 14.7f * s, 35.0f * s, 29.4f * s,
+                  false, false, false);
   }
   // eyes: WW's on-phase, with WWHD's 5-frame fade in / out
   // (LoopBossIcon_00_BossEye.bflan)
-  f32 eyeA = 0.0f;
-  if (b.fade >= 10 && b.eyeOn) {
-    eyeA = std::clamp(std::min(static_cast<f32>(b.eye) / 5.0f,
-                               static_cast<f32>(b.eyeEnd - b.eye) / 5.0f),
-                      0.0f, 1.0f);
+  f32 eye_a = 0.0f;
+  if (b.fade >= 10 && b.eye_on) {
+    eye_a = std::clamp(std::min(static_cast<f32>(b.eye) / 5.0f,
+                                static_cast<f32>(b.eye_end - b.eye) / 5.0f),
+                       0.0f, 1.0f);
   }
-  if (s_eye != nullptr && eyeA > 0.0f) {
+  if (s_eye != nullptr && eye_a > 0.0f) {
     s_eye->setAlpha(
-        static_cast<u8>(std::clamp(255.0f * a * eyeA, 0.0f, 255.0f)));
+        static_cast<u8>(std::clamp(255.0f * a * eye_a, 0.0f, 255.0f)));
     for (const f32 ex : {-10.1f, 10.0f}) {
-      s_eye->draw(skX + (ex * 0.7f - 4.2f) * s, skY + (0.7f - 4.2f) * s,
+      s_eye->draw(sk_x + (ex * 0.7f - 4.2f) * s, sk_y + (0.7f - 4.2f) * s,
                   8.4f * s, 8.4f * s, false, false, false);
     }
   }
@@ -707,16 +707,16 @@ void heros_charm_draw(dMeter2Draw_c* d) {
   const f32 left = mDoGph_gInf_c::getMinXF(), top = mDoGph_gInf_c::getMinYF();
   const f32 right = mDoGph_gInf_c::getMaxXF(),
             bottom = mDoGph_gInf_c::getMaxYF();
-  const f32 sH = (bottom - top) / 720.0f;
-  const f32 halfW = 0.5f * (right - left);
+  const f32 scale_h = (bottom - top) / 720.0f;
+  const f32 half_w = 0.5f * (right - left);
   // (16:9: the bar's 450 units are 35 % of the width; kept in narrow windows)
-  const f32 s = std::min(sH, halfW / 375.0f);
+  const f32 s = std::min(scale_h, half_w / 375.0f);
   draw_zako(g, left, right, s, hud);
   g_drawMeter = d;
-  draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, sH, hud);
+  draw_boss(g, 0.5f * (left + right), 0.5f * (top + bottom), s, scale_h, hud);
   if (trace_on() && g_frame % 90 == 0) {
     dev("charm: screen {:.0f}..{:.0f} x {:.0f}..{:.0f} scale {:.3f} (height {:.3f})",
-        left, right, top, bottom, s, sH);
+        left, right, top, bottom, s, scale_h);
   }
 }
 

@@ -27,7 +27,7 @@ DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
 namespace zm {
 bool ww_link_active();  // hooks.cpp
 // ww_body.inc
-bool ww_force_grab(fopAc_ac_c* actor, int ignoreEvent, int fromHookshot);
+bool ww_force_grab(fopAc_ac_c* actor, int ignore_event, int from_hookshot);
 // ww/bridge.cpp: WW body -> daAlink_c
 fopAc_ac_c* ww_tp_actor(const void* actor);
 
@@ -60,16 +60,17 @@ void settle_helmet(fopAc_ac_c* actor, const fopAc_ac_c* link) {
 void on_set_force_grab(ModContext*, void* args, void* retval, void*) {
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   fopAc_ac_c* actor = mods::arg<fopAc_ac_c*>(args, 1);
-  const BOOL ignoreEvent = mods::arg<BOOL>(args, 2);
-  const BOOL fromHookshot = mods::arg<BOOL>(args, 3);
+  const BOOL ignore_event = mods::arg<BOOL>(args, 2);
+  const BOOL from_hookshot = mods::arg<BOOL>(args, 3);
   BOOL result;
   if (ww_link_active()) {
-    result = ww_force_grab(actor, ignoreEvent, fromHookshot) ? TRUE : FALSE;
+    result = ww_force_grab(actor, ignore_event, from_hookshot) ? TRUE : FALSE;
     if (result) {
       settle_helmet(actor, link);
     }
   } else {
-    result = AlinkSetForceGrab::g_orig(link, actor, ignoreEvent, fromHookshot);
+    result =
+        AlinkSetForceGrab::g_orig(link, actor, ignore_event, from_hookshot);
   }
   if (retval) {
     *static_cast<BOOL*>(retval) = result;

@@ -171,7 +171,7 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
     return hi - lo;
   };
   while (static_cast<int>(bs.size()) < boxes) {
-    int best = -1, bestCh = 0, bestR = 0;
+    int best = -1, best_ch = 0, best_r = 0;
     for (int i = 0; i < static_cast<int>(bs.size()); ++i) {
       if (bs[i].e - bs[i].b < 2) {
         continue;
@@ -179,8 +179,8 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
       for (int ch = 0; ch < 4; ++ch) {
         // alpha edges matter on the frame
         const int r = range(bs[i], ch) * (ch == 3 ? 2 : 1);
-        if (r > bestR) {
-          best = i, bestCh = ch, bestR = r;
+        if (r > best_r) {
+          best = i, best_ch = ch, best_r = r;
         }
       }
     }
@@ -190,7 +190,7 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
     Box bx = bs[best];
     std::sort(
         cols.begin() + bx.b, cols.begin() + bx.e,
-        [&](const Px& a, const Px& b) { return a.c[bestCh] < b.c[bestCh]; });
+        [&](const Px& a, const Px& b) { return a.c[best_ch] < b.c[best_ch]; });
     size_t total = 0, half = 0, mid = bx.b + 1;
     for (size_t i = bx.b; i < bx.e; ++i) {
       total += cols[i].n;
@@ -263,24 +263,24 @@ Bytes write_ci8(const Img& img) {
     }
   }
   pal.resize(256, 0x0000);
-  std::vector<std::array<int, 4>> palC(256);
+  std::vector<std::array<int, 4>> pal_c(256);
   for (int i = 0; i < 256; ++i) {
-    palC[i] = rgb5a3_rgba(pal[i]);
+    pal_c[i] = rgb5a3_rgba(pal[i]);
   }
   auto nearest = [&](const std::array<int, 4>& c) {
     if (c[3] < 16) {
       return 0;
     }
     int best = 1;
-    long bestD = -1;
+    long best_d = -1;
     for (int i = 1; i < 256; ++i) {
       long d = 0;
       for (int k = 0; k < 4; ++k) {
-        const long e = (c[k] - palC[i][k]) * (k == 3 ? 2 : 1);
+        const long e = (c[k] - pal_c[i][k]) * (k == 3 ? 2 : 1);
         d += e * e;
       }
-      if (bestD < 0 || d < bestD) {
-        best = i, bestD = d;
+      if (best_d < 0 || d < best_d) {
+        best = i, best_d = d;
       }
     }
     return best;
@@ -327,8 +327,8 @@ Bytes write_ci8(const Img& img) {
   return out;
 }
 
-Bytes find_pack(const std::string& gameDir) {
-  const fs::path dir = fs::path(gameDir) / "content" / "Common" / "Pack";
+Bytes find_pack(const std::string& game_dir) {
+  const fs::path dir = fs::path(game_dir) / "content" / "Common" / "Pack";
   const fs::path en = dir / "permanent_2d_UsEnglish.pack";
   if (fs::exists(en)) {
     return read_file(en.string());
@@ -592,9 +592,10 @@ const ItemIcon kItemIcons[] = {
 const int kItemIconCount =
     static_cast<int>(sizeof(kItemIcons) / sizeof(kItemIcons[0]));
 
-void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
-  const Bytes pack = find_pack(gameDir);
-  const fs::path out = fs::path(outDir) / "icons";
+void convert_item_icons(const std::string& game_dir,
+                        const std::string& out_dir) {
+  const Bytes pack = find_pack(game_dir);
+  const fs::path out = fs::path(out_dir) / "icons";
   constexpr int kSize = 48;
   for (const ItemIcon& ic : kItemIcons) {
     const bool arrow = std::strcmp(ic.szs, "Arrow_00.szs") == 0;
@@ -610,7 +611,8 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
     const Msbt m4(
         sarc_get(sarc_get(pack, "message4_msbt.szs"), "message4.msbt"));
     for (const ItemIcon& ic : kItemIcons) {
-      const std::string t = clean_text((ic.msgFile == 4 ? m4 : m1).get(ic.msg));
+      const std::string t =
+          clean_text((ic.msg_file == 4 ? m4 : m1).get(ic.msg));
       if (t.empty()) {
         continue;
       }
@@ -647,10 +649,11 @@ void convert_item_icons(const std::string& gameDir, const std::string& outDir) {
 // L_LoopBossIcon_00 of BossHP_00): its skull, jaw and eye glow as RGBA8
 // textures for ww/tp_charm.cpp (charm/*.bti; the bars themselves are plain
 // colours)
-void convert_charm_hud(const std::string& gameDir, const std::string& outDir) {
-  const Bytes pack = find_pack(gameDir);
+void convert_charm_hud(const std::string& game_dir,
+                       const std::string& out_dir) {
+  const Bytes pack = find_pack(game_dir);
   const Bytes szs = sarc_get(pack, "LoopBossIcon_00.szs");
-  const fs::path out = fs::path(outDir) / "charm";
+  const fs::path out = fs::path(out_dir) / "charm";
   const struct {
     const char* name;
     const char* tex;
@@ -664,7 +667,7 @@ void convert_charm_hud(const std::string& gameDir, const std::string& outDir) {
     tx.format = j3d::GX_TF_RGBA8;
     tx.width = static_cast<uint16_t>(b.width);
     tx.height = static_cast<uint16_t>(b.height);
-    tx.wrapS = tx.wrapT = 0;
+    tx.wrap_s = tx.wrap_t = 0;
     tx.alpha = true;
     tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
     write_file((out / (std::string(t.name) + ".bti")).string(),
@@ -677,11 +680,11 @@ void convert_charm_hud(const std::string& gameDir, const std::string& outDir) {
 // mask, as RGBA8 textures for ww/tp_telescope.cpp (tele/*.bti). The mask is a
 // luminance texture the layout's window material maps white -> opaque black:
 // written black with alpha = luminance.
-void convert_telescope_hud(const std::string& gameDir,
-                           const std::string& outDir) {
-  const Bytes pack = find_pack(gameDir);
+void convert_telescope_hud(const std::string& game_dir,
+                           const std::string& out_dir) {
+  const Bytes pack = find_pack(game_dir);
   const Bytes szs = sarc_get(pack, "Telescope_00.szs");
-  const fs::path out = fs::path(outDir) / "tele";
+  const fs::path out = fs::path(out_dir) / "tele";
   const struct {
     const char* name;
     const char* tex;
@@ -702,7 +705,7 @@ void convert_telescope_hud(const std::string& gameDir,
     tx.format = j3d::GX_TF_RGBA8;
     tx.width = static_cast<uint16_t>(b.width);
     tx.height = static_cast<uint16_t>(b.height);
-    tx.wrapS = tx.wrapT = 0;
+    tx.wrap_s = tx.wrap_t = 0;
     tx.alpha = true;
     tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
     write_file((out / (std::string(t.name) + ".bti")).string(),

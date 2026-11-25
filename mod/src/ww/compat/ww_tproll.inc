@@ -30,11 +30,11 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
   if (a == nullptr) {
     return;
   }
-  const u32 tpFlg = ::daPy_py_c::FLG0_UNK_8 | ::daPy_py_c::FLG0_UNK_10;
-  if (!a->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg))) {
+  const u32 tp_flg = ::daPy_py_c::FLG0_UNK_8 | ::daPy_py_c::FLG0_UNK_10;
+  if (!a->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(tp_flg))) {
     return;
   }
-  a->offNoResetFlg0(::daPy_py_c::daPy_FLG0(tpFlg));
+  a->offNoResetFlg0(::daPy_py_c::daPy_FLG0(tp_flg));
   // (TP: only its roll proc reads them; cleared on change)
   if (b->mCurProc != daPy_lk_c::daPyProc_FRONT_ROLL_e) {
     return;

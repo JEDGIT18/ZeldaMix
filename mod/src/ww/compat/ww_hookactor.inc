@@ -29,7 +29,7 @@
 void zm_hook_actor_boss_hang(daPy_lk_c* b, fopAc_ac_c* ac);
 void zm_hook_actor_boss_lab_tick(::daAlink_c* link);  // lab (below)
 // ww_throwdmg.inc
-void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime,
+void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
                              int kind);
 
 namespace {
@@ -80,10 +80,10 @@ struct HsHit {
 } s_hsHit;
 }  // namespace
 
-void zm_hookshot_shot_hit(fopAc_ac_c* atAc, dCcD_GObjInf* at, fopAc_ac_c* tg,
-                          dCcD_GObjInf* tgInf) {
-  if (zm_hookshot_of_owner(atAc) == nullptr || tg == nullptr ||
-      !fopAcM_IsActor(tg) || tgInf->ChkTgHookshotThrough()) {
+void zm_hookshot_shot_hit(fopAc_ac_c* at_ac, dCcD_GObjInf* at, fopAc_ac_c* tg,
+                          dCcD_GObjInf* tg_inf) {
+  if (zm_hookshot_of_owner(at_ac) == nullptr || tg == nullptr ||
+      !fopAcM_IsActor(tg) || tg_inf->ChkTgHookshotThrough()) {
     return;
   }
   const u32 now = u32(::g_Counter.mTimer);
@@ -96,7 +96,7 @@ void zm_hookshot_shot_hit(fopAc_ac_c* atAc, dCcD_GObjInf* at, fopAc_ac_c* tg,
   s_hsHit.ac = tg;
   s_hsHit.pos = *at->GetAtHitPosP();
   s_hsHit.dist = d;
-  s_hsHit.shield = tgInf->ChkTgShield() != 0;
+  s_hsHit.shield = tg_inf->ChkTgShield() != 0;
 }
 
 // (WW procShot, its collider reports a hit) false: nothing that counts - it
@@ -468,20 +468,20 @@ static void zm_hook_actor_leave(daPy_lk_c* b, fopAc_ac_c* ac, const char* why) {
 // - the ground comes up to his feet (checkLandHookshotHang: the ground under
 //   his waist above either foot)
 // Reason or nullptr.
-const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
+const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& last_pos) {
   J3DModel* m = b->mpCLModel;
   if (m == nullptr) {
     return nullptr;
   }
-  auto jy = [&](int j) { return m->getAnmMtx(j)[1][3] - lastPos.y; };
-  const f32 footY =
+  auto jy = [&](int j) { return m->getAnmMtx(j)[1][3] - last_pos.y; };
+  const f32 foot_y =
       std::min(std::min(jy(CL_JNT_LFOOT_JNT_e), jy(CL_JNT_RFOOT_JNT_e)),
                std::min(jy(CL_JNT_LTOE_JNT_e), jy(CL_JNT_RTOE_JNT_e)));
-  const f32 handY = 0.5f * (jy(CL_JNT_CL_LHANDA_e) + jy(CL_JNT_CL_RHANDA_e));
+  const f32 hand_y = 0.5f * (jy(CL_JNT_CL_LHANDA_e) + jy(CL_JNT_CL_RHANDA_e));
   MtxP w = m->getAnmMtx(CL_JNT_WAIST_JNT_e);
-  cXyz waist(b->current.pos.x + (w[0][3] - lastPos.x),
-             b->current.pos.y + (w[1][3] - lastPos.y),
-             b->current.pos.z + (w[2][3] - lastPos.z));
+  cXyz waist(b->current.pos.x + (w[0][3] - last_pos.x),
+             b->current.pos.y + (w[1][3] - last_pos.y),
+             b->current.pos.z + (w[2][3] - last_pos.z));
   // the ground at his feet. Looked for from just under his HANDS, not from his
   // waist: in the rope pose his waist is only ~12 over his feet, and letting
   // the chain out moves him 13 a frame (19.5 in the Iron Boots), so one frame
@@ -492,25 +492,25 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
   // (field_0x728), all of him through the floor in one (second pull: he hung
   // 900 under the arena through Argorok's demo).
   ::dBgS_LinkGndChk gc;
-  cXyz probe(
-      waist.x,
-      std::max(waist.y, std::max(b->current.pos.y, lastPos.y) + handY - 20.0f),
-      waist.z);
+  cXyz probe(waist.x,
+             std::max(waist.y,
+                      std::max(b->current.pos.y, last_pos.y) + hand_y - 20.0f),
+             waist.z);
   gc.SetPos(&probe);
-  const f32 groundY = ::dComIfG_Bgsp().GroundCross(&gc);
-  if (groundY > -1.0e9f && groundY > b->current.pos.y + footY) {
+  const f32 ground_y = ::dComIfG_Bgsp().GroundCross(&gc);
+  if (ground_y > -1.0e9f && ground_y > b->current.pos.y + foot_y) {
     ::zm::dev(
         "hook hang: ground {:.0f} over his feet {:.0f} (waist {:.0f}) - TP lets go (checkLandHookshotHang)",
-        groundY, b->current.pos.y + footY, waist.y);
-    if (b->current.pos.y < groundY) {
-      b->current.pos.y = groundY;
+        ground_y, b->current.pos.y + foot_y, waist.y);
+    if (b->current.pos.y < ground_y) {
+      b->current.pos.y = ground_y;
     }
     return "ground at his feet";
   }
   // his body against a wall
   ::dBgS_AcchCir cir[3];
-  const f32 top = handY - 20.0f;
-  const f32 h[3] = {top, 0.5f * (top + footY), footY};
+  const f32 top = hand_y - 20.0f;
+  const f32 h[3] = {top, 0.5f * (top + foot_y), foot_y};
   for (int i = 0; i < 3; ++i) {
     cir[i].SetWall(h[i], 35.0f);
   }
@@ -543,8 +543,8 @@ const char* zm_hook_roof_bg_check(daPy_lk_c* b, const cXyz& lastPos) {
 // procZmHookshotRoof, after he is placed: TP's ground / wall leave on any
 // ceiling hang (actor or not). True = he left (proc changed).
 bool zm_hook_roof_leave_check(daPy_lk_c* b, daHookshot_c* hs,
-                              const cXyz& lastPos) {
-  const char* why = zm_hook_roof_bg_check(b, lastPos);
+                              const cXyz& last_pos) {
+  const char* why = zm_hook_roof_bg_check(b, last_pos);
   if (why == nullptr) {
     return false;
   }
@@ -933,7 +933,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
     const int room = fopAcM_GetRoomNo(link);
     struct P {
       f32 dist, up;
-      s16 yawOff;
+      s16 yaw_off;
     };
     static const P kP[2] = {{500.0f, 520.0f, 0}, {1100.0f, 650.0f, 0x1400}};
     // a City pull switch alone, 600 ahead, 800 up (type 3 bura7B / type 4
@@ -957,7 +957,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
       return;
     }
     for (int i = 0; i < 2; ++i) {
-      const s16 yaw = s16(link->shape_angle.y + kP[i].yawOff);
+      const s16 yaw = s16(link->shape_angle.y + kP[i].yaw_off);
       cXyz pos(link->current.pos.x + kP[i].dist * cM_ssin(yaw),
                link->current.pos.y + kP[i].up,
                link->current.pos.z + kP[i].dist * cM_scos(yaw));
@@ -1152,17 +1152,17 @@ bool zm_bosshang_tp_runs(::daAlink_c* link) {
 
 // The puppet (ww_puppet.inc): TP's boss hang states as WW poses. False: not the
 // boss hang.
-bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_puppet_bosshang(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || (tpProc != ::daAlink_c::PROC_BOSS_BODY_HANG &&
-                       tpProc != ::daAlink_c::PROC_OCTAIEAL_SPIT)) {
+  if (a == nullptr || (tp_proc != ::daAlink_c::PROC_BOSS_BODY_HANG &&
+                       tp_proc != ::daAlink_c::PROC_OCTAIEAL_SPIT)) {
     s_bhKey = -1;
     return false;
   }
   const int st =
-      tpProc == ::daAlink_c::PROC_OCTAIEAL_SPIT ? 0x1FF : int(a->field_0x3198);
+      tp_proc == ::daAlink_c::PROC_OCTAIEAL_SPIT ? 0x1FF : int(a->field_0x3198);
   const int stabs = a->mProcVar5.field_0x3012;
-  const f32 tpFrame = a->mUnderFrameCtrl[0].getFrame();
+  const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
   int ww = daPy_lk_c::ANM_CROUCH;
   f32 rate = 1.0f;
   bool loop = false;
@@ -1178,7 +1178,7 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
       rate = 0.6f;
       break;
     case 0x16E:  // Finish (ANM_*_CUT_FINAL: its stab at TP frame 61)
-      ww = tpFrame < 55.0f ? daPy_lk_c::ANM_JATTACK : daPy_lk_c::ANM_JATTCKCUT;
+      ww = tp_frame < 55.0f ? daPy_lk_c::ANM_JATTACK : daPy_lk_c::ANM_JATTCKCUT;
       break;
     case 0x1FF:  // Morpheel spits him out
       ww = daPy_lk_c::ANM_DAMB;
@@ -1187,7 +1187,7 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
       break;
   }
   const int key = st | (stabs << 12) | (ww << 16);
-  if (key != s_bhKey || puppetAnm != ww) {
+  if (key != s_bhKey || puppet_anm != ww) {
     s_bhKey = key;
     if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
       b->deleteEquipItem(FALSE);
@@ -1198,10 +1198,10 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setAttribute(
           J3DFrameCtrl::EMode_LOOP);
     }
-    puppetAnm = ww;
+    puppet_anm = ww;
     ::zm::dev(
         "boss hang: TP state {:#x} stab {} frame {:.0f} -> WW pose {:#x} rate {:.1f}",
-        st, stabs, tpFrame, ww, rate);
+        st, stabs, tp_frame, ww, rate);
   }
   b->m34C2 = 0;
   static int s_tr = 0;
@@ -1209,7 +1209,7 @@ bool zm_puppet_bosshang(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     const J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     ::zm::dev(
         "boss hang: WW proc {:#x} anm {:#x} frame {:.1f} / {} rate {:.2f} sword {}",
-        int(b->mCurProc), puppetAnm, fc.getFrame(), int(fc.getEnd()),
+        int(b->mCurProc), puppet_anm, fc.getFrame(), int(fc.getEnd()),
         fc.getRate(), b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e ? 1 : 0);
   }
   return true;

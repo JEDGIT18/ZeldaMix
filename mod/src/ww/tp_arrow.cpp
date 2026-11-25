@@ -28,7 +28,7 @@ namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);
 bool zm_shell_draw(fopAc_ac_c* shell);
 // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
-J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keep_scale);
 // ww_horse.inc: TP's arrow let go in his first-person bow view on Epona
 bool zm_horse_fp_shot();
 int zm_horse_arrow_aim();  // ww_horse.inc: (dev) HORSEARROWAIM
@@ -42,9 +42,9 @@ namespace zm {
 // ww_body.inc: his first-person bow view's eye and direction
 extern cXyz g_fpEye, g_fpDir;
 
-fopAc_ac_c* tp_arrow_create(const cXyz* pos, int roomNo) {
+fopAc_ac_c* tp_arrow_create(const cXyz* pos, int room_no) {
   // normal arrow
-  return fopAcM_fastCreate(fpcNm_ARROW_e, 0, pos, roomNo, nullptr, nullptr, -1,
+  return fopAcM_fastCreate(fpcNm_ARROW_e, 0, pos, room_no, nullptr, nullptr, -1,
                            nullptr, nullptr);
 }
 
@@ -88,11 +88,11 @@ void horse_fp_arrow(daArrow_c* a) {
     h.aim = end;
     const f32 v = a->field_0x99c;
     const f32 c = cM_scos(a->current.angle.x);
-    const cXyz oldDir(c * cM_ssin(a->current.angle.y),
-                      cM_ssin(a->current.angle.x),
-                      c * cM_scos(a->current.angle.y));
+    const cXyz old_dir(c * cM_ssin(a->current.angle.y),
+                       cM_ssin(a->current.angle.x),
+                       c * cM_scos(a->current.angle.y));
     // (Epona's run: TP adds her speed)
-    const cXyz push = a->speed - oldDir * v;
+    const cXyz push = a->speed - old_dir * v;
     // (it leaves from his nocked WW arrow, where the view shows it - its
     // model's place in his hand last drawn: the nock end; WW's arrow on foot
     // starts there too)

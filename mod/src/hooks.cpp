@@ -98,7 +98,7 @@ bool ww_body_own_event();               // his own event (bottle use)
 bool ww_body_out_of_air();  // TP's air meter ran out (Iron Boots under water)
 // TP's electric shock runs on him (ww_elec.inc)
 bool ww_body_shock_holds_death();
-void ww_body_shock_watch(daAlink_c* link, bool wwRan);
+void ww_body_shock_watch(daAlink_c* link, bool ww_ran);
 // TP's call grass and hawk procs (ww_whistle.inc)
 bool ww_whistle_tp_runs(daAlink_c* link);
 // TP's Goron / goat catch procs (ww_goroncatch.inc)
@@ -110,7 +110,7 @@ bool ww_lockon_hides_link();  // ww_lockon_camera.cpp
 const char* ww_body_first_person_material();
 // ww_shadow.inc
 void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
-                         int n, bool clDrawn);
+                         int n, bool cl_drawn);
 void ww_lab_setup(daAlink_c* alink);
 void ww_wood_lab(daAlink_c* link);  // lab: ZM_DEV_EQUIP=3 (ww_wood.inc)
 // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
@@ -120,7 +120,7 @@ void ww_tpshield_lab(daAlink_c* link);  // lab: ZM_DEV_SHIELD (ww_tpshield.inc)
 void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect, int* n);
 // a burning wooden shield darkened (ww_tpshield.inc)
 bool ww_tpshield_tint(daAlink_c* link, J3DModel* m, bool on);
-void ww_battle_music_frame(bool wwActive);           // ww/battle_music.cpp
+void ww_battle_music_frame(bool ww_active);          // ww/battle_music.cpp
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
 ModResult install_arrow_hooks(ModError* error);      // ww/tp_arrow.cpp
 ModResult install_camera_hooks(ModError* error);     // ww/tp_camera.cpp
@@ -531,9 +531,9 @@ bool tp_reason_draws_ww(daAlink_c* link, const char* why) {
   if (why && std::strcmp(why, "TP Link") == 0) {
     return false;
   }
-  const bool wolfBack =
+  const bool wolf_back =
       why && std::strcmp(why, "wolf") == 0 && !link->checkWolf();
-  return wolfBack ||
+  return wolf_back ||
          (why &&
           (std::strcmp(why, "event") == 0 ||
            std::strcmp(why, "transform") == 0 ||
@@ -601,7 +601,7 @@ void dev_scan_hookshot_surfaces() {
     int x, y, z, kind, n;
   };
   static Cell s_cells[400];
-  int nCells = 0, nBg = 0, nTri = 0, nStick = 0;
+  int n_cells = 0, n_bg = 0, n_tri = 0, n_stick = 0;
   for (int i = 0; i < 256; ++i) {
     cBgS_ChkElm& elm = bg.m_chk_element[i];
     if (elm.m_bgw_base_ptr == nullptr || !elm.ChkUsed()) {
@@ -610,20 +610,20 @@ void dev_scan_hookshot_surfaces() {
     dBgW_Base* base = elm.m_bgw_base_ptr;
     dBgWKCol* kc = dynamic_cast<dBgWKCol*>(base);
     cBgW* w = kc ? nullptr : dynamic_cast<cBgW*>(base);
-    int triNum = 0, first = 0;
+    int tri_num = 0, first = 0;
     if (kc) {  // KCL (the rooms): prisms 1..n (0 unused)
       KC_Header* h = kc->m_pkc_head;
-      triNum = static_cast<int>(static_cast<KC_PrismData*>(h->m_block_data) -
-                                &h->m_prism_data[0]);
+      tri_num = static_cast<int>(static_cast<KC_PrismData*>(h->m_block_data) -
+                                 &h->m_prism_data[0]);
       first = 1;
     } else if (w && w->GetBgd()) {
-      triNum = w->GetBgd()->m_t_num;
+      tri_num = w->GetBgd()->m_t_num;
     } else {
       continue;
     }
-    ++nBg;
-    nTri += triNum;
-    for (int t = first; t < triNum; ++t) {
+    ++n_bg;
+    n_tri += tri_num;
+    for (int t = first; t < tri_num; ++t) {
       cBgS_PolyInfo pi;
       pi.SetActorInfo(i, elm.m_actor_ptr, fpcM_ERROR_PROCESS_ID_e);
       pi.SetPolyIndex(t);
@@ -660,7 +660,7 @@ void dev_scan_hookshot_surfaces() {
       } else if (!base->GetPolyHSStick(t)) {
         continue;
       }
-      ++nStick;
+      ++n_stick;
       const cM3dGPla pla = base->GetTriPla(pi);
       cXyz a, b, c;
       base->GetTriPnt(pi, &a, &b, &c);
@@ -698,17 +698,17 @@ void dev_scan_hookshot_surfaces() {
                 cy = static_cast<int>((a.y + b.y + c.y) / 3.0f) / 200 * 200,
                 cz = static_cast<int>((a.z + b.z + c.z) / 3.0f) / 200 * 200;
       int k = 0;
-      for (; k < nCells; ++k) {
+      for (; k < n_cells; ++k) {
         if (s_cells[k].x == cx && s_cells[k].y == cy && s_cells[k].z == cz &&
             s_cells[k].kind == kind) {
           break;
         }
       }
-      if (k == nCells) {
-        if (nCells == 400) {
+      if (k == n_cells) {
+        if (n_cells == 400) {
           continue;
         }
-        s_cells[nCells++] = {cx, cy, cz, kind, 0};
+        s_cells[n_cells++] = {cx, cy, cz, kind, 0};
         ++cells[kind];
       }
       ++s_cells[k].n;
@@ -719,8 +719,8 @@ void dev_scan_hookshot_surfaces() {
       "hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
       dComIfGp_getStartStageName(),
       static_cast<int>(dComIfGp_roomControl_getStayNo()), cells[0], cells[1],
-      cells[2], nBg, nTri, nStick);
-  for (int k = 0; k < nCells; ++k) {
+      cells[2], n_bg, n_tri, n_stick);
+  for (int k = 0; k < n_cells; ++k) {
     // walls: many (vines)
     if (s_cells[k].kind == 1 && !s_vines && !s_snow) {
       continue;
@@ -778,12 +778,12 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
       (s_horseSetup && std::strcmp(why, "horse") == 0)) {
     ww_lab_setup(link);
   }
-  JKRHeap* const heapBefore = JKRHeap::getCurrentHeap();
+  JKRHeap* const heap_before = JKRHeap::getCurrentHeap();
   g_linkExec = 1;
-  const bool wwRan = !why && ww_body_create(link) && ww_body_execute(link);
+  const bool ww_ran = !why && ww_body_create(link) && ww_body_execute(link);
   g_linkExec = 0;
-  ww_body_shock_watch(link, wwRan);
-  if (wwRan) {
+  ww_body_shock_watch(link, ww_ran);
+  if (ww_ran) {
     g_wwRanThisFrame = true;
     // TP's clothes change (collection menu setClothesChange) reloads TP Link's
     // model from the top of his execute (loadModelDVD), which doesn't run while
@@ -795,15 +795,15 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
   }
   // WW's code must leave TP's current heap as it found it (menus allocate from
   // it).
-  if (JKRHeap::getCurrentHeap() != heapBefore) {
+  if (JKRHeap::getCurrentHeap() != heap_before) {
     static int s_heapWarn = 0;
     if (s_heapWarn++ < 5) {
       mods::log::warn(
           "WW Link left the current heap changed ({} -> {}), restoring",
-          reinterpret_cast<const void*>(heapBefore),
+          reinterpret_cast<const void*>(heap_before),
           reinterpret_cast<const void*>(JKRHeap::getCurrentHeap()));
     }
-    heapBefore->becomeCurrentHeap();
+    heap_before->becomeCurrentHeap();
   }
   if (!g_wwRanThisFrame && why && std::strcmp(why, "lab: TP Link") == 0) {
     // dev: ZM_DEV_POS for TP's own Link too (side-by-side references), once,
@@ -874,13 +874,13 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     // foot. TP Link reads the stick upside down there. (Epona read the pad
     // before Link: her own steering is untouched.)
     interface_of_controller_pad& pad = mDoCPd_c::getCpadInfo(PAD_1);
-    const bool aimFlip =
+    const bool aim_flip =
         why && std::strcmp(why, "horse") == 0 &&
         (link->mProcID == daAlink_c::PROC_HORSE_BOW_SUBJECT ||
          link->mProcID == daAlink_c::PROC_HORSE_BOOMERANG_SUBJECT ||
          link->mProcID == daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT);
-    const interface_of_controller_pad padKeep = pad;
-    if (aimFlip) {
+    const interface_of_controller_pad pad_keep = pad;
+    if (aim_flip) {
       pad.mMainStickPosY = -pad.mMainStickPosY;
       pad.mMainStickAngle =
           static_cast<s16>((0x8000 / 3.1415926f) *
@@ -896,8 +896,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     result = AlinkExecute::g_orig(link);
     g_linkExec = 0;
     g_tpExecWhy = nullptr;
-    if (aimFlip) {
-      pad = padKeep;
+    if (aim_flip) {
+      pad = pad_keep;
     }
     if (why && std::strcmp(why, "lab: TP Link") == 0) {
       dev_tp_anim(link);
@@ -1047,7 +1047,7 @@ struct WolfTint {
 };
 
 void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
-  const auto tDraw = std::chrono::steady_clock::now();  // dev: slow frames
+  const auto t_draw = std::chrono::steady_clock::now();  // dev: slow frames
   daAlink_c* link = mods::arg<daAlink_c*>(args, 0);
   int result = 1;
   J3DModel* model = ww_body_model();
@@ -1096,7 +1096,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     }
     // TP's transformation colours him as TP Link (ww_wolf.inc): black on the
     // way to the wolf, white back
-    WolfTint wolfTint(link, g_wwPuppet, model);
+    WolfTint wolf_tint(link, g_wwPuppet, model);
     // WW draws cl with mDoExt_modelEntryDL: its execute already calculated the
     // pose. A second calc here ran WW's old-frame morf counter twice a frame,
     // so animation blends took half as long.
@@ -1125,12 +1125,12 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
     if (g_wwPuppet) {
       ww::zm_horse_draw();
     }
-    wolfTint.shell();  // TP's wolf shell (AL_WF) as TP draws it
+    wolf_tint.shell();  // TP's wolf shell (AL_WF) as TP draws it
     if (s_envDev != 3) {
       ww_body_draw_effects();  // 2: unlit, 3: no effects
     }
     const double ms = std::chrono::duration<double, std::milli>(
-                          std::chrono::steady_clock::now() - tDraw)
+                          std::chrono::steady_clock::now() - t_draw)
                           .count();
     if (ms > 15.0) {
       ::zm::dev("SLOW: WW draw {:.1f} ms", ms);
@@ -1163,15 +1163,15 @@ bool ww_link_shown_now() {
 
 // For TP Link's voices (ww/tp_voices.cpp): WW Link is the one shown as this
 // voice starts - in his own frame yes, in TP's execute if WW Link is drawn for
-// it this frame or he handed over to it in his own frame (*tpWhy: its hand-off
-// reason, *tpProc0: TP Link's proc as it began, else -1), else ww_link_shown().
-// Never in Switch Link's TP mode.
-bool ww_link_shown_for_voice(const char** tpWhy, int* tpProc0) {
-  *tpWhy = g_linkExec == 2
-               ? (g_tpExecWhy ? g_tpExecWhy : "TP after his hand-over")
-           : g_linkExec == 1 ? "his frame"
-                             : nullptr;
-  *tpProc0 = g_linkExec == 2 ? g_tpExecProc : -1;
+// it this frame or he handed over to it in his own frame (*tp_why: its hand-off
+// reason, *tp_proc0: TP Link's proc as it began, else -1), else
+// ww_link_shown(). Never in Switch Link's TP mode.
+bool ww_link_shown_for_voice(const char** tp_why, int* tp_proc0) {
+  *tp_why = g_linkExec == 2
+                ? (g_tpExecWhy ? g_tpExecWhy : "TP after his hand-over")
+            : g_linkExec == 1 ? "his frame"
+                              : nullptr;
+  *tp_proc0 = g_linkExec == 2 ? g_tpExecProc : -1;
   if (link_tp_mode()) {
     return false;
   }

@@ -158,7 +158,7 @@ bool zm_rod_item_mtx(daPy_lk_c* b, bool right, Mtx out) {
 // After his execute: TP's rod state from his body and buttons
 void zm_rod_frame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  const bool useStart = s_rodUseStart;
+  const bool use_start = s_rodUseStart;
   s_rodUseStart = false;
   if (a == nullptr) {
     return;
@@ -235,7 +235,7 @@ void zm_rod_frame(daPy_lk_c* b) {
   // deep water
   if (b->mAcch.ChkGroundHit() && !(b->mWaterY - b->current.pos.y > 70.0f)) {
     a->onResetFlg1(::daPy_py_c::RFLG0_FISHINGROD_USE_ACCEPT);
-    if (useStart) {
+    if (use_start) {
       a->onResetFlg1(::daPy_py_c::RFLG0_FISHINGROD_USE_START);
     }
   }
@@ -422,8 +422,8 @@ BOOL daPy_lk_c::procZmFishCast() {
 // TP's fish-caught event (d_a_mg_rod.cpp ACTION_UKI_CATCH: potential event ->
 // ww_puppet.inc): hold the fishing rod up in WW Link's hand while showing off
 // the catch (R19). False: not catching a fish.
-bool zm_puppet_rod(daPy_lk_c* b, int tpProc, int& puppetAnm) {
-  (void)tpProc;
+bool zm_puppet_rod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+  (void)tp_proc;
   static bool s_on = false;
   dmg_rod_class* rod = (dmg_rod_class*)zm_rod_actor();
   if (!zm_rod_is_uki_catching(rod)) {
@@ -437,9 +437,9 @@ bool zm_puppet_rod(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   }
   s_on = true;
   b->m34C2 = 0;
-  if (puppetAnm != daPy_lk_c::ANM_WAITS) {
+  if (puppet_anm != daPy_lk_c::ANM_WAITS) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_WAITS, 1.0f, 0.0f, -1, 5.0f);
-    puppetAnm = daPy_lk_c::ANM_WAITS;
+    puppet_anm = daPy_lk_c::ANM_WAITS;
     ::zm::dev("event: WW fish-caught holdup (rod action {})", int(rod->action));
   }
   if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_HOLDUP_e)) {

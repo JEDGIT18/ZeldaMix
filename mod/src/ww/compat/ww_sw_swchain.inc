@@ -142,7 +142,7 @@ void zm_swchain_frame(daPy_lk_c* b) {
   }
 }
 
-BOOL daPy_lk_c::procZmChain_init(int no, bool byA) {
+BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return FALSE;
@@ -172,12 +172,12 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool byA) {
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
                            ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
   s_chHeld = true;
-  s_chByA = byA;
+  s_chByA = by_a;
   s_chYank = 0;
   s_chStrain = false;
   s_chTrace = 0;
-  ::zm::dev("swchain: grabbed chain {} with {} (actor {})", no, byA ? "A" : "R",
-            (const void*)a->field_0x2844.getActor());
+  ::zm::dev("swchain: grabbed chain {} with {} (actor {})", no,
+            by_a ? "A" : "R", (const void*)a->field_0x2844.getActor());
   return TRUE;
 }
 

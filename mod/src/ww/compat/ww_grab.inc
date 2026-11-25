@@ -15,10 +15,10 @@
 namespace zm {
 bool tp_switch_ball(fopAc_ac_c* actor);  // tp_sw_ball.cpp: a ball switch's ball
 // what TP Link holds for him to take
-fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* wwHeld);
-void tp_grab_mirror(fopAc_ac_c* wwHeld);  // TP Link's grab holds what he holds
+fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* ww_held);
+void tp_grab_mirror(fopAc_ac_c* ww_held);  // TP Link's grab holds what he holds
 // TP Link keeps it through a handoff
-bool tp_grab_handover(fopAc_ac_c* wwHeld);
+bool tp_grab_handover(fopAc_ac_c* ww_held);
 // a ball switch's pedestal to put its ball on
 bool tp_force_put_pos(cXyz* pos);
 // TP carries it slowly (checkGrabSlowMoveActor)
@@ -47,20 +47,20 @@ f32 s_zmHeldReach = 0.0f;
 // its ready pose - TP: checkHookshotItem(mEquipItem) && checkHookshotAnime();
 // here his hookshot ready upper body in his two hookshot procs (aim, L-locked
 // move).
-BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent,
-                   int fromHookshot) {
+BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
+                   int from_hookshot) {
   if (link == nullptr || actor == nullptr) {
     return FALSE;
   }
-  if (!ignoreEvent && dComIfGp_event_runCheck()) {
+  if (!ignore_event && dComIfGp_event_runCheck()) {
     return FALSE;
   }
-  const bool hookshotReady =
-      fromHookshot && link->mEquipItem == dItemNo_HOOKSHOT_e &&
+  const bool hookshot_ready =
+      from_hookshot && link->mEquipItem == dItemNo_HOOKSHOT_e &&
       link->checkHookshotReadyAnime() &&
       (link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
        link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e);
-  if (!hookshotReady || link->mActorKeepGrab.getActor() != nullptr) {
+  if (!hookshot_ready || link->mActorKeepGrab.getActor() != nullptr) {
     ::zm::dev("grab: TP force grab of {} refused (equip {:#x} proc {:#x})",
               int(fopAcM_GetName(actor)), int(link->mEquipItem),
               int(link->mCurProc));
@@ -73,7 +73,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignoreEvent,
   s_zmCatch = fopAcM_GetID(actor);
   s_zmForced = s_zmCatch;
   ::zm::dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
-            int(fopAcM_GetID(actor)), hookshotReady ? "his hookshot" : "TP");
+            int(fopAcM_GetID(actor)), hookshot_ready ? "his hookshot" : "TP");
   return TRUE;
 }
 
@@ -264,7 +264,7 @@ bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
 // classes"): heavy = TP's HEAVY (cannonball, Dominion statue, big rock: TP's
 // heavy throw), strain + rebound = TP's procGrabReady recoil + procGrabRebound
 // set (UNK_40 | HEAVY | TYPE_1: also big pots, barrels, pumpkins).
-BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask) {
+BOOL zm_grab_stts(fopAc_ac_c* actor, u32 ww_mask) {
   if (actor == nullptr) {
     return FALSE;
   }
@@ -272,8 +272,8 @@ BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask) {
   const bool rebound = ::fopAcM_CheckCarryType(
                            actor, ::fopAcM_CARRY(::fopAcM_CARRY_UNK_40 |
                                                  ::fopAcM_CARRY_TYPE_1)) != 0;
-  return ((wwMask & 0x10000) && heavy) ||
-         ((wwMask & 0x8000000) && (heavy || rebound));
+  return ((ww_mask & 0x10000) && heavy) ||
+         ((ww_mask & 0x8000000) && (heavy || rebound));
 }
 // TP Link lifts heavy things without gloves
 bool zm_grab_no_glove(fopAc_ac_c* actor) { return actor != nullptr; }
@@ -330,10 +330,10 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
       rate *= tp->mHeavySpeedMultiplier;
     }
     // TP checkGrabNotThrow
-    const bool noThrow =
+    const bool no_throw =
         ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;
     st = ((!link->checkAttentionLock() && link->mStickDistance <= rate) ||
-          noThrow)
+          no_throw)
              ? u8(::BUTTON_STATUS_PLACE)
              : u8(::BUTTON_STATUS_THROW);
   }
@@ -360,9 +360,9 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
     return TRUE;
   }
   // TP: a bomb of his own also goes with its item button
-  const bool bombBtn = ::zm::tp_bomb_player_made(held) &&
-                       link->checkSetItemTrigger(dItemNo_BOMB_BAG_e, FALSE);
-  if (link->doTrigger() || bombBtn) {
+  const bool bomb_btn = ::zm::tp_bomb_player_made(held) &&
+                        link->checkSetItemTrigger(dItemNo_BOMB_BAG_e, FALSE);
+  if (link->doTrigger() || bomb_btn) {
     if (st == ::BUTTON_STATUS_PLACE) {
       return link->procGrabPut_init();
     }
@@ -649,16 +649,16 @@ void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
 // numbers, at TP's pace) or throwing it (GRABTHROW) - the load stays in his
 // hands (zm_puppet_carry) until TP lets go (LIFT critic r1: he stood holding it
 // over his head while TP put it down, then it jumped to the ground)
-bool zm_puppet_grab(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_puppet_grab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   constexpr int kPut = 0x10000 | daPy_lk_c::ANM_GRABUP,
                 kThrow = 0x10000 | daPy_lk_c::ANM_GRABTHROW;
-  if (tpProc == ::daAlink_c::PROC_GRAB_PUT) {
-    if (puppetAnm != kPut) {
+  if (tp_proc == ::daAlink_c::PROC_GRAB_PUT) {
+    if (puppet_anm != kPut) {
       b->setSingleMoveAnime(
           daPy_lk_c::ANM_GRABUP, 0.5f * b->m_HIO->mGrab.m.field_0x68,
           b->m_HIO->mGrab.m.field_0x6C, b->m_HIO->mGrab.m.field_0xC,
           b->m_HIO->mGrab.m.field_0x74);
-      puppetAnm = kPut;
+      puppet_anm = kPut;
       ::zm::dev("event: WW Link puts his load down (TP's put)");
     }
     // his whole body from the put (WW's grab wait standing: upper ratio 0) -
@@ -667,19 +667,19 @@ bool zm_puppet_grab(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 0.0f);
     return true;
   }
-  if (tpProc == ::daAlink_c::PROC_GRAB_STAND) {  // (his put / throw ends)
-    if (puppetAnm == kPut) {
+  if (tp_proc == ::daAlink_c::PROC_GRAB_STAND) {  // (his put / throw ends)
+    if (puppet_anm == kPut) {
       b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(2, 0.0f);
     }
-    return puppetAnm == kPut || puppetAnm == kThrow;
+    return puppet_anm == kPut || puppet_anm == kThrow;
   }
-  if (tpProc == ::daAlink_c::PROC_GRAB_THROW) {
-    if (puppetAnm != kThrow) {
+  if (tp_proc == ::daAlink_c::PROC_GRAB_THROW) {
+    if (puppet_anm != kThrow) {
       b->setSingleMoveAnime(
           daPy_lk_c::ANM_GRABTHROW, b->m_HIO->mGrab.m.field_0x58,
           b->m_HIO->mGrab.m.field_0x5C, b->m_HIO->mGrab.m.field_0xA,
           b->m_HIO->mGrab.m.field_0x64);
-      puppetAnm = kThrow;
+      puppet_anm = kThrow;
     }
     return true;
   }

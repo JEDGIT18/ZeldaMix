@@ -66,7 +66,7 @@ f32 g_zmWolfLoad[3] = {3.0f, -1.0f, 1.0f};
 namespace {
 struct ZmWolfSeg {
   int anm = -1;
-  f32 from = 0.0f, to = 0.0f, tpFrom = 0.0f, tpTo = 1.0f;
+  f32 from = 0.0f, to = 0.0f, tp_from = 0.0f, tp_to = 1.0f;
 };
 constexpr int kZmWolfSegMax = 4;
 // the user's picks (2026-10-29, proposals A): to the wolf WW's hard-landing
@@ -91,8 +91,8 @@ struct ZmWolfTp {
   bool back = false;  // after the swap: wolf -> Link
   bool done = false;  // TP waits for the event's end
   f32 frame = 0.0f;
-  int seg = -1;             // the segment he plays
-  bool fromCrouch = false;  // started from his R crouch (Quick Transform)
+  int seg = -1;              // the segment he plays
+  bool from_crouch = false;  // started from his R crouch (Quick Transform)
 };
 ZmWolfTp s_wf;
 
@@ -212,7 +212,7 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
   s_wf.on = on;
   if (!on) {
     s_wf.seg = -1;
-    s_wf.fromCrouch = false;
+    s_wf.from_crouch = false;
     g_zmWolfShellOff = false;
     return;
   }
@@ -231,7 +231,7 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
 
 // His pose in TP's transformation (procZmPuppet). False: not transforming (or
 // TP waits: his wait stance).
-bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
+bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& cur_anm) {
   if (!s_wf.on || proc != ::daAlink_c::PROC_METAMORPHOSE || s_wf.done) {
     return false;
   }
@@ -241,7 +241,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
     return false;
   }
   int i = 0;
-  while (i + 1 < n && s_wf.frame >= segs[i + 1].tpFrom) {
+  while (i + 1 < n && s_wf.frame >= segs[i + 1].tp_from) {
     ++i;
   }
   const ZmWolfSeg& s = segs[i];
@@ -253,28 +253,28 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
   const int key = (s_wf.back ? 0x10000 : 0) | (i << 12) | s.anm;
   // (from his R crouch: the pain crouch from its crouched part, blended from
   // his crouch - no stand-up bob)
-  const bool crouchStart = s_wf.fromCrouch && !s_wf.back && i == 0;
-  if (s_wf.seg != key || curAnm != s.anm) {
+  const bool crouch_start = s_wf.from_crouch && !s_wf.back && i == 0;
+  if (s_wf.seg != key || cur_anm != s.anm) {
     const f32 morf =
-        s_wf.seg == -1 ? (crouchStart ? g_zmWolfCrouch[1] : 2.0f) : s_wfMorf;
+        s_wf.seg == -1 ? (crouch_start ? g_zmWolfCrouch[1] : 2.0f) : s_wfMorf;
     b->setSingleMoveAnime(
         daPy_lk_c::daPy_ANM(s.anm), 0.0f,
-        crouchStart ? g_zmWolfCrouch[0] : (s.from < 0.0f ? 0.0f : s.from), -1,
+        crouch_start ? g_zmWolfCrouch[0] : (s.from < 0.0f ? 0.0f : s.from), -1,
         morf);
-    curAnm = s.anm;
+    cur_anm = s.anm;
     s_wf.seg = key;
     ::zm::dev(
         "wolf: WW pose {:#x} frames {:.0f}-{:.0f} (of {}) over TP {} frames {:.0f}-{:.0f}",
         s.anm, s.from, s.to, int(fc.getEnd()), s_wf.back ? "back" : "to",
-        s.tpFrom, s.tpTo);
+        s.tp_from, s.tp_to);
   }
-  const f32 span = s.tpTo - s.tpFrom;
-  f32 t = span > 0.0f ? (s_wf.frame - s.tpFrom) / span : 1.0f;
+  const f32 span = s.tp_to - s.tp_from;
+  f32 t = span > 0.0f ? (s_wf.frame - s.tp_from) / span : 1.0f;
   t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
   const f32 end = f32(fc.getEnd());
   // (< 0: its last frame)
-  const f32 from = crouchStart ? g_zmWolfCrouch[0]
-                               : (s.from < 0.0f ? end - 1.0f : s.from),
+  const f32 from = crouch_start ? g_zmWolfCrouch[0]
+                                : (s.from < 0.0f ? end - 1.0f : s.from),
             to = s.to < 0.0f ? end - 1.0f : s.to;
   f32 f = from + (to - from) * t;
   if (!(f >= 0.0f)) {
@@ -348,17 +348,17 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
 // own instead - TP's transform groan (Z2SE_AL_V_TRANSFORM,
 // procCoMetamorphoseInit) -> WW's large damage cry (voice 3, as his
 // knock-backs); others muted and traced. True: handled (TP's not played).
-bool zm_wolf_tp_voice(u32 tpVoice) {
+bool zm_wolf_tp_voice(u32 tp_voice) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   if (!s_wf.on || b == nullptr ||
       b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return false;
   }
-  if (tpVoice == u32(::Z2SE_AL_V_TRANSFORM)) {
+  if (tp_voice == u32(::Z2SE_AL_V_TRANSFORM)) {
     b->voiceStart(3u);
-    ::zm::dev("wolf: TP voice {:#x} -> WW voice 3", tpVoice);
+    ::zm::dev("wolf: TP voice {:#x} -> WW voice 3", tp_voice);
   } else {
-    ::zm::dev("wolf: TP voice {:#x} muted (no WW voice)", tpVoice);
+    ::zm::dev("wolf: TP voice {:#x} muted (no WW voice)", tp_voice);
   }
   return true;
 }
@@ -473,8 +473,8 @@ void zm_wolf_started(daPy_lk_c* b, const char* why) {
                           b->current.pos.z - lx * cM_ssin(y) + lz * cM_scos(y));
     load->old.pos = load->current.pos;
   }
-  s_wf.fromCrouch = b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e ||
-                    b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e;
+  s_wf.from_crouch = b->mCurProc == daPy_lk_c::daPyProc_CROUCH_e ||
+                     b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e;
   b->deleteEquipItem(FALSE);
   ::zm::dev("wolf: {} - TP's transformation starts (WW proc {:#x})", why,
             int(b->mCurProc));
@@ -487,7 +487,7 @@ void zm_wolf_started(daPy_lk_c* b, const char* why) {
 // handleQuickTransform.
 void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
   zm_wolf_mirror(a, b);
-  const u32 keepMode = a->mModeFlg;
+  const u32 keep_mode = a->mModeFlg;
   const bool fly = zm_wolf_fly(b), free = zm_wolf_free_proc(b);
   a->mModeFlg = (fly ? 2u : 0u) | (free ? 4u : 0u);
   const int proc0 = a->mProcID;
@@ -496,7 +496,7 @@ void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
       proc0 != ::daAlink_c::PROC_METAMORPHOSE) {
     zm_wolf_started(b, "Quick Transform (R+Y)");
   } else {
-    a->mModeFlg = keepMode;
+    a->mModeFlg = keep_mode;
     // (TP's checks, for the trace)
     ::dMeter2_c* meter = ::g_meter2_info.getMeterClass();
     ::dMeter2Draw_c* md = meter != nullptr ? meter->getMeterDrawPtr() : nullptr;

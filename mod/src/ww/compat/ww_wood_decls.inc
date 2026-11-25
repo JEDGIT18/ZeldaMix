@@ -7,7 +7,7 @@ bool zm_wood_sword();
 // after his item models: TP's sword placed (hand / back), its tip (his reach)
 void zm_wood_frame(daPy_lk_c* b);
 // TP's rule: the Wooden Sword's sword hit sounds are wood (dCcD_SE_WOOD)
-u8 zm_wood_se(u8 tpSe);
+u8 zm_wood_se(u8 tp_se);
 // Wooden Sword: WW's parry-chance flash only, on the blade (then no other
 // glint)
 BOOL zm_wood_parry_flash(daPy_lk_c* b);

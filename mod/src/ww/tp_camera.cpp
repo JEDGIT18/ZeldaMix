@@ -21,7 +21,7 @@ DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*),
 
 namespace zm {
 // ww_body.inc
-bool ww_bow_camera(const cXyz& tpEye, const cXyz& tpCenter, f32 tpFovy,
+bool ww_bow_camera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
                    cXyz* eye, cXyz* center, f32* fovy);
 // ww_body.inc: his first-person bow view this frame
 bool ww_bow_camera_active();
@@ -84,13 +84,13 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     const int d = std::abs(static_cast<int>(
                       static_cast<s16>(view - cam->mControlledYaw))) *
                   180 / 32768;
-    const int dTp =
+    const int d_tp =
         std::abs(static_cast<int>(static_cast<s16>(view - tp))) * 180 / 32768;
     ++s_n;
     if (!fake && d > 2) {
       ++s_off;
     }
-    if (dTp > 20) {
+    if (d_tp > 20) {
       ++s_offTp;
     }
     if (s_n % 150 == 0) {
@@ -99,7 +99,7 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
           s_n, s_off, s_offTp);
     }
     static int s_every = 0;
-    if (dTp > 60 && ++s_every % 10 == 1) {
+    if (d_tp > 60 && ++s_every % 10 == 1) {
       ::zm::dev(
           "ctl: view yaw {} TP's {} the stick's {} fake {} {}",
           static_cast<int>(static_cast<s16>(view)) * 180 / 32768,

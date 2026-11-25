@@ -69,10 +69,10 @@ void zm_shade_sheath(daPy_lk_c* b) {
   b->setAnimeUnequip();
 }
 
-void zm_shade_play(daPy_lk_c* b, int& puppetAnm, int anm, f32 rate = 1.0f,
+void zm_shade_play(daPy_lk_c* b, int& puppet_anm, int anm, f32 rate = 1.0f,
                    f32 start = 0.0f, s16 end = -1, f32 blend = 5.0f) {
   b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, start, end, blend);
-  puppetAnm = anm;
+  puppet_anm = anm;
 }
 
 // The Shade's gift (ww/tp_shade_lessons.cpp: his "My Nth gift is... X!" line):
@@ -107,7 +107,7 @@ bool zm_shade_gift_camera(cXyz* eye, cXyz* center, f32* fovy) {
   *fovy = s_giftCam[3];
   return true;
 }
-bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
+bool zm_shade_gift(daPy_lk_c* b, int& puppet_anm) {
   const int gift = ::zm::shade_gift_show();
   if (gift < 0) {
     if (s_giftOn >= 0) {
@@ -137,7 +137,7 @@ bool zm_shade_gift(daPy_lk_c* b, int& puppetAnm) {
       b->mEquipItem = dItemNo_BOW_e;
       b->setBowModel();
     }
-    zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
+    zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
     ::zm::dev("shade: gift holdup (item {}, WW equip {:#x})", gift,
               int(b->mEquipItem));
   }
@@ -205,7 +205,7 @@ void zm_shade_demo_end(daPy_lk_c* b) {
   s_demoItem = -1;
 }
 
-bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_shade_item_demo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   // (-1: lesson 7 / not WW lessons)
   const int item = ::zm::shade_lesson_item();
   // (TP's skill procs can be shorter than his show: it plays to its end over
@@ -214,12 +214,12 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
                         ? (s_demoStep >= 1 && s_demoT > 45)
                     : s_demoItem == ::zm::kRingSkullHammer ? s_demoStep >= 3
                                                            : s_demoT >= 55;
-  if (item < 0 || (!skill_demo_proc(tpProc) && (s_demoItem < 0 || done))) {
+  if (item < 0 || (!skill_demo_proc(tp_proc) && (s_demoItem < 0 || done))) {
     zm_shade_demo_end(b);
     return false;
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  const bool animEnd =
+  const bool anim_end =
       fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f;
   const auto& it = b->m_HIO->mItem;
   if (s_demoItem != item) {
@@ -230,34 +230,34 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     if (item == ::zm::kRingDekuLeaf) {
       b->mEquipItem = dItemNo_DEKU_LEAF_e;
       b->setFanModel();
-      zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_USEFANA, it.mFan.m.field_0xC,
+      zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_USEFANA, it.mFan.m.field_0xC,
                     it.mFan.m.field_0x10, it.mFan.m.field_0x2,
                     it.mFan.m.field_0x14);
     } else if (item == ::zm::kRingSkullHammer) {
       b->mEquipItem = dItemNo_SKULL_HAMMER_e;
       b->setHammerModel();
-      zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBPRE);
+      zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_HAMSWINGBPRE);
     } else {
       b->mEquipItem = dItemNo_BOW_e;
       b->setBowModel();
       b->setBowReadyAnime();
-      zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ATNRS);
+      zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_ATNRS);
     }
-    ::zm::dev("shade: item demo (item {}) for TP proc {:#x}", item, tpProc);
+    ::zm::dev("shade: item demo (item {}) for TP proc {:#x}", item, tp_proc);
   }
   ++s_demoT;
   // smash: wind-up, hit, recover, ready
-  if (item == ::zm::kRingSkullHammer && animEnd) {
+  if (item == ::zm::kRingSkullHammer && anim_end) {
     if (s_demoStep == 0) {
-      zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBHIT);
+      zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_HAMSWINGBHIT);
     } else if (s_demoStep == 1) {
-      zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_HAMSWINGBEND);
+      zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_HAMSWINGBEND);
     } else if (s_demoStep == 2) {
-      zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+      zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_WAITB);
     }
     ++s_demoStep;
-  } else if (item == ::zm::kRingDekuLeaf && animEnd && s_demoStep == 0) {
-    zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+  } else if (item == ::zm::kRingDekuLeaf && anim_end && s_demoStep == 0) {
+    zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_WAITB);
     s_demoStep = 1;
   } else if (item >= ::zm::kRingFireArrow && s_demoT == 25) {
     b->setBowReloadAnime();  // (the string let go: his shot)
@@ -268,36 +268,36 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
 
 // The event puppet (ww_puppet.inc): false = not the Shade's arena or not one of
 // these procs
-bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
-  if (s_shTwist && tpProc != ::daAlink_c::PROC_CUT_TURN) {
+bool zm_puppet_shade(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
+  if (s_shTwist && tp_proc != ::daAlink_c::PROC_CUT_TURN) {
     b->m34EC = 0;
     s_shTwist = false;
   }
   if (!zm_shade_stage()) {
     return false;
   }
-  if (zm_shade_gift(b, puppetAnm)) {
+  if (zm_shade_gift(b, puppet_anm)) {
     return true;
   }
-  if (zm_shade_item_demo(b, tpProc, puppetAnm)) {
+  if (zm_shade_item_demo(b, tp_proc, puppet_anm)) {
     return true;
   }
-  const int key = tpProc * 16 + (prm0 & 15);
+  const int key = tp_proc * 16 + (prm0 & 15);
   const bool fresh = key != s_shKey;
   const auto& cut = b->m_HIO->mCut;
   const auto& bj = b->m_HIO->mBackJump;
-  switch (tpProc) {
+  switch (tp_proc) {
     case ::daAlink_c::PROC_SWORD_READY:
     case ::daAlink_c::PROC_ATN_ACTOR_WAIT:
       zm_shade_draw(b);
-      if (puppetAnm != daPy_lk_c::ANM_WAITB) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+      if (puppet_anm != daPy_lk_c::ANM_WAITB) {
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_WAITB);
       }
       s_shNext = -1;
       break;
     case ::daAlink_c::PROC_NOD:
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_SEYYES, 1.0f, 0.0f, -1,
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_SEYYES, 1.0f, 0.0f, -1,
                       3.0f);
       }
       s_shNext = -1;
@@ -306,7 +306,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
     case ::daAlink_c::PROC_CUT_LARGE_JUMP:
       zm_shade_sword_in_hand(b);
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_JATTACK,
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_JATTACK,
                       cut.mCutJump.m.field_0x8, cut.mCutJump.m.field_0xC,
                       cut.mCutJump.m.field_0x0, cut.mCutJump.m.field_0x10);
       }
@@ -316,7 +316,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
     case ::daAlink_c::PROC_CUT_LARGE_JUMP_LAND:
       zm_shade_sword_in_hand(b);
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_JATTACKLAND,
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_JATTACKLAND,
                       cut.mCutJump.m.field_0x38, cut.mCutJump.m.field_0x3C,
                       cut.mCutJump.m.field_0x2, cut.mCutJump.m.field_0x40);
       }
@@ -324,14 +324,14 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
       break;
     case ::daAlink_c::PROC_BACK_JUMP:
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ROLLB, bj.m.field_0x4,
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_ROLLB, bj.m.field_0x4,
                       bj.m.field_0x8, bj.m.field_0x0, bj.m.field_0xC);
       }
       s_shNext = -1;
       break;
     case ::daAlink_c::PROC_BACK_JUMP_LAND:
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_ROLLBLAND, bj.m.field_0x24,
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_ROLLBLAND, bj.m.field_0x24,
                       bj.m.field_0x28, bj.m.field_0x2, bj.m.field_0x2C);
       }
       s_shNext = -1;
@@ -339,7 +339,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
     case ::daAlink_c::PROC_GUARD_ATTACK:
       zm_shade_sword_in_hand(b);
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_DIFENCEA);
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_DIFENCEA);
       }
       s_shNext = daPy_lk_c::ANM_WAITB;
       break;
@@ -348,45 +348,45 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
     case ::daAlink_c::PROC_CUT_FINISH_JUMP_UP_LAND:
       zm_shade_sword_in_hand(b);
       // (one animation through TP's three procs: it goes on, then WAITB)
-      if (fresh && tpProc == ::daAlink_c::PROC_TURN_MOVE) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_MROLLLC);
+      if (fresh && tp_proc == ::daAlink_c::PROC_TURN_MOVE) {
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_MROLLLC);
       }
       s_shNext = daPy_lk_c::ANM_WAITB;
       break;
     case ::daAlink_c::PROC_CUT_HEAD:
     case ::daAlink_c::PROC_CUT_HEAD_LAND:
       zm_shade_sword_in_hand(b);
-      if (fresh && tpProc == ::daAlink_c::PROC_CUT_HEAD) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_MJMPC);
+      if (fresh && tp_proc == ::daAlink_c::PROC_CUT_HEAD) {
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_MJMPC);
       }
       s_shNext = daPy_lk_c::ANM_WAITB;
       break;
     case ::daAlink_c::PROC_CUT_FAST_READY:
       zm_shade_sheath(b);
-      if (puppetAnm != daPy_lk_c::ANM_CROUCH) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CROUCH);
+      if (puppet_anm != daPy_lk_c::ANM_CROUCH) {
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_CROUCH);
       }
       s_shNext = -1;
       break;
     case ::daAlink_c::PROC_CUT_FINISH:
       zm_shade_sword_in_hand(b);
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CUTR);
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_CUTR);
       }
       s_shNext = daPy_lk_c::ANM_WAITB;
       break;
     case ::daAlink_c::PROC_CUT_LARGE_JUMP_CHARGE:
     case ::daAlink_c::PROC_CUT_TURN_MOVE:
       zm_shade_sword_in_hand(b);
-      if (puppetAnm != daPy_lk_c::ANM_CUTTURNP) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CUTTURNP);
+      if (puppet_anm != daPy_lk_c::ANM_CUTTURNP) {
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_CUTTURNP);
       }
       s_shNext = -1;
       break;
     case ::daAlink_c::PROC_CUT_TURN:
       zm_shade_sword_in_hand(b);
       if (fresh) {
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_CUTTURNB,
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_CUTTURNB,
                       cut.mCutRoll.m.field_0x8, cut.mCutRoll.m.field_0xC,
                       cut.mCutRoll.m.field_0x0, cut.mCutRoll.m.field_0x10);
         s_shSpin = cut.mCutRoll.m.field_0x2;
@@ -399,13 +399,13 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
       if (prm0 != 0) {
         zm_shade_sword_in_hand(b);
         if (fresh) {
-          zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_POWUP, 1.0f, 0.0f, -1,
+          zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_POWUP, 1.0f, 0.0f, -1,
                         3.0f);
         }
       } else {
         zm_shade_sheath(b);
-        if (puppetAnm != daPy_lk_c::ANM_WAITS) {
-          zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITS);
+        if (puppet_anm != daPy_lk_c::ANM_WAITS) {
+          zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_WAITS);
         }
       }
       s_shNext = -1;
@@ -417,8 +417,8 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
   }
   if (fresh) {
     s_shKey = key;
-    ::zm::dev("shade: TP proc {:#x} prm0 {} -> WW anm {:#x} (sword {})", tpProc,
-              prm0, puppetAnm,
+    ::zm::dev("shade: TP proc {:#x} prm0 {} -> WW anm {:#x} (sword {})",
+              tp_proc, prm0, puppet_anm,
               b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e ? "in hand"
                                                            : "not in hand");
   }
@@ -445,11 +445,11 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
       } else {
         b->m34EC = 0;
         s_shNext = -1;
-        zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
+        zm_shade_play(b, puppet_anm, daPy_lk_c::ANM_WAITB);
         ::zm::dev("shade: Hurricane Spin over");
       }
-    } else if (puppetAnm != s_shNext) {
-      zm_shade_play(b, puppetAnm, s_shNext);
+    } else if (puppet_anm != s_shNext) {
+      zm_shade_play(b, puppet_anm, s_shNext);
     }
   }
   b->m34C2 = 0;
