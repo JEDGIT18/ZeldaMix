@@ -19,7 +19,9 @@
 // (daPyFlg0_FROLL_CRASH_FLG, m3620 = TP's material sound, as WW's
 // onFrollCrashFlg does) - WW's procFrontRoll then crashes as WW does (LOOK: his
 // ROLLFMIS bonk; TP Link's pillar bonk is its own recoil anim).
+// Included in player_tu.cpp inside namespace ww.
 
+// Below: TP Link's proc back to what it held before WW's roll.
 void zm_tp_roll_restore(::daAlink_c* a);
 bool zm_empty_bottle_swing(const daPy_lk_c* b);  // ww_bottle.inc
 
@@ -50,6 +52,7 @@ namespace {
 // TP Link's proc before WW's roll / jump cut / charge walk (-1: not set by us)
 int s_zmRollKeep = -1;
 int s_zmRollSet = -1;  // and the one set
+// TP Link's field_0x3198 kept with it (set to 2 for a jump cut).
 s16 s_zmRollKeep3198 = 0;
 bool s_zmGuard = false;  // he guarded at the end of his frame (tp_guard.cpp)
 bool s_zmBottleSwing = false;  // he swings the empty bottle (tp_guard.cpp)
