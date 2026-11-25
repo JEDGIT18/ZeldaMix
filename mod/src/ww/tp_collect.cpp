@@ -156,7 +156,7 @@ bool g_cursorAgain = false;
 
 class ZmRestore : public J2DPane {
  public:
-  ZmRestore(const JGeometry::TBox2<f32>& box)
+  explicit ZmRestore(const JGeometry::TBox2<f32>& box)
       : J2DPane(MULTI_CHAR('zm_swl_r'), box) {}
   void drawSelf(f32, f32, Mtx*) override;
   void drawSelf(f32, f32) override {}

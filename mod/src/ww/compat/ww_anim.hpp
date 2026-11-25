@@ -63,7 +63,7 @@ struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
   void setAfterCalc(CalcCallback cb) { mAfterCallback = cb; }
 
   // tww mDoExt_MtxCalcAnmBlendTblOld::calc(u16), with TP's joint lookup.
-  virtual void calc() override {
+  void calc() override {
     const u16 jnt_no = getJoint()->getJntNo();
     j3dSys.setCurrentMtxCalc(this);
     J3DTransformInfo info1;
