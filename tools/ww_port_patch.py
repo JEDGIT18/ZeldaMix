@@ -32,6 +32,9 @@ ROOT = os.path.join(
     "tww",
 )
 
+# Each rule's literals stay on one line: pyink cannot split them (pyguide 3.2,
+# line 1282), and re-wrapping a rule's text by hand could change what it does.
+# pylint: disable=line-too-long
 RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # TP's push/pull walls (turning switches, blocks; ww_sw_turn.inc): TP offers "Grab" within 51 of one even
     # when he isn't walking into it; WW's front-wall check gave up without a wall hit
@@ -2874,6 +2877,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "d_a_player_main.cpp",
     ),
 ]
+# pylint: enable=line-too-long
 
 
 def main() -> None:
