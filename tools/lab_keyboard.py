@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Dev tool: writes keyboard bindings for controller port 1 into a Dusklight *test* user folder
-(--user-dir), so automated tests can drive the game with key presses. Never point it at the
+"""Writes keyboard bindings for controller port 1 into a Dusklight test profile.
+
+Dev tool: the bindings go into a Dusklight *test* user folder (--user-dir), so
+automated tests can drive the game with key presses. Never point it at the
 player's real profile.
 
   lab_keyboard.py <lab-user-dir>
 
-Layout (GameCube pad):  stick W/A/S/D, C-stick numpad 8/4/2/6, A=K, B=J, X=L, Y=I, Z=Q,
-L=U, R=O, Start=Enter, D-pad = arrow keys.
+Layout (GameCube pad):  stick W/A/S/D, C-stick numpad 8/4/2/6, A=K, B=J, X=L,
+Y=I, Z=Q, L=U, R=O, Start=Enter, D-pad = arrow keys.
 """
 
 import os
@@ -68,16 +70,27 @@ AXES = [
 INVALID = -1
 
 
-def port_block(active):
+def port_block(active: bool) -> bytearray:
+    """Builds the bindings block of one controller port.
+
+    Args:
+        active: True for the port that gets the key layout; False writes every
+            button and axis as unbound (INVALID).
+
+    Returns:
+        The port's block: an enabled byte, then one record per entry of BUTTONS
+        and of AXES, little-endian.
+    """
     out = bytearray(struct.pack("<B", 1 if active else 0))
-    for key, btn in BUTTONS:
-        out += struct.pack("<iHxx", SC[key] if active else INVALID, btn)
+    for key, button in BUTTONS:
+        out += struct.pack("<iHxx", SC[key] if active else INVALID, button)
     for key, axis in AXES:
         out += struct.pack("<iHh", SC[key] if active else INVALID, axis, 0)
     return out
 
 
-def main():
+def main() -> None:
+    """Writes keyboard_bindings.dat into the folder named by sys.argv[1]."""
     lab = sys.argv[1]
     os.makedirs(lab, exist_ok=True)
     data = bytearray(b"KBND" + struct.pack("<i", 3))
