@@ -46,10 +46,10 @@
 
 DEFINE_HOOK_SYMBOL("dScope_c::draw", void(dScope_c*), ScopeDraw);
 #include "hooks.hpp"
+#include "ww/resources.hpp"
 
 namespace zm {
-bool link_tp_mode();                      // ww_linkswitch.inc
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
+bool link_tp_mode();  // ww_linkswitch.inc
 
 namespace {
 

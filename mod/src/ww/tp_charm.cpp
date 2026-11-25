@@ -80,10 +80,10 @@
 #include <unordered_map>
 #include "hooks.hpp"
 #include "ww/sound.hpp"
+#include "ww/resources.hpp"
 
 namespace zm {
-bool link_tp_mode();                      // ww_linkswitch.inc
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
+bool link_tp_mode();  // ww_linkswitch.inc
 // Defined below (API).
 bool heros_charm_worn();
 bool heros_charm_mask_shown();

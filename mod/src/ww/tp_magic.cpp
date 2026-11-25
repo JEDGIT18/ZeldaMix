@@ -99,20 +99,18 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Draw", int(daItem_c*),
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute",
                    int(daItem_c*), ItemExecute);
 #include "ww/sound.hpp"
+#include "ww/resources.hpp"
 
 namespace zm {
 // ww_linkswitch.inc: TP Link plays this file (Switch Link): no WW meter, no
 // jars
 bool link_tp_mode();
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 // ww/tp_telescope.cpp: WW's telescope view (wipe, scope status)
 void telescope_frame();
 void telescope_draw();  // its WWHD frame, over TP's HUD
 // ww/tp_charm.cpp: the Hero's Charm (enemy health, its bars' fades)
 void heros_charm_frame();
 void heros_charm_draw(dMeter2Draw_c* d);  // its WWHD enemy / boss bars
-// ww/resources.cpp: his resource heap (the jar models are built on it).
-JKRHeap* ww_res_heap();
 // ww_body.inc: his HD item models, toon lit
 void ww_draw_hd_item(J3DModel* model);
 

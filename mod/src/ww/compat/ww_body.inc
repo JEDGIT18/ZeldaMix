@@ -257,9 +257,6 @@ inline bool ww_body_start(daPy_lk_c* b) {
 
 namespace zm {
 
-u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
-JKRHeap* ww_res_heap();                   // ww/resources.cpp: his resource heap
-
 namespace {
 
 // The WW body (null: none yet, or released).
@@ -1962,8 +1959,6 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     }
   }
 }
-
-void ww_anim_preload();  // ww/resources.cpp
 
 // Makes the WW body for `alink` if there is none yet (a new daAlink_c gets a
 // new body). Returns true at once when g_body is already set, without looking

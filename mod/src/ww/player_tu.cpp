@@ -72,6 +72,7 @@ bool ww_fast_iron_boots_on();
 #include "hooks.hpp"
 #include "ww/sound.hpp"
 #include "ww/bridge.hpp"
+#include "ww/resources.hpp"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind
@@ -88,9 +89,6 @@ bool ww_fast_iron_boots_on();
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace zm {
-// ww/resources.cpp (WW demo animations: ww_lkd.inc)
-u8* ww_res_load(const std::string& rel);
-JKRHeap* ww_res_heap();
 // link/hd_link.cpp (ww_lantern.inc)
 void lantern_light_set(bool on, const float* flame, const float* at);
 // link/hd_link.cpp (ZM_DEV_MATDUMP)

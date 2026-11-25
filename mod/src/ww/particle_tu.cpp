@@ -13,6 +13,7 @@
 #include "hooks.hpp"
 #include "ww/sound.hpp"
 #include "ww/bridge.hpp"
+#include "ww/resources.hpp"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION
