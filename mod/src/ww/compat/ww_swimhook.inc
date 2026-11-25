@@ -71,7 +71,7 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
   if (::dComIfGp_event_runCheck() || zm_water_heavy(b)) {
     return FALSE;
   }
-  for (u8 btn = 0; btn < 2; btn++) {
+  for (u8 btn = 0; btn < 2; ++btn) {
     if (!(btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
       continue;
     }
@@ -220,7 +220,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
   // (checkNextActionHookshotReady: held, then let go = shot; not held he keeps
   // aiming until A)
   if (m355C > 0) {
-    m355C--;
+    --m355C;
   }
   if (itemButton() && mEquipItem == getReadyItem() && m355C == 0) {
     m355E = 1;

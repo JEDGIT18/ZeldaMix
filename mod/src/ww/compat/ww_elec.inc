@@ -206,7 +206,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
               b != nullptr ? int(b->mCurProc) : -1, int(wwRan), int(same));
   }
   if (s_elecRelease > 0) {
-    s_elecRelease--;
+    --s_elecRelease;
     if (zm_elec_event_runs()) {
       s_elecRelease = 0;
       s_elecEndAt = u32(g_Counter.mTimer);

@@ -178,10 +178,10 @@ j3d::Texture to_gx_ramp(const Decoded& d) {
   const uint32_t W = 256, H = 4;
   Bytes px(size_t(W) * H * 4);
   const uint32_t row = d.h / 2;
-  for (uint32_t x = 0; x < W; x++) {
+  for (uint32_t x = 0; x < W; ++x) {
     const uint32_t sx = std::min(d.w - 1, (x * d.w + d.w / (2 * W)) / W);
     const uint8_t v = d.rgba[(size_t(row) * d.w + sx) * 4];
-    for (uint32_t y = 0; y < H; y++) {
+    for (uint32_t y = 0; y < H; ++y) {
       uint8_t* p = &px[(size_t(y) * W + x) * 4];
       p[0] = p[1] = p[2] = v;
       p[3] = 255;
@@ -259,7 +259,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
                       const SumoPack& sumo, std::vector<SkinnedShape>& shapes,
                       std::vector<int>& materialOf, RampFn&& ramp_tex) {
   auto hd_joint = [&](const std::string& n) {
-    for (size_t i = 0; i < m.skeleton.bones.size(); i++) {
+    for (size_t i = 0; i < m.skeleton.bones.size(); ++i) {
       if (m.skeleton.bones[i].name == n) {
         return int(i);
       }
@@ -277,7 +277,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   // his own ears: the triangles of HD "ear" carried by the head and below it
   // (head_jnt's subtree)
   int earBf = -1;
-  for (size_t i = 0; i < m.materials.size(); i++) {
+  for (size_t i = 0; i < m.materials.size(); ++i) {
     if (m.materials[i].name == "ear") {
       earBf = int(i);
     }
@@ -286,7 +286,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   if (earBf >= 0 && head >= 0) {
     auto under_head = [&](int j) {
       for (int k = j, n = 0; k >= 0 && n < 64;
-           k = m.skeleton.bones[size_t(k)].parent, n++) {
+           k = m.skeleton.bones[size_t(k)].parent, ++n) {
         if (k == head) {
           return true;
         }
@@ -298,14 +298,14 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     ears.bone = uint32_t(head);
     ears.skinCount = 4;
     const size_t count = shapes.size();
-    for (size_t si = 0; si < count; si++) {
+    for (size_t si = 0; si < count; ++si) {
       const SkinnedShape& s = shapes[si];
       if (int(s.material) != earBf) {
         continue;
       }
       auto head_weight = [&](uint32_t vi) {
         float w = 0.0f;
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < 4; ++k) {
           if (s.joints[vi][k] >= 0 && under_head(s.joints[vi][k])) {
             w += s.weights[vi][k];
           }
@@ -362,7 +362,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   const gc::Model& g = sumo.model;
   for (const auto& part : kParts) {
     int gm = -1;
-    for (size_t i = 0; i < g.materialNames.size(); i++) {
+    for (size_t i = 0; i < g.materialNames.size(); ++i) {
       if (g.materialNames[i] == part[0]) {
         gm = int(i);
       }
@@ -389,15 +389,15 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
         }
       }
       // influences on joints HD lacks drop out
-      for (size_t vi = 0; vi < c.joints.size(); vi++) {
+      for (size_t vi = 0; vi < c.joints.size(); ++vi) {
         float sum = 0.0f;
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < 4; ++k) {
           if (c.joints[vi][k] < 0) {
             c.weights[vi][k] = 0.0f;
           }
           sum += c.weights[vi][k];
         }
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < 4; ++k) {
           c.weights[vi][k] =
               sum > 0.0f ? c.weights[vi][k] / sum : (k == 0 ? 1.0f : 0.0f);
         }
@@ -524,7 +524,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       jm.albedo = tex("", false);
       auto it = mat.params.find("mat_color0");
       for (size_t i = 0;
-           it != mat.params.end() && i < 4 && i < it->second.size(); i++) {
+           it != mat.params.end() && i < 4 && i < it->second.size(); ++i) {
         jm.mat0[i] = it->second[i];
       }
     } else if (name == "bottleemp" && mat.name == "Bottle_MAT") {
@@ -568,7 +568,7 @@ Bytes build_model(const Sources& src, const std::string& name,
         if (it == mat.params.end()) {
           return;
         }
-        for (size_t i = 0; i < 4 && i < it->second.size(); i++) {
+        for (size_t i = 0; i < 4 && i < it->second.size(); ++i) {
           outv[i] = it->second[i];
         }
       };
@@ -608,13 +608,13 @@ Bytes build_model(const Sources& src, const std::string& name,
         const Decoded dd = decode(from, a0);
         Bytes px = dd.rgba;
         const int w = int(dd.w), h = int(dd.h), r = std::max(1, h / 5);
-        for (int x = 0; x < w; x++) {
-          for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; ++x) {
+          for (int y = 0; y < h; ++y) {
             int sum = 0, n = 0;
-            for (int k = -r; k <= r; k++) {
+            for (int k = -r; k <= r; ++k) {
               const int yy = std::clamp(y + k, 0, h - 1);
               sum += dd.rgba[(size_t(yy) * w + x) * 4 + 3];
-              n++;
+              ++n;
             }
             px[(size_t(y) * w + x) * 4 + 3] = uint8_t(sum / n);
           }
@@ -641,7 +641,7 @@ Bytes build_model(const Sources& src, const std::string& name,
         if (it == mat.params.end()) {
           return;
         }
-        for (size_t i = 0; i < 4 && i < it->second.size(); i++) {
+        for (size_t i = 0; i < 4 && i < it->second.size(); ++i) {
           outv[i] = it->second[i];
         }
       };
@@ -655,7 +655,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       }
       // texture matrices (HD param: mode, scaleU, scaleV, rotation, transU,
       // transV)
-      for (int k = 0; k < 2; k++) {
+      for (int k = 0; k < 2; ++k) {
         auto it = mat.params.find("texmtx" + std::to_string(k));
         if (it == mat.params.end() || it->second.size() < 6) {
           break;
@@ -671,7 +671,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       auto gx_wrap = [](uint32_t c) -> uint8_t {
         return c == 0 ? 1 : c == 1 ? 2 : 0;
       };
-      for (size_t k = 0; k < mat.samplerRegs.size() && k < 2; k++) {
+      for (size_t k = 0; k < mat.samplerRegs.size() && k < 2; ++k) {
         const int ti = k == 0 ? jm.albedo : jm.albedo2;
         if (ti < 0) {
           continue;
@@ -748,7 +748,7 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       } else if (prm.name != "mat_color0") {
         continue;
       }
-      for (int c = 0; c < 4; c++) {
+      for (int c = 0; c < 4; ++c) {
         float constant = 1.0f;
         for (const auto& k : prm.constants) {
           if (k.first == uint32_t(c * 4)) {
@@ -761,7 +761,7 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
             curve = &cv;
           }
         }
-        for (int fr = 0; fr <= brk.frameCount; fr++) {
+        for (int fr = 0; fr <= brk.frameCount; ++fr) {
           t.rgba[c].push_back(255.0f *
                               (curve ? curve->eval(float(fr)) : constant));
         }
@@ -791,7 +791,7 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
     j3d::JointTrack t;
     const bfres::BoneAnim* ba =
         byName.count(bone.name) ? byName[bone.name] : nullptr;
-    for (int f = 0; f <= out.frameCount; f++) {
+    for (int f = 0; f <= out.frameCount; ++f) {
       std::array<float, 3> s = bone.scale, tr = bone.trans;
       std::array<float, 4> r = bone.rot;
       if (ba) {
@@ -821,7 +821,7 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
           }
         }
       }
-      for (int k = 0; k < 3; k++) {
+      for (int k = 0; k < 3; ++k) {
         t.scale[k].push_back(s[k]);
         t.rot[k].push_back(r[k]);
         t.trans[k].push_back(tr[k]);
@@ -830,7 +830,7 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
     // keep rotations continuous (no 2*pi jumps) so Hermite keys interpolate
     // correctly
     for (auto& ch : t.rot) {
-      for (size_t i = 1; i < ch.size(); i++) {
+      for (size_t i = 1; i < ch.size(); ++i) {
         while (ch[i] - ch[i - 1] > 3.14159265f) {
           ch[i] -= 6.2831853f;
         }
@@ -853,7 +853,7 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
   btp.frameCount = std::max(1, ta.frameCount);
   btp.loop = ta.loop;
   for (const auto& m : ta.materials) {
-    for (size_t k = 0; k < m.patterns.size(); k++) {
+    for (size_t k = 0; k < m.patterns.size(); ++k) {
       const auto& p = m.patterns[k];
       auto index_of = [&](int texIdx) -> uint16_t {
         if (texIdx < 0 || size_t(texIdx) >= ta.textureNames.size()) {
@@ -871,7 +871,7 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
                      : int(k);
       if (p.curveIndex >= 0 && size_t(p.curveIndex) < m.curves.size()) {
         const auto& c = m.curves[size_t(p.curveIndex)];
-        for (int fr = 0; fr < btp.frameCount; fr++) {
+        for (int fr = 0; fr < btp.frameCount; ++fr) {
           t.texture.push_back(index_of(int(c.eval(float(fr)))));
         }
       } else {
@@ -902,7 +902,7 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
   const uint16_t emitterCount = v.u16(8), textureCount = v.u16(0xA);
   std::vector<bool> repeatS(textureCount, false), repeatT(textureCount, false);
   size_t off = 0x20;
-  for (uint16_t e = 0; e < emitterCount; e++) {
+  for (uint16_t e = 0; e < emitterCount; ++e) {
     if (v.u32(off) != 0x4A454646 /* JEFF */) {
       throw FormatError("particle file: bad emitter block");
     }
@@ -910,7 +910,7 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
     size_t b = off + 0x20;
     bool tilesS = false, tilesT = false;
     std::vector<uint16_t> texIdx;
-    for (uint32_t i = 0; i < blocks; i++) {
+    for (uint32_t i = 0; i < blocks; ++i) {
       const uint32_t magic = v.u32(b), size = v.u32(b + 4);
       if (magic == 0x42535031 /* BSP1 */) {
         const size_t d = b + 0xC;  // JPABaseShapeData
@@ -945,7 +945,7 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
   }
   Writer w;
   w.bytes(jpc.data(), off);  // header and emitter blocks, unchanged
-  for (uint16_t t = 0; t < textureCount; t++) {
+  for (uint16_t t = 0; t < textureCount; ++t) {
     const size_t stub = off + size_t(t) * 0x20;
     if (v.u32(stub) != 0x54455831 /* TEX1 */) {
       throw FormatError("particle file: bad texture block");
@@ -1010,9 +1010,9 @@ Bytes link_scene_jpc(const bfres::File& f) {
     std::vector<std::pair<size_t, size_t>> spans;
     size_t off = 0x20;
     for (uint16_t e = 0;
-         e < emitterCount && v.u32(off) == 0x4A454646 /* JEFF */; e++) {
+         e < emitterCount && v.u32(off) == 0x4A454646 /* JEFF */; ++e) {
       size_t b = off + 0x20;
-      for (uint32_t i = 0, n = v.u32(off + 0xC); i < n; i++) {
+      for (uint32_t i = 0, n = v.u32(off + 0xC); i < n; ++i) {
         b += v.u32(b + 4);
       }
       spans.push_back({off, b});
@@ -1026,7 +1026,7 @@ Bytes link_scene_jpc(const bfres::File& f) {
       const uint16_t id = v.u16(bo + 0x18);
       size_t k = 0;
       while (k < std::size(kWant) && (have[k] || kWant[k] != id)) {
-        k++;
+        ++k;
       }
       if (k == std::size(kWant)) {
         continue;
@@ -1038,11 +1038,11 @@ Bytes link_scene_jpc(const bfres::File& f) {
       Bytes blk(jpc.begin() + bo, jpc.begin() + be);
       const uint8_t texNum = v.u8(bo + 0x16);
       size_t b = bo + 0x20;
-      for (uint32_t i = 0, n = v.u32(bo + 0xC); i < n; i++) {
+      for (uint32_t i = 0, n = v.u32(bo + 0xC); i < n; ++i) {
         const uint32_t size = v.u32(b + 4);
         if (v.u32(b) == 0x54444231 /* TDB1 */) {
           for (uint32_t t = 0; t < texNum && b + 0xC + 2 * t + 2 <= b + size;
-               t++) {
+               ++t) {
             const uint16_t src = v.u16(b + 0xC + 2 * t);
             if (src >= textureCount) {
               continue;
@@ -1055,7 +1055,7 @@ Bytes link_scene_jpc(const bfres::File& f) {
             std::memcpy(tn, jpc.data() + stub + 0xC, 0x14);
             size_t ni = 0;
             while (ni < texNames.size() && texNames[ni] != tn) {
-              ni++;
+              ++ni;
             }
             if (ni == texNames.size()) {
               texNames.push_back(tn);
@@ -1275,7 +1275,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
     } catch (const std::exception& e) {
       failed += std::string("packs/sumo: ") + e.what() + "\n";
     }
-    for (size_t i = 0; i < models.size(); i++) {
+    for (size_t i = 0; i < models.size(); ++i) {
       progress("Converting model " + models[i],
                0.02f + 0.18f * float(i) / float(models.size()));
       try {
@@ -1435,7 +1435,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
       return true;
     };
     const auto anims = src.lkanm.skeletal_anim_names();
-    for (size_t i = 0; i < anims.size(); i++) {
+    for (size_t i = 0; i < anims.size(); ++i) {
       if (i % 16 == 0) {
         progress("Converting animations (" + std::to_string(i) + "/" +
                      std::to_string(anims.size()) + ")",
@@ -1509,7 +1509,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
             t.material = m.material;
             t.texMtx = prm.name.back() - '0';
             static const float kDefault[5] = {1, 1, 0, 0, 0};
-            for (int c = 0; c < 5; c++) {
+            for (int c = 0; c < 5; ++c) {
               const uint32_t target = uint32_t((c + 1) * 4);
               float constant = kDefault[c];
               for (const auto& k : prm.constants) {
@@ -1523,7 +1523,7 @@ ConvertReport convert_all(const std::string& gameDir, const std::string& outDir,
                   curve = &cv;
                 }
               }
-              for (int fr = 0; fr <= btk.frameCount; fr++) {
+              for (int fr = 0; fr <= btk.frameCount; ++fr) {
                 t.srt[c].push_back(curve ? curve->eval(float(fr)) : constant);
               }
             }

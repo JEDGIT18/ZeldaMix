@@ -68,7 +68,7 @@ void copy_dir(const std::string& dir, const std::string& out, F want,
   }
   for (const std::string& n : names) {
     if (copy_file(dir + "/" + n, out + "/" + n, bytes)) {
-      files++;
+      ++files;
     }
   }
 }

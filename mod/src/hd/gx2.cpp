@@ -266,8 +266,8 @@ Bytes gx2_untile(const Gx2Surface& s) {
   const uint32_t bankSwizzle = (s.swizzle >> 9) & 3;
   const uint32_t tileMode = s.tileMode;
   Bytes out(size_t(w) * h * bytes);
-  for (uint32_t y = 0; y < h; y++) {
-    for (uint32_t x = 0; x < w; x++) {
+  for (uint32_t y = 0; y < h; ++y) {
+    for (uint32_t x = 0; x < w; ++x) {
       uint64_t a;
       switch (tileMode) {
         case 0:
@@ -309,13 +309,13 @@ void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allowAlpha) {
   rgb565(c1, pal[1]);
   pal[0][3] = pal[1][3] = 255;
   if (c0 > c1 || !allowAlpha) {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       pal[2][i] = uint8_t((2 * pal[0][i] + pal[1][i]) / 3);
       pal[3][i] = uint8_t((pal[0][i] + 2 * pal[1][i]) / 3);
     }
     pal[2][3] = pal[3][3] = 255;
   } else {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       pal[2][i] = uint8_t((pal[0][i] + pal[1][i]) / 2);
       pal[3][i] = 0;
     }
@@ -323,7 +323,7 @@ void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allowAlpha) {
     pal[3][3] = 0;
   }
   uint32_t idx = le32(b + 4);
-  for (int i = 0; i < 16; i++) {
+  for (int i = 0; i < 16; ++i) {
     std::memcpy(out[i], pal[(idx >> (2 * i)) & 3], 4);
   }
 }
@@ -334,21 +334,21 @@ void decode_bc4_channel(const uint8_t* b, uint8_t out[16]) {
   pal[0] = a0;
   pal[1] = a1;
   if (a0 > a1) {
-    for (int i = 1; i < 7; i++) {
+    for (int i = 1; i < 7; ++i) {
       pal[i + 1] = uint8_t(((7 - i) * a0 + i * a1) / 7);
     }
   } else {
-    for (int i = 1; i < 5; i++) {
+    for (int i = 1; i < 5; ++i) {
       pal[i + 1] = uint8_t(((5 - i) * a0 + i * a1) / 5);
     }
     pal[6] = 0;
     pal[7] = 255;
   }
   uint64_t bits = 0;
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < 6; ++i) {
     bits |= uint64_t(b[2 + i]) << (8 * i);
   }
-  for (int i = 0; i < 16; i++) {
+  for (int i = 0; i < 16; ++i) {
     out[i] = pal[(bits >> (3 * i)) & 7];
   }
 }
@@ -365,14 +365,14 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
   }
   Bytes out(size_t(w) * h * 4);
   uint8_t px[16][4];
-  for (uint32_t by = 0; by < bh; by++) {
-    for (uint32_t bx = 0; bx < bw; bx++) {
+  for (uint32_t by = 0; by < bh; ++by) {
+    for (uint32_t bx = 0; bx < bw; ++bx) {
       const uint8_t* b = &blocks[(size_t(by) * bw + bx) * blockBytes];
       switch (base) {
         case 0x31: decode_bc1_color(b, px, true); break;
         case 0x32: {
           decode_bc1_color(b + 8, px, false);
-          for (int i = 0; i < 16; i++) {
+          for (int i = 0; i < 16; ++i) {
             uint8_t a4 = (b[i / 2] >> ((i & 1) * 4)) & 15;
             px[i][3] = uint8_t(a4 * 17);
           }
@@ -382,7 +382,7 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
           uint8_t a[16];
           decode_bc4_channel(b, a);
           decode_bc1_color(b + 8, px, false);
-          for (int i = 0; i < 16; i++) {
+          for (int i = 0; i < 16; ++i) {
             px[i][3] = a[i];
           }
           break;
@@ -390,7 +390,7 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
         case 0x34: {
           uint8_t r[16];
           decode_bc4_channel(b, r);
-          for (int i = 0; i < 16; i++) {
+          for (int i = 0; i < 16; ++i) {
             px[i][0] = px[i][1] = px[i][2] = r[i];
             px[i][3] = 255;
           }
@@ -400,7 +400,7 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
           uint8_t r[16], g[16];
           decode_bc4_channel(b, r);
           decode_bc4_channel(b + 8, g);
-          for (int i = 0; i < 16; i++) {
+          for (int i = 0; i < 16; ++i) {
             px[i][0] = r[i];
             px[i][1] = g[i];
             px[i][2] = 0;
@@ -410,7 +410,7 @@ Bytes bcn_decode_rgba8(const Bytes& blocks, uint32_t fmt, uint32_t w,
         }
         default: throw FormatError("not a BCn format");
       }
-      for (int i = 0; i < 16; i++) {
+      for (int i = 0; i < 16; ++i) {
         const uint32_t x = bx * 4 + (i & 3), y = by * 4 + (i >> 2);
         if (x < w && y < h) {
           std::memcpy(&out[(size_t(y) * w + x) * 4], px[i], 4);

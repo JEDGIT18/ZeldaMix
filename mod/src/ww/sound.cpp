@@ -113,25 +113,25 @@ std::vector<u8> read_all(const std::string& path) {
 void find_dispatch(SoundData& d) {
   const auto& s = d.seq;
   std::vector<u32> roots;
-  for (size_t p = 0; p + 5 <= std::min<size_t>(s.size(), 0x20); p++) {
+  for (size_t p = 0; p + 5 <= std::min<size_t>(s.size(), 0x20); ++p) {
     if (s[p] == 0xC1 && s[p + 1] < 16) {
       roots.push_back(rd24(&s[p + 2]));
       p += 4;
     }
   }
-  for (size_t r = 0; r < roots.size() && r < 2; r++) {
+  for (size_t r = 0; r < roots.size() && r < 2; ++r) {
     size_t p = roots[r];
     if (p + 5 > s.size() || s[p] != 0xC4) {
       continue;
     }
     p += 5;  // call (register setup)
-    for (int i = 0; i < 16 && p + 5 <= s.size() && s[p] == 0xC1; i++, p += 5) {
+    for (int i = 0; i < 16 && p + 5 <= s.size() && s[p] == 0xC1; ++i, p += 5) {
       if (i % 4 != 0) {
         continue;
       }
       const u32 code = rd24(&s[p + 2]);
       for (size_t q = code; q + 6 <= std::min<size_t>(s.size(), code + 0x200);
-           q++) {
+           ++q) {
         if (s[q] == 0xC4 && s[q + 1] == 0xC0) {
           d.dispatch[r * 4 + i / 4] = rd24(&s[q + 3]);
           break;
@@ -191,7 +191,7 @@ bool load_data_now() {
       auto& stored = d.aw[id] = std::move(aw);
       const u32 ctrl = off + rd32(a + off + rd32(a + wbct + 0xC) + 0xC);
       const u32 count = rd32(a + arc + 0x70);
-      for (u32 w = 0; w < count; w++) {
+      for (u32 w = 0; w < count; ++w) {
         const u8* wv = a + off + rd32(a + arc + 0x74 + 4 * w);
         const u32 start = rd32(wv + 8), length = rd32(wv + 0xC);
         if (size_t(start) + length > stored.size()) {
@@ -403,7 +403,7 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
     np.directRelease =
         u16((perc[0x308 + 2 * key] << 8) | perc[0x309 + 2 * key]);
   }
-  for (int j = 0; j < 2; j++) {
+  for (int j = 0; j < 2; ++j) {
     const u32 e = rd32(pm + 8 + 4 * j);
     if (!e) {
       continue;
@@ -418,7 +418,7 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
     }
   }
   const u32 vcount = rd32(pm + 0x10);
-  for (u32 v = 0; v < vcount; v++) {
+  for (u32 v = 0; v < vcount; ++v) {
     const u8* vm = a + bank + rd32(pm + 0x14 + 4 * v);
     if (vel > vm[0]) {
       continue;
@@ -451,12 +451,12 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
   np.pitch = rdf(inst + 0xC);
   np.pan = 0.5f;
   np.oscCount = 0;
-  for (int j = 0; j < 2; j++) {
+  for (int j = 0; j < 2; ++j) {
     if (const u32 o = rd32(inst + 0x10 + 4 * j)) {
       np.osc[np.oscCount++] = bank_osc(bank, o);
     }
   }
-  for (int j = 0; j < 4; j++) {
+  for (int j = 0; j < 4; ++j) {
     const u32 e = rd32(inst + 0x18 + 4 * j);
     if (!e) {
       continue;
@@ -471,13 +471,13 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
     }
   }
   const u32 regions = rd32(inst + 0x28);
-  for (u32 i = 0; i < regions; i++) {
+  for (u32 i = 0; i < regions; ++i) {
     const u8* km = a + bank + rd32(inst + 0x2C + 4 * i);
     if (key > km[0]) {
       continue;
     }
     const u32 vcount = rd32(km + 4);
-    for (u32 v = 0; v < vcount; v++) {
+    for (u32 v = 0; v < vcount; ++v) {
       const u8* vm = a + bank + rd32(km + 8 + 4 * v);
       if (vel > vm[0]) {
         continue;
@@ -529,7 +529,7 @@ struct Param {
   void tick() {
     if (left > 0) {
       cur += step;
-      left--;
+      --left;
     }
   }
 };
@@ -634,7 +634,7 @@ void close_track(Track* t) {
     return;
   }
   t->alive = false;
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 8; ++i) {
     release_note(t, i, 0);
   }
   for (Track*& c : t->children) {
@@ -653,14 +653,14 @@ u16 read_reg(Track* t, u8 r) {
     case 0x22: return u16((t->regs[0] & 0xFF) << 8 | (t->regs[1] & 0xFF));
     case 0x2C: {
       u16 m = 0;
-      for (int i = 15; i >= 0; i--) {
+      for (int i = 15; i >= 0; --i) {
         m = u16(m << 1 | (t->children[i] && t->children[i]->alive ? 1 : 0));
       }
       return m;
     }
     case 0x2D: {
       u16 m = 0;
-      for (int i = 7; i >= 0; i--) {
+      for (int i = 7; i >= 0; --i) {
         m = u16(m << 1 | (note_live(t, t->notes[i]) ? 0 : 1));
       }
       return m;
@@ -812,7 +812,7 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
     // TTrack::overwriteOsc); ring storage outlives the channel's attack (TP
     // keeps pointers to the data and its table)
     const int i = s_adsrNext++ & 255;
-    for (int p = 0; p < 4; p++) {
+    for (int p = 0; p < 4; ++p) {
       s_adsrPts[i][p] = {t->adsr[p * 3], t->adsr[p * 3 + 1],
                          t->adsr[p * 3 + 2]};
     }
@@ -849,7 +849,7 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
 void args(Reader& r, u8 op, u32 extra, u32* out) {
   const u8 count = kArgs[op - 0xC0][0];
   u32 mask = (op == 0xD8 ? 0x155u : kArgs[op - 0xC0][1]) | extra;
-  for (int i = 0; i < count; i++, mask >>= 2) {
+  for (int i = 0; i < count; ++i, mask >>= 2) {
     switch (mask & 3) {
       case 0: out[i] = r.b(); break;
       case 1: out[i] = r.h(); break;
@@ -930,7 +930,7 @@ bool command(Reader& r, u8 op, u32 extra) {
         if (l.count == 0 || --l.count != 0) {
           t->pc = l.start;
         } else {
-          t->lp--;
+          --t->lp;
         }
       }
       break;
@@ -1071,7 +1071,7 @@ void reg_op(Reader& r, u8 p) {
 // Runs a track until it waits (tww TSeqParser::parseSeq).
 void run(Track* t) {
   Reader r{t, t->sound->seq, t->sound->seqSize};
-  for (int guard = 0; guard < 4096 && t->alive && !r.bad; guard++) {
+  for (int guard = 0; guard < 4096 && t->alive && !r.bad; ++guard) {
     const u8 op = r.b();
     if (op < 0x80) {  // note on (tww cmdNoteOn)
       const u8 fl = r.b();
@@ -1089,7 +1089,7 @@ void run(Track* t) {
         }
         const int n = (fl >> 3) & 3;
         u32 len = 0;
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n; ++i) {
           len = len << 8 | r.b();
         }
         if (n == 1 && (len & 0x80)) {
@@ -1184,7 +1184,7 @@ void run(Track* t) {
         if (!useReg || n) {
           u8 c = r.b();
           u32 bits = 3;
-          for (int i = 0; i < n + 1; i++, c = u8(c << 1), bits <<= 2) {
+          for (int i = 0; i < n + 1; ++i, c = u8(c << 1), bits <<= 2) {
             if (c & 0x80) {
               extra |= bits;
             }
@@ -1222,7 +1222,7 @@ void tick_track(Track* t) {
         t->waitNote = nullptr;
       }
     } else if (t->wait > 0) {
-      t->wait--;
+      --t->wait;
     }
     if (t->wait == 0) {
       run(t);
@@ -1253,7 +1253,7 @@ bool track_busy(const Track* t) {
 void stop_sound(Sound* s) {
   for (auto& t : s->tracks) {
     t->alive = false;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; ++i) {
       release_note(t.get(), i, 0);
     }
   }
@@ -1299,7 +1299,7 @@ void audio_update(JASPortArgs*) {
       continue;
     }
     s->tickAcc += dt * s->tempo * s->timebase / 60.0f;
-    for (int ticks = std::min(int(s->tickAcc), 32); ticks > 0; ticks--) {
+    for (int ticks = std::min(int(s->tickAcc), 32); ticks > 0; --ticks) {
       tick_track(s->tracks.front().get());
       for (Note& n : g_notes) {
         if (n.ch && n.owner && n.owner->sound == s && n.releaseIn >= 0 &&
@@ -1350,7 +1350,7 @@ void ensure_running() {
   }
   g_installed = true;
   g_handles.resize(g_data.waves.size());
-  for (size_t i = 0; i < g_data.waves.size(); i++) {
+  for (size_t i = 0; i < g_data.waves.size(); ++i) {
     g_handles[i].wave = &g_data.waves[i];
   }
   g_update.cmd.setPortCmd(audio_update, &g_update);
@@ -1437,7 +1437,7 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     Sound* oldest = nullptr;
     for (auto& s : g_sounds) {
       if (!s->stop && !s->music && ((s->id >> 12) & 0xFF) == cat) {
-        n++;
+        ++n;
         if (!oldest) {
           oldest = s.get();
         }

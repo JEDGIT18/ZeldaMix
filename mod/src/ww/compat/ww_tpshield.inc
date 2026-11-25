@@ -167,7 +167,7 @@ void tpshield_tune_read() {
 // dev (ZM_DEV_SHIELDTRACE): a model's materials - colour channel 0, colours,
 // TEV stages (raw)
 void tpshield_dump(J3DModelData* d, const char* what) {
-  for (u16 i = 0; i < d->getMaterialNum(); i++) {
+  for (u16 i = 0; i < d->getMaterialNum(); ++i) {
     J3DMaterial* m = d->getMaterialNodePointer(i);
     J3DColorBlock* cb = m->getColorBlock();
     J3DTevBlock* tev = m->getTevBlock();
@@ -182,7 +182,7 @@ void tpshield_dump(J3DModelData* d, const char* what) {
         mc ? int(mc->g) : -1, mc ? int(mc->b) : -1, ac ? int(ac->r) : -1,
         ac ? int(ac->g) : -1, ac ? int(ac->b) : -1, int(tev->getTevStageNum()),
         int(tev->getTexNo(0)), int(tev->getTexNo(1)));
-    for (u32 st = 0; st < tev->getTevStageNum(); st++) {
+    for (u32 st = 0; st < tev->getTevStageNum(); ++st) {
       const u8* r = (const u8*)tev->getTevStage(st);
       const J3DTevOrder* o = tev->getTevOrder(st);
       ::zm::dev(
@@ -192,7 +192,7 @@ void tpshield_dump(J3DModelData* d, const char* what) {
           o ? int(o->mColorChan) : -1, int(tev->getTevKColorSel(st)),
           int(tev->getTevKAlphaSel(st)));
     }
-    for (u32 r = 0; r < 4; r++) {
+    for (u32 r = 0; r < 4; ++r) {
       const J3DGXColorS10* c = tev->getTevColor(r);
       const J3DGXColor* kc = tev->getTevKColor(r);
       ::zm::dev("shield mat {} {} C{} {} {} {} {} K{} {} {} {} {}", what, i, r,
@@ -269,14 +269,14 @@ J3DModel* tpshield_model(daPy_lk_c* b, int k) {
 
 void tpshield_stick_arrows(::daAlink_c* a, int all) {
   int before = 0;
-  for (int i = 0; i < 16; i++) {
+  for (int i = 0; i < 16; ++i) {
     before += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
   }
   a->stickArrowIncrement(all);
   if (a->checkResetFlg0(::daPy_py_c::RFLG0_STICK_ARROW_RESET)) {
     s_shd.arrowReset = true;
     int after = 0;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; ++i) {
       after += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
     }
     ::zm::dev("shield: {} arrows stuck in it let go ({})", before - after,
@@ -290,7 +290,7 @@ void tpshield_flames(::daAlink_c* a) {
   static const u16 kName[2] = {::ID_ZI_J_LK_SH_BURN_A, ::ID_ZI_J_LK_SH_BURN_B};
   const JGeometry::TVec3<f32> sc(s_shdTune.scale, s_shdTune.scale,
                                  s_shdTune.scale);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     if (::JPABaseEmitter* e = a->setEmitter(&a->field_0x3260[i], kName[i],
                                             &a->current.pos, nullptr)) {
       e->setGlobalRTMatrix(s_shd.mtx);
@@ -307,7 +307,7 @@ void tpshield_burn_out(::daAlink_c* a, daPy_lk_c* b) {
   tpshield_stick_arrows(a, 1);
   const JGeometry::TVec3<f32> sc(s_shdTune.scale, s_shdTune.scale,
                                  s_shdTune.scale);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     if (::JPABaseEmitter* e =
             ::dComIfGp_particle_setColor(kName[i], &a->current.pos, &a->tevStr,
                                          nullptr, nullptr, 0.0f, -1)) {
@@ -432,7 +432,7 @@ void tpshield_lab_load(::daAlink_c* link) {
   }
   int n = 0;
   while (n < 2000 && !link->loadShieldModelDVD()) {
-    n++;
+    ++n;
     // (the archive loads on its own thread)
     const auto t0 = std::chrono::steady_clock::now();
     while (std::chrono::steady_clock::now() - t0 <
@@ -463,7 +463,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
     s_owner = fopAcM_GetID(link);
     s_frames = 0;
   }
-  s_frames++;
+  ++s_frames;
   if (s_fire != nullptr) {
     f32 secs = 0.0f, dist = 170.0f;
     std::sscanf(s_fire, "%f,%f", &secs, &dist);
@@ -531,7 +531,7 @@ void tpshield_lab_timed(::daAlink_c* link) {
       }
       p = std::strchr(p, ',');
       if (p != nullptr) {
-        p++;
+        ++p;
       }
     }
   }
@@ -641,7 +641,7 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     static u8 s_lastTimer = 0;
     static int s_lastArrows = 0;
     int arrows = 0;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; ++i) {
       arrows += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
     }
     if (arrows != s_lastArrows) {
@@ -659,7 +659,7 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
   // TP's execute: the burn countdown (wood, in his hand, above water)
   if (a->field_0x2fcb != 0) {
     if (wood && s_shd.inHand && b->mWaterY < s_shd.mtx[1][3]) {
-      a->field_0x2fcb--;
+      --a->field_0x2fcb;
       if (a->field_0x2fcb == 0) {
         tpshield_burn_out(a, b);
       }
@@ -744,7 +744,7 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect,
   if (tp == nullptr) {
     return;
   }
-  for (int i = 0; i < *n; i++) {
+  for (int i = 0; i < *n; ++i) {
     if (list[i] != b->mpEquippedShieldModel) {
       continue;
     }
@@ -753,7 +753,7 @@ void ww_tpshield_draw_list(J3DModel** list, bool* update, bool* effect,
       list[*n] = list[i];
       update[*n] = update[i];
       effect[*n] = effect[i];
-      (*n)++;
+      ++(*n);
     }
     list[i] = tp;
     // placed and calculated in his frame (zm_tpshield_frame)

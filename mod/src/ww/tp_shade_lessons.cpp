@@ -82,7 +82,7 @@ std::string msg_text(const u8* p, const u8* end) {
     if (c == 0x1A && p + 1 < end) {
       const int len = p[1];
       s += "{";
-      for (int i = 2; i < len && p + i < end; i++) {
+      for (int i = 2; i < len && p + i < end; ++i) {
         s += fmt::format("{:02x}", p[i]);
       }
       s += "}";
@@ -96,7 +96,7 @@ std::string msg_text(const u8* p, const u8* end) {
     } else {
       s += fmt::format("\\x{:02x}", c);
     }
-    p++;
+    ++p;
   }
   return s;
 }
@@ -113,7 +113,7 @@ void dump_group(dMsgObject_c* mo) {
   const u8* dat = (const u8*)info + info->header.size;
   const u32 datSize = *((BE(u32)*)(dat + 4));
   zm::dev("msgdump: group {} entries {}", int(dMsgObject_getGroupID()), n);
-  for (u32 i = 0; i < n; i++) {
+  for (u32 i = 0; i < n; ++i) {
     const auto& e = info->entries[i];
     const u8* t = dat + 8 + u32(e.string_offset);
     zm::dev("msgdump: id {} label {} box {} | {}", u32(e.message_id),
@@ -123,7 +123,7 @@ void dump_group(dMsgObject_c* mo) {
   // (and its id)
   const u32 nSec = *((BE(u32)*)((char*)dt + 0xC));
   u32 off = 0x20;
-  for (u32 si = 0; si < nSec; si++) {
+  for (u32 si = 0; si < nSec; ++si) {
     const u8* sec = (const u8*)dt + off;
     const u32 size = *((BE(u32)*)(sec + 4));
     if (size == 0) {
@@ -135,7 +135,7 @@ void dump_group(dMsgObject_c* mo) {
       const u8* nodes = sec + 0x10;
       const BE(u16)* edges = (const BE(u16)*)(nodes + nNodes * 8);
       zm::dev("flowdump: nodes {} edges {}", nNodes, nEdges);
-      for (u32 i = 0; i < nNodes; i++) {
+      for (u32 i = 0; i < nNodes; ++i) {
         const u8* nd = nodes + i * 8;
         const u16 a = (u16(nd[2]) << 8) | nd[3], b = (u16(nd[4]) << 8) | nd[5],
                   c = (u16(nd[6]) << 8) | nd[7];
@@ -145,7 +145,7 @@ void dump_group(dMsgObject_c* mo) {
                   i, a, id, b, nd[1], c);
         } else if (nd[0] == 2) {
           std::string res;
-          for (int k = 0; k < nd[1]; k++) {
+          for (int k = 0; k < nd[1]; ++k) {
             res += fmt::format(" {}", u16(edges[c + k]));
           }
           zm::dev("flowdump: node {} branch query {} param {} results{}", i, a,
@@ -162,7 +162,7 @@ void dump_group(dMsgObject_c* mo) {
     if (std::memcmp(sec, "FLI1", 4) == 0) {
       const u16 cnt = *((BE(u16)*)(sec + 8));
       const u16 esz = *((BE(u16)*)(sec + 10));
-      for (u32 i = 0; i < cnt; i++) {
+      for (u32 i = 0; i < cnt; ++i) {
         const u8* e = sec + 0x10 + i * esz;
         const u32 lab =
             (u32(e[0]) << 24) | (u32(e[1]) << 16) | (u32(e[2]) << 8) | e[3];
@@ -381,7 +381,7 @@ int item_button(int item) {
     return -1;
   }
   const u8 slot = u8(kRingSlot0 + item);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     const u8 sel = dComIfGs_getSelectItemIndex(i),
              mix = dComIfGs_getMixItemIndex(i);
     if (is_arrow(item)
@@ -413,7 +413,7 @@ int put_on_button(int item, int keep = -1) {
     if (!bow_owned()) {
       return -1;
     }
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; ++i) {
       if (i != keep && bow_button(i)) {
         b = i;
         break;
@@ -853,7 +853,7 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
       hold |= b;
     }
   };
-  s_n++;
+  ++s_n;
   if (dComIfGp_event_runCheck()) {
     hold = (s_n % 20) < 3 ? PAD_BUTTON_A : 0;
     s_c = 0;
@@ -916,7 +916,7 @@ void on_shade_pad_read(ModContext*, void*, void*, void*) {
       default: break;
     }
   }
-  s_c++;
+  ++s_c;
   interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
   p.mButtonFlags = hold;
   p.mPressedButtonFlags = hold & ~s_prev;

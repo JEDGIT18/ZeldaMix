@@ -494,7 +494,7 @@ void on_draw(ModContext*, void* args, void*, void*) {
         }
       }
       size_t lineStart = 0, lastSpace = std::string::npos;
-      for (size_t i = 0; i < text.size(); i++) {
+      for (size_t i = 0; i < text.size(); ++i) {
         if (text[i] == ' ') {
           lastSpace = i;
         }

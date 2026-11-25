@@ -261,7 +261,7 @@ bool zm_trade_talk(daPy_lk_c* b) {
     return false;
   }
   static const u16 itemTalkType[2] = {6, 7};  // (TP: dEvt_type_SHOWITEM_X / _Y)
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     if (::daPy_py_c::checkTradeItem(::dComIfGp_getSelectItem(i)) &&
         (i == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
       ::fopAcM_orderTalkItemBtnEvent(itemTalkType[i], a, actor, 0, 0);

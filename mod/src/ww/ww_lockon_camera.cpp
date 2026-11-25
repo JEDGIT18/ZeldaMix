@@ -443,7 +443,7 @@ cXyz lockWallEye(const cXyz& c, const cSGlobe& d, const cXyz& feet,
   // the lowest lift (0, 6 ... 60) whose eye is about as far from him as the
   // best one
   f32 sc[11], best = -1.0f, bestSeg = 0.0f;
-  for (int i = 0; i <= 10; i++) {
+  for (int i = 0; i <= 10; ++i) {
     bool p;
     const cXyz e = eyeAt(6.0f * f32(i), &p);
     sc[i] = score(e);
@@ -452,7 +452,7 @@ cXyz lockWallEye(const cXyz& c, const cSGlobe& d, const cXyz& feet,
   }
   *room = bestSeg;
   f32 goal = 60.0f;
-  for (int i = 0; i <= 10; i++) {
+  for (int i = 0; i <= 10; ++i) {
     if (sc[i] >= best - 3.0f) {
       goal = 6.0f * f32(i);
       break;
@@ -486,13 +486,13 @@ cXyz lockWallEye(const cXyz& c, const cSGlobe& d, const cXyz& feet,
   }
   s_liftLowering = lowering;
   if (s_liftSinceLower < 99) {
-    s_liftSinceLower++;
+    ++s_liftSinceLower;
   }
   bool pNext;
   cXyz e = eyeAt(next, &pNext);
   // (lift first: the lowest clear lift within this frame's reach, if any)
   if (pNext && !kCamOld) {
-    for (int k = 1; k <= 4; k++) {
+    for (int k = 1; k <= 4; ++k) {
       const f32 l = std::min(75.0f, s_lockLift + up * f32(k) / 4.0f);
       if (l <= next) {
         continue;
@@ -558,7 +558,7 @@ cXyz wallEye(const cXyz& c, const cSGlobe& d, f32& lift = s_lift) {
   };
   cXyz e = eyeAt(lift);
   if (lineBG(c, e)) {
-    for (int k = 0; k < 3 && lineBG(c, e); k++) {
+    for (int k = 0; k < 3 && lineBG(c, e); ++k) {
       lift = std::min(60.0f, lift + 6.0f);
       e = eyeAt(lift);
     }
@@ -622,7 +622,7 @@ bool easeView(const cXyz& c1, const cSGlobe& d1, int frames,
   if (pl != nullptr) {
     const cXyz mid = (pl->head + pl->feet) * 0.5f;
     cXyz cc = s_ec;
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; ++i) {
       const cXyz e = cc + s_ed.Xyz();
       if (inFrame(pl->head, e, cc, fovy, 0.7f) &&
           inFrame(pl->feet, e, cc, fovy, 0.7f)) {
@@ -832,7 +832,7 @@ bool followStep(const cXyz& c1, const cSGlobe& d1, f32 fovy1,
   Follow& f = s_fol;
   f.c += pl.attnPos - f.lastPl;  // with him
   f.lastPl = pl.attnPos;
-  f.frames++;
+  ++f.frames;
   // yaw
   const f32 algVel = (d1.U() - f.algU).Degree();
   f.algU = d1.U();
@@ -900,7 +900,7 @@ bool followStep(const cXyz& c1, const cSGlobe& d1, f32 fovy1,
     const f32 aspect = screenAspect();
     const cXyz mid = (pl.head + pl.feet) * 0.5f;
     cXyz cc = f.c + f.keep;
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; ++i) {
       const cXyz e = cc + f.d.Xyz();
       if (inScreen(pl.head, e, cc, f.fovy, 0.85f, aspect) &&
           inScreen(pl.feet, e, cc, f.fovy, 0.85f, aspect)) {
@@ -993,7 +993,7 @@ void edgeBias(const WwLockonPlayer& pl, f32 fovy, bool allowed, cXyz* c,
     if (worst > kEdgeOut) {
       const cXyz mid = (pl.head + pl.feet) * 0.5f;
       cXyz cc = cc0;
-      for (int i = 0; i < 12; i++) {
+      for (int i = 0; i < 12; ++i) {
         const cXyz ee = cc + (*e - *c);
         if (screenOut(pl.head, ee, cc, fovy) < 0.85f &&
             screenOut(pl.feet, ee, cc, fovy) < 0.85f) {
@@ -1009,7 +1009,7 @@ void edgeBias(const WwLockonPlayer& pl, f32 fovy, bool allowed, cXyz* c,
                       std::min(4.0f, 480.0f / std::max(1.0f, (*e - *c).abs())));
       s_biasHold = kBiasHold;
     } else if (s_biasHold > 0) {
-      s_biasHold--;
+      --s_biasHold;
       want = s_bias;
     }
   }
@@ -1051,7 +1051,7 @@ void hideCheck(const cXyz& e, const cXyz& c, const WwLockonPlayer& pl,
               kHideMax, eyeNear);
   }
   if (s_hiding) {
-    s_hideN++;
+    ++s_hideN;
     s_hideFrame = int(g_Counter.mCounter0);
     ::zm::dev(
         "lockcam: hide him, eye {:.0f} from his body (lift {:.0f} deg, distance {:.0f})",
@@ -1290,7 +1290,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
       cam->mEye = s_lastEye;
       cam->mCenter = s_lastCenter;
       cam->mFovy = s_lastFovy;
-      s_blendOut--;
+      --s_blendOut;
       return true;
     }
     s_lastEye = cam->mEye;  // (TP's own view on screen)
@@ -1611,7 +1611,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
       const f32 b = rationalBezierRatio(f32(s_work.chargeT) / f32(kChargeTimer),
                                         kChargeBRatio);
       eyeV += (cSAngle(kChargeLatitude) - eyeV) * b;
-      s_work.chargeT++;
+      ++s_work.chargeT;
     } else {
       eyeV = cSAngle(kChargeLatitude);
     }
@@ -1671,7 +1671,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
       // grows 0.1 deg/frame each frame
       if (!s_lastResort && s_lrCap < 10.0f) {
         if (s_lrHold > 0) {
-          s_lrHold--;
+          --s_lrHold;
         } else {
           s_lrCap = std::min(10.0f, s_lrCap + 0.1f);
         }
@@ -1780,7 +1780,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
         cSAngle(pl.yaw).Degree(), s_view.dir.U().Degree(), rel.Degree(),
         lon.Degree(), s_view.dir.R(), (s_view.center - pl.attnPos).abs());
   }
-  s_work.frames++;
+  ++s_work.frames;
 
   // his parry (see s_pmode): the lock-on view above keeps running from the
   // shown view, its work never reset
@@ -1792,7 +1792,7 @@ bool ww_lockon_camera(dCamera_c* cam) {
     s_view.center = c;
     s_view.dir.Val(s_pR, s_plat, s_pyaw);
     s_view.eye = e;
-    s_pframes++;
+    ++s_pframes;
   } else if (s_pmode == PCAM_EASE) {
     const bool done =
         easeView(s_view.center, s_view.dir, s_pframes++, &pl, s_view.fovy) ||

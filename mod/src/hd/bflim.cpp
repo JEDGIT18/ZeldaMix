@@ -82,7 +82,7 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride) {
     }
   } else {
     out.rgba.assign(size_t(s.width) * s.height * 4, 0);
-    for (uint32_t y = 0; y < s.height; y++) {
+    for (uint32_t y = 0; y < s.height; ++y) {
       std::memcpy(&out.rgba[size_t(y) * s.width * 4], &lin[size_t(y) * wE * 4],
                   s.width * 4);
     }

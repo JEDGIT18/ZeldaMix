@@ -88,7 +88,7 @@ void ww_enemy_hit_windows_frame() {
     if (*timer > allowed) {
       *timer = s16(allowed);
     }
-    h.age++;
+    ++h.age;
   }
 }
 

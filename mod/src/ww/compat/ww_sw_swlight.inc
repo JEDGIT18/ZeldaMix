@@ -124,7 +124,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
                 int(ice->mHitcount), int(ice->mMode));
     }
     // dev: the ice's walls he touches (TP freezes on att0 8 + arg 0x60)
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; ++i) {
       static int s_wallKey = -1;
       if (b && b->mAcchCir[i].ChkWallHit() &&
           ::dComIfG_Bgsp().ChkPolySafe(b->mAcchCir[i])) {

@@ -221,7 +221,7 @@ BOOL daPy_lk_c::procZmChain() {
   cLib_addCalcAngleS(&shape_angle.y, face, 2, 0x2000, 0x800);
   m3598 = 0.0f;
   if (s_chYank > 0) {
-    s_chYank--;
+    --s_chYank;
     mNormalSpeed = 0.0f;
     current.angle.y = shape_angle.y;
     // TP's frame of the yank (the chain only checked < 20 to start it)

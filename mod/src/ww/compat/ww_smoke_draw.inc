@@ -77,7 +77,7 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
   // how far corner normals lean out from facing the camera
   constexpr f32 kBulge = 0.8f;
   GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; ++i) {
     const f32 cx = kCorner[i][0], cy = kCorner[i][1];
     Vec n = {cx * kBulge, cy * kBulge, 1.0f};
     VECNormalize(&n, &n);

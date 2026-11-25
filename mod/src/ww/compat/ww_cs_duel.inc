@@ -227,7 +227,7 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc,
 // The event puppet (ww_puppet.inc): TP Link's proc now as a WW pose (a CSPOSE
 // line first). False: not one of these.
 bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
-  for (int i = 0; i < s_csPoseN; i++) {
+  for (int i = 0; i < s_csPoseN; ++i) {
     const ZmCsPose& p = s_csPoses[i];
     if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
@@ -238,7 +238,7 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
   }
   int i = 0;
   for (const ZmCsPose& p : kCsDuelPoses) {
-    i++;
+    ++i;
     if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }

@@ -15,7 +15,7 @@ inline void mDoExt_setJ3DData(Mtx mtx, const J3DTransformInfo* info, u16 jnt) {
   mtx[1][3] = info->mTranslate.y;
   mtx[2][3] = info->mTranslate.z;
   if (!unit) {
-    for (int r = 0; r < 3; r++) {
+    for (int r = 0; r < 3; ++r) {
       mtx[r][0] *= info->mScale.x;
       mtx[r][1] *= info->mScale.y;
       mtx[r][2] *= info->mScale.z;
@@ -25,7 +25,7 @@ inline void mDoExt_setJ3DData(Mtx mtx, const J3DTransformInfo* info, u16 jnt) {
           ->getModelData()
           ->getJointNodePointer(jnt)
           ->getScaleCompensate() == 1) {
-    for (int c = 0; c < 3; c++) {
+    for (int c = 0; c < 3; ++c) {
       mtx[0][c] *= 1.0f / J3DSys::mParentS.x;
       mtx[1][c] *= 1.0f / J3DSys::mParentS.y;
       mtx[2][c] *= 1.0f / J3DSys::mParentS.z;
@@ -72,7 +72,7 @@ struct mDoExt_MtxCalcAnmBlendTblOld : public mDoExt_MtxCalcAnmBlendTbl {
     JMAEulerToQuat(info1.mRotation.x, info1.mRotation.y, info1.mRotation.z,
                    &quat1);
     quat3 = quat1;
-    for (int i = 1; i < mNum; i++) {
+    for (int i = 1; i < mNum; ++i) {
       J3DAnmTransform* transform = mAnmRatio[i].getAnmTransform();
       if (!transform) {
         continue;

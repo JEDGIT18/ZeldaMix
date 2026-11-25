@@ -256,7 +256,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     cXyz from = b->current.pos + top * 30.0f;
     const f32 r = b->mAcchCir[0].GetWallR();
     s16 ang = -0x8000;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; ++i) {
       Vec v = {r * cM_ssin(ang), 0.0f, r * cM_scos(ang)};
       cXyz out;
       mDoMtx_multVec(a->mMagneBootMtx, &v, &out);

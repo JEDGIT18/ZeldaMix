@@ -46,7 +46,7 @@ namespace zm {
 namespace {
 
 void shift_model(J3DModel* m, const cXyz& d) {
-  for (u16 i = 0; i < m->getModelData()->getJointNum(); i++) {
+  for (u16 i = 0; i < m->getModelData()->getJointNum(); ++i) {
     MtxP j = m->getAnmMtx(i);
     j[0][3] += d.x;
     j[1][3] += d.y;
@@ -145,10 +145,10 @@ struct CowDraw {
 CowDraw s_cow;
 
 void rot_only(CMtxP m, Mtx out) {  // (its rotation, columns unit length)
-  for (int c = 0; c < 3; c++) {
+  for (int c = 0; c < 3; ++c) {
     const f32 l =
         std::sqrt(m[0][c] * m[0][c] + m[1][c] * m[1][c] + m[2][c] * m[2][c]);
-    for (int r = 0; r < 3; r++) {
+    for (int r = 0; r < 3; ++r) {
       out[r][c] = l > 0.0001f ? m[r][c] / l : m[r][c];
     }
   }
@@ -166,7 +166,7 @@ void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {
   C_QUATMtx(&qb, rb);
   C_QUATSlerp(&qa, &qb, &q, k);
   C_MTXQuat(out, &q);
-  for (int r = 0; r < 3; r++) {
+  for (int r = 0; r < 3; ++r) {
     out[r][3] = a[r][3] + (b[r][3] - a[r][3]) * k;
   }
 }
@@ -291,7 +291,7 @@ int on_cow_execute_impl(daCow_c* c) {
              c->mExecute != daCow_c::Execute_0 &&
              s_cow.post + 1 < ww::zm_gc_goat_fly_in()) {
     // (TP flies it: from where he held it onto TP's flight, smoothly)
-    s_cow.post++;
+    ++s_cow.post;
     f32 t = f32(s_cow.post + 1) / f32(ww::zm_gc_goat_fly_in());
     t = t * t * (3.0f - 2.0f * t);
     k = 1.0f - t;

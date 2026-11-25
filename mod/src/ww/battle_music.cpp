@@ -79,7 +79,7 @@ void mboss_layers(bool start) {
   }
   const bool spin = g_spin > 0;
   if (g_spin > 0) {
-    g_spin--;
+    --g_spin;
   }
   if (start || nearby != s_near) {
     ww_music_layer(g_mbossMusic, kNearTrack, nearby ? 1.0f : 0.0f,
@@ -113,7 +113,7 @@ void tp_music_mute(JAISoundHandle* h, bool mute) {
 }
 int tp_track_notes(JASTrack* t, int depth = 0) {
   int n = 0;
-  for (u32 i = 0; i < t->mChannelMgrCount && i < 4; i++) {
+  for (u32 i = 0; i < t->mChannelMgrCount && i < 4; ++i) {
     if (!t->mChannelMgrs[i]) {
       continue;
     }
@@ -121,7 +121,7 @@ int tp_track_notes(JASTrack* t, int depth = 0) {
       n += c != nullptr;
     }
   }
-  for (u32 i = 0; depth < 3 && i < 16; i++) {
+  for (u32 i = 0; depth < 3 && i < 16; ++i) {
     if (JASTrack* c = t->mChildren[i]) {
       n += tp_track_notes(c, depth + 1);
     }

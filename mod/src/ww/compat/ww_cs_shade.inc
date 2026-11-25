@@ -245,7 +245,7 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     }
     ::zm::dev("shade: item demo (item {}) for TP proc {:#x}", item, tpProc);
   }
-  s_demoT++;
+  ++s_demoT;
   // smash: wind-up, hit, recover, ready
   if (item == ::zm::kRingSkullHammer && animEnd) {
     if (s_demoStep == 0) {
@@ -255,7 +255,7 @@ bool zm_shade_item_demo(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     } else if (s_demoStep == 2) {
       zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
     }
-    s_demoStep++;
+    ++s_demoStep;
   } else if (item == ::zm::kRingDekuLeaf && animEnd && s_demoStep == 0) {
     zm_shade_play(b, puppetAnm, daPy_lk_c::ANM_WAITB);
     s_demoStep = 1;
@@ -433,7 +433,7 @@ bool zm_puppet_shade(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
       // his facing (TP's facing is his) and he stands ready
       const s16 step = cut.mCutRoll.m.field_0x4;
       if (s_shSpin > 0) {
-        s_shSpin--;
+        --s_shSpin;
         b->m34EC -= step;
       } else if (s_shSpin == 0 ||
                  std::abs(int(b->m34EC)) > std::abs(int(step))) {

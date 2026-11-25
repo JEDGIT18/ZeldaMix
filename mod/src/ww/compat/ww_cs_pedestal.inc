@@ -105,7 +105,7 @@ void zm_ped_read() {
   }
   std::fclose(f);
   if (n > 0) {
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       s_pedRows[i] = rows[i];
     }
     s_pedRowN = n;
@@ -213,7 +213,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     // (TP: the hold after the stick)
     const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
     int row = -1;
-    for (int i = 0; i < s_pedRowN; i++) {
+    for (int i = 0; i < s_pedRowN; ++i) {
       if (s_pedRows[i].phase == phase && tpFrame >= s_pedRows[i].tpFrom) {
         row = i;
       }

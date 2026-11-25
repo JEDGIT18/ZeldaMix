@@ -274,11 +274,11 @@ void zako_frame(bool show) {
     g_zako.max = max;
     g_zako.ratio = std::clamp(f32(hp) / f32(max), 0.0f, 1.0f);
     if (g_zako.fade < 10) {
-      g_zako.fade++;
+      ++g_zako.fade;
     }
   } else {
     if (g_zako.fade > 0) {
-      g_zako.fade--;
+      --g_zako.fade;
     }
     if (g_zako.fade == 0 && g_zako.id != fpcM_ERROR_PROCESS_ID_e) {
       dev("charm: enemy bar off");
@@ -328,10 +328,10 @@ void boss_frame(bool show) {
     s.max = max;
     s.ratio = std::clamp(info.fill, 0.0f, 1.0f);
     if (s.intro < 30) {
-      s.intro++;
+      ++s.intro;
     }
     if (s.fade < 10) {
-      s.fade++;
+      ++s.fade;
     } else {  // WW dMeter_bossAnime: the skull's chatter, then its eyes
       if (++s.skull >= s.skullEnd) {
         s.skull = 0;
@@ -344,7 +344,7 @@ void boss_frame(bool show) {
       }
     }
   } else if (s.fade > 0) {
-    s.fade--;
+    --s.fade;
   }
 }
 
@@ -380,7 +380,7 @@ void bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 halfH,
   }
   const f32 fill = std::min(len, full);
   const f32 seg = full / f32(tiles * 2);
-  for (int i = 0; i < tiles * 2; i++) {
+  for (int i = 0; i < tiles * 2; ++i) {
     const f32 s0 = seg * f32(i);
     if (s0 >= fill) {
       break;
@@ -406,7 +406,7 @@ f32 skull_lift(int frame) {
   if (frame <= 0 || frame >= 40) {
     return 0.0f;
   }
-  for (size_t i = 1; i < sizeof(kKeys) / sizeof(kKeys[0]); i++) {
+  for (size_t i = 1; i < sizeof(kKeys) / sizeof(kKeys[0]); ++i) {
     if (f32(frame) <= kKeys[i].f) {
       const f32 t =
           (f32(frame) - kKeys[i - 1].f) / (kKeys[i].f - kKeys[i - 1].f);
@@ -645,7 +645,7 @@ bool heros_charm_mask_shown() {
 }
 
 void heros_charm_frame() {
-  g_frame++;
+  ++g_frame;
   lab_worn();
   if (!ww_item_owned(kRingHerosCharm)) {
     g_seen.clear();

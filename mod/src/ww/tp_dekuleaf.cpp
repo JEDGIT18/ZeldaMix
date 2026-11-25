@@ -130,7 +130,7 @@ Gust& gust() {
       o->SetStts(&g.stts);
       o->OnAtNoHitMark();
     }
-    for (int i = 0; i < kBurstMax; i++) {
+    for (int i = 0; i < kBurstMax; ++i) {
       g.tornadoSph[i].Set(kTornadoSph);
       g.tornadoSph[i].SetStts(&g.stts);
       g.tornadoSph[i].OnAtNoHitMark();
@@ -149,7 +149,7 @@ int burst_slot(const cCcD_GObjInf* o) {
   if (g_gust == nullptr) {
     return -1;
   }
-  for (int i = 0; i < kBurstMax; i++) {
+  for (int i = 0; i < kBurstMax; ++i) {
     if (o == &g_gust->tornadoSph[i]) {
       return i;
     }
@@ -318,7 +318,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
   BurstSearch b{center, radius + 150.0f, {}, 0};
   fopAcM_Search(burst_search, &b);
   static const bool s_trace = std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
-  for (int i = 0; i < kBurstMax; i++) {
+  for (int i = 0; i < kBurstMax; ++i) {
     dCcD_Sph& s = g.tornadoSph[i];
     if (i >= b.n) {
       g.burstTarget[i] = fpcM_ERROR_PROCESS_ID_e;

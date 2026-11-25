@@ -1010,7 +1010,7 @@ void zm_horse_spin_trail(daPy_lk_c* b, ::daAlink_c* tp) {
               r1 = std::sqrt(a1.x * a1.x + a1.z * a1.z);
     const s16 y0 = cM_atan2s(a0.x, a0.z), y1 = cM_atan2s(a1.x, a1.z);
     const s16 dy = s16(y1 - y0);
-    for (int i = 0; i < 10; i++) {  // (pts[0] the newest)
+    for (int i = 0; i < 10; ++i) {  // (pts[0] the newest)
       const f32 t = 1.0f - i / 10.0f;
       const s16 y = s16(y0 + s16(f32(dy) * t));
       const f32 r = r0 + (r1 - r0) * t;
@@ -1205,7 +1205,7 @@ void zm_horse_pose(daPy_lk_c* b, int& cur, int anm, f32 frame, f32 frac = -1.0f,
     J3DAnmTransform* anms[2] = {
         b->getNowAnmPackUnder(daPy_lk_c::UNDER_MOVE0_e),
         b->getNowAnmPackUpper(daPy_lk_c::UPPER_MOVE0_e)};
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; ++i) {
       J3DFrameCtrl* c = ctrls[i];
       const f32 end = f32(c->getEnd()) - 1.0f;
       const f32 f = frac >= 0.0f ? std::min(frac, 1.0f) * end : frame;
@@ -1948,7 +1948,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     static f32 s_lastF = 0.0f;
     // (a new swing: TP's restart)
     if (s_hsLastCutProc != tpProc || ct != s_lastCut || f < s_lastF - 1.0f) {
-      s_cutN++;
+      ++s_cutN;
     }
     s_lastF = f;
     s_lastCut = ct;
@@ -1959,7 +1959,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     zm_horse_upper(b, g_zmHsCut[2], f32(g_zmHsCut[3]));
   } else if (tpProc == ::daAlink_c::PROC_HORSE_CUT_TURN) {
     if (s_hsLastCutProc != tpProc) {
-      s_cutN++;
+      ++s_cutN;
     }
     // (WW's charged spin, procCutTurn_init(TRUE): cutturn from its charged
     // start frame at its rate - from 0 his wind-up held the sweep ~0.3 s behind
@@ -1972,7 +1972,7 @@ bool zm_puppet_horse(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   } else if (a->checkHorseUnderLashAnime() ||
              a->checkHorseUnderDashStartAnime()) {
     if (!s_hsLash) {
-      s_cutN++;
+      ++s_cutN;
     }
     s_hsLash = true;
     zm_horse_upper(b, g_zmHsSpur[0], f32(g_zmHsSpur[1]),
@@ -2196,9 +2196,9 @@ void zm_horse_lab(::daAlink_c* a) {
           hs->current.pos.x, hs->current.pos.y, hs->current.pos.z,
           int(u16(hs->shape_angle.y)), hs->speedF);
     }
-    for (int i = 0; i < now.n; i++) {
+    for (int i = 0; i < now.n; ++i) {
       bool known = false;
-      for (int j = 0; j < s_nItems; j++) {
+      for (int j = 0; j < s_nItems; ++j) {
         known |= s_items[j] == now.ids[i];
       }
       if (!known) {
@@ -2229,9 +2229,9 @@ void zm_horse_lab(::daAlink_c* a) {
             &nr);
       }
     }
-    for (int j = 0; j < s_nItems; j++) {
+    for (int j = 0; j < s_nItems; ++j) {
       bool still = false;
-      for (int i = 0; i < now.n; i++) {
+      for (int i = 0; i < now.n; ++i) {
         still |= s_items[j] == now.ids[i];
       }
       if (!still) {
@@ -2241,7 +2241,7 @@ void zm_horse_lab(::daAlink_c* a) {
       }
     }
     s_nItems = now.n;
-    for (int i = 0; i < now.n; i++) {
+    for (int i = 0; i < now.n; ++i) {
       s_items[i] = now.ids[i];
     }
   }
@@ -2354,7 +2354,7 @@ void zm_horse_lab(::daAlink_c* a) {
       s_rng != nullptr && horse != nullptr && a->checkHorseRide()) {
     static int s_rideF = 0;
     if (++s_rideF == 60) {
-      for (int i = std::atoi(s_rng); i > 0; i--) {
+      for (int i = std::atoi(s_rng); i > 0; --i) {
         (void)::cM_rnd();
       }
       ::zm::dev("lab: {} random draws", std::atoi(s_rng));
@@ -2646,7 +2646,7 @@ void zm_horse_arm_install(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[4] = {
       zm_horse_jnt_cb<0>, zm_horse_jnt_cb<1>, zm_horse_jnt_cb<2>,
       zm_horse_jnt_cb<3>};
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; ++i) {
     ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(kHsJnt[i]));
     if (j->getCallBack() != kCb[i]) {
       s_hsJntPrev[i] = j->getCallBack();

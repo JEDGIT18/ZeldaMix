@@ -25,7 +25,7 @@ void ww_lab_story() {
   s_done = true;
   // eldin: Faron and Eldin twilights only (Death Mountain's Gorons)
   const bool eldin = std::strcmp(s_story, "eldin") == 0;
-  for (int lv = 0; lv < (eldin ? 2 : 3); lv++) {
+  for (int lv = 0; lv < (eldin ? 2 : 3); ++lv) {
     ::dComIfGs_onDarkClearLV(lv);
   }
   if (!eldin) {

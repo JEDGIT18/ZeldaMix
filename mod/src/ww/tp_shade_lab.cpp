@@ -43,7 +43,7 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
   // shield then)
   static int s_calls = 0;
   if (s_evt > 0 && s_calls < 200) {
-    s_calls++;
+    ++s_calls;
     return;
   }
   // then his next 30 orders are that event (one is enough once nothing else

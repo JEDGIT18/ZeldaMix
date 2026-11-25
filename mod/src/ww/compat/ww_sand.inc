@@ -349,7 +349,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
   const ZmSandKey* k = kSandDrown;
   const ZmSandKey* const end = kSandDrown + std::size(kSandDrown) - 1;
   while (k + 1 < end && f >= k[1].tp) {
-    k++;
+    ++k;
   }
   const f32 t =
       cLib_minMaxLimit<f32>((f - k[0].tp) / (k[1].tp - k[0].tp), 0.0f, 1.0f);
@@ -363,7 +363,7 @@ bool zm_puppet_sand(daPy_lk_c* b, int proc, int& curAnm) {
   f32 offset = k[0].offset + (k[1].offset - k[0].offset) * t +
                s_lift * std::max(0.0f, 1.0f - f / 12.0f);
   if (s_n < int(kSandMorf)) {  // with the pose's blend
-    s_n++;
+    ++s_n;
     offset = s_off0 + (offset - s_off0) * (f32(s_n) / kSandMorf);
   }
   s_sandSink = offset / kWwSandSinkScale;  // (zm_sand_concat draws it scaled)

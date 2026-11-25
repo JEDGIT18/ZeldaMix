@@ -141,7 +141,7 @@ bool HdLink::load(const std::string& dir, std::string& error) {
   mClData->getJointNodePointer(kJntClMayu)->setCallBack(face_overlay_lift_cb);
   // Wind Waker's extra eye/brow variants (eye*damA/B, mayu*damA/B) serve its
   // EFB-alpha trick; with the joint lift only the base variant draws.
-  for (u16 i = 0; i < mClData->getMaterialNum(); i++) {
+  for (u16 i = 0; i < mClData->getMaterialNum(); ++i) {
     const char* name = mClData->getMaterialName()->getName(i);
     J3DMaterial* m = mClData->getMaterialNodePointer(i);
     // Keep the base eye/brow (the variant that carries the pupil texture),
@@ -287,14 +287,14 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     return;
   }
   s_done.push_back(key);
-  for (u16 i = 0; i < data->getMaterialNum() && i < 40; i++) {
+  for (u16 i = 0; i < data->getMaterialNum() && i < 40; ++i) {
     J3DMaterial* m = data->getMaterialNodePointer(i);
     const char* name =
         data->getMaterialName() ? data->getMaterialName()->getName(i) : "?";
     J3DColorBlock* cb = m->getColorBlock();
     J3DTevBlock* tb = m->getTevBlock();
     std::string chans;
-    for (u32 c = 0; cb && c < 4 && c < u32(cb->getColorChanNum()) * 2; c++) {
+    for (u32 c = 0; cb && c < 4 && c < u32(cb->getColorChanNum()) * 2; ++c) {
       J3DColorChan* ch = cb->getColorChan(c);
       if (ch) {
         chans += fmt::format(
@@ -310,7 +310,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
               mc ? int(mc->r) : -1, mc ? int(mc->g) : -1, mc ? int(mc->b) : -1,
               ac ? int(ac->r) : -1, ac ? int(ac->g) : -1, ac ? int(ac->b) : -1);
     std::string regs;
-    for (u32 k = 0; tb && k < 4; k++) {
+    for (u32 k = 0; tb && k < 4; ++k) {
       J3DGXColorS10* c = tb->getTevColor(k);
       J3DGXColor* kc = tb->getTevKColor(k);
       if (c) {
@@ -325,7 +325,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     ::zm::dev("matdump {} {}   regs{}", who, i, regs);
     std::string tex;
     J3DTexGenBlock* tg = m->getTexGenBlock();
-    for (u32 c = 0; tg && c < tg->getTexGenNum() && tg->getTexCoord(c); c++) {
+    for (u32 c = 0; tg && c < tg->getTexGenNum() && tg->getTexCoord(c); ++c) {
       tex += fmt::format(" coord{}[type {} src {} mtx {}]", c,
                          int(tg->getTexCoord(c)->getTexGenType()),
                          int(tg->getTexCoord(c)->getTexGenSrc()),
@@ -337,7 +337,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
                       : tb->getType() == 'TVB4' ? 4
                       : tb->getType() == 'TV16' ? 8
                                                 : 1;
-    for (u32 k = 0; t && k < slots; k++) {
+    for (u32 k = 0; t && k < slots; ++k) {
       const u16 no = tb->getTexNo(k);
       if (no == 0xFFFF || no >= t->getNum()) {
         continue;
@@ -351,7 +351,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
         const u8* px = t->getImgDataPtr(no);
         const u32 cnt = u32(r->width) * u32(r->height);
         u64 sum = 0;
-        for (u32 q = 0; q < cnt; q++) {
+        for (u32 q = 0; q < cnt; ++q) {
           sum += r->format == 1
                      ? px[q]
                      : (q & 1 ? px[q / 2] & 15 : px[q / 2] >> 4) * 17;
@@ -362,7 +362,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
       }
     }
     ::zm::dev("matdump {} {}   tex{}", who, i, tex);
-    for (u32 s = 0; tb && s < tb->getTevStageNum(); s++) {
+    for (u32 s = 0; tb && s < tb->getTevStageNum(); ++s) {
       J3DTevStage* st = tb->getTevStage(s);
       J3DTevOrder* o = tb->getTevOrder(s);
       const u8* r = reinterpret_cast<const u8*>(st);
@@ -409,7 +409,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
         l->mCosAtten.z, da > 0.0f ? 1.0f / da : -1.0f);
   };
   one("L0", t.mLightObj);
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < 6; ++i) {
     char nm[4] = {'L', char('2' + i), 0, 0};
     one(nm, t.mLights[i]);
   }
@@ -512,7 +512,7 @@ void HdLink::aim_toon_light(daAlink_c* link) {
   const J3DLightInfo* best = link->tevStr.mLightObj.getLightInfo();
   f32 bestS = strength(*best);
   if (bestS < kToonKeyMin) {
-    for (int k = 0; k < 6; k++) {
+    for (int k = 0; k < 6; ++k) {
       const f32 sk = strength(*mOwnLights[k].getLightInfo());
       if (sk > bestS) {
         bestS = sk, best = mOwnLights[k].getLightInfo();
@@ -579,7 +579,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // TP Link's; lights set for him never reached him). His materials take a
     // copy of TP's lights as set for him now; each of his material packets
     // loads them before it draws (on_mat_packet_draw).
-    for (int k = 0; k < 6; k++) {
+    for (int k = 0; k < 6; ++k) {
       *mOwnLights[k].getLightInfo() = *link->tevStr.mLights[k].getLightInfo();
     }
     // TP's scene ambient for him (setLightTevColorType_MAJI_sub: tevStr.AmbCol,
@@ -592,9 +592,9 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     const J3DGXColorS10 amb = {GXColorS10{s16(tpAmb ? tpAmb->r : 50),
                                           s16(tpAmb ? tpAmb->g : 50),
                                           s16(tpAmb ? tpAmb->b : 50), 0x7A}};
-    for (u16 i = 0; i < data->getMaterialNum(); i++) {
+    for (u16 i = 0; i < data->getMaterialNum(); ++i) {
       J3DMaterial* m = data->getMaterialNodePointer(i);
-      for (int k = 0; k < 6; k++) {
+      for (int k = 0; k < 6; ++k) {
         m->setLight(k + 2, &mOwnLights[k]);
       }
       J3DTevBlock* tb = m->getTevBlock();
@@ -640,7 +640,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
   // there is none), loaded once for the scene (dKy_GlobalLight_set) and never
   // per material: what his materials load there stays for everything TP draws
   // after them, so on_mat_packet_draw puts TP's back.
-  for (u16 i = 0; i < data->getMaterialNum(); i++) {
+  for (u16 i = 0; i < data->getMaterialNum(); ++i) {
     J3DMaterial* m = data->getMaterialNodePointer(i);
     m->setLight(1, mToonLight.get());
   }
@@ -655,7 +655,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
       // (J3DJoint::entryIn), so the others are hidden for this entry and WW's
       // own visibility is put back right after
       std::vector<u8> wasHidden(data->getMaterialNum());
-      for (u16 i = 0; i < data->getMaterialNum(); i++) {
+      for (u16 i = 0; i < data->getMaterialNum(); ++i) {
         J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
         wasHidden[i] = sh->checkFlag(J3DShpFlag_Visible) ? 1 : 0;
         // onlyMaterial: one name or a comma-separated list
@@ -677,7 +677,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
         }
       }
       mDoExt_modelEntryDL(model);
-      for (u16 i = 0; i < data->getMaterialNum(); i++) {
+      for (u16 i = 0; i < data->getMaterialNum(); ++i) {
         J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
         if (wasHidden[i]) {
           sh->hide();
@@ -706,7 +706,7 @@ void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
   // load lights 0 and 1 only)
   if (m && m->getColorBlock() &&
       m->getColorBlock()->getLight(2) == g_hdLink.own_light(0)) {
-    for (int k = 0; k < 6; k++) {
+    for (int k = 0; k < 6; ++k) {
       const J3DLightInfo& l = *g_hdLink.own_light(k)->getLightInfo();
       GXLightObj o;
       GXInitLightPos(&o, l.mLightPosition.x, l.mLightPosition.y,

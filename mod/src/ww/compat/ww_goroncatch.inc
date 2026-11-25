@@ -205,7 +205,7 @@ void zm_gc_lab_evbits() {
     }
     p = std::strchr(p, ',');
     if (p) {
-      p++;
+      ++p;
     }
   }
   const char* stage = ::dComIfGp_getStartStageName();
@@ -531,7 +531,7 @@ void zm_gc_trace_drawn(fopAc_ac_c* t, const cXyz& root, f32 w) {
                a->field_0x280c.getActor() == t && left > 0)) {
     s_after = 20;
   } else if (s_after > 0) {
-    s_after--;
+    --s_after;
   } else {
     return;
   }

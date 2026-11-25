@@ -93,7 +93,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   const u32 tpStages = tev->getTevStageNum(), tpTexGens = tg->getTexGenNum();
   u32 usedTex = 0;
   while (usedTex < cap && usedTex < 8 && tev->getTexNo(usedTex) != 0xFFFF) {
-    usedTex++;
+    ++usedTex;
   }
   if (cap == 0 || cbType != 'CLON' || tgType == 'TGNL' ||
       cb->getColorChanNum() > 1 || tpStages + 1 > cap || tpTexGens + 1 > 4 ||
@@ -119,7 +119,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   // the rod - and TP's lights); channel 1 is HD's: only his toon light, for the
   // ramp lookup
   cb->setColorChanNum(rcb->getColorChanNum());
-  for (u32 i = 2; i < 4; i++) {
+  for (u32 i = 2; i < 4; ++i) {
     if (J3DColorChan* c = rcb->getColorChan(i)) {
       cb->setColorChan(i, *c);
     }
@@ -144,7 +144,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     // slingshot has a second coordinate of its own: the lookup landed at 2 and
     // the stages sampled the ramp with it, drawing the slingshot invisible)
     tg->setTexGenNum(rtg->getTexGenNum());
-    for (u32 i = 1; i < rtg->getTexGenNum(); i++) {
+    for (u32 i = 1; i < rtg->getTexGenNum(); ++i) {
       tg->setTexCoord(i, rtg->getTexCoord(i));
     }
     // his toon recipe's band (its ramp lookup: the stage on coordinate 1) and
@@ -158,7 +158,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     const u8 rstages = rtev->getTevStageNum();
     u8 band = 0;
     while (band < rstages && rtev->getTevOrder(band)->mTexCoord != 1) {
-      band++;
+      ++band;
     }
     if (band + 4 > rstages) {
       band = u8(rstages - 4);
@@ -171,7 +171,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     const u8 tpKSel = tev->getTevKColorSel(0),
              tpKASel = tev->getTevKAlphaSel(0);
     tev->setTevStageNum(4);
-    for (u32 i = 0; i < 4; i++) {
+    for (u32 i = 0; i < 4; ++i) {
       tev->setTevStage(i, rtev->getTevStage(from[i]));
       tev->setTevOrder(i, rtev->getTevOrder(from[i]));
       tev->setTevKColorSel(i, rtev->getTevKColorSel(from[i]));
@@ -190,7 +190,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
       oi.field_0x3 = 0;
       tev->setTevOrder(1, J3DTevOrder(oi));
     }
-    for (u32 i = 0; i < 4; i++) {
+    for (u32 i = 0; i < 4; ++i) {
       tev->setTevKColor(i, rtev->getTevKColor(i));
       tev->setTevSwapModeTable(i, rtev->getTevSwapModeTable(i));
     }
@@ -289,7 +289,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
                        const ZmToonGear& gear = {}) {
   J3DModelData* cl = b->mpCLModel->getModelData();
   J3DMaterial* ref = nullptr;
-  for (u16 i = 0; i < cl->getMaterialNum() && ref == nullptr; i++) {
+  for (u16 i = 0; i < cl->getMaterialNum() && ref == nullptr; ++i) {
     J3DMaterial* m = cl->getMaterialNodePointer(i);
     J3DTexCoord* c1 = m->getTexGenBlock()->getTexCoord(1);
     // a toon material of his body (its stage count has grown with his lighting:
@@ -334,7 +334,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     const J3DGXColor* k1 = ref->getTevBlock()->getTevKColor(1);
     const f32 lo = gear.lo > 0.0f ? gear.lo : (k1 ? k1->r : 140) / 255.0f,
               hi = gear.hi > 0.0f ? gear.hi : 1.0f;
-    for (u32 i = 0; i < size; i++) {
+    for (u32 i = 0; i < size; ++i) {
       baked[0x20 + i] = u8(std::min(
           255.0f, (lo + (hi - lo) * baked[0x20 + i] / 255.0f) * 127.5f + 0.5f));
     }
@@ -344,7 +344,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
   // header + imageOffset
   const u16 n = tex->getNum();
   ResTIMG** olds = new ResTIMG*[n];
-  for (u16 i = 0; i < n; i++) {
+  for (u16 i = 0; i < n; ++i) {
     const ResTIMG* t = tex->getResTIMG(i);
     const u32 bytes = GXGetTexBufferSize(t->width, t->height, t->format,
                                          t->mipmapEnabled ? GX_TRUE : GX_FALSE,
@@ -365,7 +365,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
     }
   }
   tex->entryNum(n + 2);
-  for (u16 i = 0; i < n; i++) {
+  for (u16 i = 0; i < n; ++i) {
     tex->setResTIMG(i, *olds[i]);
   }
   tex->setResTIMG(n, *ramp);
@@ -373,7 +373,7 @@ int zm_toon_model_data(daPy_lk_c* b, J3DModelData* data, JKRHeap* heap,
   int done = 0;
   // material display lists load this model's textures (makeSharedDL)
   j3dSys.setTexture(tex);
-  for (u16 i = 0; i < data->getMaterialNum(); i++) {
+  for (u16 i = 0; i < data->getMaterialNum(); ++i) {
     done +=
         zm_toon_material(data->getMaterialNodePointer(i), ref, n, n + 1, gear)
             ? 1
@@ -400,7 +400,7 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
            : maxFrame == 1 ? off + 1
                            : off + maxFrame * (type == 0 ? 3 : 4);
   };
-  for (u32 i = 0; i < u32(joints) * 3; i++) {
+  for (u32 i = 0; i < u32(joints) * 3; ++i) {
     nS = std::max(nS, end(t[i].mScaleInfo));
     nR = std::max(nR, end(t[i].mRotationInfo));
     nT = std::max(nT, end(t[i].mTranslateInfo));
@@ -417,7 +417,7 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
   const f32 ps[3] = {p.mScale.x, p.mScale.y, p.mScale.z};
   const s16 pr[3] = {p.mRotation.x, p.mRotation.y, p.mRotation.z};
   const f32 pt[3] = {p.mTranslate.x, p.mTranslate.y, p.mTranslate.z};
-  for (int k = 0; k < 3; k++) {
+  for (int k = 0; k < 3; ++k) {
     s[nS + k] = ps[k];
     r[nR + k] = s16(pr[k] >> a->mDecShift);
     tr[nT + k] = pt[k];
@@ -458,7 +458,7 @@ J3DModelData* zm_sling_data(daPy_lk_c* b) {
   const u16 bcks[3] = {::dRes_ID_ALANM_BCK_PWAIT_e,
                        ::dRes_ID_ALANM_BCK_PRELORD_e,
                        ::dRes_ID_ALANM_BCK_PSHOOT_e};
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     u8* buf = (u8*)heap->alloc(0x2000, 0x20);
     if (buf &&
         JKRReadIdxResource(buf, 0x2000, bcks[i], ::dComIfGp_getAnmArchive())) {

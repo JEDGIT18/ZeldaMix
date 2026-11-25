@@ -12,16 +12,16 @@ bool crc_init = false;
 
 uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
   if (!crc_init) {
-    for (uint32_t i = 0; i < 256; i++) {
+    for (uint32_t i = 0; i < 256; ++i) {
       uint32_t v = i;
-      for (int k = 0; k < 8; k++) {
+      for (int k = 0; k < 8; ++k) {
         v = (v & 1) ? 0xEDB88320u ^ (v >> 1) : v >> 1;
       }
       crc_table[i] = v;
     }
     crc_init = true;
   }
-  for (size_t i = 0; i < n; i++) {
+  for (size_t i = 0; i < n; ++i) {
     c = crc_table[(c ^ d[i]) & 0xFF] ^ (c >> 8);
   }
   return c;
@@ -48,7 +48,7 @@ bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
                     uint32_t h) {
   std::vector<uint8_t> raw;
   raw.reserve(size_t(h) * (w * 4 + 1));
-  for (uint32_t y = 0; y < h; y++) {
+  for (uint32_t y = 0; y < h; ++y) {
     raw.push_back(0);
     raw.insert(raw.end(), rgba + size_t(y) * w * 4,
                rgba + size_t(y + 1) * w * 4);

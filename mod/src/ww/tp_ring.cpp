@@ -234,7 +234,7 @@ int combo_arrow(int btn) {
 // a WW arrow (TP's combo table doesn't know them: it would assert and read the
 // save past its 24 slots)
 bool combo_touches(int slot) {
-  for (int i = 0; i < SELECT_ITEM_NUM; i++) {
+  for (int i = 0; i < SELECT_ITEM_NUM; ++i) {
     const u8 sel = dComIfGs_getSelectItemIndex(i),
              mix = dComIfGs_getMixItemIndex(i);
     if (mix == kNone || !(is_ring_slot(sel) || is_ring_slot(mix))) {
@@ -272,7 +272,7 @@ void on_line_up(ModContext*, void* args, void* retval, void*) {
   u8 r = kNone;
   if (g_page == 1) {
     int n = 0;
-    for (int k = 0; k < kRingCount; k++) {
+    for (int k = 0; k < kRingCount; ++k) {
       if (!ww_item_owned(k)) {
         continue;
       }
@@ -438,7 +438,7 @@ void on_set_item(ModContext*, void* args, void*, void*) {
       r->field_0x6ad != kNone ? r->mItemSlots[r->field_0x6ad] : kNone;
   u8 mix0 = dComIfGs_getMixItemIndex(0);
   u8 mix1 = dComIfGs_getMixItemIndex(1);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; ++i) {
     r->setSelectItemForce(i);
   }
   r->checkExplainForce();
@@ -583,7 +583,7 @@ HookAction on_explain_draw(ModContext*, void* args, void*, void*) {
     return HOOK_CONTINUE;
   }
   e->field_0xd0 = e->field_0xc8;  // (TP: fetch the messages when this differs)
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; ++i) {
     if (e->mpNameText[i]) {
       copy_text(static_cast<J2DTextBox*>(e->mpNameText[i]->getPanePtr())
                     ->getStringPtr(),
@@ -611,7 +611,7 @@ void dump_panes(J2DPane* p, int depth) {
   }
   const u64 tag = p->mInfoTag;
   char t[9] = {};
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 8; ++i) {
     t[i] = char((tag >> (56 - 8 * i)) & 0xFF);
   }
   for (char& c : t) {
@@ -820,7 +820,7 @@ void on_read_tex(ModContext*, void* args, void* retval, void*) {
                                JUtility::TColor(255, 255, 255, 255));
         pics[n]->changeTexture(static_cast<ResTIMG*>(bufs[n]), 0);
       }
-      n++;
+      ++n;
     }
   } else if (name != nullptr && buf1 != nullptr && !icon(name).empty()) {
     const std::vector<u8>& d = icon(name);
@@ -853,7 +853,7 @@ void on_item_color(ModContext*, void* args, void*, void*) {
   // TP's bow colours, the arrow layer as it is
   if (item >= kTpBowFire && item <= kTpBowLight) {
     SetItemColor::g_orig(u8(dItemNo_BOW_e), p1, nullptr, nullptr, nullptr);
-    for (int k = 2; k <= 4; k++) {
+    for (int k = 2; k <= 4; ++k) {
       if (J2DPicture* p = mods::arg<J2DPicture*>(args, k)) {
         p->setBlackWhite(JUtility::TColor(0, 0, 0, 0),
                          JUtility::TColor(255, 255, 255, 255));
@@ -881,7 +881,7 @@ HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
   dMeter2_c* m = mods::arg<dMeter2_c*>(args, 0);
   lab_items();
   dekuleaf_lab();  // (ww/tp_dekuleaf.cpp: ZM_DEV_LEAFGALLERY)
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     const int a = ww_ring_arrow(i);
     if (a != g_lastArrow[i]) {
       // TP redraws the button (its item "changed")
@@ -893,7 +893,7 @@ HookAction on_meter_move_xy(ModContext*, void* args, void*, void*) {
   }
   const int charm = heros_charm_worn() ? 1 : 0;
   if (charm != g_lastCharm) {
-    for (int i = 0; i < 2 && g_lastCharm >= 0; i++) {
+    for (int i = 0; i < 2 && g_lastCharm >= 0; ++i) {
       // its icon: worn / not worn
       if (dComIfGp_getSelectItem(i) == kTpHerosCharm) {
         m->mItemStatus[2 * i] = 0xFE;
@@ -969,7 +969,7 @@ void lab_items() {
   }
   const std::string list = std::string(",") + e + ",";
   std::string got;
-  for (int i = 0; i < kRingCount; i++) {
+  for (int i = 0; i < kRingCount; ++i) {
     if (list == ",all," ||
         list.find(std::string(",") + kInfo[i].id + ",") != std::string::npos) {
       ww_item_grant(i);
@@ -988,10 +988,10 @@ void lab_items_xy() {
     return;
   }
   s_frames = -1;
-  for (int b = 0; b < 2; b++) {
+  for (int b = 0; b < 2; ++b) {
     const char* v =
         std::getenv(b == 0 ? "ZM_DEV_WWITEMS_X" : "ZM_DEV_WWITEMS_Y");
-    for (int i = 0; v != nullptr && i < kRingCount; i++) {
+    for (int i = 0; v != nullptr && i < kRingCount; ++i) {
       if (std::strcmp(v, kInfo[i].id) != 0 || !ww_item_owned(i)) {
         continue;
       }
@@ -1031,7 +1031,7 @@ void ww_item_take(int item) {
   }
   dComIfGs_offItemFirstBit(u8(kTpRingItem0 + item));
   // off X / Y too (TP's setSelectItem clears a button whose item is gone)
-  for (int b = 0; b < 2; b++) {
+  for (int b = 0; b < 2; ++b) {
     if (dComIfGs_getSelectItemIndex(b) == kRingSlot0 + item ||
         dComIfGs_getMixItemIndex(b) == kRingSlot0 + item) {
       dComIfGs_setMixItemIndex(b, kNone);
@@ -1040,7 +1040,7 @@ void ww_item_take(int item) {
   }
 }
 bool ww_ring_any_owned() {
-  for (int i = 0; i < kRingCount; i++) {
+  for (int i = 0; i < kRingCount; ++i) {
     if (ww_item_owned(i)) {
       return true;
     }

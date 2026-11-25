@@ -117,7 +117,7 @@ bool load() {
   if (!g_cur.data) {
     return false;
   }
-  for (int i = 0; i < YJ_NUM; i++) {
+  for (int i = 0; i < YJ_NUM; ++i) {
     u8* b = ww_res_load(std::string("always/") + kYjName[i] + ".bck");
     u8* p = ww_res_load(std::string("always/") + kYjName[i] + ".bpk");
     g_cur.bck[i] =

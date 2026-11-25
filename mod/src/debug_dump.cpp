@@ -17,7 +17,7 @@ void dump_tp_link_materials(daAlink_c* link) {
   }
   done = true;
   J3DModelData* md = link->mpLinkModel->getModelData();
-  for (u16 i = 0; i < md->getMaterialNum() && i < 6; i++) {
+  for (u16 i = 0; i < md->getMaterialNum() && i < 6; ++i) {
     J3DMaterial* m = md->getMaterialNodePointer(i);
     J3DColorBlock* cb = m->getColorBlock();
     J3DTevBlock* tb = m->getTevBlock();
@@ -25,7 +25,7 @@ void dump_tp_link_materials(daAlink_c* link) {
     std::string line =
         fmt::format("TP mat {} '{}' chans {} :", int(i),
                     md->getMaterialName()->getName(i), int(chans));
-    for (u32 c = 0; c < 4; c++) {
+    for (u32 c = 0; c < 4; ++c) {
       J3DColorChan* ch = cb->getColorChan(c);
       if (!ch) {
         continue;
@@ -39,7 +39,7 @@ void dump_tp_link_materials(daAlink_c* link) {
     line +=
         fmt::format(" matcol({},{},{})", int(mc->r), int(mc->g), int(mc->b));
     line += fmt::format(" stages {}:", int(tb->getTevStageNum()));
-    for (u32 s = 0; s < tb->getTevStageNum(); s++) {
+    for (u32 s = 0; s < tb->getTevStageNum(); ++s) {
       J3DTevStage* st = tb->getTevStage(s);
       J3DTevOrder* o = tb->getTevOrder(s);
       const J3DTevOrderInfo& oi = o->getTevOrderInfo();

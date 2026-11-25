@@ -254,7 +254,7 @@ void zm_item_unset_check(daPy_lk_c* b) {
   if (held >= daPy_lk_c::daPyItem_NONE_e) {
     return;
   }
-  for (int btn = 0; btn < 2; btn++) {
+  for (int btn = 0; btn < 2; ++btn) {
     if (dComIfGp_getSelectItem(btn) == held) {
       return;
     }

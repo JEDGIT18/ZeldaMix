@@ -188,7 +188,7 @@ bool zm_has_material(J3DModelData* md, const char* name) {
   if (!names) {
     return false;
   }
-  for (u16 i = 0; i < md->getMaterialNum(); i++) {
+  for (u16 i = 0; i < md->getMaterialNum(); ++i) {
     if (std::strcmp(names->getName(i), name) == 0) {
       return true;
     }

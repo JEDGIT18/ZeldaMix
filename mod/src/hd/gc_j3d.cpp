@@ -34,7 +34,7 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
     const size_t n = nodeOff + size_t(node) * 0x10;
     const uint16_t count = v.u16(n + 0xA);
     const uint32_t first = v.u32(n + 0xC);
-    for (uint32_t i = first; i < first + count; i++) {
+    for (uint32_t i = first; i < first + count; ++i) {
       const size_t e = entOff + size_t(i) * 0x14;
       const uint8_t flags = v.u8(e + 4);
       const std::string name = v.cstr(strOff + v.u16(e + 6));
@@ -62,7 +62,7 @@ namespace {
 std::vector<std::string> name_table(const View& v, size_t off) {
   std::vector<std::string> out;
   const uint16_t n = v.u16(off);
-  for (uint16_t i = 0; i < n; i++) {
+  for (uint16_t i = 0; i < n; ++i) {
     out.push_back(v.cstr(off + v.u16(off + 4 + size_t(i) * 4 + 2)));
   }
   return out;
@@ -137,7 +137,7 @@ Model read_model(const Bytes& j3d) {
     }
   }
   std::vector<Mtx34> local(nj);
-  for (uint16_t i = 0; i < nj; i++) {
+  for (uint16_t i = 0; i < nj; ++i) {
     const size_t j = jdata + size_t(v.u16(jremap + 2 * size_t(i))) * 0x40;
     const std::array<float, 3> s{v.f32(j + 4), v.f32(j + 8), v.f32(j + 0xC)};
     const float k = 3.14159265358979f / 32768.0f;
@@ -160,7 +160,7 @@ Model read_model(const Bytes& j3d) {
     done[size_t(i)] = 1;
     return m.bindWorld[size_t(i)];
   };
-  for (int i = 0; i < nj; i++) {
+  for (int i = 0; i < nj; ++i) {
     world_of(world_of, i, 0);
   }
 
@@ -173,9 +173,9 @@ Model read_model(const Bytes& j3d) {
   const size_t evCnt = ev + v.u32(ev + 0xC), evIdx = ev + v.u32(ev + 0x10),
                evW = ev + v.u32(ev + 0x14);
   std::vector<std::vector<std::pair<int, float>>> envs(nev);
-  for (uint16_t i = 0, k = 0; i < nev; i++) {
+  for (uint16_t i = 0, k = 0; i < nev; ++i) {
     const uint8_t c = v.u8(evCnt + i);
-    for (uint8_t q = 0; q < c; q++, k++) {
+    for (uint8_t q = 0; q < c; ++q, ++k) {
       envs[i].push_back(
           {v.u16(evIdx + 2 * size_t(k)), v.f32(evW + 4 * size_t(k))});
     }
@@ -198,7 +198,7 @@ Model read_model(const Bytes& j3d) {
   const size_t vo = chunk["VTX1"];
   const size_t fmtOff = vo + v.u32(vo + 8);
   uint32_t arr[13];
-  for (int i = 0; i < 13; i++) {
+  for (int i = 0; i < 13; ++i) {
     arr[i] = v.u32(vo + 0xC + 4 * size_t(i));
   }
   struct Fmt {
@@ -245,7 +245,7 @@ Model read_model(const Bytes& j3d) {
       scale =
           f.type == 1 ? 1.0f / 64.0f : (f.type == 3 ? 1.0f / 16384.0f : scale);
     }
-    for (int c = 0; c < comps; c++) {
+    for (int c = 0; c < comps; ++c) {
       const size_t o = base + (size_t(index) * size_t(comps) + size_t(c)) * sz;
       switch (f.type) {
         case 0: out[c] = float(v.u8(o)) * scale; break;
@@ -261,11 +261,11 @@ Model read_model(const Bytes& j3d) {
     const size_t base = vo + arr[slot_of(attr)];
     out[0] = out[1] = out[2] = out[3] = 1.0f;
     if (f.type == 5) {
-      for (int c = 0; c < 4; c++) {
+      for (int c = 0; c < 4; ++c) {
         out[c] = v.u8(base + size_t(index) * 4 + size_t(c)) / 255.0f;
       }
     } else if (f.type == 2) {
-      for (int c = 0; c < 3; c++) {
+      for (int c = 0; c < 3; ++c) {
         out[c] = v.u8(base + size_t(index) * 3 + size_t(c)) / 255.0f;
       }
     }
@@ -293,7 +293,7 @@ Model read_model(const Bytes& j3d) {
   const size_t sInit = so + v.u32(so + 0xC), sDesc = so + v.u32(so + 0x18),
                sMtxT = so + v.u32(so + 0x1C), sDl = so + v.u32(so + 0x20),
                sMtxI = so + v.u32(so + 0x24), sDrawI = so + v.u32(so + 0x28);
-  for (uint16_t s = 0; s < ns; s++) {
+  for (uint16_t s = 0; s < ns; ++s) {
     const size_t e = sInit + size_t(s) * 0x28;
     const uint16_t groups = v.u16(e + 2), descOff = v.u16(e + 4),
                    mtxIdx = v.u16(e + 6), drawIdx = v.u16(e + 8);
@@ -309,14 +309,14 @@ Model read_model(const Bytes& j3d) {
     out.name = "gc_shape" + std::to_string(s);
     out.material = uint32_t(std::max(0, shapeMat.count(s) ? shapeMat[s] : 0));
     uint16_t cur[10] = {};
-    for (uint16_t g = 0; g < groups; g++) {
+    for (uint16_t g = 0; g < groups; ++g) {
       const size_t mi = sMtxI + (size_t(mtxIdx) + g) * 8;
       const uint16_t use = v.u16(mi), mcount = v.u16(mi + 2);
       const uint32_t first = v.u32(mi + 4);
       if (mcount == 0) {
         cur[0] = use;
       }
-      for (uint16_t c = 0; c < mcount && c < 10; c++) {
+      for (uint16_t c = 0; c < mcount && c < 10; ++c) {
         const uint16_t d = v.u16(sMtxT + 2 * (size_t(first) + c));
         if (d != 0xFFFF) {
           cur[c] = d;
@@ -329,7 +329,7 @@ Model read_model(const Bytes& j3d) {
       while (p < end) {
         const uint8_t op = v.u8(p);
         if (op == 0) {
-          p++;
+          ++p;
           continue;
         }
         const uint8_t prim = op & 0xF8;
@@ -339,7 +339,7 @@ Model read_model(const Bytes& j3d) {
         const uint16_t n = v.u16(p + 1);
         p += 3;
         std::vector<uint32_t> ids;
-        for (uint16_t k = 0; k < n; k++) {
+        for (uint16_t k = 0; k < n; ++k) {
           std::map<uint32_t, uint32_t> vals;
           for (const auto& [a, t] : desc) {
             if (t == 1 || t == 2) {
@@ -382,7 +382,7 @@ Model read_model(const Bytes& j3d) {
             W[0] = 1.0f;
           } else {  // weighted: model space already; up to 4 influences
             float sum = 0;
-            for (size_t q = 0; q < js.size() && q < 4; q++) {
+            for (size_t q = 0; q < js.size() && q < 4; ++q) {
               J[q] = js[q].first;
               W[q] = js[q].second;
               sum += W[q];
@@ -412,7 +412,7 @@ Model read_model(const Bytes& j3d) {
             tri(ids[k], ids[k + 1], ids[k + 2]);
           }
         } else if (prim == 0x98) {
-          for (size_t k = 0; k + 2 < ids.size(); k++) {
+          for (size_t k = 0; k + 2 < ids.size(); ++k) {
             if (k & 1) {
               tri(ids[k + 1], ids[k], ids[k + 2]);
             } else {
@@ -420,7 +420,7 @@ Model read_model(const Bytes& j3d) {
             }
           }
         } else {
-          for (size_t k = 1; k + 1 < ids.size(); k++) {
+          for (size_t k = 1; k + 1 < ids.size(); ++k) {
             tri(ids[0], ids[k], ids[k + 1]);
           }
         }
@@ -516,14 +516,14 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
     for (uint32_t bx = 0; bx < w; bx += uint32_t(bw)) {
       if (fmt == 6) {  // RGBA8: AR plane then GB plane
         uint8_t px[16][4];
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 16; ++i) {
           px[i][3] = v.u8(p + 2 * size_t(i));
           px[i][0] = v.u8(p + 2 * size_t(i) + 1);
           px[i][1] = v.u8(p + 32 + 2 * size_t(i));
           px[i][2] = v.u8(p + 32 + 2 * size_t(i) + 1);
         }
         p += 64;
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < 16; ++i) {
           const uint32_t x = bx + uint32_t(i % 4), y = by + uint32_t(i / 4);
           if (x < w && y < h) {
             std::memcpy(&rgba[(size_t(y) * w + x) * 4], px[i], 4);
@@ -532,14 +532,14 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
         continue;
       }
       if (fmt == 0xE) {  // CMPR: four DXT1 sub-blocks
-        for (int sb = 0; sb < 4; sb++) {
+        for (int sb = 0; sb < 4; ++sb) {
           const uint16_t c0 = v.u16(p), c1 = v.u16(p + 2);
           const uint32_t bits = v.u32(p + 4);
           p += 8;
           uint8_t c[4][4];
           rgb565(c0, c[0]);
           rgb565(c1, c[1]);
-          for (int k = 0; k < 3; k++) {
+          for (int k = 0; k < 3; ++k) {
             if (c0 > c1) {
               c[2][k] = uint8_t((2 * c[0][k] + c[1][k]) / 3);
               c[3][k] = uint8_t((c[0][k] + 2 * c[1][k]) / 3);
@@ -550,7 +550,7 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
           }
           c[2][3] = 255;
           c[3][3] = c0 > c1 ? 255 : 0;
-          for (int i = 0; i < 16; i++) {
+          for (int i = 0; i < 16; ++i) {
             const uint32_t x = bx + uint32_t((sb & 1) * 4 + i % 4),
                            y = by + uint32_t((sb >> 1) * 4 + i / 4);
             const int sel = int((bits >> (30 - 2 * i)) & 3);
@@ -561,8 +561,8 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
         }
         continue;
       }
-      for (int ty = 0; ty < bh; ty++) {
-        for (int tx = 0; tx < bw; tx++) {
+      for (int ty = 0; ty < bh; ++ty) {
+        for (int tx = 0; tx < bw; ++tx) {
           uint8_t o[4] = {0, 0, 0, 255};
           const int i = ty * bw + tx;
           switch (fmt) {

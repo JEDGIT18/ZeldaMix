@@ -61,7 +61,7 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
                          ? ::dBomb_c::createWaterBombPlayer(&pos)
                          : ::dBomb_c::createNormalBombPlayer(&pos);
   if (bomb != nullptr) {
-    ::daAlink_getAlinkActorClass()->mActiveBombNum++;  // TP: mActiveBombNum++
+    ++::daAlink_getAlinkActorClass()->mActiveBombNum;  // TP: mActiveBombNum++
     // his WW look (below) on normal bombs; Water Bombs stay TP's own (user:
     // Wind Waker has none)
     if (tpItem != ::dItemNo_WATER_BOMB_e) {
@@ -328,7 +328,7 @@ BOOL daPy_lk_c::procZmBombPut() {
     fopAc_ac_c* insect = ::dBomb_c::createInsectBombPlayer(&pos);
     if (insect != nullptr) {
       // TP: field_0x2fcf++ (live bomblings)
-      ::daAlink_getAlinkActorClass()->field_0x2fcf++;
+      ++::daAlink_getAlinkActorClass()->field_0x2fcf;
       zm_bomb_use(s_zmBombPutUse);
     }
     ::zm::dev("bomb: TP bombling set down for button {} -> {}", s_zmBombPutUse,

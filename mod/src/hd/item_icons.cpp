@@ -48,9 +48,9 @@ Img from_rgba(const BflimImage& b) {
   i.w = int(b.width);
   i.h = int(b.height);
   i.px.resize(size_t(i.w) * i.h * 4);
-  for (size_t p = 0; p < size_t(i.w) * i.h; p++) {
+  for (size_t p = 0; p < size_t(i.w) * i.h; ++p) {
     const float a = b.rgba[p * 4 + 3] / 255.0f;
-    for (int c = 0; c < 3; c++) {
+    for (int c = 0; c < 3; ++c) {
       i.px[p * 4 + c] = b.rgba[p * 4 + c] / 255.0f * a;
     }
     i.px[p * 4 + 3] = a;
@@ -67,24 +67,24 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
   d.h = dh;
   d.px.assign(size_t(dw) * dh * 4, 0.0f);
   const float fx = sw / dw, fy = sh / dh;
-  for (int y = 0; y < dh; y++) {
-    for (int x = 0; x < dw; x++) {
+  for (int y = 0; y < dh; ++y) {
+    for (int x = 0; x < dw; ++x) {
       const float x0 = sx0 + x * fx, x1 = x0 + fx, y0 = sy0 + y * fy,
                   y1 = y0 + fy;
       float acc[4] = {0, 0, 0, 0}, wsum = 0;
-      for (int yy = int(std::floor(y0)); yy < int(std::ceil(y1)); yy++) {
+      for (int yy = int(std::floor(y0)); yy < int(std::ceil(y1)); ++yy) {
         if (yy < 0 || yy >= s.h) {
           continue;
         }
         const float wy = std::min(y1, float(yy + 1)) - std::max(y0, float(yy));
-        for (int xx = int(std::floor(x0)); xx < int(std::ceil(x1)); xx++) {
+        for (int xx = int(std::floor(x0)); xx < int(std::ceil(x1)); ++xx) {
           if (xx < 0 || xx >= s.w) {
             continue;
           }
           const float wgt =
               wy * (std::min(x1, float(xx + 1)) - std::max(x0, float(xx)));
           const float* p = s.at(xx, yy);
-          for (int c = 0; c < 4; c++) {
+          for (int c = 0; c < 4; ++c) {
             acc[c] += p[c] * wgt;
           }
           wsum += wgt;
@@ -94,7 +94,7 @@ Img resample(const Img& s, float sx0, float sy0, float sw, float sh, int dw,
       // outside the source counts as transparent (a non-square source centred
       // in a square)
       const float area = fx * fy;
-      for (int c = 0; c < 4; c++) {
+      for (int c = 0; c < 4; ++c) {
         q[c] = wsum > 0 ? acc[c] / area : 0.0f;
       }
     }
@@ -111,15 +111,15 @@ Img fit(const Img& s, int size) {
 
 // "over" composite of `top` placed at (ox, oy) on `base` (premultiplied)
 void over(Img& base, const Img& top, int ox, int oy) {
-  for (int y = 0; y < top.h; y++) {
-    for (int x = 0; x < top.w; x++) {
+  for (int y = 0; y < top.h; ++y) {
+    for (int x = 0; x < top.w; ++x) {
       const int bx = ox + x, by = oy + y;
       if (bx < 0 || by < 0 || bx >= base.w || by >= base.h) {
         continue;
       }
       const float* t = top.at(x, y);
       float* b = base.at(bx, by);
-      for (int c = 0; c < 4; c++) {
+      for (int c = 0; c < 4; ++c) {
         b[c] = t[c] + b[c] * (1.0f - t[3]);
       }
     }
@@ -159,18 +159,18 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
   std::vector<Box> bs{{0, cols.size()}};
   auto range = [&](const Box& bx, int ch) {
     int lo = 999, hi = -1;
-    for (size_t i = bx.b; i < bx.e; i++) {
+    for (size_t i = bx.b; i < bx.e; ++i) {
       lo = std::min(lo, cols[i].c[ch]), hi = std::max(hi, cols[i].c[ch]);
     }
     return hi - lo;
   };
   while (int(bs.size()) < boxes) {
     int best = -1, bestCh = 0, bestR = 0;
-    for (int i = 0; i < int(bs.size()); i++) {
+    for (int i = 0; i < int(bs.size()); ++i) {
       if (bs[i].e - bs[i].b < 2) {
         continue;
       }
-      for (int ch = 0; ch < 4; ch++) {
+      for (int ch = 0; ch < 4; ++ch) {
         // alpha edges matter on the frame
         const int r = range(bs[i], ch) * (ch == 3 ? 2 : 1);
         if (r > bestR) {
@@ -186,10 +186,10 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
         cols.begin() + bx.b, cols.begin() + bx.e,
         [&](const Px& a, const Px& b) { return a.c[bestCh] < b.c[bestCh]; });
     size_t total = 0, half = 0, mid = bx.b + 1;
-    for (size_t i = bx.b; i < bx.e; i++) {
+    for (size_t i = bx.b; i < bx.e; ++i) {
       total += cols[i].n;
     }
-    for (size_t i = bx.b; i < bx.e - 1; i++) {
+    for (size_t i = bx.b; i < bx.e - 1; ++i) {
       half += cols[i].n;
       if (half * 2 >= total) {
         mid = i + 1;
@@ -203,8 +203,8 @@ std::vector<std::array<int, 4>> median_cut(std::vector<Px> cols, int boxes) {
   for (const Box& bx : bs) {
     double s[4] = {0, 0, 0, 0};
     size_t n = 0;
-    for (size_t i = bx.b; i < bx.e; i++) {
-      for (int ch = 0; ch < 4; ch++) {
+    for (size_t i = bx.b; i < bx.e; ++i) {
+      for (int ch = 0; ch < 4; ++ch) {
         s[ch] += double(cols[i].c[ch]) * cols[i].n;
       }
       n += cols[i].n;
@@ -222,20 +222,20 @@ Bytes write_ci8(const Img& img) {
   const int w = img.w, h = img.h;
   std::vector<std::array<int, 4>> straight(size_t(w) * h);
   std::map<uint16_t, int> uniq;
-  for (int y = 0; y < h; y++) {
-    for (int x = 0; x < w; x++) {
+  for (int y = 0; y < h; ++y) {
+    for (int x = 0; x < w; ++x) {
       const float* p = img.at(x, y);
       const float a = std::clamp(p[3], 0.0f, 1.0f);
       std::array<int, 4> c{0, 0, 0, 0};
       if (a > 0.0f) {
-        for (int k = 0; k < 3; k++) {
+        for (int k = 0; k < 3; ++k) {
           c[k] = int(std::clamp(p[k] / a, 0.0f, 1.0f) * 255.0f + 0.5f);
         }
         c[3] = int(a * 255.0f + 0.5f);
       }
       straight[size_t(y) * w + x] = c;
       if (c[3] >= 16) {
-        uniq[rgb5a3(c[0], c[1], c[2], c[3])]++;
+        ++uniq[rgb5a3(c[0], c[1], c[2], c[3])];
       }
     }
   }
@@ -256,7 +256,7 @@ Bytes write_ci8(const Img& img) {
   }
   pal.resize(256, 0x0000);
   std::vector<std::array<int, 4>> palC(256);
-  for (int i = 0; i < 256; i++) {
+  for (int i = 0; i < 256; ++i) {
     palC[i] = rgb5a3_rgba(pal[i]);
   }
   auto nearest = [&](const std::array<int, 4>& c) {
@@ -265,9 +265,9 @@ Bytes write_ci8(const Img& img) {
     }
     int best = 1;
     long bestD = -1;
-    for (int i = 1; i < 256; i++) {
+    for (int i = 1; i < 256; ++i) {
       long d = 0;
-      for (int k = 0; k < 4; k++) {
+      for (int k = 0; k < 4; ++k) {
         const long e = (c[k] - palC[i][k]) * (k == 3 ? 2 : 1);
         d += e * e;
       }
@@ -283,7 +283,7 @@ Bytes write_ci8(const Img& img) {
     out[o + 1] = uint8_t(v);
   };
   auto be32 = [&](size_t o, uint32_t v) {
-    for (int k = 0; k < 4; k++) {
+    for (int k = 0; k < 4; ++k) {
       out[o + k] = uint8_t(v >> (24 - 8 * k));
     }
   };
@@ -301,15 +301,15 @@ Bytes write_ci8(const Img& img) {
   out[0x15] = 1;
   out[0x18] = 1;  // mipmap count
   be32(0x1C, 0x220);
-  for (int i = 0; i < 256; i++) {
+  for (int i = 0; i < 256; ++i) {
     be16(0x20 + 2 * size_t(i), pal[i]);
   }
   // C8 texels: 8x4 tiles, row-major tiles, row-major texels inside
   size_t o = 0x220;
   for (int ty = 0; ty < h; ty += 4) {
     for (int tx = 0; tx < w; tx += 8) {
-      for (int y = ty; y < ty + 4; y++) {
-        for (int x = tx; x < tx + 8; x++) {
+      for (int y = ty; y < ty + 4; ++y) {
+        for (int x = tx; x < tx + 8; ++x) {
           out[o++] = uint8_t(nearest(straight[size_t(y) * w + x]));
         }
       }
@@ -339,8 +339,8 @@ Bytes find_pack(const std::string& gameDir) {
 // TP's own icons (critic r1)
 Img crop(const Img& img) {
   int x0 = img.w, y0 = img.h, x1 = -1, y1 = -1;
-  for (int y = 0; y < img.h; y++) {
-    for (int x = 0; x < img.w; x++) {
+  for (int y = 0; y < img.h; ++y) {
+    for (int x = 0; x < img.w; ++x) {
       if (img.at(x, y)[3] > 0.05f) {
         x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x),
         y1 = std::max(y1, y);
@@ -421,15 +421,15 @@ struct Msbt {
     be = d[8] == 0xFE;
     const int n = u16(0x0E);
     size_t off = 0x20;
-    for (int i = 0; i < n && off + 0x10 <= d.size(); i++) {
+    for (int i = 0; i < n && off + 0x10 <= d.size(); ++i) {
       const uint32_t sz = u32(off + 4);
       const size_t body = off + 0x10;
       if (std::memcmp(&d[off], "LBL1", 4) == 0) {
         const uint32_t slots = u32(body);
-        for (uint32_t k = 0; k < slots; k++) {
+        for (uint32_t k = 0; k < slots; ++k) {
           const uint32_t nl = u32(body + 4 + 8 * k), lo = u32(body + 8 + 8 * k);
           size_t p = body + lo;
-          for (uint32_t m = 0; m < nl; m++) {
+          for (uint32_t m = 0; m < nl; ++m) {
             const int len = d[p];
             labels[std::string(reinterpret_cast<const char*>(&d[p + 1]), len)] =
                 u32(p + 1 + len);
@@ -499,7 +499,7 @@ std::string clean_text(const std::u16string& m) {
   }
   std::vector<std::string> keep;  // sentences
   size_t st = 0;
-  for (size_t i = 0; i <= s.size(); i++) {
+  for (size_t i = 0; i <= s.size(); ++i) {
     const bool end =
         i == s.size() || ((s[i] == '.' || s[i] == '!' || s[i] == '?') &&
                           (i + 1 == s.size() || s[i + 1] == ' '));

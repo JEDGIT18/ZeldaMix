@@ -26,7 +26,7 @@ class JAIZelAnime {
     if (mpData) {
       mDataCounter = 0;
       mDataCounterInc = s32(direction);
-      for (; i < count(); i++) {
+      for (; i < count(); ++i) {
         if (startFrame(i) >= loopEnd) {
           break;
         }
@@ -139,7 +139,7 @@ class JAIZelAnime {
       return;
     }
     s32 n = 0;
-    for (u32 i = 0; i < count(); i++, n++) {
+    for (u32 i = 0; i < count(); ++i, ++n) {
       if (startFrame(i) >= position) {
         break;
       }
@@ -225,7 +225,7 @@ class JAIZelAnime {
   void play(f32 speed) {
     const u32 e = u32(mDataCounter);
     u32 i = 0;
-    for (; i < 8; i++) {
+    for (; i < 8; ++i) {
       if (!mSlots[i].playing) {
         break;
       }

@@ -279,7 +279,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   const int last = s_bdLastProc;
   s_bdLastProc = tpProc;
   s_bdPuppetFrame = true;
-  s_bdPuppetFrames++;
+  ++s_bdPuppetFrames;
   if (tpProc == ::daAlink_c::PROC_BACK_JUMP && zm_board_proc(last)) {
     s_bdBackJump = true;
   }
@@ -378,7 +378,7 @@ bool zm_puppet_board(daPy_lk_c* b, int tpProc, int& puppetAnm) {
   if (s_bdLand > 0) {  // down to the crouch and back up over 10 frames
     const f32 t = f32(s_bdLand) / 10.0f;
     f = f + (1.0f - f) * std::sin(t * 3.1415926f);
-    s_bdLand--;
+    --s_bdLand;
   }
   b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(0.0f);
   b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setFrame(f);

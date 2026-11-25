@@ -559,7 +559,7 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       // distance from the player
       const fopAc_ac_c* p = daPy_getPlayerActorClass();
       f32 h[3] = {}, d[3] = {};
-      for (int i = 0; i < 3; i++) {
+      for (int i = 0; i < 3; ++i) {
         const cXyz c = const_cast<e_mf_class*>(e)->field_0xa7c[i].GetC();
         h[i] = c.y - a->current.pos.y;
         d[i] =
@@ -580,7 +580,7 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       const e_dn_class* e = reinterpret_cast<const e_dn_class*>(a);
       const fopAc_ac_c* p = daPy_getPlayerActorClass();
       f32 h[3] = {}, d[3] = {};
-      for (int i = 0; i < 3; i++) {
+      for (int i = 0; i < 3; ++i) {
         const cXyz c = const_cast<e_dn_class*>(e)->cc_sph[i].GetC();
         h[i] = c.y - a->current.pos.y;
         d[i] =
@@ -601,7 +601,7 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
           const_cast<b_gnd_class*>(static_cast<const b_gnd_class*>(a));
       const fopAc_ac_c* p = daPy_getPlayerActorClass();
       f32 h[3] = {}, d[3] = {};
-      for (int i = 0; i < 3; i++) {
+      for (int i = 0; i < 3; ++i) {
         // (his damage spheres: eyes, joints 2 and 1, :4362-4385 - moved away
         // while his timer runs)
         cXyz c = a->eyePos;
@@ -632,7 +632,7 @@ const char* tp_parry_state(const fopAc_ac_c* a) {
       const e_rdb_class* e = reinterpret_cast<const e_rdb_class*>(a);
       const fopAc_ac_c* p = daPy_getPlayerActorClass();
       f32 h[3], d[3];
-      for (int i = 0; i < 3; i++) {
+      for (int i = 0; i < 3; ++i) {
         const cXyz c = const_cast<e_rdb_class*>(e)->field_0x944[i].GetC();
         h[i] = c.y - a->current.pos.y;
         d[i] =
@@ -751,10 +751,10 @@ void gnd_lab(b_gnd_class* g) {
   ::zm::dev("gnd lab: attack mode {} at dist {:.0f}", int(g->mMoveMode),
             g->mPlayerDistXZ);
   while (*s_at != 0 && *s_at != ',') {
-    s_at++;
+    ++s_at;
   }
   if (*s_at == ',') {
-    s_at++;
+    ++s_at;
   }
 }
 
@@ -881,12 +881,12 @@ void gg_scan(const fopAc_ac_c* link) {
 
 void tp_parry_lab(const fopAc_ac_c* link) {
   static int s_frame = 0;
-  s_frame++;
+  ++s_frame;
   gnd_scan(link);
   gg_scan(link);
   if (static const bool s_labels = std::getenv("ZM_DEV_PARRYLABELS") != nullptr;
       s_labels && s_frame == 60) {
-    for (u32 i = 0; i < sizeof(kActionMsg) / sizeof(kActionMsg[0]); i++) {
+    for (u32 i = 0; i < sizeof(kActionMsg) / sizeof(kActionMsg[0]); ++i) {
       if (kActionMsg[i] == 0) {
         continue;
       }

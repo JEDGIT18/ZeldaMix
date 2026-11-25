@@ -125,7 +125,7 @@ const s16 kBosses[] = {
 }  // namespace
 
 int charm_boss_rank(s16 name) {
-  for (int i = 0; i < int(sizeof(kBosses) / sizeof(kBosses[0])); i++) {
+  for (int i = 0; i < int(sizeof(kBosses) / sizeof(kBosses[0])); ++i) {
     if (kBosses[i] == name) {
       return i;
     }
@@ -153,7 +153,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         for (fpc_ProcID id : b->mTentacleIDs) {
           const fopAc_ac_c* t = fopAcM_SearchByID(id);
           if (t == nullptr || t->health <= 0) {
-            dead++;
+            ++dead;
           }
         }
         units = f32(dead);
@@ -314,7 +314,7 @@ bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o) {
         int downs = b->field_0x1e0c;
         // (a down this frame: health already 100)
         if (b->mActionMode == 21 && b->mMoveMode == 0 && downs < 3) {
-          downs++;
+          ++downs;
         }
         f32 sw;
         if (b->mActionMode == 22) {
@@ -510,7 +510,7 @@ void charm_boss_poke(fopAc_ac_c* a) {
     }
     case fpcNm_E_GOB_e: {
       e_gob_class* b = static_cast<e_gob_class*>(a);
-      b->field_0x6d8++;
+      ++b->field_0x6d8;
       dev("lab: Dangoro falls {}", int(b->field_0x6d8));
       return;
     }

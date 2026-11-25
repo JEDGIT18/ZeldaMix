@@ -86,7 +86,7 @@ void zm_magic_armor_frame(daPy_lk_c* b) {
       s_armorDrainWait = 10;
       ::dComIfGp_setItemRupeeCount(-1);
     } else {
-      s_armorDrainWait--;
+      --s_armorDrainWait;
     }
   }
   const int on = ::dComIfGs_getRupee() != 0 ? 1 : 0;

@@ -91,7 +91,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
     sw->actor.eyePos = sw->actor.home.pos;
     sw->field_0x576 = 2;
     sw->field_0x57a[1] = 120;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; ++i) {
       sw->field_0x5a8[i].field_0x0 = 10;
       sw->field_0x5a8[i].field_0x28.x = -0x8000;
     }
@@ -214,7 +214,7 @@ bool zm_monkey_grip(cXyz* out) {
   if (!s_found) {
     s_found = true;
     int n = 0;
-    for (u16 j = 0; j < data->getJointNum(); j++) {
+    for (u16 j = 0; j < data->getJointNum(); ++j) {
       const char* nm = data->getJointName()->getName(j);
       if (nm != nullptr && n < 2) {
         std::string l(nm);

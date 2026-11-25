@@ -103,6 +103,6 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
 // while events may start
 void zm_midna_tick(::daAlink_c* a) {
   if (a->mMidnaTalkDelayTimer != 0 && ::dComIfGp_getEvent()->isOrderOK()) {
-    a->mMidnaTalkDelayTimer--;
+    --a->mMidnaTalkDelayTimer;
   }
 }

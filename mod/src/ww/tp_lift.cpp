@@ -117,7 +117,7 @@ void ww_lift_frame(daAlink_c* a) {
           a->getBaseAnimeFrameRate(), d.y, d.absXZ(), cyl.GetR(), cyl.GetH());
       // (TP Link's body: his 3 TG cylinders, from his feet)
       if (!ww_link_active() && fopAcM_checkCarryNow(w)) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 3; ++i) {
           const cXyz c = a->mTgCyls[i].GetC() - a->current.pos;
           const f32 ahead =
               c.x * cM_ssin(a->shape_angle.y) + c.z * cM_scos(a->shape_angle.y);
@@ -200,7 +200,7 @@ static void* dev_cannon_watch(void* a, void*) {
   static fpc_ProcID s_ids[8] = {};
   const u32 key = u32(c->mIronBallId != -1) | (u32(u16(c->mStartBomb)) << 1) |
                   (u32(c->eventInfo.mCommand) << 17);
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 8; ++i) {
     if (s_ids[i] != fopAcM_GetID(c) && s_ids[i] != 0) {
       continue;
     }
@@ -386,7 +386,7 @@ void dev_carry_spawn(daAlink_c* link) {
     dist = f32(std::atof(c + 1));
   }
   int i = 0;
-  for (const char* p = s_v; *p != '\0' && *p != ':'; i++) {
+  for (const char* p = s_v; *p != '\0' && *p != ':'; ++i) {
     const char* end = p + std::strcspn(p, ",:");
     // kind@frame: made that many frames after his start (default 100)
     const char* at = std::find(p, end, '@');

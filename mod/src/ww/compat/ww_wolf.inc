@@ -110,11 +110,11 @@ int zm_wolf_parse(const char* s, ZmWolfSeg* out) {
     v[n++] = x;
     s = e;
     while (*s == ',' || *s == ' ' || *s == ';') {
-      s++;
+      ++s;
     }
   }
   const int segs = n / 5;
-  for (int i = 0; i < segs; i++) {
+  for (int i = 0; i < segs; ++i) {
     out[i] = {int(v[i * 5]), v[i * 5 + 1], v[i * 5 + 2], v[i * 5 + 3],
               v[i * 5 + 4]};
   }
@@ -242,7 +242,7 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
   }
   int i = 0;
   while (i + 1 < n && s_wf.frame >= segs[i + 1].tpFrom) {
-    i++;
+    ++i;
   }
   const ZmWolfSeg& s = segs[i];
   if (s.anm < 0 || s.anm >= daPy_lk_c::ANM_TAKTCHISIN + 1) {
@@ -326,8 +326,8 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
   MtxP hj = b->mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e);
   Mtx m;
   cMtx_copy(tj, m);
-  for (int r = 0; r < 3; r++) {
-    for (int c = 0; c < 3; c++) {
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
       m[r][c] *= sc;
     }
   }
@@ -436,7 +436,7 @@ void zm_wolf_trace_tp(::daAlink_c* a) {
   if (in) {
     s_after = 30;
   } else if (s_after > 0) {
-    s_after--;
+    --s_after;
   } else {
     return;
   }

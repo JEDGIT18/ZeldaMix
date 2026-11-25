@@ -355,7 +355,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         daNpcT_onTmpBit(u32(std::strtoul(p, nullptr, 10)));
         p = std::strchr(p, ',');
         if (p) {
-          p++;
+          ++p;
         }
       }
       ::zm::dev("lab: TP temporary event flags {} on", v);
@@ -389,7 +389,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
         }
         p = std::strchr(p, ',');
         if (p) {
-          p++;
+          ++p;
         }
       }
       ::dComIfGp_setNextStage(
@@ -510,7 +510,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   // Bulblin camp)
   if (static u32 s_kb = 0xFFFFFFFF; a != nullptr) {
     u32 now = 0;
-    for (int i = 85; i <= 90; i++) {
+    for (int i = 85; i <= 90; ++i) {
       now |= dComIfGs_isEventBit(dSv_event_flag_c::saveBitLabels[i])
                  ? 1u << (i - 85)
                  : 0u;
@@ -528,7 +528,7 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
       a != nullptr &&
       std::strcmp(dComIfGp_getStartStageName(), "F_SP00") == 0) {
     u32 now = 0;
-    for (u32 i = 175; i <= 182; i++) {
+    for (u32 i = 175; i <= 182; ++i) {
       now |= daNpcT_chkTmpBit(i) ? 1u << (i - 175) : 0u;
     }
     if (now != s_ranch) {
@@ -592,7 +592,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     // ("auto boar": on foot run at the nearest boar and press A (Get on); on it
     // hold the stick forward, A in events)
     static int s_b = 0;
-    s_b++;
+    ++s_b;
     hx = 0.0f;
     hy = 0.0f;
     if (!a->checkBoarRide()) {
@@ -652,7 +652,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
             }
             q = std::strchr(q, ';');
             if (q) {
-              q++;
+              ++q;
             }
           }
         }
@@ -666,7 +666,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         if (d.absXZ() < 400.0f) {
           ::zm::dev("auto boar: point {} reached at ({:.0f}, {:.0f})", s_wp,
                     a->current.pos.x, a->current.pos.z);
-          s_wp++;
+          ++s_wp;
         } else {
           const s16 ly = a->shape_angle.y;
           const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly),
@@ -705,7 +705,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     // against her lean (TP: her rodeo side pulls his balance one way, R + the
     // stick the other way brings it back); A when TP shows Seize; A in talks)
     static int s_r = 0;
-    s_r++;
+    ++s_r;
     hx = 0.0f;
     hy = 0.0f;
     // (lab ZM_DEV_RODEOLETGO=1: the first rodeo without the balance fix, so TP
@@ -764,7 +764,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     hx = 0.0f;
     hy = 1.0f;
     static int s_g = 0;
-    s_g++;
+    ++s_g;
     if (s_ganon == nullptr) {
       return true;
     }
@@ -906,7 +906,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y),
               aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
     static int s_e = 0;
-    s_e++;
+    ++s_e;
     if (da.absXZ() > 150.0f) {
       hy = 1.0f;
       hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f,
@@ -969,7 +969,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
   const f32 fwd = d.x * cM_ssin(y) + d.z * cM_scos(y);
   const f32 left = d.x * cM_scos(y) - d.z * cM_ssin(y);
   static int s_t = 0;
-  s_t++;
+  ++s_t;
   // ("auto chase": after King Bulblin - steered to ride beside him, his right
   // side; spurred; B beside him)
   if (chase) {

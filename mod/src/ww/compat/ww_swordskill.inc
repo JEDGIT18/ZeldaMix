@@ -274,7 +274,7 @@ BOOL daPy_lk_c::procZmCutDown() {
       mNormalSpeed = 0.0f;
       if (fc.getRate() < 0.01f) {
         if (s_cdStop > 0) {
-          s_cdStop--;
+          --s_cdStop;
         } else if (s_cdHit) {
           ::zm::dev("cut down: back flip");
           return procBackJump_init();  // TP procBackJumpInit(1)

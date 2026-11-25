@@ -254,7 +254,7 @@ void zm_wood_frame(daPy_lk_c* b) {
   }
   // his sword colliders' hits this frame, with their TP hit-sound type
   // (dCcD_SE_WOOD = 5)
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     if (b->mAtCps[i].ChkAtHit()) {
       ::fopAc_ac_c* hit = b->mAtCps[i].GetAtHitAc();
       ::zm::dev("wood: hit {} (profile {:#x}) se {} (TP dCcD_SE_WOOD = {})",
@@ -310,7 +310,7 @@ BOOL zm_wood_parry_flash(daPy_lk_c* b) {
         (const void*)e);
   }
   if (b->m355C > 0 && !b->checkChanceMode()) {
-    b->m355C--;
+    --b->m355C;
   }
   return TRUE;
 }
@@ -377,7 +377,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
   const bool inHand = ww::s_wood.inHand;
   int k = 0;
   bool added = false;
-  for (int i = 0; i < *n; i++) {
+  for (int i = 0; i < *n; ++i) {
     J3DModel* m = list[i];
     bool upd = update[i], fx = effect[i];
     if (m == b->mpSwordModel1 || m == b->mpSwordTipStabModel ||
@@ -404,7 +404,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
     list[k] = m;
     update[k] = upd;
     effect[k] = fx;
-    k++;
+    ++k;
   }
   *n = k;
 }

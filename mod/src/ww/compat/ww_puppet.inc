@@ -459,7 +459,7 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
         daPy_matAnm_c::setMorfFrame(0);
         static f32 s_getEye = 0.0f;
         cLib_addCalc(&s_getEye, g_zmItemEyeUp, 0.5f, 0.08f, 0.02f);
-        for (int e = 0; e < 2; e++) {
+        for (int e = 0; e < 2; ++e) {
           b->m_tex_eye_scroll[e]->setNowOffsetY(s_getEye);
           b->m_tex_eye_scroll[e]->setNowOffsetX(0.0f);
         }

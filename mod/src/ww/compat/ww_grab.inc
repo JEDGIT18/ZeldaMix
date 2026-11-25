@@ -162,10 +162,10 @@ void zm_grab_execute(daPy_lk_c* link) {
     s_zmBallLifted = link->mActorKeepGrab.getID();
     s_zmBallRoom = ::dComIfGp_roomControl_getStayNo();
     static int s_spot = 0;
-    for (int i = 0; i < s_spot && pv != nullptr; i++) {
+    for (int i = 0; i < s_spot && pv != nullptr; ++i) {
       pv = std::strchr(pv, ';') ? std::strchr(pv, ';') + 1 : nullptr;
     }
-    s_spot++;
+    ++s_spot;
     cXyz p;
     f32 yaw = -1.0f;
     if (pv != nullptr &&

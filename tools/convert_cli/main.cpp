@@ -99,7 +99,7 @@ int cmd_model(const std::string& path, const std::string& model,
   }
   for (const auto& mat : m.materials) {
     std::printf("material %-12s", mat.name.c_str());
-    for (size_t i = 0; i < mat.textures.size(); i++) {
+    for (size_t i = 0; i < mat.textures.size(); ++i) {
       std::printf(" %s=%s",
                   i < mat.samplers.size() ? mat.samplers[i].c_str() : "?",
                   mat.textures[i].c_str());
@@ -148,7 +148,7 @@ int cmd_params(const std::string& path, const std::string& model) {
   const auto m = f.model(model);
   for (const auto& mat : m.materials) {
     std::printf("%s  render %u\n", mat.name.c_str(), mat.renderFlags);
-    for (size_t i = 0; i < mat.textures.size(); i++) {
+    for (size_t i = 0; i < mat.textures.size(); ++i) {
       std::printf("  tex %s %s\n",
                   i < mat.samplers.size() ? mat.samplers[i].c_str() : "?",
                   mat.textures[i].c_str());

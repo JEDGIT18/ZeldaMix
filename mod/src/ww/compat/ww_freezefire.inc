@@ -99,7 +99,7 @@ int zm_freeze_poly(daPy_lk_c* b, s16* angle) {
   if (b->mStickDistance < 0.05f && std::fabs(b->mNormalSpeed) < 1.0f) {
     return 0;
   }
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     dBgS_AcchCir& c = b->mAcchCir[i];
     if (!c.ChkWallHit() || !zm_tp_damage_poly_any(c)) {
       continue;
@@ -144,7 +144,7 @@ void zm_freeze_smoke(daPy_lk_c* b) {
   static const u16 eff_joint[] = {CL_JNT_LARMB_JNT_e, CL_JNT_RARMB_JNT_e,
                                   CL_JNT_HATA_JNT_e, CL_JNT_NECK_JNT_e,
                                   CL_JNT_WAIST_JNT_e};
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 5; ++i) {
     cXyz pos;
     mDoMtx_multVecZero(b->mpCLModel->getAnmMtx(eff_joint[i]), &pos);
     dComIfGp_particle_setP1(dPa_name::ID_IT_SN_LK_FREEZSMOKE00, &pos);
@@ -242,7 +242,7 @@ BOOL daPy_lk_c::procZmFreeze() {
     // breaking out: the rest of his damage pose (WW stand-in for TP's escape)
     // for TP's escape time (procStEscape: ANM_FROZEN_FREE frame 7 -> 59 at 1.5
     // = 35 frames, free to act from frame 35 = 19)
-    mProcVar1.m34D2++;
+    ++mProcVar1.m34D2;
     const bool input =
         mStickDistance > 0.05f || (mItemTrigger & (BTN_A | BTN_B)) != 0;
     if (mProcVar1.m34D2 >= 35 || (mProcVar1.m34D2 >= 19 && input)) {
@@ -251,8 +251,8 @@ BOOL daPy_lk_c::procZmFreeze() {
     return TRUE;
   }
   // TP freezeTimerDamage
-  mProcVar0.m34D0--;
-  mProcVar1.m34D2++;
+  --mProcVar0.m34D0;
+  ++mProcVar1.m34D2;
   if (mProcVar1.m34D2 % 45 == 0) {
     setDamagePoint(-1.0f);
   }

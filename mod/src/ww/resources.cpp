@@ -76,7 +76,7 @@ u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
 }
 
 const ww::ww_res_entry* find(const ww::ww_res_entry* table, size_t n, int idx) {
-  for (size_t i = 0; i < n; i++) {
+  for (size_t i = 0; i < n; ++i) {
     if (table[i].idx == idx) {
       return &table[i];
     }

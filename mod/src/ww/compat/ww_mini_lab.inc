@@ -281,7 +281,7 @@ void ww_mini_lab(::daAlink_c* alink) {
     std::snprintf(s_list, sizeof(s_list), "%s", g_cmd.list);
     int prof = 0;
     if (std::sscanf(g_cmd.list, "%x", &prof) == 1) {
-      for (int i = 0; i < 32; i++) {
+      for (int i = 0; i < 32; ++i) {
         ::fopAc_ac_c* a = find_actor(prof, i, me->current.pos);
         if (a == nullptr) {
           break;
@@ -315,7 +315,7 @@ void ww_mini_lab(::daAlink_c* alink) {
   }
   static int s_tf = 0;
   if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; ++i) {
       ::fopAc_ac_c* a = find_actor(g_cmd.traceProf, i, me->current.pos);
       if (a == nullptr) {
         break;
@@ -364,7 +364,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       }
       interface_of_controller_pad& pad0 = ::mDoCPd_c::getCpadInfo(PAD_1);
       if (s_dodge > 0) {
-        s_dodge--;
+        --s_dodge;
         yaw = s_dodgeYaw;
       } else {  // (up there: he stands, so it picks his own spot - no lead)
         pad0.mMainStickPosX = pad0.mMainStickPosY = pad0.mMainStickValue = 0.0f;
@@ -525,7 +525,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         if (d < s_bestD - 5.0f) {
           s_bestD = d, s_stuck = 0;
         } else if (++s_stuck > 15 && s_round == 0) {
-          s_round = 35, s_stuck = 0, s_bestD = d, s_tries++;
+          s_round = 35, s_stuck = 0, s_bestD = d, ++s_tries;
         }
         s16 side = 0;
         if (s_round > 0) {

@@ -146,7 +146,7 @@ void zm_bottle_set(daPy_lk_c* b, u16 tp) {
     } else {
       // its own colour: the liquid's colour register C2 (converter:
       // MatKind::Liquid), no add
-      for (u16 i = 0; i < data->getMaterialNum(); i++) {
+      for (u16 i = 0; i < data->getMaterialNum(); ++i) {
         J3DTevBlock* tev = data->getMaterialNodePointer(i)->getTevBlock();
         if (tev == nullptr) {
           continue;

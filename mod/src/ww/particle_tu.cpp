@@ -116,11 +116,11 @@ class ParticlePacket : public J3DPacket {
     // GameCube defaults WW's JParticle assumes but never sets: TP's materials
     // leave TEV swap tables/modes behind, which turns intensity textures into
     // one channel (red)
-    for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
+    for (int i = 0; i < GX_MAX_TEVSWAP; ++i) {
       GXSetTevSwapModeTable(GXTevSwapSel(i), GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
                             GX_CH_ALPHA);
     }
-    for (int i = 0; i < GX_MAX_TEVSTAGE; i++) {
+    for (int i = 0; i < GX_MAX_TEVSTAGE; ++i) {
       GXSetTevSwapMode(GXTevStageID(i), GX_TEV_SWAP0, GX_TEV_SWAP0);
     }
     g_particleControl->drawNormal(&info);
@@ -147,7 +147,7 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
       for (const char* p = e; *p;) {
         v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
         while (*p == ',' || *p == ' ') {
-          p++;
+          ++p;
         }
         if (v.size() > 32) {
           break;

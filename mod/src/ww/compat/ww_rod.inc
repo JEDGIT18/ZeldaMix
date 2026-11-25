@@ -62,7 +62,7 @@ bool zm_tp_item_in_hand(daPy_lk_c* b) {
 // heap. The line, float, hook and bait stay TP's.
 void zm_rod_toon(daPy_lk_c* b) {
   static J3DModelData* s_done[3] = {};
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; ++i) {
     J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 40 + i);
     if (d == nullptr || d == s_done[i]) {
       continue;
@@ -389,7 +389,7 @@ BOOL daPy_lk_c::procZmFishCast() {
     zm_cast_swing_start(this);
   }
   if (s_castPhase != 0) {
-    s_castFrame++;
+    ++s_castFrame;
     auto& fc = mFrameCtrlUpper[UPPER_MOVE2_e];
     if (s_castPhase == 1 && s_castFrame >= 12) {  // wound up: throw
       s_castPhase = 2;

@@ -57,7 +57,7 @@ void zm_oxygen_frame(bool under) {
     if (!under) {
       ::dComIfGp_setOxygenCount(::dComIfGp_getMaxOxygen());
       if (s_zmOxygenWait < 90) {
-        s_zmOxygenWait++;
+        ++s_zmOxygenWait;
       } else {
         ::dComIfGp_offOxygenShowFlag();
         ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
@@ -75,7 +75,7 @@ void zm_oxygen_frame(bool under) {
     }
   } else {
     if (s_zmOxygenWait != 0) {
-      s_zmOxygenWait--;
+      --s_zmOxygenWait;
     } else {
       ::dComIfGp_onOxygenShowFlag();
       ::dComIfGp_setOxygen(::dComIfGp_getMaxOxygen());
@@ -104,7 +104,7 @@ void zm_hot_spring_heal(daPy_lk_c* b, ::daAlink_c* a) {
   if (!in) {
     a->mHotspringRecoverTimer = u8(a->mpHIO->mBasic.m.mHotspringRecoverTime);
   } else if (a->mHotspringRecoverTimer != 0) {
-    a->mHotspringRecoverTimer--;
+    --a->mHotspringRecoverTimer;
   } else {
     a->mHotspringRecoverTimer = u8(a->mpHIO->mBasic.m.mHotspringRecoverTime);
     ::dComIfGp_setItemLifeCount(1.0f, 1);
@@ -324,7 +324,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
   // mouth with the boots on and he sank in again without end
   if (s_zmWaterIn && b->checkEquipHeavyBoots() &&
       b->mCurProc == daPy_lk_c::daPyProc_FALL_e && !b->mAcch.ChkGroundHit()) {
-    for (u8 btn = 0; btn < 2; btn++) {
+    for (u8 btn = 0; btn < 2; ++btn) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e &&
           (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
         b->offNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);
@@ -345,7 +345,7 @@ void zm_boots_water_frame(daPy_lk_c* b) {
     b->procFall_init(1, 0.0f);
     ::zm::dev("boots: swimming with the boots on - sinking (steered)");
   } else if (b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) && !heavy) {
-    for (u8 btn = 0; btn < 2; btn++) {
+    for (u8 btn = 0; btn < 2; ++btn) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_HVY_BOOTS_e &&
           (btn == 0 ? b->itemTriggerX() : b->itemTriggerY())) {
         b->onNoResetFlg0(daPy_lk_c::daPyFlg0_EQUIP_HEAVY_BOOTS);

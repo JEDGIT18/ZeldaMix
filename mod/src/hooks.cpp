@@ -597,7 +597,7 @@ void dev_scan_hookshot_surfaces() {
   };
   static Cell s_cells[400];
   int nCells = 0, nBg = 0, nTri = 0, nStick = 0;
-  for (int i = 0; i < 256; i++) {
+  for (int i = 0; i < 256; ++i) {
     cBgS_ChkElm& elm = bg.m_chk_element[i];
     if (elm.m_bgw_base_ptr == nullptr || !elm.ChkUsed()) {
       continue;
@@ -615,9 +615,9 @@ void dev_scan_hookshot_surfaces() {
     } else {
       continue;
     }
-    nBg++;
+    ++nBg;
     nTri += triNum;
-    for (int t = first; t < triNum; t++) {
+    for (int t = first; t < triNum; ++t) {
       cBgS_PolyInfo pi;
       pi.SetActorInfo(i, elm.m_actor_ptr, fpcM_ERROR_PROCESS_ID_e);
       pi.SetPolyIndex(t);
@@ -654,7 +654,7 @@ void dev_scan_hookshot_surfaces() {
       } else if (!base->GetPolyHSStick(t)) {
         continue;
       }
-      nStick++;
+      ++nStick;
       const cM3dGPla pla = base->GetTriPla(pi);
       cXyz a, b, c;
       base->GetTriPnt(pi, &a, &b, &c);
@@ -692,7 +692,7 @@ void dev_scan_hookshot_surfaces() {
                 cy = int((a.y + b.y + c.y) / 3.0f) / 200 * 200,
                 cz = int((a.z + b.z + c.z) / 3.0f) / 200 * 200;
       int k = 0;
-      for (; k < nCells; k++) {
+      for (; k < nCells; ++k) {
         if (s_cells[k].x == cx && s_cells[k].y == cy && s_cells[k].z == cz &&
             s_cells[k].kind == kind) {
           break;
@@ -703,9 +703,9 @@ void dev_scan_hookshot_surfaces() {
           continue;
         }
         s_cells[nCells++] = {cx, cy, cz, kind, 0};
-        cells[kind]++;
+        ++cells[kind];
       }
-      s_cells[k].n++;
+      ++s_cells[k].n;
     }
   }
   static const char* const kKind[3] = {"CEILING", "wall", "floor"};
@@ -713,7 +713,7 @@ void dev_scan_hookshot_surfaces() {
       "hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
       dComIfGp_getStartStageName(), int(dComIfGp_roomControl_getStayNo()),
       cells[0], cells[1], cells[2], nBg, nTri, nStick);
-  for (int k = 0; k < nCells; k++) {
+  for (int k = 0; k < nCells; ++k) {
     // walls: many (vines)
     if (s_cells[k].kind == 1 && !s_vines && !s_snow) {
       continue;
@@ -921,7 +921,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     // procs taking turns every frame (the title scene's Link) are said a few
     // times, then not again until it ends: 30 lines a second otherwise
     static int s_tpProc = -1, s_tpProcBefore = -1, s_since = 0, s_turns = 0;
-    s_since++;
+    ++s_since;
     if (link->mProcID != s_tpProc) {
       s_turns =
           (link->mProcID == s_tpProcBefore && s_since <= 2) ? s_turns + 1 : 0;
@@ -1002,7 +1002,7 @@ struct WolfTint {
     // his eye whites stayed bright on it; whitening: from +40)
     if (v <= -12 || v >= 40) {
       J3DModelData* d = m->getModelData();
-      for (u16 i = 0; i < d->getMaterialNum(); i++) {
+      for (u16 i = 0; i < d->getMaterialNum(); ++i) {
         const char* name = d->getMaterialName()->getName(i);
         J3DShape* sh = d->getMaterialNodePointer(i)->getShape();
         if (name &&
@@ -1097,7 +1097,7 @@ void on_alink_draw_replace(ModContext*, void* args, void* retval, void*) {
       // first-person bow: his sleeves only (HD)
       g_hdLink.draw_model(link, model, false, true, sleeves);
     }
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; ++i) {
       // a burning wooden shield darkened (TP)
       const bool tint = ww_tpshield_tint(link, extra[i], true);
       g_hdLink.draw_model(link, extra[i], update[i],

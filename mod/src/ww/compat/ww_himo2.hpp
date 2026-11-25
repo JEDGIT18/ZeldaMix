@@ -76,7 +76,7 @@ inline bool zm_acch_one_poly(::dBgS_Acch& a, cBgS_PolyInfo* dst) {
     return false;
   }
   if (a.ChkWallHit()) {
-    for (s32 i = 0; i < a.m_tbl_size; i++) {
+    for (s32 i = 0; i < a.m_tbl_size; ++i) {
       if (a.pm_acch_cir[i].ChkWallHit()) {
         dst->SetPolyInfo(a.pm_acch_cir[i]);
       }

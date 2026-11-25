@@ -21,7 +21,7 @@ inline void ww_set_tex_mtx_animator(J3DModelData* data,
   if (!btk || !anms) {
     return;
   }
-  for (u16 no = 0; no < btk->getUpdateMaterialNum(); no++) {
+  for (u16 no = 0; no < btk->getUpdateMaterialNum(); ++no) {
     const u16 matID = btk->getUpdateMaterialID(no);
     const u8 texMtxID = btk->getUpdateTexMtxID(no);
     if (matID == 0xFFFF || texMtxID == 0xFF) {
@@ -44,7 +44,7 @@ void ww_face_frame(Body* b) {
   if (!btp || !data || !b->m_texNoAnms) {
     return;
   }
-  for (u16 i = 0; i < btp->getUpdateMaterialNum(); i++) {
+  for (u16 i = 0; i < btp->getUpdateMaterialNum(); ++i) {
     const u16 matID = btp->getUpdateMaterialID(i);
     if (matID == 0xFFFF) {
       continue;

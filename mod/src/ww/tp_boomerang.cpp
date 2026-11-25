@@ -268,7 +268,7 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
                               : nullptr;
     for (J3DModelData* d : {gale, ready}) {
       if (d != nullptr) {
-        for (u16 i = 0; i < d->getMaterialNum(); i++) {
+        for (u16 i = 0; i < d->getMaterialNum(); ++i) {
           d->getMaterialNodePointer(i)->getShape()->hide();
         }
       }
@@ -276,7 +276,7 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
     result = BoomerangDraw::g_orig(b);
     for (J3DModelData* d : {gale, ready}) {
       if (d != nullptr) {
-        for (u16 i = 0; i < d->getMaterialNum(); i++) {
+        for (u16 i = 0; i < d->getMaterialNum(); ++i) {
           d->getMaterialNodePointer(i)->getShape()->show();
         }
       }

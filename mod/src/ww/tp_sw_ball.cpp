@@ -102,7 +102,7 @@ void dev_spawn_sols(daAlink_c* alink) {
     dComIfGs_onEventBit(dSv_event_flag_c::F_0562);
   }
   for (int type = daObjCarry_c::TYPE_BALL_S;
-       type <= daObjCarry_c::TYPE_BALL_S_2; type++) {
+       type <= daObjCarry_c::TYPE_BALL_S_2; ++type) {
     csXyz ang(0, 0, s16(type << 1));  // daObjCarry_c type: home.angle.z >> 1
     cXyz pos = alink->current.pos;
     const fpc_ProcID id =

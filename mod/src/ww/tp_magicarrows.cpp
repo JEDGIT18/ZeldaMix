@@ -161,7 +161,7 @@ void magic_arrows_frame() {
   if (g_probe != nullptr && g_probe->ready) {
     if (g_probe->frames > 0) {
       dComIfG_Ccsp()->Set(&g_probe->sph);
-      g_probe->frames--;
+      --g_probe->frames;
     } else if (g_probe->sph.ChkAtSet()) {
       g_probe->sph.OffAtSetBit();
       g_probe->sph.ResetAtHit();

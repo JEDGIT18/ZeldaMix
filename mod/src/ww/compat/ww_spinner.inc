@@ -167,7 +167,7 @@ BOOL daPy_lk_c::procZmSpinner() {
   if (s_spinPhase == 0) {
     current.pos.x = sp->current.pos.x;
     current.pos.z = sp->current.pos.z;
-    s_spinTimer--;
+    --s_spinTimer;
     if ((s_spinTimer < 0 && current.pos.y <= sp->getModelMtx()[1][3]) ||
         s_spinTimer < -30) {
       s_spinPhase = 1;
@@ -247,7 +247,7 @@ BOOL daPy_lk_c::procZmSpinner() {
     // again (his item change check doesn't run in this proc: the press never
     // came through zm_spinner_button)
     bool btnTrig = trig;
-    for (u8 btn = 0; btn < 2 && !btnTrig; btn++) {
+    for (u8 btn = 0; btn < 2 && !btnTrig; ++btn) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_SPINNER_e &&
           (btn == 0 ? itemTriggerX() : itemTriggerY())) {
         btnTrig = true;
@@ -391,10 +391,10 @@ void zm_spinner_sound_frame(::daAlink_c* a) {
   }
   if (z.mMoveSpeed < 5) {
     if (z.mMovingTime < 180) {
-      z.mMovingTime++;
+      ++z.mMovingTime;
     }
   } else if (z.mMovingTime != 0) {
-    z.mMovingTime--;
+    --z.mMovingTime;
   }
   static const bool s_dev = std::getenv("ZM_DEV_SPINSOUND") != nullptr;
   if (static int s_n = 0; s_dev && (s_n++ % 15) == 0) {  // dev

@@ -83,12 +83,12 @@ void ctl_follow_view(dCamera_c* cam, bool shown) {
     const cSAngle tp = s_ctlOver ? s_ctlTp : cam->mControlledYaw;
     const int d = std::abs(int(s16(view - cam->mControlledYaw))) * 180 / 32768;
     const int dTp = std::abs(int(s16(view - tp))) * 180 / 32768;
-    s_n++;
+    ++s_n;
     if (!fake && d > 2) {
-      s_off++;
+      ++s_off;
     }
     if (dTp > 20) {
-      s_offTp++;
+      ++s_offTp;
     }
     if (s_n % 150 == 0) {
       ::zm::dev(

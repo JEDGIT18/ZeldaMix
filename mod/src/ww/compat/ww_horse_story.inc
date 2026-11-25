@@ -356,7 +356,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
   if (a->checkHorseSwordUpAnime()) {
     const int* m = ::daAlink_c::checkCowGame() ? g_zmHsWhoop : g_zmHsRaise;
     if (!s_on) {
-      s_hsStoryKey++;
+      ++s_hsStoryKey;
       ::zm::dev("horse: TP DASHHBSUP ({}) -> WW upper {:#x}",
                 ::daAlink_c::checkCowGame() ? "Whoop" : "sword up", m[0]);
     }
@@ -376,7 +376,7 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
   static bool s_key = false;
   if (tpProc == ::daAlink_c::PROC_HORSE_GET_KEY) {
     if (!s_key) {
-      s_keyN++;
+      ++s_keyN;
       ::zm::dev("horse: TP key catch -> WW upper {:#x} frames {}..{}",
                 g_zmHsKey[0], g_zmHsKey[1], g_zmHsKey[2]);
     }
@@ -450,11 +450,11 @@ bool zm_hstory_upper(daPy_lk_c* b, ::daAlink_c* a, int tpProc) {
                         dRes_ID_ALANM_BCK_DAMHDS_e};
     int i = 0;
     while (i < 5 && kTp[i] != tpAnm) {
-      i++;
+      ++i;
     }
     if (i < 5) {
       if (s_damProc != tpProc) {
-        s_damKey++;
+        ++s_damKey;
         ::zm::dev("horse: TP small hit on her (upper {:#x}) -> WW upper {:#x}",
                   tpAnm, g_zmHsDam[i]);
       }
@@ -563,7 +563,7 @@ void zm_hstory_jump_frame(::daAlink_c* a, int tpProc) {
   if (jump) {
     s_hsJumpAfter = 24;
   } else if (s_hsJumpAfter > 0) {
-    s_hsJumpAfter--;
+    --s_hsJumpAfter;
   }
   // (TP Link leans from the take-off through the whole flight to the landing:
   // on for all of PROC_HORSE_JUMP, eased out during PROC_HORSE_LAND - critic
@@ -822,7 +822,7 @@ void zm_hstory_arm_remove(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>,
                                             zm_hstory_arm_cb<1>};
   const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
     if (j->getCallBack() == kCb[i]) {
       j->setCallBack(s_hsKeyCbPrev[i]);
@@ -833,7 +833,7 @@ void zm_hstory_arm_install(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {zm_hstory_arm_cb<0>,
                                             zm_hstory_arm_cb<1>};
   const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; ++i) {
     ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
     if (j->getCallBack() != kCb[i]) {
       s_hsKeyCbPrev[i] = j->getCallBack();

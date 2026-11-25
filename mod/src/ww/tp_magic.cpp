@@ -146,10 +146,10 @@ int env_ints(const char* name, int* v, int n) {
   for (const char* p = e; *p && got < n;) {
     v[got++] = std::atoi(p);
     while (*p && *p != ',') {
-      p++;
+      ++p;
     }
     if (*p == ',') {
-      p++;
+      ++p;
     }
   }
   return got;
@@ -252,14 +252,14 @@ void lab_table_dump() {
   }
   const int n = t[0x0B];
   int withMagic = 0;
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i < n; ++i) {
     const u8* row = t + 0x10 + i * 16;
     int s = 0, l = 0;
-    for (int k = 0; k < 16; k++) {
+    for (int k = 0; k < 16; ++k) {
       s += row[k] == 8, l += row[k] == 9;
     }
     if (s || l) {
-      withMagic++;
+      ++withMagic;
       zm::dev(
           "table {}: small magic x{} large magic x{} ({:02x} {:02x} {:02x} {:02x} ...)",
           i, s, l, row[0], row[1], row[2], row[3]);
@@ -375,10 +375,10 @@ void lab_magic() {
     const u8* t = static_cast<const u8*>(dComIfGp_getItemTable());
     if (pl && t) {
       int table = -1;
-      for (int i = 0; i < t[0x0B] && table < 0; i++) {
+      for (int i = 0; i < t[0x0B] && table < 0; ++i) {
         const u8* row = t + 0x10 + i * 16;
         int hits = 0;
-        for (int k = 0; k < 16; k++) {
+        for (int k = 0; k < 16; ++k) {
           hits += row[k] <= dItemNo_RED_RUPEE_e;
         }
         if (hits == 16) {
@@ -421,7 +421,7 @@ void on_meter2_execute(ModContext*, void* args, void* retval, void*) {
   if (retval) {
     *static_cast<int*>(retval) = r;
   }
-  g_frame++;
+  ++g_frame;
   lab_magic();
   apply_counts();
   update_shown(meter);
@@ -468,7 +468,7 @@ void draw_meter(dMeter2Draw_c* d) {
     hearts = 20;
   }
   float left = 1.0e9f, bottom = -1.0e9f;
-  for (int i = 0; i < hearts; i++) {
+  for (int i = 0; i < hearts; ++i) {
     if (!d->mpLifeParts[i]) {
       continue;
     }
@@ -515,7 +515,7 @@ void draw_meter(dMeter2Draw_c* d) {
       base, base);
   // bar: 4-magic segments, dark first
   const float seg = 380.0f / 8.0f;
-  for (int i = 0; i * seg < fill; i++) {
+  for (int i = 0; i * seg < fill; ++i) {
     const float s0 = i * seg, s1 = std::fmin(fill, (i + 1) * seg);
     const JUtility::TColor c =
         (i & 1) ? rgba(0, 255, 0, 255.0f * hud) : rgba(0, 211, 0, 255.0f * hud);

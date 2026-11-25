@@ -192,7 +192,7 @@ void dev_pad_script_run();
 void dev_pad_script() {
   dev_pad_script_run();
   if (g_labStickFrames > 0) {
-    g_labStickFrames--;
+    --g_labStickFrames;
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
     p.mMainStickPosX = g_labStickX;
     p.mMainStickPosY = g_labStickY;
@@ -325,7 +325,7 @@ void dev_pad_script_run() {
   p.mTrigLockR = r && !s_prevR;
   s_prevL = l;
   s_prevR = r;
-  s_tick++;
+  ++s_tick;
 }
 
 }  // namespace

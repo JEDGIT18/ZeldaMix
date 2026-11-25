@@ -128,7 +128,7 @@ class Writer {
     buf[at + 1] = uint8_t(v);
   }
   void put32(size_t at, uint32_t v) {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; ++i) {
       buf[at + i] = uint8_t(v >> (24 - 8 * i));
     }
   }

@@ -82,7 +82,7 @@ bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
     return false;
   }
   const fpc_ProcID id = fopAcM_GetID(ac);
-  for (int i = 0; i < g_shock->nHit; i++) {
+  for (int i = 0; i < g_shock->nHit; ++i) {
     if (g_shock->hit[i] == id) {
       return true;
     }
@@ -241,7 +241,7 @@ void hammer_frame(daAlink_c* link) {
   cLib_chaseF(&r, 384.0f, 36.0f);
   s.cyl.SetR(r);
   dComIfG_Ccsp()->Set(&s.cyl);
-  s.frames--;
+  --s.frames;
 }
 
 }  // namespace zm

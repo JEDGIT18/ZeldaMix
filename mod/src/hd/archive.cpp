@@ -17,7 +17,7 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
       throw FormatError("truncated Yaz0 data");
     }
     const uint8_t code = data[src++];
-    for (int bit = 0; bit < 8 && dst < outSize; bit++) {
+    for (int bit = 0; bit < 8 && dst < outSize; ++bit) {
       if (code & (0x80 >> bit)) {
         if (src >= size) {
           throw FormatError("truncated Yaz0 data");
@@ -43,7 +43,7 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
           throw FormatError("bad Yaz0 back-reference");
         }
         size_t s = dst - dist;
-        for (size_t i = 0; i < n && dst < outSize; i++) {
+        for (size_t i = 0; i < n && dst < outSize; ++i) {
           out[dst++] = out[s++];
         }
       }
@@ -93,7 +93,7 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
   const size_t names = sfnt + 8;
 
   std::vector<SarcEntry> out;
-  for (size_t i = 0; i < count; i++) {
+  for (size_t i = 0; i < count; ++i) {
     const size_t n = nodes + i * 16;
     const uint32_t attr = r32(n + 4);
     const uint32_t start = r32(n + 8), end = r32(n + 12);

@@ -233,7 +233,7 @@ void telescope_frame() {
   if (on) {
     g_hideTail = 30;
   } else if (g_hideTail > 0) {
-    g_hideTail--;
+    --g_hideTail;
   }
   if (!on) {
     g_lookOn = false;
@@ -246,7 +246,7 @@ void telescope_frame() {
       if (g_step == 0) {
         dev("telescope: view opens");
       }
-      g_step++;
+      ++g_step;
     }
   } else if (g_step > 0) {
     g_step = -1;
