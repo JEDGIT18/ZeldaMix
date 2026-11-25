@@ -108,16 +108,19 @@ namespace zm {
 
 namespace {
 f32 clamp01(f32 v) { return std::clamp(v, 0.0f, 1.0f); }
+// Returns its health as a share (0..1) of `max`; 1 when `max` is not over 0.
 f32 hp_of(const fopAc_ac_c* a, f32 max) {
   return max > 0.0f
              ? clamp01(static_cast<f32>(std::max<int>(0, a->health)) / max)
              : 1.0f;
 }
+// Returns whether Link stays in `room`; any room counts when it is negative.
 bool stay_room_is(int room) {
   return room < 0 || dComIfGp_roomControl_getStayNo() == room;
 }
 const fopAc_ac_c* player() { return daPy_getPlayerActorClass(); }
 
+// The fights above, in their rank order (charm_boss_rank).
 constexpr s16 kBosses[] = {
     fpcNm_B_BQ_e, fpcNm_E_FM_e,  fpcNm_B_OB_e,   fpcNm_B_DS_e,  fpcNm_B_YO_e,
     fpcNm_B_GM_e, fpcNm_B_DR_e,  fpcNm_B_ZANT_e, fpcNm_B_GND_e, fpcNm_B_MGN_e,

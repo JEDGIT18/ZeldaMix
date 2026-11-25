@@ -33,6 +33,11 @@ DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
 
 namespace ww {
 // ww_goroncatch.inc
+// Where WW Link holds a caught Goron, goat or cow. zm_gc_hold: where it is
+// drawn, from `tp_pos` (weight 0) to over his hands (1); false while not held
+// or before his hands are known. zm_gc_hold_w: that weight. zm_gc_hold_turn:
+// how far a held animal has turned with him in TP's throw. zm_gc_hold_spot:
+// over his hands, whatever the weight. The rest: dev trace and lab switches.
 bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tp_pos, cXyz* out);
 f32 zm_gc_hold_w(fopAc_ac_c* t);
 s16 zm_gc_hold_turn(fopAc_ac_c* t);
@@ -45,6 +50,7 @@ int zm_gc_goat_fly_in();
 namespace zm {
 namespace {
 
+// Moves every joint matrix of `m` by `d` (after its joints are calculated).
 void shift_model(J3DModel* m, const cXyz& d) {
   for (u16 i = 0; i < m->getModelData()->getJointNum(); ++i) {
     MtxP j = m->getAnmMtx(i);
@@ -142,7 +148,7 @@ struct CowDraw {
   bool had_cull = false;
   int post = -1;  // TP flight frames since the release (-1: none)
 };
-CowDraw s_cow;
+CowDraw s_cow;  // the one animal held (or flying out of his hands)
 
 void rot_only(CMtxP m, Mtx out) {  // (its rotation, columns unit length)
   for (int c = 0; c < 3; ++c) {
@@ -170,8 +176,8 @@ void mtx_blend(CMtxP a, CMtxP b, f32 k, Mtx out) {
     out[r][3] = a[r][3] + (b[r][3] - a[r][3]) * k;
   }
 }
-// its joints calculated again so its body is drawn at D (its joint 0 left to
-// the animation: TP's flight placement of it is in D)
+// its joints calculated again so its body is drawn at draw_mtx (its joint 0
+// left to the animation: TP's flight placement of it is in draw_mtx)
 void cow_draw_body(daCow_c* c, CMtxP draw_mtx) {
   const u8 ji = c->mJointIndex;
   const cXyz jp = c->mJointPos;
@@ -192,6 +198,9 @@ void cow_draw_body(daCow_c* c, CMtxP draw_mtx) {
   c->current.pos = pos;
 }
 
+// After daCow_Execute: where its body is drawn, as above (held: blended from
+// TP's pose up onto his hands; just released: blended back onto TP's flight
+// over zm_gc_goat_fly_in frames). Returns TP's result.
 int on_cow_execute_impl(daCow_c* c) {
   const int r = CowExecute::g_orig(c);
   // dev: where TP's throw puts it
@@ -315,10 +324,11 @@ int on_cow_execute_impl(daCow_c* c) {
     ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), 0.0f);
     return r;
   }
-  // cow_draw_body sets baseTRMtx = D * Linv, which shifts the actor's cullMtx
-  // away from its visible body during Animation_FallR/L's root motion; disable
-  // frustum culling while overridden so TP's goat-throw camera cut never culls
-  // the held/blending cow (TP does the same in executeCrazyWait).
+  // cow_draw_body sets baseTRMtx = draw_mtx * joint_inv, which shifts the
+  // actor's cullMtx away from its visible body during Animation_FallR/L's root
+  // motion; disable frustum culling while overridden so TP's goat-throw camera
+  // cut never culls the held/blending cow (TP does the same in
+  // executeCrazyWait).
   if (fopAcM_CheckStatus(c, fopAcStts_CULL_e)) {
     fopAcM_OffStatus(c, fopAcStts_CULL_e);
     s_cow.had_cull = true;
@@ -328,6 +338,7 @@ int on_cow_execute_impl(daCow_c* c) {
   ww::zm_gc_trace_drawn(c, cXyz(j[0][3], j[1][3], j[2][3]), k);
   return r;
 }
+// Replaces daCow_Execute (on_cow_execute_impl).
 void on_cow_execute(ModContext*, void* args, void* retval, void*) {
   const int r =
       on_cow_execute_impl(static_cast<daCow_c*>(mods::arg<void*>(args, 0)));
@@ -353,6 +364,7 @@ int on_gob_execute(ModContext*, void* args, void* retval, void*) {
   }
   return r;
 }
+// Replaces daE_GOB_Execute (on_gob_execute).
 void on_gob_execute_hook(ModContext* c, void* args, void* retval, void* u) {
   on_gob_execute(c, args, retval, u);
 }
@@ -380,6 +392,7 @@ void on_gra_draw(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// The same for Dangoro's draw (daE_GOB_Draw).
 void on_gob_draw(ModContext*, void* args, void* retval, void*) {
   e_gob_class* e = mods::arg<e_gob_class*>(args, 0);
   cXyz held;
@@ -398,6 +411,7 @@ void on_gob_draw(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// The same for a goat's / cow's draw (daCow_c::Draw).
 void on_cow_draw(ModContext*, void* args, void* retval, void*) {
   daCow_c* c = mods::arg<daCow_c*>(args, 0);
   cXyz held;
@@ -417,6 +431,7 @@ void on_cow_draw(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
+// Installs the hooks above; a hook that fails only logs a warning.
 ModResult install_goroncatch_hooks(ModError* error) {
   (void)error;
   // (optional: without them the Goron stays where TP Link holds it)

@@ -52,6 +52,7 @@
 // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
 namespace zm {
 bool ww_quick_transform_on();
+// ww/tp_wolf.cpp: Dusklight's Fast Iron Boots setting (ww_bootswater.inc).
 bool ww_fast_iron_boots_on();
 }  // namespace zm
 // TP's Master Sword pedestals (ww_cs_pedestal.inc)
@@ -120,9 +121,12 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held);
 f32 zm_carry_speed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
 // ww_bomb.inc: his bomb is TP's
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);
-int zm_bomb_num(int btn);                 // ww_bomb.inc
-void zm_bomb_use(int btn);                // ww_bomb.inc
-bool zm_bombs_full(int btn);              // ww_bomb.inc
+// ww_bomb.inc: the bombs left of the item on button `btn`; one of them used;
+// as many of his bombs out as TP allows (3, bomblings 2).
+int zm_bomb_num(int btn);     // ww_bomb.inc
+void zm_bomb_use(int btn);    // ww_bomb.inc
+bool zm_bombs_full(int btn);  // ww_bomb.inc
+// ww_bomb.inc: at the start of his execute, starts a queued bomb put-down.
 void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
 f32 zm_tp_bomb_damage();  // ww_bomb.inc: TP's bomb damage on him
 // ww_sw_swchain.inc: R takes a TP chain switch
@@ -144,10 +148,14 @@ bool zm_push_wall_near(daPy_lk_c* link);
 BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 // ww_freezefire.inc: TP's ice blows
 BOOL zm_freeze_hit(daPy_lk_c* link, int spl);
+// ww_freezefire.inc: a TP hit of ice material (dCcD_MTRL_ICE).
 bool zm_tp_ice_hit(::dCcD_GObjInf* g);   // ww_freezefire.inc
 bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
 bool zm_tp_elec_hit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
-bool zm_elec_event(daPy_lk_c* link);     // ww_elec.inc
+// ww_elec.inc, his electric damage as TP's procElecDamage runs it: its event
+// (as TP orders it); its start (returns the time held); its end (0 thrown, 1
+// he stands again, 2 he swims again); its start while swimming.
+bool zm_elec_event(daPy_lk_c* link);             // ww_elec.inc
 s16 zm_elec_start(daPy_lk_c* link, bool sword);  // ww_elec.inc
 int zm_elec_end(daPy_lk_c* link);                // ww_elec.inc
 void zm_elec_swim(daPy_lk_c* link);              // ww_elec.inc

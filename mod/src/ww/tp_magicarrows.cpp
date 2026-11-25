@@ -40,14 +40,16 @@ constexpr dCcD_SrcSph kFireProbe = {
     },
     {{{0.0f, 0.0f, 0.0f}, 40.0f}},
 };
+// The probe: that sphere, owned by TP Link.
 struct Probe {
   dCcD_Stts stts;
   dCcD_Sph sph;
-  bool ready = false;
-  int frames = 0;
+  bool ready = false;  // its sphere set up from kFireProbe
+  int frames = 0;      // frames left to put it into TP's collision pass
 };
-Probe* g_probe = nullptr;
+Probe* g_probe = nullptr;  // made at the first fire arrow hit (never freed)
 
+// Returns whether a TP actor of profile `name` is one the probe may light.
 bool torch(s16 name) {
   switch (name) {
     case fpcNm_Obj_Lv1Cdl00_e:  // (also fireWood2)
@@ -63,7 +65,7 @@ bool torch(s16 name) {
 // WW's tint (d_kankyo.cpp dKy_arrowcol_chg_move): 0x10 fire / 0x20 ice / 0x30
 // light rising, +0x30 falling
 int g_tintFlag = 0;
-f32 g_tintRatio = 0.0f;
+f32 g_tintRatio = 0.0f;  // how far the tint is in (0..1)
 }  // namespace
 
 void fire_arrow_probe(const cXyz& pos) {
@@ -101,6 +103,8 @@ bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
   return ac == nullptr || !torch(fopAcM_GetName(ac));
 }
 
+// WW's dKy_arrowcol_chg_on: starts the tint, `mode` 1 ice, 2 light, any other
+// fire; nothing while one runs.
 void arrow_tint_on(int mode) {
   if (g_tintFlag != 0) {
     return;  // (WW: one at a time)

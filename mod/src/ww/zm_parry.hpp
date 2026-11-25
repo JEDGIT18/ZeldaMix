@@ -11,6 +11,8 @@
 class fopAc_ac_c;
 
 namespace zm {
+// One TP enemy attack's parry chance, in the terms of WW's enemy battle data
+// (the fields WW Link's battle code reads through ww_enemy_bt_*).
 struct ParryWindow {
   // tww fopEn_enemy_c::ParryOpeningType: 0 none, 1 jump over, 2 roll around, 3
   // hop

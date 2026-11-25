@@ -92,7 +92,10 @@ bool goat_in_barn(const daCow_c* c) {
   return in > 200.0f;
 }
 
-daCow_c* s_next = nullptr;
+// The find_* functions below are fopAcIt_Executor callbacks: each leaves the
+// actor it looks for in the s_* variable above it (null: none found).
+daCow_c* s_next = nullptr;  // a goat still out of the barn
+// Stops at the first goat neither in the barn nor running in already.
 int find_goat_out(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_COW_e) {
@@ -108,7 +111,7 @@ int find_goat_out(void* p, void*) {
 }  // namespace
 
 namespace {
-fopAc_ac_c* s_king = nullptr;
+fopAc_ac_c* s_king = nullptr;  // King Bulblin's boar (an e_wb leader)
 int find_king(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_E_WB_e ||
@@ -121,7 +124,7 @@ int find_king(void* p, void*) {
 }  // namespace
 
 namespace {
-fopAc_ac_c* s_kbFoot = nullptr;
+fopAc_ac_c* s_kbFoot = nullptr;  // King Bulblin on foot (e_rdb)
 int find_kb_foot(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_E_RDB_e) {
@@ -130,7 +133,7 @@ int find_kb_foot(void* p, void*) {
   s_kbFoot = ac;
   return 1;
 }
-fopAc_ac_c* s_kb2 = nullptr;
+fopAc_ac_c* s_kb2 = nullptr;  // King Bulblin of joust 2 (e_rd, IKKI2)
 int find_kb2(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_E_RD_e ||
@@ -140,7 +143,7 @@ int find_kb2(void* p, void*) {
   s_kb2 = ac;
   return 1;
 }
-fopAc_ac_c* s_boar = nullptr;
+fopAc_ac_c* s_boar = nullptr;  // the first boar (e_wb) in the actor list
 int find_boar(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_E_WB_e) {
@@ -152,7 +155,7 @@ int find_boar(void* p, void*) {
 }  // namespace
 
 namespace {
-fopAc_ac_c* s_coach = nullptr;
+fopAc_ac_c* s_coach = nullptr;  // Telma's wagon
 int find_coach(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_NPC_COACH_e) {
@@ -161,6 +164,8 @@ int find_coach(void* p, void*) {
   s_coach = ac;
   return 1;
 }
+// The Bulblin rider or boar (e_rd / e_wb) nearest to `center` (a cXyz*), and
+// its distance; s_foe must be null before the walk.
 fopAc_ac_c* s_foe = nullptr;
 f32 s_foeD = 0.0f;
 int find_foe(void* p, void* center) {
@@ -176,7 +181,7 @@ int find_foe(void* p, void* center) {
   }
   return 0;
 }
-fopAc_ac_c* s_ganon = nullptr;
+fopAc_ac_c* s_ganon = nullptr;  // Ganondorf (B_GND)
 int find_ganon(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != fpcNm_B_GND_e) {
@@ -569,14 +574,18 @@ void zm_hstory_tp_lab(::daAlink_c* a) {
   }
 }
 
-// devpad.cpp "auto NAME" lines: a reactive pad pilot. hx / hy = the stick
-// relative to Epona's heading; buttons added to hold. False: no stick from the
-// pilot this frame.
+// "auto ganon": how far off a stunned Ganondorf's side the pilot rides (lab
+// ZM_DEV_GANONSIDE, default 300).
 static f32 g_ganonSide = [] {
   const char* v = std::getenv("ZM_DEV_GANONSIDE");
   return v ? static_cast<f32>(std::atof(v)) : 300.0f;
 }();
+// Set by zm_pad_auto when its stick is the raw pad stick, not turned to
+// Epona's heading (devpad.cpp reads it).
 bool g_zmPadRaw = false;
+// devpad.cpp "auto NAME" lines: a reactive pad pilot. hx / hy = the stick
+// relative to Epona's heading; buttons added to hold. False: no stick from the
+// pilot this frame.
 bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
   g_zmPadRaw = false;
   ::daAlink_c* a = daAlink_getAlinkActorClass();

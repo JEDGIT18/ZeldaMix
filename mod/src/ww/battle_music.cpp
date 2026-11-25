@@ -23,13 +23,17 @@
 
 namespace zm {
 
+// WW music by its JaiSeq.bdt sequence; returns its handle (0: not started).
 u32 ww_music_start(int index, f32 fade_seconds);  // ww/sound.cpp
 u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
 bool link_tp_mode();          // TP Link chosen (Switch Link)
+// A music's fade level (0..1), set directly.
 void ww_music_level(u32 handle, f32 level);  // ww/sound.cpp
 void ww_music_stop(u32 handle, f32 fade_seconds);
 // ww/sound.cpp
+// The volume of one of a music's layers (a child track).
 void ww_music_layer(u32 handle, int child, f32 volume, f32 fade_seconds);
+// The volume all WW music plays at (here TP's music volume).
 void ww_music_volume(f32 volume);
 
 namespace {
@@ -37,7 +41,8 @@ namespace {
 constexpr int kWwBattleTheme = 17;
 // JA_BGM_MBOSS (its sequence: the sound table's entry, 53)
 constexpr u32 kWwMbossTheme = 0x80000019;
-u32 g_battleMusic = 0;
+// The handles of the WW themes playing now (0: none).
+u32 g_battleMusic = 0;      // WW's battle theme
 u32 g_mbossMusic = 0;       // WW's miniboss theme
 bool g_swordUsing = false;  // his sword is out (tww bgmSetSwordUsing)
 // frames left of his spin attack's layer (tww bgmNowKaitengiri)
@@ -69,6 +74,8 @@ namespace {
 // tracks and times, in game frames): an enemy within 300 units, a spin attack,
 // his sword out.
 constexpr int kNearTrack = 9, kSpinTrack = 15, kSwordTrack = 2;
+// Fades each layer in or out when its cause changes, once a frame while the
+// theme plays; `start`: all three set at once, with no fade.
 void mboss_layers(bool start) {
   static bool s_near, s_spin, s_sword;
   constexpr f32 kFrame = 1.0f / 30.0f;
@@ -111,6 +118,8 @@ void tp_music_mute(JAISoundHandle* h, bool mute) {
     (*h)->status_.field_0x0.flags.mute = mute ? 1 : 0;
   }
 }
+// dev: the channels sounding on track `t` and on its children, down to three
+// levels.
 int tp_track_notes(JASTrack* t, int depth = 0) {
   int n = 0;
   for (u32 i = 0; i < t->mChannelMgrCount && i < 4; ++i) {
@@ -128,6 +137,7 @@ int tp_track_notes(JASTrack* t, int depth = 0) {
   }
   return n;
 }
+// dev: the channels sounding in the sequence `h` plays; -1 when it plays none.
 int tp_music_notes(JAISoundHandle* h) {
   JAISeq* q = h && *h ? (*h)->asSeq() : nullptr;
   return q ? tp_track_notes(&q->inner_.outputTrack) : -1;
@@ -152,12 +162,17 @@ void music_mix_trace(Z2SeqMgr* seq) {
 }
 }  // namespace
 
+// WW's own calls (mDoAud_bgmSetSwordUsing, mDoAud_bgmNowKaitengiri): his sword
+// out or not, and a spin attack (g_spin).
 void ww_bgm_sword_using(bool on) { g_swordUsing = on; }
 void ww_bgm_spin() { g_spin = 2; }
 
+// Returns the WW battle theme's handle (0: not playing).
 u32 ww_battle_music_handle() { return g_battleMusic; }
 
+// Writes a port of a sound's root track, as the game does.
 void ww_sound_write_port(u32 handle, int port, u16 value);  // ww/sound.cpp
+// Reads a port of one of the root track's children (0: absent).
 u16 ww_sound_read_child_port(u32 handle, int child, int port);
 
 // A sword hit landed: the battle theme answers with a phrase in its current

@@ -63,8 +63,12 @@ struct HsShot {
   cXyz eye, dir, aim;
   bool done = false;
 };
+// The arrows shot from that view, by process id, in a ring of 8: each is
+// aimed once (HORSEARROWAIM=1), and where it lands is traced.
 HsShot s_hsShots[8];
-int s_hsShotNext = 0;
+int s_hsShotNext = 0;  // the slot the next one takes
+// After TP's arrow execute: a new arrow from that view recorded (and aimed),
+// a recorded one that stopped flying traced.
 void horse_fp_arrow(daArrow_c* a) {
   // (TP: 1 shot, 2 shot from its aim view)
   const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
@@ -143,6 +147,9 @@ void horse_fp_arrow(daArrow_c* a) {
   }
 }
 
+// Replaces daArrow_execute: an arrow process that is one of his runs WW's
+// arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes
+// (horse_fp_arrow, zm_horse_arrow_after).
 void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
@@ -190,6 +197,9 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
   }
 }
 
+// Replaces daArrow_draw: his arrows are drawn by WW's arrow. Any other runs
+// TP's draw; on Epona, where his WW arrow model is drawn for it
+// (zm_horse_shot_hide), TP's model is scaled to 0 for it, then put back.
 void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
