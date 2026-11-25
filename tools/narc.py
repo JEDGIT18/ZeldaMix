@@ -211,7 +211,7 @@ def resolve(path_spec: str) -> bytes:
 
 def cmd_ls(spec: str, depth: int = 1) -> None:
     """Prints the size and name of every file in the archive at spec."""
-    del depth  # Unused (it has never been read; see FOUND_BUGS.md).
+    del depth  # Unused: no caller passes it and it was never read.
     blob = resolve(spec)
     for name, entry in entries(blob):
         print("%10d  %s" % (len(entry), name))

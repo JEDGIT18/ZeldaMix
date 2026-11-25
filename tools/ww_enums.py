@@ -138,7 +138,8 @@ def main() -> None:
                 want.add(match.group(1))
     have: set[str] = set()
     if os.path.exists(OUT):
-        # No encoding: the locale's is kept (FOUND_BUGS.md, ww_enums' read).
+        # No encoding: the locale's code page is kept, although OUT is written
+        # as UTF-8 below. Harmless while OUT is ASCII, as it is today.
         with open(OUT) as f:  # pylint: disable=unspecified-encoding
             have = set(re.findall(r"^// needs: (\w+)", f.read(), re.M))
     want |= have

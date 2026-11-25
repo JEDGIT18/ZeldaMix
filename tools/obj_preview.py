@@ -29,8 +29,9 @@ def load(path: str) -> tuple[list[tuple[float, ...]], list[tuple[int, ...]]]:
     """
     vertices: list[tuple[float, ...]] = []
     faces: list[tuple[int, ...]] = []
-    # No encoding on purpose: the old locale-default read is kept (the inputs
-    # are ASCII; see the refactor brief).
+    # No encoding on purpose: the locale-default read is kept, so a non-ASCII
+    # byte in an OBJ (zm_convert copies the BFRES shape names into its `o`
+    # lines as they are) reads as it always did.
     with open(path) as f:  # pylint: disable=unspecified-encoding
         for line in f:
             fields = line.split()
