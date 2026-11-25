@@ -63,12 +63,9 @@ bool ww_fast_iron_boots_on();
 #include "d/actor/d_a_e_ph.h"   // Peahats (dev trace)
 #include "d/actor/d_a_grass.h"  // TP's grass (lab ZM_DEV_GRASS)
 #include "d/actor/d_grass.h"
-#include "d/d_camera.h"        // the miniboss lab steering (ww_mini_lab.inc)
 #include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
 #include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
 #include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
-#include "ww/zm_charm.hpp"  // the bosses' own fight counters (ww_mini_lab.inc)
-#include <sys/stat.h>
 #include "hooks.hpp"
 #include "ww/sound.hpp"
 #include "ww/bridge.hpp"
