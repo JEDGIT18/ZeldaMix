@@ -24,12 +24,11 @@ DEFINE_HOOK_SYMBOL("dBgS::RideCallBack",
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
 #include "hooks.hpp"
+#include "ww/bridge.hpp"
 
 namespace zm {
 // ww_body.inc
 bool ww_force_grab(fopAc_ac_c* actor, int ignore_event, int from_hookshot);
-// ww/bridge.cpp: WW body -> daAlink_c
-fopAc_ac_c* ww_tp_actor(const void* actor);
 
 namespace {
 // The Helmasaur helmet turns itself upside down while it is carried

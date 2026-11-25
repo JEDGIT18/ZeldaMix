@@ -14,6 +14,7 @@
 #include "gen/sheet_enemy_hit_windows.gen.hpp"
 #include "gen/sheet_hit_sounds.gen.hpp"
 #include "gen/sheets.gen.hpp"
+#include "ww/bridge.hpp"
 
 namespace zm {
 

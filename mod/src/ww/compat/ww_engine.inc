@@ -775,13 +775,6 @@ inline u32 dComIfGp_checkPlayerStatus1(int, u32 f) {
 
 // ---- WW story flags: a WW-only store (they mean nothing in TP's save) ----
 #include "ww/compat/ww_event_flags.inc"
-}  // namespace ww
-namespace zm {
-// ww/bridge.cpp: WW's story flags in the WW-only store.
-bool ww_event_bit(u16 flag);
-void ww_set_event_bit(u16 flag, bool on);
-}  // namespace zm
-namespace ww {
 inline BOOL dComIfGs_isEventBit(u16 f) { return ::zm::ww_event_bit(f); }
 inline void dComIfGs_onEventBit(u16 f) { ::zm::ww_set_event_bit(f, true); }
 inline void dComIfGs_offEventBit(u16 f) { ::zm::ww_set_event_bit(f, false); }
@@ -794,17 +787,6 @@ inline BOOL dComIfGs_isTmpBit(u16 f) {
 // daAlink_c ----
 }  // namespace ww
 namespace zm {
-// WW body -> daAlink_c; any other actor unchanged
-fopAc_ac_c* ww_tp_actor(const void* actor);
-// TP's sword hit material for TP's equipped sword (Light Sword: light where
-// TP's is)
-u8 ww_tp_sword_mtrl();
-// TP hit-sound type -> WW's (sheets/hit_sounds.json)
-u8 ww_hit_se_from_tp(u8 tp_se);
-// his attack's WW hit-sound type -> TP's (same sheet)
-u8 ww_hit_se_to_tp(u8 ww_se);
-// TP attack class -> WW's (sheets/attack_classes.json)
-int ww_at_spl_from_tp(int tp_spl);
 // one of his HD item models, lit like his body (ww_body.inc)
 void ww_draw_hd_item(J3DModel* model);
 // one of his HD effect models, unlit (ww_body.inc)
@@ -815,12 +797,6 @@ void ww_draw_arrow_aura(J3DModel* model, int type);
 void ww_draw_ice_shard(J3DModel* model);
 // a point within dist of the camera's eye (ww_body.inc)
 bool ww_near_eye(const cXyz& p, f32 dist);
-// TP's player as WW code sees it: daAlink_c -> WW body
-fopAc_ac_c* ww_player(int idx);
-// TP's slide rule
-bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code);
-// TP's checkNoLandDamageSlidePolygon
-bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd);
 // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face
 // under TP's sand)
 extern bool g_faceLiftOff;
@@ -907,9 +883,6 @@ inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
 // instead (::zm::ww_request_handoff).
 }  // namespace ww
 namespace zm {
-// ww/bridge.cpp: asks for Link to go back to TP; `why` goes with the
-// request.
-void ww_request_handoff(const char* why);
 extern f32 g_zmFanfareGap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
 }  // namespace zm
 namespace ww {
@@ -1178,12 +1151,6 @@ inline s32 fopAcM_SearchByID(fpc_ProcID id, fopAc_ac_c** out) {
 inline s32 fopAcM_delete(fopAc_ac_c* actor) {
   return zm_actor_delete(actor) ? 1 : ::fopAcM_delete(actor);
 }
-}  // namespace ww
-namespace zm {
-// ww/bridge.cpp: returns WW's message status: always 0 here.
-int ww_msg_status(const void* msg);
-}  // namespace zm
-namespace ww {
 // partner control switching (Medli/Makar): none in TP
 inline void dComIfGp_att_ChangeOwner() {}
 
