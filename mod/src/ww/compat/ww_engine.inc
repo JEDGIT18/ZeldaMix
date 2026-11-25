@@ -1261,13 +1261,13 @@ inline f32 ww_enemy_bt_EndFrame(const fopAc_ac_c* e) {
   return ::zm::tp_parry_window(e).end;
 }
 inline f32 ww_enemy_bt_MaxDis(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).maxDis;
+  return ::zm::tp_parry_window(e).max_dis;
 }
 inline f32 ww_enemy_bt_Height(const fopAc_ac_c* e) {
   return ::zm::tp_parry_window(e).height;
 }
 inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c* e) {
-  return ::zm::tp_parry_window(e).bodyR;
+  return ::zm::tp_parry_window(e).body_r;
 }
 class daPy_lk_c;
 // ww_parry.inc: WW showed the chance (port rule)

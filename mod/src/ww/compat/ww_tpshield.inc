@@ -89,11 +89,11 @@ struct TpShield {
   bool missing[2] = {};
   int cur = -1;  // the TP shield placed this frame (0 Ordon, 1 Wooden), -1 none
   // ... in his hand (TP: its collision on; burning goes on)
-  bool inHand = false;
+  bool in_hand = false;
   Mtx mtx;
-  bool preFire = false;  // zm_tpshield_pre started the fire this frame (trace)
+  bool pre_fire = false;  // zm_tpshield_pre started the fire this frame (trace)
   // TP's STICK_ARROW_RESET set by us last frame (TP clears it in its execute)
-  bool arrowReset = false;
+  bool arrow_reset = false;
 };
 TpShield s_shd;
 
@@ -157,7 +157,7 @@ void tpshield_tune_read() {
       if (::daAlink_c* a = ::daAlink_getAlinkActorClass()) {
         a->field_0x2fcb = u8(burn);
         // (not TP's own code: the trace below must not say so)
-        s_shd.preFire = true;
+        s_shd.pre_fire = true;
         ::zm::dev("shield tune: burn timer set to {}", burn);
       }
     }
@@ -274,7 +274,7 @@ void tpshield_stick_arrows(::daAlink_c* a, int all) {
   }
   a->stickArrowIncrement(all);
   if (a->checkResetFlg0(::daPy_py_c::RFLG0_STICK_ARROW_RESET)) {
-    s_shd.arrowReset = true;
+    s_shd.arrow_reset = true;
     int after = 0;
     for (int i = 0; i < 16; ++i) {
       after += a->mShieldArrowIDs[i] != fpcM_ERROR_PROCESS_ID_e ? 1 : 0;
@@ -570,11 +570,11 @@ void zm_tpshield_pre(daPy_lk_c* b) {
       "shield: blow on his shield from profile {:#x} material {} (fire {}) | wood {} timer {} in hand {} magic armor {}",
       at ? int(fopAcM_GetName(const_cast<fopAc_ac_c*>(at))) : -1, mtrl,
       int(::dCcD_MTRL_FIRE), int(zm_tpshield_wood()), int(a->field_0x2fcb),
-      int(s_shd.inHand), int(a->checkMagicArmorNoDamage()));
+      int(s_shd.in_hand), int(a->checkMagicArmorNoDamage()));
   if (mtrl == ::dCcD_MTRL_FIRE && zm_tpshield_wood() && a->field_0x2fcb == 0 &&
-      s_shd.inHand && !a->checkMagicArmorNoDamage()) {
+      s_shd.in_hand && !a->checkMagicArmorNoDamage()) {
     a->field_0x2fcb = 120;
-    s_shd.preFire = true;
+    s_shd.pre_fire = true;
     a->seStartOnlyReverb(::Z2SE_AL_BURN_START);
     ::zm::dev(
         "shield: caught fire (TP) - timer 120, Z2SE_AL_BURN_START | proc {} at ({:.0f},{:.0f},{:.0f})",
@@ -594,8 +594,8 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     if (J3DModel* m = tpshield_model(b, k)) {
       const MtxP base = b->mpEquippedShieldModel->getBaseTRMtx();
       const MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
-      s_shd.inHand = std::memcmp(base, hand, sizeof(Mtx)) == 0;
-      const f32* t = s_shd.inHand ? s_shdTune.hand : s_shdTune.back;
+      s_shd.in_hand = std::memcmp(base, hand, sizeof(Mtx)) == 0;
+      const f32* t = s_shd.in_hand ? s_shdTune.hand : s_shdTune.back;
       ::mDoMtx_stack_c::copy(
           b->mpEquippedShieldModel->getAnmMtx(SHA_JNT_SHAROOT_JNT_e));
       ::mDoMtx_stack_c::transM(t[0], t[1], t[2]);
@@ -611,7 +611,7 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
       static int s_n = 0;
       if (s_trace && (s_n++ % 30) == 0) {
         ::zm::dev("shield: {} {} proc {} at ({:.0f},{:.0f},{:.0f}){}",
-                  kTpShields[k].name, s_shd.inHand ? "in hand" : "on back",
+                  kTpShields[k].name, s_shd.in_hand ? "in hand" : "on back",
                   int(b->mCurProc), s_shd.mtx[0][3], s_shd.mtx[1][3],
                   s_shd.mtx[2][3], preview ? " (preview)" : "");
       }
@@ -625,9 +625,9 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
   if (a == nullptr || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return;
   }
-  if (s_shd.arrowReset) {
+  if (s_shd.arrow_reset) {
     a->offResetFlg0(::daPy_py_c::RFLG0_STICK_ARROW_RESET);
-    s_shd.arrowReset = false;
+    s_shd.arrow_reset = false;
   }
   const bool wood = s_shd.cur >= 0;
   // TP Link's shield = his TP shield: TP's arrows stuck in it and its flames
@@ -647,26 +647,26 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
     if (arrows != s_lastArrows) {
       ::zm::dev("shield: {} arrows stuck in it (TP's list)", arrows);
     }
-    if (s_lastTimer == 0 && a->field_0x2fcb != 0 && !s_shd.preFire) {
+    if (s_lastTimer == 0 && a->field_0x2fcb != 0 && !s_shd.pre_fire) {
       ::zm::dev(
           "shield: caught fire through TP's own code (timer {}, {} arrows stuck in it: setArrowShieldActor, a fire arrow)",
           int(a->field_0x2fcb), arrows);
     }
     s_lastArrows = arrows;
     s_lastTimer = a->field_0x2fcb;
-    s_shd.preFire = false;
+    s_shd.pre_fire = false;
   }
   // TP's execute: the burn countdown (wood, in his hand, above water)
   if (a->field_0x2fcb != 0) {
-    if (wood && s_shd.inHand && b->mWaterY < s_shd.mtx[1][3]) {
+    if (wood && s_shd.in_hand && b->mWaterY < s_shd.mtx[1][3]) {
       --a->field_0x2fcb;
       if (a->field_0x2fcb == 0) {
         tpshield_burn_out(a, b);
       }
     } else {
-      tpshield_put_out(a, !wood           ? "not a wooden shield"
-                          : !s_shd.inHand ? "on his back"
-                                          : "in water");
+      tpshield_put_out(a, !wood            ? "not a wooden shield"
+                          : !s_shd.in_hand ? "on his back"
+                                           : "in water");
     }
   }
   // TP: a shield that is not wood lets go of arrows stuck in it
@@ -676,7 +676,7 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
   // TP setItemMatrix: in his hand stuck arrows stay; on his back they fall
   // after 10 frames
   if (wood) {
-    if (s_shd.inHand) {
+    if (s_shd.in_hand) {
       std::memset(a->field_0x2f7c, 0, sizeof(a->field_0x2f7c));
     } else {
       tpshield_stick_arrows(a, 0);

@@ -19,10 +19,10 @@ namespace hd::gc {
 std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive);
 
 struct Model {
-  std::vector<std::string> jointNames;
-  std::vector<Mtx34> bindWorld;            // per joint, bind pose (JNT1)
-  std::vector<std::string> materialNames;  // MAT3 names
-  // one per SHP1 shape; material = index into materialNames
+  std::vector<std::string> joint_names;
+  std::vector<Mtx34> bind_world;            // per joint, bind pose (JNT1)
+  std::vector<std::string> material_names;  // MAT3 names
+  // one per SHP1 shape; material = index into material_names
   std::vector<SkinnedShape> shapes;
 };
 

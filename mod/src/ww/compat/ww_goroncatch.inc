@@ -73,7 +73,7 @@ bool zm_gc_tp_proc(int p) {
          p == ::daAlink_c::PROC_GOAT_CATCH || p == ::daAlink_c::PROC_GOAT_MOVE;
 }
 
-// The WW pose for each TP pose of the catch: TP's frames up to tpEnd of its
+// The WW pose for each TP pose of the catch: TP's frames up to tp_end of its
 // length map onto [from, to] of the WW animation's length (then held); loop:
 // the WW animation plays at its own pace instead
 // ("CATCHPOSE" tuning line swaps the WW ids)
@@ -83,7 +83,7 @@ struct ZmCatchPose {
   f32 from, to;
   bool loop;
   const char* what;
-  f32 tpEnd = 1.0f;
+  f32 tp_end = 1.0f;
 };
 ZmCatchPose kCatchPoses[] = {
     {::daAlink_c::ANM_ATN_RIGHT, daPy_lk_c::ANM_ATNRS, 0.0f, 0.0f, false,
@@ -784,7 +784,7 @@ bool zm_puppet_goroncatch(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   J3DAnmTransform* tp_pack = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
   const f32 tp_len = tp_pack != nullptr ? f32(tp_pack->getFrameMax()) : 1.0f;
   f32 t = tp_len > 1.0f
-              ? a->mUnderFrameCtrl[0].getFrame() / (tp_len * pose->tpEnd)
+              ? a->mUnderFrameCtrl[0].getFrame() / (tp_len * pose->tp_end)
               : 0.0f;
   if (!(t >= 0.0f)) {
     t = 0.0f;

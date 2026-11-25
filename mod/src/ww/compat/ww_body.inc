@@ -592,7 +592,7 @@ namespace {
 struct FpArm {
   int upper, fore, hand;  // cl joints: upper arm, forearm, hand
   cXyz elbow;             // elbow target (forward, left, down) from the eye
-  Mtx origUpper, modUpper, origFore, modFore;
+  Mtx orig_upper, mod_upper, orig_fore, mod_fore;
   J3DJointCallBack prev[3];
 };
 FpArm g_fpArms[2] = {
@@ -743,9 +743,9 @@ const Vec& fp_offset(int jnt) {
 }
 
 void fp_upper(FpArm& a) {  // shoulder -> elbow
-  MTXCopy(J3DSys::mCurrentMtx, a.origUpper);
+  MTXCopy(J3DSys::mCurrentMtx, a.orig_upper);
   const Vec& t = fp_offset(a.fore);
-  const cXyz natural = mtx_pos(a.origUpper) + mtx_dir(a.origUpper, t);
+  const cXyz natural = mtx_pos(a.orig_upper) + mtx_dir(a.orig_upper, t);
   cXyz target;
   if (g_fpHook) {
     // straight wrist (user): forearm along the hookshot, i.e. back along the
@@ -764,32 +764,32 @@ void fp_upper(FpArm& a) {  // shoulder -> elbow
   } else {
     target = fp_cam_point(a.elbow);
   }
-  fp_bone_to(a.origUpper, t, natural + (target - natural) * g_fpBlend,
-             a.modUpper);
-  fp_set(a.upper, a.modUpper);
+  fp_bone_to(a.orig_upper, t, natural + (target - natural) * g_fpBlend,
+             a.mod_upper);
+  fp_set(a.upper, a.mod_upper);
 }
 
 void fp_fore(FpArm& a) {  // elbow -> hand (where WW put it)
-  fp_unmodified(a.origUpper, a.modUpper, a.origFore);
+  fp_unmodified(a.orig_upper, a.mod_upper, a.orig_fore);
   const Vec& t = fp_offset(a.hand);
-  const cXyz hand = mtx_pos(a.origFore) + mtx_dir(a.origFore, t);
+  const cXyz hand = mtx_pos(a.orig_fore) + mtx_dir(a.orig_fore, t);
   if (g_fpHook) {
     g_fpHookHand = hand;
   }
   // WW's forearm turn, from the moved elbow (where the stretched upper arm
   // ends)
   Mtx start;
-  MTXCopy(a.origFore, start);
+  MTXCopy(a.orig_fore, start);
   start[0][3] = J3DSys::mCurrentMtx[0][3];
   start[1][3] = J3DSys::mCurrentMtx[1][3];
   start[2][3] = J3DSys::mCurrentMtx[2][3];
-  fp_bone_to(start, t, hand, a.modFore);
-  fp_set(a.fore, a.modFore);
+  fp_bone_to(start, t, hand, a.mod_fore);
+  fp_set(a.fore, a.mod_fore);
 }
 
 void fp_hand(FpArm& a, bool bow_hand) {  // the hand as WW posed it
   Mtx orig;
-  fp_unmodified(a.origFore, a.modFore, orig);
+  fp_unmodified(a.orig_fore, a.mod_fore, orig);
   // turned about the view axis through the hand
   if (bow_hand && g_fpBowRoll != 0.0f) {
     Mtx r, m;
@@ -1644,8 +1644,8 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       const char* what;
       s16 proc;
       u32 param;
-      f32 up;      // above his feet
-      s16 angleZ;  // Obj_Carry reads its type from home.angle.z (type << 1)
+      f32 up;       // above his feet
+      s16 angle_z;  // Obj_Carry reads its type from home.angle.z (type << 1)
     };
     const int room = fopAcM_GetRoomNo(link);
     static const GaleObj kObjs[] = {
@@ -1670,7 +1670,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw),
                link->current.pos.y + kObjs[i].up,
                link->current.pos.z + 600.0f * cM_scos(yaw));
-      csXyz ang(0, s16(yaw + 0x8000), kObjs[i].angleZ);
+      csXyz ang(0, s16(yaw + 0x8000), kObjs[i].angle_z);
       const fpc_ProcID id = ::fopAcM_create(kObjs[i].proc, kObjs[i].param, &pos,
                                             room, &ang, nullptr, -1);
       if (kObjs[i].proc == fpcNm_E_BA_e) {
@@ -1840,7 +1840,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const int room = fopAcM_GetRoomNo(link);
     struct Target {
       f32 dist, up;
-      s16 yawOff, tilt;
+      s16 yaw_off, tilt;
     };
     static s16 s_wallTilt = 0x4000;
     if (const char* v = std::getenv("ZM_DEV_HSWALLX")) {
@@ -1855,7 +1855,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
     const int n = wall_ceil ? 3 : (passive ? 3 : 2);
     for (int i = 0; i < n; ++i) {
       const Target& t = wall_ceil ? kWallCeil[i] : kTargets[i];
-      const s16 yaw = s16(link->shape_angle.y + t.yawOff);
+      const s16 yaw = s16(link->shape_angle.y + t.yaw_off);
       cXyz pos(link->current.pos.x + t.dist * cM_ssin(yaw),
                link->current.pos.y + t.up,
                link->current.pos.z + t.dist * cM_scos(yaw));
@@ -1879,7 +1879,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       s16 proc;
       u32 param;
       f32 up;
-      s16 yawOff;
+      s16 yaw_off;
     };
     static const Foe kFoes[] = {
         {"Keese", fpcNm_E_BA_e, 0xFFFFF401, 250.0f, -0x2000},
@@ -1888,7 +1888,7 @@ void ww_lab_enemy(const fopAc_ac_c* link, fpc_ProcID owner) {
       if (passive) {
         break;
       }
-      const s16 yaw = s16(link->shape_angle.y + f.yawOff);
+      const s16 yaw = s16(link->shape_angle.y + f.yaw_off);
       cXyz pos(link->current.pos.x + 600.0f * cM_ssin(yaw),
                link->current.pos.y + f.up,
                link->current.pos.z + 600.0f * cM_scos(yaw));
@@ -2834,10 +2834,10 @@ void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from) {
 // he aims an item (WW's subject cameras: boomerang/hookshot aim, first-person
 // bow) or an event runs
 struct WwLockonPlayer {
-  cXyz attnPos;
+  cXyz attn_pos;
   s16 yaw = 0;
-  bool onGround = true;
-  bool wallHide = false;
+  bool on_ground = true;
+  bool wall_hide = false;
   bool charging = false;
   bool parry = false;  // (same layout as ww_lockon_camera.cpp's)
   cXyz head, feet;
@@ -2869,12 +2869,12 @@ bool ww_lockon_player(WwLockonPlayer* out) {
   if (b->checkPlayerNoDraw()) {
     return false;  // first person
   }
-  out->attnPos = b->attention_info.position;
+  out->attn_pos = b->attention_info.position;
   out->yaw = b->shape_angle.y;
-  out->onGround = b->mAcch.ChkGroundHit();
-  out->wallHide = ww::dComIfGp_checkPlayerStatus0(
-                      0, ww::daPyStts0_UNK1_e | ww::daPyStts0_UNK20_e |
-                             ww::daPyStts0_UNK40_e) != 0;
+  out->on_ground = b->mAcch.ChkGroundHit();
+  out->wall_hide = ww::dComIfGp_checkPlayerStatus0(
+                       0, ww::daPyStts0_UNK1_e | ww::daPyStts0_UNK20_e |
+                              ww::daPyStts0_UNK40_e) != 0;
   out->charging =
       ww::dComIfGp_checkPlayerStatus1(0, ww::daPyStts1_UNK20000_e) != 0;
   // (ww_parry.inc)

@@ -76,9 +76,9 @@ void open(ParryWindow& w, u8 type, f32 hit_first, f32 hit_last, f32 now,
   w.start = hit_first - kLead * (rate > 1.0f ? rate : 1.0f);
   w.end = hit_last + 1.0f;
   w.now = now;
-  w.maxDis = reach;
+  w.max_dis = reach;
   w.height = height;
-  w.bodyR = body_r;
+  w.body_r = body_r;
   w.what = what;
 }
 
@@ -101,7 +101,7 @@ void bokoblin(const fopAc_ac_c* a, ParryWindow& w) {
     open(w, ROLL, 14.0f, 22.0f, f, 400.0f, 162.5f, 125.0f,
          "Bokoblin attack_c (side swing)");
   }
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Bulblin on foot (d_a_e_rd.cpp e_rd_fight, 1446-1548): ACTION_FIGHT (4); mode
@@ -116,7 +116,7 @@ void bulblin(const fopAc_ac_c* a, ParryWindow& w) {
   open(w, JUMP, 44.0f, 47.0f, e->anm_p->getFrame(), 400.0f, 170.0f, 125.0f,
        "Bulblin club swing",
        const_cast<mDoExt_McaMorfSO*>(e->anm_p)->getPlaySpeed());
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Lizalfos (d_a_e_dn.cpp): ACTION_ATTACK_0 (4, e_dn_attack_0 :1466): sword
@@ -191,7 +191,7 @@ void stalfos(const fopAc_ac_c* a, ParryWindow& w) {
          "Stalfos big swing (attack)");
   }
   // (HEAD_JUMP knocks it apart in one parry: e_sf.cpp:978)
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // Darknut (d_a_b_tn.cpp): armoured ACT_ATTACKH (executeAttackH :2413): mode 1
@@ -314,7 +314,7 @@ void aeralfos(const fopAc_ac_c* a, ParryWindow& w) {
     open(w, ROLL, 20.0f, 51.0f, f, 400.0f, 200.0f, 125.0f,
          "Aeralfos sword (attack_b)");
   }
-  w.jumpCut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
+  w.jump_cut = daPy_py_c::CUT_TYPE_FINISH_VERTICAL;
 }
 
 // King Bulblin on foot (d_a_e_rdb.cpp e_rdb_attack :282, ACTION_ATTACK 3;
@@ -996,7 +996,7 @@ void tp_parry_lab(const fopAc_ac_c* link) {
         "parry lab: {} window {} type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} (reach {:.0f}) A shows {:#x}",
         w.what[0] ? w.what : "attack", open ? "OPEN" : "closed",
         static_cast<int>(w.type), w.now, w.start, w.end,
-        std::sqrt(dx * dx + dz * dz), w.maxDis,
+        std::sqrt(dx * dx + dz * dz), w.max_dis,
         static_cast<int>(::dComIfGp_getDoStatus()));
     s_open = open;
   }

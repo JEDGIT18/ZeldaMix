@@ -88,7 +88,7 @@ struct SoundData {
   // instrument bank offset by virtual bank ID
   std::unordered_map<u32, u32> ibnk;
   // wave ID (system << 16 | wave) -> wave slot
-  std::unordered_map<u32, u16> slotOf;
+  std::unordered_map<u32, u16> slot_of;
   std::vector<Wave> waves;
   u32 dispatch[16] = {};  // per category: `call table T [port 4]` table offset
   // by IBNK osc offset
@@ -217,7 +217,7 @@ bool load_data_now() {
         wave.info.mpPenult = static_cast<s16>(rd16(wv + 0x22));
         wave.samples = stored.data() + start;
         const u16 wave_id = rd16(a + off + rd32(a + ctrl + 8 + 4 * w) + 2);
-        d.slotOf[id << 16 | wave_id] = static_cast<u16>(d.waves.size());
+        d.slot_of[id << 16 | wave_id] = static_cast<u16>(d.waves.size());
         d.waves.push_back(wave);
       }
     }
@@ -290,8 +290,8 @@ struct NoteParams {
   u16 slot = 0;
   f32 volume = 1.0f, pitch = 1.0f, pan = 0.5f;
   JASOscillator::Data* osc[2] = {};
-  u8 oscCount = 0;
-  u16 directRelease = 0;
+  u8 osc_count = 0;
+  u16 direct_release = 0;
   // a drum kit's note: at its wave's own pitch, whatever its key
   bool drum = false;
 };
@@ -308,8 +308,8 @@ class WwBank : public JASBank {
     p->mWaveId = g_current.slot;
     p->mChannelType = CHANNEL_WAVE;
     p->mOscillators = const_cast<JASOscillator::Data**>(g_current.osc);
-    p->mOscillatorCount = g_current.oscCount;
-    p->mDirectRelease = g_current.directRelease;
+    p->mOscillatorCount = g_current.osc_count;
+    p->mDirectRelease = g_current.direct_release;
     p->mDontSetKey = g_current.drum ? 1 : 0;
     return true;
   }
@@ -372,8 +372,8 @@ f32 effect_y(const u8* e, bool sense, int key, int vel) {
 // (tww TBasicInst::getParam). A wave of a velocity region (tww TVmap): its
 // slot, volume and pitch into np. vm = the region, at a (the aaf).
 bool use_vmap(const u8* vm, NoteParams& np, u32 vbank, int prog, int key) {
-  const auto s = g_data.slotOf.find(rd32(vm + 4));
-  if (s == g_data.slotOf.end()) {
+  const auto s = g_data.slot_of.find(rd32(vm + 4));
+  if (s == g_data.slot_of.end()) {
     ::zm::dev("WW sound: wave {:#x} not loaded (bank {:#x} prog {} key {})",
               rd32(vm + 4), vbank, prog, key);
     return false;
@@ -403,12 +403,12 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
   np.volume = rdf(pm);
   np.pitch = rdf(pm + 4);
   np.pan = 0.5f;
-  np.oscCount = 0;
+  np.osc_count = 0;
   np.drum = true;
-  np.directRelease = 1000;
+  np.direct_release = 1000;
   if (rd32(perc) == 0x50455232) {  // 'PER2'
     np.pan = static_cast<f32>(static_cast<s8>(perc[0x288 + key])) / 127.0f;
-    np.directRelease =
+    np.direct_release =
         static_cast<u16>((perc[0x308 + 2 * key] << 8) | perc[0x309 + 2 * key]);
   }
   for (int j = 0; j < 2; ++j) {
@@ -434,7 +434,7 @@ bool resolve_drum(u32 vbank, int prog, int key, int vel, NoteParams& np,
     if (!use_vmap(vm, np, vbank, prog, key)) {
       return false;
     }
-    np.osc[np.oscCount++] = default_env();
+    np.osc[np.osc_count++] = default_env();
     return true;
   }
   return false;
@@ -458,10 +458,10 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
   np.volume = rdf(inst + 8);
   np.pitch = rdf(inst + 0xC);
   np.pan = 0.5f;
-  np.oscCount = 0;
+  np.osc_count = 0;
   for (int j = 0; j < 2; ++j) {
     if (const u32 o = rd32(inst + 0x10 + 4 * j)) {
-      np.osc[np.oscCount++] = bank_osc(bank, o);
+      np.osc[np.osc_count++] = bank_osc(bank, o);
     }
   }
   for (int j = 0; j < 4; ++j) {
@@ -493,8 +493,8 @@ bool resolve_inst(u32 vbank, int prog, int key, int vel, NoteParams& np) {
       if (!use_vmap(vm, np, vbank, prog, key)) {
         return false;
       }
-      if (np.oscCount == 0) {
-        np.osc[np.oscCount++] = default_env();
+      if (np.osc_count == 0) {
+        np.osc[np.osc_count++] = default_env();
       }
       return true;
     }
@@ -512,7 +512,7 @@ struct Note {
   JASChannel* ch = nullptr;
   Track* owner = nullptr;
   int slot = 0;
-  s32 releaseIn = -1;  // ticks until release, -1 none
+  s32 release_in = -1;  // ticks until release, -1 none
 };
 Note g_notes[192];
 
@@ -547,7 +547,7 @@ struct Track {
   Track* parent = nullptr;
   Track* children[16] = {};
   // the root track's child number (the game's layer fades: Sound::layerVol)
-  int rootChild = -1;
+  int root_child = -1;
   bool alive = true;
   u32 pc = 0;
   u32 stack[8] = {};
@@ -561,36 +561,36 @@ struct Track {
   u16 ports[16] = {};
   u16 flag = 0;
   s32 wait = 0;
-  Note* waitNote = nullptr;
+  Note* wait_note = nullptr;
   s8 transpose = 0;
   Param vol, pitch, pan;
-  u8 volumeMode = 0;
-  u8 oscRoute[2] = {0xF, 0xF};
-  bool hasAdsr = false;
+  u8 volume_mode = 0;
+  u8 osc_route[2] = {0xF, 0xF};
+  bool has_adsr = false;
   s16 adsr[12] = {};
-  u16 directRelease = 0;
+  u16 direct_release = 0;
   Note* notes[8] = {};
 };
 
 struct Sound {
   u32 handle = 0, id = 0;
-  const Vec* posPtr = nullptr;
+  const Vec* pos_ptr = nullptr;
   bool level = false, stop = false, voice = false;
   Clock::time_point refreshed;
-  f32 infoVol = 1.0f, infoPitch = 1.0f;
-  f32 placeVol = 1.0f, placePan = 0.5f;
-  f32 animVol = 1.0f, animPitch = 1.0f, animPan = 0.5f;
+  f32 info_vol = 1.0f, info_pitch = 1.0f;
+  f32 place_vol = 1.0f, place_pan = 0.5f;
+  f32 anim_vol = 1.0f, anim_pitch = 1.0f, anim_pan = 0.5f;
   u16 prio = 0x7F;
   std::vector<std::unique_ptr<Track>> tracks;
   // its sequence and clock (the SE sequence runs at tempo 120 x timebase 48;
   // music sets its own)
   const u8* seq = nullptr;
-  size_t seqSize = 0;
-  f32 tempo = 120.0f, timebase = 48.0f, tickAcc = 0.0f;
-  // music: TP's music volume and a fade (per second toward fadeTarget; stops at
-  // 0 when fading out)
-  bool music = false, stopAfterFade = false;
-  f32 fade = 1.0f, fadeTarget = 1.0f, fadeRate = 0.0f;
+  size_t seq_size = 0;
+  f32 tempo = 120.0f, timebase = 48.0f, tick_acc = 0.0f;
+  // music: TP's music volume and a fade (per second toward fade_target; stops
+  // at 0 when fading out)
+  bool music = false, stop_after_fade = false;
+  f32 fade = 1.0f, fade_target = 1.0f, fade_rate = 0.0f;
   // the game's own volume of each of the root's child tracks (tww
   // JAISound::setTrackVolume), and its fade
   struct Layer {
@@ -617,7 +617,7 @@ Track* new_track(Sound* s, Track* parent, u32 pc) {
   if (parent) {
     t->regs[6] = parent->regs[6];  // bank/program (TRegisterParam::inherit)
     t->regs[7] = parent->regs[7];
-    t->volumeMode = parent->volumeMode;
+    t->volume_mode = parent->volume_mode;
   }
   return t;
 }
@@ -767,9 +767,9 @@ void tick_params(Track* t) {
 f32 track_volume(const Track* t) {
   f32 v = 1.0f;
   for (; t; t = t->parent) {
-    v *= t->volumeMode == 0 ? t->vol.cur * t->vol.cur : t->vol.cur;
-    if (t->rootChild >= 0) {
-      v *= t->sound->layers[t->rootChild].cur;
+    v *= t->volume_mode == 0 ? t->vol.cur * t->vol.cur : t->vol.cur;
+    if (t->root_child >= 0) {
+      v *= t->sound->layers[t->root_child].cur;
     }
   }
   return v;
@@ -790,12 +790,12 @@ f32 track_pan(const Track* t) {
 }
 
 void apply_params(Sound* s, Track* t, JASChannel* ch) {
-  ch->mParams.mVolume = s->infoVol * s->placeVol * s->animVol *
+  ch->mParams.mVolume = s->info_vol * s->place_vol * s->anim_vol *
                         track_volume(t) *
                         (s->music ? s->fade * g_musicVolume : 1.0f);
-  ch->mParams.mPitch = s->infoPitch * s->animPitch * track_pitch(t);
-  ch->mParams.mPan =
-      std::clamp(s->placePan + (s->animPan - 0.5f) + track_pan(t), 0.0f, 1.0f);
+  ch->mParams.mPitch = s->info_pitch * s->anim_pitch * track_pitch(t);
+  ch->mParams.mPan = std::clamp(
+      s->place_pan + (s->anim_pan - 0.5f) + track_pan(t), 0.0f, 1.0f);
 }
 
 // cmdNoteOn's note start (tww TTrack::noteOn): the instrument resolved here, TP
@@ -811,13 +811,13 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
         t->sound->id, vbank, prog, key, vel);
     return nullptr;
   }
-  if (!np.drum || t->directRelease != 0) {
-    np.directRelease = t->directRelease;
+  if (!np.drum || t->direct_release != 0) {
+    np.direct_release = t->direct_release;
   }
   static JASOscillator::Data s_adsr[256];
   static JASOscillator::Point s_adsrPts[256][4];
   static int s_adsrNext = 0;
-  if (prog < 0xF0 && t->oscRoute[0] != 0xF && t->hasAdsr) {
+  if (prog < 0xF0 && t->osc_route[0] != 0xF && t->has_adsr) {
     // the track's simple ADSR replaces the instrument's envelope (tww
     // TTrack::overwriteOsc); ring storage outlives the channel's attack (TP
     // keeps pointers to the data and its table)
@@ -843,7 +843,7 @@ Note* note_on(Track* t, int slot, u8 key, u8 vel) {
   g_current = np;
   n->owner = t;
   n->slot = slot;
-  n->releaseIn = -1;
+  n->release_in = -1;
   JASChannel* ch = JASBank::noteOn(&g_bank, prog >= 0xF0 ? prog : 0, key, vel,
                                    t->sound->prio, note_callback, n);
   if (!ch) {
@@ -915,7 +915,7 @@ bool command(Reader& r, u8 op, u32 extra) {
       close_track(t->children[i]);
       t->children[i] = new_track(t->sound, t, a[1]);
       if (!t->parent) {
-        t->children[i]->rootChild = i;
+        t->children[i]->root_child = i;
       }
       break;
     }
@@ -925,7 +925,7 @@ bool command(Reader& r, u8 op, u32 extra) {
         close_track(t->parent->children[i]);
         t->parent->children[i] = new_track(t->sound, t->parent, a[1]);
         if (!t->parent->parent) {
-          t->parent->children[i]->rootChild = i;
+          t->parent->children[i]->root_child = i;
         }
       }
       break;
@@ -966,7 +966,7 @@ bool command(Reader& r, u8 op, u32 extra) {
       break;
     // simpleadsr: attack, decay, (time), sustain, release (tww sAdsTable)
     case 0xD8:
-      t->hasAdsr = true;
+      t->has_adsr = true;
       {
         static const s16 kAds[12] = {0, 0, 0x7FFF, 0,   0, 0x7FFF,
                                      0, 0, 0,      0xE, 0, 0};
@@ -976,7 +976,7 @@ bool command(Reader& r, u8 op, u32 extra) {
       t->adsr[4] = static_cast<s16>(a[1]);
       t->adsr[7] = static_cast<s16>(a[2]);
       t->adsr[8] = static_cast<s16>(a[3]);
-      t->directRelease = static_cast<u16>(a[4]);
+      t->direct_release = static_cast<u16>(a[4]);
       break;
     case 0xD9: t->transpose = static_cast<s8>(a[0]); break;
     case 0xDA:  // closetrack
@@ -985,9 +985,9 @@ bool command(Reader& r, u8 op, u32 extra) {
       break;
     case 0xE7: t->flag = 0xFFFF; break;  // synccpu (no CPU callback)
     case 0xF0:
-      t->oscRoute[(a[0] >> 4) & 1] = static_cast<u8>(a[0] & 0xF);
+      t->osc_route[(a[0] >> 4) & 1] = static_cast<u8>(a[0] & 0xF);
       break;
-    case 0xF3: t->volumeMode = static_cast<u8>(a[0]); break;
+    case 0xF3: t->volume_mode = static_cast<u8>(a[0]); break;
     case 0xFA: t->flag = 0; break;  // checkwave
     case 0xFB:  // printf: skip the string and its register list
       while (r.b() != 0 && !r.bad) {
@@ -1089,7 +1089,7 @@ void reg_op(Reader& r, u8 p) {
 
 // Runs a track until it waits (tww TSeqParser::parseSeq).
 void run(Track* t) {
-  Reader r{t, t->sound->seq, t->sound->seqSize};
+  Reader r{t, t->sound->seq, t->sound->seq_size};
   for (int guard = 0; guard < 4096 && t->alive && !r.bad; ++guard) {
     const u8 op = r.b();
     if (op < 0x80) {  // note on (tww cmdNoteOn)
@@ -1117,11 +1117,11 @@ void run(Track* t) {
         Note* note = note_on(t, 0, key, vel);
         if (len == 0) {  // plays to the wave's end; the track waits for it
           t->wait = -1;
-          t->waitNote = note;
+          t->wait_note = note;
           return;
         }
         if (note) {
-          note->releaseIn = static_cast<s32>(len * gate / 100);
+          note->release_in = static_cast<s32>(len * gate / 100);
         }
         t->wait = static_cast<s32>(len);
         return;
@@ -1238,9 +1238,9 @@ void tick_track(Track* t) {
   if (t->alive) {
     tick_params(t);
     if (t->wait == -1) {
-      if (!t->waitNote || !note_live(t, t->waitNote)) {
+      if (!t->wait_note || !note_live(t, t->wait_note)) {
         t->wait = 0;
-        t->waitNote = nullptr;
+        t->wait_note = nullptr;
       }
     } else if (t->wait > 0) {
       --t->wait;
@@ -1300,11 +1300,11 @@ void audio_update(JASPortArgs*) {
         now - s->refreshed > std::chrono::milliseconds(150)) {
       s->stop = true;
     }
-    if (s->fade != s->fadeTarget) {
-      const f32 step = s->fadeRate * dt;
-      s->fade = s->fade < s->fadeTarget
-                    ? std::min(s->fade + step, s->fadeTarget)
-                    : std::max(s->fade - step, s->fadeTarget);
+    if (s->fade != s->fade_target) {
+      const f32 step = s->fade_rate * dt;
+      s->fade = s->fade < s->fade_target
+                    ? std::min(s->fade + step, s->fade_target)
+                    : std::max(s->fade - step, s->fade_target);
     }
     for (Sound::Layer& l : s->layers) {
       if (l.cur != l.target) {
@@ -1312,25 +1312,25 @@ void audio_update(JASPortArgs*) {
                                  : std::max(l.cur - l.rate * dt, l.target);
       }
     }
-    if (s->stopAfterFade && s->fade <= 0.0f) {
+    if (s->stop_after_fade && s->fade <= 0.0f) {
       s->stop = true;
     }
     if (s->stop) {
       stop_sound(s);
       continue;
     }
-    s->tickAcc += dt * s->tempo * s->timebase / 60.0f;
-    for (int ticks = std::min(static_cast<int>(s->tickAcc), 32); ticks > 0;
+    s->tick_acc += dt * s->tempo * s->timebase / 60.0f;
+    for (int ticks = std::min(static_cast<int>(s->tick_acc), 32); ticks > 0;
          --ticks) {
       tick_track(s->tracks.front().get());
       for (Note& n : g_notes) {
-        if (n.ch && n.owner && n.owner->sound == s && n.releaseIn >= 0 &&
-            --n.releaseIn < 0) {
+        if (n.ch && n.owner && n.owner->sound == s && n.release_in >= 0 &&
+            --n.release_in < 0) {
           n.ch->release(0);
         }
       }
     }
-    s->tickAcc -= static_cast<f32>(static_cast<int>(s->tickAcc));
+    s->tick_acc -= static_cast<f32>(static_cast<int>(s->tick_acc));
   }
   for (Note& n : g_notes) {
     if (n.ch && n.owner) {
@@ -1407,7 +1407,7 @@ Sound* find_handle(u32 h) {
 
 // WW's audio state the sound layer reads (tww JAIZelBasic field_0x41..0x46)
 struct LinkAudioState {
-  s32 sword = 0, swordState = 0, shield = 0, shieldState = 0, boots = 0;
+  s32 sword = 0, sword_state = 0, shield = 0, shield_state = 0, boots = 0;
 } g_link;
 
 }  // namespace
@@ -1445,9 +1445,9 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
   const bool level = (id & 0xC00) == 0;
   if (level) {
     for (auto& s : g_sounds) {
-      if (s->id == id && s->posPtr == pos && s->level && !s->stop) {
+      if (s->id == id && s->pos_ptr == pos && s->level && !s->stop) {
         s->refreshed = Clock::now();
-        place(pos, s->placeVol, s->placePan);
+        place(pos, s->place_vol, s->place_pan);
         return s->handle;
       }
     }
@@ -1475,15 +1475,15 @@ u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb) {
     s->handle = g_nextHandle++;
   }
   s->id = id;
-  s->posPtr = pos;
+  s->pos_ptr = pos;
   s->level = level;
   s->refreshed = Clock::now();
-  s->infoVol = static_cast<f32>(info[0xC]) / 127.0f;
-  s->infoPitch = rdf(info + 8);
+  s->info_vol = static_cast<f32>(info[0xC]) / 127.0f;
+  s->info_pitch = rdf(info + 8);
   s->prio = static_cast<u16>(0x4000 | std::min<u32>(info[4], 0x7F));
-  place(pos, s->placeVol, s->placePan);
+  place(pos, s->place_vol, s->place_pan);
   s->seq = d.seq.data();
-  s->seqSize = d.seq.size();
+  s->seq_size = d.seq.size();
   Track* root = new_track(s.get(), nullptr, rd24(&d.seq[at]));
   root->ports[4] = static_cast<u16>(offset);
   root->ports[6] = static_cast<u16>(mapinfo);
@@ -1516,10 +1516,10 @@ u32 ww_music_start(int index, f32 fade_seconds) {
   s->music = true;
   s->prio = 0x407F;
   s->seq = d.bdt.data() + off;
-  s->seqSize = size;
+  s->seq_size = size;
   s->fade = fade_seconds > 0.0f ? 0.0f : 1.0f;
-  s->fadeTarget = 1.0f;
-  s->fadeRate = fade_seconds > 0.0f ? 1.0f / fade_seconds : 0.0f;
+  s->fade_target = 1.0f;
+  s->fade_rate = fade_seconds > 0.0f ? 1.0f / fade_seconds : 0.0f;
   new_track(s.get(), nullptr, 0);
   const u32 h = s->handle;
   g_sounds.push_back(std::move(s));
@@ -1558,9 +1558,9 @@ bool ww_sound_alive(u32 handle) {
 void ww_music_stop(u32 handle, f32 fade_seconds) {
   std::lock_guard lock(g_mutex);
   if (Sound* s = find_handle(handle)) {
-    s->fadeTarget = 0.0f;
-    s->fadeRate = fade_seconds > 0.0f ? s->fade / fade_seconds : 1000.0f;
-    s->stopAfterFade = true;
+    s->fade_target = 0.0f;
+    s->fade_rate = fade_seconds > 0.0f ? s->fade / fade_seconds : 1000.0f;
+    s->stop_after_fade = true;
   }
 }
 
@@ -1570,9 +1570,9 @@ void ww_music_volume(f32 volume) { g_musicVolume = volume; }
 // crossfade
 void ww_music_level(u32 handle, f32 level) {
   std::lock_guard lock(g_mutex);
-  if (Sound* s = find_handle(handle); s && !s->stopAfterFade) {
-    s->fade = s->fadeTarget = std::clamp(level, 0.0f, 1.0f);
-    s->fadeRate = 0.0f;
+  if (Sound* s = find_handle(handle); s && !s->stop_after_fade) {
+    s->fade = s->fade_target = std::clamp(level, 0.0f, 1.0f);
+    s->fade_rate = 0.0f;
   }
 }
 
@@ -1630,7 +1630,7 @@ void ww_se_stop_id(u32 id) {
 void ww_se_stop_pos(const Vec* pos) {
   std::lock_guard lock(g_mutex);
   for (auto& s : g_sounds) {
-    if (s->posPtr == pos) {
+    if (s->pos_ptr == pos) {
       s->stop = true;
     }
   }
@@ -1654,13 +1654,13 @@ void ww_se_set(u32 handle, f32 volume, f32 pitch, f32 pan) {
   std::lock_guard lock(g_mutex);
   if (Sound* s = find_handle(handle)) {
     if (volume >= 0.0f) {
-      s->animVol = volume;
+      s->anim_vol = volume;
     }
     if (pitch >= 0.0f) {
-      s->animPitch = pitch;
+      s->anim_pitch = pitch;
     }
     if (pan >= 0.0f) {
-      s->animPan = pan;
+      s->anim_pan = pan;
     }
   }
 }
@@ -1722,17 +1722,17 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
 }
 
 void ww_audio_link_sword(s32 type, s32 state) {
-  g_link.sword = type, g_link.swordState = state;
+  g_link.sword = type, g_link.sword_state = state;
 }
 void ww_audio_link_shield(s32 type, s32 state) {
-  g_link.shield = type, g_link.shieldState = state;
+  g_link.shield = type, g_link.shield_state = state;
 }
 void ww_audio_link_boots(s32 type) { g_link.boots = type; }
 // tww JAIZelBasic field_0x45: sword and shield both on his back (footsteps
 // rattle)
 bool ww_audio_gear_on_back() {
-  return g_link.sword != 0 && g_link.swordState == 2 && g_link.shield != 0 &&
-         g_link.shieldState == 2;
+  return g_link.sword != 0 && g_link.sword_state == 2 && g_link.shield != 0 &&
+         g_link.shield_state == 2;
 }
 bool ww_audio_heavy_boots() { return g_link.boots == 1; }
 

@@ -53,16 +53,16 @@ struct Shock {
   // yet
   bool fresh = false;
   fpc_ProcID hit[16];  // the targets this shock hit
-  int nHit = 0;
+  int n_hit = 0;
 };
 Shock* g_shock = nullptr;
 
 void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac,
                   dCcD_GObjInf*) {
-  if (g_shock == nullptr || tg_ac == nullptr || g_shock->nHit >= 16) {
+  if (g_shock == nullptr || tg_ac == nullptr || g_shock->n_hit >= 16) {
     return;
   }
-  g_shock->hit[g_shock->nHit++] = fopAcM_GetID(tg_ac);
+  g_shock->hit[g_shock->n_hit++] = fopAcM_GetID(tg_ac);
 }
 }  // namespace
 
@@ -84,7 +84,7 @@ bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
     return false;
   }
   const fpc_ProcID id = fopAcM_GetID(ac);
-  for (int i = 0; i < g_shock->nHit; ++i) {
+  for (int i = 0; i < g_shock->n_hit; ++i) {
     if (g_shock->hit[i] == id) {
       return true;
     }
@@ -113,7 +113,7 @@ void hammer_shock(const cXyz& ground) {
   cXyz c = ground;
   c.y -= 100.0f;  // TP: centre 100 under the ground
   s.cyl.ResetAtHit();
-  s.nHit = 0;
+  s.n_hit = 0;
   s.cyl.SetC(c);
   s.cyl.SetR(240.0f);
   s.cyl.SetH(200.0f);

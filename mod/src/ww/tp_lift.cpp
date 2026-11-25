@@ -361,7 +361,7 @@ void dev_carry_spawn(daAlink_c* link) {
     const char* name;
     s16 proc;
     u32 param;
-    s16 angleZ;
+    s16 angle_z;
   };
   static const Kind kKinds[] = {
       {"tsubo", fpcNm_Obj_Carry_e, 0, daObjCarry_c::TYPE_TSUBO << 1},
@@ -415,7 +415,7 @@ void dev_carry_spawn(daAlink_c* link) {
           (i == 0 ? 0 : ((i + 1) / 2) * ((i & 1) ? 0x1400 : -0x1400)));
       cXyz pos(link->current.pos.x + d * cM_ssin(yaw), link->current.pos.y,
                link->current.pos.z + d * cM_scos(yaw));
-      csXyz ang(0, static_cast<s16>(yaw + 0x8000), k.angleZ);
+      csXyz ang(0, static_cast<s16>(yaw + 0x8000), k.angle_z);
       // (Obj_Kago reads its type from the argument too)
       const int arg = k.proc == fpcNm_OBJ_KAGO_e ? 0 : -1;
       const fpc_ProcID id = fopAcM_create(

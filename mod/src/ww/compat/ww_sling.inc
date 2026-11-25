@@ -46,23 +46,23 @@ namespace {
 // light is TP's (Lambert, TP's x4), so HD's band (0.55 in the shadow half) on
 // top of it drew TP's dark gear at half TP's brightness: lo / hi = the band's
 // shadow and lit level (0 = HD's 0.55 and 1), up to 2. D71's rule: within 15 %
-// of TP's in the same light. tpTone: TP's own tone where its material has it.
+// of TP's in the same light. tp_tone: TP's own tone where its material has it.
 // TP's lit stage is 4 x (texture x lit colour + TevColor) (+ K0 x (1 - lit)):
 // TP's textures are dark, made for this x4. HD's recipe clamps band x lit x 4
 // at 1 before the texture, so those never got brighter than the texture itself
-// (the Wooden Sword near black next to TP's). tpTone = band, band x lit, then
+// (the Wooden Sword near black next to TP's). tp_tone = band, band x lit, then
 // TP's stage with that in the lit colour's place: TP's brightness and TP's
 // flash colours. TP's second stage (cloud shadow map) is left out, as in HD's
 // recipe.
 struct ZmToonGear {
   f32 lo = 0.0f, hi = 0.0f;
-  bool tpTone = false;
+  bool tp_tone = false;
 };
 // the band of TP's wooden gear on WW Link (rod, Wooden Sword, Slingshot). dev
 // ZM_DEV_GEARBAND=lo,hi
 ZmToonGear zm_gear_band(bool tp_tone) {
   ZmToonGear g;
-  g.lo = 0.95f, g.hi = 1.12f, g.tpTone = tp_tone;
+  g.lo = 0.95f, g.hi = 1.12f, g.tp_tone = tp_tone;
   if (const char* v = std::getenv("ZM_DEV_GEARBAND")) {
     std::sscanf(v, "%f,%f", &g.lo, &g.hi);
   }
@@ -165,7 +165,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
     }
     const u8 from[4] = {band, u8(rstages - 3), u8(rstages - 2),
                         u8(rstages - 1)};
-    const bool tp_tone = gear.tpTone && zm_tp_lit_stage(tev->getTevStage(0));
+    const bool tp_tone = gear.tp_tone && zm_tp_lit_stage(tev->getTevStage(0));
     const J3DTevStage tp_stage = *tev->getTevStage(0);
     const J3DTevOrder tp_order = *tev->getTevOrder(0);
     const u8 tp_k_sel = tev->getTevKColorSel(0),
@@ -271,8 +271,8 @@ const u8* zm_tex_tlut_ptr(const J3DTexture* tex, u16 i) {
     void* vtbl;
     u16 num, pad;
     ResTIMG* res;
-    void* tlutObj;
-    void* texObj;
+    void* tlut_obj;
+    void* tex_obj;
     u8** img;
     u8** tlut;
   };

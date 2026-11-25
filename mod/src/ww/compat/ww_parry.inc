@@ -68,13 +68,13 @@ int s_parryHealth0 = 0;
 bool s_parryContact = false;
 int s_parryTrackN = 0;  // frames of the move (trace)
 struct ParryTune {
-  f32 jumpShort = 0.0f;
-  f32 rollReach = -1.0f;  // (< 0: bodyR + 10)
+  f32 jump_short = 0.0f;
+  f32 roll_reach = -1.0f;  // (< 0: bodyR + 10)
 };
 const ParryTune s_tune = [] {
   ParryTune t;
   if (const char* v = std::getenv("ZM_DEV_PARRYTUNE")) {
-    std::sscanf(v, "%f,%f", &t.jumpShort, &t.rollReach);
+    std::sscanf(v, "%f,%f", &t.jump_short, &t.roll_reach);
   }
   return t;
 }();
@@ -112,7 +112,7 @@ void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
       ::zm::dev(
           "parry: chance ON vs {} ({}) type {} frame {:.1f} [{:.0f},{:.0f}) dist {:.0f} reach {:.0f} | A label {:#x}, SE {:#x}",
           w.what, int(::fopAcM_GetID(enemy)), int(w.type), w.now, w.start,
-          w.end, ::fopAcM_searchActorDistanceXZ(b, enemy), w.maxDis,
+          w.end, ::fopAcM_searchActorDistanceXZ(b, enemy), w.max_dis,
           int(zm_tp_button_status(dActStts_PARRY_e)), u32(JA_SE_SP_ATTACK_ON));
     }
   }
@@ -139,10 +139,10 @@ f32 zm_xz(const cXyz& a, const cXyz& b);
 }  // namespace
 void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   const ::zm::ParryWindow& w = ::zm::tp_parry_window(enemy);
-  s_parryJumpCut = w.type == 1 ? w.jumpCut : 0;
+  s_parryJumpCut = w.type == 1 ? w.jump_cut : 0;
   s_parryTarget = ::fopAcM_GetID(enemy);
   s_parryDir = cLib_targetAngleY(&b->current.pos, &enemy->current.pos);
-  s_parryBodyR = w.bodyR > 0.0f ? w.bodyR : 125.0f;
+  s_parryBodyR = w.body_r > 0.0f ? w.body_r : 125.0f;
   s_parryWhat = w.what;
   s_parryHealth0 = enemy->health;
   s_parryContact = false;
@@ -178,7 +178,7 @@ void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
       : w.type == 3 ? "hop (BtVerticalJump)"
                     : "?",
       w.what, int(::fopAcM_GetID(enemy)), w.now, w.start, w.end, w.height,
-      w.bodyR, int(b->mCurProc));
+      w.body_r, int(b->mCurProc));
 }
 
 namespace {
@@ -191,13 +191,13 @@ f32 zm_xz(const cXyz& a, const cXyz& b) {
   return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
 }
 f32 zm_roll_reach() {
-  return s_tune.rollReach >= 0.0f ? s_tune.rollReach : s_parryBodyR + 10.0f;
+  return s_tune.roll_reach >= 0.0f ? s_tune.roll_reach : s_parryBodyR + 10.0f;
 }
 // over it (ZM_DEV_PARRYTUNE: short of its centre)
 cXyz zm_jump_aim(const cXyz& enemy_pos) {
   cXyz aim = enemy_pos;
-  aim.x -= s_tune.jumpShort * cM_ssin(s_parryDir);
-  aim.z -= s_tune.jumpShort * cM_scos(s_parryDir);
+  aim.x -= s_tune.jump_short * cM_ssin(s_parryDir);
+  aim.z -= s_tune.jump_short * cM_scos(s_parryDir);
   return aim;
 }
 
@@ -446,11 +446,11 @@ struct CamTrace {
   bool on = false;
   int frame = 0, land = -1;
   f32 worst = 2.0f;
-  int worstAt = 0;
+  int worst_at = 0;
   f32 peak = 0.0f;
-  int peakAt = 0;
-  f32 lastYaw = 0.0f;
-  bool hasYaw = false;
+  int peak_at = 0;
+  f32 last_yaw = 0.0f;
+  bool has_yaw = false;
   const char* what = "";
   u8 move = 0;
 };
@@ -474,8 +474,8 @@ void zm_parry_cam_summary() {
       s_ct.move == 1   ? "jump"
       : s_ct.move == 2 ? "roll"
                        : "?",
-      s_ct.what, s_ct.frame, s_ct.land, s_ct.worst, s_ct.worstAt, s_ct.peak,
-      s_ct.peak * 30.0f, s_ct.peakAt,
+      s_ct.what, s_ct.frame, s_ct.land, s_ct.worst, s_ct.worst_at, s_ct.peak,
+      s_ct.peak * 30.0f, s_ct.peak_at,
       s_ct.worst > 0.05f && s_ct.peak <= 4.0f ? "PASS" : "FAIL");
   s_ct.on = false;
 }
@@ -493,20 +493,20 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
     if (s_ct.on) {
       zm_parry_cam_summary();
     }
-    const f32 last_yaw = s_ct.lastYaw;
-    const bool has_yaw = s_ct.hasYaw;
+    const f32 last_yaw = s_ct.last_yaw;
+    const bool has_yaw = s_ct.has_yaw;
     s_ct = CamTrace{};
     s_ct.on = true;
     s_ct.what = s_parryWhat;
     s_ct.move = start;
-    s_ct.lastYaw = last_yaw;
-    s_ct.hasYaw = has_yaw;
+    s_ct.last_yaw = last_yaw;
+    s_ct.has_yaw = has_yaw;
     return;
   }
   ::dAttention_c* attn = ::dComIfGp_getAttention();
   const bool locked = attn != nullptr && attn->Lockon();
   if (!s_ct.on && !(s_mode == 2 && locked)) {
-    s_ct.hasYaw = false;
+    s_ct.has_yaw = false;
     return;
   }
   const ::view_class* v = ::dComIfGd_getView();
@@ -523,8 +523,8 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
                                 v->lookat.eye.z - v->lookat.center.z)) *
                   (180.0f / 32768.0f);
   f32 dyaw = 0.0f;
-  if (s_ct.hasYaw) {
-    dyaw = yaw - s_ct.lastYaw;
+  if (s_ct.has_yaw) {
+    dyaw = yaw - s_ct.last_yaw;
     if (dyaw > 180.0f) {
       dyaw -= 360.0f;
     }
@@ -532,8 +532,8 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
       dyaw += 360.0f;
     }
   }
-  s_ct.lastYaw = yaw;
-  s_ct.hasYaw = true;
+  s_ct.last_yaw = yaw;
+  s_ct.has_yaw = true;
   const bool moving = zm_parry_move(b);
   if (s_ct.on) {
     if (!moving && s_ct.land < 0) {
@@ -541,11 +541,11 @@ void zm_parry_cam_trace(daPy_lk_c* b, u8 start) {
     }
     if (margin < s_ct.worst) {
       s_ct.worst = margin;
-      s_ct.worstAt = s_ct.frame;
+      s_ct.worst_at = s_ct.frame;
     }
     if (s_ct.frame > 0 && std::fabs(dyaw) > s_ct.peak) {
       s_ct.peak = std::fabs(dyaw);
-      s_ct.peakAt = s_ct.frame;
+      s_ct.peak_at = s_ct.frame;
     }
   }
   // his facing as drawn (the last frame): shape angle, the centre and chest

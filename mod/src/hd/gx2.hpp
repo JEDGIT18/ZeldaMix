@@ -19,11 +19,11 @@ enum Gx2Format : uint32_t {
 struct Gx2Surface {
   uint32_t width = 0, height = 0;
   uint32_t format = 0;  // raw GX2SurfaceFormat (0x400 = sRGB, 0x200 = signed)
-  uint32_t tileMode = 0;
+  uint32_t tile_mode = 0;
   uint32_t swizzle = 0;
   uint32_t pitch = 0;  // in elements (blocks for BCn)
   uint32_t alignment = 0;
-  uint32_t imageSize = 0;
+  uint32_t image_size = 0;
   const uint8_t* image = nullptr;
 };
 

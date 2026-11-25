@@ -451,8 +451,8 @@ struct Preview {
   bool active = false;
   std::vector<u8> body;  // the body before (whole)
   // its old-frame blend: the object, then its transforms and quaternions
-  std::vector<u8> oldData;
-  bool swordAdded = false;
+  std::vector<u8> old_data;
+  bool sword_added = false;
   J3DAnmTransform* under = nullptr;
   J3DAnmTransform* upper = nullptr;
   f32 frame = 0.0f;
@@ -492,9 +492,9 @@ constexpr size_t kPvJnts = ww::CL_NUM_JNTS_e;
 
 template <class OD>
 void pv_save_old(OD* od) {
-  g_pv.oldData.resize(
+  g_pv.old_data.resize(
       sizeof(OD) + kPvJnts * (sizeof(J3DTransformInfo) + sizeof(Quaternion)));
-  u8* w = g_pv.oldData.data();
+  u8* w = g_pv.old_data.data();
   std::memcpy(w, (const void*)od, sizeof(OD));
   std::memcpy(w + sizeof(OD), od->getOldFrameTransInfo(0),
               kPvJnts * sizeof(J3DTransformInfo));
@@ -504,7 +504,7 @@ void pv_save_old(OD* od) {
 
 template <class OD>
 void pv_load_old(OD* od) {
-  const u8* r = g_pv.oldData.data();
+  const u8* r = g_pv.old_data.data();
   std::memcpy(od->getOldFrameTransInfo(0), r + sizeof(OD),
               kPvJnts * sizeof(J3DTransformInfo));
   std::memcpy(od->getOldFrameQuaternion(0),
@@ -529,7 +529,7 @@ void link_preview_end() {
     return;
   }
   // (the preview's sword: its model freed)
-  if (g_pv.swordAdded) {
+  if (g_pv.sword_added) {
     g_body->deleteEquipItem(FALSE);
   }
   pv_load_old(g_body->m_old_fdata);
@@ -585,7 +585,7 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     pv_save_old(b->m_old_fdata);
     g_pv.active = true;
     g_pv.frame = 0.0f;
-    g_pv.swordAdded = false;
+    g_pv.sword_added = false;
     // on Epona / a boar (he is TP's puppet there): the riding rules go by his
     // proc - his seated lean, her tilt, his shield on his back (ww_horse.inc) -
     // and TP's preview shows Link standing, his shield on his arm
@@ -595,7 +595,7 @@ bool link_preview_execute(daAlink_c* a, const cXyz* pos, s16 angle) {
     if (g_pv.sword && b->mEquipItem == ww::daPy_lk_c::daPyItem_NONE_e &&
         b->checkSwordEquip()) {
       b->setSwordModel(TRUE);
-      g_pv.swordAdded = true;
+      g_pv.sword_added = true;
     }
     ::zm::dev(
         "preview: WW Link (scale {:.2f} dy {:.0f} sword {} item {:#x}) from ({:.0f}, {:.0f}, {:.0f}) speedF {:.1f} TP Link ({:.0f}, {:.0f})",

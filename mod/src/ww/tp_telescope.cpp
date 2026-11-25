@@ -74,12 +74,12 @@ s16 g_lookX = 0;
 bool g_lookOn = false;  // (set while the view runs: g_lookX is live)
 
 // layout (Telescope_00.bflyt, 1280x720 units, y up, from the screen centre);
-// tuning line TELEHUD=circle,barX,barScale
+// tuning line TELEHUD=circle,bar_x,bar_scale
 struct Tune {
   // the round view's radius (the mask's quarter texture spans one radius)
   f32 circle = 330.0f;
-  f32 barX = -292.0f;  // N_Zoom_00 -241 + P_TelescopeBar_00 -51
-  f32 barScale = 1.0f;
+  f32 bar_x = -292.0f;  // N_Zoom_00 -241 + P_TelescopeBar_00 -51
+  f32 bar_scale = 1.0f;
 } g_tune;
 
 void read_tune() {
@@ -95,8 +95,8 @@ void read_tune() {
   char line[200];
   while (std::fgets(line, sizeof(line), f)) {
     if (std::strncmp(line, "TELEHUD=", 8) == 0) {
-      std::sscanf(line + 8, "%f,%f,%f", &g_tune.circle, &g_tune.barX,
-                  &g_tune.barScale);
+      std::sscanf(line + 8, "%f,%f,%f", &g_tune.circle, &g_tune.bar_x,
+                  &g_tune.bar_scale);
     }
   }
   std::fclose(f);
@@ -343,8 +343,8 @@ void telescope_draw_view() {
   // the wooden zoom arc (P_TelescopeBar_00 170 x 510, centred) and its pointer
   // (P_Scale_00 154 x 56, right edge on the arc) at the camera's zoom, with
   // "xN" (T_NumScale_00, 101.8 left of the pointer's tip)
-  const f32 bs = s * g_tune.barScale;
-  const f32 bx = cx + g_tune.barX * s, by = cy;
+  const f32 bs = s * g_tune.bar_scale;
+  const f32 bx = cx + g_tune.bar_x * s, by = cy;
   if (s_bar != nullptr) {
     s_bar->setAlpha(a);
     s_bar->draw(bx - 85.0f * bs, by - 255.0f * bs, 170.0f * bs, 510.0f * bs,
@@ -354,7 +354,7 @@ void telescope_draw_view() {
   f32 px, py;
   pointer_at(zoom, &px, &py);
   // (N_Zoom_00 = bar centre + 51)
-  const f32 tip_x = cx + (g_tune.barX + 51.0f + px) * s, tip_y = cy - py * s;
+  const f32 tip_x = cx + (g_tune.bar_x + 51.0f + px) * s, tip_y = cy - py * s;
   if (s_pointer != nullptr) {
     s_pointer->setAlpha(a);
     s_pointer->draw(tip_x - 154.0f * bs, tip_y - 28.0f * bs, 154.0f * bs,

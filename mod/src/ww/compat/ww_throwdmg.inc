@@ -25,7 +25,7 @@ struct ZmThrowDamage {
   f32 h = 0.0f;
   f32 v = 0.0f;
   int damage = 0;
-  int anyTime = 0;
+  int any_time = 0;
   int kind = 0;
   bool active = false;  // in the procs the throw started
   bool flying = false;  // TP's flight flags mirrored on TP Link (ours to clear)
@@ -41,7 +41,7 @@ void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
   s_td.h = h;
   s_td.v = v;
   s_td.damage = damage;
-  s_td.anyTime = any_time;
+  s_td.any_time = any_time;
   s_td.kind = kind;
   // TP Link would be flying from his next frame on (PROC_LARGE_DAMAGE /
   // PROC_FALL: MODE_JUMP): the trail Goron checks checkPlayerFly from its next
@@ -109,7 +109,7 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
     const bool same_proc =
         s_td.kind == 1 ? b->mCurProc == daPy_lk_c::daPyProc_FALL_e
                        : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;
-    if (same_proc || (!s_td.anyTime && ::dComIfGp_event_runCheck())) {
+    if (same_proc || (!s_td.any_time && ::dComIfGp_event_runCheck())) {
       ::zm::dev("throw damage: ignored ({})",
                 same_proc ? "already thrown" : "event running");
       zm_throw_flags(s_td.active && zm_throw_proc(b) &&

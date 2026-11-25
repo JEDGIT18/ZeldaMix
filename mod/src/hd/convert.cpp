@@ -168,7 +168,7 @@ j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
   t.height = static_cast<uint16_t>(d.h);
   t.format = j3d::GX_TF_IA4;
   t.alpha = true;
-  t.wrapS = t.wrapT = 0;
+  t.wrap_s = t.wrap_t = 0;
   t.data = j3d::encode_ia4(px, d.w, d.h, 0, 1);
   return t;
 }
@@ -192,7 +192,7 @@ j3d::Texture to_gx_ramp(const Decoded& d) {
   t.width = static_cast<uint16_t>(w);
   t.height = static_cast<uint16_t>(h);
   t.format = j3d::GX_TF_I8;
-  t.wrapS = t.wrapT = 0;
+  t.wrap_s = t.wrap_t = 0;
   t.data = j3d::encode_i8(px, w, h, 0);
   return t;
 }
@@ -218,18 +218,18 @@ std::vector<std::pair<std::string, std::string>> face_pattern_textures(
     const bfres::TexPatternAnim& a) {
   std::vector<std::pair<std::string, std::string>> out;  // (material, texture)
   auto add = [&](const std::string& mat, int idx) {
-    if (idx >= 0 && static_cast<size_t>(idx) < a.textureNames.size()) {
-      out.push_back({mat, a.textureNames[static_cast<size_t>(idx)]});
+    if (idx >= 0 && static_cast<size_t>(idx) < a.texture_names.size()) {
+      out.push_back({mat, a.texture_names[static_cast<size_t>(idx)]});
     }
   };
   for (const auto& m : a.materials) {
     for (const auto& p : m.patterns) {
-      add(m.material, p.baseIndex);
-      if (p.curveIndex >= 0 &&
-          static_cast<size_t>(p.curveIndex) < m.curves.size()) {
-        const auto& c = m.curves[static_cast<size_t>(p.curveIndex)];
+      add(m.material, p.base_index);
+      if (p.curve_index >= 0 &&
+          static_cast<size_t>(p.curve_index) < m.curves.size()) {
+        const auto& c = m.curves[static_cast<size_t>(p.curve_index)];
         for (const auto& k : c.keys) {
-          add(m.material, c.offsetInt + static_cast<int>(k[0]));
+          add(m.material, c.offset_int + static_cast<int>(k[0]));
         }
       }
     }
@@ -246,8 +246,8 @@ std::vector<std::pair<std::string, std::string>> face_pattern_textures(
 // time.
 struct SumoPack {
   gc::Model model;
-  uint32_t texW = 0, texH = 0;
-  Bytes texRgba;
+  uint32_t tex_w = 0, tex_h = 0;
+  Bytes tex_rgba;
 };
 
 // HD cl + the sumo pack's body (shown only in TP's sumo outfit, ww_sumo.inc):
@@ -297,7 +297,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
     SkinnedShape ears;
     ears.name = "zm_sumo_ears";
     ears.bone = uint32_t(head);
-    ears.skinCount = 4;
+    ears.skin_count = 4;
     const size_t count = shapes.size();
     for (size_t si = 0; si < count; ++si) {
       const SkinnedShape& s = shapes[si];
@@ -349,10 +349,10 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   // the pack's bare body: its casual texture, toon-shaded like the rest of him
   j3d::Texture skin;
   skin.name = "zm_sumo_skin";
-  skin.width = static_cast<uint16_t>(sumo.texW);
-  skin.height = static_cast<uint16_t>(sumo.texH);
+  skin.width = static_cast<uint16_t>(sumo.tex_w);
+  skin.height = static_cast<uint16_t>(sumo.tex_h);
   skin.format = j3d::GX_TF_RGBA8;
-  skin.data = j3d::encode_rgba8(sumo.texRgba, sumo.texW, sumo.texH);
+  skin.data = j3d::encode_rgba8(sumo.tex_rgba, sumo.tex_w, sumo.tex_h);
   out.textures.push_back(skin);
   j3d::Material body;
   body.kind = j3d::MatKind::Toon;
@@ -364,8 +364,8 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   const gc::Model& g = sumo.model;
   for (const auto& part : kParts) {
     int gm = -1;
-    for (size_t i = 0; i < g.materialNames.size(); ++i) {
-      if (g.materialNames[i] == part[0]) {
+    for (size_t i = 0; i < g.material_names.size(); ++i) {
+      if (g.material_names[i] == part[0]) {
         gm = static_cast<int>(i);
       }
     }
@@ -384,8 +384,8 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
       for (auto& js : c.joints) {
         for (int& j : js) {
           if (j >= 0) {
-            j = static_cast<size_t>(j) < g.jointNames.size()
-                    ? hd_joint(g.jointNames[static_cast<size_t>(j)])
+            j = static_cast<size_t>(j) < g.joint_names.size()
+                    ? hd_joint(g.joint_names[static_cast<size_t>(j)])
                     : -1;
           }
         }
@@ -408,7 +408,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
         }
       }
       const int bone =
-          c.bone < g.jointNames.size() ? hd_joint(g.jointNames[c.bone]) : 0;
+          c.bone < g.joint_names.size() ? hd_joint(g.joint_names[c.bone]) : 0;
       c.bone = uint32_t(bone < 0 ? 0 : bone);
       shapes.push_back(std::move(c));
     }
@@ -434,7 +434,7 @@ Bytes build_model(const Sources& src, const std::string& name,
     j.trans = b.trans;
     // FSKL bone flag 0x00800000: segment scale compensate (J3D JNT1's per-joint
     // flag)
-    j.scaleCompensate = (b.flags & 0x00800000) != 0;
+    j.scale_compensate = (b.flags & 0x00800000) != 0;
     // FSKL bone billboard mode (flags >> 16 & 7): 2-5 view vector / point
     // (world or screen) -> J3D billboard, 6-7 Y axis -> Y billboard (the magic
     // armour aura quad yaura00 faces the camera)
@@ -443,7 +443,7 @@ Bytes build_model(const Sources& src, const std::string& name,
     out.joints.push_back(j);
   }
   for (const auto& w : world) {
-    out.invBind.push_back(mtx_inverse(w));
+    out.inv_bind.push_back(mtx_inverse(w));
   }
 
   std::map<std::string, int> tex_index;
@@ -503,7 +503,7 @@ Bytes build_model(const Sources& src, const std::string& name,
   for (const auto& mat : m.materials) {
     j3d::Material jm;
     jm.name = mat.name;
-    jm.addC1 = animated_c1.count(mat.name) != 0;
+    jm.add_c1 = animated_c1.count(mat.name) != 0;
     const std::string a0 =
         mat.textures.empty() ? std::string() : mat.textures[0];
     if (starts_with(mat.name, "eye")) {
@@ -514,8 +514,8 @@ Bytes build_model(const Sources& src, const std::string& name,
       // the eyes take his face skin's toon band (j3d describe)
       jm.ramp = ramp_tex();
 
-      out.textures[static_cast<size_t>(jm.pupil)].wrapS =
-          out.textures[static_cast<size_t>(jm.pupil)].wrapT = 0;
+      out.textures[static_cast<size_t>(jm.pupil)].wrap_s =
+          out.textures[static_cast<size_t>(jm.pupil)].wrap_t = 0;
     } else if (starts_with(mat.name, "mayu")) {
       jm.kind = j3d::MatKind::BrowMask;
       jm.albedo = tex(a0, true);
@@ -557,7 +557,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       auto tm = mat.params.find("texmtx0");
       if (tm != mat.params.end() && tm->second.size() >= 6) {
         const auto& v = tm->second;
-        jm.texMtx.push_back({v[1], v[2], v[3], v[4], v[5]});
+        jm.tex_mtx.push_back({v[1], v[2], v[3], v[4], v[5]});
       }
     } else if (mat.name == "BinLiquidMAT") {
       // a bottle's liquid: toon-shaded, its colour HD's konst2 (animated per
@@ -576,7 +576,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       };
       param("konst2", jm.tev2);
       param("tev_color1", jm.tev1);
-    } else if (name == "binfairy" && mat.renderFlags == 2) {
+    } else if (name == "binfairy" && mat.render_flags == 2) {
       // the bottled fairy's wings: alpha-tested (HD render state 2)
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
@@ -591,10 +591,10 @@ Bytes build_model(const Sources& src, const std::string& name,
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
       jm.kind = j3d::MatKind::Toon;
-      jm.iceRock = true;
+      jm.ice_rock = true;
       jm.tev1 = {0.30f, 0.50f, 0.78f, 1.0f};
       jm.tev2 = {0.60f, 0.80f, 0.95f, 1.0f};
-    } else if (mat.renderFlags != 1 && is_effect_model(name)) {
+    } else if (mat.render_flags != 1 && is_effect_model(name)) {
       // Glows, stab flashes, auras, wind: unlit translucent GameCube-style
       // effect material
       jm.albedo = tex(a0, false);
@@ -638,9 +638,9 @@ Bytes build_model(const Sources& src, const std::string& name,
       // violet shell (ymgcs00 bubble_soto_tx: blue-violet C2 to pink-violet C1
       // by its streak texture) and violet wisps (yaura00 auraMat: C1, faded in
       // by yaura00_r), both added onto the scene
-      jm.armorGlow = starts_with(mat.name, "bubble_soto") ? 1
-                     : mat.name == "auraMat"              ? 2
-                                                          : 0;
+      jm.armor_glow = starts_with(mat.name, "bubble_soto") ? 1
+                      : mat.name == "auraMat"              ? 2
+                                                           : 0;
       auto param = [&](const char* n, std::array<float, 4>& outv) {
         auto it = mat.params.find(n);
         if (it == mat.params.end()) {
@@ -666,9 +666,9 @@ Bytes build_model(const Sources& src, const std::string& name,
           break;
         }
         const auto& v = it->second;
-        jm.texMtx.push_back({v[1], v[2], v[3], v[4], v[5]});
+        jm.tex_mtx.push_back({v[1], v[2], v[3], v[4], v[5]});
       }
-      if (mat.textures.size() > 1 && jm.texMtx.size() > 1) {
+      if (mat.textures.size() > 1 && jm.tex_mtx.size() > 1) {
         jm.albedo2 = tex(mat.textures[1], false);
       }
       // HD sampler wrap (GX2 clamp: 0 wrap, 1 mirror, 2+ clamp) -> GX (0 clamp,
@@ -676,15 +676,15 @@ Bytes build_model(const Sources& src, const std::string& name,
       auto gx_wrap = [](uint32_t c) -> uint8_t {
         return c == 0 ? 1 : c == 1 ? 2 : 0;
       };
-      for (size_t k = 0; k < mat.samplerRegs.size() && k < 2; ++k) {
+      for (size_t k = 0; k < mat.sampler_regs.size() && k < 2; ++k) {
         const int ti = k == 0 ? jm.albedo : jm.albedo2;
         if (ti < 0) {
           continue;
         }
-        out.textures[static_cast<size_t>(ti)].wrapS =
-            gx_wrap(mat.samplerRegs[k][0] & 7);
-        out.textures[static_cast<size_t>(ti)].wrapT =
-            gx_wrap((mat.samplerRegs[k][0] >> 3) & 7);
+        out.textures[static_cast<size_t>(ti)].wrap_s =
+            gx_wrap(mat.sampler_regs[k][0] & 7);
+        out.textures[static_cast<size_t>(ti)].wrap_t =
+            gx_wrap((mat.sampler_regs[k][0] >> 3) & 7);
       }
     } else {
       // Face and mouth too: Wind Waker cel-shades the face like the rest of him
@@ -738,7 +738,7 @@ bool is_effect_model(const std::string& name) {
 void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
                        const std::string& name) {
   j3d::ColorAnim brk, bpk;
-  brk.frameCount = bpk.frameCount = std::max(1, sa.frameCount);
+  brk.frame_count = bpk.frame_count = std::max(1, sa.frame_count);
   brk.loop = bpk.loop = sa.loop;
   for (const auto& m : sa.materials) {
     for (const auto& prm : m.params) {
@@ -746,11 +746,12 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       t.material = m.material;
       bool tev = prm.name.rfind("tev_color", 0) == 0;
       if (tev) {
-        t.colorId = prm.name.back() - '0';
+        t.color_id = prm.name.back() - '0';
       } else if (m.material == "BinLiquidMAT" && prm.name == "konst2") {
-        tev = true, t.colorId = 2;  // the liquid's colour: C2 (MatKind::Liquid)
+        // the liquid's colour: C2 (MatKind::Liquid)
+        tev = true, t.color_id = 2;
       } else if (starts_with(m.material, "glitter") && prm.name == "konst2") {
-        tev = true, t.colorId = 2;  // magic arrow aura fade: C2
+        tev = true, t.color_id = 2;  // magic arrow aura fade: C2
       } else if (prm.name != "mat_color0") {
         continue;
       }
@@ -763,11 +764,11 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
         }
         const bfres::Curve* curve = nullptr;
         for (const auto& cv : prm.curves) {
-          if (cv.targetOffset == static_cast<uint32_t>(c * 4)) {
+          if (cv.target_offset == static_cast<uint32_t>(c * 4)) {
             curve = &cv;
           }
         }
-        for (int fr = 0; fr <= brk.frameCount; ++fr) {
+        for (int fr = 0; fr <= brk.frame_count; ++fr) {
           t.rgba[c].push_back(
               255.0f *
               (curve ? curve->eval(static_cast<float>(fr)) : constant));
@@ -788,7 +789,7 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
 j3d::Anim build_anim(const bfres::SkeletalAnim& a,
                      const bfres::Skeleton& skel) {
   j3d::Anim out;
-  out.frameCount = std::max(1, a.frameCount);
+  out.frame_count = std::max(1, a.frame_count);
   out.loop = a.loop;
   std::map<std::string, const bfres::BoneAnim*> by_name;
   for (const auto& b : a.bones) {
@@ -798,22 +799,22 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
     j3d::JointTrack t;
     const bfres::BoneAnim* ba =
         by_name.count(bone.name) ? by_name[bone.name] : nullptr;
-    for (int f = 0; f <= out.frameCount; ++f) {
+    for (int f = 0; f <= out.frame_count; ++f) {
       std::array<float, 3> s = bone.scale, tr = bone.trans;
       std::array<float, 4> r = bone.rot;
       if (ba) {
         if (ba->flags & (1 << 3)) {
-          s = ba->baseScale;
+          s = ba->base_scale;
         }
         if (ba->flags & (1 << 4)) {
-          r = ba->baseRot;
+          r = ba->base_rot;
         }
         if (ba->flags & (1 << 5)) {
-          tr = ba->baseTrans;
+          tr = ba->base_trans;
         }
         for (const auto& c : ba->curves) {
           const float v = c.eval(static_cast<float>(f));
-          switch (c.targetOffset) {
+          switch (c.target_offset) {
             case 0x04: s[0] = v; break;
             case 0x08: s[1] = v; break;
             case 0x0C: s[2] = v; break;
@@ -857,36 +858,36 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
 j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
                               const std::map<std::string, int>& cl_tex) {
   j3d::TexPatternAnim btp;
-  btp.frameCount = std::max(1, ta.frameCount);
+  btp.frame_count = std::max(1, ta.frame_count);
   btp.loop = ta.loop;
   for (const auto& m : ta.materials) {
     for (size_t k = 0; k < m.patterns.size(); ++k) {
       const auto& p = m.patterns[k];
       auto index_of = [&](int tex_idx) -> uint16_t {
         if (tex_idx < 0 ||
-            static_cast<size_t>(tex_idx) >= ta.textureNames.size()) {
+            static_cast<size_t>(tex_idx) >= ta.texture_names.size()) {
           return 0;
         }
         auto it = cl_tex.find(face_tex_key(
-            m.material, ta.textureNames[static_cast<size_t>(tex_idx)]));
+            m.material, ta.texture_names[static_cast<size_t>(tex_idx)]));
         return it == cl_tex.end() ? 0 : static_cast<uint16_t>(it->second);
       };
       j3d::TexPatternTrack t;
       t.material = m.material;
       // HD albedo sampler "_aN" = GameCube texture slot N
-      t.texMap = (!p.sampler.empty() &&
-                  std::isdigit(static_cast<uint8_t>(p.sampler.back())))
-                     ? p.sampler.back() - '0'
-                     : static_cast<int>(k);
-      if (p.curveIndex >= 0 &&
-          static_cast<size_t>(p.curveIndex) < m.curves.size()) {
-        const auto& c = m.curves[static_cast<size_t>(p.curveIndex)];
-        for (int fr = 0; fr < btp.frameCount; ++fr) {
+      t.tex_map = (!p.sampler.empty() &&
+                   std::isdigit(static_cast<uint8_t>(p.sampler.back())))
+                      ? p.sampler.back() - '0'
+                      : static_cast<int>(k);
+      if (p.curve_index >= 0 &&
+          static_cast<size_t>(p.curve_index) < m.curves.size()) {
+        const auto& c = m.curves[static_cast<size_t>(p.curve_index)];
+        for (int fr = 0; fr < btp.frame_count; ++fr) {
           t.texture.push_back(
               index_of(static_cast<int>(c.eval(static_cast<float>(fr)))));
         }
       } else {
-        t.texture.push_back(index_of(p.baseIndex));
+        t.texture.push_back(index_of(p.base_index));
       }
       btp.tracks.push_back(std::move(t));
     }
@@ -975,8 +976,8 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
       tex.alpha = true;
       tex.data.assign(8 * 8 * 2, 0);
     }
-    tex.wrapS = repeat_s[t] ? 1 : 0;
-    tex.wrapT = repeat_t[t] ? 1 : 0;
+    tex.wrap_s = repeat_s[t] ? 1 : 0;
+    tex.wrap_t = repeat_t[t] ? 1 : 0;
     const Bytes bti = j3d::write_bti(tex);
     Writer blk;
     blk.u32(0x54455831);
@@ -1228,7 +1229,7 @@ bool load_sumo_pack(const fs::path& out, SumoPack& sp) {
     return false;
   }
   sp.model = gc::read_model(*cl);
-  gc::decode_bti(*tex, sp.texW, sp.texH, sp.texRgba);
+  gc::decode_bti(*tex, sp.tex_w, sp.tex_h, sp.tex_rgba);
   return true;
 }
 
@@ -1513,7 +1514,7 @@ ConvertReport convert_all(const std::string& game_dir,
       for (const auto& name : f->shader_param_anim_names(5)) {
         const auto sa = f->shader_param_anim(name, 5);
         j3d::TexSrtAnim btk;
-        btk.frameCount = std::max(1, sa.frameCount);
+        btk.frame_count = std::max(1, sa.frame_count);
         btk.loop = sa.loop;
         for (const auto& m : sa.materials) {
           for (const auto& prm : m.params) {
@@ -1522,7 +1523,7 @@ ConvertReport convert_all(const std::string& game_dir,
             }
             j3d::TexSrtTrack t;
             t.material = m.material;
-            t.texMtx = prm.name.back() - '0';
+            t.tex_mtx = prm.name.back() - '0';
             static const float kDefault[5] = {1, 1, 0, 0, 0};
             for (int c = 0; c < 5; ++c) {
               const uint32_t target = static_cast<uint32_t>((c + 1) * 4);
@@ -1534,11 +1535,11 @@ ConvertReport convert_all(const std::string& game_dir,
               }
               const bfres::Curve* curve = nullptr;
               for (const auto& cv : prm.curves) {
-                if (cv.targetOffset == target) {
+                if (cv.target_offset == target) {
                   curve = &cv;
                 }
               }
-              for (int fr = 0; fr <= btk.frameCount; ++fr) {
+              for (int fr = 0; fr <= btk.frame_count; ++fr) {
                 t.srt[c].push_back(curve ? curve->eval(static_cast<float>(fr))
                                          : constant);
               }

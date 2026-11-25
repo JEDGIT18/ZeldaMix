@@ -109,7 +109,7 @@ Model read_model(const Bytes& j3d) {
   const uint16_t nj = v.u16(jo + 8);
   const size_t jdata = jo + v.u32(jo + 0xC);
   const size_t jremap = jo + v.u32(jo + 0x10);
-  m.jointNames = name_table(v, jo + v.u32(jo + 0x14));
+  m.joint_names = name_table(v, jo + v.u32(jo + 0x14));
   std::vector<int> parent(nj, -1);
   const size_t io = chunk["INF1"];
   std::vector<std::pair<uint16_t, uint16_t>> hier;
@@ -150,19 +150,19 @@ Model read_model(const Bytes& j3d) {
                                  v.f32(j + 0x20)};
     local[i] = mtx_srt_euler_xyz(s, r, t);
   }
-  m.bindWorld.assign(nj, mtx_identity());
+  m.bind_world.assign(nj, mtx_identity());
   std::vector<int> done(nj, 0);
   auto world_of = [&](auto&& self, int i, int depth) -> Mtx34 {
     if (done[static_cast<size_t>(i)] || depth > 64) {
-      return m.bindWorld[static_cast<size_t>(i)];
+      return m.bind_world[static_cast<size_t>(i)];
     }
     const int p = parent[static_cast<size_t>(i)];
-    m.bindWorld[static_cast<size_t>(i)] =
+    m.bind_world[static_cast<size_t>(i)] =
         p >= 0
             ? mtx_mul(self(self, p, depth + 1), local[static_cast<size_t>(i)])
             : local[static_cast<size_t>(i)];
     done[static_cast<size_t>(i)] = 1;
-    return m.bindWorld[static_cast<size_t>(i)];
+    return m.bind_world[static_cast<size_t>(i)];
   };
   for (int i = 0; i < nj; ++i) {
     world_of(world_of, i, 0);
@@ -287,7 +287,7 @@ Model read_model(const Bytes& j3d) {
   // materials: MAT3 names; which material each shape draws with: INF1 (0x11
   // material, 0x12 shape)
   const size_t mo = chunk["MAT3"];
-  m.materialNames = name_table(v, mo + v.u32(mo + 0x14));
+  m.material_names = name_table(v, mo + v.u32(mo + 0x14));
   std::map<uint16_t, int> shape_mat;
   {
     int cur = -1;
@@ -393,7 +393,7 @@ Model read_model(const Bytes& j3d) {
           std::array<int, 4> vtx_joints{-1, -1, -1, -1};
           std::array<float, 4> vtx_weights{0, 0, 0, 0};
           if (js.size() == 1) {  // rigid: the joint's space -> model space
-            const Mtx34& w = m.bindWorld.at(static_cast<size_t>(js[0].first));
+            const Mtx34& w = m.bind_world.at(static_cast<size_t>(js[0].first));
             vtx_pos = mtx_apply(w, vtx_pos);
             vtx_nrm = mtx_apply_dir(w, vtx_nrm);
             vtx_joints[0] = js[0].first;
@@ -447,7 +447,7 @@ Model read_model(const Bytes& j3d) {
     if (!out.joints.empty()) {
       out.bone = static_cast<uint32_t>(std::max(0, out.joints[0][0]));
     }
-    out.skinCount = 4;
+    out.skin_count = 4;
     m.shapes.push_back(std::move(out));
   }
   return m;

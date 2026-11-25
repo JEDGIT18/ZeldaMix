@@ -650,12 +650,12 @@ void dump_panes(J2DPane* p, int depth) {
 // button pill without its Y (the Z button: GameCube's Z is a grey pill too in
 // TP's style), the "Rotate" row's five text layers saying "Z" on the pill and
 // the label beside it. Offsets are in the ring layout's units (608 x 448); live
-// tuning line ZHINT=row,pillX,pillY,zX,zY.
+// tuning line ZHINT=row,pill_x,pill_y,zX,zY.
 struct HintTune {
   f32 row = 74.0f;  // below "Rotate" (rows are 37 apart)
   // Y pill (in "Set item") -> the stick icon's column on the new row
-  f32 pillX = -109.0f, pillY = 200.0f;
-  f32 zX = -21.0f, zY = 72.5f;  // "Rotate" text -> centred on the pill
+  f32 pill_x = -109.0f, pill_y = 200.0f;
+  f32 z_x = -21.0f, z_y = 72.5f;  // "Rotate" text -> centred on the pill
 };
 HintTune g_hint;
 
@@ -669,8 +669,8 @@ void read_hint_tune() {
     char line[200];
     while (std::fgets(line, sizeof(line), f)) {
       HintTune t;
-      if (std::sscanf(line, "ZHINT=%f,%f,%f,%f,%f", &t.row, &t.pillX, &t.pillY,
-                      &t.zX, &t.zY) == 5) {
+      if (std::sscanf(line, "ZHINT=%f,%f,%f,%f,%f", &t.row, &t.pill_x,
+                      &t.pill_y, &t.z_x, &t.z_y) == 5) {
         g_hint = t;
       }
     }
@@ -754,7 +754,7 @@ void draw_hint(dMenu_Ring_c* r) {
   g->setup2D();
   std::vector<PaneKeep> keep;
   hide_pane(keep, sc->search(MULTI_CHAR('ybtn_t')));  // its "Y"
-  move_pane(keep, pill, g_hint.pillX, g_hint.pillY);
+  move_pane(keep, pill, g_hint.pill_x, g_hint.pill_y);
   pill->show();  // (TP hides the X / Y pills for the wolf)
   for (u64 t :
        {MULTI_CHAR('ybtn_b'), MULTI_CHAR('ybtn'), MULTI_CHAR('y_btn_l')}) {
@@ -766,7 +766,7 @@ void draw_hint(dMenu_Ring_c* r) {
   }
   pill->draw(0.0f, 0.0f, g, false, true);
   restore(keep);
-  draw_row(sc, g, g_hint.zX, g_hint.zY, "Z");
+  draw_row(sc, g, g_hint.z_x, g_hint.z_y, "Z");
   draw_row(sc, g, 0.0f, g_hint.row,
            g_page == 0 ? "Wind Waker items" : "Twilight items");
 }

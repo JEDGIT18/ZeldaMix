@@ -127,7 +127,7 @@ void arrow_lab() {
     const char* name;
     s16 proc;
     u32 param;
-    s16 angleZ;
+    s16 angle_z;
   };
   static const Kind kKinds[] = {
       {"torch", fpcNm_Obj_Lv1Cdl00_e, 0xFFFF007E, 0},
@@ -146,7 +146,7 @@ void arrow_lab() {
     const s16 yaw = link->shape_angle.y;
     cXyz pos(link->current.pos.x + dist * cM_ssin(yaw), link->current.pos.y,
              link->current.pos.z + dist * cM_scos(yaw));
-    csXyz ang(0, static_cast<s16>(yaw + 0x8000), k.angleZ);
+    csXyz ang(0, static_cast<s16>(yaw + 0x8000), k.angle_z);
     const fpc_ProcID id = fopAcM_create(
         k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
     ::zm::dev("lab: arrow gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",

@@ -17,14 +17,14 @@ struct ParryWindow {
   u8 type = 0;
   // the enemy's attack animation frame the chance starts at (WW mBtStartFrame)
   f32 start = 1000.0f;
-  f32 end = 1000.0f;  // ... ends before (mBtEndFrame)
-  f32 now = 0.0f;     // its frame now (mBtNowFrame)
-  f32 maxDis = 0.0f;  // reach: Link within this (XZ) of the enemy (mBtMaxDis)
-  f32 height = 0.0f;  // the jump's height over the enemy's feet (mBtHeight)
-  f32 bodyR = 0.0f;   // where he lands / rolls to behind it (mBtBodyR)
+  f32 end = 1000.0f;   // ... ends before (mBtEndFrame)
+  f32 now = 0.0f;      // its frame now (mBtNowFrame)
+  f32 max_dis = 0.0f;  // reach: Link within this (XZ) of the enemy (mBtMaxDis)
+  f32 height = 0.0f;   // the jump's height over the enemy's feet (mBtHeight)
+  f32 body_r = 0.0f;   // where he lands / rolls to behind it (mBtBodyR)
   // TP cut type his jump parry reports to this enemy (0: sheets/cut_types.json,
   // HEAD_JUMP)
-  u8 jumpCut = 0;
+  u8 jump_cut = 0;
   const char* what = "";  // dev: enemy + attack
 };
 // The window the locked-on TP enemy offers this frame (type 0 when none).

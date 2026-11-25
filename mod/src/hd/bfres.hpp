@@ -18,8 +18,8 @@ struct Bone {
   std::string name;
   int index = 0;
   int parent = -1;
-  int smoothMtx = -1;
-  int rigidMtx = -1;
+  int smooth_mtx = -1;
+  int rigid_mtx = -1;
   uint32_t flags = 0;
   std::array<float, 3> scale{1, 1, 1};
   // Euler XYZ radians (w unused) or quaternion
@@ -29,12 +29,12 @@ struct Bone {
 
 struct Skeleton {
   uint32_t flags = 0;
-  bool eulerRotation = true;
+  bool euler_rotation = true;
   std::vector<Bone> bones;
-  std::vector<uint16_t> matrixToBone;  // smooth matrices first, then rigid
-  uint32_t smoothCount = 0, rigidCount = 0;
+  std::vector<uint16_t> matrix_to_bone;  // smooth matrices first, then rigid
+  uint32_t smooth_count = 0, rigid_count = 0;
   // 3x4 row-major, per smooth matrix
-  std::vector<std::array<float, 12>> invModelMatrices;
+  std::vector<std::array<float, 12>> inv_model_matrices;
 };
 
 struct Attribute {
@@ -46,7 +46,7 @@ struct Attribute {
 
 struct VertexBuffer {
   uint32_t count = 0;
-  uint32_t skinCount = 0;
+  uint32_t skin_count = 0;
   std::vector<Attribute> attrs;
   struct Buf {
     uint32_t stride = 0;
@@ -64,16 +64,16 @@ struct VertexBuffer {
 struct Mesh {
   uint32_t primitive = 0;  // GX2PrimitiveType (4 = triangles, 6 = strip)
   std::vector<uint32_t> indices;
-  uint32_t firstVertex = 0;
+  uint32_t first_vertex = 0;
 };
 
 struct Shape {
   std::string name;
   uint32_t material = 0;
   uint32_t bone = 0;
-  uint32_t vertexBuffer = 0;
-  uint32_t skinCount = 0;
-  std::vector<uint16_t> skinBoneIndices;
+  uint32_t vertex_buffer = 0;
+  uint32_t skin_count = 0;
+  std::vector<uint16_t> skin_bone_indices;
   std::vector<Mesh> lods;
 };
 
@@ -82,18 +82,18 @@ struct Material {
   std::vector<std::string> textures;  // texture names, in sampler order
   std::vector<std::string> samplers;  // sampler names (e.g. "_a0")
   // GX2 sampler words (clamp modes)
-  std::vector<std::array<uint32_t, 3>> samplerRegs;
+  std::vector<std::array<uint32_t, 3>> sampler_regs;
   // static float shader params (tev_color0, mat_color0...)
   std::map<std::string, std::vector<float>> params;
   // render state mode (low 2 bits): 1 opaque, 2 alpha mask, 3 custom
   // (translucent effects)
-  uint32_t renderFlags = 1;
+  uint32_t render_flags = 1;
 };
 
 struct Model {
   std::string name;
   Skeleton skeleton;
-  std::vector<VertexBuffer> vertexBuffers;
+  std::vector<VertexBuffer> vertex_buffers;
   std::vector<Shape> shapes;
   std::vector<Material> materials;
 };
@@ -104,16 +104,16 @@ struct Texture {
 };
 
 struct Curve {
-  uint32_t frameType = 0, keyType = 0, curveType = 0;
+  uint32_t frame_type = 0, key_type = 0, curve_type = 0;
   // into the bone's anim data block (0x04 sx .. 0x2C rw)
-  uint32_t targetOffset = 0;
-  float startFrame = 0, endFrame = 0, scale = 1, offset = 0;
-  // integer curves (curveType >= 4): the offset field as an int
-  int32_t offsetInt = 0;
-  // curveType: 0 cubic, 1 linear, 2 baked float, 4 step int, 5 baked int, 6
+  uint32_t target_offset = 0;
+  float start_frame = 0, end_frame = 0, scale = 1, offset = 0;
+  // integer curves (curve_type >= 4): the offset field as an int
+  int32_t offset_int = 0;
+  // curve_type: 0 cubic, 1 linear, 2 baked float, 4 step int, 5 baked int, 6
   // step bool, 7 baked bool
   std::vector<float> frames;
-  // coefficients per key (count depends on curveType)
+  // coefficients per key (count depends on curve_type)
   std::vector<std::array<float, 4>> keys;
   float eval(float frame) const;
 };
@@ -121,9 +121,9 @@ struct Curve {
 struct BoneAnim {
   std::string name;
   uint32_t flags = 0;
-  std::array<float, 3> baseScale{1, 1, 1};
-  std::array<float, 4> baseRot{0, 0, 0, 1};
-  std::array<float, 3> baseTrans{0, 0, 0};
+  std::array<float, 3> base_scale{1, 1, 1};
+  std::array<float, 4> base_rot{0, 0, 0, 1};
+  std::array<float, 3> base_trans{0, 0, 0};
   std::vector<Curve> curves;
 };
 
@@ -131,8 +131,8 @@ struct SkeletalAnim {
   std::string name;
   uint32_t flags = 0;
   bool loop = false;
-  bool eulerRotation = true;
-  int frameCount = 0;
+  bool euler_rotation = true;
+  int frame_count = 0;
   std::vector<BoneAnim> bones;
 };
 
@@ -141,7 +141,7 @@ struct SkeletalAnim {
 // component.
 struct ShaderParamAnim {
   std::string name;
-  int frameCount = 0;
+  int frame_count = 0;
   bool loop = false;
   struct Param {
     std::string name;           // e.g. "tev_color1", "mat_color0"
@@ -157,15 +157,15 @@ struct ShaderParamAnim {
 
 struct TexPatternAnim {
   std::string name;
-  int frameCount = 0;
+  int frame_count = 0;
   bool loop = false;
-  std::vector<std::string> textureNames;
+  std::vector<std::string> texture_names;
   struct MatAnim {
     std::string material;
     struct Pattern {
       std::string sampler;
-      int baseIndex = 0;
-      int curveIndex = -1;
+      int base_index = 0;
+      int curve_index = -1;
     };
     std::vector<Pattern> patterns;
     std::vector<Curve> curves;

@@ -90,8 +90,8 @@ struct ZmBomb {
   J3DModel* model = nullptr;
   JPABaseEmitter* sparks = nullptr;
   JPABaseEmitter* smoke = nullptr;
-  cXyz fusePos;
-  f32 fxScale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
+  cXyz fuse_pos;
+  f32 fx_scale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
 };
 ZmBomb s_zmBombs[4];
 
@@ -153,12 +153,12 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
   slot->heap = heap;
   slot->model = model;
   slot->sparks = slot->smoke = nullptr;
-  slot->fusePos = bomb->current.pos;
+  slot->fuse_pos = bomb->current.pos;
 }
 
 void zm_bomb_fx_scale(fopAc_ac_c* bomb, f32 s) {
   if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) {
-    b->fxScale = s;
+    b->fx_scale = s;
   }
 }
 
@@ -208,7 +208,7 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's
   // matrix)
   static const cXyz fuse_offset(0.0f, 60.0f, 5.0f);
-  mDoMtx_stack_c::multVec(&fuse_offset, &b->fusePos);
+  mDoMtx_stack_c::multVec(&fuse_offset, &b->fuse_pos);
 }
 
 // TP's fuse effect -> WW's (tww setFuseEffect: sparks + toon smoke at the
@@ -220,14 +220,14 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
   }
   if (b->sparks == nullptr) {
     b->sparks =
-        dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BM_HIBANA, &b->fusePos);
+        dComIfGp_particle_setP1(dPa_name::ID_IT_JN_BM_HIBANA, &b->fuse_pos);
   }
   if (b->smoke == nullptr) {
-    b->smoke = dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BM_SMOKE,
-                                           &b->fusePos, nullptr, nullptr, 0xDC);
+    b->smoke = dComIfGp_particle_setToonP1(
+        dPa_name::ID_IT_JT_BM_SMOKE, &b->fuse_pos, nullptr, nullptr, 0xDC);
   }
-  if (b->fxScale != 1.0f) {
-    const JGeometry::TVec3<f32> s(b->fxScale, b->fxScale, b->fxScale);
+  if (b->fx_scale != 1.0f) {
+    const JGeometry::TVec3<f32> s(b->fx_scale, b->fx_scale, b->fx_scale);
     if (b->sparks) {
       b->sparks->setGlobalScale(s);
     }
@@ -236,10 +236,11 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
     }
   }
   if (b->sparks) {
-    b->sparks->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
+    b->sparks->setGlobalTranslation(b->fuse_pos.x, b->fuse_pos.y,
+                                    b->fuse_pos.z);
   }
   if (b->smoke) {
-    b->smoke->setGlobalTranslation(b->fusePos.x, b->fusePos.y, b->fusePos.z);
+    b->smoke->setGlobalTranslation(b->fuse_pos.x, b->fuse_pos.y, b->fuse_pos.z);
   }
 }
 

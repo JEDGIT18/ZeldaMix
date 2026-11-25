@@ -159,10 +159,10 @@ struct Boss {
   int fade = 0;   // WW field_0x0448[1]: 0..10
   f32 ratio = 1.0f;
   // WW field_0x03d8 / 0x0410: chatter counter, next chatter (300..500)
-  int skull = 0, skullEnd = 400;
+  int skull = 0, skull_end = 400;
   // WW field_0x0368 / 0x03a0: eye phase counter, its length ((40..58) x 2)
-  int eye = 0, eyeEnd = 96;
-  bool eyeOn = false;  // WW bossEyeFlag
+  int eye = 0, eye_end = 96;
+  bool eye_on = false;  // WW bossEyeFlag
   int hp = -1, max = -1;
 } g_bossBar;
 
@@ -323,8 +323,8 @@ void boss_frame(bool show) {
     if (fopAcM_GetID(b) != s.id) {
       s = Boss();
       s.id = fopAcM_GetID(b);
-      s.skullEnd = static_cast<int>(cM_rndF(200.0f) + 300.0f);
-      s.eyeEnd = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
+      s.skull_end = static_cast<int>(cM_rndF(200.0f) + 300.0f);
+      s.eye_end = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
       dev("charm: boss bar {:#x} (id {})", static_cast<int>(fopAcM_GetName(b)),
           static_cast<int>(s.id));
     }
@@ -337,14 +337,14 @@ void boss_frame(bool show) {
     if (s.fade < 10) {
       ++s.fade;
     } else {  // WW dMeter_bossAnime: the skull's chatter, then its eyes
-      if (++s.skull >= s.skullEnd) {
+      if (++s.skull >= s.skull_end) {
         s.skull = 0;
-        s.skullEnd = static_cast<int>(cM_rndF(200.0f) + 300.0f);
+        s.skull_end = static_cast<int>(cM_rndF(200.0f) + 300.0f);
       }
-      if (++s.eye == s.eyeEnd) {
+      if (++s.eye == s.eye_end) {
         s.eye = 0;
-        s.eyeEnd = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
-        s.eyeOn = !s.eyeOn;
+        s.eye_end = static_cast<int>(cM_rndF(18.0f) + 40.0f) * 2;
+        s.eye_on = !s.eye_on;
       }
     }
   } else if (s.fade > 0) {
@@ -599,9 +599,9 @@ void draw_boss(J2DGrafContext* g, f32 cx, f32 cy, f32 s, f32 scale_h, f32 hud) {
   // eyes: WW's on-phase, with WWHD's 5-frame fade in / out
   // (LoopBossIcon_00_BossEye.bflan)
   f32 eye_a = 0.0f;
-  if (b.fade >= 10 && b.eyeOn) {
+  if (b.fade >= 10 && b.eye_on) {
     eye_a = std::clamp(std::min(static_cast<f32>(b.eye) / 5.0f,
-                                static_cast<f32>(b.eyeEnd - b.eye) / 5.0f),
+                                static_cast<f32>(b.eye_end - b.eye) / 5.0f),
                        0.0f, 1.0f);
   }
   if (s_eye != nullptr && eye_a > 0.0f) {

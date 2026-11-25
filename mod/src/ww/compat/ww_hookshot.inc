@@ -153,9 +153,9 @@ void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
 namespace {
 struct ZmHeldChain : J3DPacket {
   cXyz start;
-  s16 angX = 0, angY = 0;
+  s16 ang_x = 0, ang_y = 0;
   int count = 0;
-  void draw() override { zm_hookshot_chain_line(start, angX, angY, count); }
+  void draw() override { zm_hookshot_chain_line(start, ang_x, ang_y, count); }
 };
 ZmHeldChain g_heldChain;
 }  // namespace
@@ -163,8 +163,8 @@ ZmHeldChain g_heldChain;
 void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
   const cXyz d = to - from;
   g_heldChain.start = from;
-  g_heldChain.angX = cM_atan2s(-d.y, d.absXZ());
-  g_heldChain.angY = cM_atan2s(d.x, d.z);
+  g_heldChain.ang_x = cM_atan2s(-d.y, d.absXZ());
+  g_heldChain.ang_y = cM_atan2s(d.x, d.z);
   g_heldChain.count = int(d.abs() / 7.0f);
   if (g_heldChain.count < 1) {
     return;

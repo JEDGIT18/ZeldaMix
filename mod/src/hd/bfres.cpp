@@ -116,7 +116,7 @@ ShaderParamAnim File::shader_param_anim(const std::string& name, int g) const {
   ShaderParamAnim a;
   a.name = name;
   a.loop = (v.u32(o + 0x0C) & 4) != 0;
-  a.frameCount = v.s32(o + 0x10);
+  a.frame_count = v.s32(o + 0x10);
   const uint32_t num_mat = v.u16(o + 0x14);
   const size_t mats = v.rel(o + 0x2C);
   for (uint32_t m = 0; m < num_mat; ++m) {
@@ -174,18 +174,18 @@ Skeleton File::read_skeleton(size_t o) const {
   Skeleton s;
   s.flags = v.u32(o + 4);
   // Rotation mode lives in bits 12-14: 0 = quaternion, 1 = Euler XYZ.
-  s.eulerRotation = ((s.flags >> 12) & 7) == 1;
+  s.euler_rotation = ((s.flags >> 12) & 7) == 1;
   const uint32_t num_bones = v.u16(o + 8);
-  s.smoothCount = v.u16(o + 0x0A);
-  s.rigidCount = v.u16(o + 0x0C);
+  s.smooth_count = v.u16(o + 0x0A);
+  s.rigid_count = v.u16(o + 0x0C);
   for (const auto& e : dict(v.rel(o + 0x10))) {
     const size_t b = e.data;
     Bone bone;
     bone.name = e.name;
     bone.index = v.u16(b + 4);
     bone.parent = v.s16(b + 6);
-    bone.smoothMtx = v.s16(b + 8);
-    bone.rigidMtx = v.s16(b + 0x0A);
+    bone.smooth_mtx = v.s16(b + 8);
+    bone.rigid_mtx = v.s16(b + 0x0A);
     bone.flags = v.u32(b + 0x10);
     for (int i = 0; i < 3; ++i) {
       bone.scale[i] = v.f32(b + 0x14 + 4 * i);
@@ -204,16 +204,16 @@ Skeleton File::read_skeleton(size_t o) const {
   std::sort(s.bones.begin(), s.bones.end(),
             [](const Bone& a, const Bone& b) { return a.index < b.index; });
   const size_t m2b = v.rel(o + 0x18);
-  for (uint32_t i = 0; m2b && i < s.smoothCount + s.rigidCount; ++i) {
-    s.matrixToBone.push_back(v.u16(m2b + 2 * i));
+  for (uint32_t i = 0; m2b && i < s.smooth_count + s.rigid_count; ++i) {
+    s.matrix_to_bone.push_back(v.u16(m2b + 2 * i));
   }
   const size_t inv = v.rel(o + 0x1C);
-  for (uint32_t i = 0; inv && i < s.smoothCount; ++i) {
+  for (uint32_t i = 0; inv && i < s.smooth_count; ++i) {
     std::array<float, 12> m;
     for (int k = 0; k < 12; ++k) {
       m[k] = v.f32(inv + (i * 12 + k) * 4);
     }
-    s.invModelMatrices.push_back(m);
+    s.inv_model_matrices.push_back(m);
   }
   return s;
 }
@@ -225,7 +225,7 @@ VertexBuffer File::read_vertex_buffer(size_t o) const {
   VertexBuffer vb;
   const uint32_t num_buf = v.u8(o + 5);
   vb.count = v.u32(o + 8);
-  vb.skinCount = v.u8(o + 0x0C);
+  vb.skin_count = v.u8(o + 0x0C);
   for (const auto& e : dict(v.rel(o + 0x14))) {
     Attribute a;
     a.name = e.name;
@@ -383,7 +383,7 @@ Model File::model(const std::string& name) const {
   const size_t vbs = v.rel(o + 0x10);
   const uint32_t num_vb = v.u16(o + 0x20);
   for (uint32_t i = 0; i < num_vb; ++i) {
-    m.vertexBuffers.push_back(read_vertex_buffer(vbs + i * 0x20));
+    m.vertex_buffers.push_back(read_vertex_buffer(vbs + i * 0x20));
   }
 
   for (const auto& e : dict(v.rel(o + 0x14))) {
@@ -395,9 +395,9 @@ Model File::model(const std::string& name) const {
     sh.name = e.name;
     sh.material = v.u16(s + 0x0E);
     sh.bone = v.u16(s + 0x10);
-    sh.vertexBuffer = v.u16(s + 0x12);
+    sh.vertex_buffer = v.u16(s + 0x12);
     const uint32_t num_skin_bone = v.u16(s + 0x14);
-    sh.skinCount = v.u8(s + 0x16);
+    sh.skin_count = v.u8(s + 0x16);
     const uint32_t num_mesh = v.u8(s + 0x17);
     const size_t meshes = v.rel(s + 0x24);
     for (uint32_t li = 0; li < num_mesh; ++li) {
@@ -408,7 +408,7 @@ Model File::model(const std::string& name) const {
       const uint32_t count = v.u32(me + 8);
       const size_t ib = v.rel(me + 0x14);
       const size_t data = v.rel(ib + 0x14);
-      mesh.firstVertex = v.u32(me + 0x18);
+      mesh.first_vertex = v.u32(me + 0x18);
       for (uint32_t k = 0; k < count; ++k) {
         switch (idx_fmt) {
           // U16 big-endian
@@ -435,7 +435,7 @@ Model File::model(const std::string& name) const {
     }
     const size_t sbi = v.rel(s + 0x28);
     for (uint32_t k = 0; sbi && k < num_skin_bone; ++k) {
-      sh.skinBoneIndices.push_back(v.u16(sbi + 2 * k));
+      sh.skin_bone_indices.push_back(v.u16(sbi + 2 * k));
     }
     m.shapes.push_back(std::move(sh));
   }
@@ -456,11 +456,11 @@ Model File::model(const std::string& name) const {
     const size_t samplers = v.rel(mo + 0x2C);
     for (uint32_t k = 0; k < num_sampler; ++k) {
       const size_t sp = samplers + k * 0x18;
-      mat.samplerRegs.push_back({v.u32(sp), v.u32(sp + 4), v.u32(sp + 8)});
+      mat.sampler_regs.push_back({v.u32(sp), v.u32(sp + 4), v.u32(sp + 8)});
       mat.samplers.push_back(name_at(sp + 0x10));
     }
     if (const size_t rs = v.rel(mo + 0x20)) {
-      mat.renderFlags = v.u32(rs) & 3;
+      mat.render_flags = v.u32(rs) & 3;
     }
     if (const size_t prm = v.rel(mo + 0x34), srcp = v.rel(mo + 0x3C);
         prm && srcp) {
@@ -495,12 +495,12 @@ Texture File::texture(const std::string& name) const {
   s.width = v.u32(o + 0x08);
   s.height = v.u32(o + 0x0C);
   s.format = v.u32(o + 0x18);
-  s.imageSize = v.u32(o + 0x24);
-  s.tileMode = v.u32(o + 0x34);
+  s.image_size = v.u32(o + 0x24);
+  s.tile_mode = v.u32(o + 0x34);
   s.swizzle = v.u32(o + 0x38);
   s.alignment = v.u32(o + 0x3C);
   s.pitch = v.u32(o + 0x40);
-  s.image = v.at(v.rel(o + 0xB0), s.imageSize);
+  s.image = v.at(v.rel(o + 0xB0), s.image_size);
   return t;
 }
 
@@ -508,19 +508,19 @@ Curve File::read_curve(size_t o) const {
   Curve c;
   const uint16_t flags = v.u16(o);
   const uint32_t num_key = v.u16(o + 2);
-  c.frameType = flags & 3;
-  c.keyType = (flags >> 2) & 3;
-  c.curveType = (flags >> 4) & 7;
-  c.targetOffset = v.u32(o + 4);
-  c.startFrame = v.f32(o + 8);
-  c.endFrame = v.f32(o + 0x0C);
+  c.frame_type = flags & 3;
+  c.key_type = (flags >> 2) & 3;
+  c.curve_type = (flags >> 4) & 7;
+  c.target_offset = v.u32(o + 4);
+  c.start_frame = v.f32(o + 8);
+  c.end_frame = v.f32(o + 0x0C);
   c.scale = v.f32(o + 0x10);
   c.offset = v.f32(o + 0x14);
-  c.offsetInt = v.s32(o + 0x14);
+  c.offset_int = v.s32(o + 0x14);
   const size_t frames = v.rel(o + 0x1C);
   const size_t keys = v.rel(o + 0x20);
   for (uint32_t i = 0; i < num_key; ++i) {
-    switch (c.frameType) {
+    switch (c.frame_type) {
       case 0: c.frames.push_back(v.f32(frames + 4 * i)); break;
       case 1: c.frames.push_back(v.s16(frames + 2 * i) / 32.0f); break;
       case 2: c.frames.push_back(static_cast<float>(v.u8(frames + i))); break;
@@ -528,7 +528,7 @@ Curve File::read_curve(size_t o) const {
     }
   }
   int per = 1;
-  switch (c.curveType) {
+  switch (c.curve_type) {
     case 0: per = 4; break;   // cubic
     case 1: per = 2; break;   // linear
     default: per = 1; break;  // baked / step
@@ -537,10 +537,10 @@ Curve File::read_curve(size_t o) const {
     std::array<float, 4> k{0, 0, 0, 0};
     for (int j = 0; j < per; ++j) {
       const uint32_t idx = i * per + j;
-      switch (c.keyType) {
+      switch (c.key_type) {
         case 0:
-          k[j] = c.curveType >= 4 ? static_cast<float>(v.s32(keys + 4 * idx))
-                                  : v.f32(keys + 4 * idx);
+          k[j] = c.curve_type >= 4 ? static_cast<float>(v.s32(keys + 4 * idx))
+                                   : v.f32(keys + 4 * idx);
           break;
         case 1: k[j] = static_cast<float>(v.s16(keys + 2 * idx)); break;
         case 2:
@@ -555,17 +555,17 @@ Curve File::read_curve(size_t o) const {
 }
 
 float Curve::eval(float frame) const {
-  if (curveType >= 4) {
+  if (curve_type >= 4) {
     // integer / bool curves (texture pattern indices): stepped, int offset, no
     // scale
     if (frames.empty()) {
-      return static_cast<float>(offsetInt);
+      return static_cast<float>(offset_int);
     }
     size_t i = 0;
     while (i + 1 < frames.size() && frames[i + 1] <= frame) {
       ++i;
     }
-    return static_cast<float>(offsetInt) + keys[i][0];
+    return static_cast<float>(offset_int) + keys[i][0];
   }
   if (frames.empty()) {
     return offset;
@@ -578,11 +578,11 @@ float Curve::eval(float frame) const {
     ++i;
   }
   const auto& k = keys[i];
-  if (i + 1 >= frames.size() || curveType >= 2) {
-    if (curveType == 0 && i + 1 >= frames.size()) {
+  if (i + 1 >= frames.size() || curve_type >= 2) {
+    if (curve_type == 0 && i + 1 >= frames.size()) {
       return offset + scale * (k[0] + k[1] + k[2] + k[3]);
     }
-    if (curveType == 1 && i + 1 >= frames.size()) {
+    if (curve_type == 1 && i + 1 >= frames.size()) {
       return offset + scale * (k[0] + k[1]);
     }
     return offset + scale * k[0];
@@ -590,7 +590,7 @@ float Curve::eval(float frame) const {
   const float span = frames[i + 1] - frames[i];
   const float t = span > 0 ? (frame - frames[i]) / span : 0.0f;
   float val;
-  if (curveType == 0) {
+  if (curve_type == 0) {
     val = k[0] + t * (k[1] + t * (k[2] + t * k[3]));
   } else {
     val = k[0] + t * k[1];
@@ -607,8 +607,8 @@ SkeletalAnim File::skeletal_anim(const std::string& name) const {
   a.name = name;
   a.flags = v.u32(o + 0x0C);
   a.loop = (a.flags & 4) != 0;
-  a.eulerRotation = (a.flags & 0x1000) != 0;
-  a.frameCount = v.s32(o + 0x10);
+  a.euler_rotation = (a.flags & 0x1000) != 0;
+  a.frame_count = v.s32(o + 0x10);
   const uint32_t num_bone = v.u16(o + 0x14);
   const size_t bones = v.rel(o + 0x20);
   for (uint32_t i = 0; i < num_bone; ++i) {
@@ -625,19 +625,19 @@ SkeletalAnim File::skeletal_anim(const std::string& name) const {
     if (base) {
       if (ba.flags & (1 << 3)) {
         for (int k = 0; k < 3; ++k) {
-          ba.baseScale[k] = v.f32(base + 4 * k);
+          ba.base_scale[k] = v.f32(base + 4 * k);
         }
         base += 12;
       }
       if (ba.flags & (1 << 4)) {
         for (int k = 0; k < 4; ++k) {
-          ba.baseRot[k] = v.f32(base + 4 * k);
+          ba.base_rot[k] = v.f32(base + 4 * k);
         }
         base += 16;
       }
       if (ba.flags & (1 << 5)) {
         for (int k = 0; k < 3; ++k) {
-          ba.baseTrans[k] = v.f32(base + 4 * k);
+          ba.base_trans[k] = v.f32(base + 4 * k);
         }
       }
     }
@@ -659,11 +659,11 @@ TexPatternAnim File::tex_pattern_anim(const std::string& name) const {
   TexPatternAnim a;
   a.name = name;
   a.loop = (v.u16(o + 0x0C) & 4) != 0;
-  a.frameCount = v.s32(o + 0x10);
+  a.frame_count = v.s32(o + 0x10);
   const uint32_t num_tex = v.u16(o + 0x14), num_mat = v.u16(o + 0x16);
   const size_t tex_refs = v.rel(o + 0x30);
   for (uint32_t i = 0; tex_refs && i < num_tex; ++i) {
-    a.textureNames.push_back(name_at(tex_refs + i * 8));
+    a.texture_names.push_back(name_at(tex_refs + i * 8));
   }
   const size_t mats = v.rel(o + 0x2C);
   for (uint32_t m = 0; mats && m < num_mat; ++m) {
@@ -675,9 +675,9 @@ TexPatternAnim File::tex_pattern_anim(const std::string& name) const {
                  base = v.rel(ma + 0x18);
     for (uint32_t k = 0; pats && k < num_pat; ++k) {
       TexPatternAnim::MatAnim::Pattern p;
-      p.curveIndex = static_cast<int8_t>(v.u8(pats + k * 8));
+      p.curve_index = static_cast<int8_t>(v.u8(pats + k * 8));
       p.sampler = name_at(pats + k * 8 + 4);
-      p.baseIndex = base ? v.u16(base + 2 * k) : 0;
+      p.base_index = base ? v.u16(base + 2 * k) : 0;
       mat.patterns.push_back(p);
     }
     for (uint32_t k = 0; curves && k < num_curve; ++k) {

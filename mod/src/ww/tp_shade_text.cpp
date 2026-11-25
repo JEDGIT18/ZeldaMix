@@ -38,7 +38,7 @@ struct Line {
   u16 id;
   const char* text;  // the WW line (nullptr: TP's own line)
   // the line when he has no bow (arrow lessons 4-7: he is sent back)
-  const char* noBow = nullptr;
+  const char* no_bow = nullptr;
 };
 
 constexpr Line
@@ -424,12 +424,12 @@ bool on_message(ModContext*, const MessageOverrideContext* m,
     return false;
   }
   const bool no_bow =
-      l.noBow != nullptr && !shade_bow_owned() && shade_bow_lesson();
+      l.no_bow != nullptr && !shade_bow_owned() && shade_bow_lesson();
   if (!no_bow && l.text == nullptr) {
     return false;
   }
   Line use = l;
-  use.text = no_bow ? l.noBow : l.text;
+  use.text = no_bow ? l.no_bow : l.text;
   std::vector<u8>& b = g_built[l.id];
   b = build(use, m->original_text, m->original_text_size);
   out->text = b.data();

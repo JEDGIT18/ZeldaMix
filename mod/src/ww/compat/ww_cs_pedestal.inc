@@ -28,14 +28,14 @@
 //    and actiontaktrup.
 
 namespace {
-// One phase of TP's stick: from TP's frame 'tpFrom' (phase 0: the stick, 1: the
-// hold after it) WW Link shows the WW demo animation 'lkd' at frame wwFrom +
-// (TP frame - tpFrom) * scale (scale 0: held)
+// One phase of TP's stick: from TP's frame 'tp_from' (phase 0: the stick, 1:
+// the hold after it) WW Link shows the WW demo animation 'lkd' at frame ww_from
+// + (TP frame - tp_from) * scale (scale 0: held)
 struct ZmPedRow {
   int phase;
-  f32 tpFrom;
+  f32 tp_from;
   char lkd[40];
-  f32 wwFrom, scale;
+  f32 ww_from, scale;
 };
 ZmPedRow s_pedRows[8] = {};
 int s_pedRowN = 0;
@@ -92,7 +92,7 @@ void zm_ped_read() {
     ZmPedRow r{};
     char nm[40] = {};
     if (n < 8 && std::sscanf(line, "PEDSTICK=%d,%f,%39[^,],%f,%f", &r.phase,
-                             &r.tpFrom, nm, &r.wwFrom, &r.scale) == 5) {
+                             &r.tp_from, nm, &r.ww_from, &r.scale) == 5) {
       std::snprintf(r.lkd, sizeof(r.lkd), "%s", nm);
       rows[n++] = r;
     }
@@ -214,7 +214,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
     int row = -1;
     for (int i = 0; i < s_pedRowN; ++i) {
-      if (s_pedRows[i].phase == phase && tp_frame >= s_pedRows[i].tpFrom) {
+      if (s_pedRows[i].phase == phase && tp_frame >= s_pedRows[i].tp_from) {
         row = i;
       }
     }
@@ -234,8 +234,8 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                 phase, tp_frame, r.lkd, int(anm->getFrameMax()));
     }
     const f32 end = f32(anm->getFrameMax());
-    f32 f = (r.wwFrom < 0.0f ? end - 1.0f : r.wwFrom) +
-            (tp_frame - r.tpFrom) * r.scale;
+    f32 f = (r.ww_from < 0.0f ? end - 1.0f : r.ww_from) +
+            (tp_frame - r.tp_from) * r.scale;
     f = cLib_minMaxLimit(f, 0.0f, end - 1.0f);
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     fc.setRate(0.0f);

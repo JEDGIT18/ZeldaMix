@@ -630,7 +630,7 @@ void on_item_get_next(ModContext*, void* args, void*, void*) {
 struct JarModel {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
   J3DModel* model = nullptr;
-  u32 lastFrame = 0;
+  u32 last_frame = 0;
   bool large = false;
 };
 JarModel g_jars[16];
@@ -675,11 +675,11 @@ J3DModel* jar_model(daItem_c* it) {
   JarModel* free = nullptr;
   for (JarModel& j : g_jars) {
     if (j.id == id && j.large == large && j.model) {
-      j.lastFrame = g_frame;
+      j.last_frame = g_frame;
       return j.model;
     }
     if (!free && (j.id == fpcM_ERROR_PROCESS_ID_e ||
-                  (g_frame - j.lastFrame > 2 && j.large == large))) {
+                  (g_frame - j.last_frame > 2 && j.large == large))) {
       free = &j;
     }
   }
@@ -696,7 +696,7 @@ J3DModel* jar_model(daItem_c* it) {
   }
   free->id = id;
   free->large = large;
-  free->lastFrame = g_frame;
+  free->last_frame = g_frame;
   return free->model;
 }
 

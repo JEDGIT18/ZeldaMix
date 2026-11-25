@@ -45,8 +45,8 @@ struct Cmd {
   char pos[96] = {}, face[64] = {}, list[32] = {}, hp[48] = {}, steer[64] = {};
   // DTDODGE: the Deku Toad's jump - keep running round, sidestep its landing (a
   // player's dodge)
-  bool dtDodge = false;
-  int traceProf = 0, traceEvery = 15, rollEvery = 0, maxLife = 0;
+  bool dt_dodge = false;
+  int trace_prof = 0, trace_every = 15, roll_every = 0, max_life = 0;
 };
 Cmd g_cmd;
 
@@ -114,15 +114,15 @@ void read_file(const char* path) {
     } else if (std::strncmp(line, "STEER=", 6) == 0) {
       std::snprintf(c.steer, sizeof(c.steer), "%s", line + 6);
     } else if (std::strncmp(line, "MAXLIFE=", 8) == 0) {
-      c.maxLife = std::atoi(line + 8);
+      c.max_life = std::atoi(line + 8);
     } else if (std::strncmp(line, "ROLLEVERY=", 10) == 0) {
-      c.rollEvery = std::atoi(line + 10);
+      c.roll_every = std::atoi(line + 10);
     } else if (std::strncmp(line, "DTDODGE", 7) == 0) {
-      c.dtDodge = true;
+      c.dt_dodge = true;
     } else if (std::strncmp(line, "TRACE=", 6) == 0) {
-      std::sscanf(line + 6, "%x,%d", &c.traceProf, &c.traceEvery);
-      if (c.traceEvery <= 0) {
-        c.traceEvery = 15;
+      std::sscanf(line + 6, "%x,%d", &c.trace_prof, &c.trace_every);
+      if (c.trace_every <= 0) {
+        c.trace_every = 15;
       }
     }
   }
@@ -230,7 +230,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       ::zm::dev(
           "minilab: file read (pos '{}' face '{}' steer '{}' list '{}' hp '{}' trace {:#x})",
           g_cmd.pos, g_cmd.face, g_cmd.steer, g_cmd.list, g_cmd.hp,
-          g_cmd.traceProf);
+          g_cmd.trace_prof);
     }
   }
   // (null or stale while TP's own Link plays: only his daAlink then)
@@ -307,8 +307,8 @@ void ww_mini_lab(::daAlink_c* alink) {
     }
   }
   static int s_maxLife = 0;  // (stays: the driver scripts rewrite the file)
-  if (g_cmd.maxLife > 0) {
-    s_maxLife = g_cmd.maxLife;
+  if (g_cmd.max_life > 0) {
+    s_maxLife = g_cmd.max_life;
   }
   if (s_maxLife > 0 &&
       (::dComIfGs_getMaxLife() != s_maxLife * 5 ||
@@ -319,9 +319,9 @@ void ww_mini_lab(::daAlink_c* alink) {
     ::dComIfGs_setLife(u16(s_maxLife * 4));
   }
   static int s_tf = 0;
-  if (g_cmd.traceProf != 0 && (++s_tf % g_cmd.traceEvery) == 0) {
+  if (g_cmd.trace_prof != 0 && (++s_tf % g_cmd.trace_every) == 0) {
     for (int i = 0; i < 8; ++i) {
-      ::fopAc_ac_c* a = find_actor(g_cmd.traceProf, i, me->current.pos);
+      ::fopAc_ac_c* a = find_actor(g_cmd.trace_prof, i, me->current.pos);
       if (a == nullptr) {
         break;
       }
@@ -333,7 +333,7 @@ void ww_mini_lab(::daAlink_c* alink) {
   // place + 20 frames of his run - none, he stands) he runs off (away from the
   // middle, sideways near the wall) for 45 frames: it falls ~40 frames at 55 a
   // frame
-  if (g_cmd.dtDodge) {
+  if (g_cmd.dt_dodge) {
     static int s_dodge = 0;  // frames of the sidestep left
     static s16 s_dodgeYaw = 0;
     camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
@@ -550,7 +550,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         pad.mMainStickAngle =
             s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
         static int s_re = 0;
-        if (g_cmd.rollEvery > 0 && (++s_re % g_cmd.rollEvery) == 0) {
+        if (g_cmd.roll_every > 0 && (++s_re % g_cmd.roll_every) == 0) {
           pad.mButtonFlags |= PAD_BUTTON_A;
           pad.mPressedButtonFlags |= PAD_BUTTON_A;
         }

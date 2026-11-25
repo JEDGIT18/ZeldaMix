@@ -933,7 +933,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
     const int room = fopAcM_GetRoomNo(link);
     struct P {
       f32 dist, up;
-      s16 yawOff;
+      s16 yaw_off;
     };
     static const P kP[2] = {{500.0f, 520.0f, 0}, {1100.0f, 650.0f, 0x1400}};
     // a City pull switch alone, 600 ahead, 800 up (type 3 bura7B / type 4
@@ -957,7 +957,7 @@ void zm_hook_actor_lab(::daAlink_c* link) {
       return;
     }
     for (int i = 0; i < 2; ++i) {
-      const s16 yaw = s16(link->shape_angle.y + kP[i].yawOff);
+      const s16 yaw = s16(link->shape_angle.y + kP[i].yaw_off);
       cXyz pos(link->current.pos.x + kP[i].dist * cM_ssin(yaw),
                link->current.pos.y + kP[i].up,
                link->current.pos.z + kP[i].dist * cM_scos(yaw));

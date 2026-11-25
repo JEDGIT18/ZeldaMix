@@ -611,7 +611,8 @@ void convert_item_icons(const std::string& game_dir,
     const Msbt m4(
         sarc_get(sarc_get(pack, "message4_msbt.szs"), "message4.msbt"));
     for (const ItemIcon& ic : kItemIcons) {
-      const std::string t = clean_text((ic.msgFile == 4 ? m4 : m1).get(ic.msg));
+      const std::string t =
+          clean_text((ic.msg_file == 4 ? m4 : m1).get(ic.msg));
       if (t.empty()) {
         continue;
       }
@@ -666,7 +667,7 @@ void convert_charm_hud(const std::string& game_dir,
     tx.format = j3d::GX_TF_RGBA8;
     tx.width = static_cast<uint16_t>(b.width);
     tx.height = static_cast<uint16_t>(b.height);
-    tx.wrapS = tx.wrapT = 0;
+    tx.wrap_s = tx.wrap_t = 0;
     tx.alpha = true;
     tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
     write_file((out / (std::string(t.name) + ".bti")).string(),
@@ -704,7 +705,7 @@ void convert_telescope_hud(const std::string& game_dir,
     tx.format = j3d::GX_TF_RGBA8;
     tx.width = static_cast<uint16_t>(b.width);
     tx.height = static_cast<uint16_t>(b.height);
-    tx.wrapS = tx.wrapT = 0;
+    tx.wrap_s = tx.wrap_t = 0;
     tx.alpha = true;
     tx.data = j3d::encode_rgba8(b.rgba, b.width, b.height);
     write_file((out / (std::string(t.name) + ".bti")).string(),

@@ -32,9 +32,9 @@ struct ZmPuppetTp {
   int param0 = 0;
   f32 frame = 0.0f;  // TP's animation frame and length
   f32 length = 1.0f;
-  bool lockRattle = false;
+  bool lock_rattle = false;
   // the chest he opens (daTbox_c: 0 small, 1 large, 2 big ornate)
-  int chestShape = 0;
+  int chest_shape = 0;
   fopAc_ac_c* chest = nullptr;
 };
 ZmPuppetTp s_tp;
@@ -66,7 +66,7 @@ bool zm_puppet_door(daPy_lk_c* b) {
               anm == daPy_lk_c::ANM_DOOROPENBLINK ? "blink" : "alink",
               s_tp.param0);
   }
-  if (!s_tp.lockRattle) {
+  if (!s_tp.lock_rattle) {
     const f32 end = f32(fc.getEnd());
     f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
     if (!(f >= 0.0f)) {
@@ -91,10 +91,10 @@ bool zm_puppet_chest(daPy_lk_c* b) {
   }
   // small chests: WW's short opening; large and the big ornate one: WW's full
   // lid lift (user)
-  const int anm = s_tp.chestShape == 0 ? daPy_lk_c::ANM_BOXOPENSHORTLINK
-                                       : daPy_lk_c::ANM_BOXOPENLINK;
+  const int anm = s_tp.chest_shape == 0 ? daPy_lk_c::ANM_BOXOPENSHORTLINK
+                                        : daPy_lk_c::ANM_BOXOPENLINK;
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  if (s_tp.chestShape != 0) {
+  if (s_tp.chest_shape != 0) {
     // large and big ornate chests as WWHD (user): WW's dProcOpenTreasure -
     // boxopenlink at its own pace from where WW stands him (zm_puppet_frame),
     // its root motion in the pose (m34C2 0), held at its end
@@ -104,7 +104,7 @@ bool zm_puppet_chest(daPy_lk_c* b) {
       s_puppetAnm = anm;
       ::zm::dev(
           "event: WW chest opening, WW timing (TP param {:#x}, chest shape {})",
-          s_tp.param0, s_tp.chestShape);
+          s_tp.param0, s_tp.chest_shape);
     }
     return true;
   }
@@ -113,7 +113,7 @@ bool zm_puppet_chest(daPy_lk_c* b) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
     s_puppetAnm = anm;
     ::zm::dev("event: WW chest opening (TP param {:#x}, chest shape {})",
-              s_tp.param0, s_tp.chestShape);
+              s_tp.param0, s_tp.chest_shape);
   }
   const f32 end = f32(fc.getEnd());
   f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
@@ -309,13 +309,13 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
   s_tp.length = anm != nullptr ? f32(anm->getFrameMax()) : 1.0f;
   // (TP: after the push, the rattle)
-  s_tp.lockRattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;
+  s_tp.lock_rattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;
   if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
     fopAc_ac_c* box = ::fopAcM_getEventPartner(tp);
     s_tp.chest = (box != nullptr && fopAcM_GetName(box) == ::fpcNm_TBOX_e)
                      ? box
                      : nullptr;
-    s_tp.chestShape =
+    s_tp.chest_shape =
         s_tp.chest != nullptr ? ((::daTbox_c*)box)->getShapeType() : 0;
   }
   // (TP's finish on Ganondorf: WW's own last blow runs instead -
@@ -329,12 +329,12 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   // moves its position after the body in steps (up to ~35 at a time); his root
   // sits on his position there (root mode 1)
   s16 yaw = tp->shape_angle.y;
-  if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE && s_tp.chestShape != 0 &&
+  if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE && s_tp.chest_shape != 0 &&
       s_tp.chest != nullptr) {
     // WW dProcOpenTreasure: facing the chest, dist in front of its centre
     // (CHESTDIST tuning: large, big)
     yaw = s16(s_tp.chest->shape_angle.y + 0x8000);
-    const f32 d = s_tp.chestShape == 2 ? g_zmChestDist[1] : g_zmChestDist[0];
+    const f32 d = s_tp.chest_shape == 2 ? g_zmChestDist[1] : g_zmChestDist[0];
     pos.x = s_tp.chest->current.pos.x - d * cM_ssin(yaw);
     pos.z = s_tp.chest->current.pos.z - d * cM_scos(yaw);
   } else if ((s_tp.proc == ::daAlink_c::PROC_DOOR_OPEN && s_tp.param0 != 4 &&

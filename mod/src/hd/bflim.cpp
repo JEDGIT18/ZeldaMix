@@ -43,11 +43,11 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override) {
   s.alignment = be16(im + 0x0C);
   const uint8_t fmt = im[0x0E];
   const uint8_t tile_swizzle = im[0x0F];
-  s.imageSize = be32(im + 0x10);
+  s.image_size = be32(im + 0x10);
   s.format = gx2_format_of(fmt);
-  s.tileMode = tile_swizzle & 0x1F;
+  s.tile_mode = tile_swizzle & 0x1F;
   s.swizzle = static_cast<uint32_t>(tile_swizzle >> 5) << 8;
-  if (s.imageSize > file.size()) {
+  if (s.image_size > file.size()) {
     throw FormatError("BFLIM: image size past file");
   }
   s.image = file.data();
@@ -60,9 +60,9 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override) {
   } else {
     // rows padded to the tile height (micro tile 8, 2D macro tile 16 rows),
     // pitch from the image size
-    const uint32_t tile_h = s.tileMode >= 4 ? 16 : (s.tileMode >= 2 ? 8 : 1);
+    const uint32_t tile_h = s.tile_mode >= 4 ? 16 : (s.tile_mode >= 2 ? 8 : 1);
     const uint32_t h_a = (h_e + tile_h - 1) / tile_h * tile_h;
-    s.pitch = s.imageSize / (bytes * h_a);
+    s.pitch = s.image_size / (bytes * h_a);
     if (s.pitch < w_e) {
       s.pitch = w_e;
     }

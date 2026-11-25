@@ -496,7 +496,7 @@ void write_evp1(Writer& w, const Model& m) {
     }
     w.align(4);
     w.put32(offs + 12, static_cast<uint32_t>(s.rel()));
-    for (const auto& inv : m.invBind) {
+    for (const auto& inv : m.inv_bind) {
       for (float f : inv) {
         w.f32(f);
       }
@@ -543,8 +543,8 @@ void write_jnt1(Writer& w, const Model& m,
   w.put32(offs, static_cast<uint32_t>(s.rel()));
   for (size_t j = 0; j < m.joints.size(); ++j) {
     const auto& jt = m.joints[j];
-    w.u16(0);                          // kind: normal
-    w.u8(jt.scaleCompensate ? 1 : 0);  // scale compensation
+    w.u16(0);                           // kind: normal
+    w.u8(jt.scale_compensate ? 1 : 0);  // scale compensation
     w.u8(0xFF);
     for (float f : jt.scale) {
       w.f32(f);
@@ -786,11 +786,11 @@ void write_shp1(Writer& w, const Model& m, const VtxArrays& a,
 // ---- MAT3 ----
 
 struct ColorChan {
-  uint8_t enable, matSrc, litMask, diffuseFn, attnFn, ambSrc;
+  uint8_t enable, mat_src, lit_mask, diffuse_fn, attn_fn, amb_src;
   bool operator<(const ColorChan& o) const {
-    return std::tie(enable, matSrc, litMask, diffuseFn, attnFn, ambSrc) <
-           std::tie(o.enable, o.matSrc, o.litMask, o.diffuseFn, o.attnFn,
-                    o.ambSrc);
+    return std::tie(enable, mat_src, lit_mask, diffuse_fn, attn_fn, amb_src) <
+           std::tie(o.enable, o.mat_src, o.lit_mask, o.diffuse_fn, o.attn_fn,
+                    o.amb_src);
   }
 };
 struct TexGen {
@@ -837,11 +837,11 @@ enum : uint8_t {
 struct MatDesc {
   uint8_t mode;  // 1 opaque, 4 translucent
   uint8_t cull;  // GX_CULL_*
-  uint8_t chanNum;
-  // 4 entries (c0, a0, c1, a1) when chanNum 2, else 2
+  uint8_t chan_num;
+  // 4 entries (c0, a0, c1, a1) when chan_num 2, else 2
   std::vector<ColorChan> chans;
   std::vector<TexGen> texgens;
-  std::vector<int> texNo;  // texture per tex map
+  std::vector<int> tex_no;  // texture per tex map
   std::vector<TevOrder> orders;
   std::vector<TevStage> stages;
   // per stage: kcolor sel, kalpha sel
@@ -850,13 +850,13 @@ struct MatDesc {
   std::array<uint8_t, 4> k0{0, 0, 0, 0}, k1{255, 255, 255, 255},
       k2{0, 0, 0, 255}, k3{255, 255, 255, 255};
   // always pass
-  std::array<uint8_t, 8> alphaComp{7, 0, 0, 7, 0, 0xFF, 0xFF, 0xFF};
+  std::array<uint8_t, 8> alpha_comp{7, 0, 0, 7, 0, 0xFF, 0xFF, 0xFF};
   std::array<uint8_t, 4> blend{0, 4, 5, 3};
   std::array<uint8_t, 4> zmode{1, 3, 1, 0xFF};
-  uint8_t zCompLoc = 1;
+  uint8_t z_comp_loc = 1;
   // scaleU, scaleV, rot, transU, transV, maya (pupil scroll, effects)
-  std::vector<std::array<float, 6>> texMtxs;
-  std::array<uint8_t, 4> matColor{255, 255, 255, 255};
+  std::vector<std::array<float, 6>> tex_mtxs;
+  std::array<uint8_t, 4> mat_color{255, 255, 255, 255};
   // channel 0 ambient (frozen: his diff flags don't reload it)
   std::array<uint8_t, 4> amb0{50, 50, 50, 255};
 };
@@ -892,12 +892,12 @@ TevStage stagex(std::array<uint8_t, 4> c, uint8_t op, uint8_t bias,
 MatDesc describe(const Material& mat) {
   MatDesc d;
   d.mode = 1;
-  d.cull = mat.cullBack ? 2 : 0;
+  d.cull = mat.cull_back ? 2 : 0;
   // Channel 0 lit by TP's light 0 (ambient from the material's amb color, which
   // TP's dKy code sets per frame); alpha unlit.
-  d.chanNum = 1;
+  d.chan_num = 1;
   d.chans = {{1, 0, 0x01, 2, 2, 0}, {0, 0, 0, 0, 2, 0}};
-  d.zCompLoc = 1;
+  d.z_comp_loc = 1;
   switch (mat.kind) {
     case MatKind::Toon:
     case MatKind::ToonCutout:
@@ -910,14 +910,14 @@ MatDesc describe(const Material& mat) {
       // Channel 1: only light 1, a unit-strength copy of the room's main light
       // the mod loads each frame; it feeds SRTG, which looks up the toon ramp
       // (Wind Waker's two-tone banding).
-      d.chanNum = 2;
+      d.chan_num = 2;
       d.chans = {{1, 0, 0xFD, 2, 1, 0},
                  {0, 0, 0, 0, 2, 0},
                  {1, 0, 0x02, 2, 2, 0},
                  {0, 0, 0, 0, 2, 0}};
       // coord0 = UV, coord1 = SRTG(COLOR1)
       d.texgens = {{1, 4, 60}, {10, 20, 60}};
-      d.texNo = {mat.albedo, mat.ramp};
+      d.tex_no = {mat.albedo, mat.ramp};
       d.orders = {{1, 1, 4},
                   {0xFF, 0xFF, 4},
                   {0, 0, 0xFF},
@@ -954,7 +954,7 @@ MatDesc describe(const Material& mat) {
       // TP's ambient for him goes here each frame (hd_link.cpp)
       d.c2 = {0, 0, 0, 0x7A};
       // + C1: where HD's tev_color1 animation lands (the bomb's red fuse flash)
-      if (mat.addC1) {
+      if (mat.add_c1) {
         d.orders.push_back({0xFF, 0xFF, 0xFF});
         d.stages.push_back(stage({CC_C1, CC_ZERO, CC_ZERO, CC_CPREV},
                                  {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}));
@@ -963,10 +963,10 @@ MatDesc describe(const Material& mat) {
       }
       if (mat.kind == MatKind::ToonCutout) {
         // GEQUAL 128 AND ALWAYS
-        d.alphaComp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};
-        d.zCompLoc = 0;
+        d.alpha_comp = {6, 128, 0, 7, 0, 0xFF, 0xFF, 0xFF};
+        d.z_comp_loc = 0;
       }
-      if (mat.iceRock) {
+      if (mat.ice_rock) {
         // ice arrow ice: band = lerp(C1 shade ice, C2 lit ice, ramp) x TP's
         // light x 4, + the highlight streak (texture 0 = HD highL) at 0.6;
         // opaque. TP's lighting writes C0 / K0 only.
@@ -1006,7 +1006,7 @@ MatDesc describe(const Material& mat) {
       // Waker keeps faces free of shadow bands.
       d.chans = {{1, 0, 0xFD, 2, 1, 0}, {0, 0, 0, 0, 2, 0}};
       d.texgens = {{1, 4, 60}};
-      d.texNo = {mat.albedo};
+      d.tex_no = {mat.albedo};
       d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
       d.stages = {
           // albedo * TP light * 4 (TP's quarter-scale lighting) + C0
@@ -1022,8 +1022,8 @@ MatDesc describe(const Material& mat) {
       // through tex matrix 1 as in HD (the eye-direction btks animate texmtx1;
       // slot 0 stays an unused identity)
       d.texgens = {{1, 4, 60}, {1, 4, 33}};
-      d.texMtxs = {{1, 1, 0, 0, 0, 0}, {1, 1, 0, 0, 0, 0}};
-      d.texNo = {mat.albedo, mat.pupil};
+      d.tex_mtxs = {{1, 1, 0, 0, 0, 0}, {1, 1, 0, 0, 0, 0}};
+      d.tex_no = {mat.albedo, mat.pupil};
       d.orders = {{1, 1, 0xFF}, {0, 0, 0xFF}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
       d.stages = {
           // white blended with pupil: lerp(white, pupil, pupil.a)
@@ -1043,7 +1043,7 @@ MatDesc describe(const Material& mat) {
       // lerp(K1, 1, ramp) x TP's lit colour x4, TP Link's attenuation, the face
       // skin's normals: add_skinned_shapes) on white, x kEyeGain (K3 x2): eye /
       // skin as in Ordon's daylight everywhere
-      d.chanNum = 2;
+      d.chan_num = 2;
       d.chans = {{1, 0, 0xFD, 2, 1, 0},
                  {0, 0, 0, 0, 2, 0},
                  {1, 0, 0x02, 2, 2, 0},
@@ -1051,7 +1051,7 @@ MatDesc describe(const Material& mat) {
       if (mat.ramp >= 0) {
         // coord2 = SRTG(COLOR1): the toon ramp, as the skin's
         d.texgens.push_back({10, 20, 60});
-        d.texNo.push_back(mat.ramp);
+        d.tex_no.push_back(mat.ramp);
         d.orders = {
             {1, 1, 0xFF},       {0, 0, 0xFF},
             {0, 0, 0xFF},       {2, 2, 0xFF},  // C1 = band = lerp(K1, 1, ramp)
@@ -1081,8 +1081,8 @@ MatDesc describe(const Material& mat) {
         d.amb0 = {0, 0, 0, 255};
         d.c2 = {0, 0, 0, 0x7A};  // TP's ambient for him (hd_link.cpp)
       }
-      d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
-      d.zCompLoc = 0;
+      d.alpha_comp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
+      d.z_comp_loc = 0;
       d.cull = 0;
       // Depth-tested, no depth write. Wind Waker shows the eyes over the hair
       // with an EFB-alpha trick TP's RGB8 framebuffer can't do; the mod moves
@@ -1099,35 +1099,35 @@ MatDesc describe(const Material& mat) {
       };
       d.mode = 4;
       d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
-      if (mat.armorGlow != 0) {
+      if (mat.armor_glow != 0) {
         // magic armour: one texture through texture matrix 0, added onto the
         // scene at full strength
-        if (mat.albedo2 >= 0 && mat.texMtx.size() > 1) {
+        if (mat.albedo2 >= 0 && mat.tex_mtx.size() > 1) {
           // aura: its flame (texture 0) inside its soft ring (texture 1);
           // shell: its streaks through texture matrices 0 and 1 crossed (WWHD's
           // crackle); C1 (faded in by the brk), x4
           d.texgens = {{1, 4, 30}, {1, 4, 33}};
-          d.texNo = {mat.albedo, mat.albedo2};
+          d.tex_no = {mat.albedo, mat.albedo2};
           d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
           // shell: violet to white crests (konst 1)
           d.stages = {
-              stage({mat.armorGlow == 1 ? CC_C1 : CC_ZERO,
-                     mat.armorGlow == 1 ? CC_KONST : CC_C1, CC_TEXC, CC_ZERO},
+              stage({mat.armor_glow == 1 ? CC_C1 : CC_ZERO,
+                     mat.armor_glow == 1 ? CC_KONST : CC_C1, CC_TEXC, CC_ZERO},
                     {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}),
               // shell x2, aura x4
               stage({CC_ZERO, CC_CPREV, CC_TEXC, CC_ZERO},
                     {CA_ZERO, CA_ZERO, CA_ZERO, CA_APREV}, 0, 0,
-                    static_cast<uint8_t>(mat.armorGlow == 1 ? 1 : 2))};
+                    static_cast<uint8_t>(mat.armor_glow == 1 ? 1 : 2))};
           d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
         } else {
           // shell: blue-violet C2 to pink-violet C1 by its streak texture
           d.texgens = {{1, 4,
-                        mat.texMtx.empty() ? static_cast<uint8_t>(60)
-                                           : static_cast<uint8_t>(30)}};
-          d.texNo = {mat.albedo};
+                        mat.tex_mtx.empty() ? static_cast<uint8_t>(60)
+                                            : static_cast<uint8_t>(30)}};
+          d.tex_no = {mat.albedo};
           d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
           d.stages = {stage(
-              {mat.armorGlow == 1 ? CC_C2 : CC_ZERO, CC_C1, CC_TEXC, CC_ZERO},
+              {mat.armor_glow == 1 ? CC_C2 : CC_ZERO, CC_C1, CC_TEXC, CC_ZERO},
               {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 3)};
           d.ksel = {{0x00, 0x00}};
         }
@@ -1140,7 +1140,7 @@ MatDesc describe(const Material& mat) {
         const bool two = mat.albedo2 >= 0;
         if (two) {
           d.texgens = {{1, 4, 30}, {1, 4, 33}};
-          d.texNo = {mat.albedo, mat.albedo2};
+          d.tex_no = {mat.albedo, mat.albedo2};
           d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
           d.stages = {stage({CC_ZERO, CC_TEXC, CC_C1, CC_ZERO},
                             {CA_ZERO, CA_TEXA, 3 /* A2 */, CA_ZERO}),
@@ -1149,7 +1149,7 @@ MatDesc describe(const Material& mat) {
           d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
         } else {
           d.texgens = {{1, 4, 30}};
-          d.texNo = {mat.albedo};
+          d.tex_no = {mat.albedo};
           d.orders = {{0, 0, 4}, {0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
           d.stages = {stage({CC_ZERO, CC_TEXC, CC_C1, CC_ZERO},
                             {CA_ZERO, CA_TEXA, 3 /* A2 */, CA_ZERO}),
@@ -1163,14 +1163,14 @@ MatDesc describe(const Material& mat) {
         //
         // UV through texture matrices 0 and 1
         d.texgens = {{1, 4, 30}, {1, 4, 33}};
-        d.texNo = {mat.albedo, mat.albedo2};
+        d.tex_no = {mat.albedo, mat.albedo2};
         d.orders = {{0, 0, 4}, {1, 1, 0xFF}, {0xFF, 0xFF, 0xFF}};
         d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO},
                           {CA_ZERO, CA_TEXA, CA_RASA, CA_ZERO}),
                     stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_CPREV},
                           {CA_ZERO, CA_APREV, CA_TEXA, CA_ZERO})};
         d.ksel = {{0x00, 0x00}, {0x00, 0x00}};
-        if (mat.addC1) {
+        if (mat.add_c1) {
           // HD fades it through tev_color1's alpha (the Deku Leaf gust ball
           // yuchw00: static 0, its brk 0.25 -> 0 over 30 frames = WWHD's pale,
           // see-through puff; stab flashes keep alpha 1): x C1 alpha
@@ -1182,9 +1182,9 @@ MatDesc describe(const Material& mat) {
         }
       } else {
         d.texgens = {{1, 4,
-                      mat.texMtx.empty() ? static_cast<uint8_t>(60)
-                                         : static_cast<uint8_t>(30)}};
-        d.texNo = {mat.albedo};
+                      mat.tex_mtx.empty() ? static_cast<uint8_t>(60)
+                                          : static_cast<uint8_t>(30)}};
+        d.tex_no = {mat.albedo};
         d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
         if (mat.glow) {
           // Sword light shells: HD keeps a constant C0 (orange) and animates C1
@@ -1194,7 +1194,7 @@ MatDesc describe(const Material& mat) {
           // eye.
           d.stages = {stage({CC_ZERO, CC_C1, CC_TEXC, CC_ZERO},
                             {CA_ZERO, CA_ZERO, CA_ZERO, CA_TEXA}, 0, 0, 1)};
-        } else if (mat.iceRock) {
+        } else if (mat.ice_rock) {
           // (konst alpha 1)
           d.stages = {stage({CC_C1, CC_C0, CC_TEXC, CC_ZERO},
                             {CA_ZERO, CA_ZERO, CA_ZERO, CA_KONST})};
@@ -1205,15 +1205,15 @@ MatDesc describe(const Material& mat) {
         d.ksel = {{0x00, 0x00}};
       }
       // HD: Maya SRT
-      for (const auto& m : mat.texMtx) {
-        d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
+      for (const auto& m : mat.tex_mtx) {
+        d.tex_mtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
       }
       d.c0 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]),
               c8(mat.tev0[3])};
       d.c1 = {c8(mat.tev1[0]), c8(mat.tev1[1]), c8(mat.tev1[2]),
               c8(mat.tev1[3])};
       for (int i = 0; i < 4; ++i) {
-        d.matColor[i] = static_cast<uint8_t>(
+        d.mat_color[i] = static_cast<uint8_t>(
             std::lround(std::clamp(mat.mat0[i], 0.0f, 1.0f) * 255.0f));
       }
       // BLEND, SRCALPHA, INVSRCALPHA (HD effects read as white over the scene)
@@ -1228,17 +1228,17 @@ MatDesc describe(const Material& mat) {
         d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]),
                 c8(mat.tev2[3])};
       }
-      if (mat.armorGlow != 0) {
+      if (mat.armor_glow != 0) {
         d.blend = {1, 1, 1, 3};  // ONE, ONE
         d.c2 = {c8(mat.tev2[0]), c8(mat.tev2[1]), c8(mat.tev2[2]),
                 c8(mat.tev2[3])};
       }
       d.zmode = {1, 3, 0, 0xFF};  // LEQUAL, no write
-      d.zCompLoc = 1;
+      d.z_comp_loc = 1;
       // (the arrow aura: both sides; hidden while the camera is inside it -
       // ww_draw_arrow_aura)
       d.cull = 0;
-      if (mat.iceRock) {
+      if (mat.ice_rock) {
         d.blend = {0, 1, 0, 3};  // opaque ice
         d.zmode = {1, 3, 1, 0xFF};
         d.cull = 2;
@@ -1253,13 +1253,13 @@ MatDesc describe(const Material& mat) {
         return static_cast<int16_t>(
             std::lround(std::clamp(x, 0.0f, 4.0f) * 255.0f));
       };
-      d.chanNum = 2;
+      d.chan_num = 2;
       d.chans = {{1, 0, 0xFD, 2, 1, 0},
                  {0, 0, 0, 0, 2, 0},
                  {1, 0, 0x02, 2, 2, 0},
                  {0, 0, 0, 0, 2, 0}};
       d.texgens = {{1, 4, 60}, {10, 20, 60}};
-      d.texNo = {mat.albedo, mat.ramp};
+      d.tex_no = {mat.albedo, mat.ramp};
       // C0 = TP's lit colour + TP's scene ambient for him (K3, set each frame
       // by hd_link.cpp, marked by K3 alpha 0x7A: his diff flags don't reload
       // the channel's own ambient)
@@ -1299,9 +1299,9 @@ MatDesc describe(const Material& mat) {
       d.mode = 4;
       d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
       d.texgens = {{1, 4,
-                    mat.texMtx.empty() ? static_cast<uint8_t>(60)
-                                       : static_cast<uint8_t>(30)}};
-      d.texNo = {mat.albedo};
+                    mat.tex_mtx.empty() ? static_cast<uint8_t>(60)
+                                        : static_cast<uint8_t>(30)}};
+      d.tex_no = {mat.albedo};
       d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
       // alpha = lerp(A1, 1 (konst alpha select 1.0), tex alpha)
       // colour in C2: TP's lighting (setLightTevColorType_MAJI) overwrites C0
@@ -1313,8 +1313,8 @@ MatDesc describe(const Material& mat) {
       // - so they stay thin; through UVs they covered the bottle and it read as
       //   milk-white)
       d.ksel = {{0x00, 0x06}};
-      for (const auto& m : mat.texMtx) {
-        d.texMtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
+      for (const auto& m : mat.tex_mtx) {
+        d.tex_mtxs.push_back({m[0], m[1], m[2], m[3], m[4], 1});
       }
       d.c2 = {c8(mat.tev0[0]), c8(mat.tev0[1]), c8(mat.tev0[2]), 255};
       d.c1 = {0, 0, 0, c8(mat.tev1[3])};
@@ -1330,13 +1330,13 @@ MatDesc describe(const Material& mat) {
       d.mode = 4;
       d.chans = {{0, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 2, 0}};
       d.texgens = {{1, 4, 60}};
-      d.texNo = {mat.albedo};
+      d.tex_no = {mat.albedo};
       d.orders = {{0, 0, 4}, {0xFF, 0xFF, 0xFF}};
       d.stages = {stage({CC_ZERO, CC_ZERO, CC_ZERO, CC_RASC},
                         {CA_ZERO, CA_ZERO, CA_ZERO, CA_RASA})};
       d.ksel = {{0x00, 0x00}};
       for (int i = 0; i < 4; ++i) {
-        d.matColor[i] = static_cast<uint8_t>(
+        d.mat_color[i] = static_cast<uint8_t>(
             std::lround(std::clamp(mat.mat0[i], 0.0f, 1.0f) * 255.0f));
       }
       d.blend = {1, 4, 5, 3};     // BLEND, SRCALPHA, INVSRCALPHA
@@ -1345,7 +1345,7 @@ MatDesc describe(const Material& mat) {
       break;
     case MatKind::BrowMask:
       d.texgens = {{1, 4, 60}};
-      d.texNo = {mat.albedo};
+      d.tex_no = {mat.albedo};
       d.orders = {{0, 0, 0xFF}, {0xFF, 0xFF, 0xFF}};
       d.stages = {
           // brow color (K1) where the mask is set
@@ -1359,8 +1359,8 @@ MatDesc describe(const Material& mat) {
       // (no inner "white"), so its eye/brow shader draws the whole brow in the
       // eye-outline color.
       d.k1 = {0x00, 0x00, 0x00, 0xFF};
-      d.alphaComp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
-      d.zCompLoc = 0;
+      d.alpha_comp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
+      d.z_comp_loc = 0;
       d.cull = 0;
       d.zmode = {1, 3, 1, 0xFF};  // see EyeMask
       break;
@@ -1420,11 +1420,12 @@ void write_mat3(Writer& w, const Model& m) {
   std::vector<std::array<float, 6>> tex_mtx_p;
 
   struct Init {
-    uint8_t mode, cull, chanNum, texGenNum, stageNum, zComp, zMode, dither;
-    uint16_t matCol[2], chan[4], amb[2], texGen[8], texMtx[10], texNo[8],
-        kCol[4];
+    uint8_t mode, cull, chan_num, tex_gen_num, stage_num, z_comp, z_mode,
+        dither;
+    uint16_t mat_col[2], chan[4], amb[2], tex_gen[8], tex_mtx[10], tex_no[8],
+        k_col[4];
     uint8_t ksel[16], kasel[16];
-    uint16_t order[16], tevCol[4], stage[16], swap[16], swapTbl[4], alpha,
+    uint16_t order[16], tev_col[4], stage[16], swap[16], swap_tbl[4], alpha,
         blend, nbt;
   };
   std::vector<Init> inits;
@@ -1433,21 +1434,21 @@ void write_mat3(Writer& w, const Model& m) {
     in.mode = d.mode;
     in.cull = static_cast<uint8_t>(
         pool_arr(cull_p, std::array<uint8_t, 4>{0, 0, 0, d.cull}));
-    in.chanNum = static_cast<uint8_t>(
-        pool_arr(chan_num_p, std::array<uint8_t, 1>{d.chanNum}));
-    in.texGenNum = static_cast<uint8_t>(pool_arr(
+    in.chan_num = static_cast<uint8_t>(
+        pool_arr(chan_num_p, std::array<uint8_t, 1>{d.chan_num}));
+    in.tex_gen_num = static_cast<uint8_t>(pool_arr(
         tex_gen_num_p,
         std::array<uint8_t, 1>{static_cast<uint8_t>(d.texgens.size())}));
-    in.stageNum = static_cast<uint8_t>(pool_arr(
+    in.stage_num = static_cast<uint8_t>(pool_arr(
         stage_num_p,
         std::array<uint8_t, 1>{static_cast<uint8_t>(d.stages.size())}));
-    in.zComp = static_cast<uint8_t>(
-        pool_arr(z_comp_p, std::array<uint8_t, 1>{d.zCompLoc}));
-    in.zMode = static_cast<uint8_t>(pool_arr(z_mode_p, d.zmode));
+    in.z_comp = static_cast<uint8_t>(
+        pool_arr(z_comp_p, std::array<uint8_t, 1>{d.z_comp_loc}));
+    in.z_mode = static_cast<uint8_t>(pool_arr(z_mode_p, d.zmode));
     in.dither =
         static_cast<uint8_t>(pool_arr(dither_p, std::array<uint8_t, 1>{1}));
-    in.matCol[0] = pool_arr(mat_col_p, d.matColor);
-    in.matCol[1] =
+    in.mat_col[0] = pool_arr(mat_col_p, d.mat_color);
+    in.mat_col[1] =
         pool_arr(mat_col_p, std::array<uint8_t, 4>{255, 255, 255, 255});
     for (int i = 0; i < 4; ++i) {
       in.chan[i] = 0xFFFF;
@@ -1458,31 +1459,31 @@ void write_mat3(Writer& w, const Model& m) {
     in.amb[0] = pool_arr(amb_col_p, d.amb0);
     in.amb[1] = pool_arr(amb_col_p, std::array<uint8_t, 4>{0, 0, 0, 0});
     for (int i = 0; i < 8; ++i) {
-      in.texGen[i] = 0xFFFF;
+      in.tex_gen[i] = 0xFFFF;
     }
     for (size_t i = 0; i < d.texgens.size(); ++i) {
-      in.texGen[i] = pool(tex_gen_p, d.texgens[i]);
+      in.tex_gen[i] = pool(tex_gen_p, d.texgens[i]);
     }
     for (int i = 0; i < 10; ++i) {
-      in.texMtx[i] = 0xFFFF;
+      in.tex_mtx[i] = 0xFFFF;
     }
-    for (size_t i = 0; i < d.texMtxs.size() && i < 10; ++i) {
-      in.texMtx[i] = pool_arr(tex_mtx_p, d.texMtxs[i]);
+    for (size_t i = 0; i < d.tex_mtxs.size() && i < 10; ++i) {
+      in.tex_mtx[i] = pool_arr(tex_mtx_p, d.tex_mtxs[i]);
     }
     for (int i = 0; i < 8; ++i) {
-      in.texNo[i] = 0xFFFF;
+      in.tex_no[i] = 0xFFFF;
     }
-    for (size_t i = 0; i < d.texNo.size(); ++i) {
-      if (d.texNo[i] >= 0) {
-        in.texNo[i] = pool_arr(
+    for (size_t i = 0; i < d.tex_no.size(); ++i) {
+      if (d.tex_no[i] >= 0) {
+        in.tex_no[i] = pool_arr(
             tex_no_p,
-            std::array<uint16_t, 1>{static_cast<uint16_t>(d.texNo[i])});
+            std::array<uint16_t, 1>{static_cast<uint16_t>(d.tex_no[i])});
       }
     }
-    in.kCol[0] = pool_arr(k_col_p, d.k0);
-    in.kCol[1] = pool_arr(k_col_p, d.k1);
-    in.kCol[2] = pool_arr(k_col_p, d.k2);
-    in.kCol[3] = pool_arr(k_col_p, d.k3);
+    in.k_col[0] = pool_arr(k_col_p, d.k0);
+    in.k_col[1] = pool_arr(k_col_p, d.k1);
+    in.k_col[2] = pool_arr(k_col_p, d.k2);
+    in.k_col[3] = pool_arr(k_col_p, d.k3);
     for (int i = 0; i < 16; ++i) {
       in.ksel[i] = i < static_cast<int>(d.ksel.size()) ? d.ksel[i][0] : 0x0C;
       in.kasel[i] = i < static_cast<int>(d.ksel.size()) ? d.ksel[i][1] : 0x1C;
@@ -1494,14 +1495,14 @@ void write_mat3(Writer& w, const Model& m) {
       in.swap[i] =
           pool_arr(swap_mode_p, std::array<uint8_t, 4>{0, 0, 0xFF, 0xFF});
     }
-    in.tevCol[0] = pool_arr(tev_col_p, d.c0);
-    in.tevCol[1] = pool_arr(tev_col_p, d.c1);
-    in.tevCol[2] = pool_arr(tev_col_p, d.c2);
-    in.tevCol[3] = pool_arr(tev_col_p, std::array<int16_t, 4>{0, 0, 0, 0});
+    in.tev_col[0] = pool_arr(tev_col_p, d.c0);
+    in.tev_col[1] = pool_arr(tev_col_p, d.c1);
+    in.tev_col[2] = pool_arr(tev_col_p, d.c2);
+    in.tev_col[3] = pool_arr(tev_col_p, std::array<int16_t, 4>{0, 0, 0, 0});
     for (int i = 0; i < 4; ++i) {
-      in.swapTbl[i] = pool_arr(swap_tbl_p, std::array<uint8_t, 4>{0, 1, 2, 3});
+      in.swap_tbl[i] = pool_arr(swap_tbl_p, std::array<uint8_t, 4>{0, 1, 2, 3});
     }
-    in.alpha = pool_arr(alpha_p, d.alphaComp);
+    in.alpha = pool_arr(alpha_p, d.alpha_comp);
     in.blend = pool_arr(blend_p, d.blend);
     in.nbt = pool_arr(
         nbt_p, std::array<uint8_t, 16>{0, 0xFF, 0xFF, 0xFF, 0x3F, 0x80, 0, 0,
@@ -1518,13 +1519,13 @@ void write_mat3(Writer& w, const Model& m) {
   for (const auto& in : inits) {
     w.u8(in.mode);
     w.u8(in.cull);
-    w.u8(in.chanNum);
-    w.u8(in.texGenNum);
-    w.u8(in.stageNum);
-    w.u8(in.zComp);
-    w.u8(in.zMode);
+    w.u8(in.chan_num);
+    w.u8(in.tex_gen_num);
+    w.u8(in.stage_num);
+    w.u8(in.z_comp);
+    w.u8(in.z_mode);
     w.u8(in.dither);
-    for (auto v : in.matCol) {
+    for (auto v : in.mat_col) {
       w.u16(v);
     }
     for (auto v : in.chan) {
@@ -1536,22 +1537,22 @@ void write_mat3(Writer& w, const Model& m) {
     for (int i = 0; i < 8; ++i) {
       w.u16(0xFFFF);  // light infos
     }
-    for (auto v : in.texGen) {
+    for (auto v : in.tex_gen) {
       w.u16(v);
     }
     for (int i = 0; i < 8; ++i) {
       w.u16(0xFFFF);  // post tex gens
     }
-    for (auto v : in.texMtx) {
+    for (auto v : in.tex_mtx) {
       w.u16(v);
     }
     for (int i = 0; i < 20; ++i) {
       w.u16(0xFFFF);  // post tex mtx
     }
-    for (auto v : in.texNo) {
+    for (auto v : in.tex_no) {
       w.u16(v);
     }
-    for (auto v : in.kCol) {
+    for (auto v : in.k_col) {
       w.u16(v);
     }
     w.bytes(in.ksel, 16);
@@ -1559,7 +1560,7 @@ void write_mat3(Writer& w, const Model& m) {
     for (auto v : in.order) {
       w.u16(v);
     }
-    for (auto v : in.tevCol) {
+    for (auto v : in.tev_col) {
       w.u16(v);
     }
     for (auto v : in.stage) {
@@ -1568,7 +1569,7 @@ void write_mat3(Writer& w, const Model& m) {
     for (auto v : in.swap) {
       w.u16(v);
     }
-    for (auto v : in.swapTbl) {
+    for (auto v : in.swap_tbl) {
       w.u16(v);
     }
     for (int i = 0; i < 12; ++i) {
@@ -1605,11 +1606,11 @@ void write_mat3(Writer& w, const Model& m) {
   mark(7);
   for (auto& c : chan_p) {
     w.u8(c.enable);
-    w.u8(c.matSrc);
-    w.u8(c.litMask);
-    w.u8(c.diffuseFn);
-    w.u8(c.attnFn);
-    w.u8(c.ambSrc);
+    w.u8(c.mat_src);
+    w.u8(c.lit_mask);
+    w.u8(c.diffuse_fn);
+    w.u8(c.attn_fn);
+    w.u8(c.amb_src);
     w.u16(0xFFFF);
   }
   mark(8);
@@ -1751,8 +1752,8 @@ void write_tex1(Writer& w, const Model& m) {
     hw.u8(t.alpha ? 1 : 0);
     hw.u16(t.width);
     hw.u16(t.height);
-    hw.u8(t.wrapS);
-    hw.u8(t.wrapT);
+    hw.u8(t.wrap_s);
+    hw.u8(t.wrap_t);
     hw.u8(0);
     hw.u8(0);  // palette format
     hw.u16(0);
@@ -1818,8 +1819,8 @@ Bytes write_bti(const Texture& t) {
   w.u8(t.alpha ? 1 : 0);
   w.u16(t.width);
   w.u16(t.height);
-  w.u8(t.wrapS);
-  w.u8(t.wrapT);
+  w.u8(t.wrap_s);
+  w.u8(t.wrap_t);
   w.u8(0);
   w.u8(0);
   w.u16(0);
@@ -1999,7 +2000,7 @@ Bytes write_bck(const Anim& a) {
   Section s(w, "ANK1");
   w.u8(a.loop ? 2 : 0);
   w.u8(shift);
-  w.u16(static_cast<uint16_t>(a.frameCount));
+  w.u16(static_cast<uint16_t>(a.frame_count));
   w.u16(static_cast<uint16_t>(a.joints.size()));
   w.u16(static_cast<uint16_t>(scales.size()));
   w.u16(static_cast<uint16_t>(rots.size()));
@@ -2103,7 +2104,7 @@ Bytes write_brk(const ColorAnim& a) {
   Section s(w, "TRK1");
   w.u8(a.loop ? 2 : 0);
   w.u8(0);
-  w.s16(static_cast<int16_t>(a.frameCount));
+  w.s16(static_cast<int16_t>(a.frame_count));
   w.u16(static_cast<uint16_t>(a.tracks.size()));  // C registers
   w.u16(0);                                       // K registers
   for (int c = 0; c < 4; ++c) {
@@ -2125,7 +2126,7 @@ Bytes write_brk(const ColorAnim& a) {
       w.u16(k.index);
       w.u16(k.tangent);
     }
-    w.u8(static_cast<uint8_t>(a.tracks[i].colorId));
+    w.u8(static_cast<uint8_t>(a.tracks[i].color_id));
     w.u8(0xFF);
     w.u8(0xFF);
     w.u8(0xFF);
@@ -2172,7 +2173,7 @@ Bytes write_bpk(const ColorAnim& a) {
   w.u8(0);
   w.u8(0);
   w.u8(0);
-  w.s16(static_cast<int16_t>(a.frameCount));
+  w.s16(static_cast<int16_t>(a.frame_count));
   w.u16(static_cast<uint16_t>(a.tracks.size()));
   for (int c = 0; c < 4; ++c) {
     w.u16(static_cast<uint16_t>(vals[c].size()));
@@ -2230,7 +2231,7 @@ Bytes write_btp(const TexPatternAnim& a) {
   Section s(w, "TPT1");
   w.u8(a.loop ? 2 : 0);
   w.u8(0xFF);
-  w.s16(static_cast<int16_t>(a.frameCount));
+  w.s16(static_cast<int16_t>(a.frame_count));
   w.u16(static_cast<uint16_t>(a.tracks.size()));
   w.u16(static_cast<uint16_t>(values.size()));
   const size_t offs = w.pos();  // 0x10
@@ -2242,7 +2243,7 @@ Bytes write_btp(const TexPatternAnim& a) {
   for (size_t i = 0; i < a.tracks.size(); ++i) {
     w.u16(static_cast<uint16_t>(a.tracks[i].texture.size()));
     w.u16(offsets[i]);
-    w.u8(static_cast<uint8_t>(a.tracks[i].texMap));
+    w.u8(static_cast<uint8_t>(a.tracks[i].tex_map));
     w.u8(0xFF);
     w.u16(0xFFFF);
   }
@@ -2359,7 +2360,7 @@ Bytes write_btk(const TexSrtAnim& a) {
   Section s(w, "TTK1");
   w.u8(a.loop ? 2 : 0);
   w.u8(shift);
-  w.s16(static_cast<int16_t>(a.frameCount));
+  w.s16(static_cast<int16_t>(a.frame_count));
   w.u16(static_cast<uint16_t>(a.tracks.size() * 3));
   w.u16(static_cast<uint16_t>(scales.size()));
   w.u16(static_cast<uint16_t>(rots.size()));
@@ -2401,7 +2402,7 @@ Bytes write_btk(const TexSrtAnim& a) {
   w.align_j3d(4);
   w.put32(offs + 0x0C, static_cast<uint32_t>(s.rel()));
   for (const auto& t : a.tracks) {
-    w.u8(static_cast<uint8_t>(t.texMtx));
+    w.u8(static_cast<uint8_t>(t.tex_mtx));
   }
   w.align_j3d(4);
   w.put32(offs + 0x10, static_cast<uint32_t>(s.rel()));

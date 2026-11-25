@@ -272,7 +272,7 @@ Bytes gx2_untile(const Gx2Surface& s) {
   const uint32_t bytes = bpp / 8;
   const uint32_t pipe_swizzle = (s.swizzle >> 8) & 1;
   const uint32_t bank_swizzle = (s.swizzle >> 9) & 3;
-  const uint32_t tile_mode = s.tileMode;
+  const uint32_t tile_mode = s.tile_mode;
   Bytes out(static_cast<size_t>(w) * h * bytes);
   for (uint32_t y = 0; y < h; ++y) {
     for (uint32_t x = 0; x < w; ++x) {
@@ -287,7 +287,7 @@ Bytes gx2_untile(const Gx2Surface& s) {
                                bank_swizzle);
           break;
       }
-      if (a + bytes > s.imageSize) {
+      if (a + bytes > s.image_size) {
         throw FormatError("GX2 untile: address past image end");
       }
       std::memcpy(&out[(static_cast<size_t>(y) * w + x) * bytes], s.image + a,

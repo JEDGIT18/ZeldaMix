@@ -47,7 +47,7 @@ struct Arrow {
   J3DModel* model = nullptr;
   mDoExt_bckAnm bck;
   mDoExt_bpkAnm bpk;
-  bool bckMade = false;
+  bool bck_made = false;
   // tww mpAnmClr != NULL: draw[1] draws only while its animation runs
   bool colored = false;
 };
@@ -62,9 +62,9 @@ struct Cursor {
   // mDrawAttnPos): kept apart from TP's, whose fade-out lasts one frame (TP's
   // yj_out would be cut short)
   int fade = -1;
-  fpc_ProcID drawId = fpcM_ERROR_PROCESS_ID_e;
-  cXyz drawPos{0, 0, 0};
-  fpc_ProcID lastDrawn = fpcM_ERROR_PROCESS_ID_e;
+  fpc_ProcID draw_id = fpcM_ERROR_PROCESS_ID_e;
+  cXyz draw_pos{0, 0, 0};
+  fpc_ProcID last_drawn = fpcM_ERROR_PROCESS_ID_e;
 } g_cur;
 
 struct HeapScope {
@@ -148,8 +148,8 @@ bool load() {
 void set_anm(int slot, int anm, int mode) {
   Arrow& a = g_cur.arrow[slot];
   HeapScope scope(ww_res_heap());
-  a.bck.init(g_cur.bck[anm], TRUE, mode, 1.0f, 0, -1, a.bckMade);
-  a.bckMade = true;
+  a.bck.init(g_cur.bck[anm], TRUE, mode, 1.0f, 0, -1, a.bck_made);
+  a.bck_made = true;
   a.bpk.init(g_cur.data, g_cur.bpk[anm], TRUE, mode, 1.0f, 0, -1);
   a.colored = true;
   a.model->forgetMtx();
@@ -158,7 +158,7 @@ void set_anm(int slot, int anm, int mode) {
 // mDoExt_McaMorf::play: true once a one-shot animation has ended
 bool play(int slot) {
   Arrow& a = g_cur.arrow[slot];
-  if (!a.bckMade) {
+  if (!a.bck_made) {
     return false;
   }
   a.bck.play();
@@ -202,7 +202,7 @@ void run_draw_proc(dAttention_c* att) {
 // scene
 void draw_arrow(int slot, const cXyz& pos, Mtx inv_view) {
   Arrow& a = g_cur.arrow[slot];
-  if (!a.bckMade) {
+  if (!a.bck_made) {
     return;
   }
   mDoMtx_stack_c::transS(pos.x, pos.y + dev_lift(), pos.z);
@@ -242,10 +242,10 @@ void ww_draw(dAttention_c* att) {
   if (target) {
     const fpc_ProcID id = fopAcM_GetID(target);
     // no slide between targets
-    if (id != g_cur.lastDrawn) {
+    if (id != g_cur.last_drawn) {
       g_cur.arrow[0].model->forgetMtx();
     }
-    g_cur.lastDrawn = id;
+    g_cur.last_drawn = id;
     draw_arrow(0, target->attention_info.position, inv_view);
     if (att->mLockonCount >= 2 && g_cur.arrow[1].colored) {
       int idx = att->mLockOnOffset == 0 ? att->mLockonCount - 1
@@ -254,14 +254,14 @@ void ww_draw(dAttention_c* att) {
         draw_arrow(1, prev->attention_info.position, inv_view);
       }
     }
-    g_cur.drawId = id;
-    g_cur.drawPos = target->attention_info.position;
+    g_cur.draw_id = id;
+    g_cur.draw_pos = target->attention_info.position;
     g_cur.fade = 0;
   } else if (g_cur.fade > 0) {
-    if (fopAc_ac_c* a = fopAcM_SearchByID(g_cur.drawId)) {
-      g_cur.drawPos = a->attention_info.position;
+    if (fopAc_ac_c* a = fopAcM_SearchByID(g_cur.draw_id)) {
+      g_cur.draw_pos = a->attention_info.position;
     }
-    draw_arrow(0, g_cur.drawPos, inv_view);
+    draw_arrow(0, g_cur.draw_pos, inv_view);
   }
 }
 
