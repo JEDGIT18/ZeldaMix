@@ -168,9 +168,11 @@ def main() -> None:
         enum_name = enum_names.get(key, "")
         if enum_name in TP_TYPED:
             body_match = re.search(r"\{(.*)\}", blocks[key], re.S)
-            # Never None: every block is "enum ...{body};" (find_enums).
-            assert body_match is not None
-            lines.append(typed_constants(enum_name, body_match.group(1)))
+            # Never None: every block is "enum ...{body};" (find_enums); the
+            # type checkers (mypy and pyrefly both read this ignore) cannot
+            # know that.
+            body = body_match.group(1)  # type: ignore[union-attr]
+            lines.append(typed_constants(enum_name, body))
         else:
             lines.append(tp_values(blocks[key]))
         lines.append("")
