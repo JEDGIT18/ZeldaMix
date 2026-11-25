@@ -60,6 +60,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);
 DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
                    MsgItemIsOugi);
 #include "ww/sound.hpp"
+#include "ww/zm_shade.hpp"
 
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {

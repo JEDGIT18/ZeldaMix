@@ -19,18 +19,12 @@
 
 #include "mods/svc/message.h"
 #include "d/d_com_inf_game.h"
+#include "ww/zm_shade.hpp"
 
 // Dusklight's message service, svc_message (null when the host has none).
 IMPORT_SERVICE(MessageService, svc_message);
 
 namespace zm {
-// WW Link has the Shade's lessons now (F_SP200, not Switch Link's TP mode).
-bool shade_ww_lessons();  // ww/tp_shade_lessons.cpp
-// The button an item is on.
-int shade_item_button(int item);  // (WwRingItem; 0 X, 1 Y, -1 none)
-// TP's bow is in its item slot.
-bool shade_bow_owned();
-bool shade_bow_lesson();  // (the lesson running needs the bow: 4-7)
 // (= WwRingItem 0..4)
 enum { kTextLeaf, kTextHammer, kTextFire, kTextIce, kTextLight };
 

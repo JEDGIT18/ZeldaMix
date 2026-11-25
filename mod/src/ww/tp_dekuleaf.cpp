@@ -47,14 +47,13 @@ DEFINE_HOOK_SYMBOL("dCcS::SetAtTgGObjInf",
                         cCcD_GObjInf*, cCcD_Stts*, cCcD_Stts*, cCcD_GStts*,
                         cCcD_GStts*, cXyz*),
                    CcSetAtTg);
+#include "ww/zm_shade.hpp"
 
 namespace zm {
 // ww/tp_hammer.cpp
 bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
 // ww/tp_magicarrows.cpp
 bool fire_probe_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
-// ww/tp_shade_lessons.cpp: the Hero's Shade and his magic ball (his lessons)
-bool shade_gust_target(s16 name);
 namespace {
 // The TP collider sources of the two winds (see the file comment), as a
 // capsule (the gust) and a sphere (the burst); shapes are set every frame.
