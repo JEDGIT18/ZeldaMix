@@ -78,9 +78,6 @@ def sarc_entries(data: bytes) -> Iterator[tuple[str, bytes]]:
     Yields:
         A (name, bytes) pair for each file, in archive order. A file without
         a stored name is named by its hash in 8 hex digits.
-
-    Raises:
-        AssertionError: The SFAT or SFNT section is not where it should be.
     """
     bom = struct.unpack_from(">H", data, 6)[0]
     endian = ">" if bom == 0xFEFF else "<"

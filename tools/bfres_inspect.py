@@ -44,9 +44,6 @@ class Bfres:
 
         Args:
             data: The bytes of the whole file.
-
-        Raises:
-            AssertionError: The data does not start with b"FRES".
         """
         self.d = data
         assert data[:4] == b"FRES"
@@ -154,10 +151,6 @@ def inspect_model(bfres: Bfres, name: str, offset: int) -> None:
         bfres: The file the model is in.
         name: The model's name, as printed.
         offset: Absolute offset of the model's FMDL header.
-
-    Raises:
-        AssertionError: offset does not hold an FMDL, or a vertex buffer is
-            not an FVTX.
     """
     data = bfres.d
     assert data[offset : offset + 4] == b"FMDL", data[offset : offset + 4]
