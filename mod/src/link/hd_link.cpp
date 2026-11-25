@@ -91,9 +91,9 @@ uint8_t* HdLink::load_file(const std::string& path, size_t& size) {
     return nullptr;
   }
   std::fseek(f, 0, SEEK_END);
-  size = size_t(std::ftell(f));
+  size = static_cast<size_t>(std::ftell(f));
   std::fseek(f, 0, SEEK_SET);
-  auto* buf = static_cast<uint8_t*>(mHeap->alloc(u32(size), 32));
+  auto* buf = static_cast<uint8_t*>(mHeap->alloc(static_cast<u32>(size), 32));
   if (buf && std::fread(buf, 1, size, f) != size) {
     mHeap->free(buf);
     buf = nullptr;
@@ -183,7 +183,8 @@ J3DAnmTransform* HdLink::anim(const std::string& name) {
   size_t size = 0;
   uint8_t* bck = load_file(mDir + "/anims/" + name + ".bck", size);
   J3DAnmTransform* a =
-      bck ? (J3DAnmTransform*)J3DAnmLoaderDataBase::load(bck) : nullptr;
+      bck ? static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(bck))
+          : nullptr;
   if (!a) {
     mods::log::warn("HD Link: animation '{}' did not load", name);
   }
@@ -252,7 +253,7 @@ static int face_overlay_lift_cb(J3DJoint* joint, int timing) {
   if (timing != 0 || g_faceLiftOff) {
     return 1;
   }
-  camera_class* cam = (camera_class*)dComIfGp_getCamera(0);
+  camera_class* cam = static_cast<camera_class*>(dComIfGp_getCamera(0));
   if (!cam && !g_faceLiftEye) {
     return 1;
   }
@@ -294,7 +295,8 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     J3DColorBlock* cb = m->getColorBlock();
     J3DTevBlock* tb = m->getTevBlock();
     std::string chans;
-    for (u32 c = 0; cb && c < 4 && c < u32(cb->getColorChanNum()) * 2; ++c) {
+    for (u32 c = 0;
+         cb && c < 4 && c < static_cast<u32>(cb->getColorChanNum()) * 2; ++c) {
       J3DColorChan* ch = cb->getColorChan(c);
       if (ch) {
         chans += fmt::format(
@@ -305,21 +307,26 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     }
     J3DGXColor* mc = cb ? cb->getMatColor(0) : nullptr;
     J3DGXColor* ac = cb ? cb->getAmbColor(0) : nullptr;
-    ::zm::dev("matdump {} {} '{}': chans {}{} mat {} {} {} amb {} {} {}", who,
-              i, name ? name : "?", cb ? int(cb->getColorChanNum()) : -1, chans,
-              mc ? int(mc->r) : -1, mc ? int(mc->g) : -1, mc ? int(mc->b) : -1,
-              ac ? int(ac->r) : -1, ac ? int(ac->g) : -1, ac ? int(ac->b) : -1);
+    ::zm::dev(
+        "matdump {} {} '{}': chans {}{} mat {} {} {} amb {} {} {}", who, i,
+        name ? name : "?", cb ? static_cast<int>(cb->getColorChanNum()) : -1,
+        chans, mc ? static_cast<int>(mc->r) : -1,
+        mc ? static_cast<int>(mc->g) : -1, mc ? static_cast<int>(mc->b) : -1,
+        ac ? static_cast<int>(ac->r) : -1, ac ? static_cast<int>(ac->g) : -1,
+        ac ? static_cast<int>(ac->b) : -1);
     std::string regs;
     for (u32 k = 0; tb && k < 4; ++k) {
       J3DGXColorS10* c = tb->getTevColor(k);
       J3DGXColor* kc = tb->getTevKColor(k);
       if (c) {
-        regs += fmt::format(" C{}({},{},{},{})", k, int(c->r), int(c->g),
-                            int(c->b), int(c->a));
+        regs += fmt::format(" C{}({},{},{},{})", k, static_cast<int>(c->r),
+                            static_cast<int>(c->g), static_cast<int>(c->b),
+                            static_cast<int>(c->a));
       }
       if (kc) {
-        regs += fmt::format(" K{}({},{},{},{})", k, int(kc->r), int(kc->g),
-                            int(kc->b), int(kc->a));
+        regs += fmt::format(" K{}({},{},{},{})", k, static_cast<int>(kc->r),
+                            static_cast<int>(kc->g), static_cast<int>(kc->b),
+                            static_cast<int>(kc->a));
       }
     }
     ::zm::dev("matdump {} {}   regs{}", who, i, regs);
@@ -327,9 +334,9 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
     J3DTexGenBlock* tg = m->getTexGenBlock();
     for (u32 c = 0; tg && c < tg->getTexGenNum() && tg->getTexCoord(c); ++c) {
       tex += fmt::format(" coord{}[type {} src {} mtx {}]", c,
-                         int(tg->getTexCoord(c)->getTexGenType()),
-                         int(tg->getTexCoord(c)->getTexGenSrc()),
-                         int(tg->getTexCoord(c)->getTexGenMtx()));
+                         static_cast<int>(tg->getTexCoord(c)->getTexGenType()),
+                         static_cast<int>(tg->getTexCoord(c)->getTexGenSrc()),
+                         static_cast<int>(tg->getTexCoord(c)->getTexGenMtx()));
     }
     J3DTexture* t = data->getTexture();
     const u32 slots = tb == nullptr             ? 0
@@ -345,11 +352,14 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
       const ResTIMG* r = t->getResTIMG(no);
       const char* n =
           data->getTextureName() ? data->getTextureName()->getName(no) : "?";
-      tex += fmt::format(" map{}[#{} {} {}x{} fmt {}]", k, int(no), n ? n : "?",
-                         int(r->width), int(r->height), int(r->format));
+      tex +=
+          fmt::format(" map{}[#{} {} {}x{} fmt {}]", k, static_cast<int>(no),
+                      n ? n : "?", static_cast<int>(r->width),
+                      static_cast<int>(r->height), static_cast<int>(r->format));
       if (r->format == 0 || r->format == 1) {  // I4 / I8: its mean level
         const u8* px = t->getImgDataPtr(no);
-        const u32 cnt = u32(r->width) * u32(r->height);
+        const u32 cnt =
+            static_cast<u32>(r->width) * static_cast<u32>(r->height);
         u64 sum = 0;
         for (u32 q = 0; q < cnt; ++q) {
           sum += r->format == 1
@@ -357,7 +367,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
                      : (q & 1 ? px[q / 2] & 15 : px[q / 2] >> 4) * 17;
         }
         if (cnt) {
-          tex += fmt::format("(mean {})", int(sum / cnt));
+          tex += fmt::format("(mean {})", static_cast<int>(sum / cnt));
         }
       }
     }
@@ -368,9 +378,11 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
       const u8* r = reinterpret_cast<const u8*>(st);
       ::zm::dev(
           "matdump {} {}   stage {}: colorAB {:#04x} CD {:#04x} op {:#04x} | alphaAB {:#04x} op {:#04x} | ksel {:#04x} | order tex {} map {} chan {}",
-          who, i, s, r[2], r[3], r[1], r[6], r[5], int(tb->getTevKColorSel(s)),
-          o ? int(o->mTexCoord) : -1, o ? int(o->mTexMap) : -1,
-          o ? int(o->mColorChan) : -1);
+          who, i, s, r[2], r[3], r[1], r[6], r[5],
+          static_cast<int>(tb->getTevKColorSel(s)),
+          o ? static_cast<int>(o->mTexCoord) : -1,
+          o ? static_cast<int>(o->mTexMap) : -1,
+          o ? static_cast<int>(o->mColorChan) : -1);
     }
   }
 }
@@ -410,7 +422,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
   };
   one("L0", t.mLightObj);
   for (int i = 0; i < 6; ++i) {
-    char nm[4] = {'L', char('2' + i), 0, 0};
+    char nm[4] = {'L', static_cast<char>('2' + i), 0, 0};
     one(nm, t.mLights[i]);
   }
   {
@@ -421,7 +433,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
     if (n > 0.0f) {
       d *= 1.0f / n;
     }
-    if (camera_class* cam = (camera_class*)dComIfGp_getCamera(0)) {
+    if (camera_class* cam = static_cast<camera_class*>(dComIfGp_getCamera(0))) {
       cXyz c = cam->view.lookat.eye - link->current.pos;
       c.y = 0.0f;
       const f32 cn = c.abs();
@@ -431,7 +443,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
       cXyz a = g_lanternLight.at - link->current.pos;
       a.y = 0.0f;
       s += fmt::format(" | yaw {:#x} cam.fw {:.2f} light.cam {:.1f}",
-                       u16(link->shape_angle.y),
+                       static_cast<u16>(link->shape_angle.y),
                        c.x * cM_ssin(link->shape_angle.y) +
                            c.z * cM_scos(link->shape_angle.y),
                        a.x * c.x + a.z * c.z);
@@ -444,9 +456,9 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
   }
   ::zm::dev(
       "lighttrace type {} amb {},{},{} kcol {},{},{} C0 {},{},{} lit {} flame {:.0f},{:.0f},{:.0f} eye {:.0f},{:.0f},{:.0f}:{}",
-      int(t.Type), t.AmbCol.r, t.AmbCol.g, t.AmbCol.b, t.TevKColor.r,
-      t.TevKColor.g, t.TevKColor.b, t.TevColor.r, t.TevColor.g, t.TevColor.b,
-      link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1) ? 1 : 0,
+      static_cast<int>(t.Type), t.AmbCol.r, t.AmbCol.g, t.AmbCol.b,
+      t.TevKColor.r, t.TevKColor.g, t.TevKColor.b, t.TevColor.r, t.TevColor.g,
+      t.TevColor.b, link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1) ? 1 : 0,
       link->mKandelaarFlamePos.x, link->mKandelaarFlamePos.y,
       link->mKandelaarFlamePos.z, eyeW.x, eyeW.y, eyeW.z, s);
 }
@@ -461,7 +473,7 @@ void dev_lab_hour() {
     return;
   }
   s_done = true;
-  dComIfGs_setTime(f32(std::atof(s_hour)) * 15.0f);
+  dComIfGs_setTime(static_cast<f32>(std::atof(s_hour)) * 15.0f);
   ::zm::dev("lab: time of day {} h ({:.0f})", s_hour, dComIfGs_getTime());
 }
 
@@ -474,7 +486,7 @@ static f32 kToonKeyMin = [] {
   // dev: 0 = always the strongest light
   const char* v = std::getenv("ZM_DEV_TOONKEYMIN");
   // (light 0's luminance at him, 0..1: about 5 / 255)
-  return v ? f32(std::atof(v)) : 0.02f;
+  return v ? static_cast<f32>(std::atof(v)) : 0.02f;
 }();
 void HdLink::aim_toon_light(daAlink_c* link) {
   MtxP view = j3dSys.getViewMtx();
@@ -529,7 +541,7 @@ void HdLink::aim_toon_light(daAlink_c* link) {
   cXyz dw(view[0][0] * dv.x + view[1][0] * dv.y + view[2][0] * dv.z,
           view[0][1] * dv.x + view[1][1] * dv.y + view[2][1] * dv.z,
           view[0][2] * dv.x + view[1][2] * dv.y + view[2][2] * dv.z);
-  const u32 frame = u32(g_Counter.mCounter0);
+  const u32 frame = static_cast<u32>(g_Counter.mCounter0);
   cXyz cur(mToonDir[0], mToonDir[1], mToonDir[2]);
   if (!mToonAimed) {
     cur = dw;
@@ -589,9 +601,10 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // from C2 (marked by C2 alpha 0x7A)
     J3DGXColor* tpAmb =
         data->getMaterialNodePointer(0)->getColorBlock()->getAmbColor(0);
-    const J3DGXColorS10 amb = {GXColorS10{s16(tpAmb ? tpAmb->r : 50),
-                                          s16(tpAmb ? tpAmb->g : 50),
-                                          s16(tpAmb ? tpAmb->b : 50), 0x7A}};
+    const J3DGXColorS10 amb = {
+        GXColorS10{static_cast<s16>(tpAmb ? tpAmb->r : 50),
+                   static_cast<s16>(tpAmb ? tpAmb->g : 50),
+                   static_cast<s16>(tpAmb ? tpAmb->b : 50), 0x7A}};
     for (u16 i = 0; i < data->getMaterialNum(); ++i) {
       J3DMaterial* m = data->getMaterialNodePointer(i);
       for (int k = 0; k < 6; ++k) {
@@ -606,7 +619,8 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
       // bottle liquid, ice-arrow ice: TP's ambient in K3
       if (k3 != nullptr && k3->a == 0x7A) {
         J3DGXColor a;
-        a.r = u8(amb.r), a.g = u8(amb.g), a.b = u8(amb.b), a.a = 0x7A;
+        a.r = static_cast<u8>(amb.r), a.g = static_cast<u8>(amb.g),
+        a.b = static_cast<u8>(amb.b), a.a = 0x7A;
         tb->setTevKColor(3, &a);
       }
     }
@@ -665,7 +679,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
           const size_t n = std::strlen(name);
           for (const char* p = onlyMaterial; *p;) {
             const char* e = std::strchr(p, ',');
-            const size_t len = e ? size_t(e - p) : std::strlen(p);
+            const size_t len = e ? static_cast<size_t>(e - p) : std::strlen(p);
             if (len == n && std::strncmp(p, name, n) == 0) {
               keep = true;
             }
@@ -719,7 +733,7 @@ void on_mat_packet_draw(ModContext*, void* args, void*, void*) {
       GXInitLightColor(&o, l.mColor);
       GXInitLightAttn(&o, l.mCosAtten.x, l.mCosAtten.y, l.mCosAtten.z,
                       l.mDistAtten.x, l.mDistAtten.y, l.mDistAtten.z);
-      GXLoadLightObjImm(&o, GXLightID(1 << (k + 2)));
+      GXLoadLightObjImm(&o, static_cast<GXLightID>(1 << (k + 2)));
     }
   }
   MatPacketDraw::g_orig(pkt);

@@ -23,31 +23,34 @@ void dump_tp_link_materials(daAlink_c* link) {
     J3DTevBlock* tb = m->getTevBlock();
     const u8 chans = cb->getColorChanNum();
     std::string line =
-        fmt::format("TP mat {} '{}' chans {} :", int(i),
-                    md->getMaterialName()->getName(i), int(chans));
+        fmt::format("TP mat {} '{}' chans {} :", static_cast<int>(i),
+                    md->getMaterialName()->getName(i), static_cast<int>(chans));
     for (u32 c = 0; c < 4; ++c) {
       J3DColorChan* ch = cb->getColorChan(c);
       if (!ch) {
         continue;
       }
       line += fmt::format(" ch{}[en{} mat{} amb{} mask{:02X} df{}]", c,
-                          int(ch->getEnable()), int(ch->getMatSrc()),
-                          int(ch->getAmbSrc()), int(ch->getLightMask()),
-                          int(ch->getDiffuseFn()));
+                          static_cast<int>(ch->getEnable()),
+                          static_cast<int>(ch->getMatSrc()),
+                          static_cast<int>(ch->getAmbSrc()),
+                          static_cast<int>(ch->getLightMask()),
+                          static_cast<int>(ch->getDiffuseFn()));
     }
     const J3DGXColor* mc = cb->getMatColor(0);
-    line +=
-        fmt::format(" matcol({},{},{})", int(mc->r), int(mc->g), int(mc->b));
-    line += fmt::format(" stages {}:", int(tb->getTevStageNum()));
+    line += fmt::format(" matcol({},{},{})", static_cast<int>(mc->r),
+                        static_cast<int>(mc->g), static_cast<int>(mc->b));
+    line += fmt::format(" stages {}:", static_cast<int>(tb->getTevStageNum()));
     for (u32 s = 0; s < tb->getTevStageNum(); ++s) {
       J3DTevStage* st = tb->getTevStage(s);
       J3DTevOrder* o = tb->getTevOrder(s);
       const J3DTevOrderInfo& oi = o->getTevOrderInfo();
       line += fmt::format(
           " [ord {}/{}/{} cAB {:02X} cCD {:02X} cOp {:02X} k{:02X}]",
-          int(oi.mTexCoord), int(oi.mTexMap), int(oi.mColorChan),
-          int(st->mTevColorAB), int(st->mTevColorCD), int(st->mTevColorOp),
-          int(tb->getTevKColorSel(s)));
+          static_cast<int>(oi.mTexCoord), static_cast<int>(oi.mTexMap),
+          static_cast<int>(oi.mColorChan), static_cast<int>(st->mTevColorAB),
+          static_cast<int>(st->mTevColorCD), static_cast<int>(st->mTevColorOp),
+          static_cast<int>(tb->getTevKColorSel(s)));
     }
     mods::log::info("{}", line);
   }

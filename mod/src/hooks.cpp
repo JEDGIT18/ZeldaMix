@@ -204,12 +204,13 @@ void dev_tp_anim(daAlink_c* link) {
       if (t.size() < 3) {
         continue;
       }
-      Entry en{t[0] == 'f', int(std::strtol(t.c_str() + 2, nullptr, 16)), 0.0f,
+      Entry en{t[0] == 'f',
+               static_cast<int>(std::strtol(t.c_str() + 2, nullptr, 16)), 0.0f,
                t};
       if (size_t at = t.find('@'); at != std::string::npos) {
         en.frame = t.compare(at + 1, 3, "end") == 0
                        ? -1.0f
-                       : f32(std::atof(t.c_str() + at + 1));
+                       : static_cast<f32>(std::atof(t.c_str() + at + 1));
       }
       v.push_back(en);
     }
@@ -224,8 +225,8 @@ void dev_tp_anim(daAlink_c* link) {
   // ZM_DEV_TPANIMYAW=degrees: turned once, for a side / front view
   if (s_cur == nullptr) {
     if (const char* y = std::getenv("ZM_DEV_TPANIMYAW")) {
-      link->shape_angle.y = link->current.angle.y =
-          s16(link->shape_angle.y + s16(std::atof(y) * 182.044f));
+      link->shape_angle.y = link->current.angle.y = static_cast<s16>(
+          link->shape_angle.y + static_cast<s16>(std::atof(y) * 182.044f));
     }
   }
   if (--s_left <= 0) {
@@ -234,26 +235,28 @@ void dev_tp_anim(daAlink_c* link) {
     ::zm::dev("dev tp anim: {}", s_cur->text);
     if (s_cur->full) {
       link->procCopyRodSwingInit();
-      link->setSingleAnimeBase(daAlink_c::daAlink_ANM(s_cur->id));
+      link->setSingleAnimeBase(static_cast<daAlink_c::daAlink_ANM>(s_cur->id));
     } else {
-      link->setUpperAnimeBaseSpeed(u16(s_cur->id), 0.0f, 0.0f);
+      link->setUpperAnimeBaseSpeed(static_cast<u16>(s_cur->id), 0.0f, 0.0f);
     }
   }
   if (s_cur->full) {
     // (TP ends it at a still anim's end)
     if (link->mProcID != daAlink_c::PROC_COPY_ROD_SWING) {
       link->procCopyRodSwingInit();
-      link->setSingleAnimeBase(daAlink_c::daAlink_ANM(s_cur->id));
+      link->setSingleAnimeBase(static_cast<daAlink_c::daAlink_ANM>(s_cur->id));
     }
     daPy_frameCtrl_c* fc = &link->mUnderFrameCtrl[0];
-    const f32 f = s_cur->frame < 0.0f ? f32(fc->getEnd()) - 2.0f : s_cur->frame;
+    const f32 f = s_cur->frame < 0.0f ? static_cast<f32>(fc->getEnd()) - 2.0f
+                                      : s_cur->frame;
     fc->setFrame(f);
     if (J3DAnmTransform* t = link->getNowAnmPackUnder(daAlink_c::UNDER_0)) {
       t->setFrame(f);
     }
   } else {
     daPy_frameCtrl_c* fc = &link->mUpperFrameCtrl[2];
-    const f32 f = s_cur->frame < 0.0f ? f32(fc->getEnd()) - 1.0f : s_cur->frame;
+    const f32 f = s_cur->frame < 0.0f ? static_cast<f32>(fc->getEnd()) - 1.0f
+                                      : s_cur->frame;
     fc->setRate(0.0f);
     fc->setFrame(f);
     if (J3DAnmTransform* t = link->getNowAnmPackUpper(daAlink_c::UPPER_2)) {
@@ -291,7 +294,8 @@ void dev_key_stick_pad() {
   pad.mMainStickPosX = kx;
   pad.mMainStickPosY = ky;
   pad.mMainStickValue = std::sqrt(kx * kx + ky * ky);
-  pad.mMainStickAngle = s16((0x8000 / 3.1415926f) * std::atan2(kx, -ky));
+  pad.mMainStickAngle =
+      static_cast<s16>((0x8000 / 3.1415926f) * std::atan2(kx, -ky));
 }
 
 void on_pad_read(ModContext*, void*, void*, void*) {
@@ -552,9 +556,10 @@ int dev_log_actor(void* a, void*) {
   const int carry = tp_carry_type(const_cast<fopAc_ac_c*>(ac));
   ::zm::dev(
       "actor: room {} {} (profile {:#x}) param {:#010x} at ({:.0f}, {:.0f}, {:.0f}){}",
-      int(fopAcM_GetRoomNo(ac)), name ? name : "?",
-      int(fopAcM_GetName(const_cast<fopAc_ac_c*>(ac))), fopAcM_GetParam(ac),
-      ac->current.pos.x, ac->current.pos.y, ac->current.pos.z,
+      static_cast<int>(fopAcM_GetRoomNo(ac)), name ? name : "?",
+      static_cast<int>(fopAcM_GetName(const_cast<fopAc_ac_c*>(ac))),
+      fopAcM_GetParam(ac), ac->current.pos.x, ac->current.pos.y,
+      ac->current.pos.z,
       carry >= 0 ? fmt::format(" carry type {}", carry) : std::string());
   return 0;
 }
@@ -565,7 +570,7 @@ void dev_dump_actors() {
     return;
   }
   ::zm::dev("actors in {} (stay room {}):", dComIfGp_getStartStageName(),
-            int(dComIfGp_roomControl_getStayNo()));
+            static_cast<int>(dComIfGp_roomControl_getStayNo()));
   fopAcIt_Executor(dev_log_actor, nullptr);
 }
 
@@ -608,7 +613,8 @@ void dev_scan_hookshot_surfaces() {
     int triNum = 0, first = 0;
     if (kc) {  // KCL (the rooms): prisms 1..n (0 unused)
       KC_Header* h = kc->m_pkc_head;
-      triNum = int((KC_PrismData*)h->m_block_data - &h->m_prism_data[0]);
+      triNum = static_cast<int>(static_cast<KC_PrismData*>(h->m_block_data) -
+                                &h->m_prism_data[0]);
       first = 1;
     } else if (w && w->GetBgd()) {
       triNum = w->GetBgd()->m_t_num;
@@ -664,7 +670,7 @@ void dev_scan_hookshot_surfaces() {
       if (s_exit) {
         ::zm::dev("exit tri ({:.0f}, {:.0f}, {:.0f}) exit {:#x}",
                   (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f,
-                  (a.z + b.z + c.z) / 3.0f, int(bg.GetExitId(pi)));
+                  (a.z + b.z + c.z) / 3.0f, static_cast<int>(bg.GetExitId(pi)));
       }
       // each light-snow slope triangle: centre, slope, area (lab spots)
       if (s_snow) {
@@ -688,9 +694,9 @@ void dev_scan_hookshot_surfaces() {
             (a.z + b.z + c.z) / 3.0f, pla.mNormal.x, pla.mNormal.y,
             pla.mNormal.z);
       }
-      const int cx = int((a.x + b.x + c.x) / 3.0f) / 200 * 200,
-                cy = int((a.y + b.y + c.y) / 3.0f) / 200 * 200,
-                cz = int((a.z + b.z + c.z) / 3.0f) / 200 * 200;
+      const int cx = static_cast<int>((a.x + b.x + c.x) / 3.0f) / 200 * 200,
+                cy = static_cast<int>((a.y + b.y + c.y) / 3.0f) / 200 * 200,
+                cz = static_cast<int>((a.z + b.z + c.z) / 3.0f) / 200 * 200;
       int k = 0;
       for (; k < nCells; ++k) {
         if (s_cells[k].x == cx && s_cells[k].y == cy && s_cells[k].z == cz &&
@@ -711,8 +717,9 @@ void dev_scan_hookshot_surfaces() {
   static const char* const kKind[3] = {"CEILING", "wall", "floor"};
   ::zm::dev(
       "hookshot surfaces in {} room {}: {} ceiling cells, {} wall cells, {} floor cells ({} static BGs, {} tris, {} stick)",
-      dComIfGp_getStartStageName(), int(dComIfGp_roomControl_getStayNo()),
-      cells[0], cells[1], cells[2], nBg, nTri, nStick);
+      dComIfGp_getStartStageName(),
+      static_cast<int>(dComIfGp_roomControl_getStayNo()), cells[0], cells[1],
+      cells[2], nBg, nTri, nStick);
   for (int k = 0; k < nCells; ++k) {
     // walls: many (vines)
     if (s_cells[k].kind == 1 && !s_vines && !s_snow) {
@@ -793,7 +800,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (s_heapWarn++ < 5) {
       mods::log::warn(
           "WW Link left the current heap changed ({} -> {}), restoring",
-          (const void*)heapBefore, (const void*)JKRHeap::getCurrentHeap());
+          reinterpret_cast<const void*>(heapBefore),
+          reinterpret_cast<const void*>(JKRHeap::getCurrentHeap()));
     }
     heapBefore->becomeCurrentHeap();
   }
@@ -813,7 +821,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
           pv && std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
         link->current.pos = link->old.pos = p;
         if (yaw >= 0.0f) {
-          link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
+          link->shape_angle.y = link->current.angle.y =
+              static_cast<s16>(yaw * 182.044f);
         }
         ::zm::dev("lab: TP Link moved to ({:.0f}, {:.0f}, {:.0f})", p.x, p.y,
                   p.z);
@@ -833,10 +842,11 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
         c = "kokiri";
       }
       if (c) {
-        const u8 item = std::strcmp(c, "zora") == 0 ? u8(::dItemNo_WEAR_ZORA_e)
+        const u8 item = std::strcmp(c, "zora") == 0
+                            ? static_cast<u8>(::dItemNo_WEAR_ZORA_e)
                         : std::strcmp(c, "magic") == 0
-                            ? u8(::dItemNo_ARMOR_e)
-                            : u8(::dItemNo_WEAR_KOKIRI_e);
+                            ? static_cast<u8>(::dItemNo_ARMOR_e)
+                            : static_cast<u8>(::dItemNo_WEAR_KOKIRI_e);
         ::dMeter2Info_setCloth(item, false);
         link->setClothesChange(0);
         ::zm::dev("lab: TP Link wears {} ({:#x})", c, item);
@@ -873,8 +883,8 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
     if (aimFlip) {
       pad.mMainStickPosY = -pad.mMainStickPosY;
       pad.mMainStickAngle =
-          s16((0x8000 / 3.1415926f) *
-              std::atan2(pad.mMainStickPosX, -pad.mMainStickPosY));
+          static_cast<s16>((0x8000 / 3.1415926f) *
+                           std::atan2(pad.mMainStickPosX, -pad.mMainStickPosY));
     }
     g_linkExec = 2;
     g_tpExecWhy = why;
@@ -927,7 +937,7 @@ void on_alink_execute_replace(ModContext*, void* args, void* retval, void*) {
           (link->mProcID == s_tpProcBefore && s_since <= 2) ? s_turns + 1 : 0;
       if (s_turns < 4) {
         ::zm::dev("TP Link proc {:#x} -> {:#x} ({}){}", s_tpProc,
-                  int(link->mProcID), why ? why : "",
+                  static_cast<int>(link->mProcID), why ? why : "",
                   s_turns == 3 ? " - and so on, taking turns" : "");
       }
       s_tpProcBefore = s_tpProc;
@@ -996,7 +1006,7 @@ struct WolfTint {
     }
     keep = l->tevStr.TevColor;
     v = l->mProcVar3.field_0x300e;
-    const s16 c = s16(std::clamp(v * 4, -1023, 1023));
+    const s16 c = static_cast<s16>(std::clamp(v * 4, -1023, 1023));
     l->tevStr.TevColor.r = l->tevStr.TevColor.g = l->tevStr.TevColor.b = c;
     // (darkening: hidden from -12 - TP's -15 already darkens the face a lot and
     // his eye whites stayed bright on it; whitening: from +40)
