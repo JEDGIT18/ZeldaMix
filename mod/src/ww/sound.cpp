@@ -112,7 +112,7 @@ std::vector<u8> read_all(const std::string& path) {
     return b;
   }
   std::fseek(f, 0, SEEK_END);
-  const long n = std::ftell(f);
+  const long n = std::ftell(f);  // NOLINT(runtime/int): std::ftell's type
   std::fseek(f, 0, SEEK_SET);
   b.resize(static_cast<size_t>(n > 0 ? n : 0));
   if (!b.empty() && std::fread(b.data(), 1, b.size(), f) != b.size()) {
@@ -1768,6 +1768,7 @@ void ww_voice(u32 voice, const Vec* pos, s8 reverb) {
     int n = 0;
     for (const char* p = row->se_ids; *p && n < 8;) {
       char* end = nullptr;
+      // NOLINTNEXTLINE(runtime/int): std::strtoul's type
       const unsigned long v = std::strtoul(p, &end, 16);
       if (end == p) {
         break;

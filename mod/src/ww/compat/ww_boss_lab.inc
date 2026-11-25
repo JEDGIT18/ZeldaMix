@@ -614,13 +614,12 @@ void boss_lab_poll(const char* s_path) {
   using zm_bosslab::g_cmd;
   using zm_bosslab::read_file;
   static int s_poll = 0;
-  static long long s_mtime = -1;
+  static int64_t s_mtime = -1;
   if ((s_poll++ % 10) == 0) {
     struct _stat64 st;
-    const long long m =
-        _stat64(s_path, &st) == 0
-            ? (long long)st.st_mtime * 1000 + (long long)st.st_size
-            : -2;
+    const int64_t m = _stat64(s_path, &st) == 0
+                          ? (int64_t)st.st_mtime * 1000 + (int64_t)st.st_size
+                          : -2;
     if (m != s_mtime) {
       s_mtime = m;
       read_file(s_path);

@@ -133,7 +133,7 @@ Bytes read_file(const std::string& path) {
     throw FormatError("cannot open " + path);
   }
   std::fseek(f, 0, SEEK_END);
-  long n = std::ftell(f);
+  long n = std::ftell(f);  // NOLINT(runtime/int): std::ftell's type
   std::fseek(f, 0, SEEK_SET);
   Bytes b(static_cast<size_t>(n > 0 ? n : 0));
   size_t got = b.empty() ? 0 : std::fread(b.data(), 1, b.size(), f);

@@ -176,7 +176,7 @@ const std::vector<u8>& icon(const char* name) {
   if (std::FILE* f = std::fopen(
           (hd_cache_dir() + "/icons/" + name + ".bti").c_str(), "rb")) {
     std::fseek(f, 0, SEEK_END);
-    const long n = std::ftell(f);
+    const long n = std::ftell(f);  // NOLINT(runtime/int): std::ftell's type
     std::fseek(f, 0, SEEK_SET);
     if (n > 0 && n <= 0xC00) {
       d.resize(static_cast<size_t>(n));

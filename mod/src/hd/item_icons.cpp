@@ -284,11 +284,11 @@ Bytes write_ci8(const Img& img) {
       return 0;
     }
     int best = 1;
-    long best_d = -1;
+    int32_t best_d = -1;
     for (int i = 1; i < 256; ++i) {
-      long d = 0;
+      int32_t d = 0;
       for (int k = 0; k < 4; ++k) {
-        const long e = (c[k] - pal_c[i][k]) * (k == 3 ? 2 : 1);
+        const int32_t e = (c[k] - pal_c[i][k]) * (k == 3 ? 2 : 1);
         d += e * e;
       }
       if (best_d < 0 || d < best_d) {
