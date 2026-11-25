@@ -14,6 +14,7 @@
 // buckle (WW hideHatAndBackle: GC materials "ear(3)" / "ear(8)" = HD cl's
 // ear_3_ / ear_8_; WW counts materials, and HD's order differs) and draw his
 // hair (katsura, ww_body.inc's draw list) - WW's daPyFlg1_CASUAL_CLOTHES.
+// Included in player_tu.cpp inside namespace ww, after the player code.
 
 namespace {
 // cl's texture table the state below belongs to
@@ -38,6 +39,8 @@ int linktex_slot(J3DModelData* md) {
   return slot;
 }
 
+// Copies texture `no` of `tex` (his green tunic, before any swap) into
+// s_greenTunic, so it can be put back through setResTIMG later.
 void keep_green(J3DTexture* tex, u16 no) {
   const ResTIMG* res = tex->getResTIMG(no);
   const u32 size = GXGetTexBufferSize(res->width, res->height, res->format,
@@ -78,6 +81,9 @@ void show_material(J3DModelData* md, const char* name, bool show) {
 // ww_sumo.inc: the sumo body in TP's sumo outfit
 void zm_sumo_look(daPy_lk_c* b);
 
+// Once a frame while he runs (ww_lab_setup) and after a Link switch: shows the
+// clothes of TP's equipped clothes item on `b` (may be null: nothing happens);
+// the tunic texture is swapped only when the wanted one changes.
 void zm_armour_tunic(daPy_lk_c* b) {
   if (!b || !b->mpCLModelData) {
     return;
