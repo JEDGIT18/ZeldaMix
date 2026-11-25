@@ -2885,22 +2885,26 @@ def main() -> None:
     endings. Prints "patched N files" with the number of files written.
     """
     total = 0
-    for d in ("src", "include"):
-        for fn in sorted(os.listdir(os.path.join(ROOT, d))):
-            if not fn.endswith((".cpp", ".inc", ".h")):
+    for subdir in ("src", "include"):
+        for file_name in sorted(os.listdir(os.path.join(ROOT, subdir))):
+            if not file_name.endswith((".cpp", ".inc", ".h")):
                 continue
-            if fn.startswith("d_particle."):
-                continue  # WW's own particle manager: runs on WW's JParticle (tools/ww_jpa_port.py)
-            path = os.path.join(ROOT, d, fn)
-            text = open(path, encoding="utf-8", newline="").read()
-            new = text
+            if file_name.startswith("d_particle."):
+                # WW's own particle manager: runs on WW's JParticle
+                # (tools/ww_jpa_port.py).
+                continue
+            path = os.path.join(ROOT, subdir, file_name)
+            with open(path, encoding="utf-8", newline="") as f:
+                text = f.read()
+            new_text = text
             for rule in RULES:
-                pat, rep = rule[0], rule[1]
-                if len(rule) > 3 and rule[3] != fn:
+                pattern, replacement = rule[0], rule[1]
+                if len(rule) > 3 and rule[3] != file_name:
                     continue  # (a rule for one file only)
-                new = re.sub(pat, rep, new, flags=re.M)
-            if new != text:
-                open(path, "w", encoding="utf-8", newline="").write(new)
+                new_text = re.sub(pattern, replacement, new_text, flags=re.M)
+            if new_text != text:
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(new_text)
                 total += 1
     print("patched %d files" % total)
 
