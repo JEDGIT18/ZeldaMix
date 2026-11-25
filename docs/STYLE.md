@@ -51,7 +51,7 @@ alone. Both change comments only.
 
     cpplint --recursive --quiet --extensions=cc,h,cpp,hpp,inc mod tools/convert_cli
 
-Today it reports 71 findings, all known (section 4, "Known cpplint findings").
+Today it reports 0 findings (the `NOLINT` places are listed in section 4.3).
 A change must not add any.
 
 **clang-tidy** (22.1.3, same folder), **read only**. Never `--fix`,
@@ -237,22 +237,23 @@ own proof. Each line says what changes when that step merges.
   *When the file rename merges: `.cc` / `.h`, and the guard spellings are
   already right.*
 
-### 4.3 Known cpplint findings
+### 4.3 cpplint suppressions in the code
 
-With the filters in `CPPLINT.cfg`, cpplint reports 71 findings today, all
-leftovers a small comment-only or no-op change can clear:
+With the filters in `CPPLINT.cfg`, cpplint reports 0 findings. These places
+carry a `NOLINT` with its reason on (or just above) the line:
 
-| Category | Count | What |
+| Category | Count | Where and why |
 |---|---:|---|
-| `build/include_what_you_use` | 33 | standard headers (`<string>`, `<vector>`, `<utility>`, `<cstdio>`) used but reached through other includes, in 21 `.cpp` / `.hpp` files |
-| `runtime/int` | 24 | 14 `long long` (`devpad.cpp`, `devstall.cpp`, `ww_boss_lab.inc`, `ww_mini_lab.inc`), 3 `long` in `hd/item_icons.cpp`, 7 C library `long` (exception 11) |
+| `build/include_what_you_use` | 6 | the header comes through `mod.hpp`: `debug_dump.cpp`, `mod.cpp`, `ww/tp_camera.cpp` have no standard-header block to add it to (exception 1); in `ww/particle_tu.cpp` (2) and `ww/tp_sw_ball.cpp` the include in the top block changes the object (string-literal and linker-directive order) |
+| `runtime/int` | 7 | `long` that holds what `std::ftell`, `std::strtol`, `std::strtoul` return (exception 11) |
 | `build/c++17` | 8 | the 8 `#include <filesystem>` lines (exception 7) |
 | `runtime/string` | 4 | the four global `std::string` in `state.cpp` (exception 4) |
-| `runtime/printf` | 1 | a bounded `strcpy` in `ww/compat/ww_tpshield.inc:440` |
-| `whitespace/braces` | 1 | `ww/tp_shade_text.cpp:53`, clang-format's layout of the dialog table |
+| `runtime/printf` | 1 | a bounded `strcpy` in `ww/compat/ww_tpshield.inc` (`%15[a-z]` into 16 bytes) |
+| `whitespace/braces` | 1 block | `kLines` in `ww/tp_shade_text.cpp`: clang-format sets its opening brace on a line of its own (exception 2); `NOLINTBEGIN` / `NOLINTEND`, as clang-format moves a trailing comment off that line |
 
-Not reported because `build/include` is off in `mod/src/ww`: four duplicate
-includes in `ww/player_tu.cpp` (lines 66, 70, 71, 288).
+Not reported because `build/include` is off in `mod/src/ww`: one duplicate
+include in `ww/player_tu.cpp` (`JSystem/JKernel/JKRExpHeap.h`, again after
+`}  // namespace ww`, below the file's `VERSION` macro switches).
 
 ### 4.4 cpplint categories turned off, and why
 
