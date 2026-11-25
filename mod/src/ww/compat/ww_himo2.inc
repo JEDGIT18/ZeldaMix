@@ -115,8 +115,8 @@ ZmStolen g_zmStolen[32];
 int g_zmStolenNext = 0;
 
 void zm_grapple_steal(fopAc_ac_c* e) {
-  u8 enemyId = 0;
-  const int count = zm_steal_kind(e, &enemyId);
+  u8 enemy_id = 0;
+  const int count = zm_steal_kind(e, &enemy_id);
   if (count == 0) {
     ::zm::dev("grapple hit: {:#x} (nothing to steal)", u32(fopAcM_GetName(e)));
     return;
@@ -138,10 +138,10 @@ void zm_grapple_steal(fopAc_ac_c* e) {
   }
   --s->left;
   const fpc_ProcID item = ::fopAcM_createItemFromEnemyID(
-      enemyId, &e->current.pos, -1, fopAcM_GetRoomNo(e), nullptr, nullptr,
+      enemy_id, &e->current.pos, -1, fopAcM_GetRoomNo(e), nullptr, nullptr,
       nullptr, nullptr);
   ::zm::dev("grapple steal: {:#x} enemy id {} -> item proc {:#x}, {} left",
-            u32(fopAcM_GetName(e)), int(enemyId), u32(item), int(s->left));
+            u32(fopAcM_GetName(e)), int(enemy_id), u32(item), int(s->left));
 }
 }  // namespace
 
@@ -221,12 +221,13 @@ void zm_grapple_lab() {
     // (the plate's underside)
     const cXyz want = s_target - cXyz(0.0f, 20.0f, 0.0f) - eye;
     const cXyz have = *fopCamM_GetCenter_p(cam) - eye;
-    const s16 dYaw = s16(cM_atan2s(want.x, want.z) - cM_atan2s(have.x, have.z));
-    const s16 dPitch =
+    const s16 d_yaw =
+        s16(cM_atan2s(want.x, want.z) - cM_atan2s(have.x, have.z));
+    const s16 d_pitch =
         s16(cM_atan2s(want.y, want.absXZ()) - cM_atan2s(have.y, have.absXZ()));
-    b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + dYaw / 2);
+    b->shape_angle.y = b->current.angle.y = s16(b->shape_angle.y + d_yaw / 2);
     // (WW: positive = looking down)
-    b->mBodyAngle.x = s16(b->mBodyAngle.x - dPitch / 2);
+    b->mBodyAngle.x = s16(b->mBodyAngle.x - d_pitch / 2);
     g_zmAimPitchSet = b->mBodyAngle.x;
   } else if (s_aim) {
     g_zmAimPitchSet = 0x7FFF;

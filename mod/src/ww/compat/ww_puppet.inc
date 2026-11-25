@@ -301,7 +301,7 @@ BOOL daPy_lk_c::procZmPuppet() {
 // Each event frame after TP Link's execute (hooks.cpp): his position and facing
 // are TP Link's, his walk speed TP Link's ground speed; his WW frame runs
 // (animation, face, hands) and nothing of his moves him
-void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
+void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   s_tp.proc = tp->mProcID;
   zm_twgate_trace(tp);  // (dev: TP's twilight gate pull-in, ww_twgate.inc)
   s_tp.param0 = tp->mDemo.getParam0();
@@ -365,7 +365,8 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
   b->shape_angle.y = b->current.angle.y = yaw;
   b->speed = cXyz::Zero;
   b->speedF = 0.0f;
-  b->mNormalSpeed = (tpSpeed >= 0.0f) ? tpSpeed : 0.0f;  // (capped in the proc)
+  // (capped in the proc)
+  b->mNormalSpeed = (tp_speed >= 0.0f) ? tp_speed : 0.0f;
   // the item-get holdup turns him to the camera (WW dProcGetItem: frames 10-17
   // of itemget take his facing from where he stood to the camera's angle, then
   // he holds it; TP's camera frames his front)
@@ -437,12 +438,12 @@ void zm_puppet_frame(daPy_lk_c* b, ::daAlink_c* tp, f32 tpSpeed) {
       // (WWHD: beside his raised hand, level with it, toward his head - his
       // right of the left hand)
       const s16 fy = b->shape_angle.y;
-      const f32 inX = -cM_scos(fy) * g_zmItemGetIn,
-                inZ = cM_ssin(fy) * g_zmItemGetIn;
+      const f32 in_x = -cM_scos(fy) * g_zmItemGetIn,
+                in_z = cM_ssin(fy) * g_zmItemGetIn;
       // (on her: ww_horse_story.inc)
-      cXyz at(hand[0][3] + inX,
+      cXyz at(hand[0][3] + in_x,
               hand[1][3] + zm_hstory_itemget_up(g_zmItemGetUp),
-              hand[2][3] + inZ);
+              hand[2][3] + in_z);
       di->field_0x93d |= 0x8;
       di->setOffsetPos(at);
       di->current.pos = at;

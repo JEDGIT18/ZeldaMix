@@ -108,7 +108,7 @@ namespace ww {
 // ww_grab.inc: TP Link's lift rule
 bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor);
 // ww_grab.inc: TP's carry classes as WW's status bits
-BOOL zm_grab_stts(fopAc_ac_c* actor, u32 wwMask);
+BOOL zm_grab_stts(fopAc_ac_c* actor, u32 ww_mask);
 // ww_grab.inc: TP Link lifts heavy loads without gloves
 bool zm_grab_no_glove(fopAc_ac_c* actor);
 // ww_grab.inc: TP's heavy load in WW's heavy carry pose
@@ -154,7 +154,7 @@ void zm_elec_swim(daPy_lk_c* link);              // ww_elec.inc
 // ww_ledge.inc: no ledge catch from a slide (TP)
 BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);
 // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
-bool zm_magne_boots_button(daPy_lk_c* link, u16 itemNo);
+bool zm_magne_boots_button(daPy_lk_c* link, u16 item_no);
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 // one translation unit with the player's

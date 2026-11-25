@@ -561,7 +561,7 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
   ::fopAc_ac_c* cur =
       hang ? find_actor(::fpcNm_E_PH_e, -1, b->current.pos) : nullptr;
   ::fopAc_ac_c* best = nullptr;
-  f32 bestV = hang ? f32(std::abs(mine)) + 0x300 : 1.0e9f;
+  f32 best_v = hang ? f32(std::abs(mine)) + 0x300 : 1.0e9f;
   for (int i = 0; i < 24; ++i) {
     ::fopAc_ac_c* a = find_actor(::fpcNm_E_PH_e, i, b->current.pos);
     if (a == nullptr) {
@@ -575,13 +575,13 @@ void zm_boss_lab_hang_trace(::daAlink_c* link) {
       continue;
     }
     if (!hang) {
-      if (d < bestV) {
-        bestV = d, best = a;
+      if (d < best_v) {
+        best_v = d, best = a;
       }
     } else if ((dr->mActionMode == 6 ||
                 (dr->mActionMode == 5 && dr->mMoveMode >= 3)) &&
-               f32(std::abs(rel(a->current.pos))) > bestV) {
-      bestV = f32(std::abs(rel(a->current.pos)));
+               f32(std::abs(rel(a->current.pos))) > best_v) {
+      best_v = f32(std::abs(rel(a->current.pos)));
       best = a;
     }
   }
@@ -727,7 +727,7 @@ void boss_lab_fight(const cXyz& from, int proc) {
       const f32 dx = tp.x - from.x, dz = tp.z - from.z,
                 d = std::sqrt(dx * dx + dz * dz);
       static int s_fw = 0;
-      bool runUp = true;
+      bool run_up = true;
       if (s_fw > 0) {
         --s_fw;
       }
@@ -747,7 +747,7 @@ void boss_lab_fight(const cXyz& from, int proc) {
           if (d > 330.0f) {
             s_back = false;
           }
-          runUp = !s_back && sp > 12.0f;
+          run_up = !s_back && sp > 12.0f;
         }
         // (something in the way: round it, 0x3800 to the side for 24 frames)
         static int s_stuck = 0, s_side = 0, s_sideDir = 1;
@@ -768,7 +768,7 @@ void boss_lab_fight(const cXyz& from, int proc) {
         ::zm::g_labStickY = -cM_scos(ang);
         ::zm::g_labStickFrames = 2;
       }
-      if (d <= g_cmd.fightDist && s_fw == 0 && runUp) {
+      if (d <= g_cmd.fightDist && s_fw == 0 && run_up) {
         s_fw = std::max(2, g_cmd.fightPeriod);
         ::zm::g_labPress |= g_cmd.fightItem == 2   ? PAD_BUTTON_A
                             : g_cmd.fightItem != 0 ? PAD_BUTTON_X
@@ -1238,7 +1238,7 @@ void ww_lab_boss(::daAlink_c* alink) {
       std::snprintf(s_frontLine, sizeof(s_frontLine), "%s", g_cmd.steerLine);
       s_frontDone = false;
     }
-    bool viaFront = false;
+    bool via_front = false;
     if (g_cmd.steer == 2) {
       ::fopAc_ac_c* a =
           find_actor(g_cmd.steerProf, g_cmd.steerN, b->current.pos);
@@ -1291,20 +1291,20 @@ void ww_lab_boss(::daAlink_c* alink) {
         if (l > 1.0f) {
           t.x += dir.x / l * g_cmd.steerFront;
           t.z += dir.z / l * g_cmd.steerFront;
-          viaFront = true;
+          via_front = true;
           // round the body, not through it: while he is more than 50 deg round
           // from that side, aim 50 deg further round on a circle as wide as the
           // side point's distance from the body
           const cXyz& c = a->current.pos;
-          const s16 angP =
+          const s16 ang_p =
               cM_atan2s(b->current.pos.x - c.x, b->current.pos.z - c.z);
-          const s16 angT = cM_atan2s(t.x - c.x, t.z - c.z);
-          const s16 diff = s16(angT - angP);
+          const s16 ang_t = cM_atan2s(t.x - c.x, t.z - c.z);
+          const s16 diff = s16(ang_t - ang_p);
           if (std::abs(int(diff)) > 0x2400) {
             const f32 r =
                 std::max(500.0f, std::sqrt((t.x - c.x) * (t.x - c.x) +
                                            (t.z - c.z) * (t.z - c.z)));
-            const s16 w = s16(angP + (diff > 0 ? 0x2400 : -0x2400));
+            const s16 w = s16(ang_p + (diff > 0 ? 0x2400 : -0x2400));
             t.x = c.x + r * cM_ssin(w);
             t.z = c.z + r * cM_scos(w);
           }
@@ -1321,7 +1321,7 @@ void ww_lab_boss(::daAlink_c* alink) {
       const f32 dx = t.x - b->current.pos.x, dz = t.z - b->current.pos.z,
                 d = std::sqrt(dx * dx + dz * dz);
       interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
-      if (viaFront && d <= 80.0f) {
+      if (via_front && d <= 80.0f) {
         s_frontDone = true;
         ::zm::dev("bosslab: steer round the body done at ({:.0f}, {:.0f})", t.x,
                   t.z);
@@ -1401,18 +1401,18 @@ void ww_lab_boss(::daAlink_c* alink) {
   }
   if (g_cmd.hookFire > 0.0f && g_cmd.aimOn && g_cmd.aims[0].act) {
     const Cmd::Aim& am = g_cmd.aims[0];
-    bool drBoss = false;
-    ::fopAc_ac_c* a = g_cmd.drBack ? boss_lab_drback(b, &drBoss)
+    bool dr_boss = false;
+    ::fopAc_ac_c* a = g_cmd.drBack ? boss_lab_drback(b, &dr_boss)
                                    : find_actor(am.prof, am.n, b->current.pos,
                                                 am.name[0] ? am.name : nullptr);
     static int s_hold = 0, s_rest = 0;
-    const bool aimProc =
+    const bool aim_proc =
         b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
         b->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e ||
         b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e ||
         b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e;
     daHookshot_c* hs =
-        aimProc ? (daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
+        aim_proc ? (daHookshot_c*)b->mActorKeepEquip.getActor() : nullptr;
     if (s_rest > 0) {
       --s_rest;
     }
@@ -1424,7 +1424,7 @@ void ww_lab_boss(::daAlink_c* alink) {
       const bool stat = !g_cmd.hookStat || fopAcM_CheckStatus(a, 0x200000);
       const bool in =
           d < g_cmd.hookFire && a->eyePos.y > g_cmd.hookMinY && stat;
-      if (g_cmd.hookLock && (stat || aimProc)) {
+      if (g_cmd.hookLock && (stat || aim_proc)) {
         ::zm::g_labHold |= PAD_TRIGGER_L;
       }
       const bool ready = hs != nullptr && hs->checkWait() && s_hold > 12;
@@ -1436,7 +1436,7 @@ void ww_lab_boss(::daAlink_c* alink) {
             d, a->eyePos.x, a->eyePos.y, a->eyePos.z);
         s_hold = 0;
         s_rest = 20;
-      } else if (aimProc || (d < g_cmd.hookFire + 600.0f && stat)) {
+      } else if (aim_proc || (d < g_cmd.hookFire + 600.0f && stat)) {
         ++s_hold;
         ::zm::g_labHold |= dComIfGp_getSelectItem(0) == dItemNo_HOOKSHOT_e
                                ? PAD_BUTTON_X
@@ -1498,9 +1498,9 @@ void ww_lab_boss(::daAlink_c* alink) {
     const Cmd::Aim& am = g_cmd.aims[idx];
     cXyz t = am.pos;
     if (am.act) {
-      bool drBoss = false;
+      bool dr_boss = false;
       ::fopAc_ac_c* a = g_cmd.drBack
-                            ? boss_lab_drback(b, &drBoss)
+                            ? boss_lab_drback(b, &dr_boss)
                             : find_actor(am.prof, am.n, b->current.pos,
                                          am.name[0] ? am.name : nullptr);
       if (a == nullptr) {

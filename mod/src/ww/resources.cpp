@@ -57,7 +57,7 @@ JKRExpHeap* heap() {
 // below: from memory once loaded
 bool anim_file(const std::string& path, std::vector<u8>& out);
 
-u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
+u8* load(const std::string& rel, size_t* size_out = nullptr) {
   std::vector<u8> file;
   if (!anim_file(hd_cache_dir() + "/" + rel, file)) {
     return nullptr;
@@ -69,8 +69,8 @@ u8* load(const std::string& rel, size_t* sizeOut = nullptr) {
   }
   std::memcpy(buf, file.data(), n);
   g_files.push_back(buf);
-  if (sizeOut) {
-    *sizeOut = n;
+  if (size_out) {
+    *size_out = n;
   }
   return buf;
 }
@@ -286,27 +286,27 @@ JKRArchive* ww_anm_archive() {
 }
 
 // LkAnm reads by index into his animation buffers.
-u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
+u32 ww_read_idx(void* buf, u32 buf_size, u32 idx) {
   const auto* e = find(ww::kWwRes_LKANM, std::size(ww::kWwRes_LKANM),
                        static_cast<int>(idx));
   // sword swing path (sword blur)
-  const bool isPos = e && std::strcmp(e->type, "pos") == 0;
-  const bool isMat =
+  const bool is_pos = e && std::strcmp(e->type, "pos") == 0;
+  const bool is_mat =
       e &&
       (std::strcmp(e->type, "brk") == 0 || std::strcmp(e->type, "bpk") == 0 ||
        std::strcmp(e->type, "btk") == 0 || std::strcmp(e->type, "btp") == 0);
-  const std::string matPath =
-      isMat ? mat_anim_path(e->name, e->type) : std::string();
-  if (!e || (!isPos && !(isMat && !matPath.empty()) &&
+  const std::string mat_path =
+      is_mat ? mat_anim_path(e->name, e->type) : std::string();
+  if (!e || (!is_pos && !(is_mat && !mat_path.empty()) &&
              std::strcmp(e->type, "bck") != 0)) {
     dev("anim read idx {:#x}: {} not loaded", idx,
         e ? e->type : "unknown index");
     return 0;
   }
   const std::string path =
-      isPos   ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
-      : isMat ? hd_cache_dir() + "/" + matPath
-              : hd_cache_dir() + "/anims/" + e->name + ".bck";
+      is_pos   ? hd_cache_dir() + "/lkanm_ext/" + e->name + ".pos"
+      : is_mat ? hd_cache_dir() + "/" + mat_path
+               : hd_cache_dir() + "/anims/" + e->name + ".bck";
   std::vector<u8> file;
   if (!anim_file(path, file)) {
     mods::log::warn("WW Link animation '{}' missing", e->name);
@@ -315,14 +315,14 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
   }
   const size_t n = file.size();
   u32 got = 0;
-  if (n <= bufSize) {
+  if (n <= buf_size) {
     std::memcpy(buf, file.data(), n);
     got = static_cast<u32>(n);
   } else {
     mods::log::error("WW Link animation '{}' is {} bytes, buffer {}", e->name,
-                     n, bufSize);
+                     n, buf_size);
   }
-  if (!isPos && !isMat && got >= 0x20) {
+  if (!is_pos && !is_mat && got >= 0x20) {
     // Wind Waker's own bcks carry the animation's sound timings (.bas,
     // JAIAnimeSoundData) after the blocks, at the header's SE offset (tww
     // daPy_lk_c::setSeAnime); HD keeps them apart in LkAnm.
@@ -336,7 +336,7 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
         anim_file(hd_cache_dir() + "/lkanm_ext/" + e->name + ".bas", bas)) {
       const u32 at = (got + 0x1F) & ~0x1Fu;
       const u32 n2 = static_cast<u32>(std::min<size_t>(bas.size(), 0x200));
-      if (n2 >= 8 && at + n2 <= bufSize) {
+      if (n2 >= 8 && at + n2 <= buf_size) {
         std::memset(w + got, 0, at - got);
         std::memcpy(w + at, bas.data(), n2);
         put32(0x1C, at);
@@ -345,11 +345,11 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
         got = at + n2;
       } else {
         dev("anim '{}': sound timings don't fit ({} + {} > {})", e->name, at,
-            n2, bufSize);
+            n2, buf_size);
       }
     }
   }
-  if (isPos && got) {
+  if (is_pos && got) {
     // Raw GameCube data (Vec pairs, big-endian floats): the PC reads native
     // little-endian.
     auto* w = static_cast<u8*>(buf);
@@ -362,7 +362,7 @@ u32 ww_read_idx(void* buf, u32 bufSize, u32 idx) {
     // (face btp/btk reads come with every expression change and glance: only
     // failures)
     dev("anim read idx {:#x} '{}': {} bytes into {} -> {}", idx, e->name, n,
-        bufSize, got ? "ok" : "TOO BIG");
+        buf_size, got ? "ok" : "TOO BIG");
   }
   return got;
 }

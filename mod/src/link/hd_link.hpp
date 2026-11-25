@@ -59,7 +59,7 @@ class HdLink {
   // (daAlink_c::statusWindowDraw)
   void set_light_type(int type) { mLightType = type; }
   void draw_model(daAlink_c* link, J3DModel* model, bool update = true,
-                  bool lit = true, const char* onlyMaterial = nullptr);
+                  bool lit = true, const char* only_material = nullptr);
 
   // cl's model data, set up for TP (eye lift callbacks, base eye variants);
   // shared with tww's body.

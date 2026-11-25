@@ -60,9 +60,9 @@ struct ZmToonGear {
 };
 // the band of TP's wooden gear on WW Link (rod, Wooden Sword, Slingshot). dev
 // ZM_DEV_GEARBAND=lo,hi
-ZmToonGear zm_gear_band(bool tpTone) {
+ZmToonGear zm_gear_band(bool tp_tone) {
   ZmToonGear g;
-  g.lo = 0.95f, g.hi = 1.12f, g.tpTone = tpTone;
+  g.lo = 0.95f, g.hi = 1.12f, g.tpTone = tp_tone;
   if (const char* v = std::getenv("ZM_DEV_GEARBAND")) {
     std::sscanf(v, "%f,%f", &g.lo, &g.hi);
   }
@@ -72,35 +72,35 @@ bool zm_tp_lit_stage(const J3DTevStage* st) {
   const u8* r = reinterpret_cast<const u8*>(st);
   return r[2] == 0xE8 && r[3] == 0xA2;  // A K0, B texture, C lit colour, D C0
 }
-bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
-                      u16 bakedTexNo, const ZmToonGear& gear) {
+bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 ramp_tex_no,
+                      u16 baked_tex_no, const ZmToonGear& gear) {
   J3DTevBlock* tev = m->getTevBlock();
   J3DTevBlock* rtev = ref->getTevBlock();
   const u16 albedo = tev->getTexNo(0);
   if (albedo == 0xFFFF) {
     return false;  // untextured: left as TP draws it
   }
-  const u32 tevType = tev->getType(), cbType = m->getColorBlock()->getType(),
-            tgType = m->getTexGenBlock()->getType();
-  const u32 cap = tevType == 'TV16'   ? 16
-                  : tevType == 'TVB4' ? 4
-                  : tevType == 'TVB2' ? 2
-                                      : 0;
+  const u32 tev_type = tev->getType(), cb_type = m->getColorBlock()->getType(),
+            tg_type = m->getTexGenBlock()->getType();
+  const u32 cap = tev_type == 'TV16'   ? 16
+                  : tev_type == 'TVB4' ? 4
+                  : tev_type == 'TVB2' ? 2
+                                       : 0;
   J3DColorBlock* cb = m->getColorBlock();
   J3DColorBlock* rcb = ref->getColorBlock();
   J3DTexGenBlock* tg = m->getTexGenBlock();
   J3DTexGenBlock* rtg = ref->getTexGenBlock();
-  const u32 tpStages = tev->getTevStageNum(), tpTexGens = tg->getTexGenNum();
-  u32 usedTex = 0;
-  while (usedTex < cap && usedTex < 8 && tev->getTexNo(usedTex) != 0xFFFF) {
-    ++usedTex;
+  const u32 tp_stages = tev->getTevStageNum(), tp_tex_gens = tg->getTexGenNum();
+  u32 used_tex = 0;
+  while (used_tex < cap && used_tex < 8 && tev->getTexNo(used_tex) != 0xFFFF) {
+    ++used_tex;
   }
-  if (cap == 0 || cbType != 'CLON' || tgType == 'TGNL' ||
-      cb->getColorChanNum() > 1 || tpStages + 1 > cap || tpTexGens + 1 > 4 ||
-      usedTex + 1 > cap) {
+  if (cap == 0 || cb_type != 'CLON' || tg_type == 'TGNL' ||
+      cb->getColorChanNum() > 1 || tp_stages + 1 > cap || tp_tex_gens + 1 > 4 ||
+      used_tex + 1 > cap) {
     ::zm::dev(
         "toon: material left as TP's (blocks tev {:#x} colour {:#x} texgen {:#x}, {} stages {} texgens)",
-        tevType, cbType, tgType, tpStages, tpTexGens);
+        tev_type, cb_type, tg_type, tp_stages, tp_tex_gens);
     return false;
   }
   // HD's whole recipe only for a plain material: one TP stage, plain UVs, lit
@@ -112,7 +112,7 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   // (TP's slingshot: 2 stages / 2 coordinates in a 4-stage block - the band
   // path drew it invisible; the whole recipe, as before the Ball and Chain's
   // change, user)
-  const bool simple = cap >= 4 && tpStages <= 2 && tpTexGens <= 2 && c0 &&
+  const bool simple = cap >= 4 && tp_stages <= 2 && tp_tex_gens <= 2 && c0 &&
                       c0->getTexGenType() == 1 && c0->getTexGenSrc() == 4 &&
                       ch0 && ch0->getEnable();
   // channel 0 stays TP's own (its material colour source - vertex colours on
@@ -136,8 +136,8 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
   // TP's coordinates stay (its UVs may go through a texture matrix: the rod's
   // do); HD's light lookup (SRTG) into the ramp is added after them
   J3DTexCoord srtg = *rtg->getTexCoord(1);
-  tg->setTexGenNum(tpTexGens + 1);
-  tg->setTexCoord(tpTexGens, &srtg);
+  tg->setTexGenNum(tp_tex_gens + 1);
+  tg->setTexCoord(tp_tex_gens, &srtg);
   if (simple) {
     // HD's coordinates as his body's: TP's UVs, then the light lookup as
     // coordinate 1 - HD's stages read the ramp through coordinate 1 (TP's
@@ -165,11 +165,11 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     }
     const u8 from[4] = {band, u8(rstages - 3), u8(rstages - 2),
                         u8(rstages - 1)};
-    const bool tpTone = gear.tpTone && zm_tp_lit_stage(tev->getTevStage(0));
-    const J3DTevStage tpStage = *tev->getTevStage(0);
-    const J3DTevOrder tpOrder = *tev->getTevOrder(0);
-    const u8 tpKSel = tev->getTevKColorSel(0),
-             tpKASel = tev->getTevKAlphaSel(0);
+    const bool tp_tone = gear.tpTone && zm_tp_lit_stage(tev->getTevStage(0));
+    const J3DTevStage tp_stage = *tev->getTevStage(0);
+    const J3DTevOrder tp_order = *tev->getTevOrder(0);
+    const u8 tp_k_sel = tev->getTevKColorSel(0),
+             tp_ka_sel = tev->getTevKAlphaSel(0);
     tev->setTevStageNum(4);
     for (u32 i = 0; i < 4; ++i) {
       tev->setTevStage(i, rtev->getTevStage(from[i]));
@@ -195,36 +195,36 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
       tev->setTevSwapModeTable(i, rtev->getTevSwapModeTable(i));
     }
     tev->setTexNo(0, albedo);
-    tev->setTexNo(1, rampTexNo);
-    if (tpTone) {
+    tev->setTexNo(1, ramp_tex_no);
+    if (tp_tone) {
       const J3DGXColor* k1 = rtev->getTevKColor(1);
-      const f32 loF = gear.lo > 0.0f ? gear.lo : k1->r / 255.0f,
-                hiF = gear.hi > 0.0f ? gear.hi : 1.0f;
+      const f32 lo_f = gear.lo > 0.0f ? gear.lo : k1->r / 255.0f,
+                hi_f = gear.hi > 0.0f ? gear.hi : 1.0f;
       // (halves: the tone stage is x2)
-      const s16 hi = s16(std::clamp(hiF * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f);
+      const s16 hi = s16(std::clamp(hi_f * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f);
       const J3DGXColorS10 lit = {GXColorS10{hi, hi, hi, 255}};
       J3DGXColor shade;
       shade.r = shade.g = shade.b =
-          u8(std::clamp(loF * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f),
+          u8(std::clamp(lo_f * 0.5f, 0.0f, 1.0f) * 255.0f + 0.5f),
       shade.a = 255;
       tev->setTevColor(1, lit);
       tev->setTevKColor(1, &shade);
       // lerp(K1 shadow, C1 lit, ramp)
-      J3DTevStage bandStage = *rtev->getTevStage(band);
-      bandStage.setTevColorAB(0xE /* KONST */, 0x4 /* C1 */);
-      tev->setTevStage(0, bandStage);
+      J3DTevStage band_stage = *rtev->getTevStage(band);
+      band_stage.setTevColorAB(0xE /* KONST */, 0x4 /* C1 */);
+      tev->setTevStage(0, band_stage);
       J3DTevStage tone = *rtev->getTevStage(from[1]);  // x the lit colour
       tone.setTevColorAB(0xF /* ZERO */, 0x0 /* CPREV */);
       tone.setTevColorCD(0xA /* RASC */, 0xF /* ZERO */);
       tone.setTevColorOp(0, 0, 1 /* x2 */, 1, 0);
       tev->setTevStage(1, tone);
-      J3DTevStage last = tpStage;
+      J3DTevStage last = tp_stage;
       last.setTevColorCD(0x0 /* CPREV */, 0x2 /* C0 */);
       tev->setTevStage(2, last);
       // (its raster channel stays: TP's alpha reads the lit alpha)
-      tev->setTevOrder(2, tpOrder);
-      tev->setTevKColorSel(2, tpKSel);
-      tev->setTevKAlphaSel(2, tpKASel);
+      tev->setTevOrder(2, tp_order);
+      tev->setTevKColorSel(2, tp_k_sel);
+      tev->setTevKAlphaSel(2, tp_ka_sel);
       tev->setTevStageNum(3);
     }
   } else {
@@ -239,15 +239,15 @@ bool zm_toon_material(J3DMaterial* m, J3DMaterial* ref, u16 rampTexNo,
     sr.setTexSel(0);
     sr.setRasSel(0);
     J3DTevOrderInfo oi;
-    oi.mTexCoord = u8(tpTexGens);
-    oi.mTexMap = u8(usedTex);
+    oi.mTexCoord = u8(tp_tex_gens);
+    oi.mTexMap = u8(used_tex);
     oi.mColorChan = 0xFF;
     oi.field_0x3 = 0;
-    J3DTevOrder or_(oi);
-    tev->setTevStageNum(u8(tpStages + 1));
-    tev->setTevStage(tpStages, sr);
-    tev->setTevOrder(tpStages, or_);
-    tev->setTexNo(usedTex, bakedTexNo);
+    J3DTevOrder tev_order(oi);
+    tev->setTevStageNum(u8(tp_stages + 1));
+    tev->setTevStage(tp_stages, sr);
+    tev->setTevOrder(tp_stages, tev_order);
+    tev->setTexNo(used_tex, baked_tex_no);
   }
   // its display list rebuilt - in a new one of the new size (TP's archive
   // models already have one, sized for TP's smaller material; single-buffered
@@ -393,40 +393,40 @@ void zm_sling_hold_root(J3DAnmTransformKey* a, const J3DTransformInfo& p,
                         JKRHeap* heap) {
   J3DAnmTransformKeyTable* t = a->mAnmTable;
   const u16 joints = a->field_0x1e;
-  u32 nS = 0, nR = 0, nT = 0;  // how far each value array is used
+  u32 n_s = 0, n_r = 0, n_t = 0;  // how far each value array is used
   auto end = [](const J3DAnmKeyTableBase& k) -> u32 {
-    const u32 maxFrame = k.mMaxFrame, off = k.mOffset, type = k.mType;
-    return maxFrame == 0   ? 0
-           : maxFrame == 1 ? off + 1
-                           : off + maxFrame * (type == 0 ? 3 : 4);
+    const u32 max_frame = k.mMaxFrame, off = k.mOffset, type = k.mType;
+    return max_frame == 0   ? 0
+           : max_frame == 1 ? off + 1
+                            : off + max_frame * (type == 0 ? 3 : 4);
   };
   for (u32 i = 0; i < u32(joints) * 3; ++i) {
-    nS = std::max(nS, end(t[i].mScaleInfo));
-    nR = std::max(nR, end(t[i].mRotationInfo));
-    nT = std::max(nT, end(t[i].mTranslateInfo));
+    n_s = std::max(n_s, end(t[i].mScaleInfo));
+    n_r = std::max(n_r, end(t[i].mRotationInfo));
+    n_t = std::max(n_t, end(t[i].mTranslateInfo));
   }
-  f32* s = (f32*)heap->alloc((nS + 3) * sizeof(f32), 4);
-  s16* r = (s16*)heap->alloc((nR + 3) * sizeof(s16), 4);
-  f32* tr = (f32*)heap->alloc((nT + 3) * sizeof(f32), 4);
+  f32* s = (f32*)heap->alloc((n_s + 3) * sizeof(f32), 4);
+  s16* r = (s16*)heap->alloc((n_r + 3) * sizeof(s16), 4);
+  f32* tr = (f32*)heap->alloc((n_t + 3) * sizeof(f32), 4);
   if (!s || !r || !tr) {
     return;
   }
-  std::memcpy(s, a->mScaleData, nS * sizeof(f32));
-  std::memcpy(r, a->mRotData, nR * sizeof(s16));
-  std::memcpy(tr, a->mTransData, nT * sizeof(f32));
+  std::memcpy(s, a->mScaleData, n_s * sizeof(f32));
+  std::memcpy(r, a->mRotData, n_r * sizeof(s16));
+  std::memcpy(tr, a->mTransData, n_t * sizeof(f32));
   const f32 ps[3] = {p.mScale.x, p.mScale.y, p.mScale.z};
   const s16 pr[3] = {p.mRotation.x, p.mRotation.y, p.mRotation.z};
   const f32 pt[3] = {p.mTranslate.x, p.mTranslate.y, p.mTranslate.z};
   for (int k = 0; k < 3; ++k) {
-    s[nS + k] = ps[k];
-    r[nR + k] = s16(pr[k] >> a->mDecShift);
-    tr[nT + k] = pt[k];
+    s[n_s + k] = ps[k];
+    r[n_r + k] = s16(pr[k] >> a->mDecShift);
+    tr[n_t + k] = pt[k];
     t[k].mScaleInfo.mMaxFrame = 1;
-    t[k].mScaleInfo.mOffset = u16(nS + k);
+    t[k].mScaleInfo.mOffset = u16(n_s + k);
     t[k].mRotationInfo.mMaxFrame = 1;
-    t[k].mRotationInfo.mOffset = u16(nR + k);
+    t[k].mRotationInfo.mOffset = u16(n_r + k);
     t[k].mTranslateInfo.mMaxFrame = 1;
-    t[k].mTranslateInfo.mOffset = u16(nT + k);
+    t[k].mTranslateInfo.mOffset = u16(n_t + k);
   }
   a->mScaleData = s;
   a->mRotData = r;
@@ -508,7 +508,7 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
     s_sling = false;
     return FALSE;
   }
-  JKRHeap* oldHeap = b->setItemHeap();
+  JKRHeap* old_heap = b->setItemHeap();
   if (data->getJointNum() > 1) {
     data->getJointNodePointer(1)->setCallBack(zm_sling_pouch_cb);
   }
@@ -516,7 +516,7 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
   b->mpEquipItemModel = mDoExt_J3DModel__create(data, 0x80000, 0x37221226);
   b->mSwordAnim.init(s_slingBck[0], false, J3DFrameCtrl::EMode_LOOP, 1.0f, 0,
                      -1, false);
-  mDoExt_setCurrentHeap(oldHeap);
+  mDoExt_setCurrentHeap(old_heap);
   b->m35EC = 0.0f;
   s_slingFrameScale = 1.0f;
   return TRUE;
@@ -682,7 +682,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     // the seed aims from TP Link (arrowShooting): his aim and speed for the
     // moment it is made
     const u8 equip = a->mEquipItem;
-    const csXyz bodyAngle = a->mBodyAngle;
+    const csXyz body_angle = a->mBodyAngle;
     const csXyz shape = a->shape_angle;
     a->mEquipItem = ::dItemNo_PACHINKO_e;
     a->mBodyAngle.x = b->mBodyAngle.x;
@@ -695,7 +695,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
     mDoMtx_multVec(b->mpEquipItemModel->getBaseTRMtx(), &shot, &pos);
     fopAc_ac_c* seed = ::daArrow_c::makeSlingStone(a, &pos);
     a->mEquipItem = equip;
-    a->mBodyAngle = bodyAngle;
+    a->mBodyAngle = body_angle;
     a->shape_angle = shape;
     if (seed != nullptr) {
       ::dComIfGp_setItemPachinkoNumCount(-1);
@@ -731,15 +731,15 @@ int zm_bow_button(daPy_lk_c* b, u8 btn) {
       !b->checkBowItem(dComIfGp_getSelectItem(btn))) {
     return -1;
   }
-  const u8 inHand = ::zm::ww_ring_select(b->mReadyItemBtn),
+  const u8 in_hand = ::zm::ww_ring_select(b->mReadyItemBtn),
            other = ::zm::ww_ring_select(btn);
-  if (inHand == other) {
+  if (in_hand == other) {
     return -1;  // (TP: the same item, nothing)
   }
   const bool aiming = b->mCurProc == daPy_lk_c::daPyProc_BOW_SUBJECT_e ||
                       b->mCurProc == daPy_lk_c::daPyProc_BOW_MOVE_e;
   ::zm::dev("bow: {} pressed, item {:#x} -> {:#x}{}", btn == 0 ? "X" : "Y",
-            int(inHand), int(other), aiming ? ", leaves the aim" : "");
+            int(in_hand), int(other), aiming ? ", leaves the aim" : "");
   b->mReadyItemBtn = btn;
   b->setAnimeEquipItem();
   if (!aiming) {

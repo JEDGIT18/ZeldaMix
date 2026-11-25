@@ -82,10 +82,10 @@ s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
   // TP: !checkInputOnR() - last frame's stick; a frame without this call
   // (event, demo, pause: TP zeroes mMoveValue there) counts as no stick
   const u32 now = u32(::g_Counter.mTimer);
-  const bool prevOn = now - s_zmPrevStickFrame == 1 && s_zmPrevStick > 0.05f;
+  const bool prev_on = now - s_zmPrevStickFrame == 1 && s_zmPrevStick > 0.05f;
   s_zmPrevStick = b->mStickDistance;
   s_zmPrevStickFrame = now;
-  if (!prevOn) {
+  if (!prev_on) {
     s_zmStickMode = 0;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -138,8 +138,8 @@ bool zm_magne_hold(daPy_lk_c* b) {
 // procBootsEquip and falls (procFallInit(1, 5.0f)). Floor magnets
 // (cBgW_CheckBGround) keep procBootsEquip so WW bends and unequips at frame 11
 // like TP.
-bool zm_magne_boots_button(daPy_lk_c* b, u16 itemNo) {
-  if (itemNo != dItemNo_IRON_BOOTS_e || !s_zmMagne ||
+bool zm_magne_boots_button(daPy_lk_c* b, u16 item_no) {
+  if (item_no != dItemNo_IRON_BOOTS_e || !s_zmMagne ||
       !b->checkEquipHeavyBoots()) {
     return false;
   }
@@ -156,10 +156,10 @@ bool zm_magne_boots_button(daPy_lk_c* b, u16 itemNo) {
 void zm_magne_neck(daPy_lk_c* b) {
   zm_horse_body(b);  // (ww_horse.inc: TP's aim twist on Epona)
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  const bool offFloor = (s_zmMagne && a != nullptr &&
-                         !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
-                        b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
-  if (!offFloor) {
+  const bool off_floor = (s_zmMagne && a != nullptr &&
+                          !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
+                         b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
+  if (!off_floor) {
     return;
   }
   b->m3564.x = 0;
@@ -231,14 +231,14 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
   if (s_zmMagnePolySet && ::dComIfG_Bgsp().ChkPolySafe(s_zmMagnePoly) &&
       ::dComIfG_Bgsp().ChkMoveBG(s_zmMagnePoly)) {
     const cXyz before = from0;
-    const s16 shapeY = b->shape_angle.y, angleY = b->current.angle.y;
+    const s16 shape_y = b->shape_angle.y, angle_y = b->current.angle.y;
     ::dComIfG_Bgsp().MoveBgTransPos(s_zmMagnePoly, true, &from0,
                                     &b->current.angle, &b->shape_angle);
     // TP MoveBgCrrPos on a magnet (d_a_alink.cpp:17890): upside down (a
     // ceiling) the magnet's turn is his mirrored
     if (a->field_0x3114 > 0x6000 || a->field_0x3114 == -0x8000) {
-      b->shape_angle.y = s16(shapeY - s16(b->shape_angle.y - shapeY));
-      b->current.angle.y = s16(angleY - s16(b->current.angle.y - angleY));
+      b->shape_angle.y = s16(shape_y - s16(b->shape_angle.y - shape_y));
+      b->current.angle.y = s16(angle_y - s16(b->current.angle.y - angle_y));
     }
     b->current.pos += from0 - before;
   }
@@ -340,7 +340,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
           "magnet: edge - stopped at ({:.0f}, {:.0f}, {:.0f}) heading {:#x}",
           from0.x, from0.y, from0.z, u16(b->current.angle.y));
     }
-    const s16 edgeAngle = b->current.angle.y;
+    const s16 edge_angle = b->current.angle.y;
     b->current.pos = from0;
     a->current.pos = from0;
     b->mNormalSpeed = 0.0f;
@@ -353,7 +353,7 @@ BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
     b->shape_angle.y = a->shape_angle.y;
     b->current.angle.y = a->current.angle.y;
     s_zmEdge = true;
-    s_zmEdgeAngle = edgeAngle;  // (TP: field_0x3092 is set before that turn)
+    s_zmEdgeAngle = edge_angle;  // (TP: field_0x3092 is set before that turn)
     b->mAcch.SetGroundHit();
   } else {
     // dev: what the line found

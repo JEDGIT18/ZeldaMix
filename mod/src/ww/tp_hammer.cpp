@@ -57,11 +57,12 @@ struct Shock {
 };
 Shock* g_shock = nullptr;
 
-void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tgAc, dCcD_GObjInf*) {
-  if (g_shock == nullptr || tgAc == nullptr || g_shock->nHit >= 16) {
+void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac,
+                  dCcD_GObjInf*) {
+  if (g_shock == nullptr || tg_ac == nullptr || g_shock->nHit >= 16) {
     return;
   }
-  g_shock->hit[g_shock->nHit++] = fopAcM_GetID(tgAc);
+  g_shock->hit[g_shock->nHit++] = fopAcM_GetID(tg_ac);
 }
 }  // namespace
 

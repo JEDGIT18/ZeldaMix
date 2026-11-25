@@ -231,7 +231,7 @@ void zm_puppet_wolf_tp(::daAlink_c* tp) {
 
 // His pose in TP's transformation (procZmPuppet). False: not transforming (or
 // TP waits: his wait stance).
-bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
+bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& cur_anm) {
   if (!s_wf.on || proc != ::daAlink_c::PROC_METAMORPHOSE || s_wf.done) {
     return false;
   }
@@ -253,15 +253,15 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
   const int key = (s_wf.back ? 0x10000 : 0) | (i << 12) | s.anm;
   // (from his R crouch: the pain crouch from its crouched part, blended from
   // his crouch - no stand-up bob)
-  const bool crouchStart = s_wf.fromCrouch && !s_wf.back && i == 0;
-  if (s_wf.seg != key || curAnm != s.anm) {
+  const bool crouch_start = s_wf.fromCrouch && !s_wf.back && i == 0;
+  if (s_wf.seg != key || cur_anm != s.anm) {
     const f32 morf =
-        s_wf.seg == -1 ? (crouchStart ? g_zmWolfCrouch[1] : 2.0f) : s_wfMorf;
+        s_wf.seg == -1 ? (crouch_start ? g_zmWolfCrouch[1] : 2.0f) : s_wfMorf;
     b->setSingleMoveAnime(
         daPy_lk_c::daPy_ANM(s.anm), 0.0f,
-        crouchStart ? g_zmWolfCrouch[0] : (s.from < 0.0f ? 0.0f : s.from), -1,
+        crouch_start ? g_zmWolfCrouch[0] : (s.from < 0.0f ? 0.0f : s.from), -1,
         morf);
-    curAnm = s.anm;
+    cur_anm = s.anm;
     s_wf.seg = key;
     ::zm::dev(
         "wolf: WW pose {:#x} frames {:.0f}-{:.0f} (of {}) over TP {} frames {:.0f}-{:.0f}",
@@ -273,8 +273,8 @@ bool zm_puppet_wolf(daPy_lk_c* b, int proc, int& curAnm) {
   t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
   const f32 end = f32(fc.getEnd());
   // (< 0: its last frame)
-  const f32 from = crouchStart ? g_zmWolfCrouch[0]
-                               : (s.from < 0.0f ? end - 1.0f : s.from),
+  const f32 from = crouch_start ? g_zmWolfCrouch[0]
+                                : (s.from < 0.0f ? end - 1.0f : s.from),
             to = s.to < 0.0f ? end - 1.0f : s.to;
   f32 f = from + (to - from) * t;
   if (!(f >= 0.0f)) {
@@ -348,17 +348,17 @@ void zm_wolf_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
 // own instead - TP's transform groan (Z2SE_AL_V_TRANSFORM,
 // procCoMetamorphoseInit) -> WW's large damage cry (voice 3, as his
 // knock-backs); others muted and traced. True: handled (TP's not played).
-bool zm_wolf_tp_voice(u32 tpVoice) {
+bool zm_wolf_tp_voice(u32 tp_voice) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
   if (!s_wf.on || b == nullptr ||
       b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return false;
   }
-  if (tpVoice == u32(::Z2SE_AL_V_TRANSFORM)) {
+  if (tp_voice == u32(::Z2SE_AL_V_TRANSFORM)) {
     b->voiceStart(3u);
-    ::zm::dev("wolf: TP voice {:#x} -> WW voice 3", tpVoice);
+    ::zm::dev("wolf: TP voice {:#x} -> WW voice 3", tp_voice);
   } else {
-    ::zm::dev("wolf: TP voice {:#x} muted (no WW voice)", tpVoice);
+    ::zm::dev("wolf: TP voice {:#x} muted (no WW voice)", tp_voice);
   }
   return true;
 }
@@ -487,7 +487,7 @@ void zm_wolf_started(daPy_lk_c* b, const char* why) {
 // handleQuickTransform.
 void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
   zm_wolf_mirror(a, b);
-  const u32 keepMode = a->mModeFlg;
+  const u32 keep_mode = a->mModeFlg;
   const bool fly = zm_wolf_fly(b), free = zm_wolf_free_proc(b);
   a->mModeFlg = (fly ? 2u : 0u) | (free ? 4u : 0u);
   const int proc0 = a->mProcID;
@@ -496,7 +496,7 @@ void zm_wolf_quick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
       proc0 != ::daAlink_c::PROC_METAMORPHOSE) {
     zm_wolf_started(b, "Quick Transform (R+Y)");
   } else {
-    a->mModeFlg = keepMode;
+    a->mModeFlg = keep_mode;
     // (TP's checks, for the trace)
     ::dMeter2_c* meter = ::g_meter2_info.getMeterClass();
     ::dMeter2Draw_c* md = meter != nullptr ? meter->getMeterDrawPtr() : nullptr;

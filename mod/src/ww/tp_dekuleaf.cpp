@@ -476,30 +476,30 @@ void dekuleaf_lab() {
 
 namespace {
 HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
-  const bool setTg = mods::arg<bool>(args, 2);
+  const bool set_tg = mods::arg<bool>(args, 2);
   dCcD_GObjInf* at =
       static_cast<dCcD_GObjInf*>(mods::arg<cCcD_GObjInf*>(args, 5));
-  cCcD_Stts* atStts = mods::arg<cCcD_Stts*>(args, 7);
-  cCcD_Stts* tgStts = mods::arg<cCcD_Stts*>(args, 8);
-  fopAc_ac_c* atAc = atStts != nullptr ? atStts->GetAc() : nullptr;
-  if (!setTg || at == nullptr || atAc == nullptr) {
+  cCcD_Stts* at_stts = mods::arg<cCcD_Stts*>(args, 7);
+  cCcD_Stts* tg_stts = mods::arg<cCcD_Stts*>(args, 8);
+  fopAc_ac_c* at_ac = at_stts != nullptr ? at_stts->GetAc() : nullptr;
+  if (!set_tg || at == nullptr || at_ac == nullptr) {
     return HOOK_CONTINUE;
   }
   // (Link's own colliders, and his thrown boomerang's: its colliders belong to
   // TP's boomerang process)
-  if (atAc != daAlink_getAlinkActorClass() &&
-      fopAcM_GetName(atAc) != fpcNm_BOOMERANG_e) {
+  if (at_ac != daAlink_getAlinkActorClass() &&
+      fopAcM_GetName(at_ac) != fpcNm_BOOMERANG_e) {
     return HOOK_CONTINUE;
   }
-  fopAc_ac_c* tgAc = tgStts != nullptr ? tgStts->GetAc() : nullptr;
+  fopAc_ac_c* tg_ac = tg_stts != nullptr ? tg_stts->GetAc() : nullptr;
   const u8 se = at->GetAtSe();
   ::zm::dev(
       "his hit ({}): type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}",
-      atAc == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
+      at_ac == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
       at->GetAtType(), static_cast<int>(at->GetAtAtp()), static_cast<int>(se),
       static_cast<u32>(dCcD_GObjInf::getHitSeID(se, 0)),
       static_cast<int>(at->GetAtMtrl()),
-      tgAc ? static_cast<int>(fopAcM_GetName(tgAc)) : -1);
+      tg_ac ? static_cast<int>(fopAcM_GetName(tg_ac)) : -1);
   return HOOK_CONTINUE;
 }
 }  // namespace

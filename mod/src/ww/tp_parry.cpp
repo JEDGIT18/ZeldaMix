@@ -66,18 +66,19 @@ constexpr f32 kLead = 10.0f;
 // (WW's hop, type 3, isn't used: TP's tail spins carry the enemy through Link)
 constexpr u8 JUMP = 1, ROLL = 2;
 
-// One attack: TP's hit frames [hitFirst, hitLast] on the attack animation,
+// One attack: TP's hit frames [hit_first, hit_last] on the attack animation,
 // played at `rate` (the lead is in game frames: 10 frames at the animation's
 // speed - the Bulblin swings at 1.1)
-void open(ParryWindow& w, u8 type, f32 hitFirst, f32 hitLast, f32 now,
-          f32 reach, f32 height, f32 bodyR, const char* what, f32 rate = 1.0f) {
+void open(ParryWindow& w, u8 type, f32 hit_first, f32 hit_last, f32 now,
+          f32 reach, f32 height, f32 body_r, const char* what,
+          f32 rate = 1.0f) {
   w.type = type;
-  w.start = hitFirst - kLead * (rate > 1.0f ? rate : 1.0f);
-  w.end = hitLast + 1.0f;
+  w.start = hit_first - kLead * (rate > 1.0f ? rate : 1.0f);
+  w.end = hit_last + 1.0f;
   w.now = now;
   w.maxDis = reach;
   w.height = height;
-  w.bodyR = bodyR;
+  w.bodyR = body_r;
   w.what = what;
 }
 
@@ -472,8 +473,8 @@ void on_get_action_string(ModContext*, void* args, void* retval, void*) {
   dMeter2Draw_c* self = mods::arg<dMeter2Draw_c*>(args, 0);
   const u8 action = mods::arg<u8>(args, 1);
   const u8 type = mods::arg<u8>(args, 2);
-  u8* drawType = mods::arg<u8*>(args, 3);
-  char* r = MeterGetActionString::g_orig(self, action, type, drawType);
+  u8* draw_type = mods::arg<u8*>(args, 3);
+  char* r = MeterGetActionString::g_orig(self, action, type, draw_type);
   if (action == BUTTON_STATUS_CHANCE && ww::zm_parry_chance_shown()) {
     static char s_parry[32];
     std::snprintf(s_parry, sizeof(s_parry), "Parry");

@@ -25,17 +25,18 @@ Mtx34 mtx_inverse(const Mtx34& m) {
   // General 3x3 inverse plus translation.
   const float a = m[0], b = m[1], c = m[2], d = m[4], e = m[5], f = m[6],
               g = m[8], h = m[9], i = m[10];
-  const float A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
-  const float det = a * A + b * B + c * C;
+  const float co_a = e * i - f * h, co_b = -(d * i - f * g),
+              co_c = d * h - e * g;
+  const float det = a * co_a + b * co_b + c * co_c;
   const float inv = det != 0 ? 1.0f / det : 0.0f;
   Mtx34 r{};
-  r[0] = A * inv;
+  r[0] = co_a * inv;
   r[1] = -(b * i - c * h) * inv;
   r[2] = (b * f - c * e) * inv;
-  r[4] = B * inv;
+  r[4] = co_b * inv;
   r[5] = (a * i - c * g) * inv;
   r[6] = -(a * f - c * d) * inv;
-  r[8] = C * inv;
+  r[8] = co_c * inv;
   r[9] = -(a * h - b * g) * inv;
   r[10] = (a * e - b * d) * inv;
   for (int row = 0; row < 3; ++row) {

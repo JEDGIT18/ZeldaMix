@@ -147,9 +147,9 @@ bool HdLink::load(const std::string& dir, std::string& error) {
     // Keep the base eye/brow (the variant that carries the pupil texture),
     // depth-tested and lifted toward the camera; damA/damB only serve Wind
     // Waker's EFB-alpha trick.
-    const bool eyeOrBrow =
+    const bool eye_or_brow =
         !std::strncmp(name, "eye", 3) || !std::strncmp(name, "mayu", 4);
-    if (eyeOrBrow && std::strstr(name, "dam") && m->getShape()) {
+    if (eye_or_brow && std::strstr(name, "dam") && m->getShape()) {
       m->getShape()->hide();
     }
   }
@@ -390,7 +390,7 @@ void dev_mat_dump(J3DModelData* data, const char* who) {
 // dev (ZM_DEV_LIGHTTRACE=1): every 30 draws of his body, TP's lights on him
 // (tevStr): each light's colour and its distance / attenuation at his eyes, the
 // ambient, the lantern's flame point
-void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
+void dev_light_trace(daAlink_c* link, const cXyz& eye_w) {
   static const bool s_on = std::getenv("ZM_DEV_LIGHTTRACE") != nullptr;
   static int s_n = 0;
   if (!s_on || link == nullptr || (s_n++ % 30) != 0) {
@@ -400,8 +400,8 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
   if (view == nullptr) {
     return;
   }
-  cXyz eyeV;
-  cMtx_multVec(view, &eyeW, &eyeV);
+  cXyz eye_v;
+  cMtx_multVec(view, &eye_w, &eye_v);
   dKy_tevstr_c& t = link->tevStr;
   std::string s;
   auto one = [&](const char* nm, J3DLightObj& o) {
@@ -409,8 +409,8 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
     if (l->mColor.r == 0 && l->mColor.g == 0 && l->mColor.b == 0) {
       return;
     }
-    cXyz d(l->mLightPosition.x - eyeV.x, l->mLightPosition.y - eyeV.y,
-           l->mLightPosition.z - eyeV.z);
+    cXyz d(l->mLightPosition.x - eye_v.x, l->mLightPosition.y - eye_v.y,
+           l->mLightPosition.z - eye_v.z);
     const f32 dist = d.abs();
     const f32 da = l->mDistAtten.x + l->mDistAtten.y * dist +
                    l->mDistAtten.z * dist * dist;
@@ -427,8 +427,8 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
   }
   {
     J3DLightInfo* l0 = t.mLightObj.getLightInfo();
-    cXyz d(l0->mLightPosition.x - eyeV.x, l0->mLightPosition.y - eyeV.y,
-           l0->mLightPosition.z - eyeV.z);
+    cXyz d(l0->mLightPosition.x - eye_v.x, l0->mLightPosition.y - eye_v.y,
+           l0->mLightPosition.z - eye_v.z);
     const f32 n = d.abs();
     if (n > 0.0f) {
       d *= 1.0f / n;
@@ -460,7 +460,7 @@ void dev_light_trace(daAlink_c* link, const cXyz& eyeW) {
       t.TevKColor.r, t.TevKColor.g, t.TevKColor.b, t.TevColor.r, t.TevColor.g,
       t.TevColor.b, link->checkNoResetFlg2(daPy_py_c::FLG2_UNK_1) ? 1 : 0,
       link->mKandelaarFlamePos.x, link->mKandelaarFlamePos.y,
-      link->mKandelaarFlamePos.z, eyeW.x, eyeW.y, eyeW.z, s);
+      link->mKandelaarFlamePos.z, eye_w.x, eye_w.y, eye_w.z, s);
 }
 
 // lab (ZM_DEV_HOUR=h): the time of day set to h o'clock once, as Link is first
@@ -522,12 +522,12 @@ void HdLink::aim_toon_light(daAlink_c* link) {
   // as before); where it is black (dark rooms, caves, night) the strongest
   // of 2..7
   const J3DLightInfo* best = link->tevStr.mLightObj.getLightInfo();
-  f32 bestS = strength(*best);
-  if (bestS < kToonKeyMin) {
+  f32 best_s = strength(*best);
+  if (best_s < kToonKeyMin) {
     for (int k = 0; k < 6; ++k) {
       const f32 sk = strength(*mOwnLights[k].getLightInfo());
-      if (sk > bestS) {
-        bestS = sk, best = mOwnLights[k].getLightInfo();
+      if (sk > best_s) {
+        best_s = sk, best = mOwnLights[k].getLightInfo();
       }
     }
   }
@@ -558,7 +558,7 @@ void HdLink::aim_toon_light(daAlink_c* link) {
 }
 
 void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
-                        const char* onlyMaterial) {
+                        const char* only_material) {
   if (!model) {
     return;
   }
@@ -574,15 +574,15 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // from where TP Link carries it (g_lanternLight); the world keeps it at the
     // flame
     BOSS_LIGHT& lantern = g_env_light.field_0x0c18[0];
-    const cXyz lanternWas = lantern.mPos;
-    const bool moveLantern = g_lanternLight.on && lantern.field_0x26 == 1 &&
-                             lantern.mPos.abs(g_lanternLight.flame) < 0.5f;
-    if (moveLantern) {
+    const cXyz lantern_was = lantern.mPos;
+    const bool move_lantern = g_lanternLight.on && lantern.field_0x26 == 1 &&
+                              lantern.mPos.abs(g_lanternLight.flame) < 0.5f;
+    if (move_lantern) {
       lantern.mPos = g_lanternLight.at;
     }
     g_env_light.setLightTevColorType_MAJI(data, &link->tevStr);
-    if (moveLantern) {
-      lantern.mPos = lanternWas;
+    if (move_lantern) {
+      lantern.mPos = lantern_was;
     }
     // TP's actor lights 2..7 (room lights, the lantern) for him: WW made his
     // models with WW's diff flags (0x37221222: light objects 0 and 1 only; TP
@@ -599,12 +599,12 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // (0x37221222) don't reload the ambient register, so the converter bakes
     // his channel ambient to black and his toon materials add it in their TEV
     // from C2 (marked by C2 alpha 0x7A)
-    J3DGXColor* tpAmb =
+    J3DGXColor* tp_amb =
         data->getMaterialNodePointer(0)->getColorBlock()->getAmbColor(0);
     const J3DGXColorS10 amb = {
-        GXColorS10{static_cast<s16>(tpAmb ? tpAmb->r : 50),
-                   static_cast<s16>(tpAmb ? tpAmb->g : 50),
-                   static_cast<s16>(tpAmb ? tpAmb->b : 50), 0x7A}};
+        GXColorS10{static_cast<s16>(tp_amb ? tp_amb->r : 50),
+                   static_cast<s16>(tp_amb ? tp_amb->g : 50),
+                   static_cast<s16>(tp_amb ? tp_amb->b : 50), 0x7A}};
     for (u16 i = 0; i < data->getMaterialNum(); ++i) {
       J3DMaterial* m = data->getMaterialNodePointer(i);
       for (int k = 0; k < 6; ++k) {
@@ -626,7 +626,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     }
     aim_toon_light(link);
     // his body (WW's own instance of cl)
-    if (data == mClData && onlyMaterial == nullptr) {
+    if (data == mClData && only_material == nullptr) {
       MtxP e = model->getAnmMtx(kJntClEye);
       dev_light_trace(link, cXyz(e[0][3], e[1][3], e[2][3]));
     }
@@ -664,20 +664,20 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
     // WW set some joint matrices directly (setDrawHandModel); bring the view
     // matrices up to them
     model->viewCalc();
-    if (onlyMaterial) {
+    if (only_material) {
       // only that material's shapes: J3D reads the hide flag at entry
       // (J3DJoint::entryIn), so the others are hidden for this entry and WW's
       // own visibility is put back right after
-      std::vector<u8> wasHidden(data->getMaterialNum());
+      std::vector<u8> was_hidden(data->getMaterialNum());
       for (u16 i = 0; i < data->getMaterialNum(); ++i) {
         J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
-        wasHidden[i] = sh->checkFlag(J3DShpFlag_Visible) ? 1 : 0;
-        // onlyMaterial: one name or a comma-separated list
+        was_hidden[i] = sh->checkFlag(J3DShpFlag_Visible) ? 1 : 0;
+        // only_material: one name or a comma-separated list
         const char* name = data->getMaterialName()->getName(i);
         bool keep = false;
         if (name) {
           const size_t n = std::strlen(name);
-          for (const char* p = onlyMaterial; *p;) {
+          for (const char* p = only_material; *p;) {
             const char* e = std::strchr(p, ',');
             const size_t len = e ? static_cast<size_t>(e - p) : std::strlen(p);
             if (len == n && std::strncmp(p, name, n) == 0) {
@@ -693,7 +693,7 @@ void HdLink::draw_model(daAlink_c* link, J3DModel* model, bool update, bool lit,
       mDoExt_modelEntryDL(model);
       for (u16 i = 0; i < data->getMaterialNum(); ++i) {
         J3DShape* sh = data->getMaterialNodePointer(i)->getShape();
-        if (wasHidden[i]) {
+        if (was_hidden[i]) {
           sh->hide();
         } else {
           sh->show();

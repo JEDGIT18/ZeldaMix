@@ -19,14 +19,14 @@ namespace ww {
 class JAIZelAnime {
  public:
   // tww JAIAnimeSound::initActorAnimSound
-  void initActorAnimSound(void* data, u32 direction, f32 loopEnd) {
+  void initActorAnimSound(void* data, u32 direction, f32 loop_end) {
     mpData = static_cast<const u8*>(data);
     u32 i = 0;
     if (mpData) {
       mDataCounter = 0;
       mDataCounterInc = s32(direction);
       for (; i < count(); ++i) {
-        if (startFrame(i) >= loopEnd) {
+        if (startFrame(i) >= loop_end) {
           break;
         }
       }
@@ -62,7 +62,7 @@ class JAIZelAnime {
   }
 
   // tww JAIZelAnime::setAnimSound -> JAIAnimeSound::setAnimSoundActor
-  void setAnimSound(Vec* pos, f32 currentFrame, f32 speed, u32 mtrlSndId,
+  void setAnimSound(Vec* pos, f32 current_frame, f32 speed, u32 mtrl_snd_id,
                     s8 reverb) {
     if (speed == 0.0f || !mpData) {
       return;
@@ -71,7 +71,7 @@ class JAIZelAnime {
       speed = -speed;
     }
     mPos = pos;
-    mMapInfo = mtrlSndId & 0x00FFFFFF;
+    mMapInfo = mtrl_snd_id & 0x00FFFFFF;
     mReverb = reverb;
     const s32 entries = s32(count());
     for (Slot& s : mSlots) {
@@ -81,14 +81,14 @@ class JAIZelAnime {
     }
     const bool fwd = mDataCounterInc == 1;
     // looped
-    if (fwd ? mCurrentTime > currentFrame : mCurrentTime < currentFrame) {
+    if (fwd ? mCurrentTime > current_frame : mCurrentTime < current_frame) {
       while (mDataCounter >= 0 && mDataCounter < entries &&
              (fwd ? startFrame(mDataCounter) <= mCurrentTime + speed
                   : startFrame(mDataCounter) >= mCurrentTime - speed)) {
         play(speed);
       }
       mDataCounter = fwd ? mDataCounterLimit : entries - 1;
-      mCurrentTime = currentFrame;
+      mCurrentTime = current_frame;
       if (mLoopCount < 256 || mLoopCount == u32(-1)) {
         mLoopCount++;
       }
@@ -102,11 +102,11 @@ class JAIZelAnime {
         const f32 st = startFrame(e), en = endFrame(e);
         const bool inside =
             fwd ? (st == en ||
-                   (st < en && en > currentFrame && st <= currentFrame) ||
-                   (st > en && (en > currentFrame || st < currentFrame)))
+                   (st < en && en > current_frame && st <= current_frame) ||
+                   (st > en && (en > current_frame || st < current_frame)))
                 : (st == en ||
-                   (st > en && en < currentFrame && st > currentFrame) ||
-                   (st < en && (en < currentFrame || st > currentFrame)));
+                   (st > en && en < current_frame && st > current_frame) ||
+                   (st < en && (en < current_frame || st > current_frame)));
         if (inside) {
           start(soundId(e), s.sound);
         } else {
@@ -118,18 +118,18 @@ class JAIZelAnime {
       }
       if (s.sound) {
         speedModify(s.sound, e, speed);
-        if ((flags(e) & 0x10) &&
-            (fwd ? endFrame(e) <= currentFrame : endFrame(e) >= currentFrame)) {
+        if ((flags(e) & 0x10) && (fwd ? endFrame(e) <= current_frame
+                                      : endFrame(e) >= current_frame)) {
           ::zm::ww_se_stop(s.sound);
         }
       }
     }
     while (mDataCounter >= 0 && mDataCounter < entries &&
-           (fwd ? startFrame(mDataCounter) <= currentFrame
-                : startFrame(mDataCounter) >= currentFrame)) {
+           (fwd ? startFrame(mDataCounter) <= current_frame
+                : startFrame(mDataCounter) >= current_frame)) {
       play(speed);
     }
-    mCurrentTime = currentFrame;
+    mCurrentTime = current_frame;
   }
 
   // tww JAIZelAnime::setPlayPosition

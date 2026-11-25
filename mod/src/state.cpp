@@ -45,15 +45,15 @@ std::string cache_dir() {
   return g_cacheDir;
 }
 
-void start_conversion(const std::string& gameDir) {
-  g_requestedGameDir = gameDir;
+void start_conversion(const std::string& game_dir) {
+  g_requestedGameDir = game_dir;
   g_conv = Conv::Running;
   toast(
       "ZeldaMix",
       "Preparing Wind Waker Link from your Wind Waker HD files (first launch only)...");
-  g_thread = std::thread([gameDir, out = cache_dir()] {
+  g_thread = std::thread([game_dir, out = cache_dir()] {
     const hd::ConvertReport rep =
-        hd::convert_all(gameDir, out, [](const std::string& m, float) {
+        hd::convert_all(game_dir, out, [](const std::string& m, float) {
           std::lock_guard<std::mutex> l(g_msgMutex);
           g_msg = m;
         });
@@ -79,9 +79,9 @@ void frame_update() {
     if (hd::cache_is_current(out)) {
       g_conv = Conv::Done;
     } else {
-      const std::string gameDir = config_string(g_cvarGameDir);
-      if (!gameDir.empty() && gameDir != g_requestedGameDir) {
-        start_conversion(gameDir);
+      const std::string game_dir = config_string(g_cvarGameDir);
+      if (!game_dir.empty() && game_dir != g_requestedGameDir) {
+        start_conversion(game_dir);
       }
     }
   }

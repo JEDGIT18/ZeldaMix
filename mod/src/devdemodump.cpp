@@ -20,10 +20,10 @@
 namespace zm {
 namespace {
 
-bool copy_file(const std::string& discPath, const std::string& out,
+bool copy_file(const std::string& disc_path, const std::string& out,
                size_t& bytes) {
   DVDFileInfo fi;
-  if (!DVDOpen(discPath.c_str(), &fi)) {
+  if (!DVDOpen(disc_path.c_str(), &fi)) {
     return false;
   }
   const u32 len = fi.length;

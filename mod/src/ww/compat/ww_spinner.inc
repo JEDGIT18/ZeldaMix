@@ -246,16 +246,16 @@ BOOL daPy_lk_c::procZmSpinner() {
     // TP checkSetItemTrigger(dItemNo_SPINNER_e): the Spinner's button pressed
     // again (his item change check doesn't run in this proc: the press never
     // came through zm_spinner_button)
-    bool btnTrig = trig;
-    for (u8 btn = 0; btn < 2 && !btnTrig; ++btn) {
+    bool btn_trig = trig;
+    for (u8 btn = 0; btn < 2 && !btn_trig; ++btn) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_SPINNER_e &&
           (btn == 0 ? itemTriggerX() : itemTriggerY())) {
-        btnTrig = true;
+        btn_trig = true;
       }
     }
     // TP: the Spinner button again or a sword swing jumps off
-    if (btnTrig || swordTrigger()) {
-      zm_spinner_leave(this, btnTrig ? "button" : "sword");
+    if (btn_trig || swordTrigger()) {
+      zm_spinner_leave(this, btn_trig ? "button" : "sword");
       speed.y = 20.0f;
       return procFall_init(1, 0.0f);
     }
@@ -267,7 +267,7 @@ BOOL daPy_lk_c::procZmSpinner() {
     a->seStartOnlyReverbLevel(sp->checkPathMoveNow() == nullptr
                                   ? ::Z2SE_AL_SPINNER_RIDE
                                   : ::Z2SE_AL_SPINNER_RAIL);
-    u8 doSt;
+    u8 do_st;
     // TP's push sound as he kicks the switch round (procSpinnerWait,
     // d_a_alink_spinner.inc:235-260): TP Link's kick pose and its sound start
     // once the pose before it has blended in (mFastPushInterpolation /
@@ -298,23 +298,23 @@ BOOL daPy_lk_c::procZmSpinner() {
     }
     if (sp->checkSpinnerTagIntoIncRot()) {
       s_spinTagRot = true;
-      doSt = ::BUTTON_STATUS_SPIN;
-      ::dComIfGp_setDoStatus(doSt, ::BUTTON_STATUS_FLAG_CONTINUATION);
+      do_st = ::BUTTON_STATUS_SPIN;
+      ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_CONTINUATION);
     } else if (sp->checkSpinnerTagInto()) {
-      doSt = ::BUTTON_STATUS_SPIN;
-      ::dComIfGp_setDoStatus(doSt, s_spinTagRot
-                                       ? ::BUTTON_STATUS_FLAG_CONTINUATION
-                                       : ::BUTTON_STATUS_FLAG_NONE);
+      do_st = ::BUTTON_STATUS_SPIN;
+      ::dComIfGp_setDoStatus(do_st, s_spinTagRot
+                                        ? ::BUTTON_STATUS_FLAG_CONTINUATION
+                                        : ::BUTTON_STATUS_FLAG_NONE);
     } else if (sp->checkPathMoveNow() == nullptr) {
-      doSt = ::BUTTON_STATUS_ATTACK;
-      ::dComIfGp_setDoStatus(doSt, ::BUTTON_STATUS_FLAG_NONE);
+      do_st = ::BUTTON_STATUS_ATTACK;
+      ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_NONE);
     } else {
-      doSt = ::BUTTON_STATUS_UNK_101;
-      ::dComIfGp_setDoStatus(doSt, ::BUTTON_STATUS_FLAG_NONE);
+      do_st = ::BUTTON_STATUS_UNK_101;
+      ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_NONE);
     }
-    if (static int s_lastDo = -1; doSt != s_lastDo) {  // dev
-      ::zm::dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(doSt));
-      s_lastDo = doSt;
+    if (static int s_lastDo = -1; do_st != s_lastDo) {  // dev
+      ::zm::dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(do_st));
+      s_lastDo = do_st;
     }
     current.angle.y = sp->current.angle.y;
   }

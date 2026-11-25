@@ -274,30 +274,30 @@ size_t lead_tags(const u8* t, size_t n) {
   return i;
 }
 
-std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
+std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
   std::vector<u8> o;
-  const size_t lead = lead_tags(orig, origSize);
+  const size_t lead = lead_tags(orig, orig_size);
   o.insert(o.end(), orig, orig + lead);
   // trailing tags: the last tag run before the end (TP's banner auto-advance,
   // the choice's await)
-  size_t end = origSize;
+  size_t end = orig_size;
   while (end > 0 && orig[end - 1] == 0) {
     --end;
   }
-  size_t tailStart = end;
+  size_t tail_start = end;
   for (size_t i = lead; i < end;) {
     if (orig[i] == 0x1A && i + 1 < end && orig[i + 1] >= 2) {
       const size_t j = i + orig[i + 1];
-      bool allTags = true;
+      bool all_tags = true;
       for (size_t k = j; k < end;) {
         if (orig[k] != 0x1A || k + 1 >= end || orig[k + 1] < 2) {
-          allTags = false;
+          all_tags = false;
           break;
         }
         k += orig[k + 1];
       }
-      if (allTags) {
-        tailStart = i;
+      if (all_tags) {
+        tail_start = i;
         break;
       }
       i = j;
@@ -308,11 +308,11 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
   // the text, wrapped (counted in shown characters; a button icon counts 2)
   size_t col = 0;
   // index in o of the last space on this line
-  size_t lastSpace = std::string::npos;
+  size_t last_space = std::string::npos;
   size_t lines = 1;
   auto newline = [&] {
     col = 0;
-    lastSpace = std::string::npos;
+    last_space = std::string::npos;
     ++lines;
   };
   for (const char* p = l.text; *p;) {
@@ -385,16 +385,16 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
       }
     }
     if (*p == ' ') {
-      lastSpace = o.size();
+      last_space = o.size();
     }
     o.push_back(static_cast<u8>(*p));
     ++col;
     ++p;
-    if (col > kWrap && lastSpace != std::string::npos) {
-      o[lastSpace] = '\n';
+    if (col > kWrap && last_space != std::string::npos) {
+      o[last_space] = '\n';
       // (the characters after the break start the new line)
       size_t after = 0;
-      for (size_t i = lastSpace + 1; i < o.size(); ++i) {
+      for (size_t i = last_space + 1; i < o.size(); ++i) {
         if (o[i] == 0x1A && i + 1 < o.size()) {
           i += o[i + 1] - 1;
           after += 2;
@@ -403,14 +403,14 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t origSize) {
         }
       }
       col = after;
-      lastSpace = std::string::npos;
+      last_space = std::string::npos;
       ++lines;
     }
   }
   if (lines > 4) {
     zm::dev("shade text: message {} has {} lines", l.id, lines);
   }
-  o.insert(o.end(), orig + tailStart, orig + end);
+  o.insert(o.end(), orig + tail_start, orig + end);
   o.push_back(0);
   return o;
 }
@@ -423,13 +423,13 @@ bool on_message(ModContext*, const MessageOverrideContext* m,
   if (!shade_ww_lessons() || out == nullptr || m == nullptr) {
     return false;
   }
-  const bool noBow =
+  const bool no_bow =
       l.noBow != nullptr && !shade_bow_owned() && shade_bow_lesson();
-  if (!noBow && l.text == nullptr) {
+  if (!no_bow && l.text == nullptr) {
     return false;
   }
   Line use = l;
-  use.text = noBow ? l.noBow : l.text;
+  use.text = no_bow ? l.noBow : l.text;
   std::vector<u8>& b = g_built[l.id];
   b = build(use, m->original_text, m->original_text_size);
   out->text = b.data();

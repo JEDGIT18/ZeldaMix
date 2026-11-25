@@ -113,7 +113,7 @@ void tpshield_tune_read() {
     return;
   }
   char line[160];
-  bool backSet = false;
+  bool back_set = false;
   TpShieldTune t = s_shdTune;
   t.burn = -1;
   while (std::fgets(line, sizeof(line), f)) {
@@ -124,7 +124,7 @@ void tpshield_tune_read() {
     } else if (std::sscanf(line, "BACK %f %f %f %f %f %f", &v[0], &v[1], &v[2],
                            &v[3], &v[4], &v[5]) == 6) {
       std::memcpy(t.back, v, sizeof(v));
-      backSet = true;
+      back_set = true;
     } else if (std::sscanf(line, "SCALE %f", &v[0]) == 1) {
       t.scale = v[0];
     } else if (int i = 0; std::sscanf(line, "BOTH %d", &i) == 1) {
@@ -134,7 +134,7 @@ void tpshield_tune_read() {
     }
   }
   std::fclose(f);
-  if (!backSet) {
+  if (!back_set) {
     std::memcpy(t.back, t.hand, sizeof(t.hand));
   }
   static int s_lastBurn = -1;

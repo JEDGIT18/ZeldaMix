@@ -179,10 +179,10 @@ void magic_arrows_frame() {
           ? static_cast<f32>(std::atof(std::getenv("ZM_DEV_TINTSCALE")))
           : 0.25f;
   // (0x10 / 0x40 fire, 0x20 / 0x50 ice, 0x30 / 0x60 light)
-  const s16* wwAmb = kAmb[((g_tintFlag >> 4) - 1) % 3];
-  const s16 amb[3] = {static_cast<s16>(wwAmb[0] * s_scale),
-                      static_cast<s16>(wwAmb[1] * s_scale),
-                      static_cast<s16>(wwAmb[2] * s_scale)};
+  const s16* ww_amb = kAmb[((g_tintFlag >> 4) - 1) % 3];
+  const s16 amb[3] = {static_cast<s16>(ww_amb[0] * s_scale),
+                      static_cast<s16>(ww_amb[1] * s_scale),
+                      static_cast<s16>(ww_amb[2] * s_scale)};
   if (g_tintFlag < 0x40) {
     cLib_addCalc(&g_tintRatio, 1.0f, 0.5f, 0.1f, 0.001f);
     if (g_tintRatio >= 1.0f) {

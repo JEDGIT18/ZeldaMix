@@ -34,7 +34,7 @@ namespace ww {
 bool zm_shell_execute(fopAc_ac_c* shell);
 bool zm_shell_draw(fopAc_ac_c* shell);
 // ww_horse.inc: TP Link's own on Epona, drawn as his WW one
-J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keepScale);
+J3DModel* zm_horse_shot_hide(fopAc_ac_c* tp, cXyz* keep_scale);
 // ww_horse.inc: TP Link on Epona throwing TP's boomerang, he drawn
 bool zm_horse_shot_mode();
 // ww_horse.inc: his WW boomerang's flight pose and trail
@@ -52,8 +52,8 @@ f32 zm_shell_damage_scale(fopAc_ac_c* shell);
 namespace zm {
 void ww_boomerang_hit_mark(fopAc_ac_c* enemy, const cXyz& from);  // ww_body.inc
 
-fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int roomNo) {
-  return fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, pos, roomNo, nullptr, nullptr,
+fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int room_no) {
+  return fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, pos, room_no, nullptr, nullptr,
                            -1, nullptr, nullptr);
 }
 
@@ -122,8 +122,8 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
   }
   b->setRoomInfo();
   cLib_addCalc(&b->m_shippuSize, 1.0f, 0.5f, 0.5f, 0.1f);
-  Vec shippuSize = {b->m_shippuSize, 1.0f, b->m_shippuSize};
-  b->mp_shippuModel->setBaseScale(shippuSize);
+  Vec shippu_size = {b->m_shippuSize, 1.0f, b->m_shippuSize};
+  b->mp_shippuModel->setBaseScale(shippu_size);
   // TP banks the whirlwind a little with its turns; WW's boomerang model rolls
   // a fixed 0x2000, which would tilt the whirlwind
   const s16 roll = b->shape_angle.z;
@@ -140,9 +140,9 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
   b->setEffectTraceMatrix(&b->field_0x970, 0x1FF);
   b->field_0x974 =
       dComIfGp_particle_set(b->field_0x974, 0x24C, &b->current.pos, &b->tevStr);
-  const cXyz noCrr(b->current.pos);
+  const cXyz no_crr(b->current.pos);
   b->m_acch.CrrPos(dComIfG_Bgsp());
-  b->current.pos = noCrr;
+  b->current.pos = no_crr;
   cXyz center(b->mp_shippuModel->getAnmMtx(4)[0][3],
               b->mp_shippuModel->getAnmMtx(5)[1][3],
               b->mp_shippuModel->getAnmMtx(4)[2][3]);
@@ -230,9 +230,9 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
   b->setEffectTraceMatrix(&b->field_0x970, 0x1FF);
   b->field_0x974 =
       dComIfGp_particle_set(b->field_0x974, 0x24C, &b->current.pos, &b->tevStr);
-  const cXyz noCrr(b->current.pos);
+  const cXyz no_crr(b->current.pos);
   b->m_acch.CrrPos(dComIfG_Bgsp());
-  b->current.pos = noCrr;
+  b->current.pos = no_crr;
   cXyz center(b->mp_shippuModel->getAnmMtx(4)[0][3],
               b->mp_shippuModel->getAnmMtx(5)[1][3],
               b->mp_shippuModel->getAnmMtx(4)[2][3]);
@@ -300,21 +300,21 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
   const s16 before = enemy ? enemy->health : 0;
   // the gale's wind on one of his locked targets: his boomerang's damage
   // (ww_actors.inc)
-  daBoomerang_c* windShell = nullptr;
+  daBoomerang_c* wind_shell = nullptr;
   if (fopAc_ac_c* shell = ww::zm_boomerang_shell();
       shell && info &&
       info->mpCollider == &static_cast<daBoomerang_c*>(shell)->m_windAtCyl) {
     u8 atp = 0;
     if (ww::zm_boomerang_wind_damage(shell, enemy, &atp) && atp != 0) {
-      windShell = static_cast<daBoomerang_c*>(shell);
-      windShell->m_windAtCyl.SetAtAtp(atp);
+      wind_shell = static_cast<daBoomerang_c*>(shell);
+      wind_shell->m_windAtCyl.SetAtAtp(atp);
     }
   }
   fopAc_ac_c* attacker = CcAtCheck::g_orig(enemy, info);
-  if (windShell) {
-    windShell->m_windAtCyl.SetAtAtp(0);
+  if (wind_shell) {
+    wind_shell->m_windAtCyl.SetAtAtp(0);
     // the boomerang's hit spark
-    ww_boomerang_hit_mark(enemy, windShell->current.pos);
+    ww_boomerang_hit_mark(enemy, wind_shell->current.pos);
   }
   if (retval) {
     *static_cast<fopAc_ac_c**>(retval) = attacker;

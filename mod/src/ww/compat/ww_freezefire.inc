@@ -385,7 +385,7 @@ void zm_freeze_frame(daPy_lk_c* b) {
 // TP's events as WW Link (procZmPuppet): lava (procCoLavaReturn) - WW's lava
 // pose, thrown up on fire; the freezing water at Snowpeak's top
 // (procCoSwimFreezeReturn) - frozen as he swims. False: neither.
-bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
+bool zm_puppet_freezefire(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   // (each event frame, after what follows)
   struct Tint {
     ~Tint() { zm_freeze_apply_tint(); }
@@ -395,9 +395,9 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
     return false;
   }
   // (8: lava; quicksand is 4)
-  if (tpProc == ::daAlink_c::PROC_LAVA_RETURN && a->field_0x3198 == 8) {
+  if (tp_proc == ::daAlink_c::PROC_LAVA_RETURN && a->field_0x3198 == 8) {
     b->m34C2 = 0;
-    if (puppetAnm != daPy_lk_c::ANM_LAVADAM) {
+    if (puppet_anm != daPy_lk_c::ANM_LAVADAM) {
       // WW dProcLavaDamage_init (+ _sub): its pose, fire (HIDARUMAFIRE:
       // link_scene.jpc), voice and sound
       b->setSingleMoveAnime(daPy_lk_c::ANM_LAVADAM,
@@ -408,16 +408,16 @@ bool zm_puppet_freezefire(daPy_lk_c* b, int tpProc, int& puppetAnm) {
                            &b->current.pos, nullptr);
       b->voiceStart(4);
       b->seStartMapInfo(JA_SE_LK_FALL_MAGMA);
-      puppetAnm = daPy_lk_c::ANM_LAVADAM;
+      puppet_anm = daPy_lk_c::ANM_LAVADAM;
       ::zm::dev("event: WW lava burn");
     }
     return true;
   }
-  if (tpProc == ::daAlink_c::PROC_SWIM_FREEZE_RETURN) {
+  if (tp_proc == ::daAlink_c::PROC_SWIM_FREEZE_RETURN) {
     b->m34C2 = 0;
-    if (puppetAnm != daPy_lk_c::ANM_SWIMWAIT) {
+    if (puppet_anm != daPy_lk_c::ANM_SWIMWAIT) {
       b->setSingleMoveAnime(daPy_lk_c::ANM_SWIMWAIT, 0.0f, 0.0f, -1, 5.0f);
-      puppetAnm = daPy_lk_c::ANM_SWIMWAIT;
+      puppet_anm = daPy_lk_c::ANM_SWIMWAIT;
       zm_frozen_look(b, true);
       // until the event ends (zm_freeze_frame doesn't run in events)
       s_frozenProc = -3;

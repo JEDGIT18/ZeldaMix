@@ -23,19 +23,19 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel",
 
 namespace ww {
 // ww_sumo.inc: true = his WW voice played instead
-bool zm_sumo_tp_voice(u32 tpVoice);
+bool zm_sumo_tp_voice(u32 tp_voice);
 // ww_board.inc: the same while he rides TP's ice leaf
-bool zm_board_tp_voice(u32 tpVoice);
-bool zm_horse_tp_voice(u32 tpVoice);  // ww_horse.inc: and on TP's Epona
-bool zm_wolf_tp_voice(u32 tpVoice);   // ww_wolf.inc: and in TP's transformation
+bool zm_board_tp_voice(u32 tp_voice);
+bool zm_horse_tp_voice(u32 tp_voice);  // ww_horse.inc: and on TP's Epona
+bool zm_wolf_tp_voice(u32 tp_voice);  // ww_wolf.inc: and in TP's transformation
 }  // namespace ww
 
 namespace zm {
 bool ww_link_shown();  // hooks.cpp
 // ww/tp_voices.cpp: every other TP Link voice
-bool tp_voice_catch_all(daAlink_c* a, u32 tpVoice, s8 reverb, const Vec* pos);
+bool tp_voice_catch_all(daAlink_c* a, u32 tp_voice, s8 reverb, const Vec* pos);
 // ... and his looping ones
-bool tp_voice_level_catch_all(daAlink_c* a, u32 tpVoice);
+bool tp_voice_level_catch_all(daAlink_c* a, u32 tp_voice);
 void install_voice_se_hook();  // ... and those started as plain SEs
 
 namespace {

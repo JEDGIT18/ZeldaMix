@@ -68,7 +68,7 @@ int zm_drop_arrows_now();
 namespace zm {
 bool link_tp_mode();
 bool leaf_gust_obj(const cCcD_GObjInf* o);  // ww/tp_dekuleaf.cpp
-u32 ww_bgm_start(u32 jaId);                 // ww/sound.cpp
+u32 ww_bgm_start(u32 ja_id);                // ww/sound.cpp
 namespace {
 
 bool env_on(const char* n) { return std::getenv(n) != nullptr; }
@@ -113,7 +113,7 @@ void dump_group(dMsgObject_c* mo) {
   const u32 n =
       *(reinterpret_cast<BE(u16)*>(reinterpret_cast<char*>(dt) + 0x28));
   const u8* dat = reinterpret_cast<const u8*>(info) + info->header.size;
-  const u32 datSize =
+  const u32 dat_size =
       *(const_cast<BE(u32)*>(reinterpret_cast<const BE(u32)*>(dat + 4)));
   zm::dev("msgdump: group {} entries {}",
           static_cast<int>(dMsgObject_getGroupID()), n);
@@ -122,14 +122,14 @@ void dump_group(dMsgObject_c* mo) {
     const u8* t = dat + 8 + static_cast<u32>(e.string_offset);
     zm::dev("msgdump: id {} label {} box {} | {}",
             static_cast<u32>(e.message_id), static_cast<u32>(e.event_label_id),
-            static_cast<int>(e.box_kind), msg_text(t, dat + datSize));
+            static_cast<int>(e.box_kind), msg_text(t, dat + dat_size));
   }
   // the flow (FLW1): every node; message nodes name their message's INF1 entry
   // (and its id)
-  const u32 nSec =
+  const u32 n_sec =
       *(reinterpret_cast<BE(u32)*>(reinterpret_cast<char*>(dt) + 0xC));
   u32 off = 0x20;
-  for (u32 si = 0; si < nSec; ++si) {
+  for (u32 si = 0; si < n_sec; ++si) {
     const u8* sec = reinterpret_cast<const u8*>(dt) + off;
     const u32 size =
         *(const_cast<BE(u32)*>(reinterpret_cast<const BE(u32)*>(sec + 4)));
@@ -137,15 +137,15 @@ void dump_group(dMsgObject_c* mo) {
       break;
     }
     if (std::memcmp(sec, "FLW1", 4) == 0) {
-      const u16 nNodes =
+      const u16 n_nodes =
           *(const_cast<BE(u16)*>(reinterpret_cast<const BE(u16)*>(sec + 8)));
-      const u16 nEdges =
+      const u16 n_edges =
           *(const_cast<BE(u16)*>(reinterpret_cast<const BE(u16)*>(sec + 10)));
       const u8* nodes = sec + 0x10;
       const BE(u16)* edges =
-          reinterpret_cast<const BE(u16)*>(nodes + nNodes * 8);
-      zm::dev("flowdump: nodes {} edges {}", nNodes, nEdges);
-      for (u32 i = 0; i < nNodes; ++i) {
+          reinterpret_cast<const BE(u16)*>(nodes + n_nodes * 8);
+      zm::dev("flowdump: nodes {} edges {}", n_nodes, n_edges);
+      for (u32 i = 0; i < n_nodes; ++i) {
         const u8* nd = nodes + i * 8;
         const u16 a = (static_cast<u16>(nd[2]) << 8) | nd[3],
                   b = (static_cast<u16>(nd[4]) << 8) | nd[5],
@@ -563,10 +563,10 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
                          ? static_cast<int>(kn->mEvtId)
                          : -1;
       const char* name = dComIfGp_getEventManager().getRunEventName();
-      const bool lessonEv =
+      const bool lesson_ev =
           name != nullptr && (std::strstr(name, "_EXPLAIN") != nullptr ||
                               std::strstr(name, "SKILL_GET") != nullptr);
-      if (lessonEv && s_evId != ev) {
+      if (lesson_ev && s_evId != ev) {
         s_evId = ev;
         cXyz d = pl->current.pos - kn->current.pos;
         d.y = 0.0f;
@@ -585,7 +585,7 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
               name, dist);
         }
       }
-      if (!lessonEv) {
+      if (!lesson_ev) {
         s_evId = -2;
       }
     }
@@ -596,15 +596,15 @@ void on_kn_execute_post(ModContext*, void* args, void*, void*) {
     // shells: their WW arrows and effects go with them; a new one is nocked
     // when he aims again).
     static bool s_evPrev = false;
-    const bool evNow = dComIfGp_event_runCheck();
-    if (ww_lessons() && evNow && !s_evPrev && pl != nullptr) {
+    const bool ev_now = dComIfGp_event_runCheck();
+    if (ww_lessons() && ev_now && !s_evPrev && pl != nullptr) {
       const int n = ww::zm_drop_arrows_now();
       if (n > 0) {
         zm::dev("shade: his event began: {} WW arrow / arrow effect(s) removed",
                 n);
       }
     }
-    s_evPrev = evNow;
+    s_evPrev = ev_now;
     // (lab trace: in his events, every second: his facing vs the player's
     // direction, the distance)
     static int s_tr = 0;

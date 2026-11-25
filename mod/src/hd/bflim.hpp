@@ -13,9 +13,9 @@ struct BflimImage {
 };
 
 // Decodes a BFLIM to RGBA8. BC5 layout textures are luminance (R) + alpha (G):
-// rgba = (L, L, L, A). pitchOverride (elements; 0 = derived from the image
+// rgba = (L, L, L, A). pitch_override (elements; 0 = derived from the image
 // size) is for checking the derivation.
-BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride = 0);
+BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override = 0);
 
 }  // namespace hd
 

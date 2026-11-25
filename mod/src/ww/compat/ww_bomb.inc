@@ -48,8 +48,8 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   // TP: his hands
   cXyz pos(0.5f * (l[0][3] + r[0][3]), 0.5f * (l[1][3] + r[1][3]),
            0.5f * (l[2][3] + r[2][3]));
-  const u8 tpItem = ::dComIfGp_getSelectItem(btn);
-  if (tpItem == ::dItemNo_POKE_BOMB_e) {
+  const u8 tp_item = ::dComIfGp_getSelectItem(btn);
+  if (tp_item == ::dItemNo_POKE_BOMB_e) {
     // a bombling: TP's own, set down on the ground (below: procZmBombPut). It
     // can't be held: TP's bombling looks for the floor within 100 below it as
     // it is made (daNbomb_c::create) and blows up without one - made at his
@@ -57,20 +57,20 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     s_zmBombPutBtn = btn;
     return nullptr;
   }
-  fopAc_ac_c* bomb = tpItem == ::dItemNo_WATER_BOMB_e
+  fopAc_ac_c* bomb = tp_item == ::dItemNo_WATER_BOMB_e
                          ? ::dBomb_c::createWaterBombPlayer(&pos)
                          : ::dBomb_c::createNormalBombPlayer(&pos);
   if (bomb != nullptr) {
     ++::daAlink_getAlinkActorClass()->mActiveBombNum;  // TP: mActiveBombNum++
     // his WW look (below) on normal bombs; Water Bombs stay TP's own (user:
     // Wind Waker has none)
-    if (tpItem != ::dItemNo_WATER_BOMB_e) {
+    if (tp_item != ::dItemNo_WATER_BOMB_e) {
       zm_bomb_register(bomb);
     }
   }
   ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
-            tpItem == ::dItemNo_WATER_BOMB_e ? "water" : "normal", int(tpItem),
-            btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
+            tp_item == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
+            int(tp_item), btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
   return bomb;
 }
 
@@ -178,7 +178,7 @@ bool zm_bomb_is_his_ptr(const void* p) {
 
 // His bomb's model in TP's bomb's place, WW's fuse colour: tww draw_norm (brk
 // frame = end - rest + 2; TP's fuse counts the same way, frames left)
-void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
+void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
   if (b == nullptr || b->model == nullptr) {
     return;
@@ -188,13 +188,13 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tpBaseMtx, int framesLeft) {
     const char* v = std::getenv("ZM_DEV_BOMB_DROP");
     return v ? f32(std::atof(v)) : 0.0f;
   }();
-  mDoMtx_stack_c::copy(tpBaseMtx);
+  mDoMtx_stack_c::copy(tp_base_mtx);
   mDoMtx_stack_c::transM(0.0f, -s_drop, 0.0f);
   b->model->setBaseTRMtx(mDoMtx_stack_c::get());
   J3DAnmTevRegKey* brk = daPy_getPlayerLinkActorClass()->getBombBrk();
   if (brk != nullptr) {
     const s16 end = brk->getFrameMax();
-    f32 frame = f32(end - framesLeft + 2);
+    f32 frame = f32(end - frames_left + 2);
     if (frame < 0.0f) {
       frame = 0.0f;
     } else if (frame >= end) {

@@ -121,9 +121,9 @@ bool zm_dead_shell(fopAc_ac_c* shell) {
   return false;
 }
 
-// tpAlive: TP's scene is still there (not a scene change), so the shell is
+// tp_alive: TP's scene is still there (not a scene change), so the shell is
 // deleted now as well.
-void zm_actor_free(HostedActor& h, bool tpAlive) {
+void zm_actor_free(HostedActor& h, bool tp_alive) {
   if (h.name == fpcNm_BOOMERANG_e) {
     daBoomerang_c* b = (daBoomerang_c*)h.actor;
     daBoomerang_Delete(b);
@@ -167,7 +167,7 @@ void zm_actor_free(HostedActor& h, bool tpAlive) {
   JKRHeap::free(h.mem, mDoExt_getGameHeap());
   if (h.shell) {
     g_deadShells[g_deadShellNext++ % 8] = fopAcM_GetID(h.shell);
-    if (tpAlive) {
+    if (tp_alive) {
       if (h.name == fpcNm_BOOMERANG_e) {
         ::zm::tp_boomerang_delete(h.shell);
       } else {
@@ -598,14 +598,14 @@ bool s_boomSpot[BOOMERANG_LOCK_MAX] = {};
 cXyz s_boomSpotPos[BOOMERANG_LOCK_MAX];
 }  // namespace
 
-void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sightBg) {
+void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   if (b->mLockCnt == 0) {
     // WW cleared its locks (resetLockActor)
     for (bool& s : s_boomSpot) {
       s = false;
     }
   }
-  if (!sightBg || b->mLockCnt >= BOOMERANG_LOCK_MAX) {
+  if (!sight_bg || b->mLockCnt >= BOOMERANG_LOCK_MAX) {
     return;
   }
   // TP's R prompt while the dot is on something R can lock

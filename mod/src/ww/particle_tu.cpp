@@ -138,7 +138,7 @@ dPa_control_c* ww_particle_control() { return g_particleControl; }
 
 // dev: each WW particle ID's first spawn (which moves use which effects, and
 // whether they exist)
-JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
+JPABaseEmitter* ww_particle_trace(u16 particle_id, JPABaseEmitter* emitter) {
   // dev ZM_DEV_NOPTCL=id,id..: those particles are not shown (which emitter
   // draws what)
   static const std::vector<u16> s_off = [] {
@@ -157,14 +157,14 @@ JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
     return v;
   }();
   if (emitter &&
-      std::find(s_off.begin(), s_off.end(), particleID) != s_off.end()) {
+      std::find(s_off.begin(), s_off.end(), particle_id) != s_off.end()) {
     emitter->becomeInvalidEmitter();
     return nullptr;
   }
   static std::vector<u16> s_seen;
-  if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {
-    s_seen.push_back(particleID);
-    ::zm::dev("WW particle {:#06x} first spawn: {}", particleID,
+  if (std::find(s_seen.begin(), s_seen.end(), particle_id) == s_seen.end()) {
+    s_seen.push_back(particle_id);
+    ::zm::dev("WW particle {:#06x} first spawn: {}", particle_id,
               emitter ? "ok" : "no emitter");
   }
   return emitter;
@@ -278,10 +278,10 @@ void ww_particles_calc() {
 }
 
 // Draw phase: queues WW's particles into TP's translucent list, sorted at
-// sortPos.
-void ww_particles_queue(cXyz sortPos) {
+// sort_pos.
+void ww_particles_queue(cXyz sort_pos) {
   if (ww::g_particleControl) {
-    ::dComIfGd_entryZSortXluList(&ww::g_particlePacket, sortPos);
+    ::dComIfGd_entryZSortXluList(&ww::g_particlePacket, sort_pos);
   }
 }
 

@@ -253,7 +253,7 @@ void lab_table_dump() {
     return;
   }
   const int n = t[0x0B];
-  int withMagic = 0;
+  int with_magic = 0;
   for (int i = 0; i < n; ++i) {
     const u8* row = t + 0x10 + i * 16;
     int s = 0, l = 0;
@@ -261,13 +261,13 @@ void lab_table_dump() {
       s += row[k] == 8, l += row[k] == 9;
     }
     if (s || l) {
-      ++withMagic;
+      ++with_magic;
       zm::dev(
           "table {}: small magic x{} large magic x{} ({:02x} {:02x} {:02x} {:02x} ...)",
           i, s, l, row[0], row[1], row[2], row[3]);
     }
   }
-  zm::dev("tables: {} of {} hold magic", withMagic, n);
+  zm::dev("tables: {} of {} hold magic", with_magic, n);
 }
 
 // ZM_DEV_MAGICSAVE=frames: writes the game to its memory card slot that many

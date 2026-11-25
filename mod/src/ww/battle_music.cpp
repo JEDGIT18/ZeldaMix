@@ -23,13 +23,13 @@
 
 namespace zm {
 
-u32 ww_music_start(int index, f32 fadeSeconds);  // ww/sound.cpp
-u32 ww_bgm_start(u32 jaId);  // ww/sound.cpp: WW music by its JA_BGM id
-bool link_tp_mode();         // TP Link chosen (Switch Link)
+u32 ww_music_start(int index, f32 fade_seconds);  // ww/sound.cpp
+u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
+bool link_tp_mode();          // TP Link chosen (Switch Link)
 void ww_music_level(u32 handle, f32 level);  // ww/sound.cpp
-void ww_music_stop(u32 handle, f32 fadeSeconds);
+void ww_music_stop(u32 handle, f32 fade_seconds);
 // ww/sound.cpp
-void ww_music_layer(u32 handle, int child, f32 volume, f32 fadeSeconds);
+void ww_music_layer(u32 handle, int child, f32 volume, f32 fade_seconds);
 void ww_music_volume(f32 volume);
 
 namespace {
@@ -162,12 +162,12 @@ u16 ww_sound_read_child_port(u32 handle, int child, int port);
 
 // A sword hit landed: the battle theme answers with a phrase in its current
 // section (WW's JAIZelBasic::bgmHitSound, not decompiled in tww; behaviour from
-// Wind Waker HD). hitId as tww's cc_at_check picks it: 0 normal, 1 combo 3rd
+// Wind Waker HD). hit_id as tww's cc_at_check picks it: 0 normal, 1 combo 3rd
 // hit, 4 combo 4th, 2 jump attack, 3 parry-style cuts. The theme's root track
 // plays phrase table [(port 9 - 1) + (port 10 - 1) * 11]: port 9 = the hit's
 // phrase slot (random within its group), port 10 = the section its track 1
 // publishes in its port 10.
-void ww_battle_music_hit(int hitId) {
+void ww_battle_music_hit(int hit_id) {
   // (the miniboss theme's phrase table works the same way)
   const u32 music = g_mbossMusic ? g_mbossMusic : g_battleMusic;
   if (!music) {
@@ -179,7 +179,7 @@ void ww_battle_music_hit(int hitId) {
     return (s_rand >> 16) % n;
   };
   u16 slot;
-  switch (hitId) {
+  switch (hit_id) {
     case 1: slot = static_cast<u16>(5 + rnd(2)); break;
     case 2: slot = 9; break;
     case 3: slot = static_cast<u16>(10 + rnd(2)); break;
@@ -190,12 +190,12 @@ void ww_battle_music_hit(int hitId) {
   // section first: the root reads port 9 to start
   ww_sound_write_port(music, 10, section);
   ww_sound_write_port(music, 9, slot);
-  ::zm::dev("WW battle music hit: id {} slot {} section {}", hitId, slot,
+  ::zm::dev("WW battle music hit: id {} slot {} section {}", hit_id, slot,
             section);
 }
 
-// Once per frame (daAlink execute hook). wwActive: WW Link ran this frame.
-void ww_battle_music_frame(bool wwActive) {
+// Once per frame (daAlink execute hook). ww_active: WW Link ran this frame.
+void ww_battle_music_frame(bool ww_active) {
   // TP's audio manager through its exported pointer (JASGlobalInstance
   // singletons aren't shared with mods)
   Z2AudioMgr* audio = Z2AudioMgr::getInterface();
@@ -208,10 +208,10 @@ void ww_battle_music_frame(bool wwActive) {
   music_mix_trace(seq);
   const u32 sub = seq->getSubBgmID();
   static u32 s_sub = 0xFFFFFFFF, s_main = 0xFFFFFFFF;
-  if (const u32 mainId = seq->getMainBgmID();
-      sub != s_sub || mainId != s_main) {
-    ::zm::dev("TP music: main {:#x} sub {:#x}", mainId, sub);
-    s_sub = sub, s_main = mainId;
+  if (const u32 main_id = seq->getMainBgmID();
+      sub != s_sub || main_id != s_main) {
+    ::zm::dev("TP music: main {:#x} sub {:#x}", main_id, sub);
+    s_sub = sub, s_main = main_id;
   }
   // a miniboss fight: WW's theme for the whole of it (TP's scenes and the wolf
   // in it included), TP's track silent under it
@@ -236,11 +236,11 @@ void ww_battle_music_frame(bool wwActive) {
     mboss_layers(false);
     tp_music_mute(seq->getSubBgmHandle(), true);
   }
-  const bool tpBattle =
+  const bool tp_battle =
       sub == Z2BGM_BATTLE_NORMAL || sub == Z2BGM_BATTLE_TWILIGHT;
   // stopBattleBgm: TP's battle music is fading out
   const bool ending = seq->mBattleSeqCount != 0;
-  if (wwActive && tpBattle && !ending) {
+  if (ww_active && tp_battle && !ending) {
     if (!g_battleMusic) {
       g_battleMusic = ww_music_start(kWwBattleTheme, 0.0f);
       g_battleLevel = 0.0f;
@@ -260,15 +260,15 @@ void ww_battle_music_frame(bool wwActive) {
         g_battleMusic,
         ending ? static_cast<f32>(seq->mBattleSeqCount) / 30.0f : 1.0f);
     g_battleMusic = 0;
-    ::zm::dev("WW battle music: off ({})", ending     ? "battle over"
-                                           : wwActive ? "TP battle music gone"
-                                                      : "TP Link back");
+    ::zm::dev("WW battle music: off ({})", ending      ? "battle over"
+                                           : ww_active ? "TP battle music gone"
+                                                       : "TP Link back");
   }
   // TP's battle music stays silent under WW's (TP's own fade-out included)
   // while WW Link plays
-  if (tpBattle) {
+  if (tp_battle) {
     tp_music_mute(seq->getSubBgmHandle(),
-                  wwActive && (g_battleMusic || ending));
+                  ww_active && (g_battleMusic || ending));
   }
 }
 

@@ -138,26 +138,26 @@ u8 telescope_scope_status() { return g_step == 11 ? kScopeActive : 0; }
 // tips the view (speed 512 x stick^2 / zoom, TP's pitch limits, Dusklight's
 // invert / mouse / gyro settings), TP's camera follows his camera angles. His
 // WW angles in, TP's out. The pan sound as TP's execute plays it.
-bool telescope_look(s16* shapeY, s16* bodyX) {
+bool telescope_look(s16* shape_y, s16* body_x) {
   daAlink_c* a = daAlink_getAlinkActorClass();
   // (in his execute)
   if (a == nullptr || link_tp_mode() ||
       !dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
     return false;
   }
-  a->shape_angle.y = *shapeY;
+  a->shape_angle.y = *shape_y;
   if (!g_lookOn) {
     g_lookX = 0;  // (TP Link starts level: his body angle X)
   }
   g_lookOn = true;
   a->mBodyAngle.x = g_lookX;
   a->field_0x310a = g_lookX;
-  a->field_0x310c = *shapeY;
+  a->field_0x310c = *shape_y;
   // (TP setStickData)
   a->mStickValue = a->mMoveValue = mDoCPd_c::getStickValue(PAD_1);
   a->mStickAngle = static_cast<s16>(mDoCPd_c::getStickAngle3D(PAD_1) - -0x8000);
   a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
-  const s16 inY = *shapeY, inX = g_lookX;
+  const s16 in_y = *shape_y, in_x = g_lookX;
   // (TP: only once its camera is in the view, attention 0x10)
   const BOOL ok = a->setBodyAngleToCamera();
   static int s_n = 0;
@@ -167,9 +167,9 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
         static_cast<int>(static_cast<u16>(a->mStickAngle)),
         static_cast<unsigned>(dComIfGp_getCameraAttentionStatus(0)),
         static_cast<int>(a->field_0x317c),
-        static_cast<int>(static_cast<u16>(inY)),
+        static_cast<int>(static_cast<u16>(in_y)),
         static_cast<int>(static_cast<u16>(a->shape_angle.y)),
-        static_cast<int>(static_cast<u16>(inX)),
+        static_cast<int>(static_cast<u16>(in_x)),
         static_cast<int>(static_cast<u16>(a->mBodyAngle.x)));
   }
   if (!ok) {
@@ -182,16 +182,16 @@ bool telescope_look(s16* shapeY, s16* bodyX) {
   }
   // (TP clears it at its execute's end, which doesn't run for him)
   a->offEndResetFlg2(daPy_py_c::ERFLG2_UNK_20);
-  *shapeY = a->shape_angle.y;
-  *bodyX = g_lookX = a->mBodyAngle.x;
+  *shape_y = a->shape_angle.y;
+  *body_x = g_lookX = a->mBodyAngle.x;
   return true;
 }
 
 // TP's camera reads Link's camera angles (daAlink_c::getCameraAngleX); while
 // the view runs, its pitch is the view's
-void telescope_cam_x(s16* camX) {
+void telescope_cam_x(s16* cam_x) {
   if (g_lookOn && dComIfGp_checkPlayerStatus0(0, kTelescopeLook)) {
-    *camX = g_lookX;
+    *cam_x = g_lookX;
   }
 }
 
@@ -300,10 +300,10 @@ void telescope_draw_view() {
   const f32 right = mDoGph_gInf_c::getMaxXF(),
             bottom = mDoGph_gInf_c::getMaxYF();
   const f32 cx = FB_WIDTH_BASE / 2, cy = FB_HEIGHT_BASE / 2;
-  const f32 halfW = std::min(cx - left, right - cx),
-            halfH = std::min(cy - top, bottom - cy);
+  const f32 half_w = std::min(cx - left, right - cx),
+            half_h = std::min(cy - top, bottom - cy);
   // layout unit -> screen
-  const f32 s = std::min(2.0f * halfH / 720.0f, halfW / 530.0f);
+  const f32 s = std::min(2.0f * half_h / 720.0f, half_w / 530.0f);
   // the open / close wipe: the round mask from 3x to 1x (5 frames), then the
   // scope parts fade in (5 frames)
   f32 wipe = 1.0f, alpha = 1.0f;
@@ -354,17 +354,17 @@ void telescope_draw_view() {
   f32 px, py;
   pointer_at(zoom, &px, &py);
   // (N_Zoom_00 = bar centre + 51)
-  const f32 tipX = cx + (g_tune.barX + 51.0f + px) * s, tipY = cy - py * s;
+  const f32 tip_x = cx + (g_tune.barX + 51.0f + px) * s, tip_y = cy - py * s;
   if (s_pointer != nullptr) {
     s_pointer->setAlpha(a);
-    s_pointer->draw(tipX - 154.0f * bs, tipY - 28.0f * bs, 154.0f * bs,
+    s_pointer->draw(tip_x - 154.0f * bs, tip_y - 28.0f * bs, 154.0f * bs,
                     56.0f * bs, false, false, false);
   }
   if (JUTFont* font = mDoExt_getMesgFont()) {
     J2DPrint p(font, JUtility::TColor(255, 255, 255, a),
                JUtility::TColor(255, 255, 255, a));
     p.setFontSize(22.0f * bs, 22.0f * bs);
-    p.print(tipX - 125.0f * bs, tipY + 9.0f * bs, a, "x%d",
+    p.print(tip_x - 125.0f * bs, tip_y + 9.0f * bs, a, "x%d",
             static_cast<int>(zoom + 0.5f));
   }
 }

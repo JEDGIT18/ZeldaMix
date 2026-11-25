@@ -200,13 +200,13 @@ void run_draw_proc(dAttention_c* att) {
 
 // tww dAttDraw_c::draw: billboard at the attention position, in front of the
 // scene
-void draw_arrow(int slot, const cXyz& pos, Mtx invView) {
+void draw_arrow(int slot, const cXyz& pos, Mtx inv_view) {
   Arrow& a = g_cur.arrow[slot];
   if (!a.bckMade) {
     return;
   }
   mDoMtx_stack_c::transS(pos.x, pos.y + dev_lift(), pos.z);
-  mDoMtx_stack_c::concat(invView);
+  mDoMtx_stack_c::concat(inv_view);
   a.model->setBaseTRMtx(mDoMtx_stack_c::get());
   const f32 s = dev_scale();
   cXyz scale(s, s, s);
@@ -237,8 +237,8 @@ void ww_draw(dAttention_c* att) {
   if (dComIfGp_event_runCheck()) {
     return;
   }
-  Mtx invView;
-  cMtx_inverse(dComIfGd_getViewRotMtx(), invView);
+  Mtx inv_view;
+  cMtx_inverse(dComIfGd_getViewRotMtx(), inv_view);
   if (target) {
     const fpc_ProcID id = fopAcM_GetID(target);
     // no slide between targets
@@ -246,12 +246,12 @@ void ww_draw(dAttention_c* att) {
       g_cur.arrow[0].model->forgetMtx();
     }
     g_cur.lastDrawn = id;
-    draw_arrow(0, target->attention_info.position, invView);
+    draw_arrow(0, target->attention_info.position, inv_view);
     if (att->mLockonCount >= 2 && g_cur.arrow[1].colored) {
       int idx = att->mLockOnOffset == 0 ? att->mLockonCount - 1
                                         : att->mLockOnOffset - 1;
       if (fopAc_ac_c* prev = att->mLockOnList[idx].getActor()) {
-        draw_arrow(1, prev->attention_info.position, invView);
+        draw_arrow(1, prev->attention_info.position, inv_view);
       }
     }
     g_cur.drawId = id;
@@ -261,7 +261,7 @@ void ww_draw(dAttention_c* att) {
     if (fopAc_ac_c* a = fopAcM_SearchByID(g_cur.drawId)) {
       g_cur.drawPos = a->attention_info.position;
     }
-    draw_arrow(0, g_cur.drawPos, invView);
+    draw_arrow(0, g_cur.drawPos, inv_view);
   }
 }
 

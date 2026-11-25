@@ -47,11 +47,11 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
   // light 0: TP's light on Link (the one his toon body is shaded by), in view
   // space as GX lights are
   const ::J3DLightInfo* li = ww_actor_tevstr()->mLightObj.getLightInfo();
-  Vec lightPos = {li->mLightPosition.x, li->mLightPosition.y,
-                  li->mLightPosition.z};
-  MTXMultVec(cb->mDrawMtxPtr, &lightPos, &lightPos);
+  Vec light_pos = {li->mLightPosition.x, li->mLightPosition.y,
+                   li->mLightPosition.z};
+  MTXMultVec(cb->mDrawMtxPtr, &light_pos, &light_pos);
   GXLightObj light;
-  GXInitLightPos(&light, lightPos.x, lightPos.y, lightPos.z);
+  GXInitLightPos(&light, light_pos.x, light_pos.y, light_pos.z);
   GXInitLightColor(&light, GXColor{0xFF, 0xFF, 0xFF, 0xFF});
   GXInitLightAttn(&light, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
   GXLoadLightObjImm(&light, GX_LIGHT0);

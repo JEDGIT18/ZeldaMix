@@ -148,17 +148,17 @@ bool zm_wood_sword() {
   return ::dComIfGs_getSelectEquipSword() == ::dItemNo_WOOD_STICK_e;
 }
 
-u8 zm_wood_se(u8 tpSe) {
+u8 zm_wood_se(u8 tp_se) {
   // TP setSwordAtParam / setCylAtParam: checkWoodSwordEquip() and a sword hit
   // sound -> dCcD_SE_WOOD
   daPy_lk_c* b = ::zm::g_body;
   if (zm_wood_sword() && b != nullptr &&
       b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e &&
-      (tpSe == ::dCcD_SE_SWORD_STAB || tpSe == ::dCcD_SE_SWORD ||
-       tpSe == ::dCcD_SE_SWORD_RUN)) {
+      (tp_se == ::dCcD_SE_SWORD_STAB || tp_se == ::dCcD_SE_SWORD ||
+       tp_se == ::dCcD_SE_SWORD_RUN)) {
     return ::dCcD_SE_WOOD;
   }
-  return tpSe;
+  return tp_se;
 }
 
 // After his item models are placed (tww d_a_player_main.cpp, right after
@@ -374,7 +374,7 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
     return;
   }
   J3DModel* sword = ww::s_wood.model;
-  const bool inHand = ww::s_wood.inHand;
+  const bool in_hand = ww::s_wood.inHand;
   int k = 0;
   bool added = false;
   for (int i = 0; i < *n; ++i) {
@@ -384,11 +384,11 @@ void ww_wood_draw_list(J3DModel** list, bool* update, bool* effect, int* n) {
         m == b->mpPodmsModel) {
       continue;
     }
-    if (inHand && m == b->mpEquipItemModel &&
+    if (in_hand && m == b->mpEquipItemModel &&
         b->mEquipItem == ww::daPy_lk_c::daPyItem_SWORD_e) {
       m = sword;
     } else if (m == b->mpEquippedSwordModel) {
-      if (inHand) {
+      if (in_hand) {
         continue;  // (the Hero's hilt in his hand)
       }
       m = sword;

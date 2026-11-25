@@ -18,8 +18,8 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setGetSubBgm", void(daAlink_c*, int),
                    AlinkSetGetSubBgm);
 
 namespace zm {
-bool ww_link_shown();        // hooks.cpp: WW Link drawn this frame or last
-u32 ww_bgm_start(u32 jaId);  // ww/sound.cpp: WW music by its JA_BGM id
+bool ww_link_shown();         // hooks.cpp: WW Link drawn this frame or last
+u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
 // ww/sound.cpp
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);
 bool ww_sound_alive(u32 handle);  // ww/sound.cpp
@@ -89,9 +89,9 @@ bool start_ww_fanfare(u32 sub) {
 f32 g_zmFanfareGap = 1.5f;
 
 void ww_fanfare_frame() {
-  Z2AudioMgr* audioG = Z2AudioMgr::getInterface();
-  if (audioG && (g_waitTpEnd || g_gapLeft > 0)) {
-    Z2SeqMgr* seq = audioG;
+  Z2AudioMgr* audio_g = Z2AudioMgr::getInterface();
+  if (audio_g && (g_waitTpEnd || g_gapLeft > 0)) {
+    Z2SeqMgr* seq = audio_g;
     JAISoundHandle* main = seq->getMainBgmHandle();
     if (g_waitTpEnd && !seq->mFanfareHandle && g_fanfare == 0) {
       g_waitTpEnd = false;

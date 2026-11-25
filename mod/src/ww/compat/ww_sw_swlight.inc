@@ -79,7 +79,7 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
           const u32 st = u32(sw->field_0xae0) | (u32(sw->field_0xae6) << 8) |
                          (u32(on) << 16) | 0x1000000u;
           if (st != s_state[s_n]) {
-            auto hitInfo = [](dCcD_Sph& s) -> u32 {
+            auto hit_info = [](dCcD_Sph& s) -> u32 {
               if (!s.ChkTgHit()) {
                 return 0;
               }
@@ -92,8 +92,8 @@ void ww_lab_swlight(daAlink_c* alink, daPy_lk_c* b) {
                 "swlight: {} (swbit {:#x}) mode {} hit bits {} switch {} (tg0 {:#x} tg1 {:#x}) at "
                 "({:.0f}, {:.0f}, {:.0f}) dist {:.0f}",
                 s_n, sw->getSwbit(), int(sw->field_0xae0), int(sw->field_0xae6),
-                on ? "ON" : "off", hitInfo(sw->mTgSph[0]),
-                hitInfo(sw->mTgSph[1]), sw->current.pos.x, sw->current.pos.y,
+                on ? "ON" : "off", hit_info(sw->mTgSph[0]),
+                hit_info(sw->mTgSph[1]), sw->current.pos.x, sw->current.pos.y,
                 sw->current.pos.z,
                 sw->current.pos.abs(
                     ::daAlink_getAlinkActorClass()->current.pos));

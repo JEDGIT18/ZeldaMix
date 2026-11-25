@@ -58,7 +58,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   bool order = false;
   // TALKTO=profile,n[,angle]: a talk with the nearest of that profile
   static int s_talkLine = 0, s_talkAngle = 0;
-  int talkTo = 0;
+  int talk_to = 0;
   ++s_frames;
   if (s_env != nullptr && !s_envDone &&
       s_frames >= int(std::atof(s_env) * 30.0f)) {
@@ -81,7 +81,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
               n != s_talkLine) {
             s_talkAngle = angle;
             if (s_talkLine != 0 || n != 0) {
-              talkTo = prof;
+              talk_to = prof;
             }
             s_talkLine = n;
           }
@@ -96,18 +96,18 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
   static fpc_ProcID s_talkId = fpcM_ERROR_PROCESS_ID_e;
   static int s_talkWait = 0;
   static int s_pendTalk = 0;  // (kept until no event runs)
-  if (talkTo != 0) {
-    s_pendTalk = talkTo;
+  if (talk_to != 0) {
+    s_pendTalk = talk_to;
   }
-  talkTo = ::dComIfGp_event_runCheck() ? 0 : s_pendTalk;
-  if (talkTo != 0) {
+  talk_to = ::dComIfGp_event_runCheck() ? 0 : s_pendTalk;
+  if (talk_to != 0) {
     s_pendTalk = 0;
     struct Find {
       s16 name;
       cXyz from;
       fopAc_ac_c* best;
       f32 d;
-    } find{s16(talkTo), alink->current.pos, nullptr, 0.0f};
+    } find{s16(talk_to), alink->current.pos, nullptr, 0.0f};
     ::fopAcIt_Judge(
         [](void* ac, void* data) -> void* {
           Find* f = (Find*)data;
@@ -139,7 +139,7 @@ void zm_headturn_lab(::daAlink_c* alink, daPy_lk_c* body) {
       s_talkId = fopAcM_GetID(find.best);
       s_talkWait = 20;
     }
-    ::zm::dev("headturn lab: put by {:#x} ({}), angle {}", talkTo,
+    ::zm::dev("headturn lab: put by {:#x} ({}), angle {}", talk_to,
               find.best != nullptr ? 1 : 0, s_talkAngle);
   }
   if (s_talkId != fpcM_ERROR_PROCESS_ID_e && --s_talkWait <= 0 &&

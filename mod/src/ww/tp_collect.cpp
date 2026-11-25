@@ -299,8 +299,8 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
   J2DPane* save = c->mpScreen->search(MULTI_CHAR('save_n'));
   J2DPane* opt = c->mpScreen->search(MULTI_CHAR('option_n'));
   g_button = nullptr;
-  const bool wasOnButton = dMeter2Info_getCollectCursorPosX() == kX &&
-                           dMeter2Info_getCollectCursorPosY() == kY;
+  const bool was_on_button = dMeter2Info_getCollectCursorPosX() == kX &&
+                             dMeter2Info_getCollectCursorPosY() == kY;
   if (row && save && opt) {
     // centred between Save and Options, level with them: Save's own box (a J2D
     // box is relative to its pane's translation), at the middle of the two
@@ -332,7 +332,7 @@ void on_screen_set(ModContext*, void* args, void*, void*) {
     c->mpSelPm[kX][kY] = JKR_NEW CPaneMgr(c->mpScreen, kTag, 0, nullptr);
     // closed on it: opens on it again, as TP's own places (TP reset it to its
     // first)
-    if (wasOnButton) {
+    if (was_on_button) {
       c->mCursorX = kX;
       c->mCursorY = kY;
       c->field_0x259 = kX;
@@ -368,11 +368,11 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
   dMenu_Collect2D_c* c = mods::arg<dMenu_Collect2D_c*>(args, 0);
   const u8 ox = c->mCursorX, oy = c->mCursorY;
   // (TP's left / right repeat timer: set when a left / right fires)
-  const s16 xWait = c->mpStick->field_0x0e;
+  const s16 x_wait = c->mpStick->field_0x0e;
   CollectCursorMove::g_orig(c);
-  const s16 xWaitNow = c->mpStick->field_0x0e;
+  const s16 x_wait_now = c->mpStick->field_0x0e;
   const bool fired =
-      xWaitNow > 0 && xWait <= 1 && (xWaitNow != xWait || xWait == 0);
+      x_wait_now > 0 && x_wait <= 1 && (x_wait_now != x_wait || x_wait == 0);
   if (c->mCursorX != ox || c->mCursorY != oy) {
     ::zm::dev("collect: cursor ({}, {}) -> ({}, {})", ox, oy, c->mCursorX,
               c->mCursorY);
@@ -396,13 +396,13 @@ void on_cursor_move(ModContext*, void* args, void*, void*) {
     return;
   }
   // (then TP's cursorMove played its cursor sound already)
-  const bool tpMoved = c->mCursorX != ox;
+  const bool tp_moved = c->mCursorX != ox;
   ::zm::dev("collect: cursor row 5 -> {} (Switch Link order){}", nx,
-            tpMoved ? "" : ", cursor sound");
+            tp_moved ? "" : ", cursor sound");
   c->mCursorX = nx;
   c->field_0x259 = ox;
   c->field_0x25a = oy;
-  if (!tpMoved) {
+  if (!tp_moved) {
     Z2GetAudioMgr()->seStart(Z2SE_SY_CURSOR_OPTION, nullptr, 0, 0, 1.0f, 1.0f,
                              -1.0f, -1.0f, 0);
   }
@@ -493,16 +493,16 @@ void on_draw(ModContext*, void* args, void*, void*) {
           ch = ' ';
         }
       }
-      size_t lineStart = 0, lastSpace = std::string::npos;
+      size_t line_start = 0, last_space = std::string::npos;
       for (size_t i = 0; i < text.size(); ++i) {
         if (text[i] == ' ') {
-          lastSpace = i;
+          last_space = i;
         }
-        if (i - lineStart >= 22 && lastSpace != std::string::npos &&
-            lastSpace > lineStart) {
-          text[lastSpace] = '\n';
-          lineStart = lastSpace + 1;
-          lastSpace = std::string::npos;
+        if (i - line_start >= 22 && last_space != std::string::npos &&
+            last_space > line_start) {
+          text[last_space] = '\n';
+          line_start = last_space + 1;
+          last_space = std::string::npos;
         }
       }
     }

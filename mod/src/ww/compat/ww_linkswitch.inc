@@ -224,7 +224,7 @@ void ls_to_ww(daAlink_c* a) {
   if (g_body) {
     ls_release_body();
   }
-  const int procBefore = int(a->mProcID);
+  const int proc_before = int(a->mProcID);
   ls_tp_items_gone(a);
   const bool sword = a->mEquipItem == 0x103;
   const bool boots = a->checkEquipHeavyBoots();
@@ -233,7 +233,7 @@ void ls_to_ww(daAlink_c* a) {
     a->setHeavyBoots(0);
   }
   ls_tp_quiet(a);
-  ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", procBefore,
+  ::zm::dev("link switch: TP Link proc {:#x} -> {:#x} (quiet)", proc_before,
             int(a->mProcID));
   ls_save_byte() &= u8(~1);
   g_lsReleaseIn = 0;
@@ -355,27 +355,27 @@ void link_switch_after(daAlink_c* a, const char* why) {
         g_body->current.pos.z, g_body->speedF, int(g_body->mCurProc));
     --g_pvAfterTrace;
   }
-  const char* whyNot = "";
+  const char* why_not = "";
   bool ok;
   if (::dComIfGp_event_runCheck()) {
-    ok = false, whyNot = "event";
+    ok = false, why_not = "event";
   } else if (link_tp_mode()) {
     ok = why != nullptr && std::strcmp(why, "TP Link") == 0 &&
-         ls_tp_on_ground(a, &whyNot);
-    if (!ok && !*whyNot) {
-      whyNot = why ? why : "?";
+         ls_tp_on_ground(a, &why_not);
+    if (!ok && !*why_not) {
+      why_not = why ? why : "?";
     }
   } else {
     ok = ww_link_active() && g_body != nullptr &&
-         !ls_tp_busy(a, &whyNot, false) && ls_ww_on_ground(g_body, &whyNot);
-    if (!ok && !*whyNot) {
-      whyNot = why ? why : "not run by WW";
+         !ls_tp_busy(a, &why_not, false) && ls_ww_on_ground(g_body, &why_not);
+    if (!ok && !*why_not) {
+      why_not = why ? why : "not run by WW";
     }
   }
   // lab: the button greyed (its look)
   static const bool s_grey = std::getenv("ZM_DEV_LINKGREY") != nullptr;
   if (s_grey) {
-    ok = false, whyNot = "lab: ZM_DEV_LINKGREY";
+    ok = false, why_not = "lab: ZM_DEV_LINKGREY";
   }
   // lab: tuning line LSMOVE=x,y,z,yawDeg puts TP Link there (when the line
   // changes)
@@ -414,14 +414,14 @@ void link_switch_after(daAlink_c* a, const char* why) {
     }
     s_last = st;
   }
-  if (ok != g_lsOk || (!ok && std::strcmp(whyNot, g_lsWhyNot) != 0)) {
+  if (ok != g_lsOk || (!ok && std::strcmp(why_not, g_lsWhyNot) != 0)) {
     static int s_n = 0;
     if (s_n++ < 400) {
-      ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", whyNot);
+      ::zm::dev("link switch: {}{}", ok ? "allowed" : "not allowed: ", why_not);
     }
   }
   g_lsOk = ok;
-  g_lsWhyNot = whyNot;
+  g_lsWhyNot = why_not;
 }
 
 // ---- The Collection screen's preview of the active Link (user: WW Link = the

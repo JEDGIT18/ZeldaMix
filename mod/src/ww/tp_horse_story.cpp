@@ -614,9 +614,9 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         const cXyz spot =
             s_foe->current.pos +
             cXyz(cM_scos(by), 0.0f, -cM_ssin(by)) * (160.0f * s_side);
-        const cXyz toSpot = spot - a->current.pos;
-        const cXyz d = toSpot.absXZ() > 60.0f
-                           ? toSpot
+        const cXyz to_spot = spot - a->current.pos;
+        const cXyz d = to_spot.absXZ() > 60.0f
+                           ? to_spot
                            : s_foe->current.pos - a->current.pos;
         const s16 ly = a->shape_angle.y;
         const f32 f = d.x * cM_ssin(ly) + d.z * cM_scos(ly),
@@ -782,18 +782,18 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
         back(-cM_ssin(gy), 0.0f, -cM_scos(gy));
     // (stunned: to whichever side of him is nearer, 420 off - not into his
     // horse)
-    const cXyz toHs = h->current.pos - s_ganon->current.pos;
-    const f32 sideSign =
-        (toHs.x * right.x + toHs.z * right.z) >= 0.0f ? 1.0f : -1.0f;
+    const cXyz to_hs = h->current.pos - s_ganon->current.pos;
+    const f32 side_sign =
+        (to_hs.x * right.x + to_hs.z * right.z) >= 0.0f ? 1.0f : -1.0f;
     const cXyz aim =
-        piyo ? s_ganon->current.pos + right * (g_ganonSide * sideSign)
+        piyo ? s_ganon->current.pos + right * (g_ganonSide * side_sign)
              : s_ganon->current.pos + back * 900.0f + right * 300.0f;
     const cXyz da = aim - h->current.pos;
     const f32 afwd = da.x * cM_ssin(y) + da.z * cM_scos(y),
               aleft = da.x * cM_scos(y) - da.z * cM_ssin(y);
     hx = std::clamp(-std::atan2(aleft, std::max(1.0f, afwd)) * 1.5f, -1.0f,
                     1.0f);
-    const cXyz toH = h->current.pos - s_ganon->current.pos;
+    const cXyz to_h = h->current.pos - s_ganon->current.pos;
     // (lab ZM_DEV_GANONPILOT=dodgeDist,dodgeAngle)
     static f32 s_gp[2] = {6000.0f, 12288.0f};
     if (static bool s_rd = false; !s_rd) {
@@ -808,14 +808,14 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     const bool front =
         std::abs(static_cast<s16>(cM_atan2s(dgf.x, dgf.z) - y)) < 0x2AAA;
     const bool charging =
-        !piyo && front && toH.absXZ() < s_gp[0] &&
-        std::abs(static_cast<s16>(cM_atan2s(toH.x, toH.z) - gy)) < s_gp[1];
+        !piyo && front && to_h.absXZ() < s_gp[0] &&
+        std::abs(static_cast<s16>(cM_atan2s(to_h.x, to_h.z) - gy)) < s_gp[1];
     // (the side picked once per charge: away from him, kept)
     static f32 s_dodge = 0.0f;
     if (charging) {
       if (s_dodge == 0.0f) {
         // (him to her left: +)
-        const f32 gleft = -toH.x * cM_scos(y) + toH.z * cM_ssin(y);
+        const f32 gleft = -to_h.x * cM_scos(y) + to_h.z * cM_ssin(y);
         s_dodge = gleft > 0.0f ? -1.0f : 1.0f;
       }
       hx = s_dodge;
@@ -849,7 +849,7 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
     static f32 s_piyoSide = 1.0f;
     if (piyo) {
       if (s_piyoT == 0) {
-        const f32 gl = -toH.x * cM_scos(y) + toH.z * cM_ssin(y);
+        const f32 gl = -to_h.x * cM_scos(y) + to_h.z * cM_ssin(y);
         s_piyoSide = gl > 0.0f ? -1.0f : 1.0f;
       }
       if (++s_piyoT < 36) {
@@ -859,14 +859,14 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
       s_piyoT = 0;
     }
     // (beside him at his pace)
-    if (piyo && s_piyoT >= 36 && toHs.absXZ() < 1200.0f) {
+    if (piyo && s_piyoT >= 36 && to_hs.absXZ() < 1200.0f) {
       hy = 0.6f;
     }
-    if (piyo && toHs.absXZ() < 650.0f && (s_g % 10) == 0) {
+    if (piyo && to_hs.absXZ() < 650.0f && (s_g % 10) == 0) {
       hold |= PAD_BUTTON_B;
       ::zm::dev(
           "auto ganon: B beside him at {:.0f} (Ganondorf speed {:.1f}, Epona {:.1f})",
-          toHs.absXZ(), s_ganon->speedF, h->speedF);
+          to_hs.absXZ(), s_ganon->speedF, h->speedF);
     }
     if (dComIfGp_event_runCheck() && (s_g % 30) == 0) {
       hold |= PAD_BUTTON_A;
@@ -1019,13 +1019,13 @@ bool zm_pad_auto(const char* name, unsigned& hold, float& hx, float& hy) {
   // against where she is from the middle of the narrow bridge she starts on:
   // his boar comes down its middle line, x 34800 on the Bridge of Eldin)
   if (fwd > s_p[0] + 500.0f) {
-    const f32 rightX = -cM_scos(y);
+    const f32 right_x = -cM_scos(y);
     // (the bridge's middle line: Bridge of Eldin x 34800 in F_SP102, Great
     // Bridge of Hylia x -93700 in F_SP121)
-    const f32 midX = std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0
-                         ? -93700.0f
-                         : 34800.0f;
-    s_side = (midX - h->current.pos.x) * rightX >= 0.0f ? 1.0f : -1.0f;
+    const f32 mid_x = std::strcmp(dComIfGp_getStartStageName(), "F_SP121") == 0
+                          ? -93700.0f
+                          : 34800.0f;
+    s_side = (mid_x - h->current.pos.x) * right_x >= 0.0f ? 1.0f : -1.0f;
   }
   if (fwd > s_p[1] && fwd < s_p[0]) {
     hx = s_side * s_p[2];

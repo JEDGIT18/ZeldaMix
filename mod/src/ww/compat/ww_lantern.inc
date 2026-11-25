@@ -472,11 +472,11 @@ void zm_lantern_frame(daPy_lk_c* b) {
   // frame so setLight()'s Z2SE_AL_KANTERA_BURNING loop follows the lantern.
   a->mVoiceReverbIntensity = ::dComIfGp_getReverb(fopAcM_GetRoomNo(a));
   if (a->mZ2Link.getKantera().isAlive()) {
-    const u32 mapInfo = (b->mAcch.ChkGroundHit() &&
-                         ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
-                            ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
-                            : 0;
-    a->mZ2Link.getKantera().framework(mapInfo, a->mVoiceReverbIntensity);
+    const u32 map_info = (b->mAcch.ChkGroundHit() &&
+                          ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd))
+                             ? ::dKy_pol_sound_get(&b->mAcch.m_gnd)
+                             : 0;
+    a->mZ2Link.getKantera().framework(map_info, a->mVoiceReverbIntensity);
   }
   if (s_lanternLightMode == 2) {
     a->mKandelaarFlamePos = at;
@@ -484,8 +484,8 @@ void zm_lantern_frame(daPy_lk_c* b) {
   a->setLight();
   a->mKandelaarFlamePos = flame;
   a->mProcID = proc;
-  const f32 lightAt[3] = {at.x, at.y, at.z},
-            lightFlame[3] = {flame.x, flame.y, flame.z};
+  const f32 light_at[3] = {at.x, at.y, at.z},
+            light_flame[3] = {flame.x, flame.y, flame.z};
   ::zm::lantern_light_set(s_lanternLightMode == 1 && zm_lantern_lit(),
-                          lightFlame, lightAt);
+                          light_flame, light_at);
 }

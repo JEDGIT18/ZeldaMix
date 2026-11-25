@@ -168,7 +168,7 @@ bool zm_elec_holds_death(const daPy_lk_c* b) {
 // Every frame of TP Link's execute, once it is known who runs him (hooks.cpp):
 // however the shock was cut short (TP took him over, another proc, no body, a
 // new scene's Link), its event ends and the camera goes on
-void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
+void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
   if (s_elecThrown &&
       (b == nullptr ||
        (b->mCurProc != daPy_lk_c::daPyProc_ELEC_DAMAGE_e &&
@@ -179,14 +179,14 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
   }
   // TP's fairy comes as soon as the event is over, in the throw
   // (checkDeadAction's else branch)
-  if (s_elecThrown && wwRan && ::dComIfGs_getLife() == 0 &&
+  if (s_elecThrown && ww_ran && ::dComIfGs_getLife() == 0 &&
       !::dComIfGp_event_runCheck() &&
       ::dComIfGs_checkBottle(::dItemNo_FAIRY_e)) {
     a->makeFairy(&b->current.pos, 0);
     ::dComIfGs_setBottleItemIn(::dItemNo_FAIRY_e, ::dItemNo_EMPTY_BOTTLE_e);
     ::zm::dev("elec: TP's fairy");
   }
-  if (s_elecOn && !(wwRan && b != nullptr &&
+  if (s_elecOn && !(ww_ran && b != nullptr &&
                     b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e &&
                     fopAcM_GetID(a) == s_elecOwner)) {
     s_elecOn = false;
@@ -203,7 +203,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool wwRan) {
       s_elecLarge = false;
     }
     ::zm::dev("elec: cut short (proc {}, WW ran {}, same Link {})",
-              b != nullptr ? int(b->mCurProc) : -1, int(wwRan), int(same));
+              b != nullptr ? int(b->mCurProc) : -1, int(ww_ran), int(same));
   }
   if (s_elecRelease > 0) {
     --s_elecRelease;

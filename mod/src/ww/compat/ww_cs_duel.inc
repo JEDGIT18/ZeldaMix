@@ -201,9 +201,9 @@ constexpr ZmCsPose kCsDuelPoses[] = {
      0},
 };
 
-bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc,
-                     int prm0, int& puppetAnm) {
-  if (key != s_csKey || puppetAnm != p.ww) {
+bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
+                     int prm0, int& puppet_anm) {
+  if (key != s_csKey || puppet_anm != p.ww) {
     s_csKey = key;
     if (p.item == 1 && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
       b->deleteEquipItem(FALSE);
@@ -216,9 +216,9 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc,
       b->deleteEquipItem(FALSE);
     }
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(p.ww), p.rate, p.from, -1, 5.0f);
-    puppetAnm = p.ww;
+    puppet_anm = p.ww;
     ::zm::dev("csduel: WW pose {:#x} for TP proc {:#x} prm0 {} (item {})", p.ww,
-              tpProc, prm0, p.item);
+              tp_proc, prm0, p.item);
   }
   b->m34C2 = 0;
   return true;
@@ -226,24 +226,24 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tpProc,
 
 // The event puppet (ww_puppet.inc): TP Link's proc now as a WW pose (a CSPOSE
 // line first). False: not one of these.
-bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
+bool zm_puppet_csduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
   for (int i = 0; i < s_csPoseN; ++i) {
     const ZmCsPose& p = s_csPoses[i];
-    if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
+    if (p.proc != tp_proc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }
     return zm_csduel_apply(
         b, p, i * 256 + (prm0 & 0xFF) + (p.ww << 16) + (int(p.from) << 25),
-        tpProc, prm0, puppetAnm);
+        tp_proc, prm0, puppet_anm);
   }
   int i = 0;
   for (const ZmCsPose& p : kCsDuelPoses) {
     ++i;
-    if (p.proc != tpProc || (p.prm0 >= 0 && p.prm0 != prm0)) {
+    if (p.proc != tp_proc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }
-    return zm_csduel_apply(b, p, 0x40000000 + i * 256 + (prm0 & 0xFF), tpProc,
-                           prm0, puppetAnm);
+    return zm_csduel_apply(b, p, 0x40000000 + i * 256 + (prm0 & 0xFF), tp_proc,
+                           prm0, puppet_anm);
   }
   s_csKey = -1;
   return false;
@@ -259,8 +259,8 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tpProc, int prm0, int& puppetAnm) {
 // sword's COMBO_KEN and his shield's COMBO_TATE at the body's frame, its
 // voices; from the frame TP's finish starts, where TP Link is. True: it runs
 // (the puppet stays out). Lab tuning line CSFIN=up,forward,startFrame.
-bool zm_csduel_finish(daPy_lk_c* b, int tpProc) {
-  if (tpProc != ::daAlink_c::PROC_GANON_FINISH) {
+bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
+  if (tp_proc != ::daAlink_c::PROC_GANON_FINISH) {
     if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
       // (his shield's own animation back: tww makeBgWait's ATNGSHA)
       if (J3DAnmTransform* bck = (J3DAnmTransform*)dComIfG_getObjectRes(

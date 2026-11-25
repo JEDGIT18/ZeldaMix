@@ -35,11 +35,11 @@ struct Texture {
 Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h);
 Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
 Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h,
-                 int intensityChannel, int alphaChannel);
+                 int intensity_channel, int alpha_channel);
 Bytes encode_ia4(const Bytes& rgba, uint32_t w, uint32_t h,
-                 int intensityChannel, int alphaChannel);
+                 int intensity_channel, int alpha_channel);
 // Lossless BC1 -> CMPR repack (blocks in row-major BC order).
-Bytes bc1_to_cmpr(const Bytes& bc1Blocks, uint32_t w, uint32_t h);
+Bytes bc1_to_cmpr(const Bytes& bc1_blocks, uint32_t w, uint32_t h);
 
 // ---- materials ----
 enum class MatKind {
@@ -139,11 +139,11 @@ struct Model {
 };
 
 // Builds draws/envelopes and converts vertices to the spaces J3D expects from
-// skinned shapes. materialOf maps a BFRES material index to an index into
+// skinned shapes. material_of maps a BFRES material index to an index into
 // model.materials.
 void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
-                        const std::vector<int>& materialOf,
-                        const std::vector<Mtx34>& bindWorld);
+                        const std::vector<int>& material_of,
+                        const std::vector<Mtx34>& bind_world);
 
 Bytes write_bmd(const Model& m);
 

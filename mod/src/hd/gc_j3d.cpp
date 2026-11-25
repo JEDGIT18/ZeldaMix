@@ -18,10 +18,10 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
     throw FormatError("not a RARC archive");
   }
   const size_t info = 0x20;
-  const size_t nodeOff = info + v.u32(info + 4);
-  const size_t entOff = info + v.u32(info + 0xC);
-  const size_t strOff = info + v.u32(info + 0x14);
-  const size_t dataBase = 0x20 + static_cast<size_t>(v.u32(0x0C));
+  const size_t node_off = info + v.u32(info + 4);
+  const size_t ent_off = info + v.u32(info + 0xC);
+  const size_t str_off = info + v.u32(info + 0x14);
+  const size_t data_base = 0x20 + static_cast<size_t>(v.u32(0x0C));
   std::vector<std::pair<std::string, Bytes>> out;
   std::vector<int> stack;  // nodes being walked (a guard against loops)
   auto walk = [&](auto&& self, uint32_t node,
@@ -31,13 +31,13 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
       return;
     }
     stack.push_back(static_cast<int>(node));
-    const size_t n = nodeOff + static_cast<size_t>(node) * 0x10;
+    const size_t n = node_off + static_cast<size_t>(node) * 0x10;
     const uint16_t count = v.u16(n + 0xA);
     const uint32_t first = v.u32(n + 0xC);
     for (uint32_t i = first; i < first + count; ++i) {
-      const size_t e = entOff + static_cast<size_t>(i) * 0x14;
+      const size_t e = ent_off + static_cast<size_t>(i) * 0x14;
       const uint8_t flags = v.u8(e + 4);
-      const std::string name = v.cstr(strOff + v.u16(e + 6));
+      const std::string name = v.cstr(str_off + v.u16(e + 6));
       const uint32_t off = v.u32(e + 8), size = v.u32(e + 0xC);
       if (flags & 0x02) {
         if (name == "." || name == "..") {
@@ -45,13 +45,13 @@ std::vector<std::pair<std::string, Bytes>> rarc_files(const Bytes& archive) {
         }
         self(self, off, prefix + name + "/");
       } else {
-        const uint8_t* p = v.at(dataBase + off, size);
+        const uint8_t* p = v.at(data_base + off, size);
         out.emplace_back(prefix + name, Bytes(p, p + size));
       }
     }
     stack.pop_back();
   };
-  walk(walk, 0, v.cstr(strOff + v.u32(nodeOff + 4)) + "/");
+  walk(walk, 0, v.cstr(str_off + v.u32(node_off + 4)) + "/");
   return out;
 }
 
@@ -171,25 +171,25 @@ Model read_model(const Bytes& j3d) {
   // draw matrices: DRW1 (rigid joint / envelope) + EVP1 envelopes
   const size_t dr = chunk["DRW1"];
   const uint16_t ndr = v.u16(dr + 8);
-  const size_t drW = dr + v.u32(dr + 0xC), drI = dr + v.u32(dr + 0x10);
+  const size_t dr_w = dr + v.u32(dr + 0xC), dr_i = dr + v.u32(dr + 0x10);
   const size_t ev = chunk["EVP1"];
   const uint16_t nev = v.u16(ev + 8);
-  const size_t evCnt = ev + v.u32(ev + 0xC), evIdx = ev + v.u32(ev + 0x10),
-               evW = ev + v.u32(ev + 0x14);
+  const size_t ev_cnt = ev + v.u32(ev + 0xC), ev_idx = ev + v.u32(ev + 0x10),
+               ev_w = ev + v.u32(ev + 0x14);
   std::vector<std::vector<std::pair<int, float>>> envs(nev);
   for (uint16_t i = 0, k = 0; i < nev; ++i) {
-    const uint8_t c = v.u8(evCnt + i);
+    const uint8_t c = v.u8(ev_cnt + i);
     for (uint8_t q = 0; q < c; ++q, ++k) {
-      envs[i].push_back({v.u16(evIdx + 2 * static_cast<size_t>(k)),
-                         v.f32(evW + 4 * static_cast<size_t>(k))});
+      envs[i].push_back({v.u16(ev_idx + 2 * static_cast<size_t>(k)),
+                         v.f32(ev_w + 4 * static_cast<size_t>(k))});
     }
   }
   auto draw_joints = [&](uint16_t d) -> std::vector<std::pair<int, float>> {
     if (d >= ndr) {
       throw FormatError("J3D draw matrix out of range");
     }
-    const uint16_t idx = v.u16(drI + 2 * static_cast<size_t>(d));
-    if (v.u8(drW + d)) {
+    const uint16_t idx = v.u16(dr_i + 2 * static_cast<size_t>(d));
+    if (v.u8(dr_w + d)) {
       if (idx >= nev) {
         throw FormatError("J3D envelope out of range");
       }
@@ -200,7 +200,7 @@ Model read_model(const Bytes& j3d) {
 
   // vertex arrays: VTX1
   const size_t vo = chunk["VTX1"];
-  const size_t fmtOff = vo + v.u32(vo + 8);
+  const size_t fmt_off = vo + v.u32(vo + 8);
   uint32_t arr[13];
   for (int i = 0; i < 13; ++i) {
     arr[i] = v.u32(vo + 0xC + 4 * static_cast<size_t>(i));
@@ -211,7 +211,7 @@ Model read_model(const Bytes& j3d) {
     bool on = false;
   };
   std::map<uint32_t, Fmt> fmts;
-  for (size_t f = fmtOff;; f += 16) {
+  for (size_t f = fmt_off;; f += 16) {
     const uint32_t attr = v.u32(f);
     if (attr == 0xFF) {
       break;
@@ -288,14 +288,14 @@ Model read_model(const Bytes& j3d) {
   // material, 0x12 shape)
   const size_t mo = chunk["MAT3"];
   m.materialNames = name_table(v, mo + v.u32(mo + 0x14));
-  std::map<uint16_t, int> shapeMat;
+  std::map<uint16_t, int> shape_mat;
   {
     int cur = -1;
     for (const auto& [t, val] : hier) {
       if (t == 0x11) {
         cur = val;
       } else if (t == 0x12) {
-        shapeMat[val] = cur;
+        shape_mat[val] = cur;
       }
     }
   }
@@ -303,15 +303,18 @@ Model read_model(const Bytes& j3d) {
   // shapes: SHP1 packets (matrix groups + display lists)
   const size_t so = chunk["SHP1"];
   const uint16_t ns = v.u16(so + 8);
-  const size_t sInit = so + v.u32(so + 0xC), sDesc = so + v.u32(so + 0x18),
-               sMtxT = so + v.u32(so + 0x1C), sDl = so + v.u32(so + 0x20),
-               sMtxI = so + v.u32(so + 0x24), sDrawI = so + v.u32(so + 0x28);
+  const size_t shp_init = so + v.u32(so + 0xC),
+               shp_desc = so + v.u32(so + 0x18),
+               shp_mtx_t = so + v.u32(so + 0x1C),
+               shp_dl = so + v.u32(so + 0x20),
+               shp_mtx_i = so + v.u32(so + 0x24),
+               shp_draw_i = so + v.u32(so + 0x28);
   for (uint16_t s = 0; s < ns; ++s) {
-    const size_t e = sInit + static_cast<size_t>(s) * 0x28;
-    const uint16_t groups = v.u16(e + 2), descOff = v.u16(e + 4),
-                   mtxIdx = v.u16(e + 6), drawIdx = v.u16(e + 8);
+    const size_t e = shp_init + static_cast<size_t>(s) * 0x28;
+    const uint16_t groups = v.u16(e + 2), desc_off = v.u16(e + 4),
+                   mtx_idx = v.u16(e + 6), draw_idx = v.u16(e + 8);
     std::vector<std::pair<uint32_t, uint32_t>> desc;
-    for (size_t q = sDesc + descOff;; q += 8) {
+    for (size_t q = shp_desc + desc_off;; q += 8) {
       const uint32_t a = v.u32(q), t = v.u32(q + 4);
       if (a == 0xFF) {
         break;
@@ -320,25 +323,26 @@ Model read_model(const Bytes& j3d) {
     }
     SkinnedShape out;
     out.name = "gc_shape" + std::to_string(s);
-    out.material =
-        static_cast<uint32_t>(std::max(0, shapeMat.count(s) ? shapeMat[s] : 0));
+    out.material = static_cast<uint32_t>(
+        std::max(0, shape_mat.count(s) ? shape_mat[s] : 0));
     uint16_t cur[10] = {};
     for (uint16_t g = 0; g < groups; ++g) {
-      const size_t mi = sMtxI + (static_cast<size_t>(mtxIdx) + g) * 8;
+      const size_t mi = shp_mtx_i + (static_cast<size_t>(mtx_idx) + g) * 8;
       const uint16_t use = v.u16(mi), mcount = v.u16(mi + 2);
       const uint32_t first = v.u32(mi + 4);
       if (mcount == 0) {
         cur[0] = use;
       }
       for (uint16_t c = 0; c < mcount && c < 10; ++c) {
-        const uint16_t d = v.u16(sMtxT + 2 * (static_cast<size_t>(first) + c));
+        const uint16_t d =
+            v.u16(shp_mtx_t + 2 * (static_cast<size_t>(first) + c));
         if (d != 0xFFFF) {
           cur[c] = d;
         }
       }
-      const size_t di = sDrawI + (static_cast<size_t>(drawIdx) + g) * 8;
+      const size_t di = shp_draw_i + (static_cast<size_t>(draw_idx) + g) * 8;
       const uint32_t size = v.u32(di), off = v.u32(di + 4);
-      size_t p = sDl + off;
+      size_t p = shp_dl + off;
       const size_t end = p + size;
       while (p < end) {
         const uint8_t op = v.u8(p);
@@ -384,33 +388,33 @@ Model read_model(const Bytes& j3d) {
           if (vals.count(0xB) && fmts[0xB].on) {
             read_color(0xB, vals[0xB], col);
           }
-          std::array<float, 3> P{pos[0], pos[1], pos[2]},
-              N{nrm[0], nrm[1], nrm[2]};
-          std::array<int, 4> J{-1, -1, -1, -1};
-          std::array<float, 4> W{0, 0, 0, 0};
+          std::array<float, 3> vtx_pos{pos[0], pos[1], pos[2]},
+              vtx_nrm{nrm[0], nrm[1], nrm[2]};
+          std::array<int, 4> vtx_joints{-1, -1, -1, -1};
+          std::array<float, 4> vtx_weights{0, 0, 0, 0};
           if (js.size() == 1) {  // rigid: the joint's space -> model space
             const Mtx34& w = m.bindWorld.at(static_cast<size_t>(js[0].first));
-            P = mtx_apply(w, P);
-            N = mtx_apply_dir(w, N);
-            J[0] = js[0].first;
-            W[0] = 1.0f;
+            vtx_pos = mtx_apply(w, vtx_pos);
+            vtx_nrm = mtx_apply_dir(w, vtx_nrm);
+            vtx_joints[0] = js[0].first;
+            vtx_weights[0] = 1.0f;
           } else {  // weighted: model space already; up to 4 influences
             float sum = 0;
             for (size_t q = 0; q < js.size() && q < 4; ++q) {
-              J[q] = js[q].first;
-              W[q] = js[q].second;
-              sum += W[q];
+              vtx_joints[q] = js[q].first;
+              vtx_weights[q] = js[q].second;
+              sum += vtx_weights[q];
             }
-            for (float& x : W) {
+            for (float& x : vtx_weights) {
               x = sum > 0 ? x / sum : x;
             }
           }
-          out.positions.push_back(P);
-          out.normals.push_back(normalize3(N));
+          out.positions.push_back(vtx_pos);
+          out.normals.push_back(normalize3(vtx_nrm));
           out.colors.push_back({col[0], col[1], col[2], col[3]});
           out.uvs.push_back({uv[0], uv[1]});
-          out.joints.push_back(J);
-          out.weights.push_back(W);
+          out.joints.push_back(vtx_joints);
+          out.weights.push_back(vtx_weights);
           ids.push_back(static_cast<uint32_t>(out.positions.size() - 1));
         }
         // GX winding -> the converter's (BFRES) winding: the BMD writer turns
@@ -492,16 +496,16 @@ void decode_bti(const Bytes& bti, uint32_t& w, uint32_t& h, Bytes& rgba) {
   const uint8_t fmt = v.u8(0);
   w = v.u16(2);
   h = v.u16(4);
-  const uint8_t palFmt = v.u8(9);
-  const uint16_t palCount = v.u16(0xA);
-  const size_t palOff = v.u32(0xC);
+  const uint8_t pal_fmt = v.u8(9);
+  const uint16_t pal_count = v.u16(0xA);
+  const size_t pal_off = v.u32(0xC);
   const size_t img = v.u32(0x1C);
   rgba.assign(static_cast<size_t>(w) * h * 4, 0);
   auto pal = [&](uint32_t i, uint8_t* o) {
-    if (i >= palCount) {
+    if (i >= pal_count) {
       i = 0;
     }
-    palette_color(palFmt, v.u16(palOff + 2 * static_cast<size_t>(i)), o);
+    palette_color(pal_fmt, v.u16(pal_off + 2 * static_cast<size_t>(i)), o);
   };
   int bw = 8, bh = 4;
   switch (fmt) {

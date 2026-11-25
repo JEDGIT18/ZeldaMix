@@ -124,9 +124,9 @@ bool zm_cut_down_trigger(daPy_lk_c* b) {
 // the combo's finisher): TP's actors read it (the Shade's lesson: a 4th hit
 // knocks him down; Ganondorf: 3 hits and a finisher floor him; Darknut). WW's
 // own count (mCutCount: 1-3, 4 = cutea / cuteb) while a sword swing runs.
-u8 zm_tp_cut_count(daPy_lk_c* b, u8 tpCutType) {
-  if (tpCutType == ::daPy_py_c::CUT_TYPE_NONE ||
-      tpCutType == ::daPy_py_c::CUT_TYPE_DOWN) {
+u8 zm_tp_cut_count(daPy_lk_c* b, u8 tp_cut_type) {
+  if (tp_cut_type == ::daPy_py_c::CUT_TYPE_NONE ||
+      tp_cut_type == ::daPy_py_c::CUT_TYPE_DOWN) {
     return 0;
   }
   const int n = b->getCutCount();
@@ -299,17 +299,17 @@ BOOL daPy_lk_c::procZmCutDown() {
 // TP's events as WW Link (procZmPuppet): Ganondorf's end (procGanonFinish: TP's
 // sword thrust into him, held) - WW's jump attack landing, held at its end.
 // False: not that.
-bool zm_puppet_cut_down(daPy_lk_c* b, int tpProc, int& puppetAnm) {
-  if (tpProc != ::daAlink_c::PROC_GANON_FINISH) {
+bool zm_puppet_cut_down(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+  if (tp_proc != ::daAlink_c::PROC_GANON_FINISH) {
     return false;
   }
   b->m34C2 = 0;
-  if (puppetAnm != daPy_lk_c::ANM_JATTACKLAND) {
+  if (puppet_anm != daPy_lk_c::ANM_JATTACKLAND) {
     b->setSingleMoveAnime(daPy_lk_c::ANM_JATTACKLAND,
                           b->m_HIO->mCut.mCutJump.m.field_0x38,
                           b->m_HIO->mCut.mCutJump.m.field_0x3C,
                           b->m_HIO->mCut.mCutJump.m.field_0x2, 3.0f);
-    puppetAnm = daPy_lk_c::ANM_JATTACKLAND;
+    puppet_anm = daPy_lk_c::ANM_JATTACKLAND;
     ::zm::dev("event: WW Link's Ending Blow on Ganondorf");
   }
   return true;
@@ -427,9 +427,9 @@ void zm_spin_sphere(daPy_lk_c* b) {
   // the Hurricane Spin hits as TP's Great Spin (user pick): its reach too
   // (procCutTurnInit: mLargeAttackRadius / Accel)
   const bool large = b->mCurProc == daPy_lk_c::daPyProc_CUT_ROLL_e;
-  const f32 maxR = large   ? ::daAlinkHIO_cutTurn_c0::m.mLargeAttackRadius
-                   : light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadius
-                           : ::daAlinkHIO_cutTurn_c0::m.mAttackRadius;
+  const f32 max_r = large   ? ::daAlinkHIO_cutTurn_c0::m.mLargeAttackRadius
+                    : light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadius
+                            : ::daAlinkHIO_cutTurn_c0::m.mAttackRadius;
   const f32 accel = large   ? ::daAlinkHIO_cutTurn_c0::m.mLargeAttackAccel
                     : light ? ::daAlinkHIO_cutTurn_c0::m.mLightAttackRadiusAccel
                             : ::daAlinkHIO_cutTurn_c0::m.mAttackRadiusAccel;
@@ -456,7 +456,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
           int(s_spinSph.ChkAtShieldHit() != 0));
     }
     s_spinWasHit = hit;
-    cLib_chaseF(&s_spinR, maxR, accel);
+    cLib_chaseF(&s_spinR, max_r, accel);
     s_spinSph.MoveCAt(c);
   }
   s_spinSph.SetR(s_spinR);

@@ -34,14 +34,14 @@ struct ZmThrowDamage {
 ZmThrowDamage s_td;
 }  // namespace
 
-void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int anyTime,
+void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
                              int kind) {
   s_td.req = true;
   s_td.angle = angle;
   s_td.h = h;
   s_td.v = v;
   s_td.damage = damage;
-  s_td.anyTime = anyTime;
+  s_td.anyTime = any_time;
   s_td.kind = kind;
   // TP Link would be flying from his next frame on (PROC_LARGE_DAMAGE /
   // PROC_FALL: MODE_JUMP): the trail Goron checks checkPlayerFly from its next
@@ -106,12 +106,12 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
   if (s_td.req) {
     s_td.req = false;
     // (TP: commonProcInitNotSameProc)
-    const bool sameProc =
+    const bool same_proc =
         s_td.kind == 1 ? b->mCurProc == daPy_lk_c::daPyProc_FALL_e
                        : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;
-    if (sameProc || (!s_td.anyTime && ::dComIfGp_event_runCheck())) {
+    if (same_proc || (!s_td.anyTime && ::dComIfGp_event_runCheck())) {
       ::zm::dev("throw damage: ignored ({})",
-                sameProc ? "already thrown" : "event running");
+                same_proc ? "already thrown" : "event running");
       zm_throw_flags(s_td.active && zm_throw_proc(b) &&
                      !b->mAcch.ChkGroundHit());
     } else {
@@ -136,14 +136,14 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
       b->speed.y = s_td.v;
       b->mAcch.ClrGroundHit();
       ::dComIfGp_getVibration().StartShock(6, 0x1F, ::cXyz(0.0f, 1.0f, 0.0f));
-      const int lifeBefore = ::dComIfGs_getLife();
+      const int life_before = ::dComIfGs_getLife();
       // TP setDamagePointNormal(damage): TP's damage path
       zm_damage_point(b, -f32(s_td.damage));
       s_td.active = true;
       zm_throw_flags(true);
       ::zm::dev(
           "throw damage: kind {} angle {:#x} H {:.1f} V {:.1f} damage {} (life {} -> {}) from ({:.0f}, {:.0f}, {:.0f}) proc {:#x}",
-          s_td.kind, u16(s_td.angle), s_td.h, s_td.v, s_td.damage, lifeBefore,
+          s_td.kind, u16(s_td.angle), s_td.h, s_td.v, s_td.damage, life_before,
           int(::dComIfGs_getLife()), b->current.pos.x, b->current.pos.y,
           b->current.pos.z, int(b->mCurProc));
       return;

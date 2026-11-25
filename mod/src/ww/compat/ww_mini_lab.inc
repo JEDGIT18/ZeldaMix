@@ -390,11 +390,11 @@ void ww_mini_lab(::daAlink_c* alink) {
   // the target; A once at `roll`
   if (g_cmd.steer[0] != 0 && std::strcmp(s_steerDone, g_cmd.steer) != 0) {
     cXyz t;
-    f32 nearD = 40.0f, roll = 0.0f;
+    f32 near_d = 40.0f, roll = 0.0f;
     bool ok = false;
     int prof = 0, n = -1;
     if (std::strncmp(g_cmd.steer, "mkpillar", 8) == 0) {
-      std::sscanf(g_cmd.steer + 8, ",%f,%f", &nearD, &roll);
+      std::sscanf(g_cmd.steer + 8, ",%f,%f", &near_d, &roll);
       if (::fopAc_ac_c* a = find_actor(::fpcNm_E_MK_e, -1, me->current.pos)) {
         ::fopAc_ac_c* p = reinterpret_cast<::e_mk_class*>(a)->hasira;
         if (p != nullptr) {
@@ -403,7 +403,7 @@ void ww_mini_lab(::daAlink_c* alink) {
       }
     } else if (std::strncmp(g_cmd.steer, "dttongue", 8) == 0) {
       // the Deku Toad's tongue (its weak point while down)
-      std::sscanf(g_cmd.steer + 8, ",%f,%f", &nearD, &roll);
+      std::sscanf(g_cmd.steer + 8, ",%f,%f", &near_d, &roll);
       if (::fopAc_ac_c* a = find_actor(::fpcNm_E_DT_e, -1, me->current.pos)) {
         // (down: its eye point is the tongue tip, e_dt.cpp:2272 mEyePosMode 1)
         t = a->eyePos, ok = true;
@@ -434,12 +434,12 @@ void ww_mini_lab(::daAlink_c* alink) {
           t.set(me->current.pos.x + ax / ad * 400.0f, me->current.pos.y,
                 me->current.pos.z + az / ad * 400.0f),
               ok = true;
-          nearD = 0.0f, roll = 0.0f;
+          near_d = 0.0f, roll = 0.0f;
         }
       }
     } else if (std::strncmp(g_cmd.steer, "behind@", 7) == 0) {
       f32 back = 150.0f, every = 5.0f;
-      std::sscanf(g_cmd.steer + 7, "%x,%d,%f,%f,%f", &prof, &n, &back, &nearD,
+      std::sscanf(g_cmd.steer + 7, "%x,%d,%f,%f,%f", &prof, &n, &back, &near_d,
                   &every);
       if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
         const s16 ya = a->shape_angle.y;
@@ -455,19 +455,19 @@ void ww_mini_lab(::daAlink_c* alink) {
           t.set(a->current.pos.x + cM_ssin(to) * (back + 130.0f),
                 a->current.pos.y,
                 a->current.pos.z + cM_scos(to) * (back + 130.0f));
-          ok = true, nearD = 0.0f, roll = 0.0f;
+          ok = true, near_d = 0.0f, roll = 0.0f;
         }
       }
     } else if (g_cmd.steer[0] == '@') {
       // (attack: its attention point)
-      if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &nearD,
+      if (std::sscanf(g_cmd.steer + 1, "%x,%d,%f,%f", &prof, &n, &near_d,
                       &roll) >= 1) {
         if (::fopAc_ac_c* a = find_actor(prof, n, me->current.pos)) {
           t = roll < 0.0f ? a->eyePos : a->current.pos, ok = true;
         }
       }
     } else {
-      ok = std::sscanf(g_cmd.steer, "%f,%f,%f,%f,%f", &t.x, &t.y, &t.z, &nearD,
+      ok = std::sscanf(g_cmd.steer, "%f,%f,%f,%f,%f", &t.x, &t.y, &t.z, &near_d,
                        &roll) >= 3;
     }
     camera_class* cam = ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0));
@@ -479,9 +479,10 @@ void ww_mini_lab(::daAlink_c* alink) {
       // `near`)
       static int s_stick = 0;
       // attack: face it, stick at rest, B every 12 frames (a player's slashes)
-      if (roll < 0.0f && (d <= nearD || (s_stick > 0 && d <= nearD + 160.0f))) {
+      if (roll < 0.0f &&
+          (d <= near_d || (s_stick > 0 && d <= near_d + 160.0f))) {
         static int s_bf = 0;
-        s_stick = d <= nearD ? 30 : s_stick - 1;
+        s_stick = d <= near_d ? 30 : s_stick - 1;
         const bool cutting = ww && b != nullptr &&
                              b->mCurProc >= ww::daPy_lk_c::daPyProc_CUT_A_e &&
                              b->mCurProc <= ww::daPy_lk_c::daPyProc_CUT_EB_e;
@@ -506,7 +507,7 @@ void ww_mini_lab(::daAlink_c* alink) {
         ::zm::dev(
             "minilab: steer A (roll) at {:.0f} from ({:.0f}, {:.0f}, {:.0f}) speed {:.1f}",
             d, t.x, t.y, t.z, me->speedF);
-      } else if (roll <= 0.0f && d <= nearD) {
+      } else if (roll <= 0.0f && d <= near_d) {
         std::snprintf(s_steerDone, sizeof(s_steerDone), "%s", g_cmd.steer);
         ::zm::dev("minilab: steer arrived ({:.0f}, {:.0f}, {:.0f}) at {:.0f}",
                   t.x, t.y, t.z, d);

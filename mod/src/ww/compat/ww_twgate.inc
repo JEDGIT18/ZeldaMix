@@ -20,7 +20,7 @@
 // WW's get-up from the same fall (DAMFBUP from his back, DAMFFUP from his
 // front, DAMFLUP / DAMFRUP from a side), spread over TP's.
 
-bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& curAnm) {
+bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
   static bool s_gate = false;  // (TP's get-up right after the gate's pull)
   if (proc == ::daAlink_c::PROC_LARGE_DAMAGE_UP && s_gate) {
     ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
@@ -35,9 +35,9 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& curAnm) {
                                                       : daPy_lk_c::ANM_DAMFFUP;
     b->m34C2 = 1;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-    if (curAnm != anm) {
+    if (cur_anm != anm) {
       b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 3.0f);
-      curAnm = anm;
+      cur_anm = anm;
       ::zm::dev("twilight gate: WW get-up {:#x} over TP's (TP land anim {:#x})",
                 anm, land);
     }
@@ -54,10 +54,10 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& curAnm) {
     return false;
   }
   b->m34C2 = 1;  // (his root on TP Link's place: TP's pull moves him)
-  if (curAnm != daPy_lk_c::ANM_FM_BATA) {
+  if (cur_anm != daPy_lk_c::ANM_FM_BATA) {
     // (WW dProcCaught_init's rate and blend)
     b->setSingleMoveAnime(daPy_lk_c::ANM_FM_BATA, 1.0f, 0.0f, -1, 3.0f);
-    curAnm = daPy_lk_c::ANM_FM_BATA;
+    cur_anm = daPy_lk_c::ANM_FM_BATA;
     ::zm::dev("twilight gate: WW pose FM_BATA over TP's pull-in");
   }
   return true;
