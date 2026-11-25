@@ -16,6 +16,7 @@ DEFINE_HOOK(&daAlink_c::handleQuickTransform, AlinkQuickTransform);
 // Dusklight's settings (not exported to mods: its address from the symbol
 // manifest)
 DEFINE_HOOK_SYMBOL("dusk::getSettings", dusk::UserSettings&(), DuskGetSettings);
+#include "hooks.hpp"
 
 namespace ww {
 class daPy_lk_c;
@@ -28,9 +29,6 @@ void zm_wolf_after_ww(daAlink_c* a, daPy_lk_c* b);  // ww_wolf.inc
 }  // namespace ww
 
 namespace zm {
-bool ww_link_shown();  // hooks.cpp
-// WW Link's code ran Link this frame (hooks.cpp).
-bool ww_link_active();
 // WW Link's body; null while there is none.
 ww::daPy_lk_c* ww_body();  // ww_body.inc
 

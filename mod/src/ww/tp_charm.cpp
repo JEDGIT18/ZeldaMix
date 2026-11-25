@@ -78,11 +78,10 @@
 #include <iterator>
 #include <string>
 #include <unordered_map>
+#include "hooks.hpp"
 
 namespace zm {
-bool link_tp_mode();  // ww_linkswitch.inc
-// hooks.cpp: WW Link is the one shown (playing, or drawn in TP's event)
-bool ww_link_shown();
+bool link_tp_mode();                      // ww_linkswitch.inc
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 // ww/sound.cpp
 u32 ww_se_start(u32 id, const Vec* pos, u32 mapinfo, s8 reverb);

@@ -16,9 +16,9 @@
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setGetSubBgm", void(daAlink_c*, int),
                    AlinkSetGetSubBgm);
+#include "hooks.hpp"
 
 namespace zm {
-bool ww_link_shown();         // hooks.cpp: WW Link drawn this frame or last
 u32 ww_bgm_start(u32 ja_id);  // ww/sound.cpp: WW music by its JA_BGM id
 // ww/sound.cpp
 // Starts WW sound `id`; returns its handle, 0 if none.

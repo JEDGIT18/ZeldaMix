@@ -10,6 +10,7 @@
 #include "mod.hpp"  // before the game headers (fmt)
 #include "ww/compat/pre.hpp"
 #include "JSystem/JKernel/JKRExpHeap.h"
+#include "hooks.hpp"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION

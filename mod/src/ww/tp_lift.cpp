@@ -26,6 +26,7 @@
 
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_carry.cpp#daObjCarry_Execute",
                    int(daObjCarry_c*), CarryExecute);
+#include "hooks.hpp"
 
 namespace ww {
 class daPy_lk_c;
@@ -35,7 +36,6 @@ bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out);
 }  // namespace ww
 
 namespace zm {
-bool ww_link_active();     // hooks.cpp
 ww::daPy_lk_c* ww_body();  // ww_body.inc
 
 namespace {

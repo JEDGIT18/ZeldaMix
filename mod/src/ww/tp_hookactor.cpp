@@ -14,6 +14,7 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setHookshotCarryOffset",
                    bool(daAlink_c*, fpc_ProcID, const cXyz*),
                    AlinkSetHookshotCarryOffset);
+#include "hooks.hpp"
 
 namespace ww {
 // ww_hookactor.inc
@@ -23,7 +24,6 @@ bool zm_hook_actor_set_offset(fpc_ProcID id, const cXyz& off);
 }  // namespace ww
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
 
 namespace {
 // Replaces daAlink_c::setHookshotCarryOffset: while WW Link plays, the offset

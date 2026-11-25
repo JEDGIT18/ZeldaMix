@@ -836,7 +836,6 @@ fopAc_ac_c* ww_player(int idx);
 bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code);
 // TP's checkNoLandDamageSlidePolygon
 bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd);
-bool ww_link_active();  // WW Link's code ran Link this frame (hooks.cpp)
 // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face
 // under TP's sand)
 extern bool g_faceLiftOff;

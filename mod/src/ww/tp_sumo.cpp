@@ -20,6 +20,7 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoice",
 DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel",
                    Z2SoundHandlePool*(Z2Creature*, JAISoundID*, s8),
                    CreatureVoiceLevel);
+#include "hooks.hpp"
 
 namespace ww {
 // ww_sumo.inc: true = his WW voice played instead
@@ -31,7 +32,6 @@ bool zm_wolf_tp_voice(u32 tp_voice);  // ww_wolf.inc: and in TP's transformation
 }  // namespace ww
 
 namespace zm {
-bool ww_link_shown();  // hooks.cpp
 // ww/tp_voices.cpp: every other TP Link voice
 bool tp_voice_catch_all(daAlink_c* a, u32 tp_voice, s8 reverb, const Vec* pos);
 // ... and his looping ones

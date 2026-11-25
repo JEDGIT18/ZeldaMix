@@ -17,6 +17,7 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setThrowDamage",
                    bool(daAlink_c*, s16, f32, f32, int, int, int),
                    AlinkSetThrowDamage);
+#include "hooks.hpp"
 
 namespace ww {
 // ww_throwdmg.inc
@@ -26,7 +27,6 @@ void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
 }  // namespace ww
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
 
 namespace {
 // Replaces daAlink_c::setThrowDamage: TP's own runs first; while WW Link plays,

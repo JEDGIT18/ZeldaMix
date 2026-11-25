@@ -32,6 +32,7 @@ DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 // dev: ZM_DEV_KEYSTICK for TP actors
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
+#include "hooks.hpp"
 
 // lab previews (ww_cs_duel.inc)
 namespace ww {

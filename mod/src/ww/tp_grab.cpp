@@ -23,9 +23,9 @@ DEFINE_HOOK_SYMBOL("dBgS::RideCallBack",
                    void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
+#include "hooks.hpp"
 
 namespace zm {
-bool ww_link_active();  // hooks.cpp
 // ww_body.inc
 bool ww_force_grab(fopAc_ac_c* actor, int ignore_event, int from_hookshot);
 // ww/bridge.cpp: WW body -> daAlink_c

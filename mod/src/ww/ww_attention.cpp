@@ -28,9 +28,9 @@
 
 DEFINE_HOOK(&dAttention_c::Run, AttentionRun);
 DEFINE_HOOK(&dAttention_c::Draw, AttentionDraw);
+#include "hooks.hpp"
 
 namespace zm {
-bool ww_link_active();                    // hooks.cpp
 u8* ww_res_load(const std::string& rel);  // ww/resources.cpp
 // ww/resources.cpp: the WW resources' heap (null until HD Link is loaded)
 JKRHeap* ww_res_heap();
