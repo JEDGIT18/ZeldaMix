@@ -15,6 +15,7 @@
 #include "gen/sheet_hit_sounds.gen.hpp"
 #include "gen/sheets.gen.hpp"
 #include "ww/bridge.hpp"
+#include "ww/zm_magic.hpp"
 
 namespace zm {
 
@@ -317,7 +318,6 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
   return false;
 }
 
-bool hurricane_learned();  // ww/tp_magic.cpp: the Hurricane Spin's save bit
 // WW story flags: kept here for the session, apart from the Hurricane Spin's,
 // which comes from its save bit.
 bool ww_event_bit(u16 flag) {

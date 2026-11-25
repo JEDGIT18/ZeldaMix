@@ -39,6 +39,7 @@ DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "dev.hpp"
 #include "ww/player_tu.hpp"
 #include "ww/zm_ww_ring.hpp"
+#include "ww/zm_magic.hpp"
 
 namespace zm {
 ModResult install_boomerang_hooks(ModError* error);  // ww/tp_boomerang.cpp
@@ -74,7 +75,6 @@ void ww_fanfare_frame();                              // ww/tp_fanfare.cpp
 ModResult install_bomb_hooks(ModError* error);        // ww/tp_bomb.cpp
 ModResult install_attention_hooks(ModError* error);   // ww/ww_attention.cpp
 ModResult install_sumo_hooks(ModError* error);        // ww/tp_sumo.cpp
-ModResult install_magic_hooks(ModError* error);       // ww/tp_magic.cpp
 // ww/tp_collect.cpp (Switch Link button)
 ModResult install_collect_hooks(ModError* error);
 

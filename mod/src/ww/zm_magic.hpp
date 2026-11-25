@@ -15,6 +15,8 @@
 #ifndef ZELDAMIX_WW_ZM_MAGIC_H_
 #define ZELDAMIX_WW_ZM_MAGIC_H_
 
+#include "mods/api.h"
+
 namespace zm {
 // The first magic item gives magic (WW item_func_deku_leaf: max 16, full) -
 // TP's own dComIfGs_onGetMagicUseFlag does exactly that and sets its magic-use
@@ -35,6 +37,10 @@ int magic_shown();
 void hurricane_grant();
 // Returns whether the Hurricane Spin is learned (its save bit is set).
 bool hurricane_learned();
+
+// Installs the hooks of WW Link's magic (the meter, its jars, TP's item calls).
+ModResult install_magic_hooks(ModError* error);
+
 }  // namespace zm
 
 #endif  // ZELDAMIX_WW_ZM_MAGIC_H_
