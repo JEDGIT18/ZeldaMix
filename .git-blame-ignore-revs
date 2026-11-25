@@ -1,7 +1,12 @@
-# Commits that only reformat or move comments: git blame skips them with
+# Commits that only reformat, move comments or add braces: git blame skips
+# them with
 #   git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 # Style: move long trailing comments onto their own lines (comments only)
 66c06e9e3198bab2b85ad329ed9355d156cf5e3f
 # Style: clang-format over mod/src and tools/convert_cli (formatting only)
 0850c723fb55df3b01bee63f4273bab5cf0b858e
+# Style: comment placement fixes after formatting (comments only)
+641b4458e5eb265e40cc98448a3d04fee3803a16
+# Style: braces on every controlled statement (clang-format InsertBraces)
+0bd814bcd11b3a6d25b8e593ca065d64ac4e42ce
