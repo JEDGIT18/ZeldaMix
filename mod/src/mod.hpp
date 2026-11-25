@@ -28,18 +28,20 @@ ModResult install_hooks(ModError* error);
 // panel.cpp
 void panel_register();
 
-// state.cpp: per-frame work (asset conversion progress, mode switching) and teardown.
+// state.cpp: per-frame work (asset conversion progress, mode switching) and
+// teardown.
 void frame_update();
 void shutdown();
 std::string hd_cache_dir();
 bool hd_link_ready();
 
-// devlog.cpp: developer trace written straight to <mod data dir>/dev.log, one flushed line each,
-// so it can be read while the game runs (the game's own log is buffered and lags by minutes).
+// devlog.cpp: developer trace written straight to <mod data dir>/dev.log, one
+// flushed line each, so it can be read while the game runs (the game's own log
+// is buffered and lags by minutes).
 void dev_write(const std::string& line);
 template <class... A>
 void dev(fmt::format_string<A...> f, A&&... a) {
-    dev_write(fmt::format(f, std::forward<A>(a)...));
+  dev_write(fmt::format(f, std::forward<A>(a)...));
 }
 
 }  // namespace zm

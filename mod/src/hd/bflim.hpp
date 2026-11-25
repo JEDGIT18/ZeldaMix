@@ -1,4 +1,5 @@
-// Wii U layout textures (BFLIM, the HUD's timg/*.bflim): footer FLIM + imag, GX2-tiled image.
+// Wii U layout textures (BFLIM, the HUD's timg/*.bflim): footer FLIM + imag,
+// GX2-tiled image.
 #pragma once
 
 #include "hd/bytes.hpp"
@@ -6,12 +7,13 @@
 namespace hd {
 
 struct BflimImage {
-    uint32_t width = 0, height = 0;
-    Bytes rgba;  // width * height * 4
+  uint32_t width = 0, height = 0;
+  Bytes rgba;  // width * height * 4
 };
 
-// Decodes a BFLIM to RGBA8. BC5 layout textures are luminance (R) + alpha (G): rgba = (L, L, L, A).
-// pitchOverride (elements; 0 = derived from the image size) is for checking the derivation.
+// Decodes a BFLIM to RGBA8. BC5 layout textures are luminance (R) + alpha (G):
+// rgba = (L, L, L, A). pitchOverride (elements; 0 = derived from the image
+// size) is for checking the derivation.
 BflimImage bflim_decode(const Bytes& file, uint32_t pitchOverride = 0);
 
 }  // namespace hd

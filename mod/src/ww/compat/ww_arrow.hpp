@@ -1,5 +1,6 @@
-// WW Link's arrows (tww d_a_arrow.cpp, inside namespace ww): what the arrow needs from WW's engine,
-// in TP's terms. Included in player_tu.cpp before the arrow's code.
+// WW Link's arrows (tww d_a_arrow.cpp, inside namespace ww): what the arrow
+// needs from WW's engine, in TP's terms. Included in player_tu.cpp before the
+// arrow's code.
 #pragma once
 
 constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
@@ -9,66 +10,95 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 #define REG0_S(i) 0
 #define REG8_F(i) 0.0f
 
-// Elemental arrows (fire/ice/light, user picks 2026-10-30): WW's scene tint where they land (ww/tp_magicarrows.cpp);
-// the WW effect actors TP has no profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted (ww_actors.inc).
+// Elemental arrows (fire/ice/light, user picks 2026-10-30): WW's scene tint
+// where they land (ww/tp_magicarrows.cpp); the WW effect actors TP has no
+// profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted (ww_actors.inc).
 }  // namespace ww
 namespace zm {
-void arrow_tint_on(int mode);         // ww/tp_magicarrows.cpp
-void fire_arrow_probe(const cXyz& pos);  // ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
-int ww_ring_arrow(int btn);           // ww/tp_ring.cpp: kRingFireArrow.. or -1
+void arrow_tint_on(int mode);  // ww/tp_magicarrows.cpp
+// ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
+void fire_arrow_probe(const cXyz& pos);
+int ww_ring_arrow(int btn);  // ww/tp_ring.cpp: kRingFireArrow.. or -1
 }  // namespace zm
 namespace ww {
 inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
-// The type his next arrow is nocked with: the WW arrow combined with the bow on its TP button (the item ring's
-// combine; WW's own R swap is off: user pick). WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
-inline int g_zmArrowTypeOverride = -1;  // (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
+// The type his next arrow is nocked with: the WW arrow combined with the bow on
+// its TP button (the item ring's combine; WW's own R swap is off: user pick).
+// WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
+//
+// (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
+inline int g_zmArrowTypeOverride = -1;
 inline u8 zm_arrow_keep_type() {
-    if (g_zmArrowTypeOverride >= 0) return u8(g_zmArrowTypeOverride);
-    daPy_lk_c* link = daPy_getPlayerLinkActorClass();
-    if (link == nullptr) return 0;
-    const int a = ::zm::ww_ring_arrow(link->mReadyItemBtn);
-    return a == ::zm::kRingFireArrow ? 1 : a == ::zm::kRingIceArrow ? 2 : a == ::zm::kRingLightArrow ? 3 : 0;
+  if (g_zmArrowTypeOverride >= 0) {
+    return u8(g_zmArrowTypeOverride);
+  }
+  daPy_lk_c* link = daPy_getPlayerLinkActorClass();
+  if (link == nullptr) {
+    return 0;
+  }
+  const int a = ::zm::ww_ring_arrow(link->mReadyItemBtn);
+  return a == ::zm::kRingFireArrow    ? 1
+         : a == ::zm::kRingIceArrow   ? 2
+         : a == ::zm::kRingLightArrow ? 3
+                                      : 0;
 }
 // TP's material for each: fire, ice, light (Zelda's light arrow)
 inline u8 zm_arrow_mtrl(int type) {
-    return type == 1 ? u8(::dCcD_MTRL_FIRE) : type == 2 ? u8(::dCcD_MTRL_ICE) : type == 3 ? u8(::dCcD_MTRL_LIGHT)
-                                                                                     : u8(::dCcD_MTRL_NONE);
+  return type == 1   ? u8(::dCcD_MTRL_FIRE)
+         : type == 2 ? u8(::dCcD_MTRL_ICE)
+         : type == 3 ? u8(::dCcD_MTRL_LIGHT)
+                     : u8(::dCcD_MTRL_NONE);
 }
-fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos, int roomNo, csXyz* angle);  // ww_actors.inc
+// ww_actors.inc
+fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
+                              int roomNo, csXyz* angle);
 
-// WW's bow slot item says which arrows he owns (Hero's Bow, + Fire & Ice, + Light): TP has no magic
-// arrows, so the plain Hero's Bow until the magic items stage gives them.
-inline u8 dComIfGs_getItem(int wwSlot) { return wwSlot == dInvSlot_BOW_e ? u8(dItemNo_BOW_e) : u8(dItemNo_NONE_e); }
+// WW's bow slot item says which arrows he owns (Hero's Bow, + Fire & Ice, +
+// Light): TP has no magic arrows, so the plain Hero's Bow until the magic items
+// stage gives them.
+inline u8 dComIfGs_getItem(int wwSlot) {
+  return wwSlot == dInvSlot_BOW_e ? u8(dItemNo_BOW_e) : u8(dItemNo_NONE_e);
+}
 
-// Princess Zelda's light arrows (Ganondorf fight) only: she never shoots WW arrows in TP.
+// Princess Zelda's light arrows (Ganondorf fight) only: she never shoots WW
+// arrows in TP.
 struct daPz_c : fopAc_ac_c {
-    MtxP getRightHandMatrix() { return nullptr; }
+  MtxP getRightHandMatrix() { return nullptr; }
 };
 
-// WW sticks arrows into an enemy's bones through its joint-hit list (JntHit_c). TP's enemies carry
-// the same kind of data as dJntCol_c (fopAcM_GetJntCol), which TP's own arrows use: this gives WW's
-// interface over it. Both keep the hit as a joint-local offset; WW's is an angle, TP's a direction,
-// turned into WW's angle here with the convention WW's arrow model uses (forward = ZXYrot(x, y) * +Z,
-// x = atan2(-y, xz): cXyz::atan2sY_XZ), so WW's setStopActorMatrix places the arrow unchanged.
+// WW sticks arrows into an enemy's bones through its joint-hit list (JntHit_c).
+// TP's enemies carry the same kind of data as dJntCol_c (fopAcM_GetJntCol),
+// which TP's own arrows use: this gives WW's interface over it. Both keep the
+// hit as a joint-local offset; WW's is an angle, TP's a direction, turned into
+// WW's angle here with the convention WW's arrow model uses (forward =
+// ZXYrot(x, y) * +Z, x = atan2(-y, xz): cXyz::atan2sY_XZ), so WW's
+// setStopActorMatrix places the arrow unchanged.
 struct JntHit_c {
-    ::dJntCol_c* mCol = nullptr;
-    J3DModel* getModel() { return mCol->mModel; }
-    // Joint number, or WW's codes, which TP kept: -1 JntHitIdx_NONE_e (pass through), -3
-    // JntHitIdx_DELETE_e (the arrow ends at the hit); TP adds -2, a shield joint.
-    int searchJntHitPosAngleOffset(cXyz* hitPos, csXyz* angle, cXyz* offsetPos, csXyz* offsetAngle) {
-        if (!mCol) return JntHitIdx_DELETE_e;  // no joint data: TP's arrow ends at the hit (Bokoblins)
-        cXyz dir;
-        const int r = mCol->getArrowOffsetPosAndAngle(hitPos, angle, offsetPos, &dir);
-        if (r >= 0) {
-            offsetAngle->set(dir.atan2sY_XZ(), dir.atan2sX_Z(), 0);
-        }
-        return r;
+  ::dJntCol_c* mCol = nullptr;
+  J3DModel* getModel() { return mCol->mModel; }
+  // Joint number, or WW's codes, which TP kept: -1 JntHitIdx_NONE_e (pass
+  // through), -3 JntHitIdx_DELETE_e (the arrow ends at the hit); TP adds -2, a
+  // shield joint.
+  int searchJntHitPosAngleOffset(cXyz* hitPos, csXyz* angle, cXyz* offsetPos,
+                                 csXyz* offsetAngle) {
+    // no joint data: TP's arrow ends at the hit (Bokoblins)
+    if (!mCol) {
+      return JntHitIdx_DELETE_e;
     }
+    cXyz dir;
+    const int r =
+        mCol->getArrowOffsetPosAndAngle(hitPos, angle, offsetPos, &dir);
+    if (r >= 0) {
+      offsetAngle->set(dir.atan2sY_XZ(), dir.atan2sX_Z(), 0);
+    }
+    return r;
+  }
 };
-// Every actor answers: WW's enemies all have joint data, TP's don't (Bokoblins have none), and TP's
-// arrow ends at the hit on those (TP d_a_arrow.cpp procMove) where WW's would fly through.
+// Every actor answers: WW's enemies all have joint data, TP's don't (Bokoblins
+// have none), and TP's arrow ends at the hit on those (TP d_a_arrow.cpp
+// procMove) where WW's would fly through.
 inline JntHit_c* fopAcM_GetJntHit(fopAc_ac_c* actor) {
-    static JntHit_c s_hit;
-    s_hit.mCol = ::fopAcM_GetJntCol(actor);
-    return &s_hit;
+  static JntHit_c s_hit;
+  s_hit.mCol = ::fopAcM_GetJntCol(actor);
+  return &s_hit;
 }

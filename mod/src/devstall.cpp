@@ -1,7 +1,8 @@
-// Lab only (ZM_DEV_STALLDUMP=<directory>): a watchdog for long stalls inside WW Link's execute. When
-// one call runs past 400 ms, a minidump of the game (every thread's stack) is written to that
-// directory as stall_N.dmp and a line goes to dev.log; open it with cdb -z to see where it hangs.
-// Windows only; kept out of game headers.
+// Lab only (ZM_DEV_STALLDUMP=<directory>): a watchdog for long stalls inside WW
+// Link's execute. When one call runs past 400 ms, a minidump of the game (every
+// thread's stack) is written to that directory as stall_N.dmp and a line goes
+// to dev.log; open it with cdb -z to see where it hangs. Windows only; kept out
+// of game headers.
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -18,41 +19,58 @@ namespace zm {
 void dev_write(const std::string& line);  // devlog.cpp
 
 namespace {
-std::atomic<long long> g_since{0};  // steady-clock ms when the watched call began, 0 = not in one
+// steady-clock ms when the watched call began, 0 = not in one
+std::atomic<long long> g_since{0};
 std::atomic<int> g_dumps{0};
 const char* g_dir = nullptr;
 
 long long now_ms() {
-    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
 }
 
 void watch() {
-    long long dumpedFor = 0;
-    for (;;) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        const long long since = g_since.load();
-        if (since == 0 || since == dumpedFor || now_ms() - since < 400 || g_dumps.load() >= 3) continue;
-        dumpedFor = since;
-        const int n = g_dumps.fetch_add(1);
-        const std::string path = std::string(g_dir) + "/stall_" + std::to_string(n) + ".dmp";
-        HANDLE f = CreateFileA(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (f == INVALID_HANDLE_VALUE) continue;
-        const BOOL ok = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), f,
-            MINIDUMP_TYPE(MiniDumpWithThreadInfo | MiniDumpWithIndirectlyReferencedMemory), nullptr, nullptr, nullptr);
-        CloseHandle(f);
-        dev_write("SLOW: stall dump " + path + (ok ? " written" : " FAILED"));
+  long long dumpedFor = 0;
+  for (;;) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    const long long since = g_since.load();
+    if (since == 0 || since == dumpedFor || now_ms() - since < 400 ||
+        g_dumps.load() >= 3) {
+      continue;
     }
+    dumpedFor = since;
+    const int n = g_dumps.fetch_add(1);
+    const std::string path =
+        std::string(g_dir) + "/stall_" + std::to_string(n) + ".dmp";
+    HANDLE f = CreateFileA(path.c_str(), GENERIC_WRITE, 0, nullptr,
+                           CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) {
+      continue;
+    }
+    const BOOL ok =
+        MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), f,
+                          MINIDUMP_TYPE(MiniDumpWithThreadInfo |
+                                        MiniDumpWithIndirectlyReferencedMemory),
+                          nullptr, nullptr, nullptr);
+    CloseHandle(f);
+    dev_write("SLOW: stall dump " + path + (ok ? " written" : " FAILED"));
+  }
 }
 }  // namespace
 
 // Around the call to watch (WW Link's execute).
 void dev_stall_begin() {
-    static const bool enabled = [] {
-        g_dir = std::getenv("ZM_DEV_STALLDUMP");
-        if (g_dir && *g_dir) std::thread(watch).detach();
-        return g_dir && *g_dir;
-    }();
-    if (enabled) g_since.store(now_ms());
+  static const bool enabled = [] {
+    g_dir = std::getenv("ZM_DEV_STALLDUMP");
+    if (g_dir && *g_dir) {
+      std::thread(watch).detach();
+    }
+    return g_dir && *g_dir;
+  }();
+  if (enabled) {
+    g_since.store(now_ms());
+  }
 }
 
 void dev_stall_end() { g_since.store(0); }

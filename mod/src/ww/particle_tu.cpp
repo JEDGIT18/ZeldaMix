@@ -1,6 +1,7 @@
-// Wind Waker's particle runtime (zeldaret/tww JParticle, JPA1) and particle control (d_particle),
-// vendored under mod/ww/tww and compiled into the mod inside namespace ww. TP's own JParticle is the
-// later JPA2 and cannot read Wind Waker HD's .jpc files; WW Link's particles run on this copy.
+// Wind Waker's particle runtime (zeldaret/tww JParticle, JPA1) and particle
+// control (d_particle), vendored under mod/ww/tww and compiled into the mod
+// inside namespace ww. TP's own JParticle is the later JPA2 and cannot read
+// Wind Waker HD's .jpc files; WW Link's particles run on this copy.
 
 #include <cstdlib>
 #include <cstring>
@@ -23,10 +24,12 @@
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace ww {
-#include "ww/compat/ww_only.hpp"  // WW's JParticle and d_particle headers, among the rest
+// WW's JParticle and d_particle headers, among the rest
+#include "ww/compat/ww_only.hpp"
 #include "ww/compat/ww_engine.hpp"
 
-// Each tww file has its own file-local `dummy` (string-pool padding); one translation unit here.
+// Each tww file has its own file-local `dummy` (string-pool padding); one
+// translation unit here.
 #define dummy dummy_JPAMath
 #include "ww/tww/src/JParticle/JPAMath.cpp"
 #undef dummy
@@ -81,169 +84,209 @@ namespace ww {
 #define dummy dummy_JPADraw
 #include "ww/tww/src/JParticle/JPADraw.cpp"
 #undef dummy
-#include "ww/compat/ww_smoke_draw.inc"  // dPa_smokePcallBack::draw, which tww never decompiled
+// dPa_smokePcallBack::draw, which tww never decompiled
+#include "ww/compat/ww_smoke_draw.inc"
 #define dummy dummy_d_particle
 #include "ww/tww/src/d_particle.cpp"
 #undef dummy
 #include "ww/compat/ww_particle_name_tables.inc"
 
-// ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in ww_engine.hpp) ----
+// ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
+// ww_engine.hpp) ----
 namespace {
 dPa_control_c* g_particleControl = NULL;
 JKRSolidHeap* g_particleHeap = NULL;
-u8* g_jpcData = NULL;  // common.jpc: JPA keeps pointers into it, so it lives as long as the control
+// common.jpc: JPA keeps pointers into it, so it lives as long as the control
+u8* g_jpcData = NULL;
 bool g_particleFailed = false;
 
-// Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does: after the translucent list.
+// Draws WW's particle groups in TP's frame, where WW's mDoGph_Painter does:
+// after the translucent list.
 class ParticlePacket : public J3DPacket {
-public:
-    void draw() override {
-        if (!g_particleControl) return;
-        view_class* view = ::dComIfGd_getView();
-        if (!view) return;
-        JPADrawInfo info(view->viewMtx, view->fovy, view->aspect);
-        // GameCube defaults WW's JParticle assumes but never sets: TP's materials leave TEV swap
-        // tables/modes behind, which turns intensity textures into one channel (red)
-        for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
-            GXSetTevSwapModeTable(GXTevSwapSel(i), GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
-        }
-        for (int i = 0; i < GX_MAX_TEVSTAGE; i++) {
-            GXSetTevSwapMode(GXTevStageID(i), GX_TEV_SWAP0, GX_TEV_SWAP0);
-        }
-        g_particleControl->drawNormal(&info);
-        g_particleControl->drawNormalP1(&info);
-        g_particleControl->drawToon(&info);
-        g_particleControl->drawToonP1(&info);
-        GXSetClipMode(GX_CLIP_ENABLE);
-        j3dSys.reinitGX();
+ public:
+  void draw() override {
+    if (!g_particleControl) {
+      return;
     }
+    view_class* view = ::dComIfGd_getView();
+    if (!view) {
+      return;
+    }
+    JPADrawInfo info(view->viewMtx, view->fovy, view->aspect);
+    // GameCube defaults WW's JParticle assumes but never sets: TP's materials
+    // leave TEV swap tables/modes behind, which turns intensity textures into
+    // one channel (red)
+    for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
+      GXSetTevSwapModeTable(GXTevSwapSel(i), GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
+                            GX_CH_ALPHA);
+    }
+    for (int i = 0; i < GX_MAX_TEVSTAGE; i++) {
+      GXSetTevSwapMode(GXTevStageID(i), GX_TEV_SWAP0, GX_TEV_SWAP0);
+    }
+    g_particleControl->drawNormal(&info);
+    g_particleControl->drawNormalP1(&info);
+    g_particleControl->drawToon(&info);
+    g_particleControl->drawToonP1(&info);
+    GXSetClipMode(GX_CLIP_ENABLE);
+    j3dSys.reinitGX();
+  }
 };
 ParticlePacket g_particlePacket;
 }  // namespace
 
 dPa_control_c* ww_particle_control() { return g_particleControl; }
 
-// dev: each WW particle ID's first spawn (which moves use which effects, and whether they exist)
+// dev: each WW particle ID's first spawn (which moves use which effects, and
+// whether they exist)
 JPABaseEmitter* ww_particle_trace(u16 particleID, JPABaseEmitter* emitter) {
-    // dev ZM_DEV_NOPTCL=id,id..: those particles are not shown (which emitter draws what)
-    static const std::vector<u16> s_off = [] {
-        std::vector<u16> v;
-        if (const char* e = std::getenv("ZM_DEV_NOPTCL")) {
-            for (const char* p = e; *p;) {
-                v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
-                while (*p == ',' || *p == ' ') p++;
-                if (v.size() > 32) break;
-            }
+  // dev ZM_DEV_NOPTCL=id,id..: those particles are not shown (which emitter
+  // draws what)
+  static const std::vector<u16> s_off = [] {
+    std::vector<u16> v;
+    if (const char* e = std::getenv("ZM_DEV_NOPTCL")) {
+      for (const char* p = e; *p;) {
+        v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
+        while (*p == ',' || *p == ' ') {
+          p++;
         }
-        return v;
-    }();
-    if (emitter && std::find(s_off.begin(), s_off.end(), particleID) != s_off.end()) {
-        emitter->becomeInvalidEmitter();
-        return NULL;
+        if (v.size() > 32) {
+          break;
+        }
+      }
     }
-    static std::vector<u16> s_seen;
-    if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {
-        s_seen.push_back(particleID);
-        ::zm::dev("WW particle {:#06x} first spawn: {}", particleID, emitter ? "ok" : "no emitter");
-    }
-    return emitter;
+    return v;
+  }();
+  if (emitter &&
+      std::find(s_off.begin(), s_off.end(), particleID) != s_off.end()) {
+    emitter->becomeInvalidEmitter();
+    return NULL;
+  }
+  static std::vector<u16> s_seen;
+  if (std::find(s_seen.begin(), s_seen.end(), particleID) == s_seen.end()) {
+    s_seen.push_back(particleID);
+    ::zm::dev("WW particle {:#06x} first spawn: {}", particleID,
+              emitter ? "ok" : "no emitter");
+  }
+  return emitter;
 }
 
 JKRSolidHeap* ww_particle_heap() {
-    // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle pools are bigger
-    if (!g_particleHeap) g_particleHeap = ::mDoExt_createSolidHeapFromGame(0x400000, 0x20);
-    return g_particleHeap;
+  // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle
+  // pools are bigger
+  if (!g_particleHeap) {
+    g_particleHeap = ::mDoExt_createSolidHeapFromGame(0x400000, 0x20);
+  }
+  return g_particleHeap;
 }
 }  // namespace ww
 
 namespace zm {
-// The Skull Hammer smash's whirl (WW HM_SENPU00, setHammerQuake): drawn here it was a pink fan above him and a tall
-// ring wall, which WWHD's clip doesn't show (hammer critic r2) - not drawn (dev ZM_DEV_HAMSENPU=1: as WW's code places it)
+// The Skull Hammer smash's whirl (WW HM_SENPU00, setHammerQuake): drawn here it
+// was a pink fan above him and a tall ring wall, which WWHD's clip doesn't show
+// (hammer critic r2) - not drawn (dev ZM_DEV_HAMSENPU=1: as WW's code places
+// it)
 void hammer_whirl(void* emitter, MtxP mtx) {
-    auto* e = static_cast<ww::JPABaseEmitter*>(emitter);
-    static const bool s_show = std::getenv("ZM_DEV_HAMSENPU") != nullptr;
-    if (!s_show) {
-        e->becomeInvalidEmitter();
-        return;
-    }
-    e->setGlobalRTMatrix(mtx);
+  auto* e = static_cast<ww::JPABaseEmitter*>(emitter);
+  static const bool s_show = std::getenv("ZM_DEV_HAMSENPU") != nullptr;
+  if (!s_show) {
+    e->becomeInvalidEmitter();
+    return;
+  }
+  e->setGlobalRTMatrix(mtx);
 }
 
-// Loads Wind Waker's common particles (charge sparks, spin swirl, hit sparks...) once.
+// Loads Wind Waker's common particles (charge sparks, spin swirl, hit
+// sparks...) once.
 bool ww_particles_init() {
-    using namespace ww;
-    if (g_particleControl) return true;
-    if (g_particleFailed) return false;
-    g_particleFailed = true;  // until it succeeds: one attempt
-    const std::string path = hd_cache_dir() + "/particle/common.jpc";
-    std::FILE* f = std::fopen(path.c_str(), "rb");
-    if (!f) {
-        mods::log::warn("WW particles: {} missing", path);
-        return false;
-    }
-    std::fseek(f, 0, SEEK_END);
-    const long size = std::ftell(f);
-    std::fseek(f, 0, SEEK_SET);
-    JKRHeap* game = ::mDoExt_getGameHeap();
-    g_jpcData = static_cast<u8*>(game->alloc(u32(size), 0x20));
-    if (!g_jpcData || std::fread(g_jpcData, 1, size_t(size), f) != size_t(size)) {
-        std::fclose(f);
-        mods::log::error("WW particles: could not load {} ({} bytes)", path, size);
-        return false;
-    }
-    std::fclose(f);
-    g_particleControl = new ww::dPa_control_c();
-    if (!g_particleControl->getHeap()) {
-        mods::log::error("WW particles: no heap");
-        return false;
-    }
-    g_particleControl->createCommon(g_jpcData);
-    g_particleFailed = false;
-    // his own stage particles (freeze smoke / sparkles, lava fire: converter's link_scene.jpc) as WW's
-    // scene particles, resident (WW Link loads no stage particle files here)
-    if (std::FILE* sf = std::fopen((hd_cache_dir() + "/particle/link_scene.jpc").c_str(), "rb")) {
-        std::fseek(sf, 0, SEEK_END);
-        const long ssize = std::ftell(sf);
-        std::fseek(sf, 0, SEEK_SET);
-        u8* sdata = ssize > 0 ? static_cast<u8*>(game->alloc(u32(ssize), 0x20)) : nullptr;
-        if (sdata && std::fread(sdata, 1, size_t(ssize), sf) == size_t(ssize)) {
-            g_particleControl->createRoomScene(sdata);
-            ::zm::dev("WW particles: link_scene.jpc {} bytes", ssize);
-        } else if (sdata) {
-            game->free(sdata);
-        }
-        std::fclose(sf);
-    }
-    mods::log::info("WW particles: common.jpc loaded ({} KB), heap {} KB free", size >> 10,
-        g_particleHeap ? g_particleHeap->getTotalFreeSize() >> 10 : 0);
-    ::zm::dev("WW particles ready: common.jpc {} KB", size >> 10);
+  using namespace ww;
+  if (g_particleControl) {
     return true;
+  }
+  if (g_particleFailed) {
+    return false;
+  }
+  g_particleFailed = true;  // until it succeeds: one attempt
+  const std::string path = hd_cache_dir() + "/particle/common.jpc";
+  std::FILE* f = std::fopen(path.c_str(), "rb");
+  if (!f) {
+    mods::log::warn("WW particles: {} missing", path);
+    return false;
+  }
+  std::fseek(f, 0, SEEK_END);
+  const long size = std::ftell(f);
+  std::fseek(f, 0, SEEK_SET);
+  JKRHeap* game = ::mDoExt_getGameHeap();
+  g_jpcData = static_cast<u8*>(game->alloc(u32(size), 0x20));
+  if (!g_jpcData || std::fread(g_jpcData, 1, size_t(size), f) != size_t(size)) {
+    std::fclose(f);
+    mods::log::error("WW particles: could not load {} ({} bytes)", path, size);
+    return false;
+  }
+  std::fclose(f);
+  g_particleControl = new ww::dPa_control_c();
+  if (!g_particleControl->getHeap()) {
+    mods::log::error("WW particles: no heap");
+    return false;
+  }
+  g_particleControl->createCommon(g_jpcData);
+  g_particleFailed = false;
+  // his own stage particles (freeze smoke / sparkles, lava fire: converter's
+  // link_scene.jpc) as WW's scene particles, resident (WW Link loads no stage
+  // particle files here)
+  if (std::FILE* sf = std::fopen(
+          (hd_cache_dir() + "/particle/link_scene.jpc").c_str(), "rb")) {
+    std::fseek(sf, 0, SEEK_END);
+    const long ssize = std::ftell(sf);
+    std::fseek(sf, 0, SEEK_SET);
+    u8* sdata =
+        ssize > 0 ? static_cast<u8*>(game->alloc(u32(ssize), 0x20)) : nullptr;
+    if (sdata && std::fread(sdata, 1, size_t(ssize), sf) == size_t(ssize)) {
+      g_particleControl->createRoomScene(sdata);
+      ::zm::dev("WW particles: link_scene.jpc {} bytes", ssize);
+    } else if (sdata) {
+      game->free(sdata);
+    }
+    std::fclose(sf);
+  }
+  mods::log::info(
+      "WW particles: common.jpc loaded ({} KB), heap {} KB free", size >> 10,
+      g_particleHeap ? g_particleHeap->getTotalFreeSize() >> 10 : 0);
+  ::zm::dev("WW particles ready: common.jpc {} KB", size >> 10);
+  return true;
 }
 
-// Once per frame, after WW Link's code ran (WW: dComIfGp_particle_calc3D in the play scene).
+// Once per frame, after WW Link's code ran (WW: dComIfGp_particle_calc3D in the
+// play scene).
 void ww_particles_calc() {
-    if (!ww::g_particleControl) return;
-    ww::g_particleControl->calc3D();
-    // dev: live emitters / particles when the count changes
-    static u32 s_lastEmitters = 0;
-    if (ww::JPAEmitterManager* m = ww::dPa_control_c::getEmitterManager()) {
-        const u32 n = m->getEmitterNumber();
-        if (n != s_lastEmitters) {
-            ::zm::dev("WW particles: {} emitters, {} particles", n, m->getParticleNumber());
-            s_lastEmitters = n;
-        }
+  if (!ww::g_particleControl) {
+    return;
+  }
+  ww::g_particleControl->calc3D();
+  // dev: live emitters / particles when the count changes
+  static u32 s_lastEmitters = 0;
+  if (ww::JPAEmitterManager* m = ww::dPa_control_c::getEmitterManager()) {
+    const u32 n = m->getEmitterNumber();
+    if (n != s_lastEmitters) {
+      ::zm::dev("WW particles: {} emitters, {} particles", n,
+                m->getParticleNumber());
+      s_lastEmitters = n;
     }
+  }
 }
 
-// Draw phase: queues WW's particles into TP's translucent list, sorted at sortPos.
+// Draw phase: queues WW's particles into TP's translucent list, sorted at
+// sortPos.
 void ww_particles_queue(cXyz sortPos) {
-    if (ww::g_particleControl) ::dComIfGd_entryZSortXluList(&ww::g_particlePacket, sortPos);
+  if (ww::g_particleControl) {
+    ::dComIfGd_entryZSortXluList(&ww::g_particlePacket, sortPos);
+  }
 }
 
-// Before WW Link's body goes away: his emitters hold callbacks that live in the body.
+// Before WW Link's body goes away: his emitters hold callbacks that live in the
+// body.
 void ww_particles_clear() {
-    if (ww::g_particleControl && ww::dPa_control_c::getEmitterManager()) {
-        ww::dPa_control_c::getEmitterManager()->forceDeleteAllEmitter();
-    }
+  if (ww::g_particleControl && ww::dPa_control_c::getEmitterManager()) {
+    ww::dPa_control_c::getEmitterManager()->forceDeleteAllEmitter();
+  }
 }
 }  // namespace zm

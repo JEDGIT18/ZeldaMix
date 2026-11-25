@@ -1,0 +1,5 @@
+# clang-format leaves every file below this folder (the vendored zeldaret/tww
+# tree) as it is. Through stdin (editors) it then returns the file unchanged;
+# a .clang-format-ignore entry would return nothing.
+DisableFormat: true
+SortIncludes: Never

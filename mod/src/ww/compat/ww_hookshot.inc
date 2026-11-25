@@ -1,141 +1,172 @@
-// His hookshot's chain (tww d_a_hookshot.cpp daHookshot_shape::draw), inside namespace ww, included
-// in player_tu.cpp before the hookshot's code. tww draws each chain link from geometry, a texture and
-// a material display list extracted from the GameCube game binary (not in the source; can't be
-// shipped; Wind Waker HD's cking.rpx doesn't keep them in that layout either). The links' placement
-// and spin are tww's; the link itself is rebuilt here: a thick oval tube (Wind Waker HD's links are
-// chunky with a small hole; a flat ring read as wire), its texture coordinate around the tube's
-// cross-section - HD's chain texture (ProgramTexture.szs chainS3TC, converter v37) is no link
-// picture but an opaque light-to-dark ramp (128x128, rows bright at the top, darkest near the
-// bottom) that shades a link's cross-section, so flat quads drew it as solid white ribbons.
-// Shaded between the scene's light colours (GameCube's TEV registers 0/1).
+// His hookshot's chain (tww d_a_hookshot.cpp daHookshot_shape::draw), inside
+// namespace ww, included in player_tu.cpp before the hookshot's code. tww draws
+// each chain link from geometry, a texture and a material display list
+// extracted from the GameCube game binary (not in the source; can't be shipped;
+// Wind Waker HD's cking.rpx doesn't keep them in that layout either). The
+// links' placement and spin are tww's; the link itself is rebuilt here: a thick
+// oval tube (Wind Waker HD's links are chunky with a small hole; a flat ring
+// read as wire), its texture coordinate around the tube's cross-section - HD's
+// chain texture (ProgramTexture.szs chainS3TC, converter v37) is no link
+// picture but an opaque light-to-dark ramp (128x128, rows bright at the top,
+// darkest near the bottom) that shades a link's cross-section, so flat quads
+// drew it as solid white ribbons. Shaded between the scene's light colours
+// (GameCube's TEV registers 0/1).
 
 namespace {
-constexpr f32 kChainLinkLen = 9.0f;      // along the chain (links 7 apart, so neighbours overlap)
-constexpr f32 kChainLinkHalfW = 2.6f;    // the link's half width across the chain (outer edge)
-constexpr f32 kChainLinkTube = 1.0f;     // the tube's radius
-constexpr int kChainLinkSegments = 12;   // around the oval
+// along the chain (links 7 apart, so neighbours overlap)
+constexpr f32 kChainLinkLen = 9.0f;
+// the link's half width across the chain (outer edge)
+constexpr f32 kChainLinkHalfW = 2.6f;
+constexpr f32 kChainLinkTube = 1.0f;    // the tube's radius
+constexpr int kChainLinkSegments = 12;  // around the oval
 
 bool zm_hookshot_chain_texobj(GXTexObj* obj) {
-    ResTIMG* img = static_cast<ResTIMG*>(::zm::ww_res_bti("chain"));
-    if (!img) return false;
-    void* image = reinterpret_cast<u8*>(img) + s32(img->imageOffset);
-    GXInitTexObj(obj, image, img->width, img->height, GXTexFmt(img->format), GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObjLOD(obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    return true;
+  ResTIMG* img = static_cast<ResTIMG*>(::zm::ww_res_bti("chain"));
+  if (!img) {
+    return false;
+  }
+  void* image = reinterpret_cast<u8*>(img) + s32(img->imageOffset);
+  GXInitTexObj(obj, image, img->width, img->height, GXTexFmt(img->format),
+               GX_CLAMP, GX_CLAMP, GX_FALSE);
+  GXInitTexObjLOD(obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE,
+                  GX_FALSE, GX_ANISO_1);
+  return true;
 }
 
 void zm_hookshot_chain_material(GXTexObj* tex) {
-    GXLoadTexObj(tex, GX_TEXMAP0);
-    GXSetNumChans(0);
-    GXSetNumTexGens(1);
-    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-    GXSetNumTevStages(1);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    // colour: from the shade colour (C0) to the lit one (C1) by the texture; alpha: the texture's
-    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
-    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
-    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GXSetAlphaCompare(GX_GREATER, 0x40, GX_AOP_AND, GX_ALWAYS, 0);  // cut-out links, drawn opaque
-    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_SET);
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
-    GXSetZCompLoc(GX_FALSE);
-    GXSetCullMode(GX_CULL_NONE);
-    // shaded as his body is (hd_link.cpp draw_model): its dark side the room's ambient colour (TP's
-    // light setup for Link: tevStr AmbCol), its lit side his white toon light
-    GXColorS10 shade = zm_actor_c0();
-    if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0)) shade = tp->tevStr.AmbCol;
-    GXSetTevColorS10(GX_TEVREG0, shade);
-    GXSetTevColor(GX_TEVREG1, GXColor{0xD0, 0xD0, 0xD0, 0xFF});  // light grey (HD's chain is no white)
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+  GXLoadTexObj(tex, GX_TEXMAP0);
+  GXSetNumChans(0);
+  GXSetNumTexGens(1);
+  GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+  GXSetNumTevStages(1);
+  GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+  // colour: from the shade colour (C0) to the lit one (C1) by the texture;
+  // alpha: the texture's
+  GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_C0, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
+  GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                  GX_TEVPREV);
+  GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
+  GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                  GX_TEVPREV);
+  // cut-out links, drawn opaque
+  GXSetAlphaCompare(GX_GREATER, 0x40, GX_AOP_AND, GX_ALWAYS, 0);
+  GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_SET);
+  GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+  GXSetZCompLoc(GX_FALSE);
+  GXSetCullMode(GX_CULL_NONE);
+  // shaded as his body is (hd_link.cpp draw_model): its dark side the room's
+  // ambient colour (TP's light setup for Link: tevStr AmbCol), its lit side his
+  // white toon light
+  GXColorS10 shade = zm_actor_c0();
+  if (::fopAc_ac_c* tp = (::fopAc_ac_c*)::dComIfGp_getPlayer(0)) {
+    shade = tp->tevStr.AmbCol;
+  }
+  GXSetTevColorS10(GX_TEVREG0, shade);
+  // light grey (HD's chain is no white)
+  GXSetTevColor(GX_TEVREG1, GXColor{0xD0, 0xD0, 0xD0, 0xFF});
+  GXClearVtxDesc();
+  GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+  GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+  GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+  GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 }
 
-void zm_hookshot_chain_link() {  // one link, along +z from its origin, its oval in the x-z plane
-    const f32 r = kChainLinkTube;
-    const f32 a = 0.5f * kChainLinkLen - r, b = kChainLinkHalfW - r;  // the tube's centre line
-    // the cross-section's four corners (out along the oval / up) and where each sits on the ramp
-    static const f32 kOut[5] = {1.0f, 0.0f, -1.0f, 0.0f, 1.0f};
-    static const f32 kUp[5] = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f};
-    static const f32 kRamp[5] = {0.5f, 0.2f, 0.5f, 0.9f, 0.5f};
-    for (int side = 0; side < 4; side++) {
-        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 2 * (kChainLinkSegments + 1));
-        for (int i = 0; i <= kChainLinkSegments; i++) {
-            const s16 t = s16(i * 0x10000 / kChainLinkSegments);
-            const f32 c = cM_scos(t), s = cM_ssin(t);
-            const f32 u = f32(i) / kChainLinkSegments;
-            for (int k = side; k <= side + 1; k++) {
-                // out along the oval's own outward direction (its normal, as a unit vector)
-                f32 nx = s / b, nz = c / a;
-                const f32 n = std::sqrt(nx * nx + nz * nz);
-                nx /= n;
-                nz /= n;
-                GXPosition3f32(b * s + r * kOut[k] * nx, r * kUp[k], a + a * c + r * kOut[k] * nz);
-                GXTexCoord2f32(u, kRamp[k]);
-            }
-        }
-        GXEnd();
+// one link, along +z from its origin, its oval in the x-z plane
+void zm_hookshot_chain_link() {
+  const f32 r = kChainLinkTube;
+  // the tube's centre line
+  const f32 a = 0.5f * kChainLinkLen - r, b = kChainLinkHalfW - r;
+  // the cross-section's four corners (out along the oval / up) and where each
+  // sits on the ramp
+  static const f32 kOut[5] = {1.0f, 0.0f, -1.0f, 0.0f, 1.0f};
+  static const f32 kUp[5] = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f};
+  static const f32 kRamp[5] = {0.5f, 0.2f, 0.5f, 0.9f, 0.5f};
+  for (int side = 0; side < 4; side++) {
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 2 * (kChainLinkSegments + 1));
+    for (int i = 0; i <= kChainLinkSegments; i++) {
+      const s16 t = s16(i * 0x10000 / kChainLinkSegments);
+      const f32 c = cM_scos(t), s = cM_ssin(t);
+      const f32 u = f32(i) / kChainLinkSegments;
+      for (int k = side; k <= side + 1; k++) {
+        // out along the oval's own outward direction (its normal, as a unit
+        // vector)
+        f32 nx = s / b, nz = c / a;
+        const f32 n = std::sqrt(nx * nx + nz * nz);
+        nx /= n;
+        nz /= n;
+        GXPosition3f32(b * s + r * kOut[k] * nx, r * kUp[k],
+                       a + a * c + r * kOut[k] * nz);
+        GXTexCoord2f32(u, kRamp[k]);
+      }
     }
+    GXEnd();
+  }
 }
 }  // namespace
 
-// tww's daHookshot_shape::draw with the rebuilt link (placement and spin as tww computes them): links
-// 7 apart from `start` along the shape angles
-void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY, int chain_count) {
-    if (chain_count < 1) return;
-    GXTexObj tex;
-    if (!zm_hookshot_chain_texobj(&tex)) return;
-    j3dSys.reinitGX();
-    GXSetNumIndStages(0);
-    dKy_GxFog_set();
-    zm_hookshot_chain_material(&tex);
-    GXSetCurrentMtx(0);
+// tww's daHookshot_shape::draw with the rebuilt link (placement and spin as tww
+// computes them): links 7 apart from `start` along the shape angles
+void zm_hookshot_chain_line(const cXyz& start, s16 angX, s16 angY,
+                            int chain_count) {
+  if (chain_count < 1) {
+    return;
+  }
+  GXTexObj tex;
+  if (!zm_hookshot_chain_texobj(&tex)) {
+    return;
+  }
+  j3dSys.reinitGX();
+  GXSetNumIndStages(0);
+  dKy_GxFog_set();
+  zm_hookshot_chain_material(&tex);
+  GXSetCurrentMtx(0);
 
-    cXyz chain_pos = start;
-    cXyz chain_offset(
-        7.0f * cM_scos(angX) * cM_ssin(angY),
-        -7.0f * cM_ssin(angX),
-        7.0f * cM_scos(angX) * cM_scos(angY)
-    );
-    s16 z = (g_Counter.mTimer << 0x0C) + ((g_Counter.mTimer >> 0x04) & 0xFFF);
-    for (int i = 0; i <= chain_count; i++) {
-        mDoMtx_stack_c::transS(chain_pos);
-        mDoMtx_stack_c::ZXYrotM(angX, angY, z);
-        z += (((((g_Counter.mTimer + i) << 0x0C) + (g_Counter.mTimer >> ((i & 0xF) + 1) & 0xFFF))) & 0x1FFF) + 0x3000;
-        mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
-        GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
-        zm_hookshot_chain_link();
-        chain_pos += chain_offset;
-    }
-    J3DShape::resetVcdVatCache();
+  cXyz chain_pos = start;
+  cXyz chain_offset(7.0f * cM_scos(angX) * cM_ssin(angY), -7.0f * cM_ssin(angX),
+                    7.0f * cM_scos(angX) * cM_scos(angY));
+  s16 z = (g_Counter.mTimer << 0x0C) + ((g_Counter.mTimer >> 0x04) & 0xFFF);
+  for (int i = 0; i <= chain_count; i++) {
+    mDoMtx_stack_c::transS(chain_pos);
+    mDoMtx_stack_c::ZXYrotM(angX, angY, z);
+    z += (((((g_Counter.mTimer + i) << 0x0C) +
+            (g_Counter.mTimer >> ((i & 0xF) + 1) & 0xFFF))) &
+          0x1FFF) +
+         0x3000;
+    mDoMtx_stack_c::revConcat(j3dSys.getViewMtx());
+    GXLoadPosMtxImm(mDoMtx_stack_c::get(), 0);
+    zm_hookshot_chain_link();
+    chain_pos += chain_offset;
+  }
+  J3DShape::resetVcdVatCache();
 }
 
 void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
-    zm_hookshot_chain_line(daPy_getPlayerLinkActorClass()->getHookshotRootPos(), hookshot->shape_angle.x,
-        hookshot->shape_angle.y, hookshot->getChainCnt());
+  zm_hookshot_chain_line(daPy_getPlayerLinkActorClass()->getHookshotRootPos(),
+                         hookshot->shape_angle.x, hookshot->shape_angle.y,
+                         hookshot->getChainCnt());
 }
 
-// TP's Double Clawshot: the clawshot he hangs by keeps its chain to the hook while the other one aims
-// and flies (TP draws both chains; WW has one hookshot, which is the firing one here)
+// TP's Double Clawshot: the clawshot he hangs by keeps its chain to the hook
+// while the other one aims and flies (TP draws both chains; WW has one
+// hookshot, which is the firing one here)
 namespace {
 struct ZmHeldChain : J3DPacket {
-    cXyz start;
-    s16 angX = 0, angY = 0;
-    int count = 0;
-    void draw() override { zm_hookshot_chain_line(start, angX, angY, count); }
+  cXyz start;
+  s16 angX = 0, angY = 0;
+  int count = 0;
+  void draw() override { zm_hookshot_chain_line(start, angX, angY, count); }
 };
 ZmHeldChain g_heldChain;
 }  // namespace
 
 void zm_held_chain_entry(const cXyz& from, const cXyz& to) {
-    const cXyz d = to - from;
-    g_heldChain.start = from;
-    g_heldChain.angX = cM_atan2s(-d.y, d.absXZ());
-    g_heldChain.angY = cM_atan2s(d.x, d.z);
-    g_heldChain.count = int(d.abs() / 7.0f);
-    if (g_heldChain.count < 1) return;
-    dComIfGd_getOpaListP1()->entryImm(&g_heldChain, 0);
+  const cXyz d = to - from;
+  g_heldChain.start = from;
+  g_heldChain.angX = cM_atan2s(-d.y, d.absXZ());
+  g_heldChain.angY = cM_atan2s(d.x, d.z);
+  g_heldChain.count = int(d.abs() / 7.0f);
+  if (g_heldChain.count < 1) {
+    return;
+  }
+  dComIfGd_getOpaListP1()->entryImm(&g_heldChain, 0);
 }
