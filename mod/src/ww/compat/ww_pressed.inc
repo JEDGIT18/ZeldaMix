@@ -15,6 +15,7 @@
 // has the same case (procLargeDamageUp_init(-4): ANM_DAMFBUP on his back, rate
 // 0, normally 40 frames or the stick): LOOK = WW's, LOGIC = TP's - put at TP's
 // place and facing, held down while TP's flag is on, up when it goes.
+// Included in player_tu.cpp inside namespace ww.
 
 // Before his execute (ww_body.inc)
 void zm_pressed_pre(daPy_lk_c* b) {
