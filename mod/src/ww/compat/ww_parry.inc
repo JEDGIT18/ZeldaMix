@@ -439,6 +439,8 @@ void zm_parry_guard(daPy_lk_c* b) {
         ::zm::dev("parry result: vs {} ({}): contact {}, health {} -> {}", s_parryWhat, int(s_resultId), s_parryContact ? "YES" : "no",
                   s_parryHealth0, e != nullptr ? int(e->health) : -1);
     }
+    // (all through the move, his body's hit or not: Aeralfos threw him on a blade's hit that his body never saw)
+    if (s_parryTarget != fpcM_ERROR_PROCESS_ID_e) ::zm::tp_parry_clear_hits(::fopAcM_SearchByID(s_parryTarget));
     if (!b->mCyl.ChkTgHit()) return;
     const ::fopAc_ac_c* a = b->mCyl.GetTgHitAc();
     if (a == nullptr) return;
