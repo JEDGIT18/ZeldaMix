@@ -24,6 +24,7 @@ bool s_shFly = false;     // the flight (and the fall after it) began swimming
 bool s_shStatus = false;  // the aim's player status is set
 }  // namespace
 
+// Returns true while he is in the swim Clawshot proc.
 bool zm_swimhook_on(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e;
 }
@@ -35,6 +36,7 @@ bool zm_swimhook_subject(daPy_lk_c* b) {
          !b->checkAttentionLock();
 }
 
+// Clears the aim's player status and hides the sight, if the aim set them.
 static void zm_swimhook_status_off(daPy_lk_c* b) {
   if (!s_shStatus) {
     return;
@@ -91,6 +93,8 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
   return FALSE;
 }
 
+// Starts the aim from swimming: his legs in WW's swim wait, the hookshot held
+// ready, at the surface kept at the water line.
 BOOL daPy_lk_c::procZmSwimHook_init() {
   commonProcInit(daPyProc_ZM_SWIM_HOOK_e);
   gravity = 0.0f;
@@ -120,6 +124,8 @@ BOOL daPy_lk_c::procZmSwimHook_init() {
   return TRUE;
 }
 
+// The aim, each frame: swims or floats, shoots when the held button is let
+// go; ends on A, an event, a hit under water, or the pull (his flight).
 BOOL daPy_lk_c::procZmSwimHook() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
   mSightPacket.offDrawFlg();
