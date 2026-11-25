@@ -33,6 +33,7 @@ DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 // dev: ZM_DEV_KEYSTICK for TP actors
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
 #include "hooks.hpp"
+#include "ww/particle_tu.hpp"
 
 // lab previews (ww_cs_duel.inc)
 namespace ww {
@@ -103,7 +104,6 @@ void ww_body_follow(daAlink_c* alink);
 // ww_body.inc: WW Link drawn in TP Link's place while TP's code runs him (the
 // puppet). False: no body yet.
 bool ww_body_puppet(daAlink_c* alink);
-void ww_particles_calc();  // particle_tu.cpp: WW particles, once a frame
 // ww_body.inc: WW Link's cl model; null while there is no body.
 J3DModel* ww_body_model();
 // ww_body.inc: fills `out` with up to `max` models to draw besides cl (hands,

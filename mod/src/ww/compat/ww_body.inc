@@ -926,12 +926,6 @@ void ww_switch_hang_check(ww::daPy_lk_c* b);                 // below
 ww::daPy_lk_c* ww_body() { return g_body; }
 
 void ww_body_destroy();  // below
-// particle_tu.cpp: WW's particles (load once, each frame, draw, before the body
-// goes)
-bool ww_particles_init();
-void ww_particles_calc();
-void ww_particles_queue(cXyz sort_pos);
-void ww_particles_clear();
 
 // TP's sword type: with the Master / Light Sword TP Link's sword hits carry
 // AT_TYPE_MASTER_SWORD too (daAlink_c:: getSwordAtType, d_a_alink_cut.inc:71).
