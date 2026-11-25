@@ -5,6 +5,9 @@
 //   zm_convert model <file.bfres> <model> <out.obj>  dump a model in bind pose
 //                                                    as OBJ
 //   zm_convert anims <file.bfres>                    list skeletal animations
+//   zm_convert anim <file.bfres> <name>              one animation's bones
+//                                                    (base SRT, curve values
+//                                                    at frame 0)
 //   zm_convert params <file.bfres> <model>           a model's materials:
 //                                                    textures, render mode,
 //                                                    shader params
@@ -34,11 +37,17 @@
 #include <filesystem>
 #include <string>
 
+// png.cpp: writes an RGBA8 image as a PNG file; false when it cannot be opened.
 bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
                     uint32_t h);
 
 namespace {
 
+// Each cmd_ function runs one command of the list above and returns the exit
+// code.
+//
+// Decodes every BCn texture of a BFRES to <outdir>/<name>.png and prints its
+// size and GX2 layout; other formats are listed as skipped.
 int cmd_textures(const std::string& path, const std::string& outdir) {
   hd::bfres::File f(hd::read_file(path));
   std::filesystem::create_directories(outdir);
@@ -64,6 +73,9 @@ int cmd_textures(const std::string& path, const std::string& outdir) {
   return 0;
 }
 
+// Writes a model in bind pose to an OBJ file (positions and faces) and prints
+// its shapes, their vertex attributes and the materials' textures. Returns 1
+// when the OBJ file cannot be opened.
 int cmd_model(const std::string& path, const std::string& model,
               const std::string& out) {
   hd::bfres::File f(hd::read_file(path));
@@ -109,6 +121,7 @@ int cmd_model(const std::string& path, const std::string& model,
   return 0;
 }
 
+// Prints every skeletal animation: frames, loop, rotation mode, bones, curves.
 int cmd_anims(const std::string& path) {
   hd::bfres::File f(hd::read_file(path));
   for (const auto& n : f.skeletal_anim_names()) {
@@ -124,6 +137,8 @@ int cmd_anims(const std::string& path) {
   return 0;
 }
 
+// Prints one skeletal animation: per bone its flags, base SRT, and each curve's
+// target offset and value at frame 0.
 int cmd_anim(const std::string& path, const std::string& name) {
   hd::bfres::File f(hd::read_file(path));
   auto a = f.skeletal_anim(name);
@@ -143,6 +158,7 @@ int cmd_anim(const std::string& path, const std::string& name) {
   return 0;
 }
 
+// Prints a model's materials: render mode, textures and float shader params.
 int cmd_params(const std::string& path, const std::string& model) {
   hd::bfres::File f(hd::read_file(path));
   const auto m = f.model(model);
@@ -164,6 +180,8 @@ int cmd_params(const std::string& path, const std::string& model) {
   return 0;
 }
 
+// Prints a model's skeleton (per bone: index, parent, matrices, bind SRT,
+// flags) and its shapes' bone, skinning and material.
 int cmd_skel(const std::string& path, const std::string& model) {
   hd::bfres::File f(hd::read_file(path));
   const auto m = f.model(model);
@@ -188,6 +206,9 @@ int cmd_skel(const std::string& path, const std::string& model) {
   return 0;
 }
 
+// Prints the shader param and texture SRT animations (groups 4 and 5) whose
+// names contain `filter`: constants, and each curve sampled every frame (every
+// 5th frame when the animation is longer than 20).
 int cmd_matanims(const std::string& path, const std::string& filter) {
   hd::bfres::File f(hd::read_file(path));
   for (int group : {4, 5}) {
@@ -219,6 +240,7 @@ int cmd_matanims(const std::string& path, const std::string& filter) {
   return 0;
 }
 
+// Runs hd::convert_all, printing its progress; returns 1 when it fails.
 int cmd_convert(const std::string& game, const std::string& outdir) {
   hd::ConvertReport rep =
       hd::convert_all(game, outdir, [](const std::string& msg, float p) {
@@ -231,6 +253,8 @@ int cmd_convert(const std::string& game, const std::string& outdir) {
 
 }  // namespace
 
+// Decodes a BFLIM to a PNG and prints its size; `pitch`, when not 0, replaces
+// the pitch derived from the image size.
 int cmd_bflim(const std::string& path, const std::string& out, uint32_t pitch) {
   const auto img = hd::bflim_decode(hd::read_file(path), pitch);
   write_png_rgba(out, img.rgba.data(), img.width, img.height);

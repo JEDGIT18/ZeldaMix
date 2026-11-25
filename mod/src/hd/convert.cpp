@@ -54,16 +54,16 @@ namespace fs = std::filesystem;
 // lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2;
 // v50: shell violet to white crests; v49: shell streaks crossed (two texture
 // matrices); v48: shell scale 3; v47: aura flame x ring, shell x1; v46: magic
-// armour shell / aura armorGlow (full additive); v45: magic armour shell + aura
-// as additive glows; v44: FSKL billboard bones -> J3D billboard shapes (magic
-// armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava fire
-// from the stage particle files); v42: glass streaks at 1/4; v41: glass colour
-// in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2 -> brk
-// C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 + yj_*
-// anims -> always/); v38: toon materials HD animates through tev_color1 add C1
-// (bomb fuse flash); v37: hookshot chain texture (ProgramTexture chainS3TC);
-// v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps, IA4 face
-// masks, black brows, pupil on texmtx1
+// armour shell / aura armor_glow (full additive); v45: magic armour shell +
+// aura as additive glows; v44: FSKL billboard bones -> J3D billboard shapes
+// (magic armour aura); v43: link_scene.jpc (his freeze smoke / sparkles, lava
+// fire from the stage particle files); v42: glass streaks at 1/4; v41: glass
+// colour in C2; v40: bottle glass + liquid (Glass/Liquid kinds, liquid konst2
+// -> brk C2), fairy cutout; v39: Z-target arrow (Always.bfres yazirushi_01 +
+// yj_* anims -> always/); v38: toon materials HD animates through tev_color1
+// add C1 (bomb fuse flash); v37: hookshot chain texture (ProgramTexture
+// chainS3TC); v36: WW music (JaiSeq.bdt, w_zelda wave system); v35: face btps,
+// IA4 face masks, black brows, pupil on texmtx1
 constexpr int kConverterVersion = 92;
 
 // WW demo animations converted from LkD00 / LkD01 (name prefixes; bump
@@ -72,17 +72,21 @@ constexpr int kConverterVersion = 92;
 // (ww/compat/ww_cs_pedestal.inc)
 constexpr const char* kLkdPrefixes[] = {"21_cl_"};
 
+// The three BFRES files most of the conversion reads, from permanent_3d.pack.
 struct Sources {
   bfres::File link;
   bfres::File lkanm;
   bfres::File always;
 };
 
+// Returns file `inner` of archive `szs` inside the SARC `pack`.
 Bytes pack_file(const Bytes& pack, const std::string& szs,
                 const std::string& inner) {
   return sarc_get(sarc_get(pack, szs), inner);
 }
 
+// Reads Link, LkAnm and Always from the dump. Throws FormatError, with a
+// message for the player, when permanent_3d.pack is not where it should be.
 Sources load_sources(const std::string& game_dir) {
   const fs::path pack =
       fs::path(game_dir) / "content" / "Common" / "Pack" / "permanent_3d.pack";
@@ -104,6 +108,8 @@ struct Decoded {
   Bytes rgba;    // decoded pixels
 };
 
+// Untiles and decodes texture `name` of `f`. Throws FormatError when it is
+// missing or not BCn.
 Decoded decode(const bfres::File& f, const std::string& name) {
   auto t = f.texture(name);
   Decoded d;
@@ -115,6 +121,8 @@ Decoded decode(const bfres::File& f, const std::string& name) {
   return d;
 }
 
+// Returns a decoded texture in a GX format: BC1 as CMPR (lossless), BC4 as I8,
+// BC5 as IA8, anything else as RGBA8.
 j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
   j3d::Texture t;
   t.name = name;
@@ -415,6 +423,12 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   }
 }
 
+// Converts model `name` of `file` (Link.bfres when null) into a BMD: its
+// joints, its materials by kind (j3d::MatKind) with their textures, the toon
+// `ramp` where a material needs it, and for cl every face pattern texture.
+// `tex_index_out`, when not null, receives the model's texture table (keys:
+// texture name, "mask:" + name for masks). `sumo`, when not null, adds the
+// sumo body to cl.
 Bytes build_model(const Sources& src, const std::string& name,
                   const Decoded& ramp,
                   std::map<std::string, int>* tex_index_out = nullptr,
@@ -904,6 +918,8 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
 // emitter scrolls (or scroll-rotates) or tiles the texture along it, clamp
 // otherwise. A static texture scale alone means clamp: the spin swirl's stripes
 // scale 2x across the ribbon and must show one band, not two.
+// A texture `f` lacks becomes an 8x8 transparent stand-in, its name appended
+// to `missing` (one per line).
 Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
                   std::string& missing) {
   const View v(jpc);
@@ -1173,6 +1189,8 @@ void copy_ww_audio(const std::string& jaudio_dir, const fs::path& out) {
 // bti/linktex_<armour>.bti (ww_clothes.inc wears them).
 constexpr const char* kTunics[] = {"zora", "magic"};
 
+// Returns the first permanent_3d.pack found under packs/<armour>/ in `out`'s
+// parent folder, or an empty path when there is none.
 fs::path tunic_pack(const fs::path& out, const char* armour) {
   std::error_code ec;
   const fs::path dir = out.parent_path() / "packs" / armour;
@@ -1205,6 +1223,9 @@ fs::path sumo_pack(const fs::path& out) {
   return {};
 }
 
+// Fills `sp` from the sumo pack's cl model and its linktexbci4 texture. Returns
+// false when there is no pack or it lacks either file; throws when the pack is
+// broken.
 bool load_sumo_pack(const fs::path& out, SumoPack& sp) {
   const fs::path arc = sumo_pack(out);
   if (arc.empty()) {
@@ -1233,6 +1254,9 @@ bool load_sumo_pack(const fs::path& out, SumoPack& sp) {
   return true;
 }
 
+// Returns the manifest lines that record which optional packs were there
+// (tunics=, sumo=). cache_is_current compares them, so adding or removing a
+// pack converts again.
 std::string tunic_tag(const fs::path& out) {
   std::string t = "tunics=";
   for (const char* a : kTunics) {
@@ -1241,6 +1265,8 @@ std::string tunic_tag(const fs::path& out) {
   return t + "\nsumo=" + (sumo_pack(out).empty() ? "0" : "1") + "\n";
 }
 
+// Writes out/manifest.txt: the converter version, the source folder and the
+// pack lines, which cache_is_current checks.
 void write_manifest(const fs::path& out, const std::string& game_dir) {
   Writer w;
   const std::string text =

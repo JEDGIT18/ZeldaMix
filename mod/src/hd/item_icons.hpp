@@ -6,6 +6,7 @@
 
 namespace hd {
 
+// One WW item ring icon: where its picture and its text come from in the dump.
 struct ItemIcon {
   const char* name;  // written as icons/<name>.bti (48x48 CI8)
   const char* szs;   // archive in permanent_2d_<lang>.pack
@@ -15,6 +16,8 @@ struct ItemIcon {
   // window)
   const char* msg;
 };
+// The ring's icons in the WW item ring's item order (ww/zm_ww_ring.hpp), and
+// how many there are.
 extern const ItemIcon kItemIcons[];
 extern const int kItemIconCount;
 

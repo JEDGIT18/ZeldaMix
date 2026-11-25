@@ -15,6 +15,8 @@ constexpr uint32_t kPipeBits = 1, kBankBits = 2, kGroupBits = 8;
 
 uint32_t bit(uint32_t v, int b) { return (v >> b) & 1; }
 
+// Returns how many slices a micro tile of this tile mode spans (1 for the thin
+// modes).
 uint32_t thickness(uint32_t tile_mode) {
   switch (tile_mode) {
     case 3:
@@ -28,6 +30,8 @@ uint32_t thickness(uint32_t tile_mode) {
   }
 }
 
+// Returns the index of element (x, y, slice z) inside its 8x8 micro tile: the
+// coordinate bits interleaved in the order addrlib uses for `bpp`.
 uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
                                   uint32_t bpp, uint32_t tile_mode) {
   uint32_t b0, b1, b2, b3, b4, b5, b6 = 0, b7 = 0, b8 = 0;
@@ -85,6 +89,8 @@ uint32_t pixel_index_in_microtile(uint32_t x, uint32_t y, uint32_t z,
          b1 << 1 | b0;
 }
 
+// These return the pipe and the bank of element (x, y) before swizzle and
+// rotation are applied.
 uint32_t pipe_wo_rotation(uint32_t x, uint32_t y) {
   return bit(y, 3) ^ bit(x, 3);
 }
@@ -96,11 +102,14 @@ uint32_t bank_wo_rotation(uint32_t x, uint32_t y) {
   return b0 | b1 << 1;
 }
 
+// True for the bank-swapped macro tile modes.
 bool is_bank_swapped(uint32_t tile_mode) {
   return tile_mode == 8 || tile_mode == 9 || tile_mode == 10 ||
          tile_mode == 11 || tile_mode == 14 || tile_mode == 15;
 }
 
+// Returns the per-slice pipe/bank rotation of a tile mode (addr_macro_tiled
+// reads slice 0 only, where it adds nothing).
 uint32_t rotation(uint32_t tile_mode) {
   switch (tile_mode) {
     case 4:
@@ -119,6 +128,8 @@ uint32_t rotation(uint32_t tile_mode) {
   }
 }
 
+// Returns the width in elements after which a bank-swapped mode swaps banks;
+// 0 for the other modes.
 uint32_t bank_swapped_width(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
   if (!is_bank_swapped(tile_mode)) {
     return 0;
@@ -152,6 +163,8 @@ uint32_t bank_swapped_width(uint32_t tile_mode, uint32_t bpp, uint32_t pitch) {
   return w;
 }
 
+// Returns the byte offset of element (x, y) of slice 0 in a macro-tiled
+// surface. `height` is not used.
 uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
                           uint32_t height, uint32_t tile_mode,
                           uint32_t pipe_swizzle, uint32_t bank_swizzle) {
@@ -210,6 +223,8 @@ uint64_t addr_macro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
          static_cast<uint64_t>(pipe) << kGroupBits | low | high;
 }
 
+// Returns the byte offset of element (x, y) of slice 0 in a micro-tiled
+// surface.
 uint64_t addr_micro_tiled(uint32_t x, uint32_t y, uint32_t bpp, uint32_t pitch,
                           uint32_t tile_mode) {
   const uint32_t th = thickness(tile_mode);
@@ -299,6 +314,7 @@ Bytes gx2_untile(const Gx2Surface& s) {
 
 namespace {
 
+// Expands an RGB565 colour into o[0..2]; o[3] is left alone.
 void rgb565(uint16_t c, uint8_t* o) {
   o[0] = static_cast<uint8_t>(((c >> 11) & 31) * 255 / 31);
   o[1] = static_cast<uint8_t>(((c >> 5) & 63) * 255 / 63);
@@ -314,6 +330,9 @@ inline uint32_t le32(const uint8_t* p) {
                                static_cast<uint32_t>(p[3]) << 24);
 }
 
+// Decodes one BC1 colour block (8 bytes) into 16 RGBA texels. With
+// `allow_alpha` false (the colour half of BC2 / BC3) it always uses the
+// four-colour mode.
 void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allow_alpha) {
   uint16_t c0 = le16(b), c1 = le16(b + 2);
   uint8_t pal[4][4];
@@ -340,6 +359,7 @@ void decode_bc1_color(const uint8_t* b, uint8_t out[16][4], bool allow_alpha) {
   }
 }
 
+// Decodes one BC4 block (8 bytes) into 16 values of one channel.
 void decode_bc4_channel(const uint8_t* b, uint8_t out[16]) {
   uint8_t a0 = b[0], a1 = b[1];
   uint8_t pal[8];
