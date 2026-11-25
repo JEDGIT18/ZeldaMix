@@ -1,6 +1,7 @@
 // TP's Goron / goat catch for WW Link (user, 2026-10-18): TP's logic, WW's
 // look. Included in player_tu.cpp inside namespace ww, after ww_whistle.inc and
-// before ww_puppet.inc.
+// before ww_puppet.inc. Its lab and dev part at the end is in namespace zm (it
+// leaves namespace ww and opens it again).
 //
 // TP (d_a_alink_grab.inc, d_a_obj_gra2_soldier.inc, d_a_npc_bou.cpp,
 // d_a_cow.cpp, d_a_e_gob.cpp):
@@ -68,6 +69,7 @@ bool zm_gc_trace() {
   return s_on;
 }
 
+// True for TP Link's catch procs (Goron side move, goat game, the catch).
 bool zm_gc_tp_proc(int p) {
   return p == ::daAlink_c::PROC_GORON_MOVE ||
          p == ::daAlink_c::PROC_GOAT_CATCH || p == ::daAlink_c::PROC_GOAT_MOVE;
@@ -238,6 +240,7 @@ void zm_gc_sync(daPy_lk_c* b, ::daAlink_c* a) {
 daPy_lk_c* s_bootsAppliedBody = nullptr;
 }  // namespace
 
+// His body is gone: forgets which body the lab put in the Iron Boots.
 void zm_goroncatch_reset() { s_bootsAppliedBody = nullptr; }
 
 // checkNextActionFromButton (port rule), after setDoStatus: as TP's
@@ -355,6 +358,7 @@ namespace {
 bool s_gcThrowing = false;  // his GRABTHROW started in this throw
 // his hands' midpoint right after his puppet frame (zm_goroncatch_puppet_after)
 cXyz s_gcHands;
+// s_gcHands is this frame's (set while the puppet stands in for the catch).
 bool s_gcHandsSet = false;
 
 // goats and cows (COW): picked up and thrown the same way (user, 2026-10-19)
@@ -364,6 +368,7 @@ bool zm_gc_is_animal(fopAc_ac_c* t) {
 bool s_gcLifted = false;  // an animal: his own-paced lift (GRABUP) is done
 f32 s_gcLiftK = 0.0f;     // an animal: how far up the lift is (0..1)
 
+// True for the ones lifted overhead: the trail Gorons and Dangoro.
 bool zm_gc_is_goron(fopAc_ac_c* t) {
   return t != nullptr && (fopAcM_GetName(t) == ::fpcNm_OBJ_GRA_e ||
                           fopAcM_GetName(t) == ::fpcNm_E_GOB_e);
@@ -457,7 +462,9 @@ f32 zm_gc_hold_weight(::daAlink_c* a, fopAc_ac_c* t) {
 // or -0x6800 (left), before it lands. False: not before TP's release.
 cXyz g_zmGcLandOff(262.0f, 7.0f, 619.0f);     // right (its fall animation R)
 cXyz g_zmGcLandOffL(-214.0f, 50.0f, 558.0f);  // left (L)
+// How far it flies on when no wall stops it.
 f32 g_zmGcLandFly = 80.0f;
+// Puts that landing spot into `out`; `link_shape` is TP Link's facing.
 bool zm_gc_animal_landing(fopAc_ac_c* t, s16 link_shape, cXyz* out) {
   ::daCow_c* c = static_cast<::daCow_c*>(t);
   if (c->mCrazy != ::daCow_c::Crazy_Throw ||
@@ -496,6 +503,7 @@ bool zm_gc_animal_landing(fopAc_ac_c* t, s16 link_shape, cXyz* out) {
 bool s_gcTurnSet = false;  // this throw's turn started
 s16 s_gcTurnStart = 0;     // his facing as TP's throw started
 s16 s_gcTurnTo = 0;        // facing the landing
+// s_gcTurnTo is known for this throw.
 bool s_gcTurnToSet = false;
 s16 s_gcTurnNow = 0;  // his facing this frame (the held animal turns with him)
 }  // namespace
@@ -574,9 +582,13 @@ bool zm_gc_hold_spot(fopAc_ac_c* t, cXyz* out) {
            s_gcHands.z + g_zmGcHoldFwd * cM_scos(b->shape_angle.y));
   return true;
 }
+// tp_goroncatch.cpp: the GOATDRAW and GOATFLY tuning values.
 bool zm_gc_goat_draw_on() { return g_zmGcGoatDraw != 0; }
 int zm_gc_goat_fly_in() { return g_zmGcGoatFlyIn; }
 
+// tp_goroncatch.cpp: where the caught one TP placed at `tp_pos` is drawn, into
+// `out`: moved toward its spot over his hands by zm_gc_hold_weight. False: no
+// weight or no hands this frame (TP's place stays).
 bool zm_gc_hold(fopAc_ac_c* t, const cXyz& tp_pos, cXyz* out) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const f32 w = zm_gc_hold_weight(a, t);
@@ -815,6 +827,8 @@ namespace {
 u8 s_gcStatus[0x4A];
 bool s_gcStatusSaved = false;
 }  // namespace
+// Before his puppet frame: keeps the prompts while TP Link (may be null) is on
+// a catch proc.
 void zm_goroncatch_puppet_before(::daAlink_c* tp) {
   s_gcStatusSaved =
       tp != nullptr && (zm_gc_tp_proc(tp->mProcID) ||
@@ -824,6 +838,8 @@ void zm_goroncatch_puppet_before(::daAlink_c* tp) {
                 sizeof(s_gcStatus));
   }
 }
+// After his puppet frame: puts the kept prompts back and notes his hands'
+// midpoint (s_gcHands).
 void zm_goroncatch_puppet_after() {
   if (s_gcStatusSaved) {
     std::memcpy(&::g_dComIfG_gameInfo.play.mItemInfo.mRStatus, s_gcStatus,
@@ -970,6 +986,7 @@ bool zm_goroncatch_after(::daAlink_c* a) {
 }  // namespace ww
 namespace zm {
 namespace {
+// fopAcIt_Judge callback: Dangoro (E_GOB), else nullptr.
 void* zm_gc_find_gob(void* a, void*) {
   return fopAcM_GetName(static_cast<fopAc_ac_c*>(a)) == fpcNm_E_GOB_e ? a
                                                                       : nullptr;
@@ -1046,6 +1063,7 @@ void* zm_gc_find_gra_demo(void* a, void*) {
              ? a
              : nullptr;
 }
+// fopAcIt_Judge callback: a trail Goron, else nullptr.
 void* zm_gc_find_gra(void* a, void*) {
   return fopAcM_GetName(static_cast<fopAc_ac_c*>(a)) == fpcNm_OBJ_GRA_e
              ? a
