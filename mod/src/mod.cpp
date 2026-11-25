@@ -35,6 +35,8 @@ std::string config_string(ConfigVarHandle var) {
 
 extern "C" {
 
+// Called by Dusklight when the mod loads: registers the WWHD folder setting,
+// installs the hooks and adds the panel. Any failure is returned in `error`.
 MOD_EXPORT ModResult mod_initialize(ModError* error) {
   ConfigVarDesc desc = CONFIG_VAR_DESC_INIT;
   desc.name = "wwhdGameDir";
@@ -55,11 +57,13 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
   return MOD_OK;
 }
 
+// Called by Dusklight once per frame.
 MOD_EXPORT ModResult mod_update(ModError* error) {
   zm::frame_update();
   return MOD_OK;
 }
 
+// Called by Dusklight before the mod is unloaded.
 MOD_EXPORT ModResult mod_shutdown(ModError* error) {
   zm::shutdown();
   return MOD_OK;
