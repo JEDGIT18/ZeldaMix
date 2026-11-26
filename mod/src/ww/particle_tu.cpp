@@ -128,11 +128,12 @@ class ParticlePacket : public J3DPacket {
     // leave TEV swap tables/modes behind, which turns intensity textures into
     // one channel (red)
     for (int i = 0; i < GX_MAX_TEVSWAP; ++i) {
-      GXSetTevSwapModeTable(GXTevSwapSel(i), GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
-                            GX_CH_ALPHA);
+      GXSetTevSwapModeTable(static_cast<GXTevSwapSel>(i), GX_CH_RED,
+                            GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     }
     for (int i = 0; i < GX_MAX_TEVSTAGE; ++i) {
-      GXSetTevSwapMode(GXTevStageID(i), GX_TEV_SWAP0, GX_TEV_SWAP0);
+      GXSetTevSwapMode(static_cast<GXTevStageID>(i), GX_TEV_SWAP0,
+                       GX_TEV_SWAP0);
     }
     g_particle_control->drawNormal(&info);
     g_particle_control->drawNormalP1(&info);
@@ -159,7 +160,8 @@ JPABaseEmitter* WwParticleTrace(u16 particle_id, JPABaseEmitter* emitter) {
     std::vector<u16> v;
     if (const char* e = std::getenv("ZM_DEV_NOPTCL")) {
       for (const char* p = e; *p;) {
-        v.push_back(u16(std::strtoul(p, const_cast<char**>(&p), 0)));
+        v.push_back(
+            static_cast<u16>(std::strtoul(p, const_cast<char**>(&p), 0)));
         while (*p == ',' || *p == ' ') {
           ++p;
         }
@@ -238,9 +240,9 @@ bool WwParticlesInit() {
   const long size = std::ftell(f);  // NOLINT(runtime/int): std::ftell's type
   std::fseek(f, 0, SEEK_SET);
   JKRHeap* game = ::mDoExt_getGameHeap();
-  g_jpc_data = static_cast<u8*>(game->alloc(u32(size), 0x20));
-  if (!g_jpc_data ||
-      std::fread(g_jpc_data, 1, size_t(size), f) != size_t(size)) {
+  g_jpc_data = static_cast<u8*>(game->alloc(static_cast<u32>(size), 0x20));
+  if (!g_jpc_data || std::fread(g_jpc_data, 1, static_cast<size_t>(size), f) !=
+                         static_cast<size_t>(size)) {
     std::fclose(f);
     mods::log::error("WW particles: could not load {} ({} bytes)", path, size);
     return false;
@@ -263,8 +265,10 @@ bool WwParticlesInit() {
     const long ssize = std::ftell(sf);
     std::fseek(sf, 0, SEEK_SET);
     u8* sdata =
-        ssize > 0 ? static_cast<u8*>(game->alloc(u32(ssize), 0x20)) : nullptr;
-    if (sdata && std::fread(sdata, 1, size_t(ssize), sf) == size_t(ssize)) {
+        ssize > 0 ? static_cast<u8*>(game->alloc(static_cast<u32>(ssize), 0x20))
+                  : nullptr;
+    if (sdata && std::fread(sdata, 1, static_cast<size_t>(ssize), sf) ==
+                     static_cast<size_t>(ssize)) {
       g_particle_control->createRoomScene(sdata);
       ::zm::Dev("WW particles: link_scene.jpc {} bytes", ssize);
     } else if (sdata) {
