@@ -1,0 +1,2665 @@
+# ZeldaMix renames since c184c1b (the Google style work): old name -> new name, for searching old notes.
+# kind: file, function, method, type, enumerator, variable (namespace scope), constant, member (class data), field (struct).
+# Checked by script (git grep -w): each old name is a word in the C++ of c184c1b, each new one in this tree; file rows: the paths.
+# note: the scope ("@file" for an unnamed namespace); "also-kept": the old spelling is still used here by another entity.
+# Not listed: locals, parameters, function-local statics and constants. Sorted by kind, then old name.
+kind	old	new	note
+constant	JUMP	kJump	ns:zm::(anon)@mod/src/ww/tp_parry.cc
+constant	ROLL	kRoll	ns:zm::(anon)@mod/src/ww/tp_parry.cc
+constant	ZM_TP_AT_GRP_ALL	kZmTpAtGrpAll	ns:ww; vendored family
+constant	ZM_TP_AT_VS_OTHER	kZmTpAtVsOther	ns:ww; vendored family
+constant	g_markRead	kMarkRead	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+constant	g_start	kStartTime	ns:zm::(anon)@mod/src/devlog.cc; hand-chosen
+constant	g_zmLarvaOff	kZmLarvaOff	ns:ww
+constant	s_sandTrace	kDevSandTraceOn	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+constant	s_startRead	kStartRead	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+constant	s_tune	kTune	also-kept; ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+enumerator	BrowMask	kBrowMask	enum:hd::j3d::MatKind
+enumerator	Cursor	kCursor	also-kept; enum:hd::j3d::MatKind
+enumerator	Done	kDone	enum:zm::(anon)::Conv
+enumerator	Effect	kEffect	enum:hd::j3d::MatKind
+enumerator	EyeMask	kEyeMask	enum:hd::j3d::MatKind
+enumerator	Face	kFace	enum:hd::j3d::MatKind
+enumerator	Failed	kFailed	enum:zm::(anon)::Conv
+enumerator	Glass	kGlass	enum:hd::j3d::MatKind
+enumerator	IB_RETURN	kIbReturn	enum:ww::(anon)::ZmIbPhase
+enumerator	IB_SWING	kIbSwing	enum:ww::(anon)::ZmIbPhase
+enumerator	IB_THROW	kIbThrow	enum:ww::(anon)::ZmIbPhase
+enumerator	Idle	kIdle	enum:zm::(anon)::Conv
+enumerator	LOCK_CH_MAX	kLockChMax	enum:zm::(anon)::(anon)
+enumerator	LOCK_CH_MIN	kLockChMin	enum:zm::(anon)::(anon)
+enumerator	LOCK_FOVY_MAX	kLockFovyMax	enum:zm::(anon)::(anon)
+enumerator	LOCK_FOVY_MIN	kLockFovyMin	enum:zm::(anon)::(anon)
+enumerator	LOCK_LAT_MAX	kLockLatMax	enum:zm::(anon)::(anon)
+enumerator	LOCK_LAT_MIN	kLockLatMin	enum:zm::(anon)::(anon)
+enumerator	LOCK_LON_MAX	kLockLonMax	enum:zm::(anon)::(anon)
+enumerator	LOCK_LON_MIN	kLockLonMin	enum:zm::(anon)::(anon)
+enumerator	Liquid	kLiquid	enum:hd::j3d::MatKind
+enumerator	P10	kP10	enum:zm::(anon)::(anon)
+enumerator	P11	kP11	enum:zm::(anon)::(anon)
+enumerator	P12	kP12	enum:zm::(anon)::(anon)
+enumerator	P13	kP13	enum:zm::(anon)::(anon)
+enumerator	P14	kP14	enum:zm::(anon)::(anon)
+enumerator	P20	kP20	enum:zm::(anon)::(anon)
+enumerator	P21	kP21	enum:zm::(anon)::(anon)
+enumerator	P3	kP3	enum:zm::(anon)::(anon)
+enumerator	P4	kP4	enum:zm::(anon)::(anon)
+enumerator	PCAM_EASE	kPcamEase	enum:zm::(anon)::(anon)
+enumerator	PCAM_EASE_TP	kPcamEaseTp	enum:zm::(anon)::(anon)
+enumerator	PCAM_MOVE	kPcamMove	enum:zm::(anon)::(anon)
+enumerator	PCAM_OFF	kPcamOff	enum:zm::(anon)::(anon)
+enumerator	Running	kRunning	enum:zm::(anon)::Conv
+enumerator	Toon	kToon	enum:hd::j3d::MatKind
+enumerator	ToonCutout	kToonCutout	enum:hd::j3d::MatKind
+enumerator	YJ_DELETE	kYjDelete	enum:zm::(anon)::YjAnm
+enumerator	YJ_IN	kYjIn	enum:zm::(anon)::YjAnm
+enumerator	YJ_LOOP	kYjLoop	enum:zm::(anon)::YjAnm
+enumerator	YJ_NUM	kYjNum	enum:zm::(anon)::YjAnm
+enumerator	YJ_OUT	kYjOut	enum:zm::(anon)::YjAnm
+enumerator	YJ_SCALE	kYjScale	enum:zm::(anon)::YjAnm
+field	R	r	also-kept; rec:zm::(anon)::OutLim
+field	addC1	add_c1	rec:hd::j3d::Material
+field	aimLead	aim_lead	rec:ww::zm_bosslab::Cmd
+field	aimOn	aim_on	rec:ww::zm_bosslab::Cmd
+field	aimStep	aim_step	rec:ww::zm_bosslab::Cmd
+field	algU	alg_u	rec:zm::(anon)::Follow
+field	alphaComp	alpha_comp	rec:hd::j3d::(anon)::MatDesc
+field	ambSrc	amb_src	rec:hd::j3d::(anon)::ColorChan
+field	angX	ang_x	rec:ww::(anon)::ZmHeldChain
+field	angY	ang_y	rec:ww::(anon)::ZmHeldChain
+field	angleZ	angle_z	4 scopes
+field	animPan	anim_pan	rec:zm::(anon)::Sound
+field	animPitch	anim_pitch	rec:zm::(anon)::Sound
+field	animVol	anim_vol	rec:zm::(anon)::Sound
+field	anyTime	any_time	rec:ww::(anon)::ZmThrowDamage
+field	armorGlow	armor_glow	rec:hd::j3d::Material
+field	arrowReset	arrow_reset	rec:ww::(anon)::TpShield
+field	attnFn	attn_fn	rec:hd::j3d::(anon)::ColorChan
+field	attnPos	attn_pos	rec:zm::WwLockonPlayer
+field	barScale	bar_scale	rec:zm::(anon)::Tune
+field	barX	bar_x	rec:zm::(anon)::Tune
+field	baseIndex	base_index	rec:hd::bfres::TexPatternAnim::MatAnim::Pattern
+field	baseRot	base_rot	rec:hd::bfres::BoneAnim
+field	baseScale	base_scale	rec:hd::bfres::BoneAnim
+field	baseTrans	base_trans	rec:hd::bfres::BoneAnim
+field	baseY	base_y	rec:zm::(anon)::LockDbg
+field	bckMade	bck_made	rec:zm::(anon)::Arrow
+field	bindWorld	bind_world	rec:hd::gc::Model
+field	bodyOnBase	body_on_base	rec:zm::(anon)::CowDraw
+field	bodyR	body_r	rec:zm::ParryWindow
+field	bombArrow	bomb_arrow	rec:ww::(anon)::HostedActor
+field	bombBtn	bomb_btn	rec:ww::(anon)::HostedActor
+field	bombFlying	bomb_flying	rec:ww::(anon)::HostedActor
+field	bombTimer	bomb_timer	rec:ww::(anon)::HostedActor
+field	bowFire	bow_fire	rec:ww::zm_bosslab::Cmd
+field	burstTarget	burst_target	rec:zm::(anon)::Gust
+field	chanNum	chan_num	rec:hd::j3d::(anon)::Init, rec:hd::j3d::(anon)::MatDesc
+field	chargeT	charge_t	rec:zm::(anon)::Work
+field	chestShape	chest_shape	rec:ww::(anon)::ZmPuppetTp
+field	colorId	color_id	rec:hd::j3d::ColorTrack
+field	cullBack	cull_back	rec:hd::j3d::Material
+field	curveIndex	curve_index	rec:hd::bfres::TexPatternAnim::MatAnim::Pattern
+field	curveType	curve_type	rec:hd::bfres::Curve
+field	deleteFrame	delete_frame	rec:ww::(anon)::HostedActor
+field	diffuseFn	diffuse_fn	rec:hd::j3d::(anon)::ColorChan
+field	directRelease	direct_release	rec:zm::(anon)::NoteParams, rec:zm::(anon)::Track
+field	drBack	dr_back	rec:ww::zm_bosslab::Cmd
+field	drawId	draw_id	rec:zm::(anon)::Cursor
+field	drawPos	draw_pos	rec:zm::(anon)::Cursor
+field	dsHeadHp	ds_head_hp	rec:ww::zm_bosslab::Cmd
+field	dsHit	ds_hit	rec:ww::zm_bosslab::Cmd
+field	dsJump	ds_jump	rec:ww::zm_bosslab::Cmd
+field	dsSpine	ds_spine	rec:ww::zm_bosslab::Cmd
+field	dtDodge	dt_dodge	rec:zm::minilab::Cmd
+field	endFrame	end_frame	also-kept; rec:hd::bfres::Curve
+field	eulerRotation	euler_rotation	rec:hd::bfres::SkeletalAnim, rec:hd::bfres::Skeleton
+field	eyeEnd	eye_end	rec:zm::(anon)::Boss
+field	eyeOn	eye_on	rec:zm::(anon)::Boss
+field	fadeRate	fade_rate	rec:zm::(anon)::Sound
+field	fadeTarget	fade_target	rec:zm::(anon)::Sound
+field	fightDist	fight_dist	rec:ww::zm_bosslab::Cmd
+field	fightItem	fight_item	rec:ww::zm_bosslab::Cmd
+field	fightMask	fight_mask	rec:ww::zm_bosslab::Cmd
+field	fightMode	fight_mode	rec:ww::zm_bosslab::Cmd
+field	fightPeriod	fight_period	rec:ww::zm_bosslab::Cmd
+field	fightProf	fight_prof	rec:ww::zm_bosslab::Cmd
+field	firstVertex	first_vertex	rec:hd::bfres::Mesh
+field	fmChain	fm_chain	rec:ww::zm_bosslab::Cmd
+field	frameCount	frame_count	7 scopes
+field	frameType	frame_type	rec:hd::bfres::Curve
+field	fromCrouch	from_crouch	rec:ww::(anon)::ZmWolfTp
+field	fusePos	fuse_pos	rec:ww::(anon)::ZmBomb
+field	fxScale	fx_scale	rec:ww::(anon)::ZmBomb
+field	galeCps	gale_cps	rec:zm::(anon)::Gust
+field	galeSph	gale_sph	rec:zm::(anon)::Gust
+field	gmHits	gm_hits	rec:ww::zm_bosslab::Cmd
+field	hadCull	had_cull	rec:zm::(anon)::CowDraw
+field	hasAdsr	has_adsr	rec:zm::(anon)::Track
+field	hasYaw	has_yaw	rec:ww::(anon)::CamTrace
+field	hideSide	hide_side	rec:zm::(anon)::Work
+field	hookFire	hook_fire	rec:ww::zm_bosslab::Cmd
+field	hookLock	hook_lock	rec:ww::zm_bosslab::Cmd
+field	hookMinY	hook_min_y	rec:ww::zm_bosslab::Cmd
+field	hookStat	hook_stat	rec:ww::zm_bosslab::Cmd
+field	horseFlying	horse_flying	rec:ww::(anon)::HostedActor
+field	hzCut	hz_cut	rec:ww::zm_bosslab::Cmd
+field	hzItem	hz_item	rec:ww::zm_bosslab::Cmd
+field	ibHit	ib_hit	rec:ww::zm_bosslab::Cmd
+field	iceRock	ice_rock	rec:hd::j3d::Material
+field	imageSize	image_size	rec:hd::Gx2Surface
+field	inHand	in_hand	rec:ww::(anon)::TpShield, rec:ww::(anon)::Wood
+field	infoPitch	info_pitch	rec:zm::(anon)::Sound
+field	infoVol	info_vol	rec:zm::(anon)::Sound
+field	invBind	inv_bind	rec:hd::j3d::Model
+field	invModelMatrices	inv_model_matrices	rec:hd::bfres::Skeleton
+field	jointNames	joint_names	rec:hd::gc::Model
+field	jumpCut	jump_cut	rec:zm::ParryWindow
+field	jumpShort	jump_short	rec:ww::(anon)::ParryTune
+field	kCol	k_col	rec:hd::j3d::(anon)::Init
+field	keyType	key_type	rec:hd::bfres::Curve
+field	lastDrawn	last_drawn	rec:zm::(anon)::Cursor
+field	lastFrame	last_frame	rec:zm::(anon)::JarModel
+field	lastHeld	last_held	rec:zm::(anon)::CowDraw
+field	lastPl	last_pl	rec:zm::(anon)::Follow
+field	lastYaw	last_yaw	rec:ww::(anon)::CamTrace
+field	litMask	lit_mask	rec:hd::j3d::(anon)::ColorChan
+field	lockRattle	lock_rattle	rec:ww::(anon)::ZmPuppetTp
+field	matCol	mat_col	rec:hd::j3d::(anon)::Init
+field	matColor	mat_color	rec:hd::j3d::(anon)::MatDesc
+field	matSrc	mat_src	rec:hd::j3d::(anon)::ColorChan
+field	materialNames	material_names	rec:hd::gc::Model
+field	matrixToBone	matrix_to_bone	rec:hd::bfres::Skeleton
+field	maxDis	max_dis	rec:zm::ParryWindow
+field	maxLife	max_life	rec:zm::minilab::Cmd
+field	modFore	mod_fore	rec:zm::(anon)::FpArm
+field	modUpper	mod_upper	rec:zm::(anon)::FpArm
+field	morphP2	morph_p2	rec:ww::zm_bosslab::Cmd
+field	moveAct	move_act	rec:ww::zm_bosslab::Cmd
+field	msgFile	msg_file	rec:hd::ItemIcon
+field	nAims	n_aims	rec:ww::zm_bosslab::Cmd
+field	nHit	n_hit	rec:zm::(anon)::Shock
+field	noBow	no_bow	rec:zm::(anon)::Line
+field	obHang	ob_hang	rec:ww::zm_bosslab::Cmd
+field	offR	off_r	rec:zm::(anon)::LockDbg
+field	offU	off_u	rec:zm::(anon)::LockDbg
+field	offV	off_v	rec:zm::(anon)::LockDbg
+field	offsetInt	offset_int	rec:hd::bfres::Curve
+field	oldData	old_data	rec:zm::(anon)::Preview
+field	onGround	on_ground	rec:zm::WwLockonPlayer
+field	origFore	orig_fore	rec:zm::(anon)::FpArm
+field	origUpper	orig_upper	rec:zm::(anon)::FpArm
+field	oscCount	osc_count	rec:zm::(anon)::NoteParams
+field	oscRoute	osc_route	rec:zm::(anon)::Track
+field	peakAt	peak_at	rec:ww::(anon)::CamTrace
+field	pillX	pill_x	rec:zm::(anon)::HintTune
+field	pillY	pill_y	rec:zm::(anon)::HintTune
+field	placePan	place_pan	rec:zm::(anon)::Sound
+field	placeVol	place_vol	rec:zm::(anon)::Sound
+field	podData	pod_data	rec:ww::(anon)::Wood
+field	posPtr	pos_ptr	rec:zm::(anon)::Sound
+field	preFire	pre_fire	rec:ww::(anon)::TpShield
+field	releaseIn	release_in	rec:zm::(anon)::Note
+field	renderFlags	render_flags	rec:hd::bfres::Material
+field	rigidCount	rigid_count	rec:hd::bfres::Skeleton
+field	rigidMtx	rigid_mtx	rec:hd::bfres::Bone
+field	rollEvery	roll_every	rec:zm::minilab::Cmd
+field	rollReach	roll_reach	rec:ww::(anon)::ParryTune
+field	rootChild	root_child	rec:zm::(anon)::Track
+field	samplerRegs	sampler_regs	rec:hd::bfres::Material
+field	scaleCompensate	scale_compensate	rec:hd::j3d::Joint
+field	seqSize	seq_size	rec:zm::(anon)::Sound
+field	shieldState	shield_state	rec:zm::(anon)::LinkAudioState
+field	skinBoneIndices	skin_bone_indices	rec:hd::bfres::Shape
+field	skinCount	skin_count	rec:hd::SkinnedShape, rec:hd::bfres::Shape, rec:hd::bfres::VertexBuffer
+field	skullEnd	skull_end	rec:zm::(anon)::Boss
+field	slotOf	slot_of	rec:zm::(anon)::SoundData
+field	smoothCount	smooth_count	rec:hd::bfres::Skeleton
+field	smoothMtx	smooth_mtx	rec:hd::bfres::Bone
+field	stageNum	stage_num	rec:hd::j3d::(anon)::Init
+field	startFrame	start_frame	also-kept; rec:hd::bfres::Curve
+field	steerFront	steer_front	rec:ww::zm_bosslab::Cmd
+field	steerGrab	steer_grab	rec:ww::zm_bosslab::Cmd
+field	steerLine	steer_line	rec:ww::zm_bosslab::Cmd
+field	steerN	steer_n	rec:ww::zm_bosslab::Cmd
+field	steerNear	steer_near	rec:ww::zm_bosslab::Cmd
+field	steerPos	steer_pos	rec:ww::zm_bosslab::Cmd
+field	steerProf	steer_prof	rec:ww::zm_bosslab::Cmd
+field	stopAfterFade	stop_after_fade	rec:zm::(anon)::Sound
+field	swapTbl	swap_tbl	rec:hd::j3d::(anon)::Init
+field	swordAdded	sword_added	rec:zm::(anon)::Preview
+field	swordState	sword_state	rec:zm::(anon)::LinkAudioState
+field	targetOffset	target_offset	rec:hd::bfres::Curve
+field	tevCol	tev_col	rec:hd::j3d::(anon)::Init
+field	texGen	tex_gen	rec:hd::j3d::(anon)::Init
+field	texGenNum	tex_gen_num	rec:hd::j3d::(anon)::Init
+field	texH	tex_h	rec:hd::(anon)::SumoPack
+field	texMap	tex_map	also-kept; rec:hd::j3d::TexPatternTrack
+field	texMtx	tex_mtx	rec:hd::j3d::(anon)::Init, rec:hd::j3d::Material, rec:hd::j3d::TexSrtTrack
+field	texMtxs	tex_mtxs	rec:hd::j3d::(anon)::MatDesc
+field	texNo	tex_no	also-kept; rec:hd::j3d::(anon)::Init, rec:hd::j3d::(anon)::MatDesc
+field	texObj	tex_obj	also-kept; rec:ww::(anon)::Twin
+field	texRgba	tex_rgba	rec:hd::(anon)::SumoPack
+field	texW	tex_w	rec:hd::(anon)::SumoPack
+field	textureNames	texture_names	rec:hd::bfres::TexPatternAnim
+field	tgtV	tgt_v	rec:zm::(anon)::LockDbg
+field	tickAcc	tick_acc	rec:zm::(anon)::Sound
+field	tileMode	tile_mode	rec:hd::Gx2Surface
+field	tlutObj	tlut_obj	rec:ww::(anon)::Twin
+field	tornadoCps	tornado_cps	rec:zm::(anon)::Gust
+field	tornadoSph	tornado_sph	rec:zm::(anon)::Gust
+field	tpEnd	tp_end	rec:ww::(anon)::ZmCatchPose
+field	tpFrom	tp_from	rec:ww::(anon)::ZmPedRow, rec:ww::(anon)::ZmWolfSeg
+field	tpTo	tp_to	rec:ww::(anon)::ZmWolfSeg
+field	tpTone	tp_tone	rec:ww::(anon)::ZmToonGear
+field	traceEvery	trace_every	rec:ww::zm_bosslab::Cmd, rec:zm::minilab::Cmd
+field	traceProf	trace_prof	rec:ww::zm_bosslab::Cmd, rec:zm::minilab::Cmd
+field	vertexBuffer	vertex_buffer	rec:hd::bfres::Shape
+field	vertexBuffers	vertex_buffers	rec:hd::bfres::Model
+field	volumeMode	volume_mode	rec:zm::(anon)::Track
+field	waitNote	wait_note	rec:zm::(anon)::Track
+field	wallHide	wall_hide	rec:zm::WwLockonPlayer
+field	worstAt	worst_at	rec:ww::(anon)::CamTrace
+field	wrapS	wrap_s	also-kept; rec:hd::j3d::Texture
+field	wrapT	wrap_t	also-kept; rec:hd::j3d::Texture
+field	wwFrom	ww_from	rec:ww::(anon)::ZmPedRow
+field	yawOff	yaw_off	rec:ww::P, rec:zm::Foe, rec:zm::Target
+field	yoLast	yo_last	rec:ww::zm_bosslab::Cmd
+field	yoModel	yo_model	rec:ww::zm_bosslab::Cmd
+field	zComp	z_comp	rec:hd::j3d::(anon)::Init
+field	zCompLoc	z_comp_loc	rec:hd::j3d::(anon)::MatDesc
+field	zMode	z_mode	rec:hd::j3d::(anon)::Init
+field	zX	z_x	rec:zm::(anon)::HintTune
+field	zY	z_y	rec:zm::(anon)::HintTune
+file	mod/src/debug_dump.cpp	mod/src/debug_dump.cc	
+file	mod/src/devdemodump.cpp	mod/src/devdemodump.cc	
+file	mod/src/devlog.cpp	mod/src/devlog.cc	
+file	mod/src/devpad.cpp	mod/src/devpad.cc	
+file	mod/src/devstall.cpp	mod/src/devstall.cc	
+file	mod/src/devstick.cpp	mod/src/devstick.cc	
+file	mod/src/gen/sheet_buttons.gen.hpp	mod/src/gen/sheet_buttons.gen.h	generated
+file	mod/src/gen/sheet_cut_types.gen.hpp	mod/src/gen/sheet_cut_types.gen.h	generated
+file	mod/src/gen/sheet_enemy_hit_windows.gen.hpp	mod/src/gen/sheet_enemy_hit_windows.gen.h	generated
+file	mod/src/gen/sheet_equipment.gen.hpp	mod/src/gen/sheet_equipment.gen.h	generated
+file	mod/src/gen/sheet_hit_sounds.gen.hpp	mod/src/gen/sheet_hit_sounds.gen.h	generated
+file	mod/src/gen/sheet_items.gen.hpp	mod/src/gen/sheet_items.gen.h	generated
+file	mod/src/gen/sheet_player_status.gen.hpp	mod/src/gen/sheet_player_status.gen.h	generated
+file	mod/src/gen/sheets.gen.hpp	mod/src/gen/sheets.gen.h	generated
+file	mod/src/hd/archive.cpp	mod/src/hd/archive.cc	
+file	mod/src/hd/archive.hpp	mod/src/hd/archive.h	
+file	mod/src/hd/bflim.cpp	mod/src/hd/bflim.cc	
+file	mod/src/hd/bflim.hpp	mod/src/hd/bflim.h	
+file	mod/src/hd/bfres.cpp	mod/src/hd/bfres.cc	
+file	mod/src/hd/bfres.hpp	mod/src/hd/bfres.h	
+file	mod/src/hd/bytes.hpp	mod/src/hd/bytes.h	
+file	mod/src/hd/convert.cpp	mod/src/hd/convert.cc	
+file	mod/src/hd/convert.hpp	mod/src/hd/convert.h	
+file	mod/src/hd/gc_j3d.cpp	mod/src/hd/gc_j3d.cc	
+file	mod/src/hd/gc_j3d.hpp	mod/src/hd/gc_j3d.h	
+file	mod/src/hd/gx2.cpp	mod/src/hd/gx2.cc	
+file	mod/src/hd/gx2.hpp	mod/src/hd/gx2.h	
+file	mod/src/hd/item_icons.cpp	mod/src/hd/item_icons.cc	
+file	mod/src/hd/item_icons.hpp	mod/src/hd/item_icons.h	
+file	mod/src/hd/j3d.cpp	mod/src/hd/j3d.cc	
+file	mod/src/hd/j3d.hpp	mod/src/hd/j3d.h	
+file	mod/src/hd/skin.cpp	mod/src/hd/skin.cc	
+file	mod/src/hd/skin.hpp	mod/src/hd/skin.h	
+file	mod/src/hooks.cpp	mod/src/hooks.cc	
+file	mod/src/link/hd_link.cpp	mod/src/link/hd_link.cc	
+file	mod/src/link/hd_link.hpp	mod/src/link/hd_link.h	
+file	mod/src/mod.cpp	mod/src/mod.cc	
+file	mod/src/mod.hpp	mod/src/mod.h	
+file	mod/src/panel.cpp	mod/src/panel.cc	
+file	mod/src/state.cpp	mod/src/state.cc	
+file	mod/src/ww/battle_music.cpp	mod/src/ww/battle_music.cc	
+file	mod/src/ww/bridge.cpp	mod/src/ww/bridge.cc	
+file	mod/src/ww/compat/pre.hpp	mod/src/ww/compat/pre.h	
+file	mod/src/ww/compat/ww_absent.gen.hpp	mod/src/ww/compat/ww_absent.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_anim.hpp	mod/src/ww/compat/ww_anim.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_anime_sound.hpp	mod/src/ww/compat/ww_anime_sound.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_arrow.hpp	mod/src/ww/compat/ww_arrow.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_engine.hpp	mod/src/ww/compat/ww_engine.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_enums.gen.hpp	mod/src/ww/compat/ww_enums.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_event_flags.hpp	mod/src/ww/compat/ww_event_flags.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_face.hpp	mod/src/ww/compat/ww_face.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_gx.hpp	mod/src/ww/compat/ww_gx.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_himo2.hpp	mod/src/ww/compat/ww_himo2_pre.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_jgeometry.hpp	mod/src/ww/compat/ww_jgeometry.h	
+file	mod/src/ww/compat/ww_jpa.hpp	mod/src/ww/compat/ww_jpa.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_only.hpp	mod/src/ww/compat/ww_only.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_particle_name.hpp	mod/src/ww/compat/ww_particle_name.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_res_tables.gen.hpp	mod/src/ww/compat/ww_res_tables.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_tpshield.hpp	mod/src/ww/compat/ww_tpshield_decls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_wood.hpp	mod/src/ww/compat/ww_wood_decls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/particle_tu.cpp	mod/src/ww/particle_tu.cc	
+file	mod/src/ww/player_tu.cpp	mod/src/ww/player_tu.cc	
+file	mod/src/ww/resources.cpp	mod/src/ww/resources.cc	
+file	mod/src/ww/sound.cpp	mod/src/ww/sound.cc	
+file	mod/src/ww/tp_arrow.cpp	mod/src/ww/tp_arrow.cc	
+file	mod/src/ww/tp_bomb.cpp	mod/src/ww/tp_bomb.cc	
+file	mod/src/ww/tp_boomerang.cpp	mod/src/ww/tp_boomerang.cc	
+file	mod/src/ww/tp_camera.cpp	mod/src/ww/tp_camera.cc	
+file	mod/src/ww/tp_charm.cpp	mod/src/ww/tp_charm.cc	
+file	mod/src/ww/tp_charm_boss.cpp	mod/src/ww/tp_charm_boss.cc	
+file	mod/src/ww/tp_collect.cpp	mod/src/ww/tp_collect.cc	
+file	mod/src/ww/tp_dekuleaf.cpp	mod/src/ww/tp_dekuleaf.cc	
+file	mod/src/ww/tp_fanfare.cpp	mod/src/ww/tp_fanfare.cc	
+file	mod/src/ww/tp_fishing.cpp	mod/src/ww/tp_fishing.cc	
+file	mod/src/ww/tp_goroncatch.cpp	mod/src/ww/tp_goroncatch.cc	
+file	mod/src/ww/tp_grab.cpp	mod/src/ww/tp_grab.cc	
+file	mod/src/ww/tp_guard.cpp	mod/src/ww/tp_guard.cc	
+file	mod/src/ww/tp_hammer.cpp	mod/src/ww/tp_hammer.cc	
+file	mod/src/ww/tp_hookactor.cpp	mod/src/ww/tp_hookactor.cc	
+file	mod/src/ww/tp_horse_story.cpp	mod/src/ww/tp_horse_story.cc	
+file	mod/src/ww/tp_launch.cpp	mod/src/ww/tp_launch.cc	
+file	mod/src/ww/tp_lift.cpp	mod/src/ww/tp_lift.cc	
+file	mod/src/ww/tp_magic.cpp	mod/src/ww/tp_magic.cc	
+file	mod/src/ww/tp_magicarrows.cpp	mod/src/ww/tp_magicarrows.cc	
+file	mod/src/ww/tp_parry.cpp	mod/src/ww/tp_parry.cc	
+file	mod/src/ww/tp_ring.cpp	mod/src/ww/tp_ring.cc	
+file	mod/src/ww/tp_shade_lab.cpp	mod/src/ww/tp_shade_lab.cc	
+file	mod/src/ww/tp_shade_lessons.cpp	mod/src/ww/tp_shade_lessons.cc	
+file	mod/src/ww/tp_shade_text.cpp	mod/src/ww/tp_shade_text.cc	
+file	mod/src/ww/tp_sumo.cpp	mod/src/ww/tp_sumo.cc	
+file	mod/src/ww/tp_sw_ball.cpp	mod/src/ww/tp_sw_ball.cc	
+file	mod/src/ww/tp_telescope.cpp	mod/src/ww/tp_telescope.cc	
+file	mod/src/ww/tp_throwdmg.cpp	mod/src/ww/tp_throwdmg.cc	
+file	mod/src/ww/tp_voices.cpp	mod/src/ww/tp_voices.cc	
+file	mod/src/ww/tp_wolf.cpp	mod/src/ww/tp_wolf.cc	
+file	mod/src/ww/ww_attention.cpp	mod/src/ww/ww_attention.cc	
+file	mod/src/ww/ww_lockon_camera.cpp	mod/src/ww/ww_lockon_camera.cc	
+file	mod/src/ww/zm_charm.hpp	mod/src/ww/zm_charm.h	
+file	mod/src/ww/zm_magic.hpp	mod/src/ww/zm_magic.h	
+file	mod/src/ww/zm_parry.hpp	mod/src/ww/zm_parry.h	
+file	mod/src/ww/zm_shade.hpp	mod/src/ww/zm_shade.h	
+file	mod/src/ww/zm_ww_ring.hpp	mod/src/ww/zm_ww_ring.h	
+file	tools/convert_cli/main.cpp	tools/convert_cli/main.cc	
+file	tools/convert_cli/png.cpp	tools/convert_cli/png.cc	
+function	add_skinned_shapes	AddSkinnedShapes	ns:hd::j3d
+function	addr_macro_tiled	AddrMacroTiled	ns:hd::(anon)
+function	addr_micro_tiled	AddrMicroTiled	ns:hd::(anon)
+function	aeralfos	Aeralfos	ns:zm::(anon)
+function	angle_s16	AngleS16	ns:hd::j3d::(anon)
+function	anim_file	AnimFile	ns:zm::(anon)
+function	anim_file_exists	AnimFileExists	ns:zm::(anon)
+function	append_sumo_body	AppendSumoBody	ns:hd::(anon)
+function	apply_counts	ApplyCounts	ns:zm::(anon)
+function	apply_params	ApplyParams	ns:zm::(anon)
+function	args	Args	also-kept; ns:zm::(anon)
+function	arm_mirror_from	ArmMirrorFrom	ns:ww::(anon)
+function	arrow_from	ArrowFrom	ns:hd::(anon)
+function	arrow_lab	ArrowLab	ns:zm::(anon)
+function	arrow_lesson	ArrowLesson	ns:zm::(anon)
+function	arrow_tint_on	ArrowTintOn	ns:zm
+function	audio_update	AudioUpdate	ns:zm::(anon)
+function	bank_osc	BankOsc	ns:zm::(anon)
+function	bank_swapped_width	BankSwappedWidth	ns:hd::(anon)
+function	bank_wo_rotation	BankWoRotation	ns:hd::(anon)
+function	bar	Bar	ns:zm::(anon)
+function	bc1_to_cmpr	Bc1ToCmpr	ns:hd::j3d
+function	bcn_decode_rgba8	BcnDecodeRgba8	ns:hd
+function	be16	Be16	also-kept; ns:hd
+function	be32	Be32	also-kept; ns:(anon), ns:hd
+function	bef32	Bef32	ns:hd
+function	bes16	Bes16	ns:hd
+function	bes32	Bes32	ns:hd
+function	bflim_decode	BflimDecode	ns:hd
+function	bflim_from	BflimFrom	ns:hd::(anon)
+function	bit	Bit	also-kept; ns:hd::(anon)
+function	bokoblin	Bokoblin	ns:zm::(anon)
+function	bomb_lab	BombLab	ns:zm::(anon)
+function	bone_world_matrices	BoneWorldMatrices	ns:hd
+function	boss_bar_lift	BossBarLift	ns:zm::(anon)
+function	boss_frame	BossFrame	ns:zm::(anon)
+function	boss_lab_actors	BossLabActors	ns:ww
+function	boss_lab_drback	BossLabDrback	ns:ww
+function	boss_lab_dunsw	BossLabDunsw	ns:ww
+function	boss_lab_fight	BossLabFight	ns:ww
+function	boss_lab_poll	BossLabPoll	ns:ww
+function	boss_progress_trace	BossProgressTrace	ns:ww
+function	boss_rank	BossRank	ns:zm::(anon)
+function	bow_button	BowButton	ns:zm::(anon)
+function	bow_free_on	BowFreeOn	ns:zm::(anon)
+function	bow_owned	BowOwned	ns:zm::(anon)
+function	box	DrawBox	also-kept; ns:zm::(anon); hand-chosen
+function	build	Build	also-kept; ns:zm::(anon)
+function	build_anim	BuildAnim	ns:hd::(anon)
+function	build_arrays	BuildArrays	ns:hd::j3d::(anon)
+function	build_btp	BuildBtp	ns:hd::(anon)
+function	build_model	BuildModel	ns:hd::(anon)
+function	build_panel	BuildPanel	ns:zm::(anon)
+function	bulblin	Bulblin	ns:zm::(anon)
+function	burst_search	CollectBurstTargets	ns:zm::(anon); hand-chosen
+function	burst_slot	BurstSlot	ns:zm::(anon)
+function	button	Button	ns:zm::(anon)
+function	button_mask	ButtonMask	ns:zm::(anon)
+function	cache_dir	CacheDir	ns:zm::(anon)
+function	cache_is_current	CacheIsCurrent	ns:hd
+function	can_show	CanShow	ns:zm::(anon)
+function	can_show_ww	CanShowWw	ns:zm::(anon)
+function	catch_up	CatchUp	ns:zm::(anon)
+function	charm_boss_info	CharmBossInfo	ns:zm
+function	charm_boss_poke	CharmBossPoke	ns:zm
+function	charm_boss_rank	CharmBossRank	ns:zm
+function	chunk	Chunk	also-kept; ns:(anon)
+function	clamp01	Clamp01	ns:zm::(anon)
+function	clean_text	CleanText	ns:hd::(anon)
+function	close_track	CloseTrack	ns:zm::(anon)
+function	cmd_anim	CmdAnim	ns:(anon)
+function	cmd_anims	CmdAnims	ns:(anon)
+function	cmd_bflim	CmdBflim	global namespace
+function	cmd_convert	CmdConvert	ns:(anon)
+function	cmd_matanims	CmdMatanims	ns:(anon)
+function	cmd_model	CmdModel	ns:(anon)
+function	cmd_params	CmdParams	ns:(anon)
+function	cmd_skel	CmdSkel	ns:(anon)
+function	cmd_textures	CmdTextures	ns:(anon)
+function	color_keys	ColorKeys	ns:hd::j3d::(anon)
+function	combo_arrow	ComboArrow	ns:zm::(anon)
+function	combo_touches	ComboTouches	ns:zm::(anon)
+function	command	Command	ns:zm::(anon)
+function	cond	Cond	ns:zm::(anon)
+function	config_string	ConfigString	ns:zm
+function	convert_charm_hud	ConvertCharmHud	ns:hd
+function	convert_item_icons	ConvertItemIcons	ns:hd
+function	convert_telescope_hud	ConvertTelescopeHud	ns:hd
+function	copy_dir	CopyDir	ns:zm::(anon)
+function	copy_file	CopyDiscFile	ns:zm::(anon); hand-chosen
+function	copy_pose	CopyPose	ns:zm::(anon)
+function	copy_text	CopyText	ns:zm::(anon)
+function	copy_ww_audio	CopyWwAudio	ns:hd::(anon)
+function	cow_draw_body	CowDrawBody	ns:zm::(anon)
+function	crc32	Crc32	ns:(anon)
+function	crop	Crop	ns:hd::(anon)
+function	ctl_follow_view	CtlFollowView	ns:zm::(anon)
+function	ctl_restore	CtlRestore	ns:zm::(anon)
+function	customRBRatio	CustomRbRatio	ns:zm::(anon)
+function	darknut	Darknut	ns:zm::(anon)
+function	decode	Decode	ns:hd::(anon)
+function	decode_bc1_color	DecodeBc1Color	ns:hd::(anon)
+function	decode_bc4_channel	DecodeBc4Channel	ns:hd::(anon)
+function	decode_bti	DecodeBti	ns:hd::gc
+function	defaultRadius	DefaultRadius	ns:zm::(anon)
+function	default_env	DefaultEnv	ns:zm::(anon)
+function	dekuleaf_lab	DekuleafLab	ns:zm
+function	desc_text	DescText	ns:zm::(anon)
+function	describe	Describe	ns:hd::j3d::(anon)
+function	dev	Dev	also-kept; ns:zm
+function	dev_cannon_watch	DevCannonWatch	ns:zm
+function	dev_carry_spawn	DevCarrySpawn	ns:zm
+function	dev_delete_mist	DevDeleteMist	ns:zm::(anon)
+function	dev_demo_dump	DevDemoDump	ns:zm
+function	dev_do_trace	DevDoTrace	ns:zm
+function	dev_door_sw	DevDoorSw	ns:zm::(anon)
+function	dev_door_sw_one	DevDoorSwOne	ns:zm::(anon)
+function	dev_dump_actors	DevDumpActors	ns:zm::(anon)
+function	dev_key_stick	DevKeyStick	ns:zm
+function	dev_key_stick_pad	DevKeyStickPad	ns:zm::(anon)
+function	dev_lab_hour	DevLabHour	ns:zm
+function	dev_lift	DevLift	ns:zm::(anon)
+function	dev_light_trace	DevLightTrace	ns:zm
+function	dev_log_actor	DevLogActor	ns:zm::(anon)
+function	dev_mat_dump	DevMatDump	ns:zm
+function	dev_no_mist	DevNoMist	ns:zm::(anon)
+function	dev_pad_script	DevPadScript	ns:zm
+function	dev_pad_script_run	DevPadScriptRun	ns:zm::(anon)
+function	dev_pos2_tp	DevPos2Tp	ns:zm
+function	dev_proc_pos	DevProcPos	ns:zm
+function	dev_scale	DevScale	ns:zm::(anon)
+function	dev_scan_hookshot_surfaces	DevScanHookshotSurfaces	ns:zm::(anon)
+function	dev_sol_door_ok	DevSolDoorOk	ns:zm::(anon)
+function	dev_spawn_sols	DevSpawnSols	ns:zm::(anon)
+function	dev_spawn_tag	DevSpawnTag	ns:zm::(anon)
+function	dev_stall_begin	DevStallBegin	ns:zm
+function	dev_stall_end	DevStallEnd	ns:zm
+function	dev_tp_anim	DevTpAnim	ns:zm::(anon)
+function	dev_trace	DevTraceOn	ns:zm::(anon); hand-chosen
+function	dev_trace_actor	DevTraceActor	ns:zm
+function	dev_trace_one	DevTraceOne	ns:zm::(anon)
+function	dev_unsword	DevUnsword	ns:zm
+function	dev_write	DevWrite	ns:zm
+function	draw_arrow	DrawArrow	ns:zm::(anon)
+function	draw_boss	DrawBoss	ns:zm::(anon)
+function	draw_hint	DrawHint	ns:zm::(anon)
+function	draw_meter	DrawMeter	ns:zm::(anon)
+function	draw_row	DrawRow	ns:zm::(anon)
+function	draw_zako	DrawZako	ns:zm::(anon)
+function	dump_group	DumpGroup	ns:zm::(anon)
+function	dump_panes	DumpPanes	ns:zm::(anon)
+function	dump_tp_link_materials	DumpTpLinkMaterials	ns:zm
+function	dynalfos	Dynalfos	ns:zm::(anon)
+function	easeView	EaseView	ns:zm::(anon)
+function	edgeBias	EdgeBias	ns:zm::(anon)
+function	effect_y	EffectY	ns:zm::(anon)
+function	empty_anim	EmptyAnim	ns:zm::(anon)
+function	encode_i8	EncodeI8	ns:hd::j3d
+function	encode_ia4	EncodeIa4	ns:hd::j3d
+function	encode_ia8	EncodeIa8	ns:hd::j3d
+function	encode_rgba8	EncodeRgba8	ns:hd::j3d
+function	ensure_running	EnsureRunning	ns:zm::(anon)
+function	env_int	EnvInt	ns:zm::(anon)
+function	env_ints	EnvInts	ns:zm::(anon)
+function	env_on	EnvOn	ns:zm::(anon)
+function	explode_init_ww	ExplodeInitWw	ns:zm::(anon)
+function	face_overlay_lift_cb	FaceOverlayLiftCb	ns:zm
+function	face_pattern_textures	FacePatternTextures	ns:hd::(anon)
+function	face_tex_key	FaceTexKey	ns:hd::(anon)
+function	fan_wind_cps	FanWindCps	ns:zm; vendored family
+function	fan_wind_sph	FanWindSph	ns:zm; vendored family
+function	file	LogFile	also-kept; ns:zm::(anon); hand-chosen
+function	find	FindResourceEntry	also-kept; ns:zm::(anon); hand-chosen
+function	find_actor	FindActor	ns:ww::zm_bosslab, ns:zm::minilab
+function	find_boar	FindBoar	ns:ww::(anon)
+function	find_bomb	FindBomb	ns:zm::(anon)
+function	find_coach	FindCoach	ns:ww::(anon)
+function	find_dispatch	FindDispatch	ns:zm::(anon)
+function	find_foe	FindFoe	ns:ww::(anon)
+function	find_ganon	FindGanon	ns:ww::(anon)
+function	find_goat_out	FindGoatOut	ns:ww::(anon)
+function	find_handle	FindHandle	ns:zm::(anon)
+function	find_kb2	FindKb2	ns:ww::(anon)
+function	find_kb_foot	FindKbFoot	ns:ww::(anon)
+function	find_king	FindKing	ns:ww::(anon)
+function	find_pack	FindPack	ns:hd::(anon)
+function	find_row	FindRow	ns:zm::(anon)
+function	fire_arrow_probe	FireArrowProbe	ns:zm; vendored family
+function	fire_probe_blocks	FireProbeBlocks	ns:zm
+function	fit	Fit	ns:hd::(anon)
+function	followStart	FollowStart	ns:zm::(anon)
+function	followStep	FollowStep	ns:zm::(anon)
+function	foot_dust	FootDust	ns:zm::(anon)
+function	fp_arm_install	FpArmInstall	ns:zm
+function	fp_arm_table	FpArmTable	ns:ww
+function	fp_bone_to	FpBoneTo	ns:zm::(anon)
+function	fp_cam_point	FpCamPoint	ns:zm::(anon)
+function	fp_cb	FpCb	ns:zm::(anon)
+function	fp_fore	FpFore	ns:zm::(anon)
+function	fp_hand	FpHand	ns:zm::(anon)
+function	fp_load_dev	FpLoadDev	ns:zm::(anon)
+function	fp_offset	FpOffset	ns:zm::(anon)
+function	fp_set	FpSet	ns:zm::(anon)
+function	fp_unmodified	FpUnmodified	ns:zm::(anon)
+function	fp_upper	FpUpper	ns:zm::(anon)
+function	frame_update	FrameUpdate	ns:zm
+function	from_rgba	FromRgba	ns:hd::(anon)
+function	gale_target	GaleTarget	ns:zm::(anon)
+function	ganondorf	Ganondorf	also-kept; ns:zm::(anon)
+function	gg_scan	GgScan	ns:zm::(anon)
+function	gift_on_message	GiftOnMessage	ns:zm::(anon)
+function	give	Give	ns:zm::(anon)
+function	gnd_lab	GndLab	ns:zm::(anon)
+function	gnd_scan	GndScan	ns:zm::(anon)
+function	goat_in_barn	GoatInBarn	ns:ww::(anon)
+function	grant	Grant	ns:zm::(anon)
+function	guard_anim_rates	GuardAnimRates	ns:zm::(anon)
+function	gust	GustState	ns:zm::(anon); hand-chosen
+function	gx2_base_format	Gx2BaseFormat	ns:hd
+function	gx2_bpp	Gx2Bpp	ns:hd
+function	gx2_format_of	Gx2FormatOf	ns:hd::(anon)
+function	gx2_is_bcn	Gx2IsBcn	ns:hd
+function	gx2_untile	Gx2Untile	ns:hd
+function	half_to_float	HalfToFloat	ns:hd::bfres::(anon)
+function	hammer_frame	HammerFrame	ns:zm
+function	hammer_lab	HammerLab	ns:zm::(anon)
+function	hammer_shock	HammerShock	ns:zm; vendored family
+function	hammer_shock_blocks	HammerShockBlocks	ns:zm
+function	hammer_whirl	HammerWhirl	ns:zm; vendored family
+function	hd_cache_dir	HdCacheDir	ns:zm
+function	hd_link_ready	HdLinkReady	ns:zm
+function	heap	Heap	also-kept; ns:zm::(anon)
+function	heros_charm_button	HerosCharmButton	ns:zm
+function	heros_charm_draw	HerosCharmDraw	ns:zm
+function	heros_charm_frame	HerosCharmFrame	ns:zm
+function	heros_charm_mask_shown	HerosCharmMaskShown	ns:zm
+function	heros_charm_worn	HerosCharmWorn	ns:zm
+function	hideCheck	HideCheck	ns:zm::(anon)
+function	hideReset	HideReset	ns:zm::(anon)
+function	hide_pane	HidePane	ns:zm::(anon)
+function	hit_item	HitItem	ns:zm::(anon)
+function	horse_fp_arrow	HorseFpArrow	ns:zm::(anon)
+function	hovered_ring_item	HoveredRingItem	ns:zm::(anon)
+function	hp_of	HpOf	ns:zm::(anon)
+function	hurricane_byte	HurricaneByte	ns:zm::(anon)
+function	hurricane_grant	HurricaneGrant	ns:zm
+function	hurricane_learned	HurricaneLearned	ns:zm
+function	icon	Icon	also-kept; ns:zm::(anon)
+function	icon_name_of	IconNameOf	ns:zm::(anon)
+function	inFrame	InFrame	ns:zm::(anon)
+function	inScreen	InScreen	ns:zm::(anon)
+function	install_arrow_hooks	InstallArrowHooks	ns:zm
+function	install_attention_hooks	InstallAttentionHooks	ns:zm
+function	install_bomb_hooks	InstallBombHooks	ns:zm
+function	install_boomerang_hooks	InstallBoomerangHooks	ns:zm
+function	install_camera_hooks	InstallCameraHooks	ns:zm
+function	install_collect_hooks	InstallCollectHooks	ns:zm
+function	install_dekuleaf_hooks	InstallDekuleafHooks	ns:zm
+function	install_fanfare_hooks	InstallFanfareHooks	ns:zm
+function	install_fishing_hooks	InstallFishingHooks	ns:zm
+function	install_goroncatch_hooks	InstallGoroncatchHooks	ns:zm
+function	install_grab_hooks	InstallGrabHooks	ns:zm
+function	install_guard_hooks	InstallGuardHooks	ns:zm
+function	install_hd_link_hooks	InstallHdLinkHooks	ns:zm
+function	install_hook_actor_hooks	InstallHookActorHooks	ns:zm
+function	install_hooks	InstallHooks	ns:zm
+function	install_launch_hooks	InstallLaunchHooks	ns:zm
+function	install_lift_hooks	InstallLiftHooks	ns:zm
+function	install_magic_hooks	InstallMagicHooks	ns:zm
+function	install_on_audio_thread	InstallOnAudioThread	ns:zm::(anon)
+function	install_parry_hooks	InstallParryHooks	ns:zm
+function	install_ring_hooks	InstallRingHooks	ns:zm
+function	install_shade_lab_hooks	InstallShadeLabHooks	ns:zm
+function	install_shade_lesson_hooks	InstallShadeLessonHooks	ns:zm
+function	install_shade_text	InstallShadeText	ns:zm
+function	install_sumo_hooks	InstallSumoHooks	ns:zm
+function	install_telescope_hooks	InstallTelescopeHooks	ns:zm
+function	install_throw_damage_hooks	InstallThrowDamageHooks	ns:zm
+function	install_voice_se_hook	InstallVoiceSeHook	ns:zm
+function	install_wolf_hooks	InstallWolfHooks	ns:zm
+function	intern	Intern	ns:hd::j3d::(anon)
+function	is_arrow	IsArrow	ns:zm::(anon)
+function	is_arrow_item	IsArrowItem	ns:zm::(anon)
+function	is_bank_swapped	IsBankSwapped	ns:hd::(anon)
+function	is_effect_model	IsEffectModel	ns:hd::(anon)
+function	is_gale	IsGale	ns:zm::(anon)
+function	is_jar	IsJar	ns:zm::(anon)
+function	is_ring_slot	IsRingSlot	ns:zm::(anon)
+function	is_tornado	IsTornado	ns:zm::(anon)
+function	is_uki_rod	IsUkiRod	ns:zm::(anon)
+function	is_ww_overview_event	IsWwOverviewEvent	ns:zm::(anon)
+function	item_button	ItemButton	ns:zm::(anon)
+function	item_info	ItemInfo	ns:zm::(anon)
+function	jar_model	JarModelFor	ns:zm::(anon); hand-chosen
+function	jar_tune	JarTuneFromEnv	ns:zm::(anon); hand-chosen
+function	keep_green	KeepGreen	ns:ww::(anon)
+function	king_bulblin	KingBulblin	ns:zm::(anon)
+function	lab_drain	LabDrain	ns:zm::(anon)
+function	lab_items	LabItems	ns:zm::(anon)
+function	lab_items_xy	LabItemsXy	ns:zm::(anon)
+function	lab_magic	LabMagic	ns:zm::(anon)
+function	lab_poke	LabPoke	ns:zm::(anon)
+function	lab_save	LabSave	ns:zm::(anon)
+function	lab_table_dump	LabTableDump	ns:zm::(anon)
+function	lab_worn	LabWorn	ns:zm::(anon)
+function	lantern_light_set	LanternLightSet	ns:zm
+function	last_page	LastPage	ns:zm::(anon)
+function	le16	Le16	ns:hd::(anon)
+function	le32	Le32	ns:hd::(anon)
+function	lead_tags	LeadTags	ns:zm::(anon)
+function	leaf_gust_obj	LeafGustObj	ns:zm
+function	leaf_lab	LeafLab	ns:zm
+function	limitEyeOut	LimitEyeOut	ns:zm::(anon)
+function	lineBG	LineBg	ns:zm::(anon)
+function	link_preview_active	LinkPreviewActive	ns:zm
+function	link_preview_draw	LinkPreviewDraw	ns:zm
+function	link_preview_end	LinkPreviewEnd	ns:zm
+function	link_preview_execute	LinkPreviewExecute	ns:zm
+function	link_scene_jpc	LinkSceneJpc	ns:hd::(anon)
+function	link_switch_after	LinkSwitchAfter	ns:zm
+function	link_switch_allowed	LinkSwitchAllowed	ns:zm
+function	link_switch_dev_request	LinkSwitchDevRequest	ns:zm
+function	link_switch_frame	LinkSwitchFrame	ns:zm
+function	link_switch_pending	LinkSwitchPending	ns:zm
+function	link_switch_set_pending	LinkSwitchSetPending	ns:zm
+function	link_tp_mode	LinkTpMode	ns:zm
+function	linktex_slot	LinktexSlot	ns:ww::(anon)
+function	lizalfos	Lizalfos	ns:zm::(anon)
+function	load	Load	also-kept; ns:zm::(anon)
+function	load_anim_files	LoadAnimFiles	ns:zm::(anon)
+function	load_data	LoadData	ns:zm::(anon)
+function	load_data_now	LoadDataNow	ns:zm::(anon)
+function	load_sources	LoadSources	ns:hd::(anon)
+function	load_sumo_pack	LoadSumoPack	ns:hd::(anon)
+function	lockWallEye	LockWallEye	ns:zm::(anon)
+function	lockonCenterHeight	LockonCenterHeight	ns:zm::(anon)
+function	lockonFovy	LockonFovy	ns:zm::(anon)
+function	lockonLatitude	LockonLatitude	ns:zm::(anon)
+function	lockonLongitude	LockonLongitude	ns:zm::(anon)
+function	looking	Looking	ns:zm::(anon)
+function	ls_release_body	LsReleaseBody	ns:zm::(anon)
+function	ls_save_byte	LsSaveByte	ns:zm::(anon)
+function	ls_to_tp	LsToTp	ns:zm::(anon)
+function	ls_to_ww	LsToWw	ns:zm::(anon)
+function	ls_tp_busy	LsTpBusy	ns:zm::(anon)
+function	ls_tp_items_gone	LsTpItemsGone	ns:zm::(anon)
+function	ls_tp_on_ground	LsTpOnGround	ns:zm::(anon)
+function	ls_tp_quiet	LsTpQuiet	ns:zm::(anon)
+function	ls_ww_on_ground	LsWwOnGround	ns:zm::(anon)
+function	magic_arrows_frame	MagicArrowsFrame	ns:zm
+function	magic_grant	MagicGrant	ns:zm
+function	magic_granted	MagicGranted	ns:zm
+function	magic_shown	MagicShown	ns:zm
+function	magic_upgrade	MagicUpgrade	ns:zm
+function	make_packets	MakePackets	ns:hd::j3d::(anon)
+function	mat_anim_path	MatAnimPath	ns:zm::(anon)
+function	max_health	MaxHealth	ns:zm::(anon)
+function	maybe_yaz0	MaybeYaz0	ns:hd
+function	mboss_bgm	MbossBgm	ns:zm::(anon)
+function	mboss_layers	MbossLayers	ns:zm::(anon)
+function	median_cut	MedianCut	ns:hd::(anon)
+function	move_pane	MovePane	ns:zm::(anon)
+function	msg_text	MsgText	ns:zm::(anon)
+function	mtx_apply	MtxApply	ns:hd
+function	mtx_apply_dir	MtxApplyDir	ns:hd
+function	mtx_blend	MtxBlend	ns:zm::(anon)
+function	mtx_dir	MtxDir	ns:zm::(anon)
+function	mtx_identity	MtxIdentity	ns:hd
+function	mtx_inverse	MtxInverse	ns:hd
+function	mtx_mul	MtxMul	ns:hd
+function	mtx_pos	MtxPos	ns:zm::(anon)
+function	mtx_srt_euler_xyz	MtxSrtEulerXyz	ns:hd
+function	music_mix_trace	MusicMixTrace	ns:zm::(anon)
+function	name_hash	NameHash	ns:hd::j3d::(anon)
+function	name_table	NameTable	ns:hd::gc::(anon)
+function	name_text	NameText	ns:zm::(anon)
+function	names_of	NamesOf	ns:hd::bfres
+function	new_track	NewTrack	ns:zm::(anon)
+function	normalize	Normalize	also-kept; ns:hd
+function	normalize3	Normalize3	ns:hd::gc::(anon)
+function	note_callback	NoteCallback	ns:zm::(anon)
+function	note_live	NoteLive	ns:zm::(anon)
+function	note_on	NoteOn	ns:zm::(anon)
+function	now_ms	NowMs	ns:zm::(anon)
+function	on_alink_draw_replace	OnAlinkDrawReplace	ns:zm::(anon)
+function	on_alink_execute_replace	OnAlinkExecuteReplace	ns:zm::(anon)
+function	on_alink_new_item	OnAlinkNewItem	ns:zm::(anon)
+function	on_arrow_draw	OnArrowDraw	ns:zm::(anon)
+function	on_arrow_execute	OnArrowExecute	ns:zm::(anon)
+function	on_att_catch_request	OnAttCatchRequest	ns:zm
+function	on_att_catch_request_hook	OnAttCatchRequestHook	ns:zm
+function	on_att_owner_pos	OnAttOwnerPos	ns:zm
+function	on_attention_draw	OnAttentionDraw	ns:zm::(anon)
+function	on_attention_run	OnAttentionRun	ns:zm::(anon)
+function	on_bgs_ride_callback	OnBgsRideCallback	ns:zm
+function	on_boomerang_draw	OnBoomerangDraw	ns:zm::(anon)
+function	on_boomerang_execute	OnBoomerangExecute	ns:zm::(anon)
+function	on_boomerang_set_effect	OnBoomerangSetEffect	ns:zm::(anon)
+function	on_bullet_col_chk	OnBulletColChk	ns:zm::(anon)
+function	on_bullet_col_chk_replace	OnBulletColChkReplace	ns:zm::(anon)
+function	on_button	OnButton	ns:zm::(anon)
+function	on_camera_run	OnCameraRun	ns:zm::(anon)
+function	on_camera_store	OnCameraStore	ns:zm::(anon)
+function	on_carry_execute	OnCarryExecute	ns:zm::(anon)
+function	on_cc_at_check	OnCcAtCheck	ns:zm::(anon)
+function	on_check_bottle_swing	OnCheckBottleSwing	ns:zm::(anon)
+function	on_check_itemno	OnCheckItemno	ns:zm::(anon)
+function	on_check_player_guard	OnCheckPlayerGuard	ns:zm::(anon)
+function	on_cow_draw	OnCowDraw	ns:zm::(anon)
+function	on_cow_execute	OnCowExecute	ns:zm::(anon)
+function	on_cow_execute_impl	OnCowExecuteImpl	ns:zm::(anon)
+function	on_creature_voice	OnCreatureVoice	ns:zm::(anon)
+function	on_creature_voice_level	OnCreatureVoiceLevel	ns:zm::(anon)
+function	on_cursor_move	OnCursorMove	ns:zm::(anon)
+function	on_cursor_pos_set	OnCursorPosSet	ns:zm::(anon)
+function	on_delete	OnDelete	ns:zm::(anon)
+function	on_draw	OnDraw	ns:zm::(anon)
+function	on_explain_draw	OnExplainDraw	ns:zm::(anon)
+function	on_explode_init	OnExplodeInit	ns:zm::(anon)
+function	on_get_action_string	OnGetActionString	ns:zm::(anon)
+function	on_get_item	OnGetItem	ns:zm::(anon)
+function	on_get_left	OnGetLeft	ns:zm::(anon)
+function	on_get_right	OnGetRight	ns:zm::(anon)
+function	on_get_select_item	OnGetSelectItem	ns:zm::(anon)
+function	on_gob_draw	OnGobDraw	ns:zm::(anon)
+function	on_gob_execute	OnGobExecute	ns:zm::(anon)
+function	on_gob_execute_hook	OnGobExecuteHook	ns:zm::(anon)
+function	on_gra_draw	OnGraDraw	ns:zm::(anon)
+function	on_gra_execute_dev	OnGraExecuteDev	ns:zm::(anon)
+function	on_gra_set_mtx	OnGraSetMtx	ns:zm::(anon)
+function	on_gra_throw_demo	OnGraThrowDemo	ns:zm::(anon)
+function	on_item_color	OnItemColor	ns:zm::(anon)
+function	on_item_draw	OnItemDraw	ns:zm::(anon)
+function	on_item_execute	OnItemExecute	ns:zm::(anon)
+function	on_item_get_next	OnItemGetNext	ns:zm::(anon)
+function	on_kakashi_set_collision	OnKakashiSetCollision	ns:zm
+function	on_kn_evt_order	OnKnEvtOrder	ns:zm::(anon)
+function	on_kn_execute_post	OnKnExecutePost	ns:zm::(anon)
+function	on_kn_execute_pre	OnKnExecutePre	ns:zm::(anon)
+function	on_kn_is_delete	OnKnIsDelete	ns:zm::(anon)
+function	on_level_sound_hook	OnLevelSoundHook	ns:zm::(anon)
+function	on_line_up	OnLineUp	ns:zm::(anon)
+function	on_mat_packet_draw	OnMatPacketDraw	ns:zm::(anon)
+function	on_message	OnMessage	ns:zm::(anon)
+function	on_meter2_draw	OnMeter2Draw	ns:zm::(anon)
+function	on_meter2_execute	OnMeter2Execute	ns:zm::(anon)
+function	on_meter_draw_xy	OnMeterDrawXy	ns:zm::(anon)
+function	on_meter_execute_post	OnMeterExecutePost	ns:zm::(anon)
+function	on_meter_move_xy	OnMeterMoveXy	ns:zm::(anon)
+function	on_mix	OnMix	ns:zm::(anon)
+function	on_mix_on	OnMixOn	ns:zm::(anon)
+function	on_msg_item_is_ougi	OnMsgItemIsOugi	ns:zm::(anon)
+function	on_msg_item_is_ougi_impl	OnMsgItemIsOugiImpl	ns:zm::(anon)
+function	on_msg_set_index	OnMsgSetIndex	ns:zm::(anon)
+function	on_name	OnName	ns:zm::(anon)
+function	on_new_item_change	OnNewItemChange	ns:zm::(anon)
+function	on_no_hit	OnNoHit	ns:zm::(anon)
+function	on_pad_read	OnPadRead	ns:zm::(anon)
+function	on_quick_transform	OnQuickTransform	ns:zm::(anon)
+function	on_read_tex	OnReadTex	ns:zm::(anon)
+function	on_ring_create	OnRingCreate	ns:zm::(anon)
+function	on_ring_delete	OnRingDelete	ns:zm::(anon)
+function	on_ring_draw	OnRingDraw	ns:zm::(anon)
+function	on_ring_move	OnRingMove	ns:zm::(anon)
+function	on_scope_draw	OnScopeDraw	ns:zm::(anon)
+function	on_screen_set	OnScreenSet	ns:zm::(anon)
+function	on_se_start	OnSeStart	ns:zm::(anon)
+function	on_se_start_impl	OnSeStartImpl	ns:zm::(anon)
+function	on_second_encount_replace	OnSecondEncountReplace	ns:zm::(anon)
+function	on_set_at_tg	OnSetAtTg	ns:zm::(anon)
+function	on_set_effect	OnSetEffect	ns:zm::(anon)
+function	on_set_force_grab	OnSetForceGrab	ns:zm::(anon)
+function	on_set_get_sub_bgm	OnSetGetSubBgm	ns:zm::(anon)
+function	on_set_hookshot_carry_offset	OnSetHookshotCarryOffset	ns:zm::(anon)
+function	on_set_item	OnSetItem	ns:zm::(anon)
+function	on_set_item_name	OnSetItemName	ns:zm::(anon)
+function	on_set_roll_jump	OnSetRollJump	ns:zm::(anon)
+function	on_set_throw_damage	OnSetThrowDamage	ns:zm::(anon)
+function	on_shade_pad_read	OnShadePadRead	ns:zm::(anon)
+function	on_shock_hit	OnShockHit	ns:zm::(anon)
+function	on_status_draw	OnStatusDraw	ns:zm::(anon)
+function	on_status_execute	OnStatusExecute	ns:zm::(anon)
+function	on_status_reset	OnStatusReset	ns:zm::(anon)
+function	on_table_roll	OnTableRoll	ns:zm::(anon)
+function	on_wait_proc	OnWaitProc	ns:zm::(anon)
+function	open	Open	also-kept; ns:zm::(anon)
+function	orig_quick	OrigQuick	ns:zm::(anon)
+function	over	Over	also-kept; ns:hd::(anon)
+function	owned	Owned	ns:zm::(anon)
+function	oxygen_row	OxygenRow	ns:zm::(anon)
+function	pack_file	PackFile	ns:hd::(anon)
+function	page_save_byte	PageSaveByte	ns:zm::(anon)
+function	palette_color	PaletteColor	ns:hd::gc::(anon)
+function	panel_register	PanelRegister	ns:zm
+function	parryView	ParryView	ns:zm::(anon)
+function	picture	Picture	ns:zm::(anon)
+function	pipe_wo_rotation	PipeWoRotation	ns:hd::(anon)
+function	pixel_index_in_microtile	PixelIndexInMicrotile	ns:hd::(anon)
+function	place	Place	ns:zm::(anon)
+function	place_step_items	PlaceStepItems	ns:zm::(anon)
+function	play	Play	also-kept; ns:zm::(anon)
+function	player	Player	also-kept; ns:zm::(anon)
+function	pointInSight	PointInSight	ns:zm::(anon)
+function	pointer_at	PointerAt	ns:zm::(anon)
+function	pool	Pool	ns:hd::j3d::(anon)
+function	pool_arr	PoolArr	ns:hd::j3d::(anon)
+function	press	Press	also-kept; ns:zm::(anon)
+function	progress_trace	ProgressTrace	ns:zm::minilab
+function	put_on_button	PutOnButton	ns:zm::(anon)
+function	pv_anim	PvAnim	ns:zm::(anon)
+function	pv_load_old	PvLoadOld	ns:zm::(anon)
+function	pv_read_tune	PvReadTune	ns:zm::(anon)
+function	pv_save_old	PvSaveOld	ns:zm::(anon)
+function	quat_conj	QuatConj	ns:ww::(anon)
+function	quat_mirror	QuatMirror	ns:ww::(anon)
+function	radiusRatio	RadiusRatio	ns:zm::(anon)
+function	rarc_files	RarcFiles	ns:hd::gc
+function	rationalBezierRatio	RationalBezierRatio	also-kept; ns:zm::(anon)
+function	rd16	Rd16	ns:zm::(anon)
+function	rd24	Rd24	ns:zm::(anon)
+function	rd32	Rd32	ns:zm::(anon)
+function	rdf	Rdf	ns:zm::(anon)
+function	read_all	ReadAll	ns:zm::(anon)
+function	read_file	ReadLabFile	ns:ww::zm_bosslab, ns:zm::minilab; hand-chosen
+function	read_file	ReadWholeFile	ns:hd; hand-chosen
+function	read_hint_tune	ReadHintTune	ns:zm::(anon)
+function	read_look	ReadLook	ns:zm::(anon)
+function	read_model	ReadModel	ns:hd::gc
+function	read_reg	ReadReg	ns:zm::(anon)
+function	read_reg32	ReadReg32	ns:zm::(anon)
+function	read_tune	ReadTune	ns:zm::(anon)
+function	rebuild	Rebuild	ns:zm::(anon)
+function	rebuild_jpc	RebuildJpc	ns:hd::(anon)
+function	refill	Refill	ns:zm::(anon)
+function	reg_op	RegOp	ns:zm::(anon)
+function	release_note	ReleaseNote	ns:zm::(anon)
+function	resample	Resample	ns:hd::(anon)
+function	resolve_drum	ResolveDrum	ns:zm::(anon)
+function	resolve_inst	ResolveInst	ns:zm::(anon)
+function	rest_quat	RestQuat	ns:ww::(anon)
+function	restore	Restore	also-kept; ns:zm::(anon)
+function	rgb565	Rgb565	ns:hd::(anon), ns:hd::gc::(anon)
+function	rgb5a3	Rgb5A3	ns:hd::(anon), ns:hd::gc::(anon)
+function	rgb5a3_rgba	Rgb5A3Rgba	ns:hd::(anon)
+function	rgba	Rgba	also-kept; ns:zm::(anon)
+function	ring_item_of_number	RingItemOfNumber	ns:zm::(anon)
+function	rot_only	RotOnly	ns:zm::(anon)
+function	rotation	Rotation	ns:hd::(anon)
+function	run	RunTrack	ns:zm::(anon); hand-chosen
+function	run_draw_proc	RunDrawProc	ns:zm::(anon)
+function	run_test	RunTest	ns:zm::(anon)
+function	sarc_get	SarcGet	ns:hd
+function	sarc_list	SarcList	ns:hd
+function	save_byte	SaveByte	ns:zm::(anon)
+function	save_items	SaveItems	ns:zm::(anon)
+function	scale_button	ScaleButton	ns:zm::(anon)
+function	scan_actor	ScanActor	ns:zm::(anon)
+function	screenAspect	ScreenAspect	ns:zm::(anon)
+function	screenOut	ScreenOut	ns:zm::(anon)
+function	segDist	SegDist	ns:zm::(anon)
+function	set_alpha_tree	SetAlphaTree	ns:zm::(anon)
+function	set_anm	SetAnm	ns:zm::(anon)
+function	set_last_page	SetLastPage	ns:zm::(anon)
+function	settle_helmet	SettleHelmet	ns:zm::(anon)
+function	shade_bow_lesson	ShadeBowLesson	ns:zm
+function	shade_bow_owned	ShadeBowOwned	ns:zm
+function	shade_gift_show	ShadeGiftShow	ns:zm
+function	shade_gust_target	ShadeGustTarget	ns:zm
+function	shade_item_button	ShadeItemButton	ns:zm
+function	shade_lesson_item	ShadeLessonItem	ns:zm
+function	shade_stage	ShadeStage	ns:zm::(anon)
+function	shade_ww_lessons	ShadeWwLessons	ns:zm
+function	shift_model	ShiftModel	ns:zm::(anon)
+function	show_material	ShowMaterial	ns:ww::(anon)
+function	shutdown	Shutdown	ns:zm
+function	skill_cut	SkillCut	ns:zm::(anon)
+function	skill_demo_proc	SkillDemoProc	ns:ww::(anon)
+function	skin_bind_pose	SkinBindPose	ns:hd
+function	skull_lift	SkullLift	ns:zm::(anon)
+function	spent_of	SpentOf	ns:zm::(anon)
+function	stage	Stage	also-kept; ns:hd::j3d::(anon)
+function	stagex	Stagex	ns:hd::j3d::(anon)
+function	stalfos	Stalfos	ns:zm::(anon)
+function	start_conversion	StartConversion	ns:zm::(anon)
+function	start_loading	StartLoading	ns:zm::(anon)
+function	start_ww_fanfare	StartWwFanfare	ns:zm::(anon)
+function	starts_with	StartsWith	ns:hd::(anon)
+function	stay_room_is	StayRoomIs	ns:zm::(anon)
+function	step_items	StepItems	ns:zm::(anon)
+function	stop_sound	StopSound	ns:zm::(anon)
+function	sumo_pack	SumoPackPath	ns:hd::(anon); hand-chosen
+function	tag	Tag	also-kept; ns:zm::(anon)
+function	telescope_cam_x	TelescopeCamX	ns:zm
+function	telescope_draw	TelescopeDraw	ns:zm
+function	telescope_draw_view	TelescopeDrawView	ns:zm
+function	telescope_frame	TelescopeFrame	ns:zm
+function	telescope_hides_link	TelescopeHidesLink	ns:zm
+function	telescope_look	TelescopeLook	ns:zm
+function	telescope_scope_status	TelescopeScopeStatus	ns:zm
+function	test_mode	TestMode	ns:zm::(anon)
+function	test_start	TestStart	ns:zm::(anon)
+function	thickness	Thickness	ns:hd::(anon)
+function	tick_params	TickParams	ns:zm::(anon)
+function	tick_track	TickTrack	ns:zm::(anon)
+function	tn_trace	TnTrace	ns:zm::minilab
+function	to_gx_albedo	ToGxAlbedo	ns:hd::(anon)
+function	to_gx_mask	ToGxMask	ns:hd::(anon)
+function	to_gx_ramp	ToGxRamp	ns:hd::(anon)
+function	to_tick	ToTick	ns:zm::(anon)
+function	toast	Toast	ns:zm::(anon)
+function	torch	Torch	ns:zm::(anon)
+function	tornado_push	TornadoPush	ns:zm
+function	tornado_target	TornadoTarget	ns:zm::(anon)
+function	tp_arrow_create	TpArrowCreate	ns:zm
+function	tp_arrow_delete	TpArrowDelete	ns:zm
+function	tp_board	TpBoard	ns:zm::(anon)
+function	tp_bomb_explode_ww	TpBombExplodeWw	ns:zm
+function	tp_bomb_player_made	TpBombPlayerMade	ns:zm
+function	tp_boomerang_carry_reset	TpBoomerangCarryReset	ns:zm
+function	tp_boomerang_carrying	TpBoomerangCarrying	ns:zm
+function	tp_boomerang_create	TpBoomerangCreate	ns:zm
+function	tp_boomerang_delete	TpBoomerangDelete	ns:zm
+function	tp_boomerang_gale	TpBoomerangGale	ns:zm
+function	tp_boomerang_gale_draw	TpBoomerangGaleDraw	ns:zm
+function	tp_boomerang_sync	TpBoomerangSync	ns:zm
+function	tp_canoe	TpCanoe	ns:zm::(anon)
+function	tp_carry_object	TpCarryObject	ns:zm::(anon)
+function	tp_carry_slow	TpCarrySlow	ns:zm
+function	tp_carry_type	TpCarryType	ns:zm
+function	tp_dk_caught	TpDkCaught	ns:zm::(anon)
+function	tp_force_put_pos	TpForcePutPos	ns:zm
+function	tp_grab_handover	TpGrabHandover	ns:zm
+function	tp_grab_mirror	TpGrabMirror	ns:zm
+function	tp_grab_shared	TpGrabShared	ns:zm::(anon)
+function	tp_grab_take_back	TpGrabTakeBack	ns:zm
+function	tp_handoff_reason	TpHandoffReason	ns:zm::(anon)
+function	tp_held_type	TpHeldType	ns:zm::(anon)
+function	tp_horse	TpHorse	ns:zm::(anon)
+function	tp_music_mute	TpMusicMute	ns:zm::(anon)
+function	tp_music_notes	TpMusicNotes	ns:zm::(anon)
+function	tp_parry_aim_angle	TpParryAimAngle	ns:zm; vendored family
+function	tp_parry_body	TpParryBody	ns:zm
+function	tp_parry_clear_hits	TpParryClearHits	ns:zm
+function	tp_parry_enemy_face	TpParryEnemyFace	ns:zm; vendored family
+function	tp_parry_enemy_pos	TpParryEnemyPos	ns:zm; vendored family
+function	tp_parry_gnd_duel	TpParryGndDuel	ns:zm
+function	tp_parry_lab	TpParryLab	ns:zm
+function	tp_parry_spend	TpParrySpend	ns:zm
+function	tp_parry_state	TpParryState	ns:zm
+function	tp_parry_window	TpParryWindow	ns:zm
+function	tp_reason_draws_ww	TpReasonDrawsWw	ns:zm::(anon)
+function	tp_scripted	TpScripted	ns:zm::(anon)
+function	tp_sumo	TpSumo	ns:zm::(anon)
+function	tp_switch_ball	TpSwitchBall	ns:zm
+function	tp_track_notes	TpTrackNotes	ns:zm::(anon)
+function	tp_transform_swap	TpTransformSwap	ns:zm::(anon)
+function	tp_voice_catch_all	TpVoiceCatchAll	ns:zm
+function	tp_voice_level_catch_all	TpVoiceLevelCatchAll	ns:zm
+function	tpshield_burn_out	TpshieldBurnOut	ns:ww::(anon)
+function	tpshield_dump	TpshieldDump	ns:ww::(anon)
+function	tpshield_flames	TpshieldFlames	ns:ww::(anon)
+function	tpshield_kind	TpshieldKind	ns:ww::(anon)
+function	tpshield_lab	TpshieldLab	ns:ww::(anon)
+function	tpshield_lab_equip	TpshieldLabEquip	ns:ww::(anon)
+function	tpshield_lab_load	TpshieldLabLoad	ns:ww::(anon)
+function	tpshield_lab_swap	TpshieldLabSwap	ns:ww::(anon)
+function	tpshield_lab_timed	TpshieldLabTimed	ns:ww::(anon)
+function	tpshield_model	TpshieldModel	ns:ww::(anon)
+function	tpshield_put_out	TpshieldPutOut	ns:ww::(anon)
+function	tpshield_stick_arrows	TpshieldStickArrows	ns:ww::(anon)
+function	tpshield_tune_read	TpshieldTuneRead	ns:ww::(anon)
+function	trace_actor	TraceActor	ns:ww::zm_bosslab, ns:zm::minilab
+function	trace_changes	TraceChanges	ns:zm::(anon)
+function	trace_hits	TraceHits	ns:zm
+function	trace_muted	TraceMuted	ns:zm::(anon)
+function	trace_on	TraceOn	ns:zm::(anon)
+function	trace_rod	TraceRod	ns:zm::(anon)
+function	track_busy	TrackBusy	ns:zm::(anon)
+function	track_pan	TrackPan	ns:zm::(anon)
+function	track_pitch	TrackPitch	ns:zm::(anon)
+function	track_volume	TrackVolume	ns:zm::(anon)
+function	tunic_pack	TunicPack	ns:hd::(anon)
+function	tunic_tag	TunicTag	ns:hd::(anon)
+function	update_shown	UpdateShown	ns:zm::(anon)
+function	use_vmap	UseVmap	ns:zm::(anon)
+function	viewNdc	ViewNdc	ns:zm::(anon)
+function	wallEye	WallEye	ns:zm::(anon)
+function	wallFront	WallFront	ns:zm::(anon)
+function	watch	Watch	ns:zm::(anon)
+function	white_bti	WhiteBti	ns:zm::(anon)
+function	wind_hit_callback	WindHitCallback	ns:zm::(anon)
+function	wood_model	WoodModel	ns:ww::(anon)
+function	wood_sheath	WoodSheath	ns:ww::(anon)
+function	wood_trace	WoodTrace	ns:ww::(anon)
+function	write_bck	WriteBck	ns:hd::j3d
+function	write_bmd	WriteBmd	ns:hd::j3d
+function	write_bpk	WriteBpk	ns:hd::j3d
+function	write_brk	WriteBrk	ns:hd::j3d
+function	write_bti	WriteBti	ns:hd::j3d
+function	write_btk	WriteBtk	ns:hd::j3d
+function	write_btp	WriteBtp	ns:hd::j3d
+function	write_ci8	WriteCi8	ns:hd::(anon)
+function	write_color_anims	WriteColorAnims	ns:hd::(anon)
+function	write_drw1	WriteDrw1	ns:hd::j3d::(anon)
+function	write_evp1	WriteEvp1	ns:hd::j3d::(anon)
+function	write_file	WriteWholeFile	ns:hd; hand-chosen
+function	write_header	WriteHeader	ns:hd::j3d::(anon)
+function	write_inf1	WriteInf1	ns:hd::j3d::(anon)
+function	write_jnt1	WriteJnt1	ns:hd::j3d::(anon)
+function	write_manifest	WriteManifest	ns:hd::(anon)
+function	write_mat3	WriteMat3	ns:hd::j3d::(anon)
+function	write_names	WriteNames	ns:hd::j3d::(anon)
+function	write_png_rgba	WritePngRgba	global namespace
+function	write_reg	WriteReg	ns:zm::(anon)
+function	write_shp1	WriteShp1	ns:hd::j3d::(anon)
+function	write_tex1	WriteTex1	ns:hd::j3d::(anon)
+function	write_vtx1	WriteVtx1	ns:hd::j3d::(anon)
+function	ww_actor_c0	WwActorC0	ns:ww; vendored family
+function	ww_actor_k0	WwActorK0	ns:ww; vendored family
+function	ww_actor_tevstr	WwActorTevstr	ns:ww
+function	ww_aim_camera_eye	WwAimCameraEye	ns:zm::(anon)
+function	ww_anim_preload	WwAnimPreload	ns:zm
+function	ww_anm_archive	WwAnmArchive	ns:zm
+function	ww_anm_load_or_empty	WwAnmLoadOrEmpty	ns:ww; vendored family
+function	ww_at_spl_from_tp	WwAtSplFromTp	ns:zm
+function	ww_audio_gear_on_back	WwAudioGearOnBack	ns:zm
+function	ww_audio_heavy_boots	WwAudioHeavyBoots	ns:zm
+function	ww_audio_link_boots	WwAudioLinkBoots	ns:zm
+function	ww_audio_link_shield	WwAudioLinkShield	ns:zm
+function	ww_audio_link_sword	WwAudioLinkSword	ns:zm
+function	ww_battle_music_frame	WwBattleMusicFrame	ns:zm
+function	ww_battle_music_handle	WwBattleMusicHandle	ns:zm
+function	ww_battle_music_hit	WwBattleMusicHit	ns:zm
+function	ww_bgm_spin	WwBgmSpin	ns:zm
+function	ww_bgm_start	WwBgmStart	ns:zm
+function	ww_bgm_sword_using	WwBgmSwordUsing	ns:zm
+function	ww_body	WwBody	also-kept; ns:zm; vendored family
+function	ww_body_create	WwBodyCreate	ns:zm
+function	ww_body_destroy	WwBodyDestroy	ns:zm
+function	ww_body_draw_effects	WwBodyDrawEffects	ns:zm
+function	ww_body_draw_list	WwBodyDrawList	ns:zm
+function	ww_body_draw_list_first_person	WwBodyDrawListFirstPerson	ns:zm
+function	ww_body_draw_shadow	WwBodyDrawShadow	ns:zm
+function	ww_body_execute	WwBodyExecute	ns:zm
+function	ww_body_first_person_material	WwBodyFirstPersonMaterial	ns:zm
+function	ww_body_follow	WwBodyFollow	ns:zm
+function	ww_body_hammer_ready	WwBodyHammerReady	ns:zm
+function	ww_body_hidden	WwBodyHidden	ns:zm
+function	ww_body_model	WwBodyModel	ns:zm
+function	ww_body_out_of_air	WwBodyOutOfAir	ns:zm
+function	ww_body_own_event	WwBodyOwnEvent	ns:zm
+function	ww_body_puppet	WwBodyPuppet	ns:zm
+function	ww_body_shock_holds_death	WwBodyShockHoldsDeath	ns:zm
+function	ww_body_shock_watch	WwBodyShockWatch	ns:zm
+function	ww_body_start	WwBodyStart	ns:ww
+function	ww_bomb_draw	WwBombDraw	ns:zm
+function	ww_bomb_explode	WwBombExplode	ns:zm
+function	ww_bomb_forget	WwBombForget	ns:zm
+function	ww_bomb_fuse	WwBombFuse	ns:zm
+function	ww_bomb_is_his	WwBombIsHis	ns:zm
+function	ww_bomb_is_his_ptr	WwBombIsHisPtr	ns:zm
+function	ww_boomerang_hit_mark	WwBoomerangHitMark	ns:zm
+function	ww_bow_camera	WwBowCamera	ns:zm
+function	ww_bow_camera_active	WwBowCameraActive	ns:zm
+function	ww_bridge_set	WwBridgeSet	ns:zm
+function	ww_cl_mat_is	WwClMatIs	ns:ww; vendored family
+function	ww_dev_enemy_passive	WwDevEnemyPassive	ns:zm
+function	ww_dev_enemy_state	WwDevEnemyState	ns:zm
+function	ww_dev_helmasaurs_passive	WwDevHelmasaursPassive	ns:zm
+function	ww_dev_helmet	WwDevHelmet	ns:zm
+function	ww_dev_nearest_helmet	WwDevNearestHelmet	ns:zm
+function	ww_dist2	WwDist2	ns:ww; vendored family
+function	ww_double_hookshot	WwDoubleHookshot	ns:zm
+function	ww_draw	WwDraw	ns:zm::(anon)
+function	ww_draw_arrow_aura	WwDrawArrowAura	ns:zm; vendored family
+function	ww_draw_hd_effect	WwDrawHdEffect	ns:zm
+function	ww_draw_hd_item	WwDrawHdItem	ns:zm; vendored family
+function	ww_draw_ice_shard	WwDrawIceShard	ns:zm; vendored family
+function	ww_enemy_hit_by_ww	WwEnemyHitByWw	ns:zm
+function	ww_enemy_hit_timer	WwEnemyHitTimer	ns:zm
+function	ww_enemy_hit_windows_frame	WwEnemyHitWindowsFrame	ns:zm
+function	ww_event_bit	WwEventBit	ns:zm
+function	ww_face_frame	WwFaceFrame	ns:ww
+function	ww_fanfare_frame	WwFanfareFrame	ns:zm
+function	ww_fast_iron_boots_on	WwFastIronBootsOn	ns:zm
+function	ww_force_grab	WwForceGrab	ns:zm
+function	ww_goroncatch_dev	WwGoroncatchDev	ns:zm
+function	ww_goroncatch_tp_runs	WwGoroncatchTpRuns	ns:zm
+function	ww_hawk_hand_mtx	WwHawkHandMtx	ns:zm
+function	ww_held_tip_mtx	WwHeldTipMtx	ns:zm
+function	ww_hit_marks	WwHitMarks	ns:zm
+function	ww_hit_se_from_tp	WwHitSeFromTp	ns:zm; vendored family
+function	ww_hit_se_to_tp	WwHitSeToTp	ns:zm; vendored family
+function	ww_hook2_model	WwHook2Model	ns:zm
+function	ww_hook_mouth	WwHookMouth	ns:zm
+function	ww_hookshot_tip	WwHookshotTip	ns:zm
+function	ww_hookshot_to_tp	WwHookshotToTp	ns:zm
+function	ww_item_grant	WwItemGrant	ns:zm
+function	ww_item_owned	WwItemOwned	ns:zm
+function	ww_item_take	WwItemTake	ns:zm
+function	ww_lab_boss	WwLabBoss	ns:ww
+function	ww_lab_boss_tp	WwLabBossTp	ns:ww
+function	ww_lab_cannon	WwLabCannon	ns:ww
+function	ww_lab_enemy	WwLabEnemy	ns:zm
+function	ww_lab_freezefire	WwLabFreezefire	ns:ww
+function	ww_lab_monkey	WwLabMonkey	ns:ww
+function	ww_lab_pushblock	WwLabPushblock	ns:ww
+function	ww_lab_setup	WwLabSetup	ns:zm
+function	ww_lab_story	WwLabStory	ns:ww
+function	ww_lab_swchain	WwLabSwchain	ns:ww
+function	ww_lab_swhit0	WwLabSwhit0	global namespace
+function	ww_lab_swlight	WwLabSwlight	ns:ww
+function	ww_lab_swturn	WwLabSwturn	ns:ww
+function	ww_lab_whistle	WwLabWhistle	ns:ww
+function	ww_lantern_draw	WwLanternDraw	ns:zm
+function	ww_lessons	WwLessons	ns:zm::(anon)
+function	ww_lift_frame	WwLiftFrame	ns:zm
+function	ww_link_active	WwLinkActive	ns:zm
+function	ww_link_shown	WwLinkShown	ns:zm
+function	ww_link_shown_for_voice	WwLinkShownForVoice	ns:zm
+function	ww_link_shown_now	WwLinkShownNow	ns:zm
+function	ww_lockon_camera	WwLockonCamera	ns:zm
+function	ww_lockon_hides_link	WwLockonHidesLink	ns:zm
+function	ww_lockon_parry_mode	WwLockonParryMode	ns:zm
+function	ww_lockon_player	WwReadLockonPlayer	ns:zm; hand-chosen
+function	ww_lockon_trace	WwLockonTrace	ns:zm
+function	ww_mini_lab	WwMiniLab	ns:zm
+function	ww_msg_status	WwMsgStatus	ns:zm; vendored family
+function	ww_music_layer	WwMusicLayer	ns:zm
+function	ww_music_level	WwMusicLevel	ns:zm
+function	ww_music_start	WwMusicStart	ns:zm
+function	ww_music_stop	WwMusicStop	ns:zm
+function	ww_music_volume	WwMusicVolume	ns:zm
+function	ww_near_eye	WwNearEye	ns:zm; vendored family
+function	ww_particle_control	WwParticleControl	ns:ww
+function	ww_particle_heap	WwParticleHeap	ns:ww; vendored family
+function	ww_particle_trace	WwParticleTrace	ns:ww
+function	ww_particles_calc	WwParticlesCalc	ns:zm
+function	ww_particles_clear	WwParticlesClear	ns:zm
+function	ww_particles_init	WwParticlesInit	ns:zm
+function	ww_particles_queue	WwParticlesQueue	ns:zm
+function	ww_player	WwPlayer	ns:zm
+function	ww_quick_transform_on	WwQuickTransformOn	ns:zm
+function	ww_rand	WwRand	ns:zm::(anon)
+function	ww_rand01	WwRand01	ns:zm::(anon)
+function	ww_read_idx	WwReadIdx	ns:zm
+function	ww_request_handoff	WwRequestHandoff	ns:zm
+function	ww_res_bti	WwResBti	ns:zm
+function	ww_res_get	WwResGet	ns:zm
+function	ww_res_heap	WwResHeap	ns:zm
+function	ww_res_lkanm_bck	WwResLkanmBck	ns:zm
+function	ww_res_load	WwResLoad	ns:zm
+function	ww_res_unload	WwResUnload	ns:zm
+function	ww_ring_any_owned	WwRingAnyOwned	ns:zm
+function	ww_ring_arrow	WwRingArrow	ns:zm
+function	ww_ring_select	WwRingSelect	ns:zm
+function	ww_rod_item_mtx	WwRodItemMtx	ns:zm
+function	ww_se_alive	WwSeAlive	ns:zm
+function	ww_se_id	WwSeId	ns:zm
+function	ww_se_set	WwSeSet	ns:zm
+function	ww_se_start	WwSeStart	ns:zm
+function	ww_se_stop	WwSeStop	ns:zm
+function	ww_se_stop_id	WwSeStopId	ns:zm
+function	ww_se_stop_pos	WwSeStopPos	ns:zm
+function	ww_set_event_bit	WwSetEventBit	ns:zm
+function	ww_set_tex_mtx_animator	WwSetTexMtxAnimator	ns:ww; vendored family
+function	ww_shade_gift_camera	WwShadeGiftCamera	ns:zm
+function	ww_smoke_particle_draw	WwSmokeParticleDraw	ns:ww; vendored family
+function	ww_sound	WwSound	ns:zm
+function	ww_sound_alive	WwSoundAlive	ns:zm
+function	ww_sound_preload	WwSoundPreload	ns:zm
+function	ww_sound_read_child_port	WwSoundReadChildPort	ns:zm
+function	ww_sound_write_port	WwSoundWritePort	ns:zm
+function	ww_switch_hang_check	WwSwitchHangCheck	ns:zm
+function	ww_sword_at_type	WwSwordAtType	ns:zm
+function	ww_take_handoff_request	WwTakeHandoffRequest	ns:zm
+function	ww_tp_actor	WwTpActor	ns:zm; vendored family
+function	ww_tp_no_land_dmg_poly	WwTpNoLandDmgPoly	ns:zm; vendored family
+function	ww_tp_slide_ground	WwTpSlideGround	ns:zm; vendored family
+function	ww_tp_sword_mtrl	WwTpSwordMtrl	ns:zm; vendored family
+function	ww_tpshield_draw_list	WwTpshieldDrawList	ns:zm
+function	ww_tpshield_lab	WwTpshieldLab	ns:zm
+function	ww_tpshield_tint	WwTpshieldTint	ns:zm
+function	ww_voice	WwVoice	ns:zm
+function	ww_voice_handle	WwVoiceHandle	ns:zm
+function	ww_whistle_tp_runs	WwWhistleTpRuns	ns:zm
+function	ww_wolf_frame	WwWolfFrame	ns:zm
+function	ww_wood_draw_list	WwWoodDrawList	ns:zm
+function	ww_wood_lab	WwWoodLab	ns:zm
+function	xzDist	XzDist	ns:zm::(anon)
+function	yaz0_decompress	Yaz0Decompress	ns:hd
+function	zako_frame	ZakoFrame	ns:zm::(anon)
+function	zm_acch_one_poly	ZmAcchOnePoly	ns:ww; vendored family
+function	zm_actor_c0	ZmActorC0	ns:ww; vendored family
+function	zm_actor_create	ZmActorCreate	ns:ww
+function	zm_actor_dead_id	ZmActorDeadId	ns:ww
+function	zm_actor_delete	ZmActorDelete	ns:ww
+function	zm_actor_find	ZmActorFind	ns:ww
+function	zm_actor_free	ZmActorFree	ns:ww::(anon)
+function	zm_actor_k0	ZmActorK0	ns:ww; vendored family
+function	zm_actor_new	ZmActorNew	ns:ww::(anon)
+function	zm_actor_of_owner	ZmActorOfOwner	ns:ww; vendored family
+function	zm_actors_destroy	ZmActorsDestroy	ns:ww
+function	zm_actors_draw	ZmActorsDraw	ns:ww
+function	zm_actors_execute	ZmActorsExecute	ns:ww
+function	zm_armor_rupee_mode	ZmArmorRupeeMode	ns:ww::(anon)
+function	zm_armour_tunic	ZmArmourTunic	ns:ww
+function	zm_arrow_keep_type	ZmArrowKeepType	ns:ww; vendored family
+function	zm_arrow_mtrl	ZmArrowMtrl	ns:ww; vendored family
+function	zm_arrow_trace	ZmArrowTrace	ns:ww::(anon)
+function	zm_board_check	ZmBoardCheck	ns:ww; vendored family
+function	zm_board_concat	ZmBoardConcat	ns:ww
+function	zm_board_frame	ZmBoardFrame	ns:ww
+function	zm_board_handoff	ZmBoardHandoff	ns:ww
+function	zm_board_pre	ZmBoardPre	ns:ww
+function	zm_board_proc	ZmBoardProc	ns:ww::(anon)
+function	zm_board_start	ZmBoardStart	ns:ww
+function	zm_board_tp_voice	ZmBoardTpVoice	ns:ww
+function	zm_bomb_arrow_draw	ZmBombArrowDraw	ns:ww
+function	zm_bomb_arrow_explode	ZmBombArrowExplode	ns:ww
+function	zm_bomb_arrow_step	ZmBombArrowStep	ns:ww
+function	zm_bomb_draw	ZmBombDraw	ns:ww
+function	zm_bomb_explode	ZmBombExplode	ns:ww
+function	zm_bomb_forget	ZmBombForget	ns:ww
+function	zm_bomb_fuse	ZmBombFuse	ns:ww
+function	zm_bomb_fx_scale	ZmBombFxScale	ns:ww
+function	zm_bomb_is_his	ZmBombIsHis	ns:ww
+function	zm_bomb_is_his_ptr	ZmBombIsHisPtr	ns:ww
+function	zm_bomb_num	ZmBombNum	ns:ww; vendored family
+function	zm_bomb_of	ZmBombOf	ns:ww::(anon)
+function	zm_bomb_put_start	ZmBombPutStart	ns:ww
+function	zm_bomb_register	ZmBombRegister	ns:ww
+function	zm_bomb_stop_fuse	ZmBombStopFuse	ns:ww::(anon)
+function	zm_bomb_use	ZmBombUse	ns:ww; vendored family
+function	zm_bombs_full	ZmBombsFull	ns:ww; vendored family
+function	zm_boomerang_blur_material	ZmBoomerangBlurMaterial	ns:ww; vendored family
+function	zm_boomerang_blur_texobj	ZmBoomerangBlurTexobj	ns:ww; vendored family
+function	zm_boomerang_hold_aim	ZmBoomerangHoldAim	ns:ww; vendored family
+function	zm_boomerang_holding	ZmBoomerangHolding	ns:ww; vendored family
+function	zm_boomerang_mark_red	ZmBoomerangMarkRed	ns:ww; vendored family
+function	zm_boomerang_r_lock	ZmBoomerangRLock	ns:ww; vendored family
+function	zm_boomerang_reached	ZmBoomerangReached	ns:ww; vendored family
+function	zm_boomerang_shell	ZmBoomerangShell	ns:ww
+function	zm_boomerang_sight_material	ZmBoomerangSightMaterial	ns:ww; vendored family
+function	zm_boomerang_sight_quad	ZmBoomerangSightQuad	ns:ww; vendored family
+function	zm_boomerang_spot	ZmBoomerangSpot	ns:ww; vendored family
+function	zm_boomerang_spot_bg	ZmBoomerangSpotBg	ns:ww; vendored family
+function	zm_boomerang_trace	ZmBoomerangTrace	ns:ww::(anon)
+function	zm_boomerang_wind_damage	ZmBoomerangWindDamage	ns:ww
+function	zm_boomerang_wind_touch	ZmBoomerangWindTouch	ns:ww
+function	zm_boots_no_swim	ZmBootsNoSwim	ns:ww; vendored family
+function	zm_boots_sink_land	ZmBootsSinkLand	ns:ww; vendored family
+function	zm_boots_water	ZmBootsWater	ns:ww; vendored family
+function	zm_boots_water_frame	ZmBootsWaterFrame	ns:ww
+function	zm_boots_water_item_ok	ZmBootsWaterItemOk	ns:ww; vendored family
+function	zm_boots_water_pre	ZmBootsWaterPre	ns:ww
+function	zm_boss_lab_hang_trace	ZmBossLabHangTrace	ns:ww
+function	zm_bosshang_tp_runs	ZmBosshangTpRuns	ns:ww
+function	zm_bottle_button	ZmBottleButton	ns:ww; vendored family
+function	zm_bottle_drink_effect	ZmBottleDrinkEffect	ns:ww::(anon)
+function	zm_bottle_event_camera	ZmBottleEventCamera	ns:ww::(anon)
+function	zm_bottle_event_end	ZmBottleEventEnd	ns:ww::(anon)
+function	zm_bottle_insect_draw	ZmBottleInsectDraw	ns:ww
+function	zm_bottle_look	ZmBottleLookFor	ns:ww::(anon); hand-chosen
+function	zm_bottle_set	ZmBottleSet	ns:ww
+function	zm_bottle_tp_item	ZmBottleTpItem	ns:ww
+function	zm_bottle_used	ZmBottleUsed	ns:ww
+function	zm_bottle_water_ok	ZmBottleWaterOk	ns:ww
+function	zm_bow_ammo	ZmBowAmmo	ns:ww
+function	zm_bow_button	ZmBowButton	ns:ww; vendored family
+function	zm_bow_draw_se	ZmBowDrawSe	ns:ww; vendored family
+function	zm_bow_item_anime	ZmBowItemAnime	ns:ww; vendored family
+function	zm_bow_model_mtx	ZmBowModelMtx	ns:ww; vendored family
+function	zm_calc_subject_angle	ZmCalcSubjectAngle	ns:ww; vendored family
+function	zm_cannon_event_trace	ZmCannonEventTrace	ns:ww
+function	zm_cannon_hook_fly	ZmCannonHookFly	ns:ww
+function	zm_carry_next_action	ZmCarryNextAction	ns:ww; vendored family
+function	zm_carry_speed	ZmCarrySpeed	ns:ww; vendored family
+function	zm_carry_tp_hold	ZmCarryTpHold	ns:ww
+function	zm_cast_swing_start	ZmCastSwingStart	ns:ww::(anon)
+function	zm_charm_button	ZmCharmButton	ns:ww; vendored family
+function	zm_charm_face	ZmCharmFace	ns:zm
+function	zm_climb_to_monkey_bars	ZmClimbToMonkeyBars	ns:ww; vendored family
+function	zm_create	ZmCreate	ns:ww::(anon)
+function	zm_crod_button	ZmCrodButton	ns:ww; vendored family
+function	zm_crod_do_status	ZmCrodDoStatus	ns:ww; vendored family
+function	zm_crod_frame	ZmCrodFrame	ns:ww
+function	zm_crod_model	ZmCrodModel	ns:ww
+function	zm_crod_out	ZmCrodOut	ns:ww; vendored family
+function	zm_crod_place	ZmCrodPlace	ns:ww::(anon)
+function	zm_crod_probe	ZmCrodProbe	ns:ww::(anon)
+function	zm_crod_put_away	ZmCrodPutAway	ns:ww
+function	zm_crod_throw	ZmCrodThrow	ns:ww; vendored family
+function	zm_crod_update_at	ZmCrodUpdateAt	ns:ww::(anon)
+function	zm_cs_autoa	ZmCsAutoa	ns:ww
+function	zm_cs_face_off	ZmCsFaceOff	ns:ww
+function	zm_cs_face_pick	ZmCsFacePick	ns:ww::(anon)
+function	zm_cs_face_puppet_after	ZmCsFacePuppetAfter	ns:ww
+function	zm_cs_face_reset	ZmCsFaceReset	ns:ww
+function	zm_cs_face_skip_proc	ZmCsFaceSkipProc	ns:ww::(anon)
+function	zm_cs_lab	ZmCsLab	ns:ww
+function	zm_cs_read	ZmCsRead	ns:ww
+function	zm_cs_set_lkd	ZmCsSetLkd	ns:ww
+function	zm_csb_draw	ZmCsbDraw	ns:ww
+function	zm_csb_put_away	ZmCsbPutAway	ns:ww
+function	zm_csboss_lab	ZmCsbossLab	ns:ww
+function	zm_csduel_apply	ZmCsduelApply	ns:ww
+function	zm_csduel_finish	ZmCsduelFinish	ns:ww
+function	zm_csduel_lab	ZmCsduelLab	ns:ww
+function	zm_csduel_place	ZmCsduelPlace	ns:ww
+function	zm_csduel_read	ZmCsduelRead	ns:ww
+function	zm_cut_down_do_status	ZmCutDownDoStatus	ns:ww; vendored family
+function	zm_cut_down_enemy	ZmCutDownEnemy	ns:ww
+function	zm_cut_down_target_actor	ZmCutDownTargetActor	ns:ww::(anon)
+function	zm_cut_down_trigger	ZmCutDownTrigger	ns:ww; vendored family
+function	zm_damage_point	ZmDamagePoint	ns:ww; vendored family
+function	zm_dead_clear_face	ZmDeadClearFace	ns:ww::(anon)
+function	zm_dead_puppet_after	ZmDeadPuppetAfter	ns:ww
+function	zm_dead_reset	ZmDeadReset	ns:ww
+function	zm_dead_shell	ZmDeadShell	ns:ww::(anon)
+function	zm_dead_swim_entry	ZmDeadSwimEntry	ns:ww
+function	zm_deep_water	ZmDeepWater	ns:ww::(anon)
+function	zm_double_hands	ZmDoubleHands	ns:ww; vendored family
+function	zm_drop_arrows_now	ZmDropArrowsNow	ns:ww
+function	zm_duel_lab	ZmDuelLab	ns:ww
+function	zm_elec_end	ZmElecEnd	ns:ww; vendored family
+function	zm_elec_event	ZmElecEvent	ns:ww; vendored family
+function	zm_elec_event_ends	ZmElecEventEnds	ns:ww::(anon)
+function	zm_elec_event_runs	ZmElecEventRuns	ns:ww::(anon)
+function	zm_elec_holds_death	ZmElecHoldsDeath	ns:ww
+function	zm_elec_own_event	ZmElecOwnEvent	ns:ww
+function	zm_elec_start	ZmElecStart	ns:ww; vendored family
+function	zm_elec_swim	ZmElecSwim	ns:ww; vendored family
+function	zm_elec_watch	ZmElecWatch	ns:ww
+function	zm_empty_bottle_swing	ZmEmptyBottleSwing	ns:ww
+function	zm_force_grab	ZmForceGrab	ns:ww
+function	zm_fp_arm_pose	ZmFpArmPose	ns:ww; vendored family
+function	zm_freeze_apply_tint	ZmFreezeApplyTint	ns:ww::(anon)
+function	zm_freeze_check	ZmFreezeCheck	ns:ww; vendored family
+function	zm_freeze_frame	ZmFreezeFrame	ns:ww
+function	zm_freeze_hit	ZmFreezeHit	ns:ww; vendored family
+function	zm_freeze_poly	ZmFreezePoly	ns:ww::(anon)
+function	zm_freeze_shatter	ZmFreezeShatter	ns:ww::(anon)
+function	zm_freeze_smoke	ZmFreezeSmoke	ns:ww::(anon)
+function	zm_freeze_state	ZmFreezeState	ns:ww::(anon)
+function	zm_freeze_tint_tune	ZmFreezeTintTune	ns:ww::(anon)
+function	zm_freeze_water_check	ZmFreezeWaterCheck	ns:ww
+function	zm_frozen_look	ZmFrozenLook	ns:ww::(anon)
+function	zm_gc_animal_landing	ZmGcAnimalLanding	ns:ww::(anon)
+function	zm_gc_camera_restart	ZmGcCameraRestart	ns:zm
+function	zm_gc_dev_read	ZmGcDevRead	ns:ww::(anon)
+function	zm_gc_find_gob	ZmGcFindGob	ns:zm::(anon)
+function	zm_gc_find_gra	ZmGcFindGra	ns:zm
+function	zm_gc_find_gra_demo	ZmGcFindGraDemo	ns:zm
+function	zm_gc_goat_draw_on	ZmGcGoatDrawOn	ns:ww
+function	zm_gc_goat_fly_in	ZmGcGoatFlyIn	ns:ww
+function	zm_gc_hold	ZmGcHold	ns:ww
+function	zm_gc_hold_spot	ZmGcHoldSpot	ns:ww
+function	zm_gc_hold_turn	ZmGcHoldTurn	ns:ww
+function	zm_gc_hold_w	ZmGcHoldW	ns:ww
+function	zm_gc_hold_weight	ZmGcHoldWeight	ns:ww::(anon)
+function	zm_gc_is_animal	ZmGcIsAnimal	ns:ww::(anon)
+function	zm_gc_is_goron	ZmGcIsGoron	ns:ww::(anon)
+function	zm_gc_lab_evbits	ZmGcLabEvbits	ns:ww::(anon)
+function	zm_gc_lab_gob	ZmGcLabGob	ns:zm::(anon)
+function	zm_gc_release_left	ZmGcReleaseLeft	ns:ww::(anon)
+function	zm_gc_root_yaw	ZmGcRootYaw	ns:ww::(anon)
+function	zm_gc_sync	ZmGcSync	ns:ww::(anon)
+function	zm_gc_tp_anime	ZmGcTpAnime	ns:ww::(anon)
+function	zm_gc_tp_proc	ZmGcTpProc	ns:ww::(anon)
+function	zm_gc_trace	ZmGcTrace	ns:ww::(anon)
+function	zm_gc_trace_drawn	ZmGcTraceDrawn	ns:ww
+function	zm_gc_trace_flight	ZmGcTraceFlight	ns:zm
+function	zm_gc_trace_gra	ZmGcTraceGra	ns:zm
+function	zm_gear_band	ZmGearBand	ns:ww::(anon)
+function	zm_goron_under	ZmGoronUnder	ns:ww
+function	zm_goroncatch_after	ZmGoroncatchAfter	ns:ww
+function	zm_goroncatch_check	ZmGoroncatchCheck	ns:ww; vendored family
+function	zm_goroncatch_puppet_after	ZmGoroncatchPuppetAfter	ns:ww
+function	zm_goroncatch_puppet_before	ZmGoroncatchPuppetBefore	ns:ww
+function	zm_goroncatch_reset	ZmGoroncatchReset	ns:ww
+function	zm_grab_after	ZmGrabAfter	ns:ww
+function	zm_grab_execute	ZmGrabExecute	ns:ww
+function	zm_grab_flags_clear	ZmGrabFlagsClear	ns:ww
+function	zm_grab_no_glove	ZmGrabNoGlove	ns:ww; vendored family
+function	zm_grab_pace	ZmGrabPace	ns:ww
+function	zm_grab_release	ZmGrabRelease	ns:ww
+function	zm_grab_special_heavy	ZmGrabSpecialHeavy	ns:ww; vendored family
+function	zm_grab_stts	ZmGrabStts	ns:ww; vendored family
+function	zm_grapple_lab	ZmGrappleLab	ns:ww
+function	zm_grapple_steal	ZmGrappleSteal	ns:ww::(anon)
+function	zm_grapple_target	ZmGrappleTarget	ns:ww; vendored family
+function	zm_guard_slip_tp	ZmGuardSlipTp	ns:ww; vendored family
+function	zm_handoff_dev_read	ZmHandoffDevRead	ns:ww::(anon)
+function	zm_handoff_lab	ZmHandoffLab	ns:ww
+function	zm_handoff_puppet_after	ZmHandoffPuppetAfter	ns:ww
+function	zm_hang_aim_end	ZmHangAimEnd	ns:ww
+function	zm_hang_held_hook	ZmHangHeldHook	ns:ww
+function	zm_has_material	ZmHasMaterial	ns:ww::(anon)
+function	zm_headturn_lab	ZmHeadturnLab	ns:ww
+function	zm_headturn_talk	ZmHeadturnTalk	ns:ww
+function	zm_held_chain_entry	ZmHeldChainEntry	ns:ww
+function	zm_himo2_pre_execute	ZmHimo2PreExecute	ns:ww
+function	zm_himo2_trace	ZmHimo2Trace	ns:ww
+function	zm_hit_mark	ZmHitMark	ns:ww
+function	zm_ho_bottle_off	ZmHoBottleOff	ns:ww::(anon)
+function	zm_ho_pose	ZmHoPose	ns:ww::(anon)
+function	zm_ho_show_drink_obj	ZmHoShowDrinkObj	ns:ww::(anon)
+function	zm_ho_tp_anime	ZmHoTpAnime	ns:ww::(anon)
+function	zm_hook_actor_aim_lab	ZmHookActorAimLab	ns:ww
+function	zm_hook_actor_arrival	ZmHookActorArrival	ns:ww
+function	zm_hook_actor_arrive	ZmHookActorArrive	ns:ww; vendored family
+function	zm_hook_actor_boss_hang	ZmHookActorBossHang	ns:ww
+function	zm_hook_actor_boss_lab	ZmHookActorBossLab	ns:ww
+function	zm_hook_actor_boss_lab_tick	ZmHookActorBossLabTick	ns:ww
+function	zm_hook_actor_drop_lab	ZmHookActorDropLab	ns:ww
+function	zm_hook_actor_fly_end	ZmHookActorFlyEnd	ns:ww; vendored family
+function	zm_hook_actor_flying	ZmHookActorFlying	ns:ww
+function	zm_hook_actor_follow	ZmHookActorFollow	ns:ww; vendored family
+function	zm_hook_actor_frame	ZmHookActorFrame	ns:ww
+function	zm_hook_actor_hit	ZmHookActorHit	ns:ww; vendored family
+function	zm_hook_actor_kind	ZmHookActorKind	ns:ww
+function	zm_hook_actor_lab	ZmHookActorLab	ns:ww
+function	zm_hook_actor_leave	ZmHookActorLeave	ns:ww
+function	zm_hook_actor_name	ZmHookActorName	ns:ww
+function	zm_hook_actor_on_dragon	ZmHookActorOnDragon	ns:ww
+function	zm_hook_actor_point	ZmHookActorPoint	ns:ww
+function	zm_hook_actor_roof_frame	ZmHookActorRoofFrame	ns:ww
+function	zm_hook_actor_roof_no_aim	ZmHookActorRoofNoAim	ns:ww
+function	zm_hook_actor_roof_no_let_go	ZmHookActorRoofNoLetGo	ns:ww
+function	zm_hook_actor_set_offset	ZmHookActorSetOffset	ns:ww
+function	zm_hook_actor_swhang_at	ZmHookActorSwhangAt	ns:ww
+function	zm_hook_actor_warp_lab	ZmHookActorWarpLab	ns:ww
+function	zm_hook_attr	ZmHookAttr	ns:ww; vendored family
+function	zm_hook_bg_carry	ZmHookBgCarry	ns:ww; vendored family
+function	zm_hook_bg_carry_frame	ZmHookBgCarryFrame	ns:ww
+function	zm_hook_double	ZmHookDouble	ns:ww
+function	zm_hook_hand_jnt	ZmHookHandJnt	ns:ww; vendored family
+function	zm_hook_hang_own_event	ZmHookHangOwnEvent	ns:ww
+function	zm_hook_roof_bg_check	ZmHookRoofBgCheck	ns:ww
+function	zm_hook_roof_boots	ZmHookRoofBoots	ns:ww
+function	zm_hook_roof_leave_check	ZmHookRoofLeaveCheck	ns:ww
+function	zm_hook_side_update	ZmHookSideUpdate	ns:ww
+function	zm_hookshot_chain_draw	ZmHookshotChainDraw	ns:ww; vendored family
+function	zm_hookshot_chain_line	ZmHookshotChainLine	ns:ww
+function	zm_hookshot_chain_link	ZmHookshotChainLink	ns:ww::(anon)
+function	zm_hookshot_chain_material	ZmHookshotChainMaterial	ns:ww::(anon)
+function	zm_hookshot_chain_texobj	ZmHookshotChainTexobj	ns:ww::(anon)
+function	zm_hookshot_chase	ZmHookshotChase	ns:ww; vendored family
+function	zm_hookshot_chase_start	ZmHookshotChaseStart	ns:ww; vendored family
+function	zm_hookshot_chasing	ZmHookshotChasing	ns:ww; vendored family
+function	zm_hookshot_hit	ZmHookshotHit	ns:ww; vendored family
+function	zm_hookshot_hit_ac	ZmHookshotHitAc	ns:ww; vendored family
+function	zm_hookshot_hit_pos	ZmHookshotHitPos	ns:ww; vendored family
+function	zm_hookshot_of_owner	ZmHookshotOfOwner	ns:ww; vendored family
+function	zm_hookshot_range	ZmHookshotRange	ns:ww
+function	zm_hookshot_return_units	ZmHookshotReturnUnits	ns:ww; vendored family
+function	zm_hookshot_shot_hit	ZmHookshotShotHit	ns:ww; vendored family
+function	zm_hookshot_shot_units	ZmHookshotShotUnits	ns:ww; vendored family
+function	zm_horse_aim_proc	ZmHorseAimProc	ns:ww
+function	zm_horse_aim_view	ZmHorseAimView	ns:ww
+function	zm_horse_arm_install	ZmHorseArmInstall	ns:ww
+function	zm_horse_arrow_after	ZmHorseArrowAfter	ns:ww
+function	zm_horse_arrow_aim	ZmHorseArrowAim	ns:ww
+function	zm_horse_arrow_drop	ZmHorseArrowDrop	ns:ww::(anon)
+function	zm_horse_arrow_model	ZmHorseArrowModel	ns:ww
+function	zm_horse_arrow_of	ZmHorseArrowOf	ns:ww
+function	zm_horse_arrows_frame	ZmHorseArrowsFrame	ns:ww
+function	zm_horse_body	ZmHorseBody	ns:ww
+function	zm_horse_boom_execute	ZmHorseBoomExecute	ns:ww
+function	zm_horse_boom_ours	ZmHorseBoomOurs	ns:ww
+function	zm_horse_bow_subject	ZmHorseBowSubject	ns:ww
+function	zm_horse_check	ZmHorseCheck	ns:ww; vendored family
+function	zm_horse_chn_cb	ZmHorseChnCb	ns:ww
+function	zm_horse_combo_type	ZmHorseComboType	ns:ww::(anon)
+function	zm_horse_concat	ZmHorseConcat	ns:ww
+function	zm_horse_dev_read	ZmHorseDevRead	ns:ww::(anon)
+function	zm_horse_draw	ZmHorseDraw	ns:ww
+function	zm_horse_flip_log	ZmHorseFlipLog	ns:ww::(anon)
+function	zm_horse_flip_start	ZmHorseFlipStart	ns:ww::(anon)
+function	zm_horse_fp_hold	ZmHorseFpHold	ns:ww
+function	zm_horse_fp_hold_after	ZmHorseFpHoldAfter	ns:ww
+function	zm_horse_fp_shot	ZmHorseFpShot	ns:ww
+function	zm_horse_handoff	ZmHorseHandoff	ns:ww
+function	zm_horse_hang_anim	ZmHorseHangAnim	ns:ww
+function	zm_horse_hang_frac	ZmHorseHangFrac	ns:ww
+function	zm_horse_hang_off	ZmHorseHangOff	ns:ww
+function	zm_horse_hook_subject	ZmHorseHookSubject	ns:ww
+function	zm_horse_hook_tip	ZmHorseHookTip	ns:ww
+function	zm_horse_item	ZmHorseItem	ns:ww
+function	zm_horse_jnt_cb	ZmHorseJntCb	ns:ww
+function	zm_horse_jnt_deg	ZmHorseJntDeg	ns:ww
+function	zm_horse_lab	ZmHorseLab	ns:ww
+function	zm_horse_no_collision	ZmHorseNoCollision	ns:ww; vendored family
+function	zm_horse_play_frame	ZmHorsePlayFrame	ns:ww
+function	zm_horse_pose	ZmHorsePose	ns:ww
+function	zm_horse_proc	ZmHorseProc	ns:ww::(anon)
+function	zm_horse_pull_frame	ZmHorsePullFrame	ns:ww::(anon)
+function	zm_horse_pull_proc	ZmHorsePullProc	ns:ww::(anon)
+function	zm_horse_pulled	ZmHorsePulled	ns:ww
+function	zm_horse_rot	ZmHorseRot	ns:ww::(anon)
+function	zm_horse_search_kolin	ZmHorseSearchKolin	ns:ww::(anon)
+function	zm_horse_shield_back	ZmHorseShieldBack	ns:ww
+function	zm_horse_shot_hide	ZmHorseShotHide	ns:ww
+function	zm_horse_shot_mode	ZmHorseShotMode	ns:ww
+function	zm_horse_spin_trail	ZmHorseSpinTrail	ns:ww
+function	zm_horse_start	ZmHorseStart	ns:ww
+function	zm_horse_tilt	ZmHorseTilt	ns:ww::(anon)
+function	zm_horse_to_local	ZmHorseToLocal	ns:ww::(anon)
+function	zm_horse_to_world	ZmHorseToWorld	ns:ww::(anon)
+function	zm_horse_tp_root_yaw	ZmHorseTpRootYaw	ns:ww::(anon)
+function	zm_horse_tp_voice	ZmHorseTpVoice	ns:ww
+function	zm_horse_trace	ZmHorseTrace	ns:ww
+function	zm_horse_upper	ZmHorseUpper	ns:ww
+function	zm_horse_upper_morf	ZmHorseUpperMorf	ns:ww
+function	zm_horse_ww_model	ZmHorseWwModel	ns:ww
+function	zm_hot_spring_heal	ZmHotSpringHeal	ns:ww
+function	zm_hs_pulled	ZmHsPulled	ns:ww::(anon)
+function	zm_hstory_aim_joint	ZmHstoryAimJoint	ns:ww
+function	zm_hstory_arm_cb	ZmHstoryArmCb	ns:ww
+function	zm_hstory_arm_install	ZmHstoryArmInstall	ns:ww
+function	zm_hstory_arm_remove	ZmHstoryArmRemove	ns:ww
+function	zm_hstory_boar_mount	ZmHstoryBoarMount	ns:ww
+function	zm_hstory_boar_mount_morf	ZmHstoryBoarMountMorf	ns:ww
+function	zm_hstory_boar_seat	ZmHstoryBoarSeat	ns:ww
+function	zm_hstory_bone_dir	ZmHstoryBoneDir	ns:ww
+function	zm_hstory_find_ganon	ZmHstoryFindGanon	ns:ww::(anon)
+function	zm_hstory_itemget_up	ZmHstoryItemgetUp	ns:ww
+function	zm_hstory_jump_frame	ZmHstoryJumpFrame	ns:ww
+function	zm_hstory_jump_proc	ZmHstoryJumpProc	ns:ww
+function	zm_hstory_lab	ZmHstoryLab	ns:ww
+function	zm_hstory_leave_large	ZmHstoryLeaveLarge	ns:ww
+function	zm_hstory_look	ZmHstoryLook	ns:ww
+function	zm_hstory_pose	ZmHstoryPose	ns:ww
+function	zm_hstory_pose_morf	ZmHstoryPoseMorf	ns:ww
+function	zm_hstory_rodeo_clear	ZmHstoryRodeoClear	ns:ww
+function	zm_hstory_rodeo_frame	ZmHstoryRodeoFrame	ns:ww
+function	zm_hstory_rodeo_lift	ZmHstoryRodeoLift	ns:ww
+function	zm_hstory_rodeo_roll	ZmHstoryRodeoRoll	ns:ww
+function	zm_hstory_seat_proc	ZmHstorySeatProc	ns:ww
+function	zm_hstory_seat_y	ZmHstorySeatY	ns:ww
+function	zm_hstory_sword_hidden	ZmHstorySwordHidden	ns:ww
+function	zm_hstory_tp_lab	ZmHstoryTpLab	ns:ww
+function	zm_hstory_tp_upper_frac	ZmHstoryTpUpperFrac	ns:ww
+function	zm_hstory_tune	ZmHstoryTune	ns:ww
+function	zm_hstory_upper	ZmHstoryUpper	ns:ww
+function	zm_hstory_upper_frac	ZmHstoryUpperFrac	ns:ww
+function	zm_ib_collision	ZmIbCollision	ns:ww::(anon)
+function	zm_ib_local10	ZmIbLocal10	ns:ww::(anon)
+function	zm_ib_local15	ZmIbLocal15	ns:ww::(anon)
+function	zm_ib_pose	ZmIbPose	ns:ww::(anon)
+function	zm_ib_return_init	ZmIbReturnInit	ns:ww::(anon)
+function	zm_ib_throw_init	ZmIbThrowInit	ns:ww::(anon)
+function	zm_ironball_blocks	ZmIronballBlocks	ns:ww; vendored family
+function	zm_ironball_button	ZmIronballButton	ns:ww; vendored family
+function	zm_ironball_collision	ZmIronballCollision	ns:ww
+function	zm_ironball_frame	ZmIronballFrame	ns:ww
+function	zm_ironball_guard	ZmIronballGuard	ns:ww; vendored family
+function	zm_ironball_mirror	ZmIronballMirror	ns:ww
+function	zm_ironball_out	ZmIronballOut	ns:ww; vendored family
+function	zm_ironball_put_away	ZmIronballPutAway	ns:ww
+function	zm_ironball_toon	ZmIronballToon	ns:ww::(anon)
+function	zm_item_anim_entry	ZmItemAnimEntry	ns:ww; vendored family
+function	zm_item_anim_frame	ZmItemAnimFrame	ns:ww; vendored family
+function	zm_item_time_count	ZmItemTimeCount	ns:ww
+function	zm_item_unset_check	ZmItemUnsetCheck	ns:ww
+function	zm_jump_aim	ZmJumpAim	ns:ww::(anon)
+function	zm_knock_cap	ZmKnockCap	ns:ww; vendored family
+function	zm_kui	ZmKui	ns:ww::(anon)
+function	zm_lantern_button	ZmLanternButton	ns:ww; vendored family
+function	zm_lantern_dev_read	ZmLanternDevRead	ns:ww::(anon)
+function	zm_lantern_frame	ZmLanternFrame	ns:ww
+function	zm_lantern_in_hand	ZmLanternInHand	ns:ww; vendored family
+function	zm_lantern_lit	ZmLanternLit	ns:ww
+function	zm_lantern_push_out	ZmLanternPushOut	ns:ww
+function	zm_lantern_put_away	ZmLanternPutAway	ns:ww; vendored family
+function	zm_lantern_scoop	ZmLanternScoop	ns:ww
+function	zm_lava_check	ZmLavaCheck	ns:ww
+function	zm_ledge_max	ZmLedgeMax	ns:ww; vendored family
+function	zm_lkd_anim	ZmLkdAnim	ns:ww
+function	zm_magic_armor_frame	ZmMagicArmorFrame	ns:ww
+function	zm_magic_armor_glow	ZmMagicArmorGlow	ns:ww; vendored family
+function	zm_magic_armor_heavy	ZmMagicArmorHeavy	ns:ww; vendored family
+function	zm_magne_boots_button	ZmMagneBootsButton	ns:ww; vendored family
+function	zm_magne_check	ZmMagneCheck	ns:ww; vendored family
+function	zm_magne_concat	ZmMagneConcat	ns:ww; vendored family
+function	zm_magne_edge_speed	ZmMagneEdgeSpeed	ns:ww; vendored family
+function	zm_magne_hold	ZmMagneHold	ns:ww; vendored family
+function	zm_magne_line_back	ZmMagneLineBack	ns:ww::(anon)
+function	zm_magne_move	ZmMagneMove	ns:ww; vendored family
+function	zm_magne_neck	ZmMagneNeck	ns:ww; vendored family
+function	zm_magne_off	ZmMagneOff	ns:ww::(anon)
+function	zm_magne_on	ZmMagneOn	ns:ww
+function	zm_magne_pull	ZmMagnePull	ns:ww
+function	zm_magne_stick_angle	ZmMagneStickAngle	ns:ww; vendored family
+function	zm_magne_sync_in	ZmMagneSyncIn	ns:ww::(anon)
+function	zm_midna_tick	ZmMidnaTick	ns:ww
+function	zm_midna_ztalk	ZmMidnaZtalk	ns:ww; vendored family
+function	zm_monkey_bars_at	ZmMonkeyBarsAt	ns:ww
+function	zm_monkey_bars_tp_pos	ZmMonkeyBarsTpPos	ns:ww
+function	zm_monkey_grip	ZmMonkeyGrip	ns:ww
+function	zm_monkey_tune	ZmMonkeyTune	ns:ww
+function	zm_ndc	ZmNdc	ns:ww::(anon)
+function	zm_neck_max_h	ZmNeckMaxH	ns:ww; vendored family
+function	zm_no_auto_fall	ZmNoAutoFall	ns:ww; vendored family
+function	zm_out_of_air	ZmOutOfAir	ns:ww
+function	zm_own_event	ZmOwnEvent	ns:ww
+function	zm_oxygen_frame	ZmOxygenFrame	ns:ww::(anon)
+function	zm_pad_auto	ZmPadAuto	ns:ww
+function	zm_parry_body	ZmParryBody	ns:ww
+function	zm_parry_cam_summary	ZmParryCamSummary	ns:ww::(anon)
+function	zm_parry_cam_trace	ZmParryCamTrace	ns:ww
+function	zm_parry_chance_shown	ZmParryChanceShown	ns:ww
+function	zm_parry_cut_aim	ZmParryCutAim	ns:ww; vendored family
+function	zm_parry_cut_type	ZmParryCutType	ns:ww
+function	zm_parry_enemy	ZmParryEnemy	ns:ww::(anon)
+function	zm_parry_ganon	ZmParryGanon	ns:ww; vendored family
+function	zm_parry_guard	ZmParryGuard	ns:ww
+function	zm_parry_lab	ZmParryLab	ns:ww
+function	zm_parry_move	ZmParryMove	ns:ww::(anon)
+function	zm_parry_prompt	ZmParryPrompt	ns:ww; vendored family
+function	zm_parry_roll_face	ZmParryRollFace	ns:ww; vendored family
+function	zm_parry_start	ZmParryStart	ns:ww; vendored family
+function	zm_parry_track	ZmParryTrack	ns:ww; vendored family
+function	zm_parry_track_jump	ZmParryTrackJump	ns:ww::(anon)
+function	zm_parry_track_roll	ZmParryTrackRoll	ns:ww::(anon)
+function	zm_ped_defaults	ZmPedDefaults	ns:ww::(anon)
+function	zm_ped_read	ZmPedRead	ns:ww::(anon)
+function	zm_ped_sword	ZmPedSword	ns:ww::(anon)
+function	zm_pedestal_check	ZmPedestalCheck	ns:ww; vendored family
+function	zm_pedestal_puppet_after	ZmPedestalPuppetAfter	ns:ww
+function	zm_pedestal_strike	ZmPedestalStrike	ns:ww; vendored family
+function	zm_pressed_pre	ZmPressedPre	ns:ww
+function	zm_puppet_anime	ZmPuppetAnime	ns:ww::(anon)
+function	zm_puppet_board	ZmPuppetBoard	ns:ww
+function	zm_puppet_bosshang	ZmPuppetBosshang	ns:ww
+function	zm_puppet_bosshang_place	ZmPuppetBosshangPlace	ns:ww
+function	zm_puppet_carry	ZmPuppetCarry	ns:ww
+function	zm_puppet_chest	ZmPuppetChest	ns:ww::(anon)
+function	zm_puppet_csboss	ZmPuppetCsboss	ns:ww
+function	zm_puppet_csduel	ZmPuppetCsduel	ns:ww
+function	zm_puppet_cut_down	ZmPuppetCutDown	ns:ww
+function	zm_puppet_dead	ZmPuppetDead	ns:ww
+function	zm_puppet_dead_place	ZmPuppetDeadPlace	ns:ww
+function	zm_puppet_dkcaught_place	ZmPuppetDkcaughtPlace	ns:ww
+function	zm_puppet_door	ZmPuppetDoor	ns:ww::(anon)
+function	zm_puppet_frame	ZmPuppetFrame	ns:ww
+function	zm_puppet_freezefire	ZmPuppetFreezefire	ns:ww
+function	zm_puppet_freezefire_place	ZmPuppetFreezefirePlace	ns:ww
+function	zm_puppet_get_item	ZmPuppetGetItem	ns:ww::(anon)
+function	zm_puppet_goroncatch	ZmPuppetGoroncatch	ns:ww
+function	zm_puppet_goroncatch_place	ZmPuppetGoroncatchPlace	ns:ww
+function	zm_puppet_grab	ZmPuppetGrab	ns:ww
+function	zm_puppet_handoff	ZmPuppetHandoff	ns:ww
+function	zm_puppet_horse	ZmPuppetHorse	ns:ww
+function	zm_puppet_horse_after	ZmPuppetHorseAfter	ns:ww
+function	zm_puppet_horse_place	ZmPuppetHorsePlace	ns:ww
+function	zm_puppet_leave	ZmPuppetLeave	ns:ww
+function	zm_puppet_look	ZmPuppetLook	ns:ww; vendored family
+function	zm_puppet_look_around	ZmPuppetLookAround	ns:ww::(anon)
+function	zm_puppet_monkey	ZmPuppetMonkey	ns:ww
+function	zm_puppet_monkey_place	ZmPuppetMonkeyPlace	ns:ww
+function	zm_puppet_on	ZmPuppetOn	ns:ww; vendored family
+function	zm_puppet_pedestal	ZmPuppetPedestal	ns:ww
+function	zm_puppet_rates	ZmPuppetRates	ns:ww::(anon)
+function	zm_puppet_rod	ZmPuppetRod	ns:ww
+function	zm_puppet_sand	ZmPuppetSand	ns:ww
+function	zm_puppet_shade	ZmPuppetShade	ns:ww
+function	zm_puppet_sumo	ZmPuppetSumo	ns:ww
+function	zm_puppet_sumo_place	ZmPuppetSumoPlace	ns:ww
+function	zm_puppet_talk	ZmPuppetTalk	ns:ww::(anon)
+function	zm_puppet_twgate	ZmPuppetTwgate	ns:ww
+function	zm_puppet_whistle	ZmPuppetWhistle	ns:ww
+function	zm_puppet_wolf	ZmPuppetWolf	ns:ww
+function	zm_puppet_wolf_tp	ZmPuppetWolfTp	ns:ww
+function	zm_push_wall_near	ZmPushWallNear	ns:ww; vendored family
+function	zm_pushpull_keep	ZmPushpullKeep	ns:ww
+function	zm_ready_to_free	ZmReadyToFree	ns:ww::(anon)
+function	zm_restart_lab	ZmRestartLab	ns:ww
+function	zm_rod_actor	ZmRodActor	ns:ww
+function	zm_rod_button	ZmRodButton	ns:ww; vendored family
+function	zm_rod_frame	ZmRodFrame	ns:ww
+function	zm_rod_is_uki_catching	ZmRodIsUkiCatching	ns:ww
+function	zm_rod_item_mtx	ZmRodItemMtx	ns:ww
+function	zm_rod_out	ZmRodOut	ns:ww; vendored family
+function	zm_rod_put_away	ZmRodPutAway	ns:ww
+function	zm_rod_toon	ZmRodToon	ns:ww
+function	zm_roll_jump_pre	ZmRollJumpPre	ns:ww
+function	zm_roll_jump_request	ZmRollJumpRequest	ns:ww
+function	zm_roll_reach	ZmRollReach	ns:ww::(anon)
+function	zm_roof_chain_hold	ZmRoofChainHold	ns:ww
+function	zm_roof_let_go	ZmRoofLetGo	ns:ww
+function	zm_rope_color	ZmRopeColor	ns:ww; vendored family
+function	zm_sand_concat	ZmSandConcat	ns:ww
+function	zm_sand_drown_end	ZmSandDrownEnd	ns:ww
+function	zm_sand_frame	ZmSandFrame	ns:ww
+function	zm_sand_legs	ZmSandLegs	ns:ww
+function	zm_sand_sink	ZmSandSink	ns:ww
+function	zm_sand_trace	ZmSandTrace	ns:ww
+function	zm_shade_demo_end	ZmShadeDemoEnd	ns:ww
+function	zm_shade_draw	ZmShadeDraw	ns:ww
+function	zm_shade_gift	ZmShadeGift	ns:ww
+function	zm_shade_gift_camera	ZmShadeGiftCamera	ns:ww
+function	zm_shade_gift_on	ZmShadeGiftOn	ns:ww
+function	zm_shade_item_demo	ZmShadeItemDemo	ns:ww
+function	zm_shade_play	ZmShadePlay	ns:ww
+function	zm_shade_puppet_after	ZmShadePuppetAfter	ns:ww
+function	zm_shade_sheath	ZmShadeSheath	ns:ww
+function	zm_shade_stage	ZmShadeStage	ns:ww
+function	zm_shade_sword_in_hand	ZmShadeSwordInHand	ns:ww
+function	zm_shell_damage_scale	ZmShellDamageScale	ns:ww
+function	zm_shell_draw	ZmShellDraw	ns:ww
+function	zm_shell_execute	ZmShellExecute	ns:ww
+function	zm_shell_follow	ZmShellFollow	ns:ww::(anon)
+function	zm_shield_back	ZmShieldBack	ns:ww; vendored family
+function	zm_sight_ball_texobj	ZmSightBallTexobj	ns:ww; vendored family
+function	zm_sight_material	ZmSightMaterial	ns:ww; vendored family
+function	zm_sight_quad	ZmSightQuad	ns:ww; vendored family
+function	zm_sling_data	ZmSlingData	ns:ww::(anon)
+function	zm_sling_hold_root	ZmSlingHoldRoot	ns:ww::(anon)
+function	zm_sling_loaded	ZmSlingLoaded	ns:ww; vendored family
+function	zm_sling_make	ZmSlingMake	ns:ww; vendored family
+function	zm_sling_on	ZmSlingOn	ns:ww
+function	zm_sling_pouch_cb	ZmSlingPouchCb	ns:ww
+function	zm_sling_set_model	ZmSlingSetModel	ns:ww; vendored family
+function	zm_sling_shoot	ZmSlingShoot	ns:ww; vendored family
+function	zm_slot_of_shell	ZmSlotOfShell	ns:ww::(anon)
+function	zm_spin_sphere	ZmSpinSphere	ns:ww; vendored family
+function	zm_spin_sphere_off	ZmSpinSphereOff	ns:ww; vendored family
+function	zm_spinner_actor	ZmSpinnerActor	ns:ww
+function	zm_spinner_button	ZmSpinnerButton	ns:ww; vendored family
+function	zm_spinner_concat	ZmSpinnerConcat	ns:ww
+function	zm_spinner_hold	ZmSpinnerHold	ns:ww
+function	zm_spinner_leave	ZmSpinnerLeave	ns:ww::(anon)
+function	zm_spinner_ride_guard	ZmSpinnerRideGuard	ns:ww
+function	zm_spinner_riding	ZmSpinnerRiding	ns:ww
+function	zm_spinner_sound_frame	ZmSpinnerSoundFrame	ns:ww
+function	zm_steal_kind	ZmStealKind	ns:ww::(anon)
+function	zm_step_max	ZmStepMax	ns:ww; vendored family
+function	zm_stick_angle	ZmStickAngle	ns:ww
+function	zm_stick_value	ZmStickValue	ns:ww
+function	zm_stick_x	ZmStickX	ns:ww
+function	zm_stick_y	ZmStickY	ns:ww
+function	zm_sumo_look	ZmSumoLook	ns:ww
+function	zm_sumo_outfit	ZmSumoOutfit	ns:ww
+function	zm_sumo_own	ZmSumoOwn	ns:ww::(anon)
+function	zm_sumo_proc	ZmSumoProc	ns:ww::(anon)
+function	zm_sumo_tp_anime	ZmSumoTpAnime	ns:ww::(anon)
+function	zm_sumo_tp_voice	ZmSumoTpVoice	ns:ww
+function	zm_swchain_check	ZmSwchainCheck	ns:ww; vendored family
+function	zm_swchain_frame	ZmSwchainFrame	ns:ww
+function	zm_swchain_near	ZmSwchainNear	ns:ww
+function	zm_swchain_prompt	ZmSwchainPrompt	ns:ww
+function	zm_swchain_release	ZmSwchainRelease	ns:ww
+function	zm_swimhook_end	ZmSwimhookEnd	ns:ww
+function	zm_swimhook_frame	ZmSwimhookFrame	ns:ww
+function	zm_swimhook_no_swim	ZmSwimhookNoSwim	ns:ww
+function	zm_swimhook_on	ZmSwimhookOn	ns:ww
+function	zm_swimhook_start	ZmSwimhookStart	ns:ww; vendored family
+function	zm_swimhook_status_off	ZmSwimhookStatusOff	ns:ww
+function	zm_swimhook_subject	ZmSwimhookSubject	ns:ww
+function	zm_switch_hang_at	ZmSwitchHangAt	ns:ww
+function	zm_switch_hang_find	ZmSwitchHangFind	ns:ww
+function	zm_switch_hang_hold	ZmSwitchHangHold	ns:ww
+function	zm_switch_hang_hookable	ZmSwitchHangHookable	ns:ww
+function	zm_switch_hang_let_go	ZmSwitchHangLetGo	ns:ww
+function	zm_switch_hang_near	ZmSwitchHangNear	ns:ww
+function	zm_sword_taken	ZmSwordTaken	ns:ww
+function	zm_telescope_look	ZmTelescopeLook	ns:ww; vendored family
+function	zm_tex_tlut_ptr	ZmTexTlutPtr	ns:ww::(anon)
+function	zm_throw_damage_pre	ZmThrowDamagePre	ns:ww
+function	zm_throw_damage_request	ZmThrowDamageRequest	ns:ww
+function	zm_throw_flags	ZmThrowFlags	ns:ww
+function	zm_throw_own_event	ZmThrowOwnEvent	ns:ww
+function	zm_throw_proc	ZmThrowProc	ns:ww
+function	zm_toon_light	ZmToonLight	ns:ww
+function	zm_toon_material	ZmToonMaterial	ns:ww::(anon)
+function	zm_toon_model_data	ZmToonModelData	ns:ww::(anon)
+function	zm_tp_at_spl	ZmTpAtSpl	ns:ww; vendored family
+function	zm_tp_bomb_create	ZmTpBombCreate	ns:ww; vendored family
+function	zm_tp_bomb_damage	ZmTpBombDamage	ns:ww; vendored family
+function	zm_tp_bottle_swing	ZmTpBottleSwing	ns:ww
+function	zm_tp_button_status	ZmTpButtonStatus	ns:ww
+function	zm_tp_cut_count	ZmTpCutCount	ns:ww
+function	zm_tp_damage_poly	ZmTpDamagePoly	ns:ww; vendored family
+function	zm_tp_damage_poly_any	ZmTpDamagePolyAny	ns:ww
+function	zm_tp_elec_hit	ZmTpElecHit	ns:ww; vendored family
+function	zm_tp_fire_hit	ZmTpFireHit	ns:ww; vendored family
+function	zm_tp_grab_throw	ZmTpGrabThrow	ns:ww; vendored family
+function	zm_tp_hang_catch	ZmTpHangCatch	ns:ww; vendored family
+function	zm_tp_ice_hit	ZmTpIceHit	ns:ww; vendored family
+function	zm_tp_ice_poly	ZmTpIcePoly	ns:ww::(anon)
+function	zm_tp_item_clear	ZmTpItemClear	ns:ww
+function	zm_tp_item_in_hand	ZmTpItemInHand	ns:ww; vendored family
+function	zm_tp_lava_void_code	ZmTpLavaVoidCode	ns:ww; vendored family
+function	zm_tp_lit_stage	ZmTpLitStage	ns:ww::(anon)
+function	zm_tp_player_guard	ZmTpPlayerGuard	ns:ww
+function	zm_tp_proc_for	ZmTpProcFor	ns:ww::(anon)
+function	zm_tp_progress	ZmTpProgress	ns:ww::(anon)
+function	zm_tp_roll_frame	ZmTpRollFrame	ns:ww
+function	zm_tp_roll_pre	ZmTpRollPre	ns:ww
+function	zm_tp_roll_restore	ZmTpRollRestore	ns:ww
+function	zm_tp_stand_in_status	ZmTpStandInStatus	ns:ww
+function	zm_tp_swim	ZmTpSwim	ns:ww::(anon)
+function	zm_tp_sword_atp	ZmTpSwordAtp	ns:ww; vendored family
+function	zm_tp_void_drop	ZmTpVoidDrop	ns:ww; vendored family
+function	zm_tp_void_out	ZmTpVoidOut	ns:ww; vendored family
+function	zm_tpshield_frame	ZmTpshieldFrame	ns:ww; vendored family
+function	zm_tpshield_guard	ZmTpshieldGuard	ns:ww; vendored family
+function	zm_tpshield_pre	ZmTpshieldPre	ns:ww
+function	zm_tpshield_wood	ZmTpshieldWood	ns:ww
+function	zm_trade_talk	ZmTradeTalk	ns:ww; vendored family
+function	zm_twgate_trace	ZmTwgateTrace	ns:ww
+function	zm_vjump_init	ZmVjumpInit	ns:ww; vendored family
+function	zm_vjump_rise	ZmVjumpRise	ns:ww; vendored family
+function	zm_water_heavy	ZmWaterHeavy	ns:ww
+function	zm_whistle_check	ZmWhistleCheck	ns:ww; vendored family
+function	zm_whistle_dev_read	ZmWhistleDevRead	ns:ww::(anon)
+function	zm_whistle_face	ZmWhistleFace	ns:ww::(anon)
+function	zm_whistle_face_off	ZmWhistleFaceOff	ns:ww::(anon)
+function	zm_whistle_face_pick	ZmWhistleFacePick	ns:ww::(anon)
+function	zm_whistle_hawk_mtx	ZmWhistleHawkMtx	ns:ww
+function	zm_whistle_pose	ZmWhistlePose	ns:ww::(anon)
+function	zm_whistle_puppet_after	ZmWhistlePuppetAfter	ns:ww
+function	zm_whistle_puppet_before	ZmWhistlePuppetBefore	ns:ww
+function	zm_whistle_puppet_on	ZmWhistlePuppetOn	ns:ww
+function	zm_whistle_reed_shown	ZmWhistleReedShown	ns:ww
+function	zm_whistle_tp_proc	ZmWhistleTpProc	ns:ww::(anon)
+function	zm_whistle_trace	ZmWhistleTrace	ns:ww
+function	zm_whistle_upper_off	ZmWhistleUpperOff	ns:ww::(anon)
+function	zm_withheld_status	ZmWithheldStatus	ns:ww
+function	zm_wolf_after_ww	ZmWolfAfterWw	ns:ww
+function	zm_wolf_dev_read	ZmWolfDevRead	ns:ww::(anon)
+function	zm_wolf_fly	ZmWolfFly	ns:ww
+function	zm_wolf_free_proc	ZmWolfFreeProc	ns:ww
+function	zm_wolf_mirror	ZmWolfMirror	ns:ww
+function	zm_wolf_parse	ZmWolfParse	ns:ww::(anon)
+function	zm_wolf_puppet_after	ZmWolfPuppetAfter	ns:ww
+function	zm_wolf_quick	ZmWolfQuick	ns:ww
+function	zm_wolf_started	ZmWolfStarted	ns:ww
+function	zm_wolf_tp_voice	ZmWolfTpVoice	ns:ww
+function	zm_wolf_trace_tp	ZmWolfTraceTp	ns:ww
+function	zm_wood_charged	ZmWoodCharged	ns:ww; vendored family
+function	zm_wood_draw_se	ZmWoodDrawSe	ns:ww; vendored family
+function	zm_wood_frame	ZmWoodFrame	ns:ww; vendored family
+function	zm_wood_parry_flash	ZmWoodParryFlash	ns:ww; vendored family
+function	zm_wood_se	ZmWoodSe	ns:ww; vendored family
+function	zm_wood_sword	ZmWoodSword	ns:ww; vendored family
+function	zm_wood_wall_hit	ZmWoodWallHit	ns:ww; vendored family
+function	zm_ww_button_status	ZmWwButtonStatus	ns:ww
+function	zm_ww_equip	ZmWwEquip	ns:ww
+function	zm_ww_item_of_tp	ZmWwItemOfTp	ns:ww
+function	zm_ww_liftable	ZmWwLiftable	ns:ww; vendored family
+function	zm_xz	ZmXz	ns:ww::(anon)
+function	zm_z2link_framework_once	ZmZ2LinkFrameworkOnce	ns:ww
+function	zm_zora_dive	ZmZoraDive	ns:ww; vendored family
+function	zm_zora_floor	ZmZoraFloor	ns:ww::(anon)
+function	zm_zora_free	ZmZoraFree	ns:ww::(anon)
+function	zm_zora_swim_up	ZmZoraSwimUp	ns:ww; vendored family
+function	zm_zora_tilt	ZmZoraTilt	ns:ww::(anon)
+function	zm_zora_tilt_guard	ZmZoraTiltGuard	ns:ww
+function	zm_zora_water_entry	ZmZoraWaterEntry	ns:ww; vendored family
+member	buf	buf_	also-kept; rec:hd::Writer
+member	mAlphas	alphas_	rec:zm::(anon)::ZmButton
+member	mAnims	anims_	rec:zm::HdLink
+member	mBck	bck_	also-kept; rec:zm::HdLink
+member	mBoxSet	box_set_	rec:zm::(anon)::ZmButton
+member	mCl	cl_	rec:zm::HdLink
+member	mClData	cl_data_	rec:zm::HdLink
+member	mCurAnim	cur_anim_	rec:zm::HdLink
+member	mDir	dir_	also-kept; rec:zm::HdLink
+member	mFiles	files_	rec:zm::HdLink
+member	mGrafted	grafted_	rec:zm::(anon)::ZmButton
+member	mHeap	heap_	also-kept; rec:zm::HdLink
+member	mLightType	light_type_	rec:zm::HdLink
+member	mMoved	moved_	rec:zm::(anon)::ZmButton
+member	mOwnLights	own_lights_	rec:zm::HdLink
+member	mRestore	restore_	rec:zm::(anon)::ZmButton
+member	mSrc	src_	rec:zm::(anon)::ZmButton
+member	mTextScale	text_scale_	rec:zm::(anon)::ZmButton
+member	mTexts	texts_	rec:zm::(anon)::ZmButton
+member	mToonAimed	toon_aimed_	rec:zm::HdLink
+member	mToonDir	toon_dir_	rec:zm::HdLink
+member	mToonFrame	toon_frame_	rec:zm::HdLink
+member	mToonLight	toon_light_	rec:zm::HdLink
+member	m_bytes	bytes_	rec:hd::bfres::File
+member	m_data	data_	rec:hd::View
+member	m_size	size_	rec:hd::View
+member	v	v_	also-kept; rec:hd::bfres::File
+member	wave	wave_	also-kept; rec:zm::(anon)::WwWaveHandle
+method	aim_toon_light	AimToonLight	rec:zm::HdLink
+method	align	Align	also-kept; rec:hd::Writer
+method	align_j3d	AlignJ3D	rec:hd::Writer
+method	anim	Anim	also-kept; rec:zm::HdLink
+method	b	ReadU8	also-kept; rec:zm::(anon)::Reader; hand-chosen
+method	calc	Calc	also-kept; rec:zm::HdLink
+method	choose_anim_from	ChooseAnimFrom	rec:zm::HdLink
+method	cstr	Cstr	rec:hd::View
+method	dict	Dict	rec:hd::bfres::File
+method	draw	Draw	also-kept; rec:zm::HdLink
+method	draw_model	DrawModel	rec:zm::HdLink
+method	embedded	Embedded	rec:hd::bfres::File
+method	embedded_names	EmbeddedNames	rec:hd::bfres::File
+method	end	End	also-kept; rec:hd::j3d::(anon)::Section; hand-chosen
+method	eval	Eval	rec:hd::bfres::Curve
+method	f32	F32	also-kept; rec:hd::View, rec:hd::Writer
+method	group	Group	also-kept; rec:hd::bfres::File
+method	h	ReadU16	also-kept; rec:zm::(anon)::Reader; hand-chosen
+method	hex	Hex	rec:hd::View
+method	load	Load	also-kept; rec:zm::HdLink
+method	load_file	LoadFile	rec:zm::HdLink
+method	magic	Magic	also-kept; rec:hd::View
+method	model_names	ModelNames	rec:hd::bfres::File
+method	name_at	NameAt	rec:hd::bfres::File
+method	play	Play	also-kept; rec:zm::HdLink
+method	put16	Put16	rec:hd::Writer
+method	put32	Put32	also-kept; rec:hd::Writer
+method	read	Read	also-kept; rec:hd::bfres::VertexBuffer
+method	read_curve	ReadCurve	rec:hd::bfres::File
+method	read_skeleton	ReadSkeleton	rec:hd::bfres::File
+method	read_vertex_buffer	ReadVertexBuffer	rec:hd::bfres::File
+method	rel	Rel	also-kept; rec:hd::View, rec:hd::j3d::(anon)::Section
+method	restore	Restore	also-kept; rec:zm::(anon)::ZmButton; hand-chosen
+method	s16	S16	also-kept; rec:hd::View, rec:hd::Writer
+method	s32	S32	also-kept; rec:hd::View, rec:hd::Writer
+method	set	Set	also-kept; rec:zm::(anon)::Param
+method	shader_param_anim_names	ShaderParamAnimNames	rec:hd::bfres::File
+method	shell	Shell	also-kept; rec:zm::(anon)::WolfTint
+method	skeletal_anim_names	SkeletalAnimNames	rec:hd::bfres::File
+method	str	Str	rec:hd::Writer
+method	sub	Sub	also-kept; rec:hd::View
+method	t24	ReadU24	rec:zm::(anon)::Reader; hand-chosen
+method	tex_pattern_anim_names	TexPatternAnimNames	rec:hd::bfres::File
+method	texture_names	TextureNames	also-kept; rec:hd::bfres::File
+method	tick	Tick	also-kept; rec:zm::(anon)::Param
+method	u16	U16	also-kept; rec:hd::(anon)::Msbt, rec:hd::View, rec:hd::Writer
+method	u32	U32	also-kept; rec:hd::(anon)::Msbt, rec:hd::View, rec:hd::Writer
+method	u8	U8	also-kept; rec:hd::View, rec:hd::Writer
+method	unload	Unload	rec:zm::HdLink
+method	zeros	Zeros	rec:hd::Writer
+type	dBgS_ww	WwBgs	ns:ww; hand-chosen
+type	ww_detect_c	WwDetect	ns:ww; hand-chosen
+type	ww_ripple_cb_c	WwRippleCb	ns:ww; hand-chosen
+variable	g_animFiles	g_anim_files	ns:zm::(anon)@mod/src/ww/resources.cc
+variable	g_animState	g_anim_state	ns:zm::(anon)@mod/src/ww/resources.cc
+variable	g_animThread	g_anim_thread	ns:zm::(anon)@mod/src/ww/resources.cc
+variable	g_armHave	g_arm_have	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_armMirAxis	g_arm_mir_axis	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_armQ	g_arm_q	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_armT	g_arm_t	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_battleLevel	g_battle_level	ns:zm::(anon)@mod/src/ww/battle_music.cc
+variable	g_battleMusic	g_battle_music	ns:zm::(anon)@mod/src/ww/battle_music.cc
+variable	g_bodyFailed	g_body_failed	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_bodyMem	g_body_mem	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_bossBar	g_boss_bar	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_bossInfo	g_boss_info	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_bossRank	g_boss_rank	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_bowCameraActive	g_bow_camera_active	ns:zm
+variable	g_cacheDir	g_cache_dir	ns:zm::(anon)@mod/src/state.cc
+variable	g_cursorAgain	g_cursor_again	ns:zm::(anon)@mod/src/ww/tp_collect.cc
+variable	g_cvarGameDir	g_cvar_game_dir	ns:zm
+variable	g_deadShellNext	g_dead_shell_next	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	g_deadShells	g_dead_shells	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	g_drawMeter	g_draw_meter	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_executeFrames	g_execute_frames	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_faceLiftEye	g_face_lift_eye	ns:zm
+variable	g_faceLiftOff	g_face_lift_off	ns:zm
+variable	g_footFx	g_foot_fx	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_footFxReady	g_foot_fx_ready	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpArms	g_fp_arms	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpBlend	g_fp_blend	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpBowRoll	g_fp_bow_roll	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpDir	g_fp_dir	ns:zm
+variable	g_fpEye	g_fp_eye	ns:zm
+variable	g_fpHideString	g_fp_hide_string	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpHook	g_fp_hook	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpHookBend	g_fp_hook_bend	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpHookElbow	g_fp_hook_elbow	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpHookHand	g_fp_hook_hand	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpOn	g_fp_on	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_galeKeese	g_gale_keese	ns:zm
+variable	g_ganonSide	g_ganon_side	ns:ww@mod/src/ww/tp_horse_story.cc
+variable	g_gapLeft	g_gap_left	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
+variable	g_giftShow	g_gift_show	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
+variable	g_handoffRequested	g_handoff_requested	ns:zm::(anon)@mod/src/ww/bridge.cc
+variable	g_handoffWhy	g_handoff_why	ns:zm::(anon)@mod/src/ww/bridge.cc
+variable	g_hdLink	g_hd_link	ns:zm
+variable	g_heldChain	g_held_chain	ns:ww::(anon)@mod/src/ww/compat/ww_hookshot.inc
+variable	g_hideTail	g_hide_tail	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
+variable	g_hook2Heap	g_hook2_heap	ns:zm
+variable	g_jarData	g_jar_data	ns:zm::(anon)@mod/src/ww/tp_magic.cc
+variable	g_jarHeap	g_jar_heap	ns:zm::(anon)@mod/src/ww/tp_magic.cc
+variable	g_jarMissing	g_jar_missing	ns:zm::(anon)@mod/src/ww/tp_magic.cc
+variable	g_jpcData	g_jpc_data	ns:ww::(anon)@mod/src/ww/particle_tu.cc
+variable	g_keyStickTp	g_key_stick_tp	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_labEnemy	g_lab_enemy	ns:zm
+variable	g_labExtra	g_lab_extra	ns:zm
+variable	g_labHold	g_lab_hold	ns:zm
+variable	g_labPress	g_lab_press	ns:zm
+variable	g_labStickFrames	g_lab_stick_frames	ns:zm
+variable	g_labStickX	g_lab_stick_x	ns:zm
+variable	g_labStickY	g_lab_stick_y	ns:zm
+variable	g_lanternLight	g_lantern_light	ns:zm::(anon)@mod/src/link/hd_link.cc
+variable	g_lastArrow	g_last_arrow	ns:zm::(anon)@mod/src/ww/tp_ring.cc
+variable	g_lastCharm	g_last_charm	ns:zm::(anon)@mod/src/ww/tp_ring.cc
+variable	g_lastFace	g_last_face	ns:ww::zm_bosslab
+variable	g_lastList	g_last_list	ns:ww::zm_bosslab
+variable	g_lastMode	g_last_mode	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_lastPos	g_last_pos	ns:ww::zm_bosslab
+variable	g_lessonKn	g_lesson_kn	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
+variable	g_lessonType	g_lesson_type	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
+variable	g_linkExec	g_link_exec	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_loadState	g_load_state	ns:zm::(anon)@mod/src/ww/sound.cc
+variable	g_loadTried	g_load_tried	ns:zm::(anon)@mod/src/state.cc
+variable	g_lookOn	g_look_on	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
+variable	g_lookX	g_look_x	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
+variable	g_lsLink	g_ls_link	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_lsOk	g_ls_ok	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_lsPending	g_ls_pending	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_lsPendingFor	g_ls_pending_for	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_lsReleaseIn	g_ls_release_in	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_lsSwaps	g_ls_swaps	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_lsWhyNot	g_ls_why_not	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_markDx	g_mark_dx	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_markDy	g_mark_dy	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_mbossMusic	g_mboss_music	ns:zm::(anon)@mod/src/ww/battle_music.cc
+variable	g_msgMutex	g_msg_mutex	ns:zm::(anon)@mod/src/state.cc
+variable	g_musicVolume	g_music_volume	ns:zm::(anon)@mod/src/ww/sound.cc
+variable	g_nextHandle	g_next_handle	ns:zm::(anon)@mod/src/ww/sound.cc
+variable	g_noBowBack	g_no_bow_back	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
+variable	g_particleControl	g_particle_control	ns:ww::(anon)@mod/src/ww/particle_tu.cc
+variable	g_particleFailed	g_particle_failed	ns:ww::(anon)@mod/src/ww/particle_tu.cc
+variable	g_particleHeap	g_particle_heap	ns:ww::(anon)@mod/src/ww/particle_tu.cc
+variable	g_particlePacket	g_particle_packet	ns:ww::(anon)@mod/src/ww/particle_tu.cc
+variable	g_pendingItem	g_pending_item	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
+variable	g_pvAfterTrace	g_pv_after_trace	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
+variable	g_recentHits	g_recent_hits	ns:zm::(anon)@mod/src/ww/bridge.cc
+variable	g_requestedGameDir	g_requested_game_dir	ns:zm::(anon)@mod/src/state.cc
+variable	g_scopeDrew	g_scope_drew	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
+variable	g_scopeHooked	g_scope_hooked	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
+variable	g_shownMax	g_shown_max	ns:zm::(anon)@mod/src/ww/tp_magic.cc
+variable	g_swordUsing	g_sword_using	ns:zm::(anon)@mod/src/ww/battle_music.cc
+variable	g_tintFlag	g_tint_flag	ns:zm::(anon)@mod/src/ww/tp_magicarrows.cc
+variable	g_tintRatio	g_tint_ratio	ns:zm::(anon)@mod/src/ww/tp_magicarrows.cc
+variable	g_tpExecDrawsWw	g_tp_exec_draws_ww	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_tpExecProc	g_tp_exec_proc	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_tpExecWhy	g_tp_exec_why	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_tpFanfare	g_tp_fanfare	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
+variable	g_waitTpEnd	g_wait_tp_end	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
+variable	g_waveBank	g_wave_bank	ns:zm::(anon)@mod/src/ww/sound.cc
+variable	g_wwBody	g_ww_body	ns:zm::(anon)@mod/src/ww/bridge.cc
+variable	g_wwEventBits	g_ww_event_bits	ns:zm::(anon)@mod/src/ww/bridge.cc
+variable	g_wwPuppet	g_ww_puppet	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_wwRanThisFrame	g_ww_ran_this_frame	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_wwShownLast	g_ww_shown_last	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_zmAimPitchSet	g_zm_aim_pitch_set	ns:ww
+variable	g_zmArrowTypeOverride	g_zm_arrow_type_override	ns:ww
+variable	g_zmChestDist	g_zm_chest_dist	ns:ww
+variable	g_zmCrodTip	g_zm_crod_tip	ns:ww
+variable	g_zmFanfareGap	g_zm_fanfare_gap	ns:zm
+variable	g_zmFreezeTint	g_zm_freeze_tint	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
+variable	g_zmGcAnimalUp	g_zm_gc_animal_up	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcGoatDraw	g_zm_gc_goat_draw	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcGoatFlyIn	g_zm_gc_goat_fly_in	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcHoldFwd	g_zm_gc_hold_fwd	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcHoldUp	g_zm_gc_hold_up	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcLandFly	g_zm_gc_land_fly	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcLandOff	g_zm_gc_land_off	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmGcLandOffL	g_zm_gc_land_off_l	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	g_zmHawkHand	g_zm_hawk_hand	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmHookRight	g_zm_hook_right	ns:ww
+variable	g_zmHsAim	g_zm_hs_aim	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsArmDrop	g_zm_hs_arm_drop	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsArms	g_zm_hs_arms	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsArrowAim	g_zm_hs_arrow_aim	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsArrowCam	g_zm_hs_arrow_cam	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsBack	g_zm_hs_back	ns:ww
+variable	g_zmHsBoarCling	g_zm_hs_boar_cling	ns:ww
+variable	g_zmHsBoarMount	g_zm_hs_boar_mount	ns:ww
+variable	g_zmHsBoarMountMorf	g_zm_hs_boar_mount_morf	ns:ww
+variable	g_zmHsBoarSeat	g_zm_hs_boar_seat	ns:ww
+variable	g_zmHsBoomCam	g_zm_hs_boom_cam	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsCam	g_zm_hs_cam	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsCamFoot	g_zm_hs_cam_foot	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsCut	g_zm_hs_cut	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsDam	g_zm_hs_dam	ns:ww
+variable	g_zmHsDbg	g_zm_hs_dbg	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsDown	g_zm_hs_down	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsFreeze	g_zm_hs_freeze	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsFreezePhase	g_zm_hs_freeze_phase	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsGetItem	g_zm_hs_get_item	ns:ww
+variable	g_zmHsGo	g_zm_hs_go	ns:ww
+variable	g_zmHsGoDeg	g_zm_hs_go_deg	ns:ww
+variable	g_zmHsGoPos	g_zm_hs_go_pos	ns:ww
+variable	g_zmHsHang	g_zm_hs_hang	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsHangClimb	g_zm_hs_hang_climb	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsHangGlue	g_zm_hs_hang_glue	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsHangUpMax	g_zm_hs_hang_up_max	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsHead	g_zm_hs_head	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsHip	g_zm_hs_hip	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsJnt	g_zm_hs_jnt	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsJumpLean	g_zm_hs_jump_lean	ns:ww
+variable	g_zmHsKey	g_zm_hs_key	ns:ww
+variable	g_zmHsKeyArm	g_zm_hs_key_arm	ns:ww
+variable	g_zmHsLandUp	g_zm_hs_land_up	ns:ww
+variable	g_zmHsLean	g_zm_hs_lean	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsLookDown	g_zm_hs_look_down	ns:ww
+variable	g_zmHsLookDownBody	g_zm_hs_look_down_body	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsMount	g_zm_hs_mount	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsMountMorf	g_zm_hs_mount_morf	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsMountRise	g_zm_hs_mount_rise	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsPlay	g_zm_hs_play	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsPose	g_zm_hs_pose	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsPutNow	g_zm_hs_put_now	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsRaise	g_zm_hs_raise	ns:ww
+variable	g_zmHsRodeo	g_zm_hs_rodeo	ns:ww
+variable	g_zmHsShootDelay	g_zm_hs_shoot_delay	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsSpinTrail	g_zm_hs_spin_trail	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsSpur	g_zm_hs_spur	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsSwordUp	g_zm_hs_sword_up	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsTilt	g_zm_hs_tilt	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsUpper	g_zm_hs_upper	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsWhoop	g_zm_hs_whoop	ns:ww
+variable	g_zmHsYaw	g_zm_hs_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmIbGrip	g_zm_ib_grip	ns:ww
+variable	g_zmIbHold	g_zm_ib_hold	ns:ww
+variable	g_zmIceDamage	g_zm_ice_damage	ns:ww
+variable	g_zmInsectOff	g_zm_insect_off	ns:ww
+variable	g_zmItemEyeUp	g_zm_item_eye_up	ns:ww
+variable	g_zmItemGetIn	g_zm_item_get_in	ns:ww
+variable	g_zmItemGetUp	g_zm_item_get_up	ns:ww
+variable	g_zmKuiMem	g_zm_kui_mem	ns:ww::(anon)@mod/src/ww/compat/ww_himo2.inc
+variable	g_zmMonkeyAnm	g_zm_monkey_anm	ns:ww
+variable	g_zmMonkeyFrame	g_zm_monkey_frame	ns:ww
+variable	g_zmMonkeyGrip	g_zm_monkey_grip	ns:ww
+variable	g_zmMonkeyHung	g_zm_monkey_hung	ns:ww
+variable	g_zmMonkeyTilt	g_zm_monkey_tilt	ns:ww
+variable	g_zmPadRaw	g_zm_pad_raw	ns:ww
+variable	g_zmPresentOff	g_zm_present_off	ns:ww
+variable	g_zmPuppetLook	g_zm_puppet_look	ns:ww
+variable	g_zmPuppetLookOn	g_zm_puppet_look_on	ns:ww
+variable	g_zmReedOff	g_zm_reed_off	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmRodMount	g_zm_rod_mount	ns:ww
+variable	g_zmSlingMount	g_zm_sling_mount	ns:ww
+variable	g_zmSlingPull	g_zm_sling_pull	ns:ww
+variable	g_zmSlingShot	g_zm_sling_shot	ns:ww
+variable	g_zmStolen	g_zm_stolen	ns:ww::(anon)@mod/src/ww/compat/ww_himo2.inc
+variable	g_zmStolenNext	g_zm_stolen_next	ns:ww::(anon)@mod/src/ww/compat/ww_himo2.inc
+variable	g_zmTalkEyeUp	g_zm_talk_eye_up	ns:ww
+variable	g_zmTalkPitch	g_zm_talk_pitch	ns:ww
+variable	g_zmWhFrame	g_zm_wh_frame	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmWhPose	g_zm_wh_pose	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmWhUpper	g_zm_wh_upper	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmWolfCrouch	g_zm_wolf_crouch	ns:ww
+variable	g_zmWolfLoad	g_zm_wolf_load	ns:ww
+variable	g_zmWolfShell	g_zm_wolf_shell	ns:ww
+variable	g_zmWolfShellHide	g_zm_wolf_shell_hide	ns:ww
+variable	g_zmWolfShellOff	g_zm_wolf_shell_off	ns:ww
+variable	kCatchPoses	s_catch_poses	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc; hand-chosen
+variable	kToonKeyMin	s_toon_key_min	ns:zm@mod/src/link/hd_link.cc; hand-chosen
+variable	s_armorDrainWait	s_armor_drain_wait	ns:ww::(anon)@mod/src/ww/compat/ww_magicarmor.inc
+variable	s_armorOn	s_armor_on	ns:ww::(anon)@mod/src/ww/compat/ww_magicarmor.inc
+variable	s_barHeadUp	s_bar_head_up	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_barMoving	s_bar_moving	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_barRoofY	s_bar_roof_y	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_bdBackJump	s_bd_back_jump	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdBob	s_bd_bob	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdCrouch	s_bd_crouch	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdLabPut	s_bd_lab_put	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdLand	s_bd_land	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdLastProc	s_bd_last_proc	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdPuppetFrame	s_bd_puppet_frame	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdPuppetFrames	s_bd_puppet_frames	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdReswing	s_bd_reswing	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdShown	s_bd_shown	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdStart	s_bd_start	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdStartSpeed	s_bd_start_speed	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bdStartYaw	s_bd_start_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
+variable	s_bhKey	s_bh_key	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_biasHold	s_bias_hold	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_blendOut	s_blend_out	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_boomHoldFrames	s_boom_hold_frames	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	s_boomHoldPos	s_boom_hold_pos	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	s_boomHoldStay	s_boom_hold_stay	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	s_boomSpot	s_boom_spot	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	s_boomSpotPos	s_boom_spot_pos	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	s_boomWindLocked	s_boom_wind_locked	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
+variable	s_bootsAppliedBody	s_boots_applied_body	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_bossHang	s_boss_hang	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_bossHangWater	s_boss_hang_water	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_castFrame	s_cast_frame	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_castPhase	s_cast_phase	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_castStopped	s_cast_stopped	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_castWhy	s_cast_why	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_cdHit	s_cd_hit	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_cdMiss	s_cd_miss	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_cdPhase	s_cd_phase	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_cdStop	s_cd_stop	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_cdTarget	s_cd_target	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_chAnm	s_ch_anm	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_chByA	s_ch_by_a	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_chHeld	s_ch_held	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_chOldUpper	s_ch_old_upper	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_chStrain	s_ch_strain	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_chTrace	s_ch_trace	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_chYank	s_ch_yank	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
+variable	s_clearN	s_clear_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_crodBaton	s_crod_baton	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
+variable	s_crodCancel	s_crod_cancel	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
+variable	s_crodHitFrom	s_crod_hit_from	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
+variable	s_crodHitTo	s_crod_hit_to	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
+variable	s_crodLock	s_crod_lock	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
+variable	s_crodProbe	s_crod_probe	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
+variable	s_csArc	s_cs_arc	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csArcDone	s_cs_arc_done	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csArcPhase	s_cs_arc_phase	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csCam	s_cs_cam	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csEvent	s_cs_event	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csFaceBody	s_cs_face_body	ns:ww::(anon)@mod/src/ww/compat/ww_cs_face.inc
+variable	s_csFaceIdx	s_cs_face_idx	ns:ww::(anon)@mod/src/ww/compat/ww_cs_face.inc
+variable	s_csFaceOn	s_cs_face_on	ns:ww::(anon)@mod/src/ww/compat/ww_cs_face.inc
+variable	s_csFin	s_cs_fin	ns:ww
+variable	s_csFinBaseY	s_cs_fin_base_y	ns:ww
+variable	s_csFinRootUp	s_cs_fin_root_up	ns:ww
+variable	s_csFinT	s_cs_fin_t	ns:ww
+variable	s_csKey	s_cs_key	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csMode	s_cs_mode	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csOnMode	s_cs_on_mode	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csOnPrm0	s_cs_on_prm0	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csOnPrm1	s_cs_on_prm1	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csPoseN	s_cs_pose_n	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csPoses	s_cs_poses	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csPrm0	s_cs_prm0	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csPrm1	s_cs_prm1	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
+variable	s_csbFrames	s_csb_frames	ns:ww::(anon)@mod/src/ww/compat/ww_cs_boss.inc
+variable	s_csbProc	s_csb_proc	ns:ww::(anon)@mod/src/ww/compat/ww_cs_boss.inc
+variable	s_csbStep	s_csb_step	ns:ww::(anon)@mod/src/ww/compat/ww_cs_boss.inc
+variable	s_ctEvt	s_ct_evt	ns:ww::(anon)@mod/src/ww/compat/ww_cs_scripted.inc
+variable	s_ctEvtDone	s_ct_evt_done	ns:ww::(anon)@mod/src/ww/compat/ww_cs_scripted.inc
+variable	s_ctEvtN	s_ct_evt_n	ns:ww::(anon)@mod/src/ww/compat/ww_cs_scripted.inc
+variable	s_ctlOver	s_ctl_over	ns:zm::(anon)@mod/src/ww/tp_camera.cc
+variable	s_ctlTp	s_ctl_tp	ns:zm::(anon)@mod/src/ww/tp_camera.cc
+variable	s_deadDropFx	s_dead_drop_fx	ns:ww::(anon)@mod/src/ww/compat/ww_dead.inc
+variable	s_deadFaceBody	s_dead_face_body	ns:ww::(anon)@mod/src/ww/compat/ww_dead.inc
+variable	s_deadFaceOn	s_dead_face_on	ns:ww::(anon)@mod/src/ww/compat/ww_dead.inc
+variable	s_demoItem	s_demo_item	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_demoStep	s_demo_step	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_demoT	s_demo_t	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_dkEase	s_dk_ease	ns:ww::(anon)@mod/src/ww/compat/ww_dkcaught.inc
+variable	s_dkLift	s_dk_lift	ns:ww::(anon)@mod/src/ww/compat/ww_dkcaught.inc
+variable	s_dkWaist	s_dk_waist	ns:ww::(anon)@mod/src/ww/compat/ww_dkcaught.inc
+variable	s_ecV	s_ec_v	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_eckV	s_eck_v	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_elecCam	s_elec_cam	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecEndAt	s_elec_end_at	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecLarge	s_elec_large	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecOn	s_elec_on	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecOwner	s_elec_owner	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecRelease	s_elec_release	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecSword	s_elec_sword	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecThrown	s_elec_thrown	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecUnder	s_elec_under	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_elecY	s_elec_y	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
+variable	s_endTick	s_end_tick	ns:zm::(anon)@mod/src/devpad.cc
+variable	s_fakeOurs	s_fake_ours	ns:zm::(anon)@mod/src/ww/tp_camera.cc
+variable	s_fakeWas	s_fake_was	ns:zm::(anon)@mod/src/ww/tp_camera.cc
+variable	s_fakeYaw	s_fake_yaw	ns:zm::(anon)@mod/src/ww/tp_camera.cc
+variable	s_foeD	s_foe_d	ns:ww::(anon)@mod/src/ww/tp_horse_story.cc
+variable	s_folOut	s_fol_out	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_frozenLook	s_frozen_look	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
+variable	s_frozenProc	s_frozen_proc	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
+variable	s_gcHands	s_gc_hands	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcHandsSet	s_gc_hands_set	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcLatch	s_gc_latch	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcLiftK	s_gc_lift_k	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcLifted	s_gc_lifted	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcPrevProc	s_gc_prev_proc	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcShown	s_gc_shown	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcStarted	s_gc_started	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcStatus	s_gc_status	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcStatusSaved	s_gc_status_saved	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcThrowing	s_gc_throwing	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcTpAnm	s_gc_tp_anm	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcTurnNow	s_gc_turn_now	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcTurnSet	s_gc_turn_set	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcTurnStart	s_gc_turn_start	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcTurnTo	s_gc_turn_to	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcTurnToSet	s_gc_turn_to_set	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_gcYawOff	s_gc_yaw_off	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
+variable	s_giftCam	s_gift_cam	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_giftOn	s_gift_on	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_giftPos	s_gift_pos	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_giftYaw	s_gift_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_greenTunic	s_green_tunic	ns:ww::(anon)@mod/src/ww/compat/ww_clothes.inc
+variable	s_haArrive	s_ha_arrive	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_haDrop	s_ha_drop	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_haFly	s_ha_fly	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_haHang	s_ha_hang	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_haLocal	s_ha_local	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_haTrace	s_ha_trace	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_haYaw	s_ha_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_hangAim	s_hang_aim	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_hangPos	s_hang_pos	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_hideArmed	s_hide_armed	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_hideFrame	s_hide_frame	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_hideN	s_hide_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_hoBottle	s_ho_bottle	ns:ww::(anon)@mod/src/ww/compat/ww_cs_handoff.inc
+variable	s_hoBurp	s_ho_burp	ns:ww::(anon)@mod/src/ww/compat/ww_cs_handoff.inc
+variable	s_hoHidden	s_ho_hidden	ns:ww::(anon)@mod/src/ww/compat/ww_cs_handoff.inc
+variable	s_hookBgCarry	s_hook_bg_carry	ns:ww::(anon)@mod/src/ww/compat/ww_cannon.inc
+variable	s_hookY	s_hook_y	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_hsArmYaw	s_hs_arm_yaw	ns:ww
+variable	s_hsArrows	s_hs_arrows	ns:ww
+variable	s_hsBlur	s_hs_blur	ns:ww
+variable	s_hsBoomFlying	s_hs_boom_flying	ns:ww
+variable	s_hsBoomId	s_hs_boom_id	ns:ww
+variable	s_hsBoomMtx	s_hs_boom_mtx	ns:ww
+variable	s_hsBoomRotY	s_hs_boom_rot_y	ns:ww
+variable	s_hsCamOn	s_hs_cam_on	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsChase	s_hs_chase	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_hsChaseSet	s_hs_chase_set	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_hsChnPrev	s_hs_chn_prev	ns:ww
+variable	s_hsChnUp	s_hs_chn_up	ns:ww
+variable	s_hsChnUpright	s_hs_chn_upright	ns:ww
+variable	s_hsFlip	s_hs_flip	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsFlipFly	s_hs_flip_fly	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsFlipGround	s_hs_flip_ground	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsGanon	s_hs_ganon	ns:ww::(anon)@mod/src/ww/compat/ww_horse_story.inc
+variable	s_hsHandLocal	s_hs_hand_local	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsHipLocal	s_hs_hip_local	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsHipOk	s_hs_hip_ok	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsHit	s_hs_hit	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_hsHookChain	s_hs_hook_chain	ns:ww
+variable	s_hsHookFrom	s_hs_hook_from	ns:ww
+variable	s_hsHookTo	s_hs_hook_to	ns:ww
+variable	s_hsItemState	s_hs_item_state	ns:ww
+variable	s_hsJntOn	s_hs_jnt_on	ns:ww
+variable	s_hsJntPrev	s_hs_jnt_prev	ns:ww
+variable	s_hsJumpAfter	s_hs_jump_after	ns:ww
+variable	s_hsJumpLeanNow	s_hs_jump_lean_now	ns:ww
+variable	s_hsKeyArm	s_hs_key_arm	ns:ww
+variable	s_hsKeyArmDir	s_hs_key_arm_dir	ns:ww
+variable	s_hsKeyCbPrev	s_hs_key_cb_prev	ns:ww
+variable	s_hsKeyElbow	s_hs_key_elbow	ns:ww
+variable	s_hsKeyHead	s_hs_key_head	ns:ww
+variable	s_hsLandUpNow	s_hs_land_up_now	ns:ww
+variable	s_hsLash	s_hs_lash	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsLastCutProc	s_hs_last_cut_proc	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsLastProc	s_hs_last_proc	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsLooking	s_hs_looking	ns:ww::(anon)@mod/src/ww/compat/ww_horse_story.inc
+variable	s_hsMountDrop	s_hs_mount_drop	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsMouthOff	s_hs_mouth_off	ns:ww
+variable	s_hsMouthOk	s_hs_mouth_ok	ns:ww
+variable	s_hsOnHer	s_hs_on_her	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsPhase	s_hs_phase	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsPitchBase	s_hs_pitch_base	ns:ww
+variable	s_hsPlay	s_hs_play	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsPull	s_hs_pull	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsRodeoAfter	s_hs_rodeo_after	ns:ww
+variable	s_hsRodeoArm	s_hs_rodeo_arm	ns:ww
+variable	s_hsRodeoBoar	s_hs_rodeo_boar	ns:ww
+variable	s_hsRodeoRoll	s_hs_rodeo_roll	ns:ww
+variable	s_hsRodeoSide	s_hs_rodeo_side	ns:ww
+variable	s_hsRodeoW	s_hs_rodeo_w	ns:ww
+variable	s_hsSeatDy	s_hs_seat_dy	ns:ww
+variable	s_hsShotNext	s_hs_shot_next	ns:zm::(anon)@mod/src/ww/tp_arrow.cc
+variable	s_hsShots	s_hs_shots	ns:zm::(anon)@mod/src/ww/tp_arrow.cc
+variable	s_hsStart	s_hs_start	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsStartAngle	s_hs_start_angle	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsStartFeetY	s_hs_start_feet_y	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsStartPos	s_hs_start_pos	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsStartY	s_hs_start_y	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsStatus	s_hs_status	ns:ww
+variable	s_hsStatusSaved	s_hs_status_saved	ns:ww
+variable	s_hsStoryKey	s_hs_story_key	ns:ww
+variable	s_hsSubjectAgo	s_hs_subject_ago	ns:ww
+variable	s_hsSwordRest	s_hs_sword_rest	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsTilted	s_hs_tilted	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsUpper	s_hs_upper	ns:ww
+variable	s_hsUpperFree	s_hs_upper_free	ns:ww
+variable	s_hsUpperKey	s_hs_upper_key	ns:ww
+variable	s_hsWwBoom	s_hs_ww_boom	ns:ww
+variable	s_hsYaw	s_hs_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_ibPhase	s_ib_phase	ns:ww::(anon)@mod/src/ww/compat/ww_ironball.inc
+variable	s_ibPitch	s_ib_pitch	ns:ww::(anon)@mod/src/ww/compat/ww_ironball.inc
+variable	s_ibPreSwing	s_ib_pre_swing	ns:ww::(anon)@mod/src/ww/compat/ww_ironball.inc
+variable	s_iceWait	s_ice_wait	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
+variable	s_kbFoot	s_kb_foot	ns:ww::(anon)@mod/src/ww/tp_horse_story.cc
+variable	s_lanternHandOff	s_lantern_hand_off	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternHandRot	s_lantern_hand_rot	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternHipOff	s_lantern_hip_off	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternHipRot	s_lantern_hip_rot	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternLightMode	s_lantern_light_mode	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternLightOff	s_lantern_light_off	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternRawFlame	s_lantern_raw_flame	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternScale	s_lantern_scale	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternSwingAt	s_lantern_swing_at	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternSwingFrom	s_lantern_swing_from	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternSwingTo	s_lantern_swing_to	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lanternWasLit	s_lantern_was_lit	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
+variable	s_lastCenter	s_last_center	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lastEye	s_last_eye	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lastFovy	s_last_fovy	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lastResort	s_last_resort	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lastTarget	s_last_target	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_liftLowering	s_lift_lowering	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_liftSinceLower	s_lift_since_lower	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lockLift	s_lock_lift	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lrCap	s_lr_cap	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_lrHold	s_lr_hold	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_manualCenter	s_manual_center	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_nextExplodeIsHis	s_next_explode_is_his	ns:zm::(anon)@mod/src/ww/tp_bomb.cc
+variable	s_offN	s_off_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_pR	s_p_r	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_pR0	s_p_r0	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_parryBodyR	s_parry_body_r	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryContact	s_parry_contact	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryDir	s_parry_dir	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryHealth0	s_parry_health0	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryJumpCut	s_parry_jump_cut	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryShownAt	s_parry_shown_at	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryTarget	s_parry_target	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryTrace	s_parry_trace	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryTrackN	s_parry_track_n	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_parryWhat	s_parry_what	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+variable	s_pcStep	s_pc_step	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_pedAnm	s_ped_anm	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedProc	s_ped_proc	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedPull	s_ped_pull	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedPullRate	s_ped_pull_rate	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedRowN	s_ped_row_n	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedRows	s_ped_rows	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedShieldBack	s_ped_shield_back	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedStrikeAt	s_ped_strike_at	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_pedUpper	s_ped_upper	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
+variable	s_prevHold	s_prev_hold	ns:zm::(anon)@mod/src/devpad.cc
+variable	s_prevL	s_prev_l	ns:zm::(anon)@mod/src/devpad.cc
+variable	s_prevR	s_prev_r	ns:zm::(anon)@mod/src/devpad.cc
+variable	s_prevStick	s_prev_stick	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
+variable	s_prevView	s_prev_view	ns:zm::(anon)@mod/src/ww/tp_camera.cc
+variable	s_puppetAnm	s_puppet_anm	ns:ww::(anon)@mod/src/ww/compat/ww_puppet.inc
+variable	s_puppetYaw	s_puppet_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_puppet.inc
+variable	s_recCV	s_rec_cv	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_recCalm	s_rec_calm	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_recLim	s_rec_lim	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_recVV	s_rec_vv	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_recVel	s_rec_vel	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_rodItem	s_rod_item	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_rodNoActor	s_rod_no_actor	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_rodUseStart	s_rod_use_start	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
+variable	s_roofCaught	s_roof_caught	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_roofFrame	s_roof_frame	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_roofHand	s_roof_hand	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_roofHook	s_roof_hook	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_roofLower	s_roof_lower	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_sandDrown	s_sand_drown	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+variable	s_sandFwd	s_sand_fwd	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+variable	s_sandLean	s_sand_lean	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+variable	s_sandNormal	s_sand_normal	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+variable	s_sandSink	s_sand_sink	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+variable	s_sandTilt	s_sand_tilt	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
+variable	s_shFly	s_sh_fly	ns:ww::(anon)@mod/src/ww/compat/ww_swimhook.inc
+variable	s_shKey	s_sh_key	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_shNext	s_sh_next	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_shSpin	s_sh_spin	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_shStatus	s_sh_status	ns:ww::(anon)@mod/src/ww/compat/ww_swimhook.inc
+variable	s_shTwist	s_sh_twist	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
+variable	s_shdTune	s_shd_tune	ns:ww::(anon)@mod/src/ww/compat/ww_tpshield.inc
+variable	s_shownYawPrev	s_shown_yaw_prev	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_shownYawStep	s_shown_yaw_step	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_slingBck	s_sling_bck	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingCurTp	s_sling_cur_tp	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingData	s_sling_data	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingFp	s_sling_fp	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingFrameScale	s_sling_frame_scale	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingHeap	s_sling_heap	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingHoldEnd	s_sling_hold_end	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingLoaded	s_sling_loaded	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_slingPull	s_sling_pull	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
+variable	s_smBody	s_sm_body	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
+variable	s_smLanded	s_sm_landed	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
+variable	s_smLie	s_sm_lie	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
+variable	s_smShown	s_sm_shown	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
+variable	s_smTpAnm	s_sm_tp_anm	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
+variable	s_spentStamp	s_spent_stamp	ns:zm::(anon)@mod/src/ww/tp_parry.cc
+variable	s_spinMade	s_spin_made	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_spinMoving	s_spin_moving	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
+variable	s_spinOn	s_spin_on	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_spinPhase	s_spin_phase	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
+variable	s_spinPhaseBob	s_spin_phase_bob	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
+variable	s_spinR	s_spin_r	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_spinSph	s_spin_sph	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_spinTagRot	s_spin_tag_rot	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
+variable	s_spinTimer	s_spin_timer	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
+variable	s_spinTrig	s_spin_trig	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
+variable	s_spinWasHit	s_spin_was_hit	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
+variable	s_startAcc	s_start_acc	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_startK	s_start_k	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_startVmax	s_start_vmax	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_swHand	s_sw_hand	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_swHang	s_sw_hang	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_swLetGo	s_sw_let_go	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_swTarget	s_sw_target	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_swTrace	s_sw_trace	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_tightClearN	s_tight_clear_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_tightK	s_tight_k	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_tunicOn	s_tunic_on	ns:ww::(anon)@mod/src/ww/compat/ww_clothes.inc
+variable	s_tunicTex	s_tunic_tex	ns:ww::(anon)@mod/src/ww/compat/ww_clothes.inc
+variable	s_turnSpeed	s_turn_speed	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_userDir	s_user_dir	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_vjBaseY	s_vj_base_y	ns:ww::(anon)@mod/src/ww/compat/ww_climb.inc
+variable	s_vjExtra	s_vj_extra	ns:ww::(anon)@mod/src/ww/compat/ww_climb.inc
+variable	s_wallHook	s_wall_hook	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_wfBack	s_wf_back	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfBackDef	s_wf_back_def	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfBackDefN	s_wf_back_def_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfBackN	s_wf_back_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfDbg	s_wf_dbg	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfForce	s_wf_force	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfForceDone	s_wf_force_done	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfLoad	s_wf_load	ns:ww
+variable	s_wfMorf	s_wf_morf	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfTo	s_wf_to	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfToDef	s_wf_to_def	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfToDefN	s_wf_to_def_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_wfToN	s_wf_to_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_whFaceOn	s_wh_face_on	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	s_whPuppet	s_wh_puppet	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	s_whStatus	s_wh_status	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	s_whStatusSaved	s_wh_status_saved	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	s_whUpper	s_wh_upper	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	s_wwRan	s_ww_ran	ns:zm::(anon)@mod/src/ww/tp_wolf.cc
+variable	s_yawVel	s_yaw_vel	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
+variable	s_zmBombPutBtn	s_zm_bomb_put_btn	ns:ww::(anon)@mod/src/ww/compat/ww_bomb.inc
+variable	s_zmBombPutUse	s_zm_bomb_put_use	ns:ww::(anon)@mod/src/ww/compat/ww_bomb.inc
+variable	s_zmBombs	s_zm_bombs	ns:ww::(anon)@mod/src/ww/compat/ww_bomb.inc
+variable	s_zmBottleBtn	s_zm_bottle_btn	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmBottleCam	s_zm_bottle_cam	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmBottleDone	s_zm_bottle_done	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmBottleHeal	s_zm_bottle_heal	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmBottleSwing	s_zm_bottle_swing	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
+variable	s_zmBottleTint	s_zm_bottle_tint	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmBottleTp	s_zm_bottle_tp	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmCatch	s_zm_catch	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
+variable	s_zmCatchTarget	s_zm_catch_target	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmCaught	s_zm_caught	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmEdge	s_zm_edge	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmEdgeAngle	s_zm_edge_angle	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmFlyPoly	s_zm_fly_poly	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmFlySpeed	s_zm_fly_speed	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmFlyTarget	s_zm_fly_target	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmForced	s_zm_forced	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
+variable	s_zmGetMsg	s_zm_get_msg	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmGuard	s_zm_guard	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
+variable	s_zmHeadTalk	s_zm_head_talk	ns:ww::(anon)@mod/src/ww/compat/ww_headturn.inc
+variable	s_zmHeld	s_zm_held	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
+variable	s_zmHeldReach	s_zm_held_reach	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
+variable	s_zmInsect	s_zm_insect	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmInsectAnim	s_zm_insect_anim	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmLastPre	s_zm_last_pre	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
+variable	s_zmLiquidBrk	s_zm_liquid_brk	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmLiquidData	s_zm_liquid_data	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmMagne	s_zm_magne	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmMagnePoly	s_zm_magne_poly	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmMagnePolySet	s_zm_magne_poly_set	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmOxygenWait	s_zm_oxygen_wait	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
+variable	s_zmPrevStick	s_zm_prev_stick	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmPrevStickFrame	s_zm_prev_stick_frame	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmRollKeep	s_zm_roll_keep	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
+variable	s_zmRollKeep3198	s_zm_roll_keep3198	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
+variable	s_zmRollOwner	s_zm_roll_owner	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
+variable	s_zmRollSet	s_zm_roll_set	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
+variable	s_zmScoopChu	s_zm_scoop_chu	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmScoopLantern	s_zm_scoop_lantern	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zmSinkLand	s_zm_sink_land	ns:ww
+variable	s_zmSinkSteer	s_zm_sink_steer	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
+variable	s_zmStickMode	s_zm_stick_mode	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
+variable	s_zmWaterFall	s_zm_water_fall	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
+variable	s_zmWaterIn	s_zm_water_in	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
+variable	s_zmWormId	s_zm_worm_id	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_zsDiveLock	s_zs_dive_lock	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsFloor	s_zs_floor	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsFloorAt	s_zs_floor_at	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsMax	s_zs_max	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsPitch	s_zs_pitch	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsSpeed	s_zs_speed	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsTilted	s_zs_tilted	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsTimer	s_zs_timer	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zsYaw	s_zs_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
