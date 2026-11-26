@@ -5,7 +5,7 @@
 // by how fast TP Link moves; at TP's knob doors his own door opening (WW
 // dooropenalink / blink).
 // Included in player_tu.cc inside namespace ww, after the files whose
-// zm_puppet_* parts procZmPuppet calls.
+// ZmPuppet* parts procZmPuppet calls.
 
 cXyz g_zm_puppet_look;  // what he looks at in TP's event (ZmPuppetLook)
 // He looks at g_zm_puppet_look (set by ww_headturn.inc for talks and by
@@ -42,7 +42,7 @@ struct ZmPuppetTp {
   // (set while TP opens one; null: TP's partner is no chest)
   fopAc_ac_c* chest = nullptr;
 };
-// Set by ZmPuppetFrame before his frame; read by the zm_puppet_* parts.
+// Set by ZmPuppetFrame before his frame; read by the ZmPuppet* parts.
 ZmPuppetTp s_tp;
 
 // TP's knob door (procDoorOpen: ANM_DOOR_OPEN_LEFT / RIGHT by param bit 1) ->

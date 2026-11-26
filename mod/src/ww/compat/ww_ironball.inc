@@ -159,7 +159,7 @@ void ZmIronballFrame(daPy_lk_c* b) {
   // (ZmIronballButton swings only from state 0).
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
     // TP Link's proc is no longer the ball's once something else took him (a
-    // hit): his own procs set it while they run (zm_ib_*_init). Left on, TP's
+    // hit): his own procs set it while they run (ZmIb*Init). Left on, TP's
     // ball read a throw that no longer runs - in state 4 its chain count ran on
     // past the chain (setIronBallPos, mIronBallChainPos[102]) and in states 4-6
     // checkIronBallReturnChange never pulled the ball back: with it off, TP's

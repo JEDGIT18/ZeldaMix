@@ -93,7 +93,7 @@ bool GoatInBarn(const daCow_c* c) {
   return in > 200.0f;
 }
 
-// The find_* functions below are fopAcIt_Executor callbacks: each leaves the
+// The Find* functions below are fopAcIt_Executor callbacks: each leaves the
 // actor it looks for in the s_* variable above it (null: none found).
 daCow_c* s_next = nullptr;  // a goat still out of the barn
 // Stops at the first goat neither in the barn nor running in already.

@@ -44,8 +44,10 @@ struct Line {
 };
 
 // clang-format sets the table's opening brace on a line of its own (the long
-// dialog lines are whole literals, STYLE.md exception 2).
-// NOLINTBEGIN(whitespace/braces)
+// dialog lines are whole literals, STYLE.md exception 2), which cpplint reports
+// as whitespace/braces. The markers are bare: the one spelling that both
+// cpplint and clang-tidy accept (STYLE.md 4.3).
+// NOLINTBEGIN
 constexpr Line
     kLines[] =
         {

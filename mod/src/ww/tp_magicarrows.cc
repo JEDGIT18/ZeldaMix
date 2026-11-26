@@ -9,7 +9,7 @@
 //     swing (GetAtType() == AT_TYPE_LANTERN_SWING with FIRE,
 //     d_a_obj_lv1Candle00.cpp:186 ...): where a fire arrow hits something, one
 //     frame of a lantern-type FIRE sphere that reaches only those torches;
-//   - arrow_tint_*: WW's scene colour where an elemental arrow lands (tww
+//   - ArrowTintOn: WW's scene colour where an elemental arrow lands (tww
 //     d_kankyo.cpp dKy_arrowcol_chg_on / _move: ambient eased to red / blue /
 //     yellow and back, through TP's same add-colour setters).
 #include <cstdlib>

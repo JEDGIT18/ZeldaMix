@@ -578,7 +578,7 @@ bool WwBowCamera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
   *center = s_center;
   *fovy = s_fovy;
   g_bow_camera_active = true;
-  // for his first-person arm pose (fp_arm_*), next frame's calc
+  // for his first-person arm pose (FpArm*), next frame's calc
   g_fp_eye = s_eye;
   g_fp_dir = s_center - s_eye;
   if (g_fp_dir.abs() > 0.001f) {
