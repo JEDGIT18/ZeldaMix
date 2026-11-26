@@ -137,9 +137,10 @@ inline int zm_hookshot_return_units(bool carry) {
   if (!::daAlink_c::checkStageName("D_MN07A")) {
     return 9;
   }
-  return int((carry ? ::daAlinkHIO_hookshot_c0::m.mBossStickReturnSpeed
-                    : ::daAlinkHIO_hookshot_c0::m.mBossReturnSpeed) /
-             7.0f);
+  return static_cast<int>(
+      (carry ? ::daAlinkHIO_hookshot_c0::m.mBossStickReturnSpeed
+             : ::daAlinkHIO_hookshot_c0::m.mBossReturnSpeed) /
+      7.0f);
 }
 #define ZM_HOOKSHOT_RANGE ZmHookshotRange()
 // ww_hookactor.inc: the shot turns after the locked target (TP
@@ -212,7 +213,7 @@ void ZmZoraTiltGuard(daPy_lk_c* b);
 // frame (e.g. Spinner over quicksand, magnet boots in water).
 inline void ZmZ2LinkFrameworkOnce(::daAlink_c* a, u32 map_info) {
   static u32 s_last_frame = 0xFFFFFFFFu;
-  const u32 now = u32(::g_Counter.mTimer);
+  const u32 now = static_cast<u32>(::g_Counter.mTimer);
   if (s_last_frame == now) {
     return;
   }
@@ -556,7 +557,7 @@ inline JPABaseEmitter* dComIfGp_particle_setSimpleLand(
          : nullptr;
   ::zm::Dev("WW ground puff: attribute {} -> particle {:#x}{}", code, *id,
             e ? "" : " (none)");
-  return e ? WwParticleTrace(u16(*id), e) : nullptr;
+  return e ? WwParticleTrace(static_cast<u16>(*id), e) : nullptr;
 }
 inline void dComIfGp_particle_forceDeleteEmitter(JPABaseEmitter* emitter) {
   dPa_control_c::forceDeleteEmitter(emitter);
@@ -647,7 +648,7 @@ inline void mDoAud_tact_armSoundPlay(A&&...) {}
 inline u8 ZmTpButtonStatus(u8 ww_status) {
   for (const auto* row : zm::sheets::kButtonsAll) {
     if (row->ww_value_enum == ww_status) {
-      return u8(row->tp_status_enum);
+      return static_cast<u8>(row->tp_status_enum);
     }
   }
   return BUTTON_STATUS_NONE;
@@ -657,8 +658,8 @@ inline u8 ZmTpButtonStatus(u8 ww_status) {
 // map TP -> WW through the same rows.
 inline u8 ZmWwButtonStatus(u8 tp_status) {
   for (const auto* row : zm::sheets::kButtonsAll) {
-    if (u8(row->tp_status_enum) == tp_status) {
-      return u8(row->ww_value_enum);
+    if (static_cast<u8>(row->tp_status_enum) == tp_status) {
+      return static_cast<u8>(row->ww_value_enum);
     }
   }
   return dActStts_BLANK_e;
@@ -675,17 +676,19 @@ inline u8 dComIfGp_getAStatus() {
 // (TP's "Lift" is emphasised: TP Link's
 // setDoStatusEmphasys(BUTTON_STATUS_UNK_31) - ww_grab.inc zm_ww_liftable)
 inline void dComIfGp_setDoStatus(u8 s) {
-  ::dComIfGp_setDoStatus(
-      ZmTpButtonStatus(s),
-      s == dActStts_LIFT_e ? u8(::BUTTON_STATUS_FLAG_EMPHASIS) : u8(0));
+  ::dComIfGp_setDoStatus(ZmTpButtonStatus(s),
+                         s == dActStts_LIFT_e
+                             ? static_cast<u8>(::BUTTON_STATUS_FLAG_EMPHASIS)
+                             : static_cast<u8>(0));
 }
 // TP draws R's prompt only when emphasised (d_meter2: isRSetFlag(2)); TP Link's
 // push-pull "Grab" always is (setWallGrabStatus(BUTTON_STATUS_GRAB,
 // BUTTON_STATUS_FLAG_EMPHASIS))
 inline void dComIfGp_setRStatus(u8 s) {
-  ::dComIfGp_setRStatus(
-      ZmTpButtonStatus(s),
-      s == dActStts_GRAB_e ? u8(::BUTTON_STATUS_FLAG_EMPHASIS) : u8(0));
+  ::dComIfGp_setRStatus(ZmTpButtonStatus(s),
+                        s == dActStts_GRAB_e
+                            ? static_cast<u8>(::BUTTON_STATUS_FLAG_EMPHASIS)
+                            : static_cast<u8>(0));
 }
 inline void dComIfGp_setAStatus(u8 s) {
   ::dComIfGp_setAStatus(ZmTpButtonStatus(s), 0);
@@ -702,7 +705,7 @@ inline u32 ZmWithheldStatus(int word) {
   u32 mask = 0;
   for (const auto* row : zm::sheets::kPlayer_statusAll) {
     if (row->word_enum == word) {
-      mask |= u32(row->ww_flag_enum);
+      mask |= static_cast<u32>(row->ww_flag_enum);
     }
   }
   return mask;
@@ -711,8 +714,8 @@ inline u32 ZmWithheldStatus(int word) {
 inline u32 ZmTpStandInStatus(int word, u32 f) {
   u32 tp = 0;
   for (const auto* row : zm::sheets::kPlayer_statusAll) {
-    if (row->word_enum == word && (f & u32(row->ww_flag_enum))) {
-      tp |= u32(row->tp_flag_enum);
+    if (row->word_enum == word && (f & static_cast<u32>(row->ww_flag_enum))) {
+      tp |= static_cast<u32>(row->tp_flag_enum);
     }
   }
   return tp;
@@ -768,7 +771,7 @@ inline void dComIfGs_onEventBit(u16 f) { ::zm::WwSetEventBit(f, true); }
 inline void dComIfGs_offEventBit(u16 f) { ::zm::WwSetEventBit(f, false); }
 // WW's temporary bits: the same store, keyed with bit 15 flipped.
 inline BOOL dComIfGs_isTmpBit(u16 f) {
-  return ::zm::WwEventBit(u16(f ^ 0x8000));
+  return ::zm::WwEventBit(static_cast<u16>(f ^ 0x8000));
 }
 
 // ---- the WW body vs TP's player: engine calls that register Link go through
@@ -909,7 +912,9 @@ inline s16& ZmItemTimeCount() {
   return s_count;
 }
 inline s16 dComIfGp_getItemTimeCount() { return ZmItemTimeCount(); }
-inline void dComIfGp_setItemTimeCount(int v) { ZmItemTimeCount() = s16(v); }
+inline void dComIfGp_setItemTimeCount(int v) {
+  ZmItemTimeCount() = static_cast<s16>(v);
+}
 template <class... A>
 inline void dComIfGp_setItemTimeMax(A&&...) {}
 inline void dComIfGp_clearItemTimeCount() { ZmItemTimeCount() = 0; }
@@ -985,7 +990,8 @@ inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
   }
   if (g_zm_aim_pitch_set != 0x7FFF) {
     s_pitch =
-        std::clamp(f32(g_zm_aim_pitch_set) / cM_deg2s(kPitchMax), -1.0f, 1.0f);
+        std::clamp(static_cast<f32>(g_zm_aim_pitch_set) / cM_deg2s(kPitchMax),
+                   -1.0f, 1.0f);
   }
   s_last_frame = g_Counter.mCounter0;
   auto clamp_stick = [](f32 v) {
@@ -999,7 +1005,7 @@ inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
       std::clamp(s_pitch + ::dCamMath::rationalBezierRatio(sy, kCurve) * kRate,
                  -1.0f, 1.0f);
   *out_y = s16(cM_deg2s(kYaw * yaw_rate) + p->shape_angle.y);
-  *out_x = s16(cM_deg2s(kPitchMax * s_pitch));
+  *out_x = static_cast<s16>(cM_deg2s(kPitchMax * s_pitch));
   return TRUE;
 }
 inline fopAc_ac_c* dComIfGp_getAgb() { return nullptr; }  // Tingle Tuner: none
@@ -1145,7 +1151,7 @@ inline u8 ZmWwItemOfTp(int tp_item) {
   for (const auto* row : zm::sheets::kItemsAll) {
     if (row->tp_item_enum != ::dItemNo_NONE_e && row->tp_item_enum == tp_item &&
         row->status[0] != 'p') {
-      return u8(row->ww_item_enum);
+      return static_cast<u8>(row->ww_item_enum);
     }
   }
   return 0xFF;
@@ -1172,7 +1178,7 @@ inline u8 dComIfGp_getSelectItem(int btn) {
 inline u8 ZmWwEquip(u8 tp_item) {
   for (const auto* row : zm::sheets::kEquipmentAll) {
     if (row->tp_item_enum == tp_item) {
-      return u8(row->ww_item_enum);
+      return static_cast<u8>(row->ww_item_enum);
     }
   }
   return 0xFF;  // dItemNo_NONE
@@ -1184,7 +1190,8 @@ inline int zm_tp_sword_atp(int ww_atp, int spl) {
   for (const auto* row : zm::sheets::kEquipmentAll) {
     if (row->tp_item_enum == ::dComIfGs_getSelectEquipSword() &&
         row->tp_atp_normal > 0) {
-      return int(spl == 0 ? row->tp_atp_normal : row->tp_atp_finish);
+      return static_cast<int>(spl == 0 ? row->tp_atp_normal
+                                       : row->tp_atp_finish);
     }
   }
   return ww_atp;
