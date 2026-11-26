@@ -48,7 +48,7 @@ set(ZM_SOURCES
     src/ww_link/camera/item_cameras.cc
     src/ww_link/ww_items/heros_charm.cc
     src/ww_link/ww_items/heros_charm_boss_bar.cc
-    src/ww_link/moves/link_switch_button.cc
+    src/ww_link/link_switch_button.cc
     src/ww_link/ww_items/deku_leaf.cc
     src/ww_link/audio/item_get_fanfare.cc
     src/ww_link/tp_items/fishing_rod.cc
