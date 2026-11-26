@@ -75,7 +75,8 @@ inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
 
   // the particle's alpha as JPA's colour registers compute it (prm alpha x
   // alpha-out)
-  const u8 a = u8(p->mAlphaOut * JPA_U8_THRE(p->mPrmColor.a, cb->mPrmColor.a));
+  const u8 a = static_cast<u8>(p->mAlphaOut *
+                               JPA_U8_THRE(p->mPrmColor.a, cb->mPrmColor.a));
   static const f32 kCorner[4][2] = {
       {-1.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, -1.0f}, {-1.0f, -1.0f}};
   // how far corner normals lean out from facing the camera

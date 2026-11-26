@@ -84,7 +84,8 @@ void WwBodyDrawShadow(daAlink_c* link, J3DModel** list, const bool* effect,
     if (st != s_last) {
       s_last = st;
       ::zm::Dev("shadow: {} water {} (water y {:.0f} ground {:.0f})",
-                id != 0 ? "set" : "none", int(in_water), b->mWaterY, ground_y);
+                id != 0 ? "set" : "none", static_cast<int>(in_water),
+                b->mWaterY, ground_y);
     }
   }
   if (id == 0) {
