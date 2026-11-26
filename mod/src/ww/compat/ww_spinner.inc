@@ -31,7 +31,8 @@ bool s_spin_tag_rot = false;
 // or an empty keep).
 daSpinner_c* ZmSpinnerActor() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return a != nullptr ? (daSpinner_c*)a->mRideAcKeep.getActor() : nullptr;
+  return a != nullptr ? static_cast<daSpinner_c*>(a->mRideAcKeep.getActor())
+                      : nullptr;
 }
 
 // Returns whether he is in his Spinner proc (hopping on or riding).
@@ -94,7 +95,7 @@ void ZmSpinnerLeave(daPy_lk_c* b, const char* why) {
   // TP's ride-off (d_a_alink_horse.inc, checkSpinnerRide): the spinner goes
   // with him getting off
   if (a != nullptr && a->mRideAcKeep.getActor() != nullptr) {
-    ((daSpinner_c*)a->mRideAcKeep.getActor())->forceDelete();
+    (static_cast<daSpinner_c*>(a->mRideAcKeep.getActor()))->forceDelete();
     a->seStartOnlyReverb(::Z2SE_AL_SPINNER_END);
   }
   if (a != nullptr) {
@@ -122,7 +123,8 @@ BOOL daPy_lk_c::procZmSpinner_init() {
   // like his HD models, once
   {
     static J3DModelData* s_done = nullptr;
-    J3DModelData* d = (J3DModelData*)::dComIfG_getObjectRes("Alink", 0x21);
+    J3DModelData* d =
+        reinterpret_cast<J3DModelData*>(::dComIfG_getObjectRes("Alink", 0x21));
     if (d == nullptr) {
       ::zm::Dev("spinner: TP model not found (Alink 0x21)");
     }
@@ -135,9 +137,9 @@ BOOL daPy_lk_c::procZmSpinner_init() {
   }
   a->current.pos = current.pos;
   a->shape_angle = shape_angle;
-  fopAc_ac_c* sp = (fopAc_ac_c*)::fopAcM_fastCreate(
+  fopAc_ac_c* sp = static_cast<fopAc_ac_c*>(::fopAcM_fastCreate(
       ::fpcNm_SPINNER_e, ::daSpinner_c::getWaitArg(), &current.pos,
-      fopAcM_GetRoomNo(a), &shape_angle, nullptr, -1, nullptr, nullptr);
+      fopAcM_GetRoomNo(a), &shape_angle, nullptr, -1, nullptr, nullptr));
   if (sp == nullptr) {
     return FALSE;
   }
@@ -208,19 +210,20 @@ BOOL daPy_lk_c::procZmSpinner() {
   if (sp->mSpinnerTag >= 3) {
     static int s_t = 0;
     if ((s_t++ % 15) == 0) {
-      ::zm::Dev("spinner spin: speed {} dir {}", int(sp->field_0xa82),
-                int(sp->field_0xa76));
+      ::zm::Dev("spinner spin: speed {} dir {}",
+                static_cast<int>(sp->field_0xa82),
+                static_cast<int>(sp->field_0xa76));
     }
   }
   {  // dev: the spinner's tag (switch slot) / rail / jump state as it changes
     static int s_last = -1;
-    const int st = int(sp->mSpinnerTag) |
+    const int st = static_cast<int>(sp->mSpinnerTag) |
                    (sp->checkPathMoveNow() != nullptr ? 0x10 : 0) |
                    (sp->getJumpFlg() ? 0x20 : 0);
     if (st != s_last) {
       ::zm::Dev(
           "spinner state: tag {} rail {} jump {} at ({:.0f},{:.0f},{:.0f})",
-          int(sp->mSpinnerTag), sp->checkPathMoveNow() ? 1 : 0,
+          static_cast<int>(sp->mSpinnerTag), sp->checkPathMoveNow() ? 1 : 0,
           sp->getJumpFlg() ? 1 : 0, sp->current.pos.x, sp->current.pos.y,
           sp->current.pos.z);
       s_last = st;
@@ -249,8 +252,8 @@ BOOL daPy_lk_c::procZmSpinner() {
     } else if (mStickDistance > 0.05f) {
       // aiming: the stick turns him (TP: 384 * v^2 a frame)
       const f32 x = mDoCPd_c::getStickX3D(PAD_1);
-      const s16 turn = s16(384.0f * x * std::fabs(x));
-      shape_angle.y = s16(shape_angle.y - turn);
+      const s16 turn = static_cast<s16>(384.0f * x * std::fabs(x));
+      shape_angle.y = static_cast<s16>(shape_angle.y - turn);
       current.angle.y = shape_angle.y;
     }
   } else {
@@ -324,7 +327,8 @@ BOOL daPy_lk_c::procZmSpinner() {
       ::dComIfGp_setDoStatus(do_st, ::BUTTON_STATUS_FLAG_NONE);
     }
     if (static int s_last_do = -1; do_st != s_last_do) {  // dev
-      ::zm::Dev("spinner: A prompt {:#x} (TP setSpinnerStatus)", int(do_st));
+      ::zm::Dev("spinner: A prompt {:#x} (TP setSpinnerStatus)",
+                static_cast<int>(do_st));
       s_last_do = do_st;
     }
     current.angle.y = sp->current.angle.y;
@@ -373,12 +377,13 @@ void ZmSpinnerConcat(daPy_lk_c* b) {
   Mtx tilt;
   mDoMtx_ZXYrotS(tilt, sp->shape_angle.x, sp->shape_angle.y, sp->shape_angle.z);
   Mtx unyaw;
-  mDoMtx_YrotS(unyaw, s16(-sp->shape_angle.y));
+  mDoMtx_YrotS(unyaw, static_cast<s16>(-sp->shape_angle.y));
   mDoMtx_concat(tilt, unyaw, tilt);
   mDoMtx_stack_c::concat(tilt);
   // balancing (user: less rigid): a slight sway side to side, half the bob's
   // pace
-  mDoMtx_stack_c::ZrotM(s16(600.0f * std::sin(s_spin_phase_bob * 0.5f)));
+  mDoMtx_stack_c::ZrotM(
+      static_cast<s16>(600.0f * std::sin(s_spin_phase_bob * 0.5f)));
 }
 
 // TP Link's sound frame for the ride (his execute calls mZ2Link.framework each
@@ -395,8 +400,9 @@ void ZmSpinnerSoundFrame(::daAlink_c* a) {
   z.mMoveSpeed = 0;
   if (z.getCurrentPos() != nullptr) {
     z.field_0xb4.y = z.getCurrentPos()->y;
-    z.mMoveSpeed = u8(std::min(255.0f, std::sqrt(VECSquareDistance(
-                                           z.getCurrentPos(), &z.field_0xb4))));
+    z.mMoveSpeed = static_cast<u8>(std::min(
+        255.0f,
+        std::sqrt(VECSquareDistance(z.getCurrentPos(), &z.field_0xb4))));
     z.field_0xb4.x = z.getCurrentPos()->x;
     z.field_0xb4.z = z.getCurrentPos()->z;
   }
@@ -411,8 +417,8 @@ void ZmSpinnerSoundFrame(::daAlink_c* a) {
       std::getenv("ZM_DEV_SPINSOUND") != nullptr;
   if (static int s_n = 0; kDevSpinSoundOn && (s_n++ % 15) == 0) {  // dev
     ::zm::Dev("spinner sound: speed {} moving time {} reverb {}",
-              int(z.mMoveSpeed), int(z.mMovingTime),
-              int(a->mVoiceReverbIntensity));
+              static_cast<int>(z.mMoveSpeed), static_cast<int>(z.mMovingTime),
+              static_cast<int>(a->mVoiceReverbIntensity));
   }
 }
 

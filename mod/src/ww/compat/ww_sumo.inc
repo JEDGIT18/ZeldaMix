@@ -152,7 +152,7 @@ bool ZmSumoOwn(int tp_anm, f32 f, int* ww, f32* frame, s16* tip) {
         s_sm_landed = false;
         *ww = daPy_lk_c::ANM_DAMFF;
         *frame = 0.0f;
-        *tip = s16(-16383.0f * s_sm_lie);
+        *tip = static_cast<s16>(-16383.0f * s_sm_lie);
       } else {
         s_sm_lie = 1.0f;
         s_sm_landed = true;
@@ -175,12 +175,13 @@ int ZmSumoTpAnime(::daAlink_c* a) {
   const u16 idx = a->mUnderAnmHeap[0].getIdx();
   for (const ZmSumoPose& p : kSumoPoses) {
     const ::daAlink_BckData* d =
-        a->getMainBckData(::daAlink_c::daAlink_ANM(p.tp));
+        a->getMainBckData(static_cast<::daAlink_c::daAlink_ANM>(p.tp));
     if (d != nullptr && (d->m_underID & 0xFFF) == idx) {
       return p.tp;
     }
   }
-  const int f = int(a->field_0x3198);  // (what TP's sumo procs say they set)
+  // (what TP's sumo procs say they set)
+  const int f = static_cast<int>(a->field_0x3198);
   for (const ZmSumoPose& p : kSumoPoses) {
     if (p.tp == f) {
       return f;
@@ -244,8 +245,8 @@ void ZmSumoLook(daPy_lk_c* b) {
        {"zm_sumo_ears", "zm_sumo_body", "zm_sumo_arms", "zm_sumo_legs"}) {
     ShowMaterial(md, sm, on);
   }
-  if (int(on) != s_was) {
-    s_was = int(on);
+  if (static_cast<int>(on) != s_was) {
+    s_was = static_cast<int>(on);
     ::zm::Dev("sumo: {}",
               on ? "TP's sumo outfit - bare body (Vacation Link pack)"
                  : "own clothes");
@@ -295,7 +296,8 @@ bool ZmPuppetSumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   const s16 old_tip = b->m34F2;
   b->m34F2 = tip;  // (WW's throw tips him back: joint 0)
   if (puppet_anm != ww || (tp_anm != s_sm_tp_anm && own < 0.0f)) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(ww), 0.0f, 0.0f, -1, 4.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(ww), 0.0f, 0.0f, -1,
+                          4.0f);
     // (the blend starts tipped, as in WW's procLargeDamageUp_init)
     if (old_tip != 0) {
       b->setOldRootQuaternion(old_tip, 0, 0);
@@ -304,13 +306,14 @@ bool ZmPuppetSumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     ::zm::Dev(
         "sumo: TP {:#x} f {:.0f} -> WW {:#x} ({}), TP proc {:#x} mode {:#x}",
         tp_anm, a->mUnderFrameCtrl[0].getFrame(), ww, pose->what, tp_proc,
-        int(a->mMode));
+        static_cast<int>(a->mMode));
   }
   s_sm_tp_anm = tp_anm;
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  const f32 end = f32(fc.getEnd());
+  const f32 end = static_cast<f32>(fc.getEnd());
   J3DAnmTransform* tp_pack = a->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  const f32 tp_len = tp_pack != nullptr ? f32(tp_pack->getFrameMax()) : 1.0f;
+  const f32 tp_len =
+      tp_pack != nullptr ? static_cast<f32>(tp_pack->getFrameMax()) : 1.0f;
   f32 t = tp_len > 1.0f ? a->mUnderFrameCtrl[0].getFrame() / tp_len : 0.0f;
   if (!(t >= 0.0f)) {
     t = 0.0f;
@@ -391,7 +394,7 @@ bool ZmSumoTpVoice(u32 tp_voice) {
     case ::Z2SE_AL_V_SUMO_FALL_LOSE: v = 3; break;
     default: return false;
   }
-  s_sm_body->voiceStart(u32(v));
+  s_sm_body->voiceStart(static_cast<u32>(v));
   ::zm::Dev("sumo: TP voice {:#x} -> WW voice {}", tp_voice, v);
   return true;
 }
