@@ -22,7 +22,7 @@ J3DAnmTransform* ZmLkdAnim(const char* name) {
   J3DAnmTransform* anm = nullptr;
   if (u8* data = ::zm::WwResLoad(std::string("lkd/") + name + ".bck")) {
     JKRHeap* old = ::zm::WwResHeap()->becomeCurrentHeap();
-    anm = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(data);
+    anm = static_cast<J3DAnmTransform*>(J3DAnmLoaderDataBase::load(data));
     old->becomeCurrentHeap();
   }
   ::zm::Dev("cs: WW demo animation {} {}", name, anm ? "loaded" : "MISSING");

@@ -67,8 +67,8 @@ void zm_damage_point(daPy_lk_c* b, f32 amount) {
                           b->mCurProc == daPy_lk_c::daPyProc_ZM_FREEZE_e ||
                           (tg_hit && (zm_tp_ice_hit(b->mCyl.GetTgHitGObj()) ||
                                       zm_tp_fire_hit(b->mCyl.GetTgHitGObj())));
-    a->setDamagePoint(int(std::ceil(-amount)), zora_mag ? TRUE : FALSE, FALSE,
-                      0);
+    a->setDamagePoint(static_cast<int>(std::ceil(-amount)),
+                      zora_mag ? TRUE : FALSE, FALSE, 0);
     return;
   }
   ::dComIfGp_setItemLifeCount(amount, 0);
