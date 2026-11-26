@@ -41,7 +41,7 @@ ExtraArgs:
 # Report only our own files: mod/src and tools/convert_cli, minus generated
 # files, the excluded tww player parts and the four files copied from tww.
 HeaderFilterRegex: '.*[\\/](mod[\\/]src|tools[\\/]convert_cli)[\\/].*'
-ExcludeHeaderFilterRegex: '.*([\\/]gen[\\/]|\.gen\.(h|inc)$|[\\/]compat[\\/]excluded[\\/]|[\\/]compat[\\/](ww_event_flags\.inc|ww_jgeometry\.h|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
+ExcludeHeaderFilterRegex: '.*([\\/]generated[\\/]|\.gen\.(h|inc)$|[\\/]compat[\\/]excluded[\\/]|[\\/]compat[\\/](ww_event_flags\.inc|ww_jgeometry\.h|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
 SystemHeaders: false
 WarningsAsErrors: ''
 CheckOptions:

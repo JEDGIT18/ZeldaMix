@@ -5,7 +5,7 @@
 # .clang-format with DisableFormat: true, which returns its files unchanged.
 
 # Generated: change the generator, never the output.
-mod/src/gen/**
+mod/src/generated/**
 **/*.gen.h
 **/*.gen.inc
 

@@ -318,7 +318,7 @@ def guard_name(filename: str) -> str:
       The guard name, for example ZELDAMIX_GEN_SHEETS_GEN_H_.
     """
     stem = re.sub(r"\.(hpp|h)$", "", filename)
-    return "ZELDAMIX_GEN_%s_H_" % re.sub(r"\W", "_", stem).upper()
+    return "ZELDAMIX_GENERATED_%s_H_" % re.sub(r"\W", "_", stem).upper()
 
 
 def gen_file(
@@ -409,7 +409,7 @@ def gen_file(
     out.append("}  // namespace zm::sheets")
     out.append("")
     out.append("#endif  // " + guard_name(filename))
-    dst = os.path.join(MOD_SRC, "gen", filename)
+    dst = os.path.join(MOD_SRC, "generated", filename)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     text = "\n".join(out) + "\n"
     old = ""
