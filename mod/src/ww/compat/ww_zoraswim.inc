@@ -66,7 +66,7 @@ u32 s_zs_floor_at = 0;  // frame of the last swim under the surface
 // Keeps him at least s_zs_floor over the bed by the rule above; called each
 // frame he swims under the surface. `zora_swim`: he is Zora-swimming.
 void ZmZoraFloor(daPy_lk_c* b, const ::daAlinkHIO_swim_c1* sw, bool zora_swim) {
-  const u32 now = u32(g_Counter.mTimer);
+  const u32 now = static_cast<u32>(g_Counter.mTimer);
   if (now - s_zs_floor_at > 1) {
     s_zs_floor = kZsFloorWw;
   }
@@ -198,16 +198,18 @@ int zm_zora_swim_up(daPy_lk_c* b) {
       --s_zs_dive_lock;
       cLib_addCalcAngleS(&s_zs_pitch, 0x2800, 5, 0x1000, 0x100);
     } else {
-      const s16 target = stick_on ? s16(13653.0f * cM_scos(b->m34DC)) : 0;
+      const s16 target =
+          stick_on ? static_cast<s16>(13653.0f * cM_scos(b->m34DC)) : 0;
       cLib_addCalcAngleS(&s_zs_pitch, target, 5, 0x200, 0x80);
     }
     // turn: the stick's left / right (TP setSpeedAndAngleSwim, Zora swim)
     const s16 before = b->shape_angle.y;
     if (stick_on) {
-      cLib_addCalcAngleS(&b->shape_angle.y,
-                         s16(b->shape_angle.y + 16384.0f * cM_ssin(b->m34DC)),
-                         sw->mUnderwaterTurnRate, sw->mUnderwaterMaxTurn,
-                         sw->mUnderwaterMinTurn);
+      cLib_addCalcAngleS(
+          &b->shape_angle.y,
+          static_cast<s16>(b->shape_angle.y + 16384.0f * cM_ssin(b->m34DC)),
+          sw->mUnderwaterTurnRate, sw->mUnderwaterMaxTurn,
+          sw->mUnderwaterMinTurn);
     }
     b->current.angle.y = b->shape_angle.y;
     // top speed: each A press +0.75 (TP setSwimMoveAnime field_0x2f98 4), else
@@ -226,9 +228,9 @@ int zm_zora_swim_up(daPy_lk_c* b) {
     if (s_zs_speed > s_zs_max) {
       s_zs_speed = std::max(s_zs_max, s_zs_speed - sw->mDeceleration);
     } else {
-      s_zs_speed =
-          std::min(s_zs_max,
-                   s_zs_speed + 3.0f * cM_scos(s16(b->shape_angle.y - before)));
+      s_zs_speed = std::min(
+          s_zs_max, s_zs_speed + 3.0f * cM_scos(static_cast<s16>(
+                                            b->shape_angle.y - before)));
     }
     if (s_zs_speed < 0.0f) {
       s_zs_speed = 0.0f;
