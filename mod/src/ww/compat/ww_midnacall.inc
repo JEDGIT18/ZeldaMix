@@ -24,7 +24,7 @@
 
 // WW's orderTalk, after his A talk and TP's trade items (port rule "midna z
 // talk")
-bool zm_midna_ztalk(daPy_lk_c* b) {
+bool ZmMidnaZtalk(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return false;

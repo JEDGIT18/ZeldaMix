@@ -21,18 +21,18 @@ const u16 l_chainS3TCTEX__height = 32;
 // [zeldamix] engine header, pre-included from TP: "assets/l_chainDL__d_hookshot.h"
 
 // [zeldamix] engine header, pre-included from TP: "assets/l_matDL__d_hookshot.h"
-// l_matDL__d_hookshot(l_chainS3TCTEX); [zeldamix] rebuilt: zm_hookshot_chain_draw
+// l_matDL__d_hookshot(l_chainS3TCTEX); [zeldamix] rebuilt: ZmHookshotChainDraw
 
-void zm_hook_bg_carry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)
+void ZmHookBgCarry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)
 
 /* 800F104C-800F12C8       .text draw__16daHookshot_shapeFv */
 void daHookshot_shape::draw() {
-    zm_hookshot_chain_draw(reinterpret_cast<daHookshot_c*>(getUserArea()));  // [zeldamix] rebuilt chain draw
+    ZmHookshotChainDraw(reinterpret_cast<daHookshot_c*>(getUserArea()));  // [zeldamix] rebuilt chain draw
 }
 
 /* 800F12C8-800F1324       .text draw__12daHookshot_cFv */
 BOOL daHookshot_c::draw() {
-    // g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+    // g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
     dComIfGd_getOpaListP1()->entryImm(&mShape, 0);
     return TRUE;
 }
@@ -42,10 +42,10 @@ static BOOL daHookshot_Draw(daHookshot_c* i_this) {
     return i_this->draw();
 }
 
-void zm_hook_actor_hit(daHookshot_c*, fopAc_ac_c*); bool zm_hookshot_hit(daHookshot_c*); fopAc_ac_c* zm_hookshot_hit_ac(); const cXyz& zm_hookshot_hit_pos(); void zm_hookshot_shot_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool zm_hook_actor_follow(daHookshot_c*, fopAc_ac_c*); void zm_hook_actor_arrive(daHookshot_c*); void zm_hookshot_chase_start(); void zm_hookshot_chase(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
+void ZmHookActorHit(daHookshot_c*, fopAc_ac_c*); bool ZmHookshotHit(daHookshot_c*); fopAc_ac_c* ZmHookshotHitAc(); const cXyz& ZmHookshotHitPos(); void ZmHookshotShotHit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool ZmHookActorFollow(daHookshot_c*, fopAc_ac_c*); void ZmHookActorArrive(daHookshot_c*); void ZmHookshotChaseStart(); void ZmHookshotChase(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
 /* 800F1344-800F13E8       .text daHookshot_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daHookshot_rockLineCallback(fopAc_ac_c* hookshot_actor, dCcD_GObjInf* objInf, fopAc_ac_c* collided_actor, dCcD_GObjInf*) {
-    daHookshot_c* i_this = (daHookshot_c*)zm_hookshot_of_owner(hookshot_actor); // [zeldamix] owner is TP Link
+    daHookshot_c* i_this = (daHookshot_c*)ZmHookshotOfOwner(hookshot_actor); // [zeldamix] owner is TP Link
     if (!i_this) return;
     f32 f31 = objInf->GetAtHitPosP()->abs2(i_this->current.pos);
     f32 f1 = i_this->getObjSightCrossPos()->abs2(i_this->current.pos);
@@ -83,7 +83,7 @@ BOOL daHookshot_c::procWait_init(BOOL playSe) {
 BOOL daHookshot_c::procWait() {
     daPy_lk_c* link = daPy_getPlayerLinkActorClass();
     current.pos = link->getHookshotRootPos();
-    MtxP leftHandtx = link->getModelJointMtx(zm_hook_hand_jnt()); // cl_LhandA joint [zeldamix] or the Double Clawshot's right hand
+    MtxP leftHandtx = link->getModelJointMtx(ZmHookHandJnt()); // cl_LhandA joint [zeldamix] or the Double Clawshot's right hand
     cMtx_copy(leftHandtx, mMtx);
     mMtx[0][3] = current.pos.x;
     mMtx[1][3] = current.pos.y;
@@ -98,14 +98,14 @@ BOOL daHookshot_c::procWait() {
         mMoveVec.z = cM_scos(angleY) * cM_scos(angleX);
         mSightCps.ResetAtHit();
         mSightCps.OffAtNoTgHitInfSet();
-        zm_hookshot_chase_start(); mSightCps.SetAtHitCallback(zm_hookshot_shot_hit); // [zeldamix] TP's hit rule (ww_hookactor.inc)
+        ZmHookshotChaseStart(); mSightCps.SetAtHitCallback(ZmHookshotShotHit); // [zeldamix] TP's hit rule (ww_hookactor.inc)
         
         cXyz r1_3C = current.pos - mMoveVec * 60.0f;
         mLinChk.Set(&r1_3C, &current.pos, this);
         m2A0 = true;
         if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
             if (dComIfG_Bgsp()->ChkPolyHSStick(mLinChk)) {
-                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried
+                ZmHookBgCarry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried
                 fopAcM_SetParam(this, Mode_Pull);
                 mShipRideFlg = false;
                 mCurrProcFunc = &daHookshot_c::procPlayerPull;
@@ -154,8 +154,8 @@ BOOL daHookshot_c::procShot() {
         return TRUE;
     }
     
-    if (mSightCps.ChkAtHit() && zm_hookshot_hit(this)) { // [zeldamix] TP's hit rule
-        fopAc_ac_c* hit_ac = zm_hookshot_hit_ac();
+    if (mSightCps.ChkAtHit() && ZmHookshotHit(this)) { // [zeldamix] TP's hit rule
+        fopAc_ac_c* hit_ac = ZmHookshotHitAc();
         if (hit_ac) {
             mCarryActorID = fopAcM_GetID(hit_ac);
             if (fopAcM_CheckStatus(hit_ac, fopAcStts_UNK80000_e)) {
@@ -166,10 +166,10 @@ BOOL daHookshot_c::procShot() {
                 dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
 #endif
             } else if (fopAcM_CheckStatus(hit_ac, fopAcStts_UNK200000_e)) {
-                current.pos = zm_hookshot_hit_pos();
+                current.pos = ZmHookshotHitPos();
                 mCarryOffset = current.pos - hit_ac->current.pos;
                 m2A4 = hit_ac->shape_angle.y;
-                zm_hook_actor_hit(this, hit_ac); // [zeldamix] TP: the actor is hook-carried, its hook point kept in its frame
+                ZmHookActorHit(this, hit_ac); // [zeldamix] TP: the actor is hook-carried, its hook point kept in its frame
                 mHookAngle.x = shape_angle.x;
                 mHookAngle.y = shape_angle.y;
                 mHookAngle.z = 0;
@@ -200,12 +200,12 @@ BOOL daHookshot_c::procShot() {
         fopAcM_SetParam(this, Mode_Return);
         mCurrProcFunc = &daHookshot_c::procReturn;
     } else {
-        zm_hookshot_chase(this); cXyz sp8C = current.pos + (mMoveVec * zm_hookshot_shot_units()); // [zeldamix] Argorok's arena: TP's speed
+        ZmHookshotChase(this); cXyz sp8C = current.pos + (mMoveVec * ZmHookshotShotUnits()); // [zeldamix] Argorok's arena: TP's speed
         mLinChk.Set(&current.pos, &sp8C, this);
         if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
             sp8C = mLinChk.GetCross();
             if (dComIfG_Bgsp()->ChkPolyHSStick(mLinChk)) {
-                zm_hook_bg_carry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried
+                ZmHookBgCarry(mLinChk); // [zeldamix] TP: a moving BG actor hooked is carried
                 fopAcM_SetParam(this, Mode_Pull);
                 mShipRideFlg = false;
                 mCurrProcFunc = &daHookshot_c::procPlayerPull;
@@ -268,7 +268,7 @@ BOOL daHookshot_c::procPlayerPull() {
             m2A4 = carry_actor->shape_angle.y;
         }
         current.pos = carry_actor->current.pos + mCarryOffset;
-        if (!zm_hook_actor_follow(this, carry_actor)) { // [zeldamix] TP: the flight follows its hook point, ends if it lets go
+        if (!ZmHookActorFollow(this, carry_actor)) { // [zeldamix] TP: the flight follows its hook point, ends if it lets go
             mCurrProcFunc = &daHookshot_c::procReturn;
             mCarryActorID = fpcM_ERROR_PROCESS_ID_e;
             return TRUE;
@@ -301,7 +301,7 @@ BOOL daHookshot_c::procPlayerPull() {
     }
     
     if (mChainCnt <= 0) {
-        zm_hook_actor_arrive(this); // [zeldamix] (ww_hookactor.inc: TP's hang on the actor)
+        ZmHookActorArrive(this); // [zeldamix] (ww_hookactor.inc: TP's hang on the actor)
         if (carry_actor && carry_actor == dComIfGp_getShipActor()) {
             mShipRideFlg = true;
         }
@@ -324,7 +324,7 @@ BOOL daHookshot_c::procReturn() {
         carry_actor = NULL;
     }
     
-    if (mChainCnt <= zm_hookshot_return_units(carry_actor != NULL)) { // [zeldamix] (Argorok's arena)
+    if (mChainCnt <= ZmHookshotReturnUnits(carry_actor != NULL)) { // [zeldamix] (Argorok's arena)
         if (carry_actor) {
             fopAcM_cancelHookCarryNow(carry_actor);
         }
@@ -333,15 +333,15 @@ BOOL daHookshot_c::procReturn() {
     } else {
         cXyz sp4C = current.pos - daPy_getPlayerLinkActorClass()->getHookshotRootPos();
         f32 f1 = sp4C.abs();
-        if ((int)(f1 / 7.0f) <= zm_hookshot_return_units(carry_actor != NULL)) {
+        if ((int)(f1 / 7.0f) <= ZmHookshotReturnUnits(carry_actor != NULL)) {
             if (carry_actor != NULL) {
                 fopAcM_cancelHookCarryNow(carry_actor);
             }
             procWait_init(TRUE);
             procWait();
         } else {
-            mChainCnt -= zm_hookshot_return_units(carry_actor != NULL);
-            current.pos -= sp4C * (7.0f * zm_hookshot_return_units(carry_actor != NULL) / f1); // [zeldamix] (Argorok's arena)
+            mChainCnt -= ZmHookshotReturnUnits(carry_actor != NULL);
+            current.pos -= sp4C * (7.0f * ZmHookshotReturnUnits(carry_actor != NULL) / f1); // [zeldamix] (Argorok's arena)
             
             if (carry_actor) {
                 carry_actor->current.pos = current.pos + mCarryOffset;
@@ -456,7 +456,7 @@ static dCcD_SrcCps l_at_cps_src = {
         /* Flags             */ 0,
         /* SrcObjAt  Type    */ ::AT_TYPE_HOOKSHOT /* [zeldamix] TP's Clawshot type */,
         /* SrcObjAt  Atp     */ 0 /* [zeldamix] TP's Clawshot power */,
-        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
+        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther,
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
         /* SrcObjCo  SPrm    */ 0,

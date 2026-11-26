@@ -114,7 +114,7 @@ void ZmBottleSet(daPy_lk_c* b, u16 tp) {
   u8* buffer = new u8[0x400];
   JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BTK_TBOTTLE_e,
                      dComIfGp_getAnmArchive());
-  b->mpEquipItemBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
+  b->mpEquipItemBtk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(buffer);
   b->mpEquipItemBtk->setFrame(0.0f);
   b->mpEquipItemBtk->searchUpdateMaterialID(data);
   data->entryTexMtxAnimator(b->mpEquipItemBtk);
@@ -128,7 +128,7 @@ void ZmBottleSet(daPy_lk_c* b, u16 tp) {
     buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BRK_TBINLIQUID_e,
                        dComIfGp_getAnmArchive());
-    b->mpEquipItemBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
+    b->mpEquipItemBrk = ::ww::WwAnmLoadOrEmpty<J3DAnmTevRegKey>(buffer);
     f32 frame = 3.0f;
     if (ww == dItemNo_RED_POTION_e) {
       frame = 0.0f;
@@ -252,7 +252,7 @@ void ZmBottleUsed(daPy_lk_c* b) {
 // checkNewItemChange (port rule): a TP bottle on the pressed button. -1 = not a
 // bottle. TP (d_a_alink.cpp checkNewItemChange): on the ground; drink / open /
 // lantern oil (with the lantern on a button) / empty bottle swing.
-int zm_bottle_button(daPy_lk_c* b, u8 btn) {
+int ZmBottleButton(daPy_lk_c* b, u8 btn) {
   const u16 tp = ::dComIfGp_getSelectItem(btn);
   if (!ZmBottleTpItem(tp)) {
     return -1;
@@ -548,7 +548,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
       seStartOnlyReverb(JA_SE_LK_SPRINKLE_WATER);
       m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00,
                              mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e),
-                             &current.pos, &zm_actor_k0(), &zm_actor_k0());
+                             &current.pos, &ZmActorK0(), &ZmActorK0());
     }
     const f32 at = fairy ? m_HIO->mItem.mBottle.m.field_0x58
                          : m_HIO->mItem.mBottle.m.field_0x4C;

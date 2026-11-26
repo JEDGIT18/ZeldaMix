@@ -118,11 +118,11 @@ void daBoomerang_blur_c::draw() {
     GXSetNumIndStages(0);
 #endif
 
-    zm_boomerang_blur_texobj(&texObj, imageData); // [zeldamix] HD blur texture
+    ZmBoomerangBlurTexobj(&texObj, imageData); // [zeldamix] HD blur texture
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
 
-    zm_boomerang_blur_material(); // [zeldamix] display list as GX calls
+    ZmBoomerangBlurMaterial(); // [zeldamix] display list as GX calls
 
     // Light yellow color for the trail.
     static GXColor color0 = {0xFF, 0xFF, 0x7B, 0x96};
@@ -205,7 +205,7 @@ void daBoomerang_sightPacket_c::draw() {
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, GX_ANISO_1);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
 
-    zm_boomerang_sight_material(); // [zeldamix] display list as GX calls
+    ZmBoomerangSightMaterial(); // [zeldamix] display list as GX calls
     GFSetVtxDescv(l_vtxDescList);
     GFSetVtxAttrFmtv(GX_VTXFMT0, l_vtxAttrFmtList);
 
@@ -214,14 +214,14 @@ void daBoomerang_sightPacket_c::draw() {
 
     for (int i = 0; i < BOOMERANG_LOCK_MAX; i++) {
         if (mSightOnFlg & (1 << i)) {
-            color0.g = color1.g = zm_boomerang_mark_red(i) ? 0x28 : 0xFF; // [zeldamix] R spot locks red
-            color0.b = color1.b = zm_boomerang_mark_red(i) ? 0x28 : 0x32;
+            color0.g = color1.g = ZmBoomerangMarkRed(i) ? 0x28 : 0xFF; // [zeldamix] R spot locks red
+            color0.b = color1.b = ZmBoomerangMarkRed(i) ? 0x28 : 0x32;
             color0.a = mScaleArr[i];
             color1.a = mScaleArr[i];
             GFSetTevColor(GX_TEVREG0, color0);
             GFSetTevColor(GX_TEVREG1, color1);
             GFLoadPosMtxImm(mMtxArr[i], GX_PNMTX0);
-            zm_boomerang_sight_quad(); // [zeldamix] display list as GX calls
+            ZmBoomerangSightQuad(); // [zeldamix] display list as GX calls
         }
     }
 }
@@ -282,7 +282,7 @@ BOOL daBoomerang_c::draw() {
             if (pActor) {
                 mSightPacket.setSight(&pActor->eyePos, i);
             } else {
-                mSightPacket.setSight(zm_boomerang_spot(this, i), i); // [zeldamix] TP's spot locks
+                mSightPacket.setSight(ZmBoomerangSpot(this, i), i); // [zeldamix] TP's spot locks
             }
         }
 
@@ -298,13 +298,13 @@ BOOL daBoomerang_c::draw() {
         return TRUE;
     }
 
-    // dKy_getEnvlight()->settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
-    // dKy_getEnvlight()->setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+    // dKy_getEnvlight()->settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
+    // dKy_getEnvlight()->setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
 
     if (fopAcM_GetParam(this) == Mode_Wait && daPy_getPlayerLinkActorClass()->checkFreezeState()) {
         dMat_control_c::iceUpdateDL(mpModel, -1, NULL);
     } else {
-        ::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit
+        ::zm::WwDrawHdItem(mpModel); // [zeldamix] HD model, toon lit
     }
 
     dComIfGd_setList();
@@ -359,7 +359,7 @@ void daBoomerang_c::rockLineCallback(fopAc_ac_c* pHitActor) {
 
 /* 800E1AAC-800E1AD0       .text daBoomerang_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daBoomerang_rockLineCallback(fopAc_ac_c* i_actor, dCcD_GObjInf*, fopAc_ac_c* i_hit, dCcD_GObjInf*) {
-    ((daBoomerang_c*)zm_actor_of_owner(i_actor))->rockLineCallback(i_hit); // [zeldamix] owner is TP's boomerang
+    ((daBoomerang_c*)ZmActorOfOwner(i_actor))->rockLineCallback(i_hit); // [zeldamix] owner is TP's boomerang
 }
 
 /* 800E1AD0-800E1B20       .text setAimActor__13daBoomerang_cFP10fopAc_ac_c */
@@ -448,7 +448,7 @@ void daBoomerang_c::setAimPos() {
     if (mIsReturning) {
         mTargetPos = daPy_getPlayerLinkActorClass()->getBoomerangCatchPos();
     } else {
-        if (zm_boomerang_hold_aim(this, &mTargetPos)) return; // [zeldamix] through a wind-caught target, as TP
+        if (ZmBoomerangHoldAim(this, &mTargetPos)) return; // [zeldamix] through a wind-caught target, as TP
         for (int i = mCurLockIdx; i < mLockCnt; i++) {
             if (mLockActors[i] != NULL) {
                 mTargetPos = mLockActors[i]->eyePos;
@@ -463,7 +463,7 @@ void daBoomerang_c::setAimPos() {
 void daBoomerang_c::checkBgHit(cXyz* pi_start, cXyz* pi_end) {
     mLinChk.Set(pi_start, pi_end, this);
     if (dComIfG_Bgsp()->LineCross(&mLinChk)) {
-        if (zm_boomerang_spot_bg(this, mLinChk.GetCross())) return; // [zeldamix] TP: on past a spot lock
+        if (ZmBoomerangSpotBg(this, mLinChk.GetCross())) return; // [zeldamix] TP: on past a spot lock
         current.pos.set(mLinChk.GetCross());
         dComIfGp_particle_setP1(dPa_name::ID_AK_JN_NG, &current.pos);
         mIsReturning = true;
@@ -620,18 +620,18 @@ BOOL daBoomerang_c::procMove() {
                 }
             }
         } else {
-            if (!zm_boomerang_holding(this) && (dist < speedF || (mCps.ChkAtHit() && mCps.GetAtHitAc() == mLockActors[mCurLockIdx]))) { // [zeldamix] TP's hold
+            if (!ZmBoomerangHolding(this) && (dist < speedF || (mCps.ChkAtHit() && mCps.GetAtHitAc() == mLockActors[mCurLockIdx]))) { // [zeldamix] TP's hold
                 // Boomerang hit its current target.
                 mJustHit = true;
                 mLockActors[mCurLockIdx] = NULL;
                 mLockActorIDs[mCurLockIdx] = fpcM_ERROR_PROCESS_ID_e;
                 mCurLockIdx++;
                 mFreeFlyOut = false;
-                zm_boomerang_reached(this, mTargetPos); // [zeldamix] TP's hold there while the gale carries something
+                ZmBoomerangReached(this, mTargetPos); // [zeldamix] TP's hold there while the gale carries something
             }
         }
 
-        if (!mIsReturning && (mCancelFlg || (!mFreeFlyOut && mLockCnt <= mCurLockIdx && !zm_boomerang_holding(this)) || mCps.ChkAtShieldHit())) {
+        if (!mIsReturning && (mCancelFlg || (!mFreeFlyOut && mLockCnt <= mCurLockIdx && !ZmBoomerangHolding(this)) || mCps.ChkAtShieldHit())) {
             // Boomerang should return. It either was canceled, hit its last target, or hit a shield.
             mJustHit = true;
             mIsReturning = true;
@@ -769,7 +769,7 @@ static dCcD_SrcCps l_at_cps_src = {
         /* Flags             */ 0,
         /* SrcObjAt  Type    */ ::AT_TYPE_BOOMERANG, // [zeldamix] TP's boomerang type
         /* SrcObjAt  Atp     */ 1,
-        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER | cCcD_AtSPrm_NoTgHitInfSet_e,
+        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther | cCcD_AtSPrm_NoTgHitInfSet_e,
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
         /* SrcObjCo  SPrm    */ 0,

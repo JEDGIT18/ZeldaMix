@@ -217,7 +217,7 @@ void ZmGrabExecute(daPy_lk_c* link) {
 // (tp_sw_ball.cpp TpGrabMirror). (The Helmasaur helmet and Ordon's cradle
 // stay as before: the helmet's carry is its own, the cradle carries like a TP
 // chicken.)
-bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
+bool ZmWwLiftable(daPy_lk_c* link, fopAc_ac_c* actor) {
   if (actor == nullptr) {
     return false;
   }
@@ -271,7 +271,7 @@ bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
 // classes"): heavy = TP's HEAVY (cannonball, Dominion statue, big rock: TP's
 // heavy throw), strain + rebound = TP's procGrabReady recoil + procGrabRebound
 // set (UNK_40 | HEAVY | TYPE_1: also big pots, barrels, pumpkins).
-BOOL zm_grab_stts(fopAc_ac_c* actor, u32 ww_mask) {
+BOOL ZmGrabStts(fopAc_ac_c* actor, u32 ww_mask) {
   if (actor == nullptr) {
     return FALSE;
   }
@@ -284,21 +284,21 @@ BOOL zm_grab_stts(fopAc_ac_c* actor, u32 ww_mask) {
          ((ww_mask & 0x8000000) && (heavy || rebound));
 }
 // TP Link lifts heavy things without gloves
-bool zm_grab_no_glove(fopAc_ac_c* actor) { return actor != nullptr; }
+bool ZmGrabNoGlove(fopAc_ac_c* actor) { return actor != nullptr; }
 
 // User 2026-10-29: TP's heavy loads are carried in WW's heavy carry pose (WW's
 // special heavy state: the big pig - GRABWAITB), but walking at TP's speed (not
 // WW's heavy state: checkHeavyStateOn keeps WW's own)
-BOOL zm_grab_special_heavy(daPy_lk_c* link) {
+BOOL ZmGrabSpecialHeavy(daPy_lk_c* link) {
   return link->checkGrabSpecialHeavyState() ||
-         zm_grab_stts(link->mActorKeepGrab.getActor(), 0x10000);
+         ZmGrabStts(link->mActorKeepGrab.getActor(), 0x10000);
 }
 
 // TP's slow carry (daAlink_c::setNormalSpeedF: checkGrabSlowMoveActor - HEAVY,
 // big pots, barrels): his walk is capped at TP's indoor speed (TP's mMaxSpeed *
 // mIndoorSpeedFactor, world units per frame: TP Link's pace - a share of his
 // own top speed was slower than TP Link's, 229 vs 409 in the same second)
-f32 zm_carry_speed(daPy_lk_c* link, f32 speed) {
+f32 ZmCarrySpeed(daPy_lk_c* link, f32 speed) {
   fopAc_ac_c* held = link->mActorKeepGrab.getActor();
   if (held == nullptr) {
     return speed;
@@ -317,9 +317,9 @@ f32 zm_carry_speed(daPy_lk_c* link, f32 speed) {
 // "Place" standing still, "Throw" moving (stick past getGrabThrowRate) or
 // Z-targeting; things that can't be thrown are placed; A opens a door for a
 // load that may go through (Sols); R does nothing (Dusklight's R+Y changes him
-// with the load in hand, ww_wolf.inc; Z calls Midna: zm_midna_ztalk). Replaces
+// with the load in hand, ww_wolf.inc; Z calls Midna: ZmMidnaZtalk). Replaces
 // WW's (A throw, R put down).
-BOOL zm_carry_next_action(daPy_lk_c* link) {
+BOOL ZmCarryNextAction(daPy_lk_c* link) {
   fopAc_ac_c* held = link->mActorKeepGrab.getActor();
   if (held == nullptr) {
     return FALSE;
@@ -388,7 +388,7 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
 // by their own throw speeds and that pitch (daObjCarry_c mode_proc_carry); a
 // one-hand (SIDE) load turns to the Z target. TP Link's GRAB_THROW reset flag
 // (ZmGrabAfter mirrors the others).
-void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
+void ZmTpGrabThrow(daPy_lk_c* link, fopAc_ac_c* held) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (held == nullptr || tp == nullptr) {
     return;
@@ -465,7 +465,7 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
 // pots while running or Z-locked (172 up, 12 ahead, d_a_alink_grab.inc:310
 // field_0x33e8) - ahead of WW Link's narrower body the jaws touched the pot
 // there a frame before him. In his carry wait / walk only (his lift, put and
-// throw move it his way; the throw's set-off is TP's, zm_tp_grab_throw).
+// throw move it his way; the throw's set-off is TP's, ZmTpGrabThrow).
 bool ZmCarryTpHold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
   if (link == nullptr || held == nullptr ||
       link->mActorKeepGrab.getActor() != held ||
@@ -584,7 +584,7 @@ void ZmGrabAfter(::daAlink_c* tp, daPy_lk_c* link) {
     return;
   }
   // (the put prompts objects asked for this frame were read by
-  // zm_carry_next_action; they ask again each frame)
+  // ZmCarryNextAction; they ask again each frame)
   tp->mEndResetFlg1 &=
       ~static_cast<u32>(::daPy_py_c::ERFLG1_DO_EXCHANGE_PUT_IN |
                         ::daPy_py_c::ERFLG1_DO_PUT_EMPHASYS);
@@ -641,7 +641,7 @@ void ZmPuppetCarry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
   }
   if (carry) {
     if (!link->checkGrabAnime()) {
-      link->setActAnimeUpper(zm_grab_stts(held, 0x10000)
+      link->setActAnimeUpper(ZmGrabStts(held, 0x10000)
                                  ? dRes_INDEX_LKANM_BCK_GRABWAITB_e
                                  : dRes_INDEX_LKANM_BCK_GRABWAIT_e,
                              // (heavy: WW's heavy carry pose)

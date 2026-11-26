@@ -94,7 +94,7 @@ constexpr int kCutDownMissFrames = 70;
 
 // setDoStatusBasic (port rule): TP's "Finish" on A (decideCommonDoStatus,
 // emphasised). True: shown.
-bool zm_cut_down_do_status(daPy_lk_c* b) {
+bool ZmCutDownDoStatus(daPy_lk_c* b) {
   static bool s_shown = false;  // dev trace
   if (b->checkPlayerGuard() || ZmCutDownEnemy(b) == nullptr) {
     s_shown = false;
@@ -110,7 +110,7 @@ bool zm_cut_down_do_status(daPy_lk_c* b) {
 
 // checkNextActionFromButton (port rule), on A: TP checkDoCutAction ->
 // procCutDownInit. True: started.
-bool zm_cut_down_trigger(daPy_lk_c* b) {
+bool ZmCutDownTrigger(daPy_lk_c* b) {
   if (::dComIfGp_getDoStatus() != ::BUTTON_STATUS_FINISH) {
     return false;
   }
@@ -342,7 +342,7 @@ f32 s_spin_r = 130.0f;  // TP field_0x347c
 }  // namespace
 
 // The non-hitting branch of his sword collision (port rule): the swing is over
-void zm_spin_sphere_off() {
+void ZmSpinSphereOff() {
   s_spin_on = false;
   s_spin_was_hit = false;
   if (s_spin_made) {
@@ -392,7 +392,7 @@ int ZmHitMark(::dCcD_GObjInf* o, int mark, const csXyz* angle) {
 }
 
 // After WW sets his spin cylinder (port rule): TP's sphere with it
-void zm_spin_sphere(daPy_lk_c* b) {
+void ZmSpinSphere(daPy_lk_c* b) {
   if (b->mCurProc != daPy_lk_c::daPyProc_CUT_TURN_e &&
       b->mCurProc != daPy_lk_c::daPyProc_CUT_ROLL_e) {
     return;
@@ -409,7 +409,7 @@ void zm_spin_sphere(daPy_lk_c* b) {
         {
             {0,
              {{AT_TYPE_NORMAL_SWORD, 3,
-               cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER},
+               cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther},
               {0, 0},
               0}},
             {::dCcD_SE_SWORD, 3, 1, 0, {0}},

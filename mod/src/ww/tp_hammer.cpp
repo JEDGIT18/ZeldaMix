@@ -2,7 +2,7 @@
 // WW's hammer (tww d_a_player_hammer.inc) runs as in Wind Waker; port rules
 // make its swings TP's Ball and Chain hits (AT_TYPE_IRON_BALL: smash / jump
 // smash power 3 = TP's thrown ball, side swing 2) and, when the smash hits the
-// ground (WW setHammerQuake with a ground poly), call hammer_shock here: TP's
+// ground (WW setHammerQuake with a ground poly), call HammerShock here: TP's
 // Dominion Rod statue ground shock (d_a_cstatue.cpp, daCstatue_c execute: at
 // its hammer's ground frame 17 a cylinder of AT type 0x2000000, atp 1, AtSe 21,
 // radius 240 growing 36 a frame to 384, height 200, its centre 100 under the
@@ -53,7 +53,7 @@ struct Shock {
   // cyl is set up (kShockCyl, hit callback).
   bool ready = false;
   int frames = 0;  // frames left set
-  // set by hammer_shock this frame (his execute): HammerFrame doesn't grow it
+  // set by HammerShock this frame (his execute): HammerFrame doesn't grow it
   // yet
   bool fresh = false;
   fpc_ProcID hit[16];  // the targets this shock hit
@@ -97,7 +97,7 @@ bool HammerShockBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
   return false;
 }
 
-void hammer_shock(const cXyz& ground) {
+void HammerShock(const cXyz& ground) {
   daAlink_c* link = daAlink_getAlinkActorClass();
   if (link == nullptr) {
     return;

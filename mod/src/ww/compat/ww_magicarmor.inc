@@ -35,7 +35,7 @@ bool ZmArmorRupeeMode(const ::daAlink_c* a) {
 // and shell (setAuraEffect, its magic armour = dragon shield look) without WW's
 // magic drain or its damage block - TP's checkMagicArmorNoDamage (worn, rupees
 // left in NORMAL; Dusklight's other modes as TP decides)
-bool zm_magic_armor_glow() {
+bool ZmMagicArmorGlow() {
   // dev: always (look checks)
   static const bool kDevArmorGlowOn =
       std::getenv("ZM_DEV_ARMORGLOW") != nullptr;
@@ -47,7 +47,7 @@ bool zm_magic_armor_glow() {
 }
 
 // TP's checkMagicArmorHeavy: worn with no rupees left (NORMAL mode)
-bool zm_magic_armor_heavy() {
+bool ZmMagicArmorHeavy() {
   const ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->checkMagicArmorHeavy();
 }
@@ -59,14 +59,14 @@ bool g_zm_ice_damage = false;
 // multipliers and Magic Armor). TP's i_checkZoraMag (the Zora Armor's weakness,
 // x10 in damageMagnification): fire / ice blows (procDamage: at_mtrl FIRE or
 // ICE), freezing ice (checkPolyDamage 0x80) and the frozen struggle
-void zm_damage_point(daPy_lk_c* b, f32 amount) {
+void ZmDamagePoint(daPy_lk_c* b, f32 amount) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (amount < 0.0f && a != nullptr) {
     const bool tg_hit = b->mCyl.ChkTgHit();
     const bool zora_mag = g_zm_ice_damage ||
                           b->mCurProc == daPy_lk_c::daPyProc_ZM_FREEZE_e ||
-                          (tg_hit && (zm_tp_ice_hit(b->mCyl.GetTgHitGObj()) ||
-                                      zm_tp_fire_hit(b->mCyl.GetTgHitGObj())));
+                          (tg_hit && (ZmTpIceHit(b->mCyl.GetTgHitGObj()) ||
+                                      ZmTpFireHit(b->mCyl.GetTgHitGObj())));
     a->setDamagePoint(static_cast<int>(std::ceil(-amount)),
                       zora_mag ? TRUE : FALSE, FALSE, 0);
     return;

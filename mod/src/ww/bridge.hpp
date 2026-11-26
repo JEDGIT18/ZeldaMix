@@ -25,21 +25,21 @@ void WwDevHelmasaursPassive();
 void WwDevEnemyPassive(fpc_ProcID id);
 // TP's sword hit material for TP's equipped sword (Light Sword: light where
 // TP's is)
-u8 ww_tp_sword_mtrl();
+u8 WwTpSwordMtrl();
 // TP hit-sound type -> WW's (sheets/hit_sounds.json)
-u8 ww_hit_se_from_tp(u8 tp_se);
+u8 WwHitSeFromTp(u8 tp_se);
 // his attack's WW hit-sound type -> TP's (same sheet)
-u8 ww_hit_se_to_tp(u8 ww_se);
+u8 WwHitSeToTp(u8 ww_se);
 // TP attack class -> WW's (sheets/attack_classes.json)
 int WwAtSplFromTp(int tp_spl);
 // WW body -> daAlink_c; any other actor unchanged
-fopAc_ac_c* ww_tp_actor(const void* actor);
+fopAc_ac_c* WwTpActor(const void* actor);
 // TP's player as WW code sees it: daAlink_c -> WW body
 fopAc_ac_c* WwPlayer(int idx);
 // TP's slide rule
-bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code);
+bool WwTpSlideGround(f32 normal_y, int ground_code, int special_code);
 // TP's checkNoLandDamageSlidePolygon
-bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd);
+bool WwTpNoLandDmgPoly(int att0, const cBgS_PolyInfo& gnd);
 // WW's story flags in the WW-only store.
 bool WwEventBit(u16 flag);
 void WwSetEventBit(u16 flag, bool on);
@@ -49,7 +49,7 @@ void WwRequestHandoff(const char* why);
 // `*why`, if `why` is not null); the request is cleared.
 bool WwTakeHandoffRequest(const char** why);
 // Returns WW's message status: always 0 here.
-int ww_msg_status(const void* msg);
+int WwMsgStatus(const void* msg);
 
 }  // namespace zm
 

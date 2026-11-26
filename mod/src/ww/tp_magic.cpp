@@ -743,7 +743,7 @@ void OnItemDraw(ModContext*, void* args, void* retval, void*) {
   mDoMtx_stack_c::transS(it->current.pos);
   mDoMtx_stack_c::YrotM(it->shape_angle.y);
   m->setBaseTRMtx(mDoMtx_stack_c::get());
-  ww_draw_hd_item(m);
+  WwDrawHdItem(m);
 }
 
 // TP moves a jar as a rupee (itemActionForRupee: X tumble, slides on); WW's

@@ -1268,7 +1268,7 @@ MatDesc Describe(const Material& mat) {
       d.zmode = {1, 3, 0, 0xFF};  // LEQUAL, no write
       d.z_comp_loc = 1;
       // (the arrow aura: both sides; hidden while the camera is inside it -
-      // ww_draw_arrow_aura)
+      // WwDrawArrowAura)
       d.cull = 0;
       if (mat.ice_rock) {
         d.blend = {0, 1, 0, 3};  // opaque ice

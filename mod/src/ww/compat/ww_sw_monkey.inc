@@ -345,7 +345,7 @@ void ZmPuppetLeave(daPy_lk_c* b) {
 // event starts (isOrderOK), ended its special demo (setDemoData -> endDemoMode)
 // and turned the death into a fall (checkAutoJumpAction): black screen. The
 // event takes him next frame. False: it killed him.
-bool zm_tp_void_out() {
+bool ZmTpVoidOut() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return true;

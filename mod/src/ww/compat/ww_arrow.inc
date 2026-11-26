@@ -16,7 +16,7 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 namespace zm {
 void ArrowTintOn(int mode);  // ww/tp_magicarrows.cpp
 // ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
-void fire_arrow_probe(const cXyz& pos);
+void FireArrowProbe(const cXyz& pos);
 }  // namespace zm
 namespace ww {
 // WW's scene tint where an elemental arrow lands (`mode` as WW passes it);
@@ -32,7 +32,7 @@ inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::ArrowTintOn(mode); }
 inline int g_zm_arrow_type_override = -1;
 // Returns the type for an arrow being made (daArrow_c's m_keep_type): the
 // override when set, else the arrow combined with the bow on his ready button.
-inline u8 zm_arrow_keep_type() {
+inline u8 ZmArrowKeepType() {
   if (g_zm_arrow_type_override >= 0) {
     return static_cast<u8>(g_zm_arrow_type_override);
   }
@@ -47,7 +47,7 @@ inline u8 zm_arrow_keep_type() {
                                       : 0;
 }
 // TP's material for each: fire, ice, light (Zelda's light arrow)
-inline u8 zm_arrow_mtrl(int type) {
+inline u8 ZmArrowMtrl(int type) {
   return type == 1   ? static_cast<u8>(::dCcD_MTRL_FIRE)
          : type == 2 ? static_cast<u8>(::dCcD_MTRL_ICE)
          : type == 3 ? static_cast<u8>(::dCcD_MTRL_LIGHT)

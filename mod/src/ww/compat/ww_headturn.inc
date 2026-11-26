@@ -5,7 +5,7 @@
 // - within checkAttentionPosAngle; FLG1_UNK_4 when his head takes it; the point
 // kept in mMidnaAtnPos, or his own eyePos for Midna). WW Link's own look
 // (setNeckAngle: head joint turn m3564 + eye scroll, mode flag 0x80) aims at
-// the same point, with TP's sideways limit (zm_neck_max_h). Item gets keep
+// the same point, with TP's sideways limit (ZmNeckMaxH). Item gets keep
 // their own look.
 // Included last in player_tu.cpp's namespace ww; ww_midnacall.inc is included
 // at its end.
@@ -166,7 +166,7 @@ void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
 
 // setNeckAngle (port rule): his sideways look limit - TP's (mBasic
 // mHeadMaxTurnHorizontal) while he looks at his talk partner, WW's otherwise
-s16 zm_neck_max_h(daPy_lk_c* b, s16 ww) {
+s16 ZmNeckMaxH(daPy_lk_c* b, s16 ww) {
   return (s_zm_head_talk && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e)
              ? static_cast<s16>(::daAlinkHIO_basic_c0::m.mHeadMaxTurnHorizontal)
              : ww;

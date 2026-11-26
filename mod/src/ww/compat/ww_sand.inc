@@ -163,7 +163,7 @@ void ZmSandFrame(daPy_lk_c* b) {
   }
 }
 
-// setWorldMatrix (via zm_magne_concat): his model down into the sand
+// setWorldMatrix (via ZmMagneConcat): his model down into the sand
 // TP's depths are for TP Link's height: TP's attention point (the camera's
 // centre) is 150 over his model's base (setAttentionPos normalOffset) and stops
 // sinking at -120 (field_0x3458), 30 over the sand; his head stays out until he
@@ -208,7 +208,7 @@ void ZmSandConcat(daPy_lk_c* b) {
   }
 }
 
-// His legs while he drowns in it (zm_fp_arm_pose, his joint callback): SWIMDIE
+// His legs while he drowns in it (ZmFpArmPose, his joint callback): SWIMDIE
 // draws his knees up in front of him and he leans back - where the sand falls
 // away in front (the pit's rim) knees or feet came out of it: gone as he leans
 // back (they are under the sand by then everywhere else).

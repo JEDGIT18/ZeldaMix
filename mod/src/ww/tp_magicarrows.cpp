@@ -2,10 +2,10 @@
 // zeldamix-magic-items). WW's arrow (tww d_a_arrow.cpp, running inside TP's
 // arrow process: tp_arrow.cpp) flies as in Wind Waker; port rules make its hits
 // TP's: a TP arrow (AT_TYPE_ARROW) with TP's FIRE / ICE / LIGHT material
-// (zm_arrow_mtrl, ww_arrow.inc) - fire burns what TP's fire burns (webs,
+// (ZmArrowMtrl, ww_arrow.inc) - fire burns what TP's fire burns (webs,
 // crates, boxes), ice freezes bombs, light is Zelda's light arrow (TP's enemies
 // die at one hit, d_cc_uty.cpp cc_at_check). Here:
-//   - fire_arrow_probe: TP's torches and candles light only from the Lantern's
+//   - FireArrowProbe: TP's torches and candles light only from the Lantern's
 //     swing (GetAtType() == AT_TYPE_LANTERN_SWING with FIRE,
 //     d_a_obj_lv1Candle00.cpp:186 ...): where a fire arrow hits something, one
 //     frame of a lantern-type FIRE sphere that reaches only those torches;
@@ -69,7 +69,7 @@ int g_tint_flag = 0;
 f32 g_tint_ratio = 0.0f;  // how far the tint is in (0..1)
 }  // namespace
 
-void fire_arrow_probe(const cXyz& pos) {
+void FireArrowProbe(const cXyz& pos) {
   daAlink_c* link = daAlink_getAlinkActorClass();
   if (link == nullptr) {
     return;

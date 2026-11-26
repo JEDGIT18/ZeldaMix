@@ -1,6 +1,6 @@
 // Ledge catch walking / sliding off an edge (changeAutoJumpProc ->
 // procHangFallStart / procClimbDownStart). TP's slopes steeper than 50 degrees
-// slide him (bridge.cpp ww_tp_slide_ground). Some end in a lip over a vertical
+// slide him (bridge.cpp WwTpSlideGround). Some end in a lip over a vertical
 // drop (Death Mountain trail, where a Goron launch lands him): WW Link slid
 // off, caught the ledge, climbed back up onto the slope and slid again,
 // forever. TP Link slides off and falls to the path below (checkAutoJumpAction
@@ -10,7 +10,7 @@
 // Walking or stepping off an edge still catches as before.
 // Included in player_tu.cpp inside namespace ww.
 
-BOOL zm_tp_hang_catch(daPy_lk_c* b, f32 drop) {
+BOOL ZmTpHangCatch(daPy_lk_c* b, f32 drop) {
   switch (b->mCurProc) {
     case daPy_lk_c::daPyProc_SLIDE_FRONT_e:
     case daPy_lk_c::daPyProc_SLIDE_BACK_e:

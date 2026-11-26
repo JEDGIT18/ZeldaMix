@@ -11,7 +11,7 @@
 //
 // WW's hook latches only onto Kui actors (himo2 search_target, fpcNm_KUI_e:
 // placed wooden posts / a bell); TP has none, so search_target asks
-// zm_grapple_target here: the point on such a surface under his aim dot, as a
+// ZmGrappleTarget here: the point on such a surface under his aim dot, as a
 // stand-in Kui (one static actor at that point, parameters "no preset rope
 // length": procRopeReady_init then takes WW's ground rule for the hang height).
 
@@ -40,7 +40,7 @@ struct bk_class {
 };
 
 struct himo2_class;
-fopAc_ac_c* zm_grapple_target(himo2_class* hook, cXyz sight);  // ww_himo2.inc
+fopAc_ac_c* ZmGrappleTarget(himo2_class* hook, cXyz sight);  // ww_himo2.inc
 
 // WW's Dragon Roost wind (the Helmaroc fight's): not in TP
 struct daYkgr_c {
@@ -70,7 +70,7 @@ inline void MtxRotZ(f32 rot, u8 concat) {
 
 // WW dBgS_Acch::GetOnePolyInfo (d_bg_s_acch.cpp), on TP's acch: the ground,
 // else a wall, else the roof it touches
-inline bool zm_acch_one_poly(::dBgS_Acch& a, cBgS_PolyInfo* dst) {
+inline bool ZmAcchOnePoly(::dBgS_Acch& a, cBgS_PolyInfo* dst) {
   if (a.ChkGroundHit()) {
     dst->SetPolyInfo(a.m_gnd);
     return false;
@@ -92,7 +92,7 @@ inline bool zm_acch_one_poly(::dBgS_Acch& a, cBgS_PolyInfo* dst) {
 
 // the rope colour (WW passes a temporary; TP's mDoExt_3DlineMat1_c::update
 // takes GXColor&)
-inline GXColor& zm_rope_color() {
+inline GXColor& ZmRopeColor() {
   static GXColor c;
   c = {200, 0x96, 50, 0xFF};
   return c;
@@ -112,7 +112,7 @@ inline GXColor& zm_rope_color() {
 // d_a_alink_cut.inc: att0 5 / 14 = wood -> chips, 2 / 10 = hard -> sparks, 8
 // ice, 3 sand): TP's wood and hard surfaces as WW's, none of WW's effects on
 // the others
-inline int zm_hook_attr(int tp_att0) {
+inline int ZmHookAttr(int tp_att0) {
   if (tp_att0 == 5 || tp_att0 == 14) {
     return 2;  // WW dBgS_Attr_WOOD_e
   }

@@ -196,11 +196,11 @@ void ZmFreezeApplyTint() {
 }  // namespace
 
 // TP's ice blows (dCcD_MTRL_ICE)
-bool zm_tp_ice_hit(::dCcD_GObjInf* g) {
+bool ZmTpIceHit(::dCcD_GObjInf* g) {
   return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_ICE;
 }
 // TP's fire blows (dCcD_MTRL_FIRE): WW's flames (setDamageEmitter)
-bool zm_tp_fire_hit(::dCcD_GObjInf* g) {
+bool ZmTpFireHit(::dCcD_GObjInf* g) {
   return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_FIRE;
 }
 
@@ -302,7 +302,7 @@ BOOL daPy_lk_c::procZmFreeze() {
 
 // changeDamageProc, before WW's own damage (port rule): TP's freezing ice.
 // TRUE: he froze.
-BOOL zm_freeze_check(daPy_lk_c* b) {
+BOOL ZmFreezeCheck(daPy_lk_c* b) {
   if (b->mCurProc == daPy_lk_c::daPyProc_ZM_FREEZE_e ||
       b->checkModeFlg(daPy_lk_c::ModeFlg_DAMAGE) || b->mDamageWaitTimer > 0 ||
       b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) ||
@@ -346,7 +346,7 @@ BOOL zm_freeze_check(daPy_lk_c* b) {
 
 // changeDamageProc, an unguarded blow (port rule): TP's ice blows freeze him.
 // TRUE: handled.
-BOOL zm_freeze_hit(daPy_lk_c* b, int spl) {
+BOOL ZmFreezeHit(daPy_lk_c* b, int spl) {
   // TP: huge / large blows (and in the air) blow him back frozen; small ones
   // freeze him where he is
   if (spl == 7 || spl == 2 || spl == 10 || b->checkPlayerFly() || spl == 6 ||

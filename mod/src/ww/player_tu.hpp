@@ -36,7 +36,7 @@ bool WwBowCameraActive();
 // The camera while the Hero's Shade's gift is held up (ww_cs_shade.inc).
 bool WwShadeGiftCamera(cXyz* eye, cXyz* center, f32* fovy);
 // WW Link's body; null while there is none.
-ww::daPy_lk_c* ww_body();
+ww::daPy_lk_c* WwBody();
 // The lab setup (ZM_DEV_* switches: sword, items, lab enemies, cutscene labs).
 // Called each frame Link is controllable.
 void WwLabSetup(daAlink_c* alink);
@@ -76,7 +76,7 @@ void WwBombForget(fopAc_ac_c* bomb);
 // WW Link's cl model; null while there is no body.
 J3DModel* WwBodyModel();
 // Draws one of his HD item models, lit like his body (HD Link's toon lighting).
-void ww_draw_hd_item(J3DModel* model);
+void WwDrawHdItem(J3DModel* model);
 // WW does not draw him now (first person, or TP's Hawkeye view).
 bool WwBodyHidden();
 // His Skull Hammer smash is winding up.

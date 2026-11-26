@@ -7,7 +7,7 @@
 // HD's cl orders its materials differently from GameCube's cl.bdl (seven "ear"
 // materials first), so WW's material numbers for eyeL/eyeR and mouth become
 // name checks.
-inline bool ww_cl_mat_is(J3DModelData* data, u16 mat_id, const char* prefix) {
+inline bool WwClMatIs(J3DModelData* data, u16 mat_id, const char* prefix) {
   const char* name = data->getMaterialName()->getName(mat_id);
   return name && std::strncmp(name, prefix, std::strlen(prefix)) == 0;
 }
@@ -15,9 +15,8 @@ inline bool ww_cl_mat_is(J3DModelData* data, u16 mat_id, const char* prefix) {
 // WW's J3DModelData::setTexMtxAnimator(btk, anms, NULL): each animated eye
 // material's texture matrix follows its J3DTexMtxAnm (TP's J3DMaterialAnm keeps
 // a copy, so this runs every frame).
-inline void ww_set_tex_mtx_animator(J3DModelData* data,
-                                    J3DAnmTextureSRTKey* btk,
-                                    J3DTexMtxAnm* anms) {
+inline void WwSetTexMtxAnimator(J3DModelData* data, J3DAnmTextureSRTKey* btk,
+                                J3DTexMtxAnm* anms) {
   if (!btk || !anms) {
     return;
   }
@@ -55,7 +54,7 @@ void WwFaceFrame(Body* b) {
             data->getMaterialNodePointer(mat_id)->getMaterialAnm()) {
       anm->setTexNoAnm(tex_no, &b->m_texNoAnms[i]);
     }
-    if (!ww_cl_mat_is(data, mat_id, "mouth")) {
+    if (!WwClMatIs(data, mat_id, "mouth")) {
       // eyes and brows: their first EFB-alpha variant (damA) too, as WW does
       if (J3DMaterialAnm* anm =
               data->getMaterialNodePointer(mat_id + 1)->getMaterialAnm()) {
@@ -63,7 +62,7 @@ void WwFaceFrame(Body* b) {
       }
     }
   }
-  ww_set_tex_mtx_animator(data, b->mpTexScrollResData, b->m_texMtxAnm);
+  WwSetTexMtxAnimator(data, b->mpTexScrollResData, b->m_texMtxAnm);
   btp->setFrame(b->m3530);
   if (b->mpTexScrollResData) {
     b->mpTexScrollResData->setFrame(b->m3532);

@@ -83,7 +83,7 @@ u8 s_zm_stick_mode = 0;  // TP field_0x2fb9
 f32 s_zm_prev_stick = 0;
 u32 s_zm_prev_stick_frame = 0;  // g_Counter's timer at that call
 }  // namespace
-s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
+s16 ZmMagneStickAngle(daPy_lk_c* b, s16 angle) {
   // TP: !checkInputOnR() - last frame's stick; a frame without this call
   // (event, demo, pause: TP zeroes mMoveValue there) counts as no stick
   const u32 now = static_cast<u32>(::g_Counter.mTimer);
@@ -118,7 +118,7 @@ s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle) {
 // edge, his speed toward it is capped as TP's (setNormalSpeedF
 // FLG1_UNK_20000000: within 90 deg of the way he was going: x (1 - cos), none
 // within 0x600)
-f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {
+f32 ZmMagneEdgeSpeed(daPy_lk_c* b, f32 speed) {
   if (!s_zm_edge || !s_zm_magne) {
     return speed;
   }
@@ -134,7 +134,7 @@ f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed) {
 }
 
 bool ZmMagneOn() { return s_zm_magne; }
-bool zm_magne_hold(daPy_lk_c* b) {
+bool ZmMagneHold(daPy_lk_c* b) {
   return s_zm_magne || b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e;
 }
 
@@ -144,7 +144,7 @@ bool zm_magne_hold(daPy_lk_c* b) {
 // procBootsEquip and falls (procFallInit(1, 5.0f)). Floor magnets
 // (cBgW_CheckBGround) keep procBootsEquip so WW bends and unequips at frame 11
 // like TP.
-bool zm_magne_boots_button(daPy_lk_c* b, u16 item_no) {
+bool ZmMagneBootsButton(daPy_lk_c* b, u16 item_no) {
   if (item_no != dItemNo_IRON_BOOTS_e || !s_zm_magne ||
       !b->checkEquipHeavyBoots()) {
     return false;
@@ -159,7 +159,7 @@ bool zm_magne_boots_button(daPy_lk_c* b, u16 item_no) {
 }
 
 // After his neck look (port rule): off the floor, eased back to straight ahead
-void zm_magne_neck(daPy_lk_c* b) {
+void ZmMagneNeck(daPy_lk_c* b) {
   ZmHorseBody(b);  // (ww_horse.inc: TP's aim twist on Epona)
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const bool off_floor = (s_zm_magne && a != nullptr &&
@@ -176,7 +176,7 @@ void zm_magne_neck(daPy_lk_c* b) {
 // After his ground check (port rule): standing on a magnetic polygon with the
 // boots on, the magnet holds him (TP setItemAction: FLG0_MAGNE_BOOTS_ON,
 // setMagneBootsMtx(ground, 1))
-void zm_magne_check(daPy_lk_c* b) {
+void ZmMagneCheck(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // drawn in TP Link's place (puppet: TP's own code runs Link, its own magnet
   // too - Dangoro's catch): TP Link's magnet state and position are TP's
@@ -214,12 +214,12 @@ void zm_magne_check(daPy_lk_c* b) {
 
 // At his CrrPos (port rule): held by the magnet, his flat step turned onto the
 // surface, held to it, kept off its walls; TRUE = done (no flat ground check)
-BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start) {
+BOOL ZmMagneMove(daPy_lk_c* b, const cXyz& start) {
   // flying to a magnet: no ground check
   if (b->mCurProc == daPy_lk_c::daPyProc_ZM_MAGNE_FLY_e) {
     return TRUE;
   }
-  // (puppet: TP's magnet, zm_magne_check)
+  // (puppet: TP's magnet, ZmMagneCheck)
   if (!s_zm_magne || b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return FALSE;
   }
@@ -492,7 +492,7 @@ BOOL daPy_lk_c::procZmMagneFly() {
 
 // His model turned onto the surface (port rule in setWorldMatrix: after his
 // position, before his facing)
-void zm_magne_concat(daPy_lk_c* b) {
+void ZmMagneConcat(daPy_lk_c* b) {
   ZmSpinnerConcat(b);  // (ww_spinner.inc: riding TP's Spinner)
   ZmBoardConcat(b);    // (ww_board.inc: on TP's ice leaf)
   ZmHorseConcat(b);    // (ww_horse.inc: on TP's Epona)

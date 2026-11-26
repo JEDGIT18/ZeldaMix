@@ -88,9 +88,9 @@ struct HsHit {
 // The hit callback of his shot's capsule (port rule in d_a_hookshot.cpp):
 // keeps the nearest actor it touched this frame, skipping parts TP's
 // Clawshot goes through.
-void zm_hookshot_shot_hit(fopAc_ac_c* at_ac, dCcD_GObjInf* at, fopAc_ac_c* tg,
-                          dCcD_GObjInf* tg_inf) {
-  if (zm_hookshot_of_owner(at_ac) == nullptr || tg == nullptr ||
+void ZmHookshotShotHit(fopAc_ac_c* at_ac, dCcD_GObjInf* at, fopAc_ac_c* tg,
+                       dCcD_GObjInf* tg_inf) {
+  if (ZmHookshotOfOwner(at_ac) == nullptr || tg == nullptr ||
       !fopAcM_IsActor(tg) || tg_inf->ChkTgHookshotThrough()) {
     return;
   }
@@ -109,7 +109,7 @@ void zm_hookshot_shot_hit(fopAc_ac_c* at_ac, dCcD_GObjInf* at, fopAc_ac_c* tg,
 
 // (WW procShot, its collider reports a hit) false: nothing that counts - it
 // flies on
-bool zm_hookshot_hit(daHookshot_c* hs) {
+bool ZmHookshotHit(daHookshot_c* hs) {
   if (s_hs_hit.ac == nullptr ||
       static_cast<u32>(::g_Counter.mTimer) - s_hs_hit.frame > 1) {
     s_hs_hit.ac = nullptr;
@@ -125,12 +125,12 @@ bool zm_hookshot_hit(daHookshot_c* hs) {
 }
 
 // the actor hit (null: a shielded part, it comes back) and where
-fopAc_ac_c* zm_hookshot_hit_ac() {
+fopAc_ac_c* ZmHookshotHitAc() {
   fopAc_ac_c* ac = s_hs_hit.ac;
   s_hs_hit.ac = nullptr;
   return ac;
 }
-const cXyz& zm_hookshot_hit_pos() { return s_hs_hit.pos; }
+const cXyz& ZmHookshotHitPos() { return s_hs_hit.pos; }
 
 // A shot under a lock turns after its target in flight (TP checkChaseHookshot,
 // d_a_alink_hook.inc:363-382, 1080-1087): only in Morpheel's arena, or on a
@@ -144,12 +144,12 @@ bool s_hs_chase_set = false;                      // asked since the shot left
 }  // namespace
 
 // Called as the shot leaves: no chase target yet.
-void zm_hookshot_chase_start() {
+void ZmHookshotChaseStart() {
   s_hs_chase = fpcM_ERROR_PROCESS_ID_e;
   s_hs_chase_set = false;
 }
 
-bool zm_hookshot_chasing() {
+bool ZmHookshotChasing() {
   fopAc_ac_c* t = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn;
   const fpc_ProcID id =
       t != nullptr ? fopAcM_GetID(t) : fpcM_ERROR_PROCESS_ID_e;
@@ -168,8 +168,8 @@ bool zm_hookshot_chasing() {
 }
 
 // (WW procShot, before it moves; mMoveVec is 7 a unit)
-void zm_hookshot_chase(daHookshot_c* hs) {
-  if (!zm_hookshot_chasing()) {
+void ZmHookshotChase(daHookshot_c* hs) {
+  if (!ZmHookshotChasing()) {
     return;
   }
   cXyz d = daPy_getPlayerLinkActorClass()->mpAttnActorLockOn->eyePos -
@@ -190,7 +190,7 @@ void zm_hookshot_chase(daHookshot_c* hs) {
 
 // His hookshot's tip hit a hang-kind actor (WW procShot, status 0x200000): TP's
 // hit (hook:1053-1069)
-void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
+void ZmHookActorHit(daHookshot_c* hs, fopAc_ac_c* ac) {
   // (Lakebed's jump-grab hang switches, Obj_SwHang types 0-2, take his hookshot
   // only for WW Link's own grab of them - ZmSwitchHangHookable, user choice
   // 2026-10-14: TP's Clawshot doesn't hook them, so none of TP's actor rules)
@@ -215,13 +215,13 @@ void zm_hook_actor_hit(daHookshot_c* hs, fopAc_ac_c* ac) {
 // The flight (WW procPlayerPull, after WW's own follow): the tip at TP's hook
 // point; false = the actor isn't carried any more (TP: mItemMode RETURN, no
 // flight)
-bool zm_hook_actor_follow(daHookshot_c* hs, fopAc_ac_c* ac) {
+bool ZmHookActorFollow(daHookshot_c* hs, fopAc_ac_c* ac) {
   // (not one of TP's hang actors: WW's own pull)
   if (fopAcM_GetID(ac) != s_ha_fly) {
     return true;
   }
   // (TP setHookshotTopPosFly: mItemMode RETURN - the flight ends,
-  // zm_hook_actor_fly_end)
+  // ZmHookActorFlyEnd)
   if (!::fopAcM_checkHookCarryNow(ac)) {
     ::zm::Dev("hook actor: {} let go of the Clawshot in flight",
               ZmHookActorName(ac));
@@ -235,7 +235,7 @@ bool zm_hook_actor_follow(daHookshot_c* hs, fopAc_ac_c* ac) {
 }
 
 // The flight's end (WW procPlayerPull: chain wound in)
-void zm_hook_actor_arrive(daHookshot_c* hs) {
+void ZmHookActorArrive(daHookshot_c* hs) {
   s_ha_arrive =
       hs->getCarryActorID() == s_ha_fly ? s_ha_fly : fpcM_ERROR_PROCESS_ID_e;
 }
@@ -262,7 +262,7 @@ bool ZmHookActorFlying() { return s_ha_fly != fpcM_ERROR_PROCESS_ID_e; }
 // And arriving at Morpheel (B_OB) or Argorok's back the boss body hang comes
 // first, ground or not (hook:1632-1636). True = handled (his proc changed).
 static int ZmHookActorKind(fopAc_ac_c* ac);
-BOOL zm_hook_actor_fly_end(daPy_lk_c* b, daHookshot_c* hs) {
+BOOL ZmHookActorFlyEnd(daPy_lk_c* b, daHookshot_c* hs) {
   fpc_ProcID drop = s_ha_drop;
   if (drop == fpcM_ERROR_PROCESS_ID_e && s_ha_fly != fpcM_ERROR_PROCESS_ID_e &&
       hs->checkPull()) {

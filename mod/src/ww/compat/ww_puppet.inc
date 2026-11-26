@@ -7,7 +7,7 @@
 // Included in player_tu.cpp inside namespace ww, after the files whose
 // zm_puppet_* parts procZmPuppet calls.
 
-cXyz g_zm_puppet_look;  // what he looks at in TP's event (zm_puppet_look)
+cXyz g_zm_puppet_look;  // what he looks at in TP's event (ZmPuppetLook)
 // He looks at g_zm_puppet_look (set by ww_headturn.inc for talks and by
 // ww_horse_story.inc for the look on horseback).
 bool g_zm_puppet_look_on = false;
@@ -493,7 +493,7 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
 
 // setNeckAngle (port rule): during TP's item get he looks up at the item over
 // his hand. False: his own look.
-bool zm_puppet_look(daPy_lk_c* b, cXyz* out) {
+bool ZmPuppetLook(daPy_lk_c* b, cXyz* out) {
   if (!g_zm_puppet_look_on || b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     return false;
   }
@@ -502,6 +502,6 @@ bool zm_puppet_look(daPy_lk_c* b, cXyz* out) {
 }
 
 // Returns whether `b` (may be null) is in his puppet proc.
-bool zm_puppet_on(daPy_lk_c* b) {
+bool ZmPuppetOn(daPy_lk_c* b) {
   return b != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e;
 }

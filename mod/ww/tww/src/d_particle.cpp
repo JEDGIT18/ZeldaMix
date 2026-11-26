@@ -392,14 +392,14 @@ void smokeEcallBack(JPABaseEmitter* emtr, dKy_tevstr_c* tevStr, s8, GXColor colo
         GXSetNumChans(1);
         if (tevStr == NULL) {
             GXColorS10 dif;
-            dif.r = ww_actor_c0(). /* [zeldamix] TP has none */ r;
-            dif.g = ww_actor_c0(). /* [zeldamix] TP has none */ g;
-            dif.b = ww_actor_c0(). /* [zeldamix] TP has none */ b;
+            dif.r = WwActorC0(). /* [zeldamix] TP has none */ r;
+            dif.g = WwActorC0(). /* [zeldamix] TP has none */ g;
+            dif.b = WwActorC0(). /* [zeldamix] TP has none */ b;
             dif.a = 0xFF;
             GXColor amb;
-            amb.r = ww_actor_k0(). /* [zeldamix] TP has none */ r;
-            amb.g = ww_actor_k0(). /* [zeldamix] TP has none */ g;
-            amb.b = ww_actor_k0(). /* [zeldamix] TP has none */ b;
+            amb.r = WwActorK0(). /* [zeldamix] TP has none */ r;
+            amb.g = WwActorK0(). /* [zeldamix] TP has none */ g;
+            amb.b = WwActorK0(). /* [zeldamix] TP has none */ b;
             amb.a = 0xFF;
             initiateLighting(dif, amb, color);
         } else {
@@ -465,7 +465,7 @@ void dPa_smokePcallBack::execute(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
 
 /* 8007BCB4-8007C380       .text draw__18dPa_smokePcallBackFP14JPABaseEmitterP15JPABaseParticle */
 void dPa_smokePcallBack::draw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
-    ww_smoke_particle_draw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc
+    WwSmokeParticleDraw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc
 }
 
 /* 8007C380-8007C3B0       .text draw__22dPa_selectTexEcallBackFP14JPABaseEmitter */
@@ -619,7 +619,7 @@ u8 dPa_control_c::mStatus;
 
 /* 8007C8E8-8007C9A4       .text __ct__13dPa_control_cFv */
 dPa_control_c::dPa_control_c() {
-    mHeap = ::ww::ww_particle_heap(); // [zeldamix] TP's game heap
+    mHeap = ::ww::WwParticleHeap(); // [zeldamix] TP's game heap
     JUT_ASSERT(VERSION_SELECT(1240, 1240, 1240, 1241), mHeap != NULL);
     mSceneNo = 0xFF;
     mCount = 0;

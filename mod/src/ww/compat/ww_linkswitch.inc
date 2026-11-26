@@ -691,9 +691,9 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
   b->mpYamuModel->calc();
   b->setItemModel();
   // TP's Wooden Sword in his hand / on his back (ww_wood.inc)
-  ww::zm_wood_frame(b);
+  ww::ZmWoodFrame(b);
   // TP's wooden shields: placed (ww_tpshield.inc)
-  ww::zm_tpshield_frame(b, true);
+  ww::ZmTpshieldFrame(b, true);
   (void)a;
   return true;
 }

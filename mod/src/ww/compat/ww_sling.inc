@@ -515,7 +515,7 @@ bool ZmSlingOn(daPy_lk_c* b) {
 }
 
 // setBowModel (port rule): TP's slingshot instead of WW's bow
-BOOL zm_sling_set_model(daPy_lk_c* b) {
+BOOL ZmSlingSetModel(daPy_lk_c* b) {
   s_sling = b->mReadyItemBtn <= 1 &&
             ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_PACHINKO_e;
   if (!s_sling) {
@@ -543,7 +543,7 @@ BOOL zm_sling_set_model(daPy_lk_c* b) {
 // The bow's own animations (getItemAnimeResource, port rule): TP's band
 // animation for that moment, its frames scaled to the WW one's length (WW plays
 // the bow's animation in step with his arms: m35EC)
-J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
+J3DAnmTransform* ZmBowItemAnime(daPy_lk_c* b, u16 idx) {
   J3DAnmTransform* ww = b->getItemAnimeResource(idx);
   if (!ZmSlingOn(b)) {
     return ww;
@@ -575,7 +575,7 @@ J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx) {
 // Returns the item animation's frame for WW's `frame`: unchanged for the bow;
 // for the slingshot scaled to TP's band animation (PRELORD's end while he
 // holds it drawn), noting how far the band is drawn (s_sling_pull).
-f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
+f32 ZmItemAnimFrame(daPy_lk_c* b, f32 frame) {
   if (!ZmSlingOn(b)) {
     return frame;
   }
@@ -597,7 +597,7 @@ f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame) {
 // tracks for the rest (HD's cutfms animates the thrust effect's one bone, not
 // the sword: NaN blade after a thrust, and it stayed, joint 1 then animated by
 // nothing). The model keeps its bind pose (J3D's basic calc).
-void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
+void ZmItemAnimEntry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
   J3DAnmTransform* bck = anm.getBckAnm();
   if (bck != nullptr && bck->field_0x1e < md->getJointNum()) {
     md->getJointNodePointer(0)->setMtxCalc(nullptr);
@@ -611,7 +611,7 @@ void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame) {
 // along joint 0's +y; it goes this much further (SLINGPULL=units in the tuning
 // file), in step with the draw.
 f32 g_zm_sling_pull = 40.0f;
-// The pouch joint's callback (set in zm_sling_set_model): moves the pouch that
+// The pouch joint's callback (set in ZmSlingSetModel): moves the pouch that
 // far back while he is seen in first person; it does nothing otherwise.
 int ZmSlingPouchCb(J3DJoint* joint, int timing) {
   if (timing != 0 || !s_sling_fp || s_sling_pull <= 0.0f) {
@@ -638,7 +638,7 @@ f32 g_zm_sling_shot[3] = {-1.6f, 18.7f, 0.0f};
 // Places his bow or slingshot model at `hand`, his bow hand's matrix: the
 // slingshot at g_zm_sling_mount, upright along his aim while he aims. Also
 // notes whether he is seen in first person (s_sling_fp).
-void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand) {
+void ZmBowModelMtx(daPy_lk_c* b, MtxP hand) {
   if (!ZmSlingOn(b)) {
     b->mpEquipItemModel->setBaseTRMtx(hand);
     return;
@@ -673,7 +673,7 @@ u8 ZmBowAmmo(daPy_lk_c* b) {
 
 // makeArrow (port rule): the slingshot makes no WW arrow; a seed is in the
 // pouch while TP has seeds
-BOOL zm_sling_make(daPy_lk_c* b) {
+BOOL ZmSlingMake(daPy_lk_c* b) {
   if (!ZmSlingOn(b)) {
     return FALSE;
   }
@@ -682,10 +682,10 @@ BOOL zm_sling_make(daPy_lk_c* b) {
 }
 
 // True when the slingshot is in his hand with a seed in the pouch.
-bool zm_sling_loaded(daPy_lk_c* b) { return ZmSlingOn(b) && s_sling_loaded; }
+bool ZmSlingLoaded(daPy_lk_c* b) { return ZmSlingOn(b) && s_sling_loaded; }
 
 // WW's draw sound for the bow (port rule): TP's slingshot sound
-void zm_bow_draw_se(daPy_lk_c* b) {
+void ZmBowDrawSe(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (ZmSlingOn(b) && a != nullptr) {
     a->seStartOnlyReverb(Z2SE_AL_PACHINKO_DRAW);
@@ -696,7 +696,7 @@ void zm_bow_draw_se(daPy_lk_c* b) {
 
 // The bow button let go (port rule): the slingshot fires TP's seed (TP
 // checkUpperItemActionBow). FALSE = not the slingshot (WW's arrow).
-BOOL zm_sling_shoot(daPy_lk_c* b) {
+BOOL ZmSlingShoot(daPy_lk_c* b) {
   if (!ZmSlingOn(b)) {
     return FALSE;
   }
@@ -753,7 +753,7 @@ BOOL zm_sling_shoot(daPy_lk_c* b) {
 // animation (setAnimeEquipItem) for the new button, out of the aim into WW's
 // wait; at its frame WW sets the bow again and daPyRFlg0_UNK80 aims
 // (checkNextBowMode). -1 = not this case.
-int zm_bow_button(daPy_lk_c* b, u8 btn) {
+int ZmBowButton(daPy_lk_c* b, u8 btn) {
   if (btn > 1 || b->mReadyItemBtn > 1 || btn == b->mReadyItemBtn) {
     return -1;
   }

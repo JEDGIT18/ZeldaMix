@@ -116,12 +116,12 @@ void ZmHotSpringHeal(daPy_lk_c* b, ::daAlink_c* a) {
 // TP checkBootsOrArmorHeavy: the boots, or the Magic Armor out of rupees
 // (ww_magicarmor.inc)
 bool ZmWaterHeavy(daPy_lk_c* b) {
-  return b->checkEquipHeavyBoots() || zm_magic_armor_heavy();
+  return b->checkEquipHeavyBoots() || ZmMagicArmorHeavy();
 }
 
 // Returns whether he walks the bottom with something heavy on (boots, or the
 // Magic Armor out of rupees).
-bool zm_boots_water(daPy_lk_c* b) { return s_zm_water_in && ZmWaterHeavy(b); }
+bool ZmBootsWater(daPy_lk_c* b) { return s_zm_water_in && ZmWaterHeavy(b); }
 
 // TP's swim sink (the Iron Boots put on swimming, into the water from the air,
 // spat out): checkSwimUpAction's heavy branch (d_a_alink_swim.inc:539-547)
@@ -132,12 +132,12 @@ bool zm_boots_water(daPy_lk_c* b) { return s_zm_water_in && ZmWaterHeavy(b); }
 // - with its fall damage: WW's own.)
 // Set by ZmBootsWaterPre on the frame a steered sink lands; read once.
 bool s_zm_sink_land = false;
-bool zm_boots_sink_land(daPy_lk_c* b) {
+bool ZmBootsSinkLand(daPy_lk_c* b) {
   if (!s_zm_sink_land) {
     return false;
   }
   s_zm_sink_land = false;
-  if (!zm_boots_water(b)) {
+  if (!ZmBootsWater(b)) {
     return false;
   }
   ::zm::Dev("boots: sink over - plain landing (TP), {:.0f} fallen",
@@ -148,7 +148,7 @@ bool zm_boots_sink_land(daPy_lk_c* b) {
 // changeSwimProc (port rule): with the boots on he doesn't swim - he walks the
 // bottom (TP)
 bool ZmSwimhookNoSwim(daPy_lk_c* b);  // ww_swimhook.inc
-BOOL zm_boots_no_swim(daPy_lk_c* b) {
+BOOL ZmBootsNoSwim(daPy_lk_c* b) {
   // (on his way from a Clawshot shot fired swimming)
   if (ZmSwimhookNoSwim(b)) {
     return TRUE;
@@ -183,7 +183,7 @@ BOOL zm_boots_no_swim(daPy_lk_c* b) {
 
 // checkNewItemChange (port rule): under water only TP's water items
 // (checkAcceptUseItemInWater)
-BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn) {
+BOOL ZmBootsWaterItemOk(daPy_lk_c* b, u8 btn) {
   if (!s_zm_water_in) {
     return TRUE;
   }
@@ -212,7 +212,7 @@ void ZmBootsWaterPre(daPy_lk_c* b) {
         "boots: back from TP's swim proc {:#x} - TP's swim sink (steered)",
         static_cast<int>(a->mProcID));
   }
-  if (!zm_boots_water(b) || a == nullptr) {
+  if (!ZmBootsWater(b) || a == nullptr) {
     s_zm_sink_steer = false;
     // out of the water walk (walked out, boots off, handed over): WW's own fall
     // speed again. WW keeps maxFallSpeed (commonProcInit doesn't reset it): the
@@ -308,7 +308,7 @@ void ZmBootsWaterFrame(daPy_lk_c* b) {
     ::zm::Dev(
         "fall: proc {} y {:.1f} speed.y {:.2f} gravity {:.2f} maxFall {:.2f} waterWalk {} heavy {}",
         static_cast<int>(b->mCurProc), b->current.pos.y, b->speed.y, b->gravity,
-        b->maxFallSpeed, static_cast<int>(zm_boots_water(b)),
+        b->maxFallSpeed, static_cast<int>(ZmBootsWater(b)),
         static_cast<int>(b->checkHeavyStateOn()));
   }
   ZmHotSpringHeal(b, a);

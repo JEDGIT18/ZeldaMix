@@ -379,7 +379,7 @@ BOOL daPy_lk_c::jointBeforeCB(int i_jointNo, J3DTransformInfo* i_transInfo, Quat
             mDoMtx_copy(root_mtx, J3DSys::mCurrentMtx);
         }
     }
-    zm_fp_arm_pose(this, i_jointNo, i_transInfo, i_quat);  // [zeldamix] first-person bow arms
+    ZmFpArmPose(this, i_jointNo, i_transInfo, i_quat);  // [zeldamix] first-person bow arms
     return true;
 }
 
@@ -645,7 +645,7 @@ J3DAnmTexPattern* daPy_lk_c::loadTextureAnimeResource(u32 btpIdx, BOOL isDemo) {
         JKRReadIdxResource(m_tex_anm_heap.m_buffer, 0x1000, btpIdx, dComIfGp_getAnmArchive());
     }
     JKRHeap* oldHeap = setAnimeHeap(m_tex_anm_heap.mpAnimeHeap);
-    btp = ::ww::ww_anm_load_or_empty<J3DAnmTexPattern>(m_tex_anm_heap.m_buffer);
+    btp = ::ww::WwAnmLoadOrEmpty<J3DAnmTexPattern>(m_tex_anm_heap.m_buffer);
     mDoExt_setCurrentHeap(oldHeap);
     return btp;
 }
@@ -960,7 +960,7 @@ J3DAnmTextureSRTKey* daPy_lk_c::loadTextureScrollResource(u32 btkIdx, BOOL isDem
         JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x8000 /* [zeldamix] HD btk size */, btkIdx, dComIfGp_getAnmArchive());
     }
     JKRHeap* oldHeap = setAnimeHeap(m_tex_scroll_heap.mpAnimeHeap);
-    btk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(m_tex_scroll_heap.m_buffer);
+    btk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(m_tex_scroll_heap.m_buffer);
     mDoExt_setCurrentHeap(oldHeap);
     return btk;
 }
@@ -1038,7 +1038,7 @@ void daPy_lk_c::playTextureAnime() {
 
 /* 8010552C-8010558C       .text checkPlayerGuard__9daPy_lk_cCFv */
 BOOL daPy_lk_c::checkPlayerGuard() const {
-    if (zm_ironball_out()) return FALSE; // [zeldamix] TP's Ball and Chain: no shield
+    if (ZmIronballOut()) return FALSE; // [zeldamix] TP's Ball and Chain: no shield
     return mCurProc == daPyProc_CROUCH_DEFENSE_e || checkUpperGuardAnime() || checkGuardSlip();
 }
 
@@ -1207,14 +1207,14 @@ s32 daPy_lk_c::setItemModel() {
                 mpEquipItemBrk->setFrame(fVar1);
             }
         } else if (checkBowItem(mEquipItem)) {
-            zm_bow_model_mtx(this, rHandA_jnt_mtx); // [zeldamix] TP's slingshot sits on the hand its own way
+            ZmBowModelMtx(this, rHandA_jnt_mtx); // [zeldamix] TP's slingshot sits on the hand its own way
         } else if (mEquipItem == daPyItem_UNK102_e) {
             mpEquipItemModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_CHEST_JNT_e));
         }
         if (mSwordAnim.getBckAnm() != NULL && mCurProc != daPyProc_DEMO_TALISMAN_WAIT_e) {
-            zm_item_anim_entry(mSwordAnim, mpEquipItemModel->getModelData(), zm_item_anim_frame(this, m35EC));
+            ZmItemAnimEntry(mSwordAnim, mpEquipItemModel->getModelData(), ZmItemAnimFrame(this, m35EC));
             if (mpSwordModel1 != NULL) {
-                zm_item_anim_entry(mSwordAnim, mpSwordModel1->getModelData(), m35EC);
+                ZmItemAnimEntry(mSwordAnim, mpSwordModel1->getModelData(), m35EC);
             }
         }
         if (mpParachuteFanMorf != NULL) {
@@ -1305,7 +1305,7 @@ s32 daPy_lk_c::setItemModel() {
     if (mCurProc == daPyProc_DEMO_LAST_COMBO_e) {
         mpEquippedShieldModel->setBaseTRMtx(mpCLModel->getBaseTRMtx());
         mDoAud_setLinkShieldType(r27_2, 1);
-    } else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !zm_shield_back(this)) ||
+    } else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !ZmShieldBack(this)) ||
                (mCurProc == daPyProc_DEMO_TOOL_e && mProcVar2.m34D4 == 1) ||
                (checkPlayerGuard() && mEquipItem != dItemNo_SKULL_HAMMER_e) ||
                mCurProc == daPyProc_GUARD_CRASH_e)
@@ -1437,7 +1437,7 @@ s32 daPy_lk_c::setDrawHandModel() {
     } else if (mEquipItem == dItemNo_BOOMERANG_e) {
         lHand_JntNo = HANDS_JNT_WORLD_ROOT_e;
         rHand_JntNo = mRightHandIdx;
-    } else if (mEquipItem == dItemNo_WIND_WAKER_e || zm_crod_out() /* [zeldamix] TP's Dominion Rod */) {
+    } else if (mEquipItem == dItemNo_WIND_WAKER_e || ZmCrodOut() /* [zeldamix] TP's Dominion Rod */) {
         lHand_JntNo = HANDS_JNT_CL_LHANDF_e;
         rHand_JntNo = mRightHandIdx;
     } else if (mEquipItem == dItemNo_HOOKSHOT_e) {
@@ -1470,7 +1470,7 @@ s32 daPy_lk_c::setDrawHandModel() {
     if (checkPlayerGuard()) {
         rHand_JntNo = HANDS_JNT_CL_RHANDC_e;
     }
-    zm_double_hands(this, &lHand_JntNo, &rHand_JntNo); // [zeldamix] Double Clawshot: both hands grip
+    ZmDoubleHands(this, &lHand_JntNo, &rHand_JntNo); // [zeldamix] Double Clawshot: both hands grip
     if (lHand_JntNo == HANDS_JNT_WORLD_ROOT_e) {
         mpLhandShape = mpCLModelData->getJointNodePointer(CL_JNT_CL_LHANDA_e)->getMesh()->getShape();
     } else {
@@ -1733,7 +1733,7 @@ BOOL daPy_lk_c::draw() {
             J3DMaterialAnm* mtlAnm = mtl->getMaterialAnm();
             u8 texNo = mpAnmTexPatternData->getAnmTable()[i].mTexNo;
             mtlAnm->setTexNoAnm(texNo, &m_texNoAnms[i]);
-            if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order
+            if (!::ww::WwClMatIs(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order
                 // Not mouth (i.e. it's eyeL, eyeR, mayuL, or mayuR)
                 mtl = mpCLModelData->getMaterialNodePointer(matID+1);
                 mtlAnm = mtl->getMaterialAnm();
@@ -1742,7 +1742,7 @@ BOOL daPy_lk_c::draw() {
         }
     }
     
-    ::ww::ww_set_tex_mtx_animator(mpCLModelData, mpTexScrollResData, m_texMtxAnm); // [zeldamix] TP J3DModelData API
+    ::ww::WwSetTexMtxAnimator(mpCLModelData, mpTexScrollResData, m_texMtxAnm); // [zeldamix] TP J3DModelData API
     mpAnmTexPatternData->setFrame(m3530);
     mpTexScrollResData->setFrame(m3532);
     g_env_light.setLightTevColorType(mpCLModel, &tevStr);
@@ -2182,9 +2182,9 @@ void daPy_lk_c::setDoStatusBasic() {
     f32 fVar1;
 
     if (dComIfGp_getDoStatus() == dActStts_BLANK_e) {
-        if (zm_ironball_out() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain
-        if (zm_crod_do_status(this)) return; // [zeldamix] TP's Dominion Rod
-        if (zm_cut_down_do_status(this)) return; // [zeldamix] TP's Ending Blow: Finish on A
+        if (ZmIronballOut() && checkModeFlg(ModeFlg_00000004)) { dComIfGp_setDoStatus(dActStts_PUT_AWAY_e); return; } // [zeldamix] TP's Ball and Chain
+        if (ZmCrodDoStatus(this)) return; // [zeldamix] TP's Dominion Rod
+        if (ZmCutDownDoStatus(this)) return; // [zeldamix] TP's Ending Blow: Finish on A
         int direction = getDirectionFromShapeAngle();
         if (checkHeavyStateOn()) {
             fVar1 = m_HIO->mBasic.m.field_0x1C * m_HIO->mMove.m.field_0x80;
@@ -2216,7 +2216,7 @@ void daPy_lk_c::setDoStatusBasic() {
                     dComIfGp_setDoStatus(dActStts_ATTACK_e);
                 }
             }
-        } else if ((checkNoUpperAnime() || zm_rod_out()) && (mEquipItem != daPyItem_NONE_e || zm_tp_item_in_hand(this) /* [zeldamix] TP's Lantern, rod */) &&
+        } else if ((checkNoUpperAnime() || ZmRodOut()) && (mEquipItem != daPyItem_NONE_e || ZmTpItemInHand(this) /* [zeldamix] TP's Lantern, rod */) &&
                    checkModeFlg(ModeFlg_00000004) && mStickDistance <= fVar1)
         {
             if (mEquipItem == daPyItem_BOKO_e) {
@@ -2267,7 +2267,7 @@ void daPy_lk_c::setDoStatus() {
                 dComIfGp_setDoStatus(dActStts_GET_IN_SHIP_e);
             }
         } else if (mpAttnEntryA->mType == fopAc_Attn_TYPE_CARRY_e) {
-            if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && zm_ww_liftable(this, mpAttnActorA)) { // [zeldamix] TP Link's lift rule
+            if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && ZmWwLiftable(this, mpAttnActorA)) { // [zeldamix] TP Link's lift rule
                 if (fopAcM_GetName(mpAttnActorA) == fpcNm_BOKO_e) {
                     dComIfGp_setDoStatus(dActStts_PICK_UP_e);
                 } else {
@@ -2312,8 +2312,8 @@ void daPy_lk_c::setNormalSpeedF(f32 param_1, f32 param_2, f32 param_3, f32 param
     } else {
         dVar10 = mStickDistance * (mMaxNormalSpeed * mStickDistance);
     }
-    dVar10 = zm_carry_speed(this, dVar10); // [zeldamix] TP's slow carry
-    dVar10 = zm_magne_edge_speed(this, dVar10); // [zeldamix] TP's magnet strip edge
+    dVar10 = ZmCarrySpeed(this, dVar10); // [zeldamix] TP's slow carry
+    dVar10 = ZmMagneEdgeSpeed(this, dVar10); // [zeldamix] TP's magnet strip edge
     if (mDemo.getDemoMode() == daPy_demo_c::DEMO_KEEP_e || getSlidePolygon() != NULL) {
         return;
     }
@@ -2471,7 +2471,7 @@ void daPy_lk_c::posMoveFromFootPos() {
     setBeltConveyerPower();
     setWindAtPower();
     f32 f1 = speed.y;
-    if (checkHeavyStateOn() && !zm_boots_water(this)) { // [zeldamix] TP: not under water
+    if (checkHeavyStateOn() && !ZmBootsWater(this)) { // [zeldamix] TP: not under water
         speed.y += gravity * 2.25f;
         if (speed.y < (maxFallSpeed * 1.5f)) {
             speed.y = maxFallSpeed * 1.5f;
@@ -2705,7 +2705,7 @@ BOOL daPy_lk_c::setBodyAngleToCamera() {
     s16 local_18;
 
     if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e) != 0) {
-        bVar1 = zm_calc_subject_angle(this, &local_16, &local_18); // [zeldamix] WW camera's aim turn
+        bVar1 = ZmCalcSubjectAngle(this, &local_16, &local_18); // [zeldamix] WW camera's aim turn
         if (bVar1 != 0) {
             shape_angle.y = local_18;
             current.angle.y = local_18;
@@ -3590,7 +3590,7 @@ void daPy_lk_c::deleteEquipItem(BOOL param_1) {
     
     if (param_1 && (mEquipItem != daPyItem_NONE_e && mEquipItem != daPyItem_BOKO_e)) {
         if (mEquipItem == daPyItem_SWORD_e) {
-            seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
+            seStartOnlyReverb(ZmWoodDrawSe(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
         } else {
             seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
         }
@@ -3701,14 +3701,14 @@ void daPy_lk_c::makeItemType() {
         fopAc_ac_c* boomerang = (fopAc_ac_c*)fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, &current.pos);
         mActorKeepEquip.setData(boomerang);
     } else if (mEquipItem == dItemNo_BOMB_BAG_e) {
-        fopAc_ac_c* bomb = zm_tp_bomb_create(this, mReadyItemBtn) /* [zeldamix] TP's bomb */;
+        fopAc_ac_c* bomb = ZmTpBombCreate(this, mReadyItemBtn) /* [zeldamix] TP's bomb */;
         mActorKeepGrab.setData(bomb);
         mEquipItem = daPyItem_NONE_e;
         if (mActorKeepGrab.getActor() != NULL) {
             setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAIT_e, UPPER_MOVE2_e, 0.0f, 0.0f, -1, 5.0f);
             mActivePlayerBombs++;
             fopAcM_setCarryNow(mActorKeepGrab.getActor(), FALSE);
-            zm_bomb_use(mReadyItemBtn); // [zeldamix] TP's count for that button
+            ZmBombUse(mReadyItemBtn); // [zeldamix] TP's count for that button
             m35C8 = 38.0f; // [zeldamix] TP's bomb put reach (d_a_alink.cpp:14296)
         }
         return;
@@ -3788,15 +3788,15 @@ BOOL daPy_lk_c::changeDragonShield(int param_1) {
 
 /* 8010CD34-8010CFB4       .text checkNewItemChange__9daPy_lk_cFUc */
 BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
-    if (int zl = zm_lantern_button(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern
-    if (int zb = zm_bottle_button(this, i_itemBtn); zb >= 0) return zb; // [zeldamix] TP's bottles
-    if (!zm_boots_water_item_ok(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water
-    if (int zr = zm_rod_button(this, i_itemBtn); zr >= 0) return zr; // [zeldamix] TP's Fishing Rod
-    if (int zs = zm_spinner_button(this, i_itemBtn); zs >= 0) return zs; // [zeldamix] TP's Spinner
-    if (int zi = zm_ironball_button(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain
-    if (int zc = zm_crod_button(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod
-    if (int zw = zm_bow_button(this, i_itemBtn); zw >= 0) return zw; // [zeldamix] TP: another bow combo = another item
-    if (int zh = zm_charm_button(this, i_itemBtn); zh >= 0) return zh; // [zeldamix] the Hero's Charm: worn / not worn
+    if (int zl = ZmLanternButton(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern
+    if (int zb = ZmBottleButton(this, i_itemBtn); zb >= 0) return zb; // [zeldamix] TP's bottles
+    if (!ZmBootsWaterItemOk(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water
+    if (int zr = ZmRodButton(this, i_itemBtn); zr >= 0) return zr; // [zeldamix] TP's Fishing Rod
+    if (int zs = ZmSpinnerButton(this, i_itemBtn); zs >= 0) return zs; // [zeldamix] TP's Spinner
+    if (int zi = ZmIronballButton(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain
+    if (int zc = ZmCrodButton(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod
+    if (int zw = ZmBowButton(this, i_itemBtn); zw >= 0) return zw; // [zeldamix] TP: another bow combo = another item
+    if (int zh = ZmCharmButton(this, i_itemBtn); zh >= 0) return zh; // [zeldamix] the Hero's Charm: worn / not worn
     u16 itemNo = dComIfGp_getSelectItem(i_itemBtn);
 
     if (itemNo == dItemNo_MAGIC_ARMOR_e) {
@@ -3808,7 +3808,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     {
         if (mAcch.ChkGroundHit() && (!daPy_lk_c::checkPlayerFly())) {
             if (itemNo == dItemNo_IRON_BOOTS_e || itemNo == dItemNo_WATER_BOOTS_e) {
-                if (zm_magne_boots_button(this, itemNo)) return TRUE; // [zeldamix] TP: wall/ceiling X drops immediately
+                if (ZmMagneBootsButton(this, itemNo)) return TRUE; // [zeldamix] TP: wall/ceiling X drops immediately
                 procBootsEquip_init(itemNo);
             } else {
                 if (isEsa(itemNo)) {
@@ -3843,7 +3843,7 @@ BOOL daPy_lk_c::checkNewItemChange(u8 i_itemBtn) {
     }
     if (mEquipItem != itemNo && itemNo != dItemNo_NONE_e) {
         if (itemNo == dItemNo_BOMB_BAG_e &&
-            (zm_bombs_full(i_itemBtn) || zm_bomb_num(i_itemBtn) == 0 /* [zeldamix] TP's counts (bomblings: 2) */))
+            (ZmBombsFull(i_itemBtn) || ZmBombNum(i_itemBtn) == 0 /* [zeldamix] TP's counts (bomblings: 2) */))
         {
             seStartSystem(JA_SE_ITEM_TARGET_OUT);
             return false;
@@ -3882,7 +3882,7 @@ BOOL daPy_lk_c::checkItemChangeFromButton() {
                 }
             } else if (doTrigger()) {
                 if (dComIfGp_getDoStatus() == dActStts_PUT_AWAY_e) {
-                    zm_lantern_put_away(this); // [zeldamix] TP's Lantern first
+                    ZmLanternPutAway(this); // [zeldamix] TP's Lantern first
                 }
             }
         } else {
@@ -3897,12 +3897,12 @@ BOOL daPy_lk_c::checkItemChangeFromButton() {
                     return procBottleOpen_init(dItemNo_FAIRY_BOTTLE_e);
                 } else if (doTrigger()) {
                     if (dComIfGp_getDoStatus() == dActStts_PUT_AWAY_e) {
-                        zm_lantern_put_away(this); // [zeldamix] TP's Lantern first
+                        ZmLanternPutAway(this); // [zeldamix] TP's Lantern first
                     }
                 }
             } else if (doTrigger()) {
                 if (dComIfGp_getDoStatus() == dActStts_PUT_AWAY_e) {
-                    zm_lantern_put_away(this); // [zeldamix] TP's Lantern first
+                    ZmLanternPutAway(this); // [zeldamix] TP's Lantern first
                 }
             }
         }
@@ -3943,7 +3943,7 @@ void daPy_lk_c::checkItemAction() {
                 resetActAnimeUpper(UPPER_MOVE2_e, m_HIO->mBasic.m.field_0xC);
             } else {
                 if (frameCtrl.checkPass(m_HIO->mItem.mBoom.m.field_0x14)) {
-                    if (!zm_crod_throw(this) && !zm_puppet_on(this)) throwBoomerang(); // [zeldamix] TP's Dominion Rod
+                    if (!ZmCrodThrow(this) && !ZmPuppetOn(this)) throwBoomerang(); // [zeldamix] TP's Dominion Rod
                 }
             }
         } else if (checkUpperAnime(dRes_INDEX_LKANM_BCK_ROPETHROW_e)) {
@@ -3960,7 +3960,7 @@ void daPy_lk_c::checkItemAction() {
                 (checkUpperAnime(dRes_INDEX_LKANM_BCK_TAKEBOTH_e) && frameCtrl.checkPass(m_HIO->mItem.m.field_0x30 - frameCtrl.getRate())) ||
                 (checkSingleItemEquipAnime() && frameCtrl.checkPass(m_HIO->mItem.m.field_0x20 - frameCtrl.getRate()))))
             {
-                seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
+                seStartOnlyReverb(ZmWoodDrawSe(JA_SE_LK_SW_PUTIN_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
             }
 
             if (std::fabsf(frameCtrl.getRate()) < 0.01f) {
@@ -3996,7 +3996,7 @@ void daPy_lk_c::checkItemAction() {
                 if (mCurProc == daPyProc_DEMO_STAND_ITEM_PUT_e) {
                     resetActAnimeUpper(UPPER_MOVE2_e, -1.0f);
                 } else if (mEquipItem == daPyItem_SWORD_e) {
-                    seStartOnlyReverb(zm_wood_draw_se(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
+                    seStartOnlyReverb(ZmWoodDrawSe(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)
 #if VERSION == VERSION_DEMO
                     setSwordModel();
 #else
@@ -4018,7 +4018,7 @@ cM3dGPla* daPy_lk_c::getSlidePolygon() {
     {
         cM3dGPla* iVar2 = dComIfG_Bgsp()->GetTriPla(mAcch.m_gnd);
         int iVar3 = dComIfG_Bgsp()->GetSpecialCode(mAcch.m_gnd);
-        if (iVar2 != NULL && ::zm::ww_tp_slide_ground(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule
+        if (iVar2 != NULL && ::zm::WwTpSlideGround(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule
             return iVar2;
         }
     }
@@ -4045,8 +4045,8 @@ int daPy_lk_c::orderTalk() {
         fopAcM_orderTalkEvent(this, mpAttnActorA);
         return true;
     }
-    if (zm_trade_talk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)
-    if (zm_midna_ztalk(this)) return true; // [zeldamix] TP's Z: Midna call (ww_midnacall.inc)
+    if (ZmTradeTalk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)
+    if (ZmMidnaZtalk(this)) return true; // [zeldamix] TP's Z: Midna call (ww_midnacall.inc)
     if ((mpAttnEntryX != NULL && ((mpAttnEntryX->mType == fopAc_Attn_TYPE_SPEAK_e ||
                                      ((mpAttnEntryX->mType == fopAc_Attn_TYPE_TALK_e &&
                                        mpAttnActorLockOn == mpAttnActorX))))) &&
@@ -4156,20 +4156,20 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             setDoStatusBasic();
         } else {
             setDoStatus();
-            if (zm_swchain_check(this)) return true; // [zeldamix] TP's chain switches: R takes the chain
-            if (zm_board_check(this)) return true; // [zeldamix] TP's ice leaf: A gets on
-            if (zm_goroncatch_check(this)) return true; // [zeldamix] TP's Goron / goat catch
-            if (zm_horse_check(this)) return true; // [zeldamix] TP's Epona: A gets on
+            if (ZmSwchainCheck(this)) return true; // [zeldamix] TP's chain switches: R takes the chain
+            if (ZmBoardCheck(this)) return true; // [zeldamix] TP's ice leaf: A gets on
+            if (ZmGoroncatchCheck(this)) return true; // [zeldamix] TP's Goron / goat catch
+            if (ZmHorseCheck(this)) return true; // [zeldamix] TP's Epona: A gets on
             if (spActionTrigger() && dComIfGp_getRStatus() == dActStts_GRAB_e) {
                 return procPushPullWait_init(1);
             }
-            if (zm_whistle_check(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)
-            if (zm_pedestal_check(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in
+            if (ZmWhistleCheck(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)
+            if (ZmPedestalCheck(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in
             if (orderTalk()) {
                 return true;
             }
             if (doTrigger()) {
-                if (zm_cut_down_trigger(this)) return true; // [zeldamix] TP's Ending Blow
+                if (ZmCutDownTrigger(this)) return true; // [zeldamix] TP's Ending Blow
                 if (dComIfGp_getDoStatus() == dActStts_ba_sake__dupe_31) {
                     fopAcM_orderZHintEvent(this, dComIfGp_att_getZHint());
                     return true;
@@ -4200,7 +4200,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
                 {
                     return procGrabReady_init();
                 }
-                if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {
+                if (dComIfGp_getDoStatus() == dActStts_UNK43 && !ZmPedestalStrike()) {
                     return procJumpCut_init(0);
                 }
                 if (dComIfGp_getDoStatus() == dActStts_SIDLE_e) {
@@ -4310,7 +4310,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             } else if (dComIfGs_getSelectEquip(1) == dItemNo_NONE_e ||
                        mEquipItem == daPyItem_NONE_e)
             {
-                if (checkModeFlg(ModeFlg_00000001) && !zm_ironball_out()) { // [zeldamix] TP's Ball and Chain: R nothing
+                if (checkModeFlg(ModeFlg_00000001) && !ZmIronballOut()) { // [zeldamix] TP's Ball and Chain: R nothing
                     dComIfGp_setRStatus(dActStts_CROUCH_e);
                     if (spActionButton()) {
                         return procCrouch_init();
@@ -4413,7 +4413,7 @@ void daPy_lk_c::setShieldGuard() {
             }
         }
     }
-    if (checkPlayerGuard() || zm_ironball_blocks(this)) { // [zeldamix] TP's held ball blocks
+    if (checkPlayerGuard() || ZmIronballBlocks(this)) { // [zeldamix] TP's held ball blocks
         mCyl.OnTgShield();
     } else {
         mCyl.OffTgShield();
@@ -4575,7 +4575,7 @@ void daPy_lk_c::setFrontWallType() {
         return;
     }
     mFrontWallType = 1;
-    if (!mAcch.ChkWallHit() && !checkModeFlg(ModeFlg_HOOKSHOT | ModeFlg_PUSHPULL) && !zm_push_wall_near(this)) { // [zeldamix] TP push walls
+    if (!mAcch.ChkWallHit() && !checkModeFlg(ModeFlg_HOOKSHOT | ModeFlg_PUSHPULL) && !ZmPushWallNear(this)) { // [zeldamix] TP push walls
         return;
     }
     if (checkGrabWear()) {
@@ -4590,7 +4590,7 @@ void daPy_lk_c::setFrontWallType() {
         start.set(current.pos.x, current.pos.y + mAcchCir[i].GetWallH(), current.pos.z);
         end.set(start.x + (sin * (25.0f + radius)), start.y, start.z + (cos * (25.0f + radius)));
         mLinkLinChk.Set(&start, &end, this);
-        if (dComIfG_Bgsp()->LineCross(&mLinkLinChk) && !((checkModeFlg(ModeFlg_PUSHPULL) || zm_push_wall_near(this)) && std::abs(dComIfG_Bgsp()->GetTriPla(mLinkLinChk)->GetNP()->y) > 0.05f)) { // [zeldamix] TP turn switches
+        if (dComIfG_Bgsp()->LineCross(&mLinkLinChk) && !((checkModeFlg(ModeFlg_PUSHPULL) || ZmPushWallNear(this)) && std::abs(dComIfG_Bgsp()->GetTriPla(mLinkLinChk)->GetNP()->y) > 0.05f)) { // [zeldamix] TP turn switches
             break;
         }
     }
@@ -4722,13 +4722,13 @@ void daPy_lk_c::setFrontWallType() {
             }
         }
     }
-    start.set(current.pos.x, current.pos.y + (0.1f + zm_ledge_max(this)), current.pos.z);
+    start.set(current.pos.x, current.pos.y + (0.1f + ZmLedgeMax(this)), current.pos.z);
     end.set(start.x + (sin * (50.0f + radius)), start.y, start.z + (cos * (50.0f + radius)));
     mLinkLinChk.Set(&start, &end, this);
     BOOL cVar8 = dComIfG_Bgsp()->LineCross(&mLinkLinChk);
     if (!cVar8) {
         mRoofChk.SetPos(current.pos);
-        if ((dComIfG_Bgsp()->RoofChk(&mRoofChk) - current.pos.y) > 10.0f + zm_ledge_max(this)) {
+        if ((dComIfG_Bgsp()->RoofChk(&mRoofChk) - current.pos.y) > 10.0f + ZmLedgeMax(this)) {
             cVar8 = FALSE;
         } else {
             cVar8 = TRUE;
@@ -4752,7 +4752,7 @@ void daPy_lk_c::setFrontWallType() {
     }
     start.set(
         m3724.x - 15.0f * wall_plane->GetNP()->x,
-        current.pos.y + (zm_ledge_max(this) + 0.1f),
+        current.pos.y + (ZmLedgeMax(this) + 0.1f),
         m3724.z - 15.0f * wall_plane->GetNP()->z
     );
     mGndChk.SetPos(&start);
@@ -4780,12 +4780,12 @@ void daPy_lk_c::setFrontWallType() {
         if (((ground_y - mAcch.GetGroundH()) > 125.0f) && (mCurProc != daPyProc_HOOKSHOT_FLY_e || fVar3 < 100.0f)) {
             mFrontWallType = 7;
         }
-    } else if (fVar3 >= 0.1f + zm_ledge_max(this)) {
+    } else if (fVar3 >= 0.1f + ZmLedgeMax(this)) {
         // TODO?
-    } else if (!checkGrabAnime() || !(fVar3 >= 0.1f + zm_step_max(this))) {
+    } else if (!checkGrabAnime() || !(fVar3 >= 0.1f + ZmStepMax(this))) {
         if (fVar3 < 27.09f) {
             return;
-        } else if (fVar3 < zm_step_max(this) + 0.1f) {
+        } else if (fVar3 < ZmStepMax(this) + 0.1f) {
             mFrontWallType = 6;
         } else if (fVar3 < m_HIO->mWallCatch.m.field_0x10 + 0.1f) {
             mFrontWallType = 7;
@@ -4951,7 +4951,7 @@ BOOL daPy_lk_c::changeWaitProc() {
 
 /* 80110028-8011029C       .text changeLandProc__9daPy_lk_cFf */
 BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
-    if (zm_boots_sink_land(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water
+    if (ZmBootsSinkLand(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water
     f32 dVar7 = m35F0 - current.pos.y;
     int direction = getDirectionFromAngle(current.angle.y - shape_angle.y);
     BOOL bVar2;
@@ -4974,7 +4974,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
         }
     } else {
         if (mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
-            !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd) && // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
+            !::zm::WwTpNoLandDmgPoly(mCurrAttributeCode, mAcch.m_gnd) && // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
             ((dVar7 >= (100.0f * m_HIO->mFall.m.field_0x14))))
         {
             if (dVar7 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
@@ -4986,7 +4986,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
         if (((dVar7 >= (0.5f * (m_HIO->mFall.m.field_0x14 * 100.0f))) &&
              !checkBossGomaStage()) &&
             mCurrAttributeCode != dBgS_Attr_GIANT_FLOWER_e &&
-            !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
+            !::zm::WwTpNoLandDmgPoly(mCurrAttributeCode, mAcch.m_gnd)) // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
         {
             procLandDamage_init(0);
         } else {
@@ -5005,7 +5005,7 @@ BOOL daPy_lk_c::changeLandProc(f32 i_anmSpeed) {
 #if VERSION == VERSION_DEMO
 void daPy_lk_c::setDamagePoint(f32 amount) {
     if (!checkNoDamageMode()) {
-        zm_damage_point(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)
+        ZmDamagePoint(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)
     } else {
         seStartMapInfo(JA_SE_LK_MGC_SHIELD_DEF);
     }
@@ -5016,7 +5016,7 @@ void daPy_lk_c::setDamagePoint(f32 amount) {
 /* 8011029C-80110338       .text setDamagePoint__9daPy_lk_cFf */
 BOOL daPy_lk_c::setDamagePoint(f32 amount) {
     if (!checkNoDamageMode()) {
-        zm_damage_point(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)
+        ZmDamagePoint(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)
         if (amount < 0.0f) {
             offNoResetFlg1(daPyFlg1_SOUP_POWER_UP);
 #if VERSION > VERSION_JPN
@@ -5082,7 +5082,7 @@ BOOL daPy_lk_c::checkElecReturnDamage(dCcD_GObjInf* param_1, cXyz* param_2) {
 s32 daPy_lk_c::checkWallAtributeDamage(dBgS_AcchCir* param_1) {
     if (param_1->ChkWallHit() && dComIfG_Bgsp()->ChkPolySafe(*param_1)) {
         int attrib_code = dComIfG_Bgsp()->GetAttributeCode(*param_1);
-        if (zm_tp_damage_poly(*param_1)) { /* [zeldamix] TP's damage walls */
+        if (ZmTpDamagePoly(*param_1)) { /* [zeldamix] TP's damage walls */
             return dBgS_Attr_DAMAGE_e;
         }
     }
@@ -5124,7 +5124,7 @@ BOOL daPy_lk_c::changeDamageProc() {
         return FALSE;
     }
     
-    if (zm_freeze_check(this)) return TRUE; // [zeldamix] TP's freezing ice (ww_freezefire.inc)
+    if (ZmFreezeCheck(this)) return TRUE; // [zeldamix] TP's freezing ice (ww_freezefire.inc)
     BOOL r30;
     int damage;
     s32 attribCode = dBgS_Attr_NORMAL_e;
@@ -5148,7 +5148,7 @@ BOOL daPy_lk_c::changeDamageProc() {
     }
     
     if (!checkModeFlg(ModeFlg_DAMAGE) && mDamageWaitTimer == 0) {
-        if (mAcch.ChkGroundHit() && zm_tp_damage_poly(mAcch.m_gnd) /* [zeldamix] TP's damage floors */) {
+        if (mAcch.ChkGroundHit() && ZmTpDamagePoly(mAcch.m_gnd) /* [zeldamix] TP's damage floors */) {
             attribCode = dBgS_Attr_DAMAGE_e; // [zeldamix] (TP's surface code can be anything)
         } else {
             for (int i = 0; attribCode == dBgS_Attr_NORMAL_e && i < ARRAY_SSIZE(mAcchCir); i++) {
@@ -5164,7 +5164,7 @@ BOOL daPy_lk_c::changeDamageProc() {
         r30 = FALSE;
         damage = mStts.GetDmg();
         if (mCyl.ChkTgHit() && mCyl.GetTgHitGObj() && mCyl.GetTgHitGObj()->GetAtType() == AT_TYPE_BOMB) {
-            damage = int(zm_tp_bomb_damage()); // [zeldamix] TP's bomb damage
+            damage = int(ZmTpBombDamage()); // [zeldamix] TP's bomb damage
         }
     }
     
@@ -5172,9 +5172,9 @@ BOOL daPy_lk_c::changeDamageProc() {
     if (mCyl.ChkTgHit()) {
         dCcD_GObjInf* gobj = mCyl.GetTgHitGObj();
         if (gobj) {
-            spl = ::ww::zm_tp_at_spl(gobj->GetAtSpl()) /* [zeldamix] TP attack class */;
+            spl = ::ww::ZmTpAtSpl(gobj->GetAtSpl()) /* [zeldamix] TP attack class */;
         } else {
-            spl = ::ww::zm_tp_at_spl(mStts.GetAtSpl()) /* [zeldamix] TP attack class */;
+            spl = ::ww::ZmTpAtSpl(mStts.GetAtSpl()) /* [zeldamix] TP attack class */;
         }
     } else {
         spl = dCcG_At_Spl_UNK0;
@@ -5194,7 +5194,7 @@ BOOL daPy_lk_c::changeDamageProc() {
             } else if (attribCode == dBgS_Attr_ELECTRICITY_e) {
                 setDamageElecEmitter();
             }
-            if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && zm_tp_elec_hit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material
+            if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && ZmTpElecHit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material
                 if (checkModeFlg(ModeFlg_ROPE)) {
                     return procElecDamage_init(NULL);
                 } else if (checkModeFlg(ModeFlg_SWIM)) {
@@ -5244,7 +5244,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                 changePlayer(this);
                 setDamagePoint(-damage);
                 fopAc_ac_c* grab_actor = mActorKeepGrab.getActor();
-                if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && zm_tp_elec_hit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material
+                if (daPy_dmEcallBack_c::checkElec() && mCyl.ChkTgHit() && ZmTpElecHit(mCyl.GetTgHitGObj())) { // [zeldamix] TP: this blow's material
                     if (procElecDamage_init(NULL)) {
                         return TRUE;
                     }
@@ -5263,7 +5263,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                     grab_actor->shape_angle.x = 0x2000;
                     return procLargeDamage_init(-4, 1, 0, 0);
                 }
-                if (zm_tp_ice_hit(mCyl.GetTgHitGObj()) && zm_freeze_hit(this, spl)) return TRUE; // [zeldamix] TP's ice blows
+                if (ZmTpIceHit(mCyl.GetTgHitGObj()) && ZmFreezeHit(this, spl)) return TRUE; // [zeldamix] TP's ice blows
                 if (spl == 7 || spl == 2 || spl == 10) {
                     return procLargeDamage_init(-6, 0, 0, 0);
                 }
@@ -5275,8 +5275,8 @@ BOOL daPy_lk_c::changeDamageProc() {
                 }
                 setDashDamage();
             } else {
-                u8 hitSe = ::zm::ww_hit_se_from_tp(mCyl.GetTgHitObjSe()); // [zeldamix] TP hit sound type
-                if (zm_tpshield_guard(this)) { // [zeldamix] TP: a wooden shield's guard sound
+                u8 hitSe = ::zm::WwHitSeFromTp(mCyl.GetTgHitObjSe()); // [zeldamix] TP hit sound type
+                if (ZmTpshieldGuard(this)) { // [zeldamix] TP: a wooden shield's guard sound
                 } else if (hitSe == dCcG_SE_UNK6) {
                     seStartOnlyReverb(JA_SE_OBJ_COL_N_BDY_MPLT);
                 } else if (hitSe == dCcG_SE_UNK2 || hitSe == dCcG_SE_METAL) {
@@ -5287,7 +5287,7 @@ BOOL daPy_lk_c::changeDamageProc() {
                     seStartOnlyReverb(JA_SE_OBJ_COL_SWM_NSWL);
                 }
                 
-                if (zm_ironball_out()) return zm_ironball_guard(this); // [zeldamix] TP's held ball took it
+                if (ZmIronballOut()) return ZmIronballGuard(this); // [zeldamix] TP's held ball took it
                 if (mCurProc == daPyProc_CROUCH_DEFENSE_e) {
                     return procCrouchDefenseSlip_init();
                 } else {
@@ -5370,7 +5370,7 @@ BOOL daPy_lk_c::changeAutoJumpProc() {
                         }
                         return procAutoJump_init();
                     }
-                    if (pcVar4 != NULL && zm_tp_hang_catch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)
+                    if (pcVar4 != NULL && ZmTpHangCatch(this, dVar11) && std::abs(pcVar4->GetNP()->y) <= 0.05f && // [zeldamix] no ledge catch from a slide (TP)
                         dComIfG_Bgsp()->GetWallCode(mLinkLinChk) != 2 && dVar11 < -125.0f &&
                         mWaterY - current.pos.y < -125.0f && current.pos.y - m35D4 > 125.0f)
                     {
@@ -5472,7 +5472,7 @@ BOOL daPy_lk_c::changeDemoProc() {
         onNoResetFlg0(daPyFlg0_UNK100000);
         fopAc_ac_c* grab_actor = mActorKeepGrab.getActor();
         if (grab_actor != NULL) {
-            if (zm_grab_stts(grab_actor, fopAcStts_UNK10000_e) && !zm_grab_special_heavy(this)) {
+            if (ZmGrabStts(grab_actor, fopAcStts_UNK10000_e) && !ZmGrabSpecialHeavy(this)) {
                 return procGrabThrow_init(0);
             } else {
                 return procGrabPut_init();
@@ -5651,7 +5651,7 @@ BOOL daPy_lk_c::checkRestHPAnime() {
 /* 80111EFC-80111F5C       .text checkHeavyStateOn__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkHeavyStateOn() {
     if (!dComIfGp_event_runCheck() && !checkPlayerDemoMode() &&
-        (getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || zm_ironball_out() || zm_magic_armor_heavy()) /* [zeldamix] TP's Ball and Chain, Magic Armor */
+        (getHeavyStateAndBoots() || checkGrabSpecialHeavyState() || ZmIronballOut() || ZmMagicArmorHeavy()) /* [zeldamix] TP's Ball and Chain, Magic Armor */
     ) {
         return TRUE;
     }
@@ -5735,7 +5735,7 @@ BOOL daPy_lk_c::checkSubjectEnd(BOOL i_playSound) {
 
 /* 80112280-80112330       .text checkGuardAccept__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkGuardAccept() {
-    if (checkModeFlg(ModeFlg_00000040) && !checkBowAnime() && !zm_ironball_out()) { // [zeldamix] TP's Ball and Chain: no shield
+    if (checkModeFlg(ModeFlg_00000040) && !checkBowAnime() && !ZmIronballOut()) { // [zeldamix] TP's Ball and Chain: no shield
         if (dStage_stagInfo_GetSTType(dComIfGp_getStageStagInfo()) != dStageType_MISC_e ||
             strcmp(dComIfGp_getStartStageName(), "Ojhous") == 0 ||
             strcmp(dComIfGp_getStartStageName(), "Orichh") == 0)
@@ -5914,7 +5914,7 @@ BOOL daPy_lk_c::commonProcInit(daPy_PROC proc) {
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
         mSwordAnim.changeBckOnly(getItemAnimeResource(dRes_INDEX_LKANM_BCK_HAMMERDAM_e));
     } else if (checkBowItem(mEquipItem) && !checkBowAnime()) {
-        mSwordAnim.changeBckOnly(zm_bow_item_anime(this, dRes_INDEX_LKANM_BCK_ARROWRELORDA_e));
+        mSwordAnim.changeBckOnly(ZmBowItemAnime(this, dRes_INDEX_LKANM_BCK_ARROWRELORDA_e));
     }
     
     m35E8 = 0.0f;
@@ -5959,7 +5959,7 @@ BOOL daPy_lk_c::procScope() {
         if (mEquipItem == dItemNo_TELESCOPE_e) deleteEquipItem(FALSE); // [zeldamix] nothing left in his hand
         procWait_init();
     } else {
-        if (zm_telescope_look(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view
+        if (ZmTelescopeLook(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view
             current.angle.y = shape_angle.y;
         } else if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {
             shape_angle.y = fopCamM_GetAngleY(dComIfGp_getCamera(mCameraInfoIdx));
@@ -6471,9 +6471,9 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
     current.angle.y = cM_atan2s(damage_vec->x, damage_vec->z);
     dCcD_GObjInf* tgHitObj = mCyl.GetTgHitGObj();
     f32 dVar5;
-    if (tgHitObj != NULL && (::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK5 ||
-                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK6 ||
-                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK7))
+    if (tgHitObj != NULL && (::ww::ZmTpAtSpl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK5 ||
+                             ::ww::ZmTpAtSpl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK6 ||
+                             ::ww::ZmTpAtSpl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK7))
     {
         setSingleMoveAnime(
             ANM_DIFENCEA,
@@ -6489,7 +6489,7 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
         m35A4 = m_HIO->mNockback.m.field_0x20;
         m35A8 = m_HIO->mNockback.m.field_0x24;
         m35AC = m_HIO->mNockback.m.field_0x28;
-        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
+        ZmGuardSlipTp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         dVar5 = cM_rnd();
         mProcVar6.m3570 = dVar5 < 0.2f ? 1 : 0;
     } else {
@@ -6501,7 +6501,7 @@ BOOL daPy_lk_c::procCrouchDefenseSlip_init() {
         m35A4 = m_HIO->mGuard.m.field_0x1C;
         m35A8 = m_HIO->mGuard.m.field_0x20;
         m35AC = m_HIO->mGuard.m.field_0x24;
-        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
+        ZmGuardSlipTp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = 0;
     }
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
@@ -7493,7 +7493,7 @@ BOOL daPy_lk_c::procVerticalJump_init() {
     }
     mNormalSpeed = 0.0f;
     speed.y = 0.0f;
-    zm_vjump_init(this); // [zeldamix] a hop for ledges above WW's reach
+    ZmVjumpInit(this); // [zeldamix] a hop for ledges above WW's reach
     return true;
 }
 
@@ -7501,7 +7501,7 @@ BOOL daPy_lk_c::procVerticalJump_init() {
 BOOL daPy_lk_c::procVerticalJump() {
     int iVar1;
 
-    zm_vjump_rise(this); // [zeldamix] the hop up to a ledge above WW's reach
+    ZmVjumpRise(this); // [zeldamix] the hop up to a ledge above WW's reach
     cLib_addCalcAngleS(&shape_angle.y, mProcVar2.m34D4, 2, 0x1000, 0x400);
     current.angle.y = shape_angle.y;
     if (mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {
@@ -7576,7 +7576,7 @@ BOOL daPy_lk_c::procDamage_init() {
         setFootEffectPosType(1);
     }
     mNormalSpeed =
-        (m_HIO->mDam.mDamage.m.field_0x10 * damage_vec->absXZ()) + m_HIO->mDam.mDamage.m.field_0xC; zm_knock_cap(this); // [zeldamix] TP's knock speed cap
+        (m_HIO->mDam.mDamage.m.field_0x10 * damage_vec->absXZ()) + m_HIO->mDam.mDamage.m.field_0xC; ZmKnockCap(this); // [zeldamix] TP's knock speed cap
     voiceStart(2);
     seStartOnlyReverb(JA_SE_LK_DAMAGE_NORMAL);
     mProcVar6.mDamageAnm = anm;
@@ -8183,13 +8183,13 @@ BOOL daPy_lk_c::procLavaDamage() {
 
 /* 80118C58-80118E6C       .text procElecDamage_init__9daPy_lk_cFPC4cXyz */
 BOOL daPy_lk_c::procElecDamage_init(const cXyz* param_1) {
-    if (!zm_elec_event(this)) { // [zeldamix] TP's
+    if (!ZmElecEvent(this)) { // [zeldamix] TP's
         return false;
     }
     mDemo.setSpecialDemoType();
     int iVar2 = checkShipRideUseItem(0);
     if (checkModeFlg(ModeFlg_SWIM)) {
-        zm_elec_swim(this); /* [zeldamix] under the surface he stays there */ current.pos.y += m35C4;
+        ZmElecSwim(this); /* [zeldamix] under the surface he stays there */ current.pos.y += m35C4;
         mProcVar2.m34D4 = 1;
         swimOutAfter(1);
     } else {
@@ -8206,7 +8206,7 @@ BOOL daPy_lk_c::procElecDamage_init(const cXyz* param_1) {
     speed.y = 0.0f;
     setSingleMoveAnime(ANM_DAMBIRI, m_HIO->mDam.mElecDamage.m.field_0x4, 0.0f, -1, m_HIO->mDam.mElecDamage.m.field_0x8);
     mDamageWaitTimer = m_HIO->mDam.m.field_0x0;
-    mProcVar0.m34D0 = zm_elec_start(this, param_1 != 0); // [zeldamix] TP's time, camera
+    mProcVar0.m34D0 = ZmElecStart(this, param_1 != 0); // [zeldamix] TP's time, camera
     if (param_1 != 0) {
         m370C = current.pos - *param_1;
         mProcVar3.m34D6 = 1;
@@ -8231,7 +8231,7 @@ BOOL daPy_lk_c::procElecDamage() {
         mProcVar0.m34D0--;
     } else {
         endDemoMode();
-        const int zmEnd = zm_elec_end(this); // [zeldamix] its event ended; TP: thrown in the air or by a large blow
+        const int zmEnd = ZmElecEnd(this); // [zeldamix] its event ended; TP: thrown in the air or by a large blow
         if (zmEnd == 2) return true;
         if (zmEnd == 1) {
             checkNextMode(0);
@@ -8263,9 +8263,9 @@ BOOL daPy_lk_c::procGuardSlip_init() {
     }
 
     dCcD_GObjInf* tgHitObj = mCyl.GetTgHitGObj();
-    if (tgHitObj != NULL && (::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK5 ||
-                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK6 ||
-                             ::ww::zm_tp_at_spl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK7))
+    if (tgHitObj != NULL && (::ww::ZmTpAtSpl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK5 ||
+                             ::ww::ZmTpAtSpl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK6 ||
+                             ::ww::ZmTpAtSpl(tgHitObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK7))
     {
         setSingleMoveAnime(anm, m_HIO->mNockback.m.field_0x8, m_HIO->mNockback.m.field_0xC, m_HIO->mNockback.m.field_0x0, m_HIO->mNockback.m.field_0x10);
         mNormalSpeed = (m_HIO->mNockback.m.field_0x18 * damage_vec->absXZ()) +
@@ -8275,7 +8275,7 @@ BOOL daPy_lk_c::procGuardSlip_init() {
         m35A4 = m_HIO->mNockback.m.field_0x20;
         m35A8 = m_HIO->mNockback.m.field_0x24;
         m35AC = m_HIO->mNockback.m.field_0x28;
-        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
+        ZmGuardSlipTp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = cM_rnd() < 0.2f ? 1 : 0;
     } else {
         setSingleMoveAnime(anm, m_HIO->mGuard.m.field_0x4, m_HIO->mGuard.m.field_0x8, m_HIO->mGuard.m.field_0x0, m_HIO->mGuard.m.field_0xC);
@@ -8285,7 +8285,7 @@ BOOL daPy_lk_c::procGuardSlip_init() {
         m35A4 = m_HIO->mGuard.m.field_0x1C;
         m35A8 = m_HIO->mGuard.m.field_0x20;
         m35AC = m_HIO->mGuard.m.field_0x24;
-        zm_guard_slip_tp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
+        ZmGuardSlipTp(this); // [zeldamix] TP's guard slip: speed by attack class, TP's slow-down
         mProcVar6.m3570 = 0;
     }
     if (mEquipItem == dItemNo_SKULL_HAMMER_e) {
@@ -8586,7 +8586,7 @@ BOOL daPy_lk_c::procNotUse() {
         } else {
             msg_class* msg_p = fopMsgM_SearchByID(mGameOverId);
             if (msg_p != 0) {
-                if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
+                if (::zm::WwMsgStatus(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
                     if (m3624 == 0xf0c && 0 == 1) {
                         // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_CONTINUES_e)
                         m3624 = 0xf10;
@@ -8595,7 +8595,7 @@ BOOL daPy_lk_c::procNotUse() {
                     } else {
                         // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_ENDS_e)
                     }
-                } else if (::zm::ww_msg_status(msg_p) == fopMsgStts_BOX_CLOSED_e) {
+                } else if (::zm::WwMsgStatus(msg_p) == fopMsgStts_BOX_CLOSED_e) {
                     // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_DESTROYED_e)
                     if (item != NULL && (fopAcM_GetName(item) == fpcNm_ITEM_e || fopAcM_GetName(item) == fpcNm_Demo_Item_e)) {
                         item->dead();
@@ -8995,7 +8995,7 @@ void daPy_lk_c::setNeckAngle() {
         r23_2 = NULL;
     }
 
-    if (zm_puppet_look(this, &spA0)) { // [zeldamix] TP's event: what he looks at
+    if (ZmPuppetLook(this, &spA0)) { // [zeldamix] TP's event: what he looks at
         sp18 = &spA0;
         r28 = true;
     } else if (dComIfGp_checkPlayerStatus1(0, daPyStts1_WIND_WAKER_CONDUCT_e)) {
@@ -9121,10 +9121,10 @@ void daPy_lk_c::setNeckAngle() {
         } else if (r27 < -10000) {
             r27 = -10000;
         }
-        if (r23_3 > zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
-            r23_3 = zm_neck_max_h(this, m_HIO->mShip.m.field_0x0);
-        } else if (r23_3 < -zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
-            r23_3 = -zm_neck_max_h(this, m_HIO->mShip.m.field_0x0);
+        if (r23_3 > ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0)) {
+            r23_3 = ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0);
+        } else if (r23_3 < -ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0)) {
+            r23_3 = -ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0);
         }
         if (checkModeFlg(ModeFlg_00000080) && m_anm_heap_upper[UPPER_MOVE0_e].mIdx != dRes_INDEX_LKANM_BCK_DASHKAZE_e &&
             m_anm_heap_upper[UPPER_MOVE1_e].mIdx != dRes_INDEX_LKANM_BCK_DASHKAZE_e)
@@ -9184,10 +9184,10 @@ void daPy_lk_c::setNeckAngle() {
     cLib_addCalcAngleS(&m3564.y, r23, 3, 0x1000, 0x100);
     if (checkModeFlg(ModeFlg_00000080)) {
         s16 r4 = r25_3 + m3564.y;
-        if (r4 > zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
-            m3564.y = zm_neck_max_h(this, m_HIO->mShip.m.field_0x0) - r25_3;
-        } else if (r4 < -zm_neck_max_h(this, m_HIO->mShip.m.field_0x0)) {
-            m3564.y = -(zm_neck_max_h(this, m_HIO->mShip.m.field_0x0) + r25_3);
+        if (r4 > ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0)) {
+            m3564.y = ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0) - r25_3;
+        } else if (r4 < -ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0)) {
+            m3564.y = -(ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0) + r25_3);
         }
     }
     if (mCurProc != daPyProc_DAMAGE_e) {
@@ -9598,7 +9598,7 @@ void daPy_lk_c::setWorldMatrix() {
         mDoMtx_stack_c::transM(0.0f, 0.0f, -20.5f);
         bVar1 = false;
     } else {
-        zm_magne_concat(this); // [zeldamix] TP's magnets: his model on the surface
+        ZmMagneConcat(this); // [zeldamix] TP's magnets: his model on the surface
         mDoMtx_stack_c::ZXYrotM(shape_angle.x, shape_angle.y + m34EC, shape_angle.z);
         bVar1 = false;
     }
@@ -9633,10 +9633,10 @@ void daPy_lk_c::setAtParam(u32 type, int atp, dCcG_At_Spl spl, u8 se, u8 hitMark
     }
     for (int i = 0; i < ARRAY_SIZE(mAtCps); i++, cps++) {
         cps->SetAtType(type);
-        cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::zm_tp_sword_atp(atp, int(spl)) : atp); // [zeldamix] TP Link's power
-        cps->SetAtMtrl(type == AT_TYPE_SWORD ? ::zm::ww_tp_sword_mtrl() : u8(::dCcD_MTRL_NONE)); // [zeldamix] TP's light sword rule
+        cps->SetAtAtp(type == AT_TYPE_SWORD ? ::ww::ZmTpSwordAtp(atp, int(spl)) : atp); // [zeldamix] TP Link's power
+        cps->SetAtMtrl(type == AT_TYPE_SWORD ? ::zm::WwTpSwordMtrl() : u8(::dCcD_MTRL_NONE)); // [zeldamix] TP's light sword rule
         cps->SetAtSpl(spl);
-        cps->SetAtSe(zm_wood_se(::zm::ww_hit_se_to_tp(se))); // [zeldamix] TP: Wooden Sword hits sound wood // [zeldamix] TP hit sound type
+        cps->SetAtSe(ZmWoodSe(::zm::WwHitSeToTp(se))); // [zeldamix] TP: Wooden Sword hits sound wood // [zeldamix] TP hit sound type
         cps->SetAtHitMark(hitMark);
         cps->SetR(radius);
     }
@@ -9774,7 +9774,7 @@ f32 daPy_lk_c::getBlurTopRate() {
 
 /* 8011D788-8011EC0C       .text setCollision__9daPy_lk_cFv */
 void daPy_lk_c::setCollision() {
-    if (zm_horse_no_collision(this)) { mCyl.ClrTgHit(); mCyl.ClrCoHit(); return; } // [zeldamix] TP rides Epona: TP's colliders only
+    if (ZmHorseNoCollision(this)) { mCyl.ClrTgHit(); mCyl.ClrCoHit(); return; } // [zeldamix] TP rides Epona: TP's colliders only
     MtxP root_jnt_mtx = mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e);
     MtxP ltoe_jnt_mtx = mpCLModel->getAnmMtx(CL_JNT_LTOE_JNT_e);
     MtxP rtoe_jnt_mtx = mpCLModel->getAnmMtx(CL_JNT_RTOE_JNT_e);
@@ -10089,7 +10089,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mAtCyl);
         dComIfG_Ccsp()->SetMass(&mAtCyl, 1);
-        zm_spin_sphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)
+        ZmSpinSphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)
         int i;
         dCcD_Cps* pdVar21 = &mAtCps[0];
         for (i = 0; i < 3; i++, pdVar21++) {
@@ -10121,7 +10121,7 @@ void daPy_lk_c::setCollision() {
         }
         mAtCyl.ResetAtHit();
         mAtCyl.OffAtSetBit();
-        zm_spin_sphere_off(); // [zeldamix] TP's spin reach
+        ZmSpinSphereOff(); // [zeldamix] TP's spin reach
         offNoResetFlg0(daPyFlg0_CUT_AT_FLG);
         m331C.remove();
         m332C.remove();
@@ -10167,7 +10167,7 @@ void daPy_lk_c::setCollision() {
                 JPABaseEmitter* emitter = dComIfGp_particle_setP1(dPa_name::ID_AK_JN_UCHIWAWIND01, &sp88);
                 if (emitter != NULL) {
                     emitter->setGlobalRTMatrix(mDoMtx_stack_c::get());
-                    emitter->setGlobalPrmColor(zm_actor_k0().r, zm_actor_k0().g, zm_actor_k0().b);
+                    emitter->setGlobalPrmColor(ZmActorK0().r, ZmActorK0().g, ZmActorK0().b);
                 }
             } else {
                 sp88.y += 70.0f;
@@ -10213,7 +10213,7 @@ void daPy_lk_c::setCollision() {
         mFanWindCps.SetR(in_f31);
         dComIfG_Ccsp()->Set(&mFanWindCps);
         dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);
-        ::zm::fan_wind_cps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)
+        ::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cpp)
     } else {
         mFanWindCps.ResetAtHit();
     }
@@ -10230,7 +10230,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mFanWindSph);
         dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);
-        ::zm::fan_wind_sph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)
+        ::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cpp)
         m353A--;
     } else {
         mFanWindSph.ResetAtHit();
@@ -10602,7 +10602,7 @@ void daPy_lk_c::setStickData() {
                 m34DC = CPad_GET_STICK_ANGLE(0) + 0x8000;
             }
             m34E8 = m34DC + dCam_getControledAngleY(dComIfGp_getCamera(mCameraInfoIdx));
-            m34E8 = zm_magne_stick_angle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame
+            m34E8 = ZmMagneStickAngle(this, m34E8); // [zeldamix] TP's magnets: stick in the surface frame
             u8 bVar2 = dComIfGp_getButtonActionMode();
             bool bVar1 = false;
             if (CPad_CHECK_TRIG_B(0)) {
@@ -10768,7 +10768,7 @@ BOOL daPy_lk_c::checkLavaFace(cXyz* oldPos, int attributeCode) {
             m35D4 = -G_CM3D_F_INF;
         }
         if (m35D4 > current.pos.y) {
-            attributeCode = zm_tp_lava_void_code(mLavaGndChk); // [zeldamix] TP's lava / void
+            attributeCode = ZmTpLavaVoidCode(mLavaGndChk); // [zeldamix] TP's lava / void
         } else {
             return FALSE;
         }
@@ -10796,7 +10796,7 @@ void daPy_lk_c::checkFallCode() {
 
     if (m3580 == 4 || -G_CM3D_F_INF == mAcch.GetGroundH()) {
         BOOL bVar4 = mWaterY > mAcch.GetGroundH() ? TRUE : FALSE;
-        if (((!bVar4 && checkModeFlg(ModeFlg_MIDAIR) && !checkModeFlg(ModeFlg_HOOKSHOT) && m35F4 - current.pos.y > zm_tp_void_drop() /* [zeldamix] TP's drop */) ||
+        if (((!bVar4 && checkModeFlg(ModeFlg_MIDAIR) && !checkModeFlg(ModeFlg_HOOKSHOT) && m35F4 - current.pos.y > ZmTpVoidDrop() /* [zeldamix] TP's drop */) ||
              (bVar4 && checkModeFlg(ModeFlg_SWIM))) ||
             (mAcch.ChkGroundHit() && !checkNoResetFlg0(daPy_FLG0(daPyFlg0_UNK20000000 | daPyFlg0_UNK80000000))))
         {
@@ -10904,7 +10904,7 @@ BOOL daPy_lk_c::startRestartRoom(u32 mode, int eventInfoIdx, f32 param_3, int i_
         }
 
         u32 stageType = dStage_stagInfo_GetSTType(dComIfGp_getStageStagInfo());
-        (void)param_3; // [zeldamix] TP's restart takes TP's damage (zm_tp_void_out)
+        (void)param_3; // [zeldamix] TP's restart takes TP's damage (ZmTpVoidOut)
         mTinkleShieldTimer = 0;
 
         if (stageType == dStageType_SEA_e && !dComIfGs_isEventBit(dSv_event_flag_c::RODE_KORL) &&
@@ -11123,7 +11123,7 @@ void daPy_lk_c::setWindAtPower() {
 
     if (mWindCyl.ChkTgHit()) {
         dCcD_GObjInf* iVar4 = mWindCyl.GetTgHitGObj();
-        if (iVar4 != NULL && ::ww::zm_tp_at_spl(iVar4->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK1) {
+        if (iVar4 != NULL && ::ww::ZmTpAtSpl(iVar4->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK1) {
             m34BA = 1;
         } else {
             m34BA = 0;
@@ -11397,7 +11397,7 @@ BOOL daPy_lk_c::execute() {
         if (!changeDemoProc() && !changeDeadProc() &&
             mCurProc != daPyProc_DEMO_LAVA_DAMAGE_e && mCurProc != daPyProc_DEMO_FREEZE_DAMAGE_e
         ) {
-            if (zm_no_auto_fall(this) || !changeAutoJumpProc()) { // [zeldamix] no fall mid-hop or mid-push
+            if (ZmNoAutoFall(this) || !changeAutoJumpProc()) { // [zeldamix] no fall mid-hop or mid-push
                 changeSwimProc();
             }
         }
@@ -11434,11 +11434,11 @@ BOOL daPy_lk_c::execute() {
     mOldSpeed = speed;
     cXyz sp8 = current.pos;
     mAcch.ClrGroundHit();
-    if (zm_magne_move(this, sp14)) {} else // [zeldamix] TP's magnets
+    if (ZmMagneMove(this, sp14)) {} else // [zeldamix] TP's magnets
     if (mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e && mCurProc != daPyProc_ZM_ROOF_HANG_e) mAcch.CrrPos(*dComIfG_Bgsp()); // [zeldamix] not while hanging from a ceiling
     setWaterY();
     autoGroundHit();
-    zm_magne_check(this); // [zeldamix] TP's magnets
+    ZmMagneCheck(this); // [zeldamix] TP's magnets
     checkLavaFace(&oldPos, dBgS_Attr_NORMAL_e);
     
     if (checkModeFlg(ModeFlg_SWIM)) {
@@ -11480,7 +11480,7 @@ BOOL daPy_lk_c::execute() {
     }
     
     int roomNo;
-    if (zm_magne_hold(this)) { roomNo = fopAcM_GetRoomNo(this); } else // [zeldamix] TP's magnets: the magnet is his ground
+    if (ZmMagneHold(this)) { roomNo = fopAcM_GetRoomNo(this); } else // [zeldamix] TP's magnets: the magnet is his ground
     if (mAcch.GetGroundH() != -G_CM3D_F_INF) {
         roomNo = setRoomInfo();
         m357C = m3580;
@@ -11490,12 +11490,12 @@ BOOL daPy_lk_c::execute() {
         } else {
             mCurrAttributeCode = dComIfG_Bgsp()->GetAttributeCode(mAcch.m_gnd);
         }
-        if (!zm_puppet_on(this)) dStage_RoomCheck(&mAcch.m_gnd); // [zeldamix] TP's events: TP's room check (TP skips it in its twilight gate pull)
+        if (!ZmPuppetOn(this)) dStage_RoomCheck(&mAcch.m_gnd); // [zeldamix] TP's events: TP's room check (TP skips it in its twilight gate pull)
         checkFallCode();
         
         if (mAcch.ChkGroundHit()) {
-            if (!checkModeFlg(ModeFlg_HANG) && zm_tp_lava_void_code(mAcch.m_gnd) != dBgS_Attr_NORMAL_e) { // [zeldamix] TP's lava / void
-                checkLavaFace(NULL, zm_tp_lava_void_code(mAcch.m_gnd));
+            if (!checkModeFlg(ModeFlg_HANG) && ZmTpLavaVoidCode(mAcch.m_gnd) != dBgS_Attr_NORMAL_e) { // [zeldamix] TP's lava / void
+                checkLavaFace(NULL, ZmTpLavaVoidCode(mAcch.m_gnd));
             } else {
                 if (checkNoResetFlg0(daPyFlg0_AUTO_JUMP)) {
                     onResetFlg0(daPyRFlg0_AUTO_JUMP_LAND);
@@ -11598,7 +11598,7 @@ BOOL daPy_lk_c::execute() {
     }
     
     setNeckAngle();
-    zm_magne_neck(this); // [zeldamix] TP's magnets
+    ZmMagneNeck(this); // [zeldamix] TP's magnets
     setHatAngle();
     
     mpCLModelData->getJointNodePointer(CL_JNT_LINK_ROOT_e)->setMtxCalc(m_pbCalc[PART_UNDER_e]);
@@ -11624,7 +11624,7 @@ BOOL daPy_lk_c::execute() {
     mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &mLeftHandPos);
     mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e), &mRightHandPos);
     cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_LINK_ROOT_e), &boomerang_catch, &mBoomerangCatchPos);
-    cMtx_multVec(mpCLModel->getAnmMtx(zm_hook_hand_jnt()), &hookshot_root, &mHookshotRootPos); // [zeldamix] Double Clawshot: the firing hand
+    cMtx_multVec(mpCLModel->getAnmMtx(ZmHookHandJnt()), &hookshot_root, &mHookshotRootPos); // [zeldamix] Double Clawshot: the firing hand
     mpKatsuraModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e));
     mpKatsuraModel->calc();
     mpYamuModel->setBaseTRMtx(mpCLModel->getAnmMtx(CL_JNT_HEAD_JNT_e));
@@ -11670,8 +11670,8 @@ BOOL daPy_lk_c::execute() {
         mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_PODA_e), &m36C4);
         mDoMtx_multVecZero(mpCLModel->getAnmMtx(CL_JNT_CL_PODA_e), &mSwordTopPos);
     }
-    zm_wood_frame(this); // [zeldamix] TP's Wooden Sword: its place and its tip
-    zm_tpshield_frame(this, false); // [zeldamix] TP's wooden shields: placed, TP's burn rule
+    ZmWoodFrame(this); // [zeldamix] TP's Wooden Sword: its place and its tip
+    ZmTpshieldFrame(this, false); // [zeldamix] TP's wooden shields: placed, TP's burn rule
     
     checkLightHit();
     setFootEffect();
@@ -11721,7 +11721,7 @@ BOOL daPy_lk_c::execute() {
         dComIfGp_setDoStatus(dActStts_BLANK_e);
         dComIfGp_setRStatus(dActStts_BLANK_e);
     } else {
-        if (dComIfGp_getDoStatus() == dActStts_UNK43 && !zm_pedestal_strike()) {
+        if (dComIfGp_getDoStatus() == dActStts_UNK43 && !ZmPedestalStrike()) {
             ::dComIfGp_setDoStatus(::BUTTON_STATUS_ATTACK, 0); // [zeldamix] TP's label (Attack) for the jump attack
         }
 #if VERSION > VERSION_DEMO
@@ -11852,7 +11852,7 @@ void daPy_lk_c::initTextureAnime() {
     JUT_ASSERT(VERSION_SELECT(20682, 20789, 20869, 20869), m_tex_anm_heap.m_buffer != NULL);
     
     JKRReadIdxResource(m_tex_anm_heap.m_buffer, 0x1000, dRes_INDEX_LKANM_BTP_TMABAA_e, dComIfGp_getAnmArchive());
-    J3DAnmTexPattern* btp = ::ww::ww_anm_load_or_empty<J3DAnmTexPattern>(m_tex_anm_heap.m_buffer);
+    J3DAnmTexPattern* btp = ::ww::WwAnmLoadOrEmpty<J3DAnmTexPattern>(m_tex_anm_heap.m_buffer);
     btp->searchUpdateMaterialID(mpCLModelData);
     u16 material_num = btp->getUpdateMaterialNum();
     m_texNoAnms = new J3DTexNoAnm[material_num];
@@ -11864,12 +11864,12 @@ void daPy_lk_c::initTextureAnime() {
             J3DMaterialAnm* mat_anm = new J3DMaterialAnm();
             JUT_ASSERT(VERSION_SELECT(20707, 20814, 20894, 20894), mat_anm != NULL);
             
-            if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "eye")) { // [zeldamix] HD cl material order
+            if (!::ww::WwClMatIs(mpCLModelData, matID, "eye")) { // [zeldamix] HD cl material order
                 // Not eyeL or eyeR (i.e. it's mouth, mayuL, or mayuR)
                 // Set the animation on the specified material
                 mpCLModelData->getMaterialNodePointer(matID)->change();
                 mpCLModelData->getMaterialNodePointer(matID)->setMaterialAnm(mat_anm);
-                if (!::ww::ww_cl_mat_is(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order
+                if (!::ww::WwClMatIs(mpCLModelData, matID, "mouth")) { // [zeldamix] HD cl material order
                     // Not mouth (i.e. it's mayuL or mayuR)
                     // Additionally, set the animation on mayuLdamA and mayuLdamB or mayuRdamA and mayuRdamB
                     matID++;
@@ -11902,7 +11902,7 @@ void daPy_lk_c::initTextureScroll() {
     JUT_ASSERT(VERSION_SELECT(20757, 20864, 20944, 20944), m_tex_scroll_heap.m_buffer != NULL);
     
     JKRReadIdxResource(m_tex_scroll_heap.m_buffer, 0x8000 /* [zeldamix] HD btk size */, dRes_INDEX_LKANM_BTK_TMABA_e, dComIfGp_getAnmArchive());
-    J3DAnmTextureSRTKey* btk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(m_tex_scroll_heap.m_buffer);
+    J3DAnmTextureSRTKey* btk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(m_tex_scroll_heap.m_buffer);
     btk->searchUpdateMaterialID(mpCLModelData);
     u16 material_num = btk->getUpdateMaterialNum();
     JUT_ASSERT(VERSION_SELECT(20771, 20878, 20958, 20958), material_num == 2);

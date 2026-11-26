@@ -45,14 +45,13 @@ bool ZmElecEventEnds() {
 constexpr s16 kElecHold = 0x2D;  // TP procCoElecDamageInit: mProcVar0
 }  // namespace
 
-bool zm_tp_elec_hit(::dCcD_GObjInf* g) {
+bool ZmTpElecHit(::dCcD_GObjInf* g) {
   return g != nullptr && g->GetAtMtrl() == ::dCcD_MTRL_ELECTRIC;
 }
 
 // its event, as TP orders it (port rule)
-bool zm_elec_event(daPy_lk_c* b) {
-  return ::dComIfGp_event_compulsory(::zm::ww_tp_actor(b), nullptr, 0xFFEF) !=
-         0;
+bool ZmElecEvent(daPy_lk_c* b) {
+  return ::dComIfGp_event_compulsory(::zm::WwTpActor(b), nullptr, 0xFFEF) != 0;
 }
 
 // procElecDamage_init, swimming (port rule): WW takes him for leaving the water
@@ -60,14 +59,14 @@ bool zm_elec_event(daPy_lk_c* b) {
 // swims on where he was (TP: procSwimWaitInit there). His place swimming is ~98
 // over his feet: WW's change to a standing pose moves it down (posMove, m34C2
 // 10), back up with the swim
-void zm_elec_swim(daPy_lk_c* b) {
+void ZmElecSwim(daPy_lk_c* b) {
   s_elec_under = !b->checkNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
   s_elec_y = b->current.pos.y;
 }
 
 // procElecDamage_init (port rule): the time held; TP's camera, attacker and
 // class
-s16 zm_elec_start(daPy_lk_c* b, bool sword) {
+s16 ZmElecStart(daPy_lk_c* b, bool sword) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   s_elec_sword = sword;
   s_elec_large = false;
@@ -103,7 +102,7 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
 
 // its end (port rule): 0 thrown, 1 he stands again, 2 he swims again (done
 // here)
-int zm_elec_end(daPy_lk_c* b) {
+int ZmElecEnd(daPy_lk_c* b) {
   if (ZmElecEventRuns()) {
     ::dComIfGp_event_reset();
   }

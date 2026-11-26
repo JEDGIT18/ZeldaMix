@@ -104,9 +104,9 @@ BOOL daPy_lk_c::checkNextBoomerangMode() {
         seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
     }
     if (checkAttentionLock()) {
-        return zm_crod_out() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod
+        return ZmCrodOut() ? procZmCrodMove_init() : procBoomerangMove_init(); // [zeldamix] TP's Dominion Rod
     } else {
-        return zm_crod_out() ? procZmCrodSubject_init() : procBoomerangSubject_init(); // [zeldamix] TP's Dominion Rod
+        return ZmCrodOut() ? procZmCrodSubject_init() : procBoomerangSubject_init(); // [zeldamix] TP's Dominion Rod
     }
 }
 
@@ -178,7 +178,7 @@ BOOL daPy_lk_c::procBoomerangSubject() {
                 cXyz sight;
                 const BOOL sightBg = checkSightLine(boomerang->getFlyMax(), &sight); // [zeldamix]
                 mSightPacket.setPos(&sight);
-                zm_boomerang_r_lock(boomerang, sight, sightBg); // [zeldamix] TP's R lock
+                ZmBoomerangRLock(boomerang, sight, sightBg); // [zeldamix] TP's R lock
                 mSightPacket.onDrawFlg();
             }
         }

@@ -233,7 +233,7 @@ void ZmWhistleFace(daPy_lk_c* b, ::daAlink_c* a) {
 // on foot, no Iron Boots on a magnet), A picks a reed: TP's
 // procGrassWhistleGetInit on TP Link from his position, TP's code runs Link
 // from here (hooks.cpp "whistle"). True: he picked one.
-bool zm_whistle_check(daPy_lk_c* b) {
+bool ZmWhistleCheck(daPy_lk_c* b) {
   if (b->mpAttnEntryA == nullptr || b->mpAttnActorA == nullptr ||
       b->mpAttnActorLockOn != nullptr) {
     return false;

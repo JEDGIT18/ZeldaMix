@@ -11,7 +11,7 @@
 // (procLargeDamage: WW's flight / landing / get-up animations, WW's
 // direction-from-angle choice, procLargeDamage_init(-10)) for kinds 0 and 2,
 // WW's fall for kind 1, moved at TP's speeds, gravity and deceleration, TP's
-// damage through TP's damage path (zm_damage_point). TP's flight state
+// damage through TP's damage path (ZmDamagePoint). TP's flight state
 // (MODE_JUMP -> checkPlayerFly, FLG1_THROW_DAMAGE -> checkThrowDamage: the
 // Goron waits for him to land before it decides, TP's camera follows the throw)
 // is mirrored on TP Link. A thrower's demo camera (the trail Goron's) starts an
@@ -147,7 +147,7 @@ void ZmThrowDamagePre(daPy_lk_c* b) {
       ::dComIfGp_getVibration().StartShock(6, 0x1F, ::cXyz(0.0f, 1.0f, 0.0f));
       const int life_before = ::dComIfGs_getLife();
       // TP setDamagePointNormal(damage): TP's damage path
-      zm_damage_point(b, -static_cast<f32>(s_td.damage));
+      ZmDamagePoint(b, -static_cast<f32>(s_td.damage));
       s_td.active = true;
       ZmThrowFlags(true);
       ::zm::Dev(

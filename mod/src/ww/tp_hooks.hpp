@@ -66,11 +66,11 @@ ModResult InstallCollectHooks(ModError* error);
 // One of the Deku Leaf gust's TP colliders.
 bool LeafGustObj(const cCcD_GObjInf* o);
 // The Deku Leaf gust as TP's winds: called by WW's code (port rules after WW
-// sets its gust colliders) with the gust capsule's shape; fan_wind_sph: the
+// sets its gust colliders) with the gust capsule's shape; FanWindSph: the
 // burst sphere's.
-void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
-                  const cXyz& push);
-void fan_wind_sph(const cXyz& center, f32 radius);
+void FanWindCps(const cXyz& start, const cXyz& end, f32 radius,
+                const cXyz& push);
+void FanWindSph(const cXyz& center, f32 radius);
 // The Deku Leaf's lab switches (called by tp_ring.cpp's X / Y meter hook).
 void DekuleafLab();
 // Installs the hooks of the Deku Leaf gust as TP's winds.
@@ -98,7 +98,7 @@ ModResult InstallGuardHooks(ModError* error);
 // refuses continuous hits is hit once while the shock touches it).
 bool HammerShockBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
 // TP's statue ground shock at the Skull Hammer's smash.
-void hammer_shock(const cXyz& ground);
+void HammerShock(const cXyz& ground);
 // TP's statue ground shock timing (+ lab).
 void HammerFrame(daAlink_c* link);
 
@@ -120,7 +120,7 @@ void DevCarrySpawn(daAlink_c* link);  // lab: ZM_DEV_CARRY
 
 // ww/tp_magicarrows.cpp
 // His fire arrow's probe at `pos`: TP's torches light (lantern-type fire).
-void fire_arrow_probe(const cXyz& pos);
+void FireArrowProbe(const cXyz& pos);
 // The fire arrows' probe reaches TP's torches only.
 bool FireProbeBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg);
 // WW's dKy_arrowcol_chg_on: WW's scene tint where an elemental arrow lands

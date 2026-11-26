@@ -12,19 +12,19 @@
 // carry the enemy through him, so they get the jump). The moves follow the
 // enemy (main 2026-11-21, after critic r2: aiming once at a predicted spot
 // missed the lizards' sword rolls 0 of 15 - the attack carries them on into the
-// knife / axe lunge - and the Darknut's rolls 0 of 4): zm_parry_track, called
+// knife / axe lunge - and the Darknut's rolls 0 of 4): ZmParryTrack, called
 // by port rules at the top of procBtRoll / procBtJump / procBtRollCut /
 // procBtJumpCut, re-aims WW's own move every frame at where the enemy is NOW -
 // the roll's circle through him and the point behind it, the jump's speed to
-// come down over it at the top of the jump -, and zm_parry_cut_aim (end of the
+// come down over it at the top of the jump -, and ZmParryCutAim (end of the
 // cut inits) turns him to face it; during the cut's swing he keeps it in reach.
 //
 // Here (port rules call these):
-// - zm_parry_prompt: the chance as TP shows it on A - the parry label
+// - ZmParryPrompt: the chance as TP shows it on A - the parry label
 //   (sheets/buttons.json "parry"), emphasised like TP's Finish -, and WW's
 //   chance sound JA_SE_SP_ATTACK_ON when it comes up (WW's HUD plays it:
 //   d_meter.cpp dMeter_actionChange; WW's HUD doesn't run here).
-// - zm_parry_start: trace. ZmParryGuard: the enemy being parried can't hurt
+// - ZmParryStart: trace. ZmParryGuard: the enemy being parried can't hurt
 //   him (nor count the hit); any other hit by an attacking enemy ends that
 //   attack's chance (TpParrySpend).
 // The parry cuts report TP's own skill cut types to TP's enemies
@@ -99,7 +99,7 @@ bool ZmParryChanceShown() {
   return static_cast<u32>(g_Counter.mCounter0) - s_parry_shown_at <= 1;
 }
 
-void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
+void ZmParryPrompt(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   const ::zm::ParryWindow& w = ::zm::TpParryWindow(enemy);
   const u32 now = static_cast<u32>(g_Counter.mCounter0);
   const bool fresh = now - s_parry_shown_at > 1;
@@ -141,7 +141,7 @@ namespace {
 // Returns the distance from `a` to `b` across the ground (x and z); below.
 f32 ZmXz(const cXyz& a, const cXyz& b);
 }  // namespace
-void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy) {
+void ZmParryStart(daPy_lk_c* b, const fopAc_ac_c* enemy) {
   const ::zm::ParryWindow& w = ::zm::TpParryWindow(enemy);
   s_parry_jump_cut = w.type == 1 ? w.jump_cut : 0;
   s_parry_target = ::fopAcM_GetID(enemy);
@@ -318,7 +318,7 @@ cXyz ZmParryBody(const ::fopAc_ac_c* e) {
 
 // Top of WW's parry procs (port rules): the move follows the enemy being
 // parried
-void zm_parry_track(daPy_lk_c* b) {
+void ZmParryTrack(daPy_lk_c* b) {
   const ::fopAc_ac_c* e = ZmParryEnemy();
   if (e == nullptr) {
     return;
@@ -379,7 +379,7 @@ void zm_parry_track(daPy_lk_c* b) {
 // round it (WW faces the roll's centre, where the enemy stood; the centre of a
 // circle laid to follow it is elsewhere - he ended facing away and the cut
 // swung him round at once)
-void zm_parry_roll_face(daPy_lk_c* b) {
+void ZmParryRollFace(daPy_lk_c* b) {
   // (not on its last frame: the cut's init picks its left / right animation
   // from his facing against his travel - WW's own facing keeps that pick the
   // roll's direction; with this one it flipped and the Dynalfos roll cuts
@@ -396,13 +396,13 @@ void zm_parry_roll_face(daPy_lk_c* b) {
 // WW offers the chance during his own cuts only in its Ganondorf's tower
 // (d_a_player_battle.inc setSpecialBattle(TRUE), called by every cut proc):
 // TP's Ganondorf duel (port rule)
-bool zm_parry_ganon(const daPy_lk_c* b) {
+bool ZmParryGanon(const daPy_lk_c* b) {
   return b->mpAttnActorLockOn != nullptr &&
          ::zm::TpParryGndDuel(b->mpAttnActorLockOn);
 }
 
 // End of WW's cut inits (port rules): he faces the enemy where it is now
-void zm_parry_cut_aim(daPy_lk_c* b) {
+void ZmParryCutAim(daPy_lk_c* b) {
   const ::fopAc_ac_c* e = ZmParryEnemy();
   if (e == nullptr) {
     return;
@@ -507,7 +507,7 @@ void ZmParryCamTrace(daPy_lk_c* b, u8 start) {
   if (kMode == 0) {
     return;
   }
-  if (start != 0) {  // the A press (zm_parry_start: the move's type)
+  if (start != 0) {  // the A press (ZmParryStart: the move's type)
     if (s_ct.on) {
       ZmParryCamSummary();
     }

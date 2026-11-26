@@ -117,8 +117,8 @@ void ArmMirrorFrom(daPy_lk_c* b, int jnt, int partner, J3DTransformInfo* info,
 // At the end of WW's joint callback, per joint of cl (its local pose `info`,
 // `quat`, changed in place): his legs in TP's sand, the Double Clawshot's and
 // the Ball and Chain's mirrored arms and torso, and the first-person bow table.
-void zm_fp_arm_pose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
-                    Quaternion* quat) {
+void ZmFpArmPose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
+                 Quaternion* quat) {
   // drowning in TP's sand: his legs stay under it (ww_sand.inc)
   ZmSandLegs(joint_no, info);
   static const bool kAxisRead = [] {
@@ -449,7 +449,7 @@ bool WwBowCamera(const cXyz& tp_eye, const cXyz& tp_center, f32 tp_fovy,
   if (horse && ww::ZmHorseAimView() == 0) {
     // TP's own aim camera moved from TP Link's eyes to his (TP's framing and
     // field of view; TP Link's eyes sit far above his), his arms placed for it
-    daAlink_c* link = static_cast<daAlink_c*>(ww_tp_actor(b));
+    daAlink_c* link = static_cast<daAlink_c*>(WwTpActor(b));
     const cXyz shift = link != nullptr ? b->eyePos - link->eyePos : cXyz::Zero;
     *eye = tp_eye + shift;
     *center = tp_center + shift;
@@ -928,7 +928,7 @@ void FpArmInstall(ww::daPy_lk_c* b) {
 void WwHookshotToTp(daAlink_c* alink, ww::daPy_lk_c* b);  // below
 void WwSwitchHangCheck(ww::daPy_lk_c* b);                 // below
 // Returns the WW body, or null.
-ww::daPy_lk_c* ww_body() { return g_body; }
+ww::daPy_lk_c* WwBody() { return g_body; }
 
 void WwBodyDestroy();  // below
 
@@ -937,7 +937,7 @@ void WwBodyDestroy();  // below
 // Zant takes no other sword hit as one (d_a_b_zant.cpp:366: he warps away);
 // Beast Ganon asks for it too (d_a_b_mgn.cpp:1126). After his execute (his cuts
 // set the type), before TP's collision reads it. TP's spin sphere takes it
-// itself (zm_spin_sphere)
+// itself (ZmSpinSphere)
 void WwSwordAtType(ww::daPy_lk_c* b) {
   const u32 type = ::daPy_py_c::checkMasterSwordEquip()
                        ? (::AT_TYPE_NORMAL_SWORD | ::AT_TYPE_MASTER_SWORD)
@@ -1033,7 +1033,7 @@ void WwHitMarks(ww::daPy_lk_c* b) {
     ::zm::Dev(
         "WW guard mark at ({:.0f},{:.0f},{:.0f}) hit sound TP {} -> WW {}",
         pos->x, pos->y, pos->z, static_cast<int>(b->mCyl.GetTgHitObjSe()),
-        static_cast<int>(::zm::ww_hit_se_from_tp(b->mCyl.GetTgHitObjSe())));
+        static_cast<int>(::zm::WwHitSeFromTp(b->mCyl.GetTgHitObjSe())));
   }
   s_was_shield_hit = shield_hit;
 }
@@ -2970,8 +2970,8 @@ J3DModel* WwBodyModel() { return g_body ? g_body->mpCLModel : nullptr; }
 
 // His item actors' HD models (converted from Wind Waker HD) need HD Link's toon
 // lighting, as his body.
-void ww_draw_hd_item(J3DModel* model) {
-  daAlink_c* link = static_cast<daAlink_c*>(ww_tp_actor(g_body));
+void WwDrawHdItem(J3DModel* model) {
+  daAlink_c* link = static_cast<daAlink_c*>(WwTpActor(g_body));
   if (!link) {
     return;
   }
@@ -2981,7 +2981,7 @@ void ww_draw_hd_item(J3DModel* model) {
 }
 // (his magic arrows' WW effect models: their brk / btk set)
 void WwDrawHdEffect(J3DModel* model) {
-  daAlink_c* link = static_cast<daAlink_c*>(ww_tp_actor(g_body));
+  daAlink_c* link = static_cast<daAlink_c*>(WwTpActor(g_body));
   if (!link) {
     return;
   }
@@ -2990,14 +2990,14 @@ void WwDrawHdEffect(J3DModel* model) {
 }
 // A point within dist of the camera's eye (his first-person view: an effect
 // there would fill it)
-bool ww_near_eye(const cXyz& p, f32 dist) {
+bool WwNearEye(const cXyz& p, f32 dist) {
   view_class* v = ::dComIfGd_getView();
   return v != nullptr && (v->lookat.eye - p).abs2() < dist * dist;
 }
 // One ice arrow crystal shard (gicer00, +-11 at scale 6.3-10.8): toon lit as WW
 // lights it, not while the camera is in or within 260 of it (a hit in front of
 // his first-person view filled the view with shards: arrows critic r1 / r2)
-void ww_draw_ice_shard(J3DModel* model) {
+void WwDrawIceShard(J3DModel* model) {
   if (view_class* v = ::dComIfGd_getView()) {
     MtxP m = model->getBaseTRMtx();
     const cXyz c(m[0][3], m[1][3], m[2][3]);
@@ -3007,7 +3007,7 @@ void ww_draw_ice_shard(J3DModel* model) {
       return;
     }
   }
-  ww_draw_hd_item(model);
+  WwDrawHdItem(model);
 }
 // A magic arrow's aura (garwfi00 fire / garwfi01 ice / garwg00 light, type
 // 1-3): a cone round the arrow, its tip at the model's origin, r ~42, 74-85
@@ -3019,7 +3019,7 @@ void ww_draw_ice_shard(J3DModel* model) {
 // through zel_indwp_ia8_01, not rebuilt here), which unwarped ended in a
 // straight bright cut across his face (arrows critic r1). Dev
 // ZM_DEV_AURAHIDE=mask: shapes off.
-void ww_draw_arrow_aura(J3DModel* model, int type) {
+void WwDrawArrowAura(J3DModel* model, int type) {
   if (view_class* v = ::dComIfGd_getView()) {
     Mtx inv;
     if (PSMTXInverse(model->getBaseTRMtx(), inv)) {
@@ -3107,7 +3107,7 @@ void WwLanternDraw(daAlink_c* link) {
   }
   // TP's Ball and Chain (ww_ironball.inc): its ball and chain as TP Link's draw
   // does
-  if (g_body && ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
+  if (g_body && ww::ZmIronballOut() && link->mHeldItemModel != nullptr) {
     link->modelDraw(link->mHeldItemModel, 0);
     if (link->mpHookChain != nullptr) {
       dComIfGd_getOpaListDark()->entryImm(link->mpHookChain, 0);
@@ -3577,7 +3577,7 @@ int WwBodyDrawList(J3DModel** out, bool* update, bool* effect, int max) {
     add(b->mpSwordTipStabModel, true, true);
   }
   // his magic armour aura and shell (WW draw(): yaura00 on six joints, ymgcs00)
-  // - TP's Magic Armor glows with them (ww_magicarmor.inc zm_magic_armor_glow,
+  // - TP's Magic Armor glows with them (ww_magicarmor.inc ZmMagicArmorGlow,
   // setAuraEffect)
   if (b->mYaura00rBrk.getBrkAnm() != nullptr) {
     const f32 frame = b->mYaura00rBrk.getBrkAnm()->getFrame();

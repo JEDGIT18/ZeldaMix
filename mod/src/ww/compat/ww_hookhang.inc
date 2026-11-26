@@ -878,7 +878,7 @@ void ZmMonkeyBarsTpPos(fopAc_ac_c* alink, daPy_lk_c* b) {
 // procClimbToRoof: ROOF_UP turns him away from the wall, then the bars 95 out
 // start the roof hang). WW has no climb-to-ceiling animation: he turns and
 // takes the bars straight away.
-bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
+bool ZmClimbToMonkeyBars(daPy_lk_c* b) {
   const s16 yaw = b->shape_angle.y;  // facing the wall
   cXyz p(b->current.pos.x - cM_ssin(yaw) * 15.0f, b->mHeadTopPos.y,
          b->current.pos.z - cM_scos(yaw) * 15.0f);
@@ -906,7 +906,7 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
 // field_0x3020 toggles; reset to the left hand when the Clawshot is drawn), so
 // from a hang the next shot leaves the other hand. His left hand is WW's own
 // hookshot hand; shots from the right use WW's hookshot pose mirrored onto the
-// right arm (ww_body.inc zm_fp_arm_pose).
+// right arm (ww_body.inc ZmFpArmPose).
 bool ZmHookDouble(daPy_lk_c* b) {
   return b->mEquipItem == dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
          ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;
@@ -933,9 +933,9 @@ bool ZmHangHeldHook(daPy_lk_c* b, cXyz* hook) {
 }
 
 // Both hands grip a hookshot; the aiming hand takes WW's aiming grip (D)
-void zm_double_hands(daPy_lk_c* b, u8* l_hand, u8* r_hand) {
+void ZmDoubleHands(daPy_lk_c* b, u8* l_hand, u8* r_hand) {
   // TP's Lantern: its handle in his grip
-  if (zm_lantern_in_hand(b)) {
+  if (ZmLanternInHand(b)) {
     *l_hand = HANDS_JNT_CL_LHANDC_e;
   }
   if (!ZmHookDouble(b)) {

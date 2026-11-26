@@ -100,7 +100,7 @@ void ZmSwchainPrompt(::daAlink_c* a) {
 // checkNextActionFromButton (port rule), after setDoStatus: R (TP
 // checkNormalAction: wallGrabTrigger) or A (user) takes the chain. True: he
 // took it.
-bool zm_swchain_check(daPy_lk_c* b) {
+bool ZmSwchainCheck(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const int no = ZmSwchainNear(b, a);
   if (no == 0) {

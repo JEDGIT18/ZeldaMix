@@ -131,7 +131,7 @@ void ZmPedSword(daPy_lk_c* b) {
 // the pedestal (TP setDoStatus: attention ETC on Tag_Lv6Gate / Tag_KMsg type 3,
 // no equip animation, Master Sword selected); A -> the tag's stabMasterSword()
 // (TP checkNextActionFromButton). True: he struck it.
-bool zm_pedestal_check(daPy_lk_c* b) {
+bool ZmPedestalCheck(daPy_lk_c* b) {
   // lab: ZM_DEV_LBSW=1 - both Sols placed in the Palace of Twilight (switches
   // 0x3d + 0x3e of the lbsw pedestal's room): its REVIVE_MASTER_SWORD event
   // starts (D_MN08 room 0 layer 14)
@@ -186,13 +186,13 @@ bool zm_pedestal_check(daPy_lk_c* b) {
 // execute's end (port rule): WW turns its jump-attack label (dActStts_UNK43,
 // which TP's "Strike" reads back as: sheets/buttons.json jump_attack) into
 // "Jump" - not TP's Strike set this frame. True: keep it.
-bool zm_pedestal_strike() {
+bool ZmPedestalStrike() {
   return s_ped_strike_at == static_cast<u32>(g_Counter.mTimer);
 }
 
 // setItemModel (port rule): his shield on his back with his sword in his hand
 // (TP onShieldBackBone)
-bool zm_shield_back(daPy_lk_c* b) {
+bool ZmShieldBack(daPy_lk_c* b) {
   return (s_ped_shield_back &&
           b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) ||
          ZmHorseShieldBack(b);

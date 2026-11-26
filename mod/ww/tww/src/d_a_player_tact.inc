@@ -602,7 +602,7 @@ BOOL daPy_lk_c::procTactPlay() {
         }
 
         msg_class* msg_p = fopMsgM_SearchByID(mGameOverId);
-        if (msg_p == NULL || ::zm::ww_msg_status(msg_p) == fopMsgStts_BOX_CLOSED_e) {
+        if (msg_p == NULL || ::zm::WwMsgStatus(msg_p) == fopMsgStts_BOX_CLOSED_e) {
             fopAc_ac_c* tactZevPartner = NULL;
             dComIfGp_setMetronomeOff();
 

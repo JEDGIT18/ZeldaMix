@@ -120,7 +120,7 @@ void WwBodyDrawShadow(daAlink_c* link, J3DModel** list, const bool* effect,
     add(link->mpKanteraModel);
   }
   // Ball and Chain
-  if (ww::zm_ironball_out() && link->mHeldItemModel != nullptr) {
+  if (ww::ZmIronballOut() && link->mHeldItemModel != nullptr) {
     if (link->mItemVar0.field_0x3018 == 0 ||
         link->mItemVar0.field_0x3018 == 8) {
       add(link->mHeldItemModel);

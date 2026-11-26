@@ -234,7 +234,7 @@ RULES = [
     (
         "src/JParticle/JPAField.cpp",
         r"ptcl->mGlobalPosition\.squared\(data->mPos\)",
-        "::ww::ww_dist2(ptcl->mGlobalPosition, data->mPos) /* [zeldamix] TP TVec3 */",
+        "::ww::WwDist2(ptcl->mGlobalPosition, data->mPos) /* [zeldamix] TP TVec3 */",
         "TP JGeometry",
     ),
     # GameCube transform-unit flush hint: nothing to do on PC, and the host
@@ -306,13 +306,13 @@ RULES = [
     (
         "src/d_particle.cpp",
         r"g_env_light\.mActorC0\.",
-        "ww_actor_c0(). /* [zeldamix] TP has none */ ",
+        "WwActorC0(). /* [zeldamix] TP has none */ ",
         "TP env light",
     ),
     (
         "src/d_particle.cpp",
         r"g_env_light\.mActorK0\.",
-        "ww_actor_k0(). /* [zeldamix] TP has none */ ",
+        "WwActorK0(). /* [zeldamix] TP has none */ ",
         "TP env light",
     ),
     (
@@ -337,12 +337,12 @@ RULES = [
     # WW's toon-lit smoke: position + normal + color + texcoord, in the vertex
     # format smokeEcallBack sets up). Without it JPA's own particle draw writes
     # position + texcoord into that format and the GX stream desyncs (crash).
-    # ZeldaMix's own version: ww_smoke_particle_draw
+    # ZeldaMix's own version: WwSmokeParticleDraw
     # (mod/src/ww/compat/ww_smoke_draw.inc).
     (
         "src/d_particle.cpp",
         r"(void dPa_smokePcallBack::draw\(JPABaseEmitter\* emtr, JPABaseParticle\* ptcl\) \{\r?\n)(\s*)/\* Nonmatching \*/",
-        r"\1\2ww_smoke_particle_draw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc",
+        r"\1\2WwSmokeParticleDraw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc",
         "smoke particle draw",
     ),
     # TP's system heap has only a few KB free: WW's particle heap comes from
@@ -350,7 +350,7 @@ RULES = [
     (
         "src/d_particle.cpp",
         r"mHeap = mDoExt_createSolidHeapFromSystem\(0x16e800, 0\);",
-        "mHeap = ::ww::ww_particle_heap(); // [zeldamix] TP's game heap",
+        "mHeap = ::ww::WwParticleHeap(); // [zeldamix] TP's game heap",
         "TP system heap is tiny",
     ),
     (

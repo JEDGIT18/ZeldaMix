@@ -11,7 +11,7 @@
 // touching or not (TP setFrontWallType: wall code 3 and getSignedLenPos <= 51
 // pass without a wall hit); WW only while he walks into it. setFrontWallType
 // (port rule) also looks when this says such a wall is right ahead.
-bool zm_push_wall_near(daPy_lk_c* b) {
+bool ZmPushWallNear(daPy_lk_c* b) {
   if (b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_SWIM) ||
       !b->mAcch.ChkGroundHit()) {
     return false;

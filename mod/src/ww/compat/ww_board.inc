@@ -135,7 +135,7 @@ void ZmBoardHandoff(::daAlink_c* a) {
 // checkNextActionFromButton (port rule), after setDoStatus: TP's "Get on" by
 // the leaf (TP setDoStatus: attention type ETC on an Obj_IceLeaf ->
 // BUTTON_STATUS_GET_ON), A gets on. True: he got on.
-bool zm_board_check(daPy_lk_c* b) {
+bool ZmBoardCheck(daPy_lk_c* b) {
   if (b->mpAttnEntryA == nullptr || b->mpAttnActorA == nullptr ||
       b->mpAttnActorLockOn != nullptr) {
     return false;
@@ -400,7 +400,7 @@ bool ZmPuppetBoard(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   return true;
 }
 
-// setWorldMatrix (via zm_magne_concat): drawn as TP draws TP Link on the leaf
+// setWorldMatrix (via ZmMagneConcat): drawn as TP draws TP Link on the leaf
 // (setMatrix: 13 up while riding, TP Link's shape_angle x / z - the slope pitch
 // and the lean into turns)
 void ZmBoardConcat(daPy_lk_c* b) {

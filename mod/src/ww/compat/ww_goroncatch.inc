@@ -248,7 +248,7 @@ void ZmGoroncatchReset() { s_boots_applied_body = nullptr; }
 // checkNextAction - a Goron rolling at him (TP's side move) or Bo's goat game:
 // TP's procs take him; TP's "Grab" on Dangoro / a cow, A (held) within 300
 // catches it. True: TP Link runs him from here (hooks.cpp "goroncatch").
-bool zm_goroncatch_check(daPy_lk_c* b) {
+bool ZmGoroncatchCheck(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   ZmGcLabEvbits();
   // lab: he starts in the Iron Boots

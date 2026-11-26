@@ -251,7 +251,7 @@ bool daArrow_Lighteff_c::_draw() {
 
     mBtk.entry(modelData);
     mBrk.entry(modelData);
-    ::zm::ww_draw_arrow_aura(field_0x298, field_0x2E8); // [zeldamix] HD aura, unlit, not from inside
+    ::zm::WwDrawArrowAura(field_0x298, field_0x2E8); // [zeldamix] HD aura, unlit, not from inside
     mBrk.remove(modelData);
     mBtk.remove(modelData);
     

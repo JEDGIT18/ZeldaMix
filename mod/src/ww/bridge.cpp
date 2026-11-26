@@ -216,7 +216,7 @@ void WwDevEnemyPassive(fpc_ProcID id) {
   }
 }
 
-u8 ww_tp_sword_mtrl() {
+u8 WwTpSwordMtrl() {
   if (!g_alink) {
     return dCcD_MTRL_NONE;
   }
@@ -233,7 +233,7 @@ u8 ww_tp_sword_mtrl() {
 
 // A TP attack's hit-sound type in WW's numbering, for WW Link's guard clang
 // (sheets/hit_sounds.json)
-u8 ww_hit_se_from_tp(u8 tp_se) {
+u8 WwHitSeFromTp(u8 tp_se) {
   for (const auto* row : sheets::kHit_soundsAll) {
     if (row->tp_se_enum == tp_se) {
       return static_cast<u8>(row->ww_se);
@@ -245,7 +245,7 @@ u8 ww_hit_se_from_tp(u8 tp_se) {
 // His own attack's hit-sound type (WW's numbering) in TP's, for the TP target's
 // hit sound (the same sheet read the other way; WW 0, 1, 7 arrow and 8 hookshot
 // are TP's numbers too, so unlisted values pass as they are)
-u8 ww_hit_se_to_tp(u8 ww_se) {
+u8 WwHitSeToTp(u8 ww_se) {
   for (const auto* row : sheets::kHit_soundsAll) {
     if (static_cast<u8>(row->ww_se) == ww_se) {
       return static_cast<u8>(row->tp_se_enum);
@@ -265,7 +265,7 @@ int WwAtSplFromTp(int tp_spl) {
   return 0;
 }
 
-fopAc_ac_c* ww_tp_actor(const void* actor) {
+fopAc_ac_c* WwTpActor(const void* actor) {
   if (actor != nullptr && actor == g_ww_body && g_alink != nullptr) {
     return g_alink;
   }
@@ -285,7 +285,7 @@ fopAc_ac_c* WwPlayer(int idx) {
 // marked slide (special code 1), or steeper than TP's slide angle (50 degrees)
 // unless marked no-slide (code 2); never on ground code 8 or special code 6.
 // Wind Waker only slides on code 1, so WW Link climbed TP's steep banks.
-bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code) {
+bool WwTpSlideGround(f32 normal_y, int ground_code, int special_code) {
   if (ground_code == 8 || special_code == 6) {
     return false;
   }
@@ -300,7 +300,7 @@ bool ww_tp_slide_ground(f32 normal_y, int ground_code, int special_code) {
 // TP's daAlink_c::checkNoLandDamageSlidePolygon (d_a_alink_damage.inc:70-85):
 // No fall damage on sand (GetPolyAtt0 == 3) or slopes steeper than TP's slide
 // angle (50 degrees).
-bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
+bool WwTpNoLandDmgPoly(int att0, const cBgS_PolyInfo& gnd) {
   if (att0 == 3) {
     return true;
   }
@@ -348,6 +348,6 @@ bool WwTakeHandoffRequest(const char** why) {
 }
 
 // Stub of WW's message status for WW's code: always 0.
-int ww_msg_status(const void*) { return 0; }
+int WwMsgStatus(const void*) { return 0; }
 
 }  // namespace zm
