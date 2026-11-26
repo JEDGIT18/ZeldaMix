@@ -48,7 +48,7 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
     return false;
   }
   // orderZTalk
-  const int proc = int(b->mCurProc);
+  const int proc = static_cast<int>(b->mCurProc);
   const int room = b->current.roomNo;
   if ((!swim && !magne && (!ground || fly)) ||
       b->mActorKeepThrow.getActor() != nullptr ||
@@ -73,17 +73,19 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
   ::dMeter2Info_onUseButton(::METER2_USEBUTTON_Z);
   // midnaTalkTrigger reads TP Link's item trigger (set in his execute from the
   // pad) or the bind
-  a->mItemTrigger = u8((a->mItemTrigger & ~::daAlink_c::BTN_Z) |
-                       (::mDoCPd_c::getTrigZ(PAD_1) ? ::daAlink_c::BTN_Z : 0));
+  a->mItemTrigger =
+      static_cast<u8>((a->mItemTrigger & ~::daAlink_c::BTN_Z) |
+                      (::mDoCPd_c::getTrigZ(PAD_1) ? ::daAlink_c::BTN_Z : 0));
   if (!a->midnaTalkTrigger()) {
     return false;
   }
   if (zhint != nullptr) {
     if (fopAcM_GetName(zhint) == ::fpcNm_Tag_Mhint_e &&
-        ((::daTagMhint_c*)zhint)->checkEventID()) {
-      ::fopAcM_orderOtherEventId(zhint, ((::daTagMhint_c*)zhint)->getEventID(),
-                                 ((::daTagMhint_c*)zhint)->getToolEventID(),
-                                 0xFFFF, 0, 1);
+        (static_cast<::daTagMhint_c*>(zhint))->checkEventID()) {
+      ::fopAcM_orderOtherEventId(
+          zhint, (static_cast<::daTagMhint_c*>(zhint))->getEventID(),
+          (static_cast<::daTagMhint_c*>(zhint))->getToolEventID(), 0xFFFF, 0,
+          1);
     } else {
       ::fopAcM_orderTalkEvent(a, zhint, 0, 0);
     }
@@ -93,7 +95,8 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
                                         nullptr, nullptr, nullptr, nullptr,
                                         nullptr, nullptr);
     }
-    ::fopAcM_orderTalkEvent(a, (fopAc_ac_c*)::daPy_py_c::getMidnaActor(), 0, 0);
+    ::fopAcM_orderTalkEvent(
+        a, static_cast<fopAc_ac_c*>(::daPy_py_c::getMidnaActor()), 0, 0);
   }
   a->field_0x35a0 = a->field_0x3594;
   ::zm::Dev("midna call: Z ({})", zhint != nullptr ? "hint" : "Midna");

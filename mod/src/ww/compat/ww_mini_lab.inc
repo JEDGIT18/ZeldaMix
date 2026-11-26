@@ -64,8 +64,8 @@ Cmd g_cmd;
   } f{prof, n, 0, &from, 1.0e30f, nullptr};
   ::fopAcIt_Judge(
       [](void* ac, void* d) -> void* {
-        F* f = (F*)d;
-        ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
+        F* f = reinterpret_cast<F*>(d);
+        ::fopAc_ac_c* a = reinterpret_cast<::fopAc_ac_c*>(ac);
         if (a == nullptr || !fopAcM_IsActor(a) ||
             fopAcM_GetName(a) != f->prof) {
           return nullptr;
@@ -95,9 +95,10 @@ Cmd g_cmd;
 void TraceActor(const char* what, ::fopAc_ac_c* a) {
   ::zm::Dev(
       "minilab: {} {:#x} id {} at ({:.0f}, {:.0f}, {:.0f}) angle {:#x} health {} room {}",
-      what, int(fopAcM_GetName(a)), int(fopAcM_GetID(a)), a->current.pos.x,
-      a->current.pos.y, a->current.pos.z, int(u16(a->shape_angle.y)),
-      int(a->health), int(fopAcM_GetRoomNo(a)));
+      what, static_cast<int>(fopAcM_GetName(a)),
+      static_cast<int>(fopAcM_GetID(a)), a->current.pos.x, a->current.pos.y,
+      a->current.pos.z, static_cast<int>(static_cast<u16>(a->shape_angle.y)),
+      static_cast<int>(a->health), static_cast<int>(fopAcM_GetRoomNo(a)));
 }
 
 // Reads the command file into g_cmd; a line not in the file gets Cmd's
@@ -148,7 +149,7 @@ void ProgressTrace() {
   static Seen s_seen[8];
   ::fopAcIt_Judge(
       [](void* ac, void*) -> void* {
-        ::fopAc_ac_c* a = (::fopAc_ac_c*)ac;
+        ::fopAc_ac_c* a = reinterpret_cast<::fopAc_ac_c*>(ac);
         if (a == nullptr || !fopAcM_IsActor(a) ||
             CharmBossRank(fopAcM_GetName(a)) < 0) {
           return nullptr;
@@ -175,9 +176,9 @@ void ProgressTrace() {
         if (slot->id != id || std::strcmp(slot->src, info.src) != 0) {
           ::zm::Dev(
               "mini: {:#x} id {} {} fill {:.2f} begun {} beaten {} at ({:.0f}, {:.0f}, {:.0f})",
-              int(fopAcM_GetName(a)), id, info.src, info.fill, int(info.begun),
-              int(info.beaten), a->current.pos.x, a->current.pos.y,
-              a->current.pos.z);
+              static_cast<int>(fopAcM_GetName(a)), id, info.src, info.fill,
+              static_cast<int>(info.begun), static_cast<int>(info.beaten),
+              a->current.pos.x, a->current.pos.y, a->current.pos.z);
           slot->id = id;
           std::snprintf(slot->src, sizeof(slot->src), "%s", info.src);
         }
@@ -204,9 +205,12 @@ void TnTrace(const cXyz& me) {
   ::zm::Dev(
       "tn: act {} sub {} (Link at {:.0f}, his proc {:#x}, cut type {}, cut count {}, roll {}, jump {}, charge {}, guard {})",
       b->mActionMode1, b->mActionMode2, (a->current.pos - me).abs(),
-      int(al->mProcID), int(al->getCutType()), int(al->getCutCount()),
-      int(al->checkFrontRoll()), int(al->checkCutJumpMode()),
-      int(al->checkCutCharge()), int(al->checkPlayerGuard()));
+      static_cast<int>(al->mProcID), static_cast<int>(al->getCutType()),
+      static_cast<int>(al->getCutCount()),
+      static_cast<int>(al->checkFrontRoll()),
+      static_cast<int>(al->checkCutJumpMode()),
+      static_cast<int>(al->checkCutCharge()),
+      static_cast<int>(al->checkPlayerGuard()));
 }
 }  // namespace minilab
 
@@ -232,7 +236,8 @@ void WwMiniLab(::daAlink_c* alink) {
   if ((s_poll++ % 3) == 0) {
     struct _stat64 st;
     const int64_t m = _stat64(s_path, &st) == 0
-                          ? (int64_t)st.st_mtime * 1000 + (int64_t)st.st_size
+                          ? static_cast<int64_t>(st.st_mtime) * 1000 +
+                                static_cast<int64_t>(st.st_size)
                           : -2;
     if (m != s_mtime) {
       s_mtime = m;
@@ -268,7 +273,7 @@ void WwMiniLab(::daAlink_c* alink) {
         b->current.pos = b->old.pos = p;
       }
       if (yaw >= 0.0f) {
-        set_yaw(s16(yaw * 182.044f));
+        set_yaw(static_cast<s16>(yaw * 182.044f));
       }
       ::zm::Dev("minilab: moved to ({:.0f}, {:.0f}, {:.0f}) yaw {:.0f}", p.x,
                 p.y, p.z, yaw);
@@ -311,7 +316,7 @@ void WwMiniLab(::daAlink_c* alink) {
     if (g_cmd.hp[0] == '@' &&
         std::sscanf(g_cmd.hp + 1, "%x,%d,%d", &prof, &n, &v) == 3) {
       if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
-        a->health = s16(v);
+        a->health = static_cast<s16>(v);
         TraceActor("health set", a);
       }
     }
@@ -324,9 +329,9 @@ void WwMiniLab(::daAlink_c* alink) {
       (::dComIfGs_getMaxLife() != s_max_life * 5 ||
        (::dComIfGs_getLife() > 0 && ::dComIfGs_getLife() <= 16))) {
     ::zm::Dev("minilab: {} hearts (life {} -> {})", s_max_life,
-              int(::dComIfGs_getLife()), s_max_life * 4);
-    ::dComIfGs_setMaxLife(u8(s_max_life * 5));
-    ::dComIfGs_setLife(u16(s_max_life * 4));
+              static_cast<int>(::dComIfGs_getLife()), s_max_life * 4);
+    ::dComIfGs_setMaxLife(static_cast<u8>(s_max_life * 5));
+    ::dComIfGs_setLife(static_cast<u16>(s_max_life * 4));
   }
   static int s_tf = 0;
   if (g_cmd.trace_prof != 0 && (++s_tf % g_cmd.trace_every) == 0) {
@@ -360,11 +365,12 @@ void WwMiniLab(::daAlink_c* alink) {
                                 me->current.pos.z * me->current.pos.z);
         // away from the middle (it lands facing home, its body reaching toward
         // the middle: e_dt.cpp:1135), sideways when the wall is close
-        s_dodge_yaw = r > 1400.0f ? s16(out + 0x4000) : out;
+        s_dodge_yaw = r > 1400.0f ? static_cast<s16>(out + 0x4000) : out;
         ::zm::Dev(
             "minilab: toad landing spot picked at ({:.0f}, {:.0f}) - run off (yaw {:#x}) from ({:.0f}, {:.0f})",
-            t->current.pos.x, t->current.pos.z, int(u16(s_dodge_yaw)),
-            me->current.pos.x, me->current.pos.z);
+            t->current.pos.x, t->current.pos.z,
+            static_cast<int>(static_cast<u16>(s_dodge_yaw)), me->current.pos.x,
+            me->current.pos.z);
       }
       // (dev: its body spheres - what presses him - against his place)
       if (mode >= 5) {
@@ -386,12 +392,13 @@ void WwMiniLab(::daAlink_c* alink) {
         return;
       }
       interface_of_controller_pad& pad = ::mDoCPd_c::getCpadInfo(PAD_1);
-      const s16 a = s16(0x8000 + (yaw - ::dCam_getControledAngleY(cam)));
+      const s16 a =
+          static_cast<s16>(0x8000 + (yaw - ::dCam_getControledAngleY(cam)));
       pad.mMainStickPosX = cM_ssin(a);
       pad.mMainStickPosY = -cM_scos(a);
       pad.mMainStickValue = 1.0f;
       pad.mMainStickAngle =
-          s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+          static_cast<s16>(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
       return;
     }
     s_dodge = 0;
@@ -453,15 +460,17 @@ void WwMiniLab(::daAlink_c* alink) {
                   &every);
       if (::fopAc_ac_c* a = FindActor(prof, n, me->current.pos)) {
         const s16 ya = a->shape_angle.y;
-        const s16 at = s16(cM_atan2s(me->current.pos.x - a->current.pos.x,
-                                     me->current.pos.z - a->current.pos.z) -
-                           ya);
-        if (std::abs(int(at)) > 0x5800) {  // (behind it: at it)
+        const s16 at =
+            static_cast<s16>(cM_atan2s(me->current.pos.x - a->current.pos.x,
+                                       me->current.pos.z - a->current.pos.z) -
+                             ya);
+        if (std::abs(static_cast<int>(at)) > 0x5800) {  // (behind it: at it)
           t = a->eyePos, ok = true, roll = -every;
         } else {  // round it, on his side, `back` + 130 out
-          const s16 to =
-              s16(ya + (at >= 0 ? 1 : -1) *
-                           std::min(std::abs(int(at)) + 0x2800, 0x7fff));
+          const s16 to = static_cast<s16>(
+              ya +
+              (at >= 0 ? 1 : -1) *
+                  std::min(std::abs(static_cast<int>(at)) + 0x2800, 0x7fff));
           t.set(a->current.pos.x + cM_ssin(to) * (back + 130.0f),
                 a->current.pos.y,
                 a->current.pos.z + cM_scos(to) * (back + 130.0f));
@@ -502,7 +511,7 @@ void WwMiniLab(::daAlink_c* alink) {
         }
         pad.mMainStickPosX = pad.mMainStickPosY = pad.mMainStickValue = 0.0f;
         // (roll -N: B every N frames - fast enough to chain WW's combo)
-        const int every = roll <= -2.0f ? int(-roll) : 12;
+        const int every = roll <= -2.0f ? static_cast<int>(-roll) : 12;
         if ((s_bf++ % every) == 0) {
           pad.mButtonFlags |= PAD_BUTTON_B;
           pad.mPressedButtonFlags |= PAD_BUTTON_B;
@@ -551,14 +560,15 @@ void WwMiniLab(::daAlink_c* alink) {
             s_best_d = 1.0e30f;
           }
         }
-        const s16 a = s16(0x8000 + (cM_atan2s(dx, dz) + side -
-                                    ::dCam_getControledAngleY(cam)));
+        const s16 a =
+            static_cast<s16>(0x8000 + (cM_atan2s(dx, dz) + side -
+                                       ::dCam_getControledAngleY(cam)));
         const f32 m = (roll != 0.0f || d > 250.0f) ? 1.0f : 0.45f;
         pad.mMainStickPosX = m * cM_ssin(a);
         pad.mMainStickPosY = -m * cM_scos(a);
         pad.mMainStickValue = m;
-        pad.mMainStickAngle =
-            s16(cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
+        pad.mMainStickAngle = static_cast<s16>(
+            cM_atan2s(pad.mMainStickPosX, -pad.mMainStickPosY));
         static int s_re = 0;
         if (g_cmd.roll_every > 0 && (++s_re % g_cmd.roll_every) == 0) {
           pad.mButtonFlags |= PAD_BUTTON_A;
@@ -569,7 +579,7 @@ void WwMiniLab(::daAlink_c* alink) {
           ::zm::Dev(
               "minilab: steering to ({:.0f}, {:.0f}, {:.0f}) at {:.0f} from ({:.0f}, {:.0f}) side {:#x}",
               t.x, t.y, t.z, d, me->current.pos.x, me->current.pos.z,
-              int(u16(side)));
+              static_cast<int>(static_cast<u16>(side)));
         }
       }
     }

@@ -9,7 +9,7 @@
 #include "ww/compat/ww_particle_name.inc"
 #include "ww/compat/ww_enums.gen.hpp"
 
-#define ARRAY_SSIZE(o) ((int)(sizeof(o) / sizeof(o[0])))
+#define ARRAY_SSIZE(o) (static_cast<int>(sizeof(o) / sizeof(o[0])))
 #define MSG_NO_FOR_ITEM(item_no) ((item_no) + 101)
 #define REG4_F(i) (0.0f)
 
@@ -32,7 +32,7 @@ inline s16 ZmStickAngle(u32 p) {
   float x, y;
   // as JUTGamePad
   if (::zm::DevKeyStick(&x, &y)) {
-    return s16((0x8000 / 3.1415926f) * atan2f(x, -y));
+    return static_cast<s16>((0x8000 / 3.1415926f) * atan2f(x, -y));
   }
   return mDoCPd_c::getStickAngle(p);
 }
