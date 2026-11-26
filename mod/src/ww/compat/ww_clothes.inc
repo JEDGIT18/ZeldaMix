@@ -129,10 +129,10 @@ void ZmArmourTunic(daPy_lk_c* b) {
     return;
   }
   if (s_green_tunic.empty()) {
-    KeepGreen(tex, u16(no));
+    KeepGreen(tex, static_cast<u16>(no));
   }
   tex->setResTIMG(
-      u16(no),
+      static_cast<u16>(no),
       want ? *want : *reinterpret_cast<const ResTIMG*>(s_green_tunic.data()));
   s_tunic_on = want;
   ::zm::Dev("tunic: {}", want == s_casual  ? "casual (Ordon clothes)"

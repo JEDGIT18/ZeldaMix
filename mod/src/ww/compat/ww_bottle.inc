@@ -175,8 +175,8 @@ void ZmBottleSet(daPy_lk_c* b, u16 tp) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
     JKRHeap* prev = a->setItemHeap();
     if (tp == ::dItemNo_WORM_e) {
-      J3DAnmTransform* bck =
-          (J3DAnmTransform*)a->loadAram(::dRes_ID_ALANM_BCK_O_GD_WORM_e, 0xC00);
+      J3DAnmTransform* bck = reinterpret_cast<J3DAnmTransform*>(
+          a->loadAram(::dRes_ID_ALANM_BCK_O_GD_WORM_e, 0xC00));
       s_zm_insect = a->initModel(
           a->loadAramBmd(::dRes_ID_ALANM_BMD_O_GD_WORM_e, 0x2400), 0);
       if (s_zm_insect != nullptr &&
@@ -227,9 +227,9 @@ void ZmBottleInsectDraw(daPy_lk_c* b) {
   }
   mDoMtx_stack_c::copy(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
   mDoMtx_stack_c::transM(s_off[0], s_off[1], s_off[2]);
-  mDoMtx_stack_c::ZrotM(s16(s32(s_off[4])));
-  mDoMtx_stack_c::XrotM(s16(s32(s_off[5])));
-  mDoMtx_stack_c::YrotM(s16(s32(s_off[6])));
+  mDoMtx_stack_c::ZrotM(static_cast<s16>(static_cast<s32>(s_off[4])));
+  mDoMtx_stack_c::XrotM(static_cast<s16>(static_cast<s32>(s_off[5])));
+  mDoMtx_stack_c::YrotM(static_cast<s16>(static_cast<s32>(s_off[6])));
   mDoMtx_stack_c::scaleM(s_off[3], s_off[3], s_off[3]);
   s_zm_insect->setBaseTRMtx(mDoMtx_stack_c::get());
   s_zm_insect->calc();
@@ -271,7 +271,8 @@ int zm_bottle_button(daPy_lk_c* b, u8 btn) {
     ::dComIfGs_setEquipBottleItemEmpty(btn);
     ::mDoAud_seStart(::Z2SE_AL_SCOOP_OIL, nullptr, 0, 0);
     ::zm::Dev("bottle: oil poured into the lantern (oil {} of {})",
-              int(::dComIfGs_getOil()), int(::dComIfGs_getMaxOil()));
+              static_cast<int>(::dComIfGs_getOil()),
+              static_cast<int>(::dComIfGs_getMaxOil()));
     return FALSE;
   }
   if (::daPy_py_c::checkDrinkBottleItem(tp)) {
@@ -353,7 +354,7 @@ void ZmBottleDrinkEffect(u16 tp, int btn) {
     // blue / green / hot spring / rare chu / Great Fairy's Tears
     heal = ::dComIfGs_getMaxLifeGauge();
   }
-  ::dComIfGp_setItemLifeCount(f32(heal), 0);
+  ::dComIfGp_setItemLifeCount(static_cast<f32>(heal), 0);
 }
 }  // namespace
 
@@ -376,8 +377,8 @@ BOOL daPy_lk_c::procZmBottleDrink_init(int btn) {
   dComIfGp_setPlayerStatus1(0, daPyStts1_UNK2000_e);
   ZmBottleEventCamera(1);
   s_zm_bottle_done = false;
-  ::zm::Dev("bottle: drink TP item {:#x} (button {})", int(s_zm_bottle_tp),
-            btn);
+  ::zm::Dev("bottle: drink TP item {:#x} (button {})",
+            static_cast<int>(s_zm_bottle_tp), btn);
   return TRUE;
 }
 
@@ -434,14 +435,15 @@ BOOL daPy_lk_c::procZmBottleDrink() {
     // TP's after-drink amount (frame 21 heals; 17 hurts, never below one
     // heart's quarter)
     if (s_zm_bottle_heal > 0 && frame_ctrl.checkPass(12.0f)) {
-      ::dComIfGp_setItemLifeCount(f32(s_zm_bottle_heal), 0);
+      ::dComIfGp_setItemLifeCount(static_cast<f32>(s_zm_bottle_heal), 0);
       s_zm_bottle_heal = 0;
     } else if (s_zm_bottle_heal < 0 && frame_ctrl.checkPass(12.0f)) {
       ::mDoAud_seStart(::Z2SE_AL_DAMAGE_SMALL, nullptr, 0, 0);
       const int life = ::dComIfGs_getLife();
-      ::dComIfGp_setItemLifeCount(
-          life <= -s_zm_bottle_heal ? f32(-(life - 1)) : f32(s_zm_bottle_heal),
-          0);
+      ::dComIfGp_setItemLifeCount(life <= -s_zm_bottle_heal
+                                      ? static_cast<f32>(-(life - 1))
+                                      : static_cast<f32>(s_zm_bottle_heal),
+                                  0);
       s_zm_bottle_heal = 0;
     }
   }
@@ -475,7 +477,8 @@ BOOL daPy_lk_c::procZmBottleOpen_init(int btn) {
     s_zm_worm_id = ::fopAcM_create(::fpcNm_NPC_WORM_e, 2, &current.pos,
                                    fopAcM_GetRoomNo(a), nullptr, nullptr, -1);
   }
-  ::zm::Dev("bottle: open TP item {:#x} (button {})", int(s_zm_bottle_tp), btn);
+  ::zm::Dev("bottle: open TP item {:#x} (button {})",
+            static_cast<int>(s_zm_bottle_tp), btn);
   return TRUE;
 }
 
@@ -563,7 +566,7 @@ BOOL daPy_lk_c::procZmBottleOpen() {
         // out of the bottle's mouth and let go (TP: OnStatus 0x800,
         // Insect_Release)
         if (::dInsect_c* worm =
-                (::dInsect_c*)::fopAcM_SearchByID(s_zm_worm_id)) {
+                static_cast<::dInsect_c*>(::fopAcM_SearchByID(s_zm_worm_id))) {
           static const Vec kMouth = {14.0f, 0.0f, 0.0f};
           cMtx_multVec(mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &kMouth,
                        &worm->current.pos);
@@ -571,7 +574,8 @@ BOOL daPy_lk_c::procZmBottleOpen() {
           ::fopAcM_OnStatus(worm, 0x800);
           worm->Insect_Release();
         } else {
-          ::zm::Dev("bottle: TP worm {} not made", int(s_zm_worm_id));
+          ::zm::Dev("bottle: TP worm {} not made",
+                    static_cast<int>(s_zm_worm_id));
         }
       }
       ::zm::Dev("bottle: {} out", fairy ? "fairy"
@@ -612,11 +616,11 @@ BOOL ZmLanternScoop(daPy_lk_c* b) {
     return FALSE;
   }
   const s16 name = fopAcM_GetName(t);
-  const bool chu =
-      name == ::fpcNm_E_SM2_e && ((::e_sm2_class*)t)->checkYellow();
+  const bool chu = name == ::fpcNm_E_SM2_e &&
+                   (reinterpret_cast<::e_sm2_class*>(t))->checkYellow();
   if (!(name == ::fpcNm_OBJ_OILTUBO_e || chu ||
         (name == ::fpcNm_TAG_SSDRINK_e &&
-         ((::daTag_SSDrink_c*)t)->checkShopOil()))) {
+         (static_cast<::daTag_SSDrink_c*>(t))->checkShopOil()))) {
     return FALSE;
   }
   s_zm_scoop_lantern = true;
@@ -678,7 +682,7 @@ BOOL daPy_lk_c::procZmBottleSwing_init(int btn) {
   s_zm_caught = false;
   ::zm::Dev("bottle: swing ({}, target {})", low ? "low" : "side",
             s_zm_catch_target != nullptr
-                ? int(fopAcM_GetName(s_zm_catch_target))
+                ? static_cast<int>(fopAcM_GetName(s_zm_catch_target))
                 : -1);
   return TRUE;
 }
@@ -724,7 +728,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
                 ::fpcNm_Obj_Onsen_e) {
           item = ::dItemNo_HOT_SPRING_e;
         }
-        ::dComIfGs_setEquipBottleItemIn(s_zm_bottle_btn, u8(item));
+        ::dComIfGs_setEquipBottleItemIn(s_zm_bottle_btn, static_cast<u8>(item));
         if (item == ::dItemNo_BEE_CHILD_e) {
           ::dComIfGp_setSelectItemNum(s_zm_bottle_btn,
                                       ::dComIfGs_getBottleMax());
@@ -739,7 +743,7 @@ BOOL daPy_lk_c::procZmBottleSwing() {
         }
         ZmBottleSet(this, item);
         mDemo.setSpecialDemoType();
-        ::zm::Dev("bottle: caught TP item {:#x}", int(item));
+        ::zm::Dev("bottle: caught TP item {:#x}", static_cast<int>(item));
       }
     } else if (frame >= 1.0f && frame <= 4.0f) {
       if (s_zm_scoop_lantern) {

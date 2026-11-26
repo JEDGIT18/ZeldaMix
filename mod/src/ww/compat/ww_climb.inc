@@ -102,8 +102,9 @@ void zm_vjump_rise(daPy_lk_c* b) {
     return;
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  const f32 len = f32(fc.getEnd() - fc.getStart());
-  f32 t = len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f;
+  const f32 len = static_cast<f32>(fc.getEnd() - fc.getStart());
+  f32 t = len > 0.0f ? (fc.getFrame() - static_cast<f32>(fc.getStart())) / len
+                     : 1.0f;
   if (fc.getRate() < 0.01f) {
     t = 1.0f;
   }
