@@ -1,7 +1,7 @@
 // TP's Spinner for WW Link (user, 2026-10-16): WW Link rides TP's spinner actor
 // (d_a_spinner.cpp) the whole time, TP's rules, TP's spinner toon-lit, WW's
 // Z-target jump landing held (ANM_ATNJLLAND frame 6; user switched from the
-// sailing stance) against TP Link's ride crouch). Included in player_tu.cpp
+// sailing stance) against TP Link's ride crouch). Included in player_tu.cc
 // after the player code, inside namespace ww.
 //
 // TP Link (d_a_alink_spinner.inc): procSpinnerReadyInit makes the spinner
@@ -40,7 +40,7 @@ bool ZmSpinnerRiding(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_SPINNER_e;
 }
 
-// Start of TP Link's every frame (hooks.cpp), whoever runs him: TP's ride
+// Start of TP Link's every frame (hooks.cc), whoever runs him: TP's ride
 // status and its keep must agree. TP's code that moves Link with his ride
 // assumes the spinner is there when the status says so (setPlayerPosAndAngle,
 // d_a_alink.cpp:9290: rideActor->current.pos = ...) - Stallord's opening demo

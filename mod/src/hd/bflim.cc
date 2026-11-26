@@ -1,4 +1,4 @@
-// BFLIM (Wii U layout texture) decoding: see bflim.hpp.
+// BFLIM (Wii U layout texture) decoding: see bflim.h.
 #include "hd/bflim.h"
 
 #include "hd/gx2.h"

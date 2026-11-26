@@ -70,7 +70,7 @@ ModResult InstallLiftHooks(ModError* error) {
   return MOD_OK;
 }
 
-// After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset
+// After each of Link's frames (hooks.cc): his grab moments as TP Link's reset
 // flags
 void WwLiftFrame(daAlink_c* a) {
   if (WwLinkActive() && WwBody() != nullptr) {
@@ -337,7 +337,7 @@ static void DevProcPos(daAlink_c* link) {
 // Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying),
 // dekubaba (a Deku Baba), kago (Uli's cradle).
 // Also lizalfos and hebibaba (kKinds below). Runs from the daAlink_c execute
-// hook (hooks.cpp), and runs the other lab tools above first.
+// hook (hooks.cc), and runs the other lab tools above first.
 void DevCarrySpawn(daAlink_c* link) {
   DevUnsword(link);
   DevProcPos(link);

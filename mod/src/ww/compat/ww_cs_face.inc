@@ -1,5 +1,5 @@
 // TP's cutscene / puppet face animations mapped onto WW Link (R27, also covers
-// R24 sumo faces). Included in player_tu.cpp inside namespace ww, before
+// R24 sumo faces). Included in player_tu.cc inside namespace ww, before
 // ww_puppet.inc.
 //
 // While WW Link runs as the event / sumo / puppet stand-in (ww_puppet.inc), TP

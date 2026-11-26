@@ -22,7 +22,7 @@
 // Placeholders (no WW chain poses exist; not asked): WW's block push/pull poses
 // - WAITPUSHPULL holding, WALKPULL walking back (and the yank, faster, in
 // place), WALKPUSH walking toward it.
-// Included in player_tu.cpp inside namespace ww, after the player code.
+// Included in player_tu.cc inside namespace ww, after the player code.
 //
 // TP: mMaxSpeed while holding a chain (checkAttentionState)
 constexpr f32 kChainMaxSpeed = 13.0f;

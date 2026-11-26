@@ -84,7 +84,7 @@
 // The aim is what a player's stick would do (the action itself is his own: his
 // item, TP's reactions); it only spares pad scripts the aiming by trial.
 //
-// Included in player_tu.cpp inside namespace ww, after ww_cannon.inc.
+// Included in player_tu.cc inside namespace ww, after ww_cannon.inc.
 namespace zm_bosslab {
 // The command file's settings (its lines: the top of this file); ReadLabFile
 // fills a new one each time the file changes.
@@ -389,7 +389,7 @@ void TraceActor(const char* what, ::fopAc_ac_c* a) {
 }  // namespace zm_bosslab
 
 // each TP boss / miniboss in the scene: its own fight counters (the Hero's
-// Charm's table, ww/tp_charm_boss.cpp), traced on every change
+// Charm's table, ww/tp_charm_boss.cc), traced on every change
 void BossProgressTrace() {
   struct Seen {
     u32 id;

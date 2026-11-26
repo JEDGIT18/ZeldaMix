@@ -19,7 +19,7 @@
 // - checkSwimUpAction: rising (speed.y >= 0) within mFloatUpHeight of the
 //   surface, he surfaces
 // WW's swim procs give the rest (horizontal swimming when not Zora-swimming,
-// his swim animations). Included in player_tu.cpp after ww_bootswater.inc,
+// his swim animations). Included in player_tu.cc after ww_bootswater.inc,
 // inside namespace ww.
 
 namespace {

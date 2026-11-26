@@ -6,7 +6,7 @@
 // start (d_a_alink.cpp:17945): no sword equipped (checkSwordGet) and the sword
 // in hand -> deleteEquipItem(FALSE, FALSE): it goes from his hand at once, no
 // put-away animation or sound.
-// Included in player_tu.cpp inside namespace ww, after the player code.
+// Included in player_tu.cc inside namespace ww, after the player code.
 void ZmSwordTaken(daPy_lk_c* b) {
   if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e ||
       ::daPy_py_c::checkSwordGet()) {

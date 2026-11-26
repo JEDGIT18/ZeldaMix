@@ -1,6 +1,6 @@
 // The Hero's Charm's boss bar: each TP boss fight's real progress
-// (ww/tp_charm_boss.cpp), read by ww/tp_charm.cpp; and the Hero's Charm's own
-// calls (ww/tp_charm.cpp).
+// (ww/tp_charm_boss.cc), read by ww/tp_charm.cc; and the Hero's Charm's own
+// calls (ww/tp_charm.cc).
 #ifndef ZELDAMIX_WW_ZM_CHARM_H_
 #define ZELDAMIX_WW_ZM_CHARM_H_
 
@@ -26,7 +26,7 @@ int CharmBossRank(s16 name);  // its place in the boss list, or -1
 bool CharmBossInfo(fopAc_ac_c* a, CharmBoss* o);
 void CharmBossPoke(fopAc_ac_c* a);  // lab: one more step of its TP counter
 
-// The Hero's Charm itself (ww/tp_charm.cpp).
+// The Hero's Charm itself (ww/tp_charm.cc).
 // The Hero's Charm owned and worn (WW dComIfGs_isCollect(4, 1)).
 bool HerosCharmWorn();
 // His X / Y button `btn` pressed: toggles the charm (0), or -1 (not the

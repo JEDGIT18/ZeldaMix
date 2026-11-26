@@ -43,7 +43,7 @@ void OnCheckBottleSwing(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 // Hooks daAlink_c::checkPlayerGuard and checkEmptyBottleSwing (called once by
-// InstallHooks, hooks.cpp).
+// InstallHooks, hooks.cc).
 ModResult InstallGuardHooks(ModError* error) {
   if (mods::hook::replace<AlinkCheckPlayerGuard>(OnCheckPlayerGuard) !=
       MOD_OK) {

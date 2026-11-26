@@ -1,7 +1,7 @@
 // TP's Lantern for WW Link (user, 2026-10-15): TP's lantern model and logic,
 // carried in his relaxed left hand, swung with WW's bottle side swing
 // (ANM_BINSWINGS), hung at his hip while he uses another item (TP: lit lantern
-// on the waist). Included in player_tu.cpp after the player code, inside
+// on the waist). Included in player_tu.cc after the player code, inside
 // namespace ww.
 //
 // TP Link's lantern is no actor: it lives in daAlink (d_a_alink_kandelaar.inc)
@@ -100,7 +100,7 @@ void ZmLanternDevRead() {
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5]);
     } else if (!std::strcmp(name, "FANGAP")) {
-      // quiet after the item-get fanfare (ww/tp_fanfare.cpp)
+      // quiet after the item-get fanfare (ww/tp_fanfare.cc)
       ::zm::g_zm_fanfare_gap = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "CHESTDIST")) {
       std::sscanf(v, "%f,%f", &g_zm_chest_dist[0], &g_zm_chest_dist[1]);

@@ -10,7 +10,7 @@
 //   and ends (hookshot back) when the actor stops being carried;
 // - the actor re-aims the hook point with daPy_py_c::setHookshotCarryOffset
 //   (the Peahat: 80 under its middle; the switch: its pulled length; Argorok:
-//   its eye) - hooked for him (tp_hookactor.cpp);
+//   its eye) - hooked for him (tp_hookactor.cc);
 // - arriving at a Peahat, Argorok's tail or a pull switch he hangs ON it
 //   (procHookshotRoofWaitInit(1, actor): mCargoCarryAcKeep, carry, status 1
 //   0x10000) - his ceiling hang (ww_hookhang.inc, WW's rope poses) following
@@ -334,7 +334,7 @@ BOOL ZmHookActorFlyEnd(daPy_lk_c* b, daHookshot_c* hs) {
   return FALSE;
 }
 
-// TP actors' daPy_py_c::setHookshotCarryOffset for him (tp_hookactor.cpp): the
+// TP actors' daPy_py_c::setHookshotCarryOffset for him (tp_hookactor.cc): the
 // actor he flies to or hangs on
 bool ZmHookActorSetOffset(fpc_ProcID id, const cXyz& off) {
   if (id == fpcM_ERROR_PROCESS_ID_e || (id != s_ha_fly && id != s_ha_hang)) {
@@ -1144,7 +1144,7 @@ void ZmHookActorBossHang(daPy_lk_c* b, fopAc_ac_c* ac) {
       a->current.pos.x, a->current.pos.y, a->current.pos.z);
 }
 
-// hooks.cpp TpHandoffReason: TP runs Link while the boss hang (and Morpheel's
+// hooks.cc TpHandoffReason: TP runs Link while the boss hang (and Morpheel's
 // spit) lasts
 void ZmBossLabHangTrace(::daAlink_c* link);  // ww_boss_lab.inc
 bool ZmBosshangTpRuns(::daAlink_c* link) {

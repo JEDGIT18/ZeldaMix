@@ -71,7 +71,7 @@ void OnShockHit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac, dCcD_GObjInf*) {
 }
 }  // namespace
 
-// ww/tp_dekuleaf.cpp's dCcS::ChkNoHitGAtTg hook: TP's no-continuous-hit rule
+// ww/tp_dekuleaf.cc's dCcS::ChkNoHitGAtTg hook: TP's no-continuous-hit rule
 // for the shock, as for the statue's own (a target that refuses continuous hits
 // is hit once while the shock touches it)
 bool HammerShockBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
@@ -192,7 +192,7 @@ void HammerLab(daAlink_c* link) {
 }
 }  // namespace
 
-// Every frame after Link's (hooks.cpp): the shock keeps TP's statue timing and
+// Every frame after Link's (hooks.cc): the shock keeps TP's statue timing and
 // growth
 void HammerFrame(daAlink_c* link) {
   if (link != nullptr) {

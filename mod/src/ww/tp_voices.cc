@@ -4,11 +4,11 @@
 // -> Z2CreatureLink::startLinkVoice / startLinkVoiceLevel (its swaps: the _FREE
 // lines with no enemy about, JUMP_S -> BACKTEN with one, UNDER_WATER for all in
 // water) -> Z2Creature::startCreatureVoice / ...Level on daAlink's mZ2Link
-// (tp_sumo.cpp's hooks). The context mappers (sumo, ice leaf, Epona,
+// (tp_sumo.cc's hooks). The context mappers (sumo, ice leaf, Epona,
 // transformation) take theirs first; every other TP Link voice comes here: his
 // nearest WW voice (daPy_lk_c::voiceStart numbers, sheets/ww_voices.json)
 // instead, or muted (traced once per id). His own WW voices never come this
-// way: mDoAud_linkVoiceStart -> zm::WwVoice -> WwSeStart (ww/sound.cpp, WW's
+// way: mDoAud_linkVoiceStart -> zm::WwVoice -> WwSeStart (ww/sound.cc, WW's
 // own sound engine), not TP's. TP's cannons start TP Link's cannon yell
 // (CANON_JUMP) as a plain SE (mDoAud_seStart -> Z2SeMgr::seStart:
 // d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp, d_a_obj_scannon_ten.cpp): caught
@@ -291,7 +291,7 @@ void TraceMuted(u32 tp, const char* name, const char* why, int tp_proc) {
 
 }  // namespace
 
-// tp_sumo.cpp's Z2Creature::startCreatureVoice hook, for TP Link's mZ2Link
+// tp_sumo.cc's Z2Creature::startCreatureVoice hook, for TP Link's mZ2Link
 // after the context mappers: true = handled (his WW voice played instead, or
 // muted) - TP's is not played
 bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
@@ -406,7 +406,7 @@ void OnSeStart(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-// (tp_sumo.cpp InstallSumoHooks)
+// (tp_sumo.cc InstallSumoHooks)
 void InstallVoiceSeHook() {
   if (mods::hook::replace<SeMgrStart>(OnSeStart) != MOD_OK) {
     mods::log::warn("voices: no Z2SeMgr::seStart hook");

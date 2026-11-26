@@ -11,7 +11,7 @@
 #
 # Needs a compile database: an analysis-only configure (compiles nothing),
 #   cmake -S mod -B build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ...
-# then: clang-tidy -p build/tidy --quiet <file.cpp>
+# then: clang-tidy -p build/tidy --quiet <file.cc>
 Checks: >
   -*,
   google-build-explicit-make-pair,

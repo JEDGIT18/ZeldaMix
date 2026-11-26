@@ -77,7 +77,7 @@ void OnGetLeft(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 // Hooks TP Link's item joint matrices (called once by InstallHooks,
-// hooks.cpp).
+// hooks.cc).
 ModResult InstallFishingHooks(ModError* error) {
   if (mods::hook::replace<AlinkGetRightItemMatrix>(OnGetRight) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

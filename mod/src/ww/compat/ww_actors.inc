@@ -1,10 +1,10 @@
 // Hosted WW actors (inside namespace ww, after their tww code in
-// player_tu.cpp). WW Link's item actors - his boomerang, his arrows - are tww
+// player_tu.cc). WW Link's item actors - his boomerang, his arrows - are tww
 // classes TP has no process profile for, so they live outside TP's process
 // system: created here when his code calls fopAcM_fastCreate, found by
 // fopAcM_SearchByID and deleted here. Each one runs inside a TP process of the
 // matching TP item (its "shell"): his boomerang inside TP's Gale Boomerang
-// (ww/tp_boomerang.cpp), each arrow inside TP's arrow (ww/tp_arrow.cpp),
+// (ww/tp_boomerang.cc), each arrow inside TP's arrow (ww/tp_arrow.cc),
 // created through TP as TP Link creates his. The WW actor takes the shell's
 // process id, its colliders belong to the shell (TP's collision and TP's actors
 // see TP's item), and the shell's execute and draw run it while WW Link is
@@ -279,7 +279,7 @@ void ZmBoomerangTrace(daBoomerang_c* b) {  // dev: the throw
 // arrow stops - in the BG or an actor, or where it went out of play - or in the
 // air after TP's flight time (daAlink_c::getBombArrowFlyExplodeTime); the
 // explosion is TP's (setBombArrowExplode: createNormalBombExplode) with WW's
-// look and sound (tp_bomb.cpp).
+// look and sound (tp_bomb.cc).
 void ZmBombArrowExplode(HostedActor& h, const cXyz& pos) {
   h.bomb_arrow = false;
   ZmBombForget(h.actor);
@@ -544,7 +544,7 @@ fopAc_ac_c* ZmHookshotOfOwner(fopAc_ac_c*) {
   return nullptr;
 }
 
-// TP's gale wind (the shell's wind cylinder, ww/tp_boomerang.cpp) touched an
+// TP's gale wind (the shell's wind cylinder, ww/tp_boomerang.cc) touched an
 // actor: TP's boomerang drops it from its lock list then (d_a_boomerang.cpp
 // moveLineCallback, on m_windAtCyl), so his boomerang does the same with WW's
 // list. A Keese caught by the gale rides the boomerang a little ahead of it
@@ -562,7 +562,7 @@ namespace {
 // field_0x6cc): the wind's harmless stun (TP's Gale Boomerang does no damage)
 // took his boomerang's damage away (user: it did none). The wind's hit on one
 // of his locked targets carries his boomerang's damage instead, once per throw
-// (tp_boomerang.cpp).
+// (tp_boomerang.cc).
 fpc_ProcID s_boom_wind_locked[BOOMERANG_LOCK_MAX] = {
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e,
     fpcM_ERROR_PROCESS_ID_e, fpcM_ERROR_PROCESS_ID_e};
@@ -980,7 +980,7 @@ fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
 // setBowReadyAnime as on foot; checkNewItemChange bars no arrow item on her),
 // so TP's own bow combo, the Bomb Arrow, fires bomb arrows from her: his ring
 // combo fires WW's magic arrows the same way. TP makes, holds and lets go its
-// arrow (tp_arrow.cpp runs TP's arrow while it is nocked); WW's arrow of the
+// arrow (tp_arrow.cc runs TP's arrow while it is nocked); WW's arrow of the
 // combo's type is made with it (ZmActorNew, that TP arrow its shell): in his
 // hand with its aura while nocked, and from TP's shot on WW's flight from TP's
 // place, way and speed (Epona's run in it), WW's magic cost (arrowUseMp) and
@@ -1021,7 +1021,7 @@ void ZmHorseArrowDrop(HostedActor& h) {
 }
 }  // namespace
 
-// After TP's execute of each TP arrow (tp_arrow.cpp)
+// After TP's execute of each TP arrow (tp_arrow.cc)
 void ZmHorseArrowAfter(fopAc_ac_c* tp) {
   HostedActor* h = ZmSlotOfShell(tp);
   if (h == nullptr) {
@@ -1084,7 +1084,7 @@ void ZmHorseArrowAfter(fopAc_ac_c* tp) {
       a->current.pos.z, a->speed.abs());
 }
 
-// Every frame (hooks.cpp, after Link): a nocked one TP put away (bow lowered,
+// Every frame (hooks.cc, after Link): a nocked one TP put away (bow lowered,
 // got off) goes; his magic arrows' effects (aura, ice) run on her too (TP runs
 // Link: his body's frame, which runs them, doesn't)
 void ZmHorseArrowsFrame(bool puppet) {
@@ -1112,7 +1112,7 @@ void ZmHorseArrowsFrame(bool puppet) {
   }
 }
 
-// The Hero's Shade's events (ww/tp_shade_lessons.cpp): his arrows and their
+// The Hero's Shade's events (ww/tp_shade_lessons.cc): his arrows and their
 // magic effects go now - his items wait while TP runs his events
 // (ZmShellExecute), so a light arrow that had just struck froze in the air
 // with its glow through the whole event. Effects first, then the arrows (their

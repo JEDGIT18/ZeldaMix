@@ -175,7 +175,7 @@ void OnCameraRun(ModContext*, void* args, void* retval, void*) {
   static f32 s_dev_fovy = 0.0f, s_dev_down = 0.0f;
   static const bool kDevRead = [] {
     if (const char* v = std::getenv("ZM_DEV_CAMFOVY")) {
-      // <cstdio> comes from mod.hpp: no standard-header block (exception 1).
+      // <cstdio> comes from mod.h: no standard-header block (exception 1).
       // NOLINTNEXTLINE(build/include_what_you_use)
       std::sscanf(v, "%f,%f", &s_dev_fovy, &s_dev_down);
     }
@@ -210,7 +210,7 @@ void OnCameraStore(ModContext*, void* args, void*, void*) {
 }  // namespace
 
 // Hooks dCamera_c::Run and the camera's store (called once by InstallHooks,
-// hooks.cpp).
+// hooks.cc).
 ModResult InstallCameraHooks(ModError* error) {
   if (mods::hook::replace<CameraRun>(OnCameraRun) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook dCamera_c::Run");

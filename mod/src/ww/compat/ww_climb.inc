@@ -6,7 +6,7 @@
 // procVerticalJump -> procHangStart) with a real hop for the height above 170,
 // so he catches the ledge where WW's animations expect it (procHangStart puts
 // him at the ledge top; VJMP / VJMPCHA cover 170 of rise).
-// Included in player_tu.cpp inside namespace ww, after tww's player code.
+// Included in player_tu.cc inside namespace ww, after tww's player code.
 
 namespace {
 f32 s_vj_base_y = 0.0f;  // where the hop started

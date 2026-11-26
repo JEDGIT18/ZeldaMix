@@ -46,7 +46,7 @@
 //                      flying to Link and his catch on Epona (TP demo 59,
 //                      PROC_HORSE_GET_KEY), the item get, the escort's next
 //                      part.
-//   pad script "t=T auto joust MSms" (devpad.cpp): a reactive pilot for King
+//   pad script "t=T auto joust MSms" (devpad.cc): a reactive pilot for King
 //                      Bulblin's jousts - pulls Epona aside as his boar comes
 //                      (TP's Dodge), presses B as he passes beside her (TP's
 //                      Cut). Only the pad: TP's rules decide.
@@ -587,9 +587,9 @@ static f32 g_ganon_side = [] {
   return v ? static_cast<f32>(std::atof(v)) : 300.0f;
 }();
 // Set by ZmPadAuto when its stick is the raw pad stick, not turned to
-// Epona's heading (devpad.cpp reads it).
+// Epona's heading (devpad.cc reads it).
 bool g_zm_pad_raw = false;
-// devpad.cpp "auto NAME" lines: a reactive pad pilot. hx / hy = the stick
+// devpad.cc "auto NAME" lines: a reactive pad pilot. hx / hy = the stick
 // relative to Epona's heading; buttons added to hold. False: no stick from the
 // pilot this frame.
 bool ZmPadAuto(const char* name, unsigned& hold, float& hx, float& hy) {

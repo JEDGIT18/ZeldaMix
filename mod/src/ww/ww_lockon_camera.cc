@@ -5,7 +5,7 @@
 // ("locked to the ground"); make it Wind Waker's. TP's camera keeps running;
 // while he holds Z (TP's attention Lockon(), which his own lock reads too) its
 // eye, centre and field of view are replaced with this one's
-// (ww/tp_camera.cpp), and TP's camera carries on from there. Not ported: WW's
+// (ww/tp_camera.cc), and TP's camera carries on from there. Not ported: WW's
 // attention edge flags (TP's differ), the force lock-off when a wall hides the
 // target, the boomerang-flight latitude case and the 0x80080 "player out of
 // sight" camera flags.
@@ -1099,7 +1099,7 @@ void HideCheck(const cXyz& e, const cXyz& c, const WwLockonPlayer& pl,
 }  // namespace
 // The parry framing's state (PCAM_*). (ZM_DEV_PARRYCAMTRACE, ww_parry.inc)
 int WwLockonParryMode() { return s_pmode; }
-// (hooks.cpp: his draw; see kHideIn)
+// (hooks.cc: his draw; see kHideIn)
 bool WwLockonHidesLink() {
   return s_hide_frame == static_cast<int>(g_Counter.mCounter0);
 }

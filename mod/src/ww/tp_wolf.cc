@@ -63,7 +63,7 @@ bool WwFastIronBootsOn() {
   return s_fn != nullptr && s_fn().game.enableFastIronBoots.getValue();
 }
 
-// After each of Link's frames (hooks.cpp): who ran him, and TP's forced change
+// After each of Link's frames (hooks.cc): who ran him, and TP's forced change
 // on his frames
 void WwWolfFrame(daAlink_c* a) {
   s_ww_ran = WwLinkActive();

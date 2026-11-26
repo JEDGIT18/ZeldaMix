@@ -1,7 +1,7 @@
-// The dev and lab tools (devpad.cpp, devstick.cpp, devstall.cpp,
-// debug_dump.cpp, devdemodump.cpp): pad scripts, the keyboard stick, the stall
+// The dev and lab tools (devpad.cc, devstick.cc, devstall.cc,
+// debug_dump.cc, devdemodump.cc): pad scripts, the keyboard stick, the stall
 // watcher and the dumps. Each acts only when its ZM_DEV_* switch is set,
-// except DumpTpLinkMaterials, which hooks.cpp calls once a session.
+// except DumpTpLinkMaterials, which hooks.cc calls once a session.
 #ifndef ZELDAMIX_DEV_H_
 #define ZELDAMIX_DEV_H_
 

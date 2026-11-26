@@ -1,5 +1,5 @@
 // TP's wooden shields on WW Link (decision D10, 2026-11-21: TP's own shield
-// model toon-lit, TP's burn rule). Included at the end of player_tu.cpp, after
+// model toon-lit, TP's burn rule). Included at the end of player_tu.cc, after
 // ww_body.inc.
 // Included at file scope: the file opens namespace ww and namespace zm itself.
 //
@@ -44,8 +44,8 @@
 // Port rules (tools/ww_port_patch.py "TP wooden shields"): ZmTpshieldFrame
 // after his item models, ZmTpshieldGuard in his guard clang. ww_body.inc:
 // ZmTpshieldPre before his execute. Draw: zm::WwTpshieldDrawList
-// (hooks.cpp, the preview in ww_linkswitch.inc), burning tint
-// zm::WwTpshieldTint (hooks.cpp). Lab: ZM_DEV_SHIELD=ordon|wooden|hylian|none
+// (hooks.cc, the preview in ww_linkswitch.inc), burning tint
+// zm::WwTpshieldTint (hooks.cc). Lab: ZM_DEV_SHIELD=ordon|wooden|hylian|none
 // (equip that shield once; WW and TP Link labs), ZM_DEV_SHIELDTUNE=<file> (live
 // placement lines, re-read every 30 frames: HAND / BACK tx ty tz rxDeg ryDeg
 // rzDeg, SCALE s, SWAP ordon|wooden|hylian|none, BOTH 1 = the Hero's Shield
@@ -775,9 +775,9 @@ void WwTpshieldLab(daAlink_c* link) {
   ww::TpshieldLabTimed(link);
   ww::TpshieldLabSwap(link);
   ww::TpshieldLabLoad(link);
-}  // hooks.cpp, beside WwWoodLab (WW and TP Link labs)
+}  // hooks.cc, beside WwWoodLab (WW and TP Link labs)
 
-// His draw list (hooks.cpp after WwWoodDrawList; the Collection screen's
+// His draw list (hooks.cc after WwWoodDrawList; the Collection screen's
 // preview): TP's shield instead of the Hero's. Without TP's model (not read)
 // the Hero's Shield stays.
 void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n) {
@@ -809,7 +809,7 @@ void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n) {
   }
 }
 
-// Around each of his models' draw (hooks.cpp): TP darkens a burning wooden
+// Around each of his models' draw (hooks.cc): TP darkens a burning wooden
 // shield (its draw: TevColor down to -32 over the 120 frames, x4 in TP's
 // material: -128 / 255) and every other TevColor scaled to the same x4. true =
 // changed (call again with on = false after its draw)

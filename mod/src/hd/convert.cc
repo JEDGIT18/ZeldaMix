@@ -52,7 +52,7 @@ namespace fs = std::filesystem;
 // icons cropped to their content, bow + arrow = arrow layer only; v56: ring
 // arrow icons without their tile, icons/*.txt item text (WWHD msbt); v55: WW
 // item ring icons (permanent_2d BtnItemIcon_00 / Arrow_00 -> icons/*.bti,
-// item_icons.cpp); v54: WW magic jars (Always mpoda / mpodb -> always/); v53:
+// item_icons.cc); v54: WW magic jars (Always mpoda / mpodb -> always/); v53:
 // WW demo animations (LkD00/LkD01 kLkdPrefixes: "21_cl_" Master Sword pull) ->
 // lkd/; v52: optional sumo body (packs/sumo, appended to cl); v51: shell x2;
 // v50: shell violet to white crests; v49: shell streaks crossed (two texture
@@ -1012,7 +1012,7 @@ Bytes RebuildJpc(const Bytes& jpc, const bfres::File& f, std::string& missing) {
   return std::move(w.buf_);
 }
 
-// The stage particles WW Link uses himself (ww/particle_tu.cpp loads them as
+// The stage particles WW Link uses himself (ww/particle_tu.cc loads them as
 // WW's scene particles): his freeze smoke and sparkles (FREEZSMOKE00 /
 // FREEZKIRA00) and his lava fire (HIDARUMAFIRE) live only in some stages'
 // Pscene*.jpc. Their emitter blocks (first file that has each) and the textures
@@ -1120,7 +1120,7 @@ Bytes LinkSceneJpc(const bfres::File& f) {
 }
 
 // Wind Waker's own sound data (JAudio v1, kept as-is in WWHD's
-// AudioRes/JAudioRes) for ww/sound.cpp, which runs WW's sound-effect sequence
+// AudioRes/JAudioRes) for ww/sound.cc, which runs WW's sound-effect sequence
 // itself: the init file (sound table, instrument banks, wave tables), the
 // sound-effect sequence (JaiSeq.bdt entry 5) and the wave archives Link's
 // sounds use.
@@ -1366,7 +1366,7 @@ ConvertReport convert_all(const std::string& game_dir,
     }
     // Wind Waker's Z-target arrow (tww d_attention.cpp: Always yazirushi_01
     // with the yj_in/out/scale/ loop/delete bck + bpk), drawn over TP's lock-on
-    // target while WW Link plays (ww/ww_attention.cpp)
+    // target while WW Link plays (ww/ww_attention.cc)
     try {
       const bfres::Model arrow = src.always.model("yazirushi_01");
       WriteWholeFile(
@@ -1385,7 +1385,7 @@ ConvertReport convert_all(const std::string& game_dir,
       WriteWholeFile((out / "always" / "failed.txt").string(), ew.buf_);
     }
     // Wind Waker's magic jars (tww d_item_data: Always BDL mpoda small / mpodb
-    // large), dropped for WW Link's magic (ww/tp_magic.cpp)
+    // large), dropped for WW Link's magic (ww/tp_magic.cc)
     for (const char* jar : {"mpoda", "mpodb"}) {
       try {
         WriteWholeFile((out / "always" / (std::string(jar) + ".bmd")).string(),
@@ -1398,7 +1398,7 @@ ConvertReport convert_all(const std::string& game_dir,
             ew.buf_);
       }
     }
-    // Wind Waker HD's item icons for the WW item ring (ww/tp_ring.cpp):
+    // Wind Waker HD's item icons for the WW item ring (ww/tp_ring.cc):
     // icons/*.bti
     try {
       ConvertItemIcons(game_dir, out.string());
@@ -1597,7 +1597,7 @@ ConvertReport convert_all(const std::string& game_dir,
       WriteWholeFile((out / "lkanm_ext" / name).string(),
                      src.lkanm.Embedded(name));
     }
-    // Wind Waker's sound data: ww/sound.cpp plays Link's sounds from it
+    // Wind Waker's sound data: ww/sound.cc plays Link's sounds from it
     progress("Copying Wind Waker sounds", 0.985f);
     try {
       const std::string jaudio = (fs::path(game_dir) / "content" / "Cafe" /

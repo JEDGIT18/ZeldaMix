@@ -8,7 +8,7 @@
 // whole dSv_save_c, so it is saved with the file (as WW's magic in 0x1A-0x1C).
 // 0 = WW Link: old saves and new games start as WW Link.
 //
-// TP Link mode is vanilla TP: hooks.cpp's handoff reason "TP Link" runs TP's
+// TP Link mode is vanilla TP: hooks.cc's handoff reason "TP Link" runs TP's
 // own execute and draw every frame (as ZM_DEV_TPLINK does at startup), and the
 // WW body is released two frames after the swap (once no WW code ran for a
 // frame: his hosted item actors' colliders were already processed), so nothing
@@ -38,7 +38,7 @@
 //   tuning line LSMOVE=x,y,z,yawDeg  TP Link put there when the line changes
 //     (TP mode tests)
 //
-// Included in player_tu.cpp at global scope, after ww_shadow.inc; it opens
+// Included in player_tu.cc at global scope, after ww_shadow.inc; it opens
 // namespace zm itself.
 namespace zm {
 
@@ -294,7 +294,7 @@ void LinkSwitchDevRequest() {
 
 // Defined below: the Collection screen's preview ends.
 void LinkPreviewEnd();
-// Top of Link's execute (hooks.cpp), before the handoff reason: the picked
+// Top of Link's execute (hooks.cc), before the handoff reason: the picked
 // swap, once the menu is closed (TP's menus pause actors: Link's execute runs
 // again only after it closes)
 void LinkSwitchFrame(daAlink_c* a) {
@@ -361,7 +361,7 @@ void LinkSwitchFrame(daAlink_c* a) {
   }
 }
 
-// End of Link's execute (hooks.cpp): whether the swap may happen (what the menu
+// End of Link's execute (hooks.cc): whether the swap may happen (what the menu
 // shows, when it opens)
 void LinkSwitchAfter(daAlink_c* a, const char* why) {
   // dev: where he is the frames after the menu
@@ -548,7 +548,7 @@ void PvLoadOld(OD* od) {
 }
 }  // namespace
 
-// WW Link previewed in the Collection screen now (hooks.cpp: not drawn in the
+// WW Link previewed in the Collection screen now (hooks.cc: not drawn in the
 // world meanwhile)
 bool LinkPreviewActive() { return g_pv.active; }
 
@@ -703,7 +703,7 @@ void WwWoodDrawList(J3DModel** list, bool* update, bool* effect, int* n);
 // TP's wooden shields (ww_tpshield.inc)
 void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n);
 
-// TP's statusWindowDraw: WW Link's models in the preview (as hooks.cpp draws
+// TP's statusWindowDraw: WW Link's models in the preview (as hooks.cc draws
 // him, TP's preview light)
 bool LinkPreviewDraw(daAlink_c* a) {
   if (!g_pv.active || !g_body) {

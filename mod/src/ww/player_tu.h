@@ -1,4 +1,4 @@
-// What WW Link's player translation unit (ww/player_tu.cpp: tww's player
+// What WW Link's player translation unit (ww/player_tu.cc: tww's player
 // and ZeldaMix's ww/compat/*.inc parts, most of them inside namespace ww)
 // exports to the rest of the mod, grouped by the .inc file that defines it.
 // Only TP types and forward declarations appear here, so a TP-side file can
@@ -20,7 +20,7 @@ class daPy_lk_c;
 }  // namespace ww
 namespace zm {
 // his state for WW's lock-on camera (defined in ww_body.inc and,
-// with the same layout, in ww_lockon_camera.cpp)
+// with the same layout, in ww_lockon_camera.cc)
 struct WwLockonPlayer;
 }  // namespace zm
 
@@ -53,10 +53,10 @@ bool WwBodyPuppet(daAlink_c* alink);
 // After TP's code ran Link, the body takes TP Link's pose so WW Link resumes
 // from there.
 void WwBodyFollow(daAlink_c* alink);
-// TP's setForceGrab for him (ww/tp_grab.cpp): he catches `actor`.
+// TP's setForceGrab for him (ww/tp_grab.cc): he catches `actor`.
 bool WwForceGrab(fopAc_ac_c* actor, int ignore_event, int from_hookshot);
 // His boomerang's hit spark for a hit its gale's wind delivered
-// (ww/tp_boomerang.cpp): at `enemy`'s eye, facing away from the boomerang at
+// (ww/tp_boomerang.cc): at `enemy`'s eye, facing away from the boomerang at
 // `from`.
 void WwBoomerangHitMark(fopAc_ac_c* enemy, const cXyz& from);
 // Fills `out` with his state for WW's lock-on camera; false when that camera is

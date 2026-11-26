@@ -161,8 +161,8 @@ void OnAttOwnerPos(ModContext*, void* args, void*, void*) {
   }
 }
 
-// Installs the lift hooks (tp_lift.cpp), then this file's hooks (called once by
-// InstallHooks, hooks.cpp).
+// Installs the lift hooks (tp_lift.cc), then this file's hooks (called once by
+// InstallHooks, hooks.cc).
 ModResult InstallGrabHooks(ModError* error) {
   if (ModResult r = InstallLiftHooks(error); r != MOD_OK) {
     return r;

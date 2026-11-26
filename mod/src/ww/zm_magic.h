@@ -1,4 +1,4 @@
-// WW Link's magic meter (magic stage; ww/tp_magic.cpp).
+// WW Link's magic meter (magic stage; ww/tp_magic.cc).
 //
 // State = TP's own, unused save fields (dSv_player_status_a_c, saved/loaded
 // with the TP save as is):
@@ -11,7 +11,7 @@
 //                                                 Spin...)
 //   dComIfGp_setItemMaxMagicCount(+n)             queue a max change
 // The queued counts are applied once a frame by the meter (WW's
-// dMeter_magicMove rules), see tp_magic.cpp.
+// dMeter_magicMove rules), see tp_magic.cc.
 #ifndef ZELDAMIX_WW_ZM_MAGIC_H_
 #define ZELDAMIX_WW_ZM_MAGIC_H_
 
@@ -32,7 +32,7 @@ bool MagicGranted();
 // while it fills/drains).
 int MagicShown();
 // The Hurricane Spin (WW event bit 0B20, read by WW's spin charge): learned =
-// one save bit (tp_magic.cpp). HurricaneGrant() is the call for whatever
+// one save bit (tp_magic.cc). HurricaneGrant() is the call for whatever
 // teaches it (the Hero's Shade lessons later); lab ZM_DEV_HURRICANE=1.
 void HurricaneGrant();
 // Returns whether the Hurricane Spin is learned (its save bit is set).

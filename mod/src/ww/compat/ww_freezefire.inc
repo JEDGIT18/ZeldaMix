@@ -1,5 +1,5 @@
 // TP's freezing and burning as WW Link (user 2026-10-17: WW's frozen / burning
-// look, TP's rules). Included in player_tu.cpp after the player code, inside
+// look, TP's rules). Included in player_tu.cc after the player code, inside
 // namespace ww.
 //
 // TP (d_a_alink_damage.inc):

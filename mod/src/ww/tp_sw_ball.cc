@@ -182,7 +182,7 @@ void DevSpawnTag(daAlink_c* alink) {
   }
   unsigned prof = 0, prm = 0;
   cXyz pos, scale(1.0f, 1.0f, 1.0f);
-  // <cstdio> comes from mod.hpp: adding it to the top block reorders the
+  // <cstdio> comes from mod.h: adding it to the top block reorders the
   // object's linker directives.
   // NOLINTNEXTLINE(build/include_what_you_use)
   if (std::sscanf(v, "%x,%x,%f,%f,%f,%f", &prof, &prm, &pos.x, &pos.y, &pos.z,

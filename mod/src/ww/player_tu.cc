@@ -49,10 +49,10 @@
 #include "d/actor/d_a_midna.h"      // Midna's transform checks (ww_wolf.inc)
 #include "d/d_meter2.h"
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
-// ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
+// ww/tp_wolf.cc: Dusklight's Quick Transform setting (ww_wolf.inc)
 namespace zm {
 bool WwQuickTransformOn();
-// ww/tp_wolf.cpp: Dusklight's Fast Iron Boots setting (ww_bootswater.inc).
+// ww/tp_wolf.cc: Dusklight's Fast Iron Boots setting (ww_bootswater.inc).
 bool WwFastIronBootsOn();
 }  // namespace zm
 // TP's Master Sword pedestals (ww_cs_pedestal.inc)
@@ -91,9 +91,9 @@ bool WwFastIronBootsOn();
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace zm {
-// link/hd_link.cpp (ww_lantern.inc)
+// link/hd_link.cc (ww_lantern.inc)
 void LanternLightSet(bool on, const float* flame, const float* at);
-// link/hd_link.cpp (ZM_DEV_MATDUMP)
+// link/hd_link.cc (ZM_DEV_MATDUMP)
 void DevMatDump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {

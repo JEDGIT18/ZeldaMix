@@ -961,7 +961,7 @@ MatDesc Describe(const Material& mat) {
                 {CA_ZERO, CA_ZERO, CA_ZERO, CA_ZERO}),
           // C2 = TP's lit colour + TP's scene ambient: his diff flags
           // (0x37221222) don't reload the channel's
-          // ambient, so it is black here and hd_link.cpp puts TP's ambient for
+          // ambient, so it is black here and hd_link.cc puts TP's ambient for
           // him in C2 each frame (marked by
           // C2 alpha 0x7A)
           Stage({CC_C2, CC_ZERO, CC_ZERO, CC_RASC},
@@ -983,7 +983,7 @@ MatDesc Describe(const Material& mat) {
       // shadow band level (tuned in game, sheets/character.json)
       d.k1 = {140, 140, 150, 255};
       d.amb0 = {0, 0, 0, 255};
-      // TP's ambient for him goes here each frame (hd_link.cpp)
+      // TP's ambient for him goes here each frame (hd_link.cc)
       d.c2 = {0, 0, 0, 0x7A};
       // + C1: where HD's tev_color1 animation lands (the bomb's red fuse flash)
       if (mat.add_c1) {
@@ -1111,7 +1111,7 @@ MatDesc Describe(const Material& mat) {
         d.k1 = {140, 140, 150, 255};  // the Toon shadow band
         d.k3 = {kEyeGainK3, kEyeGainK3, kEyeGainK3, 255};
         d.amb0 = {0, 0, 0, 255};
-        d.c2 = {0, 0, 0, 0x7A};  // TP's ambient for him (hd_link.cpp)
+        d.c2 = {0, 0, 0, 0x7A};  // TP's ambient for him (hd_link.cc)
       }
       d.alpha_comp = {6, 64, 0, 7, 0, 0xFF, 0xFF, 0xFF};
       d.z_comp_loc = 0;
@@ -1293,7 +1293,7 @@ MatDesc Describe(const Material& mat) {
       d.texgens = {{1, 4, 60}, {10, 20, 60}};
       d.tex_no = {mat.albedo, mat.ramp};
       // C0 = TP's lit colour + TP's scene ambient for him (K3, set each frame
-      // by hd_link.cpp, marked by K3 alpha 0x7A: his diff flags don't reload
+      // by hd_link.cc, marked by K3 alpha 0x7A: his diff flags don't reload
       // the channel's own ambient)
       d.orders = {{0xFF, 0xFF, 4},
                   {1, 1, 0xFF},

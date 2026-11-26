@@ -15,7 +15,7 @@
 //    Link's hand) is not drawn while he holds his.
 //  - X / Y with a TP trade item by one who takes it (TP orderTalk): TP's
 //    DEFAULT_TALK_XY event.
-// Included in player_tu.cpp after ww_bottle.inc, inside namespace ww.
+// Included in player_tu.cc after ww_bottle.inc, inside namespace ww.
 
 // PRESENT=up,fwd,side: the shown item from his palm (tuning)
 f32 g_zm_present_off[3] = {6.0f, 4.0f, 0.0f};

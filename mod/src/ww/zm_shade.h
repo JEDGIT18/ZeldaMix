@@ -1,4 +1,4 @@
-// The Hero's Shade lessons for WW Link (ww/tp_shade_lessons.cpp) - what WW
+// The Hero's Shade lessons for WW Link (ww/tp_shade_lessons.cc) - what WW
 // Link's code (ww_cs_shade.inc) reads.
 #ifndef ZELDAMIX_WW_ZM_SHADE_H_
 #define ZELDAMIX_WW_ZM_SHADE_H_

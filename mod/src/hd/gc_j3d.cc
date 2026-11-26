@@ -1,4 +1,4 @@
-// GameCube RARC, J3D model and BTI readers: see gc_j3d.hpp.
+// GameCube RARC, J3D model and BTI readers: see gc_j3d.h.
 #include "hd/gc_j3d.h"
 
 #include "hd/archive.h"

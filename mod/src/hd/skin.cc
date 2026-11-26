@@ -1,4 +1,4 @@
-// Matrix math and bind-pose skinning: see skin.hpp.
+// Matrix math and bind-pose skinning: see skin.h.
 #include "hd/skin.h"
 
 #include <cmath>

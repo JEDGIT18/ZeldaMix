@@ -12,7 +12,7 @@
 //   back on with Z2SE_AL_M_ARMER_TURNOFF / _RECOVER (setMagicArmorBrk: its glow
 //   - the WW red tunic has none)
 // TP Link's own execute doesn't run while WW Link plays, so the drain runs
-// here. Included in player_tu.cpp, inside namespace ww.
+// here. Included in player_tu.cc, inside namespace ww.
 
 namespace {
 int s_armor_drain_wait = 0;  // TP field_0x2fc3

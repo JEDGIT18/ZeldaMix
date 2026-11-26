@@ -4,7 +4,7 @@
 // push / pull with the stick through TP's dBgS::PushPullCallBack. The blocks
 // set TP's push-pull keep flag while they slide; ZmPushpullKeep mirrors it so
 // he follows the block like TP Link.
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 
 // dev: ZM_DEV_PUSHBLOCK=1 - lab trace: R prompt changes and every TP push block
 // near him that moves

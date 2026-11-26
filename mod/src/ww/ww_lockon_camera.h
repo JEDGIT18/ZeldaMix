@@ -1,4 +1,4 @@
-// WW's Z-target camera on TP's camera (ww/ww_lockon_camera.cpp).
+// WW's Z-target camera on TP's camera (ww/ww_lockon_camera.cc).
 #ifndef ZELDAMIX_WW_WW_LOCKON_CAMERA_H_
 #define ZELDAMIX_WW_WW_LOCKON_CAMERA_H_
 

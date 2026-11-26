@@ -1,6 +1,6 @@
 // The WW item ring (user design 2026-10-23, memory zeldamix-ww-ring): Wind
 // Waker-only items on a second page of TP's item ring (d_menu_ring.cpp), API in
-// ww/zm_ww_ring.hpp.
+// ww/zm_ww_ring.h.
 //
 // Pages: Z (TP's ring doesn't use Z: d_menu_ring.cpp reads stick, L, X, Y, R,
 // A, B, up / down) flips the open ring between TP's items and the WW items: the
@@ -21,7 +21,7 @@
 // clears the button). Ownership = TP's own "item got" bit of that number
 // (dComIfGs_onItemFirstBit), single bits.
 //
-// Look: TP's ring, with Wind Waker HD's own icons (hd/item_icons.cpp: 48x48 CI8
+// Look: TP's ring, with Wind Waker HD's own icons (hd/item_icons.cc: 48x48 CI8
 // converted from the dump into icons/*.bti; the arrows without WWHD's tile,
 // user pick) put where TP reads its icons (dMeter2Info_readItemTexture: ring, X
 // / Y HUD, explanations), the item names (TP's message ids 0x165 + item would
@@ -111,7 +111,7 @@ struct RingItemInfo {
   const char* name;  // Wind Waker's name for it (ring label)
   const char* icon;  // icons/<icon>.bti
 };
-// The WW ring items, in WwRingItem order (zm_ww_ring.hpp).
+// The WW ring items, in WwRingItem order (zm_ww_ring.h).
 constexpr RingItemInfo kInfo[kRingCount] = {
     {"deku_leaf", "Deku Leaf", "ww_deku_leaf"},
     {"skull_hammer", "Skull Hammer", "ww_skull_hammer"},
@@ -197,7 +197,7 @@ const std::vector<u8>& Icon(const char* name) {
 const char* IconNameOf(int item_no) {
   const int ri = RingItemOfNumber(item_no);
   // the Hero's Charm: WWHD's gold mask while worn, its black-eyed one when not
-  // (user pick 2026-11-02; ww/tp_charm.cpp)
+  // (user pick 2026-11-02; ww/tp_charm.cc)
   if (ri == kRingHerosCharm && !HerosCharmWorn()) {
     return "ww_heros_charm_off";
   }
@@ -931,7 +931,7 @@ void LabItems();
 HookAction OnMeterMoveXy(ModContext*, void* args, void*, void*) {
   dMeter2_c* m = mods::arg<dMeter2_c*>(args, 0);
   LabItems();
-  DekuleafLab();  // (ww/tp_dekuleaf.cpp: ZM_DEV_LEAFGALLERY)
+  DekuleafLab();  // (ww/tp_dekuleaf.cc: ZM_DEV_LEAFGALLERY)
   for (int i = 0; i < 2; ++i) {
     const int a = WwRingArrow(i);
     if (a != g_last_arrow[i]) {
@@ -1064,7 +1064,7 @@ void LabItemsXy() {
 
 }  // namespace
 
-// ---- API (zm_ww_ring.hpp) ----
+// ---- API (zm_ww_ring.h) ----
 bool WwItemOwned(int item) {
   return item >= 0 && item < kRingCount &&
          dComIfGs_isItemFirstBit(static_cast<u8>(kTpRingItem0 + item)) != 0;

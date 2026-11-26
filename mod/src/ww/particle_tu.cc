@@ -19,7 +19,7 @@
 #include "dev.h"
 #include "ww/zm_charm.h"
 
-// tww's version switches, as in player_tu.cpp
+// tww's version switches, as in player_tu.cc
 #undef VERSION
 #define VERSION_DEMO 0
 #define VERSION_JPN 1
@@ -227,7 +227,7 @@ bool WwParticlesInit() {
     return false;
   }
   g_particle_failed = true;  // until it succeeds: one attempt
-  // <string> comes from mod.hpp: adding it to the top block reorders the
+  // <string> comes from mod.h: adding it to the top block reorders the
   // object's string literals.
   // NOLINTNEXTLINE(build/include_what_you_use)
   const std::string path = HdCacheDir() + "/particle/common.jpc";
@@ -274,7 +274,7 @@ bool WwParticlesInit() {
     } else if (sdata) {
       game->free(sdata);
     }
-    // <cstdio> comes from mod.hpp: adding it to the top block reorders the
+    // <cstdio> comes from mod.h: adding it to the top block reorders the
     // object's linker directives.
     // NOLINTNEXTLINE(build/include_what_you_use)
     std::fclose(sf);

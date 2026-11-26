@@ -3,7 +3,7 @@
 // Particles and sounds route through the mod's effects/sounds tables
 // (sheets/effects.json, sheets/sounds.json): WW IDs are mapped to TP's own
 // effects and sounds there; an unmapped ID plays nothing.
-// Included in player_tu.cpp and particle_tu.cpp after ww_only.inc, inside
+// Included in player_tu.cc and particle_tu.cc after ww_only.inc, inside
 // namespace ww; it closes and reopens it where it declares functions of
 // namespace zm.
 
@@ -91,7 +91,7 @@ inline WwBgs* dComIfG_Bgsp() {
 }
 
 // ---- particles: Wind Waker's own particle control (d_particle.h, JPA1; one
-// instance in particle_tu.cpp, null until common.jpc is loaded). Wrappers as in
+// instance in particle_tu.cc, null until common.jpc is loaded). Wrappers as in
 // tww's d_com_inf_game.h. ----
 dPa_control_c* WwParticleControl();
 // dev: first spawn of each ID
@@ -99,14 +99,14 @@ JPABaseEmitter* WwParticleTrace(u16 particle_id, JPABaseEmitter* emitter);
 
 }  // namespace ww
 namespace zm {
-// the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cpp; port rules after WW
+// the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cc; port rules after WW
 // Sets its gust colliders)
 void FanWindCps(const cXyz& start, const cXyz& end, f32 radius,
                 const cXyz& push);
 void FanWindSph(const cXyz& center, f32 radius);
-// ww/tp_hammer.cpp: TP's statue ground shock at the Skull Hammer's smash
+// ww/tp_hammer.cc: TP's statue ground shock at the Skull Hammer's smash
 void HammerShock(const cXyz& ground);
-// ww/particle_tu.cpp: the smash's whirl (WW JPABaseEmitter): not drawn (WWHD)
+// ww/particle_tu.cc: the smash's whirl (WW JPABaseEmitter): not drawn (WWHD)
 void HammerWhirl(void* emitter, MtxP mtx);
 }  // namespace zm
 namespace ww {
@@ -573,7 +573,7 @@ inline s32 dComIfGp_particle_checkAtrCodeEffect(int code) {
 // WW's rain check for his wet drips (d_a_player_particle.inc): never.
 inline BOOL dKyr_player_overhead_bg_chk() { return FALSE; }
 
-// ---- audio -> ww/sound.cpp (Wind Waker's own sounds, played natively) ----
+// ---- audio -> ww/sound.cc (Wind Waker's own sounds, played natively) ----
 inline void mDoAud_seStart(u32 se, Vec* pos = nullptr, u32 param = 0,
                            s8 reverb = 0) {
   ::zm::WwSound(se, pos, param, reverb);
@@ -596,7 +596,7 @@ inline void mDoAud_setLinkBootsType(s32 type) { ::zm::WwAudioLinkBoots(type); }
 // WW's boat: none in TP.
 template <class... A>
 inline void mDoAud_setLinkOnBoard(A&&...) {}
-// ww/battle_music.cpp
+// ww/battle_music.cc
 inline void mDoAud_bgmSetSwordUsing(s32 on) { ::zm::WwBgmSwordUsing(on != 0); }
 // The baton's music mute: no baton in TP.
 template <class... A>
@@ -788,20 +788,20 @@ void WwDrawArrowAura(J3DModel* model, int type);
 void WwDrawIceShard(J3DModel* model);
 // a point within dist of the camera's eye (ww_body.inc)
 bool WwNearEye(const cXyz& p, f32 dist);
-// link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face
+// link/hd_link.cc: his eyes and brows not lifted toward the camera (his face
 // under TP's sand)
 extern bool g_face_lift_off;
-// ww/tp_telescope.cpp: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is
+// ww/tp_telescope.cc: WW fopMsgStts_SCOPE_ACTIVE_e while his telescope view is
 // open
 u8 TelescopeScopeStatus();
-// ww/tp_telescope.cpp: TP's Hawkeye stick look for his telescope view
+// ww/tp_telescope.cc: TP's Hawkeye stick look for his telescope view
 bool TelescopeLook(s16* shape_y, s16* body_x);
-// ww/tp_telescope.cpp: TP's camera pitch while his telescope view runs
+// ww/tp_telescope.cc: TP's camera pitch while his telescope view runs
 void TelescopeCamX(s16* cam_x);
-// ww/tp_telescope.cpp: he is hidden for his telescope view (TP Hawkeye's cut)
+// ww/tp_telescope.cc: he is hidden for his telescope view (TP Hawkeye's cut)
 bool TelescopeHidesLink();
 // His boomerang is TP's Gale Boomerang process running WW's boomerang
-// (ww/tp_boomerang.cpp)
+// (ww/tp_boomerang.cc)
 fopAc_ac_c* TpBoomerangCreate(const cXyz* pos, int room_no);
 // After his boomerang ran: makes TP's Gale Boomerang follow it. Returns true
 // when TP asked it to go.
@@ -813,11 +813,11 @@ void TpBoomerangGale(fopAc_ac_c* shell);
 void TpBoomerangGaleDraw(fopAc_ac_c* shell);  // TP's whirlwind model
 // something rides the gale (TP WIND_CATCH)
 bool TpBoomerangCarrying(fopAc_ac_c* shell);
-// TP's bomb explosion there, WW's look (ww/tp_bomb.cpp)
+// TP's bomb explosion there, WW's look (ww/tp_bomb.cc)
 void TpBombExplodeWw(const cXyz& pos);
 // Clears what rides the gale (TP's WIND_CATCH) for a new throw.
 void TpBoomerangCarryReset(fopAc_ac_c* shell);
-// His arrows are TP's arrow processes running WW's arrows (ww/tp_arrow.cpp)
+// His arrows are TP's arrow processes running WW's arrows (ww/tp_arrow.cc)
 fopAc_ac_c* TpArrowCreate(const cXyz* pos, int room_no);
 // Deletes TP's arrow process when his arrow is gone.
 void TpArrowDelete(fopAc_ac_c* shell);
@@ -866,7 +866,7 @@ inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
 // instead (::zm::WwRequestHandoff).
 }  // namespace ww
 namespace zm {
-extern f32 g_zm_fanfare_gap;  // ww/tp_fanfare.cpp (FANGAP tuning line)
+extern f32 g_zm_fanfare_gap;  // ww/tp_fanfare.cc (FANGAP tuning line)
 }  // namespace zm
 namespace ww {
 template <class... A>
@@ -924,7 +924,7 @@ inline s16 dComIfGs_getFwaterTimer() { return 0; }
 template <class... A>
 inline void dComIfGs_startFwaterTimer(A&&...) {}
 inline BOOL dComIfGs_checkGetItemNum(u8) { return FALSE; }
-// (WW's collection (4, 1) = the Hero's Charm worn: ww/tp_charm.cpp; the rest of
+// (WW's collection (4, 1) = the Hero's Charm worn: ww/tp_charm.cc; the rest of
 // WW's collection isn't in TP)
 inline BOOL dComIfGs_isCollect(int i, u8 b) {
   return i == 4 && b == 1 && ::zm::HerosCharmWorn();
@@ -939,7 +939,7 @@ inline void dComIfGs_setReserveItemEmpty(A&&...) {}
 inline void dComIfGp_setMetronomeOff() {}
 inline void dComIfGp_setMetronomeOn() {}
 inline u8 dComIfGp_getScopeType() { return 0; }
-// WW's scope screen: ww/tp_telescope.cpp
+// WW's scope screen: ww/tp_telescope.cc
 inline u8 dComIfGp_getScopeMesgStatus() { return ::zm::TelescopeScopeStatus(); }
 // (port rule, procScope) TP's Hawkeye turns the view with the main stick: his
 // angles by TP's rule (TP's camera follows them)
@@ -1143,7 +1143,7 @@ inline void dComIfGp_att_ChangeOwner() {}
 #include "gen/sheet_items.gen.h"
 // Slots 0/1 are X/Y in both games; TP has no Z item slot. Only finished items
 // (rows not "planned") map. The X/Y value is TP's, or the WW item ring's
-// (ww/tp_ring.cpp, zm_ww_ring.hpp: a WW-only item on X/Y has its TP number
+// (ww/tp_ring.cc, zm_ww_ring.h: a WW-only item on X/Y has its TP number
 // 0xD8.., the bow combined with a WW magic arrow kTpBowFire/Ice/Light); a
 // combined arrow whose row is still planned fires the bow's normal arrows.
 inline u8 ZmWwItemOfTp(int tp_item) {
@@ -1222,7 +1222,7 @@ inline fpc_ProcID fopAcM_create(A&&...) {
 }
 
 // ---- resources: WW's "Link"/"LkAnm"/"Always" archives come from the HD
-// conversion (resources.cpp) ----
+// conversion (resources.cc) ----
 inline void* dComIfG_getObjectRes(const char* arc, int idx) {
   if (!std::strcmp(arc, "Link") || !std::strcmp(arc, "Always")) {
     return ::zm::WwResGet(arc, idx);
@@ -1259,7 +1259,7 @@ inline T* WwAnmLoadOrEmpty(const void* buffer) {
 }
 
 // Parry windows: WW enemies publish them (fopEn_enemy_c::setBtAttackData); TP's
-// enemies don't, so tp_parry.cpp works them out from each TP enemy's attack
+// enemies don't, so tp_parry.cc works them out from each TP enemy's attack
 // state (type 0 = no chance).
 }  // namespace ww
 #include "ww/zm_parry.h"

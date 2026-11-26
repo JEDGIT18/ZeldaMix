@@ -8,7 +8,7 @@
 // button toggles worn / not worn where WW lets him change items (port rule in
 // daPy_lk_c::checkNewItemChange -> HerosCharmButton; WW's JA_SE_ITEM_EQUIP_ON
 // / OFF), its icon is WWHD's gold mask worn and the black-eyed one off
-// (tp_ring.cpp). Saved: one bit of the save's dSv_player_status_a_c::unk29
+// (tp_ring.cc). Saved: one bit of the save's dSv_player_status_a_c::unk29
 // (0x1D), which TP zeroes on a new game and never reads: bit 0 Switch Link, bit
 // 1 the ring's page, bit 2 the Hurricane Spin, bit 3 this. No cost (WW: none).
 //
@@ -39,12 +39,12 @@
 // WWHD's bars (EnemyHP_00 / BossHP_00 layouts, permanent_2d pack): frame window
 // (36,0,0) alpha 160, base black alpha 245, bar white (235,5,5) / black
 // (190,5,5) over the Magic_00 half-white texture (enemy 1 tile, boss 4 tiles);
-// drawn as plain boxes like the magic meter (tp_magic.cpp: its measured WWHD
+// drawn as plain boxes like the magic meter (tp_magic.cc: its measured WWHD
 // colours show the white half as the average of the two colours and the black
 // half as the black colour). Layout units: 1280 x 720, screen = units x ortho
 // height / 720.
 //
-// Lab: ZM_DEV_WWITEMS=heros_charm ZM_DEV_WWITEMS_X=heros_charm (tp_ring.cpp),
+// Lab: ZM_DEV_WWITEMS=heros_charm ZM_DEV_WWITEMS_X=heros_charm (tp_ring.cc),
 // ZM_DEV_CHARMWORN=1 (worn once in play),
 //      ZM_DEV_CHARMTRACE=1 (bar state every 30 frames),
 //      ZM_DEV_CHARMDRAIN=n[,frames] (boss loses n), ZM_DEV_MASKFACE
@@ -94,7 +94,7 @@ constexpr u8 kWornBit = 8;  // unk29 bit 3
 // JA_SE_ITEM_EQUIP_ON / OFF (WW d_menu_collect.cpp)
 constexpr u32 kSeEquipOn = 0x08B7, kSeEquipOff = 0x08B8;
 
-// the boss bar's fights and how far each really is: ww/tp_charm_boss.cpp
+// the boss bar's fights and how far each really is: ww/tp_charm_boss.cc
 // (per-boss TP progress sources, critic r1)
 int BossRank(s16 name) { return CharmBossRank(name); }
 
@@ -111,7 +111,7 @@ struct Seen {
 // Per enemy, by process id; an enemy the frame's scan misses is dropped.
 std::unordered_map<fpc_ProcID, Seen> g_seen;
 u32 g_frame = 0;  // HerosCharmFrame's count
-// this frame's boss (tp_charm_boss.cpp), found by the scan
+// this frame's boss (tp_charm_boss.cc), found by the scan
 fopAc_ac_c* g_boss = nullptr;
 int g_boss_rank = 99;   // its place in the boss list (99: none)
 CharmBoss g_boss_info;  // its progress / state
@@ -394,7 +394,7 @@ void DrawBox(J2DGrafContext* g, f32 x0, f32 y0, f32 x1, f32 y1, int r, int gr,
 // (critic r1, _ref/wwhd_bow aim_locked: halves (248,36,33) / (225,35,33)); WWHD
 // keeps the stripes fixed-width (1/2 bar EnemyHP_00, 1/8 bar BossHP_00) and
 // crops at the right edge via Magic_01 alpha mask as HP drops
-// (EnemyHP_00_BossHP.bflan / BossHP_00_BossHP.bflan, matching tp_magic.cpp)
+// (EnemyHP_00_BossHP.bflan / BossHP_00_BossHP.bflan, matching tp_magic.cc)
 void Bar(J2DGrafContext* g, f32 x0, f32 cy, f32 full, f32 len, f32 half_h,
          int tiles, f32 a) {
   if (full <= 0.0f || len <= 0.0f) {
@@ -463,7 +463,7 @@ void DrawZako(J2DGrafContext* g, f32 left, f32 right, f32 s, f32 hud) {
                 (static_cast<f32>(g_zako.fade) / 10.0f);
   // WWHD (critic r1, _ref/wwhd_bow aim_locked): the frame's top-left corner at
   // the lock arrow's tip (the attention point, the arrow's model origin:
-  // ww_attention.cpp); on the right half (WW's flip) its top-right corner there
+  // ww_attention.cc); on the right half (WW's flip) its top-right corner there
   const f32 bar_w = 95.0f * s;
   const f32 cx = 0.5f * (left + right);
   const f32 x0 =
@@ -680,7 +680,7 @@ bool HerosCharmMaskShown() {
          dDemo_c::getActor(pl->demoActorID) == nullptr;
 }
 
-// Once a frame, from the magic meter (tp_magic.cpp): enemies' health, the
+// Once a frame, from the magic meter (tp_magic.cc): enemies' health, the
 // room's boss, both bars' state. Charm not owned: the health seen and both
 // bars are cleared.
 void HerosCharmFrame() {
@@ -714,7 +714,7 @@ void HerosCharmFrame() {
   }
 }
 
-// Draws both bars over TP's HUD (from the magic meter's draw, tp_magic.cpp);
+// Draws both bars over TP's HUD (from the magic meter's draw, tp_magic.cc);
 // `d` is TP's meter draw, nothing is drawn without it.
 void HerosCharmDraw(dMeter2Draw_c* d) {
   if (g_zako.fade <= 0 && g_boss_bar.fade <= 0) {

@@ -1,5 +1,5 @@
 // TP's ice leaf snowboarding for WW Link (user, 2026-10-17): TP's rules, WW's
-// look. Included in player_tu.cpp inside namespace ww, before ww_puppet.inc.
+// look. Included in player_tu.cc inside namespace ww, before ww_puppet.inc.
 //
 // TP (d_a_alink_iceleaf.inc, d_a_obj_iceleaf.cpp): the leaf (Obj_IceLeaf) waits
 // in a tree on the Snowpeak summit until Yeto's first meeting is done (event
@@ -20,7 +20,7 @@
 // procBackJumpInit and the leaf breaks. The leaf is drawn from TP Link's model
 // matrix (+13 up, shape_angle x / z tilt) and feet.
 //
-// Here TP's own code runs Link the whole ride (hooks.cpp: handoff "board", like
+// Here TP's own code runs Link the whole ride (hooks.cc: handoff "board", like
 // TP's horse) and WW Link is drawn on the leaf in TP Link's place
 // (ww_puppet.inc puppet), in the same stance he rides the Spinner with (user:
 // "they look the same"): WW's Z-target jump landing (ANM_ATNJLLAND) held around
@@ -421,7 +421,7 @@ void ZmBoardConcat(daPy_lk_c* b) {
 
 // TP's board procs run Link and voice him through TP's own calls
 // (setSwordVoiceSe / voiceStart, inlined, ending in
-// Z2Creature::startCreatureVoice - tp_sumo.cpp's hook): while he rides, WW
+// Z2Creature::startCreatureVoice - tp_sumo.cc's hook): while he rides, WW
 // Link's own voice plays instead (user: he had TP Link's voice on board
 // swings). WW numbers as his own sword/jump/damage: 0 cut, 1 big swing / spin,
 // 7 jump, 2 small damage, 3 big damage.

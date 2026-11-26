@@ -1,5 +1,5 @@
 // TP's Goron / goat catch for WW Link (user, 2026-10-18): TP's logic, WW's
-// look. Included in player_tu.cpp inside namespace ww, after ww_whistle.inc and
+// look. Included in player_tu.cc inside namespace ww, after ww_whistle.inc and
 // before ww_puppet.inc. Its lab and dev part at the end is in namespace zm (it
 // leaves namespace ww and opens it again).
 //
@@ -29,7 +29,7 @@
 //    the stick's side (ANM_COW_THROW_LEFT / RIGHT: setCrazyThrowLeft / Right,
 //    voice THROW_GORON) that turns him round; a Goron: ANM_WAIT_B for 30
 //    frames, cancelGoronThrowEvent, procWaitInit.
-// Here TP's own procs run Link for all of it (hooks.cpp handoff "goroncatch";
+// Here TP's own procs run Link for all of it (hooks.cc handoff "goroncatch";
 // the goat's start is Bo's event: "event") and WW Link is drawn in TP Link's
 // place (the ww_puppet.inc puppet) with the WW pose picked for each TP pose
 // (s_catch_poses, user to approve), side steps by TP's side speed. What starts
@@ -247,7 +247,7 @@ void ZmGoroncatchReset() { s_boots_applied_body = nullptr; }
 // checkNextActionFromButton (port rule), after setDoStatus: as TP's
 // checkNextAction - a Goron rolling at him (TP's side move) or Bo's goat game:
 // TP's procs take him; TP's "Grab" on Dangoro / a cow, A (held) within 300
-// catches it. True: TP Link runs him from here (hooks.cpp "goroncatch").
+// catches it. True: TP Link runs him from here (hooks.cc "goroncatch").
 bool ZmGoroncatchCheck(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   ZmGcLabEvbits();
@@ -354,7 +354,7 @@ bool ZmGoroncatchCheck(daPy_lk_c* b) {
 // (ANM_GRABWAIT) and throws it (ANM_GRABTHROW at its own pace, timed so its
 // release frame is the frame TP's Goron starts its flight). The Goron is held
 // over his hands meanwhile (ZmGcHold, from TP's position-setting calls:
-// tp_goroncatch.cpp) and back where TP holds it on the last held frame, so TP's
+// tp_goroncatch.cc) and back where TP holds it on the last held frame, so TP's
 // flight, landing and story flags are TP's own. Goats and cows keep the
 // push-and-throw poses.
 namespace {
@@ -398,7 +398,7 @@ int ZmGcReleaseLeft(fopAc_ac_c* t) {
     }
     // (mpMorf->play() can reach frame 34.0 before executeCrazyThrow's
     // checkFrame(34.0f) flips mExecute to Execute_1 on the next frame; keep >=
-    // 1 while Execute_0 so tp_goroncatch.cpp holds s_cow.held true into
+    // 1 while Execute_0 so tp_goroncatch.cc holds s_cow.held true into
     // Execute_1 and runs the GOATFLY blend)
     const int left = 34 - static_cast<int>(c->mpMorf->getFrame());
     return left > 1 ? left : 1;
@@ -429,7 +429,7 @@ f32 ZmGcHoldWeight(::daAlink_c* a, fopAc_ac_c* t) {
     }
     f32 k = s_gc_lifted ? 1.0f : s_gc_lift_k;
     k = k * k * (3.0f - 2.0f * k);
-    // (held up to TP's release: tp_goroncatch.cpp joins it onto TP's flight
+    // (held up to TP's release: tp_goroncatch.cc joins it onto TP's flight
     // after)
     if (g_zm_gc_goat_draw != 0) {
       return ZmGcReleaseLeft(t) > 0 ? (k < 0.0f ? 0.0f : k) : 0.0f;
@@ -512,14 +512,14 @@ bool s_gc_turn_to_set = false;
 s16 s_gc_turn_now = 0;
 }  // namespace
 
-// tp_goroncatch.cpp: how far the held animal has turned with him in TP's throw
+// tp_goroncatch.cc: how far the held animal has turned with him in TP's throw
 s16 ZmGcHoldTurn(fopAc_ac_c* t) {
   return (s_gc_turn_set && ZmGcIsAnimal(t))
              ? static_cast<s16>(s_gc_turn_now - s_gc_turn_start)
              : static_cast<s16>(0);
 }
 
-// dev (ZM_DEV_CATCHTRACE), tp_goroncatch.cpp after the held thing's matrices
+// dev (ZM_DEV_CATCHTRACE), tp_goroncatch.cc after the held thing's matrices
 // for this frame: where it is drawn (its root joint) against TP's place and his
 // hands, in his frame (fwd along his facing, side, up), from the lift to 20
 // frames past TP's release - a backward step or a jump shows here
@@ -570,13 +570,13 @@ void ZmGcTraceDrawn(fopAc_ac_c* t, const cXyz& root, f32 w) {
       s_gc_lifted ? 1 : 0, fc.getFrame(), static_cast<u16>(yaw));
 }
 
-// tp_goroncatch.cpp, after TP places the caught Goron
+// tp_goroncatch.cc, after TP places the caught Goron
 // (daObj_GrA_c::calcCatchPos, Dangoro's execute): where it is drawn instead -
 // over his hands. False: TP's place.
 f32 ZmGcHoldW(fopAc_ac_c* t) {
   return ZmGcHoldWeight(::daAlink_getAlinkActorClass(), t);
 }
-// tp_goroncatch.cpp: where a goat is held over his hands now (whatever the
+// tp_goroncatch.cc: where a goat is held over his hands now (whatever the
 // weight); false: no hands yet
 bool ZmGcHoldSpot(fopAc_ac_c* t, cXyz* out) {
   daPy_lk_c* b = daPy_getPlayerLinkActorClass();
@@ -589,11 +589,11 @@ bool ZmGcHoldSpot(fopAc_ac_c* t, cXyz* out) {
       s_gc_hands.z + g_zm_gc_hold_fwd * cM_scos(b->shape_angle.y));
   return true;
 }
-// tp_goroncatch.cpp: the GOATDRAW and GOATFLY tuning values.
+// tp_goroncatch.cc: the GOATDRAW and GOATFLY tuning values.
 bool ZmGcGoatDrawOn() { return g_zm_gc_goat_draw != 0; }
 int ZmGcGoatFlyIn() { return g_zm_gc_goat_fly_in; }
 
-// tp_goroncatch.cpp: where the caught one TP placed at `tp_pos` is drawn, into
+// tp_goroncatch.cc: where the caught one TP placed at `tp_pos` is drawn, into
 // `out`: moved toward its spot over his hands by ZmGcHoldWeight. False: no
 // weight or no hands this frame (TP's place stays).
 bool ZmGcHold(fopAc_ac_c* t, const cXyz& tp_pos, cXyz* out) {
@@ -1145,7 +1145,7 @@ void* ZmGcTraceFlight(void* a, void*) {
   return nullptr;
 }
 
-// hooks.cpp, each of Link's frames (dev, ZM_DEV_CATCHTRACE): thrown Gorons
+// hooks.cc, each of Link's frames (dev, ZM_DEV_CATCHTRACE): thrown Gorons
 // every 3rd frame, events too
 void WwGoroncatchDev() {
   static int s_t = 0;
@@ -1173,7 +1173,7 @@ void WwGoroncatchDev() {
   }
 }
 
-// hooks.cpp TpHandoffReason: TP's catch procs run Link ("goroncatch"). Also
+// hooks.cc TpHandoffReason: TP's catch procs run Link ("goroncatch"). Also
 // the lab aid ZM_DEV_GRABHOLD=1 (scripted tests, TP Link and WW Link alike): A
 // held through TP's side move counts as pressed when "Grab" comes up (TP needs
 // the press while it shows).

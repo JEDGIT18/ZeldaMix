@@ -1,4 +1,4 @@
-// WW Link's resource files (ww/resources.cpp): the converted WW archives,
+// WW Link's resource files (ww/resources.cc): the converted WW archives,
 // loaded into their own heap, and the resource lookups WW's code makes.
 #ifndef ZELDAMIX_WW_RESOURCES_H_
 #define ZELDAMIX_WW_RESOURCES_H_

@@ -1,7 +1,7 @@
 // Lab tools for the miniboss fight tests (agent MINI; lab only: nothing here
-// runs without ZM_DEV_MINIFILE). Called at the top of Link's frame (hooks.cpp),
+// runs without ZM_DEV_MINIFILE). Called at the top of Link's frame (hooks.cc),
 // for WW Link and for TP's own Link (ZM_DEV_TPLINK) alike. Included at the end
-// of player_tu.cpp, at file scope (the file opens namespace zm itself).
+// of player_tu.cc, at file scope (the file opens namespace zm itself).
 // ZM_DEV_MINIFILE=<file>: a command file re-read whenever it changes (every 3
 // frames); its lines:
 //   POS=x,y,z[,yawDeg]        put him there (once per change of the line; TP
@@ -38,7 +38,7 @@
 //                             (default 15)
 // And always (with the file set): each TP miniboss / boss in the scene - its
 // own fight counters as the Hero's Charm's table reads them
-// (ww/tp_charm_boss.cpp) - traced on each change ("mini: ..."), and his
+// (ww/tp_charm_boss.cc) - traced on each change ("mini: ..."), and his
 // roll-crash flags.
 namespace zm {
 namespace minilab {
@@ -140,7 +140,7 @@ void ReadLabFile(const char* path) {
 }
 
 // each TP boss / miniboss in the scene: its own fight counters
-// (ww/tp_charm_boss.cpp), traced on every change
+// (ww/tp_charm_boss.cc), traced on every change
 void ProgressTrace() {
   struct Seen {
     u32 id;

@@ -3,7 +3,7 @@
 #undef mDoHIO_createChild  // (ww_himo2_pre.inc)
 #undef mDoHIO_deleteChild
 
-// His Grappling Hook in TP's world (after tww d_a_himo2.cpp in player_tu.cpp,
+// His Grappling Hook in TP's world (after tww d_a_himo2.cpp in player_tu.cc,
 // inside namespace ww). See ww_himo2_pre.inc for the user's picks.
 
 namespace {

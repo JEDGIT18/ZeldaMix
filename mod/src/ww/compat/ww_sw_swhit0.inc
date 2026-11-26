@@ -3,7 +3,7 @@
 // bombs, slingshot, arrows, clawshot, spinner, ball and chain, Dominion Rod...,
 // but not the lantern (1 << 9) or the Gale Boomerang (1 << 16), so his WW
 // boomerang (TP's boomerang type) doesn't hit it either, as in TP.
-// Its lab. Included in player_tu.cpp at global scope, after namespace ww.
+// Its lab. Included in player_tu.cc at global scope, after namespace ww.
 #include "d/actor/d_a_swhit0.h"
 
 // ZM_DEV_SWHIT=1: a hit switch (type 2: every hit toggles it; no event; switch

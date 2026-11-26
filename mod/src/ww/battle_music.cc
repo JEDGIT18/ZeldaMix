@@ -2,7 +2,7 @@
 // (Z2SeqMgr: enemies in range, startBattleBgm / stopBattleBgm) still decides
 // when a battle starts and ends; while WW Link is the one playing, TP's battle
 // sub-music is muted and WW's battle theme (JaiSeq.bdt entry 17,
-// JA_BGM_BATTLE_NORM) plays through the native WW sound layer (ww/sound.cpp)
+// JA_BGM_BATTLE_NORM) plays through the native WW sound layer (ww/sound.cc)
 // instead, at TP's music volume. Miniboss fights (user, 2026-11-24): WW's
 // miniboss theme (JA_BGM_MBOSS) instead of TP's miniboss music, the same way:
 // TP's own calls start and end it. TP's MAIN boss music stays TP's (user), and

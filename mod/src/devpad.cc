@@ -1,5 +1,5 @@
 // Lab only (ZM_DEV_PADSCRIPT=<file>): a timed pad script written into TP's pad
-// 1 right after the pad read (mDoCPd_c::read, hooks.cpp OnPadRead), so lab
+// 1 right after the pad read (mDoCPd_c::read, hooks.cc OnPadRead), so lab
 // runs need no window focus and no key presses. TP's actors and WW Link's code
 // both read that pad. The file is re-read when it changes; its clock starts at
 // the change (write the script once the lab is up). While a script runs it is
@@ -18,7 +18,7 @@
 //   t=2.0 cstick 1,0 500ms   C stick
 //   t=3.0 switch             Switch Link, as picking the Collection screen's
 //                            button (swap at menu close)
-//   t=3.0 auto joust 20000ms a reactive pilot (ww/tp_horse_story.cpp
+//   t=3.0 auto joust 20000ms a reactive pilot (ww/tp_horse_story.cc
 //                            ZmPadAuto) steers / presses on top of the lines
 //   t=9.0 end                the script's end (else its last release)
 #include <climits>
@@ -201,7 +201,7 @@ namespace {
 void DevPadScriptRun();
 }  // namespace
 
-// OnPadRead (hooks.cpp), after TP's pad read
+// OnPadRead (hooks.cc), after TP's pad read
 void DevPadScript() {
   DevPadScriptRun();
   if (g_lab_stick_frames > 0) {

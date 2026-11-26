@@ -145,7 +145,7 @@ bool g_ww_ran_this_frame = false;
 bool g_ww_puppet = false;
 bool g_ww_shown_last = false;  // WW Link was the one shown last frame
 // whose Link code runs right now (TP Link's voices from inside it:
-// ww/tp_voices.cpp): 1 WW Link's frame, 2 TP's execute (g_tp_exec_why its
+// ww/tp_voices.cc): 1 WW Link's frame, 2 TP's execute (g_tp_exec_why its
 // hand-off reason, g_tp_exec_draws_ww: WW Link drawn in its place this frame)
 int g_link_exec = 0;
 const char* g_tp_exec_why = nullptr;
@@ -644,7 +644,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   DumpTpLinkMaterials(link);
   DevDemoDump();
   DevDumpActors();
-  DevCarrySpawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cpp)
+  DevCarrySpawn(link);  // lab: ZM_DEV_CARRY (ww/tp_lift.cc)
   WwGoroncatchDev();
   DevScanHookshotSurfaces();
   int result = 1;
@@ -842,14 +842,14 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
     ::zm::Dev("Link is run by: {}", mode);
     g_last_mode = mode;
   }
-  // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cpp)
+  // Quick Transform / TP's forced change on his frames (ww/tp_wolf.cc)
   WwWolfFrame(link);
-  // his lift / put moments for TP's objects (ww/tp_lift.cpp)
+  // his lift / put moments for TP's objects (ww/tp_lift.cc)
   WwLiftFrame(link);
   // the Skull Hammer's TP ground shock, kept set for TP's frames
-  // (ww/tp_hammer.cpp)
+  // (ww/tp_hammer.cc)
   HammerFrame(link);
-  MagicArrowsFrame();  // (ww/tp_magicarrows.cpp)
+  MagicArrowsFrame();  // (ww/tp_magicarrows.cc)
   // (ww_actors.inc: his magic arrows on Epona, their effects)
   ww::ZmHorseArrowsFrame(g_ww_puppet && !g_ww_ran_this_frame);
   // (the Collection screen's Switch Link: greyed unless he stands on the
@@ -857,7 +857,7 @@ void OnAlinkExecuteReplace(ModContext*, void* args, void* retval, void*) {
   LinkSwitchAfter(link, why);
   // WW's battle theme while WW Link fights
   WwBattleMusicFrame(g_ww_ran_this_frame);
-  WwFanfareFrame();  // WW's item-get fanfare over TP's (ww/tp_fanfare.cpp)
+  WwFanfareFrame();  // WW's item-get fanfare over TP's (ww/tp_fanfare.cc)
   g_ww_shown_last = g_ww_ran_this_frame || g_ww_puppet;
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -963,7 +963,7 @@ void OnAlinkDrawReplace(ModContext*, void* args, void* retval, void*) {
     // not in the world meanwhile
   } else if (g_ww_ran_this_frame && model && WwLockonHidesLink()) {
     // the lock-on camera's eye is inside him (against a wall even after its
-    // lift): not drawn, as TP hides its Link (ww_lockon_camera.cpp kHideIn)
+    // lift): not drawn, as TP hides its Link (ww_lockon_camera.cc kHideIn)
   } else if (g_ww_puppet && model &&
              link->checkNoResetFlg0(daPy_py_c::FLG0_PLAYER_NO_DRAW)) {
     // TP's event hides Link (onPlayerNoDraw: inside Fyer's cannon, the Sky
@@ -1058,7 +1058,7 @@ bool WwLinkShownNow() {
                           : (g_ww_ran_this_frame || g_ww_puppet);
 }
 
-// For TP Link's voices (ww/tp_voices.cpp): WW Link is the one shown as this
+// For TP Link's voices (ww/tp_voices.cc): WW Link is the one shown as this
 // voice starts - in his own frame yes, in TP's execute if WW Link is drawn for
 // it this frame or he handed over to it in his own frame (*tp_why: its hand-off
 // reason, *tp_proc0: TP Link's proc as it began, else -1), else

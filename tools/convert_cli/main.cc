@@ -37,7 +37,7 @@
 #include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7
 #include <string>
 
-// png.cpp: writes an RGBA8 image as a PNG file; false when it cannot be opened.
+// png.cc: writes an RGBA8 image as a PNG file; false when it cannot be opened.
 bool WritePngRgba(const std::string& path, const uint8_t* rgba, uint32_t w,
                   uint32_t h);
 

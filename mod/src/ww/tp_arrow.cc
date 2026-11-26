@@ -1,5 +1,5 @@
 // WW Link's arrows as TP's real arrow processes (sheets/items.json "bow"), as
-// his boomerang runs in TP's Gale Boomerang (tp_boomerang.cpp): each arrow he
+// his boomerang runs in TP's Gale Boomerang (tp_boomerang.cc): each arrow he
 // nocks is created through TP (daArrow_c, the normal arrow), so TP's enemies,
 // targets and switches see TP's arrow (by name, parameter 1 flying / 2 stuck,
 // speed); while WW Link is active its execute and draw run WW's arrow
@@ -155,7 +155,7 @@ void OnArrowExecute(ModContext*, void* args, void* retval, void*) {
 // - ITEM_PROC_COMMON_CHANGE_ITEM: mSelectItemId = that button, itemEquip
 // (take-out), RFLG0_UNK_80 aims again; so on Epona (TP's code runs his bow
 // there) his bow <-> Bomb Arrows switch. TP reads the ring's bow + WW magic
-// arrow as its plain bow (zm_ww_ring.hpp), so fire <-> ice or plain <-> fire
+// arrow as its plain bow (zm_ww_ring.h), so fire <-> ice or plain <-> fire
 // were "the same item" to TP (NONE). With the ring's numbers (WwRingSelect)
 // they are other items: TP's own check is asked again as for another item (its
 // bow in hand set aside for the call), so all its other conditions still apply.

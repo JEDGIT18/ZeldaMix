@@ -9,7 +9,7 @@
 // posMove his step is taken as a step in the surface plane and turned onto it
 // (port rule at his CrrPos); TP's own magnet math runs on TP Link (its matrix,
 // line checks and setMagneBootsMtx are members), with WW Link's position and
-// facing copied in and out. Included in player_tu.cpp after the player code,
+// facing copied in and out. Included in player_tu.cc after the player code,
 // inside namespace ww.
 
 namespace {

@@ -19,7 +19,7 @@
 // (daPyFlg0_FROLL_CRASH_FLG, m3620 = TP's material sound, as WW's
 // onFrollCrashFlg does) - WW's procFrontRoll then crashes as WW does (LOOK: his
 // ROLLFMIS bonk; TP Link's pillar bonk is its own recoil anim).
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 
 // Below: TP Link's proc back to what it held before WW's roll.
 void ZmTpRollRestore(::daAlink_c* a);
@@ -54,8 +54,8 @@ int s_zm_roll_keep = -1;
 int s_zm_roll_set = -1;  // and the one set
 // TP Link's field_0x3198 kept with it (set to 2 for a jump cut).
 s16 s_zm_roll_keep3198 = 0;
-bool s_zm_guard = false;  // he guarded at the end of his frame (tp_guard.cpp)
-bool s_zm_bottle_swing = false;  // he swings the empty bottle (tp_guard.cpp)
+bool s_zm_guard = false;  // he guarded at the end of his frame (tp_guard.cc)
+bool s_zm_bottle_swing = false;  // he swings the empty bottle (tp_guard.cc)
 // and whose it was (a new scene's daAlink keeps its own proc)
 fpc_ProcID s_zm_roll_owner = fpcM_ERROR_PROCESS_ID_e;
 
@@ -122,7 +122,7 @@ void ZmTpRollFrame(daPy_lk_c* b) {
                         : static_cast<s16>(b->mDamageWaitTimer);
 }
 
-// TP's own code is about to run TP Link (hooks.cpp: any hand-off, also one
+// TP's own code is about to run TP Link (hooks.cc: any hand-off, also one
 // asked for in WW's frame after ZmTpRollFrame - quicksand, lava, exits): his
 // proc goes back to what it was, so TP's procs never see a PROC_FRONT_ROLL that
 // its procFrontRoll did not set (setCollision, checkFallOrAutoJump,
@@ -152,7 +152,7 @@ void ZmTpRollRestore(::daAlink_c* a) {
   s_zm_roll_keep = s_zm_roll_set = -1;
 }
 
-// TP actors' guard question (tp_guard.cpp)
+// TP actors' guard question (tp_guard.cc)
 bool ZmTpPlayerGuard() { return s_zm_guard; }
 // and whether he swings the empty bottle
 bool ZmTpBottleSwing() { return s_zm_bottle_swing; }

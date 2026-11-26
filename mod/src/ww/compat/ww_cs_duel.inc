@@ -27,7 +27,7 @@
 //                          leap height scale
 //   CSCAM=dist,height,angleDeg the event camera close on him (angle from his
 //   front; 0 = facing him)
-// Included in player_tu.cpp inside namespace ww.
+// Included in player_tu.cc inside namespace ww.
 namespace {
 // One TP proc -> WW pose row (a CSPOSE line or a kCsDuelPoses row): TP's proc
 // and demo prm0 (-1: any), the WW animation, its rate and start frame, and
@@ -120,7 +120,7 @@ void ZmCsduelRead() {
   }
 }
 
-// Each frame before TP or WW runs Link (hooks.cpp)
+// Each frame before TP or WW runs Link (hooks.cc)
 void ZmDuelLab(::daAlink_c* a);  // ww_parry.inc
 // Runs the lab previews of the tuning file (CSARC, CSDEMO, CSCAM) and the
 // parry lab (ZmDuelLab).
@@ -205,7 +205,7 @@ constexpr ZmCsPose kCsDuelPoses[] = {
     // speed, in place
     {::daAlink_c::PROC_CHAIN_STRONG_PULL, -1, daPy_lk_c::ANM_WALKPULL, 2.0f,
      0.0f, 0},
-    // TP's Deku Baba catch (hooks.cpp "dkcaught", main D59; pose candidate B
+    // TP's Deku Baba catch (hooks.cc "dkcaught", main D59; pose candidate B
     // pending main's pick): WW's struggle,
     // then WW's forward roll for TP's roll out
     {::daAlink_c::PROC_DK_CAUGHT, -1, daPy_lk_c::ANM_LINK_MOGAKI, 1.0f, 0.0f,

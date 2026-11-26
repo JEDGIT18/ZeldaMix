@@ -1,6 +1,6 @@
-// Wind Waker Link's sounds (ww/sound.cpp): WW's sound effects, voices and
+// Wind Waker Link's sounds (ww/sound.cc): WW's sound effects, voices and
 // music played through TP's audio engine from Wind Waker HD's own sound data.
-// What the rest of the mod calls; see ww/sound.cpp for how it works. Sound
+// What the rest of the mod calls; see ww/sound.cc for how it works. Sound
 // handles are 0 for none.
 #ifndef ZELDAMIX_WW_SOUND_H_
 #define ZELDAMIX_WW_SOUND_H_

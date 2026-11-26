@@ -1,6 +1,6 @@
 // Writers for the J3D formats Twilight Princess loads: BMD models (with TEX1
 // textures) and BCK joint animations. Input is a neutral description built by
-// convert.cpp.
+// convert.cc.
 #ifndef ZELDAMIX_HD_J3D_H_
 #define ZELDAMIX_HD_J3D_H_
 

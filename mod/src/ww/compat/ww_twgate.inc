@@ -1,5 +1,5 @@
 // TP's twilight gates (Eldin, Lanayru: d_a_tag_TWgate.cpp; events TW_GATE_*_IN)
-// with WW Link. Included in player_tu.cpp inside namespace ww, before
+// with WW Link. Included in player_tu.cc inside namespace ww, before
 // ww_puppet.inc.
 //
 // TP: the gate's IN event puts Link in procCoTwGateInit

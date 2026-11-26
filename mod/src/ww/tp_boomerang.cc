@@ -336,7 +336,7 @@ void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 // Hooks TP's boomerang process and cc_at_check (called once by InstallHooks,
-// hooks.cpp); the setEffect hook alone may fail (only traced).
+// hooks.cc); the setEffect hook alone may fail (only traced).
 ModResult InstallBoomerangHooks(ModError* error) {
   if (mods::hook::replace<BoomerangExecute>(OnBoomerangExecute) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

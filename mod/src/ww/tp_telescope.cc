@@ -12,7 +12,7 @@
 // the scope status WW's player reads to leave the view (checkScopeEnd: only
 // while SCOPE_ACTIVE) - zm::TelescopeScopeStatus.
 //
-// Called from tp_magic.cpp's meter hooks (TelescopeFrame on dMeter2_Execute).
+// Called from tp_magic.cc's meter hooks (TelescopeFrame on dMeter2_Execute).
 // The view is drawn where TP draws its own Hawkeye view (dScope_c::draw, TP's
 // meter makes one for camera attention 8: under TP's HUD buttons and "Zoom C"
 // hint), instead of TP's round mask (critic r1: TP's smaller mask hid ours; our

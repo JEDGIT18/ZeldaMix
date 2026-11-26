@@ -1,4 +1,4 @@
-// The WW item ring (ww/tp_ring.cpp): Wind Waker-only items on a second page of
+// The WW item ring (ww/tp_ring.cc): Wind Waker-only items on a second page of
 // TP's item ring.
 //
 // HOW AN ITEM AGENT USES IT

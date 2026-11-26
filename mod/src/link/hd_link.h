@@ -72,7 +72,7 @@ class HdLink {
   // shared with tww's body.
   J3DModelData* model_data() const { return cl_data_; }
   // HD Link's heap; WW Link's other resources live in a child of it (see
-  // ww/resources.cpp).
+  // ww/resources.cc).
   JKRExpHeap* heap() const { return heap_; }
 
   // His cl model; null until loaded.
@@ -119,8 +119,8 @@ class HdLink {
   int light_type_ = 10;
 };
 
-// The one HD Link: loaded by FrameUpdate (state.cpp), drawn by the daAlink_c
-// draw hook (hooks.cpp).
+// The one HD Link: loaded by FrameUpdate (state.cc), drawn by the daAlink_c
+// draw hook (hooks.cc).
 extern HdLink g_hd_link;
 
 // The eye the face overlay lift moves his eyes/brows toward: nullptr = the
@@ -139,7 +139,7 @@ void LanternLightSet(bool on, const float* flame, const float* at);
 // dev (ZM_DEV_LIGHTTRACE=1): TP's lights on Link (his tevStr) measured at eye
 // (world), every 30 calls
 void DevLightTrace(daAlink_c* link, const ::cXyz& eye);
-// lab (ZM_DEV_HOUR=h): time of day set once (hd_link.cpp)
+// lab (ZM_DEV_HOUR=h): time of day set once (hd_link.cc)
 void DevLabHour();
 
 ModResult InstallHdLinkHooks(ModError* error);

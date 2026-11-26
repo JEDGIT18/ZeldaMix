@@ -3,7 +3,7 @@
 // Armor = rs9f's "Blue Tunic", Magic Armor = Fangal_Airbag's "Link with red
 // clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). The two
 // tunics are never bundled: the user's own downloads, converted from <mod
-// data>/packs/<zora|magic> (hd/convert.cpp TunicPack) to
+// data>/packs/<zora|magic> (hd/convert.cc TunicPack) to
 // bti/linktex_<armour>.bti; without one he keeps his green tunic in that
 // armour. WW swaps his casual clothes the same way: the linktexS3TC entry in
 // cl's texture table. (WW's own mpCurrLinktex stays null here: it skips the
@@ -14,7 +14,7 @@
 // buckle (WW hideHatAndBackle: GC materials "ear(3)" / "ear(8)" = HD cl's
 // ear_3_ / ear_8_; WW counts materials, and HD's order differs) and draw his
 // hair (katsura, ww_body.inc's draw list) - WW's daPyFlg1_CASUAL_CLOTHES.
-// Included in player_tu.cpp inside namespace ww, after the player code.
+// Included in player_tu.cc inside namespace ww, after the player code.
 
 namespace {
 // cl's texture table the state below belongs to

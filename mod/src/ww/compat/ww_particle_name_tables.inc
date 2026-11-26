@@ -1,5 +1,5 @@
 // Wind Waker's always-resident "simple" particle IDs (zeldaret/tww src/d/d_particle_name.cpp, CC0),
-// for dPa_control_c::createCommon / createRoomScene. Included once, inside namespace ww (particle_tu.cpp).
+// for dPa_control_c::createCommon / createRoomScene. Included once, inside namespace ww (particle_tu.cc).
 namespace dPa_name {
 u16 j_o_id[] = {
     dPa_name::ID_NONE,

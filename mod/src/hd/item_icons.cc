@@ -1,4 +1,4 @@
-// Wind Waker HD's own item icons for the WW item ring (ww/tp_ring.cpp),
+// Wind Waker HD's own item icons for the WW item ring (ww/tp_ring.cc),
 // converted from the player's dump.
 //
 // TP's item icons are 48x48 textures read into 0xC00-byte buffers
@@ -593,7 +593,7 @@ std::string CleanText(const std::u16string& m) {
 
 const ItemIcon kItemIcons[] = {
     // name (icons/<name>.bti), archive, texture (the WW item ring's item order:
-    // ww/zm_ww_ring.hpp), and the
+    // ww/zm_ww_ring.h), and the
     // text: the item-get message (message.msbt) or, for Fire / Ice Arrows,
     // message4 12005
     {"ww_deku_leaf", "BtnItemIcon_00.szs", "timg/Icon128_22^l.bflim", 1,
@@ -625,7 +625,7 @@ void ConvertItemIcons(const std::string& game_dir, const std::string& out_dir) {
     WriteWholeFile((out / (std::string(ic.name) + ".bti")).string(),
                    WriteCi8(Fit(src, kSize)));
   }
-  // the info window's text (ww/tp_ring.cpp writes its own short lines when a
+  // the info window's text (ww/tp_ring.cc writes its own short lines when a
   // file is missing)
   try {
     const Msbt m1(SarcGet(SarcGet(pack, "message_msbt.szs"), "message.msbt"));
@@ -666,7 +666,7 @@ void ConvertItemIcons(const std::string& game_dir, const std::string& out_dir) {
 
 // Wind Waker HD's boss bar skull (permanent_2d LoopBossIcon_00.szs, the part
 // L_LoopBossIcon_00 of BossHP_00): its skull, jaw and eye glow as RGBA8
-// textures for ww/tp_charm.cpp (charm/*.bti; the bars themselves are plain
+// textures for ww/tp_charm.cc (charm/*.bti; the bars themselves are plain
 // colours)
 void ConvertCharmHud(const std::string& game_dir, const std::string& out_dir) {
   const Bytes pack = FindPack(game_dir);
@@ -695,7 +695,7 @@ void ConvertCharmHud(const std::string& game_dir, const std::string& out_dir) {
 
 // Wind Waker HD's telescope view (permanent_2d Telescope_00.szs, the d_scope
 // screen): the wooden zoom arc, its pointer and a quarter of the round black
-// mask, as RGBA8 textures for ww/tp_telescope.cpp (tele/*.bti). The mask is a
+// mask, as RGBA8 textures for ww/tp_telescope.cc (tele/*.bti). The mask is a
 // luminance texture the layout's window material maps white -> opaque black:
 // written black with alpha = luminance.
 void ConvertTelescopeHud(const std::string& game_dir,

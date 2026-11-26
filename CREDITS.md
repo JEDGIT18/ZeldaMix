@@ -52,4 +52,4 @@ ZeldaMix converts it on the next launch. Without a pack, Link keeps his own clot
 - **[`{fmt}`](https://github.com/fmtlib/fmt)** — string formatting library provided through Dusklight's mod SDK
   (`FEATURES game fmt`).
 - **AMD R600/R700 `addrlib` (public algorithm)** — reference for Wii U GX2 surface untiling in
-  `mod/src/hd/gx2.cpp`.
+  `mod/src/hd/gx2.cc`.

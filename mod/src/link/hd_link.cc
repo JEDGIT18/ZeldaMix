@@ -1,4 +1,4 @@
-// HdLink (hd_link.hpp): HD Link's model loaded, posed and drawn with TP's
+// HdLink (hd_link.h): HD Link's model loaded, posed and drawn with TP's
 // lights, his face overlay lift, the lantern light, and the J3DMatPacket::draw
 // hook that gives TP its lights back after his materials. Dev light traces.
 //
@@ -66,7 +66,7 @@ namespace {
 // Heap for HD Link's models and animations (the converted files stay resident:
 // J3D points into them), taken from TP's game heap (about 88 MB on PC, shared
 // with every actor). cl takes about 4 MB; the rest holds WW Link's other models
-// and resources (child heap in ww/resources.cpp).
+// and resources (child heap in ww/resources.cc).
 constexpr u32 kHeapSize = 28 * 1024 * 1024;
 
 // cl joint indices (tww's CL_JNT_CL_EYE_e / CL_JNT_CL_MAYU_e) and how far the

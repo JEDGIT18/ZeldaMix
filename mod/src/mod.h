@@ -15,7 +15,7 @@
 
 #include <fmt/format.h>
 
-// Dusklight's services, imported in mod.cpp (IMPORT_SERVICE) and valid from
+// Dusklight's services, imported in mod.cc (IMPORT_SERVICE) and valid from
 // mod_initialize on.
 extern const LogService* svc_log;
 extern const ConfigService* svc_config;
@@ -31,16 +31,16 @@ extern ConfigVarHandle g_cvar_game_dir;
 // Returns the string value of a config setting; empty if unset or unreadable.
 std::string ConfigString(ConfigVarHandle var);
 
-// hooks.cpp
+// hooks.cc
 // Installs every hook of the mod. On failure returns the error, with `error`
 // filled in, and the mod does not load.
 ModResult InstallHooks(ModError* error);
 
-// panel.cpp
+// panel.cc
 // Adds the mod's panel (the WWHD folder picker) to Dusklight's Mods menu.
 void PanelRegister();
 
-// state.cpp: per-frame work (asset conversion progress, mode switching) and
+// state.cc: per-frame work (asset conversion progress, mode switching) and
 // teardown.
 // Runs once per frame (mod_update): starts the HD conversion when the folder is
 // set and the cache is not current, reports its end, then loads HD Link.
@@ -55,7 +55,7 @@ std::string HdCacheDir();
 // Link.
 bool HdLinkReady();
 
-// devlog.cpp: developer trace written straight to <mod data dir>/dev.log, one
+// devlog.cc: developer trace written straight to <mod data dir>/dev.log, one
 // flushed line each, so it can be read while the game runs (the game's own log
 // is buffered and lags by minutes).
 // Writes one line to dev.log, stamped with the seconds since the mod loaded.

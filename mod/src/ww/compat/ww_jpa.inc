@@ -1,8 +1,8 @@
 // Engine pieces Wind Waker's particle runtime (JPA1) uses that Dusklight (TP)
 // doesn't have, for inclusion inside namespace ww before the vendored JParticle
 // sources.
-// Included by ww_only.inc, so it is part of both player_tu.cpp and
-// particle_tu.cpp.
+// Included by ww_only.inc, so it is part of both player_tu.cc and
+// particle_tu.cc.
 
 // JSystem/JUtility/JUTDataHeader.h (tww, CC0). Overlays .jpc file data:
 // big-endian.
@@ -33,7 +33,7 @@ class JPADraw;
 class JPADrawClipBoard;
 class JPAFieldManager;
 
-// dPa_control_c's heap (particle_tu.cpp): from TP's game heap, not the system
+// dPa_control_c's heap (particle_tu.cc): from TP's game heap, not the system
 // heap
 JKRSolidHeap* WwParticleHeap();
 
