@@ -3,7 +3,7 @@
 #ifndef ZELDAMIX_HD_BFLIM_H_
 #define ZELDAMIX_HD_BFLIM_H_
 
-#include "hd/bytes.hpp"
+#include "hd/bytes.h"
 
 namespace hd {
 

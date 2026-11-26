@@ -5,8 +5,8 @@
 // voices end up). Every other TP Link voice while he is shown:
 // ww/tp_voices.cpp.
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -20,9 +20,9 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoice",
 DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel",
                    Z2SoundHandlePool*(Z2Creature*, JAISoundID*, s8),
                    CreatureVoiceLevel);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

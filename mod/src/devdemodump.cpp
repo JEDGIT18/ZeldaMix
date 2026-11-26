@@ -6,7 +6,7 @@
 // offline cutscene inventory (_cache/cutscenes/tools). Game data: never point
 // it inside the repo.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include <dolphin/dvd.h>
 
@@ -16,7 +16,7 @@
 #include <direct.h>
 #include <string>
 #include <vector>
-#include "dev.hpp"
+#include "dev.h"
 
 namespace zm {
 namespace {

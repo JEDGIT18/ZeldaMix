@@ -33,7 +33,7 @@
 #include <utility>
 #include <vector>
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -66,9 +66,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::statusWindowDraw", void(daAlink_c*),
                    AlinkStatusDraw);
 DEFINE_HOOK_SYMBOL("daAlink_c::resetStatusWindow", void(daAlink_c*),
                    AlinkStatusReset);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

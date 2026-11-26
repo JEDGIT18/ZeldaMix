@@ -6,7 +6,7 @@
 // doesn't run while WW Link plays: he launches himself (ww_cannon.inc
 // procZmRollJump); otherwise TP's own code runs.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -20,9 +20,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::setRollJump", int(daAlink_c*, f32, f32, s16),
 // lab only
 DEFINE_HOOK_SYMBOL("daObj_GrA_c::Execute", int(daObj_GrA_c*, Mtx**),
                    GraExecuteDev);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

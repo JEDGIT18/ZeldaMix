@@ -5,9 +5,9 @@
 #include <chrono>
 #include <sys/stat.h>
 
-#include "mod.hpp"  // before the game headers (fmt)
-#include "ww/compat/pre.hpp"
-#include "ww/zm_charm.hpp"               // (the boss lab's progress trace)
+#include "mod.h"  // before the game headers (fmt)
+#include "ww/compat/pre.h"
+#include "ww/zm_charm.h"                 // (the boss lab's progress trace)
 #include "JSystem/JKernel/JKRExpHeap.h"  // TP's game heap, for hosted actors
 #include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: ww_bomb.inc)
 // TP's chus (a yellow one fills the lantern: ww_bottle.inc)
@@ -66,15 +66,15 @@ bool WwFastIronBootsOn();
 #include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
 #include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
 #include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
-#include "hooks.hpp"
-#include "ww/sound.hpp"
-#include "ww/bridge.hpp"
-#include "ww/resources.hpp"
-#include "ww/particle_tu.hpp"
-#include "ww/ww_lockon_camera.hpp"
-#include "ww/battle_music.hpp"
-#include "dev.hpp"
-#include "ww/zm_ww_ring.hpp"
+#include "hooks.h"
+#include "ww/sound.h"
+#include "ww/bridge.h"
+#include "ww/resources.h"
+#include "ww/particle_tu.h"
+#include "ww/ww_lockon_camera.h"
+#include "ww/battle_music.h"
+#include "dev.h"
+#include "ww/zm_ww_ring.h"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind
@@ -287,7 +287,7 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #include "ww/compat/ww_headturn.inc"
 }  // namespace ww
 
-#include "link/hd_link.hpp"
+#include "link/hd_link.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/d_particle_copoly.h"
 #include "ww/compat/ww_sw_swhit0.inc"  // TP's hit switch (lab spawn)

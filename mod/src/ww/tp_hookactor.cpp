@@ -5,7 +5,7 @@
 // mCargoCarryAcKeep). While WW Link plays, the offset goes to his hookshot's
 // flight or hang on that actor (ww_hookactor.inc).
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -14,9 +14,9 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setHookshotCarryOffset",
                    bool(daAlink_c*, fpc_ProcID, const cXyz*),
                    AlinkSetHookshotCarryOffset);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

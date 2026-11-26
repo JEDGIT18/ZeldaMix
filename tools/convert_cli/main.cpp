@@ -24,13 +24,13 @@
 //                                                    texture SRT) anims,
 //                                                    sampled
 
-#include "hd/bflim.hpp"
-#include "hd/archive.hpp"
-#include "hd/bfres.hpp"
-#include "hd/convert.hpp"
-#include "hd/gx2.hpp"
-#include "hd/item_icons.hpp"
-#include "hd/skin.hpp"
+#include "hd/bflim.h"
+#include "hd/archive.h"
+#include "hd/bfres.h"
+#include "hd/convert.h"
+#include "hd/gx2.h"
+#include "hd/item_icons.h"
+#include "hd/skin.h"
 
 #include <algorithm>
 #include <cstdio>

@@ -5,7 +5,7 @@
 // hung in the air where his hookshot let go of it. While he is active he
 // catches it (ww_grab.inc); otherwise TP's own code runs.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -23,10 +23,10 @@ DEFINE_HOOK_SYMBOL("dBgS::RideCallBack",
                    void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
-#include "hooks.hpp"
-#include "ww/bridge.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/bridge.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

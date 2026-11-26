@@ -70,13 +70,13 @@
 //   (not used). Over / beaten: mAction not 10/11/12 / 9; arena: within 3000 of
 //   field_0x69c (487).
 // No fight above lacks a progress source. Every one of them has one.
-#include "mod.hpp"
+#include "mod.h"
 
 #include "d/d_com_inf_game.h"
 #include "d/actor/d_a_player.h"
 #include "f_op/f_op_actor_mng.h"
 #include "f_pc/f_pc_name.h"
-#include "ww/zm_charm.hpp"
+#include "ww/zm_charm.h"
 
 #include "d/actor/d_a_b_bq.h"
 #include "d/actor/d_a_e_fm.h"

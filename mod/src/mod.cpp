@@ -4,7 +4,7 @@
 // the first-launch asset conversion. The Wind Waker side lives in ww/
 // (zeldaret/tww player code) and the HD asset converter in hd/.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "gen/sheets.gen.h"
 

@@ -33,15 +33,15 @@
 
 #include <algorithm>
 
-#include "mod.hpp"
+#include "mod.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_camera.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_horse.h"
-#include "dev.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "dev.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 namespace {

@@ -24,7 +24,7 @@
 #include <cstdlib>
 #include <iterator>
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -47,8 +47,8 @@ DEFINE_HOOK_SYMBOL("dCcS::SetAtTgGObjInf",
                         cCcD_GObjInf*, cCcD_Stts*, cCcD_Stts*, cCcD_GStts*,
                         cCcD_GStts*, cXyz*),
                    CcSetAtTg);
-#include "ww/zm_shade.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/zm_shade.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 namespace {

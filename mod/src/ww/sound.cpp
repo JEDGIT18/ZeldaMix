@@ -12,7 +12,7 @@
 // straight from memory). The interpreter runs on TP's audio thread as a port
 // command; the game thread only adds and stops sounds.
 
-#include "mod.hpp"  // before the game headers (fmt)
+#include "mod.h"  // before the game headers (fmt)
 
 #include <algorithm>
 #include <chrono>
@@ -38,7 +38,7 @@
 #include "JSystem/JAudio2/JASOscillator.h"
 #include "d/d_com_inf_game.h"
 #include "gen/sheets.gen.h"
-#include "ww/sound.hpp"
+#include "ww/sound.h"
 
 namespace zm {
 namespace {

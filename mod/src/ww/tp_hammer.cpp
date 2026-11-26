@@ -12,7 +12,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "d/d_cc_d.h"
 #include "d/d_cc_s.h"
@@ -21,8 +21,8 @@
 #include "f_op/f_op_actor_mng.h"
 #include "SSystem/SComponent/c_lib.h"
 #include "SSystem/SComponent/c_math.h"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 namespace {

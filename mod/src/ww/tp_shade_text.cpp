@@ -15,12 +15,12 @@
 #include <string>
 #include <vector>
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/message.h"
 #include "d/d_com_inf_game.h"
-#include "ww/zm_shade.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/zm_shade.h"
+#include "ww/tp_hooks.h"
 
 // Dusklight's message service, svc_message (null when the host has none).
 IMPORT_SERVICE(MessageService, svc_message);

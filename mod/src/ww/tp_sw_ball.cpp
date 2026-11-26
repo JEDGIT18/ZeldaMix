@@ -19,8 +19,8 @@
 #include <cstring>
 #include <string>
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_obj_carry.h"
@@ -28,7 +28,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_door_param2.h"
 #include "f_op/f_op_actor_mng.h"
-#include "ww/tp_hooks.hpp"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 namespace {

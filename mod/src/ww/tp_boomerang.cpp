@@ -9,8 +9,8 @@
 
 #include <algorithm>
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -28,8 +28,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Execute",
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_boomerang.cpp#daBoomerang_Draw",
                    int(daBoomerang_c*), BoomerangDraw);
 DEFINE_HOOK(&daBoomerang_c::setEffect, BoomerangSetEffect);
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

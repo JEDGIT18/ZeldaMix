@@ -2,7 +2,7 @@
 #ifndef ZELDAMIX_HD_ARCHIVE_H_
 #define ZELDAMIX_HD_ARCHIVE_H_
 
-#include "hd/bytes.hpp"
+#include "hd/bytes.h"
 
 #include <string>
 #include <vector>

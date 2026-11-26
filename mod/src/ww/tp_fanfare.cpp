@@ -6,7 +6,7 @@
 // setGetItemSound picks them: JA_BGM_GET_HEART, JA_BGM_ITEM_GET,
 // JA_BGM_ITEM_GET_S, the JA_SE_ME_ITEM_GET_S jingle).
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -16,9 +16,9 @@
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setGetSubBgm", void(daAlink_c*, int),
                    AlinkSetGetSubBgm);
-#include "hooks.hpp"
-#include "ww/sound.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/sound.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

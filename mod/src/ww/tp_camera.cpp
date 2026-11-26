@@ -6,8 +6,8 @@
 // all of that stays TP's. Bow aim: WW's subject camera with its bow style SX01
 // (ww/compat/ww_body.inc WwBowCamera).
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -18,9 +18,9 @@
 DEFINE_HOOK(&dCamera_c::Run, CameraRun);
 DEFINE_HOOK_SYMBOL("src/d/d_camera.cpp#store", void(camera_process_class*),
                    CameraStore);
-#include "ww/ww_lockon_camera.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/ww_lockon_camera.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

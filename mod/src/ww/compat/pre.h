@@ -60,10 +60,10 @@
 #include "JSystem/JUtility/JUTTexture.h"
 #include "JSystem/JUtility/TColor.h"
 #include "SSystem/SComponent/c_node.h"
-#include "ww/compat/ww_jgeometry.hpp"
+#include "ww/compat/ww_jgeometry.h"
 // the WW item ring: its TP item numbers (sheets/items.json) and X / Y value
-#include "ww/zm_ww_ring.hpp"
+#include "ww/zm_ww_ring.h"
 // the Hero's Shade lessons: his gift shown (ww_cs_shade.inc)
-#include "ww/zm_shade.hpp"
+#include "ww/zm_shade.h"
 
 #endif  // ZELDAMIX_WW_COMPAT_PRE_H_

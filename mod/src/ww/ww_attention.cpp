@@ -12,7 +12,7 @@
 #include <cstdlib>
 #include <string>
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
+#include "mod.h"  // before the game headers: they break fmt otherwise
 
 #include "mods/svc/hook.hpp"
 
@@ -28,9 +28,9 @@
 
 DEFINE_HOOK(&dAttention_c::Run, AttentionRun);
 DEFINE_HOOK(&dAttention_c::Draw, AttentionDraw);
-#include "hooks.hpp"
-#include "ww/resources.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/resources.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

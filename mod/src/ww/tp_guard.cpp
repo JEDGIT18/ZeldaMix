@@ -3,7 +3,7 @@
 // d_a_e_rd.cpp:1539, Keese, Lizalfos, ~17 actors). TP reads its own upper guard
 // anime, which TP Link doesn't play while WW Link runs: the answer is WW's (his
 // shield up, crouched behind it, knocked back on it).
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -13,9 +13,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkPlayerGuard", BOOL(const daAlink_c*),
                    AlinkCheckPlayerGuard);
 DEFINE_HOOK_SYMBOL("daAlink_c::checkEmptyBottleSwing", BOOL(const daAlink_c*),
                    AlinkCheckEmptyBottleSwing);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

@@ -2,7 +2,7 @@
 // GPU uses (2 pipes, 4 banks, 256-byte pipe interleave), written from the
 // public addrlib algorithm.
 
-#include "hd/gx2.hpp"
+#include "hd/gx2.h"
 
 #include <algorithm>
 

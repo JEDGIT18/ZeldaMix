@@ -12,7 +12,7 @@
 // Other bombs (enemies', bomb flowers, while TP's code runs Link) keep TP's own
 // code.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -35,9 +35,9 @@ DEFINE_HOOK_SYMBOL("daNbomb_c::procExplodeInit", BOOL(daNbomb_c*),
 DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound",
                    Z2SoundHandlePool*(Z2SoundObjSimple*, JAISoundID, u32, s8),
                    SoundObjLevel);
-#include "ww/sound.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/sound.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

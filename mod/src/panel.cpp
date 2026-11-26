@@ -1,7 +1,7 @@
 // The mod's panel in Dusklight's Mods menu: where the player points at their
 // Wind Waker HD folder.
 
-#include "mod.hpp"
+#include "mod.h"
 
 namespace zm {
 namespace {

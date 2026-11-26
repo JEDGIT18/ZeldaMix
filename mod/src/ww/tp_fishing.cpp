@@ -4,7 +4,7 @@
 // while WW Link plays (TP's execute doesn't run), so the rod hung where TP Link
 // last stood. While he holds the rod, TP's item joints are his hands.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -15,9 +15,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::getRightItemMatrix", MtxP(daAlink_c*),
                    AlinkGetRightItemMatrix);
 DEFINE_HOOK_SYMBOL("daAlink_c::getLeftItemMatrix", MtxP(daAlink_c*),
                    AlinkGetLeftItemMatrix);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

@@ -21,7 +21,7 @@
 // daAlink_c::setBodyAngleToCamera, its pan sound); he is hidden from the view's
 // first frame until TP's camera is out of his head (TelescopeHidesLink); the
 // view's parts are placed from the visible screen (any window shape).
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -45,10 +45,10 @@
 #include <string>
 
 DEFINE_HOOK_SYMBOL("dScope_c::draw", void(dScope_c*), ScopeDraw);
-#include "hooks.hpp"
-#include "ww/resources.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/resources.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

@@ -20,8 +20,8 @@
 // vertical = jump over (1), horizontal / thrust = roll around (2); tail spins =
 // jump over (WW's hop, 3, isn't used).
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include <cmath>
 
@@ -46,14 +46,14 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "ww/zm_parry.hpp"
+#include "ww/zm_parry.h"
 
 // TP's A-button texts come straight from the message data
 // (dMeter2Info_c::getStringKana reads zel_00.bmg; the MessageService overrides
 // only reach talk text), so the label is swapped where the HUD asks for it.
 DEFINE_HOOK_SYMBOL("dMeter2Draw_c::getActionString",
                    char*(dMeter2Draw_c*, u8, u8, u8*), MeterGetActionString);
-#include "ww/player_tu.hpp"
+#include "ww/player_tu.h"
 
 namespace zm {
 namespace {

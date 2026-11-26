@@ -1262,7 +1262,7 @@ inline T* WwAnmLoadOrEmpty(const void* buffer) {
 // enemies don't, so tp_parry.cpp works them out from each TP enemy's attack
 // state (type 0 = no chance).
 }  // namespace ww
-#include "ww/zm_parry.hpp"
+#include "ww/zm_parry.h"
 namespace ww {
 inline u8 ww_enemy_bt_AttackType(const fopAc_ac_c* e) {
   return ::zm::TpParryWindow(e).type;

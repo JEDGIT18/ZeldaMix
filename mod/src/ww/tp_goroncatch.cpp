@@ -5,8 +5,8 @@
 // camera, the magnet arena's tilt); only its model is drawn where WW Link holds
 // it, back on TP's place by the release, so TP's throw is TP's.
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -30,8 +30,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Draw", int(e_gob_class*),
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*),
                    CowExecute);
 DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 namespace {

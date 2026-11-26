@@ -9,7 +9,7 @@
 // When the item hits the Shade, TP Link's cut type is that skill's for the one
 // call of TP's test proc, so TP's own check passes it. Nothing here acts in
 // Switch Link's TP mode.
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -21,8 +21,8 @@
 #include "d/d_meter2.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include "f_op/f_op_actor_mng.h"
-#include "ww/zm_magic.hpp"
-#include "ww/zm_ww_ring.hpp"
+#include "ww/zm_magic.h"
+#include "ww/zm_ww_ring.h"
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 #include "d/d_msg_scrn_item.h"
@@ -59,9 +59,9 @@ DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int),
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);
 DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
                    MsgItemIsOugi);
-#include "ww/sound.hpp"
-#include "ww/zm_shade.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/sound.h"
+#include "ww/zm_shade.h"
+#include "ww/tp_hooks.h"
 
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {

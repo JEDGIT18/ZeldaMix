@@ -5,7 +5,7 @@
 // plays, TP's own function runs on TP Link with his state mirrored
 // (ww::ZmWolfQuick); otherwise (TP runs Link: the wolf) it runs as it is.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -16,9 +16,9 @@ DEFINE_HOOK(&daAlink_c::handleQuickTransform, AlinkQuickTransform);
 // Dusklight's settings (not exported to mods: its address from the symbol
 // manifest)
 DEFINE_HOOK_SYMBOL("dusk::getSettings", dusk::UserSettings&(), DuskGetSettings);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace ww {
 class daPy_lk_c;

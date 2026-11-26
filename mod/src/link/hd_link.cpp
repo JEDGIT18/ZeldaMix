@@ -14,9 +14,9 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "link/hd_link.hpp"
+#include "link/hd_link.h"
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 

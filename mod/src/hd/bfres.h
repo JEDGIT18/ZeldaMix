@@ -4,8 +4,8 @@
 #ifndef ZELDAMIX_HD_BFRES_H_
 #define ZELDAMIX_HD_BFRES_H_
 
-#include "hd/bytes.hpp"
-#include "hd/gx2.hpp"
+#include "hd/bytes.h"
+#include "hd/gx2.h"
 
 #include <array>
 #include <string>

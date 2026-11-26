@@ -4,8 +4,8 @@
 #ifndef ZELDAMIX_HD_J3D_H_
 #define ZELDAMIX_HD_J3D_H_
 
-#include "hd/bytes.hpp"
-#include "hd/skin.hpp"
+#include "hd/bytes.h"
+#include "hd/skin.h"
 
 #include <array>
 #include <string>

@@ -1,10 +1,10 @@
 // Per-frame mod state: the first-launch HD conversion (background thread) and
 // loading HD Link once his files exist.
 
-#include "mod.hpp"
+#include "mod.h"
 
-#include "hd/convert.hpp"
-#include "link/hd_link.hpp"
+#include "hd/convert.h"
+#include "link/hd_link.h"
 
 #include <atomic>
 #include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7

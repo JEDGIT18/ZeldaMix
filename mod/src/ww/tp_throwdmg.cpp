@@ -8,7 +8,7 @@
 // WW Link takes the knock-back with WW's large damage (ww_throwdmg.inc);
 // otherwise (TP running Link: events, wolf, horse) TP's own code does.
 
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -17,9 +17,9 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setThrowDamage",
                    bool(daAlink_c*, s16, f32, f32, int, int, int),
                    AlinkSetThrowDamage);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

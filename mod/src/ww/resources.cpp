@@ -16,13 +16,13 @@
 #include <utility>
 #include <vector>
 
-#include "mod.hpp"  // before the game headers (fmt)
-#include "ww/compat/pre.hpp"
-#include "link/hd_link.hpp"
+#include "mod.h"  // before the game headers (fmt)
+#include "ww/compat/pre.h"
+#include "link/hd_link.h"
 
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/d_resorce.h"
-#include "ww/resources.hpp"
+#include "ww/resources.h"
 
 namespace ww {
 #include "ww/compat/ww_res_tables.gen.inc"

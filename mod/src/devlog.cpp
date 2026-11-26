@@ -8,7 +8,7 @@
 #include <mutex>
 #include <string>
 
-#include "mod.hpp"
+#include "mod.h"
 
 namespace zm {
 namespace {

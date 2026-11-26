@@ -4,7 +4,7 @@
 #ifndef ZELDAMIX_HD_SKIN_H_
 #define ZELDAMIX_HD_SKIN_H_
 
-#include "hd/bfres.hpp"
+#include "hd/bfres.h"
 
 #include <array>
 #include <string>

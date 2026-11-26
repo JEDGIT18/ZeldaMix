@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 
-#include "mod.hpp"
+#include "mod.h"
 
-#include "link/hd_link.hpp"
+#include "link/hd_link.h"
 #include "mods/svc/hook.hpp"
 
 #include "d/actor/d_a_alink.h"
@@ -32,16 +32,16 @@ DEFINE_HOOK(&daAlink_c::execute, AlinkExecute);
 DEFINE_HOOK(&daAlink_c::draw, AlinkDraw);
 // dev: ZM_DEV_KEYSTICK for TP actors
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), PadRead);
-#include "hooks.hpp"
-#include "ww/particle_tu.hpp"
-#include "ww/ww_lockon_camera.hpp"
-#include "ww/battle_music.hpp"
-#include "dev.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/zm_ww_ring.hpp"
-#include "ww/zm_magic.hpp"
-#include "ww/zm_parry.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/particle_tu.h"
+#include "ww/ww_lockon_camera.h"
+#include "ww/battle_music.h"
+#include "dev.h"
+#include "ww/player_tu.h"
+#include "ww/zm_ww_ring.h"
+#include "ww/zm_magic.h"
+#include "ww/zm_parry.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 

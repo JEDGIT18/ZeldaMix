@@ -3,7 +3,7 @@
 #ifndef ZELDAMIX_HD_GX2_H_
 #define ZELDAMIX_HD_GX2_H_
 
-#include "hd/bytes.hpp"
+#include "hd/bytes.h"
 
 namespace hd {
 

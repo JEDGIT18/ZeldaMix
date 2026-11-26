@@ -8,7 +8,7 @@
 //                    FIRST_SKILL_GET, 11 SECOND_, 14 THIRD_, 16 FOURTH_, 19
 //                    FIFTH_, 21 SIXTH_, 24 SEVENTH_SKILL_GET)
 // Nothing is installed without one of the two.
-#include "mod.hpp"
+#include "mod.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -19,8 +19,8 @@
 
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::isDelete", BOOL(daNpc_Kn_c*), KnIsDelete);
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::evtOrder", void(daNpc_Kn_c*), KnEvtOrder);
-#include "ww/zm_shade.hpp"
-#include "ww/tp_hooks.hpp"
+#include "ww/zm_shade.h"
+#include "ww/tp_hooks.h"
 
 namespace zm {
 namespace {

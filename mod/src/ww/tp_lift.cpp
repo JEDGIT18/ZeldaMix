@@ -9,8 +9,8 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "mod.hpp"  // before the game headers (fmt)
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers (fmt)
+#include "ww/compat/pre.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -26,9 +26,9 @@
 
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_carry.cpp#daObjCarry_Execute",
                    int(daObjCarry_c*), CarryExecute);
-#include "hooks.hpp"
-#include "ww/player_tu.hpp"
-#include "ww/tp_hooks.hpp"
+#include "hooks.h"
+#include "ww/player_tu.h"
+#include "ww/tp_hooks.h"
 
 namespace ww {
 class daPy_lk_c;

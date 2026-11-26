@@ -50,7 +50,7 @@
 //      ZM_DEV_CHARMDRAIN=n[,frames] (boss loses n), ZM_DEV_MASKFACE
 //      (ww_body.inc). Traces "charm: ..." always on changes (worn, target,
 //      health, boss).
-#include "mod.hpp"
+#include "mod.h"
 
 #include "d/d_attention.h"
 #include "d/d_com_inf_game.h"
@@ -67,8 +67,8 @@
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "JSystem/J2DGraph/J2DPicture.h"
 #include "SSystem/SComponent/c_math.h"
-#include "ww/zm_charm.hpp"
-#include "ww/zm_ww_ring.hpp"
+#include "ww/zm_charm.h"
+#include "ww/zm_ww_ring.h"
 
 #include <algorithm>
 #include <cmath>
@@ -78,10 +78,10 @@
 #include <iterator>
 #include <string>
 #include <unordered_map>
-#include "hooks.hpp"
-#include "ww/sound.hpp"
-#include "ww/resources.hpp"
-#include "ww/player_tu.hpp"
+#include "hooks.h"
+#include "ww/sound.h"
+#include "ww/resources.h"
+#include "ww/player_tu.h"
 
 namespace zm {
 // Defined below (API).

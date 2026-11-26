@@ -10,8 +10,8 @@
 // target, the boomerang-flight latitude case and the 0x80080 "player out of
 // sight" camera flags.
 
-#include "mod.hpp"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers: they break fmt otherwise
+#include "ww/compat/pre.h"
 
 #include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_player.h"
@@ -26,8 +26,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include "ww/ww_lockon_camera.hpp"
-#include "ww/player_tu.hpp"
+#include "ww/ww_lockon_camera.h"
+#include "ww/player_tu.h"
 
 namespace zm {
 // his state for the camera (ww_body.inc)

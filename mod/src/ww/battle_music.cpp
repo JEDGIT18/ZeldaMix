@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-#include "mod.hpp"  // before the game headers (fmt)
+#include "mod.h"  // before the game headers (fmt)
 
 #include "JSystem/JAudio2/JAISeqMgr.h"
 #include "JSystem/JAudio2/JAISeq.h"
@@ -20,9 +20,9 @@
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "d/d_attention.h"
 #include "d/d_com_inf_game.h"
-#include "ww/sound.hpp"
-#include "ww/battle_music.hpp"
-#include "ww/player_tu.hpp"
+#include "ww/sound.h"
+#include "ww/battle_music.h"
+#include "ww/player_tu.h"
 
 namespace zm {
 

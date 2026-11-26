@@ -3,7 +3,7 @@
 #ifndef ZELDAMIX_HD_CONVERT_H_
 #define ZELDAMIX_HD_CONVERT_H_
 
-#include "hd/bytes.hpp"
+#include "hd/bytes.h"
 
 #include <functional>
 #include <string>

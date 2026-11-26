@@ -7,17 +7,17 @@
 #include <cstring>
 #include <vector>
 
-#include "mod.hpp"  // before the game headers (fmt)
-#include "ww/compat/pre.hpp"
+#include "mod.h"  // before the game headers (fmt)
+#include "ww/compat/pre.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
-#include "hooks.hpp"
-#include "ww/sound.hpp"
-#include "ww/bridge.hpp"
-#include "ww/resources.hpp"
-#include "ww/particle_tu.hpp"
-#include "ww/battle_music.hpp"
-#include "dev.hpp"
-#include "ww/zm_charm.hpp"
+#include "hooks.h"
+#include "ww/sound.h"
+#include "ww/bridge.h"
+#include "ww/resources.h"
+#include "ww/particle_tu.h"
+#include "ww/battle_music.h"
+#include "dev.h"
+#include "ww/zm_charm.h"
 
 // tww's version switches, as in player_tu.cpp
 #undef VERSION
