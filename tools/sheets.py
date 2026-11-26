@@ -236,7 +236,7 @@ def code_refs(
                 )
 
     mod_src = (
-        read_tree(MOD_SRC, (".cpp", ".h")) if os.path.isdir(MOD_SRC) else ""
+        read_tree(MOD_SRC, (".cc", ".h")) if os.path.isdir(MOD_SRC) else ""
     )
     for row in sheets.get("assets", {}).get("rows", []):
         parser = row.get("parser", "")

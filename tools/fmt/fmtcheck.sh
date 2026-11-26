@@ -15,7 +15,7 @@ cd "$tree"
 rc=0
 if ! "$CF" --dry-run -Werror --ferror-limit=1 --files="$list" >/dev/null 2>"$list.err"; then
   echo "fmtcheck: clang-format would change:"
-  grep -oE '^[^:]+\.(cpp|hpp|inc|cc|h):[0-9]+' "$list.err" | cut -d: -f1 | sort -u | sed 's/^/  /'
+  grep -oE '^[^:]+\.(cc|h|inc):[0-9]+' "$list.err" | cut -d: -f1 | sort -u | sed 's/^/  /'
   rc=1
 fi
 if ! python -I "$HERE/prep_comments.py" . "$list" --dry >/dev/null; then
