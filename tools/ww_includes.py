@@ -62,7 +62,7 @@ def rewrite(path: str) -> bool:
         indent, inc, rest = match.groups()
         eol = "\r\n" if line.endswith("\r\n") else "\n"
         base = os.path.basename(inc)
-        if inc.startswith("ww/"):
+        if inc.startswith(("ww/", "ww_link/")):
             out.append(line)
             continue
         if re.match(

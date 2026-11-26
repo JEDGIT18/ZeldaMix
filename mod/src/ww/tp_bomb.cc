@@ -35,9 +35,9 @@ DEFINE_HOOK_SYMBOL("daNbomb_c::procExplodeInit", BOOL(daNbomb_c*),
 DEFINE_HOOK_SYMBOL("Z2SoundObjSimple::startLevelSound",
                    Z2SoundHandlePool*(Z2SoundObjSimple*, JAISoundID, u32, s8),
                    SoundObjLevel);
-#include "ww/sound.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

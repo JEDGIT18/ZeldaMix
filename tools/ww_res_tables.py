@@ -13,7 +13,15 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INC = os.path.join(ROOT, "mod", "ww", "tww", "include")
-OUT = os.path.join(ROOT, "mod", "src", "ww", "compat", "ww_res_tables.gen.inc")
+OUT = os.path.join(
+    ROOT,
+    "mod",
+    "src",
+    "ww_link",
+    "player_unit",
+    "engine",
+    "ww_res_tables.gen.inc",
+)
 
 
 def entries(header: str, arc: str) -> list[tuple[int, str, str]]:

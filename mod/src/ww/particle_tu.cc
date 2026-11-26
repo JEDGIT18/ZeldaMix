@@ -8,16 +8,16 @@
 #include <vector>
 
 #include "mod.h"  // before the game headers (fmt)
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
-#include "hooks.h"
-#include "ww/sound.h"
-#include "ww/bridge.h"
-#include "ww/resources.h"
-#include "ww/particle_tu.h"
-#include "ww/battle_music.h"
-#include "dev.h"
-#include "ww/zm_charm.h"
+#include "tp_player_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/tp_bridge.h"
+#include "ww_link/resources.h"
+#include "ww_link/particle_unit.h"
+#include "ww_link/audio/battle_music.h"
+#include "dev_tools/dev_tools.h"
+#include "ww_link/ww_items/heros_charm.h"
 
 // tww's version switches, as in player_tu.cc
 #undef VERSION
@@ -33,8 +33,8 @@
 
 namespace ww {
 // WW's JParticle and d_particle headers, among the rest
-#include "ww/compat/ww_only.inc"
-#include "ww/compat/ww_engine.inc"
+#include "ww_link/player_unit/engine/ww_only_engine.inc"
+#include "ww_link/player_unit/engine/ww_engine_calls.inc"
 
 // Each tww file has its own file-local `dummy` (string-pool padding); one
 // translation unit here.
@@ -93,11 +93,11 @@ namespace ww {
 #include "ww/tww/src/JParticle/JPADraw.cpp"
 #undef dummy
 // dPa_smokePcallBack::draw, which tww never decompiled
-#include "ww/compat/ww_smoke_draw.inc"
+#include "ww_link/player_unit/engine/toon_smoke_draw.inc"
 #define dummy dummy_d_particle
 #include "ww/tww/src/d_particle.cpp"
 #undef dummy
-#include "ww/compat/ww_particle_name_tables.inc"
+#include "ww_link/player_unit/engine/ww_particle_name_tables.inc"
 
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
 // ww_engine.inc) ----

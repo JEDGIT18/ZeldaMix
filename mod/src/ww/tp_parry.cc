@@ -21,7 +21,7 @@
 // jump over (WW's hop, 3, isn't used).
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include <cmath>
 
@@ -46,14 +46,14 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "ww/zm_parry.h"
+#include "ww_link/moves/parry.h"
 
 // TP's A-button texts come straight from the message data
 // (dMeter2Info_c::getStringKana reads zel_00.bmg; the MessageService overrides
 // only reach talk text), so the label is swapped where the HUD asks for it.
 DEFINE_HOOK_SYMBOL("dMeter2Draw_c::getActionString",
                    char*(dMeter2Draw_c*, u8, u8, u8*), MeterGetActionString);
-#include "ww/player_tu.h"
+#include "ww_link/player_unit.h"
 
 namespace zm {
 namespace {

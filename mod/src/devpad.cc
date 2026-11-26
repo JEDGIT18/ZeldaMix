@@ -39,9 +39,9 @@
 #include "d/d_camera.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_horse.h"
-#include "dev.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "dev_tools/dev_tools.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 namespace {

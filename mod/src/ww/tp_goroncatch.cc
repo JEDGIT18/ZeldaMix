@@ -6,7 +6,7 @@
 // it, back on TP's place by the release, so TP's throw is TP's.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -30,8 +30,8 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_e_gob.cpp#daE_GOB_Draw", int(e_gob_class*),
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_cow.cpp#daCow_Execute", int(void*),
                    CowExecute);
 DEFINE_HOOK_SYMBOL("daCow_c::Draw", int(daCow_c*), CowDrawFn);
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 namespace {

@@ -21,8 +21,8 @@
 #include "d/d_meter2.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include "f_op/f_op_actor_mng.h"
-#include "ww/zm_magic.h"
-#include "ww/zm_ww_ring.h"
+#include "ww_link/ww_items/magic_meter.h"
+#include "ww_link/ww_items/item_ring.h"
 #include "d/d_msg_class.h"
 #include "d/d_msg_object.h"
 #include "d/d_msg_scrn_item.h"
@@ -59,9 +59,9 @@ DEFINE_HOOK_SYMBOL("daNpc_Kn_c::ECut_secondEncount", int(daNpc_Kn_c*, int),
 DEFINE_HOOK_SYMBOL("mDoCPd_c::read", void(), ShadePadRead);
 DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
                    MsgItemIsOugi);
-#include "ww/sound.h"
-#include "ww/zm_shade.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/cutscenes/heros_shade_lessons.h"
+#include "ww_link/tp_side_modules.h"
 
 // ww_actors.inc: his arrows and their effects, now
 namespace ww {

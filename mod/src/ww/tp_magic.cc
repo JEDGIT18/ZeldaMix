@@ -79,7 +79,7 @@
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
 #include "SSystem/SComponent/c_math.h"
-#include "ww/zm_magic.h"
+#include "ww_link/ww_items/magic_meter.h"
 
 #include <cmath>
 #include <cstdio>
@@ -98,11 +98,11 @@ DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Draw", int(daItem_c*),
                    ItemDraw);
 DEFINE_HOOK_SYMBOL("src/d/actor/d_a_obj_item.cpp#daItem_Execute",
                    int(daItem_c*), ItemExecute);
-#include "ww/sound.h"
-#include "ww/resources.h"
-#include "ww/player_tu.h"
-#include "ww/zm_charm.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/resources.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/ww_items/heros_charm.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

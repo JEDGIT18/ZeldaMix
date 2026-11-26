@@ -8,6 +8,6 @@ set -euo pipefail
 tree=$1; out=$2
 git -C "$tree" ls-files -- 'mod/src/*.cc' 'mod/src/*.h' \
     'mod/src/*.inc' 'tools/convert_cli/*.cc' 'tools/convert_cli/*.h' \
-  | grep -vE '^mod/src/generated/|\.gen\.(h|inc)$|^mod/src/ww/compat/excluded/' \
-  | grep -vE '^mod/src/ww/compat/(ww_event_flags\.(h|inc)|ww_jgeometry\.h|ww_particle_name\.(h|inc)|ww_particle_name_tables\.inc)$' \
+  | grep -vE '^mod/src/generated/|\.gen\.(h|inc)$|^mod/src/ww_link/player_unit/excluded/' \
+  | grep -vE '^mod/src/ww_link/player_unit/engine/(ww_event_flags\.(h|inc)|ww_jgeometry\.h|ww_particle_name\.(h|inc)|ww_particle_name_tables\.inc)$' \
   > "$out"

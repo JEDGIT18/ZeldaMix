@@ -67,8 +67,8 @@
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "JSystem/J2DGraph/J2DPicture.h"
 #include "SSystem/SComponent/c_math.h"
-#include "ww/zm_charm.h"
-#include "ww/zm_ww_ring.h"
+#include "ww_link/ww_items/heros_charm.h"
+#include "ww_link/ww_items/item_ring.h"
 
 #include <algorithm>
 #include <cmath>
@@ -78,10 +78,10 @@
 #include <iterator>
 #include <string>
 #include <unordered_map>
-#include "hooks.h"
-#include "ww/sound.h"
-#include "ww/resources.h"
-#include "ww/player_tu.h"
+#include "tp_player_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/resources.h"
+#include "ww_link/player_unit.h"
 
 namespace zm {
 // Defined below (API).

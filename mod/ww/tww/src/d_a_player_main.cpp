@@ -64,7 +64,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_particle.inc"
 
-#include "ww/compat/excluded/d_a_player_dproc.stub.inc" // [zeldamix] deferred: event/demo procs (events hand off to TP; stage handoff)
+#include "ww_link/player_unit/excluded/d_a_player_dproc.stub.inc" // [zeldamix] deferred: event/demo procs (events hand off to TP; stage handoff)
 
 #include "ww/tww/src/d_a_player_ladder.inc"
 
@@ -82,7 +82,7 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_battle.inc"
 
-#include "ww/compat/excluded/d_a_player_ship.stub.inc" // [zeldamix] riding the ship (no ship in TP)
+#include "ww_link/player_unit/excluded/d_a_player_ship.stub.inc" // [zeldamix] riding the ship (no ship in TP)
 
 #include "ww/tww/src/d_a_player_rope.inc"
 
@@ -94,19 +94,19 @@ u8 daPy_matAnm_c::m_morf_frame;
 
 #include "ww/tww/src/d_a_player_fan.inc"
 
-#include "ww/compat/excluded/d_a_player_tact.stub.inc" // [zeldamix] the Wind Waker baton (not in TP)
+#include "ww_link/player_unit/excluded/d_a_player_tact.stub.inc" // [zeldamix] the Wind Waker baton (not in TP)
 
-#include "ww/compat/excluded/d_a_player_vomit.stub.inc" // [zeldamix] deferred: being swallowed (Jabun/Big Octo) - not in TP
+#include "ww_link/player_unit/excluded/d_a_player_vomit.stub.inc" // [zeldamix] deferred: being swallowed (Jabun/Big Octo) - not in TP
 
 #include "ww/tww/src/d_a_player_hammer.inc"
 
 #include "ww/tww/src/d_a_player_pushpull.inc"
 
-#include "ww/compat/excluded/d_a_player_bottle.stub.inc" // [zeldamix] bottles: TP's own bottle code runs Link for these (handoff)
+#include "ww_link/player_unit/excluded/d_a_player_bottle.stub.inc" // [zeldamix] bottles: TP's own bottle code runs Link for these (handoff)
 
 #include "ww/tww/src/d_a_player_weapon.inc"
 
-#include "ww/compat/excluded/d_a_player_food.stub.inc" // [zeldamix] All-Purpose Bait / Hyoi Pear (not in TP)
+#include "ww_link/player_unit/excluded/d_a_player_food.stub.inc" // [zeldamix] All-Purpose Bait / Hyoi Pear (not in TP)
 
 #include "ww/tww/src/d_a_player_sword.inc"
 

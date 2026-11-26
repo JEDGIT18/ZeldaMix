@@ -19,8 +19,8 @@
 
 #include "mods/svc/message.h"
 #include "d/d_com_inf_game.h"
-#include "ww/zm_shade.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/cutscenes/heros_shade_lessons.h"
+#include "ww_link/tp_side_modules.h"
 
 // Dusklight's message service, svc_message (null when the host has none).
 IMPORT_SERVICE(MessageService, svc_message);

@@ -11,7 +11,7 @@
 // sight" camera flags.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include "SSystem/SComponent/c_counter.h"
 #include "d/actor/d_a_player.h"
@@ -26,8 +26,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include "ww/ww_lockon_camera.h"
-#include "ww/player_tu.h"
+#include "ww_link/camera/lock_on_camera.h"
+#include "ww_link/player_unit.h"
 
 namespace zm {
 // his state for the camera (ww_body.inc)

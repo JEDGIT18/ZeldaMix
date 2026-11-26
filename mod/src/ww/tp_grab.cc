@@ -23,10 +23,10 @@ DEFINE_HOOK_SYMBOL("dBgS::RideCallBack",
                    void(dBgS*, cBgS_PolyInfo*, fopAc_ac_c*), BgsRideCallBack);
 DEFINE_HOOK(&dAttention_c::setOwnerAttentionPos, AttOwnerPos);
 DEFINE_HOOK(&daNpc_Kakashi_c::setCollision, KakashiSetCollision);
-#include "hooks.h"
-#include "ww/bridge.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/tp_bridge.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

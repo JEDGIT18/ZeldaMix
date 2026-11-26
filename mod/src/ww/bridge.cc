@@ -5,7 +5,7 @@
 #include <bitset>
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
@@ -14,8 +14,8 @@
 #include "generated/sheet_enemy_hit_windows.gen.h"
 #include "generated/sheet_hit_sounds.gen.h"
 #include "generated/sheets.gen.h"
-#include "ww/bridge.h"
-#include "ww/zm_magic.h"
+#include "ww_link/tp_bridge.h"
+#include "ww_link/ww_items/magic_meter.h"
 
 namespace zm {
 

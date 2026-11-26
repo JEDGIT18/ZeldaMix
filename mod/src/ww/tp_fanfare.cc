@@ -16,9 +16,9 @@
 
 DEFINE_HOOK_SYMBOL("daAlink_c::setGetSubBgm", void(daAlink_c*, int),
                    AlinkSetGetSubBgm);
-#include "hooks.h"
-#include "ww/sound.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

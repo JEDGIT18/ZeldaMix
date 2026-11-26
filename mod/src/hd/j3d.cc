@@ -3,7 +3,7 @@
 // TWW decompilations.
 
 #include <cstdlib>
-#include "hd/j3d.h"
+#include "wwhd_converter/j3d_writer.h"
 
 #include <algorithm>
 #include <cmath>

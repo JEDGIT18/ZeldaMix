@@ -28,9 +28,9 @@
 
 DEFINE_HOOK(&dAttention_c::Run, AttentionRun);
 DEFINE_HOOK(&dAttention_c::Draw, AttentionDraw);
-#include "hooks.h"
-#include "ww/resources.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/resources.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

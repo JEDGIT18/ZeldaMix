@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "link/hd_link.h"
+#include "hd_link.h"
 
 #include "mod.h"
 

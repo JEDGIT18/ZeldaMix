@@ -21,8 +21,8 @@
 #include "f_op/f_op_actor_mng.h"
 #include "SSystem/SComponent/c_lib.h"
 #include "SSystem/SComponent/c_math.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 namespace {

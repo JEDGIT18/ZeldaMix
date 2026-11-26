@@ -17,7 +17,9 @@ import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TWW = os.path.join(os.path.dirname(HERE), "tww", "include")
-OUT = os.path.join(HERE, "mod", "src", "ww", "compat", "ww_absent.gen.inc")
+OUT = os.path.join(
+    HERE, "mod", "src", "ww_link", "player_unit", "engine", "ww_absent.gen.inc"
+)
 
 # class name -> (tww header, base in TP)
 CLASSES = {

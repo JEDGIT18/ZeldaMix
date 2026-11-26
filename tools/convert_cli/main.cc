@@ -24,13 +24,13 @@
 //                                                    texture SRT) anims,
 //                                                    sampled
 
-#include "hd/bflim.h"
-#include "hd/archive.h"
-#include "hd/bfres.h"
-#include "hd/convert.h"
-#include "hd/gx2.h"
-#include "hd/item_icons.h"
-#include "hd/skin.h"
+#include "wwhd_converter/bflim_texture.h"
+#include "wwhd_converter/yaz0_sarc.h"
+#include "wwhd_converter/bfres_reader.h"
+#include "wwhd_converter/convert.h"
+#include "wwhd_converter/gx2_texture.h"
+#include "wwhd_converter/item_icons.h"
+#include "wwhd_converter/skinning.h"
 
 #include <algorithm>
 #include <cstdio>

@@ -19,8 +19,8 @@
 
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::isDelete", BOOL(daNpc_Kn_c*), KnIsDelete);
 DEFINE_HOOK_SYMBOL("daNpc_Kn_c::evtOrder", void(daNpc_Kn_c*), KnEvtOrder);
-#include "ww/zm_shade.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/cutscenes/heros_shade_lessons.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 namespace {

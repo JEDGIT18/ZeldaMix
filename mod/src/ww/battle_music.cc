@@ -20,9 +20,9 @@
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "d/d_attention.h"
 #include "d/d_com_inf_game.h"
-#include "ww/sound.h"
-#include "ww/battle_music.h"
-#include "ww/player_tu.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/audio/battle_music.h"
+#include "ww_link/player_unit.h"
 
 namespace zm {
 

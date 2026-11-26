@@ -15,11 +15,11 @@
 // Fire/Ice/LightArrow_00 (WWHD's arrow-type tiles shown while aiming the bow)
 // for the magic arrows, and the Hero's Bow icon with that arrow tile in its
 // corner for the bow combined with a magic arrow.
-#include "hd/item_icons.h"
+#include "wwhd_converter/item_icons.h"
 
-#include "hd/archive.h"
-#include "hd/bflim.h"
-#include "hd/j3d.h"
+#include "wwhd_converter/yaz0_sarc.h"
+#include "wwhd_converter/bflim_texture.h"
+#include "wwhd_converter/j3d_writer.h"
 
 #include <algorithm>
 #include <array>

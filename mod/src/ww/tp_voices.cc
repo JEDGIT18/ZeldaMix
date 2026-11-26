@@ -15,7 +15,7 @@
 // there too.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -32,9 +32,9 @@ DEFINE_HOOK_SYMBOL("Z2SeMgr::seStart",
                    bool(Z2SeMgr*, JAISoundID*, const Vec*, u32, s8, f32, f32,
                         f32, f32, u8),
                    SeMgrStart);
-#include "hooks.h"
-#include "ww/sound.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

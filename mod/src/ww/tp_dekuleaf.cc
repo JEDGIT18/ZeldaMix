@@ -47,8 +47,8 @@ DEFINE_HOOK_SYMBOL("dCcS::SetAtTgGObjInf",
                         cCcD_GObjInf*, cCcD_Stts*, cCcD_Stts*, cCcD_GStts*,
                         cCcD_GStts*, cXyz*),
                    CcSetAtTg);
-#include "ww/zm_shade.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/cutscenes/heros_shade_lessons.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 namespace {

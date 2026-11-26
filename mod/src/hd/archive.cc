@@ -1,5 +1,5 @@
 // Yaz0, SARC and whole-file reading and writing: see archive.h.
-#include "hd/archive.h"
+#include "wwhd_converter/yaz0_sarc.h"
 
 #include <cstdio>
 #include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7

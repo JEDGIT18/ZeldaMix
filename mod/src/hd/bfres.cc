@@ -6,7 +6,7 @@
 // bone visibility, 8 material visibility, 9 shape anims, 10 scene anims, 11
 // external files.
 
-#include "hd/bfres.h"
+#include "wwhd_converter/bfres_reader.h"
 
 #include <algorithm>
 #include <cmath>

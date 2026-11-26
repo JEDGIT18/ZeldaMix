@@ -2,14 +2,14 @@
 // Always.bfres) from the player's Wind Waker HD dump into J3D files in the
 // mod's data folder. Rows: sheets/assets.json.
 
-#include "hd/convert.h"
+#include "wwhd_converter/convert.h"
 
-#include "hd/archive.h"
-#include "hd/bfres.h"
-#include "hd/gc_j3d.h"
-#include "hd/item_icons.h"
-#include "hd/j3d.h"
-#include "hd/skin.h"
+#include "wwhd_converter/yaz0_sarc.h"
+#include "wwhd_converter/bfres_reader.h"
+#include "wwhd_converter/gamecube_j3d_reader.h"
+#include "wwhd_converter/item_icons.h"
+#include "wwhd_converter/j3d_writer.h"
+#include "wwhd_converter/skinning.h"
 
 #include <algorithm>
 #include <cctype>

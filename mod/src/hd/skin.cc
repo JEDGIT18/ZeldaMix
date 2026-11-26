@@ -1,5 +1,5 @@
 // Matrix math and bind-pose skinning: see skin.h.
-#include "hd/skin.h"
+#include "wwhd_converter/skinning.h"
 
 #include <cmath>
 #include <utility>

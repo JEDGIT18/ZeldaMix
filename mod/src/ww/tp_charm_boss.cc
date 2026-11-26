@@ -76,7 +76,7 @@
 #include "d/actor/d_a_player.h"
 #include "f_op/f_op_actor_mng.h"
 #include "f_pc/f_pc_name.h"
-#include "ww/zm_charm.h"
+#include "ww_link/ww_items/heros_charm.h"
 
 #include "d/actor/d_a_b_bq.h"
 #include "d/actor/d_a_e_fm.h"

@@ -14,9 +14,9 @@
 DEFINE_HOOK_SYMBOL("daAlink_c::setHookshotCarryOffset",
                    bool(daAlink_c*, fpc_ProcID, const cXyz*),
                    AlinkSetHookshotCarryOffset);
-#include "hooks.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

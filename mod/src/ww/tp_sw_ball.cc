@@ -20,7 +20,7 @@
 #include <string>
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_obj_carry.h"
@@ -28,7 +28,7 @@
 #include "d/d_com_inf_game.h"
 #include "d/d_door_param2.h"
 #include "f_op/f_op_actor_mng.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 namespace {

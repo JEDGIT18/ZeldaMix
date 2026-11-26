@@ -7,7 +7,7 @@
 #include "JSystem/J3DGraphAnimator/J3DModel.h"
 #include "JSystem/J3DGraphBase/J3DMaterial.h"
 #include "d/actor/d_a_alink.h"
-#include "dev.h"
+#include "dev_tools/dev_tools.h"
 
 namespace zm {
 

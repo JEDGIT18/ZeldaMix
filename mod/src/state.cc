@@ -3,8 +3,8 @@
 
 #include "mod.h"
 
-#include "hd/convert.h"
-#include "link/hd_link.h"
+#include "wwhd_converter/convert.h"
+#include "hd_link.h"
 
 #include <atomic>
 #include <filesystem>  // NOLINT(build/c++17): STYLE.md exception 7

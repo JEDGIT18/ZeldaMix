@@ -13,9 +13,9 @@ DEFINE_HOOK_SYMBOL("daAlink_c::checkPlayerGuard", BOOL(const daAlink_c*),
                    AlinkCheckPlayerGuard);
 DEFINE_HOOK_SYMBOL("daAlink_c::checkEmptyBottleSwing", BOOL(const daAlink_c*),
                    AlinkCheckEmptyBottleSwing);
-#include "hooks.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

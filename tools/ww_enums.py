@@ -17,7 +17,9 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TWW = os.path.join(os.path.dirname(HERE), "tww")
-OUT = os.path.join(HERE, "mod", "src", "ww", "compat", "ww_enums.gen.inc")
+OUT = os.path.join(
+    HERE, "mod", "src", "ww_link", "player_unit", "engine", "ww_enums.gen.inc"
+)
 SKIP_DIRS = ("orig", "build", "tools", "config", "docs")
 
 

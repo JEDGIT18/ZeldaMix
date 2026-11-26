@@ -6,9 +6,9 @@
 #include <sys/stat.h>
 
 #include "mod.h"  // before the game headers (fmt)
-#include "ww/compat/pre.h"
-#include "ww/zm_charm.h"                 // (the boss lab's progress trace)
-#include "JSystem/JKernel/JKRExpHeap.h"  // TP's game heap, for hosted actors
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
+#include "ww_link/ww_items/heros_charm.h"  // (the boss lab's progress trace)
+#include "JSystem/JKernel/JKRExpHeap.h"    // TP's game heap, for hosted actors
 #include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: ww_bomb.inc)
 // TP's chus (a yellow one fills the lantern: ww_bottle.inc)
 #include "d/actor/d_a_e_sm2.h"
@@ -66,15 +66,15 @@ bool WwFastIronBootsOn();
 #include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
 #include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
 #include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
-#include "hooks.h"
-#include "ww/sound.h"
-#include "ww/bridge.h"
-#include "ww/resources.h"
-#include "ww/particle_tu.h"
-#include "ww/ww_lockon_camera.h"
-#include "ww/battle_music.h"
-#include "dev.h"
-#include "ww/zm_ww_ring.h"
+#include "tp_player_hooks.h"
+#include "ww_link/audio/sound.h"
+#include "ww_link/tp_bridge.h"
+#include "ww_link/resources.h"
+#include "ww_link/particle_unit.h"
+#include "ww_link/camera/lock_on_camera.h"
+#include "ww_link/audio/battle_music.h"
+#include "dev_tools/dev_tools.h"
+#include "ww_link/ww_items/item_ring.h"
 
 // tww's version switches, for the USA release (GZLE01) that Wind Waker HD is
 // based on. TP's `VERSION` means something else; from here on this file is Wind
@@ -97,12 +97,12 @@ void LanternLightSet(bool on, const float* flame, const float* at);
 void DevMatDump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {
-#include "ww/compat/ww_only.inc"
-#include "ww/compat/ww_engine.inc"
-#include "ww/compat/ww_anim.inc"
-#include "ww/compat/ww_face.inc"
+#include "ww_link/player_unit/engine/ww_only_engine.inc"
+#include "ww_link/player_unit/engine/ww_engine_calls.inc"
+#include "ww_link/player_unit/engine/anim_blend.inc"
+#include "ww_link/player_unit/moves/face_anims.inc"
 // GF calls and rebuilt display lists (his aim sight, his item actors)
-#include "ww/compat/ww_gx.inc"
+#include "ww_link/player_unit/engine/item_actor_gx.inc"
 // WW's boomerang (ww::daBoomerang_c), before the player uses it
 #include "ww/tww/include/d_a_boomerang.h"
 // WW's arrow (ww::daArrow_c), before the player uses it
@@ -173,7 +173,7 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #include "ww/tww/src/d_a_boomerang.cpp"  // his boomerang actor
 #undef l_at_cps_src
 // what his arrows need from WW's engine, in TP's terms
-#include "ww/compat/ww_arrow.inc"
+#include "ww_link/player_unit/ww_items/arrows.inc"
 #include "ww/tww/src/d_a_arrow.cpp"  // his arrows
 // his magic arrows' WW effects (hosted: ww_actors.inc)
 #include "ww/tww/include/d_a_arrow_iceeff.h"
@@ -183,125 +183,145 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #define CheckCreateHeap lighteff_CheckCreateHeap
 #include "ww/tww/src/d_a_arrow_lighteff.cpp"
 #undef CheckCreateHeap
-#include "ww/compat/ww_hookshot.inc"  // his hookshot's chain draw (rebuilt)
+// his hookshot's chain draw (rebuilt)
+#include "ww_link/player_unit/ww_items/hookshot_chain.inc"
 // one translation unit with the player's
 #define l_at_cps_src l_hookshot_at_cps_src
 #include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
-#include "ww/compat/ww_hookhang.inc"  // his hookshot hang (TP Clawshot puzzles)
+// his hookshot hang (TP Clawshot puzzles)
+#include "ww_link/player_unit/ww_items/hookshot_hang.inc"
 // TP's Clawshot on actors: Peahats, Argorok, pull switches
-#include "ww/compat/ww_hookactor.inc"
+#include "ww_link/player_unit/ww_items/hookshot_on_actors.inc"
 #undef l_at_cps_src
 // his Grappling Hook in TP (stand-ins, TP target search)
-#include "ww/compat/ww_himo2_pre.inc"
+#include "ww_link/player_unit/ww_items/grappling_hook_pre.inc"
 // his Grappling Hook (hosted: ww_actors.inc)
 #include "ww/tww/src/d_a_himo2.cpp"
-#include "ww/compat/ww_himo2.inc"
+#include "ww_link/player_unit/ww_items/grappling_hook.inc"
 // his grab / carry of TP actors (TP's force grab: hookshot catch)
-#include "ww/compat/ww_grab.inc"
+#include "ww_link/player_unit/moves/grab_and_lift.inc"
 // his bombs: TP's bomb actors, WW handling and look
-#include "ww/compat/ww_bomb.inc"
+#include "ww_link/player_unit/ww_items/bombs.inc"
 // TP's Lantern (TP Link's state, WW handling)
-#include "ww/compat/ww_lantern.inc"
+#include "ww_link/player_unit/tp_items/lantern.inc"
 // TP's bottles (TP contents and rules, WW animations and look)
-#include "ww/compat/ww_bottle.inc"
+#include "ww_link/player_unit/tp_items/bottles.inc"
 // TP's item show and shop drink (TP runs, WW poses)
-#include "ww/compat/ww_cs_handoff.inc"
+#include "ww_link/player_unit/cutscenes/item_handoff.inc"
 // TP's Magic Armor: rupees for hearts, drain, heavy when broke
-#include "ww/compat/ww_magicarmor.inc"
-#include "ww/compat/ww_bootswater.inc"  // TP's Iron Boots under water
+#include "ww_link/player_unit/tp_items/magic_armor.inc"
+// TP's Iron Boots under water
+#include "ww_link/player_unit/tp_items/iron_boots_underwater.inc"
 // TP's Zora Armor under water: dive, swim freely
-#include "ww/compat/ww_zoraswim.inc"
-#include "ww/compat/ww_swimhook.inc"  // TP's Clawshot while swimming
-#include "ww/compat/ww_magne.inc"     // TP's Iron Boots on magnets
+#include "ww_link/player_unit/tp_items/zora_armor_swim.inc"
+// TP's Clawshot while swimming
+#include "ww_link/player_unit/ww_items/hookshot_swimming.inc"
+// TP's Iron Boots on magnets
+#include "ww_link/player_unit/tp_items/iron_boots_magnets.inc"
 // TP's Slingshot (TP model and seed, WW bow moves)
-#include "ww/compat/ww_sling.inc"
+#include "ww_link/player_unit/tp_items/slingshot.inc"
 // TP's Fishing Rod (TP rod actor and rules, WW poses)
-#include "ww/compat/ww_rod.inc"
+#include "ww_link/player_unit/tp_items/fishing_rod.inc"
 // TP's Spinner (TP spinner actor and rules, WW stance)
-#include "ww/compat/ww_spinner.inc"
-#include "ww/compat/ww_sand.inc"      // TP's quicksand
-#include "ww/compat/ww_ironball.inc"  // TP's Ball and Chain
-#include "ww/compat/ww_crod.inc"      // TP's Dominion Rod
-#include "ww/compat/ww_sw_turn.inc"   // TP's turning switches (push/pull keep)
-#include "ww/compat/ww_sw_pushblock.inc"  // TP's push blocks (lab spawn/trace)
-#include "ww/compat/ww_climb.inc"  // ledges above WW's reach: a hop and climb
-#include "ww/compat/ww_knock.inc"  // knock-back from TP hits: TP's speed cap
+#include "ww_link/player_unit/tp_items/spinner.inc"
+#include "ww_link/player_unit/tp_world/quicksand.inc"  // TP's quicksand
+// TP's Ball and Chain
+#include "ww_link/player_unit/tp_items/ball_and_chain.inc"
+#include "ww_link/player_unit/tp_items/dominion_rod.inc"  // TP's Dominion Rod
+// TP's turning switches (push/pull keep)
+#include "ww_link/player_unit/tp_world/switch_turn.inc"
+// TP's push blocks (lab spawn/trace)
+#include "ww_link/player_unit/tp_world/switch_push_blocks.inc"
+// ledges above WW's reach: a hop and climb
+#include "ww_link/player_unit/moves/high_ledge_climb.inc"
+// knock-back from TP hits: TP's speed cap
+#include "ww_link/player_unit/moves/knock_back.inc"
 // TP takes his sword: gone from his hand (TP rule)
-#include "ww/compat/ww_tpequip.inc"
+#include "ww_link/player_unit/moves/sword_taken_away.inc"
 // TP's Deku Baba catch: drawn held at the waist
-#include "ww/compat/ww_dkcaught.inc"
+#include "ww_link/player_unit/tp_world/deku_baba_catch.inc"
 // TP's ledge catch rule walking / sliding off an edge
-#include "ww/compat/ww_ledge.inc"
+#include "ww_link/player_unit/moves/ledge_catch.inc"
 // his tunics for TP's armours (optional packs)
-#include "ww/compat/ww_clothes.inc"
-#include "ww/compat/ww_sw_monkey.inc"   // TP's monkey chain (Obj_sw type 8)
-#include "ww/compat/ww_sw_swchain.inc"  // TP's chain switches (grab and pull)
-#include "ww/compat/ww_freezefire.inc"  // TP's freezing and burning (WW look)
-#include "ww/compat/ww_elec.inc"        // TP's electric damage (WW's shock)
+#include "ww_link/player_unit/moves/clothes.inc"
+// TP's monkey chain (Obj_sw type 8)
+#include "ww_link/player_unit/tp_world/switch_monkey_chain.inc"
+// TP's chain switches (grab and pull)
+#include "ww_link/player_unit/tp_world/switch_chain.inc"
+// TP's freezing and burning (WW look)
+#include "ww_link/player_unit/tp_world/freeze_and_burn.inc"
+// TP's electric damage (WW's shock)
+#include "ww_link/player_unit/tp_world/electric_damage.inc"
 // TP's sword rules: Ending Blow, spin reach (TP rules, WW poses)
-#include "ww/compat/ww_swordskill.inc"
+#include "ww_link/player_unit/moves/ending_blow.inc"
 // TP's ice leaf snowboarding (TP rides, WW stance)
-#include "ww/compat/ww_board.inc"
+#include "ww_link/player_unit/tp_items/snowboard.inc"
 // TP's roll rules for TP's actors (checkFrontRoll, rollPlayerCrash)
-#include "ww/compat/ww_tproll.inc"
+#include "ww_link/player_unit/moves/roll_rules.inc"
 // TP's pressed damage (Deku Toad): WW down on his back while TP holds him
-#include "ww/compat/ww_pressed.inc"
+#include "ww_link/player_unit/tp_world/pressed_damage.inc"
 // TP's sumo (TP wrestles, WW poses, optional sumo body)
-#include "ww/compat/ww_sumo.inc"
+#include "ww_link/player_unit/tp_world/sumo.inc"
 // TP's call grass and hawk (TP runs, WW poses)
-#include "ww/compat/ww_whistle.inc"
+#include "ww_link/player_unit/tp_world/call_grass.inc"
 // TP's Goron / goat catch (TP runs, WW poses)
-#include "ww/compat/ww_goroncatch.inc"
+#include "ww_link/player_unit/tp_world/goron_catch.inc"
 // TP's boss / miniboss demos (TP runs, WW draw, stance, cheer, look up)
-#include "ww/compat/ww_cs_boss.inc"
+#include "ww_link/player_unit/cutscenes/boss_demos.inc"
 // TP's scripted cutscenes: lab tools (PLAYEVT / CSEVT / CSAUTOA)
-#include "ww/compat/ww_cs_scripted.inc"
+#include "ww_link/player_unit/cutscenes/scripted_cutscenes.inc"
 // the Hero's Shade lessons (TP runs, WW poses)
-#include "ww/compat/ww_cs_shade.inc"
+#include "ww_link/player_unit/cutscenes/heros_shade_demos.inc"
 // TP's duel / boss demos as WW poses, lab previews (CSDEMO / CSPOSE)
-#include "ww/compat/ww_cs_duel.inc"
-#include "ww/compat/ww_lkd.inc"  // WW demo animations by name (lkd/<name>.bck)
+#include "ww_link/player_unit/cutscenes/duel_demos.inc"
+// WW demo animations by name (lkd/<name>.bck)
+#include "ww_link/player_unit/cutscenes/ww_demo_anims.inc"
 // TP's Master Sword pedestal, sword / rod revive (TP runs, WW poses)
-#include "ww/compat/ww_cs_pedestal.inc"
-#include "ww/compat/ww_horse.inc"  // TP's Epona (TP rides, WW drawn on her)
+#include "ww_link/player_unit/cutscenes/master_sword_pedestal.inc"
+// TP's Epona (TP rides, WW drawn on her)
+#include "ww_link/player_unit/tp_world/epona.inc"
 // TP's transformation to the wolf and back (TP runs, WW poses + colour)
-#include "ww/compat/ww_wolf.inc"
+#include "ww_link/player_unit/tp_world/wolf_transform.inc"
 // TP's twilight gates: pulled in (TP runs, WW pose)
-#include "ww/compat/ww_twgate.inc"
+#include "ww_link/player_unit/tp_world/twilight_gates.inc"
 // TP's death: WW death animations (TP runs game over, WW poses)
-#include "ww/compat/ww_dead.inc"
+#include "ww_link/player_unit/moves/death.inc"
 // TP's cutscene / sumo face expressions on WW Link
-#include "ww/compat/ww_cs_face.inc"
-#include "ww/compat/ww_puppet.inc"  // WW Link drawn in TP's events
+#include "ww_link/player_unit/cutscenes/cutscene_faces.inc"
+// WW Link drawn in TP's events
+#include "ww_link/player_unit/cutscenes/event_puppet.inc"
 // TP's story cannons (Fyer's, the Sky Cannon)
-#include "ww/compat/ww_cannon.inc"
+#include "ww_link/player_unit/tp_world/cannons.inc"
 // lab tools for the boss fight tests (ZM_DEV_BOSSFILE)
-#include "ww/compat/ww_boss_lab.inc"
+#include "ww_link/player_unit/lab/boss_lab.inc"
 // TP's throw damage (rolling Gorons...): WW's large damage
-#include "ww/compat/ww_throwdmg.inc"
+#include "ww_link/player_unit/tp_world/throw_damage.inc"
 // TP's light and ice switches (lab spawn/trace)
-#include "ww/compat/ww_sw_swlight.inc"
-#include "ww/compat/ww_actors.inc"  // hosts his item actors
-#include "ww/compat/ww_statics.inc"
+#include "ww_link/player_unit/tp_world/switch_light.inc"
+// hosts his item actors
+#include "ww_link/player_unit/ww_items/hosted_item_actors.inc"
+#include "ww_link/player_unit/engine/deferred_statics.inc"
 // his head turn toward his talk partner (TP's look target)
-#include "ww/compat/ww_headturn.inc"
+#include "ww_link/player_unit/moves/head_turn.inc"
 }  // namespace ww
 
-#include "link/hd_link.h"
+#include "hd_link.h"
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/d_particle_copoly.h"
-#include "ww/compat/ww_sw_swhit0.inc"  // TP's hit switch (lab spawn)
-#include "ww/compat/ww_body.inc"
+// TP's hit switch (lab spawn)
+#include "ww_link/player_unit/tp_world/switch_hit.inc"
+#include "ww_link/player_unit/moves/body.inc"
 // his shadow: TP's real-time shadow with his WW models
-#include "ww/compat/ww_shadow.inc"
+#include "ww_link/player_unit/moves/shadow.inc"
 // Switch Link: the runtime WW <-> TP Link swap
-#include "ww/compat/ww_linkswitch.inc"
-#include "ww/compat/ww_dekuleaf.inc"  // Deku Leaf lab (LEAFDROP tuning line)
+#include "ww_link/player_unit/moves/link_switch.inc"
+// Deku Leaf lab (LEAFDROP tuning line)
+#include "ww_link/player_unit/lab/deku_leaf_lab.inc"
 // TP's Wooden Sword (TP's al_SWB toon-shaded, TP rules)
-#include "ww/compat/ww_wood.inc"
+#include "ww_link/player_unit/tp_items/wooden_sword.inc"
 // TP's wooden shields (TP model and burn rule, WW shield moves)
-#include "ww/compat/ww_tpshield.inc"
+#include "ww_link/player_unit/tp_items/wooden_shields.inc"
 // WW's parry against TP's enemies (WW moves, TP windows / cut types)
-#include "ww/compat/ww_parry.inc"
+#include "ww_link/player_unit/moves/parry.inc"
 // lab tools for the miniboss fight tests (ZM_DEV_MINIFILE)
-#include "ww/compat/ww_mini_lab.inc"
+#include "ww_link/player_unit/lab/miniboss_lab.inc"

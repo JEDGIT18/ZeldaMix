@@ -75,8 +75,8 @@
 #include "Z2AudioLib/Z2AudioMgr.h"
 #include "m_Do/m_Do_controller_pad.h"
 #include "m_Do/m_Do_ext.h"
-#include "ww/zm_magic.h"
-#include "ww/zm_ww_ring.h"
+#include "ww_link/ww_items/magic_meter.h"
+#include "ww_link/ww_items/item_ring.h"
 
 DEFINE_HOOK(&dSv_player_item_c::getItem, RingGetItem);
 // (dSv_player_item_c::getLineUpItem did not resolve)
@@ -97,9 +97,9 @@ DEFINE_HOOK(&dMeter2_c::moveButtonXY, MeterMoveXY);
 DEFINE_HOOK(&dMeter2Draw_c::drawButtonXY, MeterDrawXY);
 DEFINE_HOOK_SYMBOL("daAlink_c::checkNewItemChange", int(daAlink_c*, u8),
                    AlinkNewItem);
-#include "ww/player_tu.h"
-#include "ww/zm_charm.h"
-#include "ww/tp_hooks.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/ww_items/heros_charm.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 

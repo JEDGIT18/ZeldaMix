@@ -17,15 +17,15 @@
 #include <vector>
 
 #include "mod.h"  // before the game headers (fmt)
-#include "ww/compat/pre.h"
-#include "link/hd_link.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
+#include "hd_link.h"
 
 #include "JSystem/JKernel/JKRExpHeap.h"
 #include "d/d_resorce.h"
-#include "ww/resources.h"
+#include "ww_link/resources.h"
 
 namespace ww {
-#include "ww/compat/ww_res_tables.gen.inc"
+#include "ww_link/player_unit/engine/ww_res_tables.gen.inc"
 }  // namespace ww
 
 namespace zm {

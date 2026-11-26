@@ -6,7 +6,7 @@
 // ww/tp_voices.cc.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
-#include "ww/compat/pre.h"
+#include "ww_link/player_unit/engine/tp_engine_headers.h"
 
 #include "mods/svc/hook.hpp"
 
@@ -20,9 +20,9 @@ DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoice",
 DEFINE_HOOK_SYMBOL("Z2Creature::startCreatureVoiceLevel",
                    Z2SoundHandlePool*(Z2Creature*, JAISoundID*, s8),
                    CreatureVoiceLevel);
-#include "hooks.h"
-#include "ww/player_tu.h"
-#include "ww/tp_hooks.h"
+#include "tp_player_hooks.h"
+#include "ww_link/player_unit.h"
+#include "ww_link/tp_side_modules.h"
 
 namespace zm {
 
