@@ -321,7 +321,7 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 // his shadow: TP's real-time shadow with his WW models
 #include "ww_link/player_unit/moves/shadow.inc"
 // Switch Link: the runtime WW <-> TP Link swap
-#include "ww_link/player_unit/moves/link_switch.inc"
+#include "ww_link/player_unit/link_switch.inc"
 // Deku Leaf lab (LEAFDROP tuning line)
 #include "ww_link/player_unit/lab/deku_leaf_lab.inc"
 // TP's Wooden Sword (TP's al_SWB toon-shaded, TP rules)
