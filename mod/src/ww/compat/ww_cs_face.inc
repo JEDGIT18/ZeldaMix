@@ -250,23 +250,26 @@ void ZmCsFacePuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
     return;
   }
   if (!s_cs_face_on || ww_face != s_cs_face_idx) {
-    b->setPriTextureAnime(u16(ww_face), 0);
+    b->setPriTextureAnime(static_cast<u16>(ww_face), 0);
     s_cs_face_on = true;
     s_cs_face_idx = ww_face;
     s_cs_face_body = b;
     ::zm::Dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
-              int(tp->mProcID), ww_face, sync_src);
+              static_cast<int>(tp->mProcID), ww_face, sync_src);
   }
   if (sync_src != 0 && b->mpAnmTexPatternData != nullptr) {
     const s16 ww_btp_max = b->mpAnmTexPatternData->getFrameMax();
     f32 t = 0.0f;
     if (sync_src == 2 && tp->mpFaceBtk != nullptr &&
         tp->mpFaceBtk->getFrameMax() > 1) {
-      t = tp->mpFaceBtk->getFrame() / f32(tp->mpFaceBtk->getFrameMax());
+      t = tp->mpFaceBtk->getFrame() /
+          static_cast<f32>(tp->mpFaceBtk->getFrameMax());
     } else if (tp->mpFaceBtp != nullptr && tp->mpFaceBtp->getFrameMax() > 1) {
-      t = tp->mpFaceBtp->getFrame() / f32(tp->mpFaceBtp->getFrameMax());
+      t = tp->mpFaceBtp->getFrame() /
+          static_cast<f32>(tp->mpFaceBtp->getFrameMax());
     } else if (tp->mpFaceBtk != nullptr && tp->mpFaceBtk->getFrameMax() > 1) {
-      t = tp->mpFaceBtk->getFrame() / f32(tp->mpFaceBtk->getFrameMax());
+      t = tp->mpFaceBtk->getFrame() /
+          static_cast<f32>(tp->mpFaceBtk->getFrameMax());
     }
     if (!(t >= 0.0f)) {
       t = 0.0f;
@@ -274,11 +277,14 @@ void ZmCsFacePuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
     if (t > 1.0f) {
       t = 1.0f;
     }
-    const f32 btp_f = ww_btp_max > 1 ? t * f32(ww_btp_max - 1) : 0.0f;
-    b->m3530 = u16(btp_f);
+    const f32 btp_f =
+        ww_btp_max > 1 ? t * static_cast<f32>(ww_btp_max - 1) : 0.0f;
+    b->m3530 = static_cast<u16>(btp_f);
     if (b->mpTexScrollResData != nullptr) {
       const s16 ww_btk_max = b->mpTexScrollResData->getFrameMax();
-      b->m3532 = ww_btk_max > 1 ? u16(t * f32(ww_btk_max - 1)) : 0;
+      b->m3532 = ww_btk_max > 1
+                     ? static_cast<u16>(t * static_cast<f32>(ww_btk_max - 1))
+                     : 0;
     }
   }
 }

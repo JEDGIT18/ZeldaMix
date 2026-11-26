@@ -153,14 +153,15 @@ void ZmCsduelLab(::daAlink_c* a) {
     s_cs_on_mode = s_cs_mode;
     s_cs_on_prm0 = s_cs_prm0;
     s_cs_on_prm1 = s_cs_prm1;
-    a->changeDemoMode(u32(s_cs_mode), s_cs_prm0, s_cs_prm1, 0);
+    a->changeDemoMode(static_cast<u32>(s_cs_mode), s_cs_prm0, s_cs_prm1, 0);
     ::zm::Dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_cs_mode,
               s_cs_prm0, s_cs_prm1);
   }
   if (s_cs_cam[0] > 0.0f) {
     if (camera_process_class* cam =
             ::dComIfGp_getCamera(::dComIfGp_getPlayerCameraID(0))) {
-      const s16 y = s16(a->shape_angle.y + s16(s_cs_cam[2] * 182.044f));
+      const s16 y = static_cast<s16>(a->shape_angle.y +
+                                     static_cast<s16>(s_cs_cam[2] * 182.044f));
       cXyz center = a->current.pos;
       center.y += 70.0f;
       cXyz eye(center.x + s_cs_cam[0] * cM_ssin(y), center.y + s_cs_cam[1],
@@ -230,7 +231,8 @@ bool ZmCsduelApply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
     } else if (p.item == 0 && b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
       b->deleteEquipItem(FALSE);
     }
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(p.ww), p.rate, p.from, -1, 5.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(p.ww), p.rate,
+                          p.from, -1, 5.0f);
     puppet_anm = p.ww;
     ::zm::Dev("csduel: WW pose {:#x} for TP proc {:#x} prm0 {} (item {})", p.ww,
               tp_proc, prm0, p.item);
@@ -247,9 +249,10 @@ bool ZmPuppetCsduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
     if (p.proc != tp_proc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }
-    return ZmCsduelApply(
-        b, p, i * 256 + (prm0 & 0xFF) + (p.ww << 16) + (int(p.from) << 25),
-        tp_proc, prm0, puppet_anm);
+    return ZmCsduelApply(b, p,
+                         i * 256 + (prm0 & 0xFF) + (p.ww << 16) +
+                             (static_cast<int>(p.from) << 25),
+                         tp_proc, prm0, puppet_anm);
   }
   int i = 0;
   for (const ZmCsPose& p : kCsDuelPoses) {
@@ -278,8 +281,8 @@ bool ZmCsduelFinish(daPy_lk_c* b, int tp_proc) {
   if (tp_proc != ::daAlink_c::PROC_GANON_FINISH) {
     if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
       // (his shield's own animation back: tww makeBgWait's ATNGSHA)
-      if (J3DAnmTransform* bck = (J3DAnmTransform*)dComIfG_getObjectRes(
-              "Link", dRes_INDEX_LINK_BCK_ATNGSHA_e)) {
+      if (J3DAnmTransform* bck = reinterpret_cast<J3DAnmTransform*>(
+              dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BCK_ATNGSHA_e))) {
         b->mAtngshaBck.init(bck, false, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1,
                             false);
       }
@@ -302,8 +305,8 @@ bool ZmCsduelFinish(daPy_lk_c* b, int tp_proc) {
     b->m35E8 = b->m35EC = 0.0f;
     s_cs_fin_t = 0.0f;
     s_cs_fin_root_up = 0.0f;
-    if (J3DAnmTransform* bck = (J3DAnmTransform*)dComIfG_getObjectRes(
-            "Link", dRes_INDEX_LINK_BCK_COMBO_TATE_e)) {
+    if (J3DAnmTransform* bck = reinterpret_cast<J3DAnmTransform*>(
+            dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BCK_COMBO_TATE_e))) {
       b->mAtngshaBck.init(bck, false, J3DFrameCtrl::EMode_NONE, 0.0f, 0, -1,
                           true);
     }
@@ -314,12 +317,12 @@ bool ZmCsduelFinish(daPy_lk_c* b, int tp_proc) {
     b->seStartOnlyReverb(s_cs_fin[2] >= 27.0f ? JA_SE_LK_V_GN_LAST_ATTACK
                                               : JA_SE_LK_V_TURN_INTO_GN);
     ::zm::Dev("csduel: WW's last blow on Ganondorf ({} frames)",
-              int(fc.getEnd()));
+              static_cast<int>(fc.getEnd()));
   }
   // (tww dProcLastCombo: sword and shield at the body's frame; the stab's voice
   // at frame 27)
   b->m35EC = b->m35E8 = fc.getFrame();
-  const f32 len = f32(fc.getEnd()) - s_cs_fin[2];
+  const f32 len = static_cast<f32>(fc.getEnd()) - s_cs_fin[2];
   s_cs_fin_t = len > 0.0f ? cLib_minMaxLimit(
                                 (fc.getFrame() - s_cs_fin[2]) / len, 0.0f, 1.0f)
                           : 1.0f;

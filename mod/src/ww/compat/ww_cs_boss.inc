@@ -79,7 +79,8 @@ bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     if (fresh) {
       ::zm::Dev(
           "boss demo: TP attention stance (demo {} prm1 {}) -> WW draw + atnrs",
-          int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam1()));
+          static_cast<int>(tp->mDemo.getDemoMode()),
+          static_cast<int>(tp->mDemo.getParam1()));
     }
     ZmCsbDraw(b);
     b->m34C2 = 0;
@@ -88,12 +89,14 @@ bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     const f32 v = b->mNormalSpeed;
     // TP's side step: by his move direction
     if (tp_proc == ::daAlink_c::PROC_ATN_ACTOR_MOVE && v >= 0.6f) {
-      const f32 side = cM_ssin(s16(tp->current.angle.y - tp->shape_angle.y));
+      const f32 side =
+          cM_ssin(static_cast<s16>(tp->current.angle.y - tp->shape_angle.y));
       anm = side > 0.0f ? daPy_lk_c::ANM_ATNWLS : daPy_lk_c::ANM_ATNWRS;
       rate = cLib_minMaxLimit(v / 6.0f, 0.3f, 2.0f);
     }
     if (anm != puppet_anm) {
-      b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, 0.0f, -1, 5.0f);
+      b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), rate, 0.0f,
+                            -1, 5.0f);
       puppet_anm = anm;
     } else {
       b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(rate);
@@ -116,11 +119,12 @@ bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       puppet_anm = daPy_lk_c::ANM_SURPRISED;
       ::zm::Dev(
           "boss demo: TP boss brace (demo {}) -> WW surprised (TP sword {})",
-          int(tp->mDemo.getDemoMode()), tp->mEquipItem == 0x103);
+          static_cast<int>(tp->mDemo.getDemoMode()), tp->mEquipItem == 0x103);
     }
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     if (puppet_anm == daPy_lk_c::ANM_SURPRISED && ++s_csb_frames > 10 &&
-        fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
+        fc.getEnd() > 2 &&
+        fc.getFrame() >= static_cast<f32>(fc.getEnd()) - 1.0f) {
       // (dProcSurprised: the face keeps its frame)
       const u16 t0 = b->m3530, t1 = b->m3532;
       b->setSingleMoveAnime(daPy_lk_c::ANM_SURPRISEDWAIT, 1.0f, 0.0f, -1, 3.0f);
@@ -139,12 +143,14 @@ bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->setSingleMoveAnime(daPy_lk_c::ANM_GLAD, 1.0f, 0.0f, -1, 5.0f);
       puppet_anm = daPy_lk_c::ANM_GLAD;
       ::zm::Dev("boss demo: TP flourish (demo {} prm0 {}) -> WW cheer (glad)",
-                int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
+                static_cast<int>(tp->mDemo.getDemoMode()),
+                static_cast<int>(tp->mDemo.getParam0()));
     }
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     if (s_csb_step == 0 && ++s_csb_frames > 10 &&
         (puppet_anm != daPy_lk_c::ANM_GLAD || s_csb_frames > 120 ||
-         (fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f))) {
+         (fc.getEnd() > 2 &&
+          fc.getFrame() >= static_cast<f32>(fc.getEnd()) - 1.0f))) {
       s_csb_step = 1;
       ZmCsbPutAway(b);
       // (dProcSmile_init)
@@ -179,7 +185,8 @@ bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       b->setSingleMoveAnime(daPy_lk_c::ANM_LOOKUP, 1.0f, 0.0f, -1, 5.0f);
       puppet_anm = daPy_lk_c::ANM_LOOKUP;
       ::zm::Dev("boss demo: TP look up (demo {} prm0 {}) -> WW lookup",
-                int(tp->mDemo.getDemoMode()), int(tp->mDemo.getParam0()));
+                static_cast<int>(tp->mDemo.getDemoMode()),
+                static_cast<int>(tp->mDemo.getParam0()));
     }
     return true;
   }
@@ -217,10 +224,11 @@ void ZmCsbossLab(::daAlink_c* a) {
   const s16 yaw = a->shape_angle.y;
   ::cXyz pos(a->current.pos.x + 300.0f * ::cM_ssin(yaw), a->current.pos.y,
              a->current.pos.z + 300.0f * ::cM_scos(yaw));
-  ::csXyz ang(0, s16(yaw + 0x8000), 0);
+  ::csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
   const u32 param = (1u << 27) | 0xFF00u | 0xFFu;
   const fpc_ProcID id =
       ::fopAcM_create(::fpcNm_Obj_BossWarp_e, param, &pos,
                       ::fopAcM_GetRoomNo(a), &ang, nullptr, -1);
-  ::zm::Dev("lab: boss warp spawned (proc id {}, param {:#x})", int(id), param);
+  ::zm::Dev("lab: boss warp spawned (proc id {}, param {:#x})",
+            static_cast<int>(id), param);
 }
