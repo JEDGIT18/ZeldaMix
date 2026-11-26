@@ -71,7 +71,7 @@ mod/                         the mod: CMakeLists.txt (sources in link order), mo
         link_switch.inc      the switch between WW Link and TP Link, and the Collection screen preview
         engine/              Wind Waker engine calls answered by TP's engine; generated and tww data tables
         moves/               body, face, head turn, shadow, clothes, grabs and lifts, ledges, rolls,
-                             parry, ending blow, knock-back, death
+                             parry, ending blow, the sword TP takes away, knock-back, death
         ww_items/            his own items: hosted item actors, arrows, bombs, hookshot, grappling hook
         tp_items/            TP's items in his hands: shields, Wooden Sword, slingshot, lantern,
                              bottles, rod, Iron Boots, Ball and Chain, Spinner, Dominion Rod, ice leaf
@@ -105,9 +105,10 @@ tools/                       Python tools: sheets, the port tools for the vendor
 docs/                        STYLE.md (code style and its exceptions), RENAMES.tsv (old to new names)
 ```
 
-`mod/third_party/tww/README.md` predates the folder rename and still says
-`mod/ww/tww` and `mod/src/ww/compat`: it belongs to the verbatim vendored
-files, which only the port tools change. Their history is
+`mod/third_party/tww/README.md` predates the folder rename: it tells you to
+run `git log -p` on its own folder and names `mod/src/ww/compat` (now
+`mod/src/ww_link/player_unit`). It belongs to the verbatim vendored files,
+which only the port tools change. The vendored tree's full history is
 `git log -p -- mod/ww/tww mod/third_party/tww`.
 
 TP's own player, `daAlink_c`, stays the registered player: every TP actor,
