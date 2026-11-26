@@ -26,15 +26,14 @@ extern const int kItemIconCount;
 // icons/ww_heros_charm_off.bti (the Hero's Charm not worn), and
 // icons/<name>.txt (WWHD item text, cleaned). Throws FormatError when the dump
 // has no 2D pack.
-void convert_item_icons(const std::string& game_dir,
-                        const std::string& out_dir);
+void ConvertItemIcons(const std::string& game_dir, const std::string& out_dir);
 // tele/bar.bti, pointer.bti, circle.bti: WWHD's telescope view
 // (ww/tp_telescope.cpp)
-void convert_telescope_hud(const std::string& game_dir,
-                           const std::string& out_dir);
+void ConvertTelescopeHud(const std::string& game_dir,
+                         const std::string& out_dir);
 // charm/skull.bti, jaw.bti, eye.bti: WWHD's boss bar skull (ww/tp_charm.cpp,
 // the Hero's Charm boss bar)
-void convert_charm_hud(const std::string& game_dir, const std::string& out_dir);
+void ConvertCharmHud(const std::string& game_dir, const std::string& out_dir);
 
 }  // namespace hd
 

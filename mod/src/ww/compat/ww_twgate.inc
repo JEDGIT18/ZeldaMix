@@ -23,7 +23,7 @@
 // The puppet (ww_puppet.inc procZmPuppet) on TP's PROC_TW_GATE and on the
 // PROC_LARGE_DAMAGE_UP right after it: WW's pose for TP's, `cur_anm` updated.
 // False: neither.
-bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
+bool ZmPuppetTwgate(daPy_lk_c* b, int proc, int& cur_anm) {
   static bool s_gate = false;  // (TP's get-up right after the gate's pull)
   if (proc == ::daAlink_c::PROC_LARGE_DAMAGE_UP && s_gate) {
     ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
@@ -41,7 +41,7 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
     if (cur_anm != anm) {
       b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 3.0f);
       cur_anm = anm;
-      ::zm::dev("twilight gate: WW get-up {:#x} over TP's (TP land anim {:#x})",
+      ::zm::Dev("twilight gate: WW get-up {:#x} over TP's (TP land anim {:#x})",
                 anm, land);
     }
     J3DAnmTransform* t = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
@@ -61,14 +61,14 @@ bool zm_puppet_twgate(daPy_lk_c* b, int proc, int& cur_anm) {
     // (WW dProcCaught_init's rate and blend)
     b->setSingleMoveAnime(daPy_lk_c::ANM_FM_BATA, 1.0f, 0.0f, -1, 3.0f);
     cur_anm = daPy_lk_c::ANM_FM_BATA;
-    ::zm::dev("twilight gate: WW pose FM_BATA over TP's pull-in");
+    ::zm::Dev("twilight gate: WW pose FM_BATA over TP's pull-in");
   }
   return true;
 }
 
 // dev trace (each 10th frame of TP's pull-in): TP's animation frame / end /
 // rate and whether it has ended
-void zm_twgate_trace(::daAlink_c* tp) {
+void ZmTwgateTrace(::daAlink_c* tp) {
   if (tp->mProcID != ::daAlink_c::PROC_TW_GATE) {
     return;
   }
@@ -78,7 +78,7 @@ void zm_twgate_trace(::daAlink_c* tp) {
   }
   daPy_frameCtrl_c& fc = tp->mUnderFrameCtrl[0];
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  ::zm::dev(
+  ::zm::Dev(
       "twilight gate: TP frame {:.1f} end {} rate {:.2f} attr {} anm {} max {} ended {}",
       fc.getFrame(), int(fc.getEnd()), fc.getRate(), int(fc.getAttribute()),
       anm != nullptr ? 1 : 0, anm != nullptr ? int(anm->getFrameMax()) : -1,
@@ -92,7 +92,7 @@ void zm_twgate_trace(::daAlink_c* tp) {
         stay == -1
             ? ::dComIfGp_getStageSclsInfo()
             : ::dComIfGp_roomControl_getStatusRoomDt(stay)->getSclsInfo();
-    ::zm::dev("twilight gate: stay room {} TP Link room {} scls {}", stay,
+    ::zm::Dev("twilight gate: stay room {} TP Link room {} scls {}", stay,
               int(fopAcM_GetRoomNo(tp)), info != nullptr ? int(info->num) : -1);
   }
   ::dEvent_manager_c& em = ::dComIfGp_getEventManager();
@@ -101,7 +101,7 @@ void zm_twgate_trace(::daAlink_c* tp) {
   for (int i = 0; ev != nullptr && i < ev->getNStaff(); ++i) {
     ::dEvDtStaff_c* st = em.getBase().getStaffP(ev->getStaff(i));
     const int c = st->getCurrentCut();
-    ::zm::dev("twilight gate: staff {} type {} cut {} '{}'", st->getName(),
+    ::zm::Dev("twilight gate: staff {} type {} cut {} '{}'", st->getName(),
               int(st->getType()), c,
               c >= 0 ? em.getBase().getCutP(c)->getName() : "-");
   }

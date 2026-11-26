@@ -6,14 +6,14 @@ namespace zm {
 
 // His sword out or not, for the miniboss theme's layers
 // (mDoAud_bgmSetSwordUsing).
-void ww_bgm_sword_using(bool on);
+void WwBgmSwordUsing(bool on);
 // Tells the battle music of his spin attack (mDoAud_bgmNowKaitengiri).
-void ww_bgm_spin();
+void WwBgmSpin();
 // A sword hit landed (`hit_id` as tww's cc_at_check picks it): the battle
 // theme answers with a phrase.
-void ww_battle_music_hit(int hit_id);
+void WwBattleMusicHit(int hit_id);
 // WW's battle theme, once a frame; ww_active: WW Link ran this frame.
-void ww_battle_music_frame(bool ww_active);
+void WwBattleMusicFrame(bool ww_active);
 
 }  // namespace zm
 

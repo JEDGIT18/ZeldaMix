@@ -10,8 +10,8 @@
 // mKandelaarFlamePos) and mpKanteraGlowModel, flame/oil/scene light in
 // setLight, swing hit mAtSph (AT_TYPE_LANTERN_SWING, fire). WW Link's execute
 // and draw replace daAlink's, so that state stays on daAlink and is driven from
-// here each frame (zm_lantern_frame) and drawn from TP Link's draw hook
-// (::zm::ww_lantern_draw). In his hand = lit and no WW item drawn: drawing the
+// here each frame (ZmLanternFrame) and drawn from TP Link's draw hook
+// (::zm::WwLanternDraw). In his hand = lit and no WW item drawn: drawing the
 // sword or another item puts it at his hip, putting that away brings it back
 // (TP allUnequip).
 
@@ -42,7 +42,7 @@ int s_lantern_light_mode = 1;
 f32 s_lantern_light_off[3] = {30.0f, 11.0f, 11.0f};
 // TP's own flame point (its pendulum's state), before the scale
 cXyz s_lantern_raw_flame;
-// It was lit at the last zm_lantern_frame (s_lantern_raw_flame is valid).
+// It was lit at the last ZmLanternFrame (s_lantern_raw_flame is valid).
 bool s_lantern_was_lit = false;
 }  // namespace
 // TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint,
@@ -57,7 +57,7 @@ namespace {
 
 // Reads the dev placement values: the ZM_DEV_LANTERN_* variables once, and the
 // tuning file's lines (other items' too) on every 30th call.
-void zm_lantern_dev_read() {
+void ZmLanternDevRead() {
   // dev: "x,y,z,rx,ry,rz" (offset from the joint, then turn) to place it by
   // eye; ZM_DEV_LANTERN_FILE = a file of NAME=value lines (HAND, HIP, SWING,
   // SCALE), re-read every 30 frames while he plays
@@ -157,13 +157,13 @@ void zm_lantern_dev_read() {
 }  // namespace
 
 // True when TP Link's lantern is out and lit (false without TP Link).
-bool zm_lantern_lit() {
+bool ZmLanternLit() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1);
 }
 
 bool zm_lantern_in_hand(daPy_lk_c* b) {
-  return zm_lantern_lit() && b->mEquipItem == daPy_lk_c::daPyItem_NONE_e &&
+  return ZmLanternLit() && b->mEquipItem == daPy_lk_c::daPyItem_NONE_e &&
          !zm_rod_out();
 }
 
@@ -186,7 +186,7 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
   }
   if (zm_lantern_in_hand(b)) {
     // at an oil pot / the shop's oil / a yellow chu (ww_bottle.inc)
-    if (BOOL r = zm_lantern_scoop(b)) {
+    if (BOOL r = ZmLanternScoop(b)) {
       return r;
     }
     return b->procZmLanternSwing_init();
@@ -195,11 +195,11 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
   if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
     b->deleteEquipItem(TRUE);
   }
-  if (!zm_lantern_lit()) {
+  if (!ZmLanternLit()) {
     // TP: out and lit (flame where his hand is, glow from nothing)
     a->setKandelaarModel();
     b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-    ::zm::dev("lantern: out (oil {} of {})", int(::dComIfGs_getOil()),
+    ::zm::Dev("lantern: out (oil {} of {})", int(::dComIfGs_getOil()),
               int(::dComIfGs_getMaxOil()));
   }
   b->mReadyItemBtn = btn;
@@ -209,19 +209,19 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
 // A "Put away" (checkItemChangeFromButton, port rule): TP puts the hip lantern
 // out first, then the item; in his hand it goes away (and out)
 void zm_lantern_put_away(daPy_lk_c* b) {
-  if (zm_rod_put_away(b)) {
+  if (ZmRodPutAway(b)) {
     return;  // TP's rod first (ww_rod.inc)
   }
-  if (zm_ironball_put_away(b)) {
+  if (ZmIronballPutAway(b)) {
     return;  // TP's Ball and Chain (ww_ironball.inc)
   }
-  if (zm_crod_put_away(b)) {
+  if (ZmCrodPutAway(b)) {
     return;  // TP's Dominion Rod (ww_crod.inc)
   }
-  if (zm_lantern_lit()) {
+  if (ZmLanternLit()) {
     ::daAlink_getAlinkActorClass()->offKandelaarModel();
     b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-    ::zm::dev("lantern: put away");
+    ::zm::Dev("lantern: put away");
     return;
   }
   b->setAnimeUnequip();
@@ -233,15 +233,15 @@ void zm_lantern_put_away(daPy_lk_c* b) {
 // (offKandelaarModel); checkItemChangeFromButton - free to act, no take-out
 // playing, the item in hand on no button (checkItemSetButton == 2) ->
 // allUnequip.
-void zm_item_unset_check(daPy_lk_c* b) {
+void ZmItemUnsetCheck(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
   }
-  if (zm_lantern_lit() && a->checkItemSetButton(::dItemNo_KANTERA_e) == 2) {
+  if (ZmLanternLit() && a->checkItemSetButton(::dItemNo_KANTERA_e) == 2) {
     a->offKandelaarModel();
     b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-    ::zm::dev("lantern: off X / Y - put away");
+    ::zm::Dev("lantern: off X / Y - put away");
     return;
   }
   if (!b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) || b->checkEquipAnime()) {
@@ -251,7 +251,7 @@ void zm_item_unset_check(daPy_lk_c* b) {
   // Rod)
   if ((zm_rod_out() || zm_ironball_out() || zm_crod_out()) &&
       a->checkItemSetButton(a->mEquipItem) == 2) {
-    ::zm::dev("tp item {:#x}: off X / Y - put away", int(a->mEquipItem));
+    ::zm::Dev("tp item {:#x}: off X / Y - put away", int(a->mEquipItem));
     zm_lantern_put_away(b);
     return;
   }
@@ -271,7 +271,7 @@ void zm_item_unset_check(daPy_lk_c* b) {
       return;
     }
   }
-  ::zm::dev("item {:#x}: off X / Y - put away", int(held));
+  ::zm::Dev("item {:#x}: off X / Y - put away", int(held));
   b->setAnimeUnequip();
 }
 
@@ -306,14 +306,14 @@ BOOL daPy_lk_c::procZmLanternSwing_init() {
   a->mAtSph.SetAtSe(::dCcD_SE_NONE);
   a->mAtSph.SetAtAtp(0);
   a->mAtSph.SetAtMtrl(::dCcD_MTRL_FIRE);
-  ::zm::dev("lantern: swing (oil {})", int(::dComIfGs_getOil()));
+  ::zm::Dev("lantern: swing (oil {})", int(::dComIfGs_getOil()));
   return TRUE;
 }
 
 // The swing's frames: marks the frames the flame burns things in; once the
 // swing animation has stopped, his next mode.
 BOOL daPy_lk_c::procZmLanternSwing() {
-  zm_lantern_dev_read();
+  ZmLanternDevRead();
   const f32 frame = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();
   s_lantern_swing_at =
       frame >= s_lantern_swing_from && frame <= s_lantern_swing_to;
@@ -330,7 +330,7 @@ BOOL daPy_lk_c::procZmLanternSwing() {
 // them. TP's pendulum then swings on from there (it aims its joint at the flame
 // point it kept), so the lantern rests against his leg. Radii include the
 // lantern's (~4).
-bool zm_lantern_push_out(daPy_lk_c* b, cXyz* c) {
+bool ZmLanternPushOut(daPy_lk_c* b, cXyz* c) {
   struct Cap {
     int from, to;
     f32 r;
@@ -376,28 +376,28 @@ bool zm_lantern_push_out(daPy_lk_c* b, cXyz* c) {
 
 // After his execute: the lantern's TP state from his body (TP: setItemMatrix's
 // lantern block, the swing collider in setCollision, then setLight)
-void zm_lantern_frame(daPy_lk_c* b) {
-  ::zm::lantern_light_set(false, nullptr, nullptr);
+void ZmLanternFrame(daPy_lk_c* b) {
+  ::zm::LanternLightSet(false, nullptr, nullptr);
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || a->mpKanteraModel == nullptr) {
     return;
   }
-  zm_lantern_dev_read();
+  ZmLanternDevRead();
   const bool swinging = b->mCurProc == daPy_lk_c::daPyProc_ZM_LANTERN_SWING_e;
   if (!swinging) {
     s_lantern_swing_at = false;
   }
-  if (zm_lantern_lit()) {
+  if (ZmLanternLit()) {
     // under water it goes out (TP checkWaterInKandelaar: water 65 above his
     // feet)
     if (b->mWaterY > b->current.pos.y + 65.0f &&
         b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
       a->offKandelaarModel();
       b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-      ::zm::dev("lantern: put out by the water");
+      ::zm::Dev("lantern: put out by the water");
     }
   }
-  if (zm_lantern_lit()) {
+  if (ZmLanternLit()) {
     a->simpleAnmPlay(a->mpKanteraGlowBtk);
     const bool hand = zm_lantern_in_hand(b);
     // its origin is the top of its ring: in his fist (an offset in the joint's
@@ -439,7 +439,7 @@ void zm_lantern_frame(daPy_lk_c* b) {
     a->mKandelaarFlamePos = p + (s_lantern_raw_flame - p) * s_lantern_scale;
     cXyz c = a->mKandelaarFlamePos;
     // kept out of his body
-    if (s_lantern_scale > 0.01f && zm_lantern_push_out(b, &c)) {
+    if (s_lantern_scale > 0.01f && ZmLanternPushOut(b, &c)) {
       a->mKandelaarFlamePos = c;
       s_lantern_raw_flame = p + (c - p) * (1.0f / s_lantern_scale);
     }
@@ -460,7 +460,7 @@ void zm_lantern_frame(daPy_lk_c* b) {
       a->mAtSph.ResetAtHit();
     }
   }
-  if (!zm_lantern_lit()) {
+  if (!ZmLanternLit()) {
     s_lantern_was_lit = false;
   }
   // TP's flame, oil burn, sounds and the light he carries; swinging, TP's swing
@@ -497,6 +497,6 @@ void zm_lantern_frame(daPy_lk_c* b) {
   a->mProcID = proc;
   const f32 light_at[3] = {at.x, at.y, at.z},
             light_flame[3] = {flame.x, flame.y, flame.z};
-  ::zm::lantern_light_set(s_lantern_light_mode == 1 && zm_lantern_lit(),
-                          light_flame, light_at);
+  ::zm::LanternLightSet(s_lantern_light_mode == 1 && ZmLanternLit(),
+                        light_flame, light_at);
 }

@@ -46,7 +46,7 @@ struct Attribute {
   std::string name;
   uint32_t buffer = 0;  // index into VertexBuffer::buffers
   uint32_t offset = 0;  // byte offset inside one vertex
-  uint32_t format = 0;  // GX2 attribute format (VertexBuffer::read)
+  uint32_t format = 0;  // GX2 attribute format (VertexBuffer::Read)
 };
 
 // An FVTX: the vertices one or more shapes draw.
@@ -66,7 +66,7 @@ struct VertexBuffer {
   const Attribute* find(const std::string& name) const;
   // Reads attribute `a` of vertex `v` into up to 4 floats (missing components
   // keep defaults).
-  void read(const Attribute& a, uint32_t v, float out[4]) const;
+  void Read(const Attribute& a, uint32_t v, float out[4]) const;
 };
 
 // One level of detail of a shape: a primitive type and its vertex indices.
@@ -120,7 +120,7 @@ struct Texture {
 
 // One animation curve (FSKA, FSHU or FTXP): the keys of one animated value.
 struct Curve {
-  // How frames and keys are stored in the file (read_curve), and the curve's
+  // How frames and keys are stored in the file (ReadCurve), and the curve's
   // kind (see `frames`).
   uint32_t frame_type = 0, key_type = 0, curve_type = 0;
   // into the bone's anim data block (0x04 sx .. 0x2C rw)
@@ -136,7 +136,7 @@ struct Curve {
   // Returns the value at `frame`: between two keys the key's coefficients as a
   // cubic or linear polynomial, baked and step curves held from key to key;
   // then offset + scale * value (integer curves: offset_int + value).
-  float eval(float frame) const;
+  float Eval(float frame) const;
 };
 
 // One bone's track in an FSKA. Flag bits 3, 4 and 5 mark base_scale, base_rot
@@ -213,10 +213,10 @@ class File {
 
   // Names in index groups 0 (models), 1 (textures), 2 (skeletal animations)
   // and 6 (texture pattern animations).
-  std::vector<std::string> model_names() const;
-  std::vector<std::string> texture_names() const;
-  std::vector<std::string> skeletal_anim_names() const;
-  std::vector<std::string> tex_pattern_anim_names() const;
+  std::vector<std::string> ModelNames() const;
+  std::vector<std::string> TextureNames() const;
+  std::vector<std::string> SkeletalAnimNames() const;
+  std::vector<std::string> TexPatternAnimNames() const;
 
   Model model(const std::string& name) const;
   Texture texture(const std::string& name) const;
@@ -224,14 +224,14 @@ class File {
   TexPatternAnim tex_pattern_anim(const std::string& name) const;
   // group 4: color/shader param anims; group 5: texture SRT anims (same FSHU
   // layout)
-  std::vector<std::string> shader_param_anim_names(int group = 4) const;
+  std::vector<std::string> ShaderParamAnimNames(int group = 4) const;
   ShaderParamAnim shader_param_anim(const std::string& name,
                                     int group = 4) const;
 
   // Embedded files (index group 11): raw data kept from the GameCube archives,
   // e.g. LkAnm's sword swing paths "cuta.pos" and sound timings "*.bas".
-  std::vector<std::string> embedded_names() const;
-  std::vector<uint8_t> embedded(const std::string& name) const;
+  std::vector<std::string> EmbeddedNames() const;
+  std::vector<uint8_t> Embedded(const std::string& name) const;
 
  private:
   struct DictEntry {
@@ -239,17 +239,17 @@ class File {
     size_t data;
   };
   // Returns the entries of the dictionary at `off` (none when off is 0).
-  std::vector<DictEntry> dict(size_t off) const;
-  size_t group(int i) const;  // dictionary offset of index group i
+  std::vector<DictEntry> Dict(size_t off) const;
+  size_t Group(int i) const;  // dictionary offset of index group i
   // Returns the data offset of `name` in index group `group`. Throws
   // FormatError when it is not there.
   size_t find(int group, const std::string& name) const;
-  std::string name_at(size_t off) const;  // self-relative name pointer at off
+  std::string NameAt(size_t off) const;  // self-relative name pointer at off
 
   // These read the FSKL, FVTX or animation curve at `off`.
-  Skeleton read_skeleton(size_t off) const;
-  VertexBuffer read_vertex_buffer(size_t off) const;
-  Curve read_curve(size_t off) const;
+  Skeleton ReadSkeleton(size_t off) const;
+  VertexBuffer ReadVertexBuffer(size_t off) const;
+  Curve ReadCurve(size_t off) const;
 
   // The file, and a view over it (built from bytes_, so declared after it).
   Bytes bytes_;

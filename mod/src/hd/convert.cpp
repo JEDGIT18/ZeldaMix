@@ -83,14 +83,14 @@ struct Sources {
 };
 
 // Returns file `inner` of archive `szs` inside the SARC `pack`.
-Bytes pack_file(const Bytes& pack, const std::string& szs,
-                const std::string& inner) {
-  return sarc_get(sarc_get(pack, szs), inner);
+Bytes PackFile(const Bytes& pack, const std::string& szs,
+               const std::string& inner) {
+  return SarcGet(SarcGet(pack, szs), inner);
 }
 
 // Reads Link, LkAnm and Always from the dump. Throws FormatError, with a
 // message for the player, when permanent_3d.pack is not where it should be.
-Sources load_sources(const std::string& game_dir) {
+Sources LoadSources(const std::string& game_dir) {
   const fs::path pack =
       fs::path(game_dir) / "content" / "Common" / "Pack" / "permanent_3d.pack";
   if (!fs::exists(pack)) {
@@ -98,10 +98,10 @@ Sources load_sources(const std::string& game_dir) {
         "Wind Waker HD files not found: " + pack.string() +
         " is missing. Point the mod at the folder that holds code, content and meta.");
   }
-  const Bytes p = read_file(pack.string());
-  return Sources{bfres::File(pack_file(p, "Link.szs", "Link.bfres")),
-                 bfres::File(pack_file(p, "LkAnm.szs", "LkAnm.bfres")),
-                 bfres::File(pack_file(p, "Always.szs", "Always.bfres"))};
+  const Bytes p = ReadWholeFile(pack.string());
+  return Sources{bfres::File(PackFile(p, "Link.szs", "Link.bfres")),
+                 bfres::File(PackFile(p, "LkAnm.szs", "LkAnm.bfres")),
+                 bfres::File(PackFile(p, "Always.szs", "Always.bfres"))};
 }
 
 // Decoded texture with its source format.
@@ -113,27 +113,27 @@ struct Decoded {
 
 // Untiles and decodes texture `name` of `f`. Throws FormatError when it is
 // missing or not BCn.
-Decoded decode(const bfres::File& f, const std::string& name) {
+Decoded Decode(const bfres::File& f, const std::string& name) {
   auto t = f.texture(name);
   Decoded d;
   d.w = t.surface.width;
   d.h = t.surface.height;
   d.fmt = t.surface.format;
-  d.linear = gx2_untile(t.surface);
-  d.rgba = bcn_decode_rgba8(d.linear, d.fmt, d.w, d.h);
+  d.linear = Gx2Untile(t.surface);
+  d.rgba = BcnDecodeRgba8(d.linear, d.fmt, d.w, d.h);
   return d;
 }
 
 // Returns a decoded texture in a GX format: BC1 as CMPR (lossless), BC4 as I8,
 // BC5 as IA8, anything else as RGBA8.
-j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
+j3d::Texture ToGxAlbedo(const std::string& name, const Decoded& d) {
   j3d::Texture t;
   t.name = name;
   t.width = static_cast<uint16_t>(d.w);
   t.height = static_cast<uint16_t>(d.h);
-  if (gx2_base_format(d.fmt) == GX2_FMT_BC1) {
+  if (Gx2BaseFormat(d.fmt) == GX2_FMT_BC1) {
     t.format = j3d::GX_TF_CMPR;
-    t.data = j3d::bc1_to_cmpr(d.linear, d.w, d.h);
+    t.data = j3d::Bc1ToCmpr(d.linear, d.w, d.h);
     // BC1 can still carry 1-bit alpha
     for (size_t i = 3; i < d.rgba.size(); i += 4) {
       if (d.rgba[i] < 128) {
@@ -141,21 +141,21 @@ j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
         break;
       }
     }
-  } else if (gx2_base_format(d.fmt) == GX2_FMT_BC4) {
+  } else if (Gx2BaseFormat(d.fmt) == GX2_FMT_BC4) {
     // One-channel effect masks (swoosh, glows, auras): GameCube I4/I8, where GX
     // samples alpha = intensity
     t.format = j3d::GX_TF_I8;
-    t.data = j3d::encode_i8(d.rgba, d.w, d.h, 0);
+    t.data = j3d::EncodeI8(d.rgba, d.w, d.h, 0);
     t.alpha = true;
-  } else if (gx2_base_format(d.fmt) == GX2_FMT_BC5) {
+  } else if (Gx2BaseFormat(d.fmt) == GX2_FMT_BC5) {
     // Two-channel effect textures (stab flash): GameCube IA8, R = intensity, G
     // = alpha
     t.format = j3d::GX_TF_IA8;
-    t.data = j3d::encode_ia8(d.rgba, d.w, d.h, 0, 1);
+    t.data = j3d::EncodeIa8(d.rgba, d.w, d.h, 0, 1);
     t.alpha = true;
   } else {
     t.format = j3d::GX_TF_RGBA8;
-    t.data = j3d::encode_rgba8(d.rgba, d.w, d.h);
+    t.data = j3d::EncodeRgba8(d.rgba, d.w, d.h);
     t.alpha = true;
   }
   return t;
@@ -166,7 +166,7 @@ j3d::Texture to_gx_albedo(const std::string& name, const Decoded& d) {
 // brow masks have no R: all outline. (IA4, an eighth of RGBA8: cl carries every
 // eye/brow pattern the face animations switch between; the masks are flat
 // shapes with soft edges, 16 levels are plenty.)
-j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
+j3d::Texture ToGxMask(const std::string& name, const Decoded& d) {
   Bytes px(d.rgba.size());
   for (size_t i = 0; i + 3 < d.rgba.size(); i += 4) {
     const uint8_t r = d.rgba[i], g = d.rgba[i + 1];
@@ -180,12 +180,12 @@ j3d::Texture to_gx_mask(const std::string& name, const Decoded& d) {
   t.format = j3d::GX_TF_IA4;
   t.alpha = true;
   t.wrap_s = t.wrap_t = 0;
-  t.data = j3d::encode_ia4(px, d.w, d.h, 0, 1);
+  t.data = j3d::EncodeIa4(px, d.w, d.h, 0, 1);
   return t;
 }
 
 // The HD toon ramp (1024x32, BC4) -> 256x4 I8, sampled by the lit color (SRTG).
-j3d::Texture to_gx_ramp(const Decoded& d) {
+j3d::Texture ToGxRamp(const Decoded& d) {
   const uint32_t w = 256, h = 4;
   Bytes px(static_cast<size_t>(w) * h * 4);
   const uint32_t row = d.h / 2;
@@ -204,28 +204,27 @@ j3d::Texture to_gx_ramp(const Decoded& d) {
   t.height = static_cast<uint16_t>(h);
   t.format = j3d::GX_TF_I8;
   t.wrap_s = t.wrap_t = 0;
-  t.data = j3d::encode_i8(px, w, h, 0);
+  t.data = j3d::EncodeI8(px, w, h, 0);
   return t;
 }
 
-bool starts_with(const std::string& s, const char* p) {
+bool StartsWith(const std::string& s, const char* p) {
   return s.rfind(p, 0) == 0;
 }
 
-bool is_effect_model(const std::string& name);
+bool IsEffectModel(const std::string& name);
 
 // Face materials sample their pattern textures as masks (eyes, brows) or as
 // albedo (mouth): the key of a pattern texture in the model's texture table.
-std::string face_tex_key(const std::string& material,
-                         const std::string& texture) {
-  const bool mask =
-      starts_with(material, "eye") || starts_with(material, "mayu");
+std::string FaceTexKey(const std::string& material,
+                       const std::string& texture) {
+  const bool mask = StartsWith(material, "eye") || StartsWith(material, "mayu");
   return (mask ? "mask:" : "") + texture;
 }
 
 // The textures a face (texture pattern) animation shows on each of its
 // materials: base values and curve keys index the animation's texture list.
-std::vector<std::pair<std::string, std::string>> face_pattern_textures(
+std::vector<std::pair<std::string, std::string>> FacePatternTextures(
     const bfres::TexPatternAnim& a) {
   std::vector<std::pair<std::string, std::string>> out;  // (material, texture)
   auto add = [&](const std::string& mat, int idx) {
@@ -267,9 +266,9 @@ struct SumoPack {
 // the ears also become a shape of their own (zm_sumo_ears), shown with the
 // pack's body while HD's tunic parts are hidden.
 template <class RampFn>
-void append_sumo_body(j3d::Model& out, const bfres::Model& m,
-                      const SumoPack& sumo, std::vector<SkinnedShape>& shapes,
-                      std::vector<int>& material_of, RampFn&& ramp_tex) {
+void AppendSumoBody(j3d::Model& out, const bfres::Model& m,
+                    const SumoPack& sumo, std::vector<SkinnedShape>& shapes,
+                    std::vector<int>& material_of, RampFn&& ramp_tex) {
   auto hd_joint = [&](const std::string& n) {
     for (size_t i = 0; i < m.skeleton.bones.size(); ++i) {
       if (m.skeleton.bones[i].name == n) {
@@ -363,7 +362,7 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
   skin.width = static_cast<uint16_t>(sumo.tex_w);
   skin.height = static_cast<uint16_t>(sumo.tex_h);
   skin.format = j3d::GX_TF_RGBA8;
-  skin.data = j3d::encode_rgba8(sumo.tex_rgba, sumo.tex_w, sumo.tex_h);
+  skin.data = j3d::EncodeRgba8(sumo.tex_rgba, sumo.tex_w, sumo.tex_h);
   out.textures.push_back(skin);
   j3d::Material body;
   body.kind = j3d::MatKind::kToon;
@@ -432,16 +431,16 @@ void append_sumo_body(j3d::Model& out, const bfres::Model& m,
 // `tex_index_out`, when not null, receives the model's texture table (keys:
 // texture name, "mask:" + name for masks). `sumo`, when not null, adds the
 // sumo body to cl.
-Bytes build_model(const Sources& src, const std::string& name,
-                  const Decoded& ramp,
-                  std::map<std::string, int>* tex_index_out = nullptr,
-                  const bfres::File* file = nullptr,
-                  const SumoPack* sumo = nullptr) {
+Bytes BuildModel(const Sources& src, const std::string& name,
+                 const Decoded& ramp,
+                 std::map<std::string, int>* tex_index_out = nullptr,
+                 const bfres::File* file = nullptr,
+                 const SumoPack* sumo = nullptr) {
   // Link.bfres unless another archive's model
   const bfres::File& from = file ? *file : src.link;
   const bfres::Model m = from.model(name);
   j3d::Model out;
-  const auto world = bone_world_matrices(m.skeleton);
+  const auto world = BoneWorldMatrices(m.skeleton);
   for (const auto& b : m.skeleton.bones) {
     j3d::Joint j;
     j.name = b.name;
@@ -460,7 +459,7 @@ Bytes build_model(const Sources& src, const std::string& name,
     out.joints.push_back(j);
   }
   for (const auto& w : world) {
-    out.inv_bind.push_back(mtx_inverse(w));
+    out.inv_bind.push_back(MtxInverse(w));
   }
 
   std::map<std::string, int> tex_index;
@@ -480,14 +479,14 @@ Bytes build_model(const Sources& src, const std::string& name,
       t.name = "white";
       t.width = t.height = 4;
       t.format = j3d::GX_TF_RGBA8;
-      t.data = j3d::encode_rgba8(w.rgba, 4, 4);
+      t.data = j3d::EncodeRgba8(w.rgba, 4, 4);
       out.textures.push_back(t);
       tex_index[key] = static_cast<int>(out.textures.size() - 1);
       return static_cast<int>(out.textures.size() - 1);
     }
-    const Decoded d = decode(from, tex_name);
-    out.textures.push_back(mask ? to_gx_mask(tex_name, d)
-                                : to_gx_albedo(tex_name, d));
+    const Decoded d = Decode(from, tex_name);
+    out.textures.push_back(mask ? ToGxMask(tex_name, d)
+                                : ToGxAlbedo(tex_name, d));
     const int i = static_cast<int>(out.textures.size() - 1);
     tex_index[key] = i;
     return i;
@@ -495,7 +494,7 @@ Bytes build_model(const Sources& src, const std::string& name,
   int ramp_index = -1;
   auto ramp_tex = [&] {
     if (ramp_index < 0) {
-      out.textures.push_back(to_gx_ramp(ramp));
+      out.textures.push_back(ToGxRamp(ramp));
       ramp_index = static_cast<int>(out.textures.size() - 1);
     }
     return ramp_index;
@@ -506,7 +505,7 @@ Bytes build_model(const Sources& src, const std::string& name,
   // C0/K0)
   std::set<std::string> animated_c1;
   for (const bfres::File* f : {&src.lkanm, &src.link}) {
-    for (const auto& an : f->shader_param_anim_names()) {
+    for (const auto& an : f->ShaderParamAnimNames()) {
       for (const auto& am : f->shader_param_anim(an).materials) {
         for (const auto& prm : am.params) {
           if (prm.name == "tev_color1") {
@@ -523,7 +522,7 @@ Bytes build_model(const Sources& src, const std::string& name,
     jm.add_c1 = animated_c1.count(mat.name) != 0;
     const std::string a0 =
         mat.textures.empty() ? std::string() : mat.textures[0];
-    if (starts_with(mat.name, "eye")) {
+    if (StartsWith(mat.name, "eye")) {
       jm.kind = j3d::MatKind::kEyeMask;
       jm.albedo = tex(a0, true);
       jm.pupil = mat.textures.size() > 1 ? tex(mat.textures[1], false)
@@ -533,7 +532,7 @@ Bytes build_model(const Sources& src, const std::string& name,
 
       out.textures[static_cast<size_t>(jm.pupil)].wrap_s =
           out.textures[static_cast<size_t>(jm.pupil)].wrap_t = 0;
-    } else if (starts_with(mat.name, "mayu")) {
+    } else if (StartsWith(mat.name, "mayu")) {
       jm.kind = j3d::MatKind::kBrowMask;
       jm.albedo = tex(a0, true);
     } else if (name == "yazirushi_01") {
@@ -551,7 +550,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       // texture through texmtx0): white glass, the streaks as alpha (the
       // texture is opaque grey streaks)
       jm.kind = j3d::MatKind::kGlass;
-      const Decoded dd = decode(from, a0);
+      const Decoded dd = Decode(from, a0);
       Bytes px(dd.rgba.size());
       for (size_t i = 0; i + 3 < dd.rgba.size(); i += 4) {
         px[i] = 255;
@@ -563,7 +562,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       t.height = static_cast<uint16_t>(dd.h);
       t.format = j3d::GX_TF_IA8;
       t.alpha = true;
-      t.data = j3d::encode_ia8(px, dd.w, dd.h, 0, 1);
+      t.data = j3d::EncodeIa8(px, dd.w, dd.h, 0, 1);
       out.textures.push_back(t);
       jm.albedo = static_cast<int>(out.textures.size() - 1);
       jm.tev0 = {0.85f, 0.92f, 1.0f, 1.0f};  // a faint cool white
@@ -598,7 +597,7 @@ Bytes build_model(const Sources& src, const std::string& name,
       jm.albedo = tex(a0, false);
       jm.ramp = ramp_tex();
       jm.kind = j3d::MatKind::kToonCutout;
-    } else if (starts_with(mat.name, "icerock")) {
+    } else if (StartsWith(mat.name, "icerock")) {
       // the ice an ice arrow leaves (WW gicer00 crystals / gicer01 floe): WW
       // lights it as an actor (setLightTevColorType, toon); HD toon-shades it
       // with an ice ramp (toonICE, a two-band mask) and a highlight streak map
@@ -611,20 +610,20 @@ Bytes build_model(const Sources& src, const std::string& name,
       jm.ice_rock = true;
       jm.tev1 = {0.30f, 0.50f, 0.78f, 1.0f};
       jm.tev2 = {0.60f, 0.80f, 0.95f, 1.0f};
-    } else if (mat.render_flags != 1 && is_effect_model(name)) {
+    } else if (mat.render_flags != 1 && IsEffectModel(name)) {
       // Glows, stab flashes, auras, wind: unlit translucent GameCube-style
       // effect material
       jm.albedo = tex(a0, false);
       jm.kind = j3d::MatKind::kEffect;
-      jm.glow = starts_with(mat.name, "lightSaver");
+      jm.glow = StartsWith(mat.name, "lightSaver");
       // (the magic arrows' auras garwfi00 / garwfi01 / garwg00)
-      jm.glitter = starts_with(mat.name, "glitter");
+      jm.glitter = StartsWith(mat.name, "glitter");
       if (jm.glitter && a0 == "zel_aFcolor00") {
         // the fire / ice aura's flame (rows: alpha 0 above, 255 below) - HD
         // warps that hard edge into tongues through an indirect map not rebuilt
         // here; unwarped it drew as a straight cut across the cone (critic r1):
         // its alpha blurred along the rows into a soft ramp
-        const Decoded dd = decode(from, a0);
+        const Decoded dd = Decode(from, a0);
         Bytes px = dd.rgba;
         const int w = static_cast<int>(dd.w), h = static_cast<int>(dd.h),
                   r = std::max(1, h / 5);
@@ -646,8 +645,8 @@ Bytes build_model(const Sources& src, const std::string& name,
         t.height = static_cast<uint16_t>(h);
         t.format = j3d::GX_TF_RGBA8;
         t.alpha = true;
-        t.data = j3d::encode_rgba8(px, static_cast<uint32_t>(w),
-                                   static_cast<uint32_t>(h));
+        t.data = j3d::EncodeRgba8(px, static_cast<uint32_t>(w),
+                                  static_cast<uint32_t>(h));
         out.textures.push_back(t);
         jm.albedo = static_cast<int>(out.textures.size() - 1);
       }
@@ -655,9 +654,9 @@ Bytes build_model(const Sources& src, const std::string& name,
       // violet shell (ymgcs00 bubble_soto_tx: blue-violet C2 to pink-violet C1
       // by its streak texture) and violet wisps (yaura00 auraMat: C1, faded in
       // by yaura00_r), both added onto the scene
-      jm.armor_glow = starts_with(mat.name, "bubble_soto") ? 1
-                      : mat.name == "auraMat"              ? 2
-                                                           : 0;
+      jm.armor_glow = StartsWith(mat.name, "bubble_soto") ? 1
+                      : mat.name == "auraMat"             ? 2
+                                                          : 0;
       auto param = [&](const char* n, std::array<float, 4>& outv) {
         auto it = mat.params.find(n);
         if (it == mat.params.end()) {
@@ -719,10 +718,10 @@ Bytes build_model(const Sources& src, const std::string& name,
     // Every eye/brow/mouth pattern WW's face animations (LkAnm texture patterns
     // -> btp) switch to: a btp names textures by index into this model's
     // texture table.
-    for (const auto& an : src.lkanm.tex_pattern_anim_names()) {
+    for (const auto& an : src.lkanm.TexPatternAnimNames()) {
       for (const auto& [mat, tex_name] :
-           face_pattern_textures(src.lkanm.tex_pattern_anim(an))) {
-        const bool mask = starts_with(mat, "eye") || starts_with(mat, "mayu");
+           FacePatternTextures(src.lkanm.tex_pattern_anim(an))) {
+        const bool mask = StartsWith(mat, "eye") || StartsWith(mat, "mayu");
         try {
           tex(tex_name, mask);
         } catch (const std::exception&) {
@@ -733,17 +732,17 @@ Bytes build_model(const Sources& src, const std::string& name,
   if (tex_index_out) {
     *tex_index_out = tex_index;
   }
-  std::vector<SkinnedShape> shapes = skin_bind_pose(m);
+  std::vector<SkinnedShape> shapes = SkinBindPose(m);
   if (name == "cl" && sumo) {
-    append_sumo_body(out, m, *sumo, shapes, material_of, ramp_tex);
+    AppendSumoBody(out, m, *sumo, shapes, material_of, ramp_tex);
   }
-  j3d::add_skinned_shapes(out, shapes, material_of, world);
-  return j3d::write_bmd(out);
+  j3d::AddSkinnedShapes(out, shapes, material_of, world);
+  return j3d::WriteBmd(out);
 }
 
 // Link.arc models that are effects rather than equipment (sword glows, stab
 // flashes, auras, wind, glitter): drawn with the unlit kEffect material.
-bool is_effect_model(const std::string& name) {
+bool IsEffectModel(const std::string& name) {
   return name.rfind("y", 0) == 0 || name.rfind("cutf", 0) == 0 ||
          name.rfind("garw", 0) == 0 || name == "binho" ||
          name == "suimen_munya";
@@ -752,8 +751,8 @@ bool is_effect_model(const std::string& name) {
 // Material color animations (HD shader param anims, GameCube registers as
 // params): tev_colorN -> brk (TEV color register N), mat_color0 -> bpk
 // (material color).
-void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
-                       const std::string& name) {
+void WriteColorAnims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
+                     const std::string& name) {
   j3d::ColorAnim brk, bpk;
   brk.frame_count = bpk.frame_count = std::max(1, sa.frame_count);
   brk.loop = bpk.loop = sa.loop;
@@ -767,7 +766,7 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
       } else if (m.material == "BinLiquidMAT" && prm.name == "konst2") {
         // the liquid's colour: C2 (MatKind::kLiquid)
         tev = true, t.color_id = 2;
-      } else if (starts_with(m.material, "glitter") && prm.name == "konst2") {
+      } else if (StartsWith(m.material, "glitter") && prm.name == "konst2") {
         tev = true, t.color_id = 2;  // magic arrow aura fade: C2
       } else if (prm.name != "mat_color0") {
         continue;
@@ -788,23 +787,22 @@ void write_color_anims(const bfres::ShaderParamAnim& sa, const fs::path& dir,
         for (int fr = 0; fr <= brk.frame_count; ++fr) {
           t.rgba[c].push_back(
               255.0f *
-              (curve ? curve->eval(static_cast<float>(fr)) : constant));
+              (curve ? curve->Eval(static_cast<float>(fr)) : constant));
         }
       }
       (tev ? brk : bpk).tracks.push_back(std::move(t));
     }
   }
   if (!brk.tracks.empty()) {
-    write_file((dir / (name + ".brk")).string(), j3d::write_brk(brk));
+    WriteWholeFile((dir / (name + ".brk")).string(), j3d::WriteBrk(brk));
   }
   if (!bpk.tracks.empty()) {
-    write_file((dir / (name + ".bpk")).string(), j3d::write_bpk(bpk));
+    WriteWholeFile((dir / (name + ".bpk")).string(), j3d::WriteBpk(bpk));
   }
 }
 
 // Samples an FSKA onto the model's joints, one key per frame.
-j3d::Anim build_anim(const bfres::SkeletalAnim& a,
-                     const bfres::Skeleton& skel) {
+j3d::Anim BuildAnim(const bfres::SkeletalAnim& a, const bfres::Skeleton& skel) {
   j3d::Anim out;
   out.frame_count = std::max(1, a.frame_count);
   out.loop = a.loop;
@@ -830,7 +828,7 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
           tr = ba->base_trans;
         }
         for (const auto& c : ba->curves) {
-          const float v = c.eval(static_cast<float>(f));
+          const float v = c.Eval(static_cast<float>(f));
           switch (c.target_offset) {
             case 0x04: s[0] = v; break;
             case 0x08: s[1] = v; break;
@@ -872,8 +870,8 @@ j3d::Anim build_anim(const bfres::SkeletalAnim& a,
 // An HD texture pattern animation (FTXP) -> J3D btp: per material slot, cl's
 // texture index per frame (step curves sampled at each frame; a pattern without
 // a curve is one constant value).
-j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
-                              const std::map<std::string, int>& cl_tex) {
+j3d::TexPatternAnim BuildBtp(const bfres::TexPatternAnim& ta,
+                             const std::map<std::string, int>& cl_tex) {
   j3d::TexPatternAnim btp;
   btp.frame_count = std::max(1, ta.frame_count);
   btp.loop = ta.loop;
@@ -885,7 +883,7 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
             static_cast<size_t>(tex_idx) >= ta.texture_names.size()) {
           return 0;
         }
-        auto it = cl_tex.find(face_tex_key(
+        auto it = cl_tex.find(FaceTexKey(
             m.material, ta.texture_names[static_cast<size_t>(tex_idx)]));
         return it == cl_tex.end() ? 0 : static_cast<uint16_t>(it->second);
       };
@@ -901,7 +899,7 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
         const auto& c = m.curves[static_cast<size_t>(p.curve_index)];
         for (int fr = 0; fr < btp.frame_count; ++fr) {
           t.texture.push_back(
-              index_of(static_cast<int>(c.eval(static_cast<float>(fr)))));
+              index_of(static_cast<int>(c.Eval(static_cast<float>(fr)))));
         }
       } else {
         t.texture.push_back(index_of(p.base_index));
@@ -923,41 +921,40 @@ j3d::TexPatternAnim build_btp(const bfres::TexPatternAnim& ta,
 // scale 2x across the ribbon and must show one band, not two.
 // A texture `f` lacks becomes an 8x8 transparent stand-in, its name appended
 // to `missing` (one per line).
-Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
-                  std::string& missing) {
+Bytes RebuildJpc(const Bytes& jpc, const bfres::File& f, std::string& missing) {
   const View v(jpc);
-  if (jpc.size() < 0x20 || v.u32(0) != 0x4A504143 /* JPAC */ ||
-      v.u32(4) != 0x312D3030 /* 1-00 */) {
+  if (jpc.size() < 0x20 || v.U32(0) != 0x4A504143 /* JPAC */ ||
+      v.U32(4) != 0x312D3030 /* 1-00 */) {
     throw FormatError("not a JPAC1-00 particle file");
   }
-  const uint16_t emitter_count = v.u16(8), texture_count = v.u16(0xA);
+  const uint16_t emitter_count = v.U16(8), texture_count = v.U16(0xA);
   std::vector<bool> repeat_s(texture_count, false),
       repeat_t(texture_count, false);
   size_t off = 0x20;
   for (uint16_t e = 0; e < emitter_count; ++e) {
-    if (v.u32(off) != 0x4A454646 /* JEFF */) {
+    if (v.U32(off) != 0x4A454646 /* JEFF */) {
       throw FormatError("particle file: bad emitter block");
     }
-    const uint32_t blocks = v.u32(off + 0xC);
+    const uint32_t blocks = v.U32(off + 0xC);
     size_t b = off + 0x20;
     bool tiles_s = false, tiles_t = false;
     std::vector<uint16_t> tex_idx;
     for (uint32_t i = 0; i < blocks; ++i) {
-      const uint32_t magic = v.u32(b), size = v.u32(b + 4);
+      const uint32_t magic = v.U32(b), size = v.U32(b + 4);
       if (magic == 0x42535031 /* BSP1 */) {
         const size_t d = b + 0xC;  // JPABaseShapeData
         // texture scroll animation on
-        const bool scroll = (v.u32(d) & 0x1000000) != 0;
-        const bool rotates = scroll && v.f32(d + 0x50) != 0.0f;
+        const bool scroll = (v.U32(d) & 0x1000000) != 0;
+        const bool rotates = scroll && v.F32(d + 0x50) != 0.0f;
         tiles_s =
-            v.f32(d + 0x28) != 1.0f || rotates ||
-            (scroll && (v.f32(d + 0x40) != 0.0f || v.f32(d + 0x48) != 0.0f));
+            v.F32(d + 0x28) != 1.0f || rotates ||
+            (scroll && (v.F32(d + 0x40) != 0.0f || v.F32(d + 0x48) != 0.0f));
         tiles_t =
-            v.f32(d + 0x2C) != 1.0f || rotates ||
-            (scroll && (v.f32(d + 0x44) != 0.0f || v.f32(d + 0x4C) != 0.0f));
+            v.F32(d + 0x2C) != 1.0f || rotates ||
+            (scroll && (v.F32(d + 0x44) != 0.0f || v.F32(d + 0x4C) != 0.0f));
       } else if (magic == 0x54444231 /* TDB1 */) {
         for (size_t p = b + 0xC; p + 2 <= b + size; p += 2) {
-          tex_idx.push_back(v.u16(p));
+          tex_idx.push_back(v.U16(p));
         }
       }
       b += size;
@@ -979,14 +976,14 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
   w.bytes(jpc.data(), off);  // header and emitter blocks, unchanged
   for (uint16_t t = 0; t < texture_count; ++t) {
     const size_t stub = off + static_cast<size_t>(t) * 0x20;
-    if (v.u32(stub) != 0x54455831 /* TEX1 */) {
+    if (v.U32(stub) != 0x54455831 /* TEX1 */) {
       throw FormatError("particle file: bad texture block");
     }
     char name[0x15] = {};
     std::memcpy(name, jpc.data() + stub + 0xC, 0x14);
     j3d::Texture tex;
     try {
-      tex = to_gx_albedo(name, decode(f, name));
+      tex = ToGxAlbedo(name, Decode(f, name));
     } catch (const std::exception&) {
       missing += std::string(name) + "\n";
       tex.name = name;  // 8x8 transparent stand-in
@@ -997,14 +994,14 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
     }
     tex.wrap_s = repeat_s[t] ? 1 : 0;
     tex.wrap_t = repeat_t[t] ? 1 : 0;
-    const Bytes bti = j3d::write_bti(tex);
+    const Bytes bti = j3d::WriteBti(tex);
     Writer blk;
-    blk.u32(0x54455831);
-    blk.u32(0);  // size, patched below
-    blk.u32(0);
+    blk.U32(0x54455831);
+    blk.U32(0);  // size, patched below
+    blk.U32(0);
     blk.bytes(jpc.data() + stub + 0xC, 0x14);
     blk.bytes(bti.data(), bti.size());
-    blk.align(0x20);
+    blk.Align(0x20);
     const uint32_t size = static_cast<uint32_t>(blk.buf_.size());
     blk.buf_[4] = static_cast<uint8_t>(size >> 24);
     blk.buf_[5] = static_cast<uint8_t>(size >> 16);
@@ -1020,32 +1017,32 @@ Bytes rebuild_jpc(const Bytes& jpc, const bfres::File& f,
 // FREEZKIRA00) and his lava fire (HIDARUMAFIRE) live only in some stages'
 // Pscene*.jpc. Their emitter blocks (first file that has each) and the textures
 // those use (TDB1 indices renumbered) in one JPAC1-00 file, still with HD's
-// texture stubs: rebuild_jpc fills them.
-Bytes link_scene_jpc(const bfres::File& f) {
+// texture stubs: RebuildJpc fills them.
+Bytes LinkSceneJpc(const bfres::File& f) {
   static const uint16_t kWant[] = {0x827E, 0x827F, 0x8078};
   std::vector<Bytes> blocks;     // emitter blocks, TDB1 renumbered
   std::vector<Bytes> tex_stubs;  // TEX1 stubs (0x20 each), by new index
   std::vector<std::string> tex_names;
   std::vector<bool> have(std::size(kWant), false);
   Bytes header;
-  for (const std::string& name : f.embedded_names()) {
+  for (const std::string& name : f.EmbeddedNames()) {
     if (name.rfind("Pscene", 0) != 0) {
       continue;
     }
-    const Bytes jpc = f.embedded(name);
+    const Bytes jpc = f.Embedded(name);
     const View v(jpc);
-    if (jpc.size() < 0x20 || v.u32(0) != 0x4A504143 /* JPAC */ ||
-        v.u32(4) != 0x312D3030 /* 1-00 */) {
+    if (jpc.size() < 0x20 || v.U32(0) != 0x4A504143 /* JPAC */ ||
+        v.U32(4) != 0x312D3030 /* 1-00 */) {
       continue;
     }
-    const uint16_t emitter_count = v.u16(8), texture_count = v.u16(0xA);
+    const uint16_t emitter_count = v.U16(8), texture_count = v.U16(0xA);
     std::vector<std::pair<size_t, size_t>> spans;
     size_t off = 0x20;
     for (uint16_t e = 0;
-         e < emitter_count && v.u32(off) == 0x4A454646 /* JEFF */; ++e) {
+         e < emitter_count && v.U32(off) == 0x4A454646 /* JEFF */; ++e) {
       size_t b = off + 0x20;
-      for (uint32_t i = 0, n = v.u32(off + 0xC); i < n; ++i) {
-        b += v.u32(b + 4);
+      for (uint32_t i = 0, n = v.U32(off + 0xC); i < n; ++i) {
+        b += v.U32(b + 4);
       }
       spans.push_back({off, b});
       off = b;
@@ -1055,7 +1052,7 @@ Bytes link_scene_jpc(const bfres::File& f) {
     }
     const size_t tex_base = off;  // HD: each TEX1 cut to its 0x20-byte header
     for (const auto& [bo, be] : spans) {
-      const uint16_t id = v.u16(bo + 0x18);
+      const uint16_t id = v.U16(bo + 0x18);
       size_t k = 0;
       while (k < std::size(kWant) && (have[k] || kWant[k] != id)) {
         ++k;
@@ -1068,19 +1065,19 @@ Bytes link_scene_jpc(const bfres::File& f) {
         header.assign(jpc.begin(), jpc.begin() + 0x20);
       }
       Bytes blk(jpc.begin() + bo, jpc.begin() + be);
-      const uint8_t tex_num = v.u8(bo + 0x16);
+      const uint8_t tex_num = v.U8(bo + 0x16);
       size_t b = bo + 0x20;
-      for (uint32_t i = 0, n = v.u32(bo + 0xC); i < n; ++i) {
-        const uint32_t size = v.u32(b + 4);
-        if (v.u32(b) == 0x54444231 /* TDB1 */) {
+      for (uint32_t i = 0, n = v.U32(bo + 0xC); i < n; ++i) {
+        const uint32_t size = v.U32(b + 4);
+        if (v.U32(b) == 0x54444231 /* TDB1 */) {
           for (uint32_t t = 0; t < tex_num && b + 0xC + 2 * t + 2 <= b + size;
                ++t) {
-            const uint16_t src = v.u16(b + 0xC + 2 * t);
+            const uint16_t src = v.U16(b + 0xC + 2 * t);
             if (src >= texture_count) {
               continue;
             }
             const size_t stub = tex_base + static_cast<size_t>(src) * 0x20;
-            if (v.u32(stub) != 0x54455831 /* TEX1 */) {
+            if (v.U32(stub) != 0x54455831 /* TEX1 */) {
               throw FormatError(name + ": bad texture block");
             }
             char tn[0x15] = {};
@@ -1127,26 +1124,26 @@ Bytes link_scene_jpc(const bfres::File& f) {
 // itself: the init file (sound table, instrument banks, wave tables), the
 // sound-effect sequence (JaiSeq.bdt entry 5) and the wave archives Link's
 // sounds use.
-void copy_ww_audio(const std::string& jaudio_dir, const fs::path& out) {
-  const Bytes aaf = read_file(jaudio_dir + "/JaiInit.aaf");
-  write_file((out / "JaiInit.aaf").string(), aaf);
-  const Bytes bdt = read_file(jaudio_dir + "/Seqs/JaiSeq.bdt");
+void CopyWwAudio(const std::string& jaudio_dir, const fs::path& out) {
+  const Bytes aaf = ReadWholeFile(jaudio_dir + "/JaiInit.aaf");
+  WriteWholeFile((out / "JaiInit.aaf").string(), aaf);
+  const Bytes bdt = ReadWholeFile(jaudio_dir + "/Seqs/JaiSeq.bdt");
   const View bv(bdt);
-  const uint32_t se_off = bv.u32(0x20 + 8 * 5), se_size = bv.u32(0x24 + 8 * 5);
+  const uint32_t se_off = bv.U32(0x20 + 8 * 5), se_size = bv.U32(0x24 + 8 * 5);
   if (static_cast<size_t>(se_off) + se_size > bdt.size()) {
     throw FormatError("JaiSeq.bdt: bad sound-effect sequence entry");
   }
-  write_file((out / "se.bms").string(),
-             Bytes(bdt.begin() + se_off, bdt.begin() + se_off + se_size));
+  WriteWholeFile((out / "se.bms").string(),
+                 Bytes(bdt.begin() + se_off, bdt.begin() + se_off + se_size));
   // every sequence: WW's music (battle theme) too
-  write_file((out / "JaiSeq.bdt").string(), bdt);
+  WriteWholeFile((out / "JaiSeq.bdt").string(), bdt);
   // wave systems by header ID (a wave ID's high half): resident music (0, the
   // item-get fanfares), field music (1, the battle theme), system SE, Link's
   // motion, his voice, footsteps, object SE, character voices, atmosphere
   const View v(aaf);
   size_t pos = 0;
   for (;;) {
-    const uint32_t type = v.u32(pos);
+    const uint32_t type = v.U32(pos);
     pos += 4;
     if (type == 0) {
       break;
@@ -1155,12 +1152,12 @@ void copy_ww_audio(const std::string& jaudio_dir, const fs::path& out) {
       pos += 12;
       continue;
     }
-    for (; v.u32(pos) != 0; pos += 12) {
-      const uint32_t off = v.u32(pos);
-      if (type != 3 || v.u32(off) != 0x57535953 /* WSYS */) {
+    for (; v.U32(pos) != 0; pos += 12) {
+      const uint32_t off = v.U32(pos);
+      if (type != 3 || v.U32(off) != 0x57535953 /* WSYS */) {
         continue;
       }
-      switch (v.u32(off + 8)) {
+      switch (v.U32(off + 8)) {
         case 0x00:
         case 0x01:
         case 0x46:
@@ -1173,11 +1170,11 @@ void copy_ww_audio(const std::string& jaudio_dir, const fs::path& out) {
         case 0x8C: break;
         default: continue;
       }
-      const size_t winf = off + v.u32(off + 0x10);
+      const size_t winf = off + v.U32(off + 0x10);
       const std::string aw_name(
-          reinterpret_cast<const char*>(aaf.data() + off + v.u32(winf + 8)));
-      write_file((out / aw_name).string(),
-                 read_file(jaudio_dir + "/Banks/" + aw_name));
+          reinterpret_cast<const char*>(aaf.data() + off + v.U32(winf + 8)));
+      WriteWholeFile((out / aw_name).string(),
+                     ReadWholeFile(jaudio_dir + "/Banks/" + aw_name));
     }
     pos += 4;
   }
@@ -1194,7 +1191,7 @@ constexpr const char* kTunics[] = {"zora", "magic"};
 
 // Returns the first permanent_3d.pack found under packs/<armour>/ in `out`'s
 // parent folder, or an empty path when there is none.
-fs::path tunic_pack(const fs::path& out, const char* armour) {
+fs::path TunicPack(const fs::path& out, const char* armour) {
   std::error_code ec;
   const fs::path dir = out.parent_path() / "packs" / armour;
   if (!fs::is_directory(dir, ec)) {
@@ -1211,7 +1208,7 @@ fs::path tunic_pack(const fs::path& out, const char* armour) {
 
 // The sumo body pack (SumoPack): a GameCube Link.arc anywhere under <mod
 // data>/packs/sumo/.
-fs::path sumo_pack(const fs::path& out) {
+fs::path SumoPackPath(const fs::path& out) {
   std::error_code ec;
   const fs::path dir = out.parent_path() / "packs" / "sumo";
   if (!fs::is_directory(dir, ec)) {
@@ -1229,14 +1226,14 @@ fs::path sumo_pack(const fs::path& out) {
 // Fills `sp` from the sumo pack's cl model and its linktexbci4 texture. Returns
 // false when there is no pack or it lacks either file; throws when the pack is
 // broken.
-bool load_sumo_pack(const fs::path& out, SumoPack& sp) {
-  const fs::path arc = sumo_pack(out);
+bool LoadSumoPack(const fs::path& out, SumoPack& sp) {
+  const fs::path arc = SumoPackPath(out);
   if (arc.empty()) {
     return false;
   }
   const Bytes* cl = nullptr;
   const Bytes* tex = nullptr;
-  const auto files = gc::rarc_files(read_file(arc.string()));
+  const auto files = gc::RarcFiles(ReadWholeFile(arc.string()));
   auto ends = [](const std::string& s, const char* e) {
     const size_t n = std::strlen(e);
     return s.size() >= n && s.compare(s.size() - n, n, e) == 0;
@@ -1252,43 +1249,44 @@ bool load_sumo_pack(const fs::path& out, SumoPack& sp) {
   if (!cl || !tex) {
     return false;
   }
-  sp.model = gc::read_model(*cl);
-  gc::decode_bti(*tex, sp.tex_w, sp.tex_h, sp.tex_rgba);
+  sp.model = gc::ReadModel(*cl);
+  gc::DecodeBti(*tex, sp.tex_w, sp.tex_h, sp.tex_rgba);
   return true;
 }
 
 // Returns the manifest lines that record which optional packs were there
-// (tunics=, sumo=). cache_is_current compares them, so adding or removing a
+// (tunics=, sumo=). CacheIsCurrent compares them, so adding or removing a
 // pack converts again.
-std::string tunic_tag(const fs::path& out) {
+std::string TunicTag(const fs::path& out) {
   std::string t = "tunics=";
   for (const char* a : kTunics) {
-    t += tunic_pack(out, a).empty() ? "0" : "1";
+    t += TunicPack(out, a).empty() ? "0" : "1";
   }
-  return t + "\nsumo=" + (sumo_pack(out).empty() ? "0" : "1") + "\n";
+  return t + "\nsumo=" + (SumoPackPath(out).empty() ? "0" : "1") + "\n";
 }
 
 // Writes out/manifest.txt: the converter version, the source folder and the
-// pack lines, which cache_is_current checks.
-void write_manifest(const fs::path& out, const std::string& game_dir) {
+// pack lines, which CacheIsCurrent checks.
+void WriteManifest(const fs::path& out, const std::string& game_dir) {
   Writer w;
   const std::string text =
       "zeldamix-hd-cache\nversion=" + std::to_string(kConverterVersion) +
-      "\nsource=" + game_dir + "\n" + tunic_tag(out);
-  w.str(text.c_str());
-  write_file((out / "manifest.txt").string(), w.buf_);
+      "\nsource=" + game_dir + "\n" + TunicTag(out);
+  w.Str(text.c_str());
+  WriteWholeFile((out / "manifest.txt").string(), w.buf_);
 }
 
 }  // namespace
 
-bool cache_is_current(const std::string& out_dir) {
+bool CacheIsCurrent(const std::string& out_dir) {
   try {
-    const Bytes b = read_file((fs::path(out_dir) / "manifest.txt").string());
+    const Bytes b =
+        ReadWholeFile((fs::path(out_dir) / "manifest.txt").string());
     const std::string s(b.begin(), b.end());
     // converted again when a tunic pack is added or removed
     return s.find("version=" + std::to_string(kConverterVersion) + "\n") !=
                std::string::npos &&
-           s.find(tunic_tag(fs::path(out_dir))) != std::string::npos;
+           s.find(TunicTag(fs::path(out_dir))) != std::string::npos;
   } catch (const std::exception&) {
     return false;
   }
@@ -1301,12 +1299,12 @@ ConvertReport convert_all(const std::string& game_dir,
   try {
     const fs::path out(out_dir);
     progress("Reading Wind Waker HD files", 0.0f);
-    const Sources src = load_sources(game_dir);
-    const Decoded ramp = decode(src.always, "toon");
+    const Sources src = LoadSources(game_dir);
+    const Decoded ramp = Decode(src.always, "toon");
 
     // every model in Link.bfres (tww's Link.arc BDLs: body, hair, hands,
     // swords, shields, items)
-    const auto models = src.link.model_names();
+    const auto models = src.link.ModelNames();
     std::string failed;
     std::map<std::string, int> cl_tex;  // cl's texture table, for the face btps
     // the optional sumo body (SumoPack), appended to cl when the user has the
@@ -1314,7 +1312,7 @@ ConvertReport convert_all(const std::string& game_dir,
     SumoPack sumo;
     bool have_sumo = false;
     try {
-      have_sumo = load_sumo_pack(out, sumo);
+      have_sumo = LoadSumoPack(out, sumo);
     } catch (const std::exception& e) {
       failed += std::string("packs/sumo: ") + e.what() + "\n";
     }
@@ -1323,46 +1321,46 @@ ConvertReport convert_all(const std::string& game_dir,
                0.02f + 0.18f * static_cast<float>(i) /
                            static_cast<float>(models.size()));
       try {
-        write_file(
+        WriteWholeFile(
             (out / "models" / (models[i] + ".bmd")).string(),
-            build_model(src, models[i], ramp,
-                        models[i] == "cl" ? &cl_tex : nullptr, nullptr,
-                        models[i] == "cl" && have_sumo ? &sumo : nullptr));
+            BuildModel(src, models[i], ramp,
+                       models[i] == "cl" ? &cl_tex : nullptr, nullptr,
+                       models[i] == "cl" && have_sumo ? &sumo : nullptr));
       } catch (const std::exception& e) {
         failed += models[i] + ": " + e.what() + "\n";
       }
     }
     if (!failed.empty()) {
       Writer fw;
-      fw.str(failed.c_str());
-      write_file((out / "models_failed.txt").string(), fw.buf_);
+      fw.Str(failed.c_str());
+      WriteWholeFile((out / "models_failed.txt").string(), fw.buf_);
     }
     // Link.arc textures the player code reads directly (sword blur, lock-on
     // mark, casual clothes)
     for (const char* name : {"blur", "rock_mark", "linktexbci4"}) {
       try {
-        write_file((out / "bti" / (std::string(name) + ".bti")).string(),
-                   j3d::write_bti(to_gx_albedo(name, decode(src.link, name))));
+        WriteWholeFile((out / "bti" / (std::string(name) + ".bti")).string(),
+                       j3d::WriteBti(ToGxAlbedo(name, Decode(src.link, name))));
       } catch (const std::exception&) {
       }
     }
     // his tunics for TP's armours: the packs' body textures, if the user has
-    // them (tunic_pack)
+    // them (TunicPack)
     for (const char* armour : kTunics) {
       const fs::path bti =
           out / "bti" / ("linktex_" + std::string(armour) + ".bti");
       std::error_code ec;
       fs::remove(bti, ec);
-      const fs::path pack = tunic_pack(out, armour);
+      const fs::path pack = TunicPack(out, armour);
       if (pack.empty()) {
         continue;
       }
       try {
         const bfres::File skin(
-            pack_file(read_file(pack.string()), "Link.szs", "Link.bfres"));
-        write_file(bti.string(),
-                   j3d::write_bti(to_gx_albedo("linktexS3TC",
-                                               decode(skin, "linktexS3TC"))));
+            PackFile(ReadWholeFile(pack.string()), "Link.szs", "Link.bfres"));
+        WriteWholeFile(bti.string(),
+                       j3d::WriteBti(ToGxAlbedo("linktexS3TC",
+                                                Decode(skin, "linktexS3TC"))));
       } catch (const std::exception&) {
       }
     }
@@ -1371,30 +1369,31 @@ ConvertReport convert_all(const std::string& game_dir,
     // target while WW Link plays (ww/ww_attention.cpp)
     try {
       const bfres::Model arrow = src.always.model("yazirushi_01");
-      write_file((out / "always" / "yazirushi_01.bmd").string(),
-                 build_model(src, "yazirushi_01", ramp, nullptr, &src.always));
+      WriteWholeFile(
+          (out / "always" / "yazirushi_01.bmd").string(),
+          BuildModel(src, "yazirushi_01", ramp, nullptr, &src.always));
       for (const char* an :
            {"yj_in", "yj_out", "yj_scale", "yj_loop", "yj_delete"}) {
-        write_file((out / "always" / (std::string(an) + ".bck")).string(),
-                   j3d::write_bck(build_anim(src.always.skeletal_anim(an),
-                                             arrow.skeleton)));
-        write_color_anims(src.always.shader_param_anim(an), out / "always", an);
+        WriteWholeFile((out / "always" / (std::string(an) + ".bck")).string(),
+                       j3d::WriteBck(BuildAnim(src.always.skeletal_anim(an),
+                                               arrow.skeleton)));
+        WriteColorAnims(src.always.shader_param_anim(an), out / "always", an);
       }
     } catch (const std::exception& e) {
       Writer ew;
-      ew.str(e.what());
-      write_file((out / "always" / "failed.txt").string(), ew.buf_);
+      ew.Str(e.what());
+      WriteWholeFile((out / "always" / "failed.txt").string(), ew.buf_);
     }
     // Wind Waker's magic jars (tww d_item_data: Always BDL mpoda small / mpodb
     // large), dropped for WW Link's magic (ww/tp_magic.cpp)
     for (const char* jar : {"mpoda", "mpodb"}) {
       try {
-        write_file((out / "always" / (std::string(jar) + ".bmd")).string(),
-                   build_model(src, jar, ramp, nullptr, &src.always));
+        WriteWholeFile((out / "always" / (std::string(jar) + ".bmd")).string(),
+                       BuildModel(src, jar, ramp, nullptr, &src.always));
       } catch (const std::exception& e) {
         Writer ew;
-        ew.str(e.what());
-        write_file(
+        ew.Str(e.what());
+        WriteWholeFile(
             (out / "always" / (std::string(jar) + "_failed.txt")).string(),
             ew.buf_);
       }
@@ -1402,13 +1401,13 @@ ConvertReport convert_all(const std::string& game_dir,
     // Wind Waker HD's item icons for the WW item ring (ww/tp_ring.cpp):
     // icons/*.bti
     try {
-      convert_item_icons(game_dir, out.string());
-      convert_telescope_hud(game_dir, out.string());
-      convert_charm_hud(game_dir, out.string());
+      ConvertItemIcons(game_dir, out.string());
+      ConvertTelescopeHud(game_dir, out.string());
+      ConvertCharmHud(game_dir, out.string());
     } catch (const std::exception& e) {
       Writer ew;
-      ew.str(e.what());
-      write_file((out / "icons" / "failed.txt").string(), ew.buf_);
+      ew.Str(e.what());
+      WriteWholeFile((out / "icons" / "failed.txt").string(), ew.buf_);
     }
     // Textures HD moved out of the game code into ProgramTexture.szs (GameCube
     // kept them in the DOL): the hookshot's chain (tww d_a_hookshot.cpp
@@ -1416,24 +1415,24 @@ ConvertReport convert_all(const std::string& game_dir,
     try {
       const fs::path pt = fs::path(game_dir) / "content" / "Common" /
                           "ProgramTexture" / "ProgramTexture.szs";
-      const bfres::File prog(
-          sarc_get(maybe_yaz0(read_file(pt.string())), "ProgramTexture.bfres"));
-      write_file(
+      const bfres::File prog(SarcGet(MaybeYaz0(ReadWholeFile(pt.string())),
+                                     "ProgramTexture.bfres"));
+      WriteWholeFile(
           (out / "bti" / "chain.bti").string(),
-          j3d::write_bti(to_gx_albedo("chain", decode(prog, "chainS3TC"))));
+          j3d::WriteBti(ToGxAlbedo("chain", Decode(prog, "chainS3TC"))));
     } catch (const std::exception&) {
     }
     // the Grappling Hook's rope (tww d_a_himo2.cpp: Always BTI_ROPE, its 3D
     // lines)
     try {
-      write_file(
+      WriteWholeFile(
           (out / "bti" / "rope.bti").string(),
-          j3d::write_bti(to_gx_albedo("rope", decode(src.always, "rope"))));
+          j3d::WriteBti(ToGxAlbedo("rope", Decode(src.always, "rope"))));
     } catch (const std::exception&) {
     }
     // Link.arc's own animations (sword grip, shield, Deku Leaf...): on the
     // model whose skeleton fits
-    for (const auto& an : src.link.skeletal_anim_names()) {
+    for (const auto& an : src.link.SkeletalAnimNames()) {
       const auto a = src.link.skeletal_anim(an);
       for (const auto& mn : models) {
         const bfres::Model m = src.link.model(mn);
@@ -1446,8 +1445,8 @@ ConvertReport convert_all(const std::string& game_dir,
           fits &= found;
         }
         if (fits) {
-          write_file((out / "link_anims" / (an + ".bck")).string(),
-                     j3d::write_bck(build_anim(a, m.skeleton)));
+          WriteWholeFile((out / "link_anims" / (an + ".bck")).string(),
+                         j3d::WriteBck(BuildAnim(a, m.skeleton)));
           break;
         }
       }
@@ -1478,7 +1477,7 @@ ConvertReport convert_all(const std::string& game_dir,
       }
       return true;
     };
-    const auto anims = src.lkanm.skeletal_anim_names();
+    const auto anims = src.lkanm.SkeletalAnimNames();
     for (size_t i = 0; i < anims.size(); ++i) {
       if (i % 16 == 0) {
         progress("Converting animations (" + std::to_string(i) + "/" +
@@ -1496,8 +1495,8 @@ ConvertReport convert_all(const std::string& game_dir,
           }
         }
       }
-      write_file((out / "anims" / (anims[i] + ".bck")).string(),
-                 j3d::write_bck(build_anim(a, target->skeleton)));
+      WriteWholeFile((out / "anims" / (anims[i] + ".bck")).string(),
+                     j3d::WriteBck(BuildAnim(a, target->skeleton)));
     }
     // Wind Waker's Link demo animations (LkD00 / LkD01, WW dProcTool's demo
     // archive) whose names start with one of kLkdPrefixes -> lkd/<name>.bck
@@ -1505,11 +1504,11 @@ ConvertReport convert_all(const std::string& game_dir,
     try {
       const fs::path pk = fs::path(game_dir) / "content" / "Common" / "Pack" /
                           "permanent_3d.pack";
-      const Bytes pack_bytes = read_file(pk.string());
+      const Bytes pack_bytes = ReadWholeFile(pk.string());
       for (const char* lk : {"LkD00", "LkD01"}) {
-        const bfres::File lkd(pack_file(pack_bytes, std::string(lk) + ".szs",
-                                        std::string(lk) + ".bfres"));
-        for (const auto& an : lkd.skeletal_anim_names()) {
+        const bfres::File lkd(PackFile(pack_bytes, std::string(lk) + ".szs",
+                                       std::string(lk) + ".bfres"));
+        for (const auto& an : lkd.SkeletalAnimNames()) {
           bool want = false;
           for (const char* pre : kLkdPrefixes) {
             want = want || an.rfind(pre, 0) == 0;
@@ -1521,26 +1520,26 @@ ConvertReport convert_all(const std::string& game_dir,
           if (!fits(a, cl)) {
             continue;
           }
-          write_file((out / "lkd" / (an + ".bck")).string(),
-                     j3d::write_bck(build_anim(a, cl.skeleton)));
+          WriteWholeFile((out / "lkd" / (an + ".bck")).string(),
+                         j3d::WriteBck(BuildAnim(a, cl.skeleton)));
         }
       }
     } catch (const std::exception& e) {
       Writer ew;
-      ew.str(e.what());
-      write_file((out / "lkd" / "failed.txt").string(), ew.buf_);
+      ew.Str(e.what());
+      WriteWholeFile((out / "lkd" / "failed.txt").string(), ew.buf_);
     }
     // Material color animations (HD shader param anims, GameCube registers as
     // params): tev_colorN -> brk (TEV color register N), mat_color0 -> bpk
     // (material color).
     for (const bfres::File* f : {&src.lkanm, &src.link}) {
-      for (const auto& name : f->shader_param_anim_names()) {
-        write_color_anims(f->shader_param_anim(name), out / "mat_anims", name);
+      for (const auto& name : f->ShaderParamAnimNames()) {
+        WriteColorAnims(f->shader_param_anim(name), out / "mat_anims", name);
       }
     }
     // Texture SRT animations (HD group 5: texmtxN params) -> btk
     for (const bfres::File* f : {&src.lkanm, &src.link}) {
-      for (const auto& name : f->shader_param_anim_names(5)) {
+      for (const auto& name : f->ShaderParamAnimNames(5)) {
         const auto sa = f->shader_param_anim(name, 5);
         j3d::TexSrtAnim btk;
         btk.frame_count = std::max(1, sa.frame_count);
@@ -1569,7 +1568,7 @@ ConvertReport convert_all(const std::string& game_dir,
                 }
               }
               for (int fr = 0; fr <= btk.frame_count; ++fr) {
-                t.srt[c].push_back(curve ? curve->eval(static_cast<float>(fr))
+                t.srt[c].push_back(curve ? curve->Eval(static_cast<float>(fr))
                                          : constant);
               }
             }
@@ -1577,25 +1576,26 @@ ConvertReport convert_all(const std::string& game_dir,
           }
         }
         if (!btk.tracks.empty()) {
-          write_file((out / "mat_anims" / (name + ".btk")).string(),
-                     j3d::write_btk(btk));
+          WriteWholeFile((out / "mat_anims" / (name + ".btk")).string(),
+                         j3d::WriteBtk(btk));
         }
       }
     }
     // Face animations (HD group 6, FTXP: eyes, brows, mouth) -> btp, against
     // cl's texture table
-    for (const auto& name : src.lkanm.tex_pattern_anim_names()) {
+    for (const auto& name : src.lkanm.TexPatternAnimNames()) {
       const j3d::TexPatternAnim btp =
-          build_btp(src.lkanm.tex_pattern_anim(name), cl_tex);
+          BuildBtp(src.lkanm.tex_pattern_anim(name), cl_tex);
       if (!btp.tracks.empty()) {
-        write_file((out / "mat_anims" / (name + ".btp")).string(),
-                   j3d::write_btp(btp));
+        WriteWholeFile((out / "mat_anims" / (name + ".btp")).string(),
+                       j3d::WriteBtp(btp));
       }
     }
     // LkAnm's embedded files: sword swing paths (*.pos, the sword blur) and
     // sound timings (*.bas)
-    for (const auto& name : src.lkanm.embedded_names()) {
-      write_file((out / "lkanm_ext" / name).string(), src.lkanm.embedded(name));
+    for (const auto& name : src.lkanm.EmbeddedNames()) {
+      WriteWholeFile((out / "lkanm_ext" / name).string(),
+                     src.lkanm.Embedded(name));
     }
     // Wind Waker's sound data: ww/sound.cpp plays Link's sounds from it
     progress("Copying Wind Waker sounds", 0.985f);
@@ -1603,11 +1603,11 @@ ConvertReport convert_all(const std::string& game_dir,
       const std::string jaudio = (fs::path(game_dir) / "content" / "Cafe" /
                                   "US" / "AudioRes" / "JAudioRes")
                                      .string();
-      copy_ww_audio(jaudio, out / "sound");
+      CopyWwAudio(jaudio, out / "sound");
     } catch (const std::exception& e) {
       Writer ew;
-      ew.str(e.what());
-      write_file((out / "sound" / "failed.txt").string(), ew.buf_);
+      ew.Str(e.what());
+      WriteWholeFile((out / "sound" / "failed.txt").string(), ew.buf_);
     }
     // Wind Waker's common particles (charge sparks, spin swirl, hit sparks,
     // dust): common.jpc
@@ -1616,24 +1616,24 @@ ConvertReport convert_all(const std::string& game_dir,
       const fs::path szs = fs::path(game_dir) / "content" / "Common" /
                            "Particle" / "Particle.szs";
       const bfres::File particles(
-          sarc_get(maybe_yaz0(read_file(szs.string())), "Particle.bfres"));
+          SarcGet(MaybeYaz0(ReadWholeFile(szs.string())), "Particle.bfres"));
       std::string missing;
-      write_file(
+      WriteWholeFile(
           (out / "particle" / "common.jpc").string(),
-          rebuild_jpc(particles.embedded("common.jpc"), particles, missing));
-      write_file((out / "particle" / "link_scene.jpc").string(),
-                 rebuild_jpc(link_scene_jpc(particles), particles, missing));
+          RebuildJpc(particles.Embedded("common.jpc"), particles, missing));
+      WriteWholeFile((out / "particle" / "link_scene.jpc").string(),
+                     RebuildJpc(LinkSceneJpc(particles), particles, missing));
       if (!missing.empty()) {
         Writer mw;
-        mw.str(("textures not found:\n" + missing).c_str());
-        write_file((out / "particle" / "missing.txt").string(), mw.buf_);
+        mw.Str(("textures not found:\n" + missing).c_str());
+        WriteWholeFile((out / "particle" / "missing.txt").string(), mw.buf_);
       }
     } catch (const std::exception& e) {
       Writer ew;
-      ew.str(e.what());
-      write_file((out / "particle" / "failed.txt").string(), ew.buf_);
+      ew.Str(e.what());
+      WriteWholeFile((out / "particle" / "failed.txt").string(), ew.buf_);
     }
-    write_manifest(out, game_dir);
+    WriteManifest(out, game_dir);
     progress("Done", 1.0f);
     rep.ok = true;
   } catch (const std::exception& e) {
@@ -1645,29 +1645,29 @@ ConvertReport convert_all(const std::string& game_dir,
 
 // Row-level entry points named in sheets/assets.json (parser column).
 Bytes conv_fmdl_to_bdl(const std::string& game_dir, const std::string& model) {
-  const Sources src = load_sources(game_dir);
-  return build_model(src, model, decode(src.always, "toon"));
+  const Sources src = LoadSources(game_dir);
+  return BuildModel(src, model, Decode(src.always, "toon"));
 }
 
 Bytes conv_ftex_to_bti(const std::string& game_dir,
                        const std::string& texture) {
-  const Sources src = load_sources(game_dir);
+  const Sources src = LoadSources(game_dir);
   j3d::Model m;
-  m.textures.push_back(to_gx_albedo(texture, decode(src.link, texture)));
+  m.textures.push_back(ToGxAlbedo(texture, Decode(src.link, texture)));
   return m.textures[0].data;
 }
 
 Bytes conv_ftxp_to_btp(const std::string& game_dir, const std::string& anim) {
-  const Sources src = load_sources(game_dir);
+  const Sources src = LoadSources(game_dir);
   std::map<std::string, int> cl_tex;
-  build_model(src, "cl", decode(src.always, "toon"), &cl_tex);
-  return j3d::write_btp(build_btp(src.lkanm.tex_pattern_anim(anim), cl_tex));
+  BuildModel(src, "cl", Decode(src.always, "toon"), &cl_tex);
+  return j3d::WriteBtp(BuildBtp(src.lkanm.tex_pattern_anim(anim), cl_tex));
 }
 
 Bytes conv_fska_to_bck(const std::string& game_dir, const std::string& anim) {
-  const Sources src = load_sources(game_dir);
-  return j3d::write_bck(
-      build_anim(src.lkanm.skeletal_anim(anim), src.link.model("cl").skeleton));
+  const Sources src = LoadSources(game_dir);
+  return j3d::WriteBck(
+      BuildAnim(src.lkanm.skeletal_anim(anim), src.link.model("cl").skeleton));
 }
 
 }  // namespace hd

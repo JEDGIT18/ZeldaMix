@@ -27,7 +27,7 @@ int s_elec_release = 0;
 fpc_ProcID s_elec_owner = fpcM_ERROR_PROCESS_ID_e;  // the daAlink it runs for
 
 // the event that runs is the shock's: compulsory, in Link's name
-bool zm_elec_event_runs() {
+bool ZmElecEventRuns() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && ::dComIfGp_event_runCheck() &&
          ::dComIfGp_getEvent()->getMode() == ::dEvt_mode_COMPULSORY_e &&
@@ -36,10 +36,10 @@ bool zm_elec_event_runs() {
 
 // ended, it counts as running for a frame more, its mode back to none
 // (dEvt_control_c endProc)
-bool zm_elec_event_ends() {
+bool ZmElecEventEnds() {
   return u32(g_Counter.mTimer) - s_elec_end_at <= 2 &&
          ::dComIfGp_event_runCheck() &&
-         (zm_elec_event_runs() ||
+         (ZmElecEventRuns() ||
           ::dComIfGp_getEvent()->getMode() == ::dEvt_mode_WAIT_e);
 }
 constexpr s16 kElecHold = 0x2D;  // TP procCoElecDamageInit: mProcVar0
@@ -94,7 +94,7 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
   // (WW's shock line 44 has no sound known: the one TP Link's shock voice plays
   // as, tp_voices.cpp)
   b->voiceStart(2);
-  ::zm::dev("elec: shocked{} ({}, {}) at ({:.0f}, {:.0f}, {:.0f})",
+  ::zm::Dev("elec: shocked{} ({}, {}) at ({:.0f}, {:.0f}, {:.0f})",
             sword ? " by his own blow" : "", s_elec_large ? "large" : "small",
             b->mAcch.ChkGroundHit() ? "ground" : "air / water",
             b->current.pos.x, b->current.pos.y, b->current.pos.z);
@@ -104,7 +104,7 @@ s16 zm_elec_start(daPy_lk_c* b, bool sword) {
 // its end (port rule): 0 thrown, 1 he stands again, 2 he swims again (done
 // here)
 int zm_elec_end(daPy_lk_c* b) {
-  if (zm_elec_event_runs()) {
+  if (ZmElecEventRuns()) {
     ::dComIfGp_event_reset();
   }
   if (s_elec_cam) {
@@ -120,7 +120,7 @@ int zm_elec_end(daPy_lk_c* b) {
   const bool swim = b->mProcVar2.m34D4 != 0;
   const bool thrown =
       s_elec_large || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR);
-  ::zm::dev("elec: over - {}", thrown ? "thrown" : swim ? "swims" : "stands");
+  ::zm::Dev("elec: over - {}", thrown ? "thrown" : swim ? "swims" : "stands");
   s_elec_thrown = thrown;
   if (thrown) {
     return 0;
@@ -139,13 +139,13 @@ int zm_elec_end(daPy_lk_c* b) {
   return 1;
 }
 
-// the shock's event is his (hooks.cpp handoff: ww_body_own_event), to the
+// the shock's event is his (hooks.cpp handoff: WwBodyOwnEvent), to the
 // frames it ends in - not another event that came first (TP runs that one, the
 // watch below lets the shock go)
-bool zm_elec_own_event(const daPy_lk_c* b) {
+bool ZmElecOwnEvent(const daPy_lk_c* b) {
   return (b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e &&
-          zm_elec_event_runs()) ||
-         zm_elec_event_ends();
+          ZmElecEventRuns()) ||
+         ZmElecEventEnds();
 }
 
 // Dying of it (hooks.cpp handoff "dead"): TP's checkDeadAction waits for the
@@ -153,11 +153,11 @@ bool zm_elec_own_event(const daPy_lk_c* b) {
 // PROC_LARGE_DAMAGE / _WALL, nor on the ground of it: TP Link dies once its
 // get-up ends). Handed to TP in the middle of it the event had no one left to
 // end it: the game stood still.
-bool zm_elec_holds_death(const daPy_lk_c* b) {
+bool ZmElecHoldsDeath(const daPy_lk_c* b) {
   if (b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e) {
     return true;
   }
-  if (zm_elec_event_ends()) {
+  if (ZmElecEventEnds()) {
     return true;
   }
   return s_elec_thrown &&
@@ -169,7 +169,7 @@ bool zm_elec_holds_death(const daPy_lk_c* b) {
 // Every frame of TP Link's execute, once it is known who runs him (hooks.cpp):
 // however the shock was cut short (TP took him over, another proc, no body, a
 // new scene's Link), its event ends and the camera goes on
-void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
+void ZmElecWatch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
   if (s_elec_thrown &&
       (b == nullptr ||
        (b->mCurProc != daPy_lk_c::daPyProc_ELEC_DAMAGE_e &&
@@ -185,7 +185,7 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
       ::dComIfGs_checkBottle(::dItemNo_FAIRY_e)) {
     a->makeFairy(&b->current.pos, 0);
     ::dComIfGs_setBottleItemIn(::dItemNo_FAIRY_e, ::dItemNo_EMPTY_BOTTLE_e);
-    ::zm::dev("elec: TP's fairy");
+    ::zm::Dev("elec: TP's fairy");
   }
   if (s_elec_on && !(ww_ran && b != nullptr &&
                      b->mCurProc == daPy_lk_c::daPyProc_ELEC_DAMAGE_e &&
@@ -203,16 +203,16 @@ void zm_elec_watch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
       b->mProcVar0.m34D0 = 0;
       s_elec_large = false;
     }
-    ::zm::dev("elec: cut short (proc {}, WW ran {}, same Link {})",
+    ::zm::Dev("elec: cut short (proc {}, WW ran {}, same Link {})",
               b != nullptr ? int(b->mCurProc) : -1, int(ww_ran), int(same));
   }
   if (s_elec_release > 0) {
     --s_elec_release;
-    if (zm_elec_event_runs()) {
+    if (ZmElecEventRuns()) {
       s_elec_release = 0;
       s_elec_end_at = u32(g_Counter.mTimer);
       ::dComIfGp_event_reset();
-      ::zm::dev("elec: its event ended");
+      ::zm::Dev("elec: its event ended");
     }
   }
 }

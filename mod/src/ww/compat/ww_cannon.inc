@@ -17,7 +17,7 @@
 // Eldin twilights cleared only: Death Mountain's trail Gorons (F_SP110) as
 // before Goron Mines (they roll at Link; the stone ones launch him:
 // procZmRollJump below)
-void ww_lab_story() {
+void WwLabStory() {
   static const char* s_story = std::getenv("ZM_DEV_STORY");
   static bool s_done = false;
   if (!s_story || s_done) {
@@ -47,13 +47,13 @@ void ww_lab_story() {
   const char* stage = ::dComIfGp_getStartStageName();
   ::dComIfGp_setNextStage(stage, ::dComIfGs_getStartPoint(),
                           ::dComIfGp_roomControl_getStayNo(), -1);
-  ::zm::dev("lab story: {} - flags set, {} entered again", s_story, stage);
+  ::zm::Dev("lab story: {} - flags set, {} entered again", s_story, stage);
 }
 
-// Lab, once a frame from ww_lab_setup: ZM_DEV_STORY and ZM_DEV_CANNON (above),
+// Lab, once a frame from WwLabSetup: ZM_DEV_STORY and ZM_DEV_CANNON (above),
 // and ZM_DEV_AIMAT (below). Nothing runs without them.
-void ww_lab_cannon(::daAlink_c* alink) {
-  ww_lab_story();
+void WwLabCannon(::daAlink_c* alink) {
+  WwLabStory();
   // ZM_DEV_AIMAT=x,y,z: while he aims his hookshot it points there (Sky Cannon
   // target: the hookshot surface inside its barrel, -102070,-17836,54055; aim
   // from -102070,-18470,53391)
@@ -115,18 +115,18 @@ void ww_lab_cannon(::daAlink_c* alink) {
       b->current.pos = b->old.pos = p;
       alink->current.pos = alink->old.pos = p;
       b->shape_angle.y = b->current.angle.y = s16(ang + 0x8000);
-      ::zm::dev(
+      ::zm::Dev(
           "lab cannon: in front of Fyer type {} at ({:.0f}, {:.0f}, {:.0f})",
           f.type, f.a->current.pos.x, f.a->current.pos.y, f.a->current.pos.z);
     } else {
-      ::zm::dev("lab cannon: no Fyer of type {}", f.type);
+      ::zm::Dev("lab cannon: no Fyer of type {}", f.type);
     }
     return;
   }
   if (std::strcmp(s_on, "desert") == 0 || std::strcmp(s_on, "rakka") == 0) {
     const int sw = s_on[0] == 'd' ? 6 : 5;
     ::dComIfGs_onOneZoneSwitch(sw, -1);
-    ::zm::dev("lab cannon: one-zone switch {} on (Fyer's cannon to the {})", sw,
+    ::zm::Dev("lab cannon: one-zone switch {} on (Fyer's cannon to the {})", sw,
               s_on);
   }
 }
@@ -156,7 +156,7 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
   }
   ::fopAcM_OnStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   s_hook_bg_carry = fopAcM_GetID(a);
-  ::zm::dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
+  ::zm::Dev("hookshot: stuck in moving BG of profile {:#x} (hook carried)",
             int(fopAcM_GetName(a)));
 }
 
@@ -168,9 +168,9 @@ void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
 // Clawshot fly; the LINK_IN cut waits for the hook carry to end - TP cancels it
 // as Link leaves PROC_HOOKSHOT_FLY (d_a_alink.cpp:15084), i.e. when he arrives
 // inside - then hides him there. WW Link (DECISIONS D8: seen flying in like TP
-// Link): his own fly keeps running through that event (ww_body_own_event, not
+// Link): his own fly keeps running through that event (WwBodyOwnEvent, not
 // the event hand-off), and the carry ends when his fly does.
-bool zm_cannon_hook_fly(daPy_lk_c* b) {
+bool ZmCannonHookFly(daPy_lk_c* b) {
   if (s_hook_bg_carry == fpcM_ERROR_PROCESS_ID_e || b == nullptr ||
       b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e) {
     return false;
@@ -182,7 +182,7 @@ bool zm_cannon_hook_fly(daPy_lk_c* b) {
 // After his execute (`puppet` false) and in each TP event frame he stands in
 // for (`puppet` true): the hook carry ends once his hookshot no longer holds
 // him (the Sky Cannon: once his fly ends); in a TP event it ends at once.
-void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
+void ZmHookBgCarryFrame(daPy_lk_c* b, bool puppet) {
   if (s_hook_bg_carry == fpcM_ERROR_PROCESS_ID_e) {
     return;
   }
@@ -205,21 +205,21 @@ void zm_hook_bg_carry_frame(daPy_lk_c* b, bool puppet) {
   if (fopAc_ac_c* a = ::fopAcM_SearchByID(s_hook_bg_carry)) {
     ::fopAcM_OffStatus(a, ::fopAcStts_HOOK_CARRY_NOW_e);
   }
-  ::zm::dev("hookshot: lets go of the moving BG ({})",
+  ::zm::Dev("hookshot: lets go of the moving BG ({})",
             puppet ? "TP event" : "hookshot done");
   s_hook_bg_carry = fpcM_ERROR_PROCESS_ID_e;
 }
 
 // Each frame of a TP event he stands in for (dev trace): the event's name and
 // whether TP hides Link
-void zm_cannon_event_trace(::daAlink_c* tp) {
+void ZmCannonEventTrace(::daAlink_c* tp) {
   static std::string s_last;
   static int s_hidden = -1;
   const char* name = ::dComIfGp_getEventManager().getRunEventName();
   const int hidden =
       tp->checkNoResetFlg0(::daPy_py_c::FLG0_PLAYER_NO_DRAW) ? 1 : 0;
   if ((name && s_last != name) || hidden != s_hidden) {
-    ::zm::dev(
+    ::zm::Dev(
         "event run: {} | TP Link hidden {} proc {:#x} pos ({:.0f}, {:.0f}, {:.0f})",
         name ? name : "?", hidden, int(tp->mProcID), tp->current.pos.x,
         tp->current.pos.y, tp->current.pos.z);
@@ -245,7 +245,7 @@ struct ZmRollJump {
   s16 angle = 0;
   f32 base = 0.0f;  // TP field_0x3478: the launch's forward speed
   f32 add = 0.0f;   // TP field_0x347c: the stick's
-  // in WW's fall after the launch: TP's fall speed (zm_roll_jump_pre)
+  // in WW's fall after the launch: TP's fall speed (ZmRollJumpPre)
   bool falling = false;
 };
 // His launch: its request, then its flight.
@@ -257,9 +257,9 @@ constexpr f32 kTpRollAccel = 1.0f;      // mSpinJumpAccel
 }  // namespace
 
 // TP's setRollJump while he plays (tp_launch.cpp): the launch's forward and up
-// speeds and its facing, started at his next zm_roll_jump_pre if he stands on
+// speeds and its facing, started at his next ZmRollJumpPre if he stands on
 // the ground then (else dropped).
-void zm_roll_jump_request(f32 h, f32 v, s16 angle) {
+void ZmRollJumpRequest(f32 h, f32 v, s16 angle) {
   s_rj.req = true;
   s_rj.h = h;
   s_rj.v = v;
@@ -268,7 +268,7 @@ void zm_roll_jump_request(f32 h, f32 v, s16 angle) {
 
 // TP's stone Goron ride (daAlink_c::checkGoronRide: ground poly in the moving
 // BG of an Obj_grA)
-fopAc_ac_c* zm_goron_under(daPy_lk_c* b) {
+fopAc_ac_c* ZmGoronUnder(daPy_lk_c* b) {
   if (!b->mAcch.ChkGroundHit() ||
       !::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) ||
       !::dComIfG_Bgsp().ChkMoveBG_NoDABg(b->mAcch.m_gnd)) {
@@ -281,7 +281,7 @@ fopAc_ac_c* zm_goron_under(daPy_lk_c* b) {
 // Before his frame: a launch asked for while he stands (TP: only on the ground,
 // not as a wolf); TP's checkNextAction puts Link on a curled-up Goron into
 // procGoronRideWait (from his free procs here)
-void zm_roll_jump_pre(daPy_lk_c* b) {
+void ZmRollJumpPre(daPy_lk_c* b) {
   if (b == nullptr) {
     return;
   }
@@ -323,7 +323,7 @@ void zm_roll_jump_pre(daPy_lk_c* b) {
     case daPy_lk_c::daPyProc_WAIT_TURN_e:
     case daPy_lk_c::daPyProc_MOVE_TURN_e:
     case daPy_lk_c::daPyProc_LAND_e:
-      if (!dComIfGp_event_runCheck() && zm_goron_under(b) != nullptr) {
+      if (!dComIfGp_event_runCheck() && ZmGoronUnder(b) != nullptr) {
         b->procZmGoronRide_init();
       }
       break;
@@ -337,7 +337,7 @@ void zm_roll_jump_pre(daPy_lk_c* b) {
 // actions until the Goron launches him (or he isn't on it any more). WW look:
 // wait, WW's turn-in-place (ANM_ROT) while turning.
 BOOL daPy_lk_c::procZmGoronRide_init() {
-  fopAc_ac_c* g = zm_goron_under(this);
+  fopAc_ac_c* g = ZmGoronUnder(this);
   if (g == nullptr) {
     return FALSE;
   }
@@ -349,7 +349,7 @@ BOOL daPy_lk_c::procZmGoronRide_init() {
   current.angle.y = shape_angle.y;
   setBlendMoveAnime(m_HIO->mBasic.m.field_0xC);
   mProcVar6.m3570 = 0;  // turning anim on
-  ::zm::dev("goron ride: on the stone Goron at ({:.0f}, {:.0f}, {:.0f})",
+  ::zm::Dev("goron ride: on the stone Goron at ({:.0f}, {:.0f}, {:.0f})",
             g->current.pos.x, g->current.pos.y, g->current.pos.z);
   return TRUE;
 }
@@ -362,7 +362,7 @@ BOOL daPy_lk_c::procZmGoronRide() {
   }
   mNormalSpeed = 0.0f;
   speedF = 0.0f;
-  if (zm_goron_under(this) == nullptr) {
+  if (ZmGoronUnder(this) == nullptr) {
     return checkNextMode(0);
   }
   s16 turned = 0;
@@ -383,7 +383,7 @@ BOOL daPy_lk_c::procZmGoronRide() {
   return TRUE;
 }
 
-// Starts the launch zm_roll_jump_request asked for: WW's bud launch spin on
+// Starts the launch ZmRollJumpRequest asked for: WW's bud launch spin on
 // TP's speeds and gravity.
 BOOL daPy_lk_c::procZmRollJump_init() {
   commonProcInit(daPyProc_ZM_ROLL_JUMP_e);
@@ -397,7 +397,7 @@ BOOL daPy_lk_c::procZmRollJump_init() {
   mAcch.ClrGroundHit();
   shape_angle.x = 1;
   voiceStart(0);  // (WW procVomitJump_init)
-  ::zm::dev("roll jump: Goron launch H {:.1f} V {:.1f}", s_rj.h, s_rj.v);
+  ::zm::Dev("roll jump: Goron launch H {:.1f} V {:.1f}", s_rj.h, s_rj.v);
   return TRUE;
 }
 

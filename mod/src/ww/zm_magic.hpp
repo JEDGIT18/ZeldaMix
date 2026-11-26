@@ -21,25 +21,25 @@ namespace zm {
 // The first magic item gives magic (WW item_func_deku_leaf: max 16, full) -
 // TP's own dComIfGs_onGetMagicUseFlag does exactly that and sets its magic-use
 // flag. No-op once given.
-void magic_grant();
+void MagicGrant();
 // WW's magic upgrade (item_func_max_mp_up1: max +32, capped at 32 = double);
 // grants first if needed.
-void magic_upgrade();
+void MagicUpgrade();
 // Magic has been given (max != 0): the meter shows, magic jars can drop (WW
 // check_itemno).
-bool magic_granted();
+bool MagicGranted();
 // The meter's shown value (WW mItemNowMagicCount: moves toward the save value
 // while it fills/drains).
-int magic_shown();
+int MagicShown();
 // The Hurricane Spin (WW event bit 0B20, read by WW's spin charge): learned =
-// one save bit (tp_magic.cpp). hurricane_grant() is the call for whatever
+// one save bit (tp_magic.cpp). HurricaneGrant() is the call for whatever
 // teaches it (the Hero's Shade lessons later); lab ZM_DEV_HURRICANE=1.
-void hurricane_grant();
+void HurricaneGrant();
 // Returns whether the Hurricane Spin is learned (its save bit is set).
-bool hurricane_learned();
+bool HurricaneLearned();
 
 // Installs the hooks of WW Link's magic (the meter, its jars, TP's item calls).
-ModResult install_magic_hooks(ModError* error);
+ModResult InstallMagicHooks(ModError* error);
 
 }  // namespace zm
 

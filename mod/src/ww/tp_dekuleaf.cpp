@@ -108,12 +108,12 @@ struct Gust {
   fpc_ProcID burst_target[kBurstMax];
   bool ready = false;
 };
-// Made by gust() on first use, never freed.
+// Made by GustState() on first use, never freed.
 Gust* g_gust = nullptr;
 
 // Returns the gust's colliders, set up once Link exists; their owner is set to
 // this scene's Link on every call.
-Gust& gust() {
+Gust& GustState() {
   if (g_gust == nullptr) {
     g_gust = new Gust();  // (mod heap: not TP's)
   }
@@ -145,12 +145,12 @@ Gust& gust() {
 }
 
 // Returns whether `o` is one of the GALE colliders.
-bool is_gale(const cCcD_GObjInf* o) {
+bool IsGale(const cCcD_GObjInf* o) {
   return g_gust != nullptr &&
          (o == &g_gust->gale_cps || o == &g_gust->gale_sph);
 }
 // burst sphere slot of o, or -1
-int burst_slot(const cCcD_GObjInf* o) {
+int BurstSlot(const cCcD_GObjInf* o) {
   if (g_gust == nullptr) {
     return -1;
   }
@@ -162,13 +162,13 @@ int burst_slot(const cCcD_GObjInf* o) {
   return -1;
 }
 // Returns whether `o` is one of the TORNADO colliders.
-bool is_tornado(const cCcD_GObjInf* o) {
-  return g_gust != nullptr && (o == &g_gust->tornado_cps || burst_slot(o) >= 0);
+bool IsTornado(const cCcD_GObjInf* o) {
+  return g_gust != nullptr && (o == &g_gust->tornado_cps || BurstSlot(o) >= 0);
 }
 
 // The TP actors the GALE wind reaches (the file comment's list, and the Hero's
 // Shade in his lessons).
-bool gale_target(s16 name) {
+bool GaleTarget(s16 name) {
   switch (name) {
     case fpcNm_Obj_Swpropeller_e:
     case fpcNm_Obj_Lv1Cdl00_e:  // (also fireWood2's profile)
@@ -183,35 +183,35 @@ bool gale_target(s16 name) {
     case fpcNm_E_WS_e:
     case fpcNm_NI_e:
     case fpcNm_E_HZ_e: return true;
-    default: return shade_gust_target(name);
+    default: return ShadeGustTarget(name);
   }
 }
 // The TP actors the TORNADO wind reaches: pots and bombs.
-bool tornado_target(s16 name) {
+bool TornadoTarget(s16 name) {
   return name == fpcNm_Obj_Carry_e || name == fpcNm_NBOMB_e;
 }
 
 // TP's AT/TG pair test: our winds reach only their lists (no actor = grass and
 // the like: allowed)
-void on_no_hit(ModContext*, void* args, void* retval, void*) {
+void OnNoHit(ModContext*, void* args, void* retval, void*) {
   dCcS* ccs = mods::arg<dCcS*>(args, 0);
   const cCcD_GObjInf* at = mods::arg<const cCcD_GObjInf*>(args, 1);
   const cCcD_GObjInf* tg = mods::arg<const cCcD_GObjInf*>(args, 2);
   bool r = CcNoHitAtTg::g_orig(ccs, at, tg, mods::arg<cCcD_GStts*>(args, 3),
                                mods::arg<cCcD_GStts*>(args, 4));
-  if (!r && hammer_shock_blocks(at, tg)) {
+  if (!r && HammerShockBlocks(at, tg)) {
     r = true;  // (ww/tp_hammer.cpp)
   }
-  if (!r && fire_probe_blocks(at, tg)) {
+  if (!r && FireProbeBlocks(at, tg)) {
     r = true;  // (ww/tp_magicarrows.cpp)
   }
-  if (!r && (is_gale(at) || is_tornado(at))) {
+  if (!r && (IsGale(at) || IsTornado(at))) {
     cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
     fopAc_ac_c* ac = st != nullptr ? st->GetAc() : nullptr;
     if (ac != nullptr) {
       const s16 name = fopAcM_GetName(ac);
-      bool ok = is_gale(at) ? gale_target(name) : tornado_target(name);
-      const int slot = burst_slot(at);
+      bool ok = IsGale(at) ? GaleTarget(name) : TornadoTarget(name);
+      const int slot = BurstSlot(at);
       // (its own pot / bomb only)
       if (slot >= 0 && fopAcM_GetID(ac) != g_gust->burst_target[slot]) {
         ok = false;
@@ -229,13 +229,11 @@ void on_no_hit(ModContext*, void* args, void* retval, void*) {
 
 // one of the gust's TP colliders (ww/tp_shade_lessons.cpp tells his lesson hits
 // apart)
-bool leaf_gust_obj(const cCcD_GObjInf* o) {
-  return is_gale(o) || is_tornado(o);
-}
+bool LeafGustObj(const cCcD_GObjInf* o) { return IsGale(o) || IsTornado(o); }
 
 // Lab ZM_DEV_GUSTTRACE=1: traces the hits TP's collision recorded on the gust's
 // colliders.
-void trace_hits(Gust& g) {
+void TraceHits(Gust& g) {
   static const bool kDevGustTraceOn =
       std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   if (!kDevGustTraceOn) {
@@ -244,8 +242,8 @@ void trace_hits(Gust& g) {
   auto one = [&](dCcD_GObjInf* o) {
     if (o->ChkAtHit()) {
       fopAc_ac_c* ac = o->GetAtHitAc();
-      ::zm::dev("leaf gust: {} {} hit {:#x}", is_gale(o) ? "gale" : "tornado",
-                (o == &g.gale_sph || burst_slot(o) >= 0) ? "burst" : "gust",
+      ::zm::Dev("leaf gust: {} {} hit {:#x}", IsGale(o) ? "gale" : "tornado",
+                (o == &g.gale_sph || BurstSlot(o) >= 0) ? "burst" : "gust",
                 ac ? static_cast<int>(fopAcM_GetName(ac)) : -1);
     }
   };
@@ -259,7 +257,7 @@ void trace_hits(Gust& g) {
 
 // TP's tornado push strength (obj_tornado: 30 x its scale; WW's gust step is
 // ~200 a frame, which threw TP's pots away). Lab: ZM_DEV_LEAFPUSH=n.
-f32 tornado_push() {
+f32 TornadoPush() {
   f32 v = 30.0f;
   if (const char* t = std::getenv("ZM_DEV_LEAFPUSH")) {
     v = static_cast<f32>(std::atof(t));
@@ -271,15 +269,15 @@ f32 tornado_push() {
 // Set) with their shape
 void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
                   const cXyz& push) {
-  Gust& g = gust();
+  Gust& g = GustState();
   if (!g.ready) {
     return;
   }
-  trace_hits(g);
+  TraceHits(g);
   static const bool kDevGustTraceOn =
       std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   if (kDevGustTraceOn) {
-    ::zm::dev(
+    ::zm::Dev(
         "leaf gust: capsule ({:.0f}, {:.0f}, {:.0f}) -> ({:.0f}, {:.0f}, {:.0f}) r {:.0f} push {:.1f}",
         start.x, start.y, start.z, end.x, end.y, end.z, radius, push.abs());
   }
@@ -287,7 +285,7 @@ void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
   cXyz vec = push;
   if (!vec.isZero()) {
     vec.normalize();
-    vec *= tornado_push();
+    vec *= TornadoPush();
   }
   for (dCcD_Cps* c : {&g.gale_cps, &g.tornado_cps}) {
     c->SetStartEnd(start, end);
@@ -298,18 +296,18 @@ void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
   dComIfG_Ccsp()->SetMass(&g.gale_cps, 1);
 }
 namespace {
-// burst_search's data (fopAcM_Search): up to kBurstMax pots / bombs within
-// `reach` of `center`.
+// CollectBurstTargets's data (fopAcM_Search): up to kBurstMax pots / bombs
+// within `reach` of `center`.
 struct BurstSearch {
   cXyz center;
   f32 reach;
   fopAc_ac_c* found[kBurstMax];
   int n;
 };
-void* burst_search(void* p, void* data) {
+void* CollectBurstTargets(void* p, void* data) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   BurstSearch& b = *static_cast<BurstSearch*>(data);
-  if (b.n < kBurstMax && tornado_target(fopAcM_GetName(ac)) &&
+  if (b.n < kBurstMax && TornadoTarget(fopAcM_GetName(ac)) &&
       ac->current.pos.abs(b.center) < b.reach) {
     b.found[b.n++] = ac;
   }
@@ -320,11 +318,11 @@ void* burst_search(void* p, void* data) {
 // The burst sphere's part, as fan_wind_cps: TP's gale sphere at its shape, and
 // a tornado sphere for each pot / bomb near it.
 void fan_wind_sph(const cXyz& center, f32 radius) {
-  Gust& g = gust();
+  Gust& g = GustState();
   if (!g.ready) {
     return;
   }
-  trace_hits(g);
+  TraceHits(g);
   g.gale_sph.SetC(center);
   g.gale_sph.SetR(radius);
   dComIfG_Ccsp()->Set(&g.gale_sph);
@@ -333,7 +331,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
   // away from the centre (TP's collision test still decides whether it is
   // inside; reach + 150 covers their colliders)
   BurstSearch b{center, radius + 150.0f, {}, 0};
-  fopAcM_Search(burst_search, &b);
+  fopAcM_Search(CollectBurstTargets, &b);
   static const bool kDevGustTraceOn =
       std::getenv("ZM_DEV_GUSTTRACE") != nullptr;
   for (int i = 0; i < kBurstMax; ++i) {
@@ -349,14 +347,14 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
       away.set(0.0f, 1.0f, 0.0f);
     }
     away.normalize();
-    away *= tornado_push();
+    away *= TornadoPush();
     g.burst_target[i] = fopAcM_GetID(ac);
     s.SetC(center);
     s.SetR(radius);
     s.SetAtVec(away);
     dComIfG_Ccsp()->Set(&s);
     if (kDevGustTraceOn) {
-      ::zm::dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
+      ::zm::Dev("leaf gust: burst push {:#x} ({:.1f}, {:.1f}, {:.1f})",
                 static_cast<int>(fopAcM_GetName(ac)), away.x, away.y, away.z);
     }
   }
@@ -372,7 +370,7 @@ void fan_wind_sph(const cXyz& center, f32 radius) {
 // 330).
 namespace {
 // fopAcM_Search callback: a TP bomb (NBOMB).
-void* find_bomb(void* p, void*) {
+void* FindBomb(void* p, void*) {
   fopAc_ac_c* ac = static_cast<fopAc_ac_c*>(p);
   return fopAcM_GetName(ac) == fpcNm_NBOMB_e ? ac : nullptr;
 }
@@ -382,14 +380,14 @@ void* find_bomb(void* p, void*) {
 // switch 0xFF = always on, push 30 x scale.z) laid flat from the bomb along his
 // facing, 60 wide (scale.x 0.2: he stands outside it) - TP's tornado push on a
 // bomb, measured with the same trace
-void bomb_lab() {
+void BombLab() {
   static const bool kDevBombTraceOn =
       std::getenv("ZM_DEV_BOMBTRACE") != nullptr;
   static const bool kDevFlatWindOn = std::getenv("ZM_DEV_FLATWIND") != nullptr;
   if (!kDevBombTraceOn && !kDevFlatWindOn) {
     return;
   }
-  fopAc_ac_c* b = static_cast<fopAc_ac_c*>(fopAcM_Search(find_bomb, nullptr));
+  fopAc_ac_c* b = static_cast<fopAc_ac_c*>(fopAcM_Search(FindBomb, nullptr));
   static cXyz s_last;
   static int s_rest = 0;
   static bool s_spawned = false;
@@ -399,7 +397,7 @@ void bomb_lab() {
   }
   const f32 moved = b->current.pos.abs(s_last);
   if (kDevBombTraceOn && moved > 0.5f) {
-    ::zm::dev(
+    ::zm::Dev(
         "bomb trace: ({:.0f}, {:.0f}, {:.0f}) step {:.1f} speedF {:.1f} speed.y {:.1f}",
         b->current.pos.x, b->current.pos.y, b->current.pos.z, moved, b->speedF,
         b->speed.y);
@@ -421,16 +419,16 @@ void bomb_lab() {
   cXyz pos = b->current.pos;
   const fpc_ProcID id = fopAcM_create(fpcNm_Obj_Tornado_e, 0xFF0000FF, &pos,
                                       fopAcM_GetRoomNo(link), &ang, &scale, -1);
-  ::zm::dev(
+  ::zm::Dev(
       "lab: flat TP wind column (proc id {}) from the bomb at ({:.0f}, {:.0f}, {:.0f})",
       static_cast<int>(id), pos.x, pos.y, pos.z);
 }
 }  // namespace
 
-// The leaf's lab switches (bomb_lab, ZM_DEV_LEAFTORNADO, ZM_DEV_LEAFGALLERY
+// The leaf's lab switches (BombLab, ZM_DEV_LEAFTORNADO, ZM_DEV_LEAFGALLERY
 // above); called by tp_ring.cpp's X / Y meter hook, spawning once 90 calls in.
-void dekuleaf_lab() {
-  bomb_lab();
+void DekuleafLab() {
+  BombLab();
   static int s_frames = 0;
   if (s_frames < 0 || ++s_frames < 90) {
     return;
@@ -452,7 +450,7 @@ void dekuleaf_lab() {
     const fpc_ProcID id =
         fopAcM_create(fpcNm_Obj_Tornado2_e, 0x000F10FF, &pos,
                       fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev("lab: wind column (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: wind column (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               static_cast<int>(id), pos.x, pos.y, pos.z);
   }
   const char* e = std::getenv("ZM_DEV_LEAFGALLERY");
@@ -492,7 +490,7 @@ void dekuleaf_lab() {
     csXyz ang(0, static_cast<s16>(yaw + 0x8000), o.angle_z);
     const fpc_ProcID id =
         fopAcM_create(o.proc, o.param, &pos, room, &ang, nullptr, -1);
-    ::zm::dev("lab: leaf gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: leaf gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               o.what, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
@@ -500,7 +498,7 @@ void dekuleaf_lab() {
 namespace {
 // Hook (pre) of dCcS::SetAtTgGObjInf, lab ZM_DEV_HITSETRACE: traces each hit
 // of Link's attacks and his boomerang's.
-HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
+HookAction OnSetAtTg(ModContext*, void* args, void*, void*) {
   const bool set_tg = mods::arg<bool>(args, 2);
   dCcD_GObjInf* at =
       static_cast<dCcD_GObjInf*>(mods::arg<cCcD_GObjInf*>(args, 5));
@@ -518,7 +516,7 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
   }
   fopAc_ac_c* tg_ac = tg_stts != nullptr ? tg_stts->GetAc() : nullptr;
   const u8 se = at->GetAtSe();
-  ::zm::dev(
+  ::zm::Dev(
       "his hit ({}): type {:#x} atp {} se {} (TP sound {:#x}) mtrl {} -> {:#x}",
       at_ac == daAlink_getAlinkActorClass() ? "Link" : "boomerang",
       at->GetAtType(), static_cast<int>(at->GetAtAtp()), static_cast<int>(se),
@@ -529,20 +527,20 @@ HookAction on_set_at_tg(ModContext*, void* args, void*, void*) {
 }
 }  // namespace
 
-// Hooks TP's AT / TG pair test (on_no_hit) and, for ZM_DEV_HITSETRACE, the hit
-// trace; a failed hook is only traced. Called once by install_hooks
+// Hooks TP's AT / TG pair test (OnNoHit) and, for ZM_DEV_HITSETRACE, the hit
+// trace; a failed hook is only traced. Called once by InstallHooks
 // (hooks.cpp).
-ModResult install_dekuleaf_hooks(ModError* error) {
+ModResult InstallDekuleafHooks(ModError* error) {
   (void)error;
-  if (mods::hook::replace<CcNoHitAtTg>(on_no_hit) != MOD_OK) {
-    ::zm::dev("deku leaf: could not hook dCcS::ChkNoHitGAtTg");
+  if (mods::hook::replace<CcNoHitAtTg>(OnNoHit) != MOD_OK) {
+    ::zm::Dev("deku leaf: could not hook dCcS::ChkNoHitGAtTg");
   }
   if (std::getenv("ZM_DEV_HITSETRACE") != nullptr &&
-      mods::hook::add_pre<CcSetAtTg>(on_set_at_tg) != MOD_OK) {
-    ::zm::dev("lab: could not hook dCcS::SetAtTgGObjInf");
+      mods::hook::add_pre<CcSetAtTg>(OnSetAtTg) != MOD_OK) {
+    ::zm::Dev("lab: could not hook dCcS::SetAtTgGObjInf");
   }
   if (std::getenv("ZM_DEV_HITSETRACE") != nullptr) {
-    ::zm::dev("lab: TP hit sounds by type: 4 {:#x}, 5 {:#x}, 6 {:#x}, 9 {:#x}",
+    ::zm::Dev("lab: TP hit sounds by type: 4 {:#x}, 5 {:#x}, 6 {:#x}, 9 {:#x}",
               static_cast<u32>(dCcD_GObjInf::getHitSeID(4, 0)),
               static_cast<u32>(dCcD_GObjInf::getHitSeID(5, 0)),
               static_cast<u32>(dCcD_GObjInf::getHitSeID(6, 0)),

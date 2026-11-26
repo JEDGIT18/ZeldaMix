@@ -2,7 +2,7 @@
 // Obj_IceBlock: Snowpeak courtyard) run on WW's own push/pull procs: R "Grab"
 // at the block (TP's button and prompt, ww_sw_turn.inc zm_push_wall_near), then
 // push / pull with the stick through TP's dBgS::PushPullCallBack. The blocks
-// set TP's push-pull keep flag while they slide; zm_pushpull_keep mirrors it so
+// set TP's push-pull keep flag while they slide; ZmPushpullKeep mirrors it so
 // he follows the block like TP Link.
 // Included in player_tu.cpp inside namespace ww.
 
@@ -10,8 +10,8 @@
 // near him that moves
 // ZM_DEV_MOVEBOX=type: a TP push/pull block (Obj_Movebox; 0 wood 1.5m, 1 stone
 // 1.5m, 6 grave; no path or switch) 200 in front of Link, squared to his facing
-// Called from ww_lab_setup.
-void ww_lab_pushblock(::daAlink_c* alink) {
+// Called from WwLabSetup.
+void WwLabPushblock(::daAlink_c* alink) {
   static bool s_spawned = false;
   if (const char* v = std::getenv("ZM_DEV_MOVEBOX"); v && !s_spawned) {
     s_spawned = true;
@@ -24,7 +24,7 @@ void ww_lab_pushblock(::daAlink_c* alink) {
     const fpc_ProcID id =
         ::fopAcM_create(::fpcNm_Obj_Movebox_e, param, &pos,
                         fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: push block spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
         int(id), param, pos.x, pos.y, pos.z);
   }
@@ -36,7 +36,7 @@ void ww_lab_pushblock(::daAlink_c* alink) {
   static int s_r = -1;
   const int r = ::dComIfGp_getRStatus();
   if (r != s_r) {
-    ::zm::dev("pushblock: R status {:#x} -> {:#x}", s_r, r);
+    ::zm::Dev("pushblock: R status {:#x} -> {:#x}", s_r, r);
   }
   s_r = r;
   struct Blk {
@@ -75,13 +75,13 @@ void ww_lab_pushblock(::daAlink_c* alink) {
             return nullptr;
           }
           *slot = {::fopAcM_GetID(a), a->current.pos};
-          ::zm::dev("pushblock: block {:#x} at ({:.0f}, {:.0f}, {:.0f})",
+          ::zm::Dev("pushblock: block {:#x} at ({:.0f}, {:.0f}, {:.0f})",
                     int(name), a->current.pos.x, a->current.pos.y,
                     a->current.pos.z);
           return nullptr;
         }
         if (slot->pos.abs(a->current.pos) >= 10.0f) {
-          ::zm::dev("pushblock: block {:#x} moved to ({:.0f}, {:.0f}, {:.0f})",
+          ::zm::Dev("pushblock: block {:#x} moved to ({:.0f}, {:.0f}, {:.0f})",
                     int(name), a->current.pos.x, a->current.pos.y,
                     a->current.pos.z);
           slot->pos = a->current.pos;

@@ -96,13 +96,13 @@ bool zm_midna_ztalk(daPy_lk_c* b) {
     ::fopAcM_orderTalkEvent(a, (fopAc_ac_c*)::daPy_py_c::getMidnaActor(), 0, 0);
   }
   a->field_0x35a0 = a->field_0x3594;
-  ::zm::dev("midna call: Z ({})", zhint != nullptr ? "hint" : "Midna");
+  ::zm::Dev("midna call: Z ({})", zhint != nullptr ? "hint" : "Midna");
   return true;
 }
 
-// Every frame he runs (ww_body_execute): TP's setDemoData counts the delay down
+// Every frame he runs (WwBodyExecute): TP's setDemoData counts the delay down
 // while events may start
-void zm_midna_tick(::daAlink_c* a) {
+void ZmMidnaTick(::daAlink_c* a) {
   if (a->mMidnaTalkDelayTimer != 0 && ::dComIfGp_getEvent()->isOrderOK()) {
     --a->mMidnaTalkDelayTimer;
   }

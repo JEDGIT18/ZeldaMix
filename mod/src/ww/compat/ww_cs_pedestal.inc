@@ -20,7 +20,7 @@
 // Here: the A trigger is his (TP's rule), TP's event runs TP Link and WW Link,
 // the event puppet, is drawn with:
 //  - stick: Wind Waker's own Master Sword pull (its demo animations, LkD
-//    "21_*", Demo21) timed to TP's phases (zm_ped_defaults; PEDSTICK tuning
+//    "21_*", Demo21) timed to TP's phases (ZmPedDefaults; PEDSTICK tuning
 //    lines), his sword in his hands, his shield on his back;
 //  - pull: WW's power-up raise (ANM_POWUP), then WW's own sheath
 //    (ww_cs_boss.inc PROC_UNEQUIP);
@@ -37,7 +37,7 @@ struct ZmPedRow {
   char lkd[40];
   f32 ww_from, scale;
 };
-// The stick table in use (zm_ped_defaults or the PEDSTICK lines) and its row
+// The stick table in use (ZmPedDefaults or the PEDSTICK lines) and its row
 // count.
 ZmPedRow s_ped_rows[8] = {};
 int s_ped_row_n = 0;
@@ -54,7 +54,7 @@ u32 s_ped_strike_at = 0xFFFFFFFF;  // the frame TP's "Strike" was shown
 bool s_ped_upper = false;  // his upper body on actiontaktrup (the rod revive)
 
 // the default stick table (PEDSTICK lines replace it)
-void zm_ped_defaults() {
+void ZmPedDefaults() {
   static bool s_done = false;
   if (s_done) {
     return;
@@ -79,8 +79,8 @@ void zm_ped_defaults() {
 
 // PEDSTICK=phase,tp_from,lkd,ww_from,scale (all lines: the table) /
 // PEDPULL=ww_anm_hex,rate (live tuning file)
-void zm_ped_read() {
-  zm_ped_defaults();
+void ZmPedRead() {
+  ZmPedDefaults();
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
   if (s_file == nullptr || (s_tick++ % 15) != 0) {
@@ -118,7 +118,7 @@ void zm_ped_read() {
 }
 
 // his sword in his hand (no draw animation: TP's event has it there)
-void zm_ped_sword(daPy_lk_c* b) {
+void ZmPedSword(daPy_lk_c* b) {
   if (b->mEquipItem == daPy_lk_c::daPyItem_SWORD_e || !b->checkSwordEquip()) {
     return;
   }
@@ -143,9 +143,9 @@ bool zm_pedestal_check(daPy_lk_c* b) {
               (fopAc_ac_c*)::fopAcM_SearchByName(::fpcNm_Obj_SwBallC_e)) {
         ::fopAcM_onSwitch(sw, 0x3d);
         ::fopAcM_onSwitch(sw, 0x3e);
-        ::zm::dev("lab: lbsw switches 0x3d + 0x3e on (Light Sword revive)");
+        ::zm::Dev("lab: lbsw switches 0x3d + 0x3e on (Light Sword revive)");
       } else {
-        ::zm::dev("lab: no lbsw pedestal here");
+        ::zm::Dev("lab: no lbsw pedestal here");
       }
       s_done = 1;
     }
@@ -178,7 +178,7 @@ bool zm_pedestal_check(daPy_lk_c* b) {
   }
   b->mNormalSpeed = 0.0f;
   b->speedF = 0.0f;
-  ::zm::dev("pedestal: Strike - {} stabMasterSword",
+  ::zm::Dev("pedestal: Strike - {} stabMasterSword",
             gate ? "Tag_Lv6Gate" : "Tag_KMsg type 3");
   return true;
 }
@@ -193,17 +193,17 @@ bool zm_pedestal_strike() { return s_ped_strike_at == u32(g_Counter.mTimer); }
 bool zm_shield_back(daPy_lk_c* b) {
   return (s_ped_shield_back &&
           b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e) ||
-         zm_horse_shield_back(b);
+         ZmHorseShieldBack(b);
 }
 
 // The event puppet (ww_puppet.inc): TP's stick / pull / revive procs. False:
 // not one of them.
-bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetPedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (tp == nullptr) {
     return false;
   }
-  zm_ped_read();
+  ZmPedRead();
   const bool fresh = tp_proc != s_ped_proc;
   s_ped_proc = tp_proc;
   if (tp_proc == ::daAlink_c::PROC_MASTER_SWORD_STICK ||
@@ -214,7 +214,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   const f32 tp_frame = tp->mUnderFrameCtrl[0].getFrame();
   if (tp_proc == ::daAlink_c::PROC_MASTER_SWORD_STICK) {
-    zm_ped_sword(b);
+    ZmPedSword(b);
     b->m34C2 = 0;
     // (TP: the hold after the stick)
     const int phase = tp->mProcVar2.field_0x300c != 0 ? 1 : 0;
@@ -228,15 +228,15 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       return true;
     }
     const ZmPedRow& r = s_ped_rows[row];
-    J3DAnmTransform* anm = zm_lkd_anim(r.lkd);
+    J3DAnmTransform* anm = ZmLkdAnim(r.lkd);
     if (anm == nullptr) {
       return true;
     }
     if (anm != s_ped_anm || puppet_anm != -2) {
       s_ped_anm = anm;
-      zm_cs_set_lkd(b, anm, 0.0f, 0.0f);
+      ZmCsSetLkd(b, anm, 0.0f, 0.0f);
       puppet_anm = -2;
-      ::zm::dev("pedestal: TP stick phase {} frame {:.0f} -> WW {} ({} frames)",
+      ::zm::Dev("pedestal: TP stick phase {} frame {:.0f} -> WW {} ({} frames)",
                 phase, tp_frame, r.lkd, int(anm->getFrameMax()));
     }
     const f32 end = f32(anm->getFrameMax());
@@ -253,7 +253,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL ||
       (tp_proc == ::daAlink_c::PROC_COPY_ROD_REVIVE &&
        tp->mDemo.getParam0() != 0)) {
-    zm_ped_sword(b);
+    ZmPedSword(b);
     b->m34C2 = 0;
     const int anm = tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                         ? s_ped_pull
@@ -265,7 +265,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                                 : 1.0f,
                             0.0f, -1, 5.0f);
       puppet_anm = anm;
-      ::zm::dev("pedestal: TP {} -> WW {:#x}",
+      ::zm::Dev("pedestal: TP {} -> WW {:#x}",
                 tp_proc == ::daAlink_c::PROC_MASTER_SWORD_PULL
                     ? "pull"
                     : "Light Sword revive",
@@ -290,7 +290,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
                           daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 5.0f);
       puppet_anm = daPy_lk_c::ANM_WAITS;
       s_ped_upper = true;
-      ::zm::dev("pedestal: TP rod revive -> WW baton actiontaktrup");
+      ::zm::Dev("pedestal: TP rod revive -> WW baton actiontaktrup");
     }
     return true;
   }
@@ -299,7 +299,7 @@ bool zm_puppet_pedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 
 // After his puppet frame (ww_puppet.inc): the baton in his left hand while TP's
 // rod revive runs
-void zm_pedestal_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
+void ZmPedestalPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
   if (s_ped_upper && tp->mProcID != ::daAlink_c::PROC_COPY_ROD_REVIVE) {
     s_ped_upper = false;
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, -1.0f);

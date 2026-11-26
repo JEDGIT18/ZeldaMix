@@ -8,7 +8,7 @@
 // transformation) take theirs first; every other TP Link voice comes here: his
 // nearest WW voice (daPy_lk_c::voiceStart numbers, sheets/ww_voices.json)
 // instead, or muted (traced once per id). His own WW voices never come this
-// way: mDoAud_linkVoiceStart -> zm::ww_voice -> ww_se_start (ww/sound.cpp, WW's
+// way: mDoAud_linkVoiceStart -> zm::WwVoice -> WwSeStart (ww/sound.cpp, WW's
 // own sound engine), not TP's. TP's cannons start TP Link's cannon yell
 // (CANON_JUMP) as a plain SE (mDoAud_seStart -> Z2SeMgr::seStart:
 // d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp, d_a_obj_scannon_ten.cpp): caught
@@ -260,7 +260,7 @@ constexpr VoiceRow kVoices[] = {
 // VS_GND_TUBA_A/B/C (procSwordPush): WW has no looping voice - all muted
 
 // Returns kVoices' row for TP voice `tp`, or null.
-const VoiceRow* find_row(u32 tp) {
+const VoiceRow* FindRow(u32 tp) {
   for (const VoiceRow& r : kVoices) {
     if (r.tp == tp) {
       return &r;
@@ -270,22 +270,22 @@ const VoiceRow* find_row(u32 tp) {
 }
 
 // Returns whether ZM_DEV_VOICETRACE (more voice traces) is set.
-bool trace_on() {
+bool TraceOn() {
   static const bool kTraceOn = std::getenv("ZM_DEV_VOICETRACE") != nullptr;
   return kTraceOn;
 }
 
 // dev: a muted id, once each
-void trace_muted(u32 tp, const char* name, const char* why, int tp_proc) {
+void TraceMuted(u32 tp, const char* name, const char* why, int tp_proc) {
   static std::vector<u32> s_seen;
-  if (!trace_on() &&
+  if (!TraceOn() &&
       std::find(s_seen.begin(), s_seen.end(), tp) != s_seen.end()) {
     return;
   }
   if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end()) {
     s_seen.push_back(tp);
   }
-  ::zm::dev("voices: TP voice {:#x} {} muted ({}; TP proc {:#x})", tp,
+  ::zm::Dev("voices: TP voice {:#x} {} muted ({}; TP proc {:#x})", tp,
             name ? name : "?", why, tp_proc);
 }
 
@@ -294,38 +294,38 @@ void trace_muted(u32 tp, const char* name, const char* why, int tp_proc) {
 // tp_sumo.cpp's Z2Creature::startCreatureVoice hook, for TP Link's mZ2Link
 // after the context mappers: true = handled (his WW voice played instead, or
 // muted) - TP's is not played
-bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
+bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   const char* why = nullptr;
   int proc0 = -1;
-  if (!ww_link_shown_for_voice(&why, &proc0)) {
-    if (trace_on()) {
-      ::zm::dev("voices: TP voice {:#x} plays as TP's (WW Link not shown)", tp);
+  if (!WwLinkShownForVoice(&why, &proc0)) {
+    if (TraceOn()) {
+      ::zm::Dev("voices: TP voice {:#x} plays as TP's (WW Link not shown)", tp);
     }
     return false;
   }
-  const VoiceRow* r = find_row(tp);
+  const VoiceRow* r = FindRow(tp);
   const char* name = r != nullptr ? r->name : nullptr;
   const int proc = a->mProcID;
   // TP's backflip off Epona (R+A: setHorseGetOff -> procBackJumpInit, in TP's
   // frame on her): his WW backflip (procBackJump_init, voice 7) takes over
-  // right after it (ww_horse.inc zm_horse_flip_start) and voices it
+  // right after it (ww_horse.inc ZmHorseFlipStart) and voices it
   if (why != nullptr && std::strcmp(why, "horse") == 0 &&
       proc == daAlink_c::PROC_BACK_JUMP &&
       (tp == static_cast<u32>(Z2SE_AL_V_BACKTEN) ||
        tp == static_cast<u32>(Z2SE_AL_V_BACKTEN_FREE))) {
-    ::zm::dev(
+    ::zm::Dev(
         "voices: TP voice {:#x} {} muted (his WW backflip off her voices it)",
         tp, name);
     return true;
   }
   // thrown out of a Goron / goat catch (TP's procCoLargeDamageInit in a catch
   // proc's frame): his WW large damage takes it right after (ww_goroncatch.inc
-  // zm_goroncatch_after -> procLargeDamage_init, voice 3)
+  // ZmGoroncatchAfter -> procLargeDamage_init, voice 3)
   if ((proc0 == daAlink_c::PROC_GORON_MOVE ||
        proc0 == daAlink_c::PROC_GOAT_CATCH ||
        proc0 == daAlink_c::PROC_GOAT_MOVE) &&
       proc == daAlink_c::PROC_LARGE_DAMAGE) {
-    ::zm::dev("voices: TP voice {:#x} {} muted (his WW large damage voices it)",
+    ::zm::Dev("voices: TP voice {:#x} {} muted (his WW large damage voices it)",
               tp, name);
     return true;
   }
@@ -340,19 +340,19 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
           !a->checkNoResetFlg0(daPy_py_c::FLG0_SWIM_UP) ||
           (dComIfGp_getOxygenShowFlag() && dComIfGp_getNowOxygen() == 0)));
     if (underwater) {
-      ::zm::ww_voice(23, pos, reverb);
-      ::zm::dev(
+      ::zm::WwVoice(23, pos, reverb);
+      ::zm::Dev(
           "voices: TP voice {:#x} {} -> WW voice 23 (underwater death, TP proc {:#x}, {})",
           tp, name ? name : "?", proc, why ? why : "outside Link's frames");
       return true;
     }
   }
   if (r == nullptr || r->ww < 0) {
-    trace_muted(tp, name, r == nullptr ? "no WW voice" : "table: muted", proc);
+    TraceMuted(tp, name, r == nullptr ? "no WW voice" : "table: muted", proc);
     return true;
   }
-  ::zm::ww_voice(static_cast<u32>(r->ww), pos, reverb);
-  ::zm::dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp,
+  ::zm::WwVoice(static_cast<u32>(r->ww), pos, reverb);
+  ::zm::Dev("voices: TP voice {:#x} {} -> WW voice {} (TP proc {:#x}, {})", tp,
             name, static_cast<int>(r->ww), proc,
             why ? why : "outside Link's frames");
   return true;
@@ -360,16 +360,16 @@ bool tp_voice_catch_all(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
 
 // ... and Z2Creature::startCreatureVoiceLevel (TP's looping lines): true =
 // muted
-bool tp_voice_level_catch_all(daAlink_c* a, u32 tp) {
+bool TpVoiceLevelCatchAll(daAlink_c* a, u32 tp) {
   const char* why = nullptr;
   int proc0 = -1;
-  if (!ww_link_shown_for_voice(&why, &proc0)) {
+  if (!WwLinkShownForVoice(&why, &proc0)) {
     return false;
   }
   static std::vector<u32> s_seen;
   if (std::find(s_seen.begin(), s_seen.end(), tp) == s_seen.end()) {
     s_seen.push_back(tp);
-    ::zm::dev(
+    ::zm::Dev(
         "voices: TP looping voice {:#x} muted (no WW looping voice; TP proc {:#x})",
         tp, static_cast<int>(a->mProcID));
   }
@@ -379,13 +379,13 @@ bool tp_voice_level_catch_all(daAlink_c* a, u32 tp) {
 namespace {
 // TP Link's lines started as plain SEs (the cannons' CANON_JUMP): the same,
 // while he is shown
-bool on_se_start_impl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info,
-                      s8 reverb, f32 pitch, f32 vol, f32 pan, f32 dolby, u8 u) {
+bool OnSeStartImpl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info,
+                   s8 reverb, f32 pitch, f32 vol, f32 pan, f32 dolby, u8 u) {
   const u32 v = id != nullptr ? static_cast<u32>(*id) : 0;
   if (v >= static_cast<u32>(Z2SE_AL_V_ATTACK_S) &&
       v <= static_cast<u32>(Z2SE_WL_V_TITLE_HOWL)) {
     daAlink_c* a = daAlink_getAlinkActorClass();
-    if (a != nullptr && tp_voice_catch_all(a, v, reverb, pos)) {
+    if (a != nullptr && TpVoiceCatchAll(a, v, reverb, pos)) {
       return false;
     }
   }
@@ -393,9 +393,9 @@ bool on_se_start_impl(Z2SeMgr* m, JAISoundID* id, const Vec* pos, u32 info,
                             u);
 }
 
-// Hook of Z2SeMgr::seStart: on_se_start_impl with the hook's arguments.
-void on_se_start(ModContext*, void* args, void* retval, void*) {
-  const bool r = on_se_start_impl(
+// Hook of Z2SeMgr::seStart: OnSeStartImpl with the hook's arguments.
+void OnSeStart(ModContext*, void* args, void* retval, void*) {
+  const bool r = OnSeStartImpl(
       mods::arg<Z2SeMgr*>(args, 0), mods::arg<JAISoundID*>(args, 1),
       mods::arg<const Vec*>(args, 2), mods::arg<u32>(args, 3),
       mods::arg<s8>(args, 4), mods::arg<f32>(args, 5), mods::arg<f32>(args, 6),
@@ -406,9 +406,9 @@ void on_se_start(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-// (tp_sumo.cpp install_sumo_hooks)
-void install_voice_se_hook() {
-  if (mods::hook::replace<SeMgrStart>(on_se_start) != MOD_OK) {
+// (tp_sumo.cpp InstallSumoHooks)
+void InstallVoiceSeHook() {
+  if (mods::hook::replace<SeMgrStart>(OnSeStart) != MOD_OK) {
     mods::log::warn("voices: no Z2SeMgr::seStart hook");
   }
 }

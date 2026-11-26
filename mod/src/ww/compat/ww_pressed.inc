@@ -18,7 +18,7 @@
 // Included in player_tu.cpp inside namespace ww.
 
 // Before his execute (ww_body.inc)
-void zm_pressed_pre(daPy_lk_c* b) {
+void ZmPressedPre(daPy_lk_c* b) {
   static bool s_on = false;  // he lies under TP's press
   // the flag came while he lay from another blow (TP: no press; gone with that
   // proc)
@@ -50,7 +50,7 @@ void zm_pressed_pre(daPy_lk_c* b) {
       a->offNoResetFlg2(::daPy_py_c::FLG2_PRESSED_DAMAGE);
     }
     s_on = false;
-    ::zm::dev("pressed: released (TP flag {}, proc {:#x}), WW gets up",
+    ::zm::Dev("pressed: released (TP flag {}, proc {:#x}), WW gets up",
               int(flag), int(b->mCurProc));
     return;
   }
@@ -80,7 +80,7 @@ void zm_pressed_pre(daPy_lk_c* b) {
   b->voiceStart(3);  // TP's DAMAGE_COMIC line (tp_voices.cpp)
   b->seStartOnlyReverb(JA_SE_LK_DAMAGE_LARGE);
   s_on = true;
-  ::zm::dev(
+  ::zm::Dev(
       "pressed: TP press at ({:.0f}, {:.0f}, {:.0f}) angle {:#x} - WW down on his back",
       a->field_0x3744.x, a->field_0x3744.y, a->field_0x3744.z,
       int(u16(a->field_0x3104)));

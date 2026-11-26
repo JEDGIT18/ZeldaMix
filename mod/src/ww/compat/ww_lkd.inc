@@ -7,7 +7,7 @@
 
 // A WW demo animation by name (converted from LkD00 / LkD01: lkd/<name>.bck),
 // loaded once into his resource heap. nullptr: not converted.
-J3DAnmTransform* zm_lkd_anim(const char* name) {
+J3DAnmTransform* ZmLkdAnim(const char* name) {
   struct Entry {
     char name[40];
     J3DAnmTransform* anm;
@@ -20,12 +20,12 @@ J3DAnmTransform* zm_lkd_anim(const char* name) {
     }
   }
   J3DAnmTransform* anm = nullptr;
-  if (u8* data = ::zm::ww_res_load(std::string("lkd/") + name + ".bck")) {
-    JKRHeap* old = ::zm::ww_res_heap()->becomeCurrentHeap();
+  if (u8* data = ::zm::WwResLoad(std::string("lkd/") + name + ".bck")) {
+    JKRHeap* old = ::zm::WwResHeap()->becomeCurrentHeap();
     anm = (J3DAnmTransform*)J3DAnmLoaderDataBase::load(data);
     old->becomeCurrentHeap();
   }
-  ::zm::dev("cs: WW demo animation {} {}", name, anm ? "loaded" : "MISSING");
+  ::zm::Dev("cs: WW demo animation {} {}", name, anm ? "loaded" : "MISSING");
   if (s_n < 16) {
     std::snprintf(s_cache[s_n].name, sizeof(s_cache[0].name), "%s", name);
     s_cache[s_n++].anm = anm;
@@ -35,7 +35,7 @@ J3DAnmTransform* zm_lkd_anim(const char* name) {
 
 // His body on a WW demo animation, as WW's dProcTool sets one (both halves, no
 // blend partner)
-void zm_cs_set_lkd(daPy_lk_c* b, J3DAnmTransform* anm, f32 rate, f32 from) {
+void ZmCsSetLkd(daPy_lk_c* b, J3DAnmTransform* anm, f32 rate, f32 from) {
   b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(0, 1.0f);
   b->m_pbCalc[daPy_lk_c::PART_UPPER_e]->setRatio(1, 0.0f);
   b->m_pbCalc[daPy_lk_c::PART_UNDER_e]->setRatio(0, 1.0f);

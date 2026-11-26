@@ -17,7 +17,7 @@
 #pragma comment(lib, "dbghelp.lib")
 
 namespace zm {
-void dev_write(const std::string& line);  // devlog.cpp
+void DevWrite(const std::string& line);  // devlog.cpp
 
 namespace {
 // steady-clock ms when the watched call began, 0 = not in one
@@ -28,7 +28,7 @@ std::atomic<int> g_dumps{0};
 const char* g_dir = nullptr;
 
 // Returns the steady clock in milliseconds.
-int64_t now_ms() {
+int64_t NowMs() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::steady_clock::now().time_since_epoch())
       .count();
@@ -36,12 +36,12 @@ int64_t now_ms() {
 
 // The watchdog thread's loop (never returns): every 50 ms, a minidump if the
 // watched call has run 400 ms or more; one per call, at most 3 in all.
-void watch() {
+void Watch() {
   int64_t dumped_for = 0;
   for (;;) {
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     const int64_t since = g_since.load();
-    if (since == 0 || since == dumped_for || now_ms() - since < 400 ||
+    if (since == 0 || since == dumped_for || NowMs() - since < 400 ||
         g_dumps.load() >= 3) {
       continue;
     }
@@ -60,25 +60,25 @@ void watch() {
                                    MiniDumpWithIndirectlyReferencedMemory),
         nullptr, nullptr, nullptr);
     CloseHandle(f);
-    dev_write("SLOW: stall dump " + path + (ok ? " written" : " FAILED"));
+    DevWrite("SLOW: stall dump " + path + (ok ? " written" : " FAILED"));
   }
 }
 }  // namespace
 
 // Around the call to watch (WW Link's execute).
-void dev_stall_begin() {
+void DevStallBegin() {
   static const bool kDevStallDumpOn = [] {
     g_dir = std::getenv("ZM_DEV_STALLDUMP");
     if (g_dir && *g_dir) {
-      std::thread(watch).detach();
+      std::thread(Watch).detach();
     }
     return g_dir && *g_dir;
   }();
   if (kDevStallDumpOn) {
-    g_since.store(now_ms());
+    g_since.store(NowMs());
   }
 }
 
-void dev_stall_end() { g_since.store(0); }
+void DevStallEnd() { g_since.store(0); }
 
 }  // namespace zm

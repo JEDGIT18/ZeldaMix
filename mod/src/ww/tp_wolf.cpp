@@ -3,7 +3,7 @@
 // d_a_alink_dusk.cpp) checks TP Link's state - his mode flags, ground, Z button
 // - which TP's execute keeps and which is stale while WW Link plays. While he
 // plays, TP's own function runs on TP Link with his state mirrored
-// (ww::zm_wolf_quick); otherwise (TP runs Link: the wolf) it runs as it is.
+// (ww::ZmWolfQuick); otherwise (TP runs Link: the wolf) it runs as it is.
 
 #include "mod.hpp"
 
@@ -30,16 +30,16 @@ namespace {
 // WW Link ran Link last frame (the combos run before Link's execute)
 bool s_ww_ran = false;
 
-// TP's own handleQuickTransform, handed to zm_wolf_quick.
-void orig_quick(daAlink_c* a) { AlinkQuickTransform::g_orig(a); }
+// TP's own handleQuickTransform, handed to ZmWolfQuick.
+void OrigQuick(daAlink_c* a) { AlinkQuickTransform::g_orig(a); }
 
 // Replaces daAlink_c::handleQuickTransform: TP's own function, with WW Link's
 // state mirrored when he ran last frame.
-void on_quick_transform(ModContext*, void* args, void*, void*) {
+void OnQuickTransform(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   ww::daPy_lk_c* b = ww_body();
   if (s_ww_ran && b != nullptr) {
-    ww::zm_wolf_quick(a, b, orig_quick);
+    ww::ZmWolfQuick(a, b, OrigQuick);
   } else {
     AlinkQuickTransform::g_orig(a);
   }
@@ -49,7 +49,7 @@ void on_quick_transform(ModContext*, void* args, void*, void*) {
 // Dusklight's Quick Transform setting (R+Y) is on (was for his carry R; since
 // TP's carry controls R does nothing while he carries - ww_grab.inc
 // zm_carry_next_action - kept for lab checks)
-bool ww_quick_transform_on() {
+bool WwQuickTransformOn() {
   using Fn = dusk::UserSettings& (*)();
   static Fn s_fn = reinterpret_cast<Fn>(DuskGetSettings::resolved_target());
   return s_fn != nullptr && s_fn().game.enableQuickTransform.getValue();
@@ -57,7 +57,7 @@ bool ww_quick_transform_on() {
 
 // Dusklight's Fast Iron Boots setting (TP setStickData: no heavy stick factor -
 // ww_bootswater.inc)
-bool ww_fast_iron_boots_on() {
+bool WwFastIronBootsOn() {
   using Fn = dusk::UserSettings& (*)();
   static Fn s_fn = reinterpret_cast<Fn>(DuskGetSettings::resolved_target());
   return s_fn != nullptr && s_fn().game.enableFastIronBoots.getValue();
@@ -65,15 +65,15 @@ bool ww_fast_iron_boots_on() {
 
 // After each of Link's frames (hooks.cpp): who ran him, and TP's forced change
 // on his frames
-void ww_wolf_frame(daAlink_c* a) {
-  s_ww_ran = ww_link_active();
+void WwWolfFrame(daAlink_c* a) {
+  s_ww_ran = WwLinkActive();
   if (s_ww_ran && ww_body() != nullptr) {
-    ww::zm_wolf_after_ww(a, ww_body());
+    ww::ZmWolfAfterWw(a, ww_body());
   }
 }
 
-ModResult install_wolf_hooks(ModError* error) {
-  if (mods::hook::replace<AlinkQuickTransform>(on_quick_transform) != MOD_OK) {
+ModResult InstallWolfHooks(ModError* error) {
+  if (mods::hook::replace<AlinkQuickTransform>(OnQuickTransform) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::handleQuickTransform");
   }

@@ -31,7 +31,7 @@ ConvertReport convert_all(const std::string& game_dir,
                           const std::string& out_dir, const Progress& progress);
 
 // True when out_dir holds a conversion made by this converter version.
-bool cache_is_current(const std::string& out_dir);
+bool CacheIsCurrent(const std::string& out_dir);
 
 // Single-asset conversions (sheets/assets.json parser column).
 // Each reads the dump again and throws on failure. conv_fmdl_to_bdl returns a

@@ -29,18 +29,18 @@ namespace zm {
 namespace {
 // Replaces daAlink_c::setRollJump: TP's own runs first; while WW Link plays,
 // its flag is cleared again and the launch goes to him.
-void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
+void OnSetRollJump(ModContext*, void* args, void* retval, void*) {
   daAlink_c* self = mods::arg<daAlink_c*>(args, 0);
   const f32 h = mods::arg<f32>(args, 1);
   const f32 v = mods::arg<f32>(args, 2);
   const s16 angle = mods::arg<s16>(args, 3);
   int r = AlinkSetRollJump::g_orig(self, h, v, angle);
-  if (ww_link_active()) {
+  if (WwLinkActive()) {
     // TP clears its end-reset flags at the end of its execute, which doesn't
     // run for WW Link: a stale ERFLG0_UNK_100 would launch TP Link at the next
     // hand-over
     self->mEndResetFlg0 &= ~static_cast<u32>(daPy_py_c::ERFLG0_UNK_100);
-    ww::zm_roll_jump_request(h, v, angle);
+    ww::ZmRollJumpRequest(h, v, angle);
   }
   if (retval) {
     *static_cast<int*>(retval) = r;
@@ -50,7 +50,7 @@ void on_set_roll_jump(ModContext*, void* args, void* retval, void*) {
 // dev: ZM_DEV_GRASTONE=1 - a hostile trail Goron (mode 2) within 700 of Link
 // curls up where it stands, by its own code (modeChangeCheck: what it does
 // after a roll stops), so the launch can be tested on its own
-void on_gra_execute_dev(ModContext*, void* args, void* retval, void*) {
+void OnGraExecuteDev(ModContext*, void* args, void* retval, void*) {
   daObj_GrA_c* g = mods::arg<daObj_GrA_c*>(args, 0);
   int r = GraExecuteDev::g_orig(g, mods::arg<Mtx**>(args, 1));
   if (retval) {
@@ -62,7 +62,7 @@ void on_gra_execute_dev(ModContext*, void* args, void* retval, void*) {
     g->field_0x2030 = 0;
     g->speedF = 0.0f;
     if (g->modeChangeCheck()) {
-      zm::dev("lab: Goron curled up at ({:.0f}, {:.0f}, {:.0f})",
+      zm::Dev("lab: Goron curled up at ({:.0f}, {:.0f}, {:.0f})",
               g->current.pos.x, g->current.pos.y, g->current.pos.z);
     }
   }
@@ -71,13 +71,13 @@ void on_gra_execute_dev(ModContext*, void* args, void* retval, void*) {
 
 // Installs the setRollJump hook, and the Goron lab hook only with
 // ZM_DEV_GRASTONE set.
-ModResult install_launch_hooks(ModError* error) {
-  if (mods::hook::replace<AlinkSetRollJump>(on_set_roll_jump) != MOD_OK) {
+ModResult InstallLaunchHooks(ModError* error) {
+  if (mods::hook::replace<AlinkSetRollJump>(OnSetRollJump) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::setRollJump");
   }
   if (std::getenv("ZM_DEV_GRASTONE") != nullptr &&
-      mods::hook::replace<GraExecuteDev>(on_gra_execute_dev) != MOD_OK) {
+      mods::hook::replace<GraExecuteDev>(OnGraExecuteDev) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daObj_GrA_c::Execute");
   }

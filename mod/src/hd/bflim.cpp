@@ -7,7 +7,7 @@ namespace hd {
 namespace {
 // BFLIM format byte -> GX2 surface format (only what the HUD textures use so
 // far)
-uint32_t gx2_format_of(uint8_t f) {
+uint32_t Gx2FormatOf(uint8_t f) {
   switch (f) {
     // 20 = RGBA8 sRGB (item icons): same bytes, kept as stored
     case 9:
@@ -27,7 +27,7 @@ uint32_t gx2_format_of(uint8_t f) {
 }
 }  // namespace
 
-BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override) {
+BflimImage BflimDecode(const Bytes& file, uint32_t pitch_override) {
   if (file.size() < 0x28) {
     throw FormatError("BFLIM: too small");
   }
@@ -38,23 +38,23 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override) {
   }
   const uint8_t* im = foot + 0x14;
   Gx2Surface s;
-  s.width = be16(im + 0x08);
-  s.height = be16(im + 0x0A);
-  s.alignment = be16(im + 0x0C);
+  s.width = Be16(im + 0x08);
+  s.height = Be16(im + 0x0A);
+  s.alignment = Be16(im + 0x0C);
   const uint8_t fmt = im[0x0E];
   const uint8_t tile_swizzle = im[0x0F];
-  s.image_size = be32(im + 0x10);
-  s.format = gx2_format_of(fmt);
+  s.image_size = Be32(im + 0x10);
+  s.format = Gx2FormatOf(fmt);
   s.tile_mode = tile_swizzle & 0x1F;
   s.swizzle = static_cast<uint32_t>(tile_swizzle >> 5) << 8;
   if (s.image_size > file.size()) {
     throw FormatError("BFLIM: image size past file");
   }
   s.image = file.data();
-  const bool bc = gx2_is_bcn(s.format);
+  const bool bc = Gx2IsBcn(s.format);
   const uint32_t w_e = bc ? (s.width + 3) / 4 : s.width;
   const uint32_t h_e = bc ? (s.height + 3) / 4 : s.height;
-  const uint32_t bytes = gx2_bpp(s.format) / 8;
+  const uint32_t bytes = Gx2Bpp(s.format) / 8;
   if (pitch_override) {
     s.pitch = pitch_override;
   } else {
@@ -67,13 +67,13 @@ BflimImage bflim_decode(const Bytes& file, uint32_t pitch_override) {
       s.pitch = w_e;
     }
   }
-  const Bytes lin = gx2_untile(s);
+  const Bytes lin = Gx2Untile(s);
   BflimImage out;
   out.width = s.width;
   out.height = s.height;
   if (bc) {
-    out.rgba = bcn_decode_rgba8(lin, s.format, s.width, s.height);
-    if (gx2_base_format(s.format) == GX2_FMT_BC5) {
+    out.rgba = BcnDecodeRgba8(lin, s.format, s.width, s.height);
+    if (Gx2BaseFormat(s.format) == GX2_FMT_BC5) {
       for (size_t i = 0; i + 3 < out.rgba.size(); i += 4) {
         const uint8_t l = out.rgba[i], a = out.rgba[i + 1];
         out.rgba[i] = out.rgba[i + 1] = out.rgba[i + 2] = l;

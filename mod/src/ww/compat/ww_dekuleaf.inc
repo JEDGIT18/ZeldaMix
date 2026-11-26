@@ -12,7 +12,7 @@ namespace zm {
 // Reads the tuning file (ZM_DEV_LANTERN_FILE) on every 15th call and applies a
 // new LEAFDROP line to both WW Link and `alink`. With ZM_DEV_GLIDETRACE set it
 // also traces his held item's model while he glides.
-void leaf_lab(::daAlink_c* alink) {
+void LeafLab(::daAlink_c* alink) {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_n = 0;
   static std::string s_last;
@@ -22,7 +22,7 @@ void leaf_lab(::daAlink_c* alink) {
   if (std::getenv("ZM_DEV_GLIDETRACE") &&
       g_body->mCurProc == ww::daPy_lk_c::daPyProc_FAN_GLIDE_e) {
     J3DModel* m = g_body->mpEquipItemModel;
-    ::zm::dev(
+    ::zm::Dev(
         "glide: equip {:#x} model {} joints {} base ({:.0f}, {:.0f}, {:.0f}) j0 ({:.0f}, {:.0f}, {:.0f}) scale {:.2f}",
         int(g_body->mEquipItem), (void*)m,
         m ? int(m->getModelData()->getJointNum()) : -1,
@@ -61,7 +61,7 @@ void leaf_lab(::daAlink_c* alink) {
     if (yaw >= 0.0f) {
       g_body->shape_angle.y = g_body->current.angle.y = s16(yaw * 182.044f);
     }
-    ::zm::dev("lab: leaf drop at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
+    ::zm::Dev("lab: leaf drop at ({:.0f}, {:.0f}, {:.0f})", p.x, p.y, p.z);
     break;
   }
   std::fclose(f);

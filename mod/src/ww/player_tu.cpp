@@ -51,9 +51,9 @@
 #include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
 // ww/tp_wolf.cpp: Dusklight's Quick Transform setting (ww_wolf.inc)
 namespace zm {
-bool ww_quick_transform_on();
+bool WwQuickTransformOn();
 // ww/tp_wolf.cpp: Dusklight's Fast Iron Boots setting (ww_bootswater.inc).
-bool ww_fast_iron_boots_on();
+bool WwFastIronBootsOn();
 }  // namespace zm
 // TP's Master Sword pedestals (ww_cs_pedestal.inc)
 #include "d/actor/d_a_tag_Lv6Gate.h"
@@ -92,9 +92,9 @@ bool ww_fast_iron_boots_on();
 
 namespace zm {
 // link/hd_link.cpp (ww_lantern.inc)
-void lantern_light_set(bool on, const float* flame, const float* at);
+void LanternLightSet(bool on, const float* flame, const float* at);
 // link/hd_link.cpp (ZM_DEV_MATDUMP)
-void dev_mat_dump(J3DModelData* data, const char* who);
+void DevMatDump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {
 #include "ww/compat/ww_only.inc"
@@ -130,8 +130,8 @@ int zm_bomb_num(int btn);     // ww_bomb.inc
 void zm_bomb_use(int btn);    // ww_bomb.inc
 bool zm_bombs_full(int btn);  // ww_bomb.inc
 // ww_bomb.inc: at the start of his execute, starts a queued bomb put-down.
-void zm_bomb_put_start(daPy_lk_c* link);  // ww_bomb.inc
-f32 zm_tp_bomb_damage();  // ww_bomb.inc: TP's bomb damage on him
+void ZmBombPutStart(daPy_lk_c* link);  // ww_bomb.inc
+f32 zm_tp_bomb_damage();               // ww_bomb.inc: TP's bomb damage on him
 // ww_sw_swchain.inc: R takes a TP chain switch
 bool zm_swchain_check(daPy_lk_c* link);
 // ww_whistle.inc: A picks a reed of TP's call grass

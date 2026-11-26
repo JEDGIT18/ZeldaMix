@@ -16,7 +16,7 @@ J3DModel* s_crod_baton = nullptr;
 constexpr Vec kCrodLocalBall = {81.0f, -12.5f, -12.0f};
 
 // TP's rod placed so its ball point is the baton's tip (his hand's orientation)
-void zm_crod_place(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmCrodPlace(daPy_lk_c* b, ::daAlink_c* a) {
   MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   mDoMtx_stack_c::copy(hand);
   mDoMtx_stack_c::transM(g_zm_crod_tip[0] - kCrodLocalBall.x,
@@ -40,7 +40,7 @@ bool s_crod_probe = false;  // the probe is set
 bool s_crod_lock = false;   // it touches something the rod takes
 // Sets the sight probe on TP Link's first rod capsule while he aims with the
 // rod's power and its ball, and takes it off after.
-void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmCrodProbe(daPy_lk_c* b, ::daAlink_c* a) {
   const bool on = b->mCurProc == daPy_lk_c::daPyProc_ZM_CROD_SUBJECT_e &&
                   a->checkCopyRodTopUse() &&
                   a->mItemAcKeep.getActor() != nullptr;
@@ -75,7 +75,7 @@ void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
     const bool hit = a->mAtCps[0].ChkAtHit();  // (the last frame's probe)
     if (hit != s_crod_lock) {
       fopAc_ac_c* ac = hit ? a->mAtCps[0].GetAtHitAc() : nullptr;
-      ::zm::dev("dominion rod: sight {} (actor {:#x})", hit ? "locked" : "free",
+      ::zm::Dev("dominion rod: sight {} (actor {:#x})", hit ? "locked" : "free",
                 ac != nullptr ? int(fopAcM_GetName(ac)) : -1);
     }
     s_crod_lock = hit;
@@ -97,10 +97,10 @@ void zm_crod_probe(daPy_lk_c* b, ::daAlink_c* a) {
 }
 
 // Sets TP Link's rod capsule each frame: the sight probe while he aims, else
-// the swing capsule along his baton (see the note above zm_crod_probe) in
+// the swing capsule along his baton (see the note above ZmCrodProbe) in
 // the swing's hit frames.
-void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
-  zm_crod_probe(b, a);
+void ZmCrodUpdateAt(daPy_lk_c* b, ::daAlink_c* a) {
+  ZmCrodProbe(b, a);
   if (s_crod_probe) {
     return;
   }
@@ -113,7 +113,7 @@ void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
       a->mProcVar3.field_0x300e != 0) {
     if (a->mAtCps[0].ChkAtHit()) {
       fopAc_ac_c* hit_ac = a->mAtCps[0].GetAtHitAc();
-      ::zm::dev("dominion rod: swing hit actor {:#x} (shield {})",
+      ::zm::Dev("dominion rod: swing hit actor {:#x} (shield {})",
                 hit_ac ? int(fopAcM_GetName(hit_ac)) : -1,
                 a->mAtCps[0].ChkAtShieldHit() ? 1 : 0);
     }
@@ -130,7 +130,7 @@ void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
     }
     if (a->mAtCps[0].ChkAtHit()) {
       fopAc_ac_c* hit_ac = a->mAtCps[0].GetAtHitAc();
-      ::zm::dev("dominion rod: swing hit actor {:#x} (shield {})",
+      ::zm::Dev("dominion rod: swing hit actor {:#x} (shield {})",
                 hit_ac ? int(fopAcM_GetName(hit_ac)) : -1,
                 a->mAtCps[0].ChkAtShieldHit() ? 1 : 0);
     }
@@ -142,12 +142,12 @@ void zm_crod_update_at(daPy_lk_c* b, ::daAlink_c* a) {
 // Another item comes out: the TP item TP Link holds for him goes the TP way
 // (deleteEquipItem: its model and its actor - the Dominion Rod's light ball
 // stayed floating when the Ball and Chain came out, user)
-void zm_tp_item_clear(::daAlink_c* a, u8 keep) {
+void ZmTpItemClear(::daAlink_c* a, u8 keep) {
   if (a == nullptr || a->mEquipItem == ::dItemNo_NONE_e ||
       a->mEquipItem == keep) {
     return;
   }
-  ::zm::dev("tp item {:#x} put away for {:#x}", int(a->mEquipItem), int(keep));
+  ::zm::Dev("tp item {:#x} put away for {:#x}", int(a->mEquipItem), int(keep));
   a->deleteEquipItem(FALSE, FALSE);
 }
 
@@ -157,8 +157,8 @@ bool zm_crod_out() {
          a->mHeldItemModel != nullptr;
 }
 
-// his draw list (ww_body_draw_list): the baton while the rod is out
-J3DModel* zm_crod_model(daPy_lk_c* b) {
+// his draw list (WwBodyDrawList): the baton while the rod is out
+J3DModel* ZmCrodModel(daPy_lk_c* b) {
   (void)b;
   return zm_crod_out() ? s_crod_baton : nullptr;
 }
@@ -200,27 +200,27 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
     b->initModel(&s_crod_baton, dRes_INDEX_LINK_BDL_TAKT_e, 0x37221222);
     mDoExt_setCurrentHeap(old_heap);
   }
-  zm_tp_item_clear(a, ::dItemNo_COPY_ROD_e);
+  ZmTpItemClear(a, ::dItemNo_COPY_ROD_e);
   a->current.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
   a->mEquipItem = ::dItemNo_COPY_ROD_e;
   // TP setItemModel: its rod (hit capsule, colour brk) on TP Link
   a->setCopyRodModel();
-  zm_crod_place(b, a);
+  ZmCrodPlace(b, a);
   // TP setItemActor: its light ball
   fopAc_ac_c* ball =
       ::fopAcM_fastCreate(::fpcNm_CROD_e, 0, &a->current.pos, -1, nullptr,
                           nullptr, -1, nullptr, nullptr);
   if (ball == nullptr) {
     a->deleteEquipItem(FALSE, FALSE);
-    ::zm::dev("dominion rod: no light ball");
+    ::zm::Dev("dominion rod: no light ball");
     return FALSE;
   }
   a->mItemAcKeep.setData(ball);
   a->field_0x2f94 = 2;
   b->mReadyItemBtn = btn;
   b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-  ::zm::dev("dominion rod: out (power {})", a->checkCopyRodTopUse() ? 1 : 0);
+  ::zm::Dev("dominion rod: out (power {})", a->checkCopyRodTopUse() ? 1 : 0);
   return FALSE;
 }
 
@@ -239,19 +239,19 @@ bool zm_crod_do_status(daPy_lk_c* b) {
 
 // A "Put away" (via zm_lantern_put_away): the rod and its ball go (TP
 // deleteEquipItem)
-bool zm_crod_put_away(daPy_lk_c* b) {
+bool ZmCrodPutAway(daPy_lk_c* b) {
   (void)b;
   if (!zm_crod_out()) {
     return false;
   }
   ::daAlink_getAlinkActorClass()->deleteEquipItem(TRUE, FALSE);
-  ::zm::dev("dominion rod: put away");
+  ::zm::Dev("dominion rod: put away");
   return true;
 }
 
 // After his execute: TP Link's state follows his, the baton in his hand, TP's
 // rod at its tip
-void zm_crod_frame(daPy_lk_c* b) {
+void ZmCrodFrame(daPy_lk_c* b) {
   if (!zm_crod_out()) {
     return;
   }
@@ -259,7 +259,7 @@ void zm_crod_frame(daPy_lk_c* b) {
   // another of his items came out: the rod goes
   if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
     a->deleteEquipItem(FALSE, FALSE);
-    ::zm::dev("dominion rod: put away for his item {:#x}", int(b->mEquipItem));
+    ::zm::Dev("dominion rod: put away for his item {:#x}", int(b->mEquipItem));
     return;
   }
   a->current.pos = b->current.pos;
@@ -271,8 +271,8 @@ void zm_crod_frame(daPy_lk_c* b) {
     s_crod_baton->setBaseTRMtx(b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e));
     s_crod_baton->calc();
   }
-  zm_crod_place(b, a);
-  zm_crod_update_at(b, a);
+  ZmCrodPlace(b, a);
+  ZmCrodUpdateAt(b, a);
   // the statue copies TP Link's speed and its animation's own movement
   // (daCstatue_c::setAnime): his
   a->speed = b->speed;
@@ -281,7 +281,7 @@ void zm_crod_frame(daPy_lk_c* b) {
   static fopAc_ac_c* s_ctrl = nullptr;
   fopAc_ac_c* ctrl = a->getCopyRodControllActor();
   if (ctrl != s_ctrl) {
-    ::zm::dev("dominion rod: {} (actor {:#x})",
+    ::zm::Dev("dominion rod: {} (actor {:#x})",
               ctrl ? "controlling" : "control ended",
               ctrl ? int(fopAcM_GetName(ctrl)) : -1);
     s_ctrl = ctrl;
@@ -292,7 +292,7 @@ void zm_crod_frame(daPy_lk_c* b) {
   if (ctrl != nullptr && b->doTrigger() &&
       dComIfGp_getDoStatus() == dActStts_STOP_e) {
     ((::daCrod_c*)a->mCopyRodAcKeep.getActor())->offControll();
-    ::zm::dev("dominion rod: statue let go (A)");
+    ::zm::Dev("dominion rod: statue let go (A)");
   }
   // his hold while it controls (TP: RODD; user's pick: WW's baton held down at
   // his side)
@@ -350,7 +350,7 @@ bool zm_crod_throw(daPy_lk_c* b) {
   if (b->mAcch.ChkGroundHit()) {
     b->procWait_init();
   }
-  ::zm::dev("dominion rod: thrown (power {}, reach {:.0f})",
+  ::zm::Dev("dominion rod: thrown (power {}, reach {:.0f})",
             a->checkCopyRodTopUse() ? 1 : 0, a->mSearchBallScale);
   return true;
 }
@@ -370,7 +370,7 @@ BOOL daPy_lk_c::procZmCrodSubject_init() {
   setSingleMoveAnime(ANM_ATNRS, 0.0f, 0.0f, -1, m_HIO->mBasic.m.field_0xC);
   dComIfGp_setPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e);
   current.angle.y = shape_angle.y;
-  ::zm::dev("dominion rod: aiming");
+  ::zm::Dev("dominion rod: aiming");
   return true;
 }
 
@@ -422,7 +422,7 @@ BOOL daPy_lk_c::procZmCrodMove_init() {
                    m_HIO->mItem.mBoom.m.field_0x18, 0.0f, -1, -1.0f);
   setBlendAtnMoveAnime(m_HIO->mBasic.m.field_0xC);
   dComIfGp_setPlayerStatus0(0, daPyStts0_BOOMERANG_AIM_e);
-  ::zm::dev("dominion rod: aiming (Z)");
+  ::zm::Dev("dominion rod: aiming (Z)");
   return true;
 }
 
@@ -509,7 +509,7 @@ BOOL daPy_lk_c::procZmCrodSwing_init() {
   a->mAtCps[0].OnAtNoConHit();
   a->mAtCps[0].ResetAtHit();
   a->mCcStts.SetAtApid(fpcM_ERROR_PROCESS_ID_e);
-  ::zm::dev("dominion rod: swing");
+  ::zm::Dev("dominion rod: swing");
   return true;
 }
 

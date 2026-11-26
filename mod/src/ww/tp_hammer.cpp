@@ -32,7 +32,7 @@ namespace {
 // that just hit a target (Link's id) made TP's no-continuous-hit rule
 // (dCcS::ChkAtTgHitAfterCross, targets with GObjTg SPrm 2: Armos...) refuse the
 // shock for as long as it touched it. TP's own rule for the shock (one hit per
-// such target while it stays touching) is kept by hammer_shock_blocks().
+// such target while it stays touching) is kept by HammerShockBlocks().
 constexpr dCcD_SrcCyl kShockCyl = {
     {
         {0x0, {{0x2000000, 0x1, 0x12}, {0x0, 0x0}, 0x0}},
@@ -53,7 +53,7 @@ struct Shock {
   // cyl is set up (kShockCyl, hit callback).
   bool ready = false;
   int frames = 0;  // frames left set
-  // set by hammer_shock this frame (his execute): hammer_frame doesn't grow it
+  // set by hammer_shock this frame (his execute): HammerFrame doesn't grow it
   // yet
   bool fresh = false;
   fpc_ProcID hit[16];  // the targets this shock hit
@@ -63,8 +63,7 @@ struct Shock {
 Shock* g_shock = nullptr;
 
 // The shock's AT hit callback: notes each target hit (up to 16).
-void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac,
-                  dCcD_GObjInf*) {
+void OnShockHit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac, dCcD_GObjInf*) {
   if (g_shock == nullptr || tg_ac == nullptr || g_shock->n_hit >= 16) {
     return;
   }
@@ -75,7 +74,7 @@ void on_shock_hit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c* tg_ac,
 // ww/tp_dekuleaf.cpp's dCcS::ChkNoHitGAtTg hook: TP's no-continuous-hit rule
 // for the shock, as for the statue's own (a target that refuses continuous hits
 // is hit once while the shock touches it)
-bool hammer_shock_blocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
+bool HammerShockBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
   if (g_shock == nullptr || at != &g_shock->cyl) {
     return false;
   }
@@ -113,7 +112,7 @@ void hammer_shock(const cXyz& ground) {
     s.cyl.Set(kShockCyl);
     s.cyl.SetStts(&s.stts);
     s.cyl.OnAtNoHitMark();
-    s.cyl.SetAtHitCallback(on_shock_hit);
+    s.cyl.SetAtHitCallback(OnShockHit);
     s.ready = true;
   }
   cXyz c = ground;
@@ -127,7 +126,7 @@ void hammer_shock(const cXyz& ground) {
   dComIfG_Ccsp()->Set(&s.cyl);
   s.frames = kShockFrames - 1;
   s.fresh = true;
-  ::zm::dev("hammer: ground shock at ({:.0f}, {:.0f}, {:.0f})", ground.x,
+  ::zm::Dev("hammer: ground shock at ({:.0f}, {:.0f}, {:.0f})", ground.x,
             ground.y, ground.z);
 }
 
@@ -138,14 +137,14 @@ namespace {
 // bigstone (Obj_Stone), armos (E_AI, home 500), larva (Gohma larva E_GM
 // normal), vermin (Twilight Vermin E_YG); kind[,dist],late = spawned when his
 // smash starts winding up (roaming targets: they're still there at the impact)
-void hammer_lab(daAlink_c* link) {
+void HammerLab(daAlink_c* link) {
   static int s_frames = 0;
   const char* e = std::getenv("ZM_DEV_HAMMERGALLERY");
   if (e == nullptr || s_frames < 0) {
     return;
   }
   if (std::strstr(e, ",late") != nullptr) {
-    if (++s_frames < 90 || !ww_body_hammer_ready()) {
+    if (++s_frames < 90 || !WwBodyHammerReady()) {
       return;
     }
     s_frames = -1;
@@ -187,7 +186,7 @@ void hammer_lab(daAlink_c* link) {
     csXyz ang(0, static_cast<s16>(yaw + 0x8000), 0);
     const fpc_ProcID id = fopAcM_create(
         k.proc, k.param, &pos, fopAcM_GetRoomNo(link), &ang, nullptr, -1);
-    ::zm::dev("lab: hammer gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("lab: hammer gallery {} (proc id {}) at ({:.0f}, {:.0f}, {:.0f})",
               k.name, static_cast<int>(id), pos.x, pos.y, pos.z);
   }
 }
@@ -195,9 +194,9 @@ void hammer_lab(daAlink_c* link) {
 
 // Every frame after Link's (hooks.cpp): the shock keeps TP's statue timing and
 // growth
-void hammer_frame(daAlink_c* link) {
+void HammerFrame(daAlink_c* link) {
   if (link != nullptr) {
-    hammer_lab(link);
+    HammerLab(link);
   }
   if (g_shock == nullptr || !g_shock->ready) {
     return;
@@ -227,7 +226,7 @@ void hammer_frame(daAlink_c* link) {
           return nullptr;
         },
         &nr);
-    ::zm::dev(
+    ::zm::Dev(
         "hammer shock: frame {} set {} R {:.0f} at ({:.0f}, {:.0f}, {:.0f}) hit {} {:#x} | nearest foe {:#x} xz {:.0f} y {:.0f}",
         kShockFrames - s.frames, static_cast<int>(s.cyl.ChkAtSet() != 0),
         s.cyl.GetR(), c->x, c->y, c->z, static_cast<int>(s.cyl.ChkAtHit() != 0),

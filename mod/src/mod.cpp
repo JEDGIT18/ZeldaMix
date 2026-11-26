@@ -19,7 +19,7 @@ namespace zm {
 
 ConfigVarHandle g_cvar_game_dir = 0;
 
-std::string config_string(ConfigVarHandle var) {
+std::string ConfigString(ConfigVarHandle var) {
   size_t len = 0;
   if (svc_config->get_string(mod_ctx, var, nullptr, 0, &len) != MOD_OK ||
       len == 0) {
@@ -49,26 +49,26 @@ MOD_EXPORT ModResult mod_initialize(ModError* error) {
     return mods::set_error(error, MOD_ERROR, "could not register wwhdGameDir");
   }
 
-  if (ModResult r = zm::install_hooks(error); r != MOD_OK) {
+  if (ModResult r = zm::InstallHooks(error); r != MOD_OK) {
     return r;
   }
-  zm::panel_register();
+  zm::PanelRegister();
 
   mods::log::info("ZeldaMix loaded: {} sheet stages, WWHD folder '{}'",
                   std::size(zm::sheets::kStagesAll),
-                  zm::config_string(zm::g_cvar_game_dir));
+                  zm::ConfigString(zm::g_cvar_game_dir));
   return MOD_OK;
 }
 
 // Called by Dusklight once per frame.
 MOD_EXPORT ModResult mod_update(ModError* error) {
-  zm::frame_update();
+  zm::FrameUpdate();
   return MOD_OK;
 }
 
 // Called by Dusklight before the mod is unloaded.
 MOD_EXPORT ModResult mod_shutdown(ModError* error) {
-  zm::shutdown();
+  zm::Shutdown();
   return MOD_OK;
 }
 }

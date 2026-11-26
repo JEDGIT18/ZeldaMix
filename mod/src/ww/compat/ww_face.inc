@@ -39,7 +39,7 @@ inline void ww_set_tex_mtx_animator(J3DModelData* data,
 // current pattern on the eyes, brows and mouth, the eye scroll, and both
 // animation frames. Before cl is drawn.
 template <class Body>
-void ww_face_frame(Body* b) {
+void WwFaceFrame(Body* b) {
   J3DAnmTexPattern* btp = b->mpAnmTexPatternData;
   J3DModelData* data = b->mpCLModelData;
   if (!btp || !data || !b->m_texNoAnms) {

@@ -256,7 +256,7 @@ constexpr Line
 // NOLINTEND
 
 // Appends one TP message control tag: 0x1A, its length, group, type, args.
-void tag(std::vector<u8>& o, u8 group, u16 type,
+void Tag(std::vector<u8>& o, u8 group, u16 type,
          std::initializer_list<u8> args) {
   o.push_back(0x1A);
   o.push_back(static_cast<u8>(5 + args.size()));
@@ -268,12 +268,12 @@ void tag(std::vector<u8>& o, u8 group, u16 type,
   }
 }
 // (15 X, 16 Y, else that tag)
-void button(std::vector<u8>& o, int b) {
-  tag(o, 0, b == 0 ? 15 : b == 1 ? 16 : b, {});
+void Button(std::vector<u8>& o, int b) {
+  Tag(o, 0, b == 0 ? 15 : b == 1 ? 16 : b, {});
 }
 
 // TP's control tags at the start and the end of the original (tag runs only)
-size_t lead_tags(const u8* t, size_t n) {
+size_t LeadTags(const u8* t, size_t n) {
   size_t i = 0;
   while (i + 1 < n && t[i] == 0x1A && t[i + 1] >= 2 && i + t[i + 1] <= n) {
     i += t[i + 1];
@@ -283,9 +283,9 @@ size_t lead_tags(const u8* t, size_t n) {
 
 // Returns the new message: l.text with its markup turned into TP's tags and
 // wrapped, between the original's leading and trailing control tags.
-std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
+std::vector<u8> Build(const Line& l, const u8* orig, size_t orig_size) {
   std::vector<u8> o;
-  const size_t lead = lead_tags(orig, orig_size);
+  const size_t lead = LeadTags(orig, orig_size);
   o.insert(o.end(), orig, orig + lead);
   // trailing tags: the last tag run before the end (TP's banner auto-advance,
   // the choice's await)
@@ -333,29 +333,29 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
     }
     if (*p == '{') {
       if (std::strncmp(p, "{r}", 3) == 0) {
-        tag(o, 0xFF, 0, {1});
+        Tag(o, 0xFF, 0, {1});
         p += 3;
         continue;
       }
       if (std::strncmp(p, "{/r}", 4) == 0) {
-        tag(o, 0xFF, 0, {0});
+        Tag(o, 0xFF, 0, {0});
         p += 4;
         continue;
       }
     }
     if (*p == '<') {
       if (std::strncmp(p, "<1>", 3) == 0) {
-        tag(o, 0, 1, {});
+        Tag(o, 0, 1, {});
         p += 3;
         continue;
       }
       if (std::strncmp(p, "<2>", 3) == 0) {
-        tag(o, 0, 2, {});
+        Tag(o, 0, 2, {});
         p += 3;
         continue;
       }
       if (std::strncmp(p, "<p>", 3) == 0) {
-        tag(o, 0, 7, {0, 10});
+        Tag(o, 0, 7, {0, 10});
         p += 3;
         continue;
       }
@@ -379,7 +379,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
                                         "light"};
         for (int i = 0; i < 5; ++i) {
           if (k == s_items[i]) {
-            b = shade_item_button(i);
+            b = ShadeItemButton(i);
             if (b < 0) {
               b = 1;
             }
@@ -387,7 +387,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
         }
       }
       if (b != -2 && e) {
-        button(o, b);
+        Button(o, b);
         col += 2;
         p = e + 1;
         continue;
@@ -417,7 +417,7 @@ std::vector<u8> build(const Line& l, const u8* orig, size_t orig_size) {
     }
   }
   if (lines > 4) {
-    zm::dev("shade text: message {} has {} lines", l.id, lines);
+    zm::Dev("shade text: message {} has {} lines", l.id, lines);
   }
   o.insert(o.end(), orig + tail_start, orig + end);
   o.push_back(0);
@@ -429,21 +429,21 @@ std::map<u16, std::vector<u8>> g_built;
 
 // Dusklight's override callback for one line (user: its Line). Returns false
 // to show TP's own text.
-bool on_message(ModContext*, const MessageOverrideContext* m,
-                MessageTextData* out, void* user) {
+bool OnMessage(ModContext*, const MessageOverrideContext* m,
+               MessageTextData* out, void* user) {
   const Line& l = *static_cast<const Line*>(user);
-  if (!shade_ww_lessons() || out == nullptr || m == nullptr) {
+  if (!ShadeWwLessons() || out == nullptr || m == nullptr) {
     return false;
   }
   const bool no_bow =
-      l.no_bow != nullptr && !shade_bow_owned() && shade_bow_lesson();
+      l.no_bow != nullptr && !ShadeBowOwned() && ShadeBowLesson();
   if (!no_bow && l.text == nullptr) {
     return false;
   }
   Line use = l;
   use.text = no_bow ? l.no_bow : l.text;
   std::vector<u8>& b = g_built[l.id];
-  b = build(use, m->original_text, m->original_text_size);
+  b = Build(use, m->original_text, m->original_text_size);
   out->text = b.data();
   out->text_size = b.size();
   return true;
@@ -451,22 +451,22 @@ bool on_message(ModContext*, const MessageOverrideContext* m,
 }  // namespace
 
 // Registers the override of every line in kLines (failures go to dev.log).
-void install_shade_text() {
+void InstallShadeText() {
   if (svc_message == nullptr) {
-    zm::dev("shade text: no message service");
+    zm::Dev("shade text: no message service");
     return;
   }
   int n = 0;
   for (const Line& l : kLines) {
     MessageOverrideHandle h{};
     if (svc_message->override_message_fn(mod_ctx, kGroup, l.id,
-                                         MESSAGE_LANGUAGE_ENGLISH, on_message,
+                                         MESSAGE_LANGUAGE_ENGLISH, OnMessage,
                                          const_cast<Line*>(&l), &h) == MOD_OK) {
       ++n;
     } else {
-      zm::dev("shade text: could not override message {}", l.id);
+      zm::Dev("shade text: could not override message {}", l.id);
     }
   }
-  zm::dev("shade text: {} lines ready", n);
+  zm::Dev("shade text: {} lines ready", n);
 }
 }  // namespace zm

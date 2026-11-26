@@ -24,7 +24,7 @@ daPy_lk_c* s_cs_face_body = nullptr;
 // (PROC_SWORD_UNEQUIP_SP), boss intro/clear, pedestal, twilight gate,
 // lava/sand, ending blow, horse item aims (setPriTextureAnime in ww_horse.inc),
 // etc.
-bool zm_cs_face_skip_proc(int proc) {
+bool ZmCsFaceSkipProc(int proc) {
   return proc == ::daAlink_c::PROC_OPEN_TREASURE ||
          proc == ::daAlink_c::PROC_DOOR_OPEN ||
          proc == ::daAlink_c::PROC_GET_ITEM ||
@@ -57,7 +57,7 @@ bool zm_cs_face_skip_proc(int proc) {
 // `ww_face`; false: no mapping (TP's neutral faces and unmapped ones).
 // sync_src: 0 = free-running WW face, 1 = sync to TP mpFaceBtp, 2 = sync to TP
 // mpFaceBtk
-bool zm_cs_face_pick(::daAlink_c* tp, int& ww_face, int& sync_src) {
+bool ZmCsFacePick(::daAlink_c* tp, int& ww_face, int& sync_src) {
   const u16 btp_arc = tp->mFaceBtpHeap.getArcNo();
   const u16 btk_arc = tp->mFaceBtkHeap.getArcNo();
   const u16 btp = (btp_arc == 0xFFFF && !tp->mFaceBtpHeap.checkNoSetPriIdx())
@@ -209,44 +209,44 @@ bool zm_cs_face_pick(::daAlink_c* tp, int& ww_face, int& sync_src) {
 }  // namespace
 
 // Forgets the face state without touching the body (his body is gone or new).
-void zm_cs_face_reset() {
+void ZmCsFaceReset() {
   s_cs_face_on = false;
   s_cs_face_idx = -1;
   s_cs_face_body = nullptr;
 }
 
 // Ends a mirrored TP face, if one is on: the pri face is reset on `b` when it
-// is the body that got it. Called by ww_body_execute before WW's execute, and
+// is the body that got it. Called by WwBodyExecute before WW's execute, and
 // from the puppet frame when no TP face applies.
-void zm_cs_face_off(daPy_lk_c* b) {
+void ZmCsFaceOff(daPy_lk_c* b) {
   if (!s_cs_face_on) {
     return;
   }
   const bool same_body = b != nullptr && b == s_cs_face_body;
-  zm_cs_face_reset();
+  ZmCsFaceReset();
   if (same_body) {
     b->resetPriTextureAnime();
   }
-  ::zm::dev("csface: off");
+  ::zm::Dev("csface: off");
 }
 
-// After his puppet frame (ww_puppet.inc zm_puppet_frame, right after
-// zm_whistle_puppet_after): mirror TP Link's cutscene / sumo face expression
+// After his puppet frame (ww_puppet.inc ZmPuppetFrame, right after
+// ZmWhistlePuppetAfter): mirror TP Link's cutscene / sumo face expression
 // onto WW Link.
-void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
+void ZmCsFacePuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
   if (b != s_cs_face_body) {
-    zm_cs_face_reset();
+    ZmCsFaceReset();
     s_cs_face_body = b;
   }
-  if (b == nullptr || tp == nullptr || zm_whistle_puppet_on() ||
-      zm_cs_face_skip_proc(tp->mProcID)) {
-    zm_cs_face_off(b);
+  if (b == nullptr || tp == nullptr || ZmWhistlePuppetOn() ||
+      ZmCsFaceSkipProc(tp->mProcID)) {
+    ZmCsFaceOff(b);
     return;
   }
   int ww_face = -1;
   int sync_src = 0;
-  if (!zm_cs_face_pick(tp, ww_face, sync_src)) {
-    zm_cs_face_off(b);
+  if (!ZmCsFacePick(tp, ww_face, sync_src)) {
+    ZmCsFaceOff(b);
     return;
   }
   if (!s_cs_face_on || ww_face != s_cs_face_idx) {
@@ -254,7 +254,7 @@ void zm_cs_face_puppet_after(daPy_lk_c* b, ::daAlink_c* tp) {
     s_cs_face_on = true;
     s_cs_face_idx = ww_face;
     s_cs_face_body = b;
-    ::zm::dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
+    ::zm::Dev("csface: TP proc {:#x} -> WW face {:#x} (sync {})",
               int(tp->mProcID), ww_face, sync_src);
   }
   if (sync_src != 0 && b->mpAnmTexPatternData != nullptr) {

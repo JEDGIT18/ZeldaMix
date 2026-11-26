@@ -25,19 +25,19 @@ bool s_sh_status = false;  // the aim's player status is set
 }  // namespace
 
 // Returns true while he is in the swim Clawshot proc.
-bool zm_swimhook_on(daPy_lk_c* b) {
+bool ZmSwimhookOn(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e;
 }
 
 // first person: aiming, no lock (ww_body.inc's hookshot camera)
-bool zm_swimhook_subject(daPy_lk_c* b) {
-  return zm_swimhook_on(b) && s_sh_status &&
+bool ZmSwimhookSubject(daPy_lk_c* b) {
+  return ZmSwimhookOn(b) && s_sh_status &&
          dComIfGp_checkPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e) &&
          !b->checkAttentionLock();
 }
 
 // Clears the aim's player status and hides the sight, if the aim set them.
-static void zm_swimhook_status_off(daPy_lk_c* b) {
+static void ZmSwimhookStatusOff(daPy_lk_c* b) {
   if (!s_sh_status) {
     return;
   }
@@ -48,12 +48,12 @@ static void zm_swimhook_status_off(daPy_lk_c* b) {
 }
 
 // the Clawshot put away, swimming again (or still)
-static void zm_swimhook_end(daPy_lk_c* b, const char* why) {
-  ::zm::dev("swim clawshot: over ({})", why);
-  zm_swimhook_status_off(b);
+static void ZmSwimhookEnd(daPy_lk_c* b, const char* why) {
+  ::zm::Dev("swim clawshot: over ({})", why);
+  ZmSwimhookStatusOff(b);
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
   b->deleteEquipItem(FALSE);
-  if (zm_swimhook_on(b)) {
+  if (ZmSwimhookOn(b)) {
     b->procSwimWait_init(FALSE);
   }
 }
@@ -70,7 +70,7 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
       b->deleteEquipItem(FALSE);
     }
   }
-  if (::dComIfGp_event_runCheck() || zm_water_heavy(b)) {
+  if (::dComIfGp_event_runCheck() || ZmWaterHeavy(b)) {
     return FALSE;
   }
   for (u8 btn = 0; btn < 2; ++btn) {
@@ -118,7 +118,7 @@ BOOL daPy_lk_c::procZmSwimHook_init() {
   m355C = 10;  // (checkNextHookshotMode: taken out, then the button counts)
   m355E = 0;
   seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-  ::zm::dev("swim clawshot: aim ({}, lock {}, water {:.0f} over him)",
+  ::zm::Dev("swim clawshot: aim ({}, lock {}, water {:.0f} over him)",
             checkNoResetFlg0(daPyFlg0_UNK100) ? "surface" : "under water",
             int(checkAttentionLock() != 0), mWaterY - current.pos.y);
   return TRUE;
@@ -130,7 +130,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
   daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
   mSightPacket.offDrawFlg();
   if (mEquipItem != dItemNo_HOOKSHOT_e || hs == nullptr) {
-    zm_swimhook_end(this, "Clawshot gone");
+    ZmSwimhookEnd(this, "Clawshot gone");
     return TRUE;
   }
   const bool lock = checkAttentionLock() != 0;
@@ -159,20 +159,20 @@ BOOL daPy_lk_c::procZmSwimHook() {
   }
   setSwimTimerStartStop();
   if (::dComIfGp_event_runCheck()) {
-    zm_swimhook_end(this, "event");
+    ZmSwimhookEnd(this, "event");
     return TRUE;
   }
   // (TP procSwimDamageInit: at the surface a hit leaves him swimming as he is;
   // under water it takes him out of the aim)
   if (!checkNoResetFlg0(daPyFlg0_UNK100) && mCyl.ChkTgHit() &&
       mCyl.GetTgHitObj() != nullptr && mCyl.GetTgHitObj()->GetAtAtp() > 0) {
-    zm_swimhook_end(this, "hit under water");
+    ZmSwimhookEnd(this, "hit under water");
     return TRUE;
   }
   if (hs->checkPull()) {
-    zm_swimhook_status_off(this);
+    ZmSwimhookStatusOff(this);
     s_sh_fly = true;
-    ::zm::dev("swim clawshot: pulled from ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("swim clawshot: pulled from ({:.0f}, {:.0f}, {:.0f})",
               current.pos.x, current.pos.y, current.pos.z);
     return procHookshotFly_init();
   }
@@ -200,7 +200,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
                                : ::BUTTON_STATUS_SWIM,
                            0);
     if (doTrigger()) {
-      zm_swimhook_end(this, "A: swims on");
+      ZmSwimhookEnd(this, "A: swims on");
       if (checkNoResetFlg0(daPyFlg0_UNK100)) {
         zm_zora_dive(this);
       }
@@ -210,7 +210,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
     dComIfGp_setDoStatus(dActStts_RETURN_e);
     if (doTrigger()) {
       seStartOnlyReverb(JA_SE_CANCEL_1);
-      zm_swimhook_end(this, "A: back");
+      ZmSwimhookEnd(this, "A: back");
       return TRUE;
     }
   }
@@ -236,7 +236,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
     mNormalSpeed = 0.0f;
     seStartOnlyReverb(JA_SE_LK_HS_SHOOT);
     voiceStart(41);
-    ::zm::dev("swim clawshot: shot (body {:#x}, yaw {:#x}, lock {})",
+    ::zm::Dev("swim clawshot: shot (body {:#x}, yaw {:#x}, lock {})",
               u16(mBodyAngle.x), u16(shape_angle.y), int(lock));
   }
   return TRUE;
@@ -244,7 +244,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
 
 // changeSwimProc (from zm_boots_no_swim): TRUE = not now - on his way from a
 // swim shot
-bool zm_swimhook_no_swim(daPy_lk_c* b) {
+bool ZmSwimhookNoSwim(daPy_lk_c* b) {
   if (!s_sh_fly) {
     return false;
   }
@@ -254,27 +254,27 @@ bool zm_swimhook_no_swim(daPy_lk_c* b) {
   s_sh_fly = false;
   // the flight over under water: he swims where he is (not WW's dive in from
   // the air, with its splash at the surface)
-  if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_deep_water(b) &&
-      b->mWaterY > b->mHeadTopPos.y && !zm_water_heavy(b)) {
+  if (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && ZmDeepWater(b) &&
+      b->mWaterY > b->mHeadTopPos.y && !ZmWaterHeavy(b)) {
     b->offNoResetFlg0(daPy_lk_c::daPyFlg0_UNK100);
     b->current.pos.y += b->m_HIO->mSwim.m.field_0x24;
     b->speed.y = 0.0f;
     b->shape_angle.x = 0;
     b->procSwimWait_init(FALSE);
-    ::zm::dev("swim clawshot: flight over under water - swims");
+    ::zm::Dev("swim clawshot: flight over under water - swims");
     return true;
   }
   return false;
 }
 
-// After his frame (from zm_zora_tilt_guard): the aim's status off once
+// After his frame (from ZmZoraTiltGuard): the aim's status off once
 // something else took him; the flight's memory
-void zm_swimhook_frame(daPy_lk_c* b) {
+void ZmSwimhookFrame(daPy_lk_c* b) {
   if (b == nullptr) {
     return;  // (TP Link running, no WW body)
   }
-  if (!zm_swimhook_on(b)) {
-    zm_swimhook_status_off(b);
+  if (!ZmSwimhookOn(b)) {
+    ZmSwimhookStatusOff(b);
   }
   if (s_sh_fly && b->mCurProc != daPy_lk_c::daPyProc_HOOKSHOT_FLY_e &&
       b->mCurProc != daPy_lk_c::daPyProc_FALL_e) {

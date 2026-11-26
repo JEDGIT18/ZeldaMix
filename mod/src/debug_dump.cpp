@@ -11,7 +11,7 @@
 
 namespace zm {
 
-void dump_tp_link_materials(daAlink_c* link) {
+void DumpTpLinkMaterials(daAlink_c* link) {
   static bool done = false;
   if (done || !link->mpLinkModel) {
     return;

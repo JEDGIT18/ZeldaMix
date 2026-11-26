@@ -1,4 +1,4 @@
-// Developer trace file (see zm::dev in mod.hpp). Truncated when the first line
+// Developer trace file (see zm::Dev in mod.hpp). Truncated when the first line
 // is written; every line is stamped with the seconds since the mod loaded and
 // flushed, so `tail -f` shows it live.
 
@@ -17,14 +17,14 @@ namespace {
 std::FILE* g_file = nullptr;
 // The open was tried (a failed open is not retried).
 bool g_tried = false;
-// Serialises dev_write across threads.
+// Serialises DevWrite across threads.
 std::mutex g_mutex;
 // When the mod loaded: each line's time stamp counts from it.
 const auto kStartTime = std::chrono::steady_clock::now();
 
 // Returns dev.log, opening (and truncating) it on the first call; null if the
 // host gives no data folder or the file cannot be opened.
-std::FILE* file() {
+std::FILE* LogFile() {
   if (g_file || g_tried) {
     return g_file;
   }
@@ -43,9 +43,9 @@ std::FILE* file() {
 
 }  // namespace
 
-void dev_write(const std::string& line) {
+void DevWrite(const std::string& line) {
   std::lock_guard lock(g_mutex);
-  std::FILE* f = file();
+  std::FILE* f = LogFile();
   if (!f) {
     return;
   }

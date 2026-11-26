@@ -8,10 +8,10 @@ struct cXyz;
 namespace zm {
 
 // WW's particles (load once, each frame, draw, before the body goes).
-bool ww_particles_init();
-void ww_particles_calc();  // WW particles, once a frame
-void ww_particles_queue(cXyz sort_pos);
-void ww_particles_clear();
+bool WwParticlesInit();
+void WwParticlesCalc();  // WW particles, once a frame
+void WwParticlesQueue(cXyz sort_pos);
+void WwParticlesClear();
 
 }  // namespace zm
 

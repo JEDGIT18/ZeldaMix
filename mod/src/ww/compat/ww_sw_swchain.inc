@@ -51,7 +51,7 @@ int s_ch_trace = 0;        // dev
 }  // namespace
 
 // TP's chain hold on TP Link (what the chain checks) taken off again
-void zm_swchain_release(::daAlink_c* a) {
+void ZmSwchainRelease(::daAlink_c* a) {
   if (!s_ch_held) {
     return;
   }
@@ -67,13 +67,13 @@ void zm_swchain_release(::daAlink_c* a) {
   a->field_0x342c = a->field_0x3430 = 0.0f;
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
                            ::daPy_py_c::ERFLG1_CHAIN_PULL_END);
-  ::zm::dev("swchain: let go");
+  ::zm::Dev("swchain: let go");
 }
 
 // A chain's end within TP Link's reach (TP decideDoStatus: searchFmChainPos -
 // 120 across, 100 up/down from his position), where he could take it (on the
 // ground, not Z-targeting): its no. + 1, else 0
-int zm_swchain_near(daPy_lk_c* b, ::daAlink_c* a) {
+int ZmSwchainNear(daPy_lk_c* b, ::daAlink_c* a) {
   if (a == nullptr || s_ch_held || b->mpAttnActorLockOn != nullptr ||
       !b->checkModeFlg(daPy_lk_c::ModeFlg_00000004) ||
       !b->mAcch.ChkGroundHit() || b->mEquipItem == daPy_lk_c::daPyItem_BOKO_e) {
@@ -90,7 +90,7 @@ int zm_swchain_near(daPy_lk_c* b, ::daAlink_c* a) {
 // chain label, and WW's own R logic put "Crouch" / "Defend" there (user). One
 // prompt only (user): R's, as TP; A, which takes it too (user), shows nothing
 // of its own here (TP: decideDoStatus leaves A blank by a chain end).
-void zm_swchain_prompt(::daAlink_c* a) {
+void ZmSwchainPrompt(::daAlink_c* a) {
   const u8 flag = a != nullptr ? a->checkChainEmphasys()
                                : u8(::BUTTON_STATUS_FLAG_EMPHASIS);
   ::dComIfGp_setRStatus(::BUTTON_STATUS_GRAB, flag);
@@ -102,11 +102,11 @@ void zm_swchain_prompt(::daAlink_c* a) {
 // took it.
 bool zm_swchain_check(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  const int no = zm_swchain_near(b, a);
+  const int no = ZmSwchainNear(b, a);
   if (no == 0) {
     return false;
   }
-  zm_swchain_prompt(a);
+  ZmSwchainPrompt(a);
   if (b->spActionTrigger()) {
     return b->procZmChain_init(no, false);
   }
@@ -119,17 +119,17 @@ bool zm_swchain_check(daPy_lk_c* b) {
 // After his execute (ww_body.inc): off the chain whenever he left the hold
 // (hit, fall, event - before TP's code would run Link with the chain hold still
 // set); TP's prompt over WW's own labels
-void zm_swchain_frame(daPy_lk_c* b) {
+void ZmSwchainFrame(daPy_lk_c* b) {
   if (s_ch_held) {
     if (b->mCurProc != daPy_lk_c::daPyProc_ZM_CHAIN_e ||
         ::dComIfGp_event_runCheck()) {
-      zm_swchain_release(::daAlink_getAlinkActorClass());
+      ZmSwchainRelease(::daAlink_getAlinkActorClass());
       if (b->mCurProc == daPy_lk_c::daPyProc_ZM_CHAIN_e) {
         b->procWait_init();
       }
     } else {
       // TP's hold: R keeps it
-      zm_swchain_prompt(::daAlink_getAlinkActorClass());
+      ZmSwchainPrompt(::daAlink_getAlinkActorClass());
     }
     return;
   }
@@ -139,13 +139,13 @@ void zm_swchain_frame(daPy_lk_c* b) {
   if (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e ||
       b->mCurProc == daPy_lk_c::daPyProc_MOVE_e) {
     ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-    if (zm_swchain_near(b, a) != 0) {
-      zm_swchain_prompt(a);
+    if (ZmSwchainNear(b, a) != 0) {
+      ZmSwchainPrompt(a);
     }
   }
 }
 
-// Takes chain `no` (its number + 1, as zm_swchain_near gives it), with A when
+// Takes chain `no` (its number + 1, as ZmSwchainNear gives it), with A when
 // `by_a`, else R: WW's hold pose, and TP Link gets TP's chain hold. FALSE
 // without TP Link.
 BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
@@ -182,7 +182,7 @@ BOOL daPy_lk_c::procZmChain_init(int no, bool by_a) {
   s_ch_yank = 0;
   s_ch_strain = false;
   s_ch_trace = 0;
-  ::zm::dev("swchain: grabbed chain {} with {} (actor {})", no,
+  ::zm::Dev("swchain: grabbed chain {} with {} (actor {})", no,
             by_a ? "A" : "R", (const void*)a->field_0x2844.getActor());
   return TRUE;
 }
@@ -194,13 +194,13 @@ BOOL daPy_lk_c::procZmChain() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   fopAc_ac_c* chain = a != nullptr ? a->field_0x2844.getActor() : nullptr;
   if (a == nullptr || chain == nullptr || a->field_0x2fa3 == 0 || !s_ch_held) {
-    zm_swchain_release(a);
+    ZmSwchainRelease(a);
     return checkNextMode(0);
   }
   // let go of R (or A, if A took it): let go of it (TP checkUpperItemAction:
   // !wallGrabButton)
   if (!(s_ch_by_a ? doButton() : spActionButton()) && s_ch_yank == 0) {
-    zm_swchain_release(a);
+    ZmSwchainRelease(a);
     return checkNextMode(0);
   }
   // what the chain did to TP Link since his last frame
@@ -212,7 +212,7 @@ BOOL daPy_lk_c::procZmChain() {
                        -1, 3.0f);
     s_ch_anm = ANM_WALKPULL;
     voiceStart(19);  // (WW's push/pull strain voice)
-    ::zm::dev("swchain: force pull");
+    ::zm::Dev("swchain: force pull");
   }
   s_ch_strain = a->checkEndResetFlg1(::daPy_py_c::ERFLG1_CHAIN_PULL_END) != 0;
   a->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_CHAIN_FORCE_PULL |
@@ -308,7 +308,7 @@ BOOL daPy_lk_c::procZmChain() {
                                      ? fc.getFrame() / end * kChainTpPullLen
                                      : 0.0f);
   if ((s_ch_trace++ % 30) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "swchain: hold speed {:.1f} taut {} strain {} face {:#x} move {:#x} hand {:.0f},{:.0f},{:.0f}",
         mNormalSpeed, int(taut), int(s_ch_strain), u16(shape_angle.y),
         u16(current.angle.y), mRightHandPos.x, mRightHandPos.y,
@@ -322,7 +322,7 @@ BOOL daPy_lk_c::procZmChain() {
 // switch bit 0x7C here (traced); angle x = hookshot length, high byte 0xFF =
 // always active; its end ~100 ahead. =3: no spawn - the stage's own chains made
 // active (their second switch, set by an earlier puzzle in TP).
-void ww_lab_swchain(::daAlink_c* alink) {
+void WwLabSwchain(::daAlink_c* alink) {
   static const int kDevSwChainOn = [] {
     const char* v = std::getenv("ZM_DEV_SWCHAIN");
     return v ? std::atoi(v) : 0;
@@ -336,7 +336,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
     static int s_sw = -1;
     const int sw = ::dComIfGs_isSwitch(0x7C, fopAcM_GetRoomNo(alink)) ? 1 : 0;
     if (sw != s_sw) {
-      ::zm::dev("lab swchain: switch 0x7C {}", sw);
+      ::zm::Dev("lab swchain: switch 0x7C {}", sw);
     }
     s_sw = sw;
     return;
@@ -358,7 +358,7 @@ void ww_lab_swchain(::daAlink_c* alink) {
           if (sw2 != 0xFF) {
             ::fopAcM_onSwitch(c, sw2);
           }
-          ::zm::dev(
+          ::zm::Dev(
               "lab swchain: chain at ({:.0f}, {:.0f}, {:.0f}) switch 2 {:#x} on, its switch {:#x}",
               c->home.pos.x, c->home.pos.y, c->home.pos.z, int(sw2),
               int(((::daObjSwChain_c*)c)->getSwbit()));
@@ -375,6 +375,6 @@ void ww_lab_swchain(::daAlink_c* alink) {
   const fpc_ProcID id =
       ::fopAcM_create(::fpcNm_Obj_SwChain_e, 0x00020A7C, &pos,
                       fopAcM_GetRoomNo(alink), &ang, nullptr, -1);
-  ::zm::dev("lab swchain: spawned {} at ({:.0f}, {:.0f}, {:.0f})", int(id),
+  ::zm::Dev("lab swchain: spawned {} at ({:.0f}, {:.0f}, {:.0f})", int(id),
             pos.x, pos.y, pos.z);
 }

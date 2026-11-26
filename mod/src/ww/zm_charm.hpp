@@ -11,7 +11,7 @@ class dMeter2Draw_c;
 
 namespace zm {
 
-// One boss fight's state as the boss bar shows it (filled by charm_boss_info).
+// One boss fight's state as the boss bar shows it (filled by CharmBossInfo).
 struct CharmBoss {
   f32 fill = 1.0f;  // 1 untouched .. 0 beaten
   // its intro / opening demo is over (WW shows the bar only then)
@@ -21,22 +21,22 @@ struct CharmBoss {
   char src[96] = {};    // (trace: the TP values read)
 };
 
-int charm_boss_rank(s16 name);  // its place in the boss list, or -1
+int CharmBossRank(s16 name);  // its place in the boss list, or -1
 // false: not a fighting boss actor
-bool charm_boss_info(fopAc_ac_c* a, CharmBoss* o);
-void charm_boss_poke(fopAc_ac_c* a);  // lab: one more step of its TP counter
+bool CharmBossInfo(fopAc_ac_c* a, CharmBoss* o);
+void CharmBossPoke(fopAc_ac_c* a);  // lab: one more step of its TP counter
 
 // The Hero's Charm itself (ww/tp_charm.cpp).
 // The Hero's Charm owned and worn (WW dComIfGs_isCollect(4, 1)).
-bool heros_charm_worn();
+bool HerosCharmWorn();
 // His X / Y button `btn` pressed: toggles the charm (0), or -1 (not the
 // charm).
-int heros_charm_button(u8 btn);
+int HerosCharmButton(u8 btn);
 // WW's mask on his head now (worn, WW Link, no TP demo actor: WW checkMaskDraw)
-bool heros_charm_mask_shown();
+bool HerosCharmMaskShown();
 // The Hero's Charm, once a frame (enemy health, its bars' fades).
-void heros_charm_frame();
-void heros_charm_draw(dMeter2Draw_c* d);  // its WWHD enemy / boss bars
+void HerosCharmFrame();
+void HerosCharmDraw(dMeter2Draw_c* d);  // its WWHD enemy / boss bars
 
 }  // namespace zm
 

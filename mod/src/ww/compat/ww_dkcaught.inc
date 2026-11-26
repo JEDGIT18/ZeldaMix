@@ -18,7 +18,7 @@ f32 s_dk_waist = 40.0f;
 f32 s_dk_ease = 0.2f;  // share of the way per frame
 }  // namespace
 
-void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
+void ZmPuppetDkcaughtPlace(daPy_lk_c* b, ::daAlink_c* tp) {
   // (lab tuning)
   if (const char* f = std::getenv("ZM_DEV_LANTERN_FILE"); f != nullptr) {
     static int s_tick = 0;
@@ -54,7 +54,7 @@ void zm_puppet_dkcaught_place(daPy_lk_c* b, ::daAlink_c* tp) {
   // dev: the lift's target / its end
   if (std::abs(target - s_last_target) > 2.0f ||
       (before != 0.0f && s_dk_lift == 0.0f)) {
-    ::zm::dev(
+    ::zm::Dev(
         "dkcaught: drawn {:.0f} up, target {:.0f} (mouth {:.0f} over his feet, TP proc {:#x})",
         s_dk_lift, target, target > 0.0f ? target + s_dk_waist : 0.0f,
         int(tp->mProcID));

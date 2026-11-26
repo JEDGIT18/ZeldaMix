@@ -13,7 +13,7 @@
 // ZM_DEV_MONKEYCHAIN=1 (Forest Temple D_MN05 room 12): the chain already built,
 // as TP's own create does when its switch is on (all eight monkeys rescued in a
 // real save): TP's sc_action "built" branch.
-void ww_lab_monkey(::daAlink_c* alink) {
+void WwLabMonkey(::daAlink_c* alink) {
   static const bool kDevMonkeyChainOn = [] {
     const char* v = std::getenv("ZM_DEV_MONKEYCHAIN");
     return v && (*v == '1' || *v == '2');
@@ -34,7 +34,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
         const cXyz h = alink->getLeftHandPos();
         cXyz d = c->actor.eyePos - h;
         d.y *= 0.4f;
-        ::zm::dev(
+        ::zm::Dev(
             "monkey: demo {} amp {:.0f} end ({:.0f}, {:.0f}, {:.0f}) hand ({:.0f}, {:.0f}, {:.0f}) d {:.0f} link ({:.0f}, {:.0f}, {:.0f})",
             int(c->mDemoMode), c->field_0x588, c->actor.eyePos.x,
             c->actor.eyePos.y, c->actor.eyePos.z, h.x, h.y, h.z, d.abs(),
@@ -63,7 +63,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
           c->field_0x588 = 1400.0f;
           c->field_0x594 = 0;
           c->field_0x590 = 0.0f;
-          ::zm::dev("lab: monkey chain catches him (end {:.0f} away)", dd);
+          ::zm::Dev("lab: monkey chain catches him (end {:.0f} away)", dd);
           s_caught = true;
         }
         s_last_d = dd;
@@ -97,7 +97,7 @@ void ww_lab_monkey(::daAlink_c* alink) {
       sw->field_0x5a8[i].field_0x28.x = -0x8000;
     }
   }
-  ::zm::dev("lab: monkey chain built (pos {:.0f}, {:.0f}, {:.0f} yaw {:#x})",
+  ::zm::Dev("lab: monkey chain built (pos {:.0f}, {:.0f}, {:.0f} yaw {:#x})",
             sw->actor.current.pos.x, sw->actor.current.pos.y,
             sw->actor.current.pos.z, u16(sw->actor.current.angle.y));
 }
@@ -118,7 +118,7 @@ cXyz g_zm_monkey_grip(0.0f, 0.0f, 0.0f);
 
 // Reads the MONKEY= and GRIP= lines of the ZM_DEV_MONKEY_FILE tuning file into
 // the globals above, on every 30th call.
-void zm_monkey_tune() {
+void ZmMonkeyTune() {
   static const char* s_file = std::getenv("ZM_DEV_MONKEY_FILE");
   static int s_tick = 0;
   if (s_file == nullptr || (s_tick++ % 30) != 0) {
@@ -148,7 +148,7 @@ bool g_zm_monkey_hung = false;
 
 // procZmPuppet: his hang pose while TP Link hangs from the monkey. False: not
 // hanging.
-bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetMonkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   bool& s_hung = g_zm_monkey_hung;
   if (tp_proc == ::daAlink_c::PROC_AUTO_JUMP && s_hung) {
     // A: TP's jump off (demo 24 -> procAutoJumpInit) - WW's jump
@@ -160,7 +160,7 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           b->m_HIO->mAutoJump.m.field_0x2C, b->m_HIO->mAutoJump.m.field_0x2,
           b->m_HIO->mAutoJump.m.field_0x30);
       puppet_anm = daPy_lk_c::ANM_JMPST;
-      ::zm::dev("event: WW jump off the monkey chain");
+      ::zm::Dev("event: WW jump off the monkey chain");
     }
     return true;
   }
@@ -168,13 +168,13 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (!s_hung) {
     return false;
   }
-  zm_monkey_tune();
+  ZmMonkeyTune();
   b->m34C2 = 0;
   if (puppet_anm != g_zm_monkey_anm) {
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(g_zm_monkey_anm), 0.0f, 0.0f, -1,
                           5.0f);
     puppet_anm = g_zm_monkey_anm;
-    ::zm::dev("event: WW monkey hang (anm {:#x})", g_zm_monkey_anm);
+    ::zm::Dev("event: WW monkey hang (anm {:#x})", g_zm_monkey_anm);
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const f32 end = f32(fc.getEnd());
@@ -188,7 +188,7 @@ bool zm_puppet_monkey(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 // The bottom monkey's grip: the midpoint of its hand joints (its model as its
 // execute posed it this frame: Obj_sw runs before Link - list 4 before 5).
 // False: no chain.
-bool zm_monkey_grip(cXyz* out) {
+bool ZmMonkeyGrip(cXyz* out) {
   static fpc_ProcID s_id = fpcM_ERROR_PROCESS_ID_e;
   obj_sw_class* sw = (obj_sw_class*)::fopAcM_SearchByID(s_id);
   if (sw == nullptr) {
@@ -229,7 +229,7 @@ bool zm_monkey_grip(cXyz* out) {
         }
       }
     }
-    ::zm::dev("monkey chain: grip joints {} {} (hand_L / hand_R)", s_hand[0],
+    ::zm::Dev("monkey chain: grip joints {} {} (hand_L / hand_R)", s_hand[0],
               s_hand[1]);
   }
   if (s_hand[0] < 0) {
@@ -243,10 +243,10 @@ bool zm_monkey_grip(cXyz* out) {
   return true;
 }
 
-// zm_puppet_frame: where he is drawn while TP Link hangs from the monkey - his
+// ZmPuppetFrame: where he is drawn while TP Link hangs from the monkey - his
 // hands (wrists' midpoint, as posed last frame) in the monkey's, his body
 // tilted as TP Link's (shape_angle.x: TP's swing / 2).
-void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
+void ZmPuppetMonkeyPlace(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
   static bool s_tilted = false;
   if (tp->mProcID != ::daAlink_c::PROC_MONKEY_MOVE) {
     if (s_tilted) {
@@ -276,7 +276,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
   cXyz tp_hands = (tp->mLeftHandPos + tp->mRightHandPos) * 0.5f;
   cXyz grip;
   // (TP Link's own sit at the chain's end, ~20 below its hands)
-  if (zm_monkey_grip(&grip)) {
+  if (ZmMonkeyGrip(&grip)) {
     tp_hands = grip;
   }
   *pos = tp_hands - turned;
@@ -286,7 +286,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
       std::getenv("ZM_DEV_MONKEYCHAIN") != nullptr;
   static int t = 0;
   if (kDevMonkeyChainOn && (t++ % 2) == 0) {
-    ::zm::dev(
+    ::zm::Dev(
         "monkey hang: tp pos ({:.0f}, {:.0f}, {:.0f}) grip ({:.0f}, {:.0f}, {:.0f}) tilt {:#x} -> ww pos ({:.0f}, {:.0f}, {:.0f})",
         tp->current.pos.x, tp->current.pos.y, tp->current.pos.z, tp_hands.x,
         tp_hands.y, tp_hands.z, u16(tilt), pos->x, pos->y, pos->z);
@@ -299,7 +299,7 @@ void zm_puppet_monkey_place(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
 // potential events (the monkey chain) give him none, and its jump off ends in
 // the air - he stayed the stand-in, frozen. He goes on from TP Link's last
 // move: waiting on the ground, else falling with TP Link's speed.
-void zm_puppet_leave(daPy_lk_c* b) {
+void ZmPuppetLeave(daPy_lk_c* b) {
   // (WW's last blow on Ganondorf: ww_cs_duel.inc)
   if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
     b->procWait_init();
@@ -313,18 +313,18 @@ void zm_puppet_leave(daPy_lk_c* b) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (b->mAcch.ChkGroundHit() || tp == nullptr) {
     b->procWait_init();
-    ::zm::dev("event over: WW Link waits");
+    ::zm::Dev("event over: WW Link waits");
     return;
   }
   // (knocked off Epona: WW large damage at TP's knock, ww_horse_story.inc)
-  if (zm_hstory_leave_large(b)) {
+  if (ZmHstoryLeaveLarge(b)) {
     return;
   }
   b->current.angle.y = tp->current.angle.y;
   b->procFall_init(0, 5.0f);
   b->mNormalSpeed = tp->speedF;
   b->speed.y = tp->speed.y;
-  ::zm::dev("event over: WW Link falls (speed {:.1f}, {:.1f})", tp->speedF,
+  ::zm::Dev("event over: WW Link falls (speed {:.1f}, {:.1f})", tp->speedF,
             tp->speed.y);
 }
 
@@ -352,7 +352,7 @@ bool zm_tp_void_out() {
   // that event)
   const int r = a->startRestartRoom(5, 0xC9, 4, TRUE);
   const bool dead = a->mProcID == ::daAlink_c::PROC_DEAD;
-  ::zm::dev("void out: TP restart room {} ({}){}",
+  ::zm::Dev("void out: TP restart room {} ({}){}",
             int(::dComIfGs_getRestartRoomNo()), r,
             dead ? " - dead (game over)" : "");
   return !dead;

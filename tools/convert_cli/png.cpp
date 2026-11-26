@@ -7,13 +7,13 @@
 
 namespace {
 
-// CRC-32 lookup table, built by the first crc32 call (crc_init says it is).
+// CRC-32 lookup table, built by the first Crc32 call (crc_init says it is).
 uint32_t crc_table[256];
 bool crc_init = false;
 
 // Runs CRC-32 over `n` bytes from state `c`; callers xor the result with
 // 0xFFFFFFFF to finish it.
-uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
+uint32_t Crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
   if (!crc_init) {
     for (uint32_t i = 0; i < 256; ++i) {
       uint32_t v = i;
@@ -31,28 +31,28 @@ uint32_t crc32(const uint8_t* d, size_t n, uint32_t c = 0xFFFFFFFFu) {
 }
 
 // Appends `v` big-endian.
-void be32(std::vector<uint8_t>& o, uint32_t v) {
+void Be32(std::vector<uint8_t>& o, uint32_t v) {
   for (int s = 24; s >= 0; s -= 8) {
     o.push_back(static_cast<uint8_t>(v >> s));
   }
 }
 
 // Appends a PNG chunk: length, type, data, CRC of type and data.
-void chunk(std::vector<uint8_t>& out, const char* type,
+void Chunk(std::vector<uint8_t>& out, const char* type,
            const std::vector<uint8_t>& data) {
-  be32(out, static_cast<uint32_t>(data.size()));
+  Be32(out, static_cast<uint32_t>(data.size()));
   std::vector<uint8_t> td(type, type + 4);
   td.insert(td.end(), data.begin(), data.end());
   out.insert(out.end(), td.begin(), td.end());
-  be32(out, crc32(td.data(), td.size()) ^ 0xFFFFFFFFu);
+  Be32(out, Crc32(td.data(), td.size()) ^ 0xFFFFFFFFu);
 }
 
 }  // namespace
 
 // Writes `rgba` (w x h pixels, 4 bytes each, row-major) to `path` as an 8-bit
 // RGBA PNG. Returns false when the file cannot be opened.
-bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
-                    uint32_t h) {
+bool WritePngRgba(const std::string& path, const uint8_t* rgba, uint32_t w,
+                  uint32_t h) {
   std::vector<uint8_t> raw;
   raw.reserve(static_cast<size_t>(h) * (w * 4 + 1));
   for (uint32_t y = 0; y < h; ++y) {
@@ -81,16 +81,16 @@ bool write_png_rgba(const std::string& path, const uint8_t* rgba, uint32_t w,
     a = (a + c) % 65521;
     b = (b + a) % 65521;
   }
-  be32(z, b << 16 | a);
+  Be32(z, b << 16 | a);
 
   std::vector<uint8_t> out{0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
   std::vector<uint8_t> ihdr;
-  be32(ihdr, w);
-  be32(ihdr, h);
+  Be32(ihdr, w);
+  Be32(ihdr, h);
   ihdr.insert(ihdr.end(), {8, 6, 0, 0, 0});
-  chunk(out, "IHDR", ihdr);
-  chunk(out, "IDAT", z);
-  chunk(out, "IEND", {});
+  Chunk(out, "IHDR", ihdr);
+  Chunk(out, "IDAT", z);
+  Chunk(out, "IEND", {});
   std::FILE* f = std::fopen(path.c_str(), "wb");
   if (!f) {
     return false;

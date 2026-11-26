@@ -16,7 +16,7 @@
 // Goron waits for him to land before it decides, TP's camera follows the throw)
 // is mirrored on TP Link. A thrower's demo camera (the trail Goron's) starts an
 // event right after: his flight stays his (hooks.cpp handoff:
-// ww_body_own_event) until he is back up.
+// WwBodyOwnEvent) until he is back up.
 // Included in player_tu.cpp after the player code, inside namespace ww.
 
 namespace {
@@ -39,9 +39,9 @@ ZmThrowDamage s_td;
 }  // namespace
 
 // TP's setThrowDamage for him (tp_throwdmg.cpp): keeps the request for
-// zm_throw_damage_pre and marks TP Link flying at once.
-void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
-                             int kind) {
+// ZmThrowDamagePre and marks TP Link flying at once.
+void ZmThrowDamageRequest(s16 angle, f32 h, f32 v, int damage, int any_time,
+                          int kind) {
   s_td.req = true;
   s_td.angle = angle;
   s_td.h = h;
@@ -61,7 +61,7 @@ void zm_throw_damage_request(s16 angle, f32 h, f32 v, int damage, int any_time,
 
 // Returns whether he is in the procs his throw started (the fall's or the
 // large damage's).
-static bool zm_throw_proc(const daPy_lk_c* b) {
+static bool ZmThrowProc(const daPy_lk_c* b) {
   if (s_td.kind == 1) {
     return b->mCurProc == daPy_lk_c::daPyProc_FALL_e ||
            b->mCurProc == daPy_lk_c::daPyProc_LAND_e;
@@ -75,14 +75,14 @@ static bool zm_throw_proc(const daPy_lk_c* b) {
 // handoff) - until he is up: WW's get-up then waits for the event's end
 // (procLargeDamageUp: dComIfGp_evmng_cutEnd), and the rest of the event (the
 // trail Goron's talk) is TP Link's, WW Link drawn for him
-bool zm_throw_own_event(daPy_lk_c* b) {
+bool ZmThrowOwnEvent(daPy_lk_c* b) {
   if (b == nullptr) {
     return false;
   }
   if (s_td.req) {
     return true;
   }
-  if (!s_td.active || !zm_throw_proc(b)) {
+  if (!s_td.active || !ZmThrowProc(b)) {
     return false;
   }
   return !(b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_UP_e &&
@@ -92,7 +92,7 @@ bool zm_throw_own_event(daPy_lk_c* b) {
 
 // Turns TP's flight flags on TP Link (MODE_JUMP, FLG1_THROW_DAMAGE) on or off
 // when they change.
-static void zm_throw_flags(bool on) {
+static void ZmThrowFlags(bool on) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || on == s_td.flying) {
     return;
@@ -109,7 +109,7 @@ static void zm_throw_flags(bool on) {
 
 // Before his frame (ww_body.inc): the throw TP Link's checkDamageAction would
 // start, then TP's flight
-void zm_throw_damage_pre(daPy_lk_c* b) {
+void ZmThrowDamagePre(daPy_lk_c* b) {
   if (b == nullptr) {
     return;
   }
@@ -120,10 +120,9 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
         s_td.kind == 1 ? b->mCurProc == daPy_lk_c::daPyProc_FALL_e
                        : b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_e;
     if (same_proc || (!s_td.any_time && ::dComIfGp_event_runCheck())) {
-      ::zm::dev("throw damage: ignored ({})",
+      ::zm::Dev("throw damage: ignored ({})",
                 same_proc ? "already thrown" : "event running");
-      zm_throw_flags(s_td.active && zm_throw_proc(b) &&
-                     !b->mAcch.ChkGroundHit());
+      ZmThrowFlags(s_td.active && ZmThrowProc(b) && !b->mAcch.ChkGroundHit());
     } else {
       s_td.from = b->current.pos;
       b->current.angle.y = s_td.angle;
@@ -150,8 +149,8 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
       // TP setDamagePointNormal(damage): TP's damage path
       zm_damage_point(b, -f32(s_td.damage));
       s_td.active = true;
-      zm_throw_flags(true);
-      ::zm::dev(
+      ZmThrowFlags(true);
+      ::zm::Dev(
           "throw damage: kind {} angle {:#x} H {:.1f} V {:.1f} damage {} (life {} -> {}) from ({:.0f}, {:.0f}, {:.0f}) proc {:#x}",
           s_td.kind, u16(s_td.angle), s_td.h, s_td.v, s_td.damage, life_before,
           int(::dComIfGs_getLife()), b->current.pos.x, b->current.pos.y,
@@ -162,10 +161,10 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
   if (!s_td.active) {
     return;
   }
-  if (!zm_throw_proc(b)) {
+  if (!ZmThrowProc(b)) {
     s_td.active = false;
-    zm_throw_flags(false);
-    ::zm::dev(
+    ZmThrowFlags(false);
+    ::zm::Dev(
         "throw damage: done, proc {:#x} at ({:.0f}, {:.0f}, {:.0f}), {:.0f} from the hit",
         int(b->mCurProc), b->current.pos.x, b->current.pos.y, b->current.pos.z,
         (b->current.pos - s_td.from).absXZ());
@@ -182,10 +181,10 @@ void zm_throw_damage_pre(daPy_lk_c* b) {
                 ::daAlinkHIO_damLarge_c0::m.mDeceleration);
   }
   if (!air && s_td.flying) {
-    ::zm::dev(
+    ::zm::Dev(
         "throw damage: landed at ({:.0f}, {:.0f}, {:.0f}), {:.0f} from the hit, proc {:#x}",
         b->current.pos.x, b->current.pos.y, b->current.pos.z,
         (b->current.pos - s_td.from).absXZ(), int(b->mCurProc));
   }
-  zm_throw_flags(air);
+  ZmThrowFlags(air);
 }

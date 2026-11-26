@@ -35,14 +35,14 @@ namespace zm {
 
 // Creates TP's Gale Boomerang process at `pos` in room `room_no` (param 0:
 // held); returns it, or null.
-fopAc_ac_c* tp_boomerang_create(const cXyz* pos, int room_no) {
+fopAc_ac_c* TpBoomerangCreate(const cXyz* pos, int room_no) {
   return fopAcM_fastCreate(fpcNm_BOOMERANG_e, 0, pos, room_no, nullptr, nullptr,
                            -1, nullptr, nullptr);
 }
 
 // Each frame after his boomerang ran: what TP reads of a Gale Boomerang follows
 // WW's. Returns true when TP asked for it to go (onForceDelete: sumo, events).
-bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning) {
+bool TpBoomerangSync(fopAc_ac_c* shell, u32 mode, bool returning) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
   fopAcM_SetParam(b, mode);  // 0 held, 1 thrown: the same in both games
   if (returning) {
@@ -77,28 +77,28 @@ bool tp_boomerang_sync(fopAc_ac_c* shell, u32 mode, bool returning) {
 namespace {
 // The wind cylinder's hit callback: TP's own (daBoomerang_moveLineCallback:
 // drops a touched actor from TP's lock list), then the same for WW's lock list
-// (ww_actors.inc zm_boomerang_wind_touch).
-void wind_hit_callback(fopAc_ac_c* shell, dCcD_GObjInf*, fopAc_ac_c* touched,
-                       dCcD_GObjInf*) {
+// (ww_actors.inc ZmBoomerangWindTouch).
+void WindHitCallback(fopAc_ac_c* shell, dCcD_GObjInf*, fopAc_ac_c* touched,
+                     dCcD_GObjInf*) {
   static_cast<daBoomerang_c*>(shell)->moveLineCallback(touched);
-  ww::zm_boomerang_wind_touch(shell, touched);
+  ww::ZmBoomerangWindTouch(shell, touched);
 }
 }  // namespace
 
 // Something rides the gale (TP's riders call onWindCatch on Link's thrown
 // boomerang every frame: daPy_boomerangMove_c::posMove); TP never clears the
 // flag, so it is cleared at each throw.
-bool tp_boomerang_carrying(fopAc_ac_c* shell) {
+bool TpBoomerangCarrying(fopAc_ac_c* shell) {
   return static_cast<daBoomerang_c*>(shell)->checkStateFlg0(
              daBoomerang_c::WIND_CATCH) != 0;
 }
-void tp_boomerang_carry_reset(fopAc_ac_c* shell) {
+void TpBoomerangCarryReset(fopAc_ac_c* shell) {
   static_cast<daBoomerang_c*>(shell)->offStateFlg0(daBoomerang_c::WIND_CATCH);
 }
 
 // One frame of TP's gale on his boomerang (see above), called after WW's
 // boomerang ran (ww_actors.inc). Held (param 0): only its whirlwind is reset.
-void tp_boomerang_gale(fopAc_ac_c* shell) {
+void TpBoomerangGale(fopAc_ac_c* shell) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
   if (fopAcM_GetParam(b) == 0) {
     b->m_shippuSize = 1.0f;
@@ -144,7 +144,7 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
   b->m_sound.startLevelSound(Z2SE_BOOM_TORNADO, 0, -1);
   b->m_sound.framework(0, b->m_reverb);
   if (!dComIfGp_event_runCheck()) {
-    b->m_windAtCyl.SetAtHitCallback(wind_hit_callback);
+    b->m_windAtCyl.SetAtHitCallback(WindHitCallback);
     dComIfG_Ccsp()->Set(&b->m_windAtCyl);
     dComIfG_Ccsp()->SetMass(&b->m_windAtCyl, 1);
   } else {
@@ -157,7 +157,7 @@ void tp_boomerang_gale(fopAc_ac_c* shell) {
 // still runs (its joints place the effects), and its lighting is still set up
 // as TP's draw does: the effects take their colors from it (without it they
 // drew invisible).
-void tp_boomerang_gale_draw(fopAc_ac_c* shell) {
+void TpBoomerangGaleDraw(fopAc_ac_c* shell) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
   if (fopAcM_GetParam(b) == 0) {
     return;
@@ -166,7 +166,7 @@ void tp_boomerang_gale_draw(fopAc_ac_c* shell) {
 }
 
 // His boomerang is gone: so is TP's process.
-void tp_boomerang_delete(fopAc_ac_c* shell) {
+void TpBoomerangDelete(fopAc_ac_c* shell) {
   if (daAlink_c* link = daAlink_getAlinkActorClass()) {
     daPy_actorKeep_c* keep = link->getThrowBoomerangAcKeep();
     if (keep->getActor() == shell) {
@@ -177,14 +177,14 @@ void tp_boomerang_delete(fopAc_ac_c* shell) {
 }
 
 namespace {
-// Hook of daBoomerang_Execute: his boomerang runs WW's code (zm_shell_execute);
+// Hook of daBoomerang_Execute: his boomerang runs WW's code (ZmShellExecute);
 // any other runs TP's, then (on Epona) his WW boomerang's flight follows it.
-void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
+void OnBoomerangExecute(ModContext*, void* args, void* retval, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_execute(b)) {
+  if (!ww::ZmShellExecute(b)) {
     result = BoomerangExecute::g_orig(b);
-    ww::zm_horse_boom_execute(b);  // (on Epona: his WW boomerang's flight)
+    ww::ZmHorseBoomExecute(b);  // (on Epona: his WW boomerang's flight)
   }
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -193,18 +193,18 @@ void on_boomerang_execute(ModContext*, void* args, void* retval, void*) {
 
 // TP Link's own boomerang thrown from Epona (TP's code flies it; he is drawn on
 // her): his WW boomerang is drawn in its place (ww_horse.inc) and it looks as
-// his on foot does (tp_boomerang_gale above): no whirlwind model (its shapes
+// his on foot does (TpBoomerangGale above): no whirlwind model (its shapes
 // hidden while TP enters it: J3D reads the hide flag at entry) and no ground
 // effects (setEffect below); TP's sight, sparkles, wind streaks, tornado sound
 // and wind collider stay.
-void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
+void OnBoomerangSetEffect(ModContext*, void* args, void*, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
-  if (!ww::zm_horse_boom_ours(b) || fopAcM_GetParam(b) == 0) {
+  if (!ww::ZmHorseBoomOurs(b) || fopAcM_GetParam(b) == 0) {
     BoomerangSetEffect::g_orig(b);
     // held ready on her: TP's ready swirl (0x740 traced on the held boomerang,
     // TP Link's aim bit) is not his - no gale look anywhere (user), WW's red
     // dot instead (ww_horse.inc)
-    if (fopAcM_GetParam(b) == 0 && ww::zm_horse_boom_ours(b)) {
+    if (fopAcM_GetParam(b) == 0 && ww::ZmHorseBoomOurs(b)) {
       if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) {
         e->stopDrawParticle();
       }
@@ -240,14 +240,14 @@ void on_boomerang_set_effect(ModContext*, void* args, void*, void*) {
 }
 
 // Hook of daBoomerang_Draw: his boomerang is drawn by WW's code
-// (zm_shell_draw). Any other draws as TP's; while zm_horse_shot_hide hides TP
+// (ZmShellDraw). Any other draws as TP's; while ZmHorseShotHide hides TP
 // Link's own one on Epona, its whirlwind and ready swirl models are hidden too.
-void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
+void OnBoomerangDraw(ModContext*, void* args, void* retval, void*) {
   daBoomerang_c* b = mods::arg<daBoomerang_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_draw(b)) {
+  if (!ww::ZmShellDraw(b)) {
     cXyz keep;
-    J3DModel* hidden = ww::zm_horse_shot_hide(b, &keep);
+    J3DModel* hidden = ww::ZmHorseShotHide(b, &keep);
     // TP's whirlwind and its held-ready swirl model (mp_setboomEfModel, drawn
     // while TP Link aims it) hidden
     J3DModelData* gale = hidden != nullptr && b->mp_shippuModel != nullptr
@@ -284,18 +284,18 @@ void on_boomerang_draw(ModContext*, void* args, void* retval, void*) {
 // (the Gale Boomerang's stun reaction, the enemy's own damage table), then the
 // health it took is scaled by the item's hit_damage_scale (sheets/items.json;
 // boomerang half, at least 1).
-void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
+void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
   fopAc_ac_c* enemy = mods::arg<fopAc_ac_c*>(args, 0);
   dCcU_AtInfo* info = mods::arg<dCcU_AtInfo*>(args, 1);
   const s16 before = enemy ? enemy->health : 0;
   // the gale's wind on one of his locked targets: his boomerang's damage
   // (ww_actors.inc)
   daBoomerang_c* wind_shell = nullptr;
-  if (fopAc_ac_c* shell = ww::zm_boomerang_shell();
+  if (fopAc_ac_c* shell = ww::ZmBoomerangShell();
       shell && info &&
       info->mpCollider == &static_cast<daBoomerang_c*>(shell)->m_windAtCyl) {
     u8 atp = 0;
-    if (ww::zm_boomerang_wind_damage(shell, enemy, &atp) && atp != 0) {
+    if (ww::ZmBoomerangWindDamage(shell, enemy, &atp) && atp != 0) {
       wind_shell = static_cast<daBoomerang_c*>(shell);
       wind_shell->m_windAtCyl.SetAtAtp(atp);
     }
@@ -304,7 +304,7 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
   if (wind_shell) {
     wind_shell->m_windAtCyl.SetAtAtp(0);
     // the boomerang's hit spark
-    ww_boomerang_hit_mark(enemy, wind_shell->current.pos);
+    WwBoomerangHitMark(enemy, wind_shell->current.pos);
   }
   if (retval) {
     *static_cast<fopAc_ac_c**>(retval) = attacker;
@@ -312,7 +312,7 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
   if (!enemy || !attacker || info->mAttackPower == 0) {
     return;
   }
-  const f32 scale = ww::zm_shell_damage_scale(attacker);
+  const f32 scale = ww::ZmShellDamageScale(attacker);
   if (scale < 0.0f) {
     return;
   }
@@ -329,29 +329,28 @@ void on_cc_at_check(ModContext*, void* args, void* retval, void*) {
     enemy->health = 0;
     info->mHitStatus = 2;
   }
-  ::zm::dev("WW item hit: {} health {} -> {} (TP {} x {:.2f})",
+  ::zm::Dev("WW item hit: {} health {} -> {} (TP {} x {:.2f})",
             static_cast<int>(fopAcM_GetName(enemy)), static_cast<int>(before),
             static_cast<int>(enemy->health), full, scale);
 }
 }  // namespace
 
-// Hooks TP's boomerang process and cc_at_check (called once by install_hooks,
+// Hooks TP's boomerang process and cc_at_check (called once by InstallHooks,
 // hooks.cpp); the setEffect hook alone may fail (only traced).
-ModResult install_boomerang_hooks(ModError* error) {
-  if (mods::hook::replace<BoomerangExecute>(on_boomerang_execute) != MOD_OK) {
+ModResult InstallBoomerangHooks(ModError* error) {
+  if (mods::hook::replace<BoomerangExecute>(OnBoomerangExecute) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daBoomerang_Execute");
   }
-  if (mods::hook::replace<BoomerangDraw>(on_boomerang_draw) != MOD_OK) {
+  if (mods::hook::replace<BoomerangDraw>(OnBoomerangDraw) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook daBoomerang_Draw");
   }
-  if (mods::hook::replace<BoomerangSetEffect>(on_boomerang_set_effect) !=
-      MOD_OK) {
+  if (mods::hook::replace<BoomerangSetEffect>(OnBoomerangSetEffect) != MOD_OK) {
     // not fatal
-    ::zm::dev(
+    ::zm::Dev(
         "could not hook daBoomerang_c::setEffect (Epona: TP's ground effects stay)");
   }
-  if (mods::hook::replace<CcAtCheck>(on_cc_at_check) != MOD_OK) {
+  if (mods::hook::replace<CcAtCheck>(OnCcAtCheck) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook cc_at_check");
   }
   return MOD_OK;

@@ -37,7 +37,7 @@ struct ZmCsPose {
   f32 rate, from;
   int item;
 };
-// The CSPOSE lines of the tuning file (zm_csduel_read).
+// The CSPOSE lines of the tuning file (ZmCsduelRead).
 ZmCsPose s_cs_poses[16];
 int s_cs_pose_n = 0;
 int s_cs_mode = -1, s_cs_prm0 = 0, s_cs_prm1 = 0;  // wanted (CSDEMO)
@@ -53,7 +53,7 @@ char s_cs_arc[16] = {};                // CSARC
 request_of_phase_process_class s_cs_arc_phase = {};
 bool s_cs_arc_done = false;
 }  // namespace
-// His last blow on Ganondorf (zm_csduel_finish): WW's leap starts at frame 27
+// His last blow on Ganondorf (ZmCsduelFinish): WW's leap starts at frame 27
 // of ANM_COMBO_LINK (0-26: WW's run around Ganondorf's legs, no room for it on
 // TP's fallen Ganondorf), played so its stab (frame 75, the sword driven down
 // into Ganondorf's forehead) lands on TP's (TP's sword goes in at frame 28: 48
@@ -72,7 +72,7 @@ f32 s_cs_fin_t = 0.0f;  // its progress (0 at the start frame, 1 at the stab)
 
 // Reads the CS lines of the live tuning file, every other frame. Without a
 // CSDEMO line the lab demo is off.
-void zm_csduel_read() {
+void ZmCsduelRead() {
   static const char* s_file = std::getenv("ZM_DEV_LANTERN_FILE");
   static int s_tick = 0;
   // (every other frame: recordings line up with the lines)
@@ -121,19 +121,19 @@ void zm_csduel_read() {
 }
 
 // Each frame before TP or WW runs Link (hooks.cpp)
-void zm_duel_lab(::daAlink_c* a);  // ww_parry.inc
+void ZmDuelLab(::daAlink_c* a);  // ww_parry.inc
 // Runs the lab previews of the tuning file (CSARC, CSDEMO, CSCAM) and the
-// parry lab (zm_duel_lab).
-void zm_csduel_lab(::daAlink_c* a) {
-  zm_duel_lab(a);
-  zm_csduel_read();
+// parry lab (ZmDuelLab).
+void ZmCsduelLab(::daAlink_c* a) {
+  ZmDuelLab(a);
+  ZmCsduelRead();
   if (s_cs_arc[0] != 0 && !s_cs_arc_done) {
     const int r = ::dComIfG_resLoad(&s_cs_arc_phase, s_cs_arc);
     if (r != cPhs_COMPLEATE_e) {
       return;
     }
     s_cs_arc_done = true;
-    ::zm::dev("csduel: archive {} loaded", s_cs_arc);
+    ::zm::Dev("csduel: archive {} loaded", s_cs_arc);
   }
   if (s_cs_mode < 0 || a == nullptr) {
     return;
@@ -146,7 +146,7 @@ void zm_csduel_lab(::daAlink_c* a) {
     }
     s_cs_event = true;
     a->changeOriginalDemo();
-    ::zm::dev("csduel: TP Link in an event of his own");
+    ::zm::Dev("csduel: TP Link in an event of his own");
   }
   if (s_cs_mode != s_cs_on_mode || s_cs_prm0 != s_cs_on_prm0 ||
       s_cs_prm1 != s_cs_on_prm1) {
@@ -154,7 +154,7 @@ void zm_csduel_lab(::daAlink_c* a) {
     s_cs_on_prm0 = s_cs_prm0;
     s_cs_on_prm1 = s_cs_prm1;
     a->changeDemoMode(u32(s_cs_mode), s_cs_prm0, s_cs_prm1, 0);
-    ::zm::dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_cs_mode,
+    ::zm::Dev("csduel: TP demo mode {} prm0 {:#x} prm1 {}", s_cs_mode,
               s_cs_prm0, s_cs_prm1);
   }
   if (s_cs_cam[0] > 0.0f) {
@@ -216,8 +216,8 @@ constexpr ZmCsPose kCsDuelPoses[] = {
 // Puts pose `p` on the puppet when `key` (the row it came from) or the
 // puppet's animation changed: the item in his hand, then the WW animation.
 // Always returns true.
-bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
-                     int prm0, int& puppet_anm) {
+bool ZmCsduelApply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
+                   int prm0, int& puppet_anm) {
   if (key != s_cs_key || puppet_anm != p.ww) {
     s_cs_key = key;
     if (p.item == 1 && b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e) {
@@ -232,7 +232,7 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
     }
     b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(p.ww), p.rate, p.from, -1, 5.0f);
     puppet_anm = p.ww;
-    ::zm::dev("csduel: WW pose {:#x} for TP proc {:#x} prm0 {} (item {})", p.ww,
+    ::zm::Dev("csduel: WW pose {:#x} for TP proc {:#x} prm0 {} (item {})", p.ww,
               tp_proc, prm0, p.item);
   }
   b->m34C2 = 0;
@@ -241,13 +241,13 @@ bool zm_csduel_apply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
 
 // The event puppet (ww_puppet.inc): TP Link's proc now as a WW pose (a CSPOSE
 // line first). False: not one of these.
-bool zm_puppet_csduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
+bool ZmPuppetCsduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
   for (int i = 0; i < s_cs_pose_n; ++i) {
     const ZmCsPose& p = s_cs_poses[i];
     if (p.proc != tp_proc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }
-    return zm_csduel_apply(
+    return ZmCsduelApply(
         b, p, i * 256 + (prm0 & 0xFF) + (p.ww << 16) + (int(p.from) << 25),
         tp_proc, prm0, puppet_anm);
   }
@@ -257,8 +257,8 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
     if (p.proc != tp_proc || (p.prm0 >= 0 && p.prm0 != prm0)) {
       continue;
     }
-    return zm_csduel_apply(b, p, 0x40000000 + i * 256 + (prm0 & 0xFF), tp_proc,
-                           prm0, puppet_anm);
+    return ZmCsduelApply(b, p, 0x40000000 + i * 256 + (prm0 & 0xFF), tp_proc,
+                         prm0, puppet_anm);
   }
   s_cs_key = -1;
   return false;
@@ -274,7 +274,7 @@ bool zm_puppet_csduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
 // sword's COMBO_KEN and his shield's COMBO_TATE at the body's frame, its
 // voices; from the frame TP's finish starts, where TP Link is. True: it runs
 // (the puppet stays out). Lab tuning line CSFIN=up,forward,startFrame.
-bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
+bool ZmCsduelFinish(daPy_lk_c* b, int tp_proc) {
   if (tp_proc != ::daAlink_c::PROC_GANON_FINISH) {
     if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
       // (his shield's own animation back: tww makeBgWait's ATNGSHA)
@@ -313,7 +313,7 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
     // frame 27)
     b->seStartOnlyReverb(s_cs_fin[2] >= 27.0f ? JA_SE_LK_V_GN_LAST_ATTACK
                                               : JA_SE_LK_V_TURN_INTO_GN);
-    ::zm::dev("csduel: WW's last blow on Ganondorf ({} frames)",
+    ::zm::Dev("csduel: WW's last blow on Ganondorf ({} frames)",
               int(fc.getEnd()));
   }
   // (tww dProcLastCombo: sword and shield at the body's frame; the stab's voice
@@ -335,7 +335,7 @@ bool zm_csduel_finish(daPy_lk_c* b, int tp_proc) {
 
 // Where he is during it: TP Link's place, lowered (and moved) over the leap
 // (s_cs_fin)
-void zm_csduel_place(::daAlink_c* tp, cXyz* pos) {
+void ZmCsduelPlace(::daAlink_c* tp, cXyz* pos) {
   if (tp->mProcID != ::daAlink_c::PROC_GANON_FINISH) {
     return;
   }

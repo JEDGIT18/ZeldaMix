@@ -2,12 +2,12 @@
 // TP's item ring.
 //
 // HOW AN ITEM AGENT USES IT
-//  - Give an item: zm::ww_item_grant(zm::kRingDekuLeaf) (Hero's Shade lessons,
+//  - Give an item: zm::WwItemGrant(zm::kRingDekuLeaf) (Hero's Shade lessons,
 //    lab ZM_DEV_WWITEMS) Owned = TP's own "item got" bit
 //    (dSv_player_get_item_c, saved per file) of the item's TP number below:
 //    numbers 0xD8-0xDF are TP's unused NOENTRY_216-223, so nothing in TP or
 //    Dusklight reads those bits.
-//  - What X / Y hold: zm::ww_ring_select(btn) = TP's
+//  - What X / Y hold: zm::WwRingSelect(btn) = TP's
 //    dComIfGp_getSelectItem(btn), or kTpBowFire / Ice / Light when the bow is
 //    combined with that WW arrow on the button (TP's own Bow + Bomb Bag
 //    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine.inc) maps
@@ -56,19 +56,19 @@ inline constexpr std::uint8_t kRingSlot0 = 0x18;
 
 // Whether he owns a ring item (its item-got bit); false for numbers out of
 // range.
-bool ww_item_owned(int item);  // WwRingItem
+bool WwItemOwned(int item);  // WwRingItem
 // Gives a ring item; the Deku Leaf also brings the magic meter if he has none.
-void ww_item_grant(int item);
+void WwItemGrant(int item);
 // Takes a ring item away, off X / Y too.
-void ww_item_take(int item);
+void WwItemTake(int item);
 // He owns at least one ring item.
-bool ww_ring_any_owned();
-std::uint8_t ww_ring_select(int btn);  // see above (btn 0 = X, 1 = Y)
+bool WwRingAnyOwned();
+std::uint8_t WwRingSelect(int btn);  // see above (btn 0 = X, 1 = Y)
 // the WW arrow combined with the bow on btn (kRingFireArrow..), or -1
-int ww_ring_arrow(int btn);
+int WwRingArrow(int btn);
 
 // Installs the hooks of the WW item ring.
-ModResult install_ring_hooks(ModError* error);
+ModResult InstallRingHooks(ModError* error);
 
 }  // namespace zm
 

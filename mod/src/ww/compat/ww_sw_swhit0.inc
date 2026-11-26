@@ -11,7 +11,7 @@
 // crystal at chest height; every hit is traced with the attack type. Real ones:
 // Temple of Time tower (D_MN06 room 4, ZM_DEV_NEAR=0x2e7,150). ZM_DEV_SWHIT=2:
 // no spawn; the hits of the scene's own hit switches are traced.
-void ww_lab_swhit0(daAlink_c* alink) {
+void WwLabSwhit0(daAlink_c* alink) {
   static const char kMode = [] {
     const char* v = std::getenv("ZM_DEV_SWHIT");
     return v ? *v : '0';
@@ -32,7 +32,7 @@ void ww_lab_swhit0(daAlink_c* alink) {
           // hit this frame (the switch counts it down from 8)
           if (sw->mHitWaitTimer == 8) {
             cCcD_Obj* at = sw->mSph.GetTgHitObj();
-            ::zm::dev(
+            ::zm::Dev(
                 "lab: hit switch at ({:.0f}, {:.0f}, {:.0f}) HIT by {:#x} (action {}, switch {:#x} {})",
                 a->current.pos.x, a->current.pos.y, a->current.pos.z,
                 at ? u32(at->GetAtType()) : 0u, int(sw->mAction), sw->getSwNo(),
@@ -69,7 +69,7 @@ void ww_lab_swhit0(daAlink_c* alink) {
     // (argument != 0: no model)
     s_id = ::fopAcM_create(fpcNm_SWHIT0_e, param, &pos, fopAcM_GetRoomNo(alink),
                            &ang, nullptr, 0);
-    ::zm::dev(
+    ::zm::Dev(
         "lab: hit switch spawned (proc id {}, param {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
         int(s_id), param, pos.x, pos.y, pos.z);
     return;
@@ -81,7 +81,7 @@ void ww_lab_swhit0(daAlink_c* alink) {
   static u8 s_timer = 0;
   if (sw->mHitWaitTimer > s_timer) {
     cCcD_Obj* at = sw->mSph.GetTgHitObj();
-    ::zm::dev("lab: hit switch HIT by {:#x} (action {})",
+    ::zm::Dev("lab: hit switch HIT by {:#x} (action {})",
               at ? u32(at->GetAtType()) : 0u, int(sw->mAction));
   }
   s_timer = sw->mHitWaitTimer;

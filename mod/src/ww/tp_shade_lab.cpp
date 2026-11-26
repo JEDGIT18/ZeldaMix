@@ -25,17 +25,17 @@ DEFINE_HOOK_SYMBOL("daNpc_Kn_c::evtOrder", void(daNpc_Kn_c*), KnEvtOrder);
 namespace zm {
 namespace {
 // Returns environment variable `name` as a number, or -1 when it is not set.
-int env_int(const char* name) {
+int EnvInt(const char* name) {
   const char* v = std::getenv(name);
   return v ? std::atoi(v) : -1;
 }
 
 // Hook of daNpc_Kn_c::isDelete (ZM_DEV_KNTYPE): keeps only the Shade of that
 // TP type.
-void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
+void OnKnIsDelete(ModContext*, void* args, void* retval, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
-  const BOOL r = kn->mType == env_int("ZM_DEV_KNTYPE") ? FALSE : TRUE;
-  zm::dev("lab: Shade type {} {}", static_cast<int>(kn->mType),
+  const BOOL r = kn->mType == EnvInt("ZM_DEV_KNTYPE") ? FALSE : TRUE;
+  zm::Dev("lab: Shade type {} {}", static_cast<int>(kn->mType),
           r ? "removed" : "kept");
   if (retval) {
     *static_cast<BOOL*>(retval) = r;
@@ -44,9 +44,9 @@ void on_kn_is_delete(ModContext*, void* args, void* retval, void*) {
 
 // Hook of daNpc_Kn_c::evtOrder (ZM_DEV_KNEVT): makes the Shade order event N
 // (see the file comment).
-void on_kn_evt_order(ModContext*, void* args, void*, void*) {
+void OnKnEvtOrder(ModContext*, void* args, void*, void*) {
   daNpc_Kn_c* kn = mods::arg<daNpc_Kn_c*>(args, 0);
-  static const int kEvt = env_int("ZM_DEV_KNEVT");
+  static const int kEvt = EnvInt("ZM_DEV_KNEVT");
   // his first 200 orders dropped: Link free first (the lab gives him sword and
   // shield then)
   static int s_calls = 0;
@@ -59,7 +59,7 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
   static int s_tries = 0;
   if (kEvt > 0 && s_tries < 30) {
     if (s_tries++ == 0) {
-      zm::dev("lab: Shade type {} orders event {}", static_cast<int>(kn->mType),
+      zm::Dev("lab: Shade type {} orders event {}", static_cast<int>(kn->mType),
               kEvt);
     }
     kn->mEvtNo = static_cast<u16>(kEvt);
@@ -70,18 +70,18 @@ void on_kn_evt_order(ModContext*, void* args, void*, void*) {
 
 // Installs the Hero's Shade lesson hooks, then each lab hook only when its
 // switch is set; a lab hook that cannot be installed is only traced. Called
-// once by install_hooks (hooks.cpp).
-ModResult install_shade_lab_hooks(ModError* error) {
-  if (ModResult r = install_shade_lesson_hooks(error); r != MOD_OK) {
+// once by InstallHooks (hooks.cpp).
+ModResult InstallShadeLabHooks(ModError* error) {
+  if (ModResult r = InstallShadeLessonHooks(error); r != MOD_OK) {
     return r;
   }
   if (std::getenv("ZM_DEV_KNTYPE") != nullptr &&
-      mods::hook::replace<KnIsDelete>(on_kn_is_delete) != MOD_OK) {
-    zm::dev("lab: could not hook daNpc_Kn_c::isDelete");
+      mods::hook::replace<KnIsDelete>(OnKnIsDelete) != MOD_OK) {
+    zm::Dev("lab: could not hook daNpc_Kn_c::isDelete");
   }
   if (std::getenv("ZM_DEV_KNEVT") != nullptr &&
-      mods::hook::replace<KnEvtOrder>(on_kn_evt_order) != MOD_OK) {
-    zm::dev("lab: could not hook daNpc_Kn_c::evtOrder");
+      mods::hook::replace<KnEvtOrder>(OnKnEvtOrder) != MOD_OK) {
+    zm::Dev("lab: could not hook daNpc_Kn_c::evtOrder");
   }
   return MOD_OK;
 }

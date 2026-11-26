@@ -13,18 +13,18 @@
 // are written into them, so that TP's own offsets on them (the chain's grip on
 // joint 15, the held ball on joint 10) land on his hands.
 
-void zm_ironball_collision();  // below
+void ZmIronballCollision();  // below
 namespace {
 // the throw's pitch (TP Link's mBodyAngle.x: toward a Z-target)
 s16 s_ib_pitch = 0;
 // TP's own local frames on its item joints (setIronBallPos): grip on joint 15,
 // held ball on joint 10
-void zm_ib_local15(Mtx m) {
+void ZmIbLocal15(Mtx m) {
   mDoMtx_stack_c::transS(-1.0f, -6.0f, -3.6f);
   mDoMtx_stack_c::XYZrotM(cM_deg2s(150.0f), cM_deg2s(-81.0f), cM_deg2s(111.0f));
   MTXCopy(mDoMtx_stack_c::get(), m);
 }
-void zm_ib_local10(Mtx m) {
+void ZmIbLocal10(Mtx m) {
   mDoMtx_stack_c::transS(-35.3f, -9.5f, -16.0f);
   mDoMtx_stack_c::XYZrotM(cM_deg2s(61.5f), cM_deg2s(-2.5f), cM_deg2s(50.3f));
   MTXCopy(mDoMtx_stack_c::get(), m);
@@ -47,10 +47,10 @@ namespace {
 // TP's ball model shaded like his HD models (TP reloads it into TP Link's item
 // heap at each take-out; the few KB of copies go in the archive heap, which
 // outlives it)
-void zm_ironball_toon(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmIronballToon(daPy_lk_c* b, ::daAlink_c* a) {
   J3DModelData* d = a->mHeldItemModel->getModelData();
-  const int n = zm_toon_model_data(b, d, ::mDoExt_getArchiveHeap());
-  ::zm::dev("ironball: TP ball toon-shaded ({} of {} materials)", n,
+  const int n = ZmToonModelData(b, d, ::mDoExt_getArchiveHeap());
+  ::zm::Dev("ironball: TP ball toon-shaded ({} of {} materials)", n,
             d->getMaterialNum());
 }
 }  // namespace
@@ -77,26 +77,26 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
   if (b->mEquipItem != daPy_lk_c::daPyItem_NONE_e) {
     b->deleteEquipItem(TRUE);
   }
-  zm_tp_item_clear(a, ::dItemNo_IRONBALL_e);
+  ZmTpItemClear(a, ::dItemNo_IRONBALL_e);
   a->current.pos = b->current.pos;
   a->shape_angle = b->shape_angle;
   a->mEquipItem = ::dItemNo_IRONBALL_e;
   a->setIronBallModel();  // TP: its ball, chain and state on TP Link
-  zm_ironball_toon(b, a);
+  ZmIronballToon(b, a);
   b->mReadyItemBtn = btn;
   b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-  ::zm::dev("ironball: out");
+  ::zm::Dev("ironball: out");
   return FALSE;
 }
 
 // A "Put away" (via zm_lantern_put_away): the ball goes
-bool zm_ironball_put_away(daPy_lk_c* b) {
+bool ZmIronballPutAway(daPy_lk_c* b) {
   if (!zm_ironball_out()) {
     return false;
   }
   ::daAlink_getAlinkActorClass()->deleteEquipItem(TRUE, FALSE);
   b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-  ::zm::dev("ironball: put away");
+  ::zm::Dev("ironball: put away");
   return true;
 }
 
@@ -122,7 +122,7 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
   // (TP's own class)
   const int spl = hit != nullptr ? int(hit->GetAtSpl()) : 0;
-  ::zm::dev("ironball: the held ball blocked a blow (class {})", spl);
+  ::zm::Dev("ironball: the held ball blocked a blow (class {})", spl);
   if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) {
     return FALSE;
   }
@@ -131,7 +131,7 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
   if (breaks) {
     ::daAlink_getAlinkActorClass()->deleteEquipItem(FALSE, FALSE);
     b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-    ::zm::dev("ironball: put away (guard broken)");
+    ::zm::Dev("ironball: put away (guard broken)");
   } else {
     if (!b->checkUpperAnime(dRes_INDEX_LKANM_BCK_GRABWAITB_e)) {
       b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_GRABWAITB_e,
@@ -147,7 +147,7 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
 
 // TP's joints from his hands, then TP's ball and chain update (after his
 // execute)
-void zm_ironball_frame(daPy_lk_c* b) {
+void ZmIronballFrame(daPy_lk_c* b) {
   if (!zm_ironball_out()) {
     return;
   }
@@ -168,7 +168,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_MOVE ||
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_THROW ||
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_RETURN) {
-      ::zm::dev(
+      ::zm::Dev(
           "ironball: out of the ball's proc in state {} - TP proc {:#x} -> wait",
           int(a->mItemVar0.field_0x3018), int(a->mProcID));
       a->mProcID = ::daAlink_c::PROC_WAIT;
@@ -181,7 +181,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     // turns, landings) and the air / hide / aim / hang / water bits. (TP's
     // commonProcInit drops its hold anime on every proc change, so its
     // wait-anime guard doesn't keep it.) Not in his event stand-in proc
-    // (normally left before this runs: zm_puppet_leave, ww_body.inc, ahead of
+    // (normally left before this runs: ZmPuppetLeave, ww_body.inc, ahead of
     // his execute): in events TP Link's own execute runs, and its setItemAction
     // -> checkIronBallDelete (d_a_alink.cpp:12505, called at :18279 for
     // non-wolf Link) applies this same rule; checkDemoAction puts the ball away
@@ -204,7 +204,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     if (st == 1 || st == 2 || st == 3 || (held && no_hold_proc)) {
       a->deleteEquipItem(TRUE, FALSE);
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
-      ::zm::dev(
+      ::zm::Dev(
           "ironball: put away (state {}, WW proc {:#x}, TP checkIronBallDelete)",
           st, int(b->mCurProc));
       return;
@@ -214,7 +214,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     // d_a_alink_ironball.inc:43-53) - else no press swung it again
     if (st == 8) {
       a->mItemVar0.field_0x3018 = 0;
-      ::zm::dev(
+      ::zm::Dev(
           "ironball: caught ball settled out of the catch (state 8 -> 0, TP setIronBallWaitUpperAnime)");
     }
   }
@@ -248,7 +248,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
     mDoMtx_stack_c::transM(0.0f, 0.0f, -10.0f);
   }
   MTXCopy(mDoMtx_stack_c::get(), m);
-  zm_ib_local15(local);
+  ZmIbLocal15(local);
   MTXInverse(local, inv);
   MTXConcat(m, inv, m);
   tp->setAnmMtx(15, m);
@@ -264,7 +264,7 @@ void zm_ironball_frame(daPy_lk_c* b) {
   mDoMtx_stack_c::XYZrotM(s16(g_zm_ib_hold[3]), s16(g_zm_ib_hold[4]),
                           s16(g_zm_ib_hold[5]));
   MTXCopy(mDoMtx_stack_c::get(), m);
-  zm_ib_local10(local);
+  ZmIbLocal10(local);
   MTXInverse(local, inv);
   MTXConcat(m, inv, m);
   tp->setAnmMtx(10, m);
@@ -272,13 +272,13 @@ void zm_ironball_frame(daPy_lk_c* b) {
   const int proc0 = a->mProcID;
   a->setIronBallPos();
   if (a->mItemVar0.field_0x3018 != st0) {  // dev
-    ::zm::dev(
+    ::zm::Dev(
         "ironball state {} -> {} (TP proc {:#x}, ball y {:.0f} feet {:.0f}, chain links {}, at hit {})",
         st0, int(a->mItemVar0.field_0x3018), proc0, a->mIronBallBgChkPos.y,
         a->current.pos.y, int(a->mItemMode), a->mAtSph.ChkAtHit() ? 1 : 0);
   }
   a->modelCalc(a->mHeldItemModel);  // (TP: before its draw)
-  zm_ironball_collision();
+  ZmIronballCollision();
   // his hold pose (user's pick: WW's heavy carry)
   if (a->mItemVar0.field_0x3018 == 0 &&
       b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e &&
@@ -304,7 +304,7 @@ int s_ib_phase = kIbSwing;
 bool s_ib_pre_swing = false;
 
 // Plays WW pose `idx` on his upper body unless it plays already.
-void zm_ib_pose(daPy_lk_c* b, u16 idx) {
+void ZmIbPose(daPy_lk_c* b, u16 idx) {
   if (!b->checkUpperAnime(idx)) {
     b->setActAnimeUpper(idx, daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
   }
@@ -312,7 +312,7 @@ void zm_ib_pose(daPy_lk_c* b, u16 idx) {
 
 // Starts TP's pull-back (PROC_IRON_BALL_RETURN; state 8: the catch) with WW's
 // pull pose.
-void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmIbReturnInit(daPy_lk_c* b, ::daAlink_c* a) {
   s_ib_phase = kIbReturn;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_RETURN;
   if (a->mItemVar0.field_0x3018 == 8) {
@@ -325,14 +325,14 @@ void zm_ib_return_init(daPy_lk_c* b, ::daAlink_c* a) {
                                a->mpHIO->mItem.mIronBall.m.mPullInterpolation);
     a->mProcVar2.field_0x300c = 0;
   }
-  zm_ib_pose(b, dRes_INDEX_LKANM_BCK_WALKPULL_e);
-  ::zm::dev("ironball: pulling back (state {})",
+  ZmIbPose(b, dRes_INDEX_LKANM_BCK_WALKPULL_e);
+  ::zm::Dev("ironball: pulling back (state {})",
             int(a->mItemVar0.field_0x3018));
 }
 
 // Starts TP's throw (PROC_IRON_BALL_THROW, state 3) with WW's throw pose and
 // his voice.
-void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
+void ZmIbThrowInit(daPy_lk_c* b, ::daAlink_c* a) {
   s_ib_phase = kIbThrow;
   a->mProcID = ::daAlink_c::PROC_IRON_BALL_THROW;
   a->setSingleAnime(::daAlink_c::ANM_IRONBALL_ATTACK,
@@ -349,12 +349,12 @@ void zm_ib_throw_init(daPy_lk_c* b, ::daAlink_c* a) {
   a->mAtSph.SetAtAtp(3);
   b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_ROPETHROW_e,
                       daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, 3.0f);
-  ::zm::dev("ironball: thrown");
+  ::zm::Dev("ironball: thrown");
 }
 
 // TP setCollision's Ball and Chain part: its hit sphere while it swings or
 // flies, its push sphere in flight
-void zm_ib_collision(::daAlink_c* a) {
+void ZmIbCollision(::daAlink_c* a) {
   const int st = a->mItemVar0.field_0x3018;
   if (st >= 2 && st <= 7) {
     if (a->mAtSph.ChkAtSet()) {
@@ -406,8 +406,8 @@ BOOL daPy_lk_c::procZmIronBall_init() {
   a->mSearchBallScale = 0.0f;
   // his own effort voice for the wind-up (TP: Z2SE_AL_V_SWING_IB)
   voiceStart(0);
-  zm_ib_pose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
-  ::zm::dev("ironball: swinging");
+  ZmIbPose(this, dRes_INDEX_LKANM_BCK_ROPETHROWWAIT_e);
+  ::zm::Dev("ironball: swinging");
   return TRUE;
 }
 
@@ -481,7 +481,7 @@ BOOL daPy_lk_c::procZmIronBall() {
     // A: put it down (TP: Back - caught at once)
     if (doTrigger()) {
       a->mItemVar0.field_0x3018 = 8;
-      zm_ib_return_init(this, a);
+      ZmIbReturnInit(this, a);
       return TRUE;
     }
     // let go: thrown at the next chance
@@ -490,7 +490,7 @@ BOOL daPy_lk_c::procZmIronBall() {
     }
     if (s_ib_pre_swing) {
       if (a->field_0x3020 != 0 && under->checkPass(19.0f)) {
-        zm_ib_throw_init(this, a);
+        ZmIbThrowInit(this, a);
       } else if (under->checkAnmEnd()) {
         s_ib_pre_swing = false;
         a->setUpperAnimeBaseSpeed(
@@ -504,7 +504,7 @@ BOOL daPy_lk_c::procZmIronBall() {
       }
     } else {
       if (a->field_0x3020 != 0 && upper->checkPass(18.0f)) {
-        zm_ib_throw_init(this, a);
+        ZmIbThrowInit(this, a);
       } else if (upper->checkPass(0.0f)) {
         a->seStartOnlyReverb(::Z2SE_AL_IB_SWING);
       }
@@ -513,7 +513,7 @@ BOOL daPy_lk_c::procZmIronBall() {
     mNormalSpeed = 0.0f;
     // TP procIronBallThrow
     if (a->mItemVar0.field_0x3018 == 8) {
-      zm_ib_return_init(this, a);
+      ZmIbReturnInit(this, a);
     } else {
       if (a->mItemVar0.field_0x3018 == 4 && under->checkPass(6.0f)) {
         a->mItemVar0.field_0x3018 = 5;
@@ -532,7 +532,7 @@ BOOL daPy_lk_c::procZmIronBall() {
               a->mpHIO->mItem.mIronBall.m.mThrowInterpolation);
           a->mItemVar0.field_0x3018 = 4;
         } else if (a->mItemVar0.field_0x3018 == 7) {
-          zm_ib_return_init(this, a);
+          ZmIbReturnInit(this, a);
         }
       }
     }
@@ -551,7 +551,7 @@ BOOL daPy_lk_c::procZmIronBall() {
                     a->mpHIO->mItem.mIronBall.m.mCatchAnm.mCancelFrame)) {
       a->mItemVar0.field_0x3018 = 0;
       a->mProcID = ::daAlink_c::PROC_WAIT;
-      ::zm::dev("ironball: caught");
+      ::zm::Dev("ironball: caught");
       resetActAnimeUpper(UPPER_MOVE2_e, 5.0f);
       return checkNextMode(0);
     }
@@ -559,11 +559,11 @@ BOOL daPy_lk_c::procZmIronBall() {
   return TRUE;
 }
 
-// After his execute (from zm_ironball_frame): the ball's hit spheres as TP's
+// After his execute (from ZmIronballFrame): the ball's hit spheres as TP's
 // setCollision places them
-void zm_ironball_collision() {
+void ZmIronballCollision() {
   if (zm_ironball_out()) {
-    zm_ib_collision(::daAlink_getAlinkActorClass());
+    ZmIbCollision(::daAlink_getAlinkActorClass());
   }
 }
 
@@ -571,6 +571,6 @@ void zm_ironball_collision() {
 // chain - his right, TP's grip joint - is the one up and spinning; WW's rope
 // whirl raises his left): the Double Clawshot's arm / torso mirror (ww_body.inc
 // zm_fp_arm_pose)
-bool zm_ironball_mirror(daPy_lk_c* b) {
+bool ZmIronballMirror(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && zm_ironball_out();
 }

@@ -23,15 +23,15 @@ namespace {
 daAlink_c* g_alink = nullptr;          // TP's player while WW Link is active
 const void* g_ww_body = nullptr;       // the ww::daPy_lk_c instance
 std::bitset<0x10000> g_ww_event_bits;  // WW story flags (never TP's save)
-// WW Link's code asked to hand Link to TP's code (ww_request_handoff), and
-// why; taken by ww_take_handoff_request.
+// WW Link's code asked to hand Link to TP's code (WwRequestHandoff), and
+// why; taken by WwTakeHandoffRequest.
 bool g_handoff_requested = false;
 const char* g_handoff_why = "";
 }  // namespace
 
 // Sets the pair the WW body acts through: TP's player and the ww::daPy_lk_c
 // (both null when the body is gone).
-void ww_bridge_set(daAlink_c* alink, const void* ww_body) {
+void WwBridgeSet(daAlink_c* alink, const void* ww_body) {
   g_alink = alink;
   g_ww_body = ww_body;
 }
@@ -42,7 +42,7 @@ void ww_bridge_set(daAlink_c* alink, const void* ww_body) {
 // after each hit, each with its own timer; WW Link's combo is faster than TP
 // Link's, so after his hits the timer is capped
 // (sheets/enemy_hit_windows.json).
-static s16* ww_enemy_hit_timer(fopAc_ac_c* a) {
+static s16* WwEnemyHitTimer(fopAc_ac_c* a) {
   switch (fopAcM_GetName(a)) {
     case fpcNm_E_OC_e: return &static_cast<daE_OC_c*>(a)->field_0x6cc;
     default: return nullptr;
@@ -59,7 +59,7 @@ struct RecentHit {
 RecentHit g_recent_hits[8];
 }  // namespace
 
-void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
+void WwEnemyHitByWw(fopAc_ac_c* enemy) {
   if (!enemy) {
     return;
   }
@@ -82,13 +82,13 @@ void ww_enemy_hit_by_ww(fopAc_ac_c* enemy) {
 // Each WW Link frame: the enemy sets its timer in its own damage check (before
 // or after him), so the cap is applied over the next frames, counting down as
 // the enemy's own timer would.
-void ww_enemy_hit_windows_frame() {
+void WwEnemyHitWindowsFrame() {
   for (RecentHit& h : g_recent_hits) {
     if (h.id == fpcM_ERROR_PROCESS_ID_e) {
       continue;
     }
     fopAc_ac_c* a = fopAcM_SearchByID(h.id);
-    s16* timer = a ? ww_enemy_hit_timer(a) : nullptr;
+    s16* timer = a ? WwEnemyHitTimer(a) : nullptr;
     if (!timer || h.age > 12) {
       h = {};
       continue;
@@ -103,7 +103,7 @@ void ww_enemy_hit_windows_frame() {
 
 // dev: the lab Bokoblin's action and whether its hurtboxes are on (-1 when it
 // isn't one)
-int ww_dev_enemy_state(fpc_ProcID id, bool* tg_on) {
+int WwDevEnemyState(fpc_ProcID id, bool* tg_on) {
   fopAc_ac_c* a = fopAcM_SearchByID(id);
   if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) {
     return -1;
@@ -115,7 +115,7 @@ int ww_dev_enemy_state(fpc_ProcID id, bool* tg_on) {
 
 // dev (ZM_DEV_HELMASAUR): the scene's Helmasaur helmet (E_MM_MT) nearest to
 // Link
-fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link) {
+fpc_ProcID WwDevNearestHelmet(const fopAc_ac_c* link) {
   struct Best {
     const fopAc_ac_c* link;
     fopAc_ac_c* a;
@@ -141,7 +141,7 @@ fpc_ProcID ww_dev_nearest_helmet(const fopAc_ac_c* link) {
 // dev (ZM_DEV_HELMASAUR): the helmet's action (d_a_e_mm_mt.cpp: 0 worn, 1
 // pulled off, 2 carried, 3 dropped / thrown), mode, hook / carry status and
 // position, on every change
-void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
+void WwDevHelmet(fpc_ProcID id, const fopAc_ac_c* link) {
   static int s_key = -1;
   static cXyz s_pos;
   fopAc_ac_c* a = fopAcM_SearchByID(id);
@@ -157,7 +157,7 @@ void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
   if (key == s_key && a->current.pos.abs(s_pos) < 30.0f) {
     return;
   }
-  ::zm::dev(
+  ::zm::Dev(
       "helmet {}: action {} mode {} hook carry {} carry {} hooked {} | pos ({:.0f},{:.0f},{:.0f}) speed y "
       "{:.1f} F {:.1f} gnd {:.0f} | link dist {:.0f}",
       static_cast<int>(id), m->m_action, m->m_mode, static_cast<int>(hook),
@@ -173,7 +173,7 @@ void ww_dev_helmet(fpc_ProcID id, const fopAc_ac_c* link) {
 // hits and loses its helmet. d_a_e_mm.cpp: action 0 (normal) mode 1 = standing,
 // looking around while timers[0] runs; 1 = dash (charge), 4 = turn; field_0x5b4
 // = its player search range / 10.
-void ww_dev_helmasaurs_passive() {
+void WwDevHelmasaursPassive() {
   fpcM_Search(
       [](void* p, void*) -> void* {
         if (!fopAcM_IsActor(p) || fopAcM_GetName(p) != fpcNm_E_MM_e ||
@@ -196,7 +196,7 @@ void ww_dev_helmasaurs_passive() {
 // Lab (ZM_DEV_BOKOBLIN=3): a Bokoblin that never looks for Link or attacks; it
 // still takes hits and reacts. Search range 0, and back to waiting whenever it
 // would walk, find, watch or attack him.
-void ww_dev_enemy_passive(fpc_ProcID id) {
+void WwDevEnemyPassive(fpc_ProcID id) {
   fopAc_ac_c* a = fopAcM_SearchByID(id);
   if (!a || fopAcM_GetName(a) != fpcNm_E_OC_e) {
     return;
@@ -256,7 +256,7 @@ u8 ww_hit_se_to_tp(u8 ww_se) {
 
 // A TP attack's class (AT spl) in WW's numbering for his damage code
 // (sheets/attack_classes.json)
-int ww_at_spl_from_tp(int tp_spl) {
+int WwAtSplFromTp(int tp_spl) {
   for (const auto* row : sheets::kAttack_classesAll) {
     if (static_cast<int>(row->tp_spl) == tp_spl) {
       return static_cast<int>(row->ww_spl);
@@ -272,7 +272,7 @@ fopAc_ac_c* ww_tp_actor(const void* actor) {
   return const_cast<fopAc_ac_c*>(reinterpret_cast<const fopAc_ac_c*>(actor));
 }
 
-fopAc_ac_c* ww_player(int idx) {
+fopAc_ac_c* WwPlayer(int idx) {
   fopAc_ac_c* p = ::dComIfGp_getPlayer(idx);
   if (p != nullptr && p == g_alink && g_ww_body != nullptr) {
     return const_cast<fopAc_ac_c*>(
@@ -321,24 +321,24 @@ bool ww_tp_no_land_dmg_poly(int att0, const cBgS_PolyInfo& gnd) {
 
 // WW story flags: kept here for the session, apart from the Hurricane Spin's,
 // which comes from its save bit.
-bool ww_event_bit(u16 flag) {
+bool WwEventBit(u16 flag) {
   // WW's "Hurricane Spin learned" (dSv_event_flag_c::UNK_0B20)
-  if (flag == 0x0B20 && hurricane_learned()) {
+  if (flag == 0x0B20 && HurricaneLearned()) {
     return true;
   }
   return g_ww_event_bits.test(flag);
 }
-void ww_set_event_bit(u16 flag, bool on) { g_ww_event_bits.set(flag, on); }
+void WwSetEventBit(u16 flag, bool on) { g_ww_event_bits.set(flag, on); }
 
 // WW Link's code asks to hand Link to TP's code; the end of his frame
-// (ww_body_execute) takes the request with ww_take_handoff_request, which
+// (WwBodyExecute) takes the request with WwTakeHandoffRequest, which
 // returns it once and clears it.
-void ww_request_handoff(const char* why) {
+void WwRequestHandoff(const char* why) {
   g_handoff_requested = true;
   g_handoff_why = why;
 }
 
-bool ww_take_handoff_request(const char** why) {
+bool WwTakeHandoffRequest(const char** why) {
   const bool r = g_handoff_requested;
   if (why) {
     *why = g_handoff_why;

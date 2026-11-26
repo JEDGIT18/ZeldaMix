@@ -14,24 +14,23 @@ namespace hd {
 
 using Mtx34 = std::array<float, 12>;  // row-major 3x4
 
-Mtx34 mtx_identity();
+Mtx34 MtxIdentity();
 // Returns a * b (b applied first).
-Mtx34 mtx_mul(const Mtx34& a, const Mtx34& b);
+Mtx34 MtxMul(const Mtx34& a, const Mtx34& b);
 // Returns the inverse of an affine matrix; all zeros when it is singular.
-Mtx34 mtx_inverse(const Mtx34& m);
+Mtx34 MtxInverse(const Mtx34& m);
 // Returns scale `s`, then rotation `r` (radians: X, then Y, then Z), then
 // translation `t`.
-Mtx34 mtx_srt_euler_xyz(const std::array<float, 3>& s,
-                        const std::array<float, 3>& r,
-                        const std::array<float, 3>& t);
+Mtx34 MtxSrtEulerXyz(const std::array<float, 3>& s,
+                     const std::array<float, 3>& r,
+                     const std::array<float, 3>& t);
 // These transform a point (with translation) and a direction (without).
-std::array<float, 3> mtx_apply(const Mtx34& m, const std::array<float, 3>& p);
-std::array<float, 3> mtx_apply_dir(const Mtx34& m,
-                                   const std::array<float, 3>& d);
+std::array<float, 3> MtxApply(const Mtx34& m, const std::array<float, 3>& p);
+std::array<float, 3> MtxApplyDir(const Mtx34& m, const std::array<float, 3>& d);
 
 // World (model-space) matrix of every bone in bind pose.
 // A bone's parent must come before it in s.bones.
-std::vector<Mtx34> bone_world_matrices(const bfres::Skeleton& s);
+std::vector<Mtx34> BoneWorldMatrices(const bfres::Skeleton& s);
 
 // One shape with every vertex in model space and its joint weights: the
 // neutral form between the readers (BFRES, GameCube J3D) and the BMD writer.
@@ -54,7 +53,7 @@ struct SkinnedShape {
 // Returns every shape of `m` in bind pose, model space, with LOD 0 as a
 // triangle list. Throws FormatError for a shape without positions or with a
 // primitive other than triangles or a strip.
-std::vector<SkinnedShape> skin_bind_pose(const bfres::Model& m);
+std::vector<SkinnedShape> SkinBindPose(const bfres::Model& m);
 
 }  // namespace hd
 

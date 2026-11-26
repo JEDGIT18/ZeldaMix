@@ -8,11 +8,11 @@
 
 namespace hd {
 
-Bytes yaz0_decompress(const uint8_t* data, size_t size) {
+Bytes Yaz0Decompress(const uint8_t* data, size_t size) {
   if (size < 16 || std::memcmp(data, "Yaz0", 4) != 0) {
     throw FormatError("not Yaz0 data");
   }
-  const uint32_t out_size = be32(data + 4);
+  const uint32_t out_size = Be32(data + 4);
   Bytes out(out_size);
   size_t src = 16, dst = 0;
   while (dst < out_size) {
@@ -55,30 +55,30 @@ Bytes yaz0_decompress(const uint8_t* data, size_t size) {
   return out;
 }
 
-Bytes maybe_yaz0(Bytes data) {
+Bytes MaybeYaz0(Bytes data) {
   if (data.size() >= 16 && std::memcmp(data.data(), "Yaz0", 4) == 0) {
-    return yaz0_decompress(data.data(), data.size());
+    return Yaz0Decompress(data.data(), data.size());
   }
   return data;
 }
 
-std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
+std::vector<SarcEntry> SarcList(const Bytes& sarc) {
   if (sarc.size() < 0x14 || std::memcmp(sarc.data(), "SARC", 4) != 0) {
     throw FormatError("not a SARC archive");
   }
-  const bool big = be16(&sarc[6]) == 0xFEFF;
+  const bool big = Be16(&sarc[6]) == 0xFEFF;
   auto r16 = [&](size_t o) -> uint16_t {
     if (o + 2 > sarc.size()) {
       throw FormatError("SARC read past end");
     }
-    return big ? be16(&sarc[o])
+    return big ? Be16(&sarc[o])
                : static_cast<uint16_t>(sarc[o] | sarc[o + 1] << 8);
   };
   auto r32 = [&](size_t o) -> uint32_t {
     if (o + 4 > sarc.size()) {
       throw FormatError("SARC read past end");
     }
-    return big ? be32(&sarc[o])
+    return big ? Be32(&sarc[o])
                : static_cast<uint32_t>(
                      sarc[o] | sarc[o + 1] << 8 | sarc[o + 2] << 16 |
                      static_cast<uint32_t>(sarc[o + 3]) << 24);
@@ -117,17 +117,17 @@ std::vector<SarcEntry> sarc_list(const Bytes& sarc) {
   return out;
 }
 
-Bytes sarc_get(const Bytes& sarc, const std::string& name) {
-  for (const auto& e : sarc_list(sarc)) {
+Bytes SarcGet(const Bytes& sarc, const std::string& name) {
+  for (const auto& e : SarcList(sarc)) {
     if (e.name == name) {
-      return maybe_yaz0(
+      return MaybeYaz0(
           Bytes(sarc.begin() + e.offset, sarc.begin() + e.offset + e.size));
     }
   }
   throw FormatError("'" + name + "' is not in the archive");
 }
 
-Bytes read_file(const std::string& path) {
+Bytes ReadWholeFile(const std::string& path) {
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (!f) {
     throw FormatError("cannot open " + path);
@@ -144,7 +144,7 @@ Bytes read_file(const std::string& path) {
   return b;
 }
 
-void write_file(const std::string& path, const Bytes& data) {
+void WriteWholeFile(const std::string& path, const Bytes& data) {
   std::error_code ec;
   std::filesystem::create_directories(std::filesystem::path(path).parent_path(),
                                       ec);

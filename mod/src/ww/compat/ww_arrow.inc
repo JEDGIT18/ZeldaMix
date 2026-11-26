@@ -14,14 +14,14 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 // profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted (ww_actors.inc).
 }  // namespace ww
 namespace zm {
-void arrow_tint_on(int mode);  // ww/tp_magicarrows.cpp
+void ArrowTintOn(int mode);  // ww/tp_magicarrows.cpp
 // ww/tp_magicarrows.cpp: TP's torches light (lantern-type fire)
 void fire_arrow_probe(const cXyz& pos);
 }  // namespace zm
 namespace ww {
 // WW's scene tint where an elemental arrow lands (`mode` as WW passes it);
 // the position is not used.
-inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::arrow_tint_on(mode); }
+inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::ArrowTintOn(mode); }
 // The type his next arrow is nocked with: the WW arrow combined with the bow on
 // its TP button (the item ring's combine; WW's own R swap is off: user pick).
 // WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
@@ -40,7 +40,7 @@ inline u8 zm_arrow_keep_type() {
   if (link == nullptr) {
     return 0;
   }
-  const int a = ::zm::ww_ring_arrow(link->mReadyItemBtn);
+  const int a = ::zm::WwRingArrow(link->mReadyItemBtn);
   return a == ::zm::kRingFireArrow    ? 1
          : a == ::zm::kRingIceArrow   ? 2
          : a == ::zm::kRingLightArrow ? 3

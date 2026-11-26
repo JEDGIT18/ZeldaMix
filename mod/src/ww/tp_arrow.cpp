@@ -29,17 +29,17 @@ namespace zm {
 // ww_body.inc: his first-person bow view's eye and direction
 extern cXyz g_fp_eye, g_fp_dir;
 
-fopAc_ac_c* tp_arrow_create(const cXyz* pos, int room_no) {
+fopAc_ac_c* TpArrowCreate(const cXyz* pos, int room_no) {
   // normal arrow
   return fopAcM_fastCreate(fpcNm_ARROW_e, 0, pos, room_no, nullptr, nullptr, -1,
                            nullptr, nullptr);
 }
 
-void tp_arrow_delete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
+void TpArrowDelete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
 
 namespace {
 // TP's arrow let go on Epona in his first-person bow view (WW's on-foot bow
-// camera, ww_body.inc ww_bow_camera): TP shoots it from TP Link's bow
+// camera, ww_body.inc WwBowCamera): TP shoots it from TP Link's bow
 // (checkBowCameraArrowPosP: TP's camera sits on that line), parallel to his
 // view but from TP Link's higher place - it flew above the view's centre
 // (user). As WW's arrow on foot, it is aimed at the view's point instead: the
@@ -56,10 +56,10 @@ HsShot s_hs_shots[8];
 int s_hs_shot_next = 0;  // the slot the next one takes
 // After TP's arrow execute: a new arrow from that view recorded (and aimed),
 // a recorded one that stopped flying traced.
-void horse_fp_arrow(daArrow_c* a) {
+void HorseFpArrow(daArrow_c* a) {
   // (TP: 1 shot, 2 shot from its aim view)
   const bool flying = fopAcM_GetParam(a) == 1 || fopAcM_GetParam(a) == 2;
-  if (flying && ww::zm_horse_fp_shot()) {
+  if (flying && ww::ZmHorseFpShot()) {
     for (HsShot& h : s_hs_shots) {
       if (h.id == fopAcM_GetID(a)) {
         return;
@@ -87,8 +87,8 @@ void horse_fp_arrow(daArrow_c* a) {
     // (it leaves from his nocked WW arrow, where the view shows it - its
     // model's place in his hand last drawn: the nock end; WW's arrow on foot
     // starts there too)
-    if (J3DModel* m = ww::zm_horse_arrow_of(a);
-        m != nullptr && ww::zm_horse_arrow_aim() == 1) {
+    if (J3DModel* m = ww::ZmHorseArrowOf(a);
+        m != nullptr && ww::ZmHorseArrowAim() == 1) {
       MtxP k = m->getBaseTRMtx();
       const cXyz nock(k[0][3], k[1][3], k[2][3]);
       if ((nock - a->current.pos).abs() < 150.0f) {
@@ -97,7 +97,7 @@ void horse_fp_arrow(daArrow_c* a) {
       }
     }
     cXyz d = end - a->current.pos;
-    if (ww::zm_horse_arrow_aim() == 1 && d.abs() > 1.0f) {
+    if (ww::ZmHorseArrowAim() == 1 && d.abs() > 1.0f) {
       d.normalizeZP();
       // (drawn on its release frame one length (WW's 65) out along its way:
       // just past his held arrow's head, leaving the bow - from the nock itself
@@ -113,12 +113,12 @@ void horse_fp_arrow(daArrow_c* a) {
       a->shape_angle.x = static_cast<s16>(-a->current.angle.x);
     }
     const cXyz off = a->current.pos - h.eye;
-    ::zm::dev(
+    ::zm::Dev(
         "horse arrow: shot from ({:.0f},{:.0f},{:.0f}) {:.1f} off the view line ({:.1f} above), view point {:.0f} away, aimed {}",
         a->current.pos.x, a->current.pos.y, a->current.pos.z,
         (off - h.dir * off.inprod(h.dir)).abs(),
         (off - h.dir * off.inprod(h.dir)).y, (end - h.eye).abs(),
-        ww::zm_horse_arrow_aim());
+        ww::ZmHorseArrowAim());
     return;
   }
   for (HsShot& h : s_hs_shots) {
@@ -128,7 +128,7 @@ void horse_fp_arrow(daArrow_c* a) {
     h.done = true;
     const cXyz off = a->current.pos - h.eye;
     const cXyz perp = off - h.dir * off.inprod(h.dir);
-    ::zm::dev(
+    ::zm::Dev(
         "horse arrow: landed {:.1f} off the view line ({:.1f} above it), {:.0f} from the view point",
         perp.abs(), perp.y, (a->current.pos - h.aim).abs());
   }
@@ -136,14 +136,14 @@ void horse_fp_arrow(daArrow_c* a) {
 
 // Replaces daArrow_execute: an arrow process that is one of his runs WW's
 // arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes
-// (horse_fp_arrow, zm_horse_arrow_after).
-void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
+// (HorseFpArrow, ZmHorseArrowAfter).
+void OnArrowExecute(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_execute(a)) {
+  if (!ww::ZmShellExecute(a)) {
     result = ArrowExecute::g_orig(a);
-    horse_fp_arrow(a);
-    ww::zm_horse_arrow_after(a);
+    HorseFpArrow(a);
+    ww::ZmHorseArrowAfter(a);
   }
   if (retval) {
     *static_cast<int*>(retval) = result;
@@ -156,27 +156,27 @@ void on_arrow_execute(ModContext*, void* args, void* retval, void*) {
 // (take-out), RFLG0_UNK_80 aims again; so on Epona (TP's code runs his bow
 // there) his bow <-> Bomb Arrows switch. TP reads the ring's bow + WW magic
 // arrow as its plain bow (zm_ww_ring.hpp), so fire <-> ice or plain <-> fire
-// were "the same item" to TP (NONE). With the ring's numbers (ww_ring_select)
+// were "the same item" to TP (NONE). With the ring's numbers (WwRingSelect)
 // they are other items: TP's own check is asked again as for another item (its
 // bow in hand set aside for the call), so all its other conditions still apply.
-void on_new_item_change(ModContext*, void* args, void* retval, void*) {
+void OnNewItemChange(ModContext*, void* args, void* retval, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
   const u8 btn = mods::arg<u8>(args, 1);
   int r = AlinkNewItemChange::g_orig(a, btn);
   if (r == 0 && btn < 2 && a->mSelectItemId < 2 && btn != a->mSelectItemId &&
       a->mEquipItem == dItemNo_BOW_e &&
       dComIfGp_getSelectItem(btn) == dItemNo_BOW_e &&
-      ww_ring_select(btn) != ww_ring_select(a->mSelectItemId)) {
+      WwRingSelect(btn) != WwRingSelect(a->mSelectItemId)) {
     const u16 keep = a->mEquipItem;
     a->mEquipItem = dItemNo_NONE_e;
     r = AlinkNewItemChange::g_orig(a, btn);
     a->mEquipItem = keep;
     // (TP asks every frame for both buttons; it acts on a press)
     if (a->mItemTrigger & (1 << btn)) {
-      ::zm::dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}",
+      ::zm::Dev("bow (TP's code): {} pressed, item {:#x} -> {:#x}: change {}",
                 btn == 0 ? "X" : "Y",
-                static_cast<int>(ww_ring_select(a->mSelectItemId)),
-                static_cast<int>(ww_ring_select(btn)), r);
+                static_cast<int>(WwRingSelect(a->mSelectItemId)),
+                static_cast<int>(WwRingSelect(btn)), r);
     }
   }
   if (retval) {
@@ -186,13 +186,13 @@ void on_new_item_change(ModContext*, void* args, void* retval, void*) {
 
 // Replaces daArrow_draw: his arrows are drawn by WW's arrow. Any other runs
 // TP's draw; on Epona, where his WW arrow model is drawn for it
-// (zm_horse_shot_hide), TP's model is scaled to 0 for it, then put back.
-void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
+// (ZmHorseShotHide), TP's model is scaled to 0 for it, then put back.
+void OnArrowDraw(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
   int result = 1;
-  if (!ww::zm_shell_draw(a)) {
+  if (!ww::ZmShellDraw(a)) {
     cXyz keep;
-    J3DModel* hidden = ww::zm_horse_shot_hide(a, &keep);
+    J3DModel* hidden = ww::ZmHorseShotHide(a, &keep);
     result = ArrowDraw::g_orig(a);
     if (hidden) {
       hidden->setBaseScale(keep);
@@ -204,14 +204,14 @@ void on_arrow_draw(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-ModResult install_arrow_hooks(ModError* error) {
-  if (mods::hook::replace<ArrowExecute>(on_arrow_execute) != MOD_OK) {
+ModResult InstallArrowHooks(ModError* error) {
+  if (mods::hook::replace<ArrowExecute>(OnArrowExecute) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook daArrow_execute");
   }
-  if (mods::hook::replace<ArrowDraw>(on_arrow_draw) != MOD_OK) {
+  if (mods::hook::replace<ArrowDraw>(OnArrowDraw) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook daArrow_draw");
   }
-  if (mods::hook::replace<AlinkNewItemChange>(on_new_item_change) != MOD_OK) {
+  if (mods::hook::replace<AlinkNewItemChange>(OnNewItemChange) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,
                            "could not hook daAlink_c::checkNewItemChange");
   }

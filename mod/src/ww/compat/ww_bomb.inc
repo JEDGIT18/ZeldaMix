@@ -9,7 +9,7 @@
 // rules create TP's player bomb there instead, as TP Link does (d_a_alink.cpp:
 // createNormalBombPlayer / createWaterBombPlayer at his hands, then his grab).
 
-void zm_bomb_register(fopAc_ac_c* bomb);  // below: his WW look
+void ZmBombRegister(fopAc_ac_c* bomb);  // below: his WW look
 
 // The bombs of the item on that button (TP keeps a count per selected item: its
 // bomb bag)
@@ -46,7 +46,7 @@ int s_zm_bomb_put_btn = -1;  // a bombling to set down (from the next execute)
 // Makes TP's player bomb of the item on button `btn` between his hands, with
 // his WW look unless it is a Water Bomb, and counts it on TP Link. Returns
 // null when TP made none, and for a bombling, which his next execute sets
-// down instead (zm_bomb_put_start).
+// down instead (ZmBombPutStart).
 fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
   MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   MtxP r = link->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
@@ -70,10 +70,10 @@ fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
     // his WW look (below) on normal bombs; Water Bombs stay TP's own (user:
     // Wind Waker has none)
     if (tp_item != ::dItemNo_WATER_BOMB_e) {
-      zm_bomb_register(bomb);
+      ZmBombRegister(bomb);
     }
   }
-  ::zm::dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
+  ::zm::Dev("bomb: TP {} bomb (item {:#x}) for button {} -> {}",
             tp_item == ::dItemNo_WATER_BOMB_e ? "water" : "normal",
             int(tp_item), btn, bomb != nullptr ? int(fopAcM_GetID(bomb)) : -1);
   return bomb;
@@ -100,11 +100,11 @@ struct ZmBomb {
   cXyz fuse_pos;
   f32 fx_scale = 1.0f;  // fuse effects' size (a bomb arrow's small bomb)
 };
-// The bombs with his WW look (zm_bomb_register takes a free entry).
+// The bombs with his WW look (ZmBombRegister takes a free entry).
 ZmBomb s_zm_bombs[4];
 
 // Returns the entry of TP bomb process `id`, or null.
-ZmBomb* zm_bomb_of(fpc_ProcID id) {
+ZmBomb* ZmBombOf(fpc_ProcID id) {
   for (ZmBomb& b : s_zm_bombs) {
     if (b.id == id && id != fpcM_ERROR_PROCESS_ID_e) {
       return &b;
@@ -114,7 +114,7 @@ ZmBomb* zm_bomb_of(fpc_ProcID id) {
 }
 
 // Ends the fuse's sparks and smoke.
-void zm_bomb_stop_fuse(ZmBomb& b) {
+void ZmBombStopFuse(ZmBomb& b) {
   if (b.sparks) {
     b.sparks->becomeInvalidEmitter();
   }
@@ -127,7 +127,7 @@ void zm_bomb_stop_fuse(ZmBomb& b) {
 
 // Gives TP bomb `bomb` his WW look: a WW HD bomb model, in a solid heap of its
 // own, with WW's fuse colour. With no free entry or no model it keeps TP's.
-void zm_bomb_register(fopAc_ac_c* bomb) {
+void ZmBombRegister(fopAc_ac_c* bomb) {
   ZmBomb* slot = nullptr;
   for (ZmBomb& b : s_zm_bombs) {
     if (b.id == fpcM_ERROR_PROCESS_ID_e) {
@@ -170,19 +170,19 @@ void zm_bomb_register(fopAc_ac_c* bomb) {
 
 // Sets the size of `bomb`'s fuse effects (a bomb arrow's small bomb). Not one
 // of his: nothing.
-void zm_bomb_fx_scale(fopAc_ac_c* bomb, f32 s) {
-  if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) {
+void ZmBombFxScale(fopAc_ac_c* bomb, f32 s) {
+  if (ZmBomb* b = ZmBombOf(fopAcM_GetID(bomb))) {
     b->fx_scale = s;
   }
 }
 
 // Returns whether TP bomb `bomb` is drawn with his WW look.
-bool zm_bomb_is_his(fopAc_ac_c* bomb) {
-  return zm_bomb_of(fopAcM_GetID(bomb)) != nullptr;
+bool ZmBombIsHis(fopAc_ac_c* bomb) {
+  return ZmBombOf(fopAcM_GetID(bomb)) != nullptr;
 }
 // by address only: whether a pointer is one of his live bombs (safe on any
 // pointer)
-bool zm_bomb_is_his_ptr(const void* p) {
+bool ZmBombIsHisPtr(const void* p) {
   for (const ZmBomb& b : s_zm_bombs) {
     if (b.actor == p && p != nullptr && b.id != fpcM_ERROR_PROCESS_ID_e) {
       return true;
@@ -193,8 +193,8 @@ bool zm_bomb_is_his_ptr(const void* p) {
 
 // His bomb's model in TP's bomb's place, WW's fuse colour: tww draw_norm (brk
 // frame = end - rest + 2; TP's fuse counts the same way, frames left)
-void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
-  ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+void ZmBombDraw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
+  ZmBomb* b = ZmBombOf(fopAcM_GetID(bomb));
   if (b == nullptr || b->model == nullptr) {
     return;
   }
@@ -228,8 +228,8 @@ void zm_bomb_draw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
 
 // TP's fuse effect -> WW's (tww setFuseEffect: sparks + toon smoke at the
 // fuse), kept at the fuse
-void zm_bomb_fuse(fopAc_ac_c* bomb) {
-  ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+void ZmBombFuse(fopAc_ac_c* bomb) {
+  ZmBomb* b = ZmBombOf(fopAcM_GetID(bomb));
   if (b == nullptr) {
     return;
   }
@@ -261,12 +261,12 @@ void zm_bomb_fuse(fopAc_ac_c* bomb) {
 
 // TP's explosion effects -> WW's (tww eff_explode_normal, facing the camera as
 // eff_explode)
-void zm_bomb_explode(fopAc_ac_c* bomb) {
+void ZmBombExplode(fopAc_ac_c* bomb) {
   // his bombs (their fuse out) and his bomb arrows' explosion bombs (TP's
   // createNormalBombExplode, never registered: ww/tp_bomb.cpp
-  // tp_bomb_explode_ww)
-  if (ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb))) {
-    zm_bomb_stop_fuse(*b);
+  // TpBombExplodeWw)
+  if (ZmBomb* b = ZmBombOf(fopAcM_GetID(bomb))) {
+    ZmBombStopFuse(*b);
   }
   camera_process_class* cam = dComIfGp_getCamera(0);
   csXyz rot(0, 0, 0);
@@ -279,17 +279,17 @@ void zm_bomb_explode(fopAc_ac_c* bomb) {
   dComIfGp_particle_setBombSmoke(dPa_name::ID_IT_JT_BMEX_SMOKE01, &pos);
   dComIfGp_particle_setBombSmoke(dPa_name::ID_IT_JT_BMEX_SMOKE02, &pos);
   dComIfGp_particle_setToonP1(dPa_name::ID_IT_JT_BMEX_HAHEN, &pos);
-  ::zm::dev("bomb: WW explosion at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
+  ::zm::Dev("bomb: WW explosion at ({:.0f}, {:.0f}, {:.0f})", pos.x, pos.y,
             pos.z);
 }
 
 // TP's bomb goes: its model and heap too
-void zm_bomb_forget(fopAc_ac_c* bomb) {
-  ZmBomb* b = zm_bomb_of(fopAcM_GetID(bomb));
+void ZmBombForget(fopAc_ac_c* bomb) {
+  ZmBomb* b = ZmBombOf(fopAcM_GetID(bomb));
   if (b == nullptr) {
     return;
   }
-  zm_bomb_stop_fuse(*b);
+  ZmBombStopFuse(*b);
   if (b->heap) {
     mDoExt_destroySolidHeap(b->heap);
   }
@@ -307,8 +307,8 @@ int s_zm_bomb_put_use = -1;  // the button of the bombling being set down
 }  // namespace
 
 // Starts setting down the bombling zm_tp_bomb_create asked for, if any.
-// start of his execute (ww_grab.inc zm_grab_execute)
-void zm_bomb_put_start(daPy_lk_c* link) {
+// start of his execute (ww_grab.inc ZmGrabExecute)
+void ZmBombPutStart(daPy_lk_c* link) {
   if (s_zm_bomb_put_btn < 0) {
     return;
   }
@@ -352,7 +352,7 @@ BOOL daPy_lk_c::procZmBombPut() {
       ++::daAlink_getAlinkActorClass()->field_0x2fcf;
       zm_bomb_use(s_zm_bomb_put_use);
     }
-    ::zm::dev("bomb: TP bombling set down for button {} -> {}",
+    ::zm::Dev("bomb: TP bombling set down for button {} -> {}",
               s_zm_bomb_put_use,
               insect != nullptr ? int(fopAcM_GetID(insect)) : -1);
     s_zm_bomb_put_use = -1;

@@ -1,5 +1,5 @@
 // Lab only (ZM_DEV_PADSCRIPT=<file>): a timed pad script written into TP's pad
-// 1 right after the pad read (mDoCPd_c::read, hooks.cpp on_pad_read), so lab
+// 1 right after the pad read (mDoCPd_c::read, hooks.cpp OnPadRead), so lab
 // runs need no window focus and no key presses. TP's actors and WW Link's code
 // both read that pad. The file is re-read when it changes; its clock starts at
 // the change (write the script once the lab is up). While a script runs it is
@@ -19,7 +19,7 @@
 //   t=3.0 switch             Switch Link, as picking the Collection screen's
 //                            button (swap at menu close)
 //   t=3.0 auto joust 20000ms a reactive pilot (ww/tp_horse_story.cpp
-//                            zm_pad_auto) steers / presses on top of the lines
+//                            ZmPadAuto) steers / presses on top of the lines
 //   t=9.0 end                the script's end (else its last release)
 #include <climits>
 #include <cmath>
@@ -70,10 +70,10 @@ bool s_prev_l = false, s_prev_r = false;
 int64_t s_mtime = -1;
 
 // Returns seconds as sim ticks (30 per second).
-int to_tick(float sec) { return static_cast<int>(std::lround(sec * 30.0f)); }
+int ToTick(float sec) { return static_cast<int>(std::lround(sec * 30.0f)); }
 
 // Returns the PAD_* mask of a script button name; 0 if it is not one.
-u32 button_mask(const char* k) {
+u32 ButtonMask(const char* k) {
   struct {
     const char* n;
     u32 m;
@@ -95,7 +95,7 @@ u32 button_mask(const char* k) {
 
 // Reads the script at `path` into s_ev and s_end_tick. Unknown lines are
 // skipped; a file that cannot be opened leaves an empty script.
-void load(const char* path) {
+void Load(const char* path) {
   s_ev.clear();
   s_end_tick = 0;
   int explicit_end = -1;
@@ -115,10 +115,10 @@ void load(const char* path) {
       continue;
     }
     if (std::strcmp(key, "end") == 0) {
-      explicit_end = to_tick(t);
+      explicit_end = ToTick(t);
       continue;
     }
-    PadEv e{to_tick(t), 0, 0, 0, 0.0f, 0.0f, key};
+    PadEv e{ToTick(t), 0, 0, 0, 0.0f, 0.0f, key};
     const char* dur = a1;
     // (a reactive pilot: its name in key, its time in a2)
     if (std::strcmp(key, "auto") == 0) {
@@ -126,7 +126,7 @@ void load(const char* path) {
       e.key = a1;
       float ms = 100.0f;
       std::sscanf(a2, "%fms", &ms);
-      e.end = e.start + std::max(1, to_tick(ms / 1000.0f));
+      e.end = e.start + std::max(1, ToTick(ms / 1000.0f));
       s_ev.push_back(e);
       continue;
     }
@@ -144,7 +144,7 @@ void load(const char* path) {
       }
       dur = a2;
     } else {
-      e.mask = button_mask(key);
+      e.mask = ButtonMask(key);
       if (e.mask == 0) {
         continue;
       }
@@ -166,7 +166,7 @@ void load(const char* path) {
       if (dur[0] != 0) {
         std::sscanf(dur, "%fms", &ms);
       }
-      e.end = e.start + std::max(1, to_tick(ms / 1000.0f));
+      e.end = e.start + std::max(1, ToTick(ms / 1000.0f));
     }
     s_ev.push_back(e);
   }
@@ -198,12 +198,12 @@ u32 g_lab_hold = 0;
 namespace {
 // Plays one tick of the pad script (ZM_DEV_PADSCRIPT): reloads the file when it
 // changed, then writes the tick's buttons and sticks over TP's pad 1.
-void dev_pad_script_run();
+void DevPadScriptRun();
 }  // namespace
 
-// on_pad_read (hooks.cpp), after TP's pad read
-void dev_pad_script() {
-  dev_pad_script_run();
+// OnPadRead (hooks.cpp), after TP's pad read
+void DevPadScript() {
+  DevPadScriptRun();
   if (g_lab_stick_frames > 0) {
     --g_lab_stick_frames;
     interface_of_controller_pad& p = mDoCPd_c::getCpadInfo(PAD_1);
@@ -238,7 +238,7 @@ void dev_pad_script() {
 }
 
 namespace {
-void dev_pad_script_run() {
+void DevPadScriptRun() {
   static const char* s_path = std::getenv("ZM_DEV_PADSCRIPT");
   static int s_poll = 0;
   if (s_path == nullptr) {
@@ -252,11 +252,11 @@ void dev_pad_script_run() {
                           : -2;
     if (m != s_mtime) {
       s_mtime = m;
-      load(s_path);
+      Load(s_path);
       s_tick = s_ev.empty() ? -1 : 0;
       s_prev_hold = 0;
       s_prev_l = s_prev_r = false;
-      ::zm::dev("padscript: start ({} lines, {:.1f} s)", s_ev.size(),
+      ::zm::Dev("padscript: start ({} lines, {:.1f} s)", s_ev.size(),
                 s_end_tick / 30.0f);
     }
   }
@@ -264,7 +264,7 @@ void dev_pad_script_run() {
     return;
   }
   if (s_tick >= s_end_tick) {
-    ::zm::dev("padscript: done");
+    ::zm::Dev("padscript: done");
     s_tick = -1;
     return;
   }
@@ -275,12 +275,12 @@ void dev_pad_script_run() {
       continue;
     }
     if (e.kind == 4) {
-      link_switch_dev_request();
+      LinkSwitchDevRequest();
       continue;
     }
     float ex = e.x, ey = e.y;
     if (e.kind == 5) {  // (the pilot: heading-relative stick, buttons added)
-      if (!ww::zm_pad_auto(e.key.c_str(), hold, ex, ey)) {
+      if (!ww::ZmPadAuto(e.key.c_str(), hold, ex, ey)) {
         continue;
       }
       // (TP's rodeo balance reads the raw stick: mStickAngle)

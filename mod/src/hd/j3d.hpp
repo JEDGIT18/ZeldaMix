@@ -37,14 +37,14 @@ struct Texture {
 // These encode a row-major RGBA8 image (w x h x 4 bytes) in GX's tiled layout:
 // RGBA8; I8 from byte `channel` of each pixel; IA8 / IA4 from the given
 // intensity and alpha bytes. Tiles past the image's edge are padded with 0.
-Bytes encode_rgba8(const Bytes& rgba, uint32_t w, uint32_t h);
-Bytes encode_i8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
-Bytes encode_ia8(const Bytes& rgba, uint32_t w, uint32_t h,
-                 int intensity_channel, int alpha_channel);
-Bytes encode_ia4(const Bytes& rgba, uint32_t w, uint32_t h,
-                 int intensity_channel, int alpha_channel);
+Bytes EncodeRgba8(const Bytes& rgba, uint32_t w, uint32_t h);
+Bytes EncodeI8(const Bytes& rgba, uint32_t w, uint32_t h, int channel);
+Bytes EncodeIa8(const Bytes& rgba, uint32_t w, uint32_t h,
+                int intensity_channel, int alpha_channel);
+Bytes EncodeIa4(const Bytes& rgba, uint32_t w, uint32_t h,
+                int intensity_channel, int alpha_channel);
 // Lossless BC1 -> CMPR repack (blocks in row-major BC order).
-Bytes bc1_to_cmpr(const Bytes& bc1_blocks, uint32_t w, uint32_t h);
+Bytes Bc1ToCmpr(const Bytes& bc1_blocks, uint32_t w, uint32_t h);
 
 // ---- materials ----
 // Which GX setup (lighting channels, TEV stages, blending) the BMD writer
@@ -139,7 +139,7 @@ struct Shape {
   std::vector<uint32_t> tris;  // indices into verts, three per triangle
 };
 
-// Everything write_bmd writes. add_skinned_shapes fills draws, envelopes and
+// Everything WriteBmd writes. AddSkinnedShapes fills draws, envelopes and
 // shapes.
 struct Model {
   std::vector<Joint> joints;
@@ -160,18 +160,18 @@ struct Model {
 // Builds draws/envelopes and converts vertices to the spaces J3D expects from
 // skinned shapes. material_of maps a BFRES material index to an index into
 // model.materials.
-void add_skinned_shapes(Model& model, const std::vector<SkinnedShape>& shapes,
-                        const std::vector<int>& material_of,
-                        const std::vector<Mtx34>& bind_world);
+void AddSkinnedShapes(Model& model, const std::vector<SkinnedShape>& shapes,
+                      const std::vector<int>& material_of,
+                      const std::vector<Mtx34>& bind_world);
 
 // Returns `m` as a J3D2bmd3 file (INF1, VTX1, EVP1, DRW1, JNT1, SHP1, MAT3,
 // TEX1). Throws FormatError when it has no joints or more distinct vertex
 // attribute values than 16-bit indices reach.
-Bytes write_bmd(const Model& m);
+Bytes WriteBmd(const Model& m);
 
 // Standalone BTI (ResTIMG header + image data), as TP's resource code hands to
 // J3D/GX.
-Bytes write_bti(const Texture& t);
+Bytes WriteBti(const Texture& t);
 
 // ---- animations ----
 // One joint's animation, sampled every frame.
@@ -181,7 +181,7 @@ struct JointTrack {
   std::array<std::vector<float>, 3> scale, rot, trans;
 };
 
-// A skeletal animation for write_bck.
+// A skeletal animation for WriteBck.
 struct Anim {
   int frame_count = 0;
   bool loop = false;
@@ -227,15 +227,15 @@ struct TexPatternAnim {
 };
 // These return the animation as a J3D file: btp, btk, brk (TEV color
 // registers) or bpk (material color).
-Bytes write_btp(const TexPatternAnim& a);
-Bytes write_btk(const TexSrtAnim& a);
-Bytes write_brk(const ColorAnim& a);
-Bytes write_bpk(const ColorAnim& a);
+Bytes WriteBtp(const TexPatternAnim& a);
+Bytes WriteBtk(const TexSrtAnim& a);
+Bytes WriteBrk(const ColorAnim& a);
+Bytes WriteBpk(const ColorAnim& a);
 
 // Returns `a` as a J3D1bck1 file, its keys thinned out where J3D's Hermite
 // interpolation still reproduces every frame closely. Throws FormatError when a
 // key table outgrows 16-bit indices.
-Bytes write_bck(const Anim& a);
+Bytes WriteBck(const Anim& a);
 
 }  // namespace hd::j3d
 

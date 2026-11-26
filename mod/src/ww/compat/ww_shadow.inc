@@ -8,16 +8,16 @@
 // numbers (tww drawShadow: centre = cl root joint, size m_HIO->mBasic
 // field_0x10 = 700 (TP Link 800), ground = hang ground while hanging). TP's
 // lighting decides the rest (light direction, density, darkness): link->tevStr,
-// which HdLink::draw_model has just set (settingTevStruct). Called from
+// which HdLink::DrawModel has just set (settingTevStruct). Called from
 // hooks.cpp after his models. list/effect/n = the models drawn with him
-// (ww_body_draw_list); cl_drawn = cl was drawn this frame (else its view
+// (WwBodyDrawList); cl_drawn = cl was drawn this frame (else its view
 // matrices are brought up to date here).
 // Included in player_tu.cpp at global scope, after ww_body.inc; it opens
 // namespace zm itself.
 namespace zm {
 // Casts his shadow for this frame, or none where TP Link casts none.
-void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
-                         int n, bool cl_drawn) {
+void WwBodyDrawShadow(daAlink_c* link, J3DModel** list, const bool* effect,
+                      int n, bool cl_drawn) {
   ww::daPy_lk_c* b = g_body;
   if (!b || !b->mpCLModel) {
     return;
@@ -59,7 +59,7 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
     static u32 s_horse_last = ~0u;  // dev: trace changes
     if ((id != 0) != (s_horse_last != 0) || s_horse_last == ~0u) {
       s_horse_last = id;
-      ::zm::dev("shadow: on Epona, {}",
+      ::zm::Dev("shadow: on Epona, {}",
                 id != 0 ? "in her shadow" : "she has none");
     }
   } else {
@@ -83,7 +83,7 @@ void ww_body_draw_shadow(daAlink_c* link, J3DModel** list, const bool* effect,
     const int st = (id != 0 ? 1 : 0) | (in_water << 1);
     if (st != s_last) {
       s_last = st;
-      ::zm::dev("shadow: {} water {} (water y {:.0f} ground {:.0f})",
+      ::zm::Dev("shadow: {} water {} (water y {:.0f} ground {:.0f})",
                 id != 0 ? "set" : "none", int(in_water), b->mWaterY, ground_y);
     }
   }

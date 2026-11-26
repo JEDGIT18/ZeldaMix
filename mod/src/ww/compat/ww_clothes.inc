@@ -3,7 +3,7 @@
 // Armor = rs9f's "Blue Tunic", Magic Armor = Fangal_Airbag's "Link with red
 // clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). The two
 // tunics are never bundled: the user's own downloads, converted from <mod
-// data>/packs/<zora|magic> (hd/convert.cpp tunic_pack) to
+// data>/packs/<zora|magic> (hd/convert.cpp TunicPack) to
 // bti/linktex_<armour>.bti; without one he keeps his green tunic in that
 // armour. WW swaps his casual clothes the same way: the linktexS3TC entry in
 // cl's texture table. (WW's own mpCurrLinktex stays null here: it skips the
@@ -24,7 +24,7 @@ const ResTIMG* s_tunic_on = nullptr;  // the tunic in it now (nullptr: green)
 std::vector<u8> s_green_tunic;
 
 // cl's linktexS3TC slot (the last one, as WW takes)
-int linktex_slot(J3DModelData* md) {
+int LinktexSlot(J3DModelData* md) {
   J3DTexture* tex = md->getTexture();
   JUTNameTab* names = md->getTextureName();
   if (!tex || !names) {
@@ -41,7 +41,7 @@ int linktex_slot(J3DModelData* md) {
 
 // Copies texture `no` of `tex` (his green tunic, before any swap) into
 // s_green_tunic, so it can be put back through setResTIMG later.
-void keep_green(J3DTexture* tex, u16 no) {
+void KeepGreen(J3DTexture* tex, u16 no) {
   const ResTIMG* res = tex->getResTIMG(no);
   const u32 size = GXGetTexBufferSize(res->width, res->height, res->format,
                                       res->mipmapCount > 1, res->mipmapCount);
@@ -55,7 +55,7 @@ void keep_green(J3DTexture* tex, u16 no) {
 }
 
 // cl's shape drawn with a material, by HD name
-void show_material(J3DModelData* md, const char* name, bool show) {
+void ShowMaterial(J3DModelData* md, const char* name, bool show) {
   JUTNameTab* names = md->getMaterialName();
   if (!names) {
     return;
@@ -79,24 +79,24 @@ void show_material(J3DModelData* md, const char* name, bool show) {
 }  // namespace
 
 // ww_sumo.inc: the sumo body in TP's sumo outfit
-void zm_sumo_look(daPy_lk_c* b);
+void ZmSumoLook(daPy_lk_c* b);
 
-// Once a frame while he runs (ww_lab_setup), in the Collection screen's
+// Once a frame while he runs (WwLabSetup), in the Collection screen's
 // preview (ww_linkswitch.inc) and while the sumo puppet is drawn (ww_sumo.inc):
 // shows the clothes of TP's equipped clothes item on `b` (may be null: nothing
 // happens); the tunic texture is swapped only when the wanted one changes.
-void zm_armour_tunic(daPy_lk_c* b) {
+void ZmArmourTunic(daPy_lk_c* b) {
   if (!b || !b->mpCLModelData) {
     return;
   }
   static ResTIMG* s_casual =
-      static_cast<ResTIMG*>(::zm::ww_res_bti("linktexbci4"));
+      static_cast<ResTIMG*>(::zm::WwResBti("linktexbci4"));
   static ResTIMG* s_zora =
-      static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_zora"));
+      static_cast<ResTIMG*>(::zm::WwResBti("linktex_zora"));
   static ResTIMG* s_magic =
-      static_cast<ResTIMG*>(::zm::ww_res_bti("linktex_magic"));
+      static_cast<ResTIMG*>(::zm::WwResBti("linktex_magic"));
   J3DTexture* tex = b->mpCLModelData->getTexture();
-  const int no = linktex_slot(b->mpCLModelData);
+  const int no = LinktexSlot(b->mpCLModelData);
   if (!tex || no < 0) {
     return;
   }
@@ -114,9 +114,9 @@ void zm_armour_tunic(daPy_lk_c* b) {
   } else {
     b->offNoResetFlg1(daPy_lk_c::daPyFlg1_CASUAL_CLOTHES);
   }
-  show_material(b->mpCLModelData, "ear_3_", !casual);  // his hat
-  show_material(b->mpCLModelData, "ear_8_", !casual);  // his belt buckle
-  zm_sumo_look(b);  // TP's sumo outfit: his bare body (ww_sumo.inc)
+  ShowMaterial(b->mpCLModelData, "ear_3_", !casual);  // his hat
+  ShowMaterial(b->mpCLModelData, "ear_8_", !casual);  // his belt buckle
+  ZmSumoLook(b);  // TP's sumo outfit: his bare body (ww_sumo.inc)
   const ResTIMG* want = nullptr;
   if (casual) {
     want = s_casual;
@@ -129,13 +129,13 @@ void zm_armour_tunic(daPy_lk_c* b) {
     return;
   }
   if (s_green_tunic.empty()) {
-    keep_green(tex, u16(no));
+    KeepGreen(tex, u16(no));
   }
   tex->setResTIMG(
       u16(no),
       want ? *want : *reinterpret_cast<const ResTIMG*>(s_green_tunic.data()));
   s_tunic_on = want;
-  ::zm::dev("tunic: {}", want == s_casual  ? "casual (Ordon clothes)"
+  ::zm::Dev("tunic: {}", want == s_casual  ? "casual (Ordon clothes)"
                          : want == s_zora  ? "blue (Zora Armor)"
                          : want == s_magic ? "red (Magic Armor)"
                                            : "green");

@@ -7,12 +7,12 @@
 // in hand -> deleteEquipItem(FALSE, FALSE): it goes from his hand at once, no
 // put-away animation or sound.
 // Included in player_tu.cpp inside namespace ww, after the player code.
-void zm_sword_taken(daPy_lk_c* b) {
+void ZmSwordTaken(daPy_lk_c* b) {
   if (b->mEquipItem != daPy_lk_c::daPyItem_SWORD_e ||
       ::daPy_py_c::checkSwordGet()) {
     return;
   }
   b->deleteEquipItem(FALSE);
-  ::zm::dev(
+  ::zm::Dev(
       "sword: TP has no sword equipped - taken from his hand (TP checkSwordGet rule)");
 }

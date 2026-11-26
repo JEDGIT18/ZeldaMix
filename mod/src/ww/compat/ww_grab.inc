@@ -15,17 +15,17 @@
 
 }  // namespace ww
 namespace zm {
-bool tp_switch_ball(fopAc_ac_c* actor);  // tp_sw_ball.cpp: a ball switch's ball
+bool TpSwitchBall(fopAc_ac_c* actor);  // tp_sw_ball.cpp: a ball switch's ball
 // what TP Link holds for him to take
-fopAc_ac_c* tp_grab_take_back(fopAc_ac_c* ww_held);
-void tp_grab_mirror(fopAc_ac_c* ww_held);  // TP Link's grab holds what he holds
+fopAc_ac_c* TpGrabTakeBack(fopAc_ac_c* ww_held);
+void TpGrabMirror(fopAc_ac_c* ww_held);  // TP Link's grab holds what he holds
 // TP Link keeps it through a handoff
-bool tp_grab_handover(fopAc_ac_c* ww_held);
+bool TpGrabHandover(fopAc_ac_c* ww_held);
 // a ball switch's pedestal to put its ball on
-bool tp_force_put_pos(cXyz* pos);
+bool TpForcePutPos(cXyz* pos);
 // TP carries it slowly (checkGrabSlowMoveActor)
-bool tp_carry_slow(fopAc_ac_c* actor);
-bool tp_bomb_player_made(fopAc_ac_c* actor);  // one of Link's own TP bombs
+bool TpCarrySlow(fopAc_ac_c* actor);
+bool TpBombPlayerMade(fopAc_ac_c* actor);  // one of Link's own TP bombs
 }  // namespace zm
 namespace ww {
 
@@ -49,8 +49,8 @@ f32 s_zm_held_reach = 0.0f;
 // its ready pose - TP: checkHookshotItem(mEquipItem) && checkHookshotAnime();
 // here his hookshot ready upper body in his two hookshot procs (aim, L-locked
 // move).
-BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
-                   int from_hookshot) {
+BOOL ZmForceGrab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
+                 int from_hookshot) {
   if (link == nullptr || actor == nullptr) {
     return FALSE;
   }
@@ -63,7 +63,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
       (link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_SUBJECT_e ||
        link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e);
   if (!hookshot_ready || link->mActorKeepGrab.getActor() != nullptr) {
-    ::zm::dev("grab: TP force grab of {} refused (equip {:#x} proc {:#x})",
+    ::zm::Dev("grab: TP force grab of {} refused (equip {:#x} proc {:#x})",
               int(fopAcM_GetName(actor)), int(link->mEquipItem),
               int(link->mCurProc));
     return FALSE;
@@ -74,7 +74,7 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
   link->mActorKeepGrab.setData(actor);
   s_zm_catch = fopAcM_GetID(actor);
   s_zm_forced = s_zm_catch;
-  ::zm::dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
+  ::zm::Dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
             int(fopAcM_GetID(actor)), hookshot_ready ? "his hookshot" : "TP");
   return TRUE;
 }
@@ -85,17 +85,17 @@ BOOL zm_force_grab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
 // animation); TP's helmet turns itself over while it rises (e_mm_mt_carry:
 // rotation eased to upside down) - put straight over his head it swung through
 // him (user).
-void zm_grab_flags_clear();
-void zm_grab_pace(daPy_lk_c* link);
-void zm_grab_execute(daPy_lk_c* link) {
-  // TP Link's grab reset flags of his last frame (zm_grab_after)
-  zm_grab_flags_clear();
-  zm_grab_pace(link);       // his lift / throw over TP Link's time (below)
-  zm_bomb_put_start(link);  // a bombling to set down (ww_bomb.inc)
+void ZmGrabFlagsClear();
+void ZmGrabPace(daPy_lk_c* link);
+void ZmGrabExecute(daPy_lk_c* link) {
+  // TP Link's grab reset flags of his last frame (ZmGrabAfter)
+  ZmGrabFlagsClear();
+  ZmGrabPace(link);      // his lift / throw over TP Link's time (below)
+  ZmBombPutStart(link);  // a bombling to set down (ww_bomb.inc)
   // TP Link kept a carried TP object through an event (or TP's scene start gave
   // it to him): his again
   if (fopAc_ac_c* held =
-          ::zm::tp_grab_take_back(link->mActorKeepGrab.getActor())) {
+          ::zm::TpGrabTakeBack(link->mActorKeepGrab.getActor())) {
     link->mActorKeepGrab.setData(held);
     link->initGrabNextMode();  // held over his head, as after his lift
     // the load's own reach (a big pot lifted at 110 goes down at 110, not at
@@ -103,7 +103,7 @@ void zm_grab_execute(daPy_lk_c* link) {
     // scene's start, d_a_alink.cpp:5107): TP's 38 - his new body's was 0
     link->m35C8 =
         fopAcM_GetID(held) == s_zm_held ? s_zm_held_reach : kForceGrabReach;
-    ::zm::dev("grab: put reach {:.0f} ({})", link->m35C8,
+    ::zm::Dev("grab: put reach {:.0f} ({})", link->m35C8,
               fopAcM_GetID(held) == s_zm_held ? "its own" : "TP's force grab");
   }
   if (fopAc_ac_c* held = link->mActorKeepGrab.getActor()) {
@@ -111,7 +111,7 @@ void zm_grab_execute(daPy_lk_c* link) {
         link->mCurProc != daPy_lk_c::daPyProc_GRAB_UP_e &&
         s_zm_catch == fpcM_ERROR_PROCESS_ID_e) {
       s_zm_forced = fpcM_ERROR_PROCESS_ID_e;
-      ::zm::dev(
+      ::zm::Dev(
           "grab: caught load's put reach {:.0f} -> {:.0f} (TP setForceGrab)",
           link->m35C8, kForceGrabReach);
       link->m35C8 = kForceGrabReach;
@@ -120,7 +120,7 @@ void zm_grab_execute(daPy_lk_c* link) {
     s_zm_held_reach = link->m35C8;
   }
   // TP's objects ask TP Link's grab (getGrabActorID)
-  ::zm::tp_grab_mirror(link->mActorKeepGrab.getActor());
+  ::zm::TpGrabMirror(link->mActorKeepGrab.getActor());
   // TP's ball switches turn Link to their pedestal as he puts their ball down
   // (TP procGrabPutInit / procGrabPut: faces mForcePutPos, cLib_addCalcAngleS
   // 2, 0x2000, 0x800 each frame of the put)
@@ -130,7 +130,7 @@ void zm_grab_execute(daPy_lk_c* link) {
     static s16 s_turn_angle = 0;
     static int s_last_proc = -1;
     cXyz pos;
-    const bool asked = ::zm::tp_force_put_pos(&pos);
+    const bool asked = ::zm::TpForcePutPos(&pos);
     if (link->mCurProc == daPy_lk_c::daPyProc_GRAB_PUT_e) {
       if (s_last_proc != daPy_lk_c::daPyProc_GRAB_PUT_e) {
         s_turn = asked || s_asked;
@@ -159,7 +159,7 @@ void zm_grab_execute(daPy_lk_c* link) {
   static int s_zm_ball_room = -1;
   if (const char* pv = std::getenv("ZM_DEV_BALLPOS");
       pv && link->mCurProc == daPy_lk_c::daPyProc_GRAB_WAIT_e &&
-      ::zm::tp_switch_ball(link->mActorKeepGrab.getActor()) &&
+      ::zm::TpSwitchBall(link->mActorKeepGrab.getActor()) &&
       (link->mActorKeepGrab.getID() != s_zm_ball_lifted ||
        ::dComIfGp_roomControl_getStayNo() != s_zm_ball_room)) {
     s_zm_ball_lifted = link->mActorKeepGrab.getID();
@@ -179,7 +179,7 @@ void zm_grab_execute(daPy_lk_c* link) {
       }
       link->mAcch.m_gnd.ClearPi();
       link->mAcch.ClrGroundHit();
-      ::zm::dev("lab: carried ball moved with him to ({:.0f}, {:.0f}, {:.0f})",
+      ::zm::Dev("lab: carried ball moved with him to ({:.0f}, {:.0f}, {:.0f})",
                 p.x, p.y, p.z);
     }
   }
@@ -210,7 +210,7 @@ void zm_grab_execute(daPy_lk_c* link) {
 // pumpkins... The pick-ups, the catch, the arms carry and the cucco glide are
 // not his yet (user 2026-10-29: liftable objects only) - no prompt for those.
 // TP's objects ask TP Link's grab (getGrabActorID): it mirrors his
-// (tp_sw_ball.cpp tp_grab_mirror). (The Helmasaur helmet and Ordon's cradle
+// (tp_sw_ball.cpp TpGrabMirror). (The Helmasaur helmet and Ordon's cradle
 // stay as before: the helmet's carry is its own, the cradle carries like a TP
 // chicken.)
 bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
@@ -218,7 +218,7 @@ bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor) {
     return false;
   }
   const s16 name = fopAcM_GetName(actor);
-  if (name == ::fpcNm_E_MM_MT_e || ::zm::tp_switch_ball(actor) ||
+  if (name == ::fpcNm_E_MM_MT_e || ::zm::TpSwitchBall(actor) ||
       name == ::fpcNm_OBJ_KAGO_e) {
     return true;
   }
@@ -298,7 +298,7 @@ f32 zm_carry_speed(daPy_lk_c* link, f32 speed) {
   if (held == nullptr) {
     return speed;
   }
-  const bool slow = ::zm::tp_carry_slow(held);
+  const bool slow = ::zm::TpCarrySlow(held);
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (!slow || tp == nullptr) {
     return speed;
@@ -344,7 +344,7 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
   // execute's end, which doesn't run for him): Snowpeak's cannon "Insert"
   // (d_a_obj_Y_taihou onDoExchangePutIn), the cheese / pumpkin tray "Place"
   // emphasised (d_a_obj_lv5yiblltray onDoPutEmphasys) - A puts it down as for
-  // Place; cleared after his frame (zm_grab_after)
+  // Place; cleared after his frame (ZmGrabAfter)
   u8 flag = 0;
   if (tp != nullptr && st == ::BUTTON_STATUS_PLACE) {
     if (tp->checkEndResetFlg1(::daPy_py_c::ERFLG1_DO_EXCHANGE_PUT_IN)) {
@@ -363,7 +363,7 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
     return TRUE;
   }
   // TP: a bomb of his own also goes with its item button
-  const bool bomb_btn = ::zm::tp_bomb_player_made(held) &&
+  const bool bomb_btn = ::zm::TpBombPlayerMade(held) &&
                         link->checkSetItemTrigger(dItemNo_BOMB_BAG_e, FALSE);
   if (link->doTrigger() || bomb_btn) {
     if (st == ::BUTTON_STATUS_PLACE) {
@@ -382,7 +382,7 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
 // body, 40 below the target's eyes, within +-0x2000) - TP's carry objects fly
 // by their own throw speeds and that pitch (daObjCarry_c mode_proc_carry); a
 // one-hand (SIDE) load turns to the Z target. TP Link's GRAB_THROW reset flag
-// (zm_grab_after mirrors the others).
+// (ZmGrabAfter mirrors the others).
 void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (held == nullptr || tp == nullptr) {
@@ -429,7 +429,7 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
     const cXyz cross = ::fopAcM_lc_c::getCross();
     to.set(cross.x - 30.0f * cM_ssin(link->shape_angle.y), to.y,
            cross.z - 30.0f * cM_scos(link->shape_angle.y));
-    ::zm::dev(
+    ::zm::Dev(
         "grab: TP throw set-off stopped at a wall ({:.0f}, {:.0f}, {:.0f})",
         cross.x, cross.y, cross.z);
   }
@@ -439,7 +439,7 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
     held->current.angle.y = held->shape_angle.y = d.atan2sX_Z();
   }
   tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_THROW);
-  ::zm::dev("grab: TP throw of {} (speed {:.1f}/{:.1f}, pitch {:#x}{})",
+  ::zm::Dev("grab: TP throw of {} (speed {:.1f}/{:.1f}, pitch {:#x}{})",
             int(fopAcM_GetName(held)), held->speedF, held->speed.y,
             int(u16(pitch)), target != nullptr ? ", Z target" : "");
 }
@@ -460,7 +460,7 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
 // field_0x33e8) - ahead of WW Link's narrower body the jaws touched the pot
 // there a frame before him. In his carry wait / walk only (his lift, put and
 // throw move it his way; the throw's set-off is TP's, zm_tp_grab_throw).
-bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
+bool ZmCarryTpHold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
   if (link == nullptr || held == nullptr ||
       link->mActorKeepGrab.getActor() != held ||
       (link->mCurProc != daPy_lk_c::daPyProc_GRAB_WAIT_e &&
@@ -475,7 +475,7 @@ bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
   if (s_traced != fopAcM_GetID(held)) {
     s_traced = fopAcM_GetID(held);
     const cXyz c = link->mCyl.GetC() - link->current.pos;
-    ::zm::dev(
+    ::zm::Dev(
         "grab: {} collider at TP Link's hold point ({:.0f} up, {:.0f} ahead; his hands {:.0f} up; his body from {:.0f} to "
         "{:.0f} up, {:.0f} ahead, r {:.0f})",
         int(fopAcM_GetName(held)), kUp, kAhead,
@@ -496,7 +496,7 @@ bool zm_carry_tp_hold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
 // two-hand; big pots, barrels (TP TYPE_1): crouch 12 / 16, lift 6 / 15, rebound
 // as WW; heavy: crouch 12 / 16, lift 6 / 15, rebound 3 / 14, throw 10 / 17;
 // putting down 7 / 14 (all).
-void zm_grab_pace(daPy_lk_c* link) {
+void ZmGrabPace(daPy_lk_c* link) {
   static int s_proc = -1;
   static f32 s_rate = 0.0f, s_base = 0.0f;  // the rate we set, the anim's own
   J3DFrameCtrl& fc = link->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
@@ -554,7 +554,7 @@ void zm_grab_pace(daPy_lk_c* link) {
   s_base = rate;
   s_rate = rate * k;
   fc.setRate(s_rate);
-  ::zm::dev("grab: TP pace proc {:#x} rate {:.2f} -> {:.2f}", proc, rate,
+  ::zm::Dev("grab: TP pace proc {:#x} rate {:.2f} -> {:.2f}", proc, rate,
             s_rate);
 }
 
@@ -563,7 +563,7 @@ void zm_grab_pace(daPy_lk_c* link) {
 // the cannon's put-in, the shop's price): his are mirrored after his frame and
 // cleared at the start of the next (TP clears them at its execute's start,
 // which doesn't run).
-void zm_grab_flags_clear() {
+void ZmGrabFlagsClear() {
   if (::daAlink_c* tp = ::daAlink_getAlinkActorClass()) {
     tp->offResetFlg0(::daPy_py_c::daPy_RFLG0(
         ::daPy_py_c::RFLG0_GRAB_UP_START | ::daPy_py_c::RFLG0_GRAB_UP_END |
@@ -573,7 +573,7 @@ void zm_grab_flags_clear() {
 // After his frame: his grab reset flags mirrored onto TP Link `tp`, and the put
 // prompts objects asked for cleared (they ask again each frame). Does nothing
 // when `tp` or `link` is null.
-void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
+void ZmGrabAfter(::daAlink_c* tp, daPy_lk_c* link) {
   if (tp == nullptr || link == nullptr) {
     return;
   }
@@ -597,7 +597,7 @@ void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
       (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_PUT_START) ? 4 : 0);
   if (now != 0 && now != s_last) {
     fopAc_ac_c* held = link->mActorKeepGrab.getActor();
-    ::zm::dev("grab: TP flags{}{}{} for {} at ({:.0f}, {:.0f}, {:.0f})",
+    ::zm::Dev("grab: TP flags{}{}{} for {} at ({:.0f}, {:.0f}, {:.0f})",
               (now & 1) ? " up-start" : "", (now & 2) ? " up-end" : "",
               (now & 4) ? " put-start" : "",
               held ? int(fopAcM_GetName(held)) : -1, link->current.pos.x,
@@ -608,12 +608,12 @@ void zm_grab_after(::daAlink_c* tp, daPy_lk_c* link) {
 
 // TP's event while TP Link holds his load for him (a Sol carried through a
 // door, a pot while an NPC talks: TP's event keeps TP Link's grab,
-// tp_sw_ball.cpp tp_grab_handover): WW Link, drawn in TP Link's place, holds it
+// tp_sw_ball.cpp TpGrabHandover): WW Link, drawn in TP Link's place, holds it
 // over his head as before the event - WW's carry upper body, and the ball at
 // his hands by WW's setGrabItemPos in his frame (TP's own put it at TP Link's
 // unseen hands, over the puppet's head). Called before (after = false) and
 // after his WW frame in the puppet (ww_puppet.inc).
-void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
+void ZmPuppetCarry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
   static const bool kDevPupCarryOn = [] {
     const char* v = std::getenv("ZM_DEV_PUPCARRY");
     return v && *v == '0';
@@ -653,9 +653,9 @@ void zm_puppet_carry(daPy_lk_c* link, ::daAlink_c* tp, bool after) {
 // commonGrabPutInit -> PROC_GRAB_PUT, PROC_GRAB_STAND) or throws it: WW Link
 // drawn putting it down with WW's put (ANM_GRABUP backwards, procGrabPut_init's
 // numbers, at TP's pace) or throwing it (GRABTHROW) - the load stays in his
-// hands (zm_puppet_carry) until TP lets go (LIFT critic r1: he stood holding it
+// hands (ZmPuppetCarry) until TP lets go (LIFT critic r1: he stood holding it
 // over his head while TP put it down, then it jumped to the ground)
-bool zm_puppet_grab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
+bool ZmPuppetGrab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   constexpr int kPut = 0x10000 | daPy_lk_c::ANM_GRABUP,
                 kThrow = 0x10000 | daPy_lk_c::ANM_GRABTHROW;
   if (tp_proc == ::daAlink_c::PROC_GRAB_PUT) {
@@ -665,7 +665,7 @@ bool zm_puppet_grab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           b->m_HIO->mGrab.m.field_0x6C, b->m_HIO->mGrab.m.field_0xC,
           b->m_HIO->mGrab.m.field_0x74);
       puppet_anm = kPut;
-      ::zm::dev("event: WW Link puts his load down (TP's put)");
+      ::zm::Dev("event: WW Link puts his load down (TP's put)");
     }
     // his whole body from the put (WW's grab wait standing: upper ratio 0) -
     // with the carry upper body on top his arms stayed over his head and the
@@ -694,15 +694,15 @@ bool zm_puppet_grab(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 
 // TP takes Link over (events, handoffs): WW's grab code stops, so he lets go of
 // what he holds.
-void zm_grab_release(daPy_lk_c* link) {
+void ZmGrabRelease(daPy_lk_c* link) {
   s_zm_catch = fpcM_ERROR_PROCESS_ID_e;
   if (link != nullptr && link->mActorKeepGrab.getActor() != nullptr) {
     // TP Link holds it on (a carried Sol)
-    if (::zm::tp_grab_handover(link->mActorKeepGrab.getActor())) {
+    if (::zm::TpGrabHandover(link->mActorKeepGrab.getActor())) {
       link->mActorKeepGrab.clearData();
       return;
     }
-    ::zm::dev("grab: let go of {} (TP runs Link)",
+    ::zm::Dev("grab: let go of {} (TP runs Link)",
               int(fopAcM_GetName(link->mActorKeepGrab.getActor())));
     link->freeGrabItem();
   }

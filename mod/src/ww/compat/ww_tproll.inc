@@ -22,12 +22,12 @@
 // Included in player_tu.cpp inside namespace ww.
 
 // Below: TP Link's proc back to what it held before WW's roll.
-void zm_tp_roll_restore(::daAlink_c* a);
-bool zm_empty_bottle_swing(const daPy_lk_c* b);  // ww_bottle.inc
+void ZmTpRollRestore(::daAlink_c* a);
+bool ZmEmptyBottleSwing(const daPy_lk_c* b);  // ww_bottle.inc
 
 // Before his execute (ww_body.inc): a TP actor's crash request from last frame
 // -> WW's
-void zm_tp_roll_pre(daPy_lk_c* b) {
+void ZmTpRollPre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
@@ -42,7 +42,7 @@ void zm_tp_roll_pre(daPy_lk_c* b) {
     return;
   }
   b->onFrollCrashFlg(a->mRollCrashFlg);
-  ::zm::dev(
+  ::zm::Dev(
       "tp roll: crash asked by a TP actor (sound {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
       int(a->mRollCrashFlg), b->current.pos.x, b->current.pos.y,
       b->current.pos.z);
@@ -61,7 +61,7 @@ fpc_ProcID s_zm_roll_owner = fpcM_ERROR_PROCESS_ID_e;
 
 // The TP proc TP's actors test for in this WW proc (daAlink_c: checkFrontRoll,
 // checkCutJumpMode, checkCutCharge)
-int zm_tp_proc_for(const daPy_lk_c* b) {
+int ZmTpProcFor(const daPy_lk_c* b) {
   switch (b->mCurProc) {
     case daPy_lk_c::daPyProc_FRONT_ROLL_e: return ::daAlink_c::PROC_FRONT_ROLL;
     // (Darknut, d_a_b_tn.cpp:4143)
@@ -79,12 +79,12 @@ int zm_tp_proc_for(const daPy_lk_c* b) {
 
 // After his execute (ww_body.inc): TP Link's proc says "front roll" while he
 // rolls (jump cut, charge walk), and goes back to what it was after
-void zm_tp_roll_frame(daPy_lk_c* b) {
+void ZmTpRollFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr) {
     return;
   }
-  const int want = zm_tp_proc_for(b);
+  const int want = ZmTpProcFor(b);
   if (want >= 0) {
     if (s_zm_roll_keep < 0 && a->mProcID != want) {
       s_zm_roll_keep = a->mProcID;
@@ -100,10 +100,10 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
       }
     }
   } else {
-    zm_tp_roll_restore(a);
+    ZmTpRollRestore(a);
   }
   s_zm_guard = b->checkPlayerGuard();
-  s_zm_bottle_swing = zm_empty_bottle_swing(b);
+  s_zm_bottle_swing = ZmEmptyBottleSwing(b);
   // What TP's actors ask of TP Link and TP's own code only sets in his execute:
   // his sword can hit (getCutAtFlg: King Bulblin's guard d_a_e_rdb.cpp:986,
   // Ganondorf, Lizalfos, Dynalfos...)
@@ -123,27 +123,27 @@ void zm_tp_roll_frame(daPy_lk_c* b) {
 }
 
 // TP's own code is about to run TP Link (hooks.cpp: any hand-off, also one
-// asked for in WW's frame after zm_tp_roll_frame - quicksand, lava, exits): his
+// asked for in WW's frame after ZmTpRollFrame - quicksand, lava, exits): his
 // proc goes back to what it was, so TP's procs never see a PROC_FRONT_ROLL that
 // its procFrontRoll did not set (setCollision, checkFallOrAutoJump,
 // procFrontRollInit under DEMO_FRONT_ROLL read it: d_a_alink.cpp:6447, 10974,
 // 16156). A proc TP set itself meanwhile stays. Also when a new daAlink (scene
 // change mid-roll) gets its body (ww_body.inc): the old scene's proc is only
 // forgotten.
-void zm_tp_roll_restore(::daAlink_c* a) {
+void ZmTpRollRestore(::daAlink_c* a) {
   if (s_zm_roll_keep < 0) {
     return;
   }
   if (a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner &&
       a->mProcID == s_zm_roll_set) {
-    ::zm::dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zm_roll_set,
+    ::zm::Dev("tp roll: TP Link's proc {:#x} back to {:#x}", s_zm_roll_set,
               s_zm_roll_keep);
     a->mProcID = s_zm_roll_keep;
     if (s_zm_roll_set == ::daAlink_c::PROC_CUT_JUMP) {
       a->field_0x3198 = s_zm_roll_keep3198;
     }
   } else {
-    ::zm::dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
+    ::zm::Dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
               s_zm_roll_keep, a != nullptr ? int(a->mProcID) : -1,
               a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner
                   ? "same daAlink"
@@ -153,6 +153,6 @@ void zm_tp_roll_restore(::daAlink_c* a) {
 }
 
 // TP actors' guard question (tp_guard.cpp)
-bool zm_tp_player_guard() { return s_zm_guard; }
+bool ZmTpPlayerGuard() { return s_zm_guard; }
 // and whether he swings the empty bottle
-bool zm_tp_bottle_swing() { return s_zm_bottle_swing; }
+bool ZmTpBottleSwing() { return s_zm_bottle_swing; }

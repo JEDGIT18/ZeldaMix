@@ -9,13 +9,13 @@ namespace zm {
 
 // The lock-on camera's parry framing (0 off, 1 the move, 2 easing back, 3 into
 // TP's view).
-int ww_lockon_parry_mode();
+int WwLockonParryMode();
 // The lock-on camera's eye is inside him: he is not drawn.
-bool ww_lockon_hides_link();
+bool WwLockonHidesLink();
 // The camera trace of lab switch ZM_DEV_CAMTRACE.
-void ww_lockon_trace(const camera_class* c);
+void WwLockonTrace(const camera_class* c);
 // WW's Z-targeting camera.
-bool ww_lockon_camera(dCamera_c* cam);
+bool WwLockonCamera(dCamera_c* cam);
 
 }  // namespace zm
 
