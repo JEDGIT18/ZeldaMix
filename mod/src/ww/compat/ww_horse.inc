@@ -2658,7 +2658,7 @@ int ZmHorseJntCb(::J3DJoint* node, int timing) {
   out[1][3] = p.y;
   out[2][3] = p.z;
   MTXCopy(out, cur);
-  ::j3dSys.getModel()->setAnmMtx(u16(kHsJnt[i]), out);
+  ::j3dSys.getModel()->setAnmMtx(static_cast<u16>(kHsJnt[i]), out);
   return 1;
 }
 // TP's bow aim on her seen through his on-foot bow camera (HORSEAIM=1, user

@@ -986,7 +986,7 @@ inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
   static u32 s_last_frame = 0;
   // aim starts
   if (g_Counter.mCounter0 - s_last_frame > 2) {
-    s_pitch = f32(p->mBodyAngle.x) / cM_deg2s(kPitchMax);
+    s_pitch = static_cast<f32>(p->mBodyAngle.x) / cM_deg2s(kPitchMax);
   }
   if (g_zm_aim_pitch_set != 0x7FFF) {
     s_pitch =
@@ -1004,7 +1004,7 @@ inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
   s_pitch =
       std::clamp(s_pitch + ::dCamMath::rationalBezierRatio(sy, kCurve) * kRate,
                  -1.0f, 1.0f);
-  *out_y = s16(cM_deg2s(kYaw * yaw_rate) + p->shape_angle.y);
+  *out_y = static_cast<s16>(cM_deg2s(kYaw * yaw_rate) + p->shape_angle.y);
   *out_x = static_cast<s16>(cM_deg2s(kPitchMax * s_pitch));
   return TRUE;
 }
@@ -1201,7 +1201,7 @@ inline int zm_tp_sword_atp(int ww_atp, int spl) {
 // otherwise be unguardable to him.
 template <class Spl>
 inline Spl zm_tp_at_spl(Spl tp_spl) {
-  return Spl(::zm::WwAtSplFromTp(int(tp_spl)));
+  return static_cast<Spl>(::zm::WwAtSplFromTp(static_cast<int>(tp_spl)));
 }
 // WW slots: 0 sword, 1 shield, 2 bracelet/other
 inline u8 dComIfGs_getSelectEquip(int i_no) {

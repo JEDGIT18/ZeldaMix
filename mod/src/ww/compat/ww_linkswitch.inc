@@ -527,7 +527,7 @@ void PvSaveOld(OD* od) {
   g_pv.old_data.resize(
       sizeof(OD) + kPvJnts * (sizeof(J3DTransformInfo) + sizeof(Quaternion)));
   u8* w = g_pv.old_data.data();
-  std::memcpy(w, (const void*)od, sizeof(OD));
+  std::memcpy(w, reinterpret_cast<const void*>(od), sizeof(OD));
   std::memcpy(w + sizeof(OD), od->getOldFrameTransInfo(0),
               kPvJnts * sizeof(J3DTransformInfo));
   std::memcpy(w + sizeof(OD) + kPvJnts * sizeof(J3DTransformInfo),
@@ -544,7 +544,7 @@ void PvLoadOld(OD* od) {
   std::memcpy(od->getOldFrameQuaternion(0),
               r + sizeof(OD) + kPvJnts * sizeof(J3DTransformInfo),
               kPvJnts * sizeof(Quaternion));
-  std::memcpy((void*)od, r, sizeof(OD));
+  std::memcpy(reinterpret_cast<void*>(od), r, sizeof(OD));
 }
 }  // namespace
 

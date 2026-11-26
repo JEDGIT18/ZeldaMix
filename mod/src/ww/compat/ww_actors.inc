@@ -84,7 +84,7 @@ fopAc_ac_c* ZmActorNew(HostedActor& slot, s16 name, u32 param, cXyz* pos,
   T* a = new (mem) T();
   // constructed: the actor's create() skips fopAcM_ct
   fopAcM_OnCondition(a, fopAcCnd_INIT_e);
-  base_process_class* proc = (base_process_class*)a;
+  base_process_class* proc = static_cast<base_process_class*>(a);
   // WW Link keeps this ID; TP's actors find the shell by it. Without a TP
   // process (his hookshot: TP's Clawshot is part of TP Link), an ID TP's
   // process IDs never reach
