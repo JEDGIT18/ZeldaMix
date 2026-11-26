@@ -104,6 +104,18 @@ and milestones.
   lines and every runtime string, the five converter functions `sheets/assets.json` names.
 - **Files:** `.cpp` / `.hpp` -> `.cc` / `.h`; generated `.gen.hpp` -> `.gen.h`, or `.gen.inc` for the three
   generated fragments. Comments and docs name the new files; runtime strings and sheet text keep the old ones.
+- **Folders and files renamed for meaning** (2026-11-26, after the user found the old names said nothing): the
+  folders say what they hold and the files what they do (README "Source layout"; `docs/RENAMES.tsv` has one row per
+  file). For example `ww/compat/ww_engine.inc` -> `ww_link/player_unit/engine/ww_engine_calls.inc`,
+  `ww/tp_collect.cc` -> `ww_link/link_switch_button.cc`, `hd/archive.cc` -> `wwhd_converter/yaz0_sarc.cc`,
+  `hooks.cc` -> `tp_player_hooks.cc`, `mod/ww/tww/` -> `mod/third_party/tww/` (also `gen/` -> `generated/`,
+  `dev.h` -> `dev_tools/dev_tools.h`, `ww/player_tu.cc` -> `ww_link/player_unit.cc`). The CMake source lists are
+  now written out in link order (a sorted glob would have re-ordered static initialisers; a configure-time check
+  stops with the file name when list and folder disagree); #include strings name
+  each file from `mod/src`; guards, generators, port tools and lint settings follow the paths. Same proofs as the
+  file rename: the moved `.cc` files compile to the same code and data; only the player unit's `.bss` variables
+  sit in another order (289 of them), and the unnamed-namespace hash in 11 RTTI type names follows the path;
+  every other commit gives identical objects. Older entries of this log keep the names of their time.
 - **Comments:** a file comment on every file; comments added on functions and globals that had none.
 - **Python:** pyink 26.5.1, pylint 4.1.4 (`tools/pylintrc`, Google's rc), pyrefly 1.5.0 (`pyproject.toml`); type
   annotations, docstrings, `main()`, `with` for files. The tools now need Python 3.10 or later (checked with 3.11).

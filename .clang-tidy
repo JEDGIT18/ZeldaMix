@@ -41,7 +41,7 @@ ExtraArgs:
 # Report only our own files: mod/src and tools/convert_cli, minus generated
 # files, the excluded tww player parts and the four files copied from tww.
 HeaderFilterRegex: '.*[\\/](mod[\\/]src|tools[\\/]convert_cli)[\\/].*'
-ExcludeHeaderFilterRegex: '.*([\\/]gen[\\/]|\.gen\.(h|inc)$|[\\/]compat[\\/]excluded[\\/]|[\\/]compat[\\/](ww_event_flags\.inc|ww_jgeometry\.h|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
+ExcludeHeaderFilterRegex: '.*([\\/]generated[\\/]|\.gen\.(h|inc)$|[\\/]player_unit[\\/]excluded[\\/]|[\\/]player_unit[\\/]engine[\\/](ww_event_flags\.inc|ww_jgeometry\.h|ww_particle_name\.inc|ww_particle_name_tables\.inc)$).*'
 SystemHeaders: false
 WarningsAsErrors: ''
 CheckOptions:
@@ -102,9 +102,10 @@ CheckOptions:
   readability-identifier-naming.ClassIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|.*_c$'
   readability-identifier-naming.StructIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|.*_c$|^[a-z0-9]+_class$|^cXyz$'
   readability-identifier-naming.TypedefIgnoredRegexp: '^[a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*_.*|^uint$'
-  # Our macros are UPPER_CASE; a macro with a lower-case letter stands in for
-  # a WW name (JKRReadIdxResource, l_at_cps_src, dKy_plight_set). Header
-  # guards end in _ (ZELDAMIX_HD_BYTES_H_), which UPPER_CASE does not allow.
+  # Our macros are UPPER_CASE; a macro with a lower-case letter stands in for a
+  # WW name (JKRReadIdxResource, l_at_cps_src, dKy_plight_set). Header guards
+  # end in _ (ZELDAMIX_WWHD_CONVERTER_BIG_ENDIAN_BYTES_H_), which UPPER_CASE
+  # does not allow.
   readability-identifier-naming.MacroDefinitionIgnoredRegexp: '.*[a-z].*|^ZELDAMIX_[A-Z0-9_]+_H_$'
   # GX SDK names copied as constants and enumerators, and WW's FLOAT_MAX.
   readability-identifier-naming.GlobalConstantIgnoredRegexp: '^GX_[A-Z0-9_]+$|^FLOAT_MAX$'

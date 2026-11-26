@@ -31,16 +31,16 @@ extern ConfigVarHandle g_cvar_game_dir;
 // Returns the string value of a config setting; empty if unset or unreadable.
 std::string ConfigString(ConfigVarHandle var);
 
-// hooks.cc
+// tp_player_hooks.cc
 // Installs every hook of the mod. On failure returns the error, with `error`
 // filled in, and the mod does not load.
 ModResult InstallHooks(ModError* error);
 
-// panel.cc
+// mods_menu_panel.cc
 // Adds the mod's panel (the WWHD folder picker) to Dusklight's Mods menu.
 void PanelRegister();
 
-// state.cc: per-frame work (asset conversion progress, mode switching) and
+// mod_state.cc: per-frame work (asset conversion progress, mode switching) and
 // teardown.
 // Runs once per frame (mod_update): starts the HD conversion when the folder is
 // set and the cache is not current, reports its end, then loads HD Link.
@@ -55,11 +55,11 @@ std::string HdCacheDir();
 // Link.
 bool HdLinkReady();
 
-// devlog.cc: developer trace written straight to <mod data dir>/dev.log, one
-// flushed line each, so it can be read while the game runs (the game's own log
-// is buffered and lags by minutes).
-// Writes one line to dev.log, stamped with the seconds since the mod loaded.
-// Safe from any thread; does nothing if the file cannot be opened.
+// dev_tools/dev_log.cc: developer trace written straight to <mod data
+// dir>/dev.log, one flushed line each, so it can be read while the game runs
+// (the game's own log is buffered and lags by minutes). Writes one line to
+// dev.log, stamped with the seconds since the mod loaded. Safe from any thread;
+// does nothing if the file cannot be opened.
 void DevWrite(const std::string& line);
 // Formats like fmt::format and writes the result with DevWrite.
 template <class... A>

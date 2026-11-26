@@ -1,19 +1,23 @@
 # ZeldaMix renames since c184c1b (the Google style work): old name -> new name, for searching old notes.
 # kind: file, function, method, type, enumerator, variable (namespace scope), constant, member (class data), field (struct).
 # Checked by script (git grep -w): each old name is a word in the C++ of c184c1b, each new one in this tree; file rows: the paths.
-# note: the scope ("@file" for an unnamed namespace); "also-kept": the old spelling is still used here by another entity.
+# note: the scope ("@file" for an unnamed namespace; the file as it is named now); "also-kept": the old spelling is still used here by another entity.
+# File rows: one per file, path at c184c1b -> path now (the .cc / .h rename and the folder layout of 2026-11-26 in one
+# row; "vendored": mod/ww/tww -> mod/third_party/tww; "added after c184c1b": a file the style work added, old = its path
+# before the layout, at 13dc134). Folders: gen -> generated, hd -> wwhd_converter, link -> (mod/src), ww -> ww_link,
+# ww/compat -> ww_link/player_unit (its subfolders), mod/ww -> mod/third_party.
 # Not listed: locals, parameters, function-local statics and constants. Sorted by kind, then old name.
 kind	old	new	note
-constant	JUMP	kJump	ns:zm::(anon)@mod/src/ww/tp_parry.cc
-constant	ROLL	kRoll	ns:zm::(anon)@mod/src/ww/tp_parry.cc
+constant	JUMP	kJump	ns:zm::(anon)@mod/src/ww_link/moves/parry.cc
+constant	ROLL	kRoll	ns:zm::(anon)@mod/src/ww_link/moves/parry.cc
 constant	ZM_TP_AT_GRP_ALL	kZmTpAtGrpAll	ns:ww; vendored family
 constant	ZM_TP_AT_VS_OTHER	kZmTpAtVsOther	ns:ww; vendored family
-constant	g_markRead	kMarkRead	ns:zm::(anon)@mod/src/ww/tp_charm.cc
-constant	g_start	kStartTime	ns:zm::(anon)@mod/src/devlog.cc; hand-chosen
+constant	g_markRead	kMarkRead	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
+constant	g_start	kStartTime	ns:zm::(anon)@mod/src/dev_tools/dev_log.cc; hand-chosen
 constant	g_zmLarvaOff	kZmLarvaOff	ns:ww
-constant	s_sandTrace	kDevSandTraceOn	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-constant	s_startRead	kStartRead	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-constant	s_tune	kTune	also-kept; ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
+constant	s_sandTrace	kDevSandTraceOn	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+constant	s_startRead	kStartRead	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+constant	s_tune	kTune	also-kept; ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
 enumerator	BrowMask	kBrowMask	enum:hd::j3d::MatKind
 enumerator	Cursor	kCursor	also-kept; enum:hd::j3d::MatKind
 enumerator	Done	kDone	enum:zm::(anon)::Conv
@@ -270,108 +274,287 @@ field	zCompLoc	z_comp_loc	rec:hd::j3d::(anon)::MatDesc
 field	zMode	z_mode	rec:hd::j3d::(anon)::Init
 field	zX	z_x	rec:zm::(anon)::HintTune
 field	zY	z_y	rec:zm::(anon)::HintTune
-file	mod/src/debug_dump.cpp	mod/src/debug_dump.cc	
-file	mod/src/devdemodump.cpp	mod/src/devdemodump.cc	
-file	mod/src/devlog.cpp	mod/src/devlog.cc	
-file	mod/src/devpad.cpp	mod/src/devpad.cc	
-file	mod/src/devstall.cpp	mod/src/devstall.cc	
-file	mod/src/devstick.cpp	mod/src/devstick.cc	
-file	mod/src/gen/sheet_buttons.gen.hpp	mod/src/gen/sheet_buttons.gen.h	generated
-file	mod/src/gen/sheet_cut_types.gen.hpp	mod/src/gen/sheet_cut_types.gen.h	generated
-file	mod/src/gen/sheet_enemy_hit_windows.gen.hpp	mod/src/gen/sheet_enemy_hit_windows.gen.h	generated
-file	mod/src/gen/sheet_equipment.gen.hpp	mod/src/gen/sheet_equipment.gen.h	generated
-file	mod/src/gen/sheet_hit_sounds.gen.hpp	mod/src/gen/sheet_hit_sounds.gen.h	generated
-file	mod/src/gen/sheet_items.gen.hpp	mod/src/gen/sheet_items.gen.h	generated
-file	mod/src/gen/sheet_player_status.gen.hpp	mod/src/gen/sheet_player_status.gen.h	generated
-file	mod/src/gen/sheets.gen.hpp	mod/src/gen/sheets.gen.h	generated
-file	mod/src/hd/archive.cpp	mod/src/hd/archive.cc	
-file	mod/src/hd/archive.hpp	mod/src/hd/archive.h	
-file	mod/src/hd/bflim.cpp	mod/src/hd/bflim.cc	
-file	mod/src/hd/bflim.hpp	mod/src/hd/bflim.h	
-file	mod/src/hd/bfres.cpp	mod/src/hd/bfres.cc	
-file	mod/src/hd/bfres.hpp	mod/src/hd/bfres.h	
-file	mod/src/hd/bytes.hpp	mod/src/hd/bytes.h	
-file	mod/src/hd/convert.cpp	mod/src/hd/convert.cc	
-file	mod/src/hd/convert.hpp	mod/src/hd/convert.h	
-file	mod/src/hd/gc_j3d.cpp	mod/src/hd/gc_j3d.cc	
-file	mod/src/hd/gc_j3d.hpp	mod/src/hd/gc_j3d.h	
-file	mod/src/hd/gx2.cpp	mod/src/hd/gx2.cc	
-file	mod/src/hd/gx2.hpp	mod/src/hd/gx2.h	
-file	mod/src/hd/item_icons.cpp	mod/src/hd/item_icons.cc	
-file	mod/src/hd/item_icons.hpp	mod/src/hd/item_icons.h	
-file	mod/src/hd/j3d.cpp	mod/src/hd/j3d.cc	
-file	mod/src/hd/j3d.hpp	mod/src/hd/j3d.h	
-file	mod/src/hd/skin.cpp	mod/src/hd/skin.cc	
-file	mod/src/hd/skin.hpp	mod/src/hd/skin.h	
-file	mod/src/hooks.cpp	mod/src/hooks.cc	
-file	mod/src/link/hd_link.cpp	mod/src/link/hd_link.cc	
-file	mod/src/link/hd_link.hpp	mod/src/link/hd_link.h	
+file	mod/src/debug_dump.cpp	mod/src/dev_tools/tp_link_material_dump.cc	
+file	mod/src/dev.h	mod/src/dev_tools/dev_tools.h	added after c184c1b
+file	mod/src/devdemodump.cpp	mod/src/dev_tools/demo_dump.cc	
+file	mod/src/devlog.cpp	mod/src/dev_tools/dev_log.cc	
+file	mod/src/devpad.cpp	mod/src/dev_tools/pad_script.cc	
+file	mod/src/devstall.cpp	mod/src/dev_tools/stall_watchdog.cc	
+file	mod/src/devstick.cpp	mod/src/dev_tools/keyboard_stick.cc	
+file	mod/src/gen/sheet_buttons.gen.hpp	mod/src/generated/sheet_buttons.gen.h	generated
+file	mod/src/gen/sheet_cut_types.gen.hpp	mod/src/generated/sheet_cut_types.gen.h	generated
+file	mod/src/gen/sheet_enemy_hit_windows.gen.hpp	mod/src/generated/sheet_enemy_hit_windows.gen.h	generated
+file	mod/src/gen/sheet_equipment.gen.hpp	mod/src/generated/sheet_equipment.gen.h	generated
+file	mod/src/gen/sheet_hit_sounds.gen.hpp	mod/src/generated/sheet_hit_sounds.gen.h	generated
+file	mod/src/gen/sheet_items.gen.hpp	mod/src/generated/sheet_items.gen.h	generated
+file	mod/src/gen/sheet_player_status.gen.hpp	mod/src/generated/sheet_player_status.gen.h	generated
+file	mod/src/gen/sheets.gen.hpp	mod/src/generated/sheets.gen.h	generated
+file	mod/src/hd/archive.cpp	mod/src/wwhd_converter/yaz0_sarc.cc	
+file	mod/src/hd/archive.hpp	mod/src/wwhd_converter/yaz0_sarc.h	
+file	mod/src/hd/bflim.cpp	mod/src/wwhd_converter/bflim_texture.cc	
+file	mod/src/hd/bflim.hpp	mod/src/wwhd_converter/bflim_texture.h	
+file	mod/src/hd/bfres.cpp	mod/src/wwhd_converter/bfres_reader.cc	
+file	mod/src/hd/bfres.hpp	mod/src/wwhd_converter/bfres_reader.h	
+file	mod/src/hd/bytes.hpp	mod/src/wwhd_converter/big_endian_bytes.h	
+file	mod/src/hd/convert.cpp	mod/src/wwhd_converter/convert.cc	
+file	mod/src/hd/convert.hpp	mod/src/wwhd_converter/convert.h	
+file	mod/src/hd/gc_j3d.cpp	mod/src/wwhd_converter/gamecube_j3d_reader.cc	
+file	mod/src/hd/gc_j3d.hpp	mod/src/wwhd_converter/gamecube_j3d_reader.h	
+file	mod/src/hd/gx2.cpp	mod/src/wwhd_converter/gx2_texture.cc	
+file	mod/src/hd/gx2.hpp	mod/src/wwhd_converter/gx2_texture.h	
+file	mod/src/hd/item_icons.cpp	mod/src/wwhd_converter/item_icons.cc	
+file	mod/src/hd/item_icons.hpp	mod/src/wwhd_converter/item_icons.h	
+file	mod/src/hd/j3d.cpp	mod/src/wwhd_converter/j3d_writer.cc	
+file	mod/src/hd/j3d.hpp	mod/src/wwhd_converter/j3d_writer.h	
+file	mod/src/hd/skin.cpp	mod/src/wwhd_converter/skinning.cc	
+file	mod/src/hd/skin.hpp	mod/src/wwhd_converter/skinning.h	
+file	mod/src/hooks.cpp	mod/src/tp_player_hooks.cc	
+file	mod/src/hooks.h	mod/src/tp_player_hooks.h	added after c184c1b
+file	mod/src/link/hd_link.cpp	mod/src/hd_link.cc	
+file	mod/src/link/hd_link.hpp	mod/src/hd_link.h	
 file	mod/src/mod.cpp	mod/src/mod.cc	
 file	mod/src/mod.hpp	mod/src/mod.h	
-file	mod/src/panel.cpp	mod/src/panel.cc	
-file	mod/src/state.cpp	mod/src/state.cc	
-file	mod/src/ww/battle_music.cpp	mod/src/ww/battle_music.cc	
-file	mod/src/ww/bridge.cpp	mod/src/ww/bridge.cc	
-file	mod/src/ww/compat/pre.hpp	mod/src/ww/compat/pre.h	
-file	mod/src/ww/compat/ww_absent.gen.hpp	mod/src/ww/compat/ww_absent.gen.inc	generated fragment
-file	mod/src/ww/compat/ww_anim.hpp	mod/src/ww/compat/ww_anim.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_anime_sound.hpp	mod/src/ww/compat/ww_anime_sound.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_arrow.hpp	mod/src/ww/compat/ww_arrow.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_engine.hpp	mod/src/ww/compat/ww_engine.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_enums.gen.hpp	mod/src/ww/compat/ww_enums.gen.inc	generated fragment
-file	mod/src/ww/compat/ww_event_flags.hpp	mod/src/ww/compat/ww_event_flags.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_face.hpp	mod/src/ww/compat/ww_face.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_gx.hpp	mod/src/ww/compat/ww_gx.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_himo2.hpp	mod/src/ww/compat/ww_himo2_pre.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_jgeometry.hpp	mod/src/ww/compat/ww_jgeometry.h	
-file	mod/src/ww/compat/ww_jpa.hpp	mod/src/ww/compat/ww_jpa.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_only.hpp	mod/src/ww/compat/ww_only.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_particle_name.hpp	mod/src/ww/compat/ww_particle_name.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_res_tables.gen.hpp	mod/src/ww/compat/ww_res_tables.gen.inc	generated fragment
-file	mod/src/ww/compat/ww_tpshield.hpp	mod/src/ww/compat/ww_tpshield_decls.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_wood.hpp	mod/src/ww/compat/ww_wood_decls.inc	fragment, .hpp -> .inc
-file	mod/src/ww/particle_tu.cpp	mod/src/ww/particle_tu.cc	
-file	mod/src/ww/player_tu.cpp	mod/src/ww/player_tu.cc	
-file	mod/src/ww/resources.cpp	mod/src/ww/resources.cc	
-file	mod/src/ww/sound.cpp	mod/src/ww/sound.cc	
-file	mod/src/ww/tp_arrow.cpp	mod/src/ww/tp_arrow.cc	
-file	mod/src/ww/tp_bomb.cpp	mod/src/ww/tp_bomb.cc	
-file	mod/src/ww/tp_boomerang.cpp	mod/src/ww/tp_boomerang.cc	
-file	mod/src/ww/tp_camera.cpp	mod/src/ww/tp_camera.cc	
-file	mod/src/ww/tp_charm.cpp	mod/src/ww/tp_charm.cc	
-file	mod/src/ww/tp_charm_boss.cpp	mod/src/ww/tp_charm_boss.cc	
-file	mod/src/ww/tp_collect.cpp	mod/src/ww/tp_collect.cc	
-file	mod/src/ww/tp_dekuleaf.cpp	mod/src/ww/tp_dekuleaf.cc	
-file	mod/src/ww/tp_fanfare.cpp	mod/src/ww/tp_fanfare.cc	
-file	mod/src/ww/tp_fishing.cpp	mod/src/ww/tp_fishing.cc	
-file	mod/src/ww/tp_goroncatch.cpp	mod/src/ww/tp_goroncatch.cc	
-file	mod/src/ww/tp_grab.cpp	mod/src/ww/tp_grab.cc	
-file	mod/src/ww/tp_guard.cpp	mod/src/ww/tp_guard.cc	
-file	mod/src/ww/tp_hammer.cpp	mod/src/ww/tp_hammer.cc	
-file	mod/src/ww/tp_hookactor.cpp	mod/src/ww/tp_hookactor.cc	
-file	mod/src/ww/tp_horse_story.cpp	mod/src/ww/tp_horse_story.cc	
-file	mod/src/ww/tp_launch.cpp	mod/src/ww/tp_launch.cc	
-file	mod/src/ww/tp_lift.cpp	mod/src/ww/tp_lift.cc	
-file	mod/src/ww/tp_magic.cpp	mod/src/ww/tp_magic.cc	
-file	mod/src/ww/tp_magicarrows.cpp	mod/src/ww/tp_magicarrows.cc	
-file	mod/src/ww/tp_parry.cpp	mod/src/ww/tp_parry.cc	
-file	mod/src/ww/tp_ring.cpp	mod/src/ww/tp_ring.cc	
-file	mod/src/ww/tp_shade_lab.cpp	mod/src/ww/tp_shade_lab.cc	
-file	mod/src/ww/tp_shade_lessons.cpp	mod/src/ww/tp_shade_lessons.cc	
-file	mod/src/ww/tp_shade_text.cpp	mod/src/ww/tp_shade_text.cc	
-file	mod/src/ww/tp_sumo.cpp	mod/src/ww/tp_sumo.cc	
-file	mod/src/ww/tp_sw_ball.cpp	mod/src/ww/tp_sw_ball.cc	
-file	mod/src/ww/tp_telescope.cpp	mod/src/ww/tp_telescope.cc	
-file	mod/src/ww/tp_throwdmg.cpp	mod/src/ww/tp_throwdmg.cc	
-file	mod/src/ww/tp_voices.cpp	mod/src/ww/tp_voices.cc	
-file	mod/src/ww/tp_wolf.cpp	mod/src/ww/tp_wolf.cc	
-file	mod/src/ww/ww_attention.cpp	mod/src/ww/ww_attention.cc	
-file	mod/src/ww/ww_lockon_camera.cpp	mod/src/ww/ww_lockon_camera.cc	
-file	mod/src/ww/zm_charm.hpp	mod/src/ww/zm_charm.h	
-file	mod/src/ww/zm_magic.hpp	mod/src/ww/zm_magic.h	
-file	mod/src/ww/zm_parry.hpp	mod/src/ww/zm_parry.h	
-file	mod/src/ww/zm_shade.hpp	mod/src/ww/zm_shade.h	
-file	mod/src/ww/zm_ww_ring.hpp	mod/src/ww/zm_ww_ring.h	
+file	mod/src/panel.cpp	mod/src/mods_menu_panel.cc	
+file	mod/src/state.cpp	mod/src/mod_state.cc	
+file	mod/src/ww/CPPLINT.cfg	mod/src/ww_link/CPPLINT.cfg	added after c184c1b
+file	mod/src/ww/battle_music.cpp	mod/src/ww_link/audio/battle_music.cc	
+file	mod/src/ww/battle_music.h	mod/src/ww_link/audio/battle_music.h	added after c184c1b
+file	mod/src/ww/bridge.cpp	mod/src/ww_link/tp_bridge.cc	
+file	mod/src/ww/bridge.h	mod/src/ww_link/tp_bridge.h	added after c184c1b
+file	mod/src/ww/compat/CPPLINT.cfg	mod/src/ww_link/player_unit/CPPLINT.cfg	added after c184c1b
+file	mod/src/ww/compat/excluded/d_a_player_bottle.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_bottle.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_dproc.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_dproc.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_food.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_food.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_ship.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_ship.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_tact.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_tact.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_vomit.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_vomit.stub.inc	
+file	mod/src/ww/compat/pre.hpp	mod/src/ww_link/player_unit/engine/tp_engine_headers.h	
+file	mod/src/ww/compat/ww_absent.gen.hpp	mod/src/ww_link/player_unit/engine/ww_absent.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_actors.inc	mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc	
+file	mod/src/ww/compat/ww_anim.hpp	mod/src/ww_link/player_unit/engine/anim_blend.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_anime_sound.hpp	mod/src/ww_link/player_unit/engine/anim_sounds.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_arrow.hpp	mod/src/ww_link/player_unit/ww_items/arrows.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_board.inc	mod/src/ww_link/player_unit/tp_items/snowboard.inc	
+file	mod/src/ww/compat/ww_body.inc	mod/src/ww_link/player_unit/moves/body.inc	
+file	mod/src/ww/compat/ww_bomb.inc	mod/src/ww_link/player_unit/ww_items/bombs.inc	
+file	mod/src/ww/compat/ww_bootswater.inc	mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc	
+file	mod/src/ww/compat/ww_boss_lab.inc	mod/src/ww_link/player_unit/lab/boss_lab.inc	
+file	mod/src/ww/compat/ww_bottle.inc	mod/src/ww_link/player_unit/tp_items/bottles.inc	
+file	mod/src/ww/compat/ww_cannon.inc	mod/src/ww_link/player_unit/tp_world/cannons.inc	
+file	mod/src/ww/compat/ww_climb.inc	mod/src/ww_link/player_unit/moves/high_ledge_climb.inc	
+file	mod/src/ww/compat/ww_clothes.inc	mod/src/ww_link/player_unit/moves/clothes.inc	
+file	mod/src/ww/compat/ww_crod.inc	mod/src/ww_link/player_unit/tp_items/dominion_rod.inc	
+file	mod/src/ww/compat/ww_cs_boss.inc	mod/src/ww_link/player_unit/cutscenes/boss_demos.inc	
+file	mod/src/ww/compat/ww_cs_duel.inc	mod/src/ww_link/player_unit/cutscenes/duel_demos.inc	
+file	mod/src/ww/compat/ww_cs_face.inc	mod/src/ww_link/player_unit/cutscenes/cutscene_faces.inc	
+file	mod/src/ww/compat/ww_cs_handoff.inc	mod/src/ww_link/player_unit/cutscenes/item_handoff.inc	
+file	mod/src/ww/compat/ww_cs_pedestal.inc	mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc	
+file	mod/src/ww/compat/ww_cs_scripted.inc	mod/src/ww_link/player_unit/cutscenes/scripted_cutscenes.inc	
+file	mod/src/ww/compat/ww_cs_shade.inc	mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc	
+file	mod/src/ww/compat/ww_dead.inc	mod/src/ww_link/player_unit/moves/death.inc	
+file	mod/src/ww/compat/ww_dekuleaf.inc	mod/src/ww_link/player_unit/lab/deku_leaf_lab.inc	
+file	mod/src/ww/compat/ww_dkcaught.inc	mod/src/ww_link/player_unit/tp_world/deku_baba_catch.inc	
+file	mod/src/ww/compat/ww_elec.inc	mod/src/ww_link/player_unit/tp_world/electric_damage.inc	
+file	mod/src/ww/compat/ww_engine.hpp	mod/src/ww_link/player_unit/engine/ww_engine_calls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_enums.gen.hpp	mod/src/ww_link/player_unit/engine/ww_enums.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_event_flags.hpp	mod/src/ww_link/player_unit/engine/ww_event_flags.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_face.hpp	mod/src/ww_link/player_unit/moves/face_anims.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_freezefire.inc	mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc	
+file	mod/src/ww/compat/ww_goroncatch.inc	mod/src/ww_link/player_unit/tp_world/goron_catch.inc	
+file	mod/src/ww/compat/ww_grab.inc	mod/src/ww_link/player_unit/moves/grab_and_lift.inc	
+file	mod/src/ww/compat/ww_gx.hpp	mod/src/ww_link/player_unit/engine/item_actor_gx.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_headturn.inc	mod/src/ww_link/player_unit/moves/head_turn.inc	
+file	mod/src/ww/compat/ww_himo2.hpp	mod/src/ww_link/player_unit/ww_items/grappling_hook_pre.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_himo2.inc	mod/src/ww_link/player_unit/ww_items/grappling_hook.inc	
+file	mod/src/ww/compat/ww_hookactor.inc	mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc	
+file	mod/src/ww/compat/ww_hookhang.inc	mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc	
+file	mod/src/ww/compat/ww_hookshot.inc	mod/src/ww_link/player_unit/ww_items/hookshot_chain.inc	
+file	mod/src/ww/compat/ww_horse.inc	mod/src/ww_link/player_unit/tp_world/epona.inc	
+file	mod/src/ww/compat/ww_horse_story.inc	mod/src/ww_link/player_unit/tp_world/epona_story.inc	
+file	mod/src/ww/compat/ww_ironball.inc	mod/src/ww_link/player_unit/tp_items/ball_and_chain.inc	
+file	mod/src/ww/compat/ww_jgeometry.hpp	mod/src/ww_link/player_unit/engine/ww_jgeometry.h	
+file	mod/src/ww/compat/ww_jpa.hpp	mod/src/ww_link/player_unit/engine/ww_particle_engine.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_knock.inc	mod/src/ww_link/player_unit/moves/knock_back.inc	
+file	mod/src/ww/compat/ww_lantern.inc	mod/src/ww_link/player_unit/tp_items/lantern.inc	
+file	mod/src/ww/compat/ww_ledge.inc	mod/src/ww_link/player_unit/moves/ledge_catch.inc	
+file	mod/src/ww/compat/ww_linkswitch.inc	mod/src/ww_link/player_unit/link_switch.inc	
+file	mod/src/ww/compat/ww_lkd.inc	mod/src/ww_link/player_unit/cutscenes/ww_demo_anims.inc	
+file	mod/src/ww/compat/ww_magicarmor.inc	mod/src/ww_link/player_unit/tp_items/magic_armor.inc	
+file	mod/src/ww/compat/ww_magne.inc	mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc	
+file	mod/src/ww/compat/ww_midnacall.inc	mod/src/ww_link/player_unit/tp_world/midna_call.inc	
+file	mod/src/ww/compat/ww_mini_lab.inc	mod/src/ww_link/player_unit/lab/miniboss_lab.inc	
+file	mod/src/ww/compat/ww_only.hpp	mod/src/ww_link/player_unit/engine/ww_only_engine.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_parry.inc	mod/src/ww_link/player_unit/moves/parry.inc	
+file	mod/src/ww/compat/ww_particle_name.hpp	mod/src/ww_link/player_unit/engine/ww_particle_name.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_particle_name_tables.inc	mod/src/ww_link/player_unit/engine/ww_particle_name_tables.inc	
+file	mod/src/ww/compat/ww_pressed.inc	mod/src/ww_link/player_unit/tp_world/pressed_damage.inc	
+file	mod/src/ww/compat/ww_puppet.inc	mod/src/ww_link/player_unit/cutscenes/event_puppet.inc	
+file	mod/src/ww/compat/ww_res_tables.gen.hpp	mod/src/ww_link/player_unit/engine/ww_res_tables.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_rod.inc	mod/src/ww_link/player_unit/tp_items/fishing_rod.inc	
+file	mod/src/ww/compat/ww_sand.inc	mod/src/ww_link/player_unit/tp_world/quicksand.inc	
+file	mod/src/ww/compat/ww_shadow.inc	mod/src/ww_link/player_unit/moves/shadow.inc	
+file	mod/src/ww/compat/ww_sling.inc	mod/src/ww_link/player_unit/tp_items/slingshot.inc	
+file	mod/src/ww/compat/ww_smoke_draw.inc	mod/src/ww_link/player_unit/engine/toon_smoke_draw.inc	
+file	mod/src/ww/compat/ww_spinner.inc	mod/src/ww_link/player_unit/tp_items/spinner.inc	
+file	mod/src/ww/compat/ww_statics.inc	mod/src/ww_link/player_unit/engine/deferred_statics.inc	
+file	mod/src/ww/compat/ww_sumo.inc	mod/src/ww_link/player_unit/tp_world/sumo.inc	
+file	mod/src/ww/compat/ww_sw_monkey.inc	mod/src/ww_link/player_unit/tp_world/switch_monkey_chain.inc	
+file	mod/src/ww/compat/ww_sw_pushblock.inc	mod/src/ww_link/player_unit/tp_world/switch_push_blocks.inc	
+file	mod/src/ww/compat/ww_sw_swchain.inc	mod/src/ww_link/player_unit/tp_world/switch_chain.inc	
+file	mod/src/ww/compat/ww_sw_swhit0.inc	mod/src/ww_link/player_unit/tp_world/switch_hit.inc	
+file	mod/src/ww/compat/ww_sw_swlight.inc	mod/src/ww_link/player_unit/tp_world/switch_light.inc	
+file	mod/src/ww/compat/ww_sw_turn.inc	mod/src/ww_link/player_unit/tp_world/switch_turn.inc	
+file	mod/src/ww/compat/ww_swimhook.inc	mod/src/ww_link/player_unit/ww_items/hookshot_swimming.inc	
+file	mod/src/ww/compat/ww_swordskill.inc	mod/src/ww_link/player_unit/moves/ending_blow.inc	
+file	mod/src/ww/compat/ww_throwdmg.inc	mod/src/ww_link/player_unit/tp_world/throw_damage.inc	
+file	mod/src/ww/compat/ww_tpequip.inc	mod/src/ww_link/player_unit/moves/sword_taken_away.inc	
+file	mod/src/ww/compat/ww_tproll.inc	mod/src/ww_link/player_unit/moves/roll_rules.inc	
+file	mod/src/ww/compat/ww_tpshield.hpp	mod/src/ww_link/player_unit/tp_items/wooden_shields_decls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_tpshield.inc	mod/src/ww_link/player_unit/tp_items/wooden_shields.inc	
+file	mod/src/ww/compat/ww_twgate.inc	mod/src/ww_link/player_unit/tp_world/twilight_gates.inc	
+file	mod/src/ww/compat/ww_whistle.inc	mod/src/ww_link/player_unit/tp_world/call_grass.inc	
+file	mod/src/ww/compat/ww_wolf.inc	mod/src/ww_link/player_unit/tp_world/wolf_transform.inc	
+file	mod/src/ww/compat/ww_wood.hpp	mod/src/ww_link/player_unit/tp_items/wooden_sword_decls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_wood.inc	mod/src/ww_link/player_unit/tp_items/wooden_sword.inc	
+file	mod/src/ww/compat/ww_zoraswim.inc	mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc	
+file	mod/src/ww/particle_tu.cpp	mod/src/ww_link/particle_unit.cc	
+file	mod/src/ww/particle_tu.h	mod/src/ww_link/particle_unit.h	added after c184c1b
+file	mod/src/ww/player_tu.cpp	mod/src/ww_link/player_unit.cc	
+file	mod/src/ww/player_tu.h	mod/src/ww_link/player_unit.h	added after c184c1b
+file	mod/src/ww/resources.cpp	mod/src/ww_link/resources.cc	
+file	mod/src/ww/resources.h	mod/src/ww_link/resources.h	added after c184c1b
+file	mod/src/ww/sound.cpp	mod/src/ww_link/audio/sound.cc	
+file	mod/src/ww/sound.h	mod/src/ww_link/audio/sound.h	added after c184c1b
+file	mod/src/ww/tp_arrow.cpp	mod/src/ww_link/ww_items/arrows.cc	
+file	mod/src/ww/tp_bomb.cpp	mod/src/ww_link/ww_items/bombs.cc	
+file	mod/src/ww/tp_boomerang.cpp	mod/src/ww_link/ww_items/boomerang.cc	
+file	mod/src/ww/tp_camera.cpp	mod/src/ww_link/camera/item_cameras.cc	
+file	mod/src/ww/tp_charm.cpp	mod/src/ww_link/ww_items/heros_charm.cc	
+file	mod/src/ww/tp_charm_boss.cpp	mod/src/ww_link/ww_items/heros_charm_boss_bar.cc	
+file	mod/src/ww/tp_collect.cpp	mod/src/ww_link/link_switch_button.cc	
+file	mod/src/ww/tp_dekuleaf.cpp	mod/src/ww_link/ww_items/deku_leaf.cc	
+file	mod/src/ww/tp_fanfare.cpp	mod/src/ww_link/audio/item_get_fanfare.cc	
+file	mod/src/ww/tp_fishing.cpp	mod/src/ww_link/tp_items/fishing_rod.cc	
+file	mod/src/ww/tp_goroncatch.cpp	mod/src/ww_link/tp_world/goron_catch.cc	
+file	mod/src/ww/tp_grab.cpp	mod/src/ww_link/moves/forced_grab.cc	
+file	mod/src/ww/tp_guard.cpp	mod/src/ww_link/moves/guard_query.cc	
+file	mod/src/ww/tp_hammer.cpp	mod/src/ww_link/ww_items/skull_hammer.cc	
+file	mod/src/ww/tp_hookactor.cpp	mod/src/ww_link/ww_items/hookshot_on_actors.cc	
+file	mod/src/ww/tp_hooks.h	mod/src/ww_link/tp_side_modules.h	added after c184c1b
+file	mod/src/ww/tp_horse_story.cpp	mod/src/ww_link/tp_world/epona_story.cc	
+file	mod/src/ww/tp_launch.cpp	mod/src/ww_link/tp_world/goron_launch.cc	
+file	mod/src/ww/tp_lift.cpp	mod/src/ww_link/moves/lift.cc	
+file	mod/src/ww/tp_magic.cpp	mod/src/ww_link/ww_items/magic_meter.cc	
+file	mod/src/ww/tp_magicarrows.cpp	mod/src/ww_link/ww_items/magic_arrows.cc	
+file	mod/src/ww/tp_parry.cpp	mod/src/ww_link/moves/parry.cc	
+file	mod/src/ww/tp_ring.cpp	mod/src/ww_link/ww_items/item_ring.cc	
+file	mod/src/ww/tp_shade_lab.cpp	mod/src/ww_link/cutscenes/heros_shade_lab.cc	
+file	mod/src/ww/tp_shade_lessons.cpp	mod/src/ww_link/cutscenes/heros_shade_lessons.cc	
+file	mod/src/ww/tp_shade_text.cpp	mod/src/ww_link/cutscenes/heros_shade_text.cc	
+file	mod/src/ww/tp_sumo.cpp	mod/src/ww_link/tp_world/sumo.cc	
+file	mod/src/ww/tp_sw_ball.cpp	mod/src/ww_link/tp_world/switch_ball.cc	
+file	mod/src/ww/tp_telescope.cpp	mod/src/ww_link/ww_items/telescope.cc	
+file	mod/src/ww/tp_throwdmg.cpp	mod/src/ww_link/tp_world/throw_damage.cc	
+file	mod/src/ww/tp_voices.cpp	mod/src/ww_link/audio/tp_link_voices.cc	
+file	mod/src/ww/tp_wolf.cpp	mod/src/ww_link/tp_world/wolf_transform.cc	
+file	mod/src/ww/ww_attention.cpp	mod/src/ww_link/camera/lock_on_arrow.cc	
+file	mod/src/ww/ww_lockon_camera.cpp	mod/src/ww_link/camera/lock_on_camera.cc	
+file	mod/src/ww/ww_lockon_camera.h	mod/src/ww_link/camera/lock_on_camera.h	added after c184c1b
+file	mod/src/ww/zm_charm.hpp	mod/src/ww_link/ww_items/heros_charm.h	
+file	mod/src/ww/zm_magic.hpp	mod/src/ww_link/ww_items/magic_meter.h	
+file	mod/src/ww/zm_parry.hpp	mod/src/ww_link/moves/parry.h	
+file	mod/src/ww/zm_shade.hpp	mod/src/ww_link/cutscenes/heros_shade_lessons.h	
+file	mod/src/ww/zm_ww_ring.hpp	mod/src/ww_link/ww_items/item_ring.h	
+file	mod/ww/.clang-format	mod/third_party/.clang-format	added after c184c1b
+file	mod/ww/tww/LICENSE	mod/third_party/tww/LICENSE	vendored
+file	mod/ww/tww/README.md	mod/third_party/tww/README.md	vendored
+file	mod/ww/tww/TWW_COMMIT	mod/third_party/tww/TWW_COMMIT	vendored
+file	mod/ww/tww/include/JParticle/JPABaseShape.h	mod/third_party/tww/include/JParticle/JPABaseShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPADraw.h	mod/third_party/tww/include/JParticle/JPADraw.h	vendored
+file	mod/ww/tww/include/JParticle/JPADrawSetupTev.h	mod/third_party/tww/include/JParticle/JPADrawSetupTev.h	vendored
+file	mod/ww/tww/include/JParticle/JPADrawVisitor.h	mod/third_party/tww/include/JParticle/JPADrawVisitor.h	vendored
+file	mod/ww/tww/include/JParticle/JPADynamicsBlock.h	mod/third_party/tww/include/JParticle/JPADynamicsBlock.h	vendored
+file	mod/ww/tww/include/JParticle/JPAEmitter.h	mod/third_party/tww/include/JParticle/JPAEmitter.h	vendored
+file	mod/ww/tww/include/JParticle/JPAEmitterLoader.h	mod/third_party/tww/include/JParticle/JPAEmitterLoader.h	vendored
+file	mod/ww/tww/include/JParticle/JPAEmitterManager.h	mod/third_party/tww/include/JParticle/JPAEmitterManager.h	vendored
+file	mod/ww/tww/include/JParticle/JPAExTexShape.h	mod/third_party/tww/include/JParticle/JPAExTexShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPAExtraShape.h	mod/third_party/tww/include/JParticle/JPAExtraShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPAField.h	mod/third_party/tww/include/JParticle/JPAField.h	vendored
+file	mod/ww/tww/include/JParticle/JPAFieldBlock.h	mod/third_party/tww/include/JParticle/JPAFieldBlock.h	vendored
+file	mod/ww/tww/include/JParticle/JPAKeyBlock.h	mod/third_party/tww/include/JParticle/JPAKeyBlock.h	vendored
+file	mod/ww/tww/include/JParticle/JPAMath.h	mod/third_party/tww/include/JParticle/JPAMath.h	vendored
+file	mod/ww/tww/include/JParticle/JPAParticle.h	mod/third_party/tww/include/JParticle/JPAParticle.h	vendored
+file	mod/ww/tww/include/JParticle/JPAResourceManager.h	mod/third_party/tww/include/JParticle/JPAResourceManager.h	vendored
+file	mod/ww/tww/include/JParticle/JPASweepShape.h	mod/third_party/tww/include/JParticle/JPASweepShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPATexture.h	mod/third_party/tww/include/JParticle/JPATexture.h	vendored
+file	mod/ww/tww/include/Link.h	mod/third_party/tww/include/Link.h	vendored
+file	mod/ww/tww/include/LkAnm.h	mod/third_party/tww/include/LkAnm.h	vendored
+file	mod/ww/tww/include/d_a_arrow.h	mod/third_party/tww/include/d_a_arrow.h	vendored
+file	mod/ww/tww/include/d_a_arrow_iceeff.h	mod/third_party/tww/include/d_a_arrow_iceeff.h	vendored
+file	mod/ww/tww/include/d_a_arrow_lighteff.h	mod/third_party/tww/include/d_a_arrow_lighteff.h	vendored
+file	mod/ww/tww/include/d_a_boomerang.h	mod/third_party/tww/include/d_a_boomerang.h	vendored
+file	mod/ww/tww/include/d_a_himo2.h	mod/third_party/tww/include/d_a_himo2.h	vendored
+file	mod/ww/tww/include/d_a_himo3.h	mod/third_party/tww/include/d_a_himo3.h	vendored
+file	mod/ww/tww/include/d_a_hookshot.h	mod/third_party/tww/include/d_a_hookshot.h	vendored
+file	mod/ww/tww/include/d_a_player.h	mod/third_party/tww/include/d_a_player.h	vendored
+file	mod/ww/tww/include/d_a_player_HIO.h	mod/third_party/tww/include/d_a_player_HIO.h	vendored
+file	mod/ww/tww/include/d_a_player_main.h	mod/third_party/tww/include/d_a_player_main.h	vendored
+file	mod/ww/tww/include/d_a_player_main_data.h	mod/third_party/tww/include/d_a_player_main_data.h	vendored
+file	mod/ww/tww/include/d_particle.h	mod/third_party/tww/include/d_particle.h	vendored
+file	mod/ww/tww/src/JParticle/JPABaseShape.cpp	mod/third_party/tww/src/JParticle/JPABaseShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADraw.cpp	mod/third_party/tww/src/JParticle/JPADraw.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADrawSetupTev.cpp	mod/third_party/tww/src/JParticle/JPADrawSetupTev.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADrawVisitor.cpp	mod/third_party/tww/src/JParticle/JPADrawVisitor.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADynamicsBlock.cpp	mod/third_party/tww/src/JParticle/JPADynamicsBlock.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAEmitter.cpp	mod/third_party/tww/src/JParticle/JPAEmitter.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAEmitterLoader.cpp	mod/third_party/tww/src/JParticle/JPAEmitterLoader.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAEmitterManager.cpp	mod/third_party/tww/src/JParticle/JPAEmitterManager.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAExTexShape.cpp	mod/third_party/tww/src/JParticle/JPAExTexShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAExtraShape.cpp	mod/third_party/tww/src/JParticle/JPAExtraShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAField.cpp	mod/third_party/tww/src/JParticle/JPAField.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAFieldBlock.cpp	mod/third_party/tww/src/JParticle/JPAFieldBlock.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAKeyBlock.cpp	mod/third_party/tww/src/JParticle/JPAKeyBlock.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAMath.cpp	mod/third_party/tww/src/JParticle/JPAMath.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAParticle.cpp	mod/third_party/tww/src/JParticle/JPAParticle.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAResourceManager.cpp	mod/third_party/tww/src/JParticle/JPAResourceManager.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPASweepShape.cpp	mod/third_party/tww/src/JParticle/JPASweepShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPATexture.cpp	mod/third_party/tww/src/JParticle/JPATexture.cpp	vendored
+file	mod/ww/tww/src/d_a_arrow.cpp	mod/third_party/tww/src/d_a_arrow.cpp	vendored
+file	mod/ww/tww/src/d_a_arrow_iceeff.cpp	mod/third_party/tww/src/d_a_arrow_iceeff.cpp	vendored
+file	mod/ww/tww/src/d_a_arrow_lighteff.cpp	mod/third_party/tww/src/d_a_arrow_lighteff.cpp	vendored
+file	mod/ww/tww/src/d_a_boomerang.cpp	mod/third_party/tww/src/d_a_boomerang.cpp	vendored
+file	mod/ww/tww/src/d_a_himo2.cpp	mod/third_party/tww/src/d_a_himo2.cpp	vendored
+file	mod/ww/tww/src/d_a_hookshot.cpp	mod/third_party/tww/src/d_a_hookshot.cpp	vendored
+file	mod/ww/tww/src/d_a_player.cpp	mod/third_party/tww/src/d_a_player.cpp	vendored
+file	mod/ww/tww/src/d_a_player_HIO.inc	mod/third_party/tww/src/d_a_player_HIO.inc	vendored
+file	mod/ww/tww/src/d_a_player_HIO_data.inc	mod/third_party/tww/src/d_a_player_HIO_data.inc	vendored
+file	mod/ww/tww/src/d_a_player_battle.inc	mod/third_party/tww/src/d_a_player_battle.inc	vendored
+file	mod/ww/tww/src/d_a_player_boomerang.inc	mod/third_party/tww/src/d_a_player_boomerang.inc	vendored
+file	mod/ww/tww/src/d_a_player_bottle.inc	mod/third_party/tww/src/d_a_player_bottle.inc	vendored
+file	mod/ww/tww/src/d_a_player_bow.inc	mod/third_party/tww/src/d_a_player_bow.inc	vendored
+file	mod/ww/tww/src/d_a_player_climb.inc	mod/third_party/tww/src/d_a_player_climb.inc	vendored
+file	mod/ww/tww/src/d_a_player_crawl.inc	mod/third_party/tww/src/d_a_player_crawl.inc	vendored
+file	mod/ww/tww/src/d_a_player_dproc.inc	mod/third_party/tww/src/d_a_player_dproc.inc	vendored
+file	mod/ww/tww/src/d_a_player_fan.inc	mod/third_party/tww/src/d_a_player_fan.inc	vendored
+file	mod/ww/tww/src/d_a_player_food.inc	mod/third_party/tww/src/d_a_player_food.inc	vendored
+file	mod/ww/tww/src/d_a_player_grab.inc	mod/third_party/tww/src/d_a_player_grab.inc	vendored
+file	mod/ww/tww/src/d_a_player_hammer.inc	mod/third_party/tww/src/d_a_player_hammer.inc	vendored
+file	mod/ww/tww/src/d_a_player_hang.inc	mod/third_party/tww/src/d_a_player_hang.inc	vendored
+file	mod/ww/tww/src/d_a_player_hook.inc	mod/third_party/tww/src/d_a_player_hook.inc	vendored
+file	mod/ww/tww/src/d_a_player_ladder.inc	mod/third_party/tww/src/d_a_player_ladder.inc	vendored
+file	mod/ww/tww/src/d_a_player_main.cpp	mod/third_party/tww/src/d_a_player_main.cpp	vendored
+file	mod/ww/tww/src/d_a_player_main_data.inc	mod/third_party/tww/src/d_a_player_main_data.inc	vendored
+file	mod/ww/tww/src/d_a_player_particle.inc	mod/third_party/tww/src/d_a_player_particle.inc	vendored
+file	mod/ww/tww/src/d_a_player_pushpull.inc	mod/third_party/tww/src/d_a_player_pushpull.inc	vendored
+file	mod/ww/tww/src/d_a_player_rope.inc	mod/third_party/tww/src/d_a_player_rope.inc	vendored
+file	mod/ww/tww/src/d_a_player_ship.inc	mod/third_party/tww/src/d_a_player_ship.inc	vendored
+file	mod/ww/tww/src/d_a_player_swim.inc	mod/third_party/tww/src/d_a_player_swim.inc	vendored
+file	mod/ww/tww/src/d_a_player_sword.inc	mod/third_party/tww/src/d_a_player_sword.inc	vendored
+file	mod/ww/tww/src/d_a_player_tact.inc	mod/third_party/tww/src/d_a_player_tact.inc	vendored
+file	mod/ww/tww/src/d_a_player_vomit.inc	mod/third_party/tww/src/d_a_player_vomit.inc	vendored
+file	mod/ww/tww/src/d_a_player_weapon.inc	mod/third_party/tww/src/d_a_player_weapon.inc	vendored
+file	mod/ww/tww/src/d_a_player_whide.inc	mod/third_party/tww/src/d_a_player_whide.inc	vendored
+file	mod/ww/tww/src/d_particle.cpp	mod/third_party/tww/src/d_particle.cpp	vendored
 file	tools/convert_cli/main.cpp	tools/convert_cli/main.cc	
 file	tools/convert_cli/png.cpp	tools/convert_cli/png.cc	
 function	add_skinned_shapes	AddSkinnedShapes	ns:hd::j3d
@@ -2017,58 +2200,58 @@ method	zeros	Zeros	rec:hd::Writer
 type	dBgS_ww	WwBgs	ns:ww; hand-chosen
 type	ww_detect_c	WwDetect	ns:ww; hand-chosen
 type	ww_ripple_cb_c	WwRippleCb	ns:ww; hand-chosen
-variable	g_animFiles	g_anim_files	ns:zm::(anon)@mod/src/ww/resources.cc
-variable	g_animState	g_anim_state	ns:zm::(anon)@mod/src/ww/resources.cc
-variable	g_animThread	g_anim_thread	ns:zm::(anon)@mod/src/ww/resources.cc
-variable	g_armHave	g_arm_have	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_armMirAxis	g_arm_mir_axis	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_armQ	g_arm_q	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_armT	g_arm_t	ns:ww::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_battleLevel	g_battle_level	ns:zm::(anon)@mod/src/ww/battle_music.cc
-variable	g_battleMusic	g_battle_music	ns:zm::(anon)@mod/src/ww/battle_music.cc
-variable	g_bodyFailed	g_body_failed	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_bodyMem	g_body_mem	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_bossBar	g_boss_bar	ns:zm::(anon)@mod/src/ww/tp_charm.cc
-variable	g_bossInfo	g_boss_info	ns:zm::(anon)@mod/src/ww/tp_charm.cc
-variable	g_bossRank	g_boss_rank	ns:zm::(anon)@mod/src/ww/tp_charm.cc
+variable	g_animFiles	g_anim_files	ns:zm::(anon)@mod/src/ww_link/resources.cc
+variable	g_animState	g_anim_state	ns:zm::(anon)@mod/src/ww_link/resources.cc
+variable	g_animThread	g_anim_thread	ns:zm::(anon)@mod/src/ww_link/resources.cc
+variable	g_armHave	g_arm_have	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_armMirAxis	g_arm_mir_axis	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_armQ	g_arm_q	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_armT	g_arm_t	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_battleLevel	g_battle_level	ns:zm::(anon)@mod/src/ww_link/audio/battle_music.cc
+variable	g_battleMusic	g_battle_music	ns:zm::(anon)@mod/src/ww_link/audio/battle_music.cc
+variable	g_bodyFailed	g_body_failed	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_bodyMem	g_body_mem	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_bossBar	g_boss_bar	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
+variable	g_bossInfo	g_boss_info	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
+variable	g_bossRank	g_boss_rank	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
 variable	g_bowCameraActive	g_bow_camera_active	ns:zm
-variable	g_cacheDir	g_cache_dir	ns:zm::(anon)@mod/src/state.cc
-variable	g_cursorAgain	g_cursor_again	ns:zm::(anon)@mod/src/ww/tp_collect.cc
+variable	g_cacheDir	g_cache_dir	ns:zm::(anon)@mod/src/mod_state.cc
+variable	g_cursorAgain	g_cursor_again	ns:zm::(anon)@mod/src/ww_link/link_switch_button.cc
 variable	g_cvarGameDir	g_cvar_game_dir	ns:zm
-variable	g_deadShellNext	g_dead_shell_next	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	g_deadShells	g_dead_shells	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	g_drawMeter	g_draw_meter	ns:zm::(anon)@mod/src/ww/tp_charm.cc
-variable	g_executeFrames	g_execute_frames	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_deadShellNext	g_dead_shell_next	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	g_deadShells	g_dead_shells	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	g_drawMeter	g_draw_meter	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
+variable	g_executeFrames	g_execute_frames	ns:zm::(anon)@mod/src/tp_player_hooks.cc
 variable	g_faceLiftEye	g_face_lift_eye	ns:zm
 variable	g_faceLiftOff	g_face_lift_off	ns:zm
-variable	g_footFx	g_foot_fx	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_footFxReady	g_foot_fx_ready	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpArms	g_fp_arms	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpBlend	g_fp_blend	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpBowRoll	g_fp_bow_roll	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_footFx	g_foot_fx	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_footFxReady	g_foot_fx_ready	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpArms	g_fp_arms	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpBlend	g_fp_blend	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpBowRoll	g_fp_bow_roll	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
 variable	g_fpDir	g_fp_dir	ns:zm
 variable	g_fpEye	g_fp_eye	ns:zm
-variable	g_fpHideString	g_fp_hide_string	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpHook	g_fp_hook	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpHookBend	g_fp_hook_bend	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpHookElbow	g_fp_hook_elbow	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpHookHand	g_fp_hook_hand	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
-variable	g_fpOn	g_fp_on	ns:zm::(anon)@mod/src/ww/compat/ww_body.inc
+variable	g_fpHideString	g_fp_hide_string	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpHook	g_fp_hook	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpHookBend	g_fp_hook_bend	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpHookElbow	g_fp_hook_elbow	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpHookHand	g_fp_hook_hand	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
+variable	g_fpOn	g_fp_on	ns:zm::(anon)@mod/src/ww_link/player_unit/moves/body.inc
 variable	g_galeKeese	g_gale_keese	ns:zm
-variable	g_ganonSide	g_ganon_side	ns:ww@mod/src/ww/tp_horse_story.cc
-variable	g_gapLeft	g_gap_left	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
-variable	g_giftShow	g_gift_show	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
-variable	g_handoffRequested	g_handoff_requested	ns:zm::(anon)@mod/src/ww/bridge.cc
-variable	g_handoffWhy	g_handoff_why	ns:zm::(anon)@mod/src/ww/bridge.cc
+variable	g_ganonSide	g_ganon_side	ns:ww@mod/src/ww_link/tp_world/epona_story.cc
+variable	g_gapLeft	g_gap_left	ns:zm::(anon)@mod/src/ww_link/audio/item_get_fanfare.cc
+variable	g_giftShow	g_gift_show	ns:zm::(anon)@mod/src/ww_link/cutscenes/heros_shade_lessons.cc
+variable	g_handoffRequested	g_handoff_requested	ns:zm::(anon)@mod/src/ww_link/tp_bridge.cc
+variable	g_handoffWhy	g_handoff_why	ns:zm::(anon)@mod/src/ww_link/tp_bridge.cc
 variable	g_hdLink	g_hd_link	ns:zm
-variable	g_heldChain	g_held_chain	ns:ww::(anon)@mod/src/ww/compat/ww_hookshot.inc
-variable	g_hideTail	g_hide_tail	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
+variable	g_heldChain	g_held_chain	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_chain.inc
+variable	g_hideTail	g_hide_tail	ns:zm::(anon)@mod/src/ww_link/ww_items/telescope.cc
 variable	g_hook2Heap	g_hook2_heap	ns:zm
-variable	g_jarData	g_jar_data	ns:zm::(anon)@mod/src/ww/tp_magic.cc
-variable	g_jarHeap	g_jar_heap	ns:zm::(anon)@mod/src/ww/tp_magic.cc
-variable	g_jarMissing	g_jar_missing	ns:zm::(anon)@mod/src/ww/tp_magic.cc
-variable	g_jpcData	g_jpc_data	ns:ww::(anon)@mod/src/ww/particle_tu.cc
-variable	g_keyStickTp	g_key_stick_tp	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_jarData	g_jar_data	ns:zm::(anon)@mod/src/ww_link/ww_items/magic_meter.cc
+variable	g_jarHeap	g_jar_heap	ns:zm::(anon)@mod/src/ww_link/ww_items/magic_meter.cc
+variable	g_jarMissing	g_jar_missing	ns:zm::(anon)@mod/src/ww_link/ww_items/magic_meter.cc
+variable	g_jpcData	g_jpc_data	ns:ww::(anon)@mod/src/ww_link/particle_unit.cc
+variable	g_keyStickTp	g_key_stick_tp	ns:zm::(anon)@mod/src/tp_player_hooks.cc
 variable	g_labEnemy	g_lab_enemy	ns:zm
 variable	g_labExtra	g_lab_extra	ns:zm
 variable	g_labHold	g_lab_hold	ns:zm
@@ -2076,128 +2259,128 @@ variable	g_labPress	g_lab_press	ns:zm
 variable	g_labStickFrames	g_lab_stick_frames	ns:zm
 variable	g_labStickX	g_lab_stick_x	ns:zm
 variable	g_labStickY	g_lab_stick_y	ns:zm
-variable	g_lanternLight	g_lantern_light	ns:zm::(anon)@mod/src/link/hd_link.cc
-variable	g_lastArrow	g_last_arrow	ns:zm::(anon)@mod/src/ww/tp_ring.cc
-variable	g_lastCharm	g_last_charm	ns:zm::(anon)@mod/src/ww/tp_ring.cc
+variable	g_lanternLight	g_lantern_light	ns:zm::(anon)@mod/src/hd_link.cc
+variable	g_lastArrow	g_last_arrow	ns:zm::(anon)@mod/src/ww_link/ww_items/item_ring.cc
+variable	g_lastCharm	g_last_charm	ns:zm::(anon)@mod/src/ww_link/ww_items/item_ring.cc
 variable	g_lastFace	g_last_face	ns:ww::zm_bosslab
 variable	g_lastList	g_last_list	ns:ww::zm_bosslab
-variable	g_lastMode	g_last_mode	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_lastMode	g_last_mode	ns:zm::(anon)@mod/src/tp_player_hooks.cc
 variable	g_lastPos	g_last_pos	ns:ww::zm_bosslab
-variable	g_lessonKn	g_lesson_kn	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
-variable	g_lessonType	g_lesson_type	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
-variable	g_linkExec	g_link_exec	ns:zm::(anon)@mod/src/hooks.cc
-variable	g_loadState	g_load_state	ns:zm::(anon)@mod/src/ww/sound.cc
-variable	g_loadTried	g_load_tried	ns:zm::(anon)@mod/src/state.cc
-variable	g_lookOn	g_look_on	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
-variable	g_lookX	g_look_x	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
-variable	g_lsLink	g_ls_link	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_lsOk	g_ls_ok	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_lsPending	g_ls_pending	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_lsPendingFor	g_ls_pending_for	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_lsReleaseIn	g_ls_release_in	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_lsSwaps	g_ls_swaps	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_lsWhyNot	g_ls_why_not	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_markDx	g_mark_dx	ns:zm::(anon)@mod/src/ww/tp_charm.cc
-variable	g_markDy	g_mark_dy	ns:zm::(anon)@mod/src/ww/tp_charm.cc
-variable	g_mbossMusic	g_mboss_music	ns:zm::(anon)@mod/src/ww/battle_music.cc
-variable	g_msgMutex	g_msg_mutex	ns:zm::(anon)@mod/src/state.cc
-variable	g_musicVolume	g_music_volume	ns:zm::(anon)@mod/src/ww/sound.cc
-variable	g_nextHandle	g_next_handle	ns:zm::(anon)@mod/src/ww/sound.cc
-variable	g_noBowBack	g_no_bow_back	ns:zm::(anon)@mod/src/ww/tp_shade_lessons.cc
-variable	g_particleControl	g_particle_control	ns:ww::(anon)@mod/src/ww/particle_tu.cc
-variable	g_particleFailed	g_particle_failed	ns:ww::(anon)@mod/src/ww/particle_tu.cc
-variable	g_particleHeap	g_particle_heap	ns:ww::(anon)@mod/src/ww/particle_tu.cc
-variable	g_particlePacket	g_particle_packet	ns:ww::(anon)@mod/src/ww/particle_tu.cc
-variable	g_pendingItem	g_pending_item	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
-variable	g_pvAfterTrace	g_pv_after_trace	ns:zm::(anon)@mod/src/ww/compat/ww_linkswitch.inc
-variable	g_recentHits	g_recent_hits	ns:zm::(anon)@mod/src/ww/bridge.cc
-variable	g_requestedGameDir	g_requested_game_dir	ns:zm::(anon)@mod/src/state.cc
-variable	g_scopeDrew	g_scope_drew	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
-variable	g_scopeHooked	g_scope_hooked	ns:zm::(anon)@mod/src/ww/tp_telescope.cc
-variable	g_shownMax	g_shown_max	ns:zm::(anon)@mod/src/ww/tp_magic.cc
-variable	g_swordUsing	g_sword_using	ns:zm::(anon)@mod/src/ww/battle_music.cc
-variable	g_tintFlag	g_tint_flag	ns:zm::(anon)@mod/src/ww/tp_magicarrows.cc
-variable	g_tintRatio	g_tint_ratio	ns:zm::(anon)@mod/src/ww/tp_magicarrows.cc
-variable	g_tpExecDrawsWw	g_tp_exec_draws_ww	ns:zm::(anon)@mod/src/hooks.cc
-variable	g_tpExecProc	g_tp_exec_proc	ns:zm::(anon)@mod/src/hooks.cc
-variable	g_tpExecWhy	g_tp_exec_why	ns:zm::(anon)@mod/src/hooks.cc
-variable	g_tpFanfare	g_tp_fanfare	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
-variable	g_waitTpEnd	g_wait_tp_end	ns:zm::(anon)@mod/src/ww/tp_fanfare.cc
-variable	g_waveBank	g_wave_bank	ns:zm::(anon)@mod/src/ww/sound.cc
-variable	g_wwBody	g_ww_body	ns:zm::(anon)@mod/src/ww/bridge.cc
-variable	g_wwEventBits	g_ww_event_bits	ns:zm::(anon)@mod/src/ww/bridge.cc
-variable	g_wwPuppet	g_ww_puppet	ns:zm::(anon)@mod/src/hooks.cc
-variable	g_wwRanThisFrame	g_ww_ran_this_frame	ns:zm::(anon)@mod/src/hooks.cc
-variable	g_wwShownLast	g_ww_shown_last	ns:zm::(anon)@mod/src/hooks.cc
+variable	g_lessonKn	g_lesson_kn	ns:zm::(anon)@mod/src/ww_link/cutscenes/heros_shade_lessons.cc
+variable	g_lessonType	g_lesson_type	ns:zm::(anon)@mod/src/ww_link/cutscenes/heros_shade_lessons.cc
+variable	g_linkExec	g_link_exec	ns:zm::(anon)@mod/src/tp_player_hooks.cc
+variable	g_loadState	g_load_state	ns:zm::(anon)@mod/src/ww_link/audio/sound.cc
+variable	g_loadTried	g_load_tried	ns:zm::(anon)@mod/src/mod_state.cc
+variable	g_lookOn	g_look_on	ns:zm::(anon)@mod/src/ww_link/ww_items/telescope.cc
+variable	g_lookX	g_look_x	ns:zm::(anon)@mod/src/ww_link/ww_items/telescope.cc
+variable	g_lsLink	g_ls_link	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_lsOk	g_ls_ok	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_lsPending	g_ls_pending	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_lsPendingFor	g_ls_pending_for	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_lsReleaseIn	g_ls_release_in	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_lsSwaps	g_ls_swaps	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_lsWhyNot	g_ls_why_not	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_markDx	g_mark_dx	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
+variable	g_markDy	g_mark_dy	ns:zm::(anon)@mod/src/ww_link/ww_items/heros_charm.cc
+variable	g_mbossMusic	g_mboss_music	ns:zm::(anon)@mod/src/ww_link/audio/battle_music.cc
+variable	g_msgMutex	g_msg_mutex	ns:zm::(anon)@mod/src/mod_state.cc
+variable	g_musicVolume	g_music_volume	ns:zm::(anon)@mod/src/ww_link/audio/sound.cc
+variable	g_nextHandle	g_next_handle	ns:zm::(anon)@mod/src/ww_link/audio/sound.cc
+variable	g_noBowBack	g_no_bow_back	ns:zm::(anon)@mod/src/ww_link/cutscenes/heros_shade_lessons.cc
+variable	g_particleControl	g_particle_control	ns:ww::(anon)@mod/src/ww_link/particle_unit.cc
+variable	g_particleFailed	g_particle_failed	ns:ww::(anon)@mod/src/ww_link/particle_unit.cc
+variable	g_particleHeap	g_particle_heap	ns:ww::(anon)@mod/src/ww_link/particle_unit.cc
+variable	g_particlePacket	g_particle_packet	ns:ww::(anon)@mod/src/ww_link/particle_unit.cc
+variable	g_pendingItem	g_pending_item	ns:zm::(anon)@mod/src/ww_link/audio/item_get_fanfare.cc
+variable	g_pvAfterTrace	g_pv_after_trace	ns:zm::(anon)@mod/src/ww_link/player_unit/link_switch.inc
+variable	g_recentHits	g_recent_hits	ns:zm::(anon)@mod/src/ww_link/tp_bridge.cc
+variable	g_requestedGameDir	g_requested_game_dir	ns:zm::(anon)@mod/src/mod_state.cc
+variable	g_scopeDrew	g_scope_drew	ns:zm::(anon)@mod/src/ww_link/ww_items/telescope.cc
+variable	g_scopeHooked	g_scope_hooked	ns:zm::(anon)@mod/src/ww_link/ww_items/telescope.cc
+variable	g_shownMax	g_shown_max	ns:zm::(anon)@mod/src/ww_link/ww_items/magic_meter.cc
+variable	g_swordUsing	g_sword_using	ns:zm::(anon)@mod/src/ww_link/audio/battle_music.cc
+variable	g_tintFlag	g_tint_flag	ns:zm::(anon)@mod/src/ww_link/ww_items/magic_arrows.cc
+variable	g_tintRatio	g_tint_ratio	ns:zm::(anon)@mod/src/ww_link/ww_items/magic_arrows.cc
+variable	g_tpExecDrawsWw	g_tp_exec_draws_ww	ns:zm::(anon)@mod/src/tp_player_hooks.cc
+variable	g_tpExecProc	g_tp_exec_proc	ns:zm::(anon)@mod/src/tp_player_hooks.cc
+variable	g_tpExecWhy	g_tp_exec_why	ns:zm::(anon)@mod/src/tp_player_hooks.cc
+variable	g_tpFanfare	g_tp_fanfare	ns:zm::(anon)@mod/src/ww_link/audio/item_get_fanfare.cc
+variable	g_waitTpEnd	g_wait_tp_end	ns:zm::(anon)@mod/src/ww_link/audio/item_get_fanfare.cc
+variable	g_waveBank	g_wave_bank	ns:zm::(anon)@mod/src/ww_link/audio/sound.cc
+variable	g_wwBody	g_ww_body	ns:zm::(anon)@mod/src/ww_link/tp_bridge.cc
+variable	g_wwEventBits	g_ww_event_bits	ns:zm::(anon)@mod/src/ww_link/tp_bridge.cc
+variable	g_wwPuppet	g_ww_puppet	ns:zm::(anon)@mod/src/tp_player_hooks.cc
+variable	g_wwRanThisFrame	g_ww_ran_this_frame	ns:zm::(anon)@mod/src/tp_player_hooks.cc
+variable	g_wwShownLast	g_ww_shown_last	ns:zm::(anon)@mod/src/tp_player_hooks.cc
 variable	g_zmAimPitchSet	g_zm_aim_pitch_set	ns:ww
 variable	g_zmArrowTypeOverride	g_zm_arrow_type_override	ns:ww
 variable	g_zmChestDist	g_zm_chest_dist	ns:ww
 variable	g_zmCrodTip	g_zm_crod_tip	ns:ww
 variable	g_zmFanfareGap	g_zm_fanfare_gap	ns:zm
-variable	g_zmFreezeTint	g_zm_freeze_tint	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
-variable	g_zmGcAnimalUp	g_zm_gc_animal_up	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcGoatDraw	g_zm_gc_goat_draw	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcGoatFlyIn	g_zm_gc_goat_fly_in	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcHoldFwd	g_zm_gc_hold_fwd	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcHoldUp	g_zm_gc_hold_up	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcLandFly	g_zm_gc_land_fly	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcLandOff	g_zm_gc_land_off	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmGcLandOffL	g_zm_gc_land_off_l	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	g_zmHawkHand	g_zm_hawk_hand	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmFreezeTint	g_zm_freeze_tint	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc
+variable	g_zmGcAnimalUp	g_zm_gc_animal_up	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcGoatDraw	g_zm_gc_goat_draw	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcGoatFlyIn	g_zm_gc_goat_fly_in	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcHoldFwd	g_zm_gc_hold_fwd	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcHoldUp	g_zm_gc_hold_up	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcLandFly	g_zm_gc_land_fly	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcLandOff	g_zm_gc_land_off	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmGcLandOffL	g_zm_gc_land_off_l	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	g_zmHawkHand	g_zm_hawk_hand	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
 variable	g_zmHookRight	g_zm_hook_right	ns:ww
-variable	g_zmHsAim	g_zm_hs_aim	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsArmDrop	g_zm_hs_arm_drop	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsArms	g_zm_hs_arms	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsArrowAim	g_zm_hs_arrow_aim	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsArrowCam	g_zm_hs_arrow_cam	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsAim	g_zm_hs_aim	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsArmDrop	g_zm_hs_arm_drop	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsArms	g_zm_hs_arms	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsArrowAim	g_zm_hs_arrow_aim	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsArrowCam	g_zm_hs_arrow_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsBack	g_zm_hs_back	ns:ww
 variable	g_zmHsBoarCling	g_zm_hs_boar_cling	ns:ww
 variable	g_zmHsBoarMount	g_zm_hs_boar_mount	ns:ww
 variable	g_zmHsBoarMountMorf	g_zm_hs_boar_mount_morf	ns:ww
 variable	g_zmHsBoarSeat	g_zm_hs_boar_seat	ns:ww
-variable	g_zmHsBoomCam	g_zm_hs_boom_cam	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsCam	g_zm_hs_cam	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsCamFoot	g_zm_hs_cam_foot	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsCut	g_zm_hs_cut	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsBoomCam	g_zm_hs_boom_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsCam	g_zm_hs_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsCamFoot	g_zm_hs_cam_foot	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsCut	g_zm_hs_cut	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsDam	g_zm_hs_dam	ns:ww
-variable	g_zmHsDbg	g_zm_hs_dbg	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsDown	g_zm_hs_down	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsFreeze	g_zm_hs_freeze	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsFreezePhase	g_zm_hs_freeze_phase	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsDbg	g_zm_hs_dbg	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsDown	g_zm_hs_down	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsFreeze	g_zm_hs_freeze	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsFreezePhase	g_zm_hs_freeze_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsGetItem	g_zm_hs_get_item	ns:ww
 variable	g_zmHsGo	g_zm_hs_go	ns:ww
 variable	g_zmHsGoDeg	g_zm_hs_go_deg	ns:ww
 variable	g_zmHsGoPos	g_zm_hs_go_pos	ns:ww
-variable	g_zmHsHang	g_zm_hs_hang	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsHangClimb	g_zm_hs_hang_climb	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsHangGlue	g_zm_hs_hang_glue	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsHangUpMax	g_zm_hs_hang_up_max	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsHead	g_zm_hs_head	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsHip	g_zm_hs_hip	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsJnt	g_zm_hs_jnt	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsHang	g_zm_hs_hang	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsHangClimb	g_zm_hs_hang_climb	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsHangGlue	g_zm_hs_hang_glue	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsHangUpMax	g_zm_hs_hang_up_max	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsHead	g_zm_hs_head	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsHip	g_zm_hs_hip	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsJnt	g_zm_hs_jnt	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsJumpLean	g_zm_hs_jump_lean	ns:ww
 variable	g_zmHsKey	g_zm_hs_key	ns:ww
 variable	g_zmHsKeyArm	g_zm_hs_key_arm	ns:ww
 variable	g_zmHsLandUp	g_zm_hs_land_up	ns:ww
-variable	g_zmHsLean	g_zm_hs_lean	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsLean	g_zm_hs_lean	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsLookDown	g_zm_hs_look_down	ns:ww
-variable	g_zmHsLookDownBody	g_zm_hs_look_down_body	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsMount	g_zm_hs_mount	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsMountMorf	g_zm_hs_mount_morf	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsMountRise	g_zm_hs_mount_rise	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsPlay	g_zm_hs_play	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsPose	g_zm_hs_pose	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsPutNow	g_zm_hs_put_now	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsLookDownBody	g_zm_hs_look_down_body	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsMount	g_zm_hs_mount	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsMountMorf	g_zm_hs_mount_morf	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsMountRise	g_zm_hs_mount_rise	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsPlay	g_zm_hs_play	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsPose	g_zm_hs_pose	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsPutNow	g_zm_hs_put_now	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsRaise	g_zm_hs_raise	ns:ww
 variable	g_zmHsRodeo	g_zm_hs_rodeo	ns:ww
-variable	g_zmHsShootDelay	g_zm_hs_shoot_delay	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsSpinTrail	g_zm_hs_spin_trail	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsSpur	g_zm_hs_spur	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsSwordUp	g_zm_hs_sword_up	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsTilt	g_zm_hs_tilt	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	g_zmHsUpper	g_zm_hs_upper	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsShootDelay	g_zm_hs_shoot_delay	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsSpinTrail	g_zm_hs_spin_trail	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsSpur	g_zm_hs_spur	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsSwordUp	g_zm_hs_sword_up	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsTilt	g_zm_hs_tilt	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	g_zmHsUpper	g_zm_hs_upper	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmHsWhoop	g_zm_hs_whoop	ns:ww
-variable	g_zmHsYaw	g_zm_hs_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	g_zmHsYaw	g_zm_hs_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	g_zmIbGrip	g_zm_ib_grip	ns:ww
 variable	g_zmIbHold	g_zm_ib_hold	ns:ww
 variable	g_zmIceDamage	g_zm_ice_damage	ns:ww
@@ -2205,7 +2388,7 @@ variable	g_zmInsectOff	g_zm_insect_off	ns:ww
 variable	g_zmItemEyeUp	g_zm_item_eye_up	ns:ww
 variable	g_zmItemGetIn	g_zm_item_get_in	ns:ww
 variable	g_zmItemGetUp	g_zm_item_get_up	ns:ww
-variable	g_zmKuiMem	g_zm_kui_mem	ns:ww::(anon)@mod/src/ww/compat/ww_himo2.inc
+variable	g_zmKuiMem	g_zm_kui_mem	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/grappling_hook.inc
 variable	g_zmMonkeyAnm	g_zm_monkey_anm	ns:ww
 variable	g_zmMonkeyFrame	g_zm_monkey_frame	ns:ww
 variable	g_zmMonkeyGrip	g_zm_monkey_grip	ns:ww
@@ -2215,176 +2398,176 @@ variable	g_zmPadRaw	g_zm_pad_raw	ns:ww
 variable	g_zmPresentOff	g_zm_present_off	ns:ww
 variable	g_zmPuppetLook	g_zm_puppet_look	ns:ww
 variable	g_zmPuppetLookOn	g_zm_puppet_look_on	ns:ww
-variable	g_zmReedOff	g_zm_reed_off	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmReedOff	g_zm_reed_off	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
 variable	g_zmRodMount	g_zm_rod_mount	ns:ww
 variable	g_zmSlingMount	g_zm_sling_mount	ns:ww
 variable	g_zmSlingPull	g_zm_sling_pull	ns:ww
 variable	g_zmSlingShot	g_zm_sling_shot	ns:ww
-variable	g_zmStolen	g_zm_stolen	ns:ww::(anon)@mod/src/ww/compat/ww_himo2.inc
-variable	g_zmStolenNext	g_zm_stolen_next	ns:ww::(anon)@mod/src/ww/compat/ww_himo2.inc
+variable	g_zmStolen	g_zm_stolen	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/grappling_hook.inc
+variable	g_zmStolenNext	g_zm_stolen_next	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/grappling_hook.inc
 variable	g_zmTalkEyeUp	g_zm_talk_eye_up	ns:ww
 variable	g_zmTalkPitch	g_zm_talk_pitch	ns:ww
-variable	g_zmWhFrame	g_zm_wh_frame	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	g_zmWhPose	g_zm_wh_pose	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	g_zmWhUpper	g_zm_wh_upper	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
+variable	g_zmWhFrame	g_zm_wh_frame	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	g_zmWhPose	g_zm_wh_pose	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	g_zmWhUpper	g_zm_wh_upper	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
 variable	g_zmWolfCrouch	g_zm_wolf_crouch	ns:ww
 variable	g_zmWolfLoad	g_zm_wolf_load	ns:ww
 variable	g_zmWolfShell	g_zm_wolf_shell	ns:ww
 variable	g_zmWolfShellHide	g_zm_wolf_shell_hide	ns:ww
 variable	g_zmWolfShellOff	g_zm_wolf_shell_off	ns:ww
-variable	kCatchPoses	s_catch_poses	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc; hand-chosen
-variable	kToonKeyMin	s_toon_key_min	ns:zm@mod/src/link/hd_link.cc; hand-chosen
-variable	s_armorDrainWait	s_armor_drain_wait	ns:ww::(anon)@mod/src/ww/compat/ww_magicarmor.inc
-variable	s_armorOn	s_armor_on	ns:ww::(anon)@mod/src/ww/compat/ww_magicarmor.inc
-variable	s_barHeadUp	s_bar_head_up	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_barMoving	s_bar_moving	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_barRoofY	s_bar_roof_y	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_bdBackJump	s_bd_back_jump	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdBob	s_bd_bob	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdCrouch	s_bd_crouch	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdLabPut	s_bd_lab_put	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdLand	s_bd_land	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdLastProc	s_bd_last_proc	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdPuppetFrame	s_bd_puppet_frame	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdPuppetFrames	s_bd_puppet_frames	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdReswing	s_bd_reswing	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdShown	s_bd_shown	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdStart	s_bd_start	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdStartSpeed	s_bd_start_speed	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bdStartYaw	s_bd_start_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_board.inc
-variable	s_bhKey	s_bh_key	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_biasHold	s_bias_hold	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_blendOut	s_blend_out	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_boomHoldFrames	s_boom_hold_frames	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	s_boomHoldPos	s_boom_hold_pos	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	s_boomHoldStay	s_boom_hold_stay	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	s_boomSpot	s_boom_spot	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	s_boomSpotPos	s_boom_spot_pos	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	s_boomWindLocked	s_boom_wind_locked	ns:ww::(anon)@mod/src/ww/compat/ww_actors.inc
-variable	s_bootsAppliedBody	s_boots_applied_body	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_bossHang	s_boss_hang	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_bossHangWater	s_boss_hang_water	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_castFrame	s_cast_frame	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_castPhase	s_cast_phase	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_castStopped	s_cast_stopped	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_castWhy	s_cast_why	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_cdHit	s_cd_hit	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_cdMiss	s_cd_miss	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_cdPhase	s_cd_phase	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_cdStop	s_cd_stop	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_cdTarget	s_cd_target	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_chAnm	s_ch_anm	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_chByA	s_ch_by_a	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_chHeld	s_ch_held	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_chOldUpper	s_ch_old_upper	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_chStrain	s_ch_strain	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_chTrace	s_ch_trace	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_chYank	s_ch_yank	ns:ww::(anon)@mod/src/ww/compat/ww_sw_swchain.inc
-variable	s_clearN	s_clear_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_crodBaton	s_crod_baton	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
-variable	s_crodCancel	s_crod_cancel	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
-variable	s_crodHitFrom	s_crod_hit_from	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
-variable	s_crodHitTo	s_crod_hit_to	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
-variable	s_crodLock	s_crod_lock	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
-variable	s_crodProbe	s_crod_probe	ns:ww::(anon)@mod/src/ww/compat/ww_crod.inc
-variable	s_csArc	s_cs_arc	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csArcDone	s_cs_arc_done	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csArcPhase	s_cs_arc_phase	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csCam	s_cs_cam	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csEvent	s_cs_event	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csFaceBody	s_cs_face_body	ns:ww::(anon)@mod/src/ww/compat/ww_cs_face.inc
-variable	s_csFaceIdx	s_cs_face_idx	ns:ww::(anon)@mod/src/ww/compat/ww_cs_face.inc
-variable	s_csFaceOn	s_cs_face_on	ns:ww::(anon)@mod/src/ww/compat/ww_cs_face.inc
+variable	kCatchPoses	s_catch_poses	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc; hand-chosen
+variable	kToonKeyMin	s_toon_key_min	ns:zm@mod/src/hd_link.cc; hand-chosen
+variable	s_armorDrainWait	s_armor_drain_wait	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/magic_armor.inc
+variable	s_armorOn	s_armor_on	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/magic_armor.inc
+variable	s_barHeadUp	s_bar_head_up	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_barMoving	s_bar_moving	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_barRoofY	s_bar_roof_y	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_bdBackJump	s_bd_back_jump	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdBob	s_bd_bob	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdCrouch	s_bd_crouch	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdLabPut	s_bd_lab_put	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdLand	s_bd_land	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdLastProc	s_bd_last_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdPuppetFrame	s_bd_puppet_frame	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdPuppetFrames	s_bd_puppet_frames	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdReswing	s_bd_reswing	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdShown	s_bd_shown	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdStart	s_bd_start	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdStartSpeed	s_bd_start_speed	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bdStartYaw	s_bd_start_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/snowboard.inc
+variable	s_bhKey	s_bh_key	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_biasHold	s_bias_hold	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_blendOut	s_blend_out	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_boomHoldFrames	s_boom_hold_frames	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	s_boomHoldPos	s_boom_hold_pos	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	s_boomHoldStay	s_boom_hold_stay	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	s_boomSpot	s_boom_spot	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	s_boomSpotPos	s_boom_spot_pos	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	s_boomWindLocked	s_boom_wind_locked	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc
+variable	s_bootsAppliedBody	s_boots_applied_body	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_bossHang	s_boss_hang	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_bossHangWater	s_boss_hang_water	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_castFrame	s_cast_frame	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_castPhase	s_cast_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_castStopped	s_cast_stopped	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_castWhy	s_cast_why	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_cdHit	s_cd_hit	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_cdMiss	s_cd_miss	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_cdPhase	s_cd_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_cdStop	s_cd_stop	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_cdTarget	s_cd_target	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_chAnm	s_ch_anm	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_chByA	s_ch_by_a	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_chHeld	s_ch_held	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_chOldUpper	s_ch_old_upper	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_chStrain	s_ch_strain	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_chTrace	s_ch_trace	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_chYank	s_ch_yank	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/switch_chain.inc
+variable	s_clearN	s_clear_n	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_crodBaton	s_crod_baton	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/dominion_rod.inc
+variable	s_crodCancel	s_crod_cancel	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/dominion_rod.inc
+variable	s_crodHitFrom	s_crod_hit_from	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/dominion_rod.inc
+variable	s_crodHitTo	s_crod_hit_to	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/dominion_rod.inc
+variable	s_crodLock	s_crod_lock	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/dominion_rod.inc
+variable	s_crodProbe	s_crod_probe	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/dominion_rod.inc
+variable	s_csArc	s_cs_arc	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csArcDone	s_cs_arc_done	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csArcPhase	s_cs_arc_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csCam	s_cs_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csEvent	s_cs_event	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csFaceBody	s_cs_face_body	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/cutscene_faces.inc
+variable	s_csFaceIdx	s_cs_face_idx	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/cutscene_faces.inc
+variable	s_csFaceOn	s_cs_face_on	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/cutscene_faces.inc
 variable	s_csFin	s_cs_fin	ns:ww
 variable	s_csFinBaseY	s_cs_fin_base_y	ns:ww
 variable	s_csFinRootUp	s_cs_fin_root_up	ns:ww
 variable	s_csFinT	s_cs_fin_t	ns:ww
-variable	s_csKey	s_cs_key	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csMode	s_cs_mode	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csOnMode	s_cs_on_mode	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csOnPrm0	s_cs_on_prm0	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csOnPrm1	s_cs_on_prm1	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csPoseN	s_cs_pose_n	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csPoses	s_cs_poses	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csPrm0	s_cs_prm0	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csPrm1	s_cs_prm1	ns:ww::(anon)@mod/src/ww/compat/ww_cs_duel.inc
-variable	s_csbFrames	s_csb_frames	ns:ww::(anon)@mod/src/ww/compat/ww_cs_boss.inc
-variable	s_csbProc	s_csb_proc	ns:ww::(anon)@mod/src/ww/compat/ww_cs_boss.inc
-variable	s_csbStep	s_csb_step	ns:ww::(anon)@mod/src/ww/compat/ww_cs_boss.inc
-variable	s_ctEvt	s_ct_evt	ns:ww::(anon)@mod/src/ww/compat/ww_cs_scripted.inc
-variable	s_ctEvtDone	s_ct_evt_done	ns:ww::(anon)@mod/src/ww/compat/ww_cs_scripted.inc
-variable	s_ctEvtN	s_ct_evt_n	ns:ww::(anon)@mod/src/ww/compat/ww_cs_scripted.inc
-variable	s_ctlOver	s_ctl_over	ns:zm::(anon)@mod/src/ww/tp_camera.cc
-variable	s_ctlTp	s_ctl_tp	ns:zm::(anon)@mod/src/ww/tp_camera.cc
-variable	s_deadDropFx	s_dead_drop_fx	ns:ww::(anon)@mod/src/ww/compat/ww_dead.inc
-variable	s_deadFaceBody	s_dead_face_body	ns:ww::(anon)@mod/src/ww/compat/ww_dead.inc
-variable	s_deadFaceOn	s_dead_face_on	ns:ww::(anon)@mod/src/ww/compat/ww_dead.inc
-variable	s_demoItem	s_demo_item	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_demoStep	s_demo_step	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_demoT	s_demo_t	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_dkEase	s_dk_ease	ns:ww::(anon)@mod/src/ww/compat/ww_dkcaught.inc
-variable	s_dkLift	s_dk_lift	ns:ww::(anon)@mod/src/ww/compat/ww_dkcaught.inc
-variable	s_dkWaist	s_dk_waist	ns:ww::(anon)@mod/src/ww/compat/ww_dkcaught.inc
-variable	s_ecV	s_ec_v	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_eckV	s_eck_v	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_elecCam	s_elec_cam	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecEndAt	s_elec_end_at	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecLarge	s_elec_large	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecOn	s_elec_on	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecOwner	s_elec_owner	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecRelease	s_elec_release	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecSword	s_elec_sword	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecThrown	s_elec_thrown	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecUnder	s_elec_under	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_elecY	s_elec_y	ns:ww::(anon)@mod/src/ww/compat/ww_elec.inc
-variable	s_endTick	s_end_tick	ns:zm::(anon)@mod/src/devpad.cc
-variable	s_fakeOurs	s_fake_ours	ns:zm::(anon)@mod/src/ww/tp_camera.cc
-variable	s_fakeWas	s_fake_was	ns:zm::(anon)@mod/src/ww/tp_camera.cc
-variable	s_fakeYaw	s_fake_yaw	ns:zm::(anon)@mod/src/ww/tp_camera.cc
-variable	s_foeD	s_foe_d	ns:ww::(anon)@mod/src/ww/tp_horse_story.cc
-variable	s_folOut	s_fol_out	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_frozenLook	s_frozen_look	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
-variable	s_frozenProc	s_frozen_proc	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
-variable	s_gcHands	s_gc_hands	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcHandsSet	s_gc_hands_set	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcLatch	s_gc_latch	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcLiftK	s_gc_lift_k	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcLifted	s_gc_lifted	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcPrevProc	s_gc_prev_proc	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcShown	s_gc_shown	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcStarted	s_gc_started	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcStatus	s_gc_status	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcStatusSaved	s_gc_status_saved	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcThrowing	s_gc_throwing	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcTpAnm	s_gc_tp_anm	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcTurnNow	s_gc_turn_now	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcTurnSet	s_gc_turn_set	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcTurnStart	s_gc_turn_start	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcTurnTo	s_gc_turn_to	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcTurnToSet	s_gc_turn_to_set	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_gcYawOff	s_gc_yaw_off	ns:ww::(anon)@mod/src/ww/compat/ww_goroncatch.inc
-variable	s_giftCam	s_gift_cam	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_giftOn	s_gift_on	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_giftPos	s_gift_pos	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_giftYaw	s_gift_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_greenTunic	s_green_tunic	ns:ww::(anon)@mod/src/ww/compat/ww_clothes.inc
-variable	s_haArrive	s_ha_arrive	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_haDrop	s_ha_drop	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_haFly	s_ha_fly	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_haHang	s_ha_hang	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_haLocal	s_ha_local	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_haTrace	s_ha_trace	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_haYaw	s_ha_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_hangAim	s_hang_aim	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_hangPos	s_hang_pos	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_hideArmed	s_hide_armed	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_hideFrame	s_hide_frame	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_hideN	s_hide_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_hoBottle	s_ho_bottle	ns:ww::(anon)@mod/src/ww/compat/ww_cs_handoff.inc
-variable	s_hoBurp	s_ho_burp	ns:ww::(anon)@mod/src/ww/compat/ww_cs_handoff.inc
-variable	s_hoHidden	s_ho_hidden	ns:ww::(anon)@mod/src/ww/compat/ww_cs_handoff.inc
-variable	s_hookBgCarry	s_hook_bg_carry	ns:ww::(anon)@mod/src/ww/compat/ww_cannon.inc
-variable	s_hookY	s_hook_y	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
+variable	s_csKey	s_cs_key	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csMode	s_cs_mode	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csOnMode	s_cs_on_mode	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csOnPrm0	s_cs_on_prm0	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csOnPrm1	s_cs_on_prm1	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csPoseN	s_cs_pose_n	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csPoses	s_cs_poses	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csPrm0	s_cs_prm0	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csPrm1	s_cs_prm1	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/duel_demos.inc
+variable	s_csbFrames	s_csb_frames	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/boss_demos.inc
+variable	s_csbProc	s_csb_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/boss_demos.inc
+variable	s_csbStep	s_csb_step	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/boss_demos.inc
+variable	s_ctEvt	s_ct_evt	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/scripted_cutscenes.inc
+variable	s_ctEvtDone	s_ct_evt_done	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/scripted_cutscenes.inc
+variable	s_ctEvtN	s_ct_evt_n	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/scripted_cutscenes.inc
+variable	s_ctlOver	s_ctl_over	ns:zm::(anon)@mod/src/ww_link/camera/item_cameras.cc
+variable	s_ctlTp	s_ctl_tp	ns:zm::(anon)@mod/src/ww_link/camera/item_cameras.cc
+variable	s_deadDropFx	s_dead_drop_fx	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/death.inc
+variable	s_deadFaceBody	s_dead_face_body	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/death.inc
+variable	s_deadFaceOn	s_dead_face_on	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/death.inc
+variable	s_demoItem	s_demo_item	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_demoStep	s_demo_step	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_demoT	s_demo_t	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_dkEase	s_dk_ease	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/deku_baba_catch.inc
+variable	s_dkLift	s_dk_lift	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/deku_baba_catch.inc
+variable	s_dkWaist	s_dk_waist	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/deku_baba_catch.inc
+variable	s_ecV	s_ec_v	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_eckV	s_eck_v	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_elecCam	s_elec_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecEndAt	s_elec_end_at	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecLarge	s_elec_large	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecOn	s_elec_on	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecOwner	s_elec_owner	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecRelease	s_elec_release	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecSword	s_elec_sword	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecThrown	s_elec_thrown	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecUnder	s_elec_under	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_elecY	s_elec_y	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/electric_damage.inc
+variable	s_endTick	s_end_tick	ns:zm::(anon)@mod/src/dev_tools/pad_script.cc
+variable	s_fakeOurs	s_fake_ours	ns:zm::(anon)@mod/src/ww_link/camera/item_cameras.cc
+variable	s_fakeWas	s_fake_was	ns:zm::(anon)@mod/src/ww_link/camera/item_cameras.cc
+variable	s_fakeYaw	s_fake_yaw	ns:zm::(anon)@mod/src/ww_link/camera/item_cameras.cc
+variable	s_foeD	s_foe_d	ns:ww::(anon)@mod/src/ww_link/tp_world/epona_story.cc
+variable	s_folOut	s_fol_out	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_frozenLook	s_frozen_look	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc
+variable	s_frozenProc	s_frozen_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc
+variable	s_gcHands	s_gc_hands	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcHandsSet	s_gc_hands_set	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcLatch	s_gc_latch	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcLiftK	s_gc_lift_k	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcLifted	s_gc_lifted	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcPrevProc	s_gc_prev_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcShown	s_gc_shown	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcStarted	s_gc_started	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcStatus	s_gc_status	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcStatusSaved	s_gc_status_saved	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcThrowing	s_gc_throwing	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcTpAnm	s_gc_tp_anm	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcTurnNow	s_gc_turn_now	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcTurnSet	s_gc_turn_set	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcTurnStart	s_gc_turn_start	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcTurnTo	s_gc_turn_to	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcTurnToSet	s_gc_turn_to_set	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_gcYawOff	s_gc_yaw_off	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/goron_catch.inc
+variable	s_giftCam	s_gift_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_giftOn	s_gift_on	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_giftPos	s_gift_pos	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_giftYaw	s_gift_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_greenTunic	s_green_tunic	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/clothes.inc
+variable	s_haArrive	s_ha_arrive	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_haDrop	s_ha_drop	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_haFly	s_ha_fly	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_haHang	s_ha_hang	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_haLocal	s_ha_local	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_haTrace	s_ha_trace	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_haYaw	s_ha_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_hangAim	s_hang_aim	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_hangPos	s_hang_pos	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_hideArmed	s_hide_armed	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_hideFrame	s_hide_frame	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_hideN	s_hide_n	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_hoBottle	s_ho_bottle	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/item_handoff.inc
+variable	s_hoBurp	s_ho_burp	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/item_handoff.inc
+variable	s_hoHidden	s_ho_hidden	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/item_handoff.inc
+variable	s_hookBgCarry	s_hook_bg_carry	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/cannons.inc
+variable	s_hookY	s_hook_y	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
 variable	s_hsArmYaw	s_hs_arm_yaw	ns:ww
 variable	s_hsArrows	s_hs_arrows	ns:ww
 variable	s_hsBlur	s_hs_blur	ns:ww
@@ -2392,20 +2575,20 @@ variable	s_hsBoomFlying	s_hs_boom_flying	ns:ww
 variable	s_hsBoomId	s_hs_boom_id	ns:ww
 variable	s_hsBoomMtx	s_hs_boom_mtx	ns:ww
 variable	s_hsBoomRotY	s_hs_boom_rot_y	ns:ww
-variable	s_hsCamOn	s_hs_cam_on	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsChase	s_hs_chase	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
-variable	s_hsChaseSet	s_hs_chase_set	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_hsCamOn	s_hs_cam_on	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsChase	s_hs_chase	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
+variable	s_hsChaseSet	s_hs_chase_set	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
 variable	s_hsChnPrev	s_hs_chn_prev	ns:ww
 variable	s_hsChnUp	s_hs_chn_up	ns:ww
 variable	s_hsChnUpright	s_hs_chn_upright	ns:ww
-variable	s_hsFlip	s_hs_flip	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsFlipFly	s_hs_flip_fly	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsFlipGround	s_hs_flip_ground	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsGanon	s_hs_ganon	ns:ww::(anon)@mod/src/ww/compat/ww_horse_story.inc
-variable	s_hsHandLocal	s_hs_hand_local	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsHipLocal	s_hs_hip_local	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsHipOk	s_hs_hip_ok	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsHit	s_hs_hit	ns:ww::(anon)@mod/src/ww/compat/ww_hookactor.inc
+variable	s_hsFlip	s_hs_flip	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsFlipFly	s_hs_flip_fly	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsFlipGround	s_hs_flip_ground	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsGanon	s_hs_ganon	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona_story.inc
+variable	s_hsHandLocal	s_hs_hand_local	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsHipLocal	s_hs_hip_local	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsHipOk	s_hs_hip_ok	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsHit	s_hs_hit	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc
 variable	s_hsHookChain	s_hs_hook_chain	ns:ww
 variable	s_hsHookFrom	s_hs_hook_from	ns:ww
 variable	s_hsHookTo	s_hs_hook_to	ns:ww
@@ -2420,18 +2603,18 @@ variable	s_hsKeyCbPrev	s_hs_key_cb_prev	ns:ww
 variable	s_hsKeyElbow	s_hs_key_elbow	ns:ww
 variable	s_hsKeyHead	s_hs_key_head	ns:ww
 variable	s_hsLandUpNow	s_hs_land_up_now	ns:ww
-variable	s_hsLash	s_hs_lash	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsLastCutProc	s_hs_last_cut_proc	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsLastProc	s_hs_last_proc	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsLooking	s_hs_looking	ns:ww::(anon)@mod/src/ww/compat/ww_horse_story.inc
-variable	s_hsMountDrop	s_hs_mount_drop	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsLash	s_hs_lash	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsLastCutProc	s_hs_last_cut_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsLastProc	s_hs_last_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsLooking	s_hs_looking	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona_story.inc
+variable	s_hsMountDrop	s_hs_mount_drop	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	s_hsMouthOff	s_hs_mouth_off	ns:ww
 variable	s_hsMouthOk	s_hs_mouth_ok	ns:ww
-variable	s_hsOnHer	s_hs_on_her	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsPhase	s_hs_phase	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsOnHer	s_hs_on_her	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsPhase	s_hs_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	s_hsPitchBase	s_hs_pitch_base	ns:ww
-variable	s_hsPlay	s_hs_play	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsPull	s_hs_pull	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsPlay	s_hs_play	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsPull	s_hs_pull	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	s_hsRodeoAfter	s_hs_rodeo_after	ns:ww
 variable	s_hsRodeoArm	s_hs_rodeo_arm	ns:ww
 variable	s_hsRodeoBoar	s_hs_rodeo_boar	ns:ww
@@ -2439,227 +2622,227 @@ variable	s_hsRodeoRoll	s_hs_rodeo_roll	ns:ww
 variable	s_hsRodeoSide	s_hs_rodeo_side	ns:ww
 variable	s_hsRodeoW	s_hs_rodeo_w	ns:ww
 variable	s_hsSeatDy	s_hs_seat_dy	ns:ww
-variable	s_hsShotNext	s_hs_shot_next	ns:zm::(anon)@mod/src/ww/tp_arrow.cc
-variable	s_hsShots	s_hs_shots	ns:zm::(anon)@mod/src/ww/tp_arrow.cc
-variable	s_hsStart	s_hs_start	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsStartAngle	s_hs_start_angle	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsStartFeetY	s_hs_start_feet_y	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsStartPos	s_hs_start_pos	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsStartY	s_hs_start_y	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsShotNext	s_hs_shot_next	ns:zm::(anon)@mod/src/ww_link/ww_items/arrows.cc
+variable	s_hsShots	s_hs_shots	ns:zm::(anon)@mod/src/ww_link/ww_items/arrows.cc
+variable	s_hsStart	s_hs_start	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsStartAngle	s_hs_start_angle	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsStartFeetY	s_hs_start_feet_y	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsStartPos	s_hs_start_pos	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsStartY	s_hs_start_y	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	s_hsStatus	s_hs_status	ns:ww
 variable	s_hsStatusSaved	s_hs_status_saved	ns:ww
 variable	s_hsStoryKey	s_hs_story_key	ns:ww
 variable	s_hsSubjectAgo	s_hs_subject_ago	ns:ww
-variable	s_hsSwordRest	s_hs_sword_rest	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_hsTilted	s_hs_tilted	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
+variable	s_hsSwordRest	s_hs_sword_rest	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_hsTilted	s_hs_tilted	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
 variable	s_hsUpper	s_hs_upper	ns:ww
 variable	s_hsUpperFree	s_hs_upper_free	ns:ww
 variable	s_hsUpperKey	s_hs_upper_key	ns:ww
 variable	s_hsWwBoom	s_hs_ww_boom	ns:ww
-variable	s_hsYaw	s_hs_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_horse.inc
-variable	s_ibPhase	s_ib_phase	ns:ww::(anon)@mod/src/ww/compat/ww_ironball.inc
-variable	s_ibPitch	s_ib_pitch	ns:ww::(anon)@mod/src/ww/compat/ww_ironball.inc
-variable	s_ibPreSwing	s_ib_pre_swing	ns:ww::(anon)@mod/src/ww/compat/ww_ironball.inc
-variable	s_iceWait	s_ice_wait	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
-variable	s_kbFoot	s_kb_foot	ns:ww::(anon)@mod/src/ww/tp_horse_story.cc
-variable	s_lanternHandOff	s_lantern_hand_off	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternHandRot	s_lantern_hand_rot	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternHipOff	s_lantern_hip_off	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternHipRot	s_lantern_hip_rot	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternLightMode	s_lantern_light_mode	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternLightOff	s_lantern_light_off	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternRawFlame	s_lantern_raw_flame	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternScale	s_lantern_scale	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternSwingAt	s_lantern_swing_at	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternSwingFrom	s_lantern_swing_from	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternSwingTo	s_lantern_swing_to	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lanternWasLit	s_lantern_was_lit	ns:ww::(anon)@mod/src/ww/compat/ww_lantern.inc
-variable	s_lastCenter	s_last_center	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lastEye	s_last_eye	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lastFovy	s_last_fovy	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lastResort	s_last_resort	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lastTarget	s_last_target	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_liftLowering	s_lift_lowering	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_liftSinceLower	s_lift_since_lower	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lockLift	s_lock_lift	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lrCap	s_lr_cap	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_lrHold	s_lr_hold	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_manualCenter	s_manual_center	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_nextExplodeIsHis	s_next_explode_is_his	ns:zm::(anon)@mod/src/ww/tp_bomb.cc
-variable	s_offN	s_off_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_pR	s_p_r	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_pR0	s_p_r0	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_parryBodyR	s_parry_body_r	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryContact	s_parry_contact	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryDir	s_parry_dir	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryHealth0	s_parry_health0	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryJumpCut	s_parry_jump_cut	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryShownAt	s_parry_shown_at	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryTarget	s_parry_target	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryTrace	s_parry_trace	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryTrackN	s_parry_track_n	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_parryWhat	s_parry_what	ns:ww::(anon)@mod/src/ww/compat/ww_parry.inc
-variable	s_pcStep	s_pc_step	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_pedAnm	s_ped_anm	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedProc	s_ped_proc	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedPull	s_ped_pull	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedPullRate	s_ped_pull_rate	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedRowN	s_ped_row_n	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedRows	s_ped_rows	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedShieldBack	s_ped_shield_back	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedStrikeAt	s_ped_strike_at	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_pedUpper	s_ped_upper	ns:ww::(anon)@mod/src/ww/compat/ww_cs_pedestal.inc
-variable	s_prevHold	s_prev_hold	ns:zm::(anon)@mod/src/devpad.cc
-variable	s_prevL	s_prev_l	ns:zm::(anon)@mod/src/devpad.cc
-variable	s_prevR	s_prev_r	ns:zm::(anon)@mod/src/devpad.cc
-variable	s_prevStick	s_prev_stick	ns:ww::(anon)@mod/src/ww/compat/ww_freezefire.inc
-variable	s_prevView	s_prev_view	ns:zm::(anon)@mod/src/ww/tp_camera.cc
-variable	s_puppetAnm	s_puppet_anm	ns:ww::(anon)@mod/src/ww/compat/ww_puppet.inc
-variable	s_puppetYaw	s_puppet_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_puppet.inc
-variable	s_recCV	s_rec_cv	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_recCalm	s_rec_calm	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_recLim	s_rec_lim	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_recVV	s_rec_vv	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_recVel	s_rec_vel	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_rodItem	s_rod_item	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_rodNoActor	s_rod_no_actor	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_rodUseStart	s_rod_use_start	ns:ww::(anon)@mod/src/ww/compat/ww_rod.inc
-variable	s_roofCaught	s_roof_caught	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_roofFrame	s_roof_frame	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_roofHand	s_roof_hand	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_roofHook	s_roof_hook	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_roofLower	s_roof_lower	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_sandDrown	s_sand_drown	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-variable	s_sandFwd	s_sand_fwd	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-variable	s_sandLean	s_sand_lean	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-variable	s_sandNormal	s_sand_normal	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-variable	s_sandSink	s_sand_sink	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-variable	s_sandTilt	s_sand_tilt	ns:ww::(anon)@mod/src/ww/compat/ww_sand.inc
-variable	s_shFly	s_sh_fly	ns:ww::(anon)@mod/src/ww/compat/ww_swimhook.inc
-variable	s_shKey	s_sh_key	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_shNext	s_sh_next	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_shSpin	s_sh_spin	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_shStatus	s_sh_status	ns:ww::(anon)@mod/src/ww/compat/ww_swimhook.inc
-variable	s_shTwist	s_sh_twist	ns:ww::(anon)@mod/src/ww/compat/ww_cs_shade.inc
-variable	s_shdTune	s_shd_tune	ns:ww::(anon)@mod/src/ww/compat/ww_tpshield.inc
-variable	s_shownYawPrev	s_shown_yaw_prev	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_shownYawStep	s_shown_yaw_step	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_slingBck	s_sling_bck	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingCurTp	s_sling_cur_tp	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingData	s_sling_data	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingFp	s_sling_fp	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingFrameScale	s_sling_frame_scale	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingHeap	s_sling_heap	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingHoldEnd	s_sling_hold_end	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingLoaded	s_sling_loaded	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_slingPull	s_sling_pull	ns:ww::(anon)@mod/src/ww/compat/ww_sling.inc
-variable	s_smBody	s_sm_body	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
-variable	s_smLanded	s_sm_landed	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
-variable	s_smLie	s_sm_lie	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
-variable	s_smShown	s_sm_shown	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
-variable	s_smTpAnm	s_sm_tp_anm	ns:ww::(anon)@mod/src/ww/compat/ww_sumo.inc
-variable	s_spentStamp	s_spent_stamp	ns:zm::(anon)@mod/src/ww/tp_parry.cc
-variable	s_spinMade	s_spin_made	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_spinMoving	s_spin_moving	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
-variable	s_spinOn	s_spin_on	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_spinPhase	s_spin_phase	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
-variable	s_spinPhaseBob	s_spin_phase_bob	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
-variable	s_spinR	s_spin_r	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_spinSph	s_spin_sph	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_spinTagRot	s_spin_tag_rot	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
-variable	s_spinTimer	s_spin_timer	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
-variable	s_spinTrig	s_spin_trig	ns:ww::(anon)@mod/src/ww/compat/ww_spinner.inc
-variable	s_spinWasHit	s_spin_was_hit	ns:ww::(anon)@mod/src/ww/compat/ww_swordskill.inc
-variable	s_startAcc	s_start_acc	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_startK	s_start_k	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_startVmax	s_start_vmax	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_swHand	s_sw_hand	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_swHang	s_sw_hang	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_swLetGo	s_sw_let_go	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_swTarget	s_sw_target	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_swTrace	s_sw_trace	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_tightClearN	s_tight_clear_n	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_tightK	s_tight_k	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_tunicOn	s_tunic_on	ns:ww::(anon)@mod/src/ww/compat/ww_clothes.inc
-variable	s_tunicTex	s_tunic_tex	ns:ww::(anon)@mod/src/ww/compat/ww_clothes.inc
-variable	s_turnSpeed	s_turn_speed	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_userDir	s_user_dir	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_vjBaseY	s_vj_base_y	ns:ww::(anon)@mod/src/ww/compat/ww_climb.inc
-variable	s_vjExtra	s_vj_extra	ns:ww::(anon)@mod/src/ww/compat/ww_climb.inc
-variable	s_wallHook	s_wall_hook	ns:ww::(anon)@mod/src/ww/compat/ww_hookhang.inc
-variable	s_wfBack	s_wf_back	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfBackDef	s_wf_back_def	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfBackDefN	s_wf_back_def_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfBackN	s_wf_back_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfDbg	s_wf_dbg	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfForce	s_wf_force	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfForceDone	s_wf_force_done	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
+variable	s_hsYaw	s_hs_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/epona.inc
+variable	s_ibPhase	s_ib_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/ball_and_chain.inc
+variable	s_ibPitch	s_ib_pitch	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/ball_and_chain.inc
+variable	s_ibPreSwing	s_ib_pre_swing	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/ball_and_chain.inc
+variable	s_iceWait	s_ice_wait	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc
+variable	s_kbFoot	s_kb_foot	ns:ww::(anon)@mod/src/ww_link/tp_world/epona_story.cc
+variable	s_lanternHandOff	s_lantern_hand_off	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternHandRot	s_lantern_hand_rot	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternHipOff	s_lantern_hip_off	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternHipRot	s_lantern_hip_rot	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternLightMode	s_lantern_light_mode	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternLightOff	s_lantern_light_off	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternRawFlame	s_lantern_raw_flame	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternScale	s_lantern_scale	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternSwingAt	s_lantern_swing_at	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternSwingFrom	s_lantern_swing_from	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternSwingTo	s_lantern_swing_to	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lanternWasLit	s_lantern_was_lit	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/lantern.inc
+variable	s_lastCenter	s_last_center	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lastEye	s_last_eye	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lastFovy	s_last_fovy	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lastResort	s_last_resort	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lastTarget	s_last_target	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_liftLowering	s_lift_lowering	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_liftSinceLower	s_lift_since_lower	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lockLift	s_lock_lift	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lrCap	s_lr_cap	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_lrHold	s_lr_hold	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_manualCenter	s_manual_center	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_nextExplodeIsHis	s_next_explode_is_his	ns:zm::(anon)@mod/src/ww_link/ww_items/bombs.cc
+variable	s_offN	s_off_n	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_pR	s_p_r	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_pR0	s_p_r0	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_parryBodyR	s_parry_body_r	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryContact	s_parry_contact	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryDir	s_parry_dir	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryHealth0	s_parry_health0	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryJumpCut	s_parry_jump_cut	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryShownAt	s_parry_shown_at	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryTarget	s_parry_target	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryTrace	s_parry_trace	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryTrackN	s_parry_track_n	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_parryWhat	s_parry_what	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/parry.inc
+variable	s_pcStep	s_pc_step	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_pedAnm	s_ped_anm	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedProc	s_ped_proc	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedPull	s_ped_pull	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedPullRate	s_ped_pull_rate	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedRowN	s_ped_row_n	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedRows	s_ped_rows	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedShieldBack	s_ped_shield_back	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedStrikeAt	s_ped_strike_at	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_pedUpper	s_ped_upper	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc
+variable	s_prevHold	s_prev_hold	ns:zm::(anon)@mod/src/dev_tools/pad_script.cc
+variable	s_prevL	s_prev_l	ns:zm::(anon)@mod/src/dev_tools/pad_script.cc
+variable	s_prevR	s_prev_r	ns:zm::(anon)@mod/src/dev_tools/pad_script.cc
+variable	s_prevStick	s_prev_stick	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc
+variable	s_prevView	s_prev_view	ns:zm::(anon)@mod/src/ww_link/camera/item_cameras.cc
+variable	s_puppetAnm	s_puppet_anm	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/event_puppet.inc
+variable	s_puppetYaw	s_puppet_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/event_puppet.inc
+variable	s_recCV	s_rec_cv	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_recCalm	s_rec_calm	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_recLim	s_rec_lim	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_recVV	s_rec_vv	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_recVel	s_rec_vel	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_rodItem	s_rod_item	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_rodNoActor	s_rod_no_actor	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_rodUseStart	s_rod_use_start	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/fishing_rod.inc
+variable	s_roofCaught	s_roof_caught	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_roofFrame	s_roof_frame	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_roofHand	s_roof_hand	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_roofHook	s_roof_hook	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_roofLower	s_roof_lower	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_sandDrown	s_sand_drown	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+variable	s_sandFwd	s_sand_fwd	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+variable	s_sandLean	s_sand_lean	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+variable	s_sandNormal	s_sand_normal	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+variable	s_sandSink	s_sand_sink	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+variable	s_sandTilt	s_sand_tilt	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/quicksand.inc
+variable	s_shFly	s_sh_fly	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_swimming.inc
+variable	s_shKey	s_sh_key	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_shNext	s_sh_next	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_shSpin	s_sh_spin	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_shStatus	s_sh_status	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_swimming.inc
+variable	s_shTwist	s_sh_twist	ns:ww::(anon)@mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc
+variable	s_shdTune	s_shd_tune	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/wooden_shields.inc
+variable	s_shownYawPrev	s_shown_yaw_prev	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_shownYawStep	s_shown_yaw_step	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_slingBck	s_sling_bck	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingCurTp	s_sling_cur_tp	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingData	s_sling_data	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingFp	s_sling_fp	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingFrameScale	s_sling_frame_scale	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingHeap	s_sling_heap	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingHoldEnd	s_sling_hold_end	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingLoaded	s_sling_loaded	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_slingPull	s_sling_pull	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/slingshot.inc
+variable	s_smBody	s_sm_body	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/sumo.inc
+variable	s_smLanded	s_sm_landed	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/sumo.inc
+variable	s_smLie	s_sm_lie	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/sumo.inc
+variable	s_smShown	s_sm_shown	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/sumo.inc
+variable	s_smTpAnm	s_sm_tp_anm	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/sumo.inc
+variable	s_spentStamp	s_spent_stamp	ns:zm::(anon)@mod/src/ww_link/moves/parry.cc
+variable	s_spinMade	s_spin_made	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_spinMoving	s_spin_moving	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/spinner.inc
+variable	s_spinOn	s_spin_on	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_spinPhase	s_spin_phase	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/spinner.inc
+variable	s_spinPhaseBob	s_spin_phase_bob	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/spinner.inc
+variable	s_spinR	s_spin_r	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_spinSph	s_spin_sph	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_spinTagRot	s_spin_tag_rot	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/spinner.inc
+variable	s_spinTimer	s_spin_timer	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/spinner.inc
+variable	s_spinTrig	s_spin_trig	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/spinner.inc
+variable	s_spinWasHit	s_spin_was_hit	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/ending_blow.inc
+variable	s_startAcc	s_start_acc	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_startK	s_start_k	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_startVmax	s_start_vmax	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_swHand	s_sw_hand	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_swHang	s_sw_hang	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_swLetGo	s_sw_let_go	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_swTarget	s_sw_target	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_swTrace	s_sw_trace	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_tightClearN	s_tight_clear_n	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_tightK	s_tight_k	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_tunicOn	s_tunic_on	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/clothes.inc
+variable	s_tunicTex	s_tunic_tex	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/clothes.inc
+variable	s_turnSpeed	s_turn_speed	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_userDir	s_user_dir	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_vjBaseY	s_vj_base_y	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/high_ledge_climb.inc
+variable	s_vjExtra	s_vj_extra	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/high_ledge_climb.inc
+variable	s_wallHook	s_wall_hook	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc
+variable	s_wfBack	s_wf_back	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfBackDef	s_wf_back_def	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfBackDefN	s_wf_back_def_n	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfBackN	s_wf_back_n	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfDbg	s_wf_dbg	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfForce	s_wf_force	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfForceDone	s_wf_force_done	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
 variable	s_wfLoad	s_wf_load	ns:ww
-variable	s_wfMorf	s_wf_morf	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfTo	s_wf_to	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfToDef	s_wf_to_def	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfToDefN	s_wf_to_def_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_wfToN	s_wf_to_n	ns:ww::(anon)@mod/src/ww/compat/ww_wolf.inc
-variable	s_whFaceOn	s_wh_face_on	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	s_whPuppet	s_wh_puppet	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	s_whStatus	s_wh_status	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	s_whStatusSaved	s_wh_status_saved	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	s_whUpper	s_wh_upper	ns:ww::(anon)@mod/src/ww/compat/ww_whistle.inc
-variable	s_wwRan	s_ww_ran	ns:zm::(anon)@mod/src/ww/tp_wolf.cc
-variable	s_yawVel	s_yaw_vel	ns:zm::(anon)@mod/src/ww/ww_lockon_camera.cc
-variable	s_zmBombPutBtn	s_zm_bomb_put_btn	ns:ww::(anon)@mod/src/ww/compat/ww_bomb.inc
-variable	s_zmBombPutUse	s_zm_bomb_put_use	ns:ww::(anon)@mod/src/ww/compat/ww_bomb.inc
-variable	s_zmBombs	s_zm_bombs	ns:ww::(anon)@mod/src/ww/compat/ww_bomb.inc
-variable	s_zmBottleBtn	s_zm_bottle_btn	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmBottleCam	s_zm_bottle_cam	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmBottleDone	s_zm_bottle_done	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmBottleHeal	s_zm_bottle_heal	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmBottleSwing	s_zm_bottle_swing	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
-variable	s_zmBottleTint	s_zm_bottle_tint	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmBottleTp	s_zm_bottle_tp	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmCatch	s_zm_catch	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
-variable	s_zmCatchTarget	s_zm_catch_target	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmCaught	s_zm_caught	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmEdge	s_zm_edge	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmEdgeAngle	s_zm_edge_angle	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmFlyPoly	s_zm_fly_poly	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmFlySpeed	s_zm_fly_speed	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmFlyTarget	s_zm_fly_target	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmForced	s_zm_forced	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
-variable	s_zmGetMsg	s_zm_get_msg	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmGuard	s_zm_guard	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
-variable	s_zmHeadTalk	s_zm_head_talk	ns:ww::(anon)@mod/src/ww/compat/ww_headturn.inc
-variable	s_zmHeld	s_zm_held	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
-variable	s_zmHeldReach	s_zm_held_reach	ns:ww::(anon)@mod/src/ww/compat/ww_grab.inc
-variable	s_zmInsect	s_zm_insect	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmInsectAnim	s_zm_insect_anim	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmLastPre	s_zm_last_pre	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
-variable	s_zmLiquidBrk	s_zm_liquid_brk	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmLiquidData	s_zm_liquid_data	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmMagne	s_zm_magne	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmMagnePoly	s_zm_magne_poly	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmMagnePolySet	s_zm_magne_poly_set	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmOxygenWait	s_zm_oxygen_wait	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
-variable	s_zmPrevStick	s_zm_prev_stick	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmPrevStickFrame	s_zm_prev_stick_frame	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmRollKeep	s_zm_roll_keep	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
-variable	s_zmRollKeep3198	s_zm_roll_keep3198	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
-variable	s_zmRollOwner	s_zm_roll_owner	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
-variable	s_zmRollSet	s_zm_roll_set	ns:ww::(anon)@mod/src/ww/compat/ww_tproll.inc
-variable	s_zmScoopChu	s_zm_scoop_chu	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zmScoopLantern	s_zm_scoop_lantern	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
+variable	s_wfMorf	s_wf_morf	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfTo	s_wf_to	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfToDef	s_wf_to_def	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfToDefN	s_wf_to_def_n	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_wfToN	s_wf_to_n	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/wolf_transform.inc
+variable	s_whFaceOn	s_wh_face_on	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	s_whPuppet	s_wh_puppet	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	s_whStatus	s_wh_status	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	s_whStatusSaved	s_wh_status_saved	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	s_whUpper	s_wh_upper	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_world/call_grass.inc
+variable	s_wwRan	s_ww_ran	ns:zm::(anon)@mod/src/ww_link/tp_world/wolf_transform.cc
+variable	s_yawVel	s_yaw_vel	ns:zm::(anon)@mod/src/ww_link/camera/lock_on_camera.cc
+variable	s_zmBombPutBtn	s_zm_bomb_put_btn	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/bombs.inc
+variable	s_zmBombPutUse	s_zm_bomb_put_use	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/bombs.inc
+variable	s_zmBombs	s_zm_bombs	ns:ww::(anon)@mod/src/ww_link/player_unit/ww_items/bombs.inc
+variable	s_zmBottleBtn	s_zm_bottle_btn	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmBottleCam	s_zm_bottle_cam	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmBottleDone	s_zm_bottle_done	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmBottleHeal	s_zm_bottle_heal	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmBottleSwing	s_zm_bottle_swing	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/roll_rules.inc
+variable	s_zmBottleTint	s_zm_bottle_tint	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmBottleTp	s_zm_bottle_tp	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmCatch	s_zm_catch	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/grab_and_lift.inc
+variable	s_zmCatchTarget	s_zm_catch_target	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmCaught	s_zm_caught	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmEdge	s_zm_edge	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmEdgeAngle	s_zm_edge_angle	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmFlyPoly	s_zm_fly_poly	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmFlySpeed	s_zm_fly_speed	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmFlyTarget	s_zm_fly_target	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmForced	s_zm_forced	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/grab_and_lift.inc
+variable	s_zmGetMsg	s_zm_get_msg	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmGuard	s_zm_guard	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/roll_rules.inc
+variable	s_zmHeadTalk	s_zm_head_talk	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/head_turn.inc
+variable	s_zmHeld	s_zm_held	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/grab_and_lift.inc
+variable	s_zmHeldReach	s_zm_held_reach	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/grab_and_lift.inc
+variable	s_zmInsect	s_zm_insect	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmInsectAnim	s_zm_insect_anim	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmLastPre	s_zm_last_pre	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc
+variable	s_zmLiquidBrk	s_zm_liquid_brk	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmLiquidData	s_zm_liquid_data	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmMagne	s_zm_magne	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmMagnePoly	s_zm_magne_poly	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmMagnePolySet	s_zm_magne_poly_set	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmOxygenWait	s_zm_oxygen_wait	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc
+variable	s_zmPrevStick	s_zm_prev_stick	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmPrevStickFrame	s_zm_prev_stick_frame	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmRollKeep	s_zm_roll_keep	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/roll_rules.inc
+variable	s_zmRollKeep3198	s_zm_roll_keep3198	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/roll_rules.inc
+variable	s_zmRollOwner	s_zm_roll_owner	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/roll_rules.inc
+variable	s_zmRollSet	s_zm_roll_set	ns:ww::(anon)@mod/src/ww_link/player_unit/moves/roll_rules.inc
+variable	s_zmScoopChu	s_zm_scoop_chu	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zmScoopLantern	s_zm_scoop_lantern	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
 variable	s_zmSinkLand	s_zm_sink_land	ns:ww
-variable	s_zmSinkSteer	s_zm_sink_steer	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
-variable	s_zmStickMode	s_zm_stick_mode	ns:ww::(anon)@mod/src/ww/compat/ww_magne.inc
-variable	s_zmWaterFall	s_zm_water_fall	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
-variable	s_zmWaterIn	s_zm_water_in	ns:ww::(anon)@mod/src/ww/compat/ww_bootswater.inc
-variable	s_zmWormId	s_zm_worm_id	ns:ww::(anon)@mod/src/ww/compat/ww_bottle.inc
-variable	s_zsDiveLock	s_zs_dive_lock	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsFloor	s_zs_floor	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsFloorAt	s_zs_floor_at	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsMax	s_zs_max	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsPitch	s_zs_pitch	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsSpeed	s_zs_speed	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsTilted	s_zs_tilted	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsTimer	s_zs_timer	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
-variable	s_zsYaw	s_zs_yaw	ns:ww::(anon)@mod/src/ww/compat/ww_zoraswim.inc
+variable	s_zmSinkSteer	s_zm_sink_steer	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc
+variable	s_zmStickMode	s_zm_stick_mode	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc
+variable	s_zmWaterFall	s_zm_water_fall	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc
+variable	s_zmWaterIn	s_zm_water_in	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc
+variable	s_zmWormId	s_zm_worm_id	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/bottles.inc
+variable	s_zsDiveLock	s_zs_dive_lock	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsFloor	s_zs_floor	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsFloorAt	s_zs_floor_at	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsMax	s_zs_max	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsPitch	s_zs_pitch	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsSpeed	s_zs_speed	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsTilted	s_zs_tilted	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsTimer	s_zs_timer	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc
+variable	s_zsYaw	s_zs_yaw	ns:ww::(anon)@mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc

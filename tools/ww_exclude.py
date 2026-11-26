@@ -16,8 +16,8 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TWW = os.path.join(ROOT, "mod", "ww", "tww", "src")
-OUT = os.path.join(ROOT, "mod", "src", "ww", "compat", "excluded")
+TWW = os.path.join(ROOT, "mod", "third_party", "tww", "src")
+OUT = os.path.join(ROOT, "mod", "src", "ww_link", "player_unit", "excluded")
 
 # Table literals kept whole, so pylint: disable=line-too-long
 # file -> reason (also the excluded systems' rows in sheets/systems.json notes)
@@ -212,7 +212,9 @@ def stub(filename: str, header: str) -> str:
 def main() -> None:
     """Writes the stubs, points d_a_player_main.cpp at them; prints counts."""
     with open(
-        os.path.join(ROOT, "mod", "ww", "tww", "include", "d_a_player_main.h"),
+        os.path.join(
+            ROOT, "mod", "third_party", "tww", "include", "d_a_player_main.h"
+        ),
         encoding="utf-8",
     ) as f:
         header = ww_preprocess(f.read())
@@ -229,15 +231,15 @@ def main() -> None:
         ) as f:
             f.write(stub(filename, header))
         text = text.replace(
-            '#include "ww/tww/src/%s"' % filename,
-            '#include "ww/compat/excluded/%s" // [zeldamix] %s'
+            '#include "third_party/tww/src/%s"' % filename,
+            '#include "ww_link/player_unit/excluded/%s" // [zeldamix] %s'
             % (filename.replace(".inc", ".stub.inc"), reason),
         )
     # Subsystems taken off the list (their stage started) get tww's own file
     # back.
     restored = []
     for match in re.finditer(
-        r'#include "ww/compat/excluded/(d_a_player_\w+)\.stub\.inc"[^\r\n]*',
+        r'#include "ww_link/player_unit/excluded/(d_a_player_\w+)\.stub\.inc"[^\r\n]*',  # regex kept whole, so pylint: disable=line-too-long
         text,
     ):
         filename = match.group(1) + ".inc"
@@ -245,7 +247,7 @@ def main() -> None:
             restored.append(
                 (
                     match.group(0),
-                    '#include "ww/tww/src/%s"' % filename,
+                    '#include "third_party/tww/src/%s"' % filename,
                     filename,
                 )
             )

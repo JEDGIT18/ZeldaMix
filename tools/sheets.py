@@ -13,7 +13,7 @@ sheets.py preflight   overlay every sheet: unfilled cells and references
                       Exit code 1 when anything blocks.
 sheets.py status      count rows per status (planned / built / verified) for
                       each sheet
-sheets.py gen         write mod/src/gen/sheets.gen.h: one constexpr struct
+sheets.py gen         write mod/src/generated/sheets.gen.h: one constexpr struct
                       per row
 """
 
@@ -306,19 +306,19 @@ def gen(sheets: dict[str, dict[str, Any]]) -> None:
 
 
 def guard_name(filename: str) -> str:
-    """Returns the #define guard of mod/src/gen/<filename>.
+    """Returns the #define guard of mod/src/generated/<filename>.
 
     Google C++ style: ZELDAMIX_<PATH>_<FILE>_H_, the path taken from
     mod/src, suffix _H_ whatever the extension.
 
     Args:
-      filename: The header's file name in mod/src/gen.
+      filename: The header's file name in mod/src/generated.
 
     Returns:
-      The guard name, for example ZELDAMIX_GEN_SHEETS_GEN_H_.
+      The guard name, for example ZELDAMIX_GENERATED_SHEETS_GEN_H_.
     """
     stem = re.sub(r"\.(hpp|h)$", "", filename)
-    return "ZELDAMIX_GEN_%s_H_" % re.sub(r"\W", "_", stem).upper()
+    return "ZELDAMIX_GENERATED_%s_H_" % re.sub(r"\W", "_", stem).upper()
 
 
 def gen_file(
@@ -330,7 +330,7 @@ def gen_file(
 
     Args:
       sheets: The sheets for this header, as load() returns them.
-      filename: The header's file name in mod/src/gen.
+      filename: The header's file name in mod/src/generated.
       includes: Header names for #include lines at the top.
     """
     # Generated C++ lines kept whole, so pylint: disable=line-too-long
@@ -409,7 +409,7 @@ def gen_file(
     out.append("}  // namespace zm::sheets")
     out.append("")
     out.append("#endif  // " + guard_name(filename))
-    dst = os.path.join(MOD_SRC, "gen", filename)
+    dst = os.path.join(MOD_SRC, "generated", filename)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     text = "\n".join(out) + "\n"
     old = ""

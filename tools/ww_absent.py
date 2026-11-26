@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generates mod/src/ww/compat/ww_absent.gen.inc: stand-ins for absent WW types.
+"""Generates ww_absent.gen.inc: stand-ins for absent WW types.
 
-The fragment holds inert stand-ins (inside namespace ww) for Wind Waker actors
-and systems that don't exist in Twilight Princess (the ship, Bokoblins, ...).
+Output: mod/src/ww_link/player_unit/engine/ww_absent.gen.inc. The fragment
+holds inert stand-ins (inside namespace ww) for Wind Waker actors and systems
+that don't exist in Twilight Princess (the ship, Bokoblins, ...).
 Each class keeps the member function names from its zeldaret/tww header; every
 method accepts any arguments and returns a neutral value. The player code
 reaches these only through pointers that are always NULL in TP
@@ -17,7 +18,9 @@ import re
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TWW = os.path.join(os.path.dirname(HERE), "tww", "include")
-OUT = os.path.join(HERE, "mod", "src", "ww", "compat", "ww_absent.gen.inc")
+OUT = os.path.join(
+    HERE, "mod", "src", "ww_link", "player_unit", "engine", "ww_absent.gen.inc"
+)
 
 # class name -> (tww header, base in TP)
 CLASSES = {

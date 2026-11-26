@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Patches the vendored Wind Waker player code in mod/ww/tww for TP's engine.
+"""Patches the vendored Wind Waker player code for TP's engine.
 
-Source-level adaptations of the vendored tww player code (mod/ww/tww) to
-Dusklight's (TP's) engine, where a compat definition in mod/src/ww/compat can't
-do it (member names of TP classes, forward declarations that would hide TP
-classes). Each rule is a regex with the reason; the script is idempotent and
-the result is committed, so `git log -p mod/ww/tww` shows every change.
+Source-level adaptations of the vendored tww player code (mod/third_party/tww)
+to Dusklight's (TP's) engine, where a compat definition in
+mod/src/ww_link/player_unit can't do it (member names of TP classes, forward
+declarations that would hide TP classes). Each rule is a regex with the
+reason; the script is idempotent and the result is committed, so
+`git log -p -- mod/ww/tww mod/third_party/tww` shows every change (the tree
+was mod/ww/tww before the folder rename).
 
 Each entry of RULES is a tuple (pattern, replacement, reason) or (pattern,
 replacement, reason, file name); a rule with a file name applies to that file
 only. The rules run in table order with re.M over every .cpp, .inc and .h file
-directly in mod/ww/tww/src and mod/ww/tww/include, except d_particle.*. Many
-rules match text that other rules wrote, some only on a later run: the order of
-the table matters, and a rebuild from the verbatim sources needs several runs.
+directly in mod/third_party/tww/src and mod/third_party/tww/include, except
+d_particle.*. Many rules match text that other rules wrote, some only on a
+later run: the order of the table matters, and a rebuild from the verbatim
+sources needs several runs.
 
 Usage:
 
@@ -30,7 +33,7 @@ import re
 ROOT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "mod",
-    "ww",
+    "third_party",
     "tww",
 )
 
@@ -38,15 +41,15 @@ ROOT = os.path.join(
 # line 1282), and re-wrapping a rule's text by hand could change what it does.
 # pylint: disable=line-too-long
 RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
-    # TP's push/pull walls (turning switches, blocks; ww_sw_turn.inc): TP offers
-    # "Grab" within 51 of one even when he isn't walking into it; WW's
+    # TP's push/pull walls (turning switches, blocks; switch_turn.inc): TP
+    # offers "Grab" within 51 of one even when he isn't walking into it; WW's
     # front-wall check gave up without a wall hit
     (
         r"    if \(!mAcch\.ChkWallHit\(\) && !checkModeFlg\(ModeFlg_HOOKSHOT \| ModeFlg_PUSHPULL\)\) \{",
         r"    if (!mAcch.ChkWallHit() && !checkModeFlg(ModeFlg_HOOKSHOT | ModeFlg_PUSHPULL) && !ZmPushWallNear(this)) { // [zeldamix] TP push walls",
         "push wall grab within reach",
     ),
-    # TP's turning switches (ww_sw_turn.inc): WW's front-wall check takes the
+    # TP's turning switches (switch_turn.inc): WW's front-wall check takes the
     # TOPMOST of its three wall lines that hits; at a TP turn-switch handle (a
     # short block) that line can hit a sloped/top polygon as the handle wobbles
     # while charging, and the push dropped (or no Grab showed). While
@@ -68,8 +71,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # Ledges: WW climbs up to 170, TP Link up to 250 (TP's levels need it). User
     # 2026-10-17: WW's climbs up to 170, and 170-250 a hop and climb: WW's
     # jump-and-hang (type 9) with a real hop for the extra height
-    # (ww_climb.inc). setFrontWallType looks up to ZmLedgeMax (250 on foot)
-    # ...
+    # (high_ledge_climb.inc). setFrontWallType looks up to ZmLedgeMax (250 on
+    # foot) ...
     (
         r"m_HIO->mWallCatch\.m\.field_0x18",
         "ZmLedgeMax(this)",
@@ -77,7 +80,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # ... and the step (small jump) limit: WW's 75 empty-handed, TP's step rule
     # while carrying (TP Link steps up to 100 with a load: the Snowpeak cannon's
-    # 76 loading step for "Insert"; ww_climb.inc ZmStepMax)
+    # 76 loading step for "Insert"; high_ledge_climb.inc ZmStepMax)
     (
         r"m_HIO->mWallCatch\.m\.field_0xC\b",
         "ZmStepMax(this)",
@@ -86,14 +89,14 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # Knock-back from a TP hit: WW's speed = |hit vector| * rate + base,
     # uncapped; a TP Deku Baba's bite hands over its hidden collider's jump
     # (~36000) -> speed 1815, 50 s stuck. TP caps at its max run speed
-    # (procDamageInit; ww_knock.inc)
+    # (procDamageInit; knock_back.inc)
     (
         r"(mNormalSpeed =\s*\(m_HIO->mDam\.mDamage\.m\.field_0x[0-9A-Fa-f]+ \* damage_vec->absXZ\(\)\) \+\s*m_HIO->mDam\.mDamage\.m\.field_0x[0-9A-Fa-f]+;)(?! ZmKnockCap)",
         r"\1 ZmKnockCap(this); // [zeldamix] TP's knock speed cap",
         "knock speed TP cap",
     ),
     # ... but the guard slips (critic r1, D59) follow TP's guard-slip rule
-    # instead: TP's speed per attack class and TP's slow-down (ww_knock.inc
+    # instead: TP's speed per attack class and TP's slow-down (knock_back.inc
     # ZmGuardSlipTp), after WW's own values are set (its poses stay)
     (
         r"( ZmKnockCap\(this\); // \[zeldamix\] TP's knock speed cap)(?=\r?\n\s+mProcVar0\.m34D0 = m_HIO->m(?:Nockback|Guard)\.m\.field_0x2;)",
@@ -132,7 +135,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "no fall mid hop",
     ),
     # The Zora Armor under water (user 2026-10-17: swim freely like TP Link,
-    # TP's logic; ww_zoraswim.inc): under the surface TP's pitch / speed /
+    # TP's logic; zora_armor_swim.inc): under the surface TP's pitch / speed /
     # buoyancy / surfacing instead of WW's buoyancy ...
     (
         r"(BOOL daPy_lk_c::changeSwimUpProc\(\) \{\r?\n)(?!    if \(const int zr)",
@@ -156,7 +159,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # WW's actor toon colours (lit K0, shade C0) tint his particles (grass,
     # water, fan wind); TP lights actors with GX lights and has none (its
     # TevColor/TevKColor are TEV add registers, ~0, which drew them black):
-    # ww_engine.inc ZmActorK0/c0, the daylight pair the toon smoke uses.
+    # ww_engine_calls.inc ZmActorK0/c0, the daylight pair the toon smoke uses.
     (
         r"tevStr\.mColorK0\b",
         "ZmActorK0()",
@@ -505,8 +508,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "u32 heapSize = 0x2C0000; // [zeldamix] x4 for HD models",
         "HD model size",
     ),
-    # The bridge (mod/src/ww/compat/ww_body.inc) reads the body's model and
-    # state fields.
+    # The bridge (mod/src/ww_link/player_unit/moves/body.inc) reads the body's
+    # model and state fields.
     (
         r"^private:(\r?)$",
         r"public: // [zeldamix] bridge reads fields (was private)\1",
@@ -521,7 +524,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "HD eye shapes",
     ),
     # Slopes: TP's maps expect TP's slide rule (steep untagged ground slides),
-    # see bridge.cc.
+    # see tp_bridge.cc.
     (
         r"if \(iVar2 != NULL && dComIfG_Bgsp\(\)->GetGroundCode\(mAcch\.m_gnd\) != 8 && iVar3 == 1\) \{",
         "if (iVar2 != NULL && ::zm::WwTpSlideGround(iVar2->GetNP()->y, dComIfG_Bgsp()->GetGroundCode(mAcch.m_gnd), iVar3)) { // [zeldamix] TP's slide rule",
@@ -750,9 +753,9 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "his hit sound types in TP's numbering",
     ),
     (r"dKy_getEnvlight\(\)\.", "dKy_getEnvlight()->", "TP returns a pointer"),
-    # Hosted actors (ww/compat/ww_actors.inc): WW code deletes and finds actors
-    # through ww:: versions; TP's same-signature ones would also be found by
-    # argument lookup, so qualify.
+    # Hosted actors (ww_link/player_unit/ww_items/hosted_item_actors.inc): WW
+    # code deletes and finds actors through ww:: versions; TP's same-signature
+    # ones would also be found by argument lookup, so qualify.
     (
         r"(?<![:\w])fopAcM_(delete|SearchByID)\(",
         r"::ww::fopAcM_\1(",
@@ -806,7 +809,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # TP's other objects (signs and the like) are group 0x10 (TP's own sword and
     # arrow attacks set 0x1B: 0x2 | 0x8 | 0x10), so with WW's bits his sword,
     # arrows and boomerang never hit them (user: the sign took no sword or arrow
-    # hits, 2026-10-14). ww_engine.inc kZmTpAtVsOther / kZmTpAtGrpAll.
+    # hits, 2026-10-14). ww_engine_calls.inc kZmTpAtVsOther / kZmTpAtGrpAll.
     (
         r"(?<![:\w])cCcD_AtSPrm_VsOther_e\b",
         "kZmTpAtVsOther",
@@ -818,7 +821,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "TP attack group: all",
     ),
     # First-person bow (Wind Waker HD look): his arms are bent and stretched for
-    # the camera (ww_body.inc ZmFpArmPose), after WW's own joint adjustments.
+    # the camera (body.inc ZmFpArmPose), after WW's own joint adjustments.
     (
         r"(\n    \}\n)(    return true;\n\}\n\n/\* 80103A88-80103AAC)",
         r"\1    ZmFpArmPose(this, i_jointNo, i_transInfo, i_quat);  // [zeldamix] first-person bow arms\n\2",
@@ -826,8 +829,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # His hookshot's chain: tww draws it from geometry, texture and a material
     # display list it extracts from the game binary; the link draw is rebuilt in
-    # ww_gx.inc (ZmHookshotChainDraw) with HD's chain texture (converter:
-    # ProgramTexture chainS3TC).
+    # item_actor_gx.inc (ZmHookshotChainDraw) with HD's chain texture
+    # (converter: ProgramTexture chainS3TC).
     (
         r"^(l_matDL__d_hookshot\(l_chainS3TCTEX\);)",
         r"// \1 [zeldamix] rebuilt: ZmHookshotChainDraw",
@@ -853,10 +856,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # what a shot of his takes hold of, by TP's rule
     # (d_a_alink_hook.inc:249-271): the nearest hit, none on a shielded part (it
-    # bounces back) or a part TP's Clawshot goes through: ww_hookactor.inc
+    # bounces back) or a part TP's Clawshot goes through: hookshot_on_actors.inc
     (
         r"mSightCps\.SetAtHitCallback\(NULL\);",
-        "mSightCps.SetAtHitCallback(ZmHookshotShotHit); // [zeldamix] TP's hit rule (ww_hookactor.inc)",
+        "mSightCps.SetAtHitCallback(ZmHookshotShotHit); // [zeldamix] TP's hit rule (hookshot_on_actors.inc)",
         "hookshot shot callback",
     ),
     (
@@ -875,7 +878,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "hookshot shot hit decls",
     ),
     # TP's Clawshot turns after a locked target in flight (checkChaseHookshot,
-    # d_a_alink_hook.inc:363, 1080-1087): ww_hookactor.inc
+    # d_a_alink_hook.inc:363, 1080-1087): hookshot_on_actors.inc
     (
         r"(?<!ZmHookshotChaseStart\(\); )mSightCps\.SetAtHitCallback\(ZmHookshotShotHit\);",
         "ZmHookshotChaseStart(); mSightCps.SetAtHitCallback(ZmHookshotShotHit);",
@@ -908,8 +911,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # His hookshot hang (TP's Clawshot puzzles: hang on a wall target, aim, fire
     # at the next; WW's hookshot drops him on arrival): a proc added to WW's
-    # table (ww/compat/ww_hookhang.inc), entered where WW's hookshot flight
-    # would drop him.
+    # table (ww_link/player_unit/ww_items/hookshot_hang.inc), entered where WW's
+    # hookshot flight would drop him.
     (
         r"(        daPyProc_DEMO_ICE_SLIP_e = 0xDA,)(\r?\n)(?!\s+daPyProc_ZM_HOOKSHOT_WALL_e)",
         r"\1\2        daPyProc_ZM_HOOKSHOT_WALL_e = 0xDB, // [zeldamix] hookshot wall hang\2        daPyProc_ZM_SWITCH_HANG_e = 0xDC, // [zeldamix] TP hang switch\2",
@@ -922,7 +925,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procHookshotFly\(\);)(\r?\n)(?!\s+BOOL procZmHookshotWall_init)",
-        r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)\2    BOOL procZmHookshotWall();\2    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (ww_hookhang.inc)\2    BOOL procZmSwitchHang();\2",
+        r"\1\2    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (hookshot_hang.inc)\2    BOOL procZmHookshotWall();\2    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (hookshot_hang.inc)\2    BOOL procZmSwitchHang();\2",
         "hookshot hang decls",
     ),
     (
@@ -932,7 +935,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # His hookshot ceiling hang (TP's Clawshot roof targets: hang below, turn,
     # fire at the next; user: WW's rope poses): a third added proc
-    # (ww_hookhang.inc procZmHookshotRoof).
+    # (hookshot_hang.inc procZmHookshotRoof).
     (
         r"(        daPyProc_ZM_SWITCH_HANG_e = 0xDC, // \[zeldamix\] TP hang switch)(\r?\n)(?!\s+daPyProc_ZM_HOOKSHOT_ROOF_e)",
         r"\1\2        daPyProc_ZM_HOOKSHOT_ROOF_e = 0xDD, // [zeldamix] hookshot ceiling hang\2",
@@ -945,11 +948,11 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmSwitchHang\(\);)(\r?\n)(?!\s+BOOL procZmHookshotRoof_init)",
-        r"\1\2    BOOL procZmHookshotRoof_init(); // [zeldamix] hookshot ceiling hang (ww_hookhang.inc)\2    BOOL procZmHookshotRoof();\2",
+        r"\1\2    BOOL procZmHookshotRoof_init(); // [zeldamix] hookshot ceiling hang (hookshot_hang.inc)\2    BOOL procZmHookshotRoof();\2",
         "hookshot roof decls",
     ),
     # TP's monkey bars (vine ceilings, GetMonkeyBarsCode: TP's roof hang procs
-    # 0x86-0x8A): user chose climbing them with WW's poses (ww_hookhang.inc
+    # 0x86-0x8A): user chose climbing them with WW's poses (hookshot_hang.inc
     # procZmRoofHang).
     (
         r"(        daPyProc_ZM_HOOKSHOT_ROOF_e = 0xDD, // \[zeldamix\] hookshot ceiling hang)(\r?\n)(?!\s+daPyProc_ZM_ROOF_HANG_e)",
@@ -963,18 +966,18 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmHookshotRoof\(\);)(\r?\n)(?!\s+BOOL procZmRoofHang_init)",
-        r"\1\2    BOOL procZmRoofHang_init(const cXyz&); // [zeldamix] TP monkey bars (ww_hookhang.inc)\2    BOOL procZmRoofHang();\2",
+        r"\1\2    BOOL procZmRoofHang_init(const cXyz&); // [zeldamix] TP monkey bars (hookshot_hang.inc)\2    BOOL procZmRoofHang();\2",
         "monkey bars decls",
     ),
     # Up a vine wall into TP's monkey bars (TP changeClimbMoveProc: forward with
     # monkey bars just above -> procClimbToRoof -> roof hang): checked before
-    # WW's climb up (ww_hookhang.inc).
+    # WW's climb up (hookshot_hang.inc).
     (
         r"(    if \(mStickDistance > 0\.05f\) \{\r?\n        mDirection = getClimbDirectionFromAngle\(\);\r?\n        )if \(mDirection == DIR_FORWARD \|\| mDirection == DIR_BACKWARD\) \{",
         r"\1if (mDirection == DIR_FORWARD && ZmClimbToMonkeyBars(this)) {\n            // [zeldamix] onto TP's monkey bars\n        } else if (mDirection == DIR_FORWARD || mDirection == DIR_BACKWARD) {",
         "climb onto monkey bars",
     ),
-    # His bombs are TP's bomb actor (ww_bomb.inc; user: TP logic, WW handling
+    # His bombs are TP's bomb actor (bombs.inc; user: TP logic, WW handling
     # and look): created where WW created its own, counted from the TP item on
     # that button, and known by TP's name in his grab.
     (
@@ -1007,7 +1010,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "fopAcM_GetName(grab_actor) == ::fpcNm_NBOMB_e /* [zeldamix] TP's bomb */",
         "grab bomb is TP's",
     ),
-    # Setting a TP bombling down (user: WW's put-down animation; ww_bomb.inc
+    # Setting a TP bombling down (user: WW's put-down animation; bombs.inc
     # procZmBombPut).
     (
         r"(        daPyProc_ZM_ROOF_HANG_e = 0xDE, // \[zeldamix\] TP monkey bars)(\r?\n)(?!\s+daPyProc_ZM_BOMB_PUT_e)",
@@ -1021,10 +1024,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmRoofHang\(\);)(\r?\n)(?!\s+BOOL procZmBombPut_init)",
-        r"\1\2    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (ww_bomb.inc)\2    BOOL procZmBombPut();\2",
+        r"\1\2    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (bombs.inc)\2    BOOL procZmBombPut();\2",
         "bombling put decls",
     ),
-    # TP's Lantern swing (user: WW's bottle side swing; ww_lantern.inc
+    # TP's Lantern swing (user: WW's bottle side swing; lantern.inc
     # procZmLanternSwing).
     (
         r"(        daPyProc_ZM_BOMB_PUT_e = 0xDF, // \[zeldamix\] sets a TP bombling down)(\r?\n)(?!\s+daPyProc_ZM_LANTERN_SWING_e)",
@@ -1038,17 +1041,17 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmBombPut\(\);)(\r?\n)(?!\s+BOOL procZmLanternSwing_init)",
-        r"\1\2    BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (ww_lantern.inc)\2    BOOL procZmLanternSwing();\2",
+        r"\1\2    BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (lantern.inc)\2    BOOL procZmLanternSwing();\2",
         "lantern swing decls",
     ),
-    # TP's Lantern on X/Y (no WW item): taken out / swung (ww_lantern.inc
+    # TP's Lantern on X/Y (no WW item): taken out / swung (lantern.inc
     # ZmLanternButton)
     (
         r"(BOOL daPy_lk_c::checkNewItemChange\(u8 i_itemBtn\) \{)(\r?\n)(?!\s+if \(int zl)",
         r"\1\2    if (int zl = ZmLanternButton(this, i_itemBtn); zl >= 0) return zl; // [zeldamix] TP's Lantern\2",
         "lantern button",
     ),
-    # A "Put away": TP puts the lantern out first (ww_lantern.inc
+    # A "Put away": TP puts the lantern out first (lantern.inc
     # ZmLanternPutAway)
     (
         r"(if \(dComIfGp_getDoStatus\(\) == dActStts_PUT_AWAY_e\) \{\r?\n\s+)setAnimeUnequip\(\);",
@@ -1075,9 +1078,9 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"bootModel->setAnmMtx(bootsJointIdx+1, mpCLModel->getAnmMtx(CL_JNT_\g<1>TOE_JNT_e)); // [zeldamix] HD piece order",
         "HD boots piece order (C)",
     ),
-    # TP's Iron Boots under water (ww_bootswater.inc): with them on he walks the
-    # bottom instead of swimming (WW took them off), and only TP's water items
-    # work there
+    # TP's Iron Boots under water (iron_boots_underwater.inc): with them on he
+    # walks the bottom instead of swimming (WW took them off), and only TP's
+    # water items work there
     (
         r"(BOOL daPy_lk_c::changeSwimProc\(\) \{\r?\n    BOOL res;\r?\n    cXyz local_18;\r?\n)(?!\s+if \(ZmBootsNoSwim)",
         r"\1    if (ZmBootsNoSwim(this)) return FALSE; // [zeldamix] TP's Iron Boots: he walks the bottom\n",
@@ -1088,9 +1091,9 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2    if (!ZmBootsWaterItemOk(this, i_itemBtn)) return FALSE; // [zeldamix] TP: only water items under water\2",
         "boots: water items",
     ),
-    # TP's Iron Boots on magnets (ww_magne.inc): held by a magnet, his step goes
-    # onto the surface instead of his flat ground check; his model turns with
-    # it; the magnet takes hold on the ground
+    # TP's Iron Boots on magnets (iron_boots_magnets.inc): held by a magnet, his
+    # step goes onto the surface instead of his flat ground check; his model
+    # turns with it; the magnet takes hold on the ground
     (
         r"(mAcch\.ClrGroundHit\(\);\r?\n    )(if \(mCurProc != daPyProc_ZM_HOOKSHOT_ROOF_e && mCurProc != daPyProc_ZM_ROOF_HANG_e\) mAcch\.CrrPos)",
         r"\1if (ZmMagneMove(this, sp14)) {} else // [zeldamix] TP's magnets\n    \2",
@@ -1118,7 +1121,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmBottleGet\(\);)(\r?\n)(?!\s+BOOL procZmMagneFly_init)",
-        r"\1\2    BOOL procZmMagneFly_init(); // [zeldamix] TP electromagnets (ww_magne.inc)\2    BOOL procZmMagneFly();\2",
+        r"\1\2    BOOL procZmMagneFly_init(); // [zeldamix] TP electromagnets (iron_boots_magnets.inc)\2    BOOL procZmMagneFly();\2",
         "magnet fly decls",
     ),
     # on a magnet (or pulled to one) his flat ground check doesn't run: its 'no
@@ -1144,7 +1147,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "magnet: wall/ceiling X boots off",
     ),
     # TP's bottles (user: TP contents and rules, WW animations and look;
-    # ww_bottle.inc)
+    # bottles.inc)
     (
         r"(        daPyProc_ZM_LANTERN_SWING_e = 0xE0, // \[zeldamix\] TP lantern swing)(\r?\n)(?!\s+daPyProc_ZM_BOTTLE_DRINK_e)",
         r"\1\2        daPyProc_ZM_BOTTLE_DRINK_e = 0xE1, // [zeldamix] TP bottle drink\2        daPyProc_ZM_BOTTLE_OPEN_e = 0xE2, // [zeldamix] TP bottle open\2",
@@ -1158,7 +1161,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmLanternSwing\(\);)(\r?\n)(?!\s+BOOL procZmBottleDrink_init)",
-        r"\1\2    BOOL procZmBottleDrink_init(int btn); // [zeldamix] TP bottles (ww_bottle.inc)\2    BOOL procZmBottleDrink();\2"
+        r"\1\2    BOOL procZmBottleDrink_init(int btn); // [zeldamix] TP bottles (bottles.inc)\2    BOOL procZmBottleDrink();\2"
         r"    BOOL procZmBottleOpen_init(int btn);\2    BOOL procZmBottleOpen();\2",
         "bottle decls",
     ),
@@ -1184,7 +1187,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "bottle button",
     ),
     # TP's boomerang flies on through where its current target was when the gale
-    # caught it (ww_actors.inc ZmBoomerangHoldAim; TP d_a_boomerang.cpp
+    # caught it (hosted_item_actors.inc ZmBoomerangHoldAim; TP d_a_boomerang.cpp
     # moveLineCallback: 10 frames to its eyePos).
     (
         r"(    \} else \{\r?\n)(        for \(int i = mCurLockIdx; i < mLockCnt; i\+\+\) \{\r?\n            if \(mLockActors\[i\] != NULL\) \{\r?\n                mTargetPos = mLockActors\[i\]->eyePos;)",
@@ -1195,7 +1198,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # each target it reaches (at speed 40) and only heads home after the last
     # one's (d_a_boomerang.cpp procMove field_0x957): a carried bomb meets the
     # enemy then. WW's reach and return checks wait for that hold
-    # (ww_actors.inc).
+    # (hosted_item_actors.inc).
     (
         r"if \(dist < speedF \|\| \(mCps\.ChkAtHit\(\) && mCps\.GetAtHitAc\(\) == mLockActors\[mCurLockIdx\]\)\) \{",
         "if (!ZmBoomerangHolding(this) && (dist < speedF || (mCps.ChkAtHit() && mCps.GetAtHitAc() == mLockActors[mCurLockIdx]))) { // [zeldamix] TP's hold",
@@ -1214,7 +1217,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # TP's R lock while aiming the boomerang (user: both WW's auto-lock and TP's
     # R): R locks the spot the aim dot is on when it is on the ground or a wall
     # (TP d_a_boomerang.cpp: m_lockActorsPositions); spot locks are flown to and
-    # marked like WW's actor locks (ww_actors.inc).
+    # marked like WW's actor locks (hosted_item_actors.inc).
     (
         r"(                )checkSightLine\(boomerang->getFlyMax\(\), &sight\);(\r?\n)(                mSightPacket\.setPos\(&sight\);)(\r?\n)",
         r"\1const BOOL sightBg = checkSightLine(boomerang->getFlyMax(), &sight); // [zeldamix]\2\3\4\1ZmBoomerangRLock(boomerang, sight, sightBg); // [zeldamix] TP's R lock\4",
@@ -1239,7 +1242,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1            color0.g = color1.g = ZmBoomerangMarkRed(i) ? 0x28 : 0xFF; // [zeldamix] R spot locks red\n            color0.b = color1.b = ZmBoomerangMarkRed(i) ? 0x28 : 0x32;\n\2",
         "boomerang spot marks red",
     ),
-    # TP's Double Clawshot: shots alternate hands (ww_hookhang.inc). The chain
+    # TP's Double Clawshot: shots alternate hands (hookshot_hang.inc). The chain
     # leaves the firing hand.
     (
         r"cMtx_multVec\(mpCLModel->getAnmMtx\(CL_JNT_CL_LHANDA_e\), &hookshot_root, &mHookshotRootPos\);",
@@ -1347,7 +1350,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "static_cast<daArrow_c*>(ZmActorOfOwner(i_this))->_atHit( /* [zeldamix] owner is TP's arrow */",
         "arrow hit owner",
     ),
-    # Item aiming: the GameCube camera's stick turn (ww_engine.inc
+    # Item aiming: the GameCube camera's stick turn (ww_engine_calls.inc
     # ZmCalcSubjectAngle); TP's camera follows Link.
     (
         r"bVar1 = dCam_getBody\(\)->CalcSubjectAngle\(&local_16, &local_18\);",
@@ -1373,7 +1376,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # Boomerang lock-on callback: TP's collision passes the collider's owner,
     # which is TP's Gale Boomerang process his boomerang runs in
-    # (ww_actors.inc), not WW's boomerang itself.
+    # (hosted_item_actors.inc), not WW's boomerang itself.
     (
         r"\(\(daBoomerang_c\*\)i_actor\)->rockLineCallback\(i_hit\);",
         "((daBoomerang_c*)ZmActorOfOwner(i_actor))->rockLineCallback(i_hit); // [zeldamix] owner is TP's boomerang",
@@ -1381,7 +1384,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # Boomerang trail and lock-on sight: their material/geometry display lists
     # are extracted from the game binary by tww (not in the source); rebuilt as
-    # GX calls (ww/compat/ww_gx.inc).
+    # GX calls (ww_link/player_unit/engine/item_actor_gx.inc).
     (
         r"GXCallDisplayList\(l_matDL, 0x80\);",
         "ZmBoomerangBlurMaterial(); // [zeldamix] display list as GX calls",
@@ -1473,14 +1476,14 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "throw lock-on",
     ),
     # Lift (A at an actor offering carrying): TP Link's rule for "Lift"
-    # (ww_grab.inc ZmWwLiftable: what TP Link lifts; no prompt for TP's goat
-    # catch, pick-ups, insects, call grass, cats)
+    # (grab_and_lift.inc ZmWwLiftable: what TP Link lifts; no prompt for TP's
+    # goat catch, pick-ups, insects, call grass, cats)
     (
         r"if \(!fopAcM_CheckStatus\(mpAttnActorA, fopAcStts_CARRY_e\)(?: && ZmWwLiftable\((?:this, )?mpAttnActorA\))?\) \{[^\r\n]*",
         "if (!fopAcM_CheckStatus(mpAttnActorA, fopAcStts_CARRY_e) && ZmWwLiftable(this, mpAttnActorA)) { // [zeldamix] TP Link's lift rule",
         "lift: TP Link's lift rule",
     ),
-    # His grab reads TP's carry classes, not WW's status bits (ww_grab.inc
+    # His grab reads TP's carry classes, not WW's status bits (grab_and_lift.inc
     # ZmGrabStts: heavy = TP HEAVY, strain + rebound = TP's recoil set); TP
     # Link needs no Power Bracelets
     (
@@ -1505,17 +1508,17 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     (
         r"(BOOL daPy_lk_c::checkNextActionGrab\(\) \{\r?\n    fopAc_ac_c\* grab_actor = mActorKeepGrab\.getActor\(\);\r?\n"
         r"    if \(grab_actor == NULL\) \{\r?\n        return false;\r?\n    \}(\r?\n))(?!    return ZmCarryNextAction)",
-        r"\1    return ZmCarryNextAction(this); // [zeldamix] TP's carry controls (ww_grab.inc)\2",
+        r"\1    return ZmCarryNextAction(this); // [zeldamix] TP's carry controls (grab_and_lift.inc)\2",
         "grab: TP carry controls",
     ),
     # TP's throw: TP's speeds, the load set off ahead and pitched at the Z
-    # target (ww_grab.inc ZmTpGrabThrow)
+    # target (grab_and_lift.inc ZmTpGrabThrow)
     (
         r"(        grab_actor->speed\.y = m_HIO->mGrab\.m\.field_0x88;(\r?\n))(?!        ZmTpGrabThrow)",
-        r"\1        ZmTpGrabThrow(this, grab_actor); // [zeldamix] TP's throw (ww_grab.inc)\2",
+        r"\1        ZmTpGrabThrow(this, grab_actor); // [zeldamix] TP's throw (grab_and_lift.inc)\2",
         "grab: TP throw",
     ),
-    # TP's slow walk with big pots, barrels and heavy loads (ww_grab.inc
+    # TP's slow walk with big pots, barrels and heavy loads (grab_and_lift.inc
     # ZmCarrySpeed)
     (
         r"(        dVar10 = mStickDistance \* \(mMaxNormalSpeed \* mStickDistance\);(\r?\n)    \}\r?\n)(?!    dVar10 = ZmCarrySpeed)",
@@ -1530,9 +1533,9 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1m35C8 = 38.0f; // [zeldamix] TP's bomb put reach (d_a_alink.cpp:14296)",
         "grab: TP bomb put reach",
     ),
-    # TP's Iron Boots on a magnetic strip (ww_magne.inc): stopped at its edge on
-    # a wall / ceiling, his speed toward it is capped as TP's setNormalSpeedF
-    # (FLG1_UNK_20000000)
+    # TP's Iron Boots on a magnetic strip (iron_boots_magnets.inc): stopped at
+    # its edge on a wall / ceiling, his speed toward it is capped as TP's
+    # setNormalSpeedF (FLG1_UNK_20000000)
     (
         r"(    dVar10 = ZmCarrySpeed\(this, dVar10\); // \[zeldamix\] TP's slow carry)(\r?\n)(?!    dVar10 = ZmMagneEdgeSpeed)",
         r"\1\2    dVar10 = ZmMagneEdgeSpeed(this, dVar10); // [zeldamix] TP's magnet strip edge\2",
@@ -1546,7 +1549,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "magnet: stick",
     ),
     # A bomb's blast on him: TP's amount (2, 1 in the Palace of Twilight;
-    # ww_bomb.inc ZmTpBombDamage), not WW's 1
+    # bombs.inc ZmTpBombDamage), not WW's 1
     (
         r"(mCyl\.GetTgHitGObj\(\)->GetAtType\(\) == AT_TYPE_BOMB\) \{\r?\n            damage = )1;",
         r"\1int(ZmTpBombDamage()); // [zeldamix] TP's bomb damage",
@@ -1554,38 +1557,38 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # Iron Boots under water: TP's posMove doesn't multiply gravity / max fall
     # for heavy there (d_a_alink.cpp:13156 !FLG0_WATER_IN_MOVE;
-    # ww_bootswater.inc ZmBootsWater) - procs with their own gravity (large
-    # damage) got x2.25
+    # iron_boots_underwater.inc ZmBootsWater) - procs with their own gravity
+    # (large damage) got x2.25
     (
         r"(    f32 f1 = speed\.y;\r?\n    if \(checkHeavyStateOn\(\))\) \{",
         r"\1 && !ZmBootsWater(this)) { // [zeldamix] TP: not under water",
         "boots: no heavy gravity under water",
     ),
-    # TP's call grass (Obj_Yobikusa, ww_whistle.inc): "Pick" by it, A picks a
+    # TP's call grass (Obj_Yobikusa, call_grass.inc): "Pick" by it, A picks a
     # reed (TP's whistle procs run)
     (
         r"(            if \(spActionTrigger\(\) && dComIfGp_getRStatus\(\) == dActStts_GRAB_e\) \{\r?\n"
         r"                return procPushPullWait_init\(1\);\r?\n            \})(\r?\n)(?!\s+if \(ZmWhistleCheck)",
-        r"\1\2            if (ZmWhistleCheck(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)\2",
+        r"\1\2            if (ZmWhistleCheck(this)) return true; // [zeldamix] TP's call grass: A picks a reed (call_grass.inc)\2",
         "call grass pick",
     ),
-    # TP's X / Y item show (TP orderTalk; ww_cs_handoff.inc): a TP trade item on
+    # TP's X / Y item show (TP orderTalk; item_handoff.inc): a TP trade item on
     # X / Y pressed by one who takes it starts TP's DEFAULT_TALK_XY (WW's own X
     # / Y talk lists stay empty: none in TP)
     (
         r"(        fopAcM_orderTalkEvent\(this, mpAttnActorA\);\r?\n        return true;\r?\n    \})(\r?\n)(?!\s+if \(ZmTradeTalk)",
-        r"\1\2    if (ZmTradeTalk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)\2",
+        r"\1\2    if (ZmTradeTalk(this)) return true; // [zeldamix] TP's X / Y trade item shown (item_handoff.inc)\2",
         "trade item show",
     ),
     # TP's Z: Midna call (TP orderTalk -> orderZTalk after the trade items;
-    # ww_midnacall.inc)
+    # midna_call.inc)
     (
         r"(    if \(ZmTradeTalk\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(ZmMidnaZtalk)",
-        r"\1\2    if (ZmMidnaZtalk(this)) return true; // [zeldamix] TP's Z: Midna call (ww_midnacall.inc)\2",
+        r"\1\2    if (ZmMidnaZtalk(this)) return true; // [zeldamix] TP's Z: Midna call (midna_call.inc)\2",
         "midna z talk",
     ),
     # TP's Slingshot as his bow (user 2026-10-16: TP's model toon-lit, WW's bow
-    # moves, TP's seed and rules; ww_sling.inc). The model and its band
+    # moves, TP's seed and rules; slingshot.inc). The model and its band
     # animations replace the bow's ...
     (
         r"(void daPy_lk_c::setBowModel\(\) \{)(\r?\n)(?!    if \(ZmSlingSetModel)",
@@ -1605,7 +1608,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # An item animation with fewer joints than the model (HD's cutfms animates
     # the thrust effect's one bone, not the sword) read the sword's other joints
     # past its tracks: NaN blade after a thrust (user). The model keeps its bind
-    # pose instead (ww_sling.inc ZmItemAnimEntry).
+    # pose instead (slingshot.inc ZmItemAnimEntry).
     (
         r"mSwordAnim\.entry\((mpEquipItemModel|mpSwordModel1)->getModelData\(\), ",
         r"ZmItemAnimEntry(mSwordAnim, \1->getModelData(), ",
@@ -1638,7 +1641,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "ZmBowDrawSe(this); // [zeldamix] TP's slingshot sound for it",
         "slingshot draw sound",
     ),
-    # TP's fishing cast and wait (ww_rod.inc procZmFishCast; TP procFishingCast)
+    # TP's fishing cast and wait (fishing_rod.inc procZmFishCast; TP
+    # procFishingCast)
     (
         r"(        daPyProc_ZM_MAGNE_FLY_e = 0xE5, // \[zeldamix\] pulled up to a TP electromagnet)(\r?\n)(?!\s+daPyProc_ZM_FISH_CAST_e)",
         r"\1\2        daPyProc_ZM_FISH_CAST_e = 0xE6, // [zeldamix] TP fishing cast and wait\2",
@@ -1651,11 +1655,11 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmMagneFly\(\);)(\r?\n)(?!\s+BOOL procZmFishCast_init)",
-        r"\1\2    BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (ww_rod.inc)\2    BOOL procZmFishCast();\2",
+        r"\1\2    BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (fishing_rod.inc)\2    BOOL procZmFishCast();\2",
         "fish cast decls",
     ),
     # dev: holds one full-body animation (pose comparisons, ZM_DEV_ANIMFULL;
-    # ww_body.inc)
+    # body.inc)
     (
         r"(        daPyProc_ZM_FISH_CAST_e = 0xE6, // \[zeldamix\] TP fishing cast and wait)(\r?\n)(?!\s+daPyProc_ZM_DEV_POSE_e)",
         r"\1\2        daPyProc_ZM_DEV_POSE_e = 0xE7, // [zeldamix] dev: hold a pose\2",
@@ -1668,10 +1672,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmFishCast\(\);)(\r?\n)(?!\s+BOOL procZmDevPose_init)",
-        r"\1\2    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (ww_rod.inc)\2    BOOL procZmDevPose();\2",
+        r"\1\2    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (fishing_rod.inc)\2    BOOL procZmDevPose();\2",
         "dev pose decls",
     ),
-    # TP's Spinner ridden (ww_spinner.inc procZmSpinner; TP
+    # TP's Spinner ridden (spinner.inc procZmSpinner; TP
     # procSpinnerReady/Wait)
     (
         r"(        daPyProc_ZM_DEV_POSE_e = 0xE7, // \[zeldamix\] dev: hold a pose)(\r?\n)(?!\s+daPyProc_ZM_SPINNER_e)",
@@ -1685,7 +1689,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmDevPose\(\);)(\r?\n)(?!\s+BOOL procZmSpinner_init)",
-        r"\1\2    BOOL procZmSpinner_init(); // [zeldamix] TP Spinner (ww_spinner.inc)\2    BOOL procZmSpinner();\2",
+        r"\1\2    BOOL procZmSpinner_init(); // [zeldamix] TP Spinner (spinner.inc)\2    BOOL procZmSpinner();\2",
         "spinner decls",
     ),
     (
@@ -1700,7 +1704,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2    if (mCurProc == daPyProc_ZM_SPINNER_e) return daPyFace_TMABAC; // [zeldamix] TP's Spinner: focused\2",
         "spinner face",
     ),
-    # TP's Ball and Chain swing / throw / pull-back (ww_ironball.inc
+    # TP's Ball and Chain swing / throw / pull-back (ball_and_chain.inc
     # procZmIronBall)
     (
         r"(        daPyProc_ZM_SPINNER_e = 0xE8, // \[zeldamix\] TP Spinner ride)(\r?\n)(?!\s+daPyProc_ZM_IRONBALL_e)",
@@ -1714,11 +1718,11 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmSpinner\(\);)(\r?\n)(?!\s+BOOL procZmIronBall_init)",
-        r"\1\2    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ww_ironball.inc)\2    BOOL procZmIronBall();\2",
+        r"\1\2    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ball_and_chain.inc)\2    BOOL procZmIronBall();\2",
         "ironball decls",
     ),
-    # TP's Dominion Rod aim (ww_crod.inc): WW boomerang aim procs without the
-    # boomerang
+    # TP's Dominion Rod aim (dominion_rod.inc): WW boomerang aim procs without
+    # the boomerang
     (
         r"(        daPyProc_ZM_IRONBALL_e = 0xE9, // \[zeldamix\] TP Ball and Chain swing / throw)(\r?\n)(?!\s+daPyProc_ZM_CROD_SUBJECT_e)",
         r"\1\2        daPyProc_ZM_CROD_SUBJECT_e = 0xEA, // [zeldamix] TP Dominion Rod aim\2        daPyProc_ZM_CROD_MOVE_e = 0xEB, // [zeldamix] TP Dominion Rod aim, Z-locked\2",
@@ -1732,10 +1736,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmIronBall\(\);)(\r?\n)(?!\s+BOOL procZmCrodSubject_init)",
-        r"\1\2    BOOL procZmCrodSubject_init(); // [zeldamix] TP Dominion Rod (ww_crod.inc)\2    BOOL procZmCrodSubject();\2    BOOL procZmCrodMove_init();\2    BOOL procZmCrodMove();\2",
+        r"\1\2    BOOL procZmCrodSubject_init(); // [zeldamix] TP Dominion Rod (dominion_rod.inc)\2    BOOL procZmCrodSubject();\2    BOOL procZmCrodMove_init();\2    BOOL procZmCrodMove();\2",
         "crod decls",
     ),
-    # TP's Dominion Rod swing while it controls a statue (ww_crod.inc)
+    # TP's Dominion Rod swing while it controls a statue (dominion_rod.inc)
     (
         r"(        daPyProc_ZM_CROD_MOVE_e = 0xEB, // \[zeldamix\] TP Dominion Rod aim, Z-locked)(\r?\n)(?!\s+daPyProc_ZM_CROD_SWING_e)",
         r"\1\2        daPyProc_ZM_CROD_SWING_e = 0xEC, // [zeldamix] TP Dominion Rod swing (statue strikes)\2",
@@ -1751,7 +1755,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2    BOOL procZmCrodSwing_init(); // [zeldamix] TP Dominion Rod swing\2    BOOL procZmCrodSwing();\2",
         "crod swing decls",
     ),
-    # WW Link drawn in TP's events (ww_puppet.inc)
+    # WW Link drawn in TP's events (event_puppet.inc)
     (
         r"(        daPyProc_ZM_CROD_SWING_e = 0xEC, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_PUPPET_e)",
         r"\1\2        daPyProc_ZM_PUPPET_e = 0xED, // [zeldamix] WW Link drawn in TP's events\2",
@@ -1764,10 +1768,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmCrodSwing\(\);)(\r?\n)(?!\s+BOOL procZmPuppet_init)",
-        r"\1\2    BOOL procZmPuppet_init(); // [zeldamix] WW Link in TP's events (ww_puppet.inc)\2    BOOL procZmPuppet();\2",
+        r"\1\2    BOOL procZmPuppet_init(); // [zeldamix] WW Link in TP's events (event_puppet.inc)\2    BOOL procZmPuppet();\2",
         "puppet decls",
     ),
-    # As TP's event's stand-in (ww_puppet.inc) none of his own demo / dead /
+    # As TP's event's stand-in (event_puppet.inc) none of his own demo / dead /
     # damage / swim changes run: TP runs the event (WW's changeDemoProc read WW
     # event data TP doesn't have and crashed)
     (
@@ -1776,15 +1780,15 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "puppet no demo procs",
     ),
     # ... nor while WW's last blow (dProcLastCombo) plays for TP's finish on
-    # Ganondorf (ww_cs_duel.inc)
+    # Ganondorf (duel_demos.inc)
     (
         r"if \(!checkSpecialDemoMode\(\) && mCurProc != daPyProc_ZM_PUPPET_e\) \{ // \[zeldamix\] TP's event runs",
         "if (!checkSpecialDemoMode() && mCurProc != daPyProc_ZM_PUPPET_e && mCurProc != daPyProc_DEMO_LAST_COMBO_e) { // [zeldamix] TP's event runs",
         "puppet last blow",
     ),
     # Damage floors and walls: TP's rule (polygon argument bits 0x60,
-    # ww_engine.inc ZmTpDamagePoly), not WW's surface codes (TP's numbering
-    # made Link's house floor hurt him)
+    # ww_engine_calls.inc ZmTpDamagePoly), not WW's surface codes (TP's
+    # numbering made Link's house floor hurt him)
     (
         r"mAcch\.ChkGroundHit\(\) && \(\s*mCurrAttributeCode == dBgS_Attr_DAMAGE_e \|\|\s*mCurrAttributeCode == dBgS_Attr_ELECTRICITY_e\s*\)\)",
         "mAcch.ChkGroundHit() && ZmTpDamagePoly(mAcch.m_gnd) /* [zeldamix] TP's damage floors */)",
@@ -1800,9 +1804,9 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "if (ZmTpDamagePoly(*param_1)) { /* [zeldamix] TP's damage walls */\n            return dBgS_Attr_DAMAGE_e;",
         "tp damage wall",
     ),
-    # Lava and void floors: TP's rule (ww_engine.inc ZmTpLavaVoidCode: void
-    # = polygon argument 0x80, lava = attribute 6); TP's attribute 8 is ice,
-    # which WW read as void (Snowpeak's frozen floors)
+    # Lava and void floors: TP's rule (ww_engine_calls.inc ZmTpLavaVoidCode:
+    # void = polygon argument 0x80, lava = attribute 6); TP's attribute 8 is
+    # ice, which WW read as void (Snowpeak's frozen floors)
     (
         r"attributeCode = dComIfG_Bgsp\(\)->GetAttributeCode\(mLavaGndChk\);",
         "attributeCode = ZmTpLavaVoidCode(mLavaGndChk); // [zeldamix] TP's lava / void",
@@ -1814,13 +1818,13 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "tp lava void floor",
     ),
     # As TP's event's stand-in his animation's root motion doesn't move him (TP
-    # Link's does, ww_puppet.inc)
+    # Link's does, event_puppet.inc)
     (
         r"    if \(m34C2 == 1 \|\| m34C2 == 8 \|\| m34C2 == 9 \|\| m34C2 == 5\) \{",
         "    if ((m34C2 == 1 || m34C2 == 8 || m34C2 == 9 || m34C2 == 5) && mCurProc != daPyProc_ZM_PUPPET_e) { // [zeldamix] TP moves him",
         "puppet no root motion move",
     ),
-    # His head and eyes look where TP's event wants him to (ww_puppet.inc
+    # His head and eyes look where TP's event wants him to (event_puppet.inc
     # ZmPuppetLook: the item he gets)
     (
         r"(\r?\n    )if \(dComIfGp_checkPlayerStatus1\(0, daPyStts1_WIND_WAKER_CONDUCT_e\)\) \{(\r?\n        mDoMtx_multVec\(mpCLModel->getAnmMtx\(CL_JNT_CL_LHANDA_e\), &l_tact_top, &spA0\);)",
@@ -1828,7 +1832,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "puppet look",
     ),
     # ... with TP's sideways head limit while he looks at his talk partner
-    # (ww_headturn.inc)
+    # (head_turn.inc)
     (
         r"(?<!ZmNeckMaxH\(this, )m_HIO->mShip\.m\.field_0x0\b",
         "ZmNeckMaxH(this, m_HIO->mShip.m.field_0x0)",
@@ -1876,7 +1880,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "ironball heavy",
     ),
     # TP's Magic Armor out of rupees: heavy too (TP checkHeavyStateOn:
-    # checkMagicArmorHeavy; ww_magicarmor.inc)
+    # checkMagicArmorHeavy; magic_armor.inc)
     (
         r"\|\| ZmIronballOut\(\)\) /\* \[zeldamix\] TP's Ball and Chain \*/",
         "|| ZmIronballOut() || ZmMagicArmorHeavy()) /* [zeldamix] TP's Ball and Chain, Magic Armor */",
@@ -1894,7 +1898,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "ZmDamagePoint(this, amount); // [zeldamix] TP's setDamagePoint (Magic Armor, Zora weakness, damage settings)",
         "damage through TP with him",
     ),
-    # WW HD's Magic Armor glow on TP's Magic Armor (user; ww_magicarmor.inc
+    # WW HD's Magic Armor glow on TP's Magic Armor (user; magic_armor.inc
     # ZmMagicArmorGlow): setAuraEffect shows WW's magic armour (red aura,
     # shell) for it, without WW's magic drain
     (
@@ -1957,8 +1961,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"                if (checkModeFlg(ModeFlg_00000001) && !ZmIronballOut()) { // [zeldamix] TP's Ball and Chain: R nothing\1",
         "ironball no crouch",
     ),
-    # TP's Dominion Rod on X/Y (ww_crod.inc ZmCrodButton), after the Ball and
-    # Chain
+    # TP's Dominion Rod on X/Y (dominion_rod.inc ZmCrodButton), after the Ball
+    # and Chain
     (
         r"(    if \(int zi = ZmIronballButton\(this, i_itemBtn\); zi >= 0\) return zi; // \[zeldamix\] TP's Ball and Chain)(\r?\n)(?!\s+if \(int zc)",
         r"\1\2    if (int zc = ZmCrodButton(this, i_itemBtn); zc >= 0) return zc; // [zeldamix] TP's Dominion Rod\2",
@@ -1966,7 +1970,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # TP: the bow's other forms (Bomb Arrows, slingshot, the ring's magic
     # arrows) on the other button are other items: pressed, also while aiming,
-    # he changes to it and aims again (ww_sling.inc ZmBowButton; WW numbers
+    # he changes to it and aims again (slingshot.inc ZmBowButton; WW numbers
     # all its bow)
     (
         r"(    if \(int zc = ZmCrodButton\(this, i_itemBtn\); zc >= 0\) return zc; // \[zeldamix\] TP's Dominion Rod)(\r?\n)(?!\s+if \(int zw)",
@@ -1980,7 +1984,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"} else if (mEquipItem == dItemNo_WIND_WAKER_e || ZmCrodOut() /* [zeldamix] TP's Dominion Rod */) {\1",
         "crod baton grip",
     ),
-    # TP's Dominion Rod controlling a statue: A is "Quit" (ww_crod.inc
+    # TP's Dominion Rod controlling a statue: A is "Quit" (dominion_rod.inc
     # ZmCrodDoStatus)
     (
         r"(        if \(ZmIronballOut\(\) && checkModeFlg\(ModeFlg_00000004\)\) \{ dComIfGp_setDoStatus\(dActStts_PUT_AWAY_e\); return; \} // \[zeldamix\] TP's Ball and Chain)(\r?\n)(?!\s+if \(ZmCrodDoStatus)",
@@ -1994,21 +1998,21 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "if (mpAttnEntryA->mType == fopAc_Attn_TYPE_DOOR_e) { // [zeldamix] TP's door type",
         "door attention type",
     ),
-    # Exit floors: TP's checkSceneChange runs them from his frame (ww_body.inc);
+    # Exit floors: TP's checkSceneChange runs them from his frame (body.inc);
     # WW's own exit check ordered an event and handed Link to TP mid-exit (stuck
     # at the exit)
     (
-        r"(?<!checkSceneChange \(ww_body\.inc\)\n)(?<!checkSceneChange \(ww_body\.inc\)\r\n)(    if \(iVar1 == 0x3f\) \{)",
-        r"    if (iVar1 != 0x3f) return; // [zeldamix] exits: TP's checkSceneChange (ww_body.inc)\n\1",
+        r"(?<!checkSceneChange \(body\.inc\)\n)(?<!checkSceneChange \(body\.inc\)\r\n)(    if \(iVar1 == 0x3f\) \{)",
+        r"    if (iVar1 != 0x3f) return; // [zeldamix] exits: TP's checkSceneChange (body.inc)\n\1",
         "exit floors via TP",
     ),
-    # TP's Ball and Chain on X/Y (ww_ironball.inc ZmIronballButton)
+    # TP's Ball and Chain on X/Y (ball_and_chain.inc ZmIronballButton)
     (
         r"(    if \(int zs = ZmSpinnerButton\(this, i_itemBtn\); zs >= 0\) return zs; // \[zeldamix\] TP's Spinner)(\r?\n)(?!\s+if \(int zi)",
         r"\1\2    if (int zi = ZmIronballButton(this, i_itemBtn); zi >= 0) return zi; // [zeldamix] TP's Ball and Chain\2",
         "ironball button",
     ),
-    # TP's Fishing Rod on X/Y (no WW item): taken out / cast (ww_rod.inc
+    # TP's Fishing Rod on X/Y (no WW item): taken out / cast (fishing_rod.inc
     # ZmRodButton); after the Iron Boots' water check (the rod is no water
     # item)
     (
@@ -2024,7 +2028,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "rod put away status",
     ),
     # TP's chain switches (Obj_SwChain): R grabs a chain's end, his own hold
-    # proc does TP Link's part (ww_sw_swchain.inc)
+    # proc does TP Link's part (switch_chain.inc)
     (
         r"(        daPyProc_ZM_PUPPET_e = 0xED, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_CHAIN_e)",
         r"\1\2        daPyProc_ZM_CHAIN_e = 0xEE, // [zeldamix] TP chain switch hold\2",
@@ -2037,7 +2041,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmPuppet\(\);)(\r?\n)(?!\s+BOOL procZmChain_init)",
-        r"\1\2    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (ww_sw_swchain.inc)\2    BOOL procZmChain();\2",
+        r"\1\2    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (switch_chain.inc)\2    BOOL procZmChain();\2",
         "chain hold decls",
     ),
     (
@@ -2045,14 +2049,14 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2            if (ZmSwchainCheck(this)) return true; // [zeldamix] TP's chain switches: R takes the chain\2",
         "chain grab",
     ),
-    # TP's ice leaf (Obj_IceLeaf, ww_board.inc): "Get on" by it, A gets on (TP's
-    # board procs ride it)
+    # TP's ice leaf (Obj_IceLeaf, snowboard.inc): "Get on" by it, A gets on
+    # (TP's board procs ride it)
     (
         r"(            if \(ZmSwchainCheck\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(ZmBoardCheck)",
         r"\1\2            if (ZmBoardCheck(this)) return true; // [zeldamix] TP's ice leaf: A gets on\2",
         "ice leaf get on",
     ),
-    # TP's Goron / goat catch (ww_goroncatch.inc): a Goron's side move / Bo's
+    # TP's Goron / goat catch (goron_catch.inc): a Goron's side move / Bo's
     # goat game takes him as TP's checkNextAction does; TP's "Grab" on Dangoro /
     # a cow, A catches (TP's procs run it)
     (
@@ -2060,17 +2064,17 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2            if (ZmGoroncatchCheck(this)) return true; // [zeldamix] TP's Goron / goat catch\2",
         "goron catch",
     ),
-    # TP's Epona (ww_horse.inc): "Get on" by her, A gets on (TP's horse procs
+    # TP's Epona (epona.inc): "Get on" by her, A gets on (TP's horse procs
     # ride her)
     (
         r"(            if \(ZmGoroncatchCheck\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(ZmHorseCheck)",
         r"\1\2            if (ZmHorseCheck(this)) return true; // [zeldamix] TP's Epona: A gets on\2",
         "epona get on",
     ),
-    # TP's freezing (ww_freezefire.inc): its own frozen proc, TP's freezing ice
-    # checked before WW's damage, TP's ice blows freeze him; TP's fire blows
-    # (dCcD_MTRL_FIRE) light WW's flames on him TP's Epona (ww_horse.inc): while
-    # TP rides her he is drawn there; only TP Link's colliders take hits (his WW
+    # TP's freezing (freeze_and_burn.inc): its own frozen proc, TP's freezing
+    # ice checked before WW's damage, TP's ice blows freeze him; TP's fire blows
+    # (dCcD_MTRL_FIRE) light WW's flames on him TP's Epona (epona.inc): while TP
+    # rides her he is drawn there; only TP Link's colliders take hits (his WW
     # body cylinder took the enemies' swings at its own place and timing: TP's
     # hit / hang sequence went off)
     (
@@ -2087,7 +2091,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "tp void drop",
     ),
     # His hookshot equipped with no WW hookshot actor (TP's Clawshot pulled him
-    # off Epona: ww_horse.inc puts it away at the hand-back; any other stray
+    # off Epona: epona.inc puts it away at the hand-back; any other stray
     # equip): no hookshot action instead of a null actor (crash, critic
     # 2026-10-29)
     (
@@ -2095,22 +2099,22 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2    if (hookshot == NULL) return false; // [zeldamix] no hookshot actor: no hookshot action\2",
         "hookshot ready null actor",
     ),
-    # TP's Master Sword pedestal (ww_cs_pedestal.inc): "Strike" by the pedestal
-    # tag, A stabs the sword in
+    # TP's Master Sword pedestal (master_sword_pedestal.inc): "Strike" by the
+    # pedestal tag, A stabs the sword in
     (
         r"(            if \(ZmWhistleCheck\(this\)\) return true;[^\r\n]*)(\r?\n)(?!\s+if \(ZmPedestalCheck)",
         r"\1\2            if (ZmPedestalCheck(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in\2",
         "pedestal strike",
     ),
-    # TP's onShieldBackBone (ww_cs_pedestal.inc): his shield stays on his back
-    # with his sword in his hand
+    # TP's onShieldBackBone (master_sword_pedestal.inc): his shield stays on his
+    # back with his sword in his hand
     (
         r"\} else if \(\(mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e\)( && !ZmShieldBack\(this\))? \|\|",
         "} else if ((mCurProc != daPyProc_DEMO_TOOL_e && mEquipItem == daPyItem_SWORD_e && !ZmShieldBack(this)) ||",
         "shield on his back",
     ),
-    # TP's "Strike" (ww_cs_pedestal.inc) reads back as WW's dActStts_UNK43,
-    # which execute's end turns into "Jump"
+    # TP's "Strike" (master_sword_pedestal.inc) reads back as WW's
+    # dActStts_UNK43, which execute's end turns into "Jump"
     (
         r"if \(dComIfGp_getDoStatus\(\) == dActStts_UNK43\)( && !ZmPedestalStrike\(\))? \{",
         "if (dComIfGp_getDoStatus() == dActStts_UNK43 && !ZmPedestalStrike()) {",
@@ -2128,12 +2132,12 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmChain\(\);)(\r?\n)(?!\s+BOOL procZmFreeze_init)",
-        r"\1\2    BOOL procZmFreeze_init(s16); // [zeldamix] frozen (ww_freezefire.inc)\2    BOOL procZmFreeze();\2",
+        r"\1\2    BOOL procZmFreeze_init(s16); // [zeldamix] frozen (freeze_and_burn.inc)\2    BOOL procZmFreeze();\2",
         "freeze decls",
     ),
     (
         r"(        offNoResetFlg0\(daPyFlg0_SHIP_DROP\);\r?\n        return FALSE;\r?\n    \}\r?\n[ \t]*\r?\n)(    BOOL r30;)",
-        r"\1    if (ZmFreezeCheck(this)) return TRUE; // [zeldamix] TP's freezing ice (ww_freezefire.inc)\n\2",
+        r"\1    if (ZmFreezeCheck(this)) return TRUE; // [zeldamix] TP's freezing ice (freeze_and_burn.inc)\n\2",
         "freeze ice check",
     ),
     (
@@ -2155,7 +2159,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "} else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || ZmTpFireHit(tgHitGObj)) { // [zeldamix] TP's fire blows",
         "tp fire blow",
     ),
-    # Void outs: TP's restart (ww_sw_monkey.inc ZmTpVoidOut -> daAlink
+    # Void outs: TP's restart (switch_monkey_chain.inc ZmTpVoidOut -> daAlink
     # startRestartRoom(5, 0xC9, 4)) takes TP's damage (1 heart,
     # setLastSceneDamage, applied at the room's start); WW's own quarter heart
     # here came on top of it (5 quarters a fall, TP Link loses 4)
@@ -2175,7 +2179,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "turn wait rate",
     ),
     # TP's Goron launch (setRollJump): WW's launched spin on TP's speeds
-    # (ww_cannon.inc procZmRollJump)
+    # (cannons.inc procZmRollJump)
     (
         r"(        daPyProc_ZM_CUT_DOWN_e = 0xF0, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_ROLL_JUMP_e)",
         r"\1\2        daPyProc_ZM_ROLL_JUMP_e = 0xF1, // [zeldamix] TP's Goron launch\2",
@@ -2188,11 +2192,11 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmCutDown\(\);)(\r?\n)(?!\s+BOOL procZmRollJump_init)",
-        r"\1\2    BOOL procZmRollJump_init(); // [zeldamix] TP's Goron launch (ww_cannon.inc)\2    BOOL procZmRollJump();\2",
+        r"\1\2    BOOL procZmRollJump_init(); // [zeldamix] TP's Goron launch (cannons.inc)\2    BOOL procZmRollJump();\2",
         "roll jump decls",
     ),
     # TP's stone Goron ride (procGoronRideWait): standing on a curled-up Goron
-    # he only turns (ww_cannon.inc)
+    # he only turns (cannons.inc)
     (
         r"(        daPyProc_ZM_ROLL_JUMP_e = 0xF1, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_GORON_RIDE_e)",
         r"\1\2        daPyProc_ZM_GORON_RIDE_e = 0xF2, // [zeldamix] TP's stone Goron ride\2",
@@ -2205,18 +2209,18 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmRollJump\(\);)(\r?\n)(?!\s+BOOL procZmGoronRide_init)",
-        r"\1\2    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)\2    BOOL procZmGoronRide();\2",
+        r"\1\2    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (cannons.inc)\2    BOOL procZmGoronRide();\2",
         "goron ride decls",
     ),
     # the Iron Boots' sink ends in his plain landing (TP checkSwimUpAction:
-    # procLandInit, never land damage): ww_bootswater.inc
+    # procLandInit, never land damage): iron_boots_underwater.inc
     (
         r"(BOOL daPy_lk_c::changeLandProc\(f32 i_anmSpeed\) \{\r?\n)(?!    if \(ZmBootsSinkLand)",
         r"\1    if (ZmBootsSinkLand(this)) return procLand_init(i_anmSpeed, FALSE); // [zeldamix] TP: a sink under water\n",
         "boots sink land",
     ),
     # TP's Clawshot while swimming (procSwimHookshotSubject / Move):
-    # ww_swimhook.inc
+    # hookshot_swimming.inc
     (
         r"(        daPyProc_ZM_GORON_RIDE_e = 0xF2, [^\r\n]*)(\r?\n)(?!\s+daPyProc_ZM_SWIM_HOOK_e)",
         r"\1\2        daPyProc_ZM_SWIM_HOOK_e = 0xF3, // [zeldamix] TP's Clawshot while swimming\2",
@@ -2229,7 +2233,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmGoronRide\(\);)(\r?\n)(?!\s+BOOL procZmSwimHook_init)",
-        r"\1\2    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (ww_swimhook.inc)\2    BOOL procZmSwimHook();\2",
+        r"\1\2    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (hookshot_swimming.inc)\2    BOOL procZmSwimHook();\2",
         "swim hook decls",
     ),
     (
@@ -2239,10 +2243,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # TP's Clawshot stuck in a moving BG actor's surface marks that actor
     # hook-carried (fopAcM_setHookCarryNow, d_a_alink_hook.inc): the Sky Cannon
-    # fires on it (ww_cannon.inc)
+    # fires on it (cannons.inc)
     (
-        r"^(?<!// \[zeldamix\] \(ww_cannon\.inc\)\n\n)(/\* 800F104C-800F12C8       \.text draw__16daHookshot_shapeFv \*/)",
-        r"void ZmHookBgCarry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)\n\n\1",
+        r"^(?<!// \[zeldamix\] \(cannons\.inc\)\n\n)(/\* 800F104C-800F12C8       \.text draw__16daHookshot_shapeFv \*/)",
+        r"void ZmHookBgCarry(const cBgS_PolyInfo&); // [zeldamix] (cannons.inc)\n\n\1",
         "hook bg carry decl",
     ),
     (
@@ -2251,13 +2255,13 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "hook bg carry",
     ),
     # TP's Clawshot on hang-kind actors (status 0x200000: Peahats, Argorok, pull
-    # switches; ww_hookactor.inc): the hit marks the actor hook-carried with the
-    # hook point in its own frame, the flight follows TP's hook point (and ends
-    # if the actor lets go), the flight's end remembers the actor for TP's hang
-    # on it
+    # switches; hookshot_on_actors.inc): the hit marks the actor hook-carried
+    # with the hook point in its own frame, the flight follows TP's hook point
+    # (and ends if the actor lets go), the flight's end remembers the actor for
+    # TP's hang on it
     (
-        r"^(?<!// \[zeldamix\] \(ww_hookactor\.inc\)\n)(/\* 800F1344-800F13E8 )",
-        r"void ZmHookActorHit(daHookshot_c*, fopAc_ac_c*); bool ZmHookActorFollow(daHookshot_c*, fopAc_ac_c*); void ZmHookActorArrive(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)\n\1",
+        r"^(?<!// \[zeldamix\] \(hookshot_on_actors\.inc\)\n)(/\* 800F1344-800F13E8 )",
+        r"void ZmHookActorHit(daHookshot_c*, fopAc_ac_c*); bool ZmHookActorFollow(daHookshot_c*, fopAc_ac_c*); void ZmHookActorArrive(daHookshot_c*); // [zeldamix] (hookshot_on_actors.inc)\n\1",
         "hook actor decls",
     ),
     (
@@ -2272,24 +2276,24 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    if \(mChainCnt <= 0\) \{\r?\n)(?!\s+ZmHookActorArrive)(        if \(carry_actor && carry_actor == dComIfGp_getShipActor\(\)\))",
-        r"\1        ZmHookActorArrive(this); // [zeldamix] (ww_hookactor.inc: TP's hang on the actor)\n\2",
+        r"\1        ZmHookActorArrive(this); // [zeldamix] (hookshot_on_actors.inc: TP's hang on the actor)\n\2",
         "hook actor arrive",
     ),
-    # TP's flight end first (ww_hookactor.inc ZmHookActorFlyEnd): the boss
+    # TP's flight end first (hookshot_on_actors.inc ZmHookActorFlyEnd): the boss
     # body hang on Morpheel / Argorok's back (ground or not), and an actor that
     # let go of the Clawshot (or went) mid-flight ends the flight - no hang from
     # nothing
     (
-        r"^(?<!BOOL ZmHookActorFlyEnd\(daPy_lk_c\*, daHookshot_c\*\); // \[zeldamix\] \(ww_hookactor\.inc\)\n)(/\* 8014B854-8014BA84       \.text procHookshotFly__9daPy_lk_cFv \*/)",
-        r"BOOL ZmHookActorFlyEnd(daPy_lk_c*, daHookshot_c*); // [zeldamix] (ww_hookactor.inc)\n\1",
+        r"^(?<!BOOL ZmHookActorFlyEnd\(daPy_lk_c\*, daHookshot_c\*\); // \[zeldamix\] \(hookshot_on_actors\.inc\)\n)(/\* 8014B854-8014BA84       \.text procHookshotFly__9daPy_lk_cFv \*/)",
+        r"BOOL ZmHookActorFlyEnd(daPy_lk_c*, daHookshot_c*); // [zeldamix] (hookshot_on_actors.inc)\n\1",
         "hook actor fly end decl",
     ),
     (
         r"(BOOL daPy_lk_c::procHookshotFly\(\) \{\r?\n    if \(!checkItemModeActorPointer\(\)\) \{\r?\n        voiceStart\(10\);\r?\n        return true;\r?\n    \}\r?\n\r?\n    daHookshot_c\* hookshot = \(daHookshot_c\*\)mActorKeepEquip\.getActor\(\);(\r?\n))(?!    if \(ZmHookActorFlyEnd)",
-        r"\1    if (ZmHookActorFlyEnd(this, hookshot)) return true; // [zeldamix] TP's flight end first: boss hang, an actor that let go (ww_hookactor.inc)\2",
+        r"\1    if (ZmHookActorFlyEnd(this, hookshot)) return true; // [zeldamix] TP's flight end first: boss hang, an actor that let go (hookshot_on_actors.inc)\2",
         "hook actor fly end",
     ),
-    # TP's Ending Blow (ww_swordskill.inc): TP's "Finish" on A over a downed
+    # TP's Ending Blow (ending_blow.inc): TP's "Finish" on A over a downed
     # locked-on enemy (decideCommonDoStatus) and its own proc (TP procCutDown
     # rules, WW jump-attack poses)
     (
@@ -2304,7 +2308,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(    BOOL procZmFreeze\(\);)(\r?\n)(?!\s+BOOL procZmCutDown_init)",
-        r"\1\2    BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ww_swordskill.inc)\2    BOOL procZmCutDown();\2",
+        r"\1\2    BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ending_blow.inc)\2    BOOL procZmCutDown();\2",
         "cut down decls",
     ),
     (
@@ -2317,30 +2321,30 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2                if (ZmCutDownTrigger(this)) return true; // [zeldamix] TP's Ending Blow\2",
         "cut down trigger",
     ),
-    # WW's parry against TP's enemies (ww_parry.inc, tp_parry.cc): TP's A label
+    # WW's parry against TP's enemies (parry.inc, parry.cc): TP's A label
     # + WW's chance sound when the chance shows, a trace when A takes it
     (
         r"(        dComIfGp_setDoStatus\(dActStts_PARRY_e\);)(\r?\n)(?!\s+ZmParryPrompt)",
-        r"\1\2        ZmParryPrompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)\2",
+        r"\1\2        ZmParryPrompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (parry.inc)\2",
         "parry prompt",
     ),
     (
         r"(        if \(m34C5 == 5 \|\| \(spBattleTrigger\(\) && [^\r\n]*\{)(\r?\n)(?!\s+ZmParryStart)",
-        r"\1\2            ZmParryStart(this, enemy); // [zeldamix] trace (ww_parry.inc)\2",
+        r"\1\2            ZmParryStart(this, enemy); // [zeldamix] trace (parry.inc)\2",
         "parry start trace",
     ),
     # WW's Ganondorf (stage GTower) offers the chance in the middle of his own
-    # cuts too; in TP that fight is Ganondorf's sword duel (ww_parry.inc
+    # cuts too; in TP that fight is Ganondorf's sword duel (parry.inc
     # ZmParryGanon)
     (
         r"(    if \(param_0 && strcmp\(dComIfGp_getStartStageName\(\), \"GTower\"\) != 0)\) \{",
-        r"\1 && !ZmParryGanon(this)) { // [zeldamix] TP: Ganondorf's sword duel (ww_parry.inc)",
+        r"\1 && !ZmParryGanon(this)) { // [zeldamix] TP: Ganondorf's sword duel (parry.inc)",
         "parry: Ganondorf mid-cut",
         "d_a_player_battle.inc",
     ),
     # ... the start aimed at the enemy, "behind it" = its far side from Link
-    # (tp_parry.cc; a spinning enemy's facing means nothing), then the move
-    # follows it every frame and the cut faces it (ww_parry.inc ZmParryTrack /
+    # (parry.cc; a spinning enemy's facing means nothing), then the move
+    # follows it every frame and the cut faces it (parry.inc ZmParryTrack /
     # ZmParryCutAim; critic r2: aiming once missed TP's lunging enemies)
     # (these only in d_a_player_battle.inc: a 4th item names the one file a rule
     # applies to)
@@ -2364,27 +2368,27 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"(BOOL daPy_lk_c::procBt(?:Jump|Roll|JumpCut|RollCut)\(\) \{)(\r?\n)(?!    ZmParryTrack)",
-        r"\1\2    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (ww_parry.inc)\2",
+        r"\1\2    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (parry.inc)\2",
         "parry: follow the enemy",
         "d_a_player_battle.inc",
     ),
     (
         r"(    setExtraFinishCutAtParam\(CUT_TYPE_BT_(?:JUMPCUT|ROLLCUT)\);)(\r?\n)(?!    ZmParryCutAim)",
-        r"\1\2    ZmParryCutAim(this); // [zeldamix] faces the enemy where it is now (ww_parry.inc)\2",
+        r"\1\2    ZmParryCutAim(this); // [zeldamix] faces the enemy where it is now (parry.inc)\2",
         "parry: the cut faces it",
         "d_a_player_battle.inc",
     ),
     (
         r"(    shape_angle\.y = mProcVar3\.m34D6 \+ 0x8000;)(\r?\n)(?!    ZmParryRollFace)",
-        r"\1\2    ZmParryRollFace(this); // [zeldamix] faces the enemy as he goes round it (ww_parry.inc)\2",
+        r"\1\2    ZmParryRollFace(this); // [zeldamix] faces the enemy as he goes round it (parry.inc)\2",
         "parry: the roll faces it",
         "d_a_player_battle.inc",
     ),
-    # TP's spin reach (ww_swordskill.inc): his spin also carries TP Link's spin
+    # TP's spin reach (ending_blow.inc): his spin also carries TP Link's spin
     # sphere (50 up, radius 130 -> 260)
     (
         r"(        dComIfG_Ccsp\(\)->SetMass\(&mAtCyl, 1\);)(\r?\n)(?!\s+ZmSpinSphere\(this\))",
-        r"\1\2        ZmSpinSphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)\2",
+        r"\1\2        ZmSpinSphere(this); // [zeldamix] TP's spin reach (ending_blow.inc)\2",
         "spin sphere",
     ),
     (
@@ -2392,7 +2396,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         r"\1\2        ZmSpinSphereOff(); // [zeldamix] TP's spin reach\2",
         "spin sphere off",
     ),
-    # Ledge catch off an edge (ww_ledge.inc): sliding off a TP slope he falls
+    # Ledge catch off an edge (ledge_catch.inc): sliding off a TP slope he falls
     # like TP Link, no catch (user 2026-10-18; WW caught the lip, climbed back
     # onto the slope and slid again, forever)
     (
@@ -2401,34 +2405,34 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "no ledge catch from a slide",
     ),
     # ---- Deku Leaf (WWITEMS 2026-10-30, d_a_player_fan.inc; TP side
-    # ww/tp_dekuleaf.cc) ---- WW's squal (the gust's point wind: grass, flags)
-    # is TP's dKyw_plight_collision_set (same code and arguments)
+    # ww_link/ww_items/deku_leaf.cc) ---- WW's squal (the gust's point wind:
+    # grass, flags) is TP's dKyw_plight_collision_set (same code and arguments)
     (
         r"(?<![:\w])dKyw_squal_set\(",
         "::dKyw_plight_collision_set(",
         "squal = TP's plight collision set",
     ),
     # The gust's WW attack type AT_TYPE_WIND is 1 << 21 = TP's Iron Boots roll:
-    # off; TP colliders take its shape (Deku Leaf gust (tp_dekuleaf.cc): TP's
+    # off; TP colliders take its shape (Deku Leaf gust (deku_leaf.cc): TP's
     # gale + tornado winds, per-target lists)
     (
         r"(static dCcD_SrcCps l_fan_wind_cps_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
-        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)",
+        r"\g<1>0, // [zeldamix] TP's winds instead (deku_leaf.cc)",
         "leaf gust capsule: no WW wind type",
     ),
     (
         r"(static dCcD_SrcSph l_fan_wind_sph_src = \{\r?\n(?:.*\r?\n){3}        /\* SrcObjAt  Type    \*/ )AT_TYPE_WIND,",
-        r"\g<1>0, // [zeldamix] TP's winds instead (tp_dekuleaf.cc)",
+        r"\g<1>0, // [zeldamix] TP's winds instead (deku_leaf.cc)",
         "leaf burst sphere: no WW wind type",
     ),
     (
         r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindCps, 1\);(\r?\n)(?! +::zm::FanWindCps)",
-        r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cc)\2",
+        r"\1dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);\2\1::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (deku_leaf.cc)\2",
         "leaf gust capsule -> TP winds",
     ),
     (
         r"^( +)dComIfG_Ccsp\(\)->SetMass\(&mFanWindSph, 1\);(\r?\n)(?! +::zm::FanWindSph)",
-        r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cc)\2",
+        r"\1dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);\2\1::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (deku_leaf.cc)\2",
         "leaf burst sphere -> TP winds",
     ),
     # His wind cylinder takes TP's winds as TP Link's does (d_a_alink.cpp
@@ -2450,7 +2454,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # The glide's parachute leaf (fanb, an McaMorf): WW's diff flags 0x11020203
     # drew nothing with the HD-converted materials; the body's 0x37221222 as the
-    # other HD item models (ww_body.inc)
+    # other HD item models (body.inc)
     (
         r"(        0x00000000,\r?\n        )0x11020203(\r?\n    \);\r?\n    if \(mpParachuteFanMorf == NULL)",
         r"\g<1>0x37221222 /* [zeldamix] HD item diff flags */\2",
@@ -2478,10 +2482,10 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "leaf parachute model calc",
     ),
     # ---- Skull Hammer (WWITEMS 2026-10-30, d_a_player_hammer.inc; TP side
-    # ww/tp_hammer.cc; user picks) ---- Its hits are TP's Ball and Chain's
-    # (AT_TYPE_IRON_BALL; WW's AT_TYPE_SKULL_HAMMER 1 << 16 is TP's boomerang):
-    # the smash and the jump smash at the thrown ball's power 3 (breaks TP's ice
-    # walls), the side swing 2
+    # ww_link/ww_items/skull_hammer.cc; user picks) ---- Its hits are TP's Ball
+    # and Chain's (AT_TYPE_IRON_BALL; WW's AT_TYPE_SKULL_HAMMER 1 << 16 is TP's
+    # boomerang): the smash and the jump smash at the thrown ball's power 3
+    # (breaks TP's ice walls), the side swing 2
     (
         r"setAtParam\(AT_TYPE_SKULL_HAMMER, 4, (dCcG_At_Spl_UNK0, dCcG_SE_METAL, dCcG_AtHitMark_Nrm_e, CUT_TYPE_HAMMER_FRONTSWING)",
         r"setAtParam(::AT_TYPE_IRON_BALL /* [zeldamix] TP's ball-and-chain hit */, 3, \1",
@@ -2515,7 +2519,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # (d_a_cstatue.cpp, radius 240)
     (
         r"^(    if \(param_1 != NULL && m355C == 0\) \{(\r?\n))(?!        ::zm::HammerShock)",
-        r"\1        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cc)\2",
+        r"\1        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (skull_hammer.cc)\2",
         "hammer ground shock",
     ),
     # The smash's whirl (HM_SENPU00, a stripe-cross ring of 36 particles under a
@@ -2523,7 +2527,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # wall (hammer critic r2); WWHD shows the lines and a light ring on the
     # ground only (_cache/rec/wwhd_hammer.mkv 6.9-7.0 s), which the other two
     # (HM_SENKO00 lines, HM_SYOGEKI00 ring) give: ::zm::HammerWhirl
-    # (ww/particle_tu.cc) hides it (dev ZM_DEV_HAMSENPU=1 shows it)
+    # (ww_link/particle_unit.cc) hides it (dev ZM_DEV_HAMSENPU=1 shows it)
     (
         r"(emitter = dComIfGp_particle_setP1\(dPa_name::ID_IT_JN_HM_SENPU00, &local_38\);(\r?\n)(\s+)if \(emitter != NULL\) \{(\r?\n)(\s+))emitter->setGlobalRTMatrix\(mDoMtx_stack_c::get\(\)\);",
         r"\1::zm::HammerWhirl(emitter, mDoMtx_stack_c::get()); // [zeldamix] not drawn (WWHD)",
@@ -2538,7 +2542,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # Great Spin - cut type LARGE_TURN (sheets/cut_types.json cut_roll) at TP's
     # Great Spin power 4 for every sword (d_a_alink_cut.inc procCutTurnInit: atp
     # = 4 when checkCutLargeTurnState); WW's rules otherwise: learned bit 0B20
-    # (tp_magic.cc HurricaneGrant), magic >= 2, -2, WW input, dizzy end) ----
+    # (magic_meter.cc HurricaneGrant), magic >= 2, -2, WW input, dizzy end) ----
     (
         r"(    mAtCyl\.SetR\(m35A4 \* 0\.5f\);(\r?\n))(    mProcVar0\.m34D0 = m_HIO->mCut\.mCutRoll\.m\.field_0x2;)",
         r"\1    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(::dCcD_SE_SWORD); // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)\2\3",
@@ -2560,11 +2564,11 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "normal spin: TP's sword hit sound",
     ),
     # ---- Fire / Ice / Light Arrows (WWITEMS2 2026-10-31, d_a_arrow.cpp; TP
-    # side ww/tp_magicarrows.cc; user picks) ---- WW's elemental AT types (1 <<
-    # 18/19/20) are TP's electromagnet pull / Spinner / statue boss swing: his
-    # magic arrows hit as TP arrows with TP's material (ZmArrowMtrl,
-    # ww_arrow.inc); fire and ice at power 3 (TP 30, twice TP's arrow as WW's 4
-    # is twice WW's 2), light at TP's light arrow's 2 (TP's material kills:
+    # side ww_link/ww_items/magic_arrows.cc; user picks) ---- WW's elemental AT
+    # types (1 << 18/19/20) are TP's electromagnet pull / Spinner / statue boss
+    # swing: his magic arrows hit as TP arrows with TP's material (ZmArrowMtrl,
+    # arrows.inc); fire and ice at power 3 (TP 30, twice TP's arrow as WW's 4 is
+    # twice WW's 2), light at TP's light arrow's 2 (TP's material kills:
     # cc_at_check)
     (
         r"/\* mAtType      \*/ AT_TYPE_(FIRE|ICE)_ARROW,(\r?\n)(\s+)/\* mAtp         \*/ 4,",
@@ -2578,18 +2582,18 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     (
         r"^(    mAtCps\.SetAtAtp\(arrow_mat\[mArrowType\]\.mAtp\);(\r?\n))(?!    mAtCps\.SetAtMtrl)",
-        r"\1    mAtCps.SetAtMtrl(ZmArrowMtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (ww_arrow.inc)\2",
+        r"\1    mAtCps.SetAtMtrl(ZmArrowMtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (arrows.inc)\2",
         "magic arrows: TP material",
     ),
     # The type he nocks: the item ring's bow combo on that button (WW's R swap
     # off), still WW's magic check after
     (
         r"^(void daArrow_c::setTypeByPlayer\(\) \{(\r?\n))(?!    m_keep_type = ZmArrowKeepType)",
-        r"\1    m_keep_type = ZmArrowKeepType(); // [zeldamix] the ring's bow combo (ww_arrow.inc)\2",
+        r"\1    m_keep_type = ZmArrowKeepType(); // [zeldamix] the ring's bow combo (arrows.inc)\2",
         "magic arrows: ring combo type",
     ),
     # TP's torches light from the Lantern's fire only: a fire arrow's hit lights
-    # them too (tp_magicarrows.cc)
+    # them too (magic_arrows.cc)
     (
         r"^(            if \(hitActor\) \{(\r?\n))(?!                if \(mArrowType == TYPE_FIRE\) ::zm::FireArrowProbe)",
         r"\1                if (mArrowType == TYPE_FIRE) ::zm::FireArrowProbe(hitPos); // [zeldamix] TP's torches light\2",
@@ -2606,7 +2610,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "magic arrows: into the BG behind a jointless actor",
     ),
     # The magic arrows' WW effect actors (d_a_arrow_iceeff.cpp /
-    # d_a_arrow_lighteff.cpp, hosted: ww_actors.inc)
+    # d_a_arrow_lighteff.cpp, hosted: hosted_item_actors.inc)
     (
         r"mBck\.init\(modelData, bck, true, J3DFrameCtrl::EMode_NONE\)",
         "mBck.init(bck, true, J3DFrameCtrl::EMode_NONE, 1.0f, 0, -1, false) /* [zeldamix] TP mDoExt_bckAnm::init */",
@@ -2640,7 +2644,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     ),
     # The ice arrow's hit flash (ARWI_HITA00) right before his first-person eye
     # whited out the whole view (arrows critic r2, a movebox in front): not
-    # shown within 300 of the camera (::zm::WwNearEye, ww_body.inc)
+    # shown within 300 of the camera (::zm::WwNearEye, body.inc)
     (
         r"(?<!if \(!::zm::WwNearEye\(field_0x6a8, 300\.0f\)\) )dComIfGp_particle_setP1\(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10\);",
         "if (!::zm::WwNearEye(field_0x6a8, 300.0f)) dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10); // [zeldamix] not at his eye",
@@ -2684,7 +2688,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "arrow effects: HD ice floe",
     ),
     # ---- Grappling Hook (WWITEMS5 2026-11-01, d_a_himo2.cpp /
-    # d_a_player_rope.inc; TP side ww/compat/ww_himo2.inc; user picks) ---- WW's
+    # d_a_player_rope.inc; TP side
+    # ww_link/player_unit/ww_items/grappling_hook.inc; user picks) ---- WW's
     # hook latches only onto Kui actors (placed grapple points); TP has none:
     # its target is TP's overhead Clawshot surface under his aim dot
     # (ZmGrappleTarget: a stand-in Kui at that point)
@@ -2776,8 +2781,8 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "grappling hook: TP surface effects",
     ),
     # ---- Telescope (WWITEMS5 2026-11-02, procScope; TP side
-    # ww/tp_telescope.cc; user picks: TP Hawkeye controls) ---- TP's Hawkeye is
-    # left with B or its own button again (procCoSubjectivity:
+    # ww_link/ww_items/telescope.cc; user picks: TP Hawkeye controls) ---- TP's
+    # Hawkeye is left with B or its own button again (procCoSubjectivity:
     # checkSetItemTrigger(HAWK_EYE)); WW leaves the telescope with B only - its
     # button leaves it too
     (
@@ -2804,7 +2809,7 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # (critic r1) TP's Hawkeye turns with the main stick
     # (daAlink_c::setBodyAngleToCamera, TP's camera follows Link's camera
     # angles); WW's camera turned the GameCube telescope itself, and his body
-    # followed it: TP's rule instead (tp_telescope.cc)
+    # followed it: TP's rule instead (telescope.cc)
     (
         r"(?<!else )if \(dComIfGp_checkCameraAttentionStatus\(mCameraInfoIdx, dCamAttnStts_00000010_e\)\) \{(\r?\n)(\s+)shape_angle\.y = fopCamM_GetAngleY\(dComIfGp_getCamera\(mCameraInfoIdx\)\);(\r?\n)(\s+current\.angle\.y = shape_angle\.y;\r?\n\s+\}\r?\n    \}\r?\n    offNoResetFlg0\(daPyFlg0_SCOPE_CANCEL\);)",
         r"if (ZmTelescopeLook(this)) { // [zeldamix] TP Hawkeye: the main stick turns the view\1\2current.angle.y = shape_angle.y;\1        } else if (dComIfGp_checkCameraAttentionStatus(mCameraInfoIdx, dCamAttnStts_00000010_e)) {\1\2shape_angle.y = fopCamM_GetAngleY(dComIfGp_getCamera(mCameraInfoIdx));\3\4",
@@ -2815,21 +2820,22 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "int iVar2 = (int)uVar1; // [zeldamix] (abs of a 0/1)",
         "grappling hook: abs",
     ),
-    # ---- Hero's Charm (WWITEMS6 2026-11-02; TP side ww/tp_charm.cc; user
-    # picks: on X / Y, a press toggles it) ---- WW wears it from the Collection
-    # screen (d_menu_collect.cpp: dComIfGs_onCollect(4, 1)), never from X / Y:
-    # its button toggles worn / not worn where WW lets him change items
-    # (checkItemChangeFromButton's rules), no proc
+    # ---- Hero's Charm (WWITEMS6 2026-11-02; TP side
+    # ww_link/ww_items/heros_charm.cc; user picks: on X / Y, a press toggles it)
+    # ---- WW wears it from the Collection screen (d_menu_collect.cpp:
+    # dComIfGs_onCollect(4, 1)), never from X / Y: its button toggles worn / not
+    # worn where WW lets him change items (checkItemChangeFromButton's rules),
+    # no proc
     (
         r"(    if \(int zw = ZmBowButton\(this, i_itemBtn\); zw >= 0\) return zw; // \[zeldamix\] TP: another bow combo = another item)(\r?\n)(?!\s+if \(int zh)",
         r"\1\2    if (int zh = ZmCharmButton(this, i_itemBtn); zh >= 0) return zh; // [zeldamix] the Hero's Charm: worn / not worn\2",
         "hero's charm button",
     ),
-    # ---- Wooden Sword (WOOD1 2026-11-03; ww_wood.inc; user picks: TP's own
-    # Wooden Sword (al_SWB) toon-lit in his hand on the Hero's Sword blade line,
-    # on his back like TP with no sheath; WW's sword moves; TP's wood rules)
-    # ---- the sword's place (hand or back) and its tip: his reach, TP measures
-    # it on the held model (l_swordTopLocalN)
+    # ---- Wooden Sword (WOOD1 2026-11-03; wooden_sword.inc; user picks: TP's
+    # own Wooden Sword (al_SWB) toon-lit in his hand on the Hero's Sword blade
+    # line, on his back like TP with no sheath; WW's sword moves; TP's wood
+    # rules) ---- the sword's place (hand or back) and its tip: his reach, TP
+    # measures it on the held model (l_swordTopLocalN)
     (
         r"(        mDoMtx_multVecZero\(mpCLModel->getAnmMtx\(CL_JNT_CL_PODA_e\), &mSwordTopPos\);\r?\n    \}\r?\n)(?!    ZmWoodFrame)",
         r"\1    ZmWoodFrame(this); // [zeldamix] TP's Wooden Sword: its place and its tip\n",
@@ -2909,10 +2915,11 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
         "seStartOnlyReverb(ZmWoodDrawSe(JA_SE_LK_SW_PULLOUT_S)); // [zeldamix] TP: no metal sound (Wooden Sword)",
         "wooden sword: draw sound",
     ),
-    # ---- TP wooden shields (SHIELD 2026-11-22, decision D10; ww_tpshield.inc):
-    # TP's Ordon / Wooden Shield model toon-lit where WW puts his Hero's Shield,
-    # TP's burn rule, TP's wood guard sound ---- placed after his item models
-    # (and his Wooden Sword); then TP's burn countdown, flames, stuck arrows
+    # ---- TP wooden shields (SHIELD 2026-11-22, decision D10;
+    # wooden_shields.inc): TP's Ordon / Wooden Shield model toon-lit where WW
+    # puts his Hero's Shield, TP's burn rule, TP's wood guard sound ---- placed
+    # after his item models (and his Wooden Sword); then TP's burn countdown,
+    # flames, stuck arrows
     (
         r"(    ZmWoodFrame\(this\); // \[zeldamix\] TP's Wooden Sword: its place and its tip\r?\n)(?!    ZmTpshieldFrame)",
         r"\1    ZmTpshieldFrame(this, false); // [zeldamix] TP's wooden shields: placed, TP's burn rule\n",
@@ -2958,16 +2965,16 @@ RULES: list[tuple[str, str, str] | tuple[str, str, str, str]] = [
     # nothing else on A while one is on offer. TP's hints (Midna's: Tag_Mhint,
     # wolf jump tags, warp bridges, the sky cannon, volcano bombs) are Z's: TP
     # Link's A never looks at them (the one reader: daAlink_c::orderZTalk,
-    # d_a_alink.cpp:11532; ours: ww_midnacall.inc). With WW's rule WW Link had
+    # d_a_alink.cpp:11532; ours: midna_call.inc). With WW's rule WW Link had
     # no A prompt anywhere in a hint's reach: all of Goron Mines rooms 1, 3, 4
     # (the door to room 3 gave no "Open"), many Forest Temple rooms...
     (
         r"    if \(dComIfGp_att_getZHint\(\) != 0 && !dComIfGp_event_runCheck\(\) && !checkPlayerDemoMode\(\)\) \{",
-        "    if (false /* [zeldamix] TP's hints are Z's (ww_midnacall.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {",
+        "    if (false /* [zeldamix] TP's hints are Z's (midna_call.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {",
         "hints: not on A",
     ),
-    # TP's electric blows (ww_elec.inc): WW's shock by TP's material, held,
-    # thrown and shown as TP does
+    # TP's electric blows (electric_damage.inc): WW's shock by TP's material,
+    # held, thrown and shown as TP does
     (
         r"== dCcG_At_Spl_UNKB\) \{",
         "== dCcG_At_Spl_UNKB || ZmTpElecHit(tgHitGObj)) { // [zeldamix] TP's electric blows",

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generates mod/src/ww/compat/ww_enums.gen.inc from the zeldaret/tww headers.
+"""Generates ww_enums.gen.inc from the zeldaret/tww headers.
 
-The fragment holds the Wind Waker enums that the vendored player code uses but
-Dusklight (TP) doesn't define, for inclusion inside namespace ww. Input: the
-clang diagnostic log (ww-diag.log) of undeclared identifiers.
+Output: mod/src/ww_link/player_unit/engine/ww_enums.gen.inc. The fragment
+holds the Wind Waker enums that the vendored player code uses but Dusklight
+(TP) doesn't define, for inclusion inside namespace ww. Input: the clang
+diagnostic log (ww-diag.log) of undeclared identifiers.
 
   ww_enums.py <ww-diag.log>
       (merges with identifiers already generated, so runs accumulate)
@@ -17,7 +18,9 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TWW = os.path.join(os.path.dirname(HERE), "tww")
-OUT = os.path.join(HERE, "mod", "src", "ww", "compat", "ww_enums.gen.inc")
+OUT = os.path.join(
+    HERE, "mod", "src", "ww_link", "player_unit", "engine", "ww_enums.gen.inc"
+)
 SKIP_DIRS = ("orig", "build", "tools", "config", "docs")
 
 

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rewrites #include lines in the vendored tww player code (mod/ww/tww).
+"""Rewrites #include lines in the vendored tww player code.
 
-The rewrite lets the code compile inside namespace ww: player-internal headers
-point at the vendored copies; every engine header is turned into a comment,
-because mod/src/ww/compat/pre.h includes Dusklight's (TP's) versions at
-global scope before the namespace opens. Idempotent.
+The vendored code is mod/third_party/tww. The rewrite lets it compile inside
+namespace ww: player-internal headers point at the vendored copies; every
+engine header is turned into a comment, because
+mod/src/ww_link/player_unit/engine/tp_engine_headers.h includes Dusklight's
+(TP's) versions at global scope before the namespace opens. Idempotent.
 
   ww_includes.py
 """
@@ -17,7 +18,7 @@ import re
 ROOT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "mod",
-    "ww",
+    "third_party",
     "tww",
 )
 INC = re.compile(r'^(\s*)#include\s+"([^"]+)"(.*)$')
@@ -52,7 +53,7 @@ def rewrite(path: str) -> bool:
                 indent, inc, rest = comment_match.groups()
                 eol = "\r\n" if line.endswith("\r\n") else "\n"
                 out.append(
-                    '%s#include "ww/tww/include/%s"%s%s'
+                    '%s#include "third_party/tww/include/%s"%s%s'
                     % (indent, os.path.basename(inc), rest, eol)
                 )
                 changed = True
@@ -62,7 +63,7 @@ def rewrite(path: str) -> bool:
         indent, inc, rest = match.groups()
         eol = "\r\n" if line.endswith("\r\n") else "\n"
         base = os.path.basename(inc)
-        if inc.startswith("ww/"):
+        if inc.startswith(("third_party/", "ww_link/")):
             out.append(line)
             continue
         if re.match(
@@ -70,19 +71,31 @@ def rewrite(path: str) -> bool:
             inc,
         ):
             sub = "src" if inc.endswith(".inc") else "include"
-            new = '%s#include "ww/tww/%s/%s"%s' % (indent, sub, base, rest)
+            new = '%s#include "third_party/tww/%s/%s"%s' % (
+                indent,
+                sub,
+                base,
+                rest,
+            )
         elif inc.startswith("res/Object/"):
-            new = '%s#include "ww/tww/include/%s"%s' % (indent, base, rest)
+            new = '%s#include "third_party/tww/include/%s"%s' % (
+                indent,
+                base,
+                rest,
+            )
         elif inc.startswith("JSystem/JParticle/"):
             # Wind Waker's own particle runtime (JPA1), vendored: TP's
             # JParticle is JPA2
-            new = '%s#include "ww/tww/include/JParticle/%s"%s' % (
+            new = '%s#include "third_party/tww/include/JParticle/%s"%s' % (
                 indent,
                 base,
                 rest,
             )
         elif inc == "d/d_particle.h":
-            new = '%s#include "ww/tww/include/d_particle.h"%s' % (indent, rest)
+            new = '%s#include "third_party/tww/include/d_particle.h"%s' % (
+                indent,
+                rest,
+            )
         else:
             new = (
                 '%s// [zeldamix] engine header, pre-included from TP: "%s"'
@@ -101,7 +114,7 @@ def rename_guard(path: str) -> bool:
 
     WW's JParticle, d_particle, d_a_boomerang, d_a_arrow and d_a_hookshot
     headers share include guards with TP's versions (already included from
-    pre.h), so the vendored ones get a WW_ prefix.
+    tp_engine_headers.h), so the vendored ones get a WW_ prefix.
 
     Args:
       path: The header to change.
