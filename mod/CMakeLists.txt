@@ -16,65 +16,65 @@ add_subdirectory("${DUSK_DIR}/sdk" dusk-sdk EXCLUDE_FROM_ALL)
 # run in this order, so the list is kept as it is (never sorted); a new
 # file is added at the end, and the build is proven like any other change.
 set(ZM_SOURCES
-    src/debug_dump.cc
-    src/devdemodump.cc
-    src/devlog.cc
-    src/devpad.cc
-    src/devstall.cc
-    src/devstick.cc
-    src/hd/archive.cc
-    src/hd/bflim.cc
-    src/hd/bfres.cc
-    src/hd/convert.cc
-    src/hd/gc_j3d.cc
-    src/hd/gx2.cc
-    src/hd/item_icons.cc
-    src/hd/j3d.cc
-    src/hd/skin.cc
-    src/hooks.cc
-    src/link/hd_link.cc
+    src/dev_tools/tp_link_material_dump.cc
+    src/dev_tools/demo_dump.cc
+    src/dev_tools/dev_log.cc
+    src/dev_tools/pad_script.cc
+    src/dev_tools/stall_watchdog.cc
+    src/dev_tools/keyboard_stick.cc
+    src/wwhd_converter/yaz0_sarc.cc
+    src/wwhd_converter/bflim_texture.cc
+    src/wwhd_converter/bfres_reader.cc
+    src/wwhd_converter/convert.cc
+    src/wwhd_converter/gamecube_j3d_reader.cc
+    src/wwhd_converter/gx2_texture.cc
+    src/wwhd_converter/item_icons.cc
+    src/wwhd_converter/j3d_writer.cc
+    src/wwhd_converter/skinning.cc
+    src/tp_player_hooks.cc
+    src/hd_link.cc
     src/mod.cc
-    src/panel.cc
-    src/state.cc
-    src/ww/battle_music.cc
-    src/ww/bridge.cc
-    src/ww/particle_tu.cc
-    src/ww/player_tu.cc
-    src/ww/resources.cc
-    src/ww/sound.cc
-    src/ww/tp_arrow.cc
-    src/ww/tp_bomb.cc
-    src/ww/tp_boomerang.cc
-    src/ww/tp_camera.cc
-    src/ww/tp_charm.cc
-    src/ww/tp_charm_boss.cc
-    src/ww/tp_collect.cc
-    src/ww/tp_dekuleaf.cc
-    src/ww/tp_fanfare.cc
-    src/ww/tp_fishing.cc
-    src/ww/tp_goroncatch.cc
-    src/ww/tp_grab.cc
-    src/ww/tp_guard.cc
-    src/ww/tp_hammer.cc
-    src/ww/tp_hookactor.cc
-    src/ww/tp_horse_story.cc
-    src/ww/tp_launch.cc
-    src/ww/tp_lift.cc
-    src/ww/tp_magic.cc
-    src/ww/tp_magicarrows.cc
-    src/ww/tp_parry.cc
-    src/ww/tp_ring.cc
-    src/ww/tp_shade_lab.cc
-    src/ww/tp_shade_lessons.cc
-    src/ww/tp_shade_text.cc
-    src/ww/tp_sumo.cc
-    src/ww/tp_sw_ball.cc
-    src/ww/tp_telescope.cc
-    src/ww/tp_throwdmg.cc
-    src/ww/tp_voices.cc
-    src/ww/tp_wolf.cc
-    src/ww/ww_attention.cc
-    src/ww/ww_lockon_camera.cc
+    src/mods_menu_panel.cc
+    src/mod_state.cc
+    src/ww_link/audio/battle_music.cc
+    src/ww_link/tp_bridge.cc
+    src/ww_link/particle_unit.cc
+    src/ww_link/player_unit.cc
+    src/ww_link/resources.cc
+    src/ww_link/audio/sound.cc
+    src/ww_link/ww_items/arrows.cc
+    src/ww_link/ww_items/bombs.cc
+    src/ww_link/ww_items/boomerang.cc
+    src/ww_link/camera/item_cameras.cc
+    src/ww_link/ww_items/heros_charm.cc
+    src/ww_link/ww_items/heros_charm_boss_bar.cc
+    src/ww_link/moves/link_switch_button.cc
+    src/ww_link/ww_items/deku_leaf.cc
+    src/ww_link/audio/item_get_fanfare.cc
+    src/ww_link/tp_items/fishing_rod.cc
+    src/ww_link/tp_world/goron_catch.cc
+    src/ww_link/moves/forced_grab.cc
+    src/ww_link/moves/guard_query.cc
+    src/ww_link/ww_items/skull_hammer.cc
+    src/ww_link/ww_items/hookshot_on_actors.cc
+    src/ww_link/tp_world/epona_story.cc
+    src/ww_link/tp_world/goron_launch.cc
+    src/ww_link/moves/lift.cc
+    src/ww_link/ww_items/magic_meter.cc
+    src/ww_link/ww_items/magic_arrows.cc
+    src/ww_link/moves/parry.cc
+    src/ww_link/ww_items/item_ring.cc
+    src/ww_link/cutscenes/heros_shade_lab.cc
+    src/ww_link/cutscenes/heros_shade_lessons.cc
+    src/ww_link/cutscenes/heros_shade_text.cc
+    src/ww_link/tp_world/sumo.cc
+    src/ww_link/tp_world/switch_ball.cc
+    src/ww_link/ww_items/telescope.cc
+    src/ww_link/tp_world/throw_damage.cc
+    src/ww_link/audio/tp_link_voices.cc
+    src/ww_link/tp_world/wolf_transform.cc
+    src/ww_link/camera/lock_on_arrow.cc
+    src/ww_link/camera/lock_on_camera.cc
 )
 
 add_mod(zeldamix_wwlink
@@ -85,4 +85,4 @@ add_mod(zeldamix_wwlink
 )
 target_include_directories(zeldamix_wwlink PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}")
 # Dusklight's own settings (dusk/settings.h: the Quick Transform setting), for ww/tp_wolf.cc only
-set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/ww/tp_wolf.cc" PROPERTIES INCLUDE_DIRECTORIES "${DUSK_DIR}/src")
+set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/ww_link/tp_world/wolf_transform.cc" PROPERTIES INCLUDE_DIRECTORIES "${DUSK_DIR}/src")
