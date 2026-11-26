@@ -110,7 +110,8 @@ and milestones.
   `ww/tp_collect.cc` -> `ww_link/link_switch_button.cc`, `hd/archive.cc` -> `wwhd_converter/yaz0_sarc.cc`,
   `hooks.cc` -> `tp_player_hooks.cc`, `mod/ww/tww/` -> `mod/third_party/tww/` (also `gen/` -> `generated/`,
   `dev.h` -> `dev_tools/dev_tools.h`, `ww/player_tu.cc` -> `ww_link/player_unit.cc`). The CMake source lists are
-  now written out in link order (a sorted glob would have re-ordered static initialisers); #include strings name
+  now written out in link order (a sorted glob would have re-ordered static initialisers; a configure-time check
+  stops with the file name when list and folder disagree); #include strings name
   each file from `mod/src`; guards, generators, port tools and lint settings follow the paths. Same proofs as the
   file rename: the moved `.cc` files compile to the same code and data; only the player unit's `.bss` variables
   sit in another order (289 of them), and the unnamed-namespace hash in 11 RTTI type names follows the path;

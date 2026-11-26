@@ -76,6 +76,21 @@ set(ZM_SOURCES
     src/ww_link/camera/lock_on_arrow.cc
     src/ww_link/camera/lock_on_camera.cc
 )
+# The list must name every .cc under src/ and nothing else: a file left out
+# would silently not be built. The glob only checks; the list above gives the
+# order.
+file(GLOB_RECURSE ZM_FOUND CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cc")
+foreach(zm_file IN LISTS ZM_FOUND)
+    if (NOT zm_file IN_LIST ZM_SOURCES)
+        message(FATAL_ERROR "mod/${zm_file} is not in ZM_SOURCES (mod/CMakeLists.txt): add it to the list")
+    endif ()
+endforeach ()
+foreach(zm_file IN LISTS ZM_SOURCES)
+    if (NOT zm_file IN_LIST ZM_FOUND)
+        message(FATAL_ERROR "mod/${zm_file} is in ZM_SOURCES (mod/CMakeLists.txt) but does not exist")
+    endif ()
+endforeach ()
 
 add_mod(zeldamix_wwlink
     FEATURES game fmt
