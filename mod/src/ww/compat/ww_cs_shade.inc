@@ -74,7 +74,8 @@ void ZmShadeSheath(daPy_lk_c* b) {
 // Plays WW animation `anm` on the puppet and records it in `puppet_anm`.
 void ZmShadePlay(daPy_lk_c* b, int& puppet_anm, int anm, f32 rate = 1.0f,
                  f32 start = 0.0f, s16 end = -1, f32 blend = 5.0f) {
-  b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, start, end, blend);
+  b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), rate, start, end,
+                        blend);
   puppet_anm = anm;
 }
 
@@ -130,7 +131,8 @@ bool ZmShadeGift(daPy_lk_c* b, int& puppet_anm) {
                   &s_gift_cam[2], &s_gift_cam[3], &s_gift_cam[4]);
     }
     // (over his shoulder: the Shade stays in the picture)
-    s_gift_yaw = s16(b->shape_angle.y + s16(s_gift_cam[4] * 182.044f));
+    s_gift_yaw = static_cast<s16>(b->shape_angle.y +
+                                  static_cast<s16>(s_gift_cam[4] * 182.044f));
     b->deleteEquipItem(FALSE);
     if (gift == ::zm::kRingDekuLeaf) {
       b->mEquipItem = dItemNo_DEKU_LEAF_e;
@@ -144,12 +146,12 @@ bool ZmShadeGift(daPy_lk_c* b, int& puppet_anm) {
     }
     ZmShadePlay(b, puppet_anm, daPy_lk_c::ANM_ITEMGET, 1.0f, 0.0f, -1, 3.0f);
     ::zm::Dev("shade: gift holdup (item {}, WW equip {:#x})", gift,
-              int(b->mEquipItem));
+              static_cast<int>(b->mEquipItem));
   }
   s_gift_pos = b->current.pos;
   // (itemget held at its end)
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
+  if (fc.getFrame() >= static_cast<f32>(fc.getEnd()) - 1.0f) {
     fc.setRate(0.0f);
   }
   b->m34C2 = 0;
@@ -231,7 +233,7 @@ bool ZmShadeItemDemo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   const bool anim_end =
-      fc.getEnd() > 2 && fc.getFrame() >= f32(fc.getEnd()) - 1.0f;
+      fc.getEnd() > 2 && fc.getFrame() >= static_cast<f32>(fc.getEnd()) - 1.0f;
   const auto& it = b->m_HIO->mItem;
   if (s_demo_item != item) {
     s_demo_item = item;
@@ -436,7 +438,8 @@ bool ZmPuppetShade(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
   // Spin)
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   if (s_sh_next != -1 && fc.getEnd() > 2 &&
-      (fc.getRate() < 0.01f || fc.getFrame() >= f32(fc.getEnd()) - 1.0f)) {
+      (fc.getRate() < 0.01f ||
+       fc.getFrame() >= static_cast<f32>(fc.getEnd()) - 1.0f)) {
     if (s_sh_next == -2) {
       // WW procCutRoll: the start pose is held while his model turns field_0x4
       // a frame for field_0x2 frames; then the turn he is in is finished up to
@@ -445,11 +448,12 @@ bool ZmPuppetShade(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
       if (s_sh_spin > 0) {
         --s_sh_spin;
         b->m34EC -= step;
-      } else if (s_sh_spin == 0 ||
-                 std::abs(int(b->m34EC)) > std::abs(int(step))) {
+      } else if (s_sh_spin == 0 || std::abs(static_cast<int>(b->m34EC)) >
+                                       std::abs(static_cast<int>(step))) {
         s_sh_spin = -1;
         b->m34EC -= step;
-        if (std::abs(int(b->m34EC)) <= std::abs(int(step))) {
+        if (std::abs(static_cast<int>(b->m34EC)) <=
+            std::abs(static_cast<int>(step))) {
           s_sh_spin = -2;
         }
       } else {
