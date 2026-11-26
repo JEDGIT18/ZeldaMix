@@ -33,10 +33,10 @@ void ZmTpRollPre(daPy_lk_c* b) {
     return;
   }
   const u32 tp_flg = ::daPy_py_c::FLG0_UNK_8 | ::daPy_py_c::FLG0_UNK_10;
-  if (!a->checkNoResetFlg0(::daPy_py_c::daPy_FLG0(tp_flg))) {
+  if (!a->checkNoResetFlg0(static_cast<::daPy_py_c::daPy_FLG0>(tp_flg))) {
     return;
   }
-  a->offNoResetFlg0(::daPy_py_c::daPy_FLG0(tp_flg));
+  a->offNoResetFlg0(static_cast<::daPy_py_c::daPy_FLG0>(tp_flg));
   // (TP: only its roll proc reads them; cleared on change)
   if (b->mCurProc != daPy_lk_c::daPyProc_FRONT_ROLL_e) {
     return;
@@ -44,7 +44,7 @@ void ZmTpRollPre(daPy_lk_c* b) {
   b->onFrollCrashFlg(a->mRollCrashFlg);
   ::zm::Dev(
       "tp roll: crash asked by a TP actor (sound {:#x}) at ({:.0f}, {:.0f}, {:.0f})",
-      int(a->mRollCrashFlg), b->current.pos.x, b->current.pos.y,
+      static_cast<int>(a->mRollCrashFlg), b->current.pos.x, b->current.pos.y,
       b->current.pos.z);
 }
 
@@ -119,7 +119,7 @@ void ZmTpRollFrame(daPy_lk_c* b) {
   // damageTimerCount).
   a->mDamageTimer = b->checkModeFlg(daPy_lk_c::ModeFlg_DAMAGE)
                         ? a->mpHIO->mDamage.m.mInvincibleTime
-                        : s16(b->mDamageWaitTimer);
+                        : static_cast<s16>(b->mDamageWaitTimer);
 }
 
 // TP's own code is about to run TP Link (hooks.cpp: any hand-off, also one
@@ -144,7 +144,7 @@ void ZmTpRollRestore(::daAlink_c* a) {
     }
   } else {
     ::zm::Dev("tp roll: kept proc {:#x} dropped (TP Link now {:#x}, {})",
-              s_zm_roll_keep, a != nullptr ? int(a->mProcID) : -1,
+              s_zm_roll_keep, a != nullptr ? static_cast<int>(a->mProcID) : -1,
               a != nullptr && fopAcM_GetID(a) == s_zm_roll_owner
                   ? "same daAlink"
                   : "new daAlink");

@@ -64,7 +64,8 @@ BOOL zm_swimhook_start(daPy_lk_c* b) {
   // (surfaced or back from a flight with it in his hand: put away, he swims
   // empty-handed)
   if (b->mEquipItem == dItemNo_HOOKSHOT_e) {
-    daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+    daHookshot_c* hs =
+        static_cast<daHookshot_c*>(b->mActorKeepEquip.getActor());
     if (hs == nullptr || hs->checkWait()) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
       b->deleteEquipItem(FALSE);
@@ -120,14 +121,15 @@ BOOL daPy_lk_c::procZmSwimHook_init() {
   seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
   ::zm::Dev("swim clawshot: aim ({}, lock {}, water {:.0f} over him)",
             checkNoResetFlg0(daPyFlg0_UNK100) ? "surface" : "under water",
-            int(checkAttentionLock() != 0), mWaterY - current.pos.y);
+            static_cast<int>(checkAttentionLock() != 0),
+            mWaterY - current.pos.y);
   return TRUE;
 }
 
 // The aim, each frame: swims or floats, shoots when the held button is let
 // go; ends on A, an event, a hit under water, or the pull (his flight).
 BOOL daPy_lk_c::procZmSwimHook() {
-  daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
+  daHookshot_c* hs = static_cast<daHookshot_c*>(mActorKeepEquip.getActor());
   mSightPacket.offDrawFlg();
   if (mEquipItem != dItemNo_HOOKSHOT_e || hs == nullptr) {
     ZmSwimhookEnd(this, "Clawshot gone");
@@ -141,7 +143,8 @@ BOOL daPy_lk_c::procZmSwimHook() {
     cLib_chaseF(&mNormalSpeed, 0.0f, m_HIO->mSwim.m.field_0x20);
   }
   // (procSwimWait: his bob)
-  mProcVar2.m34D4 += (s16)((cM_rndF(0.3f) + 0.85f) * m_HIO->mSwim.m.field_0x2);
+  mProcVar2.m34D4 +=
+      static_cast<s16>((cM_rndF(0.3f) + 0.85f) * m_HIO->mSwim.m.field_0x2);
   m35C4 = cM_ssin(mProcVar2.m34D4) * m_HIO->mSwim.m.field_0x4C +
           m_HIO->mSwim.m.field_0x48;
   if (changeSwimOutProc()) {
@@ -237,7 +240,8 @@ BOOL daPy_lk_c::procZmSwimHook() {
     seStartOnlyReverb(JA_SE_LK_HS_SHOOT);
     voiceStart(41);
     ::zm::Dev("swim clawshot: shot (body {:#x}, yaw {:#x}, lock {})",
-              u16(mBodyAngle.x), u16(shape_angle.y), int(lock));
+              static_cast<u16>(mBodyAngle.x), static_cast<u16>(shape_angle.y),
+              static_cast<int>(lock));
   }
   return TRUE;
 }
