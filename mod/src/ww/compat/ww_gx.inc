@@ -122,7 +122,7 @@ inline void zm_sight_ball_texobj(GXTexObj* obj) {
         f32 t = std::clamp((1.0f - v - 0.45f) / 0.55f, 0.0f, 1.0f);
         v = 1.0f - t * t * (3.0f - 2.0f * t);
         const int tile = (y / 4) * (128 / 8) + (x / 8);
-        s_ball[tile * 32 + (y % 4) * 8 + (x % 8)] = u8(v * 255.0f);
+        s_ball[tile * 32 + (y % 4) * 8 + (x % 8)] = static_cast<u8>(v * 255.0f);
       }
     }
     s_made = true;
@@ -133,8 +133,9 @@ inline void zm_sight_ball_texobj(GXTexObj* obj) {
 // The HD blur texture's own size and format (the GameCube one was 16x4 I4 and
 // tww hardcodes that).
 inline void zm_boomerang_blur_texobj(GXTexObj* obj, void* image) {
-  ResTIMG* img =
-      (ResTIMG*)dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BTI_BLUR_e);
-  GXInitTexObj(obj, image, img->width, img->height, GXTexFmt(img->format),
-               GX_CLAMP, GX_CLAMP, GX_FALSE);
+  ResTIMG* img = reinterpret_cast<ResTIMG*>(
+      dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BTI_BLUR_e));
+  GXInitTexObj(obj, image, img->width, img->height,
+               static_cast<GXTexFmt>(img->format), GX_CLAMP, GX_CLAMP,
+               GX_FALSE);
 }

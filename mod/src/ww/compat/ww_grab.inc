@@ -64,8 +64,9 @@ BOOL ZmForceGrab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
        link->mCurProc == daPy_lk_c::daPyProc_HOOKSHOT_MOVE_e);
   if (!hookshot_ready || link->mActorKeepGrab.getActor() != nullptr) {
     ::zm::Dev("grab: TP force grab of {} refused (equip {:#x} proc {:#x})",
-              int(fopAcM_GetName(actor)), int(link->mEquipItem),
-              int(link->mCurProc));
+              static_cast<int>(fopAcM_GetName(actor)),
+              static_cast<int>(link->mEquipItem),
+              static_cast<int>(link->mCurProc));
     return FALSE;
   }
   // what TP's setGrabItemActor gives the actor right away (it checks carry-now
@@ -74,8 +75,10 @@ BOOL ZmForceGrab(daPy_lk_c* link, fopAc_ac_c* actor, int ignore_event,
   link->mActorKeepGrab.setData(actor);
   s_zm_catch = fopAcM_GetID(actor);
   s_zm_forced = s_zm_catch;
-  ::zm::Dev("grab: caught {} (proc id {}) from {}", int(fopAcM_GetName(actor)),
-            int(fopAcM_GetID(actor)), hookshot_ready ? "his hookshot" : "TP");
+  ::zm::Dev("grab: caught {} (proc id {}) from {}",
+            static_cast<int>(fopAcM_GetName(actor)),
+            static_cast<int>(fopAcM_GetID(actor)),
+            hookshot_ready ? "his hookshot" : "TP");
   return TRUE;
 }
 
@@ -175,7 +178,8 @@ void ZmGrabExecute(daPy_lk_c* link) {
         std::sscanf(pv, "%f,%f,%f,%f", &p.x, &p.y, &p.z, &yaw) >= 3) {
       link->current.pos = link->old.pos = p;
       if (yaw >= 0.0f) {
-        link->shape_angle.y = link->current.angle.y = s16(yaw * 182.044f);
+        link->shape_angle.y = link->current.angle.y =
+            static_cast<s16>(yaw * 182.044f);
       }
       link->mAcch.m_gnd.ClearPi();
       link->mAcch.ClrGroundHit();
@@ -272,9 +276,10 @@ BOOL zm_grab_stts(fopAc_ac_c* actor, u32 ww_mask) {
     return FALSE;
   }
   const bool heavy = ::fopAcM_CheckCarryType(actor, ::fopAcM_CARRY_HEAVY) != 0;
-  const bool rebound = ::fopAcM_CheckCarryType(
-                           actor, ::fopAcM_CARRY(::fopAcM_CARRY_UNK_40 |
-                                                 ::fopAcM_CARRY_TYPE_1)) != 0;
+  const bool rebound =
+      ::fopAcM_CheckCarryType(
+          actor, static_cast<::fopAcM_CARRY>(::fopAcM_CARRY_UNK_40 |
+                                             ::fopAcM_CARRY_TYPE_1)) != 0;
   return ((ww_mask & 0x10000) && heavy) ||
          ((ww_mask & 0x8000000) && (heavy || rebound));
 }
@@ -337,8 +342,8 @@ BOOL zm_carry_next_action(daPy_lk_c* link) {
         ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_TYPE_8) != 0;
     st = ((!link->checkAttentionLock() && link->mStickDistance <= rate) ||
           no_throw)
-             ? u8(::BUTTON_STATUS_PLACE)
-             : u8(::BUTTON_STATUS_THROW);
+             ? static_cast<u8>(::BUTTON_STATUS_PLACE)
+             : static_cast<u8>(::BUTTON_STATUS_THROW);
   }
   // TP's put prompts asked by objects (end-reset flags TP clears at its
   // execute's end, which doesn't run for him): Snowpeak's cannon "Insert"
@@ -440,8 +445,9 @@ void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held) {
   }
   tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_THROW);
   ::zm::Dev("grab: TP throw of {} (speed {:.1f}/{:.1f}, pitch {:#x}{})",
-            int(fopAcM_GetName(held)), held->speedF, held->speed.y,
-            int(u16(pitch)), target != nullptr ? ", Z target" : "");
+            static_cast<int>(fopAcM_GetName(held)), held->speedF, held->speed.y,
+            static_cast<int>(static_cast<u16>(pitch)),
+            target != nullptr ? ", Z target" : "");
 }
 
 // Where TP Link holds a load while carrying it, for its collider
@@ -478,7 +484,7 @@ bool ZmCarryTpHold(daPy_lk_c* link, fopAc_ac_c* held, cXyz* out) {
     ::zm::Dev(
         "grab: {} collider at TP Link's hold point ({:.0f} up, {:.0f} ahead; his hands {:.0f} up; his body from {:.0f} to "
         "{:.0f} up, {:.0f} ahead, r {:.0f})",
-        int(fopAcM_GetName(held)), kUp, kAhead,
+        static_cast<int>(fopAcM_GetName(held)), kUp, kAhead,
         held->current.pos.y - link->current.pos.y, c.y, c.y + link->mCyl.GetH(),
         c.x * cM_ssin(link->shape_angle.y) + c.z * cM_scos(link->shape_angle.y),
         link->mCyl.GetR());
@@ -530,9 +536,9 @@ void ZmGrabPace(daPy_lk_c* link) {
   }
   const bool heavy = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_HEAVY) != 0;
   const bool big =
-      !heavy &&
-      ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY(::fopAcM_CARRY_UNK_40 |
-                                                   ::fopAcM_CARRY_TYPE_1)) != 0;
+      !heavy && ::fopAcM_CheckCarryType(held, static_cast<::fopAcM_CARRY>(
+                                                  ::fopAcM_CARRY_UNK_40 |
+                                                  ::fopAcM_CARRY_TYPE_1)) != 0;
   const bool side = ::fopAcM_CheckCarryType(held, ::fopAcM_CARRY_SIDE) != 0;
   f32 k = 1.0f;
   switch (proc) {
@@ -565,7 +571,7 @@ void ZmGrabPace(daPy_lk_c* link) {
 // which doesn't run).
 void ZmGrabFlagsClear() {
   if (::daAlink_c* tp = ::daAlink_getAlinkActorClass()) {
-    tp->offResetFlg0(::daPy_py_c::daPy_RFLG0(
+    tp->offResetFlg0(static_cast<::daPy_py_c::daPy_RFLG0>(
         ::daPy_py_c::RFLG0_GRAB_UP_START | ::daPy_py_c::RFLG0_GRAB_UP_END |
         ::daPy_py_c::RFLG0_GRAB_PUT_START | ::daPy_py_c::RFLG0_GRAB_THROW));
   }
@@ -579,8 +585,9 @@ void ZmGrabAfter(::daAlink_c* tp, daPy_lk_c* link) {
   }
   // (the put prompts objects asked for this frame were read by
   // zm_carry_next_action; they ask again each frame)
-  tp->mEndResetFlg1 &= ~u32(::daPy_py_c::ERFLG1_DO_EXCHANGE_PUT_IN |
-                            ::daPy_py_c::ERFLG1_DO_PUT_EMPHASYS);
+  tp->mEndResetFlg1 &=
+      ~static_cast<u32>(::daPy_py_c::ERFLG1_DO_EXCHANGE_PUT_IN |
+                        ::daPy_py_c::ERFLG1_DO_PUT_EMPHASYS);
   if (link->checkResetFlg0(daPy_lk_c::daPyRFlg0_GRAB_UP_START)) {
     tp->onResetFlg0(::daPy_py_c::RFLG0_GRAB_UP_START);
   }
@@ -600,8 +607,8 @@ void ZmGrabAfter(::daAlink_c* tp, daPy_lk_c* link) {
     ::zm::Dev("grab: TP flags{}{}{} for {} at ({:.0f}, {:.0f}, {:.0f})",
               (now & 1) ? " up-start" : "", (now & 2) ? " up-end" : "",
               (now & 4) ? " put-start" : "",
-              held ? int(fopAcM_GetName(held)) : -1, link->current.pos.x,
-              link->current.pos.y, link->current.pos.z);
+              held ? static_cast<int>(fopAcM_GetName(held)) : -1,
+              link->current.pos.x, link->current.pos.y, link->current.pos.z);
   }
   s_last = now;
 }
@@ -702,8 +709,9 @@ void ZmGrabRelease(daPy_lk_c* link) {
       link->mActorKeepGrab.clearData();
       return;
     }
-    ::zm::Dev("grab: let go of {} (TP runs Link)",
-              int(fopAcM_GetName(link->mActorKeepGrab.getActor())));
+    ::zm::Dev(
+        "grab: let go of {} (TP runs Link)",
+        static_cast<int>(fopAcM_GetName(link->mActorKeepGrab.getActor())));
     link->freeGrabItem();
   }
 }

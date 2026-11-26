@@ -24,7 +24,7 @@ void ZmHeadturnTalk(daPy_lk_c* b, ::daAlink_c* tp, int proc) {
   if (partner != nullptr && proc != ::daAlink_c::PROC_GET_ITEM &&
       !ZmShadeGiftOn() && tp->checkNoResetFlg1(::daPy_py_c::FLG1_UNK_4)) {
     on = true;
-    fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
+    fopAc_ac_c* midna = static_cast<fopAc_ac_c*>(::daPy_py_c::getMidnaActor());
     const cXyz& a = tp->mMidnaAtnPos;
     if (!tp->checkMidnaAtnPos()) {
       at = partner->eyePos;  // (TP keeps no point for a few: their eyes)
@@ -63,7 +63,7 @@ void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
   int talk_to = 0;
   ++s_frames;
   if (s_env != nullptr && !s_env_done &&
-      s_frames >= int(std::atof(s_env) * 30.0f)) {
+      s_frames >= static_cast<int>(std::atof(s_env) * 30.0f)) {
     s_env_done = true;
     order = true;
   }
@@ -109,11 +109,11 @@ void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
       cXyz from;
       fopAc_ac_c* best;
       f32 d;
-    } find{s16(talk_to), alink->current.pos, nullptr, 0.0f};
+    } find{static_cast<s16>(talk_to), alink->current.pos, nullptr, 0.0f};
     ::fopAcIt_Judge(
         [](void* ac, void* data) -> void* {
-          Find* f = (Find*)data;
-          fopAc_ac_c* a = (fopAc_ac_c*)ac;
+          Find* f = reinterpret_cast<Find*>(data);
+          fopAc_ac_c* a = reinterpret_cast<fopAc_ac_c*>(ac);
           const f32 d = a->current.pos.abs2(f->from);
           if (fopAcM_GetName(a) == f->name &&
               (f->best == nullptr || d < f->d)) {
@@ -123,20 +123,22 @@ void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
         },
         &find);
     if (find.best != nullptr) {
-      const s16 ang =
-          s16(find.best->shape_angle.y + s16(s_talk_angle * 182.044f));
+      const s16 ang = static_cast<s16>(
+          find.best->shape_angle.y + static_cast<s16>(s_talk_angle * 182.044f));
       cXyz p(find.best->current.pos.x + 120.0f * cM_ssin(ang),
              find.best->current.pos.y + 20.0f,
              find.best->current.pos.z + 120.0f * cM_scos(ang));
       alink->current.pos = alink->old.pos = p;
       // (TP Link lab)
-      alink->shape_angle.y = alink->current.angle.y = s16(ang + 0x8000);
+      alink->shape_angle.y = alink->current.angle.y =
+          static_cast<s16>(ang + 0x8000);
       if (body != nullptr) {
         body->current.pos = body->old.pos = p;
         body->mAcch.m_gnd.ClearPi();
         body->mAcch.ClrGroundHit();
         body->mAcch.m_ground_h = -G_CM3D_F_INF;
-        body->shape_angle.y = body->current.angle.y = s16(ang + 0x8000);
+        body->shape_angle.y = body->current.angle.y =
+            static_cast<s16>(ang + 0x8000);
       }
       s_talk_id = fopAcM_GetID(find.best);
       s_talk_wait = 20;
@@ -149,16 +151,16 @@ void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
     fopAc_ac_c* npc = ::fopAcM_SearchByID(s_talk_id);
     const s32 r =
         npc != nullptr ? ::fopAcM_orderTalkEvent(alink, npc, 0, 0) : -1;
-    ::zm::Dev("headturn lab: talk to it -> {}", int(r));
+    ::zm::Dev("headturn lab: talk to it -> {}", static_cast<int>(r));
     s_talk_id = fpcM_ERROR_PROCESS_ID_e;
   }
   if (!order || ::dComIfGp_event_runCheck()) {
     return;
   }
-  fopAc_ac_c* midna = (fopAc_ac_c*)::daPy_py_c::getMidnaActor();
+  fopAc_ac_c* midna = static_cast<fopAc_ac_c*>(::daPy_py_c::getMidnaActor());
   const s32 r =
       midna != nullptr ? ::fopAcM_orderTalkEvent(alink, midna, 0, 0) : -1;
-  ::zm::Dev("headturn lab: Midna call -> {} (Midna {})", int(r),
+  ::zm::Dev("headturn lab: Midna call -> {} (Midna {})", static_cast<int>(r),
             midna != nullptr ? 1 : 0);
 }
 
@@ -166,7 +168,7 @@ void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body) {
 // mHeadMaxTurnHorizontal) while he looks at his talk partner, WW's otherwise
 s16 zm_neck_max_h(daPy_lk_c* b, s16 ww) {
   return (s_zm_head_talk && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e)
-             ? s16(::daAlinkHIO_basic_c0::m.mHeadMaxTurnHorizontal)
+             ? static_cast<s16>(::daAlinkHIO_basic_c0::m.mHeadMaxTurnHorizontal)
              : ww;
 }
 
