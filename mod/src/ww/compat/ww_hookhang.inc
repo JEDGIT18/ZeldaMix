@@ -40,7 +40,7 @@ bool s_hang_aim = false;  // aiming from the hang (first person)
 // hands TP actors, hang bars, monkey bars and ceilings to their own hangs,
 // else hangs on the wall. FALSE: no hang here, he falls as in WW.
 BOOL daPy_lk_c::procZmHookshotWall_init() {
-  daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
+  daHookshot_c* hs = static_cast<daHookshot_c*>(mActorKeepEquip.getActor());
   if (mEquipItem != dItemNo_HOOKSHOT_e || hs == nullptr) {
     return FALSE;
   }
@@ -54,7 +54,7 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
   // stuck to (the handle's own collision), else one within reach
   fopAc_ac_c* sw = ::fopAcM_SearchByID(hs->getCarryActorID());
   if (sw == nullptr || fopAcM_GetName(sw) != fpcNm_Obj_SwHang_e ||
-      ((::daObjSwHang_c*)sw)->getType() > 2) {
+      (static_cast<::daObjSwHang_c*>(sw))->getType() > 2) {
     sw = ZmSwitchHangAt(hs->current.pos);
   }
   if (sw == nullptr) {
@@ -129,7 +129,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
   if (!checkItemModeActorPointer()) {
     return TRUE;
   }
-  daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
+  daHookshot_c* hs = static_cast<daHookshot_c*>(mActorKeepEquip.getActor());
   // his hands at the hook point (user: his feet were there): the pose's hands,
   // as last calculated, brought to the hook's height
   const f32 hand_y = 0.5f * (mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e)[1][3] +
@@ -146,14 +146,15 @@ BOOL daPy_lk_c::procZmHookshotWall() {
   }
   static int s_shot_mode = 0;
   // dev: a shot from the hang (where it goes, his aim)
-  if (int(fopAcM_GetParam(hs)) != s_shot_mode) {
-    s_shot_mode = int(fopAcM_GetParam(hs));
+  if (static_cast<int>(fopAcM_GetParam(hs)) != s_shot_mode) {
+    s_shot_mode = static_cast<int>(fopAcM_GetParam(hs));
     const cXyz mv = hs->getMoveVec(), rp = getHookshotRootPos();
     ::zm::Dev(
         "hang shot: mode {} at ({:.0f},{:.0f},{:.0f}) move ({:.1f},{:.1f},{:.1f}) root ({:.0f},{:.0f},{:.0f}) yaw {:#x} body {:#x},{:#x}",
-        int(fopAcM_GetParam(hs)), hs->current.pos.x, hs->current.pos.y,
-        hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y, rp.z,
-        u16(shape_angle.y), u16(mBodyAngle.x), u16(mBodyAngle.y));
+        static_cast<int>(fopAcM_GetParam(hs)), hs->current.pos.x,
+        hs->current.pos.y, hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y,
+        rp.z, static_cast<u16>(shape_angle.y), static_cast<u16>(mBodyAngle.x),
+        static_cast<u16>(mBodyAngle.y));
   }
   // stuck at the next spot: fly there (and hang again if it's a wall)
   if (hs->checkPull()) {
@@ -232,16 +233,16 @@ struct ZmSwSearch {
 // fopAcM_Search callback: returns `a` when it is a jump-grab hang bar (types
 // 0-2) whose hang point fits `data` (a ZmSwSearch), else null.
 void* ZmSwitchHangFind(void* a, void* data) {
-  fopAc_ac_c* ac = (fopAc_ac_c*)a;
+  fopAc_ac_c* ac = reinterpret_cast<fopAc_ac_c*>(a);
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
     return nullptr;
   }
   // types 3-4: TP's own Clawshot hang (City in the Sky)
-  if (((::daObjSwHang_c*)ac)->getType() > 2) {
+  if ((static_cast<::daObjSwHang_c*>(ac))->getType() > 2) {
     return nullptr;
   }
-  const ZmSwSearch* q = (const ZmSwSearch*)data;
-  const cXyz hang = ((::daObjSwHang_c*)ac)->getHangPos();
+  const ZmSwSearch* q = reinterpret_cast<const ZmSwSearch*>(data);
+  const cXyz hang = (static_cast<::daObjSwHang_c*>(ac))->getHangPos();
   const f32 dx = hang.x - q->now.x, dz = hang.z - q->now.z;
   const f32 lo = std::min(q->now.y, q->last.y) + q->below,
             hi = std::max(q->now.y, q->last.y) + q->above;
@@ -254,24 +255,24 @@ void* ZmSwitchHangFind(void* a, void* data) {
 // 214 (+40)
 fopAc_ac_c* ZmSwitchHangNear(const cXyz& now, const cXyz& last, f32 rxz) {
   ZmSwSearch q = {now, last, rxz, 60.0f, kSwReachTp + 40.0f};
-  return (fopAc_ac_c*)::fopAcM_Search(ZmSwitchHangFind, &q);
+  return static_cast<fopAc_ac_c*>(::fopAcM_Search(ZmSwitchHangFind, &q));
 }
 
 // A bar whose handle is at this point (his hookshot's tip): the crossbar around
 // its hang point and the shaft above it
 fopAc_ac_c* ZmSwitchHangAt(const cXyz& p) {
   ZmSwSearch q = {p, p, 150.0f, -300.0f, 60.0f};
-  return (fopAc_ac_c*)::fopAcM_Search(ZmSwitchHangFind, &q);
+  return static_cast<fopAc_ac_c*>(::fopAcM_Search(ZmSwitchHangFind, &q));
 }
 
 // Bars take his hookshot while he is WW Link (every frame: TP's sphere setup is
 // redone in its execute)
 void* ZmSwitchHangHookable(void* a, void*) {
-  fopAc_ac_c* ac = (fopAc_ac_c*)a;
+  fopAc_ac_c* ac = reinterpret_cast<fopAc_ac_c*>(a);
   if (!fopAcM_IsActor(ac) || fopAcM_GetName(ac) != fpcNm_Obj_SwHang_e) {
     return nullptr;
   }
-  ::daObjSwHang_c* sw = (::daObjSwHang_c*)ac;
+  ::daObjSwHang_c* sw = static_cast<::daObjSwHang_c*>(ac);
   if (sw->getType() > 2) {
     return nullptr;
   }
@@ -364,17 +365,20 @@ BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
   speedF = 0.0f;
   mNormalSpeed = 0.0f;
   s_sw_hang = fopAcM_GetID(sw);
-  ::daObjSwHang_c* swhang = (::daObjSwHang_c*)sw;
+  ::daObjSwHang_c* swhang = static_cast<::daObjSwHang_c*>(sw);
   // face along the handle, the way he is closer to (TP: angle or angle +
   // 0x8000)
   const s16 a = swhang->getAngleY();
   shape_angle.y = current.angle.y =
-      cLib_distanceAngleS(a, shape_angle.y) > 0x4000 ? s16(a + 0x8000) : a;
+      cLib_distanceAngleS(a, shape_angle.y) > 0x4000
+          ? static_cast<s16>(a + 0x8000)
+          : a;
   shape_angle.x = 0;
   s_sw_hand.set(0.0f, 0.0f, 0.0f);
   s_sw_target = current.pos;
   s_sw_trace = 0;
-  ::zm::Dev("switch hang: grabbed (proc id {}, {})", int(s_sw_hang),
+  ::zm::Dev("switch hang: grabbed (proc id {}, {})",
+            static_cast<int>(s_sw_hang),
             (mCurProc == daPyProc_ZM_HOOKSHOT_WALL_e ||
              mCurProc == daPyProc_HOOKSHOT_FLY_e)
                 ? "hookshot"
@@ -385,7 +389,8 @@ BOOL daPy_lk_c::procZmSwitchHang_init(fopAc_ac_c* sw) {
 // The bar hang, each frame: his weight on the switch, his hands held on the
 // bar; A lets go. He falls if the bar is gone.
 BOOL daPy_lk_c::procZmSwitchHang() {
-  ::daObjSwHang_c* swhang = (::daObjSwHang_c*)::fopAcM_SearchByID(s_sw_hang);
+  ::daObjSwHang_c* swhang =
+      static_cast<::daObjSwHang_c*>(::fopAcM_SearchByID(s_sw_hang));
   if (swhang == nullptr) {
     return procFall_init(1, 0.0f);
   }
@@ -400,11 +405,11 @@ BOOL daPy_lk_c::procZmSwitchHang() {
   // back a little so his arms clear it (user)
   static const f32 kRaise = [] {
     const char* v = std::getenv("ZM_DEV_SWHANG_RAISE");  // dev: tuning
-    return v ? f32(std::atof(v)) : kSwHandRaise;
+    return v ? static_cast<f32>(std::atof(v)) : kSwHandRaise;
   }();
   static const f32 kBack = [] {
     const char* v = std::getenv("ZM_DEV_SWHANG_BACK");  // dev: tuning
-    return v ? f32(std::atof(v)) : kSwHandBack;
+    return v ? static_cast<f32>(std::atof(v)) : kSwHandBack;
   }();
   const cXyz grip(swhang->current.pos.x - kBack * cM_ssin(shape_angle.y),
                   swhang->getHangPos().y + kRaise,
@@ -476,7 +481,8 @@ int s_roof_frame = 0;
 BOOL ZmRoofLetGo(daPy_lk_c* b, daHookshot_c* hs) {
   if (s_roof_lower > 0.5f && hs->checkWait()) {
     hs->current.pos = s_roof_hook;
-    hs->mChainCnt = int((s_roof_hook - b->getHookshotRootPos()).abs() / 7.0f);
+    hs->mChainCnt =
+        static_cast<int>((s_roof_hook - b->getHookshotRootPos()).abs() / 7.0f);
     hs->setReturn();
     hs->mCurrProcFunc = &daHookshot_c::procReturn;
   }
@@ -498,7 +504,7 @@ void ZmRoofChainHold(daPy_lk_c* b) {
   if (ZmHookDouble(b)) {
     return;
   }
-  daHookshot_c* hs = (daHookshot_c*)b->mActorKeepEquip.getActor();
+  daHookshot_c* hs = static_cast<daHookshot_c*>(b->mActorKeepEquip.getActor());
   if (hs == nullptr || !hs->checkWait()) {
     return;
   }
@@ -506,7 +512,7 @@ void ZmRoofChainHold(daPy_lk_c* b) {
   hs->current.pos = s_roof_hook;
   hs->shape_angle.x = cM_atan2s(-d.y, d.absXZ());
   hs->shape_angle.y = cM_atan2s(d.x, d.z);
-  hs->mChainCnt = int(d.abs() / 7.0f);
+  hs->mChainCnt = static_cast<int>(d.abs() / 7.0f);
   mDoMtx_stack_c::transS(hs->current.pos);
   mDoMtx_stack_c::ZXYrotM(hs->shape_angle.x, hs->shape_angle.y, 0);
   mDoMtx_stack_c::YrotM(-0x4000);
@@ -516,7 +522,7 @@ void ZmRoofChainHold(daPy_lk_c* b) {
 // Starts the ceiling hang under the hook (WW's ROPECATCH, then ROPEWAIT), on a
 // short chain.
 BOOL daPy_lk_c::procZmHookshotRoof_init() {
-  daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
+  daHookshot_c* hs = static_cast<daHookshot_c*>(mActorKeepEquip.getActor());
   commonProcInit(daPyProc_ZM_HOOKSHOT_ROOF_e);
   gravity = 0.0f;
   speed = cXyz::Zero;
@@ -549,7 +555,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   if (ZmHookActorRoofFrame(this)) {
     return TRUE;
   }
-  daHookshot_c* hs = (daHookshot_c*)mActorKeepEquip.getActor();
+  daHookshot_c* hs = static_cast<daHookshot_c*>(mActorKeepEquip.getActor());
   // ROPECATCH played out (WW: rate drops to 0)
   if (!s_roof_caught && mFrameCtrlUnder[UNDER_MOVE0_e].getRate() < 0.01f) {
     s_roof_caught = true;
@@ -559,7 +565,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   // his hands under the hook point (the pose's hands as last calculated)
   static const f32 kDrop = [] {
     const char* v = std::getenv("ZM_DEV_HSROOF_DROP");  // dev: tuning
-    return v ? f32(std::atof(v)) : kRoofHandDrop;
+    return v ? static_cast<f32>(std::atof(v)) : kRoofHandDrop;
   }();
   MtxP l = mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   MtxP r = mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
@@ -585,7 +591,7 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
     ::zm::Dev(
         "hookshot hang: ceiling hook y {:.0f} pos y {:.0f} hands up {:.0f} head up {:.0f} let down {:.0f} yaw {:#x}",
         s_roof_hook.y, current.pos.y, s_roof_hand.y, head_up, s_roof_lower,
-        u16(shape_angle.y));
+        static_cast<u16>(shape_angle.y));
   }
   // TP's wall and ground leave (commonHookshotRoofWait /
   // checkLandHookshotHang), from his second frame on
@@ -611,14 +617,15 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
   }
   static int s_shot_mode = 0;
   // dev: a shot from the hang (where it goes, his aim)
-  if (int(fopAcM_GetParam(hs)) != s_shot_mode) {
-    s_shot_mode = int(fopAcM_GetParam(hs));
+  if (static_cast<int>(fopAcM_GetParam(hs)) != s_shot_mode) {
+    s_shot_mode = static_cast<int>(fopAcM_GetParam(hs));
     const cXyz mv = hs->getMoveVec(), rp = getHookshotRootPos();
     ::zm::Dev(
         "hang shot: mode {} at ({:.0f},{:.0f},{:.0f}) move ({:.1f},{:.1f},{:.1f}) root ({:.0f},{:.0f},{:.0f}) yaw {:#x} body {:#x},{:#x}",
-        int(fopAcM_GetParam(hs)), hs->current.pos.x, hs->current.pos.y,
-        hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y, rp.z,
-        u16(shape_angle.y), u16(mBodyAngle.x), u16(mBodyAngle.y));
+        static_cast<int>(fopAcM_GetParam(hs)), hs->current.pos.x,
+        hs->current.pos.y, hs->current.pos.z, mv.x, mv.y, mv.z, rp.x, rp.y,
+        rp.z, static_cast<u16>(shape_angle.y), static_cast<u16>(mBodyAngle.x),
+        static_cast<u16>(mBodyAngle.y));
   }
   if (hs->checkPull()) {  // stuck at the next spot: fly there
     dComIfGp_clearPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e);
@@ -639,9 +646,11 @@ BOOL daPy_lk_c::procZmHookshotRoof() {
         !ZmHookActorRoofNoAim()) {
       const int dir = getDirectionFromAngle(m34DC);
       if (dir == DIR_LEFT) {
-        shape_angle.y += s16(kRoofTurn * mStickDistance * mStickDistance);
+        shape_angle.y +=
+            static_cast<s16>(kRoofTurn * mStickDistance * mStickDistance);
       } else if (dir == DIR_RIGHT) {
-        shape_angle.y -= s16(kRoofTurn * mStickDistance * mStickDistance);
+        shape_angle.y -=
+            static_cast<s16>(kRoofTurn * mStickDistance * mStickDistance);
       }
       current.angle.y = shape_angle.y;
       // wound up: the chain winding in (WW's return sounds)
@@ -816,7 +825,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
     // forward along the step, fastest mid-step (TP: speed x sin(pi * frame /
     // 12) over its 17-frame step)
     const J3DFrameCtrl& fc = mFrameCtrlUnder[UNDER_MOVE0_e];
-    const f32 len = std::max(1.0f, f32(fc.getEnd()));
+    const f32 len = std::max(1.0f, static_cast<f32>(fc.getEnd()));
     const f32 sp =
         (kBarSpeedMin + (kBarSpeedMax - kBarSpeedMin) * mStickDistance) *
         cM_fsin(M_PI * fc.getFrame() / len);
@@ -829,7 +838,7 @@ BOOL daPy_lk_c::procZmRoofHang() {
           to(next.x, current.pos.y + 50.0f, next.z);
       to.x += 30.0f * cM_ssin(shape_angle.y);
       to.z += 30.0f * cM_scos(shape_angle.y);
-      lc.Set(&from, &to, (::fopAc_ac_c*)::dComIfGp_getPlayer(0));
+      lc.Set(&from, &to, static_cast<::fopAc_ac_c*>(::dComIfGp_getPlayer(0)));
       if (!::dComIfG_Bgsp().LineCross(&lc)) {
         current.pos.x = next.x;
         current.pos.z = next.z;
@@ -846,7 +855,8 @@ BOOL daPy_lk_c::procZmRoofHang() {
     ::zm::Dev(
         "monkey bars: pos ({:.0f}, {:.0f}, {:.0f}) roof {:.0f} head up {:.0f} moving {} yaw {:#x}",
         current.pos.x, current.pos.y, current.pos.z, s_bar_roof_y,
-        s_bar_head_up, int(s_bar_moving), u16(shape_angle.y));
+        s_bar_head_up, static_cast<int>(s_bar_moving),
+        static_cast<u16>(shape_angle.y));
   }
   return TRUE;
 }
@@ -884,7 +894,7 @@ bool zm_climb_to_monkey_bars(daPy_lk_c* b) {
   if (!ZmMonkeyBarsAt(out, &bar_y)) {
     return false;
   }
-  b->shape_angle.y = s16(yaw + 0x8000);
+  b->shape_angle.y = static_cast<s16>(yaw + 0x8000);
   b->current.angle.y = b->shape_angle.y;
   ::zm::Dev("monkey bars: from the vine wall (roof {:.0f})", bar_y);
   return b->procZmRoofHang_init(cXyz(out.x, bar_y, out.z)) != FALSE;
