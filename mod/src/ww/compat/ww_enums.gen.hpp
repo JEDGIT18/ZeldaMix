@@ -2786,23 +2786,23 @@ enum CcG_Tg_HitMark {
 // needs: dCcG_At_Spl_UNK8
 // needs: dCcG_At_Spl_UNKB
 // from include/d/d_cc_d.h
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK0 = (::dCcG_At_Spl)0;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK1 = (::dCcG_At_Spl)1;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK2 = (::dCcG_At_Spl)2;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK3 = (::dCcG_At_Spl)3;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK4 = (::dCcG_At_Spl)4;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK5 = (::dCcG_At_Spl)5;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK6 = (::dCcG_At_Spl)6;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK7 = (::dCcG_At_Spl)7;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK8 = (::dCcG_At_Spl)8;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK9 = (::dCcG_At_Spl)9;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNKA = (::dCcG_At_Spl)10;
-constexpr ::dCcG_At_Spl dCcG_At_Spl_UNKB = (::dCcG_At_Spl)11;
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK0 = static_cast<::dCcG_At_Spl>(0);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK1 = static_cast<::dCcG_At_Spl>(1);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK2 = static_cast<::dCcG_At_Spl>(2);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK3 = static_cast<::dCcG_At_Spl>(3);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK4 = static_cast<::dCcG_At_Spl>(4);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK5 = static_cast<::dCcG_At_Spl>(5);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK6 = static_cast<::dCcG_At_Spl>(6);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK7 = static_cast<::dCcG_At_Spl>(7);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK8 = static_cast<::dCcG_At_Spl>(8);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNK9 = static_cast<::dCcG_At_Spl>(9);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNKA = static_cast<::dCcG_At_Spl>(10);
+constexpr ::dCcG_At_Spl dCcG_At_Spl_UNKB = static_cast<::dCcG_At_Spl>(11);
 
 // needs: dCcG_Tg_Spl_UNK1
 // from include/d/d_cc_d.h
-constexpr ::dCcG_Tg_Spl dCcG_Tg_Spl_UNK0 = (::dCcG_Tg_Spl)0;
-constexpr ::dCcG_Tg_Spl dCcG_Tg_Spl_UNK1 = (::dCcG_Tg_Spl)1;
+constexpr ::dCcG_Tg_Spl dCcG_Tg_Spl_UNK0 = static_cast<::dCcG_Tg_Spl>(0);
+constexpr ::dCcG_Tg_Spl dCcG_Tg_Spl_UNK1 = static_cast<::dCcG_Tg_Spl>(1);
 
 // needs: daPyStts0_BOOMERANG_AIM_e
 // needs: daPyStts0_BOOMERANG_WAIT_e
