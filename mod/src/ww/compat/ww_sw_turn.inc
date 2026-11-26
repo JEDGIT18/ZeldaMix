@@ -65,7 +65,7 @@ void WwLabSwturn(::daAlink_c*) {
       if (end == p) {
         break;
       }
-      v.push_back(int(f));
+      v.push_back(static_cast<int>(f));
       p = *end == ',' ? end + 1 : end;
     }
     return v;
@@ -75,13 +75,13 @@ void WwLabSwturn(::daAlink_c*) {
   }
   ::fopAcIt_Judge(
       [](void* ac, void* foes) -> void* {
-        const int name = ::fopAcM_GetName((::fopAc_ac_c*)ac);
-        for (int f : *(const std::vector<int>*)foes) {
+        const int name = ::fopAcM_GetName(reinterpret_cast<::fopAc_ac_c*>(ac));
+        for (int f : *reinterpret_cast<const std::vector<int>*>(foes)) {
           if (name == f) {
-            ::fopAcM_delete((::fopAc_ac_c*)ac);
+            ::fopAcM_delete(reinterpret_cast<::fopAc_ac_c*>(ac));
           }
         }
         return nullptr;
       },
-      (void*)&kFoes);
+      const_cast<void*>(reinterpret_cast<const void*>(&kFoes)));
 }
