@@ -51,6 +51,10 @@ ZeldaMix supports optional community-made tunic and sumo packs (Blue Tunic for Z
 
 See [CREDITS.md](CREDITS.md) for pack links, checksums, licenses, and upstream project attributions.
 
+## Code Style
+
+ZeldaMix's own C++ and Python follow the Google style guides. The exceptions, the lint settings, and how to check a change are in [docs/STYLE.md](docs/STYLE.md); names and files renamed by the style work are listed in [docs/RENAMES.tsv](docs/RENAMES.tsv).
+
 ## License
 
 No license is set for ZeldaMix's own code (all rights reserved).
