@@ -131,7 +131,7 @@ bool ZmPuppetDead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       puppet_anm = daPy_lk_c::ANM_LIEFORWARD;
       s_dead_drop_fx = false;
       ::zm::Dev("dead: TP PROC_DEAD -> WW {:#x} (horse forward slump)",
-                int(daPy_lk_c::ANM_LIEFORWARD));
+                static_cast<int>(daPy_lk_c::ANM_LIEFORWARD));
     }
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     fc.setRate(0.0f);
@@ -144,21 +144,23 @@ bool ZmPuppetDead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     return true;
   }
   ZmDeadClearFace(b);
-  const int anm =
-      swim ? int(daPy_lk_c::ANM_SWIMDIE) : int(daPy_lk_c::ANM_DIELONG);
+  const int anm = swim ? static_cast<int>(daPy_lk_c::ANM_SWIMDIE)
+                       : static_cast<int>(daPy_lk_c::ANM_DIELONG);
   // ground/boots: root stays on TP's body XZ (ZmPuppetDeadPlace)
   b->m34C2 = swim ? 0 : 1;
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
   if (puppet_anm != anm) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), 0.0f, 0.0f, -1,
+                          4.0f);
     puppet_anm = anm;
     s_dead_drop_fx = false;
     ::zm::Dev("dead: TP PROC_DEAD -> WW {:#x} ({})", anm,
               swim ? "swim" : "ground");
   }
-  const f32 end = f32(fc.getEnd());
+  const f32 end = static_cast<f32>(fc.getEnd());
   J3DAnmTransform* tp_pack = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  const f32 tp_len = tp_pack != nullptr ? f32(tp_pack->getFrameMax()) : 1.0f;
+  const f32 tp_len =
+      tp_pack != nullptr ? static_cast<f32>(tp_pack->getFrameMax()) : 1.0f;
   f32 t = tp_len > 1.0f ? tp->mUnderFrameCtrl[0].getFrame() / tp_len : 1.0f;
   if (!(t >= 0.0f)) {
     t = 0.0f;
@@ -179,7 +181,7 @@ bool ZmPuppetDead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
           b->mAnmRatioUnder[daPy_lk_c::UNDER_MOVE0_e].getAnmTransform()) {
     tr->setFrame(f);
   }
-  b->m3530 = b->m3532 = u16(f);
+  b->m3530 = b->m3532 = static_cast<u16>(f);
   // WW dProcDead: dust when Link hits the ground at frame 129 of ANM_DIELONG
   if (anm == daPy_lk_c::ANM_DIELONG) {
     if (!s_dead_drop_fx && f >= 129.0f) {
@@ -201,12 +203,16 @@ void ZmDeadPuppetAfter(daPy_lk_c* b) {
     return;
   }
   b->setPriTextureAnime(0x0063, 0);
-  const u16 btp_max = b->mpAnmTexPatternData != nullptr
-                          ? u16(b->mpAnmTexPatternData->getFrameMax())
-                          : 0;
-  const u16 btk_max = b->mpTexScrollResData != nullptr
-                          ? u16(b->mpTexScrollResData->getFrameMax())
-                          : 0;
-  b->m3530 = btp_max > 1 ? std::min<u16>(132, u16(btp_max - 1)) : 0;
-  b->m3532 = btk_max > 1 ? std::min<u16>(132, u16(btk_max - 1)) : 0;
+  const u16 btp_max =
+      b->mpAnmTexPatternData != nullptr
+          ? static_cast<u16>(b->mpAnmTexPatternData->getFrameMax())
+          : 0;
+  const u16 btk_max =
+      b->mpTexScrollResData != nullptr
+          ? static_cast<u16>(b->mpTexScrollResData->getFrameMax())
+          : 0;
+  b->m3530 =
+      btp_max > 1 ? std::min<u16>(132, static_cast<u16>(btp_max - 1)) : 0;
+  b->m3532 =
+      btk_max > 1 ? std::min<u16>(132, static_cast<u16>(btk_max - 1)) : 0;
 }
