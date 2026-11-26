@@ -81,7 +81,7 @@ inline BOOL isDaizaItem(u8) { return FALSE; }  // pedestal items: none in TP
 // (d_particle.h), vendored; built in particle_tu.cc. WW Link's effects are
 // WW's own particles from the HD dump (common.jpc). ----
 #include "ww_link/player_unit/engine/ww_particle_engine.inc"
-#include "ww/tww/include/d_particle.h"
+#include "third_party/tww/include/d_particle.h"
 
 // ---- mirror shield light (WW d_bg_s_lin_chk.h / d_drawlist.h) ----
 class dBgS_MirLightLinChk : public dBgS_LinChk {

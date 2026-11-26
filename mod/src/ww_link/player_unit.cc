@@ -104,11 +104,11 @@ namespace ww {
 // GF calls and rebuilt display lists (his aim sight, his item actors)
 #include "ww_link/player_unit/engine/item_actor_gx.inc"
 // WW's boomerang (ww::daBoomerang_c), before the player uses it
-#include "ww/tww/include/d_a_boomerang.h"
+#include "third_party/tww/include/d_a_boomerang.h"
 // WW's arrow (ww::daArrow_c), before the player uses it
-#include "ww/tww/include/d_a_arrow.h"
+#include "third_party/tww/include/d_a_arrow.h"
 // WW's hookshot (ww::daHookshot_c), before the player uses it
-#include "ww/tww/include/d_a_hookshot.h"
+#include "third_party/tww/include/d_a_hookshot.h"
 // ww_grab.inc: TP Link's lift rule
 bool ZmWwLiftable(daPy_lk_c* link, fopAc_ac_c* actor);
 // ww_grab.inc: TP's carry classes as WW's status bits
@@ -166,28 +166,28 @@ void ZmElecSwim(daPy_lk_c* link);              // ww_elec.inc
 BOOL ZmTpHangCatch(daPy_lk_c* link, f32 drop);
 // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
 bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
-#include "ww/tww/src/d_a_player_main.cpp"
-#include "ww/tww/src/d_a_player.cpp"
+#include "third_party/tww/src/d_a_player_main.cpp"
+#include "third_party/tww/src/d_a_player.cpp"
 // one translation unit with the player's
 #define l_at_cps_src l_boomerang_at_cps_src
-#include "ww/tww/src/d_a_boomerang.cpp"  // his boomerang actor
+#include "third_party/tww/src/d_a_boomerang.cpp"  // his boomerang actor
 #undef l_at_cps_src
 // what his arrows need from WW's engine, in TP's terms
 #include "ww_link/player_unit/ww_items/arrows.inc"
-#include "ww/tww/src/d_a_arrow.cpp"  // his arrows
+#include "third_party/tww/src/d_a_arrow.cpp"  // his arrows
 // his magic arrows' WW effects (hosted: ww_actors.inc)
-#include "ww/tww/include/d_a_arrow_iceeff.h"
-#include "ww/tww/include/d_a_arrow_lighteff.h"
-#include "ww/tww/src/d_a_arrow_iceeff.cpp"
+#include "third_party/tww/include/d_a_arrow_iceeff.h"
+#include "third_party/tww/include/d_a_arrow_lighteff.h"
+#include "third_party/tww/src/d_a_arrow_iceeff.cpp"
 // (the ice effect's has the same name, same TU)
 #define CheckCreateHeap lighteff_CheckCreateHeap
-#include "ww/tww/src/d_a_arrow_lighteff.cpp"
+#include "third_party/tww/src/d_a_arrow_lighteff.cpp"
 #undef CheckCreateHeap
 // his hookshot's chain draw (rebuilt)
 #include "ww_link/player_unit/ww_items/hookshot_chain.inc"
 // one translation unit with the player's
 #define l_at_cps_src l_hookshot_at_cps_src
-#include "ww/tww/src/d_a_hookshot.cpp"  // his hookshot
+#include "third_party/tww/src/d_a_hookshot.cpp"  // his hookshot
 // his hookshot hang (TP Clawshot puzzles)
 #include "ww_link/player_unit/ww_items/hookshot_hang.inc"
 // TP's Clawshot on actors: Peahats, Argorok, pull switches
@@ -196,7 +196,7 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 // his Grappling Hook in TP (stand-ins, TP target search)
 #include "ww_link/player_unit/ww_items/grappling_hook_pre.inc"
 // his Grappling Hook (hosted: ww_actors.inc)
-#include "ww/tww/src/d_a_himo2.cpp"
+#include "third_party/tww/src/d_a_himo2.cpp"
 #include "ww_link/player_unit/ww_items/grappling_hook.inc"
 // his grab / carry of TP actors (TP's force grab: hookshot catch)
 #include "ww_link/player_unit/moves/grab_and_lift.inc"

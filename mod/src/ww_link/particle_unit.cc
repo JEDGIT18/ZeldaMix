@@ -39,63 +39,63 @@ namespace ww {
 // Each tww file has its own file-local `dummy` (string-pool padding); one
 // translation unit here.
 #define dummy dummy_JPAMath
-#include "ww/tww/src/JParticle/JPAMath.cpp"
+#include "third_party/tww/src/JParticle/JPAMath.cpp"
 #undef dummy
 #define dummy dummy_JPATexture
-#include "ww/tww/src/JParticle/JPATexture.cpp"
+#include "third_party/tww/src/JParticle/JPATexture.cpp"
 #undef dummy
 #define dummy dummy_JPAKeyBlock
-#include "ww/tww/src/JParticle/JPAKeyBlock.cpp"
+#include "third_party/tww/src/JParticle/JPAKeyBlock.cpp"
 #undef dummy
 #define dummy dummy_JPAFieldBlock
-#include "ww/tww/src/JParticle/JPAFieldBlock.cpp"
+#include "third_party/tww/src/JParticle/JPAFieldBlock.cpp"
 #undef dummy
 #define dummy dummy_JPADynamicsBlock
-#include "ww/tww/src/JParticle/JPADynamicsBlock.cpp"
+#include "third_party/tww/src/JParticle/JPADynamicsBlock.cpp"
 #undef dummy
 #define dummy dummy_JPABaseShape
-#include "ww/tww/src/JParticle/JPABaseShape.cpp"
+#include "third_party/tww/src/JParticle/JPABaseShape.cpp"
 #undef dummy
 #define dummy dummy_JPAExtraShape
-#include "ww/tww/src/JParticle/JPAExtraShape.cpp"
+#include "third_party/tww/src/JParticle/JPAExtraShape.cpp"
 #undef dummy
 #define dummy dummy_JPASweepShape
-#include "ww/tww/src/JParticle/JPASweepShape.cpp"
+#include "third_party/tww/src/JParticle/JPASweepShape.cpp"
 #undef dummy
 #define dummy dummy_JPAExTexShape
-#include "ww/tww/src/JParticle/JPAExTexShape.cpp"
+#include "third_party/tww/src/JParticle/JPAExTexShape.cpp"
 #undef dummy
 #define dummy dummy_JPAResourceManager
-#include "ww/tww/src/JParticle/JPAResourceManager.cpp"
+#include "third_party/tww/src/JParticle/JPAResourceManager.cpp"
 #undef dummy
 #define dummy dummy_JPAEmitterLoader
-#include "ww/tww/src/JParticle/JPAEmitterLoader.cpp"
+#include "third_party/tww/src/JParticle/JPAEmitterLoader.cpp"
 #undef dummy
 #define dummy dummy_JPAField
-#include "ww/tww/src/JParticle/JPAField.cpp"
+#include "third_party/tww/src/JParticle/JPAField.cpp"
 #undef dummy
 #define dummy dummy_JPAParticle
-#include "ww/tww/src/JParticle/JPAParticle.cpp"
+#include "third_party/tww/src/JParticle/JPAParticle.cpp"
 #undef dummy
 #define dummy dummy_JPAEmitter
-#include "ww/tww/src/JParticle/JPAEmitter.cpp"
+#include "third_party/tww/src/JParticle/JPAEmitter.cpp"
 #undef dummy
 #define dummy dummy_JPAEmitterManager
-#include "ww/tww/src/JParticle/JPAEmitterManager.cpp"
+#include "third_party/tww/src/JParticle/JPAEmitterManager.cpp"
 #undef dummy
 #define dummy dummy_JPADrawSetupTev
-#include "ww/tww/src/JParticle/JPADrawSetupTev.cpp"
+#include "third_party/tww/src/JParticle/JPADrawSetupTev.cpp"
 #undef dummy
 #define dummy dummy_JPADrawVisitor
-#include "ww/tww/src/JParticle/JPADrawVisitor.cpp"
+#include "third_party/tww/src/JParticle/JPADrawVisitor.cpp"
 #undef dummy
 #define dummy dummy_JPADraw
-#include "ww/tww/src/JParticle/JPADraw.cpp"
+#include "third_party/tww/src/JParticle/JPADraw.cpp"
 #undef dummy
 // dPa_smokePcallBack::draw, which tww never decompiled
 #include "ww_link/player_unit/engine/toon_smoke_draw.inc"
 #define dummy dummy_d_particle
-#include "ww/tww/src/d_particle.cpp"
+#include "third_party/tww/src/d_particle.cpp"
 #undef dummy
 #include "ww_link/player_unit/engine/ww_particle_name_tables.inc"
 

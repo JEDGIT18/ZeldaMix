@@ -23,7 +23,7 @@ import re
 ROOT = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "mod",
-    "ww",
+    "third_party",
     "tww",
 )
 JPA_H = os.path.join("include", "JParticle")

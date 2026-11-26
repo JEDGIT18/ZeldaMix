@@ -5,7 +5,7 @@
 // equivalents and the display lists are rebuilt as GX calls (ww_port_patch.py
 // rules). Included in player_tu.cc before tww's player code.
 
-#include "ww/tww/include/Link.h"  // Link resource indices
+#include "third_party/tww/include/Link.h"  // Link resource indices
 
 #ifndef ALIGN_DECL
 #define ALIGN_DECL(a, decl) alignas(a) decl

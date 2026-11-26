@@ -12,7 +12,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INC = os.path.join(ROOT, "mod", "ww", "tww", "include")
+INC = os.path.join(ROOT, "mod", "third_party", "tww", "include")
 OUT = os.path.join(
     ROOT,
     "mod",
