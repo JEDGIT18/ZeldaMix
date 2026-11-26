@@ -6,7 +6,7 @@
 
 #include "mod.hpp"
 
-#include "gen/sheets.gen.hpp"
+#include "gen/sheets.gen.h"
 
 DEFINE_MOD();
 IMPORT_SERVICE(LogService, svc_log);

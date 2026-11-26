@@ -643,7 +643,7 @@ inline void mDoAud_tact_armSoundPlay(A&&...) {}
 
 // ---- HUD button labels: WW dActStts_* -> TP dComIfG_ButtonStatus
 // (sheets/buttons.json) ----
-#include "gen/sheet_buttons.gen.hpp"
+#include "gen/sheet_buttons.gen.h"
 // Returns WW button label `ww_status` (dActStts_*) as TP's; unmapped: none.
 inline u8 ZmTpButtonStatus(u8 ww_status) {
   for (const auto* row : zm::sheets::kButtonsAll) {
@@ -696,7 +696,7 @@ inline void dComIfGp_setAStatus(u8 s) {
 
 // ---- Player status: WW's own words; flags whose TP reaction differs stay out
 // of TP's (sheets/player_status.json) ----
-#include "gen/sheet_player_status.gen.hpp"
+#include "gen/sheet_player_status.gen.h"
 // WW's player status words 0 and 1 as his code set them; TP's get only what
 // the sheet lets through.
 inline u32 g_zm_ww_status[2];
@@ -1140,7 +1140,7 @@ inline void dComIfGp_att_ChangeOwner() {}
 
 // ---- item slots: the TP item in X/Y as WW Link's code sees it
 // (sheets/items.json) ----
-#include "gen/sheet_items.gen.hpp"
+#include "gen/sheet_items.gen.h"
 // Slots 0/1 are X/Y in both games; TP has no Z item slot. Only finished items
 // (rows not "planned") map. The X/Y value is TP's, or the WW item ring's
 // (ww/tp_ring.cpp, zm_ww_ring.hpp: a WW-only item on X/Y has its TP number
@@ -1172,7 +1172,7 @@ inline u8 dComIfGp_getSelectItem(int btn) {
 
 // ---- equipment: TP's equipped sword/shield -> WW Link's own
 // (sheets/equipment.json) ----
-#include "gen/sheet_equipment.gen.hpp"
+#include "gen/sheet_equipment.gen.h"
 // Returns TP's sword or shield `tp_item` as WW's item (0xFF: none).
 inline u8 ZmWwEquip(u8 tp_item) {
   for (const auto* row : zm::sheets::kEquipmentAll) {

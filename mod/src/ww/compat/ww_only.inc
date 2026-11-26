@@ -7,7 +7,7 @@
 // namespace ww for a declaration in namespace zm.
 
 #include "ww/compat/ww_particle_name.inc"
-#include "ww/compat/ww_enums.gen.hpp"
+#include "ww/compat/ww_enums.gen.inc"
 
 #define ARRAY_SSIZE(o) (static_cast<int>(sizeof(o) / sizeof(o[0])))
 #define MSG_NO_FOR_ITEM(item_no) ((item_no) + 101)
@@ -50,7 +50,7 @@ inline bool mDoCPd_R_LOCK_BUTTON(u32 p) { return mDoCPd_c::getHoldLockR(p); }
 inline bool mDoCPd_R_LOCK_TRIGGER(u32 p) { return mDoCPd_c::getTrigLockR(p); }
 
 // ---- Wind-Waker-only actors: absent in TP (generated stand-ins) ----
-#include "ww/compat/ww_absent.gen.hpp"
+#include "ww/compat/ww_absent.gen.inc"
 
 inline daShip_c* dComIfGp_getShipActor() { return nullptr; }  // no ship in TP
 // Medli/Makar partner: none

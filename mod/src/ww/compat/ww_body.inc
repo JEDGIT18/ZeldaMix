@@ -254,7 +254,7 @@ inline bool WwBodyStart(daPy_lk_c* b) {
 }  // namespace ww
 
 // his sword moves as TP cut types (sheets/cut_types.json)
-#include "gen/sheet_cut_types.gen.hpp"
+#include "gen/sheet_cut_types.gen.h"
 
 namespace zm {
 

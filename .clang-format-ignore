@@ -6,7 +6,8 @@
 
 # Generated: change the generator, never the output.
 mod/src/gen/**
-**/*.gen.hpp
+**/*.gen.h
+**/*.gen.inc
 
 # tww's player parts the build leaves out (kept for reference).
 mod/src/ww/compat/excluded/**

@@ -11,9 +11,9 @@
 #include "d/actor/d_a_e_oc.h"  // Bokoblin: hit window, dev state
 // Helmasaur helmet: dev state (ZM_DEV_HELMASAUR)
 #include "d/actor/d_a_e_mm_mt.h"
-#include "gen/sheet_enemy_hit_windows.gen.hpp"
-#include "gen/sheet_hit_sounds.gen.hpp"
-#include "gen/sheets.gen.hpp"
+#include "gen/sheet_enemy_hit_windows.gen.h"
+#include "gen/sheet_hit_sounds.gen.h"
+#include "gen/sheets.gen.h"
 #include "ww/bridge.hpp"
 #include "ww/zm_magic.hpp"
 
