@@ -66,14 +66,15 @@ bool ZmPuppetDoor(daPy_lk_c* b) {
   // root's x / z off the pose: his body stays on TP Link's position.
   b->m34C2 = 1;
   if (anm != s_puppet_anm) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), 0.0f, 0.0f, -1,
+                          4.0f);
     s_puppet_anm = anm;
     ::zm::Dev("event: WW door opening ({}, TP param {:#x})",
               anm == daPy_lk_c::ANM_DOOROPENBLINK ? "blink" : "alink",
               s_tp.param0);
   }
   if (!s_tp.lock_rattle) {
-    const f32 end = f32(fc.getEnd());
+    const f32 end = static_cast<f32>(fc.getEnd());
     f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
     if (!(f >= 0.0f)) {
       f = 0.0f;
@@ -106,7 +107,8 @@ bool ZmPuppetChest(daPy_lk_c* b) {
     // its root motion in the pose (m34C2 0), held at its end
     b->m34C2 = 0;
     if (anm != s_puppet_anm) {
-      b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 1.0f, 0.0f, -1, 3.0f);
+      b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), 1.0f, 0.0f,
+                            -1, 3.0f);
       s_puppet_anm = anm;
       ::zm::Dev(
           "event: WW chest opening, WW timing (TP param {:#x}, chest shape {})",
@@ -116,12 +118,13 @@ bool ZmPuppetChest(daPy_lk_c* b) {
   }
   b->m34C2 = 1;
   if (anm != s_puppet_anm) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 4.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), 0.0f, 0.0f, -1,
+                          4.0f);
     s_puppet_anm = anm;
     ::zm::Dev("event: WW chest opening (TP param {:#x}, chest shape {})",
               s_tp.param0, s_tp.chest_shape);
   }
-  const f32 end = f32(fc.getEnd());
+  const f32 end = static_cast<f32>(fc.getEnd());
   f32 f = s_tp.length > 1.0f ? s_tp.frame * end / s_tp.length : 0.0f;
   if (!(f >= 0.0f)) {
     f = 0.0f;
@@ -189,7 +192,7 @@ bool ZmPuppetLookAround(daPy_lk_c* b) {
               anm == daPy_lk_c::ANM_LOOKUP ? "up" : "startled");
   }
   J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
-  if (fc.getFrame() >= f32(fc.getEnd()) - 1.0f) {
+  if (fc.getFrame() >= static_cast<f32>(fc.getEnd()) - 1.0f) {
     fc.setRate(0.0f);
   }
   return true;
@@ -214,7 +217,8 @@ void ZmPuppetAnime(daPy_lk_c* b, f32 v) {
     rate = 1.0f;
   }
   if (anm != s_puppet_anm) {
-    b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), rate, 0.0f, -1, 5.0f);
+    b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), rate, 0.0f, -1,
+                          5.0f);
     s_puppet_anm = anm;
   } else {
     b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e].setRate(rate);
@@ -316,7 +320,7 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   s_tp.param0 = tp->mDemo.getParam0();
   s_tp.frame = tp->mUnderFrameCtrl[0].getFrame();
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-  s_tp.length = anm != nullptr ? f32(anm->getFrameMax()) : 1.0f;
+  s_tp.length = anm != nullptr ? static_cast<f32>(anm->getFrameMax()) : 1.0f;
   // (TP: after the push, the rattle)
   s_tp.lock_rattle = (s_tp.param0 & 4) != 0 && tp->mProcVar0.field_0x3008 == 0;
   if (s_tp.proc == ::daAlink_c::PROC_OPEN_TREASURE) {
@@ -324,8 +328,9 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
     s_tp.chest = (box != nullptr && fopAcM_GetName(box) == ::fpcNm_TBOX_e)
                      ? box
                      : nullptr;
-    s_tp.chest_shape =
-        s_tp.chest != nullptr ? ((::daTbox_c*)box)->getShapeType() : 0;
+    s_tp.chest_shape = s_tp.chest != nullptr
+                           ? (static_cast<::daTbox_c*>(box))->getShapeType()
+                           : 0;
   }
   // (TP's finish on Ganondorf: WW's own last blow runs instead -
   // ww_cs_duel.inc)
@@ -342,7 +347,7 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
       s_tp.chest != nullptr) {
     // WW dProcOpenTreasure: facing the chest, dist in front of its centre
     // (CHESTDIST tuning: large, big)
-    yaw = s16(s_tp.chest->shape_angle.y + 0x8000);
+    yaw = static_cast<s16>(s_tp.chest->shape_angle.y + 0x8000);
     const f32 d =
         s_tp.chest_shape == 2 ? g_zm_chest_dist[1] : g_zm_chest_dist[0];
     pos.x = s_tp.chest->current.pos.x - d * cM_ssin(yaw);
@@ -388,23 +393,25 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
     if (!s_get_on || f < 10.0f) {
       s_get_on = true;
       s_get_from = tp->shape_angle.y;
-      camera_class* cam = (camera_class*)::dComIfGp_getCamera(0);
-      s_get_delta = cam != nullptr
-                        ? s16(tp->shape_angle.y - ::fopCamM_GetAngleY(cam))
-                        : s16(0);
+      camera_class* cam = static_cast<camera_class*>(::dComIfGp_getCamera(0));
+      s_get_delta =
+          cam != nullptr
+              ? static_cast<s16>(tp->shape_angle.y - ::fopCamM_GetAngleY(cam))
+              : static_cast<s16>(0);
     }
     s16 turn;
     if (f < 10.0f) {
       turn = 0;
     } else if (f <= 17.0f) {
       const f32 t = (f - 10.0f) / 7.0f;
-      turn = s_get_delta > 0x4000 ? s16(f32(0x10000 - s_get_delta) * t)
-                                  : s16(-f32(s_get_delta) * t);
+      turn = s_get_delta > 0x4000
+                 ? static_cast<s16>(static_cast<f32>(0x10000 - s_get_delta) * t)
+                 : static_cast<s16>(-static_cast<f32>(s_get_delta) * t);
     } else {
-      turn =
-          s_get_delta > 0x4000 ? s16(0x10000 - s_get_delta) : s16(-s_get_delta);
+      turn = s_get_delta > 0x4000 ? static_cast<s16>(0x10000 - s_get_delta)
+                                  : static_cast<s16>(-s_get_delta);
     }
-    yaw = s16(s_get_from + turn);
+    yaw = static_cast<s16>(s_get_from + turn);
   } else {
     s_get_on = false;
   }
@@ -444,7 +451,7 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   if (s_tp.proc == ::daAlink_c::PROC_GET_ITEM) {
     fopAc_ac_c* item = ::fopAcM_getItemEventPartner(tp);
     if (item != nullptr && fopAcM_GetName(item) == ::fpcNm_Demo_Item_e) {
-      ::daDitem_c* di = (::daDitem_c*)item;
+      ::daDitem_c* di = static_cast<::daDitem_c*>(item);
       MtxP hand = b->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
       // (WWHD: beside his raised hand, level with it, toward his head - his
       // right of the left hand)
