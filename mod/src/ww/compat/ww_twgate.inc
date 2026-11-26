@@ -39,16 +39,17 @@ bool ZmPuppetTwgate(daPy_lk_c* b, int proc, int& cur_anm) {
     b->m34C2 = 1;
     J3DFrameCtrl& fc = b->mFrameCtrlUnder[daPy_lk_c::UNDER_MOVE0_e];
     if (cur_anm != anm) {
-      b->setSingleMoveAnime(daPy_lk_c::daPy_ANM(anm), 0.0f, 0.0f, -1, 3.0f);
+      b->setSingleMoveAnime(static_cast<daPy_lk_c::daPy_ANM>(anm), 0.0f, 0.0f,
+                            -1, 3.0f);
       cur_anm = anm;
       ::zm::Dev("twilight gate: WW get-up {:#x} over TP's (TP land anim {:#x})",
                 anm, land);
     }
     J3DAnmTransform* t = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
-    const f32 len = t != nullptr ? f32(t->getFrameMax()) : 1.0f;
+    const f32 len = t != nullptr ? static_cast<f32>(t->getFrameMax()) : 1.0f;
     f32 k = len > 1.0f ? tp->mUnderFrameCtrl[0].getFrame() / len : 1.0f;
     k = k < 0.0f ? 0.0f : (k > 1.0f ? 1.0f : k);
-    fc.setFrame((f32(fc.getEnd()) - 0.01f) * k);
+    fc.setFrame((static_cast<f32>(fc.getEnd()) - 0.01f) * k);
     fc.setRate(0.0f);
     return true;
   }
@@ -80,8 +81,9 @@ void ZmTwgateTrace(::daAlink_c* tp) {
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
   ::zm::Dev(
       "twilight gate: TP frame {:.1f} end {} rate {:.2f} attr {} anm {} max {} ended {}",
-      fc.getFrame(), int(fc.getEnd()), fc.getRate(), int(fc.getAttribute()),
-      anm != nullptr ? 1 : 0, anm != nullptr ? int(anm->getFrameMax()) : -1,
+      fc.getFrame(), static_cast<int>(fc.getEnd()), fc.getRate(),
+      static_cast<int>(fc.getAttribute()), anm != nullptr ? 1 : 0,
+      anm != nullptr ? static_cast<int>(anm->getFrameMax()) : -1,
       tp->checkAnmEnd(&fc) ? 1 : 0);
   if ((s_n - 1) % 30 != 0) {
     return;
@@ -93,7 +95,8 @@ void ZmTwgateTrace(::daAlink_c* tp) {
             ? ::dComIfGp_getStageSclsInfo()
             : ::dComIfGp_roomControl_getStatusRoomDt(stay)->getSclsInfo();
     ::zm::Dev("twilight gate: stay room {} TP Link room {} scls {}", stay,
-              int(fopAcM_GetRoomNo(tp)), info != nullptr ? int(info->num) : -1);
+              static_cast<int>(fopAcM_GetRoomNo(tp)),
+              info != nullptr ? static_cast<int>(info->num) : -1);
   }
   ::dEvent_manager_c& em = ::dComIfGp_getEventManager();
   ::dEvDtEvent_c* ev =
@@ -102,7 +105,7 @@ void ZmTwgateTrace(::daAlink_c* tp) {
     ::dEvDtStaff_c* st = em.getBase().getStaffP(ev->getStaff(i));
     const int c = st->getCurrentCut();
     ::zm::Dev("twilight gate: staff {} type {} cut {} '{}'", st->getName(),
-              int(st->getType()), c,
+              static_cast<int>(st->getType()), c,
               c >= 0 ? em.getBase().getCutP(c)->getName() : "-");
   }
 }
