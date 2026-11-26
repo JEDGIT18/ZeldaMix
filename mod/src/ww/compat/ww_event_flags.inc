@@ -1,5 +1,5 @@
 // Wind Waker story flags (zeldaret/tww d_save_event_flag.inc / d_save_event_tmp_flag.inc, CC0). Included in ww:
-// these are WW-only flags, backed by a WW-only store (ww_engine.hpp), never TP's save.
+// these are WW-only flags, backed by a WW-only store (ww/bridge.cc, through ww_engine.inc), never TP's save.
 // All names in this file are fake.
 
 class dSv_event_flag_c {

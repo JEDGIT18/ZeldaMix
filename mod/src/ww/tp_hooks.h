@@ -1,7 +1,7 @@
-// The TP-side modules of WW Link (ww/tp_*.cpp: TP's own actors and procs
-// hooked for him, and ww/ww_attention.cc): their install_*_hooks entry points
+// The TP-side modules of WW Link (ww/tp_*.cc: TP's own actors and procs
+// hooked for him, and ww/ww_attention.cc): their Install*Hooks entry points
 // and the calls the rest of the mod makes into them, grouped by the file that
-// defines each. The modules with a header of their own (zm_*.hpp) are not
+// defines each. The modules with a header of their own (zm_*.h) are not
 // here.
 //
 // The player unit (ww/player_tu.cc, ww/particle_tu.cc and their
