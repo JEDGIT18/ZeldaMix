@@ -38,8 +38,8 @@ f32 s_hs_rodeo_side = 0.0f;
 // hips, floating over its shell; traced dash2)
 f32 g_zm_hs_boar_cling = 0.0f;
 f32 ZmHstoryRodeoLift() {
-  return s_hs_rodeo_w *
-         (s_hs_rodeo_boar ? g_zm_hs_boar_cling : f32(g_zm_hs_rodeo[5]));
+  return s_hs_rodeo_w * (s_hs_rodeo_boar ? g_zm_hs_boar_cling
+                                         : static_cast<f32>(g_zm_hs_rodeo[5]));
 }
 int g_zm_hs_whoop[3] = {0x149, 0, -1};  // (YOBU)
 int g_zm_hs_raise[3] = {0x8F, 0, -1};   // (GLAD)
@@ -115,8 +115,9 @@ bool ZmHstoryTune(const char* line) {
     return true;
   }
   if (std::sscanf(line, "HORSEBOARMOUNT=%x,%d,%d,%d",
-                  (unsigned*)&g_zm_hs_boar_mount[0], &g_zm_hs_boar_mount[1],
-                  &g_zm_hs_boar_mount[2], &g_zm_hs_boar_mount_morf) >= 1) {
+                  reinterpret_cast<unsigned*>(&g_zm_hs_boar_mount[0]),
+                  &g_zm_hs_boar_mount[1], &g_zm_hs_boar_mount[2],
+                  &g_zm_hs_boar_mount_morf) >= 1) {
     return true;
   }
   if (std::sscanf(line, "HORSEBOARCLING=%f", &g_zm_hs_boar_cling) == 1) {
@@ -130,27 +131,31 @@ bool ZmHstoryTune(const char* line) {
     return true;
   }
   if (std::sscanf(line, "HORSERODEO=%x,%d,%d,%d,%d,%d",
-                  (unsigned*)&g_zm_hs_rodeo[0], &g_zm_hs_rodeo[1],
-                  &g_zm_hs_rodeo[2], &g_zm_hs_rodeo[3], &g_zm_hs_rodeo[4],
-                  &g_zm_hs_rodeo[5]) >= 1) {
+                  reinterpret_cast<unsigned*>(&g_zm_hs_rodeo[0]),
+                  &g_zm_hs_rodeo[1], &g_zm_hs_rodeo[2], &g_zm_hs_rodeo[3],
+                  &g_zm_hs_rodeo[4], &g_zm_hs_rodeo[5]) >= 1) {
     return true;
   }
   if (std::sscanf(line, "HORSELOOKDOWN=%f,%f", &g_zm_hs_look_down[0],
                   &g_zm_hs_look_down[1]) >= 1) {
     return true;
   }
-  if (std::sscanf(line, "HORSEWHOOP=%x,%d,%d", (unsigned*)&g_zm_hs_whoop[0],
+  if (std::sscanf(line, "HORSEWHOOP=%x,%d,%d",
+                  reinterpret_cast<unsigned*>(&g_zm_hs_whoop[0]),
                   &g_zm_hs_whoop[1], &g_zm_hs_whoop[2]) >= 1) {
     return true;
   }
-  if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d", (unsigned*)&g_zm_hs_back[0],
+  if (std::sscanf(line, "HORSEBACK=%x,%d,%d,%d",
+                  reinterpret_cast<unsigned*>(&g_zm_hs_back[0]),
                   &g_zm_hs_back[1], &g_zm_hs_back[2], &g_zm_hs_back[3]) >= 1) {
     return true;
   }
-  if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x", (unsigned*)&g_zm_hs_dam[0],
-                  (unsigned*)&g_zm_hs_dam[1], (unsigned*)&g_zm_hs_dam[2],
-                  (unsigned*)&g_zm_hs_dam[3],
-                  (unsigned*)&g_zm_hs_dam[4]) >= 1) {
+  if (std::sscanf(line, "HORSEDAM=%x,%x,%x,%x,%x",
+                  reinterpret_cast<unsigned*>(&g_zm_hs_dam[0]),
+                  reinterpret_cast<unsigned*>(&g_zm_hs_dam[1]),
+                  reinterpret_cast<unsigned*>(&g_zm_hs_dam[2]),
+                  reinterpret_cast<unsigned*>(&g_zm_hs_dam[3]),
+                  reinterpret_cast<unsigned*>(&g_zm_hs_dam[4])) >= 1) {
     return true;
   }
   if (std::sscanf(line, "HORSEGETITEM=%f,%f", &g_zm_hs_get_item[0],
@@ -162,11 +167,13 @@ bool ZmHstoryTune(const char* line) {
                   &g_zm_hs_key_arm[3]) >= 1) {
     return true;
   }
-  if (std::sscanf(line, "HORSEKEY=%x,%d,%d", (unsigned*)&g_zm_hs_key[0],
-                  &g_zm_hs_key[1], &g_zm_hs_key[2]) >= 1) {
+  if (std::sscanf(line, "HORSEKEY=%x,%d,%d",
+                  reinterpret_cast<unsigned*>(&g_zm_hs_key[0]), &g_zm_hs_key[1],
+                  &g_zm_hs_key[2]) >= 1) {
     return true;
   }
-  if (std::sscanf(line, "HORSERAISE=%x,%d,%d", (unsigned*)&g_zm_hs_raise[0],
+  if (std::sscanf(line, "HORSERAISE=%x,%d,%d",
+                  reinterpret_cast<unsigned*>(&g_zm_hs_raise[0]),
                   &g_zm_hs_raise[1], &g_zm_hs_raise[2]) >= 1) {
     return true;
   }
@@ -180,7 +187,8 @@ void ZmHstoryLab(::daAlink_c* a) {
   if (g_zm_hs_go[0] != g_zm_hs_go[1]) {
     g_zm_hs_go[1] = g_zm_hs_go[0];
     if (::daHorse_c* h = ::dComIfGp_getHorseActor(); h != nullptr) {
-      h->setHorsePosAndAngle(&g_zm_hs_go_pos, s16(g_zm_hs_go_deg * 182.044f));
+      h->setHorsePosAndAngle(&g_zm_hs_go_pos,
+                             static_cast<s16>(g_zm_hs_go_deg * 182.044f));
       h->speedF = 0.0f;
       ::zm::Dev(
           "lab HORSEGO: Epona put at ({:.0f}, {:.0f}, {:.0f}) facing {:.0f} deg",
@@ -193,12 +201,13 @@ void ZmHstoryLab(::daAlink_c* a) {
 // from..to (to < 0: its last frame)
 void ZmHstoryUpperFrac(daPy_lk_c* b, int bck, f32 frac, int from, int to,
                        int key) {
-  ZmHorseUpper(b, bck, f32(from), 0.0f, key);
+  ZmHorseUpper(b, bck, static_cast<f32>(from), 0.0f, key);
   J3DFrameCtrl& c = b->mFrameCtrlUpper[daPy_lk_c::UPPER_MOVE2_e];
-  const f32 end = f32(c.getEnd()) - 1.0f;
-  const f32 t = to < 0 ? end : std::min(f32(to), end);
-  c.setFrame(std::min(
-      end, f32(from) + std::clamp(frac, 0.0f, 1.0f) * (t - f32(from))));
+  const f32 end = static_cast<f32>(c.getEnd()) - 1.0f;
+  const f32 t = to < 0 ? end : std::min(static_cast<f32>(to), end);
+  c.setFrame(
+      std::min(end, static_cast<f32>(from) + std::clamp(frac, 0.0f, 1.0f) *
+                                                 (t - static_cast<f32>(from))));
   c.setRate(0.0f);
   if (J3DAnmTransform* an = b->getNowAnmPackUpper(daPy_lk_c::UPPER_MOVE2_e)) {
     an->setFrame(c.getFrame());
@@ -217,8 +226,9 @@ f32 ZmHstoryItemgetUp(f32 up) {
 // TP's frame fraction of one of TP Link's upper animations (UPPER_2)
 f32 ZmHstoryTpUpperFrac(::daAlink_c* a) {
   daPy_frameCtrl_c& fc = a->mUpperFrameCtrl[2];
-  const f32 len = f32(fc.getEnd() - fc.getStart());
-  return len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f;
+  const f32 len = static_cast<f32>(fc.getEnd() - fc.getStart());
+  return len > 0.0f ? (fc.getFrame() - static_cast<f32>(fc.getStart())) / len
+                    : 1.0f;
 }
 
 // ZmPuppetHorse, before the riding pose: whole-body poses of his own for TP
@@ -261,7 +271,7 @@ void ZmHstoryRodeoFrame(::daAlink_c* a, int tp_proc) {
   // frames takes the new pose's share up 1/blend a frame (m_old_fdata), so does
   // this. It was eased on its own: the lying pose was in at once while the lift
   // came over ~10 frames - he lay inside her: critic r1)
-  const f32 step = 1.0f / std::max(1.0f, f32(g_zm_hs_rodeo[2]));
+  const f32 step = 1.0f / std::max(1.0f, static_cast<f32>(g_zm_hs_rodeo[2]));
   s_hs_rodeo_w = on ? std::fmin(1.0f, s_hs_rodeo_w + step)
                     : std::fmax(0.0f, s_hs_rodeo_w - step);
   f32 roll = 0.0f, arm = 0.0f;
@@ -274,10 +284,11 @@ void ZmHstoryRodeoFrame(::daAlink_c* a, int tp_proc) {
     // field_0x3088 (always >= 0) held him tipped 30 deg to one side the whole
     // run)
     roll = 0.0f;
-    arm =
-        std::clamp((f32(a->mProcVar4.field_0x3010) + 2000.0f) / 6000.0f - 0.5f,
-                   0.0f, 0.5f) *
-        2.0f * f32(g_zm_hs_rodeo[4]);
+    arm = std::clamp((static_cast<f32>(a->mProcVar4.field_0x3010) + 2000.0f) /
+                             6000.0f -
+                         0.5f,
+                     0.0f, 0.5f) *
+          2.0f * static_cast<f32>(g_zm_hs_rodeo[4]);
   } else if (on) {
     // (her rodeo side (FLG0_RODEO_LEFT) tips him half way that way; TP's
     // balance, which her side pulls, the rest) (only while she bucks: TP's
@@ -291,20 +302,22 @@ void ZmHstoryRodeoFrame(::daAlink_c* a, int tp_proc) {
     const f32 side = !bucking ? 0.0f : hz->checkRodeoLeft() ? -0.5f : 0.5f;
     cLib_addCalc2(&s_hs_rodeo_side, side, 0.25f, 0.05f);
     roll =
-        std::clamp(s_hs_rodeo_side + f32(a->mProcVar5.field_0x3012) / 10000.0f,
+        std::clamp(s_hs_rodeo_side +
+                       static_cast<f32>(a->mProcVar5.field_0x3012) / 10000.0f,
                    -1.0f, 1.0f) *
-        f32(g_zm_hs_rodeo[3]);
+        static_cast<f32>(g_zm_hs_rodeo[3]);
     const daPy_frameCtrl_c& fc = a->mUnderFrameCtrl[0];
-    const f32 t = fc.getEnd() > 0 ? fc.getFrame() / f32(fc.getEnd()) : 0.0f;
+    const f32 t =
+        fc.getEnd() > 0 ? fc.getFrame() / static_cast<f32>(fc.getEnd()) : 0.0f;
     arm = std::fmax(0.0f, cM_fsin(6.2831853f * (t - 0.7f))) *
-          f32(g_zm_hs_rodeo[4]);
+          static_cast<f32>(g_zm_hs_rodeo[4]);
   }
   cLib_addCalc2(&s_hs_rodeo_roll, roll * s_hs_rodeo_w, 0.3f, 3.0f);
   cLib_addCalc2(&s_hs_rodeo_arm, arm * s_hs_rodeo_w, 0.5f, 20.0f);
   if (on && (g_Counter.mTimer % 15) == 0) {
     ::zm::Dev(
         "horse rodeo{}: TP balance {} side {} f {:.1f} -> roll {:.1f} arm {:.1f} w {:.2f}",
-        boar ? " (boar)" : "", int(a->mProcVar5.field_0x3012),
+        boar ? " (boar)" : "", static_cast<int>(a->mProcVar5.field_0x3012),
         ::dComIfGp_getHorseActor() != nullptr &&
                 ::dComIfGp_getHorseActor()->checkRodeoLeft()
             ? "left"
@@ -329,16 +342,18 @@ f32 ZmHstoryRodeoRoll() { return s_hs_rodeo_roll; }
 bool ZmHstoryPose(daPy_lk_c* b, ::daAlink_c* a, int tp_proc, int& puppet_anm) {
   if (tp_proc == ::daAlink_c::PROC_HORSE_RUN ||
       tp_proc == ::daAlink_c::PROC_BOAR_RUN) {
-    ZmHorsePose(b, puppet_anm, g_zm_hs_rodeo[0], f32(g_zm_hs_rodeo[1]), -1.0f,
-                f32(g_zm_hs_rodeo[2]));
+    ZmHorsePose(b, puppet_anm, g_zm_hs_rodeo[0],
+                static_cast<f32>(g_zm_hs_rodeo[1]), -1.0f,
+                static_cast<f32>(g_zm_hs_rodeo[2]));
     ZmHorseUpper(b, 0);
     s_hs_upper_free = true;
     return true;
   }
   if (tp_proc == ::daAlink_c::PROC_HORSE_COMEBACK) {
     const f32 f = a->mUnderFrameCtrl[0].getFrame();
-    if (f < f32(g_zm_hs_back[1])) {
-      ZmHorsePose(b, puppet_anm, g_zm_hs_back[0], f32(g_zm_hs_back[2]));
+    if (f < static_cast<f32>(g_zm_hs_back[1])) {
+      ZmHorsePose(b, puppet_anm, g_zm_hs_back[0],
+                  static_cast<f32>(g_zm_hs_back[2]));
       ZmHorseUpper(b, 0);
       s_hs_upper_free = true;
       return true;
@@ -354,10 +369,10 @@ bool ZmHstorySwordHidden(::daAlink_c* a, int tp_proc) {
 // rodeo's blend just after its cling, else 4.
 f32 ZmHstoryPoseMorf(int tp_proc) {
   if (tp_proc == ::daAlink_c::PROC_HORSE_COMEBACK) {
-    return f32(g_zm_hs_back[3]);
+    return static_cast<f32>(g_zm_hs_back[3]);
   }
   // (out of the rodeo's cling: blended back as it was blended in)
-  return s_hs_rodeo_after < 3 ? f32(g_zm_hs_rodeo[2]) : 4.0f;
+  return s_hs_rodeo_after < 3 ? static_cast<f32>(g_zm_hs_rodeo[2]) : 4.0f;
 }
 
 // ZmPuppetHorse's upper-body choice, after TP's sword procs: true = his upper
@@ -393,7 +408,7 @@ bool ZmHstoryUpper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
     }
     s_key = true;
     const daPy_frameCtrl_c& fc = a->mUnderFrameCtrl[0];
-    const f32 len = f32(fc.getEnd() - fc.getStart());
+    const f32 len = static_cast<f32>(fc.getEnd() - fc.getStart());
     // (TP Link's beat: the left arm flung out for the key's light, f5..10, fist
     // closed f14, back to the chest by f20; head down to the key from f30)
     const f32 f = fc.getFrame();
@@ -416,7 +431,8 @@ bool ZmHstoryUpper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
         g_zm_hs_key_arm[1] * std::clamp((f - 30.0f) / 6.0f, 0.0f, 1.0f);
     ZmHstoryUpperFrac(
         b, g_zm_hs_key[0],
-        len > 0.0f ? (fc.getFrame() - f32(fc.getStart())) / len : 1.0f,
+        len > 0.0f ? (fc.getFrame() - static_cast<f32>(fc.getStart())) / len
+                   : 1.0f,
         g_zm_hs_key[1], g_zm_hs_key[2], 3000 + s_key_n);
     s_hs_upper_free = true;
     return true;
@@ -511,7 +527,7 @@ fopAc_ac_c* s_hs_ganon = nullptr;
 // fopAcIt_Executor callback: keeps Ganondorf (B_GND) in s_hs_ganon; returns 1
 // for him, else 0.
 int ZmHstoryFindGanon(void* p, void*) {
-  fopAc_ac_c* ac = (fopAc_ac_c*)p;
+  fopAc_ac_c* ac = reinterpret_cast<fopAc_ac_c*>(p);
   if (fopAcM_GetName(ac) != ::fpcNm_B_GND_e) {
     return 0;
   }
@@ -525,7 +541,8 @@ void ZmHstoryLook(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
   fopAc_ac_c* t = nullptr;
   if (tp_proc == ::daAlink_c::PROC_HORSE_LOOK_DOWN) {
     s_hs_ganon = nullptr;
-    ::fopAcIt_Executor((fopAcIt_ExecutorFunc)ZmHstoryFindGanon, nullptr);
+    ::fopAcIt_Executor(static_cast<fopAcIt_ExecutorFunc>(ZmHstoryFindGanon),
+                       nullptr);
     t = s_hs_ganon;
   } else if (a->mTargetedActor != nullptr) {
     t = a->mTargetedActor;
@@ -542,10 +559,11 @@ void ZmHstoryLook(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
       // (TP Link's facing along her saddle: her facing angle is not her drawn
       // heading here)
       const s16 base = a->shape_angle.y;
-      const s16 lim = s16(g_zm_hs_look_down[0] * 182.044f);
-      const s16 yaw = s16(
-          base + std::clamp<int>(s16(cM_atan2s(d.x, d.z) - base), -lim, lim));
-      const s16 pitch = s16(g_zm_hs_look_down[1] * 182.044f);
+      const s16 lim = static_cast<s16>(g_zm_hs_look_down[0] * 182.044f);
+      const s16 yaw = static_cast<s16>(
+          base + std::clamp<int>(static_cast<s16>(cM_atan2s(d.x, d.z) - base),
+                                 -lim, lim));
+      const s16 pitch = static_cast<s16>(g_zm_hs_look_down[1] * 182.044f);
       g_zm_puppet_look =
           from + cXyz(cM_ssin(yaw) * cM_scos(pitch), -cM_ssin(pitch),
                       cM_scos(yaw) * cM_scos(pitch)) *
@@ -586,7 +604,7 @@ void ZmHstoryJumpFrame(::daAlink_c* a, int tp_proc) {
   // (TP Link leans from the take-off through the whole flight to the landing:
   // on for all of PROC_HORSE_JUMP, eased out during PROC_HORSE_LAND - critic
   // r1)
-  ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
+  ::daHorse_c* h = static_cast<::daHorse_c*>(a->mRideAcKeep.getActor());
   const int tj = g_zm_hs_jnt[0];
   const bool mare = h != nullptr && fopAcM_GetName(h) == ::fpcNm_HORSE_e;
   // her saddle's pitch (+: nose down, as ZmHorseTilt tips him) over her
@@ -624,15 +642,16 @@ void ZmHstoryJumpFrame(::daAlink_c* a, int tp_proc) {
         "hjump TP proc {:#x} f {:.0f} lean {:.1f} up {:.1f} (her pitch {:.1f} base {:.1f}) tpHipDy {:.1f} seatDy {:.1f}",
         tp_proc, a->mUnderFrameCtrl[0].getFrame(), s_hs_jump_lean_now,
         s_hs_land_up_now, pitch, s_hs_pitch_base,
-        a->mpLinkModel->getAnmMtx(u16(tj))[1][3] - h->getSaddleMtx()[1][3],
+        a->mpLinkModel->getAnmMtx(static_cast<u16>(tj))[1][3] -
+            h->getSaddleMtx()[1][3],
         s_hs_seat_dy);
   }
   if (!jump && s_hs_jump_after == 0 &&
       tp_proc != ::daAlink_c::PROC_HORSE_RIDE &&
       tp_proc != ::daAlink_c::PROC_HORSE_GETOFF &&
       tp_proc != ::daAlink_c::PROC_HORSE_HANG) {
-    const f32 dy =
-        a->mpLinkModel->getAnmMtx(u16(tj))[1][3] - h->getSaddleMtx()[1][3];
+    const f32 dy = a->mpLinkModel->getAnmMtx(static_cast<u16>(tj))[1][3] -
+                   h->getSaddleMtx()[1][3];
     s_hs_seat_dy = s_hs_seat_dy < -1.0e8f
                        ? dy
                        : s_hs_seat_dy + (dy - s_hs_seat_dy) * 0.05f;
@@ -688,7 +707,7 @@ cXyz ZmHstoryBoarSeat(::daAlink_c* a) {
 // value, frames; Epona: HORSEMOUNTMORF)
 f32 ZmHstoryBoarMountMorf(::daAlink_c* a, f32 morf) {
   return a->checkBoarRide() && g_zm_hs_boar_mount[0] != 0
-             ? f32(g_zm_hs_boar_mount_morf)
+             ? static_cast<f32>(g_zm_hs_boar_mount_morf)
              : morf;
 }
 // ZmPuppetHorse, getting on: a boar's slower mount (HORSEBOARMOUNT). True:
@@ -700,7 +719,8 @@ bool ZmHstoryBoarMount(daPy_lk_c* b, ::daAlink_c* a, int tp_proc,
     return false;
   }
   const f32 f = a->mUnderFrameCtrl[0].getFrame(),
-            f0 = f32(g_zm_hs_boar_mount[1]), f1 = f32(g_zm_hs_boar_mount[2]);
+            f0 = static_cast<f32>(g_zm_hs_boar_mount[1]),
+            f1 = static_cast<f32>(g_zm_hs_boar_mount[2]);
   if (f < f0 || f >= f1) {
     return false;
   }
@@ -719,7 +739,7 @@ f32 ZmHstorySeatY(::daAlink_c* a, f32 hip_y) {
       s_hs_seat_dy < -1.0e8f) {
     return hip_y;
   }
-  ::daHorse_c* h = (::daHorse_c*)a->mRideAcKeep.getActor();
+  ::daHorse_c* h = static_cast<::daHorse_c*>(a->mRideAcKeep.getActor());
   if (h == nullptr || fopAcM_GetName(h) != ::fpcNm_HORSE_e) {
     return hip_y;
   }
@@ -746,7 +766,7 @@ bool ZmHstoryLeaveLarge(daPy_lk_c* b) {
   ZmThrowDamageRequest(tp->current.angle.y, tp->speedF, tp->speed.y, 0, 1, 0);
   ::zm::Dev(
       "event over: WW Link knocked off (TP large damage: angle {:#x} speed {:.1f}, {:.1f})",
-      u16(tp->current.angle.y), tp->speedF, tp->speed.y);
+      static_cast<u16>(tp->current.angle.y), tp->speedF, tp->speed.y);
   return true;
 }
 
@@ -768,7 +788,7 @@ cXyz s_hs_key_arm_dir(0.0f, 1.0f, 0.0f);
 cXyz ZmHstoryBoneDir(const Mtx& m, int child) {
   const Vec& t = ::j3dSys.getModel()
                      ->getModelData()
-                     ->getJointNodePointer(u16(child))
+                     ->getJointNodePointer(static_cast<u16>(child))
                      ->getTransformInfo()
                      .mTranslate;
   cXyz d(m[0][0] * t.x + m[0][1] * t.y + m[0][2] * t.z,
@@ -801,7 +821,7 @@ cXyz ZmHstoryAimJoint(int jnt, const cXyz& d, const cXyz& t, f32 w) {
   out[1][3] = p.y;
   out[2][3] = p.z;
   MTXCopy(out, cur);
-  ::j3dSys.getModel()->setAnmMtx(u16(jnt), out);
+  ::j3dSys.getModel()->setAnmMtx(static_cast<u16>(jnt), out);
   cXyz nd;
   MTXMultVecSR(r, &d, &nd);
   return nd;
@@ -845,7 +865,8 @@ void ZmHstoryArmRemove(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {ZmHstoryArmCb<0>, ZmHstoryArmCb<1>};
   const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
   for (int i = 0; i < 2; ++i) {
-    ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
+    ::J3DJoint* j =
+        b->mpCLModelData->getJointNodePointer(static_cast<u16>(jnt[i]));
     if (j->getCallBack() == kCb[i]) {
       j->setCallBack(s_hs_key_cb_prev[i]);
     }
@@ -857,7 +878,8 @@ void ZmHstoryArmInstall(daPy_lk_c* b) {
   static const ::J3DJointCallBack kCb[2] = {ZmHstoryArmCb<0>, ZmHstoryArmCb<1>};
   const int jnt[2] = {CL_JNT_LARMA_JNT_e, CL_JNT_LARMB_JNT_e};
   for (int i = 0; i < 2; ++i) {
-    ::J3DJoint* j = b->mpCLModelData->getJointNodePointer(u16(jnt[i]));
+    ::J3DJoint* j =
+        b->mpCLModelData->getJointNodePointer(static_cast<u16>(jnt[i]));
     if (j->getCallBack() != kCb[i]) {
       s_hs_key_cb_prev[i] = j->getCallBack();
       j->setCallBack(kCb[i]);

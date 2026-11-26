@@ -65,7 +65,8 @@ void ZmLanternDevRead() {
     int rx = 0, ry = 0, rz = 0;
     if (std::sscanf(v, "%f,%f,%f,%i,%i,%i", &off.x, &off.y, &off.z, &rx, &ry,
                     &rz) == 6) {
-      rot[0] = s16(rx), rot[1] = s16(ry), rot[2] = s16(rz);
+      rot[0] = static_cast<s16>(rx), rot[1] = static_cast<s16>(ry),
+      rot[2] = static_cast<s16>(rz);
     }
   };
   auto apply = [&](const char* name, const char* v) {
@@ -76,7 +77,7 @@ void ZmLanternDevRead() {
     } else if (!std::strcmp(name, "SWING")) {
       std::sscanf(v, "%f,%f", &s_lantern_swing_from, &s_lantern_swing_to);
     } else if (!std::strcmp(name, "SCALE")) {
-      s_lantern_scale = f32(std::atof(v));
+      s_lantern_scale = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "LANTERNLIGHT")) {
       std::sscanf(v, "%i,%f,%f,%f", &s_lantern_light_mode,
                   &s_lantern_light_off[0], &s_lantern_light_off[1],
@@ -87,7 +88,7 @@ void ZmLanternDevRead() {
       std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5], &m[6]);
     } else if (!std::strcmp(name, "SLINGPULL")) {
-      g_zm_sling_pull = f32(std::atof(v));
+      g_zm_sling_pull = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "ROD")) {
       // TP's rod on his right hand (ww_rod.inc)
       f32* m = g_zm_rod_mount;
@@ -100,15 +101,15 @@ void ZmLanternDevRead() {
                   &m[5]);
     } else if (!std::strcmp(name, "FANGAP")) {
       // quiet after the item-get fanfare (ww/tp_fanfare.cpp)
-      ::zm::g_zm_fanfare_gap = f32(std::atof(v));
+      ::zm::g_zm_fanfare_gap = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "CHESTDIST")) {
       std::sscanf(v, "%f,%f", &g_zm_chest_dist[0], &g_zm_chest_dist[1]);
     } else if (!std::strcmp(name, "TALKPITCH")) {
-      g_zm_talk_pitch = f32(std::atof(v));
+      g_zm_talk_pitch = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "TALKEYE")) {
-      g_zm_talk_eye_up = f32(std::atof(v));
+      g_zm_talk_eye_up = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "EYEUP")) {
-      g_zm_item_eye_up = f32(std::atof(v));
+      g_zm_item_eye_up = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "ITEMGET")) {
       // the gotten item over his hand (ww_puppet.inc)
       std::sscanf(v, "%f,%f", &g_zm_item_get_up, &g_zm_item_get_in);
@@ -199,8 +200,9 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
     // TP: out and lit (flame where his hand is, glow from nothing)
     a->setKandelaarModel();
     b->seStartOnlyReverb(JA_SE_LK_ITEM_TAKEOUT);
-    ::zm::Dev("lantern: out (oil {} of {})", int(::dComIfGs_getOil()),
-              int(::dComIfGs_getMaxOil()));
+    ::zm::Dev("lantern: out (oil {} of {})",
+              static_cast<int>(::dComIfGs_getOil()),
+              static_cast<int>(::dComIfGs_getMaxOil()));
   }
   b->mReadyItemBtn = btn;
   return FALSE;
@@ -251,7 +253,8 @@ void ZmItemUnsetCheck(daPy_lk_c* b) {
   // Rod)
   if ((zm_rod_out() || zm_ironball_out() || zm_crod_out()) &&
       a->checkItemSetButton(a->mEquipItem) == 2) {
-    ::zm::Dev("tp item {:#x}: off X / Y - put away", int(a->mEquipItem));
+    ::zm::Dev("tp item {:#x}: off X / Y - put away",
+              static_cast<int>(a->mEquipItem));
     zm_lantern_put_away(b);
     return;
   }
@@ -271,7 +274,7 @@ void ZmItemUnsetCheck(daPy_lk_c* b) {
       return;
     }
   }
-  ::zm::Dev("item {:#x}: off X / Y - put away", int(held));
+  ::zm::Dev("item {:#x}: off X / Y - put away", static_cast<int>(held));
   b->setAnimeUnequip();
 }
 
@@ -306,7 +309,7 @@ BOOL daPy_lk_c::procZmLanternSwing_init() {
   a->mAtSph.SetAtSe(::dCcD_SE_NONE);
   a->mAtSph.SetAtAtp(0);
   a->mAtSph.SetAtMtrl(::dCcD_MTRL_FIRE);
-  ::zm::Dev("lantern: swing (oil {})", int(::dComIfGs_getOil()));
+  ::zm::Dev("lantern: swing (oil {})", static_cast<int>(::dComIfGs_getOil()));
   return TRUE;
 }
 
@@ -345,7 +348,7 @@ bool ZmLanternPushOut(daPy_lk_c* b, cXyz* c) {
   static f32 s_scale = [] {
     // dev: capsule radii scale
     const char* v = std::getenv("ZM_DEV_LANTERN_BODY");
-    return v ? f32(std::atof(v)) : 1.0f;
+    return v ? static_cast<f32>(std::atof(v)) : 1.0f;
   }();
   bool moved = false;
   for (const Cap& k : kCaps) {

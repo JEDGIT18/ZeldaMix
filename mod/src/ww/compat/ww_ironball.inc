@@ -121,7 +121,7 @@ bool zm_ironball_blocks(daPy_lk_c* b) {
 BOOL zm_ironball_guard(daPy_lk_c* b) {
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
   // (TP's own class)
-  const int spl = hit != nullptr ? int(hit->GetAtSpl()) : 0;
+  const int spl = hit != nullptr ? static_cast<int>(hit->GetAtSpl()) : 0;
   ::zm::Dev("ironball: the held ball blocked a blow (class {})", spl);
   if (spl == 8 || b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR)) {
     return FALSE;
@@ -170,7 +170,8 @@ void ZmIronballFrame(daPy_lk_c* b) {
         a->mProcID == ::daAlink_c::PROC_IRON_BALL_RETURN) {
       ::zm::Dev(
           "ironball: out of the ball's proc in state {} - TP proc {:#x} -> wait",
-          int(a->mItemVar0.field_0x3018), int(a->mProcID));
+          static_cast<int>(a->mItemVar0.field_0x3018),
+          static_cast<int>(a->mProcID));
       a->mProcID = ::daAlink_c::PROC_WAIT;
     }
     const int st = a->mItemVar0.field_0x3018;
@@ -206,7 +207,7 @@ void ZmIronballFrame(daPy_lk_c* b) {
       b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
       ::zm::Dev(
           "ironball: put away (state {}, WW proc {:#x}, TP checkIronBallDelete)",
-          st, int(b->mCurProc));
+          st, static_cast<int>(b->mCurProc));
       return;
     }
     // caught (8) and then knocked out of the catch before it settled: back in
@@ -236,8 +237,9 @@ void ZmIronballFrame(daPy_lk_c* b) {
   // his grip
   mDoMtx_stack_c::copy(ww->getAnmMtx(CL_JNT_CL_RHANDA_e));
   mDoMtx_stack_c::transM(g_zm_ib_grip[0], g_zm_ib_grip[1], g_zm_ib_grip[2]);
-  mDoMtx_stack_c::XYZrotM(s16(g_zm_ib_grip[3]), s16(g_zm_ib_grip[4]),
-                          s16(g_zm_ib_grip[5]));
+  mDoMtx_stack_c::XYZrotM(static_cast<s16>(g_zm_ib_grip[3]),
+                          static_cast<s16>(g_zm_ib_grip[4]),
+                          static_cast<s16>(g_zm_ib_grip[5]));
   // the throw's wind-up (TP states 3-4): TP Link lifts the ball over his head,
   // WW's throw arm swings lower (the ball hit the ground and was taken as
   // landed) - the grip above his head then
@@ -261,8 +263,9 @@ void ZmIronballFrame(daPy_lk_c* b) {
                          (lh[2][3] + rh[2][3]) * 0.5f);
   mDoMtx_stack_c::YrotM(b->shape_angle.y);
   mDoMtx_stack_c::transM(g_zm_ib_hold[0], g_zm_ib_hold[1], g_zm_ib_hold[2]);
-  mDoMtx_stack_c::XYZrotM(s16(g_zm_ib_hold[3]), s16(g_zm_ib_hold[4]),
-                          s16(g_zm_ib_hold[5]));
+  mDoMtx_stack_c::XYZrotM(static_cast<s16>(g_zm_ib_hold[3]),
+                          static_cast<s16>(g_zm_ib_hold[4]),
+                          static_cast<s16>(g_zm_ib_hold[5]));
   MTXCopy(mDoMtx_stack_c::get(), m);
   ZmIbLocal10(local);
   MTXInverse(local, inv);
@@ -274,8 +277,9 @@ void ZmIronballFrame(daPy_lk_c* b) {
   if (a->mItemVar0.field_0x3018 != st0) {  // dev
     ::zm::Dev(
         "ironball state {} -> {} (TP proc {:#x}, ball y {:.0f} feet {:.0f}, chain links {}, at hit {})",
-        st0, int(a->mItemVar0.field_0x3018), proc0, a->mIronBallBgChkPos.y,
-        a->current.pos.y, int(a->mItemMode), a->mAtSph.ChkAtHit() ? 1 : 0);
+        st0, static_cast<int>(a->mItemVar0.field_0x3018), proc0,
+        a->mIronBallBgChkPos.y, a->current.pos.y,
+        static_cast<int>(a->mItemMode), a->mAtSph.ChkAtHit() ? 1 : 0);
   }
   a->modelCalc(a->mHeldItemModel);  // (TP: before its draw)
   ZmIronballCollision();
@@ -327,7 +331,7 @@ void ZmIbReturnInit(daPy_lk_c* b, ::daAlink_c* a) {
   }
   ZmIbPose(b, dRes_INDEX_LKANM_BCK_WALKPULL_e);
   ::zm::Dev("ironball: pulling back (state {})",
-            int(a->mItemVar0.field_0x3018));
+            static_cast<int>(a->mItemVar0.field_0x3018));
 }
 
 // Starts TP's throw (PROC_IRON_BALL_THROW, state 3) with WW's throw pose and
@@ -438,7 +442,7 @@ BOOL daPy_lk_c::procZmIronBall() {
       cXyz d = target->eyePos -
                cXyz(current.pos.x, current.pos.y + 90.0f, current.pos.z);
       d.y -= 40.0f;
-      const s16 want = d.abs() < 1.0f ? s16(0)
+      const s16 want = d.abs() < 1.0f ? static_cast<s16>(0)
                                       : cLib_minMaxLimit<s16>(d.atan2sY_XZ(),
                                                               -0x2000, 0x2000);
       cLib_addCalcAngleS(&s_ib_pitch, want, 4, 0x0C00, 0x0180);
@@ -474,7 +478,8 @@ BOOL daPy_lk_c::procZmIronBall() {
       // the wind-up: the stick aims, turned like the Spinner's aim
       if (target == nullptr && mStickDistance > 0.05f) {
         const f32 x = mDoCPd_c::getStickX3D(PAD_1);
-        shape_angle.y = s16(shape_angle.y - s16(600.0f * x * std::fabs(x)));
+        shape_angle.y = static_cast<s16>(
+            shape_angle.y - static_cast<s16>(600.0f * x * std::fabs(x)));
         current.angle.y = shape_angle.y;
       }
     }
