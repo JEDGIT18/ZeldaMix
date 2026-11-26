@@ -1,4 +1,4 @@
-// Yaz0, SARC and whole-file reading and writing: see archive.h.
+// Yaz0, SARC and whole-file reading and writing: see yaz0_sarc.h.
 #include "wwhd_converter/yaz0_sarc.h"
 
 #include <cstdio>

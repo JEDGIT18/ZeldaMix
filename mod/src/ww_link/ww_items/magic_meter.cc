@@ -1,4 +1,5 @@
-// WW Link's magic (magic stage, 2026-10-22/23; API in ww/zm_magic.h).
+// WW Link's magic (magic stage, 2026-10-22/23; API in
+// ww_link/ww_items/magic_meter.h).
 //
 // Where it lives: TP's save already has WW's magic fields and never uses them
 // in play (dSv_player_status_a_c mMaxMagic 0x1A / mMagic 0x1B / mMagicFlag
@@ -42,8 +43,8 @@
 // the same), more while magic is below half (WW's Keese rule, d_a_ki: magic <
 // max/2 -> magic). Before magic is given none (WW check_itemno: green rupee).
 // TP's field item actor (daItem_c) runs them; drawn with WW HD's jar models
-// (Always mpoda / mpodb, converted to always/ by hd/convert.cc v54); picked up
-// with WW's JA_SE_MAGIC_POT_GET_S/L.
+// (Always mpoda / mpodb, converted to always/ by wwhd_converter/convert.cc
+// v54); picked up with WW's JA_SE_MAGIC_POT_GET_S/L.
 //
 // Lab: ZM_DEV_MAGIC=16|32[,N]          gives magic (16 = WW's first magic, 32 =
 // with the upgrade), then N
@@ -792,7 +793,7 @@ bool MagicGranted() { return dComIfGs_getMaxMagic() != 0; }
 
 // The Hurricane Spin (WW: Orca's lesson sets event bit 0B20;
 // procCutTurnMove_init reads it, with sword + magic >= 2). WW event bits here
-// aren't saved (bridge.cc), so it is one bit of the save's
+// aren't saved (tp_bridge.cc), so it is one bit of the save's
 // dSv_player_status_a_c::unk29 (0x1D), which TP zeroes on a new game and never
 // reads: bit 0 Switch Link, bit 1 the ring's page, bit 2 this.
 namespace {

@@ -2,7 +2,7 @@
 // (al_pachi) in his hand, shaded with HD Link's toon lighting; WW's bow moves
 // (draw, shoot, first-person view, Z-locked strafing); TP's own seed and rules
 // (daArrow_c::makeSlingStone, TP's seed count, speed and range, no charge, TP's
-// sounds). Included in player_tu.cc after the player code, inside namespace
+// sounds). Included in player_unit.cc after the player code, inside namespace
 // ww.
 //
 // TP runs the slingshot as its bow (d_a_alink_bow.inc): setSlingModel
@@ -40,10 +40,10 @@ int ZmSlingPouchCb(J3DJoint* joint, int timing);
 namespace {
 
 // HD Link's toon material onto one of TP's: the same light channels, ramp
-// lookup and TEV stages (converter j3d.cc Describe() MatKind::kToon), TP's own
-// texture as the albedo. TP materials loaded with room for only 2 TEV stages
-// (TP's usual flags: the rod) get a 2-stage form of it - TP's own first stage
-// (its colour), then times a ramp with the shadow level baked in
+// lookup and TEV stages (converter j3d_writer.cc Describe() MatKind::kToon),
+// TP's own texture as the albedo. TP materials loaded with room for only 2 TEV
+// stages (TP's usual flags: the rod) get a 2-stage form of it - TP's own first
+// stage (its colour), then times a ramp with the shadow level baked in
 // (baked_tex_no).
 // false = left as TP's. How a TP model is toon-shaded (ZmToonModelData). Its
 // light is TP's (Lambert, TP's x4), so HD's band (0.55 in the shadow half) on

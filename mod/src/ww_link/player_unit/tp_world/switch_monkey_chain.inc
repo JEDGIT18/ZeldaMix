@@ -7,7 +7,7 @@
 // tilted by the swing; A = demo 24, TP's auto jump off). The other Obj_sw types
 // are the ropes the monkeys cross (rooms 0 / 2; the bridge is Obj_brg) -
 // nothing of the player's.
-// Included in player_tu.cc inside namespace ww.
+// Included in player_unit.cc inside namespace ww.
 #include "d/actor/d_a_obj_sw.h"
 
 // ZM_DEV_MONKEYCHAIN=1 (Forest Temple D_MN05 room 12): the chain already built,
@@ -104,9 +104,9 @@ void WwLabMonkey(::daAlink_c* alink) {
             static_cast<u16>(sw->actor.current.angle.y));
 }
 
-// WW Link in TP's monkey hang (event puppet, ww_puppet.inc): TP Link hangs from
-// the bottom monkey's hands (PROC_MONKEY_MOVE: ANM_ROPE_SWING held, tilted by
-// the swing). WW Link: his rope hang (WW's grappling-hook catch pose, both
+// WW Link in TP's monkey hang (event puppet, event_puppet.inc): TP Link hangs
+// from the bottom monkey's hands (PROC_MONKEY_MOVE: ANM_ROPE_SWING held, tilted
+// by the swing). WW Link: his rope hang (WW's grappling-hook catch pose, both
 // hands up together on the rope), his hands in the monkey's (its hand_L /
 // hand_R joints, which close together in its catch-and-hold animation), tilted
 // as TP tilts TP Link.
@@ -296,14 +296,14 @@ void ZmPuppetMonkeyPlace(daPy_lk_c* b, ::daAlink_c* tp, cXyz* pos, s16 yaw) {
   }
 }
 
-// Each frame his own code runs (ww_body.inc, before his execute): still TP's
+// Each frame his own code runs (body.inc, before his execute): still TP's
 // event stand-in (proc 0xED) after the event ended - WW leaves it through
 // endDemoMode only when he had a WW demo type and stands on ground; TP's
 // potential events (the monkey chain) give him none, and its jump off ends in
 // the air - he stayed the stand-in, frozen. He goes on from TP Link's last
 // move: waiting on the ground, else falling with TP Link's speed.
 void ZmPuppetLeave(daPy_lk_c* b) {
-  // (WW's last blow on Ganondorf: ww_cs_duel.inc)
+  // (WW's last blow on Ganondorf: duel_demos.inc)
   if (b->mCurProc == daPy_lk_c::daPyProc_DEMO_LAST_COMBO_e) {
     b->procWait_init();
   }
@@ -319,7 +319,7 @@ void ZmPuppetLeave(daPy_lk_c* b) {
     ::zm::Dev("event over: WW Link waits");
     return;
   }
-  // (knocked off Epona: WW large damage at TP's knock, ww_horse_story.inc)
+  // (knocked off Epona: WW large damage at TP's knock, epona_story.inc)
   if (ZmHstoryLeaveLarge(b)) {
     return;
   }

@@ -122,7 +122,7 @@ void Bulblin(const fopAc_ac_c* a, ParryWindow& w) {
 // :1533-1535, :3155-3167) with a step of 25 a frame along its heading
 // (:1536-1540); ACTION_TAIL_ATTACK (6, :1581): the tail spin 33-41 (:1598), 30
 // a frame toward Link (search_angle_y, :1600-1606). These attacks carry the
-// enemy a long way while he dodges: the moves follow it (ww_parry.inc
+// enemy a long way while he dodges: the moves follow it (parry.inc
 // ZmParryTrack), and a tail spin gets the jump over it (main 2026-11-21: WW's
 // hop cut hit empty ground).
 void Lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
@@ -499,7 +499,7 @@ ModResult InstallParryHooks(ModError* error) {
 
 // (critic r2: aiming once at a predicted spot missed the lizards' sword rolls 0
 // of 15 and the Darknut's rolls 0 of 4 - the start aims at it where it is,
-// ww_parry.inc then follows it every frame)
+// parry.inc then follows it every frame)
 cXyz TpParryEnemyPos(const fopAc_ac_c* a) { return a->current.pos; }
 
 bool TpParryGndDuel(const fopAc_ac_c* a) {

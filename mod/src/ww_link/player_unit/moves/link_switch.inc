@@ -8,19 +8,19 @@
 // whole dSv_save_c, so it is saved with the file (as WW's magic in 0x1A-0x1C).
 // 0 = WW Link: old saves and new games start as WW Link.
 //
-// TP Link mode is vanilla TP: hooks.cc's handoff reason "TP Link" runs TP's
-// own execute and draw every frame (as ZM_DEV_TPLINK does at startup), and the
-// WW body is released two frames after the swap (once no WW code ran for a
-// frame: his hosted item actors' colliders were already processed), so nothing
-// WW is left in the scene. WW state that outlives the swap lives in the save
-// (magic, clothes, items). Back to WW Link: a fresh body is made at TP Link's
-// place (as on a scene start), so no stale WW state.
+// TP Link mode is vanilla TP: tp_player_hooks.cc's handoff reason "TP Link"
+// runs TP's own execute and draw every frame (as ZM_DEV_TPLINK does at
+// startup), and the WW body is released two frames after the swap (once no WW
+// code ran for a frame: his hosted item actors' colliders were already
+// processed), so nothing WW is left in the scene. WW state that outlives the
+// swap lives in the save (magic, clothes, items). Back to WW Link: a fresh body
+// is made at TP Link's place (as on a scene start), so no stale WW state.
 //
 // "Stands on the ground" is TP's own rule for its ground events
 // (daAlink_c::execute: walkable ground, cBgW_CheckBGround, and not
 // MODE_PLAYER_FLY - jump, climb, ropes, swim, riding - and not on magnets; the
 // WW side uses the same test on his WW state, as the event condition mirror in
-// ww_body.inc does), plus: no event, not the wolf, not carrying something.
+// body.inc does), plus: no event, not the wolf, not carrying something.
 //
 // Handed over: position and angle (the body mirrors them on TP Link every
 // frame; a fresh body starts from TP Link's), health (TP's save), the sword in
@@ -38,7 +38,7 @@
 //   tuning line LSMOVE=x,y,z,yawDeg  TP Link put there when the line changes
 //     (TP mode tests)
 //
-// Included in player_tu.cc at global scope, after ww_shadow.inc; it opens
+// Included in player_unit.cc at global scope, after shadow.inc; it opens
 // namespace zm itself.
 namespace zm {
 
@@ -294,9 +294,9 @@ void LinkSwitchDevRequest() {
 
 // Defined below: the Collection screen's preview ends.
 void LinkPreviewEnd();
-// Top of Link's execute (hooks.cc), before the handoff reason: the picked
-// swap, once the menu is closed (TP's menus pause actors: Link's execute runs
-// again only after it closes)
+// Top of Link's execute (tp_player_hooks.cc), before the handoff reason: the
+// picked swap, once the menu is closed (TP's menus pause actors: Link's execute
+// runs again only after it closes)
 void LinkSwitchFrame(daAlink_c* a) {
   // (the Collection screen's preview: the body as it stood, before he runs
   // again)
@@ -361,8 +361,8 @@ void LinkSwitchFrame(daAlink_c* a) {
   }
 }
 
-// End of Link's execute (hooks.cc): whether the swap may happen (what the menu
-// shows, when it opens)
+// End of Link's execute (tp_player_hooks.cc): whether the swap may happen (what
+// the menu shows, when it opens)
 void LinkSwitchAfter(daAlink_c* a, const char* why) {
   // dev: where he is the frames after the menu
   if (g_pv_after_trace > 0 && g_body != nullptr) {
@@ -548,8 +548,8 @@ void PvLoadOld(OD* od) {
 }
 }  // namespace
 
-// WW Link previewed in the Collection screen now (hooks.cc: not drawn in the
-// world meanwhile)
+// WW Link previewed in the Collection screen now (tp_player_hooks.cc: not drawn
+// in the world meanwhile)
 bool LinkPreviewActive() { return g_pv.active; }
 
 // The menu closed (TP's resetStatusWindow) or Link runs again: the body as it
@@ -623,7 +623,7 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
     g_pv.frame = 0.0f;
     g_pv.sword_added = false;
     // on Epona / a boar (he is TP's puppet there): the riding rules go by his
-    // proc - his seated lean, her tilt, his shield on his back (ww_horse.inc) -
+    // proc - his seated lean, her tilt, his shield on his back (epona.inc) -
     // and TP's preview shows Link standing, his shield on his arm
     if (b->mCurProc == ww::daPy_lk_c::daPyProc_ZM_PUPPET_e) {
       b->mCurProc = ww::daPy_lk_c::daPyProc_WAIT_e;
@@ -667,7 +667,7 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
   b->m34EC = 0;
   b->mBodyAngle.set(0, 0, 0);
   b->scale.set(g_pv.scale, g_pv.scale, g_pv.scale);
-  // his tunic for the clothes picked in this menu (ww_clothes.inc)
+  // his tunic for the clothes picked in this menu (clothes.inc)
   ww::ZmArmourTunic(b);
   // as the end of WW's execute
   b->setWorldMatrix();
@@ -690,21 +690,21 @@ bool LinkPreviewExecute(daAlink_c* a, const cXyz* pos, s16 angle) {
   b->mpYamuModel->setBaseTRMtx(b->mpCLModel->getAnmMtx(ww::CL_JNT_HEAD_JNT_e));
   b->mpYamuModel->calc();
   b->setItemModel();
-  // TP's Wooden Sword in his hand / on his back (ww_wood.inc)
+  // TP's Wooden Sword in his hand / on his back (wooden_sword.inc)
   ww::ZmWoodFrame(b);
-  // TP's wooden shields: placed (ww_tpshield.inc)
+  // TP's wooden shields: placed (wooden_shields.inc)
   ww::ZmTpshieldFrame(b, true);
   (void)a;
   return true;
 }
 
-// TP's Wooden Sword (ww_wood.inc)
+// TP's Wooden Sword (wooden_sword.inc)
 void WwWoodDrawList(J3DModel** list, bool* update, bool* effect, int* n);
-// TP's wooden shields (ww_tpshield.inc)
+// TP's wooden shields (wooden_shields.inc)
 void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n);
 
-// TP's statusWindowDraw: WW Link's models in the preview (as hooks.cc draws
-// him, TP's preview light)
+// TP's statusWindowDraw: WW Link's models in the preview (as tp_player_hooks.cc
+// draws him, TP's preview light)
 bool LinkPreviewDraw(daAlink_c* a) {
   if (!g_pv.active || !g_body) {
     return false;
@@ -712,9 +712,9 @@ bool LinkPreviewDraw(daAlink_c* a) {
   J3DModel* extra[24];
   bool update[24], effect[24];
   int n = WwBodyDrawList(extra, update, effect, 24);
-  // TP's Wooden Sword instead of the Hero's (ww_wood.inc)
+  // TP's Wooden Sword instead of the Hero's (wooden_sword.inc)
   WwWoodDrawList(extra, update, effect, &n);
-  // TP's wooden shields instead of the Hero's (ww_tpshield.inc)
+  // TP's wooden shields instead of the Hero's (wooden_shields.inc)
   WwTpshieldDrawList(extra, update, effect, &n);
   g_hd_link.set_light_type(12);
   g_hd_link.DrawModel(a, g_body->mpCLModel, false, true);

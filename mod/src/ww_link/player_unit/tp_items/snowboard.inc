@@ -1,5 +1,6 @@
 // TP's ice leaf snowboarding for WW Link (user, 2026-10-17): TP's rules, WW's
-// look. Included in player_tu.cc inside namespace ww, before ww_puppet.inc.
+// look. Included in player_unit.cc inside namespace ww, before
+// event_puppet.inc.
 //
 // TP (d_a_alink_iceleaf.inc, d_a_obj_iceleaf.cpp): the leaf (Obj_IceLeaf) waits
 // in a tree on the Snowpeak summit until Yeto's first meeting is done (event
@@ -20,12 +21,12 @@
 // procBackJumpInit and the leaf breaks. The leaf is drawn from TP Link's model
 // matrix (+13 up, shape_angle x / z tilt) and feet.
 //
-// Here TP's own code runs Link the whole ride (hooks.cc: handoff "board", like
-// TP's horse) and WW Link is drawn on the leaf in TP Link's place
-// (ww_puppet.inc puppet), in the same stance he rides the Spinner with (user:
-// "they look the same"): WW's Z-target jump landing (ANM_ATNJLLAND) held around
-// frame 6 with a gentle bob, tilted as TP Link is. What starts it is his: the
-// roll crash mirrored to TP Link, the "Get on" prompt and A (TP's
+// Here TP's own code runs Link the whole ride (tp_player_hooks.cc: handoff
+// "board", like TP's horse) and WW Link is drawn on the leaf in TP Link's place
+// (event_puppet.inc puppet), in the same stance he rides the Spinner with
+// (user: "they look the same"): WW's Z-target jump landing (ANM_ATNJLLAND) held
+// around frame 6 with a gentle bob, tilted as TP Link is. What starts it is
+// his: the roll crash mirrored to TP Link, the "Get on" prompt and A (TP's
 // procBoardRideInit, with WW's jump voice).
 
 namespace {
@@ -113,7 +114,7 @@ BOOL ZmBoardStart(daPy_lk_c* b, fopAc_ac_c* leaf) {
   return TRUE;
 }
 
-// ww_body.inc, after his ground, speed and pose went to TP Link (CopyPose), as
+// body.inc, after his ground, speed and pose went to TP Link (CopyPose), as
 // he hands over: TP's hop (procBoardRideInit: speed.y 24, the speed and facing
 // to the leaf, off the ground) put back. TP's execute runs procBoardRide this
 // same frame, before its own ground check (TP: the hop's speed.y lifts him off
@@ -154,7 +155,7 @@ bool ZmBoardCheck(daPy_lk_c* b) {
   return ZmBoardStart(b, b->mpAttnActorA) != FALSE;
 }
 
-// Before his execute (ww_body.inc, ahead of ZmPuppetLeave): back from TP's
+// Before his execute (body.inc, ahead of ZmPuppetLeave): back from TP's
 // board. TP's ride ended on ground that isn't snow with TP's back jump
 // (boardCommon: procBackJumpInit, the leaf breaks): WW's back flip
 // (procBackJump) from there; his tilt off. (TP's back jump frame has no puppet
@@ -177,7 +178,7 @@ void ZmBoardPre(daPy_lk_c* b) {
   s_bd_back_jump = false;
 }
 
-// After his execute (ww_body.inc): TP Link's roll crash flag from his (TP
+// After his execute (body.inc): TP Link's roll crash flag from his (TP
 // objects - the ice leaf's tree, and many others - read
 // daPy_py_c::checkFrontRollCrash; TP's execute sets it for one frame)
 void ZmBoardFrame(daPy_lk_c* b) {
@@ -275,7 +276,7 @@ void ZmBoardFrame(daPy_lk_c* b) {
   }
 }
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's board procs: his Spinner
+// The puppet (event_puppet.inc procZmPuppet) on TP's board procs: his Spinner
 // stance on the leaf. False: TP Link isn't on the board.
 bool ZmPuppetBoard(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -421,7 +422,7 @@ void ZmBoardConcat(daPy_lk_c* b) {
 
 // TP's board procs run Link and voice him through TP's own calls
 // (setSwordVoiceSe / voiceStart, inlined, ending in
-// Z2Creature::startCreatureVoice - tp_sumo.cc's hook): while he rides, WW
+// Z2Creature::startCreatureVoice - sumo.cc's hook): while he rides, WW
 // Link's own voice plays instead (user: he had TP Link's voice on board
 // swings). WW numbers as his own sword/jump/damage: 0 cut, 1 big swing / spin,
 // 7 jump, 2 small damage, 3 big damage.

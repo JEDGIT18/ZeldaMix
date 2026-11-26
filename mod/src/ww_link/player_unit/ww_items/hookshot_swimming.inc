@@ -12,12 +12,12 @@
 // - locked (procSwimHookshotMove): TP's swim goes on while the Clawshot is home
 //   (setSpeedAndAngleSwim), facing the target, none while it is out; with the
 //   Zora Armor A = Dive / Swim as swimming, else A = Back
-// - Iron Boots put on: he sinks (ww_bootswater.inc, ModeFlg_SWIM); out of the
-//   water, surfacing, hurt under water: aim over
+// - Iron Boots put on: he sinks (iron_boots_underwater.inc, ModeFlg_SWIM); out
+//   of the water, surfacing, hurt under water: aim over
 // - the pull: his flight, hang, TP's boss hang as from land; a flight from the
 //   water isn't cut short by the water (checkPossibleWaterInMode:
 //   PROC_HOOKSHOT_FLY), and where it ends under water he swims
-// Included in player_tu.cc after ww_zoraswim.inc, inside namespace ww.
+// Included in player_unit.cc after zora_armor_swim.inc, inside namespace ww.
 
 namespace {
 bool s_sh_fly = false;     // the flight (and the fall after it) began swimming
@@ -29,7 +29,7 @@ bool ZmSwimhookOn(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_SWIM_HOOK_e;
 }
 
-// first person: aiming, no lock (ww_body.inc's hookshot camera)
+// first person: aiming, no lock (body.inc's hookshot camera)
 bool ZmSwimhookSubject(daPy_lk_c* b) {
   return ZmSwimhookOn(b) && s_sh_status &&
          dComIfGp_checkPlayerStatus0(0, daPyStts0_HOOKSHOT_AIM_e) &&

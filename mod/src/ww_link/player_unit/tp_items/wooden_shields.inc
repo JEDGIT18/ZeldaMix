@@ -1,6 +1,6 @@
 // TP's wooden shields on WW Link (decision D10, 2026-11-21: TP's own shield
-// model toon-lit, TP's burn rule). Included at the end of player_tu.cc, after
-// ww_body.inc.
+// model toon-lit, TP's burn rule). Included at the end of player_unit.cc, after
+// body.inc.
 // Included at file scope: the file opens namespace ww and namespace zm itself.
 //
 // TP (d_a_player.cpp / d_a_alink_swindow.inc): two wooden shields - the Ordon
@@ -10,7 +10,7 @@
 // al_sha) is not wood and stays as today: WW Link carries his Mirror Shield for
 // it (sheets/equipment.json), untouched here.
 //
-// LOOK: TP's model, toon-shaded like his other TP gear (ww_sling.inc
+// LOOK: TP's model, toon-shaded like his other TP gear (slingshot.inc
 // ZmToonModelData), drawn where WW puts his Hero's Shield (sha) in every
 // state - hand, back, guard (its shield animation atngsha moves sha's root
 // joint: the TP model follows that joint), rolls, Epona, swimming, the
@@ -42,16 +42,17 @@
 // then).
 //
 // Port rules (tools/ww_port_patch.py "TP wooden shields"): ZmTpshieldFrame
-// after his item models, ZmTpshieldGuard in his guard clang. ww_body.inc:
+// after his item models, ZmTpshieldGuard in his guard clang. body.inc:
 // ZmTpshieldPre before his execute. Draw: zm::WwTpshieldDrawList
-// (hooks.cc, the preview in ww_linkswitch.inc), burning tint
-// zm::WwTpshieldTint (hooks.cc). Lab: ZM_DEV_SHIELD=ordon|wooden|hylian|none
-// (equip that shield once; WW and TP Link labs), ZM_DEV_SHIELDTUNE=<file> (live
-// placement lines, re-read every 30 frames: HAND / BACK tx ty tz rxDeg ryDeg
-// rzDeg, SCALE s, SWAP ordon|wooden|hylian|none, BOTH 1 = the Hero's Shield
-// drawn too, BURN n = set the burn timer to n once), ZM_DEV_SHIELDTRACE=1
-// (placement every second). Always traced: model loads, burn start / out / put
-// out, guard sounds, stuck arrows let go.
+// (tp_player_hooks.cc, the preview in link_switch.inc), burning tint
+// zm::WwTpshieldTint (tp_player_hooks.cc). Lab:
+// ZM_DEV_SHIELD=ordon|wooden|hylian|none (equip that shield once; WW and TP
+// Link labs), ZM_DEV_SHIELDTUNE=<file> (live placement lines, re-read every 30
+// frames: HAND / BACK tx ty tz rxDeg ryDeg rzDeg, SCALE s, SWAP
+// ordon|wooden|hylian|none, BOTH 1 = the Hero's Shield drawn too, BURN n = set
+// the burn timer to n once), ZM_DEV_SHIELDTRACE=1 (placement every second).
+// Always traced: model loads, burn start / out / put out, guard sounds, stuck
+// arrows let go.
 
 namespace ww {
 namespace {
@@ -576,7 +577,7 @@ void TpshieldLabTimed(::daAlink_c* link) {
 
 bool ZmTpshieldWood() { return TpshieldKind() >= 0; }
 
-// Before his execute (ww_body.inc): last frame's blows (TP's collision runs
+// Before his execute (body.inc): last frame's blows (TP's collision runs
 // after the actors). TP's damage check: a fire blow on his shield, in his hand,
 // catches the wooden shield
 void ZmTpshieldPre(daPy_lk_c* b) {
@@ -775,11 +776,11 @@ void WwTpshieldLab(daAlink_c* link) {
   ww::TpshieldLabTimed(link);
   ww::TpshieldLabSwap(link);
   ww::TpshieldLabLoad(link);
-}  // hooks.cc, beside WwWoodLab (WW and TP Link labs)
+}  // tp_player_hooks.cc, beside WwWoodLab (WW and TP Link labs)
 
-// His draw list (hooks.cc after WwWoodDrawList; the Collection screen's
-// preview): TP's shield instead of the Hero's. Without TP's model (not read)
-// the Hero's Shield stays.
+// His draw list (tp_player_hooks.cc after WwWoodDrawList; the Collection
+// screen's preview): TP's shield instead of the Hero's. Without TP's model (not
+// read) the Hero's Shield stays.
 void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n) {
   ww::daPy_lk_c* b = g_body;
   if (b == nullptr || ww::s_shd.cur < 0 ||
@@ -809,8 +810,8 @@ void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n) {
   }
 }
 
-// Around each of his models' draw (hooks.cc): TP darkens a burning wooden
-// shield (its draw: TevColor down to -32 over the 120 frames, x4 in TP's
+// Around each of his models' draw (tp_player_hooks.cc): TP darkens a burning
+// wooden shield (its draw: TevColor down to -32 over the 120 frames, x4 in TP's
 // material: -128 / 255) and every other TevColor scaled to the same x4. true =
 // changed (call again with on = false after its draw)
 bool WwTpshieldTint(daAlink_c* link, J3DModel* m, bool on) {

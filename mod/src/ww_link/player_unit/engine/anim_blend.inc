@@ -1,7 +1,7 @@
 // Wind Waker's animation blend tables (tww m_Do_ext.cpp) on top of TP's J3D.
 // TP's versions lack the per-joint before/after callbacks and user area WW Link
 // uses to blend his upper and lower body and turn his head, and compute joints
-// via calc() rather than calc(jointNo). Included in player_tu.cc inside ww.
+// via calc() rather than calc(jointNo). Included in player_unit.cc inside ww.
 
 // TP's m_Do_ext.cpp keeps this file-static; same body (tww has the same
 // function).

@@ -1,9 +1,9 @@
-// TP's sumo as WW Link (ww/compat/ww_sumo.inc): TP's procs wrestle and call TP
-// Link's sumo voices (Z2SE_AL_V_SUMO_*, through daAlink_c::voiceStart, inlined
-// at TP's call sites) - while WW Link is the one shown, his own WW voice plays
-// at those moments instead (Z2Creature::startCreatureVoice, where TP Link's
-// voices end up). Every other TP Link voice while he is shown:
-// ww/tp_voices.cc.
+// TP's sumo as WW Link (ww_link/player_unit/tp_world/sumo.inc): TP's procs
+// wrestle and call TP Link's sumo voices (Z2SE_AL_V_SUMO_*, through
+// daAlink_c::voiceStart, inlined at TP's call sites) - while WW Link is the one
+// shown, his own WW voice plays at those moments instead
+// (Z2Creature::startCreatureVoice, where TP Link's voices end up). Every other
+// TP Link voice while he is shown: ww_link/audio/tp_link_voices.cc.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
 #include "ww_link/player_unit/engine/tp_engine_headers.h"
@@ -29,8 +29,8 @@ namespace zm {
 namespace {
 // Replaces Z2Creature::startCreatureVoice. TP Link's voices while WW Link is
 // shown: his WW voice in TP's sumo, on the ice leaf, on Epona and in TP's
-// transformation, else the catch-all (ww/tp_voices.cc); any other voice as TP
-// starts it.
+// transformation, else the catch-all (ww_link/audio/tp_link_voices.cc); any
+// other voice as TP starts it.
 void OnCreatureVoice(ModContext*, void* args, void* retval, void*) {
   Z2Creature* c = mods::arg<Z2Creature*>(args, 0);
   JAISoundID* id = mods::arg<JAISoundID*>(args, 1);
@@ -48,7 +48,7 @@ void OnCreatureVoice(ModContext*, void* args, void* retval, void*) {
     return;
   }
   // (the rest while he is shown: his nearest WW voice or nothing, never TP
-  // Link's - ww/tp_voices.cc)
+  // Link's - ww_link/audio/tp_link_voices.cc)
   if (a != nullptr && id != nullptr &&
       c == static_cast<Z2Creature*>(&a->mZ2Link) &&
       TpVoiceCatchAll(a, static_cast<u32>(*id), reverb, &a->eyePos)) {
@@ -64,7 +64,7 @@ void OnCreatureVoice(ModContext*, void* args, void* retval, void*) {
 }
 
 // Replaces Z2Creature::startCreatureVoiceLevel: TP Link's looping voices go
-// to the catch-all (ww/tp_voices.cc) first.
+// to the catch-all (ww_link/audio/tp_link_voices.cc) first.
 void OnCreatureVoiceLevel(ModContext*, void* args, void* retval, void*) {
   Z2Creature* c = mods::arg<Z2Creature*>(args, 0);
   JAISoundID* id = mods::arg<JAISoundID*>(args, 1);
@@ -85,7 +85,7 @@ void OnCreatureVoiceLevel(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-// Installs the voice hooks (and tp_voices.cc's SE hook). Always MOD_OK: a
+// Installs the voice hooks (and tp_link_voices.cc's SE hook). Always MOD_OK: a
 // hook that fails is logged, and TP Link's own voices play there.
 ModResult InstallSumoHooks(ModError* error) {
   (void)error;

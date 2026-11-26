@@ -4,15 +4,15 @@
 // -> Z2CreatureLink::startLinkVoice / startLinkVoiceLevel (its swaps: the _FREE
 // lines with no enemy about, JUMP_S -> BACKTEN with one, UNDER_WATER for all in
 // water) -> Z2Creature::startCreatureVoice / ...Level on daAlink's mZ2Link
-// (tp_sumo.cc's hooks). The context mappers (sumo, ice leaf, Epona,
+// (sumo.cc's hooks). The context mappers (sumo, ice leaf, Epona,
 // transformation) take theirs first; every other TP Link voice comes here: his
 // nearest WW voice (daPy_lk_c::voiceStart numbers, sheets/ww_voices.json)
 // instead, or muted (traced once per id). His own WW voices never come this
-// way: mDoAud_linkVoiceStart -> zm::WwVoice -> WwSeStart (ww/sound.cc, WW's
-// own sound engine), not TP's. TP's cannons start TP Link's cannon yell
-// (CANON_JUMP) as a plain SE (mDoAud_seStart -> Z2SeMgr::seStart:
-// d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp, d_a_obj_scannon_ten.cpp): caught
-// there too.
+// way: mDoAud_linkVoiceStart -> zm::WwVoice -> WwSeStart
+// (ww_link/audio/sound.cc, WW's own sound engine), not TP's. TP's cannons start
+// TP Link's cannon yell (CANON_JUMP) as a plain SE (mDoAud_seStart ->
+// Z2SeMgr::seStart: d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp,
+// d_a_obj_scannon_ten.cpp): caught there too.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
 #include "ww_link/player_unit/engine/tp_engine_headers.h"
@@ -96,7 +96,7 @@ constexpr VoiceRow kVoices[] = {
     {Z2SE_AL_V_JUMP_ATTACK_L_1, 6, "JUMP_ATTACK_L_1"},
     // procCutLargeJump (its cut)
     {Z2SE_AL_V_JUMP_ATTACK_L_2, 1, "JUMP_ATTACK_L_2"},
-    // procCutDownInit (ending blow; ww_swordskill.inc plays 1 too)
+    // procCutDownInit (ending blow; ending_blow.inc plays 1 too)
     {Z2SE_AL_V_TODOME_JUMP, 1, "TODOME_JUMP"},
     // procBackJumpInit (backflip after the ending blow)
     {Z2SE_AL_V_TODOME_RETURN, 7, "TODOME_RETURN"},
@@ -151,9 +151,10 @@ constexpr VoiceRow kVoices[] = {
     // procDoorOpen, procCoPushMove, procPullMove, procGoatCatchInit
     {Z2SE_AL_V_PUSH_ROCK, 19, "PUSH_ROCK"},
     {Z2SE_AL_V_PULL_CHAIN_FM, 19, "PULL_CHAIN_FM"},  // (no TP caller)
-    // procFmChainStrongPullInit, procMagneBootsFlyInit (ww_magne.inc: 2)
+    // procFmChainStrongPullInit, procMagneBootsFlyInit (iron_boots_magnets.inc:
+    // 2)
     {Z2SE_AL_V_MAGNET_CAUGHT, 2, "MAGNET_CAUGHT"},
-    // setIronBallReadyAnime (ww_ironball.inc: 0)
+    // setIronBallReadyAnime (ball_and_chain.inc: 0)
     {Z2SE_AL_V_SWING_IB, 0, "SWING_IB"},
     {Z2SE_AL_V_THROW_IB, 1, "THROW_IB"},            // procIronBallThrowInit
     {Z2SE_AL_V_MSTR_SW_STICK, 0, "MSTR_SW_STICK"},  // procMasterSwordStickInit
@@ -181,13 +182,13 @@ constexpr VoiceRow kVoices[] = {
     // procCoElecDamageInit (WW's shock line 44 has no sound)
     {Z2SE_AL_V_DAMAGE_ELEC, 2, "DAMAGE_ELEC"},
     {Z2SE_AL_V_DAMAGE_COMIC, 3, "DAMAGE_COMIC"},  // procLargeDamageUpInit
-    // procHorseHangInit (ww_horse.inc maps it on her)
+    // procHorseHangInit (epona.inc maps it on her)
     {Z2SE_AL_V_DAMAGE_ON_HORSE, 3, "DAMAGE_ON_HORSE"},
     {Z2SE_AL_V_CLING_HORSE, 32, "CLING_HORSE"},  // procHorseHang
     // setSyncHorse, procHorseRide (spur)
     {Z2SE_AL_V_RUSH_HORSE, 0, "RUSH_HORSE"},
     // procCoLavaReturnInit (lava: his puppet's WW lava voice 4 plays,
-    //   ww_freezefire.inc)
+    //   freeze_and_burn.inc)
     {Z2SE_AL_V_FALL_MAGMA, -1, "FALL_MAGMA"},
     // procCoLavaReturnInit (quicksand: WW's lava burn line)
     {Z2SE_AL_V_FALL_QUICKSAND, 4, "FALL_QUICKSAND"},
@@ -206,12 +207,12 @@ constexpr VoiceRow kVoices[] = {
     {Z2SE_AL_V_RELAX_A, -1, "RELAX_A"},
     {Z2SE_AL_V_RELAX_B, -1, "RELAX_B"},
     {Z2SE_AL_V_RELAX_C, -1, "RELAX_C"},
-    // procCoMetamorphoseInit (ww_wolf.inc maps it in the transformation)
+    // procCoMetamorphoseInit (wolf_transform.inc maps it in the transformation)
     {Z2SE_AL_V_TRANSFORM, -1, "TRANSFORM"},
     // setSwordPushAnime (Ganondorf's sword push won)
     {Z2SE_AL_V_VS_GND_TUBA_WIN, 1, "VS_GND_TUBA_WIN"},
     {Z2SE_AL_V_VS_GND_TUBA_LOSE, 3, "VS_GND_TUBA_LOSE"},  //   (lost)
-    // sumo (ww_sumo.inc maps them in a bout: the same here)
+    // sumo (sumo.inc maps them in a bout: the same here)
     {Z2SE_AL_V_SUMO_HARITE_ATK, 0, "SUMO_HARITE_ATK"},
     {Z2SE_AL_V_SUMO_TUCKLE_ATK, 1, "SUMO_TUCKLE_ATK"},
     {Z2SE_AL_V_SUMO_PUSH_LAST, 1, "SUMO_PUSH_LAST"},
@@ -291,7 +292,7 @@ void TraceMuted(u32 tp, const char* name, const char* why, int tp_proc) {
 
 }  // namespace
 
-// tp_sumo.cc's Z2Creature::startCreatureVoice hook, for TP Link's mZ2Link
+// sumo.cc's Z2Creature::startCreatureVoice hook, for TP Link's mZ2Link
 // after the context mappers: true = handled (his WW voice played instead, or
 // muted) - TP's is not played
 bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
@@ -308,7 +309,7 @@ bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
   const int proc = a->mProcID;
   // TP's backflip off Epona (R+A: setHorseGetOff -> procBackJumpInit, in TP's
   // frame on her): his WW backflip (procBackJump_init, voice 7) takes over
-  // right after it (ww_horse.inc ZmHorseFlipStart) and voices it
+  // right after it (epona.inc ZmHorseFlipStart) and voices it
   if (why != nullptr && std::strcmp(why, "horse") == 0 &&
       proc == daAlink_c::PROC_BACK_JUMP &&
       (tp == static_cast<u32>(Z2SE_AL_V_BACKTEN) ||
@@ -319,7 +320,7 @@ bool TpVoiceCatchAll(daAlink_c* a, u32 tp, s8 reverb, const Vec* pos) {
     return true;
   }
   // thrown out of a Goron / goat catch (TP's procCoLargeDamageInit in a catch
-  // proc's frame): his WW large damage takes it right after (ww_goroncatch.inc
+  // proc's frame): his WW large damage takes it right after (goron_catch.inc
   // ZmGoroncatchAfter -> procLargeDamage_init, voice 3)
   if ((proc0 == daAlink_c::PROC_GORON_MOVE ||
        proc0 == daAlink_c::PROC_GOAT_CATCH ||
@@ -406,7 +407,7 @@ void OnSeStart(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-// (tp_sumo.cc InstallSumoHooks)
+// (sumo.cc InstallSumoHooks)
 void InstallVoiceSeHook() {
   if (mods::hook::replace<SeMgrStart>(OnSeStart) != MOD_OK) {
     mods::log::warn("voices: no Z2SeMgr::seStart hook");

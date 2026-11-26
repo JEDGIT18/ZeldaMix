@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates mod/src/ww/compat/ww_res_tables.gen.inc from tww's index headers.
+"""Generates ww_res_tables.gen.inc from tww's index headers.
 
-The headers are tww's archive index headers (Link.h, LkAnm.h: file names and
-indices only); the tables say which converted file answers each WW resource
-index.
+Output: mod/src/ww_link/player_unit/engine/ww_res_tables.gen.inc. The headers
+are tww's archive index headers (Link.h, LkAnm.h: file names and indices
+only); the tables say which converted file answers each WW resource index.
 """
 
 from __future__ import annotations

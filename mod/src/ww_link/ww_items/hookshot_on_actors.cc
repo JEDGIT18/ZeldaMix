@@ -3,7 +3,7 @@
 // pull switches: their pulled length; Argorok: its eye), which daAlink_c keeps
 // only for TP's own Clawshot (d_a_alink_hook.inc:402: mHookTargetAcKeep /
 // mCargoCarryAcKeep). While WW Link plays, the offset goes to his hookshot's
-// flight or hang on that actor (ww_hookactor.inc).
+// flight or hang on that actor (hookshot_on_actors.inc).
 
 #include "mod.h"
 

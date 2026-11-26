@@ -27,7 +27,7 @@
 //                          leap height scale
 //   CSCAM=dist,height,angleDeg the event camera close on him (angle from his
 //   front; 0 = facing him)
-// Included in player_tu.cc inside namespace ww.
+// Included in player_unit.cc inside namespace ww.
 namespace {
 // One TP proc -> WW pose row (a CSPOSE line or a kCsDuelPoses row): TP's proc
 // and demo prm0 (-1: any), the WW animation, its rate and start frame, and
@@ -120,8 +120,8 @@ void ZmCsduelRead() {
   }
 }
 
-// Each frame before TP or WW runs Link (hooks.cc)
-void ZmDuelLab(::daAlink_c* a);  // ww_parry.inc
+// Each frame before TP or WW runs Link (tp_player_hooks.cc)
+void ZmDuelLab(::daAlink_c* a);  // parry.inc
 // Runs the lab previews of the tuning file (CSARC, CSDEMO, CSCAM) and the
 // parry lab (ZmDuelLab).
 void ZmCsduelLab(::daAlink_c* a) {
@@ -205,7 +205,8 @@ constexpr ZmCsPose kCsDuelPoses[] = {
     // speed, in place
     {::daAlink_c::PROC_CHAIN_STRONG_PULL, -1, daPy_lk_c::ANM_WALKPULL, 2.0f,
      0.0f, 0},
-    // TP's Deku Baba catch (hooks.cc "dkcaught", main D59; pose candidate B
+    // TP's Deku Baba catch (tp_player_hooks.cc "dkcaught", main D59; pose
+    // candidate B
     // pending main's pick): WW's struggle,
     // then WW's forward roll for TP's roll out
     {::daAlink_c::PROC_DK_CAUGHT, -1, daPy_lk_c::ANM_LINK_MOGAKI, 1.0f, 0.0f,
@@ -241,8 +242,8 @@ bool ZmCsduelApply(daPy_lk_c* b, const ZmCsPose& p, int key, int tp_proc,
   return true;
 }
 
-// The event puppet (ww_puppet.inc): TP Link's proc now as a WW pose (a CSPOSE
-// line first). False: not one of these.
+// The event puppet (event_puppet.inc): TP Link's proc now as a WW pose (a
+// CSPOSE line first). False: not one of these.
 bool ZmPuppetCsduel(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
   for (int i = 0; i < s_cs_pose_n; ++i) {
     const ZmCsPose& p = s_cs_poses[i];

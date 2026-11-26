@@ -1,9 +1,10 @@
 // WW Link's arrows as TP's real arrow processes (sheets/items.json "bow"), as
-// his boomerang runs in TP's Gale Boomerang (tp_boomerang.cc): each arrow he
+// his boomerang runs in TP's Gale Boomerang (boomerang.cc): each arrow he
 // nocks is created through TP (daArrow_c, the normal arrow), so TP's enemies,
 // targets and switches see TP's arrow (by name, parameter 1 flying / 2 stuck,
 // speed); while WW Link is active its execute and draw run WW's arrow
-// (ww/compat/ww_actors.inc), whose colliders this process owns.
+// (ww_link/player_unit/ww_items/hosted_item_actors.inc), whose colliders this
+// process owns.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
 #include "ww_link/player_unit/engine/tp_engine_headers.h"
@@ -26,7 +27,7 @@ DEFINE_HOOK(&daAlink_c::checkNewItemChange, AlinkNewItemChange);
 #include "ww_link/tp_side_modules.h"
 
 namespace zm {
-// ww_body.inc: his first-person bow view's eye and direction
+// body.inc: his first-person bow view's eye and direction
 extern cXyz g_fp_eye, g_fp_dir;
 
 fopAc_ac_c* TpArrowCreate(const cXyz* pos, int room_no) {
@@ -39,7 +40,7 @@ void TpArrowDelete(fopAc_ac_c* shell) { fopAcM_delete(shell); }
 
 namespace {
 // TP's arrow let go on Epona in his first-person bow view (WW's on-foot bow
-// camera, ww_body.inc WwBowCamera): TP shoots it from TP Link's bow
+// camera, body.inc WwBowCamera): TP shoots it from TP Link's bow
 // (checkBowCameraArrowPosP: TP's camera sits on that line), parallel to his
 // view but from TP Link's higher place - it flew above the view's centre
 // (user). As WW's arrow on foot, it is aimed at the view's point instead: the
@@ -135,7 +136,7 @@ void HorseFpArrow(daArrow_c* a) {
 }
 
 // Replaces daArrow_execute: an arrow process that is one of his runs WW's
-// arrow (ww_actors.inc); any other runs TP's, then the Epona bow fixes
+// arrow (hosted_item_actors.inc); any other runs TP's, then the Epona bow fixes
 // (HorseFpArrow, ZmHorseArrowAfter).
 void OnArrowExecute(ModContext*, void* args, void* retval, void*) {
   daArrow_c* a = mods::arg<daArrow_c*>(args, 0);
@@ -155,7 +156,7 @@ void OnArrowExecute(ModContext*, void* args, void* retval, void*) {
 // - ITEM_PROC_COMMON_CHANGE_ITEM: mSelectItemId = that button, itemEquip
 // (take-out), RFLG0_UNK_80 aims again; so on Epona (TP's code runs his bow
 // there) his bow <-> Bomb Arrows switch. TP reads the ring's bow + WW magic
-// arrow as its plain bow (zm_ww_ring.h), so fire <-> ice or plain <-> fire
+// arrow as its plain bow (item_ring.h), so fire <-> ice or plain <-> fire
 // were "the same item" to TP (NONE). With the ring's numbers (WwRingSelect)
 // they are other items: TP's own check is asked again as for another item (its
 // bow in hand set aside for the call), so all its other conditions still apply.

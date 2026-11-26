@@ -1,7 +1,7 @@
 // TP's Master Sword pedestal and the sword / rod revive as WW Link (cutscene
-// group C, user picks 2026-10-22). Included in player_tu.cc inside namespace
-// ww, after ww_cs_scripted.inc (its WW demo animations) and before
-// ww_puppet.inc.
+// group C, user picks 2026-10-22). Included in player_unit.cc inside namespace
+// ww, after scripted_cutscenes.inc (its WW demo animations) and before
+// event_puppet.inc.
 //
 // TP (d_a_alink.cpp setDoStatus / checkNextActionFromButton,
 // d_a_tag_Lv6Gate.cpp, d_a_tag_kmsg.cpp):
@@ -23,9 +23,9 @@
 //    "21_*", Demo21) timed to TP's phases (ZmPedDefaults; PEDSTICK tuning
 //    lines), his sword in his hands, his shield on his back;
 //  - pull: WW's power-up raise (ANM_POWUP), then WW's own sheath
-//    (ww_cs_boss.inc PROC_UNEQUIP);
-//  - revive: prm0 1 ANM_POWUP with his sword; prm0 0 the baton (ww_crod.inc)
-//    and actiontaktrup.
+//    (boss_demos.inc PROC_UNEQUIP);
+//  - revive: prm0 1 ANM_POWUP with his sword; prm0 0 the baton
+//    (dominion_rod.inc) and actiontaktrup.
 
 namespace {
 // One phase of TP's stick: from TP's frame 'tp_from' (phase 0: the stick, 1:
@@ -198,7 +198,7 @@ bool ZmShieldBack(daPy_lk_c* b) {
          ZmHorseShieldBack(b);
 }
 
-// The event puppet (ww_puppet.inc): TP's stick / pull / revive procs. False:
+// The event puppet (event_puppet.inc): TP's stick / pull / revive procs. False:
 // not one of them.
 bool ZmPuppetPedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
@@ -299,8 +299,8 @@ bool ZmPuppetPedestal(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   return false;
 }
 
-// After his puppet frame (ww_puppet.inc): the baton in his left hand while TP's
-// rod revive runs
+// After his puppet frame (event_puppet.inc): the baton in his left hand while
+// TP's rod revive runs
 void ZmPedestalPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
   if (s_ped_upper && tp->mProcID != ::daAlink_c::PROC_COPY_ROD_REVIVE) {
     s_ped_upper = false;

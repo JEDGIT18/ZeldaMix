@@ -1,7 +1,8 @@
-// The dev and lab tools (devpad.cc, devstick.cc, devstall.cc,
-// debug_dump.cc, devdemodump.cc): pad scripts, the keyboard stick, the stall
-// watcher and the dumps. Each acts only when its ZM_DEV_* switch is set,
-// except DumpTpLinkMaterials, which hooks.cc calls once a session.
+// The dev and lab tools (dev_tools/pad_script.cc, dev_tools/keyboard_stick.cc,
+// dev_tools/stall_watchdog.cc, dev_tools/tp_link_material_dump.cc,
+// dev_tools/demo_dump.cc): pad scripts, the keyboard stick, the stall watcher
+// and the dumps. Each acts only when its ZM_DEV_* switch is set, except
+// DumpTpLinkMaterials, which tp_player_hooks.cc calls once a session.
 #ifndef ZELDAMIX_DEV_TOOLS_DEV_TOOLS_H_
 #define ZELDAMIX_DEV_TOOLS_DEV_TOOLS_H_
 
@@ -11,7 +12,7 @@ class daAlink_c;
 
 namespace zm {
 
-// Lab (ww_boss_lab.inc STEER): a main stick wanted this frame, written into the
+// Lab (boss_lab.inc STEER): a main stick wanted this frame, written into the
 // pad after the pad read for the next g_lab_stick_frames reads; and buttons
 // at the pad read: g_lab_press pressed for one frame, g_lab_hold held while
 // set.

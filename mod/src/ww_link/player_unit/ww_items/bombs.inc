@@ -81,18 +81,19 @@ fopAc_ac_c* ZmTpBombCreate(daPy_lk_c* link, int btn) {
 }
 
 // ---- his bombs' WW look (TP's bomb draws and spawns its effects through
-// hooks: ww/tp_bomb.cc) ---- Each bomb he pulls out gets a WW HD bomb model
-// (Link archive bomb.bdl, converted from Wind Waker HD) in its own solid heap,
-// drawn where TP's bomb is (TP's bomb rolls its model matrix: kept) with WW's
-// fuse colour (the player's bomb brk, at WW's frame: the last frames before the
-// explosion), WW's fuse sparks and smoke (tww setFuseEffect) at its fuse, and
-// WW's explosion (tww eff_explode_normal).
+// hooks: ww_link/ww_items/bombs.cc) ---- Each bomb he pulls out gets a WW HD
+// bomb model (Link archive bomb.bdl, converted from Wind Waker HD) in its own
+// solid heap, drawn where TP's bomb is (TP's bomb rolls its model matrix: kept)
+// with WW's fuse colour (the player's bomb brk, at WW's frame: the last frames
+// before the explosion), WW's fuse sparks and smoke (tww setFuseEffect) at its
+// fuse, and WW's explosion (tww eff_explode_normal).
 namespace {
 // One TP bomb drawn with his WW look: its model and its fuse effects. A free
 // entry has the id fpcM_ERROR_PROCESS_ID_e.
 struct ZmBomb {
   fpc_ProcID id = fpcM_ERROR_PROCESS_ID_e;
-  // TP's bomb (compared, never read through: ww/tp_bomb.cc sound hook)
+  // TP's bomb (compared, never read through: ww_link/ww_items/bombs.cc sound
+  // hook)
   const void* actor = nullptr;
   JKRSolidHeap* heap = nullptr;
   J3DModel* model = nullptr;
@@ -264,7 +265,7 @@ void ZmBombFuse(fopAc_ac_c* bomb) {
 // eff_explode)
 void ZmBombExplode(fopAc_ac_c* bomb) {
   // his bombs (their fuse out) and his bomb arrows' explosion bombs (TP's
-  // createNormalBombExplode, never registered: ww/tp_bomb.cc
+  // createNormalBombExplode, never registered: ww_link/ww_items/bombs.cc
   // TpBombExplodeWw)
   if (ZmBomb* b = ZmBombOf(fopAcM_GetID(bomb))) {
     ZmBombStopFuse(*b);
@@ -308,7 +309,7 @@ int s_zm_bomb_put_use = -1;  // the button of the bombling being set down
 }  // namespace
 
 // Starts setting down the bombling ZmTpBombCreate asked for, if any.
-// start of his execute (ww_grab.inc ZmGrabExecute)
+// start of his execute (grab_and_lift.inc ZmGrabExecute)
 void ZmBombPutStart(daPy_lk_c* link) {
   if (s_zm_bomb_put_btn < 0) {
     return;

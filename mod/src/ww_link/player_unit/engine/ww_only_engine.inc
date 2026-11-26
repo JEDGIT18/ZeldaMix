@@ -3,7 +3,7 @@
 // entry says what it maps to in TP, or that the thing doesn't exist in Twilight
 // Princess (the Great Sea, the ship, the Wind Waker baton...), in which case it
 // reports "absent" and the player code takes its ordinary path.
-// Included first in player_tu.cc and particle_tu.cc; it closes and reopens
+// Included first in player_unit.cc and particle_unit.cc; it closes and reopens
 // namespace ww for a declaration in namespace zm.
 
 #include "ww_link/player_unit/engine/ww_particle_name.inc"
@@ -78,7 +78,7 @@ inline BOOL isEmono(u8) { return FALSE; }  // spoils bag contents: none in TP
 inline BOOL isDaizaItem(u8) { return FALSE; }  // pedestal items: none in TP
 
 // ---- particles: Wind Waker's own JParticle (JPA1) and particle control
-// (d_particle.h), vendored; built in particle_tu.cc. WW Link's effects are
+// (d_particle.h), vendored; built in particle_unit.cc. WW Link's effects are
 // WW's own particles from the HD dump (common.jpc). ----
 #include "ww_link/player_unit/engine/ww_particle_engine.inc"
 #include "third_party/tww/include/d_particle.h"

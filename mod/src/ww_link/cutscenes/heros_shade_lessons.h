@@ -1,5 +1,6 @@
-// The Hero's Shade lessons for WW Link (ww/tp_shade_lessons.cc) - what WW
-// Link's code (ww_cs_shade.inc) reads.
+// The Hero's Shade lessons for WW Link
+// (ww_link/cutscenes/heros_shade_lessons.cc) - what WW Link's code
+// (heros_shade_demos.inc) reads.
 #ifndef ZELDAMIX_WW_LINK_CUTSCENES_HEROS_SHADE_LESSONS_H_
 #define ZELDAMIX_WW_LINK_CUTSCENES_HEROS_SHADE_LESSONS_H_
 

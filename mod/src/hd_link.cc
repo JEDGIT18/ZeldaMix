@@ -66,7 +66,7 @@ namespace {
 // Heap for HD Link's models and animations (the converted files stay resident:
 // J3D points into them), taken from TP's game heap (about 88 MB on PC, shared
 // with every actor). cl takes about 4 MB; the rest holds WW Link's other models
-// and resources (child heap in ww/resources.cc).
+// and resources (child heap in ww_link/resources.cc).
 constexpr u32 kHeapSize = 28 * 1024 * 1024;
 
 // cl joint indices (tww's CL_JNT_CL_EYE_e / CL_JNT_CL_MAYU_e) and how far the
@@ -259,7 +259,7 @@ void HdLink::Calc(daAlink_c* link) {
 // still occludes them normally. Runs as a J3D joint callback, so it applies
 // whenever J3D recomputes the joint matrices (WW's calc in execute).
 const float* g_face_lift_eye = nullptr;
-bool g_face_lift_off = false;  // (ww_sand.inc: his face under TP's sand)
+bool g_face_lift_off = false;  // (quicksand.inc: his face under TP's sand)
 static int FaceOverlayLiftCb(J3DJoint* joint, int timing) {
   if (timing != 0 || g_face_lift_off) {
     return 1;

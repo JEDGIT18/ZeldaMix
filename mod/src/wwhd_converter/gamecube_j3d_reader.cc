@@ -1,4 +1,4 @@
-// GameCube RARC, J3D model and BTI readers: see gc_j3d.h.
+// GameCube RARC, J3D model and BTI readers: see gamecube_j3d_reader.h.
 #include "wwhd_converter/gamecube_j3d_reader.h"
 
 #include "wwhd_converter/yaz0_sarc.h"

@@ -1,12 +1,12 @@
 // Deku Leaf lab helpers (WWITEMS 2026-10-30; the gust's TP side is
-// ww/tp_dekuleaf.cc).
+// ww_link/ww_items/deku_leaf.cc).
 //
 // Live tuning file line LEAFDROP=x,y,z,yawDeg: when the line changes, WW Link
 // is put there (in the air for glide tests: the drop starts after the lab is
 // up, unlike ZM_DEV_POS which moves him once at frame 30). LEAFDROP=up,N: N
 // units straight up from where he stands.
 //
-// Included in player_tu.cc at file scope, after namespace ww is closed; it
+// Included in player_unit.cc at file scope, after namespace ww is closed; it
 // opens namespace zm itself.
 namespace zm {
 // Reads the tuning file (ZM_DEV_LANTERN_FILE) on every 15th call and applies a

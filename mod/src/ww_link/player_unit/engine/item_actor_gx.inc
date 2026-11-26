@@ -3,7 +3,7 @@
 // material/geometry display lists that tww extracts from the game binary (not
 // in the source). Dusklight has neither, so the GF calls map to their GX
 // equivalents and the display lists are rebuilt as GX calls (ww_port_patch.py
-// rules). Included in player_tu.cc before tww's player code.
+// rules). Included in player_unit.cc before tww's player code.
 
 #include "third_party/tww/include/Link.h"  // Link resource indices
 

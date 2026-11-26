@@ -3,7 +3,7 @@
 // TP's hookshot bomb. TP's own setForceGrab marks the actor carried by TP
 // Link's grab, whose code doesn't run while WW Link is active - the helmet then
 // hung in the air where his hookshot let go of it. While he is active he
-// catches it (ww_grab.inc); otherwise TP's own code runs.
+// catches it (grab_and_lift.inc); otherwise TP's own code runs.
 
 #include "mod.h"
 
@@ -161,8 +161,8 @@ void OnAttOwnerPos(ModContext*, void* args, void*, void*) {
   }
 }
 
-// Installs the lift hooks (tp_lift.cc), then this file's hooks (called once by
-// InstallHooks, hooks.cc).
+// Installs the lift hooks (lift.cc), then this file's hooks (called once by
+// InstallHooks, tp_player_hooks.cc).
 ModResult InstallGrabHooks(ModError* error) {
   if (ModResult r = InstallLiftHooks(error); r != MOD_OK) {
     return r;

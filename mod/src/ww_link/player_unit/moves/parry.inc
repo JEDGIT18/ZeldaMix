@@ -1,5 +1,5 @@
 // WW's parry against TP's enemies (main's picks 2026-11-21). Included in
-// player_tu.cc after the player code. At global scope: it opens namespaces zm
+// player_unit.cc after the player code. At global scope: it opens namespaces zm
 // and ww itself.
 //
 // WW's own code does the parry: d_a_player_battle.inc setSpecialBattle shows
@@ -8,7 +8,7 @@
 // takes A into the jump over (procBtJump -> BtJumpCut) or the roll around
 // (procBtRoll -> BtRollCut); setLightSaver flashes the blade green
 // (LIGHTSAVER01) with a rumble. The windows come from TP's enemies
-// (tp_parry.cc; WW's hop, procBtVerticalJump, isn't offered: TP's tail spins
+// (parry.cc; WW's hop, procBtVerticalJump, isn't offered: TP's tail spins
 // carry the enemy through him, so they get the jump). The moves follow the
 // enemy (main 2026-11-21, after critic r2: aiming once at a predicted spot
 // missed the lizards' sword rolls 0 of 15 - the attack carries them on into the
@@ -40,7 +40,7 @@
 // it), ZM_DEV_PARRYTUNE="jump_short,roll_reach" (the jump comes down this far
 // short of the enemy's centre, default 0 = WW's; the roll cut keeps him within
 // this of it, default the window's body_r + 10), ZM_DEV_PARRYCAMTRACE (below),
-// ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL / ZM_DEV_PARRYLABELS (tp_parry.cc).
+// ZM_DEV_PARRYFOE / ZM_DEV_PARRYFOEFULL / ZM_DEV_PARRYLABELS (parry.cc).
 
 namespace ww {
 void ZmParryCamTrace(daPy_lk_c* b, u8 start);  // (below)
@@ -93,7 +93,7 @@ bool ZmParryMove(const daPy_lk_c* b) {
 }
 }  // namespace
 
-// The chance shows this frame or the last (tp_parry.cc: TP's "Chance" label
+// The chance shows this frame or the last (parry.cc: TP's "Chance" label
 // reads "Parry" then)
 bool ZmParryChanceShown() {
   return static_cast<u32>(g_Counter.mCounter0) - s_parry_shown_at <= 1;
@@ -430,7 +430,7 @@ void ZmParryCutAim(daPy_lk_c* b) {
   }
 }
 
-// After the sheet's cut type (ww_body.inc): a jump parry on a Bokoblin /
+// After the sheet's cut type (body.inc): a jump parry on a Bokoblin /
 // Bulblin reports TP's finisher, not the Helm Splitter (main's pick: TP kills
 // them outright on HEAD_JUMP, which TP only allows after a shield-attack stun)
 void ZmParryCutType(::daAlink_c* alink, daPy_lk_c* b) {
@@ -440,7 +440,7 @@ void ZmParryCutType(::daAlink_c* alink, daPy_lk_c* b) {
   }
 }
 
-// Before his execute (ww_body.inc): the enemy being parried can't hurt him from
+// Before his execute (body.inc): the enemy being parried can't hurt him from
 // the A press until he lands (main's pick 2026-11-21: in WW the move carries
 // him clear of the swing; TP's hit volumes are bigger and stay on longer). Only
 // that enemy, only the parry move's frames; other enemies still hit. Traced.
@@ -661,11 +661,11 @@ void ZmParryGuard(daPy_lk_c* b) {
     return;
   }
   // its attack landed (on him or his shield): no chance for the rest of that
-  // attack (tp_parry.cc)
+  // attack (parry.cc)
   ::zm::TpParrySpend(a);
 }
 
-// Lab, once a frame (WwLabSetup): tp_parry.cc's spawn / label dump / window
+// Lab, once a frame (WwLabSetup): parry.cc's spawn / label dump / window
 // trace; the prompt going away and the parry procs as they change
 void ZmParryLab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
   ::zm::TpParryLab(link);
@@ -699,10 +699,10 @@ void ZmParryLab(const ::fopAc_ac_c* link, daPy_lk_c* b) {
 // way TP restarts it after a death in it - the dungeon switch his duel intro
 // sets (d_a_b_gnd.cpp:3276), then TP's own room restart (startRestartRoom,
 // d_a_alink.cpp:13583): he starts on foot (d_a_b_gnd.cpp:4961, 3914-3940). Runs
-// whoever is Link (hooks.cc, every frame). ZM_DEV_RESTART=frames,count,mode:
-// TP's room restart (any stage) that many frames after Link's start, `count`
-// times; start mode 2 = on Epona again, 0 = on foot, -1 = the stage entered
-// again (scene change crash check, 2026-11-24).
+// whoever is Link (tp_player_hooks.cc, every frame).
+// ZM_DEV_RESTART=frames,count,mode: TP's room restart (any stage) that many
+// frames after Link's start, `count` times; start mode 2 = on Epona again, 0 =
+// on foot, -1 = the stage entered again (scene change crash check, 2026-11-24).
 void ZmRestartLab(::daAlink_c* a) {
   static const char* s_v = std::getenv("ZM_DEV_RESTART");
   static int s_frames = 0, s_count = 1, s_mode = 0, s_n = -1;

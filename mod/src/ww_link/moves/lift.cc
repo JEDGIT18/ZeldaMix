@@ -1,6 +1,6 @@
-// What TP Link lifts, lifted by WW Link (ww_grab.inc: TP's lift rule, carry
-// classes, controls and throw; WW's lift, carry and throw poses). Here: after
-// each of his frames TP Link's grab reset flags (TP's objects read them:
+// What TP Link lifts, lifted by WW Link (grab_and_lift.inc: TP's lift rule,
+// carry classes, controls and throw; WW's lift, carry and throw poses). Here:
+// after each of his frames TP Link's grab reset flags (TP's objects read them:
 // Obj_Carry's model and shadow, Dominion statues, signs, the cannon, the shop),
 // and lab tools.
 
@@ -38,11 +38,11 @@ namespace zm {
 
 namespace {
 // A TP carry object WW Link holds: its collider where TP Link holds it
-// (ww_grab.inc ZmCarryTpHold - a Deku Baba's bite hit his lower pot instead
-// of him: no catch). After its execute set the collider (d_a_obj_carry.cpp
-// execute: mCyl.SetC(current.pos), dComIfG_Ccsp()->Set) and before TP's
-// collision pass runs over it. (lab: ZM_DEV_CARRYCC=0 leaves it at his hands -
-// the old behaviour, for before / after runs)
+// (grab_and_lift.inc ZmCarryTpHold - a Deku Baba's bite hit his lower pot
+// instead of him: no catch). After its execute set the collider
+// (d_a_obj_carry.cpp execute: mCyl.SetC(current.pos), dComIfG_Ccsp()->Set) and
+// before TP's collision pass runs over it. (lab: ZM_DEV_CARRYCC=0 leaves it at
+// his hands - the old behaviour, for before / after runs)
 void OnCarryExecute(ModContext*, void* args, void* retval, void*) {
   daObjCarry_c* c = mods::arg<daObjCarry_c*>(args, 0);
   const int r = CarryExecute::g_orig(c);
@@ -70,8 +70,8 @@ ModResult InstallLiftHooks(ModError* error) {
   return MOD_OK;
 }
 
-// After each of Link's frames (hooks.cc): his grab moments as TP Link's reset
-// flags
+// After each of Link's frames (tp_player_hooks.cc): his grab moments as TP
+// Link's reset flags
 void WwLiftFrame(daAlink_c* a) {
   if (WwLinkActive() && WwBody() != nullptr) {
     ww::ZmGrabAfter(a, WwBody());
@@ -255,7 +255,7 @@ static void DevDoTrace(daAlink_c* link) {
 }
 
 // lab: ZM_DEV_POS2=x,y,z,yawDeg@frame for TP's own Link (ZM_DEV_TPLINK=1; WW
-// Link's: ww_body.inc)
+// Link's: body.inc)
 static void DevPos2Tp(daAlink_c* link) {
   static const char* s_v = std::getenv("ZM_DEV_POS2");
   static const bool kDevTpLinkOn = std::getenv("ZM_DEV_TPLINK") != nullptr;
@@ -337,7 +337,7 @@ static void DevProcPos(daAlink_c* link) {
 // Dominion statue), boko (a Bokoblin: tsubo,boko@250 = hit while carrying),
 // dekubaba (a Deku Baba), kago (Uli's cradle).
 // Also lizalfos and hebibaba (kKinds below). Runs from the daAlink_c execute
-// hook (hooks.cc), and runs the other lab tools above first.
+// hook (tp_player_hooks.cc), and runs the other lab tools above first.
 void DevCarrySpawn(daAlink_c* link) {
   DevUnsword(link);
   DevProcPos(link);

@@ -19,8 +19,8 @@
 // - checkSwimUpAction: rising (speed.y >= 0) within mFloatUpHeight of the
 //   surface, he surfaces
 // WW's swim procs give the rest (horizontal swimming when not Zora-swimming,
-// his swim animations). Included in player_tu.cc after ww_bootswater.inc,
-// inside namespace ww.
+// his swim animations). Included in player_unit.cc after
+// iron_boots_underwater.inc, inside namespace ww.
 
 namespace {
 s16 s_zs_pitch = 0;  // TP field_0x3080: + is nose down
@@ -130,7 +130,7 @@ BOOL ZmZoraDive(daPy_lk_c* b) {
   return FALSE;
 }
 
-// ww_swimhook.inc: aiming the Clawshot while swimming
+// hookshot_swimming.inc: aiming the Clawshot while swimming
 bool ZmSwimhookOn(daPy_lk_c* b);
 void ZmSwimhookFrame(daPy_lk_c* b);
 

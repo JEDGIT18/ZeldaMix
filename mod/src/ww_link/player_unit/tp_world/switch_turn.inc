@@ -5,7 +5,7 @@
 // procCoPushMove / procPullMove do. Once the charge is done, the switch turns
 // on its own and keeps the push going with onPushPullKeep() - on TP's Link
 // (dComIfGp_getPlayer), which WW's procPushMove / procPullMove never see.
-// Included in player_tu.cc after the player code, inside namespace ww.
+// Included in player_unit.cc after the player code, inside namespace ww.
 
 // TP shows "Grab" (and R takes it) at a push/pull wall he stands within 51 of,
 // touching or not (TP setFrontWallType: wall code 3 and getSignedLenPos <= 51

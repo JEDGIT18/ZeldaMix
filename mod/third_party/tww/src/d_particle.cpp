@@ -465,7 +465,7 @@ void dPa_smokePcallBack::execute(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
 
 /* 8007BCB4-8007C380       .text draw__18dPa_smokePcallBackFP14JPABaseEmitterP15JPABaseParticle */
 void dPa_smokePcallBack::draw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
-    WwSmokeParticleDraw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc
+    WwSmokeParticleDraw(emtr, ptcl); // [zeldamix] not decompiled in tww: toon_smoke_draw.inc
 }
 
 /* 8007C380-8007C3B0       .text draw__22dPa_selectTexEcallBackFP14JPABaseEmitter */

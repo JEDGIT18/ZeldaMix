@@ -1673,19 +1673,19 @@ public:
     BOOL procHookshotMove();
     BOOL procHookshotFly_init();
     BOOL procHookshotFly();
-    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (ww_hookhang.inc)
+    BOOL procZmHookshotWall_init(); // [zeldamix] hookshot wall hang (hookshot_hang.inc)
     BOOL procZmHookshotWall();
-    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (ww_hookhang.inc)
+    BOOL procZmSwitchHang_init(fopAc_ac_c*); // [zeldamix] TP hang switch (hookshot_hang.inc)
     BOOL procZmSwitchHang();
-    BOOL procZmHookshotRoof_init(); // [zeldamix] hookshot ceiling hang (ww_hookhang.inc)
+    BOOL procZmHookshotRoof_init(); // [zeldamix] hookshot ceiling hang (hookshot_hang.inc)
     BOOL procZmHookshotRoof();
-    BOOL procZmRoofHang_init(const cXyz&); // [zeldamix] TP monkey bars (ww_hookhang.inc)
+    BOOL procZmRoofHang_init(const cXyz&); // [zeldamix] TP monkey bars (hookshot_hang.inc)
     BOOL procZmRoofHang();
-    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (ww_bomb.inc)
+    BOOL procZmBombPut_init(int btn); // [zeldamix] sets a TP bombling down (bombs.inc)
     BOOL procZmBombPut();
-    BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (ww_lantern.inc)
+    BOOL procZmLanternSwing_init(); // [zeldamix] TP lantern swing (lantern.inc)
     BOOL procZmLanternSwing();
-    BOOL procZmBottleDrink_init(int btn); // [zeldamix] TP bottles (ww_bottle.inc)
+    BOOL procZmBottleDrink_init(int btn); // [zeldamix] TP bottles (bottles.inc)
     BOOL procZmBottleDrink();
     BOOL procZmBottleOpen_init(int btn);
     BOOL procZmBottleOpen();
@@ -1693,35 +1693,35 @@ public:
     BOOL procZmBottleSwing();
     BOOL procZmBottleGet_init();
     BOOL procZmBottleGet();
-    BOOL procZmMagneFly_init(); // [zeldamix] TP electromagnets (ww_magne.inc)
+    BOOL procZmMagneFly_init(); // [zeldamix] TP electromagnets (iron_boots_magnets.inc)
     BOOL procZmMagneFly();
-    BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (ww_rod.inc)
+    BOOL procZmFishCast_init(); // [zeldamix] TP fishing cast (fishing_rod.inc)
     BOOL procZmFishCast();
-    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (ww_rod.inc)
+    BOOL procZmDevPose_init(int anm); // [zeldamix] dev: hold a pose (fishing_rod.inc)
     BOOL procZmDevPose();
-    BOOL procZmSpinner_init(); // [zeldamix] TP Spinner (ww_spinner.inc)
+    BOOL procZmSpinner_init(); // [zeldamix] TP Spinner (spinner.inc)
     BOOL procZmSpinner();
-    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ww_ironball.inc)
+    BOOL procZmIronBall_init(); // [zeldamix] TP Ball and Chain (ball_and_chain.inc)
     BOOL procZmIronBall();
-    BOOL procZmCrodSubject_init(); // [zeldamix] TP Dominion Rod (ww_crod.inc)
+    BOOL procZmCrodSubject_init(); // [zeldamix] TP Dominion Rod (dominion_rod.inc)
     BOOL procZmCrodSubject();
     BOOL procZmCrodMove_init();
     BOOL procZmCrodMove();
     BOOL procZmCrodSwing_init(); // [zeldamix] TP Dominion Rod swing
     BOOL procZmCrodSwing();
-    BOOL procZmPuppet_init(); // [zeldamix] WW Link in TP's events (ww_puppet.inc)
+    BOOL procZmPuppet_init(); // [zeldamix] WW Link in TP's events (event_puppet.inc)
     BOOL procZmPuppet();
-    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (ww_sw_swchain.inc)
+    BOOL procZmChain_init(int, bool); // [zeldamix] TP chain switch hold (switch_chain.inc)
     BOOL procZmChain();
-    BOOL procZmFreeze_init(s16); // [zeldamix] frozen (ww_freezefire.inc)
+    BOOL procZmFreeze_init(s16); // [zeldamix] frozen (freeze_and_burn.inc)
     BOOL procZmFreeze();
-    BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ww_swordskill.inc)
+    BOOL procZmCutDown_init(::fopAc_ac_c*); // [zeldamix] TP's Ending Blow (ending_blow.inc)
     BOOL procZmCutDown();
-    BOOL procZmRollJump_init(); // [zeldamix] TP's Goron launch (ww_cannon.inc)
+    BOOL procZmRollJump_init(); // [zeldamix] TP's Goron launch (cannons.inc)
     BOOL procZmRollJump();
-    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (ww_cannon.inc)
+    BOOL procZmGoronRide_init(); // [zeldamix] TP's stone Goron ride (cannons.inc)
     BOOL procZmGoronRide();
-    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (ww_swimhook.inc)
+    BOOL procZmSwimHook_init(); // [zeldamix] TP's Clawshot while swimming (hookshot_swimming.inc)
     BOOL procZmSwimHook();
     BOOL fanWindEffectDraw();
     BOOL fanWindCrashEffectDraw();

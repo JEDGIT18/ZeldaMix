@@ -1,8 +1,9 @@
-// TP's Fishing Rod held by WW Link (ww_rod.inc): TP's rod actor places itself
-// on TP Link's item joints (d_a_mg_rod.cpp rod_control: getRightItemMatrix;
-// uki_ready: getLeftItemMatrix), which come from TP Link's model - not animated
-// while WW Link plays (TP's execute doesn't run), so the rod hung where TP Link
-// last stood. While he holds the rod, TP's item joints are his hands.
+// TP's Fishing Rod held by WW Link (fishing_rod.inc): TP's rod actor places
+// itself on TP Link's item joints (d_a_mg_rod.cpp rod_control:
+// getRightItemMatrix; uki_ready: getLeftItemMatrix), which come from TP Link's
+// model - not animated while WW Link plays (TP's execute doesn't run), so the
+// rod hung where TP Link last stood. While he holds the rod, TP's item joints
+// are his hands.
 
 #include "mod.h"
 
@@ -77,7 +78,7 @@ void OnGetLeft(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 // Hooks TP Link's item joint matrices (called once by InstallHooks,
-// hooks.cc).
+// tp_player_hooks.cc).
 ModResult InstallFishingHooks(ModError* error) {
   if (mods::hook::replace<AlinkGetRightItemMatrix>(OnGetRight) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

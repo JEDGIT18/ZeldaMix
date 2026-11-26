@@ -1,5 +1,5 @@
 // WW Link's arrows (tww d_a_arrow.cpp, inside namespace ww): what the arrow
-// needs from WW's engine, in TP's terms. Included in player_tu.cc before the
+// needs from WW's engine, in TP's terms. Included in player_unit.cc before the
 // arrow's code.
 
 constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
@@ -10,12 +10,13 @@ constexpr f32 FLOAT_MAX = 3.402823466e+38f;  // tww's
 #define REG8_F(i) 0.0f
 
 // Elemental arrows (fire/ice/light, user picks 2026-10-30): WW's scene tint
-// where they land (ww/tp_magicarrows.cc); the WW effect actors TP has no
-// profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted (ww_actors.inc).
+// where they land (ww_link/ww_items/magic_arrows.cc); the WW effect actors TP
+// has no profile for (ARROW_LIGHTEFF, ARROW_ICEEFF) run hosted
+// (hosted_item_actors.inc).
 }  // namespace ww
 namespace zm {
-void ArrowTintOn(int mode);  // ww/tp_magicarrows.cc
-// ww/tp_magicarrows.cc: TP's torches light (lantern-type fire)
+void ArrowTintOn(int mode);  // ww_link/ww_items/magic_arrows.cc
+// ww_link/ww_items/magic_arrows.cc: TP's torches light (lantern-type fire)
 void FireArrowProbe(const cXyz& pos);
 }  // namespace zm
 namespace ww {
@@ -26,9 +27,9 @@ inline void dKy_arrowcol_chg_on(cXyz*, int mode) { ::zm::ArrowTintOn(mode); }
 // its TP button (the item ring's combine; WW's own R swap is off: user pick).
 // WW's daArrow_c types: 0 normal, 1 fire, 2 ice, 3 light.
 //
-// (ww_actors.inc: a magic arrow made on Epona, the combo on TP's button)
-// g_zm_arrow_type_override holds that type while ww_actors.inc makes the arrow,
-// -1 otherwise.
+// (hosted_item_actors.inc: a magic arrow made on Epona, the combo on TP's
+// button) g_zm_arrow_type_override holds that type while hosted_item_actors.inc
+// makes the arrow, -1 otherwise.
 inline int g_zm_arrow_type_override = -1;
 // Returns the type for an arrow being made (daArrow_c's m_keep_type): the
 // override when set, else the arrow combined with the bow on his ready button.
@@ -53,7 +54,7 @@ inline u8 ZmArrowMtrl(int type) {
          : type == 3 ? static_cast<u8>(::dCcD_MTRL_LIGHT)
                      : static_cast<u8>(::dCcD_MTRL_NONE);
 }
-// ww_actors.inc
+// hosted_item_actors.inc
 fpc_ProcID fopAcM_createChild(s16 name, fpc_ProcID parent, u32 param, cXyz* pos,
                               int room_no, csXyz* angle);
 

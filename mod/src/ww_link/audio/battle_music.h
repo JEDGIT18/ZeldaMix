@@ -1,4 +1,4 @@
-// WW's battle and miniboss music for WW Link (ww/battle_music.cc).
+// WW's battle and miniboss music for WW Link (ww_link/audio/battle_music.cc).
 #ifndef ZELDAMIX_WW_LINK_AUDIO_BATTLE_MUSIC_H_
 #define ZELDAMIX_WW_LINK_AUDIO_BATTLE_MUSIC_H_
 

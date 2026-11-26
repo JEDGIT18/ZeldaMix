@@ -3,7 +3,7 @@
 // Armor = rs9f's "Blue Tunic", Magic Armor = Fangal_Airbag's "Link with red
 // clothes" (Wind Waker HD skin mods, CC BY-NC-ND 4.0, CREDITS.md). The two
 // tunics are never bundled: the user's own downloads, converted from <mod
-// data>/packs/<zora|magic> (hd/convert.cc TunicPack) to
+// data>/packs/<zora|magic> (wwhd_converter/convert.cc TunicPack) to
 // bti/linktex_<armour>.bti; without one he keeps his green tunic in that
 // armour. WW swaps his casual clothes the same way: the linktexS3TC entry in
 // cl's texture table. (WW's own mpCurrLinktex stays null here: it skips the
@@ -13,8 +13,8 @@
 // from a copy of his own texture. The casual clothes also hide his hat and belt
 // buckle (WW hideHatAndBackle: GC materials "ear(3)" / "ear(8)" = HD cl's
 // ear_3_ / ear_8_; WW counts materials, and HD's order differs) and draw his
-// hair (katsura, ww_body.inc's draw list) - WW's daPyFlg1_CASUAL_CLOTHES.
-// Included in player_tu.cc inside namespace ww, after the player code.
+// hair (katsura, body.inc's draw list) - WW's daPyFlg1_CASUAL_CLOTHES.
+// Included in player_unit.cc inside namespace ww, after the player code.
 
 namespace {
 // cl's texture table the state below belongs to
@@ -78,11 +78,11 @@ void ShowMaterial(J3DModelData* md, const char* name, bool show) {
 }
 }  // namespace
 
-// ww_sumo.inc: the sumo body in TP's sumo outfit
+// sumo.inc: the sumo body in TP's sumo outfit
 void ZmSumoLook(daPy_lk_c* b);
 
 // Once a frame while he runs (WwLabSetup), in the Collection screen's
-// preview (ww_linkswitch.inc) and while the sumo puppet is drawn (ww_sumo.inc):
+// preview (link_switch.inc) and while the sumo puppet is drawn (sumo.inc):
 // shows the clothes of TP's equipped clothes item on `b` (may be null: nothing
 // happens); the tunic texture is swapped only when the wanted one changes.
 void ZmArmourTunic(daPy_lk_c* b) {
@@ -116,7 +116,7 @@ void ZmArmourTunic(daPy_lk_c* b) {
   }
   ShowMaterial(b->mpCLModelData, "ear_3_", !casual);  // his hat
   ShowMaterial(b->mpCLModelData, "ear_8_", !casual);  // his belt buckle
-  ZmSumoLook(b);  // TP's sumo outfit: his bare body (ww_sumo.inc)
+  ZmSumoLook(b);  // TP's sumo outfit: his bare body (sumo.inc)
   const ResTIMG* want = nullptr;
   if (casual) {
     want = s_casual;

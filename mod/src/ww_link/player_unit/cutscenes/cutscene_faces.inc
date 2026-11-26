@@ -1,13 +1,13 @@
 // TP's cutscene / puppet face animations mapped onto WW Link (R27, also covers
-// R24 sumo faces). Included in player_tu.cc inside namespace ww, before
-// ww_puppet.inc.
+// R24 sumo faces). Included in player_unit.cc inside namespace ww, before
+// event_puppet.inc.
 //
-// While WW Link runs as the event / sumo / puppet stand-in (ww_puppet.inc), TP
-// Link's own setFaceBasicTexture / setFacePriTexture / setFaceBasicAnime still
-// updates mFaceBtpHeap, mFaceBtkHeap, mpFaceBtp and mpFaceBtk on every frame of
-// cutscenes, talks and sumo bouts. Here we mirror TP's expressive face BTP/BTK
-// onto WW Link via setPriTextureAnime, leaving neutral blink faces (FA /
-// FMABA01..03) and procs whose WW animation already supplies WW's own face
+// While WW Link runs as the event / sumo / puppet stand-in (event_puppet.inc),
+// TP Link's own setFaceBasicTexture / setFacePriTexture / setFaceBasicAnime
+// still updates mFaceBtpHeap, mFaceBtkHeap, mpFaceBtp and mpFaceBtk on every
+// frame of cutscenes, talks and sumo bouts. Here we mirror TP's expressive face
+// BTP/BTK onto WW Link via setPriTextureAnime, leaving neutral blink faces (FA
+// / FMABA01..03) and procs whose WW animation already supplies WW's own face
 // (whistle, chest, door, item get, bottle drink, trade, death, Ganondorf
 // finish, wolf transform) untouched.
 
@@ -22,7 +22,7 @@ daPy_lk_c* s_cs_face_body = nullptr;
 // Procs whose WW animation or puppet handler already owns WW Link's face (do
 // not clobber with TP's face BTP/BTK). Includes boss win GLAD/smile
 // (PROC_SWORD_UNEQUIP_SP), boss intro/clear, pedestal, twilight gate,
-// lava/sand, ending blow, horse item aims (setPriTextureAnime in ww_horse.inc),
+// lava/sand, ending blow, horse item aims (setPriTextureAnime in epona.inc),
 // etc.
 bool ZmCsFaceSkipProc(int proc) {
   return proc == ::daAlink_c::PROC_OPEN_TREASURE ||
@@ -230,7 +230,7 @@ void ZmCsFaceOff(daPy_lk_c* b) {
   ::zm::Dev("csface: off");
 }
 
-// After his puppet frame (ww_puppet.inc ZmPuppetFrame, right after
+// After his puppet frame (event_puppet.inc ZmPuppetFrame, right after
 // ZmWhistlePuppetAfter): mirror TP Link's cutscene / sumo face expression
 // onto WW Link.
 void ZmCsFacePuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {

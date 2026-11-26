@@ -9,8 +9,8 @@
 //   only clangs (the boomerang check is unused).
 // - Ice switch: Tg cylinder (r120 h220) takes AT_TYPE_IRON_BALL only: atp 3
 //   (thrown ball) or 100 breaks it, atp 2 (whirl) chips it, 3 chips break it.
-//   His ball is TP's own mAtSph (ww_ironball.inc).
-// Included in player_tu.cc inside namespace ww, after ww_throwdmg.inc.
+//   His ball is TP's own mAtSph (ball_and_chain.inc).
+// Included in player_unit.cc inside namespace ww, after throw_damage.inc.
 #include "d/actor/d_a_obj_swLight.h"
 #include "d/actor/d_a_obj_lv5SwIce.h"
 

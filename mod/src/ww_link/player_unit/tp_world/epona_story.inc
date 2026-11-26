@@ -1,5 +1,5 @@
 // Horseback story parts as WW Link (EPONA2, 2026-11-21; main's picks from the
-// survey _cache/orch/EPONA2/SURVEY.md). Included by ww_horse.inc (namespace ww)
+// survey _cache/orch/EPONA2/SURVEY.md). Included by epona.inc (namespace ww)
 // before ZmPuppetHorse. TP's horse procs keep running Link; these are the WW
 // moves drawn for the TP moments the riding puppet had no pose for.
 //
@@ -18,7 +18,7 @@
 //                            the anim's end)
 //   HORSERAISE=bck,from,to   his sword raised at a gallop
 
-// ww/tp_horse_story.cc (lab helpers on TP's actors)
+// ww_link/tp_world/epona_story.cc (lab helpers on TP's actors)
 void ZmHstoryTpLab(::daAlink_c* a);
 
 // HORSERODEO=anm,frame,blend,rollDeg,armDeg,lift
@@ -214,7 +214,7 @@ void ZmHstoryUpperFrac(daPy_lk_c* b, int bck, f32 frac, int from, int to,
   }
 }
 
-// ww_puppet.inc's item placement over his hand: the height on her
+// event_puppet.inc's item placement over his hand: the height on her
 // (HORSEGETITEM's up), else up
 f32 ZmHstoryItemgetUp(f32 up) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -442,9 +442,9 @@ bool ZmHstoryUpper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
   // TP's item get on her (PROC_GET_ITEM after the key catch: TP Link holds the
   // key up by his face through the message) -> WW's holdup on his upper body
   // (dProcGetItem's itemget, played at its own pace and held at its end), so
-  // his left hand is raised where ww_puppet.inc places TP's demo item (on the
-  // reins the key hung over his face: critic). Straight on from the key catch's
-  // itemget when that is on (same animation, no restart).
+  // his left hand is raised where event_puppet.inc places TP's demo item (on
+  // the reins the key hung over his face: critic). Straight on from the key
+  // catch's itemget when that is on (same animation, no restart).
   static f32 s_get_f = -1.0f;
   if (tp_proc == ::daAlink_c::PROC_GET_ITEM) {
     const int bck = dRes_INDEX_LKANM_BCK_ITEMGET_e;
@@ -517,9 +517,9 @@ f32 ZmTpVoidDrop() {
 // (mTargetedActor: L on her) and, in TP's PROC_HORSE_LOOK_DOWN (Ganondorf
 // fallen from his horse: ANM_GANON_ON_HORSE, sword out), Ganondorf - WW's own
 // head look (setNeckAngle with mode flag 0x80 aiming at ZmPuppetLook's point,
-// as his talks: ww_headturn.inc). Called from ZmPuppetHorse each frame he
+// as his talks: head_turn.inc). Called from ZmPuppetHorse each frame he
 // rides.
-extern cXyz g_zm_puppet_look;  // (ww_puppet.inc)
+extern cXyz g_zm_puppet_look;  // (event_puppet.inc)
 extern bool g_zm_puppet_look_on;
 namespace {
 // Ganondorf, as ZmHstoryFindGanon found him (nullptr: not found).
@@ -749,12 +749,12 @@ f32 ZmHstorySeatY(::daAlink_c* a, f32 hip_y) {
 // Knocked off her (TP's PROC_LARGE_DAMAGE after a hit on her: King Bulblin's
 // joust, Ganondorf's charge, a rider's club; pick Q7: WW's own large damage):
 // ZmPuppetLeave hands him back as WW's large damage at TP's knock - TP's
-// angle and speeds, TP's gravity and deceleration (ww_throwdmg.inc, as TP's own
-// throw damage) - not a plain fall keeping TP's speed with WW's gravity: that
-// flew him ~5x as far off a joust bridge and 3-4 s to the void restart (TP
+// angle and speeds, TP's gravity and deceleration (throw_damage.inc, as TP's
+// own throw damage) - not a plain fall keeping TP's speed with WW's gravity:
+// that flew him ~5x as far off a joust bridge and 3-4 s to the void restart (TP
 // Link: ~1 s). True: handed back here.
 //
-// (ww_throwdmg.inc)
+// (throw_damage.inc)
 void ZmThrowDamageRequest(s16 angle, f32 h, f32 v, int damage, int any_time,
                           int kind);
 bool ZmHstoryLeaveLarge(daPy_lk_c* b) {

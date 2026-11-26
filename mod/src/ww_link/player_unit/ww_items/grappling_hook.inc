@@ -1,10 +1,10 @@
 // The Grappling Hook's TP side: its stand-in target, its steals, a lab and a
 // trace. First the debug-menu stand-ins made for d_a_himo2.cpp end.
-#undef mDoHIO_createChild  // (ww_himo2_pre.inc)
+#undef mDoHIO_createChild  // (grappling_hook_pre.inc)
 #undef mDoHIO_deleteChild
 
-// His Grappling Hook in TP's world (after tww d_a_himo2.cpp in player_tu.cc,
-// inside namespace ww). See ww_himo2_pre.inc for the user's picks.
+// His Grappling Hook in TP's world (after tww d_a_himo2.cpp in player_unit.cc,
+// inside namespace ww). See grappling_hook_pre.inc for the user's picks.
 
 namespace {
 // The stand-in Kui WW's hook wraps (search_target's result, himo2's m217C): one
@@ -155,9 +155,9 @@ void ZmGrappleSteal(fopAc_ac_c* e) {
 }
 }  // namespace
 
-// Before each execute of his hook (ww_actors.inc): last frame's hit (TP's
-// collision ran since) - a TP enemy struck by the hook gives up an item if it
-// has one left (WW cc_at_check: himo2 hit + stealItemLeft)
+// Before each execute of his hook (hosted_item_actors.inc): last frame's hit
+// (TP's collision ran since) - a TP enemy struck by the hook gives up an item
+// if it has one left (WW cc_at_check: himo2 hit + stealItemLeft)
 void ZmHimo2PreExecute(himo2_class* h) {
   if (!h->m2050.ChkAtHit()) {
     return;

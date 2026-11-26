@@ -16,7 +16,7 @@
 
 /* 8013E250-8013E384       .text setSpecialBattle__9daPy_lk_cFi */
 void daPy_lk_c::setSpecialBattle(BOOL param_0) {
-    if (param_0 && strcmp(dComIfGp_getStartStageName(), "GTower") != 0 && !ZmParryGanon(this)) { // [zeldamix] TP: Ganondorf's sword duel (ww_parry.inc)
+    if (param_0 && strcmp(dComIfGp_getStartStageName(), "GTower") != 0 && !ZmParryGanon(this)) { // [zeldamix] TP: Ganondorf's sword duel (parry.inc)
         return;
     }
     if (mpAttnEntryA == NULL) {
@@ -49,7 +49,7 @@ void daPy_lk_c::setSpecialBattle(BOOL param_0) {
         ::ww::ww_enemy_bt_MaxDis(enemy) > fopAcM_searchActorDistanceXZ(this, enemy))
     {
         dComIfGp_setDoStatus(dActStts_PARRY_e);
-        ZmParryPrompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (ww_parry.inc)
+        ZmParryPrompt(this, enemy); // [zeldamix] TP's label for it, WW's chance sound (parry.inc)
     }
 }
 
@@ -58,7 +58,7 @@ BOOL daPy_lk_c::changeSpecialBattle() {
     if (mpAttnActorLockOn != NULL && (dComIfGp_getDoStatus() == dActStts_PARRY_e || (m34C5 == 5))) {
         fopEn_enemy_c* enemy = (fopEn_enemy_c*)mpAttnActorLockOn;
         if (m34C5 == 5 || (spBattleTrigger() && ::ww::ww_enemy_bt_StartFrame(enemy) <= ::ww::ww_enemy_bt_NowFrame(enemy))) {
-            ZmParryStart(this, enemy); // [zeldamix] trace (ww_parry.inc)
+            ZmParryStart(this, enemy); // [zeldamix] trace (parry.inc)
             if (::ww::ww_enemy_bt_AttackType(enemy) == 1) {
                 return procBtJump_init(enemy);
             }
@@ -119,7 +119,7 @@ BOOL daPy_lk_c::procBtJump_init(fopEn_enemy_c* enemy) {
 
 /* 8013E72C-8013E860       .text procBtJump__9daPy_lk_cFv */
 BOOL daPy_lk_c::procBtJump() {
-    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (ww_parry.inc)
+    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (parry.inc)
     if (mProcVar6.m3570 == 0) {
         if (mFrameCtrlUnder[UNDER_MOVE0_e].getFrame() >= m_HIO->mBattle.mBJump.m.field_0x18) {
             speed.y = m35A0;
@@ -170,14 +170,14 @@ BOOL daPy_lk_c::procBtJumpCut_init(cXyz* param_0) {
     voiceStart(1);
     setBlurPosResource(dRes_INDEX_LKANM__BTJUMPCUT_POS_e);
     setExtraFinishCutAtParam(CUT_TYPE_BT_JUMPCUT);
-    ZmParryCutAim(this); // [zeldamix] faces the enemy where it is now (ww_parry.inc)
+    ZmParryCutAim(this); // [zeldamix] faces the enemy where it is now (parry.inc)
     dComIfGp_getVibration().StartShock(6, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));
     return true;
 }
 
 /* 8013E9D4-8013EBD0       .text procBtJumpCut__9daPy_lk_cFv */
 BOOL daPy_lk_c::procBtJumpCut() {
-    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (ww_parry.inc)
+    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (parry.inc)
     m35EC = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();
     if (speed.y < 0.0f && m_HIO->mBattle.mBJump.m.field_0x0 == 1) {
         u32 uVar2 = cM_atan2s(mNormalSpeed, -speed.y);
@@ -276,7 +276,7 @@ BOOL daPy_lk_c::procBtRoll_init(fopEn_enemy_c* enemy) {
 
 /* 8013EE64-8013F010       .text procBtRoll__9daPy_lk_cFv */
 BOOL daPy_lk_c::procBtRoll() {
-    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (ww_parry.inc)
+    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (parry.inc)
     s16 sVar1 = mProcVar2.m34D4;
     cLib_addCalcAngleS(
         &mProcVar2.m34D4, 0, m_HIO->mBattle.mBRoll.m.field_0x4, m_HIO->mBattle.mBRoll.m.field_0x0, m_HIO->mBattle.mBRoll.m.field_0x2
@@ -297,7 +297,7 @@ BOOL daPy_lk_c::procBtRoll() {
     current.pos.x = local_28.x + m35A0 * cM_ssin(mProcVar3.m34D6);
     current.pos.z = local_28.z + m35A0 * cM_scos(mProcVar3.m34D6);
     shape_angle.y = mProcVar3.m34D6 + 0x8000;
-    ZmParryRollFace(this); // [zeldamix] faces the enemy as he goes round it (ww_parry.inc)
+    ZmParryRollFace(this); // [zeldamix] faces the enemy as he goes round it (parry.inc)
     if (abs(sVar3) < m_HIO->mBattle.mBRoll.m.field_0x2) {
         resetFootEffect();
     }
@@ -352,7 +352,7 @@ BOOL daPy_lk_c::procBtRollCut_init(cXyz* param_0) {
     gravity = m_HIO->mBattle.mBRoll.m.field_0x30;
     voiceStart(1);
     setExtraFinishCutAtParam(CUT_TYPE_BT_ROLLCUT);
-    ZmParryCutAim(this); // [zeldamix] faces the enemy where it is now (ww_parry.inc)
+    ZmParryCutAim(this); // [zeldamix] faces the enemy where it is now (parry.inc)
     offNoResetFlg0(daPyFlg0_NO_FALL_VOICE);
     onResetFlg0(daPyRFlg0_UNK2);
     onResetFlg0(daPyRFlg0_UNK1);
@@ -364,7 +364,7 @@ BOOL daPy_lk_c::procBtRollCut_init(cXyz* param_0) {
 
 /* 8013F200-8013F3E8       .text procBtRollCut__9daPy_lk_cFv */
 BOOL daPy_lk_c::procBtRollCut() {
-    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (ww_parry.inc)
+    ZmParryTrack(this); // [zeldamix] follows the enemy where it is now (parry.inc)
     m35EC = mFrameCtrlUnder[UNDER_MOVE0_e].getFrame();
     s16 sVar2 = cLib_targetAngleY(&current.pos, &m370C);
     cLib_addCalcAngleS(&shape_angle.y, sVar2, 5, 0x5e8, 0x13c);

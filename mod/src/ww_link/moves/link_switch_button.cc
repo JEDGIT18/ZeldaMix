@@ -1,5 +1,6 @@
 // Switch Link button in TP's Collection screen (d_menu_collect.cpp; design:
-// memory zeldamix-link-switch, swap logic: ww/compat/ww_linkswitch.inc).
+// memory zeldamix-link-switch, swap logic:
+// ww_link/player_unit/moves/link_switch.inc).
 //
 // The button is TP's own Save button drawn a second time: a pane (ZmButton) in
 // TP's button row (sa_op_n) with Save's bounds borrows Save's children (its
@@ -14,7 +15,7 @@
 // Options; down from the grid lands on Save / Options as in TP).
 //
 // A on it: when the swap is allowed (Link stands on the ground,
-// ww_linkswitch.inc) it is picked / unpicked (TP's equip sound; picked = gold
+// link_switch.inc) it is picked / unpicked (TP's equip sound; picked = gold
 // label, its description says the swap comes at menu close); the swap happens
 // once the menu closes, instantly (the menu's fade-out covers it). Otherwise
 // the button is dimmed and A plays TP's "can't" sound (Z2SE_SYS_ERROR, as TP's
@@ -550,7 +551,7 @@ void OnDelete(ModContext*, void* args, void*, void*) {
 
 // The Collection screen's preview of Link (dMenu_Collect3D_c ->
 // daAlink_c::statusWindow*): TP's own for TP Link; WW Link posed and drawn in
-// its place while he is the active Link (ww_linkswitch.inc). TP's execute still
+// its place while he is the active Link (link_switch.inc). TP's execute still
 // runs (its clothes / shield reloads and equip timers for TP Link's model);
 // only its draw is replaced.
 void OnStatusExecute(ModContext*, void* args, void*, void*) {
@@ -576,7 +577,7 @@ void OnStatusReset(ModContext*, void* args, void*, void*) {
   // TP's reset places the hidden TP Link's gear (setItemMatrix(0)): his sword
   // is not drawn, so his shield goes on his back, which puts a burning wooden
   // shield out and hides its flames (clearWoodShieldBurnEffect). While WW Link
-  // plays, his own shield decides (ww_tpshield.inc, his next frame): no burn
+  // plays, his own shield decides (wooden_shields.inc, his next frame): no burn
   // timer for TP's reset to see, then back as it was
   const u8 burn =
       (!LinkTpMode() && WwLinkShown() && !a->checkWolf()) ? a->field_0x2fcb : 0;

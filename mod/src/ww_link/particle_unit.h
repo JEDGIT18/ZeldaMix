@@ -1,4 +1,4 @@
-// Wind Waker's particles (ww/particle_tu.cc, WW's JParticle in its own
+// Wind Waker's particles (ww_link/particle_unit.cc, WW's JParticle in its own
 // translation unit): what WW Link's body code and the hooks call.
 #ifndef ZELDAMIX_WW_LINK_PARTICLE_UNIT_H_
 #define ZELDAMIX_WW_LINK_PARTICLE_UNIT_H_

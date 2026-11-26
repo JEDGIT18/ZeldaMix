@@ -14,18 +14,19 @@ fopAc_ac_c* ZmSwitchHangNear(const cXyz& now, const cXyz& last, f32 rxz);
 bool ZmSwitchHangLetGo(bool on_ground);           // below
 fopAc_ac_c* ZmSwitchHangAt(const cXyz& p);        // below
 bool ZmMonkeyBarsAt(const cXyz& p, f32* roof_y);  // below
-int ZmHookActorArrival(daPy_lk_c* b);  // ww_hookactor.inc: TP's actor hang
-// ww_hookactor.inc: his ceiling hang on a TP actor, each frame; true when he
-// left it (proc changed).
+// hookshot_on_actors.inc: TP's actor hang
+int ZmHookActorArrival(daPy_lk_c* b);
+// hookshot_on_actors.inc: his ceiling hang on a TP actor, each frame; true when
+// he left it (proc changed).
 bool ZmHookActorRoofFrame(daPy_lk_c* b);
-// ww_hookactor.inc: TP's limits on Argorok: no aim or chain play, no Let go
-// with the boots on.
+// hookshot_on_actors.inc: TP's limits on Argorok: no aim or chain play, no Let
+// go with the boots on.
 bool ZmHookActorRoofNoAim();
 bool ZmHookActorRoofNoLetGo(daPy_lk_c* b);
-// ww_hookactor.inc: TP's Iron Boots on the ceiling hang; true when the boots
-// changed this frame.
+// hookshot_on_actors.inc: TP's Iron Boots on the ceiling hang; true when the
+// boots changed this frame.
 bool ZmHookRoofBoots(daPy_lk_c* b);
-// ww_hookactor.inc: TP's wall / ground leave
+// hookshot_on_actors.inc: TP's wall / ground leave
 bool ZmHookRoofLeaveCheck(daPy_lk_c* b, daHookshot_c* hs, const cXyz& last_pos);
 
 namespace {
@@ -45,7 +46,7 @@ BOOL daPy_lk_c::procZmHookshotWall_init() {
     return FALSE;
   }
   // a TP actor it holds (Peahat, Argorok, pull switch): TP's actor rules
-  // (ww_hookactor.inc)
+  // (hookshot_on_actors.inc)
   if (const int r = ZmHookActorArrival(this); r != 0) {
     return r > 0;
   }
@@ -207,7 +208,7 @@ BOOL daPy_lk_c::procZmHookshotWall() {
 // while his weight pulls it down (d_a_alink_hang.inc procRoofSwitchHang /
 // setRoofHangSwitch: every frame at the handle's hang point, setHangPlayer).
 // User choice (2026-10-14): WW's ledge-hang pose (ANM_HANGING), A lets go.
-// Entered from his body's update when he touches one in mid-air (ww_body.inc
+// Entered from his body's update when he touches one in mid-air (body.inc
 // WwSwitchHangCheck). WW Link is shorter than TP Link and jumps lower, so
 // TP's bars (placed for TP Link's reach) pass over his head (user). Two fixes
 // (user: both): he grabs within TP Link's reach (TP hangs him with his position
@@ -448,7 +449,7 @@ BOOL daPy_lk_c::procZmSwitchHang() {
 // the hook (5 x stick), back lets the chain out (13 x stick) down to the
 // Clawshot's length (daAlinkHIO_hookshot_c0: mMaxLength 2000,
 // mRoofHangRiseSpeed 5, mRoofHangDecendSpeed 13). TP Link lets go when his feet
-// reach the floor (checkLandHookshotHang, every frame: ww_hookactor.inc
+// reach the floor (checkLandHookshotHang, every frame: hookshot_on_actors.inc
 // ZmHookRoofLeaveCheck). While he is let down, the hookshot's tip stays at
 // the hook with its chain to his hand (ZmRoofChainHold); letting go there
 // reels it back in, as WW's hookshot returns.
@@ -906,7 +907,7 @@ bool ZmClimbToMonkeyBars(daPy_lk_c* b) {
 // field_0x3020 toggles; reset to the left hand when the Clawshot is drawn), so
 // from a hang the next shot leaves the other hand. His left hand is WW's own
 // hookshot hand; shots from the right use WW's hookshot pose mirrored onto the
-// right arm (ww_body.inc ZmFpArmPose).
+// right arm (body.inc ZmFpArmPose).
 bool ZmHookDouble(daPy_lk_c* b) {
   return b->mEquipItem == dItemNo_HOOKSHOT_e && b->mReadyItemBtn <= 1 &&
          ::dComIfGp_getSelectItem(b->mReadyItemBtn) == ::dItemNo_W_HOOKSHOT_e;

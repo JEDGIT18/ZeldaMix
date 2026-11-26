@@ -1,7 +1,7 @@
 // TP's Lantern for WW Link (user, 2026-10-15): TP's lantern model and logic,
 // carried in his relaxed left hand, swung with WW's bottle side swing
 // (ANM_BINSWINGS), hung at his hip while he uses another item (TP: lit lantern
-// on the waist). Included in player_tu.cc after the player code, inside
+// on the waist). Included in player_unit.cc after the player code, inside
 // namespace ww.
 //
 // TP Link's lantern is no actor: it lives in daAlink (d_a_alink_kandelaar.inc)
@@ -45,7 +45,7 @@ cXyz s_lantern_raw_flame;
 // It was lit at the last ZmLanternFrame (s_lantern_raw_flame is valid).
 bool s_lantern_was_lit = false;
 }  // namespace
-// TP's larva / worm in his bottle (ww_bottle.inc): x, y, z from his hand joint,
+// TP's larva / worm in his bottle (bottles.inc): x, y, z from his hand joint,
 // scale, z turn - live through the tuning file's INSECT line
 // (ZM_DEV_LANTERN_FILE)
 //
@@ -83,24 +83,24 @@ void ZmLanternDevRead() {
                   &s_lantern_light_off[0], &s_lantern_light_off[1],
                   &s_lantern_light_off[2]);
     } else if (!std::strcmp(name, "SLING")) {
-      // the slingshot in his bow hand (ww_sling.inc)
+      // the slingshot in his bow hand (slingshot.inc)
       f32* m = g_zm_sling_mount;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5], &m[6]);
     } else if (!std::strcmp(name, "SLINGPULL")) {
       g_zm_sling_pull = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "ROD")) {
-      // TP's rod on his right hand (ww_rod.inc)
+      // TP's rod on his right hand (fishing_rod.inc)
       f32* m = g_zm_rod_mount;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5]);
     } else if (!std::strcmp(name, "IBGRIP") || !std::strcmp(name, "IBHOLD")) {
-      // ww_ironball.inc
+      // ball_and_chain.inc
       f32* m = name[2] == 'G' ? g_zm_ib_grip : g_zm_ib_hold;
       std::sscanf(v, "%f,%f,%f,%f,%f,%f", &m[0], &m[1], &m[2], &m[3], &m[4],
                   &m[5]);
     } else if (!std::strcmp(name, "FANGAP")) {
-      // quiet after the item-get fanfare (ww/tp_fanfare.cc)
+      // quiet after the item-get fanfare (ww_link/audio/item_get_fanfare.cc)
       ::zm::g_zm_fanfare_gap = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "CHESTDIST")) {
       std::sscanf(v, "%f,%f", &g_zm_chest_dist[0], &g_zm_chest_dist[1]);
@@ -111,9 +111,10 @@ void ZmLanternDevRead() {
     } else if (!std::strcmp(name, "EYEUP")) {
       g_zm_item_eye_up = static_cast<f32>(std::atof(v));
     } else if (!std::strcmp(name, "ITEMGET")) {
-      // the gotten item over his hand (ww_puppet.inc)
+      // the gotten item over his hand (event_puppet.inc)
       std::sscanf(v, "%f,%f", &g_zm_item_get_up, &g_zm_item_get_in);
-    } else if (!std::strcmp(name, "CROD")) {  // the baton's tip (ww_crod.inc)
+    } else if (!std::strcmp(name, "CROD")) {
+      // the baton's tip (dominion_rod.inc)
       std::sscanf(v, "%f,%f,%f", &g_zm_crod_tip[0], &g_zm_crod_tip[1],
                   &g_zm_crod_tip[2]);
     } else if (!std::strcmp(name, "SLINGSHOT")) {
@@ -186,7 +187,7 @@ int ZmLanternButton(daPy_lk_c* b, u8 btn) {
     return FALSE;
   }
   if (ZmLanternInHand(b)) {
-    // at an oil pot / the shop's oil / a yellow chu (ww_bottle.inc)
+    // at an oil pot / the shop's oil / a yellow chu (bottles.inc)
     if (BOOL r = ZmLanternScoop(b)) {
       return r;
     }
@@ -212,13 +213,13 @@ int ZmLanternButton(daPy_lk_c* b, u8 btn) {
 // out first, then the item; in his hand it goes away (and out)
 void ZmLanternPutAway(daPy_lk_c* b) {
   if (ZmRodPutAway(b)) {
-    return;  // TP's rod first (ww_rod.inc)
+    return;  // TP's rod first (fishing_rod.inc)
   }
   if (ZmIronballPutAway(b)) {
-    return;  // TP's Ball and Chain (ww_ironball.inc)
+    return;  // TP's Ball and Chain (ball_and_chain.inc)
   }
   if (ZmCrodPutAway(b)) {
-    return;  // TP's Dominion Rod (ww_crod.inc)
+    return;  // TP's Dominion Rod (dominion_rod.inc)
   }
   if (ZmLanternLit()) {
     ::daAlink_getAlinkActorClass()->offKandelaarModel();

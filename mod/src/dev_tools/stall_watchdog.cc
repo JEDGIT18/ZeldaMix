@@ -17,7 +17,7 @@
 #pragma comment(lib, "dbghelp.lib")
 
 namespace zm {
-void DevWrite(const std::string& line);  // devlog.cc
+void DevWrite(const std::string& line);  // dev_tools/dev_log.cc
 
 namespace {
 // steady-clock ms when the watched call began, 0 = not in one

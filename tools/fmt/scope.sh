@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # scope.sh TREE OUT_FILE: writes the list of C++ files the style tools own in
 # TREE (paths relative to TREE): tracked C++ in mod/src and tools/convert_cli,
-# minus what .clang-format-ignore lists (generated files, compat/excluded, the
-# four files copied from tww). mod/ww/tww is never in it. Keep the filters
-# here, .clang-format-ignore, CPPLINT.cfg and .clang-tidy in step.
+# minus what .clang-format-ignore lists (generated files, player_unit/excluded,
+# the four files copied from tww). mod/third_party/tww is never in it. Keep the
+# filters here, .clang-format-ignore, CPPLINT.cfg and .clang-tidy in step.
 set -euo pipefail
 tree=$1; out=$2
 git -C "$tree" ls-files -- 'mod/src/*.cc' 'mod/src/*.h' \

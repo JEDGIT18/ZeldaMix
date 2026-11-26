@@ -4,12 +4,12 @@
 // following TP Link's position and facing and playing his own wait / walk / run
 // by how fast TP Link moves; at TP's knob doors his own door opening (WW
 // dooropenalink / blink).
-// Included in player_tu.cc inside namespace ww, after the files whose
+// Included in player_unit.cc inside namespace ww, after the files whose
 // ZmPuppet* parts procZmPuppet calls.
 
 cXyz g_zm_puppet_look;  // what he looks at in TP's event (ZmPuppetLook)
-// He looks at g_zm_puppet_look (set by ww_headturn.inc for talks and by
-// ww_horse_story.inc for the look on horseback).
+// He looks at g_zm_puppet_look (set by head_turn.inc for talks and by
+// epona_story.inc for the look on horseback).
 bool g_zm_puppet_look_on = false;
 // ITEMGET=up[,in]: the item he gets: over his hand, toward his head (tuning)
 f32 g_zm_item_get_up = 20.0f;
@@ -262,47 +262,48 @@ BOOL daPy_lk_c::procZmPuppet_init() {
 // His puppet proc, each event frame: the first part below that takes TP Link's
 // proc poses him; with none, his wait / walk / dash by TP Link's ground speed.
 BOOL daPy_lk_c::procZmPuppet() {
-  // TP's death: WW death anims (ww_dead.inc)
+  // TP's death: WW death anims (death.inc)
   if (!ZmPuppetDead(this, s_tp.proc, s_puppet_anm) &&
-      // TP's boss body hang: Morpheel, Argorok's back (ww_hookactor.inc)
+      // TP's boss body hang: Morpheel, Argorok's back (hookshot_on_actors.inc)
       !ZmPuppetBosshang(this, s_tp.proc, s_puppet_anm) &&
-      // TP's duel / boss demos (ww_cs_duel.inc)
+      // TP's duel / boss demos (duel_demos.inc)
       !ZmPuppetCsduel(this, s_tp.proc, s_tp.param0, s_puppet_anm) &&
-      // the Hero's Shade lessons (ww_cs_shade.inc)
+      // the Hero's Shade lessons (heros_shade_demos.inc)
       !ZmPuppetShade(this, s_tp.proc, s_tp.param0, s_puppet_anm) &&
-      // TP's pedestal, sword / rod revive (ww_cs_pedestal.inc)
+      // TP's pedestal, sword / rod revive (master_sword_pedestal.inc)
       !ZmPuppetPedestal(this, s_tp.proc, s_puppet_anm) &&
-      // TP's boss demos (ww_cs_boss.inc)
+      // TP's boss demos (boss_demos.inc)
       !ZmPuppetCsboss(this, s_tp.proc, s_puppet_anm) &&
-      // TP's sumo (ww_sumo.inc)
+      // TP's sumo (sumo.inc)
       !ZmPuppetSumo(this, s_tp.proc, s_puppet_anm) &&
-      // TP's Goron / goat catch (ww_goroncatch.inc)
+      // TP's Goron / goat catch (goron_catch.inc)
       !ZmPuppetGoroncatch(this, s_tp.proc, s_puppet_anm) &&
-      // TP's ice leaf (ww_board.inc)
+      // TP's ice leaf (snowboard.inc)
       !ZmPuppetBoard(this, s_tp.proc, s_puppet_anm) &&
-      // TP's Epona (ww_horse.inc)
+      // TP's Epona (epona.inc)
       !ZmPuppetHorse(this, s_tp.proc, s_puppet_anm) &&
-      // TP's transformation (ww_wolf.inc)
+      // TP's transformation (wolf_transform.inc)
       !ZmPuppetWolf(this, s_tp.proc, s_puppet_anm) &&
-      // TP's twilight gate pull-in (ww_twgate.inc)
+      // TP's twilight gate pull-in (twilight_gates.inc)
       !ZmPuppetTwgate(this, s_tp.proc, s_puppet_anm) &&
-      // TP's call grass and hawk (ww_whistle.inc)
+      // TP's call grass and hawk (call_grass.inc)
       !ZmPuppetWhistle(this, s_tp.proc, s_puppet_anm) &&
-      // TP's lava / freezing water (ww_freezefire.inc)
+      // TP's lava / freezing water (freeze_and_burn.inc)
       !ZmPuppetFreezefire(this, s_tp.proc, s_puppet_anm) &&
-      // TP's sand pitfall: on down into the sand (ww_sand.inc)
+      // TP's sand pitfall: on down into the sand (quicksand.inc)
       !ZmPuppetSand(this, s_tp.proc, s_puppet_anm) &&
-      // TP's fish-caught scene: holds rod up (ww_rod.inc)
+      // TP's fish-caught scene: holds rod up (fishing_rod.inc)
       !ZmPuppetRod(this, s_tp.proc, s_puppet_anm) &&
-      // TP's item show / shop drink (ww_cs_handoff.inc)
+      // TP's item show / shop drink (item_handoff.inc)
       !ZmPuppetHandoff(this, s_tp.proc, s_puppet_anm) &&
-      // TP's event puts his load down (ww_grab.inc)
+      // TP's event puts his load down (grab_and_lift.inc)
       !ZmPuppetGrab(this, s_tp.proc, s_puppet_anm) &&
       // TP's doors, chests, item gets, look-arounds and talks (this file)
       !ZmPuppetDoor(this) && !ZmPuppetChest(this) && !ZmPuppetGetItem(this) &&
       !ZmPuppetLookAround(this) && !ZmPuppetTalk(this) &&
-      !ZmPuppetMonkey(this, s_tp.proc, s_puppet_anm) &&  // (ww_sw_monkey.inc)
-      // Ganondorf's end (ww_swordskill.inc)
+      // (switch_monkey_chain.inc)
+      !ZmPuppetMonkey(this, s_tp.proc, s_puppet_anm) &&
+      // Ganondorf's end (ending_blow.inc)
       !ZmPuppetCutDown(this, s_tp.proc, s_puppet_anm)) {
     m34C2 = 0;
     ZmPuppetAnime(this, mNormalSpeed);
@@ -311,12 +312,12 @@ BOOL daPy_lk_c::procZmPuppet() {
   return TRUE;
 }
 
-// Each event frame after TP Link's execute (hooks.cc): his position and facing
-// are TP Link's, his walk speed TP Link's ground speed; his WW frame runs
-// (animation, face, hands) and nothing of his moves him
+// Each event frame after TP Link's execute (tp_player_hooks.cc): his position
+// and facing are TP Link's, his walk speed TP Link's ground speed; his WW frame
+// runs (animation, face, hands) and nothing of his moves him
 void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   s_tp.proc = tp->mProcID;
-  ZmTwgateTrace(tp);  // (dev: TP's twilight gate pull-in, ww_twgate.inc)
+  ZmTwgateTrace(tp);  // (dev: TP's twilight gate pull-in, twilight_gates.inc)
   s_tp.param0 = tp->mDemo.getParam0();
   s_tp.frame = tp->mUnderFrameCtrl[0].getFrame();
   J3DAnmTransform* anm = tp->getNowAnmPackUnder(::daAlink_c::UNDER_0);
@@ -333,7 +334,7 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
                            : 0;
   }
   // (TP's finish on Ganondorf: WW's own last blow runs instead -
-  // ww_cs_duel.inc)
+  // duel_demos.inc)
   if (!ZmCsduelFinish(b, s_tp.proc) &&
       b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e) {
     b->procZmPuppet_init();
@@ -359,22 +360,22 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
     pos.x = tr[0][3];
     pos.z = tr[2][3];
   }
-  // hung from TP's monkey chain (ww_sw_monkey.inc)
+  // hung from TP's monkey chain (switch_monkey_chain.inc)
   ZmPuppetMonkeyPlace(b, tp, &pos, yaw);
-  // thrown up out of TP's lava (ww_freezefire.inc)
+  // thrown up out of TP's lava (freeze_and_burn.inc)
   ZmPuppetFreezefirePlace(b, tp, &pos);
-  // TP's sumo moves TP Link's body (ww_sumo.inc)
+  // TP's sumo moves TP Link's body (sumo.inc)
   ZmPuppetSumoPlace(tp, &pos);
-  // TP's ground death moves TP Link's body under camera 9 (ww_dead.inc)
+  // TP's ground death moves TP Link's body under camera 9 (death.inc)
   ZmPuppetDeadPlace(tp, &pos);
-  // TP's catch and throw move and turn it (ww_goroncatch.inc)
+  // TP's catch and throw move and turn it (goron_catch.inc)
   ZmPuppetGoroncatchPlace(tp, &pos, &yaw);
-  ZmCsduelPlace(tp, &pos);  // his last blow on Ganondorf (ww_cs_duel.inc)
-  // on TP's Epona: his hips on TP Link's (ww_horse.inc)
+  ZmCsduelPlace(tp, &pos);  // his last blow on Ganondorf (duel_demos.inc)
+  // on TP's Epona: his hips on TP Link's (epona.inc)
   ZmPuppetHorsePlace(tp, &pos, &yaw);
-  // riding a boss: tilted with it (ww_hookactor.inc)
+  // riding a boss: tilted with it (hookshot_on_actors.inc)
   ZmPuppetBosshangPlace(b, tp);
-  // caught by a TP Deku Baba: drawn up to its mouth (ww_dkcaught.inc)
+  // caught by a TP Deku Baba: drawn up to its mouth (deku_baba_catch.inc)
   ZmPuppetDkcaughtPlace(b, tp);
   b->current.pos = b->old.pos = pos;
   b->shape_angle.y = b->current.angle.y = yaw;
@@ -417,31 +418,31 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
   }
   b->shape_angle.y = b->current.angle.y = yaw;
   ZmPuppetRates(b);
-  // a Sol TP Link holds for him: over his head (ww_grab.inc)
+  // a Sol TP Link holds for him: over his head (grab_and_lift.inc)
   ZmPuppetCarry(b, tp, false);
-  // TP's prompts kept through his frame (ww_whistle.inc)
+  // TP's prompts kept through his frame (call_grass.inc)
   ZmWhistlePuppetBefore(tp);
-  // (and TP's catch prompts: ww_goroncatch.inc)
+  // (and TP's catch prompts: goron_catch.inc)
   ZmGoroncatchPuppetBefore(tp);
-  // TP's transformation: its phase and frame (ww_wolf.inc)
+  // TP's transformation: its phase and frame (wolf_transform.inc)
   ZmPuppetWolfTp(tp);
-  // talking: his head turns to the one he talks to (ww_headturn.inc)
+  // talking: his head turns to the one he talks to (head_turn.inc)
   ZmHeadturnTalk(b, tp, s_tp.proc);
   b->execute();
-  ZmWhistlePuppetAfter(b);  // TP's reed in his hand (ww_whistle.inc)
-  // TP's cutscene / sumo face expressions (ww_cs_face.inc)
+  ZmWhistlePuppetAfter(b);  // TP's reed in his hand (call_grass.inc)
+  // TP's cutscene / sumo face expressions (cutscene_faces.inc)
   ZmCsFacePuppetAfter(b, tp);
-  ZmDeadPuppetAfter(b);  // Epona horseback death face frame (ww_dead.inc)
-  // the baton in his hand at TP's rod revive (ww_cs_pedestal.inc)
+  ZmDeadPuppetAfter(b);  // Epona horseback death face frame (death.inc)
+  // the baton in his hand at TP's rod revive (master_sword_pedestal.inc)
   ZmPedestalPuppetAfter(b, tp);
   ZmGoroncatchPuppetAfter();
-  // TP's present item on his palm, his bottle (ww_cs_handoff.inc)
+  // TP's present item on his palm, his bottle (item_handoff.inc)
   ZmHandoffPuppetAfter(b, tp);
-  // the Shade's arrow gift: his bow in the raised hand (ww_cs_shade.inc)
+  // the Shade's arrow gift: his bow in the raised hand (heros_shade_demos.inc)
   ZmShadePuppetAfter(b);
   ZmPuppetCarry(b, tp, true);
-  ZmPuppetHorseAfter(b, tp);  // (ww_horse.inc: his hips measured)
-  ZmWolfPuppetAfter(b, tp);   // TP's wolf shell on his head (ww_wolf.inc)
+  ZmPuppetHorseAfter(b, tp);  // (epona.inc: his hips measured)
+  ZmWolfPuppetAfter(b, tp);  // TP's wolf shell on his head (wolf_transform.inc)
   b->current.pos = b->old.pos = pos;  // (his move and collision step ran)
   b->shape_angle.y = b->current.angle.y = yaw;
   // the item he gets: over his raised (left) hand - TP places it from TP Link's
@@ -458,7 +459,7 @@ void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed) {
       const s16 fy = b->shape_angle.y;
       const f32 in_x = -cM_scos(fy) * g_zm_item_get_in,
                 in_z = cM_ssin(fy) * g_zm_item_get_in;
-      // (on her: ww_horse_story.inc)
+      // (on her: epona_story.inc)
       cXyz at(hand[0][3] + in_x,
               hand[1][3] + ZmHstoryItemgetUp(g_zm_item_get_up),
               hand[2][3] + in_z);

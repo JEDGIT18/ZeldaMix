@@ -1,26 +1,26 @@
 // TP's twilight gates (Eldin, Lanayru: d_a_tag_TWgate.cpp; events TW_GATE_*_IN)
-// with WW Link. Included in player_tu.cc inside namespace ww, before
-// ww_puppet.inc.
+// with WW Link. Included in player_unit.cc inside namespace ww, before
+// event_puppet.inc.
 //
 // TP: the gate's IN event puts Link in procCoTwGateInit
 // (d_a_alink_demo.inc:3592, PROC_TW_GATE 0x158): a hand out of the twilight
 // pulls him in (ANM_TWGATE_PULLED_IN, TP voice TW_PULL); procCoTwGate ends the
 // event cut at that animation's end (checkAnmEnd(mUnderFrameCtrl)), then the
-// event changes him into the wolf (PROC_METAMORPHOSE, ww_wolf.inc). TP runs it
-// (event hand-off); WW Link is drawn as the puppet. The pull crosses into the
-// gate's other room; TP's setRoomInfo skips its room check in PROC_TW_GATE, so
-// the event's NEXT cut (dEvDt_Next_Stage) reads the gate room's scene list.
-// WW's own room check in his puppet frame moved the stay room on and the scene
-// changed to "" (black screen, story audit T7): port rule "puppet: TP's room
-// check" leaves the room check to TP's execute in TP's events.
-// WW look: being pulled away by a hand = WW's own "caught" demo (tww
+// event changes him into the wolf (PROC_METAMORPHOSE, wolf_transform.inc). TP
+// runs it (event hand-off); WW Link is drawn as the puppet. The pull crosses
+// into the gate's other room; TP's setRoomInfo skips its room check in
+// PROC_TW_GATE, so the event's NEXT cut (dEvDt_Next_Stage) reads the gate
+// room's scene list. WW's own room check in his puppet frame moved the stay
+// room on and the scene changed to "" (black screen, story audit T7): port rule
+// "puppet: TP's room check" leaves the room check to TP's execute in TP's
+// events. WW look: being pulled away by a hand = WW's own "caught" demo (tww
 // dProcCaught_init, param 1: ANM_FM_BATA, the flailing as a Floormaster drags
 // him off), looped over TP's pull. On the far side TP gets him up off the
 // ground (PROC_LARGE_DAMAGE_UP, its land anim field_0x32cc) before the change:
 // WW's get-up from the same fall (DAMFBUP from his back, DAMFFUP from his
 // front, DAMFLUP / DAMFRUP from a side), spread over TP's.
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's PROC_TW_GATE and on the
+// The puppet (event_puppet.inc procZmPuppet) on TP's PROC_TW_GATE and on the
 // PROC_LARGE_DAMAGE_UP right after it: WW's pose for TP's, `cur_anm` updated.
 // False: neither.
 bool ZmPuppetTwgate(daPy_lk_c* b, int proc, int& cur_anm) {

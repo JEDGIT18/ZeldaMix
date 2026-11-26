@@ -2,7 +2,7 @@
 // TP's ball and chain (TP Link's own code, d_a_alink_ironball.inc - no actor)
 // and rules, TP's models toon-lit, WW poses picked against TP Link's (hold
 // grabwaitb, swing ropethrowwait, throw ropethrow, pull back walkpull).
-// Included in player_tu.cc after the player code, inside namespace ww.
+// Included in player_unit.cc after the player code, inside namespace ww.
 //
 // TP Link's ball state lives on daAlink (setIronBallModel: mHeldItemModel = the
 // ball, mpHookChain the chain, mIronBallChainPos/Angle, mItemVar0.field_0x3018
@@ -182,7 +182,7 @@ void ZmIronballFrame(daPy_lk_c* b) {
     // turns, landings) and the air / hide / aim / hang / water bits. (TP's
     // commonProcInit drops its hold anime on every proc change, so its
     // wait-anime guard doesn't keep it.) Not in his event stand-in proc
-    // (normally left before this runs: ZmPuppetLeave, ww_body.inc, ahead of
+    // (normally left before this runs: ZmPuppetLeave, body.inc, ahead of
     // his execute): in events TP Link's own execute runs, and its setItemAction
     // -> checkIronBallDelete (d_a_alink.cpp:12505, called at :18279 for
     // non-wolf Link) applies this same rule; checkDemoAction puts the ball away
@@ -574,7 +574,7 @@ void ZmIronballCollision() {
 
 // His swing, throw and pull-back poses mirrored (user: the hand that holds the
 // chain - his right, TP's grip joint - is the one up and spinning; WW's rope
-// whirl raises his left): the Double Clawshot's arm / torso mirror (ww_body.inc
+// whirl raises his left): the Double Clawshot's arm / torso mirror (body.inc
 // ZmFpArmPose)
 bool ZmIronballMirror(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && ZmIronballOut();

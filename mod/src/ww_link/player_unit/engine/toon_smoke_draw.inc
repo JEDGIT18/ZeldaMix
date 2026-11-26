@@ -1,5 +1,5 @@
 // Wind Waker's toon-lit smoke particle (dPa_smokePcallBack::draw, included by
-// particle_tu.cc inside namespace ww before d_particle.cpp). tww never
+// particle_unit.cc inside namespace ww before d_particle.cpp). tww never
 // decompiled it; this is ZeldaMix's own version, built for what WW's emitter
 // callback (smokeEcallBack) sets up around it: vertices with position, normal,
 // colour and texcoord; colour channel 0 lit by light 0 (material = vertex
@@ -15,7 +15,7 @@
 
 // WW's actor toon colours (g_env_light.mActorC0/K0, the two ends of the toon
 // ramp): TP has none (its tevStr TevColor/TevKColor are ~0: the smoke drew
-// black), so ww_engine.inc's daylight pair.
+// black), so ww_engine_calls.inc's daylight pair.
 inline GXColorS10 WwActorC0() { return ZmActorC0(); }
 inline GXColorS10 WwActorK0() {
   const GXColor& k = ZmActorK0();

@@ -1,4 +1,4 @@
-// zm_convert: dev harness for the HD asset converter in mod/src/hd.
+// zm_convert: dev harness for the HD asset converter in mod/src/wwhd_converter.
 //
 //   zm_convert textures <file.bfres> <outdir>        decode every texture to
 //                                                    PNG

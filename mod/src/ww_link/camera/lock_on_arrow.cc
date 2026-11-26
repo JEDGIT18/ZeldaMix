@@ -7,7 +7,7 @@
 // dAttDraw_c, runDrawProc): orange while a target is selectable, squashes and
 // turns red on lock (scale), then bobs red (loop). The model and animations
 // come from the player's Wind Waker HD dump (Always.bfres, converted to always/
-// by hd/convert.cc).
+// by wwhd_converter/convert.cc).
 
 #include <cstdlib>
 #include <string>
@@ -304,7 +304,8 @@ void OnAttentionDraw(ModContext*, void* args, void*, void*) {
 
 }  // namespace
 
-// Hooks dAttention_c::Run and Draw (called once by InstallHooks, hooks.cc).
+// Hooks dAttention_c::Run and Draw (called once by InstallHooks,
+// tp_player_hooks.cc).
 ModResult InstallAttentionHooks(ModError* error) {
   if (mods::hook::replace<AttentionRun>(OnAttentionRun) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

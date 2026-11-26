@@ -2168,7 +2168,7 @@ BOOL daPy_lk_c::setTalkStatus() {
 
 /* 80108634-801086C8       .text setHintActor__9daPy_lk_cFv */
 int daPy_lk_c::setHintActor() {
-    if (false /* [zeldamix] TP's hints are Z's (ww_midnacall.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {
+    if (false /* [zeldamix] TP's hints are Z's (midna_call.inc), not A's */ && !dComIfGp_event_runCheck() && !checkPlayerDemoMode()) {
         setDoButtonQuake();
         onResetFlg0(daPyRFlg0_UNK100);
         dComIfGp_setDoStatus(dActStts_ba_sake__dupe_31);
@@ -4045,8 +4045,8 @@ int daPy_lk_c::orderTalk() {
         fopAcM_orderTalkEvent(this, mpAttnActorA);
         return true;
     }
-    if (ZmTradeTalk(this)) return true; // [zeldamix] TP's X / Y trade item shown (ww_cs_handoff.inc)
-    if (ZmMidnaZtalk(this)) return true; // [zeldamix] TP's Z: Midna call (ww_midnacall.inc)
+    if (ZmTradeTalk(this)) return true; // [zeldamix] TP's X / Y trade item shown (item_handoff.inc)
+    if (ZmMidnaZtalk(this)) return true; // [zeldamix] TP's Z: Midna call (midna_call.inc)
     if ((mpAttnEntryX != NULL && ((mpAttnEntryX->mType == fopAc_Attn_TYPE_SPEAK_e ||
                                      ((mpAttnEntryX->mType == fopAc_Attn_TYPE_TALK_e &&
                                        mpAttnActorLockOn == mpAttnActorX))))) &&
@@ -4163,7 +4163,7 @@ BOOL daPy_lk_c::checkNextActionFromButton() {
             if (spActionTrigger() && dComIfGp_getRStatus() == dActStts_GRAB_e) {
                 return procPushPullWait_init(1);
             }
-            if (ZmWhistleCheck(this)) return true; // [zeldamix] TP's call grass: A picks a reed (ww_whistle.inc)
+            if (ZmWhistleCheck(this)) return true; // [zeldamix] TP's call grass: A picks a reed (call_grass.inc)
             if (ZmPedestalCheck(this)) return true; // [zeldamix] TP's pedestal: A strikes the Master Sword in
             if (orderTalk()) {
                 return true;
@@ -5124,7 +5124,7 @@ BOOL daPy_lk_c::changeDamageProc() {
         return FALSE;
     }
     
-    if (ZmFreezeCheck(this)) return TRUE; // [zeldamix] TP's freezing ice (ww_freezefire.inc)
+    if (ZmFreezeCheck(this)) return TRUE; // [zeldamix] TP's freezing ice (freeze_and_burn.inc)
     BOOL r30;
     int damage;
     s32 attribCode = dBgS_Attr_NORMAL_e;
@@ -10089,7 +10089,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mAtCyl);
         dComIfG_Ccsp()->SetMass(&mAtCyl, 1);
-        ZmSpinSphere(this); // [zeldamix] TP's spin reach (ww_swordskill.inc)
+        ZmSpinSphere(this); // [zeldamix] TP's spin reach (ending_blow.inc)
         int i;
         dCcD_Cps* pdVar21 = &mAtCps[0];
         for (i = 0; i < 3; i++, pdVar21++) {
@@ -10213,7 +10213,7 @@ void daPy_lk_c::setCollision() {
         mFanWindCps.SetR(in_f31);
         dComIfG_Ccsp()->Set(&mFanWindCps);
         dComIfG_Ccsp()->SetMass(&mFanWindCps, 1);
-        ::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (tp_dekuleaf.cc)
+        ::zm::FanWindCps(sp94, sp88, in_f31, spC4); // [zeldamix] TP's gale + tornado wind (deku_leaf.cc)
     } else {
         mFanWindCps.ResetAtHit();
     }
@@ -10230,7 +10230,7 @@ void daPy_lk_c::setCollision() {
         }
         dComIfG_Ccsp()->Set(&mFanWindSph);
         dComIfG_Ccsp()->SetMass(&mFanWindSph, 1);
-        ::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (tp_dekuleaf.cc)
+        ::zm::FanWindSph(mFanWindSph.GetC(), mFanWindSph.GetR()); // [zeldamix] TP's winds (deku_leaf.cc)
         m353A--;
     } else {
         mFanWindSph.ResetAtHit();
@@ -10812,7 +10812,7 @@ void daPy_lk_c::checkFallCode() {
     int iVar1 = dComIfG_Bgsp()->GetExitId(mAcch.m_gnd);
     s32 bVar2 = dComIfG_Bgsp()->GetRoomId(mAcch.m_gnd);
     daShip_c* ship = (daShip_c*)dComIfGp_getShipActor();
-    if (iVar1 != 0x3f) return; // [zeldamix] exits: TP's checkSceneChange (ww_body.inc)
+    if (iVar1 != 0x3f) return; // [zeldamix] exits: TP's checkSceneChange (body.inc)
     if (iVar1 == 0x3f) {
         return;
     }

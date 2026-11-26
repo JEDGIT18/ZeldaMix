@@ -1,7 +1,7 @@
 // Wind Waker's particle runtime (zeldaret/tww JParticle, JPA1) and particle
-// control (d_particle), vendored under mod/ww/tww and compiled into the mod
-// inside namespace ww. TP's own JParticle is the later JPA2 and cannot read
-// Wind Waker HD's .jpc files; WW Link's particles run on this copy.
+// control (d_particle), vendored under mod/third_party/tww and compiled into
+// the mod inside namespace ww. TP's own JParticle is the later JPA2 and cannot
+// read Wind Waker HD's .jpc files; WW Link's particles run on this copy.
 
 #include <cstdlib>
 #include <cstring>
@@ -19,7 +19,7 @@
 #include "dev_tools/dev_tools.h"
 #include "ww_link/ww_items/heros_charm.h"
 
-// tww's version switches, as in player_tu.cc
+// tww's version switches, as in player_unit.cc
 #undef VERSION
 #define VERSION_DEMO 0
 #define VERSION_JPN 1
@@ -100,7 +100,7 @@ namespace ww {
 #include "ww_link/player_unit/engine/ww_particle_name_tables.inc"
 
 // ---- the one particle control WW Link's code talks to (dComIfGp_particle_* in
-// ww_engine.inc) ----
+// ww_engine_calls.inc) ----
 namespace {
 // Made by zm::WwParticlesInit; null before.
 dPa_control_c* g_particle_control = nullptr;
@@ -147,8 +147,8 @@ class ParticlePacket : public J3DPacket {
 ParticlePacket g_particle_packet;
 }  // namespace
 
-// Returns the particle control (dComIfGp_particle_* in ww_engine.inc), or null
-// before WwParticlesInit made it.
+// Returns the particle control (dComIfGp_particle_* in ww_engine_calls.inc), or
+// null before WwParticlesInit made it.
 dPa_control_c* WwParticleControl() { return g_particle_control; }
 
 // dev: each WW particle ID's first spawn (which moves use which effects, and

@@ -1,5 +1,5 @@
 // WW Link's bombs are TP's own bomb actor (daNbomb_c; user choice: TP logic, WW
-// handling and look). For the bombs he pulled out (ww_bomb.inc keeps them),
+// handling and look). For the bombs he pulled out (bombs.inc keeps them),
 // TP's look is swapped for Wind Waker's:
 // - draw: WW's HD bomb model where TP's is (TP's rolling matrix), WW's fuse
 //   colour, TP's shadow;

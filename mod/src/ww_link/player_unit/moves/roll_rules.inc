@@ -19,13 +19,13 @@
 // (daPyFlg0_FROLL_CRASH_FLG, m3620 = TP's material sound, as WW's
 // onFrollCrashFlg does) - WW's procFrontRoll then crashes as WW does (LOOK: his
 // ROLLFMIS bonk; TP Link's pillar bonk is its own recoil anim).
-// Included in player_tu.cc inside namespace ww.
+// Included in player_unit.cc inside namespace ww.
 
 // Below: TP Link's proc back to what it held before WW's roll.
 void ZmTpRollRestore(::daAlink_c* a);
-bool ZmEmptyBottleSwing(const daPy_lk_c* b);  // ww_bottle.inc
+bool ZmEmptyBottleSwing(const daPy_lk_c* b);  // bottles.inc
 
-// Before his execute (ww_body.inc): a TP actor's crash request from last frame
+// Before his execute (body.inc): a TP actor's crash request from last frame
 // -> WW's
 void ZmTpRollPre(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -54,8 +54,8 @@ int s_zm_roll_keep = -1;
 int s_zm_roll_set = -1;  // and the one set
 // TP Link's field_0x3198 kept with it (set to 2 for a jump cut).
 s16 s_zm_roll_keep3198 = 0;
-bool s_zm_guard = false;  // he guarded at the end of his frame (tp_guard.cc)
-bool s_zm_bottle_swing = false;  // he swings the empty bottle (tp_guard.cc)
+bool s_zm_guard = false;  // he guarded at the end of his frame (guard_query.cc)
+bool s_zm_bottle_swing = false;  // he swings the empty bottle (guard_query.cc)
 // and whose it was (a new scene's daAlink keeps its own proc)
 fpc_ProcID s_zm_roll_owner = fpcM_ERROR_PROCESS_ID_e;
 
@@ -77,7 +77,7 @@ int ZmTpProcFor(const daPy_lk_c* b) {
 }
 }  // namespace
 
-// After his execute (ww_body.inc): TP Link's proc says "front roll" while he
+// After his execute (body.inc): TP Link's proc says "front roll" while he
 // rolls (jump cut, charge walk), and goes back to what it was after
 void ZmTpRollFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -122,13 +122,13 @@ void ZmTpRollFrame(daPy_lk_c* b) {
                         : static_cast<s16>(b->mDamageWaitTimer);
 }
 
-// TP's own code is about to run TP Link (hooks.cc: any hand-off, also one
-// asked for in WW's frame after ZmTpRollFrame - quicksand, lava, exits): his
-// proc goes back to what it was, so TP's procs never see a PROC_FRONT_ROLL that
-// its procFrontRoll did not set (setCollision, checkFallOrAutoJump,
+// TP's own code is about to run TP Link (tp_player_hooks.cc: any hand-off, also
+// one asked for in WW's frame after ZmTpRollFrame - quicksand, lava, exits):
+// his proc goes back to what it was, so TP's procs never see a PROC_FRONT_ROLL
+// that its procFrontRoll did not set (setCollision, checkFallOrAutoJump,
 // procFrontRollInit under DEMO_FRONT_ROLL read it: d_a_alink.cpp:6447, 10974,
 // 16156). A proc TP set itself meanwhile stays. Also when a new daAlink (scene
-// change mid-roll) gets its body (ww_body.inc): the old scene's proc is only
+// change mid-roll) gets its body (body.inc): the old scene's proc is only
 // forgotten.
 void ZmTpRollRestore(::daAlink_c* a) {
   if (s_zm_roll_keep < 0) {
@@ -152,7 +152,7 @@ void ZmTpRollRestore(::daAlink_c* a) {
   s_zm_roll_keep = s_zm_roll_set = -1;
 }
 
-// TP actors' guard question (tp_guard.cc)
+// TP actors' guard question (guard_query.cc)
 bool ZmTpPlayerGuard() { return s_zm_guard; }
 // and whether he swings the empty bottle
 bool ZmTpBottleSwing() { return s_zm_bottle_swing; }

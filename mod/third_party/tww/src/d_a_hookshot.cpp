@@ -23,7 +23,7 @@ const u16 l_chainS3TCTEX__height = 32;
 // [zeldamix] engine header, pre-included from TP: "assets/l_matDL__d_hookshot.h"
 // l_matDL__d_hookshot(l_chainS3TCTEX); [zeldamix] rebuilt: ZmHookshotChainDraw
 
-void ZmHookBgCarry(const cBgS_PolyInfo&); // [zeldamix] (ww_cannon.inc)
+void ZmHookBgCarry(const cBgS_PolyInfo&); // [zeldamix] (cannons.inc)
 
 /* 800F104C-800F12C8       .text draw__16daHookshot_shapeFv */
 void daHookshot_shape::draw() {
@@ -42,7 +42,7 @@ static BOOL daHookshot_Draw(daHookshot_c* i_this) {
     return i_this->draw();
 }
 
-void ZmHookActorHit(daHookshot_c*, fopAc_ac_c*); bool ZmHookshotHit(daHookshot_c*); fopAc_ac_c* ZmHookshotHitAc(); const cXyz& ZmHookshotHitPos(); void ZmHookshotShotHit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool ZmHookActorFollow(daHookshot_c*, fopAc_ac_c*); void ZmHookActorArrive(daHookshot_c*); void ZmHookshotChaseStart(); void ZmHookshotChase(daHookshot_c*); // [zeldamix] (ww_hookactor.inc)
+void ZmHookActorHit(daHookshot_c*, fopAc_ac_c*); bool ZmHookshotHit(daHookshot_c*); fopAc_ac_c* ZmHookshotHitAc(); const cXyz& ZmHookshotHitPos(); void ZmHookshotShotHit(fopAc_ac_c*, dCcD_GObjInf*, fopAc_ac_c*, dCcD_GObjInf*); bool ZmHookActorFollow(daHookshot_c*, fopAc_ac_c*); void ZmHookActorArrive(daHookshot_c*); void ZmHookshotChaseStart(); void ZmHookshotChase(daHookshot_c*); // [zeldamix] (hookshot_on_actors.inc)
 /* 800F1344-800F13E8       .text daHookshot_rockLineCallback__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 void daHookshot_rockLineCallback(fopAc_ac_c* hookshot_actor, dCcD_GObjInf* objInf, fopAc_ac_c* collided_actor, dCcD_GObjInf*) {
     daHookshot_c* i_this = (daHookshot_c*)ZmHookshotOfOwner(hookshot_actor); // [zeldamix] owner is TP Link
@@ -98,7 +98,7 @@ BOOL daHookshot_c::procWait() {
         mMoveVec.z = cM_scos(angleY) * cM_scos(angleX);
         mSightCps.ResetAtHit();
         mSightCps.OffAtNoTgHitInfSet();
-        ZmHookshotChaseStart(); mSightCps.SetAtHitCallback(ZmHookshotShotHit); // [zeldamix] TP's hit rule (ww_hookactor.inc)
+        ZmHookshotChaseStart(); mSightCps.SetAtHitCallback(ZmHookshotShotHit); // [zeldamix] TP's hit rule (hookshot_on_actors.inc)
         
         cXyz r1_3C = current.pos - mMoveVec * 60.0f;
         mLinChk.Set(&r1_3C, &current.pos, this);
@@ -301,7 +301,7 @@ BOOL daHookshot_c::procPlayerPull() {
     }
     
     if (mChainCnt <= 0) {
-        ZmHookActorArrive(this); // [zeldamix] (ww_hookactor.inc: TP's hang on the actor)
+        ZmHookActorArrive(this); // [zeldamix] (hookshot_on_actors.inc: TP's hang on the actor)
         if (carry_actor && carry_actor == dComIfGp_getShipActor()) {
             mShipRideFlg = true;
         }

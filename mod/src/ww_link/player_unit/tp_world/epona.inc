@@ -1,5 +1,5 @@
 // TP's Epona for WW Link (user, 2026-10-27): TP's rules, WW's look. Included in
-// player_tu.cc inside namespace ww, before ww_puppet.inc.
+// player_unit.cc inside namespace ww, before event_puppet.inc.
 //
 // TP (d_a_horse.cpp, d_a_alink_horse.inc, d_a_alink.cpp): Epona waiting (her
 // proc WAIT, not with Link as a wolf) gives attention type ETC when Link stands
@@ -12,23 +12,23 @@
 // turning, stopping, the sword, items, getting off), TP Link's position is her
 // saddle (setSyncHorsePos), his animations follow her gait (setSyncHorse).
 //
-// Here TP's own code runs Link the whole ride (hooks.cc: handoff "horse") and
-// WW Link is drawn on Epona in TP Link's place (ww_puppet.inc puppet), his hips
-// on TP Link's hips. What starts it is his: TP's "Get on" by her and A (TP's
-// procHorseRideInit on TP Link).
+// Here TP's own code runs Link the whole ride (tp_player_hooks.cc: handoff
+// "horse") and WW Link is drawn on Epona in TP Link's place (event_puppet.inc
+// puppet), his hips on TP Link's hips. What starts it is his: TP's "Get on" by
+// her and A (TP's procHorseRideInit on TP Link).
 
-// (ww_horse_story.inc: the story parts' lines)
+// (epona_story.inc: the story parts' lines)
 bool ZmHstoryTune(const char* line);
-// (ww_horse_story.inc: his seat in TP's jumps)
+// (epona_story.inc: his seat in TP's jumps)
 f32 ZmHstorySeatY(::daAlink_c* a, f32 hip_y);
-// (ww_horse_story.inc: no sword yet in TP's comeback)
+// (epona_story.inc: no sword yet in TP's comeback)
 bool ZmHstorySwordHidden(::daAlink_c* a, int tp_proc);
-// (ww_horse_story.inc: his rodeo cling lifted onto her back)
+// (epona_story.inc: his rodeo cling lifted onto her back)
 f32 ZmHstoryRodeoLift();
-f32 ZmHstoryRodeoRoll();  // (ww_horse_story.inc: his rodeo roll, deg)
-// (ww_horse_story.inc: his seat on a boar)
+f32 ZmHstoryRodeoRoll();  // (epona_story.inc: his rodeo roll, deg)
+// (epona_story.inc: his seat on a boar)
 cXyz ZmHstoryBoarSeat(::daAlink_c* a);
-// (ww_horse_story.inc: the boar mount's blend into the seat)
+// (epona_story.inc: the boar mount's blend into the seat)
 f32 ZmHstoryBoarMountMorf(::daAlink_c* a, f32 morf);
 namespace {
 // dev tuning (live tuning file ZM_DEV_LANTERN_FILE, re-read every 30 frames):
@@ -166,11 +166,11 @@ bool ZmHorseProc(int p) {
 // TP's Clawshot pulling him off her (critic: TP's rules - on a hookable spot
 // TP's procHorseHookshot* flies TP Link off Epona: PROC_HOOKSHOT_FLY 0xc6, then
 // its wall / ceiling hang 0xc7..0xcb): TP's code keeps running him through
-// those procs (hooks.cc TpHorse: the "horse" hand-off), he drawn in WW's own
-// hookshot flight and hang poses with his claw and chain at TP's; WW's code
-// takes him back once TP is in a plain proc again, his hookshot put away first
-// (WW's hookshot without its WW actor crashed WW's next item check). Worked out
-// once a frame in ZmHorseLab.
+// those procs (tp_player_hooks.cc TpHorse: the "horse" hand-off), he drawn in
+// WW's own hookshot flight and hang poses with his claw and chain at TP's; WW's
+// code takes him back once TP is in a plain proc again, his hookshot put away
+// first (WW's hookshot without its WW actor crashed WW's next item check).
+// Worked out once a frame in ZmHorseLab.
 bool ZmHorsePullProc(int p) {
   return p >= ::daAlink_c::PROC_HOOKSHOT_FLY &&
          p <= ::daAlink_c::PROC_HOOKSHOT_WALL_SHOOT;
@@ -351,7 +351,7 @@ void ZmHorsePullFrame(::daAlink_c* a) {
     }
     // and TP Link's clawshot, put away by TP's own code (deleteEquipItem): his
     // code clears TP Link's equip item without TP's model and animation going
-    // (ww_body.inc) - riding again, TP's next clawshot drew a freed one (crash)
+    // (body.inc) - riding again, TP's next clawshot drew a freed one (crash)
     if (a->mEquipItem == ::dItemNo_HOOKSHOT_e ||
         a->mEquipItem == ::dItemNo_W_HOOKSHOT_e) {
       a->deleteEquipItem(FALSE, FALSE);
@@ -361,7 +361,7 @@ void ZmHorsePullFrame(::daAlink_c* a) {
   s_hs_on_her = on;
 }
 
-// Reads the HORSE* lines (and ww_horse_story.inc's) of the tuning file every
+// Reads the HORSE* lines (and epona_story.inc's) of the tuning file every
 // 30 frames. Many values go back to their defaults when their line is gone;
 // the others keep their last values.
 void ZmHorseDevRead() {
@@ -612,7 +612,8 @@ void* ZmHorseSearchKolin(void* ac, void*) {
 }
 }  // namespace
 
-// hooks.cc TpHorse: TP's clawshot pull off her runs (TP's code keeps him)
+// tp_player_hooks.cc TpHorse: TP's clawshot pull off her runs (TP's code keeps
+// him)
 bool ZmHorsePulled(::daAlink_c* a) { return ZmHsPulled(a); }
 
 // The A press on "Get on" (TP checkNextActionFromButton BUTTON_STATUS_GET_ON
@@ -675,7 +676,7 @@ BOOL ZmHorseStart(daPy_lk_c* b, fopAc_ac_c* horse) {
   return TRUE;
 }
 
-// ww_body.inc, after his pose was mirrored onto TP Link as he hands over: TP's
+// body.inc, after his pose was mirrored onto TP Link as he hands over: TP's
 // procHorseRideInit place and facing put back (the mirror wrote his)
 void ZmHorseHandoff(::daAlink_c* a) {
   if (!s_hs_start) {
@@ -1173,7 +1174,8 @@ void ZmHorseHookTip(daPy_lk_c* b, ::daAlink_c* tp) {
     s_lm = mode;
   }
 }
-// TP's draw for Link, he drawn on her (hooks.cc): his hookshot's chain
+// TP's draw for Link, he drawn on her (tp_player_hooks.cc): his hookshot's
+// chain
 void ZmHorseDraw() {
   if (s_hs_hook_chain) {
     ZmHeldChainEntry(s_hs_hook_from, s_hs_hook_to);
@@ -1480,9 +1482,9 @@ int ZmHorseItem(daPy_lk_c* b, ::daAlink_c* a) {
 }
 
 // TP's arrow / Gale Boomerang drawn as his WW arrow / boomerang while TP Link
-// rides (ww/tp_arrow.cc, tp_boomerang.cc, before TP's draw): TP's own model
-// is drawn collapsed (TP calcs it in its draw: base scale 0), his WW model at
-// TP's place - held: in his left hand as WW holds them (daArrow_c /
+// rides (ww_link/ww_items/arrows.cc, boomerang.cc, before TP's draw): TP's own
+// model is drawn collapsed (TP calcs it in its draw: base scale 0), his WW
+// model at TP's place - held: in his left hand as WW holds them (daArrow_c /
 // daBoomerang_c setKeepMatrix). Returns TP's model to put back
 // (zm_horse_shot_show).
 // his WW boomerang model for TP's (made once)
@@ -1572,7 +1574,7 @@ J3DModel* ZmHorseArrowModel(fopAc_ac_c* tp) {
 // and yellow blur trail (tww daBoomerang_c procWait / procMove: initBlur at the
 // throw, copyBlur each frame of the flight, the trail shrinking back while
 // held; the model turns -0x1F00 a frame about its own axis, rolled 0x2000). Run
-// after TP's execute (tp_boomerang.cc), so draws in between frames show the
+// after TP's execute (boomerang.cc), so draws in between frames show the
 // same pose.
 daBoomerang_blur_c s_hs_blur;
 Mtx s_hs_boom_mtx;              // its model matrix in flight
@@ -1736,7 +1738,7 @@ J3DModel* ZmHorseShotHide(fopAc_ac_c* tp, cXyz* keep_scale) {
   return tp_model;
 }
 
-// TP Link's voices while TP rides her and he is drawn (tp_sumo.cc
+// TP Link's voices while TP rides her and he is drawn (sumo.cc
 // Z2Creature::startCreatureVoice hook): his WW voice instead (user: WW Link's
 // voices on horseback). TP's horse procs call (d_a_alink_horse.inc): the spur
 // RUSH_HORSE (setSyncHorse, procHorseRide), her jump JUMP_L, the swing
@@ -1778,7 +1780,7 @@ bool ZmHorseTpVoice(u32 tp_voice) {
     case ::Z2SE_AL_V_LANDING_FAIL:
     case ::Z2SE_AL_V_LANDING_FAIL_2: v = 2; break;
     case ::Z2SE_AL_V_DAMAGE_L:
-      // (the knock off her: his own WW large damage follows - tp_throwdmg.cc
+      // (the knock off her: his own WW large damage follows - throw_damage.cc
       // -> procLargeDamage_init, which voices it (WW voice 3) - once)
       if (knock_off) {
         ::zm::Dev("horse: TP voice {:#x} muted (his WW large damage voices it)",
@@ -1827,13 +1829,13 @@ bool ZmHorseTpVoice(u32 tp_voice) {
 // (the horseback story parts' moves)
 #include "ww_link/player_unit/tp_world/epona_story.inc"
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's horse procs. False: TP Link
-// isn't on a horse.
+// The puppet (event_puppet.inc procZmPuppet) on TP's horse procs. False: TP
+// Link isn't on a horse.
 bool ZmPuppetHorse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a != nullptr && ZmHorsePulled(a)) {
     // TP's clawshot pull off her: WW's own hookshot flight (procHookshotFly:
-    // HOOKSHOTJMP) and, on arrival, his hookshot hangs (ww_hookhang.inc: the
+    // HOOKSHOTJMP) and, on arrival, his hookshot hangs (hookshot_hang.inc: the
     // wall one LADDERRTOL held, the ceiling one ROPEWAIT), his hookshot raised
     b->m34C2 = 1;
     if (tp_proc == ::daAlink_c::PROC_HOOKSHOT_FLY) {
@@ -1871,7 +1873,7 @@ bool ZmPuppetHorse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   }
   b->m34C2 = 1;  // (his root stays on his place: TP's hips place him)
   // (the rodeo cling's weight, every frame on her - mounts and hangs too:
-  // ww_horse_story.inc)
+  // epona_story.inc)
   ZmHstoryRodeoFrame(a, tp_proc);
   const f32 tp_frame = a->mUnderFrameCtrl[0].getFrame();
   // getting on / off: WW anim a held through TP's frames 0..n (its frames
@@ -1880,7 +1882,7 @@ bool ZmPuppetHorse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   const int* seq = tp_proc == ::daAlink_c::PROC_HORSE_RIDE     ? g_zm_hs_mount
                    : tp_proc == ::daAlink_c::PROC_HORSE_GETOFF ? g_zm_hs_down
                                                                : nullptr;
-  // (a boar's mount: ww_horse_story.inc)
+  // (a boar's mount: epona_story.inc)
   if (seq != nullptr && ZmHstoryBoarMount(b, a, tp_proc, puppet_anm)) {
     return true;
   }
@@ -1930,7 +1932,7 @@ bool ZmPuppetHorse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
       return true;
     }
   }
-  // (his own whole-body moments: ww_horse_story.inc)
+  // (his own whole-body moments: epona_story.inc)
   if (ZmHstoryPose(b, a, tp_proc, puppet_anm)) {
     return true;
   }
@@ -1939,9 +1941,9 @@ bool ZmPuppetHorse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   // (his face: WW's own blinks and looks, as in his wait - the puppet proc has
   // none)
   b->onModeFlg(daPy_lk_c::ModeFlg_00000100);
-  // (TP's jumps on her: his lean, his seat: ww_horse_story.inc)
+  // (TP's jumps on her: his lean, his seat: epona_story.inc)
   ZmHstoryJumpFrame(a, tp_proc);
-  // (his head to TP's lock-on target / Ganondorf: ww_horse_story.inc)
+  // (his head to TP's lock-on target / Ganondorf: epona_story.inc)
   ZmHstoryLook(b, a, tp_proc);
   // his sword in his hand while TP Link's is out (TP: B draws it on her; the
   // first swing draws it in the swing itself, TP's equip item set after it
@@ -2048,7 +2050,7 @@ bool ZmPuppetHorse(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
     const auto& ct = b->m_HIO->mCut.mCutTurn.m;
     ZmHorseUpper(b, g_zm_hs_cut[4], ct.field_0xC, ct.field_0x4, s_cut_n);
   } else if (ZmHstoryUpper(b, a, tp_proc)) {
-    // (the Whoop, his sword raised at a gallop...: ww_horse_story.inc)
+    // (the Whoop, his sword raised at a gallop...: epona_story.inc)
     s_hs_lash = false;
   } else if (a->checkHorseUnderLashAnime() ||
              a->checkHorseUnderDashStartAnime()) {
@@ -2141,7 +2143,7 @@ void ZmHorseBody(daPy_lk_c* b) {
 
 // TP's bow aim view on her (PROC_HORSE_BOW_SUBJECT): TP's camera sits at his
 // eyes, so WW's first-person rule hides his body; his first-person bow is drawn
-// as on foot (ww_body.inc: his sleeves and bow placed for the camera) - from
+// as on foot (body.inc: his sleeves and bow placed for the camera) - from
 // TP's camera (HORSEAIM=0) or WW's on-foot bow camera (HORSEAIM=1). Proposal,
 // pick pending.
 int ZmHorseAimView() { return g_zm_hs_aim; }
@@ -2158,7 +2160,7 @@ bool ZmHorseBowSubject(daPy_lk_c* b) {
           (a->mProcID == ::daAlink_c::PROC_HORSE_HOOKSHOT_SUBJECT &&
            b->mEquipItem == dItemNo_HOOKSHOT_e));
 }
-// (that view with his hookshot: WW's hookshot framing - ww_body.inc
+// (that view with his hookshot: WW's hookshot framing - body.inc
 // WwBowCamera)
 bool ZmHorseHookSubject(daPy_lk_c* b) {
   return ZmHorseBowSubject(b) && b->mEquipItem == dItemNo_HOOKSHOT_e;
@@ -2201,18 +2203,20 @@ bool ZmHorseShotMode() {
          (a->checkHorseRide() || a->checkBoarRide());
 }
 
-// Each frame (hooks.cc), lab only: the HORSE* tuning lines; HORSECAM puts the
-// camera on Epona's rider (TP Link's place: the same shot for TP Link
+// Each frame (tp_player_hooks.cc), lab only: the HORSE* tuning lines; HORSECAM
+// puts the camera on Epona's rider (TP Link's place: the same shot for TP Link
 // references)
 void ZmHorseLab(::daAlink_c* a) {
   ZmHorseDevRead();
   if (a == nullptr) {
     return;
   }
-  ZmHorsePullFrame(a);  // (TP's clawshot pull off her: hooks.cc TpHorse)
-  // (lab helpers for the horseback story parts: ww/tp_horse_story.cc)
+  // (TP's clawshot pull off her: tp_player_hooks.cc TpHorse)
+  ZmHorsePullFrame(a);
+  // (lab helpers for the horseback story parts:
+  // ww_link/tp_world/epona_story.cc)
   ZmHstoryTpLab(a);
-  ZmHstoryLab(a);  // (and HORSEGO: ww_horse_story.inc)
+  ZmHstoryLab(a);  // (and HORSEGO: epona_story.inc)
   // (lab HORSEPUTNOW=n: her put 150 to Link's right again, facing his way, once
   // per new n - getting back on her)
   if (static int s_put_n = 0; g_zm_hs_put_now != s_put_n) {
@@ -2786,7 +2790,7 @@ void ZmHorseConcat(daPy_lk_c* b) {
              a->mProcID == ::daAlink_c::PROC_HORSE_CUT_TURN);
   if (on) {
     ZmHorseArmInstall(b);
-    ZmHstoryArmInstall(b);  // (the key catch's arm: ww_horse_story.inc)
+    ZmHstoryArmInstall(b);  // (the key catch's arm: epona_story.inc)
   }
   const bool dead = on && a->mProcID == ::daAlink_c::PROC_DEAD;
   // (his bow / boomerang arms: WW's own)

@@ -422,7 +422,7 @@ void* WwResBti(const char* name) {
 
 // A converted file (path under the HD cache, e.g. "always/yj_in.bck") read into
 // his resource heap, and that heap (for J3D objects built on it): the Z-target
-// arrow (ww/ww_attention.cc)
+// arrow (ww_link/camera/lock_on_arrow.cc)
 u8* WwResLoad(const std::string& rel) {
   if (!Heap()) {
     return nullptr;

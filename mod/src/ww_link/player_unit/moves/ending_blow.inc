@@ -1,5 +1,5 @@
 // TP's Ending Blow (hidden skill 1, "Finish") as WW Link. Included in
-// player_tu.cc after the player code, inside namespace ww.
+// player_unit.cc after the player code, inside namespace ww.
 //
 // The story needs it: Ganondorf's last fall (d_a_b_gnd.cpp b_gnd_g_down: after
 // the third down, with the Master Sword, he lies with the down flag up and only

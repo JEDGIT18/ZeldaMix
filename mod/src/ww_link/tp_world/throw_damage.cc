@@ -5,7 +5,7 @@
 // ERFLG1_UNK_80 = spat out) that TP Link's checkDamageAction turns into
 // procCoLargeDamageInit(-3) next frame. TP Link's code doesn't run while WW
 // Link plays (and his execute's end, which clears those flags, doesn't either):
-// WW Link takes the knock-back with WW's large damage (ww_throwdmg.inc);
+// WW Link takes the knock-back with WW's large damage (throw_damage.inc);
 // otherwise (TP running Link: events, wolf, horse) TP's own code does.
 
 #include "mod.h"

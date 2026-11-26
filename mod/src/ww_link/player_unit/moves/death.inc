@@ -1,6 +1,6 @@
 // TP's death (PROC_DEAD: procCoDeadInit / procCoDead, d_a_alink_demo.inc:2950)
-// as WW Link (R21). Included in player_tu.cc inside namespace ww, before
-// ww_puppet.inc.
+// as WW Link (R21). Included in player_unit.cc inside namespace ww, before
+// event_puppet.inc.
 //
 // LOGIC = TP: TP Link runs procCoDead (game over screen, event camera 9, music,
 // fairy revive, restart). LOOK = WW: WW Link (the event puppet) plays WW's own
@@ -16,8 +16,8 @@
 //   - FLG2_FORCE_GAMEOVER -> TP plays ANM_WAIT; return false so WW falls
 //     through.
 // Voices: TP procCoDeadInit calls voiceStart(Z2SE_AL_V_DIE / _SHORT, or
-// UNDER_WATER in water), which ww/tp_voices.cc maps to WW voices 22 / 23
-// whenever g_tp_exec_draws_ww is true (no double voice).
+// UNDER_WATER in water), which ww_link/audio/tp_link_voices.cc maps to WW
+// voices 22 / 23 whenever g_tp_exec_draws_ww is true (no double voice).
 
 namespace {
 // ANM_DIELONG's dust (frame 129) was started in this death.
@@ -99,7 +99,7 @@ void ZmPuppetDeadPlace(::daAlink_c* tp, cXyz* pos) {
   pos->z = root[2][3];
 }
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's PROC_DEAD: runs before
+// The puppet (event_puppet.inc procZmPuppet) on TP's PROC_DEAD: runs before
 // ZmPuppetHorse so horseback death also plays WW's forward slump on Epona.
 // False: not dying (or forced gameover idle).
 bool ZmPuppetDead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
@@ -194,7 +194,7 @@ bool ZmPuppetDead(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   return true;
 }
 
-// After his puppet frame (ww_puppet.inc ZmPuppetFrame, after
+// After his puppet frame (event_puppet.inc ZmPuppetFrame, after
 // ZmCsFacePuppetAfter): playTextureAnime()'s pri-face branch (field_0x2 !=
 // 0xFFFF) resets m3530/m3532 to UPPER_MOVE2_e (0) on Epona's horseback death
 // (ANM_LIEFORWARD + dead face 0x0063); pin it to closed eyes + dead mouth.

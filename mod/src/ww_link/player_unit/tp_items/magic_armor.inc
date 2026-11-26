@@ -1,5 +1,5 @@
 // TP's Magic Armor on WW Link (user 2026-10-17: TP's logic; his look is the red
-// tunic, ww_clothes.inc). TP Link (d_a_alink.cpp, d_a_alink_damage.inc),
+// tunic, clothes.inc). TP Link (d_a_alink.cpp, d_a_alink_damage.inc),
 // Dusklight's "Magic Armor" setting (armorRupeeDrain):
 // - damage goes through daAlink_c::setDamagePoint: Dusklight's damage
 //   multiplier / instant death, then checkMagicArmorNoDamage -> rupees (damage
@@ -12,7 +12,7 @@
 //   back on with Z2SE_AL_M_ARMER_TURNOFF / _RECOVER (setMagicArmorBrk: its glow
 //   - the WW red tunic has none)
 // TP Link's own execute doesn't run while WW Link plays, so the drain runs
-// here. Included in player_tu.cc, inside namespace ww.
+// here. Included in player_unit.cc, inside namespace ww.
 
 namespace {
 int s_armor_drain_wait = 0;  // TP field_0x2fc3
@@ -52,7 +52,7 @@ bool ZmMagicArmorHeavy() {
   return a != nullptr && a->checkMagicArmorHeavy();
 }
 
-// the damage being dealt is TP's freezing ice (ww_freezefire.inc)
+// the damage being dealt is TP's freezing ice (freeze_and_burn.inc)
 bool g_zm_ice_damage = false;
 
 // setDamagePoint (port rule): damage through TP Link's setDamagePoint (TP's
@@ -74,7 +74,7 @@ void ZmDamagePoint(daPy_lk_c* b, f32 amount) {
   ::dComIfGp_setItemLifeCount(amount, 0);
 }
 
-// Each frame he plays (ww_body.inc): TP execute's Magic Armor block
+// Each frame he plays (body.inc): TP execute's Magic Armor block
 void ZmMagicArmorFrame(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || !a->checkMagicArmorWearAbility() ||

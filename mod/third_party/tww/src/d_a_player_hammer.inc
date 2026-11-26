@@ -63,7 +63,7 @@ void daPy_lk_c::setHammerQuake(cBgS_PolyInfo* param_1, const cXyz* param_2, int 
         mDoAud_seStart(JA_SE_LK_HAMMER_HIT, &mSwordTopPos, iVar6, mReverb);
     }
     if (param_1 != NULL && m355C == 0) {
-        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (tp_hammer.cc)
+        ::zm::HammerShock(*param_2); // [zeldamix] TP's statue ground shock (skull_hammer.cc)
         mDoMtx_stack_c::transS(param_2->x, param_2->y, param_2->z);
         mDoMtx_stack_c::ZXYrotM(
             getGroundAngle(param_1, shape_angle.y), shape_angle.y, getGroundAngle(param_1, shape_angle.y + -0x4000)

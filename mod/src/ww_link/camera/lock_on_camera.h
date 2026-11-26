@@ -1,4 +1,4 @@
-// WW's Z-target camera on TP's camera (ww/ww_lockon_camera.cc).
+// WW's Z-target camera on TP's camera (ww_link/camera/lock_on_camera.cc).
 #ifndef ZELDAMIX_WW_LINK_CAMERA_LOCK_ON_CAMERA_H_
 #define ZELDAMIX_WW_LINK_CAMERA_LOCK_ON_CAMERA_H_
 

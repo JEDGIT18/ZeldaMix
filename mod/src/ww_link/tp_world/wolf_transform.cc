@@ -1,5 +1,5 @@
-// TP's transformation for WW Link (ww_wolf.inc): Dusklight's Quick Transform
-// (R+Y: dusk/game_combos.cpp -> daAlink_c::handleQuickTransform,
+// TP's transformation for WW Link (wolf_transform.inc): Dusklight's Quick
+// Transform (R+Y: dusk/game_combos.cpp -> daAlink_c::handleQuickTransform,
 // d_a_alink_dusk.cpp) checks TP Link's state - his mode flags, ground, Z button
 // - which TP's execute keeps and which is stale while WW Link plays. While he
 // plays, TP's own function runs on TP Link with his state mirrored
@@ -47,7 +47,7 @@ void OnQuickTransform(ModContext*, void* args, void*, void*) {
 }  // namespace
 
 // Dusklight's Quick Transform setting (R+Y) is on (was for his carry R; since
-// TP's carry controls R does nothing while he carries - ww_grab.inc
+// TP's carry controls R does nothing while he carries - grab_and_lift.inc
 // ZmCarryNextAction - kept for lab checks)
 bool WwQuickTransformOn() {
   using Fn = dusk::UserSettings& (*)();
@@ -56,15 +56,15 @@ bool WwQuickTransformOn() {
 }
 
 // Dusklight's Fast Iron Boots setting (TP setStickData: no heavy stick factor -
-// ww_bootswater.inc)
+// iron_boots_underwater.inc)
 bool WwFastIronBootsOn() {
   using Fn = dusk::UserSettings& (*)();
   static Fn s_fn = reinterpret_cast<Fn>(DuskGetSettings::resolved_target());
   return s_fn != nullptr && s_fn().game.enableFastIronBoots.getValue();
 }
 
-// After each of Link's frames (hooks.cc): who ran him, and TP's forced change
-// on his frames
+// After each of Link's frames (tp_player_hooks.cc): who ran him, and TP's
+// forced change on his frames
 void WwWolfFrame(daAlink_c* a) {
   s_ww_ran = WwLinkActive();
   if (s_ww_ran && WwBody() != nullptr) {

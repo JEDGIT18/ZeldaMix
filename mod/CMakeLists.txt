@@ -84,5 +84,6 @@ add_mod(zeldamix_wwlink
     RES_DIR  res
 )
 target_include_directories(zeldamix_wwlink PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}")
-# Dusklight's own settings (dusk/settings.h: the Quick Transform setting), for ww/tp_wolf.cc only
+# Dusklight's own settings (dusk/settings.h: the Quick Transform setting), for
+# ww_link/tp_world/wolf_transform.cc only
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/ww_link/tp_world/wolf_transform.cc" PROPERTIES INCLUDE_DIRECTORIES "${DUSK_DIR}/src")

@@ -3,7 +3,7 @@
 // swing, get) and WW HD's bottle look - every TP liquid in WW's liquid model
 // with its own colour, TP's fairy as WW's, TP's bee larva / worm models in WW's
 // bottle. Lantern oil (and Yellow Chu Jelly) refills the lantern at once (user:
-// no animation). Included in player_tu.cc after the player code, inside
+// no animation). Included in player_unit.cc after the player code, inside
 // namespace ww.
 //
 // WW's own bottle code (d_a_player_bottle.inc) stays excluded: it is WW's items
@@ -835,7 +835,8 @@ bool ZmEmptyBottleSwing(const daPy_lk_c* b) {
          !s_zm_scoop_lantern && !s_zm_caught;
 }
 
-// His own events (bottle use): his, not TP Link's to run (hooks.cc handoff)
+// His own events (bottle use): his, not TP Link's to run (tp_player_hooks.cc
+// handoff)
 bool ZmOwnEvent(daPy_lk_c* b) {
   return b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_DRINK_e ||
          b->mCurProc == daPy_lk_c::daPyProc_ZM_BOTTLE_OPEN_e ||

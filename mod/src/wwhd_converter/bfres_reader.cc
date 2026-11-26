@@ -1,4 +1,4 @@
-// The BFRES reader (see bfres.h).
+// The BFRES reader (see bfres_reader.h).
 //
 // FRES v3 layout notes (Wii U): index groups at 0x20 (12 self-relative
 // offsets), counts at 0x50. Groups: 0 models, 1 textures, 2 skeletal anims, 3

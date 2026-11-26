@@ -1,5 +1,5 @@
 // TP's quicksand for WW Link (user: he wasn't affected; Arbiter's Grounds).
-// Included in player_tu.cc after the player code, inside namespace ww.
+// Included in player_unit.cc after the player code, inside namespace ww.
 //
 // TP (d_a_alink.cpp setSandShapeOffset, checkRestartRoom, setNormalSpeedF): on
 // ground whose material is sand (GetPolyAtt0 3) Link's model sinks
@@ -145,7 +145,7 @@ void ZmSandFrame(daPy_lk_c* b) {
     a->mLinkAcch.m_ground_h = b->mAcch.GetGroundH();
     a->mSinkShapeOffset = s_sand_sink;
     if (a->procCoLavaReturnInit(TRUE)) {
-      // ww_body.inc copies g_body->mNormalSpeed onto alink after ZmSandFrame:
+      // body.inc copies g_body->mNormalSpeed onto alink after ZmSandFrame:
       // zero WW Link's speed too so procCoLavaReturn() doesn't inherit walking
       // momentum and march down the pit
       b->mNormalSpeed = 0.0f;
@@ -319,7 +319,7 @@ constexpr ZmSandKey kSandDrown[] = {
 constexpr f32 kSandMorf = 3.0f;  // frames from his standing pose into SWIMDIE
 }  // namespace
 
-// The event puppet (ww_puppet.inc) while TP's sand pitfall drowns TP Link
+// The event puppet (event_puppet.inc) while TP's sand pitfall drowns TP Link
 // (PROC_LAVA_RETURN, field_0x3198 4): WW's drowning at TP's pace. Returns
 // false otherwise, and ends a drowning that was.
 bool ZmPuppetSand(daPy_lk_c* b, int proc, int& cur_anm) {

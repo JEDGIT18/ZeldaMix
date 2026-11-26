@@ -17,10 +17,10 @@
 //    bind) orders the hint tag's event, the hint's talk, or her talk
 //    (fopAcM_orderTalkEvent Link, Midna; her message tag gets the message
 //    camera). TP then runs the talk (his event puppet: WW talk stance, his head
-//    to her - ww_headturn.inc).
+//    to her - head_turn.inc).
 // WW's own Z is an item button (X / Y / Z); TP has no Z item, so WW never sees
 // it pressed (dComIfGp_getButtonActionMode 0x0F): Z is TP's Midna call only.
-// Included by ww_headturn.inc (namespace ww, in player_tu.cc).
+// Included by head_turn.inc (namespace ww, in player_unit.cc).
 
 // WW's orderTalk, after his A talk and TP's trade items (port rule "midna z
 // talk")
@@ -37,7 +37,7 @@ bool ZmMidnaZtalk(daPy_lk_c* b) {
   const bool fly = b->checkModeFlg(kFly) != 0;
   const bool swim = b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM) != 0;
   const bool ground = b->mAcch.ChkGroundHit() != 0;
-  // (mirrored from his boots, ww_magne.inc)
+  // (mirrored from his boots, iron_boots_magnets.inc)
   const bool magne = a->checkMagneBootsOn() != 0;
   // notTalk
   const bool safe = ground && ::dComIfG_Bgsp().ChkPolySafe(b->mAcch.m_gnd) &&

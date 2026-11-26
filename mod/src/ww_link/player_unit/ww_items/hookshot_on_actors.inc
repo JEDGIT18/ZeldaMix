@@ -1,4 +1,4 @@
-// TP's Clawshot on actors (inside namespace ww, after ww_hookhang.inc). TP's
+// TP's Clawshot on actors (inside namespace ww, after hookshot_hang.inc). TP's
 // actors with status 0x200000 take TP Link TO them (d_a_alink_hook.inc
 // setHookshotPos: mItemMode 5): Peahats (City in the Sky rooms 6 and 12, the
 // Argorok arena), Argorok's tail, City's Clawshot pull switches (Obj_SwHang
@@ -10,10 +10,10 @@
 //   and ends (hookshot back) when the actor stops being carried;
 // - the actor re-aims the hook point with daPy_py_c::setHookshotCarryOffset
 //   (the Peahat: 80 under its middle; the switch: its pulled length; Argorok:
-//   its eye) - hooked for him (tp_hookactor.cc);
+//   its eye) - hooked for him (hookshot_on_actors.cc);
 // - arriving at a Peahat, Argorok's tail or a pull switch he hangs ON it
 //   (procHookshotRoofWaitInit(1, actor): mCargoCarryAcKeep, carry, status 1
-//   0x10000) - his ceiling hang (ww_hookhang.inc, WW's rope poses) following
+//   0x10000) - his ceiling hang (hookshot_hang.inc, WW's rope poses) following
 //   the hook point every frame, his facing turned by the actor's turn the way
 //   TP writes it (setHookshotHangMoveBGCollect: shape_angle.y += last actor yaw
 //   - actor yaw; main: as TP);
@@ -28,7 +28,7 @@
 // below (TP's boss body hang)
 void ZmHookActorBossHang(daPy_lk_c* b, fopAc_ac_c* ac);
 void ZmHookActorBossLabTick(::daAlink_c* link);  // lab (below)
-// ww_throwdmg.inc
+// throw_damage.inc
 void ZmThrowDamageRequest(s16 angle, f32 h, f32 v, int damage, int any_time,
                           int kind);
 
@@ -334,8 +334,8 @@ BOOL ZmHookActorFlyEnd(daPy_lk_c* b, daHookshot_c* hs) {
   return FALSE;
 }
 
-// TP actors' daPy_py_c::setHookshotCarryOffset for him (tp_hookactor.cc): the
-// actor he flies to or hangs on
+// TP actors' daPy_py_c::setHookshotCarryOffset for him (hookshot_on_actors.cc):
+// the actor he flies to or hangs on
 bool ZmHookActorSetOffset(fpc_ProcID id, const cXyz& off) {
   if (id == fpcM_ERROR_PROCESS_ID_e || (id != s_ha_fly && id != s_ha_hang)) {
     return false;
@@ -401,7 +401,7 @@ static fopAc_ac_c* ZmHookActorSwhangAt(const cXyz& p) {
   return q.best;
 }
 
-// The flight's end in mid-air (ww_hookhang.inc procZmHookshotWall_init first
+// The flight's end in mid-air (hookshot_hang.inc procZmHookshotWall_init first
 // asks this): TP's actor rules. 1 = handled (hang / boss hang), -1 = TP falls
 // here (another 0x200000 actor), 0 = not an actor
 int ZmHookActorArrival(daPy_lk_c* b) {
@@ -627,7 +627,7 @@ bool ZmHookActorRoofNoLetGo(daPy_lk_c* b) {
   return ZmHookActorRoofNoAim() && b->checkEquipHeavyBoots();
 }
 
-// After his frame (ww_body.inc; puppet = TP ran Link): TP lets go of the actor
+// After his frame (body.inc; puppet = TP ran Link): TP lets go of the actor
 // when the flight or hang ends (d_a_alink.cpp:15084-15094, cancelHookshotCarry
 // / mCargoCarryAcKeep)
 void ZmHookActorFrame(daPy_lk_c* b, bool puppet) {
@@ -1111,7 +1111,7 @@ namespace {
 int s_bh_key = -1;
 }  // namespace
 
-// ww_bootswater.inc
+// iron_boots_underwater.inc
 namespace {
 bool ZmDeepWater(daPy_lk_c* b);
 }  // namespace
@@ -1144,9 +1144,9 @@ void ZmHookActorBossHang(daPy_lk_c* b, fopAc_ac_c* ac) {
       a->current.pos.x, a->current.pos.y, a->current.pos.z);
 }
 
-// hooks.cc TpHandoffReason: TP runs Link while the boss hang (and Morpheel's
-// spit) lasts
-void ZmBossLabHangTrace(::daAlink_c* link);  // ww_boss_lab.inc
+// tp_player_hooks.cc TpHandoffReason: TP runs Link while the boss hang (and
+// Morpheel's spit) lasts
+void ZmBossLabHangTrace(::daAlink_c* link);  // boss_lab.inc
 bool ZmBosshangTpRuns(::daAlink_c* link) {
   if (!s_boss_hang || link == nullptr) {
     return false;
@@ -1157,7 +1157,7 @@ bool ZmBosshangTpRuns(::daAlink_c* link) {
   // to "not swimming" (ZmBootsWaterFrame: SWIM_UP on), and TP's water code
   // held him under the arena's ceiling instead of on Morpheel - its stabs never
   // counted and the hang never ended (a Clawshot fired swimming:
-  // ww_swimhook.inc)
+  // hookshot_swimming.inc)
   if (s_boss_hang_water) {
     s_boss_hang_water = false;
     link->onNoResetFlg0(::daPy_py_c::FLG0_WATER_IN_MOVE);
@@ -1180,8 +1180,8 @@ bool ZmBosshangTpRuns(::daAlink_c* link) {
   return false;
 }
 
-// The puppet (ww_puppet.inc): TP's boss hang states as WW poses. False: not the
-// boss hang.
+// The puppet (event_puppet.inc): TP's boss hang states as WW poses. False: not
+// the boss hang.
 bool ZmPuppetBosshang(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || (tp_proc != ::daAlink_c::PROC_BOSS_BODY_HANG &&
@@ -1248,8 +1248,8 @@ bool ZmPuppetBosshang(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   return true;
 }
 
-// The puppet's placing (ww_puppet.inc): TP turns Link with the boss's body in
-// all three angles
+// The puppet's placing (event_puppet.inc): TP turns Link with the boss's body
+// in all three angles
 void ZmPuppetBosshangPlace(daPy_lk_c* b, ::daAlink_c* tp) {
   if (tp->mProcID != ::daAlink_c::PROC_BOSS_BODY_HANG) {
     return;

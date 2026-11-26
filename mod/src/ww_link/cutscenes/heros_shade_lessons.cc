@@ -63,13 +63,13 @@ DEFINE_HOOK_SYMBOL("dMsgScrnItem_c::isOugiID", bool(dMsgScrnItem_c*),
 #include "ww_link/cutscenes/heros_shade_lessons.h"
 #include "ww_link/tp_side_modules.h"
 
-// ww_actors.inc: his arrows and their effects, now
+// hosted_item_actors.inc: his arrows and their effects, now
 namespace ww {
 int ZmDropArrowsNow();
 }  // namespace ww
 
 namespace zm {
-bool LinkTpMode();  // ww_linkswitch.inc
+bool LinkTpMode();  // link_switch.inc
 namespace {
 
 // Returns whether environment variable `n` is set.
@@ -707,9 +707,9 @@ void OnKnExecutePost(ModContext*, void* args, void*, void*) {
 // the hidden-skill scroll (dMsgScrnItem_c::isOugiID, its icon read once in its
 // constructor). For a WW item lesson it shows the WW item's own icon: the box
 // takes the ring item's TP number, whose icon the ring's
-// dMeter2Info_readItemTexture hook gives (ww/tp_ring.cc). The constructor asks
-// twice: first "out of range and not a skill?" (true keeps our number), then
-// "skill?" for the icon (false: the item's).
+// dMeter2Info_readItemTexture hook gives (ww_link/ww_items/item_ring.cc). The
+// constructor asks twice: first "out of range and not a skill?" (true keeps our
+// number), then "skill?" for the icon (false: the item's).
 bool OnMsgItemIsOugiImpl(dMsgScrnItem_c* m) {
   static const struct {
     u16 msg;
@@ -818,7 +818,7 @@ void OnMeterExecutePost(ModContext*, void*, void*, void*) {
 }
 
 // No bow at a lesson that needs one (4-7): after his "I do" talk (its "Very
-// well..." line says so, tp_shade_text.cc) TP's own "I do not" scene change
+// well..." line says so, heros_shade_text.cc) TP's own "I do not" scene change
 // sends him back to the field
 bool g_no_bow_back = false;  // (not read)
 // Hook of daNpc_Kn_c::ECut_secondEncount: the above, at the cut's step with
@@ -990,7 +990,8 @@ void OnShadePadRead(ModContext*, void*, void*, void*) {
 
 }  // namespace
 
-// ---- for tp_shade_text.cc and ww_cs_shade.inc: the lesson state above ----
+// ---- for heros_shade_text.cc and heros_shade_demos.inc: the lesson state
+// above ----
 bool ShadeWwLessons() { return WwLessons(); }
 int ShadeGiftShow() {
   // (his event is gone: a reset, a skip)
@@ -1014,9 +1015,9 @@ int ShadeItemButton(int item) { return ItemButton(item); }
 bool ShadeBowOwned() { return BowOwned(); }
 bool ShadeBowLesson() { return ArrowLesson(g_lesson_type); }
 
-// Installs the Shade's text (tp_shade_text.cc) and lesson hooks, and the lab
+// Installs the Shade's text (heros_shade_text.cc) and lesson hooks, and the lab
 // bot's for ZM_DEV_SHADEBOT; a failed hook is only traced. Called by
-// InstallShadeLabHooks (tp_shade_lab.cc).
+// InstallShadeLabHooks (heros_shade_lab.cc).
 ModResult InstallShadeLessonHooks(ModError*) {
   InstallShadeText();
   struct H {
@@ -1072,7 +1073,7 @@ ModResult InstallShadeLessonHooks(ModError*) {
 }
 
 // the Deku Leaf's gale reaches the Shade and his magic ball in his lessons
-// (ww/tp_dekuleaf.cc)
+// (ww_link/ww_items/deku_leaf.cc)
 bool ShadeGustTarget(s16 name) {
   return (name == fpcNm_NPC_KN_e || name == fpcNm_KN_BULLET_e) && WwLessons();
 }

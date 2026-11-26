@@ -1,14 +1,14 @@
-// TP's Deku Baba catch drawn on WW Link (hooks.cc hand-off "dkcaught"; main
-// D59 pose LINK_MOGAKI, D65 lift). TP's Baba closes its mouth on TP Link's
-// middle: his chest, arms and head stick out above the jaws. WW Link is half as
-// tall, so the same mouth swallowed his whole upper body. While caught he is
-// drawn LIFTED so the mouth holds him at the waist: a draw-only offset (m3608,
-// added to his model's base matrix in setWorldMatrix - his position and the
-// Baba's stay TP's), the mouth's height taken from the catcher's head (its
-// eyePos, set from the head joint every frame, so it follows the Baba's sway),
-// eased in over the first frames of the catch and out over TP's roll-out. Lab
-// tuning line DKLIFT=waist[,ease] (ZM_DEV_LANTERN_FILE).
-// Included in player_tu.cc inside namespace ww.
+// TP's Deku Baba catch drawn on WW Link (tp_player_hooks.cc hand-off
+// "dkcaught"; main D59 pose LINK_MOGAKI, D65 lift). TP's Baba closes its mouth
+// on TP Link's middle: his chest, arms and head stick out above the jaws. WW
+// Link is half as tall, so the same mouth swallowed his whole upper body. While
+// caught he is drawn LIFTED so the mouth holds him at the waist: a draw-only
+// offset (m3608, added to his model's base matrix in setWorldMatrix - his
+// position and the Baba's stay TP's), the mouth's height taken from the
+// catcher's head (its eyePos, set from the head joint every frame, so it
+// follows the Baba's sway), eased in over the first frames of the catch and out
+// over TP's roll-out. Lab tuning line DKLIFT=waist[,ease]
+// (ZM_DEV_LANTERN_FILE). Included in player_unit.cc inside namespace ww.
 namespace {
 // The lift drawn now (his m3608), eased toward its target every frame.
 f32 s_dk_lift = 0.0f;

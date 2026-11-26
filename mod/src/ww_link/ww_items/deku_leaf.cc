@@ -200,10 +200,10 @@ void OnNoHit(ModContext*, void* args, void* retval, void*) {
   bool r = CcNoHitAtTg::g_orig(ccs, at, tg, mods::arg<cCcD_GStts*>(args, 3),
                                mods::arg<cCcD_GStts*>(args, 4));
   if (!r && HammerShockBlocks(at, tg)) {
-    r = true;  // (ww/tp_hammer.cc)
+    r = true;  // (ww_link/ww_items/skull_hammer.cc)
   }
   if (!r && FireProbeBlocks(at, tg)) {
-    r = true;  // (ww/tp_magicarrows.cc)
+    r = true;  // (ww_link/ww_items/magic_arrows.cc)
   }
   if (!r && (IsGale(at) || IsTornado(at))) {
     cCcD_Stts* st = const_cast<cCcD_GObjInf*>(tg)->GetStts();
@@ -227,8 +227,8 @@ void OnNoHit(ModContext*, void* args, void* retval, void*) {
 }
 }  // namespace
 
-// one of the gust's TP colliders (ww/tp_shade_lessons.cc tells his lesson hits
-// apart)
+// one of the gust's TP colliders (ww_link/cutscenes/heros_shade_lessons.cc
+// tells his lesson hits apart)
 bool LeafGustObj(const cCcD_GObjInf* o) { return IsGale(o) || IsTornado(o); }
 
 // Lab ZM_DEV_GUSTTRACE=1: traces the hits TP's collision recorded on the gust's
@@ -364,7 +364,7 @@ void FanWindSph(const cXyz& center, f32 radius) {
 // in, in front of Link (WW or TP Link): a lit torch (fireWood2, switch 0x7D off
 // = lit), the propeller switch, a small pot, a Keese (wind action), a
 // bomb-flower-free control set (small key, Deku Nut: boomerang "carry" things
-// that must stay put) - spawn values as the ZM_DEV_GALE gallery (ww_body.inc),
+// that must stay put) - spawn values as the ZM_DEV_GALE gallery (body.inc),
 // placed along the gust's path (it starts 70 wide at his feet and widens to
 // ~280 over ~1500 units). Base distance ZM_DEV_LEAFGALLERY=1,dist (default
 // 330).
@@ -426,7 +426,7 @@ void BombLab() {
 }  // namespace
 
 // The leaf's lab switches (BombLab, ZM_DEV_LEAFTORNADO, ZM_DEV_LEAFGALLERY
-// above); called by tp_ring.cc's X / Y meter hook, spawning once 90 calls in.
+// above); called by item_ring.cc's X / Y meter hook, spawning once 90 calls in.
 void DekuleafLab() {
   BombLab();
   static int s_frames = 0;
@@ -529,7 +529,7 @@ HookAction OnSetAtTg(ModContext*, void* args, void*, void*) {
 
 // Hooks TP's AT / TG pair test (OnNoHit) and, for ZM_DEV_HITSETRACE, the hit
 // trace; a failed hook is only traced. Called once by InstallHooks
-// (hooks.cc).
+// (tp_player_hooks.cc).
 ModResult InstallDekuleafHooks(ModError* error) {
   (void)error;
   if (mods::hook::replace<CcNoHitAtTg>(OnNoHit) != MOD_OK) {

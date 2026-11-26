@@ -1,7 +1,7 @@
 // WW's parry against TP's enemies: the attack windows WW's enemies publish (tww
 // fopEn_enemy_c::setBtAttackData, initBt) worked out from TP's own enemy code
-// (tp_parry.cc). Read by WW Link's battle code (d_a_player_battle.inc via
-// ww_engine.inc ww_enemy_bt_*) and ww_parry.inc.
+// (parry.cc). Read by WW Link's battle code (d_a_player_battle.inc via
+// ww_engine_calls.inc ww_enemy_bt_*) and parry.inc.
 #ifndef ZELDAMIX_WW_LINK_MOVES_PARRY_H_
 #define ZELDAMIX_WW_LINK_MOVES_PARRY_H_
 
@@ -45,15 +45,15 @@ void TpParryLab(const fopAc_ac_c* link);
 const char* TpParryState(const fopAc_ac_c* enemy);
 // WW's parry move start aims (port rules in d_a_player_battle.inc): the enemy
 // where it is now; "behind it" = on its far side from Link (a spinning enemy's
-// facing means nothing). ww_parry.inc then re-aims the move every frame at
+// facing means nothing). parry.inc then re-aims the move every frame at
 // where the enemy is (ZmParryTrack).
 cXyz TpParryEnemyPos(const fopAc_ac_c* enemy);
 // Ganondorf's sword duel (B_GND on foot, stage D_MN09B): WW's own rules for the
-// Ganondorf fight (ww_parry.inc ZmParryGanon)
+// Ganondorf fight (parry.inc ZmParryGanon)
 bool TpParryGndDuel(const fopAc_ac_c* enemy);
 // Where its body is when that isn't over its feet (Ganondorf's attacks: his
 // animation carries him up to 2.5 m from his position); false: the middle of
-// its feet and eyes (ww_parry.inc ZmParryBody)
+// its feet and eyes (parry.inc ZmParryBody)
 bool TpParryBody(const fopAc_ac_c* enemy, cXyz* out);
 s16 TpParryEnemyFace(const fopAc_ac_c* enemy);  // enemy -> Link
 // Link -> enemy

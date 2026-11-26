@@ -9,7 +9,7 @@
 // carried Sol in Link's hands into the next stage (daAlink_c::setLastSceneMode
 // -> setForceGrab at create).
 //
-// WW Link lifts them with WW's grab (ww_grab.inc ZmWwLiftable). Here TP
+// WW Link lifts them with WW's grab (grab_and_lift.inc ZmWwLiftable). Here TP
 // Link's grab mirrors what he holds (mGrabItemAcKeep + TP's carry upper body,
 // so TP's own checks see a consistent carry), and when TP takes Link over
 // (events: doors, scene changes) TP Link keeps holding it instead of dropping
@@ -42,7 +42,7 @@ bool TpCarryObject(fopAc_ac_c* actor) {
 }
 
 // What TP Link's grab holds for WW Link (TP actors that ask getGrabActorID / TP
-// Link's grab flags): every TP actor he lifts (ww_grab.inc ZmWwLiftable:
+// Link's grab flags): every TP actor he lifts (grab_and_lift.inc ZmWwLiftable:
 // pots, rocks, bombs, statues, Sols, Ordon's cradle - Uli's carry tutorial,
 // chkPlayerCarryBasket) but the Helmasaur helmet, whose carry is its own (TP's
 // force grab)
@@ -292,7 +292,7 @@ void DevTraceOn(daAlink_c* alink) {
 }
 }  // namespace
 
-// Ball switches' balls: WW Link may lift these (ww_grab.inc ZmWwLiftable)
+// Ball switches' balls: WW Link may lift these (grab_and_lift.inc ZmWwLiftable)
 bool TpSwitchBall(fopAc_ac_c* actor) {
   if (!TpCarryObject(actor)) {
     return false;
@@ -392,9 +392,9 @@ bool TpForcePutPos(cXyz* pos) {
   return true;
 }
 
-// TP takes Link over (ww_grab.inc ZmGrabRelease) while he holds a TP carry
-// object: TP Link's grab (mirrored) keeps it - true = WW Link just lets go of
-// his hold, the actor stays carried.
+// TP takes Link over (grab_and_lift.inc ZmGrabRelease) while he holds a TP
+// carry object: TP Link's grab (mirrored) keeps it - true = WW Link just lets
+// go of his hold, the actor stays carried.
 bool TpGrabHandover(fopAc_ac_c* ww_held) {
   daAlink_c* alink = daAlink_getAlinkActorClass();
   if (alink == nullptr || !TpGrabShared(ww_held) ||

@@ -1,14 +1,14 @@
 // TP's scripted (JStudio) cutscenes - user (2026-10-22): TP Link plays them
-// himself, his own model, animations and items (hooks.cc TpHandoffReason
-// "scripted"). Lab tools for them (nothing runs without ZM_DEV_PLAYEVT /
-// ZM_DEV_CSAUTOA / the live tuning file ZM_DEV_LANTERN_FILE):
+// himself, his own model, animations and items (tp_player_hooks.cc
+// TpHandoffReason "scripted"). Lab tools for them (nothing runs without
+// ZM_DEV_PLAYEVT / ZM_DEV_CSAUTOA / the live tuning file ZM_DEV_LANTERN_FILE):
 //   ZM_DEV_PLAYEVT=name  orders TP's event 'name' (room / stage event list) a
 //                        second after he runs
 //   CSEVT=name,n         (tuning file) orders it again whenever n changes
 //   ZM_DEV_CSAUTOA=n     a pressed A every n frames during events (messages go
 //                        on by themselves) and a "cs: TP demo bck" trace of TP
 //                        Link's demo animations (timings for recordings)
-// Included in player_tu.cc inside namespace ww, after ww_cs_boss.inc.
+// Included in player_unit.cc inside namespace ww, after boss_demos.inc.
 namespace {
 // The event the lab orders (empty: none).
 char s_ct_evt[48] = {};

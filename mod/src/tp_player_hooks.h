@@ -1,5 +1,5 @@
-// Hooks on TP's player (hooks.cc): whether WW Link runs and is drawn this
-// frame, for the other modules that follow him.
+// Hooks on TP's player (tp_player_hooks.cc): whether WW Link runs and is drawn
+// this frame, for the other modules that follow him.
 #ifndef ZELDAMIX_TP_PLAYER_HOOKS_H_
 #define ZELDAMIX_TP_PLAYER_HOOKS_H_
 

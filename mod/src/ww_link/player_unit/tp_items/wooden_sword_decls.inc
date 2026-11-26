@@ -1,6 +1,6 @@
-// TP's Wooden Sword on WW Link (ww_wood.inc): what the vendored player code
-// calls (port rules). Included at the end of ww_engine.inc, inside namespace
-// ww.
+// TP's Wooden Sword on WW Link (wooden_sword.inc): what the vendored player
+// code calls (port rules). Included at the end of ww_engine_calls.inc, inside
+// namespace ww.
 class daPy_lk_c;
 // TP's Wooden Sword is the sword he carries (dItemNo_WOOD_STICK_e)
 bool ZmWoodSword();

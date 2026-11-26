@@ -1,5 +1,5 @@
 // TP's freezing and burning as WW Link (user 2026-10-17: WW's frozen / burning
-// look, TP's rules). Included in player_tu.cc after the player code, inside
+// look, TP's rules). Included in player_unit.cc after the player code, inside
 // namespace ww.
 //
 // TP (d_a_alink_damage.inc):
@@ -42,7 +42,7 @@
 // frame 7 and held with FREEZE_STATE (anim and hat stop), drawn in an ice tint;
 // break-out (no WW pose): WW's frozen-enemy shatter and the rest of the same
 // damage pose. Fire: WW's flames for TP's fire. Lava / freezing water: TP's
-// event with WW Link drawn (ww_puppet.inc) in WW's lava pose / frozen.
+// event with WW Link drawn (event_puppet.inc) in WW's lava pose / frozen.
 
 namespace {
 constexpr s16 kFreezeTime = 10;      // daAlinkHIO_damage_c0::m.mFreezeTime

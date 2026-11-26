@@ -1,7 +1,7 @@
 // TP's item show / hand-over and shop drink as WW Link (cutscene inventory C7
 // DEFAULT_TALK_XY, C8 grA ROLL_ROCK_CRASH, D8 Agitha, D9 SSDRINK; user picks
 // 2026-10-22: option A for both). TP keeps running them (TP procTradeItemOut /
-// procBottleDrink); WW Link, the event puppet (ww_puppet.inc), is drawn with
+// procBottleDrink); WW Link, the event puppet (event_puppet.inc), is drawn with
 // WW's own poses for them:
 //  - TP's ANM_TRADE_ITEM_PULL_OUT -> WW PRESENTATIONA (WW dProcPresent: a hand
 //    into his pouch, the item held out on his palm) at TP's frame scaled to
@@ -10,12 +10,12 @@
 //    sits on his palm ("PRESENT=up,fwd,side" tuning line); TP's prm0 1 makes no
 //    item: empty hand.
 //  - TP's ANM_BOTTLE_DRINK_START / DRINK / DRINK_END -> WW BINDRINKPRE /
-//    BINDRINKING / BINDRINKAFTER (his own bottle drink, ww_bottle.inc) with the
+//    BINDRINKING / BINDRINKAFTER (his own bottle drink, bottles.inc) with the
 //    WW HD bottle of TP's drink; TP's drink object (daObj_SSDrink_c follows TP
 //    Link's hand) is not drawn while he holds his.
 //  - X / Y with a TP trade item by one who takes it (TP orderTalk): TP's
 //    DEFAULT_TALK_XY event.
-// Included in player_tu.cc after ww_bottle.inc, inside namespace ww.
+// Included in player_unit.cc after bottles.inc, inside namespace ww.
 
 // PRESENT=up,fwd,side: the shown item from his palm (tuning)
 f32 g_zm_present_off[3] = {6.0f, 4.0f, 0.0f};
@@ -112,7 +112,7 @@ void ZmHoShowDrinkObj() {
 }
 }  // namespace
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's trade item / bottle drink
+// The puppet (event_puppet.inc procZmPuppet) on TP's trade item / bottle drink
 // procs: WW poses for TP's. False: neither (or TP Link still stepping back to
 // the partner: his walk).
 bool ZmPuppetHandoff(daPy_lk_c* b, int proc, int& cur) {
@@ -167,7 +167,7 @@ bool ZmPuppetHandoff(daPy_lk_c* b, int proc, int& cur) {
                tp == ::daAlink_c::ANM_BOTTLE_DRINK_NASTY) {
       ZmHoPose(b, cur, daPy_lk_c::ANM_BINDRINKAFTER, tp_frame, tp_len, 1.0f,
                b->m_HIO->mItem.mBottle.m.field_0x6C);
-      // WW's burp in the liquid's colour (ww_bottle.inc procZmBottleDrink)
+      // WW's burp in the liquid's colour (bottles.inc procZmBottleDrink)
       if (!s_ho_burp) {
         s_ho_burp = true;
         static const GXColor kRed = {0xC8, 0x00, 0x00, 0xFF},
@@ -198,7 +198,7 @@ bool ZmPuppetHandoff(daPy_lk_c* b, int proc, int& cur) {
   return false;
 }
 
-// After his puppet frame (ww_puppet.inc ZmPuppetFrame): TP's present item on
+// After his puppet frame (event_puppet.inc ZmPuppetFrame): TP's present item on
 // his palm, TP's drink object hidden while his bottle is out, his bottle put
 // away when TP's drink ends
 void ZmHandoffPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {

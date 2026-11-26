@@ -1,6 +1,6 @@
-// The Wind Waker player (zeldaret/tww daPy_lk_c, vendored under mod/ww/tww)
-// compiled into the mod inside namespace ww, bound to Dusklight's (TP's) engine
-// through compat/.
+// The Wind Waker player (zeldaret/tww daPy_lk_c, vendored under
+// mod/third_party/tww) compiled into the mod inside namespace ww, bound to
+// Dusklight's (TP's) engine through player_unit/.
 
 #include <chrono>
 #include <sys/stat.h>
@@ -9,19 +9,19 @@
 #include "ww_link/player_unit/engine/tp_engine_headers.h"
 #include "ww_link/ww_items/heros_charm.h"  // (the boss lab's progress trace)
 #include "JSystem/JKernel/JKRExpHeap.h"    // TP's game heap, for hosted actors
-#include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: ww_bomb.inc)
-// TP's chus (a yellow one fills the lantern: ww_bottle.inc)
+#include "d/d_bomb.h"  // TP's bombs (his bombs are TP's: bombs.inc)
+// TP's chus (a yellow one fills the lantern: bottles.inc)
 #include "d/actor/d_a_e_sm2.h"
 // TP's shop drinks (its oil fills the lantern)
 #include "d/actor/d_a_tag_ss_drink.h"
-#include "d/d_insect.h"               // TP's worm let out of his bottle
-#include "d/actor/d_a_tag_magne.h"    // TP's magnet surfaces (Iron Boots)
-#include "d/actor/d_a_mg_rod.h"       // TP's fishing rod actor (ww_rod.inc)
-#include "d/actor/d_a_spinner.h"      // TP's Spinner (ww_spinner.inc)
-#include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (ww_board.inc)
-#include "d/actor/d_a_horse.h"        // TP's Epona (ww_horse.inc)
-#include "d/actor/d_a_npc_kolin.h"    // Colin's no-ride talk (ww_horse.inc)
-#include "d/d_camera.h"               // the boss lab steering (ww_boss_lab.inc)
+#include "d/d_insect.h"             // TP's worm let out of his bottle
+#include "d/actor/d_a_tag_magne.h"  // TP's magnet surfaces (Iron Boots)
+#include "d/actor/d_a_mg_rod.h"     // TP's fishing rod actor (fishing_rod.inc)
+#include "d/actor/d_a_spinner.h"    // TP's Spinner (spinner.inc)
+#include "d/actor/d_a_obj_iceleaf.h"  // TP's ice leaf (snowboard.inc)
+#include "d/actor/d_a_horse.h"        // TP's Epona (epona.inc)
+#include "d/actor/d_a_npc_kolin.h"    // Colin's no-ride talk (epona.inc)
+#include "d/d_camera.h"               // the boss lab steering (boss_lab.inc)
 #include "d/actor/d_a_b_ob.h"         // (the boss lab: Morpheel)
 #include "d/actor/d_a_b_ds.h"         // (the boss lab: Stallord)
 #include "d/actor/d_a_b_yo.h"         // (the boss lab: Blizzeta)
@@ -31,41 +31,44 @@
 #include "d/actor/d_a_b_mgn.h"        // (the boss lab: Beast Ganon)
 #include "d/actor/d_a_b_gm.h"         // (the boss lab: Armogohma)
 #include "m_Do/m_Do_controller_pad.h"
-#include "d/actor/d_a_crod.h"     // TP's Dominion Rod light ball (ww_crod.inc)
-#include "d/actor/d_a_cstatue.h"  // its statues
-#include "d/actor/d_a_demo_item.h"    // the item he gets (ww_puppet.inc)
-#include "d/actor/d_a_tbox.h"         // the chest he opens (ww_puppet.inc)
-#include "d/actor/d_a_obj_swchain.h"  // TP's chain switches (ww_sw_swchain.inc)
-#include "d/actor/d_a_obj_yobikusa.h"  // TP's call grass (ww_whistle.inc)
-#include "d/actor/d_a_npc_tk.h"        // TP's hawk (ww_whistle.inc)
-#include "d/actor/d_a_e_gob.h"         // TP's Dangoro (ww_goroncatch.inc lab)
-#include "d/actor/d_a_obj_gra2.h"      // TP's trail Gorons (ww_goroncatch.inc)
-#include "d/actor/d_a_cow.h"       // TP's goats and cows (ww_goroncatch.inc)
-#include "d/d_com_inf_actor.h"     // (dComIfGoat_GetThrow)
-#include "f_op/f_op_actor_iter.h"  // (ww_whistle.inc lab)
-// TP's clothes change as its menu does it (ww_body.inc lab)
+// TP's Dominion Rod light ball (dominion_rod.inc)
+#include "d/actor/d_a_crod.h"
+#include "d/actor/d_a_cstatue.h"       // its statues
+#include "d/actor/d_a_demo_item.h"     // the item he gets (event_puppet.inc)
+#include "d/actor/d_a_tbox.h"          // the chest he opens (event_puppet.inc)
+#include "d/actor/d_a_obj_swchain.h"   // TP's chain switches (switch_chain.inc)
+#include "d/actor/d_a_obj_yobikusa.h"  // TP's call grass (call_grass.inc)
+#include "d/actor/d_a_npc_tk.h"        // TP's hawk (call_grass.inc)
+#include "d/actor/d_a_e_gob.h"         // TP's Dangoro (goron_catch.inc lab)
+#include "d/actor/d_a_obj_gra2.h"      // TP's trail Gorons (goron_catch.inc)
+#include "d/actor/d_a_cow.h"           // TP's goats and cows (goron_catch.inc)
+#include "d/d_com_inf_actor.h"         // (dComIfGoat_GetThrow)
+#include "f_op/f_op_actor_iter.h"      // (call_grass.inc lab)
+// TP's clothes change as its menu does it (body.inc lab)
 #include "d/d_meter2_info.h"
-#include "d/actor/d_a_tag_mhint.h"  // TP's Midna hint tags (ww_midnacall.inc)
-#include "d/actor/d_a_midna.h"      // Midna's transform checks (ww_wolf.inc)
+#include "d/actor/d_a_tag_mhint.h"  // TP's Midna hint tags (midna_call.inc)
+#include "d/actor/d_a_midna.h"  // Midna's transform checks (wolf_transform.inc)
 #include "d/d_meter2.h"
-#include "d/d_meter2_draw.h"  // (TP's Z button alpha: ww_wolf.inc)
-// ww/tp_wolf.cc: Dusklight's Quick Transform setting (ww_wolf.inc)
+#include "d/d_meter2_draw.h"  // (TP's Z button alpha: wolf_transform.inc)
+// ww_link/tp_world/wolf_transform.cc: Dusklight's Quick Transform setting
+// (wolf_transform.inc)
 namespace zm {
 bool WwQuickTransformOn();
-// ww/tp_wolf.cc: Dusklight's Fast Iron Boots setting (ww_bootswater.inc).
+// ww_link/tp_world/wolf_transform.cc: Dusklight's Fast Iron Boots setting
+// (iron_boots_underwater.inc).
 bool WwFastIronBootsOn();
 }  // namespace zm
-// TP's Master Sword pedestals (ww_cs_pedestal.inc)
+// TP's Master Sword pedestals (master_sword_pedestal.inc)
 #include "d/actor/d_a_tag_Lv6Gate.h"
 #include "d/actor/d_a_tag_kmsg.h"
-// Argorok: TP's Clawshot hang on him (ww_hookactor.inc)
+// Argorok: TP's Clawshot hang on him (hookshot_on_actors.inc)
 #include "d/actor/d_a_b_dr.h"
 #include "d/actor/d_a_e_ph.h"   // Peahats (dev trace)
 #include "d/actor/d_a_grass.h"  // TP's grass (lab ZM_DEV_GRASS)
 #include "d/actor/d_grass.h"
-#include "d/actor/d_a_e_mk.h"  // Ook (ww_mini_lab.inc)
-#include "d/actor/d_a_e_dt.h"  // the Deku Toad (ww_mini_lab.inc)
-#include "d/actor/d_a_b_tn.h"  // Darknut (ww_mini_lab.inc)
+#include "d/actor/d_a_e_mk.h"  // Ook (miniboss_lab.inc)
+#include "d/actor/d_a_e_dt.h"  // the Deku Toad (miniboss_lab.inc)
+#include "d/actor/d_a_b_tn.h"  // Darknut (miniboss_lab.inc)
 #include "tp_player_hooks.h"
 #include "ww_link/audio/sound.h"
 #include "ww_link/tp_bridge.h"
@@ -91,9 +94,9 @@ bool WwFastIronBootsOn();
 #define DEMO_SELECT(DEMO, RETAIL) (RETAIL)
 
 namespace zm {
-// link/hd_link.cc (ww_lantern.inc)
+// hd_link.cc (lantern.inc)
 void LanternLightSet(bool on, const float* flame, const float* at);
-// link/hd_link.cc (ZM_DEV_MATDUMP)
+// hd_link.cc (ZM_DEV_MATDUMP)
 void DevMatDump(J3DModelData* data, const char* who);
 }  // namespace zm
 namespace ww {
@@ -109,62 +112,66 @@ namespace ww {
 #include "third_party/tww/include/d_a_arrow.h"
 // WW's hookshot (ww::daHookshot_c), before the player uses it
 #include "third_party/tww/include/d_a_hookshot.h"
-// ww_grab.inc: TP Link's lift rule
+// grab_and_lift.inc: TP Link's lift rule
 bool ZmWwLiftable(daPy_lk_c* link, fopAc_ac_c* actor);
-// ww_grab.inc: TP's carry classes as WW's status bits
+// grab_and_lift.inc: TP's carry classes as WW's status bits
 BOOL ZmGrabStts(fopAc_ac_c* actor, u32 ww_mask);
-// ww_grab.inc: TP Link lifts heavy loads without gloves
+// grab_and_lift.inc: TP Link lifts heavy loads without gloves
 bool ZmGrabNoGlove(fopAc_ac_c* actor);
-// ww_grab.inc: TP's heavy load in WW's heavy carry pose
+// grab_and_lift.inc: TP's heavy load in WW's heavy carry pose
 BOOL ZmGrabSpecialHeavy(daPy_lk_c* link);
-// ww_grab.inc: TP's carry controls (Place / Throw)
+// grab_and_lift.inc: TP's carry controls (Place / Throw)
 BOOL ZmCarryNextAction(daPy_lk_c* link);
-// ww_grab.inc: TP's throw values
+// grab_and_lift.inc: TP's throw values
 void ZmTpGrabThrow(daPy_lk_c* link, fopAc_ac_c* held);
-f32 ZmCarrySpeed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
-// ww_bomb.inc: his bomb is TP's
+// grab_and_lift.inc: TP's slow carry
+f32 ZmCarrySpeed(daPy_lk_c* link, f32 speed);
+// bombs.inc: his bomb is TP's
 fopAc_ac_c* ZmTpBombCreate(daPy_lk_c* link, int btn);
-// ww_bomb.inc: the bombs left of the item on button `btn`; one of them used;
+// bombs.inc: the bombs left of the item on button `btn`; one of them used;
 // as many of his bombs out as TP allows (3, bomblings 2).
-int ZmBombNum(int btn);     // ww_bomb.inc
-void ZmBombUse(int btn);    // ww_bomb.inc
-bool ZmBombsFull(int btn);  // ww_bomb.inc
-// ww_bomb.inc: at the start of his execute, starts a queued bomb put-down.
-void ZmBombPutStart(daPy_lk_c* link);  // ww_bomb.inc
-f32 ZmTpBombDamage();                  // ww_bomb.inc: TP's bomb damage on him
-// ww_sw_swchain.inc: R takes a TP chain switch
+int ZmBombNum(int btn);     // bombs.inc
+void ZmBombUse(int btn);    // bombs.inc
+bool ZmBombsFull(int btn);  // bombs.inc
+// bombs.inc: at the start of his execute, starts a queued bomb put-down.
+void ZmBombPutStart(daPy_lk_c* link);  // bombs.inc
+f32 ZmTpBombDamage();                  // bombs.inc: TP's bomb damage on him
+// switch_chain.inc: R takes a TP chain switch
 bool ZmSwchainCheck(daPy_lk_c* link);
-// ww_whistle.inc: A picks a reed of TP's call grass
+// call_grass.inc: A picks a reed of TP's call grass
 bool ZmWhistleCheck(daPy_lk_c* link);
-// ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
+// item_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
 bool ZmTradeTalk(daPy_lk_c* link);
-// ww_goroncatch.inc: TP's Goron side move / "Grab" catch
+// goron_catch.inc: TP's Goron side move / "Grab" catch
 bool ZmGoroncatchCheck(daPy_lk_c* link);
-// ww_cs_pedestal.inc: TP's "Strike" at the Master Sword pedestal
+// master_sword_pedestal.inc: TP's "Strike" at the Master Sword pedestal
 bool ZmPedestalCheck(daPy_lk_c* link);
-// ww_cs_pedestal.inc: his shield on his back with his sword out (TP)
+// master_sword_pedestal.inc: his shield on his back with his sword out (TP)
 bool ZmShieldBack(daPy_lk_c* link);
-// ww_cs_pedestal.inc: TP's "Strike" shown this frame (not WW's jump label)
+// master_sword_pedestal.inc: TP's "Strike" shown this frame (not WW's jump
+// label)
 bool ZmPedestalStrike();
-// ww_sw_turn.inc: TP's push/pull wall within reach
+// switch_turn.inc: TP's push/pull wall within reach
 bool ZmPushWallNear(daPy_lk_c* link);
-BOOL ZmFreezeCheck(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
-// ww_freezefire.inc: TP's ice blows
+BOOL ZmFreezeCheck(daPy_lk_c* link);  // freeze_and_burn.inc: TP's freezing ice
+// freeze_and_burn.inc: TP's ice blows
 BOOL ZmFreezeHit(daPy_lk_c* link, int spl);
-// ww_freezefire.inc: a TP hit of ice material (dCcD_MTRL_ICE).
-bool ZmTpIceHit(::dCcD_GObjInf* g);   // ww_freezefire.inc
-bool ZmTpFireHit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
-bool ZmTpElecHit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
-// ww_elec.inc, his electric damage as TP's procElecDamage runs it: its event
-// (as TP orders it); its start (returns the time held); its end (0 thrown, 1
-// he stands again, 2 he swims again); its start while swimming.
-bool ZmElecEvent(daPy_lk_c* link);             // ww_elec.inc
-s16 ZmElecStart(daPy_lk_c* link, bool sword);  // ww_elec.inc
-int ZmElecEnd(daPy_lk_c* link);                // ww_elec.inc
-void ZmElecSwim(daPy_lk_c* link);              // ww_elec.inc
-// ww_ledge.inc: no ledge catch from a slide (TP)
+// freeze_and_burn.inc: a TP hit of ice material (dCcD_MTRL_ICE).
+bool ZmTpIceHit(::dCcD_GObjInf* g);   // freeze_and_burn.inc
+bool ZmTpFireHit(::dCcD_GObjInf* g);  // freeze_and_burn.inc: TP's fire blows
+// electric_damage.inc: TP's electric blows
+bool ZmTpElecHit(::dCcD_GObjInf* g);
+// electric_damage.inc, his electric damage as TP's procElecDamage runs it: its
+// event (as TP orders it); its start (returns the time held); its end (0
+// thrown, 1 he stands again, 2 he swims again); its start while swimming.
+bool ZmElecEvent(daPy_lk_c* link);             // electric_damage.inc
+s16 ZmElecStart(daPy_lk_c* link, bool sword);  // electric_damage.inc
+int ZmElecEnd(daPy_lk_c* link);                // electric_damage.inc
+void ZmElecSwim(daPy_lk_c* link);              // electric_damage.inc
+// ledge_catch.inc: no ledge catch from a slide (TP)
 BOOL ZmTpHangCatch(daPy_lk_c* link, f32 drop);
-// ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
+// iron_boots_magnets.inc: X on a magnetic wall/ceiling falls off immediately
+// (TP)
 bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #include "third_party/tww/src/d_a_player_main.cpp"
 #include "third_party/tww/src/d_a_player.cpp"
@@ -175,7 +182,7 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 // what his arrows need from WW's engine, in TP's terms
 #include "ww_link/player_unit/ww_items/arrows.inc"
 #include "third_party/tww/src/d_a_arrow.cpp"  // his arrows
-// his magic arrows' WW effects (hosted: ww_actors.inc)
+// his magic arrows' WW effects (hosted: hosted_item_actors.inc)
 #include "third_party/tww/include/d_a_arrow_iceeff.h"
 #include "third_party/tww/include/d_a_arrow_lighteff.h"
 #include "third_party/tww/src/d_a_arrow_iceeff.cpp"
@@ -195,7 +202,7 @@ bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #undef l_at_cps_src
 // his Grappling Hook in TP (stand-ins, TP target search)
 #include "ww_link/player_unit/ww_items/grappling_hook_pre.inc"
-// his Grappling Hook (hosted: ww_actors.inc)
+// his Grappling Hook (hosted: hosted_item_actors.inc)
 #include "third_party/tww/src/d_a_himo2.cpp"
 #include "ww_link/player_unit/ww_items/grappling_hook.inc"
 // his grab / carry of TP actors (TP's force grab: hookshot catch)

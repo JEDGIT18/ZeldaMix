@@ -1,9 +1,10 @@
-// A caught Goron drawn over WW Link's hands (ww/compat/ww_goroncatch.inc
-// ZmGcHold): TP places it at TP Link's hands - the trail Goron in
-// daObj_GrA_c::calcCatchPos (drawn moved in its setMtx), Dangoro in its execute
-// (glab) - and there it stays for everything else (its collision, TP's throw
-// camera, the magnet arena's tilt); only its model is drawn where WW Link holds
-// it, back on TP's place by the release, so TP's throw is TP's.
+// A caught Goron drawn over WW Link's hands
+// (ww_link/player_unit/tp_world/goron_catch.inc ZmGcHold): TP places it at TP
+// Link's hands - the trail Goron in daObj_GrA_c::calcCatchPos (drawn moved in
+// its setMtx), Dangoro in its execute (glab) - and there it stays for
+// everything else (its collision, TP's throw camera, the magnet arena's tilt);
+// only its model is drawn where WW Link holds it, back on TP's place by the
+// release, so TP's throw is TP's.
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
 #include "ww_link/player_unit/engine/tp_engine_headers.h"

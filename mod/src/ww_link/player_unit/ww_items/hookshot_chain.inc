@@ -1,6 +1,6 @@
 // His hookshot's chain (tww d_a_hookshot.cpp daHookshot_shape::draw), inside
-// namespace ww, included in player_tu.cc before the hookshot's code. tww draws
-// each chain link from geometry, a texture and a material display list
+// namespace ww, included in player_unit.cc before the hookshot's code. tww
+// draws each chain link from geometry, a texture and a material display list
 // extracted from the GameCube game binary (not in the source; can't be shipped;
 // Wind Waker HD's cking.rpx doesn't keep them in that layout either). The
 // links' placement and spin are tww's; the link itself is rebuilt here: a thick

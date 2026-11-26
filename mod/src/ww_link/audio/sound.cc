@@ -1,6 +1,6 @@
 // Wind Waker Link's sounds, played natively through TP's audio engine (JAudio2)
 // from Wind Waker HD's own sound data (copied into the HD cache by
-// hd/convert.cc CopyWwAudio): WW's sound table and instrument banks
+// wwhd_converter/convert.cc CopyWwAudio): WW's sound table and instrument banks
 // (JaiInit.aaf), its sound-effect sequence (se.bms) and wave archives (*.aw).
 //
 // Each WW sound effect is a small program in the sound-effect sequence. This
@@ -1480,10 +1480,10 @@ struct LinkAudioState {
 }  // namespace
 
 // Starts loading the sound data in the background (when his body is created,
-// ww_body.inc).
+// body.inc).
 void WwSoundPreload() { StartLoading(); }
 
-// ---- game thread API (ww_engine.inc / ww_anime_sound.inc) ----
+// ---- game thread API (ww_engine_calls.inc / anim_sounds.inc) ----
 
 // Starts WW sound `id` (JAI startSoundActor + the SE manager's port setup);
 // returns its handle, 0 if none. Sustained sounds (no 0xC00 bits) must be
@@ -1785,7 +1785,7 @@ void WwVoice(u32 voice, const Vec* pos, s8 reverb) {
     }
     const u32 se = ids[WwRand() % static_cast<u32>(n)];
     g_voice = WwSeStart(se, pos, 0, reverb);
-    // dev (ww/tp_voices.cc proofs)
+    // dev (ww_link/audio/tp_link_voices.cc proofs)
     static const bool kDevVoiceTraceOn =
         std::getenv("ZM_DEV_VOICETRACE") != nullptr;
     if (kDevVoiceTraceOn) {

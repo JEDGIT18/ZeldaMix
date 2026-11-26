@@ -1,9 +1,10 @@
 // Wind Waker's Link demo animations (WW dProcTool's LkD00 / LkD01 archive) for
-// WW Link in TP's events, shared by the cutscene work (ww_cs_pedestal.inc: the
-// Master Sword pull at TP's pedestal; others may add theirs). The converter
-// (hd/convert.cc kLkdPrefixes) writes the wanted ones to lkd/<name>.bck from
-// the player's Wind Waker HD dump; nothing of the game is in the repository.
-// Included in player_tu.cc inside namespace ww.
+// WW Link in TP's events, shared by the cutscene work
+// (master_sword_pedestal.inc: the Master Sword pull at TP's pedestal; others
+// may add theirs). The converter (wwhd_converter/convert.cc kLkdPrefixes)
+// writes the wanted ones to lkd/<name>.bck from the player's Wind Waker HD
+// dump; nothing of the game is in the repository. Included in player_unit.cc
+// inside namespace ww.
 
 // A WW demo animation by name (converted from LkD00 / LkD01: lkd/<name>.bck),
 // loaded once into his resource heap. nullptr: not converted.

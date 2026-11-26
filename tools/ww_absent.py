@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generates mod/src/ww/compat/ww_absent.gen.inc: stand-ins for absent WW types.
+"""Generates ww_absent.gen.inc: stand-ins for absent WW types.
 
-The fragment holds inert stand-ins (inside namespace ww) for Wind Waker actors
-and systems that don't exist in Twilight Princess (the ship, Bokoblins, ...).
+Output: mod/src/ww_link/player_unit/engine/ww_absent.gen.inc. The fragment
+holds inert stand-ins (inside namespace ww) for Wind Waker actors and systems
+that don't exist in Twilight Princess (the ship, Bokoblins, ...).
 Each class keeps the member function names from its zeldaret/tww header; every
 method accepts any arguments and returns a neutral value. The player code
 reaches these only through pointers that are always NULL in TP

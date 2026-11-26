@@ -3,7 +3,7 @@
 // daPy_py_c::setRollJump(speedH, speedV, angle) on TP Link
 // (daAlink_c::setRollJump: stores them + ERFLG0_UNK_100, which TP Link's
 // checkNextAction turns into procRollJumpInit when he stands). TP Link's code
-// doesn't run while WW Link plays: he launches himself (ww_cannon.inc
+// doesn't run while WW Link plays: he launches himself (cannons.inc
 // procZmRollJump); otherwise TP's own code runs.
 
 #include "mod.h"

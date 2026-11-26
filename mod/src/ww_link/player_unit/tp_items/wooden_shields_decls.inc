@@ -1,5 +1,5 @@
-// TP's wooden shields on WW Link (ww_tpshield.inc): what the vendored player
-// code and ww_body.inc call. Included at the end of ww_engine.inc, inside
+// TP's wooden shields on WW Link (wooden_shields.inc): what the vendored player
+// code and body.inc call. Included at the end of ww_engine_calls.inc, inside
 // namespace ww.
 class daPy_lk_c;
 // TP's Ordon Shield or Wooden Shield equipped (TP checkWoodShieldEquip)

@@ -547,7 +547,7 @@ bool CharmBossInfo(fopAc_ac_c* a, CharmBoss* o) {
   }
 }
 
-// lab ZM_DEV_CHARMPOKE (tp_charm.cc): one more step of a fight's own TP
+// lab ZM_DEV_CHARMPOKE (heros_charm.cc): one more step of a fight's own TP
 // counter (to watch the bar follow it without playing the fight): Diababa a
 // tentacle's health to 0, then her stun count; Dangoro one more lava fall
 void CharmBossPoke(fopAc_ac_c* a) {

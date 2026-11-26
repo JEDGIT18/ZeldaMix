@@ -1,6 +1,6 @@
 // The WW item ring (user design 2026-10-23, memory zeldamix-ww-ring): Wind
 // Waker-only items on a second page of TP's item ring (d_menu_ring.cpp), API in
-// ww/zm_ww_ring.h.
+// ww_link/ww_items/item_ring.h.
 //
 // Pages: Z (TP's ring doesn't use Z: d_menu_ring.cpp reads stick, L, X, Y, R,
 // A, B, up / down) flips the open ring between TP's items and the WW items: the
@@ -21,12 +21,12 @@
 // clears the button). Ownership = TP's own "item got" bit of that number
 // (dComIfGs_onItemFirstBit), single bits.
 //
-// Look: TP's ring, with Wind Waker HD's own icons (hd/item_icons.cc: 48x48 CI8
-// converted from the dump into icons/*.bti; the arrows without WWHD's tile,
-// user pick) put where TP reads its icons (dMeter2Info_readItemTexture: ring, X
-// / Y HUD, explanations), the item names (TP's message ids 0x165 + item would
-// be other text) and, on A, TP's info window with WW's own item text
-// (icons/*.txt from WWHD's messages).
+// Look: TP's ring, with Wind Waker HD's own icons
+// (wwhd_converter/item_icons.cc: 48x48 CI8 converted from the dump into
+// icons/*.bti; the arrows without WWHD's tile, user pick) put where TP reads
+// its icons (dMeter2Info_readItemTexture: ring, X / Y HUD, explanations), the
+// item names (TP's message ids 0x165 + item would be other text) and, on A,
+// TP's info window with WW's own item text (icons/*.txt from WWHD's messages).
 //
 // Magic arrows: R on Fire / Ice / Light Arrows combines it with the bow on X /
 // Y exactly as TP combines bombs (setMixItem: select = the arrow's slot, mix =
@@ -111,7 +111,7 @@ struct RingItemInfo {
   const char* name;  // Wind Waker's name for it (ring label)
   const char* icon;  // icons/<icon>.bti
 };
-// The WW ring items, in WwRingItem order (zm_ww_ring.h).
+// The WW ring items, in WwRingItem order (item_ring.h).
 constexpr RingItemInfo kInfo[kRingCount] = {
     {"deku_leaf", "Deku Leaf", "ww_deku_leaf"},
     {"skull_hammer", "Skull Hammer", "ww_skull_hammer"},
@@ -130,7 +130,7 @@ int g_page = 0;  // 0 TP's items, 1 the WW items (while a ring is up)
 // the page the ring reopens on (user picks 2026-10-30: last page used, kept
 // across save and reload): one bit of the save's dSv_player_status_a_c::unk29
 // (0x1D), which TP zeroes on a new game and never reads; bit 0 is Switch Link's
-// (ww_linkswitch.inc), bit 1 is this
+// (link_switch.inc), bit 1 is this
 u8& PageSaveByte() {
   return g_dComIfG_gameInfo.info.getPlayer().getPlayerStatusA().unk29;
 }
@@ -197,7 +197,7 @@ const std::vector<u8>& Icon(const char* name) {
 const char* IconNameOf(int item_no) {
   const int ri = RingItemOfNumber(item_no);
   // the Hero's Charm: WWHD's gold mask while worn, its black-eyed one when not
-  // (user pick 2026-11-02; ww/tp_charm.cc)
+  // (user pick 2026-11-02; ww_link/ww_items/heros_charm.cc)
   if (ri == kRingHerosCharm && !HerosCharmWorn()) {
     return "ww_heros_charm_off";
   }
@@ -931,7 +931,7 @@ void LabItems();
 HookAction OnMeterMoveXy(ModContext*, void* args, void*, void*) {
   dMeter2_c* m = mods::arg<dMeter2_c*>(args, 0);
   LabItems();
-  DekuleafLab();  // (ww/tp_dekuleaf.cc: ZM_DEV_LEAFGALLERY)
+  DekuleafLab();  // (ww_link/ww_items/deku_leaf.cc: ZM_DEV_LEAFGALLERY)
   for (int i = 0; i < 2; ++i) {
     const int a = WwRingArrow(i);
     if (a != g_last_arrow[i]) {
@@ -1035,7 +1035,7 @@ void LabItems() {
 }
 
 // ZM_DEV_WWITEMS_X / _Y=name: that item on X / Y (item tests without the ring),
-// 60 frames in: after ZM_DEV_ITEM's TP items (ww_body.inc, when Link is
+// 60 frames in: after ZM_DEV_ITEM's TP items (body.inc, when Link is
 // controllable), which would take the button back
 void LabItemsXy() {
   static int s_frames = 0;
@@ -1064,7 +1064,7 @@ void LabItemsXy() {
 
 }  // namespace
 
-// ---- API (zm_ww_ring.h) ----
+// ---- API (item_ring.h) ----
 bool WwItemOwned(int item) {
   return item >= 0 && item < kRingCount &&
          dComIfGs_isItemFirstBit(static_cast<u8>(kTpRingItem0 + item)) != 0;

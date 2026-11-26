@@ -1,6 +1,7 @@
 // TP's electric damage as WW Link (ENDFIX 2026-11-24): TP's rules and timing,
 // WW's shock (procElecDamage: its DAMBIRI pose, thunder particles, sound,
-// voice). Included in player_tu.cc after the player code, inside namespace ww.
+// voice). Included in player_unit.cc after the player code, inside namespace
+// ww.
 //
 // TP (d_a_alink_damage.inc): a blow of dCcD_MTRL_ELECTRIC (Temple of Time's
 // gate, Bari, Puppet Zelda's ball, :743) or a sword swing that meets an
@@ -10,7 +11,7 @@
 // :1750) thrown along the blow if he is in the air or the blow's class is large
 // / huge, else he stands (or swims) again. WW reads the attack class 11 for it,
 // which no TP blow has (TP's 11 is a guard break), so he was only knocked back.
-// TP actors that ask checkElecDamage: ww_tproll.inc (his TP proc).
+// TP actors that ask checkElecDamage: roll_rules.inc (his TP proc).
 namespace {
 bool s_elec_cam = false;    // the camera stopped by it
 bool s_elec_large = false;  // TP's large / huge attack class: thrown
@@ -91,7 +92,7 @@ s16 ZmElecStart(daPy_lk_c* b, bool sword) {
   s_elec_release = 0;
   s_elec_owner = a != nullptr ? fopAcM_GetID(a) : fpcM_ERROR_PROCESS_ID_e;
   // (WW's shock line 44 has no sound known: the one TP Link's shock voice plays
-  // as, tp_voices.cc)
+  // as, tp_link_voices.cc)
   b->voiceStart(2);
   ::zm::Dev("elec: shocked{} ({}, {}) at ({:.0f}, {:.0f}, {:.0f})",
             sword ? " by his own blow" : "", s_elec_large ? "large" : "small",
@@ -138,7 +139,7 @@ int ZmElecEnd(daPy_lk_c* b) {
   return 1;
 }
 
-// the shock's event is his (hooks.cc handoff: WwBodyOwnEvent), to the
+// the shock's event is his (tp_player_hooks.cc handoff: WwBodyOwnEvent), to the
 // frames it ends in - not another event that came first (TP runs that one, the
 // watch below lets the shock go)
 bool ZmElecOwnEvent(const daPy_lk_c* b) {
@@ -147,8 +148,8 @@ bool ZmElecOwnEvent(const daPy_lk_c* b) {
          ZmElecEventEnds();
 }
 
-// Dying of it (hooks.cc handoff "dead"): TP's checkDeadAction waits for the
-// event's end (checkEventRun) and for the throw to be over (not in
+// Dying of it (tp_player_hooks.cc handoff "dead"): TP's checkDeadAction waits
+// for the event's end (checkEventRun) and for the throw to be over (not in
 // PROC_LARGE_DAMAGE / _WALL, nor on the ground of it: TP Link dies once its
 // get-up ends). Handed to TP in the middle of it the event had no one left to
 // end it: the game stood still.
@@ -165,9 +166,10 @@ bool ZmElecHoldsDeath(const daPy_lk_c* b) {
           b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_WALL_e);
 }
 
-// Every frame of TP Link's execute, once it is known who runs him (hooks.cc):
-// however the shock was cut short (TP took him over, another proc, no body, a
-// new scene's Link), its event ends and the camera goes on
+// Every frame of TP Link's execute, once it is known who runs him
+// (tp_player_hooks.cc): however the shock was cut short (TP took him over,
+// another proc, no body, a new scene's Link), its event ends and the camera
+// goes on
 void ZmElecWatch(::daAlink_c* a, daPy_lk_c* b, bool ww_ran) {
   if (s_elec_thrown &&
       (b == nullptr ||

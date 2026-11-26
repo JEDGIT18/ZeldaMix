@@ -208,7 +208,7 @@ BOOL daPy_lk_c::checkNextActionGrab() {
     if (grab_actor == NULL) {
         return false;
     }
-    return ZmCarryNextAction(this); // [zeldamix] TP's carry controls (ww_grab.inc)
+    return ZmCarryNextAction(this); // [zeldamix] TP's carry controls (grab_and_lift.inc)
 
     int iVar3 = checkGrabBarrelSearch(0);
     if (ZmGrabStts(grab_actor, fopAcStts_UNK10000_e) && !ZmGrabSpecialHeavy(this)) {
@@ -572,7 +572,7 @@ BOOL daPy_lk_c::procGrabThrow() {
         grab_actor->current.angle.y = shape_angle.y;
         grab_actor->speedF = m_HIO->mGrab.m.field_0x84;
         grab_actor->speed.y = m_HIO->mGrab.m.field_0x88;
-        ZmTpGrabThrow(this, grab_actor); // [zeldamix] TP's throw (ww_grab.inc)
+        ZmTpGrabThrow(this, grab_actor); // [zeldamix] TP's throw (grab_and_lift.inc)
         dComIfGp_getCamera(mCameraInfoIdx)->mCamera.ForceLockOn(mActorKeepGrab.getActor()); // [zeldamix] TP's camera takes the actor
         if (ZmGrabStts(grab_actor, fopAcStts_UNK10000_e)) {
             voiceStart(18);

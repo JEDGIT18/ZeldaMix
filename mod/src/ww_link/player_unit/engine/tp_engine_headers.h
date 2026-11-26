@@ -63,7 +63,7 @@
 #include "ww_link/player_unit/engine/ww_jgeometry.h"
 // the WW item ring: its TP item numbers (sheets/items.json) and X / Y value
 #include "ww_link/ww_items/item_ring.h"
-// the Hero's Shade lessons: his gift shown (ww_cs_shade.inc)
+// the Hero's Shade lessons: his gift shown (heros_shade_demos.inc)
 #include "ww_link/cutscenes/heros_shade_lessons.h"
 
 #endif  // ZELDAMIX_WW_LINK_PLAYER_UNIT_ENGINE_TP_ENGINE_HEADERS_H_

@@ -1,6 +1,6 @@
 // TP's throw damage as WW Link (user 2026-10-18): TP actors call
 // daPy_py_c::setThrowDamage(angle, speedH, speedV, damage, anyTime, kind)
-// (tp_throwdmg.cc hands it here). TP (d_a_alink_damage.inc checkDamageAction):
+// (throw_damage.cc hands it here). TP (d_a_alink_damage.inc checkDamageAction):
 // anyTime (ERFLG0_UNK_40) applies even during an event, otherwise (UNK_80) only
 // when none runs (checkEventRun); kind 1 = commonFallInit(4) (a fall), 2 =
 // procOctaIealSpitInit (spat out), else procCoLargeDamageInit(-3): flight along
@@ -15,9 +15,9 @@
 // (MODE_JUMP -> checkPlayerFly, FLG1_THROW_DAMAGE -> checkThrowDamage: the
 // Goron waits for him to land before it decides, TP's camera follows the throw)
 // is mirrored on TP Link. A thrower's demo camera (the trail Goron's) starts an
-// event right after: his flight stays his (hooks.cc handoff:
+// event right after: his flight stays his (tp_player_hooks.cc handoff:
 // WwBodyOwnEvent) until he is back up.
-// Included in player_tu.cc after the player code, inside namespace ww.
+// Included in player_unit.cc after the player code, inside namespace ww.
 
 namespace {
 // The last setThrowDamage request (`req`: waiting for his next frame), its
@@ -38,7 +38,7 @@ struct ZmThrowDamage {
 ZmThrowDamage s_td;
 }  // namespace
 
-// TP's setThrowDamage for him (tp_throwdmg.cc): keeps the request for
+// TP's setThrowDamage for him (throw_damage.cc): keeps the request for
 // ZmThrowDamagePre and marks TP Link flying at once.
 void ZmThrowDamageRequest(s16 angle, f32 h, f32 v, int damage, int any_time,
                           int kind) {
@@ -71,10 +71,10 @@ static bool ZmThrowProc(const daPy_lk_c* b) {
          b->mCurProc == daPy_lk_c::daPyProc_LARGE_DAMAGE_WALL_e;
 }
 
-// His flight is his, not TP Link's, while a thrower's event runs (hooks.cc
-// handoff) - until he is up: WW's get-up then waits for the event's end
-// (procLargeDamageUp: dComIfGp_evmng_cutEnd), and the rest of the event (the
-// trail Goron's talk) is TP Link's, WW Link drawn for him
+// His flight is his, not TP Link's, while a thrower's event runs
+// (tp_player_hooks.cc handoff) - until he is up: WW's get-up then waits for the
+// event's end (procLargeDamageUp: dComIfGp_evmng_cutEnd), and the rest of the
+// event (the trail Goron's talk) is TP Link's, WW Link drawn for him
 bool ZmThrowOwnEvent(daPy_lk_c* b) {
   if (b == nullptr) {
     return false;
@@ -107,7 +107,7 @@ static void ZmThrowFlags(bool on) {
   }
 }
 
-// Before his frame (ww_body.inc): the throw TP Link's checkDamageAction would
+// Before his frame (body.inc): the throw TP Link's checkDamageAction would
 // start, then TP's flight
 void ZmThrowDamagePre(daPy_lk_c* b) {
   if (b == nullptr) {

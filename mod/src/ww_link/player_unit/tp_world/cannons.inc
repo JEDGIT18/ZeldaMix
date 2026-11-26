@@ -2,8 +2,8 @@
 // Cannon). TP runs them as events (d_a_obj_tobyhouse.cpp, d_a_obj_scannon.cpp):
 // TP Link is placed in or hidden inside the cannon (onPlayerNoDraw), the cannon
 // fires and the event changes the scene. WW Link is TP's event puppet
-// (ww_puppet.inc) there. Included in player_tu.cc inside namespace ww, after
-// ww_puppet.inc.
+// (event_puppet.inc) there. Included in player_unit.cc inside namespace ww,
+// after event_puppet.inc.
 
 // Lab: ZM_DEV_CANNON=desert|rakka - Fyer's cannon fires (TP: his message flow
 // sets one-zone switch 6 to the desert, 5 to the lake's top, after he is paid;
@@ -258,8 +258,8 @@ constexpr f32 kTpRollAddSpeed = 10.0f;  // mSpinJumpAddSpeed
 constexpr f32 kTpRollAccel = 1.0f;      // mSpinJumpAccel
 }  // namespace
 
-// TP's setRollJump while he plays (tp_launch.cc): the launch's forward and up
-// speeds and its facing, started at his next ZmRollJumpPre if he stands on
+// TP's setRollJump while he plays (goron_launch.cc): the launch's forward and
+// up speeds and its facing, started at his next ZmRollJumpPre if he stands on
 // the ground then (else dropped).
 void ZmRollJumpRequest(f32 h, f32 v, s16 angle) {
   s_rj.req = true;

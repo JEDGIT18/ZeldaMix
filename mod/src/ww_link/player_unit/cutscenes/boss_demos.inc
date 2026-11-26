@@ -21,7 +21,7 @@
 //   (prm1 0 put away: WW's own put
 //     away REST / TAKE; prm1 1 draw), mode 48 -> PROC_LOOK_UP_TO_GET_ITEM: WW's
 //     ANM_LOOKUP (dProcLookUp)
-// Included in player_tu.cc inside namespace ww.
+// Included in player_unit.cc inside namespace ww.
 
 namespace {
 int s_csb_proc = -1;  // the TP proc this branch played last
@@ -50,7 +50,7 @@ void ZmCsbPutAway(daPy_lk_c* b) {
   ::zm::Dev("boss demo: WW put away");
 }
 
-// The event puppet (ww_puppet.inc): false = not one of these procs
+// The event puppet (event_puppet.inc): false = not one of these procs
 bool ZmPuppetCsboss(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (tp == nullptr) {

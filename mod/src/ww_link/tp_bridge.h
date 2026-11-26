@@ -1,4 +1,4 @@
-// The bridge between WW Link's code and TP's world (ww/bridge.cc): TP
+// The bridge between WW Link's code and TP's world (ww_link/tp_bridge.cc): TP
 // actors behind WW handles, hit sounds and materials in both numberings, WW's
 // event bits, the handoff to TP Link, and the lab's enemy helpers.
 #ifndef ZELDAMIX_WW_LINK_TP_BRIDGE_H_

@@ -1,8 +1,8 @@
 // ZeldaMix: Wind Waker Link in Twilight Princess (Dusklight native mod).
 //
 // Entry point: config, hooks on daAlink_c, and the per-frame update that runs
-// the first-launch asset conversion. The Wind Waker side lives in ww/
-// (zeldaret/tww player code) and the HD asset converter in hd/.
+// the first-launch asset conversion. The Wind Waker side lives in ww_link/
+// (zeldaret/tww player code) and the HD asset converter in wwhd_converter/.
 
 #include "mod.h"
 

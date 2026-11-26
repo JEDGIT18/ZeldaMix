@@ -1,6 +1,6 @@
 // TP's call grass (Obj_Yobikusa: hawk grass "Obj_Tbi", horse grass "Obj_Uma")
 // as WW Link (story: Ordon's hawk fetches the cradle from the monkey). Included
-// in player_tu.cc inside namespace ww, before ww_puppet.inc. It leaves
+// in player_unit.cc inside namespace ww, before event_puppet.inc. It leaves
 // namespace ww at its end for one function in namespace zm.
 //
 // TP (d_a_obj_yobikusa.cpp, d_a_alink_whistle.inc, d_a_npc_tk.cpp):
@@ -22,10 +22,11 @@
 //    free" on A: the hawk flies off along his facing + body angles and takes
 //    the nearest cucco / carryable chicken-type thing ahead (the cradle) back
 //    to him; B lets it go.
-// Here TP's own code runs Link through all of it (hooks.cc handoff "whistle",
-// the whistle's own event is "event"), and WW Link is drawn in TP Link's place
-// (ww_puppet.inc) with WW poses for TP's (placeholders until the user picks:
-// g_zm_wh_pose below). What starts it is his: TP's "Pick" by the grass and A.
+// Here TP's own code runs Link through all of it (tp_player_hooks.cc handoff
+// "whistle", the whistle's own event is "event"), and WW Link is drawn in TP
+// Link's place (event_puppet.inc) with WW poses for TP's (placeholders until
+// the user picks: g_zm_wh_pose below). What starts it is his: TP's "Pick" by
+// the grass and A.
 
 namespace {
 // WW poses for TP's whistle / hawk animations (WW daPy_ANM ids; "WHISTLEPOSE"
@@ -232,7 +233,7 @@ void ZmWhistleFace(daPy_lk_c* b, ::daAlink_c* a) {
 // call grass (TP setDoStatus: attention CARRY on an Obj_Yobikusa not carried,
 // on foot, no Iron Boots on a magnet), A picks a reed: TP's
 // procGrassWhistleGetInit on TP Link from his position, TP's code runs Link
-// from here (hooks.cc "whistle"). True: he picked one.
+// from here (tp_player_hooks.cc "whistle"). True: he picked one.
 bool ZmWhistleCheck(daPy_lk_c* b) {
   if (b->mpAttnEntryA == nullptr || b->mpAttnActorA == nullptr ||
       b->mpAttnActorLockOn != nullptr) {
@@ -281,7 +282,7 @@ bool ZmWhistleCheck(daPy_lk_c* b) {
   return true;
 }
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's whistle / hawk procs: WW
+// The puppet (event_puppet.inc procZmPuppet) on TP's whistle / hawk procs: WW
 // poses for TP's. False: not one of them (TP's horse-call wait turns him to
 // Epona: his plain wait / walk).
 bool ZmPuppetWhistle(daPy_lk_c* b, int proc, int& cur) {
@@ -342,7 +343,7 @@ bool ZmPuppetWhistle(daPy_lk_c* b, int proc, int& cur) {
 
 // TP's button prompts (Blow / Back, Set free) that TP's execute set this frame:
 // his WW frame in the puppet writes his own (none) over them - kept from before
-// his frame (ww_puppet.inc)
+// his frame (event_puppet.inc)
 namespace {
 u8 s_wh_status[0x4A];  // dComIfG_item_info_class mRStatus .. mNunZSetFlag
 // s_wh_status holds this frame's prompts (TP Link is on one of those procs).
@@ -358,7 +359,7 @@ void ZmWhistlePuppetBefore(::daAlink_c* tp) {
   }
 }
 
-// After his puppet frame (ww_puppet.inc): TP's reed / horse call pendant (TP
+// After his puppet frame (event_puppet.inc): TP's reed / horse call pendant (TP
 // Link's held item model, set on TP's whistle procs) placed in his right hand;
 // drawn by WwLanternDraw.
 void ZmWhistlePuppetAfter(daPy_lk_c* b) {
@@ -385,11 +386,11 @@ void ZmWhistlePuppetAfter(daPy_lk_c* b) {
   a->mHeldItemModel->calc();
 }
 
-// the puppet stands in for TP's whistle / hawk procs (ww_body.inc: his head for
+// the puppet stands in for TP's whistle / hawk procs (body.inc: his head for
 // TP's cameras)
 bool ZmWhistlePuppetOn() { return s_wh_puppet; }
 
-// WwLanternDraw (ww_body.inc): the reed while the puppet holds it
+// WwLanternDraw (body.inc): the reed while the puppet holds it
 bool ZmWhistleReedShown() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return s_wh_puppet && a != nullptr && a->mHeldItemModel != nullptr &&
@@ -400,7 +401,8 @@ bool ZmWhistleReedShown() {
 
 // TP's hawk perches on TP Link's left item joint
 // (daNPC_TK_c::setMasterShoulder: getLeftItemMatrix): his left hand while he
-// stands in for TP's hawk procs (ww/tp_fishing.cc hook). False: not now.
+// stands in for TP's hawk procs (ww_link/tp_items/fishing_rod.cc hook). False:
+// not now.
 bool ZmWhistleHawkMtx(daPy_lk_c* b, Mtx out) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (!s_wh_puppet || a == nullptr || b == nullptr ||
@@ -506,8 +508,8 @@ void WwLabWhistle(::daAlink_c* alink) {
 
 }  // namespace ww
 namespace zm {
-// hooks.cc: TP's own code runs Link through the call grass and the hawk (not
-// all of it is an event)
+// tp_player_hooks.cc: TP's own code runs Link through the call grass and the
+// hawk (not all of it is an event)
 bool WwWhistleTpRuns(daAlink_c* link) {
   // (references)
   static const bool kDevTpLinkOn = [] {

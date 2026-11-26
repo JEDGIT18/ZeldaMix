@@ -70,7 +70,7 @@ void OnKnEvtOrder(ModContext*, void* args, void*, void*) {
 
 // Installs the Hero's Shade lesson hooks, then each lab hook only when its
 // switch is set; a lab hook that cannot be installed is only traced. Called
-// once by InstallHooks (hooks.cc).
+// once by InstallHooks (tp_player_hooks.cc).
 ModResult InstallShadeLabHooks(ModError* error) {
   if (ModResult r = InstallShadeLessonHooks(error); r != MOD_OK) {
     return r;

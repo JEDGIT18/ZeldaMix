@@ -9,7 +9,7 @@
 //   WAITB (his battle stance) nod: 60 PROC_NOD -> SEYYES Ending Blow: 81
 //   PROC_CUT_DOWN / _LAND, 16 PROC_BACK_JUMP / _LAND -> JATTACK, JATTACKLAND,
 //   ROLLB, ROLLBLAND
-//     (as WW Link's own Ending Blow, ww_swordskill.inc)
+//     (as WW Link's own Ending Blow, ending_blow.inc)
 //   Shield Attack: 75 PROC_GUARD_ATTACK -> DIFENCEA
 //   Back Slice: 82 PROC_TURN_MOVE, then PROC_CUT_FINISH_JUMP_UP / _LAND ->
 //   MROLLLC (WW's roll-around parry cut)
@@ -26,7 +26,7 @@
 //     finished to his facing, then WAITB
 //   flourish: 30 prm0 1 PROC_SWORD_UNEQUIP_SP -> POWUP (WW's Master Sword
 //   raise); prm0 0 -> WW's sheath + WAITS
-// Included in player_tu.cc inside namespace ww.
+// Included in player_unit.cc inside namespace ww.
 namespace {
 int s_sh_key = -1;  // TP proc * 16 + its demo prm0 the phase was started for
 // after this phase's animation: this one (WAITB), or -1 hold / -2 the Hurricane
@@ -79,11 +79,11 @@ void ZmShadePlay(daPy_lk_c* b, int& puppet_anm, int anm, f32 rate = 1.0f,
   puppet_anm = anm;
 }
 
-// The Shade's gift (ww/tp_shade_lessons.cc: his "My Nth gift is... X!" line):
-// WW's item-get holdup (itemget, played once and held) with the item in his
-// raised left hand - the Deku Leaf and the Skull Hammer are WW's own left-hand
-// items; for an arrow gift his bow, moved to the left hand after his frame
-// (ZmShadePuppetAfter)
+// The Shade's gift (ww_link/cutscenes/heros_shade_lessons.cc: his "My Nth gift
+// is... X!" line): WW's item-get holdup (itemget, played once and held) with
+// the item in his raised left hand - the Deku Leaf and the Skull Hammer are
+// WW's own left-hand items; for an arrow gift his bow, moved to the left hand
+// after his frame (ZmShadePuppetAfter)
 namespace {
 int s_gift_on = -1;  // the item being held up, or -1
 s16 s_gift_yaw = 0;  // from him to the gift's camera
@@ -98,7 +98,7 @@ bool ZmShadeGiftOn() {
 // The gift's view (user, 2026-11-24: WW's item get): a still camera in front of
 // him until the title card is over - TP's own event camera circles the two, so
 // he was seen from the side and from behind. TP's camera goes on underneath
-// (tp_camera.cc gives it its own view back before its next frame).
+// (item_cameras.cc gives it its own view back before its next frame).
 bool ZmShadeGiftCamera(cXyz* eye, cXyz* center, f32* fovy) {
   if (!ZmShadeGiftOn()) {
     return false;
@@ -279,8 +279,8 @@ bool ZmShadeItemDemo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   return true;
 }
 
-// The event puppet (ww_puppet.inc): false = not the Shade's arena or not one of
-// these procs
+// The event puppet (event_puppet.inc): false = not the Shade's arena or not one
+// of these procs
 bool ZmPuppetShade(daPy_lk_c* b, int tp_proc, int prm0, int& puppet_anm) {
   if (s_sh_twist && tp_proc != ::daAlink_c::PROC_CUT_TURN) {
     b->m34EC = 0;

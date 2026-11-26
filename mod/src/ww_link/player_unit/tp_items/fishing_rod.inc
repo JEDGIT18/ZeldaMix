@@ -2,7 +2,7 @@
 // rod actor (MG_ROD, d_a_mg_rod.cpp) and TP's rules, TP's rod toon-lit, WW
 // poses picked against TP Link's (hold waittakt, cast ropethrowwait >
 // ropethrow, wait salvrwait, reel walkpull; hold changed to waitboko by the
-// user). Included in player_tu.cc after the player code, inside namespace ww.
+// user). Included in player_unit.cc after the player code, inside namespace ww.
 //
 // TP Link's rod is a TP actor he holds (daAlink_c::setGroundFishingRodActor:
 // fopAcM_create(MG_ROD, 0xFFFF011D, &mLeftHandPos) + initFishingRodHand, kept
@@ -432,8 +432,8 @@ BOOL daPy_lk_c::procZmFishCast() {
 }
 
 // TP's fish-caught event (d_a_mg_rod.cpp ACTION_UKI_CATCH: potential event ->
-// ww_puppet.inc): hold the fishing rod up in WW Link's hand while showing off
-// the catch (R19). False: not catching a fish.
+// event_puppet.inc): hold the fishing rod up in WW Link's hand while showing
+// off the catch (R19). False: not catching a fish.
 bool ZmPuppetRod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   (void)tp_proc;
   static bool s_on = false;
@@ -464,7 +464,7 @@ bool ZmPuppetRod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
 }
 
 // dev: holds one full-body animation, frozen (ZM_DEV_ANIMFULL pose comparisons,
-// ww_body.inc)
+// body.inc)
 BOOL daPy_lk_c::procZmDevPose_init(int anm) {
   commonProcInit(daPyProc_ZM_DEV_POSE_e);
   mNormalSpeed = 0.0f;

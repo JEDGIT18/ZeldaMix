@@ -134,9 +134,9 @@ void FrameUpdate() {
 
 bool HdLinkReady() { return g_hd_link.loaded(); }
 
-// Frees WW Link's body (ww_body.inc).
+// Frees WW Link's body (body.inc).
 void WwBodyDestroy();
-// Frees WW Link's resources (ww/resources.cc).
+// Frees WW Link's resources (ww_link/resources.cc).
 void WwResUnload();
 
 void Shutdown() {

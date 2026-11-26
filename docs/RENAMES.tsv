@@ -2,6 +2,10 @@
 # kind: file, function, method, type, enumerator, variable (namespace scope), constant, member (class data), field (struct).
 # Checked by script (git grep -w): each old name is a word in the C++ of c184c1b, each new one in this tree; file rows: the paths.
 # note: the scope ("@file" for an unnamed namespace); "also-kept": the old spelling is still used here by another entity.
+# File rows: one per file, path at c184c1b -> path now (the .cc / .h rename and the folder layout of 2026-11-26 in one
+# row; "vendored": mod/ww/tww -> mod/third_party/tww; "added after c184c1b": a file the style work added, old = its path
+# before the layout, at 13dc134). Folders: gen -> generated, hd -> wwhd_converter, link -> (mod/src), ww -> ww_link,
+# ww/compat -> ww_link/player_unit (its subfolders), mod/ww -> mod/third_party.
 # Not listed: locals, parameters, function-local statics and constants. Sorted by kind, then old name.
 kind	old	new	note
 constant	JUMP	kJump	ns:zm::(anon)@mod/src/ww/tp_parry.cc
@@ -270,108 +274,287 @@ field	zCompLoc	z_comp_loc	rec:hd::j3d::(anon)::MatDesc
 field	zMode	z_mode	rec:hd::j3d::(anon)::Init
 field	zX	z_x	rec:zm::(anon)::HintTune
 field	zY	z_y	rec:zm::(anon)::HintTune
-file	mod/src/debug_dump.cpp	mod/src/debug_dump.cc	
-file	mod/src/devdemodump.cpp	mod/src/devdemodump.cc	
-file	mod/src/devlog.cpp	mod/src/devlog.cc	
-file	mod/src/devpad.cpp	mod/src/devpad.cc	
-file	mod/src/devstall.cpp	mod/src/devstall.cc	
-file	mod/src/devstick.cpp	mod/src/devstick.cc	
-file	mod/src/gen/sheet_buttons.gen.hpp	mod/src/gen/sheet_buttons.gen.h	generated
-file	mod/src/gen/sheet_cut_types.gen.hpp	mod/src/gen/sheet_cut_types.gen.h	generated
-file	mod/src/gen/sheet_enemy_hit_windows.gen.hpp	mod/src/gen/sheet_enemy_hit_windows.gen.h	generated
-file	mod/src/gen/sheet_equipment.gen.hpp	mod/src/gen/sheet_equipment.gen.h	generated
-file	mod/src/gen/sheet_hit_sounds.gen.hpp	mod/src/gen/sheet_hit_sounds.gen.h	generated
-file	mod/src/gen/sheet_items.gen.hpp	mod/src/gen/sheet_items.gen.h	generated
-file	mod/src/gen/sheet_player_status.gen.hpp	mod/src/gen/sheet_player_status.gen.h	generated
-file	mod/src/gen/sheets.gen.hpp	mod/src/gen/sheets.gen.h	generated
-file	mod/src/hd/archive.cpp	mod/src/hd/archive.cc	
-file	mod/src/hd/archive.hpp	mod/src/hd/archive.h	
-file	mod/src/hd/bflim.cpp	mod/src/hd/bflim.cc	
-file	mod/src/hd/bflim.hpp	mod/src/hd/bflim.h	
-file	mod/src/hd/bfres.cpp	mod/src/hd/bfres.cc	
-file	mod/src/hd/bfres.hpp	mod/src/hd/bfres.h	
-file	mod/src/hd/bytes.hpp	mod/src/hd/bytes.h	
-file	mod/src/hd/convert.cpp	mod/src/hd/convert.cc	
-file	mod/src/hd/convert.hpp	mod/src/hd/convert.h	
-file	mod/src/hd/gc_j3d.cpp	mod/src/hd/gc_j3d.cc	
-file	mod/src/hd/gc_j3d.hpp	mod/src/hd/gc_j3d.h	
-file	mod/src/hd/gx2.cpp	mod/src/hd/gx2.cc	
-file	mod/src/hd/gx2.hpp	mod/src/hd/gx2.h	
-file	mod/src/hd/item_icons.cpp	mod/src/hd/item_icons.cc	
-file	mod/src/hd/item_icons.hpp	mod/src/hd/item_icons.h	
-file	mod/src/hd/j3d.cpp	mod/src/hd/j3d.cc	
-file	mod/src/hd/j3d.hpp	mod/src/hd/j3d.h	
-file	mod/src/hd/skin.cpp	mod/src/hd/skin.cc	
-file	mod/src/hd/skin.hpp	mod/src/hd/skin.h	
-file	mod/src/hooks.cpp	mod/src/hooks.cc	
-file	mod/src/link/hd_link.cpp	mod/src/link/hd_link.cc	
-file	mod/src/link/hd_link.hpp	mod/src/link/hd_link.h	
+file	mod/src/debug_dump.cpp	mod/src/dev_tools/tp_link_material_dump.cc	
+file	mod/src/dev.h	mod/src/dev_tools/dev_tools.h	added after c184c1b
+file	mod/src/devdemodump.cpp	mod/src/dev_tools/demo_dump.cc	
+file	mod/src/devlog.cpp	mod/src/dev_tools/dev_log.cc	
+file	mod/src/devpad.cpp	mod/src/dev_tools/pad_script.cc	
+file	mod/src/devstall.cpp	mod/src/dev_tools/stall_watchdog.cc	
+file	mod/src/devstick.cpp	mod/src/dev_tools/keyboard_stick.cc	
+file	mod/src/gen/sheet_buttons.gen.hpp	mod/src/generated/sheet_buttons.gen.h	generated
+file	mod/src/gen/sheet_cut_types.gen.hpp	mod/src/generated/sheet_cut_types.gen.h	generated
+file	mod/src/gen/sheet_enemy_hit_windows.gen.hpp	mod/src/generated/sheet_enemy_hit_windows.gen.h	generated
+file	mod/src/gen/sheet_equipment.gen.hpp	mod/src/generated/sheet_equipment.gen.h	generated
+file	mod/src/gen/sheet_hit_sounds.gen.hpp	mod/src/generated/sheet_hit_sounds.gen.h	generated
+file	mod/src/gen/sheet_items.gen.hpp	mod/src/generated/sheet_items.gen.h	generated
+file	mod/src/gen/sheet_player_status.gen.hpp	mod/src/generated/sheet_player_status.gen.h	generated
+file	mod/src/gen/sheets.gen.hpp	mod/src/generated/sheets.gen.h	generated
+file	mod/src/hd/archive.cpp	mod/src/wwhd_converter/yaz0_sarc.cc	
+file	mod/src/hd/archive.hpp	mod/src/wwhd_converter/yaz0_sarc.h	
+file	mod/src/hd/bflim.cpp	mod/src/wwhd_converter/bflim_texture.cc	
+file	mod/src/hd/bflim.hpp	mod/src/wwhd_converter/bflim_texture.h	
+file	mod/src/hd/bfres.cpp	mod/src/wwhd_converter/bfres_reader.cc	
+file	mod/src/hd/bfres.hpp	mod/src/wwhd_converter/bfres_reader.h	
+file	mod/src/hd/bytes.hpp	mod/src/wwhd_converter/big_endian_bytes.h	
+file	mod/src/hd/convert.cpp	mod/src/wwhd_converter/convert.cc	
+file	mod/src/hd/convert.hpp	mod/src/wwhd_converter/convert.h	
+file	mod/src/hd/gc_j3d.cpp	mod/src/wwhd_converter/gamecube_j3d_reader.cc	
+file	mod/src/hd/gc_j3d.hpp	mod/src/wwhd_converter/gamecube_j3d_reader.h	
+file	mod/src/hd/gx2.cpp	mod/src/wwhd_converter/gx2_texture.cc	
+file	mod/src/hd/gx2.hpp	mod/src/wwhd_converter/gx2_texture.h	
+file	mod/src/hd/item_icons.cpp	mod/src/wwhd_converter/item_icons.cc	
+file	mod/src/hd/item_icons.hpp	mod/src/wwhd_converter/item_icons.h	
+file	mod/src/hd/j3d.cpp	mod/src/wwhd_converter/j3d_writer.cc	
+file	mod/src/hd/j3d.hpp	mod/src/wwhd_converter/j3d_writer.h	
+file	mod/src/hd/skin.cpp	mod/src/wwhd_converter/skinning.cc	
+file	mod/src/hd/skin.hpp	mod/src/wwhd_converter/skinning.h	
+file	mod/src/hooks.cpp	mod/src/tp_player_hooks.cc	
+file	mod/src/hooks.h	mod/src/tp_player_hooks.h	added after c184c1b
+file	mod/src/link/hd_link.cpp	mod/src/hd_link.cc	
+file	mod/src/link/hd_link.hpp	mod/src/hd_link.h	
 file	mod/src/mod.cpp	mod/src/mod.cc	
 file	mod/src/mod.hpp	mod/src/mod.h	
-file	mod/src/panel.cpp	mod/src/panel.cc	
-file	mod/src/state.cpp	mod/src/state.cc	
-file	mod/src/ww/battle_music.cpp	mod/src/ww/battle_music.cc	
-file	mod/src/ww/bridge.cpp	mod/src/ww/bridge.cc	
-file	mod/src/ww/compat/pre.hpp	mod/src/ww/compat/pre.h	
-file	mod/src/ww/compat/ww_absent.gen.hpp	mod/src/ww/compat/ww_absent.gen.inc	generated fragment
-file	mod/src/ww/compat/ww_anim.hpp	mod/src/ww/compat/ww_anim.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_anime_sound.hpp	mod/src/ww/compat/ww_anime_sound.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_arrow.hpp	mod/src/ww/compat/ww_arrow.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_engine.hpp	mod/src/ww/compat/ww_engine.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_enums.gen.hpp	mod/src/ww/compat/ww_enums.gen.inc	generated fragment
-file	mod/src/ww/compat/ww_event_flags.hpp	mod/src/ww/compat/ww_event_flags.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_face.hpp	mod/src/ww/compat/ww_face.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_gx.hpp	mod/src/ww/compat/ww_gx.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_himo2.hpp	mod/src/ww/compat/ww_himo2_pre.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_jgeometry.hpp	mod/src/ww/compat/ww_jgeometry.h	
-file	mod/src/ww/compat/ww_jpa.hpp	mod/src/ww/compat/ww_jpa.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_only.hpp	mod/src/ww/compat/ww_only.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_particle_name.hpp	mod/src/ww/compat/ww_particle_name.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_res_tables.gen.hpp	mod/src/ww/compat/ww_res_tables.gen.inc	generated fragment
-file	mod/src/ww/compat/ww_tpshield.hpp	mod/src/ww/compat/ww_tpshield_decls.inc	fragment, .hpp -> .inc
-file	mod/src/ww/compat/ww_wood.hpp	mod/src/ww/compat/ww_wood_decls.inc	fragment, .hpp -> .inc
-file	mod/src/ww/particle_tu.cpp	mod/src/ww/particle_tu.cc	
-file	mod/src/ww/player_tu.cpp	mod/src/ww/player_tu.cc	
-file	mod/src/ww/resources.cpp	mod/src/ww/resources.cc	
-file	mod/src/ww/sound.cpp	mod/src/ww/sound.cc	
-file	mod/src/ww/tp_arrow.cpp	mod/src/ww/tp_arrow.cc	
-file	mod/src/ww/tp_bomb.cpp	mod/src/ww/tp_bomb.cc	
-file	mod/src/ww/tp_boomerang.cpp	mod/src/ww/tp_boomerang.cc	
-file	mod/src/ww/tp_camera.cpp	mod/src/ww/tp_camera.cc	
-file	mod/src/ww/tp_charm.cpp	mod/src/ww/tp_charm.cc	
-file	mod/src/ww/tp_charm_boss.cpp	mod/src/ww/tp_charm_boss.cc	
-file	mod/src/ww/tp_collect.cpp	mod/src/ww/tp_collect.cc	
-file	mod/src/ww/tp_dekuleaf.cpp	mod/src/ww/tp_dekuleaf.cc	
-file	mod/src/ww/tp_fanfare.cpp	mod/src/ww/tp_fanfare.cc	
-file	mod/src/ww/tp_fishing.cpp	mod/src/ww/tp_fishing.cc	
-file	mod/src/ww/tp_goroncatch.cpp	mod/src/ww/tp_goroncatch.cc	
-file	mod/src/ww/tp_grab.cpp	mod/src/ww/tp_grab.cc	
-file	mod/src/ww/tp_guard.cpp	mod/src/ww/tp_guard.cc	
-file	mod/src/ww/tp_hammer.cpp	mod/src/ww/tp_hammer.cc	
-file	mod/src/ww/tp_hookactor.cpp	mod/src/ww/tp_hookactor.cc	
-file	mod/src/ww/tp_horse_story.cpp	mod/src/ww/tp_horse_story.cc	
-file	mod/src/ww/tp_launch.cpp	mod/src/ww/tp_launch.cc	
-file	mod/src/ww/tp_lift.cpp	mod/src/ww/tp_lift.cc	
-file	mod/src/ww/tp_magic.cpp	mod/src/ww/tp_magic.cc	
-file	mod/src/ww/tp_magicarrows.cpp	mod/src/ww/tp_magicarrows.cc	
-file	mod/src/ww/tp_parry.cpp	mod/src/ww/tp_parry.cc	
-file	mod/src/ww/tp_ring.cpp	mod/src/ww/tp_ring.cc	
-file	mod/src/ww/tp_shade_lab.cpp	mod/src/ww/tp_shade_lab.cc	
-file	mod/src/ww/tp_shade_lessons.cpp	mod/src/ww/tp_shade_lessons.cc	
-file	mod/src/ww/tp_shade_text.cpp	mod/src/ww/tp_shade_text.cc	
-file	mod/src/ww/tp_sumo.cpp	mod/src/ww/tp_sumo.cc	
-file	mod/src/ww/tp_sw_ball.cpp	mod/src/ww/tp_sw_ball.cc	
-file	mod/src/ww/tp_telescope.cpp	mod/src/ww/tp_telescope.cc	
-file	mod/src/ww/tp_throwdmg.cpp	mod/src/ww/tp_throwdmg.cc	
-file	mod/src/ww/tp_voices.cpp	mod/src/ww/tp_voices.cc	
-file	mod/src/ww/tp_wolf.cpp	mod/src/ww/tp_wolf.cc	
-file	mod/src/ww/ww_attention.cpp	mod/src/ww/ww_attention.cc	
-file	mod/src/ww/ww_lockon_camera.cpp	mod/src/ww/ww_lockon_camera.cc	
-file	mod/src/ww/zm_charm.hpp	mod/src/ww/zm_charm.h	
-file	mod/src/ww/zm_magic.hpp	mod/src/ww/zm_magic.h	
-file	mod/src/ww/zm_parry.hpp	mod/src/ww/zm_parry.h	
-file	mod/src/ww/zm_shade.hpp	mod/src/ww/zm_shade.h	
-file	mod/src/ww/zm_ww_ring.hpp	mod/src/ww/zm_ww_ring.h	
+file	mod/src/panel.cpp	mod/src/mods_menu_panel.cc	
+file	mod/src/state.cpp	mod/src/mod_state.cc	
+file	mod/src/ww/CPPLINT.cfg	mod/src/ww_link/CPPLINT.cfg	added after c184c1b
+file	mod/src/ww/battle_music.cpp	mod/src/ww_link/audio/battle_music.cc	
+file	mod/src/ww/battle_music.h	mod/src/ww_link/audio/battle_music.h	added after c184c1b
+file	mod/src/ww/bridge.cpp	mod/src/ww_link/tp_bridge.cc	
+file	mod/src/ww/bridge.h	mod/src/ww_link/tp_bridge.h	added after c184c1b
+file	mod/src/ww/compat/CPPLINT.cfg	mod/src/ww_link/player_unit/CPPLINT.cfg	added after c184c1b
+file	mod/src/ww/compat/excluded/d_a_player_bottle.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_bottle.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_dproc.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_dproc.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_food.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_food.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_ship.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_ship.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_tact.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_tact.stub.inc	
+file	mod/src/ww/compat/excluded/d_a_player_vomit.stub.inc	mod/src/ww_link/player_unit/excluded/d_a_player_vomit.stub.inc	
+file	mod/src/ww/compat/pre.hpp	mod/src/ww_link/player_unit/engine/tp_engine_headers.h	
+file	mod/src/ww/compat/ww_absent.gen.hpp	mod/src/ww_link/player_unit/engine/ww_absent.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_actors.inc	mod/src/ww_link/player_unit/ww_items/hosted_item_actors.inc	
+file	mod/src/ww/compat/ww_anim.hpp	mod/src/ww_link/player_unit/engine/anim_blend.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_anime_sound.hpp	mod/src/ww_link/player_unit/engine/anim_sounds.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_arrow.hpp	mod/src/ww_link/player_unit/ww_items/arrows.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_board.inc	mod/src/ww_link/player_unit/tp_items/snowboard.inc	
+file	mod/src/ww/compat/ww_body.inc	mod/src/ww_link/player_unit/moves/body.inc	
+file	mod/src/ww/compat/ww_bomb.inc	mod/src/ww_link/player_unit/ww_items/bombs.inc	
+file	mod/src/ww/compat/ww_bootswater.inc	mod/src/ww_link/player_unit/tp_items/iron_boots_underwater.inc	
+file	mod/src/ww/compat/ww_boss_lab.inc	mod/src/ww_link/player_unit/lab/boss_lab.inc	
+file	mod/src/ww/compat/ww_bottle.inc	mod/src/ww_link/player_unit/tp_items/bottles.inc	
+file	mod/src/ww/compat/ww_cannon.inc	mod/src/ww_link/player_unit/tp_world/cannons.inc	
+file	mod/src/ww/compat/ww_climb.inc	mod/src/ww_link/player_unit/moves/high_ledge_climb.inc	
+file	mod/src/ww/compat/ww_clothes.inc	mod/src/ww_link/player_unit/moves/clothes.inc	
+file	mod/src/ww/compat/ww_crod.inc	mod/src/ww_link/player_unit/tp_items/dominion_rod.inc	
+file	mod/src/ww/compat/ww_cs_boss.inc	mod/src/ww_link/player_unit/cutscenes/boss_demos.inc	
+file	mod/src/ww/compat/ww_cs_duel.inc	mod/src/ww_link/player_unit/cutscenes/duel_demos.inc	
+file	mod/src/ww/compat/ww_cs_face.inc	mod/src/ww_link/player_unit/cutscenes/cutscene_faces.inc	
+file	mod/src/ww/compat/ww_cs_handoff.inc	mod/src/ww_link/player_unit/cutscenes/item_handoff.inc	
+file	mod/src/ww/compat/ww_cs_pedestal.inc	mod/src/ww_link/player_unit/cutscenes/master_sword_pedestal.inc	
+file	mod/src/ww/compat/ww_cs_scripted.inc	mod/src/ww_link/player_unit/cutscenes/scripted_cutscenes.inc	
+file	mod/src/ww/compat/ww_cs_shade.inc	mod/src/ww_link/player_unit/cutscenes/heros_shade_demos.inc	
+file	mod/src/ww/compat/ww_dead.inc	mod/src/ww_link/player_unit/moves/death.inc	
+file	mod/src/ww/compat/ww_dekuleaf.inc	mod/src/ww_link/player_unit/lab/deku_leaf_lab.inc	
+file	mod/src/ww/compat/ww_dkcaught.inc	mod/src/ww_link/player_unit/tp_world/deku_baba_catch.inc	
+file	mod/src/ww/compat/ww_elec.inc	mod/src/ww_link/player_unit/tp_world/electric_damage.inc	
+file	mod/src/ww/compat/ww_engine.hpp	mod/src/ww_link/player_unit/engine/ww_engine_calls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_enums.gen.hpp	mod/src/ww_link/player_unit/engine/ww_enums.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_event_flags.hpp	mod/src/ww_link/player_unit/engine/ww_event_flags.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_face.hpp	mod/src/ww_link/player_unit/moves/face_anims.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_freezefire.inc	mod/src/ww_link/player_unit/tp_world/freeze_and_burn.inc	
+file	mod/src/ww/compat/ww_goroncatch.inc	mod/src/ww_link/player_unit/tp_world/goron_catch.inc	
+file	mod/src/ww/compat/ww_grab.inc	mod/src/ww_link/player_unit/moves/grab_and_lift.inc	
+file	mod/src/ww/compat/ww_gx.hpp	mod/src/ww_link/player_unit/engine/item_actor_gx.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_headturn.inc	mod/src/ww_link/player_unit/moves/head_turn.inc	
+file	mod/src/ww/compat/ww_himo2.hpp	mod/src/ww_link/player_unit/ww_items/grappling_hook_pre.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_himo2.inc	mod/src/ww_link/player_unit/ww_items/grappling_hook.inc	
+file	mod/src/ww/compat/ww_hookactor.inc	mod/src/ww_link/player_unit/ww_items/hookshot_on_actors.inc	
+file	mod/src/ww/compat/ww_hookhang.inc	mod/src/ww_link/player_unit/ww_items/hookshot_hang.inc	
+file	mod/src/ww/compat/ww_hookshot.inc	mod/src/ww_link/player_unit/ww_items/hookshot_chain.inc	
+file	mod/src/ww/compat/ww_horse.inc	mod/src/ww_link/player_unit/tp_world/epona.inc	
+file	mod/src/ww/compat/ww_horse_story.inc	mod/src/ww_link/player_unit/tp_world/epona_story.inc	
+file	mod/src/ww/compat/ww_ironball.inc	mod/src/ww_link/player_unit/tp_items/ball_and_chain.inc	
+file	mod/src/ww/compat/ww_jgeometry.hpp	mod/src/ww_link/player_unit/engine/ww_jgeometry.h	
+file	mod/src/ww/compat/ww_jpa.hpp	mod/src/ww_link/player_unit/engine/ww_particle_engine.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_knock.inc	mod/src/ww_link/player_unit/moves/knock_back.inc	
+file	mod/src/ww/compat/ww_lantern.inc	mod/src/ww_link/player_unit/tp_items/lantern.inc	
+file	mod/src/ww/compat/ww_ledge.inc	mod/src/ww_link/player_unit/moves/ledge_catch.inc	
+file	mod/src/ww/compat/ww_linkswitch.inc	mod/src/ww_link/player_unit/moves/link_switch.inc	
+file	mod/src/ww/compat/ww_lkd.inc	mod/src/ww_link/player_unit/cutscenes/ww_demo_anims.inc	
+file	mod/src/ww/compat/ww_magicarmor.inc	mod/src/ww_link/player_unit/tp_items/magic_armor.inc	
+file	mod/src/ww/compat/ww_magne.inc	mod/src/ww_link/player_unit/tp_items/iron_boots_magnets.inc	
+file	mod/src/ww/compat/ww_midnacall.inc	mod/src/ww_link/player_unit/tp_world/midna_call.inc	
+file	mod/src/ww/compat/ww_mini_lab.inc	mod/src/ww_link/player_unit/lab/miniboss_lab.inc	
+file	mod/src/ww/compat/ww_only.hpp	mod/src/ww_link/player_unit/engine/ww_only_engine.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_parry.inc	mod/src/ww_link/player_unit/moves/parry.inc	
+file	mod/src/ww/compat/ww_particle_name.hpp	mod/src/ww_link/player_unit/engine/ww_particle_name.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_particle_name_tables.inc	mod/src/ww_link/player_unit/engine/ww_particle_name_tables.inc	
+file	mod/src/ww/compat/ww_pressed.inc	mod/src/ww_link/player_unit/tp_world/pressed_damage.inc	
+file	mod/src/ww/compat/ww_puppet.inc	mod/src/ww_link/player_unit/cutscenes/event_puppet.inc	
+file	mod/src/ww/compat/ww_res_tables.gen.hpp	mod/src/ww_link/player_unit/engine/ww_res_tables.gen.inc	generated fragment
+file	mod/src/ww/compat/ww_rod.inc	mod/src/ww_link/player_unit/tp_items/fishing_rod.inc	
+file	mod/src/ww/compat/ww_sand.inc	mod/src/ww_link/player_unit/tp_world/quicksand.inc	
+file	mod/src/ww/compat/ww_shadow.inc	mod/src/ww_link/player_unit/moves/shadow.inc	
+file	mod/src/ww/compat/ww_sling.inc	mod/src/ww_link/player_unit/tp_items/slingshot.inc	
+file	mod/src/ww/compat/ww_smoke_draw.inc	mod/src/ww_link/player_unit/engine/toon_smoke_draw.inc	
+file	mod/src/ww/compat/ww_spinner.inc	mod/src/ww_link/player_unit/tp_items/spinner.inc	
+file	mod/src/ww/compat/ww_statics.inc	mod/src/ww_link/player_unit/engine/deferred_statics.inc	
+file	mod/src/ww/compat/ww_sumo.inc	mod/src/ww_link/player_unit/tp_world/sumo.inc	
+file	mod/src/ww/compat/ww_sw_monkey.inc	mod/src/ww_link/player_unit/tp_world/switch_monkey_chain.inc	
+file	mod/src/ww/compat/ww_sw_pushblock.inc	mod/src/ww_link/player_unit/tp_world/switch_push_blocks.inc	
+file	mod/src/ww/compat/ww_sw_swchain.inc	mod/src/ww_link/player_unit/tp_world/switch_chain.inc	
+file	mod/src/ww/compat/ww_sw_swhit0.inc	mod/src/ww_link/player_unit/tp_world/switch_hit.inc	
+file	mod/src/ww/compat/ww_sw_swlight.inc	mod/src/ww_link/player_unit/tp_world/switch_light.inc	
+file	mod/src/ww/compat/ww_sw_turn.inc	mod/src/ww_link/player_unit/tp_world/switch_turn.inc	
+file	mod/src/ww/compat/ww_swimhook.inc	mod/src/ww_link/player_unit/ww_items/hookshot_swimming.inc	
+file	mod/src/ww/compat/ww_swordskill.inc	mod/src/ww_link/player_unit/moves/ending_blow.inc	
+file	mod/src/ww/compat/ww_throwdmg.inc	mod/src/ww_link/player_unit/tp_world/throw_damage.inc	
+file	mod/src/ww/compat/ww_tpequip.inc	mod/src/ww_link/player_unit/moves/sword_taken_away.inc	
+file	mod/src/ww/compat/ww_tproll.inc	mod/src/ww_link/player_unit/moves/roll_rules.inc	
+file	mod/src/ww/compat/ww_tpshield.hpp	mod/src/ww_link/player_unit/tp_items/wooden_shields_decls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_tpshield.inc	mod/src/ww_link/player_unit/tp_items/wooden_shields.inc	
+file	mod/src/ww/compat/ww_twgate.inc	mod/src/ww_link/player_unit/tp_world/twilight_gates.inc	
+file	mod/src/ww/compat/ww_whistle.inc	mod/src/ww_link/player_unit/tp_world/call_grass.inc	
+file	mod/src/ww/compat/ww_wolf.inc	mod/src/ww_link/player_unit/tp_world/wolf_transform.inc	
+file	mod/src/ww/compat/ww_wood.hpp	mod/src/ww_link/player_unit/tp_items/wooden_sword_decls.inc	fragment, .hpp -> .inc
+file	mod/src/ww/compat/ww_wood.inc	mod/src/ww_link/player_unit/tp_items/wooden_sword.inc	
+file	mod/src/ww/compat/ww_zoraswim.inc	mod/src/ww_link/player_unit/tp_items/zora_armor_swim.inc	
+file	mod/src/ww/particle_tu.cpp	mod/src/ww_link/particle_unit.cc	
+file	mod/src/ww/particle_tu.h	mod/src/ww_link/particle_unit.h	added after c184c1b
+file	mod/src/ww/player_tu.cpp	mod/src/ww_link/player_unit.cc	
+file	mod/src/ww/player_tu.h	mod/src/ww_link/player_unit.h	added after c184c1b
+file	mod/src/ww/resources.cpp	mod/src/ww_link/resources.cc	
+file	mod/src/ww/resources.h	mod/src/ww_link/resources.h	added after c184c1b
+file	mod/src/ww/sound.cpp	mod/src/ww_link/audio/sound.cc	
+file	mod/src/ww/sound.h	mod/src/ww_link/audio/sound.h	added after c184c1b
+file	mod/src/ww/tp_arrow.cpp	mod/src/ww_link/ww_items/arrows.cc	
+file	mod/src/ww/tp_bomb.cpp	mod/src/ww_link/ww_items/bombs.cc	
+file	mod/src/ww/tp_boomerang.cpp	mod/src/ww_link/ww_items/boomerang.cc	
+file	mod/src/ww/tp_camera.cpp	mod/src/ww_link/camera/item_cameras.cc	
+file	mod/src/ww/tp_charm.cpp	mod/src/ww_link/ww_items/heros_charm.cc	
+file	mod/src/ww/tp_charm_boss.cpp	mod/src/ww_link/ww_items/heros_charm_boss_bar.cc	
+file	mod/src/ww/tp_collect.cpp	mod/src/ww_link/moves/link_switch_button.cc	
+file	mod/src/ww/tp_dekuleaf.cpp	mod/src/ww_link/ww_items/deku_leaf.cc	
+file	mod/src/ww/tp_fanfare.cpp	mod/src/ww_link/audio/item_get_fanfare.cc	
+file	mod/src/ww/tp_fishing.cpp	mod/src/ww_link/tp_items/fishing_rod.cc	
+file	mod/src/ww/tp_goroncatch.cpp	mod/src/ww_link/tp_world/goron_catch.cc	
+file	mod/src/ww/tp_grab.cpp	mod/src/ww_link/moves/forced_grab.cc	
+file	mod/src/ww/tp_guard.cpp	mod/src/ww_link/moves/guard_query.cc	
+file	mod/src/ww/tp_hammer.cpp	mod/src/ww_link/ww_items/skull_hammer.cc	
+file	mod/src/ww/tp_hookactor.cpp	mod/src/ww_link/ww_items/hookshot_on_actors.cc	
+file	mod/src/ww/tp_hooks.h	mod/src/ww_link/tp_side_modules.h	added after c184c1b
+file	mod/src/ww/tp_horse_story.cpp	mod/src/ww_link/tp_world/epona_story.cc	
+file	mod/src/ww/tp_launch.cpp	mod/src/ww_link/tp_world/goron_launch.cc	
+file	mod/src/ww/tp_lift.cpp	mod/src/ww_link/moves/lift.cc	
+file	mod/src/ww/tp_magic.cpp	mod/src/ww_link/ww_items/magic_meter.cc	
+file	mod/src/ww/tp_magicarrows.cpp	mod/src/ww_link/ww_items/magic_arrows.cc	
+file	mod/src/ww/tp_parry.cpp	mod/src/ww_link/moves/parry.cc	
+file	mod/src/ww/tp_ring.cpp	mod/src/ww_link/ww_items/item_ring.cc	
+file	mod/src/ww/tp_shade_lab.cpp	mod/src/ww_link/cutscenes/heros_shade_lab.cc	
+file	mod/src/ww/tp_shade_lessons.cpp	mod/src/ww_link/cutscenes/heros_shade_lessons.cc	
+file	mod/src/ww/tp_shade_text.cpp	mod/src/ww_link/cutscenes/heros_shade_text.cc	
+file	mod/src/ww/tp_sumo.cpp	mod/src/ww_link/tp_world/sumo.cc	
+file	mod/src/ww/tp_sw_ball.cpp	mod/src/ww_link/tp_world/switch_ball.cc	
+file	mod/src/ww/tp_telescope.cpp	mod/src/ww_link/ww_items/telescope.cc	
+file	mod/src/ww/tp_throwdmg.cpp	mod/src/ww_link/tp_world/throw_damage.cc	
+file	mod/src/ww/tp_voices.cpp	mod/src/ww_link/audio/tp_link_voices.cc	
+file	mod/src/ww/tp_wolf.cpp	mod/src/ww_link/tp_world/wolf_transform.cc	
+file	mod/src/ww/ww_attention.cpp	mod/src/ww_link/camera/lock_on_arrow.cc	
+file	mod/src/ww/ww_lockon_camera.cpp	mod/src/ww_link/camera/lock_on_camera.cc	
+file	mod/src/ww/ww_lockon_camera.h	mod/src/ww_link/camera/lock_on_camera.h	added after c184c1b
+file	mod/src/ww/zm_charm.hpp	mod/src/ww_link/ww_items/heros_charm.h	
+file	mod/src/ww/zm_magic.hpp	mod/src/ww_link/ww_items/magic_meter.h	
+file	mod/src/ww/zm_parry.hpp	mod/src/ww_link/moves/parry.h	
+file	mod/src/ww/zm_shade.hpp	mod/src/ww_link/cutscenes/heros_shade_lessons.h	
+file	mod/src/ww/zm_ww_ring.hpp	mod/src/ww_link/ww_items/item_ring.h	
+file	mod/ww/.clang-format	mod/third_party/.clang-format	added after c184c1b
+file	mod/ww/tww/LICENSE	mod/third_party/tww/LICENSE	vendored
+file	mod/ww/tww/README.md	mod/third_party/tww/README.md	vendored
+file	mod/ww/tww/TWW_COMMIT	mod/third_party/tww/TWW_COMMIT	vendored
+file	mod/ww/tww/include/JParticle/JPABaseShape.h	mod/third_party/tww/include/JParticle/JPABaseShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPADraw.h	mod/third_party/tww/include/JParticle/JPADraw.h	vendored
+file	mod/ww/tww/include/JParticle/JPADrawSetupTev.h	mod/third_party/tww/include/JParticle/JPADrawSetupTev.h	vendored
+file	mod/ww/tww/include/JParticle/JPADrawVisitor.h	mod/third_party/tww/include/JParticle/JPADrawVisitor.h	vendored
+file	mod/ww/tww/include/JParticle/JPADynamicsBlock.h	mod/third_party/tww/include/JParticle/JPADynamicsBlock.h	vendored
+file	mod/ww/tww/include/JParticle/JPAEmitter.h	mod/third_party/tww/include/JParticle/JPAEmitter.h	vendored
+file	mod/ww/tww/include/JParticle/JPAEmitterLoader.h	mod/third_party/tww/include/JParticle/JPAEmitterLoader.h	vendored
+file	mod/ww/tww/include/JParticle/JPAEmitterManager.h	mod/third_party/tww/include/JParticle/JPAEmitterManager.h	vendored
+file	mod/ww/tww/include/JParticle/JPAExTexShape.h	mod/third_party/tww/include/JParticle/JPAExTexShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPAExtraShape.h	mod/third_party/tww/include/JParticle/JPAExtraShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPAField.h	mod/third_party/tww/include/JParticle/JPAField.h	vendored
+file	mod/ww/tww/include/JParticle/JPAFieldBlock.h	mod/third_party/tww/include/JParticle/JPAFieldBlock.h	vendored
+file	mod/ww/tww/include/JParticle/JPAKeyBlock.h	mod/third_party/tww/include/JParticle/JPAKeyBlock.h	vendored
+file	mod/ww/tww/include/JParticle/JPAMath.h	mod/third_party/tww/include/JParticle/JPAMath.h	vendored
+file	mod/ww/tww/include/JParticle/JPAParticle.h	mod/third_party/tww/include/JParticle/JPAParticle.h	vendored
+file	mod/ww/tww/include/JParticle/JPAResourceManager.h	mod/third_party/tww/include/JParticle/JPAResourceManager.h	vendored
+file	mod/ww/tww/include/JParticle/JPASweepShape.h	mod/third_party/tww/include/JParticle/JPASweepShape.h	vendored
+file	mod/ww/tww/include/JParticle/JPATexture.h	mod/third_party/tww/include/JParticle/JPATexture.h	vendored
+file	mod/ww/tww/include/Link.h	mod/third_party/tww/include/Link.h	vendored
+file	mod/ww/tww/include/LkAnm.h	mod/third_party/tww/include/LkAnm.h	vendored
+file	mod/ww/tww/include/d_a_arrow.h	mod/third_party/tww/include/d_a_arrow.h	vendored
+file	mod/ww/tww/include/d_a_arrow_iceeff.h	mod/third_party/tww/include/d_a_arrow_iceeff.h	vendored
+file	mod/ww/tww/include/d_a_arrow_lighteff.h	mod/third_party/tww/include/d_a_arrow_lighteff.h	vendored
+file	mod/ww/tww/include/d_a_boomerang.h	mod/third_party/tww/include/d_a_boomerang.h	vendored
+file	mod/ww/tww/include/d_a_himo2.h	mod/third_party/tww/include/d_a_himo2.h	vendored
+file	mod/ww/tww/include/d_a_himo3.h	mod/third_party/tww/include/d_a_himo3.h	vendored
+file	mod/ww/tww/include/d_a_hookshot.h	mod/third_party/tww/include/d_a_hookshot.h	vendored
+file	mod/ww/tww/include/d_a_player.h	mod/third_party/tww/include/d_a_player.h	vendored
+file	mod/ww/tww/include/d_a_player_HIO.h	mod/third_party/tww/include/d_a_player_HIO.h	vendored
+file	mod/ww/tww/include/d_a_player_main.h	mod/third_party/tww/include/d_a_player_main.h	vendored
+file	mod/ww/tww/include/d_a_player_main_data.h	mod/third_party/tww/include/d_a_player_main_data.h	vendored
+file	mod/ww/tww/include/d_particle.h	mod/third_party/tww/include/d_particle.h	vendored
+file	mod/ww/tww/src/JParticle/JPABaseShape.cpp	mod/third_party/tww/src/JParticle/JPABaseShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADraw.cpp	mod/third_party/tww/src/JParticle/JPADraw.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADrawSetupTev.cpp	mod/third_party/tww/src/JParticle/JPADrawSetupTev.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADrawVisitor.cpp	mod/third_party/tww/src/JParticle/JPADrawVisitor.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPADynamicsBlock.cpp	mod/third_party/tww/src/JParticle/JPADynamicsBlock.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAEmitter.cpp	mod/third_party/tww/src/JParticle/JPAEmitter.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAEmitterLoader.cpp	mod/third_party/tww/src/JParticle/JPAEmitterLoader.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAEmitterManager.cpp	mod/third_party/tww/src/JParticle/JPAEmitterManager.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAExTexShape.cpp	mod/third_party/tww/src/JParticle/JPAExTexShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAExtraShape.cpp	mod/third_party/tww/src/JParticle/JPAExtraShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAField.cpp	mod/third_party/tww/src/JParticle/JPAField.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAFieldBlock.cpp	mod/third_party/tww/src/JParticle/JPAFieldBlock.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAKeyBlock.cpp	mod/third_party/tww/src/JParticle/JPAKeyBlock.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAMath.cpp	mod/third_party/tww/src/JParticle/JPAMath.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAParticle.cpp	mod/third_party/tww/src/JParticle/JPAParticle.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPAResourceManager.cpp	mod/third_party/tww/src/JParticle/JPAResourceManager.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPASweepShape.cpp	mod/third_party/tww/src/JParticle/JPASweepShape.cpp	vendored
+file	mod/ww/tww/src/JParticle/JPATexture.cpp	mod/third_party/tww/src/JParticle/JPATexture.cpp	vendored
+file	mod/ww/tww/src/d_a_arrow.cpp	mod/third_party/tww/src/d_a_arrow.cpp	vendored
+file	mod/ww/tww/src/d_a_arrow_iceeff.cpp	mod/third_party/tww/src/d_a_arrow_iceeff.cpp	vendored
+file	mod/ww/tww/src/d_a_arrow_lighteff.cpp	mod/third_party/tww/src/d_a_arrow_lighteff.cpp	vendored
+file	mod/ww/tww/src/d_a_boomerang.cpp	mod/third_party/tww/src/d_a_boomerang.cpp	vendored
+file	mod/ww/tww/src/d_a_himo2.cpp	mod/third_party/tww/src/d_a_himo2.cpp	vendored
+file	mod/ww/tww/src/d_a_hookshot.cpp	mod/third_party/tww/src/d_a_hookshot.cpp	vendored
+file	mod/ww/tww/src/d_a_player.cpp	mod/third_party/tww/src/d_a_player.cpp	vendored
+file	mod/ww/tww/src/d_a_player_HIO.inc	mod/third_party/tww/src/d_a_player_HIO.inc	vendored
+file	mod/ww/tww/src/d_a_player_HIO_data.inc	mod/third_party/tww/src/d_a_player_HIO_data.inc	vendored
+file	mod/ww/tww/src/d_a_player_battle.inc	mod/third_party/tww/src/d_a_player_battle.inc	vendored
+file	mod/ww/tww/src/d_a_player_boomerang.inc	mod/third_party/tww/src/d_a_player_boomerang.inc	vendored
+file	mod/ww/tww/src/d_a_player_bottle.inc	mod/third_party/tww/src/d_a_player_bottle.inc	vendored
+file	mod/ww/tww/src/d_a_player_bow.inc	mod/third_party/tww/src/d_a_player_bow.inc	vendored
+file	mod/ww/tww/src/d_a_player_climb.inc	mod/third_party/tww/src/d_a_player_climb.inc	vendored
+file	mod/ww/tww/src/d_a_player_crawl.inc	mod/third_party/tww/src/d_a_player_crawl.inc	vendored
+file	mod/ww/tww/src/d_a_player_dproc.inc	mod/third_party/tww/src/d_a_player_dproc.inc	vendored
+file	mod/ww/tww/src/d_a_player_fan.inc	mod/third_party/tww/src/d_a_player_fan.inc	vendored
+file	mod/ww/tww/src/d_a_player_food.inc	mod/third_party/tww/src/d_a_player_food.inc	vendored
+file	mod/ww/tww/src/d_a_player_grab.inc	mod/third_party/tww/src/d_a_player_grab.inc	vendored
+file	mod/ww/tww/src/d_a_player_hammer.inc	mod/third_party/tww/src/d_a_player_hammer.inc	vendored
+file	mod/ww/tww/src/d_a_player_hang.inc	mod/third_party/tww/src/d_a_player_hang.inc	vendored
+file	mod/ww/tww/src/d_a_player_hook.inc	mod/third_party/tww/src/d_a_player_hook.inc	vendored
+file	mod/ww/tww/src/d_a_player_ladder.inc	mod/third_party/tww/src/d_a_player_ladder.inc	vendored
+file	mod/ww/tww/src/d_a_player_main.cpp	mod/third_party/tww/src/d_a_player_main.cpp	vendored
+file	mod/ww/tww/src/d_a_player_main_data.inc	mod/third_party/tww/src/d_a_player_main_data.inc	vendored
+file	mod/ww/tww/src/d_a_player_particle.inc	mod/third_party/tww/src/d_a_player_particle.inc	vendored
+file	mod/ww/tww/src/d_a_player_pushpull.inc	mod/third_party/tww/src/d_a_player_pushpull.inc	vendored
+file	mod/ww/tww/src/d_a_player_rope.inc	mod/third_party/tww/src/d_a_player_rope.inc	vendored
+file	mod/ww/tww/src/d_a_player_ship.inc	mod/third_party/tww/src/d_a_player_ship.inc	vendored
+file	mod/ww/tww/src/d_a_player_swim.inc	mod/third_party/tww/src/d_a_player_swim.inc	vendored
+file	mod/ww/tww/src/d_a_player_sword.inc	mod/third_party/tww/src/d_a_player_sword.inc	vendored
+file	mod/ww/tww/src/d_a_player_tact.inc	mod/third_party/tww/src/d_a_player_tact.inc	vendored
+file	mod/ww/tww/src/d_a_player_vomit.inc	mod/third_party/tww/src/d_a_player_vomit.inc	vendored
+file	mod/ww/tww/src/d_a_player_weapon.inc	mod/third_party/tww/src/d_a_player_weapon.inc	vendored
+file	mod/ww/tww/src/d_a_player_whide.inc	mod/third_party/tww/src/d_a_player_whide.inc	vendored
+file	mod/ww/tww/src/d_particle.cpp	mod/third_party/tww/src/d_particle.cpp	vendored
 file	tools/convert_cli/main.cpp	tools/convert_cli/main.cc	
 file	tools/convert_cli/png.cpp	tools/convert_cli/png.cc	
 function	add_skinned_shapes	AddSkinnedShapes	ns:hd::j3d

@@ -1,6 +1,6 @@
 // TP's sumo for WW Link (user, 2026-10-17): TP's logic, WW's look. Included in
-// player_tu.cc inside namespace ww, after ww_clothes.inc and before
-// ww_puppet.inc.
+// player_unit.cc inside namespace ww, after clothes.inc and before
+// event_puppet.inc.
 //
 // TP (d_a_alink_sumou.inc, d_a_npc_wrestler.cpp): the wrestler (Bo in his
 // house: type 0; Gor Coron at the Goron Mines' gate: type 1) starts the match
@@ -19,14 +19,14 @@
 // alSumou model, FLG2_UNK_80000), which TP draws without sword or shield
 // (checkSwordDraw / checkShieldDraw: FLG2_UNK_2080000 / 4080000).
 //
-// Here TP's own code runs Link for the whole bout (hooks.cc: handoff "sumo",
-// like the board and the horse) and WW Link is drawn in TP Link's place (the
-// ww_puppet.inc puppet) with the WW animation closest to each TP sumo pose,
-// held at TP's frame scaled to WW's length, so TP's timing - which the wrestler
-// follows - shows. In TP's sumo outfit he wears the optional sumo body
-// (hd/convert.cc SumoPack: BigSharkZ's "Vacation Link" bare chest, arms and
-// blue shorts, appended to cl as zm_sumo_*; HD's tunic, hat, belt and sleeves
-// hidden, his casual hair) and, as TP, no sword or shield.
+// Here TP's own code runs Link for the whole bout (tp_player_hooks.cc: handoff
+// "sumo", like the board and the horse) and WW Link is drawn in TP Link's place
+// (the event_puppet.inc puppet) with the WW animation closest to each TP sumo
+// pose, held at TP's frame scaled to WW's length, so TP's timing - which the
+// wrestler follows - shows. In TP's sumo outfit he wears the optional sumo body
+// (wwhd_converter/convert.cc SumoPack: BigSharkZ's "Vacation Link" bare chest,
+// arms and blue shorts, appended to cl as zm_sumo_*; HD's tunic, hat, belt and
+// sleeves hidden, his casual hair) and, as TP, no sword or shield.
 
 namespace {
 bool s_sm_shown = false;         // drawn on TP's sumo procs last frame
@@ -212,7 +212,7 @@ bool ZmSumoOutfit() {
   return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_80000);
 }
 
-// Every frame from ZmArmourTunic (ww_clothes.inc), after his clothes: in TP's
+// Every frame from ZmArmourTunic (clothes.inc), after his clothes: in TP's
 // sumo outfit, with the sumo pack converted into cl, his bare body (zm_sumo_*)
 // instead of HD's tunic body, sleeves, legs and back strap; no hat or buckle,
 // his casual hair (katsura). Without the pack his own clothes stay.
@@ -253,8 +253,8 @@ void ZmSumoLook(daPy_lk_c* b) {
   }
 }
 
-// The puppet (ww_puppet.inc procZmPuppet) on TP's sumo procs: the WW pose for
-// TP's sumo animation at TP's frame. Also keeps his clothes right on every
+// The puppet (event_puppet.inc procZmPuppet) on TP's sumo procs: the WW pose
+// for TP's sumo animation at TP's frame. Also keeps his clothes right on every
 // puppet frame (TP's events change them for the bout). False: TP Link isn't
 // wrestling.
 bool ZmPuppetSumo(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
@@ -366,7 +366,7 @@ void ZmPuppetSumoPlace(::daAlink_c* tp, cXyz* pos) {
   }
 }
 
-// ww/tp_sumo.cc: TP Link's sumo voice -> his own WW voice
+// ww_link/tp_world/sumo.cc: TP Link's sumo voice -> his own WW voice
 // (sheets/ww_voices.json), while TP's code wrestles for him. True: played (TP's
 // is dropped).
 bool ZmSumoTpVoice(u32 tp_voice) {

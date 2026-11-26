@@ -16,8 +16,8 @@ struct ItemIcon {
   // window)
   const char* msg;
 };
-// The ring's icons in the WW item ring's item order (ww/zm_ww_ring.h), and
-// how many there are.
+// The ring's icons in the WW item ring's item order
+// (ww_link/ww_items/item_ring.h), and how many there are.
 extern const ItemIcon kItemIcons[];
 extern const int kItemIconCount;
 
@@ -28,11 +28,11 @@ extern const int kItemIconCount;
 // has no 2D pack.
 void ConvertItemIcons(const std::string& game_dir, const std::string& out_dir);
 // tele/bar.bti, pointer.bti, circle.bti: WWHD's telescope view
-// (ww/tp_telescope.cc)
+// (ww_link/ww_items/telescope.cc)
 void ConvertTelescopeHud(const std::string& game_dir,
                          const std::string& out_dir);
-// charm/skull.bti, jaw.bti, eye.bti: WWHD's boss bar skull (ww/tp_charm.cc,
-// the Hero's Charm boss bar)
+// charm/skull.bti, jaw.bti, eye.bti: WWHD's boss bar skull
+// (ww_link/ww_items/heros_charm.cc, the Hero's Charm boss bar)
 void ConvertCharmHud(const std::string& game_dir, const std::string& out_dir);
 
 }  // namespace hd

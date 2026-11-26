@@ -1,5 +1,5 @@
-// The WW item ring (ww/tp_ring.cc): Wind Waker-only items on a second page of
-// TP's item ring.
+// The WW item ring (ww_link/ww_items/item_ring.cc): Wind Waker-only items on a
+// second page of TP's item ring.
 //
 // HOW AN ITEM AGENT USES IT
 //  - Give an item: zm::WwItemGrant(zm::kRingDekuLeaf) (Hero's Shade lessons,
@@ -10,10 +10,10 @@
 //  - What X / Y hold: zm::WwRingSelect(btn) = TP's
 //    dComIfGp_getSelectItem(btn), or kTpBowFire / Ice / Light when the bow is
 //    combined with that WW arrow on the button (TP's own Bow + Bomb Bag
-//    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine.inc) maps
-//    that value through sheets/items.json to WW's item number: a row switches
-//    on when its status is no longer "planned" (until then the item does
-//    nothing on X / Y; a combined arrow fires the bow's normal arrows).
+//    combine, R in the ring). ww::dComIfGp_getSelectItem (ww_engine_calls.inc)
+//    maps that value through sheets/items.json to WW's item number: a row
+//    switches on when its status is no longer "planned" (until then the item
+//    does nothing on X / Y; a combined arrow fires the bow's normal arrows).
 //  - TP's own code sees a WW item on X / Y as an item it can't use
 //    (daAlink_c::checkNewItemChange: nothing), and the bow with a WW arrow as
 //    the plain bow (TP Link: normal arrows).

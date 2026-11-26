@@ -22,7 +22,7 @@
 // Placeholders (no WW chain poses exist; not asked): WW's block push/pull poses
 // - WAITPUSHPULL holding, WALKPULL walking back (and the yank, faster, in
 // place), WALKPUSH walking toward it.
-// Included in player_tu.cc inside namespace ww, after the player code.
+// Included in player_unit.cc inside namespace ww, after the player code.
 //
 // TP: mMaxSpeed while holding a chain (checkAttentionState)
 constexpr f32 kChainMaxSpeed = 13.0f;
@@ -116,7 +116,7 @@ bool ZmSwchainCheck(daPy_lk_c* b) {
   return false;
 }
 
-// After his execute (ww_body.inc): off the chain whenever he left the hold
+// After his execute (body.inc): off the chain whenever he left the hold
 // (hit, fall, event - before TP's code would run Link with the chain hold still
 // set); TP's prompt over WW's own labels
 void ZmSwchainFrame(daPy_lk_c* b) {

@@ -4,8 +4,8 @@
 // process id and the name TP's enemies, objects and collision look for
 // (cc_at_check: boomerang hits are not Link's hits, so no hit stop). While WW
 // Link is active its execute and draw run WW's boomerang
-// (ww/compat/ww_actors.inc), whose colliders this process owns; TP's own
-// boomerang code doesn't run on it.
+// (ww_link/player_unit/ww_items/hosted_item_actors.inc), whose colliders this
+// process owns; TP's own boomerang code doesn't run on it.
 
 #include <algorithm>
 
@@ -77,7 +77,7 @@ bool TpBoomerangSync(fopAc_ac_c* shell, u32 mode, bool returning) {
 namespace {
 // The wind cylinder's hit callback: TP's own (daBoomerang_moveLineCallback:
 // drops a touched actor from TP's lock list), then the same for WW's lock list
-// (ww_actors.inc ZmBoomerangWindTouch).
+// (hosted_item_actors.inc ZmBoomerangWindTouch).
 void WindHitCallback(fopAc_ac_c* shell, dCcD_GObjInf*, fopAc_ac_c* touched,
                      dCcD_GObjInf*) {
   static_cast<daBoomerang_c*>(shell)->moveLineCallback(touched);
@@ -97,7 +97,8 @@ void TpBoomerangCarryReset(fopAc_ac_c* shell) {
 }
 
 // One frame of TP's gale on his boomerang (see above), called after WW's
-// boomerang ran (ww_actors.inc). Held (param 0): only its whirlwind is reset.
+// boomerang ran (hosted_item_actors.inc). Held (param 0): only its whirlwind is
+// reset.
 void TpBoomerangGale(fopAc_ac_c* shell) {
   daBoomerang_c* b = static_cast<daBoomerang_c*>(shell);
   if (fopAcM_GetParam(b) == 0) {
@@ -192,7 +193,7 @@ void OnBoomerangExecute(ModContext*, void* args, void* retval, void*) {
 }
 
 // TP Link's own boomerang thrown from Epona (TP's code flies it; he is drawn on
-// her): his WW boomerang is drawn in its place (ww_horse.inc) and it looks as
+// her): his WW boomerang is drawn in its place (epona.inc) and it looks as
 // his on foot does (TpBoomerangGale above): no whirlwind model (its shapes
 // hidden while TP enters it: J3D reads the hide flag at entry) and no ground
 // effects (setEffect below); TP's sight, sparkles, wind streaks, tornado sound
@@ -203,7 +204,7 @@ void OnBoomerangSetEffect(ModContext*, void* args, void*, void*) {
     BoomerangSetEffect::g_orig(b);
     // held ready on her: TP's ready swirl (0x740 traced on the held boomerang,
     // TP Link's aim bit) is not his - no gale look anywhere (user), WW's red
-    // dot instead (ww_horse.inc)
+    // dot instead (epona.inc)
     if (fopAcM_GetParam(b) == 0 && ww::ZmHorseBoomOurs(b)) {
       if (JPABaseEmitter* e = dComIfGp_particle_getEmitter(b->field_0x968)) {
         e->stopDrawParticle();
@@ -289,7 +290,7 @@ void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
   dCcU_AtInfo* info = mods::arg<dCcU_AtInfo*>(args, 1);
   const s16 before = enemy ? enemy->health : 0;
   // the gale's wind on one of his locked targets: his boomerang's damage
-  // (ww_actors.inc)
+  // (hosted_item_actors.inc)
   daBoomerang_c* wind_shell = nullptr;
   if (fopAc_ac_c* shell = ww::ZmBoomerangShell();
       shell && info &&
@@ -336,7 +337,7 @@ void OnCcAtCheck(ModContext*, void* args, void* retval, void*) {
 }  // namespace
 
 // Hooks TP's boomerang process and cc_at_check (called once by InstallHooks,
-// hooks.cc); the setEffect hook alone may fail (only traced).
+// tp_player_hooks.cc); the setEffect hook alone may fail (only traced).
 ModResult InstallBoomerangHooks(ModError* error) {
   if (mods::hook::replace<BoomerangExecute>(OnBoomerangExecute) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR,

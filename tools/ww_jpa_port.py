@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Adapts the vendored tww particle runtime (JPA1) to Dusklight (TP) on PC.
 
-The runtime is mod/ww/tww/{include,src}/JParticle and d_particle; it is
+The runtime is mod/third_party/tww/{include,src}/JParticle and d_particle; it is
 adapted to Dusklight (TP) on PC, inside namespace ww. Run after
 tools/ww_includes.py. Idempotent; the result is committed, so
-`git log -p mod/ww/tww` shows every change.
+`git log -p mod/third_party/tww` shows every change.
 
 1. Endianness: the *Data structs overlay .jpc file bytes, which stay
    big-endian. Their multi-byte fields become Dusklight's BE(T)
@@ -302,7 +302,7 @@ RULES = [
         "TP dKy_tevstr_c names",
     ),
     # WW's actor toon colours (g_env_light.mActorC0/K0): TP has no counterpart
-    # (ww_smoke_draw.inc)
+    # (toon_smoke_draw.inc)
     (
         "src/d_particle.cpp",
         r"g_env_light\.mActorC0\.",
@@ -338,11 +338,11 @@ RULES = [
     # format smokeEcallBack sets up). Without it JPA's own particle draw writes
     # position + texcoord into that format and the GX stream desyncs (crash).
     # ZeldaMix's own version: WwSmokeParticleDraw
-    # (mod/src/ww/compat/ww_smoke_draw.inc).
+    # (mod/src/ww_link/player_unit/engine/toon_smoke_draw.inc).
     (
         "src/d_particle.cpp",
         r"(void dPa_smokePcallBack::draw\(JPABaseEmitter\* emtr, JPABaseParticle\* ptcl\) \{\r?\n)(\s*)/\* Nonmatching \*/",
-        r"\1\2WwSmokeParticleDraw(emtr, ptcl); // [zeldamix] not decompiled in tww: ww_smoke_draw.inc",
+        r"\1\2WwSmokeParticleDraw(emtr, ptcl); // [zeldamix] not decompiled in tww: toon_smoke_draw.inc",
         "smoke particle draw",
     ),
     # TP's system heap has only a few KB free: WW's particle heap comes from

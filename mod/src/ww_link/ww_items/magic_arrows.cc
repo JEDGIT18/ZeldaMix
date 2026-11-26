@@ -1,8 +1,8 @@
 // Fire / Ice / Light Arrows in TP (user picks 2026-10-30/31, memory
 // zeldamix-magic-items). WW's arrow (tww d_a_arrow.cpp, running inside TP's
-// arrow process: tp_arrow.cc) flies as in Wind Waker; port rules make its hits
+// arrow process: arrows.cc) flies as in Wind Waker; port rules make its hits
 // TP's: a TP arrow (AT_TYPE_ARROW) with TP's FIRE / ICE / LIGHT material
-// (ZmArrowMtrl, ww_arrow.inc) - fire burns what TP's fire burns (webs,
+// (ZmArrowMtrl, arrows.inc) - fire burns what TP's fire burns (webs,
 // crates, boxes), ice freezes bombs, light is Zelda's light arrow (TP's enemies
 // die at one hit, d_cc_uty.cpp cc_at_check). Here:
 //   - FireArrowProbe: TP's torches and candles light only from the Lantern's
@@ -93,8 +93,8 @@ void FireArrowProbe(const cXyz& pos) {
             pos.z);
 }
 
-// ww/tp_dekuleaf.cc's dCcS::ChkNoHitGAtTg hook: the probe reaches TP's torches
-// only
+// ww_link/ww_items/deku_leaf.cc's dCcS::ChkNoHitGAtTg hook: the probe reaches
+// TP's torches only
 bool FireProbeBlocks(const cCcD_GObjInf* at, const cCcD_GObjInf* tg) {
   if (g_probe == nullptr || at != &g_probe->sph) {
     return false;
@@ -160,7 +160,7 @@ void ArrowLab() {
 }
 }  // namespace
 
-// Every frame after Link's (hooks.cc)
+// Every frame after Link's (tp_player_hooks.cc)
 void MagicArrowsFrame() {
   ArrowLab();
   if (g_probe != nullptr && g_probe->ready) {

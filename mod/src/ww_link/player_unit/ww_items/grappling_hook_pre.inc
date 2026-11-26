@@ -1,5 +1,5 @@
 // His Grappling Hook (tww d_a_himo2.cpp, inside namespace ww, before it in
-// player_tu.cc).
+// player_unit.cc).
 //
 // User picks (2026-11-01): the hook latches onto TP's OVERHEAD Clawshot
 // surfaces (BG polygons TP's Clawshot sticks to - dBgS ChkPolyHSStick +
@@ -40,7 +40,8 @@ struct bk_class {
 };
 
 struct himo2_class;
-fopAc_ac_c* ZmGrappleTarget(himo2_class* hook, cXyz sight);  // ww_himo2.inc
+// grappling_hook.inc
+fopAc_ac_c* ZmGrappleTarget(himo2_class* hook, cXyz sight);
 
 // WW's Dragon Roost wind (the Helmaroc fight's): not in TP
 struct daYkgr_c {
@@ -103,7 +104,7 @@ inline GXColor& ZmRopeColor() {
 #define CPad_GET_SUBSTICK_POS_Y(p) (0.0f)
 
 // WW's debug tuning menu (HIO): not in the game (undefined after d_a_himo2.cpp,
-// ww_himo2.inc)
+// grappling_hook.inc)
 #define mDoHIO_createChild(name, node) (static_cast<s8>(-1))
 #define mDoHIO_deleteChild(no) ((void)(no))
 

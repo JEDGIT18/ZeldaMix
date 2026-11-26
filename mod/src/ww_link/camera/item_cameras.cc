@@ -4,7 +4,7 @@
 // (dCamera_c::Run: its mEye/mCenter/mFovy) and before TP stores it for
 // rendering (camera_execute: store, record for interpolation, view_setup), so
 // all of that stays TP's. Bow aim: WW's subject camera with its bow style SX01
-// (ww/compat/ww_body.inc WwBowCamera).
+// (ww_link/player_unit/moves/body.inc WwBowCamera).
 
 #include "mod.h"  // before the game headers: they break fmt otherwise
 #include "ww_link/player_unit/engine/tp_engine_headers.h"
@@ -210,7 +210,7 @@ void OnCameraStore(ModContext*, void* args, void*, void*) {
 }  // namespace
 
 // Hooks dCamera_c::Run and the camera's store (called once by InstallHooks,
-// hooks.cc).
+// tp_player_hooks.cc).
 ModResult InstallCameraHooks(ModError* error) {
   if (mods::hook::replace<CameraRun>(OnCameraRun) != MOD_OK) {
     return mods::set_error(error, MOD_ERROR, "could not hook dCamera_c::Run");

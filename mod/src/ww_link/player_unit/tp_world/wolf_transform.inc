@@ -1,6 +1,6 @@
 // TP's transformation into Wolf Link and back, with WW Link drawn in TP Link's
 // place (user 2026-10-29: the wolf stays TP's wolf, model and play; only the
-// change itself is ours). LOOK = WW, LOGIC = TP. Included in player_tu.cc
+// change itself is ours). LOOK = WW, LOGIC = TP. Included in player_unit.cc
 // inside namespace ww.
 //
 // TP (d_a_alink.cpp procCoMetamorphoseInit / procCoMetamorphose,
@@ -20,14 +20,14 @@
 //    of a white flash.
 //  - mProcVar5.field_0x3012: 0 before the swap, 1 after;
 //    mProcVar1.field_0x300a: done (TP waits for the event's end).
-// Here (TP runs it all; hooks.cc hands off "event" / "transform" and draws,
-// ww_puppet.inc puppets him):
+// Here (TP runs it all; tp_player_hooks.cc hands off "event" / "transform" and
+// draws, event_puppet.inc puppets him):
 //  - his pose: WW animations held at frames spread over TP's frames (WOLFTO /
 //    WOLFBACK, user picks);
 //  - his colour: TP's TevColor on his materials (x4: his toon materials add C0
 //    once), eyes and brows hidden while he is mostly black / white (their masks
-//    add no C0); TP's AL_WF shell and WL_CHANGE drawn as TP does (hooks.cc
-//    zm_wolf_draw);
+//    add no C0); TP's AL_WF shell and WL_CHANGE drawn as TP does
+//    (tp_player_hooks.cc zm_wolf_draw);
 //  - Dusklight's Quick Transform (R+Y, handleQuickTransform) and TP's forced
 //    change (kytag12 mist, ERFLG0_FORCE_WOLF_CHANGE -> checkGroundSpecialMode)
 //    on his state: TP's own rules, TP's own init.
@@ -52,7 +52,7 @@ f32 g_zm_wolf_shell[4] = {6.0f, 16.0f, 4.0f, 16.0f};
 // seen; on his small head it showed as a grey block until the proc's end) and
 // is scaled to 'head' x while on his head
 f32 g_zm_wolf_shell_hide[3] = {6.0f, 12.0f, 0.6f};
-bool g_zm_wolf_shell_off = false;  // (hooks.cc: TP's shell not drawn)
+bool g_zm_wolf_shell_off = false;  // (tp_player_hooks.cc: TP's shell not drawn)
 // WOLFCROUCH=from,morf: R+Y from his R crouch: the pain crouch starts at its
 // crouched frame 'from' (frames 0-5 stand him up, arms raised: he bobbed up out
 // of the crouch) with a longer blend from his crouch
@@ -209,7 +209,7 @@ void ZmWolfDevRead() {
 }
 }  // namespace
 
-// Each puppet frame before his WW frame (ww_puppet.inc): what TP's
+// Each puppet frame before his WW frame (event_puppet.inc): what TP's
 // transformation does now
 void ZmPuppetWolfTp(::daAlink_c* tp) {
   ZmWolfDevRead();
@@ -306,7 +306,7 @@ bool ZmPuppetWolf(daPy_lk_c* b, int proc, int& cur_anm) {
   return true;
 }
 
-// After his puppet frame (ww_puppet.inc): TP's AL_WF shell sits on TP Link's
+// After his puppet frame (event_puppet.inc): TP's AL_WF shell sits on TP Link's
 // joint 4 (his head: TP's draw sets it there in TP's execute) - TP Link is
 // taller and bent elsewhere, so on him it floated off his head (a wolf head
 // beside him while it shrank back into Link). It is moved onto his head joint
@@ -358,7 +358,7 @@ void ZmWolfPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
   }
 }
 
-// TP Link's voice in the transformation (tp_sumo.cc's
+// TP Link's voice in the transformation (sumo.cc's
 // Z2Creature::startCreatureVoice hook; TP's voiceStart is inlined): WW Link's
 // own instead - TP's transform groan (Z2SE_AL_V_TRANSFORM,
 // procCoMetamorphoseInit) -> WW's large damage cry (voice 3, as his
@@ -436,7 +436,8 @@ void ZmWolfMirror(::daAlink_c* a, daPy_lk_c* b) {
 // there and by ZmWolfStarted.
 fpc_ProcID s_wf_load = fpcM_ERROR_PROCESS_ID_e;
 // dev WOLFDBG=2: TP Link's place and the load he carried, every frame of TP's
-// change and a second after (WW and TP labs; hooks.cc after TP's execute)
+// change and a second after (WW and TP labs; tp_player_hooks.cc after TP's
+// execute)
 void ZmWolfTraceTp(::daAlink_c* a) {
   ZmWolfDevRead();
   if (s_wf_dbg < 2) {
@@ -500,9 +501,9 @@ void ZmWolfStarted(daPy_lk_c* b, const char* why) {
 }
 
 // Dusklight's Quick Transform (R+Y, hooks on daAlink_c::handleQuickTransform:
-// tp_wolf.cc) while he plays: TP's own function on TP Link with his state
-// mirrored (as TP's Midna call: ww_midnacall.inc): TP Link's mode flags = TP's
-// "flying" (2) from his, TP's free-proc flag 4 from his proc. orig = TP's
+// wolf_transform.cc) while he plays: TP's own function on TP Link with his
+// state mirrored (as TP's Midna call: midna_call.inc): TP Link's mode flags =
+// TP's "flying" (2) from his, TP's free-proc flag 4 from his proc. orig = TP's
 // handleQuickTransform.
 void ZmWolfQuick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
   ZmWolfMirror(a, b);
@@ -538,11 +539,11 @@ void ZmWolfQuick(::daAlink_c* a, daPy_lk_c* b, void (*orig)(::daAlink_c*)) {
   }
 }
 
-// After his frame (hooks.cc): TP's forced change (d_a_kytag12: the Palace of
-// Twilight's mist without a Sol sets ERFLG0_FORCE_WOLF_CHANGE; TP Link's
-// checkGroundSpecialMode starts the change on the ground, not flying, no magnet
-// boots). TP clears end-reset flags at its execute's end, which doesn't run for
-// him.
+// After his frame (tp_player_hooks.cc): TP's forced change (d_a_kytag12: the
+// Palace of Twilight's mist without a Sol sets ERFLG0_FORCE_WOLF_CHANGE; TP
+// Link's checkGroundSpecialMode starts the change on the ground, not flying, no
+// magnet boots). TP clears end-reset flags at its execute's end, which doesn't
+// run for him.
 void ZmWolfAfterWw(::daAlink_c* a, daPy_lk_c* b) {
   ZmWolfDevRead();  // (lab tuning lines: read while he plays too)
   // TP Link's R guard plays in his wait / move procs, whose orderTalk lights

@@ -72,7 +72,7 @@ class HdLink {
   // shared with tww's body.
   J3DModelData* model_data() const { return cl_data_; }
   // HD Link's heap; WW Link's other resources live in a child of it (see
-  // ww/resources.cc).
+  // ww_link/resources.cc).
   JKRExpHeap* heap() const { return heap_; }
 
   // His cl model; null until loaded.
@@ -119,16 +119,16 @@ class HdLink {
   int light_type_ = 10;
 };
 
-// The one HD Link: loaded by FrameUpdate (state.cc), drawn by the daAlink_c
-// draw hook (hooks.cc).
+// The one HD Link: loaded by FrameUpdate (mod_state.cc), drawn by the daAlink_c
+// draw hook (tp_player_hooks.cc).
 extern HdLink g_hd_link;
 
 // The eye the face overlay lift moves his eyes/brows toward: nullptr = the
 // world camera's; the Collection preview sets its own camera's
-// (ww_linkswitch.inc) while it calculates his pose
+// (link_switch.inc) while it calculates his pose
 extern const float* g_face_lift_eye;
 
-// TP's lantern light as it reaches WW Link (ww_lantern.inc sets it each frame
+// TP's lantern light as it reaches WW Link (lantern.inc sets it each frame
 // after TP's setLight): TP puts its light at the flame (TP Link holds it at his
 // belly, in front); WW Link's smaller lantern hangs by his shin, under his
 // face, so his materials take the light from "at" (the flame moved to where TP

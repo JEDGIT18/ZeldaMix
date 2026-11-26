@@ -1,4 +1,4 @@
-// WW Link's resource files (ww/resources.cc): the converted WW archives,
+// WW Link's resource files (ww_link/resources.cc): the converted WW archives,
 // loaded into their own heap, and the resource lookups WW's code makes.
 #ifndef ZELDAMIX_WW_LINK_RESOURCES_H_
 #define ZELDAMIX_WW_LINK_RESOURCES_H_
@@ -26,7 +26,7 @@ void WwAnimPreload();
 // A converted texture by name (bti/<name>.bti), ResTIMG
 void* WwResBti(const char* name);
 // A converted file (path under the HD cache) read into his resource heap;
-// the WW demo animations (ww_lkd.inc) load this way.
+// the WW demo animations (ww_demo_anims.inc) load this way.
 u8* WwResLoad(const std::string& rel);
 // The WW resources' heap (null until HD Link is loaded)
 JKRHeap* WwResHeap();

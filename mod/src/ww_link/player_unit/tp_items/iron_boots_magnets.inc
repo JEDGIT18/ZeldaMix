@@ -9,7 +9,7 @@
 // posMove his step is taken as a step in the surface plane and turned onto it
 // (port rule at his CrrPos); TP's own magnet math runs on TP Link (its matrix,
 // line checks and setMagneBootsMtx are members), with WW Link's position and
-// facing copied in and out. Included in player_tu.cc after the player code,
+// facing copied in and out. Included in player_unit.cc after the player code,
 // inside namespace ww.
 
 namespace {
@@ -160,7 +160,7 @@ bool ZmMagneBootsButton(daPy_lk_c* b, u16 item_no) {
 
 // After his neck look (port rule): off the floor, eased back to straight ahead
 void ZmMagneNeck(daPy_lk_c* b) {
-  ZmHorseBody(b);  // (ww_horse.inc: TP's aim twist on Epona)
+  ZmHorseBody(b);  // (epona.inc: TP's aim twist on Epona)
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   const bool off_floor = (s_zm_magne && a != nullptr &&
                           !cBgW_CheckBGround(a->mMagneBootsTopVec.y)) ||
@@ -493,10 +493,10 @@ BOOL daPy_lk_c::procZmMagneFly() {
 // His model turned onto the surface (port rule in setWorldMatrix: after his
 // position, before his facing)
 void ZmMagneConcat(daPy_lk_c* b) {
-  ZmSpinnerConcat(b);  // (ww_spinner.inc: riding TP's Spinner)
-  ZmBoardConcat(b);    // (ww_board.inc: on TP's ice leaf)
-  ZmHorseConcat(b);    // (ww_horse.inc: on TP's Epona)
-  ZmSandConcat(b);     // (ww_sand.inc: sunk into TP's quicksand)
+  ZmSpinnerConcat(b);  // (spinner.inc: riding TP's Spinner)
+  ZmBoardConcat(b);    // (snowboard.inc: on TP's ice leaf)
+  ZmHorseConcat(b);    // (epona.inc: on TP's Epona)
+  ZmSandConcat(b);     // (quicksand.inc: sunk into TP's quicksand)
   if (!s_zm_magne) {
     return;
   }

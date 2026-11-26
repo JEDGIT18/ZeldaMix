@@ -1,10 +1,10 @@
 // TP's push/pull blocks (Obj_Movebox: Arbiter's Grounds, Sacred Grove...;
 // Obj_IceBlock: Snowpeak courtyard) run on WW's own push/pull procs: R "Grab"
-// at the block (TP's button and prompt, ww_sw_turn.inc ZmPushWallNear), then
+// at the block (TP's button and prompt, switch_turn.inc ZmPushWallNear), then
 // push / pull with the stick through TP's dBgS::PushPullCallBack. The blocks
 // set TP's push-pull keep flag while they slide; ZmPushpullKeep mirrors it so
 // he follows the block like TP Link.
-// Included in player_tu.cc inside namespace ww.
+// Included in player_unit.cc inside namespace ww.
 
 // dev: ZM_DEV_PUSHBLOCK=1 - lab trace: R prompt changes and every TP push block
 // near him that moves

@@ -249,7 +249,7 @@ void daArrow_c::setDrawShapeMaterial() {
     
     mAtCps.SetAtType(arrow_mat[mArrowType].mAtType);
     mAtCps.SetAtAtp(arrow_mat[mArrowType].mAtp);
-    mAtCps.SetAtMtrl(ZmArrowMtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (ww_arrow.inc)
+    mAtCps.SetAtMtrl(ZmArrowMtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (arrows.inc)
     
     if (mbSetByZelda) {
         mAtCps.SetAtAtp(4);
@@ -1039,7 +1039,7 @@ void daArrow_c::checkRestMp() {
 
 /* 800D72EC-800D7320       .text setTypeByPlayer__9daArrow_cFv */
 void daArrow_c::setTypeByPlayer() {
-    m_keep_type = ZmArrowKeepType(); // [zeldamix] the ring's bow combo (ww_arrow.inc)
+    m_keep_type = ZmArrowKeepType(); // [zeldamix] the ring's bow combo (arrows.inc)
     checkRestMp();
     mArrowType = m_keep_type;
 }

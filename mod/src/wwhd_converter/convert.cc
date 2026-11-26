@@ -36,13 +36,13 @@ namespace fs = std::filesystem;
 // the face skin under them; was unlit: glowed in the dark); v77 (v76 was a
 // reverted test): lit channels attenuate as TP Link's (GX_AF_SPOT, was none:
 // too bright in dim / twilight light); v75: no Boko Stick (models/boko.bmd
-// dropped: TP's Wooden Sword is TP's own al_SWB on WW Link, ww_wood.inc); v74:
-// WWHD's Boko Stick (Boko.bfres boko -> models/boko.bmd); v73: Hero's Charm off
-// icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 -> charm/*.bti);
-// v72: telescope view textures (Telescope_00 -> tele/*.bti); v71: Grappling
-// Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm ring icon
-// = Collection screen mask (BtnCollectIconMask_00), not the Joy Pendant; v69:
-// ice arrow ice bluer; v68: fire / ice aura flame alpha softened
+// dropped: TP's Wooden Sword is TP's own al_SWB on WW Link, wooden_sword.inc);
+// v74: WWHD's Boko Stick (Boko.bfres boko -> models/boko.bmd); v73: Hero's
+// Charm off icon (CollectIconMask_01) + boss bar skull (LoopBossIcon_00 ->
+// charm/*.bti); v72: telescope view textures (Telescope_00 -> tele/*.bti); v71:
+// Grappling Hook rope texture (Always rope -> bti/rope.bti); v70: Hero's Charm
+// ring icon = Collection screen mask (BtnCollectIconMask_00), not the Joy
+// Pendant; v69: ice arrow ice bluer; v68: fire / ice aura flame alpha softened
 // (zel_aFcolor00_soft); v67: ice arrow ice toon-lit (shade blue / lit pale +
 // highlight streak), magic arrow auras both sides; v66: ice arrow ice
 // (icerock*: unlit light blue / white, opaque); v65: magic arrow auras
@@ -72,7 +72,7 @@ constexpr int kConverterVersion = 92;
 // WW demo animations converted from LkD00 / LkD01 (name prefixes; bump
 // kConverterVersion when adding one): "21_cl_" = the Master Sword pull (Demo21,
 // Hyrule Castle basement), WW Link's pose at TP's Master Sword pedestal
-// (ww/compat/ww_cs_pedestal.inc)
+// (ww_link/player_unit/cutscenes/master_sword_pedestal.inc)
 constexpr const char* kLkdPrefixes[] = {"21_cl_"};
 
 // The three BFRES files most of the conversion reads, from permanent_3d.pack.
@@ -260,7 +260,7 @@ struct SumoPack {
   Bytes tex_rgba;
 };
 
-// HD cl + the sumo pack's body (shown only in TP's sumo outfit, ww_sumo.inc):
+// HD cl + the sumo pack's body (shown only in TP's sumo outfit, sumo.inc):
 // materials and shapes appended after HD cl's own, so every index WW's code and
 // animations use stays as it was. HD cl's "ear" holds his torso AND his ears:
 // the ears also become a shape of their own (zm_sumo_ears), shown with the
@@ -1012,8 +1012,8 @@ Bytes RebuildJpc(const Bytes& jpc, const bfres::File& f, std::string& missing) {
   return std::move(w.buf_);
 }
 
-// The stage particles WW Link uses himself (ww/particle_tu.cc loads them as
-// WW's scene particles): his freeze smoke and sparkles (FREEZSMOKE00 /
+// The stage particles WW Link uses himself (ww_link/particle_unit.cc loads them
+// as WW's scene particles): his freeze smoke and sparkles (FREEZSMOKE00 /
 // FREEZKIRA00) and his lava fire (HIDARUMAFIRE) live only in some stages'
 // Pscene*.jpc. Their emitter blocks (first file that has each) and the textures
 // those use (TDB1 indices renumbered) in one JPAC1-00 file, still with HD's
@@ -1120,9 +1120,9 @@ Bytes LinkSceneJpc(const bfres::File& f) {
 }
 
 // Wind Waker's own sound data (JAudio v1, kept as-is in WWHD's
-// AudioRes/JAudioRes) for ww/sound.cc, which runs WW's sound-effect sequence
-// itself: the init file (sound table, instrument banks, wave tables), the
-// sound-effect sequence (JaiSeq.bdt entry 5) and the wave archives Link's
+// AudioRes/JAudioRes) for ww_link/audio/sound.cc, which runs WW's sound-effect
+// sequence itself: the init file (sound table, instrument banks, wave tables),
+// the sound-effect sequence (JaiSeq.bdt entry 5) and the wave archives Link's
 // sounds use.
 void CopyWwAudio(const std::string& jaudio_dir, const fs::path& out) {
   const Bytes aaf = ReadWholeFile(jaudio_dir + "/JaiInit.aaf");
@@ -1186,7 +1186,7 @@ void CopyWwAudio(const std::string& jaudio_dir, const fs::path& out) {
 // Fangal_Airbag's "Link with red clothes" (gamebanana.com/mods/248071), both CC
 // BY-NC-ND 4.0. Never bundled: the user's own downloads, unzipped anywhere
 // under <mod data>/packs/<armour>/. Converted like his other textures into
-// bti/linktex_<armour>.bti (ww_clothes.inc wears them).
+// bti/linktex_<armour>.bti (clothes.inc wears them).
 constexpr const char* kTunics[] = {"zora", "magic"};
 
 // Returns the first permanent_3d.pack found under packs/<armour>/ in `out`'s
@@ -1366,7 +1366,7 @@ ConvertReport convert_all(const std::string& game_dir,
     }
     // Wind Waker's Z-target arrow (tww d_attention.cpp: Always yazirushi_01
     // with the yj_in/out/scale/ loop/delete bck + bpk), drawn over TP's lock-on
-    // target while WW Link plays (ww/ww_attention.cc)
+    // target while WW Link plays (ww_link/camera/lock_on_arrow.cc)
     try {
       const bfres::Model arrow = src.always.model("yazirushi_01");
       WriteWholeFile(
@@ -1385,7 +1385,7 @@ ConvertReport convert_all(const std::string& game_dir,
       WriteWholeFile((out / "always" / "failed.txt").string(), ew.buf_);
     }
     // Wind Waker's magic jars (tww d_item_data: Always BDL mpoda small / mpodb
-    // large), dropped for WW Link's magic (ww/tp_magic.cc)
+    // large), dropped for WW Link's magic (ww_link/ww_items/magic_meter.cc)
     for (const char* jar : {"mpoda", "mpodb"}) {
       try {
         WriteWholeFile((out / "always" / (std::string(jar) + ".bmd")).string(),
@@ -1398,8 +1398,8 @@ ConvertReport convert_all(const std::string& game_dir,
             ew.buf_);
       }
     }
-    // Wind Waker HD's item icons for the WW item ring (ww/tp_ring.cc):
-    // icons/*.bti
+    // Wind Waker HD's item icons for the WW item ring
+    // (ww_link/ww_items/item_ring.cc): icons/*.bti
     try {
       ConvertItemIcons(game_dir, out.string());
       ConvertTelescopeHud(game_dir, out.string());
@@ -1500,7 +1500,7 @@ ConvertReport convert_all(const std::string& game_dir,
     }
     // Wind Waker's Link demo animations (LkD00 / LkD01, WW dProcTool's demo
     // archive) whose names start with one of kLkdPrefixes -> lkd/<name>.bck
-    // (ww/compat/ww_lkd.inc loads them by name)
+    // (ww_link/player_unit/cutscenes/ww_demo_anims.inc loads them by name)
     try {
       const fs::path pk = fs::path(game_dir) / "content" / "Common" / "Pack" /
                           "permanent_3d.pack";
@@ -1597,7 +1597,8 @@ ConvertReport convert_all(const std::string& game_dir,
       WriteWholeFile((out / "lkanm_ext" / name).string(),
                      src.lkanm.Embedded(name));
     }
-    // Wind Waker's sound data: ww/sound.cc plays Link's sounds from it
+    // Wind Waker's sound data: ww_link/audio/sound.cc plays Link's sounds from
+    // it
     progress("Copying Wind Waker sounds", 0.985f);
     try {
       const std::string jaudio = (fs::path(game_dir) / "content" / "Cafe" /
