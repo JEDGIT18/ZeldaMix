@@ -32,7 +32,7 @@ void daPy_lk_c::setBottleModel(u16 param_0) {
     J3DModelData* tmp_modelData = initModel(&mpEquipItemModel, dRes_INDEX_LINK_BDL_BOTTLEEMP_e, 0x37221222);
     u8* buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BTK_TBOTTLE_e, dComIfGp_getAnmArchive());
-    mpEquipItemBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
+    mpEquipItemBtk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(buffer);
     mpEquipItemBtk->setFrame(0.0f);
     mpEquipItemBtk->searchUpdateMaterialID(tmp_modelData);
     tmp_modelData->entryTexMtxAnimator(mpEquipItemBtk);
@@ -49,7 +49,7 @@ void daPy_lk_c::setBottleModel(u16 param_0) {
         tmp_modelData = initModel(&mpBottleContentsModel, bdl, 0x13000022);
         buffer = new u8[0x400];
         JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BRK_TBINLIQUID_e, dComIfGp_getAnmArchive());
-        mpEquipItemBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
+        mpEquipItemBrk = ::ww::WwAnmLoadOrEmpty<J3DAnmTevRegKey>(buffer);
         if (param_0 == dItemNo_RED_POTION_e) {
             mpEquipItemBrk->setFrame(0.0f);
         } else if (param_0 == dItemNo_GREEN_POTION_e) {
@@ -69,7 +69,7 @@ void daPy_lk_c::setBottleModel(u16 param_0) {
         tmp_modelData = initModel(&mpBottleContentsModel, dRes_INDEX_LINK_BDL_BINHO_e, 0x13000022);
         buffer = new u8[0x400];
         JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BRK_TBINHO_e, dComIfGp_getAnmArchive());
-        mpEquipItemBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
+        mpEquipItemBrk = ::ww::WwAnmLoadOrEmpty<J3DAnmTevRegKey>(buffer);
         mpEquipItemBrk->searchUpdateMaterialID(tmp_modelData);
         tmp_modelData->entryTevRegAnimator(mpEquipItemBrk);
         m3600 = 0.0f;
@@ -321,7 +321,7 @@ BOOL daPy_lk_c::procBottleOpen() {
                 JPABaseEmitter* emitter = dComIfGp_particle_setP1(
                     dPa_name::ID_IT_JN_WP_SHIBUKI, &sp64,
                     NULL, (cXyz*)&splash_scale, 0xFF, NULL, -1,
-                    &zm_actor_k0(), &zm_actor_k0()
+                    &ZmActorK0(), &ZmActorK0()
                 );
                 if (emitter) {
                     emitter->setRate(8.0f);
@@ -364,7 +364,7 @@ BOOL daPy_lk_c::procBottleOpen() {
                 (frameCtrl.checkPass(9.0f))
             ) {
                 seStartOnlyReverb(JA_SE_LK_SPRINKLE_WATER);
-                m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, &zm_actor_k0(), &zm_actor_k0());
+                m32E4.makeEmitterColor(dPa_name::ID_AK_JN_SPILLWATER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, &ZmActorK0(), &ZmActorK0());
                 dCcG_At_Spl spl;
                 if (mEquipItem == dItemNo_WATER_BOTTLE_e) {
                     spl = dCcG_At_Spl_UNK0;

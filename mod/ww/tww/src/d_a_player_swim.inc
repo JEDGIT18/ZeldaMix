@@ -92,7 +92,7 @@ void daPy_lk_c::setSpeedAndAngleSwim() {
 /* 8013CF2C-8013CFC0       .text checkNextModeSwim__9daPy_lk_cFv */
 BOOL daPy_lk_c::checkNextModeSwim() {
     BOOL res;
-    if (zm_swimhook_start(this)) return TRUE; // [zeldamix] TP's Clawshot while swimming
+    if (ZmSwimhookStart(this)) return TRUE; // [zeldamix] TP's Clawshot while swimming
 
     if (mpAttnEntryA && mpAttnEntryA->mType == fopAc_Attn_TYPE_SHIP_e) {
         dComIfGp_setDoStatus(dActStts_GET_IN_SHIP_e);
@@ -114,7 +114,7 @@ BOOL daPy_lk_c::checkNextModeSwim() {
 BOOL daPy_lk_c::changeSwimProc() {
     BOOL res;
     cXyz local_18;
-    if (zm_boots_no_swim(this)) return FALSE; // [zeldamix] TP's Iron Boots: he walks the bottom
+    if (ZmBootsNoSwim(this)) return FALSE; // [zeldamix] TP's Iron Boots: he walks the bottom
     
     if (
         checkNoResetFlg0(daPyFlg0_UNK80) &&
@@ -156,7 +156,7 @@ BOOL daPy_lk_c::changeSwimProc() {
             else if (speed.y > 0.0f) {
                 speed.y = 0.0f;
             }
-            zm_zora_water_entry(this); // [zeldamix] TP's Zora Armor: TP's entry speed
+            ZmZoraWaterEntry(this); // [zeldamix] TP's Zora Armor: TP's entry speed
 
             f32 oldSpeedY = mOldSpeed.y * mOldSpeed.y * 0.0004f + 0.2f;
 
@@ -183,7 +183,7 @@ BOOL daPy_lk_c::changeSwimProc() {
 
 /* 8013D1B0-8013D2AC       .text changeSwimUpProc__9daPy_lk_cFv */
 BOOL daPy_lk_c::changeSwimUpProc() {
-    if (const int zr = zm_zora_swim_up(this); zr >= 0) return zr; // [zeldamix] TP's Zora Armor swim
+    if (const int zr = ZmZoraSwimUp(this); zr >= 0) return zr; // [zeldamix] TP's Zora Armor swim
     if (speed.y < m_HIO->mSwim.m.field_0x68) {
         speed.y += m_HIO->mSwim.m.field_0x64;
         if (speed.y > m_HIO->mSwim.m.field_0x68) {
@@ -461,7 +461,7 @@ BOOL daPy_lk_c::procSwimWait() {
         current.pos.y = mWaterY;
     }
 
-    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive
+    if (checkNoResetFlg0(daPyFlg0_UNK100)) ZmZoraDive(this); // [zeldamix] TP's Zora Armor: A = Dive
     if (checkNextModeSwim()) {
         return TRUE;
     }
@@ -601,7 +601,7 @@ BOOL daPy_lk_c::procSwimMove() {
         setSwimTail();
     }
 
-    if (checkNoResetFlg0(daPyFlg0_UNK100)) zm_zora_dive(this); // [zeldamix] TP's Zora Armor: A = Dive
+    if (checkNoResetFlg0(daPyFlg0_UNK100)) ZmZoraDive(this); // [zeldamix] TP's Zora Armor: A = Dive
     if (checkNextModeSwim()) {
         return TRUE;
     }

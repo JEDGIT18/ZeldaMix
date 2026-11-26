@@ -72,7 +72,7 @@ void ZmSpinnerRideGuard(::daAlink_c* a) {
 
 // checkNewItemChange (port rule): TP's Spinner on the pressed button. -1 = not
 // the Spinner.
-int zm_spinner_button(daPy_lk_c* b, u8 btn) {
+int ZmSpinnerButton(daPy_lk_c* b, u8 btn) {
   if (::dComIfGp_getSelectItem(btn) != ::dItemNo_SPINNER_e) {
     return -1;
   }
@@ -259,7 +259,7 @@ BOOL daPy_lk_c::procZmSpinner() {
   } else {
     // TP checkSetItemTrigger(dItemNo_SPINNER_e): the Spinner's button pressed
     // again (his item change check doesn't run in this proc: the press never
-    // came through zm_spinner_button)
+    // came through ZmSpinnerButton)
     bool btn_trig = trig;
     for (u8 btn = 0; btn < 2 && !btn_trig; ++btn) {
       if (::dComIfGp_getSelectItem(btn) == ::dItemNo_SPINNER_e &&
@@ -356,7 +356,7 @@ BOOL daPy_lk_c::procZmSpinner() {
   return TRUE;
 }
 
-// setWorldMatrix (via zm_magne_concat): tilted with the spinner as it banks and
+// setWorldMatrix (via ZmMagneConcat): tilted with the spinner as it banks and
 // rides slopes (TP setSpinnerSyncPos: his angles = the spinner's tilt, then his
 // own facing)
 void ZmSpinnerConcat(daPy_lk_c* b) {

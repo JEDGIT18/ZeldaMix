@@ -67,7 +67,7 @@ void WwLabCannon(::daAlink_c* alink) {
       b->shape_angle.y = b->current.angle.y = cM_atan2s(d.x, d.z);
       b->mBodyAngle.x =
           static_cast<s16>(-cM_atan2s(up, std::sqrt(d.x * d.x + d.z * d.z)));
-      // (zm_calc_subject_angle keeps its own pitch)
+      // (ZmCalcSubjectAngle keeps its own pitch)
       g_zm_aim_pitch_set = b->mBodyAngle.x;
     } else {
       g_zm_aim_pitch_set = 0x7FFF;
@@ -147,7 +147,7 @@ fpc_ProcID s_hook_bg_carry = fpcM_ERROR_PROCESS_ID_e;
 
 // His hookshot stuck in `poly`: the moving BG actor it belongs to is
 // hook-carried (nothing for other BG).
-void zm_hook_bg_carry(const cBgS_PolyInfo& poly) {
+void ZmHookBgCarry(const cBgS_PolyInfo& poly) {
   if (!::dComIfG_Bgsp().ChkMoveBG_NoDABg(poly)) {
     return;
   }

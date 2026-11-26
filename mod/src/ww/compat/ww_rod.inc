@@ -30,7 +30,7 @@ char s_cast_why[96] = "";  // dev: the rod's cancel checks last frame
 
 // (the rod actor is made a few frames after setGroundFishingRodActor asks for
 // it: its id counts)
-bool zm_rod_out() {
+bool ZmRodOut() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && ::daAlink_c::checkFishingRodItem(a->mEquipItem) &&
          a->mItemAcKeep.getID() != ::fpcM_ERROR_PROCESS_ID_e;
@@ -39,7 +39,7 @@ bool zm_rod_out() {
 // the rod actor itself, once made
 fopAc_ac_c* ZmRodActor() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  return zm_rod_out() ? a->mItemAcKeep.getActor() : nullptr;
+  return ZmRodOut() ? a->mItemAcKeep.getActor() : nullptr;
 }
 
 // Bobber rod (MG_ROD_KIND_UKI) actively hooking or showing off a catch (never
@@ -51,9 +51,8 @@ bool ZmRodIsUkiCatching(const ::dmg_rod_class* rod) {
 
 // TP's lantern or rod in his hand (no WW item): WW's "Put away" is offered for
 // them too
-bool zm_tp_item_in_hand(daPy_lk_c* b) {
-  return zm_lantern_in_hand(b) || zm_rod_out() || zm_ironball_out() ||
-         zm_crod_out();
+bool ZmTpItemInHand(daPy_lk_c* b) {
+  return ZmLanternInHand(b) || ZmRodOut() || ZmIronballOut() || ZmCrodOut();
 }
 
 // TP's rod segments (TP Link's archive Alink: ROD_UKIA/B/C, 40-42 - the rod
@@ -79,7 +78,7 @@ void ZmRodToon(daPy_lk_c* b) {
 // checkNewItemChange (port rule): TP's rod on the pressed button. -1 = not the
 // rod. Out of deep water only (TP: mWaterY - pos.y > 70 refuses it); pressed
 // again with it in his hand, TP's rod casts.
-int zm_rod_button(daPy_lk_c* b, u8 btn) {
+int ZmRodButton(daPy_lk_c* b, u8 btn) {
   const u8 item = ::dComIfGp_getSelectItem(btn);
   if (!::daAlink_c::checkFishingRodItem(item)) {
     return -1;
@@ -88,7 +87,7 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
   if (a == nullptr || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return FALSE;
   }
-  if (zm_rod_out()) {
+  if (ZmRodOut()) {
     s_rod_use_start = true;
     return FALSE;
   }
@@ -110,9 +109,9 @@ int zm_rod_button(daPy_lk_c* b, u8 btn) {
   return FALSE;
 }
 
-// A "Put away" (port rule via zm_lantern_put_away): the rod goes first
+// A "Put away" (port rule via ZmLanternPutAway): the rod goes first
 bool ZmRodPutAway(daPy_lk_c* b) {
-  if (!zm_rod_out()) {
+  if (!ZmRodOut()) {
     return false;
   }
   if (::dComIfGp_event_runCheck() ||
@@ -142,7 +141,7 @@ f32 g_zm_rod_mount[6] = {4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20000.0f};
 // TP's item joints for TP code while he holds the rod (daAlink
 // getRight/LeftItemMatrix, hooked): his hands
 bool ZmRodItemMtx(daPy_lk_c* b, bool right, Mtx out) {
-  if (!zm_rod_out()) {
+  if (!ZmRodOut()) {
     return false;
   }
   mDoMtx_stack_c::copy(
@@ -188,7 +187,7 @@ void ZmRodFrame(daPy_lk_c* b) {
   a->offResetFlg1(::daPy_py_c::RFLG0_FISHINGROD_USE_ACCEPT);
   // a TP event (the fish caught: TP Link runs it) put his rod away: back in his
   // hand afterwards, as TP Link holds it after the catch
-  if (!zm_rod_out() && s_rod_item != 0xFF && !::dComIfGp_event_runCheck() &&
+  if (!ZmRodOut() && s_rod_item != 0xFF && !::dComIfGp_event_runCheck() &&
       b->mEquipItem == daPy_lk_c::daPyItem_NONE_e &&
       a->mEquipItem == ::dItemNo_NONE_e &&
       ::daAlink_c::checkFishingRodItem(
@@ -205,13 +204,13 @@ void ZmRodFrame(daPy_lk_c* b) {
   // (daPy_actorKeep_c::setActor), which doesn't run for him (setActor drops the
   // id when the search fails - so while it is still being made too: looked up
   // here)
-  if (zm_rod_out()) {
+  if (ZmRodOut()) {
     if (fopAc_ac_c* rod = ::fopAcM_SearchByID(a->mItemAcKeep.getID())) {
       a->mItemAcKeep.setData(rod);
     }
   }
   // (its create request waits in TP's queue a frame or more first: 2 s grace)
-  if (zm_rod_out() && a->mItemAcKeep.getActor() == nullptr) {
+  if (ZmRodOut() && a->mItemAcKeep.getActor() == nullptr) {
     if (++s_rod_no_actor > 60) {
       ::zm::Dev("rod: its actor never came (id {:#x})",
                 static_cast<u32>(a->mItemAcKeep.getID()));
@@ -220,10 +219,10 @@ void ZmRodFrame(daPy_lk_c* b) {
   } else {
     s_rod_no_actor = 0;
   }
-  if (zm_rod_out()) {
+  if (ZmRodOut()) {
     s_rod_item = a->mEquipItem;
   }
-  if (!zm_rod_out()) {
+  if (!ZmRodOut()) {
     // held for after the event
     if (s_rod_item != 0xFF && ::dComIfGp_event_runCheck()) {
       return;
@@ -313,7 +312,7 @@ BOOL daPy_lk_c::procZmFishCast_init() {
 BOOL daPy_lk_c::procZmFishCast() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   mNormalSpeed = 0.0f;
-  if (a == nullptr || !zm_rod_out() ||
+  if (a == nullptr || !ZmRodOut() ||
       !a->checkNoResetFlg2(::daPy_py_c::FLG2_FISHING_CAST_WAIT)) {
     if (a != nullptr && a->mProcID == ::daAlink_c::PROC_FISHING_CAST) {
       a->mProcID = ::daAlink_c::PROC_WAIT;
@@ -442,7 +441,7 @@ bool ZmPuppetRod(daPy_lk_c* b, int tp_proc, int& puppet_anm) {
   if (!ZmRodIsUkiCatching(rod)) {
     if (s_on) {
       s_on = false;
-      if (!zm_rod_out()) {
+      if (!ZmRodOut()) {
         b->resetActAnimeUpper(daPy_lk_c::UPPER_MOVE2_e, 5.0f);
       }
     }

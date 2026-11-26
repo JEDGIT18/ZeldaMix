@@ -15,7 +15,7 @@ f32 s_vj_extra = 0.0f;   // the rise above WW's reach (0: WW's own jump)
 
 // setFrontWallType's reach: TP's 250 on foot; WW's own in the air and swimming
 // (TP has its own limits there)
-f32 zm_ledge_max(daPy_lk_c* b) {
+f32 ZmLedgeMax(daPy_lk_c* b) {
   if (b->checkModeFlg(daPy_lk_c::ModeFlg_MIDAIR | daPy_lk_c::ModeFlg_SWIM)) {
     return b->m_HIO->mWallCatch.m.field_0x18;
   }
@@ -31,7 +31,7 @@ f32 zm_ledge_max(daPy_lk_c* b) {
 // clear (unless the step's ground code is 6). WW's own carry limit was its 75,
 // so the Snowpeak cannon's 76 loading step stopped him and TP's "Insert" (55-95
 // above the cannon) never came.
-f32 zm_step_max(daPy_lk_c* b) {
+f32 ZmStepMax(daPy_lk_c* b) {
   if (!b->checkGrabAnime()) {
     return b->m_HIO->mWallCatch.m.field_0xC;
   }
@@ -73,7 +73,7 @@ f32 zm_step_max(daPy_lk_c* b) {
 
 // End of procVerticalJump_init (port rule): keeps where the hop starts and how
 // far the ledge is above WW's jump-and-hang reach (0 when within it).
-void zm_vjump_init(daPy_lk_c* b) {
+void ZmVjumpInit(daPy_lk_c* b) {
   s_vj_base_y = b->current.pos.y;
   s_vj_extra = std::max(0.0f, (b->m3724.y - b->current.pos.y) -
                                   b->m_HIO->mWallCatch.m.field_0x18);
@@ -87,7 +87,7 @@ void zm_vjump_init(daPy_lk_c* b) {
 // during that hop, and while he pushes / pulls with the floor only a little
 // lower (a pushed Kakariko grave moves 50 and he follows 51, one unit over the
 // hole it leaves: he dropped in and let go; TP Link keeps pushing)
-bool zm_no_auto_fall(daPy_lk_c* b) {
+bool ZmNoAutoFall(daPy_lk_c* b) {
   if (s_vj_extra > 0.0f && b->mCurProc == daPy_lk_c::daPyProc_VERTICAL_JUMP_e) {
     return true;
   }
@@ -97,7 +97,7 @@ bool zm_no_auto_fall(daPy_lk_c* b) {
 
 // over the jump animation, eased like a hop (fast off the ground, slowing at
 // the top)
-void zm_vjump_rise(daPy_lk_c* b) {
+void ZmVjumpRise(daPy_lk_c* b) {
   if (s_vj_extra <= 0.0f) {
     return;
   }

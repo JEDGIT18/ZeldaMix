@@ -1060,7 +1060,7 @@ void WwLabBoss(::daAlink_c* alink) {
   // a lab hit in a given Ball and Chain state (the review's case: knocked out
   // of the throw in each state)
   static char s_ib_hit_line[8] = {};
-  if (g_cmd.ib_hit >= 0 && zm_ironball_out()) {
+  if (g_cmd.ib_hit >= 0 && ZmIronballOut()) {
     char key[8];
     std::snprintf(key, sizeof(key), "%d", g_cmd.ib_hit);
     if (std::strcmp(key, s_ib_hit_line) != 0 &&
@@ -1195,7 +1195,7 @@ void WwLabBoss(::daAlink_c* alink) {
        b->mCurProc == daPy_lk_c::daPyProc_MOVE_e ||
        b->mCurProc == daPy_lk_c::daPyProc_SWIM_WAIT_e ||
        b->mCurProc == daPy_lk_c::daPyProc_SWIM_MOVE_e ||
-       (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && zm_boots_water(b)) ||
+       (b->mCurProc == daPy_lk_c::daPyProc_FALL_e && ZmBootsWater(b)) ||
        b->mCurProc == daPy_lk_c::daPyProc_ZM_HOOKSHOT_ROOF_e)) {
     const u32 btn =
         ::dComIfGp_getSelectItem(0) == ::dItemNo_HVY_BOOTS_e   ? PAD_BUTTON_X
@@ -1214,7 +1214,7 @@ void WwLabBoss(::daAlink_c* alink) {
     }
   }
   static int s_ball_f = 0;
-  if (g_cmd.ball && !zm_ironball_out() && (++s_ball_f % 20) == 0 &&
+  if (g_cmd.ball && !ZmIronballOut() && (++s_ball_f % 20) == 0 &&
       (b->mCurProc == daPy_lk_c::daPyProc_WAIT_e ||
        b->mCurProc == daPy_lk_c::daPyProc_MOVE_e)) {
     const u32 btn =

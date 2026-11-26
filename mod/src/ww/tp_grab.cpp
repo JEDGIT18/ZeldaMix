@@ -121,7 +121,7 @@ void OnBgsRideCallback(ModContext*, void* args, void*, void*) {
   dBgS* bgs = mods::arg<dBgS*>(args, 0);
   cBgS_PolyInfo* poly = mods::arg<cBgS_PolyInfo*>(args, 1);
   fopAc_ac_c* rider = mods::arg<fopAc_ac_c*>(args, 2);
-  fopAc_ac_c* who = WwLinkActive() ? ww_tp_actor(rider) : rider;
+  fopAc_ac_c* who = WwLinkActive() ? WwTpActor(rider) : rider;
   BgsRideCallBack::g_orig(bgs, poly, who);
 }
 

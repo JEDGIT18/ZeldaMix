@@ -420,7 +420,7 @@ void JPAFieldManager::calc(JPABaseParticle* ptcl) {
     for (JSULink<JPAFieldData>* link = mList.getFirst(); link != NULL; link = link->getNext()) {
         JPAFieldData* data = link->getObject();
         if (data->mSttFlag & 0x80) {
-            if (!data->mpBaseField->isItinRange(data, ::ww::ww_dist2(ptcl->mGlobalPosition, data->mPos) /* [zeldamix] TP TVec3 */))
+            if (!data->mpBaseField->isItinRange(data, ::ww::WwDist2(ptcl->mGlobalPosition, data->mPos) /* [zeldamix] TP TVec3 */))
                 continue;
         }
         data->mpBaseField->calc(data, ptcl);

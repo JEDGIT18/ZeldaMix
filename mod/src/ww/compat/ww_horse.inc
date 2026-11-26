@@ -190,7 +190,7 @@ bool ZmHsPulled(::daAlink_c* a) {
 // (procBackJump_init: WW's arc and landing) flies him from that frame on, his
 // code running.
 bool s_hs_flip = false;  // TP's backflip off her started: his WW backflip next
-// his WW backflip off her flies (zm_horse_no_collision)
+// his WW backflip off her flies (ZmHorseNoCollision)
 bool s_hs_flip_fly = false;
 f32 s_hs_flip_ground = 0.0f;  // the ground under TP Link as he starts it
 // his WW backflip from her saddle (ZmHorsePullFrame saw TP's backflip off
@@ -693,7 +693,7 @@ void ZmHorseHandoff(::daAlink_c* a) {
 // checkNextActionFromButton (port rule), after setDoStatus: TP's "Get on" by
 // Epona (attention type ETC from her acceptPlayerRide, !checkMagicArmorHeavy,
 // checkReinRideBgCheck), A gets on. True: he got on.
-bool zm_horse_check(daPy_lk_c* b) {
+bool ZmHorseCheck(daPy_lk_c* b) {
   // (dev HORSEDBG=9: what his attention holds, for a missing "Get on")
   if (g_zm_hs_dbg == 9 && (g_Counter.mTimer % 30) == 0) {
     ::zm::Dev(
@@ -1433,7 +1433,7 @@ int ZmHorseItem(daPy_lk_c* b, ::daAlink_c* a) {
         b->setActAnimeUpper(dRes_INDEX_LKANM_BCK_BOWWAIT_e,
                             daPy_lk_c::UPPER_MOVE2_e, 1.0f, 0.0f, -1, -1.0f);
         b->mSwordAnim.changeBckOnly(
-            zm_bow_item_anime(b, dRes_INDEX_LKANM_BCK_BOWWAITA_e));
+            ZmBowItemAnime(b, dRes_INDEX_LKANM_BCK_BOWWAITA_e));
         b->m35EC = 0.0f;
         // (WW's aiming face: setActAnimeUpper put his base face back)
         b->setPriTextureAnime(0x70, 0);
@@ -1444,7 +1444,7 @@ int ZmHorseItem(daPy_lk_c* b, ::daAlink_c* a) {
             hio->mItem.mBow.m.field_0x4, hio->mItem.mBow.m.field_0x8,
             hio->mItem.mBow.m.field_0x0, hio->mItem.mBow.m.field_0xC);
         b->mSwordAnim.changeBckOnly(
-            zm_bow_item_anime(b, dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
+            ZmBowItemAnime(b, dRes_INDEX_LKANM_BCK_ARROWSHOOTA_e));
         b->m35EC = 0.0f;
         // (WW's face for the shot, as checkNextActionBowReady: no wide-eyed
         // flash)
@@ -1726,7 +1726,7 @@ J3DModel* ZmHorseShotHide(fopAc_ac_c* tp, cXyz* keep_scale) {
       tip->getNext()->getShape()->show();
     }
   }
-  ::zm::ww_draw_hd_item(ww);
+  ::zm::WwDrawHdItem(ww);
   if (tip != nullptr) {
     tip->getShape()->hide();
     if (tip->getNext() != nullptr) {
@@ -2165,7 +2165,7 @@ bool ZmHorseHookSubject(daPy_lk_c* b) {
 
 // TP rides with Link's shield on his back, sword out or not (TP never guards on
 // her): his WW shield too (WW's draw puts it in his hand while his sword is
-// out: zm_shield_back, d_a_player_main.cpp)
+// out: ZmShieldBack, d_a_player_main.cpp)
 bool ZmHorseShieldBack(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && b->mCurProc == daPy_lk_c::daPyProc_ZM_PUPPET_e &&
@@ -2175,7 +2175,7 @@ bool ZmHorseShieldBack(daPy_lk_c* b) {
 // setCollision (port rule "epona no ww collider"): while TP's horse procs run
 // him only TP Link's colliders take hits and pushes - his WW body cylinder (at
 // his drawn place) took the enemies' swings at other moments
-bool zm_horse_no_collision(daPy_lk_c* b) {
+bool ZmHorseNoCollision(daPy_lk_c* b) {
   // (and the puppet frame TP leaves her in: TP's knock off her - its damage is
   // TP's) (and his backflip off her: TP's back jump off her has no push from
   // her (TP Link's riding colliders); his WW body cylinder, starting inside
@@ -2765,7 +2765,7 @@ void ZmHorseArmInstall(daPy_lk_c* b) {
   }
 }
 
-// setWorldMatrix (via zm_magne_concat): tilted with her (her pitch on slopes
+// setWorldMatrix (via ZmMagneConcat): tilted with her (her pitch on slopes
 // and jumps, her lean)
 void ZmHorseConcat(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();

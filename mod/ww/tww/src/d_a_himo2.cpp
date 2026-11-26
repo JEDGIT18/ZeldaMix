@@ -402,7 +402,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
                 r19--;
                 *r19 = local_a10[i];
             }
-            i_this->m1F30.update((u16)i_this->m1F6C, rope_scale, ::ww::zm_rope_color(), 0, &actor->tevStr);
+            i_this->m1F30.update((u16)i_this->m1F6C, rope_scale, ::ww::ZmRopeColor(), 0, &actor->tevStr);
             dComIfGd_set3DlineMat(&i_this->m1F30);
             daPy_py_c* player = (daPy_py_c*)dComIfGp_getPlayer(0);
             cMtx_YrotS(*calc_mtx, -player->shape_angle.y);
@@ -455,7 +455,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
                     *r19 += i_this->m02EC[1];
                 }
             }
-            i_this->m1F98.update(0x20, rope_scale, ::ww::zm_rope_color(), 0, &actor->tevStr);
+            i_this->m1F98.update(0x20, rope_scale, ::ww::ZmRopeColor(), 0, &actor->tevStr);
             dComIfGd_set3DlineMat(&i_this->m1F98);
             r19 = i_this->m1FD8.getPos(0);
             f32 f1_2;
@@ -485,7 +485,7 @@ static BOOL daHimo2_Draw(himo2_class* i_this) {
                 r19->z = i_this->m02EC[1].z + sp2C.z * i + sp38.z * fVar1;
                 r19++;
             }
-            i_this->m1FD8.update(16, rope_scale, ::ww::zm_rope_color(), 0, &actor->tevStr);
+            i_this->m1FD8.update(16, rope_scale, ::ww::ZmRopeColor(), 0, &actor->tevStr);
             dComIfGd_set3DlineMat(&i_this->m1FD8);
             dComIfGd_setList();
         }
@@ -505,7 +505,7 @@ static void* s_a_d_sub(void* param_1, void* param_2) {
 
 /* 800ECC54-800ED19C       .text search_target__FP11himo2_class4cXyz */
 static fopAc_ac_c* search_target(himo2_class* i_this, cXyz param_2) {
-    return ::ww::zm_grapple_target(i_this, param_2); // [zeldamix] TP's overhead Clawshot surfaces (user pick)
+    return ::ww::ZmGrappleTarget(i_this, param_2); // [zeldamix] TP's overhead Clawshot surfaces (user pick)
     fopAc_ac_c* r28;
     s16 r27;
     s16 r26;
@@ -674,11 +674,11 @@ static BOOL himo2_bg_check(himo2_class* i_this) {
         actor->speedF *= -1.0f;
         i_this->m0308 = 30;
         cBgS_PolyInfo local_24;
-        flag = ::ww::zm_acch_one_poly(i_this->m2574, &local_24);
+        flag = ::ww::ZmAcchOnePoly(i_this->m2574, &local_24);
         JUT_ASSERT(DEMO_SELECT(1534, 1569), flag == NULL);
         uVar3 = dComIfG_Bgsp()->GetMtrlSndId(local_24);
         mDoAud_seStart(JA_SE_LK_SW_HIT_S, &actor->current.pos, uVar3, dComIfGp_getReverb(fopAcM_GetRoomNo(actor)));
-        int attrib_code = ::ww::zm_hook_attr(dComIfG_Bgsp()->GetAttributeCode(local_24)); // [zeldamix] TP surfaces
+        int attrib_code = ::ww::ZmHookAttr(dComIfG_Bgsp()->GetAttributeCode(local_24)); // [zeldamix] TP surfaces
         if (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e) {
             local_38.x = actor->current.angle.x;
             local_38.y = actor->current.angle.y;
@@ -694,8 +694,8 @@ static BOOL himo2_bg_check(himo2_class* i_this) {
                     0xFF,
                     NULL,
                     -1,
-                    &zm_actor_k0(),
-                    &zm_actor_k0(),
+                    &ZmActorK0(),
+                    &ZmActorK0(),
                     NULL
                 );
                 if (emitter != NULL) {
@@ -1793,7 +1793,7 @@ static cPhs_State daHimo2_Create(fopAc_ac_c* i_this) {
                 /* Flags             */ 0,
                 /* SrcObjAt  Type    */ AT_TYPE_GRAPPLING_HOOK,
                 /* SrcObjAt  Atp     */ 1,
-                /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
+                /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther,
                 /* SrcObjTg  Type    */ 0,
                 /* SrcObjTg  SPrm    */ 0,
                 /* SrcObjCo  SPrm    */ 0,

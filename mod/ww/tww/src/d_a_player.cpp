@@ -11,7 +11,7 @@
 
 /* 801028FC-80102940       .text changePlayer__9daPy_py_cFP10fopAc_ac_c */
 void daPy_py_c::changePlayer(fopAc_ac_c* newPlayer) {
-    newPlayer = ::zm::ww_tp_actor(newPlayer); // [zeldamix] TP's player is daAlink_c, not the WW body
+    newPlayer = ::zm::WwTpActor(newPlayer); // [zeldamix] TP's player is daAlink_c, not the WW body
     if (!newPlayer) {
         return;
     }

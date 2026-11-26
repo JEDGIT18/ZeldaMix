@@ -60,7 +60,7 @@ static void ZmSwimhookEnd(daPy_lk_c* b, const char* why) {
 
 // From WW's swim wait / move (port rule, checkNextModeSwim): TRUE = the aim
 // starts
-BOOL zm_swimhook_start(daPy_lk_c* b) {
+BOOL ZmSwimhookStart(daPy_lk_c* b) {
   // (surfaced or back from a flight with it in his hand: put away, he swims
   // empty-handed)
   if (b->mEquipItem == dItemNo_HOOKSHOT_e) {
@@ -184,7 +184,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
   if (!home) {
     if (!lock) {
       dComIfGp_setPlayerStatus0(0, daPyStts0_UNK40000_e);
-    } else if (zm_hookshot_chasing()) {
+    } else if (ZmHookshotChasing()) {
       // (as on land: his body follows the shot's turn, TP checkChaseHookshot)
       setBodyAngleXReadyAnime();
     }
@@ -205,7 +205,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
     if (doTrigger()) {
       ZmSwimhookEnd(this, "A: swims on");
       if (checkNoResetFlg0(daPyFlg0_UNK100)) {
-        zm_zora_dive(this);
+        ZmZoraDive(this);
       }
       return TRUE;
     }
@@ -246,7 +246,7 @@ BOOL daPy_lk_c::procZmSwimHook() {
   return TRUE;
 }
 
-// changeSwimProc (from zm_boots_no_swim): TRUE = not now - on his way from a
+// changeSwimProc (from ZmBootsNoSwim): TRUE = not now - on his way from a
 // swim shot
 bool ZmSwimhookNoSwim(daPy_lk_c* b) {
   if (!s_sh_fly) {

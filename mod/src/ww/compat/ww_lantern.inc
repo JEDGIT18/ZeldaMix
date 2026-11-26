@@ -163,16 +163,16 @@ bool ZmLanternLit() {
   return a != nullptr && a->checkNoResetFlg2(::daPy_py_c::FLG2_UNK_1);
 }
 
-bool zm_lantern_in_hand(daPy_lk_c* b) {
+bool ZmLanternInHand(daPy_lk_c* b) {
   return ZmLanternLit() && b->mEquipItem == daPy_lk_c::daPyItem_NONE_e &&
-         !zm_rod_out();
+         !ZmRodOut();
 }
 
 // checkNewItemChange (port rule): TP's Lantern on the pressed button. -1 = not
 // the lantern. TP (checkNewItemChange / changeItemTriggerKeepProc): out of the
 // water only; it takes the place of the item in his hand; pressed again in his
 // hand it swings.
-int zm_lantern_button(daPy_lk_c* b, u8 btn) {
+int ZmLanternButton(daPy_lk_c* b, u8 btn) {
   if (::dComIfGp_getSelectItem(btn) != ::dItemNo_KANTERA_e) {
     return -1;
   }
@@ -185,7 +185,7 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
       b->mCurProc == daPy_lk_c::daPyProc_SWIM_UP_e) {
     return FALSE;
   }
-  if (zm_lantern_in_hand(b)) {
+  if (ZmLanternInHand(b)) {
     // at an oil pot / the shop's oil / a yellow chu (ww_bottle.inc)
     if (BOOL r = ZmLanternScoop(b)) {
       return r;
@@ -210,7 +210,7 @@ int zm_lantern_button(daPy_lk_c* b, u8 btn) {
 
 // A "Put away" (checkItemChangeFromButton, port rule): TP puts the hip lantern
 // out first, then the item; in his hand it goes away (and out)
-void zm_lantern_put_away(daPy_lk_c* b) {
+void ZmLanternPutAway(daPy_lk_c* b) {
   if (ZmRodPutAway(b)) {
     return;  // TP's rod first (ww_rod.inc)
   }
@@ -251,11 +251,11 @@ void ZmItemUnsetCheck(daPy_lk_c* b) {
   }
   // TP's items TP Link holds for him (fishing rod, Ball and Chain, Dominion
   // Rod)
-  if ((zm_rod_out() || zm_ironball_out() || zm_crod_out()) &&
+  if ((ZmRodOut() || ZmIronballOut() || ZmCrodOut()) &&
       a->checkItemSetButton(a->mEquipItem) == 2) {
     ::zm::Dev("tp item {:#x}: off X / Y - put away",
               static_cast<int>(a->mEquipItem));
-    zm_lantern_put_away(b);
+    ZmLanternPutAway(b);
     return;
   }
   // his own item in hand
@@ -402,7 +402,7 @@ void ZmLanternFrame(daPy_lk_c* b) {
   }
   if (ZmLanternLit()) {
     a->simpleAnmPlay(a->mpKanteraGlowBtk);
-    const bool hand = zm_lantern_in_hand(b);
+    const bool hand = ZmLanternInHand(b);
     // its origin is the top of its ring: in his fist (an offset in the joint's
     // frame: x runs down his fingers), the lantern upright, turned with him
     // (the joint's own turn tipped the ring forward and lifted the lantern into

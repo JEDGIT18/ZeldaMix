@@ -502,7 +502,7 @@ bool ZmHstoryUpper(daPy_lk_c* b, ::daAlink_c* a, int tp_proc) {
 // joust (checkBoarSingleBattle: knocked off the bridge he is back on her at
 // once), 3000 in Snowpeak (F_SP114), else 2000 (= WW's own 100 * fall HIO 20).
 // The joust fall took him 3.2 s to restart, TP Link 1.0 s.
-f32 zm_tp_void_drop() {
+f32 ZmTpVoidDrop() {
   if (::daAlink_c::checkStageName("F_SP114")) {
     return 3000.0f;
   }
@@ -516,7 +516,7 @@ f32 zm_tp_void_drop() {
 // His head on her (picks Q4 A, Q6): TP Link's lock-on target from her back
 // (mTargetedActor: L on her) and, in TP's PROC_HORSE_LOOK_DOWN (Ganondorf
 // fallen from his horse: ANM_GANON_ON_HORSE, sword out), Ganondorf - WW's own
-// head look (setNeckAngle with mode flag 0x80 aiming at zm_puppet_look's point,
+// head look (setNeckAngle with mode flag 0x80 aiming at ZmPuppetLook's point,
 // as his talks: ww_headturn.inc). Called from ZmPuppetHorse each frame he
 // rides.
 extern cXyz g_zm_puppet_look;  // (ww_puppet.inc)

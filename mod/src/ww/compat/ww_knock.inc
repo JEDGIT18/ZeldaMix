@@ -19,7 +19,7 @@
 // poses; speed and slow-down are TP's (cLib_addCalc with scale 1 and both steps
 // = TP's cLib_chaseF step).
 // Included in player_tu.cpp inside namespace ww, after the player code.
-void zm_guard_slip_tp(daPy_lk_c* b) {
+void ZmGuardSlipTp(daPy_lk_c* b) {
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
   if (tp == nullptr) {
@@ -29,7 +29,7 @@ void zm_guard_slip_tp(daPy_lk_c* b) {
   const int spl = hit != nullptr ? static_cast<int>(hit->GetAtSpl()) : 0;
   const fopAc_ac_c* by = b->mCyl.GetTgHitAc();
   // (TP: its hold anime counts, d_a_alink.cpp:12768)
-  const bool heavy = tp->checkBootsOrArmorHeavy() != 0 || zm_ironball_out();
+  const bool heavy = tp->checkBootsOrArmorHeavy() != 0 || ZmIronballOut();
   const auto& g = ::daAlinkHIO_guard_c0::m;
   bool magnet = false;
   f32 speed;
@@ -58,7 +58,7 @@ void zm_guard_slip_tp(daPy_lk_c* b) {
       speed, spl, magnet ? "magnet" : (heavy ? "heavy" : "normal"), step);
 }
 
-void zm_knock_cap(daPy_lk_c* b) {
+void ZmKnockCap(daPy_lk_c* b) {
   const f32 cap = ::daAlinkHIO_move_c0::m.mMaxSpeed;
   if (b->mNormalSpeed > cap) {
     ::zm::Dev("knock: speed {:.1f} capped at TP's {:.0f} (proc {})",

@@ -16,9 +16,9 @@
 // WW's actor toon colours (g_env_light.mActorC0/K0, the two ends of the toon
 // ramp): TP has none (its tevStr TevColor/TevKColor are ~0: the smoke drew
 // black), so ww_engine.inc's daylight pair.
-inline GXColorS10 ww_actor_c0() { return zm_actor_c0(); }
-inline GXColorS10 ww_actor_k0() {
-  const GXColor& k = zm_actor_k0();
+inline GXColorS10 WwActorC0() { return ZmActorC0(); }
+inline GXColorS10 WwActorK0() {
+  const GXColor& k = ZmActorK0();
   return GXColorS10{k.r, k.g, k.b, k.a};
 }
 
@@ -34,8 +34,7 @@ inline ::dKy_tevstr_c* WwActorTevstr() {
 // it is the body of dPa_smokePcallBack::draw. Does nothing when JPA's draw
 // clip board or its draw matrix is missing. Marks the particle invisible so
 // JPA's own billboard draw skips it.
-inline void ww_smoke_particle_draw(JPABaseEmitter* emtr,
-                                   JPABaseParticle* ptcl) {
+inline void WwSmokeParticleDraw(JPABaseEmitter* emtr, JPABaseParticle* ptcl) {
   (void)emtr;
   JPADrawClipBoard* cb = JPADrawContext::pcb;
   if (!cb || !cb->mDrawMtxPtr) {

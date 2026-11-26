@@ -526,7 +526,7 @@ f32 ZmShellDamageScale(fopAc_ac_c* shell) {
   return 1.0f;
 }
 
-fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner) {
+fopAc_ac_c* ZmActorOfOwner(fopAc_ac_c* owner) {
   if (HostedActor* h = ZmSlotOfShell(owner)) {
     return h->actor;
   }
@@ -535,7 +535,7 @@ fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner) {
 
 // His hookshot's colliders belong to TP Link (ZmActorCreate): its hit
 // callbacks get TP Link
-fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c*) {
+fopAc_ac_c* ZmHookshotOfOwner(fopAc_ac_c*) {
   for (HostedActor& h : g_hosted) {
     if (h.actor && !h.deleting && h.name == fpcNm_HOOKSHOT_e) {
       return h.actor;
@@ -624,7 +624,7 @@ bool s_boom_spot[BOOMERANG_LOCK_MAX] = {};
 cXyz s_boom_spot_pos[BOOMERANG_LOCK_MAX];
 }  // namespace
 
-void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
+void ZmBoomerangRLock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
   if (b->mLockCnt == 0) {
     // WW cleared its locks (resetLockActor)
     for (bool& s : s_boom_spot) {
@@ -660,7 +660,7 @@ void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg) {
 // TP's checkBgHit: the BG met within 50 of the spot lock it is heading for, and
 // more locks after it: on to the next (the last one: it bounces back as from
 // any wall)
-bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross) {
+bool ZmBoomerangSpotBg(daBoomerang_c* b, const cXyz& cross) {
   if (b->mIsReturning) {
     return false;
   }
@@ -675,17 +675,17 @@ bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross) {
   return true;
 }
 
-bool zm_boomerang_mark_red(int i) {
+bool ZmBoomerangMarkRed(int i) {
   return i >= 0 && i < BOOMERANG_LOCK_MAX && s_boom_spot[i];
 }
 
-cXyz* zm_boomerang_spot(daBoomerang_c* b, int i) {
+cXyz* ZmBoomerangSpot(daBoomerang_c* b, int i) {
   return (i >= 0 && i < BOOMERANG_LOCK_MAX && i < b->mLockCnt && s_boom_spot[i])
              ? &s_boom_spot_pos[i]
              : nullptr;
 }
 
-bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
+bool ZmBoomerangHoldAim(daBoomerang_c* b, cXyz* target) {
   if (s_boom_hold_frames > 0 && !b->mIsReturning) {
     // there: on to the next lock (WW's own order)
     if (!s_boom_hold_stay && b->current.pos.abs(s_boom_hold_pos) < b->speedF) {
@@ -713,7 +713,7 @@ bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target) {
   return false;
 }
 
-bool zm_boomerang_holding(daBoomerang_c* b) {
+bool ZmBoomerangHolding(daBoomerang_c* b) {
   return s_boom_hold_frames > 0 && !b->mIsReturning;
 }
 
@@ -748,7 +748,7 @@ fopAc_ac_c* ZmBoomerangShell() {
 // (procMove: field_0x957 = 10, m_moveTargetPos = m_aimPos, speed 40); WW's
 // boomerang turned away at once, and a carried bomb orbiting it (up to 150 off)
 // seldom touched the enemy (user: the bomb carry didn't always work)
-void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos) {
+void ZmBoomerangReached(daBoomerang_c* b, const cXyz& pos) {
   HostedActor* h = nullptr;
   for (HostedActor& x : g_hosted) {
     if (x.actor == b) {

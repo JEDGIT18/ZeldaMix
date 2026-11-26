@@ -123,7 +123,7 @@ void Bulblin(const fopAc_ac_c* a, ParryWindow& w) {
 // (:1536-1540); ACTION_TAIL_ATTACK (6, :1581): the tail spin 33-41 (:1598), 30
 // a frame toward Link (search_angle_y, :1600-1606). These attacks carry the
 // enemy a long way while he dodges: the moves follow it (ww_parry.inc
-// zm_parry_track), and a tail spin gets the jump over it (main 2026-11-21: WW's
+// ZmParryTrack), and a tail spin gets the jump over it (main 2026-11-21: WW's
 // hop cut hit empty ground).
 void Lizalfos(const fopAc_ac_c* a, ParryWindow& w) {
   const e_dn_class* e = reinterpret_cast<const e_dn_class*>(a);
@@ -500,7 +500,7 @@ ModResult InstallParryHooks(ModError* error) {
 // (critic r2: aiming once at a predicted spot missed the lizards' sword rolls 0
 // of 15 and the Darknut's rolls 0 of 4 - the start aims at it where it is,
 // ww_parry.inc then follows it every frame)
-cXyz tp_parry_enemy_pos(const fopAc_ac_c* a) { return a->current.pos; }
+cXyz TpParryEnemyPos(const fopAc_ac_c* a) { return a->current.pos; }
 
 bool TpParryGndDuel(const fopAc_ac_c* a) {
   return fopAcM_GetName(const_cast<fopAc_ac_c*>(a)) == fpcNm_B_GND_e &&
@@ -538,13 +538,13 @@ bool TpParryBody(const fopAc_ac_c* a, cXyz* out) {
   return true;
 }
 
-s16 tp_parry_enemy_face(const fopAc_ac_c* a) {
+s16 TpParryEnemyFace(const fopAc_ac_c* a) {
   const fopAc_ac_c* p = daPy_getPlayerActorClass();
   return p != nullptr ? cLib_targetAngleY(&a->current.pos, &p->current.pos)
                       : a->shape_angle.y;
 }
 
-s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* a) {
+s16 TpParryAimAngle(const fopAc_ac_c* link, const fopAc_ac_c* a) {
   return cLib_targetAngleY(&link->current.pos, &a->current.pos);
 }
 

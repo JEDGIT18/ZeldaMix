@@ -37,7 +37,7 @@ void ZmIbLocal10(Mtx m) {
 f32 g_zm_ib_grip[6] = {6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 f32 g_zm_ib_hold[6] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
-bool zm_ironball_out() {
+bool ZmIronballOut() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->mEquipItem == ::dItemNo_IRONBALL_e &&
          a->mHeldItemModel != nullptr;
@@ -57,7 +57,7 @@ void ZmIronballToon(daPy_lk_c* b, ::daAlink_c* a) {
 
 // checkNewItemChange (port rule): TP's Ball and Chain on the pressed button. -1
 // = not it.
-int zm_ironball_button(daPy_lk_c* b, u8 btn) {
+int ZmIronballButton(daPy_lk_c* b, u8 btn) {
   if (::dComIfGp_getSelectItem(btn) != ::dItemNo_IRONBALL_e) {
     return -1;
   }
@@ -65,7 +65,7 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
   if (a == nullptr || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return FALSE;
   }
-  if (zm_ironball_out()) {
+  if (ZmIronballOut()) {
     // pressed with it held: TP's swing (checkNextActionIronBall: wind-up, then
     // the whirl)
     if (::daAlink_getAlinkActorClass()->mItemVar0.field_0x3018 == 0 &&
@@ -89,9 +89,9 @@ int zm_ironball_button(daPy_lk_c* b, u8 btn) {
   return FALSE;
 }
 
-// A "Put away" (via zm_lantern_put_away): the ball goes
+// A "Put away" (via ZmLanternPutAway): the ball goes
 bool ZmIronballPutAway(daPy_lk_c* b) {
-  if (!zm_ironball_out()) {
+  if (!ZmIronballOut()) {
     return false;
   }
   ::daAlink_getAlinkActorClass()->deleteEquipItem(TRUE, FALSE);
@@ -105,8 +105,8 @@ bool ZmIronballPutAway(daPy_lk_c* b) {
 // held still (TP state 0), not in its swing, throw and pull-back (TP: other
 // animes, no guard there either), not in his stand-in for TP's events (TP
 // Link's own collision then).
-bool zm_ironball_blocks(daPy_lk_c* b) {
-  return zm_ironball_out() &&
+bool ZmIronballBlocks(daPy_lk_c* b) {
+  return ZmIronballOut() &&
          ::daAlink_getAlinkActorClass()->mItemVar0.field_0x3018 == 0 &&
          b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e &&
          b->mCurProc != daPy_lk_c::daPyProc_ZM_PUPPET_e;
@@ -116,9 +116,9 @@ bool zm_ironball_blocks(daPy_lk_c* b) {
 // is out; TP's d_a_alink_damage.inc:653-697): small hits (class 8) and blows in
 // the air only sound; a guard breaker (9-11) puts it away (procGuardBreakInit;
 // WW has no guard break pose: his guard slip, as with his shield); anything
-// else TP's guard slip (heavy: zm_guard_slip_tp) - his hold stays up over WW's
+// else TP's guard slip (heavy: ZmGuardSlipTp) - his hold stays up over WW's
 // slip.
-BOOL zm_ironball_guard(daPy_lk_c* b) {
+BOOL ZmIronballGuard(daPy_lk_c* b) {
   dCcD_GObjInf* hit = b->mCyl.GetTgHitGObj();
   // (TP's own class)
   const int spl = hit != nullptr ? static_cast<int>(hit->GetAtSpl()) : 0;
@@ -148,7 +148,7 @@ BOOL zm_ironball_guard(daPy_lk_c* b) {
 // TP's joints from his hands, then TP's ball and chain update (after his
 // execute)
 void ZmIronballFrame(daPy_lk_c* b) {
-  if (!zm_ironball_out()) {
+  if (!ZmIronballOut()) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -156,7 +156,7 @@ void ZmIronballFrame(daPy_lk_c* b) {
   // own procs while it is wound up or flying (state 1-3: a hit knocked him out
   // of the whirl) the ball is put away; the next press takes it out again.
   // Without it the state stayed 1-3 and every later press was refused
-  // (zm_ironball_button swings only from state 0).
+  // (ZmIronballButton swings only from state 0).
   if (b->mCurProc != daPy_lk_c::daPyProc_ZM_IRONBALL_e) {
     // TP Link's proc is no longer the ball's once something else took him (a
     // hit): his own procs set it while they run (zm_ib_*_init). Left on, TP's
@@ -420,7 +420,7 @@ BOOL daPy_lk_c::procZmIronBall_init() {
 // TP's throw and pull-back, until it is caught.
 BOOL daPy_lk_c::procZmIronBall() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (a == nullptr || !zm_ironball_out()) {
+  if (a == nullptr || !ZmIronballOut()) {
     return checkNextMode(0);
   }
   daPy_frameCtrl_c* under = &a->mUnderFrameCtrl[0];
@@ -567,7 +567,7 @@ BOOL daPy_lk_c::procZmIronBall() {
 // After his execute (from ZmIronballFrame): the ball's hit spheres as TP's
 // setCollision places them
 void ZmIronballCollision() {
-  if (zm_ironball_out()) {
+  if (ZmIronballOut()) {
     ZmIbCollision(::daAlink_getAlinkActorClass());
   }
 }
@@ -575,7 +575,7 @@ void ZmIronballCollision() {
 // His swing, throw and pull-back poses mirrored (user: the hand that holds the
 // chain - his right, TP's grip joint - is the one up and spinning; WW's rope
 // whirl raises his left): the Double Clawshot's arm / torso mirror (ww_body.inc
-// zm_fp_arm_pose)
+// ZmFpArmPose)
 bool ZmIronballMirror(daPy_lk_c* b) {
-  return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && zm_ironball_out();
+  return b->mCurProc == daPy_lk_c::daPyProc_ZM_IRONBALL_e && ZmIronballOut();
 }

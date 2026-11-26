@@ -138,7 +138,7 @@ void daPy_sightPacket_c::draw() {
         GXSetTevColor(GX_TEVREG0, color);
         GXSetTevColor(GX_TEVREG1, color);
     } else {
-        zm_sight_ball_texobj(&texObj); // [zeldamix] his aiming dot's ball texture
+        ZmSightBallTexobj(&texObj); // [zeldamix] his aiming dot's ball texture
 
         color.r = 0xFF;
         color.g = 0x00;
@@ -153,7 +153,7 @@ void daPy_sightPacket_c::draw() {
     GXLoadPosMtxImm(mMtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    zm_sight_material(); zm_sight_quad(); // [zeldamix] display list as GX calls
+    ZmSightMaterial(); ZmSightQuad(); // [zeldamix] display list as GX calls
 
 #if VERSION > VERSION_JPN
     J3DShape::resetVcdVatCache();
@@ -497,11 +497,11 @@ void daPy_lk_c::setAuraEffect() {
     f32 ymgcsFrame = curYmgcs00Brk->getFrame();
     f32 y00BtkFrameMax = mpYaura00Btk->getFrameMax();
 
-    if (checkNoDamageMode() || zm_magic_armor_glow()) {
+    if (checkNoDamageMode() || ZmMagicArmorGlow()) {
         J3DAnmTevRegKey* pYaura00Brk; // [zeldamix] TP's Magic Armor
         J3DAnmTevRegKey* pYmgcs00Brk;
 
-        if (checkEquipDragonShield() || zm_magic_armor_glow()) { // [zeldamix] TP's Magic Armor: its look
+        if (checkEquipDragonShield() || ZmMagicArmorGlow()) { // [zeldamix] TP's Magic Armor: its look
             if (checkEquipDragonShield() && !dComIfGp_event_runCheck()) {
                 m3548 -= 1;
             }
@@ -537,7 +537,7 @@ void daPy_lk_c::setAuraEffect() {
         }
     }
 
-    if ((checkNoDamageMode() || zm_magic_armor_glow()) && (!dComIfGp_event_runCheck() || (eventInfo.checkCommandDoor() && !dComIfGp_event_chkEventFlag(dEvtFlag_TALK_e))) ) {
+    if ((checkNoDamageMode() || ZmMagicArmorGlow()) && (!dComIfGp_event_runCheck() || (eventInfo.checkCommandDoor() && !dComIfGp_event_chkEventFlag(dEvtFlag_TALK_e))) ) {
         if (yauraFrame < 0.01f) {
             for (int idx = 0; idx < ARRAY_SSIZE(mMagicArmorAuraEntries); idx++) {
                 mMagicArmorAuraEntries[idx].setFrame(cM_rndF(y00BtkFrameMax));
@@ -606,7 +606,7 @@ void daPy_lk_c::setAuraEffect() {
         }
     }
 
-    if (checkNoDamageMode() || zm_magic_armor_glow() || mYmgcs00Brk.getBrkAnm()->getFrame() > 0.0f) {
+    if (checkNoDamageMode() || ZmMagicArmorGlow() || mYmgcs00Brk.getBrkAnm()->getFrame() > 0.0f) {
         mpYmgcs00Model->setBaseTRMtx(mpCLModel->getBaseTRMtx());
         mpYmgcs00Model->calc();
         simpleAnmPlay(mpYmgcs00Btk);
@@ -847,8 +847,8 @@ void daPy_lk_c::setFootEffectType(int effectID, cXyz* i_pos, int param_2, int pa
         } else if (effectID == dPa_name::ID_AK_JT_ELEMENTSMOKE00 || effectID == dPa_name::ID_AK_JT_ELEMENTSMOKE01) {
             emitter = dComIfGp_particle_setToonP1(effectID, &footEffect->getPos(), &footEffect->getAngle(), (cXyz*)&smoke_scale, (u8)m_HIO->mBasic.m.field_0x2, footEffect->getSmokeCallBack(), fopAcM_GetRoomNo(this));
         } else if (effectID == dPa_name::ID_AK_JN_ELEMENTKUSA00) {
-            GXColor color = {zm_actor_c0().r, zm_actor_c0().g, zm_actor_c0().b, zm_actor_c0().a};
-            emitter = dComIfGp_particle_setP1(effectID, &footEffect->getPos(), &footEffect->getAngle(), (cXyz*)&grass_scale, 0xFF, footEffect->getOtherCallBack(), -1, &color, &zm_actor_k0());
+            GXColor color = {ZmActorC0().r, ZmActorC0().g, ZmActorC0().b, ZmActorC0().a};
+            emitter = dComIfGp_particle_setP1(effectID, &footEffect->getPos(), &footEffect->getAngle(), (cXyz*)&grass_scale, 0xFF, footEffect->getOtherCallBack(), -1, &color, &ZmActorK0());
         } else {
             GXColor amb, dif;
             dKy_get_seacolor(&amb, &dif);
@@ -1239,11 +1239,11 @@ void daPy_lk_c::setDamageElecEmitter() {
 void daPy_lk_c::setDamageEmitter() {
     dCcD_GObjInf* tgHitGObj = mCyl.GetTgHitGObj();
     if (tgHitGObj != NULL) {
-        if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK3) {
+        if (::ww::ZmTpAtSpl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNK3) {
             setDamageCurseEmitter();
-        } else if (::ww::zm_tp_at_spl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNKB || zm_tp_elec_hit(tgHitGObj)) { // [zeldamix] TP's electric blows
+        } else if (::ww::ZmTpAtSpl(tgHitGObj->GetAtSpl()) /* [zeldamix] TP attack class */ == dCcG_At_Spl_UNKB || ZmTpElecHit(tgHitGObj)) { // [zeldamix] TP's electric blows
             setDamageElecEmitter();
-        } else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || zm_tp_fire_hit(tgHitGObj)) { // [zeldamix] TP's fire blows
+        } else if (tgHitGObj->ChkAtType(AT_TYPE_FIRE) || ZmTpFireHit(tgHitGObj)) { // [zeldamix] TP's fire blows
             setDamageFlameEmitter();
         }
     }

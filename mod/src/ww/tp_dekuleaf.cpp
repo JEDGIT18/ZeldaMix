@@ -267,8 +267,8 @@ f32 TornadoPush() {
 
 // Called by WW's code (port rules after its gust capsule / burst sphere are
 // Set) with their shape
-void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
-                  const cXyz& push) {
+void FanWindCps(const cXyz& start, const cXyz& end, f32 radius,
+                const cXyz& push) {
   Gust& g = GustState();
   if (!g.ready) {
     return;
@@ -315,9 +315,9 @@ void* CollectBurstTargets(void* p, void* data) {
 }
 }  // namespace
 
-// The burst sphere's part, as fan_wind_cps: TP's gale sphere at its shape, and
+// The burst sphere's part, as FanWindCps: TP's gale sphere at its shape, and
 // a tornado sphere for each pot / bomb near it.
-void fan_wind_sph(const cXyz& center, f32 radius) {
+void FanWindSph(const cXyz& center, f32 radius) {
   Gust& g = GustState();
   if (!g.ready) {
     return;

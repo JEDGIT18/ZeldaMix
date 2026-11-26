@@ -157,19 +157,19 @@ bool daArrow_Iceeff_c::_draw() {
     g_env_light.settingTevStruct(TEV_TYPE_BG0, &current.pos, &tevStr);
     if(field_0xA38 == 0) {
         for(int i = 0; i < temp; i++) {
-            // g_env_light.setLightTevColorType(field_0x298[i], &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+            // g_env_light.setLightTevColorType(field_0x298[i], &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
 
             if(field_0xA3C == 1) {
-                ::zm::ww_draw_ice_shard(field_0x298[i]); // [zeldamix] HD ice, toon lit
+                ::zm::WwDrawIceShard(field_0x298[i]); // [zeldamix] HD ice, toon lit
             }
         }
     }
     else {
-        // g_env_light.setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+        // g_env_light.setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
         J3DModelData* mdl_data = mpModel->getModelData();
         mBck.entry(mdl_data);
         if(field_0xA3C == 1) {
-            ::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD ice, toon lit
+            ::zm::WwDrawHdItem(mpModel); // [zeldamix] HD ice, toon lit
         }
 
         mBck.remove(mpModel->getModelData());

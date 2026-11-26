@@ -153,7 +153,7 @@ void ZmTpItemClear(::daAlink_c* a, u8 keep) {
   a->deleteEquipItem(FALSE, FALSE);
 }
 
-bool zm_crod_out() {
+bool ZmCrodOut() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   return a != nullptr && a->mEquipItem == ::dItemNo_COPY_ROD_e &&
          a->mHeldItemModel != nullptr;
@@ -162,12 +162,12 @@ bool zm_crod_out() {
 // his draw list (WwBodyDrawList): the baton while the rod is out
 J3DModel* ZmCrodModel(daPy_lk_c* b) {
   (void)b;
-  return zm_crod_out() ? s_crod_baton : nullptr;
+  return ZmCrodOut() ? s_crod_baton : nullptr;
 }
 
 // checkNewItemChange (port rule): TP's Dominion Rod on the pressed button. -1 =
 // not it.
-int zm_crod_button(daPy_lk_c* b, u8 btn) {
+int ZmCrodButton(daPy_lk_c* b, u8 btn) {
   if (::dComIfGp_getSelectItem(btn) != ::dItemNo_COPY_ROD_e) {
     return -1;
   }
@@ -175,7 +175,7 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
   if (a == nullptr || b->checkModeFlg(daPy_lk_c::ModeFlg_SWIM)) {
     return FALSE;
   }
-  if (zm_crod_out()) {
+  if (ZmCrodOut()) {
     // pressed while it controls a statue: the swing (TP checkNextAction:
     // procCopyRodSwingInit)
     if (a->getCopyRodControllActor() != nullptr) {
@@ -228,8 +228,8 @@ int zm_crod_button(daPy_lk_c* b, u8 btn) {
 
 // setDoStatusBasic (port rule): A is "Quit" while the rod controls a statue
 // (TP); true: set
-bool zm_crod_do_status(daPy_lk_c* b) {
-  if (!zm_crod_out() || !b->checkModeFlg(daPy_lk_c::ModeFlg_00000004)) {
+bool ZmCrodDoStatus(daPy_lk_c* b) {
+  if (!ZmCrodOut() || !b->checkModeFlg(daPy_lk_c::ModeFlg_00000004)) {
     return false;
   }
   if (::daAlink_getAlinkActorClass()->getCopyRodControllActor() == nullptr) {
@@ -239,11 +239,11 @@ bool zm_crod_do_status(daPy_lk_c* b) {
   return true;
 }
 
-// A "Put away" (via zm_lantern_put_away): the rod and its ball go (TP
+// A "Put away" (via ZmLanternPutAway): the rod and its ball go (TP
 // deleteEquipItem)
 bool ZmCrodPutAway(daPy_lk_c* b) {
   (void)b;
-  if (!zm_crod_out()) {
+  if (!ZmCrodOut()) {
     return false;
   }
   ::daAlink_getAlinkActorClass()->deleteEquipItem(TRUE, FALSE);
@@ -254,7 +254,7 @@ bool ZmCrodPutAway(daPy_lk_c* b) {
 // After his execute: TP Link's state follows his, the baton in his hand, TP's
 // rod at its tip
 void ZmCrodFrame(daPy_lk_c* b) {
-  if (!zm_crod_out()) {
+  if (!ZmCrodOut()) {
     return;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -320,8 +320,8 @@ void ZmCrodFrame(daPy_lk_c* b) {
 // WW's throw frame of his boomerang throw (port rule in front of
 // throwBoomerang): TP's rod throw (throwCopyRod: the ball flies when the rod
 // has its power) with WW's after-throw turn. False: not the rod.
-bool zm_crod_throw(daPy_lk_c* b) {
-  if (!zm_crod_out()) {
+bool ZmCrodThrow(daPy_lk_c* b) {
+  if (!ZmCrodOut()) {
     return false;
   }
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
@@ -361,7 +361,7 @@ bool zm_crod_throw(daPy_lk_c* b) {
 // His aim with the rod (WW procBoomerangSubject / procBoomerangMove without the
 // boomerang actor): first person unlocked, strafing Z-locked, WW's boomerang
 // ready pose; WW's release check and throw frame then throw TP's ball
-// (zm_crod_throw)
+// (ZmCrodThrow)
 BOOL daPy_lk_c::procZmCrodSubject_init() {
   if (mCurProc == daPyProc_ZM_CROD_SUBJECT_e) {
     return false;
@@ -381,7 +381,7 @@ BOOL daPy_lk_c::procZmCrodSubject_init() {
 // rod or its ball is gone.
 BOOL daPy_lk_c::procZmCrodSubject() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (!zm_crod_out() || a->mItemAcKeep.getActor() == nullptr) {
+  if (!ZmCrodOut() || a->mItemAcKeep.getActor() == nullptr) {
     return checkNextMode(0);
   }
   if (checkBoomerangReadyAnime()) {
@@ -432,7 +432,7 @@ BOOL daPy_lk_c::procZmCrodMove_init() {
 // Each frame of the Z-locked aim. Ends when the rod or its ball is gone.
 BOOL daPy_lk_c::procZmCrodMove() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (!zm_crod_out() || a->mItemAcKeep.getActor() == nullptr) {
+  if (!ZmCrodOut() || a->mItemAcKeep.getActor() == nullptr) {
     return checkNextMode(0);
   }
   if (mpAttnActorLockOn != nullptr) {
@@ -521,7 +521,7 @@ BOOL daPy_lk_c::procZmCrodSwing_init() {
 // hit recoils, TP's), then the cancel frame and the end.
 BOOL daPy_lk_c::procZmCrodSwing() {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
-  if (!zm_crod_out()) {
+  if (!ZmCrodOut()) {
     a->mProcID = ::daAlink_c::PROC_WAIT;
     a->mProcVar3.field_0x300e = 0;
     a->mAtCps[0].ResetAtHit();

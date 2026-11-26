@@ -555,7 +555,7 @@ void ZmWolfAfterWw(::daAlink_c* a, daPy_lk_c* b) {
       b->mCurProc == daPy_lk_c::daPyProc_CROUCH_DEFENSE_e ||
       b->mCurProc == daPy_lk_c::daPyProc_GRAB_WAIT_e ||
       b->mCurProc == daPy_lk_c::daPyProc_GRAB_HEAVY_WAIT_e) {
-    zm_midna_ztalk(b);
+    ZmMidnaZtalk(b);
   }
   if (s_wf_force != s_wf_force_done) {  // (lab: what d_a_kytag12's mist does)
     s_wf_force_done = s_wf_force;

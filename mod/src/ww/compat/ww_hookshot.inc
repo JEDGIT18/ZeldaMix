@@ -62,7 +62,7 @@ void ZmHookshotChainMaterial(GXTexObj* tex) {
   // shaded as his body is (hd_link.cpp DrawModel): its dark side the room's
   // ambient colour (TP's light setup for Link: tevStr AmbCol), its lit side his
   // white toon light
-  GXColorS10 shade = zm_actor_c0();
+  GXColorS10 shade = ZmActorC0();
   if (::fopAc_ac_c* tp = static_cast<::fopAc_ac_c*>(::dComIfGp_getPlayer(0))) {
     shade = tp->tevStr.AmbCol;
   }
@@ -148,7 +148,7 @@ void ZmHookshotChainLine(const cXyz& start, s16 ang_x, s16 ang_y,
 
 // daHookshot_shape::draw (port rule): draws his hookshot's chain from his
 // hookshot root along the hookshot's angles.
-void zm_hookshot_chain_draw(daHookshot_c* hookshot) {
+void ZmHookshotChainDraw(daHookshot_c* hookshot) {
   ZmHookshotChainLine(daPy_getPlayerLinkActorClass()->getHookshotRootPos(),
                       hookshot->shape_angle.x, hookshot->shape_angle.y,
                       hookshot->getChainCnt());

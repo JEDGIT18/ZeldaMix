@@ -110,62 +110,62 @@ namespace ww {
 // WW's hookshot (ww::daHookshot_c), before the player uses it
 #include "ww/tww/include/d_a_hookshot.h"
 // ww_grab.inc: TP Link's lift rule
-bool zm_ww_liftable(daPy_lk_c* link, fopAc_ac_c* actor);
+bool ZmWwLiftable(daPy_lk_c* link, fopAc_ac_c* actor);
 // ww_grab.inc: TP's carry classes as WW's status bits
-BOOL zm_grab_stts(fopAc_ac_c* actor, u32 ww_mask);
+BOOL ZmGrabStts(fopAc_ac_c* actor, u32 ww_mask);
 // ww_grab.inc: TP Link lifts heavy loads without gloves
-bool zm_grab_no_glove(fopAc_ac_c* actor);
+bool ZmGrabNoGlove(fopAc_ac_c* actor);
 // ww_grab.inc: TP's heavy load in WW's heavy carry pose
-BOOL zm_grab_special_heavy(daPy_lk_c* link);
+BOOL ZmGrabSpecialHeavy(daPy_lk_c* link);
 // ww_grab.inc: TP's carry controls (Place / Throw)
-BOOL zm_carry_next_action(daPy_lk_c* link);
+BOOL ZmCarryNextAction(daPy_lk_c* link);
 // ww_grab.inc: TP's throw values
-void zm_tp_grab_throw(daPy_lk_c* link, fopAc_ac_c* held);
-f32 zm_carry_speed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
+void ZmTpGrabThrow(daPy_lk_c* link, fopAc_ac_c* held);
+f32 ZmCarrySpeed(daPy_lk_c* link, f32 speed);  // ww_grab.inc: TP's slow carry
 // ww_bomb.inc: his bomb is TP's
-fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn);
+fopAc_ac_c* ZmTpBombCreate(daPy_lk_c* link, int btn);
 // ww_bomb.inc: the bombs left of the item on button `btn`; one of them used;
 // as many of his bombs out as TP allows (3, bomblings 2).
-int zm_bomb_num(int btn);     // ww_bomb.inc
-void zm_bomb_use(int btn);    // ww_bomb.inc
-bool zm_bombs_full(int btn);  // ww_bomb.inc
+int ZmBombNum(int btn);     // ww_bomb.inc
+void ZmBombUse(int btn);    // ww_bomb.inc
+bool ZmBombsFull(int btn);  // ww_bomb.inc
 // ww_bomb.inc: at the start of his execute, starts a queued bomb put-down.
 void ZmBombPutStart(daPy_lk_c* link);  // ww_bomb.inc
-f32 zm_tp_bomb_damage();               // ww_bomb.inc: TP's bomb damage on him
+f32 ZmTpBombDamage();                  // ww_bomb.inc: TP's bomb damage on him
 // ww_sw_swchain.inc: R takes a TP chain switch
-bool zm_swchain_check(daPy_lk_c* link);
+bool ZmSwchainCheck(daPy_lk_c* link);
 // ww_whistle.inc: A picks a reed of TP's call grass
-bool zm_whistle_check(daPy_lk_c* link);
+bool ZmWhistleCheck(daPy_lk_c* link);
 // ww_cs_handoff.inc: X / Y shows a TP trade item (TP orderTalk)
-bool zm_trade_talk(daPy_lk_c* link);
+bool ZmTradeTalk(daPy_lk_c* link);
 // ww_goroncatch.inc: TP's Goron side move / "Grab" catch
-bool zm_goroncatch_check(daPy_lk_c* link);
+bool ZmGoroncatchCheck(daPy_lk_c* link);
 // ww_cs_pedestal.inc: TP's "Strike" at the Master Sword pedestal
-bool zm_pedestal_check(daPy_lk_c* link);
+bool ZmPedestalCheck(daPy_lk_c* link);
 // ww_cs_pedestal.inc: his shield on his back with his sword out (TP)
-bool zm_shield_back(daPy_lk_c* link);
+bool ZmShieldBack(daPy_lk_c* link);
 // ww_cs_pedestal.inc: TP's "Strike" shown this frame (not WW's jump label)
-bool zm_pedestal_strike();
+bool ZmPedestalStrike();
 // ww_sw_turn.inc: TP's push/pull wall within reach
-bool zm_push_wall_near(daPy_lk_c* link);
-BOOL zm_freeze_check(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
+bool ZmPushWallNear(daPy_lk_c* link);
+BOOL ZmFreezeCheck(daPy_lk_c* link);  // ww_freezefire.inc: TP's freezing ice
 // ww_freezefire.inc: TP's ice blows
-BOOL zm_freeze_hit(daPy_lk_c* link, int spl);
+BOOL ZmFreezeHit(daPy_lk_c* link, int spl);
 // ww_freezefire.inc: a TP hit of ice material (dCcD_MTRL_ICE).
-bool zm_tp_ice_hit(::dCcD_GObjInf* g);   // ww_freezefire.inc
-bool zm_tp_fire_hit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
-bool zm_tp_elec_hit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
+bool ZmTpIceHit(::dCcD_GObjInf* g);   // ww_freezefire.inc
+bool ZmTpFireHit(::dCcD_GObjInf* g);  // ww_freezefire.inc: TP's fire blows
+bool ZmTpElecHit(::dCcD_GObjInf* g);  // ww_elec.inc: TP's electric blows
 // ww_elec.inc, his electric damage as TP's procElecDamage runs it: its event
 // (as TP orders it); its start (returns the time held); its end (0 thrown, 1
 // he stands again, 2 he swims again); its start while swimming.
-bool zm_elec_event(daPy_lk_c* link);             // ww_elec.inc
-s16 zm_elec_start(daPy_lk_c* link, bool sword);  // ww_elec.inc
-int zm_elec_end(daPy_lk_c* link);                // ww_elec.inc
-void zm_elec_swim(daPy_lk_c* link);              // ww_elec.inc
+bool ZmElecEvent(daPy_lk_c* link);             // ww_elec.inc
+s16 ZmElecStart(daPy_lk_c* link, bool sword);  // ww_elec.inc
+int ZmElecEnd(daPy_lk_c* link);                // ww_elec.inc
+void ZmElecSwim(daPy_lk_c* link);              // ww_elec.inc
 // ww_ledge.inc: no ledge catch from a slide (TP)
-BOOL zm_tp_hang_catch(daPy_lk_c* link, f32 drop);
+BOOL ZmTpHangCatch(daPy_lk_c* link, f32 drop);
 // ww_magne.inc: X on a magnetic wall/ceiling falls off immediately (TP)
-bool zm_magne_boots_button(daPy_lk_c* link, u16 item_no);
+bool ZmMagneBootsButton(daPy_lk_c* link, u16 item_no);
 #include "ww/tww/src/d_a_player_main.cpp"
 #include "ww/tww/src/d_a_player.cpp"
 // one translation unit with the player's

@@ -86,7 +86,7 @@ void daPy_lk_c::changeClimbMoveProc(int param_0) {
     sVar1 = m34EC;
     if (mStickDistance > 0.05f) {
         mDirection = getClimbDirectionFromAngle();
-        if (mDirection == DIR_FORWARD && zm_climb_to_monkey_bars(this)) {
+        if (mDirection == DIR_FORWARD && ZmClimbToMonkeyBars(this)) {
             // [zeldamix] onto TP's monkey bars
         } else if (mDirection == DIR_FORWARD || mDirection == DIR_BACKWARD) {
             procClimbMoveUpDown_init(param_0);

@@ -112,12 +112,12 @@ BOOL daPy_lk_c::checkEndMessage(u32 i_msgNo) {
     } else {
         msg_class* msg_p = fopMsgM_SearchByID(mGameOverId);
         if (msg_p != NULL) {
-            if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
+            if (::zm::WwMsgStatus(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
                 // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_ENDS_e)
-            } else if (::zm::ww_msg_status(msg_p) == fopMsgStts_BOX_CLOSED_e) {
+            } else if (::zm::WwMsgStatus(msg_p) == fopMsgStts_BOX_CLOSED_e) {
                 // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_DESTROYED_e)
                 return TRUE;
-            } else if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_PREPARING_e && i_msgNo == 0x14A2) {
+            } else if (::zm::WwMsgStatus(msg_p) == fopMsgStts_MSG_PREPARING_e && i_msgNo == 0x14A2) {
                 fopMsgM_demoMsgFlagOn();
             }
         }
@@ -628,14 +628,14 @@ BOOL daPy_lk_c::setGetDemo() {
                         } else {
                             msg_class* msg_p = fopMsgM_SearchByID(mMsgId);
                             if (msg_p != NULL) {
-                                if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
+                                if (::zm::WwMsgStatus(msg_p) == fopMsgStts_MSG_DISPLAYED_e) {
                                     // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_ENDS_e)
-                                } else if (::zm::ww_msg_status(msg_p) == fopMsgStts_BOX_CLOSED_e) {
+                                } else if (::zm::WwMsgStatus(msg_p) == fopMsgStts_BOX_CLOSED_e) {
                                     // [zeldamix] TP msg_class differs (message status fopMsgStts_MSG_DESTROYED_e)
                                     dComIfGp_evmng_cutEnd(staffIdx);
                                     item->dead();
                                     m34CE |= 0x04;
-                                } else if (::zm::ww_msg_status(msg_p) == fopMsgStts_MSG_PREPARING_e) {
+                                } else if (::zm::WwMsgStatus(msg_p) == fopMsgStts_MSG_PREPARING_e) {
                                     fopMsgM_demoMsgFlagOn();
                                 }
                             }

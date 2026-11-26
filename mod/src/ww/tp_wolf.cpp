@@ -37,7 +37,7 @@ void OrigQuick(daAlink_c* a) { AlinkQuickTransform::g_orig(a); }
 // state mirrored when he ran last frame.
 void OnQuickTransform(ModContext*, void* args, void*, void*) {
   daAlink_c* a = mods::arg<daAlink_c*>(args, 0);
-  ww::daPy_lk_c* b = ww_body();
+  ww::daPy_lk_c* b = WwBody();
   if (s_ww_ran && b != nullptr) {
     ww::ZmWolfQuick(a, b, OrigQuick);
   } else {
@@ -48,7 +48,7 @@ void OnQuickTransform(ModContext*, void* args, void*, void*) {
 
 // Dusklight's Quick Transform setting (R+Y) is on (was for his carry R; since
 // TP's carry controls R does nothing while he carries - ww_grab.inc
-// zm_carry_next_action - kept for lab checks)
+// ZmCarryNextAction - kept for lab checks)
 bool WwQuickTransformOn() {
   using Fn = dusk::UserSettings& (*)();
   static Fn s_fn = reinterpret_cast<Fn>(DuskGetSettings::resolved_target());
@@ -67,8 +67,8 @@ bool WwFastIronBootsOn() {
 // on his frames
 void WwWolfFrame(daAlink_c* a) {
   s_ww_ran = WwLinkActive();
-  if (s_ww_ran && ww_body() != nullptr) {
-    ww::ZmWolfAfterWw(a, ww_body());
+  if (s_ww_ran && WwBody() != nullptr) {
+    ww::ZmWolfAfterWw(a, WwBody());
   }
 }
 

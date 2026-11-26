@@ -101,13 +101,13 @@ JPABaseEmitter* WwParticleTrace(u16 particle_id, JPABaseEmitter* emitter);
 namespace zm {
 // the Deku Leaf gust as TP's winds (ww/tp_dekuleaf.cpp; port rules after WW
 // Sets its gust colliders)
-void fan_wind_cps(const cXyz& start, const cXyz& end, f32 radius,
-                  const cXyz& push);
-void fan_wind_sph(const cXyz& center, f32 radius);
+void FanWindCps(const cXyz& start, const cXyz& end, f32 radius,
+                const cXyz& push);
+void FanWindSph(const cXyz& center, f32 radius);
 // ww/tp_hammer.cpp: TP's statue ground shock at the Skull Hammer's smash
-void hammer_shock(const cXyz& ground);
+void HammerShock(const cXyz& ground);
 // ww/particle_tu.cpp: the smash's whirl (WW JPABaseEmitter): not drawn (WWHD)
-void hammer_whirl(void* emitter, MtxP mtx);
+void HammerWhirl(void* emitter, MtxP mtx);
 }  // namespace zm
 namespace ww {
 
@@ -116,7 +116,7 @@ namespace ww {
 // TP's own Link and arrow attacks set 0x08 | 0x10 (d_a_alink.cpp l_atCpsSrc
 // 0x1B, d_a_arrow.cpp l_atCpsSrc 0x1B); all groups = TP's mask 0x1E (cCcD_ObjAt
 // GetGrp).
-constexpr u32 ZM_TP_AT_VS_OTHER = 0x18;
+constexpr u32 kZmTpAtVsOther = 0x18;
 // His hookshot's reach: TP's Clawshot's (daAlinkHIO_hookshot_c0::m mMaxLength),
 // which TP's Clawshot spots are spaced for; WW's hookshot reached 1500
 // (tools/ww_port_patch.py) In Argorok's arena TP's reaches further and flies
@@ -128,12 +128,12 @@ inline f32 ZmHookshotRange() {
              ? ::daAlinkHIO_hookshot_c0::m.mBossMaxLength
              : ::daAlinkHIO_hookshot_c0::m.mMaxLength;
 }
-inline f32 zm_hookshot_shot_units() {
+inline f32 ZmHookshotShotUnits() {
   return ::daAlink_c::checkStageName("D_MN07A")
              ? ::daAlinkHIO_hookshot_c0::m.mBossShootSpeed / 7.0f
              : 15.0f;
 }
-inline int zm_hookshot_return_units(bool carry) {
+inline int ZmHookshotReturnUnits(bool carry) {
   if (!::daAlink_c::checkStageName("D_MN07A")) {
     return 9;
   }
@@ -145,14 +145,14 @@ inline int zm_hookshot_return_units(bool carry) {
 #define ZM_HOOKSHOT_RANGE ZmHookshotRange()
 // ww_hookactor.inc: the shot turns after the locked target (TP
 // checkChaseHookshot)
-bool zm_hookshot_chasing();
-// All of TP's attack target groups (TP's mask, see ZM_TP_AT_VS_OTHER).
-constexpr u32 ZM_TP_AT_GRP_ALL = 0x1E;
+bool ZmHookshotChasing();
+// All of TP's attack target groups (TP's mask, see kZmTpAtVsOther).
+constexpr u32 kZmTpAtGrpAll = 0x1E;
 
 class daPy_lk_c;
 // ww_body.inc
-void zm_fp_arm_pose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
-                    Quaternion* quat);
+void ZmFpArmPose(daPy_lk_c* b, int joint_no, J3DTransformInfo* info,
+                 Quaternion* quat);
 // TP's Double Clawshot (ww_hookhang.inc): the hand the next shot leaves from -
 // TP alternates hands at each hang (field_0x3020); his left hand is WW's own
 // hookshot hand
@@ -160,51 +160,51 @@ inline bool g_zm_hook_right = false;
 bool ZmHookDouble(daPy_lk_c* b);  // the Double Clawshot on his ready button
 // Returns the joint the next hookshot shot leaves from: cl_RhandA or
 // cl_LhandA.
-inline int zm_hook_hand_jnt() {
+inline int ZmHookHandJnt() {
   return g_zm_hook_right ? 0x0C /* cl_RhandA */ : 0x08 /* cl_LhandA */;
 }
 // both hands grip a hookshot
-void zm_double_hands(daPy_lk_c* b, u8* l_hand, u8* r_hand);
+void ZmDoubleHands(daPy_lk_c* b, u8* l_hand, u8* r_hand);
 // TP's Lantern (ww_lantern.inc)
-bool zm_lantern_in_hand(daPy_lk_c* b);  // lit and no WW item drawn
+bool ZmLanternInHand(daPy_lk_c* b);  // lit and no WW item drawn
 // its button pressed (-1: not the lantern)
-int zm_lantern_button(daPy_lk_c* b, u8 btn);
-void zm_lantern_put_away(daPy_lk_c* b);  // A "Put away" (TP: the lantern first)
+int ZmLanternButton(daPy_lk_c* b, u8 btn);
+void ZmLanternPutAway(daPy_lk_c* b);  // A "Put away" (TP: the lantern first)
 // TP's bottles (ww_bottle.inc)
 // its button pressed (-1: not a bottle)
-int zm_bottle_button(daPy_lk_c* b, u8 btn);
+int ZmBottleButton(daPy_lk_c* b, u8 btn);
 // his own event (bottle use): not handed to TP Link
 bool ZmOwnEvent(daPy_lk_c* b);
 // the lantern dipped into oil (TP: its bottle swing)
 BOOL ZmLanternScoop(daPy_lk_c* b);
 // TP's Magic Armor (ww_magicarmor.inc)
 // Returns whether the Magic Armor weighs him down (worn, out of rupees).
-bool zm_magic_armor_heavy();
+bool ZmMagicArmorHeavy();
 // ww_lantern.inc: items taken off X / Y go
 void ZmItemUnsetCheck(daPy_lk_c* b);
 // ww_crod.inc: TP Link's held TP item put away (unless `keep`)
 void ZmTpItemClear(::daAlink_c* a, u8 keep);
 // Returns whether WW HD's Magic Armor glow shows: TP's armour protects him.
-bool zm_magic_armor_glow();
+bool ZmMagicArmorGlow();
 // setDamagePoint (port rule): deals his damage through TP Link's
 // setDamagePoint.
-void zm_damage_point(daPy_lk_c* b, f32 amount);
+void ZmDamagePoint(daPy_lk_c* b, f32 amount);
 // Set while the damage dealt is TP's freezing ice (ww_freezefire.inc).
 extern bool g_zm_ice_damage;
 // Returns whether the hit is a TP ice / fire blow (its AT material); false for
 // null.
-bool zm_tp_ice_hit(::dCcD_GObjInf* g);
-bool zm_tp_fire_hit(::dCcD_GObjInf* g);
+bool ZmTpIceHit(::dCcD_GObjInf* g);
+bool ZmTpFireHit(::dCcD_GObjInf* g);
 // Runs TP's Magic Armor rupee drain and its sounds, each frame he plays.
 void ZmMagicArmorFrame(daPy_lk_c* b);
 // TP's Zora Armor under water (ww_zoraswim.inc)
 // At the surface in WW's swim wait / move: offers A = Dive with the Zora
 // Armor and dives on A. Always returns FALSE.
-BOOL zm_zora_dive(daPy_lk_c* b);
-void zm_zora_water_entry(daPy_lk_c* b);  // ww_zoraswim.inc
+BOOL ZmZoraDive(daPy_lk_c* b);
+void ZmZoraWaterEntry(daPy_lk_c* b);  // ww_zoraswim.inc
 // From WW's changeSwimUpProc: runs TP's free swim under the surface. Returns
 // -1 without the Zora Armor (WW's own swim).
-int zm_zora_swim_up(daPy_lk_c* b);
+int ZmZoraSwimUp(daPy_lk_c* b);
 // After his frame: puts him upright again once he no longer swims under the
 // surface.
 void ZmZoraTiltGuard(daPy_lk_c* b);
@@ -222,14 +222,14 @@ inline void ZmZ2LinkFrameworkOnce(::daAlink_c* a, u32 map_info) {
   a->mZ2Link.Z2Creature::framework(map_info, a->mVoiceReverbIntensity);
 }
 // changeSwimProc: with the boots he walks the bottom
-BOOL zm_boots_no_swim(daPy_lk_c* b);
+BOOL ZmBootsNoSwim(daPy_lk_c* b);
 // the Iron Boots' sink touches the bottom (ww_bootswater.inc)
-bool zm_boots_sink_land(daPy_lk_c* b);
+bool ZmBootsSinkLand(daPy_lk_c* b);
 // TP's Clawshot while swimming (ww_swimhook.inc)
 // From WW's swim wait / move: TRUE when the Clawshot aim starts.
-BOOL zm_swimhook_start(daPy_lk_c* b);
+BOOL ZmSwimhookStart(daPy_lk_c* b);
 // only TP's water items under water
-BOOL zm_boots_water_item_ok(daPy_lk_c* b, u8 btn);
+BOOL ZmBootsWaterItemOk(daPy_lk_c* b, u8 btn);
 void ZmBootsWaterPre(daPy_lk_c* b);  // before his execute: water gravity
 // after it: in/out, sink/float, air meter
 void ZmBootsWaterFrame(daPy_lk_c* b);
@@ -238,90 +238,90 @@ bool ZmOutOfAir();  // TP: drowned
 // Returns whether he is on a magnet (the Iron Boots holding him to it).
 bool ZmMagneOn();
 // on a magnet or pulled to one: no flat ground
-bool zm_magne_hold(daPy_lk_c* b);
-void zm_magne_neck(daPy_lk_c* b);  // off the floor: no head look
+bool ZmMagneHold(daPy_lk_c* b);
+void ZmMagneNeck(daPy_lk_c* b);  // off the floor: no head look
 // after his ground check: the magnet takes hold
-void zm_magne_check(daPy_lk_c* b);
+void ZmMagneCheck(daPy_lk_c* b);
 // at his CrrPos: on the surface instead
-BOOL zm_magne_move(daPy_lk_c* b, const cXyz& start);
-void zm_magne_concat(daPy_lk_c* b);  // setWorldMatrix: his model on the surface
+BOOL ZmMagneMove(daPy_lk_c* b, const cXyz& start);
+void ZmMagneConcat(daPy_lk_c* b);  // setWorldMatrix: his model on the surface
 // before his execute: an electromagnet's pull
 void ZmMagnePull(daPy_lk_c* b);
 // setNormalSpeedF: TP's cap at a strip's edge
-f32 zm_magne_edge_speed(daPy_lk_c* b, f32 speed);
+f32 ZmMagneEdgeSpeed(daPy_lk_c* b, f32 speed);
 // setStickData: TP's stick on a magnet
-s16 zm_magne_stick_angle(daPy_lk_c* b, s16 angle);
+s16 ZmMagneStickAngle(daPy_lk_c* b, s16 angle);
 // ww_bootswater.inc: walking the bottom in the Iron Boots (TP
 // FLG0_WATER_IN_MOVE)
-bool zm_boots_water(daPy_lk_c* b);
+bool ZmBootsWater(daPy_lk_c* b);
 void ZmBottleInsectDraw(daPy_lk_c* b);  // TP's larva / worm in his bottle
 // HD Link's toon light (ww_body.inc): TP models shaded like him
 J3DLightObj* ZmToonLight();
 // TP's Slingshot as his bow (ww_sling.inc)
 bool ZmSlingOn(daPy_lk_c* b);  // the slingshot is in his hand
 // setBowModel: TP's slingshot model instead
-BOOL zm_sling_set_model(daPy_lk_c* b);
+BOOL ZmSlingSetModel(daPy_lk_c* b);
 // the bow's animation, or TP's band one
-J3DAnmTransform* zm_bow_item_anime(daPy_lk_c* b, u16 idx);
-f32 zm_item_anim_frame(daPy_lk_c* b, f32 frame);  // its frame
+J3DAnmTransform* ZmBowItemAnime(daPy_lk_c* b, u16 idx);
+f32 ZmItemAnimFrame(daPy_lk_c* b, f32 frame);  // its frame
 // bind pose if the anim has too few joints
-void zm_item_anim_entry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame);
+void ZmItemAnimEntry(mDoExt_bckAnm& anm, J3DModelData* md, f32 frame);
 // ledges above WW's reach (ww_climb.inc)
-f32 zm_ledge_max(daPy_lk_c* b);
+f32 ZmLedgeMax(daPy_lk_c* b);
 // small-jump limit: WW's 75, TP's 100 while carrying
-f32 zm_step_max(daPy_lk_c* b);
+f32 ZmStepMax(daPy_lk_c* b);
 // knock speed from a TP hit: TP's cap (ww_knock.inc)
-void zm_knock_cap(daPy_lk_c* b);
+void ZmKnockCap(daPy_lk_c* b);
 // guard slips: TP's speed by attack class and slow-down (ww_knock.inc)
-void zm_guard_slip_tp(daPy_lk_c* b);
+void ZmGuardSlipTp(daPy_lk_c* b);
 // TP's Deku Baba catch: drawn lifted (ww_dkcaught.inc)
 void ZmPuppetDkcaughtPlace(daPy_lk_c* b, ::daAlink_c* tp);
 // TP has no sword equipped: none in his hand (ww_tpequip.inc)
 void ZmSwordTaken(daPy_lk_c* b);
 // ww_climb.inc: at the start of his vertical jump to a ledge, works out how
 // far the ledge is above WW's reach (the hop's extra height).
-void zm_vjump_init(daPy_lk_c* b);
+void ZmVjumpInit(daPy_lk_c* b);
 // Raises him for the hop over the jump animation.
-void zm_vjump_rise(daPy_lk_c* b);
+void ZmVjumpRise(daPy_lk_c* b);
 // Returns true where he must not fall on his own: during the hop, and pushing
 // / pulling over a floor a little lower.
-bool zm_no_auto_fall(daPy_lk_c* b);
+bool ZmNoAutoFall(daPy_lk_c* b);
 // his tunic for TP's armours (ww_clothes.inc)
 void ZmArmourTunic(daPy_lk_c* b);
-void zm_bow_model_mtx(daPy_lk_c* b, MtxP hand);  // placed in his bow hand
-u8 ZmBowAmmo(daPy_lk_c* b);                      // TP's arrows or seeds
-BOOL zm_sling_make(daPy_lk_c* b);  // makeArrow: a seed, no WW arrow
+void ZmBowModelMtx(daPy_lk_c* b, MtxP hand);  // placed in his bow hand
+u8 ZmBowAmmo(daPy_lk_c* b);                   // TP's arrows or seeds
+BOOL ZmSlingMake(daPy_lk_c* b);               // makeArrow: a seed, no WW arrow
 // Returns whether the slingshot is in his hand with a seed loaded.
-bool zm_sling_loaded(daPy_lk_c* b);
-void zm_bow_draw_se(daPy_lk_c* b);  // draw sound: WW's bow or TP's slingshot
+bool ZmSlingLoaded(daPy_lk_c* b);
+void ZmBowDrawSe(daPy_lk_c* b);  // draw sound: WW's bow or TP's slingshot
 // released: TP's seed (FALSE: not the slingshot)
-BOOL zm_sling_shoot(daPy_lk_c* b);
+BOOL ZmSlingShoot(daPy_lk_c* b);
 // another bow combo's button pressed (-1: not that case)
-int zm_bow_button(daPy_lk_c* b, u8 btn);
+int ZmBowButton(daPy_lk_c* b, u8 btn);
 // dev tuning (ZM_DEV_LANTERN_FILE SLING / SLINGSHOT)
 extern f32 g_zm_sling_mount[7];
 extern f32 g_zm_sling_shot[3];
 extern f32 g_zm_sling_pull;
 // TP's Fishing Rod (ww_rod.inc)
-bool zm_rod_out();  // TP's rod in his hand (its actor alive)
+bool ZmRodOut();  // TP's rod in his hand (its actor alive)
 // TP's lantern or rod in his hand: Put away offered
-bool zm_tp_item_in_hand(daPy_lk_c* b);
+bool ZmTpItemInHand(daPy_lk_c* b);
 // its button pressed (-1: not the rod)
-int zm_rod_button(daPy_lk_c* b, u8 btn);
+int ZmRodButton(daPy_lk_c* b, u8 btn);
 bool ZmRodPutAway(daPy_lk_c* b);  // Put away: the rod first
 extern f32 g_zm_rod_mount[6];     // dev tuning (ROD line)
 // TP's Spinner (ww_spinner.inc)
 // its button pressed (-1: not the Spinner)
-int zm_spinner_button(daPy_lk_c* b, u8 btn);
+int ZmSpinnerButton(daPy_lk_c* b, u8 btn);
 void ZmSpinnerHold(daPy_lk_c* b);  // after his execute: on the spinner
 // setWorldMatrix: tilted with the spinner
 void ZmSpinnerConcat(daPy_lk_c* b);
 // TP's ice leaf snowboarding (ww_board.inc)
-bool zm_board_check(daPy_lk_c* b);  // by the leaf: "Get on", A gets on
-void ZmBoardConcat(daPy_lk_c* b);   // setWorldMatrix: on the leaf as TP Link
+bool ZmBoardCheck(daPy_lk_c* b);   // by the leaf: "Get on", A gets on
+void ZmBoardConcat(daPy_lk_c* b);  // setWorldMatrix: on the leaf as TP Link
 // TP's Epona (ww_horse.inc)
-bool zm_horse_check(daPy_lk_c* b);  // by her: "Get on", A gets on
-void ZmHorseConcat(daPy_lk_c* b);   // setWorldMatrix: tilted with her
+bool ZmHorseCheck(daPy_lk_c* b);   // by her: "Get on", A gets on
+void ZmHorseConcat(daPy_lk_c* b);  // setWorldMatrix: tilted with her
 // execute, before his joints: TP's aim twist on her
 void ZmHorseBody(daPy_lk_c* b);
 // TP's bow aim view on her (his first-person bow)
@@ -335,46 +335,46 @@ bool ZmHorseFpHoldAfter();
 // on Epona his shield stays on his back (TP)
 bool ZmHorseShieldBack(daPy_lk_c* b);
 // setCollision (port rule): on TP's horse procs only TP Link's colliders
-bool zm_horse_no_collision(daPy_lk_c* b);
+bool ZmHorseNoCollision(daPy_lk_c* b);
 // checkFallCode (port rule "tp void drop"): TP's void-out drop
 // (ww_horse_story.inc)
-f32 zm_tp_void_drop();
+f32 ZmTpVoidDrop();
 // ZmPuppetLeave: knocked off Epona -> WW large damage at TP's knock
 // (ww_horse_story.inc)
 bool ZmHstoryLeaveLarge(daPy_lk_c* b);
 // TP's Ball and Chain (ww_ironball.inc)
 // Returns whether TP Link holds the Ball and Chain for him (its model made).
-bool zm_ironball_out();
+bool ZmIronballOut();
 // his swing/throw pose mirrored (the ball in his right hand)
 bool ZmIronballMirror(daPy_lk_c* b);
 // its button pressed (-1: not it)
-int zm_ironball_button(daPy_lk_c* b, u8 btn);
+int ZmIronballButton(daPy_lk_c* b, u8 btn);
 // A "Put away": puts the ball away; false when it is not out.
 bool ZmIronballPutAway(daPy_lk_c* b);
 // held still: it blocks from the front (TP)
-bool zm_ironball_blocks(daPy_lk_c* b);
-BOOL zm_ironball_guard(daPy_lk_c* b);  // ... and took a blow
+bool ZmIronballBlocks(daPy_lk_c* b);
+BOOL ZmIronballGuard(daPy_lk_c* b);  // ... and took a blow
 // after his execute: TP's ball from his hands
 void ZmIronballFrame(daPy_lk_c* b);
 // dev tuning (IBGRIP / IBHOLD lines)
 extern f32 g_zm_ib_grip[6], g_zm_ib_hold[6];
 // TP's Dominion Rod (ww_crod.inc)
 // Returns whether TP Link holds the Dominion Rod for him (its model made).
-bool zm_crod_out();
-int zm_crod_button(daPy_lk_c* b, u8 btn);  // its button pressed (-1: not it)
+bool ZmCrodOut();
+int ZmCrodButton(daPy_lk_c* b, u8 btn);  // its button pressed (-1: not it)
 // A "Put away": puts the rod and its ball away; false when it is not out.
 bool ZmCrodPutAway(daPy_lk_c* b);
 // setDoStatusBasic: A = Quit while it controls a statue
-bool zm_crod_do_status(daPy_lk_c* b);
+bool ZmCrodDoStatus(daPy_lk_c* b);
 // TP's sword rules (ww_swordskill.inc): Ending Blow, spin reach
 // setDoStatusBasic: A = Finish over a downed enemy
-bool zm_cut_down_do_status(daPy_lk_c* b);
-bool zm_cut_down_trigger(daPy_lk_c* b);  // A: the blow
-void zm_spin_sphere(daPy_lk_c* b);       // his spin: TP's spin sphere too
+bool ZmCutDownDoStatus(daPy_lk_c* b);
+bool ZmCutDownTrigger(daPy_lk_c* b);  // A: the blow
+void ZmSpinSphere(daPy_lk_c* b);      // his spin: TP's spin sphere too
 // Turns TP's spin sphere off: the swing is over.
-void zm_spin_sphere_off();
+void ZmSpinSphereOff();
 // WW's throw frame: TP's ball flies (false: not the rod)
-bool zm_crod_throw(daPy_lk_c* b);
+bool ZmCrodThrow(daPy_lk_c* b);
 // after his execute: TP's rod and ball at his baton
 void ZmCrodFrame(daPy_lk_c* b);
 J3DModel* ZmCrodModel(daPy_lk_c* b);  // his baton, drawn with him
@@ -384,17 +384,17 @@ extern f32 g_zm_crod_tip[3];          // dev tuning (CROD line)
 void ZmPuppetFrame(daPy_lk_c* b, ::daAlink_c* tp, f32 tp_speed);
 // Returns whether he is the event puppet now (daPyProc_ZM_PUPPET_e); false
 // for null.
-bool zm_puppet_on(daPy_lk_c* b);
+bool ZmPuppetOn(daPy_lk_c* b);
 // setNeckAngle: his look in TP's events
-bool zm_puppet_look(daPy_lk_c* b, cXyz* out);
+bool ZmPuppetLook(daPy_lk_c* b, cXyz* out);
 // (ww_headturn.inc) his head to his talk partner
 void ZmHeadturnTalk(daPy_lk_c* b, ::daAlink_c* tp, int proc);
 // setNeckAngle: sideways limit (TP's while talking)
-s16 zm_neck_max_h(daPy_lk_c* b, s16 ww);
+s16 ZmNeckMaxH(daPy_lk_c* b, s16 ww);
 // lab: ZM_DEV_MIDNACALL / MIDNACALL line
 void ZmHeadturnLab(::daAlink_c* alink, daPy_lk_c* body);
 // (ww_midnacall.inc) TP's Z: Midna call (WW orderTalk)
-bool zm_midna_ztalk(daPy_lk_c* b);
+bool ZmMidnaZtalk(daPy_lk_c* b);
 void ZmMidnaTick(::daAlink_c* a);  // (ww_midnacall.inc) every frame he runs
 extern f32 g_zm_chest_dist[2];     // dev tuning (CHESTDIST line)
 // dev tuning (EYEUP line)
@@ -410,14 +410,14 @@ inline bool ZmTpDamagePolyAny(const cBgS_PolyInfo& p) {
 }
 // ... except TP's freezing ice (attribute 0 8): TP freezes him there
 // (ww_freezefire.inc), no flinch
-inline bool zm_tp_damage_poly(const cBgS_PolyInfo& p) {
+inline bool ZmTpDamagePoly(const cBgS_PolyInfo& p) {
   return ZmTpDamagePolyAny(p) && ::dComIfG_Bgsp().GetPolyAtt0(p) != 8;
 }
 // TP's lava and void floors in WW's attribute codes (checkLavaFace): void =
 // polygon argument 0x80 (daAlink_c::checkRestartRoom), lava = attribute 0 6;
 // TP's attribute 0 8 is ICE, not WW's void - Snowpeak's frozen floors voided
 // him out the moment he landed on them
-inline int zm_tp_lava_void_code(const cBgS_PolyInfo& p) {
+inline int ZmTpLavaVoidCode(const cBgS_PolyInfo& p) {
   if (!::dComIfG_Bgsp().ChkPolySafe(p)) {
     return 0;  // dBgS_Attr_NORMAL_e
   }
@@ -437,22 +437,22 @@ bool ZmHangHeldHook(daPy_lk_c* b, cXyz* hook);
 // ww_hookshot.inc: its chain this frame
 void ZmHeldChainEntry(const cXyz& from, const cXyz& to);
 // ww_hookhang.inc: up a vine wall onto TP's monkey bars
-bool zm_climb_to_monkey_bars(daPy_lk_c* b);
+bool ZmClimbToMonkeyBars(daPy_lk_c* b);
 class daBoomerang_c;
 // ww_actors.inc: TP's flight through a wind-caught lock
-bool zm_boomerang_hold_aim(daBoomerang_c* b, cXyz* target);
+bool ZmBoomerangHoldAim(daBoomerang_c* b, cXyz* target);
 // ww_actors.inc: in TP's 10-frame hold
-bool zm_boomerang_holding(daBoomerang_c* b);
+bool ZmBoomerangHolding(daBoomerang_c* b);
 // ww_actors.inc: a target reached
-void zm_boomerang_reached(daBoomerang_c* b, const cXyz& pos);
+void ZmBoomerangReached(daBoomerang_c* b, const cXyz& pos);
 // ww_actors.inc: TP's R lock
-void zm_boomerang_r_lock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg);
+void ZmBoomerangRLock(daBoomerang_c* b, const cXyz& sight, BOOL sight_bg);
 // ww_actors.inc: a spot lock's position
-cXyz* zm_boomerang_spot(daBoomerang_c* b, int i);
+cXyz* ZmBoomerangSpot(daBoomerang_c* b, int i);
 // ww_actors.inc: BG at a spot lock
-bool zm_boomerang_spot_bg(daBoomerang_c* b, const cXyz& cross);
+bool ZmBoomerangSpotBg(daBoomerang_c* b, const cXyz& cross);
 // ww_actors.inc: lock mark i is an R spot lock
-bool zm_boomerang_mark_red(int i);
+bool ZmBoomerangMarkRed(int i);
 
 // WW's actor toon colours (tevStr mColorC0 shade / mColorK0 lit: the two ends
 // of the toon ramp, set by WW's kankyo per actor; tools/ww_port_patch.py points
@@ -460,11 +460,11 @@ bool zm_boomerang_mark_red(int i);
 // has no such pair, so a fixed daylight one, matched by eye to Wind Waker HD:
 // shade a slightly blue grey, lit white. Tints his particles and the toon
 // smoke.
-inline GXColorS10& zm_actor_c0() {
+inline GXColorS10& ZmActorC0() {
   static GXColorS10 c = {0x78, 0x78, 0x88, 0xFF};
   return c;
 }
-inline GXColor& zm_actor_k0() {
+inline GXColor& ZmActorK0() {
   static GXColor c = {0xFF, 0xFF, 0xFF, 0xFF};
   return c;
 }
@@ -674,7 +674,7 @@ inline u8 dComIfGp_getAStatus() {
   return ZmWwButtonStatus(::dComIfGp_getAStatus());
 }
 // (TP's "Lift" is emphasised: TP Link's
-// setDoStatusEmphasys(BUTTON_STATUS_UNK_31) - ww_grab.inc zm_ww_liftable)
+// setDoStatusEmphasys(BUTTON_STATUS_UNK_31) - ww_grab.inc ZmWwLiftable)
 inline void dComIfGp_setDoStatus(u8 s) {
   ::dComIfGp_setDoStatus(ZmTpButtonStatus(s),
                          s == dActStts_LIFT_e
@@ -779,15 +779,15 @@ inline BOOL dComIfGs_isTmpBit(u16 f) {
 }  // namespace ww
 namespace zm {
 // one of his HD item models, lit like his body (ww_body.inc)
-void ww_draw_hd_item(J3DModel* model);
+void WwDrawHdItem(J3DModel* model);
 // one of his HD effect models, unlit (ww_body.inc)
 void WwDrawHdEffect(J3DModel* model);
 // a magic arrow's aura: not while the camera is inside it (ww_body.inc)
-void ww_draw_arrow_aura(J3DModel* model, int type);
+void WwDrawArrowAura(J3DModel* model, int type);
 // an ice arrow crystal shard: not while the camera is inside it (ww_body.inc)
-void ww_draw_ice_shard(J3DModel* model);
+void WwDrawIceShard(J3DModel* model);
 // a point within dist of the camera's eye (ww_body.inc)
-bool ww_near_eye(const cXyz& p, f32 dist);
+bool WwNearEye(const cXyz& p, f32 dist);
 // link/hd_link.cpp: his eyes and brows not lifted toward the camera (his face
 // under TP's sand)
 extern bool g_face_lift_off;
@@ -830,7 +830,7 @@ inline fopAc_ac_c* dComIfGp_getLinkPlayer() { return ::zm::WwPlayer(0); }
 
 // events (TP signatures add priority/flag; WW uses the defaults)
 inline s32 fopAcM_orderTalkEvent(fopAc_ac_c* a, fopAc_ac_c* b) {
-  return ::fopAcM_orderTalkEvent(::zm::ww_tp_actor(a), b, 0, 0);
+  return ::fopAcM_orderTalkEvent(::zm::WwTpActor(a), b, 0, 0);
 }
 // WW's X / Y / Z talks: TP's talk event.
 inline s32 fopAcM_orderTalkXBtnEvent(fopAc_ac_c* a, fopAc_ac_c* b) {
@@ -845,19 +845,18 @@ inline s32 fopAcM_orderTalkZBtnEvent(fopAc_ac_c* a, fopAc_ac_c* b) {
 // Tingle/King of Red Lions hint: none
 inline s32 fopAcM_orderZHintEvent(fopAc_ac_c*, fopAc_ac_c*) { return 0; }
 inline s32 fopAcM_orderDoorEvent(fopAc_ac_c* a, fopAc_ac_c* b) {
-  return ::fopAcM_orderDoorEvent(::zm::ww_tp_actor(a), b, 0, 0);
+  return ::fopAcM_orderDoorEvent(::zm::WwTpActor(a), b, 0, 0);
 }
 inline s32 fopAcM_orderTreasureEvent(fopAc_ac_c* a, fopAc_ac_c* b) {
-  return ::fopAcM_orderTreasureEvent(::zm::ww_tp_actor(a), b, 0, 0);
+  return ::fopAcM_orderTreasureEvent(::zm::WwTpActor(a), b, 0, 0);
 }
 inline BOOL dComIfGp_event_compulsory(void* a, const char* n = nullptr,
                                       u16 f = 0xFFFF) {
-  return ::dComIfGp_event_compulsory(::zm::ww_tp_actor(a), n, f);
+  return ::dComIfGp_event_compulsory(::zm::WwTpActor(a), n, f);
 }
 inline int dComIfGp_evmng_getMyStaffId(const char* n, fopAc_ac_c* a = nullptr,
                                        int t = 0) {
-  return ::dComIfGp_evmng_getMyStaffId(n, a ? ::zm::ww_tp_actor(a) : nullptr,
-                                       t);
+  return ::dComIfGp_evmng_getMyStaffId(n, a ? ::zm::WwTpActor(a) : nullptr, t);
 }
 // WW's demo actors (its own cutscenes): none here.
 inline dDemo_actor_c* dComIfGp_demo_getActor(u8) { return nullptr; }
@@ -885,10 +884,10 @@ inline BOOL dStage_changeSceneExitId(A&&...) {
 }
 // ww_sw_monkey.inc: TP's own restart (TP Link's startRestartRoom); false: it
 // killed him
-bool zm_tp_void_out();
+bool ZmTpVoidOut();
 template <class... A>
 inline void dStage_restartRoom(A&&...) {
-  if (zm_tp_void_out()) {
+  if (ZmTpVoidOut()) {
     ::zm::WwRequestHandoff("void out");
   }
 }
@@ -931,7 +930,7 @@ inline BOOL dComIfGs_isCollect(int i, u8 b) {
   return i == 4 && b == 1 && ::zm::HerosCharmWorn();
 }
 // (port rule: checkNewItemChange)
-inline int zm_charm_button(daPy_lk_c*, u8 btn) {
+inline int ZmCharmButton(daPy_lk_c*, u8 btn) {
   return ::zm::HerosCharmButton(btn);
 }
 // WW-only states (reserve item, the baton's metronome, the scope type): none.
@@ -945,7 +944,7 @@ inline u8 dComIfGp_getScopeMesgStatus() { return ::zm::TelescopeScopeStatus(); }
 // (port rule, procScope) TP's Hawkeye turns the view with the main stick: his
 // angles by TP's rule (TP's camera follows them)
 template <class P>
-inline BOOL zm_telescope_look(P* p) {
+inline BOOL ZmTelescopeLook(P* p) {
   return ::zm::TelescopeLook(&p->shape_angle.y, &p->mBodyAngle.x);
 }
 // Which buttons WW's player may use, set by WW's HUD from its icons
@@ -979,7 +978,7 @@ inline s16 g_zm_aim_pitch_set = 0x7FFF;
 // Turns the aim as the GameCube camera does (above): `out_y` and `out_x` get
 // his aim's yaw and pitch. Always TRUE.
 template <class P>
-inline BOOL zm_calc_subject_angle(P* p, s16* out_x, s16* out_y) {
+inline BOOL ZmCalcSubjectAngle(P* p, s16* out_x, s16* out_y) {
   constexpr f32 kPitchMax = 70.0f, kRate = 0.04f, kYaw = 90.0f, kCurve = 1.0f;
   // CalcSubjectAngle's m388: -1..1 of the pitch range
   static f32 s_pitch = 0.0f;
@@ -1097,8 +1096,8 @@ fopAc_ac_c* ZmActorFind(fpc_ProcID id);
 bool ZmActorDelete(fopAc_ac_c* actor);
 // The WW actor behind a TP process that owns its colliders (TP's collision
 // passes the owner to hit callbacks)
-fopAc_ac_c* zm_actor_of_owner(fopAc_ac_c* owner);
-fopAc_ac_c* zm_hookshot_of_owner(fopAc_ac_c* owner);  // ww_actors.inc
+fopAc_ac_c* ZmActorOfOwner(fopAc_ac_c* owner);
+fopAc_ac_c* ZmHookshotOfOwner(fopAc_ac_c* owner);  // ww_actors.inc
 // WW's fast create: creates his hosted actors only (ZmActorCreate);
 // others: null.
 template <class... A>
@@ -1186,7 +1185,7 @@ inline u8 ZmWwEquip(u8 tp_item) {
 // WW Link's sword hits use TP Link's attack power for the swing class (WW's
 // values are WW's scale): spl 0 = normal swing, otherwise finisher/jump/spin.
 // Other attack types keep WW's value.
-inline int zm_tp_sword_atp(int ww_atp, int spl) {
+inline int ZmTpSwordAtp(int ww_atp, int spl) {
   for (const auto* row : zm::sheets::kEquipmentAll) {
     if (row->tp_item_enum == ::dComIfGs_getSelectEquipSword() &&
         row->tp_atp_normal > 0) {
@@ -1200,7 +1199,7 @@ inline int zm_tp_sword_atp(int ww_atp, int spl) {
 // (sheets/attack_classes.json): TP's small hits and guard breakers would
 // otherwise be unguardable to him.
 template <class Spl>
-inline Spl zm_tp_at_spl(Spl tp_spl) {
+inline Spl ZmTpAtSpl(Spl tp_spl) {
   return static_cast<Spl>(::zm::WwAtSplFromTp(static_cast<int>(tp_spl)));
 }
 // WW slots: 0 sword, 1 shield, 2 bracelet/other
@@ -1252,7 +1251,7 @@ inline void ww_dKy_plight_cut(LIGHT_INFLUENCE*) {}
 // aren't converted yet, so a buffer the read didn't fill gets an empty
 // animation (updates no material).
 template <class T>
-inline T* ww_anm_load_or_empty(const void* buffer) {
+inline T* WwAnmLoadOrEmpty(const void* buffer) {
   if (buffer != nullptr && std::memcmp(buffer, "J3D1", 4) == 0) {
     return static_cast<T*>(J3DAnmLoaderDataBase::load(buffer));
   }
@@ -1288,9 +1287,9 @@ inline f32 ww_enemy_bt_BodyR(const fopAc_ac_c* e) {
 }
 class daPy_lk_c;
 // ww_parry.inc: WW showed the chance (port rule)
-void zm_parry_prompt(daPy_lk_c* b, const fopAc_ac_c* enemy);
+void ZmParryPrompt(daPy_lk_c* b, const fopAc_ac_c* enemy);
 // ww_parry.inc: A took it (port rule)
-void zm_parry_start(daPy_lk_c* b, const fopAc_ac_c* enemy);
+void ZmParryStart(daPy_lk_c* b, const fopAc_ac_c* enemy);
 // ww_parry.inc: lab spawn / traces (WwLabSetup)
 void ZmParryLab(const fopAc_ac_c* link, daPy_lk_c* b);
 // ww_parry.inc: TP cut type per enemy (ww_body.inc)
@@ -1298,13 +1297,13 @@ void ZmParryCutType(::daAlink_c* alink, daPy_lk_c* b);
 // ww_parry.inc: the parried enemy can't hit him (ww_body.inc)
 void ZmParryGuard(daPy_lk_c* b);
 // ww_parry.inc: the move follows the enemy (port rules)
-void zm_parry_track(daPy_lk_c* b);
+void ZmParryTrack(daPy_lk_c* b);
 // ww_parry.inc: the cut faces it (port rules)
-void zm_parry_cut_aim(daPy_lk_c* b);
+void ZmParryCutAim(daPy_lk_c* b);
 // ww_parry.inc: the roll faces it (port rule)
-void zm_parry_roll_face(daPy_lk_c* b);
+void ZmParryRollFace(daPy_lk_c* b);
 // ww_parry.inc: locked on to Ganondorf in his duel (port rule)
-bool zm_parry_ganon(const daPy_lk_c* b);
+bool ZmParryGanon(const daPy_lk_c* b);
 // TP's Wooden Sword (TP's al_SWB toon-shaded, ww_wood.inc)
 #include "ww/compat/ww_wood_decls.inc"
 // TP's wooden shields (ww_tpshield.inc)

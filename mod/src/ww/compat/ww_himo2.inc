@@ -33,7 +33,7 @@ fopAc_ac_c* ZmKui() {
 // target plate under a beam) or well above him and not a floor. TP's own test
 // for a Clawshot surface (TP Link's checkHookshotStickBG: HSStick polygon on a
 // BG that allows it, or Dusklight's "super Clawshot" setting).
-fopAc_ac_c* zm_grapple_target(himo2_class*, cXyz sight) {
+fopAc_ac_c* ZmGrappleTarget(himo2_class*, cXyz sight) {
   daPy_lk_c* link = daPy_getPlayerLinkActorClass();
   ::daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (link == nullptr || tp == nullptr) {
@@ -257,7 +257,7 @@ void ZmHimo2Trace(himo2_class* h) {
   fopAc_ac_c* hit = h->m2050.ChkAtHit() ? h->m2050.GetAtHitAc() : nullptr;
   int att0 = -1;
   cBgS_PolyInfo poly;
-  if (!zm_acch_one_poly(h->m2574, &poly)) {
+  if (!ZmAcchOnePoly(h->m2574, &poly)) {
     att0 = ::dComIfG_Bgsp().GetPolyAtt0(poly);
   }
   ::zm::Dev(

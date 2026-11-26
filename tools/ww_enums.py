@@ -113,8 +113,9 @@ def typed_constants(name: str, body: str) -> str:
       body: The text between the enum's braces.
 
     Returns:
-      One `constexpr ::name enumerator = (::name)value;` line per enumerator,
-      joined with newlines; values count up from the last explicit one.
+      One `constexpr ::name enumerator = static_cast<::name>(value);` line per
+      enumerator, joined with newlines; values count up from the last
+      explicit one.
     """
     out: list[str] = []
     val = -1
@@ -124,7 +125,8 @@ def typed_constants(name: str, body: str) -> str:
             continue
         val = int(match.group(2).strip(), 0) if match.group(2) else val + 1
         out.append(
-            "constexpr ::%s %s = (::%s)%d;" % (name, match.group(1), name, val)
+            "constexpr ::%s %s = static_cast<::%s>(%d);"
+            % (name, match.group(1), name, val)
         )
     return "\n".join(out)
 

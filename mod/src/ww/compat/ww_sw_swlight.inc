@@ -3,7 +3,7 @@
 // - Light switch: two Tg spheres 90 up. Sphere 0 takes AT_TYPE_NORMAL_SWORD
 //   with hit material LIGHT (TP's Light Sword: checkLightSwordMtrl, only in the
 //   Palace (save table LV8) or near a Night Stalker; his WW sword's colliders
-//   carry it via ww_tp_sword_mtrl), sphere 1 AT_TYPE_LANTERN_SWING with
+//   carry it via WwTpSwordMtrl), sphere 1 AT_TYPE_LANTERN_SWING with
 //   material LIGHT (a Sol's 500 light sphere, Obj_Carry BALL_S - TP's own
 //   lantern swing is FIRE and doesn't light it, in TP either). Its cylinder
 //   only clangs (the boomerang check is unused).

@@ -25,7 +25,7 @@ const dCcD_SrcCps daArrow_c::m_at_cps_src = {
         /* Flags             */ 0,
         /* SrcObjAt  Type    */ ::AT_TYPE_ARROW /* [zeldamix] TP's arrow type */,
         /* SrcObjAt  Atp     */ 2,
-        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | ZM_TP_AT_VS_OTHER,
+        /* SrcObjAt  SPrm    */ cCcD_AtSPrm_Set_e | cCcD_AtSPrm_VsEnemy_e | kZmTpAtVsOther,
         /* SrcObjTg  Type    */ 0,
         /* SrcObjTg  SPrm    */ 0,
         /* SrcObjCo  SPrm    */ 0,
@@ -103,7 +103,7 @@ BOOL daArrow_c::_createHeap() {
 
 /* 800D4648-800D4668       .text atHit_CB__FP10fopAc_ac_cP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
 static void atHit_CB(fopAc_ac_c* i_this, dCcD_GObjInf* thisObjInf, fopAc_ac_c* hitActor, dCcD_GObjInf* hitObjInf) {
-    static_cast<daArrow_c*>(zm_actor_of_owner(i_this))->_atHit( /* [zeldamix] owner is TP's arrow */thisObjInf, hitActor, hitObjInf);
+    static_cast<daArrow_c*>(ZmActorOfOwner(i_this))->_atHit( /* [zeldamix] owner is TP's arrow */thisObjInf, hitActor, hitObjInf);
 }
 
 /* 800D4668-800D47C0       .text _atHit__9daArrow_cFP12dCcD_GObjInfP10fopAc_ac_cP12dCcD_GObjInf */
@@ -249,12 +249,12 @@ void daArrow_c::setDrawShapeMaterial() {
     
     mAtCps.SetAtType(arrow_mat[mArrowType].mAtType);
     mAtCps.SetAtAtp(arrow_mat[mArrowType].mAtp);
-    mAtCps.SetAtMtrl(zm_arrow_mtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (ww_arrow.hpp)
+    mAtCps.SetAtMtrl(ZmArrowMtrl(mArrowType)); // [zeldamix] TP's fire / ice / light (ww_arrow.inc)
     
     if (mbSetByZelda) {
         mAtCps.SetAtAtp(4);
         mAtCps.SetAtType(arrow_mat[0].mAtType);
-        mAtCps.OnAtSPrmBit(ZM_TP_AT_GRP_ALL);
+        mAtCps.OnAtSPrmBit(kZmTpAtGrpAll);
     }
     
     if (arrow_mat[mArrowType].mTipJointIdx != 0) {
@@ -650,7 +650,7 @@ BOOL daArrow_c::procMove() {
             }
             
             if (hitActor) {
-                if (mArrowType == TYPE_FIRE) ::zm::fire_arrow_probe(hitPos); // [zeldamix] TP's torches light
+                if (mArrowType == TYPE_FIRE) ::zm::FireArrowProbe(hitPos); // [zeldamix] TP's torches light
                 JntHit_c* jntHit = fopAcM_GetJntHit(hitActor);
                 if (mArrowType == TYPE_LIGHT) {
                     if (fpcM_GetName(mAtCps.GetAtHitAc()) == fpcNm_BGN_e ||
@@ -796,7 +796,7 @@ BOOL daArrow_c::procMove() {
                 if (dComIfG_Bgsp()->ChkGrpInf(mLinChk, 0x200)) {
                     fopAcM_create(fpcNm_Obj_Magmarock_e, NULL, &field_0x6a8, current.roomNo);
                 } else {
-                    if (!::zm::ww_near_eye(field_0x6a8, 300.0f)) dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10); // [zeldamix] not at his eye
+                    if (!::zm::WwNearEye(field_0x6a8, 300.0f)) dComIfGp_particle_setP1(dPa_name::ID_IT_JN_ARWI_HITA00, &field_0x6a8, &temp10); // [zeldamix] not at his eye
                     
                     fopAcM_createChild(
                         fpcNm_ARROW_ICEEFF_e, fopAcM_GetID(this),
@@ -1039,7 +1039,7 @@ void daArrow_c::checkRestMp() {
 
 /* 800D72EC-800D7320       .text setTypeByPlayer__9daArrow_cFv */
 void daArrow_c::setTypeByPlayer() {
-    m_keep_type = zm_arrow_keep_type(); // [zeldamix] the ring's bow combo (ww_arrow.hpp)
+    m_keep_type = ZmArrowKeepType(); // [zeldamix] the ring's bow combo (ww_arrow.inc)
     checkRestMp();
     mArrowType = m_keep_type;
 }
@@ -1187,8 +1187,8 @@ BOOL daArrow_c::_draw() {
         return TRUE;
     }
     
-    // g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
-    // g_env_light.setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (ww_draw_hd_item)
+    // g_env_light.settingTevStruct(TEV_TYPE_ACTOR, &current.pos, &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
+    // g_env_light.setLightTevColorType(mpModel, &tevStr); // [zeldamix] lit as his body (WwDrawHdItem)
     
     if (mArrowType != TYPE_LIGHT) {
         mpTipMat->getShape()->show();
@@ -1200,7 +1200,7 @@ BOOL daArrow_c::_draw() {
     
     mpBtk->setFrame(mBtkFrame);
     dComIfGd_setListP1();
-    ::zm::ww_draw_hd_item(mpModel); // [zeldamix] HD model, toon lit
+    ::zm::WwDrawHdItem(mpModel); // [zeldamix] HD model, toon lit
     dComIfGd_setList();
     
     if (mArrowType != TYPE_LIGHT) {

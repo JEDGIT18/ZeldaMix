@@ -102,7 +102,7 @@ bool ZmZoraFree(daPy_lk_c* b, ::daAlink_c** out) {
 }  // namespace
 
 // At the surface, in WW's swim wait / move: A = Dive
-BOOL zm_zora_dive(daPy_lk_c* b) {
+BOOL ZmZoraDive(daPy_lk_c* b) {
   ::daAlink_c* a;
   if (!ZmZoraFree(b, &a)) {
     return FALSE;
@@ -141,7 +141,7 @@ void ZmSwimhookFrame(daPy_lk_c* b);
 // under the Zora Armor takes 1 a frame off it and hovers from
 // mNormalBuoyancyWaterDepth down: he sank ~1200 deep and stayed there where TP
 // Link comes straight up.
-void zm_zora_water_entry(daPy_lk_c* b) {
+void ZmZoraWaterEntry(daPy_lk_c* b) {
   ::daAlink_c* a;
   if (!ZmZoraFree(b, &a)) {
     return;
@@ -156,7 +156,7 @@ void zm_zora_water_entry(daPy_lk_c* b) {
 
 // Under the surface, from WW's changeSwimUpProc: -1 = not the Zora Armor (WW's
 // own), else its result
-int zm_zora_swim_up(daPy_lk_c* b) {
+int ZmZoraSwimUp(daPy_lk_c* b) {
   ::daAlink_c* a;
   if (!ZmZoraFree(b, &a)) {
     s_zs_timer = s_zs_dive_lock = 0;

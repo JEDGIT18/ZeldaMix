@@ -41,7 +41,7 @@ inline void GFTexCoord2s16(s16 s, s16 t) { GXTexCoord2s16(s, t); }
 // The boomerang trail's material: as WW's sword trail (daPy_swBlur_c::draw),
 // which uses the same light yellow for its Elixir Soup color - texture alpha
 // times C0 alpha, color C0, alpha blended, depth tested without writing.
-inline void zm_boomerang_blur_material() {
+inline void ZmBoomerangBlurMaterial() {
   GXSetNumChans(0);
   GXSetNumTexGens(1);
   GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -63,7 +63,7 @@ inline void zm_boomerang_blur_material() {
 // lock-on marks (rock_mark texture at each locked target), drawn in screen
 // space: the texture's alpha times C0's (their pulse), in C0's color, over
 // everything.
-inline void zm_sight_material() {
+inline void ZmSightMaterial() {
   GXSetNumChans(0);
   GXSetNumTexGens(1);
   GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -82,7 +82,7 @@ inline void zm_sight_material() {
 }
 
 // A sight's quad: centered on its point, scaled by its matrix.
-inline void zm_sight_quad() {
+inline void ZmSightQuad() {
   GXBegin(GX_QUADS, GX_VTXFMT0, 4);
   GXPosition3s8(-1, -1, 0);
   GXTexCoord2u8(0, 0);
@@ -98,17 +98,17 @@ inline void zm_sight_quad() {
 // The boomerang's lock marks: WWHD draws them solid (its texture's alpha only),
 // not with the pulse alpha WW's draw puts in C0 (150-180, which made them
 // see-through).
-inline void zm_boomerang_sight_material() {
-  zm_sight_material();
+inline void ZmBoomerangSightMaterial() {
+  ZmSightMaterial();
   GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_TEXA);
 }
 // A lock mark's quad: the same as the aiming dot's.
-inline void zm_boomerang_sight_quad() { zm_sight_quad(); }
+inline void ZmBoomerangSightQuad() { ZmSightQuad(); }
 
 // His aiming dot's texture: WW's "Always" archive I4 ball128b (a soft round
 // spot), which the HD dump doesn't carry - made here, 128x128 I8 (GX 8x4
 // tiles), a solid core with a soft edge.
-inline void zm_sight_ball_texobj(GXTexObj* obj) {
+inline void ZmSightBallTexobj(GXTexObj* obj) {
   alignas(32) static u8 s_ball[128 * 128];
   static bool s_made = false;
   if (!s_made) {
@@ -132,7 +132,7 @@ inline void zm_sight_ball_texobj(GXTexObj* obj) {
 
 // The HD blur texture's own size and format (the GameCube one was 16x4 I4 and
 // tww hardcodes that).
-inline void zm_boomerang_blur_texobj(GXTexObj* obj, void* image) {
+inline void ZmBoomerangBlurTexobj(GXTexObj* obj, void* image) {
   ResTIMG* img = reinterpret_cast<ResTIMG*>(
       dComIfG_getObjectRes("Link", dRes_INDEX_LINK_BTI_BLUR_e));
   GXInitTexObj(obj, image, img->width, img->height,

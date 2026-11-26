@@ -35,7 +35,7 @@ class JPAFieldManager;
 
 // dPa_control_c's heap (particle_tu.cpp): from TP's game heap, not the system
 // heap
-JKRSolidHeap* ww_particle_heap();
+JKRSolidHeap* WwParticleHeap();
 
 // Wind Waker's GX spellings (dolphin/gx/GXEnum.h in tww) for Aurora's; same
 // values.
@@ -57,8 +57,8 @@ constexpr GXLogicOp GX_LO_INV_OR = GX_LO_INVOR;
 inline void OSReport(const char*, ...) {}
 
 // tww JGeometry::TVec3<f32>::squared(b): squared distance (TP's TVec3 lacks it)
-inline f32 ww_dist2(const JGeometry::TVec3<f32>& a,
-                    const JGeometry::TVec3<f32>& b) {
+inline f32 WwDist2(const JGeometry::TVec3<f32>& a,
+                   const JGeometry::TVec3<f32>& b) {
   return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) +
          (a.z - b.z) * (a.z - b.z);
 }

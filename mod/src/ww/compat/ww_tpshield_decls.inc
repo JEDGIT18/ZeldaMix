@@ -7,6 +7,6 @@ bool ZmTpshieldWood();
 // before his execute: last frame's fire on his shield (TP's burn start)
 void ZmTpshieldPre(daPy_lk_c* b);
 // after his item models: TP's shield placed; TP's burn rule (not preview)
-void zm_tpshield_frame(daPy_lk_c* b, bool preview);
+void ZmTpshieldFrame(daPy_lk_c* b, bool preview);
 // a guarded blow: TP's wood-shield guard sound (true: played, WW's not)
-bool zm_tpshield_guard(daPy_lk_c* b);
+bool ZmTpshieldGuard(daPy_lk_c* b);

@@ -53,7 +53,7 @@ void OnCarryExecute(ModContext*, void* args, void* retval, void*) {
   cXyz at;
   if (!kDevCarryCcOn && WwLinkActive() &&
       c->mMode == daObjCarry_c::MODE_CARRY &&
-      ww::ZmCarryTpHold(ww_body(), c, &at)) {
+      ww::ZmCarryTpHold(WwBody(), c, &at)) {
     c->mCyl.SetC(at);
   }
   if (retval) {
@@ -73,8 +73,8 @@ ModResult InstallLiftHooks(ModError* error) {
 // After each of Link's frames (hooks.cpp): his grab moments as TP Link's reset
 // flags
 void WwLiftFrame(daAlink_c* a) {
-  if (WwLinkActive() && ww_body() != nullptr) {
-    ww::ZmGrabAfter(a, ww_body());
+  if (WwLinkActive() && WwBody() != nullptr) {
+    ww::ZmGrabAfter(a, WwBody());
   }
   // dev (ZM_DEV_CARRY labs, TP Link and WW Link alike): where a thrown load
   // flies, lands and breaks - TP Link's grab (his mirrored) lets go with TP's

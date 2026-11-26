@@ -170,8 +170,8 @@ BOOL daPy_lk_c::procVomitJump_init(int param_0) {
         mpCLModel->getAnmMtx(CL_JNT_CHIN_JNT_e),
         &current.pos,
         &shape_angle,
-        &zm_actor_k0(),
-        &zm_actor_k0()
+        &ZmActorK0(),
+        &ZmActorK0()
     );
     if (param_0 == 0) {
         dComIfGp_getVibration().StartShock(4, (-0x21) & ~0x40 /* [zeldamix] TP: 0x40 = 10x shake */, cXyz(0.0f, 1.0f, 0.0f));

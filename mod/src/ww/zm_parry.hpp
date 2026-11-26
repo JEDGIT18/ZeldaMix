@@ -46,18 +46,18 @@ const char* TpParryState(const fopAc_ac_c* enemy);
 // WW's parry move start aims (port rules in d_a_player_battle.inc): the enemy
 // where it is now; "behind it" = on its far side from Link (a spinning enemy's
 // facing means nothing). ww_parry.inc then re-aims the move every frame at
-// where the enemy is (zm_parry_track).
-cXyz tp_parry_enemy_pos(const fopAc_ac_c* enemy);
+// where the enemy is (ZmParryTrack).
+cXyz TpParryEnemyPos(const fopAc_ac_c* enemy);
 // Ganondorf's sword duel (B_GND on foot, stage D_MN09B): WW's own rules for the
-// Ganondorf fight (ww_parry.inc zm_parry_ganon)
+// Ganondorf fight (ww_parry.inc ZmParryGanon)
 bool TpParryGndDuel(const fopAc_ac_c* enemy);
 // Where its body is when that isn't over its feet (Ganondorf's attacks: his
 // animation carries him up to 2.5 m from his position); false: the middle of
 // its feet and eyes (ww_parry.inc ZmParryBody)
 bool TpParryBody(const fopAc_ac_c* enemy, cXyz* out);
-s16 tp_parry_enemy_face(const fopAc_ac_c* enemy);  // enemy -> Link
+s16 TpParryEnemyFace(const fopAc_ac_c* enemy);  // enemy -> Link
 // Link -> enemy
-s16 tp_parry_aim_angle(const fopAc_ac_c* link, const fopAc_ac_c* enemy);
+s16 TpParryAimAngle(const fopAc_ac_c* link, const fopAc_ac_c* enemy);
 
 // Installs the hooks that put "Parry" on TP's A button.
 ModResult InstallParryHooks(ModError* error);

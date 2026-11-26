@@ -104,7 +104,7 @@ namespace ww {
 namespace {
 // Made by zm::WwParticlesInit; null before.
 dPa_control_c* g_particle_control = nullptr;
-// The control's heap, made by its first ww_particle_heap() call.
+// The control's heap, made by its first WwParticleHeap() call.
 JKRSolidHeap* g_particle_heap = nullptr;
 // common.jpc: JPA keeps pointers into it, so it lives as long as the control
 u8* g_jpc_data = nullptr;
@@ -188,7 +188,7 @@ JPABaseEmitter* WwParticleTrace(u16 particle_id, JPABaseEmitter* emitter) {
 
 // Returns the heap WW's particle control allocates from (its constructor in
 // d_particle.cpp asks), made from TP's game heap on the first call.
-JKRSolidHeap* ww_particle_heap() {
+JKRSolidHeap* WwParticleHeap() {
   // WW: 0x16E800 from the system heap; on PC (64-bit) the emitter and particle
   // pools are bigger
   if (!g_particle_heap) {
@@ -203,7 +203,7 @@ namespace zm {
 // was a pink fan above him and a tall ring wall, which WWHD's clip doesn't show
 // (hammer critic r2) - not drawn (dev ZM_DEV_HAMSENPU=1: as WW's code places
 // it)
-void hammer_whirl(void* emitter, MtxP mtx) {
+void HammerWhirl(void* emitter, MtxP mtx) {
   auto* e = static_cast<ww::JPABaseEmitter*>(emitter);
   static const bool kDevHamsenpuOn = std::getenv("ZM_DEV_HAMSENPU") != nullptr;
   if (!kDevHamsenpuOn) {

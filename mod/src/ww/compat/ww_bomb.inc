@@ -13,13 +13,13 @@ void ZmBombRegister(fopAc_ac_c* bomb);  // below: his WW look
 
 // The bombs of the item on that button (TP keeps a count per selected item: its
 // bomb bag)
-int zm_bomb_num(int btn) { return ::dComIfGp_getSelectItemNum(btn); }
+int ZmBombNum(int btn) { return ::dComIfGp_getSelectItemNum(btn); }
 // Uses one bomb of the item on that button.
-void zm_bomb_use(int btn) { ::dComIfGp_addSelectItemNum(btn, -1); }
+void ZmBombUse(int btn) { ::dComIfGp_addSelectItemNum(btn, -1); }
 // His bombs alive: TP Link's counts (TP's bomb takes itself off them when it
 // goes: decrementBombCnt / decrementInsectBombCnt) - at most 3 bombs at once as
 // both games have it, 2 bomblings as TP
-bool zm_bombs_full(int btn) {
+bool ZmBombsFull(int btn) {
   const daAlink_c* tp = ::daAlink_getAlinkActorClass();
   if (::dComIfGp_getSelectItem(btn) == ::dItemNo_POKE_BOMB_e) {
     return tp->field_0x2fcf >= 2;
@@ -32,7 +32,7 @@ bool zm_bombs_full(int btn) {
 // Twilight: FLG3_UNK_40000000, which TP's create sets on TP Link there). WW
 // Link took half of TP Link's from the same Water Bomb (Lanayru Spring,
 // 2026-11-22).
-f32 zm_tp_bomb_damage() {
+f32 ZmTpBombDamage() {
   const daAlink_c* tp = ::daAlink_getAlinkActorClass();
   return tp != nullptr && tp->checkNoResetFlg3(::daPy_py_c::FLG3_UNK_40000000)
              ? 1.0f
@@ -47,7 +47,7 @@ int s_zm_bomb_put_btn = -1;  // a bombling to set down (from the next execute)
 // his WW look unless it is a Water Bomb, and counts it on TP Link. Returns
 // null when TP made none, and for a bombling, which his next execute sets
 // down instead (ZmBombPutStart).
-fopAc_ac_c* zm_tp_bomb_create(daPy_lk_c* link, int btn) {
+fopAc_ac_c* ZmTpBombCreate(daPy_lk_c* link, int btn) {
   MtxP l = link->mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e);
   MtxP r = link->mpCLModel->getAnmMtx(CL_JNT_CL_RHANDA_e);
   // TP: his hands
@@ -220,7 +220,7 @@ void ZmBombDraw(fopAc_ac_c* bomb, MtxP tp_base_mtx, int frames_left) {
   }
   // the brk into this model's materials (WW: mDoExt_modelUpdateDL)
   b->model->calcMaterial();
-  ::zm::ww_draw_hd_item(b->model);
+  ::zm::WwDrawHdItem(b->model);
   // the fuse's tip (tww execute: fuse_offset (0, 60, 5) through the bomb's
   // matrix)
   static const cXyz kFuseOffset(0.0f, 60.0f, 5.0f);
@@ -307,7 +307,7 @@ namespace {
 int s_zm_bomb_put_use = -1;  // the button of the bombling being set down
 }  // namespace
 
-// Starts setting down the bombling zm_tp_bomb_create asked for, if any.
+// Starts setting down the bombling ZmTpBombCreate asked for, if any.
 // start of his execute (ww_grab.inc ZmGrabExecute)
 void ZmBombPutStart(daPy_lk_c* link) {
   if (s_zm_bomb_put_btn < 0) {
@@ -351,7 +351,7 @@ BOOL daPy_lk_c::procZmBombPut() {
     if (insect != nullptr) {
       // TP: field_0x2fcf++ (live bomblings)
       ++::daAlink_getAlinkActorClass()->field_0x2fcf;
-      zm_bomb_use(s_zm_bomb_put_use);
+      ZmBombUse(s_zm_bomb_put_use);
     }
     ::zm::Dev("bomb: TP bombling set down for button {} -> {}",
               s_zm_bomb_put_use,

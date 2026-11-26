@@ -249,7 +249,7 @@ void ZmHandoffPuppetAfter(daPy_lk_c* b, ::daAlink_c* tp) {
 // checkRequestTalkActor(mAttList2 = getActionBtnXY, its actor), a trade item on
 // X or Y pressed -> fopAcM_orderTalkItemBtnEvent(6 / 7)): TP's DEFAULT_TALK_XY
 // with the one who takes it. Called from WW's orderTalk after his A talk.
-bool zm_trade_talk(daPy_lk_c* b) {
+bool ZmTradeTalk(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   if (a == nullptr || a->checkWolf()) {
     return false;

@@ -41,8 +41,8 @@
 // Not on TP's event frames (the puppet: TP's own execute runs his burn rule
 // then).
 //
-// Port rules (tools/ww_port_patch.py "TP wooden shields"): zm_tpshield_frame
-// after his item models, zm_tpshield_guard in his guard clang. ww_body.inc:
+// Port rules (tools/ww_port_patch.py "TP wooden shields"): ZmTpshieldFrame
+// after his item models, ZmTpshieldGuard in his guard clang. ww_body.inc:
 // ZmTpshieldPre before his execute. Draw: zm::WwTpshieldDrawList
 // (hooks.cpp, the preview in ww_linkswitch.inc), burning tint
 // zm::WwTpshieldTint (hooks.cpp). Lab: ZM_DEV_SHIELD=ordon|wooden|hylian|none
@@ -290,7 +290,7 @@ J3DModel* TpshieldModel(daPy_lk_c* b, int k) {
 
 // TP's stickArrowIncrement(`all`) on TP Link: 1 lets go of every arrow stuck
 // in the shield, 0 counts their timers down and lets go of those at 0. When TP
-// sets STICK_ARROW_RESET, zm_tpshield_frame clears it next frame.
+// sets STICK_ARROW_RESET, ZmTpshieldFrame clears it next frame.
 void TpshieldStickArrows(::daAlink_c* a, int all) {
   int before = 0;
   for (int i = 0; i < 16; ++i) {
@@ -622,10 +622,10 @@ void ZmTpshieldPre(daPy_lk_c* b) {
   }
 }
 
-// After his item models (port rule after zm_wood_frame; the preview after its
+// After his item models (port rule after ZmWoodFrame; the preview after its
 // setItemModel): TP's shield where WW put his Hero's Shield; then TP's burn
 // rule as TP's execute runs it (not for the preview, not on TP's event frames)
-void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
+void ZmTpshieldFrame(daPy_lk_c* b, bool preview) {
   TpshieldTuneRead();
   const int k = TpshieldKind();
   s_shd.cur = -1;
@@ -734,7 +734,7 @@ void zm_tpshield_frame(daPy_lk_c* b, bool preview) {
 // His guard clang (port rule in tww's damage check): with a wooden shield TP's
 // setGuardSe - the blow's hit sound against wood, no rebound (bombs: metal) -
 // instead of WW's metal-shield clang
-bool zm_tpshield_guard(daPy_lk_c* b) {
+bool ZmTpshieldGuard(daPy_lk_c* b) {
   ::daAlink_c* a = ::daAlink_getAlinkActorClass();
   // TP setGuardSe: wood (0x29, no rebound) only for
   // checkWoodShieldEquipNotIronBall and not while the Magic Armor takes the
@@ -802,7 +802,7 @@ void WwTpshieldDrawList(J3DModel** list, bool* update, bool* effect, int* n) {
       ++(*n);
     }
     list[i] = tp;
-    // placed and calculated in his frame (zm_tpshield_frame)
+    // placed and calculated in his frame (ZmTpshieldFrame)
     update[i] = false;
     effect[i] = false;
     break;

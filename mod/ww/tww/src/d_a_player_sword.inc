@@ -73,7 +73,7 @@ void daPy_lk_c::setSwordModel(BOOL r28)
     if (!checkNormalSwordEquip()) {
         buffer = new u8[0x400];
         JKRReadIdxResource(buffer, 0x400, dRes_INDEX_LKANM_BTK_TSWMS_e, dComIfGp_getAnmArchive());
-        mpEquipItemBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
+        mpEquipItemBtk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(buffer);
         mpEquipItemBtk->setFrame(0.0f);
         mpEquipItemBtk->searchUpdateMaterialID(modelData);
         modelData->entryTexMtxAnimator(mpEquipItemBtk);
@@ -84,14 +84,14 @@ void daPy_lk_c::setSwordModel(BOOL r28)
 
     buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.glowBtk, dComIfGp_getAnmArchive());
-    mpSwordBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
+    mpSwordBtk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(buffer);
     mpSwordBtk->setFrame(0.0f);
     mpSwordBtk->searchUpdateMaterialID(modelData);
     modelData->entryTexMtxAnimator(mpSwordBtk);
 
     buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.glowBrk, dComIfGp_getAnmArchive());
-    mpEquipItemBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
+    mpEquipItemBrk = ::ww::WwAnmLoadOrEmpty<J3DAnmTevRegKey>(buffer);
     mpEquipItemBrk->setFrame(0.0f);
     mpEquipItemBrk->searchUpdateMaterialID(modelData);
     modelData->entryTevRegAnimator(mpEquipItemBrk);
@@ -100,21 +100,21 @@ void daPy_lk_c::setSwordModel(BOOL r28)
 
     buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.tipStabBtk, dComIfGp_getAnmArchive());
-    mpCutfBtk = ::ww::ww_anm_load_or_empty<J3DAnmTextureSRTKey>(buffer);
+    mpCutfBtk = ::ww::WwAnmLoadOrEmpty<J3DAnmTextureSRTKey>(buffer);
     mpCutfBtk->setFrame(0.0f);
     mpCutfBtk->searchUpdateMaterialID(modelData);
     modelData->entryTexMtxAnimator(mpCutfBtk);
 
     buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.tipStabBrk, dComIfGp_getAnmArchive());
-    mpCutfBrk = ::ww::ww_anm_load_or_empty<J3DAnmTevRegKey>(buffer);
+    mpCutfBrk = ::ww::WwAnmLoadOrEmpty<J3DAnmTevRegKey>(buffer);
     mpCutfBrk->setFrame(0.0f);
     mpCutfBrk->searchUpdateMaterialID(modelData);
     modelData->entryTevRegAnimator(mpCutfBrk);
 
     buffer = new u8[0x400];
     JKRReadIdxResource(buffer, 0x400, model_tbl.tipStabBpk, dComIfGp_getAnmArchive());
-    mpCutfBpk = ::ww::ww_anm_load_or_empty<J3DAnmColor>(buffer);
+    mpCutfBpk = ::ww::WwAnmLoadOrEmpty<J3DAnmColor>(buffer);
     mpCutfBpk->setFrame(0.0f);
     mpCutfBpk->searchUpdateMaterialID(&modelData->getMaterialTable());
     modelData->getMaterialTable().entryMatColorAnimator(mpCutfBpk);
@@ -133,7 +133,7 @@ void daPy_lk_c::setSwordModel(BOOL r28)
 
 /* 80154FBC-80155490       .text setLightSaver__9daPy_lk_cFv */
 void daPy_lk_c::setLightSaver() {
-    if (zm_wood_parry_flash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the blade
+    if (ZmWoodParryFlash(this)) return; // [zeldamix] Wooden Sword: only WW's parry-chance flash, on the blade
     static JGeometry::TVec3<f32> d_scale(1.4f, 1.4f, 1.4f);
     static JGeometry::TVec3<f32> p_scale(1.6f, 1.4f, 1.4f);
     static const GXColor g_prm0 = {0x09, 0x14, 0x06, 0xFF};
@@ -489,7 +489,7 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                 if (mEquipItem != dItemNo_DEKU_LEAF_e) {
                     u32 uVar7 = dComIfG_Bgsp()->GetMtrlSndId(mLinkLinChk);
                     u32 uVar12;
-                    if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || zm_wood_wall_hit(this)) { // [zeldamix] Wooden Sword: WW's wood weapon (traced)
+                    if (mAtCps[0].GetAtType() == AT_TYPE_BOKO_STICK || ZmWoodWallHit(this)) { // [zeldamix] Wooden Sword: WW's wood weapon (traced)
                         uVar12 = JA_SE_LK_W_WEP_HIT;
                     } else if (mAtCps[0].GetAtType() == AT_TYPE_STALFOS_MACE ||
                                mAtCps[0].GetAtType() == ::AT_TYPE_IRON_BALL /* [zeldamix] the hammer's TP type */)
@@ -505,7 +505,7 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                         onNoResetFlg0(daPyFlg0_UNK10000000);
                     }
                     int attrib_code = dComIfG_Bgsp()->GetAttributeCode(mLinkLinChk);
-                    if (!(zm_wood_sword() && mEquipItem == daPyItem_SWORD_e) && (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e ||
+                    if (!(ZmWoodSword() && mEquipItem == daPyItem_SWORD_e) && (attrib_code == dBgS_Attr_WOOD_e || attrib_code == dBgS_Attr_STONE_e ||
                         attrib_code == dBgS_Attr_METAL_e)) // [zeldamix] TP: no wall sparks for the Wooden Sword
                     {
                         triPla = dComIfG_Bgsp()->GetTriPla(mLinkLinChk);
@@ -523,8 +523,8 @@ int daPy_lk_c::changeCutReverseProc(daPy_ANM param_0) {
                                 0xff,
                                 NULL,
                                 -1,
-                                &zm_actor_k0(),
-                                &zm_actor_k0()
+                                &ZmActorK0(),
+                                &ZmActorK0()
                             );
                             if (emitter != 0) {
                                 emitter->setSpread(0.2f);
@@ -1343,23 +1343,23 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
         if (checkNormalSwordEquip()) {
             m35A4 = m_HIO->mCut.mCutTurn.m.field_0x40;
 #if VERSION == VERSION_DEMO
-            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+            mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(2, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
 #else
             if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+                mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(4, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
             } else {
-                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+                mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(2, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
             }
 #endif
         } else {
             m35A4 = m_HIO->mCut.mCutTurn.m.field_0x44;
 #if VERSION == VERSION_DEMO
-            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+            mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(4, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
 #else
             if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(8, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+                mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(8, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
             } else {
-                mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+                mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(4, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
             }
 #endif
         }
@@ -1394,7 +1394,7 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
         setBlurPosResource(dRes_INDEX_LKANM__WEAPONTURN_POS_e);
     }
     mAtCyl.SetR(m35A4 * 0.5f);
-    mAtCyl.SetAtSe(zm_wood_se(mEquipItem == daPyItem_SWORD_e ? u8(::dCcD_SE_SWORD) : ::zm::ww_hit_se_to_tp(0))); // [zeldamix] TP: Wooden Sword spin sounds wood // [zeldamix] TP's spin hit sound (initCutTurnAt)
+    mAtCyl.SetAtSe(ZmWoodSe(mEquipItem == daPyItem_SWORD_e ? u8(::dCcD_SE_SWORD) : ::zm::WwHitSeToTp(0))); // [zeldamix] TP: Wooden Sword spin sounds wood // [zeldamix] TP's spin hit sound (initCutTurnAt)
     m35EC = fVar1;
     m3700 = cXyz::Zero;
     m34C2 = 1;
@@ -1409,9 +1409,9 @@ BOOL daPy_lk_c::procCutTurn_init(BOOL param_0) {
     if (!checkNoResetFlg0(daPyFlg0_UNK80000000)) {
         m32E4.makeEmitter(dPa_name::ID_AK_JN_ROUNDATTACKTOE, mpCLModel->getAnmMtx(CL_JNT_RTOE_JNT_e), &current.pos, NULL);
         if (mCurrAttributeCode == dBgS_Attr_GRASS_e) {
-            GXColor color = {zm_actor_c0().r, zm_actor_c0().g, zm_actor_c0().b, zm_actor_c0().a};
+            GXColor color = {ZmActorC0().r, ZmActorC0().g, ZmActorC0().b, ZmActorC0().a};
             m32F0.makeEmitterColor(
-                dPa_name::ID_AK_JN_ROUNDATTACKKUSA, mpCLModel->getAnmMtx(CL_JNT_LTOE_JNT_e), &current.pos, &color, &zm_actor_k0()
+                dPa_name::ID_AK_JN_ROUNDATTACKKUSA, mpCLModel->getAnmMtx(CL_JNT_LTOE_JNT_e), &current.pos, &color, &ZmActorK0()
             );
             m35A0 = 18.0f;
         } else if (mCurrAttributeCode == dBgS_Attr_WATER_e) {
@@ -1529,28 +1529,28 @@ BOOL daPy_lk_c::procCutRoll_init() {
     if (checkNormalSwordEquip()) {
         m35A4 = m_HIO->mCut.mCutRoll.m.field_0x20;
 #if VERSION == VERSION_DEMO
-        mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+        mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(2, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
 #else
         if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+            mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(4, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
         } else {
-            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(2, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+            mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(2, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
         }
 #endif
     } else {
         m35A4 = m_HIO->mCut.mCutRoll.m.field_0x24;
 #if VERSION == VERSION_DEMO
-        mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+        mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(4, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
 #else
         if (checkNoResetFlg1(daPyFlg1_SOUP_POWER_UP)) {
-            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(8, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+            mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(8, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
         } else {
-            mAtCyl.SetAtAtp(::ww::zm_tp_sword_atp(4, 1)); mAtCyl.SetAtMtrl(::zm::ww_tp_sword_mtrl()); // [zeldamix] TP Link's power
+            mAtCyl.SetAtAtp(::ww::ZmTpSwordAtp(4, 1)); mAtCyl.SetAtMtrl(::zm::WwTpSwordMtrl()); // [zeldamix] TP Link's power
         }
 #endif
     }
     mAtCyl.SetR(m35A4 * 0.5f);
-    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(zm_wood_se(::dCcD_SE_SWORD)); // [zeldamix] TP: Wooden Sword Great Spin sounds wood // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)
+    mAtCyl.SetAtAtp(0x4); mAtCyl.SetAtSe(ZmWoodSe(::dCcD_SE_SWORD)); // [zeldamix] TP: Wooden Sword Great Spin sounds wood // [zeldamix] TP's Great Spin: power 4 every sword, sword hit sound (user pick)
     mProcVar0.m34D0 = m_HIO->mCut.mCutRoll.m.field_0x2;
     current.angle.y = shape_angle.y;
     setFootEffectPosType(4);
@@ -1713,8 +1713,8 @@ BOOL daPy_lk_c::procCutTurnMove_init() {
         dComIfGp_getMiniGameType() != 6)
     {
         pcVar4 = checkNormalSwordEquip() ? NULL : (cXyz*)&eff_scale;
-        if (!zm_wood_sword()) m32E4.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
-        if (!zm_wood_sword()) m32F0.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER01, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
+        if (!ZmWoodSword()) m32E4.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER00, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
+        if (!ZmWoodSword()) m32F0.makeEmitter(dPa_name::ID_AK_JN_CHARGEPOWER01, mpCLModel->getAnmMtx(CL_JNT_CL_LHANDA_e), &current.pos, pcVar4);
         mProcVar0.m34D0 = 47;
     } else {
         mProcVar0.m34D0 = -1;
@@ -1732,10 +1732,10 @@ BOOL daPy_lk_c::procCutTurnMove() {
         mProcVar0.m34D0--;
         if (mProcVar0.m34D0 == 0) {
             dComIfGp_setPlayerStatus1(0, daPyStts1_UNK20000_e);
-            zm_wood_charged(this); // [zeldamix] TP: the Wooden Sword's charged sound
+            ZmWoodCharged(this); // [zeldamix] TP: the Wooden Sword's charged sound
         }
     }
-    if (mProcVar0.m34D0 != -1 && !zm_wood_sword()) { // [zeldamix] TP: no sword charge hum (Wooden Sword)
+    if (mProcVar0.m34D0 != -1 && !ZmWoodSword()) { // [zeldamix] TP: no sword charge hum (Wooden Sword)
         seStartSystem(JA_SE_LK_SWORD_CHARGE);
     }
     if (changeSlideProc()) {
@@ -1946,7 +1946,7 @@ BOOL daPy_lk_c::procJumpCut() {
 BOOL daPy_lk_c::procJumpCutLand_init() {
     f32 dVar3 = m35F0 - current.pos.y;
     commonProcInit(daPyProc_JUMP_CUT_LAND_e);
-    if (!dComIfGp_event_runCheck() && !::zm::ww_tp_no_land_dmg_poly(mCurrAttributeCode, mAcch.m_gnd)) { // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
+    if (!dComIfGp_event_runCheck() && !::zm::WwTpNoLandDmgPoly(mCurrAttributeCode, mAcch.m_gnd)) { // [zeldamix] D113: TP's checkNoLandDamageSlidePolygon
         if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x10)) {
             setDamagePoint(-8.0f); // [zeldamix] D113: TP's checkCutLandDamage(8) (2 hearts from 6000)
         } else if (dVar3 >= (100.0f * m_HIO->mFall.m.field_0x14)) {
